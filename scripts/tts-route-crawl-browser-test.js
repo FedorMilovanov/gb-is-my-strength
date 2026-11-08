@@ -102,6 +102,21 @@ async function inspectRoute(page, origin, route, viewportName, screenshotBudget)
   try {
     await page.goto(origin + route, { waitUntil: 'domcontentloaded', timeout: 30000 });
     await page.waitForTimeout(250);
+    // Start each independent TTS route from the article's beginning. The
+    // same page is reused for the whole crawl; on Gill-family pages a
+    // scroll-down automatically translates the fixed Play toolbar away.
+    // A CSS-visible but non-hit-testable Play is not an active control.
+    await page.evaluate(() => window.scrollTo({ top: 0, behavior: 'instant' }));
+    await page.waitForFunction(() => {
+      const root = document.querySelector('.gbs2-world[data-gill-v16]');
+      if (!root) return true;
+      const bar = root.querySelector('.mobile-top-bar[data-gill-mobile-bar]');
+      if (!bar || getComputedStyle(bar).display === 'none') return true;
+      const style = getComputedStyle(bar);
+      return !root.classList.contains('gbs2-tbhidden')
+        && style.pointerEvents !== 'none'
+        && Number(style.opacity) > .99;
+    }, null, { timeout: 5000 });
     const inventory = await page.evaluate(() => {
       const visible = (element) => {
         const style = getComputedStyle(element);
@@ -125,6 +140,18 @@ async function inspectRoute(page, origin, route, viewportName, screenshotBudget)
     }
 
     const play = page.locator(PLAY_SELECTOR).first();
+    // Ensure the actual pointer center is unobstructed. Playwright's :visible
+    // alone includes translated-out fixed bars and misses pointer interception.
+    if (viewportName === 'mobile-390' && await page.locator('.gbs2-world[data-gill-v16] .mobile-top-bar').count()) {
+      const actualPlay = await play.elementHandle();
+      await page.waitForFunction((button) => {
+        if (!button) return false;
+        const r = button.getBoundingClientRect();
+        if (r.width < 1 || r.height < 1) return false;
+        const hit = document.elementFromPoint(r.left + r.width / 2, r.top + r.height / 2);
+        return hit === button || button.contains(hit);
+      }, actualPlay, { timeout: 5000 });
+    }
     const before = await page.evaluate(() => ({ speaks: window.__ttsCrawl.speaks, cancels: window.__ttsCrawl.cancels }));
     await play.click({ timeout: 5000 });
     await page.waitForFunction((count) => window.__ttsCrawl.speaks > count, before.speaks, { timeout: 5000 });
@@ -169,6 +196,20 @@ async function inspectRoute(page, origin, route, viewportName, screenshotBudget)
   } catch (error) {
     result.status = 'harness-or-route-error';
     result.error = error.message;
+    result.playSurface = await page.evaluate(() => {
+      const root = document.querySelector('.gbs2-world[data-gill-v16]');
+      const top = root?.querySelector('.mobile-top-bar[data-gill-mobile-bar]');
+      const play = top?.querySelector('.gb-ember') || document.querySelector('[data-fc-action="play"]:not([hidden])');
+      const box = play?.getBoundingClientRect();
+      const topBox = top?.getBoundingClientRect();
+      const hit = box && document.elementFromPoint(box.x + box.width / 2, box.y + box.height / 2);
+      const s = top && getComputedStyle(top);
+      return {scrollY, hiddenClass:root?.classList.contains('gbs2-tbhidden'),
+        bar:topBox&&{x:topBox.x,y:topBox.y,w:topBox.width,h:topBox.height},
+        style:s&&{display:s.display,opacity:s.opacity,transform:s.transform,pointerEvents:s.pointerEvents},
+        button:box&&{x:box.x,y:box.y,w:box.width,h:box.height},
+        hit:hit?.tagName, hitClass:hit?.getAttribute('class'), hitIsPlay:!!(play && (hit===play||play.contains(hit)))};
+    }).catch(() => null);
     if (screenshotBudget.remaining > 0) {
       screenshotBudget.remaining -= 1;
       const safe = (viewportName + '-' + route).replace(/[^a-z0-9]+/gi, '-').replace(/^-|-$/g, '').slice(0, 120);
@@ -311,18 +352,25 @@ async function runDocumentIdentityWitness(browser, origin, routes) {
 }
 
 (async () => {
-  const routes = discoverCandidateRoutes();
+  const discoveredRoutes = discoverCandidateRoutes();
+  // Local diagnostics may select one route; CI always uses the full census.
+  const routes = process.env.TTS_CRAWL_ONLY_ROUTE
+    ? discoveredRoutes.filter(route => route === process.env.TTS_CRAWL_ONLY_ROUTE)
+    : discoveredRoutes;
   assert.ok(routes.length > 0, 'no TTS candidate routes were discovered in production-like dist');
   const { server, origin } = await startServer();
   const browser = await chromium.launch({ headless: true });
   try {
     const desktop = await runViewport(browser, origin, routes, 'desktop-1440', { width: 1440, height: 900 });
     const mobile = await runViewport(browser, origin, routes, 'mobile-390', { width: 390, height: 844 });
-    const documentIdentity = await runDocumentIdentityWitness(browser, origin, routes);
-    fs.writeFileSync(path.join(REPORTS, 'series-document-navigation.json'), JSON.stringify(documentIdentity, null, 2));
-    const identityFailures = documentIdentity.filter((item) => item.status !== 'pass' && item.status !== 'no-cross-document-link');
-    assert.equal(identityFailures.length, 0, 'series document-navigation identity failures: ' + JSON.stringify(identityFailures.slice(0, 8)));
-    assert.ok(documentIdentity.some((item) => item.status === 'pass'), 'no native series document activations were witnessed');
+    const documentIdentity = process.env.TTS_CRAWL_ONLY_ROUTE
+      ? [] : await runDocumentIdentityWitness(browser, origin, routes);
+    if (!process.env.TTS_CRAWL_ONLY_ROUTE) {
+      fs.writeFileSync(path.join(REPORTS, 'series-document-navigation.json'), JSON.stringify(documentIdentity, null, 2));
+      const identityFailures = documentIdentity.filter((item) => item.status !== 'pass' && item.status !== 'no-cross-document-link');
+      assert.equal(identityFailures.length, 0, 'series document-navigation identity failures: ' + JSON.stringify(identityFailures.slice(0, 8)));
+      assert.ok(documentIdentity.some((item) => item.status === 'pass'), 'no native series document activations were witnessed');
+    }
     const report = { routes, desktop, mobile };
     fs.writeFileSync(path.join(REPORTS, 'tts-route-crawl.json'), JSON.stringify(report, null, 2));
 
