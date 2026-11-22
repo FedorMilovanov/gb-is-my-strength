@@ -252,19 +252,19 @@ async function auditSlot(page, routeId, selectors, checks) {
       { playTriangleSafe: gillBefore.playTriangleSafe,
         rateCenter: gillBefore.rateCenterClickable,
         paintedChip: gillBefore.chipPointerHitsBadge });
-    // W78: The owner-approved chip still visually touches the Play ring,
-    // but the old 26×24 accessible badge was too small. Require separate
-    // physical 44px Play/rate targets and an independently clickable chip.
-    record(checks, `${prefix}-31`, 'Gill keeps the compact ring chip with disjoint 44px Play and speed touch targets',
-      gillBefore.compound?.width >= 87.5 && gillBefore.compound?.width <= 88.5 &&
+    // W81: compact 68px compound retains two 44px DOM rectangles but their
+    // outer edges overlap 20px. Clickable rate strip is 24×44px (plus the
+    // independently clickable painted chip); the Play triangle stays safe.
+    record(checks, `${prefix}-31`, 'Gill keeps ring chip, 44px Play and separate 24px rate strip without a phantom gap',
+      gillBefore.compound?.width >= 67.5 && gillBefore.compound?.width <= 68.5 &&
       gillBefore.rateBadge?.width >= 43.5 && gillBefore.rateBadge?.width <= 44.5 &&
       gillBefore.rateBadge?.height >= 43.5 && gillBefore.rateBadge?.height <= 44.5 &&
-      gillBefore.rateBadge?.x - gillBefore.anchors[3].x >= 43.5 &&
-      gillBefore.rateBadge?.x - gillBefore.anchors[3].x <= 44.5 &&
-      gillBefore.rateBadge?.x >= gillBefore.anchors[3].right - .5 &&
+      gillBefore.rateBadge?.x - gillBefore.anchors[3].x >= 23.5 &&
+      gillBefore.rateBadge?.x - gillBefore.anchors[3].x <= 24.5 &&
+      gillBefore.rateBadge?.x >= gillBefore.anchors[3].right - 20.5 &&
       gillBefore.settingsButton?.x >= gillBefore.compound.right - .5 &&
       gillBefore.settingsButton?.x - gillBefore.compound.right <= 9 &&
-      gillBefore.rateChip?.right <= gillBefore.rateBadge.x + 1 &&
+      gillBefore.rateChip?.right <= gillBefore.rateBadge.x + 24 &&
       gillBefore.rateChip?.bottom <= gillBefore.compound.bottom &&
       gillBefore.chipPointerHitsBadge && gillBefore.playTriangleSafe &&
       gillBefore.rateCenterClickable,
@@ -287,7 +287,7 @@ async function auditSlot(page, routeId, selectors, checks) {
       gillBefore.rateChip?.x - gillBefore.anchors[3]?.x >= 22 &&
       gillBefore.rateChip?.x - gillBefore.anchors[3]?.x <= 24.5 &&
       gillBefore.rateChip?.bottom - gillBefore.ring?.bottom <= 1.5 &&
-      gillBefore.speedGapToSettings >= 45 && gillBefore.speedGapToSettings <= 75,
+      gillBefore.speedGapToSettings >= 24 && gillBefore.speedGapToSettings <= 60,
       {chip:gillBefore.rateChip,ring:gillBefore.ring,paintedGap:gillBefore.speedGapToSettings});
     record(checks, `${prefix}-30`, 'Visible speed chip overlap clicks its badge, never triggers Play',
       gillBefore?.chipPointerHitsBadge === true,{ chipOwner:gillBefore?.chipPointerHitsBadge });

@@ -60,9 +60,11 @@ const currentAnchor = (page.partToc.find((r) => r.current) || page.partToc[0])?.
         const arts = isChapter ? chapterArticles(config, item.id) : [];
         const secs = config.pages[item.id]?.partToc || [];
         const isLabel = item.mark.kind === 'label';
+        const isReference = item.ribbon?.variant === 'reference' ||
+          (isLabel && /справоч|глоссар|словар/iu.test(item.title));
         const partRegionId = `gbat-part-region-${item.id}`;
         return (
-          <div class={['gbat-part', isCurrent && 'cur open', isLabel && 'gbat-part--label'].filter(Boolean).join(' ')}>
+          <div class={['gbat-part', isCurrent && 'cur open', isLabel && 'gbat-part--label', isReference && 'gbat-part--reference'].filter(Boolean).join(' ')}>
             <button class="gbat-hd" type="button" aria-expanded={isCurrent ? 'true' : 'false'} aria-controls={partRegionId}>
               {isLabel
                 ? <span class="gbat-num gbat-num--label"><i>{item.mark.value}</i></span>

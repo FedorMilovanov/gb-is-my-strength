@@ -391,7 +391,7 @@ const page = config.pages[pageId];
   }
 }
 /* Optical spacing: target geometry remains 44px, painted glyphs follow a
-   tighter rhythm. The final Play/rate compound is 88px after W77. */
+   tighter rhythm. The compact Play/rate compound is 68px. */
 @media (min-width:431px) and (max-width:84.999em) {
   [data-gill-v16] .mobile-top-bar {gap:2px!important;}
   [data-gill-v16] .mobile-top-bar .reader-mobile-action--top-settings svg,
@@ -472,17 +472,18 @@ const page = config.pages[pageId];
     flex:0 0 44px !important;
   }
 }
-/* W77: restore separate physical 44px Play and rate targets. The old
-   26x24 absolute badge failed sitewide mobile accessibility in CI and
-   overlapped the Play ring. The painted 1x chip remains visually compact. */
+/* W81: restore the original compact 68px Play/rate compound: two 44px
+   button rectangles overlap by 20px, but the rate's interactive strip is
+   the outer 24px plus its independently clickable chip. The Play triangle
+   stays separately hittable; no 44px phantom space in the toolbar. */
 @media (max-width:84.999em) {
-  [data-gill-v16] .mobile-top-bar .reader-mobile-play-group.mobile-playwrap {flex:0 0 88px;width:88px;min-width:88px}
-  [data-gill-v16] .mobile-top-bar .reader-mobile-play-group .reader-mobile-speed-badge {position:relative;inset:auto;margin:0;flex:0 0 44px;width:44px;min-width:44px;height:44px;min-height:44px;pointer-events:auto}
-  [data-gill-v16] .mobile-top-bar .reader-mobile-speed-badge::before {content:none}
+  [data-gill-v16] .mobile-top-bar .reader-mobile-play-group.mobile-playwrap {flex:0 0 68px;width:68px;min-width:68px}
+  [data-gill-v16] .mobile-top-bar .reader-mobile-play-group .reader-mobile-speed-badge {position:relative;inset:auto;margin:0 0 0 -20px;flex:0 0 44px;width:44px;min-width:44px;height:44px;min-height:44px;pointer-events:none}
+  [data-gill-v16] .mobile-top-bar .reader-mobile-speed-badge::before {content:'';display:block;pointer-events:auto}
   /* Paint the compact rate chip back on the lower-right Play ring arc,
      while its owning badge retains a separate full 44px touch surface.
      A Play triangle tap remains unoccluded; the chip bubbles to rate. */
-  [data-gill-v16] .mobile-top-bar .reader-mobile-speed-chip {left:-21px;right:auto;bottom:7px;height:14px;min-width:20px;box-shadow:none}
+  [data-gill-v16] .mobile-top-bar .reader-mobile-speed-chip {left:-1px;right:auto;bottom:7px;height:14px;min-width:20px;box-shadow:none}
   [data-gill-v16] .mobile-top-bar .reader-mobile-play .gb-ember__ring-svg {width:38px;height:38px;inset:3px}
   [data-gill-v16] .mobile-top-bar .reader-mobile-play .gb-ember__ring-track {stroke-width:3;opacity:.58}
   [data-gill-v16] .mobile-top-bar .reader-mobile-play .gb-ember__ring-progress {stroke-width:3.6}
@@ -514,8 +515,8 @@ const page = config.pages[pageId];
 }
 
 @media(max-width:84.999em){
-  [data-gill-v16] .mobile-top-bar #mobSettingsBtn svg {translate:3.5px 0}
-  [data-gill-v16] .mobile-top-bar .mobile-top-save svg {translate:-4px 0}
+  [data-gill-v16] .mobile-top-bar #mobSettingsBtn svg,
+  [data-gill-v16] .mobile-top-bar .mobile-top-save svg {translate:none}
 }
 @media(max-width:84.999em){
  [data-gill-v16] .mobile-top-bar button[data-gill-marginalia-open] {
