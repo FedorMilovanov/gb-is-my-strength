@@ -1,5 +1,9 @@
 ---
 import Seo from '@/components/seo/Seo.astro';
+import { getCollection } from 'astro:content';
+import ownership from '../../../migration/page-ownership.json';
+import TeenPersonalLetterCard from '@/components/article-pilots/teen-series/TeenPersonalLetterCard.astro';
+import { resolveTeenPersonalLetterCard, TEEN_PERSONAL_LETTER_HREF, TEEN_PERSONAL_LETTER_SLUG } from '@/components/article-pilots/teen-series/teenPersonalLetterCard';
 import ReaderPreferencesHead from '@/components/reader-platform/ReaderPreferencesHead.astro';
 import { TEEN_DOUBLE_LIFE_SERIES, ADULT_CHILDREN_SERIES } from '@/components/article-pilots/_shared/series/teenSeriesConfig';
 import { TEEN_SERIES_MEDIA, teenSeriesMediaFor } from '@/components/article-pilots/_shared/series/teenSeriesMedia';
@@ -11,7 +15,13 @@ const ogImagePath = TEEN_SERIES_MEDIA.series.hero;
 const ogImage = `${SITE.url}${ogImagePath}`;
 const collectionTitle = 'Подросток за кадром: двойная жизнь, семья и взросление';
 const title = `${collectionTitle} | Господь Бог — Сила Моя`;
-const description = 'Три материала о двойной жизни подростка и отдельный цикл из четырёх самостоятельных исследований об отношениях со взрослыми детьми — с Писанием как главным ориентиром.';
+const letterEntries = await getCollection('articles', ({ data }) => data.slug === TEEN_PERSONAL_LETTER_SLUG);
+const letterOwner = Object.entries(ownership.routes).find(([route]) => route === TEEN_PERSONAL_LETTER_HREF)?.[1];
+const letterCard = resolveTeenPersonalLetterCard(letterEntries.map(({ data }) => data), letterOwner, import.meta.env.DEV);
+const publishedLetter = letterCard?.kind === 'published' ? letterCard : null;
+const description = publishedLetter
+  ? 'Личное обращение к подростку, три исследования о двойной жизни и четыре самостоятельных материала об отношениях со взрослыми детьми — с Писанием как главным ориентиром.'
+  : 'Три материала о двойной жизни подростка и отдельный цикл из четырёх самостоятельных исследований об отношениях со взрослыми детьми — с Писанием как главным ориентиром.';
 const items = TEEN_DOUBLE_LIFE_SERIES.items;
 const cards = items.map((item) => ({ ...item, media: teenSeriesMediaFor(item.id) }));
 const adultCards = ADULT_CHILDREN_SERIES.items.map((item) => ({ ...item, media: teenSeriesMediaFor(item.id) }));
@@ -44,11 +54,14 @@ const jsonLd = {
       isPartOf: { '@id': SITE.websiteId },
       publisher: { '@id': SITE.orgId },
       primaryImageOfPage: { '@type': 'ImageObject', url: ogImage, width: 1200, height: 630 },
-      hasPart: [...items, ...ADULT_CHILDREN_SERIES.items].map((item) => ({
-        '@type': 'Article',
-        name: item.title,
-        url: `${SITE.url}${item.href}`,
-      })),
+      hasPart: [
+        ...(publishedLetter ? [{ '@type': 'Article', name: publishedLetter.title, url: `${SITE.url}${publishedLetter.href}` }] : []),
+        ...[...items, ...ADULT_CHILDREN_SERIES.items].map((item) => ({
+          '@type': 'Article',
+          name: item.title,
+          url: `${SITE.url}${item.href}`,
+        })),
+      ],
     },
     {
       '@type': 'BreadcrumbList',
@@ -103,7 +116,7 @@ const jsonLd = {
           </nav>
           <p class="section-label">Подростковая трилогия · 3 материала · {totalMinutes} мин</p>
           <h1>Подросток за кадром</h1>
-          <p class="article-byline"><span class="article-byline__strong">Двойная жизнь, семья и взросление</span></p>
+          <p class="article-byline"><span class="article-byline__strong">Двойная жизнь, семья и церковь</span></p>
           <p>{description}</p>
         </header>
 
@@ -121,8 +134,10 @@ const jsonLd = {
           />
         </figure>
 
+        {letterCard && <TeenPersonalLetterCard card={letterCard} />}
+
         <section aria-labelledby="series-order">
-          <h2 id="series-order">Читать по порядку</h2>
+          <h2 id="series-order">Три исследования</h2>
           <div class="teen-series-grid">
             {cards.map((item, index) => (
               <a class="teen-series-card" href={item.href}>
@@ -152,7 +167,7 @@ const jsonLd = {
 
         <section id="adult-studies" aria-labelledby="adult-studies-title">
           <h2 id="adult-studies-title">Взрослые дети и родители: отдельный цикл</h2>
-          <p>Четыре самостоятельных исследования об отношениях с совершеннолетними детьми. Они не являются шагами IV–VII подростковой истории: выбирайте тему в соответствии со своей ситуацией.</p>
+          <p>Четыре самостоятельных исследования об отношениях с совершеннолетними детьми. Выбирайте тему в соответствии со своей ситуацией.</p>
           <div class="teen-series-grid">
             {adultCards.map((item) => (
               <a class="teen-series-card" href={item.href}>
@@ -174,6 +189,7 @@ const jsonLd = {
 
         <section aria-labelledby="how-to-use">
           <h2 id="how-to-use">Как устроена серия</h2>
+          {publishedLetter && <p>Личное обращение — самостоятельное письмо подростку. Его можно прочитать отдельно; три исследования предназначены для более подробного рассмотрения проблемы.</p>}
           <p>Первые три материала разбирают двойную жизнь подростка, действия родителей после разоблачения и ответственность церкви. В отдельном блоке представлены самостоятельные исследования о взрослом ребёнке: родительская власть после совершеннолетия, совместный дом, уход и возвращение, брачный выбор дочери.</p>
           <p>Подростковая серия состоит только из частей I–III. Исследования об отношениях со взрослыми детьми можно читать в любом порядке — по своей ситуации, а не как обязательные этапы истории подростка.</p>
         </section>

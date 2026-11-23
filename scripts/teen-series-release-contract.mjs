@@ -12,6 +12,7 @@ const DIST = path.join(ROOT, 'dist');
 const SITE = 'https://gospod-bog.ru';
 const RELEASE_DATE = '2026-09-10T00:00:00+03:00';
 const LANDING = '/podrostok-za-kadrom/';
+const LETTER_ROUTE = '/articles/poka-vse-dumayut-chto-u-tebya-vse-normalno/';
 const SERIES_KEY = 'teen-double-life';
 const ADULT_KEY = 'adult-children-family';
 const SERIES_OG = '/images/teen-series/series-cover.webp';
@@ -150,6 +151,15 @@ for (const [, pageId] of ITEMS) {
   if (!config.includes("railCover: teenSeriesMediaFor('" + pageId + "').rail"))
     fail(pageId + ': route-specific rail cover missing');
 }
+if (!landingSource.includes('resolveTeenPersonalLetterCard(letterEntries.map') ||
+    !landingSource.includes('import.meta.env.DEV') ||
+    !landingSource.includes("const publishedLetter = letterCard?.kind === 'published' ? letterCard : null;") ||
+    !landingSource.includes('...(publishedLetter ? [') ||
+    !landingSource.includes('<h2 id="series-order">Три исследования</h2>') ||
+    landingSource.indexOf('<TeenPersonalLetterCard card={letterCard} />') <= landingSource.indexOf('</figure>') ||
+    landingSource.indexOf('<TeenPersonalLetterCard card={letterCard} />') >= landingSource.indexOf('<section aria-labelledby="series-order">'))
+  fail('personal letter must be metadata-driven, unnumbered and before trilogy');
+if (ownership.routes?.[LETTER_ROUTE]) fail('draft letter has route ownership before atomic publication approval');
 if (!landingSource.includes('adultCards') || !landingSource.includes('id="adult-studies"'))
   fail('separate adult thematic landing section missing');
 if (wrapper.includes('PASTOR_SERIES') || wrapper.includes('pastor-series/og-hero')) fail('pastor-series metadata leaked into teen wrapper');
@@ -422,6 +432,10 @@ if (fs.existsSync(DIST)) {
         fail(route + ': independent-cycle progress mismatch');
     }
     if (route === LANDING) {
+      // This release candidate contains a source-only draft. The future
+      // approved atomic publication must update route and discovery gates together.
+      if (/data-teen-personal-letter\s*=/.test(html) || html.includes(LETTER_ROUTE) || fs.existsSync(routeFile(LETTER_ROUTE)))
+        fail(route + ': unpublished personal letter must not leak into production HTML or route output');
       // The shared collection exposes both groups, not a mandatory reading chain.
       const collections = [];
       for (const match of html.matchAll(/<script\b[^>]*\btype=["']application\/ld\+json["'][^>]*>([\s\S]*?)<\/script>/gi)) {
