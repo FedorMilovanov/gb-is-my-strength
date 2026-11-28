@@ -22,6 +22,7 @@
   let lifecycleBound = false;
   let originalPrepare = null;
   let preparedForPrint = false;
+  let nativePrintInProgress = false;
   let lastReport = null;
 
   const PROPERTIES = ['display', 'width', 'max-width', 'vertical-align', 'box-sizing'];
@@ -220,12 +221,16 @@
   function bindLifecycle() {
     if (lifecycleBound) return;
     lifecycleBound = true;
-    window.addEventListener('beforeprint', () => { prepareForPrint(); });
-    // beforeprint may run before the print viewport exists. Recompute after
-    // the semantic owner's print-media listener has classified actual paper.
+    window.addEventListener('beforeprint', () => {
+      nativePrintInProgress = true;
+      prepareForPrint();
+    });
+    // Native print can fire this after Blink has fixed its page count. Never
+    // change geometry in that window; emulated print preflight still works.
     try {
       const media = window.matchMedia('print');
       const onChange = (event) => {
+        if (nativePrintInProgress) return;
         if (event.matches) prepareForPrint();
         else {
           clearGeometry();
@@ -238,6 +243,7 @@
     window.addEventListener('afterprint', () => {
       clearGeometry();
       lastReport = null;
+      nativePrintInProgress = false;
     });
   }
 

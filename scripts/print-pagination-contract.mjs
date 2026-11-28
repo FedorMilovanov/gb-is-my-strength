@@ -811,9 +811,12 @@ try {
         const paper = paperFormatWitness(pdf, format);
         const header = hermHeaderWitness(await readFile(txt, 'utf8'), HERM_HEADER_EXPECTED);
         const runtime = javaScriptEnabled ? await page.evaluate(() => window.__gbPaperFormatWitness) : null;
+        // Native beforeprint can precede the print-media viewport. Its A4
+        // fallback is intentional: changing geometry after page counting can
+        // truncate the PDF. Physical paper dimensions are checked separately.
         const expectedMm = format === 'A4' ? 269 : 251.4;
-        const runtimeOk = !javaScriptEnabled || (runtime?.source === 'print-media-14mm-css-margins'
-          && Math.abs(runtime.contentMm - expectedMm) < 0.01);
+        const runtimeOk = !javaScriptEnabled || (runtime?.source === 'a4-fallback' && Math.abs(runtime.contentMm - 269) < 0.01)
+          || (runtime?.source === 'print-media-14mm-css-margins' && Math.abs(runtime.contentMm - expectedMm) < 0.01);
         await page.waitForFunction(() => !matchMedia('print').matches
           && !document.querySelector('[data-gb-print-monolith]')
           && !document.documentElement.hasAttribute('data-gb-print-geometry-ready'));
@@ -825,6 +828,49 @@ try {
       } finally {
         await context.close();
       }
+    }
+  }
+  // Native print must not silently lose article tails after Blink counts pages.
+  // Compare against a same-build, same-engine preflight, not a stale baseline.
+  // The threshold is a loss detector, not a proof that every word survived.
+  report.nativeCompleteness = [];
+  const nativeCases = [
+    ['kod-mobile', '/articles/kod-da-vinchi/', 390, 'A4', '© 2026'],
+    ['gill-tablet', '/articles/dzhon-gill-chast-2-uchenyi/', 688, 'A4', 'Перевод редакции'],
+    ['pastor-desktop', '/articles/20-antisovetov-pastoru/', 1440, 'A4', 'Email'],
+    ['herm-letter', '/articles/hermenevticheskaya-otsenka-hristotsentrichnoy-germenevtiki/', 1240, 'Letter', 'Email'],
+  ];
+  for (const [name, url, width, format, tail] of nativeCases) {
+    const context = await browser.newContext({ viewport: { width, height: 900 }, serviceWorkers: 'block' });
+    try {
+      const render = async (emulated) => {
+        const page = await context.newPage();
+        await page.route('**/*', r => r.request().url().startsWith(base + '/') ? r.continue() : r.abort());
+        const response = await page.goto(base + url, { waitUntil: 'load' });
+        if (response?.status() !== 200) throw new Error('route not served');
+        await page.evaluate(async () => { await document.fonts?.ready; });
+        await page.waitForFunction(() => window.GBPrintPagination?.geometryVersion === 3);
+        if (emulated) await page.emulateMedia({ media: 'print' });
+        const pdf = join(formatDir, `${name}-${emulated ? 'preflight' : 'native'}.pdf`);
+        await page.pdf({ path: pdf, format, printBackground: true, preferCSSPageSize: true });
+        const text = execFileSync('pdftotext', ['-layout', pdf, '-'], { encoding: 'utf8', maxBuffer: 16 * 1024 * 1024 });
+        await page.close();
+        return { pdf, text, words: text.trim().split(/\s+/u).length };
+      };
+      const native = await render(false), reference = await render(true);
+      const ratio = native.words / reference.words;
+      // A high ratio can mask a lost small final page. Require the shared final
+      // inscription too whenever the same-build print preflight contains it.
+      const finalInscription = 'SOLI DEO GLORIA';
+      const inscriptionPresent = !reference.text.toUpperCase().includes(finalInscription)
+        || native.text.toUpperCase().includes(finalInscription);
+      const passed = ratio >= 0.99 && native.text.includes(tail) && inscriptionPresent;
+      report.nativeCompleteness.push({ name, nativeWords: native.words, referenceWords: reference.words, ratio, tail, inscriptionPresent, passed });
+      if (!passed) report.failures.push(`${name}: native print lost content compared with preflight (ratio ${ratio.toFixed(4)}, tail ${native.text.includes(tail)}, final inscription ${inscriptionPresent})`);
+    } catch (error) {
+      report.failures.push(`${name}: native print completeness: ${String(error)}`);
+    } finally {
+      await context.close();
     }
   }
   // Protected Nagornaya: clean physical PDFs for the existing raster/semantic gate.

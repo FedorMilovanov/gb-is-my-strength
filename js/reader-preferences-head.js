@@ -683,11 +683,23 @@
     getReport: function () { return report ? JSON.parse(JSON.stringify(report)) : null; }
   };
 
-  window.addEventListener('beforeprint', prepare);
-  window.addEventListener('afterprint', reset);
+  // Chromium can dispatch the media change after it has counted print pages.
+  // Reclassifying at that point can silently cut off the end of long PDFs.
+  var nativePrintInProgress = false;
+  window.addEventListener('beforeprint', function (event) {
+    nativePrintInProgress = true;
+    prepare(event);
+  });
+  window.addEventListener('afterprint', function () {
+    reset();
+    nativePrintInProgress = false;
+  });
   try {
     var media = window.matchMedia('print');
-    var onChange = function (event) { if (event.matches) prepare(); else reset(); };
+    var onChange = function (event) {
+      if (nativePrintInProgress) return;
+      if (event.matches) prepare(); else reset();
+    };
     if (media.addEventListener) media.addEventListener('change', onChange);
     else if (media.addListener) media.addListener(onChange);
   } catch (_) {}
