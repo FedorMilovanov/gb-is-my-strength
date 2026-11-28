@@ -57,12 +57,12 @@ import { READER_SPEED_RATES } from '@/components/reader-platform/ReaderSpeedCont
     const status = slot.querySelector<HTMLElement>('[data-jn-status]');
     if (!speech || !rate || !projection || !play || !stop || !select || !status ||
         projection.getRoot(document) !== main || !projection.getTtsSegments(document).length) return;
-    let started = false;
-    const syncDock = () => slot.toggleAttribute('data-jn-docked', started && slot.getBoundingClientRect().bottom <= 56);
+    let sessionActive = false;
+    const syncDock = () => slot.toggleAttribute('data-jn-docked', sessionActive && slot.getBoundingClientRect().bottom <= 56);
     const sync = () => {
       const state = speech.getState();
       const active = ['starting', 'playing', 'paused'].includes(state.phase);
-      started ||= active;
+      sessionActive = active;
       slot.toggleAttribute('data-jn-active', active);
       syncDock();
       stop.disabled = !active;
@@ -73,7 +73,27 @@ import { READER_SPEED_RATES } from '@/components/reader-platform/ReaderSpeedCont
         state.phase === 'complete' ? 'Озвучка завершена.' : '';
     };
     select.addEventListener('change', () => { rate.persist(select.value); sync(); });
-    stop.addEventListener('click', () => { play.focus({ preventScroll: true }); speech.stop(); });
+    stop.addEventListener('click', () => {
+      // Once stopped, the controls return to their inline position. If that is
+      // above the viewport, move keyboard focus to visible article text rather
+      // than leaving it on an off-screen play button or jumping to the top.
+      const inlineAboveViewport = slot.getBoundingClientRect().bottom <= 56;
+      speech.stop();
+      if (!inlineAboveViewport) { play.focus({ preventScroll: true }); return; }
+      const target = Array.from(main.querySelectorAll<HTMLElement>('p,h2,h3')).find(node => {
+        const rect = node.getBoundingClientRect();
+        return rect.bottom > 56 && rect.top < window.innerHeight && rect.height > 0;
+      });
+      if (target) {
+        const previous = target.getAttribute('tabindex');
+        target.setAttribute('tabindex', '-1');
+        target.addEventListener('blur', () => {
+          if (previous === null) target.removeAttribute('tabindex');
+          else target.setAttribute('tabindex', previous);
+        }, { once: true });
+        target.focus({ preventScroll: true });
+      }
+    });
     window.addEventListener('gb:reader-tts-state', sync);
     window.addEventListener('gb:tts-rate-change', sync);
     window.addEventListener('storage', sync);

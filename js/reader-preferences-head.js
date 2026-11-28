@@ -546,6 +546,13 @@
       if (nodes[i].closest && nodes[i].closest(
         '[data-print-policy="include"],.gb-accuracy-block,section.related-articles,cite,nav.breadcrumb'
       )) continue;
+      // In native beforeprint the print viewport may not exist yet, so the
+      // semantic closing group is not constructed. The tail and editorial
+      // author card can then follow the chosen anchor. Do not hide them, or an
+      // ancestor that contains them, as generic trailing chrome.
+      var authoredTrailing = '[data-print-tail],.article-end-sdg-wrap,.article-end-sdg,.astro-author-card,.author-card';
+      if (nodes[i].closest && nodes[i].closest(authoredTrailing)
+          || nodes[i].querySelector && nodes[i].querySelector(authoredTrailing)) continue;
       mark(nodes[i], 'data-print-terminal-flow', '1');
       mark(nodes[i], 'data-print-terminal-follower', '1');
       result.flow += 1;

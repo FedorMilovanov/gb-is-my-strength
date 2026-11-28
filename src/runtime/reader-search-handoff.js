@@ -9,8 +9,11 @@ function targetArticle(){
 }
 // The canonical palette passes the actual activated result, never a preview
 // link inferred from hover, focus, or an independently updated result list.
-function prepare(href,rawQuery){
+function prepare(href,rawQuery,options={}){
  clearHandoff();
+ // Scripture index fragments are already authoritative occurrence anchors.
+ // Do not replace them with a literal-query handoff or its fallback.
+ if(options.exactScripture)return href;
  if(typeof href!=='string'||!href.trim()||href==='#')return href;
  let target;
  try{target=new URL(href,location.href);}catch(_){return href;}
