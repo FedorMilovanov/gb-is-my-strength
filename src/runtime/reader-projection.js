@@ -168,7 +168,7 @@
 
   function getSearchText(scope = document) {
     const root = readerRoot(scope);
-    return root ? normalizeText(blockElements(root, 'search').map(readableText).join(' ')) : '';
+    return root ? normalizeText(blockElements(root, 'search').map((element) => readableText(element, 'search')).join(' ')) : '';
   }
 
   function getPrintNodes(scope = document) {

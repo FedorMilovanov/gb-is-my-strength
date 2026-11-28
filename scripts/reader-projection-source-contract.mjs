@@ -100,7 +100,7 @@ check('RP-SPEAK-08', 'speakable', 'Projection synchronizes JSON-LD selectors', h
 
 check('RP-PRINT-01', 'print-search', 'Print owner remains separate', has(text.print, 'window.GBPrintPagination') && !has(text.projection, 'GBPrintPagination ='), 'print ownership');
 check('RP-PRINT-02', 'print-search', 'Projection provides print order without geometry', has(text.projection, 'function getPrintNodes') && !has(text.projection, 'getBoundingClientRect'), 'semantic print API');
-check('RP-PRINT-03', 'print-search', 'Projection search output is normalized', has(text.projection, "normalizeText(blockElements(root, 'search').map(readableText).join(' '))"), 'search normalization');
+check('RP-PRINT-03', 'print-search', 'Projection search output is normalized', has(text.projection, "normalizeText(blockElements(root, 'search').map((element) => readableText(element, 'search')).join(' '))"), 'search normalization');
 check('RP-PRINT-04', 'print-search', 'Pagefind ignore remains a policy exclusion', count(text.projection, /\[data-pagefind-ignore\]/g) >= 1, 'Pagefind exclusion');
 check('RP-LIFE-01', 'lifecycle', 'Projection initializes at DOMContentLoaded', has(text.projection, 'DOMContentLoaded'), 'DOMContentLoaded');
 check('RP-LIFE-02', 'lifecycle', 'Projection initializes on Astro navigation', has(text.projection, 'astro:page-load'), 'Astro lifecycle');
