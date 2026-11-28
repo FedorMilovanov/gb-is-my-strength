@@ -104,7 +104,9 @@ import { READER_SPEED_RATES } from '@/components/reader-platform/ReaderSpeedCont
   .jn-dial svg { grid-area: 1 / 1; box-sizing: content-box; padding: 2px; border-radius: 50%; background: var(--je-paper); }
   .jn-pause-icon, .jn-play[data-state="playing"] .jn-play-icon { display: none; }
   .jn-play[data-state="playing"] .jn-pause-icon { display: block; }
-  .jn-status { flex: 1 0 100%; color: var(--je-muted); font-weight: 400; overflow-wrap: anywhere; }
+  /* The status shares the row instead of claiming a second one: a two-line
+     docked panel would cover the Journal return link and the sources note. */
+  .jn-status { flex: 1 1 0; min-width: 0; color: var(--je-muted); font-weight: 400; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
   .jn-status:empty { position: absolute; width: 1px; height: 1px; overflow: hidden; }
   /* Same DOM controls stay reachable as the canonical narration follows text. */
   .jn-slot:is([data-jn-active], [data-jn-docked]) .jn-controls { position: fixed; z-index: 900; inset-inline-end: max(12px, env(safe-area-inset-right)); inset-block-end: max(12px, env(safe-area-inset-bottom)); max-width: calc(100vw - 24px); padding: 7px; background: var(--je-paper); border: 1px solid var(--je-rule); box-shadow: 0 4px 18px #0002; border-radius: 6px; }
