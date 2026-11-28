@@ -608,6 +608,7 @@
 
     var scope = root && root.parentElement ? root.parentElement : document;
     var tails = collectOutermostTails(scope);
+    var lastTerminalTail = null;
     stats.tails = tails.length;
     for (var t = 0; t < tails.length; t++) {
       var tail = tails[t];
@@ -617,6 +618,7 @@
       }
       mark(tail, 'data-print-flow', 'atomic');
       mark(tail, 'data-print-tail', '1');
+      lastTerminalTail = tail;
       var previous = previousSemanticFlow(tail, scope);
       if (!previous) continue;
       var combined = previous.getBoundingClientRect().height + tail.getBoundingClientRect().height + measureMm(8);
@@ -629,7 +631,14 @@
         }
       }
     }
-    var terminalAnchor = closingGroups.length ? closingGroups[closingGroups.length - 1].group : findTerminalAnchor(root, scope);
+    // findTerminalAnchor only searches inside `root` (article.article-body), but the
+    // authored closing blocks — Soli Deo Gloria and, on some routes, the author card —
+    // live in <main> AFTER that article: 87 of 87 SDG blocks sit outside <article>.
+    // Without print media the closing-group branch never runs, so the fallback anchor
+    // landed on the article's own last block and markTerminalRegion then hid everything
+    // after it, i.e. the closing block itself. Prefer the tail already proven terminal.
+    var terminalAnchor = closingGroups.length ? closingGroups[closingGroups.length - 1].group
+      : (lastTerminalTail || findTerminalAnchor(root, scope));
     if (terminalAnchor) {
       var terminalRegion = markTerminalRegion(terminalAnchor, scope);
       stats.terminalFlow += terminalRegion.flow;

@@ -16,6 +16,7 @@ function harness({
   clickIndex = selectedIndex,
   query = 'беспрецедентный',
   literalOccurrence = false,
+  authoredAnchors = new Set(),
 } = {}) {
   const origin = 'https://reader.test';
   const storage = new Map();
@@ -104,6 +105,11 @@ function harness({
       if (selector === '.cp-backdrop.is-open #cp-listbox .cp-item') return selectedItem;
       return null;
     },
+    // Authored anchors that really exist on the page. The exact-scripture index
+    // ships validated fragments, and those must survive the morphology fallback.
+    getElementById(id) {
+      return authoredAnchors.has(id) ? { id } : null;
+    },
     addEventListener(type, listener) { documentListeners.set(type, listener); },
     dispatchEvent(event) { events.push(event); return true; },
     createTreeWalker() {
@@ -162,6 +168,24 @@ function entry(path = '/articles/gill-ii/', extra = {}) {
   assert.equal(fallback?.detail?.targetPath, '/articles/gill-ii/');
   assert.equal(fallback?.detail?.fallbackFocused, true);
   assert.equal(state.events.some(event => event.type === 'gb:search-source-focused'), false);
+}
+
+// Authored anchor that really exists on the page: the morphology fallback must
+// NOT clear it and must NOT drag focus to <h1>. The exact-scripture index ships
+// validated fragments, so losing them moves the reader thousands of px away.
+{
+  const state = harness({
+    entry: entry(),
+    hash: '#blagoslovenie-i-proklyatie',
+    authoredAnchors: new Set(['blagoslovenie-i-proklyatie']),
+  });
+  assert.equal(state.storage.has(KEY), false, 'handoff is still consumed once');
+  assert.equal(state.location.hash, '#blagoslovenie-i-proklyatie', 'authored anchor survives morphology fallback');
+  assert.notEqual(state.document.activeElement, state.heading, 'focus is not stolen by the article heading');
+  assert.equal(state.heading.scrolled, false, 'article heading is not scrolled into view');
+  const fallback = state.events.find(event => event.type === 'gb:search-source-fallback');
+  assert.equal(fallback?.detail?.reason, 'literal-occurrence-not-found');
+  assert.equal(fallback?.detail?.fallbackFocused, false, 'no heading fallback fired for a real anchor');
 }
 
 // Exact literal matches keep the source paragraph, range selection and
@@ -272,4 +296,4 @@ function entry(path = '/articles/gill-ii/', extra = {}) {
   assert.equal(JSON.parse(state.storage.get(KEY)).pilot,false);
 }
 
-console.log('reader-search-handoff unit contract: PASS (10 cases)');
+console.log('reader-search-handoff unit contract: PASS (11 cases)');

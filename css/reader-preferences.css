@@ -48,8 +48,8 @@ html[data-reader-theme="sepia"] {
   --color-text: #493720;
   --color-text-primary: #3d2d1b;
   --color-text-secondary: #68543a;
-  --color-text-muted: #76654d;
-  --color-text-faint: #907d61;
+  --color-text-muted: #6b583f;
+  --color-text-faint: #6b583f;
   --color-text-warm: #493720;
   --color-text-warm-muted: #68543a;
   --color-border: #d5c39f;
@@ -87,8 +87,29 @@ html[data-reader-theme="sepia"] body {
   color: var(--color-text, #493720);
 }
 
-html[data-reader-theme="sepia"] a {
+/* Bare prose links inside the article body only. Authored components (CTAs,
+   buttons-as-links, skip links, rails) own their own colour and must keep it;
+   repainting every <a> turned .izbrannoe-cta into #654b80 on #7c2d2d (1.26:1).
+   :where()/lower specificity is NOT an option here — it would let this rule be
+   outranked in some branches but also strip colour from elements that rely on
+   inheriting it (the header brand rendered invisible at 1.00:1). */
+html[data-reader-theme="sepia"] :is(main, article, .article-main, .article-body) a:not([class]) {
   color: var(--color-link, #654b80);
+}
+
+/* The sepia block must carry the --astro-color-* bridge. tokens.css seeds those
+   six tokens with dark-theme values and native-article-colors.css only rebinds
+   five of them (never --astro-color-gold), so sepia inherits a dark palette.
+   --astro-color-text otherwise stayed #e8e3d5 and the header brand was readable
+   only because the blanket anchor rule above happened to paint it. */
+html[data-reader-theme="sepia"] {
+  --astro-color-bg: var(--color-canvas);
+  --astro-color-surface: var(--color-surface);
+  --astro-color-card: var(--color-surface, #f6ecd6);
+  --astro-color-text: var(--color-text);
+  --astro-color-muted: var(--color-text-muted);
+  --astro-color-border: var(--color-border);
+  --astro-color-gold: var(--color-accent);
 }
 
 html[data-reader-theme="sepia"] ::selection {

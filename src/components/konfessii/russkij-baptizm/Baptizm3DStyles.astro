@@ -1,5 +1,13 @@
 <style is:inline>
 :root{--gold:#e8c879;--gold-soft:rgba(232,200,121,.55);--bg:#08080e;--panel:#12121b;--txt:#e9e4d6;--muted:#8a857f;}
+/* This page is dark by design: its canvas is --bg:#08080e whatever the reader
+   theme says. The reader themes also publish a --muted built for a LIGHT canvas
+   (sepia ships #6b583f), and that token leaked onto the dark canvas, dropping the
+   breadcrumb to 2.94:1. The page must keep ownership of its own ink: pin a muted
+   value that is legible on #08080e (7.18:1, was 5.46:1 with the seeded #8a857f). */
+html[data-reader-theme="light"]:root,html[data-reader-theme="light"],
+html[data-reader-theme="sepia"]:root,html[data-reader-theme="sepia"],
+html[data-reader-theme="dark"]:root,html[data-reader-theme="dark"]{--muted:#a09a94;}
 *{margin:0;padding:0;box-sizing:border-box}
 html{height:100%;background:var(--bg)}
 body{height:100%;min-width:0;min-height:0;background:var(--bg);color:var(--txt);font-family:"Segoe UI",system-ui,-apple-system,Roboto,Arial,sans-serif;overflow:hidden;display:flex;flex-direction:column}

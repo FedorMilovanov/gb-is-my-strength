@@ -19,11 +19,24 @@ except ImportError as error:
 
 ROOT = Path(__file__).resolve().parents[2]
 PAPER_POINTS = {"A4": (595.28, 841.89), "Letter": (612, 792)}
+# Authored completeness floor. A printed surface may not drop below this share of
+# its committed word total; see data/journal-print-word-floor.json for the numbers
+# and their provenance. The floor is authored, not derived from the run under test.
+WORD_FLOOR_SHARE = 0.985
 
 
 def resolve(value):
     item = Path(value)
     return item if item.is_absolute() else ROOT / item
+
+
+def word_floor():
+    path = ROOT / "data" / "journal-print-word-floor.json"
+    try:
+        payload = json.loads(path.read_text())
+        return {k: int(v) for k, v in payload.get("floors", {}).items()}
+    except (OSError, ValueError):
+        return {}
 
 
 def normalize(text, *, fold=False):
@@ -37,6 +50,12 @@ def digest(value):
 
 def key(case):
     return (case["kind"], case["paper"], case["theme"], case["javaScriptEnabled"])
+
+
+def floor_key(case):
+    """Human-readable matrix key used by data/journal-print-word-floor.json."""
+    return "{}/{}/{}/{}".format(case["kind"], case["paper"], case["theme"],
+                                "js" if case["javaScriptEnabled"] else "nojs")
 
 
 def missing_source_boundaries(dom, all_text):
@@ -99,6 +118,12 @@ def inspect(case):
         "pages": len(texts), "pageSizes": sizes,
         # Detect last-sheet orphans that a mere nonempty-text check misses.
         "lastPageWords": len(texts[-1].split()) if texts else 0,
+        # Completeness witness. lastPageWords only watches the final sheet, so a
+        # document that silently loses a middle page still looks healthy (see the
+        # history/Letter capture where pages 10-11 vanished: 3659 -> 3275 words
+        # while lastPageWords stayed at 83). The total is cheap, deterministic and
+        # needs no baseline witness in the capture.
+        "totalPageWords": sum(len(text.split()) for text in texts),
         # Chromium rounds paper dimensions to device pixels (less than 1.1pt).
         "paperSizeCorrect": bool(sizes) and all(abs(size[i] - expected_size[i]) < 1.1 for size in sizes for i in (0, 1)),
         "allPagesHaveText": bool(texts) and all(text.strip() for text in texts),
@@ -125,6 +150,7 @@ def inspect(case):
 
 
 def analyze(capture, baseline=None):
+    FLOORS = word_floor()
     cases = capture["cases"]
     before = {key(case): case for case in baseline["cases"]} if baseline else {}
     problems, results = [], []
@@ -163,6 +189,11 @@ def analyze(capture, baseline=None):
                     failures.append("internal editorial handoff wording leaked into published article PDF")
                 if result["lastPageWords"] < 65:
                     failures.append(f"near-empty final historical paper sheet ({result['lastPageWords']} words)")
+                floor = FLOORS.get(floor_key(case))
+                if floor and result["totalPageWords"] < floor * WORD_FLOOR_SHARE:
+                    failures.append(
+                        f"printed word total collapsed ({floor} -> {result['totalPageWords']} words, "
+                        f"floor {floor * WORD_FLOOR_SHARE:.0f})")
                 if not case["dom"].get("companion"):
                     failures.append("missing link to 2025–2026 companion dossier")
             if baseline:

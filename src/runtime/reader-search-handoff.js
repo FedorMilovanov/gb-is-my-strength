@@ -81,15 +81,26 @@ function fallback(entry,reason,article){
  let fallbackFocused=false;
  if(reason==='literal-occurrence-not-found'){
   // Pagefind may attach a heading fragment to an excerpt. Morphology is not
-  // evidence for that exact location, so keep the article route but clear it.
+  // evidence for that exact location. But an authored anchor that really exists
+  // on the page (the exact-scripture index ships validated fragments) IS
+  // evidence: never clear it and never yank focus to <h1>.
+  let resolvedHash=false;
   try{
-   if(location.hash&&typeof history!=='undefined'&&typeof history.replaceState==='function'){
-    const unanchored=new URL(location.href);
-    unanchored.hash='';
-    history.replaceState(history.state,'',unanchored.href);
+   if(location.hash&&location.hash.length>1){
+    const id=decodeURIComponent(location.hash.slice(1));
+    resolvedHash=!!(id&&document.getElementById(id));
    }
   }catch(_){}
-  try{fallbackFocused=focusArticleFallback(article)}catch(_){}
+  if(!resolvedHash){
+   try{
+    if(location.hash&&typeof history!=='undefined'&&typeof history.replaceState==='function'){
+     const unanchored=new URL(location.href);
+     unanchored.hash='';
+     history.replaceState(history.state,'',unanchored.href);
+    }
+   }catch(_){}
+   try{fallbackFocused=focusArticleFallback(article)}catch(_){}
+  }
  }
  document.dispatchEvent(new CustomEvent('gb:search-source-fallback',{detail:{
   query:entry.query,path:location.pathname,targetPath:entry.path,reason,fallbackFocused
