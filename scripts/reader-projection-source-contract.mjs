@@ -65,7 +65,7 @@ check('RP-POLICY-13', 'policy', 'Projection strips interactive inline content', 
 check('RP-POLICY-14', 'policy', 'Projection strips English source text from Russian speech', has(text.projection, "'[lang=\"en\"]', '[lang^=\"en-\"]'"), 'language strip');
 check('RP-POLICY-15', 'policy', 'Projection avoids nested list duplication', has(text.projection, "element.matches('li') && containsBlocks(element) && !ownReadableText(element, policy)"), 'container list guard');
 check('RP-TTS-09', 'tts-bridge', 'Speech strips opted-out descendants before speaking', has(text.projection, '${INLINE_STRIP_SELECTOR},${TTS_EXCLUDE_SELECTOR}') && has(text.projection, "text: blockText(element, 'reader')"), 'descendant speech exclusion');
-check('RP-TTS-11', 'tts-bridge', 'Projected text is joined from text nodes, never glued across elements', has(text.projection, 'flattenText(stripText(') && has(text.projection, 'parts.join(\' \')'), 'text-node flattening');
+check('RP-TTS-11', 'tts-bridge', 'Projected text preserves inline boundaries and separates structural elements', has(text.projection, 'flattenText(stripText(') && has(text.projection, "parts.join('')") && has(text.projection, 'structural.has(child.tagName)'), 'structural flattening');
 check('RP-POLICY-17', 'policy', 'Speech-only markers do not remove content from search or print', has(text.projection, "return Boolean(ownReadableText(element, policy) || blockText(element, policy));") && has(text.projection, "return root ? blockElements(root, 'print') : [];"), 'policy-scoped exclusion');
 check('RP-POLICY-16', 'policy', 'Projection avoids nested blockquote duplication', has(text.projection, "element.matches('blockquote') && element.querySelector(':scope > p')"), 'quote guard');
 

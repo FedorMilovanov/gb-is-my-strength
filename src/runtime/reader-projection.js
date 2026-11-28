@@ -23,7 +23,7 @@
   ].join(',');
   const INLINE_STRIP_SELECTOR = [
     'script', 'style', 'noscript', 'button', 'svg', 'audio', 'video',
-    '[lang="en"]', '[lang^="en-"]', '.gtip', '.fn-marker', '.tooltip',
+    '[lang="en"]', '[lang^="en-"]', '.gtip', '.btip', '.fn-marker', '.tooltip',
     '.footnote-popup', '[aria-hidden="true"]', '[data-reader-exclude]', '[data-no-speech]',
   ].join(',');
   const NOTE_SELECTOR = '.footnote,.footnotes,.fn-marker,.tooltip,.footnote-popup,[data-reader-note-policy="exclude"]';
@@ -109,19 +109,25 @@
     return normalizeText(flattenText(clone));
   }
 
-  // Adjacent elements carry no whitespace of their own: <time>2013</time><span>
-  // reads as «2013Евангелие». Join text nodes with a separator; normalizeText
-  // then collapses it and drops it before punctuation.
+  // Preserve authored inline boundaries: markup may split a single word, or
+  // wrap punctuation. Only structural elements and explicit line breaks imply
+  // separation; visual cards must author spaces between adjacent inline labels.
   function flattenText(root) {
     const parts = [];
+    const structural = new Set(['ADDRESS', 'ARTICLE', 'ASIDE', 'BLOCKQUOTE', 'BR', 'DD', 'DIV', 'DL', 'DT', 'FIGCAPTION', 'FIGURE', 'H1', 'H2', 'H3', 'H4', 'H5', 'H6', 'HEADER', 'LI', 'OL', 'P', 'SECTION', 'UL']);
     const walk = (node) => {
       Array.from(node.childNodes).forEach((child) => {
         if (child.nodeType === 3) parts.push(child.data);
-        else if (child.nodeType === 1) walk(child);
+        else if (child.nodeType === 1) {
+          const separated = structural.has(child.tagName);
+          if (separated) parts.push(' ');
+          walk(child);
+          if (separated) parts.push(' ');
+        }
       });
     };
     walk(root);
-    return parts.join(' ');
+    return parts.join('');
   }
 
   function containsBlocks(element) {

@@ -204,6 +204,14 @@ async function runRouteCase(browser, origin, route, viewport, checks) {
   record(checks, `${prefix}-17`, 'preservation', 'canonical TTS owner remains installed', Number(state.ttsOwner) >= 2, state.ttsOwner);
   record(checks, `${prefix}-18`, 'preservation', 'controls accessibility owner remains installed', Number(state.controlsOwner) >= 1, state.controlsOwner);
   record(checks, `${prefix}-19`, 'runtime', 'no uncaught page errors', pageErrors.length === 0, pageErrors);
+  if (route.id === 'gill') {
+    const shelf = await page.evaluate(() => {
+      const node = document.querySelector('.gill-series-shelf');
+      return { exists: !!node, spoken: window.GBReaderProjection.getTtsSegments().filter((segment) => node?.contains(segment.element)).length,
+        printed: window.GBReaderProjection.getPrintNodes().filter((item) => node?.contains(item)).length };
+    });
+    record(checks, `${prefix}-shelf`, 'projection', 'series navigation shelf stays out of article projections', shelf.exists && shelf.spoken === 0 && shelf.printed === 0, shelf);
+  }
   if (route.expectSummary) {
     record(checks, `${prefix}-20`, 'summary', 'summary is explicitly included', state.summaryCount >= 1, state.summaryCount);
   } else {
@@ -318,18 +326,52 @@ async function runBridgeCase(browser, origin, checks) {
   record(checks, 'bridge-16', 'tts-runtime', 'canonical TTS does not speak excluded text', !speech.texts.some((text) => text.includes('ПРОЕКЦИЯ ИСКЛЮЧЕНА')), speech);
   record(checks, 'bridge-17', 'tts-runtime', 'canonical TTS enters active phase', ['starting', 'playing'].includes(speech.phase), speech);
   record(checks, 'bridge-18', 'runtime', 'bridge case has no uncaught page errors', pageErrors.length === 0, pageErrors);
+  const inline = await page.evaluate(() => {
+    const fixture = document.createElement('article');
+    fixture.setAttribute('data-reader-range', '');
+    fixture.innerHTML = `<p id="inline">партикулярно-<abbr>баптистских</abbr> <em>kaige</em>-перевод <mark>сло</mark>ва (<em>текст</em>) [<strong>цитата</strong>]</p>
+      <p id="excluded"><span data-tts-policy="exclude">VISIBLE METADATA ONLY</span></p>
+      <p id="mixed">Keep <span data-tts-policy="exclude">NO-SPEECH-BADGE</span> end.</p>
+      <p id="tooltip">Стих<span class="btip">Синодальный перевод</span> рядом.</p>
+      <ul><li><div><time>2013</time> <span>Евангелие и миссия</span></div><div><p>Вложенный текст</p></div></li></ul>`;
+    document.body.append(fixture);
+    const api = window.GBReaderProjection;
+    const segments = api.getTtsSegments(fixture).map(({ element, text }) => ({ id: element.id, text }));
+    const search = api.getSearchText(fixture);
+    const print = api.getPrintNodes(fixture).map((node) => node.id);
+    fixture.remove();
+    return { segments, search, print };
+  });
+  const inlineText = 'партикулярно-баптистских kaige-перевод слова (текст) [цитата]';
+  record(checks, 'inline-01', 'projection', 'inline markup preserves words, hyphens and punctuation in speech', inline.segments.some((s) => s.id === 'inline' && s.text === inlineText), inline);
+  record(checks, 'inline-02', 'projection', 'inline markup preserves the same words in search', inline.search.includes(inlineText), inline);
+  record(checks, 'inline-03', 'projection', 'speech-only metadata remains searchable and printable', inline.search.includes('VISIBLE METADATA ONLY') && inline.print.includes('excluded') && !inline.segments.some((s) => s.id === 'excluded'), inline);
+  record(checks, 'inline-04', 'projection', 'mixed speech excludes opted-out descendant', inline.segments.some((s) => s.id === 'mixed' && s.text === 'Keep end.'), inline);
+  record(checks, 'inline-05', 'projection', 'nested cards retain authored labels without repeating prose', inline.segments.some((s) => s.text === '2013 Евангелие и миссия') && inline.segments.filter((s) => s.text.includes('Вложенный текст')).length === 1, inline);
+  record(checks, 'inline-06', 'projection', 'inline scripture tooltips are not spoken or indexed', inline.segments.some((s) => s.id === 'tooltip' && s.text === 'Стих рядом.') && !inline.search.includes('Синодальный перевод'), inline);
   await page.screenshot({ path: path.join(REPORTS, 'reader-projection-bridge-mobile.png'), fullPage: false });
   await context.close();
 }
 
 const { server, origin } = await startServer();
-const browser = await chromium.launch({ headless: true });
+const browser = await chromium.launch({ headless: true, ...(process.env.JOURNAL_CHROMIUM_EXECUTABLE ? { executablePath: process.env.JOURNAL_CHROMIUM_EXECUTABLE } : {}) });
 const checks = [];
 try {
   for (const route of ROUTES) {
     for (const viewport of VIEWPORTS) await runRouteCase(browser, origin, route, viewport, checks);
   }
   await runBridgeCase(browser, origin, checks);
+  for (const [id, route, expected] of [
+    ['history', '/journal/dossiers/g3/history/', ['2013 Евангелие и миссия', '2014 Учение о Церкви']],
+    ['lawson', '/articles/steven-lawson-samoobman-i-publichnyy-golos/', ['1980-е–2014 Долгая пасторская служба', '2017 Самообман и совесть В проповеди']],
+  ]) {
+    const page = await browser.newPage();
+    await page.goto(`${origin}${route}`, { waitUntil: 'domcontentloaded' });
+    await page.waitForFunction(() => window.GBReaderProjection?.version === 1);
+    const texts = await page.evaluate(() => window.GBReaderProjection.getTtsSegments().map((s) => s.text));
+    record(checks, `card-${id}`, 'projection', 'real timeline labels and prose retain authored word boundaries', expected.every((value) => texts.some((text) => text.includes(value))), expected);
+    await page.close();
+  }
 } finally {
   await browser.close();
   await new Promise((resolve) => server.close(resolve));
