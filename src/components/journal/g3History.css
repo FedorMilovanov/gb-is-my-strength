@@ -82,7 +82,13 @@
      nearly empty last page and breaks the 65-word gate. Bind it to the
      bibliography above, so the last printed entries travel with it. Paper
      size, margins and the gate itself stay untouched. */
-  .journal-edition .je-history-article #history-bibliography { break-after: avoid; }
-  .journal-edition .je-history-article #g3-epilogue { break-before: avoid; }
-  .journal-edition .je-history-article .dossier-footer { break-before: avoid; break-inside: avoid; }
+  /* Give the closing spread its own sheet together with the last sources.
+     Chromium ignores break-before: avoid, so bind the unit explicitly: the
+     second-to-last entry starts a fresh sheet and the final entry, epilogue,
+     companion card and credits stay whole behind it. Every engine then ends
+     with a substantial last page instead of stray closing lines. */
+  .journal-edition .je-history-article .bibliography-item:nth-last-child(2) { break-before: page; }
+  .journal-edition .je-history-article #g3-epilogue { break-inside: avoid; }
+  .journal-edition .je-history-article #g3-epilogue > :is(.module-label, h2, .prose, .je-next-story) { break-inside: avoid; }
+  .journal-edition .je-history-article .dossier-footer { break-inside: avoid; }
 }
