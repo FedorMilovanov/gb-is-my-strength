@@ -267,7 +267,7 @@ async function exerciseJourneyPrintLabels(page) {
     for (const media of ['screen', 'print']) {
       await page.emulateMedia({ media });
       const result = await page.locator('figure[aria-labelledby="lot-journey-caption"] svg').evaluate(svg => {
-        const labels = [...svg.querySelectorAll('.lot-journey-reference-labels > text')];
+        const labels = [...svg.querySelectorAll('g:nth-of-type(3) > text')];
         const allText = [...svg.querySelectorAll('text')];
         const view = svg.viewBox.baseVal;
         const overlaps = [];
