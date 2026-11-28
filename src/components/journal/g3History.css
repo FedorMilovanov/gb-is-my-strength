@@ -77,11 +77,6 @@
   .journal-edition .je-history-article .bibliography-item .biblio-details > p { margin-block: 4px 0; }
   .journal-edition .je-history-article .je-next-story { margin-top: 18px; padding-block: 16px; }
   .journal-edition .je-history-article .dossier-footer { margin-top: 10px; padding-top: 8px; }
-  /* The closing spread (epilogue, companion dossier card, credits) must never
-     start a fresh sheet on its own: an engine that places it alone leaves a
-     nearly empty last page and breaks the 65-word gate. Bind it to the
-     bibliography above, so the last printed entries travel with it. Paper
-     size, margins and the gate itself stay untouched. */
   /* Give the closing spread its own sheet together with the last sources.
      Chromium ignores break-before: avoid, so bind the unit explicitly: the
      second-to-last entry starts a fresh sheet and the final entry, epilogue,
