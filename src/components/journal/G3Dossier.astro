@@ -512,7 +512,7 @@ const sourceReaderView = (entry: G3SourceBibliographyEntry) => {
               <p class="biblio-meta">{reader.period && <>{reader.period} · </>}{sourceRoles[entry.id] || 'Библиографическая запись'}</p>
               <h3>{reader.title}</h3>
               <details class="biblio-details">
-                <summary aria-label={`Локатор и доступ: ${reader.title}`}>Локатор и доступ к документу</summary>
+                <summary aria-label={`Локатор и доступ к документу: ${reader.title}`}>Локатор и доступ к документу</summary>
                 <p>{reader.locator}</p>
                 <p class="biblio-links">
                   {entry.publicUrl && <a href={entry.publicUrl} rel="noopener">{sourcePortalLabels[entry.id] || reader.title}</a>}

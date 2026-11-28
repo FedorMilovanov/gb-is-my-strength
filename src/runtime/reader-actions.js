@@ -302,7 +302,10 @@
   }
   function initializeExportTriggers() {
     document.querySelectorAll('[data-action="print"]').forEach(trigger => {
-      trigger.setAttribute('aria-label', 'Скачать или распечатать');
+      // Keep the mobile sheet's visible label in its accessible name (WCAG 2.5.3).
+      trigger.setAttribute('aria-label', trigger.classList.contains('hmsheet-action-btn')
+        ? 'PDF — скачать или распечатать'
+        : 'Скачать или распечатать');
       trigger.setAttribute('aria-haspopup', 'menu');
       if (trigger !== exportOpener) {
         trigger.removeAttribute('aria-controls');
