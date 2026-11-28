@@ -63,7 +63,8 @@ check('RP-POLICY-11', 'policy', 'Projection understands print policy', has(text.
 check('RP-POLICY-12', 'policy', 'Projection publishes exact speakable selector order', has(text.projection, "['h1', '.article-lead', '.summary-card', '[data-speakable]']"), 'speakable selectors');
 check('RP-POLICY-13', 'policy', 'Projection strips interactive inline content', has(text.projection, "'script', 'style', 'noscript', 'button', 'svg', 'audio', 'video'"), 'inline strip');
 check('RP-POLICY-14', 'policy', 'Projection strips English source text from Russian speech', has(text.projection, "'[lang=\"en\"]', '[lang^=\"en-\"]'"), 'language strip');
-check('RP-POLICY-15', 'policy', 'Projection avoids nested list duplication', has(text.projection, "element.matches('li') && element.querySelector(':scope > p, :scope > ul, :scope > ol')"), 'list guard');
+check('RP-POLICY-15', 'policy', 'Projection avoids nested list duplication', has(text.projection, "element.matches('li') && element.querySelector('p, ul, ol')"), 'list guard');
+check('RP-TTS-09', 'tts-bridge', 'Speech strips opted-out descendants before speaking', has(text.projection, '${INLINE_STRIP_SELECTOR},${TTS_EXCLUDE_SELECTOR}') && has(text.projection, "readableText(element, 'reader')"), 'descendant speech exclusion');
 check('RP-POLICY-16', 'policy', 'Projection avoids nested blockquote duplication', has(text.projection, "element.matches('blockquote') && element.querySelector(':scope > p')"), 'quote guard');
 
 check('RP-API-01', 'api', 'Projection exposes TTS segments', has(text.projection, 'getTtsSegments,'), 'TTS API');

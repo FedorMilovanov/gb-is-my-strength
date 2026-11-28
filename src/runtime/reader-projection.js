@@ -84,9 +84,13 @@
     return false;
   }
 
-  function readableText(element) {
+  // Speech-only exclusions must drop their text, not only their own node, or
+  // an opted-out imprint, citation or decorative mark is still read aloud.
+  function readableText(element, policy = 'reader') {
     const clone = element.cloneNode(true);
-    clone.querySelectorAll(INLINE_STRIP_SELECTOR).forEach((node) => node.remove());
+    clone.querySelectorAll(policy === 'reader'
+      ? `${INLINE_STRIP_SELECTOR},${TTS_EXCLUDE_SELECTOR}`
+      : INLINE_STRIP_SELECTOR).forEach((node) => node.remove());
     return normalizeText(clone.textContent);
   }
 
@@ -135,7 +139,10 @@
     if (!root) return [];
     return Array.from(root.querySelectorAll(BLOCK_SELECTOR)).filter((element) => {
       if (isExcluded(element, policy)) return false;
-      if (element.matches('li') && element.querySelector(':scope > p, :scope > ul, :scope > ol')) return false;
+      // A list item is a container when it holds blocks of its own, and those
+      // blocks may sit one wrapper deep (<li><div><p>). Judging only direct
+      // children kept such items in the set and spoke every card twice.
+      if (element.matches('li') && element.querySelector('p, ul, ol')) return false;
       if (element.matches('blockquote') && element.querySelector(':scope > p')) return false;
       return Boolean(readableText(element));
     });
@@ -150,7 +157,7 @@
         const section = sectionFor(element, root);
         return {
           index,
-          text: readableText(element),
+          text: readableText(element, 'reader'),
           element,
           kind: blockKind(element),
           sectionId: section.id,
