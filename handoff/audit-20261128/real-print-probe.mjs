@@ -1,0 +1,5 @@
+import {chromium} from './pw-shim.mjs'; import {execFileSync} from 'node:child_process';
+const b=await chromium.launch({executablePath:'/tmp/chromium',args:['--no-sandbox']});
+for (const [id,route,width,format] of [['kod','/articles/kod-da-vinchi/',390,'A4'],['gill','/articles/dzhon-gill-chast-2-uchenyi/',688,'A4'],['antis','/articles/20-antisovetov-pastoru/',1440,'A4'],['herm','/articles/hermenevticheskaya-otsenka-hristotsentrichnoy-germenevtiki/',1240,'Letter']]){
+for(const mode of ['real','emulated']) {const p=await b.newPage({viewport:{width,height:900}}); await p.goto('http://127.0.0.1:4195'+route,{waitUntil:'networkidle'}); await p.evaluate(()=>document.fonts.ready); if(mode==='emulated')await p.emulateMedia({media:'print'});const file=`/tmp/${id}-${mode}.pdf`;await p.pdf({path:file,format,preferCSSPageSize:true,printBackground:true});let text=execFileSync('python3',['-c', 'import fitz,sys; d=fitz.open(sys.argv[1]); print(chr(12).join(p.get_text() for p in d))',file],{encoding:'utf8'}); console.log(id,mode,'words',text.split(/\s+/).length,'pages',text.split('\f').length-1,'tail',JSON.stringify(text.slice(-220))); await p.close();}}
+await b.close();

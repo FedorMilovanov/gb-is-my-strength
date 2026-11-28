@@ -1,0 +1,103 @@
+diff --git a/scripts/journal-editorial-browser.mjs b/scripts/journal-editorial-browser.mjs
+index f94dea1d3..675619582 100644
+--- a/scripts/journal-editorial-browser.mjs
++++ b/scripts/journal-editorial-browser.mjs
+@@ -2675,6 +2675,15 @@ try {
+               sourceBoundaries: [...document.querySelectorAll('.je-history-article .bibliography-item .biblio-details > p')].map(normalize),
+               companion: next ? { label: normalize(next.querySelector('p')), title: normalize(title), breakInside: getComputedStyle(next).breakInside } : null,
+               reviewWarning: document.querySelector('.je-review-note') ? normalize(document.querySelector('.je-review-note')) : null,
++              // Authored article text, so the PDF analyzer can prove the paper
++              // kept it. Screen-only chrome is excluded so the bound stays tight.
++              contentWords: normalize(document.querySelector('.journal-edition') || document.body).split(/\s+/u).filter(Boolean).length,
++              // Ordered authored blocks the real PDF must still contain. A
++              // deleted middle sheet cannot hide behind healthy word totals.
++              blocks: [...document.querySelectorAll('.journal-edition p, .journal-edition li, .journal-edition h2, .journal-edition h3')]
++                .map(normalize).filter((text) => text.length > 80)
++                .slice(0, 400)
++                .map((text) => text.replace(/([А-Яа-яЁё])-[ \t]*\n[ \t]*([А-Яа-яЁё])/gu, '$1$2')),
+               // The shared skip link is off-canvas, not display:none; prove its
+               // omission from actual PDF text instead of assuming its CSS owner.
+               screenOnlyLabels: [...new Set([...document.querySelectorAll('.skip-link, [data-journal-source-return]')].map(normalize))],
+diff --git a/scripts/lib/journal-print-pdf.py b/scripts/lib/journal-print-pdf.py
+index 6d84154e1..02ac04af4 100644
+--- a/scripts/lib/journal-print-pdf.py
++++ b/scripts/lib/journal-print-pdf.py
+@@ -19,6 +19,7 @@ except ImportError as error:
+     raise SystemExit("Journal PDF checks require PyMuPDF; select --pdf-python or configure PYTHONPATH.") from error
+ 
+ ROOT = Path(__file__).resolve().parents[2]
++CONTENT_COVERAGE_FLOOR = 0.90
+ PAPER_POINTS = {"A4": (595.28, 841.89), "Letter": (612, 792)}
+ 
+ 
+@@ -115,6 +116,10 @@ def inspect(case):
+         "pageWordCounts": [len(text.split()) for text in texts],
+         # Detect last-sheet orphans that a mere nonempty-text check misses.
+         "lastPageWords": len(texts[-1].split()) if texts else 0,
++        # Completeness, not just the tail. Every existing check can stay true
++        # while a whole middle sheet disappears: the heading is still first,
++        # the bibliography is still last and the final page only gets fuller.
++        "contentWords": sum(len(text.split()) for text in texts),
+         # Chromium rounds paper dimensions to device pixels (less than 1.1pt).
+         "paperSizeCorrect": bool(sizes) and all(abs(size[i] - expected_size[i]) < 1.1 for size in sizes for i in (0, 1)),
+         "allPagesHaveText": bool(texts) and all(text.strip() for text in texts),
+@@ -131,6 +136,7 @@ def inspect(case):
+         "internalResearchWordingPrinted": bool(re.search(
+             r"Принятый\s+редакционный\s+пакет\s+Research|Основание\s+источниковой\s+сверки",
+             "".join(texts), re.UNICODE)) if case["kind"] == "history" else None,
++        "_boundaryText": boundary_text,
+         "companionPages": locations,
+         "companionTogether": locations is None or len(locations["label"]) == len(locations["title"]) == 1 and locations["label"] == locations["title"],
+         # Ignore pagination/whitespace, not words, case, numerals, fonts or sizes.
+@@ -140,6 +146,35 @@ def inspect(case):
+     }
+ 
+ 
++def missing_content_blocks(dom, result):
++    """Authored blocks that never reached the paper.
++
++    `blocks` is an ordered sample of the article's own paragraphs and headings.
++    A deleted sheet takes its blocks with it, whatever the word totals say.
++    Hyphenation and wrapping are already removed by the boundary normalizer.
++    """
++    blocks = dom.get("blocks") or []
++    text = result.get("_boundaryText")
++    if not blocks or not text:
++        return []
++    return [block for block in blocks if block not in text]
++
++
++def content_coverage(dom, result):
++    """Share of the authored article text that reached the paper.
++
++    A PDF cannot print every word of the DOM — screen-only chrome is removed
++    and hyphenation splits tokens — so this is a bound, not an equality. It
++    only has to be tight enough to catch a missing sheet: the smallest observed
++    true loss is one page of a 21-page article.
++    """
++    authored = dom.get("contentWords")
++    printed = result.get("contentWords")
++    if not authored or not printed:
++        return None
++    return round(printed / authored, 4)
++
++
+ def analyze(capture, baseline=None):
+     cases = capture["cases"]
+     before = {key(case): case for case in baseline["cases"]} if baseline else {}
+@@ -164,6 +199,15 @@ def analyze(capture, baseline=None):
+             for field in ("missingSourceTitles", "missingSourceBoundaries", "printedScreenControls"):
+                 if result[field]:
+                     failures.append(field)
++            # Word totals cannot prove completeness: the paper carries text the
++            # DOM count never sees (running footer, repeated captions), so a
++            # whole missing sheet still leaves the ratio above one. Require the
++            # ordered authored blocks themselves instead.
++            missing_blocks = missing_content_blocks(case.get("dom") or {}, result)
++            result["contentCoverage"] = content_coverage(case.get("dom") or {}, result)
++            if missing_blocks:
++                result["missingContentBlocks"] = missing_blocks[:8]
++                failures.append(f"printed paper is missing {len(missing_blocks)} authored block(s), e.g. {missing_blocks[0][:60]!r}")
+             if case["kind"] != "journal" and not result["sourceTitles"]:
+                 failures.append("missing bibliography")
+             if case["kind"] == "history":
