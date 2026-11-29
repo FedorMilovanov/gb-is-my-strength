@@ -702,7 +702,7 @@ try {
     if (enforcePaginationMarkers && atomicMissing.length) report.failures.push(`${id}: ${atomicMissing.length} atomic PDF markers missing`);
     if (enforcePaginationMarkers && atomicSplits.length) report.failures.push(`${id}: ${atomicSplits.length} atomic components split across pages`);
     if (enforcePaginationMarkers && pairMissing.length) report.failures.push(`${id}: ${pairMissing.length} keep-pair PDF markers missing`);
-    if (enforcePaginationMarkers && pairSplits.length) report.failures.push(`${id}: ${pairSplits.length} keep-with-next pairs split across pages`);
+    if (enforcePaginationMarkers && pairSplits.length) report.failures.push(`${id}: ${pairSplits.length} keep-with-next pairs split across pages ${pairSplits.map((row) => `${row.id}(${row.tag}->${row.targetTag},${row.start}->${row.end})`).join(' ')}`);
 
     await page.evaluate(() => {
       document.querySelectorAll('.gb-print-audit-marker').forEach((node) => node.remove());
