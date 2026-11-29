@@ -1297,6 +1297,16 @@ if (!mutationWitnessDone) report.failures.push('NoteRegistry mutation witness di
 await writeFile(join(OUT, 'report.json'), JSON.stringify(report, null, 2));
 console.log(JSON.stringify(report, null, 2));
 if (report.failures.length) process.exitCode = 1;
+// The artifact zip and the raw job log are fetched from blob storage, which is not
+// reachable from every environment that has to read this result, so publish the
+// failure list where it is always visible: the GitHub job annotation. Without this
+// a red a4-paper says only "exit code 1" and the actual page defect stays hidden.
+if (report.failures.length && process.env.GITHUB_ACTIONS === 'true') {
+  const lines = report.failures.slice(0, 40).map((failure) => String(failure).slice(0, 900));
+  const more = report.failures.length > lines.length ? ` (and ${report.failures.length - lines.length} more)` : '';
+  for (const line of lines) console.log(`::error title=print-pagination-contract::${line.replace(/[\r\n]+/g, ' ')}`);
+  console.log(`::error title=print-pagination-contract::${report.failures.length} failures${more}`);
+}
 
 // The BaseLayout keyboard skip link is a paper-chrome ownership boundary.
 // Run its dedicated physical-PDF witness in the existing Print Paper lane,
