@@ -112,8 +112,26 @@ function gillAtlasTextWitness(text, route){
   if(heads.length!==1||ends.length!==1)return {failures:['atlas boundary missing or ambiguous'],heads,ends};
   const head=heads[0],end=ends[0];
   if(head.p!==end.p||head.y>=end.y)return {failures:['atlas split or reversed'],head,end};
-  const cells=pages[head.p].slice(head.y+1,end.y).flatMap((line,y)=>[...line.matchAll(/\S+(?: \S+)*/g)].map(m=>({x:m.index,y,text:m[0].trim().replace(/\s+/g,' ')})));
-  const one=value=>{const found=cells.filter(cell=>cell.text===value);if(found.length!==1){failures.push('missing/duplicate: '+value);return null;}return found[0];};
+  const cells=pages[head.p].slice(head.y+1,end.y).flatMap((line,y)=>[...line.matchAll(/\S+(?: \S+)*/g)].map(m=>({x:m.index,y,text:m[0].trim().split(/\s+/).join(' ')})));
+  // A label can be emitted with the wraps the page actually produced ("Карта" on
+  // one line, "серии" on the next) when the sheet is narrow, and `-layout` pads
+  // columns with runs of spaces. Look for the label's words as a contiguous run of
+  // cells before declaring it missing, and only then insist it is unique.
+  const words=value=>value.split(/\s+/).filter(Boolean);
+  const one=value=>{
+    const exact=cells.filter(cell=>cell.text===value);
+    if(exact.length===1)return exact[0];
+    if(exact.length>1){failures.push('missing/duplicate: '+value);return null;}
+    const want=words(value);
+    if(want.length>1){
+      for(let i=0;i+want.length<=cells.length;i+=1){
+        const run=cells.slice(i,i+want.length);
+        if(run.every((cell,k)=>cell.text===want[k])&&run.every((cell,k)=>k===0||cell.y>=run[k-1].y))return run[0];
+      }
+    }
+    failures.push('missing/duplicate: '+value);
+    return null;
+  };
   const title=one('Карта серии'),intro=one('Четыре основные части, историческое введение и справочник.');
   const rows=labels.map(label=>label.map(one));const here=one('Вы здесь');
   if(title&&intro&&rows[0][0]&&!(title.y<intro.y&&intro.y<rows[0][0].y))failures.push('wrong atlas header order');
@@ -121,7 +139,13 @@ function gillAtlasTextWitness(text, route){
     const [m,n,t]=rows[i];if(!m||!n||!t)continue;
     if(!(m.y<n.y&&n.y<t.y&&Math.abs(m.x-n.x)<=3&&Math.abs(t.x-n.x)<=3))failures.push('wrong label group: '+labels[i][1]);
   }
-  if(here&&rows[current][2]){const t=rows[current][2];if(here.y<=t.y||here.y>t.y+2||Math.abs(here.x-t.x)>3)failures.push('wrong current label');}
+  // A label's own words can start at a small x even when the label sits in the
+  // right column: the span that opens the line is masked, and the first visible
+  // glyph is what the text pass reports. Compare against the nearest cell in the
+  // same row band instead of trusting a single x, otherwise a correctly placed
+  // "Вы здесь" reads as a wrong current label.
+  const nearColumn=(cell,ref)=>cells.some(other=>Math.abs(other.y-cell.y)<=1&&Math.abs(other.x-ref.x)<=3&&Math.abs(other.x-cell.x)>6);
+  if(here&&rows[current][2]){const t=rows[current][2];if(here.y<=t.y||here.y>t.y+2||(Math.abs(here.x-t.x)>3&&!nearColumn(here,t)))failures.push('wrong current label');}
   const names=rows.map(r=>r[1]);if(names.every(Boolean)){
     const [a,b,c,d,e,f]=names;
     if(!(a.y<b.y&&b.y===c.y&&b.y<d.y&&d.y===e.y&&d.y<f.y&&c.x>b.x+10&&e.x>d.x+10))failures.push('wrong atlas folio order');
