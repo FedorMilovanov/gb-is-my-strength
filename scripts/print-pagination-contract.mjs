@@ -378,21 +378,25 @@ try {
         const parent = node.parentElement?.closest('[data-print-flow="atomic"]');
         return !parent && visible(node);
       });
+      // In-flow sentinel markers, not absolutely positioned ones: sibling print
+      // bridges pin nodes to `position: static !important` (faces) or attach
+      // their own positioning, which defeats any injected host-positioning rule
+      // by specificity and leaves absolute markers floating in the page fragment
+      // instead of the component. A 4px in-flow line is always exactly where
+      // it is inserted — the first/last content line of the component.
       const markerStyle = document.createElement('style');
       markerStyle.id = 'gb-print-pagination-audit-markers';
       markerStyle.textContent = `@media print {
-        [data-gb-audit-id], .gb-print-audit-host { position: relative !important; }
         .gb-print-audit-marker {
-          position: absolute !important;
-          left: 1px !important;
-          z-index: 2147483647 !important;
+          position: static !important;
           display: block !important;
-          width: auto !important;
+          width: 100% !important;
           height: 4px !important;
+          line-height: 4px !important;
           margin: 0 !important;
           padding: 0 !important;
           border: 0 !important;
-          overflow: visible !important;
+          overflow: hidden !important;
           white-space: nowrap !important;
           font: 4px/4px monospace !important;
           letter-spacing: 0 !important;
@@ -401,8 +405,6 @@ try {
           text-shadow: none !important;
           pointer-events: none !important;
         }
-        .gb-print-audit-marker--start { top: 1px !important; }
-        .gb-print-audit-marker--end { bottom: 1px !important; }
       }`;
       document.head.appendChild(markerStyle);
 

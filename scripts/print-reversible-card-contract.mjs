@@ -155,21 +155,26 @@ try {
 
       const activeFaces = active.map(({ face }) => face);
       for (const face of activeFaces) face.classList.add('gb-card-print-audit-host');
+      // In-flow sentinel markers, not absolutely positioned ones: the site's
+      // print bridge pins faces to `position: static !important`, which defeats
+      // any injected `position: relative !important` by specificity and leaves
+      // absolute markers floating in the page fragment instead of the face.
+      // A 4px in-flow line is always exactly where it is inserted —
+      // the first and last content line of the face — so the marker PDF
+      // measures the face's own fragment, which is the whole point.
       const style = document.createElement('style');
       style.id = 'gb-card-print-audit-style';
       style.textContent = `@media print {
-        .gb-card-print-audit-host { position: relative !important; }
         .gb-card-print-audit-marker {
-          position: absolute !important;
-          left: 1px !important;
-          z-index: 2147483647 !important;
           display: block !important;
-          width: auto !important;
+          position: static !important;
+          width: 100% !important;
           height: 4px !important;
+          line-height: 4px !important;
           margin: 0 !important;
           padding: 0 !important;
           border: 0 !important;
-          overflow: visible !important;
+          overflow: hidden !important;
           white-space: nowrap !important;
           font: 4px/4px monospace !important;
           color: #fff !important;
@@ -177,8 +182,6 @@ try {
           text-shadow: none !important;
           pointer-events: none !important;
         }
-        .gb-card-print-audit-marker--start { top: 1px !important; }
-        .gb-card-print-audit-marker--end { bottom: 1px !important; }
       }`;
       document.head.appendChild(style);
 
@@ -200,9 +203,8 @@ try {
       return {
         flipped: card.classList.contains('flipped'),
         cardClass: typeof card.className === 'string' ? card.className : '',
-        activeFaceClass: typeof activeFace.className === 'string' ? activeFace.className : '',
-        activeFaceText: String(activeFace.textContent || '').replace(/\s+/g, ' ').trim().replace(/GBCARD_[A-Z_]+/g, '').slice(0, 180),
         cardFlow: card.getAttribute('data-print-flow') || '',
+        atomicLimitPx: Number.isFinite(prepared.atomicLimitPx) ? Math.round(prepared.atomicLimitPx) : null,
         cardBreakInside: cardStyle.breakInside,
         cardHeight: Math.round(card.getBoundingClientRect().height),
         innerPosition: innerStyle?.position || '',
@@ -222,7 +224,17 @@ try {
       continue;
     }
     if (snapshot.flipped !== mode.flipped) report.failures.push(`${mode.name}: root flipped state mismatch`);
-    if (snapshot.cardFlow !== 'atomic' || !String(snapshot.cardBreakInside).includes('avoid')) report.failures.push(`${mode.name}: card root is not atomic`);
+    // Dual-face semantics: both faces print, so the card can be taller than the
+    // runtime's atomic budget (0.84 of the page content height). GBPrintPagination
+    // then classifies it `splittable` BY DESIGN and Chromium breaks between faces —
+    // the per-face marker PDFs below prove no face is sliced. Atomic stays required
+    // only when the card actually fits the budget.
+    const fitsAtomic = Number.isFinite(snapshot.atomicLimitPx) && snapshot.cardHeight <= snapshot.atomicLimitPx;
+    if (fitsAtomic) {
+      if (snapshot.cardFlow !== 'atomic' || !String(snapshot.cardBreakInside).includes('avoid')) report.failures.push(`${mode.name}: card fits the atomic budget but is not atomic (flow=${snapshot.cardFlow}, breakInside=${snapshot.cardBreakInside}, height=${snapshot.cardHeight}, limit=${snapshot.atomicLimitPx})`);
+    } else if (snapshot.cardFlow !== 'splittable') {
+      report.failures.push(`${mode.name}: oversized dual-face card must be classified splittable (flow=${snapshot.cardFlow}, height=${snapshot.cardHeight}, limit=${snapshot.atomicLimitPx})`);
+    }
     if (snapshot.innerPosition !== 'static' || snapshot.innerTransform !== 'none') report.failures.push(`${mode.name}: card inner remains in 3D flow`);
     for (const face of snapshot.faces || []) {
       if (['absolute', 'fixed', 'sticky'].includes(face.position) || face.transform !== 'none') report.failures.push(`${mode.name}: printed face remains positioned/transformed (${face.className || face.index})`);

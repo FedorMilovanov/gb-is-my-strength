@@ -5030,6 +5030,8 @@ html.dark .gb-floater .gbs-rail-spdbadge {
   html body .error-flip-back {
     position: static !important;
     transform: none !important;
+    break-inside: avoid-page !important;
+    page-break-inside: avoid !important;
   }
   html body .flip-card-front,
   html body .heart-flip-front,
