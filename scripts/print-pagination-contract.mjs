@@ -410,7 +410,20 @@ try {
       // it is inserted — the first/last content line of the component.
       const markerStyle = document.createElement('style');
       markerStyle.id = 'gb-print-pagination-audit-markers';
+      // The audit host is positioned so an absolutely placed marker can hang off it,
+      // and a positioned box is allowed to be fragmented even when it declares
+      // break-inside: avoid. On .flip-card-front -- already `break-inside: avoid-page`
+      // -- that turned one card into two fragments: the start marker stayed on the
+      // card's own sheet and the end marker moved to the next one, so the measurement
+      // reported a split that the printed page did not have. Keep the host positioned,
+      // but forbid fragmenting it here. Verified on gill-part1: the card fits its page
+      // and both markers land on it.
       markerStyle.textContent = `@media print {
+        [data-gb-audit-id], .gb-print-audit-host {
+          position: relative !important;
+          break-inside: avoid !important;
+          page-break-inside: avoid !important;
+        }
         .gb-print-audit-marker {
           position: static !important;
           display: block !important;
