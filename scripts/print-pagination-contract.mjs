@@ -400,13 +400,19 @@ try {
           break-inside: avoid !important;
           page-break-inside: avoid !important;
         }
+        /* An audit marker is an instrument, not content: it must never steer the
+           pagination it is measuring. Carrying break-after/before:avoid here made
+           the 4px start marker glue itself to the next block, so any component that
+           began a page (baptist GBP_R3_A6, the series map) was dragged whole onto a
+           fresh page and the measurement reported a split the product never had.
+           Only the clipping is fixed (overflow), the breaks stay neutral. */
         .gb-print-audit-marker--start {
-          break-after: avoid !important;
-          page-break-after: avoid !important;
+          break-after: auto !important;
+          page-break-after: auto !important;
         }
         .gb-print-audit-marker--end {
-          break-before: avoid !important;
-          page-break-before: avoid !important;
+          break-before: auto !important;
+          page-break-before: auto !important;
           white-space: nowrap !important;
           font: 4px/4px monospace !important;
           letter-spacing: 0 !important;
