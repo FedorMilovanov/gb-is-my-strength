@@ -232,7 +232,10 @@
       '  html body { orphans: 3; widows: 3; }',
       '  html body [data-print-flow="atomic"],',
       '  html body .gb-print-closing-group { break-inside: avoid-page !important; page-break-inside: avoid !important; }',
-      '  html body [data-print-flow="splittable"] { break-inside: auto !important; page-break-inside: auto !important; }',
+      // A reversible card is never splittable: `splittable` is only applied to
+      // overflowing tables, and it exists to LIFT atomicity. Cards are not
+      // tables; letting it win tore a 660px face across two sheets.
+      '  html body [data-print-flow="splittable"]:not(.flip-card):not(.error-flip-card):not(.heart-flip-card) { break-inside: auto !important; page-break-inside: auto !important; }',
       '  html body [data-print-keep-next] { break-after: avoid-page !important; page-break-after: avoid !important; }',
       '  html body [data-print-row] { break-inside: avoid-page !important; page-break-inside: avoid !important; }',
       // Headings must not break across pages. Measured on
@@ -503,7 +506,7 @@
   }
 
   function findTerminalAnchor(root, scope) {
-    var selector = 'p,li,dt,dd,h1,h2,h3,h4,h5,h6,table,figure,blockquote,pre,.timeline-entry,.timeline-card,.chronology-item,.milestone,.event-item,.history-item,.note-box,.info-box,.warn-box,.quote-box,.summary-card,.callout,.fact-card,.source-card,.author-card,.series-map,.series-roadmap,.series-overview,.overview-grid,.diagram,.diagram-card,[data-print-tail]';
+    var selector = 'p,li,dt,dd,h1,h2,h3,h4,h5,h6,table,figure,blockquote,pre,.timeline-entry,.timeline-card,.chronology-item,.milestone,.event-item,.history-item,.note-box,.info-box,.warn-box,.quote-box,.summary-card,.callout,.fact-card,.source-card,.author-card,.series-map,.series-roadmap,.series-overview,.overview-grid,.diagram,.diagram-card,.gb-accuracy-block,[data-print-tail]';
     var nodes = [];
     try { nodes = Array.prototype.slice.call((root || scope || document).querySelectorAll(selector)); } catch (_) {}
     var last = null;
@@ -560,7 +563,7 @@
     return result;
   }
 
-  function classifyCandidates(root, pageHeight) {
+  function classifyCandidates(root, pageHeight, printing) {
     var candidates = collectCandidates(root);
     var stats = { candidates: candidates.length, atomic: 0, splittable: 0, rows: 0, keepNext: 0, tailPairs: 0, closingGroups: 0, terminalFlow: 0, terminalFollowers: 0, terminalAnchors: 0, nonTerminalTails: 0, tails: 0 };
     var atomicLimit = pageHeight * 0.84;
@@ -622,7 +625,7 @@
       var previous = previousSemanticFlow(tail, scope);
       if (!previous) continue;
       var combined = previous.getBoundingClientRect().height + tail.getBoundingClientRect().height + measureMm(8);
-      if (isPrintMedia() && combined <= pageHeight * 0.94) {
+      if (printing && combined <= pageHeight * 0.94) {
         var group = createClosingGroup(previous, tail);
         if (group) {
           stats.tailPairs += 1;
@@ -658,10 +661,15 @@
     }
     // A native beforeprint callback can precede the print media query.
     // Do not expand during the engine's ordinary screen preflight.
-    if (isPrintMedia() || event && event.type === 'beforeprint') expandEditorialDisclosures(root);
+    // `prepare()` is also called without an event (reader-actions re-runs it
+    // from inside beforeprint). Treat any of the three print signals as print,
+    // otherwise that call silently flipped this off and dropped the closing
+    // group that keeps the final inscription on the same page as its section.
+    var printing = isPrintMedia() || nativePrintInProgress || !!(event && event.type === 'beforeprint');
+    if (printing) expandEditorialDisclosures(root);
     var paperGeometry = resolvePaperGeometry();
     var pageHeight = measureMm(paperGeometry.contentMm);
-    var stats = classifyCandidates(root, pageHeight);
+    var stats = classifyCandidates(root, pageHeight, printing);
     report = {
       version: VERSION,
       prepared: true,

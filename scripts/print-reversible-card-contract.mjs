@@ -144,8 +144,13 @@ try {
         const rect = face.getBoundingClientRect();
         return { face, style, rect };
       });
+      // A paper card is BOTH faces. Suppressing the back used to ship the
+      // question and drop the refutation; both must be in flow, neither in 3D.
       const active = faces.filter(({ style, rect }) => style.display !== 'none' && style.visibility !== 'hidden' && rect.width > 8 && rect.height > 4);
-      if (active.length !== 1) return { error: `expected one active face, found ${active.length}` };
+      if (active.length !== 2) return { error: `expected both faces in flow, found ${active.length}` };
+      const stuck = active.filter(({ style }) => ['absolute', 'fixed', 'sticky'].includes(style.position) || style.transform !== 'none');
+      if (stuck.length) return { error: `face still positioned/transformed (${stuck.length})` };
+      if (active[0].rect.bottom > active[1].rect.top + 1) return { error: 'faces are not stacked in reading order' };
 
       const activeFace = active[0].face;
       const activeStyle = active[0].style;
@@ -155,7 +160,12 @@ try {
       style.textContent = `@media print {
         .gb-card-print-audit-host { position: relative !important; }
         .gb-card-print-audit-marker {
-          position: absolute !important;
+          /* In flow, not absolute: an absolutely positioned marker stays on the
+             sheet where the face BEGINS, so an "end" marker never crosses the
+             break it is supposed to detect. In flow it travels with the face's
+             last line, which is what makes the span measurement honest. */
+          position: static !important;
+          display: block !important;
           left: 1px !important;
           z-index: 2147483647 !important;
           display: block !important;
@@ -184,8 +194,17 @@ try {
         node.textContent = token;
         return node;
       };
-      activeFace.prepend(marker(startToken, 'start'));
-      activeFace.append(marker(endToken, 'end'));
+      // One marker pair PER FACE. A card taller than the sheet cannot stay in
+      // one piece; what must never split is an individual face, because half a
+      // question (or half a refutation) is unreadable paper. The card may break
+      // only BETWEEN faces.
+      active.forEach(({ face }, index) => {
+        face.prepend(marker(`${startToken}_${index}`, 'start'));
+        // The face is a flex container: `append` would drop the marker beside
+        // the text column instead of after the last line. `after` puts it in
+        // normal flow, below everything the face renders.
+        face.after(marker(`${endToken}_${index}`, 'end'));
+      });
 
       const cardStyle = getComputedStyle(card);
       const inner = card.querySelector(innerSelector);
@@ -202,6 +221,7 @@ try {
         innerTransform: innerStyle?.transform || '',
         facePosition: activeStyle.position,
         faceTransform: activeStyle.transform,
+        faceCount: active.length,
       };
     }, { cardSelector: CARD_SELECTOR, innerSelector: INNER_SELECTOR, faceSelector: FACE_SELECTOR, flipped: mode.flipped, startToken, endToken });
 
@@ -210,9 +230,14 @@ try {
       continue;
     }
     if (snapshot.flipped !== mode.flipped) report.failures.push(`${mode.name}: root flipped state mismatch`);
-    if (snapshot.cardFlow !== 'atomic' || !String(snapshot.cardBreakInside).includes('avoid')) report.failures.push(`${mode.name}: card root is not atomic`);
+    // The card may be taller than a sheet (measured: 1307px card, 1017px page),
+    // so demanding an atomic ROOT would demand the impossible and would push a
+    // 660px face across a boundary. What paper needs is: every face whole, and
+    // the counter inherits `avoid` from the card so it never starts a feed.
+    if (!String(snapshot.cardBreakInside).includes('avoid')) report.failures.push(`${mode.name}: card root does not inherit break-inside avoid`);
     if (snapshot.innerPosition !== 'static' || snapshot.innerTransform !== 'none') report.failures.push(`${mode.name}: card inner remains in 3D flow`);
     if (['absolute', 'fixed', 'sticky'].includes(snapshot.facePosition) || snapshot.faceTransform !== 'none') report.failures.push(`${mode.name}: active face remains positioned/transformed`);
+    if (snapshot.faceCount !== 2) report.failures.push(`${mode.name}: only ${snapshot.faceCount} face(s) reach paper`);
     if (!snapshot.activeFaceText) report.failures.push(`${mode.name}: active face has no printable text`);
 
     const markerPdf = join(MARKERS, `${mode.name}.pdf`);
@@ -223,10 +248,19 @@ try {
     await page.pdf({ path: markerPdf, format: 'A4', printBackground: true, preferCSSPageSize: true });
     execFileSync('pdftotext', ['-layout', markerPdf, markerTxt]);
     const text = await readFile(markerTxt, 'utf8');
-    const startPage = tokenPage(text, startToken);
-    const endPage = tokenPage(text, endToken);
-    if (!startPage || !endPage) report.failures.push(`${mode.name}: active-face PDF markers missing (${startPage}/${endPage})`);
-    else if (startPage !== endPage) report.failures.push(`${mode.name}: active face split across pages (${startPage}/${endPage})`);
+    // Every face is checked on its own: the question and the answer must each
+    // land whole. Two faces on different sheets is fine and expected for a tall
+    // card; one face straddling a sheet boundary is not.
+    const faceSpans = [];
+    for (let index = 0; index < 2; index += 1) {
+      const start = tokenPage(text, `${startToken}_${index}`);
+      const end = tokenPage(text, `${endToken}_${index}`);
+      faceSpans.push({ face: index, start, end });
+      if (!start || !end) report.failures.push(`${mode.name}: face ${index} PDF markers missing (${start}/${end})`);
+      else if (start !== end) report.failures.push(`${mode.name}: face ${index} split across pages (${start}/${end})`);
+    }
+    const startPage = faceSpans[0].start;
+    const endPage = faceSpans[faceSpans.length - 1].end;
 
     await removeAuditMarkers(page);
     await page.pdf({
@@ -239,6 +273,7 @@ try {
 
     report.modes.push({
       ...snapshot,
+      faceSpans,
       startPage,
       endPage,
       markerPdf: `markers/${mode.name}.pdf`,

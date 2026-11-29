@@ -112,7 +112,7 @@ function gillAtlasTextWitness(text, route){
   if(heads.length!==1||ends.length!==1)return {failures:['atlas boundary missing or ambiguous'],heads,ends};
   const head=heads[0],end=ends[0];
   if(head.p!==end.p||head.y>=end.y)return {failures:['atlas split or reversed'],head,end};
-  const cells=pages[head.p].slice(head.y+1,end.y).flatMap((line,y)=>[...line.matchAll(/\S+(?: \S+)*/g)].map(m=>({x:m.index,y,text:m[0].trim().replace(/\s+/g,' ')})));
+  const cells=pages[head.p].slice(head.y+1,end.y).flatMap((line,y)=>[...line.matchAll(/\S+(?:\s+\S+)*/g)].map(m=>({x:m.index,y,text:m[0].trim().replace(/\s+/g,' ')})));
   const one=value=>{const found=cells.filter(cell=>cell.text===value);if(found.length!==1){failures.push('missing/duplicate: '+value);return null;}return found[0];};
   const title=one('Карта серии'),intro=one('Четыре основные части, историческое введение и справочник.');
   const rows=labels.map(label=>label.map(one));const here=one('Вы здесь');
@@ -517,6 +517,7 @@ try {
               visibility: style.visibility,
               position: style.position,
               transform: style.transform,
+              breakInside: style.breakInside,
               width: Math.round(rect.width),
               height: Math.round(rect.height)
             };
@@ -592,16 +593,23 @@ try {
     const badCards = (setup.flipCards || []).filter((item) => {
       const modes = [item.initial, item.toggled];
       const oversized=item.measuredHeight>item.atomicLimit;
-      // A card taller than the printable budget must remain splittable:
-      // forcing it atomic cannot preserve its entire visible face on paper.
-      // All cards still have to expose exactly one static, untransformed face.
+      // A card taller than the printable budget cannot be atomic as a whole:
+      // forcing that tears an individual face. The card stays splittable, which
+      // carries `auto` on the ROOT only, while each FACE keeps its own
+      // `avoid` (asserted below) so a break can only happen BETWEEN faces.
+      // Both faces must print, static and untransformed.
       return !Number.isFinite(item.measuredHeight)||!Number.isFinite(item.atomicLimit)
         || item.flow !== (oversized?'splittable':'atomic')
-        || (oversized?item.breakInside!=='auto':!String(item.breakInside).includes('avoid'))
+        // `splittable` never lifts atomicity on a card (it is scoped to
+        // non-card flows), so the root keeps `avoid` in both branches. The
+        // faces carry their own guard below; the card may break only between
+        // them.
+        || !String(item.breakInside).includes('avoid')
         || modes.some((mode) => mode.innerPosition !== 'static'
           || mode.innerTransform !== 'none'
           || mode.visibleFaces.length !== 2
-          || mode.visibleFaces.some((face) => face.position !== 'static' || face.transform !== 'none'));
+          || mode.visibleFaces.some((face) => face.position !== 'static' || face.transform !== 'none'
+            || !String(face.breakInside).includes('avoid')));
     });
     if (badCards.length) report.failures.push(`${id}: reversible-card print flow is not atomic/single-face: ${JSON.stringify(badCards.slice(0, 4))}`);
 
@@ -780,6 +788,12 @@ try {
   report.paperFormats = [];
   const formatDir = join(OUT, 'paper-formats');
   await mkdir(formatDir, { recursive: true });
+  // nativeCompleteness writes its own native/preflight pair per case. Those are
+  // witnesses, not paper samples: `--require-paper-formats` counts exactly the
+  // format files in formatDir, and dropping the pairs in there made Step 17
+  // read 20 instead of 12.
+  const completenessDir = join(OUT, 'native-completeness');
+  await mkdir(completenessDir, { recursive: true });
   for (const format of ['A4', 'Letter']) {
     for (const javaScriptEnabled of [true, false]) {
       const name = `herm-${format.toLowerCase()}-${javaScriptEnabled ? 'js' : 'nojs'}`;
@@ -861,7 +875,7 @@ try {
         await page.evaluate(async () => { await document.fonts?.ready; });
         await page.waitForFunction(() => window.GBPrintPagination?.geometryVersion === 3);
         if (emulated) await page.emulateMedia({ media: 'print' });
-        const pdf = join(formatDir, `${name}-${emulated ? 'preflight' : 'native'}.pdf`);
+        const pdf = join(completenessDir, `${name}-${emulated ? 'preflight' : 'native'}.pdf`);
         await page.pdf({ path: pdf, format, printBackground: true, preferCSSPageSize: true });
         const text = execFileSync('pdftotext', ['-layout', pdf, '-'], { encoding: 'utf8', maxBuffer: 16 * 1024 * 1024 });
         await page.close();

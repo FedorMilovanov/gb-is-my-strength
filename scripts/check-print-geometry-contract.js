@@ -70,9 +70,13 @@ const semantic = fs.readFileSync(path.join(ROOT, 'js/reader-preferences-head.js'
 // Measured in Blink: re-entering prepare() there truncated the tail
 // (antisovetov -728 words, gill-2 lost SOLI DEO GLORIA, kod lost its closing ©).
 requireContract('native print media changes cannot mutate pagination after beforeprint',
-  geometry.includes('if (nativePrintInProgress && !geometryPrepared)')
-  && geometry.includes('geometryPrepared = true;')
-  && geometry.includes('geometryPrepared = false;')
+  geometry.includes('function prepareNativeRun()')
+  && geometry.includes("window.addEventListener('beforeprint'")
+  && geometry.includes('prepareNativeRun();')
+  && geometry.includes('if (nativePrintInProgress) {')
+  && geometry.includes('refreshPaperMetadata();')
+  && !geometry.includes('if (nativePrintInProgress && !geometryPrepared)')
+  && !geometry.includes('originalPrepare()\n  }\n\n  // Re-measure')
   && semantic.includes('if (nativePrintInProgress) return;')
   && semantic.includes('nativePrintInProgress = true;')
   && semantic.includes('nativePrintInProgress = false;')

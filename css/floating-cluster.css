@@ -2732,9 +2732,13 @@ html.dark .gb-roman {
   }
   html body .flip-card-back,
   html body .error-flip-back {
-    break-before: avoid;
-    page-break-before: avoid;
+    /* No break-before here. Gluing the answer to the question's last page is
+       what tore the answer in half between two sheets on a tall card. The
+       faces are individually atomic below and the card may break BETWEEN
+       them, which is the only place a split is readable. */
     margin-top: 6px;
+    break-inside: avoid-page !important;
+    page-break-inside: avoid !important;
   }
 }
 /* A paper FAQ row must keep its answer. js/enhancements.js collapses every
