@@ -2687,6 +2687,46 @@ html.dark .gb-roman {
     margin-right: 0.25em;
   }
 }
+/* A flip card is one flip card. The screen layer parks the back face on top of
+   the front (absolute inset:0 + rotateY(180deg)), so print has to inline both
+   faces as static blocks or the answer is silently lost: 397 words of
+   refutation vanished from kod-da-vinchi, and heart/.error cards lost theirs
+   the same way. Specificity (html body …) beats the screen rules in this same
+   file, exactly like .gb-roman above — no override keyword is needed, which
+   keeps this file inside its governed 524-declaration budget. */
+@media print {
+  html body .flip-card,
+  html body .error-flip-card {
+    perspective: none;
+    min-height: 0;
+  }
+  html body .flip-card-inner,
+  html body .error-flip-inner {
+    position: static;
+    transform: none;
+    transform-style: flat;
+    height: auto;
+    min-height: 0;
+  }
+  html body .flip-card-front,
+  html body .flip-card-back,
+  html body .error-flip-front,
+  html body .error-flip-back {
+    position: static;
+    transform: none;
+    backface-visibility: visible;
+    width: auto;
+    height: auto;
+    min-height: 0;
+    box-shadow: none;
+  }
+  html body .flip-card-back,
+  html body .error-flip-back {
+    break-before: avoid;
+    page-break-before: avoid;
+    margin-top: 6px;
+  }
+}
 
 /* ============================================================
    v16 LAYOUT + RESPONSIVE LAYER (GILL-F fix)
@@ -5042,13 +5082,11 @@ html.dark .gb-floater .gbs-rail-spdbadge {
   html body .flip-card-back,
   html body .heart-flip-back,
   html body .error-flip-back {
-    display: flex !important;
+    display: flex;
   }
-  html body .flip-card.flipped > .flip-card-inner > .flip-card-front,
-  html body .heart-flip-card.flipped > .heart-flip-inner > .heart-flip-front,
-  html body .error-flip-card.flipped > .error-flip-inner > .error-flip-front {
-    display: none !important;
-  }
+  /* A card the reader opened before printing must not lose its front face:
+     that is the claim being refuted. Both faces always print, regardless of
+     the on-screen .flipped state. */
   html body .flip-card.flipped > .flip-card-inner > .flip-card-back,
   html body .heart-flip-card.flipped > .heart-flip-inner > .heart-flip-back,
   html body .error-flip-card.flipped > .error-flip-inner > .error-flip-back {
