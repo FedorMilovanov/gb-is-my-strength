@@ -35,7 +35,12 @@ export function createRangeRuntime({normalizeText,quotes,gbHighlightPath,gbHighl
         !!el.closest('.mq-translation-toggle') ||
         !!el.closest(originalOpen(host)?'.mq-translation-russian':'.mq-translation-original')
       );
-      let excluded=inactiveFace || el.matches('.gtip,.btip,.tooltip,[hidden],[inert],[aria-hidden="true"],[role="tooltip"]') ||
+      // Single source of truth: whatever the reading projection refuses to
+      // read aloud must not be capturable as prose either. Without these the
+      // quiz inside details[data-reader-exclude]/[data-no-speech] only stayed
+      // out while closed — opened by the reader it became library text.
+      let excluded=inactiveFace || el.matches('.gtip,.btip,.tooltip,[hidden],[inert],[aria-hidden="true"],[role="tooltip"],' +
+        '[data-pagefind-ignore],[data-reader-exclude],[data-no-speech]') ||
         (legacy&&el.matches('script,style,textarea,input,#gb-hl-panel,#gb-hl-selbar'));
       const parent=el.parentElement;
       // The root and its ancestors must also be visible. Closed native
