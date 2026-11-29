@@ -11,7 +11,6 @@ const { description } = Astro.props;
     </div>
   </header>
   <p class="shelf-intro">{description}</p>
-  <details class="shelf-about"><summary>О серии</summary><p>{description}</p></details>
   <div class="shelf-track grid md:grid-cols-3 gap-4" tabindex="0" role="region" aria-label="Части серии"><slot /></div>
 </section>
 <script>
@@ -52,14 +51,11 @@ const { description } = Astro.props;
   .gill-series-shelf {margin:32px 0 48px;padding:24px 28px;border-left:4px solid var(--color-accent)}
   .shelf-heading {display:flex;align-items:center;justify-content:space-between;color:var(--color-accent);font:700 .72rem/1.35 system-ui;letter-spacing:.1em;text-transform:uppercase}
   .shelf-intro {margin:8px 0 20px;color:var(--color-text-secondary)}
-  .shelf-about,.shelf-controls[hidden]{display:none}
+  .shelf-controls[hidden]{display:none}
   @media(max-width:767px){
     .gill-series-shelf {min-width:0;margin:20px 0 28px;padding:12px 14px 14px;border:1px solid var(--color-border);border-radius:14px;background:var(--color-surface)}
     .shelf-heading {letter-spacing:.065em}
-    .shelf-intro{display:none}
-    .shelf-about{display:block;margin:0 0 10px;font-size:.84rem;color:var(--color-text-secondary)}
-    .shelf-about summary{width:fit-content;cursor:pointer;padding:5px 0}
-    .shelf-about p{margin:.5em 0 1em;font-size:inherit}
+    .shelf-intro{margin:8px 0 14px;font-size:.84rem;color:var(--color-text-secondary)}
     .shelf-controls{display:flex;gap:2px}
     .shelf-controls button{display:grid;place-items:center;width:32px;height:32px;color:inherit;background:transparent;border:1px solid var(--color-border);border-radius:50%;cursor:pointer}
     .shelf-controls button:disabled{opacity:.35}
