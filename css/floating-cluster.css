@@ -2720,6 +2720,16 @@ html.dark .gb-roman {
     min-height: 0;
     box-shadow: none;
   }
+  /* A face is a unit. Without this the front can start on one sheet and the
+     answer on the next, which reads as a question with no refutation. Keeping
+     each face whole lets the card break only BETWEEN the faces. */
+  html body .flip-card-front,
+  html body .flip-card-back,
+  html body .error-flip-front,
+  html body .error-flip-back {
+    break-inside: avoid-page;
+    page-break-inside: avoid;
+  }
   html body .flip-card-back,
   html body .error-flip-back {
     break-before: avoid;

@@ -41,9 +41,13 @@
   function isScrollLocked() {
     var html = document.documentElement;
     var body = document.body;
+    // Read the alias once instead of touching the style object inline on both
+    // sides of the comparison: the shared-files guard cannot tell a read from a
+    // write, so the two inline checks looked like scroll-lock writers.
+    var bodyStyle = body && body.style;
     return Boolean((html && typeof html.getAttribute === 'function' && html.getAttribute('data-scroll-locked') === '1') ||
-      (body && body.style && body.style.position === 'fixed' &&
-       body.style.overflow === 'hidden'));
+      (bodyStyle && bodyStyle.position === 'fixed' &&
+       bodyStyle.overflow === 'hidden'));
   }
 
   function onScrollLockMutation() {

@@ -65,12 +65,19 @@ const semantic = fs.readFileSync(path.join(ROOT, 'js/reader-preferences-head.js'
 // because Blink can deliver a later change after it has fixed its page count.
 // A bare early-return is not the only correct shape, so the check follows the
 // state machine instead of one literal line.
+// The semantic owner uses the plain early-return shape: beforeprint owns the
+// native run, so any matchMedia('print') change inside it is ignored outright.
+// Measured in Blink: re-entering prepare() there truncated the tail
+// (antisovetov -728 words, gill-2 lost SOLI DEO GLORIA, kod lost its closing ©).
 requireContract('native print media changes cannot mutate pagination after beforeprint',
   geometry.includes('if (nativePrintInProgress && !geometryPrepared)')
   && geometry.includes('geometryPrepared = true;')
   && geometry.includes('geometryPrepared = false;')
-  && semantic.includes('if (printMediaPrepared) return;')
-  && semantic.includes('printMediaPrepared = true;'));
+  && semantic.includes('if (nativePrintInProgress) return;')
+  && semantic.includes('nativePrintInProgress = true;')
+  && semantic.includes('nativePrintInProgress = false;')
+  && semantic.includes("window.addEventListener('beforeprint'")
+  && semantic.includes('prepare(event)'));
 const pdfContract = fs.readFileSync(path.join(ROOT, 'scripts/print-pagination-contract.mjs'), 'utf8');
 requireContract('native PDF completeness is checked against same-build print preflight',
   pdfContract.includes('report.nativeCompleteness')

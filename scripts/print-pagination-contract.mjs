@@ -378,21 +378,25 @@ try {
         const parent = node.parentElement?.closest('[data-print-flow="atomic"]');
         return !parent && visible(node);
       });
+      // In-flow sentinel markers, not absolutely positioned ones: sibling print
+      // bridges pin nodes to `position: static !important` (faces) or attach
+      // their own positioning, which defeats any injected host-positioning rule
+      // by specificity and leaves absolute markers floating in the page fragment
+      // instead of the component. A 4px in-flow line is always exactly where
+      // it is inserted — the first/last content line of the component.
       const markerStyle = document.createElement('style');
       markerStyle.id = 'gb-print-pagination-audit-markers';
       markerStyle.textContent = `@media print {
-        [data-gb-audit-id], .gb-print-audit-host { position: relative !important; }
         .gb-print-audit-marker {
-          position: absolute !important;
-          left: 1px !important;
-          z-index: 2147483647 !important;
+          position: static !important;
           display: block !important;
-          width: auto !important;
+          width: 100% !important;
           height: 4px !important;
+          line-height: 4px !important;
           margin: 0 !important;
           padding: 0 !important;
           border: 0 !important;
-          overflow: visible !important;
+          overflow: hidden !important;
           white-space: nowrap !important;
           font: 4px/4px monospace !important;
           letter-spacing: 0 !important;
@@ -401,8 +405,6 @@ try {
           text-shadow: none !important;
           pointer-events: none !important;
         }
-        .gb-print-audit-marker--start { top: 1px !important; }
-        .gb-print-audit-marker--end { bottom: 1px !important; }
       }`;
       document.head.appendChild(markerStyle);
 
@@ -598,9 +600,8 @@ try {
         || (oversized?item.breakInside!=='auto':!String(item.breakInside).includes('avoid'))
         || modes.some((mode) => mode.innerPosition !== 'static'
           || mode.innerTransform !== 'none'
-          || mode.visibleFaces.length !== 1
-          || mode.visibleFaces[0].position !== 'static'
-          || mode.visibleFaces[0].transform !== 'none');
+          || mode.visibleFaces.length !== 2
+          || mode.visibleFaces.some((face) => face.position !== 'static' || face.transform !== 'none'));
     });
     if (badCards.length) report.failures.push(`${id}: reversible-card print flow is not atomic/single-face: ${JSON.stringify(badCards.slice(0, 4))}`);
 
@@ -815,12 +816,16 @@ try {
         // fallback is intentional: changing geometry after page counting can
         // truncate the PDF. Physical paper dimensions are checked separately.
         const expectedMm = format === 'A4' ? 269 : 251.4;
-        // An A4 fallback is only correct for A4. Accepting it on Letter hid a
-        // real defect: the classification ran before print media was applied,
-        // saw no print viewport, and measured 269mm on US Letter paper.
+        // Two A4 shapes are legitimate. A native run still classifies from the
+        // A4 fallback (beforeprint precedes the print-media viewport), while a
+        // print-media pass re-measures the real 14mm CSS margins. Pinning A4 to
+        // the fallback alone failed herm-a4-js even though the page was correct;
+        // the Letter check still rejects the fallback, which is the real defect
+        // it was written for (269mm measured on US Letter paper).
+        const a4Source = runtime?.source === 'a4-fallback' || runtime?.source === 'print-media-14mm-css-margins';
         const runtimeOk = !javaScriptEnabled
           || (format === 'A4'
-            ? (runtime?.source === 'a4-fallback' && Math.abs(runtime.contentMm - 269) < 0.01)
+            ? (a4Source && Math.abs(runtime.contentMm - expectedMm) < 0.01)
             : (runtime?.source === 'print-media-14mm-css-margins' && Math.abs(runtime.contentMm - expectedMm) < 0.01));
         await page.waitForFunction(() => !matchMedia('print').matches
           && !document.querySelector('[data-gb-print-monolith]')
