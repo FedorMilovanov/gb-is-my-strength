@@ -405,22 +405,23 @@ try {
           text-shadow: none !important;
           pointer-events: none !important;
         }
-        /* A keep-with-next pair is one product unit: the sheet must not part it.
-           Only the two markers that bracket a keeper get a break constraint, and
-           only in the direction that holds the pair together. Atomic markers stay
-           neutral -- hanging break-after:avoid on them dragged whole components
-           onto a fresh page (baptist GBP_R3_A6) and the witness reported a split
-           the product never had.
-           --keep-source sits at the end of the keeper and is followed by the
-           target, so it must not accept a break after itself; --keep-target opens
-           the target and must not accept one before itself. */
+        /* An audit marker must never steer the break it measures, but it must not
+           be torn away from the content it sits on either: a 4px in-flow line that
+           lands on the last line box of a sheet is clipped by the page box and the
+           token disappears from the text layer, which reads as a lost marker
+           (CI: single-article GBP_R4_K8_E, 15->0). Each keep marker therefore holds
+           to its OWN side -- the keeper for --keep-source, the target for
+           --keep-target -- and nothing is said about the gap between the two, so a
+           pair that really splits is still measured as split. Atomic markers stay
+           completely neutral: break-after:avoid on them dragged whole components
+           onto a fresh page (baptist GBP_R3_A6). */
         .gb-print-audit-marker--keep-source {
-          break-after: avoid !important;
-          page-break-after: avoid !important;
-        }
-        .gb-print-audit-marker--keep-target {
           break-before: avoid !important;
           page-break-before: avoid !important;
+        }
+        .gb-print-audit-marker--keep-target {
+          break-after: avoid !important;
+          page-break-after: avoid !important;
         }
       }`;
       document.head.appendChild(markerStyle);
@@ -678,8 +679,8 @@ try {
     }
     if (enforcePaginationMarkers && atomicMissing.length) report.failures.push(`${id}: ${atomicMissing.length} atomic PDF markers missing`);
     if (enforcePaginationMarkers && atomicSplits.length) report.failures.push(`${id}: ${atomicSplits.length} atomic components split across pages`);
-    if (enforcePaginationMarkers && pairMissing.length) report.failures.push(`${id}: ${pairMissing.length} keep-pair PDF markers missing`);
-    if (enforcePaginationMarkers && pairSplits.length) report.failures.push(`${id}: ${pairSplits.length} keep-with-next pairs split across pages ${pairSplits.map((row) => `${row.id}(${row.tag}->${row.targetTag},${row.start}->${row.end})`).join(' ')}`);
+    if (enforcePaginationMarkers && pairMissing.length) report.failures.push(`${id}: ${pairMissing.length} keep-pair PDF markers missing ${pairMissing.map((row) => `${row.id}(${row.tag}->${row.targetTag},${row.source}->${row.target})`).join(' ')}`);
+    if (enforcePaginationMarkers && pairSplits.length) report.failures.push(`${id}: ${pairSplits.length} keep-with-next pairs split across pages ${pairSplits.map((row) => `${row.id}(${row.tag}->${row.targetTag},${row.source}->${row.target})`).join(' ')}`);
 
     await page.evaluate(() => {
       document.querySelectorAll('.gb-print-audit-marker').forEach((node) => node.remove());
