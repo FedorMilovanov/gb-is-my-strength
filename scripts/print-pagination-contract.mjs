@@ -592,17 +592,16 @@ try {
       const oversized=item.measuredHeight>item.atomicLimit;
       // A card taller than the printable budget must remain splittable:
       // forcing it atomic cannot preserve its entire visible face on paper.
-      // All cards still have to expose exactly one static, untransformed face.
+      // All cards still have to expose both static, untransformed faces.
       return !Number.isFinite(item.measuredHeight)||!Number.isFinite(item.atomicLimit)
         || item.flow !== (oversized?'splittable':'atomic')
         || (oversized?item.breakInside!=='auto':!String(item.breakInside).includes('avoid'))
         || modes.some((mode) => mode.innerPosition !== 'static'
           || mode.innerTransform !== 'none'
-          || mode.visibleFaces.length !== 1
-          || mode.visibleFaces[0].position !== 'static'
-          || mode.visibleFaces[0].transform !== 'none');
+          || mode.visibleFaces.length !== 2
+          || mode.visibleFaces.some((face) => face.position !== 'static' || face.transform !== 'none'));
     });
-    if (badCards.length) report.failures.push(`${id}: reversible-card print flow is not atomic/single-face: ${JSON.stringify(badCards.slice(0, 4))}`);
+    if (badCards.length) report.failures.push(`${id}: reversible-card print flow is not atomic/dual-face static: ${JSON.stringify(badCards.slice(0, 4))}`);
 
     const printNoteState = routeNotes.length ? await page.evaluate((expected) => {
       const failures = [];

@@ -5036,15 +5036,13 @@ html.dark .gb-floater .gbs-rail-spdbadge {
   html body .error-flip-front {
     display: flex !important;
   }
+  /* Both faces print (wave 8 parity with the site print bridge):
+     hiding the back shipped the question without the answer;
+     hiding the front dropped the question when the card was flipped. */
   html body .flip-card-back,
   html body .heart-flip-back,
   html body .error-flip-back {
-    display: none !important;
-  }
-  html body .flip-card.flipped > .flip-card-inner > .flip-card-front,
-  html body .heart-flip-card.flipped > .heart-flip-inner > .heart-flip-front,
-  html body .error-flip-card.flipped > .error-flip-inner > .error-flip-front {
-    display: none !important;
+    display: flex !important;
   }
   html body .flip-card.flipped > .flip-card-inner > .flip-card-back,
   html body .heart-flip-card.flipped > .heart-flip-inner > .heart-flip-back,

@@ -902,8 +902,8 @@ const MapEngine = (function() {
 
 /* Legend */
 .me-legend{position:absolute;bottom:40px;left:8px;z-index:10;padding:8px 12px;border-radius:10px;background:rgba(0,0,0,.6);border:1px solid rgba(255,255,255,.1);backdrop-filter:blur(8px);font-size:10px;display:none;cursor:pointer;max-width:180px;transition:all .25s cubic-bezier(.4,0,.2,1);overflow:hidden;max-height:32px}.me-legend--expanded{max-height:300px;background:rgba(0,0,0,.8)}
-.me-legend__title{color:#e8c879;font-weight:700;margin-bottom:4px;font-size:9px;letter-spacing:.08em;text-transform:uppercase;display:flex;justify-content:space-between;align-items:center}.me-legend__arrow{display:inline-block;font-size:7px;transition:transform .25s ease}
-.me-legend__item{display:flex;align-items:center;gap:6px;color:#9aa2ae;margin:2px 0}
+.me-legend__title{color:var(--me-accent,#e8c879);font-weight:700;margin-bottom:4px;font-size:9px;letter-spacing:.08em;text-transform:uppercase;display:flex;justify-content:space-between;align-items:center}.me-legend__arrow{display:inline-block;font-size:7px;transition:transform .25s ease}
+.me-legend__item{display:flex;align-items:center;gap:6px;color:var(--me-muted,#9aa2ae);margin:2px 0}
 .me-legend__item--signature{margin-top:7px;padding-top:7px;border-top:1px solid rgba(232,200,121,.14);align-items:flex-start}
 .me-legend__dot{width:6px;height:6px;border-radius:50%;flex-shrink:0}
 .me-legend__sig-body{min-width:0}.me-legend__sig-label{display:block;color:#e8c879;font-weight:700;font-size:10px;line-height:1.25}.me-legend__sig-desc{display:block;margin-top:3px;color:rgba(233,228,214,.72);font-size:9px;line-height:1.35}
@@ -980,7 +980,7 @@ const MapEngine = (function() {
 
 /* Layers */
 .me-layers{position:absolute;bottom:40px;right:8px;z-index:10;padding:0;border-radius:10px;background:rgba(0,0,0,.6);border:1px solid rgba(255,255,255,.1);backdrop-filter:blur(8px);font-size:10px;overflow:hidden;max-width:min(220px,calc(100% - 16px))}
-.me-layers__summary{width:100%;min-width:88px;min-height:44px;padding:8px 12px;border:0;background:transparent;color:#e8c879;font:700 9px/1.2 Georgia,'Times New Roman',serif;letter-spacing:.08em;text-transform:uppercase;cursor:pointer;display:flex;align-items:center;justify-content:space-between;gap:10px}
+.me-layers__summary{width:100%;min-width:88px;min-height:44px;padding:8px 12px;border:0;background:transparent;color:var(--me-accent,#e8c879);font:700 9px/1.2 Georgia,'Times New Roman',serif;letter-spacing:.08em;text-transform:uppercase;cursor:pointer;display:flex;align-items:center;justify-content:space-between;gap:10px}
 .me-layers__summary::after{content:'▴';font-size:9px;transition:transform .2s ease}
 .me-layers:not(.me-layers--expanded) .me-layers__summary::after{transform:rotate(180deg)}
 .me-layers__body{padding:0 10px 8px}
@@ -1004,7 +1004,7 @@ const MapEngine = (function() {
 .me-caption__dot--past{background:rgba(232,200,121,.5)}
 
 /* Toast */
-.me-toast{position:absolute;top:60px;left:50%;transform:translate(-50%,-8px);z-index:25;padding:6px 16px;border-radius:999px;background:rgba(232,200,121,.15);border:1px solid rgba(232,200,121,.3);color:#e8c879;font-size:12px;backdrop-filter:blur(8px);opacity:0;pointer-events:none;transition:opacity .3s ease,transform .3s cubic-bezier(.34,1.56,.64,1);white-space:nowrap}
+.me-toast{position:absolute;top:60px;left:50%;transform:translate(-50%,-8px);z-index:25;padding:6px 16px;border-radius:999px;background:var(--me-panel-bg,rgba(13,17,26,.95));border:1px solid var(--me-border,rgba(255,255,255,.12));color:var(--me-text,#e9e4d6);font-size:12px;backdrop-filter:blur(8px);opacity:0;pointer-events:none;transition:opacity .3s ease,transform .3s cubic-bezier(.34,1.56,.64,1);white-space:nowrap}
 .me-toast--visible{opacity:1;transform:translate(-50%,0)}
 
 /* v0.53 (D-3) — мобильный контракт: панель слоёв не перекрывает этап-бар,
@@ -1160,6 +1160,7 @@ span.map-arch-source__link{color:var(--me-text,#e9e4d6)}
 .me-map[data-map-theme="light"] .me-zoom-btn{background:rgba(255,250,239,.94);border-color:rgba(72,51,27,.25);color:#5e5140}
 .me-map[data-map-theme="light"] .me-zoom-btn:hover{background:#fff8e9;color:#7a4d05;border-color:#a77a25}
 .me-map[data-map-theme="light"] .me-scale{color:#655846}
+.me-map[data-map-theme="light"] .me-title-he{color:#4a2f04;text-shadow:none}
 
 /* Semantic zoom: the authored base already marks regional/detail objects with
    lbl-z1/lbl-z2. Overview stays calm; regional and close views reveal evidence
@@ -1743,7 +1744,7 @@ header.appendChild(shareBtn);
     // Scale bar
     const scaleBar2 = document.createElement('div');
     scaleBar2.style.cssText = 'position:absolute;bottom:22px;right:60px;z-index:10;display:flex;align-items:center;gap:6px;pointer-events:none';
-    scaleBar2.innerHTML = '<div id="me-scale-line" style="height:4px;background:rgba(255,255,255,.3);border-radius:2px;transition:width .3s ease;min-width:40px"></div><span id="me-scale-label" style="font-size:9px;color:rgba(255,255,255,.4);white-space:nowrap"></span>';
+    scaleBar2.innerHTML = '<div id="me-scale-line" style="height:4px;background:rgba(255,255,255,.3);border-radius:2px;transition:width .3s ease;min-width:40px"></div><span id="me-scale-label" style="font-size:9px;color:var(--me-muted,#9aa2ae);white-space:nowrap"></span>';
     container.appendChild(scaleBar2);
     function updateScaleBar() {
       const pxPerKm = 1 / cfg.kmPerUnit;

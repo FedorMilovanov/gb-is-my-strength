@@ -3,10 +3,12 @@
  * Physical paged-media proof for reversible cards.
  *
  * The real card must keep its screen flip after priority cleanup, then print
- * exactly one static face in both front and flipped states. Full marker PDFs
- * prove that each active face remains wholly on one sheet. The clean PDFs used
- * by the raster audit contain only that physical sheet, so unrelated sparse
- * pages elsewhere in the article cannot create false failures.
+ * both static faces (front and back) in both front and flipped states — the
+ * answer is content, not chrome: printing only the active face dropped the
+ * refutation text out of kod-da-vinchi's PDF. Full marker PDFs prove that
+ * each printed face remains wholly on one sheet. The clean PDFs used by the
+ * raster audit contain only those physical sheets, so unrelated sparse pages
+ * elsewhere in the article cannot create false failures.
  */
 import { createServer } from 'node:http';
 import { readFile, stat, mkdir, writeFile } from 'node:fs/promises';
@@ -145,11 +147,14 @@ try {
         return { face, style, rect };
       });
       const active = faces.filter(({ style, rect }) => style.display !== 'none' && style.visibility !== 'hidden' && rect.width > 8 && rect.height > 4);
-      if (active.length !== 1) return { error: `expected one active face, found ${active.length}` };
+      // Semantic completeness (2026-11-29): BOTH faces must print. A card left
+      // flipped on screen must not lose its question, and a default card must
+      // not lose its answer — the active face is a print-state accident, not
+      // a content decision.
+      if (active.length !== 2) return { error: `expected both card faces to print, found ${active.length}` };
 
-      const activeFace = active[0].face;
-      const activeStyle = active[0].style;
-      activeFace.classList.add('gb-card-print-audit-host');
+      const activeFaces = active.map(({ face }) => face);
+      for (const face of activeFaces) face.classList.add('gb-card-print-audit-host');
       const style = document.createElement('style');
       style.id = 'gb-card-print-audit-style';
       style.textContent = `@media print {
@@ -184,8 +189,10 @@ try {
         node.textContent = token;
         return node;
       };
-      activeFace.prepend(marker(startToken, 'start'));
-      activeFace.append(marker(endToken, 'end'));
+      activeFaces.forEach((face, index) => {
+        face.prepend(marker(`${startToken}_${index}`, 'start'));
+        face.append(marker(`${endToken}_${index}`, 'end'));
+      });
 
       const cardStyle = getComputedStyle(card);
       const inner = card.querySelector(innerSelector);
@@ -200,8 +207,13 @@ try {
         cardHeight: Math.round(card.getBoundingClientRect().height),
         innerPosition: innerStyle?.position || '',
         innerTransform: innerStyle?.transform || '',
-        facePosition: activeStyle.position,
-        faceTransform: activeStyle.transform,
+        faces: active.map(({ face, style }, index) => ({
+          index,
+          className: typeof face.className === 'string' ? face.className : '',
+          position: style.position,
+          transform: style.transform,
+          text: String(face.textContent || '').replace(/\s+/g, ' ').trim().replace(/GBCARD_[A-Z_]+/g, '').slice(0, 180),
+        })),
       };
     }, { cardSelector: CARD_SELECTOR, innerSelector: INNER_SELECTOR, faceSelector: FACE_SELECTOR, flipped: mode.flipped, startToken, endToken });
 
@@ -212,8 +224,10 @@ try {
     if (snapshot.flipped !== mode.flipped) report.failures.push(`${mode.name}: root flipped state mismatch`);
     if (snapshot.cardFlow !== 'atomic' || !String(snapshot.cardBreakInside).includes('avoid')) report.failures.push(`${mode.name}: card root is not atomic`);
     if (snapshot.innerPosition !== 'static' || snapshot.innerTransform !== 'none') report.failures.push(`${mode.name}: card inner remains in 3D flow`);
-    if (['absolute', 'fixed', 'sticky'].includes(snapshot.facePosition) || snapshot.faceTransform !== 'none') report.failures.push(`${mode.name}: active face remains positioned/transformed`);
-    if (!snapshot.activeFaceText) report.failures.push(`${mode.name}: active face has no printable text`);
+    for (const face of snapshot.faces || []) {
+      if (['absolute', 'fixed', 'sticky'].includes(face.position) || face.transform !== 'none') report.failures.push(`${mode.name}: printed face remains positioned/transformed (${face.className || face.index})`);
+      if (!face.text) report.failures.push(`${mode.name}: printed face has no printable text (${face.className || face.index})`);
+    }
 
     const markerPdf = join(MARKERS, `${mode.name}.pdf`);
     const markerTxt = join(MARKERS, `${mode.name}.txt`);
@@ -223,18 +237,24 @@ try {
     await page.pdf({ path: markerPdf, format: 'A4', printBackground: true, preferCSSPageSize: true });
     execFileSync('pdftotext', ['-layout', markerPdf, markerTxt]);
     const text = await readFile(markerTxt, 'utf8');
-    const startPage = tokenPage(text, startToken);
-    const endPage = tokenPage(text, endToken);
-    if (!startPage || !endPage) report.failures.push(`${mode.name}: active-face PDF markers missing (${startPage}/${endPage})`);
-    else if (startPage !== endPage) report.failures.push(`${mode.name}: active face split across pages (${startPage}/${endPage})`);
+    const facePages = (snapshot.faces || []).map((face) => {
+      const start = tokenPage(text, `${startToken}_${face.index}`);
+      const end = tokenPage(text, `${endToken}_${face.index}`);
+      if (!start || !end) report.failures.push(`${mode.name}: face ${face.index} PDF markers missing (${start}/${end})`);
+      else if (start !== end) report.failures.push(`${mode.name}: face ${face.index} split across pages (${start}/${end})`);
+      return { start, end };
+    });
+    const startPage = Number.isFinite(Math.min(...facePages.map((p) => p.start || Infinity))) ? Math.min(...facePages.map((p) => p.start || Infinity)) : null;
+    const endPage = Math.max(0, ...facePages.map((p) => p.end || 0)) || null;
 
     await removeAuditMarkers(page);
+    const hasFaceRange = Number.isFinite(startPage) && Number.isFinite(endPage) && startPage >= 1 && endPage >= startPage;
     await page.pdf({
       path: cleanPdf,
       format: 'A4',
       printBackground: true,
       preferCSSPageSize: true,
-      ...(startPage ? { pageRanges: String(startPage) } : {}),
+      ...(hasFaceRange ? { pageRanges: startPage === endPage ? String(startPage) : `${startPage}-${endPage}` } : {}),
     });
 
     report.modes.push({

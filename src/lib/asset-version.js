@@ -5,7 +5,7 @@
 export const ASSET_VERSIONS = {
   'css/command-palette.css': '3b88813f',
   'css/enhancements-runtime.css': 'd195a91d',
-  'css/floating-cluster.css': 'c1edf6a9',
+  'css/floating-cluster.css': '309559e3',
   'css/highlights-runtime.css': '634b5ba8',
   'css/home.css': '4a2fa9a3',
   'css/mobile-hotfix.css': '9cfd6aee',
@@ -13,7 +13,7 @@ export const ASSET_VERSIONS = {
   'css/reader-preferences.css': '9f01260b',
   'css/series-manuscript.css': '77915032',
   'css/series-samizdat.css': '6d9658bd',
-  'css/site.css': 'b4a4208c',
+  'css/site.css': '4cd0371a',
   'css/sw-toast.css': '2e540077',
   'css/tts-download-notice.css': 'a72ba924',
   'fonts/fonts.css': '14332eea',
