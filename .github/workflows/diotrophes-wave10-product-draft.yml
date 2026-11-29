@@ -77,10 +77,13 @@ jobs:
           owned="$(grep -E "$wave10_owned_pattern" /tmp/wave10-files.txt || true)"
           wave10_exclusive="$(grep -E "$wave10_exclusive_pattern" /tmp/wave10-files.txt || true)"
           wave12_owner="$(grep -E "$wave12_owner_pattern" /tmp/wave10-files.txt || true)"
+          wave12_release_boundary='fbd305a54ded904931275eb9510647994c32b5ea'
+          published_lane_pattern='^(src/components/article-pilots/diotrophes/DiotrophesPublishedPage\.astro|scripts/diotrophes-wave12-(release|browser)-contract\.mjs|scripts/diotrophes-live-release-contract\.mjs)$'
+          published_lane_owner="$(grep -E "$published_lane_pattern" /tmp/wave10-files.txt || true)"
 
           if [[ -n "$wave12_owner" && -z "$wave10_exclusive" ]]; then
-            echo 'The shared DiotrophesDraft is owned by the Wave 12 publication lane in this PR; Wave 10 validation is a no-op.'
-            echo 'active=false' >> "$GITHUB_OUTPUT"
+            echo 'The shared DiotrophesDraft is owned by the Wave 12 publication lane in this PR; running Wave 10 evidence contract fail-closed.'
+            echo 'active=true' >> "$GITHUB_OUTPUT"
             exit 0
           fi
 
@@ -91,6 +94,12 @@ jobs:
           fi
 
           echo 'active=true' >> "$GITHUB_OUTPUT"
+          if [[ -n "$published_lane_owner" ]] \
+            && git merge-base --is-ancestor "$wave12_release_boundary" HEAD 2>/dev/null \
+            && grep -Fq '"status": "PUBLIC_ROUTE_RELEASED_SOURCE_BOUNDARIES_PRESERVED"' data/diotrophes-wave12-release-manifest.json; then
+            echo 'Post-Wave-12 published release lane detected; delegating multi-file scope to Wave 12/live-extension contracts while running Wave 10 evidence contract fail-closed.'
+            exit 0
+          fi
           unexpected="$(grep -Ev "$wave10_owned_pattern" /tmp/wave10-files.txt || true)"
           if [[ -n "$unexpected" ]]; then
             echo 'Unexpected Wave 10 files:' >&2

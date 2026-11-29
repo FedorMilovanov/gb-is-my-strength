@@ -17,8 +17,6 @@
 | #2355 | `fix/max-summary-heading-legibility-20261121` | `069fdfdfb` | summary-card 9→12px, line-height 1.35, ledger sync → `1bded0722` |
 | #2400 | `fix/unicode-mixed-script-guard-20261128` | `ea534812a`* | `mixed-script-tokens.js` + починка `хюперентюнхáней` → `d9b5d32cc` |
 | #2394 | `lane/gb-karty-editorial-20261125` | `3c37aa889` | karty editorial composition |
-| #2391 | `lane/gb-biografii-archive-20261124` | `538a9fa13` | biografii archive |
-| #2393 | `lane/gb-heart-book-directory-20261125` | `83f90d909` | hard-texts series map |
 | #2387 | `lane/gb-nagornaya-portal-premium-20261124` | `6726de20e` | nagornaya portal |
 | #2386 | `lane/gb-apostasy-hub-premium-20261124` | `61fd0c396` | otstupniki landing |
 | #2392 | `lane/gb-konfessii-editorial-20261124` | — | konfessii hierarchy |
@@ -27,6 +25,14 @@
 
 * ветка #2400 переписана при переносе; проверенный blob-набор зафиксирован в истории #2401.
 
+> **Поправка (#7256685179, строки 20–21):** `#2391` и `#2393` **не** влиты в `main`
+> и перенесены в раздел «сохранено в донорских ветках». В `9cb684a42` пять файлов этих
+> PR откачены к `origin/main`, потому что `scripts/biografii-visual-parity-audit.js` и
+> `scripts/hard-texts-visual-parity-audit.js` проверяют прежние селекторы
+> (`.bio-stub`, `.bio-cover`, `.gbs2-tl-track`). Дифф `#2393` относительно `origin/main`
+> равен **0 строк**; архивный каталог персон `#2391` (`bio-persons`, `bio-archive-intro`,
+> `BiografiiEraStubSection`) отсутствует. Обе ветки **нельзя** удалять как «влитые».
+
 ## Намеренно оставлено под HOLD — ветки сохранены целиком
 
 | PR | ветка | HEAD | материалы | условие снятия HOLD |
@@ -34,6 +40,15 @@
 | #2300 | `lane/rabstvo-svobody-illustrated-draft-20261111` | `2f1e95e5d` | статья `rabstvo-svobody.mdx`, `RabstvoPageChrome.astro`, `rabstvo-svobody.css`, 35 изображений (10 размещено, 24 отклонено с причинами, SHA-256 оригиналов в `docs/media/rabstvo-svobody-illustrations.json`), `astro-sitemap-policy.cjs` | `draft: true`/`noindex: true`; «DO NOT merge or publish without editorial approval» |
 | #2377 | `editorial/teen-personal-letter-20261123` | `401b864a9` | статья `poka-vse-dumayut-…mdx` (157), `TeenPersonalLetterCard.astro` (134), `teenPersonalLetterCard.ts` (121), 7 изображений, handoff (469) | **отсутствует** W51 ZIP с четырьмя WebP; open: human reading, exact-head CI, route/card/index/search/sitemap gate |
 | #2381 | `lane/g3-graphics-max-prototypes-20261124` | `88c2d97b9` | 3 компонента `journal/g3-graphics/` + 68 файлов `research/g3-graphics-max/` (G0/G1 прототипы, модели, тесты контрактов) | README: «PROTOTYPE / HOLD… Do not merge»; `G3AVExhibit` не импортируется нигде |
+
+## Сохранено в донорских ветках — в `main` не влито
+
+Эти ветки **нельзя** удалять как «влитые»: уникальный материал существует только в них.
+
+| PR | ветка | HEAD | что уникального | почему не в `main` | условие переноса |
+|---|---|---|---|---|---|
+| #2393 | `lane/gb-heart-book-directory-20261125` | `83f90d909` | аккордеон-оглавление книги (`heart-directory`) в `HardTextsMain.astro` / `HardTextsSeriesMapSection.astro` | дифф относительно `origin/main` в `src/components/hard-texts` равен **0 строк** — файлы откачены в `9cb684a42` | синхронизировать `scripts/hard-texts-visual-parity-audit.js` (сейчас ждёт `.gbs2-tl-track`), затем перенести |
+| #2391 | `lane/gb-biografii-archive-20261124` | `538a9fa13` | архивный каталог персон: `bio-persons`, `bio-archive-intro`, `BiografiiEraStubSection.astro`, `BiografiiMain.astro`, `src/pages/biografii/index.astro` | архивный блок откачен к `origin/main` в `9cb684a42`; в `#2401` остались только `BiografiiPageChrome` / `BiografiiPageFooter` (и правки в `Awakening`/`Recent`, сами откачены) | синхронизировать `scripts/biografii-visual-parity-audit.js` (ждёт `.bio-stub`, `.bio-cover`), затем перенести |
 
 ## Закрыто как заменённое лучшим — уникальные материалы остаются в ветках
 

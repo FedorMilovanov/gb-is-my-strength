@@ -112,26 +112,8 @@ function gillAtlasTextWitness(text, route){
   if(heads.length!==1||ends.length!==1)return {failures:['atlas boundary missing or ambiguous'],heads,ends};
   const head=heads[0],end=ends[0];
   if(head.p!==end.p||head.y>=end.y)return {failures:['atlas split or reversed'],head,end};
-  const cells=pages[head.p].slice(head.y+1,end.y).flatMap((line,y)=>[...line.matchAll(/\S+(?: \S+)*/g)].map(m=>({x:m.index,y,text:m[0].trim().split(/\s+/).join(' ')})));
-  // A label can be emitted with the wraps the page actually produced ("Карта" on
-  // one line, "серии" on the next) when the sheet is narrow, and `-layout` pads
-  // columns with runs of spaces. Look for the label's words as a contiguous run of
-  // cells before declaring it missing, and only then insist it is unique.
-  const words=value=>value.split(/\s+/).filter(Boolean);
-  const one=value=>{
-    const exact=cells.filter(cell=>cell.text===value);
-    if(exact.length===1)return exact[0];
-    if(exact.length>1){failures.push('missing/duplicate: '+value);return null;}
-    const want=words(value);
-    if(want.length>1){
-      for(let i=0;i+want.length<=cells.length;i+=1){
-        const run=cells.slice(i,i+want.length);
-        if(run.every((cell,k)=>cell.text===want[k])&&run.every((cell,k)=>k===0||cell.y>=run[k-1].y))return run[0];
-      }
-    }
-    failures.push('missing/duplicate: '+value);
-    return null;
-  };
+  const cells=pages[head.p].slice(head.y+1,end.y).flatMap((line,y)=>[...line.matchAll(/\S+(?: \S+)*/g)].map(m=>({x:m.index,y,text:m[0].trim().replace(/\s+/g,' ')})));
+  const one=value=>{const found=cells.filter(cell=>cell.text===value);if(found.length!==1){failures.push('missing/duplicate: '+value);return null;}return found[0];};
   const title=one('Карта серии'),intro=one('Четыре основные части, историческое введение и справочник.');
   const rows=labels.map(label=>label.map(one));const here=one('Вы здесь');
   if(title&&intro&&rows[0][0]&&!(title.y<intro.y&&intro.y<rows[0][0].y))failures.push('wrong atlas header order');
@@ -139,13 +121,7 @@ function gillAtlasTextWitness(text, route){
     const [m,n,t]=rows[i];if(!m||!n||!t)continue;
     if(!(m.y<n.y&&n.y<t.y&&Math.abs(m.x-n.x)<=3&&Math.abs(t.x-n.x)<=3))failures.push('wrong label group: '+labels[i][1]);
   }
-  // A label's own words can start at a small x even when the label sits in the
-  // right column: the span that opens the line is masked, and the first visible
-  // glyph is what the text pass reports. Compare against the nearest cell in the
-  // same row band instead of trusting a single x, otherwise a correctly placed
-  // "Вы здесь" reads as a wrong current label.
-  const nearColumn=(cell,ref)=>cells.some(other=>Math.abs(other.y-cell.y)<=1&&Math.abs(other.x-ref.x)<=3&&Math.abs(other.x-cell.x)>6);
-  if(here&&rows[current][2]){const t=rows[current][2];if(here.y<=t.y||here.y>t.y+2||(Math.abs(here.x-t.x)>3&&!nearColumn(here,t)))failures.push('wrong current label');}
+  if(here&&rows[current][2]){const t=rows[current][2];if(here.y<=t.y||here.y>t.y+2||Math.abs(here.x-t.x)>3)failures.push('wrong current label');}
   const names=rows.map(r=>r[1]);if(names.every(Boolean)){
     const [a,b,c,d,e,f]=names;
     if(!(a.y<b.y&&b.y===c.y&&b.y<d.y&&d.y===e.y&&d.y<f.y&&c.x>b.x+10&&e.x>d.x+10))failures.push('wrong atlas folio order');
@@ -410,20 +386,7 @@ try {
       // it is inserted — the first/last content line of the component.
       const markerStyle = document.createElement('style');
       markerStyle.id = 'gb-print-pagination-audit-markers';
-      // The audit host is positioned so an absolutely placed marker can hang off it,
-      // and a positioned box is allowed to be fragmented even when it declares
-      // break-inside: avoid. On .flip-card-front -- already `break-inside: avoid-page`
-      // -- that turned one card into two fragments: the start marker stayed on the
-      // card's own sheet and the end marker moved to the next one, so the measurement
-      // reported a split that the printed page did not have. Keep the host positioned,
-      // but forbid fragmenting it here. Verified on gill-part1: the card fits its page
-      // and both markers land on it.
       markerStyle.textContent = `@media print {
-        [data-gb-audit-id], .gb-print-audit-host {
-          position: relative !important;
-          break-inside: avoid !important;
-          page-break-inside: avoid !important;
-        }
         .gb-print-audit-marker {
           position: static !important;
           display: block !important;
@@ -434,22 +397,6 @@ try {
           padding: 0 !important;
           border: 0 !important;
           overflow: visible !important;
-          break-inside: avoid !important;
-          page-break-inside: avoid !important;
-        }
-        /* An audit marker is an instrument, not content: it must never steer the
-           pagination it is measuring. Carrying break-after/before:avoid here made
-           the 4px start marker glue itself to the next block, so any component that
-           began a page (baptist GBP_R3_A6, the series map) was dragged whole onto a
-           fresh page and the measurement reported a split the product never had.
-           Only the clipping is fixed (overflow), the breaks stay neutral. */
-        .gb-print-audit-marker--start {
-          break-after: auto !important;
-          page-break-after: auto !important;
-        }
-        .gb-print-audit-marker--end {
-          break-before: auto !important;
-          page-break-before: auto !important;
           white-space: nowrap !important;
           font: 4px/4px monospace !important;
           letter-spacing: 0 !important;
@@ -458,12 +405,29 @@ try {
           text-shadow: none !important;
           pointer-events: none !important;
         }
+        /* A keep-with-next pair is one product unit: the sheet must not part it.
+           Only the two markers that bracket a keeper get a break constraint, and
+           only in the direction that holds the pair together. Atomic markers stay
+           neutral -- hanging break-after:avoid on them dragged whole components
+           onto a fresh page (baptist GBP_R3_A6) and the witness reported a split
+           the product never had.
+           --keep-source sits at the end of the keeper and is followed by the
+           target, so it must not accept a break after itself; --keep-target opens
+           the target and must not accept one before itself. */
+        .gb-print-audit-marker--keep-source {
+          break-after: avoid !important;
+          page-break-after: avoid !important;
+        }
+        .gb-print-audit-marker--keep-target {
+          break-before: avoid !important;
+          page-break-before: avoid !important;
+        }
       }`;
       document.head.appendChild(markerStyle);
 
-      function marker(text, kind) {
+      function marker(text, kind, extraClass = '') {
         const span = document.createElement('span');
-        span.className = `gb-print-audit-marker gb-print-audit-marker--${kind}`;
+        span.className = `gb-print-audit-marker gb-print-audit-marker--${kind}` + (extraClass ? ` ${extraClass}` : '');
         span.setAttribute('aria-hidden', 'true');
         span.textContent = text;
         return span;
@@ -480,12 +444,12 @@ try {
         return { start: node, end: node };
       }
 
-      function attach(node, token, kind) {
+      function attach(node, token, kind, extraClass = '') {
         const pair = hosts(node);
         const host = kind === 'start' ? pair.start : pair.end;
         host.classList.add('gb-print-audit-host');
-        if (kind === 'start') host.prepend(marker(token, kind));
-        else host.append(marker(token, kind));
+        if (kind === 'start') host.prepend(marker(token, kind, extraClass));
+        else host.append(marker(token, kind, extraClass));
       }
 
       const atomic = allAtomic.map((node, index) => {
@@ -522,8 +486,8 @@ try {
         if (!target && node.getAttribute('data-print-keep-next') === 'tail') target = firstFollowingTail(node);
         if (!target) continue;
         const base = `GBP_R${routeIndex}_K${index}`;
-        attach(node, `${base}_S`, 'end');
-        attach(target, `${base}_E`, 'start');
+        attach(node, `${base}_S`, 'end', 'gb-print-audit-marker--keep-source');
+        attach(target, `${base}_E`, 'start', 'gb-print-audit-marker--keep-target');
         keepers.push({
           id: base,
           tag: node.tagName.toLowerCase(),
