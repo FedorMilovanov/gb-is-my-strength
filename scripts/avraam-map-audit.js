@@ -309,7 +309,7 @@ const engineSrc = fs.readFileSync(enginePath, 'utf8');
 assert('MapEngine shared-bootstrap release preserves canonical version contract', MapEngine.version === '0.60.0', MapEngine.version);
 assert(
   'MapEngine Hebrew tokens use a Hebrew-capable isolated RTL font stack',
-  engineSrc.includes('.me-content .hw{color:#e8c879;font-size:20px;font-family:"Noto Sans Hebrew","Arial Hebrew",Arial,sans-serif;direction:rtl;unicode-bidi:isolate}')
+  engineSrc.includes('.me-content .hw{color:var(--me-accent,#e8c879);font-size:20px;font-family:"Noto Sans Hebrew","Arial Hebrew",Arial,sans-serif;direction:rtl;unicode-bidi:isolate}')
 );
 assert(
   'MapEngine normalizes rendered Hebrew token language and direction',
