@@ -61,10 +61,6 @@ const page = config.pages[pageId];
 <script is:inline defer src={assetUrl('js/sw-register.js')}></script>
 <!-- One canonical Search owner: ReaderPreferencesHead loads Pagefind on demand.
      Reader's handoff listener below attaches to that same palette instance. -->
-<script>
-  import '@/runtime/reader-search-handoff.js';
-</script>
-
 <script is:inline defer src={assetUrl('js/highlights.js')}></script>
 <!-- Gill routes are fully owned by the native article interaction modules below.
      The legacy enhancements bundle is intentionally absent: loading both owners

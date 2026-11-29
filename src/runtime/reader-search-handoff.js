@@ -4,7 +4,60 @@
    No second modal, parser or index. */
 const KEY='gb-reader-pagefind-hit-v1';
 const norm=value=>String(value||'').toLocaleLowerCase('ru').replaceAll('ё','е');
+// The body region of a destination page, decided by evidence rather than by one
+// guessed tag name. The old expression knew only `article`, so it returned null
+// on every hub page (nagornaya/*, biografii, hard-texts, karty, journal……)
+// whose prose lives in <main>. It also returned null for pages that mark
+// <body>, and it picked the hidden 9-word `.sr-only` projection on kod-da-vinchi.
+// Every candidate here is marked by Pagefind itself, so the region we search is
+// exactly the region that was indexed — no second notion of "article body".
+const MIN_REGION_CHARS=200;
+function visibleChain(el){
+ for(let node=el;node&&node.nodeType===1;node=node.parentElement){
+  if(node.hidden||node.getAttribute('aria-hidden')==='true')return false;
+ }
+ return true;
+}
+// Chrome gives `clip:rect(0 0 0 0)` boxes a 1x1 rect, so rect emptiness cannot
+// identify a screen-reader projection. Its geometry can: a real prose region
+// spans most of the viewport, a clipped one never does.
+function projectedWidth(el){
+ try{
+  const rect=el.getBoundingClientRect();
+  const width=Number.isFinite(rect.width)?rect.width:0;
+  return width>=Math.min(320,window.innerWidth||320)/2;
+ }catch(_){return false;}
+}
+function regionText(el){
+ try{return String(el.textContent||'').replace(/\s+/g,' ').trim();}catch(_){return '';}
+}
+function mayHoldProse(el){
+ let marked=[];
+ try{marked=Array.prototype.slice.call(document.querySelectorAll('[data-pagefind-body]'));}catch(_){}
+ const mains=Array.prototype.slice.call(document.getElementsByTagName('main'));
+ const main=mains.find(node=>node.hasAttribute&&node.hasAttribute('data-pagefind-body'))
+   ||marked.find(node=>mains.some(root=>root!==node&&root.contains(node)))
+   ||mains[0]||null;
+ if(el!==main&&main&&!el.contains(main))return false;
+ if(!visibleChain(el)||!projectedWidth(el))return false;
+ return regionText(el).length>=MIN_REGION_CHARS;
+}
 function targetArticle(){
+ let marked=[];
+ try{marked=Array.prototype.slice.call(document.querySelectorAll('[data-pagefind-body]'));}catch(_){}
+ const clean=marked.filter(mayHoldProse);
+ const tagged=clean.filter(node=>node.tagName==='MAIN'||node.tagName==='ARTICLE');
+ if(tagged.length)return tagged[0];
+ if(clean.length){
+  // An untagged region is still the indexed one, but when the page has a
+  // <main> the prose lives inside it. Descending to <main> keeps the whole
+  // article reachable on pages that mark <body> (diotrefy) while still
+  // admitting hub pages with no <main> at all (journal).
+  const mains=Array.prototype.slice.call(document.getElementsByTagName('main'));
+  const host=mains.find(node=>clean.some(el=>el===node||el.contains(node)||node.contains(el)));
+  if(host&&regionText(host).length>=MIN_REGION_CHARS)return host;
+  return clean[0];
+ }
  return document.querySelector('article.article-body')||document.querySelector('article[data-pagefind-body]');
 }
 // The canonical palette passes the actual activated result, never a preview
@@ -68,8 +121,14 @@ function locate(query){
 }
 function focusArticleFallback(article){
  const root=article?.closest('main')||article;
- const heading=article?.querySelector('h1')||root?.querySelector('h1');
- if(!(heading instanceof HTMLElement)||!root?.contains(heading)||!heading.getClientRects().length)return false;
+ // A hub page can mark only its content wrapper, leaving the page heading in a
+ // hero *above* that region (biografii, hard-texts, pastor-series all do this).
+ // Requiring the heading to be inside the region made the fallback fail and the
+ // reader landed at scrollY 0 with nothing focused. The page heading is unique
+ // and visible, so the document is the correct search scope; if it is genuinely
+ // outside every region there is simply nothing to focus.
+ const heading=article?.querySelector('h1')||root?.querySelector('h1')||document.querySelector('h1');
+ if(!(heading instanceof HTMLElement)||!heading.getClientRects().length)return false;
  if(!heading.hasAttribute('tabindex')){
   heading.setAttribute('tabindex','-1');
   heading.addEventListener('blur',()=>heading.removeAttribute('tabindex'),{once:true});
