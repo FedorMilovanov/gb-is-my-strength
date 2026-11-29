@@ -23,6 +23,11 @@
   let originalPrepare = null;
   let preparedForPrint = false;
   let nativePrintInProgress = false;
+  // A native print spans two moments: beforeprint (print media not applied yet)
+  // and the media-change that follows (print media active). Stabilisation must
+  // happen once, in the second, and never again until afterprint.
+  let printPreparing = false;
+  let geometryPrepared = false;
   let lastReport = null;
 
   const PROPERTIES = ['display', 'width', 'max-width', 'vertical-align', 'box-sizing'];
@@ -221,21 +226,31 @@
   function bindLifecycle() {
     if (lifecycleBound) return;
     lifecycleBound = true;
+    // `beforeprint` fires before Chromium applies print media, so physical
+    // stabilisation cannot run yet. It must run exactly once, when the print
+    // media query actually matches — that is the only moment geometry exists.
+    // After that first stabilisation nothing may re-classify: Blink can dispatch
+    // a later media change after it has fixed its page count, and re-classifying
+    // there truncates long PDFs.
     window.addEventListener('beforeprint', () => {
       nativePrintInProgress = true;
-      prepareForPrint();
+      printPreparing = true;
     });
     // Native print can fire this after Blink has fixed its page count. Never
     // change geometry in that window; emulated print preflight still works.
     try {
       const media = window.matchMedia('print');
       const onChange = (event) => {
-        if (nativePrintInProgress) return;
-        if (event.matches) prepareForPrint();
-        else {
-          clearGeometry();
-          lastReport = null;
+        if (event.matches) {
+          // First print-media transition of this native print: stabilise now.
+          if (nativePrintInProgress && !geometryPrepared) {
+            geometryPrepared = true;
+            prepareForPrint();
+          }
+          return;
         }
+        clearGeometry();
+        lastReport = null;
       };
       if (media.addEventListener) media.addEventListener('change', onChange);
       else if (media.addListener) media.addListener(onChange);
@@ -244,6 +259,8 @@
       clearGeometry();
       lastReport = null;
       nativePrintInProgress = false;
+      printPreparing = false;
+      geometryPrepared = false;
     });
   }
 

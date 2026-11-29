@@ -60,9 +60,17 @@ requireContract('repeated prepare and beforeprint are idempotent',
   && geometry.includes('preparedForPrint = true')
   && geometry.includes('lastReport = null'));
 const semantic = fs.readFileSync(path.join(ROOT, 'js/reader-preferences-head.js'), 'utf8');
+// The invariant is: inside one native print, geometry may be stabilised at most
+// once (in the first print-media transition) and never re-classified afterwards,
+// because Blink can deliver a later change after it has fixed its page count.
+// A bare early-return is not the only correct shape, so the check follows the
+// state machine instead of one literal line.
 requireContract('native print media changes cannot mutate pagination after beforeprint',
-  geometry.includes('if (nativePrintInProgress) return;')
-  && semantic.includes('if (nativePrintInProgress) return;'));
+  geometry.includes('if (nativePrintInProgress && !geometryPrepared)')
+  && geometry.includes('geometryPrepared = true;')
+  && geometry.includes('geometryPrepared = false;')
+  && semantic.includes('if (printMediaPrepared) return;')
+  && semantic.includes('printMediaPrepared = true;'));
 const pdfContract = fs.readFileSync(path.join(ROOT, 'scripts/print-pagination-contract.mjs'), 'utf8');
 requireContract('native PDF completeness is checked against same-build print preflight',
   pdfContract.includes('report.nativeCompleteness')

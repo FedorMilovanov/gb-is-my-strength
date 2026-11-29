@@ -703,23 +703,49 @@
   // PDFs. So: prepare exactly once, in the first native print window, and ignore
   // any further native media change until afterprint.
   var nativePrintInProgress = false;
-  var preparedForPrint = false;
-  window.addEventListener('beforeprint', function () {
+  var printPreparing = false;
+  var printMediaPrepared = false;
+  // beforeprint runs BEFORE print media is applied: isPrintMedia() is false and
+  // resolvePaperGeometry() would fall back to A4 even for US Letter. Pass the
+  // event so expandEditorialDisclosures still opens authored <details>, but let
+  // classification run once in the real print window below.
+  window.addEventListener('beforeprint', function (event) {
     nativePrintInProgress = true;
-    if (preparedForPrint) return;
-    preparedForPrint = true;
-    prepare();
+    printPreparing = true;
+    // First pass: opens authored editorial <details> (isPrintMedia() is false
+    // here, so the event is the only evidence). Geometry from this pass is
+    // provisional — the print-media pass below re-classifies with real height.
+    prepare(event);
   });
   window.addEventListener('afterprint', function () {
     reset();
     nativePrintInProgress = false;
-    preparedForPrint = false;
+    printPreparing = false;
+    printMediaPrepared = false;
   });
   try {
     var media = window.matchMedia('print');
     var onChange = function (event) {
-      if (nativePrintInProgress) return;
-      if (event.matches) prepare(); else reset();
+      if (event.matches) {
+        // The real print window: print CSS is applied and physical geometry
+        // exists. Re-classify once here (native beforeprint could only see the
+        // screen layout and fell back to A4 even on Letter). Never again until
+        // afterprint: a later media change can arrive after Blink has fixed its
+        // page count, and re-classifying there truncates long PDFs.
+        // Re-classify once in the real print window. This is not a repeat of the
+        // beforeprint pass: there `measureMm` had no print viewport and returned
+        // the 269mm A4 fallback, so the tail (SDG, author card, sources) was
+        // over-classified and dropped (antisovetov lost 728 words). Here the real
+        // paper height is measurable. Exactly one pass: a *later* media change can
+        // arrive after Blink fixed its page count, and re-classifying there
+        // truncates long PDFs — hence the flag, never a free re-entry.
+        if (printMediaPrepared) return;
+        printMediaPrepared = true;
+        prepare();
+        return;
+      }
+      reset();
+      printMediaPrepared = false;
     };
     if (media.addEventListener) media.addEventListener('change', onChange);
     else if (media.addListener) media.addListener(onChange);

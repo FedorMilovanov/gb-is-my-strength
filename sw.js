@@ -49,7 +49,7 @@ const PRECACHE_ASSETS = [
   '/js/sw-register.js?v=921dd6a2',
   '/js/nagornaya-mobile-toc.js?v=b4714592',
   '/js/floating-cluster-controller.js?v=bd9587e5',
-  '/js/reader-preferences-head.js?v=9d480351',
+  '/js/reader-preferences-head.js?v=22d09820',
   '/js/reader-preferences.js?v=f7880f37',
   '/js/reader-state.js?v=99cb3413',
   '/pagefind/pagefind.js',

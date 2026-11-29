@@ -35,9 +35,14 @@ function mayHoldProse(el){
  let marked=[];
  try{marked=Array.prototype.slice.call(document.querySelectorAll('[data-pagefind-body]'));}catch(_){}
  const mains=Array.prototype.slice.call(document.getElementsByTagName('main'));
- const main=mains.find(node=>node.hasAttribute&&node.hasAttribute('data-pagefind-body'))
-   ||marked.find(node=>mains.some(root=>root!==node&&root.contains(node)))
-   ||mains[0]||null;
+ // The anchor must be a main that can actually hold prose. Choosing it before
+ // the visibility filters let a 1x1 `h1.sr-only[data-pagefind-body]` (karty/*)
+ // become the anchor, which then rejected every real visible region inside
+ // <main> — the opposite of what this function is for.
+ const usable=mains.filter(node=>visibleChain(node)&&projectedWidth(node)&&regionText(node).length>=MIN_REGION_CHARS);
+ const main=usable.find(node=>node.hasAttribute&&node.hasAttribute('data-pagefind-body'))
+   ||usable.find(node=>marked.some(el=>el!==node&&node.contains(el)))
+   ||usable[0]||null;
  if(el!==main&&main&&!el.contains(main))return false;
  if(!visibleChain(el)||!projectedWidth(el))return false;
  return regionText(el).length>=MIN_REGION_CHARS;
@@ -97,7 +102,11 @@ function locate(query){
  const article=targetArticle();if(!article)return false;
  const needle=norm(query.trim());if(needle.length<2||needle.length>120)return false;
  for(const block of article.querySelectorAll('p,li,blockquote')){
-  if(block.closest('nav,aside,footer,.related-articles,.faq-accordion,#gbAnalyticsStudy'))continue;
+  // `.summary-card` ("Коротко") is a collapsed disclosure managed by
+  // GBSummaryDisclosure, which runs after this module and moves the list into an
+  // inert panel. Focusing a thesis there handed the reader a scroll then stole
+  // focus and selection back to <body> (measured on 53 article routes).
+  if(block.closest('nav,aside,footer,.related-articles,.faq-accordion,#gbAnalyticsStudy,.summary-card,[data-summary-card]'))continue;
   if(!block.getClientRects().length)continue;
   const walker=document.createTreeWalker(block,NodeFilter.SHOW_TEXT);
   const segments=[];let value='',node;

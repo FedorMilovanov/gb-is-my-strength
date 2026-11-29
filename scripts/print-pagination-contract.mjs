@@ -815,8 +815,13 @@ try {
         // fallback is intentional: changing geometry after page counting can
         // truncate the PDF. Physical paper dimensions are checked separately.
         const expectedMm = format === 'A4' ? 269 : 251.4;
-        const runtimeOk = !javaScriptEnabled || (runtime?.source === 'a4-fallback' && Math.abs(runtime.contentMm - 269) < 0.01)
-          || (runtime?.source === 'print-media-14mm-css-margins' && Math.abs(runtime.contentMm - expectedMm) < 0.01);
+        // An A4 fallback is only correct for A4. Accepting it on Letter hid a
+        // real defect: the classification ran before print media was applied,
+        // saw no print viewport, and measured 269mm on US Letter paper.
+        const runtimeOk = !javaScriptEnabled
+          || (format === 'A4'
+            ? (runtime?.source === 'a4-fallback' && Math.abs(runtime.contentMm - 269) < 0.01)
+            : (runtime?.source === 'print-media-14mm-css-margins' && Math.abs(runtime.contentMm - expectedMm) < 0.01));
         await page.waitForFunction(() => !matchMedia('print').matches
           && !document.querySelector('[data-gb-print-monolith]')
           && !document.documentElement.hasAttribute('data-gb-print-geometry-ready'));
