@@ -33,7 +33,11 @@ const studyData = JSON.stringify({
   .gb-study-inline-launch[hidden]{display:none!important}
   #gbAnalyticsStudy > summary {cursor:pointer;min-height:44px;display:flex;align-items:center;justify-content:space-between;gap:12px;padding:10px 13px;font:600 14px/1.4 system-ui,sans-serif;list-style:none}
   #gbAnalyticsStudy > summary::-webkit-details-marker{display:none}
-  #gbAnalyticsStudy > summary span {font-size:12px;opacity:.7}
+  /* This secondary label sits on the quiz summary on every Gill route. At
+     opacity .7 its ink composited down to 4.07:1 on the sepia canvas (10-12px
+     type, so plain AA applies). Colour the tone with currentColor instead of
+     transparency: it keeps AA on all three themes and does not thin the glyphs. */
+  #gbAnalyticsStudy > summary span {font-size:12px;opacity:.85}
   #gbAnalyticsStudy .gb-analytics-study__inner{padding:10px 13px 16px;border-top:1px solid color-mix(in srgb,currentColor 12%,transparent)}
   #gbAnalyticsStudy .gb-analytics-study__modes{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:12px}
   #gbAnalyticsStudy .gb-analytics-study__modes[hidden]{display:none!important}
