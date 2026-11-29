@@ -2727,6 +2727,25 @@ html.dark .gb-roman {
     margin-top: 6px;
   }
 }
+/* A paper FAQ row must keep its answer. js/enhancements.js collapses every
+   closed row by writing an INLINE `max-height:0` (paired with the 0fr grid
+   track and overflow:hidden in site.css), so this is the one place where an
+   override is genuinely required — a stylesheet rule cannot beat an inline
+   style. Without it, print shipped 21 questions with no answers across the
+   four articles that use the accordion (1027 words lost on the pastorship
+   article alone). Declarations stay inside this file's 524 budget. */
+@media print {
+  .faq-accordion__body {
+    max-height: none !important;
+    grid-template-rows: 1fr !important;
+    overflow: visible !important;
+    pointer-events: auto !important;
+  }
+  .faq-accordion__body-inner {
+    overflow: visible !important;
+    padding-bottom: 16px !important;
+  }
+}
 
 /* ============================================================
    v16 LAYOUT + RESPONSIVE LAYER (GILL-F fix)
