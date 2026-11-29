@@ -192,7 +192,7 @@
   ].join(',');
   var ROLE_CLASS_RE = /(?:^|[\s_-])(timeline|chronology|milestone|roadmap|series-map|series-overview|diagram|callout|flip-card|note-box|info-box|warn-box|quote-box|summary-card|fact-card|source-card|author-card|closing-mark|devotional-tail|epilogue)(?:$|[\s_-])/i;
   var CHROME_SELECTOR = '.gbs-rail,.gbs-theme-corner,.mobile-top-bar,.mobile-bottom-bar,.toc-overlay,.gb-floater,.hrail,.gbs2-next,.gbs2-vignette,[aria-hidden="true"],[data-print-policy="exclude"],#npUniversalDemo';
-  var TAIL_SELECTOR = '[data-print-tail],.article-end-block,.article-end-sdg-wrap,.article-end-sdg,.closing-mark,.devotional-tail,.epilogue';
+  var TAIL_SELECTOR = '[data-print-tail],.article-end-block,.article-end-sdg-wrap,.article-end-sdg,.closing-mark,.devotional-tail,.epilogue,.astro-author-card,.author-card';
   var STYLE_ID = 'gb-print-pagination-contract';
   var closingGroups = [];
   var printDisclosures = new Map();
@@ -692,11 +692,23 @@
     getReport: function () { return report ? JSON.parse(JSON.stringify(report)) : null; }
   };
 
-  window.addEventListener('beforeprint', prepare);
-  window.addEventListener('afterprint', reset);
+  // Chromium can dispatch the media change after it has counted print pages.
+  // Reclassifying at that point can silently cut off the end of long PDFs.
+  var nativePrintInProgress = false;
+  window.addEventListener('beforeprint', function (event) {
+    nativePrintInProgress = true;
+    prepare(event);
+  });
+  window.addEventListener('afterprint', function () {
+    reset();
+    nativePrintInProgress = false;
+  });
   try {
     var media = window.matchMedia('print');
-    var onChange = function (event) { if (event.matches) prepare(); else reset(); };
+    var onChange = function (event) {
+      if (nativePrintInProgress) return;
+      if (event.matches) prepare(); else reset();
+    };
     if (media.addEventListener) media.addEventListener('change', onChange);
     else if (media.addListener) media.addListener(onChange);
   } catch (_) {}

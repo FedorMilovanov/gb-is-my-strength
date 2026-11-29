@@ -59,6 +59,15 @@ requireContract('repeated prepare and beforeprint are idempotent',
   geometry.includes('preparedForPrint && lastReport')
   && geometry.includes('preparedForPrint = true')
   && geometry.includes('lastReport = null'));
+const semantic = fs.readFileSync(path.join(ROOT, 'js/reader-preferences-head.js'), 'utf8');
+requireContract('native print media changes cannot mutate pagination after beforeprint',
+  geometry.includes('if (nativePrintInProgress) return;')
+  && semantic.includes('if (nativePrintInProgress) return;'));
+const pdfContract = fs.readFileSync(path.join(ROOT, 'scripts/print-pagination-contract.mjs'), 'utf8');
+requireContract('native PDF completeness is checked against same-build print preflight',
+  pdfContract.includes('report.nativeCompleteness')
+  && pdfContract.includes('const native = await render(false), reference = await render(true)')
+  && pdfContract.includes('ratio >= 0.99'));
 
 const baseLayout = fs.readFileSync(path.join(ROOT, 'src/layouts/BaseLayout.astro'), 'utf8');
 const skipPrintRule = /@media\s+print\s*\{\s*\.astro-skip-link\s*\{\s*display\s*:\s*none\s*;\s*\}\s*\}/m;

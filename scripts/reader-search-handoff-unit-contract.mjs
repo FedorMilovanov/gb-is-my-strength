@@ -296,4 +296,17 @@ function entry(path = '/articles/gill-ii/', extra = {}) {
   assert.equal(JSON.parse(state.storage.get(KEY)).pilot,false);
 }
 
-console.log('reader-search-handoff unit contract: PASS (11 cases)');
+// Canonical scripture occurrence anchors must bypass literal Pagefind fallback.
+{
+  const state = harness();
+  state.prepare('/articles/gill-ii/', 'беспрецедентный');
+  const href = '/articles/gill-ii/#sec-conversion';
+  assert.equal(state.prepare(href, 'Бытие 3:9', { exactScripture: true }), href);
+  assert.equal(state.storage.has(KEY), false, 'exact result clears stale handoff without creating another');
+  const search = readFileSync(new URL('../js/search.js', import.meta.url), 'utf8');
+  assert.ok(search.includes('__gbOpenArticleResult(e.article,e.isExactScripture)'), 'selection forwards exact-result authority');
+  assert.ok(search.includes('image:null,isExactScripture:!0'), 'preview retains exact-result authority');
+  assert.ok(search.includes('exactScripture:!!(exactScripture||e.isExactScripture)'), 'preview and result both forward authority');
+}
+
+console.log('reader-search-handoff unit contract: PASS (12 cases)');
