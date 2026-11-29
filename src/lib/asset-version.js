@@ -33,7 +33,7 @@ export const ASSET_VERSIONS = {
   'js/reader-library-selection.js': 'b301d44f',
   'js/reader-library-storage.js': 'c6707892',
   'js/reader-library-v3.js': 'ec2d1d76',
-  'js/reader-preferences-head.js': '19ff547a',
+  'js/reader-preferences-head.js': '9d480351',
   'js/reader-preferences.js': 'f7880f37',
   'js/reader-state.js': '99cb3413',
   'js/scroll-perf.js': '454d6f7b',

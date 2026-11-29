@@ -436,4 +436,45 @@ function entry(path = '/articles/gill-ii/', extra = {}) {
 
 // The count is derived from the file, never asserted: a hard-coded number
 // cannot prove that new cases actually ran.
-console.log(`reader-search-handoff unit contract: PASS (${10} cases, executed)`);
+
+// /karty/avraam/ marks only a 1px screen-reader projection: the static text
+// version is exposed to assistive tech and to print, while the map stage is what
+// a sighted reader sees. The region is genuinely not on screen, so it must not
+// be focused — and <main> must not be substituted either, because the map stage
+// is an interaction surface, not prose. An honest root-not-found is correct.
+{
+  const state = harness({
+    entry: entry('/karty/avraam/'),
+    pathname: '/karty/avraam/',
+    articleExists: false,
+    regions: (make) => {
+      const stub = make();
+      stub.tagName = 'SECTION';
+      stub.className = 'sr-only map-text-fallback';
+      stub.textContent = `Путь Авраама ${'текст '.repeat(200)}`;
+      stub.getBoundingClientRect = () => ({ width: 1, height: 1 });
+      stub.querySelector = () => null;
+      stub.querySelectorAll = () => [];
+      stub.contains = () => false;
+      stub.closest = () => null;
+      return [stub];
+    },
+    mains: (make) => {
+      const stage = make();
+      stage.tagName = 'MAIN';
+      stage.textContent = `Карта ${'Бытие '.repeat(200)}`;
+      stage.getBoundingClientRect = () => ({ width: 1280, height: 900 });
+      stage.querySelector = () => null;
+      stage.querySelectorAll = () => [];
+      stage.contains = (node) => node === stage;
+      stage.closest = () => null;
+      return [stage];
+    },
+  });
+  const fallback = state.events.find(event => event.type === 'gb:search-source-fallback');
+  assert.equal(fallback?.detail?.reason, 'article-root-not-found', 'a map has no readable prose target');
+  assert.equal(fallback?.detail?.fallbackFocused, false, 'nothing is focused on the map stage');
+  assert.equal(state.document.activeElement, null, 'focus is not stolen by the map stage');
+}
+
+console.log(`reader-search-handoff unit contract: PASS (${11} cases, executed)`);

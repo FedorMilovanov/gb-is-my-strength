@@ -58,7 +58,14 @@ function targetArticle(){
   if(host&&regionText(host).length>=MIN_REGION_CHARS)return host;
   return clean[0];
  }
- return document.querySelector('article.article-body')||document.querySelector('article[data-pagefind-body]');
+ // Some routes deliberately hide their only prose region: maps ship a static
+ // text projection as an .sr-only block that becomes visible for screen readers
+ // and for print, while the map stage stays on screen (MapRuntimeFallback). The
+ // indexed region is therefore correct and must not be replaced by <main> — the
+ // map stage is an interaction surface, not readable prose. There is no landing
+ // target here, and the honest 'article-root-not-found' signal is kept rather
+ // than inventing a destination.
+ return null;
 }
 // The canonical palette passes the actual activated result, never a preview
 // link inferred from hover, focus, or an independently updated result list.

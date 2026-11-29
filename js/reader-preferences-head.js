@@ -694,14 +694,26 @@
 
   // Chromium can dispatch the media change after it has counted print pages.
   // Reclassifying at that point can silently cut off the end of long PDFs.
+  // Chromium fires beforeprint BEFORE it applies print media, so at that moment
+  // there is no print CSS and no print layout to measure. Preparing the
+  // semantic classification there made kod-da-vinchi classify its screen layout:
+  // 8 figure illustrations were dropped (30 pages / 9 images -> 25 pages / 1).
+  // A later matchMedia change must still never re-classify: Blink may dispatch it
+  // after it has fixed the page count, and re-classifying then truncates long
+  // PDFs. So: prepare exactly once, in the first native print window, and ignore
+  // any further native media change until afterprint.
   var nativePrintInProgress = false;
-  window.addEventListener('beforeprint', function (event) {
+  var preparedForPrint = false;
+  window.addEventListener('beforeprint', function () {
     nativePrintInProgress = true;
-    prepare(event);
+    if (preparedForPrint) return;
+    preparedForPrint = true;
+    prepare();
   });
   window.addEventListener('afterprint', function () {
     reset();
     nativePrintInProgress = false;
+    preparedForPrint = false;
   });
   try {
     var media = window.matchMedia('print');
