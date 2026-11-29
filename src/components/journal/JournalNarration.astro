@@ -37,9 +37,11 @@ import { READER_SPEED_RATES } from '@/components/reader-platform/ReaderSpeedCont
     // These are speech-only exclusions. Keep searchable, printable, accessible
     // documentary exhibits and bibliographies exactly where they are authored.
     // Inline source links inside narrative paragraphs are NOT excluded.
+    // The year mark is NOT in this list: it carries the year and the conference
+    // theme («2013 · Евангелие и миссия»), which the chronology must speak.
     const speechOnly = [
       '.je-article-meta', '.module-label', '.je-history-footnote', '.source-note-paragraph',
-      '.je-next-story', '.je-history-dateline', '.je-history-year-mark', '.je-history-projects',
+      '.je-next-story', '.je-history-dateline', '.je-history-projects',
       '#bibliography', '#history-bibliography', '#g3-catalogue-matrix',
       '.g3g', '.g3-annual-finance', '.g3-matrix', '.jcdi', 'figure',
       '#g3-2018-document-index',
@@ -124,9 +126,14 @@ import { READER_SPEED_RATES } from '@/components/reader-platform/ReaderSpeedCont
   .jn-dial svg { grid-area: 1 / 1; box-sizing: content-box; padding: 2px; border-radius: 50%; background: var(--je-paper); }
   .jn-pause-icon, .jn-play[data-state="playing"] .jn-play-icon { display: none; }
   .jn-play[data-state="playing"] .jn-pause-icon { display: block; }
+  /* Inline, the status keeps its own line: an error message must stay readable
+     at 320px, where the panel row leaves it 58px. */
   .jn-status { flex: 1 0 100%; color: var(--je-muted); font-weight: 400; overflow-wrap: anywhere; }
   .jn-status:empty { position: absolute; width: 1px; height: 1px; overflow: hidden; }
   /* Same DOM controls stay reachable as the canonical narration follows text. */
   .jn-slot:is([data-jn-active], [data-jn-docked]) .jn-controls { position: fixed; z-index: 900; inset-inline-end: max(12px, env(safe-area-inset-right)); inset-block-end: max(12px, env(safe-area-inset-bottom)); max-width: calc(100vw - 24px); padding: 7px; background: var(--je-paper); border: 1px solid var(--je-rule); box-shadow: 0 4px 18px #0002; border-radius: 6px; }
+  /* Docked, a second row would make the panel 83px tall and cover the Journal
+     return link and the sources note, so the status shares the row instead. */
+  .jn-slot:is([data-jn-active], [data-jn-docked]) .jn-status { flex: 1 1 0; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
   @media print { .jn-slot { display: none; } }
 </style>

@@ -69,12 +69,21 @@
   /* Print sources are references, not 44px touch targets. Retain headings,
      locators, rules and clickable originals while avoiding a near-empty
      standalone credits sheet after the expanded 33-entry bibliography. Screen is unchanged. */
-  .journal-edition .je-history-article .bibliography-item { padding-block: 10px 12px; }
+  .journal-edition .je-history-article .bibliography-item { padding-block: 8px 9px; }
   .journal-edition .je-history-article .bibliography-item::before { top: 14px; }
   /* On paper all source boundaries are expanded by the Journal print owner.
      Remove only the redundant disclosure affordance, not its evidence text. */
   .journal-edition .je-history-article .bibliography-item .biblio-details > summary { display: none; }
   .journal-edition .je-history-article .bibliography-item .biblio-details > p { margin-block: 4px 0; }
   .journal-edition .je-history-article .je-next-story { margin-top: 18px; padding-block: 16px; }
-  .journal-edition .je-history-article .dossier-footer { margin-top: 22px; padding-top: 12px; }
+  .journal-edition .je-history-article .dossier-footer { margin-top: 10px; padding-top: 8px; }
+  /* Give the closing spread its own sheet together with the last sources.
+     Chromium ignores break-before: avoid, so bind the unit explicitly: the
+     second-to-last entry starts a fresh sheet and the final entry, epilogue,
+     companion card and credits stay whole behind it. Every engine then ends
+     with a substantial last page instead of stray closing lines. */
+  .journal-edition .je-history-article .bibliography-item:nth-last-child(2) { break-before: page; }
+  .journal-edition .je-history-article #g3-epilogue { break-inside: avoid; }
+  .journal-edition .je-history-article #g3-epilogue > :is(.module-label, h2, .prose, .je-next-story) { break-inside: avoid; }
+  .journal-edition .je-history-article .dossier-footer { break-inside: avoid; }
 }

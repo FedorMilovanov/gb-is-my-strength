@@ -2754,4 +2754,11 @@ try {
   if (['full','mobile'].includes(suite)) fs.rmSync(path.join(output,'mobile-checkpoint.json'),{force:true});
 }
 console.log(`${report.cases.length} responsive + ${report.shortViewports.length} short-window + ${report.mobileFocus.length} mobile-focus + ${report.forcedColors.length} forced-colors + ${report.printCases.length} print cases; ${report.problems.length} problem(s); browser ${engine} ${report.version}`);
-if (report.problems.length) { console.error(report.problems.join('\n')); process.exitCode = 1; }
+if (report.problems.length) {
+  // Surface the exact failing problems through stderr so the hosted job exposes
+  // them as readable annotations; raw logs and artifacts are not always
+  // retrievable when triaging from a sandbox.
+  for (const problem of report.problems) console.error('::error::' + String(problem).replace(/[\r\n]+/g, ' '));
+  console.error(report.problems.join('\n'));
+  process.exitCode = 1;
+}

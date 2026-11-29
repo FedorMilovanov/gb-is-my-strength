@@ -8,6 +8,7 @@ An optional earlier capture also checks text, typography and unaffected geometry
 import argparse
 import hashlib
 import json
+import os
 from pathlib import Path
 import re
 import unicodedata
@@ -84,6 +85,20 @@ def missing_source_boundaries(dom, all_text):
     return missing
 
 
+def measure_last_page(document):
+    """Emit CI-readable geometry when a paper gate fails.
+
+    Raised through stderr as a GitHub annotation so the exact per-page word
+    counts stay diagnosable without access to downloaded artifacts.
+    """
+    pages = []
+    for page in document:
+        text = page.get_text(sort=True)
+        pages.append({"page": page.number + 1, "words": len(text.split()),
+                      "size": [round(page.rect.width, 2), round(page.rect.height, 2)]})
+    return pages
+
+
 def inspect(case):
     with fitz.open(resolve(case["pdf"])) as document:
         texts = [page.get_text(sort=True) for page in document]
@@ -116,6 +131,7 @@ def inspect(case):
     expected_size = PAPER_POINTS[case["paper"]]
     return {
         "pages": len(texts), "pageSizes": sizes,
+        "pageWordCounts": [len(text.split()) for text in texts],
         # Detect last-sheet orphans that a mere nonempty-text check misses.
         "lastPageWords": len(texts[-1].split()) if texts else 0,
         # Completeness witness. lastPageWords only watches the final sheet, so a
@@ -209,6 +225,15 @@ def analyze(capture, baseline=None):
             failures.append(f"PDF analysis error: {error}")
         result["failures"] = failures
         problems.extend(f"{' / '.join(map(str, key(case)))}: {failure}" for failure in failures)
+        if failures and os.environ.get("GITHUB_ACTIONS") == "true":
+            try:
+                with fitz.open(resolve(case["pdf"])) as probe:
+                    geometry = measure_last_page(probe)
+            except (OSError, ValueError, RuntimeError) as error:  # pragma: no cover - diagnostics only
+                geometry = [{"error": str(error)}]
+            print("::error title=Journal paper gate::" + json.dumps(
+                {"case": list(key(case)), "failures": failures, "pages": geometry},
+                ensure_ascii=False, separators=(",", ":")))
         results.append(result)
     return {"head": capture["head"], "baselineHead": baseline["head"] if baseline else None,
             "note": "Actual PDF text/style/page witness, not browser print-dialog, physical-printer or artistic signoff.",
