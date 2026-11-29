@@ -5036,10 +5036,13 @@ html.dark .gb-floater .gbs-rail-spdbadge {
   html body .error-flip-front {
     display: flex !important;
   }
+  /* Both faces print. Hiding the back shipped the question without the
+     answer: 397 words of refutation were missing from kod-da-vinchi's PDF.
+     This bridge exists to beat the screen faces, not to silence content. */
   html body .flip-card-back,
   html body .heart-flip-back,
   html body .error-flip-back {
-    display: none !important;
+    display: flex !important;
   }
   html body .flip-card.flipped > .flip-card-inner > .flip-card-front,
   html body .heart-flip-card.flipped > .heart-flip-inner > .heart-flip-front,

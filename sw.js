@@ -17,12 +17,12 @@ const EXPECTED_CACHES = new Set([
 ]);
 const OFFLINE_FALLBACK = '/404.html';
 const PRECACHE_ASSETS = [
-  '/css/site.css?v=b4a4208c',
+  '/css/site.css?v=58141c45',
   '/css/home.css?v=4a2fa9a3',
   '/css/command-palette.css?v=3b88813f',
   '/css/mobile-hotfix.css?v=9cfd6aee',
   '/css/nagornaya-mobile-toc.css?v=623e0845',
-  '/css/floating-cluster.css?v=c1edf6a9',
+  '/css/floating-cluster.css?v=c9fe5469',
   '/css/series-samizdat.css?v=6d9658bd',
   '/css/reader-preferences.css?v=7fcac21b',
   '/css/enhancements-runtime.css?v=d195a91d',
