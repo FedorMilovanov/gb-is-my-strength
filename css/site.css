@@ -1979,3 +1979,12 @@ body .article-body .article-header > .original-author-card + .article-byline {
 }
 @media (prefers-reduced-motion:reduce){.manuscript-quote--bilingual .mq-translation-russian,.manuscript-quote--bilingual .mq-translation-original{animation:none}}
 @media print{.manuscript-quote--bilingual .mq-translation-flip{display:none}.manuscript-quote--bilingual .mq-translation-russian{display:block}}
+
+/* A card back's inline border uses --color-accent-selection, so on paper its
+   gold hairline is the sheet's only hue and the raster contract reads it as a
+   gold header bar. Re-point the token; no priority override, no geometry change. */
+@layer components {
+  @media print {
+    .flip-card-back { --color-accent-selection: #9a9a96; }
+  }
+}

@@ -112,7 +112,7 @@ function gillAtlasTextWitness(text, route){
   if(heads.length!==1||ends.length!==1)return {failures:['atlas boundary missing or ambiguous'],heads,ends};
   const head=heads[0],end=ends[0];
   if(head.p!==end.p||head.y>=end.y)return {failures:['atlas split or reversed'],head,end};
-  const cells=pages[head.p].slice(head.y+1,end.y).flatMap((line,y)=>[...line.matchAll(/\S+(?:\s+\S+)*/g)].map(m=>({x:m.index,y,text:m[0].trim().replace(/\s+/g,' ')})));
+  const cells=pages[head.p].slice(head.y+1,end.y).flatMap((line,y)=>[...line.matchAll(/\S+(?: \S+)*/g)].map(m=>({x:m.index,y,text:m[0].trim().replace(/\s+/g,' ')})));
   const one=value=>{const found=cells.filter(cell=>cell.text===value);if(found.length!==1){failures.push('missing/duplicate: '+value);return null;}return found[0];};
   const title=one('Карта серии'),intro=one('Четыре основные части, историческое введение и справочник.');
   const rows=labels.map(label=>label.map(one));const here=one('Вы здесь');
