@@ -43,7 +43,14 @@ function mayHoldProse(el){
  const main=usable.find(node=>node.hasAttribute&&node.hasAttribute('data-pagefind-body'))
    ||usable.find(node=>marked.some(el=>el!==node&&node.contains(el)))
    ||usable[0]||null;
- if(el!==main&&main&&!el.contains(main))return false;
+ // `contains` must hold in EITHER direction. A body-level Pagefind root
+ // (diotrefy: <body data-pagefind-body>) contains <main>; an article-level root
+ // (<article class="article-body" data-pagefind-body>) sits INSIDE <main>. Testing
+ // only el.contains(main) accepted the first shape and silently rejected the
+ // second — every ordinary article — which then failed the handoff with
+ // article-root-not-found. Unrelated regions are still excluded: neither
+ // direction can hold between two disjoint subtrees.
+ if(el!==main&&main&&!el.contains(main)&&!main.contains(el))return false;
  if(!visibleChain(el)||!projectedWidth(el))return false;
  return regionText(el).length>=MIN_REGION_CHARS;
 }

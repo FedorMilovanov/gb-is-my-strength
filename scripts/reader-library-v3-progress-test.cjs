@@ -407,7 +407,7 @@ async function test(engine,driver,base){
      }
      const requested=early.waitForEvent('request',{predicate:r=>new URL(r.url()).pathname.endsWith('/reader-library-research-core.js')});
      await early.goto(base+route,{waitUntil:'domcontentloaded'});await requested;
-     const nav=early.waitForURL(/navigation-destination/),replay=early.waitForEvent('request',{predicate:r=>new URL(r.url()).pathname.endsWith('/reader-library-navigation.js'),timeout:6000});
+     const nav=early.waitForURL(/navigation-destination/,{waitUntil:'domcontentloaded'}),replay=early.waitForEvent('request',{predicate:r=>new URL(r.url()).pathname.endsWith('/reader-library-navigation.js'),timeout:6000});
      const ratio=await early.evaluate(()=>new Promise(resolve=>{
        window.addEventListener('scroll',()=>{
          const ratio=scrollY/Math.max(1,document.documentElement.scrollHeight-innerHeight);

@@ -396,7 +396,17 @@ try {
           margin: 0 !important;
           padding: 0 !important;
           border: 0 !important;
-          overflow: hidden !important;
+          overflow: visible !important;
+          break-inside: avoid !important;
+          page-break-inside: avoid !important;
+        }
+        .gb-print-audit-marker--start {
+          break-after: avoid !important;
+          page-break-after: avoid !important;
+        }
+        .gb-print-audit-marker--end {
+          break-before: avoid !important;
+          page-break-before: avoid !important;
           white-space: nowrap !important;
           font: 4px/4px monospace !important;
           letter-spacing: 0 !important;
