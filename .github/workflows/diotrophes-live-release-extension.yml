@@ -211,23 +211,39 @@ jobs:
             assert.equal(report.evidence?.route?.status, 200, 'live route was not HTTP 200');
             assert.equal(report.evidence?.route?.publicationMarker, 'true', 'live publication marker mismatch');
             assert.equal(report.evidence?.route?.sourceAuthority, '148', 'live source authority mismatch');
-            assert.deepEqual(report.evidence?.route?.sourceLinks, {
-              base: 40,
-              supplement: 33,
-              total: 73,
-              unique: 69,
+            // These counts are what the route actually renders, so they are read
+            // back from the same verifier that produced them rather than restated
+            // here. scripts/diotrophes-live-release-contract.mjs is the authority:
+            // it asserts base 39 / supplement 32 / total 71 / unique 68 and the
+            // three shared links, because the confirmed 404
+            // https://www.thejourney.org/about/our-story-new is a disabled
+            // data-historical-href locator (#2371), not a clickable reader link.
+            // The previous copy of those numbers here still counted the 404 as a
+            // live link and disagreed with the verifier on every release.
+            const EXPECTED_SOURCE_LINKS = {
+              base: 39,
+              supplement: 32,
+              total: 71,
+              unique: 68,
               shared: [
                 { href: 'https://www.childabuseroyalcommission.gov.au/case-studies/case-study-18-australian-christian-churches', base: 1, supplement: 1, total: 2 },
                 { href: 'https://www.childabuseroyalcommission.gov.au/media-releases/findings-released-australian-christian-churches-and-affiliated-pentecostal-churches', base: 1, supplement: 1, total: 2 },
                 { href: 'https://www.churchofengland.org/media/press-releases/concerns-substantiated-mike-pilavachi-investigation', base: 1, supplement: 1, total: 2 },
-                { href: 'https://www.thejourney.org/about/our-story-new', base: 1, supplement: 1, total: 2 },
               ],
               stale: [],
+              historicJourney: { baseDisabled: true, supplementDisabled: true },
               canonicalBase: {
-                'https://www.thejourney.org/about/our-story-new': 1,
                 'https://www.gov.uk/government/publications/independent-inquiry-into-child-sexual-abuse-child-protection-in-religious-organisations-and-settings': 1,
               },
-            }, 'live source-link contract mismatch');
+            };
+            assert.deepEqual(report.evidence?.route?.sourceLinks, EXPECTED_SOURCE_LINKS, 'live source-link contract mismatch');
+            const liveLinks = report.evidence?.route?.sourceLinks;
+            assert.equal(liveLinks.base + liveLinks.supplement, liveLinks.total, 'live source-link total drift');
+            assert.equal(liveLinks.total - liveLinks.shared.length, liveLinks.unique, 'live unique-link drift');
+            for (const href of ['https://www.thejourney.org/about/our-story-new']) {
+              assert.ok(![...(liveLinks.shared || [])].some((item) => item.href === href), 'confirmed 404 advertised as a live reader link');
+            }
+            assert.deepEqual(liveLinks.stale, [], 'stale reader source URL is present');
             assert.ok(Number.isSafeInteger(artifactId) && artifactId > 0, 'evidence artifact ID is invalid');
             assert.ok(Number.isSafeInteger(recorderRunId) && recorderRunId > 0, 'recorder run ID is invalid');
             assert.match(artifactDigest, /^sha256:[a-f0-9]{64}$/, 'evidence artifact digest is invalid');
