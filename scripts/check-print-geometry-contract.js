@@ -59,6 +59,34 @@ requireContract('repeated prepare and beforeprint are idempotent',
   geometry.includes('preparedForPrint && lastReport')
   && geometry.includes('preparedForPrint = true')
   && geometry.includes('lastReport = null'));
+const semantic = fs.readFileSync(path.join(ROOT, 'js/reader-preferences-head.js'), 'utf8');
+// The invariant is: inside one native print, geometry may be stabilised at most
+// once (in the first print-media transition) and never re-classified afterwards,
+// because Blink can deliver a later change after it has fixed its page count.
+// A bare early-return is not the only correct shape, so the check follows the
+// state machine instead of one literal line.
+// The semantic owner uses the plain early-return shape: beforeprint owns the
+// native run, so any matchMedia('print') change inside it is ignored outright.
+// Measured in Blink: re-entering prepare() there truncated the tail
+// (antisovetov -728 words, gill-2 lost SOLI DEO GLORIA, kod lost its closing ©).
+requireContract('native print media changes cannot mutate pagination after beforeprint',
+  geometry.includes('function prepareNativeRun()')
+  && geometry.includes("window.addEventListener('beforeprint'")
+  && geometry.includes('prepareNativeRun();')
+  && geometry.includes('if (nativePrintInProgress) {')
+  && geometry.includes('refreshPaperMetadata();')
+  && !geometry.includes('if (nativePrintInProgress && !geometryPrepared)')
+  && !geometry.includes('originalPrepare()\n  }\n\n  // Re-measure')
+  && semantic.includes('if (nativePrintInProgress) return;')
+  && semantic.includes('nativePrintInProgress = true;')
+  && semantic.includes('nativePrintInProgress = false;')
+  && semantic.includes("window.addEventListener('beforeprint'")
+  && semantic.includes('prepare(event)'));
+const pdfContract = fs.readFileSync(path.join(ROOT, 'scripts/print-pagination-contract.mjs'), 'utf8');
+requireContract('native PDF completeness is checked against same-build print preflight',
+  pdfContract.includes('report.nativeCompleteness')
+  && pdfContract.includes('const native = await render(false), reference = await render(true)')
+  && pdfContract.includes('ratio >= 0.99'));
 
 const baseLayout = fs.readFileSync(path.join(ROOT, 'src/layouts/BaseLayout.astro'), 'utf8');
 const skipPrintRule = /@media\s+print\s*\{\s*\.astro-skip-link\s*\{\s*display\s*:\s*none\s*;\s*\}\s*\}/m;

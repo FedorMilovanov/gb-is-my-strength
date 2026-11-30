@@ -775,25 +775,18 @@ body.nagornaya-page #themeToggle {
    revived bar by a small script (see nagornaya PageFooter) that clones the
    sidebar's existing [data-fc-root] cluster — same pattern already used by
    floating-cluster-controller.js's own ensureMobileFallbackControls(). */
-@media (max-width: 899px) {
-  /* Double class + id: deliberately out-specifies the
-     body.gb-cluster-single-active/fc-single-active #bottomBar hide rules
-     above (same single-class+id specificity as this rule at first, which
-     lost the cascade tie in testing despite later source order — some
-     other stylesheet or dynamically-inserted \3c style> was re-asserting
-     display:none after this file loads). Don't rely on source order here.
-     (js/nagornaya-bar-extras.js also forces this inline as a backstop.) */
-  body.nagornaya-page.has-bottom-bar #bottomBar,
-  body.nagornaya-page.has-bottom-bar #btocOverlay {
-    display: block !important;
-  }
-  /* The real #bottomBar now covers everything the generic floating-pill
-     fallback exists for — hide the pill on Nagornaya so the two don't stack
-     (ensureMobileFallbackControls() in floating-cluster-controller.js still
-     creates it; its hasVisibleEmber() check doesn't reliably see the ember
-     cloned into #bottomBar in time). */
-  body.nagornaya-page .gb-mobile-fallback-controls {
-    display: none !important;
+/* Important declarations in the components layer outrank unlayered
+   important declarations. Keep the mobile exception in that same layer,
+   and exclude print media instead of overriding visibility inline. */
+@layer components {
+  @media screen and (max-width: 899px) {
+    body.nagornaya-page.has-bottom-bar #bottomBar,
+    body.nagornaya-page.has-bottom-bar #btocOverlay {
+      display: block !important;
+    }
+    body.nagornaya-page .gb-mobile-fallback-controls {
+      display: none !important;
+    }
   }
 }
 
@@ -1564,17 +1557,24 @@ html.dark [data-gill-v16] .toc-sheet{background:var(--gb-surface);border-color:v
 [data-gill-v16] .toc-sheet__head .back:active{transform:scale(.92)}
 [data-gill-v16] .toc-sheet__head .back svg{width:16px;height:16px;stroke:currentColor;fill:none;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
 
-[data-gill-v16] .toc-sheet__scroll-bar{
-  position:relative;
-  height:2px;background:var(--gb-border);
+[data-gill-v16] .toc-sheet__reading-progress{
   flex-shrink:0;
+  padding:8px 22px 6px;
+}
+[data-gill-v16] .toc-sheet__progress-caption{
+  display:flex;justify-content:space-between;align-items:baseline;gap:8px;
+  margin-bottom:5px;font-family:var(--gb-font-sans);font-size:12px;line-height:1.35;
+  font-weight:600;color:var(--gb-text);
+}
+[data-gill-v16] [data-reader-toc-pct]{font-weight:700;font-variant-numeric:tabular-nums;white-space:nowrap}
+[data-gill-v16] .toc-sheet__scroll-bar{
+  position:relative;height:3px;background:var(--gb-border-strong);
+  border-radius:99px;overflow:hidden;
 }
 [data-gill-v16] .toc-sheet__scroll-bar i{
   position:absolute;left:0;top:0;bottom:0;
   background:linear-gradient(90deg,var(--gb-accent),var(--gb-accent-strong));
-  width:var(--scroll-pct, 80%);
-  border-radius:0 2px 2px 0;
-  transition:width .42s var(--gb-ease-precise);
+  width:0%;border-radius:inherit;
 }
 
 [data-gill-v16] .toc-sheet__list{flex:1;overflow-y:auto;padding:8px 0 12px}
@@ -1951,19 +1951,6 @@ html.dark [data-gill-v16] .toc-sheet__actions--grid .toc-action-btn.gb-save.is-s
   border: 1px solid transparent !important;
   transition: all .28s var(--gb-ease-out), transform .35s var(--gb-ease-spring) !important;
 }
-[data-gill-v16] .toc-item:hover,
-[data-gill-v16] .toc-part-item:hover {
-  background: var(--gb-surface) !important;
-  border-color: var(--gb-border) !important;
-  box-shadow: 0 8px 24px rgba(0,0,0,.06), 0 2px 6px rgba(184,147,106,.12) !important;
-  transform: none !important;
-}
-html.dark [data-gill-v16] .toc-item:hover,
-html.dark [data-gill-v16] .toc-part-item:hover {
-  background: rgba(255,255,255,.05) !important;
-  border-color: rgba(255,255,255,.1) !important;
-  box-shadow: 0 12px 34px rgba(0,0,0,.5), 0 0 18px rgba(245,197,66,.2) !important;
-}
 [data-gill-v16] .toc-item.is-current,
 [data-gill-v16] .toc-part-item.is-current {
   background: color-mix(in srgb, var(--gb-accent-gold) 12%, var(--gb-surface)) !important;
@@ -2025,10 +2012,6 @@ html.dark [data-gill-v16] .toc-part-item:hover .toc-part-item__num {
 /* 2. Устранение дрожания карточек (Jitter) */
 [data-gill-v16] .toc-item,
 [data-gill-v16] .toc-part-item {
-  transform: none !important;
-}
-[data-gill-v16] .toc-item:hover,
-[data-gill-v16] .toc-part-item:hover {
   transform: none !important;
 }
 
@@ -2702,6 +2685,79 @@ html.dark .gb-roman {
     display: inline;
     color: #111;
     margin-right: 0.25em;
+  }
+}
+/* A flip card is one flip card. The screen layer parks the back face on top of
+   the front (absolute inset:0 + rotateY(180deg)), so print has to inline both
+   faces as static blocks or the answer is silently lost: 397 words of
+   refutation vanished from kod-da-vinchi, and heart/.error cards lost theirs
+   the same way. Specificity (html body …) beats the screen rules in this same
+   file, exactly like .gb-roman above — no override keyword is needed, which
+   keeps this file inside its governed 524-declaration budget. */
+@media print {
+  html body .flip-card,
+  html body .error-flip-card {
+    perspective: none;
+    min-height: 0;
+  }
+  html body .flip-card-inner,
+  html body .error-flip-inner {
+    position: static;
+    transform: none;
+    transform-style: flat;
+    height: auto;
+    min-height: 0;
+  }
+  html body .flip-card-front,
+  html body .flip-card-back,
+  html body .error-flip-front,
+  html body .error-flip-back {
+    position: static;
+    transform: none;
+    backface-visibility: visible;
+    width: auto;
+    height: auto;
+    min-height: 0;
+    box-shadow: none;
+  }
+  /* A face is a unit. Without this the front can start on one sheet and the
+     answer on the next, which reads as a question with no refutation. Keeping
+     each face whole lets the card break only BETWEEN the faces. */
+  html body .flip-card-front,
+  html body .flip-card-back,
+  html body .error-flip-front,
+  html body .error-flip-back {
+    break-inside: avoid-page;
+    page-break-inside: avoid;
+  }
+  html body .flip-card-back,
+  html body .error-flip-back {
+    /* No break-before here. Gluing the answer to the question's last page is
+       what tore the answer in half between two sheets on a tall card. The
+       faces are individually atomic below and the card may break BETWEEN
+       them, which is the only place a split is readable. */
+    margin-top: 6px;
+    break-inside: avoid-page !important;
+    page-break-inside: avoid !important;
+  }
+}
+/* A paper FAQ row must keep its answer. js/enhancements.js collapses every
+   closed row by writing an INLINE `max-height:0` (paired with the 0fr grid
+   track and overflow:hidden in site.css), so this is the one place where an
+   override is genuinely required — a stylesheet rule cannot beat an inline
+   style. Without it, print shipped 21 questions with no answers across the
+   four articles that use the accordion (1027 words lost on the pastorship
+   article alone). Declarations stay inside this file's 524 budget. */
+@media print {
+  .faq-accordion__body {
+    max-height: none !important;
+    grid-template-rows: 1fr !important;
+    overflow: visible !important;
+    pointer-events: auto !important;
+  }
+  .faq-accordion__body-inner {
+    overflow: visible !important;
+    padding-bottom: 16px !important;
   }
 }
 
@@ -3459,6 +3515,10 @@ html.dark [data-gill-v16] .mobile-top-bar {
   }
   [data-gill-v16] .mobile-btoc-section__label {
     display: block;
+    max-width: 100%;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
     font-family: var(--gb-font-sans, system-ui, sans-serif);
     font-size: 9px;
     font-weight: 800;
@@ -3467,14 +3527,20 @@ html.dark [data-gill-v16] .mobile-top-bar {
     line-height: 1;
     color: var(--gill-mobile-bar-muted);
   }
+  /* P1: подпись «Сейчас читаете» больше не обрезается в «Часть II. Учё…».
+     Две строки вместо одной: bar 62 px не растёт (label 9px + 2×15px = 39),
+     а «Часть II. Учёный» и длинные заголовки разделов читаются целиком
+     до второго переноса. */
   [data-gill-v16] .mobile-btoc-section__main,
   [data-gill-v16] #gbs2MobSec {
-    display: block;
+    display: -webkit-box;
+    -webkit-box-orient: vertical;
+    -webkit-line-clamp: 2;
     width: 100%;
     min-width: 0;
     overflow: hidden;
-    text-overflow: ellipsis;
-    white-space: nowrap;
+    white-space: normal;
+    overflow-wrap: break-word;
     font-family: var(--gb-font-serif, Georgia, serif);
     font-size: 13.5px;
     font-weight: 800;
@@ -3585,8 +3651,10 @@ html.dark [data-gill-v16] .mobile-top-bar {
     min-height: var(--reader-play-size-mobile) !important;
     --ember-size: 36px !important;
   }
+  /* P1c: 12 px вместо 12.5 — «Часть II. Учёный» перестаёт требовать вторую
+     строку на 390 (128 px против 127 доступных), и панель остаётся 62 px. */
   [data-gill-v16] .mobile-btoc-section__main,
-  [data-gill-v16] #gbs2MobSec { font-size: 12.5px !important; }
+  [data-gill-v16] #gbs2MobSec { font-size: 12px !important; }
   [data-gill-v16] .bar-progress.dual-progress,
   [data-gill-v16] .bar-progress.dual-progress svg { width: 34px !important; height: 34px !important; }
   [data-gill-v16] .mobile-bottom-bar > .gb-icon,
@@ -3597,6 +3665,20 @@ html.dark [data-gill-v16] .mobile-top-bar {
    Seven bottom-bar slots require a 44px TOC hit target and 1px gaps to fit
    between the existing 8px side paddings without overflow or overlap. */
 @media (max-width: 360px) {
+  /* P1b: 320–360 px — колонка подписи ~76 px. Кикер «Сейчас читаете» уходит
+     в screen-reader-only, иначе он ломается по буквам («СЕЙЧАС ЧИТА / О»),
+     а название части занимает всю ширину. */
+  [data-gill-v16] .mobile-btoc-section__label {
+    position: absolute !important;
+    width: 1px !important;
+    height: 1px !important;
+    padding: 0 !important;
+    margin: -1px !important;
+    overflow: hidden !important;
+    clip-path: inset(50%) !important;
+    white-space: nowrap !important;
+  }
+  /* P1b: 320–360 px — колонка подписи ~76 px. */
   [data-gill-v16] .mobile-top-bar { gap: 4px !important; }
   [data-gill-v16] .mobile-learning-trigger span { display: none; }
   [data-gill-v16] .mobile-learning-trigger { min-width: 36px; min-height: 44px; }
@@ -4393,6 +4475,11 @@ html.dark [data-gill-v16] .mobile-top-bar {
     -webkit-backdrop-filter: blur(22px) saturate(180%) !important;
     backdrop-filter: blur(22px) saturate(180%) !important;
   }
+  /* Keep unscrolled sepia glass neutral; retain the existing scrolled frost. */
+  [data-gill-v16][data-gill-reader-theme="sepia"] .mobile-top-bar:not(.is-scrolled) {
+    -webkit-backdrop-filter: blur(22px) saturate(100%) !important;
+    backdrop-filter: blur(22px) saturate(100%) !important;
+  }
   html.dark [data-gill-v16] .mobile-top-bar {
     background: transparent !important;
   }
@@ -5022,16 +5109,17 @@ html.dark .gb-floater .gbs-rail-spdbadge {
   html body .error-flip-front {
     display: flex !important;
   }
+  /* Both faces print. Hiding the back shipped the question without the
+     answer: 397 words of refutation were missing from kod-da-vinchi's PDF.
+     This bridge exists to beat the screen faces, not to silence content. */
   html body .flip-card-back,
   html body .heart-flip-back,
   html body .error-flip-back {
-    display: none !important;
+    display: flex;
   }
-  html body .flip-card.flipped > .flip-card-inner > .flip-card-front,
-  html body .heart-flip-card.flipped > .heart-flip-inner > .heart-flip-front,
-  html body .error-flip-card.flipped > .error-flip-inner > .error-flip-front {
-    display: none !important;
-  }
+  /* A card the reader opened before printing must not lose its front face:
+     that is the claim being refuted. Both faces always print, regardless of
+     the on-screen .flipped state. */
   html body .flip-card.flipped > .flip-card-inner > .flip-card-back,
   html body .heart-flip-card.flipped > .heart-flip-inner > .heart-flip-back,
   html body .error-flip-card.flipped > .error-flip-inner > .error-flip-back {

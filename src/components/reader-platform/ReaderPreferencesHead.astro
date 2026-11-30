@@ -295,3 +295,10 @@ const needsSearchOpener = searchOpenerRoutes.has(Astro.url.pathname);
     })();
   </script>
 )}
+
+<!-- Search handoff is a reader runtime, not a page-specific extra: every
+     route that can host the palette must be able to land the reader in the
+     prose it just chose. Astro owns the hashing and delivery. -->
+<script>
+  import '@/runtime/reader-search-handoff.js';
+</script>

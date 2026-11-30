@@ -63,7 +63,10 @@ check('RP-POLICY-11', 'policy', 'Projection understands print policy', has(text.
 check('RP-POLICY-12', 'policy', 'Projection publishes exact speakable selector order', has(text.projection, "['h1', '.article-lead', '.summary-card', '[data-speakable]']"), 'speakable selectors');
 check('RP-POLICY-13', 'policy', 'Projection strips interactive inline content', has(text.projection, "'script', 'style', 'noscript', 'button', 'svg', 'audio', 'video'"), 'inline strip');
 check('RP-POLICY-14', 'policy', 'Projection strips English source text from Russian speech', has(text.projection, "'[lang=\"en\"]', '[lang^=\"en-\"]'"), 'language strip');
-check('RP-POLICY-15', 'policy', 'Projection avoids nested list duplication', has(text.projection, "element.matches('li') && element.querySelector(':scope > p, :scope > ul, :scope > ol')"), 'list guard');
+check('RP-POLICY-15', 'policy', 'Projection avoids nested list duplication', has(text.projection, "element.matches('li') && containsBlocks(element) && !ownReadableText(element, policy)"), 'container list guard');
+check('RP-TTS-09', 'tts-bridge', 'Speech strips opted-out descendants before speaking', has(text.projection, '${INLINE_STRIP_SELECTOR},${TTS_EXCLUDE_SELECTOR}') && has(text.projection, "text: blockText(element, 'reader')"), 'descendant speech exclusion');
+check('RP-TTS-11', 'tts-bridge', 'Projected text is joined from text nodes, never glued across elements', has(text.projection, 'flattenText(stripText(') && has(text.projection, 'parts.join(\' \')'), 'text-node flattening');
+check('RP-POLICY-17', 'policy', 'Speech-only markers do not remove content from search or print', has(text.projection, "return Boolean(ownReadableText(element, policy) || blockText(element, policy));") && has(text.projection, "return root ? blockElements(root, 'print') : [];"), 'policy-scoped exclusion');
 check('RP-POLICY-16', 'policy', 'Projection avoids nested blockquote duplication', has(text.projection, "element.matches('blockquote') && element.querySelector(':scope > p')"), 'quote guard');
 
 check('RP-API-01', 'api', 'Projection exposes TTS segments', has(text.projection, 'getTtsSegments,'), 'TTS API');
@@ -99,7 +102,7 @@ check('RP-SPEAK-08', 'speakable', 'Projection synchronizes JSON-LD selectors', h
 
 check('RP-PRINT-01', 'print-search', 'Print owner remains separate', has(text.print, 'window.GBPrintPagination') && !has(text.projection, 'GBPrintPagination ='), 'print ownership');
 check('RP-PRINT-02', 'print-search', 'Projection provides print order without geometry', has(text.projection, 'function getPrintNodes') && !has(text.projection, 'getBoundingClientRect'), 'semantic print API');
-check('RP-PRINT-03', 'print-search', 'Projection search output is normalized', has(text.projection, "normalizeText(blockElements(root, 'search').map(readableText).join(' '))"), 'search normalization');
+check('RP-PRINT-03', 'print-search', 'Projection search output is normalized', has(text.projection, "normalizeText(blockElements(root, 'search').map((element) => blockText(element, 'search')).join(' '))"), 'search normalization');
 check('RP-PRINT-04', 'print-search', 'Pagefind ignore remains a policy exclusion', count(text.projection, /\[data-pagefind-ignore\]/g) >= 1, 'Pagefind exclusion');
 check('RP-LIFE-01', 'lifecycle', 'Projection initializes at DOMContentLoaded', has(text.projection, 'DOMContentLoaded'), 'DOMContentLoaded');
 check('RP-LIFE-02', 'lifecycle', 'Projection initializes on Astro navigation', has(text.projection, 'astro:page-load'), 'Astro lifecycle');

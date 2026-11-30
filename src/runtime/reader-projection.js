@@ -84,10 +84,56 @@
     return false;
   }
 
-  function readableText(element) {
-    const clone = element.cloneNode(true);
-    clone.querySelectorAll(INLINE_STRIP_SELECTOR).forEach((node) => node.remove());
-    return normalizeText(clone.textContent);
+  // Speech-only exclusions must drop their text, not only their own node, or
+  // an opted-out imprint, citation or decorative mark is still read aloud.
+  // A removed node leaves a space behind: removing it outright glues the words
+  // on either side together («2013Евангелие и миссия»).
+  function stripText(clone, policy) {
+    clone.querySelectorAll(policy === 'reader'
+      ? `${INLINE_STRIP_SELECTOR},${TTS_EXCLUDE_SELECTOR}`
+      : INLINE_STRIP_SELECTOR).forEach((node) => node.replaceWith(' '));
+    return clone;
+  }
+
+  function readableText(element, policy = 'reader') {
+    return normalizeText(flattenText(stripText(element.cloneNode(true), policy)));
+  }
+
+  // The text an element contributes on its own: everything it holds except the
+  // text of the blocks nested inside it. A whole card read this way is empty,
+  // and a card whose own label sits outside its nested prose keeps that label
+  // exactly once — the nested blocks are separate blocks in their own right.
+  function ownReadableText(element, policy = 'reader') {
+    const clone = stripText(element.cloneNode(true), policy);
+    clone.querySelectorAll(BLOCK_SELECTOR).forEach((node) => node.replaceWith(' '));
+    return normalizeText(flattenText(clone));
+  }
+
+  // Adjacent elements carry no whitespace of their own: <time>2013</time><span>
+  // reads as «2013Евангелие». Join text nodes with a separator; normalizeText
+  // then collapses it and drops it before punctuation.
+  function flattenText(root) {
+    const parts = [];
+    const walk = (node) => {
+      Array.from(node.childNodes).forEach((child) => {
+        if (child.nodeType === 3) parts.push(child.data);
+        else if (child.nodeType === 1) walk(child);
+      });
+    };
+    walk(root);
+    return parts.join(' ');
+  }
+
+  function containsBlocks(element) {
+    return Boolean(element.querySelector(BLOCK_SELECTOR));
+  }
+
+  // The spoken or projected text of one block. A list item that wraps its own
+  // cards is a container: it contributes only the text that is not already
+  // covered by the blocks nested in it.
+  function blockText(element, policy = 'reader') {
+    if (element.matches('li') && containsBlocks(element)) return ownReadableText(element, policy);
+    return readableText(element, policy);
   }
 
   function sectionFor(element, root) {
@@ -135,9 +181,12 @@
     if (!root) return [];
     return Array.from(root.querySelectorAll(BLOCK_SELECTOR)).filter((element) => {
       if (isExcluded(element, policy)) return false;
-      if (element.matches('li') && element.querySelector(':scope > p, :scope > ul, :scope > ol')) return false;
+      // A list item that only wraps nested blocks contributes no text of its
+      // own; keeping it spoke every G3 card twice. Direct-child inspection
+      // missed cards whose prose sits one wrapper deep (<li><div><p>).
+      if (element.matches('li') && containsBlocks(element) && !ownReadableText(element, policy)) return false;
       if (element.matches('blockquote') && element.querySelector(':scope > p')) return false;
-      return Boolean(readableText(element));
+      return Boolean(ownReadableText(element, policy) || blockText(element, policy));
     });
   }
 
@@ -150,7 +199,7 @@
         const section = sectionFor(element, root);
         return {
           index,
-          text: readableText(element),
+          text: blockText(element, 'reader'),
           element,
           kind: blockKind(element),
           sectionId: section.id,
@@ -161,7 +210,7 @@
 
   function getSearchText(scope = document) {
     const root = readerRoot(scope);
-    return root ? normalizeText(blockElements(root, 'search').map(readableText).join(' ')) : '';
+    return root ? normalizeText(blockElements(root, 'search').map((element) => blockText(element, 'search')).join(' ')) : '';
   }
 
   function getPrintNodes(scope = document) {

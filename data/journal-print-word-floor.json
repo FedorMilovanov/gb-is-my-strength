@@ -1,0 +1,16 @@
+{
+  "note": "Authored completeness floors for the G3 history printed surface. Measured from the accepted main capture (18500079d, chromium, 24 cases, 0 problems). A printed PDF may not fall below floor*WORD_FLOOR_SHARE. Authored on purpose: the floor must not come from the run under test.",
+  "sourceHead": "18500079d6ff7b0379485121f669efbd39d6fbb3",
+  "engine": "chromium",
+  "cases": 24,
+  "floors": {
+    "history/A4/light/js": 3659,
+    "history/A4/light/nojs": 3659,
+    "history/A4/dark/js": 3659,
+    "history/A4/dark/nojs": 3659,
+    "history/Letter/light/js": 3659,
+    "history/Letter/light/nojs": 3659,
+    "history/Letter/dark/js": 3659,
+    "history/Letter/dark/nojs": 3659
+  }
+}

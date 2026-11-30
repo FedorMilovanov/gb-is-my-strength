@@ -22,6 +22,11 @@
   let lifecycleBound = false;
   let originalPrepare = null;
   let preparedForPrint = false;
+  let nativePrintInProgress = false;
+  // A native print spans two moments: beforeprint (print media not applied yet)
+  // and the media-change that follows (print media active). Stabilisation must
+  // happen once, in the second, and never again until afterprint.
+  let printPreparing = false;
   let lastReport = null;
 
   const PROPERTIES = ['display', 'width', 'max-width', 'vertical-align', 'box-sizing'];
@@ -205,6 +210,11 @@
 
   function prepareForPrint() {
     if (!originalPrepare) return null;
+    if (!inPrintMedia()) {
+      clearGeometry();
+      lastReport = null;
+      return null;
+    }
     if (preparedForPrint && lastReport) return lastReport;
     const report = originalPrepare();
     attachGeometry(report, stabilize(report));
@@ -212,13 +222,134 @@
     return report;
   }
 
+  // A native run opens at `beforeprint`, which precedes the print-media
+  // viewport: Chromium has not applied print styles yet, so physical
+  // stabilisation cannot measure anything. Preparing here anyway is what makes
+  // the tail survive, because `beforeprint` is the only hook that runs BEFORE
+  // Blink fixes its page count. `preparedForPrint` makes the later media change
+  // a no-op for the DOM, so the page count that was fixed here stays valid.
+  function prepareNativeRun() {
+    if (!originalPrepare) return null;
+    if (preparedForPrint && lastReport) return lastReport;
+    preparedForPrint = true;
+    const report = originalPrepare();
+    attachGeometry(report, deferredReport(report));
+    lastReport = report;
+    return report;
+  }
+
+  // Re-measure paper metadata without touching the DOM. After Blink has fixed
+  // its page count any re-classification truncates the tail, but the reported
+  // paper source/contentMm still has to describe the real page.
+  //
+  // These fields live on the report object owned by reader-preferences-head.js,
+  // which `getReport()` serialises. Stabilising our own copy is not enough: the
+  // paper witness reads getReport(), so the refreshed values have to be written
+  // through that same object.
+  function refreshPaperMetadata() {
+    const report = lastReport;
+    if (!report) return null;
+    if (!inPrintMedia()) return report;
+    const source = String(report.paperGeometry?.source || '');
+    if (source !== 'a4-fallback') return report;
+    // A native run begins at `beforeprint`, where the print-media viewport has
+    // not been applied yet, so classification legitimately starts from the A4
+    // fallback. The media change that follows is the first moment the real
+    // paper exists, and physical size is what decides the page. Update the
+    // metadata only; the DOM crafted at beforeprint stays untouched.
+    try {
+      report.paperGeometry = probePaperGeometry();
+      const contentMm = finite(report.paperGeometry?.contentMm);
+      if (contentMm > 0) {
+        report.pageContentHeight = Math.round(measureMillimetres(contentMm));
+        report.atomicLimitPx = report.pageContentHeight * 0.84;
+      }
+    } catch (_) {}
+    return report;
+  }
+
+  function measureMillimetres(mm) {
+    const probe = document.createElement('div');
+    probe.style.cssText = 'position:absolute;left:-10000px;top:0;width:1px;height:' + mm + 'mm;visibility:hidden;pointer-events:none;';
+    document.body.appendChild(probe);
+    const value = probe.getBoundingClientRect().height;
+    probe.remove();
+    return value || (mm * 96 / 25.4);
+  }
+
+  // Same physical probe as resolvePaperGeometry() in reader-preferences-head.js,
+  // reduced to the metadata it returns.
+  function probePaperGeometry() {
+    const fallback = { heightMm: 297, contentMm: 269, source: 'a4-fallback' };
+    const matches = (mm) => window.matchMedia('(min-height: ' + mm + 'mm)').matches;
+    try {
+      if (!matches(50) || matches(1000)) return fallback;
+      let lo = 50, hi = 1000;
+      while (hi - lo > 0.05) {
+        const mid = (lo + hi) / 2;
+        if (matches(mid)) lo = mid;
+        else hi = mid;
+      }
+      const supported = [297, 279.4, 210, 215.9];
+      for (const heightMm of supported) {
+        if (Math.abs(lo - heightMm) <= 0.75) {
+          return { heightMm, contentMm: heightMm - 28, source: 'print-media-14mm-css-margins' };
+        }
+      }
+    } catch (_) {}
+    return fallback;
+  }
+
   function bindLifecycle() {
     if (lifecycleBound) return;
     lifecycleBound = true;
-    window.addEventListener('beforeprint', () => { prepareForPrint(); });
+    // `beforeprint` fires before Chromium applies print media, so physical
+    // stabilisation cannot run yet. It must run exactly once, when the print
+    // media query actually matches — that is the only moment geometry exists.
+    // After that first stabilisation nothing may re-classify: Blink can dispatch
+    // a later media change after it has fixed its page count, and re-classifying
+    // there truncates long PDFs.
+    window.addEventListener('beforeprint', () => {
+      nativePrintInProgress = true;
+      printPreparing = true;
+      // Prepare HERE: this is the last moment before Blink fixes its page count.
+      // Everything the paper needs must already be in the DOM by now.
+      prepareNativeRun();
+    });
+    // Native print can fire this after Blink has fixed its page count. Never
+    // change geometry in that window; emulated print preflight still works.
+    try {
+      const media = window.matchMedia('print');
+      const onChange = (event) => {
+        if (event.matches) {
+          // A native run already prepared at beforeprint. Re-classifying here
+          // would mutate the DOM after the page count was fixed and truncate
+          // the tail (measured: pastor 15079 of 15807 words, gill-2 without
+          // SOLI DEO GLORIA, kod without its closing ©). Only the paper
+          // metadata may be refreshed.
+          if (nativePrintInProgress) {
+            // Defer to the end of the dispatch. Listeners run in registration
+            // order, so refreshing inline would publish the report before the
+            // harness (or any later reader) takes its snapshot of the same
+            // event and it would still see the A4 fallback.
+            const run = () => refreshPaperMetadata();
+            if (typeof queueMicrotask === 'function') queueMicrotask(run);
+            else setTimeout(run, 0);
+            return;
+          }
+          return;
+        }
+        clearGeometry();
+        lastReport = null;
+      };
+      if (media.addEventListener) media.addEventListener('change', onChange);
+      else if (media.addListener) media.addListener(onChange);
+    } catch (_) {}
     window.addEventListener('afterprint', () => {
       clearGeometry();
       lastReport = null;
+      nativePrintInProgress = false;
+      printPreparing = false;
     });
   }
 
