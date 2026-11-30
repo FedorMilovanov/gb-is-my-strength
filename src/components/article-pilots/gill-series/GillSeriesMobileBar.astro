@@ -426,15 +426,16 @@ const page = config.pages[pageId];
     content:none;display:none;
   }
   [data-gill-v16] .mobile-top-bar .reader-mobile-speed-chip {
-    box-sizing:border-box;position:absolute;left:auto;right:-40px;bottom:1px;z-index:4;
+    /* The rate pill lives INSIDE its own 44px speed target and never
+       overlaps Play: the old right:-40px pushed it onto the Play ring,
+       where it read as a chip hanging off the circle. */
+    box-sizing:border-box;position:absolute;inset:0;margin:auto;z-index:4;
     display:grid;place-items:center;width:max-content;
     min-width:24px;max-width:35px;height:15px;padding:0 3px;
     border:1px solid color-mix(in srgb,var(--gill-mobile-bar-paper,#fffaf5) 68%,transparent);
     border-radius:999px;background:#544333;color:#fff9f0;
     font:720 8.5px/1 "Source Sans 3",system-ui,sans-serif;
     white-space:nowrap;box-shadow:0 1px 5px rgba(35,24,17,.13);
-    /* This painted rate echo overlaps the lower arc of Play. Never let
-       it steal Play taps: the separate 44px speed button owns rate changes. */
     pointer-events:none;cursor:default;
   }
   html.dark [data-gill-v16] .mobile-top-bar .reader-mobile-speed-chip {

@@ -1,4 +1,4 @@
-﻿/* W49 opt-in editorial trial on the local Reader only.
+/* W49 opt-in editorial trial on the local Reader only.
    Reuse real Product article markup and existing native actions. */
 body.np-u-preview main.np-u-reader-main .gill-series-overview[data-np-u-editorial="condensed"]{
  box-sizing:border-box!important;
@@ -83,7 +83,8 @@ body.np-u-preview .np-u-series-disclosure .gill-card__cta{
   right:var(--np-u-return-inset,35px)!important;bottom:26px!important;
   display:grid!important;place-items:center!important;
   width:38px!important;min-width:38px!important;height:38px!important;min-height:38px!important;
-  border-radius:9px!important;background:var(--color-background,#fbfaf8)!important;
+  border-radius:9px!important;background:var(--color-canvas,#fbfaf8)!important;
+  color:var(--color-text,#1a1a1a)!important;
   border:1px solid rgba(136,112,85,.24)!important;
   box-shadow:0 4px 18px rgba(21,17,12,.08)!important;
   opacity:0!important;visibility:hidden!important;pointer-events:none!important;

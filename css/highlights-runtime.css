@@ -438,7 +438,27 @@ html.dark #gb-hl-panel {
   --library-muted: #b8a59a;
   --library-edge: rgba(232,204,180,.14);
   --library-accent: #d9a98e;
+  /* Night theme: the reading-progress cards and mini buttons used the light
+     --paper-2 fallback on every desktop width (the fix lived only inside
+     @media max-width:767px), leaving 2.07:1 and 1.84:1 text. */
+  --library-surface: #2a2222;
 }
+html.dark #gb-hl-panel .gb-hl-current,
+html.dark #gb-hl-panel .gb-hl-revisit-card,
+html.dark #gb-hl-panel .gb-hl-context,
+html.dark #gb-hl-panel .gb-hl-tag-editor {
+  background: var(--library-surface, #2a2222);
+  color: var(--library-muted);
+  border-color: var(--library-edge);
+}
+html.dark #gb-hl-panel .gb-hl-current .gb-hl-mini,
+html.dark #gb-hl-panel .gb-hl-revisit-card .gb-hl-mini {
+  color: var(--library-accent);
+  border-color: var(--library-edge);
+  background: var(--library-paper);
+}
+html.dark #gb-hl-panel .gb-hl-mini:hover { background: #352b2b; }
+html.dark #gb-hl-new-note { color: #211b1b; }
 html.dark #gb-hl-tabs { background: #302627; }
 html.dark #gb-hl-close,
 html.dark #gb-hl-source { background: #302727; color: var(--library-muted); }
