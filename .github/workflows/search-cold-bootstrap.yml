@@ -62,11 +62,11 @@ jobs:
         run: |
           mkdir -p reports/search-cold-bootstrap
           {
-            printf 'SOURCE_SHA=%s\\n' "$SOURCE_SHA"
-            printf 'RUN_ID=%s\\n' "$GITHUB_RUN_ID"
-            printf 'RUN_ATTEMPT=%s\\n' "$GITHUB_RUN_ATTEMPT"
-            printf 'RUNNER_OS=%s\\n' "$RUNNER_OS"
-            printf 'RUNNER_ARCH=%s\\n' "$RUNNER_ARCH"
+            printf 'SOURCE_SHA=%s\n' "$SOURCE_SHA"
+            printf 'RUN_ID=%s\n' "$GITHUB_RUN_ID"
+            printf 'RUN_ATTEMPT=%s\n' "$GITHUB_RUN_ATTEMPT"
+            printf 'RUNNER_OS=%s\n' "$RUNNER_OS"
+            printf 'RUNNER_ARCH=%s\n' "$RUNNER_ARCH"
           } > reports/search-cold-bootstrap/run-context.txt
       - name: Setup Node.js
         uses: actions/setup-node@820762786026740c76f36085b0efc47a31fe5020 # v7.0.0
