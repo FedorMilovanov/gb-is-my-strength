@@ -24,6 +24,8 @@ SILE is not a word processor or a browser renderer. It is a programmable typeset
 - **LuaTeX** exposes a programmable engine with modern Unicode and directionality support; its manual warns that the binary is the definitive behaviour contract, so pin the engine and matching manual.
 - **ConTeXt MkIV** offers very fine control over pages, typography, XML processing, publications and multilingual composition. It is powerful but has a steep learning curve and a smaller pool of developers.
 
+**Critical negative finding:** CTAN currently marks both the KOMA-Script bundle (including scrbook) and the Memoir class as **Tagged PDF – incompatible**. They may still be useful for visual book composition, but they must not be treated as accessible-PDF candidates unless a separate tagging path is proven against the target PDF/UA profile. This is a concrete compatibility warning, not a theoretical concern. [KOMA-Script CTAN record](https://ctan.org/pkg/koma-script) · [scrbook CTAN record](https://ctan.org/pkg/scrbook) · [Memoir CTAN record](https://ctan.org/pkg/memoir).
+
 **Decision:** benchmark SILE and Tectonic on the same structured source before considering ConTeXt. Do not select any of them based on sample screenshots alone; compare actual page breaks, text extraction, font coverage and tagged-PDF capability.
 
 ### 1.3 Affinity Publisher — useful premium desktop book-production workflow
@@ -45,7 +47,7 @@ Affinity's Books panel manages chapters as one publication, synchronizes master 
 
 **ABBYY FineReader PDF 16** is a strong commercial baseline for printed historical documents and broad language coverage. Its own support pages disagree on the count of supported recognition languages (198 in one specification page, 201 in another language list); treat language counts as version/page-specific and verify the actual installed build. Greek, Hebrew and Russian are explicitly listed, alongside some historical language support.
 
-**Kraken 7.1** is especially interesting for historical and non-Latin material. Its August 2026 release notes publish metrics for ancient Greek and Church Slavonic, but the reported word error rates remain high (44.03% and 33.66% respectively for the medium model in the listed test sets). This is valuable for candidate transcription and search triage, not a source of publication-ready text without human correction.
+**Kraken 7.2 is the current release** (20 November 2026). It updates the default BLLA segmentation model, improves polygonization, and fixes neural reading order with combined models. The published multilingual recognition architecture and language benchmark table are from 7.1 (5 August 2026): medium-model WER is 44.03% for Ancient Greek and 33.66% for Church Slavonic in the listed test sets. The 7.2 release notes do not publish a new recognition CER/WER table, so do not present those 7.1 numbers as measured 7.2 accuracy. Treat Kraken as a strong historical OCR/HTR research candidate, but not a source of publication-ready text without human correction.
 
 **eScriptorium + Kraken / OCR-D** provide a human-in-the-loop workflow: segmentation, OCR/HTR, training, correction, layout coordinates and export to PAGE XML / ALTO. OCR-D explicitly notes that segmentation quality varies substantially across pages and provides CER/WER evaluation and conversion stages. This is a better research workflow for difficult historical sources than blind OCR of a whole PDF.
 
@@ -72,6 +74,8 @@ The BnF Gallica API can return full text and per-page ALTO OCR for indexed docum
 - The archived **Apparatus SIL** reference explains Biblical Greek/Hebrew apparatus glyph coverage and notes that the glyphs are also present in Charis, Doulos SIL, Gentium and Andika families.
 - **FontBakery** can run OpenType/font checks in CI and emit JSON reports, but font-file validation does not replace PDF-level embedded-font and glyph-rendering tests.
 
+**Critical Hebrew warning:** Ezra SIL 2.51 explicitly says that texts converted to NFC or NFD canonical order will not display correctly with these fonts; the font expects a particular character sequence/order. Do not run generic Unicode normalization over Biblical Hebrew content before testing the exact Ezra SIL input sequence. Preserve the source codepoints and build a visual witness for niqqud, cantillation, holam-waw and furtive patah.
+
 **Decision:** build a small approved font specimen and glyph-coverage witness before changing site fonts or embedding a book-production font stack.
 
 ### 1.9 PDF libraries have sharply different validation scopes
@@ -79,6 +83,7 @@ The BnF Gallica API can return full text and per-page ALTO OCR for indexed docum
 - **pikepdf** can inspect/manipulate PDFs and its optional PDF/A module validates only the basic PDF/A-1b, PDF/A-2b and PDF/A-3b profiles. Its own docs explicitly say it is not a certification and not a validator for PDF/UA, PDF/A levels A/U or PDF/A-4. Use veraPDF for authoritative PDF/A profile validation.
 - **Apache PDFBox** can extract Unicode text, create/manipulate PDFs, render pages and perform PDF/A-1b preflight. It is useful for an independent extraction/checking implementation, not a PDF/UA authority.
 - **MuPDF mutool draw** can render pages and export plain, HTML or structured XML/JSON text. This makes it a useful second implementation for raster and extraction comparisons.
+- **PDFium** is the PDF engine embedded in Chromium's PDF viewer. Its public API is useful for understanding or embedding Chromium's PDF viewing stack, but it is not an independent rendering oracle for D9 because it shares the Chromium/PDFium lineage.
 
 ## 2. Recommended architecture boundaries
 
@@ -222,7 +227,7 @@ No tool passes because it produced a PDF, returned HTTP 200, emitted tags, or re
 70. [LanguageTool — HTTP API](https://languagetool.org/http-api/)
 71. [LanguageTool — interactive API reference](https://languagetool.org/http-api/swagger-ui/)
 72. [textlint — getting started](https://textlint.org/docs/getting-started/)
-73. [Hunspell — dictionary and affix-file manual](https://manpages.debian.org/unstable/hunspell/hunspell.5.en.html)
+73. [Hunspell — dictionary and affix-file manual](https://github.com/hunspell/hunspell/blob/master/man/hunspell.5)
 74. [Zotero — Web API v3 overview](https://www.zotero.org/support/dev/web_api/v3/start)
 75. [Zotero — Web API v3 read requests](https://www.zotero.org/support/dev/web_api/v3/basics)
 76. [Zotero — Web API v3 write requests](https://www.zotero.org/support/dev/web_api/v3/write_requests)
@@ -249,6 +254,7 @@ No tool passes because it produced a PDF, returned HTTP 200, emitted tags, or re
 93. [pikepdf — PDF/A validation scope and limitations](https://pikepdf.readthedocs.io/en/latest/topics/pdfa.html)
 94. [Apache PDFBox — Java PDF library](https://pdfbox.apache.org/)
 95. [MuPDF — mutool draw and structured text extraction](https://mupdf.readthedocs.io/en/latest/tools/mutool-draw.html)
+96. [PDFium — Chromium's PDF rendering engine and public API](https://github.com/chromium/pdfium/blob/main/README.md)
 
 ## 7. Primary-source notes supporting the main findings
 
@@ -259,7 +265,7 @@ No tool passes because it produced a PDF, returned HTTP 200, emitted tags, or re
 - Google Document AI's Enterprise OCR documentation lists 200+ language recognition, layout extraction and quality analysis, and also describes frozen model versions for more stable output: [Enterprise Document OCR](https://docs.cloud.google.com/document-ai/docs/enterprise-document-ocr).
 - BnF Gallica exposes full-text OCR and per-page ALTO retrieval, which makes it a practical primary-source acquisition route: [Gallica API](https://api.bnf.fr/fr/api-document-de-gallica).
 - IIIF Content Search 2.0 explicitly supports search over OCR/transcription annotations associated with a Manifest, Canvas or Range: [IIIF Content Search](https://iiif.io/api/search/2.0/).
-- SIL's Ezra documentation distinguishes BHS-style Hebrew cantillation from the SR variant, so the exact font/edition choice matters: [Ezra SIL](https://software.sil.org/ezra/).
+- SIL's Ezra documentation distinguishes BHS-style Hebrew cantillation from the SR variant and explicitly warns that NFC/NFD-normalized text does not render correctly with this font; the source codepoint sequence must be preserved and tested: [Ezra SIL](https://software.sil.org/ezra/).
 - LanguageTool's language support page shows that Russian is supported but the rule inventory differs by language; its API should remain advisory: [supported languages](https://help.languagetool.org/hc/en-us/articles/39254526141463-What-languages-does-LanguageTool-support).
 - pikepdf explicitly limits its PDF/A validator to basic B-level profiles and says it is not a certification or PDF/UA validator: [scope and limitations](https://pikepdf.readthedocs.io/en/latest/topics/pdfa.html).
 
