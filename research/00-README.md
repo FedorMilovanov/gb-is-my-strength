@@ -15,6 +15,7 @@ generated during Refactoring 6.0 analysis.
 | PDF_PUBLISHING_QUALITY_ENGINEERING_WAVE5_2026-12-01.md | PDF publishing wave 5: 70 new references across PDF/UA, USFM/Scripture Burrito, IIIF, OCR/HTR, preservation and multilingual font QA |
 | PDF_PUBLISHING_QUALITY_ENGINEERING_WAVE6_2026-12-02.md | PDF publishing wave 6: 75 new references across digital preservation, EPUB, CSS typography, TEI, textual collation and biblical source datasets |
 | PDF_PUBLISHING_QUALITY_ENGINEERING_WAVE7_2026-12-02.md | PDF publishing wave 7: 63 new references across Unicode integrity, font QA, CSL/DOI metadata and structured-source validation |
+| PDF_PUBLISHING_QUALITY_ENGINEERING_WAVE8_2026-12-02.md | PDF publishing wave 8: 67 new references across reproducible builds, SLSA/in-toto, WPT print tests and PDF visual regression |
 
 ## Note
 These are research/diagnostic files. Do not delete without review.
