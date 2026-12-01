@@ -17,6 +17,7 @@ generated during Refactoring 6.0 analysis.
 | PDF_PUBLISHING_QUALITY_ENGINEERING_WAVE7_2026-12-02.md | PDF publishing wave 7: 63 new references across Unicode integrity, font QA, CSL/DOI metadata and structured-source validation |
 | PDF_PUBLISHING_QUALITY_ENGINEERING_WAVE8_2026-12-02.md | PDF publishing wave 8: 67 new references across reproducible builds, SLSA/in-toto, WPT print tests and PDF visual regression |
 | PDF_PUBLISHING_QUALITY_ENGINEERING_WAVE9_2026-12-02.md | Scripture QA wave 9: 73 new references; exact RUSSYN corpus comparison shows rsc/rso are not drop-in mappings |
+| PDF_PUBLISHING_QUALITY_ENGINEERING_WAVE10_2026-12-02.md | Scripture reference parsing and translation QA wave 10: 91 new references across BCV parser tests, Russian aliases, human QA, translationCore 4, RUSSYN exports and BibleQL |
 
 ## Note
 These are research/diagnostic files. Do not delete without review.
