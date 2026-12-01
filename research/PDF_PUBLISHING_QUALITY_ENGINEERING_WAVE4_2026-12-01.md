@@ -1,0 +1,266 @@
+# PDF Publishing & Quality Engineering — Research Wave 4
+
+**Date:** 2026-12-01  
+**Scope:** additional research for long-form reading, theological publishing, PDF quality assurance, scholarly-source capture, historical OCR, multilingual typography and print production.  
+**Status:** research-only; no production implementation is proposed by this document.
+
+This wave deliberately stays separate from PR #2408 (D9 Reader Print). Earlier research waves already covered Typefi, Mediawide, RWS XPP, PDFix, Gotenberg, Prince, Antenna House, Vivliostyle, Paged.js, IronPress, Forme, Fullbleed, Nutrient, OpenDataLoader, Paged, DesignCraft, Typst, EPUB, and the first PDF/UA and Unicode reference set. This document adds a different set of tools and source-workflow capabilities rather than repeating those comparisons.
+
+## 1. Executive findings
+
+### 1.1 SILE — strongest new specialist typesetting experiment for Bible-like grid layouts
+
+SILE is not a word processor or a browser renderer. It is a programmable typesetting system that evaluates paragraph and page breaks globally, exposes a Lua extension model, and can transform structured XML input into PDF. Its own documentation explicitly calls out grid typesetting as a requirement for Bible production and explains how a short extension package can implement it.
+
+**Why it matters:** this is a rare, directly relevant capability for a future scripture/monograph product with fixed baseline grids, marginal references, parallel columns, apparatus and carefully controlled page composition.
+
+**Limitations:** SILE has a smaller package ecosystem than TeX/LaTeX and requires specialist engineering. It is not a drop-in renderer for arbitrary existing HTML/CSS and must not replace the live Reader Print path.
+
+**Decision:** first candidate for a small, isolated scripture-book typography POC after D9 is closed; do not start implementation now.
+
+### 1.2 Tectonic / LuaTeX / ConTeXt — reproducible and high-control book production
+
+- **Tectonic 0.17.0** is a self-contained XeTeX/TeXLive engine, downloads its bundle dependencies, uses Unicode/OpenType fonts and can run non-interactively in CI. Its bundle model is useful for reproducible builds.
+- **LuaTeX** exposes a programmable engine with modern Unicode and directionality support; its manual warns that the binary is the definitive behaviour contract, so pin the engine and matching manual.
+- **ConTeXt MkIV** offers very fine control over pages, typography, XML processing, publications and multilingual composition. It is powerful but has a steep learning curve and a smaller pool of developers.
+
+**Decision:** benchmark SILE and Tectonic on the same structured source before considering ConTeXt. Do not select any of them based on sample screenshots alone; compare actual page breaks, text extraction, font coverage and tagged-PDF capability.
+
+### 1.3 Affinity Publisher — useful premium desktop book-production workflow
+
+Affinity's Books panel manages chapters as one publication, synchronizes master pages/styles/palettes, updates page/list/note numbering, checks chapter preflight status and exports a single PDF. Its preflight can run live or on demand.
+
+**Why it matters:** it is a practical reference for human-led final book assembly and preflight, not a headless website renderer or automated PDF service.
+
+### 1.4 callas / Enfocus / Kodak / Adobe — premium prepress QA, not PDF/UA certification
+
+- callas pdfToolbox provides Desktop, Server, CLI, SDK and API integration paths for PDF analysis, correction, conversion and preflight.
+- Enfocus PitStop Server exposes CLI documentation, Action and Global Changes manuals, preflight checks and report templates.
+- Kodak Prinergy Preflight+ is based on callas preflight architecture and supports industry profiles such as Ghent PDF Workgroup; it is integrated into a larger refine/color/trapping/imposition workflow.
+- Adobe InDesign preflight profiles cover links, color, images, objects, text and document conditions.
+
+**Decision:** these are serious candidates only for a separately approved print-on-demand / commercial prepress lane. They do not prove semantic reading order, meaningful alt text or PDF/UA conformance, and they are unnecessary for ordinary browser Print.
+
+### 1.5 OCR: separate high-throughput recognition from scholarly transcription
+
+**ABBYY FineReader PDF 16** is a strong commercial baseline for printed historical documents and broad language coverage. Its own support pages disagree on the count of supported recognition languages (198 in one specification page, 201 in another language list); treat language counts as version/page-specific and verify the actual installed build. Greek, Hebrew and Russian are explicitly listed, alongside some historical language support.
+
+**Kraken 7.1** is especially interesting for historical and non-Latin material. Its August 2026 release notes publish metrics for ancient Greek and Church Slavonic, but the reported word error rates remain high (44.03% and 33.66% respectively for the medium model in the listed test sets). This is valuable for candidate transcription and search triage, not a source of publication-ready text without human correction.
+
+**eScriptorium + Kraken / OCR-D** provide a human-in-the-loop workflow: segmentation, OCR/HTR, training, correction, layout coordinates and export to PAGE XML / ALTO. OCR-D explicitly notes that segmentation quality varies substantially across pages and provides CER/WER evaluation and conversion stages. This is a better research workflow for difficult historical sources than blind OCR of a whole PDF.
+
+**Cloud OCR caution:** Google Document AI Enterprise OCR advertises more than 200 languages and structured layout extraction; Azure Document Intelligence returns paragraph roles, tables and page structure. These are useful comparison candidates, but rights-restricted or unpublished source scans should not be sent to a hosted processor until retention, region, processing terms and data residency have been approved.
+
+### 1.6 IIIF + institutional archives — a better provenance model for source citations
+
+The BnF Gallica API can return full text and per-page ALTO OCR for indexed documents. IIIF Presentation 3.0 can represent a compound object and its page sequence; IIIF Image 3.0 can deliver image regions/sizes/rotation; IIIF Content Search 2.0 can search annotations attached to a Manifest or Canvas. The W3C Web Annotation model supplies selectors for text fragments.
+
+**Potential value:** a research citation can point to an exact scan page and text fragment, not merely a generic PDF URL. Preserve both the transcription and the facsimile reference. A text quote selector should be accompanied by prefix/suffix context and a stable page/Canvas anchor because offsets can change when OCR is corrected.
+
+### 1.7 Editorial linting and bibliographic APIs — useful as review layers, not authorities
+
+- **Vale** is a prose style linter, not a general grammar checker. It can encode house terminology, capitalization, citation conventions and editorial rules in CI.
+- **LanguageTool** supports Russian, but its own language page makes clear that rule coverage differs by language and plan. Use it as a suggestion engine, not an automatic editor of theological prose.
+- **textlint** parses Markdown/text/HTML into an AST and applies pluggable rules. This makes it suitable for repository-specific editorial contracts.
+- **Zotero Web API v3**, **OpenAlex** and **DataCite** can normalize and retrieve bibliographic metadata. They are not complete catalogs of historical theological literature; absence of a DOI or record is not evidence that a source does not exist.
+
+### 1.8 Fonts: test actual script coverage, not just family names
+
+- **Gentium 7** is the stronger SIL candidate when full Greek, Cyrillic and Latin are required.
+- **Charis 7** is a readable serif for Latin/Cyrillic, but SIL's own documentation warns that its Greek coverage is not intended for general Greek-language typesetting.
+- **Ezra SIL 2.51** is specifically designed around the square Hebrew letterforms and cantillation traditions of Biblia Hebraica Stuttgartensia; Ezra SIL and Ezra SIL SR intentionally differ in cantillation-mark placement.
+- The archived **Apparatus SIL** reference explains Biblical Greek/Hebrew apparatus glyph coverage and notes that the glyphs are also present in Charis, Doulos SIL, Gentium and Andika families.
+- **FontBakery** can run OpenType/font checks in CI and emit JSON reports, but font-file validation does not replace PDF-level embedded-font and glyph-rendering tests.
+
+**Decision:** build a small approved font specimen and glyph-coverage witness before changing site fonts or embedding a book-production font stack.
+
+### 1.9 PDF libraries have sharply different validation scopes
+
+- **pikepdf** can inspect/manipulate PDFs and its optional PDF/A module validates only the basic PDF/A-1b, PDF/A-2b and PDF/A-3b profiles. Its own docs explicitly say it is not a certification and not a validator for PDF/UA, PDF/A levels A/U or PDF/A-4. Use veraPDF for authoritative PDF/A profile validation.
+- **Apache PDFBox** can extract Unicode text, create/manipulate PDFs, render pages and perform PDF/A-1b preflight. It is useful for an independent extraction/checking implementation, not a PDF/UA authority.
+- **MuPDF mutool draw** can render pages and export plain, HTML or structured XML/JSON text. This makes it a useful second implementation for raster and extraction comparisons.
+
+## 2. Recommended architecture boundaries
+
+| Lane | Appropriate tools | What they should not replace |
+|---|---|---|
+| Live Reader Print | Existing Chromium + semantic DOM + current D9 runtime | Do not replace with SILE, TeX, ConTeXt, Affinity or a second HTML renderer |
+| Future scripture/monograph composition | SILE first; Tectonic second; ConTeXt as specialist comparison | Not a drop-in print renderer for the current site |
+| Human-led premium book assembly | Affinity Publisher Books panel; InDesign as existing enterprise baseline | Not a CI-only renderer or semantic PDF/UA validator |
+| Commercial print/prepress | callas pdfToolbox, Enfocus PitStop, Kodak Prinergy, Adobe InDesign preflight | Not a PDF/UA or reading-order certification |
+| Historical scan transcription | ABBYY baseline; Kraken + eScriptorium; OCR-D; Transkribus | OCR output is not authoritative text without review |
+| Cloud document extraction | Google Document AI, Azure Document Intelligence | Do not send sensitive/rights-restricted scans before terms and residency review |
+| Source-page provenance | BnF Gallica, IIIF, W3C Web Annotation, HTRC | Metadata and OCR are not substitutes for inspecting the primary scan |
+| Editorial consistency | Vale, LanguageTool, textlint, Hunspell dictionaries | Never auto-apply suggestions to source theology or quotations |
+| Font QA | FontBakery + SIL font specimens + PDF embedded-font checks | Passing a font linter does not prove all glyphs render correctly in the final PDF |
+
+## 3. BITS and DocBook: structured-book source models
+
+BITS 2.2 is an XML model for STM books based on JATS 1.4. It provides schemas and a book-part interchange package. It is not a NISO standard and is oriented toward scholarly/technical book exchange. It is useful as a reference for modular book/chapter structure, metadata and interchange, not as a mandate to migrate this repository.
+
+DocBook 5.2.1 was listed by its maintainers as the current schema release dated 19 March 2026. DocBook is a general vocabulary for books and papers and has RELAX NG and Schematron schemas. It is a plausible structured source for a future technical/theological monograph, but it does not solve visual composition by itself.
+
+**Practical choice:** keep current Astro/Markdown source unchanged. If a separate book product is approved, create a narrow canonical export model from existing content and prove lossless round-trip of headings, footnotes, quotations, Scripture references, tables, figures, bibliography and source-page anchors before selecting BITS, DocBook, SILE or TeX.
+
+## 4. Proposed post-D9 POC — narrow and measurable
+
+Do not start this POC while the current D9 repair is active. Once the owner has accepted D9 and the live print matrix is green, compare only a small, rights-cleared corpus:
+
+1. One long Russian article with headings, quotes, footnotes and Scripture references.
+2. One article containing Greek words with breathing marks/accents and Hebrew with niqqud/cantillation.
+3. One historical scan with a known transcription and page images.
+4. One 100–150 page monograph with table of contents, notes, cross-references, bibliography and index.
+5. The known terminal-card witness from the D9 repair, retained as a regression fixture.
+
+Candidate engines for the separate monograph lane: SILE and Tectonic first; ConTeXt only if the initial two do not satisfy the typography requirements. Compare against a human-produced Affinity Publisher sample where useful. Do not run every product at once.
+
+### Required measurements
+
+- **Layout:** physical page boxes, page count, margins, line breaks, widows/orphans, chapter starts, footnote placement, running heads, table/figure breaks.
+- **Visual:** page raster diff, glyph clipping, image quality, contrast and consistent typography.
+- **Text:** Unicode round-trip, extraction order, no missing/duplicated text, no content mutation caused by hyphenation or normalization.
+- **Scripts:** Russian/Cyrillic, Greek Extended, Hebrew niqqud/cantillation, mixed LTR/RTL runs, transliteration and combining marks.
+- **Semantics:** document language, headings, lists, table headers, links, bookmarks, figure alternatives, decorative artifacts and reading order.
+- **Conformance:** explicit PDF/UA profile and validator report; PDF/A only when archival requirements justify it; PDF/X only for an actual print-provider specification.
+- **Reproducibility:** pinned engine/version, package bundle, font hashes, source commit, content hash, CSS/template hash, paper size, output hash and validator receipts.
+- **OCR:** CER/WER against a manually checked ground-truth transcription, plus page/line alignment and source-image coordinates.
+- **Rights/privacy:** source rights, OCR processor retention, hosting region and permission to upload scans.
+
+### Acceptance rule
+
+No tool passes because it produced a PDF, returned HTTP 200, emitted tags, or reported that a file is searchable. A candidate must preserve the content and visual requirements, pass the appropriate independent machine checks, and survive human reading-order and source-text review. For OCR, no unreviewed output is promoted into authoritative quotations.
+
+## 5. Immediate actions and non-actions
+
+1. Keep PR #2408 limited to D9. The current browser-print issue and its exact-head witnesses remain the priority.
+2. Keep the four output classes separate: live browser Print, accessible digital PDF, archival PDF/A and print-production PDF/X. Their acceptance criteria differ.
+3. Add a font specimen and Unicode/RTL extraction test only when the future monograph lane is approved.
+4. If historical sermon/book scans become a real backlog, pilot ABBYY against Kraken/eScriptorium on a small manually transcribed sample; use OCR-D metrics and retain source page images.
+5. Consider Vale + textlint for editorial CI only after a project-specific rule set is written and false-positive rates are measured. LanguageTool stays advisory.
+6. No source migration, new production dependency, cloud OCR upload, font replacement, renderer switch or merge is authorized by this research note.
+
+## 6. Reference library — 95 additional sources
+
+### A. Typesetting systems and structured book source
+1. [SILE — what it is](https://sile-typesetter.org/what-is-sile/)
+2. [SILE — examples](https://sile-typesetter.org/examples/)
+3. [SILE — source and documentation](https://github.com/sile-typesetter/sile/tree/master/documentation)
+4. [ConTeXt — short introduction and overview](https://contex.readthedocs.io/not-so-short-intro/overview/)
+5. [ConTeXt — PRAGMA ADE documentation overview](https://mirror.contextgarden.net/overview.htm)
+6. [ConTeXt — XML processing manual](https://mirror.contextgarden.net/documents/general/manuals/mkiv/xml-mkiv.pdf)
+7. [LuaTeX — official documentation index](https://www.luatex.org/documentation.html)
+8. [LuaTeX — reference manual](https://tug.ctan.org/systems/doc/luatex/luatex.pdf)
+9. [Tectonic — official project and reproducible TeX engine](https://tectonic-typesetting.github.io/en-US/)
+10. [Tectonic — core documentation book](https://tectonic-typesetting.github.io/book/latest/)
+11. [KOMA-Script — CTAN package](https://ctan.org/pkg/koma-script)
+12. [KOMA-Script scrbook class](https://ctan.org/pkg/scrbook)
+13. [Memoir — CTAN package](https://ctan.org/pkg/memoir)
+14. [DocBook — documentation hub](https://docbook.org/docs/)
+15. [DocBook — current schema releases](https://docbook.org/schemas/docbook/)
+16. [DocBook 5.2 — Definitive Guide](https://tdg.docbook.org/tdg/5.2/ch00-online.html)
+17. [BITS — Book Interchange Tag Set overview and current release](https://jats.nlm.nih.gov/extensions/bits/)
+18. [BITS 2.2 — Tag Library](https://jats.nlm.nih.gov/extensions/bits/tag-library/)
+
+### B. Desktop book production and commercial prepress
+19. [Affinity Publisher — Books panel](https://www.affinity.studio/help/panels-books-panel/)
+20. [Affinity Publisher — outputting books](https://www.affinity.studio/help/advanced-outputting-books/)
+21. [Affinity Publisher — preflight](https://www.affinity.studio/help/sharing-preflight/)
+22. [Adobe InDesign — create and manage preflight profiles](https://helpx.adobe.com/indesign/desktop/print/preflight/create-and-manage-preflight-profiles.html)
+23. [Adobe InDesign — configure and use the preflight panel](https://helpx.adobe.com/indesign/desktop/print/preflight/configure-and-use-the-preflight-panel.html)
+24. [Kodak Prinergy — about refining](https://workflowhelp.kodak.com/display/PRIN116/About%2Brefining)
+25. [Kodak Prinergy — PDF preflight](https://workflowhelp.kodak.com/display/PRIN115/About%2BPDF%2Bpreflight)
+26. [Kodak Prinergy — preflighting PDF files](https://workflowhelp.kodak.com/display/PRIN115/Preflighting%2BPDF%2Bfiles)
+27. [Kodak Prinergy — Preflight+ workflow activity](https://workflowhelp.kodak.com/pages/viewpage.action?pageId=263722165)
+28. [Kodak Prinergy — refine process templates](https://workflowhelp.kodak.com/display/PRINCG11/Refine%2Bprocess%2Btemplates)
+29. [Enfocus — PitStop Server manuals and CLI documentation](https://www.enfocus.com/en/support/manuals/pitstop-server-manuals)
+30. [callas — pdfToolbox product and SDK](https://callassoftware.com/products/pdftoolbox/)
+31. [callas — CLI and SDK integration guide](https://help.callassoftware.com/m/110901/l/1554682-integrating-pdftoolbox-technology-using-the-command-line-or-the-sdk)
+32. [callas — run pdfToolbox Server as a server](https://help.callassoftware.com/m/pdftoolbox/l/658272-run-as-a-server)
+33. [callas — install and activate pdfToolbox Server/CLI](https://hilfe.callassoftware.com/m/59504/l/665202-installation-and-activation-of-pdftoolbox-server-cli)
+
+### C. OCR, HTR and document understanding
+34. [ABBYY FineReader PDF 16 — product specification and recognition languages](https://support.abbyy.com/hc/en-us/articles/9904949915795-FineReader-PDF-16-specification)
+35. [ABBYY — supported OCR and document-comparison languages](https://help.abbyy.com/en-us/finereader/16/user_guide/supportedlanguages/)
+36. [Microsoft Azure Document Intelligence — Read model](https://learn.microsoft.com/azure/ai-services/document-intelligence/prebuilt/read)
+37. [Microsoft Azure Document Intelligence — Layout model](https://learn.microsoft.com/azure/ai-services/document-intelligence/prebuilt/layout)
+38. [Microsoft Azure Document Intelligence — model overview](https://learn.microsoft.com/azure/ai-services/document-intelligence/model-overview?view=doc-intel-4.0.0)
+39. [Google Cloud Document AI — Enterprise Document OCR](https://docs.cloud.google.com/document-ai/docs/enterprise-document-ocr)
+40. [Google Cloud Document AI — processor list](https://docs.cloud.google.com/document-ai/docs/processors-list)
+41. [Adobe Acrobat — enhance scanned PDFs](https://helpx.adobe.com/acrobat/desktop/create-documents/scan-documents-to-pdfs/enhance-scans.html)
+42. [Adobe Acrobat — recognize text in scanned PDFs](https://helpx.adobe.com/uk/acrobat/desktop/create-documents/scan-documents-to-pdfs/recognize-text.html)
+43. [Adobe Acrobat — correct OCR recognition errors](https://helpx.adobe.com/acrobat/desktop/create-documents/scan-documents-to-pdfs/fix-scanned-text.html)
+44. [eScriptorium — project homepage](https://escriptorium.eu/)
+45. [eScriptorium — technical documentation](https://escriptorium.readthedocs.io/en/latest/)
+46. [eScriptorium — export data and annotations](https://escriptorium-tutorial.readthedocs.io/en/latest/export/)
+47. [Kraken — official OCR/ATR documentation](https://kraken.re/main/index.html)
+48. [Kraken — 7.1 release and historical-language benchmark data](https://kraken.re/7.2/changelog.html)
+49. [OCR-D — workflow guide](https://ocr-d.de/en/workflows)
+50. [Transkribus — training text-recognition models](https://help.transkribus.org/training-text-recognition-models)
+51. [Transkribus Developer Platform — text-recognition API](https://docs.transkribus.org/processing/text-recognition)
+52. [HathiTrust Research Center — Extracted Features 2.5](https://htrc.atlassian.net/wiki/spaces/COM/pages/975306753/Extracted%2BFeatures%2Bv.2.5)
+53. [HathiTrust Research Center — derived datasets and page-level features](https://htrc.atlassian.net/wiki/spaces/COM/pages/43287791/HTRC%20Derived%20Datasets)
+54. [HathiTrust Research Center — downloading Extracted Features](https://htrc.atlassian.net/wiki/spaces/COM/pages/43288147/Downloading%2BExtracted%2BFeatures)
+
+### D. Archives, page images, IIIF and annotations
+55. [Bibliothèque nationale de France — Gallica document API](https://api.bnf.fr/fr/api-document-de-gallica)
+56. [BnF — Gallica API dataset and access information](https://www.data.gouv.fr/dataservices/api-gallica-document)
+57. [IIIF — API specifications index](https://iiif.io/api/)
+58. [IIIF Image API 3.0](https://iiif.io/api/image/3.0/)
+59. [IIIF Presentation API 3.0](https://iiif.io/api/presentation/3.0/)
+60. [IIIF Content Search API 2.0](https://iiif.io/api/search/2.0/)
+61. [IIIF — technical details and current versions](https://iiif.io/technical-details/)
+62. [W3C — Web Annotation Data Model](https://www.w3.org/TR/annotation-model/)
+63. [Digital Public Library of America — developer portal](https://pro.dp.la/developers)
+64. [DPLA — API requests and response documentation](https://pro.dp.la/developers/requests)
+65. [Europeana — API documentation](https://pro.europeana.eu/page/apis)
+66. [Munich Digitization Center — digital collections and interfaces](https://www.digitale-sammlungen.de/en/)
+
+### E. Editorial linting and bibliographic metadata
+67. [Vale — documentation](https://docs.vale.sh/)
+68. [Vale — product and custom style-guide linter](https://vale.sh/)
+69. [LanguageTool — supported languages](https://help.languagetool.org/hc/en-us/articles/39254526141463-What-languages-does-LanguageTool-support)
+70. [LanguageTool — HTTP API](https://languagetool.org/http-api/)
+71. [LanguageTool — interactive API reference](https://languagetool.org/http-api/swagger-ui/)
+72. [textlint — getting started](https://textlint.org/docs/getting-started/)
+73. [Hunspell — dictionary and affix-file manual](https://manpages.debian.org/unstable/hunspell/hunspell.5.en.html)
+74. [Zotero — Web API v3 overview](https://www.zotero.org/support/dev/web_api/v3/start)
+75. [Zotero — Web API v3 read requests](https://www.zotero.org/support/dev/web_api/v3/basics)
+76. [Zotero — Web API v3 write requests](https://www.zotero.org/support/dev/web_api/v3/write_requests)
+77. [OpenAlex — API reference](https://help.openalex.org/api/)
+78. [DataCite — REST API for DOI metadata retrieval](https://support.datacite.org/docs/rest-api)
+79. [DataCite — REST API reference and write operations](https://support.datacite.org/docs/api)
+
+### F. Fonts, Unicode and multilingual typography
+80. [FontBakery — command-line usage](https://github.com/fonttools/fontbakery/blob/main/docs/source/user/USAGE.md)
+81. [FontBakery — writing custom validation profiles](https://fontbakery.readthedocs.io/en/latest/developer/writing-profiles.html)
+82. [FontBakery — Windows installation](https://fontbakery.readthedocs.io/en/latest/user/installation/install-windows.html)
+83. [FontBakery — project overview](https://fontbakery.readthedocs.io/en/latest/product/Overview.html)
+84. [SIL — Unicode font catalogue](https://software.sil.org/fonts/)
+85. [SIL Gentium — current downloads](https://software.sil.org/gentium/download/)
+86. [SIL Charis — current downloads](https://software.sil.org/charis/download/)
+87. [SIL — Latin, Cyrillic and Greek fonts](https://software.sil.org/lcgfonts/)
+88. [SIL Ezra — Biblical Hebrew typeface and cantillation variants](https://software.sil.org/ezra/)
+89. [Apparatus SIL — historical reference for Biblical Greek/Hebrew apparatus glyphs](https://scripts.sil.org/cms/scripts/page.php?id=apparatussil&site_id=nrsi)
+90. [Unicode CLDR — locale data and line-break tailoring](https://www.unicode.org/reports/tr35/)
+
+### G. PDF inspection and independent extraction
+91. [pikepdf — Python PDF manipulation library](https://pikepdf.readthedocs.io/en/stable/)
+92. [pikepdf — PDF/A validation API](https://pikepdf.readthedocs.io/en/latest/api/pdfa.html)
+93. [pikepdf — PDF/A validation scope and limitations](https://pikepdf.readthedocs.io/en/latest/topics/pdfa.html)
+94. [Apache PDFBox — Java PDF library](https://pdfbox.apache.org/)
+95. [MuPDF — mutool draw and structured text extraction](https://mupdf.readthedocs.io/en/latest/tools/mutool-draw.html)
+
+## 7. Primary-source notes supporting the main findings
+
+- SILE's own explanation explicitly identifies grid typesetting as a need in Bible production and describes custom Lua packages and XML-to-PDF styling. This is the reason it is ranked as a scripture-book POC rather than a generic HTML renderer: [SILE overview](https://sile-typesetter.org/what-is-sile/).
+- Tectonic's official page describes the XeTeX/TeXLive engine, Unicode/OpenType support, automatic dependency bundles and reproducible compilation: [Tectonic](https://tectonic-typesetting.github.io/en-US/).
+- Kraken's 7.1 notes publish language-specific CER/WER metrics, including ancient Greek and Church Slavonic. These figures are evidence that recognition quality must be measured on the actual source corpus, not inferred from a model's language list: [Kraken changelog](https://kraken.re/7.2/changelog.html).
+- OCR-D's workflow guide reports that segmentation can be a major source of variation and provides page-level CER/WER evaluation and PAGE-XML/ALTO transformations: [OCR-D workflow guide](https://ocr-d.de/en/workflows).
+- Google Document AI's Enterprise OCR documentation lists 200+ language recognition, layout extraction and quality analysis, and also describes frozen model versions for more stable output: [Enterprise Document OCR](https://docs.cloud.google.com/document-ai/docs/enterprise-document-ocr).
+- BnF Gallica exposes full-text OCR and per-page ALTO retrieval, which makes it a practical primary-source acquisition route: [Gallica API](https://api.bnf.fr/fr/api-document-de-gallica).
+- IIIF Content Search 2.0 explicitly supports search over OCR/transcription annotations associated with a Manifest, Canvas or Range: [IIIF Content Search](https://iiif.io/api/search/2.0/).
+- SIL's Ezra documentation distinguishes BHS-style Hebrew cantillation from the SR variant, so the exact font/edition choice matters: [Ezra SIL](https://software.sil.org/ezra/).
+- LanguageTool's language support page shows that Russian is supported but the rule inventory differs by language; its API should remain advisory: [supported languages](https://help.languagetool.org/hc/en-us/articles/39254526141463-What-languages-does-LanguageTool-support).
+- pikepdf explicitly limits its PDF/A validator to basic B-level profiles and says it is not a certification or PDF/UA validator: [scope and limitations](https://pikepdf.readthedocs.io/en/latest/topics/pdfa.html).
+
+**Final decision:** keep the live Reader Print engine unchanged. The next genuinely new value is a separate, structured scripture/monograph POC with SILE and Tectonic, supported by source-page provenance (IIIF/Gallica), specialist OCR for historical sources (ABBYY/Kraken/eScriptorium/OCR-D), font QA (FontBakery/SIL), and independent PDF extraction/validation. Commercial prepress tools remain a distinct future lane, not a fix for D9.
