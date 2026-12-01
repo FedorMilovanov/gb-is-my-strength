@@ -11,7 +11,7 @@ generated during Refactoring 6.0 analysis.
 | PROJECT_HEALTH_AUDIT_2026-06-21.md | Full project health metrics |
 | ARTICLE_WORD_COUNT_AUDIT.sh | Word count audit script |
 | ARTICLE_WORD_COUNT_V3.sh | Python-based word count script |
-| PDF_PUBLISHING_QUALITY_ENGINEERING_WAVE4_2026-12-01.md | PDF publishing, book typesetting, OCR, provenance, typography and prepress research (96 additional references) |
+| PDF_PUBLISHING_QUALITY_ENGINEERING_WAVE4_2026-12-01.md | PDF publishing, book typesetting, OCR, provenance, typography and prepress research (106 additional references; includes scripture-native PTXprint evaluation) |
 
 ## Note
 These are research/diagnostic files. Do not delete without review.
