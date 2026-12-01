@@ -20,5 +20,7 @@ generated during Refactoring 6.0 analysis.
 | PDF_PUBLISHING_QUALITY_ENGINEERING_WAVE10_2026-12-02.md | Scripture reference parsing and translation QA wave 10: 91 new references across BCV parser tests, Russian aliases, human QA, translationCore 4, RUSSYN exports and BibleQL |
 | PDF_PUBLISHING_QUALITY_ENGINEERING_WAVE11_2026-12-02.md | Door43 content validation and offline Scripture pack integrity wave 11: 88 new references across TSV/USFM validation, RC/Catalog v3, Language Pack v3 and pinned resource releases |
 
+| PDF_PUBLISHING_QUALITY_ENGINEERING_WAVE12_2026-12-02.md | Original-language annotation integrity wave 12: 46 new references; MACULA editions, rights, concrete regressions, alignment and UD comparison |
+
 ## Note
 These are research/diagnostic files. Do not delete without review.
