@@ -17,7 +17,7 @@ const EXPECTED_CACHES = new Set([
 ]);
 const OFFLINE_FALLBACK = '/404.html';
 const PRECACHE_ASSETS = [
-  '/css/site.css?v=86523764',
+  '/css/site.css?v=e21686a1',
   '/css/home.css?v=4a2fa9a3',
   '/css/command-palette.css?v=3b88813f',
   '/css/mobile-hotfix.css?v=9cfd6aee',
@@ -49,7 +49,7 @@ const PRECACHE_ASSETS = [
   '/js/sw-register.js?v=921dd6a2',
   '/js/nagornaya-mobile-toc.js?v=b4714592',
   '/js/floating-cluster-controller.js?v=bd9587e5',
-  '/js/reader-preferences-head.js?v=57553222',
+  '/js/reader-preferences-head.js?v=208d5c1e',
   '/js/reader-preferences.js?v=f7880f37',
   '/js/reader-state.js?v=b5ffaed9',
   '/pagefind/pagefind.js',

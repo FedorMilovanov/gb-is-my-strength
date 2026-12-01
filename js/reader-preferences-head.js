@@ -250,7 +250,14 @@
       '  html body table tfoot { display: table-footer-group !important; }',
       '  html body [data-print-flow="atomic"].table-scroll { overflow: visible !important; max-height: none !important; }',
       '  html body .gb-print-closing-group { display: block !important; width: auto !important; min-width: 0 !important; margin: 0 !important; padding: 0 !important; border: 0 !important; }',
-      '  html body [data-print-tail] { display: block !important; min-height: 0 !important; height: auto !important; margin: 5mm 0 0 !important; padding: 3mm 0 0 !important; break-before: auto !important; page-break-before: auto !important; break-after: auto !important; page-break-after: auto !important; }',
+      // The trailing signature reserves no air of its own. Its 3mm top padding
+      // used to be charged on top of the block margin and could tip an already
+      // full sheet into an extra one that carried nothing but the colophon
+      // (measured on /dzhon-gill-chast-3-nasledie/: 3.9pt of room left on the
+      // last text page). The colophon never opens a sheet on its own either:
+      // break-before:avoid keeps it with whatever it closes, which is the whole
+      // point of a signature. Pages are allowed to end a line short for that.
+      '  html body [data-print-tail] { display: block !important; min-height: 0 !important; height: auto !important; margin: 3mm 0 0 !important; padding: 0 !important; break-before: avoid !important; page-break-before: avoid !important; break-after: auto !important; page-break-after: auto !important; }',
       '  html body [data-print-tail] > .article-end-sdg,',
       '  html body [data-print-tail].article-end-sdg { min-height: 0 !important; height: auto !important; margin: 0 !important; padding: 0 !important; break-before: auto !important; page-break-before: auto !important; break-after: auto !important; page-break-after: auto !important; }',
       '  /* GB_PRINT_TERMINAL_SEAL_V2_CSS */',
