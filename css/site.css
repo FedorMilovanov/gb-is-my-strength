@@ -1306,10 +1306,25 @@ html:not(.dark) .gtip.gb-floating-tip::before {
   }
 }
 
-/* GB PRINT CONTRACT v2.9 — compact top spacing is safe only after the JS paginator
-   has prepared the closing tail. No-JS has no runtime keep-with-next; its original
-   screen margin must remain or the feedback card and SDG split across A4 sheets. */
-@media print{html[data-gb-print-pagination="ready"] body .gb-accuracy-block{margin-top:3mm!important}html body .gb-accuracy-block{margin-bottom:0;padding:0}html body .gb-accuracy-inner{padding-top:7mm;padding-bottom:7mm}}
+/* GB PRINT CONTRACT v3.0 — the feedback card and final inscription form one
+   terminal unit. Keep the card intact and keep the following SDG block with it;
+   .related-articles is display:none in print, so it is not a printable separator. */
+@media print{
+  html[data-gb-print-pagination="ready"] body .gb-accuracy-block{margin-top:3mm!important}
+  html body .gb-accuracy-block{
+    margin-bottom:0;
+    padding:0;
+    break-inside:avoid-page;
+    page-break-inside:avoid;
+    break-after:avoid-page;
+    page-break-after:avoid;
+  }
+  html body .article-end-sdg-wrap{
+    break-before:avoid-page;
+    page-break-before:avoid;
+  }
+  html body .gb-accuracy-inner{padding-top:7mm;padding-bottom:7mm}
+}
 
 @layer components{@media print{html body .article-end-sdg-wrap{display:block;margin:0;padding:0;break-inside:avoid-page;page-break-inside:avoid}}}
 

@@ -176,6 +176,7 @@
     '.source-card',
     '.author-card',
     '.original-author-card',
+    '.gb-accuracy-block',
     '.gbs2-timeline',
     '.series-map',
     '.series-roadmap',
@@ -190,7 +191,7 @@
     '.devotional-tail',
     '.epilogue'
   ].join(',');
-  var ROLE_CLASS_RE = /(?:^|[\s_-])(timeline|chronology|milestone|roadmap|series-map|series-overview|diagram|callout|flip-card|note-box|info-box|warn-box|quote-box|summary-card|fact-card|source-card|author-card|closing-mark|devotional-tail|epilogue)(?:$|[\s_-])/i;
+  var ROLE_CLASS_RE = /(?:^|[\s_-])(timeline|chronology|milestone|roadmap|series-map|series-overview|diagram|callout|flip-card|note-box|info-box|warn-box|quote-box|summary-card|fact-card|source-card|author-card|accuracy-block|closing-mark|devotional-tail|epilogue)(?:$|[\s_-])/i;
   var CHROME_SELECTOR = '.gbs-rail,.gbs-theme-corner,.mobile-top-bar,.mobile-bottom-bar,.toc-overlay,.gb-floater,.hrail,.gbs2-next,.gbs2-vignette,[aria-hidden="true"],[data-print-policy="exclude"],#npUniversalDemo';
   var TAIL_SELECTOR = '[data-print-tail],.article-end-block,.article-end-sdg-wrap,.article-end-sdg,.closing-mark,.devotional-tail,.epilogue,.astro-author-card,.author-card';
   var STYLE_ID = 'gb-print-pagination-contract';
@@ -504,6 +505,9 @@
       // header carries its kicker, title and intro, and moving the whole
       // header keeps that order intact.
       if (node === previous || previous.contains(node)) continue;
+      // Related reading is screen-visible during beforeprint but display:none in
+      // @media print. It is not printable content between the feedback card and SDG.
+      if (node.closest && node.closest('.related-articles')) continue;
       if (!isVisible(node)) continue;
       var text = String(node.textContent || '').replace(/\s+/g, ' ').trim();
       if (text.length > 0 || (node.matches && node.matches('img,svg,canvas,video,table,figure'))) return true;

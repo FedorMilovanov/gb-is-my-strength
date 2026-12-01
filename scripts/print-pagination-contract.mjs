@@ -84,6 +84,12 @@ function hermHeaderWitness(text, expected) {
  return {pages:pages.length,ordered,missing,failures};
 }
 
+function normalizePdfText(value) {
+  return String(value || '').normalize('NFKC').toLocaleUpperCase('ru-RU')
+    .replace(/[\s\u00ad]+/g, '')
+    .replace(/[^\p{L}\p{N}]/gu, '');
+}
+
 function paperFormatWitness(file, format) {
   const expected = { A4: [210 * 72 / 25.4, 297 * 72 / 25.4], Letter: [612, 792] }[format];
   if (!expected) throw new Error(`Unsupported paper format: ${format}`);
@@ -592,6 +598,10 @@ try {
         };
       });
       const badClosingGroups = closingGroups.filter((group) => group.firstNestedInHeading || group.firstIsLabel || !group.lastIsTail);
+      const accuracyCardPresent = !!scope.querySelector('.gb-accuracy-block');
+      const accuracyTailGroup = closingGroups.some((group) =>
+        /\bgb-accuracy-block\b/.test(group.firstClassName) && group.lastIsTail
+      );
       const publicationTrailing = [
         ...document.querySelectorAll('.gb-accuracy-block, section.related-articles, cite, nav.breadcrumb')
       ].map((node) => ({
@@ -600,7 +610,7 @@ try {
         follower: node.hasAttribute('data-print-terminal-follower'),
         masked: terminalMasked(node)
       }));
-      return { runtime, atomic, keepers, printBranding, progressChrome, flipCards, publicationTrailing, closingGroups, badClosingGroups };
+      return { runtime, atomic, keepers, printBranding, progressChrome, flipCards, publicationTrailing, closingGroups, badClosingGroups, accuracyCardPresent, accuracyTailGroup };
     }, { routeIndex, tailSelector: TAIL_SELECTOR_FOR_AUDIT });
 
     if (setup.error) {
@@ -615,6 +625,9 @@ try {
     const badKeep = setup.keepers.filter((item) => !String(item.breakAfter).includes('avoid'));
     if (badKeep.length) report.failures.push(`${id}: keep-with-next computed style is not avoid-page: ${JSON.stringify(badKeep.slice(0, 4))}`);
     if (setup.badClosingGroups?.length) report.failures.push(`${id}: closing group paired with a label or a heading wrapper: ${JSON.stringify(setup.badClosingGroups.slice(0, 4))}`);
+    if (id === 'single-article' && setup.accuracyCardPresent && !setup.accuracyTailGroup) {
+      report.failures.push(`${id}: feedback card was not paired with the terminal SDG block`);
+    }
     const brandingContent = String(setup.printBranding?.content || '');
     if (!brandingContent.includes('ГОСПОДЬ БОГ') || setup.printBranding?.display === 'none' || setup.printBranding?.position !== 'static') {
       report.failures.push(`${id}: legitimate print branding was lost: ${JSON.stringify(setup.printBranding)}`);
@@ -862,7 +875,23 @@ try {
         await page.pdf({ path: pdf, format, printBackground: true, preferCSSPageSize: true });
         execFileSync('pdftotext', ['-layout', pdf, txt]);
         const paper = paperFormatWitness(pdf, format);
-        const header = hermHeaderWitness(await readFile(txt, 'utf8'), HERM_HEADER_EXPECTED);
+        const pdfText = await readFile(txt, 'utf8');
+        const header = hermHeaderWitness(pdfText, HERM_HEADER_EXPECTED);
+        const pdfPages = pdfText.split('\f');
+        while (pdfPages.length && !pdfPages[pdfPages.length - 1].trim()) pdfPages.pop();
+        const finalPageText = pdfPages.at(-1) || '';
+        const normalizedFinalPage = normalizePdfText(finalPageText);
+        const requiredTerminalLabels = [
+          'Нашли неточность?',
+          'Богословскую или техническую',
+          'Email',
+          'Telegram',
+          'Soli Deo Gloria'
+        ];
+        const missingTerminalLabels = requiredTerminalLabels.filter((label) =>
+          !normalizedFinalPage.includes(normalizePdfText(label))
+        );
+        const terminalGroupTogether = missingTerminalLabels.length === 0;
         const runtime = javaScriptEnabled ? await page.evaluate(() => window.__gbPaperFormatWitness) : null;
         // Native beforeprint can precede the print-media viewport. Its A4
         // fallback is intentional: changing geometry after page counting can
@@ -882,9 +911,15 @@ try {
         await page.waitForFunction(() => !matchMedia('print').matches
           && !document.querySelector('[data-gb-print-monolith]')
           && !document.documentElement.hasAttribute('data-gb-print-geometry-ready'));
-        report.paperFormats.push({ name, paper, header, runtime, runtimeOk, pdf: 'paper-formats/' + name + '.pdf' });
+        report.paperFormats.push({
+          name, paper, header, runtime, runtimeOk, terminalGroupTogether,
+          missingTerminalLabels, finalPage: pdfPages.length,
+          pdf: 'paper-formats/' + name + '.pdf'
+        });
         if (paper.failures.length || header.failures.length || !runtimeOk)
           report.failures.push(`${name}: physical format/header/runtime witness failed`);
+        if (!terminalGroupTogether)
+          report.failures.push(`${name}: final page does not contain the complete feedback card and terminal SDG block; missing: ${missingTerminalLabels.join(', ')}`);
       } catch (error) {
         report.failures.push(`${name}: ${String(error)}`);
       } finally {
