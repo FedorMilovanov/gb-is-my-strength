@@ -1306,12 +1306,10 @@ html:not(.dark) .gtip.gb-floating-tip::before {
   }
 }
 
-/* GB PRINT CONTRACT v2.8 — the accuracy card pays its air inside the sheet.
-   Its screen margin-top (56px, shipped !important) crossed the page boundary
-   and pushed a fitting closing block onto the next sheet. 3mm balances both
-   papers: at 0 the closing line tears off the signature on
-   /kogda-uhodit-kogda-ostavatsya/, at 4mm the US-Letter orphan returns. */
-@media print{html body .gb-accuracy-block{margin-top:3mm!important;margin-bottom:0;padding:0}html body .gb-accuracy-inner{padding-top:7mm;padding-bottom:7mm}}
+/* GB PRINT CONTRACT v2.9 — compact top spacing is safe only after the JS paginator
+   has prepared the closing tail. No-JS has no runtime keep-with-next; its original
+   screen margin must remain or the feedback card and SDG split across A4 sheets. */
+@media print{html[data-gb-print-pagination="ready"] body .gb-accuracy-block{margin-top:3mm!important}html body .gb-accuracy-block{margin-bottom:0;padding:0}html body .gb-accuracy-inner{padding-top:7mm;padding-bottom:7mm}}
 
 @layer components{@media print{html body .article-end-sdg-wrap{display:block;margin:0;padding:0;break-inside:avoid-page;page-break-inside:avoid}}}
 
