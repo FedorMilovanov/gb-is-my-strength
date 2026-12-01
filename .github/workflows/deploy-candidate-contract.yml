@@ -39,7 +39,9 @@ env:
 jobs:
   production-like-candidate:
     name: Build and audit production-like candidate
-    runs-on: ubuntu-latest
+    # Match the canonical Pages release runner; ubuntu-latest/resolute previously
+    # exhausted the full 55-minute gate while installing WebKit/Firefox.
+    runs-on: ubuntu-24.04
     timeout-minutes: 55
 
     steps:
