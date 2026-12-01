@@ -277,11 +277,11 @@ jobs:
         run: |
           mkdir -p reports/visual-parity/home-refutations-box-model
           {
-            printf 'SOURCE_SHA=%s\\n' "$GITHUB_SHA"
-            printf 'RUN_ID=%s\\n' "$GITHUB_RUN_ID"
-            printf 'RUN_ATTEMPT=%s\\n' "$GITHUB_RUN_ATTEMPT"
-            printf 'RUNNER_OS=%s\\n' "$RUNNER_OS"
-            printf 'RUNNER_ARCH=%s\\n' "$RUNNER_ARCH"
+            printf 'SOURCE_SHA=%s\n' "$GITHUB_SHA"
+            printf 'RUN_ID=%s\n' "$GITHUB_RUN_ID"
+            printf 'RUN_ATTEMPT=%s\n' "$GITHUB_RUN_ATTEMPT"
+            printf 'RUNNER_OS=%s\n' "$RUNNER_OS"
+            printf 'RUNNER_ARCH=%s\n' "$RUNNER_ARCH"
           } > reports/visual-parity/home-refutations-box-model/run-context.txt
 
       - name: Verify Home Refutations computed box model
