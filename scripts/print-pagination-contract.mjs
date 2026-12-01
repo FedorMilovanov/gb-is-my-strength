@@ -37,6 +37,7 @@ const BASE_ROUTES = [
   ['single-article', '/articles/hermenevticheskaya-otsenka-hristotsentrichnoy-germenevtiki/']
 ];
 const PAGINATION_ROUTE_URLS = new Set(BASE_ROUTES.map(([, url]) => url));
+const TAIL_SELECTOR_FOR_AUDIT = '[data-print-tail],.article-end-block,.article-end-sdg-wrap,.article-end-sdg,.closing-mark,.devotional-tail,.epilogue,.astro-author-card,.author-card';
 const GILL_ATLAS_ROUTE_URLS = ['dzhon-gill-istoricheskiy-kontekst','dzhon-gill-chast-1-chelovek','dzhon-gill-chast-2-uchenyi','dzhon-gill-chast-4-ekzeget','dzhon-gill-chast-3-nasledie','dzhon-gill-spravochnik'].map(slug => `/articles/${slug}/`);
 
 // HERM-PAPER-CHROME: clean physical PDF witness independent of marker pagination.
@@ -81,6 +82,12 @@ function hermHeaderWitness(text, expected) {
  failures.push(...missing.map(key=>'missing-front-content:'+key));
  if(!norm(expected.end)||!norm(text).includes(norm(expected.end)))failures.push('missing-end');
  return {pages:pages.length,ordered,missing,failures};
+}
+
+function normalizePdfText(value) {
+  return String(value || '').normalize('NFKC').toLocaleUpperCase('ru-RU')
+    .replace(/[\s\u00ad]+/g, '')
+    .replace(/[^\p{L}\p{N}]/gu, '');
 }
 
 function paperFormatWitness(file, format) {
@@ -357,7 +364,7 @@ try {
     }
     await page.waitForTimeout(120);
 
-    const setup = await page.evaluate((routeIndex) => {
+    const setup = await page.evaluate(({ routeIndex, tailSelector }) => {
       const api = window.GBPrintPagination;
       if (!api || api.version !== 1) return { error: 'GBPrintPagination v1 missing' };
       const runtime = api.prepare();
@@ -573,6 +580,28 @@ try {
         }
         return false;
       }
+      // A closing group pairs the last flow block with the authored tail
+      // (Soli Deo Gloria, author card). The previous sibling must be a real
+      // flow block and must not be nested in a heading: otherwise the group is
+      // built inside <header class="atlas-head"> and prints the closing mark
+      // ABOVE the block it is supposed to follow (Gill atlas, 6/6 routes).
+      const closingGroups = [...scope.querySelectorAll('.gb-print-closing-group')].map((group) => {
+        const first = group.firstElementChild;
+        const last = group.lastElementChild;
+        return {
+          parent: group.parentElement ? group.parentElement.tagName.toLowerCase() + '.' + String(group.parentElement.className || '').split(/\s+/).filter(Boolean).slice(0, 2).join('.') : null,
+          firstTag: first ? first.tagName.toLowerCase() : null,
+          firstClassName: first && typeof first.className === 'string' ? first.className.slice(0, 100) : '',
+          firstNestedInHeading: !!(first && first.closest('header,figcaption,summary,h1,h2,h3,h4,h5,h6')),
+          firstIsLabel: !!(first && first.getAttribute('data-print-keep-next') === '1') || /kicker|label|eyebrow|overline|dateline/i.test(first && typeof first.className === 'string' ? first.className : ''),
+          lastIsTail: !!(last && last.matches(tailSelector)),
+        };
+      });
+      const badClosingGroups = closingGroups.filter((group) => group.firstNestedInHeading || group.firstIsLabel || !group.lastIsTail);
+      const accuracyCardPresent = !!scope.querySelector('.gb-accuracy-block');
+      const accuracyTailGroup = closingGroups.some((group) =>
+        /\bgb-accuracy-block\b/.test(group.firstClassName) && group.lastIsTail
+      );
       const publicationTrailing = [
         ...document.querySelectorAll('.gb-accuracy-block, section.related-articles, cite, nav.breadcrumb')
       ].map((node) => ({
@@ -581,8 +610,8 @@ try {
         follower: node.hasAttribute('data-print-terminal-follower'),
         masked: terminalMasked(node)
       }));
-      return { runtime, atomic, keepers, printBranding, progressChrome, flipCards, publicationTrailing };
-    }, routeIndex);
+      return { runtime, atomic, keepers, printBranding, progressChrome, flipCards, publicationTrailing, closingGroups, badClosingGroups, accuracyCardPresent, accuracyTailGroup };
+    }, { routeIndex, tailSelector: TAIL_SELECTOR_FOR_AUDIT });
 
     if (setup.error) {
       report.failures.push(`${id}: ${setup.error}`);
@@ -595,6 +624,10 @@ try {
     if (badComputed.length) report.failures.push(`${id}: atomic computed style is not avoid-page: ${JSON.stringify(badComputed.slice(0, 4))}`);
     const badKeep = setup.keepers.filter((item) => !String(item.breakAfter).includes('avoid'));
     if (badKeep.length) report.failures.push(`${id}: keep-with-next computed style is not avoid-page: ${JSON.stringify(badKeep.slice(0, 4))}`);
+    if (setup.badClosingGroups?.length) report.failures.push(`${id}: closing group paired with a label or a heading wrapper: ${JSON.stringify(setup.badClosingGroups.slice(0, 4))}`);
+    if (id === 'single-article' && setup.accuracyCardPresent && !setup.accuracyTailGroup) {
+      report.failures.push(`${id}: feedback card was not paired with the terminal SDG block`);
+    }
     const brandingContent = String(setup.printBranding?.content || '');
     if (!brandingContent.includes('ГОСПОДЬ БОГ') || setup.printBranding?.display === 'none' || setup.printBranding?.position !== 'static') {
       report.failures.push(`${id}: legitimate print branding was lost: ${JSON.stringify(setup.printBranding)}`);
@@ -842,7 +875,23 @@ try {
         await page.pdf({ path: pdf, format, printBackground: true, preferCSSPageSize: true });
         execFileSync('pdftotext', ['-layout', pdf, txt]);
         const paper = paperFormatWitness(pdf, format);
-        const header = hermHeaderWitness(await readFile(txt, 'utf8'), HERM_HEADER_EXPECTED);
+        const pdfText = await readFile(txt, 'utf8');
+        const header = hermHeaderWitness(pdfText, HERM_HEADER_EXPECTED);
+        const pdfPages = pdfText.split('\f');
+        while (pdfPages.length && !pdfPages[pdfPages.length - 1].trim()) pdfPages.pop();
+        const finalPageText = pdfPages.at(-1) || '';
+        const normalizedFinalPage = normalizePdfText(finalPageText);
+        const requiredTerminalLabels = [
+          'Нашли неточность?',
+          'Богословскую или техническую',
+          'Email',
+          'Telegram',
+          'Soli Deo Gloria'
+        ];
+        const missingTerminalLabels = requiredTerminalLabels.filter((label) =>
+          !normalizedFinalPage.includes(normalizePdfText(label))
+        );
+        const terminalGroupTogether = missingTerminalLabels.length === 0;
         const runtime = javaScriptEnabled ? await page.evaluate(() => window.__gbPaperFormatWitness) : null;
         // Native beforeprint can precede the print-media viewport. Its A4
         // fallback is intentional: changing geometry after page counting can
@@ -862,9 +911,15 @@ try {
         await page.waitForFunction(() => !matchMedia('print').matches
           && !document.querySelector('[data-gb-print-monolith]')
           && !document.documentElement.hasAttribute('data-gb-print-geometry-ready'));
-        report.paperFormats.push({ name, paper, header, runtime, runtimeOk, pdf: 'paper-formats/' + name + '.pdf' });
+        report.paperFormats.push({
+          name, paper, header, runtime, runtimeOk, terminalGroupTogether,
+          missingTerminalLabels, finalPage: pdfPages.length,
+          pdf: 'paper-formats/' + name + '.pdf'
+        });
         if (paper.failures.length || header.failures.length || !runtimeOk)
           report.failures.push(`${name}: physical format/header/runtime witness failed`);
+        if (!terminalGroupTogether)
+          report.failures.push(`${name}: final page does not contain the complete feedback card and terminal SDG block; missing: ${missingTerminalLabels.join(', ')}`);
       } catch (error) {
         report.failures.push(`${name}: ${String(error)}`);
       } finally {
