@@ -2670,7 +2670,9 @@ try {
             const title = next?.querySelector('a').cloneNode(true);
             title?.querySelectorAll('[aria-hidden]').forEach((element) => element.remove());
             const normalize = (element) => element.textContent.replace(/\s+/gu, ' ').trim();
+            const journalFooter = document.querySelector('.journal-landing + .journal-footer');
             return { heading: normalize(document.querySelector('h1')),
+              journalFooterText: journalFooter ? normalize(journalFooter) : null,
               sourceTitles: [...document.querySelectorAll('.bibliography-item h3')].map(normalize),
               // Every historical evidence boundary is reader-facing text, not
               // disclosure chrome. Require it in the real PDF, even when the
