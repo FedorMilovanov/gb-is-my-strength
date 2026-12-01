@@ -139,6 +139,20 @@ Do not start this POC while the current D9 repair is active. Once the owner has 
 4. One 100–150 page monograph with table of contents, notes, cross-references, bibliography and index.
 5. The known terminal-card witness from the D9 repair, retained as a regression fixture.
 
+### Scripture-specific coverage (reused Wave 3 source; not counted as a new reference)
+
+Do not choose a random Bible excerpt and call it representative. Scribe's public Bible QC checklist recommends a coverage sample spanning Genesis 1, Exodus 20, Ezra 4, Psalms 1–5, Daniel 4, Matthew 1–5, Galatians 2 and Revelation 7. Use this as a test-design reference, not as a normative standard or proof that any engine supports the required layout.
+
+The same checklist identifies the following failure classes for the corpus and visual review:
+- Main text plus optional matter: translator notes, cross-references, study notes, book/section introductions, preface, concordance, reading calendar and maps.
+- Footnote sigla, duplicate footnotes on a page, cross-reference grouping and overflow/runover treatment.
+- Poetry: tertiary indents, verse-number and sigla alignment, hyphenation policy and special treatment of Selah.
+- Hebrew words in Psalm headings, running heads, chapter starts/ends, one-chapter books and two-column page balance.
+- Special characters, combining Unicode, font requirements, hanging elements and typography tolerances.
+- Final text-integrity comparison against the authoritative Bible database, in addition to proofreading and ordinary typeset QA.
+
+For a physical-print sample, review selected pages at 100% and check the actual paper stock/bleed-through with the printer's sample. Preserve the source text/database and the exact generated PDF so visual corrections cannot silently alter Scripture content.
+
 Start with the scripture-native pair **PTXprint vs Publishing Assistant** on the same USFM input, because both are designed for scripture production. Use SILE only if a documented grid/apparatus requirement is not met; use Tectonic as a reproducibility baseline, and ConTeXt only if the first comparisons expose a concrete need. Compare against a human-produced Affinity Publisher sample where useful. Do not run every product at once.
 
 ### Required measurements
@@ -306,4 +320,5 @@ No tool passes because it produced a PDF, returned HTTP 200, emitted tags, or re
 
 - PTXprint's product page describes a free Scripture-publication workflow from Paratext USFM or DBL, while its feature page documents diglots, footnotes, cross-references, interlinear output, RTL/TTB flows, Graphite, PDF/X-1a:2003 and archived configurations: [PTXprint features](https://software.sil.org/ptxprint/features/). The 3.1 release notes also describe Archive output as PDF 2.0 / PDF/A-4 and PDF/X-6, but the reviewed pages do not claim PDF/UA: [release notes](https://raw.githubusercontent.com/sillsdev/ptx2pdf/master/docs/inno-docs/ReleaseNotes.txt).
 - PTXprint's own comparison says it is standalone and faster for iterative scripture layout, while Publishing Assistant's InDesign workflow has a higher manual refinement ceiling but requires an Adobe Creative Cloud subscription and specialist training: [PTXprint vs Publishing Assistant](https://software.sil.org/ptxprint/differences/). The release notes identify 3.1.11 on 27 November 2026, while the currently rendered download listing still shows 3.1.10 for Windows/macOS and older Linux packages; pin an actual installer only after reconciling this discrepancy: [downloads](https://software.sil.org/ptxprint/download/).
+- Scribe's Bible QC checklist is a process benchmark, not a renderer. It recommends representative sample chapters (Genesis 1, Exodus 20, Ezra 4, Psalms 1–5, Daniel 4, Matthew 1–5, Galatians 2 and Revelation 7), checks note/cross-reference/poetry/running-head/page-placement edge cases, and explicitly calls for text-integrity comparison against the Bible database after typesetting: [Bible QC checklist](https://www.scribenet.com/wfdw/docs/quality-control-checklists/bible-qc.html). This source was already present in the Wave 3 research comments and is reused here for test design, not counted among Wave 4's 106 new references.
 **Final decision:** keep the live Reader Print engine unchanged. The first future scripture-production POC should compare PTXprint and Publishing Assistant on the same rights-cleared USFM source. SILE remains the custom-engine fallback; Tectonic is a reproducibility baseline, not the first tool to integrate. Support the separate monograph/research lane with source-page provenance (IIIF/Gallica), specialist OCR for historical sources (ABBYY/Kraken/eScriptorium/OCR-D), font QA (FontBakery/SIL), and independent PDF extraction/validation. Commercial prepress tools remain a distinct future lane, not a fix for D9.
