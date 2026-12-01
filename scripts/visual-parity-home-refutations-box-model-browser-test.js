@@ -119,12 +119,26 @@ async function inspectViewport(browser, origin, viewport) {
   // three visible image requests to reach a terminal state (load OR error), not
   // an arbitrary 250ms delay. The later naturalWidth assertion still fails closed
   // for a missing or undecodable asset and now reports its selected source.
-  await page.waitForFunction(() => {
-    const images = Array.from(document.querySelectorAll(
-      '#publikacii .h-mobile-lab-shelf .h-featured-series .h-featured-img-wrap img'
-    ));
-    return images.every((image) => image.complete);
-  }, null, { timeout: 15000 });
+  try {
+    await page.waitForFunction(() => {
+      const images = Array.from(document.querySelectorAll(
+        '#publikacii .h-mobile-lab-shelf .h-featured-series .h-featured-img-wrap img'
+      ));
+      return images.every((image) => image.complete);
+    }, null, { timeout: 15000 });
+  } catch (error) {
+    const imageDiagnostics = await futureSeriesImages.evaluateAll((images) => images.map((image) => ({
+      src: image.getAttribute('src') || '',
+      currentSrc: image.currentSrc || '',
+      loading: image.loading || '',
+      complete: Boolean(image.complete),
+      naturalWidth: image.naturalWidth || 0,
+      naturalHeight: image.naturalHeight || 0,
+    })));
+    const screenshot = path.join(REPORT_DIR, `${viewport.name}-image-load-timeout.png`);
+    await page.screenshot({ path: screenshot, fullPage: true });
+    throw new Error(`${viewport.name}: future-series image completion timeout: ${JSON.stringify(imageDiagnostics)}; ${String(error)}`);
+  }
 
   const cards = await page.locator('#razbor .h-refutation-card').evaluateAll((elements) => elements.map((card) => {
     const shell = card.closest('.h-refutation-shell');
