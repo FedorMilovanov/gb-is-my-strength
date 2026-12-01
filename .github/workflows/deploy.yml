@@ -272,12 +272,24 @@ jobs:
           if-no-files-found: error
           retention-days: 30
 
+      - name: Initialize Home Refutations evidence
+        id: home_refutations_evidence
+        run: |
+          mkdir -p reports/visual-parity/home-refutations-box-model
+          {
+            printf 'SOURCE_SHA=%s\\n' "$GITHUB_SHA"
+            printf 'RUN_ID=%s\\n' "$GITHUB_RUN_ID"
+            printf 'RUN_ATTEMPT=%s\\n' "$GITHUB_RUN_ATTEMPT"
+            printf 'RUNNER_OS=%s\\n' "$RUNNER_OS"
+            printf 'RUNNER_ARCH=%s\\n' "$RUNNER_ARCH"
+          } > reports/visual-parity/home-refutations-box-model/run-context.txt
+
       - name: Verify Home Refutations computed box model
         id: home_refutations
         run: node scripts/visual-parity-home-refutations-box-model-browser-test.js
 
       - name: Upload Home Refutations box-model evidence
-        if: ${{ always() && (steps.home_refutations.outcome == 'success' || steps.home_refutations.outcome == 'failure') }}
+        if: ${{ always() && steps.home_refutations_evidence.outcome == 'success' }}
         uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a # v7.0.1
         with:
           name: home-refutations-box-model-${{ github.run_id }}-${{ github.run_attempt }}
