@@ -24,6 +24,7 @@ PAPER_POINTS = {"A4": (595.28, 841.89), "Letter": (612, 792)}
 # its committed word total; see data/journal-print-word-floor.json for the numbers
 # and their provenance. The floor is authored, not derived from the run under test.
 WORD_FLOOR_SHARE = 0.985
+JOURNAL_MIN_LAST_PAGE_WORDS = 30
 
 
 def resolve(value):
@@ -192,6 +193,10 @@ def analyze(capture, baseline=None):
                     failures.append(field)
             if case["kind"] != "journal" and not result["sourceTitles"]:
                 failures.append("missing bibliography")
+            if case["kind"] == "journal" and result["lastPageWords"] < JOURNAL_MIN_LAST_PAGE_WORDS:
+                failures.append(
+                    f"near-empty final Journal landing sheet ({result['lastPageWords']} words)"
+                )
             if case["kind"] == "history":
                 if result["sourceBoundaries"] != result["sourceTitles"] or not result["sourceBoundaries"]:
                     failures.append("missing historical source-boundary witness")
