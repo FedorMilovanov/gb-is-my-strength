@@ -144,7 +144,7 @@ No tool passes because it produced a PDF, returned HTTP 200, emitted tags, or re
 5. Consider Vale + textlint for editorial CI only after a project-specific rule set is written and false-positive rates are measured. LanguageTool stays advisory.
 6. No source migration, new production dependency, cloud OCR upload, font replacement, renderer switch or merge is authorized by this research note.
 
-## 6. Reference library — 95 additional sources
+## 6. Reference library — 96 additional sources
 
 ### A. Typesetting systems and structured book source
 1. [SILE — what it is](https://sile-typesetter.org/what-is-sile/)
