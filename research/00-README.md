@@ -13,6 +13,7 @@ generated during Refactoring 6.0 analysis.
 | ARTICLE_WORD_COUNT_V3.sh | Python-based word count script |
 | PDF_PUBLISHING_QUALITY_ENGINEERING_WAVE4_2026-12-01.md | PDF publishing, book typesetting, OCR, provenance, typography and prepress research (106 additional references; includes scripture-native PTXprint evaluation) |
 | PDF_PUBLISHING_QUALITY_ENGINEERING_WAVE5_2026-12-01.md | PDF publishing wave 5: 70 new references across PDF/UA, USFM/Scripture Burrito, IIIF, OCR/HTR, preservation and multilingual font QA |
+| PDF_PUBLISHING_QUALITY_ENGINEERING_WAVE6_2026-12-02.md | PDF publishing wave 6: 75 new references across digital preservation, EPUB, CSS typography, TEI, textual collation and biblical source datasets |
 
 ## Note
 These are research/diagnostic files. Do not delete without review.
