@@ -144,6 +144,7 @@ def inspect(case):
         # Chromium rounds paper dimensions to device pixels (less than 1.1pt).
         "paperSizeCorrect": bool(sizes) and all(abs(size[i] - expected_size[i]) < 1.1 for size in sizes for i in (0, 1)),
         "allPagesHaveText": bool(texts) and all(text.strip() for text in texts),
+        "journalFooterOnLastPage": bool(dom.get("journalFooterText")) and normalize(dom["journalFooterText"], fold=True) in (folded[-1] if folded else ""),
         "headingFirstPage": bool(folded) and normalize(dom["heading"], fold=True) in folded[0],
         "sourceTitles": len(dom["sourceTitles"]),
         "missingSourceTitles": [title for title in dom["sourceTitles"] if normalize(title, fold=True) not in all_text],
@@ -193,10 +194,13 @@ def analyze(capture, baseline=None):
                     failures.append(field)
             if case["kind"] != "journal" and not result["sourceTitles"]:
                 failures.append("missing bibliography")
-            if case["kind"] == "journal" and result["lastPageWords"] < JOURNAL_MIN_LAST_PAGE_WORDS:
-                failures.append(
-                    f"near-empty final Journal landing sheet ({result['lastPageWords']} words)"
-                )
+            if case["kind"] == "journal":
+                if not result["journalFooterOnLastPage"]:
+                    failures.append("Journal landing footer missing from final paper sheet")
+                if result["lastPageWords"] < JOURNAL_MIN_LAST_PAGE_WORDS:
+                    failures.append(
+                        f"near-empty final Journal landing sheet ({result['lastPageWords']} words)"
+                    )
             if case["kind"] == "history":
                 if result["sourceBoundaries"] != result["sourceTitles"] or not result["sourceBoundaries"]:
                     failures.append("missing historical source-boundary witness")
