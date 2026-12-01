@@ -1310,9 +1310,17 @@ html:not(.dark) .gtip.gb-floating-tip::before {
     letter-spacing: .08em !important;
   }
 
-  /* Print-only air must not be paid at a page boundary. */
+  /* Print-only air must not be paid at a page boundary. The 32-56px screen
+     top margin pushed the closing block onto its own sheet on US Letter
+     (measured: /hermenevticheskaya-otsenka-.../ 35 -> 34 pages), because the
+     margin travelled with the block instead of being absorbed at the break.
+     3mm is the balance point: 0 also fixes Letter but tears the closing line
+     away from its signature on /kogda-uhodit-kogda-ostavatsya/ (2 -> 1 lines
+     on the last sheet); 4mm brings the Letter orphan back. */
   html body .gb-accuracy-block {
+    margin-top: 3mm !important;
     margin-bottom: 0 !important;
+    padding-top: 0 !important;
     padding-bottom: 0 !important;
   }
 
