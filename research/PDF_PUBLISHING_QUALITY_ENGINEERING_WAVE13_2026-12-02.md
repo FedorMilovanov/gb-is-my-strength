@@ -119,6 +119,12 @@ The current main branch already has strong, separate print-quality controls:
 
 These machine checks do **not** certify artistic quality, optical balance, every glyph shape or a physical printer's output. Therefore any real new printed component must also receive human review of page contact sheets and representative full-resolution pages.
 
+### Two precise safeguards before any original-language PDF expansion
+
+- The current font registry declares local Noto Sans/Serif Greek and Hebrew faces. The repository font manifest is explicitly `offline-pinned`; its 2026-07-25 source audit marks Noto Sans Greek/Hebrew as `verified-match`, while Noto Serif Greek and Noto Serif Hebrew 400/500 are marked `upstream-drift`. This is **not evidence of broken local rendering**: it means the tracked local assets differ from the observed upstream files. Keep the local assets pinned; do not refresh fonts automatically. Re-audit and visually approve any deliberate font refresh.
+- The current PDF text-hash path applies NFKC and removes whitespace/soft hyphens before comparison. That is useful for layout-insensitive content verification, but it is not a strict proof that every original Greek/Hebrew code point, accent sequence or diplomatic distinction survived unchanged. If original-language text is added, introduce a **parallel** source-fidelity fixture (raw or explicitly NFC code-point sequence, according to the source policy) plus a visual PDF page check. Do not replace the existing Russian-text normalization or modify the PDF output just to satisfy the new test.
+
+
 ### Non-negotiable visual acceptance gate for future additions
 
 - no change to global type scale, font families, margins, line-height, paper geometry, columns, header/footer or colour palette unless a separate owner-approved design task requires it;
