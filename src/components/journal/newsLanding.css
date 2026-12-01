@@ -67,7 +67,7 @@
 }
 @media print {
   /* Keep the landing footer with the final content sheet on Letter paper. */
-  .journal-edition .journal-landing { padding-bottom: 0; }
+  .journal-edition .journal-landing { padding-block-end: 0; }
   .journal-edition .journal-landing .journal-hero { display: block; padding: 0 0 14pt; }
   .journal-edition .journal-landing .journal-hero h1 { font-size: 38pt; margin: 0 0 8pt; }
   .journal-edition .journal-landing .journal-featured { display: block; padding: 12pt 0; }
