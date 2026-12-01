@@ -8,7 +8,29 @@ This wave deliberately stays separate from PR #2408 (D9 Reader Print). Earlier r
 
 ## 1. Executive findings
 
-### 1.1 SILE — strongest new specialist typesetting experiment for Bible-like grid layouts
+### 1.1 PTXprint — strongest ready-made scripture-publication candidate
+
+PTXprint is the strongest off-the-shelf scripture-native candidate found in this wave. SIL documents it as a free, MIT-licensed publication tool that reads Paratext USFM files or Digital Bible Library (DBL) bundles and produces Scripture PDFs. It is not a general HTML/CSS renderer and is not a replacement for the live Reader Print path.
+
+**Why it is unusually relevant:**
+- Page sizes, margins, columns, fonts, spacing, footnotes, cross-references, glossary markup and illustrations.
+- Diglot and polyglot output, including chapter/verse alignment; interlinear word-for-word output from Paratext data.
+- Single- and two-column layouts, mixed column layouts across books, flexible book order, TOC, glossary/index/front matter, marginal verses and thumb tabs.
+- Left-to-right, right-to-left and top-to-bottom text flows; Graphite font support, Unicode-script digits, font fallback and custom XeTeX code.
+- Configuration sharing and job archives designed to reproduce the same output later.
+- Russian is listed among the localized interface languages; this is UI localization, not a substitute for testing Russian/Greek/Hebrew document content.
+
+**Version and output-profile caveats:**
+- The PTXprint release notes list version 3.1.11 dated 27 November 2026. However, the directly opened download page still displays Windows/macOS 3.1.10 dated 24 November and Linux packages at 3.0.17 dated 27 March. The download listing and release notes are temporarily inconsistent; verify the actual installer asset before pinning a version.
+- Version 3.1's Automatic Page Filler is explicitly experimental. Treat it as an optional assistive feature, not a deterministic pagination guarantee.
+- The feature page documents PDF/X-1a:2003 output; the 3.1 release notes separately describe Archive output as PDF 2.0 conforming to PDF/A-4 and PDF/X-6. These are output-profile claims that require independent validation on generated files.
+- The reviewed PTXprint pages document print/archive profiles but do not claim PDF/UA output. Do not infer tagged-PDF accessibility from PDF/A or PDF/X conformance.
+
+**PTXprint versus Publishing Assistant:** both are purpose-built for scripture publications. PTXprint is standalone, faster for iterative layout trials and does not require commercial desktop software. Publishing Assistant uses InDesign, offers direct visual interaction and a higher ceiling for manual final refinement, but requires an Adobe Creative Cloud subscription and more specialist training; its initial typesetting cycle is slower.
+
+**Decision:** after D9 is accepted, run PTXprint and Publishing Assistant against the same small, rights-cleared USFM corpus. Keep SILE as the custom-engine option if bespoke grid/apparatus requirements exceed both; keep Tectonic as a reproducibility/TeX baseline. Do not migrate website article content into USFM or add PTXprint to the production site as part of this POC.
+
+### 1.2 SILE — strongest custom-engine experiment for bespoke Bible-grid layouts
 
 SILE is not a word processor or a browser renderer. It is a programmable typesetting system that evaluates paragraph and page breaks globally, exposes a Lua extension model, and can transform structured XML input into PDF. Its own documentation explicitly calls out grid typesetting as a requirement for Bible production and explains how a short extension package can implement it.
 
@@ -16,9 +38,9 @@ SILE is not a word processor or a browser renderer. It is a programmable typeset
 
 **Limitations:** SILE has a smaller package ecosystem than TeX/LaTeX and requires specialist engineering. It is not a drop-in renderer for arbitrary existing HTML/CSS and must not replace the live Reader Print path.
 
-**Decision:** first candidate for a small, isolated scripture-book typography POC after D9 is closed; do not start implementation now.
+**Decision:** keep SILE as the custom-engine fallback if PTXprint and Publishing Assistant cannot satisfy a proven requirement. Do not start implementation before D9 is closed.
 
-### 1.2 Tectonic / LuaTeX / ConTeXt — reproducible and high-control book production
+### 1.3 Tectonic / LuaTeX / ConTeXt — reproducible and high-control book production
 
 - **Tectonic 0.17.0** is a self-contained XeTeX/TeXLive engine, downloads its bundle dependencies, uses Unicode/OpenType fonts and can run non-interactively in CI. Its bundle model is useful for reproducible builds.
 - **LuaTeX** exposes a programmable engine with modern Unicode and directionality support; its manual warns that the binary is the definitive behaviour contract, so pin the engine and matching manual.
@@ -26,15 +48,15 @@ SILE is not a word processor or a browser renderer. It is a programmable typeset
 
 **Critical negative finding:** CTAN currently marks both the KOMA-Script bundle (including scrbook) and the Memoir class as **Tagged PDF – incompatible**. They may still be useful for visual book composition, but they must not be treated as accessible-PDF candidates unless a separate tagging path is proven against the target PDF/UA profile. This is a concrete compatibility warning, not a theoretical concern. [KOMA-Script CTAN record](https://ctan.org/pkg/koma-script) · [scrbook CTAN record](https://ctan.org/pkg/scrbook) · [Memoir CTAN record](https://ctan.org/pkg/memoir).
 
-**Decision:** benchmark SILE and Tectonic on the same structured source before considering ConTeXt. Do not select any of them based on sample screenshots alone; compare actual page breaks, text extraction, font coverage and tagged-PDF capability.
+**Decision:** use Tectonic as a second implementation baseline only if the scripture-native PTXprint/Publishing Assistant comparison exposes a real requirement gap. Benchmark on the same structured source before considering ConTeXt. Do not select any engine from screenshots alone; compare actual page breaks, text extraction, font coverage and tagged-PDF capability.
 
-### 1.3 Affinity Publisher — useful premium desktop book-production workflow
+### 1.4 Affinity Publisher — useful premium desktop book-production workflow
 
 Affinity's Books panel manages chapters as one publication, synchronizes master pages/styles/palettes, updates page/list/note numbering, checks chapter preflight status and exports a single PDF. Its preflight can run live or on demand.
 
 **Why it matters:** it is a practical reference for human-led final book assembly and preflight, not a headless website renderer or automated PDF service.
 
-### 1.4 callas / Enfocus / Kodak / Adobe — premium prepress QA, not PDF/UA certification
+### 1.5 callas / Enfocus / Kodak / Adobe — premium prepress QA, not PDF/UA certification
 
 - callas pdfToolbox provides Desktop, Server, CLI, SDK and API integration paths for PDF analysis, correction, conversion and preflight.
 - Enfocus PitStop Server exposes CLI documentation, Action and Global Changes manuals, preflight checks and report templates.
@@ -43,7 +65,7 @@ Affinity's Books panel manages chapters as one publication, synchronizes master 
 
 **Decision:** these are serious candidates only for a separately approved print-on-demand / commercial prepress lane. They do not prove semantic reading order, meaningful alt text or PDF/UA conformance, and they are unnecessary for ordinary browser Print.
 
-### 1.5 OCR: separate high-throughput recognition from scholarly transcription
+### 1.6 OCR: separate high-throughput recognition from scholarly transcription
 
 **ABBYY FineReader PDF 16** is a strong commercial baseline for printed historical documents and broad language coverage. Its specification lists 198 recognition languages (53 with dictionary support), while a separate support-language page lists 201 and explicitly warns that counts may vary by product version. The language list includes Greek, Hebrew, Russian, Russian old spelling and Russian with stress marks. The product specification also lists PDF/UA and multiple PDF/A profiles among export formats. This makes FineReader a particularly relevant benchmark for theological source scans, but its PDF/UA export claim still requires independent validation and human reading-order review.
 
@@ -53,20 +75,20 @@ Affinity's Books panel manages chapters as one publication, synchronizes master 
 
 **Cloud OCR caution:** Google Document AI Enterprise OCR advertises more than 200 languages and structured layout extraction; Azure Document Intelligence returns paragraph roles, tables and page structure. These are useful comparison candidates, but rights-restricted or unpublished source scans should not be sent to a hosted processor until retention, region, processing terms and data residency have been approved.
 
-### 1.6 IIIF + institutional archives — a better provenance model for source citations
+### 1.7 IIIF + institutional archives — a better provenance model for source citations
 
 The BnF Gallica API can return full text and per-page ALTO OCR for indexed documents. IIIF Presentation 3.0 can represent a compound object and its page sequence; IIIF Image 3.0 can deliver image regions/sizes/rotation; IIIF Content Search 2.0 can search annotations attached to a Manifest or Canvas. The W3C Web Annotation model supplies selectors for text fragments.
 
 **Potential value:** a research citation can point to an exact scan page and text fragment, not merely a generic PDF URL. Preserve both the transcription and the facsimile reference. A text quote selector should be accompanied by prefix/suffix context and a stable page/Canvas anchor because offsets can change when OCR is corrected.
 
-### 1.7 Editorial linting and bibliographic APIs — useful as review layers, not authorities
+### 1.8 Editorial linting and bibliographic APIs — useful as review layers, not authorities
 
 - **Vale** is a prose style linter, not a general grammar checker. It can encode house terminology, capitalization, citation conventions and editorial rules in CI.
 - **LanguageTool** supports Russian, but its own language page makes clear that rule coverage differs by language and plan. Use it as a suggestion engine, not an automatic editor of theological prose.
 - **textlint** parses Markdown/text/HTML into an AST and applies pluggable rules. This makes it suitable for repository-specific editorial contracts.
 - **Zotero Web API v3**, **OpenAlex** and **DataCite** can normalize and retrieve bibliographic metadata. They are not complete catalogs of historical theological literature; absence of a DOI or record is not evidence that a source does not exist.
 
-### 1.8 Fonts: test actual script coverage, not just family names
+### 1.9 Fonts: test actual script coverage, not just family names
 
 - **Gentium 7** is the stronger SIL candidate when full Greek, Cyrillic and Latin are required.
 - **Charis 7** is a readable serif for Latin/Cyrillic, but SIL's own documentation warns that its Greek coverage is not intended for general Greek-language typesetting.
@@ -78,7 +100,7 @@ The BnF Gallica API can return full text and per-page ALTO OCR for indexed docum
 
 **Decision:** build a small approved font specimen and glyph-coverage witness before changing site fonts or embedding a book-production font stack.
 
-### 1.9 PDF libraries have sharply different validation scopes
+### 1.10 PDF libraries have sharply different validation scopes
 
 - **pikepdf** can inspect/manipulate PDFs and its optional PDF/A module validates only the basic PDF/A-1b, PDF/A-2b and PDF/A-3b profiles. Its own docs explicitly say it is not a certification and not a validator for PDF/UA, PDF/A levels A/U or PDF/A-4. Use veraPDF for authoritative PDF/A profile validation.
 - **Apache PDFBox** can extract Unicode text, create/manipulate PDFs, render pages and perform PDF/A-1b preflight. It is useful for an independent extraction/checking implementation, not a PDF/UA authority.
@@ -117,16 +139,16 @@ Do not start this POC while the current D9 repair is active. Once the owner has 
 4. One 100–150 page monograph with table of contents, notes, cross-references, bibliography and index.
 5. The known terminal-card witness from the D9 repair, retained as a regression fixture.
 
-Candidate engines for the separate monograph lane: SILE and Tectonic first; ConTeXt only if the initial two do not satisfy the typography requirements. Compare against a human-produced Affinity Publisher sample where useful. Do not run every product at once.
+Start with the scripture-native pair **PTXprint vs Publishing Assistant** on the same USFM input, because both are designed for scripture production. Use SILE only if a documented grid/apparatus requirement is not met; use Tectonic as a reproducibility baseline, and ConTeXt only if the first comparisons expose a concrete need. Compare against a human-produced Affinity Publisher sample where useful. Do not run every product at once.
 
 ### Required measurements
 
 - **Layout:** physical page boxes, page count, margins, line breaks, widows/orphans, chapter starts, footnote placement, running heads, table/figure breaks.
 - **Visual:** page raster diff, glyph clipping, image quality, contrast and consistent typography.
 - **Text:** Unicode round-trip, extraction order, no missing/duplicated text, no content mutation caused by hyphenation or normalization.
-- **Scripts:** Russian/Cyrillic, Greek Extended, Hebrew niqqud/cantillation, mixed LTR/RTL runs, transliteration and combining marks.
+- **Scripts and source model:** Russian/Cyrillic, Greek Extended, Hebrew niqqud/cantillation, mixed LTR/RTL runs, transliteration and combining marks; confirm USFM/DBL preservation of verse markers, notes, cross-references and peripheral books, and measure any conversion needed from the repository's Markdown/MDX sources.
 - **Semantics:** document language, headings, lists, table headers, links, bookmarks, figure alternatives, decorative artifacts and reading order.
-- **Conformance:** explicit PDF/UA profile and validator report; PDF/A only when archival requirements justify it; PDF/X only for an actual print-provider specification.
+- **Conformance:** explicit PDF/UA profile and validator report; if an engine emits no tagged PDF, record PDF/UA as unsupported rather than implying compliance. PDF/A only when archival requirements justify it; PDF/X only for an actual print-provider specification.
 - **Reproducibility:** pinned engine/version, package bundle, font hashes, source commit, content hash, CSS/template hash, paper size, output hash and validator receipts.
 - **OCR:** CER/WER against a manually checked ground-truth transcription, plus page/line alignment and source-image coordinates.
 - **Rights/privacy:** source rights, OCR processor retention, hosting region and permission to upload scans.
@@ -138,13 +160,14 @@ No tool passes because it produced a PDF, returned HTTP 200, emitted tags, or re
 ## 5. Immediate actions and non-actions
 
 1. Keep PR #2408 limited to D9. The current browser-print issue and its exact-head witnesses remain the priority.
-2. Keep the four output classes separate: live browser Print, accessible digital PDF, archival PDF/A and print-production PDF/X. Their acceptance criteria differ.
-3. Add a font specimen and Unicode/RTL extraction test only when the future monograph lane is approved.
-4. If historical sermon/book scans become a real backlog, pilot ABBYY against Kraken/eScriptorium on a small manually transcribed sample; use OCR-D metrics and retain source page images.
-5. Consider Vale + textlint for editorial CI only after a project-specific rule set is written and false-positive rates are measured. LanguageTool stays advisory.
-6. No source migration, new production dependency, cloud OCR upload, font replacement, renderer switch or merge is authorized by this research note.
+2. After D9 closure, run the bounded PTXprint vs Publishing Assistant scripture POC on a rights-cleared USFM corpus; do not add either tool to the production Reader dependency graph.
+3. Keep the four output classes separate: live browser Print, accessible digital PDF, archival PDF/A and print-production PDF/X. Their acceptance criteria differ.
+4. Add a font specimen and Unicode/RTL extraction test only when the future monograph lane is approved.
+5. If historical sermon/book scans become a real backlog, pilot ABBYY against Kraken/eScriptorium on a small manually transcribed sample; use OCR-D metrics and retain source page images.
+6. Consider Vale + textlint for editorial CI only after a project-specific rule set is written and false-positive rates are measured. LanguageTool stays advisory.
+7. No source migration, new production dependency, cloud OCR upload, font replacement, renderer switch or merge is authorized by this research note.
 
-## 6. Reference library — 96 additional sources
+## 6. Reference library — 106 additional sources
 
 ### A. Typesetting systems and structured book source
 1. [SILE — what it is](https://sile-typesetter.org/what-is-sile/)
@@ -256,6 +279,18 @@ No tool passes because it produced a PDF, returned HTTP 200, emitted tags, or re
 95. [MuPDF — mutool draw and structured text extraction](https://mupdf.readthedocs.io/en/latest/tools/mutool-draw.html)
 96. [PDFium — Chromium's PDF rendering engine and public API](https://github.com/chromium/pdfium/blob/main/README.md)
 
+### H. Scripture-specific typesetting and publication
+97. [PTXprint — Bible publication software](https://software.sil.org/ptxprint/)
+98. [PTXprint — downloads and platform packages](https://software.sil.org/ptxprint/download/)
+99. [PTXprint — scripture layout, scripts, diglots and PDF output features](https://software.sil.org/ptxprint/features/)
+100. [PTXprint — training and advanced layout guides](https://software.sil.org/ptxprint/learn/)
+101. [PTXprint — FAQ and PTXprint versus Publishing Assistant](https://software.sil.org/ptxprint/learn/faq/)
+102. [PTXprint — version 3 feature and release overview](https://software.sil.org/ptxprint/whats-new-in-version-3/)
+103. [PTXprint — technical comparison with Publishing Assistant and XeTeX](https://software.sil.org/ptxprint/differences/)
+104. [PTXprint — custom layout tutorial](https://software.sil.org/ptxprint/learn/create-a-customized-layout/)
+105. [PTXprint — release notes, including 3.1.11 dated 27 November 2026](https://raw.githubusercontent.com/sillsdev/ptx2pdf/master/docs/inno-docs/ReleaseNotes.txt)
+106. [SIL — PTXprint source repository](https://github.com/sillsdev/ptx2pdf)
+
 ## 7. Primary-source notes supporting the main findings
 
 - SILE's own explanation explicitly identifies grid typesetting as a need in Bible production and describes custom Lua packages and XML-to-PDF styling. This is the reason it is ranked as a scripture-book POC rather than a generic HTML renderer: [SILE overview](https://sile-typesetter.org/what-is-sile/).
@@ -269,4 +304,6 @@ No tool passes because it produced a PDF, returned HTTP 200, emitted tags, or re
 - LanguageTool's language support page shows that Russian is supported but the rule inventory differs by language; its API should remain advisory: [supported languages](https://help.languagetool.org/hc/en-us/articles/39254526141463-What-languages-does-LanguageTool-support).
 - pikepdf explicitly limits its PDF/A validator to basic B-level profiles and says it is not a certification or PDF/UA validator: [scope and limitations](https://pikepdf.readthedocs.io/en/latest/topics/pdfa.html).
 
-**Final decision:** keep the live Reader Print engine unchanged. The next genuinely new value is a separate, structured scripture/monograph POC with SILE and Tectonic, supported by source-page provenance (IIIF/Gallica), specialist OCR for historical sources (ABBYY/Kraken/eScriptorium/OCR-D), font QA (FontBakery/SIL), and independent PDF extraction/validation. Commercial prepress tools remain a distinct future lane, not a fix for D9.
+- PTXprint's product page describes a free Scripture-publication workflow from Paratext USFM or DBL, while its feature page documents diglots, footnotes, cross-references, interlinear output, RTL/TTB flows, Graphite, PDF/X-1a:2003 and archived configurations: [PTXprint features](https://software.sil.org/ptxprint/features/). The 3.1 release notes also describe Archive output as PDF 2.0 / PDF/A-4 and PDF/X-6, but the reviewed pages do not claim PDF/UA: [release notes](https://raw.githubusercontent.com/sillsdev/ptx2pdf/master/docs/inno-docs/ReleaseNotes.txt).
+- PTXprint's own comparison says it is standalone and faster for iterative scripture layout, while Publishing Assistant's InDesign workflow has a higher manual refinement ceiling but requires an Adobe Creative Cloud subscription and specialist training: [PTXprint vs Publishing Assistant](https://software.sil.org/ptxprint/differences/). The release notes identify 3.1.11 on 27 November 2026, while the currently rendered download listing still shows 3.1.10 for Windows/macOS and older Linux packages; pin an actual installer only after reconciling this discrepancy: [downloads](https://software.sil.org/ptxprint/download/).
+**Final decision:** keep the live Reader Print engine unchanged. The first future scripture-production POC should compare PTXprint and Publishing Assistant on the same rights-cleared USFM source. SILE remains the custom-engine fallback; Tectonic is a reproducibility baseline, not the first tool to integrate. Support the separate monograph/research lane with source-page provenance (IIIF/Gallica), specialist OCR for historical sources (ABBYY/Kraken/eScriptorium/OCR-D), font QA (FontBakery/SIL), and independent PDF extraction/validation. Commercial prepress tools remain a distinct future lane, not a fix for D9.
