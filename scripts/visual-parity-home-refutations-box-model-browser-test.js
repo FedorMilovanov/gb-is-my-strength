@@ -109,12 +109,22 @@ async function inspectViewport(browser, origin, viewport) {
   // All four native Home surfaces must actually paint, including lazy-loaded
   // series art and the five directions in their compact navigation mode.
   await page.locator('#issledovat').scrollIntoViewIfNeeded();
-  for (const card of await page.locator('#publikacii .h-mobile-lab-shelf .h-featured-series').all()) {
-    await card.scrollIntoViewIfNeeded();
+  const futureSeriesImages = page.locator('#publikacii .h-mobile-lab-shelf .h-featured-series .h-featured-img-wrap img');
+  for (const image of await futureSeriesImages.all()) {
+    await image.scrollIntoViewIfNeeded();
   }
   const section = page.locator('#razbor');
   await section.scrollIntoViewIfNeeded();
-  await page.waitForTimeout(250);
+  // networkidle above occurs before lazy images enter the viewport. Wait for the
+  // three visible image requests to reach a terminal state (load OR error), not
+  // an arbitrary 250ms delay. The later naturalWidth assertion still fails closed
+  // for a missing or undecodable asset and now reports its selected source.
+  await page.waitForFunction(() => {
+    const images = Array.from(document.querySelectorAll(
+      '#publikacii .h-mobile-lab-shelf .h-featured-series .h-featured-img-wrap img'
+    ));
+    return images.every((image) => image.complete);
+  }, null, { timeout: 15000 });
 
   const cards = await page.locator('#razbor .h-refutation-card').evaluateAll((elements) => elements.map((card) => {
     const shell = card.closest('.h-refutation-shell');
@@ -159,6 +169,12 @@ async function inspectViewport(browser, origin, viewport) {
       const box = rect(wrap);
       const art = rect(img);
       return {
+        src: img?.getAttribute('src') || '',
+        currentSrc: img?.currentSrc || '',
+        loading: img?.loading || '',
+        complete: Boolean(img?.complete),
+        naturalWidth: img?.naturalWidth || 0,
+        naturalHeight: img?.naturalHeight || 0,
         wrapWidth: box?.width || 0,
         wrapHeight: box?.height || 0,
         imageWidth: art?.width || 0,
@@ -254,7 +270,7 @@ async function inspectViewport(browser, origin, viewport) {
   }
   for (const [index, art] of homeSurfaces.futureSeries.entries()) {
     assert.ok(art.loaded && art.wrapWidth > 70 && art.wrapHeight > 100,
-      `${viewport.name}: future-series ${index} image failed to load/size`);
+      `${viewport.name}: future-series ${index} image failed to load/size: ${JSON.stringify(art)}`);
     if (viewport.width <= 760) {
       assert.ok(art.imageHeight >= art.wrapHeight - 2,
         `${viewport.name}: future-series ${index} image left an empty strip (${art.imageHeight}/${art.wrapHeight})`);
