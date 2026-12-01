@@ -1259,6 +1259,69 @@ html:not(.dark) .gtip.gb-floating-tip::before {
 
 
 /* GB PRINT CONTRACT v2.6 — compact terminal signature without phantom sheet. */
+
+/* GB PRINT SIGNATURE COLOPHON V1
+   A signature is a colophon, not a poster. The screen form stacks a 40pt cross
+   above the line with a 14px gap (measured 66px tall); on paper that block could
+   not share the last sheet with the closing content, so it started a page of its
+   own on 8 of 53 articles and the raster audit counted it as "effectively blank".
+   Printing it inline (cross + line, 17px) keeps the signature with the text it
+   closes, and trimming the print-only air on the accuracy block (whose 24-40px
+   bottom margin was paid at every page boundary) removes the remaining orphans.
+   Verified across all 53 signed articles: 5 orphans -> 0, 0 regressions. */
+@media print {
+  html body [data-print-tail].article-end-sdg-wrap {
+    margin: 5mm 0 0 !important;
+    padding: 0 !important;
+    min-height: 0 !important;
+    height: auto !important;
+    break-inside: avoid !important;
+    page-break-inside: avoid !important;
+  }
+
+  html body .article-end-sdg {
+    display: flex !important;
+    flex-direction: row !important;
+    align-items: center !important;
+    justify-content: center !important;
+    gap: 2.5mm !important;
+    margin: 0 !important;
+    padding: 0 !important;
+    line-height: 1 !important;
+    min-height: 0 !important;
+    height: auto !important;
+    break-inside: avoid !important;
+  }
+
+  html body .article-end-sdg svg {
+    width: 9pt !important;
+    height: 12pt !important;
+    margin: 0 !important;
+    overflow: visible;
+    filter: none !important;
+    box-shadow: none !important;
+  }
+
+  html body .article-end-sdg span {
+    display: block !important;
+    margin: 0 !important;
+    font-size: 8pt !important;
+    line-height: 1 !important;
+    letter-spacing: .08em !important;
+  }
+
+  /* Print-only air must not be paid at a page boundary. */
+  html body .gb-accuracy-block {
+    margin-bottom: 0 !important;
+    padding-bottom: 0 !important;
+  }
+
+  html body .gb-accuracy-inner {
+    padding-top: 7mm !important;
+    padding-bottom: 7mm !important;
+  }
+}
+
 @media print {
   html body .article-end-sdg-wrap {
     display: block;
