@@ -37,7 +37,7 @@ The public site provides manuscript cataloguing, workspace, transcription, index
 - CSNTM: the holding institution/individual retains image rights; use requires permission from both the owner and CSNTM.
 - e-codices: non-commercial viewing/use has a defined allowance, but commercial use or republication in print/electronic media requires prior written permission from the manuscript-owning library.
 - Gallica: non-commercial reuse of eligible public-domain content is free with attribution, but third-party and partner-library material has separate conditions; commercial reuse generally requires a licence.
-- Vatican Library: professional publication/reproduction rights are requested through its rights workflow; fees, credits, restrictions and approval can apply.
+- Vatican Library: professional publication/reproduction rights are requested through its rights workflow; fees, credits, restrictions and approval can apply. Its published professional-use terms may require full shelfmark/credit lines, a complimentary copy, a time-limited web licence and anti-download/watermarking measures; a downloadable PDF is not assumed to fit those terms without written confirmation.
 - Codex Sinaiticus: the reviewed pages provide valuable transcription/digitisation methodology, but this pass did not establish a general reuse licence for its images. Treat images as link-only until item-specific rights are confirmed.
 
 **Implication:** do not embed manuscript images in downloadable PDFs merely because they are visible in a web viewer. Link to the holding institution instead. If a facsimile is genuinely needed, maintain a per-image rights record: owner, shelfmark, image identifier, licence/permission, media, territory, term, required credit and evidence.
