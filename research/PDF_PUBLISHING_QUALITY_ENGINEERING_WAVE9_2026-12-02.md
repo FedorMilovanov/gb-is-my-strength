@@ -7,16 +7,17 @@
 
 ## 1. Executive result
 
-Wave 9 adds **68 new, unique primary-source URLs**. The links were normalized and checked against Waves 4–8 and the research comments on PR #2408 and PR #2409. Exact URL overlap: **0**.
+Wave 9 adds **73 new, unique primary-source URLs**. The links were normalized and checked against Waves 4–8 and the research comments on PR #2408 and PR #2409. Exact URL overlap: **0**.
 
 | Research lane | New sources | Engineering value |
 |---|---:|---|
 | Paratext editorial/manual QA workflows | 22 | Practical checks for spelling, characters, punctuation, notes, key terms, parallel passages and final publication |
 | Paratext feature and training references | 12 | Current product scope and official demonstrations of the checking tools |
 | Version boundaries and project QA plans | 7 | Avoid adopting an incomplete release or an overcomplicated workflow |
-| Copenhagen Alliance versification model | 17 | Exact machine-readable Russian Synodal Protestant/Orthodox mapping candidates |
-| CrossWire alternate versification | 10 | Independent implementation, canon/versification distinction and conversion-loss warnings |
-| **Total** | **68** | |
+| Copenhagen Alliance versification model | 18 | Machine-readable mapping schema, Russian Synodal variants and mapping semantics |
+| CrossWire alternate versification | 13 | Independent Synodal/SynodalProt/Orthodox definitions and conversion-loss warnings |
+| eBible source metadata | 1 | Original public-domain RUSSYN source edition and provenance |
+| **Total** | **73** | |
 
 The wave is deliberately narrower than a generic Bible-software catalogue. Its central purpose is to prevent reference errors, lost verses, wrong canon assumptions and false confidence from automated checks.
 
@@ -245,9 +246,9 @@ The only potentially reusable data artifact from this wave is the versification 
 5. Add no “reference verified” status unless syntax, coordinate existence and semantic review are distinguished.
 6. Keep the final publication review separate from source-level checks and inspect the actual rendered Reader/Print output.
 
-## 6. Reference library — 68 additional unique sources
+## 6. Reference library — 73 additional unique sources
 
-All 68 URLs below are new relative to Waves 4–8 and the research comments checked for this wave. The Paratext manual/feature/video pages are workflow references; the Copenhagen Alliance and CrossWire sources are the primary technical evidence for versification.
+All 73 URLs below are new relative to Waves 4–8 and the research comments checked for this wave. The Paratext manual/feature/video pages are workflow references; the Copenhagen Alliance and CrossWire sources are the primary technical evidence for versification.
 
 ### A. Paratext manual and editorial QA workflows — 22
 
@@ -348,4 +349,4 @@ All 68 URLs below are new relative to Waves 4–8 and the research comments chec
 - A Parallel Passages check mark does not prove the translation is correct; reviewers must read the passages and judge the appropriate consistency/variation.
 - The final read-through should use a draft close to final publication layout. Source-level checks alone do not prove final typography/layout.
 
-**Final decision:** Wave 9 has surfaced a concrete Russian Synodal versification resource and a mature editorial QA model. The next valid action is to identify the actual Bible source edition and compare it with `rsc`/`rso` — not to change the website, remap references or import a new dependency by assumption.
+**Final decision:** the repository's public-domain RUSSYN source has now been compared against `rsc` and `rso`. Neither is an exact drop-in mapping. The existing build-time resolver correctly uses the actual corpus keys and fails closed on missing verse bounds; keep it unchanged. If cross-scheme conversion is ever required, build a reviewed custom mapping for this exact source edition rather than importing `rsc` or `rso` wholesale.
