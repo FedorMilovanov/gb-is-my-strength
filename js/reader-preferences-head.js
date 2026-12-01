@@ -447,15 +447,61 @@
     try { return !!(node.compareDocumentPosition(reference) & Node.DOCUMENT_POSITION_FOLLOWING); } catch (_) { return false; }
   }
 
+  // A "keep-with-next" marker (kicker, section label, eyebrow, editorial
+  // dateline) is a label, not the content it introduces. Pairing a closing tail
+  // with one produced a group inside the label's own header — on the Gill atlas
+  // the Soli Deo Gloria block was re-parented into <header class="atlas-head">
+  // and printed above "Карта серии". Only a real flow block may be paired, and
+  // it must not live inside a heading/header wrapper: re-parenting it there
+  // would tear the wrapper apart.
+  var LABEL_ONLY_RE = /(?:^|[\s_-])(kicker|label|eyebrow|overline|dateline)(?:$|[\s_-])/i;
+
+  function isPairingBlock(node) {
+    if (!node || node.getAttribute('data-print-keep-next') === '1') return false;
+    var style = getComputedStyle(node);
+    var display = style.display;
+    if (!(display === 'block' || display === 'list-item' || display === 'flow-root' ||
+          display === 'flex' || display === 'grid' || display === 'table')) return false;
+    if (node.tagName === 'SPAN' || node.tagName === 'A' || node.tagName === 'LABEL' || node.tagName === 'STRONG' || node.tagName === 'B' || node.tagName === 'EM') return false;
+    var className = typeof node.className === 'string' ? node.className : '';
+    if (LABEL_ONLY_RE.test(className)) return false;
+    if (node.closest('header,figcaption,summary,h1,h2,h3,h4,h5,h6')) return false;
+    return true;
+  }
+
+  // A closing tail may only be paired with the block that DIRECTLY precedes it
+  // in the document flow. createClosingGroup MOVES the tail into a new group, so
+  // any content standing between the pair is silently reordered: measured before
+  // this guard, /articles/novoe-serdce/ teleported Soli Deo Gloria up to the hero
+  // figure, and the Gill routes re-parented it into <header class="atlas-head">
+  // above "Карта серии". When anything printable separates the two, skipping the
+  // group is the safe answer: the authored order already prints correctly.
+  function hasContentBetween(previous, tail, scope) {
+    var nodes = [];
+    try { nodes = Array.prototype.slice.call((scope || document).querySelectorAll('*')); } catch (_) { return true; }
+    for (var i = 0; i < nodes.length; i++) {
+      var node = nodes[i];
+      if (!precedes(previous, node) || !precedes(node, tail)) continue;
+      if (!isVisible(node)) continue;
+      var text = String(node.textContent || '').replace(/\s+/g, ' ').trim();
+      if (text.length > 0 || (node.matches && node.matches('img,svg,canvas,video,table,figure'))) return true;
+    }
+    return false;
+  }
+
   function previousSemanticFlow(tail, scope) {
     var nodes = [];
     try { nodes = Array.prototype.slice.call(scope.querySelectorAll('[data-print-flow],[data-print-keep-next]')); } catch (_) {}
     var previous = null;
     for (var i = 0; i < nodes.length; i++) {
       var node = nodes[i];
+      // `precedes` already rejects ancestors and descendants, so a label that
+      // lives inside the tail's own wrapper can never be paired.
       if (!isVisible(node) || !precedes(node, tail)) continue;
+      if (!isPairingBlock(node)) continue;
       previous = node;
     }
+    if (previous && hasContentBetween(previous, tail, scope)) return null;
     return previous;
   }
 
