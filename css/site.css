@@ -1306,7 +1306,12 @@ html:not(.dark) .gtip.gb-floating-tip::before {
   }
 }
 
-@media print{html body .gb-accuracy-block{margin-top:3mm!important;margin-bottom:0;padding:0}html body .gb-accuracy-inner{padding-top:7mm;padding-bottom:7mm}}
+/* Only reader articles end in a signature, and only there is the accuracy card's
+   screen margin paid at a page boundary. Scoping by the signature rather than by
+   route keeps the rule structural: Nagornaya carries an accuracy card mid-page,
+   and trimming its margin moved that page's comparison table onto the next
+   sheet, which split the witness header (measured: nagornaya-a4-js 2 -> 1). */
+@media print{html body .article-end-sdg-wrap .gb-accuracy-block,html body .article-end-sdg-wrap ~ .gb-accuracy-block,html body .gb-accuracy-block:has(~ .article-end-sdg-wrap){margin-top:3mm!important;margin-bottom:0;padding:0}html body .article-end-sdg-wrap .gb-accuracy-inner,html body .article-end-sdg-wrap ~ .gb-accuracy-inner,html body .gb-accuracy-block:has(~ .article-end-sdg-wrap) .gb-accuracy-inner{padding-top:7mm;padding-bottom:7mm}}
 
 @layer components{@media print{html body .article-end-sdg-wrap{display:block;margin:0;padding:0;break-inside:avoid-page;page-break-inside:avoid}}}
 
