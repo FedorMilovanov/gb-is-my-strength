@@ -350,3 +350,95 @@ All 73 URLs below are new relative to Waves 4–8 and the research comments chec
 - The final read-through should use a draft close to final publication layout. Source-level checks alone do not prove final typography/layout.
 
 **Final decision:** the repository's public-domain RUSSYN source has now been compared against `rsc` and `rso`. Neither is an exact drop-in mapping. The existing build-time resolver correctly uses the actual corpus keys and fails closed on missing verse bounds; keep it unchanged. If cross-scheme conversion is ever required, build a reviewed custom mapping for this exact source edition rather than importing `rsc` or `rso` wholesale.
+
+## 8. Wave 9.1 — direct compatibility audit against the actual repository corpus
+
+This follow-up was performed against the live main branch of FedorMilovanov/gb-is-my-strength, not inferred from the research notes.
+
+### 8.1 Exact source and runtime boundary
+
+The repository's data/bible/public-domain-russyn.json metadata identifies the public reference projection as **eBible.org RUSSYN, 2022-11-25**, with 66 books and 31,169 verses. Its source URL is [eBible RUSSYN details](https://ebible.org/find/details.php?id=russyn).
+
+The repository keeps two different concepts separate:
+- data/bible/books.json uses Synodal as the default translation for OT and Bishop Kassian's translation for NT display data.
+- src/lib/public-synodal-reference.mjs is a build-time-only projection of the independently sourced public-domain RUSSYN corpus. Its code explicitly rejects anything other than PUBLICATION_ELIGIBLE, PUBLICATION_APPROVED and Public Domain (eBible RUSSYN).
+
+The public Synodal reference projection is therefore not a claim that the site's normal NT display text is Synodal. It is a separate, rights-approved reference/preview corpus.
+
+### 8.2 Actual chapter-maximum comparison
+
+The repository's 66-book RUSSYN corpus was compared chapter-by-chapter with the source maxVerses arrays in Copenhagen Alliance rsc.json and rso.json. This is a screening comparison of verse boundaries, not yet a full text-equivalence proof.
+
+| Book/chapter | Actual RUSSYN | rsc source maxima | rso source maxima | Result |
+|---|---:|---:|---:|---|
+| Joshua 24 | 36 | 33 | 36 | matches rso, not rsc |
+| Proverbs 4 | 29 | 27 | 29 | matches rso, not rsc |
+| Proverbs 13 | 26 | 25 | 26 | matches rso, not rsc |
+| Psalm 114 | 9 | 9 | 8 | matches rsc, not rso |
+| Proverbs 18 | 24 | 24 | 25 | matches rsc, not rso |
+| Daniel 3 | 33 | 33 | 100 | matches rsc, not rso |
+
+The pattern is decisive:
+- rsc has the same 66 book identifiers as the actual corpus, but three chapter maxima differ.
+- rso has 79 books (13 more than the repository's 66-book corpus) and differs in three other chapter maxima among the shared books.
+- The actual corpus therefore matches neither mapping exactly.
+
+### 8.3 CrossWire explains the three retained and two absent passages
+
+CrossWire's canon_synodalprot.h explicitly describes SynodalProt as the Synodal system with deuterocanonical passages removed. The listed removals include:
+- Joshua 24:34–36;
+- Proverbs 4:28–29;
+- Proverbs 13:14;
+- Proverbs 18:8;
+- Daniel 3:24–90.
+
+The repository's RUSSYN corpus contains Joshua 24:34–36 and Proverbs 4:28–29. It also has 26 verse keys in Proverbs 13, while rsc has 25 and rso maps PRO 13:15-26 to PRO 13:14-25. Conversely, the repository's Proverbs 18 and Daniel 3 maxima match rsc, not rso.
+
+This is best described as a **66-book RUSSYN corpus with mixed Synodal/SynodalProt verse-boundary behavior**. That is a descriptive data finding, not a theological canon label.
+
+### 8.4 The current resolver already uses the safest source of truth
+
+The live createPublicSynodalResolver:
+- resolves references against the actual RUSSYN corpus's own book/verse keys;
+- validates that the requested start and end verse keys actually exist;
+- returns null for missing bounds rather than fabricating a passage;
+- preserves verse identity in multi-verse ranges;
+- does not import or assume rsc/rso.
+
+The existing scripts/public-synodal-regression.mjs locks:
+- 66 books;
+- 31,169 verses;
+- the corpus ZIP SHA-256;
+- a large reference/occurrence coverage baseline;
+- same-chapter and cross-chapter range behavior;
+- fail-closed behavior for invalid references and unapproved rights metadata.
+
+This is a sound architecture. The mapping mismatch does **not** establish a current production defect in the resolver because the resolver uses the exact source corpus rather than an external mapping.
+
+### 8.5 Required future regression fixtures — if reference mapping changes
+
+Before any future mapping/normalization change, add explicit fixtures for:
+- positive: Joshua 24:34–36;
+- positive: Proverbs 4:28–29;
+- positive: Proverbs 13:14–26;
+- negative/absent under this corpus: Proverbs 18:8;
+- negative/absent under this corpus: Daniel 3:24–90.
+
+These fixtures must assert exact returned verse counts and text boundaries. They should be tested against the current source corpus, not against a presumed Protestant/Orthodox scheme.
+
+### 8.6 Additional primary sources for the compatibility finding
+
+69. [Copenhagen Alliance VersificationMappings notebook](https://github.com/nida-institute/versification/blob/master/versification-mappings/VersificationMappings.ipynb) — explains that mappedVerses maps from a standard mapping into the org.json base system.
+70. [CrossWire canon_synodal.h](https://www.crosswire.org/svn/sword/trunk/include/canon_synodal.h) — full Synodal book order and source notes; its comment says the data were compared against rusbible.ru, BFBS Synodal and a printed 1900 Synodal edition.
+71. [CrossWire canon_synodalprot.h](https://www.crosswire.org/svn/sword/trunk/include/canon_synodalprot.h) — exact list of passages removed from the Synodal Protestant system.
+72. [CrossWire canon_orthodox.h](https://www.crosswire.org/svn/sword/trunk/include/canon_orthodox.h) — Orthodox system based on LXX with a different book order and selected omissions.
+73. [eBible RUSSYN source record](https://ebible.org/find/details.php?id=russyn) — upstream source edition and provenance for the repository's public-domain RUSSYN projection.
+
+### 8.7 Repository evidence inspected
+
+- [Current book registry](https://github.com/FedorMilovanov/gb-is-my-strength/blob/main/data/bible/books.json) — 66-book registry; normal display defaults to Synodal OT and Kassian NT.
+- [Public RUSSYN corpus](https://github.com/FedorMilovanov/gb-is-my-strength/blob/main/data/bible/public-domain-russyn.json) — exact 66-book/31,169-verse public reference corpus.
+- [Public Synodal resolver](https://github.com/FedorMilovanov/gb-is-my-strength/blob/main/src/lib/public-synodal-reference.mjs) — build-time resolver using actual corpus keys and fail-closed range checks.
+- [Public Synodal regression contract](https://github.com/FedorMilovanov/gb-is-my-strength/blob/main/scripts/public-synodal-regression.mjs) — current corpus checksum, reference coverage and range regression checks.
+
+**Decision:** do not replace the current resolver with either rsc or rso. Keep source-key resolution. Any future cross-scheme mapping must be custom, rights-reviewed, and validated against the exact RUSSYN edition, including the five exceptional passage fixtures above.
