@@ -250,6 +250,7 @@ jobs:
             reports/gill-mobile-layout-audit-2026-06-29/summary.json
             reports/gill-v16-mobile-play-smoke-2026-06-28/summary.json
             reports/gill-pre-v16-submenu-audit/**
+            reports/visual-parity/home-refutations-box-model/run-context.txt
             reports/visual-parity/home-refutations-box-model/report.json
             reports/visual-parity/home-refutations-box-model/*.png
             reports/dist-publication-audit.json
