@@ -456,12 +456,23 @@
   // would tear the wrapper apart.
   var LABEL_ONLY_RE = /(?:^|[\s_-])(kicker|label|eyebrow|overline|dateline)(?:$|[\s_-])/i;
 
+  // The atlas header is itself the printable unit: <span class="atlas-kicker">
+  // labels <p class="atlas-title"> and <p class="atlas-intro"> inside one
+  // <header class="atlas-head">. It is a complete block, so the tail may be
+  // paired with the header as a whole, but never with a piece of it.
+  function isSelfContainedHeader(node) {
+    return !!node && node.tagName === 'HEADER' && /(?:^|\s)atlas-head(?:\s|$)/.test(
+      typeof node.className === 'string' ? node.className : ''
+    );
+  }
+
   function isPairingBlock(node) {
     if (!node || node.getAttribute('data-print-keep-next') === '1') return false;
     var style = getComputedStyle(node);
     var display = style.display;
     if (!(display === 'block' || display === 'list-item' || display === 'flow-root' ||
           display === 'flex' || display === 'grid' || display === 'table')) return false;
+    if (isSelfContainedHeader(node)) return true;
     if (node.tagName === 'SPAN' || node.tagName === 'A' || node.tagName === 'LABEL' || node.tagName === 'STRONG' || node.tagName === 'B' || node.tagName === 'EM') return false;
     var className = typeof node.className === 'string' ? node.className : '';
     if (LABEL_ONLY_RE.test(className)) return false;
@@ -482,6 +493,10 @@
     for (var i = 0; i < nodes.length; i++) {
       var node = nodes[i];
       if (!precedes(previous, node) || !precedes(node, tail)) continue;
+      // The pairing block's own content is not "between" the pair: an atlas
+      // header carries its kicker, title and intro, and moving the whole
+      // header keeps that order intact.
+      if (node === previous || previous.contains(node)) continue;
       if (!isVisible(node)) continue;
       var text = String(node.textContent || '').replace(/\s+/g, ' ').trim();
       if (text.length > 0 || (node.matches && node.matches('img,svg,canvas,video,table,figure'))) return true;
