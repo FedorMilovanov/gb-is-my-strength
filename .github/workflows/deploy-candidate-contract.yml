@@ -52,6 +52,16 @@ jobs:
           fetch-depth: 0
           persist-credentials: false
 
+      - name: Initialize Home Refutations evidence
+        run: |
+          mkdir -p reports/visual-parity/home-refutations-box-model
+          {
+            printf 'SOURCE_SHA=%s\n' "${{ github.event.pull_request.head.sha || github.sha }}"
+            printf 'RUN_ID=%s\n' "$GITHUB_RUN_ID"
+            printf 'RUN_ATTEMPT=%s\n' "$GITHUB_RUN_ATTEMPT"
+            printf 'RUNNER_OS=%s\n' "$RUNNER_OS"
+            printf 'RUNNER_ARCH=%s\n' "$RUNNER_ARCH"
+          } > reports/visual-parity/home-refutations-box-model/run-context.txt
       - name: Prove exact candidate source
         env:
           EXPECTED_SHA: ${{ github.event.pull_request.head.sha || github.sha }}
