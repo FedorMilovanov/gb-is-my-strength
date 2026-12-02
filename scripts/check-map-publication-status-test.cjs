@@ -18,6 +18,10 @@ function write(tree, bad) {
   fs.writeFileSync(path.join(p, 'index.html'), bad
     ? '<meta name="robots" content="noindex">' : '<meta name="robots" content="index,follow">');
   fs.writeFileSync(path.join(tree, 'sitemap.xml'), '<urlset><url><loc>' + url + '</loc></url></urlset>');
+  fs.writeFileSync(path.join(tree, 'llms.txt'), '');
+  fs.mkdirSync(path.join(tree, 'data'), { recursive: true });
+  fs.writeFileSync(path.join(tree, 'data', 'search-manifest.json'), '{"items":[]}');
+  fs.writeFileSync(path.join(tree, 'data', 'public-content-baseline.json'), '{"pages":[]}');
 }
 function run(label, args, expected, message = '') {
   const result = spawnSync(process.execPath, [script, ...args], { encoding: 'utf8' });
@@ -46,8 +50,22 @@ try {
   run('missing published HTML rejected', ['--dist'], 1, 'map-html-missing');
   fs.rmSync(path.join(dist, 'karty', 'fixture'), { recursive: true, force: true });
   run('draft-only tree rejected', ['--dist'], 1, 'empty-map-coverage');
-  assert.equal(count, 9);
-  console.log('Map publication status regression: 9/9 PASS');
+  write(dist, false);
+  const second = path.join(root, 'karty', 'second');
+  fs.mkdirSync(second);
+  fs.writeFileSync(path.join(second, 'route.json'), '{"publication":{"status":"temporary-placeholder"}}');
+  run('missing route and HTML rejected despite nonempty dist', ['--dist'], 1, 'map-route-data-missing');
+  const secondDist = path.join(dist, 'karty', 'second');
+  fs.mkdirSync(secondDist);
+  fs.writeFileSync(path.join(secondDist, 'route.json'), '{"publication":{"status":"draft"}}');
+  run('publication status projection drift rejected', ['--dist'], 1, 'map-status-projection-drift');
+  fs.writeFileSync(path.join(second, 'route.json'), '{"publication":{"status":"draft"}}');
+  fs.rmSync(secondDist, { recursive: true, force: true });
+  run('omitted source draft data allowed', ['--dist'], 0);
+  fs.unlinkSync(path.join(dist, 'data', 'search-manifest.json'));
+  run('missing discovery projection rejected', ['--dist'], 1, 'map-projection-missing');
+  assert.equal(count, 13);
+  console.log('Map publication status regression: 13/13 PASS');
 } finally {
   fs.rmSync(root, { recursive: true, force: true });
 }

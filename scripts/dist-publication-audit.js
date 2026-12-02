@@ -10,6 +10,7 @@
 
 const fs = require('fs');
 const path = require('path');
+const { spawnSync } = require('node:child_process');
 
 const ROOT = path.join(__dirname, '..');
 const DIST = path.join(ROOT, 'dist');
@@ -208,6 +209,18 @@ function checkSitemaps() {
   const missing = locations.filter((url) => url.startsWith(SITE) && !localTargetExistsFromUrl(url));
   if (missing.length) missing.slice(0, 20).forEach((url) => bad(`sitemap loc missing in dist: ${url}`));
   else ok(`sitemap.xml locs resolve in dist (${locations.length})`);
+}
+
+function checkMapPublication() {
+  // Reuse the canonical map guard instead of duplicating its publication rules.
+  for (const [file, args, label] of [
+    ['check-map-publication-status-test.cjs', [], 'map publication regression controls'],
+    ['check-map-publication-status.js', ['--dist'], 'map publication status of built dist'],
+  ]) {
+    const result = spawnSync(process.execPath, [path.join(__dirname, file), ...args], { stdio: 'inherit' });
+    if (result.status !== 0) bad(`${label} failed (exit=${result.status}, signal=${result.signal || 'none'}${result.error ? ', ' + result.error.message : ''})`);
+    else ok(label);
+  }
 }
 
 function checkRobots() {
@@ -480,6 +493,7 @@ console.log(`DIST PUBLICATION AUDIT (${REQUIRE_PAGEFIND ? 'pagefind required' : 
 checkRequiredFiles();
 checkNoPrivateDirs();
 checkSitemaps();
+checkMapPublication();
 checkRobots();
 checkAstroAboutOwnership();
 checkAstroArticlesIndexOwnership();

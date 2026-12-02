@@ -17,7 +17,8 @@ console.log(`[map-publication-status] mode: ${DIST_MODE ? "dist" : "root"}, root
 
 const fs = require('fs');
 const path = require('path');
-const ROOT = path.resolve(__dirname, '..', CHECK_ROOT);
+const SOURCE_ROOT = path.resolve(__dirname, '..');
+const ROOT = path.resolve(SOURCE_ROOT, CHECK_ROOT);
 const SITE = 'https://gospod-bog.ru';
 const issues = [];
 let routeCount = 0;
@@ -29,6 +30,29 @@ function fail(kind, detail) { issues.push({ kind, detail }); }
 function routeUrl(slug) { return `/karty/${slug}/`; }
 function absUrl(slug) { return `${SITE}${routeUrl(slug)}`; }
 function metaRobots(html) { return html.match(/<meta\b[^>]*name=["']robots["'][^>]*content=["']([^"']+)["']/i)?.[1] || ''; }
+
+// A successful dist audit must observe the actual projection files, not
+// silently replace missing output with empty collections.
+if (DIST_MODE) {
+  for (const rel of ['sitemap.xml', 'llms.txt', 'data/search-manifest.json', 'data/public-content-baseline.json']) {
+    if (!exists(rel)) fail('map-projection-missing', rel);
+  }
+  // Source route data is the publication inventory. Compare membership/status,
+  // but inspect HTML and discovery projections only in the selected tree.
+  for (const entry of fs.readdirSync(path.join(SOURCE_ROOT, 'karty'), { withFileTypes: true })) {
+    if (!entry.isDirectory() || entry.name.startsWith('_')) continue;
+    const rel = `karty/${entry.name}/route.json`;
+    const sourceFile = path.join(SOURCE_ROOT, rel);
+    if (!fs.existsSync(sourceFile)) continue;
+    const status = JSON.parse(fs.readFileSync(sourceFile, 'utf8')).publication?.status;
+    if (!exists(rel)) {
+      if (status !== 'draft') fail('map-route-data-missing', rel);
+      continue;
+    }
+    const builtStatus = JSON.parse(read(rel)).publication?.status;
+    if (builtStatus !== status) fail('map-status-projection-drift', `${rel}: source=${status} dist=${builtStatus}`);
+  }
+}
 
 const sitemap = exists('sitemap.xml') ? read('sitemap.xml') : '';
 const llms = exists('llms.txt') ? read('llms.txt') : '';
