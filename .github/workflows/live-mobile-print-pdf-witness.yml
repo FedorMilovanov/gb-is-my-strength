@@ -61,12 +61,40 @@ jobs:
         id: scope
         shell: bash
         run: |
+          # Keep the regression fixtures and live decision on the same predicate.
+          print_owner_re='^(\.github/workflows/live-mobile-print-pdf-witness\.yml|scripts/live-mobile-print-pdf-witness\.cjs|scripts/fixtures/mobile-print-lock-wave49-routes\.json|js/site-utils\.js|js/site\.js|js/reader-preferences-head\.js|src/runtime/reader-export\.css|src/runtime/reader-actions\.js|src/runtime/print-pagination-geometry\.js|src/layouts/BaseLayout\.astro|css/.*print.*)$'
+          matches_print_owner() { grep -Eq "$print_owner_re"; }
+          for file in \
+            .github/workflows/live-mobile-print-pdf-witness.yml \
+            scripts/live-mobile-print-pdf-witness.cjs \
+            scripts/fixtures/mobile-print-lock-wave49-routes.json \
+            js/site-utils.js js/site.js js/reader-preferences-head.js \
+            src/runtime/reader-export.css src/runtime/reader-actions.js \
+            src/runtime/print-pagination-geometry.js src/layouts/BaseLayout.astro css/print.css css/print.scss
+          do
+            if ! matches_print_owner <<< "$file"; then
+              echo "ERROR: print owner not matched: $file" >&2
+              exit 1
+            fi
+          done
+          for file in \
+            research/pdf.md src/components/journal/g3History.css \
+            src/components/home/HomePageChrome.astro \
+            js/reader-preferences-head.js.bak src/runtime/reader-export.css.bak \
+            backup/js/reader-preferences-head.js src/runtime/reader-export.scss css/reader.css
+          do
+            if matches_print_owner <<< "$file"; then
+              echo "ERROR: unrelated path matched: $file" >&2
+              exit 1
+            fi
+          done
+          echo 'Live mobile PDF print-owner predicate: 20 fixtures PASS'
           if [ "$GITHUB_EVENT_NAME" != 'workflow_run' ]; then
             echo 'run_pdf=true' >> "$GITHUB_OUTPUT"
             exit 0
           fi
           git diff --name-only HEAD^ HEAD > /tmp/live-print-changed-paths.txt
-          if grep -Eq '^(\.github/workflows/live-mobile-print-pdf-witness\.yml|scripts/live-mobile-print-pdf-witness\.cjs|scripts/fixtures/mobile-print-lock-wave49-routes\.json|js/site-utils\.js|js/site\.js|src/runtime/reader-actions\.js|src/runtime/print-pagination-geometry\.js|src/layouts/BaseLayout\.astro|css/.*print.*)$' /tmp/live-print-changed-paths.txt; then
+          if matches_print_owner < /tmp/live-print-changed-paths.txt; then
             echo 'run_pdf=true' >> "$GITHUB_OUTPUT"
           else
             echo 'run_pdf=false' >> "$GITHUB_OUTPUT"
