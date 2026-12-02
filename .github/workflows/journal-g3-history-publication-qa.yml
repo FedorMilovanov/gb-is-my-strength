@@ -15,6 +15,8 @@ on:
       - 'public/images/journal/**'
       - 'research/news-visual-engineering/**'
       - 'scripts/lib/journal-print-pdf.py'
+      - 'scripts/lib/journal-print-pdf-test.py'
+      - 'data/journal-print-word-floor.json'
       - 'scripts/g3-history-publication-contract.mjs'
       - 'data/route-profiles/journal-dossiers-g3-history.json'
       - 'data/search-manifest.json'
@@ -59,6 +61,8 @@ on:
       - 'public/images/journal/**'
       - 'research/news-visual-engineering/**'
       - 'scripts/lib/journal-print-pdf.py'
+      - 'scripts/lib/journal-print-pdf-test.py'
+      - 'data/journal-print-word-floor.json'
       - 'scripts/g3-history-publication-contract.mjs'
       - 'data/route-profiles/journal-dossiers-g3-history.json'
       - 'data/search-manifest.json'
@@ -261,6 +265,8 @@ jobs:
           npx playwright install --with-deps chromium
           python3 -m pip install --disable-pip-version-check 'PyMuPDF==1.26.6'
           python3 -c 'import fitz; print("PyMuPDF", fitz.VersionBind)'
+      - name: Verify mandatory authored PDF completeness floor
+        run: python3 scripts/lib/journal-print-pdf-test.py
       - name: Capture and inspect 24 actual printed PDFs
         shell: bash
         run: |
