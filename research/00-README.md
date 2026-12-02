@@ -23,6 +23,7 @@ generated during Refactoring 6.0 analysis.
 | PDF_PUBLISHING_QUALITY_ENGINEERING_WAVE12_2026-12-02.md | Original-language annotation integrity wave 12: 46 new references; MACULA editions, rights, concrete regressions, alignment and UD comparison |
 
 | PDF_PUBLISHING_QUALITY_ENGINEERING_WAVE13_2026-12-02.md | New Testament manuscript witnesses, critical editions, transcription and image rights wave 13: 42 new unique references; includes adoption triage and PDF visual-preservation gates |
+| PDF_PUBLISHING_QUALITY_ENGINEERING_WAVE16_2026-12-02.md | Claim-to-source verification wave 16: 53 new unique references; public TMSJ pilot found author/institution attribution mismatch and PDF locator anomalies; adoption triage without production changes |
 
 ## Note
 These are research/diagnostic files. Do not delete without review.
