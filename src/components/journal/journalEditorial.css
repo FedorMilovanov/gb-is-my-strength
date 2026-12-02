@@ -387,6 +387,9 @@ body[data-journal-surface] > a.skip-link { color: var(--color-canvas); }
   /* A held manuscript must remain visibly unpublished on paper as well. */
   .journal-edition .je-review-note { break-inside: avoid; }
   .journal-edition :is(.journal-feature-grid, .je-article-header) { display: block; }
+  /* Restore breathing room lost when the header grid becomes block, without changing its total height. */
+  .journal-edition .je-article-eyebrow { padding-bottom: 7px; margin-bottom: 10px; }
+  .journal-edition .je-article-meta { margin-top: 8px; padding-top: 13px; }
   .journal-edition .je-article-cover { max-width: 420px; margin-block: 20px; }
   .journal-edition :is(.journal-dossier-shell, .journal-landing) { max-width: none; padding: 0; }
   .journal-edition .je-article-heading h1 { font-size: 34pt; }
