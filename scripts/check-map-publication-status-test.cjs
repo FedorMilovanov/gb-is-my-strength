@@ -73,8 +73,18 @@ try {
   run('omitted source draft data allowed', ['--dist'], 0);
   fs.unlinkSync(path.join(dist, 'data', 'search-manifest.json'));
   run('missing discovery projection rejected', ['--dist'], 1, 'map-projection-missing');
-  assert.equal(count, 15);
-  console.log('Map publication status regression: 15/15 PASS');
+  write(dist, false);
+  const orphanRoute = path.join(dist, 'karty', 'orphan-route');
+  fs.mkdirSync(orphanRoute, { recursive: true });
+  fs.writeFileSync(path.join(orphanRoute, 'route.json'), '{"publication":{"status":"draft"}}');
+  run('dist-only route metadata rejected', ['--dist'], 1, 'map-route-without-source');
+  fs.rmSync(orphanRoute, { recursive: true, force: true });
+  const orphanHtml = path.join(dist, 'karty', 'orphan-html');
+  fs.mkdirSync(orphanHtml, { recursive: true });
+  fs.writeFileSync(path.join(orphanHtml, 'index.html'), '<meta name="robots" content="noindex">');
+  run('dist-only HTML rejected', ['--dist'], 1, 'map-html-without-source-route');
+  assert.equal(count, 17);
+  console.log('Map publication status regression: 17/17 PASS');
 } finally {
   fs.rmSync(root, { recursive: true, force: true });
 }

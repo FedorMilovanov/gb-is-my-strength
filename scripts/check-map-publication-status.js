@@ -54,6 +54,16 @@ if (DIST_MODE) {
     const builtStatus = JSON.parse(read(rel)).publication?.status;
     if (builtStatus !== status) fail('map-status-projection-drift', `${rel}: source=${status} dist=${builtStatus}`);
   }
+  // Reject dist-only route metadata or HTML that has no source inventory owner.
+  for (const entry of fs.readdirSync(path.join(ROOT, 'karty'), { withFileTypes: true })) {
+    if (!entry.isDirectory() || entry.name.startsWith('_')) continue;
+    const routeRel = `karty/${entry.name}/route.json`;
+    const htmlRel = `karty/${entry.name}/index.html`;
+    if (!fs.existsSync(path.join(SOURCE_ROOT, routeRel))) {
+      if (exists(routeRel)) fail('map-route-without-source', `${routeRel}: dist route metadata has no source inventory entry`);
+      else if (exists(htmlRel)) fail('map-html-without-source-route', `${htmlRel}: built HTML has no source route metadata`);
+    }
+  }
 }
 
 const sitemap = exists('sitemap.xml') ? read('sitemap.xml') : '';
