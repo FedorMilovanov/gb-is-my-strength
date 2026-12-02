@@ -383,7 +383,7 @@ The pattern is decisive:
 - rso has 79 books (13 more than the repository's 66-book corpus) and differs in three other chapter maxima among the shared books.
 - The actual corpus therefore matches neither mapping exactly.
 
-### 8.3 CrossWire explains the three retained and two absent passages
+### 8.3 CrossWire documents five passage-remapping exceptions
 
 CrossWire's canon_synodalprot.h explicitly describes SynodalProt as the Synodal system with deuterocanonical passages removed. The listed removals include:
 - Joshua 24:34–36;
@@ -394,7 +394,7 @@ CrossWire's canon_synodalprot.h explicitly describes SynodalProt as the Synodal 
 
 The repository's RUSSYN corpus contains Joshua 24:34–36 and Proverbs 4:28–29. It also has 26 verse keys in Proverbs 13, while rsc has 25 and rso maps PRO 13:15-26 to PRO 13:14-25. Conversely, the repository's Proverbs 18 and Daniel 3 maxima match rsc, not rso.
 
-This is best described as a **66-book RUSSYN corpus with mixed Synodal/SynodalProt verse-boundary behavior**. That is a descriptive data finding, not a theological canon label.
+This is a **66-book RUSSYN corpus whose chapter maxima match neither mapping exactly**. These maxima are not proof that identical verse labels identify identical passages, nor that renumbered material is present or absent. In particular, Proverbs 18:8 and Daniel 3:24–33 must not be declared absent simply from CrossWire's removal list. Verify exact source keys and text alignment separately before defining passage-level expectations.
 
 ### 8.4 The current resolver already uses the safest source of truth
 
@@ -421,10 +421,11 @@ Before any future mapping/normalization change, add explicit fixtures for:
 - positive: Joshua 24:34–36;
 - positive: Proverbs 4:28–29;
 - positive: Proverbs 13:14–26;
-- negative/absent under this corpus: Proverbs 18:8;
-- negative/absent under this corpus: Daniel 3:24–90.
+- Proverbs 18:8: check actual RUSSYN key and verse text; compare with the remapping source's intended passage, not label equality;
+- Daniel 3:24–33: check actual RUSSYN keys and text individually; distinguish renumbered verses from additions in the other edition;
+- negative-boundary candidate: Daniel 3:34 and a range ending at 90 (outside the observed chapter maximum 33); verify exact keys and resolver behavior before recording executed test evidence.
 
-These fixtures must assert exact returned verse counts and text boundaries. They should be tested against the current source corpus, not against a presumed Protestant/Orthodox scheme.
+These proposed fixtures must assert exact returned verse counts and text boundaries after independently verifying the expected keys and edition-specific text. Do not treat the five CrossWire exceptions as five already-adjudicated product tests. They should be tested against the current source corpus, not against a presumed Protestant/Orthodox scheme.
 
 ### 8.6 Additional primary sources for the compatibility finding
 
