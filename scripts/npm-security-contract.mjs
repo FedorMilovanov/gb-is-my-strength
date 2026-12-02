@@ -83,6 +83,14 @@ const dispositionsInput = process.argv[3] || 'data/security-advisory-disposition
 const dispositionsFile = path.resolve(process.cwd(), dispositionsInput);
 
 const DATE_RE = /^\d{4}-\d{2}-\d{2}$/;
+function isCalendarDate(value) {
+  if (typeof value !== 'string' || !DATE_RE.test(value)) return false;
+  const [year, month, day] = value.split('-').map(Number);
+  if (year < 1 || month < 1 || month > 12 || day < 1) return false;
+  const leap = year % 4 === 0 && (year % 100 !== 0 || year % 400 === 0);
+  const days = [31, leap ? 29 : 28, 31, 30, 31, 30, 31, 31, 30, 31, 30, 31];
+  return day <= days[month - 1];
+}
 const ALLOWED_DECISIONS = new Set(['accept-risk', 'suppress-false-positive']);
 const ALLOWED_SEVERITIES = new Set(['moderate', 'high', 'critical']);
 
@@ -111,17 +119,30 @@ function loadDispositions() {
     if (!ALLOWED_SEVERITIES.has(entry.severity)) failDispositionSchema(`${where}: severity must be one of moderate/high/critical`);
     if (!ALLOWED_DECISIONS.has(entry.decision)) failDispositionSchema(`${where}: decision must be one of accept-risk/suppress-false-positive`);
     for (const key of ['decidedAt', 'expiresAt']) {
-      if (typeof entry[key] !== 'string' || !DATE_RE.test(entry[key])) failDispositionSchema(`${where}: ${key} must be YYYY-MM-DD`);
+      if (!isCalendarDate(entry[key])) failDispositionSchema(`${where}: ${key} must be a real calendar date in YYYY-MM-DD format`);
     }
     if (entry.decidedAt > entry.expiresAt) failDispositionSchema(`${where}: decidedAt ${entry.decidedAt} is after expiresAt ${entry.expiresAt}`);
   });
+  // Keep history, but never allow overlapping decisions for the same advisory.
+  const byAdvisory = new Map();
+  for (const [index, entry] of parsed.dispositions.entries()) {
+    const key = JSON.stringify([entry.package, entry.advisoryUrl, entry.severity]);
+    const prior = byAdvisory.get(key) || [];
+    for (const previous of prior) {
+      if (entry.decidedAt <= previous.expiresAt && previous.decidedAt <= entry.expiresAt) {
+        failDispositionSchema(`dispositions[${index}]: validity window overlaps another decision for the same package/advisory/severity`);
+      }
+    }
+    prior.push(entry);
+    byAdvisory.set(key, prior);
+  }
   return parsed.dispositions;
 }
 
 const dispositions = loadDispositions();
 const today = process.env.SECURITY_CONTRACT_TODAY || new Date().toISOString().slice(0, 10);
-if (!DATE_RE.test(today)) {
-  console.error(`NPM SECURITY CONTRACT: invalid SECURITY_CONTRACT_TODAY override: ${today}`);
+if (!isCalendarDate(today)) {
+  console.error(`NPM SECURITY CONTRACT: invalid SECURITY_CONTRACT_TODAY calendar date: ${today}`);
   process.exit(2);
 }
 

@@ -152,4 +152,21 @@ directAndInherited.via.push('upstream-fixture');
 result = run({ [name]: directAndInherited }, [disposition()], todayEnv);
 assert.equal(result.status, 1, 'direct acceptance must not implicitly cover inherited risk');
 
-console.log('✅ npm security contract test passed (17 cases)');
+// 18–22. Dates must be real calendar days, and renewals may not overlap.
+result = run({ [name]: moderateRow(name, urlA) }, [disposition({ decidedAt: '2026-02-31' })], todayEnv);
+assert.equal(result.status, 2, 'impossible decidedAt date must be rejected');
+result = run({ [name]: moderateRow(name, urlA) }, [disposition({ expiresAt: '2026-02-29' })], todayEnv);
+assert.equal(result.status, 2, 'non-leap-year February 29 must be rejected');
+result = run({}, null, { SECURITY_CONTRACT_TODAY: '2026-02-30' });
+assert.equal(result.status, 2, 'impossible current-date override must be rejected');
+
+const overlap = disposition({ decidedAt: '2026-12-01', expiresAt: '2027-03-01', decision: 'suppress-false-positive' });
+result = run({ [name]: moderateRow(name, urlA) }, [disposition(), overlap], todayEnv);
+assert.equal(result.status, 2, 'overlapping decisions for one advisory must be rejected');
+
+const priorDecision = disposition({ expiresAt: '2026-11-18' });
+const renewedDecision = disposition({ decidedAt: '2026-11-19', expiresAt: '2027-02-01' });
+result = run({ [name]: moderateRow(name, urlA) }, [priorDecision, renewedDecision], todayEnv);
+assert.equal(result.status, 0, 'non-overlapping historical renewal must remain valid: ' + result.stderr);
+
+console.log('✅ npm security contract test passed (22 cases)');
