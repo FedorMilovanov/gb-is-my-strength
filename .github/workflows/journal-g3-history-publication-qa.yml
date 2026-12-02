@@ -97,8 +97,9 @@ concurrency:
 
 jobs:
   native-mobile-navigation:
+    # Match the canonical Pages runner; ubuntu-latest/Resolute exhausted the 55-minute three-engine browser gate.
     name: G3/JOURNAL mobile keyboard and sources (${{ matrix.engine }})
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
     timeout-minutes: 55
     strategy:
       fail-fast: false
