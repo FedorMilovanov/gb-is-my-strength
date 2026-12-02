@@ -337,6 +337,58 @@ async function runScrollTopOcclusion(browser, origin, report) {
     assert.equal(focusProtection.retained, true, `${viewport.name}: focused back-to-top control must remain available until blur`);
     assert.deepEqual(runtimeErrors, [], `${viewport.name}: runtime errors: ${runtimeErrors.join('\\n')}`);
 
+    // Re-enter the clear position used by the existing two-engine Home
+    // browser contract. A block heading can overlap without painting text
+    // in the button footprint; the old broad hit test hid it at 390px.
+    const scrollInstantly = (y) => page.evaluate((target) => {
+      const rootBehavior = document.documentElement.style.scrollBehavior;
+      const bodyBehavior = document.body.style.scrollBehavior;
+      document.documentElement.style.scrollBehavior = 'auto';
+      document.body.style.scrollBehavior = 'auto';
+      window.scrollTo(0, target);
+      document.documentElement.style.scrollBehavior = rootBehavior;
+      document.body.style.scrollBehavior = bodyBehavior;
+    }, y);
+    await page.evaluate(() => document.fonts.ready);
+    await scrollInstantly(900);
+    await page.waitForFunction(() => Math.round(window.scrollY) === 900);
+    const clearance = await page.evaluate(() => {
+      const button = document.getElementById('hScrollTop');
+      const heading = document.querySelector('.ed-archive-head h2');
+      if (!button || !heading) throw new Error('scroll-top clearance fixture is missing');
+      const oldHidden = button.hidden;
+      button.hidden = false;
+      const buttonRect = button.getBoundingClientRect();
+      button.hidden = oldHidden;
+      const intersects = (a, b) => a.left < b.right && a.right > b.left
+        && a.top < b.bottom && a.bottom > b.top;
+      const range = document.createRange();
+      range.selectNodeContents(heading);
+      return {
+        scrollY: window.scrollY,
+        blockOverlap: intersects(buttonRect, heading.getBoundingClientRect()),
+        textOverlap: Array.from(range.getClientRects()).some((fragment) => intersects(buttonRect, fragment)),
+      };
+    });
+    result.clearance = clearance;
+    assert.equal(clearance.textOverlap, false, `${viewport.name}: clearance fixture covers actual heading text`);
+    const scrollTop = page.locator('#hScrollTop');
+    await scrollTop.waitFor({ state: 'visible', timeout: 5000 });
+    assert.equal(await scrollTop.count(), 1, 'back-to-top control was duplicated');
+    assert.equal(await scrollTop.evaluate((element) => element.classList.contains('visible') && !element.hidden), true,
+      `${viewport.name}: button did not reappear after real occlusion`);
+    const clearScreenshot = path.join(REPORT_DIR, `scroll-top-clear-${viewport.width}.png`);
+    await page.screenshot({ path: clearScreenshot, fullPage: false });
+    await scrollTop.click();
+    await page.waitForFunction(() => Math.round(window.scrollY) === 0);
+    await scrollInstantly(900);
+    await scrollTop.waitFor({ state: 'visible', timeout: 5000 });
+    await scrollTop.focus();
+    await page.keyboard.press('Enter');
+    await page.waitForFunction(() => Math.round(window.scrollY) === 0);
+    result.clearance = { ...clearance, pointerScrollToZero: true, keyboardScrollToZero: true, screenshot: path.relative(ROOT, clearScreenshot) };
+    assert.deepEqual(runtimeErrors, [], `${viewport.name}: runtime errors after clearance and activation`);
+
     await context.close();
   }
   report.scrollTopOcclusion = results;

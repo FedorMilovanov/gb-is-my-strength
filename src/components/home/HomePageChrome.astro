@@ -283,30 +283,60 @@ window.SITE_CONFIG = {
     const button = document.getElementById('hScrollTop');
     if (!button) return;
 
-    // A fixed control must never cover article copy or another usable target.
-    // Probe through the button at several points so the check follows real
-    // viewport geometry rather than a guessed offset or a single card selector.
-    const protectedContent = [
-      'a[href]',
-      'button:not(#hScrollTop)',
-      'input:not([type="hidden"])',
-      'select',
-      'textarea',
-      'summary',
-      '[role="button"]',
+    // Keep the entire hit area of a real control protected, but distinguish
+    // readable text fragments from the unused width of a block-level heading.
+    const interactiveContent = [
+      'a[href]', 'button:not(#hScrollTop)', 'input:not([type="hidden"])',
+      'select', 'textarea', 'summary', '[role="button"]',
       '[tabindex]:not([tabindex="-1"])',
-      'h1, h2, h3, h4, h5, p, li, blockquote, figcaption',
-      'img, video, canvas, iframe, figure',
-      '.h-article-card',
-      '.h-refutation-card',
-      '.h-article-meta',
-      '.h-meta-tag',
-      '.h-article-kicker',
-      '.h-featured-series',
-      '.h-mobile-path-card',
-      '.h-mobile-dash-card',
-      '.h-home-roadmap__item',
     ].join(',');
+    const mediaContent = 'img, video, canvas, iframe';
+    const readableContent = [
+      'h1, h2, h3, h4, h5, h6, p, li, blockquote, figcaption',
+      '.h-article-meta', '.h-meta-tag', '.h-article-kicker',
+    ].join(',');
+    const solidContent = [interactiveContent, mediaContent].join(',');
+    const protectedContent = [solidContent, readableContent].join(',');
+
+    const intersects = (a, b) => a.left < b.right && a.right > b.left
+      && a.top < b.bottom && a.bottom > b.top;
+    const rendered = (element) => {
+      if (element.closest('[hidden]')) return false;
+      if (typeof element.checkVisibility === 'function'
+        && !element.checkVisibility({ checkOpacity: true, checkVisibilityCSS: true })) return false;
+      const style = getComputedStyle(element);
+      return style.visibility === 'visible' && style.display !== 'none'
+        && Number(style.opacity) > 0;
+    };
+
+    function intersectsProtectedContent(rect) {
+      // Read layout only for elements intersecting the control footprint.
+      // Unlike sampled hit points, client rectangles detect thin intersections
+      // between the sample locations; inline links retain their line boxes.
+      const range = document.createRange();
+      const seenText = new Set();
+      for (const element of document.querySelectorAll(protectedContent)) {
+        if (button.contains(element) || !intersects(rect, element.getBoundingClientRect())
+          || !rendered(element)) continue;
+
+        if (element.matches(solidContent)) {
+          if (Array.from(element.getClientRects()).some((fragment) => intersects(rect, fragment))) return true;
+          continue;
+        }
+
+        const walker = document.createTreeWalker(element, NodeFilter.SHOW_TEXT);
+        while (walker.nextNode()) {
+          const node = walker.currentNode;
+          if (seenText.has(node) || !node.textContent.trim()) continue;
+          seenText.add(node);
+          // Interactive ancestors are already checked as full hit targets.
+          if (node.parentElement.closest(solidContent) || !rendered(node.parentElement)) continue;
+          range.selectNodeContents(node);
+          if (Array.from(range.getClientRects()).some((fragment) => intersects(rect, fragment))) return true;
+        }
+      }
+      return false;
+    }
 
     let frame = 0;
     const schedule = () => {
@@ -316,6 +346,10 @@ window.SITE_CONFIG = {
     function update() {
       frame = 0;
       if (!button.isConnected) return;
+      if (!button.classList.contains('visible')) {
+        button.hidden = false;
+        return;
+      }
 
       // Temporarily unhide only for measurement. This is synchronous and cannot
       // paint a flash; the final state is restored before the frame is rendered.
@@ -328,24 +362,7 @@ window.SITE_CONFIG = {
         return;
       }
 
-      let occluded = false;
-      const samples = [0.2, 0.5, 0.8];
-      for (const xRatio of samples) {
-        for (const yRatio of samples) {
-          const x = rect.left + rect.width * xRatio;
-          const y = rect.top + rect.height * yRatio;
-          const stack = document.elementsFromPoint
-            ? document.elementsFromPoint(x, y)
-            : [document.elementFromPoint(x, y)].filter(Boolean);
-          const hit = stack.find((element) => !button.contains(element));
-          if (hit?.closest?.(protectedContent)) {
-            occluded = true;
-            break;
-          }
-        }
-        if (occluded) break;
-      }
-
+      const occluded = intersectsProtectedContent(rect);
       // Never remove keyboard focus from a control while the user is operating it.
       button.hidden = occluded && document.activeElement !== button;
     }
@@ -356,6 +373,14 @@ window.SITE_CONFIG = {
       window.addEventListener('orientationchange', schedule, { passive: true });
       window.addEventListener('pageshow', schedule);
       button.addEventListener('blur', schedule);
+      button.addEventListener('transitionend', schedule);
+      // The canonical scroll runtime owns the visibility threshold. Its
+      // class change can occur in a later frame than our scroll event.
+      if (typeof MutationObserver === 'function') {
+        new MutationObserver(schedule).observe(button, {
+          attributes: true, attributeFilter: ['class'],
+        });
+      }
       window.visualViewport?.addEventListener('resize', schedule, { passive: true });
       window.visualViewport?.addEventListener('scroll', schedule, { passive: true });
 
