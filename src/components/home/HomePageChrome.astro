@@ -318,15 +318,7 @@ window.SITE_CONFIG = {
       const wasHidden = button.hidden;
       if (wasHidden) button.hidden = false;
 
-      // Measure the settled fixed rectangle, not the 16px entrance/hover
-      // transform. Restore styles synchronously before the browser can paint.
-      const previousTransition = button.style.transition;
-      const previousTransform = button.style.transform;
-      button.style.transition = 'none';
-      button.style.transform = 'none';
       const rect = button.getBoundingClientRect();
-      button.style.transform = previousTransform;
-      button.style.transition = previousTransition;
       if (rect.width <= 0 || rect.height <= 0) {
         button.hidden = wasHidden;
         return;
