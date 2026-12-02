@@ -94,9 +94,10 @@ concurrency:
 
 jobs:
   home-browser-contract:
+    # Keep browser dependencies on the canonical release runner; ubuntu-latest/Resolute stalled in the 55-minute three-engine gate.
     name: Home Chromium WebKit contract
-    runs-on: ubuntu-latest
-    timeout-minutes: 35
+    runs-on: ubuntu-24.04
+    timeout-minutes: 50
     steps:
       - name: Checkout exact source
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
@@ -114,7 +115,7 @@ jobs:
         run: npm ci
 
       - name: Install Chromium and WebKit for Playwright
-        run: timeout 12m npx playwright install --with-deps chromium webkit
+        run: timeout 25m npx playwright install --with-deps chromium webkit
 
       - name: Build production-like dist
         run: npm run strangler:build:production-like
@@ -153,8 +154,8 @@ jobs:
 
   hermenevtika-mobile-chrome-contract:
     name: Hermenevtika Chromium WebKit chrome contract
-    runs-on: ubuntu-latest
-    timeout-minutes: 45
+    runs-on: ubuntu-24.04
+    timeout-minutes: 55
     steps:
       - name: Checkout exact source
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
@@ -227,7 +228,7 @@ jobs:
 
       - name: Install Chromium and WebKit for Playwright
         if: steps.herm-scope.outputs.run == 'true'
-        run: timeout 12m npx playwright install --with-deps chromium webkit
+        run: timeout 25m npx playwright install --with-deps chromium webkit
 
       - name: Validate contract source
         if: steps.herm-scope.outputs.run == 'true'
@@ -257,8 +258,8 @@ jobs:
 
   interactive-audit:
     needs: home-browser-contract
-    runs-on: ubuntu-latest
-    timeout-minutes: 45
+    runs-on: ubuntu-24.04
+    timeout-minutes: 55
     steps:
       - name: Checkout exact source
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
@@ -324,7 +325,7 @@ jobs:
 
       - name: Install Chromium and WebKit for Playwright
         if: steps.audit-scope.outputs.run == 'true'
-        run: timeout 12m npx playwright install --with-deps chromium webkit
+        run: timeout 25m npx playwright install --with-deps chromium webkit
 
       - name: Install Poppler for physical Reader PDF text parity
         if: steps.audit-scope.outputs.run == 'true'
