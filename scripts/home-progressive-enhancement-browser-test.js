@@ -311,7 +311,7 @@ async function runScrollTopOcclusion(browser, origin, report) {
       button.blur();
       return { retained };
     });
-    await page.waitForFunction(() => document.getElementById('hScrollTop')?.hidden === true, null, { timeout: 5000 });
+    await page.waitForFunction((expectedOccluded) => document.getElementById('hScrollTop')?.hidden === expectedOccluded, viewport.expectOccluded, { timeout: 5000 });
 
     const screenshot = path.join(REPORT_DIR, `scroll-top-viewport-${viewport.width}.png`);
     await page.screenshot({ path: screenshot, fullPage: false });
@@ -454,7 +454,7 @@ async function runWithoutIntersectionObserver(browser, origin, report) {
     await runPrint(browser, origin, report);
     await runWithoutIntersectionObserver(browser, origin, report);
     report.status = 'pass';
-    console.log('Home progressive-enhancement browser contract: PASS (normal, scroll-top occlusion at 320/390px, no-JS, print, no IntersectionObserver).');
+    console.log('Home progressive-enhancement browser contract: PASS (normal, scroll-top occlusion/focus at 320/390/1440px, no-JS, print, no IntersectionObserver).');
   } catch (error) {
     report.status = 'failure';
     report.failure = {
