@@ -362,10 +362,6 @@ window.SITE_CONFIG = {
       if (homeContent) resizeObserver?.observe(homeContent);
       schedule();
 
-      window.addEventListener('pagehide', () => {
-        if (frame) cancelAnimationFrame(frame);
-        resizeObserver?.disconnect();
-      }, { once: true });
     };
 
     if (document.readyState === 'loading') {
