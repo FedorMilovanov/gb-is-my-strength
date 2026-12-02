@@ -323,24 +323,23 @@ window.SITE_CONFIG = {
         return;
       }
 
-      const previousPointerEvents = button.style.pointerEvents;
-      button.style.pointerEvents = 'none';
       let occluded = false;
       const samples = [0.2, 0.5, 0.8];
       for (const xRatio of samples) {
         for (const yRatio of samples) {
-          const hit = document.elementFromPoint(
-            rect.left + rect.width * xRatio,
-            rect.top + rect.height * yRatio,
-          );
-          if (hit && !button.contains(hit) && hit.closest?.(protectedContent)) {
+          const x = rect.left + rect.width * xRatio;
+          const y = rect.top + rect.height * yRatio;
+          const stack = document.elementsFromPoint
+            ? document.elementsFromPoint(x, y)
+            : [document.elementFromPoint(x, y)].filter(Boolean);
+          const hit = stack.find((element) => !button.contains(element));
+          if (hit?.closest?.(protectedContent)) {
             occluded = true;
             break;
           }
         }
         if (occluded) break;
       }
-      button.style.pointerEvents = previousPointerEvents;
 
       // Never remove keyboard focus from a control while the user is operating it.
       button.hidden = occluded && document.activeElement !== button;
