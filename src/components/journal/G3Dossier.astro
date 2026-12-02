@@ -210,7 +210,7 @@ const sourceReaderView = (entry: G3SourceBibliographyEntry) => {
         <picture>
           <source type="image/avif" srcset={cover.avifSrcset} sizes={coverSizes} />
           <img src={cover.src} srcset={cover.webpSrcset} sizes={coverSizes}
-               width={cover.width} height={cover.height} alt="" aria-hidden="true"
+               width={cover.width} height={cover.height} alt={cover.alt} aria-hidden="true"
                decoding="async" loading="eager" fetchpriority="high" />
         </picture>
         <figcaption><span>G3 Ministries</span> {cover.caption}</figcaption>

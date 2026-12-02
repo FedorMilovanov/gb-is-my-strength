@@ -31,7 +31,7 @@ const screenReaderLabelStyle = 'position:absolute;width:1px;height:1px;padding:0
     <span id={mediaLabelId} style={screenReaderLabelStyle}>{media.alt}</span>
     <picture>
       {media.avifSrcset && <source type="image/avif" srcset={media.avifSrcset} sizes={media.sizes}/>}
-      <img src={media.src} srcset={media.webpSrcset} sizes={media.sizes} alt="" aria-hidden="true"
+      <img src={media.src} srcset={media.webpSrcset} sizes={media.sizes} alt={media.alt} aria-hidden="true"
         width={media.width} height={media.height} loading={variant === 'feature' ? 'eager' : 'lazy'} fetchpriority={variant === 'feature' ? 'high' : 'auto'} decoding="async"/>
     </picture>
     <figcaption><span>{media.caption}</span>{media.note && <span>{media.note}</span>}</figcaption>

@@ -54,7 +54,7 @@ const screenReaderLabelStyle = 'position:absolute;width:1px;height:1px;padding:0
     <picture>
       {cover.avifSrcset && <source type="image/avif" srcset={cover.avifSrcset} sizes={sizes} />}
       <img src={cover.src} srcset={cover.webpSrcset} sizes={sizes}
-           width={cover.width} height={cover.height} alt="" aria-hidden="true"
+           width={cover.width} height={cover.height} alt={cover.alt} aria-hidden="true"
            decoding="async" loading="eager" fetchpriority="high" />
     </picture>
     <figcaption><span>{series}</span> {cover.caption}</figcaption>
