@@ -261,9 +261,6 @@ async function runScrollTopOcclusion(browser, origin, report) {
 
       button.hidden = false;
       const nextFrame = () => new Promise((resolve) => requestAnimationFrame(resolve));
-      await nextFrame();
-      await nextFrame();
-
       const buttonRect = button.getBoundingClientRect();
       const targetRect = target.getBoundingClientRect();
       const desiredCenter = buttonRect.top + buttonRect.height / 2;
@@ -443,7 +440,7 @@ async function runWithoutIntersectionObserver(browser, origin, report) {
     await runPrint(browser, origin, report);
     await runWithoutIntersectionObserver(browser, origin, report);
     report.status = 'pass';
-    console.log('Home progressive-enhancement browser contract: PASS (normal, no-JS, print, no IntersectionObserver).');
+    console.log('Home progressive-enhancement browser contract: PASS (normal, scroll-top occlusion at 320/390px, no-JS, print, no IntersectionObserver).');
   } catch (error) {
     report.status = 'failure';
     report.failure = {
