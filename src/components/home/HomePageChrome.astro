@@ -129,6 +129,10 @@ import SiteSectionsMenuRuntime from '@/components/article-pilots/_shared/SiteSec
 </button>
 
 <style is:global>
+  body.home-page .h-scroll-top[hidden] {
+    display: none !important;
+  }
+
   body.home-page .h-mobile-nav__head-actions {
     display: flex;
     align-items: center;
@@ -274,6 +278,101 @@ window.SITE_CONFIG = {
     syncFocus();
   })();
 </script>
+<script is:inline>
+  (() => {
+    const button = document.getElementById('hScrollTop');
+    if (!button) return;
+
+    // A fixed control must never cover article copy or another usable target.
+    // Probe through the button at several points so the check follows real
+    // viewport geometry rather than a guessed offset or a single card selector.
+    const protectedContent = [
+      'a[href]',
+      'button:not(#hScrollTop)',
+      'input:not([type="hidden"])',
+      'select',
+      'textarea',
+      'summary',
+      '[role="button"]',
+      '[tabindex]:not([tabindex="-1"])',
+      'h1, h2, h3, h4, h5, p, li, blockquote, figcaption',
+      'img, video, canvas, iframe, figure',
+      '.h-article-card',
+      '.h-featured-series',
+      '.h-mobile-path-card',
+      '.h-mobile-dash-card',
+      '.h-home-roadmap__item',
+    ].join(',');
+
+    let frame = 0;
+    const schedule = () => {
+      if (!frame) frame = requestAnimationFrame(update);
+    };
+
+    function update() {
+      frame = 0;
+      if (!button.isConnected) return;
+
+      // Temporarily unhide only for measurement. This is synchronous and cannot
+      // paint a flash; the final state is restored before the frame is rendered.
+      const wasHidden = button.hidden;
+      if (wasHidden) button.hidden = false;
+      const rect = button.getBoundingClientRect();
+      if (rect.width <= 0 || rect.height <= 0) {
+        button.hidden = wasHidden;
+        return;
+      }
+
+      const previousPointerEvents = button.style.pointerEvents;
+      button.style.pointerEvents = 'none';
+      let occluded = false;
+      const samples = [0.2, 0.5, 0.8];
+      for (const xRatio of samples) {
+        for (const yRatio of samples) {
+          const hit = document.elementFromPoint(
+            rect.left + rect.width * xRatio,
+            rect.top + rect.height * yRatio,
+          );
+          if (hit && !button.contains(hit) && hit.closest?.(protectedContent)) {
+            occluded = true;
+            break;
+          }
+        }
+        if (occluded) break;
+      }
+      button.style.pointerEvents = previousPointerEvents;
+
+      // Never remove keyboard focus from a control while the user is operating it.
+      button.hidden = occluded && document.activeElement !== button;
+    }
+
+    const initialize = () => {
+      window.addEventListener('scroll', schedule, { passive: true });
+      window.addEventListener('resize', schedule, { passive: true });
+      window.addEventListener('orientationchange', schedule, { passive: true });
+      window.visualViewport?.addEventListener('resize', schedule, { passive: true });
+      window.visualViewport?.addEventListener('scroll', schedule, { passive: true });
+
+      const resizeObserver = typeof ResizeObserver === 'function'
+        ? new ResizeObserver(schedule)
+        : null;
+      resizeObserver?.observe(document.documentElement);
+      schedule();
+
+      window.addEventListener('pagehide', () => {
+        if (frame) cancelAnimationFrame(frame);
+        resizeObserver?.disconnect();
+      }, { once: true });
+    };
+
+    if (document.readyState === 'loading') {
+      document.addEventListener('DOMContentLoaded', initialize, { once: true });
+    } else {
+      initialize();
+    }
+  })();
+</script>
+
 <script is:inline src={assetUrl('js/site-utils.js')} defer></script>
 <script is:inline src={assetUrl('js/scroll-perf.js')} defer></script>
 <script is:inline src={assetUrl('js/site.js')} defer></script>
