@@ -108,8 +108,8 @@ async function withEngine(engineName,engine,base){
     await page.locator('#gbAnalyticsQuiz .gb-study-options button').filter({hasText:label}).first().click();
     return{item,feedback:await page.locator('#gbAnalyticsQuiz .gb-study-feedback strong').textContent()};
   };
-  const verifyGillSystematicsQuiz=async(targetPage,correct,followSource,label)=>{
-    await targetPage.goto(base+GILL,{waitUntil:'domcontentloaded',timeout:30000});
+  const verifyGillSystematicsQuiz=async(targetPage,correct,followSource,label,route=GILL)=>{
+    await targetPage.goto(base+route,{waitUntil:'domcontentloaded',timeout:30000});
     await targetPage.evaluate(()=>sessionStorage.removeItem('gb-reader-study-v1:'+location.pathname));
     await targetPage.reload({waitUntil:'domcontentloaded',timeout:30000});
     await targetPage.locator('#gbAnalyticsStudy:not([hidden])').waitFor({timeout:20000});
@@ -228,11 +228,16 @@ async function withEngine(engineName,engine,base){
     document.querySelectorAll('#gbAnalyticsStudy').length===1&&
     !document.querySelector('#gillLearningOverlay,#mobLearningBtn')));
   await dp.screenshot({path:path.join(OUT,engineName+'-w57-desktop.png')});
-  await dp.goto(base+GILL,{waitUntil:'domcontentloaded'});
+  // Explicitly select standard Reader mode: the bare URL may start an
+  // asynchronous canonicalization to reader-pilot=0, interrupting a later goto.
+  const standardGill=GILL+'?reader-pilot=0';
+  await dp.goto(base+standardGill,{waitUntil:'domcontentloaded'});
+  await dp.waitForURL(u=>u.pathname===GILL&&u.searchParams.get('reader-pilot')==='0',{timeout:15000});
   await dp.locator('#gbAnalyticsStudy:not([hidden])').waitFor({timeout:15000});
   ck(engineName+' standard desktop: inline article quiz fallback',
-    await dp.locator('#quizPlaceholder #gbAnalyticsStudy').count()===1);
-  await verifyGillSystematicsQuiz(dp,true,true,'desktop correct-answer and reread path');
+    await dp.locator('#quizPlaceholder #gbAnalyticsStudy').count()===1&&
+    await dp.locator('body.np-w57-ready').count()===0);
+  await verifyGillSystematicsQuiz(dp,true,true,'desktop correct-answer and reread path',standardGill);
   await dc.close();
  }finally{await browser.close();}
 }
