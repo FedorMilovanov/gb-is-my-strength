@@ -240,13 +240,15 @@ async function runNormal(browser, origin, report) {
 async function runScrollTopOcclusion(browser, origin, report) {
   const results = [];
   for (const viewport of [
-    { name: 'mobile-320', width: 320, height: 720 },
-    { name: 'mobile-390', width: 390, height: 844 },
+    { name: 'mobile-320', width: 320, height: 720, expectOccluded: true },
+    { name: 'mobile-390', width: 390, height: 844, expectOccluded: true },
+    { name: 'desktop-1440', width: 1440, height: 900, expectOccluded: false },
   ]) {
+    const mobile = viewport.width <= 760;
     const context = await browser.newContext({
       viewport: { width: viewport.width, height: viewport.height },
-      isMobile: true,
-      hasTouch: true,
+      isMobile: mobile,
+      hasTouch: mobile,
     });
     const page = await context.newPage();
     const runtimeErrors = [];
@@ -283,10 +285,10 @@ async function runScrollTopOcclusion(browser, origin, report) {
       };
     });
 
-    await page.waitForFunction(() => {
+    await page.waitForFunction((expectedOccluded) => {
       const button = document.getElementById('hScrollTop');
-      return button?.classList.contains('visible') && button.hidden;
-    }, null, { timeout: 5000 });
+      return button?.classList.contains('visible') && button.hidden === expectedOccluded;
+    }, viewport.expectOccluded, { timeout: 5000 });
 
     const state = await page.evaluate(() => {
       const button = document.getElementById('hScrollTop');
@@ -300,7 +302,7 @@ async function runScrollTopOcclusion(browser, origin, report) {
         hiddenButtonRect: { width: rect.width, height: rect.height },
       };
     });
-    const screenshot = path.join(REPORT_DIR, `scroll-top-occlusion-${viewport.width}.png`);
+    const screenshot = path.join(REPORT_DIR, `scroll-top-viewport-${viewport.width}.png`);
     await page.screenshot({ path: screenshot, fullPage: false });
     const result = { viewport, aligned, state, runtimeErrors, screenshot: path.relative(ROOT, screenshot) };
     results.push(result);
@@ -309,9 +311,9 @@ async function runScrollTopOcclusion(browser, origin, report) {
       && aligned.buttonRect.right > state.targetRect.left
       && aligned.buttonRect.top < state.targetRect.bottom
       && aligned.buttonRect.bottom > state.targetRect.top;
-    assert.equal(overlaps, true, `${viewport.name}: fixture must place the fixed control over Refutations metadata`);
+    assert.equal(overlaps, viewport.expectOccluded, `${viewport.name}: fixed-control/card overlap did not match the viewport fixture`);
     assert.equal(state.visibleClass, true, `${viewport.name}: normal scroll threshold must still activate the back-to-top control`);
-    assert.equal(state.hidden, true, `${viewport.name}: back-to-top control must hide rather than cover Refutations metadata`);
+    assert.equal(state.hidden, viewport.expectOccluded, `${viewport.name}: back-to-top visibility does not match the actual content collision`);
     assert.deepEqual(runtimeErrors, [], `${viewport.name}: runtime errors: ${runtimeErrors.join('\\n')}`);
 
     await context.close();
