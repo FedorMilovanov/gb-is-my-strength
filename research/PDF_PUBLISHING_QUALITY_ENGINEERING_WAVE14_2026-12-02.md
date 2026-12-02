@@ -22,7 +22,7 @@ Inspected upstream commit a15a96cfaa4ca18a6c0339016645ba1e534db3c8. Git tree con
 | UBSHebrewDicContextualDomains-v0.9.4-en.JSON | 59,010 | Hebrew contextual domains |
 | UBSHebrewDicLexicalDomains-v0.9.4-en.JSON | 114,597 | Hebrew lexical domains |
 
-Total 41,207,922 bytes uncompressed according to Git tree (about 41.2 MB decimal). Do not ship these five files to every Reader client. Existence verified; content of full datasets, checksums, parser, entry counts, reference accuracy and coverage not independently tested in this wave.
+Total 41,207,012 bytes uncompressed according to Git tree (about 41.2 MB decimal). Do not ship these five files to every Reader client. Existence verified; content of full datasets, checksums, parser, entry counts, reference accuracy and coverage not independently tested in this wave.
 
 **Documentation drift:** official Hebrew page and individual README say roughly 90% coverage; dictionaries/README version history says 99% at 0.9.2 and 0.9.3. Root README at inspected commit dates the Hebrew adaptation to 2026 while nested docs retain 2023. Greek v1.1 English files exist, although the dictionary overview only records v1.0 first release. These observations cannot establish actual coverage or a complete release contract. Pin exact file/version; do not market as exhaustive. Measure coverage against the selected edition and tokenization before production.
 
