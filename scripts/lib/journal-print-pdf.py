@@ -32,13 +32,25 @@ def resolve(value):
     return item if item.is_absolute() else ROOT / item
 
 
-def word_floor():
-    path = ROOT / "data" / "journal-print-word-floor.json"
+def word_floor(path=None):
+    """The authored completeness registry is mandatory; never disable a gate."""
+    path = ROOT / "data" / "journal-print-word-floor.json" if path is None else Path(path)
     try:
-        payload = json.loads(path.read_text())
-        return {k: int(v) for k, v in payload.get("floors", {}).items()}
-    except (OSError, ValueError):
-        return {}
+        payload = json.loads(path.read_text(encoding="utf-8"))
+    except (OSError, ValueError) as error:
+        raise ValueError(f"Invalid PDF word-floor registry {path}: {error}") from error
+    floors = payload.get("floors") if isinstance(payload, dict) else None
+    if not isinstance(floors, dict):
+        raise ValueError(f"Invalid PDF word-floor registry {path}: floors must be an object")
+    expected = {f"history/{paper}/{theme}/{mode}" for paper in PAPER_POINTS
+                for theme in ("light", "dark") for mode in ("js", "nojs")}
+    if set(floors) != expected:
+        raise ValueError(f"Invalid PDF word-floor registry {path}: missing keys "
+                         f"{sorted(expected - set(floors))}; unexpected keys {sorted(set(floors) - expected)}")
+    for name, value in floors.items():
+        if type(value) is not int or value <= 0:
+            raise ValueError(f"Invalid PDF word-floor registry {path}: {name} must be a positive integer")
+    return floors
 
 
 def normalize(text, *, fold=False):
@@ -168,7 +180,12 @@ def inspect(case):
 
 
 def analyze(capture, baseline=None):
-    FLOORS = word_floor()
+    try:
+        FLOORS = word_floor()
+    except ValueError as error:
+        return {"head": capture["head"], "baselineHead": baseline["head"] if baseline else None,
+                "note": "PDF inspection aborted: authored completeness registry is invalid.",
+                "cases": [], "problems": [str(error)]}
     cases = capture["cases"]
     before = {key(case): case for case in baseline["cases"]} if baseline else {}
     problems, results = [], []
@@ -214,8 +231,8 @@ def analyze(capture, baseline=None):
                     failures.append("internal editorial handoff wording leaked into published article PDF")
                 if result["lastPageWords"] < 65:
                     failures.append(f"near-empty final historical paper sheet ({result['lastPageWords']} words)")
-                floor = FLOORS.get(floor_key(case))
-                if floor and result["totalPageWords"] < floor * WORD_FLOOR_SHARE:
+                floor = FLOORS[floor_key(case)]
+                if result["totalPageWords"] < floor * WORD_FLOOR_SHARE:
                     failures.append(
                         f"printed word total collapsed ({floor} -> {result['totalPageWords']} words, "
                         f"floor {floor * WORD_FLOOR_SHARE:.0f})")
