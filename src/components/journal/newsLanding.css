@@ -66,6 +66,13 @@
   }
 }
 @media print {
+  /* The landing shell already resets its own padding in journalEditorial.css.
+     Remove the screen-only 44px touch target from the printed footer link so
+     the complete footer fits in Letter's remaining content area. */
+  .journal-edition .journal-landing + .journal-footer a {
+    min-height: 0;
+    padding-block: 0;
+  }
   .journal-edition .journal-landing .journal-hero { display: block; padding: 0 0 14pt; }
   .journal-edition .journal-landing .journal-hero h1 { font-size: 38pt; margin: 0 0 8pt; }
   .journal-edition .journal-landing .journal-featured { display: block; padding: 12pt 0; }
