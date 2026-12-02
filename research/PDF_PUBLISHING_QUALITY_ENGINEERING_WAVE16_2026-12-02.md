@@ -232,18 +232,18 @@ If a later production task demonstrates recurring need, add an optional per-clai
   "attributionLayer": "named-author",
   "locator": {
     "bibliographicPageRange": "49-68",
-    "pdfLeafIndex": 21,
+    "pdfLeafNumber": 21,
     "printedPageLabel": "69",
     "heading": "Conclusion"
   },
   "evidenceNote": "The article criticizes broad proponents and requires them to address John 14:26; it does not explicitly endorse the series' narrow model.",
-  "reviewer": "human-editor",
-  "reviewedAt": "2026-12-02",
+  "reviewer": null,
+  "reviewedAt": null,
   "limitations": ["PDF page-label anomaly"]
 }
 ```
 
-This is a design sketch, not a production schema change. Do not add a mandatory field to all existing articles until a representative pilot proves that the model is stable and maintainable.
+This is a design sketch, not a production schema change or a completed human review record. pdfLeafNumber is one-based (21 corresponds to zero-based index 20); null reviewer and reviewedAt explicitly mean independent human adjudication is pending. The bibliographic range is the advertised citation, not independently reconciled against the printed issue. Do not add a mandatory field to all existing articles until a representative pilot proves that the model is stable and maintainable.
 
 ## 6. Machine/human boundary
 
