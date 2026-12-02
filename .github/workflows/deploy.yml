@@ -288,8 +288,6 @@ jobs:
         id: home_refutations
         run: node scripts/visual-parity-home-refutations-box-model-browser-test.js
 
-
-
       - name: Gill pre-v16 submenu regression audit
         env:
           GILL_SUBMENU_REQUIRE_LIVE: '1'
@@ -310,8 +308,23 @@ jobs:
           path: |
             reports/visual-parity/home-refutations-box-model/
             reports/gill-mobile-layout-audit-2026-06-29/summary.json
-          if-no-files-found: warn
+          if-no-files-found: error
           retention-days: 30
+
+      - name: Verify individual Home and Gill evidence completeness
+        if: ${{ always() && (steps.home_refutations.outcome == 'success' || steps.gill_mobile_layout.outcome == 'success' || steps.gill_mobile_layout.outcome == 'failure') }}
+        env:
+          HOME_OUTCOME: ${{ steps.home_refutations.outcome }}
+          GILL_OUTCOME: ${{ steps.gill_mobile_layout.outcome }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          if [[ "$HOME_OUTCOME" == success ]]; then
+            test -s reports/visual-parity/home-refutations-box-model/report.json
+          fi
+          if [[ "$GILL_OUTCOME" == success || "$GILL_OUTCOME" == failure ]]; then
+            test -s reports/gill-mobile-layout-audit-2026-06-29/summary.json
+          fi
 
       - name: Broad production-like dist runtime smoke
         run: node scripts/dist-smoke-audit.js --no-build --production-like
