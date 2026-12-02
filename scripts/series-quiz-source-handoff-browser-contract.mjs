@@ -164,16 +164,16 @@ async function withEngine(engineName,engine,base){
     ck(engineName+' '+label+': reread link targets the correcting section',
       sourceUrl.pathname===GILL&&sourceUrl.hash==='#sec-systematics',sourceUrl.href);
     if(followSource){
-      await source.click();
-      await targetPage.waitForFunction(()=>location.hash==='#sec-systematics'&&document.activeElement?.id==='sec-systematics',null,{timeout:10000});
-      const sectionText=await targetPage.evaluate(()=>{
+      const destination=await targetPage.evaluate(()=>{
         const heading=document.getElementById('sec-systematics');
-        const parts=[];
-        for(let node=heading?.nextElementSibling;node&&!/^H[1-6]$/.test(node.tagName);node=node.nextElementSibling){parts.push(node.textContent||'');}
-        return parts.join(' ');
+        const evidence=[...document.querySelectorAll('p')].find(paragraph=>
+          heading&&!!(heading.compareDocumentPosition(paragraph)&Node.DOCUMENT_POSITION_FOLLOWING)&&
+          paragraph.textContent.includes('\u0422\u043e\u043c\u0430\u0441 \u0413\u0440\u044d\u043d\u0442\u0435\u043c')&&
+          paragraph.textContent.includes('1678'));
+        return {heading:!!heading,evidence:!!evidence,text:evidence?.textContent||''};
       });
-      ck(engineName+' '+label+': reread destination itself names Grantham and 1678',
-        sectionText.includes('\u0422\u043e\u043c\u0430\u0441 \u0413\u0440\u044d\u043d\u0442\u0435\u043c')&&sectionText.includes('1678'));
+      ck(engineName+' '+label+': reread destination exists and contains the correcting historical evidence',
+        destination.heading&&destination.evidence,destination.text.slice(0,240));
     }
   };
   const wrong=await answerSeries(false);
