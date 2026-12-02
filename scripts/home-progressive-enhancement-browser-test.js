@@ -291,6 +291,8 @@ async function runScrollTopOcclusion(browser, origin, report) {
       };
     });
 
+    report.scrollTopOcclusion = [...results, { viewport, aligned, status: 'awaiting-occlusion-state' }];
+
     await page.waitForFunction((expectedOccluded) => {
       const button = document.getElementById('hScrollTop');
       return button?.classList.contains('visible') && button.hidden === expectedOccluded;
@@ -323,6 +325,7 @@ async function runScrollTopOcclusion(browser, origin, report) {
     await page.screenshot({ path: screenshot, fullPage: false });
     const result = { viewport, aligned, state, focusProtection, runtimeErrors, screenshot: path.relative(ROOT, screenshot) };
     results.push(result);
+    report.scrollTopOcclusion = results;
 
     const overlaps = aligned.buttonRect.left < state.targetRect.right
       && aligned.buttonRect.right > state.targetRect.left
