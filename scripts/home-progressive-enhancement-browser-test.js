@@ -381,12 +381,41 @@ async function runScrollTopOcclusion(browser, origin, report) {
     await page.screenshot({ path: clearScreenshot, fullPage: false });
     await scrollTop.click();
     await page.waitForFunction(() => Math.round(window.scrollY) === 0);
+    result.clearance = { ...clearance, pointerScrollToZero: true, screenshot: path.relative(ROOT, clearScreenshot) };
+
+    // The outgoing smooth-scroll/opacity transition can still be active at
+    // rounded scrollY=0. Wait for the canonical control to finish hiding
+    // before starting a separate keyboard activation.
+    await page.waitForFunction(() => {
+      const button = document.getElementById('hScrollTop');
+      return Math.round(window.scrollY) === 0 && button
+        && !button.classList.contains('visible')
+        && getComputedStyle(button).visibility === 'hidden';
+    });
     await scrollInstantly(900);
-    await scrollTop.waitFor({ state: 'visible', timeout: 5000 });
+    await page.waitForFunction(() => {
+      const button = document.getElementById('hScrollTop');
+      if (!button) return false;
+      const style = getComputedStyle(button);
+      return Math.round(window.scrollY) === 900 && !button.hidden
+        && button.classList.contains('visible')
+        && style.visibility === 'visible' && Number(style.opacity) > 0.95;
+    });
     await scrollTop.focus();
+    await page.waitForFunction(() => document.activeElement === document.getElementById('hScrollTop'));
+    const keyboardReady = await scrollTop.evaluate((element) => ({
+      focused: element === document.activeElement,
+      visibleClass: element.classList.contains('visible'),
+      hidden: element.hidden,
+      scrollY: Math.round(window.scrollY),
+      opacity: Number(getComputedStyle(element).opacity),
+    }));
+    result.clearance.keyboardReady = keyboardReady;
+    assert.equal(keyboardReady.focused && keyboardReady.visibleClass && !keyboardReady.hidden, true,
+      `${viewport.name}: keyboard activation attempted before the back-to-top control was ready`);
     await page.keyboard.press('Enter');
     await page.waitForFunction(() => Math.round(window.scrollY) === 0);
-    result.clearance = { ...clearance, pointerScrollToZero: true, keyboardScrollToZero: true, screenshot: path.relative(ROOT, clearScreenshot) };
+    result.clearance.keyboardScrollToZero = true;
     assert.deepEqual(runtimeErrors, [], `${viewport.name}: runtime errors after clearance and activation`);
 
     await context.close();
