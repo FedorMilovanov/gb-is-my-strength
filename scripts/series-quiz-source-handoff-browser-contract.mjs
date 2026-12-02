@@ -108,6 +108,74 @@ async function withEngine(engineName,engine,base){
     await page.locator('#gbAnalyticsQuiz .gb-study-options button').filter({hasText:label}).first().click();
     return{item,feedback:await page.locator('#gbAnalyticsQuiz .gb-study-feedback strong').textContent()};
   };
+  const verifyGillSystematicsQuiz=async(targetPage,correct,followSource,label)=>{
+    await targetPage.goto(base+GILL,{waitUntil:'domcontentloaded',timeout:30000});
+    await targetPage.evaluate(()=>sessionStorage.removeItem('gb-reader-study-v1:'+location.pathname));
+    await targetPage.reload({waitUntil:'domcontentloaded',timeout:30000});
+    await targetPage.locator('#gbAnalyticsStudy:not([hidden])').waitFor({timeout:20000});
+    await targetPage.locator('#gbAnalyticsStudy > summary').click();
+    const articleCount=await targetPage.evaluate(()=>window.SITE_CONFIG?.quiz?.questions?.length||0);
+    if(articleCount!==4)throw Error('Gill II article quiz must contain four questions before series mode');
+    for(let i=0;i<articleCount;i++){
+      const index=await targetPage.evaluate(i=>Number(window.SITE_CONFIG.quiz.questions[i].correct),i);
+      await targetPage.locator('#gbAnalyticsQuiz .gb-study-options button').nth(index).click();
+      await targetPage.locator('#gbAnalyticsQuiz .gb-study-feedback').waitFor();
+      await targetPage.locator('#gbAnalyticsQuiz .gb-study-next').click();
+    }
+    await targetPage.locator('[data-study-mode="series"]').click();
+    await targetPage.locator('[data-study-mode="series"][aria-pressed="true"]').waitFor();
+    const bank=await targetPage.evaluate(()=>JSON.parse(document.getElementById('gbAnalyticsStudy').getAttribute('data-study')).series);
+    const targetItem=bank.find(item=>item.id==='gill.scholar.systematics');
+    if(!targetItem)throw Error('Gill systematics question is missing from the series bank');
+    let found=null;
+    for(let i=0;i<bank.length;i++){
+      const question=(await targetPage.locator('#gbAnalyticsQuiz h4').textContent()).trim();
+      const item=bank.find(entry=>entry.question===question);
+      if(!item)throw Error('Rendered series question is absent from its authored bank: '+question);
+      if(item.id==='gill.scholar.systematics'){found=item;break;}
+      await targetPage.locator('#gbAnalyticsQuiz .gb-study-confidence button').first().click();
+      await targetPage.locator('#gbAnalyticsQuiz .gb-study-options button').filter({hasText:item.answers[item.correctIndex]}).first().click();
+      await targetPage.locator('#gbAnalyticsQuiz .gb-study-next').click();
+    }
+    if(!found)throw Error('Gill systematics question did not appear in the complete series cycle');
+    const correctAnswer=found.answers[found.correctIndex];
+    ck(engineName+' '+label+': corrected question and answer are authored',
+      found.question.includes('\u0414\u0436\u043e\u043d\u0430 \u0413\u0438\u043b\u043b\u0430') &&
+      found.correctIndex===0 && correctAnswer.includes('XVIII') &&
+      !correctAnswer.toLowerCase().includes('\u043f\u0435\u0440'));
+    await targetPage.locator('#gbAnalyticsQuiz .gb-study-confidence button').first().click();
+    const answerIndex=correct?found.correctIndex:(found.correctIndex+1)%found.answers.length;
+    const selected=targetPage.locator('#gbAnalyticsQuiz .gb-study-options button').filter({hasText:found.answers[answerIndex]}).first();
+    await selected.click();
+    const feedback=targetPage.locator('#gbAnalyticsQuiz .gb-study-feedback');
+    await feedback.waitFor();
+    const verdict=(await feedback.locator('strong').textContent()).trim();
+    ck(engineName+' '+label+': '+(correct?'correct':'incorrect')+' answer graded correctly',
+      verdict===(correct?'\u0412\u0435\u0440\u043d\u043e':'\u041d\u0435\u0432\u0435\u0440\u043d\u043e'));
+    const feedbackText=(await feedback.textContent()).replace(/\s+/g,' ').trim();
+    ck(engineName+' '+label+': explanation agrees with Gill II chronology',
+      feedbackText.includes('\u0422\u043e\u043c\u0430\u0441 \u0413\u0440\u044d\u043d\u0442\u0435\u043c')&&
+      feedbackText.includes('1678')&&feedbackText.includes('Christianismus Primitivus')&&
+      feedbackText.includes('1769')&&
+      !feedbackText.toLowerCase().includes('\u043f\u0435\u0440\u0432\u043e\u0439'));
+    const source=feedback.locator('a').first();
+    const href=await source.getAttribute('href');
+    const sourceUrl=new URL(href,base+GILL);
+    ck(engineName+' '+label+': reread link targets the correcting section',
+      sourceUrl.pathname===GILL&&sourceUrl.hash==='#sec-systematics',sourceUrl.href);
+    if(followSource){
+      await source.click();
+      await targetPage.waitForFunction(()=>location.hash==='#sec-systematics'&&document.activeElement?.id==='sec-systematics',null,{timeout:10000});
+      const sectionText=await targetPage.evaluate(()=>{
+        const heading=document.getElementById('sec-systematics');
+        const parts=[];
+        for(let node=heading?.nextElementSibling;node&&!/^H[1-6]$/.test(node.tagName);node=node.nextElementSibling){parts.push(node.textContent||'');}
+        return parts.join(' ');
+      });
+      ck(engineName+' '+label+': reread destination itself names Grantham and 1678',
+        sectionText.includes('\u0422\u043e\u043c\u0430\u0441 \u0413\u0440\u044d\u043d\u0442\u0435\u043c')&&sectionText.includes('1678'));
+    }
+  };
   const wrong=await answerSeries(false);
   ck(engineName+' shuffled series wrong answer correctly marked',wrong.feedback==='Неверно');
   await page.locator('#gbAnalyticsQuiz .gb-study-next').click();
@@ -128,6 +196,8 @@ async function withEngine(engineName,engine,base){
   } else {
     ck(engineName+' same-article series source',!!target.hash,target.href);
   }
+  await verifyGillSystematicsQuiz(page,false,false,'mobile wrong-answer path');
+  await verifyGillSystematicsQuiz(page,true,true,'mobile correct-answer and reread path');
   ck(engineName+' no duplicate IDs on Gill II',await page.evaluate(()=>{
     const ids=[...document.querySelectorAll('[id]')].map(e=>e.id);
     return new Set(ids).size===ids.length;
@@ -162,6 +232,7 @@ async function withEngine(engineName,engine,base){
   await dp.locator('#gbAnalyticsStudy:not([hidden])').waitFor({timeout:15000});
   ck(engineName+' standard desktop: inline article quiz fallback',
     await dp.locator('#quizPlaceholder #gbAnalyticsStudy').count()===1);
+  await verifyGillSystematicsQuiz(dp,true,true,'desktop correct-answer and reread path');
   await dc.close();
  }finally{await browser.close();}
 }
