@@ -263,7 +263,13 @@ async function runScrollTopOcclusion(browser, origin, report) {
 
       button.hidden = false;
       const nextFrame = () => new Promise((resolve) => requestAnimationFrame(resolve));
+      const previousTransition = button.style.transition;
+      const previousTransform = button.style.transform;
+      button.style.transition = 'none';
+      button.style.transform = 'none';
       const buttonRect = button.getBoundingClientRect();
+      button.style.transform = previousTransform;
+      button.style.transition = previousTransition;
       const targetRect = target.getBoundingClientRect();
       const desiredCenter = buttonRect.top + buttonRect.height / 2;
       const targetDocumentCenter = window.scrollY + targetRect.top + targetRect.height / 2;
