@@ -156,7 +156,8 @@ class WordFloorTest(unittest.TestCase):
         case = {"kind": "history", "paper": "A4", "theme": "light",
                 "javaScriptEnabled": True, "pdf": "fixture.pdf",
                 "dom": {"companion": {"title": "fixture"}}}
-        valid = {"paperSizeCorrect": True, "allPagesHaveText": True,
+        valid = {"structure": {"structureProblems": []},
+                 "paperSizeCorrect": True, "allPagesHaveText": True,
                  "headingFirstPage": True, "companionTogether": True,
                  "missingSourceTitles": [], "missingSourceBoundaries": [],
                  "printedScreenControls": [], "sourceTitles": 1,
