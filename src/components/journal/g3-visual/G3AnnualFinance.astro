@@ -1,6 +1,7 @@
 ---
 // Parent selects review-only witness or exact adopted Research projection. No public route import here.
 import './finance.css';
+import JournalScreenReaderLabel from '../JournalScreenReaderLabel.astro';
 import { assertAdoptedAnnualFinance, type AdoptedFinance, type FinanceRow } from './adopted-visual-inputs';
 type Props = { reviewOnly: true; proposal: {state:string;currency:string;rows:FinanceRow[]}; projection?: never }
   | { reviewOnly?: false; proposal?: never; projection: AdoptedFinance };
@@ -30,7 +31,8 @@ const points = rows.map((r,i) => [i*100+50,160-r.netAssets/1400000*160].join(','
   {review && <p class="gaf-hold">Внутренняя приёмка · публикация не разрешена</p>}
   <h2>Доходы, расходы и активы</h2>
   <p class="gaf-meta">Финансовые годы, заканчивающиеся в декабре · USD</p>
-  <figure class="gaf-primary">
+  <figure class="gaf-primary" aria-labelledby="gaf-primary-chart-alt">
+    <JournalScreenReaderLabel id="gaf-primary-chart-alt">Столбчатая диаграмма доходов и расходов G3 за 2019–2025 годы: доходы превышали расходы в 2019–2022 годах; расходы превышали доходы в 2023–2025 годах. Точные значения приведены в таблице ниже.</JournalScreenReaderLabel>
     <h3>Доходы и расходы</h3>
     <div class="gaf-legend"><span class="gaf-key gaf-revenue">Доходы</span><span class="gaf-key gaf-expense">Расходы</span><span>млн $</span></div>
     <div class="gaf-plot" aria-hidden="true">
@@ -44,7 +46,8 @@ const points = rows.map((r,i) => [i*100+50,160-r.netAssets/1400000*160].join(','
     <figcaption>Общая нулевая шкала. Доходы 2019 года — 100 долларов.</figcaption>
   </figure>
   <div class="gaf-pair">
-    <figure>
+    <figure aria-labelledby="gaf-result-chart-alt">
+      <JournalScreenReaderLabel id="gaf-result-chart-alt">Диаграмма годового результата G3 за 2019–2025 годы: положительный результат в 2019–2022 годах, отрицательный в 2023–2025 годах. Точные значения приведены в таблице ниже.</JournalScreenReaderLabel>
       <h3>Годовой результат · млн $</h3>
       <div class="gaf-plot" aria-hidden="true">
         <div class="gaf-ticks">{['+0,8','+0,4','0','−0,4','−0,8'].map((l,i) => <span style={`top:${i*25}%`}>{l}</span>)}</div>
@@ -56,7 +59,8 @@ const points = rows.map((r,i) => [i*100+50,160-r.netAssets/1400000*160].join(','
       </div>
       <figcaption>Доходы минус расходы; не изменение чистых активов.</figcaption>
     </figure>
-    <figure>
+    <figure aria-labelledby="gaf-net-assets-chart-alt">
+      <JournalScreenReaderLabel id="gaf-net-assets-chart-alt">Линейная диаграмма чистых активов G3 на конец года: максимум в 2022 году, затем снижение в 2023–2025 годах. Точные значения приведены в таблице ниже.</JournalScreenReaderLabel>
       <h3>Чистые активы · млн $</h3>
       <div class="gaf-plot" aria-hidden="true">
         <div class="gaf-ticks">{['1,4','1,05','0,7','0,35','0'].map((l,i) => <span style={`top:${i*25}%`}>{l}</span>)}</div>

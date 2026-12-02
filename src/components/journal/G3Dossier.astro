@@ -2,6 +2,7 @@
 import JournalEditorialShell from './JournalEditorialShell.astro';
 import JournalEditorialRail from './JournalEditorialRail.astro';
 import JournalArticleHeader from './JournalArticleHeader.astro';
+import JournalScreenReaderLabel from './JournalScreenReaderLabel.astro';
 import JournalContents from './JournalContents.astro';
 import G3ExpenseWaterfall from './g3-graphics/G3ExpenseWaterfall.astro';
 import G3EcosystemSpread from './g3-graphics/G3EcosystemSpread.astro';
@@ -204,11 +205,12 @@ const sourceReaderView = (entry: G3SourceBibliographyEntry) => {
         затем попыталась продолжить работу с новым руководством — и вскоре оказалась
         перед следующим конфликтом.
       </p>
-      <figure class="je-article-cover je-article-cover--intro">
+      <figure class="je-article-cover je-article-cover--intro" aria-labelledby="g3-dossier-cover-alt">
+        <JournalScreenReaderLabel id="g3-dossier-cover-alt">{cover.alt}</JournalScreenReaderLabel>
         <picture>
           <source type="image/avif" srcset={cover.avifSrcset} sizes={coverSizes} />
           <img src={cover.src} srcset={cover.webpSrcset} sizes={coverSizes}
-               width={cover.width} height={cover.height} alt={cover.alt}
+               width={cover.width} height={cover.height} alt="" aria-hidden="true"
                decoding="async" loading="eager" fetchpriority="high" />
         </picture>
         <figcaption><span>G3 Ministries</span> {cover.caption}</figcaption>
