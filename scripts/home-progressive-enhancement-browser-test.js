@@ -302,9 +302,20 @@ async function runScrollTopOcclusion(browser, origin, report) {
         hiddenButtonRect: { width: rect.width, height: rect.height },
       };
     });
+    const focusProtection = await page.evaluate(async () => {
+      const button = document.getElementById('hScrollTop');
+      button.hidden = false;
+      button.focus();
+      await new Promise((resolve) => requestAnimationFrame(() => requestAnimationFrame(resolve)));
+      const retained = document.activeElement === button && !button.hidden;
+      button.blur();
+      return { retained };
+    });
+    await page.waitForFunction(() => document.getElementById('hScrollTop')?.hidden === true, null, { timeout: 5000 });
+
     const screenshot = path.join(REPORT_DIR, `scroll-top-viewport-${viewport.width}.png`);
     await page.screenshot({ path: screenshot, fullPage: false });
-    const result = { viewport, aligned, state, runtimeErrors, screenshot: path.relative(ROOT, screenshot) };
+    const result = { viewport, aligned, state, focusProtection, runtimeErrors, screenshot: path.relative(ROOT, screenshot) };
     results.push(result);
 
     const overlaps = aligned.buttonRect.left < state.targetRect.right
@@ -314,6 +325,7 @@ async function runScrollTopOcclusion(browser, origin, report) {
     assert.equal(overlaps, viewport.expectOccluded, `${viewport.name}: fixed-control/card overlap did not match the viewport fixture`);
     assert.equal(state.visibleClass, true, `${viewport.name}: normal scroll threshold must still activate the back-to-top control`);
     assert.equal(state.hidden, viewport.expectOccluded, `${viewport.name}: back-to-top visibility does not match the actual content collision`);
+    assert.equal(focusProtection.retained, true, `${viewport.name}: focused back-to-top control must remain available until blur`);
     assert.deepEqual(runtimeErrors, [], `${viewport.name}: runtime errors: ${runtimeErrors.join('\\n')}`);
 
     await context.close();
