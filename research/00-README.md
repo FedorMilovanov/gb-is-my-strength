@@ -24,6 +24,7 @@ generated during Refactoring 6.0 analysis.
 
 | PDF_PUBLISHING_QUALITY_ENGINEERING_WAVE13_2026-12-02.md | New Testament manuscript witnesses, critical editions, transcription and image rights wave 13: 42 new unique references; includes adoption triage and PDF visual-preservation gates |
 | PDF_PUBLISHING_QUALITY_ENGINEERING_WAVE14_2026-12-02.md | Rights-first biblical lexicography wave 14: 43 new URL references; pinned UBS Greek/Hebrew dictionary inventory, licensing and glossary audit; bounded editorial pilot only |
+| PDF_PUBLISHING_QUALITY_ENGINEERING_WAVE15_2026-12-02.md | Patristic primary-source integrity wave 15: 35 new URL references, pinned Greek editions, edition/recension rights and actual glossary evidence pilot |
 | PDF_PUBLISHING_QUALITY_ENGINEERING_WAVE16_2026-12-02.md | Claim-to-source verification wave 16: 53 new unique references; public TMSJ pilot found author/institution attribution mismatch and PDF locator anomalies; adoption triage without production changes |
 
 ## Note
