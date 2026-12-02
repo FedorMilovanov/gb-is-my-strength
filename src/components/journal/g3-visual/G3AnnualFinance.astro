@@ -1,7 +1,6 @@
 ---
 // Parent selects review-only witness or exact adopted Research projection. No public route import here.
 import './finance.css';
-import JournalScreenReaderLabel from '../JournalScreenReaderLabel.astro';
 import { assertAdoptedAnnualFinance, type AdoptedFinance, type FinanceRow } from './adopted-visual-inputs';
 type Props = { reviewOnly: true; proposal: {state:string;currency:string;rows:FinanceRow[]}; projection?: never }
   | { reviewOnly?: false; proposal?: never; projection: AdoptedFinance };
@@ -22,6 +21,7 @@ if (rows.length !== 7 || rows.some((r,i) => r.fy !== 2019+i ||
     Math.max(r.revenue,r.expenses) > 2200000 || Math.abs(r.result)>800000 || r.netAssets>1400000)) {
   throw new Error('G3 finance data outside validated scale or inconsistent');
 }
+const screenReaderLabelStyle = 'position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);clip-path:inset(50%);white-space:nowrap;border:0;';
 const period = `${rows[0].fy}–${rows[rows.length - 1].fy}`;
 const yearPhrase = (years: number[]) => years.length === 0 ? 'ни в одном году'
   : years.length === 1 ? `в ${years[0]} году` : `в ${years.join(', ')} годах`;
@@ -56,7 +56,7 @@ const points = rows.map((r,i) => [i*100+50,160-r.netAssets/1400000*160].join(','
   <h2>Доходы, расходы и активы</h2>
   <p class="gaf-meta">Финансовые годы, заканчивающиеся в декабре · USD</p>
   <figure class="gaf-primary" aria-labelledby="gaf-primary-chart-alt">
-    <JournalScreenReaderLabel id="gaf-primary-chart-alt">{revenueExpenseAlt}</JournalScreenReaderLabel>
+    <span id="gaf-primary-chart-alt" style={screenReaderLabelStyle}>{revenueExpenseAlt}</span>
     <h3>Доходы и расходы</h3>
     <div class="gaf-legend"><span class="gaf-key gaf-revenue">Доходы</span><span class="gaf-key gaf-expense">Расходы</span><span>млн $</span></div>
     <div class="gaf-plot" aria-hidden="true">
@@ -71,7 +71,7 @@ const points = rows.map((r,i) => [i*100+50,160-r.netAssets/1400000*160].join(','
   </figure>
   <div class="gaf-pair">
     <figure aria-labelledby="gaf-result-chart-alt">
-      <JournalScreenReaderLabel id="gaf-result-chart-alt">{annualResultAlt}</JournalScreenReaderLabel>
+      <span id="gaf-result-chart-alt" style={screenReaderLabelStyle}>{annualResultAlt}</span>
       <h3>Годовой результат · млн $</h3>
       <div class="gaf-plot" aria-hidden="true">
         <div class="gaf-ticks">{['+0,8','+0,4','0','−0,4','−0,8'].map((l,i) => <span style={`top:${i*25}%`}>{l}</span>)}</div>
@@ -84,7 +84,7 @@ const points = rows.map((r,i) => [i*100+50,160-r.netAssets/1400000*160].join(','
       <figcaption>Доходы минус расходы; не изменение чистых активов.</figcaption>
     </figure>
     <figure aria-labelledby="gaf-net-assets-chart-alt">
-      <JournalScreenReaderLabel id="gaf-net-assets-chart-alt">{netAssetsAlt}</JournalScreenReaderLabel>
+      <span id="gaf-net-assets-chart-alt" style={screenReaderLabelStyle}>{netAssetsAlt}</span>
       <h3>Чистые активы · млн $</h3>
       <div class="gaf-plot" aria-hidden="true">
         <div class="gaf-ticks">{['1,4','1,05','0,7','0,35','0'].map((l,i) => <span style={`top:${i*25}%`}>{l}</span>)}</div>

@@ -1,6 +1,5 @@
 ---
 import JournalNarration from './JournalNarration.astro';
-import JournalScreenReaderLabel from './JournalScreenReaderLabel.astro';
 /** One presentation owner for long-form Journal headers; no route or SEO authority. */
 interface Cover {
   src: string;
@@ -28,6 +27,7 @@ const dateLabel = (value: string) => new Intl.DateTimeFormat('ru-RU', {
 }).format(new Date(value));
 const sizes = '(min-width: 1024px) 480px, (min-width: 768px) 700px, calc(100vw - 40px)';
 const coverAltId = 'je-article-cover-alt';
+const screenReaderLabelStyle = 'position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);clip-path:inset(50%);white-space:nowrap;border:0;';
 ---
 <header class:list={['article-header je-article-header', { 'je-article-header--text-first': !cover }]}>
   <div class="je-article-eyebrow">
@@ -50,7 +50,7 @@ const coverAltId = 'je-article-cover-alt';
     {narration && <JournalNarration />}
   </div>
   {cover && <figure class="je-article-cover" aria-labelledby={coverAltId}>
-    <JournalScreenReaderLabel id={coverAltId}>{cover.alt}</JournalScreenReaderLabel>
+    <span id={coverAltId} style={screenReaderLabelStyle}>{cover.alt}</span>
     <picture>
       {cover.avifSrcset && <source type="image/avif" srcset={cover.avifSrcset} sizes={sizes} />}
       <img src={cover.src} srcset={cover.webpSrcset} sizes={sizes}
