@@ -267,7 +267,13 @@ async function runScrollTopOcclusion(browser, origin, report) {
       const targetRect = target.getBoundingClientRect();
       const desiredCenter = buttonRect.top + buttonRect.height / 2;
       const targetDocumentCenter = window.scrollY + targetRect.top + targetRect.height / 2;
+      const rootScrollBehavior = document.documentElement.style.scrollBehavior;
+      const bodyScrollBehavior = document.body.style.scrollBehavior;
+      document.documentElement.style.scrollBehavior = 'auto';
+      document.body.style.scrollBehavior = 'auto';
       window.scrollTo(0, Math.max(0, targetDocumentCenter - desiredCenter));
+      document.documentElement.style.scrollBehavior = rootScrollBehavior;
+      document.body.style.scrollBehavior = bodyScrollBehavior;
       await nextFrame();
       await nextFrame();
 
