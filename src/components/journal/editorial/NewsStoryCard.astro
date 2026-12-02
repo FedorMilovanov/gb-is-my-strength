@@ -19,7 +19,7 @@ const { title, href, label, deck, publishedAt, publishedLabel, updatedAt, update
 const crop = media?.presentation?.mode === 'crop' ? media.presentation : undefined;
 const cropStyle = crop ? `--news-media-ratio:${crop.ratio.replace(':', ' / ')};--news-media-position:${crop.focalX}% ${crop.focalY}%` : undefined;
 const Heading = headingLevel === 2 ? 'h2' : 'h3';
-const mediaLabelId = media ? `news-story-media-alt-${href.replace(/[^a-z0-9_-]+/gi, '-')}` : undefined;
+const mediaLabelId = `news-story-media-alt-${href.replace(/[^a-z0-9_-]+/gi, '-')}`;
 ---
 <article class:list={['news-story-card', 'news-story-card--' + variant, companion && 'news-story-card--companion', companion && 'je-next-story']}
   data-pagefind-ignore={companion ? true : undefined}>
