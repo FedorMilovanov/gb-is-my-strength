@@ -131,23 +131,42 @@ const expired = [];
 const matchedDispositions = new Set();
 
 for (const row of blocking) {
-  const advisoryUrls = new Set(row.advisories.map((advisory) => advisory.url).filter(Boolean));
-  const matches = dispositions
-    .map((entry, index) => ({ entry, index }))
-    .filter(({ entry }) => entry.package === row.name && (advisoryUrls.size === 0 || advisoryUrls.has(entry.advisoryUrl)));
-  const valid = matches.filter(({ entry }) => entry.expiresAt >= today);
-  for (const { index } of valid) matchedDispositions.add(index);
-  if (valid.length > 0) {
-    for (const { entry } of valid) {
-      console.log(`  disposition: ${row.name} covered by ${entry.decision} (owner=${entry.owner}, decidedAt=${entry.decidedAt}, expiresAt=${entry.expiresAt})`);
-    }
+  // A package can carry several independent advisories, or inherit severity
+  // through another package. A disposition is not a package-wide waiver.
+  const direct = row.advisories.filter((advisory) =>
+    (severityRank.get(advisory.severity) ?? Infinity) >= severityRank.get('moderate'));
+  const identifiable = direct.length > 0
+    && direct.every((advisory) => severityRank.has(advisory.severity)
+      && typeof advisory.url === 'string' && advisory.url.trim() !== '')
+    && Math.max(...direct.map((advisory) => severityRank.get(advisory.severity))) === severityRank.get(row.severity);
+
+  if (!identifiable || row.viaPackages.length > 0) {
+    // No implicit acceptance of inherited or unidentified advisory scope.
+    uncovered.push(row);
     continue;
   }
-  const staleExpired = matches.filter(({ entry }) => entry.expiresAt < today);
-  for (const { entry } of staleExpired) {
-    expired.push(`${row.name}: disposition expired ${entry.expiresAt} (owner=${entry.owner}) — re-decide or patch`);
+
+  let fullyCovered = true;
+  for (const advisory of direct) {
+    const matches = dispositions
+      .map((entry, index) => ({ entry, index }))
+      .filter(({ entry }) => entry.package === row.name
+        && entry.advisoryUrl === advisory.url
+        && entry.severity === advisory.severity);
+    const valid = matches.filter(({ entry }) => entry.decidedAt <= today && entry.expiresAt >= today);
+    if (valid.length > 0) {
+      for (const { entry, index } of valid) {
+        matchedDispositions.add(index);
+        console.log(`  disposition: ${row.name} ${advisory.url} covered by ${entry.decision} (owner=${entry.owner}, decidedAt=${entry.decidedAt}, expiresAt=${entry.expiresAt})`);
+      }
+      continue;
+    }
+    fullyCovered = false;
+    for (const { entry } of matches.filter(({ entry }) => entry.expiresAt < today)) {
+      expired.push(`${row.name}: disposition expired ${entry.expiresAt} (owner=${entry.owner}) — re-decide or patch`);
+    }
   }
-  uncovered.push(row);
+  if (!fullyCovered) uncovered.push(row);
 }
 
 dispositions.forEach((entry, index) => {
