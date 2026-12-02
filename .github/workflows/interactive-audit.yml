@@ -92,8 +92,9 @@ concurrency:
 
 jobs:
   home-browser-contract:
+    # Keep browser dependencies on the canonical release runner; ubuntu-latest/Resolute stalled in the 55-minute three-engine gate.
     name: Home Chromium WebKit contract
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
     timeout-minutes: 35
     steps:
       - name: Checkout exact source
@@ -151,7 +152,7 @@ jobs:
 
   hermenevtika-mobile-chrome-contract:
     name: Hermenevtika Chromium WebKit chrome contract
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
     timeout-minutes: 45
     steps:
       - name: Checkout exact source
@@ -255,7 +256,7 @@ jobs:
 
   interactive-audit:
     needs: home-browser-contract
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
     timeout-minutes: 45
     steps:
       - name: Checkout exact source
