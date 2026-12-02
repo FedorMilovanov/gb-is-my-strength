@@ -570,9 +570,61 @@ async function interactionAudit(page) {
   await page.keyboard.press('Enter');
   record(`${ENGINE}:hebrew-keyboard-toggle`, await word.getAttribute('aria-pressed') === 'false');
 
-  await page.evaluate(() => scrollTo(0, 1100));
-  await page.waitForTimeout(150);
+  // The canonical clear fixture is y=900, not the old y=1100:
+  // real archive controls can intersect the button at y=1100.
+  // Prove both collision protection and recovery on the same real page.
   const top = page.locator('#hScrollTop');
+  const scrollInstantly = (y) => page.evaluate((target) => {
+    const rootBehavior = document.documentElement.style.scrollBehavior;
+    const bodyBehavior = document.body.style.scrollBehavior;
+    document.documentElement.style.scrollBehavior = 'auto';
+    document.body.style.scrollBehavior = 'auto';
+    window.scrollTo(0, target);
+    document.documentElement.style.scrollBehavior = rootBehavior;
+    document.body.style.scrollBehavior = bodyBehavior;
+  }, y);
+  const waitForClearTop = () => page.waitForFunction(() => {
+    const button = document.getElementById('hScrollTop');
+    if (!button) return false;
+    const style = getComputedStyle(button);
+    return Math.round(window.scrollY) === 900 && button.classList.contains('visible')
+      && !button.hidden && style.visibility === 'visible' && Number(style.opacity) > 0.95;
+  }, null, { timeout: 5000 });
+
+  await page.evaluate(() => document.fonts.ready);
+  await scrollInstantly(900);
+  await waitForClearTop();
+  const clearBox = await top.boundingBox();
+  assert.ok(clearBox, 'scroll-top clearance fixture must expose a real hit target');
+  const alignment = await page.evaluate((buttonBox) => {
+    const card = document.querySelectorAll('#razbor .h-refutation-card')[1];
+    const meta = card?.querySelector('.h-article-meta');
+    if (!card?.matches('a[href]') || !meta) throw new Error('Missing real Refutations link collision fixture');
+    const rect = meta.getBoundingClientRect();
+    return {
+      y: Math.round(window.scrollY + rect.top + rect.height / 2 - buttonBox.y - buttonBox.height / 2),
+      href: card.getAttribute('href'),
+    };
+  }, clearBox);
+  await scrollInstantly(alignment.y);
+  await page.waitForFunction((y) => Math.round(window.scrollY) === y, alignment.y);
+  const collision = await page.evaluate((buttonBox) => {
+    const card = document.querySelectorAll('#razbor .h-refutation-card')[1];
+    const rect = card.getBoundingClientRect();
+    const overlap = buttonBox.x < rect.right && buttonBox.x + buttonBox.width > rect.left
+      && buttonBox.y < rect.bottom && buttonBox.y + buttonBox.height > rect.top;
+    return { overlap, scrollY: Math.round(window.scrollY), card: rect.toJSON(), button: buttonBox };
+  }, clearBox);
+  record(`${ENGINE}:scroll-top-real-control-collision`, collision.overlap, { ...alignment, ...collision });
+  assert.ok(collision.overlap, 'the collision fixture must intersect a real link hit target');
+  await page.waitForFunction(() => {
+    const button = document.getElementById('hScrollTop');
+    return button?.classList.contains('visible') && button.hidden;
+  }, null, { timeout: 5000 });
+  record(`${ENGINE}:scroll-top-protects-content`, await top.evaluate((button) => button.hidden && button.classList.contains('visible')), collision);
+
+  await scrollInstantly(900);
+  await waitForClearTop();
   record(`${ENGINE}:scroll-top-visible`, await top.isVisible());
   const box = await top.boundingBox();
   record(`${ENGINE}:scroll-top-circular-target`, Boolean(box && Math.abs(box.width - box.height) < 1 && box.width >= 44), box);
