@@ -364,7 +364,12 @@ window.SITE_CONFIG = {
         : null;
       resizeObserver?.observe(document.documentElement);
       const homeContent = document.querySelector('.home-v20');
-      if (homeContent) resizeObserver?.observe(homeContent);
+      if (homeContent) {
+        resizeObserver?.observe(homeContent);
+        // Refutations cards can move without changing document dimensions.
+        // Recheck after their shell transforms settle.
+        homeContent.addEventListener('transitionend', schedule, true);
+      }
       schedule();
 
     };
