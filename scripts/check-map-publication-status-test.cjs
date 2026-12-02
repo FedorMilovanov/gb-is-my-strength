@@ -42,10 +42,19 @@ try {
     }
   }
   write(dist, false);
+  const sourceDraft = path.join(root, 'karty', 'draft');
+  fs.mkdirSync(sourceDraft);
+  fs.writeFileSync(path.join(sourceDraft, 'route.json'), '{"publication":{"status":"draft"}}');
   const draft = path.join(dist, 'karty', 'draft');
   fs.mkdirSync(draft);
   fs.writeFileSync(path.join(draft, 'route.json'), '{"publication":{"status":"draft"}}');
   run('withheld draft accepted', ['--dist'], 0, 'routes=2 checked=1 withheld=1');
+  fs.writeFileSync(path.join(draft, 'index.html'), '<meta name="robots" content="noindex">');
+  run('draft HTML publication rejected', ['--dist'], 1, 'draft-map-html-published');
+  fs.unlinkSync(path.join(draft, 'route.json'));
+  run('draft HTML without route metadata rejected', ['--dist'], 1, 'draft-map-html-leaked');
+  fs.unlinkSync(path.join(draft, 'index.html'));
+  fs.writeFileSync(path.join(draft, 'route.json'), '{"publication":{"status":"draft"}}');
   fs.unlinkSync(path.join(dist, 'karty', 'fixture', 'index.html'));
   run('missing published HTML rejected', ['--dist'], 1, 'map-html-missing');
   fs.rmSync(path.join(dist, 'karty', 'fixture'), { recursive: true, force: true });
@@ -64,8 +73,8 @@ try {
   run('omitted source draft data allowed', ['--dist'], 0);
   fs.unlinkSync(path.join(dist, 'data', 'search-manifest.json'));
   run('missing discovery projection rejected', ['--dist'], 1, 'map-projection-missing');
-  assert.equal(count, 13);
-  console.log('Map publication status regression: 13/13 PASS');
+  assert.equal(count, 15);
+  console.log('Map publication status regression: 15/15 PASS');
 } finally {
   fs.rmSync(root, { recursive: true, force: true });
 }

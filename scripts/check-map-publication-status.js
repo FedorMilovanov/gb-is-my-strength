@@ -42,11 +42,13 @@ if (DIST_MODE) {
   for (const entry of fs.readdirSync(path.join(SOURCE_ROOT, 'karty'), { withFileTypes: true })) {
     if (!entry.isDirectory() || entry.name.startsWith('_')) continue;
     const rel = `karty/${entry.name}/route.json`;
+    const htmlRel = `karty/${entry.name}/index.html`;
     const sourceFile = path.join(SOURCE_ROOT, rel);
     if (!fs.existsSync(sourceFile)) continue;
     const status = JSON.parse(fs.readFileSync(sourceFile, 'utf8')).publication?.status;
     if (!exists(rel)) {
       if (status !== 'draft') fail('map-route-data-missing', rel);
+      else if (exists(htmlRel)) fail('draft-map-html-leaked', `${htmlRel}: draft HTML is present without its route metadata`);
       continue;
     }
     const builtStatus = JSON.parse(read(rel)).publication?.status;
@@ -69,9 +71,13 @@ for (const routeFile of fs.readdirSync(path.join(ROOT, 'karty'), { withFileTypes
   routeCount += 1;
   const route = JSON.parse(read(routeRel));
   const publication = route.publication || {};
+  if (publication.status === 'draft') {
+    if (exists(htmlRel)) fail('draft-map-html-published', `${htmlRel}: draft route must not have a built HTML page`);
+    else withheld.push(slug);
+    continue;
+  }
   if (!exists(htmlRel)) {
-    if (publication.status === 'draft') withheld.push(slug);
-    else fail('map-html-missing', `${htmlRel}: route data exists but its HTML is missing`);
+    fail('map-html-missing', `${htmlRel}: route data exists but its HTML is missing`);
     continue;
   }
   checkedCount += 1;
