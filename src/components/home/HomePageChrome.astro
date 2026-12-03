@@ -129,6 +129,10 @@ import SiteSectionsMenuRuntime from '@/components/article-pilots/_shared/SiteSec
 </button>
 
 <style is:global>
+  body.home-page .h-scroll-top[hidden] {
+    display: none;
+  }
+
   body.home-page .h-mobile-nav__head-actions {
     display: flex;
     align-items: center;
@@ -274,6 +278,135 @@ window.SITE_CONFIG = {
     syncFocus();
   })();
 </script>
+<script is:inline>
+  (() => {
+    const button = document.getElementById('hScrollTop');
+    if (!button) return;
+
+    // Keep the entire hit area of a real control protected, but distinguish
+    // readable text fragments from the unused width of a block-level heading.
+    const interactiveContent = [
+      'a[href]', 'button:not(#hScrollTop)', 'input:not([type="hidden"])',
+      'select', 'textarea', 'summary', '[role="button"]',
+      '[tabindex]:not([tabindex="-1"])',
+    ].join(',');
+    const mediaContent = 'img, video, canvas, iframe';
+    const readableContent = [
+      'h1, h2, h3, h4, h5, h6, p, li, blockquote, figcaption',
+      '.h-article-meta', '.h-meta-tag', '.h-article-kicker',
+    ].join(',');
+    const solidContent = [interactiveContent, mediaContent].join(',');
+    const protectedContent = [solidContent, readableContent].join(',');
+
+    const intersects = (a, b) => a.left < b.right && a.right > b.left
+      && a.top < b.bottom && a.bottom > b.top;
+    const rendered = (element) => {
+      if (element.closest('[hidden]')) return false;
+      if (typeof element.checkVisibility === 'function'
+        && !element.checkVisibility({ checkOpacity: true, checkVisibilityCSS: true })) return false;
+      const style = getComputedStyle(element);
+      return style.visibility === 'visible' && style.display !== 'none'
+        && Number(style.opacity) > 0;
+    };
+
+    function intersectsProtectedContent(rect) {
+      // Read layout only for elements intersecting the control footprint.
+      // Unlike sampled hit points, client rectangles detect thin intersections
+      // between the sample locations; inline links retain their line boxes.
+      const range = document.createRange();
+      const seenText = new Set();
+      for (const element of document.querySelectorAll(protectedContent)) {
+        if (button.contains(element) || !intersects(rect, element.getBoundingClientRect())
+          || !rendered(element)) continue;
+
+        if (element.matches(solidContent)) {
+          if (Array.from(element.getClientRects()).some((fragment) => intersects(rect, fragment))) return true;
+          continue;
+        }
+
+        const walker = document.createTreeWalker(element, NodeFilter.SHOW_TEXT);
+        while (walker.nextNode()) {
+          const node = walker.currentNode;
+          if (seenText.has(node) || !node.textContent.trim()) continue;
+          seenText.add(node);
+          // Interactive ancestors are already checked as full hit targets.
+          if (node.parentElement.closest(solidContent) || !rendered(node.parentElement)) continue;
+          range.selectNodeContents(node);
+          if (Array.from(range.getClientRects()).some((fragment) => intersects(rect, fragment))) return true;
+        }
+      }
+      return false;
+    }
+
+    let frame = 0;
+    const schedule = () => {
+      if (!frame) frame = requestAnimationFrame(update);
+    };
+
+    function update() {
+      frame = 0;
+      if (!button.isConnected) return;
+      if (!button.classList.contains('visible')) {
+        button.hidden = false;
+        return;
+      }
+
+      // Temporarily unhide only for measurement. This is synchronous and cannot
+      // paint a flash; the final state is restored before the frame is rendered.
+      const wasHidden = button.hidden;
+      if (wasHidden) button.hidden = false;
+
+      const rect = button.getBoundingClientRect();
+      if (rect.width <= 0 || rect.height <= 0) {
+        button.hidden = wasHidden;
+        return;
+      }
+
+      const occluded = intersectsProtectedContent(rect);
+      // Never remove keyboard focus from a control while the user is operating it.
+      button.hidden = occluded && document.activeElement !== button;
+    }
+
+    const initialize = () => {
+      window.addEventListener('scroll', schedule, { passive: true });
+      window.addEventListener('resize', schedule, { passive: true });
+      window.addEventListener('orientationchange', schedule, { passive: true });
+      window.addEventListener('pageshow', schedule);
+      button.addEventListener('blur', schedule);
+      button.addEventListener('transitionend', schedule);
+      // The canonical scroll runtime owns the visibility threshold. Its
+      // class change can occur in a later frame than our scroll event.
+      if (typeof MutationObserver === 'function') {
+        new MutationObserver(schedule).observe(button, {
+          attributes: true, attributeFilter: ['class'],
+        });
+      }
+      window.visualViewport?.addEventListener('resize', schedule, { passive: true });
+      window.visualViewport?.addEventListener('scroll', schedule, { passive: true });
+
+      const resizeObserver = typeof ResizeObserver === 'function'
+        ? new ResizeObserver(schedule)
+        : null;
+      resizeObserver?.observe(document.documentElement);
+      const homeContent = document.querySelector('.home-v20');
+      if (homeContent) {
+        resizeObserver?.observe(homeContent);
+        // Refutations cards can move without changing document dimensions.
+        // Recheck after their shell transforms settle.
+        homeContent.addEventListener('transitionend', schedule, true);
+      }
+      schedule();
+
+    };
+
+    if (document.readyState === 'loading') {
+      document.addEventListener('DOMContentLoaded', initialize, { once: true });
+    } else {
+      initialize();
+    }
+  })();
+</script>
+
 <script is:inline src={assetUrl('js/site-utils.js')} defer></script>
 <script is:inline src={assetUrl('js/scroll-perf.js')} defer></script>
 <script is:inline src={assetUrl('js/site.js')} defer></script>
