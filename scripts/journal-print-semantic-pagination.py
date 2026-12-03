@@ -226,7 +226,9 @@ def main() -> int:
                     result["failures"].append(failure)
                     continue
                 page_text = normalize(document[page_number].get_text("text"))
-                heading_on_page = normalize(target["heading"]) in page_text
+                heading_normalized = normalize(target["heading"])
+                heading_position = page_text.find(heading_normalized)
+                heading_on_page = heading_position >= 0
                 if not heading_on_page:
                     failure = {"type": "heading-not-on-destination-page", "target": target_id, "page": page_number + 1, "heading": target["heading"]}
                     failures.append({**failure, "case": {key: result[key] for key in ("kind", "paper", "theme", "javaScriptEnabled", "pdf")}})
@@ -236,8 +238,10 @@ def main() -> int:
 
                 if target_id == "wind-down":
                     intro_checks += 1
-                    if normalize(target["opening_paragraph"]) not in page_text:
-                        failure = {"type": "opening-paragraph-not-on-destination-page", "target": target_id, "page": page_number + 1, "prefix": target["opening_paragraph"]}
+                    intro_normalized = normalize(target["opening_paragraph"])
+                    intro_position = page_text.find(intro_normalized, heading_position + len(heading_normalized)) if heading_on_page else -1
+                    if intro_position < 0:
+                        failure = {"type": "opening-paragraph-not-after-heading-on-destination-page", "target": target_id, "page": page_number + 1, "prefix": target["opening_paragraph"]}
                         failures.append({**failure, "case": {key: result[key] for key in ("kind", "paper", "theme", "javaScriptEnabled", "pdf")}})
                         result["failures"].append(failure)
                         result["windDownIntroPass"] = False
