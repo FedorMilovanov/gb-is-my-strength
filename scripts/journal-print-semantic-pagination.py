@@ -114,9 +114,10 @@ def read_toc_targets(html_path: Path):
         if len(matches) != 1:
             raise ValueError(f"{html_path}: TOC target #{target_id} resolves to {len(matches)} DOM IDs")
         target = matches[0]
+        # The first h2 is the TOC section heading; later h2s may belong to nested charts.
         headings = [node for node in target.walk() if node.tag == "h2"]
-        if len(headings) != 1:
-            raise ValueError(f"{html_path}: TOC target #{target_id} has {len(headings)} h2 headings")
+        if not headings:
+            raise ValueError(f"{html_path}: TOC target #{target_id} has no h2 heading")
         heading = headings[0].text_content()
         if not normalize(heading):
             raise ValueError(f"{html_path}: TOC target #{target_id} has an empty h2")
