@@ -219,14 +219,16 @@ function projectVisibleDateline(html, record) {
   // canonical; the .article-updated/.article-byline CSS classes remain only
   // as a legacy fallback for pages outside the approved registry. Approved
   // routes are enforced through assertExplicitDatelineSlots at projection.
-  const slotModifiedContainerRe = /<(?<tag>p|div)\b(?<attrs>[^>]*\bdata-editorial-slot=["']modified["'][^>]*)>(?<body>[\s\S]*?)<\/\k<tag>>/i;
-  const slotModifiedContainer = updated.match(slotModifiedContainerRe);
-  if (slotModifiedContainer && record.editorialModifiedAt) {
-    const nextBody = slotModifiedContainer.groups.body.replace(/<time\b(?![^>]*\bdata-editorial-slot=)[^>]*>/i, (tag) => projectTimeTag(tag, record.editorialModifiedAt));
-    updated = updated.replace(slotModifiedContainer[0], `<${slotModifiedContainer.groups.tag}${slotModifiedContainer.groups.attrs}>${nextBody}</${slotModifiedContainer.groups.tag}>`);
-  }
+  const explicitContainerRe = /<(?<tag>p|div)\b(?<attrs>[^>]*\bdata-editorial-slot=["'](?<slot>modified|published)["'][^>]*)>(?<body>[\s\S]*?)<\/\k<tag>>/gi;
+  updated = updated.replace(explicitContainerRe, (match, ...args) => {
+    const { tag, attrs, slot, body } = args.at(-1);
+    const value = slot.toLowerCase() === 'published' ? record.editorialPublishedAt : record.editorialModifiedAt;
+    if (!value) return match;
+    const nextBody = body.replace(/<time\b(?![^>]*\bdata-editorial-slot=)[^>]*>/i, (time) => projectTimeTag(time, value));
+    return `<${tag}${attrs}>${nextBody}</${tag}>`;
+  });
 
-  const updatedContainerRe = /<(?<tag>p|div)\b(?<attrs>[^>]*\bclass=["'][^"']*\barticle-updated\b[^"']*["'][^>]*)>(?<body>[\s\S]*?)<\/\k<tag>>/i;
+  const updatedContainerRe = /<(?<tag>p|div)\b(?![^>]*\bdata-editorial-slot=)(?<attrs>[^>]*\bclass=["'][^"']*\barticle-updated\b[^"']*["'][^>]*)>(?<body>[\s\S]*?)<\/\k<tag>>/i;
   const updatedContainer = updated.match(updatedContainerRe);
   if (updatedContainer && record.editorialModifiedAt) {
     const nextBody = updatedContainer.groups.body.replace(/<time\b(?![^>]*\bdata-editorial-slot=)[^>]*>/i, (tag) => projectTimeTag(tag, record.editorialModifiedAt));
@@ -248,7 +250,7 @@ function projectVisibleDateline(html, record) {
     updated = updated.replace(slotPublishedTimeRe, (tag) => projectTimeTag(tag, record.editorialPublishedAt));
   }
 
-  const bylineRe = /<(?<tag>p|div)\b(?<attrs>[^>]*\bclass=["'][^"']*\barticle-byline\b[^"']*["'][^>]*)>(?<body>[\s\S]*?)<\/\k<tag>>/i;
+  const bylineRe = /<(?<tag>p|div)\b(?![^>]*\bdata-editorial-slot=)(?<attrs>[^>]*\bclass=["'][^"']*\barticle-byline\b[^"']*["'][^>]*)>(?<body>[\s\S]*?)<\/\k<tag>>/i;
   const byline = updated.match(bylineRe);
   if (byline && record.editorialPublishedAt) {
     // The legacy fallback must not reach into nested containers that carry
@@ -256,7 +258,7 @@ function projectVisibleDateline(html, record) {
     // Note the byline body match may stop at the nested container's own
     // closing tag, so the mask runs to the container close OR end of body.
     const maskedBody = byline.groups.body.replace(
-      /<(p|div)\b[^>]*\bdata-editorial-slot=["']modified["'][^>]*>[\s\S]*?(?:<\/\1>|$)/gi,
+      /<(p|div)\b[^>]*\bdata-editorial-slot=["'](?:modified|published)["'][^>]*>[\s\S]*?(?:<\/\1>|$)/gi,
       (container) => container.replace(/<time\b/gi, '<gb-masked-time')
     );
     const nextBody = maskedBody
@@ -282,7 +284,8 @@ function findImplicitDatelineSlots(html) {
   }
   for (const match of String(html).matchAll(/<(?:p|div)\b[^>]*\bclass=["'][^"']*\barticle-byline\b[^"']*["'][^>]*>([\s\S]*?)(?:<\/p>|<\/div>)/gi)) {
     const timeTag = match[1].match(/<time\b[^>]*>/i);
-    if (timeTag && !/\bdata-editorial-slot=/i.test(timeTag[0])) {
+    const containerTag = match[0].slice(0, match[0].indexOf('>') + 1);
+    if (timeTag && !/\bdata-editorial-slot=/i.test(timeTag[0]) && !/\bdata-editorial-slot=/i.test(containerTag)) {
       violations.push(`article-byline time without data-editorial-slot: ${timeTag[0].slice(0, 120)}`);
     }
   }
