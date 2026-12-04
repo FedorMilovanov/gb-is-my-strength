@@ -322,6 +322,75 @@ async function runBridgeCase(browser, origin, checks) {
   await context.close();
 }
 
+// Paper-specific policy: explicit local opt-in is independent of speech/search,
+ // but cannot resurrect hidden content or a paper-excluded ancestor.
+async function runPrintPolicyCase(browser, origin, checks) {
+  const cases = [
+    { id: 'teen', route: '/articles/podrostok-za-kadrom-dvoynaya-zhizn/', selector: '.teen-correction-boundary', kind: 'include' },
+    { id: 'apostasy', route: '/articles/otstuplenie-chto-govorit-bibliya/', selector: '.apostasy-correction-boundary', kind: 'include' },
+    { id: 'quiz', route: '/articles/diotrefy-nashego-vremeni/', selector: '#quiz.quiz-wrapper', kind: 'exclude' },
+    { id: 'heart', route: '/articles/kak-hranit-serdce/', selector: 'figure.gbs2-hero.gbs2-noimg', kind: 'caption' },
+  ];
+  for (const item of cases) {
+    const context = await browser.newContext({ viewport: { width: 794, height: 1123 } });
+    try {
+      const page = await context.newPage();
+      await page.goto(origin + item.route, { waitUntil: 'domcontentloaded' });
+      await page.waitForFunction(() => !!window.GBReaderProjection);
+      await page.emulateMedia({ media: 'print' });
+      const state = await page.evaluate(({ selector }) => {
+        const api = window.GBReaderProjection;
+        const el = document.querySelector(selector);
+        if (!el) return { present: false };
+        const nodes = api.getPrintNodes().filter(node => node === el || el.contains(node));
+        const visible = node => node.getClientRects().length > 0 && getComputedStyle(node).visibility !== 'hidden';
+        const caption = el.querySelector('figcaption');
+        return { present: true, policy: el.getAttribute('data-print-policy'),
+          visible: visible(el), height: el.getBoundingClientRect().height,
+          count: nodes.length, allVisible: nodes.every(visible),
+          speech: api.getTtsSegments().some(segment => el.contains(segment.element)),
+          speakable: api.getSpeakableNodes().some(node => el.contains(node)),
+          searchContainsWarning: api.getSearchText().includes('??? ?? ????? ?????????? ??????'),
+          captionVisible: caption ? visible(caption) : false,
+          captionProjected: caption ? nodes.includes(caption) : false };
+      }, item);
+      const pass = item.kind === 'include'
+        ? state.present && state.policy === 'include' && state.visible && state.count > 0 && state.allVisible && !state.speech && !state.speakable && !state.searchContainsWarning
+        : item.kind === 'exclude'
+          ? state.present && state.policy === 'exclude' && !state.visible && state.count === 0
+          : state.present && state.visible && state.height < 80 && state.captionVisible && state.captionProjected;
+      record(checks, 'paper-policy-' + item.id, 'print-search', 'authored paper policy matches rendered route', pass, state);
+
+      if (item.id === 'teen') {
+        const fixtures = await page.evaluate(() => {
+          const api = window.GBReaderProjection;
+          const root = api.getRoot();
+          const holder = document.createElement('section');
+          holder.innerHTML = `<section data-reader-exclude data-print-policy="include">
+            <p id="paper-yes">PRINT_ONLY_MARKER</p>
+            <p id="paper-nested" data-reader-exclude>NESTED_READER_EXCLUSION</p>
+            <section data-print-policy="exclude"><p id="paper-hard" data-reader-exclude data-print-policy="include">HARD_EXCLUSION</p></section>
+            <section hidden><p id="paper-hidden" data-reader-exclude data-print-policy="include">HIDDEN_EXCLUSION</p></section>
+            <section aria-hidden="true"><p id="paper-aria" data-reader-exclude data-print-policy="include">ARIA_EXCLUSION</p></section>
+            <nav><p id="paper-nav" data-reader-exclude data-print-policy="include">NAV_EXCLUSION</p></nav>
+          </section><p id="paper-root-default" data-reader-exclude>ROOT_DEFAULT_EXCLUSION</p>
+          <p id="paper-normal">NORMAL_PAPER_MARKER</p>`;
+          root.append(holder);
+          api.refresh();
+          const result = { print: api.getPrintNodes().filter(node => holder.contains(node)).map(node => node.id),
+            speech: api.getTtsSegments().some(segment => segment.text.includes('PRINT_ONLY_MARKER')),
+            search: api.getSearchText().includes('PRINT_ONLY_MARKER') };
+          holder.remove();
+          api.refresh();
+          return result;
+        });
+        record(checks, 'paper-policy-precedence', 'print-search', 'local print include wins only its own soft exclusion; hard and nested exclusions win',
+          JSON.stringify(fixtures.print) === JSON.stringify(['paper-yes', 'paper-normal']) && !fixtures.speech && !fixtures.search, fixtures);
+      }
+    } finally { await context.close(); }
+  }
+}
+
 const { server, origin } = await startServer();
 const browser = await chromium.launch({ headless: true });
 const checks = [];
@@ -330,6 +399,7 @@ try {
     for (const viewport of VIEWPORTS) await runRouteCase(browser, origin, route, viewport, checks);
   }
   await runBridgeCase(browser, origin, checks);
+  await runPrintPolicyCase(browser, origin, checks);
 } finally {
   await browser.close();
   await new Promise((resolve) => server.close(resolve));

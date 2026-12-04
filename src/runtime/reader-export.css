@@ -79,3 +79,31 @@
     page-break-after: avoid;
   }
 }
+
+/* Text-only series cover: the decorative aspect-ratio box has no paper role,
+   but its authored chapter caption does. Real image figures are unchanged. */
+@media print {
+  html body figure.gbs2-hero.gbs2-noimg {
+    aspect-ratio: auto;
+    height: auto;
+    min-height: 0;
+    margin-block: 0 12px;
+    padding: 0;
+    border: 0;
+    overflow: visible;
+  }
+  html body figure.gbs2-hero.gbs2-noimg::before,
+  html body figure.gbs2-hero.gbs2-noimg::after {
+    content: none;
+  }
+  html body figure.gbs2-hero.gbs2-noimg .gbs2-hero-cap {
+    display: block;
+    position: static;
+    padding: 0;
+    color: #111;
+    text-shadow: none;
+    letter-spacing: normal;
+    text-transform: none;
+  }
+  html body figure.gbs2-hero.gbs2-noimg .gbs2-hero-cap i { display: none; }
+}

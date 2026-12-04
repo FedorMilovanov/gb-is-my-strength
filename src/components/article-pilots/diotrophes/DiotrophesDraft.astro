@@ -462,7 +462,7 @@ const grouped = (section: SectionId) => caseCards.filter((item) => item.section 
       </ol>
     </section>
 
-    <section id="quiz" class="quiz-wrapper" data-quiz-questions="10">
+    <section id="quiz" class="quiz-wrapper" data-quiz-questions="10" data-print-policy="exclude">
       <h2>Проверь различения</h2>
       <p>Этот квиз проверяет не запоминание скандалов, а способность различать источник, юридический статус и механизм власти.</p>
       {quiz.map(([question, options, correct, explanation], index) => (
