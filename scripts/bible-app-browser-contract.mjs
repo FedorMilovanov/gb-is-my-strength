@@ -106,9 +106,13 @@ async function setupContext(browser, vp, base) {
   const context = await browser.newContext({
     viewport: { width: vp.width, height: vp.height }, locale: 'ru-RU', reducedMotion: 'reduce', serviceWorkers: 'block',
   });
-  // Do not contact Telegram during CI. A real click still opens a popup whose
-  // requested URL is verified exactly, while the response is fulfilled locally.
-  await context.route('https://t.me/**', (route) => route.fulfill({ status: 204, body: '' }));
+  // Keep Telegram offline in CI, but fulfill a real document navigation.
+  // HTTP 204 suppresses document creation and cannot witness a new tab.
+  await context.route('https://t.me/**', (route) => route.fulfill({
+    status: 200,
+    contentType: 'text/html; charset=utf-8',
+    body: '<!doctype html><html lang="en"><title>Telegram navigation fixture</title><body>Offline navigation fixture</body></html>',
+  }));
   const page = await context.newPage();
   const state = { pageErrors: [], consoleErrors: [], badAssets: [] };
   page.on('pageerror', (e) => state.pageErrors.push(String(e).slice(0, 400)));
@@ -193,9 +197,9 @@ async function verifyLaunch(page, selector, expected, vp, route, name) {
   rec(vp, route, `${name}:popup`, Boolean(popup), popup?.url() || 'no popup');
   if (popup) {
     await popup.waitForLoadState('domcontentloaded', { timeout: 5000 }).catch(() => {});
-    rec(vp, route, `${name}:popup-url`, popup.url() === expected, popup.url());
-    await popup.close().catch(() => {});
   }
+  rec(vp, route, `${name}:popup-url`, popup?.url() === expected, popup?.url() || 'no popup');
+  await popup?.close().catch(() => {});
 }
 
 async function clickInternal(page, base, selector, expectedRoute, vp, source, name) {
