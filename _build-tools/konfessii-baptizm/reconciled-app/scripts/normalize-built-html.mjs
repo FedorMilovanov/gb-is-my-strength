@@ -15,7 +15,12 @@ const lineEndingSequences = (before.match(new RegExp(CR, 'g')) || []).length;
 const normalizedLineEndings = before.split(CR + LF).join(LF).split(CR).join(LF);
 const trailingWhitespacePattern = new RegExp('[ ' + TAB + ']+(?=' + LF + '|$)', 'g');
 const trailingWhitespaceSequences = (normalizedLineEndings.match(trailingWhitespacePattern) || []).length;
-const after = normalizedLineEndings.replace(trailingWhitespacePattern, '');
+const trimmed = normalizedLineEndings.replace(trailingWhitespacePattern, '');
+// Singlefile removes the original module script from the empty mount shell.
+// Canonicalize only its remaining whitespace at the final body boundary.
+// Do not modify blank lines in inlined JS, CSS, or any other HTML content.
+const mountBoundary = /(\n[ \t]*<div id="root"><\/div>)\n(?:\n)*([ \t]*<\/body>\n<\/html>\n?)$/;
+const after = trimmed.replace(mountBoundary, '$1\n$2');
 if (!before.includes('name="robots" content="noindex"') || !before.includes('Content-Security-Policy')) {
   throw new Error('Refusing to normalize unexpected 3D build output');
 }

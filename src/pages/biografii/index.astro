@@ -113,3 +113,15 @@ import SiteSectionsMenu from '@/components/article-pilots/_shared/SiteSectionsMe
     </div>
   </body>
 </html>
+
+<style>
+  /* Print removes the cover's positioned containing block and scrim.
+     Keep the caption with its image instead of sending it to the footer. */
+  @media print {
+    .bio-cover .bio-cover__caption {
+      position: static;
+      inset: auto;
+      transform: none;
+    }
+  }
+</style>

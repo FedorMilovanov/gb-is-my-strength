@@ -6,6 +6,7 @@ Used by journal-editorial-browser.mjs --suite=print (and full Chromium suite).
 An optional earlier capture also checks text, typography and unaffected geometry.
 """
 import argparse
+from collections import Counter
 import hashlib
 import json
 import os
@@ -112,8 +113,103 @@ def measure_last_page(document):
     return pages
 
 
+def structure_children(document, xref):
+    """Return indirect StructElem candidates from a structure element's /K entry."""
+    kind, value = document.xref_get_key(xref, "K")
+    if kind == "xref":
+        match = re.match(r"\s*(\d+)\s+\d+\s+R", value)
+        return [int(match.group(1))] if match else []
+    if kind == "array":
+        return [int(match.group(1)) for match in re.finditer(r"(\d+)\s+\d+\s+R", value)]
+    return []
+
+
+def inspect_structure(document, surface):
+    """Require a tagged Russian PDF and a flat, fully-described Figure inventory.
+
+    This is a bounded structure witness, not a PDF/UA conformance checker.
+    """
+    expected_figures = {"journal": 2, "dossier": 5, "history": 2}
+    problems = []
+    tag_counts = Counter()
+    figures = []
+    nested_figures = []
+    seen = set()
+
+    catalog = document.pdf_catalog()
+    root_kind, root_value = document.xref_get_key(catalog, "StructTreeRoot")
+    tagged = root_kind == "xref"
+    root_xref = int(root_value.split()[0]) if tagged else None
+
+    mark_kind, mark_value = document.xref_get_key(catalog, "MarkInfo")
+    marked = mark_kind == "dict" and re.search(r"/Marked\s+true\b", mark_value) is not None
+    lang_kind, lang_value = document.xref_get_key(catalog, "Lang")
+    language = lang_value if lang_kind == "string" else None
+
+    if not tagged:
+        problems.append("missing /StructTreeRoot")
+    if not marked:
+        problems.append("missing /MarkInfo /Marked true")
+    if language != "ru":
+        problems.append(f"expected document /Lang (ru), found {language!r}")
+
+    def visit(xref, parent_is_figure=False):
+        if xref in seen:
+            return
+        seen.add(xref)
+        type_kind, type_value = document.xref_get_key(xref, "Type")
+        if type_kind != "name" or type_value != "/StructElem":
+            return
+        role_kind, role_value = document.xref_get_key(xref, "S")
+        role = role_value.lstrip("/") if role_kind == "name" else "Unknown"
+        tag_counts[role] += 1
+        is_figure = role == "Figure"
+        if is_figure:
+            alt_kind, alt_value = document.xref_get_key(xref, "Alt")
+            has_alt = alt_kind == "string" and alt_value.strip() not in ("", "()", "<>")
+            figures.append((xref, has_alt))
+            if parent_is_figure:
+                nested_figures.append(xref)
+        for child in structure_children(document, xref):
+            visit(child, parent_is_figure or is_figure)
+
+    if tagged:
+        root_type_kind, root_type_value = document.xref_get_key(root_xref, "Type")
+        if root_type_kind != "name" or root_type_value != "/StructTreeRoot":
+            problems.append("invalid /StructTreeRoot object")
+        for child in structure_children(document, root_xref):
+            visit(child)
+
+    figure_count = len(figures)
+    figure_missing_alt = sum(not has_alt for _, has_alt in figures)
+    nested_figure_count = len(nested_figures)
+    if tag_counts.get("Document", 0) != 1:
+        problems.append(f"expected one Document structure element, found {tag_counts.get('Document', 0)}")
+    if figure_count != expected_figures[surface]:
+        problems.append(f"expected {expected_figures[surface]} Figure tags, found {figure_count}")
+    if figure_missing_alt:
+        problems.append(f"{figure_missing_alt} Figure structure element(s) missing non-empty /Alt")
+    if nested_figure_count:
+        problems.append(f"{nested_figure_count} nested Figure structure element(s)")
+    outline_entries = len(document.get_toc())
+    if outline_entries:
+        problems.append(f"unexpected uncurated document outline ({outline_entries} entries)")
+
+    return {
+        "taggedPdf": tagged,
+        "documentLanguage": language,
+        "figureCount": figure_count,
+        "figureMissingAlt": figure_missing_alt,
+        "nestedFigureCount": nested_figure_count,
+        "outlineEntries": outline_entries,
+        "structureTagCounts": dict(sorted(tag_counts.items())),
+        "structureProblems": problems,
+    }
+
+
 def inspect(case):
     with fitz.open(resolve(case["pdf"])) as document:
+        structure = inspect_structure(document, case["kind"])
         texts = [page.get_text(sort=True) for page in document]
         folded = [normalize(text, fold=True) for text in texts]
         sizes = [[round(page.rect.width, 2), round(page.rect.height, 2)] for page in document]
@@ -143,6 +239,7 @@ def inspect(case):
                  for part in ("label", "title")} if companion else None
     expected_size = PAPER_POINTS[case["paper"]]
     return {
+        "structure": structure,
         "pages": len(texts), "pageSizes": sizes,
         "pageWordCounts": [len(text.split()) for text in texts],
         # Detect last-sheet orphans that a mere nonempty-text check misses.
@@ -206,6 +303,7 @@ def analyze(capture, baseline=None):
             for field in ("paperSizeCorrect", "allPagesHaveText", "headingFirstPage", "companionTogether"):
                 if not result[field]:
                     failures.append(field)
+            failures.extend(f"tagged PDF structure: {problem}" for problem in result["structure"]["structureProblems"])
             for field in ("missingSourceTitles", "missingSourceBoundaries", "printedScreenControls"):
                 if result[field]:
                     failures.append(field)
@@ -262,7 +360,7 @@ def analyze(capture, baseline=None):
                 ensure_ascii=False, separators=(",", ":")))
         results.append(result)
     return {"head": capture["head"], "baselineHead": baseline["head"] if baseline else None,
-            "note": "Actual PDF text/style/page witness, not browser print-dialog, physical-printer or artistic signoff.",
+            "note": "Tagged-PDF structure plus actual text/style/page witness; not PDF/UA conformance, browser print-dialog, physical-printer or artistic signoff.",
             "cases": results, "problems": problems}
 
 

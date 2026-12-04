@@ -46,6 +46,11 @@ recentCardHeadings === 6
   ? ok('recent biography shelf keeps six H3 card titles')
   : bad(`recent biography shelf must keep six H3 card titles, found ${recentCardHeadings}`);
 
+const printCaptionRule = /@media\s+print\s*\{\s*\.bio-cover\s+\.bio-cover__caption\s*\{[^}]*\bposition:\s*static\s*;/;
+printCaptionRule.test(page)
+  ? ok('biography cover caption returns to normal flow for print')
+  : bad('biography cover caption must remain in normal flow for print');
+
 console.log('\nBIOGRAFII VISUAL PARITY AUDIT');
 if (problems.length) {
   console.log(`❌ ${problems.length} problem(s).`);
