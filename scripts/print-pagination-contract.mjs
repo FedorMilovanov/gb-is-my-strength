@@ -212,6 +212,15 @@ for (const [url, entry] of Object.entries(noteRegistry.routes)) {
 for (const url of GILL_ATLAS_ROUTE_URLS) {
   if (!routeMap.has(url)) routeMap.set(url, [routeId(url), url, []]);
 }
+// Existing paper matrix: explicitly admit the linked-card family even if it
+// has no NoteRegistry entries. Gill reference is already covered by the atlas.
+const LINKED_CARD_ROUTES = new Set([
+  '/articles/dzhon-gill-spravochnik/',
+  '/articles/20-antisovetov-pastoru/',
+]);
+for (const url of LINKED_CARD_ROUTES) {
+  if (!routeMap.has(url)) routeMap.set(url, [routeId(url), url, []]);
+}
 const ROUTES = [...routeMap.values()];
 
 async function serve() {
@@ -472,6 +481,7 @@ try {
           className: typeof node.className === 'string' ? node.className.slice(0, 120) : '',
           text: String(node.textContent || '').replace(/\s+/g, ' ').trim().replace(/GBP_R\d+_[AK]\d+_[SE]/g, '').slice(0, 120),
           height: Math.round(rect.height),
+          linkedCard: node.matches('.context-links > a[href],.series-card'),
           breakInside: getComputedStyle(node).breakInside
         };
       });
@@ -709,6 +719,12 @@ try {
       const target = pages.get(`${item.id}_E`);
       if (!source || !target) pairMissing.push({ ...item, source: source || 0, target: target || 0 });
       else if (source !== target) pairSplits.push({ ...item, source, target });
+    }
+    if (LINKED_CARD_ROUTES.has(url)) {
+      const linkedAtomics = setup.atomic.filter(item => item.linkedCard);
+      if (!linkedAtomics.length) report.failures.push(`${id}: linked cards not classified as print atomics`);
+      const linkedFailures = [...atomicMissing, ...atomicSplits].filter(item => item.linkedCard);
+      if (linkedFailures.length) report.failures.push(`${id}: ${linkedFailures.length} related cards missing or split physical markers`);
     }
     if (enforcePaginationMarkers && atomicMissing.length) report.failures.push(`${id}: ${atomicMissing.length} atomic PDF markers missing`);
     if (enforcePaginationMarkers && atomicSplits.length) report.failures.push(`${id}: ${atomicSplits.length} atomic components split across pages`);

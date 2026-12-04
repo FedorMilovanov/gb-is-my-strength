@@ -174,6 +174,8 @@
     '.callout',
     '.fact-card',
     '.source-card',
+    '.context-links > a[href]',
+    '.series-card',
     '.author-card',
     '.original-author-card',
     '.gb-accuracy-block',

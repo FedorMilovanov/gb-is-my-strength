@@ -216,3 +216,13 @@ html[data-reader-motion="reduced"] *::after {
     --color-text: #111;
   }
 }
+
+/* Keep related-card titles, descriptions and destinations together on paper.
+   The browser may fragment an oversized card; the JS classifier also honors
+   its existing measured-height budget instead of forcing page breaks. */
+@media print {
+  .context-links > a[href],
+  .series-card {
+    break-inside: avoid-page;
+  }
+}
