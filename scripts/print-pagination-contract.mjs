@@ -212,6 +212,15 @@ for (const [url, entry] of Object.entries(noteRegistry.routes)) {
 for (const url of GILL_ATLAS_ROUTE_URLS) {
   if (!routeMap.has(url)) routeMap.set(url, [routeId(url), url, []]);
 }
+// Existing paper matrix: explicitly admit the linked-card family even if it
+// has no NoteRegistry entries. Gill reference is already covered by the atlas.
+const LINKED_CARD_ROUTES = new Set([
+  '/articles/dzhon-gill-spravochnik/',
+  '/articles/20-antisovetov-pastoru/',
+]);
+for (const url of LINKED_CARD_ROUTES) {
+  if (!routeMap.has(url)) routeMap.set(url, [routeId(url), url, []]);
+}
 const ROUTES = [...routeMap.values()];
 
 async function serve() {
@@ -472,6 +481,7 @@ try {
           className: typeof node.className === 'string' ? node.className.slice(0, 120) : '',
           text: String(node.textContent || '').replace(/\s+/g, ' ').trim().replace(/GBP_R\d+_[AK]\d+_[SE]/g, '').slice(0, 120),
           height: Math.round(rect.height),
+          linkedCard: node.matches('.context-links > a[href],.series-card'),
           breakInside: getComputedStyle(node).breakInside
         };
       });
@@ -595,9 +605,10 @@ try {
           firstNestedInHeading: !!(first && first.closest('header,figcaption,summary,h1,h2,h3,h4,h5,h6')),
           firstIsLabel: !!(first && first.getAttribute('data-print-keep-next') === '1') || /kicker|label|eyebrow|overline|dateline/i.test(first && typeof first.className === 'string' ? first.className : ''),
           lastIsTail: !!(last && last.matches(tailSelector)),
+          nested: !!group.parentElement?.closest('.gb-print-closing-group'),
         };
       });
-      const badClosingGroups = closingGroups.filter((group) => group.firstNestedInHeading || group.firstIsLabel || !group.lastIsTail);
+      const badClosingGroups = closingGroups.filter((group) => group.nested || group.firstNestedInHeading || group.firstIsLabel || !group.lastIsTail);
       const accuracyCardPresent = !!scope.querySelector('.gb-accuracy-block');
       const accuracyTailGroup = closingGroups.some((group) =>
         /\bgb-accuracy-block\b/.test(group.firstClassName) && group.lastIsTail
@@ -624,7 +635,7 @@ try {
     if (badComputed.length) report.failures.push(`${id}: atomic computed style is not avoid-page: ${JSON.stringify(badComputed.slice(0, 4))}`);
     const badKeep = setup.keepers.filter((item) => !String(item.breakAfter).includes('avoid'));
     if (badKeep.length) report.failures.push(`${id}: keep-with-next computed style is not avoid-page: ${JSON.stringify(badKeep.slice(0, 4))}`);
-    if (setup.badClosingGroups?.length) report.failures.push(`${id}: closing group paired with a label or a heading wrapper: ${JSON.stringify(setup.badClosingGroups.slice(0, 4))}`);
+    if (setup.badClosingGroups?.length) report.failures.push(`${id}: invalid closing group (nested, label/heading pair, or missing terminal tail): ${JSON.stringify(setup.badClosingGroups.slice(0, 4))}`);
     if (id === 'single-article' && setup.accuracyCardPresent && !setup.accuracyTailGroup) {
       report.failures.push(`${id}: feedback card was not paired with the terminal SDG block`);
     }
@@ -709,6 +720,12 @@ try {
       const target = pages.get(`${item.id}_E`);
       if (!source || !target) pairMissing.push({ ...item, source: source || 0, target: target || 0 });
       else if (source !== target) pairSplits.push({ ...item, source, target });
+    }
+    if (LINKED_CARD_ROUTES.has(url)) {
+      const linkedAtomics = setup.atomic.filter(item => item.linkedCard);
+      if (!linkedAtomics.length) report.failures.push(`${id}: linked cards not classified as print atomics`);
+      const linkedFailures = [...atomicMissing, ...atomicSplits].filter(item => item.linkedCard);
+      if (linkedFailures.length) report.failures.push(`${id}: ${linkedFailures.length} related cards missing or split physical markers`);
     }
     if (enforcePaginationMarkers && atomicMissing.length) report.failures.push(`${id}: ${atomicMissing.length} atomic PDF markers missing`);
     if (enforcePaginationMarkers && atomicSplits.length) report.failures.push(`${id}: ${atomicSplits.length} atomic components split across pages`);

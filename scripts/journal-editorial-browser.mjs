@@ -2692,7 +2692,9 @@ try {
             assert.ok(item.dom.sourceBoundaries.every(Boolean), 'historical evidence boundaries cannot be empty');
           }
           assert.equal(item.dom.paper, '#fff', 'print must use white paper in either browser preference');
-          await page.pdf({ path: item.pdf, format: paper, printBackground: true,
+          // Generate tagged PDFs for the semantic-structure witness. Keep raw heading
+          // outlines disabled until a curated bookmark hierarchy is approved.
+          await page.pdf({ path: item.pdf, format: paper, printBackground: true, tagged: true, outline: false,
             margin: { top: '14mm', bottom: '14mm', left: '14mm', right: '14mm' } });
 
           if(route.kind==='history'){

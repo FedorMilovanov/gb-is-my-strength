@@ -17,6 +17,90 @@ KEYS = {f"history/{paper}/{theme}/{mode}" for paper in ("A4", "Letter")
 KEY = "history/A4/light/js"
 
 
+class FakeStructureDocument:
+    def __init__(self, objects, toc=None):
+        self.objects = objects
+        self.toc = [] if toc is None else toc
+
+    def pdf_catalog(self):
+        return 1
+
+    def xref_get_key(self, xref, key):
+        return self.objects.get(xref, {}).get(key, ("null", "null"))
+
+    def get_toc(self):
+        return self.toc
+
+
+def valid_structure_objects():
+    return {
+        1: {
+            "StructTreeRoot": ("xref", "2 0 R"),
+            "MarkInfo": ("dict", "<</Type/MarkInfo/Marked true>>"),
+            "Lang": ("string", "ru"),
+        },
+        2: {"Type": ("name", "/StructTreeRoot"), "K": ("xref", "3 0 R")},
+        3: {
+            "Type": ("name", "/StructElem"),
+            "S": ("name", "/Document"),
+            "K": ("array", "[4 0 R 5 0 R]"),
+        },
+        4: {
+            "Type": ("name", "/StructElem"),
+            "S": ("name", "/Figure"),
+            "Alt": ("string", "Обложка документа"),
+            "K": ("int", "1"),
+        },
+        5: {
+            "Type": ("name", "/StructElem"),
+            "S": ("name", "/Figure"),
+            "Alt": ("string", "Диаграмма финансовых результатов"),
+            "K": ("int", "2"),
+        },
+    }
+
+
+class StructureTreeTest(unittest.TestCase):
+    def test_valid_tagged_structure(self):
+        result = PDF.inspect_structure(FakeStructureDocument(valid_structure_objects()), "journal")
+        self.assertTrue(result["taggedPdf"])
+        self.assertEqual(result["documentLanguage"], "ru")
+        self.assertEqual(result["figureCount"], 2)
+        self.assertEqual(result["figureMissingAlt"], 0)
+        self.assertEqual(result["nestedFigureCount"], 0)
+        self.assertEqual(result["structureProblems"], [])
+
+    def test_missing_figure_alt_fails_closed(self):
+        objects = valid_structure_objects()
+        objects[5].pop("Alt")
+        result = PDF.inspect_structure(FakeStructureDocument(objects), "journal")
+        self.assertEqual(result["figureMissingAlt"], 1)
+        self.assertTrue(any("missing non-empty /Alt" in problem for problem in result["structureProblems"]))
+
+    def test_nested_figure_fails_closed(self):
+        objects = valid_structure_objects()
+        objects[3]["K"] = ("xref", "4 0 R")
+        objects[4]["K"] = ("xref", "5 0 R")
+        result = PDF.inspect_structure(FakeStructureDocument(objects), "journal")
+        self.assertEqual(result["nestedFigureCount"], 1)
+        self.assertTrue(any("nested Figure" in problem for problem in result["structureProblems"]))
+
+    def test_untagged_or_wrong_language_fails_closed(self):
+        objects = valid_structure_objects()
+        objects[1].pop("StructTreeRoot")
+        result = PDF.inspect_structure(FakeStructureDocument(objects), "journal")
+        self.assertFalse(result["taggedPdf"])
+        self.assertTrue(any("missing /StructTreeRoot" in problem for problem in result["structureProblems"]))
+        objects = valid_structure_objects()
+        objects[1]["Lang"] = ("string", "en")
+        result = PDF.inspect_structure(FakeStructureDocument(objects), "journal")
+        self.assertTrue(any("/Lang (ru)" in problem for problem in result["structureProblems"]))
+
+    def test_unreviewed_outline_is_rejected(self):
+        result = PDF.inspect_structure(FakeStructureDocument(valid_structure_objects(), toc=[[1, "Heading", 1]]), "journal")
+        self.assertTrue(any("uncurated document outline" in problem for problem in result["structureProblems"]))
+
+
 class WordFloorTest(unittest.TestCase):
     def setUp(self):
         self.temp = tempfile.TemporaryDirectory()
@@ -72,7 +156,8 @@ class WordFloorTest(unittest.TestCase):
         case = {"kind": "history", "paper": "A4", "theme": "light",
                 "javaScriptEnabled": True, "pdf": "fixture.pdf",
                 "dom": {"companion": {"title": "fixture"}}}
-        valid = {"paperSizeCorrect": True, "allPagesHaveText": True,
+        valid = {"structure": {"structureProblems": []},
+                 "paperSizeCorrect": True, "allPagesHaveText": True,
                  "headingFirstPage": True, "companionTogether": True,
                  "missingSourceTitles": [], "missingSourceBoundaries": [],
                  "printedScreenControls": [], "sourceTitles": 1,
