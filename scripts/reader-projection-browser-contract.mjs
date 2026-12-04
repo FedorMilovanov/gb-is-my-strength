@@ -330,6 +330,9 @@ async function runPrintPolicyCase(browser, origin, checks) {
     { id: 'apostasy', route: '/articles/otstuplenie-chto-govorit-bibliya/', selector: '.apostasy-correction-boundary', kind: 'include' },
     { id: 'quiz', route: '/articles/diotrefy-nashego-vremeni/', selector: '#quiz.quiz-wrapper', kind: 'exclude' },
     { id: 'heart', route: '/articles/kak-hranit-serdce/', selector: 'figure.gbs2-hero.gbs2-noimg', kind: 'caption' },
+    { id: 'heart-image', route: '/articles/krajne-li-isporcheno-serdce/', selector: 'figure.gbs2-hero:not(.gbs2-noimg)', kind: 'image-caption' },
+    { id: 'hard-text-image', route: '/hard-texts/angely-pod-mrakom-iuda-6-7-2-petra-2/', selector: 'figure.gbs2-hero:not(.gbs2-noimg)', kind: 'image-caption' },
+    { id: 'g3-matrix-status', route: '/journal/dossiers/g3/history/', selector: '.gm-status', kind: 'status' },
   ];
   for (const item of cases) {
     const context = await browser.newContext({ viewport: { width: 794, height: 1123 } });
@@ -337,6 +340,13 @@ async function runPrintPolicyCase(browser, origin, checks) {
       const page = await context.newPage();
       await page.goto(origin + item.route, { waitUntil: 'domcontentloaded' });
       await page.waitForFunction(() => !!window.GBReaderProjection);
+      if (item.kind === 'status') {
+        await page.waitForFunction(selector => {
+          const el = document.querySelector(selector);
+          return el && !el.hidden && Boolean(el.textContent.trim());
+        }, item.selector);
+      }
+      await page.evaluate(async () => { await document.fonts.ready; });
       await page.emulateMedia({ media: 'print' });
       const state = await page.evaluate(({ selector }) => {
         const api = window.GBReaderProjection;
@@ -345,6 +355,9 @@ async function runPrintPolicyCase(browser, origin, checks) {
         const nodes = api.getPrintNodes().filter(node => node === el || el.contains(node));
         const visible = node => node.getClientRects().length > 0 && getComputedStyle(node).visibility !== 'hidden';
         const caption = el.querySelector('figcaption');
+        const image = el.querySelector('img');
+        const imageRect = image?.getBoundingClientRect();
+        const captionRect = caption?.getBoundingClientRect();
         return { present: true, policy: el.getAttribute('data-print-policy'),
           visible: visible(el), height: el.getBoundingClientRect().height,
           count: nodes.length, allVisible: nodes.every(visible),
@@ -352,13 +365,20 @@ async function runPrintPolicyCase(browser, origin, checks) {
           speakable: api.getSpeakableNodes().some(node => el.contains(node)),
           searchContainsWarning: api.getSearchText().includes('??? ?? ????? ?????????? ??????'),
           captionVisible: caption ? visible(caption) : false,
-          captionProjected: caption ? nodes.includes(caption) : false };
+          captionProjected: caption ? nodes.includes(caption) : false,
+          captionPosition: caption ? getComputedStyle(caption).position : null,
+          imageVisible: image ? visible(image) : false,
+          captionBelowImage: Boolean(imageRect && captionRect && captionRect.top >= imageRect.bottom - 1) };
       }, item);
       const pass = item.kind === 'include'
         ? state.present && state.policy === 'include' && state.visible && state.count > 0 && state.allVisible && !state.speech && !state.speakable && !state.searchContainsWarning
         : item.kind === 'exclude'
           ? state.present && !state.visible && state.count === 0
-          : state.present && state.visible && state.height < 80 && state.captionVisible && state.captionProjected;
+          : item.kind === 'status'
+            ? state.present && state.policy === 'exclude' && !state.visible && state.count === 0
+            : item.kind === 'image-caption'
+              ? state.present && state.imageVisible && state.captionVisible && state.captionProjected && state.captionPosition === 'static' && state.captionBelowImage
+              : state.present && state.visible && state.height < 80 && state.captionVisible && state.captionProjected;
       record(checks, 'paper-policy-' + item.id, 'print-search', 'authored paper policy matches rendered route', pass, state);
 
       if (item.id === 'teen') {

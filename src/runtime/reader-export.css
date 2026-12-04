@@ -80,8 +80,8 @@
   }
 }
 
-/* Text-only series cover: the decorative aspect-ratio box has no paper role,
-   but its authored chapter caption does. Real image figures are unchanged. */
+/* Series cover captions are publication metadata, including on image covers.
+   Only text-only covers lose their decorative aspect-ratio box on paper. */
 @media print {
   html body figure.gbs2-hero.gbs2-noimg {
     aspect-ratio: auto;
@@ -96,7 +96,7 @@
   html body figure.gbs2-hero.gbs2-noimg::after {
     content: none;
   }
-  html body figure.gbs2-hero.gbs2-noimg .gbs2-hero-cap {
+  html body figure.gbs2-hero .gbs2-hero-cap {
     display: block;
     position: static;
     padding: 0;
@@ -105,5 +105,5 @@
     letter-spacing: normal;
     text-transform: none;
   }
-  html body figure.gbs2-hero.gbs2-noimg .gbs2-hero-cap i { display: none; }
+  html body figure.gbs2-hero .gbs2-hero-cap i { display: none; }
 }
