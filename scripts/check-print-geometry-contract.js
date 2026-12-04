@@ -92,6 +92,10 @@ requireContract('related-card pagination is also protected without JavaScript',
   linkedCardPrintRule.test(readerPaper)
   && !linkedCardPrintRule.test(readerPaper.replace(linkedCardPrintRule, '')));
 
+requireContract('later closing tails participate in terminal-flow detection',
+  semantic.includes("article,[data-pagefind-body],' + TAIL_SELECTOR")
+  && semantic.includes('hasMeaningfulFollowingContent(tail, scope)'));
+
 const pdfContract = fs.readFileSync(path.join(ROOT, 'scripts/print-pagination-contract.mjs'), 'utf8');
 requireContract('native PDF completeness is checked against same-build print preflight',
   pdfContract.includes('report.nativeCompleteness')

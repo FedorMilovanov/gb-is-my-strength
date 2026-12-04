@@ -561,7 +561,10 @@
 
   function hasMeaningfulFollowingContent(anchor, scope) {
     var nodes = [];
-    try { nodes = Array.prototype.slice.call((scope || document).querySelectorAll('p,li,dt,dd,h1,h2,h3,h4,h5,h6,table,figure,blockquote,pre,section,article,[data-pagefind-body]')); } catch (_) {}
+    // A later visible closing div (for example SDG after the author card)
+    // is meaningful even without a paragraph or section child. Otherwise
+    // both tails get paired and the second group nests inside the first.
+    try { nodes = Array.prototype.slice.call((scope || document).querySelectorAll('p,li,dt,dd,h1,h2,h3,h4,h5,h6,table,figure,blockquote,pre,section,article,[data-pagefind-body],' + TAIL_SELECTOR)); } catch (_) {}
     for (var i = 0; i < nodes.length; i++) {
       var node = nodes[i];
       if (!precedes(anchor, node) || !isVisible(node)) continue;

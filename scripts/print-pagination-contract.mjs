@@ -605,9 +605,10 @@ try {
           firstNestedInHeading: !!(first && first.closest('header,figcaption,summary,h1,h2,h3,h4,h5,h6')),
           firstIsLabel: !!(first && first.getAttribute('data-print-keep-next') === '1') || /kicker|label|eyebrow|overline|dateline/i.test(first && typeof first.className === 'string' ? first.className : ''),
           lastIsTail: !!(last && last.matches(tailSelector)),
+          nested: !!group.parentElement?.closest('.gb-print-closing-group'),
         };
       });
-      const badClosingGroups = closingGroups.filter((group) => group.firstNestedInHeading || group.firstIsLabel || !group.lastIsTail);
+      const badClosingGroups = closingGroups.filter((group) => group.nested || group.firstNestedInHeading || group.firstIsLabel || !group.lastIsTail);
       const accuracyCardPresent = !!scope.querySelector('.gb-accuracy-block');
       const accuracyTailGroup = closingGroups.some((group) =>
         /\bgb-accuracy-block\b/.test(group.firstClassName) && group.lastIsTail
@@ -634,7 +635,7 @@ try {
     if (badComputed.length) report.failures.push(`${id}: atomic computed style is not avoid-page: ${JSON.stringify(badComputed.slice(0, 4))}`);
     const badKeep = setup.keepers.filter((item) => !String(item.breakAfter).includes('avoid'));
     if (badKeep.length) report.failures.push(`${id}: keep-with-next computed style is not avoid-page: ${JSON.stringify(badKeep.slice(0, 4))}`);
-    if (setup.badClosingGroups?.length) report.failures.push(`${id}: closing group paired with a label or a heading wrapper: ${JSON.stringify(setup.badClosingGroups.slice(0, 4))}`);
+    if (setup.badClosingGroups?.length) report.failures.push(`${id}: invalid closing group (nested, label/heading pair, or missing terminal tail): ${JSON.stringify(setup.badClosingGroups.slice(0, 4))}`);
     if (id === 'single-article' && setup.accuracyCardPresent && !setup.accuracyTailGroup) {
       report.failures.push(`${id}: feedback card was not paired with the terminal SDG block`);
     }
