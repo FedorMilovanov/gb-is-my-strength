@@ -237,6 +237,192 @@ async function runNormal(browser, origin, report) {
   await context.close();
 }
 
+async function runScrollTopOcclusion(browser, origin, report) {
+  const results = [];
+  for (const viewport of [
+    { name: 'mobile-320', width: 320, height: 720, expectOccluded: true },
+    { name: 'mobile-390', width: 390, height: 844, expectOccluded: true },
+    { name: 'desktop-1440', width: 1440, height: 900, expectOccluded: false },
+  ]) {
+    const mobile = viewport.width <= 760;
+    const context = await browser.newContext({
+      viewport: { width: viewport.width, height: viewport.height },
+      isMobile: mobile,
+      hasTouch: mobile,
+    });
+    const page = await context.newPage();
+    const runtimeErrors = [];
+    monitorRuntime(page, runtimeErrors);
+    await page.goto(`${origin}/`, { waitUntil: 'networkidle' });
+
+    const aligned = await page.evaluate(async () => {
+      const button = document.getElementById('hScrollTop');
+      const cards = Array.from(document.querySelectorAll('#razbor .h-refutation-card'));
+      const target = cards[1]?.querySelector('.h-article-meta');
+      if (!button || !target) throw new Error('scroll-top occlusion fixture is missing its button or second Refutations card metadata');
+
+      button.hidden = false;
+      const nextFrame = () => new Promise((resolve) => requestAnimationFrame(resolve));
+      const buttonRect = button.getBoundingClientRect();
+      const targetRect = target.getBoundingClientRect();
+      const desiredCenter = buttonRect.top + buttonRect.height / 2;
+      const targetDocumentCenter = window.scrollY + targetRect.top + targetRect.height / 2;
+      const rootScrollBehavior = document.documentElement.style.scrollBehavior;
+      const bodyScrollBehavior = document.body.style.scrollBehavior;
+      document.documentElement.style.scrollBehavior = 'auto';
+      document.body.style.scrollBehavior = 'auto';
+      window.scrollTo(0, Math.max(0, targetDocumentCenter - desiredCenter));
+      document.documentElement.style.scrollBehavior = rootScrollBehavior;
+      document.body.style.scrollBehavior = bodyScrollBehavior;
+      await nextFrame();
+      await nextFrame();
+
+      return {
+        buttonRect: {
+          left: buttonRect.left,
+          top: buttonRect.top,
+          right: buttonRect.right,
+          bottom: buttonRect.bottom,
+        },
+        targetRect: (() => {
+          const rect = target.getBoundingClientRect();
+          return { left: rect.left, top: rect.top, right: rect.right, bottom: rect.bottom };
+        })(),
+      };
+    });
+
+    report.scrollTopOcclusion = [...results, { viewport, aligned, status: 'awaiting-occlusion-state' }];
+
+    await page.waitForFunction((expectedOccluded) => {
+      const button = document.getElementById('hScrollTop');
+      return button?.classList.contains('visible') && button.hidden === expectedOccluded;
+    }, viewport.expectOccluded, { timeout: 5000 });
+
+    const state = await page.evaluate(() => {
+      const button = document.getElementById('hScrollTop');
+      const target = document.querySelectorAll('#razbor .h-refutation-card')[1]?.querySelector('.h-article-meta');
+      const targetRect = target.getBoundingClientRect();
+      const rect = button.getBoundingClientRect();
+      return {
+        hidden: button.hidden,
+        visibleClass: button.classList.contains('visible'),
+        targetRect: { left: targetRect.left, top: targetRect.top, right: targetRect.right, bottom: targetRect.bottom },
+        hiddenButtonRect: { width: rect.width, height: rect.height },
+      };
+    });
+    const focusProtection = await page.evaluate(async () => {
+      const button = document.getElementById('hScrollTop');
+      button.hidden = false;
+      button.focus();
+      await new Promise((resolve) => requestAnimationFrame(() => requestAnimationFrame(resolve)));
+      const retained = document.activeElement === button && !button.hidden;
+      button.blur();
+      return { retained };
+    });
+    await page.waitForFunction((expectedOccluded) => document.getElementById('hScrollTop')?.hidden === expectedOccluded, viewport.expectOccluded, { timeout: 5000 });
+
+    const screenshot = path.join(REPORT_DIR, `scroll-top-viewport-${viewport.width}.png`);
+    await page.screenshot({ path: screenshot, fullPage: false });
+    const result = { viewport, aligned, state, focusProtection, runtimeErrors, screenshot: path.relative(ROOT, screenshot) };
+    results.push(result);
+    report.scrollTopOcclusion = results;
+
+    const overlaps = aligned.buttonRect.left < state.targetRect.right
+      && aligned.buttonRect.right > state.targetRect.left
+      && aligned.buttonRect.top < state.targetRect.bottom
+      && aligned.buttonRect.bottom > state.targetRect.top;
+    assert.equal(overlaps, viewport.expectOccluded, `${viewport.name}: fixed-control/card overlap did not match the viewport fixture`);
+    assert.equal(state.visibleClass, true, `${viewport.name}: normal scroll threshold must still activate the back-to-top control`);
+    assert.equal(state.hidden, viewport.expectOccluded, `${viewport.name}: back-to-top visibility does not match the actual content collision`);
+    assert.equal(focusProtection.retained, true, `${viewport.name}: focused back-to-top control must remain available until blur`);
+    assert.deepEqual(runtimeErrors, [], `${viewport.name}: runtime errors: ${runtimeErrors.join('\\n')}`);
+
+    // Re-enter the clear position used by the existing two-engine Home
+    // browser contract. A block heading can overlap without painting text
+    // in the button footprint; the old broad hit test hid it at 390px.
+    const scrollInstantly = (y) => page.evaluate((target) => {
+      const rootBehavior = document.documentElement.style.scrollBehavior;
+      const bodyBehavior = document.body.style.scrollBehavior;
+      document.documentElement.style.scrollBehavior = 'auto';
+      document.body.style.scrollBehavior = 'auto';
+      window.scrollTo(0, target);
+      document.documentElement.style.scrollBehavior = rootBehavior;
+      document.body.style.scrollBehavior = bodyBehavior;
+    }, y);
+    await page.evaluate(() => document.fonts.ready);
+    await scrollInstantly(900);
+    await page.waitForFunction(() => Math.round(window.scrollY) === 900);
+    const clearance = await page.evaluate(() => {
+      const button = document.getElementById('hScrollTop');
+      const heading = document.querySelector('.ed-archive-head h2');
+      if (!button || !heading) throw new Error('scroll-top clearance fixture is missing');
+      const oldHidden = button.hidden;
+      button.hidden = false;
+      const buttonRect = button.getBoundingClientRect();
+      button.hidden = oldHidden;
+      const intersects = (a, b) => a.left < b.right && a.right > b.left
+        && a.top < b.bottom && a.bottom > b.top;
+      const range = document.createRange();
+      range.selectNodeContents(heading);
+      return {
+        scrollY: window.scrollY,
+        blockOverlap: intersects(buttonRect, heading.getBoundingClientRect()),
+        textOverlap: Array.from(range.getClientRects()).some((fragment) => intersects(buttonRect, fragment)),
+      };
+    });
+    result.clearance = clearance;
+    assert.equal(clearance.textOverlap, false, `${viewport.name}: clearance fixture covers actual heading text`);
+    const scrollTop = page.locator('#hScrollTop');
+    await scrollTop.waitFor({ state: 'visible', timeout: 5000 });
+    assert.equal(await scrollTop.count(), 1, 'back-to-top control was duplicated');
+    assert.equal(await scrollTop.evaluate((element) => element.classList.contains('visible') && !element.hidden), true,
+      `${viewport.name}: button did not reappear after real occlusion`);
+    const clearScreenshot = path.join(REPORT_DIR, `scroll-top-clear-${viewport.width}.png`);
+    await page.screenshot({ path: clearScreenshot, fullPage: false });
+    await scrollTop.click();
+    await page.waitForFunction(() => Math.round(window.scrollY) === 0);
+    result.clearance = { ...clearance, pointerScrollToZero: true, screenshot: path.relative(ROOT, clearScreenshot) };
+
+    // The outgoing smooth-scroll/opacity transition can still be active at
+    // rounded scrollY=0. Wait for the canonical control to finish hiding
+    // before starting a separate keyboard activation.
+    await page.waitForFunction(() => {
+      const button = document.getElementById('hScrollTop');
+      return Math.round(window.scrollY) === 0 && button
+        && !button.classList.contains('visible')
+        && getComputedStyle(button).visibility === 'hidden';
+    });
+    await scrollInstantly(900);
+    await page.waitForFunction(() => {
+      const button = document.getElementById('hScrollTop');
+      if (!button) return false;
+      const style = getComputedStyle(button);
+      return Math.round(window.scrollY) === 900 && !button.hidden
+        && button.classList.contains('visible')
+        && style.visibility === 'visible' && Number(style.opacity) > 0.95;
+    });
+    await scrollTop.focus();
+    await page.waitForFunction(() => document.activeElement === document.getElementById('hScrollTop'));
+    const keyboardReady = await scrollTop.evaluate((element) => ({
+      focused: element === document.activeElement,
+      visibleClass: element.classList.contains('visible'),
+      hidden: element.hidden,
+      scrollY: Math.round(window.scrollY),
+      opacity: Number(getComputedStyle(element).opacity),
+    }));
+    result.clearance.keyboardReady = keyboardReady;
+    assert.equal(keyboardReady.focused && keyboardReady.visibleClass && !keyboardReady.hidden, true,
+      `${viewport.name}: keyboard activation attempted before the back-to-top control was ready`);
+    await page.keyboard.press('Enter');
+    await page.waitForFunction(() => Math.round(window.scrollY) === 0);
+    result.clearance.keyboardScrollToZero = true;
+    assert.deepEqual(runtimeErrors, [], `${viewport.name}: runtime errors after clearance and activation`);
+
+    await context.close();
+  }
+  report.scrollTopOcclusion = results;
+}
+
 async function runNoJavaScript(browser, origin, report) {
   const context = await browser.newContext({
     viewport: { width: 390, height: 844 },
@@ -353,11 +539,12 @@ async function runWithoutIntersectionObserver(browser, origin, report) {
   const report = { generatedAt: new Date().toISOString(), origin, status: 'running' };
   try {
     await runNormal(browser, origin, report);
+    await runScrollTopOcclusion(browser, origin, report);
     await runNoJavaScript(browser, origin, report);
     await runPrint(browser, origin, report);
     await runWithoutIntersectionObserver(browser, origin, report);
     report.status = 'pass';
-    console.log('Home progressive-enhancement browser contract: PASS (normal, no-JS, print, no IntersectionObserver).');
+    console.log('Home progressive-enhancement browser contract: PASS (normal, scroll-top occlusion/focus at 320/390/1440px, no-JS, print, no IntersectionObserver).');
   } catch (error) {
     report.status = 'failure';
     report.failure = {

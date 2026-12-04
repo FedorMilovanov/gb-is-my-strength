@@ -337,18 +337,25 @@ async function runHomeDesignAudits() {
     throw new Error(`Home Design Audit Pro is missing at ${HOME_DESIGN_AUDIT}`);
   }
 
+  const artifactTarget = path.join(INTERACTIVE_REPORT, 'home-design-audit-pro');
   fs.rmSync(HOME_DESIGN_REPORT, { recursive: true, force: true });
+  fs.rmSync(artifactTarget, { recursive: true, force: true });
+  let status = 0;
   for (const browser of ['chromium', 'webkit']) {
     console.log(`Home Design Audit Pro: ${browser}`);
-    const code = await runNodeScript(HOME_DESIGN_AUDIT, [], { HOME_DESIGN_BROWSER: browser });
-    if (code !== 0) return code;
+    status = await runNodeScript(HOME_DESIGN_AUDIT, [], { HOME_DESIGN_BROWSER: browser });
+    if (status !== 0) break;
   }
 
-  const artifactTarget = path.join(INTERACTIVE_REPORT, 'home-design-audit-pro');
-  fs.rmSync(artifactTarget, { recursive: true, force: true });
+  // Preserve actual diagnostics on red as well as green, without accepting
+  // a missing successful report or changing the browser exit status.
+  if (!fs.existsSync(HOME_DESIGN_REPORT)) {
+    if (status !== 0) return status;
+    throw new Error('Home Design Audit Pro completed without its report directory');
+  }
   fs.mkdirSync(INTERACTIVE_REPORT, { recursive: true });
   fs.cpSync(HOME_DESIGN_REPORT, artifactTarget, { recursive: true });
-  return 0;
+  return status;
 }
 
 async function closeServer(server) {
