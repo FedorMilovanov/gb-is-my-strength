@@ -326,8 +326,8 @@ async function runBridgeCase(browser, origin, checks) {
  // but cannot resurrect hidden content or a paper-excluded ancestor.
 async function runPrintPolicyCase(browser, origin, checks) {
   const cases = [
-    { id: 'teen', route: '/articles/podrostok-za-kadrom-dvoynaya-zhizn/', selector: '.teen-correction-boundary', kind: 'include' },
-    { id: 'apostasy', route: '/articles/otstuplenie-chto-govorit-bibliya/', selector: '.apostasy-correction-boundary', kind: 'include' },
+    { id: 'teen', route: '/articles/podrostok-za-kadrom-dvoynaya-zhizn/', selector: '.teen-correction-boundary', kind: 'include', warning: 'Это не линия экстренной помощи и не служба защиты.' },
+    { id: 'apostasy', route: '/articles/otstuplenie-chto-govorit-bibliya/', selector: '.apostasy-correction-boundary', kind: 'include', warning: 'Это не линия экстренной помощи и не пастырская консультация.' },
     { id: 'quiz', route: '/articles/diotrefy-nashego-vremeni/', selector: '#quiz.quiz-wrapper', kind: 'exclude' },
     { id: 'heart', route: '/articles/kak-hranit-serdce/', selector: 'figure.gbs2-hero.gbs2-noimg', kind: 'caption' },
     { id: 'heart-image', route: '/articles/krajne-li-isporcheno-serdce/', selector: 'figure.gbs2-hero:not(.gbs2-noimg)', kind: 'image-caption' },
@@ -348,7 +348,7 @@ async function runPrintPolicyCase(browser, origin, checks) {
       }
       await page.evaluate(async () => { await document.fonts.ready; });
       await page.emulateMedia({ media: 'print' });
-      const state = await page.evaluate(({ selector }) => {
+      const state = await page.evaluate(({ selector, warning }) => {
         const api = window.GBReaderProjection;
         const el = document.querySelector(selector);
         if (!el) return { present: false };
@@ -363,7 +363,8 @@ async function runPrintPolicyCase(browser, origin, checks) {
           count: nodes.length, allVisible: nodes.every(visible),
           speech: api.getTtsSegments().some(segment => el.contains(segment.element)),
           speakable: api.getSpeakableNodes().some(node => el.contains(node)),
-          searchContainsWarning: api.getSearchText().includes('??? ?? ????? ?????????? ??????'),
+          warningPresent: Boolean(warning && el.textContent.replace(/\s+/g, ' ').includes(warning)),
+          searchContainsWarning: Boolean(warning && api.getSearchText().includes(warning)),
           captionVisible: caption ? visible(caption) : false,
           captionProjected: caption ? nodes.includes(caption) : false,
           captionPosition: caption ? getComputedStyle(caption).position : null,
@@ -371,7 +372,7 @@ async function runPrintPolicyCase(browser, origin, checks) {
           captionBelowImage: Boolean(imageRect && captionRect && captionRect.top >= imageRect.bottom - 1) };
       }, item);
       const pass = item.kind === 'include'
-        ? state.present && state.policy === 'include' && state.visible && state.count > 0 && state.allVisible && !state.speech && !state.speakable && !state.searchContainsWarning
+        ? state.present && state.policy === 'include' && state.warningPresent && state.visible && state.count > 0 && state.allVisible && !state.speech && !state.speakable && !state.searchContainsWarning
         : item.kind === 'exclude'
           ? state.present && !state.visible && state.count === 0
           : item.kind === 'status'
