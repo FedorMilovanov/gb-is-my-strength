@@ -14,14 +14,66 @@ const source = path.join(app, 'src', 'components', 'MindMap3D.tsx');
 const styles = path.join(app, 'src', 'index.css');
 const template = path.join(app, 'index.html');
 const read = (f) => fs.readFileSync(f, 'utf8');
-const hash = (f) => crypto.createHash('sha256').update(fs.readFileSync(f)).digest('hex');
 const fail = (why) => { throw new Error('Baptist 3D source parity: ' + why); };
 for (const f of [generated, checkedIn, source, styles, template]) {
   if (!fs.existsSync(f)) fail('Missing source/build file: ' + path.relative(root, f));
 }
-const generatedHash = hash(generated);
-const checkedInHash = hash(checkedIn);
-if (generatedHash !== checkedInHash) fail('Checked-in _app differs from clean React/Vite build');
+const generatedBytes = fs.readFileSync(generated);
+const checkedInBytes = fs.readFileSync(checkedIn);
+const generatedHash = crypto.createHash('sha256').update(generatedBytes).digest('hex');
+const checkedInHash = crypto.createHash('sha256').update(checkedInBytes).digest('hex');
+function lineAt(buffer, offset) {
+  let line = 1;
+  for (let i = 0; i < Math.min(offset, buffer.length); i += 1) {
+    if (buffer[i] === 0x0a) line += 1;
+  }
+  return line;
+}
+function contextAt(buffer, offset) {
+  const start = Math.max(0, offset - 96);
+  const end = Math.min(buffer.length, offset + 160);
+  return buffer.subarray(start, end).toString('utf8')
+    .replaceAll(String.fromCharCode(13), '[CR]')
+    .replaceAll(String.fromCharCode(10), '[LF]');
+}
+let firstDifference = null;
+if (generatedHash !== checkedInHash) {
+  const limit = Math.min(generatedBytes.length, checkedInBytes.length);
+  let offset = 0;
+  while (offset < limit && generatedBytes[offset] === checkedInBytes[offset]) offset += 1;
+  firstDifference = {
+    offset,
+    generatedByte: offset < generatedBytes.length ? generatedBytes[offset] : null,
+    checkedInByte: offset < checkedInBytes.length ? checkedInBytes[offset] : null,
+    generatedLine: lineAt(generatedBytes, offset),
+    checkedInLine: lineAt(checkedInBytes, offset),
+    generatedContext: contextAt(generatedBytes, offset),
+    checkedInContext: contextAt(checkedInBytes, offset),
+  };
+}
+const parityReport = {
+  schemaVersion: 1,
+  status: firstDifference ? 'FAIL' : 'PASS',
+  generated: {
+    path: path.relative(root, generated).split(path.sep).join('/'),
+    sha256: generatedHash,
+    bytes: generatedBytes.length,
+  },
+  checkedIn: {
+    path: path.relative(root, checkedIn).split(path.sep).join('/'),
+    sha256: checkedInHash,
+    bytes: checkedInBytes.length,
+  },
+  firstDifference,
+};
+const parityReportPath = path.join(root, 'reports', 'konfessii-3d-source-repro-diff.json');
+fs.mkdirSync(path.dirname(parityReportPath), { recursive: true });
+fs.writeFileSync(parityReportPath, JSON.stringify(parityReport, null, 2) + String.fromCharCode(10), 'utf8');
+if (firstDifference) {
+  console.error('Baptist 3D byte-parity diagnostic:', JSON.stringify(parityReport, null, 2));
+  fail('Checked-in _app differs from clean React/Vite build at byte ' + firstDifference.offset
+    + ' (generated ' + generatedBytes.length + ' bytes, checked-in ' + checkedInBytes.length + ' bytes)');
+}
 const bundle = read(checkedIn), mindmap = read(source), css = read(styles), head = read(template);
 const expected = [
   [/d3AlphaTarget\(\.16\)\.resetCountdown\(\)/, 'soft drag alpha from pinned vendor source'],
@@ -42,6 +94,7 @@ if (/html\s*\{[^}]*overflow-x\s*:\s*(?:hidden|clip)/.test(css) ||
   fail('Global overflow masking returned');
 }
 if (/[ \t]+(?=\r?\n|$)/g.test(bundle)) fail('Generated HTML contains trailing whitespace; fix the reproducible build, not .gitattributes');
+if (bundle.includes(String.fromCharCode(13))) fail('Generated HTML must use canonical LF line endings across platforms');
 if (!bundle.includes('site-utils.js')) fail('Shared OverlayRuntime bootstrap is missing from the 3D application');
 for (const asset of ['js/reader-preferences-head.js', 'js/reader-preferences.js', 'css/reader-preferences.css', 'js/site-utils.js']) {
   const pattern = new RegExp(asset.replaceAll('.', '\\.') + '\\?v=([a-f\\d]{8})');
