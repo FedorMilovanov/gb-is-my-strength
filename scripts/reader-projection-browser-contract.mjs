@@ -357,7 +357,7 @@ async function runPrintPolicyCase(browser, origin, checks) {
       const pass = item.kind === 'include'
         ? state.present && state.policy === 'include' && state.visible && state.count > 0 && state.allVisible && !state.speech && !state.speakable && !state.searchContainsWarning
         : item.kind === 'exclude'
-          ? state.present && state.policy === 'exclude' && !state.visible && state.count === 0
+          ? state.present && !state.visible && state.count === 0
           : state.present && state.visible && state.height < 80 && state.captionVisible && state.captionProjected;
       record(checks, 'paper-policy-' + item.id, 'print-search', 'authored paper policy matches rendered route', pass, state);
 
@@ -374,6 +374,8 @@ async function runPrintPolicyCase(browser, origin, checks) {
             <section aria-hidden="true"><p id="paper-aria" data-reader-exclude data-print-policy="include">ARIA_EXCLUSION</p></section>
             <nav><p id="paper-nav" data-reader-exclude data-print-policy="include">NAV_EXCLUSION</p></nav>
           </section><p id="paper-root-default" data-reader-exclude>ROOT_DEFAULT_EXCLUSION</p>
+          <section data-reader-exclude><p id="paper-soft-ancestor" data-reader-exclude data-print-policy="include">ANCESTOR_EXCLUSION</p></section>
+          <div class="quiz-wrapper"><p id="paper-quiz" data-reader-exclude data-print-policy="include">QUIZ_EXCLUSION</p></div>
           <p id="paper-normal">NORMAL_PAPER_MARKER</p>`;
           root.append(holder);
           api.refresh();

@@ -78,14 +78,17 @@
   function isExcluded(element, policy = 'reader') {
     if (!(element instanceof Element)) return true;
     if (policy === 'print') {
-      // Explicit paper exclusions and hidden/UI ancestors are never overridden.
-      if (element.closest('[data-print-policy="exclude"],[hidden],[aria-hidden="true"],nav,aside,footer')) return true;
-      // Only an authored opt-in on the locally excluded boundary overrides
-      // its reader/search/speech exclusion. The generated root include cannot
-      // re-admit arbitrary descendants; a nested exclusion needs its own opt-in.
-      const excluded = element.closest(EXCLUDE_SELECTOR);
-      return Boolean(excluded && (excluded === readerRoot(document)
-        || excluded.getAttribute('data-print-policy') !== 'include'));
+      // site.css already removes the interactive quiz wrapper from paper.
+      // Hard paper exclusions and hidden/UI ancestors are never overridden.
+      if (element.closest('[data-print-policy="exclude"],[hidden],[aria-hidden="true"],nav,aside,footer,.quiz-wrapper')) return true;
+      // Each excluded ancestor needs its own authored paper opt-in. The
+      // generated article-root default cannot re-admit arbitrary descendants.
+      const root = readerRoot(document);
+      for (let excluded = element.closest(EXCLUDE_SELECTOR); excluded;
+        excluded = excluded.parentElement?.closest(EXCLUDE_SELECTOR)) {
+        if (excluded === root || excluded.getAttribute('data-print-policy') !== 'include') return true;
+      }
+      return false;
     }
     if (element.closest(EXCLUDE_SELECTOR)) return true;
     if (policy === 'search' && element.closest('[data-search-policy="exclude"]')) return true;
