@@ -18,6 +18,8 @@ const { title, href, label, deck, publishedAt, publishedLabel, updatedAt, update
 const crop = media?.presentation?.mode === 'crop' ? media.presentation : undefined;
 const cropStyle = crop ? `--news-media-ratio:${crop.ratio.replace(':', ' / ')};--news-media-position:${crop.focalX}% ${crop.focalY}%` : undefined;
 const Heading = headingLevel === 2 ? 'h2' : 'h3';
+const mediaLabelId = `news-story-media-alt-${href.replace(/[^a-z0-9_-]+/gi, '-')}`;
+const screenReaderLabelStyle = 'position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);clip-path:inset(50%);white-space:nowrap;border:0;';
 ---
 <article class:list={['news-story-card', 'news-story-card--' + variant, companion && 'news-story-card--companion', companion && 'je-next-story']}
   data-pagefind-ignore={companion ? true : undefined}>
@@ -25,10 +27,11 @@ const Heading = headingLevel === 2 ? 'h2' : 'h3';
     <p class="news-story-label">{label}</p>
     <Heading class="news-story-title"><a href={href}>{title}{companion && !actionLabel && <span aria-hidden="true"> ↗</span>}{actionLabel && <span class="news-story-action" aria-hidden="true">{actionLabel} <span>↗</span></span>}</a></Heading>
   </header>
-  {media && <figure class:list={['news-story-media', landingLead && 'lead-context', crop && 'news-story-media--crop']} style={cropStyle}>
+  {media && <figure class:list={['news-story-media', landingLead && 'lead-context', crop && 'news-story-media--crop']} style={cropStyle} aria-labelledby={mediaLabelId}>
+    <span id={mediaLabelId} style={screenReaderLabelStyle}>{media.alt}</span>
     <picture>
       {media.avifSrcset && <source type="image/avif" srcset={media.avifSrcset} sizes={media.sizes}/>}
-      <img src={media.src} srcset={media.webpSrcset} sizes={media.sizes} alt={media.alt}
+      <img src={media.src} srcset={media.webpSrcset} sizes={media.sizes} alt={media.alt} aria-hidden="true"
         width={media.width} height={media.height} loading={variant === 'feature' ? 'eager' : 'lazy'} fetchpriority={variant === 'feature' ? 'high' : 'auto'} decoding="async"/>
     </picture>
     <figcaption><span>{media.caption}</span>{media.note && <span>{media.note}</span>}</figcaption>
