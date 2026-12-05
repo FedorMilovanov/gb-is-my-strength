@@ -158,3 +158,12 @@
 - `/articles/podrostok-za-kadrom-roditelyam-posle-razoblacheniya/#ne-pokupat-prinyatie` — `<span>`
 - `/articles/podrostok-za-kadrom-roditelyam-posle-razoblacheniya/#net-moralnoy-komnaty-ozhidaniya` — `<span>`
 - `/journal/dossiers/g3/history/#g3-year-2019` — `<li>`
+
+---
+
+## Проверка дрейфа полос (read-only, после передачи)
+
+- **#2438, head `7c4530f`:** `js/search.js` 43 829 B против 43 349 B на `main` (+480); `BK` без изменений, `isExactScripture:!0` (×2), `loaded=!0`, `role:"group"` отсутствует → C1, C2, C3, C4 не реализованы; полоса закрывает только разметку и порядок.
+- **#2445, head `ceb11aff`:** индекс 1 394 ссылки / 3 556 вхождений, но **1 930 якорных и 622 адресата — без изменений** (добавлено 0, удалено 0, веса не менялись; 6 новых вхождений без якоря). Значит, **#2445 не закрывает C5 и не меняет список 67**: нужен отдельный коммит продюсера + регенерация.
+
+Приоритет не изменился: C5 → C1 → C3 → C2 → C4.
