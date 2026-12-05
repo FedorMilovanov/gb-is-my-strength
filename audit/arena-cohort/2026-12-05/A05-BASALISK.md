@@ -10,9 +10,9 @@
 | Actual repository | `FedorMilovanov/gb-is-my-strength` (the only repository written to) |
 | Actual branch | `arena/c06570c0-gb-is-my-strength` |
 | PR | **#2456 (Draft)** — https://github.com/FedorMilovanov/gb-is-my-strength/pull/2456 |
-| Base SHA | `642b615fe0de2976af3238c75151c97799fd4426` (current `main`, after #2455) |
+| Base SHA | `3f8f9d9d091c…` (current `main` after #2438; branch rebased onto it) |
 | Report file | `audit/arena-cohort/2026-12-05/A05-BASALISK.md` (blob sha `0f7d2b21`) |
-| Final head SHA | `b80c387e3903905834dc5e262d7c173aa15e1720` (CI-verified head series: `4fec2c4` → `69c0f84` → `b80c387`) |
+| Final head SHA | `b62650db03cd1d0bdc130b9860bfa0cb22466fb1` (after rebase onto `3f8f9d9d`; earlier CI-verified series `4fec2c4` → `69c0f84` → `b80c387` → `ecdcc84`) |
 | Own work vs others | 100% own. The *data* correction is deliberately **not** mine — it belongs to the active G01 lane PR #2450. Read-only inspection of AuditRepo only; nothing written there. |
 
 ## B. Assignment and actual work
@@ -132,9 +132,37 @@ Complete exact-head result set, reproduced identically at `69c0f8428f6f` **and**
 
 The single failure is the exact behaviour this PR introduces: steps 1–8 of that job all passed, including `Prove edge annotation fail-closed contract` and `Prove publishable runtime parity`, i.e. the new guard is additive and breaks nothing upstream of the projection build.
 
+## D2. Cross-lane compatibility — proven against the real PR #2450 head
+
+The blocker in §E is not a guess. I cloned the actual G01 lane head and ran my guard on it.
+
+- Clone: `git clone --depth 1 --branch lane/genealogy-marriage-evidence-20261205`, **head `430e55722193e1c7364521f9f554df9a1a338342`**.
+- That branch already publishes **181 relations / 170 parent / 10 spouse / 158 explicit-field / 12 children-index**, i.e. exactly the post-fix counts I predicted from my prototype.
+- Its committed artefacts have **0** parent∩spouse conflicts.
+- Applying my three files on top of that head:
+
+| Check | Result |
+|---|---|
+| `build-publishable-projection.mjs` with the new guard | **exit 0** — the guard accepts #2450's data |
+| `git status --porcelain -- data/genealogy/v2/publishable` after regeneration | **empty** — projection byte-identical, so the CI step that currently reds *"Require byte-identical committed projection"* passes |
+| `genealogy-v2-publishable-audit` | exit 0 |
+| `genealogy-publishable-runtime-contract` (with #2450's own count assertions) | exit 0 |
+| `genealogy-v2-publication-audit` | exit 0 |
+| `genealogy-runtime-data-boundary` | exit 0 |
+| `genealogy-v2-edge-annotation-contract` | exit 0 |
+| **`genealogy-v2-relation-type-contract`** (mine, first time on real data) | **exit 0** |
+| `genealogy-focus-contract` | exit 0 |
+| `genealogy-gospel-contract` | exit 0 |
+
+**8 / 8 runnable contracts green on the real #2450 head with my guard applied, zero changes needed on my side.** This converts the merge ordering from a promise into a measured fact: merging #2450 then #2456 produces a fully green genealogy surface.
+
+Also re-verified after rebasing onto `3f8f9d9d09`: the guard still rejects current `main` (`rahab--jos-2-1|salmon--rut-4-20`) and the contract still exits 1 there — the red is still the defect, not the rebase.
+
+---
+
 ## E. Remaining work
 
-**Confirmed blocker (by design).** #2456 must not merge before #2450. Expected post-#2450 state: 181 relations / 170 parent / 10 spouse / 158 `explicit-field`, and both the generator step and the new contract go green.
+**Confirmed blocker (by design, now measured not assumed).** #2456 must not merge before #2450. §D2 proves on the real #2450 head `430e5572` that the post-merge state is: 181 relations / 170 parent / 10 spouse / 158 `explicit-field`, generator exit 0, byte-identical projection, and 8/8 contracts green.
 
 **Dependencies on other agents.** PR #2450 (`lane/genealogy-marriage-evidence-20261205`) already rewrites `rahab`, `salmon`, `jochebed`, `amram` and adds `levi → jochebed`. I did not duplicate it.
 
