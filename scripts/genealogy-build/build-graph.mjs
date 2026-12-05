@@ -79,20 +79,30 @@ async function main() {
   const named = p => p && p.ru?.name && !/без имени/i.test(p.ru.name);
 
   const nameLexicon = indexNameLexicon(etymDoc, persons);
-  const nationByKey = new Map();
-  const nationByRu = new Map();
-  (function walk(list) {
-    for (const n of list ?? []) {
-      if (n.tipnrKey) nationByKey.set(n.tipnrKey, n);
-      if (n.ru && !nationByRu.has(n.ru)) nationByRu.set(n.ru, n);
-      walk(n.children);
+  function indexNationPersons(branches, byKey) {
+    const matches = new Map(), unresolvedExplicit = [];
+    function walk(list) {
+      for (const n of list ?? []) {
+        // A person key is either editorially declared, or an exact name+verse identity.
+        // Russian labels and bare English names are never authority.
+        const k = n.tipnrKey ?? `${n.en}@${n.ref}`;
+        if (byKey.has(k)) {
+          if (matches.has(k)) throw new Error(`Ambiguous nation/person identity: ${k}`);
+          matches.set(k, n);
+        } else if (n.tipnrKey) unresolvedExplicit.push(n.tipnrKey);
+        walk(n.children);
+      }
     }
-  })(nationsDoc.branches);
+    walk(branches);
+    return { matches, unresolvedExplicit };
+  }
+  const { matches: nationByKey, unresolvedExplicit } = indexNationPersons(nationsDoc.branches, byKey);
+  if (unresolvedExplicit.length) console.warn('[build-graph] unresolved explicit nation identities (no fallback):', unresolvedExplicit.join(', '));
 
   // Понятная карточка узла для обычного читателя (не для учёных).
   function enrich(p) {
     const et = nameLexicon.resolve(p)?.entry;
-    const na = nationByKey.get(p.key) ?? nationByRu.get(p.ru?.name);
+    const na = nationByKey.get(p.key);
     const heb = et?.heb ?? na?.heb ?? p.names?.find(n => n.lang === 'H')?.original ?? null;
     const meaning = stripMeaning(et?.meaningRu) ?? stripMeaning(na?.gloss) ?? null;
     return {
