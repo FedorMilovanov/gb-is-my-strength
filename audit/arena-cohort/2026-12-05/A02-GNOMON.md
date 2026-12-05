@@ -1,9 +1,9 @@
 # [A02 GNOMON] Отчёт по слоту ATLAS RESEARCH — аудит PR `#2445`, `/karty/avraam/` и companion-фикс общего реестра археологических источников
 
-> **Cohort:** `2026-12-05`  
-> **Canonical path:** `audit/arena-cohort/2026-12-05/A02-GNOMON.md`  
-> **Only authorized repository:** `FedorMilovanov/gb-is-my-strength`  
-> **Proof boundary:** Исследовательские выводы по исходникам — `verified-source`; детерминированные локальные контракты и ESM-проекция — `verified-artifact`; GitHub Actions CI на коммите реализации `27685aaf91c8a25041ebb87b9409901dd379ab66` (`10/10 success`, включая Playwright `chromium`/`webkit`/`firefox` в `Map Archaeology Projection`) — `verified-browser` (direct projection lifecycle). Полный live-деплой `gospod-bog.ru` (`verified-live`) и полная продакшн-публикация **не заявляются**.
+> **Cohort:** `2026-12-05`
+> **Canonical path:** `audit/arena-cohort/2026-12-05/A02-GNOMON.md`
+> **Only authorized repository:** `FedorMilovanov/gb-is-my-strength`
+> **Proof boundary:** Исследовательские выводы по исходникам — `verified-source`; детерминированные локальные контракты и ESM-проекция — `verified-artifact`; GitHub Actions CI на коммите реализации `27685aaf91c8a25041ebb87b9409901dd379ab66` (`10/10 success`, включая Playwright `chromium`/`webkit`/`firefox` в `Map Archaeology Projection`) — `verified-browser` (direct projection lifecycle, историческое доказательство только для того SHA). Полный live-деплой `gospod-bog.ru` (`verified-live`) и полная продакшн-публикация **не заявляются**.
 
 ---
 
@@ -19,12 +19,13 @@
   - База ветки (локальный checkout и `main` на старте аудита): `132dcbbeae7bf5d3182d69a8594bd897cca673f6` (`2026-12-05T15:08:59Z`)
   - Актуальный `origin/main` на момент публикации отчёта: `642b615fe0de2976af3238c75151c97799fd4426` (`2026-12-05T18:00:58Z`, +1 несвязанный коммит `#2455` `fix(reader): unify canonical reading-time and progress carriers`, **0 общих файлов**)
 - **Primary audited external-lane anchors (read-only):**
-  - Product Draft PR **`#2445`** (`lane/maps-avraam-chronology-20261205`): base `80421c9685a99b6d9c76d5e9f8cf844ba1271a9c` → head `ceb11aff8dc929cc2943c23d8323862de0b4cd71` (`github-actions[bot]`, `2026-12-05T07:24:52Z`, updated `2026-12-05T18:17:23Z`, 13 комментариев)
+  - Product Draft PR **`#2445`** (`lane/maps-avraam-chronology-20261205`): base `80421c9685a99b6d9c76d5e9f8cf844ba1271a9c` → head `ceb11aff8dc929cc2943c23d8323862de0b4cd71` (`github-actions[bot]`, `2026-12-05T07:24:52Z`, updated `2026-12-05T19:25:39Z`, 14 комментариев)
   - `FedorMilovanov/Research` `main`: `a6a6d2fb055557e3d0c4ada0ceffd55bed95b0c2` (`GEO-DOSSIER-ur.md` идентичен `e0b98f1..main`)
 - **Final head SHA:**
   - Коммит реализации и контрактного теста: `27685aaf91c8a25041ebb87b9409901dd379ab66`
-  - Коммит, добавляющий настоящий отчёт (`audit/arena-cohort/2026-12-05/A02-GNOMON.md`), является его прямым потомком; точный 40-символьный SHA этого коммита не может быть встроен внутрь самого себя (SHA-1 циркулярность) и фиксируется в `git log -1`, теле PR `#2458` и финальном handoff-сообщении.
-- **Authorship / contributions:** Вся исследовательская работа, полнотекстовые проверки первоисточников, 27 новых находок (`GNOMON-A02-01`..`27`), 12 отрицательных результатов, правки коммита `27685aaf` и настоящий отчёт выполнены самостоятельно `GNOMON`. Ранее опубликованные замечания других участников на PR `#2445` (`W01`, `W05`, `W25`, `W32`, `W38`, `W41`/`W70`, `W77`, `W83`, `W84`, `W140`, `W154`) явно отделены и атрибутированы в разделе C.5 и F.
+  - Первичный коммит отчёта (заменён): `ab76cb7b7d3fd52523f95ef50f4c690e310ddd58`
+  - Текущий коммит гигиены `audit/arena-cohort/2026-12-05/A02-GNOMON.md` является его прямым потомком; точный 40-символьный SHA этого коммита не может быть встроен внутрь самого себя (SHA-1 циркулярность) и фиксируется в `git log -1`, теле PR `#2458` и финальном handoff-сообщении.
+- **Authorship / contributions:** Вся исследовательская работа, полнотекстовые проверки первоисточников, 27 новых находок (`GNOMON-A02-01`..`27`), 12 отрицательных результатов, правки коммита `27685aaf` и настоящий отчёт выполнены самостоятельно `GNOMON`. Ранее опубликованные замечания других участников на PR `#2445` и `#2458` (`W01`, `W05`, `W25`, `W32`, `W38`, `W41`/`W70`, `W77`, `W83`, `W84`, `W140`, `W154`, `W170`, `W172`/`W174`) явно отделены и атрибутированы в разделе C.5, E.1 и F.
 
 ---
 
@@ -64,13 +65,14 @@
 1. `27685aaf91c8a25041ebb87b9409901dd379ab66` — `fix(atlas): distinguish Abraham 2166 BC from Ussher in shared archaeology registry`
    - `karty/_data/archaeology-source-registry.json`
    - `data/atlas/openbible-mapping.json`
-   - `scripts/map-archaeology-projection-contract-test.mjs`
-2. Следующий коммит (см. `git log -1` / PR `#2458` head):
+   - `scripts/map-archaeology-projection-contract-test.mjs` *(содержит 6 регрессионных проверок по хронологии Авраама; далее в этом lane не меняется)*
+2. `ab76cb7b7d3fd52523f95ef50f4c690e310ddd58` — `docs(audit): add persistent A02 GNOMON cohort report (2026-12-05)` *(первичная публикация отчёта; заменён follow-up коммитом гигиены)*
    - `audit/arena-cohort/2026-12-05/A02-GNOMON.md`
+3. Текущий follow-up коммит гигиены (см. `git log -1` / PR `#2458` head): удалены хвостовые пробелы в строках 3–5 и полностью исключено значение идентификатора аренды PR `#2445` из `audit/arena-cohort/2026-12-05/A02-GNOMON.md` без изменения `.gitleaksignore` и без правок общего теста.
 
 ### B.5. Что намеренно оставлено без изменений и почему
-- **`karty/avraam/route.json`, `src/components/karty/avraam/AvraamMap.astro`, `data/scripture-search-index.json`:** принадлежат активному Draft PR **`#2445`** (`lane/maps-avraam-chronology-20261205`, действующий `GB_WRITER_LEASE_V1`, `ownerToken: maps-max-solo-2445-734dbc69`). Правка без передачи владения нарушила бы `docs/LANE_LOCK_POLICY.md § 3` и сломала бы `Shared Files Guard`.
-- **`karty/_engine/map-engine.js`, `MapRuntimeFallback.astro`, `IshodMap.astro`:** принадлежат активному Draft PR **`#2454`**.
+- **`karty/avraam/route.json`, `src/components/karty/avraam/AvraamMap.astro`, `data/scripture-search-index.json`:** принадлежат активному Draft PR **`#2445`** (`lane/maps-avraam-chronology-20261205`, действующий блокер записи `GB_WRITER_LEASE_V1`; значение идентификатора аренды намеренно исключено из отчёта). Правка без передачи владения нарушила бы `docs/LANE_LOCK_POLICY.md § 3` и сломала бы `Shared Files Guard`.
+- **`karty/_engine/map-engine.js`, `MapRuntimeFallback.astro`, `IshodMap.astro`:** принадлежат активному Draft PR **`#2454`**. Текущего файлового пересечения между `#2458` и `#2454` **нет** (подтверждено по `pulls/2454/files` и поправкой `W174`): `#2458` — единственный открытый PR, изменяющий `scripts/map-archaeology-projection-contract-test.mjs`. Будущая координационная зависимость возникнет, если `#2454` добавит этот тест для обновления pin `v0.60` → `v0.61.0`: при объединении необходимо сохранить 6 проверок проекции хронологии Авраама из `#2458`; со стороны `#2458` дополнительных правок этого теста без согласования не вносится.
 - **`data/atlas/coordinate-spaces.json`, `scripts/atlas-*.js`:** принадлежат PR **`#2448`**.
 - **`AGENTS-REFERENCE.md`, `docs/atlas/README.md`:** принадлежат PR **`#2446`**.
 - **Когортные файлы PR `#2456` (`A05-BASALISK.md`), `#2457` (`A10-SYSTEM-RELEASE-2026-12-05.md`), `#2459` (`scripture-occurrence-index-contract.mjs`):** чужие lane, не затрагивались.
@@ -235,9 +237,10 @@ node scripts/atlas-data-check.js
 ## E. Remaining work
 
 ### E.1. Подтверждённые блокеры и зависимости
-- **Активный `GB_WRITER_LEASE_V1` на PR `#2445`** (`ownerToken: maps-max-solo-2445-734dbc69`) и пересечение `#2445` ↔ `#2454` по `AvraamMap.astro` (`W84`/`W140`). Исправления в `karty/avraam/route.json` и `AvraamMap.astro` должны выполняться владельцем `#2445` (или после явного handoff).
-- **Заблокированный CI на PR `#2445`:** `ceb11aff` (`github-actions[bot]`) имеет `0` check-runs и `23 × action_required`; ветка отстаёт от `main` (`642b615f`) на 5 коммитов (`W154`).
-- **PR `#2458`:** находится в статусе `Draft`, отстаёт от `origin/main` на 1 несвязанный коммит `#2455` (`642b615f`, `mergeable: true`). Требует завершения CI на новом head (с этим отчётом) и owner-review перед снятием `Draft` / merge.
+- **Активный `GB_WRITER_LEASE_V1` на PR `#2445`** (идентификатор аренды намеренно исключён из отчёта) и пересечение `#2445` ↔ `#2454` по `AvraamMap.astro` (`W84`/`W140`/`W170`). Исправления в `karty/avraam/route.json` и `AvraamMap.astro` должны выполняться владельцем `#2445` (или после явного handoff).
+- **Будущая координация по `scripts/map-archaeology-projection-contract-test.mjs` (`W174`):** текущего файлового пересечения с `#2454` нет (`#2458` — единственный PR с этим файлом), однако при последующем обновлении версии движка `v0.60` → `v0.61.0` со стороны `#2454` итоговый тест должен сохранить 6 проверок хронологии Авраама из `#2458`.
+- **Заблокированный CI на PR `#2445`:** `ceb11aff` (`github-actions[bot]`) имеет `0` check-runs и `23 × action_required`; ветка отстаёт от `main` (`642b615f`) на 5 коммитов (`W154`/`W170`).
+- **PR `#2458`:** находится в статусе `Draft`, отстаёт от `origin/main` на 1 несвязанный коммит `#2455` (`642b615f`, `mergeable: true`). На промежуточном head `ab76cb7b7d3fd52523f95ef50f4c690e310ddd58` три проверки завершились `failure` из-за гигиены отчёта (`Metadata SSOT Closure` `47558555415` и `Source Authority Contract` `47558555438` — хвостовые пробелы в строках 3–5; `Secret scanning` `47558555505` — два срабатывания `generic-api-key` на значение идентификатора аренды PR `#2445` в строках 72 и 238). Оба дефекта устранены в текущем файле; требуются свежие exact-head результаты CI на новом SHA и решение владельца перед снятием `Draft` / merge.
 
 ### E.2. Приоритетные следующие шаги и критерии завершения (вне `#2458`)
 - **P0 (в PR `#2445` до merge):** исправить `route.json:590` (убрать вклейку `Быт 19:24` из `Быт 13:2`), `:689` (`в городения`), `:1066` (`бронзовыйодцев`), `:769` (`восток восток`), `:427` (CJK `河` + `карваны`) и 4 утечки `BiblePlaces`. *Критерий:* дословность `div.verse` против `public-domain-russyn.json`, `0` обрывов, `0` CJK.
@@ -260,6 +263,6 @@ node scripts/atlas-data-check.js
 | **Независимо верифицированная работа** | 10/10 зелёных GitHub Actions CI на `27685aaf` (включая Playwright `chromium`/`webkit`/`firefox` и `Shared Files Guard`), сверка 53 `div.verse` с `public-domain-russyn.json`, полнотекстовая проверка внешних первоисточников (McClellan 2012, Ussher § 64, Payne *ZPEB* 1975, Pitard 1986, *Sci. Rep.* 15:13869 & 15:14291, каталоги LOC `matpc.01946` и `matpc.22876`). |
 | **Самопроверенная работа** | Локальные Node/Python-запуски валидаторов, `guard-shared-files.js`, Haversine-расчёты, Unicode-скан, сверка UTF-8 длины проекции (`31 055` Б). |
 | **Предложенная (не реализованная здесь) работа** | Исправления P0–P2 внутри файлов, заблокированных активным `GB_WRITER_LEASE_V1` PR `#2445` / PR `#2454`, и синхронизация смежных контуров (`ishod`, `genealogy`, `data/atlas/places/*`). |
-| **Работа других агентов (явно отделена)** | Сам PR `#2445` (`0609ceac`..`ceb11aff`), досье `Research/GEO-DOSSIER-*.md`, комментарии `W01`, `W05`, `W25`, `W32`, `W38`, `W41`/`W70`, `W77`, `W83`, `W84`, `W140`, `W154`, а также PR `#2454`, `#2448`, `#2446`, `#2455`, `#2456`, `#2457`, `#2459`. |
+| **Работа других агентов (явно отделена)** | Сам PR `#2445` (`0609ceac`..`ceb11aff`), досье `Research/GEO-DOSSIER-*.md`, комментарии `W01`, `W05`, `W25`, `W32`, `W38`, `W41`/`W70`, `W77`, `W83`, `W84`, `W140`, `W154`, `W170`, `W172`/`W174`, `MAX SOLO`, а также PR `#2454`, `#2448`, `#2446`, `#2455`, `#2456`, `#2457`, `#2459`, `#2460`. |
 
 **Честная оговорка о ходе сессии:** до получения корректирующего распоряжения владельца предпринималась одна стандартная попытка `git push` отчёта в `FedorMilovanov/AuditRepo` (получен HTTP `403`, обход не предпринимался). После исправления инструкции владельца работа переведена исключительно в `FedorMilovanov/gb-is-my-strength` без каких-либо записей в `AuditRepo`. Количественная самооценка не выставляется.
