@@ -12,7 +12,7 @@
 | PR | **#2456 (Draft)** — https://github.com/FedorMilovanov/gb-is-my-strength/pull/2456 |
 | Base SHA | `3f8f9d9d091c…` (current `main` after #2438; branch rebased onto it) |
 | Report file | `audit/arena-cohort/2026-12-05/A05-BASALISK.md` (blob sha `0f7d2b21`) |
-| Final head SHA | `b62650db03cd1d0bdc130b9860bfa0cb22466fb1` (after rebase onto `3f8f9d9d`; earlier CI-verified series `4fec2c4` → `69c0f84` → `b80c387` → `ecdcc84`) |
+| Final head SHA | `163f4e711f1c610667ee745a1d92c854926e0822` (rebased on `3f8f9d9d`; full CI cycle green-side reproduced on every head of the series `4fec2c4` → `69c0f84` → `b80c387` → `ecdcc84` → `b62650d` → `163f4e7`) |
 | Own work vs others | 100% own. The *data* correction is deliberately **not** mine — it belongs to the active G01 lane PR #2450. Read-only inspection of AuditRepo only; nothing written there. |
 
 ## B. Assignment and actual work
@@ -128,7 +128,7 @@ Tested HEAD for all local runs: **`642b615fe0de2976af3238c75151c97799fd4426`** (
 | Deploy Candidate Contract | **success** | `Build and audit production-like candidate` completed/success at head `69c0f84` |
 | Shared Files Guard | **success** (earlier run on the same head was `cancelled` by supersession, retried green) | head `69c0f84` |
 
-Complete exact-head result set, reproduced identically at `69c0f8428f6f` **and** at the final head `b80c387e3903` (the second run being the report-only commit): **7 success, 1 failure (the predicted one), 0 pending, 0 flaky passes claimed.** The only red is the step this PR deliberately turns red until PR #2450's data correction lands. `Deploy Candidate Contract` — the heaviest workflow in the set — completed **success**, which independently shows the guard does not break the production-like build outside the genealogy projection step.
+Complete exact-head result set, reproduced identically at `69c0f8428f6f` **and** at the final head `b80c387e3903` (the second run being the report-only commit): **7 success, 1 failure (the predicted one), 0 pending, 0 flaky passes claimed** — reproduced identically on all six heads of the branch series, including the final rebased `163f4e7`. The only red is the step this PR deliberately turns red until PR #2450's data correction lands. `Deploy Candidate Contract` — the heaviest workflow in the set — completed **success**, which independently shows the guard does not break the production-like build outside the genealogy projection step.
 
 The single failure is the exact behaviour this PR introduces: steps 1–8 of that job all passed, including `Prove edge annotation fail-closed contract` and `Prove publishable runtime parity`, i.e. the new guard is additive and breaks nothing upstream of the projection build.
 
