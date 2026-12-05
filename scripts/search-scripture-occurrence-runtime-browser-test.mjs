@@ -81,7 +81,18 @@ function readFixture() {
     || null;
   assert(preferred, 'no exact-reference fixture exists');
   const anchored = references.find((reference) => reference.occurrences?.some((occurrence) => occurrence.anchor)) || preferred;
-  return { preferred, anchored };
+  const unique = (reference) => new Set(reference.occurrences.map((entry) => `${entry.url}#${entry.anchor || ''}`)).size;
+  const isMixed = (reference) => reference.occurrences?.length
+    && !reference.occurrences[0].anchor && reference.occurrences.some((entry) => entry.anchor)
+    && unique(reference) <= 12;
+  const mixed = references.find((reference) => reference.id === 'bytie:2:7' && isMixed(reference))
+    || references.find(isMixed);
+  const isRouteOnly = (reference) => reference.occurrences?.length
+    && reference.occurrences.every((entry) => !entry.anchor);
+  const routeOnly = references.find((reference) => reference.id === 'bytie:1:2' && isRouteOnly(reference))
+    || references.find(isRouteOnly);
+  assert(mixed && routeOnly, 'mixed and route-only Scripture fixtures must exist');
+  return { preferred, anchored, mixed, routeOnly };
 }
 
 function normalizeLocation(value) {
@@ -130,17 +141,17 @@ async function exactBeforePagefind(origin, browser, fixture, report) {
   assert.equal(indexRequests.length, 0, 'Scripture occurrence index must stay lazy before a query');
   const started = Date.now();
   await page.locator('.cp-input').fill(fixture.label);
-  await page.locator('.cp-group-hd').filter({ hasText: 'Точные вхождения' }).waitFor({ timeout: 1800 });
+  await page.locator('.cp-group-hd').filter({ hasText: 'Вхождения с переходом к разделу' }).waitFor({ timeout: 1800 });
   const elapsedMs = Date.now() - started;
   assert(elapsedMs < 2200, `exact occurrences waited for Pagefind (${elapsedMs}ms)`);
   assert.equal(indexRequests.length, 1, 'exact query must fetch the occurrence index once');
 
   const groupNames = await page.locator('.cp-group-hd > span:first-child').allTextContents();
-  assert.equal(groupNames[0], 'Точные вхождения', `exact group must render first: ${groupNames.join(', ')}`);
+  assert.equal(groupNames[0], 'Вхождения с переходом к разделу', `exact group must render first: ${groupNames.join(', ')}`);
   const itemCount = await page.locator('.cp-item').count();
   assert(itemCount > 0 && itemCount <= 12, `unexpected exact result count: ${itemCount}`);
   const status = await page.locator('#cp-status').textContent();
-  assert(/\d+\s+вх\./u.test(status || ''), `exact occurrence status missing: ${status}`);
+  assert(/\d+\s+рез\./u.test(status || ''), `Scripture result status missing: ${status}`);
 
   const previewHref = await page.locator('#cp-read-btn').getAttribute('href');
   assert(previewHref, 'exact occurrence preview link is absent');
@@ -148,7 +159,7 @@ async function exactBeforePagefind(origin, browser, fixture, report) {
   assert(allowed.has(normalizeLocation(previewHref)), `preview target is not an indexed occurrence: ${previewHref}`);
 
   await page.locator('.cp-input').fill(fixture.label.replace(/^([^\s.]+)(?=\s)/u, '$1.'));
-  await page.locator('.cp-group-hd').filter({ hasText: 'Точные вхождения' }).waitFor({ timeout: 1800 });
+  await page.locator('.cp-group-hd').filter({ hasText: 'Вхождения с переходом к разделу' }).waitFor({ timeout: 1800 });
   assert.equal(indexRequests.length, 1, 'alias-equivalent exact query must reuse the loaded index');
   assert.equal(errors.length, 0, errors.join('\n'));
 
@@ -189,8 +200,9 @@ async function indexFailureFallsBack(origin, browser, fixture, report) {
     return !loading && (groups > 0 || Boolean(empty));
   }, null, { timeout: 12000 });
   assert.equal(failedIndexRequests, 1, 'failure fixture must intercept exactly one Scripture occurrence index request');
-  const exactGroups = await page.locator('.cp-group-hd').filter({ hasText: 'Точные вхождения' }).count();
-  assert.equal(exactGroups, 0, 'failed index request must not invent exact results');
+  const exactGroups = await page.locator('.cp-group-hd').filter({ hasText: 'Вхождения с переходом к разделу' }).count();
+  assert.equal(exactGroups, 0, 'failed index request must not invent anchored results');
+  assert.equal(await page.locator('.cp-group-hd').filter({ hasText: 'Упоминания в материалах' }).count(), 0, 'failed index request must not invent route-only index results');
   assert.equal(errors.length, 0, errors.join('\n'));
 
   report.fallback = {
@@ -207,7 +219,7 @@ async function keyboardNavigation(origin, browser, fixture, report) {
   const page = await context.newPage();
   await openSearch(page);
   await page.locator('.cp-input').fill(fixture.label);
-  await page.locator('.cp-group-hd').filter({ hasText: 'Точные вхождения' }).waitFor({ timeout: 3000 });
+  await page.locator('.cp-group-hd').filter({ hasText: 'Вхождения с переходом к разделу' }).waitFor({ timeout: 3000 });
   const expected = await page.locator('#cp-read-btn').getAttribute('href');
   assert(expected, 'keyboard fixture preview target is absent');
   await Promise.all([
@@ -216,6 +228,112 @@ async function keyboardNavigation(origin, browser, fixture, report) {
   ]);
   report.keyboard = { reference: fixture.label, navigatedTo: normalizeLocation(page.url()) };
   await context.close();
+}
+
+function visibleFragment(id) {
+  const node = document.getElementById(id);
+  if (!node) return false;
+  const target = node.matches('h1,h2,h3,h4,h5,h6') ? node : node.querySelector('h1,h2,h3,h4,h5,h6') || node;
+  const box = target.getBoundingClientRect();
+  const left = Math.max(0, box.left), right = Math.min(innerWidth, box.right);
+  const top = Math.max(0, box.top), bottom = Math.min(innerHeight, box.bottom);
+  if (right <= left || bottom <= top) return false;
+  const hit = document.elementFromPoint((left + right) / 2, (top + bottom) / 2);
+  return hit === target || target.contains(hit)
+    ? { top: box.top, bottom: box.bottom, width: box.width, viewport: innerHeight, scrollY, hit: hit.tagName }
+    : false;
+}
+
+async function assertFragmentDestination(page, id, label) {
+  try {
+    await page.waitForFunction(visibleFragment, id, { timeout: 8000 });
+    // The first successful hit must survive late Reader layout and font changes.
+    await page.waitForLoadState('load');
+    await page.evaluate(() => document.fonts.ready);
+    await page.evaluate(() => new Promise((resolve) => requestAnimationFrame(() => requestAnimationFrame(resolve))));
+    const settled = await page.evaluate(visibleFragment, id);
+    assert(settled, label + ': destination lost after load');
+    assert.equal(await page.evaluate(() => getComputedStyle(document.documentElement).scrollBehavior),
+      'auto', label + ': native fragment scroll must not retain an obsolete smooth destination');
+    return settled;
+  } catch (error) {
+    const facts = await page.evaluate((id) => {
+      const node = document.getElementById(id);
+      const target = node && (node.matches('h1,h2,h3,h4,h5,h6') ? node : node.querySelector('h1,h2,h3,h4,h5,h6') || node);
+      const box = target?.getBoundingClientRect();
+      return { hash: location.hash, width: innerWidth, height: innerHeight, scrollY,
+        target: box?.toJSON(), behavior: getComputedStyle(document.documentElement).scrollBehavior,
+        ready: document.readyState, fonts: document.fonts.status };
+    }, id).catch(() => null);
+    throw new Error(label + ': ' + error.message + '; geometry=' + JSON.stringify(facts), { cause: error });
+  }
+}
+
+async function coldBibliographyNavigation(origin, browser, report) {
+  // Real same-document witness for the shared native-fragment owner, not a second search engine.
+  const context = await browser.newContext({ baseURL: origin, viewport: { width: 1280, height: 900 },
+    colorScheme: 'dark', reducedMotion: 'no-preference', serviceWorkers: 'block' });
+  const page = await context.newPage();
+  try {
+    await page.goto('/articles/diotrefy-nashego-vremeni/', { waitUntil: 'domcontentloaded' });
+    assert.equal(await page.evaluate(() => document.documentElement.getAttribute('data-reader-theme')), 'dark');
+    assert.equal(await page.evaluate(() => getComputedStyle(document.documentElement).scrollBehavior), 'smooth',
+      'normal document scrolling must retain the existing motion policy before a fragment is selected');
+    const link = page.locator('#faithful-paige-patterson .source-ref a[href="#sources"]');
+    assert.equal(await link.count(), 1);
+    await link.click();
+    assert.equal(new URL(page.url()).hash, '#sources');
+    report.bibliography = await assertFragmentDestination(page, 'sources', 'cold desktop Dark bibliography');
+  } finally { await context.close(); }
+}
+
+async function destinationNavigation(origin, browser, fixture, report) {
+  const sectionName = 'Вхождения с переходом к разделу';
+  const routeName = 'Упоминания в материалах';
+  const firstAnchor = fixture.mixed.occurrences.find((entry) => entry.anchor);
+  const anchoredUrl = normalizeLocation(`${firstAnchor.url}#${encodeURIComponent(firstAnchor.anchor)}`);
+  const firstRoute = normalizeLocation(fixture.routeOnly.occurrences[0].url);
+  const records = [];
+  for (const width of [1280, 390]) {
+    const context = await browser.newContext({ baseURL: origin, viewport: { width, height: 900 }, serviceWorkers: 'block' });
+    const page = await context.newPage();
+    try {
+      await openSearch(page);
+      await page.locator('.cp-input').fill(fixture.mixed.label);
+      await page.locator('.cp-group-hd').filter({ hasText: routeName }).waitFor({ timeout: 5000 });
+      assert.deepEqual(await page.locator('.cp-group-hd > span:first-child').allTextContents(), [sectionName, routeName]);
+      const firstGroup = page.locator('.cp-group').first();
+      const lastGroup = page.locator('.cp-group').last();
+      const anchoredCount = new Set(fixture.mixed.occurrences.filter((entry) => entry.anchor).map((entry) => `${entry.url}#${entry.anchor}`)).size;
+      const routeCount = new Set(fixture.mixed.occurrences.filter((entry) => !entry.anchor).map((entry) => entry.url)).size;
+      assert.equal(await firstGroup.locator('.cp-item').count(), anchoredCount);
+      assert.equal(await lastGroup.locator('.cp-item').count(), routeCount);
+      assert.equal(await firstGroup.locator('.cp-item[aria-label*="Переход к разделу"]').count(), anchoredCount);
+      assert.equal(await lastGroup.locator('.cp-item[aria-label*="Упоминание в материале"]').count(), routeCount);
+      assert.equal(normalizeLocation(await page.locator('#cp-read-btn').getAttribute('href')), anchoredUrl, 'anchored destination must precede route-only mentions');
+      await Promise.all([
+        page.waitForURL((url) => normalizeLocation(url.href) === anchoredUrl, { timeout: 8000 }),
+        width === 1280 ? firstGroup.locator('.cp-item').first().click() : page.locator('.cp-input').press('Enter'),
+      ]);
+      const settledTarget = await assertFragmentDestination(page, firstAnchor.anchor, 'Scripture destination ' + width);
+      await openSearch(page);
+      await page.locator('.cp-input').fill(fixture.routeOnly.label);
+      await page.locator('.cp-group-hd').filter({ hasText: routeName }).waitFor({ timeout: 5000 });
+      assert.deepEqual(await page.locator('.cp-group-hd > span:first-child').allTextContents(), [routeName]);
+      const rows = page.locator('.cp-item');
+      const count = await rows.count();
+      assert.equal(await page.locator('.cp-item[aria-label*="Упоминание в материале"]').count(), count);
+      assert.equal(await page.locator('.cp-item-meta').filter({ hasText: 'Без точного перехода' }).count(), count);
+      assert.equal(normalizeLocation(await page.locator('#cp-read-btn').getAttribute('href')), firstRoute);
+      await Promise.all([
+        page.waitForURL((url) => normalizeLocation(url.href) === firstRoute, { timeout: 8000 }),
+        width === 1280 ? page.locator('.cp-input').press('Enter') : rows.first().click(),
+      ]);
+      assert.equal(new URL(page.url()).hash, '', 'route-only result must not fabricate a fragment');
+      records.push({ width, anchoredUrl, routeOnlyUrl: firstRoute, anchoredCount, routeCount, targetHit: true, settledTarget });
+    } finally { await context.close(); }
+  }
+  report.destinations = records;
 }
 
 async function main() {
@@ -235,6 +353,8 @@ async function main() {
     await exactBeforePagefind(origin, browser, fixture.preferred, report);
     await indexFailureFallsBack(origin, browser, fixture.preferred, report);
     await keyboardNavigation(origin, browser, fixture.anchored, report);
+    await destinationNavigation(origin, browser, fixture, report);
+    await coldBibliographyNavigation(origin, browser, report);
     fs.writeFileSync(path.join(reportRoot, 'report.json'), `${JSON.stringify(report, null, 2)}\n`, 'utf8');
     console.log(`Scripture occurrence runtime browser contract passed: ${fixture.preferred.label}; exact results rendered before Pagefind and fallback remained usable.`);
   } finally {
