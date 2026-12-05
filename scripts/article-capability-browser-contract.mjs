@@ -122,6 +122,73 @@ async function exerciseFaqProgressive(browser, browserName, baseUrl, route, view
     if (mode === 'bundle-blocked') assert.ok(blocked > 0, label + ': did not block actual native entry');
     const buttons = page.locator('.faq-accordion__q');
     assert.equal(await buttons.count(), route.count, label + ': FAQ count drift');
+    // Compare the actual built reader surface with the emitted static schema.
+    // Read text nodes with block boundaries, preserve inline punctuation and
+    // ignore decorative question markers and generated tooltip children, while
+    // retaining the glossary term and Scripture-reference labels themselves.
+    const builtFile = resolveRequestPath(route.path);
+    const builtHtml = fs.readFileSync(builtFile, 'utf8');
+    const builtJsonLd = [...builtHtml.matchAll(/<script\b([^>]*)>([\s\S]*?)<\/script>/gi)]
+      .filter(match => /type=["']application\/ld\+json["']/i.test(match[1]))
+      .map(match => {
+        try {
+          const value = JSON.parse(match[2]);
+          const graph = Array.isArray(value['@graph']) ? value['@graph'] : [value];
+          const faq = graph.find(node => node['@type'] === 'FAQPage');
+          return { attrs: match[1].trim(), graphTypes: graph.map(node => node['@type']), firstFaqAnswer: faq?.mainEntity?.[0]?.acceptedAnswer?.text };
+        } catch (error) {
+          return { attrs: match[1].trim(), parseError: String(error), snippet: match[2].slice(0, 250) };
+        }
+      });
+    const distEnhancementPath = path.join(DIST, 'js', 'enhancements.js');
+    const distEnhancement = fs.existsSync(distEnhancementPath) ? fs.readFileSync(distEnhancementPath, 'utf8') : '';
+    const builtDiagnostics = {
+      jsonLd: builtJsonLd,
+      enhancementScriptRefs: [...builtHtml.matchAll(/<script\b[^>]*src=["']([^"']*enhancements\.js[^"']*)["'][^>]*>/gi)].map(match => match[1]),
+      distEnhancementHasTooltipFilter: distEnhancement.includes('.bref[data-ref] + .btip[data-generated-scripture-tip="1"],.bref[data-ref] > .btip,.gterm > .gtip'),
+    };
+    const parity = await buttons.evaluateAll(nodes => {
+      const blocks = new Set(['P', 'UL', 'LI', 'OL']);
+      const text = node => {
+        if (node.nodeType === 3) return node.nodeValue || '';
+        if (node.nodeType !== 1 || node.matches('.faq-accordion__icon[aria-hidden="true"],.faq-accordion__num[aria-hidden="true"],.gterm > .gtip,.bref[data-ref] + .btip[data-generated-scripture-tip="1"],.bref[data-ref] > .btip')) return '';
+        const value = Array.from(node.childNodes, text).join('');
+        return blocks.has(node.tagName) ? ' ' + value + ' ' : value;
+      };
+      const normalize = node => text(node).replace(/\s+/g, ' ').trim();
+      const scripts = [...document.querySelectorAll('script[type="application/ld+json"]')];
+      const parsed = scripts.map(script => JSON.parse(script.textContent));
+      const schemas = parsed.flatMap(value => value['@graph'] || [value])
+        .filter(value => value['@type'] === 'FAQPage');
+      const pairs = nodes.map(question => {
+        const answer = document.getElementById(question.getAttribute('aria-controls'))
+          ?.querySelector('.faq-accordion__body-inner');
+        return { question: normalize(question), answer: answer ? normalize(answer) : null };
+      });
+      const runtimeDiagnostics = {
+        jsonLd: parsed.map((value, index) => {
+          const graph = Array.isArray(value['@graph']) ? value['@graph'] : [value];
+          const faq = graph.find(node => node['@type'] === 'FAQPage');
+          return { index, graphTypes: graph.map(node => node['@type']), firstFaqAnswer: faq?.mainEntity?.[0]?.acceptedAnswer?.text };
+        }),
+        enhancementScriptRefs: [...document.scripts].map(script => script.getAttribute('src')).filter(src => src && src.includes('enhancements.js')),
+        tooltipNodes: [...document.querySelectorAll('.faq-accordion__body-inner .bref[data-ref] + .btip[data-generated-scripture-tip="1"],.faq-accordion__body-inner .bref[data-ref] > .btip')].map(node => node.textContent),
+        firstReferenceHtml: document.querySelector('.faq-accordion__body-inner .bref[data-ref]')?.outerHTML?.slice(0, 1200),
+        firstReferenceAdjacentTipHtml: document.querySelector('.faq-accordion__body-inner .bref[data-ref] + .btip[data-generated-scripture-tip="1"]')?.outerHTML?.slice(0, 1200),
+      };
+      return { schemas: schemas.length, entities: schemas[0]?.mainEntity, pairs, runtimeDiagnostics };
+    });
+    assert.equal(parity.schemas, 1, label + ': expected one FAQPage');
+    assert.ok(Array.isArray(parity.entities), label + ': FAQPage mainEntity missing');
+    assert.equal(parity.entities.length, route.count, label + ': schema count drift');
+    parity.pairs.forEach((pair, index) => {
+      const entity = parity.entities[index], item = label + ' FAQ #' + (index + 1);
+      assert.ok(pair.question && pair.answer, item + ': empty reader text');
+      assert.equal(entity['@type'], 'Question', item + ': invalid Question');
+      assert.equal(entity.acceptedAnswer?.['@type'], 'Answer', item + ': invalid Answer');
+      assert.equal(entity.name, pair.question, item + ': question differs from reader');
+      assert.equal(entity.acceptedAnswer.text, pair.answer, item + ': answer differs from reader; diagnostics=' + JSON.stringify({ built: builtDiagnostics, runtime: parity.runtimeDiagnostics }));
+    });
     const states = await buttons.evaluateAll(nodes => nodes.map(q => {
       const b = document.getElementById(q.getAttribute('aria-controls'));
       const inner = b?.querySelector('.faq-accordion__body-inner');
@@ -209,7 +276,7 @@ async function exerciseFaqProgressive(browser, browserName, baseUrl, route, view
       await page.waitForTimeout(150);
       assert.equal(await q.getAttribute('aria-expanded'), 'false', label + ': unrelated fragment reopened a manually closed answer');
     }
-    return { browser: browserName, route: route.path, viewport, mode, answers: states.length, blocked, fragments: { cold, changed } };
+    return { browser: browserName, route: route.path, viewport, mode, answers: states.length, exactSchemaPairs: parity.pairs.length, blocked, fragments: { cold, changed } };
   } finally { await context.close(); }
 }
 
