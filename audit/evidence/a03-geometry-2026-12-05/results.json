@@ -1,0 +1,397 @@
+{
+  "generatedAt": "2026-12-05T20:00:09.104Z",
+  "source": "/tmp/a03-geometry-snapshot",
+  "evidenceDirectory": "/tmp/a03-geometry-witness-TdDCsn",
+  "environment": {
+    "browser": "153.0.8010.0",
+    "node": "v22.22.3",
+    "playwright": "1.64.1"
+  },
+  "corridor": "PH-CAND-NORTH",
+  "determinism": {
+    "svgIdentical": true,
+    "repeatArtifactsMatch": true,
+    "pngChangedPixels": 0,
+    "pngMaxChannelDifference": 17,
+    "pass": true
+  },
+  "results": [
+    {
+      "case": "valid-control",
+      "expected": "export",
+      "inputPath": "M292,866 C328,842 376,846 425,876 L428,918 C384,904 342,908 300,936 Z",
+      "execution": {
+        "code": 0,
+        "signal": null,
+        "stdout": "[export] ishod: ishod.svg (100КБ), preview.png (1568КБ), hires.png (18.4МБ)\n\n✅ EXPORT: 1 карт(ы) экспортированы в images/atlas-export/\n",
+        "stderr": ""
+      },
+      "files": {
+        "ishod.svg": true,
+        "ishod-preview.png": true,
+        "ishod-hires.png": true
+      },
+      "svg": {
+        "groupCount": 1,
+        "corridorIds": [
+          "PH-CAND-NORTH",
+          "PH-CAND-BALLAH",
+          "PH-CAND-BITTER"
+        ],
+        "attributes": {
+          "status": "ALTERNATIVE",
+          "confidence": "LOW",
+          "rights": "ORIGINAL_SCHEMATIC_GEOMETRY",
+          "evidenceClass": "A1_A3_SYNTHESIS"
+        },
+        "path": "M292,866 C328,842 376,846 425,876 L428,918 C384,904 342,908 300,936 Z",
+        "title": "Северный прибрежный / Сирбонисский коридор",
+        "label": "Северный",
+        "length": 387.8397521972656,
+        "bbox": {
+          "x": 292,
+          "y": 850.4102783203125,
+          "width": 136,
+          "height": 85.5897216796875
+        },
+        "error": null,
+        "browserErrors": []
+      },
+      "artifacts": {
+        "ishod.svg": {
+          "bytes": 112953,
+          "sha256": "93283ead494988eb04942ca17241ce1f147503915abb3cec866224d02577b5d6",
+          "png": null
+        },
+        "ishod-preview.png": {
+          "bytes": 1606032,
+          "sha256": "b947a755deafbefc7bce20ecc7f0900d34878f430e6333112ee5df7e75178a54",
+          "png": {
+            "width": 1536,
+            "height": 960
+          }
+        },
+        "ishod-hires.png": {
+          "bytes": 19315469,
+          "sha256": "0216e069a6d1f5a37ba77727647db261191a87614aced3c6095a7e92c737d480",
+          "png": {
+            "width": 6144,
+            "height": 3840
+          }
+        }
+      },
+      "pngSize": {
+        "width": 1536,
+        "height": 960
+      },
+      "diffVsZeroContour": {
+        "threshold": 24,
+        "changed": 5393,
+        "maxChannelDifference": 121,
+        "bbox": {
+          "x": 372,
+          "y": 399,
+          "width": 152,
+          "height": 96
+        },
+        "comparable": true
+      },
+      "checks": {
+        "exitZero": true,
+        "artifactsComplete": true,
+        "exactIdentifier": true,
+        "pathRoundTrip": true,
+        "nonZeroLength": true,
+        "nonZeroBBox": true,
+        "browserParsesWithoutError": true,
+        "labelPresent": true,
+        "pngReflectsBand": true
+      },
+      "contractPass": true
+    },
+    {
+      "case": "valid-repeat",
+      "expected": "export",
+      "inputPath": "M292,866 C328,842 376,846 425,876 L428,918 C384,904 342,908 300,936 Z",
+      "execution": {
+        "code": 0,
+        "signal": null,
+        "stdout": "[export] ishod: ishod.svg (100КБ), preview.png (1568КБ), hires.png (18.4МБ)\n\n✅ EXPORT: 1 карт(ы) экспортированы в images/atlas-export/\n",
+        "stderr": ""
+      },
+      "files": {
+        "ishod.svg": true,
+        "ishod-preview.png": true,
+        "ishod-hires.png": true
+      },
+      "svg": {
+        "groupCount": 1,
+        "corridorIds": [
+          "PH-CAND-NORTH",
+          "PH-CAND-BALLAH",
+          "PH-CAND-BITTER"
+        ],
+        "attributes": {
+          "status": "ALTERNATIVE",
+          "confidence": "LOW",
+          "rights": "ORIGINAL_SCHEMATIC_GEOMETRY",
+          "evidenceClass": "A1_A3_SYNTHESIS"
+        },
+        "path": "M292,866 C328,842 376,846 425,876 L428,918 C384,904 342,908 300,936 Z",
+        "title": "Северный прибрежный / Сирбонисский коридор",
+        "label": "Северный",
+        "length": 387.8397521972656,
+        "bbox": {
+          "x": 292,
+          "y": 850.4102783203125,
+          "width": 136,
+          "height": 85.5897216796875
+        },
+        "error": null,
+        "browserErrors": []
+      },
+      "artifacts": {
+        "ishod.svg": {
+          "bytes": 112953,
+          "sha256": "93283ead494988eb04942ca17241ce1f147503915abb3cec866224d02577b5d6",
+          "png": null
+        },
+        "ishod-preview.png": {
+          "bytes": 1606033,
+          "sha256": "f6e13d881f36113ca0854444529711deca738ec33250b706fcc5285edee41a43",
+          "png": {
+            "width": 1536,
+            "height": 960
+          }
+        },
+        "ishod-hires.png": {
+          "bytes": 19315919,
+          "sha256": "8934cf6fbbc4c9a42fa850b626cf128bfb3a6c09b46c28570e92a5de96fbbf48",
+          "png": {
+            "width": 6144,
+            "height": 3840
+          }
+        }
+      },
+      "pngSize": {
+        "width": 1536,
+        "height": 960
+      },
+      "diffVsControl": {
+        "threshold": 24,
+        "changed": 0,
+        "maxChannelDifference": 17,
+        "bbox": null,
+        "comparable": true
+      },
+      "diffVsZeroContour": {
+        "threshold": 24,
+        "changed": 5389,
+        "maxChannelDifference": 121,
+        "bbox": {
+          "x": 372,
+          "y": 399,
+          "width": 152,
+          "height": 96
+        },
+        "comparable": true
+      },
+      "contractPass": true
+    },
+    {
+      "case": "zero-contour",
+      "expected": "refuse",
+      "inputPath": "M292,866 L292,866 L292,866 Z",
+      "execution": {
+        "code": 0,
+        "signal": null,
+        "stdout": "[export] ishod: ishod.svg (100КБ), preview.png (1567КБ), hires.png (18.4МБ)\n\n✅ EXPORT: 1 карт(ы) экспортированы в images/atlas-export/\n",
+        "stderr": ""
+      },
+      "files": {
+        "ishod.svg": true,
+        "ishod-preview.png": true,
+        "ishod-hires.png": true
+      },
+      "svg": {
+        "groupCount": 1,
+        "corridorIds": [
+          "PH-CAND-NORTH",
+          "PH-CAND-BALLAH",
+          "PH-CAND-BITTER"
+        ],
+        "attributes": {
+          "status": "ALTERNATIVE",
+          "confidence": "LOW",
+          "rights": "ORIGINAL_SCHEMATIC_GEOMETRY",
+          "evidenceClass": "A1_A3_SYNTHESIS"
+        },
+        "path": "M292,866 L292,866 L292,866 Z",
+        "title": "Северный прибрежный / Сирбонисский коридор",
+        "label": "Северный",
+        "length": 0,
+        "bbox": {
+          "x": 292,
+          "y": 866,
+          "width": 0,
+          "height": 0
+        },
+        "error": null,
+        "browserErrors": []
+      },
+      "artifacts": {
+        "ishod.svg": {
+          "bytes": 112912,
+          "sha256": "3c7940a18cff405a0d2e990d0bf4f5c46252244983124c73cca28f284243df61",
+          "png": null
+        },
+        "ishod-preview.png": {
+          "bytes": 1604502,
+          "sha256": "7a34bfb44cc13710b6e59b0b14f21bab3c39592f5b672afff5baf91c07fc87b2",
+          "png": {
+            "width": 1536,
+            "height": 960
+          }
+        },
+        "ishod-hires.png": {
+          "bytes": 19309444,
+          "sha256": "0e0734a24d1df4c15b7b01fde7ea5d37eef78e8ce8d8670ed016231a40729245",
+          "png": {
+            "width": 6144,
+            "height": 3840
+          }
+        }
+      },
+      "pngSize": {
+        "width": 1536,
+        "height": 960
+      },
+      "diffVsControl": {
+        "threshold": 24,
+        "changed": 5393,
+        "maxChannelDifference": 121,
+        "bbox": {
+          "x": 372,
+          "y": 399,
+          "width": 152,
+          "height": 96
+        },
+        "comparable": true
+      },
+      "checks": {
+        "nonZeroExit": false,
+        "noArtifacts": false,
+        "diagnostic": false,
+        "headExportsAnyway": true,
+        "headKeepsLabel": true,
+        "headPngLosesBand": true
+      },
+      "contractPass": false
+    },
+    {
+      "case": "malformed-path",
+      "expected": "refuse",
+      "inputPath": "M1Z",
+      "execution": {
+        "code": 0,
+        "signal": null,
+        "stdout": "[export] ishod: ishod.svg (100КБ), preview.png (1567КБ), hires.png (18.4МБ)\n\n✅ EXPORT: 1 карт(ы) экспортированы в images/atlas-export/\n",
+        "stderr": ""
+      },
+      "files": {
+        "ishod.svg": true,
+        "ishod-preview.png": true,
+        "ishod-hires.png": true
+      },
+      "svg": {
+        "groupCount": 1,
+        "corridorIds": [
+          "PH-CAND-NORTH",
+          "PH-CAND-BALLAH",
+          "PH-CAND-BITTER"
+        ],
+        "attributes": {
+          "status": "ALTERNATIVE",
+          "confidence": "LOW",
+          "rights": "ORIGINAL_SCHEMATIC_GEOMETRY",
+          "evidenceClass": "A1_A3_SYNTHESIS"
+        },
+        "path": "M1Z",
+        "title": "Северный прибрежный / Сирбонисский коридор",
+        "label": "Северный",
+        "length": 0,
+        "bbox": {
+          "x": 0,
+          "y": 0,
+          "width": 0,
+          "height": 0
+        },
+        "error": null,
+        "browserErrors": [
+          "Error: <path> attribute d: Expected number, \"M1Z\"."
+        ]
+      },
+      "artifacts": {
+        "ishod.svg": {
+          "bytes": 112887,
+          "sha256": "d2d7f6da4299c193fc160cb0ba634cd9657e6b0dcb659d9e94755161fac48288",
+          "png": null
+        },
+        "ishod-preview.png": {
+          "bytes": 1604481,
+          "sha256": "af89215e70e65c66ea83796257c853c5a62de46a2c9670bfca6fc0c9fc163d89",
+          "png": {
+            "width": 1536,
+            "height": 960
+          }
+        },
+        "ishod-hires.png": {
+          "bytes": 19310427,
+          "sha256": "011262f14d71f4620dd4a12c098e7f5f37b2168600ab61768b6329cc1b997a9a",
+          "png": {
+            "width": 6144,
+            "height": 3840
+          }
+        }
+      },
+      "pngSize": {
+        "width": 1536,
+        "height": 960
+      },
+      "diffVsControl": {
+        "threshold": 24,
+        "changed": 5385,
+        "maxChannelDifference": 121,
+        "bbox": {
+          "x": 372,
+          "y": 399,
+          "width": 152,
+          "height": 96
+        },
+        "comparable": true
+      },
+      "diffVsZeroContour": {
+        "threshold": 24,
+        "changed": 0,
+        "maxChannelDifference": 19,
+        "bbox": null,
+        "comparable": true
+      },
+      "checks": {
+        "nonZeroExit": false,
+        "noArtifacts": false,
+        "diagnostic": false,
+        "headExportsAnyway": true,
+        "headKeepsLabel": true,
+        "headPngLosesBand": true
+      },
+      "contractPass": false
+    }
+  ],
+  "summary": {
+    "valid-control": "PASS",
+    "valid-repeat": "PASS",
+    "zero-contour": "FAIL",
+    "malformed-path": "FAIL"
+  }
+}
