@@ -7,9 +7,9 @@
 - **Assigned specialization:** `RESEARCH / EDITORIAL` — источники и цитаты, права на публикацию, редакционная достоверность, согласованность статей и метаданных, FAQ и структурированные ответы, переводы, богословская точность, библиография и происхождение материалов.
 - **Actual repository:** `FedorMilovanov/gb-is-my-strength` (`origin` = `https://github.com/FedorMilovanov/gb-is-my-strength.git`). Единственный репозиторий, изменённый этой сдачей. В `AuditRepo` и другие репозитории ничего не коммитилось и не пушилось.
 - **Actual branch:** `arena/cc70cc23-gb-is-my-strength` — фиксированная ветка текущей Arena-сессии. Переименование, переключение или создание другой ветки не выполнялись. Перед записью отчёта ветка (не имевшая собственных коммитов) переведена строгим `git merge --ff-only origin/main` с `132dcbbe…` на актуальный `main`.
-- **PR number and URL:** открывается из `arena/cc70cc23-gb-is-my-strength` этим коммитом как единственный report-only Draft PR `[A08 KANON] …`; точный номер, URL и финальный head SHA фиксируются в описании PR, финальном handoff в Arena и коммите-уточнении ссылки на PR (коммит не может содержать собственный SHA и номер PR, присваиваемый после push).
+- **PR number and URL:** report-only Draft PR **#2466** — <https://github.com/FedorMilovanov/gb-is-my-strength/pull/2466>. Начальный коммит отчёта: `a7be4543c539aa8ab81d3fa71a23d4a7a2ac37e1`; второй коммит вносит этот номер PR и точные run URLs CI (без amend/force-push).
 - **Base SHA:** `642b615fe0de2976af3238c75151c97799fd4426` (текущий `origin/main` на момент pre-flight `2026-12-05T18:20Z`).
-- **Final head SHA:** exact tip данного PR в метаданных GitHub (начальный коммит отчёта фиксируется в описании PR; самоссылочный SHA внутри собственного blob невозможен).
+- **Final head SHA:** exact tip PR **#2466** в метаданных GitHub и финальном Arena handoff (коммит записи ссылки на PR; коммит не может содержать собственный SHA внутри своего blob).
 - **Researched evidence anchors (отличны от head этого report-only PR):**
   - Product `main` (основной якорь аудита): `132dcbbeae7bf5d3182d69a8594bd897cca673f6`; контрольный read-only снимок после слияния #2455: `642b615fe0de2976af3238c75151c97799fd4426` (`2026-12-05T18:16:16Z`).
   - Product PR **#2409**: `55ffbca04f70180c0c3b60a654ebbeea885548bb` (<https://github.com/FedorMilovanov/gb-is-my-strength/pull/2409>).
@@ -39,7 +39,10 @@
 - `audit/arena-cohort/2026-12-05/A08-KANON.md` (единственный добавленный файл).
 
 ### Commit SHAs
-Указаны в заголовке PR и описании PR; пересечений с чужими файлами нет (`audit/arena-cohort/2026-12-05/` до этой ветки на `main` отсутствовал; у каждого слота собственный файл `A0X-CALLSIGN.md`).
+- `a7be4543c539aa8ab81d3fa71a23d4a7a2ac37e1` — начальная публикация отчёта `audit/arena-cohort/2026-12-05/A08-KANON.md`;
+- коммит-уточнение (tip PR #2466 в метаданных GitHub) — вносит номер/URL PR #2466 и точные run URLs CI в разделы A и D2.
+
+Оба коммита меняют только `audit/arena-cohort/2026-12-05/A08-KANON.md`; пересечений с чужими файлами нет (у каждого слота собственный файл `A0X-CALLSIGN.md`).
 
 ### What was deliberately left unchanged and why
 - `js/enhancements.js`, `scripts/faq-jsonld-text-contract-test.js`, `scripts/article-capability-browser-contract.mjs`, `sw.js`, `src/lib/asset-version.js` — активная чужая лейна PR #2451 (`docs/LANE_LOCK_POLICY.md:37`, `docs/AGENT_PUSH_MODEL.md:63`: не продолжать чужую лейну без явной передачи).
@@ -160,7 +163,7 @@
 | # | Exact tested SHA | Command / workflow | Run URL (hosted) | Conclusion | What it proves | What it does NOT prove |
 |---|---|---|---|---|---|---|
 | D1 | `642b615fe0de2976af3238c75151c97799fd4426` + этот отчёт (exact PR head в PR checks) | Pre-flight: `git remote get-url origin`, `git status --short`, `git merge-base --is-ancestor HEAD origin/main`, `git merge --ff-only origin/main`, `git diff --check` | локально | PASS (до записи отчёта дерево чистое; ff-only подтверждён) | Принадлежность GB, отсутствие перезаписи чужих изменений, корректная база PR | Не является hosted CI |
-| D2 | exact head этого PR | Hosted: `Shared Files Guard` (`guard`), `Validate source metadata without building dist`, `gitleaks`, `Canonical headline autofix` | см. вкладку Checks данного PR | см. актуальный статус в PR / финальном handoff (`IN_PROGRESS` до завершения) | Репозиторные гейты для report-only diff (`audit/arena-cohort/2026-12-05/A08-KANON.md`) | Не проверяет содержательные выводы по чужим PR |
+| D2 | `a7be4543c539aa8ab81d3fa71a23d4a7a2ac37e1` (начальный head PR #2466; для финального коммита ссылки — новые runs на вкладке Checks PR #2466) | Hosted: `Shared Files Guard` (`guard`), `Validate source metadata without building dist`, `gitleaks`, `Canonical headline autofix` | `guard`: <https://github.com/FedorMilovanov/gb-is-my-strength/actions/runs/47559523503/job/145797309995>; metadata: <https://github.com/FedorMilovanov/gb-is-my-strength/actions/runs/47559523636/job/145797310521>; `gitleaks`: <https://github.com/FedorMilovanov/gb-is-my-strength/actions/runs/47559523694/job/145797310679>; autofix: job `145797312366` | **IN_PROGRESS** (`guard`, metadata, `gitleaks` стояли `pending` в очереди runner'ов >160 с наблюдения на `a7be454`); autofix — **SKIP** (нет label `autofix`). Актуальный exact-head статус финального коммита — в Checks PR #2466 | Репозиторные гейты для report-only diff (`audit/arena-cohort/2026-12-05/A08-KANON.md`) | Очередь/pending не является PASS; не проверяет содержательные выводы по чужим PR |
 | D3 | `cc699594bf5ce9bec425d191fbd72bd746c22c4f` | `node scripts/faq-jsonld-text-contract-test.js` | локально | PASS (`exit=0`, 21 пара) | Текстовое совпадение 21 статической пары при заданном моке | **Не** проверяет реальную DOM-топологию (пропустил баг `>`) |
 | D4 | `cc699594bf5ce9bec425d191fbd72bd746c22c4f` | `npm run strangler:build:production-like` | локально | PASS | Production-like build строит все 4 FAQ-маршрута со статическим `FAQPage` | Не проверяет runtime walker |
 | D5 | `cc699594bf5ce9bec425d191fbd72bd746c22c4f` | `node scripts/article-capability-browser-contract.mjs --faq-only` (`ARTICLE_CAPABILITY_BROWSERS=chromium`) | локально (Chromium 153.0.8010.0); hosted run `475427432…` job `145733657132` также FAIL | FAIL (`exit=1`): `hermenevticheskaya… 390 normal FAQ #1: answer differs from reader` | Воспроизводит hosted browser-сбой на точном SHA | Не доказывает ошибку в статическом JSON-LD (причина была в walker теста) |
