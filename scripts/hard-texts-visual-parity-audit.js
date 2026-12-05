@@ -42,6 +42,9 @@ const heartData   = read('src/components/article-pilots/_shared/heartSeriesData.
 const tmaBody     = read('src/components/article-pilots/tma-na-serdce/TmaNaSerdceBody.astro');
 const tmaHead     = read('src/components/article-pilots/tma-na-serdce/TmaNaSerdcePageHead.astro');
 const tmaRoute    = read('src/pages/articles/tma-na-serdce/index.astro');
+const tmaRouteProfile = JSON.parse(read('data/route-profiles/articles-tma-na-serdce.json'));
+const tmaSearchManifest = JSON.parse(read('data/search-manifest.json'));
+
 
 // ── Page composition contract ────────────────────────────────────────────────
 must(page, 'HardTextsPageChrome', 'Astro /hard-texts/ imports HardTextsPageChrome');
@@ -159,6 +162,17 @@ must(tmaBody, '<span data-pagefind-meta="readTime" hidden>34</span>', 'tma Pagef
 must(tmaBody, '<span>⏱ 34 мин</span>', 'tma visible article time is 34 minutes');
 must(tmaHead, 'readingTime: 34', 'tma SITE_CONFIG time is 34 minutes');
 must(tmaRoute, "HARD_TEXTS_SERIES.pages['tma']", 'tma route reads progress from canonical series page data');
+if (
+  tmaRouteProfile.contentSourceMode === 'astro-native-entry' &&
+  tmaRouteProfile.metadataSourceMode === 'astro-head-import' &&
+  tmaRouteProfile.hasMDX === false &&
+  tmaRouteProfile.mdxStatus === 'reference-only'
+) ok('tma native Astro route remains the sole publication owner; reference MDX is non-publishing');
+else bad('tma route profile no longer proves native Astro publication ownership');
+const tmaSearchItem = tmaSearchManifest.items.find((item) => item.id === 'tma-na-serdce');
+if (tmaSearchItem?.readTime === 34) ok('tma published search manifest uses the native 34-minute owner');
+else bad('tma search manifest must use the native 34-minute owner');
+
 mustNot(heartConfig, 'heartProgress(ch.lead)', 'no chapter-lead progress reused for extra articles');
 mustNot(heartConfig, 'readingProgressTotalMin: HEART_TOTAL_MIN', 'no core-only total for extra articles');
 must(heartConfig, 'heartBookProgress(sat.id)', 'extra articles use their own cumulative progress');
