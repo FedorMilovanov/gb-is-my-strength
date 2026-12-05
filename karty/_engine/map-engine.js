@@ -105,14 +105,24 @@ const MapEngine = (function() {
     }
     return Object.freeze({mapId,family:input.family,viewBox:input.viewBox,W0,H0,padX,padY,minW,maxW,kmPerUnit:scaleStatus==='approximate'?kmPerUnit:null,scaleStatus});
   }
-  function readCoordinateSpacePayload(config={}){
-    if(config.coordinateSpace)return config.coordinateSpace;
-    if(typeof document==='undefined')return null;
+  function resolveCoordinateSpace(registry,mapId){
+    if(!registry||!registry.spaces||typeof registry.spaces!=='object')throw new Error('MapEngine: coordinate-space registry missing');
+    const matches=Object.entries(registry.spaces).filter(([,space])=>space?.status==='active'&&Array.isArray(space.maps)&&space.maps.includes(mapId));
+    if(matches.length!==1)throw new Error('MapEngine: expected exactly one active coordinate family for '+mapId+'; found '+matches.length);
+    const [family,space]=matches[0];
+    return normalizeCoordinateSpace({...space,mapId,family},mapId);
+  }
+  function readCoordinateSpacePayload(config={},mapId){
+    if(config.coordinateSpace)return normalizeCoordinateSpace(config.coordinateSpace,mapId);
+    if(typeof document==='undefined')throw new Error('MapEngine: coordinate-space manifest unavailable outside browser runtime');
     const payload=document.getElementById(config.coordinateSpacePayloadId||'map-coordinate-space');
-    if(!payload)return null;
-    const raw=payload.dataset?.coordinateSpace;
-    if(!raw)throw new Error('MapEngine: coordinate-space manifest is empty');
-    try{return JSON.parse(raw)}catch(error){throw new Error('MapEngine: invalid coordinate-space manifest JSON: '+error.message)}
+    if(!payload)throw new Error('MapEngine: coordinate-space manifest missing');
+    if(payload.dataset?.mapId!==mapId)throw new Error('MapEngine: coordinate-space payload map identity mismatch');
+    const raw=payload.dataset?.coordinateSpaces;
+    if(!raw)throw new Error('MapEngine: coordinate-space registry payload is empty');
+    let registry;
+    try{registry=JSON.parse(raw)}catch(error){throw new Error('MapEngine: invalid coordinate-space registry JSON: '+error.message)}
+    return resolveCoordinateSpace(registry,mapId);
   }
   const TAB_LABELS = {story:'Сюжет',bible:'Писание',arch:'Археология',he:'Иврит',dispute:'Дискуссия',sci:'Наука',photos:'Фото',extra:'Библ.контекст'};
   const TAB_KEYS = ['story','bible','arch','he','dispute','sci','photos','extra'];
@@ -268,7 +278,7 @@ const MapEngine = (function() {
       ? await config.mapOptions(route,resources)
       : {...(config.mapOptions||{})};
     if(!mapOptions||typeof mapOptions!=='object')mapOptions={};
-    const coordinateSpace=normalizeCoordinateSpace(readCoordinateSpacePayload(config),route?.meta?.id);
+    const coordinateSpace=readCoordinateSpacePayload(config,route?.meta?.id);
     mapOptions={
       ...mapOptions,
       W0:coordinateSpace.W0,H0:coordinateSpace.H0,
@@ -4145,7 +4155,7 @@ container.appendChild(panel);
     getPanelModel,getPanelSections,getStoryViewport,getStoryState,getPlaceOrder,auditStoryDefinitions,
     parseMapStateFromLocation,resolveInitialMapState,buildMapStateUrl,
     normalizeLayerTokens,getPlaceLayerMembership,getStageLayerMembership,getMapThemePalette,
-    getStageColor,getViewScale,clampViewAxis,clientPointToView,hasDistanceScale,distanceKm,formatApproximateDistance,normalizeCoordinateSpace,readCoordinateSpacePayload,
+    getStageColor,getViewScale,clampViewAxis,clientPointToView,hasDistanceScale,distanceKm,formatApproximateDistance,normalizeCoordinateSpace,resolveCoordinateSpace,readCoordinateSpacePayload,
     // v0.3 rendering
     createMap,
     version:'0.60.0',buildDate:'2026-09-15'

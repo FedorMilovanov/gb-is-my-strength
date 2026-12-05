@@ -54,6 +54,12 @@ check('Measurement text exposes approximate distance and unknown calibration',
   'Artistic distances are estimates, not exact geodetic measurements.');
 const levantSpace={status:'active',mapId:'avraam',family:'levant',maps:['avraam','ishod'],viewBox:'0 0 1900 1430',W0:1900,H0:1430,pad:{x:450,y:380},zoom:{minW:300,maxW:2600},kmPerUnit:0.92,scaleStatus:'approximate'};
 const mediterraneanSpace={...levantSpace,mapId:'pavel',family:'mediterranean',maps:['pavel','revelation'],kmPerUnit:null,scaleStatus:'uncalibrated'};
+const runtimeRegistry={spaces:{levant:levantSpace,mediterranean:mediterraneanSpace}};
+check('Coordinate registry resolves exactly one family for each map',
+  geometryEngine.resolveCoordinateSpace(runtimeRegistry,'avraam').family==='levant' &&
+  geometryEngine.resolveCoordinateSpace(runtimeRegistry,'pavel').family==='mediterranean' &&
+  (()=>{try{geometryEngine.resolveCoordinateSpace({spaces:{levant:levantSpace,alsoLevant:{...levantSpace,family:'alsoLevant'}}},'avraam');return false}catch{return true}})(),
+  'Map membership must be unique; unknown or duplicate family assignments must fail closed.');
 check('Coordinate registry binds map identity, camera and approximate scale as one contract',
   geometryEngine.normalizeCoordinateSpace(levantSpace,'avraam').family==='levant' &&
   geometryEngine.normalizeCoordinateSpace(levantSpace,'avraam').kmPerUnit===0.92 &&
@@ -228,7 +234,8 @@ check(
   /function bootEngineRoute\(config\)/.test(fallbackSource) &&
     /engine\.bootRoute\(options\)/.test(fallbackSource) &&
     /data-map-coordinate-space/.test(fallbackSource) &&
-    /coordinateSpaceRegistry\.spaces/.test(fallbackSource) &&
+    /data-coordinate-spaces/.test(fallbackSource) &&
+    /coordinateSpaceRegistryJson/.test(fallbackSource) &&
     /renderFailure\(container/.test(fallbackSource),
   'MapRuntimeFallback must remain the one fail-visible boundary when MapEngine itself is unavailable.'
 );

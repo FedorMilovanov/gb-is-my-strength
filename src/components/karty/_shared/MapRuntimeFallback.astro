@@ -17,33 +17,17 @@ interface Props {
 }
 
 const { title, description, archaeologyMapId } = Astro.props;
-const coordinateMatches = archaeologyMapId
-  ? Object.entries(coordinateSpaceRegistry.spaces).filter(([, space]) =>
-      space.status === 'active' && Array.isArray(space.maps) && space.maps.includes(archaeologyMapId))
-  : [];
-if (archaeologyMapId && coordinateMatches.length !== 1) {
-  throw new Error(`MapRuntimeFallback: expected exactly one active coordinate family for ${archaeologyMapId}; found ${coordinateMatches.length}`);
-}
-const coordinateSpacePayload = archaeologyMapId
-  ? (() => {
-      const [family, space] = coordinateMatches[0];
-      return {
-        mapId: archaeologyMapId,
-        family,
-        ...space,
-        scaleStatus: space.scaleStatus ?? (space.kmPerUnit == null ? 'uncalibrated' : 'approximate')
-      };
-    })()
-  : null;
+const coordinateSpaceRegistryJson = JSON.stringify(coordinateSpaceRegistry);
 ---
 
 {archaeologyMapId && <MapArchaeologyProjectionBootstrap mapId={archaeologyMapId} />}
-{coordinateSpacePayload && (
+{archaeologyMapId && (
   <div
     id="map-coordinate-space"
     hidden
     data-map-coordinate-space
-    data-coordinate-space={JSON.stringify(coordinateSpacePayload)}
+    data-map-id={archaeologyMapId}
+    data-coordinate-spaces={coordinateSpaceRegistryJson}
   />
 )}
 
