@@ -62,7 +62,14 @@
   "kind": "parent",
   "from": "eve--gen-3-20",
   "to": "abel--gen-4-2",
-  "role": "mother"
+  "role": "mother",
+  "assertion": "explicit-qualified-textual",
+  "confidence": "certain",
+  "directScripture": true,
+  "editorialPosition": "text",
+  "refs": [
+   "Быт 4:1–2"
+  ]
  },
  {
   "kind": "parent",
@@ -2127,7 +2134,14 @@
   "kind": "parent",
   "from": "rachel--gen-29-6",
   "to": "benjamin--gen-35-18",
-  "role": "mother"
+  "role": "mother",
+  "assertion": "explicit-qualified-textual",
+  "confidence": "certain",
+  "directScripture": true,
+  "editorialPosition": "text",
+  "refs": [
+   "Быт 35:16–19"
+  ]
  },
  {
   "kind": "parent",
@@ -2390,7 +2404,14 @@
   "kind": "parent",
   "from": "eve--gen-3-20",
   "to": "cain--gen-4-1",
-  "role": "mother"
+  "role": "mother",
+  "assertion": "explicit-qualified-textual",
+  "confidence": "certain",
+  "directScripture": true,
+  "editorialPosition": "text",
+  "refs": [
+   "Быт 4:1"
+  ]
  },
  {
   "kind": "parent",
@@ -5166,7 +5187,14 @@
   "kind": "parent",
   "from": "rebekah--gen-22-23",
   "to": "israel--gen-25-26",
-  "role": "mother"
+  "role": "mother",
+  "assertion": "explicit-qualified-textual",
+  "confidence": "certain",
+  "directScripture": true,
+  "editorialPosition": "text",
+  "refs": [
+   "Быт 25:21–26"
+  ]
  },
  {
   "kind": "spouse",
@@ -5199,7 +5227,14 @@
   "kind": "parent",
   "from": "leah--gen-29-16",
   "to": "issachar--gen-30-18",
-  "role": "mother"
+  "role": "mother",
+  "assertion": "explicit-qualified-textual",
+  "confidence": "certain",
+  "directScripture": true,
+  "editorialPosition": "text",
+  "refs": [
+   "Быт 30:17–18"
+  ]
  },
  {
   "kind": "parent",
@@ -6913,7 +6948,14 @@
   "kind": "parent",
   "from": "rachel--gen-29-6",
   "to": "joseph--gen-30-24",
-  "role": "mother"
+  "role": "mother",
+  "assertion": "explicit-qualified-textual",
+  "confidence": "certain",
+  "directScripture": true,
+  "editorialPosition": "text",
+  "refs": [
+   "Быт 30:22–24"
+  ]
  },
  {
   "kind": "parent",
@@ -7443,7 +7485,14 @@
   "kind": "parent",
   "from": "leah--gen-29-16",
   "to": "levi--gen-29-34",
-  "role": "mother"
+  "role": "mother",
+  "assertion": "explicit-qualified-textual",
+  "confidence": "certain",
+  "directScripture": true,
+  "editorialPosition": "text",
+  "refs": [
+   "Быт 29:31–34"
+  ]
  },
  {
   "kind": "parent",
@@ -9497,7 +9546,14 @@
   "kind": "parent",
   "from": "tamar--gen-38-6",
   "to": "perez--gen-38-29",
-  "role": "mother"
+  "role": "mother",
+  "assertion": "explicit-qualified-textual",
+  "confidence": "certain",
+  "directScripture": true,
+  "editorialPosition": "text",
+  "refs": [
+   "Быт 38:24–30"
+  ]
  },
  {
   "kind": "parent",
@@ -9823,7 +9879,14 @@
   "kind": "parent",
   "from": "leah--gen-29-16",
   "to": "reuben--gen-29-32",
-  "role": "mother"
+  "role": "mother",
+  "assertion": "explicit-qualified-textual",
+  "confidence": "certain",
+  "directScripture": true,
+  "editorialPosition": "text",
+  "refs": [
+   "Быт 29:31–32"
+  ]
  },
  {
   "kind": "parent",
@@ -10148,7 +10211,14 @@
   "kind": "parent",
   "from": "eve--gen-3-20",
   "to": "seth--gen-4-25",
-  "role": "mother"
+  "role": "mother",
+  "assertion": "explicit-qualified-textual",
+  "confidence": "certain",
+  "directScripture": true,
+  "editorialPosition": "text",
+  "refs": [
+   "Быт 4:25"
+  ]
  },
  {
   "kind": "parent",
@@ -11108,7 +11178,14 @@
   "kind": "parent",
   "from": "leah--gen-29-16",
   "to": "simeon--gen-29-33",
-  "role": "mother"
+  "role": "mother",
+  "assertion": "explicit-qualified-textual",
+  "confidence": "certain",
+  "directScripture": true,
+  "editorialPosition": "text",
+  "refs": [
+   "Быт 29:31–33"
+  ]
  },
  {
   "kind": "spouse",
@@ -11881,7 +11958,14 @@
   "kind": "parent",
   "from": "leah--gen-29-16",
   "to": "zebulun--gen-30-20",
-  "role": "mother"
+  "role": "mother",
+  "assertion": "explicit-qualified-textual",
+  "confidence": "certain",
+  "directScripture": true,
+  "editorialPosition": "text",
+  "refs": [
+   "Быт 30:19–20"
+  ]
  },
  {
   "kind": "parent",
