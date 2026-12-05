@@ -3,8 +3,8 @@
 /**
  * Minimal real-tree DOM fixture for Node-only contracts (no browser download).
  *
- * Unlike string-asserting mocks, nodes are parsed by parse5 (an existing
- * production dependency) into a real parent/child/sibling tree. Selectors are
+ * Unlike string-asserting mocks, nodes are built by a constrained local HTML
+ * tokenizer into a real parent/child/sibling tree. Selectors are
  * matched against actual node relationships (descendant ' ', child '>',
  * adjacent element sibling '+', general sibling '~'), so a wrong combinator or
  * attribute selector genuinely misses nodes and leaks tooltip text.
@@ -13,8 +13,6 @@
  * This is a contract fixture, NOT a general browser replacement; rendered
  * parity on real routes remains owned by article-capability-browser-contract.mjs.
  */
-
-const { parse } = require('parse5');
 
 const VOID_OR_RAW_TEXT = new Set(['SCRIPT', 'STYLE']);
 
@@ -286,43 +284,115 @@ function createNode(nodeType, tagName) {
   };
 }
 
-function fromParse5(p5, parent) {
-  if (p5.nodeName === '#text') {
-    const node = createNode(3);
-    node.nodeValue = p5.value;
-    node.parentNode = parent || null;
-    return node;
-  }
-  if (p5.nodeName === '#comment') {
-    const node = createNode(8);
-    node.nodeValue = p5.data;
-    node.parentNode = parent || null;
-    return node;
-  }
-  if (p5.nodeName === '#documentType') return null;
-  const isDoc = p5.nodeName === '#document';
-  const node = createNode(isDoc ? 9 : 1, isDoc ? undefined : p5.tagName.toUpperCase());
-  node.parentNode = parent || null;
-  for (const attr of p5.attrs || []) node._attrs.set(attr.name.toLowerCase(), attr.value);
-  for (const child of p5.childNodes || []) {
-    const wrapped = fromParse5(child, node);
-    if (wrapped) node.childNodes.push(wrapped);
-  }
-  if (VOID_OR_RAW_TEXT.has(node.tagName) && p5.childNodes?.length === 0 && p5.value) {
-    node.textContent = p5.value;
+function decodeHtmlEntities(value) {
+  return String(value).replace(/&(#x[0-9a-f]+|#\d+|amp|lt|gt|quot|apos|nbsp);/gi, (whole, entity) => {
+    const key = entity.toLowerCase();
+    if (key === 'amp') return '&';
+    if (key === 'lt') return '<';
+    if (key === 'gt') return '>';
+    if (key === 'quot') return '"';
+    if (key === 'apos') return "'";
+    if (key === 'nbsp') return '\u00a0';
+    const hex = key.startsWith('#x');
+    const number = Number.parseInt(key.slice(hex ? 2 : 1), hex ? 16 : 10);
+    if (!Number.isFinite(number) || number < 0 || number > 0x10ffff || (number >= 0xd800 && number <= 0xdfff)) {
+      return '\ufffd';
+    }
+    return String.fromCodePoint(number);
+  });
+}
+
+function appendText(parent, value) {
+  if (!value) return null;
+  const node = createNode(3);
+  node.nodeValue = decodeHtmlEntities(value);
+  parent.appendChild(node);
+  return node;
+}
+
+function appendComment(parent, value) {
+  const node = createNode(8);
+  node.nodeValue = value;
+  parent.appendChild(node);
+  return node;
+}
+
+function parseStartTag(token) {
+  const match = token.match(/^<\s*([a-z][\w:-]*)/i);
+  if (!match) return null;
+  const tagName = match[1].toUpperCase();
+  const node = createNode(1, tagName);
+  const attrSource = token.slice(match[0].length).replace(/\/?>\s*$/, '');
+  const attrPattern = /([^\s=/>]+)(?:\s*=\s*(?:"([^"]*)"|'([^']*)'|([^\s>]+)))?/g;
+  let attr;
+  while ((attr = attrPattern.exec(attrSource))) {
+    const name = attr[1].toLowerCase();
+    const value = attr[2] ?? attr[3] ?? attr[4] ?? '';
+    node.setAttribute(name, decodeHtmlEntities(value));
   }
   return node;
 }
 
 function parseFaqDocument(html) {
-  const doc = fromParse5(parse(String(html)), null);
-  doc.createElement = tag => createNode(1, String(tag).toUpperCase());
-  doc.createTextNode = value => { const n = createNode(3); n.nodeValue = String(value); return n; };
-  doc.createComment = value => { const n = createNode(8); n.nodeValue = String(value); return n; };
-  doc.documentElement = doc.childNodes.find(n => n.tagName === 'HTML') || null;
-  doc.head = doc.documentElement?.childNodes.find(n => n.tagName === 'HEAD') || null;
-  doc.body = doc.documentElement?.childNodes.find(n => n.tagName === 'BODY') || null;
-  return doc;
+  const source = String(html);
+  const document = createNode(9);
+  const stack = [document];
+  const tokens = source.match(/<!--[\s\S]*?-->|<!doctype\b[^>]*>|<\/?[a-z][^>]*>|[^<]+|</gi) || [];
+
+  for (const token of tokens) {
+    const parent = stack[stack.length - 1];
+    if (token.startsWith('<!--')) {
+      appendComment(parent, token.slice(4, -3));
+      continue;
+    }
+    if (/^<!doctype\b/i.test(token)) continue;
+
+    if (/^<\//.test(token)) {
+      const match = token.match(/^<\/\s*([a-z][\w:-]*)/i);
+      if (!match) { appendText(parent, token); continue; }
+      const closingTag = match[1].toUpperCase();
+      for (let i = stack.length - 1; i > 0; i -= 1) {
+        if (stack[i].tagName === closingTag) {
+          stack.length = i;
+          break;
+        }
+      }
+      continue;
+    }
+
+    if (token[0] === '<') {
+      const node = parseStartTag(token);
+      if (!node) { appendText(parent, token); continue; }
+      parent.appendChild(node);
+      const selfClosing = /\/\s*>$/.test(token);
+      if (!selfClosing && !VOID_OR_RAW_TEXT.has(node.tagName) &&
+          !new Set(['AREA','BASE','BR','COL','EMBED','HR','IMG','INPUT','LINK','META','PARAM','SOURCE','TRACK','WBR']).has(node.tagName)) {
+        stack.push(node);
+      }
+      continue;
+    }
+
+    appendText(parent, token);
+  }
+
+  document.createElement = tag => createNode(1, String(tag).toUpperCase());
+  document.createTextNode = value => {
+    const node = createNode(3);
+    node.nodeValue = String(value);
+    return node;
+  };
+  document.createComment = value => {
+    const node = createNode(8);
+    node.nodeValue = String(value);
+    return node;
+  };
+  document.documentElement = document.querySelector('html');
+  document.head = document.querySelector('head');
+  document.body = document.querySelector('body');
+  if (!document.documentElement || !document.head || !document.body) {
+    throw new Error('FAQ DOM fixture requires explicit html, head and body elements');
+  }
+  return document;
 }
 
 module.exports = { parseFaqDocument, compileSelector };
