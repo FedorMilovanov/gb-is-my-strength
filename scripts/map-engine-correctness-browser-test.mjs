@@ -155,15 +155,19 @@ try {
       const km = Number.parseFloat(label?.textContent || '');
       const kmPerUnit = window.MapEngine?.distanceKm?.({ x: 0, y: 0 }, { x: 1, y: 0 });
       const renderedWidth = canvas?.getBoundingClientRect().width || 0;
+      const renderedHeight = canvas?.getBoundingClientRect().height || 0;
       const lineWidth = line?.getBoundingClientRect().width || 0;
       return {
-        renderedWidth,
+        renderedWidth,renderedHeight,
         viewWidth: viewBox?.width || 0,
+        viewHeight: viewBox?.height || 0,
+        centerX: viewBox ? viewBox.x+viewBox.width/2 : null,
+        centerY: viewBox ? viewBox.y+viewBox.height/2 : null,
         lineWidth,
         km,
         kmPerUnit,
-        expectedWidth: km && kmPerUnit && viewBox?.width
-          ? km * (renderedWidth / viewBox.width) * (1 / kmPerUnit)
+        expectedWidth: km && kmPerUnit && viewBox?.width && viewBox?.height
+          ? km * Math.min(renderedWidth / viewBox.width,renderedHeight / viewBox.height) * (1 / kmPerUnit)
           : 0,
       };
     });
@@ -174,6 +178,9 @@ try {
     const after = await waitForScaleConvergence(page, scaleFacts, before);
     check('Canvas really resized without a route reload', after.renderedWidth < before.renderedWidth - 100, JSON.stringify({ before, after }));
     check('Scale bar recomputes after rendered-width resize', after.expectedWidth > 0 && expectedScaleDelta(after) <= 2.5, JSON.stringify(after));
+    check('Resized camera matches canvas aspect ratio and preserves the horizontal centre',
+      Math.abs(after.viewHeight/after.viewWidth-after.renderedHeight/after.renderedWidth)<0.001 &&
+      Math.abs(after.centerX-before.centerX)<0.1, JSON.stringify({before,after}));
 
     const originalScaleLineStyle = await page.evaluate((staleWidth) => {
       const line = document.querySelector('#me-scale-line');

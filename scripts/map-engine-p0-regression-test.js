@@ -31,6 +31,17 @@ function section(startMarker, endMarker) {
   return source.slice(start, end);
 }
 
+// Execute the shared pure geometry functions, rather than only matching text.
+const geometryEngine = new Function(source + '\nreturn MapEngine;')();
+check('SVG meet scale chooses the limiting axis',
+  geometryEngine.getViewScale({width:900,height:300},{w:900,h:600})===0.5 &&
+  geometryEngine.getViewScale({width:300,height:900},{w:900,h:600})===1/3,
+  'Landscape letterboxing and portrait width must agree with SVG rendering.');
+check('Oversized camera axis remains centered instead of snapping to an inverted bound',
+  geometryEngine.clampViewAxis(-1344,3787,1430,380)===-1344 &&
+  geometryEngine.clampViewAxis(-3000,3787,1430,380)===-1977,
+  'The whole-map frame must remain pannable within valid reversed bounds.');
+
 const stateBlock = section('function createMap(container, routeData, opts={})', '// Cleanup tracking');
 const searchBlock = section("_on(searchInput,'input',()=>{", 'header.appendChild(searchInput);');
 const zoomBlock = section('// Zoom with hold-to-repeat', '// Scale bar');
@@ -91,8 +102,8 @@ check(
 
 check(
   'Scale bar derives CSS-pixel scale from the rendered canvas and observes resize',
-  /const\s+renderedWidth\s*=\s*canvas\.getBoundingClientRect\(\)\.width/.test(scaleBlock) &&
-    /screenPxPerKm\s*=\s*\(renderedWidth\s*\/\s*view\.w\)\s*\*\s*pxPerKm/.test(scaleBlock) &&
+  /const\s+viewScale\s*=\s*getViewScale\(canvas\.getBoundingClientRect\(\),view\)/.test(scaleBlock) &&
+    /screenPxPerKm\s*=\s*viewScale\s*\*\s*pxPerKm/.test(scaleBlock) &&
     !/cfg\.W0\s*\/\s*view\.w/.test(scaleBlock) &&
     /scaleResizeObserver\s*=\s*new ResizeObserver/.test(source) &&
     /scaleResizeObserver\.observe\(canvas\)/.test(source) &&
@@ -157,9 +168,9 @@ check(
 
 check(
   'Screen-space anchors use SVG meet scale and reapply after canvas resize',
-  /const\s+viewScale\s*=\s*Math\.min\(renderedWidth\/Math\.max\(1,view\.w\),renderedHeight\/Math\.max\(1,view\.h\)\)/.test(source) &&
+  /const\s+viewScale\s*=\s*getViewScale\(canvasRect,view\)/.test(source) &&
     /const\s+unitsPerPixel\s*=\s*1\/Math\.max\(viewScale,Number\.EPSILON\)/.test(source) &&
-    /scaleResizeObserver\s*=\s*new ResizeObserver\(\(\)\s*=>\s*applyViewBox\(\)\)/.test(source),
+    /scaleResizeObserver\s*=\s*new ResizeObserver\(\(\)\s*=>\s*\{[\s\S]{0,800}?view=clampViewAround[\s\S]{0,180}?applyViewBox\(\)/.test(source),
   'WAYP-P1-01 and all data-screen-anchor geometry require the actual xMidYMid meet scale to be reapplied on resize.'
 );
 

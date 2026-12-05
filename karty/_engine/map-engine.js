@@ -47,11 +47,22 @@ const MapEngine = (function() {
     return `hsl(${(38+normalized*47)%360} 48% 58%)`;
   }
 
+  // Match SVG preserveAspectRatio="xMidYMid meet" in every spatial consumer.
+  function getViewScale(rect,view){
+    const width=Number(rect?.width),height=Number(rect?.height),w=Number(view?.w),h=Number(view?.h);
+    return width>0&&height>0&&w>0&&h>0?Math.min(width/w,height/h):0;
+  }
+  // An oversized viewport can enclose the entire map. The two valid bounds
+  // then swap order; clamping against an inverted interval causes a jump.
+  function clampViewAxis(start,extent,worldExtent,padding){
+    const a=-padding,b=worldExtent+padding-extent;
+    return clamp(start,Math.min(a,b),Math.max(a,b));
+  }
   function clientPointToView(rect,view,clientX,clientY){
     const width=Number(rect?.width),height=Number(rect?.height);
     const viewW=Number(view?.w),viewH=Number(view?.h);
     if(!(width>0&&height>0&&viewW>0&&viewH>0))return {x:Number(view?.x)||0,y:Number(view?.y)||0};
-    const scale=Math.min(width/viewW,height/viewH);
+    const scale=getViewScale(rect,view);
     const offsetX=(width-viewW*scale)/2;
     const offsetY=(height-viewH*scale)/2;
     const localX=Number(clientX)-(Number(rect.left)||0)-offsetX;
@@ -1344,9 +1355,7 @@ span.map-arch-source__link{color:var(--me-text,#e9e4d6)}
       // inverted interval throws the frame to one of its bounds and pushes the
       // route to the edge of the screen; an authored frame that large is kept
       // centred instead.
-      const yLo=-cfg.padY,yHi=cfg.H0+cfg.padY-h;
-      const y=yLo>yHi?cy-h/2:clamp(cy-h/2,yLo,yHi);
-      return{x:clamp(cx-w/2,-cfg.padX,cfg.W0+cfg.padX-w),y,w,h};
+      return{x:clampViewAxis(cx-w/2,w,cfg.W0,cfg.padX),y:clampViewAxis(cy-h/2,h,cfg.H0,cfg.padY),w,h};
     }
     const authoredMobileInit=route.meta?.mobile_viewport_init;
     if(matchMedia('(max-width:560px)').matches&&authoredMobileInit){
@@ -1767,9 +1776,9 @@ header.appendChild(shareBtn);
     container.appendChild(scaleBar2);
     function updateScaleBar() {
       const pxPerKm = 1 / cfg.kmPerUnit;
-      const renderedWidth = canvas.getBoundingClientRect().width;
-      if (!(renderedWidth > 0 && view.w > 0)) return;
-      const screenPxPerKm = (renderedWidth / view.w) * pxPerKm;
+      const viewScale = getViewScale(canvas.getBoundingClientRect(),view);
+      if (!(viewScale > 0)) return;
+      const screenPxPerKm = viewScale * pxPerKm;
       // The footer reserves its own width; fit the distance bar rather
       // than letting a long scale cover a touch target.
       const horizontalDock = getComputedStyle(zoomControls).flexDirection === 'row';
@@ -1787,7 +1796,18 @@ header.appendChild(shareBtn);
       if (labelEl) labelEl.textContent = Number(km.toFixed(2)) + ' km';
     }
     if (typeof ResizeObserver === 'function') {
-      scaleResizeObserver = new ResizeObserver(() => applyViewBox());
+      scaleResizeObserver = new ResizeObserver(() => {
+        const rect=canvas.getBoundingClientRect();
+        if(!(rect.width>1&&rect.height>1))return;
+        const nextHeight=view.w*rect.height/rect.width;
+        if(Math.abs(nextHeight-view.h)>0.01){
+          // Keep the map centre and zoom on resize; an old animation target
+          // belongs to the previous aspect ratio and must not overwrite it.
+          cancelAnimationFrame(rafId);
+          view=clampViewAround(view.x+view.w/2,view.y+view.h/2,view.w);
+        }
+        applyViewBox();
+      });
       scaleResizeObserver.observe(canvas);
     }
 
@@ -2037,9 +2057,8 @@ container.appendChild(panel);
       svg.setAttribute('viewBox',`${view.x} ${view.y} ${view.w} ${view.h}`);
       applySemanticZoom();
       const canvasRect=canvas.getBoundingClientRect();
-      const renderedWidth=Math.max(1,canvasRect.width);
-      const renderedHeight=Math.max(1,canvasRect.height);
-      const viewScale=Math.min(renderedWidth/Math.max(1,view.w),renderedHeight/Math.max(1,view.h));
+      const viewScale=getViewScale(canvasRect,view);
+      if(!(viewScale>0))return;
       const unitsPerPixel=1/Math.max(viewScale,Number.EPSILON);
       svg.querySelectorAll('[data-screen-anchor][data-map-x][data-map-y]').forEach(anchor=>{
         const x=Number(anchor.getAttribute('data-map-x')),y=Number(anchor.getAttribute('data-map-y'));
@@ -2756,9 +2775,9 @@ container.appendChild(panel);
           tooltip.innerHTML = '<div style="font-weight:700;color:#e8c879;margin-bottom:3px">'+esc(place.name)+'</div><div style="font-size:10px;color:#9aa2ae">'+esc(place.id1||'')+'</div>'+(stage?'<div style="font-size:10px;color:#9aa2ae">'+esc(stage.n||'')+' · '+esc(stage.t||'')+'</div>':'');
           container.appendChild(tooltip);
           const r = canvas.getBoundingClientRect();
-          const sc = r.width / view.w;
-          const sx = r.left + (place.x - view.x) * sc;
-          const sy = r.top + (place.y - view.y) * sc;
+          const sc = getViewScale(r,view);
+          const sx = r.left + (r.width-view.w*sc)/2 + (place.x - view.x) * sc;
+          const sy = r.top + (r.height-view.h*sc)/2 + (place.y - view.y) * sc;
           tooltip.style.left = Math.min(sx + 24, r.right - 180) + 'px';
           tooltip.style.top = Math.max(sy - 60, 10) + 'px';
           requestAnimationFrame(() => { tooltip.style.opacity = '1'; });
@@ -3347,8 +3366,7 @@ container.appendChild(panel);
       if (typeof w === 'number' && w > 0 && w <= 10) w = cfg.W0 / w;
       w = clamp(w || cfg.W0, activeMinViewWidth(), cfg.maxW);
       const from={...view};
-      const h=viewHeightForWidth(w);
-      const to={x:clamp(cx-w/2,-cfg.padX,cfg.W0+cfg.padX-w),y:clamp(cy-h/2,-cfg.padY,cfg.H0+cfg.padY-h),w,h};
+      const to=clampViewAround(cx,cy,w);
       cancelAnimationFrame(rafId);
       const reduceMotion=typeof matchMedia==='function'&&matchMedia('(prefers-reduced-motion: reduce)').matches;
       if(reduceMotion||duration<=0){
@@ -3389,9 +3407,10 @@ container.appendChild(panel);
         try{canvas.setPointerCapture(dragState.pointerId)}catch(err){}
       }
       const r=canvas.getBoundingClientRect();
-      const sc=r.width/view.w;
-      view.x=clamp(dragState.vx-(e.clientX-dragState.sx)/sc,-cfg.padX,cfg.W0+cfg.padX-view.w);
-      view.y=clamp(dragState.vy-(e.clientY-dragState.sy)/sc,-cfg.padY,cfg.H0+cfg.padY-view.h);
+      const sc=getViewScale(r,view);
+      if(!(sc>0))return;
+      view.x=clampViewAxis(dragState.vx-(e.clientX-dragState.sx)/sc,view.w,cfg.W0,cfg.padX);
+      view.y=clampViewAxis(dragState.vy-(e.clientY-dragState.sy)/sc,view.h,cfg.H0,cfg.padY);
       applyViewBox();
     });
     // Pinch-to-zoom on mobile
@@ -3419,10 +3438,7 @@ container.appendChild(panel);
         const nw = clamp(pinchView0.w * scale, activeMinViewWidth(), cfg.maxW);
         const cx = pinchView0.x + pinchView0.w / 2;
         const cy = pinchView0.y + pinchView0.h / 2;
-        view.w = nw;
-        view.h = viewHeightForWidth(nw);
-        view.x = clamp(cx - view.w / 2, -cfg.padX, cfg.W0 + cfg.padX - view.w);
-        view.y = clamp(cy - view.h / 2, -cfg.padY, cfg.H0 + cfg.padY - view.h);
+        view=clampViewAround(cx,cy,nw);
         applyViewBox();
       }
     }, { passive: false });
@@ -3450,15 +3466,14 @@ container.appendChild(panel);
     canvas.addEventListener('wheel',e=>{
       e.preventDefault();
       const r=canvas.getBoundingClientRect();
-      const sc=r.width/view.w;
-      const mx=view.x+(e.clientX-r.left)/sc;
-      const my=view.y+(e.clientY-r.top)/sc;
+      const sc=getViewScale(r,view);
+      if(!(sc>0))return;
+      const point=clientPointToView(r,view,e.clientX,e.clientY);
       const nw=clamp(view.w*Math.exp(e.deltaY*.0014),activeMinViewWidth(),cfg.maxW);
-      const k=nw/view.w;
-      view.x=clamp(mx-(mx-view.x)*k,-cfg.padX,cfg.W0+cfg.padX-nw);
       const nh=viewHeightForWidth(nw);
-      view.y=clamp(my-(my-view.y)*k,-cfg.padY,cfg.H0+cfg.padY-nh);
-      view.w=nw;view.h=nh;
+      const fx=(point.x-view.x)/view.w,fy=(point.y-view.y)/view.h;
+      view={x:clampViewAxis(point.x-fx*nw,nw,cfg.W0,cfg.padX),
+        y:clampViewAxis(point.y-fy*nh,nh,cfg.H0,cfg.padY),w:nw,h:nh};
       applyViewBox();
       },{passive:false});
 
@@ -4060,7 +4075,7 @@ container.appendChild(panel);
     getPanelModel,getPanelSections,getStoryViewport,getStoryState,getPlaceOrder,auditStoryDefinitions,
     parseMapStateFromLocation,resolveInitialMapState,buildMapStateUrl,
     normalizeLayerTokens,getPlaceLayerMembership,getStageLayerMembership,getMapThemePalette,
-    getStageColor,clientPointToView,distanceKm,
+    getStageColor,getViewScale,clampViewAxis,clientPointToView,distanceKm,
     // v0.3 rendering
     createMap,
     version:'0.60.0',buildDate:'2026-09-15'
