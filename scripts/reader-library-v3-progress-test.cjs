@@ -14,6 +14,86 @@ const server=http.createServer((req,res)=>{
  }
  res.writeHead(200,{'Content-Type':'text/html'});res.end(html);
 });
+// Failure-only evidence for the existing native two-tab CAS contract.
+// Observe actual API results; never supply substitute storage values or locks.
+async function installProgressWitness(page,lockName){
+ await page.evaluate(({key,lockName})=>{
+   const trace=[],restoreSteps=[];
+   let sequence=0,requestId=0;
+   const storage=localStorage;
+   const emit=(type,detail={})=>{
+     if(trace.length>=160)trace.shift();
+     trace.push({sequence:++sequence,time:performance.timeOrigin+performance.now(),type,...detail});
+   };
+   const wrap=(owner,name,make)=>{
+     const descriptor=Object.getOwnPropertyDescriptor(owner,name);
+     if(!descriptor||typeof descriptor.value!=='function')throw new Error('unavailable '+name);
+     const replacement=make(descriptor.value);
+     Object.defineProperty(owner,name,{...descriptor,value:replacement});
+     restoreSteps.push(()=>{
+       if(Object.getOwnPropertyDescriptor(owner,name)?.value===replacement)Object.defineProperty(owner,name,descriptor);
+     });
+   };
+   const onStorage=event=>{
+     if(event.storageArea===storage&&(event.key===key||event.key===null))
+       emit('storage-event',{key:event.key,oldValue:event.oldValue,newValue:event.newValue});
+   };
+   const onCommit=event=>{
+     if(event.detail?.key===key)emit('library-committed');
+   };
+   const restore=()=>{
+     window.removeEventListener('storage',onStorage);
+     window.removeEventListener('gb:library-committed',onCommit);
+     for(const undo of restoreSteps.splice(0).reverse())undo();
+   };
+   window.__gbProgressWitness={trace,restore};
+   try{
+     wrap(Storage.prototype,'getItem',original=>function(...args){
+       const result=Reflect.apply(original,this,args);
+       if(this===storage&&args[0]===key)emit('read',{raw:result});
+       return result;
+     });
+     wrap(Storage.prototype,'setItem',original=>function(...args){
+       const result=Reflect.apply(original,this,args);
+       if(this===storage&&args[0]===key)emit('write',{raw:args[1]});
+       return result;
+     });
+     wrap(Object.getPrototypeOf(navigator.locks),'request',original=>function(...args){
+       const index=args.length-1,callback=args[index];
+       if(args[0]!==lockName||typeof callback!=='function')return Reflect.apply(original,this,args);
+       const id=++requestId;
+       emit('lock-request',{id});
+       args[index]=function(...callbackArgs){
+         emit('lock-enter',{id});
+         try{return Reflect.apply(callback,this,callbackArgs);}
+         finally{emit('lock-callback-return',{id});}
+       };
+       return Reflect.apply(original,this,args);
+     });
+     window.addEventListener('storage',onStorage);
+     window.addEventListener('gb:library-committed',onCommit);
+   }catch(error){restore();emit('witness-unavailable',{message:String(error)});}
+ },{key:'gb-library-reading-v1',lockName});
+}
+async function reportProgressWitness(ctx,base,page,cold,engine){
+ const key='gb-library-reading-v1';
+ const snapshots=await Promise.allSettled([page,cold].map(tab=>tab.evaluate(key=>({
+   trace:window.__gbProgressWitness?.trace,
+   raw:localStorage.getItem(key),
+   progressTrace:window.__progressTrace||[]
+ }),key)));
+ let fresh;
+ try{
+   const peer=await ctx.newPage();
+   try{
+     await peer.goto(base+'/articles/diagnostic-observer/',{waitUntil:'domcontentloaded',timeout:5000});
+     fresh=await peer.evaluate(key=>localStorage.getItem(key),key);
+   }finally{await peer.close();}
+ }catch(error){fresh={unavailable:String(error)};}
+ console.error('READER_PROGRESS_FOREIGN_CONFLICT_WITNESS '+JSON.stringify({
+   engine,writer:snapshots[0],scrolling:snapshots[1],fresh
+ }));
+}
 async function test(engine,driver,base){
  const browser=await driver.launch(), ctx=await browser.newContext({viewport:{width:390,height:844},serviceWorkers:'block'});
  await ctx.addInitScript(()=>localStorage.setItem('gb-highlights-v1',JSON.stringify([{id:'daily1',text:'Важная первая цитата',url:'/articles/a/',articleTitle:'А',savedAt:10},{id:'daily2',text:'Важная вторая цитата',url:'/articles/b/',articleTitle:'Б',savedAt:20}])));
@@ -291,31 +371,45 @@ async function test(engine,driver,base){
  // A same-state replacement must not be mistaken for our own successor.
  await waitForLocks(x=>![...x.held,...x.pending].some(l=>l.name===lockName));
  await cold.evaluate(()=>{window.__progressTrace=[];});
- const foreign={state:'reading',title:'Other tab',updatedAt:Date.now(),anchor:'second',ratio:0.25};
- await cold.evaluate(name=>new Promise(resolve=>{
-   navigator.locks.request(name,()=>new Promise(release=>{window.__releaseProgressLock=release;resolve();}));
- }),lockName);
+ // The witness is scoped to this existing failing scenario and never changes its assertions.
+ await Promise.all([page,cold].map(tab=>installProgressWitness(tab,lockName)));
  try{
-   await page.evaluate(record=>{
-     const key='gb-library-reading-v1';
-     window.__foreignProgressWrite=window.GBHighlights.mutateLibrary([key],stores=>({
-       changes:{[key]:{...stores[key],'/articles/cold-progress':record}}
-     }));
-   },foreign);
-   await waitForLocks(x=>x.pending.filter(l=>l.name===lockName).length===1);
-   await cold.evaluate(()=>window.scrollTo(0,1080));
-   await cold.waitForFunction(()=>window.__progressTrace.some(x=>x.type==='scroll'&&x.y===1080));
-   await waitForLocks(x=>x.pending.filter(l=>l.name===lockName).length===2);
-   await cold.evaluate(()=>window.scrollTo(0,1900));
-   await cold.waitForFunction(()=>window.__progressTrace.some(x=>x.type==='scroll'&&x.y===1900));
- }finally{await cold.evaluate(()=>window.__releaseProgressLock());}
- assert.equal((await page.evaluate(()=>window.__foreignProgressWrite)).ok,true);
- await waitForLocks(x=>![...x.held,...x.pending].some(l=>l.name===lockName));
- // Deliberately allow the newer scroll debounce to expire; no retry/write.
- await cold.waitForTimeout(1000);
- assert.deepEqual(await cold.evaluate(()=>JSON.parse(localStorage.getItem('gb-library-reading-v1'))['/articles/cold-progress']),foreign);
- assert.deepEqual((await cold.evaluate(()=>window.__progressTrace)).filter(x=>x.type==='commit'),[]);
- console.log('PASS '+engine+' foreign canonical same-state replacement is not overwritten by queued scrolls');
+  const foreign={state:'reading',title:'Other tab',updatedAt:Date.now(),anchor:'second',ratio:0.25};
+  await cold.evaluate(name=>new Promise(resolve=>{
+    navigator.locks.request(name,()=>new Promise(release=>{window.__releaseProgressLock=release;resolve();}));
+  }),lockName);
+  try{
+    await page.evaluate(record=>{
+      const key='gb-library-reading-v1';
+      window.__foreignProgressWrite=window.GBHighlights.mutateLibrary([key],stores=>({
+        changes:{[key]:{...stores[key],'/articles/cold-progress':record}}
+      }));
+    },foreign);
+    await waitForLocks(x=>x.pending.filter(l=>l.name===lockName).length===1);
+    await cold.evaluate(()=>window.scrollTo(0,1080));
+    await cold.waitForFunction(()=>window.__progressTrace.some(x=>x.type==='scroll'&&x.y===1080));
+    await waitForLocks(x=>x.pending.filter(l=>l.name===lockName).length===2);
+    await cold.evaluate(()=>window.scrollTo(0,1900));
+    await cold.waitForFunction(()=>window.__progressTrace.some(x=>x.type==='scroll'&&x.y===1900));
+  }finally{await cold.evaluate(()=>window.__releaseProgressLock());}
+  assert.equal((await page.evaluate(()=>window.__foreignProgressWrite)).ok,true);
+  await waitForLocks(x=>![...x.held,...x.pending].some(l=>l.name===lockName));
+  // Deliberately allow the newer scroll debounce to expire; no retry/write.
+  await cold.waitForTimeout(1000);
+  assert.deepEqual(await cold.evaluate(()=>JSON.parse(localStorage.getItem('gb-library-reading-v1'))['/articles/cold-progress']),foreign);
+  assert.deepEqual((await cold.evaluate(()=>window.__progressTrace)).filter(x=>x.type==='commit'),[]);
+  console.log('PASS '+engine+' foreign canonical same-state replacement is not overwritten by queued scrolls');
+ }catch(error){
+   try{await reportProgressWitness(ctx,base,page,cold,engine);}
+   catch(witnessError){console.error('Progress failure witness unavailable: '+String(witnessError));}
+   throw error;
+ }finally{
+   await Promise.allSettled([page,cold].map(tab=>tab.evaluate(()=>{
+     window.__gbProgressWitness?.restore();
+     delete window.__gbProgressWitness;
+   })));
+ }
+
 
  await cold.close();
  console.log('PASS '+engine+' cross-tab cold reading activation without presenter');
