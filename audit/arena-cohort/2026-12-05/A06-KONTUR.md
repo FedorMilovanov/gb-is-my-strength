@@ -380,3 +380,22 @@ A temporary GitHub Actions workflow ran the same cold direct/menu witness agains
 **Not performed:** native OS Save as PDF, foreground desktop Chrome, live production verification, Product patch, issue closure, merge or deploy.
 
 **Remaining blocker:** native OS dialog evidence requires an environment with a real desktop browser and print dialog. Until then #2349 stays on HOLD.
+
+### G7. Successor-main source readback — `3f8f9d9…`
+
+After the artifact run, `origin/main` advanced to `3f8f9d9d091c2ecb4b19b3f9bef77004a14c74bb` through PR #2438 (search/scripture destination work). A narrow source-equivalence readback was performed rather than repeating the broad audit:
+
+| File | Blob at `642b615…` | Blob at `3f8f9d9…` | Equal |
+|---|---|---|---|
+| `src/runtime/reader-export.css` | `8354dbdc4661b2e260741efe555fc9299d6d77fd` | same | yes |
+| `src/runtime/reader-actions.js` | `47aeb71366c6d240dea75d3c20a35b66acb48a0c` | same | yes |
+| `js/reader-state.js` | `10d65a267f867150bb7e03252009958db955f5f2` | same | yes |
+| `scripts/reader-mobile-print-lock-browser-contract.cjs` | `fbae82f35e904d991a07c927a32cb656052eb841` | same | yes |
+| `fonts/fonts.css` | `fbe3cde919b0901db72bf83c9fd4e56fabfd1515` | same | yes |
+| `data/route-profiles/articles-anatomiya-padeniya-pyat-stadiy.json` | `a22132842feb27645e8297dd6eb672c7c679f15c` | same | yes |
+| `src/content/articles/anatomiya-padeniya-pyat-stadiy.mdx` | `49ecc5d34b92eb11600dc22c230212f189b3382b` | same | yes |
+| `src/pages/articles/anatomiya-padeniya-pyat-stadiy/index.astro` | `41093b52e8192fcbedea30db4491aef663259707` | same | yes |
+
+The only shared-style delta relevant to the route is in `css/site.css`: `html:has(:target){scroll-behavior:auto}` inside `@media (prefers-reduced-motion: no-preference)`. The #2349 witness used `reducedMotion: 'reduce'`, so that branch was not active; no print rule, font face, route content, ReaderState or print owner changed.
+
+**Boundary:** this is a source-equivalence readback, not a new runtime/PDF witness for `3f8f9d9…`. The durable PDF artifact remains anchored to tested main `642b615…`. Native OS evidence remains HOLD.
