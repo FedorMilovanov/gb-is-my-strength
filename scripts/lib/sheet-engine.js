@@ -18,7 +18,9 @@
  */
 'use strict';
 
-const KM_PER_UNIT = { levant: 0.92, mediterranean: 1.354, urheimat: 0.854 };
+const { coordinateSpaces } = require('./atlas-coordinate-spaces');
+const KM_PER_UNIT = Object.freeze(Object.fromEntries(coordinateSpaces.families.map(family =>
+  [family, coordinateSpaces.forFamily(family).kmPerUnit])));
 const ROMAN = ['I', 'II', 'III', 'IV', 'V', 'VI', 'VII', 'VIII', 'IX', 'X'];
 const STAGE_TINT = ['#8a6a1f', '#a25d33', '#4a7a52', '#8f4a56', '#6b5a43', '#3f6a8a', '#7a5a8a', '#4a6a6a'];
 // ═══ E1: палитра территорий (уделы колен + царства), пастель по эталону 05/07.
@@ -489,6 +491,8 @@ function catmullRom(pts) {
 
 function renderSheet(route, opts) {
   const { family, baseSvg, slug } = opts;
+  const space = coordinateSpaces.forMap(slug || route.meta?.id);
+  if (family !== space.family) throw new Error(`Atlas sheet coordinate family mismatch: ${slug || route.meta?.id}`);
   const meta = route.meta || {};
   const places = route.places || [];
   const stages = route.stages || [];
@@ -710,17 +714,21 @@ function renderSheet(route, opts) {
     `<g class="mile" data-stage="${m.n}" data-x="${m.x}" data-y="${m.y}">` +
     `<text x="${(m.fix ? m.x : m.x - 6.5 * k).toFixed(1)}" y="${(m.fix ? m.y : m.g ? m.y + 10.5 * k : m.y - 5 * k).toFixed(1)}" text-anchor="${m.fix ? 'middle' : 'end'}" class="mile-t" font-size="${(10 * k).toFixed(2)}" style="fill:${STAGE_TINT[m.n % STAGE_TINT.length]}">${ROMAN[m.n] || m.n + 1}</text></g>`);
 
-  const km100 = 100 / KM_PER_UNIT[family];
-  const sbW = km100 * 2;
+  const km100 = space.kmPerUnit === null ? null : 100 / space.kmPerUnit;
+  const sbW = km100 === null ? 154 * k : km100 * 2;
   const sbX = x0 + W - sbW - 60 * k, sbY = y0 + H - 34 * k;
-  const furn = `
-  <g class="furn">
-    <rect x="${sbX - 14 * k}" y="${sbY - 22 * k}" width="${sbW + 28 * k}" height="${40 * k}" rx="${6 * k}" class="plate"/>
+  const scaleMarkup = km100 === null
+    ? `<rect x="${sbX - 14 * k}" y="${sbY - 22 * k}" width="${sbW + 28 * k}" height="${40 * k}" rx="${6 * k}" class="plate"/>
+      <text x="${sbX + sbW / 2}" y="${sbY + 1 * k}" class="sb-t" font-size="${11 * k}" text-anchor="middle">Масштаб условный</text>`
+    : `<rect x="${sbX - 14 * k}" y="${sbY - 22 * k}" width="${sbW + 28 * k}" height="${40 * k}" rx="${6 * k}" class="plate"/>
     <rect x="${sbX}" y="${sbY}" width="${km100}" height="${7 * k}" class="sb-d"/>
     <rect x="${sbX + km100}" y="${sbY}" width="${km100}" height="${7 * k}" class="sb-l"/>
     <text x="${sbX}" y="${sbY - 7 * k}" class="sb-t" font-size="${11 * k}">0</text>
     <text x="${sbX + km100}" y="${sbY - 7 * k}" class="sb-t" font-size="${11 * k}" text-anchor="middle">100</text>
-    <text x="${sbX + km100 * 2}" y="${sbY - 7 * k}" class="sb-t" font-size="${11 * k}" text-anchor="end">200 км</text>
+    <text x="${sbX + km100 * 2}" y="${sbY - 7 * k}" class="sb-t" font-size="${11 * k}" text-anchor="end">≈200 км</text>`;
+  const furn = `
+  <g class="furn">
+    <g class="scale-furniture" data-scale-status="${space.scaleStatus}">${scaleMarkup}</g>
     <g transform="translate(${x0 + W - 52 * k},${y0 + 56 * k})">
       <circle r="${30 * k}" class="plate"/>
       <g class="rose">
@@ -807,7 +815,7 @@ function renderSheet(route, opts) {
     (s.age || s.km ? `<i>${esc(String(s.age || s.km))}</i>` : '') + `</span></div>`).join('')}
   </div>` : '';
 
-  const svg = `<svg id="sheet-svg" viewBox="${x0.toFixed(1)} ${y0.toFixed(1)} ${W} ${H.toFixed(1)}" data-vb="${x0.toFixed(1)} ${y0.toFixed(1)} ${W} ${H.toFixed(1)}" data-km-per-unit="${KM_PER_UNIT[family]}" xmlns="http://www.w3.org/2000/svg" class="sheet" role="img" aria-label="${esc(meta.title || slug)} — лист Атласа">
+  const svg = `<svg id="sheet-svg" viewBox="${x0.toFixed(1)} ${y0.toFixed(1)} ${W} ${H.toFixed(1)}" data-vb="${x0.toFixed(1)} ${y0.toFixed(1)} ${W} ${H.toFixed(1)}" data-scale-status="${space.scaleStatus}"${space.kmPerUnit === null ? '' : ` data-km-per-unit="${space.kmPerUnit}"`} xmlns="http://www.w3.org/2000/svg" class="sheet" role="img" aria-label="${esc(meta.title || slug)} — лист Атласа">
 ${GEO_DEFS}
 <clipPath id="mapClip"><rect x="${(x0 + 8 * k).toFixed(1)}" y="${(y0 + 8 * k).toFixed(1)}" width="${(W - 16 * k).toFixed(1)}" height="${(H - 16 * k).toFixed(1)}"/></clipPath>
 <g class="geo" clip-path="url(#mapClip)">

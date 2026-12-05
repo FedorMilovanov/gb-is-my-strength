@@ -14,7 +14,9 @@
   let vb = vb0.slice();
   // Zoom-HUD: фурнитура листа (шкала/роза) растворяется на зуме, но масштаб и
   // направление должны оставаться доступными — компактная экранная шкала
-  const kmPerUnit = parseFloat(svg.getAttribute('data-km-per-unit')) || 1;
+  const scaleValue = Number(svg.getAttribute('data-km-per-unit'));
+  const kmPerUnit = svg.getAttribute('data-scale-status') === 'approximate'
+    && Number.isFinite(scaleValue) && scaleValue > 0 ? scaleValue : null;
   const hud = document.createElement('div');
   hud.className = 'zoom-hud';
   hud.innerHTML = '<span class="zh-north">С&thinsp;↑</span><span class="zh-bar"></span><span class="zh-km"></span>';
@@ -27,13 +29,20 @@
     const wrapR = hud.parentElement.getBoundingClientRect();
     const svgR = svg.getBoundingClientRect();
     hud.style.bottom = Math.max(14, Math.round(wrapR.bottom - svgR.bottom) + 14) + 'px';
+    const bar = hud.querySelector('.zh-bar');
+    const label = hud.querySelector('.zh-km');
+    bar.style.display = kmPerUnit === null ? 'none' : '';
+    if (kmPerUnit === null) {
+      label.textContent = 'Масштаб условный';
+      return;
+    }
     const pxPerUnit = svgR.width / vb[2];
     const pxPerKm = pxPerUnit / kmPerUnit;
     // подобрать «круглую» длину шкалы под ~60–140 px
     const steps = [500, 200, 100, 50, 25, 10, 5];
     let km = steps.find(s => s * pxPerKm <= 140) || 5;
     hud.querySelector('.zh-bar').style.width = Math.round(km * pxPerKm) + 'px';
-    hud.querySelector('.zh-km').textContent = km + ' км';
+    label.textContent = '≈' + km + ' км';
   };
   const apply = () => {
     svg.setAttribute('viewBox', vb.map(n => n.toFixed(1)).join(' '));
