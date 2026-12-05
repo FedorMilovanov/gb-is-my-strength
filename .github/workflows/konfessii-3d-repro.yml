@@ -48,6 +48,10 @@ jobs:
         working-directory: _build-tools/konfessii-baptizm/reconciled-app
         run: npm ci --no-audit --no-fund
 
+      - name: Audit exact nested app dependency tree
+        working-directory: _build-tools/konfessii-baptizm/reconciled-app
+        run: npm audit --audit-level=moderate
+
       - name: Build exact React/Vite singlefile
         working-directory: _build-tools/konfessii-baptizm/reconciled-app
         run: npm run build

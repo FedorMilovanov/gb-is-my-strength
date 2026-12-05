@@ -9,6 +9,8 @@ const { mergeObservedRecord, observeRoute } = require('./lib/editorial-metadata'
 const {
   validateRegistryV3,
   projectHtml,
+  projectVisibleDateline,
+  findImplicitDatelineSlots,
   projectRegistryToDist,
 } = require('./lib/editorial-metadata-v3');
 
@@ -130,6 +132,27 @@ function fixtureRegistry(record = fixtureRecord()) {
     sourceCommit: 'fixture',
     records: { [record.route]: record },
   };
+}
+
+// Explicit editorial meaning must win over the old presentational CSS class.
+const slotRecord = fixtureRecord();
+const publishedContainer = '<p class="article-updated" data-editorial-slot="published">Опубликовано: <time datetime="2026-05-01">1 мая 2026</time></p>';
+const modifiedContainer = '<p class="article-updated" data-editorial-slot="modified">Обновлено: <time datetime="2026-05-01">1 мая 2026</time></p>';
+const publishedOutput = publishedContainer.replace('datetime="2026-05-01"', 'datetime="' + slotRecord.editorialPublishedAt + '"');
+const modifiedOutput = modifiedContainer.replace('datetime="2026-05-01"', 'datetime="' + slotRecord.editorialModifiedAt + '"');
+assert.equal(projectVisibleDateline(publishedContainer, slotRecord), publishedOutput);
+assert.equal(projectVisibleDateline(modifiedContainer, slotRecord), modifiedOutput);
+assert.equal(projectVisibleDateline(publishedContainer + modifiedContainer, slotRecord), publishedOutput + modifiedOutput);
+assert.equal(projectVisibleDateline(modifiedContainer + publishedContainer, slotRecord), modifiedOutput + publishedOutput);
+assert.equal(projectVisibleDateline(publishedContainer, fixtureRecord({ editorialPublishedAt: null })), publishedContainer);
+const explicitByline = modifiedContainer.replace('class="article-updated"', 'class="article-byline"');
+assert.equal(projectVisibleDateline(explicitByline, slotRecord), modifiedOutput.replace('class="article-updated"', 'class="article-byline"'));
+assert.deepEqual(findImplicitDatelineSlots(explicitByline), []);
+assert.deepEqual(findImplicitDatelineSlots(publishedContainer), []);
+assert.ok(findImplicitDatelineSlots(publishedContainer.replace(' data-editorial-slot="published"', '')).length);
+for (let chapter = 1; chapter <= 5; chapter++) {
+  const source = fs.readFileSync(path.join(__dirname, '..', 'src/components/nagornaya/chast-' + chapter, 'NagornayaChast' + chapter + 'MainShell.astro'), 'utf8');
+  assert.match(source, /<p\b[^>]*data-editorial-slot="published"[^>]*>Опубликовано:\s*<time\b/, 'Nagornaya chapter ' + chapter + ' must declare the publication slot');
 }
 
 const now = Date.parse('2026-08-01T00:00:00.000Z');
