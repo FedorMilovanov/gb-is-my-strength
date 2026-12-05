@@ -2,6 +2,11 @@ name: A06 #2349 Cold Font Evidence
 
 on:
   workflow_dispatch:
+  push:
+    branches:
+      - arena/9959183f-gb-is-my-strength
+    paths:
+      - '.github/workflows/a06-2349-evidence.yml'
 
 permissions:
   contents: read
