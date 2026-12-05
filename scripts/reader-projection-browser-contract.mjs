@@ -327,6 +327,7 @@ async function runBridgeCase(browser, origin, checks) {
 async function runPrintPolicyCase(browser, origin, checks) {
   const cases = [
     { id: 'teen', route: '/articles/podrostok-za-kadrom-dvoynaya-zhizn/', selector: '.teen-correction-boundary', kind: 'include', warning: 'Это не линия экстренной помощи и не служба защиты.' },
+    { id: 'teen-bibliography', route: '/articles/podrostok-za-kadrom-dvoynaya-zhizn/', selector: '.sources-block', kind: 'include', warning: 'Источники и сверка' },
     { id: 'apostasy', route: '/articles/otstuplenie-chto-govorit-bibliya/', selector: '.apostasy-correction-boundary', kind: 'include', warning: 'Это не линия экстренной помощи и не пастырская консультация.' },
     { id: 'quiz', route: '/articles/diotrefy-nashego-vremeni/', selector: '#quiz.quiz-wrapper', kind: 'exclude' },
     { id: 'heart', route: '/articles/kak-hranit-serdce/', selector: 'figure.gbs2-hero.gbs2-noimg', kind: 'caption' },

@@ -41,7 +41,7 @@ The complete pre-split reference remains byte-preserved for provenance. Do not u
 | Home browser behavior | `docs/HOME-BROWSER-CONTRACT.md` plus current browser tests |
 | John Gill factual claims | `data/gill-verified-claims.json` + `npm run gill:claims:surface:audit` |
 | Maps | current route profile + current map source/registries/guards; dated architecture/design docs are intent/evidence only unless current authority explicitly delegates to them |
-| Genealogy / `/rodosloviye/` | current route profile + current `src/**` implementation + applicable guards; old design-before-code engine documents do not override the shipped implementation |
+| Genealogy / `/rodosloviye/` | [living development plan](docs/GENEALOGY-DEVELOPMENT.md) for continuation and backlog navigation; current route profile + current `src/**` implementation + applicable guards remain technical truth |
 | Reader state/preferences/runtime | current `src/**`/`js/**` ownership and applicable reader guards; do not infer ownership from an old global JS inventory |
 | **Grok Reader owner visual acceptance** | **`docs/GROK_V27_PRODUCT_RELEASE_GATE_2026-11-07.md` § Owner override**, plus linked AuditRepo V26 prototype and current owner acceptance. A successful deployed V27/CI is **not** visual signoff; require integrated collapsible rail, correctly placed Library and owner-reviewed before/after live screenshots |
 | Service worker / publication assets | current source + build/publication contracts and applicable guards |
@@ -125,6 +125,8 @@ Maps and genealogy contain valuable historical design documents, but design inte
 Use current route profiles, current map engine/source, current data registries and current guards for implementation truth. A dated map architecture/design document may provide owner intent or UX rationale only after its assumptions are checked against current `main`. Old version numbers, audit counts or statements about which map is “next” are snapshots, not current authority.
 
 ### Genealogy
+
+For continuation of the department, read [`docs/GENEALOGY-DEVELOPMENT.md`](docs/GENEALOGY-DEVELOPMENT.md) first; update its checkpoint only for meaningful scope or completion changes. It delegates to existing source owners and AuditRepo, not a second bug matrix.
 
 Use the shipped route profile and current implementation as technical truth. Older design-before-code documents may preserve owner UX/interaction intent, but they do not prohibit a framework/runtime that current production already owns. Never rewrite current implementation merely to make it match a superseded design assumption.
 
