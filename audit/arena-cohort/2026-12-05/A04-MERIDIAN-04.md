@@ -74,21 +74,49 @@ Continue the already-started A04 investigation of Product PRs #2443, #2444 and #
 
 - Parsed base `name-etymology.json`: 256 entries, 253 keyed records, three unkeyed entries, and 11 distinct duplicated keys. Parsed #2452 file: 240 entries, 240 keyed records, no duplicate keys, and three lexical records. These are data-shape counts, not proof that the research content is correct.
 - `Lazarus@Luk.16.20` was **not** classified as a confirmed identity error. Its note describes the raising of Lazarus in John 11 and separately says “also the poor Lazarus” from Luke 16:20. That wording can be a namesake/lexical comparison rather than a false assertion that both people are one person.
-- The affected records are in raw v2 research data. The genealogy development contract says raw/full corpus and experimental output are not runtime authority and generated projections must be rebuilt by canonical generators. Earlier runtime-boundary checks passed; this investigation does not establish that a user-facing production artifact exposes these specific notes.
+- The affected records are in raw v2 research data. This investigation now distinguishes source provenance, raw build output and the shipped publishable projection; details follow. No Product data or generated output was edited.
+
+### Owner-directed follow-up — primary provenance, runtime boundary, proposed patch
+
+Response to owner instruction on [PR #2461](https://github.com/FedorMilovanov/gb-is-my-strength/pull/2461#issuecomment-7444246254), dated 2026-12-05. No Product data or generated output was modified.
+
+#### Primary source and provenance
+
+- **Enoch research text:** the exact text first appears in `data/genealogy/v2/research/etymology/antediluvian.json` at the introducing commit [`4fe0b945…`](https://github.com/FedorMilovanov/gb-is-my-strength/commit/4fe0b94506f2606a7b2914e4f40f4e335bb971c7), lines 30–32 ([pinned file](https://github.com/FedorMilovanov/gb-is-my-strength/blob/4fe0b94506f2606a7b2914e4f40f4e335bb971c7/data/genealogy/v2/research/etymology/antediluvian.json#L30-L32)). The same commit added that text to `name-etymology.json` under `Enoch@Gen.4.17` and introduced the name-to-first-person importer. The research note cites Gen. 5:24 for Enoch being taken and Gen. 4:17 for the Cainite namesake. In the repository's RUSSYN translation, the exact context is: Gen. 4:17 — “И познал Каин жену свою; и она зачала и родила Еноха. И построил он город; и назвал город по имени сына своего: Енох”; Gen. 5:21–23 — Enoch is Jared's son, walks with God, and his days total 365 years; Gen. 5:24 — “И ходил Енох пред Богом; и не стало его, потому что Бог взял его.” Thus the 365-year figure comes from 5:23, and the taking comes from 5:24; both identify the Sethite-line person, not the Cainite person at the entry key.
+- **Deborah research text:** the exact text first appears in `research/etymology/judges-conquest.json` at introducing commit [`0469f87c…`](https://github.com/FedorMilovanov/gb-is-my-strength/commit/0469f87ca960ecefe6a989136b7ed5c25c7c13be), lines 21–23 ([pinned file](https://github.com/FedorMilovanov/gb-is-my-strength/blob/0469f87ca960ecefe6a989136b7ed5c25c7c13be/data/genealogy/v2/research/etymology/judges-conquest.json#L21-L23)). The same commit added the note to `name-etymology.json` under `Deborah@Gen.35.8`. The research text explicitly identifies the judge via Judg. 4:4 and names Rebekah's nurse from Gen. 35:8 as her namesake. RUSSYN Gen. 35:8 says “И умерла Девора, кормилица Ревеккина…”; Judg. 4:4 calls Deborah a prophetess and judge; Judg. 4:5 says Israelites came to her for judgment. The primary passages therefore corroborate that the note's biographical subject is the judge, not the nurse. “Единственная женщина-судья” is an editorial characterization, not a statement contained in Judg. 4:4 itself.
+- **Person-record source:** Product pins STEPBible/Tyndale House TIPNR at GitHub commit `b86d26cdb1f51729e73b5b4eb7f7ccadc5dfba39`; `config.mjs` records SHA-256 `1a3b7d7df5cfa1e96eefa07dec92900bea278370c6788fadb5d036f3223b637c` (CC BY 4.0). I fetched the pinned Git blob read-only, verified that hash, and did not add or redistribute the 8.6 MB source file. TIPNR itself has separate entries: `Enoch@Gen.4.17` is Cain's son ([line 7110](https://github.com/STEPBible/STEPBible-Data/blob/b86d26cdb1f51729e73b5b4eb7f7ccadc5dfba39/Proper%20Nouns/TIPNR%20-%20Translators%20Individualised%20Proper%20Names%20with%20all%20References%20-%20STEPBible.org%20CC%20BY.txt#L7110)); `Enoch@Gen.5.18` is Jared's son and father of Methuselah ([line 7118](https://github.com/STEPBible/STEPBible-Data/blob/b86d26cdb1f51729e73b5b4eb7f7ccadc5dfba39/Proper%20Nouns/TIPNR%20-%20Translators%20Individualised%20Proper%20Names%20with%20all%20References%20-%20STEPBible.org%20CC%20BY.txt#L7118)). TIPNR also has distinct Deborah records: nurse `Deborah@Gen.35.8` ([line 5469](https://github.com/STEPBible/STEPBible-Data/blob/b86d26cdb1f51729e73b5b4eb7f7ccadc5dfba39/Proper%20Nouns/TIPNR%20-%20Translators%20Individualised%20Proper%20Names%20with%20all%20References%20-%20STEPBible.org%20CC%20BY.txt#L5469)) and judge `Deborah@Jdg.4.4` ([line 5477](https://github.com/STEPBible/STEPBible-Data/blob/b86d26cdb1f51729e73b5b4eb7f7ccadc5dfba39/Proper%20Nouns/TIPNR%20-%20Translators%20Individualised%20Proper%20Names%20with%20all%20References%20-%20STEPBible.org%20CC%20BY.txt#L5477)). Importantly, the nurse's TIPNR record itself carries the contradictory label “Prophetess living at the time of the Patriarchs” while also saying she is only mentioned at Gen. 35:8; the judge's record is separately labeled as a judge and cites Judg. 4:4. `build.mjs:192` copies `rec.description` directly into generated `persons.json`. This is a distinct upstream-source content error, not caused by the etymology importer. No local edit to generated `persons.json` is proposed.
+
+#### Confirmed mechanism
+
+The historical importer at the two introducing commits builds `enToKey` by retaining the **first** person for each English name (`apply-etymology-research.mjs:36–47` at [#4fe0b945](https://github.com/FedorMilovanov/gb-is-my-strength/blob/4fe0b94506f2606a7b2914e4f40f4e335bb971c7/scripts/genealogy-build/apply-etymology-research.mjs#L36-L47), and the same resolver at [#0469f87c](https://github.com/FedorMilovanov/gb-is-my-strength/blob/0469f87ca960ecefe6a989136b7ed5c25c7c13be/scripts/genealogy-build/apply-etymology-research.mjs#L36-L50)). The exact historical `persons.json` blob at both commits was `bed2da9c833b9597e5509457839cbef1f741a3d2`; order is Cainite Enoch before Sethite Enoch, and nurse Deborah before judge Deborah. Replaying that first-match rule over the matching current person order yields `Enoch → Enoch@Gen.4.17` and `Deborah → Deborah@Gen.35.8`, exactly the wrong targets. The batches had only `en` names, no person-key field. This directly confirms the mechanism for the two wrong assignments. Separately, the TIPNR nurse-description error is copied verbatim by the parser.
+
+#### Current generated publishable/runtime projection
+
+- `src/pages/rodosloviye/index.astro:19–32` imports the publishable persons, relations and textual assertions; it does not import `name-etymology.json` or the experimental atlas HTML. The runtime-boundary contract passed on the inspected tree: `node scripts/genealogy-runtime-data-boundary.mjs` → `genealogy-runtime-data-boundary-ok`, 19 runtime files, mode `publishable-v2`, `rawV2References: 0`, `legacyRuntimeReferences: 0`.
+- Current `data/genealogy/v2/publishable/persons.json` contains 154 records. It contains `Enoch@Gen.5.18` but not `Enoch@Gen.4.17`; it contains neither Deborah key. Its schema has no etymology-note field. Neither exact Enoch nor Deborah note string is present in this projection.
+- The checked-in research/build artifact `data/genealogy/v2/build/atlas-interactive.html` **does** contain both note strings. `scripts/genealogy-build/build-atlas.mjs` generates it from raw etymology. A source search found references only in the generator and historical documentation, not in `src/`, `public/` or the `/rodosloviye/` route. The scoped runtime/projection paths were unchanged between the investigation anchor and `main@642b615…`. This establishes no path into the inspected shipped runtime projection; it does **not** prove the artifact is inaccessible through every possible hosting configuration, nor does it replace a live-site check.
+
+#### Proposed patch and negative witness — not applied
+
+- For the curated etymology records, move only the `Enoch` entry key from `Enoch@Gen.4.17` to `Enoch@Gen.5.18`, and `Deborah` from `Deborah@Gen.35.8` to `Deborah@Jdg.4.4`. These targets follow the note's explicit primary references and the distinct TIPNR records, not name similarity alone.
+- Make those two research batch identities deterministic on re-import: smallest fit to the existing #2444 design is add exact `KEY_OVERRIDES` for `Enoch → Enoch@Gen.5.18` and `Deborah → Deborah@Jdg.4.4`, validated against `personKeys`. Do not change #2444 partial-import/exit semantics without the separate owner decision. A more extensible alternative is explicit `personKey` fields in batch records plus resolver validation; that is a broader schema change.
+- Treat the TIPNR description correction as a separate upstream/source-owner decision. Do not hand-edit generated `persons.json`; the pinned STEPBible source currently contains the contradictory nurse description.
+- Negative witness criteria: use fixtures with both same-named people in the historical order; assert that the two research records resolve only to the keys cited by their biblical subject (`Enoch@Gen.5.18`, `Deborah@Jdg.4.4`) and never to the Cainite/nurse keys; assert an unknown explicit key is rejected; assert an unoverridden ambiguous name remains unmatched under #2444; after canonical regeneration assert the wrong keys have no person-specific notes and the corrected keys do. Separately retain the runtime-boundary and publishable-projection assertions. This is a proposed test contract, not a test run.
 
 ### Alternatives and repair boundary considered
 
-- Exact keys are necessary for avoiding first-name/first-match ambiguity, but changing the join algorithm alone cannot repair already misattributed prose.
-- Do not patch generated/build artifacts or treat a stricter resolver as an editorial review. Verify the primary source/curated owner for the Deborah description, correct the authoritative source record under its owner, regenerate through the canonical path, and add a negative witness connecting person key/first reference to person-specific statements.
-- For #2444, preserve fail-closed identity selection and add an explicit partial/failure contract rather than silently choosing a person.
-- No repair was made because the assignment was read-only investigation, and the authoritative upstream for the Deborah description was not established in this pass.
+- Exact keys are necessary for avoiding first-name/first-match ambiguity, but a key validator alone cannot certify note content. Here primary refs and source records establish the intended keys.
+- Correct the curated record and import identity mapping at their authoritative source; regenerate only through the canonical path. Do not patch generated atlas HTML or generated `persons.json`.
+- Do not change #2444's partial-import exit contract in this repair proposal.
+- The TIPNR description issue belongs to the pinned upstream source/owner decision; a local generated-file edit would be overwritten by the canonical build.
+- No source or generated-data fix has been applied. This task remains evidence plus a proposed repair boundary.
 
 ## C. Engineering and research quality
 
 - **Evidence type:** source/data inspection, local corpus text comparison, temporary-copy script replay, PR-diff and CI metadata inspection. No browser, live-site, or production artifact claim is made.
 - **Architecture:** raw v2 is research/build input, not by itself runtime authority. Exact-key joins protect identity selection but do not certify research prose. The safe remediation boundary is the authoritative source plus canonical regeneration and a focused negative test.
 - **Potential regressions/side effects of a future fix:** changing person keys or source notes can affect generated atlas/search projections; regenerated outputs must be checked for stable IDs, join completeness and unintended projection changes. Making all importer ambiguities fatal could alter batch automation and needs an explicit partial-import contract.
-- **Value/cost:** two confirmed attribution inconsistencies and one importer-completion risk. The minimum repair appears editorial/data-owner verification plus a targeted contract, but no size estimate is asserted without locating the upstream source and testing the complete generation path.
+- **Value/cost:** two confirmed research-note identity errors share a reproducible historical first-match mechanism; the separate Deborah person-description defect is in the pinned external TIPNR source. A bounded Product-side etymology correction is likely small (two exact keys plus two explicit overrides and a negative fixture); correcting the TIPNR description requires upstream/source-owner action or a separately approved local override design. No Product fix or size estimate is asserted.
 
 ## D. Verification evidence
 
@@ -96,9 +124,55 @@ Continue the already-started A04 investigation of Product PRs #2443, #2444 and #
 
 - `git diff --stat 132dcbbeae7bf5d3182d69a8594bd897cca673f6 origin/main -- data/genealogy/v2/name-etymology.json data/genealogy/v2/persons.json data/genealogy/v2/research/etymology scripts/genealogy-build/apply-etymology-research.mjs scripts/genealogy-build/lib/name-lexicon.mjs scripts/genealogy-build/build-atlas.mjs scripts/genealogy-build/build-graph.mjs` — no relevant-path diff reported between the evidence anchor and current `main` at preflight. This is a scoped freshness check, not a repository-wide audit.
 - `gh pr view <number> --json state,headRefOid,baseRefName,mergeStateStatus,statusCheckRollup` for #2443/#2444/#2452 — confirmed OPEN state, heads, `main` base and check conclusions below.
-- `git status --short --branch`, `git diff --check` — before report creation, Product branch was clean. Final report-only diff/commit must be rechecked at its own head before claiming delivery.
+- `git status --short --branch`, `git diff --check` — the PR-head checkout had only this report file modified; whitespace/error check passed. The runtime-boundary guard and read-only projection probe also passed/reproduced as detailed below. No Product file was modified. The report follow-up is a new commit on the existing PR branch; its own GitHub checks are not yet known.
 - RUSSYN inspection used the local JSON at `data/bible/public-domain-russyn.json`, references `GEN 4:17`, `GEN 5:24`, `GEN 35:8`, `JDG 4:4`, `LUK 16:20`, `JHN 11:43–44`. File metadata identifies RUSSYN from eBible.org dated 2022-11-25 and records archive SHA-256 `acd200046b4a4cb9bca8ca375544bc9d58ae10dc64f1862a2b7b73e225931a77`. This checks the local corpus text, not an independent critical-edition collation.
 - Temporary-copy PR replays and parsing produced the results in §B. The exact long `node` heredoc transcripts were not retained; no fabricated command string is claimed here. They did not write Product files.
+
+### Owner-directed follow-up evidence
+
+- **Pinned source retrieval and integrity:** `gh api repos/STEPBible/STEPBible-Data/git/trees/b86d26cdb1f51729e73b5b4eb7f7ccadc5dfba39?recursive=1` identified TIPNR blob `c4b14ec61438a14a410e3a89c52d3532d998447c`, 8,611,754 bytes. `gh api repos/STEPBible/STEPBible-Data/git/blobs/c4b14ec61438a14a410e3a89c52d3532d998447c --jq .content | base64 -d > /tmp/STEPBible-TIPNR-pinned.txt`; `sha256sum` returned `1a3b7d7df5cfa1e96eefa07dec92900bea278370c6788fadb5d036f3223b637c`, matching Product `config.mjs`. Read-only excerpt checks: `sed -n '5469p;5477p;7110p;7118p' /tmp/STEPBible-TIPNR-pinned.txt`. The source file remained outside the repository and was not committed.
+- **Historical batch/import provenance:** GitHub API file history and commit snapshots identify #4fe0b945 (antediluvian batch + initial importer + Enoch etymology entry) and #0469f87c (judges-conquest batch + Deborah etymology entry). In each historical importer, lines 36–37 build the first-name map; lines 45–50 consume that map. The exact historical `persons.json` blob at both commits is `bed2da9c833b9597e5509457839cbef1f741a3d2`.
+- **First-match replay:** exact reproduction command against current `persons.json` (and the identical historical person blob ordering):
+
+  ```bash
+  node --input-type=module - <<'NODE'
+  import fs from 'node:fs';
+  const persons = JSON.parse(fs.readFileSync('data/genealogy/v2/persons.json', 'utf8'));
+  const first = new Map();
+  for (const p of persons) if (p.en && p.key && !first.has(p.en)) first.set(p.en, p.key);
+  for (const name of ['Enoch', 'Deborah']) console.log(name, '=>', first.get(name));
+  NODE
+  ```
+
+  Output: `Enoch => Enoch@Gen.4.17`; `Deborah => Deborah@Gen.35.8`. This reproduces why the name-only batch targets landed on the Cainite/nurse records.
+- **Publishable/runtime check:** `node scripts/genealogy-runtime-data-boundary.mjs` returned `genealogy-runtime-data-boundary-ok`, `runtimeFiles: 19`, `mode: publishable-v2`, `rawV2References: 0`, `legacyRuntimeReferences: 0`. At this inspected source tree, the route imports only publishable persons, relations and textual assertions (`src/pages/rodosloviye/index.astro:19–32`).
+- **Projection/artifact check:** exact read-only Node probe:
+
+  ```bash
+  node --input-type=module - <<'NODE'
+  import fs from 'node:fs';
+  const pub = JSON.parse(fs.readFileSync('data/genealogy/v2/publishable/persons.json', 'utf8'));
+  const raw = JSON.parse(fs.readFileSync('data/genealogy/v2/name-etymology.json', 'utf8'));
+  const atlas = fs.readFileSync('data/genealogy/v2/build/atlas-interactive.html', 'utf8');
+  const records = [
+    ['Enoch', 'Enoch@Gen.4.17', 'Enoch@Gen.5.18'],
+    ['Deborah', 'Deborah@Gen.35.8', 'Deborah@Jdg.4.4'],
+  ];
+  for (const [name, wrongKey, intendedKey] of records) {
+    const entry = raw.entries.find(item => item.key === wrongKey);
+    console.log(name, {
+      wrongKeyInPublishable: pub.some(person => person.key === wrongKey),
+      intendedKeyInPublishable: pub.some(person => person.key === intendedKey),
+      exactNoteInPublishable: !!entry && JSON.stringify(pub).includes(entry.note),
+      exactNoteInAtlas: !!entry && atlas.includes(entry.note),
+    });
+  }
+  console.log('publishable persons', pub.length);
+  NODE
+  ```
+
+  Output: Enoch wrong key absent, intended key present; Deborah wrong and intended keys both absent; neither exact note occurs in publishable persons; both exact note strings occur in tracked atlas HTML; publishable persons = 154. A source search for the atlas output/raw etymology in `src`, `public` and `rodosloviye` returned no hits; only the build script and historical documentation refer to the atlas output. No dist/live route test was run.
+- **Freshness scope:** a path-scoped `git diff --stat 132dcbbeae7bf5d3182d69a8594bd897cca673f6 origin/main -- scripts/genealogy-runtime-data-boundary.mjs src/pages/rodosloviye/index.astro src/components/genealogy src/components/rodosloviye data/genealogy/v2/publishable data/genealogy/v2/build/atlas-interactive.html` returned no changed paths at `main@642b615fe0de2976af3238c75151c97799fd4426`. This makes the source/runtime observations applicable to those paths on that main snapshot, not to a live deployment.
 
 ### GitHub workflows / checks on exact PR heads
 
@@ -124,23 +198,23 @@ Other listed checks on these heads were successful unless explicitly marked SKIP
 
 ### Report-only PR #2461
 
-- Initial report commit tested: `c6b98455af17a8313d83044ce83a2c004f4d713e`.
-- At first check, `gitleaks`, Shared Files Guard `guard`, and source metadata validation were **QUEUED**; Canonical headline autofix was **SKIPPED**. Exact run: [47558319825](https://github.com/FedorMilovanov/gb-is-my-strength/actions/runs/47558319825), [47558319797](https://github.com/FedorMilovanov/gb-is-my-strength/actions/runs/47558319797), [47558319908](https://github.com/FedorMilovanov/gb-is-my-strength/actions/runs/47558319908).
-- This was before the report was updated with its PR URL. These results do **not** validate the final report commit. Final status must be read from PR #2461 at its then-current head; no PASS is claimed here.
+- First report commit `c6b98455af17a8313d83044ce83a2c004f4d713e` checks were cancelled when the PR-link update superseded that head; these are not final-head evidence.
+- Report commit `1243f3834fc2e74b90187b5ed37c825f5f962ed5`: Secret scanning — **PASS** ([run 47558351538](https://github.com/FedorMilovanov/gb-is-my-strength/actions/runs/47558351538)); Shared Files Guard — **PASS** ([run 47558351551](https://github.com/FedorMilovanov/gb-is-my-strength/actions/runs/47558351551)); Validate source metadata — **PASS** ([run 47558351542](https://github.com/FedorMilovanov/gb-is-my-strength/actions/runs/47558351542)); Canonical headline autofix — **SKIPPED** (same metadata run). This evidence applies to SHA `1243f38…` only, not to the owner-directed follow-up commit now being prepared.
 
 ## E. Remaining work
 
-- **Confirmed blockers:** none to publication of this evidence report, subject to successful push and draft PR creation. The current branch was behind current `main` at preflight; no rebase or branch rewrite is authorized here. If the report PR is blocked by branch policy, report the exact error rather than use another branch/repository.
-- **Unresolved hypotheses:** primary provenance/owner of the incorrect `Deborah@Gen.35.8` description; whether any published generated artifact exposes either note; whether other ambiguous names have similar semantic attribution errors.
-- **Missing evidence:** exact full CLI transcripts for the earlier temporary Node replays; independent lexicon/source review; fresh build of a corrected source (none was changed); root cause of the PR-event guard failures.
-- **Dependencies:** owner/editorial decision for source correction; maintainer decision on #2444 partial-import exit/status semantics.
-- **Completion conditions for product repair:** establish authoritative input, correct only that source, regenerate canonical outputs, add a negative person-key/content consistency witness, run applicable exact-head contracts, and reassess runtime/publishable boundary. No such repair is part of this lane.
+- **Confirmed blockers:** none to continuing the evidence report. The draft PR is on the Arena-provided branch and remains behind current `main`; no branch rewrite, merge or deployment is authorized here.
+- **Resolved provenance:** both person-note texts trace to the in-repository research batches and their introducing commits; the first-match importer plus historical person order explains the wrong keys. The TIPNR record is the direct source of the separate Deborah nurse-description error.
+- **Unresolved:** whether STEPBible will correct the pinned TIPNR record, or whether the Product owner wants a locally governed description override; whether any non-`/rodosloviye` serving path exposes the tracked build artifact; whether other same-name notes have similar semantic errors.
+- **Missing evidence:** live-site/dist inspection; editorial/lexicon review beyond direct verse and pinned TIPNR evidence; historical full importer replay transcript (historical algorithm/order were separately reproduced); root cause of the PR-event guard failures for #2443/#2444.
+- **Dependencies:** owner decision on any Product data/source correction; upstream source maintainer for TIPNR descriptor repair; maintainers retain the separate #2444 partial-import status contract.
+- **Completion conditions for a Product fix:** owner approves the proposed source/key repair; exact batch identity mapping and negative fixture are implemented without changing partial-import semantics; canonical regeneration and exact-head data/runtime checks pass. No Product repair is part of this report-only follow-up.
 
 ## F. Self-assessment
 
-- **Independently completed:** bounded comparison of the three assigned PRs; identification of Enoch and Deborah note/person mismatches; narrowing of the Lazarus hypothesis; analysis of #2444 partial-import result semantics; this evidence report.
-- **Independently verified:** exact Product source/data at `132dcbbe…`; relevant-path freshness to `main@642b615…`; PR heads and visible GitHub check conclusions; local verse text; temporary-copy behavior at #2444/#2452 heads.
-- **Self-verified:** the source/key comparisons and data-shape counts are direct script/source observations, not independent editorial or linguistic certification.
-- **Proposed only:** upstream corrections, content validation and importer partial/failure contract.
-- **Performed by others:** PR implementations and PR-head CI were authored/run by repository owners/maintainers; they are evidence inputs, not my work.
-- **Not claimed:** Product fix, production exposure, independent scholarly validation, or a green check on this report PR before its own exact-head CI completes.
+- **Independently completed:** bounded comparison of the three assigned PRs; traced both misattributed notes to their originating research-batch commits; verified the historical first-match importer and person ordering; retrieved and SHA-verified the pinned TIPNR source; checked exact scripture contexts and the publishable/runtime boundary; prepared the proposed patch/test criteria.
+- **Independently verified:** source anchor `132dcbbe…`; relevant source/projection freshness against `main@642b615…`; exact PR heads and visible checks; TIPNR blob SHA-256; scripture text; runtime-boundary PASS; absence of the note strings from the publishable persons projection and presence in the tracked atlas build artifact.
+- **Self-verified:** code/data provenance, static runtime-source boundary and exact string/key comparisons. The TIPNR record itself was independently fetched from its pinned Git blob and hash-checked; theological/lexical interpretation was not independently peer-reviewed.
+- **Proposed only:** re-key two curated entries, add exact import overrides and a negative witness; pursue the separate upstream TIPNR description correction through its owner. No such changes were made.
+- **Performed by others:** the original research batches/importer, the existing PR implementations, and their CI runs were authored/run by others; they are evidence inputs, not my work.
+- **Not claimed:** Product fix, live/production exposure, independent scholarly validation, or a green check on any report head newer than the exact SHA shown by its CI results.
