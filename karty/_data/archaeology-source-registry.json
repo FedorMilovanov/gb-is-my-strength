@@ -65,7 +65,7 @@
         "ur",
         "harran"
       ],
-      "note": "Interpretive chronology layer; not an excavation report.",
+      "note": "Interpretive YEC chronology paper by Matt McClellan (ARJ 5:141–150); argues for an Early Dynastic / pre-Sargonic placement (Egypt 2nd–6th Dyn., Ebla Palace G), rejects Ur III / Middle Kingdom alignment, and does not discuss Urfa, Woolley's Ur excavations, or Acts 7:2. Not an excavation report.",
       "accessedAt": "2026-07-24"
     },
     {
@@ -1829,7 +1829,7 @@
       "map": "avraam",
       "places": [],
       "status": "project-interpretation",
-      "statement": "В проекте жизнь Авраама датируется приблизительно 2166 годом до Р. Х. по традиционной хронологии Ашера (младоземельный подход). При описании находок сохраняются общепринятые археологические обозначения периодов.",
+      "statement": "В проекте рождение Авраама датируется приблизительно 2166 годом до Р. Х. по принятой в Атласе консервативной модели раннего Исхода (Исход ~1446 г. до н. э. по 3 Цар 6:1 и масоретское чтение 430 лет пребывания в Египте по Исх 12:40), а не по хронологии Дж. Ашшера (Annals of the World, 1650/1658; § 64 по изд. Pierce, 2003: рождение Аврама ~1996 г. до н. э., Исход ~1491 г. до н. э., 430 лет в Ханаане и Египте). При описании находок сохраняются общепринятые археологические обозначения периодов.",
       "evidenceSources": [],
       "interpretationSources": [
         "arj-abraham-chronology",
@@ -1837,7 +1837,7 @@
         "creation-chronogenealogies",
         "icr-biblical-age"
       ],
-      "limitations": "Эта дата отражает принятую проектом богословско-хронологическую модель; раскопки не установили абсолютной даты жизни Авраама."
+      "limitations": "Эта дата отражает принятую проектом богословско-хронологическую модель (в Синодальном переводе, LXX и СП Исх 12:40 включает пребывание в Ханаане и Египте, что при Исходе 1446 г. даёт ~1951 г. до н. э., а при Исходе Ашшера 1491 г. — ~1996 г. до н. э.); раскопки не установили абсолютной даты жизни Авраама."
     },
     {
       "id": "babylonian-exile-context",
