@@ -896,6 +896,9 @@ const MapEngine = (function() {
 .me-zoom{position:absolute;top:50%;right:8px;transform:translateY(-50%);z-index:10;display:flex;flex-direction:column;gap:4px}
 .me-zoom-btn{width:44px;height:44px;min-width:44px;min-height:44px;border-radius:8px;border:1px solid rgba(255,255,255,.1);background:rgba(0,0,0,.6);color:#9aa2ae;font-size:16px;cursor:pointer;display:flex;align-items:center;justify-content:center;backdrop-filter:blur(8px);transition:all .15s;font-family:inherit;line-height:1;user-select:none;-webkit-user-select:none}.me-zoom-btn:active{background:rgba(232,200,121,.2);border-color:rgba(232,200,121,.5);color:#e8c879;transform:scale(.92)}
 .me-zoom-btn:hover{color:#e8c879;border-color:rgba(232,200,121,.4);background:rgba(0,0,0,.8)}
+.me-scale{right:60px;bottom:22px}
+.me-scale #me-scale-label{color:var(--me-muted,#9aa2ae)!important}
+.me-map[data-map-theme="light"] #me-scale-line{background:rgba(72,51,27,.56)!important}
 
 /* Tour */
 .me-tour-progress{position:absolute;top:0;left:0;right:0;height:2px;z-index:30;display:none}
@@ -1025,6 +1028,10 @@ const MapEngine = (function() {
   .me-search:focus{right:112px;width:calc(100% - 128px);max-width:none;background:var(--me-control-bg,rgba(0,0,0,.82));z-index:18}
   .me-theme-btn{top:8px;right:60px}
   .me-share-btn{top:8px;right:8px}
+  /* Mobile footer: keep the centre of the route free of the four-button
+     rail. Separate the zoom targets from the responsive distance legend. */
+  .me-zoom{top:auto;bottom:8px;left:8px;right:auto;transform:none;flex-direction:row}
+  .me-scale{right:8px;bottom:22px;max-width:calc(100% - 212px)}
   .me-layers{bottom:64px;right:8px;max-width:min(210px,calc(100% - 16px));opacity:.96}
   .me-layers__name{white-space:normal;line-height:1.15}
   .me-layers--expanded{max-height:calc(100% - 136px);overflow:auto}
@@ -1150,6 +1157,13 @@ span.map-arch-source__link{color:var(--me-text,#e9e4d6)}
 .me-map .me-story-chip,.me-map .me-back,.me-map .me-search,.me-map .me-theme-btn,.me-map .me-share-btn,.me-map .me-zoom,.me-map .me-layers,.me-map .me-legend{background:var(--me-control-bg,rgba(0,0,0,.55));border-color:var(--me-border,rgba(255,255,255,.12));color:var(--me-muted,#9aa2ae)}
 
 
+/* Cartographic text is a separate semantic layer: unstyled SVG text
+   defaults to black, which is not an acceptable dark-map palette. */
+.me-map[data-map-theme="dark"] #me-base-geo .region-label{fill:#c6b797!important;opacity:.82}
+.me-map[data-map-theme="dark"] #me-base-geo .sea-label{fill:#9ac2d7!important;opacity:.86}
+.me-map[data-map-theme="dark"] #me-base-geo .region-he{fill:#b2a689!important;opacity:.70}
+.me-map[data-map-theme="dark"] #me-base-geo .lbl-overview.region-label,
+.me-map[data-map-theme="dark"] #me-base-geo .lbl-overview.sea-label{opacity:.94}
 /* Premium cartographic light palette: independent land, water, labels and chrome. */
 .me-map[data-map-theme="light"] .me-canvas svg{filter:var(--me-svg-filter)}
 .me-map[data-map-theme="light"] #me-base-geo [fill="url(#landG)"]{fill:#d7c29d!important}
@@ -1747,7 +1761,8 @@ header.appendChild(shareBtn);
 
     // Scale bar
     const scaleBar2 = document.createElement('div');
-    scaleBar2.style.cssText = 'position:absolute;bottom:22px;right:60px;z-index:10;display:flex;align-items:center;gap:6px;pointer-events:none';
+    scaleBar2.className = 'me-scale';
+    scaleBar2.style.cssText = 'position:absolute;z-index:10;display:flex;align-items:center;gap:6px;pointer-events:none';
     scaleBar2.innerHTML = '<div id="me-scale-line" style="height:4px;background:rgba(255,255,255,.3);border-radius:2px;transition:width .3s ease;min-width:40px"></div><span id="me-scale-label" style="font-size:9px;color:rgba(255,255,255,.4);white-space:nowrap"></span>';
     container.appendChild(scaleBar2);
     function updateScaleBar() {
@@ -1755,14 +1770,18 @@ header.appendChild(shareBtn);
       const renderedWidth = canvas.getBoundingClientRect().width;
       if (!(renderedWidth > 0 && view.w > 0)) return;
       const screenPxPerKm = (renderedWidth / view.w) * pxPerKm;
+      // The footer reserves its own width; fit the distance bar rather
+      // than letting a long scale cover a touch target.
+      const cssMax = parseFloat(getComputedStyle(scaleBar2).maxWidth);
+      const maxBarPx = Math.max(40, Math.min(180, Number.isFinite(cssMax) ? cssMax - 54 : 180));
       let km = 200;
-      while (km * screenPxPerKm > 180 && km > 3) { km /= 2; }
-      while (km * screenPxPerKm < 40 && km < 3200) { km *= 2; }
+      while (km * screenPxPerKm > maxBarPx && km > 0.1) { km /= 2; }
+      while (km * screenPxPerKm < 40 && km < 3200 && km * screenPxPerKm * 2 <= maxBarPx) { km *= 2; }
       const barW = Math.round(km * screenPxPerKm);
       const lineEl = document.getElementById('me-scale-line');
       const labelEl = document.getElementById('me-scale-label');
       if (lineEl) lineEl.style.width = barW + 'px';
-      if (labelEl) labelEl.textContent = km + ' km';
+      if (labelEl) labelEl.textContent = Number(km.toFixed(2)) + ' km';
     }
     if (typeof ResizeObserver === 'function') {
       scaleResizeObserver = new ResizeObserver(() => applyViewBox());
