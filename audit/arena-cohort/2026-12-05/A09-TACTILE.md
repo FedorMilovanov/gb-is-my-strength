@@ -9,10 +9,10 @@
 | Assigned specialization | End-to-end UX, WCAG 2.0/2.1/2.2 A/AA accessibility, mobile reflow, theme contrast (Light / Dark / Sepia), keyboard focus & screen-reader semantics, touch-target sizing, and cold browser performance across production-like built surfaces. |
 | Actual repository | `FedorMilovanov/gb-is-my-strength` (`https://github.com/FedorMilovanov/gb-is-my-strength`) — the only repository written to. |
 | Actual branch | `arena/42638379-gb-is-my-strength` (working branch assigned by Arena session; never switched, rebased, or force-pushed). |
-| PR number and URL | Pending initial push / Draft PR creation (will be updated in PR head commit). |
+| PR number and URL | **#2465 (Draft)** — https://github.com/FedorMilovanov/gb-is-my-strength/pull/2465 |
 | Base SHA | `132dcbbeae7bf5d3182d69a8594bd897cca673f6` (`main` at session start; `origin/main` later advanced to `642b615fe0de2976af3238c75151c97799fd4426` via `#2455`, checked for overlap and disjoint). |
 | Implementation commit SHA | `ebc9c16dc23a2e4cfcc754fc840207bbd80768d0` |
-| Final head SHA | See PR head on `arena/42638379-gb-is-my-strength` (`git rev-parse HEAD` after report commit). |
+| Report commit SHAs | `c1fa6ef` (initial report) + current PR head at https://github.com/FedorMilovanov/gb-is-my-strength/pull/2465/commits |
 | Own work vs others | **100% own work.** No edits to adjacent open PRs or `AuditRepo` (only read-only pre-flight inspection of `AuditRepo` `6f6dc1c1` and GB open PRs `#2402`–`#2459`). |
 
 ---
@@ -34,7 +34,7 @@ Audited the production-like `dist/` build (118 HTML pages + 104-page Pagefind in
 |---|---|---|
 | `src/pages/app/index.astro` | Added `.app-section h2` to the `@media (max-width: 720px)` `font-size: clamp(27px, 8vw, 34px)` rule alongside `.app-bridge h2`, eliminating `+7px` horizontal overflow of `#how-title` at `320px`. | `ebc9c16dc23a2e4cfcc754fc840207bbd80768d0` |
 | `scripts/bible-app-browser-contract.mjs` | Tightened `layout:no-horizontal-overflow` threshold from `facts.overflow <= 8` to `facts.overflow <= 1` so genuine `320px` reflow failures fail closed instead of passing silently. | `ebc9c16dc23a2e4cfcc754fc840207bbd80768d0` |
-| `audit/arena-cohort/2026-12-05/A09-TACTILE.md` | Persistent cohort audit and delivery report. | Pending report commit |
+| `audit/arena-cohort/2026-12-05/A09-TACTILE.md` | Persistent cohort audit and delivery report. | `c1fa6ef` + PR #2465 head |
 
 ### Deliberately left unchanged and why
 Per `AGENTS.md` §4.1 (*«Не смешивай независимые кластеры в один «починим все баги» PR»*) and §7 (*Protected paths*), the remaining 9 confirmed findings (`OBS-TACTILE-01`–`07`, `09`–`10`) were documented with root causes and source references rather than bundled into this PR:
@@ -140,7 +140,7 @@ Per `AGENTS.md` §4.1 (*«Не смешивай независимые клас�
 | Inline Playwright + `axe-core` check on `/app/` (`320×760`, `390×844`, `1440×900`, external requests aborted) | `ebc9c16` | N/A (local) | **PASS** | Proves `scrollW === clientW` (`320`, `390`, `1440`), uniform heading sizes (`27px` / `31.2px` / `60px`), and `0` `axe` WCAG 2.0/2.1/2.2 A/AA violations on `/app/`. |
 | `node scripts/cache-bust.js` & `npm run control-plane:audit` | `ebc9c16` | N/A (local) | **PASS** | `cache-bust` read-only (`12/12` checks, `0` drift); control-plane (`86` workflows, `158` scripts, `18` governance docs) PASS. |
 | `npm run workflows:check` | `ebc9c16` | N/A (local) | **PARTIAL / ENV-MISMATCH** | `check-workflows.js`, `ci-browser-print-stability`, and `github-actions-global-pin` (`304` pins) **PASS**; `node-toolchain-pin-contract-test.mjs` failed only because sandbox `/usr/local/bin/npm` is `10.9.8` vs pinned `10.9.9` (`node` itself was `v22.23.4`). |
-| GitHub Actions PR workflows (`Bible App Deep Browser Contract` Chromium+WebKit, `Shared Files Guard`, `Deploy Candidate Contract`, `Secret scanning`, `Metadata & IndexNow Readiness`) | Final PR head | Pending PR creation (will be checked & recorded after push/PR) | **IN_PROGRESS / PENDING** | Required for independent WebKit verification and exact-head CI confirmation. |
+| GitHub Actions PR workflows (`Bible App Deep Browser Contract` Chromium+WebKit, `Shared Files Guard`, `Deploy Candidate Contract`, `Secret scanning`, `Metadata & IndexNow Readiness`) | PR #2465 head | https://github.com/FedorMilovanov/gb-is-my-strength/pull/2465/checks | **IN_PROGRESS** | Triggered on PR #2465; required for independent WebKit verification and exact-head CI confirmation. |
 
 ---
 
