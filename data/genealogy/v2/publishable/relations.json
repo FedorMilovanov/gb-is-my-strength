@@ -847,12 +847,17 @@
       "field": "children"
     },
     "evidence": {
-      "provenanceClass": "curated-source-derived",
-      "assertion": "source-derived",
-      "directScripture": null,
-      "refsStatus": "relation-level-review-pending",
-      "refs": []
-    }
+      "provenanceClass": "direct-scripture-qualified",
+      "refsStatus": "editorially-reviewed",
+      "assertion": "explicit-qualified-textual",
+      "confidence": "certain",
+      "directScripture": true,
+      "editorialPosition": "text",
+      "refs": [
+        "Быт 4:1–2"
+      ]
+    },
+    "note": "Продолжение рассказа о Еве: она родила Авеля, брата Каина."
   },
   {
     "kind": "parent",
@@ -865,12 +870,17 @@
       "field": "children"
     },
     "evidence": {
-      "provenanceClass": "curated-source-derived",
-      "assertion": "source-derived",
-      "directScripture": null,
-      "refsStatus": "relation-level-review-pending",
-      "refs": []
-    }
+      "provenanceClass": "direct-scripture-qualified",
+      "refsStatus": "editorially-reviewed",
+      "assertion": "explicit-qualified-textual",
+      "confidence": "certain",
+      "directScripture": true,
+      "editorialPosition": "text",
+      "refs": [
+        "Быт 4:1"
+      ]
+    },
+    "note": "Ева зачала и родила Каина."
   },
   {
     "kind": "parent",
@@ -883,12 +893,17 @@
       "field": "children"
     },
     "evidence": {
-      "provenanceClass": "curated-source-derived",
-      "assertion": "source-derived",
-      "directScripture": null,
-      "refsStatus": "relation-level-review-pending",
-      "refs": []
-    }
+      "provenanceClass": "direct-scripture-qualified",
+      "refsStatus": "editorially-reviewed",
+      "assertion": "explicit-qualified-textual",
+      "confidence": "certain",
+      "directScripture": true,
+      "editorialPosition": "text",
+      "refs": [
+        "Быт 4:25"
+      ]
+    },
+    "note": "Жена Адама родила Сифа; речь идёт о Еве, названной в начале главы."
   },
   {
     "kind": "parent",
@@ -2005,12 +2020,17 @@
       "field": "children"
     },
     "evidence": {
-      "provenanceClass": "curated-source-derived",
-      "assertion": "source-derived",
-      "directScripture": null,
-      "refsStatus": "relation-level-review-pending",
-      "refs": []
-    }
+      "provenanceClass": "direct-scripture-qualified",
+      "refsStatus": "editorially-reviewed",
+      "assertion": "explicit-qualified-textual",
+      "confidence": "certain",
+      "directScripture": true,
+      "editorialPosition": "text",
+      "refs": [
+        "Быт 30:17–18"
+      ]
+    },
+    "note": "Лия родила Иакову пятого сына и назвала его Иссахаром."
   },
   {
     "kind": "parent",
@@ -2041,12 +2061,17 @@
       "field": "children"
     },
     "evidence": {
-      "provenanceClass": "curated-source-derived",
-      "assertion": "source-derived",
-      "directScripture": null,
-      "refsStatus": "relation-level-review-pending",
-      "refs": []
-    }
+      "provenanceClass": "direct-scripture-qualified",
+      "refsStatus": "editorially-reviewed",
+      "assertion": "explicit-qualified-textual",
+      "confidence": "certain",
+      "directScripture": true,
+      "editorialPosition": "text",
+      "refs": [
+        "Быт 29:31–34"
+      ]
+    },
+    "note": "Лия родила третьего сына и назвала его Левием."
   },
   {
     "kind": "parent",
@@ -2059,12 +2084,17 @@
       "field": "children"
     },
     "evidence": {
-      "provenanceClass": "curated-source-derived",
-      "assertion": "source-derived",
-      "directScripture": null,
-      "refsStatus": "relation-level-review-pending",
-      "refs": []
-    }
+      "provenanceClass": "direct-scripture-qualified",
+      "refsStatus": "editorially-reviewed",
+      "assertion": "explicit-qualified-textual",
+      "confidence": "certain",
+      "directScripture": true,
+      "editorialPosition": "text",
+      "refs": [
+        "Быт 29:31–32"
+      ]
+    },
+    "note": "Лия зачала и родила Рувима."
   },
   {
     "kind": "parent",
@@ -2077,12 +2107,17 @@
       "field": "children"
     },
     "evidence": {
-      "provenanceClass": "curated-source-derived",
-      "assertion": "source-derived",
-      "directScripture": null,
-      "refsStatus": "relation-level-review-pending",
-      "refs": []
-    }
+      "provenanceClass": "direct-scripture-qualified",
+      "refsStatus": "editorially-reviewed",
+      "assertion": "explicit-qualified-textual",
+      "confidence": "certain",
+      "directScripture": true,
+      "editorialPosition": "text",
+      "refs": [
+        "Быт 29:31–33"
+      ]
+    },
+    "note": "Продолжение рассказа о Лии: она родила Симеона."
   },
   {
     "kind": "parent",
@@ -2095,12 +2130,17 @@
       "field": "children"
     },
     "evidence": {
-      "provenanceClass": "curated-source-derived",
-      "assertion": "source-derived",
-      "directScripture": null,
-      "refsStatus": "relation-level-review-pending",
-      "refs": []
-    }
+      "provenanceClass": "direct-scripture-qualified",
+      "refsStatus": "editorially-reviewed",
+      "assertion": "explicit-qualified-textual",
+      "confidence": "certain",
+      "directScripture": true,
+      "editorialPosition": "text",
+      "refs": [
+        "Быт 30:19–20"
+      ]
+    },
+    "note": "Лия родила Иакову шестого сына и назвала его Завулоном."
   },
   {
     "kind": "parent",
@@ -2696,12 +2736,17 @@
       "field": "children"
     },
     "evidence": {
-      "provenanceClass": "curated-source-derived",
-      "assertion": "source-derived",
-      "directScripture": null,
-      "refsStatus": "relation-level-review-pending",
-      "refs": []
-    }
+      "provenanceClass": "direct-scripture-qualified",
+      "refsStatus": "editorially-reviewed",
+      "assertion": "explicit-qualified-textual",
+      "confidence": "certain",
+      "directScripture": true,
+      "editorialPosition": "text",
+      "refs": [
+        "Быт 35:16–19"
+      ]
+    },
+    "note": "Рахиль родила сына, которого отец назвал Вениамином."
   },
   {
     "kind": "parent",
@@ -2714,12 +2759,17 @@
       "field": "children"
     },
     "evidence": {
-      "provenanceClass": "curated-source-derived",
-      "assertion": "source-derived",
-      "directScripture": null,
-      "refsStatus": "relation-level-review-pending",
-      "refs": []
-    }
+      "provenanceClass": "direct-scripture-qualified",
+      "refsStatus": "editorially-reviewed",
+      "assertion": "explicit-qualified-textual",
+      "confidence": "certain",
+      "directScripture": true,
+      "editorialPosition": "text",
+      "refs": [
+        "Быт 30:22–24"
+      ]
+    },
+    "note": "Рахиль родила сына и назвала его Иосифом."
   },
   {
     "kind": "parent",
@@ -2810,12 +2860,17 @@
       "field": "children"
     },
     "evidence": {
-      "provenanceClass": "curated-source-derived",
-      "assertion": "source-derived",
-      "directScripture": null,
-      "refsStatus": "relation-level-review-pending",
-      "refs": []
-    }
+      "provenanceClass": "direct-scripture-qualified",
+      "refsStatus": "editorially-reviewed",
+      "assertion": "explicit-qualified-textual",
+      "confidence": "certain",
+      "directScripture": true,
+      "editorialPosition": "text",
+      "refs": [
+        "Быт 25:21–26"
+      ]
+    },
+    "note": "Ревекка родила близнецов Исава и Иакова."
   },
   {
     "kind": "parent",
@@ -3192,12 +3247,17 @@
       "field": "children"
     },
     "evidence": {
-      "provenanceClass": "curated-source-derived",
-      "assertion": "source-derived",
-      "directScripture": null,
-      "refsStatus": "relation-level-review-pending",
-      "refs": []
-    }
+      "provenanceClass": "direct-scripture-qualified",
+      "refsStatus": "editorially-reviewed",
+      "assertion": "explicit-qualified-textual",
+      "confidence": "certain",
+      "directScripture": true,
+      "editorialPosition": "text",
+      "refs": [
+        "Быт 38:24–30"
+      ]
+    },
+    "note": "Фамарь родила близнецов Фареса и Зару."
   },
   {
     "kind": "parent",
