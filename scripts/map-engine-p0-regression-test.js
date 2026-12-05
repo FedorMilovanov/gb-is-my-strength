@@ -236,6 +236,10 @@ check(
   /function bootEngineRoute\(config\)/.test(fallbackSource) &&
     /engine\.bootRoute\(options\)/.test(fallbackSource) &&
     /data-map-coordinate-space/.test(fallbackSource) &&
+    /mapId:\s*string/.test(fallbackSource) &&
+    /data-map-id=\{mapId\}/.test(fallbackSource) &&
+    /\{mapId && \(/.test(fallbackSource) &&
+    /archaeologyMapId && <MapArchaeologyProjectionBootstrap/.test(fallbackSource) &&
     /data-coordinate-spaces/.test(fallbackSource) &&
     /coordinateSpaceRegistryJson/.test(fallbackSource) &&
     /renderFailure\(container/.test(fallbackSource),
@@ -246,6 +250,8 @@ check(
   'Live route components use the shared bootstrap instead of route-local engine lifecycles',
   /GBMapRuntime\.bootEngineRoute\(/.test(avraamMapSource) &&
     /GBMapRuntime\.bootEngineRoute\(/.test(ishodMapSource) &&
+    /mapId="avraam"/.test(avraamMapSource) &&
+    /mapId="ishod"/.test(ishodMapSource) &&
     !/fetch\(['"]route\.json['"]\)/.test(avraamMapSource) &&
     !/fetch\(['"]route\.json['"]\)/.test(ishodMapSource) &&
     !/MapEngine\.createMap\(/.test(avraamMapSource) &&

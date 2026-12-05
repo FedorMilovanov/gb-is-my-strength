@@ -288,6 +288,7 @@ assert('ABRAHAM research doc has no stale proposal noise', !/(research-only|0 ph
 // while all runtime failures render one shared accessible recovery card.
 runMapInitSourceContractRegression();
 assert('native Avraam imports shared runtime fallback', astro.includes("import MapRuntimeFallback from '@/components/karty/_shared/MapRuntimeFallback.astro'"));
+assert('native Avraam declares its spatial identity separately from optional archaeology', astro.includes('mapId="avraam"') && /mapId:\s*string/.test(fallback) && /data-map-id=\{mapId\}/.test(fallback) && /archaeologyMapId && <MapArchaeologyProjectionBootstrap/.test(fallback));
 assert('native Avraam preserves complete text fallback marker', /class="sr-only map-text-fallback"/.test(astro));
 assert('native Avraam stage owns loading/busy state', astro.includes('data-map-state="loading"') && astro.includes('aria-busy="true"'));
 const avraamMapInit = inspectSharedMapInitSource(astro);

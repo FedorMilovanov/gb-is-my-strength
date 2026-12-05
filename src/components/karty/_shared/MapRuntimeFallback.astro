@@ -13,20 +13,21 @@ import coordinateSpaceRegistry from '../../../../data/atlas/coordinate-spaces.js
 interface Props {
   title: string;
   description: string;
+  mapId: string;
   archaeologyMapId?: string;
 }
 
-const { title, description, archaeologyMapId } = Astro.props;
+const { title, description, mapId, archaeologyMapId } = Astro.props;
 const coordinateSpaceRegistryJson = JSON.stringify(coordinateSpaceRegistry);
 ---
 
 {archaeologyMapId && <MapArchaeologyProjectionBootstrap mapId={archaeologyMapId} />}
-{archaeologyMapId && (
+{mapId && (
   <div
     id="map-coordinate-space"
     hidden
     data-map-coordinate-space
-    data-map-id={archaeologyMapId}
+    data-map-id={mapId}
     data-coordinate-spaces={coordinateSpaceRegistryJson}
   />
 )}
