@@ -22,24 +22,61 @@ if (!['chromium', 'webkit'].includes(engine)) throw new Error(`Unsupported engin
 const rawPath = join(REPORTS, `bible-app-browser-${engine}.json`);
 const raw = JSON.parse(await readFile(rawPath, 'utf8'));
 
-function isEnvironmentNoise(failure) {
+function isEnvironmentNoise(failure, browser = engine) {
   const contract = String(failure.contract || '');
-  const detail = String(failure.detail || '');
+  const diagnostics = failure.diagnostics;
 
-  // WebKit emits these from the isolated browser environment. They do not come
-  // from a same-origin production asset or application exception.
-  // Headless WebKit reports denied external Yandex watch requests as XHR
-  // page errors (and may serialize https:// as "https: /"). Only that
-  // exact third-party telemetry failure is environment noise; all same-origin
-  // page errors, other XHRs and application failures remain actionable.
-  if (engine === 'webkit' && contract === 'runtime:pageerror' &&
-      /^XMLHttpRequest cannot load https:\s*\/{1,2}mc\.yandex\.(?:ru|com)\/watch\/\d+/i.test(detail)) return true;
-  if (engine === 'webkit' && contract === 'runtime:console-error' && /interactive-widget/i.test(detail)) return true;
+  // Preserve event boundaries. A joined display string is not a diagnostic:
+  // one known warning must never waive a different error in the same row.
+  if (browser !== 'webkit' || !Array.isArray(diagnostics) || diagnostics.length === 0 ||
+      diagnostics.some((message) => typeof message !== 'string' || !message) ||
+      failure.detail !== diagnostics.join(' | ')) return false;
 
+  if (contract === 'runtime:pageerror') {
+    // WebKit can serialize https:// as "https: /". Accept only a complete
+    // individual denied Yandex watch request, never a prefix of a mixed row.
+    return diagnostics.every((message) =>
+      /^XMLHttpRequest cannot load https: ?\/{1,2}mc\.yandex\.(?:ru|com)\/watch\/\d+(?:\?[^\s|]*)?(?: due to access control checks\.)?$/i.test(message));
+  }
+  if (contract === 'runtime:console-error') {
+    return diagnostics.every((message) =>
+      message === 'Viewport argument key "interactive-widget" not recognized and ignored.');
+  }
   return false;
 }
 
-const ignored = raw.failures.filter(isEnvironmentNoise);
+function verifyDiagnosticAdjudication() {
+  const viewport = 'Viewport argument key "interactive-widget" not recognized and ignored.';
+  const telemetry = 'XMLHttpRequest cannot load https: /mc.yandex.com/watch/108353327?wmode=7';
+  const typeError = 'TypeError: application failure';
+  const row = (contract, diagnostics) => ({ contract, diagnostics, detail: diagnostics.join(' | ') });
+  const fixtures = [
+    [row('runtime:console-error', [viewport, viewport]), 'webkit', true],
+    [row('runtime:pageerror', [telemetry]), 'webkit', true],
+    [row('runtime:pageerror', [telemetry, telemetry.replace('https: /', 'https://') + ' due to access control checks.']), 'webkit', true],
+    [row('runtime:console-error', [viewport, typeError]), 'webkit', false],
+    [row('runtime:console-error', [typeError, viewport]), 'webkit', false],
+    [row('runtime:pageerror', [telemetry, typeError]), 'webkit', false],
+    [row('runtime:pageerror', [typeError, telemetry]), 'webkit', false],
+    [row('runtime:console-error', [typeError + ' interactive-widget']), 'webkit', false],
+    [row('runtime:pageerror', [telemetry + ' | ' + typeError]), 'webkit', false],
+    [row('runtime:pageerror', [telemetry.replace('mc.yandex.com', 'mc.yandex.com.evil.example')]), 'webkit', false],
+    [row('runtime:pageerror', [telemetry.replace('/watch/108353327', '/watch/108353327evil')]), 'webkit', false],
+    [row('runtime:console-error', [viewport]), 'chromium', false],
+    [row('app:hero-launch:popup', [viewport]), 'webkit', false],
+    [{ contract: 'runtime:console-error', detail: viewport }, 'webkit', false],
+    [{ ...row('runtime:console-error', [viewport]), detail: viewport + ' | ' + typeError }, 'webkit', false],
+  ];
+  for (const [index, [failure, browser, expected]] of fixtures.entries()) {
+    if (isEnvironmentNoise(failure, browser) !== expected) {
+      throw new Error('Bible App diagnostic adjudication fixture failed: ' + (index + 1));
+    }
+  }
+  console.log('Bible App diagnostic adjudication: ' + fixtures.length + '/' + fixtures.length + ' controls PASS');
+}
+verifyDiagnosticAdjudication();
+
+const ignored = raw.failures.filter((failure) => isEnvironmentNoise(failure));
 const actionable = raw.failures.filter((failure) => !isEnvironmentNoise(failure));
 const adjudicated = {
   schemaVersion: 1,
