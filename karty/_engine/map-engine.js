@@ -31,7 +31,7 @@
 'use strict';
 
 const MapEngine = (function() {
-  const DEFAULTS = { W0: 1900, H0: 1430, minW: 300, maxW: 2600, padX: 450, padY: 380, tourDelay: 2500, kmPerUnit: 0.92, kmPerDay: 30 };
+  const DEFAULTS = { W0: 1900, H0: 1430, minW: 300, maxW: 2600, padX: 450, padY: 380, tourDelay: 2500, kmPerUnit: null, scaleStatus: 'uncalibrated', kmPerDay: 30 };
   const EASE = { outCubic: p => 1 - Math.pow(1 - p, 3) };
   let mapOverlaySequence = 0;
 
@@ -73,8 +73,8 @@ const MapEngine = (function() {
     };
   }
 
-  function hasDistanceScale(kmPerUnit){
-    return Number.isFinite(kmPerUnit)&&kmPerUnit>0;
+  function hasDistanceScale(kmPerUnit,scaleStatus='approximate'){
+    return scaleStatus==='approximate'&&Number.isFinite(kmPerUnit)&&kmPerUnit>0;
   }
   function distanceKm(p1,p2,kmPerUnit=DEFAULTS.kmPerUnit){
     // The historical coefficient is only the default when omitted. An
@@ -84,6 +84,35 @@ const MapEngine = (function() {
   }
   function formatApproximateDistance(km){
     return Number.isFinite(km)&&km>=0?'≈ '+Number(km.toPrecision(2))+' км':'Масштаб условный';
+  }
+  function normalizeCoordinateSpace(input,mapId){
+    if(!input||typeof input!=='object')throw new Error('MapEngine: coordinate-space manifest missing');
+    if(input.status!=='active')throw new Error('MapEngine: coordinate-space family is not active');
+    if(typeof mapId!=='string'||!mapId||input.mapId!==mapId)throw new Error('MapEngine: coordinate-space map identity mismatch');
+    if(typeof input.family!=='string'||!input.family.trim())throw new Error('MapEngine: coordinate-space family id missing');
+    if(!Array.isArray(input.maps)||!input.maps.includes(mapId))throw new Error('MapEngine: map is not registered in its coordinate family');
+    const box=String(input.viewBox||'').trim().split(/\s+/).map(Number);
+    if(box.length!==4||!box.every(Number.isFinite)||box[0]!==0||box[1]!==0||box[2]<=0||box[3]<=0)throw new Error('MapEngine: unsupported coordinate-space viewBox');
+    const W0=Number(input.W0),H0=Number(input.H0),padX=Number(input.pad?.x),padY=Number(input.pad?.y);
+    const minW=Number(input.zoom?.minW),maxW=Number(input.zoom?.maxW);
+    if(W0!==box[2]||H0!==box[3]||![padX,padY,minW,maxW].every(Number.isFinite)||padX<0||padY<0||minW<=0||maxW<minW)throw new Error('MapEngine: invalid coordinate-space camera contract');
+    const kmPerUnit=input.kmPerUnit;
+    const scaleStatus=input.scaleStatus??(kmPerUnit==null?'uncalibrated':'approximate');
+    if(scaleStatus==='approximate'){
+      if(typeof kmPerUnit!=='number'||!Number.isFinite(kmPerUnit)||kmPerUnit<=0)throw new Error('MapEngine: invalid approximate coordinate-space scale');
+    }else if(scaleStatus!=='uncalibrated'||kmPerUnit!==null&&kmPerUnit!==undefined){
+      throw new Error('MapEngine: invalid or ambiguous coordinate-space scale status');
+    }
+    return Object.freeze({mapId,family:input.family,viewBox:input.viewBox,W0,H0,padX,padY,minW,maxW,kmPerUnit:scaleStatus==='approximate'?kmPerUnit:null,scaleStatus});
+  }
+  function readCoordinateSpacePayload(config={}){
+    if(config.coordinateSpace)return config.coordinateSpace;
+    if(typeof document==='undefined')return null;
+    const payload=document.getElementById(config.coordinateSpacePayloadId||'map-coordinate-space');
+    if(!payload)return null;
+    const raw=payload.dataset?.coordinateSpace;
+    if(!raw)throw new Error('MapEngine: coordinate-space manifest is empty');
+    try{return JSON.parse(raw)}catch(error){throw new Error('MapEngine: invalid coordinate-space manifest JSON: '+error.message)}
   }
   const TAB_LABELS = {story:'Сюжет',bible:'Писание',arch:'Археология',he:'Иврит',dispute:'Дискуссия',sci:'Наука',photos:'Фото',extra:'Библ.контекст'};
   const TAB_KEYS = ['story','bible','arch','he','dispute','sci','photos','extra'];
@@ -239,6 +268,15 @@ const MapEngine = (function() {
       ? await config.mapOptions(route,resources)
       : {...(config.mapOptions||{})};
     if(!mapOptions||typeof mapOptions!=='object')mapOptions={};
+    const coordinateSpace=normalizeCoordinateSpace(readCoordinateSpacePayload(config),route?.meta?.id);
+    mapOptions={
+      ...mapOptions,
+      W0:coordinateSpace.W0,H0:coordinateSpace.H0,
+      padX:coordinateSpace.padX,padY:coordinateSpace.padY,
+      minW:coordinateSpace.minW,maxW:coordinateSpace.maxW,
+      kmPerUnit:coordinateSpace.kmPerUnit,scaleStatus:coordinateSpace.scaleStatus,
+      coordinateSpace
+    };
 
     if(mapOptions.baseGeoUrl==null){
       const baseGeoUrl=config.baseGeoUrl??route?.meta?.base_geo_url;
@@ -378,6 +416,7 @@ const MapEngine = (function() {
 
   function getStoryViewport(data = {}, storyId = 'main', opts = {}) {
     const route = normalizeRouteData(data);
+    const worldW=Number(opts.W0)||DEFAULTS.W0,worldH=Number(opts.H0)||DEFAULTS.H0;
     const story = (route.stories || []).find(s => s.id === storyId) || (route.stories || [])[0] || null;
     const explicit = story && (story.viewport || story.cam);
     if (Array.isArray(explicit) && explicit.length >= 3) return explicit;
@@ -392,7 +431,7 @@ const MapEngine = (function() {
       const v = route.meta.viewport_init;
       return [v.cx, v.cy, v.w];
     }
-    if (!places.length) return [DEFAULTS.W0 / 2, DEFAULTS.H0 / 2, DEFAULTS.W0];
+    if (!places.length) return [worldW / 2, worldH / 2, worldW];
     let minX = Infinity, minY = Infinity, maxX = -Infinity, maxY = -Infinity;
     places.forEach(p => {
       minX = Math.min(minX, p.x); maxX = Math.max(maxX, p.x);
@@ -400,9 +439,9 @@ const MapEngine = (function() {
     });
     const pad = opts.padding ?? 1.75;
     const minW = opts.minW ?? 420;
-    const maxW = opts.maxW ?? (route.meta?.viewport_init?.w || DEFAULTS.W0);
+    const maxW = opts.maxW ?? (route.meta?.viewport_init?.w || worldW);
     const widthByX = Math.max(minW, (maxX - minX) * pad + 160);
-    const widthByY = Math.max(minW, (maxY - minY) * pad * DEFAULTS.W0 / DEFAULTS.H0 + 160);
+    const widthByY = Math.max(minW, (maxY - minY) * pad * worldW / worldH + 160);
     const w = clamp(Math.max(widthByX, widthByY), minW, maxW);
     return [(minX + maxX) / 2, (minY + maxY) / 2, w];
   }
@@ -454,19 +493,19 @@ const MapEngine = (function() {
     return {...normalized,hasExplicit:queryHas||hashHas,source:queryHas?'query':(hashHas?'hash':'default')};
   }
 
-  function resolveInitialMapState(data={},locationLike={},savedState=null){
+  function resolveInitialMapState(data={},locationLike={},savedState=null,viewportOptions={}){
     const route=normalizeRouteData(data);
     const explicit=parseMapStateFromLocation(route,locationLike);
-    if(explicit.hasExplicit)return {...explicit,viewport:getStoryViewport(route,explicit.story)};
+    if(explicit.hasExplicit)return {...explicit,viewport:getStoryViewport(route,explicit.story,viewportOptions)};
     const saved=savedState&&typeof savedState==='object'?savedState:{};
     const savedStoryValid=typeof saved.story==='string'&&(route.stories||[]).some(s=>s.id===saved.story);
     const savedPlaceValid=typeof saved.place==='string'&&(route.places||[]).some(p=>p.id===saved.place);
     if(savedStoryValid||savedPlaceValid){
       const normalized=_normalizeMapStateCandidate(route,saved,_defaultStoryId(route));
-      return {...normalized,hasExplicit:false,source:'saved',viewport:getStoryViewport(route,normalized.story)};
+      return {...normalized,hasExplicit:false,source:'saved',viewport:getStoryViewport(route,normalized.story,viewportOptions)};
     }
     const normalized=_normalizeMapStateCandidate(route,{},_defaultStoryId(route));
-    return {...normalized,hasExplicit:false,source:'default',viewport:getStoryViewport(route,normalized.story)};
+    return {...normalized,hasExplicit:false,source:'default',viewport:getStoryViewport(route,normalized.story,viewportOptions)};
   }
 
   function buildMapStateUrl(locationLike={},state={}){
@@ -706,7 +745,8 @@ const MapEngine = (function() {
       const raw=localStorage.getItem(stateStorageKey);
       if(raw)savedInitialState=JSON.parse(raw);
     }catch(e){}
-    const initialState = resolveInitialMapState(route, location, savedInitialState);
+    const viewportOptions={W0:cfg.W0,H0:cfg.H0,minW:cfg.minW,maxW:cfg.maxW};
+    const initialState = resolveInitialMapState(route, location, savedInitialState,viewportOptions);
     const initialPlaceId = initialState.place;
     let activePlaceId = null;
     let activeStoryId = initialState.story;
@@ -1348,6 +1388,8 @@ span.map-arch-source__link{color:var(--me-text,#e9e4d6)}
     if(routeArchetype)container.setAttribute('data-map-archetype',routeArchetype);
     else container.removeAttribute('data-map-archetype');
     container.setAttribute('data-map-capabilities',routeCapabilities.join(' '));
+    container.setAttribute('data-map-coordinate-family',cfg.coordinateSpace?.family||'unassigned');
+    container.setAttribute('data-map-scale-status',cfg.scaleStatus||'uncalibrated');
     
     const canvas=document.createElement('div');canvas.className='me-canvas';
     function viewportAspect(){
@@ -1779,14 +1821,14 @@ header.appendChild(shareBtn);
     const scaleBar2 = document.createElement('div');
     scaleBar2.className = 'me-scale';
     scaleBar2.setAttribute('role','img');
-    scaleBar2.setAttribute('data-scale-status',hasDistanceScale(cfg.kmPerUnit)?'approximate':'uncalibrated');
+    scaleBar2.setAttribute('data-scale-status',hasDistanceScale(cfg.kmPerUnit,cfg.scaleStatus)?'approximate':'uncalibrated');
     scaleBar2.style.cssText = 'position:absolute;z-index:10;display:flex;align-items:center;gap:6px;pointer-events:none';
     scaleBar2.innerHTML = '<div id="me-scale-line" style="height:4px;background:rgba(255,255,255,.3);border-radius:2px;transition:width .3s ease;min-width:0;flex:0 0 auto"></div><span id="me-scale-label" style="font-size:9px;color:rgba(255,255,255,.4);white-space:nowrap"></span>';
     container.appendChild(scaleBar2);
     function updateScaleBar() {
       const lineEl=scaleBar2.querySelector('#me-scale-line');
       const labelEl=scaleBar2.querySelector('#me-scale-label');
-      if(!hasDistanceScale(cfg.kmPerUnit)){
+      if(!hasDistanceScale(cfg.kmPerUnit,cfg.scaleStatus)){
         lineEl.style.display='none';
         labelEl.textContent='Масштаб условный';
         scaleBar2.setAttribute('aria-label','Масштаб условный; числовая оценка расстояний недоступна');
@@ -3348,7 +3390,7 @@ container.appendChild(panel);
       scheduleLabelDeclutter();
       showStoryToast(story);
       const mobileViewport=matchMedia('(max-width:560px)').matches?route.meta?.mobile_story_viewports?.[storyId]:null;
-      const storyViewport = Array.isArray(mobileViewport)?mobileViewport:getStoryViewport(route, storyId);
+      const storyViewport = Array.isArray(mobileViewport)?mobileViewport:getStoryViewport(route, storyId,viewportOptions);
       if(Array.isArray(storyViewport)) flyTo(storyViewport[0], storyViewport[1], storyViewport[2]);
       // Story selection focuses the narrative region without forcing a place panel.
       // The reader chooses a place explicitly, preserving a clean map-first state.
@@ -3688,7 +3730,7 @@ container.appendChild(panel);
     svg.appendChild(measureLabel);
     
     function toggleMeasure() {
-      if(!hasDistanceScale(cfg.kmPerUnit))return;
+      if(!hasDistanceScale(cfg.kmPerUnit,cfg.scaleStatus))return;
       measuring = !measuring;
       canvas.style.cursor = measuring ? 'crosshair' : '';
       measureBtn?.setAttribute('aria-pressed',measuring?'true':'false');
@@ -3737,7 +3779,7 @@ container.appendChild(panel);
     
     const measureBtn=zoomControls.querySelector('[data-measure]');
     if(measureBtn){
-      const available=hasDistanceScale(cfg.kmPerUnit);
+      const available=hasDistanceScale(cfg.kmPerUnit,cfg.scaleStatus);
       measureBtn.disabled=!available;
       measureBtn.title=available?'Приблизительное расстояние по схематической карте, не длина пути':'Числовая оценка расстояния недоступна: масштаб условный';
       measureBtn.setAttribute('aria-label',measureBtn.title);
@@ -4086,7 +4128,7 @@ container.appendChild(panel);
         destroySpecialOverlay(introOverlayOwner);
         _cleanupAll();
         container.innerHTML='';container.className='';
-        container.removeAttribute('data-map-archetype');container.removeAttribute('data-map-capabilities');
+        container.removeAttribute('data-map-archetype');container.removeAttribute('data-map-capabilities');container.removeAttribute('data-map-coordinate-family');container.removeAttribute('data-map-scale-status');
       }
     };
     return instance;
@@ -4101,7 +4143,7 @@ container.appendChild(panel);
     getPanelModel,getPanelSections,getStoryViewport,getStoryState,getPlaceOrder,auditStoryDefinitions,
     parseMapStateFromLocation,resolveInitialMapState,buildMapStateUrl,
     normalizeLayerTokens,getPlaceLayerMembership,getStageLayerMembership,getMapThemePalette,
-    getStageColor,getViewScale,clampViewAxis,clientPointToView,hasDistanceScale,distanceKm,formatApproximateDistance,
+    getStageColor,getViewScale,clampViewAxis,clientPointToView,hasDistanceScale,distanceKm,formatApproximateDistance,normalizeCoordinateSpace,readCoordinateSpacePayload,
     // v0.3 rendering
     createMap,
     version:'0.60.0',buildDate:'2026-09-15'

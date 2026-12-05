@@ -52,6 +52,25 @@ check('Measurement text exposes approximate distance and unknown calibration',
   geometryEngine.formatApproximateDistance(31.495)==='≈ 31 км' &&
   geometryEngine.formatApproximateDistance(NaN)==='Масштаб условный',
   'Artistic distances are estimates, not exact geodetic measurements.');
+const levantSpace={status:'active',mapId:'avraam',family:'levant',maps:['avraam','ishod'],viewBox:'0 0 1900 1430',W0:1900,H0:1430,pad:{x:450,y:380},zoom:{minW:300,maxW:2600},kmPerUnit:0.92,scaleStatus:'approximate'};
+const mediterraneanSpace={...levantSpace,mapId:'pavel',family:'mediterranean',maps:['pavel','revelation'],kmPerUnit:null,scaleStatus:'uncalibrated'};
+check('Coordinate registry binds map identity, camera and approximate scale as one contract',
+  geometryEngine.normalizeCoordinateSpace(levantSpace,'avraam').family==='levant' &&
+  geometryEngine.normalizeCoordinateSpace(levantSpace,'avraam').kmPerUnit===0.92 &&
+  geometryEngine.normalizeCoordinateSpace(levantSpace,'avraam').W0===1900,
+  'The runtime must consume the canonical family rather than route-local defaults.');
+check('Uncalibrated family cannot inherit the Levant scale',
+  geometryEngine.normalizeCoordinateSpace(mediterraneanSpace,'pavel').kmPerUnit===null &&
+  geometryEngine.normalizeCoordinateSpace(mediterraneanSpace,'pavel').scaleStatus==='uncalibrated',
+  'Mediterranean must remain explicitly uncalibrated.');
+check('Coordinate registry rejects map/family mismatches and invalid scale declarations',
+  (()=>{try{geometryEngine.normalizeCoordinateSpace(levantSpace,'pavel');return false}catch{return true}})() &&
+  (()=>{try{geometryEngine.normalizeCoordinateSpace({...levantSpace,scaleStatus:'uncalibrated'},'avraam');return false}catch{return true}})() &&
+  (()=>{try{geometryEngine.normalizeCoordinateSpace({...levantSpace,viewBox:'0 0 1900 1430',W0:1800},'avraam');return false}catch{return true}})(),
+  'Invalid identity, scale and viewBox must fail closed.');
+check('Story viewport geometry uses the selected coordinate family aspect ratio',
+  geometryEngine.getStoryViewport({meta:{viewport_init:{cx:10,cy:10,w:1000}},stories:[{id:'detail',place_ids:['a','b']}],places:[{id:'a',x:10,y:20},{id:'b',x:10,y:100}]},'detail',{W0:2000,H0:1000,minW:100,maxW:1000})[2]===440,
+  'Story framing must not retain the default Levant aspect ratio.');
 
 const stateBlock = section('function createMap(container, routeData, opts={})', '// Cleanup tracking');
 const searchBlock = section("_on(searchInput,'input',()=>{", 'header.appendChild(searchInput);');
@@ -195,6 +214,8 @@ check(
     /typeof config\.afterCreate===['"]function['"]/.test(source) &&
     /typeof instance\.destroy===['"]function['"]\)instance\.destroy\(\)/.test(source) &&
     /config\.baseGeoUrl\?\?route\?\.meta\?\.base_geo_url/.test(source) &&
+    /normalizeCoordinateSpace\(readCoordinateSpacePayload\(config\),route\?\.meta\?\.id\)/.test(source) &&
+    /kmPerUnit:coordinateSpace\.kmPerUnit,scaleStatus:coordinateSpace\.scaleStatus/.test(source) &&
     /readArchaeologyProjection\(config\.archaeologyPayloadId\|\|['"]map-archaeology-projection['"]\)/.test(source) &&
     /container\.setAttribute\(['"]data-map-state['"],['"]ready['"]\)/.test(source),
   'All MapEngine routes must share one fetch/create/ready lifecycle instead of duplicating it in route components.'
@@ -204,6 +225,8 @@ check(
   'Shared runtime boundary delegates boot and owns missing-engine failure UI',
   /function bootEngineRoute\(config\)/.test(fallbackSource) &&
     /engine\.bootRoute\(options\)/.test(fallbackSource) &&
+    /data-map-coordinate-space/.test(fallbackSource) &&
+    /coordinateSpaceRegistry\.spaces/.test(fallbackSource) &&
     /renderFailure\(container/.test(fallbackSource),
   'MapRuntimeFallback must remain the one fail-visible boundary when MapEngine itself is unavailable.'
 );

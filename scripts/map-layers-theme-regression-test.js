@@ -48,7 +48,10 @@ assert.deepStrictEqual(
   'client coordinates must account for centered SVG letterboxing'
 );
 assert.strictEqual(MapEngine.distanceKm({ x: 0, y: 0 }, { x: 3, y: 4 }, 2), 10);
-assert(Math.abs(MapEngine.distanceKm({ x: 0, y: 0 }, { x: 3, y: 4 }, 0) - 4.6) < 1e-9, 'invalid km scale must use the governed default');
+assert(Number.isNaN(MapEngine.distanceKm({ x: 0, y: 0 }, { x: 3, y: 4 }, 0)), 'explicitly invalid km scale must remain unavailable');
+assert(Number.isNaN(MapEngine.distanceKm({ x: 0, y: 0 }, { x: 3, y: 4 })), 'the renderer must not invent a family scale when no coordinate manifest is supplied');
+assert.strictEqual(MapEngine.hasDistanceScale(0.92, 'approximate'), true);
+assert.strictEqual(MapEngine.hasDistanceScale(0.92, 'uncalibrated'), false);
 
 const avraam = readRoute('avraam');
 const warStage = (avraam.stages || []).findIndex((stage) => stage && stage.cls === 'war');
