@@ -3,15 +3,17 @@
 // в table-of-nations.json: confidence, spravka, sources, mythWatch; ident ← identRu.
 // Структура дерева (кто чей сын) НЕ трогается — она из Быт 10 и достоверна.
 import { readFile, writeFile } from 'node:fs/promises';
-const RES = '/home/user/gb-is-my-strength/data/genealogy/v2/research/nations';
-const OUT = '/home/user/gb-is-my-strength/data/genealogy/v2/table-of-nations.json';
+import { fileURLToPath } from 'node:url';
+import { join } from 'node:path';
+const RES = fileURLToPath(new URL('../../data/genealogy/v2/research/nations/', import.meta.url));
+const OUT = fileURLToPath(new URL('../../data/genealogy/v2/table-of-nations.json', import.meta.url));
 
 const norm = s => String(s || '').toLowerCase().replace(/[^a-z0-9]/g, '');
 const key = (en, ref) => norm(en) + '|' + norm(ref);
 
 const map = new Map();
 for (const f of ['japheth.json', 'ham.json', 'shem.json']) {
-  const arr = JSON.parse(await readFile(`${RES}/${f}`, 'utf8'));
+  const arr = JSON.parse(await readFile(join(RES, f), 'utf8'));
   for (const e of arr) map.set(key(e.en, e.ref), e);
 }
 console.log('research entries:', map.size);
