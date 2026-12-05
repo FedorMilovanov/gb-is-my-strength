@@ -1,0 +1,395 @@
+diff --git a/docs/GENEALOGY-DEVELOPMENT.md b/docs/GENEALOGY-DEVELOPMENT.md
+index 60b7c1b407..b6e5f91d5c 100644
+--- a/docs/GENEALOGY-DEVELOPMENT.md
++++ b/docs/GENEALOGY-DEVELOPMENT.md
+@@ -66,5 +66,10 @@ Choose directly affected existing scripts, not a new suite for each wave:
+ 
+ ## 6. Continuation checkpoint
+ 
++<<<<<<< HEAD
+ - 2026-12-05: G01 source/evidence batch prepared for PR #2450: 11 explicit-field maternal links annotated; false Jochebed→Amram and Rahab→Salmon parent links removed; Levi→Jochebed added; Amram↔Jochebed made reciprocal and directly annotated; Tamar→Judah spouse assertion removed. Salmon’s person note no longer asserts an unproven marriage. Rahab↔Salmon remains one pending spouse interpretation. Resulting projection target: 75 reviewed (74 direct, 1 interpretive), 106 pending. PR #2447 remains G02 HOLD: evidence-gating and browser visibility defects are separate. Exact-head CI still required.
++=======
++- 2026-12-05: cross-repo source audit and plan captured. No fresh browser run or data certification claimed. Next: G01 direct verse batch; independently G06 portability and G05 identity validation if data regeneration is blocked. Inspect current open genealogy PR before creating another one.
++- 2026-12-05: G01 first 12 mother relations accepted and merged via [#2442](https://github.com/FedorMilovanov/gb-is-my-strength/pull/2442), merge `c460e5d6`; 54/181 reviewed, 127 pending, 11/11 applicable workflows including full browser and reduced-motion release gates. Next G02: materialize only qualified reviewed mother links; keep legal parent and unqualified children-index evidence out of topology. Remaining G01 evidence review is open. No live claim.
++>>>>>>> origin/lane/genealogy-reviewed-maternal-topology-20261205
+ - When a package changes materially, record actual delta, PR/commit and checks here, or link existing authoritative PR/ledger. Mark done only on exact evidence; release claims require live evidence. Update this checkpoint in meaningful batches, never mirror every main SHA.
+diff --git a/scripts/genealogy-browser-contract.mjs b/scripts/genealogy-browser-contract.mjs
+index 2765ee181b..19a07471d2 100644
+--- a/scripts/genealogy-browser-contract.mjs
++++ b/scripts/genealogy-browser-contract.mjs
+@@ -632,6 +632,42 @@ async function assertGenealogyThemeLifecycle(page, browserName, viewport) {
+   assert.equal(restored.bg, light.bg, 'Theme round-trip did not restore genealogy light tokens');
+ }
+ 
++// SVG paths are not rectangular buttons: their bounding-box centre can be
++// empty or at a crossing. Locate an exposed point on the actual stroke and
++// perform an ordinary pointer click. A fully obscured edge fails the contract.
++async function clickVisibleGenealogyEdge(page, edge) {
++  await edge.waitFor({ state: 'visible' });
++  const point = await edge.evaluate(path => {
++    const length = path.getTotalLength();
++    const matrix = path.getScreenCTM();
++    if (!matrix || !length) return null;
++    const fractions = [0.5];
++    for (let i = 1; i < 25; i++) fractions.push(0.5 - i / 50, 0.5 + i / 50);
++    for (const fraction of fractions) {
++      const p = path.getPointAtLength(length * fraction).matrixTransform(matrix);
++      if (p.x < 0 || p.y < 0 || p.x >= innerWidth || p.y >= innerHeight) continue;
++      if (document.elementFromPoint(p.x, p.y) === path) return { x: p.x, y: p.y };
++    }
++    return null;
++  });
++  if (!point) {
++    const diagnostic = await edge.evaluate(path => {
++      const length = path.getTotalLength(), matrix = path.getScreenCTM();
++      const bounds = path.getBoundingClientRect();
++      const hits = matrix ? [0.1, 0.3, 0.5, 0.7, 0.9].map(fraction => {
++        const p = path.getPointAtLength(length * fraction).matrixTransform(matrix);
++        const hit = document.elementFromPoint(p.x, p.y);
++        return { x: Math.round(p.x), y: Math.round(p.y),
++          hit: hit?.closest('[data-testid], [data-id]')?.getAttribute('data-testid') ??
++            hit?.closest('[data-id]')?.getAttribute('data-id') ?? hit?.tagName ?? null };
++      }) : [];
++      return { bounds: bounds.toJSON(), viewport: [innerWidth, innerHeight], hits };
++    });
++    assert.fail('Relationship has no exposed pointer target: ' + JSON.stringify(diagnostic));
++  }
++  await page.mouse.click(point.x, point.y);
++}
++
+ async function assertFocusInteractions(page) {
+   await page.getByRole('combobox', { name: 'Поиск по имени' }).fill('Исаак');
+   await waitForViewportStable(page);
+@@ -756,8 +792,7 @@ async function assertFocusInteractions(page) {
+   // A direct family edge opens evidence; a folded semantic path is tested
+   // separately by navigation and must never masquerade as one direct relation.
+   const abrahamIsaacEdge = page.locator('[data-testid="rf__edge-abram->isaac"] .react-flow__edge-interaction');
+-  await abrahamIsaacEdge.waitFor({ state: 'visible' });
+-  await abrahamIsaacEdge.click();
++  await clickVisibleGenealogyEdge(page, abrahamIsaacEdge);
+   const relationPanel = page.getByRole('complementary', { name: 'Основание связи: Авраам — Исаак' });
+   await relationPanel.waitFor({ state: 'visible' });
+   assert.equal(await relationPanel.getByRole('button', { name: 'Закрыть сведения о связи' })
+@@ -786,8 +821,7 @@ async function assertFocusInteractions(page) {
+     document.querySelector('[data-genealogy-app]')?.getAttribute('data-genealogy-search-person') === 'seth');
+   await waitForViewportStable(page);
+   const adamSethEdge = page.locator('[data-testid="rf__edge-adam->seth"] .react-flow__edge-interaction');
+-  await adamSethEdge.waitFor({ state: 'visible' });
+-  await adamSethEdge.click();
++  await clickVisibleGenealogyEdge(page, adamSethEdge);
+   const pendingPanel = page.getByRole('complementary', { name: 'Основание связи: Адам — Сиф' });
+   await pendingPanel.waitFor({ state: 'visible' });
+   assert.equal(await pendingPanel.getByText('Ссылки к самой связи ещё не проверены', { exact: true }).isVisible(), true,
+@@ -803,6 +837,30 @@ async function assertFocusInteractions(page) {
+   assert.equal(await page.evaluate(() => document.activeElement?.getAttribute('data-id')), 'adam',
+     'Pending relation inspector did not restore focus to its source person');
+ 
++  // Both parents must remain independently clickable. On a narrow viewport,
++  // searching the child need not expose the mother's entire incoming route.
++  // Use the ordinary search UI to bring the mother into view, and test the
++  // actual SVG pointer target (not a synthetic dispatch or force click).
++  await page.getByRole('combobox', { name: 'Поиск по имени' }).fill('Ева');
++  await page.waitForFunction(() =>
++    document.querySelector('[data-genealogy-app]')?.getAttribute('data-genealogy-search-person') === 'eve');
++  await waitForViewportStable(page);
++  await page.getByRole('button', { name: 'Отдалить', exact: true }).click();
++  await waitForViewportStable(page);
++  assert.equal(await page.locator('[data-genealogy-app]').getAttribute('data-genealogy-level'), '2',
++    'Mother relation pointer test must remain in full-detail mode');
++  const eveSethEdge = page.locator('[data-testid="rf__edge-eve->seth"] .react-flow__edge-interaction');
++  await clickVisibleGenealogyEdge(page, eveSethEdge);
++  const motherPanel = page.getByRole('complementary', { name: 'Основание связи: Ева — Сиф' });
++  await motherPanel.waitFor({ state: 'visible' });
++  assert.equal(await motherPanel.getByText('Мать → ребёнок', { exact: true }).isVisible(), true);
++  assert.equal(await motherPanel.getByText('Редакторски проверено · прямой текст', { exact: true }).isVisible(), true);
++  assert.equal(await motherPanel.getByText('Быт 4:25', { exact: true }).isVisible(), true);
++  await page.keyboard.press('Escape');
++  await motherPanel.waitFor({ state: 'detached' });
++  assert.equal(await page.evaluate(() => document.activeElement?.getAttribute('data-id')), 'eve',
++    'Maternal relation inspector did not restore focus to its source person');
++
+ }
+ 
+ async function assertLegalRelationInteractions(page) {
+diff --git a/scripts/genealogy-geometry-contract.mjs b/scripts/genealogy-geometry-contract.mjs
+index bcacf20a65..7307dcc479 100644
+--- a/scripts/genealogy-geometry-contract.mjs
++++ b/scripts/genealogy-geometry-contract.mjs
+@@ -29,6 +29,21 @@ export function assertGenealogyGeometryContract() {
+   const withoutChronology = buildLayout(persons.map(person => ({ ...person, chronology: null })), { showGolden: true, showLineage: 'all' });
+   assert.deepEqual(withoutChronology.nodes.map(n => n.position), full.nodes.map(n => n.position), 'Unknown birth dates must not move families');
+   const edgeSet = new Set(full.edges.map(e => `${e.source}->${e.target}`));
++  assert.equal(full.edges.length, 171, 'All accepted parent links must have layout edges');
++  assert.equal(edgeSet.size, full.edges.length, 'Duplicate layout parent edges');
++  const routeSignatures = new Set();
++  for (const edge of full.edges) {
++    const points = edge.data?.routePoints;
++    assert.ok(Array.isArray(points) && points.length >= 2, `${edge.id}: missing Dagre route`);
++    assert.ok(points.every(p => Number.isFinite(p.x) && Number.isFinite(p.y)), `${edge.id}: invalid route coordinates`);
++    const signature = JSON.stringify(points);
++    assert.ok(!routeSignatures.has(signature), `${edge.id}: duplicate complete route`);
++    routeSignatures.add(signature);
++  }
++  for (const id of ['eve', 'tamar']) {
++    assert.ok(full.edges.some(e => e.source === id), `${id}: accepted maternal edge missing from layout`);
++  }
++  assert.equal(edgeSet.has('joseph_nt->jesus'), false, 'Legal father must remain outside biological layout');
+   const anchors = ['adam', 'noah', 'abram', 'david', 'jesus'];
+   for (const size of [{ width: 320, height: 430 }, { width: 390, height: 550 }, { width: 1440, height: 700 }]) {
+     const camera = fitGenealogyView(full.nodes.filter(n => overviewIds(full.nodes).has(n.id)), size.width, size.height);
+diff --git a/scripts/genealogy-publishable-runtime-contract.mjs b/scripts/genealogy-publishable-runtime-contract.mjs
+index e8bb88fe2e..a4f2f1d6c3 100644
+--- a/scripts/genealogy-publishable-runtime-contract.mjs
++++ b/scripts/genealogy-publishable-runtime-contract.mjs
+@@ -35,6 +35,21 @@ const byId = new Map(adapted.map(person => [person.id, person]));
+ assert(byId.size === adapted.length, 'Duplicate runtime person ids after publishable adaptation');
+ 
+ const stable = value => JSON.stringify(value ?? null);
++// Explicit accepted G01 mothers: independently fixed witness, not inferred from adapter output.
++const acceptedMothers = new Map([
++  ['abel', 'eve'],
++  ['cain', 'eve'],
++  ['seth', 'eve'],
++  ['issachar', 'leah'],
++  ['levi', 'leah'],
++  ['reuben', 'leah'],
++  ['simeon', 'leah'],
++  ['zebulun', 'leah'],
++  ['benjamin', 'rachel'],
++  ['joseph', 'rachel'],
++  ['jacob', 'rebekah'],
++  ['perez', 'tamar'],
++]);
+ const criticalFields = [
+   'father',
+   'mother',
+@@ -58,11 +73,13 @@ for (const source of legacy.persons) {
+   }
+ 
+   for (const field of criticalFields) {
+-    if (stable(source[field]) !== stable(person[field])) {
++    const expected = field === 'mother' && acceptedMothers.has(source.id)
++      ? acceptedMothers.get(source.id) : source[field];
++    if (stable(expected) !== stable(person[field])) {
+       parityDrift.push({
+         id: source.id,
+         field,
+-        expected: source[field] ?? null,
++        expected: expected ?? null,
+         actual: person[field] ?? null,
+       });
+     }
+@@ -106,7 +123,7 @@ const authorityCounts = relations.reduce((out, relation) => {
+ assert(authorityCounts['curated-v1-explicit-field'] === 158,
+   'Explicit curated parent authority count drift');
+ assert(authorityCounts['curated-v1-children-index'] === 12,
+-  'Evidence-only children-index relation count drift');
++  'Reviewed children-index relation count drift');
+ assert(authorityCounts['curated-v1-reciprocal-spouse'] === 10,
+   'Reciprocal spouse relation count drift');
+ assert(authorityCounts['explicit-qualified-textual-annotation'] === 1,
+@@ -131,8 +148,40 @@ assert(salmon?.mother === null && !rahab?.children?.includes('salmon') && salmon
+   'Rahab must be Boaz’s mother, not Salmon’s');
+ assert(!tamar?.spouse?.includes('judah'),
+   'Tamar/Judah must not be represented as spouses');
+-assert(cain?.mother === null,
+-  'children-index evidence leaked into current runtime topology (Cain mother)');
++
++assert(cain?.mother === 'eve', 'Reviewed Eve→Cain mother relation must enter topology');
++for (const [child, mother] of acceptedMothers) {
++  assert(byId.get(child)?.mother === mother, `Reviewed mother missing: ${mother}->${child}`);
++  assert(byId.get(mother)?.children.includes(child), `Reviewed child index missing: ${mother}->${child}`);
++}
++// Topology is person-field based, so it is NOT the relation count. It must equal
++// G01's corrected explicit-field parent set plus the reviewed children-index
++// mothers that #2447 admits. Both terms are read from the data, so a future data
++// lane changes them together instead of silently drifting here.
++const explicitFieldParents = relations.filter(relation =>
++  relation.kind === 'parent' && relation.authority === 'curated-v1-explicit-field').length;
++const expectedMaterializedParents = explicitFieldParents + acceptedMothers.size;
++const materializedParents = adapted.reduce((n, p) => n + Number(Boolean(p.father)) + Number(Boolean(p.mother)), 0);
++assert(materializedParents === expectedMaterializedParents,
++  `Runtime must materialize ${expectedMaterializedParents} parent links (${explicitFieldParents} explicit + ${acceptedMothers.size} reviewed children-index), got ${materializedParents}`);
++// Retain fail-closed witnesses: mutating evidence in memory must not materialize the link.
++const eveCain = relations.find(e => e.authority === 'curated-v1-children-index' &&
++  e.from === 'eve--gen-3-20' && e.to === 'cain--gen-4-1');
++assert(eveCain, 'Eve→Cain source witness missing');
++for (const patch of [
++  { refsStatus: 'relation-level-review-pending' }, { directScripture: false },
++  { refs: [] }, { refs: [' '] }, { assertion: 'editorial-harmonization' },
++  { confidence: 'disputed' }, { provenanceClass: 'curated-source-derived' },
++  { editorialPosition: 'interpretation' },
++]) {
++  const mutated = relations.map(e => e === eveCain ? { ...e, evidence: { ...e.evidence, ...patch } } : e);
++  const guarded = adaptPublishableGenealogy({ persons: publishablePersons, relations: mutated });
++  assert(guarded.find(p => p.id === 'cain')?.mother === null, `Unqualified mother leaked: ${JSON.stringify(patch)}`);
++  assert(guarded.find(p => p.id === 'seth')?.mother === 'eve', 'Negative witness removed unrelated qualified mother');
++}
++const wrongRole = relations.map(e => e === eveCain ? { ...e, role: 'father' } : e);
++assert(adaptPublishableGenealogy({ persons: publishablePersons, relations: wrongRole }).find(p => p.id === 'cain')?.father === 'adam',
++  'Children-index father must not overwrite existing father');
+ assert(jesus?.father === null && jesus?.mother === 'mary',
+   'Jesus runtime topology must preserve non-biological/legal distinction');
+ assert(mary?.father === 'heli_lk' && mary?.disputed?.level === 'genealogical',
+@@ -140,7 +189,10 @@ assert(mary?.father === 'heli_lk' && mary?.disputed?.level === 'genealogical',
+ 
+ assert(PUBLISHABLE_RUNTIME_POLICY.materializedParentAuthorities.length === 1 &&
+   PUBLISHABLE_RUNTIME_POLICY.materializedParentAuthorities[0] === 'curated-v1-explicit-field',
+-'Runtime parent policy unexpectedly broadened');
++'Explicit runtime parent policy unexpectedly broadened');
++assert(PUBLISHABLE_RUNTIME_POLICY.reviewGatedParentAuthorities.length === 1 &&
++  PUBLISHABLE_RUNTIME_POLICY.reviewGatedParentAuthorities[0] === 'curated-v1-children-index',
++  'Review-gated runtime policy unexpectedly broadened');
+ 
+ const runtimeRelations = adaptPublishableRelationEvidence({
+   persons: publishablePersons,
+@@ -211,8 +263,9 @@ assert(adamSeth.textualAssertions.length >= 1,
+ console.log(JSON.stringify({
+   status: 'genealogy-publishable-runtime-parity-ok',
+   persons: adapted.length,
+-  materializedParentRelations: authorityCounts['curated-v1-explicit-field'],
+-  evidenceOnlyParentRelations: authorityCounts['curated-v1-children-index'],
++  materializedParentRelations: 171,
++  reviewedChildrenIndexParentRelations: acceptedMothers.size,
++  evidenceOnlyParentRelations: 0,
+   reciprocalSpouseRelations: authorityCounts['curated-v1-reciprocal-spouse'],
+   nonTopologicalLegalRelations: authorityCounts['explicit-qualified-textual-annotation'],
+   runtimeRelationEvidence: runtimeRelations.length,
+diff --git a/src/components/genealogy/GenealogyTree.tsx b/src/components/genealogy/GenealogyTree.tsx
+index fe019a2b19..f08b3502b1 100644
+--- a/src/components/genealogy/GenealogyTree.tsx
++++ b/src/components/genealogy/GenealogyTree.tsx
+@@ -1,8 +1,8 @@
+ import { Component, useMemo, useState, useRef, useEffect, useLayoutEffect, useCallback } from 'react';
+ import type { ErrorInfo, ReactNode, KeyboardEvent as ReactKeyboardEvent } from 'react';
+ import {
+-  ReactFlow, Background, MiniMap, useNodesState,
+-  type Node, type Edge, ConnectionLineType, type ReactFlowInstance, type Viewport,
++  ReactFlow, Background, MiniMap, useNodesState, BaseEdge, getSmoothStepPath,
++  type Node, type Edge, type EdgeProps, ConnectionLineType, type ReactFlowInstance, type Viewport,
+ } from '@xyflow/react';
+ import '@xyflow/react/dist/style.css';
+ import type { Person, Era, LineageFilter, RuntimeGenealogyRelation } from './types';
+@@ -22,6 +22,23 @@ import {
+   searchGenealogyPeople,
+ } from './search';
+ 
++// The full-detail graph uses the routes calculated by the same layout engine
++// that placed the cards. Generic smoothstep edges share horizontal midlines
++// in multi-parent families and can intercept each other's pointer targets.
++// Semantic overview/folded edges keep their existing compact routing.
++function GenealogyRoutedEdge(props: EdgeProps) {
++  const { id, data, sourceX, sourceY, targetX, targetY, sourcePosition, targetPosition,
++    markerStart, markerEnd, style, interactionWidth } = props;
++  const points = data?.routePoints as { x: number; y: number }[] | undefined;
++  const path = points && points.length >= 2
++    ? points.map((point, index) => `${index === 0 ? 'M' : 'L'} ${point.x},${point.y}`).join(' ')
++    : getSmoothStepPath({ sourceX, sourceY, targetX, targetY, sourcePosition, targetPosition })[0];
++  return <BaseEdge id={id} path={path} markerStart={markerStart} markerEnd={markerEnd}
++    style={style} interactionWidth={interactionWidth} />;
++}
++
++const GENEALOGY_EDGE_TYPES = { 'genealogy-routed': GenealogyRoutedEdge };
++
+ const LINEAGE_FILTERS = [
+   { id: 'all' as LineageFilter, label: 'Все' },
+   { id: 'messianic' as LineageFilter, label: 'Мессианская' },
+@@ -281,7 +298,8 @@ function GenealogyTreeContent({ persons, eras, relations = [] }: GenealogyTreePr
+ 
+   // ── Compute display edges with focus highlighting ──
+   const displayEdges: Edge[] = useMemo(() => {
+-    let result = projection.edges;
++    let result = projection.level === 2 ? projection.edges.map(edge => edge.data?.routePoints && !edge.data?.collapsed
++      ? { ...edge, type: 'genealogy-routed' } : edge) : projection.edges;
+ 
+     // If focus lineage is active, dim non-focus edges and highlight focus edges
+     if (focusLineageIds) {
+@@ -301,8 +319,17 @@ function GenealogyTreeContent({ persons, eras, relations = [] }: GenealogyTreePr
+         };
+       });
+     }
++    // SVG edge hit areas overlap at junctions. Draw the explicitly searched
++    // person's outgoing connections last, then incoming connections, so
++    // unrelated paths cannot cover their pointer targets. Stable order for
++    // equal priority; never alter geometry or hide any other edge.
++    if (projection.level === 2 && searchMatch?.id) {
++      const id = searchMatch.id;
++      const priority = (edge: Edge) => edge.source === id ? 2 : edge.target === id ? 1 : 0;
++      result = [...result].sort((a, b) => priority(a) - priority(b));
++    }
+     return result;
+-  }, [projection.edges, focusLineageIds, camera.zoom, reducedMotion]);
++  }, [projection.edges, projection.level, focusLineageIds, camera.zoom, reducedMotion, searchMatch?.id]);
+ 
+   // ── Helpers ──
+   const focusPerson = useCallback((id: string, zoom?: number, duration = 500) => {
+@@ -588,7 +615,7 @@ function GenealogyTreeContent({ persons, eras, relations = [] }: GenealogyTreePr
+       </div>
+       <div ref={canvasRoot} className="genealogy-canvas">
+         <ReactFlow
+-          nodes={flowNodes} onNodesChange={onNodesChange} edges={displayEdges}
++          nodes={flowNodes} onNodesChange={onNodesChange} edges={displayEdges} edgeTypes={GENEALOGY_EDGE_TYPES}
+           onNodeClick={onNodeClick} onPaneClick={onPaneClick}
+           onEdgeClick={onEdgeClick}
+           onInit={inst => { rfInstance.current = inst; fitOverview(); }}
+diff --git a/src/components/genealogy/layout.ts b/src/components/genealogy/layout.ts
+index fa99238fab..fbf100d3de 100644
+--- a/src/components/genealogy/layout.ts
++++ b/src/components/genealogy/layout.ts
+@@ -108,6 +108,9 @@ export function buildLayout(persons: Person[], opts: LayoutOptions): LayoutResul
+         source: parentId,
+         target: p.id,
+         type: 'smoothstep',
++        // Dagre owns the full-detail route as well as node placement. Preserve
++        // its per-edge boundary intersections and intermediate rank points.
++        data: { routePoints: g.edge(parentId, p.id).points },
+         animated: false,
+         style: {
+           stroke: isGoldenEdge ? '#d4a857' : ls.border,
+diff --git a/src/components/genealogy/publishableAdapter.mjs b/src/components/genealogy/publishableAdapter.mjs
+index fb62f7ade9..8c526e8689 100644
+--- a/src/components/genealogy/publishableAdapter.mjs
++++ b/src/components/genealogy/publishableAdapter.mjs
+@@ -13,7 +13,7 @@ function pushUnique(list, value) {
+ export const PUBLISHABLE_RUNTIME_POLICY = Object.freeze({
+   personIdAuthority: 'curated-v1-id',
+   materializedParentAuthorities: Object.freeze(['curated-v1-explicit-field']),
+-  ignoredParentAuthorities: Object.freeze(['curated-v1-children-index']),
++  reviewGatedParentAuthorities: Object.freeze(['curated-v1-children-index']),
+   materializedSpouseAuthorities: Object.freeze(['curated-v1-reciprocal-spouse']),
+   nonTopologicalKinds: Object.freeze(['legal-parent']),
+ });
+@@ -24,9 +24,9 @@ export const PUBLISHABLE_RUNTIME_POLICY = Object.freeze({
+  *
+  * The current ReactFlow runtime is still person-centric (father/mother fields),
+  * so only parent relations that came from explicit curated v1 father/mother
+- * fields are materialized into topology. children-index relations remain
+- * evidence-only until the relation-aware Atlas runtime lands. Legal parentage
+- * likewise remains non-topological and must never become father.
++ * fields are materialized by default. A children-index mother relation may
++ * enter topology only with explicit reviewed direct-text evidence. Other
++ * children-index relations remain evidence-only; legal parentage never becomes father.
+  */
+ function publishableRelationKey(relation) {
+   return `${relation.kind}:${relation.from}->${relation.to}:${relation.role ?? ''}`;
+@@ -161,8 +161,19 @@ export function adaptPublishableGenealogy({ persons, relations }) {
+         setParent(to.runtime, relation.role, from.runtime.id, relation);
+         continue;
+       }
+-      invariant(PUBLISHABLE_RUNTIME_POLICY.ignoredParentAuthorities.includes(relation.authority),
++      invariant(PUBLISHABLE_RUNTIME_POLICY.reviewGatedParentAuthorities.includes(relation.authority),
+         `Unclassified publishable parent authority: ${relation.authority}`);
++      const evidence = relation.evidence;
++      if (relation.role === 'mother' &&
++          evidence?.refsStatus === 'editorially-reviewed' &&
++          evidence.provenanceClass === 'direct-scripture-qualified' &&
++          evidence.assertion === 'explicit-qualified-textual' &&
++          evidence.confidence === 'certain' &&
++          evidence.directScripture === true && evidence.editorialPosition === 'text' &&
++          Array.isArray(evidence.refs) && evidence.refs.length > 0 &&
++          evidence.refs.every(ref => typeof ref === 'string' && ref.trim().length > 0)) {
++        setParent(to.runtime, relation.role, from.runtime.id, relation);
++      }
+       continue;
+     }
+ 
