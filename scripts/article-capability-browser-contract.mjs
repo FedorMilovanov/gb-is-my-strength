@@ -126,6 +126,27 @@ async function exerciseFaqProgressive(browser, browserName, baseUrl, route, view
     // Read text nodes with block boundaries, preserve inline punctuation and
     // ignore decorative question markers and generated tooltip children, while
     // retaining the glossary term and Scripture-reference labels themselves.
+    const builtFile = resolveRequestPath(route.path);
+    const builtHtml = fs.readFileSync(builtFile, 'utf8');
+    const builtJsonLd = [...builtHtml.matchAll(/<script\b([^>]*)>([\s\S]*?)<\/script>/gi)]
+      .filter(match => /type=["']application\/ld\+json["']/i.test(match[1]))
+      .map(match => {
+        try {
+          const value = JSON.parse(match[2]);
+          const graph = Array.isArray(value['@graph']) ? value['@graph'] : [value];
+          const faq = graph.find(node => node['@type'] === 'FAQPage');
+          return { attrs: match[1].trim(), graphTypes: graph.map(node => node['@type']), firstFaqAnswer: faq?.mainEntity?.[0]?.acceptedAnswer?.text };
+        } catch (error) {
+          return { attrs: match[1].trim(), parseError: String(error), snippet: match[2].slice(0, 250) };
+        }
+      });
+    const distEnhancementPath = path.join(DIST, 'js', 'enhancements.js');
+    const distEnhancement = fs.existsSync(distEnhancementPath) ? fs.readFileSync(distEnhancementPath, 'utf8') : '';
+    const builtDiagnostics = {
+      jsonLd: builtJsonLd,
+      enhancementScriptRefs: [...builtHtml.matchAll(/<script\b[^>]*src=["']([^"']*enhancements\.js[^"']*)["'][^>]*>/gi)].map(match => match[1]),
+      distEnhancementHasTooltipFilter: distEnhancement.includes('.bref[data-ref] > .btip,.gterm > .gtip'),
+    };
     const parity = await buttons.evaluateAll(nodes => {
       const blocks = new Set(['P', 'UL', 'LI', 'OL']);
       const text = node => {
@@ -135,15 +156,26 @@ async function exerciseFaqProgressive(browser, browserName, baseUrl, route, view
         return blocks.has(node.tagName) ? ' ' + value + ' ' : value;
       };
       const normalize = node => text(node).replace(/\s+/g, ' ').trim();
-      const schemas = [...document.querySelectorAll('script[type="application/ld+json"]')]
-        .map(script => JSON.parse(script.textContent)).flatMap(value => value['@graph'] || [value])
+      const scripts = [...document.querySelectorAll('script[type="application/ld+json"]')];
+      const parsed = scripts.map(script => JSON.parse(script.textContent));
+      const schemas = parsed.flatMap(value => value['@graph'] || [value])
         .filter(value => value['@type'] === 'FAQPage');
       const pairs = nodes.map(question => {
         const answer = document.getElementById(question.getAttribute('aria-controls'))
           ?.querySelector('.faq-accordion__body-inner');
         return { question: normalize(question), answer: answer ? normalize(answer) : null };
       });
-      return { schemas: schemas.length, entities: schemas[0]?.mainEntity, pairs };
+      const runtimeDiagnostics = {
+        jsonLd: parsed.map((value, index) => {
+          const graph = Array.isArray(value['@graph']) ? value['@graph'] : [value];
+          const faq = graph.find(node => node['@type'] === 'FAQPage');
+          return { index, graphTypes: graph.map(node => node['@type']), firstFaqAnswer: faq?.mainEntity?.[0]?.acceptedAnswer?.text };
+        }),
+        enhancementScriptRefs: [...document.scripts].map(script => script.getAttribute('src')).filter(src => src && src.includes('enhancements.js')),
+        tooltipNodes: [...document.querySelectorAll('.faq-accordion__body-inner .bref[data-ref] > .btip')].map(node => node.textContent),
+        firstReferenceHtml: document.querySelector('.faq-accordion__body-inner .bref[data-ref]')?.outerHTML?.slice(0, 1200),
+      };
+      return { schemas: schemas.length, entities: schemas[0]?.mainEntity, pairs, runtimeDiagnostics };
     });
     assert.equal(parity.schemas, 1, label + ': expected one FAQPage');
     assert.ok(Array.isArray(parity.entities), label + ': FAQPage mainEntity missing');
@@ -154,7 +186,7 @@ async function exerciseFaqProgressive(browser, browserName, baseUrl, route, view
       assert.equal(entity['@type'], 'Question', item + ': invalid Question');
       assert.equal(entity.acceptedAnswer?.['@type'], 'Answer', item + ': invalid Answer');
       assert.equal(entity.name, pair.question, item + ': question differs from reader');
-      assert.equal(entity.acceptedAnswer.text, pair.answer, item + ': answer differs from reader');
+      assert.equal(entity.acceptedAnswer.text, pair.answer, item + ': answer differs from reader; diagnostics=' + JSON.stringify({ built: builtDiagnostics, runtime: parity.runtimeDiagnostics }));
     });
     const states = await buttons.evaluateAll(nodes => nodes.map(q => {
       const b = document.getElementById(q.getAttribute('aria-controls'));
