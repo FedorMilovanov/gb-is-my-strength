@@ -154,7 +154,7 @@ try {
       const viewBox = svg?.viewBox?.baseVal;
       const labelText=label?.textContent||'';
       const km = Number.parseFloat(labelText.replace(/^≈\s*/,''));
-      const kmPerUnit = window.MapEngine?.distanceKm?.({ x: 0, y: 0 }, { x: 1, y: 0 });
+      const kmPerUnit = Number(stage?.dataset?.mapKmPerUnit);
       const renderedWidth = canvas?.getBoundingClientRect().width || 0;
       const renderedHeight = canvas?.getBoundingClientRect().height || 0;
       const lineWidth = line?.getBoundingClientRect().width || 0;
@@ -166,7 +166,9 @@ try {
         centerY: viewBox ? viewBox.y+viewBox.height/2 : null,
         lineWidth,
         km,
-        kmPerUnit,labelText,scaleStatus:label?.closest('.me-scale')?.getAttribute('data-scale-status')||null,
+        kmPerUnit,labelText,
+        coordinateFamily:stage?.dataset?.mapCoordinateFamily||null,
+        scaleStatus:stage?.dataset?.mapScaleStatus||label?.closest('.me-scale')?.getAttribute('data-scale-status')||null,
         expectedWidth: km && kmPerUnit && viewBox?.width && viewBox?.height
           ? km * Math.min(renderedWidth / viewBox.width,renderedHeight / viewBox.height) * (1 / kmPerUnit)
           : 0,
@@ -174,7 +176,7 @@ try {
     });
     const before = await scaleFacts();
     check('Artistic map scale exposes approximate status and localized unit',
-      before.scaleStatus==='approximate' && /^≈\s+[\d.]+\s+км$/.test(before.labelText),
+      before.coordinateFamily==='levant' && before.scaleStatus==='approximate' && /^≈\s+[\d.]+\s+км$/.test(before.labelText),
       JSON.stringify(before));
     check('Scale bar matches rendered canvas geometry before resize', before.renderedWidth > 0 && before.expectedWidth > 0 && expectedScaleDelta(before) <= 2.5, JSON.stringify(before));
 

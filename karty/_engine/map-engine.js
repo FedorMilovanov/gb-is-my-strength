@@ -1390,6 +1390,8 @@ span.map-arch-source__link{color:var(--me-text,#e9e4d6)}
     container.setAttribute('data-map-capabilities',routeCapabilities.join(' '));
     container.setAttribute('data-map-coordinate-family',cfg.coordinateSpace?.family||'unassigned');
     container.setAttribute('data-map-scale-status',cfg.scaleStatus||'uncalibrated');
+    if(hasDistanceScale(cfg.kmPerUnit,cfg.scaleStatus))container.setAttribute('data-map-km-per-unit',String(cfg.kmPerUnit));
+    else container.removeAttribute('data-map-km-per-unit');
     
     const canvas=document.createElement('div');canvas.className='me-canvas';
     function viewportAspect(){
@@ -4128,7 +4130,7 @@ container.appendChild(panel);
         destroySpecialOverlay(introOverlayOwner);
         _cleanupAll();
         container.innerHTML='';container.className='';
-        container.removeAttribute('data-map-archetype');container.removeAttribute('data-map-capabilities');container.removeAttribute('data-map-coordinate-family');container.removeAttribute('data-map-scale-status');
+        container.removeAttribute('data-map-archetype');container.removeAttribute('data-map-capabilities');container.removeAttribute('data-map-coordinate-family');container.removeAttribute('data-map-scale-status');container.removeAttribute('data-map-km-per-unit');
       }
     };
     return instance;

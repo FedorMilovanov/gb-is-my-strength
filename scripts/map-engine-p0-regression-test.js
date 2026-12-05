@@ -216,6 +216,8 @@ check(
     /config\.baseGeoUrl\?\?route\?\.meta\?\.base_geo_url/.test(source) &&
     /normalizeCoordinateSpace\(readCoordinateSpacePayload\(config\),route\?\.meta\?\.id\)/.test(source) &&
     /kmPerUnit:coordinateSpace\.kmPerUnit,scaleStatus:coordinateSpace\.scaleStatus/.test(source) &&
+    /data-map-coordinate-family/.test(source) &&
+    /data-map-km-per-unit/.test(source) &&
     /readArchaeologyProjection\(config\.archaeologyPayloadId\|\|['"]map-archaeology-projection['"]\)/.test(source) &&
     /container\.setAttribute\(['"]data-map-state['"],['"]ready['"]\)/.test(source),
   'All MapEngine routes must share one fetch/create/ready lifecycle instead of duplicating it in route components.'
