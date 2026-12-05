@@ -58,7 +58,9 @@ const runtimeRegistry={spaces:{levant:levantSpace,mediterranean:mediterraneanSpa
 check('Coordinate registry resolves exactly one family for each map',
   geometryEngine.resolveCoordinateSpace(runtimeRegistry,'avraam').family==='levant' &&
   geometryEngine.resolveCoordinateSpace(runtimeRegistry,'pavel').family==='mediterranean' &&
-  (()=>{try{geometryEngine.resolveCoordinateSpace({spaces:{levant:levantSpace,alsoLevant:{...levantSpace,family:'alsoLevant'}}},'avraam');return false}catch{return true}})(),
+  (()=>{try{geometryEngine.resolveCoordinateSpace({spaces:{levant:levantSpace,alsoLevant:{...levantSpace,family:'alsoLevant'}}},'avraam');return false}catch{return true}})() &&
+  (()=>{try{geometryEngine.normalizeCoordinateSpace({...levantSpace,maps:['avraam','avraam']},'avraam');return false}catch{return true}})() &&
+  (()=>{try{geometryEngine.resolveCoordinateSpace(runtimeRegistry,'missing-map');return false}catch{return true}})(),
   'Map membership must be unique; unknown or duplicate family assignments must fail closed.');
 check('Coordinate registry binds map identity, camera and approximate scale as one contract',
   geometryEngine.normalizeCoordinateSpace(levantSpace,'avraam').family==='levant' &&
@@ -220,7 +222,7 @@ check(
     /typeof config\.afterCreate===['"]function['"]/.test(source) &&
     /typeof instance\.destroy===['"]function['"]\)instance\.destroy\(\)/.test(source) &&
     /config\.baseGeoUrl\?\?route\?\.meta\?\.base_geo_url/.test(source) &&
-    /normalizeCoordinateSpace\(readCoordinateSpacePayload\(config\),route\?\.meta\?\.id\)/.test(source) &&
+    /readCoordinateSpacePayload\(config,route\?\.meta\?\.id\)/.test(source) &&
     /kmPerUnit:coordinateSpace\.kmPerUnit,scaleStatus:coordinateSpace\.scaleStatus/.test(source) &&
     /data-map-coordinate-family/.test(source) &&
     /data-map-km-per-unit/.test(source) &&

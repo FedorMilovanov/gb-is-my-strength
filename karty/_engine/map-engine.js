@@ -90,7 +90,7 @@ const MapEngine = (function() {
     if(input.status!=='active')throw new Error('MapEngine: coordinate-space family is not active');
     if(typeof mapId!=='string'||!mapId||input.mapId!==mapId)throw new Error('MapEngine: coordinate-space map identity mismatch');
     if(typeof input.family!=='string'||!input.family.trim())throw new Error('MapEngine: coordinate-space family id missing');
-    if(!Array.isArray(input.maps)||!input.maps.includes(mapId))throw new Error('MapEngine: map is not registered in its coordinate family');
+    if(!Array.isArray(input.maps)||input.maps.filter(item=>item===mapId).length!==1)throw new Error('MapEngine: map membership must be unique within its coordinate family');
     const box=String(input.viewBox||'').trim().split(/\s+/).map(Number);
     if(box.length!==4||!box.every(Number.isFinite)||box[0]!==0||box[1]!==0||box[2]<=0||box[3]<=0)throw new Error('MapEngine: unsupported coordinate-space viewBox');
     const W0=Number(input.W0),H0=Number(input.H0),padX=Number(input.pad?.x),padY=Number(input.pad?.y);
