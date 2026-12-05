@@ -319,8 +319,17 @@ function GenealogyTreeContent({ persons, eras, relations = [] }: GenealogyTreePr
         };
       });
     }
+    // SVG edge hit areas overlap at junctions. Draw the explicitly searched
+    // person's outgoing connections last, then incoming connections, so
+    // unrelated paths cannot cover their pointer targets. Stable order for
+    // equal priority; never alter geometry or hide any other edge.
+    if (projection.level === 2 && searchMatch?.id) {
+      const id = searchMatch.id;
+      const priority = (edge: Edge) => edge.source === id ? 2 : edge.target === id ? 1 : 0;
+      result = [...result].sort((a, b) => priority(a) - priority(b));
+    }
     return result;
-  }, [projection.edges, projection.level, focusLineageIds, camera.zoom, reducedMotion]);
+  }, [projection.edges, projection.level, focusLineageIds, camera.zoom, reducedMotion, searchMatch?.id]);
 
   // ── Helpers ──
   const focusPerson = useCallback((id: string, zoom?: number, duration = 500) => {

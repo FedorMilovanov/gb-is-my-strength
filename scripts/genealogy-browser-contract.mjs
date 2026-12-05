@@ -650,7 +650,21 @@ async function clickVisibleGenealogyEdge(page, edge) {
     }
     return null;
   });
-  assert.ok(point, 'Relationship has no exposed pointer target in the focused viewport');
+  if (!point) {
+    const diagnostic = await edge.evaluate(path => {
+      const length = path.getTotalLength(), matrix = path.getScreenCTM();
+      const bounds = path.getBoundingClientRect();
+      const hits = matrix ? [0.1, 0.3, 0.5, 0.7, 0.9].map(fraction => {
+        const p = path.getPointAtLength(length * fraction).matrixTransform(matrix);
+        const hit = document.elementFromPoint(p.x, p.y);
+        return { x: Math.round(p.x), y: Math.round(p.y),
+          hit: hit?.closest('[data-testid], [data-id]')?.getAttribute('data-testid') ??
+            hit?.closest('[data-id]')?.getAttribute('data-id') ?? hit?.tagName ?? null };
+      }) : [];
+      return { bounds: bounds.toJSON(), viewport: [innerWidth, innerHeight], hits };
+    });
+    assert.fail('Relationship has no exposed pointer target: ' + JSON.stringify(diagnostic));
+  }
   await page.mouse.click(point.x, point.y);
 }
 
@@ -823,8 +837,18 @@ async function assertFocusInteractions(page) {
   assert.equal(await page.evaluate(() => document.activeElement?.getAttribute('data-id')), 'adam',
     'Pending relation inspector did not restore focus to its source person');
 
-  // Both parents of the same child must remain independently clickable.
+  // Both parents must remain independently clickable. On a narrow viewport,
+  // searching the child need not expose the mother's entire incoming route.
+  // Use the ordinary search UI to bring the mother into view, and test the
+  // actual SVG pointer target (not a synthetic dispatch or force click).
+  await page.getByRole('combobox', { name: 'Поиск по имени' }).fill('Ева');
+  await page.waitForFunction(() =>
+    document.querySelector('[data-genealogy-app]')?.getAttribute('data-genealogy-search-person') === 'eve');
   await waitForViewportStable(page);
+  await page.getByRole('button', { name: 'Отдалить', exact: true }).click();
+  await waitForViewportStable(page);
+  assert.equal(await page.locator('[data-genealogy-app]').getAttribute('data-genealogy-level'), '2',
+    'Mother relation pointer test must remain in full-detail mode');
   const eveSethEdge = page.locator('[data-testid="rf__edge-eve->seth"] .react-flow__edge-interaction');
   await clickVisibleGenealogyEdge(page, eveSethEdge);
   const motherPanel = page.getByRole('complementary', { name: 'Основание связи: Ева — Сиф' });
