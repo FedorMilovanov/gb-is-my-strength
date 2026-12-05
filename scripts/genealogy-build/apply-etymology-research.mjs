@@ -4,8 +4,9 @@
  * (data/genealogy/v2/research/etymology/*.json) в name-etymology.json.
  *
  * Правила:
- *  - ключ записи = persons.json key (En@Ref); en→key резолвится по persons,
- *    известные расхождения — в KEY_OVERRIDES;
+ *  - ключ записи = persons.json key (En@Ref); уникальное en→key резолвится по persons,
+ *    неоднозначные имена требуют явного KEY_OVERRIDES; отсутствующие ключи блокируются;
+ *    исключение — явно перечисленные неперсональные исследовательские сущности;
  *  - идемпотентно: существующие key не перезатираются (ядро 70 — курируемый
  *    слой, победа за ним);
  *  - детерминизм: без Date.now()/Math.random(); сортировка стабильная.
@@ -26,7 +27,7 @@ const KEY_OVERRIDES = {
   Jeconiah: 'Jehoiachin@2Ki.24.6',
   Abijah: 'Abijah@1Ki.14.31',
   'Jehoram': 'Jehoram@1Ki.22.50',
-  'Uzziah': 'Uzziah@2Ki.15.13',
+  'Uzziah': 'Uzziah@2Ki.14.21',
   Jehoash: 'Joash@2Ki.13.9',        // Иоас, царь Израиля (4Цар 13:9)
   'James son of Alphaeus': 'James@Mat.10.3',
   'Thaddaeus': 'Judas@Mat.10.3',    // Иуда Иаковлев = Фаддей (Лк 6:16)
@@ -53,12 +54,35 @@ const KEY_OVERRIDES = {
   Molech: 'Molech@Lev.18.21',
 };
 
+// Explicit research-only entities; never silently treat them as TIPNR persons.
+const NON_PERSON_KEYS = new Set(['Edom@Gen.25.30', 'Bozrah@Gen.36.33', 'Molech@Lev.18.21']);
+
+function resolveResearchKey(en, enToKeys, personKeys, overrides, nonPersonKeys) {
+  if (Object.hasOwn(overrides, en)) {
+    const key = overrides[en];
+    return personKeys.has(key) || nonPersonKeys.has(key)
+      ? { key }
+      : { reason: `invalid override ${key}` };
+  }
+  const candidates = [...(enToKeys.get(en) ?? [])].sort();
+  if (candidates.length === 1) return { key: candidates[0] };
+  return { reason: candidates.length
+    ? `ambiguous name (${candidates.join(', ')})`
+    : 'no matching person' };
+}
+
 async function main() {
   const main = JSON.parse(await readFile(path.join(V2, 'name-etymology.json'), 'utf8'));
   const persons = JSON.parse(await readFile(path.join(V2, 'persons.json'), 'utf8'));
   const parr = Array.isArray(persons) ? persons : (persons.persons || Object.values(persons));
-  const enToKey = new Map();
-  for (const p of parr) if (p.en && p.key && !enToKey.has(p.en)) enToKey.set(p.en, p.key);
+  const enToKeys = new Map();
+  const personKeys = new Set();
+  for (const p of parr) {
+    if (!p.en || !p.key) continue;
+    personKeys.add(p.key);
+    if (!enToKeys.has(p.en)) enToKeys.set(p.en, new Set());
+    enToKeys.get(p.en).add(p.key);
+  }
   const haveKey = new Set(main.entries.map(e => e.key));
 
   const files = (await readdir(RES)).filter(f => f.endsWith('.json')).sort();
@@ -67,8 +91,8 @@ async function main() {
   for (const f of files) {
     const batch = JSON.parse(await readFile(path.join(RES, f), 'utf8'));
     for (const e of batch.entries || []) {
-      const key = KEY_OVERRIDES[e.en] || enToKey.get(e.en);
-      if (!key) { noKey.push(`${f}: ${e.en}`); continue; }
+      const { key, reason } = resolveResearchKey(e.en, enToKeys, personKeys, KEY_OVERRIDES, NON_PERSON_KEYS);
+      if (!key) { noKey.push(`${f}: ${e.en} — ${reason}`); continue; }
       if (haveKey.has(key)) {
         // существующую запись не перезатираем (ядро побеждает), но
         // пустые поля дозаполняем из батча — например, отображаемое ru
