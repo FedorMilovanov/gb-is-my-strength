@@ -14,16 +14,24 @@ const key = (en, ref) => norm(en) + '|' + norm(ref);
 const map = new Map();
 for (const f of ['japheth.json', 'ham.json', 'shem.json']) {
   const arr = JSON.parse(await readFile(join(RES, f), 'utf8'));
-  for (const e of arr) map.set(key(e.en, e.ref), e);
+  for (const e of arr) {
+    const k = key(e.en, e.ref);
+    if (!e.en || !e.ref || map.has(k)) throw new Error(`Missing or duplicate nation research identity: ${f}: ${k}`);
+    if (!['certain', 'probable', 'disputed', 'obscure'].includes(e.confidence) || !Array.isArray(e.sources) || !e.sources.length) throw new Error(`Invalid research evidence fields: ${f}: ${k}`);
+    map.set(k, e);
+  }
 }
 console.log('research entries:', map.size);
 
 const doc = JSON.parse(await readFile(OUT, 'utf8'));
-let hit = 0; const miss = [];
+let hit = 0; const miss = []; const seen = new Set();
 (function walk(list) {
   for (const n of list ?? []) {
     if (n.en && n.ref) {
-      const r = map.get(key(n.en, n.ref));
+      const k = key(n.en, n.ref);
+      if (seen.has(k)) throw new Error(`Duplicate table identity: ${k}`);
+      seen.add(k);
+      const r = map.get(k);
       if (r) {
         n.confidence = r.confidence;
         n.spravka = r.spravkaRu;
@@ -41,7 +49,9 @@ let hit = 0; const miss = [];
   }
 })(doc.branches);
 
-doc._meta.status = 'phase2-verified: отождествления перепроверены (веб + ISBE/ABD/ассириология/эпиграфика); confidence + spravka + sources + mythWatch';
+if (miss.length || map.size) throw new Error(`Nation research join incomplete: missing=${miss.join('; ')} extra=${[...map.keys()].join('; ')}`);
+// Importing the research batch does not independently certify its evidence.
+
 doc._meta.confidenceLegend = { certain: 'широкий консенсус', probable: 'хорошо обосновано, не бесспорно', disputed: 'мнения расходятся', obscure: 'данных мало' };
 doc._meta.mythWatchNote = 'mythWatch отмечает популярные, но НЕнаучные отождествления, которые не следует распространять (напр. Магог=Россия, Фарсис=Британия, «проклятие Хама» как оправдание расизма, Фалек=раскол континентов).';
 
