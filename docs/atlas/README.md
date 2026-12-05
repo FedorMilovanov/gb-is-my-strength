@@ -79,6 +79,103 @@
    сайте. Новые общие примитивы выделять после доказанной потребности; не
    создавать второй движок или косметические PR без пользовательской ценности.
 
+### Унификация: один Atlas Core, не одинаковые карты
+
+Цель — новая карта описывается каноническими данными, географическим семейством,
+архетипом, capabilities и содержательными настройками. Она не требует копии
+движка, новой системы панелей, собственного поиска или независимого набора
+фактов. Универсальность не означает одинаковые композиции или обязательность
+всех функций на каждой карте. Route, territorial, political, thematic, overview
+и будущие city-планы должны иметь подходящие архетипу сценарии; city ещё не
+поддержан текущим enum, поэтому не обещать его до отдельной реализации.
+
+**Целевой поток:** Research authority → canonical entity/source/geometry
+registries + route view → validated immutable effective atlas projection →
+shared geometry/state/capability primitives → native interactive, sheet/export,
+static/no-JS/print/search projections. У представлений допустимы разные
+рендереры, но не разные утверждения, идентификаторы, уровни уверенности,
+геометрия и права. Atlas relation graph (/map/) — отдельный продуктовый
+архетип, не третий библейский SVG-движок; интегрировать через stable IDs/links,
+не сливать DOM или состояния механически.
+
+**Текущая проверенная граница (source 80421c96):**
+
+- [MapEngine](../../karty/_engine/map-engine.js) и [MapPageShell](../../src/components/karty/_shared/MapPageShell.astro)
+  уже общие у native Avraam/Ishod. Семантический zoom существует; сохранять
+  рабочие контракты и owner golden, не переписывать ядро по размеру файла.
+- [sheet-engine](../../scripts/lib/sheet-engine.js) — отдельная визуальная
+  проекция; [сборщик листов](../../scripts/atlas-build-sheet.js) читает raw route,
+  а [экспорт](../../scripts/atlas-export-sheet.js) получает SVG из её HTML.
+  Текущий Ishod runtime [adaptRoute/renderCorridors](../../src/components/karty/ishod/IshodMap.astro)
+  и [static projection](../../src/components/karty/ishod/IshodStaticProjection.astro)
+  применяют authority разными путями. Raw лист пока нельзя считать
+  эквивалентным читательской карте Пи-Гахирофа без readback. Не публиковать
+  такие экспорты как авторитетные до доказательства parity.
+- [Координатный реестр](../../data/atlas/coordinate-spaces.json) содержит
+  active levant, mediterranean, urheimat. В нём mediterranean: kmPerUnit=null,
+  baseGeo=null; sheet builder назначает семейства и base path своим списком,
+  sheet-engine задаёт 1.354 km/unit, MapEngine имеет legacy default 0.92.
+  Это исходное расхождение владельцев метаданных, не доказанная точность
+  масштаба. Не выбирать один коэффициент голосованием и не применять
+  levant defaults к неизвестной географии. Художественные x/y не дают
+  обратного lat/lng или достоверного пройденного расстояния.
+- Все 144 place occurrences в 11 route.json имеют placeId на данном anchor;
+  наличие ссылки не доказывает использование canonical entity во всех
+  проекциях. Shvatim содержит regions, sheet-engine имеет их рендер, но
+  интерактивная публикация shvatim withheld; capability parity не доказан.
+- [Схема](../../karty/_shared/route.schema.json) и текущий runtime совпадают
+  по enum архетипов/capabilities; [API README](../../karty/_shared/README.md)
+  содержит исторические указания о standalone inline engine, которые не
+  являются разрешением создавать новый runtime.
+- [Research atlas README](https://github.com/FedorMilovanov/Research/blob/main/БИБЛЕЙСКИЙ%20АТЛАС/README.md)
+  требует evidenceClass/accessState/locatorState/rightsState/publicationState
+  отдельно от localization confidence. Исторический Product `level: B`
+  в source records не равен автоматически B1. Миграция нужна с
+  проверяемыми локаторами и правами, без слепого переименования уровней.
+
+**Порядок инженерного развития (каждая ступень — самостоятельный bounded lane):**
+
+1. Baseline Avraam: зафиксировать effective fields/feature IDs, состояния,
+   actual rendered geometry, source drawer, static/search/print parity.
+   Сначала наблюдение, затем общий примитив; не массовый rewrite.
+2. Общий pure resolver для effective atlas projection: resolve stable place
+   IDs, candidate/uncertainty authorities, chronology, evidence and rights,
+   explicit unsupported/missing data. Runtime, build, sheet, export,
+   text/search должны получать одинаковые нормализованные факты. Начать
+   с одного доказанного Avraam case, контрольный Ishod uncertainty corridor —
+   только после reference acceptance или отдельного разрешённого read-only probe.
+3. Единый family resolver из coordinate-spaces, включая base asset/version,
+   viewBox, projection kind, transform, accuracy/scale status. Отдельно
+   сверить геометрию и реальные координаты; не менять frozen base без SYSTEM.
+   При неизвестном масштабе не обещать точные километры. Разные семьи
+   сохраняют собственную географию и подписывают статус реконструкции.
+4. Общая feature model: point / uncertainty-area / region / semantic route
+   graph, independent confidence and chronology; shared IDs for labels,
+   hit targets, legend, source cards. Обобщать geometry, label collision
+   and semantic zoom, только когда доказана общая потребность. Слои и
+   архетипы декларативны, не через `if (slug === ...)` в ядре.
+5. Унифицировать общие user capabilities: поиск мест и событий, переходы
+   между картами/Писанием, story/timeline/layers, deep links, keyboard/touch,
+   selection/focus restore, theme, reduced motion, fallback. Состояние
+   переносить только если совместимо с archetype/coordinate family.
+6. Архетипы и контрольные карты: Avraam route → Ishod uncertainty route →
+   shvatim territorial → melachim political → pavel Mediterranean route →
+   thematic/overview, затем city. Порядок возврата витрины по-прежнему
+   governed Atlas Contract; это порядок доказательства архитектурных
+   возможностей, не автоматический release order.
+7. Профильная приёмка: существующие schema/registry/engine guards,
+   exact-head interactive vs static vs export evidence по feature IDs и
+   утверждениям, macro/micro screenshots, geometry bounds, accessibility,
+   owner golden. Отдельно проверять failure paths и no-JS. Новый guard
+   добавлять только для доказанного cross-projection failure.
+
+**Критерий универсальности:** добавление следующей карты поддержанного
+архетипа не требует изменения ядра, а изменение общего примитива проходит
+на эталоне и контрольном потребителе, не уничтожая индивидуальность карты.
+Для нового архетипа — сначала реальная потребность, затем общий контракт
+и минимальное расширение. Формальный зелёный schema check не является
+доказательством полной универсальности.
+
 ### Контрольная точка 2026-12-05
 
 - Source anchor: [80421c96](https://github.com/FedorMilovanov/gb-is-my-strength/commit/80421c9685a99b6d9c76d5e9f8cf844ba1271a9c).
