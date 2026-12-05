@@ -345,7 +345,7 @@ async function main() {
   const { server, origin } = await startStaticServer(distRoot);
   const browser = await chromium.launch({ headless: true });
   const report = {
-    exactHead: process.env.GITHUB_SHA || null,
+    exactHead: process.env.SOURCE_SHA || null,
     fixture: { preferred: fixture.preferred.id, anchored: fixture.anchored.id },
   };
 
