@@ -54,6 +54,10 @@ Risk mode does not decide when to push. Execution and economical checkpoints are
 
 Reference-based work is not automatically SYSTEM. A route-local implementation may be LANE, but creating or changing the transfer policy, a blocking contract, a protected reference snapshot or a shared guard is SYSTEM. Exact-replica claims must follow `REFERENCE_TRANSFER_POLICY.md`; “same text/classes” is not visual proof.
 
+### Team composition is separate from risk mode
+
+For Arena work, choose SOLO, lead + reviewers, lead + specialists or a wider team only as the task warrants; see [`ARENA-TEAM-MODEL.md`](ARENA-TEAM-MODEL.md). Risk mode still describes change risk, not headcount. Do not split one fix into multiple lanes merely because several agents are available. Review-only help normally comments on the canonical PR and does not create another branch or PR.
+
 ## 3. Minimum declaration
 
 Record only what prevents collision and proves the result:
