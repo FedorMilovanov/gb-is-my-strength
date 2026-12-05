@@ -248,7 +248,7 @@ This CI verifies the **implementation head** `5db098a…`. It does not certify t
 
 ## E. Remaining work and blockers
 
-1. **Report-PR exact-head CI:** pending until this report's final pushed head is checked. Pending is not PASS.
+1. **Report-PR exact-head CI:** the final pushed head must show completed required checks; see PR #2463 checks. Pending is not PASS.
 2. **Issue #2349 remains open:** the specific «Анатомия падения» cold-font first-PDF reproduction was reported on older main `9edef94e`; this audit did not re-prove or close it at `5db098a…`. Native OS Save-as-PDF remains required evidence.
 3. **Issue #2290 remains open:** owner visual stop-ship. Matched reference/candidate/real-production screenshots and explicit owner approval are still required; CI success is not visual sign-off.
 4. **Resume acceptance semantics:** the observed 959 px restore drift needs an owner decision before it can be classified as a defect.
