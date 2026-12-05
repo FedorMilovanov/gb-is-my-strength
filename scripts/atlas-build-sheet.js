@@ -13,11 +13,10 @@
 
 const fs = require('fs');
 const path = require('path');
-const { buildSheetHtml } = require('./lib/sheet-engine');
+const { renderCurrentSheet } = require('./lib/atlas-sheet-inputs');
 
 const ROOT = path.resolve(__dirname, '..');
 const OUTDIR = path.join(ROOT, 'audit', 'atlas-preview');
-const { coordinateSpaces } = require('./lib/atlas-coordinate-spaces');
 
 const ORDER = ['nachalo','avraam','ishod','shvatim','shoftim','melachim','yeshua','early-church','pavel','revelation','maccabim'];
 const TITLES = {};
@@ -31,14 +30,11 @@ const slugs = args.length ? args :
 let failed = 0;
 for (const slug of slugs) {
   try {
-    const route = JSON.parse(fs.readFileSync(path.join(ROOT, 'karty', slug, 'route.json'), 'utf8'));
-    const { family, baseGeo } = coordinateSpaces.forMap(slug);
-    const baseSvg = fs.readFileSync(path.join(ROOT, baseGeo), 'utf8');
     const spine = ORDER.map(s2 => ({
       slug: s2, title: TITLES[s2], current: s2 === slug,
       cover: fs.existsSync(path.join(ROOT, 'images', `atlas-${s2}-scene-600w.webp`)) ? `../../images/atlas-${s2}-scene-600w.webp` : null,
     }));
-    const html = buildSheetHtml(route, { family, baseSvg, slug, sheetNo: (route.meta || {}).sheet_no, spine });
+    const { html, route } = renderCurrentSheet(slug, { root: ROOT, spine });
     fs.writeFileSync(path.join(OUTDIR, `sheet-${slug}.html`), html);
     console.log(`[sheet] ${slug}: ${route.places.length} мест → sheet-${slug}.html`);
   } catch (e) {
