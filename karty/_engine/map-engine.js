@@ -73,10 +73,17 @@ const MapEngine = (function() {
     };
   }
 
+  function hasDistanceScale(kmPerUnit){
+    return Number.isFinite(kmPerUnit)&&kmPerUnit>0;
+  }
   function distanceKm(p1,p2,kmPerUnit=DEFAULTS.kmPerUnit){
-    const dx=Number(p2?.x)-Number(p1?.x),dy=Number(p2?.y)-Number(p1?.y);
-    const unit=Number(kmPerUnit);
-    return Math.sqrt(dx*dx+dy*dy)*(Number.isFinite(unit)&&unit>0?unit:DEFAULTS.kmPerUnit);
+    // The historical coefficient is only the default when omitted. An
+    // explicitly unavailable scale must never become a number silently.
+    if(!hasDistanceScale(kmPerUnit)||![p1?.x,p1?.y,p2?.x,p2?.y].every(Number.isFinite))return NaN;
+    return Math.hypot(p2.x-p1.x,p2.y-p1.y)*kmPerUnit;
+  }
+  function formatApproximateDistance(km){
+    return Number.isFinite(km)&&km>=0?'≈ '+Number(km.toPrecision(2))+' км':'Масштаб условный';
   }
   const TAB_LABELS = {story:'Сюжет',bible:'Писание',arch:'Археология',he:'Иврит',dispute:'Дискуссия',sci:'Наука',photos:'Фото',extra:'Библ.контекст'};
   const TAB_KEYS = ['story','bible','arch','he','dispute','sci','photos','extra'];
@@ -1771,10 +1778,20 @@ header.appendChild(shareBtn);
     // Scale bar
     const scaleBar2 = document.createElement('div');
     scaleBar2.className = 'me-scale';
+    scaleBar2.setAttribute('role','img');
+    scaleBar2.setAttribute('data-scale-status',hasDistanceScale(cfg.kmPerUnit)?'approximate':'uncalibrated');
     scaleBar2.style.cssText = 'position:absolute;z-index:10;display:flex;align-items:center;gap:6px;pointer-events:none';
-    scaleBar2.innerHTML = '<div id="me-scale-line" style="height:4px;background:rgba(255,255,255,.3);border-radius:2px;transition:width .3s ease;min-width:40px"></div><span id="me-scale-label" style="font-size:9px;color:rgba(255,255,255,.4);white-space:nowrap"></span>';
+    scaleBar2.innerHTML = '<div id="me-scale-line" style="height:4px;background:rgba(255,255,255,.3);border-radius:2px;transition:width .3s ease;min-width:0;flex:0 0 auto"></div><span id="me-scale-label" style="font-size:9px;color:rgba(255,255,255,.4);white-space:nowrap"></span>';
     container.appendChild(scaleBar2);
     function updateScaleBar() {
+      const lineEl=scaleBar2.querySelector('#me-scale-line');
+      const labelEl=scaleBar2.querySelector('#me-scale-label');
+      if(!hasDistanceScale(cfg.kmPerUnit)){
+        lineEl.style.display='none';
+        labelEl.textContent='Масштаб условный';
+        scaleBar2.setAttribute('aria-label','Масштаб условный; числовая оценка расстояний недоступна');
+        return;
+      }
       const pxPerKm = 1 / cfg.kmPerUnit;
       const viewScale = getViewScale(canvas.getBoundingClientRect(),view);
       if (!(viewScale > 0)) return;
@@ -1790,10 +1807,12 @@ header.appendChild(shareBtn);
       while (km * screenPxPerKm > maxBarPx && km > 0.1) { km /= 2; }
       while (km * screenPxPerKm < 40 && km < 3200 && km * screenPxPerKm * 2 <= maxBarPx) { km *= 2; }
       const barW = Math.round(km * screenPxPerKm);
-      const lineEl = document.getElementById('me-scale-line');
-      const labelEl = document.getElementById('me-scale-label');
-      if (lineEl) lineEl.style.width = barW + 'px';
-      if (labelEl) labelEl.textContent = Number(km.toFixed(2)) + ' km';
+      // Keep the scale tick value exact to the rendered length; unlike
+      // measured distances this is a reference interval, not a result.
+      const displayKm=Number(km.toFixed(4));
+      lineEl.style.width = barW + 'px';
+      labelEl.textContent = '≈ ' + displayKm + ' км';
+      scaleBar2.setAttribute('aria-label','Приблизительный масштаб: '+displayKm+' км');
     }
     if (typeof ResizeObserver === 'function') {
       scaleResizeObserver = new ResizeObserver(() => {
@@ -3669,6 +3688,7 @@ container.appendChild(panel);
     svg.appendChild(measureLabel);
     
     function toggleMeasure() {
+      if(!hasDistanceScale(cfg.kmPerUnit))return;
       measuring = !measuring;
       canvas.style.cursor = measuring ? 'crosshair' : '';
       measureBtn?.setAttribute('aria-pressed',measuring?'true':'false');
@@ -3684,7 +3704,7 @@ container.appendChild(panel);
     }
     
     function kmBetween(p1,p2) {
-      return distanceKm(p1,p2,cfg.kmPerUnit).toFixed(0);
+      return distanceKm(p1,p2,cfg.kmPerUnit);
     }
     
     canvas.addEventListener('click', e => {
@@ -3702,7 +3722,7 @@ container.appendChild(panel);
         const km = kmBetween(measureStart, pt);
         measureLabel.setAttribute('x', (measureStart.x + pt.x) / 2);
         measureLabel.setAttribute('y', (measureStart.y + pt.y) / 2 - 8);
-        measureLabel.textContent = km + ' км';
+        measureLabel.textContent = formatApproximateDistance(km);
         measureLabel.setAttribute('display','');
         measureStart = null;
       }
@@ -3716,7 +3736,13 @@ container.appendChild(panel);
     });
     
     const measureBtn=zoomControls.querySelector('[data-measure]');
-    if(measureBtn)_on(measureBtn,'click',toggleMeasure);
+    if(measureBtn){
+      const available=hasDistanceScale(cfg.kmPerUnit);
+      measureBtn.disabled=!available;
+      measureBtn.title=available?'Приблизительное расстояние по схематической карте, не длина пути':'Числовая оценка расстояния недоступна: масштаб условный';
+      measureBtn.setAttribute('aria-label',measureBtn.title);
+      _on(measureBtn,'click',toggleMeasure);
+    }
 
     // ── Keyboard ──
     // v0.53 (D-3): рудимент me-hint удалён — дублировал me-shortcuts слово в слово,
@@ -4075,7 +4101,7 @@ container.appendChild(panel);
     getPanelModel,getPanelSections,getStoryViewport,getStoryState,getPlaceOrder,auditStoryDefinitions,
     parseMapStateFromLocation,resolveInitialMapState,buildMapStateUrl,
     normalizeLayerTokens,getPlaceLayerMembership,getStageLayerMembership,getMapThemePalette,
-    getStageColor,getViewScale,clampViewAxis,clientPointToView,distanceKm,
+    getStageColor,getViewScale,clampViewAxis,clientPointToView,hasDistanceScale,distanceKm,formatApproximateDistance,
     // v0.3 rendering
     createMap,
     version:'0.60.0',buildDate:'2026-09-15'

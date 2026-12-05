@@ -42,6 +42,17 @@ check('Oversized camera axis remains centered instead of snapping to an inverted
   geometryEngine.clampViewAxis(-3000,3787,1430,380)===-1977,
   'The whole-map frame must remain pannable within valid reversed bounds.');
 
+check('Distance estimates never silently substitute a scale for explicit unknown values',
+  [null,0,-1,NaN,Infinity,'0.92'].every(value=>Number.isNaN(geometryEngine.distanceKm({x:0,y:0},{x:100,y:0},value))) &&
+  geometryEngine.distanceKm({x:0,y:0},{x:100,y:0},0.92)===92 &&
+  Number.isNaN(geometryEngine.distanceKm({x:null,y:0},{x:100,y:0},0.92)),
+  'An explicitly uncalibrated map cannot inherit the Levant coefficient.');
+check('Measurement text exposes approximate distance and unknown calibration',
+  geometryEngine.formatApproximateDistance(917.32)==='≈ 920 км' &&
+  geometryEngine.formatApproximateDistance(31.495)==='≈ 31 км' &&
+  geometryEngine.formatApproximateDistance(NaN)==='Масштаб условный',
+  'Artistic distances are estimates, not exact geodetic measurements.');
+
 const stateBlock = section('function createMap(container, routeData, opts={})', '// Cleanup tracking');
 const searchBlock = section("_on(searchInput,'input',()=>{", 'header.appendChild(searchInput);');
 const zoomBlock = section('// Zoom with hold-to-repeat', '// Scale bar');
