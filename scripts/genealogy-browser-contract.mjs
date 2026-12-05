@@ -632,6 +632,28 @@ async function assertGenealogyThemeLifecycle(page, browserName, viewport) {
   assert.equal(restored.bg, light.bg, 'Theme round-trip did not restore genealogy light tokens');
 }
 
+// SVG paths are not rectangular buttons: their bounding-box centre can be
+// empty or at a crossing. Locate an exposed point on the actual stroke and
+// perform an ordinary pointer click. A fully obscured edge fails the contract.
+async function clickVisibleGenealogyEdge(page, edge) {
+  await edge.waitFor({ state: 'visible' });
+  const point = await edge.evaluate(path => {
+    const length = path.getTotalLength();
+    const matrix = path.getScreenCTM();
+    if (!matrix || !length) return null;
+    const fractions = [0.5];
+    for (let i = 1; i < 25; i++) fractions.push(0.5 - i / 50, 0.5 + i / 50);
+    for (const fraction of fractions) {
+      const p = path.getPointAtLength(length * fraction).matrixTransform(matrix);
+      if (p.x < 0 || p.y < 0 || p.x >= innerWidth || p.y >= innerHeight) continue;
+      if (document.elementFromPoint(p.x, p.y) === path) return { x: p.x, y: p.y };
+    }
+    return null;
+  });
+  assert.ok(point, 'Relationship has no exposed pointer target in the focused viewport');
+  await page.mouse.click(point.x, point.y);
+}
+
 async function assertFocusInteractions(page) {
   await page.getByRole('combobox', { name: 'Поиск по имени' }).fill('Исаак');
   await waitForViewportStable(page);
@@ -756,8 +778,7 @@ async function assertFocusInteractions(page) {
   // A direct family edge opens evidence; a folded semantic path is tested
   // separately by navigation and must never masquerade as one direct relation.
   const abrahamIsaacEdge = page.locator('[data-testid="rf__edge-abram->isaac"] .react-flow__edge-interaction');
-  await abrahamIsaacEdge.waitFor({ state: 'visible' });
-  await abrahamIsaacEdge.click();
+  await clickVisibleGenealogyEdge(page, abrahamIsaacEdge);
   const relationPanel = page.getByRole('complementary', { name: 'Основание связи: Авраам — Исаак' });
   await relationPanel.waitFor({ state: 'visible' });
   assert.equal(await relationPanel.getByRole('button', { name: 'Закрыть сведения о связи' })
@@ -786,8 +807,7 @@ async function assertFocusInteractions(page) {
     document.querySelector('[data-genealogy-app]')?.getAttribute('data-genealogy-search-person') === 'seth');
   await waitForViewportStable(page);
   const adamSethEdge = page.locator('[data-testid="rf__edge-adam->seth"] .react-flow__edge-interaction');
-  await adamSethEdge.waitFor({ state: 'visible' });
-  await adamSethEdge.click();
+  await clickVisibleGenealogyEdge(page, adamSethEdge);
   const pendingPanel = page.getByRole('complementary', { name: 'Основание связи: Адам — Сиф' });
   await pendingPanel.waitFor({ state: 'visible' });
   assert.equal(await pendingPanel.getByText('Ссылки к самой связи ещё не проверены', { exact: true }).isVisible(), true,
@@ -802,6 +822,20 @@ async function assertFocusInteractions(page) {
   await pendingPanel.waitFor({ state: 'detached' });
   assert.equal(await page.evaluate(() => document.activeElement?.getAttribute('data-id')), 'adam',
     'Pending relation inspector did not restore focus to its source person');
+
+  // Both parents of the same child must remain independently clickable.
+  await waitForViewportStable(page);
+  const eveSethEdge = page.locator('[data-testid="rf__edge-eve->seth"] .react-flow__edge-interaction');
+  await clickVisibleGenealogyEdge(page, eveSethEdge);
+  const motherPanel = page.getByRole('complementary', { name: 'Основание связи: Ева — Сиф' });
+  await motherPanel.waitFor({ state: 'visible' });
+  assert.equal(await motherPanel.getByText('Мать → ребёнок', { exact: true }).isVisible(), true);
+  assert.equal(await motherPanel.getByText('Редакторски проверено · прямой текст', { exact: true }).isVisible(), true);
+  assert.equal(await motherPanel.getByText('Быт 4:25', { exact: true }).isVisible(), true);
+  await page.keyboard.press('Escape');
+  await motherPanel.waitFor({ state: 'detached' });
+  assert.equal(await page.evaluate(() => document.activeElement?.getAttribute('data-id')), 'eve',
+    'Maternal relation inspector did not restore focus to its source person');
 
 }
 
