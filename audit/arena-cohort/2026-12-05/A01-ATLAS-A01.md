@@ -6,8 +6,8 @@
 - **Assigned specialization:** Maps Runtime (A01).
 - **Repository:** `FedorMilovanov/gb-is-my-strength` (`origin` = `https://github.com/FedorMilovanov/gb-is-my-strength.git`). This is the only repository changed for this delivery.
 - **Delivery branch:** `arena/e2e30cda-gb-is-my-strength`, the active Arena-assigned branch. No branch switch, rename, or competing lane was made.
-- **Delivery PR:** to be the single report-only Draft PR opened from the branch above; the PR URL and exact final head are authoritative in GitHub. The audited product PR is **#2454**: <https://github.com/FedorMilovanov/gb-is-my-strength/pull/2454>.
-- **Product PR exact head researched:** `dd86e9c1d44e387a9c41a4c0978f2c8df67f7186`.
+- **Delivery PR:** report-only Draft PR **#2460**: <https://github.com/FedorMilovanov/gb-is-my-strength/pull/2460>. Its exact current/final head SHA is exposed in the PR metadata; the initial report commit is `0582565` (the report is subsequently amended to record this PR URL). The audited product PR is **#2454**: <https://github.com/FedorMilovanov/gb-is-my-strength/pull/2454>.
+- **Product PR exact head researched:** `dd86e9c1d44e387a9c41a4c0978f2c8df67f7186`. This is the findings' evidence anchor and is distinct from the delivery PR head.
 - **PR #2454 declared base/rollback SHA:** `4d7e4ee23777ea5da37dbfa1ac34497d80d59b8e` (from its PR description). The earlier Arena checkout/base was `132dcbbeae7bf5d3182d69a8594bd897cca673f6`.
 - **GB main at delivery preflight:** `642b615fe0de2976af3238c75151c97799fd4426`.
 - **Ownership:** this is independent read-only investigation and reporting. PR #2454 and its implementation belong to its existing author; I did not take ownership of, modify, or continue that lane.
