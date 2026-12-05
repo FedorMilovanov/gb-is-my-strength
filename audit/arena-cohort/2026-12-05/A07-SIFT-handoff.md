@@ -73,3 +73,88 @@
 4. C4 — попутно с любой правкой палитры.
 
 **Что нужно от владельцев:** явное освобождение файла или передача владения полосой. До этого я не трогаю ни `js/search.js`, ни `data/scripture-search-index.json` и не открываю второй PR.
+
+---
+
+## Приложение. Полный список 67 адресатов (выход `--audit-hosts` на `dist`, 622 адресата / 1 930 вхождений)
+
+Получено инструментом из этого PR (печать без ограничения в 40 строк; сама классификация не менялась). Это список «до» для владельца `data/scripture-search-index.json` — по нему удобно проверять «после».
+
+**document-root** (33)
+
+- `/hard-texts/angely-pod-mrakom-iuda-6-7-2-petra-2/#main-content` — `<main>`
+- `/hard-texts/blagovestie-mertvym-1-petra-4-5-6/#main-content` — `<main>`
+- `/hard-texts/duhi-v-temnice-noi-kreshchenie-pobeda/#main-content` — `<main>`
+- `/hard-texts/enoh-prorochestvoval-iuda-14-15-4q204/#main-content` — `<main>`
+- `/hard-texts/kniga-enoha-kotoroy-ne-bylo-kak-raznye-proizvedeniya-stali-korpusom/#main-content` — `<main>`
+- `/hard-texts/mozhno-li-doveryat-1-enohu-kanonicheskiy-audit/#main-content` — `<main>`
+- `/articles/lot-i-sodom/#content` — `<main>`
+- `/articles/myslennaya-zhizn-serdca/#main-content` — `<main>`
+- `/articles/tma-na-serdce/#main-content` — `<main>`
+- `/articles/starye-dorozhki-serdca/#main-content` — `<main>`
+- `/articles/krajne-li-isporcheno-serdce/#main-content` — `<main>`
+- `/articles/skrytye-idoly-serdca/#main-content` — `<main>`
+- `/articles/novoe-serdce/#main-content` — `<main>`
+- `/nagornaya/chast-1/#main-content` — `<main>`
+- `/nagornaya/chast-2/#main-content` — `<main>`
+- `/articles/serdce-hrista-k-nemoshchnym/#main-content` — `<main>`
+- `/articles/serdce-i-yazyk/#main-content` — `<main>`
+- `/articles/chto-bibliya-nazyvaet-serdcem/#main-content` — `<main>`
+- `/nagornaya/chast-3/#main-content` — `<main>`
+- `/articles/religioznoe-serdce/#main-content` — `<main>`
+- `/articles/serdce-i-sokrovishche/#main-content` — `<main>`
+- `/articles/sovest-vnutrenniy-sud/#main-content` — `<main>`
+- `/articles/serdce-i-telo/#main-content` — `<main>`
+- `/articles/svoboda-vo-hriste/#main-content` — `<main>`
+- `/articles/rimlyanam-7-veruyushchiy-ili-neveruyushchiy/#main-content` — `<main>`
+- `/articles/serdce-i-duh/#main-content` — `<main>`
+- `/articles/kak-menyaetsya-serdce/#main-content` — `<main>`
+- `/articles/hermenevticheskaya-otsenka-hristotsentrichnoy-germenevtiki/#content` — `<main>`
+- `/articles/serdce-ne-v-odinochku/#main-content` — `<main>`
+- `/articles/serdce-pod-skorbyu/#main-content` — `<main>`
+- `/articles/serdce-i-iskushenie/#main-content` — `<main>`
+- `/articles/strah-bozhij-rabskij-ili-synovnij/#main-content` — `<main>`
+- `/articles/osvobozhdennoe-serdce/#main-content` — `<main>`
+
+**closed-accordion-body** (20)
+
+- `/articles/krajne-li-isporcheno-serdce/#articles-krajne-li-isporcheno-serdce-faq-a2` — `<div>`
+- `/articles/krajne-li-isporcheno-serdce/#articles-krajne-li-isporcheno-serdce-faq-a1` — `<div>`
+- `/articles/hermenevticheskaya-otsenka-hristotsentrichnoy-germenevtiki/#articles-hermenevticheskaya-otsenka-hristotsentrichnoy-germenevtiki-faq-a2` — `<div>`
+- `/articles/20-antisovetov-pastoru/#articles-20-antisovetov-pastoru-faq-a4` — `<div>`
+- `/articles/20-antisovetov-pastoru/#articles-20-antisovetov-pastoru-faq-a5` — `<div>`
+- `/articles/20-antisovetov-pastoru/#articles-20-antisovetov-pastoru-faq-a6` — `<div>`
+- `/articles/20-antisovetov-pastoru/#articles-20-antisovetov-pastoru-faq-a1` — `<div>`
+- `/articles/kod-da-vinchi/#articles-kod-da-vinchi-faq-a3` — `<div>`
+- `/articles/kod-da-vinchi/#articles-kod-da-vinchi-faq-a5` — `<div>`
+- `/articles/kod-da-vinchi/#articles-kod-da-vinchi-faq-a7` — `<div>`
+- `/articles/kod-da-vinchi/#articles-kod-da-vinchi-faq-a8` — `<div>`
+- `/articles/hermenevticheskaya-otsenka-hristotsentrichnoy-germenevtiki/#articles-hermenevticheskaya-otsenka-hristotsentrichnoy-germenevtiki-faq-a1` — `<div>`
+- `/articles/kod-da-vinchi/#articles-kod-da-vinchi-faq-a2` — `<div>`
+- `/articles/kod-da-vinchi/#articles-kod-da-vinchi-faq-a1` — `<div>`
+- `/articles/20-antisovetov-pastoru/#articles-20-antisovetov-pastoru-faq-a3` — `<div>`
+- `/articles/kod-da-vinchi/#articles-kod-da-vinchi-faq-a6` — `<div>`
+- `/articles/krajne-li-isporcheno-serdce/#articles-krajne-li-isporcheno-serdce-faq-a3` — `<div>`
+- `/articles/kod-da-vinchi/#articles-kod-da-vinchi-faq-a4` — `<div>`
+- `/articles/20-antisovetov-pastoru/#articles-20-antisovetov-pastoru-faq-a2` — `<div>`
+- `/articles/hermenevticheskaya-otsenka-hristotsentrichnoy-germenevtiki/#articles-hermenevticheskaya-otsenka-hristotsentrichnoy-germenevtiki-faq-a3` — `<div>`
+
+**control** (3)
+
+- `/articles/krajne-li-isporcheno-serdce/#articles-krajne-li-isporcheno-serdce-faq-q1` — `<button>`
+- `/articles/krajne-li-isporcheno-serdce/#articles-krajne-li-isporcheno-serdce-faq-q2` — `<button>`
+- `/nagornaya/#nagFontInc` — `<button>`
+
+**inline** (11)
+
+- `/articles/lot-i-sodom/#lot-journey-caption` — `<figcaption>`
+- `/articles/lot-i-sodom/#lot-family-caption` — `<figcaption>`
+- `/articles/podrostok-za-kadrom-roditelyam-posle-razoblacheniya/#do-krizisa` — `<span>`
+- `/articles/podrostok-za-kadrom-roditelyam-posle-razoblacheniya/#ispravit-vred` — `<span>`
+- `/nagornaya/seriya/#aboutSeriesProseLabel` — `<p>`
+- `/articles/podrostok-za-kadrom-roditelyam-posle-razoblacheniya/#ne-tolko-ubrat` — `<span>`
+- `/articles/podrostok-za-kadrom-roditelyam-posle-razoblacheniya/#peresmatrivat-prichinu` — `<span>`
+- `/articles/dzhon-gill-chast-3-nasledie/#sec-church-gov-polity` — `<p>`
+- `/articles/podrostok-za-kadrom-roditelyam-posle-razoblacheniya/#ne-pokupat-prinyatie` — `<span>`
+- `/articles/podrostok-za-kadrom-roditelyam-posle-razoblacheniya/#net-moralnoy-komnaty-ozhidaniya` — `<span>`
+- `/journal/dossiers/g3/history/#g3-year-2019` — `<li>`
