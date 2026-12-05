@@ -40,6 +40,7 @@ const profile    = read('data/route-profiles/hard-texts.json');
 const heartConfig = read('src/components/article-pilots/_shared/series/hardTextsSeriesConfig.ts');
 const heartData   = read('src/components/article-pilots/_shared/heartSeriesData.ts');
 const tmaBody     = read('src/components/article-pilots/tma-na-serdce/TmaNaSerdceBody.astro');
+const tmaMdx      = read('src/content/articles/tma-na-serdce.mdx');
 const tmaHead     = read('src/components/article-pilots/tma-na-serdce/TmaNaSerdcePageHead.astro');
 const tmaRoute    = read('src/pages/articles/tma-na-serdce/index.astro');
 const tmaRouteProfile = JSON.parse(read('data/route-profiles/articles-tma-na-serdce.json'));
@@ -158,6 +159,8 @@ if (JSON.stringify(bodyH2) === JSON.stringify(expectedTmaToc)) ok('tma body H2 a
 else bad(`tma body/shared TOC mismatch: ${JSON.stringify(bodyH2)}`);
 
 must(heartConfig, "{ id: 'tma', slug: 'tma-na-serdce', minutes: 34,", 'tma canonical series time is 34 minutes');
+must(tmaMdx, 'readingTime: 34', 'reference-only Tma MDX mirrors the canonical 34-minute duration');
+mustNot(tmaMdx, 'readingTime: 26', 'retired Tma MDX duration');
 must(tmaBody, '<span data-pagefind-meta="readTime" hidden>34</span>', 'tma Pagefind time is 34 minutes');
 must(tmaBody, '<span>⏱ 34 мин</span>', 'tma visible article time is 34 minutes');
 must(tmaHead, 'readingTime: 34', 'tma SITE_CONFIG time is 34 minutes');
