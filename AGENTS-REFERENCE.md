@@ -22,7 +22,6 @@ The complete pre-split reference remains byte-preserved for provenance. Do not u
 | Surface | Current authority / source |
 |---|---|
 | Work modes and proportional checks | `docs/WORK_MODES.md` |
-| Arena team composition, reviewer roles and autonomous continuation | `docs/ARENA-TEAM-MODEL.md` |
 | Lane ownership / overlap / cleanup | `docs/LANE_LOCK_POLICY.md` |
 | Push / PR discipline | `docs/AGENT_PUSH_MODEL.md` |
 | Worktree / branch lifecycle | `docs/GIT_WORKTREE_POLICY.md`, `docs/BRANCH_LIFECYCLE_V4.md` |
