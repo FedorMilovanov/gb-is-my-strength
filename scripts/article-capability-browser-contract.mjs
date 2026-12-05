@@ -91,6 +91,93 @@ async function exerciseFaq(page, label) {
   assert.equal(restored.itemOpen, restored.expanded === 'true', `${label}: FAQ restored visual/open state diverges from aria-expanded`);
 }
 
+function extractFaqModuleSource(bundleSource) {
+  const firstOuter = bundleSource.indexOf('!function(){');
+  const faqStart = bundleSource.indexOf('!function(){', firstOuter + 1);
+  const nextModule = bundleSource.indexOf('}(),function(){var e=document.createElement("link")', faqStart);
+  if (faqStart < 0 || nextModule <= faqStart) return null;
+  return bundleSource.slice(faqStart, nextModule + 3);
+}
+
+// Executed inside the real browser against the live reader DOM. Block padding
+// and tooltip exclusion match reader-projection.js and the fallback serializer.
+function readFaqParityInBrowser(nodes) {
+  const blocks = new Set(['P', 'UL', 'LI', 'OL']);
+  const text = node => {
+    if (node.nodeType === 3) return node.nodeValue || '';
+    if (node.nodeType !== 1 || node.matches('.faq-accordion__icon[aria-hidden="true"],.faq-accordion__num[aria-hidden="true"],.gterm .gtip,.btip,[data-generated-scripture-tip]')) return '';
+    const value = Array.from(node.childNodes, text).join('');
+    return blocks.has(node.tagName) ? ' ' + value + ' ' : value;
+  };
+  const normalize = node => text(node).replace(/\s+/g, ' ').trim();
+  const scripts = [...document.querySelectorAll('script[type="application/ld+json"]')];
+  const parsed = scripts.map(script => JSON.parse(script.textContent));
+  const schemas = parsed.flatMap(value => value['@graph'] || [value])
+    .filter(value => value['@type'] === 'FAQPage');
+  const pairs = nodes.map(question => {
+    const answer = document.getElementById(question.getAttribute('aria-controls'))
+      ?.querySelector('.faq-accordion__body-inner');
+    return { question: normalize(question), answer: answer ? normalize(answer) : null };
+  });
+  const runtimeDiagnostics = {
+    jsonLd: parsed.map((value, index) => {
+      const graph = Array.isArray(value['@graph']) ? value['@graph'] : [value];
+      const faq = graph.find(node => node['@type'] === 'FAQPage');
+      return { index, graphTypes: graph.map(node => node['@type']), firstFaqAnswer: faq?.mainEntity?.[0]?.acceptedAnswer?.text };
+    }),
+    enhancementScriptRefs: [...document.scripts].map(script => script.getAttribute('src')).filter(src => src && src.includes('enhancements.js')),
+    tooltipNodes: [...document.querySelectorAll('.faq-accordion__body-inner .btip,.faq-accordion__body-inner [data-generated-scripture-tip],.faq-accordion__body-inner .gterm .gtip')].map(node => node.textContent),
+    portaledBodyTips: document.querySelectorAll('body > .btip.gb-floating-tip.is-open').length,
+    firstReferenceHtml: document.querySelector('.faq-accordion__body-inner .bref[data-ref]')?.outerHTML?.slice(0, 1200),
+    firstReferenceAdjacentTipHtml: document.querySelector('.faq-accordion__body-inner .bref[data-ref] + .btip[data-generated-scripture-tip="1"]')?.outerHTML?.slice(0, 1200),
+  };
+  return { schemas: schemas.length, entities: schemas[0]?.mainEntity, pairs, runtimeDiagnostics };
+}
+
+// Execute the actual built fallback IIFE from dist/js/enhancements.js against
+// the live route DOM (with static schemas detached so the !hasFaq branch runs),
+// then restore the exact original JSON-LD script positions.
+function runDistFallbackInBrowser(faqModuleSource) {
+  const scripts = [...document.querySelectorAll('script[type="application/ld+json"]')];
+  const before = new Set(scripts);
+  const saved = scripts.map(s => ({ s, parent: s.parentNode, next: s.nextSibling }));
+  for (const r of saved) r.s.remove();
+  let error = null;
+  try { new Function(faqModuleSource)(); } catch (e) { error = String(e?.message || e); }
+  const generatedScripts = [...document.querySelectorAll('script[type="application/ld+json"]')].filter(s => !before.has(s));
+  let generated = null;
+  for (const s of generatedScripts) {
+    try {
+      const value = JSON.parse(s.textContent);
+      const graph = Array.isArray(value['@graph']) ? value['@graph'] : [value];
+      generated = graph.find(node => node['@type'] === 'FAQPage') || generated;
+    } catch (e) { error = error || String(e?.message || e); }
+  }
+  for (const s of generatedScripts) s.remove();
+  for (const r of saved) {
+    if (r.parent) r.parent.insertBefore(r.s, r.next && r.next.parentNode === r.parent ? r.next : null);
+  }
+  return {
+    error,
+    entities: generated?.mainEntity || null,
+    portaledBodyTips: document.querySelectorAll('body > .btip.gb-floating-tip.is-open').length,
+    restoredSchemaCount: document.querySelectorAll('script[type="application/ld+json"]').length,
+  };
+}
+
+async function assertDistFallbackMatches(page, faqModuleSource, expectedEntities, label) {
+  assert.ok(faqModuleSource, label + ': dist FAQ module boundary missing');
+  const result = await page.evaluate(runDistFallbackInBrowser, faqModuleSource);
+  assert.equal(result.error, null, label + ': dist fallback threw');
+  assert.ok(Array.isArray(result.entities), label + ': dist fallback did not emit FAQPage');
+  assert.equal(result.entities.length, expectedEntities.length, label + ': dist fallback count drift');
+  result.entities.forEach((entity, index) => {
+    assert.equal(entity.name, expectedEntities[index].name, label + `: dist fallback question #${index + 1} differs from static/reader`);
+    assert.equal(entity.acceptedAnswer?.text, expectedEntities[index].acceptedAnswer?.text, label + `: dist fallback answer #${index + 1} differs from static/reader`);
+  });
+  return result;
+}
+
 // The real built route must keep all answer text readable if the native
 // owner is unavailable, but keep the normal interactive controls collapsed.
 async function exerciseFaqProgressive(browser, browserName, baseUrl, route, viewport, mode) {
@@ -189,6 +276,11 @@ async function exerciseFaqProgressive(browser, browserName, baseUrl, route, view
       assert.equal(entity.name, pair.question, item + ': question differs from reader');
       assert.equal(entity.acceptedAnswer.text, pair.answer, item + ': answer differs from reader; diagnostics=' + JSON.stringify({ built: builtDiagnostics, runtime: parity.runtimeDiagnostics }));
     });
+    if (mode !== 'no-js') {
+      const fallbackCheck = await assertDistFallbackMatches(page, distFaqModuleSource, parity.entities, label);
+      assert.equal(fallbackCheck.restoredSchemaCount, await page.locator('script[type="application/ld+json"]').count(),
+        label + ': dist fallback probe must restore original JSON-LD scripts');
+    }
     const states = await buttons.evaluateAll(nodes => nodes.map(q => {
       const b = document.getElementById(q.getAttribute('aria-controls'));
       const inner = b?.querySelector('.faq-accordion__body-inner');

@@ -18,7 +18,7 @@ export const ASSET_VERSIONS = {
   'css/tts-download-notice.css': 'a72ba924',
   'fonts/fonts.css': '14332eea',
   'js/bookmark-engine.js': 'e7d193e0',
-  'js/enhancements.js': 'ccdf245f',
+  'js/enhancements.js': 'f11e93b2',
   'js/floating-cluster-controller.js': 'bd9587e5',
   'js/glossary.js': '8c2537f0',
   'js/highlights.js': 'e0a64b68',
