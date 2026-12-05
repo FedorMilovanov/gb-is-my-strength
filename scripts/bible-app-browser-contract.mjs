@@ -49,8 +49,10 @@ const MIME = {
 };
 const results = [];
 
-function rec(vp, route, contract, ok, detail = '') {
-  results.push({ engine: ENGINE, viewport: vp.id, route, contract, ok: Boolean(ok), detail: String(detail || '') });
+function rec(vp, route, contract, ok, detail = '', diagnostics) {
+  const result = { engine: ENGINE, viewport: vp.id, route, contract, ok: Boolean(ok), detail: String(detail || '') };
+  if (Array.isArray(diagnostics)) result.diagnostics = [...diagnostics];
+  results.push(result);
 }
 function slug(route) {
   return route === '/' ? 'home' : route.replace(/^\/+|\/+$/g, '').replace(/[^a-z0-9а-яё_-]+/gi, '-').slice(0, 80);
@@ -115,12 +117,12 @@ async function setupContext(browser, vp, base) {
   }));
   const page = await context.newPage();
   const state = { pageErrors: [], consoleErrors: [], badAssets: [] };
-  page.on('pageerror', (e) => state.pageErrors.push(String(e).slice(0, 400)));
+  page.on('pageerror', (e) => state.pageErrors.push(String(e)));
   page.on('console', (m) => {
     if (m.type() !== 'error') return;
     const text = m.text();
     if (/Failed to load resource: net::ERR_FAILED/i.test(text)) return; // external telemetry blocked by browser/network
-    state.consoleErrors.push(text.slice(0, 400));
+    state.consoleErrors.push(text);
   });
   page.on('response', (response) => {
     if (!response.url().startsWith(base) || response.status() < 400) return;
@@ -148,8 +150,8 @@ async function generic(page, state, route, vp) {
     });
     return { overflow: Math.max(0, root.scrollWidth - root.clientWidth), title: document.title.trim(), h1: h1?.textContent?.trim() || '' };
   });
-  rec(vp, route, 'runtime:pageerror', state.pageErrors.length === 0, state.pageErrors.join(' | '));
-  rec(vp, route, 'runtime:console-error', state.consoleErrors.length === 0, state.consoleErrors.join(' | '));
+  rec(vp, route, 'runtime:pageerror', state.pageErrors.length === 0, state.pageErrors.join(' | '), state.pageErrors);
+  rec(vp, route, 'runtime:console-error', state.consoleErrors.length === 0, state.consoleErrors.join(' | '), state.consoleErrors);
   rec(vp, route, 'assets:same-origin', state.badAssets.length === 0, state.badAssets.join(' | '));
   rec(vp, route, 'layout:no-horizontal-overflow', facts.overflow <= 8, `${facts.overflow}px`);
   rec(vp, route, 'document:title', facts.title.length >= 4, facts.title);
