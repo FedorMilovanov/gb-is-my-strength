@@ -1772,8 +1772,11 @@ header.appendChild(shareBtn);
       const screenPxPerKm = (renderedWidth / view.w) * pxPerKm;
       // The footer reserves its own width; fit the distance bar rather
       // than letting a long scale cover a touch target.
-      const cssMax = parseFloat(getComputedStyle(scaleBar2).maxWidth);
-      const maxBarPx = Math.max(40, Math.min(180, Number.isFinite(cssMax) ? cssMax - 54 : 180));
+      const horizontalDock = getComputedStyle(zoomControls).flexDirection === 'row';
+      const dockGap = horizontalDock
+        ? scaleBar2.getBoundingClientRect().right - zoomControls.getBoundingClientRect().right - 16
+        : Infinity;
+      const maxBarPx = Math.max(40, Math.min(180, dockGap - 54));
       let km = 200;
       while (km * screenPxPerKm > maxBarPx && km > 0.1) { km /= 2; }
       while (km * screenPxPerKm < 40 && km < 3200 && km * screenPxPerKm * 2 <= maxBarPx) { km *= 2; }
