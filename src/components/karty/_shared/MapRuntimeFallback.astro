@@ -8,17 +8,29 @@
  * instead of an opaque full-screen stage.
  */
 import MapArchaeologyProjectionBootstrap from '@/components/karty/_shared/MapArchaeologyProjectionBootstrap.astro';
+import coordinateSpaceRegistry from '../../../../data/atlas/coordinate-spaces.json';
 
 interface Props {
   title: string;
   description: string;
+  mapId: string;
   archaeologyMapId?: string;
 }
 
-const { title, description, archaeologyMapId } = Astro.props;
+const { title, description, mapId, archaeologyMapId } = Astro.props;
+const coordinateSpaceRegistryJson = JSON.stringify(coordinateSpaceRegistry);
 ---
 
 {archaeologyMapId && <MapArchaeologyProjectionBootstrap mapId={archaeologyMapId} />}
+{mapId && (
+  <div
+    id="map-coordinate-space"
+    hidden
+    data-map-coordinate-space
+    data-map-id={mapId}
+    data-coordinate-spaces={coordinateSpaceRegistryJson}
+  />
+)}
 
 <noscript>
   <section class="map-runtime-noscript" role="status" aria-label="Текстовая замена интерактивной карты">
