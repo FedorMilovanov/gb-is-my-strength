@@ -12,7 +12,8 @@
 - **Специализация:** проверка координат, генерации, визуальной и смысловой целостности печатных карт и экспортных артефактов.
 - **Репозиторий доставки:** [FedorMilovanov/gb-is-my-strength](https://github.com/FedorMilovanov/gb-is-my-strength).
 - **Ветка доставки:** `arena/9f03e404-gb-is-my-strength`; выделена текущей Arena-сессии, не переименовывается и не заменяется другой веткой.
-- **PR доставки:** будет указан после создания Draft PR. Сам GitHub PR является источником истины для состояния и текущего head.
+- **PR доставки:** [#2462 — A03 RISMER](https://github.com/FedorMilovanov/gb-is-my-strength/pull/2462), Draft. Сам GitHub PR является источником истины для состояния и текущего head.
+- **Первичный report commit:** `ce151075d485fea0fe9a0bf58aebd2b9123881fb`; обновление с номером PR и финальный delivery head перечисляет история этого файла и PR #2462.
 - **Base ветки:** `132dcbbeae7bf5d3182d69a8594bd897cca673f6`; Product main на финальной сверке исследования — `642b615fe0de2976af3238c75151c97799fd4426`. Разница этих main — один Reader-коммит #2455 без проверенных Atlas-файлов; повторная сборка Атласа на новом main не выполнялась.
 - **Исследованный код:** открытый [PR #2448](https://github.com/FedorMilovanov/gb-is-my-strength/pull/2448), head **`71b2d960af272ab857bd8b0807d5407add1be044`**, base **`c460e5d66d812f148372fe567c1d460443c682a2`**. Результаты этого отчёта относятся к нему, а не к произвольному последующему head или production. PR был открыт и отмечен `BEHIND` при финальной сверке.
 - **Final head доставки:** проверяется по GitHub `headRefOid` PR доставки и локальному `git rev-parse HEAD`. Самоссылку на собственный SHA в содержимое коммита вставить нельзя: она изменит SHA. Коммиты отчёта устанавливаются `git log --follow -- audit/arena-cohort/2026-12-05/A03-RISMER.md`.
@@ -107,7 +108,7 @@ PR честно указывает, что font binaries не встроены. 
 | [Shared Files Guard](https://github.com/FedorMilovanov/gb-is-my-strength/actions/runs/47494006072/job/145592877586) | тот же PR head | CANCELLED | Отменённый отдельный run не PASS; на том же head видны и успешные guard runs. |
 | [Canonical headline autofix](https://github.com/FedorMilovanov/gb-is-my-strength/actions/runs/47494006104/job/145592878958) | тот же PR head | SKIPPED | Не выполнен, не считается PASS. |
 
-Остальные общие check-runs #2448 были SUCCESS при просмотре; GitHub — источник текущего статуса. Это **не CI отчётной ветки**. После публикации проверять exact head отчётного PR через `gh pr checks <номер>` и `gh pr view <номер> --json headRefOid,statusCheckRollup`; pending/отсутствующие проверки не считать PASS.
+Остальные общие check-runs #2448 были SUCCESS при просмотре; GitHub — источник текущего статуса. Это **не CI отчётной ветки**. Exact head отчётного PR проверяется через `gh pr checks 2462` и `gh pr view 2462 --json headRefOid,statusCheckRollup`; pending/отсутствующие проверки не считать PASS.
 
 Локальная среда: Debian 12 x86_64, Node 22.22.3, отдельная установка Playwright/Chromium 153.0.8010.0 в `/tmp`; smoke test PASS. Временные диагностические файлы и PNG не входят в этот PR и не являются долговременным архивом. Скриншоты просмотрены в ходе сессии, но не представлены здесь как сохранённые repo artifacts.
 
