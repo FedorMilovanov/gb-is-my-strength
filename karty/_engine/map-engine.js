@@ -294,7 +294,9 @@ const MapEngine = (function() {
     route.places.forEach((p,i)=>{
       if(!p||!p.id)errors.push(`places[${i}] has no id`);
       if(p&&p.id){if(ids.has(p.id))errors.push(`duplicate place id: ${p.id}`);ids.add(p.id);}
-      if(typeof p?.x!=='number'||typeof p?.y!=='number')warnings.push(`place ${p?.id||i}: x/y should be numbers`);
+      if(p?.renderSinglePoint===false){
+        if(p.x!==undefined||p.y!==undefined)errors.push(`place ${p.id||i}: non-point dossier must not own x/y`);
+      }else if(!hasRenderablePoint(p))warnings.push(`place ${p?.id||i}: x/y should be finite numbers`);
     });
     route.stories.forEach(st=>{
       (st.places||st.place_ids||[]).forEach(pid=>{if(!ids.has(pid))errors.push(`story ${st.id}: unknown place ${pid}`);});
@@ -328,6 +330,9 @@ const MapEngine = (function() {
   }
 
   // Panel model helpers
+  // A dossier can describe an area without owning a point. Spatial consumers
+  // must use the same predicate; a hidden SVG marker is not a geometry contract.
+  function hasRenderablePoint(place){return place?.renderSinglePoint!==false&&Number.isFinite(place?.x)&&Number.isFinite(place?.y)}
   function getPlaceIndex(route,placeId){return (route.places||[]).findIndex(p=>p.id===placeId)}
   function getPlaceById(route,placeId){return (route.places||[]).find(p=>p.id===placeId)}
   function getStageForPlace(route,place){const st=route.stages||[];return place&&typeof place.stage==='number'?st[place.stage]||null:null}
@@ -364,7 +369,7 @@ const MapEngine = (function() {
     }
     const state = getStoryState(route, storyId);
     const ids = new Set(state?.placeIds || []);
-    const places = (route.places || []).filter(p => ids.has(p.id) && typeof p.x === 'number' && typeof p.y === 'number');
+    const places = (route.places || []).filter(p => ids.has(p.id) && hasRenderablePoint(p));
     if (!places.length && route.meta?.viewport_init) {
       const v = route.meta.viewport_init;
       return [v.cx, v.cy, v.w];
@@ -1854,7 +1859,7 @@ container.appendChild(panel);
       mm.innerHTML = '<svg viewBox="0 0 1900 1430" preserveAspectRatio="xMidYMid meet"><rect x="0" y="0" width="1900" height="1430" fill="rgba(7,10,16,.6)" stroke="rgba(255,255,255,.15)" stroke-width="2"/><g id="me-mm-dots"></g><rect id="me-mm-rect" fill="rgba(232,200,121,.08)" stroke="rgba(232,200,121,.4)" stroke-width="1" rx="4" style="transition: all .2s ease"/></svg>';
       // Add place dots to minimap
       const mmDots = mm.querySelector('#me-mm-dots');
-      (route.places||[]).forEach(place => {
+      (route.places||[]).filter(hasRenderablePoint).forEach(place => {
         const dot = document.createElementNS('http://www.w3.org/2000/svg','circle');
         dot.setAttribute('cx', place.x);
         dot.setAttribute('cy', place.y);
@@ -2442,7 +2447,7 @@ container.appendChild(panel);
 
       const stagePaths=Array.from({length:(route.stages||[]).length},()=>[]);
       allPlaces.forEach(p=>{
-        if(!Number.isInteger(p.stage)||p.stage<0||p.stage>=stagePaths.length)return;
+        if(!hasRenderablePoint(p)||!Number.isInteger(p.stage)||p.stage<0||p.stage>=stagePaths.length)return;
         stagePaths[p.stage].push(p);
       });
       stagePaths.forEach((places,i)=>{
@@ -2526,9 +2531,11 @@ container.appendChild(panel);
         signatureG.setAttribute('data-signature-kind', sig.type);
         signatureG.setAttribute('aria-label', sig.label || sig.type);
         const placesById = new Map((route.places || []).map(p => [p.id, p]));
+        const declaredIds = [...(sig.place_ids || []), ...(sig.north_ids || []), ...(sig.south_ids || []), sig.origin, sig.origin_id].filter(Boolean);
+        if (declaredIds.some(id => placesById.has(id) && !hasRenderablePoint(placesById.get(id)))) return;
         if (sig.type === 'lampstands') {
           const ids = sig.place_ids || (route.places || []).map(p => p.id);
-          ids.map(id => placesById.get(id)).filter(Boolean).forEach((place) => {
+          ids.map(id => placesById.get(id)).filter(hasRenderablePoint).forEach((place) => {
             const g = document.createElementNS('http://www.w3.org/2000/svg','g');
             g.setAttribute('class','me-signature me-sig-lamp');
             g.setAttribute('transform',`translate(${place.x},${place.y - 18})`);
@@ -2552,7 +2559,7 @@ container.appendChild(panel);
           });
         } else if (sig.type === 'water-split') {
           const origin = placesById.get(sig.origin || sig.origin_id || 'pihahiroth') || (route.places || [])[0];
-          if (!origin) return;
+          if (!hasRenderablePoint(origin)) return;
           const g = document.createElementNS('http://www.w3.org/2000/svg','g');
           g.setAttribute('class','me-signature'); g.setAttribute('data-signature','water-split');
           const left = document.createElementNS('http://www.w3.org/2000/svg','path');
@@ -2567,7 +2574,7 @@ container.appendChild(panel);
           signatureG.appendChild(g);
         } else if (sig.type === 'sea-voyage') {
           const ids = sig.place_ids || [];
-          const pts = ids.map(id => placesById.get(id)).filter(Boolean);
+          const pts = ids.map(id => placesById.get(id)).filter(hasRenderablePoint);
           pts.slice(0,-1).forEach((a,idx) => {
             const b = pts[idx+1];
             const x = (a.x + b.x) / 2, y = (a.y + b.y) / 2;
@@ -2581,15 +2588,15 @@ container.appendChild(panel);
           });
         } else if (sig.type === 'hanukkah-lights') {
           const origin = placesById.get(sig.origin || sig.origin_id || 'jerusalem_meet') || (route.places || [])[0];
-          if (!origin) return;
+          if (!hasRenderablePoint(origin)) return;
           const g = document.createElementNS('http://www.w3.org/2000/svg','g');
           g.setAttribute('class','me-signature me-sig-menorah'); g.setAttribute('transform',`translate(${origin.x},${origin.y-38})`); g.setAttribute('data-signature','hanukkah-lights');
           const base = document.createElementNS('http://www.w3.org/2000/svg','path'); base.setAttribute('class','stem'); base.setAttribute('d','M-30,32 H30 M-18,38 H18 M0,32 V2'); g.appendChild(base);
           [-28,-21,-14,-7,0,7,14,21,28].forEach((x,i)=>{ const arm=document.createElementNS('http://www.w3.org/2000/svg','path'); arm.setAttribute('class','stem'); const top=i===4?-12:0; arm.setAttribute('d',`M0,12 C${x/2},12 ${x},${top+8} ${x},${top}`); g.appendChild(arm); const fl=document.createElementNS('http://www.w3.org/2000/svg','path'); fl.setAttribute('class','flame'); fl.setAttribute('d',`M${x},${top-12} C${x+5},${top-6} ${x+3},${top-2} ${x},${top} C${x-3},${top-2} ${x-5},${top-6} ${x},${top-12} Z`); fl.style.animationDelay=(i*.18)+'s'; g.appendChild(fl); });
           signatureG.appendChild(g);
         } else if (sig.type === 'split-kingdom') {
-          const north = (sig.north_ids || []).map(id => placesById.get(id)).filter(Boolean);
-          const south = (sig.south_ids || []).map(id => placesById.get(id)).filter(Boolean);
+          const north = (sig.north_ids || []).map(id => placesById.get(id)).filter(hasRenderablePoint);
+          const south = (sig.south_ids || []).map(id => placesById.get(id)).filter(hasRenderablePoint);
           const hull = (pts, cls) => {
             if (!pts.length) return;
             let minX=Math.min(...pts.map(p=>p.x))-38, maxX=Math.max(...pts.map(p=>p.x))+38, minY=Math.min(...pts.map(p=>p.y))-34, maxY=Math.max(...pts.map(p=>p.y))+34;
@@ -2603,7 +2610,7 @@ container.appendChild(panel);
           signatureG=oldSig;
         } else if (sig.type === 'judge-cycles') {
           const ids = sig.place_ids || [];
-          ids.map(id => placesById.get(id)).filter(Boolean).forEach((place,idx)=>{
+          ids.map(id => placesById.get(id)).filter(hasRenderablePoint).forEach((place,idx)=>{
             const g=document.createElementNS('http://www.w3.org/2000/svg','g'); g.setAttribute('class','me-signature'); g.setAttribute('transform',`translate(${place.x},${place.y})`); g.setAttribute('data-signature','judge-cycles');
             const r=document.createElementNS('http://www.w3.org/2000/svg','circle'); r.setAttribute('class','me-sig-cycle-ring'); r.setAttribute('r','24'); r.style.animationDelay=(idx*.35)+'s'; g.appendChild(r);
             const d=document.createElementNS('http://www.w3.org/2000/svg','circle'); d.setAttribute('class','me-sig-cycle-dot'); d.setAttribute('cx','0'); d.setAttribute('cy','-24'); d.setAttribute('r','3'); d.style.animationDelay=(idx*.2)+'s'; g.appendChild(d);
@@ -2611,19 +2618,19 @@ container.appendChild(panel);
           });
         } else if (sig.type === 'tribe-stars') {
           const ids = sig.place_ids || (route.places||[]).map(p=>p.id);
-          const pts = ids.map(id => placesById.get(id)).filter(Boolean);
+          const pts = ids.map(id => placesById.get(id)).filter(hasRenderablePoint);
           if (pts.length>1) {
             const line=document.createElementNS('http://www.w3.org/2000/svg','path'); line.setAttribute('class','me-sig-tribe-line'); line.setAttribute('fill','none'); line.setAttribute('d',pts.map((p,i)=>`${i?'L':'M'}${p.x},${p.y}`).join(' ')); signatureG.appendChild(line);
           }
           pts.forEach((p,idx)=>{ const star=document.createElementNS('http://www.w3.org/2000/svg','path'); star.setAttribute('class','me-signature me-sig-tribe-star'); star.setAttribute('data-signature','tribe-stars'); star.setAttribute('d',`M${p.x},${p.y-8} L${p.x+2.2},${p.y-2.2} L${p.x+8},${p.y} L${p.x+2.2},${p.y+2.2} L${p.x},${p.y+8} L${p.x-2.2},${p.y+2.2} L${p.x-8},${p.y} L${p.x-2.2},${p.y-2.2} Z`); star.style.animationDelay=(idx*.12)+'s'; signatureG.appendChild(star); });
         } else if (sig.type === 'ministry-light') {
           const ids = sig.place_ids || [];
-          const pts = ids.map(id => placesById.get(id)).filter(Boolean);
+          const pts = ids.map(id => placesById.get(id)).filter(hasRenderablePoint);
           if (pts.length>1) { const line=document.createElementNS('http://www.w3.org/2000/svg','path'); line.setAttribute('class','me-signature me-sig-light-trail'); line.setAttribute('data-signature','ministry-light'); line.setAttribute('d',pts.map((p,i)=>`${i?'L':'M'}${p.x},${p.y}`).join(' ')); signatureG.appendChild(line); }
           pts.forEach((p,idx)=>{ const node=document.createElementNS('http://www.w3.org/2000/svg','circle'); node.setAttribute('class','me-signature me-sig-light-node'); node.setAttribute('data-signature','ministry-light'); node.setAttribute('cx',p.x); node.setAttribute('cy',p.y); node.setAttribute('r',idx===0||idx===pts.length-1?'16':'11'); node.style.animationDelay=(idx*.22)+'s'; signatureG.appendChild(node); });
         } else if (sig.type === 'gospel-waves') {
           const origin = placesById.get(sig.origin || sig.origin_id || 'jerusalem_upper') || (route.places || [])[0];
-          if (!origin) return;
+          if (!hasRenderablePoint(origin)) return;
           const g = document.createElementNS('http://www.w3.org/2000/svg','g');
           g.setAttribute('class','me-signature'); g.setAttribute('transform',`translate(${origin.x},${origin.y})`); g.setAttribute('data-signature','gospel-waves');
           [38,76,114].forEach(r => { const c=document.createElementNS('http://www.w3.org/2000/svg','circle'); c.setAttribute('class','me-sig-wave'); c.setAttribute('r',String(r)); g.appendChild(c); });
@@ -2634,7 +2641,7 @@ container.appendChild(panel);
       function renderStoryFocus() {
         const story = (route.stories || []).find(s => s.id === activeStoryId);
         if (!story || story.id === 'main') return;
-        const pts = visiblePlaces().filter(p => isFinite(p.x) && isFinite(p.y));
+        const pts = visiblePlaces().filter(hasRenderablePoint);
         if (!pts.length) return;
         const pad = pts.length > 1 ? 54 : 72;
         const minX = Math.min(...pts.map(p => p.x)) - pad;
@@ -2675,6 +2682,7 @@ container.appendChild(panel);
 
       // Place markers
       allPlaces.forEach(place=>{
+        if(!hasRenderablePoint(place))return;
         const inStory=visIds.has(place.id);
         const isRoutePlace=Number.isInteger(place.stage);
         const markerInteractive=inStory&&isRoutePlace;
@@ -2795,7 +2803,7 @@ container.appendChild(panel);
         if (!place.labelAnchor) {
           // legacy-коллизия: сосед на той же стороне → сдвиг вниз
           const nearbyLabels = allPlaces.filter(op =>
-            op.id !== place.id && !op.labelAnchor &&
+            hasRenderablePoint(op) && op.id !== place.id && !op.labelAnchor &&
             Math.abs(op.x - place.x) < 100 &&
             Math.abs(op.y - place.y) < 16 &&
             (op.side||'r') === side
@@ -3179,7 +3187,7 @@ container.appendChild(panel);
           content.style.transform = 'translateY(0)';
         });
       }
-      if(place.x!==undefined&&place.y!==undefined)flyTo(place.x,place.y,Math.min(view.w,800));
+      if(hasRenderablePoint(place))flyTo(place.x,place.y,Math.min(view.w,800));
       // Auto-scroll timeline to active stage
       const timelineTrack = document.querySelector('.me-timeline__track');
       if (timelineTrack && typeof place.stage === 'number') {
@@ -3491,7 +3499,7 @@ container.appendChild(panel);
       // Pre-fly to next stage's first place for smoother transition
       const nextSid=stageIds[tourStepIdx];
       const nextPlace=(route.places||[]).find(p=>p.stage===nextSid&&visiblePlaces().some(v=>v.id===p.id));
-      if(nextPlace)flyTo(nextPlace.x,nextPlace.y,Math.min(view.w,800),1200);
+      if(hasRenderablePoint(nextPlace))flyTo(nextPlace.x,nextPlace.y,Math.min(view.w,800),1200);
     }
 
     
@@ -4026,7 +4034,7 @@ container.appendChild(panel);
     // v0.2 data layer
     loadRoute,loadJsonResource,mountRoute,bootRoute,readArchaeologyProjection,validateRoute,compareRouteData,normalizeRouteData,collectPhotoHosts,
     ROUTE_CAPABILITY_VALUES,ROUTE_ARCHETYPE_VALUES,normalizeRouteCapabilities,hasRouteCapability,normalizeRouteArchetype,projectRouteCapabilities,
-    getPlaceIndex,getPlaceById,getStageForPlace,getRelatedPlaceIds,getTabContentKey,
+    hasRenderablePoint,getPlaceIndex,getPlaceById,getStageForPlace,getRelatedPlaceIds,getTabContentKey,
     getPanelModel,getPanelSections,getStoryViewport,getStoryState,getPlaceOrder,auditStoryDefinitions,
     parseMapStateFromLocation,resolveInitialMapState,buildMapStateUrl,
     normalizeLayerTokens,getPlaceLayerMembership,getStageLayerMembership,getMapThemePalette,

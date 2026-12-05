@@ -163,8 +163,8 @@ async function inspectInteractive(browser, base, profile) {
 
     const oldMarker = page.locator('[data-place-id="pihahiroth"]');
     const oldCount = await oldMarker.count();
-    const oldDisplay = oldCount ? await oldMarker.first().evaluate((node) => getComputedStyle(node).display) : 'missing';
-    check(profile.id, 'single-point:hidden', oldCount === 1 && oldDisplay === 'none', `count=${oldCount}; display=${oldDisplay}`);
+    check(profile.id, 'single-point:absent-from-scene', oldCount === 0, `count=${oldCount}`);
+    check(profile.id, 'single-point:absent-from-minimap', await page.locator('#me-mm-dots circle[cx="360"][cy="970"]').count() === 0);
 
     const signature = await inspectSignatureProjection(page);
     check(profile.id, 'single-point:signature-removed', signature.removed, JSON.stringify(signature));
@@ -198,12 +198,17 @@ async function inspectInteractive(browser, base, profile) {
     });
     check(profile.id, 'corridors:pointer-exposed-point', Boolean(exposedPoint), JSON.stringify(exposedPoint));
     if (!exposedPoint) throw new Error('target corridor has no physically exposed pointer point');
+    const viewBefore = await page.locator('.me-canvas svg').first().getAttribute('viewBox');
     await page.mouse.click(exposedPoint.x, exposedPoint.y);
     await page.locator('.me-panel.me-panel--open').waitFor({ state: 'visible', timeout: 5_000 });
     const panelName = await page.locator('.me-panel__name').innerText();
     check(profile.id, 'panel:name', panelName.includes('Пи-Гахироф: коридоры неопределённости'), panelName);
     const panelHead = await page.locator('.me-panel__head').innerText();
     check(profile.id, 'panel:uncertainty-label', panelHead.includes('Точное место не установлено'));
+    // The dossier is not a point. Opening it must not fly to the retired coordinate.
+    await page.waitForTimeout(800);
+    const viewAfter = await page.locator('.me-canvas svg').first().getAttribute('viewBox');
+    check(profile.id, 'single-point:no-camera-flight', viewBefore !== null && viewBefore === viewAfter, `${viewBefore} -> ${viewAfter}`);
 
     const disputeTab = page.locator('.me-tab').filter({ hasText: 'Дискуссия' }).first();
     check(profile.id, 'panel:dispute-tab-present', await disputeTab.count() === 1);
