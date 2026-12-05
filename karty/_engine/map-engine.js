@@ -4158,7 +4158,7 @@ container.appendChild(panel);
     getStageColor,getViewScale,clampViewAxis,clientPointToView,hasDistanceScale,distanceKm,formatApproximateDistance,normalizeCoordinateSpace,resolveCoordinateSpace,readCoordinateSpacePayload,
     // v0.3 rendering
     createMap,
-    version:'0.60.0',buildDate:'2026-09-15'
+    version:'0.61.0',buildDate:'2026-12-05'
   };
 })();
 
