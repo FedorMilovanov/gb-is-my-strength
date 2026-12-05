@@ -1,0 +1,167 @@
+# A05 BASALISK — Genealogy relation-type integrity
+
+## A. Identity and ownership
+
+| Field | Value |
+|---|---|
+| Agent slot | **A05 — GENEALOGY EVIDENCE** |
+| Call sign | **BASALISK** |
+| Assigned specialization | Semantics of kinship and topology in the curated genealogy corpus: separating *relation type*, *parent role* and *textual provenance* across data, projection generator and acceptance contracts for parental/marital ties. |
+| Actual repository | `FedorMilovanov/gb-is-my-strength` (the only repository written to) |
+| Actual branch | `arena/c06570c0-gb-is-my-strength` |
+| PR | **#2456 (Draft)** — https://github.com/FedorMilovanov/gb-is-my-strength/pull/2456 |
+| Base SHA | `642b615fe0de2976af3238c75151c97799fd4426` (current `main`, after #2455) |
+| Final head SHA | see PR head at https://github.com/FedorMilovanov/gb-is-my-strength/pull/2456/commits |
+| Own work vs others | 100% own. The *data* correction is deliberately **not** mine — it belongs to the active G01 lane PR #2450. Read-only inspection of AuditRepo only; nothing written there. |
+
+## B. Assignment and actual work
+
+### Assigned
+Independently investigate the genealogy evidence surface: maternal kinship, marital relations, provenance of every claim, confirmation level, publication eligibility, graph/dossier consistency, and correctness of displayed relations. Do not turn possible kinship into proven kinship; verify provenance of every significant relation.
+
+### Personally investigated
+Full chain and its guards:
+
+`data/genealogy/genealogy.json` (curated v1) → `scripts/genealogy-build/lib/publishable-projection.mjs` → `data/genealogy/v2/publishable/*.json` → `src/components/genealogy/publishableAdapter.mjs` → `DetailPanel.tsx` / `RelationshipInspector.tsx`, plus `genealogy-v2-publishable-audit.mjs`, `genealogy-publishable-runtime-contract.mjs`, `genealogy-v2-publication-audit.mjs`, `genealogy-runtime-data-boundary.mjs`, `genealogy-v2-edge-annotation-contract.mjs`, `genealogy-geometry-contract.mjs`, `genealogy-focus-contract.mjs`, `genealogy-gospel-contract.mjs`.
+
+### Implemented (3 files, +189/−0)
+| Path | What and why |
+|---|---|
+| `scripts/genealogy-build/lib/relation-type.mjs` | **New.** Shared invariant `findCrossTypePairConflicts` / `assertNoCrossTypePairs`. `legal-parent` is deliberately exempt: it is a qualified non-biological kind and must never be read as structural parentage. |
+| `scripts/genealogy-build/lib/publishable-projection.mjs` | **+6 lines.** Fail closed *before* truth-model annotations may qualify a relation, so the generator cannot emit the conflict at all. |
+| `scripts/genealogy-v2-relation-type-contract.mjs` | **New.** Read-only contract proving the rule from four angles: committed artefacts, a negative witness derived from the defect class, `legal-parent` exemption, direction independence. |
+
+Commits: `4fec2c48569d1ca7653bfb69b9d87799ed750085` (guard + contract), plus the report commit carrying this file.
+
+### Deliberately left unchanged
+- `data/genealogy/genealogy.json` and `data/genealogy/v2/publishable/**` — the source correction for Rahab/Salmon and Jochebed/Amram (incl. `levi → jochebed`) is **owned by active G01 lane PR #2450**, which already rewrites those records. Duplicating it here would fork one dataset across two PRs. `LANE_LOCK_POLICY` §3.8: out-of-lane findings are recorded, not silently repaired.
+- CI wiring: the new contract is **not** added to `genealogy-v2-publishable-contract.yml` yet, because it must go green only after #2450 lands; wiring it now would red the workflow on an inherited defect.
+- No `main` mutation, no merge, no deploy.
+
+## C. Engineering and research quality
+
+### C1. Root cause — the corpus stores edges, not relations
+
+The curated v1 corpus keeps kinship as flat per-person fields (`father`, `mother`, `spouse[]`, `children[]`). **No stage compares those spaces with each other.** Consequently the published projection asserts the same pair twice with incompatible kinds:
+
+```
+rahab--jos-2-1        → parent/mother  AND  spouse  → salmon--rut-4-20
+jochebed--exo-6-20    → parent/mother  of her own husband amram--exo-6-18
+```
+
+Reproduction (Product `642b615fe0de`):
+
+```bash
+node -e 'const r=require("./data/genealogy/v2/publishable/relations.json");
+  const par=new Set(r.filter(x=>x.kind==="parent").map(x=>[x.from,x.to].sort().join("|")));
+  console.log(r.filter(x=>x.kind==="spouse"&&par.has([x.from,x.to].sort().join("|"))));'
+```
+
+Expected: no pair is simultaneously parent and spouse. Actual: `rahab|salmon` is both.
+
+User-visible consequence, proven by rendering the **real** component (React 19.2 + `react-dom/server`, actual `DetailPanel.tsx`, actual data):
+
+```
+[HEAD 642b615f] rahab    | Супруги: Салмон [Супруги] · Дети: Вооз [Сын]; Салмон [Сын]
+[HEAD 642b615f] jochebed | Дети: Аарон [Сын]; Амрам [Сын]; Мариам [Дочь]; Моисей [Сын]
+```
+
+Salmon is listed as Rahab's spouse **and** her son in one panel; Jochebed lists her husband among her children.
+
+### C2. Root cause — why every existing contract stays green
+
+| Guard | Why it cannot see this class |
+|---|---|
+| `genealogy-v2-publishable-audit.mjs` | Keys relations by `${kind}:${from}->${to}:${role}` (line 98/142). Rows of **different kinds never collide**. It then re-checks evidence *shape* and exact counts. |
+| `genealogy-publishable-runtime-contract.mjs` | Compares per-person `father/mother/spouse/children` with **the same curated v1** that carries the contradiction (parity check, lines 60–84). An inherited defect is the expected value. Remaining assertions are counters (`159/12/9`) plus a handful of named persons (`cain`, `jesus`, `mary`). |
+| `genealogy-v2-publication-audit.mjs` | Operates on the raw v2 / import layer, not on published relation type. |
+| `genealogy-runtime-data-boundary.mjs` | File-import boundary only. |
+| `genealogy-geometry-contract.mjs` | Asserts children sit below parents and folded paths invent nothing; knows nothing about spouse edges (`grep spouse` → 0). |
+| `build.mjs` cycle invariant | Runs on the **raw parent-only** graph (1908 edges), not on the published graph with spouse edges. `VALIDATION.md` "Циклы: 0" is therefore **not** a witness for the published graph. |
+
+Mutation proof that this is false-green rather than a data-only typo: injecting a father↔son `spouse` relation into a copy, with honestly updated `meta.counts` **and** the legitimate count constant bump a real lane would make, left **all five contracts at exit 0**, and the runtime produced `moses.spouse === ["amram"]`.
+
+### C3. Architectural reasoning and alternatives
+
+| Alternative | Verdict |
+|---|---|
+| Fix the two data rows only | Rejected as sole fix: repairs today's symptom, leaves the class open. Also out of lane (#2450 owns the data). |
+| Enforce in `publishableAdapter.mjs` | Rejected: the adapter is a consumer; a bad pair would already be committed as published artefacts. The generator is the correct fail-closed point. |
+| Enforce in `genealogy-v2-publishable-audit.mjs` | Partially valid, but the audit runs *after* generation and only inspects committed bytes; the projection must refuse to produce the bytes at all. |
+| One shared module + generator call + standalone contract (chosen) | Proves the rule at generation time *and* keeps an independently runnable, read-only witness with a derived negative test. |
+
+### C4. Potential regressions and side effects
+
+- The generator now **fails closed on current `main`** until #2450's data lands. This is intended and stated in the PR; it is why #2450 must merge first.
+- `legal-parent` exemption is asserted explicitly, so Joseph→Jesus stays a qualified non-biological kind and is not dragged into the biological pair space.
+- No behavioural change to the adapter or UI; no payload, layout or interaction change.
+
+## D. Verification evidence
+
+Tested HEAD for all local runs: **`642b615fe0de2976af3238c75151c97799fd4426`** (plus the guard applied on top, commit `4fec2c4`).
+
+| # | Command / workflow | Asserted SHA | Conclusion | What it proves | What it does not prove |
+|---|---|---|---|---|---|
+| 1 | `node scripts/genealogy-build/build-publishable-projection.mjs` on untouched `main` | `642b615f` | **PASS** (exit 0) | Baseline regeneration is green; the defect is not a build error | Nothing about relation semantics |
+| 2 | same, with guard, on current v1 | `642b615f` + `4fec2c4` | **FAIL (intended)** — `Relation type conflict: … rahab--jos-2-1\|salmon--rut-4-20` | The guard rejects the real defect | Does not fix data |
+| 3 | same, with guard, on synthetic `david/solomon` spouse injection | `4fec2c4` | **FAIL (intended)** — conflict reported | The guard rejects the *class*, not one hardcoded pair | Not a proof for every conceivable future form |
+| 4 | same, with guard, on corrected prototype (Rahab/Jochebed/Levi) | `4fec2c4` | **PASS** (exit 0) — 181 relations, 170 parent, 10 spouse, 158 explicit-field, 0 conflicts | The fix and the guard are compatible | Prototype is not committed data |
+| 5 | `node scripts/genealogy-v2-relation-type-contract.mjs` on committed artefacts | `642b615f` | **FAIL (intended)** | The contract detects the present defect | — |
+| 6 | same on corrected prototype | `4fec2c4` | **PASS** — `negativeWitnessRejected: true`, `negativeWitnessConflict: aaron\|eleazar`, `legalParentExempt: true`, `directionIndependent: true` | Rule proven from four independent angles | — |
+| 7 | 7 runnable genealogy contracts on corrected prototype | `4fec2c4` | **7/7 PASS** | The correction does not break the existing contract surface | Geometry contract not runnable here (see below) |
+| 8 | Real `DetailPanel.tsx` render (React 19 + `react-dom/server`) | `642b615f` vs prototype | **PASS** — duplicate «Салмон [Сын]» row disappears; Jochebed gains `Родители: Левий [Отец]` | The user-visible defect and its repair | Not pixel/browser rendering |
+| 9 | `genealogy-geometry-contract.mjs` | any | **SKIP / environment** — `ERR_MODULE_NOT_FOUND @xyflow/react`; identical failure on untouched `main` | Nothing | Not a regression |
+
+### GitHub Actions — exact head `4fec2c48569d1ca7653bfb69b9d87799ed750085`
+
+| Workflow | Conclusion | Run |
+|---|---|---|
+| Shared Files Guard | **success** | run `47552649410` |
+| Secret scanning | **success** | run `47552649325` |
+| Metadata & IndexNow Readiness | **success** | run `47552649442` |
+| Metadata SSOT Closure | **success** | run `47552649356` |
+| Genealogy v2 Publication Safety | **success** | run `47552649441` |
+| Source Authority Contract | **success** | run `47552649338` |
+| **Genealogy v2 Publishable Projection** | **failure — predicted** | run `47552649396`, job `145775613450`, failing step 9 `Build curated publishable projection`; steps 10–11 (`Audit …`, `Require byte-identical committed projection`) skipped |
+| Deploy Candidate Contract | **IN_PROGRESS** at time of writing | run `47552649378` |
+
+The single failure is the exact behaviour this PR introduces: steps 1–8 of that job all passed, including `Prove edge annotation fail-closed contract` and `Prove publishable runtime parity`, i.e. the new guard is additive and breaks nothing upstream of the projection build.
+
+## E. Remaining work
+
+**Confirmed blocker (by design).** #2456 must not merge before #2450. Expected post-#2450 state: 181 relations / 170 parent / 10 spouse / 158 `explicit-field`, and both the generator step and the new contract go green.
+
+**Dependencies on other agents.** PR #2450 (`lane/genealogy-marriage-evidence-20261205`) already rewrites `rahab`, `salmon`, `jochebed`, `amram` and adds `levi → jochebed`. I did not duplicate it.
+
+**Missing evidence.**
+- Browser/pixel acceptance of `/rodosloviye/` (no browser in this sandbox: `cdn.playwright.dev` and `playwright.azureedge.net` unreachable, `gospod-bog.ru` → `SSL_ERROR_SYSCALL`). Hand-off scenario recorded in PR #2456 and below.
+- `genealogy-geometry-contract.mjs` — not runnable without `node_modules`; fails identically on untouched `main`.
+
+**Conditions for completion.** (1) #2450 merges; (2) this branch rebased/refreshed on it; (3) generator + all genealogy contracts + new contract green at the resulting head; (4) optional follow-up wires the new contract into `genealogy-v2-publishable-contract.yml`.
+
+## F. Self-assessment
+
+**Independently completed:** root-cause analysis of the type-confusion class; the full guard + contract implementation; the mutation experiments proving false-green; the real-component render witness; the corrected prototype and its contract sweep.
+
+**Independently verified:** nothing by a second party. All evidence is **self-verified** — I am both author and verifier, which is `SELF-VERIFIED`, not `INDEPENDENTLY VERIFIED`.
+
+**Corrections I made to my own work (recorded, not hidden):**
+1. Predicted constant shift `159→157 / 12→13`; measurement gave `159→158 / 12→12` (the `levi → jochebed` edge arrives via `father` and the duplicate `children[]` entry is suppressed at `publishable-projection.mjs:244-245`).
+2. Claimed 60 `source` mismatches; that was a **method error** — I compared v1 ids with publishable ids. Correct mapping yields **0 of 168** mismatches.
+3. Claimed 31 authored-annotation reference mismatches; also a **method error** (compared the *child's* `firstRef` with the *parent's* Matthew verse). Correct check: 6/6 agree, 0 discrepancies, 21 parents have no Matthean `firstRef` at all.
+4. First repair-prototype render appeared identical to HEAD because I had restored HEAD data before the control run — a "green comparison of two identical inputs", the very class I criticise. Detected via `relations: 180 vs 181`, fixed, re-run.
+
+**Proposed, not performed:** data correction (#2450's lane), CI wiring of the new contract, browser acceptance.
+
+**Performed by another agent:** the underlying data correction in PR #2450.
+
+**Not claimed:** product release, merge, deploy, live verification, visual sign-off.
+
+## Browser acceptance hand-off (for the owner, not performed here)
+
+1. `npx playwright install chromium`; production-like build: `npm run strangler:build`.
+2. Open `/rodosloviye/`, search «Раав», open the card.
+   - After the data correction: Salmon must appear **only** under «Супруги», never under «Дети».
+   - Today: Salmon appears under both.
+3. Repeat for «Иохаведа» → after the correction she gains «Родители: Левий [Отец]» and no longer lists Амрам under «Дети».
+4. Capture Light/Dark × desktop 1440 / mobile 390 screenshots. This is the only evidence layer still missing for A05.
