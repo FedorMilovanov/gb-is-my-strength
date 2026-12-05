@@ -369,7 +369,15 @@
  {
   "kind": "spouse",
   "from": "abraham--gen-11-26",
-  "to": "sarah--gen-11-29"
+  "to": "sarah--gen-11-29",
+  "assertion": "explicit-qualified-textual",
+  "confidence": "certain",
+  "directScripture": true,
+  "editorialPosition": "text",
+  "refs": [
+   "Быт 11:29",
+   "Быт 20:2"
+  ]
  },
  {
   "kind": "spouse",
@@ -491,7 +499,15 @@
  {
   "kind": "spouse",
   "from": "adam--gen-2-19",
-  "to": "eve--gen-3-20"
+  "to": "eve--gen-3-20",
+  "assertion": "explicit-qualified-textual",
+  "confidence": "certain",
+  "directScripture": true,
+  "editorialPosition": "text",
+  "refs": [
+   "Быт 2:22–25",
+   "Быт 3:20"
+  ]
  },
  {
   "kind": "parent",
@@ -1957,7 +1973,15 @@
  {
   "kind": "spouse",
   "from": "bathsheba--2sa-11-3",
-  "to": "david--rut-4-17"
+  "to": "david--rut-4-17",
+  "assertion": "explicit-qualified-textual",
+  "confidence": "certain",
+  "directScripture": true,
+  "editorialPosition": "text",
+  "refs": [
+   "2 Цар 11:27",
+   "2 Цар 12:24"
+  ]
  },
  {
   "kind": "spouse",
@@ -2339,7 +2363,15 @@
  {
   "kind": "spouse",
   "from": "boaz--rut-2-1",
-  "to": "ruth--rut-1-4"
+  "to": "ruth--rut-1-4",
+  "assertion": "explicit-qualified-textual",
+  "confidence": "certain",
+  "directScripture": true,
+  "editorialPosition": "text",
+  "refs": [
+   "Руф 4:10",
+   "Руф 4:13"
+  ]
  },
  {
   "kind": "parent",
@@ -5028,7 +5060,14 @@
  {
   "kind": "spouse",
   "from": "isaac--gen-17-19",
-  "to": "rebekah--gen-22-23"
+  "to": "rebekah--gen-22-23",
+  "assertion": "explicit-qualified-textual",
+  "confidence": "certain",
+  "directScripture": true,
+  "editorialPosition": "text",
+  "refs": [
+   "Быт 24:67"
+  ]
  },
  {
   "kind": "parent",
@@ -5199,12 +5238,27 @@
  {
   "kind": "spouse",
   "from": "israel--gen-25-26",
-  "to": "rachel--gen-29-6"
+  "to": "rachel--gen-29-6",
+  "assertion": "explicit-qualified-textual",
+  "confidence": "certain",
+  "directScripture": true,
+  "editorialPosition": "text",
+  "refs": [
+   "Быт 29:28–30"
+  ]
  },
  {
   "kind": "spouse",
   "from": "israel--gen-25-26",
-  "to": "leah--gen-29-16"
+  "to": "leah--gen-29-16",
+  "assertion": "explicit-qualified-textual",
+  "confidence": "certain",
+  "directScripture": true,
+  "editorialPosition": "text",
+  "refs": [
+   "Быт 29:23–27",
+   "Быт 29:31–32"
+  ]
  },
  {
   "kind": "spouse",
@@ -6986,7 +7040,15 @@
  {
   "kind": "spouse",
   "from": "joseph--mat-1-16",
-  "to": "mary--mat-1-16"
+  "to": "mary--mat-1-16",
+  "assertion": "explicit-qualified-textual",
+  "confidence": "certain",
+  "directScripture": true,
+  "editorialPosition": "text",
+  "refs": [
+   "Мф 1:16",
+   "Мф 1:18–25"
+  ]
  },
  {
   "kind": "parent",
