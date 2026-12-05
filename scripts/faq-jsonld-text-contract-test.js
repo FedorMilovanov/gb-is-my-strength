@@ -60,7 +60,6 @@ function runFaqModule(moduleSource) {
   const answer = {
     cloneNode(deep) {
       assert.equal(deep, true);
-      tooltipPresent = true;
       return answerClone;
     },
     get textContent() {
