@@ -653,6 +653,186 @@
         ]
       },
       "note": "Мф. 1 прямо указывает эту ступень родословия формулой «родил». Это подтверждает родословную связь в тексте, но не доказывает непосредственного отцовства там, где в родословии пропущены промежуточные поколения."
+    },
+    {
+      "from": "eve--gen-3-20",
+      "to": "abel--gen-4-2",
+      "kind": "parent",
+      "set": {
+        "assertion": "explicit-qualified-textual",
+        "confidence": "certain",
+        "directScripture": true,
+        "editorialPosition": "text",
+        "refs": [
+          "Быт 4:1–2"
+        ]
+      },
+      "note": "Продолжение рассказа о Еве: она родила Авеля, брата Каина."
+    },
+    {
+      "from": "eve--gen-3-20",
+      "to": "cain--gen-4-1",
+      "kind": "parent",
+      "set": {
+        "assertion": "explicit-qualified-textual",
+        "confidence": "certain",
+        "directScripture": true,
+        "editorialPosition": "text",
+        "refs": [
+          "Быт 4:1"
+        ]
+      },
+      "note": "Ева зачала и родила Каина."
+    },
+    {
+      "from": "eve--gen-3-20",
+      "to": "seth--gen-4-25",
+      "kind": "parent",
+      "set": {
+        "assertion": "explicit-qualified-textual",
+        "confidence": "certain",
+        "directScripture": true,
+        "editorialPosition": "text",
+        "refs": [
+          "Быт 4:25"
+        ]
+      },
+      "note": "Жена Адама родила Сифа; речь идёт о Еве, названной в начале главы."
+    },
+    {
+      "from": "leah--gen-29-16",
+      "to": "issachar--gen-30-18",
+      "kind": "parent",
+      "set": {
+        "assertion": "explicit-qualified-textual",
+        "confidence": "certain",
+        "directScripture": true,
+        "editorialPosition": "text",
+        "refs": [
+          "Быт 30:17–18"
+        ]
+      },
+      "note": "Лия родила Иакову пятого сына и назвала его Иссахаром."
+    },
+    {
+      "from": "leah--gen-29-16",
+      "to": "levi--gen-29-34",
+      "kind": "parent",
+      "set": {
+        "assertion": "explicit-qualified-textual",
+        "confidence": "certain",
+        "directScripture": true,
+        "editorialPosition": "text",
+        "refs": [
+          "Быт 29:31–34"
+        ]
+      },
+      "note": "Лия родила третьего сына и назвала его Левием."
+    },
+    {
+      "from": "leah--gen-29-16",
+      "to": "reuben--gen-29-32",
+      "kind": "parent",
+      "set": {
+        "assertion": "explicit-qualified-textual",
+        "confidence": "certain",
+        "directScripture": true,
+        "editorialPosition": "text",
+        "refs": [
+          "Быт 29:31–32"
+        ]
+      },
+      "note": "Лия зачала и родила Рувима."
+    },
+    {
+      "from": "leah--gen-29-16",
+      "to": "simeon--gen-29-33",
+      "kind": "parent",
+      "set": {
+        "assertion": "explicit-qualified-textual",
+        "confidence": "certain",
+        "directScripture": true,
+        "editorialPosition": "text",
+        "refs": [
+          "Быт 29:31–33"
+        ]
+      },
+      "note": "Продолжение рассказа о Лии: она родила Симеона."
+    },
+    {
+      "from": "leah--gen-29-16",
+      "to": "zebulun--gen-30-20",
+      "kind": "parent",
+      "set": {
+        "assertion": "explicit-qualified-textual",
+        "confidence": "certain",
+        "directScripture": true,
+        "editorialPosition": "text",
+        "refs": [
+          "Быт 30:19–20"
+        ]
+      },
+      "note": "Лия родила Иакову шестого сына и назвала его Завулоном."
+    },
+    {
+      "from": "rachel--gen-29-6",
+      "to": "benjamin--gen-35-18",
+      "kind": "parent",
+      "set": {
+        "assertion": "explicit-qualified-textual",
+        "confidence": "certain",
+        "directScripture": true,
+        "editorialPosition": "text",
+        "refs": [
+          "Быт 35:16–19"
+        ]
+      },
+      "note": "Рахиль родила сына, которого отец назвал Вениамином."
+    },
+    {
+      "from": "rachel--gen-29-6",
+      "to": "joseph--gen-30-24",
+      "kind": "parent",
+      "set": {
+        "assertion": "explicit-qualified-textual",
+        "confidence": "certain",
+        "directScripture": true,
+        "editorialPosition": "text",
+        "refs": [
+          "Быт 30:22–24"
+        ]
+      },
+      "note": "Рахиль родила сына и назвала его Иосифом."
+    },
+    {
+      "from": "rebekah--gen-22-23",
+      "to": "israel--gen-25-26",
+      "kind": "parent",
+      "set": {
+        "assertion": "explicit-qualified-textual",
+        "confidence": "certain",
+        "directScripture": true,
+        "editorialPosition": "text",
+        "refs": [
+          "Быт 25:21–26"
+        ]
+      },
+      "note": "Ревекка родила близнецов Исава и Иакова."
+    },
+    {
+      "from": "tamar--gen-38-6",
+      "to": "perez--gen-38-29",
+      "kind": "parent",
+      "set": {
+        "assertion": "explicit-qualified-textual",
+        "confidence": "certain",
+        "directScripture": true,
+        "editorialPosition": "text",
+        "refs": [
+          "Быт 38:24–30"
+        ]
+      },
+      "note": "Фамарь родила близнецов Фареса и Зару."
     }
   ]
 }
