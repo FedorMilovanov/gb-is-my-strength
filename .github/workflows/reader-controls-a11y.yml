@@ -15,6 +15,8 @@ on:
       - "src/components/article-pilots/gill-series/GillPartTocOverlay.astro"
       - "scripts/reader-controls-a11y-browser-contract.mjs"
       - "scripts/reader-controls-residual-browser-contract.mjs"
+      - "scripts/lib/source-identity.mjs"
+      - "scripts/lib/source-identity.test.mjs"
       - "scripts/reader-speedrail-ssr-focus-browser-test.mjs"
       - "scripts/shared-play-and-series-number-browser-contract.cjs"
       - "scripts/reader-mobile-canonical-browser-contract.cjs"
@@ -89,6 +91,8 @@ on:
       - "src/components/article-pilots/gill-series/GillPartTocOverlay.astro"
       - "scripts/reader-controls-a11y-browser-contract.mjs"
       - "scripts/reader-controls-residual-browser-contract.mjs"
+      - "scripts/lib/source-identity.mjs"
+      - "scripts/lib/source-identity.test.mjs"
       - "scripts/reader-speedrail-ssr-focus-browser-test.mjs"
       - "scripts/shared-play-and-series-number-browser-contract.cjs"
       - "scripts/reader-mobile-canonical-browser-contract.cjs"
@@ -194,6 +198,7 @@ jobs:
           node scripts/reader-search-handoff-unit-contract.mjs
           node --check scripts/reader-controls-a11y-browser-contract.mjs
           node --check scripts/reader-controls-residual-browser-contract.mjs
+          node --test scripts/lib/source-identity.test.mjs
           node --check scripts/reader-speedrail-ssr-focus-browser-test.mjs
           node --check scripts/reader-library-premium-browser-contract.cjs
           node --check scripts/reader-structured-content-browser-contract.mjs
@@ -278,7 +283,7 @@ jobs:
         run: |
           set -o pipefail
           GITHUB_SHA="$(git rev-parse HEAD)" node scripts/reader-controls-a11y-browser-contract.mjs 2>&1 | tee reports/reader-controls-a11y-browser-contract.log
-          GITHUB_SHA="$(git rev-parse HEAD)" node scripts/reader-controls-residual-browser-contract.mjs 2>&1 | tee reports/reader-controls-residual-browser-contract.log
+          SOURCE_SHA="$(git rev-parse HEAD)" node scripts/reader-controls-residual-browser-contract.mjs 2>&1 | tee reports/reader-controls-residual-browser-contract.log
           SOURCE_SHA="$(git rev-parse HEAD)" node scripts/reader-speedrail-ssr-focus-browser-test.mjs 2>&1 | tee reports/reader-speedrail-ssr-focus.log
           node scripts/reader-library-premium-browser-contract.cjs 2>&1 | tee reports/reader-library-premium-browser-contract.log
           node scripts/reader-library-v3-browser-test.cjs 2>&1 | tee reports/reader-library-v3-browser-test.log
@@ -288,8 +293,8 @@ jobs:
           node scripts/shared-play-and-series-number-browser-contract.cjs 2>&1 | tee reports/shared-play-and-series-number-browser-contract.log
           node scripts/reader-mobile-canonical-browser-contract.cjs 2>&1 | tee reports/reader-mobile-canonical-browser-contract.log
           node scripts/reader-speed-persistence-browser-contract.mjs 2>&1 | tee reports/reader-speed-persistence-browser-contract.log
-          GB_READER_REAL_ASSETS_FAST=1 node scripts/reader-real-assets-visual-matrix.mjs 2>&1 | tee reports/reader-real-assets-visual-matrix.log
-          node scripts/baptisty-archival-media-real-visual-contract.mjs 2>&1 | tee reports/baptisty-archival-media-real-visual-contract.log
+          SOURCE_SHA="$(git rev-parse HEAD)" GB_READER_REAL_ASSETS_FAST=1 node scripts/reader-real-assets-visual-matrix.mjs 2>&1 | tee reports/reader-real-assets-visual-matrix.log
+          SOURCE_SHA="$(git rev-parse HEAD)" node scripts/baptisty-archival-media-real-visual-contract.mjs 2>&1 | tee reports/baptisty-archival-media-real-visual-contract.log
 
       - name: Upload exact evidence
         if: always()
