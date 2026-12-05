@@ -7,7 +7,7 @@
 - **Assigned specialization:** read-only investigation of genealogy research imports, person identity, ambiguous etymology matches, duplicate records, reproducibility, stable IDs, schemas and negative tests; focus on false confident person matches.
 - **Actual repository:** `FedorMilovanov/gb-is-my-strength` (`origin` = `https://github.com/FedorMilovanov/gb-is-my-strength.git`).
 - **Actual branch:** `arena/cd6eba69-gb-is-my-strength`, the Arena-provided active branch. It had no remote ref or associated PR at preflight. The branch name is session-provided; ownership is not inferred from its name or Git author.
-- **PR number and URL:** pending publication; the report-only draft PR will be recorded here after creation. There was no PR for the current Arena branch at preflight. Existing product PRs #2443, #2444 and #2452 are separate owner-authored PRs; this report does not continue or modify them.
+- **PR number and URL:** draft #2461 — https://github.com/FedorMilovanov/gb-is-my-strength/pull/2461. There was no PR for the current Arena branch at preflight. Existing product PRs #2443, #2444 and #2452 are separate owner-authored PRs; this report does not continue or modify them.
 - **Open-work / collision check:** GitHub lists #2443 (nations importer), #2444 (etymology importer), #2452 (etymology data/resolver), #2450 (genealogy evidence/person data), #2456 (genealogy relation contract and A05 report), and #2460 (A01 report) as relevant open work. GitHub shows Fedor Milovanov as author; I do not infer a session/candidate identity from that field. #2452 overlaps the reviewed Product data/scripts; the A04 report path is distinct from the A01/A05 report paths. This lane changes only the unique A04 report file.
 - **Base / rollback SHA:** session branch base and investigation anchor `132dcbbeae7bf5d3182d69a8594bd897cca673f6`. At publication preflight, GB `main` was `642b615fe0de2976af3238c75151c97799fd4426`. A scoped tree diff from the investigation anchor to that current `main` showed no changes in the inspected genealogy etymology/person/research/importer/resolver paths. The report remains evidence at the explicit anchors below; it is not a claim that unrelated current `main` was audited.
 - **Final head SHA:** the PR's current head is authoritative; see the PR page. A report cannot contain its own final commit hash without changing that hash, so the exact final SHA is supplied in the Arena handoff and GitHub PR metadata.
@@ -120,7 +120,13 @@ The following are PR-head checks; they **do not** run against the report-only PR
 | #2452 / same | production-like contract — PASS | [47490687044](https://github.com/FedorMilovanov/gb-is-my-strength/actions/runs/47490687044) |
 | #2452 / same | interactive audit — PASS | [47490687027](https://github.com/FedorMilovanov/gb-is-my-strength/actions/runs/47490687027) |
 
-Other listed checks on these heads were successful unless explicitly marked SKIP in GitHub. These runs show the code/data changes passed their recorded checks; they do not prove note-to-person semantic correctness, nor do they establish production exposure. The exact failed-guard cause remains unknown. No CI has yet been claimed for the report-only PR head; its exact-head checks will be reported from GitHub after publication.
+Other listed checks on these heads were successful unless explicitly marked SKIP in GitHub. These runs show the code/data changes passed their recorded checks; they do not prove note-to-person semantic correctness, nor do they establish production exposure. The exact failed-guard cause remains unknown.
+
+### Report-only PR #2461
+
+- Initial report commit tested: `c6b98455af17a8313d83044ce83a2c004f4d713e`.
+- At first check, `gitleaks`, Shared Files Guard `guard`, and source metadata validation were **QUEUED**; Canonical headline autofix was **SKIPPED**. Exact run: [47558319825](https://github.com/FedorMilovanov/gb-is-my-strength/actions/runs/47558319825), [47558319797](https://github.com/FedorMilovanov/gb-is-my-strength/actions/runs/47558319797), [47558319908](https://github.com/FedorMilovanov/gb-is-my-strength/actions/runs/47558319908).
+- This was before the report was updated with its PR URL. These results do **not** validate the final report commit. Final status must be read from PR #2461 at its then-current head; no PASS is claimed here.
 
 ## E. Remaining work
 
