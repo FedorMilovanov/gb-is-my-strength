@@ -51,6 +51,7 @@ The canonical carrier chain across source configuration, route wrappers, built o
 5. Ran independent PDF extraction/parity checks and two built-artifact negative controls.
 6. Re-ran the dependency-free ReaderState and hard-texts source contracts at the exact audited head during publication; both passed.
 7. Recorded findings and limitations here without changing Product code.
+8. Completed the owner-requested narrow #2349 follow-up on current main `642b615…`: cold direct/menu first/repeat PDFs, independent text/geometry analysis, native-OS limitation and durable Actions artifact (section G).
 
 ### Deliberately left unchanged
 
@@ -276,3 +277,106 @@ No blocker prevents merging this report-only documentation lane. The open items 
 - No new current Product defect was conclusively proven on `5db098a…`.
 - The missing raw local evidence bundle is disclosed; no artifact availability is claimed.
 - No merge, deploy, live-release verification, visual sign-off or issue closure is claimed by this report.
+
+## G. Owner-requested #2349 follow-up — current main cold-font recheck
+
+This section records the narrow follow-up requested in PR #2463 comments. It is not a repeat of the broad Reader/Print audit and it does not change Product code.
+
+### G1. Exact source and environment
+
+| Field | Value |
+|---|---|
+| Tested Product source | `642b615fe0de2976af3238c75151c97799fd4426` — current `origin/main` at the start of the follow-up |
+| Source tree | Clean detached worktree at that exact SHA; production-like dist built from it |
+| Node | `v22.23.4` |
+| Local browser | Chromium `158.0.8127.0`, headless |
+| Local OS | Debian GNU/Linux 12 (bookworm), x86_64 |
+| Viewport / context | 390×844, mobile + touch, reduced motion, light, service workers blocked, fresh context per mode |
+| Route | `/articles/anatomiya-padeniya-pyat-stadiy/?reader-pilot=0` |
+| Build command | `npm run strangler:build:production-like` — exit 0 |
+| Browser witness command | `A06_EVIDENCE_DIR=/tmp/a06-2349-evidence node /tmp/a06-2349-cold.cjs` — exit 0 |
+| PDF analysis command | `PYTHONPATH=/tmp/a06-py python3 /tmp/a06-2349-analyze.py /tmp/a06-2349-evidence` — exit 0 |
+
+The one-off local harness and PDF analyzer were temporary files outside the Product tree. Their measured output is supplemented by the durable Actions artifact below.
+
+### G2. Cold-font state before the first PDF
+
+In both fresh direct and menu contexts:
+
+- `document.fonts.check('500 14px "Source Sans 3"', 'Писание выше личности и системы')` was **false** before the first PDF.
+- The Source Sans 3 weight-500 face was **unloaded**.
+- No `sourcesans3-cyrillic-500.woff2` request occurred in either mode.
+- Screen breadcrumb weight was **500**; print-media weight was **400**; after returning to screen it was **500** again.
+- No page error or console error was recorded.
+
+This is a genuine cold state for the formerly implicated print-only face, not a preloaded warm control.
+
+### G3. First/repeat PDF result on current main
+
+| Mode | First PDF | Repeat PDF | Extracted text / layout | Final markers |
+|---|---:|---:|---|---|
+| Direct `page.pdf()` | **13 pages** | **13 pages** | Exact per-page parity | All present in both |
+| Reader export menu → intercepted `window.print` → `page.pdf()` | **13 pages** | **13 pages** | Exact per-page parity | All present in both |
+
+The four asserted terminal markers were `SOLI DEO GLORIA`, `Telegram`, `Email`, and `Нашли неточность`. Direct first/repeat PDFs were byte-identical with SHA-256:
+
+```text
+9319119592d9905f488383405ff3de28f8f2e90bbeb4dce931190e1fe1e78272
+```
+
+Menu PDF byte hashes differed between copies, but every page's extracted text hash and normalized text hash matched; PDF metadata bytes are not used as the content-parity authority.
+
+Final page 13 geometry was identical in all four copies:
+
+```text
+page size: 595.92 × 842.88 pt
+words: 39
+characters: 310
+content bounds: x0 85.43, top 101.55, x1 510.63, bottom 354.39
+```
+
+`Нашли неточность?` was present on the final page, followed by the feedback sentence, Email, Telegram and `SOLI DEO GLORIA`.
+
+**Disposition:** the historical 12→13 cold-font defect **did not reproduce** on current main `642b615…` in this Chromium 158 headless environment. This is a negative result for the tested conditions, not proof for every browser/OS combination.
+
+### G4. Native OS «Save as PDF» — explicit HOLD
+
+Native OS Save as PDF was **not performed** and is not replaced by the menu result above.
+
+The Arena sandbox has:
+
+- no `DISPLAY`;
+- no `WAYLAND_DISPLAY`;
+- no `XDG_SESSION_TYPE`;
+- no foreground browser session;
+- no available OS print dialog or system print tool.
+
+The menu mode deliberately intercepts `window.print`; it proves the Reader export-menu lifecycle and content parity only. It is **not** a native OS dialog witness.
+
+**Missing operation:** on a real desktop OS, open the same exact route in ordinary Chrome/Chromium with a fresh profile and cold font cache, invoke the browser menu → Print → Save as PDF, and compare the first and second native PDFs for page count, terminal text and final-page geometry.
+
+**Issue disposition:** #2349 remains **OPEN / HOLD for native OS evidence**. It is not closed by this follow-up.
+
+### G5. Durable artifact handoff
+
+A temporary GitHub Actions workflow ran the same cold direct/menu witness against a separate checkout of exact main `642b615…`, built the production-like dist, extracted text/geometry and uploaded the PDFs plus JSON evidence. The temporary workflow and scripts were then removed from the final Product tree; no PDF or screenshot is committed.
+
+| Field | Value |
+|---|---|
+| Workflow run | [47565608731](https://github.com/FedorMilovanov/gb-is-my-strength/actions/runs/47565608731) — **SUCCESS** |
+| Workflow head | `f34cf862bf43392d58184f453f0f4612b111bb47` (temporary evidence runner; tested Product checkout remained `642b615…`) |
+| Artifact | [`a06-2349-cold-font-642b615-47565608731-1`](https://github.com/FedorMilovanov/gb-is-my-strength/actions/runs/47565608731/artifacts/15952450457) |
+| Artifact ID | `15952450457` |
+| Artifact size | 3,408,734 bytes |
+| Retention | 30 days |
+| Contents | Four PDFs, `browser-evidence.json`, `pdf-analysis.json`, `README.md`, `SHA256SUMS` |
+
+### G6. Follow-up self-assessment
+
+**Independently completed:** exact-main clean build, cold-font state capture, direct/menu first/repeat PDF generation, independent text extraction, per-page parity, final-page geometry, negative-result classification, native-environment limitation and durable artifact workflow.
+
+**Machine-verified:** Actions run 47565608731 completed successfully and uploaded the artifact at the tested Product SHA.
+
+**Not performed:** native OS Save as PDF, foreground desktop Chrome, live production verification, Product patch, issue closure, merge or deploy.
+
+**Remaining blocker:** native OS dialog evidence requires an environment with a real desktop browser and print dialog. Until then #2349 stays on HOLD.
