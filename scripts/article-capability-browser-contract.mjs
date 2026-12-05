@@ -145,7 +145,7 @@ async function exerciseFaqProgressive(browser, browserName, baseUrl, route, view
     const builtDiagnostics = {
       jsonLd: builtJsonLd,
       enhancementScriptRefs: [...builtHtml.matchAll(/<script\b[^>]*src=["']([^"']*enhancements\.js[^"']*)["'][^>]*>/gi)].map(match => match[1]),
-      distEnhancementHasTooltipFilter: distEnhancement.includes('.bref[data-ref] > .btip,.gterm > .gtip'),
+      distEnhancementHasTooltipFilter: distEnhancement.includes('.bref[data-ref] + .btip[data-generated-scripture-tip="1"],.bref[data-ref] > .btip,.gterm > .gtip'),
     };
     const parity = await buttons.evaluateAll(nodes => {
       const blocks = new Set(['P', 'UL', 'LI', 'OL']);

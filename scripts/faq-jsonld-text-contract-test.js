@@ -31,25 +31,27 @@ function runFaqModule(moduleSource) {
       return questionClone;
     },
   };
-  let tooltipPresent = true;
-  const tooltip = {
-    parentNode: {
-      removeChild(node) {
-        assert.equal(node, tooltip);
-        tooltipPresent = false;
-      },
-    },
+  let adjacentTooltipPresent = true;
+  let legacyChildTooltipPresent = true;
+  const adjacentTooltip = {
+    parentNode: { removeChild(node) { assert.equal(node, adjacentTooltip); adjacentTooltipPresent = false; } },
+  };
+  const legacyChildTooltip = {
+    parentNode: { removeChild(node) { assert.equal(node, legacyChildTooltip); legacyChildTooltipPresent = false; } },
   };
   const answerClone = {
     get textContent() {
-      return tooltipPresent
-        ? '  Видимый   ответ  с безопасной ссылкой.  ТЕКСТ ПОДСКАЗКИ  '
-        : '  Видимый   ответ  с безопасной ссылкой.  ';
+      return [
+        'Видимый ответ с безопасной ссылкой Лк. 24:27.',
+        adjacentTooltipPresent ? 'Луки 24:27 И, начав от Моисея, из всех пророков…' : '',
+        legacyChildTooltipPresent ? 'СТАРАЯ ВЛОЖЕННАЯ ПОДСКАЗКА' : '',
+      ].filter(Boolean).join(' ');
     },
     querySelectorAll(selector) {
       assert.equal(selector, '.bref[data-ref] + .btip[data-generated-scripture-tip="1"],.bref[data-ref] > .btip,.gterm > .gtip');
-      assert(selector.includes('.bref[data-ref] + .btip[data-generated-scripture-tip="1"]'), 'generated Scripture tooltip must be removed from its adjacent-sibling position');
-      return [tooltip];
+      assert(selector.includes('.bref[data-ref] + .btip[data-generated-scripture-tip="1"]'),
+        'generated Scripture tooltip must be removed from its adjacent-sibling position');
+      return [adjacentTooltip, legacyChildTooltip];
     },
     get innerHTML() {
       throw new Error('innerHTML MUST NOT be read by FAQ JSON-LD serialization');
@@ -99,7 +101,7 @@ function runFaqModule(moduleSource) {
   assert.equal(payload['@type'], 'FAQPage');
   assert.equal(payload.mainEntity.length, 1);
   assert.equal(payload.mainEntity[0].name, 'Можно ли доверять?');
-  assert.equal(payload.mainEntity[0].acceptedAnswer.text, 'Видимый ответ с безопасной ссылкой.');
+  assert.equal(payload.mainEntity[0].acceptedAnswer.text, 'Видимый ответ с безопасной ссылкой Лк. 24:27.');
   assert(!/[<>]/.test(payload.mainEntity[0].acceptedAnswer.text), 'Answer.text must remain plain text');
   return payload;
 }
