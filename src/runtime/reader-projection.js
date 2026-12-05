@@ -80,7 +80,10 @@
     if (policy === 'print') {
       // site.css already removes the interactive quiz wrapper from paper.
       // Hard paper exclusions and hidden/UI ancestors are never overridden.
-      if (element.closest('[data-print-policy="exclude"],[hidden],[aria-hidden="true"],nav,aside,footer,.quiz-wrapper')) return true;
+      // An authored nav/footer can be publication content (e.g. a reading
+      // folio). Like other soft exclusions, each such landmark needs its own
+      // explicit paper opt-in; its descendants cannot opt it in for themselves.
+      if (element.closest('[data-print-policy="exclude"],[hidden],[aria-hidden="true"],aside,.quiz-wrapper')) return true;
       // Each excluded ancestor needs its own authored paper opt-in. The
       // generated article-root default cannot re-admit arbitrary descendants.
       const root = readerRoot(document);

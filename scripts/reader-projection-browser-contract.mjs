@@ -333,6 +333,7 @@ async function runPrintPolicyCase(browser, origin, checks) {
     { id: 'heart', route: '/articles/kak-hranit-serdce/', selector: 'figure.gbs2-hero.gbs2-noimg', kind: 'caption' },
     { id: 'heart-image', route: '/articles/krajne-li-isporcheno-serdce/', selector: 'figure.gbs2-hero:not(.gbs2-noimg)', kind: 'image-caption' },
     { id: 'hard-text-image', route: '/hard-texts/angely-pod-mrakom-iuda-6-7-2-petra-2/', selector: 'figure.gbs2-hero:not(.gbs2-noimg)', kind: 'image-caption' },
+    { id: 'gill-atlas', route: '/articles/dzhon-gill-chast-1-chelovek/', selector: '.gill-atlas', kind: 'atlas', warning: 'Порядок чтения, а не хронология событий.' },
     { id: 'g3-matrix-status', route: '/journal/dossiers/g3/history/', selector: '.gm-status', kind: 'status' },
   ];
   for (const item of cases) {
@@ -366,7 +367,8 @@ async function runPrintPolicyCase(browser, origin, checks) {
           speakable: api.getSpeakableNodes().some(node => el.contains(node)),
           warningPresent: Boolean(warning && el.textContent.replace(/\s+/g, ' ').includes(warning)),
           searchContainsWarning: Boolean(warning && api.getSearchText().includes(warning)),
-          captionVisible: caption ? visible(caption) : false,
+          atlasMembers: [...el.querySelectorAll('.atlas-title,.atlas-intro,.atlas-list .atlas-row,.atlas-foot p')].map(node => ({ projected: nodes.includes(node), visible: visible(node) })),
+           captionVisible: caption ? visible(caption) : false,
           captionProjected: caption ? nodes.includes(caption) : false,
           captionPosition: caption ? getComputedStyle(caption).position : null,
           imageVisible: image ? visible(image) : false,
@@ -374,6 +376,8 @@ async function runPrintPolicyCase(browser, origin, checks) {
       }, item);
       const pass = item.kind === 'include'
         ? state.present && state.policy === 'include' && state.warningPresent && state.visible && state.count > 0 && state.allVisible && !state.speech && !state.speakable && !state.searchContainsWarning
+        : item.kind === 'atlas'
+          ? state.present && state.policy === 'include' && state.warningPresent && state.visible && state.atlasMembers.length === 9 && state.atlasMembers.every(node => node.projected && node.visible) && !state.speech && !state.speakable && !state.searchContainsWarning
         : item.kind === 'exclude'
           ? state.present && !state.visible && state.count === 0
           : item.kind === 'status'
@@ -398,18 +402,26 @@ async function runPrintPolicyCase(browser, origin, checks) {
           </section><p id="paper-root-default" data-reader-exclude>ROOT_DEFAULT_EXCLUSION</p>
           <section data-reader-exclude><p id="paper-soft-ancestor" data-reader-exclude data-print-policy="include">ANCESTOR_EXCLUSION</p></section>
           <div class="quiz-wrapper"><p id="paper-quiz" data-reader-exclude data-print-policy="include">QUIZ_EXCLUSION</p></div>
+           <section data-pagefind-ignore data-print-policy="include">
+             <nav data-print-policy="include"><p id="paper-editorial-nav">EDITORIAL_NAV_MARKER</p></nav>
+             <footer data-print-policy="include"><p id="paper-editorial-footer">EDITORIAL_FOOTER_MARKER</p></footer>
+             <nav><p id="paper-child-nav" data-print-policy="include">CHILD_CANNOT_ADMIT_NAV</p></nav>
+             <footer><p id="paper-child-footer" data-print-policy="include">CHILD_CANNOT_ADMIT_FOOTER</p></footer>
+             <aside data-print-policy="include"><p id="paper-hard-aside">HARD_ASIDE_EXCLUSION</p></aside>
+             <nav data-print-policy="include" hidden><p id="paper-hidden-nav">HIDDEN_NAV_EXCLUSION</p></nav>
+           </section>
           <p id="paper-normal">NORMAL_PAPER_MARKER</p>`;
           root.append(holder);
           api.refresh();
           const result = { print: api.getPrintNodes().filter(node => holder.contains(node)).map(node => node.id),
-            speech: api.getTtsSegments().some(segment => segment.text.includes('PRINT_ONLY_MARKER')),
-            search: api.getSearchText().includes('PRINT_ONLY_MARKER') };
+            speech: api.getTtsSegments().some(segment => /PRINT_ONLY_MARKER|EDITORIAL_NAV_MARKER|EDITORIAL_FOOTER_MARKER/.test(segment.text)),
+            search: /PRINT_ONLY_MARKER|EDITORIAL_NAV_MARKER|EDITORIAL_FOOTER_MARKER/.test(api.getSearchText()) };
           holder.remove();
           api.refresh();
           return result;
         });
         record(checks, 'paper-policy-precedence', 'print-search', 'local print include wins only its own soft exclusion; hard and nested exclusions win',
-          JSON.stringify(fixtures.print) === JSON.stringify(['paper-yes', 'paper-normal']) && !fixtures.speech && !fixtures.search, fixtures);
+          JSON.stringify(fixtures.print) === JSON.stringify(['paper-yes', 'paper-editorial-nav', 'paper-editorial-footer', 'paper-normal']) && !fixtures.speech && !fixtures.search, fixtures);
       }
     } finally { await context.close(); }
   }
