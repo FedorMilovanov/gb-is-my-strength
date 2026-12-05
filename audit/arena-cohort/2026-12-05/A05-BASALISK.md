@@ -36,7 +36,7 @@ Commits: `4fec2c48569d1ca7653bfb69b9d87799ed750085` (guard + contract), plus the
 
 ### Deliberately left unchanged
 - `data/genealogy/genealogy.json` and `data/genealogy/v2/publishable/**` — the source correction for Rahab/Salmon and Jochebed/Amram (incl. `levi → jochebed`) is **owned by active G01 lane PR #2450**, which already rewrites those records. Duplicating it here would fork one dataset across two PRs. `LANE_LOCK_POLICY` §3.8: out-of-lane findings are recorded, not silently repaired.
-- CI wiring: the new contract is **not** added to `genealogy-v2-publishable-contract.yml` yet, because it must go green only after #2450 lands; wiring it now would red the workflow on an inherited defect.
+- ~~CI wiring~~ — now **done** (§D3): `.github/workflows/genealogy-v2-publishable-contract.yml` gains a syntax check and a `Prove relation-type fail-closed contract` step, both verified green end-to-end on the real #2450 head.
 - No `main` mutation, no merge, no deploy.
 
 ## C. Engineering and research quality
@@ -157,6 +157,45 @@ The blocker in §E is not a guess. I cloned the actual G01 lane head and ran my 
 **8 / 8 runnable contracts green on the real #2450 head with my guard applied, zero changes needed on my side.** This converts the merge ordering from a promise into a measured fact: merging #2450 then #2456 produces a fully green genealogy surface.
 
 Also re-verified after rebasing onto `3f8f9d9d09`: the guard still rejects current `main` (`rahab--jos-2-1|salmon--rut-4-20`) and the contract still exits 1 there — the red is still the defect, not the rebase.
+
+---
+
+## D3. CI wiring — the new contract now gates the projection job
+
+Previously listed as "not done" because wiring it against the current `main` would red the job on the inherited defect. That objection is now removed, because §D2 shows the job is fully green on the real #2450 head with the guard applied.
+
+Change in `.github/workflows/genealogy-v2-publishable-contract.yml` (+4 lines, no other workflow touched):
+
+```yaml
+      - name: Check projection pipeline syntax
+        run: |
+          node --check scripts/genealogy-build/lib/publishable-projection.mjs
+          node --check scripts/genealogy-build/lib/relation-type.mjs      # added
+          ...
+
+      - name: Prove edge annotation fail-closed contract
+        run: node scripts/genealogy-v2-edge-annotation-contract.mjs
+
+      - name: Prove relation-type fail-closed contract                   # added
+        run: node scripts/genealogy-v2-relation-type-contract.mjs
+```
+
+The step runs **before** `Build curated publishable projection`, so a type conflict is reported as a named contract failure instead of an opaque generator throw.
+
+**Full job replicated locally in CI order on the real #2450 head `430e5572` with this wiring applied:**
+
+| Step | Result |
+|---|---|
+| `--check` publishable-projection.mjs / relation-type.mjs / relation-type-contract.mjs | exit 0 / 0 / 0 |
+| Prove edge annotation fail-closed contract | exit 0 |
+| **Prove relation-type fail-closed contract** | **exit 0** |
+| Guard genealogy runtime data authority | exit 0 |
+| Prove publishable runtime parity | exit 0 |
+| Build curated publishable projection | exit 0 |
+| Audit curated publishable projection | exit 0 |
+| Require byte-identical committed projection | **PASS — no drift** |
+
+Every step of the job passes end-to-end on corrected data. On current `main` the same job still fails — in the two places that describe the same defect (`Prove relation-type` and `Build curated publishable projection`) — which is the intended fail-closed behaviour and disappears with #2450.
 
 ---
 

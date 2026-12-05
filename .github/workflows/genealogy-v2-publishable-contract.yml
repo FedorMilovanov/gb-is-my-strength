@@ -48,6 +48,7 @@ jobs:
       - name: Check projection pipeline syntax
         run: |
           node --check scripts/genealogy-build/lib/publishable-projection.mjs
+          node --check scripts/genealogy-build/lib/relation-type.mjs
           node --check scripts/genealogy-build/lib/textual-assertions.mjs
           node --check scripts/genealogy-build/build-publishable-projection.mjs
           node --check scripts/genealogy-v2-publishable-audit.mjs
@@ -58,6 +59,9 @@ jobs:
 
       - name: Prove edge annotation fail-closed contract
         run: node scripts/genealogy-v2-edge-annotation-contract.mjs
+
+      - name: Prove relation-type fail-closed contract
+        run: node scripts/genealogy-v2-relation-type-contract.mjs
 
       - name: Guard genealogy runtime data authority
         run: node scripts/genealogy-runtime-data-boundary.mjs
