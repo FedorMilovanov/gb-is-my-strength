@@ -499,6 +499,12 @@ checkAstroAboutOwnership();
 checkAstroArticlesIndexOwnership();
 checkAstroSeriesLandingOwnership();
 checkAstroArticleOwnership();
+// Reuse the canonical book source/sequence guard against the actual dist.
+const bookProgress = spawnSync(process.execPath, [
+  path.join(__dirname, 'hard-texts-visual-parity-audit.js'), '--require-dist',
+], { stdio: 'inherit' });
+if (bookProgress.status !== 0) bad('heart-book progress parity failed (exit=' + bookProgress.status + ', signal=' + (bookProgress.signal || 'none') + ')');
+else ok('heart-book source and built progress parity');
 checkDevNoindex();
 checkCspCoverage();
 checkSwPrecache();

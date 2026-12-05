@@ -203,6 +203,60 @@ const lastPage = bookSequence.at(-1);
 if (lastPage?.id === 'spravochnik' && doneMin - lastPage.minutes === 704 && doneMin === 727) ok('last page completes progress exactly at 727 minutes');
 else bad(`last-page progress contract failed: ${JSON.stringify(lastPage)} / ${doneMin}`);
 
+// Route wrappers must use the same book owner, not the old six-page
+// denominator. Derive slugs from the same two sources as the sequence.
+const routeById = new Map([
+  ...heartData.matchAll(/\{\s+id: '([^']+)',\s+slug: '([^']+)',/g),
+  ...heartConfig.matchAll(/\{ id: '([^']+)', slug: '([^']+)', minutes: \d+,/g),
+].map(match => [match[1], match[2]]));
+let expectedDone = 0, sourceMatches = 0, distMatches = 0;
+const hasDist = process.argv.includes('--require-dist');
+if (hasDist && !exists('dist')) bad('dist required for built book progress parity');
+for (const pageDef of bookSequence) {
+  const slug = routeById.get(pageDef.id);
+  if (!slug) { bad('missing book route slug: ' + pageDef.id); continue; }
+  const routeFile = 'src/pages/articles/' + slug + '/index.astro';
+  if (!exists(routeFile)) { bad('missing book wrapper: ' + routeFile); continue; }
+  const wrapper = read(routeFile);
+  const body = wrapper.match(/<body\b[^>]*>/)?.[0] || '';
+  const required = [
+    'data-gbs2-series="hard-texts"',
+    'data-gbs2-done-min={p.readingProgressDoneMin}',
+    'data-gbs2-part-min={p.readingProgressPartMin}',
+    'data-gbs2-total-min={p.readingProgressTotalMin}',
+  ];
+  if (wrapper.includes("import { HARD_TEXTS_SERIES } from '@/components/article-pilots/_shared/series/hardTextsSeriesConfig';")
+      && wrapper.includes("const p = HARD_TEXTS_SERIES.pages['" + pageDef.id + "'];")
+      && !wrapper.includes('heartProgress(') && required.every(attr => body.includes(attr))) sourceMatches++;
+  else bad('book wrapper progress authority drift: ' + routeFile);
+
+  // The dist publication gate explicitly requests the built carriers. The source
+  // audit remains useful without dist, but never reports a rendered pass.
+  if (hasDist) {
+    const distFile = 'dist/articles/' + slug + '/index.html';
+    if (!exists(distFile)) bad('missing built book route: ' + distFile);
+    else {
+      const body = read(distFile).match(/<body\b[^>]*>/)?.[0] || '';
+      const expected = {
+        'data-gbs2-series': 'hard-texts',
+        'data-gbs2-done-min': String(expectedDone),
+        'data-gbs2-part-min': String(pageDef.minutes),
+        'data-gbs2-total-min': String(doneMin),
+      };
+      const matches = Object.entries(expected).every(([name, value]) => {
+        const found = [...body.matchAll(new RegExp('\\s' + name + '="([^"]*)"', 'g'))];
+        return found.length === 1 && found[0][1] === value;
+      });
+      if (matches) distMatches++;
+      else bad('built book progress drift: ' + slug + ' expected ' + JSON.stringify(expected));
+    }
+  }
+  expectedDone += pageDef.minutes;
+}
+if (sourceMatches === bookSequence.length) ok('all 24 book wrappers use the canonical progress owner');
+if (hasDist && distMatches === bookSequence.length) ok('all 24 built book progress carriers match the cumulative sequence');
+if (!hasDist) console.log('NOT RUN: built book progress parity (use --require-dist after build)');
+
 // ── tma editorial dateline parity contract ──────────────────────────────────
 must(tmaBody, '<span>Обн. 30 июля 2026</span>', 'tma visible modified date is 30 July 2026');
 mustNot(tmaBody, '<span>Обн. 29 июля 2026</span>', 'retired visible modified date');
