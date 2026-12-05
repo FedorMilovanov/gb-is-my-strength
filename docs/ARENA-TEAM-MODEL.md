@@ -1,8 +1,8 @@
 # Arena Team Model — GB cohort
 
-**Status:** current supporting contract  
-**Applies to:** agents explicitly assigned to work in `FedorMilovanov/gb-is-my-strength` through Arena  
-**Operational root:** [`AGENTS.md`](../AGENTS.md)  
+**Status:** current supporting contract
+**Applies to:** agents explicitly assigned to work in `FedorMilovanov/gb-is-my-strength` through Arena
+**Operational root:** [`AGENTS.md`](../AGENTS.md)
 **Related policies:** [Work Modes](WORK_MODES.md), [Lane Lock](LANE_LOCK_POLICY.md), [Agent Push Model](AGENT_PUSH_MODEL.md)
 
 ## 1. Purpose and repository boundary
