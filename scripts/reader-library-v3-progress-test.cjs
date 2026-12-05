@@ -86,7 +86,15 @@ async function reportProgressWitness(ctx,base,page,cold,engine){
  try{
    const peer=await ctx.newPage();
    try{
-     await peer.goto(base+'/articles/diagnostic-observer/',{waitUntil:'domcontentloaded',timeout:5000});
+     // A passive same-origin document: the fixture server otherwise serves
+     // the active Reader on every non-asset path. Do not initialize a third
+     // Reader writer while collecting the failure evidence.
+     const observerUrl=base+'/articles/diagnostic-observer/';
+     await peer.route(observerUrl,route=>route.fulfill({
+       status:200,contentType:'text/html',
+       body:'<!doctype html><meta charset="utf-8"><title>Passive storage observer</title>'
+     }));
+     await peer.goto(observerUrl,{waitUntil:'domcontentloaded',timeout:5000});
      fresh=await peer.evaluate(key=>localStorage.getItem(key),key);
    }finally{await peer.close();}
  }catch(error){fresh={unavailable:String(error)};}
