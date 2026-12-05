@@ -81,7 +81,7 @@
     const intent = clearIntent;
     try {
       if(window.GBLibraryStorage?.version!==1)
-        await import('/js/reader-library-storage.js?v=c6707892');
+        await import('/js/reader-library-storage.js?v=32cc815c');
       if (intent !== clearIntent) return libraryFailure('storage-changed');
       const owner=window.GBLibraryStorage;
       if(owner?.version!==1||typeof owner[method]!=='function')return libraryFailure('lock-unavailable');

@@ -75,7 +75,7 @@
         keys.some(key => !libraryStoreSpec(key))) {
       return Promise.resolve(libraryFailure('invalid-keys'));
     }
-    return withLibraryLock(() => {
+    return withLibraryLock(async () => {
       let state, outcome, staged;
       try {
         state = Object.fromEntries(keys.map(key => [key, strictLibraryRead(key)]));
@@ -105,7 +105,15 @@
       } catch {
         return libraryFailure('storage-read-or-prepare');
       }
-      return applyStaged(Object.fromEntries(keys.map(key=>[key,state[key].raw])),staged,outcome.result);
+      const result = applyStaged(Object.fromEntries(keys.map(key=>[key,state[key].raw])),staged,outcome.result);
+      if (result.ok && keys.includes('gb-library-reading-v1')) {
+        // WebKit can grant the next queued Web Lock before delivering this
+        // commit's storage event to another Reader tab. Keep the lock through
+        // one event-loop turn so that tab invalidates stale pending progress
+        // before it is allowed to perform its own read-modify-write.
+        await new Promise(resolve => setTimeout(resolve, 0));
+      }
+      return result;
     });
   }
   function applyStaged(before, staged, result) {
