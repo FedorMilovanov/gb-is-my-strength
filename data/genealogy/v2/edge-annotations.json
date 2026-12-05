@@ -959,6 +959,206 @@
         ]
       },
       "note": "Матфей называет Иосифа мужем Марии и описывает принятие им жены; это супружество не означает биологического отцовства Иисуса."
+    },
+    {
+      "from": "bathsheba--2sa-11-3",
+      "to": "nathan--2sa-5-14",
+      "kind": "parent",
+      "set": {
+        "assertion": "explicit-qualified-textual",
+        "confidence": "certain",
+        "directScripture": true,
+        "editorialPosition": "text",
+        "refs": [
+          "1Пар 3:5"
+        ]
+      },
+      "note": "1 Пар. 3:5 перечисляет Нафана среди четырёх сыновей Давида от Вирсавии."
+    },
+    {
+      "from": "bathsheba--2sa-11-3",
+      "to": "solomon--2sa-5-14",
+      "kind": "parent",
+      "set": {
+        "assertion": "explicit-qualified-textual",
+        "confidence": "certain",
+        "directScripture": true,
+        "editorialPosition": "text",
+        "refs": [
+          "1Пар 3:5",
+          "2Цар 12:24"
+        ]
+      },
+      "note": "1 Пар. 3:5 перечисляет Соломона среди четырёх сыновей Давида от Вирсавии; 2 Цар. 12:24 сообщает, что Вирсавия родила Соломона."
+    },
+    {
+      "from": "jochebed--exo-6-20",
+      "to": "aaron--exo-4-14",
+      "kind": "parent",
+      "set": {
+        "assertion": "explicit-qualified-textual",
+        "confidence": "certain",
+        "directScripture": true,
+        "editorialPosition": "text",
+        "refs": [
+          "Исх 6:20",
+          "Числ 26:59"
+        ]
+      },
+      "note": "Исх. 6:20 и Числ. 26:59 прямо называют Аарона сыном Иохаведы и Амрама."
+    },
+    {
+      "from": "jochebed--exo-6-20",
+      "to": "miriam--exo-15-20",
+      "kind": "parent",
+      "set": {
+        "assertion": "explicit-qualified-textual",
+        "confidence": "certain",
+        "directScripture": true,
+        "editorialPosition": "text",
+        "refs": [
+          "Числ 26:59"
+        ]
+      },
+      "note": "Числ. 26:59 прямо перечисляет Мариам среди детей, которых Иохаведа родила Амраму."
+    },
+    {
+      "from": "jochebed--exo-6-20",
+      "to": "moses--exo-2-10",
+      "kind": "parent",
+      "set": {
+        "assertion": "explicit-qualified-textual",
+        "confidence": "certain",
+        "directScripture": true,
+        "editorialPosition": "text",
+        "refs": [
+          "Исх 6:20",
+          "Числ 26:59"
+        ]
+      },
+      "note": "Исх. 6:20 и Числ. 26:59 прямо называют Моисея сыном Иохаведы и Амрама."
+    },
+    {
+      "from": "leah--gen-29-16",
+      "to": "judah--gen-29-35",
+      "kind": "parent",
+      "set": {
+        "assertion": "explicit-qualified-textual",
+        "confidence": "certain",
+        "directScripture": true,
+        "editorialPosition": "text",
+        "refs": [
+          "Быт 29:35"
+        ]
+      },
+      "note": "Быт. 29:35 сообщает, что Лия родила сына и назвала его Иудой."
+    },
+    {
+      "from": "mary--mat-1-16",
+      "to": "jesus--isa-7-14",
+      "kind": "parent",
+      "set": {
+        "assertion": "explicit-qualified-textual",
+        "confidence": "certain",
+        "directScripture": true,
+        "editorialPosition": "text",
+        "refs": [
+          "Мф 1:18–25",
+          "Лк 1:26–35"
+        ]
+      },
+      "note": "Мф. 1:18–25 и Лк. 1:26–35 описывают рождение Иисуса Марией и зачатие от Святого Духа."
+    },
+    {
+      "from": "rahab--jos-2-1",
+      "to": "boaz--rut-2-1",
+      "kind": "parent",
+      "set": {
+        "assertion": "explicit-qualified-textual",
+        "confidence": "certain",
+        "directScripture": true,
+        "editorialPosition": "text",
+        "refs": [
+          "Мф 1:5"
+        ]
+      },
+      "note": "Мф. 1:5 прямо называет Вооза сыном Салмона от Рахавы; стих не называет Рахаву матерью Салмона."
+    },
+    {
+      "from": "rebekah--gen-22-23",
+      "to": "esau--gen-25-25",
+      "kind": "parent",
+      "set": {
+        "assertion": "explicit-qualified-textual",
+        "confidence": "certain",
+        "directScripture": true,
+        "editorialPosition": "text",
+        "refs": [
+          "Быт 25:21–26"
+        ]
+      },
+      "note": "Быт. 25:21–26 сообщает о зачатии Ревекки и рождении близнецов Исава и Иакова."
+    },
+    {
+      "from": "ruth--rut-1-4",
+      "to": "obed--rut-4-17",
+      "kind": "parent",
+      "set": {
+        "assertion": "explicit-qualified-textual",
+        "confidence": "certain",
+        "directScripture": true,
+        "editorialPosition": "text",
+        "refs": [
+          "Руф 4:13–17"
+        ]
+      },
+      "note": "Руф. 4:13–17 сообщает, что Руфь родила сына, которого соседи нарекли Овидом."
+    },
+    {
+      "from": "sarah--gen-11-29",
+      "to": "isaac--gen-17-19",
+      "kind": "parent",
+      "set": {
+        "assertion": "explicit-qualified-textual",
+        "confidence": "certain",
+        "directScripture": true,
+        "editorialPosition": "text",
+        "refs": [
+          "Быт 21:1–3"
+        ]
+      },
+      "note": "Быт. 21:1–3 прямо говорит, что Сарра родила Аврааму Исаака."
+    },
+    {
+      "from": "levi--gen-29-34",
+      "to": "jochebed--exo-6-20",
+      "kind": "parent",
+      "set": {
+        "assertion": "explicit-qualified-textual",
+        "confidence": "certain",
+        "directScripture": true,
+        "editorialPosition": "text",
+        "refs": [
+          "Числ 26:59"
+        ]
+      },
+      "note": "Числ. 26:59 называет Иохаведу дочерью Левия; это отдельная связь отец→дочь, не материнство Иохаведы по отношению к Амраму."
+    },
+    {
+      "from": "amram--exo-6-18",
+      "to": "jochebed--exo-6-20",
+      "kind": "spouse",
+      "set": {
+        "assertion": "explicit-qualified-textual",
+        "confidence": "certain",
+        "directScripture": true,
+        "editorialPosition": "text",
+        "refs": [
+          "Исх 6:20",
+          "Числ 26:59"
+        ]
+      },
+      "note": "Исх. 6:20 говорит, что Амрам взял Иохаведу себе в жену; Числ. 26:59 называет её женой Амрамовой. Это супружество не означает родительства Иохаведы по отношению к Амраму."
     }
   ]
 }
