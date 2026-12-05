@@ -632,6 +632,42 @@ async function assertGenealogyThemeLifecycle(page, browserName, viewport) {
   assert.equal(restored.bg, light.bg, 'Theme round-trip did not restore genealogy light tokens');
 }
 
+// SVG paths are not rectangular buttons: their bounding-box centre can be
+// empty or at a crossing. Locate an exposed point on the actual stroke and
+// perform an ordinary pointer click. A fully obscured edge fails the contract.
+async function clickVisibleGenealogyEdge(page, edge) {
+  await edge.waitFor({ state: 'visible' });
+  const point = await edge.evaluate(path => {
+    const length = path.getTotalLength();
+    const matrix = path.getScreenCTM();
+    if (!matrix || !length) return null;
+    const fractions = [0.5];
+    for (let i = 1; i < 25; i++) fractions.push(0.5 - i / 50, 0.5 + i / 50);
+    for (const fraction of fractions) {
+      const p = path.getPointAtLength(length * fraction).matrixTransform(matrix);
+      if (p.x < 0 || p.y < 0 || p.x >= innerWidth || p.y >= innerHeight) continue;
+      if (document.elementFromPoint(p.x, p.y) === path) return { x: p.x, y: p.y };
+    }
+    return null;
+  });
+  if (!point) {
+    const diagnostic = await edge.evaluate(path => {
+      const length = path.getTotalLength(), matrix = path.getScreenCTM();
+      const bounds = path.getBoundingClientRect();
+      const hits = matrix ? [0.1, 0.3, 0.5, 0.7, 0.9].map(fraction => {
+        const p = path.getPointAtLength(length * fraction).matrixTransform(matrix);
+        const hit = document.elementFromPoint(p.x, p.y);
+        return { x: Math.round(p.x), y: Math.round(p.y),
+          hit: hit?.closest('[data-testid], [data-id]')?.getAttribute('data-testid') ??
+            hit?.closest('[data-id]')?.getAttribute('data-id') ?? hit?.tagName ?? null };
+      }) : [];
+      return { bounds: bounds.toJSON(), viewport: [innerWidth, innerHeight], hits };
+    });
+    assert.fail('Relationship has no exposed pointer target: ' + JSON.stringify(diagnostic));
+  }
+  await page.mouse.click(point.x, point.y);
+}
+
 async function assertFocusInteractions(page) {
   await page.getByRole('combobox', { name: 'Поиск по имени' }).fill('Исаак');
   await waitForViewportStable(page);
@@ -756,8 +792,7 @@ async function assertFocusInteractions(page) {
   // A direct family edge opens evidence; a folded semantic path is tested
   // separately by navigation and must never masquerade as one direct relation.
   const abrahamIsaacEdge = page.locator('[data-testid="rf__edge-abram->isaac"] .react-flow__edge-interaction');
-  await abrahamIsaacEdge.waitFor({ state: 'visible' });
-  await abrahamIsaacEdge.click();
+  await clickVisibleGenealogyEdge(page, abrahamIsaacEdge);
   const relationPanel = page.getByRole('complementary', { name: 'Основание связи: Авраам — Исаак' });
   await relationPanel.waitFor({ state: 'visible' });
   assert.equal(await relationPanel.getByRole('button', { name: 'Закрыть сведения о связи' })
@@ -786,8 +821,7 @@ async function assertFocusInteractions(page) {
     document.querySelector('[data-genealogy-app]')?.getAttribute('data-genealogy-search-person') === 'seth');
   await waitForViewportStable(page);
   const adamSethEdge = page.locator('[data-testid="rf__edge-adam->seth"] .react-flow__edge-interaction');
-  await adamSethEdge.waitFor({ state: 'visible' });
-  await adamSethEdge.click();
+  await clickVisibleGenealogyEdge(page, adamSethEdge);
   const pendingPanel = page.getByRole('complementary', { name: 'Основание связи: Адам — Сиф' });
   await pendingPanel.waitFor({ state: 'visible' });
   assert.equal(await pendingPanel.getByText('Ссылки к самой связи ещё не проверены', { exact: true }).isVisible(), true,
@@ -802,6 +836,30 @@ async function assertFocusInteractions(page) {
   await pendingPanel.waitFor({ state: 'detached' });
   assert.equal(await page.evaluate(() => document.activeElement?.getAttribute('data-id')), 'adam',
     'Pending relation inspector did not restore focus to its source person');
+
+  // Both parents must remain independently clickable. On a narrow viewport,
+  // searching the child need not expose the mother's entire incoming route.
+  // Use the ordinary search UI to bring the mother into view, and test the
+  // actual SVG pointer target (not a synthetic dispatch or force click).
+  await page.getByRole('combobox', { name: 'Поиск по имени' }).fill('Ева');
+  await page.waitForFunction(() =>
+    document.querySelector('[data-genealogy-app]')?.getAttribute('data-genealogy-search-person') === 'eve');
+  await waitForViewportStable(page);
+  await page.getByRole('button', { name: 'Отдалить', exact: true }).click();
+  await waitForViewportStable(page);
+  assert.equal(await page.locator('[data-genealogy-app]').getAttribute('data-genealogy-level'), '2',
+    'Mother relation pointer test must remain in full-detail mode');
+  const eveSethEdge = page.locator('[data-testid="rf__edge-eve->seth"] .react-flow__edge-interaction');
+  await clickVisibleGenealogyEdge(page, eveSethEdge);
+  const motherPanel = page.getByRole('complementary', { name: 'Основание связи: Ева — Сиф' });
+  await motherPanel.waitFor({ state: 'visible' });
+  assert.equal(await motherPanel.getByText('Мать → ребёнок', { exact: true }).isVisible(), true);
+  assert.equal(await motherPanel.getByText('Редакторски проверено · прямой текст', { exact: true }).isVisible(), true);
+  assert.equal(await motherPanel.getByText('Быт 4:25', { exact: true }).isVisible(), true);
+  await page.keyboard.press('Escape');
+  await motherPanel.waitFor({ state: 'detached' });
+  assert.equal(await page.evaluate(() => document.activeElement?.getAttribute('data-id')), 'eve',
+    'Maternal relation inspector did not restore focus to its source person');
 
 }
 

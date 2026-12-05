@@ -67,4 +67,5 @@ Choose directly affected existing scripts, not a new suite for each wave:
 ## 6. Continuation checkpoint
 
 - 2026-12-05: cross-repo source audit and plan captured. No fresh browser run or data certification claimed. Next: G01 direct verse batch; independently G06 portability and G05 identity validation if data regeneration is blocked. Inspect current open genealogy PR before creating another one.
+- 2026-12-05: G01 first 12 mother relations accepted and merged via [#2442](https://github.com/FedorMilovanov/gb-is-my-strength/pull/2442), merge `c460e5d6`; 54/181 reviewed, 127 pending, 11/11 applicable workflows including full browser and reduced-motion release gates. Next G02: materialize only qualified reviewed mother links; keep legal parent and unqualified children-index evidence out of topology. Remaining G01 evidence review is open. No live claim.
 - When a package changes materially, record actual delta, PR/commit and checks here, or link existing authoritative PR/ledger. Mark done only on exact evidence; release claims require live evidence. Update this checkpoint in meaningful batches, never mirror every main SHA.
