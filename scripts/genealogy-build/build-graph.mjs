@@ -18,6 +18,7 @@ import { readFile, writeFile } from 'node:fs/promises';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { iconSymbolDefs } from './lib/icons.mjs';
+import { indexNameLexicon } from './lib/name-lexicon.mjs';
 
 const HERE = path.dirname(fileURLToPath(import.meta.url));
 const OUT = path.resolve(HERE, '..', '..', 'data', 'genealogy', 'v2');
@@ -77,16 +78,7 @@ async function main() {
   const childrenOf = pid => (kids.get(pid) ?? []).map(id => byId.get(id)).filter(Boolean);
   const named = p => p && p.ru?.name && !/без имени/i.test(p.ru.name);
 
-  // словари понятных значений (ключи этимологии и таблицы народов привязаны к
-  // ИНЫМ стихам, чем firstRef персоны — поэтому мэтчим ещё по англ.-имени и Синодальному)
-  const etymByKey = new Map();
-  const etymByEn = new Map();
-  for (const e of etymDoc.entries ?? []) {
-    if (!e.key) continue;
-    etymByKey.set(e.key, e);
-    const en = e.key.split('@')[0];
-    if (en && !etymByEn.has(en)) etymByEn.set(en, e);   // exact-key имеет приоритет
-  }
+  const nameLexicon = indexNameLexicon(etymDoc, persons);
   const nationByKey = new Map();
   const nationByRu = new Map();
   (function walk(list) {
@@ -99,7 +91,7 @@ async function main() {
 
   // Понятная карточка узла для обычного читателя (не для учёных).
   function enrich(p) {
-    const et = etymByKey.get(p.key) ?? etymByEn.get(p.en);
+    const et = nameLexicon.resolve(p)?.entry;
     const na = nationByKey.get(p.key) ?? nationByRu.get(p.ru?.name);
     const heb = et?.heb ?? na?.heb ?? p.names?.find(n => n.lang === 'H')?.original ?? null;
     const meaning = stripMeaning(et?.meaningRu) ?? stripMeaning(na?.gloss) ?? null;
