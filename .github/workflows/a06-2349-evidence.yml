@@ -1,4 +1,4 @@
-name: A06 #2349 Cold Font Evidence
+name: A06 2349 Cold Font Evidence
 
 on:
   workflow_dispatch:
@@ -21,10 +21,19 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 35
     steps:
+      - name: Checkout evidence runner
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: ${{ github.sha }}
+          path: .evidence-tools
+          persist-credentials: false
+          fetch-depth: 1
+
       - name: Checkout exact tested main
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           ref: 642b615fe0de2976af3238c75151c97799fd4426
+          path: product
           persist-credentials: false
           fetch-depth: 1
 
@@ -33,11 +42,14 @@ jobs:
         with:
           node-version: '22.23.4'
           cache: npm
+          cache-dependency-path: product/package-lock.json
 
       - name: Install dependencies
+        working-directory: product
         run: npm ci
 
       - name: Install Chromium for Playwright
+        working-directory: product
         run: npx playwright install --with-deps chromium
 
       - name: Install PDF text and geometry extractor
@@ -46,6 +58,7 @@ jobs:
           /tmp/a06-pdf/bin/pip install pdfplumber==0.11.11
 
       - name: Prove exact source and build production-like dist
+        working-directory: product
         env:
           A06_TESTED_SOURCE_SHA: 642b615fe0de2976af3238c75151c97799fd4426
         run: |
@@ -53,16 +66,22 @@ jobs:
           npm run strangler:build:production-like
 
       - name: Run cold direct and menu PDF witness
+        working-directory: product
         env:
           A06_TESTED_SOURCE_SHA: 642b615fe0de2976af3238c75151c97799fd4426
           A06_EVIDENCE_DIR: reports/a06-2349
-        run: node scripts/a06-2349-cold-evidence.cjs
+        run: |
+          cp ../.evidence-tools/scripts/a06-2349-cold-evidence.cjs scripts/
+          cp ../.evidence-tools/scripts/a06-2349-analyze.py scripts/
+          node scripts/a06-2349-cold-evidence.cjs
 
       - name: Extract text parity and final-page geometry
+        working-directory: product
         run: /tmp/a06-pdf/bin/python scripts/a06-2349-analyze.py reports/a06-2349
 
       - name: Preserve immutable evidence manifest
         if: always()
+        working-directory: product
         run: |
           mkdir -p reports/a06-2349
           cd reports/a06-2349
@@ -84,6 +103,6 @@ jobs:
         uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a # v7.0.1
         with:
           name: a06-2349-cold-font-642b615-${{ github.run_id }}-${{ github.run_attempt }}
-          path: reports/a06-2349
+          path: product/reports/a06-2349
           if-no-files-found: error
           retention-days: 30
