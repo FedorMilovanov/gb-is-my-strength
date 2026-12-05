@@ -9,7 +9,7 @@
 | Assigned specialization | Independent Reader/Print audit: canonical reading-time and progress carriers, ReaderState/resume identity and persistence, print/PDF lifecycle, browser contracts and honest evidence boundaries. |
 | Actual repository | `FedorMilovanov/gb-is-my-strength` — the only repository written to |
 | Actual branch | `arena/9959183f-gb-is-my-strength` |
-| Report PR | This report's single Draft PR; number and URL are recorded after publication in the PR and owner handoff. |
+| Report PR | **#2463 (Draft)** — https://github.com/FedorMilovanov/gb-is-my-strength/pull/2463 |
 | Branch base / rollback SHA | `132dcbbeae7bf5d3182d69a8594bd897cca673f6` |
 | Current Product main at publication | `642b615fe0de2976af3238c75151c97799fd4426` |
 | Audited implementation head | `5db098adb74d43ae43244dec9518d93a1d1a31b1` — final head of PR #2455 |
