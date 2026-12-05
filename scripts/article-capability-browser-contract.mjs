@@ -151,7 +151,7 @@ async function exerciseFaqProgressive(browser, browserName, baseUrl, route, view
       const blocks = new Set(['P', 'UL', 'LI', 'OL']);
       const text = node => {
         if (node.nodeType === 3) return node.nodeValue || '';
-        if (node.nodeType !== 1 || node.matches('.faq-accordion__icon[aria-hidden="true"],.faq-accordion__num[aria-hidden="true"],.gterm > .gtip,.bref[data-ref] > .btip')) return '';
+        if (node.nodeType !== 1 || node.matches('.faq-accordion__icon[aria-hidden="true"],.faq-accordion__num[aria-hidden="true"],.gterm > .gtip,.bref[data-ref] + .btip[data-generated-scripture-tip="1"],.bref[data-ref] > .btip')) return '';
         const value = Array.from(node.childNodes, text).join('');
         return blocks.has(node.tagName) ? ' ' + value + ' ' : value;
       };
@@ -172,8 +172,9 @@ async function exerciseFaqProgressive(browser, browserName, baseUrl, route, view
           return { index, graphTypes: graph.map(node => node['@type']), firstFaqAnswer: faq?.mainEntity?.[0]?.acceptedAnswer?.text };
         }),
         enhancementScriptRefs: [...document.scripts].map(script => script.getAttribute('src')).filter(src => src && src.includes('enhancements.js')),
-        tooltipNodes: [...document.querySelectorAll('.faq-accordion__body-inner .bref[data-ref] > .btip')].map(node => node.textContent),
+        tooltipNodes: [...document.querySelectorAll('.faq-accordion__body-inner .bref[data-ref] + .btip[data-generated-scripture-tip="1"],.faq-accordion__body-inner .bref[data-ref] > .btip')].map(node => node.textContent),
         firstReferenceHtml: document.querySelector('.faq-accordion__body-inner .bref[data-ref]')?.outerHTML?.slice(0, 1200),
+        firstReferenceAdjacentTipHtml: document.querySelector('.faq-accordion__body-inner .bref[data-ref] + .btip[data-generated-scripture-tip="1"]')?.outerHTML?.slice(0, 1200),
       };
       return { schemas: schemas.length, entities: schemas[0]?.mainEntity, pairs, runtimeDiagnostics };
     });

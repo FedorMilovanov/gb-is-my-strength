@@ -47,7 +47,8 @@ function runFaqModule(moduleSource) {
         : '  Видимый   ответ  с безопасной ссылкой.  ';
     },
     querySelectorAll(selector) {
-      assert.equal(selector, '.bref[data-ref] > .btip,.gterm > .gtip');
+      assert.equal(selector, '.bref[data-ref] + .btip[data-generated-scripture-tip="1"],.bref[data-ref] > .btip,.gterm > .gtip');
+      assert(selector.includes('.bref[data-ref] + .btip[data-generated-scripture-tip="1"]'), 'generated Scripture tooltip must be removed from its adjacent-sibling position');
       return [tooltip];
     },
     get innerHTML() {
