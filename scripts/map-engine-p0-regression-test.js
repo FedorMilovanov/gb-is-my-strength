@@ -88,7 +88,7 @@ check(
 
 check(
   'Stage path grouping rejects missing and out-of-range stage values',
-  stageBlock.includes('if(!Number.isInteger(p.stage)||p.stage<0||p.stage>=stagePaths.length)return;') &&
+  stageBlock.includes('if(!hasRenderablePoint(p)||!Number.isInteger(p.stage)||p.stage<0||p.stage>=stagePaths.length)return;') &&
     stageBlock.includes('stagePaths[p.stage].push(p);'),
   'ASTRO-P0-01/02 would return if stage-less places reach stagePaths[p.stage].push().'
 );
