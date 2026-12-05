@@ -369,7 +369,16 @@
  {
   "kind": "spouse",
   "from": "abraham--gen-11-26",
-  "to": "sarah--gen-11-29"
+  "to": "sarah--gen-11-29",
+  "assertion": "explicit-qualified-textual",
+  "confidence": "certain",
+  "directScripture": true,
+  "editorialPosition": "text",
+  "refs": [
+   "Быт 11:29",
+   "Быт 20:2"
+  ],
+  "note": "Сара прямо названа женой Аврама; после перемены имён Сарра названа женой Авраама."
  },
  {
   "kind": "spouse",
@@ -491,7 +500,16 @@
  {
   "kind": "spouse",
   "from": "adam--gen-2-19",
-  "to": "eve--gen-3-20"
+  "to": "eve--gen-3-20",
+  "assertion": "explicit-qualified-textual",
+  "confidence": "certain",
+  "directScripture": true,
+  "editorialPosition": "text",
+  "refs": [
+   "Быт 2:22–25",
+   "Быт 3:20"
+  ],
+  "note": "Повествование о сотворении женщины называет её женой Адама; Адам даёт ей имя Ева."
  },
  {
   "kind": "parent",
@@ -1957,7 +1975,16 @@
  {
   "kind": "spouse",
   "from": "bathsheba--2sa-11-3",
-  "to": "david--rut-4-17"
+  "to": "david--rut-4-17",
+  "assertion": "explicit-qualified-textual",
+  "confidence": "certain",
+  "directScripture": true,
+  "editorialPosition": "text",
+  "refs": [
+   "2 Цар 11:27",
+   "2 Цар 12:24"
+  ],
+  "note": "После смерти Урии Вирсавия стала женой Давида; повествование осуждает предшествующий поступок Давида. В 2 Цар 12:24 она прямо названа его женой."
  },
  {
   "kind": "spouse",
@@ -2339,7 +2366,16 @@
  {
   "kind": "spouse",
   "from": "boaz--rut-2-1",
-  "to": "ruth--rut-1-4"
+  "to": "ruth--rut-1-4",
+  "assertion": "explicit-qualified-textual",
+  "confidence": "certain",
+  "directScripture": true,
+  "editorialPosition": "text",
+  "refs": [
+   "Руф 4:10",
+   "Руф 4:13"
+  ],
+  "note": "Вооз объявляет перед свидетелями, что берёт Руфь в жёны; затем повествование прямо подтверждает брак."
  },
  {
   "kind": "parent",
@@ -5028,7 +5064,15 @@
  {
   "kind": "spouse",
   "from": "isaac--gen-17-19",
-  "to": "rebekah--gen-22-23"
+  "to": "rebekah--gen-22-23",
+  "assertion": "explicit-qualified-textual",
+  "confidence": "certain",
+  "directScripture": true,
+  "editorialPosition": "text",
+  "refs": [
+   "Быт 24:67"
+  ],
+  "note": "Исаак принимает Ревекку, и она становится его женой."
  },
  {
   "kind": "parent",
@@ -5199,12 +5243,29 @@
  {
   "kind": "spouse",
   "from": "israel--gen-25-26",
-  "to": "rachel--gen-29-6"
+  "to": "rachel--gen-29-6",
+  "assertion": "explicit-qualified-textual",
+  "confidence": "certain",
+  "directScripture": true,
+  "editorialPosition": "text",
+  "refs": [
+   "Быт 29:28–30"
+  ],
+  "note": "Лаван отдаёт Рахиль Иакову в жёны после окончания брачной недели Лии."
  },
  {
   "kind": "spouse",
   "from": "israel--gen-25-26",
-  "to": "leah--gen-29-16"
+  "to": "leah--gen-29-16",
+  "assertion": "explicit-qualified-textual",
+  "confidence": "certain",
+  "directScripture": true,
+  "editorialPosition": "text",
+  "refs": [
+   "Быт 29:23–27",
+   "Быт 29:31–32"
+  ],
+  "note": "Лаван отдаёт Иакову Лию вместо Рахили; в рассказе о рождении Рувима Лия называет Иакова своим мужем."
  },
  {
   "kind": "spouse",
@@ -6986,7 +7047,16 @@
  {
   "kind": "spouse",
   "from": "joseph--mat-1-16",
-  "to": "mary--mat-1-16"
+  "to": "mary--mat-1-16",
+  "assertion": "explicit-qualified-textual",
+  "confidence": "certain",
+  "directScripture": true,
+  "editorialPosition": "text",
+  "refs": [
+   "Мф 1:16",
+   "Мф 1:18–25"
+  ],
+  "note": "Матфей называет Иосифа мужем Марии и описывает принятие им жены; это супружество не означает биологического отцовства Иисуса."
  },
  {
   "kind": "parent",
