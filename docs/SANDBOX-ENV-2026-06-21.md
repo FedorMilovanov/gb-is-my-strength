@@ -69,7 +69,7 @@ printf 'session-probe\n' > /tmp/gb-session-probe
 stat /tmp/gb-session-probe
 ```
 
-A probe inside one turn proves only current-session behavior. Durable work belongs in a committed branch, a GitHub PR, an approved artifact or governed AuditRepo evidence.
+A probe inside one turn proves only current-session behavior. Durable work belongs in a committed branch, a GitHub PR or an approved artifact in the repository authorized for that task. For GB Arena cohort work, the only writable repository is `FedorMilovanov/gb-is-my-strength`; AuditRepo evidence/writeback applies only to a separate workflow explicitly assigned and authorized by the owner.
 
 ## 5. Credentials and push
 
