@@ -1,4 +1,5 @@
 import { buildTextualAssertions } from './textual-assertions.mjs';
+import { assertNoCrossTypePairs } from './relation-type.mjs';
 
 /**
  * Build a closed, publication-safe projection from the curated v1 genealogy
@@ -305,6 +306,11 @@ export function buildPublishableProjection({
       });
     }
   }
+
+  // Cross-type invariant: a person is never both a parent and a spouse of the
+  // same person. Kind-keyed relation ids and per-person parity checks cannot see
+  // this class, so it must be asserted on the pair space directly.
+  assertNoCrossTypePairs([...relations.values()]);
 
   // Editorial truth-model annotations may qualify an existing relation or add
   // a distinct non-biological/legal relation. They never rewrite biology.
