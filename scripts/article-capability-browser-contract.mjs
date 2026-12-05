@@ -229,42 +229,13 @@ async function exerciseFaqProgressive(browser, browserName, baseUrl, route, view
       });
     const distEnhancementPath = path.join(DIST, 'js', 'enhancements.js');
     const distEnhancement = fs.existsSync(distEnhancementPath) ? fs.readFileSync(distEnhancementPath, 'utf8') : '';
+    const distFaqModuleSource = extractFaqModuleSource(distEnhancement);
     const builtDiagnostics = {
       jsonLd: builtJsonLd,
       enhancementScriptRefs: [...builtHtml.matchAll(/<script\b[^>]*src=["']([^"']*enhancements\.js[^"']*)["'][^>]*>/gi)].map(match => match[1]),
-      distEnhancementHasTooltipFilter: distEnhancement.includes('.bref[data-ref] + .btip[data-generated-scripture-tip="1"],.bref[data-ref] > .btip,.gterm > .gtip'),
+      distFaqModuleExtracted: Boolean(distFaqModuleSource),
     };
-    const parity = await buttons.evaluateAll(nodes => {
-      const blocks = new Set(['P', 'UL', 'LI', 'OL']);
-      const text = node => {
-        if (node.nodeType === 3) return node.nodeValue || '';
-        if (node.nodeType !== 1 || node.matches('.faq-accordion__icon[aria-hidden="true"],.faq-accordion__num[aria-hidden="true"],.gterm > .gtip,.bref[data-ref] + .btip[data-generated-scripture-tip="1"],.bref[data-ref] > .btip')) return '';
-        const value = Array.from(node.childNodes, text).join('');
-        return blocks.has(node.tagName) ? ' ' + value + ' ' : value;
-      };
-      const normalize = node => text(node).replace(/\s+/g, ' ').trim();
-      const scripts = [...document.querySelectorAll('script[type="application/ld+json"]')];
-      const parsed = scripts.map(script => JSON.parse(script.textContent));
-      const schemas = parsed.flatMap(value => value['@graph'] || [value])
-        .filter(value => value['@type'] === 'FAQPage');
-      const pairs = nodes.map(question => {
-        const answer = document.getElementById(question.getAttribute('aria-controls'))
-          ?.querySelector('.faq-accordion__body-inner');
-        return { question: normalize(question), answer: answer ? normalize(answer) : null };
-      });
-      const runtimeDiagnostics = {
-        jsonLd: parsed.map((value, index) => {
-          const graph = Array.isArray(value['@graph']) ? value['@graph'] : [value];
-          const faq = graph.find(node => node['@type'] === 'FAQPage');
-          return { index, graphTypes: graph.map(node => node['@type']), firstFaqAnswer: faq?.mainEntity?.[0]?.acceptedAnswer?.text };
-        }),
-        enhancementScriptRefs: [...document.scripts].map(script => script.getAttribute('src')).filter(src => src && src.includes('enhancements.js')),
-        tooltipNodes: [...document.querySelectorAll('.faq-accordion__body-inner .bref[data-ref] + .btip[data-generated-scripture-tip="1"],.faq-accordion__body-inner .bref[data-ref] > .btip')].map(node => node.textContent),
-        firstReferenceHtml: document.querySelector('.faq-accordion__body-inner .bref[data-ref]')?.outerHTML?.slice(0, 1200),
-        firstReferenceAdjacentTipHtml: document.querySelector('.faq-accordion__body-inner .bref[data-ref] + .btip[data-generated-scripture-tip="1"]')?.outerHTML?.slice(0, 1200),
-      };
-      return { schemas: schemas.length, entities: schemas[0]?.mainEntity, pairs, runtimeDiagnostics };
-    });
+    const parity = await buttons.evaluateAll(readFaqParityInBrowser);
     assert.equal(parity.schemas, 1, label + ': expected one FAQPage');
     assert.ok(Array.isArray(parity.entities), label + ': FAQPage mainEntity missing');
     assert.equal(parity.entities.length, route.count, label + ': schema count drift');
@@ -313,6 +284,27 @@ async function exerciseFaqProgressive(browser, browserName, baseUrl, route, view
         return !b.inert && b.getBoundingClientRect().height >= inner.scrollHeight - 2;
       }, id);
       assert.equal(await button.getAttribute('aria-expanded'), 'true');
+      if (viewport.width <= 768) {
+        const firstRef = page.locator(`[id="${id}"] .bref[data-ref]`).first();
+        const routeRefs = await page.locator('.faq-accordion__body-inner .bref[data-ref]').count();
+        if (routeRefs > 0) {
+          assert.equal(await firstRef.count(), 1, label + ': FAQ #1 must expose the portal-tested Scripture reference');
+          const adjacentBefore = await page.locator('.faq-accordion__body-inner .bref[data-ref] + .btip[data-generated-scripture-tip="1"]').count();
+          await firstRef.click();
+          await page.waitForFunction(() => document.querySelectorAll('body > .btip.gb-floating-tip.is-open').length === 1);
+          const portaled = await buttons.evaluateAll(readFaqParityInBrowser);
+          assert.equal(portaled.runtimeDiagnostics.portaledBodyTips, 1, label + ': opened mobile tooltip must portal into document.body');
+          portaled.pairs.forEach((pair, index) => {
+            assert.equal(pair.question, parity.entities[index].name, label + ': portaled question text drift');
+            assert.equal(pair.answer, parity.entities[index].acceptedAnswer.text, label + ': portaled answer text drift');
+          });
+          const portaledFallback = await assertDistFallbackMatches(page, distFaqModuleSource, parity.entities, label + ' [portaled]');
+          assert.equal(portaledFallback.portaledBodyTips, 1, label + ': fallback probe closed the live portal unexpectedly');
+          await page.keyboard.press('Escape');
+          await page.waitForFunction(() => document.querySelectorAll('body > .btip.gb-floating-tip.is-open').length === 0);
+          await page.waitForFunction(expected => document.querySelectorAll('.faq-accordion__body-inner .bref[data-ref] + .btip[data-generated-scripture-tip="1"]').length === expected, adjacentBefore);
+        }
+      }
       await button.focus();
       await page.keyboard.press('Enter');
       await page.waitForFunction(id => {

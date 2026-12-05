@@ -236,7 +236,7 @@ function auditStaticFaqParity(body, head) {
       // reference label, not data-ref/tooltip payload, with exact punctuation.
       .replace(/<span aria-hidden="true" class="faq-accordion__icon">\s*<\/span>/g, '')
       .replace(/<button(?: class="bref" data-ref="[^"]+" type="button"| type="button" class="bref" data-ref="[^"]+")>([^<]+)<\/button>/g, '$1')
-      .replace(/<\/?(?:p|ul|li)>/g, ' ')
+      .replace(/<\/?(?:p|ul|li|ol)>/g, ' ')
       .replace(/<\/?(?:strong|em)>/g, '');
     if (/[<>{}]|&(?:#\d+|#x[\da-f]+|[a-z][\w-]*);/i.test(text)) throw new Error('Unsupported FAQ markup; review the literal source projection');
     return text.replace(/\s+/g, ' ').trim();
@@ -325,8 +325,8 @@ const otherStaticFaqOwners = [
 ];
 let additionalPairs = 0;
 for (const { dir, body: bodyPath, head: headPath } of otherStaticFaqOwners) {
-  const body = fs.readFileSync(bodyPath, 'utf8');
-  const head = fs.readFileSync(headPath, 'utf8');
+  const body = fs.readFileSync(path.join(ROOT, bodyPath), 'utf8');
+  const head = fs.readFileSync(path.join(ROOT, headPath), 'utf8');
   const items = auditStaticFaqParity(body, head);
   assert(items.every(item => item.questionMatch && item.answerMatch),
     dir + ': static FAQ questions and answers must match visible text exactly');
