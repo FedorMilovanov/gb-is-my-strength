@@ -1280,7 +1280,7 @@ function buildSheetHtml(route, opts) {
 <meta name="robots" content="noindex,nofollow">
 <title>${esc(meta.title)} — лист Атласа (светлый, awaiting G9)</title>
 <link rel="stylesheet" href="${opts.fontsHref || '../../fonts/fonts.css'}">
-<style>${sheetCss(k)}
+<style data-atlas-sheet-style>${sheetCss(k)}
 </style>
 </head>
 <body>

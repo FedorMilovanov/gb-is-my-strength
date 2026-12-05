@@ -5,7 +5,8 @@
  * Собирает лист из текущих route.json и канонической географии через
  * тот же загрузчик, что atlas-build-sheet.js. Передаёт свежий HTML
  * напрямую в браузер; сохранённое preview не является источником экспорта.
- * Извлекает только #sheet-svg и пишет:
+ * Извлекает только #sheet-svg, переносит авторский CSS внутрь SVG,
+ * проверяет оформление в отдельном SVG-документе и пишет:
  *   images/atlas-export/<slug>.svg          — editable/web SVG (viewBox 0)
  *   images/atlas-export/<slug>-preview.png  — 1536×960 (16:10)
  *   images/atlas-export/<slug>-hires.png    — 6144×3840 (16:10, ×4)
@@ -60,7 +61,7 @@ const slugs = args.length ? args :
   let failed = 0;
 
   for (const slug of slugs) {
-    let pg, pgHi;
+    let pg, pgHi, pgSvg;
     try {
       const { html, space } = renderCurrentSheet(slug, { root: ROOT });
       const url = `${BASE_URL.replace(/\/$/, '')}/audit/atlas-preview/sheet-${slug}.html`;
@@ -85,8 +86,26 @@ const slugs = args.length ? args :
         const bad = [...svg.querySelectorAll('*')].filter((el) =>
           ['d', 'x', 'y', 'cx', 'cy', 'r', 'transform', 'viewBox'].some((a) => /NaN|Infinity/.test(el.getAttribute(a) || '')));
         if (bad.length) issues.push(`NaN/Infinity в атрибутах: ${bad.length} элементов`);
+        // A standalone SVG must carry the same authored paint rules.
+        const styles = document.querySelectorAll('head style[data-atlas-sheet-style]');
+        if (styles.length !== 1 || !styles[0].textContent.trim()) {
+          issues.push('Отсутствует каноническая таблица стилей листа');
+          return { ok: false, issues };
+        }
+        const paintSelectors = ['.geo > .route', '.cart-title', '.frame', '.legend .pl-city', '.region-fill', '.uncertainty-corridor > path'];
+        const paint = Object.fromEntries(paintSelectors.flatMap(selector => {
+          const node = svg.querySelector(selector);
+          if (!node) return [];
+          const css = getComputedStyle(node);
+          return [[selector, [css.fill, css.stroke, css.opacity, css.fontFamily]]];
+        }));
+        const clone = svg.cloneNode(true);
+        const style = document.createElementNS('http://www.w3.org/2000/svg', 'style');
+        style.setAttribute('data-atlas-sheet-style', '');
+        style.textContent = styles[0].textContent;
+        clone.insertBefore(style, clone.firstChild);
         const vb = (svg.getAttribute('data-vb') || svg.getAttribute('viewBox') || '').split(/\s+/).map(Number);
-        return { ok: issues.length === 0, issues, vb, outerHTML: svg.outerHTML };
+        return { ok: issues.length === 0, issues, vb, paint, outerHTML: new XMLSerializer().serializeToString(clone) };
       }, { uiSelectors: UI_CLASSES, forbiddenClasses: FORBIDDEN_CLASSES, scaleStatus: space.scaleStatus, kmPerUnit: space.kmPerUnit });
 
       if (!check.ok) {
@@ -99,6 +118,35 @@ const slugs = args.length ? args :
       // editable/web SVG — как сериализовано (viewBox уже базовый, т.к. страница
       // только что загружена и ни один zoom-класс не тронут — см. проверку выше)
       const svgDoc = `<?xml version="1.0" encoding="UTF-8"?>\n${check.outerHTML}\n`;
+      // Reopen the actual XML bytes as an independent SVG, with no HTML
+      // stylesheet or scripts. Font families are preserved, but glyph shapes
+      // depend on locally installed fonts; do not redistribute font binaries.
+      pgSvg = await br.newPage({ viewport: { width: 1536, height: 960 }, deviceScaleFactor: 1, javaScriptEnabled: false });
+      const svgUrl = url.replace(/\.html$/, '.svg');
+      await pgSvg.route(svgUrl, route => route.fulfill({
+        status: 200, contentType: 'image/svg+xml; charset=utf-8', body: svgDoc
+      }));
+      const svgResponse = await pgSvg.goto(svgUrl, { waitUntil: 'load' });
+      if (!svgResponse || !svgResponse.ok()) throw new Error('Standalone SVG failed to load');
+      const standalone = await pgSvg.evaluate(paint => {
+        const root = document.documentElement;
+        if (root.namespaceURI !== 'http://www.w3.org/2000/svg' || root.id !== 'sheet-svg' ||
+            root.querySelectorAll('style[data-atlas-sheet-style]').length !== 1) {
+          return ['SVG XML or stylesheet contract invalid'];
+        }
+        const failures = [];
+        for (const [selector, expected] of Object.entries(paint)) {
+          const node = root.querySelector(selector);
+          if (!node) { failures.push(selector + ': missing'); continue; }
+          const css = getComputedStyle(node);
+          const actual = [css.fill, css.stroke, css.opacity, css.fontFamily];
+          if (JSON.stringify(actual) !== JSON.stringify(expected)) failures.push(selector + ': paint drift');
+        }
+        return failures;
+      }, check.paint);
+      if (standalone.length) throw new Error('Standalone SVG: ' + standalone.join('; '));
+      await pgSvg.close();
+      pgSvg = null;
       fs.writeFileSync(path.join(OUTDIR, `${slug}.svg`), svgDoc);
 
       // Лист сам по себе 3:2 (1800×1200), а требуемый формат экспорта — 16:10.
@@ -141,6 +189,7 @@ const slugs = args.length ? args :
       console.error(`[export] ${slug} FAILED: ${e.message}`);
       failed++;
     } finally {
+      if (pgSvg) await pgSvg.close();
       if (pgHi) await pgHi.close();
       if (pg) await pg.close();
     }
