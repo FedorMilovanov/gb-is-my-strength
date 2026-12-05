@@ -1,7 +1,7 @@
 # A07 — SIFT — handoff to the owners of the occupied files
 
 **From:** A07 / SIFT (Scripture search) · **To:** owner of `js/search.js` (PR #2438) and owner of `data/scripture-search-index.json` (PR #2445)
-**Exact head of this handoff:** `8cca84a99a6141670d6cfa7e52906dbc204316b8` · **Code head:** `49d31eb85238d8c01ba5ddac89696eba15262e22`
+**Exact head of this handoff:** head ветки в PR #2459 на момент чтения (файл обновляется вместе с полосой) · **Code head:** `49d31eb85238d8c01ba5ddac89696eba15262e22` (код с тех пор не менялся)
 **Base:** `132dcbbeae7bf5d3182d69a8594bd897cca673f6`; `main` at handoff `642b615fe0de2976af3238c75151c97799fd4426`
 
 Правила, которые я соблюдаю и не буду нарушать без явной передачи владения:
