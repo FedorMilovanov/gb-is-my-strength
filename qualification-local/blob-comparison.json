@@ -1,0 +1,381 @@
+[
+  {
+    "number": 2402,
+    "total": 2,
+    "identical_at_tip": [],
+    "different_at_tip": [
+      "package-lock.json",
+      "package.json"
+    ],
+    "only_or_deleted": []
+  },
+  {
+    "number": 2403,
+    "total": 2,
+    "identical_at_tip": [],
+    "different_at_tip": [
+      "package-lock.json",
+      "package.json"
+    ],
+    "only_or_deleted": []
+  },
+  {
+    "number": 2404,
+    "total": 2,
+    "identical_at_tip": [],
+    "different_at_tip": [
+      "package-lock.json",
+      "package.json"
+    ],
+    "only_or_deleted": []
+  },
+  {
+    "number": 2409,
+    "total": 16,
+    "identical_at_tip": [],
+    "different_at_tip": [
+      "research/00-README.md"
+    ],
+    "only_or_deleted": [
+      "research/PDF_PUBLISHING_QUALITY_ENGINEERING_WAVE10_2026-12-02.md",
+      "research/PDF_PUBLISHING_QUALITY_ENGINEERING_WAVE11_2026-12-02.md",
+      "research/PDF_PUBLISHING_QUALITY_ENGINEERING_WAVE12_2026-12-02.md",
+      "research/PDF_PUBLISHING_QUALITY_ENGINEERING_WAVE13_2026-12-02.md",
+      "research/PDF_PUBLISHING_QUALITY_ENGINEERING_WAVE14_2026-12-02.md",
+      "research/PDF_PUBLISHING_QUALITY_ENGINEERING_WAVE15_2026-12-02.md",
+      "research/PDF_PUBLISHING_QUALITY_ENGINEERING_WAVE16_2026-12-02.md",
+      "research/PDF_PUBLISHING_QUALITY_ENGINEERING_WAVE17_2026-12-02.md",
+      "research/PDF_PUBLISHING_QUALITY_ENGINEERING_WAVE18_2026-12-02.md",
+      "research/PDF_PUBLISHING_QUALITY_ENGINEERING_WAVE4_2026-12-01.md",
+      "research/PDF_PUBLISHING_QUALITY_ENGINEERING_WAVE5_2026-12-01.md",
+      "research/PDF_PUBLISHING_QUALITY_ENGINEERING_WAVE6_2026-12-02.md",
+      "research/PDF_PUBLISHING_QUALITY_ENGINEERING_WAVE7_2026-12-02.md",
+      "research/PDF_PUBLISHING_QUALITY_ENGINEERING_WAVE8_2026-12-02.md",
+      "research/PDF_PUBLISHING_QUALITY_ENGINEERING_WAVE9_2026-12-02.md"
+    ]
+  },
+  {
+    "number": 2419,
+    "total": 10,
+    "identical_at_tip": [],
+    "different_at_tip": [
+      ".github/workflows/interactive-audit.yml",
+      ".github/workflows/reader-controls-a11y.yml",
+      ".github/workflows/site-sections-menu.yml",
+      "scripts/baptisty-archival-media-real-visual-contract.mjs",
+      "scripts/hermenevtika-mobile-chrome-visual-contract.mjs",
+      "scripts/reader-controls-residual-browser-contract.mjs",
+      "scripts/reader-real-assets-visual-matrix.mjs",
+      "scripts/site-sections-menu-visual-contract.mjs"
+    ],
+    "only_or_deleted": [
+      "scripts/lib/source-identity.mjs",
+      "scripts/lib/source-identity.test.mjs"
+    ]
+  },
+  {
+    "number": 2443,
+    "total": 5,
+    "identical_at_tip": [],
+    "different_at_tip": [
+      "data/genealogy/v2/build/layout-l1-nations.json",
+      "data/genealogy/v2/table-of-nations.json",
+      "scripts/genealogy-build/apply-nations-research.mjs",
+      "scripts/genealogy-build/build-nations-graph.mjs",
+      "scripts/genealogy-build/interactive-template.html"
+    ],
+    "only_or_deleted": []
+  },
+  {
+    "number": 2444,
+    "total": 1,
+    "identical_at_tip": [],
+    "different_at_tip": [
+      "scripts/genealogy-build/apply-etymology-research.mjs"
+    ],
+    "only_or_deleted": []
+  },
+  {
+    "number": 2445,
+    "total": 3,
+    "identical_at_tip": [],
+    "different_at_tip": [
+      "data/scripture-search-index.json",
+      "karty/avraam/route.json",
+      "src/components/karty/avraam/AvraamMap.astro"
+    ],
+    "only_or_deleted": []
+  },
+  {
+    "number": 2446,
+    "total": 2,
+    "identical_at_tip": [],
+    "different_at_tip": [
+      "AGENTS-REFERENCE.md",
+      "docs/atlas/README.md"
+    ],
+    "only_or_deleted": []
+  },
+  {
+    "number": 2447,
+    "total": 7,
+    "identical_at_tip": [],
+    "different_at_tip": [
+      "docs/GENEALOGY-DEVELOPMENT.md",
+      "scripts/genealogy-browser-contract.mjs",
+      "scripts/genealogy-geometry-contract.mjs",
+      "scripts/genealogy-publishable-runtime-contract.mjs",
+      "src/components/genealogy/GenealogyTree.tsx",
+      "src/components/genealogy/layout.ts",
+      "src/components/genealogy/publishableAdapter.mjs"
+    ],
+    "only_or_deleted": []
+  },
+  {
+    "number": 2448,
+    "total": 10,
+    "identical_at_tip": [],
+    "different_at_tip": [
+      "audit/atlas-preview/atlas-reader.js",
+      "data/atlas/coordinate-spaces.json",
+      "scripts/atlas-build-sheet.js",
+      "scripts/atlas-data-check.js",
+      "scripts/atlas-export-sheet.js",
+      "scripts/atlas-extract-places.js",
+      "scripts/lib/sheet-engine.js"
+    ],
+    "only_or_deleted": [
+      "scripts/lib/atlas-coordinate-spaces.js",
+      "scripts/lib/atlas-effective-route.js",
+      "scripts/lib/atlas-sheet-inputs.js"
+    ]
+  },
+  {
+    "number": 2450,
+    "total": 21,
+    "identical_at_tip": [
+      "scripts/engine-sweep.mjs",
+      "scripts/project-reader-linear-text-to-dist.mjs",
+      "scripts/reader-library-v3-progress-test.cjs",
+      "scripts/reader-projection-browser-contract.mjs",
+      "scripts/teen-series-release-contract.mjs",
+      "src/components/article-pilots/apostasy-series/ApostasySeriesCorrectionBoundary.astro",
+      "src/components/article-pilots/gill-series/GillEditorialAtlas.astro",
+      "src/components/article-pilots/teen-series/TeenSeriesCorrectionBoundary.astro",
+      "src/components/journal/g3-visual/G3SpeakerMatrix.astro",
+      "src/runtime/reader-export.css",
+      "src/runtime/reader-projection.js"
+    ],
+    "different_at_tip": [
+      "data/genealogy/genealogy.json",
+      "data/genealogy/v2/edge-annotations.json",
+      "data/genealogy/v2/edges.json",
+      "data/genealogy/v2/meta.json",
+      "data/genealogy/v2/persons.json",
+      "data/genealogy/v2/publishable/meta.json",
+      "data/genealogy/v2/publishable/persons.json",
+      "data/genealogy/v2/publishable/relations.json",
+      "docs/GENEALOGY-DEVELOPMENT.md",
+      "scripts/genealogy-publishable-runtime-contract.mjs"
+    ],
+    "only_or_deleted": []
+  },
+  {
+    "number": 2451,
+    "total": 9,
+    "identical_at_tip": [],
+    "different_at_tip": [
+      ".github/workflows/metadata-ssot-closure.yml",
+      "js/enhancements.js",
+      "scripts/article-capability-browser-contract.mjs",
+      "scripts/faq-jsonld-text-contract-test.js",
+      "src/components/article-pilots/kod-da-vinchi/KodDaVinchiPageHead.astro",
+      "src/components/article-pilots/krajne/KrajnePageHead.astro",
+      "src/lib/asset-version.js",
+      "sw.js"
+    ],
+    "only_or_deleted": [
+      "scripts/lib/faq-dom-fixture.js"
+    ]
+  },
+  {
+    "number": 2452,
+    "total": 5,
+    "identical_at_tip": [],
+    "different_at_tip": [
+      "data/genealogy/v2/name-etymology.json",
+      "scripts/genealogy-build/atlas-template.html",
+      "scripts/genealogy-build/build-atlas.mjs",
+      "scripts/genealogy-build/build-graph.mjs"
+    ],
+    "only_or_deleted": [
+      "scripts/genealogy-build/lib/name-lexicon.mjs"
+    ]
+  },
+  {
+    "number": 2453,
+    "total": 4,
+    "identical_at_tip": [],
+    "different_at_tip": [
+      "scripts/gill-reading-time-canonical-audit.js",
+      "src/components/article-pilots/gill-part3/GillPart3ArticleBody.astro",
+      "src/components/article-pilots/gill-spravochnik/GillSpravochnikHeaderHero.astro",
+      "src/components/article-pilots/gill-spravochnik/GillSpravochnikPageHead.astro"
+    ],
+    "only_or_deleted": []
+  },
+  {
+    "number": 2454,
+    "total": 11,
+    "identical_at_tip": [],
+    "different_at_tip": [
+      "karty/_engine/map-engine.js",
+      "scripts/avraam-map-audit.js",
+      "scripts/avraam-reference-baseline.mjs",
+      "scripts/map-engine-correctness-browser-test.mjs",
+      "scripts/map-engine-p0-regression-test.js",
+      "scripts/map-layers-theme-regression-test.js",
+      "scripts/pihahiroth-uncertainty-browser-contract.mjs",
+      "scripts/pihahiroth-uncertainty-release-contract.mjs",
+      "src/components/karty/_shared/MapRuntimeFallback.astro",
+      "src/components/karty/avraam/AvraamMap.astro",
+      "src/components/karty/ishod/IshodMap.astro"
+    ],
+    "only_or_deleted": []
+  },
+  {
+    "number": 2456,
+    "total": 4,
+    "identical_at_tip": [],
+    "different_at_tip": [
+      "scripts/genealogy-build/lib/publishable-projection.mjs"
+    ],
+    "only_or_deleted": [
+      "audit/arena-cohort/2026-12-05/A05-BASALISK.md",
+      "scripts/genealogy-build/lib/relation-type.mjs",
+      "scripts/genealogy-v2-relation-type-contract.mjs"
+    ]
+  },
+  {
+    "number": 2458,
+    "total": 5,
+    "identical_at_tip": [],
+    "different_at_tip": [
+      ".gitleaksignore",
+      "data/atlas/openbible-mapping.json",
+      "karty/_data/archaeology-source-registry.json",
+      "scripts/map-archaeology-projection-contract-test.mjs"
+    ],
+    "only_or_deleted": [
+      "audit/arena-cohort/2026-12-05/A02-GNOMON.md"
+    ]
+  },
+  {
+    "number": 2459,
+    "total": 5,
+    "identical_at_tip": [],
+    "different_at_tip": [
+      "scripts/scripture-occurrence-index-contract.mjs"
+    ],
+    "only_or_deleted": [
+      "audit/arena-cohort/2026-12-05/A07-SIFT-handoff.md",
+      "audit/arena-cohort/2026-12-05/A07-SIFT.md",
+      "audit/arena-cohort/2026-12-05/a07-data-refs.mjs",
+      "audit/arena-cohort/2026-12-05/a07-section-truth.mjs"
+    ]
+  },
+  {
+    "number": 2460,
+    "total": 1,
+    "identical_at_tip": [],
+    "different_at_tip": [],
+    "only_or_deleted": [
+      "audit/arena-cohort/2026-12-05/A01-ATLAS-A01.md"
+    ]
+  },
+  {
+    "number": 2461,
+    "total": 1,
+    "identical_at_tip": [],
+    "different_at_tip": [],
+    "only_or_deleted": [
+      "audit/arena-cohort/2026-12-05/A04-MERIDIAN-04.md"
+    ]
+  },
+  {
+    "number": 2462,
+    "total": 9,
+    "identical_at_tip": [],
+    "different_at_tip": [],
+    "only_or_deleted": [
+      "audit/arena-cohort/2026-12-05/A03-GEOMETRY-CONTRACT.md",
+      "audit/arena-cohort/2026-12-05/A03-RISMER.md",
+      "audit/arena-cohort/2026-12-05/A03-geometry-legend-extract.cjs",
+      "audit/arena-cohort/2026-12-05/A03-geometry-witness.cjs",
+      "audit/evidence/a03-geometry-2026-12-05/legend-claims.json",
+      "audit/evidence/a03-geometry-2026-12-05/malformed-path-corridor.png",
+      "audit/evidence/a03-geometry-2026-12-05/results.json",
+      "audit/evidence/a03-geometry-2026-12-05/valid-control-corridor.png",
+      "audit/evidence/a03-geometry-2026-12-05/zero-contour-corridor.png"
+    ]
+  },
+  {
+    "number": 2463,
+    "total": 1,
+    "identical_at_tip": [],
+    "different_at_tip": [],
+    "only_or_deleted": [
+      "audit/arena-cohort/2026-12-05/A06-KONTUR.md"
+    ]
+  },
+  {
+    "number": 2464,
+    "total": 5,
+    "identical_at_tip": [],
+    "different_at_tip": [
+      "js/highlights.js",
+      "js/reader-library-storage.js",
+      "scripts/reader-library-tag-integrity-contract.mjs",
+      "src/lib/asset-version.js",
+      "sw.js"
+    ],
+    "only_or_deleted": []
+  },
+  {
+    "number": 2465,
+    "total": 3,
+    "identical_at_tip": [],
+    "different_at_tip": [
+      "scripts/bible-app-browser-contract.mjs",
+      "src/pages/app/index.astro"
+    ],
+    "only_or_deleted": [
+      "audit/arena-cohort/2026-12-05/A09-TACTILE.md"
+    ]
+  },
+  {
+    "number": 2466,
+    "total": 1,
+    "identical_at_tip": [],
+    "different_at_tip": [],
+    "only_or_deleted": [
+      "audit/arena-cohort/2026-12-05/A08-KANON.md"
+    ]
+  },
+  {
+    "number": 2467,
+    "total": 7,
+    "identical_at_tip": [],
+    "different_at_tip": [
+      "AGENTS.md",
+      "docs/AGENT_PUSH_MODEL.md",
+      "docs/LANE_LOCK_POLICY.md",
+      "docs/OWNER-INVARIANTS.md",
+      "docs/SANDBOX-ENV-2026-06-21.md",
+      "docs/WORK_MODES.md"
+    ],
+    "only_or_deleted": [
+      "docs/ARENA-TEAM-MODEL.md"
+    ]
+  }
+]

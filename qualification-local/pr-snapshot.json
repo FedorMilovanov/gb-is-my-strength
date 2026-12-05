@@ -1,0 +1,3830 @@
+[
+  {
+    "number": 2402,
+    "title": "deps(deps-dev): bump the npm-non-major group with 6 updates",
+    "draft": false,
+    "head": "e4badcf7ca441132c67533296e6efb1ebe412bb8",
+    "base": "3f8f9d9d091c2ecb4b19b3f9bef77004a14c74bb",
+    "ahead": 1,
+    "behind": 888,
+    "compare_error": null,
+    "total": 34,
+    "checks": [
+      {
+        "name": "interactive-audit",
+        "status": "completed",
+        "conclusion": "skipped",
+        "url": "https://github.com/FedorMilovanov/gb-is-my-strength/actions/runs/46348144923/job/141615953531",
+        "started": "2026-11-30T03:38:56Z"
+      },
+      {
+        "name": "Canonical headline autofix",
+        "status": "completed",
+        "conclusion": "skipped",
+        "url": "https://github.com/FedorMilovanov/gb-is-my-strength/actions/runs/46348144910/job/141615229256",
+        "started": "2026-11-30T03:36:45Z"
+      },
+      {
+        "name": "Hermenevtika Chromium WebKit chrome contract",
+        "status": "completed",
+        "conclusion": "failure",
+        "url": "https://github.com/FedorMilovanov/gb-is-my-strength/actions/runs/46348144923/job/141615228649",
+        "started": "2026-11-30T03:38:29Z"
+      },
+      {
+        "name": "actionlint offline / darwin-x64",
+        "status": "completed",
+        "conclusion": "success",
+        "url": "https://github.com/FedorMilovanov/gb-is-my-strength/actions/runs/46348144782/job/141615228185",
+        "started": "2026-11-30T03:37:35Z"
+      },
+      {
+        "name": "built-index-contract",
+        "status": "completed",
+        "conclusion": "failure",
+        "url": "https://github.com/FedorMilovanov/gb-is-my-strength/actions/runs/46348144926/job/141615228175",
+        "started": "2026-11-30T03:38:18Z"
+      },
+      {
+        "name": "chromium",
+        "status": "completed",
+        "conclusion": "success",
+        "url": "https://github.com/FedorMilovanov/gb-is-my-strength/actions/runs/46348144826/job/141615227899",
+        "started": "2026-11-30T03:41:56Z"
+      },
+      {
+        "name": "Bible App — webkit deep clicks",
+        "status": "completed",
+        "conclusion": "failure",
+        "url": "https://github.com/FedorMilovanov/gb-is-my-strength/actions/runs/46348144858/job/141615227776",
+        "started": "2026-11-30T03:37:18Z"
+      },
+      {
+        "name": "webkit",
+        "status": "completed",
+        "conclusion": "success",
+        "url": "https://github.com/FedorMilovanov/gb-is-my-strength/actions/runs/46348144826/job/141615227756",
+        "started": "2026-11-30T03:38:25Z"
+      },
+      {
+        "name": "Home Chromium WebKit contract",
+        "status": "completed",
+        "conclusion": "failure",
+        "url": "https://github.com/FedorMilovanov/gb-is-my-strength/actions/runs/46348144923/job/141615227621",
+        "started": "2026-11-30T03:37:16Z"
+      },
+      {
+        "name": "actionlint offline / win32-x64",
+        "status": "completed",
+        "conclusion": "success",
+        "url": "https://github.com/FedorMilovanov/gb-is-my-strength/actions/runs/46348144782/job/141615227457",
+        "started": "2026-11-30T03:37:03Z"
+      },
+      {
+        "name": "firefox",
+        "status": "completed",
+        "conclusion": "success",
+        "url": "https://github.com/FedorMilovanov/gb-is-my-strength/actions/runs/46348144826/job/141615227353",
+        "started": "2026-11-30T03:36:52Z"
+      },
+      {
+        "name": "Bible App — chromium deep clicks",
+        "status": "completed",
+        "conclusion": "failure",
+        "url": "https://github.com/FedorMilovanov/gb-is-my-strength/actions/runs/46348144858/job/141615227341",
+        "started": "2026-11-30T03:37:11Z"
+      },
+      {
+        "name": "guard",
+        "status": "completed",
+        "conclusion": "success",
+        "url": "https://github.com/FedorMilovanov/gb-is-my-strength/actions/runs/46348144885/job/141615227339",
+        "started": "2026-11-30T03:38:28Z"
+      },
+      {
+        "name": "Public surfaces — webkit touch/scroll",
+        "status": "completed",
+        "conclusion": "failure",
+        "url": "https://github.com/FedorMilovanov/gb-is-my-strength/actions/runs/46348144798/job/141615227291",
+        "started": "2026-11-30T03:38:08Z"
+      },
+      {
+        "name": "Build and audit production-like candidate",
+        "status": "completed",
+        "conclusion": "failure",
+        "url": "https://github.com/FedorMilovanov/gb-is-my-strength/actions/runs/46348144768/job/141615227254",
+        "started": "2026-11-30T03:37:44Z"
+      },
+      {
+        "name": "registry-contracts",
+        "status": "completed",
+        "conclusion": "success",
+        "url": "https://github.com/FedorMilovanov/gb-is-my-strength/actions/runs/46348144798/job/141615227174",
+        "started": "2026-11-30T03:36:46Z"
+      },
+      {
+        "name": "Chromium WebKit reduced-motion contract",
+        "status": "completed",
+        "conclusion": "failure",
+        "url": "https://github.com/FedorMilovanov/gb-is-my-strength/actions/runs/46348144888/job/141615227173",
+        "started": "2026-11-30T03:36:46Z"
+      },
+      {
+        "name": "Binary header + JSON-LD mutation contract",
+        "status": "completed",
+        "conclusion": "failure",
+        "url": "https://github.com/FedorMilovanov/gb-is-my-strength/actions/runs/46348144854/job/141615227172",
+        "started": "2026-11-30T03:37:08Z"
+      },
+      {
+        "name": "Validate source metadata without building dist",
+        "status": "completed",
+        "conclusion": "success",
+        "url": "https://github.com/FedorMilovanov/gb-is-my-strength/actions/runs/46348144910/job/141615227163",
+        "started": "2026-11-30T03:36:46Z"
+      },
+      {
+        "name": "actionlint offline / linux-x64",
+        "status": "completed",
+        "conclusion": "success",
+        "url": "https://github.com/FedorMilovanov/gb-is-my-strength/actions/runs/46348144782/job/141615227093",
+        "started": "2026-11-30T03:36:46Z"
+      },
+      {
+        "name": "Public surfaces — chromium touch/scroll",
+        "status": "completed",
+        "conclusion": "failure",
+        "url": "https://github.com/FedorMilovanov/gb-is-my-strength/actions/runs/46348144798/job/141615227053",
+        "started": "2026-11-30T03:36:46Z"
+      },
+      {
+        "name": "Chromium WebKit cold bootstrap",
+        "status": "completed",
+        "conclusion": "failure",
+        "url": "https://github.com/FedorMilovanov/gb-is-my-strength/actions/runs/46348144863/job/141615227003",
+        "started": "2026-11-30T03:36:47Z"
+      },
+      {
+        "name": "gitleaks",
+        "status": "completed",
+        "conclusion": "success",
+        "url": "https://github.com/FedorMilovanov/gb-is-my-strength/actions/runs/46348144806/job/141615226904",
+        "started": "2026-11-30T03:36:46Z"
+      },
+      {
+        "name": "public-surface-browser-matrix",
+        "status": "completed",
+        "conclusion": "failure",
+        "url": "https://github.com/FedorMilovanov/gb-is-my-strength/actions/runs/46348144798/job/141615226834",
+        "started": "2026-11-30T03:36:46Z"
+      },
+      {
+        "name": "production-like-contract",
+        "status": "completed",
+        "conclusion": "failure",
+        "url": "https://github.com/FedorMilovanov/gb-is-my-strength/actions/runs/46348144687/job/141615226799",
+        "started": "2026-11-30T03:36:46Z"
+      },
+      {
+        "name": "exact-pins",
+        "status": "completed",
+        "conclusion": "success",
+        "url": "https://github.com/FedorMilovanov/gb-is-my-strength/actions/runs/46348144782/job/141615226775",
+        "started": "2026-11-30T03:36:46Z"
+      },
+      {
+        "name": "Chromium WebKit reader semantic projection",
+        "status": "completed",
+        "conclusion": "failure",
+        "url": "https://github.com/FedorMilovanov/gb-is-my-strength/actions/runs/46348144745/job/141615226755",
+        "started": "2026-11-30T03:36:46Z"
+      },
+      {
+        "name": "Chromium WebKit Atlas focus lifecycle",
+        "status": "completed",
+        "conclusion": "failure",
+        "url": "https://github.com/FedorMilovanov/gb-is-my-strength/actions/runs/46348144711/job/141615226606",
+        "started": "2026-11-30T03:36:46Z"
+      },
+      {
+        "name": "Chromium WebKit status and reload action",
+        "status": "completed",
+        "conclusion": "success",
+        "url": "https://github.com/FedorMilovanov/gb-is-my-strength/actions/runs/46348144677/job/141615226594",
+        "started": "2026-11-30T03:36:46Z"
+      },
+      {
+        "name": "metadata-ssot-closure",
+        "status": "completed",
+        "conclusion": "failure",
+        "url": "https://github.com/FedorMilovanov/gb-is-my-strength/actions/runs/46348144697/job/141615226589",
+        "started": "2026-11-30T03:36:46Z"
+      },
+      {
+        "name": "Chromium WebKit Intro focus lifecycle",
+        "status": "completed",
+        "conclusion": "failure",
+        "url": "https://github.com/FedorMilovanov/gb-is-my-strength/actions/runs/46348144684/job/141615226530",
+        "started": "2026-11-30T03:36:46Z"
+      },
+      {
+        "name": "Native owners + Chromium WebKit",
+        "status": "completed",
+        "conclusion": "failure",
+        "url": "https://github.com/FedorMilovanov/gb-is-my-strength/actions/runs/46348144770/job/141615226516",
+        "started": "2026-11-30T03:36:45Z"
+      },
+      {
+        "name": "native-source-contract",
+        "status": "completed",
+        "conclusion": "failure",
+        "url": "https://github.com/FedorMilovanov/gb-is-my-strength/actions/runs/46348144638/job/141615226413",
+        "started": "2026-11-30T03:36:46Z"
+      },
+      {
+        "name": "npm-audit",
+        "status": "completed",
+        "conclusion": "success",
+        "url": "https://github.com/FedorMilovanov/gb-is-my-strength/actions/runs/46348144623/job/141615226385",
+        "started": "2026-11-30T03:36:46Z"
+      }
+    ],
+    "checks_error": null
+  },
+  {
+    "number": 2403,
+    "title": "deps(deps-dev): bump @astrojs/react from 6.0.4 to 7.1.9",
+    "draft": false,
+    "head": "5177cf9d9bcbf20f8479ec01491e4cc5c6c5ed6f",
+    "base": "3f8f9d9d091c2ecb4b19b3f9bef77004a14c74bb",
+    "ahead": 1,
+    "behind": 888,
+    "compare_error": null,
+    "total": 34,
+    "checks": [
+      {
+        "name": "interactive-audit",
+        "status": "completed",
+        "conclusion": "success",
+        "url": "https://github.com/FedorMilovanov/gb-is-my-strength/actions/runs/46348159258/job/141619782576",
+        "started": "2026-11-30T03:50:58Z"
+      },
+      {
+        "name": "Chromium WebKit cold bootstrap",
+        "status": "completed",
+        "conclusion": "failure",
+        "url": "https://github.com/FedorMilovanov/gb-is-my-strength/actions/runs/46348159272/job/141615272911",
+        "started": "2026-11-30T03:43:11Z"
+      },
+      {
+        "name": "Canonical headline autofix",
+        "status": "completed",
+        "conclusion": "skipped",
+        "url": "https://github.com/FedorMilovanov/gb-is-my-strength/actions/runs/46348159247/job/141615271795",
+        "started": "2026-11-30T03:36:53Z"
+      },
+      {
+        "name": "Binary header + JSON-LD mutation contract",
+        "status": "completed",
+        "conclusion": "success",
+        "url": "https://github.com/FedorMilovanov/gb-is-my-strength/actions/runs/46348159276/job/141615271375",
+        "started": "2026-11-30T03:39:16Z"
+      },
+      {
+        "name": "Home Chromium WebKit contract",
+        "status": "completed",
+        "conclusion": "success",
+        "url": "https://github.com/FedorMilovanov/gb-is-my-strength/actions/runs/46348159258/job/141615271258",
+        "started": "2026-11-30T03:42:41Z"
+      },
+      {
+        "name": "Chromium WebKit reader semantic projection",
+        "status": "completed",
+        "conclusion": "success",
+        "url": "https://github.com/FedorMilovanov/gb-is-my-strength/actions/runs/46348159275/job/141615271228",
+        "started": "2026-11-30T03:37:16Z"
+      },
+      {
+        "name": "Public surfaces — chromium touch/scroll",
+        "status": "completed",
+        "conclusion": "success",
+        "url": "https://github.com/FedorMilovanov/gb-is-my-strength/actions/runs/46348159302/job/141615271222",
+        "started": "2026-11-30T03:45:03Z"
+      },
+      {
+        "name": "firefox",
+        "status": "completed",
+        "conclusion": "success",
+        "url": "https://github.com/FedorMilovanov/gb-is-my-strength/actions/runs/46348159342/job/141615271204",
+        "started": "2026-11-30T03:41:13Z"
+      },
+      {
+        "name": "actionlint offline / darwin-x64",
+        "status": "completed",
+        "conclusion": "success",
+        "url": "https://github.com/FedorMilovanov/gb-is-my-strength/actions/runs/46348159240/job/141615271195",
+        "started": "2026-11-30T03:37:10Z"
+      },
+      {
+        "name": "webkit",
+        "status": "completed",
+        "conclusion": "success",
+        "url": "https://github.com/FedorMilovanov/gb-is-my-strength/actions/runs/46348159342/job/141615271169",
+        "started": "2026-11-30T03:44:51Z"
+      },
+      {
+        "name": "Chromium WebKit Intro focus lifecycle",
+        "status": "completed",
+        "conclusion": "success",
+        "url": "https://github.com/FedorMilovanov/gb-is-my-strength/actions/runs/46348159280/job/141615271126",
+        "started": "2026-11-30T03:42:04Z"
+      },
+      {
+        "name": "actionlint offline / win32-x64",
+        "status": "completed",
+        "conclusion": "success",
+        "url": "https://github.com/FedorMilovanov/gb-is-my-strength/actions/runs/46348159240/job/141615271014",
+        "started": "2026-11-30T03:37:10Z"
+      },
+      {
+        "name": "public-surface-browser-matrix",
+        "status": "completed",
+        "conclusion": "success",
+        "url": "https://github.com/FedorMilovanov/gb-is-my-strength/actions/runs/46348159302/job/141615270985",
+        "started": "2026-11-30T03:44:01Z"
+      },
+      {
+        "name": "chromium",
+        "status": "completed",
+        "conclusion": "success",
+        "url": "https://github.com/FedorMilovanov/gb-is-my-strength/actions/runs/46348159342/job/141615270932",
+        "started": "2026-11-30T03:38:12Z"
+      },
+      {
+        "name": "production-like-contract",
+        "status": "completed",
+        "conclusion": "success",
+        "url": "https://github.com/FedorMilovanov/gb-is-my-strength/actions/runs/46348159254/job/141615270929",
+        "started": "2026-11-30T03:37:41Z"
+      },
+      {
+        "name": "guard",
+        "status": "completed",
+        "conclusion": "failure",
+        "url": "https://github.com/FedorMilovanov/gb-is-my-strength/actions/runs/46348159257/job/141615270921",
+        "started": "2026-11-30T03:39:25Z"
+      },
+      {
+        "name": "Public surfaces — webkit touch/scroll",
+        "status": "completed",
+        "conclusion": "success",
+        "url": "https://github.com/FedorMilovanov/gb-is-my-strength/actions/runs/46348159302/job/141615270901",
+        "started": "2026-11-30T03:42:22Z"
+      },
+      {
+        "name": "Bible App — chromium deep clicks",
+        "status": "completed",
+        "conclusion": "success",
+        "url": "https://github.com/FedorMilovanov/gb-is-my-strength/actions/runs/46348159195/job/141615270900",
+        "started": "2026-11-30T03:42:15Z"
+      },
+      {
+        "name": "actionlint offline / linux-x64",
+        "status": "completed",
+        "conclusion": "success",
+        "url": "https://github.com/FedorMilovanov/gb-is-my-strength/actions/runs/46348159240/job/141615270853",
+        "started": "2026-11-30T03:42:34Z"
+      },
+      {
+        "name": "Chromium WebKit Atlas focus lifecycle",
+        "status": "completed",
+        "conclusion": "success",
+        "url": "https://github.com/FedorMilovanov/gb-is-my-strength/actions/runs/46348159147/job/141615270755",
+        "started": "2026-11-30T03:43:16Z"
+      },
+      {
+        "name": "Hermenevtika Chromium WebKit chrome contract",
+        "status": "completed",
+        "conclusion": "success",
+        "url": "https://github.com/FedorMilovanov/gb-is-my-strength/actions/runs/46348159258/job/141615270731",
+        "started": "2026-11-30T03:38:32Z"
+      },
+      {
+        "name": "npm-audit",
+        "status": "completed",
+        "conclusion": "success",
+        "url": "https://github.com/FedorMilovanov/gb-is-my-strength/actions/runs/46348158977/job/141615270683",
+        "started": "2026-11-30T03:37:02Z"
+      },
+      {
+        "name": "Validate source metadata without building dist",
+        "status": "completed",
+        "conclusion": "success",
+        "url": "https://github.com/FedorMilovanov/gb-is-my-strength/actions/runs/46348159247/job/141615270654",
+        "started": "2026-11-30T03:38:53Z"
+      },
+      {
+        "name": "built-index-contract",
+        "status": "completed",
+        "conclusion": "success",
+        "url": "https://github.com/FedorMilovanov/gb-is-my-strength/actions/runs/46348158980/job/141615270575",
+        "started": "2026-11-30T03:39:58Z"
+      },
+      {
+        "name": "exact-pins",
+        "status": "completed",
+        "conclusion": "success",
+        "url": "https://github.com/FedorMilovanov/gb-is-my-strength/actions/runs/46348159240/job/141615270569",
+        "started": "2026-11-30T03:42:59Z"
+      },
+      {
+        "name": "registry-contracts",
+        "status": "completed",
+        "conclusion": "success",
+        "url": "https://github.com/FedorMilovanov/gb-is-my-strength/actions/runs/46348159302/job/141615270566",
+        "started": "2026-11-30T03:38:30Z"
+      },
+      {
+        "name": "native-source-contract",
+        "status": "completed",
+        "conclusion": "success",
+        "url": "https://github.com/FedorMilovanov/gb-is-my-strength/actions/runs/46348159235/job/141615270547",
+        "started": "2026-11-30T03:37:58Z"
+      },
+      {
+        "name": "metadata-ssot-closure",
+        "status": "completed",
+        "conclusion": "success",
+        "url": "https://github.com/FedorMilovanov/gb-is-my-strength/actions/runs/46348159129/job/141615270506",
+        "started": "2026-11-30T03:37:52Z"
+      },
+      {
+        "name": "Bible App — webkit deep clicks",
+        "status": "completed",
+        "conclusion": "success",
+        "url": "https://github.com/FedorMilovanov/gb-is-my-strength/actions/runs/46348159195/job/141615270482",
+        "started": "2026-11-30T03:37:25Z"
+      },
+      {
+        "name": "Chromium WebKit status and reload action",
+        "status": "completed",
+        "conclusion": "success",
+        "url": "https://github.com/FedorMilovanov/gb-is-my-strength/actions/runs/46348159231/job/141615270458",
+        "started": "2026-11-30T03:39:15Z"
+      },
+      {
+        "name": "Build and audit production-like candidate",
+        "status": "completed",
+        "conclusion": "success",
+        "url": "https://github.com/FedorMilovanov/gb-is-my-strength/actions/runs/46348159022/job/141615270237",
+        "started": "2026-11-30T03:43:10Z"
+      },
+      {
+        "name": "Native owners + Chromium WebKit",
+        "status": "completed",
+        "conclusion": "success",
+        "url": "https://github.com/FedorMilovanov/gb-is-my-strength/actions/runs/46348159010/job/141615270039",
+        "started": "2026-11-30T03:38:55Z"
+      },
+      {
+        "name": "gitleaks",
+        "status": "completed",
+        "conclusion": "success",
+        "url": "https://github.com/FedorMilovanov/gb-is-my-strength/actions/runs/46348159027/job/141615269979",
+        "started": "2026-11-30T03:40:25Z"
+      },
+      {
+        "name": "Chromium WebKit reduced-motion contract",
+        "status": "completed",
+        "conclusion": "success",
+        "url": "https://github.com/FedorMilovanov/gb-is-my-strength/actions/runs/46348159016/job/141615269971",
+        "started": "2026-11-30T03:37:55Z"
+      }
+    ],
+    "checks_error": null
+  },
+  {
+    "number": 2404,
+    "title": "deps(deps-dev): bump @xyflow/react from 12.12.1 to 13.0.3",
+    "draft": false,
+    "head": "6183b59f75fec1ffe09c83b53cf09622b403e80a",
+    "base": "3f8f9d9d091c2ecb4b19b3f9bef77004a14c74bb",
+    "ahead": 1,
+    "behind": 888,
+    "compare_error": null,
+    "total": 34,
+    "checks": [
+      {
+        "name": "interactive-audit",
+        "status": "completed",
+        "conclusion": "success",
+        "url": "https://github.com/FedorMilovanov/gb-is-my-strength/actions/runs/46348171158/job/141618190055",
+        "started": "2026-11-30T03:46:26Z"
+      },
+      {
+        "name": "actionlint offline / win32-x64",
+        "status": "completed",
+        "conclusion": "success",
+        "url": "https://github.com/FedorMilovanov/gb-is-my-strength/actions/runs/46348171388/job/141615307763",
+        "started": "2026-11-30T03:37:35Z"
+      },
+      {
+        "name": "Canonical headline autofix",
+        "status": "completed",
+        "conclusion": "skipped",
+        "url": "https://github.com/FedorMilovanov/gb-is-my-strength/actions/runs/46348171149/job/141615307718",
+        "started": "2026-11-30T03:36:59Z"
+      },
+      {
+        "name": "Public surfaces — webkit touch/scroll",
+        "status": "completed",
+        "conclusion": "success",
+        "url": "https://github.com/FedorMilovanov/gb-is-my-strength/actions/runs/46348171319/job/141615307708",
+        "started": "2026-11-30T03:45:45Z"
+      },
+      {
+        "name": "registry-contracts",
+        "status": "completed",
+        "conclusion": "success",
+        "url": "https://github.com/FedorMilovanov/gb-is-my-strength/actions/runs/46348171319/job/141615307540",
+        "started": "2026-11-30T03:45:07Z"
+      },
+      {
+        "name": "actionlint offline / darwin-x64",
+        "status": "completed",
+        "conclusion": "success",
+        "url": "https://github.com/FedorMilovanov/gb-is-my-strength/actions/runs/46348171388/job/141615307510",
+        "started": "2026-11-30T03:37:07Z"
+      },
+      {
+        "name": "Bible App — chromium deep clicks",
+        "status": "completed",
+        "conclusion": "success",
+        "url": "https://github.com/FedorMilovanov/gb-is-my-strength/actions/runs/46348171285/job/141615307506",
+        "started": "2026-11-30T03:46:01Z"
+      },
+      {
+        "name": "Chromium WebKit Atlas focus lifecycle",
+        "status": "completed",
+        "conclusion": "success",
+        "url": "https://github.com/FedorMilovanov/gb-is-my-strength/actions/runs/46348171409/job/141615307485",
+        "started": "2026-11-30T03:42:29Z"
+      },
+      {
+        "name": "Public surfaces — chromium touch/scroll",
+        "status": "completed",
+        "conclusion": "success",
+        "url": "https://github.com/FedorMilovanov/gb-is-my-strength/actions/runs/46348171319/job/141615307454",
+        "started": "2026-11-30T03:43:35Z"
+      },
+      {
+        "name": "npm-audit",
+        "status": "completed",
+        "conclusion": "success",
+        "url": "https://github.com/FedorMilovanov/gb-is-my-strength/actions/runs/46348171362/job/141615307438",
+        "started": "2026-11-30T03:43:51Z"
+      },
+      {
+        "name": "exact-pins",
+        "status": "completed",
+        "conclusion": "success",
+        "url": "https://github.com/FedorMilovanov/gb-is-my-strength/actions/runs/46348171388/job/141615307434",
+        "started": "2026-11-30T03:38:09Z"
+      },
+      {
+        "name": "firefox",
+        "status": "completed",
+        "conclusion": "success",
+        "url": "https://github.com/FedorMilovanov/gb-is-my-strength/actions/runs/46348171273/job/141615307383",
+        "started": "2026-11-30T03:45:54Z"
+      },
+      {
+        "name": "Chromium WebKit Intro focus lifecycle",
+        "status": "completed",
+        "conclusion": "success",
+        "url": "https://github.com/FedorMilovanov/gb-is-my-strength/actions/runs/46348171404/job/141615307304",
+        "started": "2026-11-30T03:38:00Z"
+      },
+      {
+        "name": "public-surface-browser-matrix",
+        "status": "completed",
+        "conclusion": "success",
+        "url": "https://github.com/FedorMilovanov/gb-is-my-strength/actions/runs/46348171319/job/141615307241",
+        "started": "2026-11-30T03:40:42Z"
+      },
+      {
+        "name": "actionlint offline / linux-x64",
+        "status": "completed",
+        "conclusion": "success",
+        "url": "https://github.com/FedorMilovanov/gb-is-my-strength/actions/runs/46348171388/job/141615307236",
+        "started": "2026-11-30T03:37:43Z"
+      },
+      {
+        "name": "Chromium WebKit reader semantic projection",
+        "status": "completed",
+        "conclusion": "success",
+        "url": "https://github.com/FedorMilovanov/gb-is-my-strength/actions/runs/46348171304/job/141615307222",
+        "started": "2026-11-30T03:41:03Z"
+      },
+      {
+        "name": "Chromium WebKit status and reload action",
+        "status": "completed",
+        "conclusion": "success",
+        "url": "https://github.com/FedorMilovanov/gb-is-my-strength/actions/runs/46348171282/job/141615307182",
+        "started": "2026-11-30T03:37:34Z"
+      },
+      {
+        "name": "webkit",
+        "status": "completed",
+        "conclusion": "success",
+        "url": "https://github.com/FedorMilovanov/gb-is-my-strength/actions/runs/46348171273/job/141615307176",
+        "started": "2026-11-30T03:42:51Z"
+      },
+      {
+        "name": "Chromium WebKit cold bootstrap",
+        "status": "completed",
+        "conclusion": "success",
+        "url": "https://github.com/FedorMilovanov/gb-is-my-strength/actions/runs/46348171242/job/141615307139",
+        "started": "2026-11-30T03:39:36Z"
+      },
+      {
+        "name": "gitleaks",
+        "status": "completed",
+        "conclusion": "success",
+        "url": "https://github.com/FedorMilovanov/gb-is-my-strength/actions/runs/46348171266/job/141615307119",
+        "started": "2026-11-30T03:37:39Z"
+      },
+      {
+        "name": "metadata-ssot-closure",
+        "status": "completed",
+        "conclusion": "success",
+        "url": "https://github.com/FedorMilovanov/gb-is-my-strength/actions/runs/46348171329/job/141615307083",
+        "started": "2026-11-30T03:43:10Z"
+      },
+      {
+        "name": "Build and audit production-like candidate",
+        "status": "completed",
+        "conclusion": "success",
+        "url": "https://github.com/FedorMilovanov/gb-is-my-strength/actions/runs/46348171226/job/141615307061",
+        "started": "2026-11-30T03:39:09Z"
+      },
+      {
+        "name": "chromium",
+        "status": "completed",
+        "conclusion": "success",
+        "url": "https://github.com/FedorMilovanov/gb-is-my-strength/actions/runs/46348171273/job/141615306981",
+        "started": "2026-11-30T03:45:52Z"
+      },
+      {
+        "name": "native-source-contract",
+        "status": "completed",
+        "conclusion": "success",
+        "url": "https://github.com/FedorMilovanov/gb-is-my-strength/actions/runs/46348171344/job/141615306963",
+        "started": "2026-11-30T03:37:16Z"
+      },
+      {
+        "name": "Chromium WebKit reduced-motion contract",
+        "status": "completed",
+        "conclusion": "success",
+        "url": "https://github.com/FedorMilovanov/gb-is-my-strength/actions/runs/46348171264/job/141615306818",
+        "started": "2026-11-30T03:44:59Z"
+      },
+      {
+        "name": "Bible App — webkit deep clicks",
+        "status": "completed",
+        "conclusion": "success",
+        "url": "https://github.com/FedorMilovanov/gb-is-my-strength/actions/runs/46348171285/job/141615306805",
+        "started": "2026-11-30T03:37:04Z"
+      },
+      {
+        "name": "Hermenevtika Chromium WebKit chrome contract",
+        "status": "completed",
+        "conclusion": "success",
+        "url": "https://github.com/FedorMilovanov/gb-is-my-strength/actions/runs/46348171158/job/141615306791",
+        "started": "2026-11-30T03:41:06Z"
+      },
+      {
+        "name": "guard",
+        "status": "completed",
+        "conclusion": "failure",
+        "url": "https://github.com/FedorMilovanov/gb-is-my-strength/actions/runs/46348171227/job/141615306620",
+        "started": "2026-11-30T03:44:18Z"
+      },
+      {
+        "name": "Binary header + JSON-LD mutation contract",
+        "status": "completed",
+        "conclusion": "success",
+        "url": "https://github.com/FedorMilovanov/gb-is-my-strength/actions/runs/46348171063/job/141615306612",
+        "started": "2026-11-30T03:37:45Z"
+      },
+      {
+        "name": "Native owners + Chromium WebKit",
+        "status": "completed",
+        "conclusion": "success",
+        "url": "https://github.com/FedorMilovanov/gb-is-my-strength/actions/runs/46348171291/job/141615306496",
+        "started": "2026-11-30T03:38:58Z"
+      },
+      {
+        "name": "Validate source metadata without building dist",
+        "status": "completed",
+        "conclusion": "success",
+        "url": "https://github.com/FedorMilovanov/gb-is-my-strength/actions/runs/46348171149/job/141615306481",
+        "started": "2026-11-30T03:41:44Z"
+      },
+      {
+        "name": "production-like-contract",
+        "status": "completed",
+        "conclusion": "success",
+        "url": "https://github.com/FedorMilovanov/gb-is-my-strength/actions/runs/46348171253/job/141615306416",
+        "started": "2026-11-30T03:39:10Z"
+      },
+      {
+        "name": "Home Chromium WebKit contract",
+        "status": "completed",
+        "conclusion": "success",
+        "url": "https://github.com/FedorMilovanov/gb-is-my-strength/actions/runs/46348171158/job/141615306222",
+        "started": "2026-11-30T03:38:36Z"
+      },
+      {
+        "name": "built-index-contract",
+        "status": "completed",
+        "conclusion": "success",
+        "url": "https://github.com/FedorMilovanov/gb-is-my-strength/actions/runs/46348171153/job/141615306200",
+        "started": "2026-11-30T03:39:53Z"
+      }
+    ],
+    "checks_error": null
+  },
+  {
+    "number": 2409,
+    "title": "docs(research): publishing and Scripture QA — waves 4–18 complete",
+    "draft": false,
+    "head": "55ffbca04f70180c0c3b60a654ebbeea885548bb",
+    "base": "3f8f9d9d091c2ecb4b19b3f9bef77004a14c74bb",
+    "ahead": 48,
+    "behind": 59,
+    "compare_error": null,
+    "total": 4,
+    "checks": [
+      {
+        "name": "Canonical headline autofix",
+        "status": "completed",
+        "conclusion": "skipped",
+        "url": "https://github.com/FedorMilovanov/gb-is-my-strength/actions/runs/46797607424/job/143175471922",
+        "started": "2026-12-02T02:46:40Z"
+      },
+      {
+        "name": "gitleaks",
+        "status": "completed",
+        "conclusion": "success",
+        "url": "https://github.com/FedorMilovanov/gb-is-my-strength/actions/runs/46797607526/job/143175470336",
+        "started": "2026-12-02T02:48:05Z"
+      },
+      {
+        "name": "guard",
+        "status": "completed",
+        "conclusion": "success",
+        "url": "https://github.com/FedorMilovanov/gb-is-my-strength/actions/runs/46797607533/job/143175470216",
+        "started": "2026-12-02T02:48:00Z"
+      },
+      {
+        "name": "Validate source metadata without building dist",
+        "status": "completed",
+        "conclusion": "success",
+        "url": "https://github.com/FedorMilovanov/gb-is-my-strength/actions/runs/46797607424/job/143175470047",
+        "started": "2026-12-02T02:48:30Z"
+      }
+    ],
+    "checks_error": null
+  },
+  {
+    "number": 2419,
+    "title": "Evidence provenance: menu browser reports label synthetic merge SHA instead of checked-out source",
+    "draft": true,
+    "head": "f5b36ef5b40a1bf589fa67cb657a38618eb73d8b",
+    "base": "3f8f9d9d091c2ecb4b19b3f9bef77004a14c74bb",
+    "ahead": 2,
+    "behind": 1,
+    "compare_error": null,
+    "total": 16,
+    "checks": [
+      {
+        "name": "interactive-audit",
+        "status": "completed",
+        "conclusion": "success",
+        "url": "https://github.com/FedorMilovanov/gb-is-my-strength/actions/runs/47551622717/job/145778472066",
+        "started": "2026-12-05T18:58:43Z"
+      },
+      {
+        "name": "Canonical headline autofix",
+        "status": "completed",
+        "conclusion": "skipped",
+        "url": "https://github.com/FedorMilovanov/gb-is-my-strength/actions/runs/47551622699/job/145772389875",
+        "started": "2026-12-05T18:05:32Z"
+      },
+      {
+        "name": "exact-pins",
+        "status": "completed",
+        "conclusion": "success",
+        "url": "https://github.com/FedorMilovanov/gb-is-my-strength/actions/runs/47551622677/job/145772388422",
+        "started": "2026-12-05T18:36:47Z"
+      },
+      {
+        "name": "actionlint offline / linux-x64",
+        "status": "completed",
+        "conclusion": "success",
+        "url": "https://github.com/FedorMilovanov/gb-is-my-strength/actions/runs/47551622677/job/145772388393",
+        "started": "2026-12-05T18:31:11Z"
+      },
+      {
+        "name": "Home Chromium WebKit contract",
+        "status": "completed",
+        "conclusion": "success",
+        "url": "https://github.com/FedorMilovanov/gb-is-my-strength/actions/runs/47551622717/job/145772388373",
+        "started": "2026-12-05T18:17:55Z"
+      },
+      {
+        "name": "Chromium + WebKit full-site menu contract",
+        "status": "completed",
+        "conclusion": "success",
+        "url": "https://github.com/FedorMilovanov/gb-is-my-strength/actions/runs/47551622690/job/145772388333",
+        "started": "2026-12-05T18:19:31Z"
+      },
+      {
+        "name": "Validate source metadata without building dist",
+        "status": "completed",
+        "conclusion": "success",
+        "url": "https://github.com/FedorMilovanov/gb-is-my-strength/actions/runs/47551622699/job/145772388308",
+        "started": "2026-12-05T18:49:01Z"
+      },
+      {
+        "name": "actionlint offline / win32-x64",
+        "status": "completed",
+        "conclusion": "success",
+        "url": "https://github.com/FedorMilovanov/gb-is-my-strength/actions/runs/47551622677/job/145772388261",
+        "started": "2026-12-05T18:07:59Z"
+      },
+      {
+        "name": "gitleaks",
+        "status": "completed",
+        "conclusion": "success",
+        "url": "https://github.com/FedorMilovanov/gb-is-my-strength/actions/runs/47551622694/job/145772388205",
+        "started": "2026-12-05T18:20:51Z"
+      },
+      {
+        "name": "guard",
+        "status": "completed",
+        "conclusion": "success",
+        "url": "https://github.com/FedorMilovanov/gb-is-my-strength/actions/runs/47551622685/job/145772388188",
+        "started": "2026-12-05T18:11:50Z"
+      },
+      {
+        "name": "actionlint offline / darwin-x64",
+        "status": "completed",
+        "conclusion": "success",
+        "url": "https://github.com/FedorMilovanov/gb-is-my-strength/actions/runs/47551622677/job/145772388093",
+        "started": "2026-12-05T18:10:03Z"
+      },
+      {
+        "name": "metadata-ssot-closure",
+        "status": "completed",
+        "conclusion": "success",
+        "url": "https://github.com/FedorMilovanov/gb-is-my-strength/actions/runs/47551622719/job/145772388031",
+        "started": "2026-12-05T18:08:46Z"
+      },
+      {
+        "name": "Hermenevtika Chromium WebKit chrome contract",
+        "status": "completed",
+        "conclusion": "success",
+        "url": "https://github.com/FedorMilovanov/gb-is-my-strength/actions/runs/47551622717/job/145772388001",
+        "started": "2026-12-05T18:17:34Z"
+      },
+      {
+        "name": "Chromium + Firefox + WebKit Reader controls and real-asset contracts",
+        "status": "completed",
+        "conclusion": "failure",
+        "url": "https://github.com/FedorMilovanov/gb-is-my-strength/actions/runs/47551622672/job/145772387796",
+        "started": "2026-12-05T18:34:30Z"
+      },
+      {
+        "name": "Build and audit production-like candidate",
+        "status": "completed",
+        "conclusion": "success",
+        "url": "https://github.com/FedorMilovanov/gb-is-my-strength/actions/runs/47551622669/job/145772387724",
+        "started": "2026-12-05T18:27:02Z"
+      },
+      {
+        "name": "production-like-contract",
+        "status": "completed",
+        "conclusion": "success",
+        "url": "https://github.com/FedorMilovanov/gb-is-my-strength/actions/runs/47551622666/job/145772387672",
+        "started": "2026-12-05T18:09:51Z"
+      }
+    ],
+    "checks_error": null
+  },
+  {
+    "number": 2443,
+    "title": "fix(genealogy): make nations research importer portable",
+    "draft": false,
+    "head": "6e20891f0d4b78bc4585eee5ce8bd14fd8c7d9de",
+    "base": "3f8f9d9d091c2ecb4b19b3f9bef77004a14c74bb",
+    "ahead": 3,
+    "behind": 6,
+    "compare_error": null,
+    "total": 16,
+    "checks": [
+      {
+        "name": "interactive-audit",
+        "status": "completed",
+        "conclusion": "success",
+        "url": "https://github.com/FedorMilovanov/gb-is-my-strength/actions/runs/47493727460/job/145601632198",
+        "started": "2026-12-05T08:25:19Z"
+      },
+      {
+        "name": "Build and audit production-like candidate",
+        "status": "completed",
+        "conclusion": "success",
+        "url": "https://github.com/FedorMilovanov/gb-is-my-strength/actions/runs/47493727454/job/145592079033",
+        "started": "2026-12-05T08:08:45Z"
+      },
+      {
+        "name": "guard",
+        "status": "completed",
+        "conclusion": "failure",
+        "url": "https://github.com/FedorMilovanov/gb-is-my-strength/actions/runs/47493727668/job/145592032552",
+        "started": "2026-12-05T08:12:34Z"
+      },
+      {
+        "name": "Hermenevtika Chromium WebKit chrome contract",
+        "status": "completed",
+        "conclusion": "success",
+        "url": "https://github.com/FedorMilovanov/gb-is-my-strength/actions/runs/47493727460/job/145592011274",
+        "started": "2026-12-05T08:23:37Z"
+      },
+      {
+        "name": "Home Chromium WebKit contract",
+        "status": "completed",
+        "conclusion": "success",
+        "url": "https://github.com/FedorMilovanov/gb-is-my-strength/actions/runs/47493727460/job/145592011018",
+        "started": "2026-12-05T07:49:34Z"
+      },
+      {
+        "name": "gitleaks",
+        "status": "completed",
+        "conclusion": "success",
+        "url": "https://github.com/FedorMilovanov/gb-is-my-strength/actions/runs/47493727450/job/145592010241",
+        "started": "2026-12-05T07:50:40Z"
+      },
+      {
+        "name": "pixel-diff",
+        "status": "completed",
+        "conclusion": "success",
+        "url": "https://github.com/FedorMilovanov/gb-is-my-strength/actions/runs/47493727426/job/145592010192",
+        "started": "2026-12-05T07:49:00Z"
+      },
+      {
+        "name": "Canonical headline autofix",
+        "status": "completed",
+        "conclusion": "skipped",
+        "url": "https://github.com/FedorMilovanov/gb-is-my-strength/actions/runs/47493727482/job/145592010183",
+        "started": "2026-12-05T07:22:34Z"
+      },
+      {
+        "name": "metadata-ssot-closure",
+        "status": "completed",
+        "conclusion": "success",
+        "url": "https://github.com/FedorMilovanov/gb-is-my-strength/actions/runs/47493727712/job/145592009403",
+        "started": "2026-12-05T08:09:18Z"
+      },
+      {
+        "name": "Regenerate pinned v2 corpus",
+        "status": "completed",
+        "conclusion": "success",
+        "url": "https://github.com/FedorMilovanov/gb-is-my-strength/actions/runs/47493727525/job/145592008750",
+        "started": "2026-12-05T08:49:51Z"
+      },
+      {
+        "name": "Matcher and publication guard",
+        "status": "completed",
+        "conclusion": "success",
+        "url": "https://github.com/FedorMilovanov/gb-is-my-strength/actions/runs/47493727525/job/145592008443",
+        "started": "2026-12-05T08:05:37Z"
+      },
+      {
+        "name": "Validate source metadata without building dist",
+        "status": "completed",
+        "conclusion": "success",
+        "url": "https://github.com/FedorMilovanov/gb-is-my-strength/actions/runs/47493727482/job/145592008405",
+        "started": "2026-12-05T07:59:41Z"
+      },
+      {
+        "name": "production-like-contract",
+        "status": "completed",
+        "conclusion": "success",
+        "url": "https://github.com/FedorMilovanov/gb-is-my-strength/actions/runs/47493727415/job/145592007990",
+        "started": "2026-12-05T07:59:41Z"
+      },
+      {
+        "name": "Search combobox, modal and touch contract",
+        "status": "completed",
+        "conclusion": "success",
+        "url": "https://github.com/FedorMilovanov/gb-is-my-strength/actions/runs/47493727444/job/145592007801",
+        "started": "2026-12-05T07:51:44Z"
+      },
+      {
+        "name": "Build and audit curated projection",
+        "status": "completed",
+        "conclusion": "success",
+        "url": "https://github.com/FedorMilovanov/gb-is-my-strength/actions/runs/47493727408/job/145592007767",
+        "started": "2026-12-05T07:50:01Z"
+      },
+      {
+        "name": "guard",
+        "status": "completed",
+        "conclusion": "success",
+        "url": "https://github.com/FedorMilovanov/gb-is-my-strength/actions/runs/47493722804/job/145591993546",
+        "started": "2026-12-05T07:58:42Z"
+      }
+    ],
+    "checks_error": null
+  },
+  {
+    "number": 2444,
+    "title": "fix(genealogy): reject ambiguous etymology person matches",
+    "draft": false,
+    "head": "a464f0f46eecb0155995e9e778e4ec3f94b7804f",
+    "base": "3f8f9d9d091c2ecb4b19b3f9bef77004a14c74bb",
+    "ahead": 2,
+    "behind": 4,
+    "compare_error": null,
+    "total": 11,
+    "checks": [
+      {
+        "name": "Canonical headline autofix",
+        "status": "completed",
+        "conclusion": "skipped",
+        "url": "https://github.com/FedorMilovanov/gb-is-my-strength/actions/runs/47493994032/job/145592840613",
+        "started": "2026-12-05T07:25:39Z"
+      },
+      {
+        "name": "Regenerate pinned v2 corpus",
+        "status": "completed",
+        "conclusion": "success",
+        "url": "https://github.com/FedorMilovanov/gb-is-my-strength/actions/runs/47493994001/job/145592839104",
+        "started": "2026-12-05T09:07:47Z"
+      },
+      {
+        "name": "Build and audit production-like candidate",
+        "status": "completed",
+        "conclusion": "success",
+        "url": "https://github.com/FedorMilovanov/gb-is-my-strength/actions/runs/47493994009/job/145592838895",
+        "started": "2026-12-05T08:13:06Z"
+      },
+      {
+        "name": "guard",
+        "status": "completed",
+        "conclusion": "failure",
+        "url": "https://github.com/FedorMilovanov/gb-is-my-strength/actions/runs/47493994024/job/145592838875",
+        "started": "2026-12-05T08:21:53Z"
+      },
+      {
+        "name": "production-like-contract",
+        "status": "completed",
+        "conclusion": "success",
+        "url": "https://github.com/FedorMilovanov/gb-is-my-strength/actions/runs/47493994002/job/145592838866",
+        "started": "2026-12-05T08:12:53Z"
+      },
+      {
+        "name": "metadata-ssot-closure",
+        "status": "completed",
+        "conclusion": "success",
+        "url": "https://github.com/FedorMilovanov/gb-is-my-strength/actions/runs/47493994008/job/145592838825",
+        "started": "2026-12-05T08:06:35Z"
+      },
+      {
+        "name": "Matcher and publication guard",
+        "status": "completed",
+        "conclusion": "success",
+        "url": "https://github.com/FedorMilovanov/gb-is-my-strength/actions/runs/47493994001/job/145592838820",
+        "started": "2026-12-05T08:55:50Z"
+      },
+      {
+        "name": "gitleaks",
+        "status": "completed",
+        "conclusion": "success",
+        "url": "https://github.com/FedorMilovanov/gb-is-my-strength/actions/runs/47493994012/job/145592838777",
+        "started": "2026-12-05T08:13:29Z"
+      },
+      {
+        "name": "Validate source metadata without building dist",
+        "status": "completed",
+        "conclusion": "success",
+        "url": "https://github.com/FedorMilovanov/gb-is-my-strength/actions/runs/47493994032/job/145592838748",
+        "started": "2026-12-05T08:36:24Z"
+      },
+      {
+        "name": "Build and audit curated projection",
+        "status": "completed",
+        "conclusion": "success",
+        "url": "https://github.com/FedorMilovanov/gb-is-my-strength/actions/runs/47493994006/job/145592838538",
+        "started": "2026-12-05T08:22:40Z"
+      },
+      {
+        "name": "guard",
+        "status": "completed",
+        "conclusion": "success",
+        "url": "https://github.com/FedorMilovanov/gb-is-my-strength/actions/runs/47493989864/job/145592826807",
+        "started": "2026-12-05T08:07:03Z"
+      }
+    ],
+    "checks_error": null
+  },
+  {
+    "number": 2445,
+    "title": "fix(atlas): correct Abraham chronology, Ur confidence and biblical route claims",
+    "draft": true,
+    "head": "ceb11aff8dc929cc2943c23d8323862de0b4cd71",
+    "base": "3f8f9d9d091c2ecb4b19b3f9bef77004a14c74bb",
+    "ahead": 4,
+    "behind": 6,
+    "compare_error": null,
+    "total": 0,
+    "checks": [],
+    "checks_error": null
+  },
+  {
+    "number": 2446,
+    "title": "docs(atlas): make existing entrypoint a living development plan",
+    "draft": false,
+    "head": "15694da6795793a4d3cc3681e685fccc509d7a51",
+    "base": "3f8f9d9d091c2ecb4b19b3f9bef77004a14c74bb",
+    "ahead": 2,
+    "behind": 6,
+    "compare_error": null,
+    "total": 6,
+    "checks": [
+      {
+        "name": "Canonical headline autofix",
+        "status": "completed",
+        "conclusion": "skipped",
+        "url": "https://github.com/FedorMilovanov/gb-is-my-strength/actions/runs/47485535915/job/145566189731",
+        "started": "2026-12-05T05:46:34Z"
+      },
+      {
+        "name": "guard",
+        "status": "completed",
+        "conclusion": "success",
+        "url": "https://github.com/FedorMilovanov/gb-is-my-strength/actions/runs/47485535884/job/145566188687",
+        "started": "2026-12-05T05:46:35Z"
+      },
+      {
+        "name": "validate",
+        "status": "completed",
+        "conclusion": "success",
+        "url": "https://github.com/FedorMilovanov/gb-is-my-strength/actions/runs/47485535962/job/145566188564",
+        "started": "2026-12-05T05:46:35Z"
+      },
+      {
+        "name": "Validate source metadata without building dist",
+        "status": "completed",
+        "conclusion": "success",
+        "url": "https://github.com/FedorMilovanov/gb-is-my-strength/actions/runs/47485535915/job/145566188423",
+        "started": "2026-12-05T05:46:35Z"
+      },
+      {
+        "name": "gitleaks",
+        "status": "completed",
+        "conclusion": "success",
+        "url": "https://github.com/FedorMilovanov/gb-is-my-strength/actions/runs/47485535828/job/145566188123",
+        "started": "2026-12-05T05:46:35Z"
+      },
+      {
+        "name": "guard",
+        "status": "completed",
+        "conclusion": "success",
+        "url": "https://github.com/FedorMilovanov/gb-is-my-strength/actions/runs/47485530714/job/145566172643",
+        "started": "2026-12-05T05:46:31Z"
+      }
+    ],
+    "checks_error": null
+  },
+  {
+    "number": 2447,
+    "title": "feat(genealogy): materialize reviewed maternal family links",
+    "draft": true,
+    "head": "d967aeb45113b73d459c226d9a58f8700138e128",
+    "base": "3f8f9d9d091c2ecb4b19b3f9bef77004a14c74bb",
+    "ahead": 3,
+    "behind": 4,
+    "compare_error": null,
+    "total": 22,
+    "checks": [
+      {
+        "name": "interactive-audit",
+        "status": "completed",
+        "conclusion": "success",
+        "url": "https://github.com/FedorMilovanov/gb-is-my-strength/actions/runs/47492629513/job/145601009014",
+        "started": "2026-12-05T08:38:48Z"
+      },
+      {
+        "name": "Placement and asset autofix",
+        "status": "completed",
+        "conclusion": "skipped",
+        "url": "https://github.com/FedorMilovanov/gb-is-my-strength/actions/runs/47492629416/job/145588612291",
+        "started": "2026-12-05T07:09:57Z"
+      },
+      {
+        "name": "guard",
+        "status": "completed",
+        "conclusion": "success",
+        "url": "https://github.com/FedorMilovanov/gb-is-my-strength/actions/runs/47492630169/job/145588611191",
+        "started": "2026-12-05T07:25:12Z"
+      },
+      {
+        "name": "Source contract",
+        "status": "completed",
+        "conclusion": "success",
+        "url": "https://github.com/FedorMilovanov/gb-is-my-strength/actions/runs/47492629416/job/145588611167",
+        "started": "2026-12-05T07:49:17Z"
+      },
+      {
+        "name": "Browser contract",
+        "status": "completed",
+        "conclusion": "success",
+        "url": "https://github.com/FedorMilovanov/gb-is-my-strength/actions/runs/47492629416/job/145588610911",
+        "started": "2026-12-05T07:29:14Z"
+      },
+      {
+        "name": "Canonical headline autofix",
+        "status": "completed",
+        "conclusion": "skipped",
+        "url": "https://github.com/FedorMilovanov/gb-is-my-strength/actions/runs/47492629445/job/145588609701",
+        "started": "2026-12-05T07:09:56Z"
+      },
+      {
+        "name": "Scripture occurrence index autofix",
+        "status": "completed",
+        "conclusion": "skipped",
+        "url": "https://github.com/FedorMilovanov/gb-is-my-strength/actions/runs/47492629368/job/145588609560",
+        "started": "2026-12-05T07:09:56Z"
+      },
+      {
+        "name": "Home Chromium WebKit contract",
+        "status": "completed",
+        "conclusion": "success",
+        "url": "https://github.com/FedorMilovanov/gb-is-my-strength/actions/runs/47492629513/job/145588609007",
+        "started": "2026-12-05T07:49:52Z"
+      },
+      {
+        "name": "Hermenevtika Chromium WebKit chrome contract",
+        "status": "completed",
+        "conclusion": "success",
+        "url": "https://github.com/FedorMilovanov/gb-is-my-strength/actions/runs/47492629513/job/145588608870",
+        "started": "2026-12-05T07:39:10Z"
+      },
+      {
+        "name": "Build and audit production-like candidate",
+        "status": "completed",
+        "conclusion": "failure",
+        "url": "https://github.com/FedorMilovanov/gb-is-my-strength/actions/runs/47492629539/job/145588608754",
+        "started": "2026-12-05T07:59:59Z"
+      },
+      {
+        "name": "contract",
+        "status": "completed",
+        "conclusion": "success",
+        "url": "https://github.com/FedorMilovanov/gb-is-my-strength/actions/runs/47492629498/job/145588608705",
+        "started": "2026-12-05T08:01:03Z"
+      },
+      {
+        "name": "native-source-contract",
+        "status": "completed",
+        "conclusion": "success",
+        "url": "https://github.com/FedorMilovanov/gb-is-my-strength/actions/runs/47492629435/job/145588608603",
+        "started": "2026-12-05T07:59:27Z"
+      },
+      {
+        "name": "Validate source metadata without building dist",
+        "status": "completed",
+        "conclusion": "success",
+        "url": "https://github.com/FedorMilovanov/gb-is-my-strength/actions/runs/47492629445/job/145588608531",
+        "started": "2026-12-05T08:01:40Z"
+      },
+      {
+        "name": "a4-paper",
+        "status": "completed",
+        "conclusion": "success",
+        "url": "https://github.com/FedorMilovanov/gb-is-my-strength/actions/runs/47492629412/job/145588608434",
+        "started": "2026-12-05T07:29:31Z"
+      },
+      {
+        "name": "metadata-ssot-closure",
+        "status": "completed",
+        "conclusion": "success",
+        "url": "https://github.com/FedorMilovanov/gb-is-my-strength/actions/runs/47492629386/job/145588608382",
+        "started": "2026-12-05T08:05:57Z"
+      },
+      {
+        "name": "pixel-diff",
+        "status": "completed",
+        "conclusion": "success",
+        "url": "https://github.com/FedorMilovanov/gb-is-my-strength/actions/runs/47492629411/job/145588608330",
+        "started": "2026-12-05T07:26:20Z"
+      },
+      {
+        "name": "gitleaks",
+        "status": "completed",
+        "conclusion": "success",
+        "url": "https://github.com/FedorMilovanov/gb-is-my-strength/actions/runs/47492629382/job/145588608232",
+        "started": "2026-12-05T07:25:29Z"
+      },
+      {
+        "name": "Deterministic source index and dist witness",
+        "status": "completed",
+        "conclusion": "success",
+        "url": "https://github.com/FedorMilovanov/gb-is-my-strength/actions/runs/47492629368/job/145588608171",
+        "started": "2026-12-05T07:35:51Z"
+      },
+      {
+        "name": "validate",
+        "status": "completed",
+        "conclusion": "success",
+        "url": "https://github.com/FedorMilovanov/gb-is-my-strength/actions/runs/47492629469/job/145588608125",
+        "started": "2026-12-05T08:05:37Z"
+      },
+      {
+        "name": "production-like-contract",
+        "status": "completed",
+        "conclusion": "success",
+        "url": "https://github.com/FedorMilovanov/gb-is-my-strength/actions/runs/47492629357/job/145588608109",
+        "started": "2026-12-05T08:36:28Z"
+      },
+      {
+        "name": "Build and audit curated projection",
+        "status": "completed",
+        "conclusion": "success",
+        "url": "https://github.com/FedorMilovanov/gb-is-my-strength/actions/runs/47492629427/job/145588608011",
+        "started": "2026-12-05T08:06:16Z"
+      },
+      {
+        "name": "guard",
+        "status": "completed",
+        "conclusion": "success",
+        "url": "https://github.com/FedorMilovanov/gb-is-my-strength/actions/runs/47492624440/job/145588591935",
+        "started": "2026-12-05T08:22:11Z"
+      }
+    ],
+    "checks_error": null
+  },
+  {
+    "number": 2448,
+    "title": "refactor(atlas): centralize coordinate family and honest scale resolution",
+    "draft": true,
+    "head": "71b2d960af272ab857bd8b0807d5407add1be044",
+    "base": "3f8f9d9d091c2ecb4b19b3f9bef77004a14c74bb",
+    "ahead": 4,
+    "behind": 5,
+    "compare_error": null,
+    "total": 10,
+    "checks": [
+      {
+        "name": "guard",
+        "status": "completed",
+        "conclusion": "success",
+        "url": "https://github.com/FedorMilovanov/gb-is-my-strength/actions/runs/47494006072/job/145826479499",
+        "started": "2026-12-05T21:19:25Z"
+      },
+      {
+        "name": "guard",
+        "status": "completed",
+        "conclusion": "success",
+        "url": "https://github.com/FedorMilovanov/gb-is-my-strength/actions/runs/47494031956/job/145592963690",
+        "started": "2026-12-05T07:57:13Z"
+      },
+      {
+        "name": "metadata-ssot-closure",
+        "status": "completed",
+        "conclusion": "success",
+        "url": "https://github.com/FedorMilovanov/gb-is-my-strength/actions/runs/47494006101/job/145592942489",
+        "started": "2026-12-05T08:04:09Z"
+      },
+      {
+        "name": "production-like-contract",
+        "status": "completed",
+        "conclusion": "success",
+        "url": "https://github.com/FedorMilovanov/gb-is-my-strength/actions/runs/47494006102/job/145592880146",
+        "started": "2026-12-05T08:21:17Z"
+      },
+      {
+        "name": "Build and audit production-like candidate",
+        "status": "completed",
+        "conclusion": "success",
+        "url": "https://github.com/FedorMilovanov/gb-is-my-strength/actions/runs/47494006100/job/145592880092",
+        "started": "2026-12-05T08:10:22Z"
+      },
+      {
+        "name": "pixel-diff",
+        "status": "completed",
+        "conclusion": "success",
+        "url": "https://github.com/FedorMilovanov/gb-is-my-strength/actions/runs/47494006079/job/145592879660",
+        "started": "2026-12-05T08:10:30Z"
+      },
+      {
+        "name": "Canonical headline autofix",
+        "status": "completed",
+        "conclusion": "skipped",
+        "url": "https://github.com/FedorMilovanov/gb-is-my-strength/actions/runs/47494006104/job/145592878958",
+        "started": "2026-12-05T07:25:48Z"
+      },
+      {
+        "name": "gitleaks",
+        "status": "completed",
+        "conclusion": "success",
+        "url": "https://github.com/FedorMilovanov/gb-is-my-strength/actions/runs/47494006178/job/145592877648",
+        "started": "2026-12-05T08:08:25Z"
+      },
+      {
+        "name": "Validate source metadata without building dist",
+        "status": "completed",
+        "conclusion": "success",
+        "url": "https://github.com/FedorMilovanov/gb-is-my-strength/actions/runs/47494006104/job/145592877478",
+        "started": "2026-12-05T08:25:36Z"
+      },
+      {
+        "name": "guard",
+        "status": "completed",
+        "conclusion": "success",
+        "url": "https://github.com/FedorMilovanov/gb-is-my-strength/actions/runs/47494002431/job/145592865543",
+        "started": "2026-12-05T07:57:46Z"
+      }
+    ],
+    "checks_error": null
+  },
+  {
+    "number": 2450,
+    "title": "G01: correct source kinship and qualify direct family evidence",
+    "draft": true,
+    "head": "430e55722193e1c7364521f9f554df9a1a338342",
+    "base": "3f8f9d9d091c2ecb4b19b3f9bef77004a14c74bb",
+    "ahead": 5,
+    "behind": 2,
+    "compare_error": null,
+    "total": 19,
+    "checks": [
+      {
+        "name": "interactive-audit",
+        "status": "completed",
+        "conclusion": "success",
+        "url": "https://github.com/FedorMilovanov/gb-is-my-strength/actions/runs/47548435457/job/145767865164",
+        "started": "2026-12-05T17:51:13Z"
+      },
+      {
+        "name": "Build and audit production-like candidate",
+        "status": "completed",
+        "conclusion": "success",
+        "url": "https://github.com/FedorMilovanov/gb-is-my-strength/actions/runs/47548435389/job/145762393606",
+        "started": "2026-12-05T17:42:45Z"
+      },
+      {
+        "name": "Home Chromium WebKit contract",
+        "status": "completed",
+        "conclusion": "success",
+        "url": "https://github.com/FedorMilovanov/gb-is-my-strength/actions/runs/47548435457/job/145762383850",
+        "started": "2026-12-05T17:42:31Z"
+      },
+      {
+        "name": "Hermenevtika Chromium WebKit chrome contract",
+        "status": "completed",
+        "conclusion": "success",
+        "url": "https://github.com/FedorMilovanov/gb-is-my-strength/actions/runs/47548435457/job/145762383561",
+        "started": "2026-12-05T17:36:45Z"
+      },
+      {
+        "name": "guard",
+        "status": "completed",
+        "conclusion": "failure",
+        "url": "https://github.com/FedorMilovanov/gb-is-my-strength/actions/runs/47548435413/job/145762307399",
+        "started": "2026-12-05T17:36:52Z"
+      },
+      {
+        "name": "production-like-contract",
+        "status": "completed",
+        "conclusion": "success",
+        "url": "https://github.com/FedorMilovanov/gb-is-my-strength/actions/runs/47548435405/job/145762305221",
+        "started": "2026-12-05T17:44:13Z"
+      },
+      {
+        "name": "Canonical headline autofix",
+        "status": "completed",
+        "conclusion": "skipped",
+        "url": "https://github.com/FedorMilovanov/gb-is-my-strength/actions/runs/47548435440/job/145762304129",
+        "started": "2026-12-05T17:32:30Z"
+      },
+      {
+        "name": "Regenerate pinned v2 corpus",
+        "status": "completed",
+        "conclusion": "success",
+        "url": "https://github.com/FedorMilovanov/gb-is-my-strength/actions/runs/47548435492/job/145762303076",
+        "started": "2026-12-05T17:52:33Z"
+      },
+      {
+        "name": "Matcher and publication guard",
+        "status": "completed",
+        "conclusion": "success",
+        "url": "https://github.com/FedorMilovanov/gb-is-my-strength/actions/runs/47548435492/job/145762302767",
+        "started": "2026-12-05T17:50:47Z"
+      },
+      {
+        "name": "metadata-ssot-closure",
+        "status": "completed",
+        "conclusion": "success",
+        "url": "https://github.com/FedorMilovanov/gb-is-my-strength/actions/runs/47548435418/job/145762302614",
+        "started": "2026-12-05T17:48:58Z"
+      },
+      {
+        "name": "pixel-diff",
+        "status": "completed",
+        "conclusion": "success",
+        "url": "https://github.com/FedorMilovanov/gb-is-my-strength/actions/runs/47548435435/job/145762302572",
+        "started": "2026-12-05T17:48:13Z"
+      },
+      {
+        "name": "validate",
+        "status": "completed",
+        "conclusion": "success",
+        "url": "https://github.com/FedorMilovanov/gb-is-my-strength/actions/runs/47548435441/job/145762302536",
+        "started": "2026-12-05T17:34:45Z"
+      },
+      {
+        "name": "Build deterministic read-only relation review queue",
+        "status": "completed",
+        "conclusion": "success",
+        "url": "https://github.com/FedorMilovanov/gb-is-my-strength/actions/runs/47548435476/job/145762302482",
+        "started": "2026-12-05T17:41:48Z"
+      },
+      {
+        "name": "Validate source metadata without building dist",
+        "status": "completed",
+        "conclusion": "success",
+        "url": "https://github.com/FedorMilovanov/gb-is-my-strength/actions/runs/47548435440/job/145762302359",
+        "started": "2026-12-05T17:42:08Z"
+      },
+      {
+        "name": "gitleaks",
+        "status": "completed",
+        "conclusion": "success",
+        "url": "https://github.com/FedorMilovanov/gb-is-my-strength/actions/runs/47548435391/job/145762302313",
+        "started": "2026-12-05T17:32:48Z"
+      },
+      {
+        "name": "Build deterministic read-only review queue",
+        "status": "completed",
+        "conclusion": "success",
+        "url": "https://github.com/FedorMilovanov/gb-is-my-strength/actions/runs/47548435439/job/145762302285",
+        "started": "2026-12-05T17:56:20Z"
+      },
+      {
+        "name": "Build and audit curated projection",
+        "status": "completed",
+        "conclusion": "success",
+        "url": "https://github.com/FedorMilovanov/gb-is-my-strength/actions/runs/47548435401/job/145762302018",
+        "started": "2026-12-05T17:37:17Z"
+      },
+      {
+        "name": "guard",
+        "status": "completed",
+        "conclusion": "cancelled",
+        "url": "https://github.com/FedorMilovanov/gb-is-my-strength/actions/runs/47548434931/job/145762300989",
+        "started": "2026-12-05T17:32:29Z"
+      },
+      {
+        "name": "guard",
+        "status": "completed",
+        "conclusion": "success",
+        "url": "https://github.com/FedorMilovanov/gb-is-my-strength/actions/runs/47548430143/job/145762288915",
+        "started": "2026-12-05T17:52:35Z"
+      }
+    ],
+    "checks_error": null
+  },
+  {
+    "number": 2451,
+    "title": "fix(metadata): align static FAQ answers across authored routes",
+    "draft": true,
+    "head": "2d797b7bd4606876d2ec33acfbf99de877071d2f",
+    "base": "3f8f9d9d091c2ecb4b19b3f9bef77004a14c74bb",
+    "ahead": 12,
+    "behind": 0,
+    "compare_error": null,
+    "total": 57,
+    "checks": [
+      {
+        "name": "interactive-audit",
+        "status": "completed",
+        "conclusion": "success",
+        "url": "https://github.com/FedorMilovanov/gb-is-my-strength/actions/runs/47576442241/job/145854272884",
+        "started": "2026-12-05T22:41:27Z"
+      },
+      {
+        "name": "Native owners + Chromium WebKit",
+        "status": "completed",
+        "conclusion": "success",
+        "url": "https://github.com/FedorMilovanov/gb-is-my-strength/actions/runs/47576442366/job/145852403644",
+        "started": "2026-12-05T22:29:35Z"
+      },
+      {
+        "name": "Search manifest, RSS and sitemap autofix",
+        "status": "completed",
+        "conclusion": "skipped",
+        "url": "https://github.com/FedorMilovanov/gb-is-my-strength/actions/runs/47576442396/job/145850804110",
+        "started": "2026-12-05T22:21:58Z"
+      },
+      {
+        "name": "Manifest and RSS/sitemap normalizer contract",
+        "status": "completed",
+        "conclusion": "success",
+        "url": "https://github.com/FedorMilovanov/gb-is-my-strength/actions/runs/47576442396/job/145850803488",
+        "started": "2026-12-05T22:47:57Z"
+      },
+      {
+        "name": "Pagefind scripture, noindex and RSS/sitemap contract",
+        "status": "completed",
+        "conclusion": "success",
+        "url": "https://github.com/FedorMilovanov/gb-is-my-strength/actions/runs/47576442396/job/145850803202",
+        "started": "2026-12-05T22:43:47Z"
+      },
+      {
+        "name": "native-source-contract",
+        "status": "completed",
+        "conclusion": "success",
+        "url": "https://github.com/FedorMilovanov/gb-is-my-strength/actions/runs/47576442297/job/145850803061",
+        "started": "2026-12-05T22:28:14Z"
+      },
+      {
+        "name": "Chromium + Firefox + WebKit Reader controls and real-asset contracts",
+        "status": "completed",
+        "conclusion": "failure",
+        "url": "https://github.com/FedorMilovanov/gb-is-my-strength/actions/runs/47576442279/job/145850801547",
+        "started": "2026-12-05T22:24:00Z"
+      },
+      {
+        "name": "a4-paper",
+        "status": "completed",
+        "conclusion": "success",
+        "url": "https://github.com/FedorMilovanov/gb-is-my-strength/actions/runs/47576442257/job/145850793726",
+        "started": "2026-12-05T22:27:12Z"
+      },
+      {
+        "name": "contract",
+        "status": "completed",
+        "conclusion": "success",
+        "url": "https://github.com/FedorMilovanov/gb-is-my-strength/actions/runs/47576442955/job/145850792641",
+        "started": "2026-12-05T22:38:21Z"
+      },
+      {
+        "name": "production-like-contract",
+        "status": "completed",
+        "conclusion": "success",
+        "url": "https://github.com/FedorMilovanov/gb-is-my-strength/actions/runs/47576442347/job/145850792471",
+        "started": "2026-12-05T22:28:22Z"
+      },
+      {
+        "name": "pixel-diff",
+        "status": "completed",
+        "conclusion": "success",
+        "url": "https://github.com/FedorMilovanov/gb-is-my-strength/actions/runs/47576442229/job/145850791993",
+        "started": "2026-12-05T22:29:33Z"
+      },
+      {
+        "name": "metadata-ssot-closure",
+        "status": "completed",
+        "conclusion": "success",
+        "url": "https://github.com/FedorMilovanov/gb-is-my-strength/actions/runs/47576442319/job/145850789786",
+        "started": "2026-12-05T22:26:13Z"
+      },
+      {
+        "name": "Placement and asset autofix",
+        "status": "completed",
+        "conclusion": "skipped",
+        "url": "https://github.com/FedorMilovanov/gb-is-my-strength/actions/runs/47576442209/job/145850732027",
+        "started": "2026-12-05T22:21:44Z"
+      },
+      {
+        "name": "Browser contract",
+        "status": "completed",
+        "conclusion": "success",
+        "url": "https://github.com/FedorMilovanov/gb-is-my-strength/actions/runs/47576442209/job/145850730951",
+        "started": "2026-12-05T22:28:46Z"
+      },
+      {
+        "name": "Grok flag-ON and flag-OFF real Product browser contract",
+        "status": "completed",
+        "conclusion": "success",
+        "url": "https://github.com/FedorMilovanov/gb-is-my-strength/actions/runs/47576442372/job/145850730724",
+        "started": "2026-12-05T22:22:40Z"
+      },
+      {
+        "name": "Source contract",
+        "status": "completed",
+        "conclusion": "success",
+        "url": "https://github.com/FedorMilovanov/gb-is-my-strength/actions/runs/47576442209/job/145850730617",
+        "started": "2026-12-05T22:22:05Z"
+      },
+      {
+        "name": "guard",
+        "status": "completed",
+        "conclusion": "success",
+        "url": "https://github.com/FedorMilovanov/gb-is-my-strength/actions/runs/47576442197/job/145850727626",
+        "started": "2026-12-05T22:21:59Z"
+      },
+      {
+        "name": "Consent UI and reader-route browser contract",
+        "status": "completed",
+        "conclusion": "success",
+        "url": "https://github.com/FedorMilovanov/gb-is-my-strength/actions/runs/47576442275/job/145850715701",
+        "started": "2026-12-05T22:42:50Z"
+      },
+      {
+        "name": "Consent, assets and release source contract",
+        "status": "completed",
+        "conclusion": "success",
+        "url": "https://github.com/FedorMilovanov/gb-is-my-strength/actions/runs/47576442275/job/145850715404",
+        "started": "2026-12-05T22:38:16Z"
+      },
+      {
+        "name": "G3/JOURNAL mobile keyboard and sources (firefox)",
+        "status": "completed",
+        "conclusion": "success",
+        "url": "https://github.com/FedorMilovanov/gb-is-my-strength/actions/runs/47576442261/job/145850714748",
+        "started": "2026-12-05T22:45:44Z"
+      },
+      {
+        "name": "Bible App — webkit deep clicks",
+        "status": "completed",
+        "conclusion": "success",
+        "url": "https://github.com/FedorMilovanov/gb-is-my-strength/actions/runs/47576442491/job/145850714722",
+        "started": "2026-12-05T22:28:57Z"
+      },
+      {
+        "name": "NEWS document exhibit (chromium)",
+        "status": "completed",
+        "conclusion": "success",
+        "url": "https://github.com/FedorMilovanov/gb-is-my-strength/actions/runs/47576442261/job/145850714694",
+        "started": "2026-12-05T22:43:22Z"
+      },
+      {
+        "name": "NEWS document exhibit (firefox)",
+        "status": "completed",
+        "conclusion": "success",
+        "url": "https://github.com/FedorMilovanov/gb-is-my-strength/actions/runs/47576442261/job/145850714680",
+        "started": "2026-12-05T22:47:28Z"
+      },
+      {
+        "name": "G3/JOURNAL mobile keyboard and sources (chromium)",
+        "status": "completed",
+        "conclusion": "success",
+        "url": "https://github.com/FedorMilovanov/gb-is-my-strength/actions/runs/47576442261/job/145850714667",
+        "started": "2026-12-05T22:38:45Z"
+      },
+      {
+        "name": "chromium",
+        "status": "completed",
+        "conclusion": "success",
+        "url": "https://github.com/FedorMilovanov/gb-is-my-strength/actions/runs/47576442365/job/145850714665",
+        "started": "2026-12-05T22:25:23Z"
+      },
+      {
+        "name": "firefox",
+        "status": "completed",
+        "conclusion": "success",
+        "url": "https://github.com/FedorMilovanov/gb-is-my-strength/actions/runs/47576442365/job/145850714656",
+        "started": "2026-12-05T22:26:54Z"
+      },
+      {
+        "name": "G3/JOURNAL mobile keyboard and sources (webkit)",
+        "status": "completed",
+        "conclusion": "success",
+        "url": "https://github.com/FedorMilovanov/gb-is-my-strength/actions/runs/47576442261/job/145850714625",
+        "started": "2026-12-05T22:31:59Z"
+      },
+      {
+        "name": "G3/JOURNAL real PDF A4/Letter JS/noJS",
+        "status": "completed",
+        "conclusion": "success",
+        "url": "https://github.com/FedorMilovanov/gb-is-my-strength/actions/runs/47576442261/job/145850714620",
+        "started": "2026-12-05T22:38:56Z"
+      },
+      {
+        "name": "NEWS document exhibit (webkit)",
+        "status": "completed",
+        "conclusion": "success",
+        "url": "https://github.com/FedorMilovanov/gb-is-my-strength/actions/runs/47576442261/job/145850714411",
+        "started": "2026-12-05T22:28:54Z"
+      },
+      {
+        "name": "webkit",
+        "status": "completed",
+        "conclusion": "success",
+        "url": "https://github.com/FedorMilovanov/gb-is-my-strength/actions/runs/47576442365/job/145850714391",
+        "started": "2026-12-05T22:21:55Z"
+      },
+      {
+        "name": "Bible App — chromium deep clicks",
+        "status": "completed",
+        "conclusion": "success",
+        "url": "https://github.com/FedorMilovanov/gb-is-my-strength/actions/runs/47576442491/job/145850714385",
+        "started": "2026-12-05T22:22:15Z"
+      },
+      {
+        "name": "Scripture occurrence index autofix",
+        "status": "completed",
+        "conclusion": "skipped",
+        "url": "https://github.com/FedorMilovanov/gb-is-my-strength/actions/runs/47576442381/job/145850714305",
+        "started": "2026-12-05T22:21:40Z"
+      },
+      {
+        "name": "Public surfaces — chromium touch/scroll",
+        "status": "completed",
+        "conclusion": "success",
+        "url": "https://github.com/FedorMilovanov/gb-is-my-strength/actions/runs/47576442207/job/145850714266",
+        "started": "2026-12-05T22:36:47Z"
+      },
+      {
+        "name": "Public surfaces — webkit touch/scroll",
+        "status": "completed",
+        "conclusion": "success",
+        "url": "https://github.com/FedorMilovanov/gb-is-my-strength/actions/runs/47576442207/job/145850714258",
+        "started": "2026-12-05T22:37:26Z"
+      },
+      {
+        "name": "public-surface-browser-matrix",
+        "status": "completed",
+        "conclusion": "success",
+        "url": "https://github.com/FedorMilovanov/gb-is-my-strength/actions/runs/47576442207/job/145850714187",
+        "started": "2026-12-05T22:34:07Z"
+      },
+      {
+        "name": "Chromium + WebKit full-site menu contract",
+        "status": "completed",
+        "conclusion": "success",
+        "url": "https://github.com/FedorMilovanov/gb-is-my-strength/actions/runs/47576442264/job/145850714173",
+        "started": "2026-12-05T22:25:04Z"
+      },
+      {
+        "name": "registry-contracts",
+        "status": "completed",
+        "conclusion": "success",
+        "url": "https://github.com/FedorMilovanov/gb-is-my-strength/actions/runs/47576442207/job/145850714051",
+        "started": "2026-12-05T22:23:40Z"
+      },
+      {
+        "name": "Build and audit production-like candidate",
+        "status": "completed",
+        "conclusion": "success",
+        "url": "https://github.com/FedorMilovanov/gb-is-my-strength/actions/runs/47576442390/job/145850713921",
+        "started": "2026-12-05T22:21:58Z"
+      },
+      {
+        "name": "Chromium WebKit reader semantic projection",
+        "status": "completed",
+        "conclusion": "success",
+        "url": "https://github.com/FedorMilovanov/gb-is-my-strength/actions/runs/47576442234/job/145850713875",
+        "started": "2026-12-05T22:24:21Z"
+      },
+      {
+        "name": "Home Chromium WebKit contract",
+        "status": "completed",
+        "conclusion": "success",
+        "url": "https://github.com/FedorMilovanov/gb-is-my-strength/actions/runs/47576442241/job/145850713742",
+        "started": "2026-12-05T22:23:27Z"
+      },
+      {
+        "name": "actionlint offline / win32-x64",
+        "status": "completed",
+        "conclusion": "success",
+        "url": "https://github.com/FedorMilovanov/gb-is-my-strength/actions/runs/47576442232/job/145850713532",
+        "started": "2026-12-05T22:21:44Z"
+      },
+      {
+        "name": "actionlint offline / darwin-x64",
+        "status": "completed",
+        "conclusion": "success",
+        "url": "https://github.com/FedorMilovanov/gb-is-my-strength/actions/runs/47576442232/job/145850713517",
+        "started": "2026-12-05T22:21:45Z"
+      },
+      {
+        "name": "actionlint offline / linux-x64",
+        "status": "completed",
+        "conclusion": "success",
+        "url": "https://github.com/FedorMilovanov/gb-is-my-strength/actions/runs/47576442232/job/145850713506",
+        "started": "2026-12-05T22:24:07Z"
+      },
+      {
+        "name": "Hermenevtika Chromium WebKit chrome contract",
+        "status": "completed",
+        "conclusion": "success",
+        "url": "https://github.com/FedorMilovanov/gb-is-my-strength/actions/runs/47576442241/job/145850713498",
+        "started": "2026-12-05T22:21:57Z"
+      },
+      {
+        "name": "capture",
+        "status": "completed",
+        "conclusion": "success",
+        "url": "https://github.com/FedorMilovanov/gb-is-my-strength/actions/runs/47576442362/job/145850713397",
+        "started": "2026-12-05T22:22:12Z"
+      },
+      {
+        "name": "gitleaks",
+        "status": "completed",
+        "conclusion": "success",
+        "url": "https://github.com/FedorMilovanov/gb-is-my-strength/actions/runs/47576442272/job/145850713315",
+        "started": "2026-12-05T22:22:19Z"
+      },
+      {
+        "name": "Deterministic source index and dist witness",
+        "status": "completed",
+        "conclusion": "success",
+        "url": "https://github.com/FedorMilovanov/gb-is-my-strength/actions/runs/47576442381/job/145850713223",
+        "started": "2026-12-05T22:22:18Z"
+      },
+      {
+        "name": "exact-pins",
+        "status": "completed",
+        "conclusion": "success",
+        "url": "https://github.com/FedorMilovanov/gb-is-my-strength/actions/runs/47576442232/job/145850713181",
+        "started": "2026-12-05T22:22:21Z"
+      },
+      {
+        "name": "Canonical headline autofix",
+        "status": "completed",
+        "conclusion": "skipped",
+        "url": "https://github.com/FedorMilovanov/gb-is-my-strength/actions/runs/47576442306/job/145850712198",
+        "started": "2026-12-05T22:21:40Z"
+      },
+      {
+        "name": "Binary header + JSON-LD mutation contract",
+        "status": "completed",
+        "conclusion": "success",
+        "url": "https://github.com/FedorMilovanov/gb-is-my-strength/actions/runs/47576442379/job/145850711288",
+        "started": "2026-12-05T22:21:58Z"
+      },
+      {
+        "name": "Source and Chromium lifecycle contracts",
+        "status": "completed",
+        "conclusion": "success",
+        "url": "https://github.com/FedorMilovanov/gb-is-my-strength/actions/runs/47576442444/job/145850711197",
+        "started": "2026-12-05T22:21:57Z"
+      },
+      {
+        "name": "Search combobox, modal and touch contract",
+        "status": "completed",
+        "conclusion": "success",
+        "url": "https://github.com/FedorMilovanov/gb-is-my-strength/actions/runs/47576442488/job/145850711128",
+        "started": "2026-12-05T22:22:59Z"
+      },
+      {
+        "name": "Exact Scripture occurrences before Pagefind",
+        "status": "completed",
+        "conclusion": "success",
+        "url": "https://github.com/FedorMilovanov/gb-is-my-strength/actions/runs/47576442238/job/145850710789",
+        "started": "2026-12-05T22:23:49Z"
+      },
+      {
+        "name": "Vosk loader retry contract",
+        "status": "completed",
+        "conclusion": "success",
+        "url": "https://github.com/FedorMilovanov/gb-is-my-strength/actions/runs/47576442301/job/145850710734",
+        "started": "2026-12-05T22:21:59Z"
+      },
+      {
+        "name": "Validate source metadata without building dist",
+        "status": "completed",
+        "conclusion": "success",
+        "url": "https://github.com/FedorMilovanov/gb-is-my-strength/actions/runs/47576442306/job/145850710579",
+        "started": "2026-12-05T22:22:01Z"
+      },
+      {
+        "name": "head-asset-authority",
+        "status": "completed",
+        "conclusion": "success",
+        "url": "https://github.com/FedorMilovanov/gb-is-my-strength/actions/runs/47576442210/job/145850710214",
+        "started": "2026-12-05T22:21:57Z"
+      },
+      {
+        "name": "guard",
+        "status": "completed",
+        "conclusion": "success",
+        "url": "https://github.com/FedorMilovanov/gb-is-my-strength/actions/runs/47576437048/job/145850693492",
+        "started": "2026-12-05T22:22:13Z"
+      }
+    ],
+    "checks_error": null
+  },
+  {
+    "number": 2452,
+    "title": "fix(genealogy): consolidate duplicate etymology identities",
+    "draft": true,
+    "head": "cbabcd2e17d7562a315dffb7a182d2a681c00311",
+    "base": "3f8f9d9d091c2ecb4b19b3f9bef77004a14c74bb",
+    "ahead": 3,
+    "behind": 4,
+    "compare_error": null,
+    "total": 16,
+    "checks": [
+      {
+        "name": "interactive-audit",
+        "status": "completed",
+        "conclusion": "success",
+        "url": "https://github.com/FedorMilovanov/gb-is-my-strength/actions/runs/47490687027/job/145594701183",
+        "started": "2026-12-05T08:33:48Z"
+      },
+      {
+        "name": "gitleaks",
+        "status": "completed",
+        "conclusion": "success",
+        "url": "https://github.com/FedorMilovanov/gb-is-my-strength/actions/runs/47490690711/job/145582495027",
+        "started": "2026-12-05T07:24:14Z"
+      },
+      {
+        "name": "Matcher and publication guard",
+        "status": "completed",
+        "conclusion": "success",
+        "url": "https://github.com/FedorMilovanov/gb-is-my-strength/actions/runs/47490687017/job/145582483808",
+        "started": "2026-12-05T07:35:30Z"
+      },
+      {
+        "name": "Build and audit production-like candidate",
+        "status": "completed",
+        "conclusion": "success",
+        "url": "https://github.com/FedorMilovanov/gb-is-my-strength/actions/runs/47490686978/job/145582483659",
+        "started": "2026-12-05T07:15:38Z"
+      },
+      {
+        "name": "Regenerate pinned v2 corpus",
+        "status": "completed",
+        "conclusion": "success",
+        "url": "https://github.com/FedorMilovanov/gb-is-my-strength/actions/runs/47490687017/job/145582483617",
+        "started": "2026-12-05T07:21:17Z"
+      },
+      {
+        "name": "production-like-contract",
+        "status": "completed",
+        "conclusion": "success",
+        "url": "https://github.com/FedorMilovanov/gb-is-my-strength/actions/runs/47490687044/job/145582483477",
+        "started": "2026-12-05T07:13:10Z"
+      },
+      {
+        "name": "Canonical headline autofix",
+        "status": "completed",
+        "conclusion": "skipped",
+        "url": "https://github.com/FedorMilovanov/gb-is-my-strength/actions/runs/47490686994/job/145582483363",
+        "started": "2026-12-05T06:46:44Z"
+      },
+      {
+        "name": "pixel-diff",
+        "status": "completed",
+        "conclusion": "success",
+        "url": "https://github.com/FedorMilovanov/gb-is-my-strength/actions/runs/47490686979/job/145582483313",
+        "started": "2026-12-05T07:15:45Z"
+      },
+      {
+        "name": "Home Chromium WebKit contract",
+        "status": "completed",
+        "conclusion": "success",
+        "url": "https://github.com/FedorMilovanov/gb-is-my-strength/actions/runs/47490687027/job/145582483213",
+        "started": "2026-12-05T07:25:12Z"
+      },
+      {
+        "name": "Hermenevtika Chromium WebKit chrome contract",
+        "status": "completed",
+        "conclusion": "success",
+        "url": "https://github.com/FedorMilovanov/gb-is-my-strength/actions/runs/47490687027/job/145582483006",
+        "started": "2026-12-05T07:09:11Z"
+      },
+      {
+        "name": "guard",
+        "status": "completed",
+        "conclusion": "success",
+        "url": "https://github.com/FedorMilovanov/gb-is-my-strength/actions/runs/47490686996/job/145582482978",
+        "started": "2026-12-05T07:14:48Z"
+      },
+      {
+        "name": "metadata-ssot-closure",
+        "status": "completed",
+        "conclusion": "success",
+        "url": "https://github.com/FedorMilovanov/gb-is-my-strength/actions/runs/47490687003/job/145582482198",
+        "started": "2026-12-05T07:12:44Z"
+      },
+      {
+        "name": "Validate source metadata without building dist",
+        "status": "completed",
+        "conclusion": "success",
+        "url": "https://github.com/FedorMilovanov/gb-is-my-strength/actions/runs/47490686994/job/145582482150",
+        "started": "2026-12-05T06:59:28Z"
+      },
+      {
+        "name": "Search combobox, modal and touch contract",
+        "status": "completed",
+        "conclusion": "success",
+        "url": "https://github.com/FedorMilovanov/gb-is-my-strength/actions/runs/47490687020/job/145582480500",
+        "started": "2026-12-05T07:14:59Z"
+      },
+      {
+        "name": "Build and audit curated projection",
+        "status": "completed",
+        "conclusion": "success",
+        "url": "https://github.com/FedorMilovanov/gb-is-my-strength/actions/runs/47490686984/job/145582480407",
+        "started": "2026-12-05T07:25:04Z"
+      },
+      {
+        "name": "guard",
+        "status": "completed",
+        "conclusion": "success",
+        "url": "https://github.com/FedorMilovanov/gb-is-my-strength/actions/runs/47490684217/job/145582474201",
+        "started": "2026-12-05T07:30:58Z"
+      }
+    ],
+    "checks_error": null
+  },
+  {
+    "number": 2453,
+    "title": "fix(gill): align guide reading time with canonical metadata",
+    "draft": true,
+    "head": "2d7ced9a6a88a806e2c3cfd501806217aba472b7",
+    "base": "3f8f9d9d091c2ecb4b19b3f9bef77004a14c74bb",
+    "ahead": 1,
+    "behind": 1,
+    "compare_error": null,
+    "total": 38,
+    "checks": [
+      {
+        "name": "interactive-audit",
+        "status": "completed",
+        "conclusion": "failure",
+        "url": "https://github.com/FedorMilovanov/gb-is-my-strength/actions/runs/47556047143/job/145800349032",
+        "started": "2026-12-05T19:46:39Z"
+      },
+      {
+        "name": "guard",
+        "status": "completed",
+        "conclusion": "success",
+        "url": "https://github.com/FedorMilovanov/gb-is-my-strength/actions/runs/47556095803/job/145786551707",
+        "started": "2026-12-05T19:31:05Z"
+      },
+      {
+        "name": "Placement and asset autofix",
+        "status": "completed",
+        "conclusion": "skipped",
+        "url": "https://github.com/FedorMilovanov/gb-is-my-strength/actions/runs/47556047296/job/145786402674",
+        "started": "2026-12-05T18:50:12Z"
+      },
+      {
+        "name": "Search manifest, RSS and sitemap autofix",
+        "status": "completed",
+        "conclusion": "skipped",
+        "url": "https://github.com/FedorMilovanov/gb-is-my-strength/actions/runs/47556046944/job/145786402096",
+        "started": "2026-12-05T18:50:12Z"
+      },
+      {
+        "name": "Scripture occurrence index autofix",
+        "status": "completed",
+        "conclusion": "skipped",
+        "url": "https://github.com/FedorMilovanov/gb-is-my-strength/actions/runs/47556046990/job/145786402002",
+        "started": "2026-12-05T18:50:12Z"
+      },
+      {
+        "name": "Canonical headline autofix",
+        "status": "completed",
+        "conclusion": "skipped",
+        "url": "https://github.com/FedorMilovanov/gb-is-my-strength/actions/runs/47556046987/job/145786401541",
+        "started": "2026-12-05T18:50:12Z"
+      },
+      {
+        "name": "Browser contract",
+        "status": "completed",
+        "conclusion": "success",
+        "url": "https://github.com/FedorMilovanov/gb-is-my-strength/actions/runs/47556047296/job/145786401283",
+        "started": "2026-12-05T19:25:21Z"
+      },
+      {
+        "name": "Home Chromium WebKit contract",
+        "status": "completed",
+        "conclusion": "success",
+        "url": "https://github.com/FedorMilovanov/gb-is-my-strength/actions/runs/47556047143/job/145786401247",
+        "started": "2026-12-05T19:28:19Z"
+      },
+      {
+        "name": "Source contract",
+        "status": "completed",
+        "conclusion": "success",
+        "url": "https://github.com/FedorMilovanov/gb-is-my-strength/actions/runs/47556047296/job/145786401129",
+        "started": "2026-12-05T19:00:46Z"
+      },
+      {
+        "name": "production-like-contract",
+        "status": "completed",
+        "conclusion": "success",
+        "url": "https://github.com/FedorMilovanov/gb-is-my-strength/actions/runs/47556047157/job/145786401114",
+        "started": "2026-12-05T18:56:14Z"
+      },
+      {
+        "name": "guard",
+        "status": "completed",
+        "conclusion": "cancelled",
+        "url": "https://github.com/FedorMilovanov/gb-is-my-strength/actions/runs/47556047037/job/145786401064",
+        "started": "2026-12-05T18:50:12Z"
+      },
+      {
+        "name": "native-source-contract",
+        "status": "completed",
+        "conclusion": "success",
+        "url": "https://github.com/FedorMilovanov/gb-is-my-strength/actions/runs/47556047047/job/145786400849",
+        "started": "2026-12-05T19:07:00Z"
+      },
+      {
+        "name": "Hermenevtika Chromium WebKit chrome contract",
+        "status": "completed",
+        "conclusion": "success",
+        "url": "https://github.com/FedorMilovanov/gb-is-my-strength/actions/runs/47556047143/job/145786400830",
+        "started": "2026-12-05T18:59:55Z"
+      },
+      {
+        "name": "live-submenu",
+        "status": "completed",
+        "conclusion": "success",
+        "url": "https://github.com/FedorMilovanov/gb-is-my-strength/actions/runs/47556047030/job/145786400819",
+        "started": "2026-12-05T18:57:38Z"
+      },
+      {
+        "name": "Grok flag-ON and flag-OFF real Product browser contract",
+        "status": "completed",
+        "conclusion": "success",
+        "url": "https://github.com/FedorMilovanov/gb-is-my-strength/actions/runs/47556047056/job/145786400813",
+        "started": "2026-12-05T18:58:14Z"
+      },
+      {
+        "name": "Native owners + Chromium WebKit",
+        "status": "completed",
+        "conclusion": "success",
+        "url": "https://github.com/FedorMilovanov/gb-is-my-strength/actions/runs/47556047068/job/145786400642",
+        "started": "2026-12-05T18:52:45Z"
+      },
+      {
+        "name": "Chromium + Firefox + WebKit Reader controls and real-asset contracts",
+        "status": "completed",
+        "conclusion": "failure",
+        "url": "https://github.com/FedorMilovanov/gb-is-my-strength/actions/runs/47556047081/job/145786400501",
+        "started": "2026-12-05T19:05:48Z"
+      },
+      {
+        "name": "gitleaks",
+        "status": "completed",
+        "conclusion": "success",
+        "url": "https://github.com/FedorMilovanov/gb-is-my-strength/actions/runs/47556047027/job/145786400447",
+        "started": "2026-12-05T19:14:32Z"
+      },
+      {
+        "name": "Chromium WebKit reader semantic projection",
+        "status": "completed",
+        "conclusion": "success",
+        "url": "https://github.com/FedorMilovanov/gb-is-my-strength/actions/runs/47556047031/job/145786400443",
+        "started": "2026-12-05T18:57:28Z"
+      },
+      {
+        "name": "registry-contracts",
+        "status": "completed",
+        "conclusion": "success",
+        "url": "https://github.com/FedorMilovanov/gb-is-my-strength/actions/runs/47556046947/job/145786400369",
+        "started": "2026-12-05T19:45:58Z"
+      },
+      {
+        "name": "Public surfaces — webkit touch/scroll",
+        "status": "completed",
+        "conclusion": "success",
+        "url": "https://github.com/FedorMilovanov/gb-is-my-strength/actions/runs/47556046947/job/145786400342",
+        "started": "2026-12-05T19:43:00Z"
+      },
+      {
+        "name": "Public surfaces — chromium touch/scroll",
+        "status": "completed",
+        "conclusion": "success",
+        "url": "https://github.com/FedorMilovanov/gb-is-my-strength/actions/runs/47556046947/job/145786400329",
+        "started": "2026-12-05T19:24:43Z"
+      },
+      {
+        "name": "Manifest and RSS/sitemap normalizer contract",
+        "status": "completed",
+        "conclusion": "success",
+        "url": "https://github.com/FedorMilovanov/gb-is-my-strength/actions/runs/47556046944/job/145786400322",
+        "started": "2026-12-05T19:42:22Z"
+      },
+      {
+        "name": "Build and audit production-like candidate",
+        "status": "completed",
+        "conclusion": "success",
+        "url": "https://github.com/FedorMilovanov/gb-is-my-strength/actions/runs/47556047002/job/145786400302",
+        "started": "2026-12-05T19:04:41Z"
+      },
+      {
+        "name": "pixel-diff",
+        "status": "completed",
+        "conclusion": "success",
+        "url": "https://github.com/FedorMilovanov/gb-is-my-strength/actions/runs/47556047032/job/145786400283",
+        "started": "2026-12-05T18:57:18Z"
+      },
+      {
+        "name": "Deterministic source index and dist witness",
+        "status": "completed",
+        "conclusion": "success",
+        "url": "https://github.com/FedorMilovanov/gb-is-my-strength/actions/runs/47556046990/job/145786400214",
+        "started": "2026-12-05T18:59:43Z"
+      },
+      {
+        "name": "Validate source metadata without building dist",
+        "status": "completed",
+        "conclusion": "success",
+        "url": "https://github.com/FedorMilovanov/gb-is-my-strength/actions/runs/47556046987/job/145786400202",
+        "started": "2026-12-05T19:02:11Z"
+      },
+      {
+        "name": "contract",
+        "status": "completed",
+        "conclusion": "success",
+        "url": "https://github.com/FedorMilovanov/gb-is-my-strength/actions/runs/47556046988/job/145786400183",
+        "started": "2026-12-05T19:47:39Z"
+      },
+      {
+        "name": "chromium",
+        "status": "completed",
+        "conclusion": "success",
+        "url": "https://github.com/FedorMilovanov/gb-is-my-strength/actions/runs/47556046943/job/145786400153",
+        "started": "2026-12-05T19:49:33Z"
+      },
+      {
+        "name": "firefox",
+        "status": "completed",
+        "conclusion": "success",
+        "url": "https://github.com/FedorMilovanov/gb-is-my-strength/actions/runs/47556046943/job/145786400144",
+        "started": "2026-12-05T19:43:41Z"
+      },
+      {
+        "name": "metadata-ssot-closure",
+        "status": "completed",
+        "conclusion": "success",
+        "url": "https://github.com/FedorMilovanov/gb-is-my-strength/actions/runs/47556046985/job/145786400097",
+        "started": "2026-12-05T19:10:53Z"
+      },
+      {
+        "name": "public-surface-browser-matrix",
+        "status": "completed",
+        "conclusion": "success",
+        "url": "https://github.com/FedorMilovanov/gb-is-my-strength/actions/runs/47556046947/job/145786400070",
+        "started": "2026-12-05T19:04:46Z"
+      },
+      {
+        "name": "Pagefind scripture, noindex and RSS/sitemap contract",
+        "status": "completed",
+        "conclusion": "success",
+        "url": "https://github.com/FedorMilovanov/gb-is-my-strength/actions/runs/47556046944/job/145786400010",
+        "started": "2026-12-05T19:15:01Z"
+      },
+      {
+        "name": "webkit",
+        "status": "completed",
+        "conclusion": "success",
+        "url": "https://github.com/FedorMilovanov/gb-is-my-strength/actions/runs/47556046943/job/145786399889",
+        "started": "2026-12-05T19:36:23Z"
+      },
+      {
+        "name": "a4-paper",
+        "status": "completed",
+        "conclusion": "success",
+        "url": "https://github.com/FedorMilovanov/gb-is-my-strength/actions/runs/47556046965/job/145786399769",
+        "started": "2026-12-05T19:28:18Z"
+      },
+      {
+        "name": "head-asset-authority",
+        "status": "completed",
+        "conclusion": "success",
+        "url": "https://github.com/FedorMilovanov/gb-is-my-strength/actions/runs/47556046942/job/145786399617",
+        "started": "2026-12-05T18:59:23Z"
+      },
+      {
+        "name": "audit",
+        "status": "completed",
+        "conclusion": "success",
+        "url": "https://github.com/FedorMilovanov/gb-is-my-strength/actions/runs/47556046949/job/145786399360",
+        "started": "2026-12-05T19:04:08Z"
+      },
+      {
+        "name": "Search combobox, modal and touch contract",
+        "status": "completed",
+        "conclusion": "success",
+        "url": "https://github.com/FedorMilovanov/gb-is-my-strength/actions/runs/47556046930/job/145786399303",
+        "started": "2026-12-05T19:18:56Z"
+      }
+    ],
+    "checks_error": null
+  },
+  {
+    "number": 2454,
+    "title": "fix(atlas): govern non-point dossiers across shared map runtime",
+    "draft": true,
+    "head": "dd86e9c1d44e387a9c41a4c0978f2c8df67f7186",
+    "base": "3f8f9d9d091c2ecb4b19b3f9bef77004a14c74bb",
+    "ahead": 14,
+    "behind": 2,
+    "compare_error": null,
+    "total": 46,
+    "checks": [
+      {
+        "name": "guard",
+        "status": "completed",
+        "conclusion": "failure",
+        "url": "https://github.com/FedorMilovanov/gb-is-my-strength/actions/runs/47539712570/job/145734993706",
+        "started": "2026-12-05T16:40:07Z"
+      },
+      {
+        "name": "guard",
+        "status": "completed",
+        "conclusion": "cancelled",
+        "url": "https://github.com/FedorMilovanov/gb-is-my-strength/actions/runs/47539455902/job/145734210441",
+        "started": "2026-12-05T16:00:31Z"
+      },
+      {
+        "name": "guard",
+        "status": "completed",
+        "conclusion": "cancelled",
+        "url": "https://github.com/FedorMilovanov/gb-is-my-strength/actions/runs/47538825874/job/145732237220",
+        "started": "2026-12-05T15:53:45Z"
+      },
+      {
+        "name": "Placement and asset autofix",
+        "status": "completed",
+        "conclusion": "skipped",
+        "url": "https://github.com/FedorMilovanov/gb-is-my-strength/actions/runs/47538792438/job/145732135765",
+        "started": "2026-12-05T15:53:23Z"
+      },
+      {
+        "name": "Browser contract",
+        "status": "completed",
+        "conclusion": "success",
+        "url": "https://github.com/FedorMilovanov/gb-is-my-strength/actions/runs/47538792438/job/145732134719",
+        "started": "2026-12-05T16:19:55Z"
+      },
+      {
+        "name": "Source contract",
+        "status": "completed",
+        "conclusion": "success",
+        "url": "https://github.com/FedorMilovanov/gb-is-my-strength/actions/runs/47538792438/job/145732134554",
+        "started": "2026-12-05T16:25:44Z"
+      },
+      {
+        "name": "Public surfaces — webkit touch/scroll",
+        "status": "completed",
+        "conclusion": "success",
+        "url": "https://github.com/FedorMilovanov/gb-is-my-strength/actions/runs/47538792224/job/145732134262",
+        "started": "2026-12-05T16:58:21Z"
+      },
+      {
+        "name": "Scripture occurrence index autofix",
+        "status": "completed",
+        "conclusion": "skipped",
+        "url": "https://github.com/FedorMilovanov/gb-is-my-strength/actions/runs/47538792166/job/145732134249",
+        "started": "2026-12-05T15:53:23Z"
+      },
+      {
+        "name": "Public surfaces — chromium touch/scroll",
+        "status": "completed",
+        "conclusion": "success",
+        "url": "https://github.com/FedorMilovanov/gb-is-my-strength/actions/runs/47538792224/job/145732134235",
+        "started": "2026-12-05T17:15:51Z"
+      },
+      {
+        "name": "Authored route geometry (firefox)",
+        "status": "completed",
+        "conclusion": "failure",
+        "url": "https://github.com/FedorMilovanov/gb-is-my-strength/actions/runs/47538792316/job/145732134216",
+        "started": "2026-12-05T17:47:34Z"
+      },
+      {
+        "name": "source-contract",
+        "status": "completed",
+        "conclusion": "failure",
+        "url": "https://github.com/FedorMilovanov/gb-is-my-strength/actions/runs/47538792316/job/145732134179",
+        "started": "2026-12-05T16:52:07Z"
+      },
+      {
+        "name": "chromium-contract",
+        "status": "completed",
+        "conclusion": "success",
+        "url": "https://github.com/FedorMilovanov/gb-is-my-strength/actions/runs/47538792316/job/145732134155",
+        "started": "2026-12-05T17:14:54Z"
+      },
+      {
+        "name": "Authored route geometry (webkit)",
+        "status": "completed",
+        "conclusion": "failure",
+        "url": "https://github.com/FedorMilovanov/gb-is-my-strength/actions/runs/47538792316/job/145732134129",
+        "started": "2026-12-05T16:55:30Z"
+      },
+      {
+        "name": "Panel viewport contract (chromium)",
+        "status": "completed",
+        "conclusion": "success",
+        "url": "https://github.com/FedorMilovanov/gb-is-my-strength/actions/runs/47538792316/job/145732134126",
+        "started": "2026-12-05T16:52:05Z"
+      },
+      {
+        "name": "Authored route geometry (chromium)",
+        "status": "completed",
+        "conclusion": "failure",
+        "url": "https://github.com/FedorMilovanov/gb-is-my-strength/actions/runs/47538792316/job/145732134062",
+        "started": "2026-12-05T16:30:50Z"
+      },
+      {
+        "name": "registry-contracts",
+        "status": "completed",
+        "conclusion": "success",
+        "url": "https://github.com/FedorMilovanov/gb-is-my-strength/actions/runs/47538792224/job/145732134030",
+        "started": "2026-12-05T16:26:01Z"
+      },
+      {
+        "name": "public-surface-browser-matrix",
+        "status": "completed",
+        "conclusion": "success",
+        "url": "https://github.com/FedorMilovanov/gb-is-my-strength/actions/runs/47538792224/job/145732134025",
+        "started": "2026-12-05T16:35:30Z"
+      },
+      {
+        "name": "Panel viewport contract (webkit)",
+        "status": "completed",
+        "conclusion": "success",
+        "url": "https://github.com/FedorMilovanov/gb-is-my-strength/actions/runs/47538792316/job/145732133916",
+        "started": "2026-12-05T16:50:00Z"
+      },
+      {
+        "name": "Chromium WebKit Intro focus lifecycle",
+        "status": "completed",
+        "conclusion": "success",
+        "url": "https://github.com/FedorMilovanov/gb-is-my-strength/actions/runs/47538792363/job/145732133818",
+        "started": "2026-12-05T16:00:01Z"
+      },
+      {
+        "name": "Direct projection lifecycle (chromium)",
+        "status": "completed",
+        "conclusion": "success",
+        "url": "https://github.com/FedorMilovanov/gb-is-my-strength/actions/runs/47538792304/job/145732133748",
+        "started": "2026-12-05T17:03:02Z"
+      },
+      {
+        "name": "Canonical headline autofix",
+        "status": "completed",
+        "conclusion": "skipped",
+        "url": "https://github.com/FedorMilovanov/gb-is-my-strength/actions/runs/47538792223/job/145732133648",
+        "started": "2026-12-05T15:53:23Z"
+      },
+      {
+        "name": "Direct projection lifecycle (firefox)",
+        "status": "completed",
+        "conclusion": "success",
+        "url": "https://github.com/FedorMilovanov/gb-is-my-strength/actions/runs/47538792304/job/145732133487",
+        "started": "2026-12-05T16:56:49Z"
+      },
+      {
+        "name": "validate",
+        "status": "completed",
+        "conclusion": "success",
+        "url": "https://github.com/FedorMilovanov/gb-is-my-strength/actions/runs/47538792237/job/145732133351",
+        "started": "2026-12-05T16:11:09Z"
+      },
+      {
+        "name": "Direct projection lifecycle (webkit)",
+        "status": "completed",
+        "conclusion": "success",
+        "url": "https://github.com/FedorMilovanov/gb-is-my-strength/actions/runs/47538792304/job/145732133286",
+        "started": "2026-12-05T16:12:04Z"
+      },
+      {
+        "name": "contract",
+        "status": "completed",
+        "conclusion": "failure",
+        "url": "https://github.com/FedorMilovanov/gb-is-my-strength/actions/runs/47538792304/job/145732133259",
+        "started": "2026-12-05T16:44:48Z"
+      },
+      {
+        "name": "production-like-contract",
+        "status": "completed",
+        "conclusion": "success",
+        "url": "https://github.com/FedorMilovanov/gb-is-my-strength/actions/runs/47538792425/job/145732133230",
+        "started": "2026-12-05T16:19:37Z"
+      },
+      {
+        "name": "guard",
+        "status": "completed",
+        "conclusion": "cancelled",
+        "url": "https://github.com/FedorMilovanov/gb-is-my-strength/actions/runs/47538792328/job/145732133064",
+        "started": "2026-12-05T15:53:23Z"
+      },
+      {
+        "name": "Chromium + WebKit full-site menu contract",
+        "status": "completed",
+        "conclusion": "success",
+        "url": "https://github.com/FedorMilovanov/gb-is-my-strength/actions/runs/47538792311/job/145732133009",
+        "started": "2026-12-05T15:58:44Z"
+      },
+      {
+        "name": "capture",
+        "status": "completed",
+        "conclusion": "success",
+        "url": "https://github.com/FedorMilovanov/gb-is-my-strength/actions/runs/47538792317/job/145732132998",
+        "started": "2026-12-05T16:08:28Z"
+      },
+      {
+        "name": "witness",
+        "status": "completed",
+        "conclusion": "success",
+        "url": "https://github.com/FedorMilovanov/gb-is-my-strength/actions/runs/47538792256/job/145732132983",
+        "started": "2026-12-05T15:59:24Z"
+      },
+      {
+        "name": "native-source-contract",
+        "status": "completed",
+        "conclusion": "success",
+        "url": "https://github.com/FedorMilovanov/gb-is-my-strength/actions/runs/47538792219/job/145732132907",
+        "started": "2026-12-05T16:26:00Z"
+      },
+      {
+        "name": "Validate source metadata without building dist",
+        "status": "completed",
+        "conclusion": "success",
+        "url": "https://github.com/FedorMilovanov/gb-is-my-strength/actions/runs/47538792223/job/145732132817",
+        "started": "2026-12-05T16:25:43Z"
+      },
+      {
+        "name": "witness",
+        "status": "completed",
+        "conclusion": "success",
+        "url": "https://github.com/FedorMilovanov/gb-is-my-strength/actions/runs/47538792244/job/145732132798",
+        "started": "2026-12-05T16:40:35Z"
+      },
+      {
+        "name": "Build and audit production-like candidate",
+        "status": "completed",
+        "conclusion": "success",
+        "url": "https://github.com/FedorMilovanov/gb-is-my-strength/actions/runs/47538792245/job/145732132783",
+        "started": "2026-12-05T16:26:56Z"
+      },
+      {
+        "name": "contract",
+        "status": "completed",
+        "conclusion": "success",
+        "url": "https://github.com/FedorMilovanov/gb-is-my-strength/actions/runs/47538792242/job/145732132775",
+        "started": "2026-12-05T16:15:49Z"
+      },
+      {
+        "name": "Deterministic source index and dist witness",
+        "status": "completed",
+        "conclusion": "success",
+        "url": "https://github.com/FedorMilovanov/gb-is-my-strength/actions/runs/47538792166/job/145732132707",
+        "started": "2026-12-05T16:18:47Z"
+      },
+      {
+        "name": "webkit",
+        "status": "completed",
+        "conclusion": "success",
+        "url": "https://github.com/FedorMilovanov/gb-is-my-strength/actions/runs/47538792201/job/145732132635",
+        "started": "2026-12-05T17:08:33Z"
+      },
+      {
+        "name": "metadata-ssot-closure",
+        "status": "completed",
+        "conclusion": "success",
+        "url": "https://github.com/FedorMilovanov/gb-is-my-strength/actions/runs/47538792185/job/145732132572",
+        "started": "2026-12-05T16:04:27Z"
+      },
+      {
+        "name": "chromium",
+        "status": "completed",
+        "conclusion": "success",
+        "url": "https://github.com/FedorMilovanov/gb-is-my-strength/actions/runs/47538792201/job/145732132532",
+        "started": "2026-12-05T16:44:55Z"
+      },
+      {
+        "name": "pixel-diff",
+        "status": "completed",
+        "conclusion": "success",
+        "url": "https://github.com/FedorMilovanov/gb-is-my-strength/actions/runs/47538792232/job/145732132463",
+        "started": "2026-12-05T16:23:19Z"
+      },
+      {
+        "name": "head-asset-authority",
+        "status": "completed",
+        "conclusion": "success",
+        "url": "https://github.com/FedorMilovanov/gb-is-my-strength/actions/runs/47538792271/job/145732132321",
+        "started": "2026-12-05T16:04:56Z"
+      },
+      {
+        "name": "firefox",
+        "status": "completed",
+        "conclusion": "success",
+        "url": "https://github.com/FedorMilovanov/gb-is-my-strength/actions/runs/47538792201/job/145732132305",
+        "started": "2026-12-05T16:22:23Z"
+      },
+      {
+        "name": "gitleaks",
+        "status": "completed",
+        "conclusion": "success",
+        "url": "https://github.com/FedorMilovanov/gb-is-my-strength/actions/runs/47538792159/job/145732132282",
+        "started": "2026-12-05T16:24:34Z"
+      },
+      {
+        "name": "a4-paper",
+        "status": "completed",
+        "conclusion": "success",
+        "url": "https://github.com/FedorMilovanov/gb-is-my-strength/actions/runs/47538792210/job/145732131628",
+        "started": "2026-12-05T16:00:25Z"
+      },
+      {
+        "name": "Search combobox, modal and touch contract",
+        "status": "completed",
+        "conclusion": "success",
+        "url": "https://github.com/FedorMilovanov/gb-is-my-strength/actions/runs/47538792282/job/145732129691",
+        "started": "2026-12-05T16:35:08Z"
+      },
+      {
+        "name": "guard",
+        "status": "completed",
+        "conclusion": "failure",
+        "url": "https://github.com/FedorMilovanov/gb-is-my-strength/actions/runs/47538787214/job/145732117778",
+        "started": "2026-12-05T16:42:23Z"
+      }
+    ],
+    "checks_error": null
+  },
+  {
+    "number": 2456,
+    "title": "[A05 BASALISK] Genealogy: fail closed when a pair is both parent and spouse",
+    "draft": true,
+    "head": "27e959c762ce45081c414a64096fdf3377174ba8",
+    "base": "3f8f9d9d091c2ecb4b19b3f9bef77004a14c74bb",
+    "ahead": 6,
+    "behind": 0,
+    "compare_error": null,
+    "total": 10,
+    "checks": [
+      {
+        "name": "Canonical headline autofix",
+        "status": "completed",
+        "conclusion": "skipped",
+        "url": "https://github.com/FedorMilovanov/gb-is-my-strength/actions/runs/47576945963/job/145852333430",
+        "started": "2026-12-05T22:26:54Z"
+      },
+      {
+        "name": "Build and audit production-like candidate",
+        "status": "completed",
+        "conclusion": "success",
+        "url": "https://github.com/FedorMilovanov/gb-is-my-strength/actions/runs/47576945991/job/145852332356",
+        "started": "2026-12-05T22:31:05Z"
+      },
+      {
+        "name": "production-like-contract",
+        "status": "completed",
+        "conclusion": "success",
+        "url": "https://github.com/FedorMilovanov/gb-is-my-strength/actions/runs/47576946004/job/145852332271",
+        "started": "2026-12-05T22:48:53Z"
+      },
+      {
+        "name": "Matcher and publication guard",
+        "status": "completed",
+        "conclusion": "success",
+        "url": "https://github.com/FedorMilovanov/gb-is-my-strength/actions/runs/47576945936/job/145852332144",
+        "started": "2026-12-05T22:37:33Z"
+      },
+      {
+        "name": "Validate source metadata without building dist",
+        "status": "completed",
+        "conclusion": "success",
+        "url": "https://github.com/FedorMilovanov/gb-is-my-strength/actions/runs/47576945963/job/145852332087",
+        "started": "2026-12-05T22:40:46Z"
+      },
+      {
+        "name": "gitleaks",
+        "status": "completed",
+        "conclusion": "success",
+        "url": "https://github.com/FedorMilovanov/gb-is-my-strength/actions/runs/47576945948/job/145852331930",
+        "started": "2026-12-05T22:35:58Z"
+      },
+      {
+        "name": "Regenerate pinned v2 corpus",
+        "status": "completed",
+        "conclusion": "success",
+        "url": "https://github.com/FedorMilovanov/gb-is-my-strength/actions/runs/47576945936/job/145852331787",
+        "started": "2026-12-05T22:30:39Z"
+      },
+      {
+        "name": "guard",
+        "status": "completed",
+        "conclusion": "success",
+        "url": "https://github.com/FedorMilovanov/gb-is-my-strength/actions/runs/47576945914/job/145852331668",
+        "started": "2026-12-05T22:33:24Z"
+      },
+      {
+        "name": "metadata-ssot-closure",
+        "status": "completed",
+        "conclusion": "success",
+        "url": "https://github.com/FedorMilovanov/gb-is-my-strength/actions/runs/47576945900/job/145852331647",
+        "started": "2026-12-05T22:48:43Z"
+      },
+      {
+        "name": "Build and audit curated projection",
+        "status": "completed",
+        "conclusion": "failure",
+        "url": "https://github.com/FedorMilovanov/gb-is-my-strength/actions/runs/47576945966/job/145852331493",
+        "started": "2026-12-05T22:48:23Z"
+      }
+    ],
+    "checks_error": null
+  },
+  {
+    "number": 2458,
+    "title": "[A02 GNOMON] Fix Abraham chronology in shared archaeology registry + A02 report",
+    "draft": true,
+    "head": "82909d4154730b424fce3d82f5fbaef66534f5a8",
+    "base": "3f8f9d9d091c2ecb4b19b3f9bef77004a14c74bb",
+    "ahead": 4,
+    "behind": 2,
+    "compare_error": null,
+    "total": 14,
+    "checks": [
+      {
+        "name": "guard",
+        "status": "completed",
+        "conclusion": "success",
+        "url": "https://github.com/FedorMilovanov/gb-is-my-strength/actions/runs/47568717538/job/145830056156",
+        "started": "2026-12-05T21:20:30Z"
+      },
+      {
+        "name": "Canonical headline autofix",
+        "status": "completed",
+        "conclusion": "skipped",
+        "url": "https://github.com/FedorMilovanov/gb-is-my-strength/actions/runs/47568717368/job/145826350717",
+        "started": "2026-12-05T21:01:00Z"
+      },
+      {
+        "name": "metadata-ssot-closure",
+        "status": "completed",
+        "conclusion": "success",
+        "url": "https://github.com/FedorMilovanov/gb-is-my-strength/actions/runs/47568717570/job/145826349639",
+        "started": "2026-12-05T21:10:13Z"
+      },
+      {
+        "name": "gitleaks",
+        "status": "completed",
+        "conclusion": "success",
+        "url": "https://github.com/FedorMilovanov/gb-is-my-strength/actions/runs/47568717438/job/145826349590",
+        "started": "2026-12-05T21:15:27Z"
+      },
+      {
+        "name": "Build and audit production-like candidate",
+        "status": "completed",
+        "conclusion": "success",
+        "url": "https://github.com/FedorMilovanov/gb-is-my-strength/actions/runs/47568717407/job/145826349281",
+        "started": "2026-12-05T21:21:41Z"
+      },
+      {
+        "name": "Direct projection lifecycle (chromium)",
+        "status": "completed",
+        "conclusion": "success",
+        "url": "https://github.com/FedorMilovanov/gb-is-my-strength/actions/runs/47568717382/job/145826349280",
+        "started": "2026-12-05T21:33:52Z"
+      },
+      {
+        "name": "Direct projection lifecycle (firefox)",
+        "status": "completed",
+        "conclusion": "success",
+        "url": "https://github.com/FedorMilovanov/gb-is-my-strength/actions/runs/47568717382/job/145826349268",
+        "started": "2026-12-05T21:28:01Z"
+      },
+      {
+        "name": "Validate source metadata without building dist",
+        "status": "completed",
+        "conclusion": "success",
+        "url": "https://github.com/FedorMilovanov/gb-is-my-strength/actions/runs/47568717368/job/145826349234",
+        "started": "2026-12-05T21:11:27Z"
+      },
+      {
+        "name": "Direct projection lifecycle (webkit)",
+        "status": "completed",
+        "conclusion": "success",
+        "url": "https://github.com/FedorMilovanov/gb-is-my-strength/actions/runs/47568717382/job/145826349232",
+        "started": "2026-12-05T21:24:46Z"
+      },
+      {
+        "name": "contract",
+        "status": "completed",
+        "conclusion": "success",
+        "url": "https://github.com/FedorMilovanov/gb-is-my-strength/actions/runs/47568717446/job/145826349220",
+        "started": "2026-12-05T21:28:45Z"
+      },
+      {
+        "name": "registry-contract",
+        "status": "completed",
+        "conclusion": "success",
+        "url": "https://github.com/FedorMilovanov/gb-is-my-strength/actions/runs/47568717402/job/145826349050",
+        "started": "2026-12-05T21:05:16Z"
+      },
+      {
+        "name": "contract",
+        "status": "completed",
+        "conclusion": "success",
+        "url": "https://github.com/FedorMilovanov/gb-is-my-strength/actions/runs/47568717382/job/145826348981",
+        "started": "2026-12-05T21:14:54Z"
+      },
+      {
+        "name": "pixel-diff",
+        "status": "completed",
+        "conclusion": "success",
+        "url": "https://github.com/FedorMilovanov/gb-is-my-strength/actions/runs/47568717363/job/145826348947",
+        "started": "2026-12-05T21:27:43Z"
+      },
+      {
+        "name": "production-like-contract",
+        "status": "completed",
+        "conclusion": "success",
+        "url": "https://github.com/FedorMilovanov/gb-is-my-strength/actions/runs/47568717353/job/145826348916",
+        "started": "2026-12-05T21:19:21Z"
+      }
+    ],
+    "checks_error": null
+  },
+  {
+    "number": 2459,
+    "title": "[A07 SIFT] Scripture destination host audit + cohort report",
+    "draft": true,
+    "head": "2e92171aa47f028688a8418886b5bee41be64b8e",
+    "base": "3f8f9d9d091c2ecb4b19b3f9bef77004a14c74bb",
+    "ahead": 11,
+    "behind": 2,
+    "compare_error": null,
+    "total": 9,
+    "checks": [
+      {
+        "name": "Scripture occurrence index autofix",
+        "status": "completed",
+        "conclusion": "skipped",
+        "url": "https://github.com/FedorMilovanov/gb-is-my-strength/actions/runs/47573823400/job/145842500417",
+        "started": "2026-12-05T21:54:34Z"
+      },
+      {
+        "name": "Canonical headline autofix",
+        "status": "completed",
+        "conclusion": "skipped",
+        "url": "https://github.com/FedorMilovanov/gb-is-my-strength/actions/runs/47573823373/job/145842500295",
+        "started": "2026-12-05T21:54:34Z"
+      },
+      {
+        "name": "production-like-contract",
+        "status": "completed",
+        "conclusion": "success",
+        "url": "https://github.com/FedorMilovanov/gb-is-my-strength/actions/runs/47573823376/job/145842499139",
+        "started": "2026-12-05T21:58:57Z"
+      },
+      {
+        "name": "Validate source metadata without building dist",
+        "status": "completed",
+        "conclusion": "success",
+        "url": "https://github.com/FedorMilovanov/gb-is-my-strength/actions/runs/47573823373/job/145842499045",
+        "started": "2026-12-05T21:57:11Z"
+      },
+      {
+        "name": "Build and audit production-like candidate",
+        "status": "completed",
+        "conclusion": "success",
+        "url": "https://github.com/FedorMilovanov/gb-is-my-strength/actions/runs/47573823422/job/145842499019",
+        "started": "2026-12-05T21:58:28Z"
+      },
+      {
+        "name": "metadata-ssot-closure",
+        "status": "completed",
+        "conclusion": "success",
+        "url": "https://github.com/FedorMilovanov/gb-is-my-strength/actions/runs/47573823380/job/145842498987",
+        "started": "2026-12-05T21:58:37Z"
+      },
+      {
+        "name": "Deterministic source index and dist witness",
+        "status": "completed",
+        "conclusion": "success",
+        "url": "https://github.com/FedorMilovanov/gb-is-my-strength/actions/runs/47573823400/job/145842498942",
+        "started": "2026-12-05T21:54:38Z"
+      },
+      {
+        "name": "guard",
+        "status": "completed",
+        "conclusion": "success",
+        "url": "https://github.com/FedorMilovanov/gb-is-my-strength/actions/runs/47573823403/job/145842498936",
+        "started": "2026-12-05T21:57:22Z"
+      },
+      {
+        "name": "gitleaks",
+        "status": "completed",
+        "conclusion": "success",
+        "url": "https://github.com/FedorMilovanov/gb-is-my-strength/actions/runs/47573823375/job/145842498715",
+        "started": "2026-12-05T21:55:48Z"
+      }
+    ],
+    "checks_error": null
+  },
+  {
+    "number": 2460,
+    "title": "[A01 ATLAS-A01] Publish independent Maps Runtime audit report for PR #2454",
+    "draft": true,
+    "head": "a2fdc9f6bfff742638172dbd5c8b5b3f5ad74f64",
+    "base": "3f8f9d9d091c2ecb4b19b3f9bef77004a14c74bb",
+    "ahead": 2,
+    "behind": 2,
+    "compare_error": null,
+    "total": 4,
+    "checks": [
+      {
+        "name": "Canonical headline autofix",
+        "status": "completed",
+        "conclusion": "skipped",
+        "url": "https://github.com/FedorMilovanov/gb-is-my-strength/actions/runs/47558292627/job/145793470032",
+        "started": "2026-12-05T19:13:02Z"
+      },
+      {
+        "name": "guard",
+        "status": "completed",
+        "conclusion": "success",
+        "url": "https://github.com/FedorMilovanov/gb-is-my-strength/actions/runs/47558292658/job/145793468993",
+        "started": "2026-12-05T19:31:38Z"
+      },
+      {
+        "name": "Validate source metadata without building dist",
+        "status": "completed",
+        "conclusion": "success",
+        "url": "https://github.com/FedorMilovanov/gb-is-my-strength/actions/runs/47558292627/job/145793468481",
+        "started": "2026-12-05T19:32:15Z"
+      },
+      {
+        "name": "gitleaks",
+        "status": "completed",
+        "conclusion": "success",
+        "url": "https://github.com/FedorMilovanov/gb-is-my-strength/actions/runs/47558292634/job/145793467714",
+        "started": "2026-12-05T19:25:57Z"
+      }
+    ],
+    "checks_error": null
+  },
+  {
+    "number": 2461,
+    "title": "[A04 MERIDIAN-04] Publish genealogy identity investigation",
+    "draft": true,
+    "head": "be38c1d7ca8840c0406fc06b456a724cc095e4e4",
+    "base": "3f8f9d9d091c2ecb4b19b3f9bef77004a14c74bb",
+    "ahead": 4,
+    "behind": 2,
+    "compare_error": null,
+    "total": 4,
+    "checks": [
+      {
+        "name": "Canonical headline autofix",
+        "status": "completed",
+        "conclusion": "skipped",
+        "url": "https://github.com/FedorMilovanov/gb-is-my-strength/actions/runs/47562363126/job/145806324809",
+        "started": "2026-12-05T19:55:30Z"
+      },
+      {
+        "name": "Validate source metadata without building dist",
+        "status": "completed",
+        "conclusion": "success",
+        "url": "https://github.com/FedorMilovanov/gb-is-my-strength/actions/runs/47562363126/job/145806323446",
+        "started": "2026-12-05T20:01:11Z"
+      },
+      {
+        "name": "gitleaks",
+        "status": "completed",
+        "conclusion": "success",
+        "url": "https://github.com/FedorMilovanov/gb-is-my-strength/actions/runs/47562363061/job/145806323089",
+        "started": "2026-12-05T20:00:46Z"
+      },
+      {
+        "name": "guard",
+        "status": "completed",
+        "conclusion": "success",
+        "url": "https://github.com/FedorMilovanov/gb-is-my-strength/actions/runs/47562363062/job/145806322845",
+        "started": "2026-12-05T20:04:01Z"
+      }
+    ],
+    "checks_error": null
+  },
+  {
+    "number": 2462,
+    "title": "[A03 RISMER] Preserve Atlas print, export and corridor-geometry audit evidence",
+    "draft": true,
+    "head": "f7192133634ca1555d926b99dc60741fe43af5c5",
+    "base": "3f8f9d9d091c2ecb4b19b3f9bef77004a14c74bb",
+    "ahead": 4,
+    "behind": 2,
+    "compare_error": null,
+    "total": 7,
+    "checks": [
+      {
+        "name": "guard",
+        "status": "completed",
+        "conclusion": "success",
+        "url": "https://github.com/FedorMilovanov/gb-is-my-strength/actions/runs/47570228285/job/145831134227",
+        "started": "2026-12-05T21:32:41Z"
+      },
+      {
+        "name": "guard",
+        "status": "completed",
+        "conclusion": "cancelled",
+        "url": "https://github.com/FedorMilovanov/gb-is-my-strength/actions/runs/47567105695/job/145827207087",
+        "started": "2026-12-05T21:03:45Z"
+      },
+      {
+        "name": "guard",
+        "status": "completed",
+        "conclusion": "success",
+        "url": "https://github.com/FedorMilovanov/gb-is-my-strength/actions/runs/47567109667/job/145821267623",
+        "started": "2026-12-05T20:48:31Z"
+      },
+      {
+        "name": "Canonical headline autofix",
+        "status": "completed",
+        "conclusion": "skipped",
+        "url": "https://github.com/FedorMilovanov/gb-is-my-strength/actions/runs/47567105642/job/145821253758",
+        "started": "2026-12-05T20:43:51Z"
+      },
+      {
+        "name": "Validate source metadata without building dist",
+        "status": "completed",
+        "conclusion": "success",
+        "url": "https://github.com/FedorMilovanov/gb-is-my-strength/actions/runs/47567105642/job/145821252466",
+        "started": "2026-12-05T21:03:46Z"
+      },
+      {
+        "name": "gitleaks",
+        "status": "completed",
+        "conclusion": "success",
+        "url": "https://github.com/FedorMilovanov/gb-is-my-strength/actions/runs/47567105630/job/145821252301",
+        "started": "2026-12-05T20:48:32Z"
+      },
+      {
+        "name": "production-like-contract",
+        "status": "completed",
+        "conclusion": "success",
+        "url": "https://github.com/FedorMilovanov/gb-is-my-strength/actions/runs/47567105680/job/145821251937",
+        "started": "2026-12-05T21:27:36Z"
+      }
+    ],
+    "checks_error": null
+  },
+  {
+    "number": 2463,
+    "title": "[A06 KONTUR] Reader / Print independent audit report",
+    "draft": true,
+    "head": "6086112214d50c845719775a00ec06e9ca99d28e",
+    "base": "3f8f9d9d091c2ecb4b19b3f9bef77004a14c74bb",
+    "ahead": 8,
+    "behind": 2,
+    "compare_error": null,
+    "total": 5,
+    "checks": [
+      {
+        "name": "guard",
+        "status": "completed",
+        "conclusion": "success",
+        "url": "https://github.com/FedorMilovanov/gb-is-my-strength/actions/runs/47567121678/job/145827212830",
+        "started": "2026-12-05T21:11:48Z"
+      },
+      {
+        "name": "guard",
+        "status": "completed",
+        "conclusion": "success",
+        "url": "https://github.com/FedorMilovanov/gb-is-my-strength/actions/runs/47567141198/job/145821366931",
+        "started": "2026-12-05T20:50:28Z"
+      },
+      {
+        "name": "Canonical headline autofix",
+        "status": "completed",
+        "conclusion": "skipped",
+        "url": "https://github.com/FedorMilovanov/gb-is-my-strength/actions/runs/47567121770/job/145821304532",
+        "started": "2026-12-05T20:44:01Z"
+      },
+      {
+        "name": "Validate source metadata without building dist",
+        "status": "completed",
+        "conclusion": "success",
+        "url": "https://github.com/FedorMilovanov/gb-is-my-strength/actions/runs/47567121770/job/145821302544",
+        "started": "2026-12-05T20:51:59Z"
+      },
+      {
+        "name": "gitleaks",
+        "status": "completed",
+        "conclusion": "success",
+        "url": "https://github.com/FedorMilovanov/gb-is-my-strength/actions/runs/47567121666/job/145821302302",
+        "started": "2026-12-05T21:19:46Z"
+      }
+    ],
+    "checks_error": null
+  },
+  {
+    "number": 2464,
+    "title": "fix(reader): preserve cross-tab reading progress in WebKit",
+    "draft": true,
+    "head": "be95178fef369e1e8464f8a5012512a74e72805c",
+    "base": "3f8f9d9d091c2ecb4b19b3f9bef77004a14c74bb",
+    "ahead": 3,
+    "behind": 0,
+    "compare_error": null,
+    "total": 40,
+    "checks": [
+      {
+        "name": "interactive-audit",
+        "status": "completed",
+        "conclusion": "success",
+        "url": "https://github.com/FedorMilovanov/gb-is-my-strength/actions/runs/47571951712/job/145840520306",
+        "started": "2026-12-05T21:47:53Z"
+      },
+      {
+        "name": "Consent, assets and release source contract",
+        "status": "completed",
+        "conclusion": "success",
+        "url": "https://github.com/FedorMilovanov/gb-is-my-strength/actions/runs/47571951567/job/145836664619",
+        "started": "2026-12-05T21:49:34Z"
+      },
+      {
+        "name": "Consent UI and reader-route browser contract",
+        "status": "completed",
+        "conclusion": "success",
+        "url": "https://github.com/FedorMilovanov/gb-is-my-strength/actions/runs/47571951567/job/145836664317",
+        "started": "2026-12-05T21:44:47Z"
+      },
+      {
+        "name": "Chromium + Firefox + WebKit Reader controls and real-asset contracts",
+        "status": "completed",
+        "conclusion": "success",
+        "url": "https://github.com/FedorMilovanov/gb-is-my-strength/actions/runs/47571951630/job/145836663344",
+        "started": "2026-12-05T21:41:45Z"
+      },
+      {
+        "name": "production-like-contract",
+        "status": "completed",
+        "conclusion": "success",
+        "url": "https://github.com/FedorMilovanov/gb-is-my-strength/actions/runs/47571951664/job/145836659865",
+        "started": "2026-12-05T21:39:27Z"
+      },
+      {
+        "name": "Hermenevtika Chromium WebKit chrome contract",
+        "status": "completed",
+        "conclusion": "success",
+        "url": "https://github.com/FedorMilovanov/gb-is-my-strength/actions/runs/47571951712/job/145836655365",
+        "started": "2026-12-05T21:39:40Z"
+      },
+      {
+        "name": "Home Chromium WebKit contract",
+        "status": "completed",
+        "conclusion": "success",
+        "url": "https://github.com/FedorMilovanov/gb-is-my-strength/actions/runs/47571951712/job/145836655109",
+        "started": "2026-12-05T21:38:24Z"
+      },
+      {
+        "name": "NEWS document exhibit (chromium)",
+        "status": "completed",
+        "conclusion": "success",
+        "url": "https://github.com/FedorMilovanov/gb-is-my-strength/actions/runs/47571951720/job/145836646232",
+        "started": "2026-12-05T21:53:12Z"
+      },
+      {
+        "name": "G3/JOURNAL mobile keyboard and sources (chromium)",
+        "status": "completed",
+        "conclusion": "success",
+        "url": "https://github.com/FedorMilovanov/gb-is-my-strength/actions/runs/47571951720/job/145836646184",
+        "started": "2026-12-05T21:47:06Z"
+      },
+      {
+        "name": "NEWS document exhibit (firefox)",
+        "status": "completed",
+        "conclusion": "success",
+        "url": "https://github.com/FedorMilovanov/gb-is-my-strength/actions/runs/47571951720/job/145836646173",
+        "started": "2026-12-05T21:49:22Z"
+      },
+      {
+        "name": "G3/JOURNAL real PDF A4/Letter JS/noJS",
+        "status": "completed",
+        "conclusion": "success",
+        "url": "https://github.com/FedorMilovanov/gb-is-my-strength/actions/runs/47571951720/job/145836646115",
+        "started": "2026-12-05T21:52:06Z"
+      },
+      {
+        "name": "G3/JOURNAL mobile keyboard and sources (firefox)",
+        "status": "completed",
+        "conclusion": "success",
+        "url": "https://github.com/FedorMilovanov/gb-is-my-strength/actions/runs/47571951720/job/145836646081",
+        "started": "2026-12-05T21:46:51Z"
+      },
+      {
+        "name": "NEWS document exhibit (webkit)",
+        "status": "completed",
+        "conclusion": "success",
+        "url": "https://github.com/FedorMilovanov/gb-is-my-strength/actions/runs/47571951720/job/145836646038",
+        "started": "2026-12-05T21:43:13Z"
+      },
+      {
+        "name": "G3/JOURNAL mobile keyboard and sources (webkit)",
+        "status": "completed",
+        "conclusion": "success",
+        "url": "https://github.com/FedorMilovanov/gb-is-my-strength/actions/runs/47571951720/job/145836645957",
+        "started": "2026-12-05T21:34:44Z"
+      },
+      {
+        "name": "pixel-diff",
+        "status": "completed",
+        "conclusion": "success",
+        "url": "https://github.com/FedorMilovanov/gb-is-my-strength/actions/runs/47571951580/job/145836598199",
+        "started": "2026-12-05T21:34:45Z"
+      },
+      {
+        "name": "a4-paper",
+        "status": "completed",
+        "conclusion": "success",
+        "url": "https://github.com/FedorMilovanov/gb-is-my-strength/actions/runs/47571951682/job/145836591056",
+        "started": "2026-12-05T21:34:46Z"
+      },
+      {
+        "name": "Placement and asset autofix",
+        "status": "completed",
+        "conclusion": "skipped",
+        "url": "https://github.com/FedorMilovanov/gb-is-my-strength/actions/runs/47571951603/job/145836577186",
+        "started": "2026-12-05T21:34:28Z"
+      },
+      {
+        "name": "guard",
+        "status": "completed",
+        "conclusion": "failure",
+        "url": "https://github.com/FedorMilovanov/gb-is-my-strength/actions/runs/47571951678/job/145836577075",
+        "started": "2026-12-05T21:47:52Z"
+      },
+      {
+        "name": "Public surfaces — webkit touch/scroll",
+        "status": "completed",
+        "conclusion": "success",
+        "url": "https://github.com/FedorMilovanov/gb-is-my-strength/actions/runs/47571951620/job/145836576593",
+        "started": "2026-12-05T21:50:06Z"
+      },
+      {
+        "name": "registry-contracts",
+        "status": "completed",
+        "conclusion": "success",
+        "url": "https://github.com/FedorMilovanov/gb-is-my-strength/actions/runs/47571951620/job/145836576584",
+        "started": "2026-12-05T21:46:16Z"
+      },
+      {
+        "name": "public-surface-browser-matrix",
+        "status": "completed",
+        "conclusion": "success",
+        "url": "https://github.com/FedorMilovanov/gb-is-my-strength/actions/runs/47571951620/job/145836576566",
+        "started": "2026-12-05T21:35:40Z"
+      },
+      {
+        "name": "Public surfaces — chromium touch/scroll",
+        "status": "completed",
+        "conclusion": "success",
+        "url": "https://github.com/FedorMilovanov/gb-is-my-strength/actions/runs/47571951620/job/145836576273",
+        "started": "2026-12-05T21:49:02Z"
+      },
+      {
+        "name": "Browser contract",
+        "status": "completed",
+        "conclusion": "success",
+        "url": "https://github.com/FedorMilovanov/gb-is-my-strength/actions/runs/47571951603/job/145836575960",
+        "started": "2026-12-05T21:39:35Z"
+      },
+      {
+        "name": "Source contract",
+        "status": "completed",
+        "conclusion": "success",
+        "url": "https://github.com/FedorMilovanov/gb-is-my-strength/actions/runs/47571951603/job/145836575735",
+        "started": "2026-12-05T21:40:24Z"
+      },
+      {
+        "name": "Source and Chromium lifecycle contracts",
+        "status": "completed",
+        "conclusion": "success",
+        "url": "https://github.com/FedorMilovanov/gb-is-my-strength/actions/runs/47571951584/job/145836575350",
+        "started": "2026-12-05T21:34:54Z"
+      },
+      {
+        "name": "Source and Chromium favorite-store contract",
+        "status": "completed",
+        "conclusion": "success",
+        "url": "https://github.com/FedorMilovanov/gb-is-my-strength/actions/runs/47571951558/job/145836575312",
+        "started": "2026-12-05T21:46:55Z"
+      },
+      {
+        "name": "Canonical headline autofix",
+        "status": "completed",
+        "conclusion": "skipped",
+        "url": "https://github.com/FedorMilovanov/gb-is-my-strength/actions/runs/47571951629/job/145836575037",
+        "started": "2026-12-05T21:34:28Z"
+      },
+      {
+        "name": "contract",
+        "status": "completed",
+        "conclusion": "success",
+        "url": "https://github.com/FedorMilovanov/gb-is-my-strength/actions/runs/47571951728/job/145836573780",
+        "started": "2026-12-05T21:37:57Z"
+      },
+      {
+        "name": "Chromium + WebKit full-site menu contract",
+        "status": "completed",
+        "conclusion": "success",
+        "url": "https://github.com/FedorMilovanov/gb-is-my-strength/actions/runs/47571951636/job/145836573414",
+        "started": "2026-12-05T21:35:05Z"
+      },
+      {
+        "name": "capture",
+        "status": "completed",
+        "conclusion": "success",
+        "url": "https://github.com/FedorMilovanov/gb-is-my-strength/actions/runs/47571951707/job/145836573393",
+        "started": "2026-12-05T21:34:58Z"
+      },
+      {
+        "name": "Bible App — chromium deep clicks",
+        "status": "completed",
+        "conclusion": "success",
+        "url": "https://github.com/FedorMilovanov/gb-is-my-strength/actions/runs/47571951559/job/145836573362",
+        "started": "2026-12-05T21:38:27Z"
+      },
+      {
+        "name": "Validate source metadata without building dist",
+        "status": "completed",
+        "conclusion": "success",
+        "url": "https://github.com/FedorMilovanov/gb-is-my-strength/actions/runs/47571951629/job/145836573341",
+        "started": "2026-12-05T21:51:40Z"
+      },
+      {
+        "name": "Vosk loader retry contract",
+        "status": "completed",
+        "conclusion": "success",
+        "url": "https://github.com/FedorMilovanov/gb-is-my-strength/actions/runs/47571951578/job/145836573335",
+        "started": "2026-12-05T21:38:07Z"
+      },
+      {
+        "name": "gitleaks",
+        "status": "completed",
+        "conclusion": "success",
+        "url": "https://github.com/FedorMilovanov/gb-is-my-strength/actions/runs/47571951672/job/145836573319",
+        "started": "2026-12-05T21:34:37Z"
+      },
+      {
+        "name": "Build and audit production-like candidate",
+        "status": "completed",
+        "conclusion": "success",
+        "url": "https://github.com/FedorMilovanov/gb-is-my-strength/actions/runs/47571951563/job/145836573231",
+        "started": "2026-12-05T21:34:34Z"
+      },
+      {
+        "name": "Exact Scripture occurrences before Pagefind",
+        "status": "completed",
+        "conclusion": "success",
+        "url": "https://github.com/FedorMilovanov/gb-is-my-strength/actions/runs/47571951648/job/145836573206",
+        "started": "2026-12-05T21:34:41Z"
+      },
+      {
+        "name": "head-asset-authority",
+        "status": "completed",
+        "conclusion": "success",
+        "url": "https://github.com/FedorMilovanov/gb-is-my-strength/actions/runs/47571951548/job/145836573166",
+        "started": "2026-12-05T21:46:45Z"
+      },
+      {
+        "name": "metadata-ssot-closure",
+        "status": "completed",
+        "conclusion": "success",
+        "url": "https://github.com/FedorMilovanov/gb-is-my-strength/actions/runs/47571951579/job/145836573140",
+        "started": "2026-12-05T21:40:19Z"
+      },
+      {
+        "name": "Bible App — webkit deep clicks",
+        "status": "completed",
+        "conclusion": "success",
+        "url": "https://github.com/FedorMilovanov/gb-is-my-strength/actions/runs/47571951559/job/145836573065",
+        "started": "2026-12-05T21:34:46Z"
+      },
+      {
+        "name": "Search combobox, modal and touch contract",
+        "status": "completed",
+        "conclusion": "success",
+        "url": "https://github.com/FedorMilovanov/gb-is-my-strength/actions/runs/47571951557/job/145836572865",
+        "started": "2026-12-05T21:35:18Z"
+      }
+    ],
+    "checks_error": null
+  },
+  {
+    "number": 2465,
+    "title": "[A09 TACTILE] Fix /app/ 320px section-heading reflow and tighten overflow guard",
+    "draft": true,
+    "head": "1eaa2a93c8506b0a1c12d704572a587cc956b3f6",
+    "base": "3f8f9d9d091c2ecb4b19b3f9bef77004a14c74bb",
+    "ahead": 4,
+    "behind": 0,
+    "compare_error": null,
+    "total": 26,
+    "checks": [
+      {
+        "name": "Canonical headline autofix",
+        "status": "completed",
+        "conclusion": "skipped",
+        "url": "https://github.com/FedorMilovanov/gb-is-my-strength/actions/runs/47572340904/job/145837796569",
+        "started": "2026-12-05T21:38:33Z"
+      },
+      {
+        "name": "Placement and asset autofix",
+        "status": "completed",
+        "conclusion": "skipped",
+        "url": "https://github.com/FedorMilovanov/gb-is-my-strength/actions/runs/47572340920/job/145837796119",
+        "started": "2026-12-05T21:38:33Z"
+      },
+      {
+        "name": "Scripture occurrence index autofix",
+        "status": "completed",
+        "conclusion": "skipped",
+        "url": "https://github.com/FedorMilovanov/gb-is-my-strength/actions/runs/47572340892/job/145837795959",
+        "started": "2026-12-05T21:38:33Z"
+      },
+      {
+        "name": "Search manifest, RSS and sitemap autofix",
+        "status": "completed",
+        "conclusion": "skipped",
+        "url": "https://github.com/FedorMilovanov/gb-is-my-strength/actions/runs/47572340845/job/145837795833",
+        "started": "2026-12-05T21:38:33Z"
+      },
+      {
+        "name": "public-surface-browser-matrix",
+        "status": "completed",
+        "conclusion": "success",
+        "url": "https://github.com/FedorMilovanov/gb-is-my-strength/actions/runs/47572340922/job/145837795400",
+        "started": "2026-12-05T21:52:59Z"
+      },
+      {
+        "name": "Public surfaces — chromium touch/scroll",
+        "status": "completed",
+        "conclusion": "success",
+        "url": "https://github.com/FedorMilovanov/gb-is-my-strength/actions/runs/47572340922/job/145837795385",
+        "started": "2026-12-05T21:53:00Z"
+      },
+      {
+        "name": "registry-contracts",
+        "status": "completed",
+        "conclusion": "success",
+        "url": "https://github.com/FedorMilovanov/gb-is-my-strength/actions/runs/47572340922/job/145837795338",
+        "started": "2026-12-05T21:52:28Z"
+      },
+      {
+        "name": "Browser contract",
+        "status": "completed",
+        "conclusion": "success",
+        "url": "https://github.com/FedorMilovanov/gb-is-my-strength/actions/runs/47572340920/job/145837795305",
+        "started": "2026-12-05T21:52:00Z"
+      },
+      {
+        "name": "Build and audit production-like candidate",
+        "status": "completed",
+        "conclusion": "success",
+        "url": "https://github.com/FedorMilovanov/gb-is-my-strength/actions/runs/47572340885/job/145837795182",
+        "started": "2026-12-05T21:41:31Z"
+      },
+      {
+        "name": "head-asset-authority",
+        "status": "completed",
+        "conclusion": "success",
+        "url": "https://github.com/FedorMilovanov/gb-is-my-strength/actions/runs/47572340887/job/145837795179",
+        "started": "2026-12-05T21:51:24Z"
+      },
+      {
+        "name": "publication-admission",
+        "status": "completed",
+        "conclusion": "success",
+        "url": "https://github.com/FedorMilovanov/gb-is-my-strength/actions/runs/47572340937/job/145837795078",
+        "started": "2026-12-05T21:39:04Z"
+      },
+      {
+        "name": "Public surfaces — webkit touch/scroll",
+        "status": "completed",
+        "conclusion": "success",
+        "url": "https://github.com/FedorMilovanov/gb-is-my-strength/actions/runs/47572340922/job/145837795051",
+        "started": "2026-12-05T21:51:52Z"
+      },
+      {
+        "name": "Source contract",
+        "status": "completed",
+        "conclusion": "success",
+        "url": "https://github.com/FedorMilovanov/gb-is-my-strength/actions/runs/47572340920/job/145837795038",
+        "started": "2026-12-05T21:46:59Z"
+      },
+      {
+        "name": "pixel-diff",
+        "status": "completed",
+        "conclusion": "success",
+        "url": "https://github.com/FedorMilovanov/gb-is-my-strength/actions/runs/47572340822/job/145837795035",
+        "started": "2026-12-05T21:50:15Z"
+      },
+      {
+        "name": "Validate source metadata without building dist",
+        "status": "completed",
+        "conclusion": "success",
+        "url": "https://github.com/FedorMilovanov/gb-is-my-strength/actions/runs/47572340904/job/145837794837",
+        "started": "2026-12-05T21:40:43Z"
+      },
+      {
+        "name": "gitleaks",
+        "status": "completed",
+        "conclusion": "success",
+        "url": "https://github.com/FedorMilovanov/gb-is-my-strength/actions/runs/47572340836/job/145837794701",
+        "started": "2026-12-05T21:49:36Z"
+      },
+      {
+        "name": "guard",
+        "status": "completed",
+        "conclusion": "success",
+        "url": "https://github.com/FedorMilovanov/gb-is-my-strength/actions/runs/47572340910/job/145837794699",
+        "started": "2026-12-05T21:51:40Z"
+      },
+      {
+        "name": "Deterministic source index and dist witness",
+        "status": "completed",
+        "conclusion": "success",
+        "url": "https://github.com/FedorMilovanov/gb-is-my-strength/actions/runs/47572340892/job/145837794660",
+        "started": "2026-12-05T21:47:19Z"
+      },
+      {
+        "name": "Manifest and RSS/sitemap normalizer contract",
+        "status": "completed",
+        "conclusion": "success",
+        "url": "https://github.com/FedorMilovanov/gb-is-my-strength/actions/runs/47572340845/job/145837794642",
+        "started": "2026-12-05T21:49:58Z"
+      },
+      {
+        "name": "metadata-ssot-closure",
+        "status": "completed",
+        "conclusion": "success",
+        "url": "https://github.com/FedorMilovanov/gb-is-my-strength/actions/runs/47572340886/job/145837794630",
+        "started": "2026-12-05T21:49:33Z"
+      },
+      {
+        "name": "production-like-contract",
+        "status": "completed",
+        "conclusion": "success",
+        "url": "https://github.com/FedorMilovanov/gb-is-my-strength/actions/runs/47572340847/job/145837794540",
+        "started": "2026-12-05T21:39:09Z"
+      },
+      {
+        "name": "Bible App — webkit deep clicks",
+        "status": "completed",
+        "conclusion": "success",
+        "url": "https://github.com/FedorMilovanov/gb-is-my-strength/actions/runs/47572340811/job/145837794534",
+        "started": "2026-12-05T21:41:57Z"
+      },
+      {
+        "name": "Pagefind scripture, noindex and RSS/sitemap contract",
+        "status": "completed",
+        "conclusion": "success",
+        "url": "https://github.com/FedorMilovanov/gb-is-my-strength/actions/runs/47572340845/job/145837794398",
+        "started": "2026-12-05T21:48:07Z"
+      },
+      {
+        "name": "Bible App — chromium deep clicks",
+        "status": "completed",
+        "conclusion": "success",
+        "url": "https://github.com/FedorMilovanov/gb-is-my-strength/actions/runs/47572340811/job/145837794184",
+        "started": "2026-12-05T21:38:35Z"
+      },
+      {
+        "name": "native-source-contract",
+        "status": "completed",
+        "conclusion": "success",
+        "url": "https://github.com/FedorMilovanov/gb-is-my-strength/actions/runs/47572340802/job/145837794166",
+        "started": "2026-12-05T21:43:51Z"
+      },
+      {
+        "name": "Search combobox, modal and touch contract",
+        "status": "completed",
+        "conclusion": "success",
+        "url": "https://github.com/FedorMilovanov/gb-is-my-strength/actions/runs/47572340805/job/145837793991",
+        "started": "2026-12-05T21:41:37Z"
+      }
+    ],
+    "checks_error": null
+  },
+  {
+    "number": 2466,
+    "title": "[A08 KANON] Research/editorial audit: FAQ parity, TMS attribution, reading-time consistency",
+    "draft": true,
+    "head": "3bb69a607a316c463758a4c726151bc06686c012",
+    "base": "3f8f9d9d091c2ecb4b19b3f9bef77004a14c74bb",
+    "ahead": 2,
+    "behind": 1,
+    "compare_error": null,
+    "total": 4,
+    "checks": [
+      {
+        "name": "Canonical headline autofix",
+        "status": "completed",
+        "conclusion": "skipped",
+        "url": "https://github.com/FedorMilovanov/gb-is-my-strength/actions/runs/47560013737/job/145798885826",
+        "started": "2026-12-05T19:30:49Z"
+      },
+      {
+        "name": "Validate source metadata without building dist",
+        "status": "completed",
+        "conclusion": "success",
+        "url": "https://github.com/FedorMilovanov/gb-is-my-strength/actions/runs/47560013737/job/145798884544",
+        "started": "2026-12-05T20:01:58Z"
+      },
+      {
+        "name": "guard",
+        "status": "completed",
+        "conclusion": "success",
+        "url": "https://github.com/FedorMilovanov/gb-is-my-strength/actions/runs/47560013711/job/145798883895",
+        "started": "2026-12-05T19:42:54Z"
+      },
+      {
+        "name": "gitleaks",
+        "status": "completed",
+        "conclusion": "success",
+        "url": "https://github.com/FedorMilovanov/gb-is-my-strength/actions/runs/47560013508/job/145798883691",
+        "started": "2026-12-05T19:47:38Z"
+      }
+    ],
+    "checks_error": null
+  },
+  {
+    "number": 2467,
+    "title": "docs(arena): clarify GB cohort delivery and adaptive team model",
+    "draft": true,
+    "head": "187d030651e5d39236292cb52f4427899954c87b",
+    "base": "3f8f9d9d091c2ecb4b19b3f9bef77004a14c74bb",
+    "ahead": 10,
+    "behind": 1,
+    "compare_error": null,
+    "total": 7,
+    "checks": [
+      {
+        "name": "Canonical headline autofix",
+        "status": "completed",
+        "conclusion": "skipped",
+        "url": "https://github.com/FedorMilovanov/gb-is-my-strength/actions/runs/47564150908/job/145811988875",
+        "started": "2026-12-05T20:13:45Z"
+      },
+      {
+        "name": "gitleaks",
+        "status": "completed",
+        "conclusion": "success",
+        "url": "https://github.com/FedorMilovanov/gb-is-my-strength/actions/runs/47564150901/job/145811987571",
+        "started": "2026-12-05T20:13:47Z"
+      },
+      {
+        "name": "Machine writer lease and workflow CAS contract",
+        "status": "completed",
+        "conclusion": "success",
+        "url": "https://github.com/FedorMilovanov/gb-is-my-strength/actions/runs/47564150927/job/145811987554",
+        "started": "2026-12-05T20:13:47Z"
+      },
+      {
+        "name": "guard",
+        "status": "completed",
+        "conclusion": "success",
+        "url": "https://github.com/FedorMilovanov/gb-is-my-strength/actions/runs/47564150882/job/145811987524",
+        "started": "2026-12-05T20:13:47Z"
+      },
+      {
+        "name": "Validate source metadata without building dist",
+        "status": "completed",
+        "conclusion": "success",
+        "url": "https://github.com/FedorMilovanov/gb-is-my-strength/actions/runs/47564150908/job/145811987409",
+        "started": "2026-12-05T20:13:46Z"
+      },
+      {
+        "name": "validate",
+        "status": "completed",
+        "conclusion": "success",
+        "url": "https://github.com/FedorMilovanov/gb-is-my-strength/actions/runs/47564150887/job/145811987204",
+        "started": "2026-12-05T20:13:47Z"
+      },
+      {
+        "name": "guard",
+        "status": "completed",
+        "conclusion": "success",
+        "url": "https://github.com/FedorMilovanov/gb-is-my-strength/actions/runs/47564145288/job/145811970477",
+        "started": "2026-12-05T20:13:43Z"
+      }
+    ],
+    "checks_error": null
+  }
+]

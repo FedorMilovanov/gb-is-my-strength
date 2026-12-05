@@ -1,0 +1,365 @@
+[
+  [
+    2402,
+    "Hermenevtika Chromium WebKit chrome contract",
+    "141615228649",
+    "Runtime Interactive Audit",
+    [
+      "Build production-like dist",
+      "Upload Hermenevtika exact-head evidence"
+    ]
+  ],
+  [
+    2402,
+    "built-index-contract",
+    "141615228175",
+    "Pagefind Landing Body Contract",
+    [
+      "Run npm run strangler:build:production-like",
+      "Run actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a"
+    ]
+  ],
+  [
+    2402,
+    "Bible App — webkit deep clicks",
+    "141615227776",
+    "Bible App Deep Browser Contract",
+    [
+      "Build production-like dist"
+    ]
+  ],
+  [
+    2402,
+    "Home Chromium WebKit contract",
+    "141615227621",
+    "Runtime Interactive Audit",
+    [
+      "Build production-like dist",
+      "Upload homepage, genealogy and A13 browser evidence"
+    ]
+  ],
+  [
+    2402,
+    "Bible App — chromium deep clicks",
+    "141615227341",
+    "Bible App Deep Browser Contract",
+    [
+      "Build production-like dist"
+    ]
+  ],
+  [
+    2402,
+    "Public surfaces — webkit touch/scroll",
+    "141615227291",
+    "Route Registry Validators",
+    [
+      "Build production-like dist"
+    ]
+  ],
+  [
+    2402,
+    "Build and audit production-like candidate",
+    "141615227254",
+    "Deploy Candidate Contract",
+    [
+      "Static publication source gates",
+      "Upload deploy-candidate diagnostics"
+    ]
+  ],
+  [
+    2402,
+    "Chromium WebKit reduced-motion contract",
+    "141615227173",
+    "Konfessii Reduced Motion Contract",
+    [
+      "Build production-like dist",
+      "Upload reduced-motion evidence"
+    ]
+  ],
+  [
+    2402,
+    "Binary header + JSON-LD mutation contract",
+    "141615227172",
+    "Schema Image Dimensions Contract",
+    [
+      "Build production-like dist"
+    ]
+  ],
+  [
+    2402,
+    "Public surfaces — chromium touch/scroll",
+    "141615227053",
+    "Route Registry Validators",
+    [
+      "Build production-like dist"
+    ]
+  ],
+  [
+    2402,
+    "Chromium WebKit cold bootstrap",
+    "141615227003",
+    "Search Cold Bootstrap Contract",
+    [
+      "Build production-like dist",
+      "Upload cold-bootstrap evidence"
+    ]
+  ],
+  [
+    2402,
+    "public-surface-browser-matrix",
+    "141615226834",
+    "Route Registry Validators",
+    [
+      "Build production-like dist",
+      "Upload browser, SEO and search-policy reports"
+    ]
+  ],
+  [
+    2402,
+    "production-like-contract",
+    "141615226799",
+    "Source Authority Contract",
+    [
+      "Build production-like dist",
+      "Upload source authority diagnostics"
+    ]
+  ],
+  [
+    2402,
+    "Chromium WebKit reader semantic projection",
+    "141615226755",
+    "Reader Linear Text Projection Contract",
+    [
+      "Build production-like dist",
+      "Upload semantic projection evidence"
+    ]
+  ],
+  [
+    2402,
+    "Chromium WebKit Atlas focus lifecycle",
+    "141615226606",
+    "Atlas Focus State Contract",
+    [
+      "Build production-like dist",
+      "Upload Atlas focus evidence"
+    ]
+  ],
+  [
+    2402,
+    "metadata-ssot-closure",
+    "141615226589",
+    "Metadata SSOT Closure",
+    [
+      "Build production-like metadata surface"
+    ]
+  ],
+  [
+    2402,
+    "Chromium WebKit Intro focus lifecycle",
+    "141615226530",
+    "MapEngine Intro Focus Contract",
+    [
+      "Build production-like dist",
+      "Upload exact evidence"
+    ]
+  ],
+  [
+    2402,
+    "Native owners + Chromium WebKit",
+    "141615226516",
+    "Article Capability Completeness",
+    [
+      "Build production-like dist"
+    ]
+  ],
+  [
+    2402,
+    "native-source-contract",
+    "141615226413",
+    "Native Source Contract",
+    [
+      "Astro type and template check"
+    ]
+  ],
+  [
+    2403,
+    "Chromium WebKit cold bootstrap",
+    "141615272911",
+    "Search Cold Bootstrap Contract",
+    [
+      "Run cold-bootstrap browser contract"
+    ]
+  ],
+  [
+    2403,
+    "guard",
+    "141615270921",
+    "Shared Files Guard",
+    [
+      "Guard active lane collisions"
+    ]
+  ],
+  [
+    2404,
+    "guard",
+    "141615306620",
+    "Shared Files Guard",
+    [
+      "Guard active lane collisions"
+    ]
+  ],
+  [
+    2419,
+    "Chromium + Firefox + WebKit Reader controls and real-asset contracts",
+    "145772387796",
+    "Reader Controls Accessibility",
+    [
+      "Run exact-head reading progress and lazy boundary contract"
+    ]
+  ],
+  [
+    2443,
+    "guard",
+    "145592032552",
+    "Shared Files Guard",
+    [
+      "Resolve live PR diff authority"
+    ]
+  ],
+  [
+    2444,
+    "guard",
+    "145592838875",
+    "Shared Files Guard",
+    [
+      "Resolve live PR diff authority"
+    ]
+  ],
+  [
+    2447,
+    "Build and audit production-like candidate",
+    "145588608754",
+    "Deploy Candidate Contract",
+    [
+      "Genealogy full browser release gate"
+    ]
+  ],
+  [
+    2450,
+    "guard",
+    "145762307399",
+    "Shared Files Guard",
+    [
+      "Guard active lane collisions"
+    ]
+  ],
+  [
+    2451,
+    "Chromium + Firefox + WebKit Reader controls and real-asset contracts",
+    "145850801547",
+    "Reader Controls Accessibility",
+    [
+      "Run exact-head Library source browser integration",
+      "Run exact-head reading progress and lazy boundary contract"
+    ]
+  ],
+  [
+    2453,
+    "interactive-audit",
+    "145800349032",
+    "Runtime Interactive Audit",
+    [
+      "Runtime interactive audit with durable evidence"
+    ]
+  ],
+  [
+    2453,
+    "Chromium + Firefox + WebKit Reader controls and real-asset contracts",
+    "145786400501",
+    "Reader Controls Accessibility",
+    [
+      "Run exact-head Gill whole-page and atlas contracts"
+    ]
+  ],
+  [
+    2454,
+    "guard",
+    "145734993706",
+    "Shared Files Guard",
+    [
+      "Guard active lane collisions"
+    ]
+  ],
+  [
+    2454,
+    "Authored route geometry (firefox)",
+    "145732134216",
+    "Map Keyboard Contract",
+    [
+      "Verify authored and fallback route geometry"
+    ]
+  ],
+  [
+    2454,
+    "source-contract",
+    "145732134179",
+    "Map Keyboard Contract",
+    [
+      "Verify route capability runtime contract"
+    ]
+  ],
+  [
+    2454,
+    "Authored route geometry (webkit)",
+    "145732134129",
+    "Map Keyboard Contract",
+    [
+      "Verify authored and fallback route geometry"
+    ]
+  ],
+  [
+    2454,
+    "Authored route geometry (chromium)",
+    "145732134062",
+    "Map Keyboard Contract",
+    [
+      "Verify authored and fallback route geometry"
+    ]
+  ],
+  [
+    2454,
+    "contract",
+    "145732133259",
+    "Map Archaeology Projection",
+    [
+      "Validate direct engine projection contract"
+    ]
+  ],
+  [
+    2454,
+    "guard",
+    "145732117778",
+    "Shared Files Guard",
+    [
+      "Map initial-state regressions"
+    ]
+  ],
+  [
+    2456,
+    "Build and audit curated projection",
+    "145852331493",
+    "Genealogy v2 Publishable Projection",
+    [
+      "Build curated publishable projection"
+    ]
+  ],
+  [
+    2464,
+    "guard",
+    "145836577075",
+    "Shared Files Guard",
+    [
+      "Guard active lane collisions"
+    ]
+  ]
+]
