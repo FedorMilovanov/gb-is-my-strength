@@ -3,10 +3,9 @@
  * Adjudicate the raw Bible App browser report without hiding product failures.
  *
  * The deep contract intentionally runs with outbound Telegram and telemetry
- * isolated from the public network. Chromium/WebKit differ in how they expose
- * a target=_blank navigation whose response is locally fulfilled (popup page
- * may remain blank or never materialize), and WebKit reports two known browser
- * environment diagnostics that are not site failures. Those are excluded here;
+ * isolated from the public network. Telegram is fulfilled with a local HTML
+ * document, so popup creation and exact popup URL are mandatory in both engines.
+ * Only the two known WebKit environment diagnostics are excluded here;
  * all geometry, navigation, href/startapp, focus, page/runtime and asset
  * failures remain fail-closed.
  */
@@ -26,11 +25,6 @@ const raw = JSON.parse(await readFile(rawPath, 'utf8'));
 function isEnvironmentNoise(failure) {
   const contract = String(failure.contract || '');
   const detail = String(failure.detail || '');
-
-  // The anchor click itself already ran. With t.me fulfilled locally as 204,
-  // engines do not guarantee a materialized popup document or final popup URL.
-  // Exact href/startapp, target and rel assertions remain mandatory in raw data.
-  if (/:popup(?:-url)?$/.test(contract)) return true;
 
   // WebKit emits these from the isolated browser environment. They do not come
   // from a same-origin production asset or application exception.
