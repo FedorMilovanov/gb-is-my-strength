@@ -8,7 +8,8 @@
  * контента = красный гейт, пока PR явно не объяснит удаление.
  *
  * Запуск:
- *   node scripts/atlas-inventory.js            — пересчитать и записать базовую линию
+ *   node scripts/atlas-inventory.js            — вывести сводку, не меняя файлы
+ *   node scripts/atlas-inventory.js --write    — пересчитать и записать базовую линию
  *                                                data/atlas-inventory-baseline.json
  *                                                (+ локальный отчёт reports/atlas-inventory.md)
  *   node scripts/atlas-inventory.js --check    — сравнить с базовой линией,
@@ -175,7 +176,7 @@ function toMarkdown(inv) {
   const lines = [];
   lines.push('# Atlas inventory — базовая линия контент-паритета (гейт G6)');
   lines.push('');
-  lines.push('Источник: `node scripts/atlas-inventory.js`. Не редактировать вручную.');
+  lines.push('Источник: `node scripts/atlas-inventory.js --write`. Не редактировать вручную.');
   lines.push('Уменьшение любого счётчика против этой линии = потеря контента (см. `docs/ATLAS-CONTRACT-2026-07-10.md §8`).');
   lines.push('');
   lines.push('| Карта | Публикация | ' + cols.join(' | ') + ' |');
@@ -199,7 +200,7 @@ function toMarkdown(inv) {
 
 function runCheck(current) {
   if (!fs.existsSync(REPORT_JSON)) {
-    console.error('[atlas-inventory] --check: базовая линия data/atlas-inventory-baseline.json не найдена. Сначала запусти без --check.');
+    console.error('[atlas-inventory] --check: базовая линия data/atlas-inventory-baseline.json не найдена. Создание эталона — осознанное решение: node scripts/atlas-inventory.js --write.');
     process.exit(1);
   }
   const baseline = JSON.parse(fs.readFileSync(REPORT_JSON, 'utf8'));

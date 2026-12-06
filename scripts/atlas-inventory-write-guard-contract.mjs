@@ -22,7 +22,7 @@ import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import path from 'node:path';
 import os from 'node:os';
-import { execFileSync } from 'node:child_process';
+import { execFileSync, spawnSync } from 'node:child_process';
 import { fileURLToPath } from 'node:url';
 
 const ROOT = path.dirname(fileURLToPath(new URL('.', import.meta.url)));
@@ -50,6 +50,14 @@ try {
   fs.copyFileSync(SCRIPT, path.join(copy, 'scripts', 'atlas-inventory.js'));
 
   const baselinePath = path.join(copy, 'data', 'atlas-inventory-baseline.json');
+  // Если база отсутствует, подсказка должна называть команду, которая её создаёт.
+  const absent = spawnSync(process.execPath, [path.join(copy, 'scripts', 'atlas-inventory.js'), '--check'],
+    { cwd: copy, encoding: 'utf8' });
+  assert.equal(absent.status, 1, '--check без эталона обязан завершаться с ошибкой');
+  assert.match(absent.stderr, /node scripts\/atlas-inventory\.js --write/,
+    'подсказка при отсутствии эталона обязана называть --write');
+  assert.equal(fs.existsSync(baselinePath), false, '--check не должен создавать эталон');
+
   // Нарочно испорченная база: гейт обязан краснеть.
   fs.writeFileSync(baselinePath, JSON.stringify({ maps: [{ slug: 'avraam', counts: { places: 999 } }] }, null, 2));
 
@@ -78,6 +86,9 @@ try {
   assert.equal(run(['--write']), 0, '--write обязан завершаться успешно');
   assert.notEqual(fs.readFileSync(baselinePath, 'utf8'), beforeRun,
     '--write обязан перезаписать baseline');
+  assert.match(fs.readFileSync(path.join(copy, 'reports', 'atlas-inventory.md'), 'utf8'),
+    /Источник: `node scripts\/atlas-inventory\.js --write`/,
+    'отчёт обязан указывать команду, которая его создала');
   assert.equal(run(['--check']), 0, 'после --write база совпадает и --check зелёный');
 } finally {
   fs.rmSync(tmp, { recursive: true, force: true });
