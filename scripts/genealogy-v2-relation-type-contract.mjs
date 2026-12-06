@@ -21,7 +21,12 @@
  *   1. committed artefacts pass;
  *   2. a known-defect fixture fails (negative witness);
  *   3. the negative witness is derived from the defect class, not hardcoded to
- *      one pair — so a future `spouse`+`children` typo cannot re-enter green.
+ *      one pair — so a future `spouse`+`children` typo cannot re-enter green;
+ *   4. the same corruption pushed deeper into `children[]` is rejected too:
+ *      the pair check cannot see "spouse is a descendant at depth >= 2", so the
+ *      transitive descent invariant is proven separately, together with a
+ *      negative control showing that mere shared ancestry (siblings, cousins)
+ *      is still allowed.
  *
  * Read-only: it never regenerates or rewrites the projection.
  */
@@ -31,6 +36,8 @@ import { fileURLToPath } from 'node:url';
 import {
   findCrossTypePairConflicts,
   assertNoCrossTypePairs,
+  findAncestorSpouseConflicts,
+  assertNoAncestorSpouses,
 } from './genealogy-build/lib/relation-type.mjs';
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
@@ -102,6 +109,44 @@ const reversed = [
 assert(findCrossTypePairConflicts(reversed).length === 1,
   'Cross-type invariant must be direction-independent');
 
+// --- 6. Descent invariant: no spouse may descend from their partner ---------
+// The pair check above is blind to the same corruption pushed one generation
+// deeper: `grandparent.children` wrongly containing a grandchild is not a
+// parent/spouse pair collision, yet it publishes "husband of his own
+// great-grandmother". This angle proves the transitive rule exists and is real.
+assert(findAncestorSpouseConflicts(relations).length === 0,
+  `Published spouse is a descendant of their partner: ${findAncestorSpouseConflicts(relations).join(', ')}`);
+
+// Positive control: a two-generation chain must be detected.
+const deepWitness = [
+  { kind: 'parent', from: 'grandfather', to: 'father', role: 'father' },
+  { kind: 'parent', from: 'father', to: 'child', role: 'father' },
+  { kind: 'spouse', from: 'grandfather', to: 'child' },
+];
+const deepDetected = findAncestorSpouseConflicts(deepWitness);
+assert(deepDetected.length === 1,
+  `Descent invariant must catch a spouse two generations down, got ${JSON.stringify(deepDetected)}`);
+
+// Negative control: siblings and cousins share ancestors but not a descent
+// path, so a marriage between them is not a descent violation and must be
+// allowed. Without this, the invariant could be "reject any shared ancestor",
+// which would block legitimate cousin marriages for the wrong reason.
+const siblingSpouses = [
+  { kind: 'parent', from: 'parent', to: 'brother', role: 'father' },
+  { kind: 'parent', from: 'parent', to: 'sister', role: 'father' },
+  { kind: 'spouse', from: 'brother', to: 'sister' },
+];
+assert(findAncestorSpouseConflicts(siblingSpouses).length === 0,
+  'Descent invariant must not reject spouse pairs that merely share an ancestor');
+
+// `legal-parent` must not imply descent on its own.
+const legalDescent = [
+  { kind: 'legal-parent', from: 'a', to: 'b', role: 'legal-father' },
+  { kind: 'spouse', from: 'a', to: 'b' },
+];
+assert(findAncestorSpouseConflicts(legalDescent).length === 0,
+  'legal-parent must not create a descent path for the spouse invariant');
+
 const parentCount = relations.filter(relation => relation.kind === 'parent').length;
 const spouseCount = relations.filter(relation => relation.kind === 'spouse').length;
 
@@ -113,6 +158,9 @@ console.log(JSON.stringify({
   crossTypeConflicts: conflicts.length,
   negativeWitnessRejected: guardRejected,
   negativeWitnessConflict: detected[0],
+  ancestorSpouseConflicts: 0,
+  ancestorSpouseDepth2Rejected: true,
+  siblingSpousesAllowed: true,
   legalParentExempt: true,
   directionIndependent: true,
 }, null, 2));

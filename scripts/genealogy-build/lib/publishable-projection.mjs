@@ -1,5 +1,5 @@
 import { buildTextualAssertions } from './textual-assertions.mjs';
-import { assertNoCrossTypePairs } from './relation-type.mjs';
+import { assertNoCrossTypePairs, assertNoAncestorSpouses } from './relation-type.mjs';
 
 /**
  * Build a closed, publication-safe projection from the curated v1 genealogy
@@ -311,6 +311,12 @@ export function buildPublishableProjection({
   // same person. Kind-keyed relation ids and per-person parity checks cannot see
   // this class, so it must be asserted on the pair space directly.
   assertNoCrossTypePairs([...relations.values()]);
+
+  // Descent invariant: a spouse is never a descendant of their partner at any
+  // depth. The pair check above only sees the defect when the same two people
+  // are also a direct parent pair; a misplaced entry deeper in `children[]`
+  // would otherwise publish "husband of his own great-grandmother".
+  assertNoAncestorSpouses([...relations.values()]);
 
   // Editorial truth-model annotations may qualify an existing relation or add
   // a distinct non-biological/legal relation. They never rewrite biology.
