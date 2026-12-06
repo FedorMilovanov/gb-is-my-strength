@@ -1,0 +1,74 @@
+# Handoff artifacts — live validity check
+
+**Lane:** `arena-3149e1ed` · **Checked:** 2026-12-06 against current PR heads
+**Why:** a patch that no longer applies is worse than no patch — the owner tries
+it, it fails, and the whole lane's evidence loses credibility. Re-validated
+rather than assumed.
+
+---
+
+## 1. `mapengine-version-repair-owner-bound.patch` → #2454
+
+**Live head:** `dd86e9c1d4` (OPEN, unchanged)
+
+| step | result |
+|---|---|
+| `git apply --check` | **CLEAN** |
+| `git apply` then run contracts | applied without fuzz |
+| `map-engine-version-sync-contract.mjs` | **exit 0** |
+| `map-capabilities-contract-test.js` | **exit 0** |
+| `map-layers-theme-regression-test.js` | **exit 0** |
+| `avraam-map-audit.js` | **exit 0** |
+
+Without the patch, `map-engine-version-sync-contract.mjs` exits 1 with 8 drifts.
+With it, all six gates agree.
+
+**Action for the owner:** apply, or land #2454 and take one red run. There is no
+third option that keeps the gate honest.
+
+## 2. `g01-g02-ci-wiring-owner-bound.patch` → genealogy workflow
+
+**Measured on #2450's head `430e55722`** — the commit after which this patch is
+meant to be applied.
+
+| step | result |
+|---|---|
+| `git apply --check` | **CLEAN** |
+| `git apply` then run | applied without fuzz |
+| `genealogy-g01-g02-composition-contract.mjs` | **exit 0** |
+| `check-workflows.js` | **exit 0** |
+| `actionlint` on the modified workflow | **exit 0** |
+
+The composition contract is red on `main` (rahab/salmon) and green here, which is
+exactly the intended sequencing: apply **after** #2450 merges, never before.
+
+## 3. Why both were re-checked now
+
+Heads move. Between the first validation of these patches and this check, the
+following PR heads changed: #2456 `a670a766 → 24ea14b2`, #2458 `a1c37bbb →
+db57235f`, #2451 `2d797b7b → bf7fbf81`, #2462 `f2782133 → 421822d9`. #2454 and
+#2450 did not move, which is why their patches still apply — but that was
+verified, not assumed.
+
+## 4. Standing environment caveat
+
+Everything above was executed **locally**. No GitHub Actions run has ever
+executed on this branch (see `ci-execution-status.md`). These are reproducible
+local measurements against named commits, not CI results.
+
+## 5. Reproduction
+
+```bash
+# artifact 1
+git worktree add --detach /tmp/k54 dd86e9c1d44e387a9c41a4c0978f2c8df67f7186
+git -C /tmp/k54 apply --check \
+  docs/reviews/.../mapengine-version-repair-owner-bound.patch
+git -C /tmp/k54 apply /tmp/.../mapengine-version-repair-owner-bound.patch
+( cd /tmp/k54 && node scripts/map-engine-version-sync-contract.mjs ); echo $?
+
+# artifact 2
+git worktree add --detach /tmp/k50 430e55722193e1c7364521f9f554df9a1a338342
+git -C /tmp/k50 apply --check docs/reviews/.../g01-g02-ci-wiring-owner-bound.patch
+git -C /tmp/k50 apply /tmp/.../g01-g02-ci-wiring-owner-bound.patch
+( cd /tmp/k50 && node scripts/genealogy-g01-g02-composition-contract.mjs ); echo $?
+```

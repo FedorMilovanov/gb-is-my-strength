@@ -13,6 +13,7 @@ on:
       - 'audit/external-checks/README.md'
       - 'package.json'
       - 'scripts/check-workflows.js'
+      - 'scripts/workflow-matrix-integrity-contract.mjs'
       - 'scripts/node-toolchain-pin-contract-test.mjs'
       - 'scripts/run-actionlint.mjs'
       - 'scripts/run-actionlint-contract-test.mjs'
@@ -29,6 +30,7 @@ on:
       - 'audit/external-checks/README.md'
       - 'package.json'
       - 'scripts/check-workflows.js'
+      - 'scripts/workflow-matrix-integrity-contract.mjs'
       - 'scripts/node-toolchain-pin-contract-test.mjs'
       - 'scripts/run-actionlint.mjs'
       - 'scripts/run-actionlint-contract-test.mjs'
@@ -61,6 +63,7 @@ jobs:
       - name: Enforce workflow and toolchain contracts
         run: |
           node scripts/check-workflows.js
+          node scripts/workflow-matrix-integrity-contract.mjs
           node scripts/node-toolchain-pin-contract-test.mjs
           node scripts/run-actionlint-contract-test.mjs
 
