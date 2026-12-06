@@ -1,0 +1,119 @@
+# Integration compatibility matrix — MapEngine version-sync contract
+
+**Lane:** `arena-3149e1ed` · **Scope:** integration compatibility / build matrices / G01–G02
+**Head at time of measurement:** `5b3993a7dd82cb9fffcf0555131eabdad72f70d7`
+**Base:** `main` = `3f8f9d9d091c2ecb4b19b3f9bef77004a14c74bb` (untouched)
+
+Every number below was produced by running the contract inside a detached
+worktree of the exact PR head. No result is transferred between SHAs.
+
+---
+
+## 1. The question this answers
+
+My lane introduced `scripts/map-engine-version-sync-contract.mjs`. A gate that
+nobody can satisfy is worse than no gate: it converts every unrelated PR red and
+gets disabled. So before anything else the contract has to be measured against
+**every open PR**, not just `main`.
+
+## 2. Measured result — 10 open PRs
+
+| PR | head | contract exit | drift lines | verdict |
+|---|---|---|---|---|
+| #2443 | `6e20891f0d` | **0** | 0 | compatible |
+| #2444 | `a464f0f46e` | **0** | 0 | compatible |
+| #2445 | `ceb11aff8d` | **0** | 0 | compatible |
+| #2447 | `d967aeb451` | **0** | 0 | compatible |
+| #2448 | `71b2d960af` | **0** | 0 | compatible |
+| #2450 | `430e557221` | **0** | 0 | compatible |
+| #2452 | `cbabcd2e17` | **0** | 0 | compatible |
+| #2456 | `a670a766c8` | **0** | 0 | compatible |
+| #2458 | `a1c37bbbf0` | **0** | 0 | compatible |
+| **#2454** | `dd86e9c1d4` | **1** | 8 | **blocked — real defect** |
+
+**9 of 10 pass. #2454 is the only PR the contract blocks, and it is blocked for
+a genuine reason**: it bumps the engine to `0.61.0` but leaves four consumers and
+the workflow header on `0.60.0`/`v0.60`/`2026-09-15`.
+
+This is the intended behaviour, not collateral damage: the contract exists to
+make exactly that state visible. But it must be stated plainly — **merging
+#2454 without the repair turns the Map Keyboard Contract workflow red.** That is
+a new, deliberate consequence of my change and the owner of #2454 needs it up
+front, not after the fact.
+
+### Why 9 pass and it is still worth shipping
+
+The nine passing PRs do not touch the engine version. The contract is silent on
+them. Only a PR that *changes* the version can trip it — and then it should.
+
+## 3. Merge simulation (my tip + #2454)
+
+`git merge` refuses these two histories locally ("unrelated histories") — that
+is a **shallow-clone artefact, not a fact about the PR**. Retracted after
+checking the real graph through the API:
+
+```
+compare main...dd86e9c1d4 → status: diverged, ahead 14, behind 2
+merge-base: 132dcbbeae7bf5d3182d69a8594bd897cca673f6
+```
+
+After fetching the true merge-base, the merge was simulated with
+`git apply --3way` (1015-line diff, all files applied cleanly), then validated:
+
+| check | result |
+|---|---|
+| `map-engine-version-sync-contract.mjs` | **1** — 8 drifts, 0 unregistered |
+| `workflow-matrix-integrity-contract.mjs` | 0 |
+| `check-workflows.js` | 0 |
+| `repository-control-plane-audit.mjs` | 0 |
+
+No new conflict is introduced by my work; the only red is the pre-existing
+#2454 drift.
+
+## 4. The repair still applies to the live head
+
+Applied `mapengine-version-repair-owner-bound.patch` at `dd86e9c1d4`:
+
+```
+apply-check CLEAN ✓
+version-sync     after patch: exit=0
+capabilities                  exit=0
+layers                        exit=0
+avraam                        exit=0
+```
+
+The patch remains valid against the current head. It is **not applied by me** —
+the four literals live in files owned by open lanes and in `.github/`, which
+this lane does not edit. Handoff stands.
+
+## 5. Build matrices — separate finding
+
+`node-version` is `22.23.4` in **all** workflows (single value, no divergence);
+`package.json` pins the same toolchain. No build-matrix inconsistency exists.
+
+Matrix-axis integrity was previously ungated (actionlint checks syntax, not
+whether an axis is consumed). Covered now by
+`scripts/workflow-matrix-integrity-contract.mjs`, wired into
+`map-keyboard-contract.yml`. All 3 matrix jobs across 17 workflows are sound.
+
+## 6. Classification
+
+- **FACT** — 9/10 PRs pass; #2454 fails with 8 drifts at `dd86e9c1d4`.
+- **FACT** — merging #2454 unpatched turns the workflow red; the repair patch
+  still applies cleanly and makes it green.
+- **FACT** — node-version is uniform; no toolchain matrix defect.
+- **HYPOTHESIS, now rejected** — "PR #2454 is on an unrelated history". Caused
+  by a shallow clone; API shows merge-base `132dcbbe`.
+- **UNVERIFIED** — browser-matrix jobs were not executed here (Chromium cannot
+  be downloaded in this sandbox). The contracts that *read* the matrix are
+  verified; actual webkit/firefox runs are not.
+
+## 7. Consequence for the owner of #2454
+
+Two acceptable resolutions, owner's choice:
+
+1. apply `mapengine-version-repair-owner-bound.patch` (verified clean today), or
+2. land #2454 first, accept one red run, and fix the four literals in a
+   follow-up.
+
+There is no third option where the gate is weakened. That is the point.
