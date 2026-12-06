@@ -1,0 +1,29 @@
+diff --git a/src/components/genealogy/publishableAdapter.mjs b/src/components/genealogy/publishableAdapter.mjs
+--- a/src/components/genealogy/publishableAdapter.mjs
++++ b/src/components/genealogy/publishableAdapter.mjs
+@@ -30,0 +31,21 @@
++function runtimeRelationPairKey(from, to) {
++  return [from, to].sort(compareText).join('|');
++}
++
++function assertNoRuntimeCrossTypePairs(relations) {
++  const parentPairs = new Set();
++  for (const relation of relations) {
++    if (relation?.kind !== 'parent') continue;
++    parentPairs.add(runtimeRelationPairKey(relation.from, relation.to));
++  }
++  const conflicts = [];
++  for (const relation of relations) {
++    if (relation?.kind !== 'spouse') continue;
++    const key = runtimeRelationPairKey(relation.from, relation.to);
++    if (parentPairs.has(key)) conflicts.push(key);
++  }
++  const uniqueConflicts = [...new Set(conflicts)].sort(compareText);
++  invariant(uniqueConflicts.length === 0,
++    `Publishable runtime relation type conflict (parent and spouse on one pair): ${uniqueConflicts.join(', ')}`);
++}
++
+@@ -39,0 +61 @@
++  assertNoRuntimeCrossTypePairs(relations);
+@@ -101,0 +124 @@
++  assertNoRuntimeCrossTypePairs(relations);
