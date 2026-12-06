@@ -298,7 +298,18 @@ const slugs = args.length ? args :
         style.setAttribute('data-atlas-sheet-style', '');
         style.textContent = styles[0].textContent;
         clone.insertBefore(style, clone.firstChild);
-        const vb = (svg.getAttribute('data-vb') || svg.getAttribute('viewBox') || '').split(/\s+/).map(Number);
+        const liveVb = (svg.getAttribute('viewBox') || '').trim().split(/[\s,]+/).filter(Boolean).map(Number);
+        const dataVb = (svg.getAttribute('data-vb') || '').trim().split(/[\s,]+/).filter(Boolean).map(Number);
+        if (liveVb.length !== 4 || !liveVb.every(Number.isFinite)) {
+          issues.push('Живой viewBox не из четырёх конечных чисел');
+        } else if (liveVb[2] <= 0 || liveVb[3] <= 0) {
+          issues.push('viewBox без положительной ширины/высоты');
+        } else if (dataVb.length !== 4 || !dataVb.every(Number.isFinite)) {
+          issues.push('data-vb не из четырёх конечных чисел');
+        } else if (liveVb.some((v, i) => Math.abs(v - dataVb[i]) > 1e-6)) {
+          issues.push(`Живой viewBox ${liveVb.join(' ')} не совпадает с data-vb ${dataVb.join(' ')}`);
+        }
+        const vb = liveVb.length === 4 ? liveVb : dataVb;
         return { ok: issues.length === 0, issues, vb, paint, outerHTML: new XMLSerializer().serializeToString(clone) };
       }, { uiSelectors: UI_CLASSES, forbiddenClasses: FORBIDDEN_CLASSES, scaleStatus: space.scaleStatus, kmPerUnit: space.kmPerUnit });
 
@@ -355,7 +366,10 @@ const slugs = args.length ? args :
           const svg = document.getElementById('sheet-svg');
           const bg = getComputedStyle(document.querySelector('svg.sheet') || svg).backgroundColor;
           document.body.innerHTML = '';
-          document.body.style.margin = '0';
+          // The sheet CSS carries `body{display:grid;place-items:center;padding:12px}`;
+          // inheriting it shifts and clips the raster by the 12px inset, so the canvas
+          // resets the layout it inherits before the wrapper is appended.
+          document.body.style.cssText = 'margin:0;padding:0;display:block;height:100%;overflow:hidden';
           document.documentElement.style.background = '#f5edd8';
           document.body.style.background = '#f5edd8';
           const wrap = document.createElement('div');
@@ -367,6 +381,21 @@ const slugs = args.length ? args :
           wrap.appendChild(svg);
           document.body.appendChild(wrap);
         }, { width: w, height: h });
+        const bounds = await page.evaluate(() => {
+          const wrap = document.body.firstElementChild;
+          const r = wrap ? wrap.getBoundingClientRect() : null;
+          return {
+            wrap: r ? [r.x, r.y, r.width, r.height] : null,
+            scroll: [document.body.scrollWidth, document.body.scrollHeight]
+          };
+        });
+        const expectedBounds = [0, 0, w, h];
+        if (!bounds.wrap || bounds.wrap.some((v, i) => Math.abs(v - expectedBounds[i]) > 0.5)) {
+          throw new Error(`Canvas ${w}×${h}: wrapper bounds ${JSON.stringify(bounds.wrap)} != ${JSON.stringify(expectedBounds)}`);
+        }
+        if (bounds.scroll[0] !== w || bounds.scroll[1] !== h) {
+          throw new Error(`Canvas ${w}×${h}: body scroll ${JSON.stringify(bounds.scroll)} != ${w}×${h}`);
+        }
         await page.waitForTimeout(150);
         await page.screenshot({ path: outPath });
       };

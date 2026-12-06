@@ -94,6 +94,33 @@ function installRendererFixtures(work) {
   fs.writeFileSync(file, source);
   const check = spawnSync(process.execPath, ['--check', file], { encoding: 'utf8' });
   if (check.status !== 0) throw new Error('renderer fixture copy does not parse: ' + check.stderr);
+  // Export-gate fixtures live in the disposable exporter copy too; the shipped patch
+  // contains no hooks. Both regressions are installed before the bounds assertion runs.
+  const exporter = path.join(work, 'scripts/atlas-export-sheet.js');
+  let gate = fs.readFileSync(exporter, 'utf8');
+  const openAnchor = '      await openCurrentSheet(pg, url, html);\n';
+  if (!gate.includes(openAnchor)) throw new Error('exporter fixture anchor missing: openCurrentSheet');
+  gate = gate.replace(openAnchor, openAnchor + [
+    "      if (process.env.A03_FIXTURE === 'shifted-viewbox') await pg.evaluate(() => {",
+    "        const s = document.getElementById('sheet-svg');",
+    "        const [x, y, w, h] = (s.getAttribute('viewBox') || '').trim().split(/\\s+/).filter(Boolean).map(Number);",
+    "        s.setAttribute('viewBox', `${x + 50} ${y} ${w} ${h}`);",
+    '      });'
+  ].join('\n') + '\n');
+  const boundsAnchor = '        }, { width: w, height: h });\n        const bounds = await page.evaluate(() => {\n';
+  if (!gate.includes(boundsAnchor)) throw new Error('exporter fixture anchor missing: canvas bounds');
+  gate = gate.replace(boundsAnchor, [
+    '        }, { width: w, height: h });',
+    "        if (process.env.A03_FIXTURE === 'body-padding') await page.evaluate(() => {",
+    "          document.body.style.padding = '12px';",
+    "          document.body.style.display = 'grid';",
+    '        });',
+    '        const bounds = await page.evaluate(() => {',
+    ''
+  ].join('\n'));
+  fs.writeFileSync(exporter, gate);
+  const gateCheck = spawnSync(process.execPath, ['--check', exporter], { encoding: 'utf8' });
+  if (gateCheck.status !== 0) throw new Error('exporter fixture copy does not parse: ' + gateCheck.stderr);
 }
 
 const FIXTURES = [
@@ -112,7 +139,9 @@ const FIXTURES = [
   { name: 'uncalibrated-numeric-leak', slug: 'pavel', env: { A03_FIXTURE: 'scale-numeric-leak' }, expect: 'Условный масштаб содержит числовые значения' },
   { name: 'calibrated-marked-conditional', slug: 'avraam', env: { A03_FIXTURE: 'calibrated-marked-conditional' }, expect: 'Калиброванный масштаб помечен как условный' },
   { name: 'uncalibrated-numeric-without-approx', slug: 'pavel', env: { A03_FIXTURE: 'scale-numeric-no-approx' }, expect: 'Условный масштаб содержит числовые значения' },
-  { name: 'calibrated-wrong-segment-width', slug: 'avraam', env: { A03_FIXTURE: 'calibrated-wrong-segment' }, expect: 'Сегмент шкалы 0: ширина' }
+  { name: 'calibrated-wrong-segment-width', slug: 'avraam', env: { A03_FIXTURE: 'calibrated-wrong-segment' }, expect: 'Сегмент шкалы 0: ширина' },
+  { name: 'shifted-initial-viewbox', slug: 'pavel', env: { A03_FIXTURE: 'shifted-viewbox' }, expect: 'Живой viewBox' },
+  { name: 'canvas-body-padding', slug: 'pavel', env: { A03_FIXTURE: 'body-padding' }, expect: 'Canvas 1536×960' }
 ];
 
 function pngDelta(aBuf, bBuf) {
