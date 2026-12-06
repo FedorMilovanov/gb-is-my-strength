@@ -23,8 +23,6 @@ const os = require('node:os');
 const path = require('node:path');
 const crypto = require('node:crypto');
 const { spawnSync } = require('node:child_process');
-const { chromium } = require('playwright-core');
-const { PNG } = require('pngjs');
 
 const [baseArg, evidenceArg] = process.argv.slice(2);
 const executablePath = process.env.GB_PLAYWRIGHT_CHROMIUM;
@@ -34,6 +32,13 @@ if (!baseArg || !evidenceArg || !executablePath) {
 }
 const BASE = path.resolve(baseArg);
 const EVIDENCE = path.resolve(evidenceArg);
+// Dependencies come from this checkout, or from the audited tree when the harness runs
+// outside an installed checkout; NODE_PATH is not required.
+const loadDep = (name) => {
+  try { return require(name); } catch (error) { return require(path.join(BASE, 'node_modules', name)); }
+};
+const { chromium } = loadDep('playwright-core');
+const { PNG } = loadDep('pngjs');
 const PATCHES = path.join(__dirname, 'patches');
 const AA_NOISE = 24;
 const SLUG = 'ishod';
@@ -135,13 +140,33 @@ async function calibrateNoise() {
   fs.mkdirSync(EVIDENCE, { recursive: true });
   const workRoot = fs.mkdtempSync(path.join(os.tmpdir(), 'a03-visibility-'));
   const work = path.join(workRoot, 'snapshot');
-  fs.cpSync(BASE, work, { recursive: true });
+  // A checkout is a valid argument: heavy or VCS directories are skipped, and the
+  // dependency tree is linked instead of copied so `playwright`/`pngjs` stay resolvable.
+  const SKIP = new Set(['.git', 'node_modules', 'dist', '.astro', '.cache', 'coverage']);
+  fs.cpSync(BASE, work, {
+    recursive: true,
+    filter: (src) => {
+      const rel = path.relative(BASE, src);
+      return !rel || !SKIP.has(rel.split(path.sep)[0]);
+    }
+  });
+  const sourceModules = path.join(BASE, 'node_modules');
+  let nodeModulesLinked = false;
+  if (fs.existsSync(sourceModules)) {
+    try {
+      fs.symlinkSync(sourceModules, path.join(work, 'node_modules'), 'dir');
+      nodeModulesLinked = true;
+    } catch (error) {
+      nodeModulesLinked = false;
+    }
+  }
 
   const report = {
     generatedAt: new Date().toISOString(),
     node: process.version,
     base: BASE,
     work,
+    copied: { skipped: [...SKIP], nodeModulesLinked },
     patches: {},
     noise: null,
     positiveControls: [],

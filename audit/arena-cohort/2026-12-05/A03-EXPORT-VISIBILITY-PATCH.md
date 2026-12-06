@@ -15,11 +15,16 @@
 | --- | --- |
 | `patches/atlas-export-visibility.patched.js` | полный `scripts/atlas-export-sheet.js` = транзакционный патч + expectation-driven visibility witness + сверка класса масштаба, 384 строки, sha256 `97d286bfa9b403cf3e1201ef08e5dbffad9b4792e8b13f9643f33b4c48cf7b36` |
 | `patches/apply-a03-export-visibility.sh` | helper: пинуется на blob `02d507b6219313ada4ab50f14a8dc6f2769d38f2` (файл **после** транзакционного патча), иначе отказ с exit 1 |
-| `A03-export-visibility-verify.cjs` | harness: одноразовая копия из базового дерева, три helper'а, калибровка шума, три позитива (`ishod`, `pavel`, `avraam`) и 14 негативов |
+| `A03-export-visibility-verify.cjs` | harness: одноразовая копия из базового дерева, три helper'а, калибровка шума, три позитива (`ishod`, `pavel`, `avraam`) и 14 негативов, 282 строки, sha256 `60efb3894184977b807531318e0dc7478d351288aa10d245b68fecfbc1469cf0` |
 
 Порядок применения: `apply-a03-corridor-gate.sh` → `apply-a03-export-transaction.sh` →
 `apply-a03-export-visibility.sh`. Каждый helper проверяет `git hash-object` цели;
 повторное применение — exit 1.
+
+Аргументом harness'а может быть настоящий checkout: `.git`, `node_modules`, `dist`,
+`.astro`, `.cache`, `coverage` не копируются, `node_modules` базового дерева
+симлинкуется в снимок, поэтому `playwright-core`/`pngjs` находятся без `NODE_PATH`
+(в отчёт пишется `copied: { skipped, nodeModulesLinked }`).
 
 ## 2. Что проверяется (после ревью — expectation-driven)
 
@@ -149,9 +154,10 @@ viewport 1536×960 и DPR 1; условие «≥ 1 пиксель» от мас
 
 ```bash
 NODE=/path/to/node            # ровно 22.23.4
-export NODE_PATH=/path/to/playwright-core+pngjs/node_modules
 export LD_LIBRARY_PATH=/path/to/chromium/libs/lib
 export GB_PLAYWRIGHT_CHROMIUM=/path/to/chromium
+# NODE_PATH не нужен: зависимости берутся из checkout'а harness'а
+# или из `node_modules` аудируемого дерева (второй аргумент).
 
 $NODE audit/arena-cohort/2026-12-05/A03-export-visibility-verify.cjs \
   /path/to/unpatched-71b2d960 /tmp/a03-vis-evidence
@@ -160,8 +166,11 @@ $NODE audit/arena-cohort/2026-12-05/A03-export-visibility-verify.cjs \
 ## 9. Evidence
 
 - `audit/evidence/a03-geometry-2026-12-05/export-visibility-verification.json` — helper'ы и
-  коды возврата, хеши патченных файлов, калибровка шума, позитив, 11 фикстур, финальный
-  повторный экспорт.
+  коды возврата, хеши патченных файлов, калибровка шума, три позитива, 14 фикстур,
+  финальный повторный экспорт. Прогон сделан из имитации checkout'а
+  (дерево `71b2d960` + `.git/HEAD` + симлинк `node_modules`) без `NODE_PATH`:
+  `copied.nodeModulesLinked: true`, позитивы exit 0, 14/14 фикстур exit 1, SVG всех
+  позитивов совпал с предыдущим прогоном byte-for-byte.
 - `audit/evidence/a03-geometry-2026-12-05/gate-verification-with-visibility.json` —
   resolver/exporter harness на дереве со всеми тремя патчами.
 - `audit/evidence/a03-geometry-2026-12-05/export-transaction-verification-with-visibility.json` —

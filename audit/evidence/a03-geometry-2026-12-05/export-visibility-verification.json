@@ -1,27 +1,38 @@
 {
- "generatedAt": "2026-12-06T14:42:34.638Z",
+ "generatedAt": "2026-12-06T15:53:23.618Z",
  "node": "v22.23.4",
- "base": "/tmp/a03-base",
- "work": "/tmp/a03-visibility-XnCV4W/snapshot",
+ "base": "/tmp/a03-repo-sim",
+ "work": "/tmp/a03-visibility-EY9NjF/snapshot",
+ "copied": {
+  "skipped": [
+   ".git",
+   "node_modules",
+   "dist",
+   ".astro",
+   ".cache",
+   "coverage"
+  ],
+  "nodeModulesLinked": true
+ },
  "patches": {
   "apply-a03-corridor-gate.sh": {
    "exit": 0,
-   "stdout": "applied A03 corridor-geometry gate to /tmp/a03-visibility-XnCV4W/snapshot/scripts/lib/atlas-effective-route.js\nnow run: node scripts/atlas-data-check.js && node scripts/atlas-build-sheet.js\nand the exporter for ishod with valid + negative authority fixtures",
+   "stdout": "applied A03 corridor-geometry gate to /tmp/a03-visibility-EY9NjF/snapshot/scripts/lib/atlas-effective-route.js\nnow run: node scripts/atlas-data-check.js && node scripts/atlas-build-sheet.js\nand the exporter for ishod with valid + negative authority fixtures",
    "stderr": ""
   },
   "apply-a03-export-transaction.sh": {
    "exit": 0,
-   "stdout": "applied A03 transactional export promotion to /tmp/a03-visibility-XnCV4W/snapshot/scripts/atlas-export-sheet.js\nrequires the corridor-geometry gate patch as well (patches/apply-a03-corridor-gate.sh)\nthen run the exporter with valid and negative authority fixtures and inject raster failures",
+   "stdout": "applied A03 transactional export promotion to /tmp/a03-visibility-EY9NjF/snapshot/scripts/atlas-export-sheet.js\nrequires the corridor-geometry gate patch as well (patches/apply-a03-corridor-gate.sh)\nthen run the exporter with valid and negative authority fixtures and inject raster failures",
    "stderr": ""
   },
   "apply-a03-export-visibility.sh": {
    "exit": 0,
-   "stdout": "applied A03 published-geometry visibility witness to /tmp/a03-visibility-XnCV4W/snapshot/scripts/atlas-export-sheet.js\nnow run: node scripts/atlas-export-sheet.js ishod  (valid authority must pass, hidden geometry must fail)",
+   "stdout": "applied A03 published-geometry visibility witness to /tmp/a03-visibility-EY9NjF/snapshot/scripts/atlas-export-sheet.js\nnow run: node scripts/atlas-export-sheet.js ishod  (valid authority must pass, hidden geometry must fail)",
    "stderr": ""
   },
   "apply-a03-export-visibility.sh (repeat)": {
    "exit": 1,
-   "stderr": "refusing: /tmp/a03-visibility-XnCV4W/snapshot/scripts/atlas-export-sheet.js is not the A03 transaction-patched version\n  expected 02d507b6219313ada4ab50f14a8dc6f2769d38f2\n  actual   5caa280ffcf4ee89065dfe596b7172fb43a13837\n  apply patches/apply-a03-export-transaction.sh first"
+   "stderr": "refusing: /tmp/a03-visibility-EY9NjF/snapshot/scripts/atlas-export-sheet.js is not the A03 transaction-patched version\n  expected 02d507b6219313ada4ab50f14a8dc6f2769d38f2\n  actual   5caa280ffcf4ee89065dfe596b7172fb43a13837\n  apply patches/apply-a03-export-transaction.sh first"
   }
  },
  "noise": {
@@ -39,12 +50,12 @@
      "sha256": "93283ead494988eb04942ca17241ce1f147503915abb3cec866224d02577b5d6"
     },
     "ishod-preview.png": {
-     "bytes": 1604410,
-     "sha256": "273a563098c780f189f7b204e4b0b14178816a37244e40572bcdc030b974aebb"
+     "bytes": 1604178,
+     "sha256": "a160e93b4914e5af6ee91b0c184e6e1804155a0ca2d67fbff31ae9cc36251239"
     },
     "ishod-hires.png": {
-     "bytes": 19285636,
-     "sha256": "bf85aa3f17fb0a51921fb50a740581a4f024c33e848f3b8c20a6d4238b1a7355"
+     "bytes": 19284485,
+     "sha256": "5c5576ca94d4c12d4e908b1cfac91faa3252f5843e60db2f8e892bf2d7848678"
     }
    },
    "leftovers": []
@@ -79,12 +90,12 @@
      "sha256": "41c71b321aa8ce103aedce4d03a1893e34ce6c55f151f6ccf7e80e4c94315986"
     },
     "avraam-preview.png": {
-     "bytes": 1749225,
-     "sha256": "46e6dcedfa0d05cafba907e7cdd24f08eb6b10916426623eb4792f8ad2c7e0e2"
+     "bytes": 1749117,
+     "sha256": "d1149443489c86e3771ad411c08b8c5ebc79d2e60269b8e07613d847dd7989a4"
     },
     "avraam-hires.png": {
-     "bytes": 22448275,
-     "sha256": "c395a918e10d25d4d835b3e6ee96182fcbb83229bb17ab08cd91006e8a681028"
+     "bytes": 22293447,
+     "sha256": "007d254511996f572193827c2adf0350915434fa1ab9bc39c1c69d8e2a0e7de9"
     }
    },
    "leftovers": []
@@ -325,12 +336,12 @@
     "sha256": "93283ead494988eb04942ca17241ce1f147503915abb3cec866224d02577b5d6"
    },
    "ishod-preview.png": {
-    "bytes": 1604541,
-    "sha256": "1a7dc1afc15551c9c9e27924c9bfecf5ffbf87e1b789863d314aed89aac049a1"
+    "bytes": 1604565,
+    "sha256": "41ea26eb885dd2c8ef613a391fbe65b87e37975f4aa64ee1b20a2c2b6b40c433"
    },
    "ishod-hires.png": {
-    "bytes": 19285321,
-    "sha256": "12198125db0eb2761d65587cdb6f7c8aa0f3fc1b5b88ff85e0468fa91efbae91"
+    "bytes": 19285802,
+    "sha256": "c83ddccab5c395bdddcaca79ba3c6795eeddaab6970066f42d41cdf027e81d8c"
    }
   },
   "leftovers": [],
