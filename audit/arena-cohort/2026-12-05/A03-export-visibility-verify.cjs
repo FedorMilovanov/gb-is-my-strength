@@ -85,6 +85,8 @@ function installRendererFixtures(work) {
     '  let a03Scale = scaleMarkup;',
     "  if (a03ScaleFixture === 'scale-label-dropped') a03Scale = a03Scale.replace('Масштаб условный', '');",
     "  else if (a03ScaleFixture === 'scale-numeric-leak') a03Scale = a03Scale.replace('Масштаб условный', 'Масштаб условный ≈120 км');",
+    "  else if (a03ScaleFixture === 'scale-numeric-no-approx') a03Scale += '<text x=\"0\" y=\"0\" class=\"sb-t\">120 км</text>';",
+    "  else if (a03ScaleFixture === 'calibrated-wrong-segment') a03Scale = a03Scale.replace(/(width=\")([\\d.]+)(\" height=\"[^\"]*\" class=\"sb-d\")/, (m, a, w, b) => a + (Number(w) * 1.5).toFixed(2) + b);",
     "  else if (a03ScaleFixture === 'calibrated-marked-conditional') a03Scale += '<text x=\"0\" y=\"0\" class=\"sb-t\">Масштаб условный</text>';",
     '  const furn = `'
   ].join('\n'));
@@ -108,7 +110,9 @@ const FIXTURES = [
   { name: 'label-outside-sheet', spec: { labelPos: [2000, 900] }, expect: 'PH-CAND-NORTH label: outside sheet viewBox' },
   { name: 'uncalibrated-label-dropped', slug: 'pavel', env: { A03_FIXTURE: 'scale-label-dropped' }, expect: 'Условный масштаб без ровно одной подписи' },
   { name: 'uncalibrated-numeric-leak', slug: 'pavel', env: { A03_FIXTURE: 'scale-numeric-leak' }, expect: 'Условный масштаб содержит числовые значения' },
-  { name: 'calibrated-marked-conditional', slug: 'avraam', env: { A03_FIXTURE: 'calibrated-marked-conditional' }, expect: 'Калиброванный масштаб помечен как условный' }
+  { name: 'calibrated-marked-conditional', slug: 'avraam', env: { A03_FIXTURE: 'calibrated-marked-conditional' }, expect: 'Калиброванный масштаб помечен как условный' },
+  { name: 'uncalibrated-numeric-without-approx', slug: 'pavel', env: { A03_FIXTURE: 'scale-numeric-no-approx' }, expect: 'Условный масштаб содержит числовые значения' },
+  { name: 'calibrated-wrong-segment-width', slug: 'avraam', env: { A03_FIXTURE: 'calibrated-wrong-segment' }, expect: 'Сегмент шкалы 0: ширина' }
 ];
 
 function pngDelta(aBuf, bBuf) {

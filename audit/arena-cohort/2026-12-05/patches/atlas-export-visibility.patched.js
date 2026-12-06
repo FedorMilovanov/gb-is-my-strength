@@ -237,25 +237,46 @@ const slugs = args.length ? args :
         const ids = {};
         svg.querySelectorAll('[id]').forEach((el) => { ids[el.id] = (ids[el.id] || 0) + 1; });
         Object.entries(ids).filter(([, n]) => n > 1).forEach(([id, n]) => issues.push(`дубль id "${id}" ×${n}`));
-        // Scale furniture must not lie about its own calibration: an uncalibrated
-        // sheet carries exactly the "Масштаб условный" plate and no numeric value,
-        // a calibrated sheet carries numeric furniture and never the conventional
-        // label. The numeric value itself is not asserted here (the bar label is
-        // nominal ≈200 км by design), only the calibration class.
+        // Scale furniture must not lie about its own calibration. An uncalibrated sheet
+        // carries exactly the conventional plate and no distance text at all (a bar
+        // captioned "120 км" without the ≈ mark is a lie too); a calibrated sheet carries
+        // the authored 0 / 100 / ≈200 км labels and two segments whose length is the
+        // resolved 100 km in SVG units (100 / kmPerUnit). The ≈200 км caption stays
+        // nominal; the segment geometry is what proves the calibration is real.
         const furniture = svg.querySelector('.scale-furniture');
         if (!furniture) issues.push('Шкала масштаба отсутствует');
         else {
           const scaleTexts = [...furniture.querySelectorAll('text')].map((t) => (t.textContent || '').trim());
           const conventional = scaleTexts.filter((t) => t === 'Масштаб условный');
-          const numeric = scaleTexts.filter((t) => /≈\s*\d/.test(t));
           if (kmPerUnit === null) {
             if (conventional.length !== 1) issues.push(`Условный масштаб без ровно одной подписи «Масштаб условный» (${conventional.length})`);
-            if (numeric.length) issues.push(`Условный масштаб содержит числовые значения: ${numeric.join(', ')}`);
+            const stray = scaleTexts.filter((t) => t !== 'Масштаб условный');
+            if (stray.length) issues.push(`Условный масштаб содержит числовые значения: ${stray.join(', ')}`);
           } else {
             if (conventional.length) issues.push('Калиброванный масштаб помечен как условный');
-            if (!numeric.length) issues.push('Калиброванный масштаб без числовой шкалы');
+            const expected = ['0', '100', '≈200 км'];
+            const missing = expected.filter((t) => !scaleTexts.includes(t));
+            const extra = scaleTexts.filter((t) => !expected.includes(t));
+            if (missing.length) issues.push(`Калиброванный масштаб без подписей: ${missing.join(', ')}`);
+            if (extra.length) issues.push(`Калиброванный масштаб содержит лишние подписи: ${extra.join(', ')}`);
+            const km100 = 100 / kmPerUnit;
+            const bars = [...furniture.querySelectorAll('rect.sb-d, rect.sb-l')];
+            if (bars.length !== 2) issues.push(`Калиброванный масштаб без ровно двух сегментов (${bars.length})`);
+            else {
+              bars.forEach((bar, i) => {
+                const width = Number(bar.getAttribute('width'));
+                if (!Number.isFinite(width) || Math.abs(width - km100) > 0.01) {
+                  issues.push(`Сегмент шкалы ${i}: ширина ${bar.getAttribute('width')}, ожидалось ${km100.toFixed(2)} (100 км / ${kmPerUnit})`);
+                }
+              });
+              const joined = Number(bars[0].getAttribute('x')) + Number(bars[0].getAttribute('width'));
+              if (!Number.isFinite(joined) || Math.abs(joined - Number(bars[1].getAttribute('x'))) > 0.01) {
+                issues.push('Сегменты шкалы не стыкуются');
+              }
+            }
           }
         }
+
         const bad = [...svg.querySelectorAll('*')].filter((el) =>
           ['d', 'x', 'y', 'cx', 'cy', 'r', 'transform', 'viewBox'].some((a) => /NaN|Infinity/.test(el.getAttribute(a) || '')));
         if (bad.length) issues.push(`NaN/Infinity в атрибутах: ${bad.length} элементов`);

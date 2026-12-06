@@ -1,8 +1,8 @@
 {
- "generatedAt": "2026-12-06T15:53:23.618Z",
+ "generatedAt": "2026-12-06T16:12:00.500Z",
  "node": "v22.23.4",
  "base": "/tmp/a03-repo-sim",
- "work": "/tmp/a03-visibility-EY9NjF/snapshot",
+ "work": "/tmp/a03-visibility-7Ga6WB/snapshot",
  "copied": {
   "skipped": [
    ".git",
@@ -17,22 +17,22 @@
  "patches": {
   "apply-a03-corridor-gate.sh": {
    "exit": 0,
-   "stdout": "applied A03 corridor-geometry gate to /tmp/a03-visibility-EY9NjF/snapshot/scripts/lib/atlas-effective-route.js\nnow run: node scripts/atlas-data-check.js && node scripts/atlas-build-sheet.js\nand the exporter for ishod with valid + negative authority fixtures",
+   "stdout": "applied A03 corridor-geometry gate to /tmp/a03-visibility-7Ga6WB/snapshot/scripts/lib/atlas-effective-route.js\nnow run: node scripts/atlas-data-check.js && node scripts/atlas-build-sheet.js\nand the exporter for ishod with valid + negative authority fixtures",
    "stderr": ""
   },
   "apply-a03-export-transaction.sh": {
    "exit": 0,
-   "stdout": "applied A03 transactional export promotion to /tmp/a03-visibility-EY9NjF/snapshot/scripts/atlas-export-sheet.js\nrequires the corridor-geometry gate patch as well (patches/apply-a03-corridor-gate.sh)\nthen run the exporter with valid and negative authority fixtures and inject raster failures",
+   "stdout": "applied A03 transactional export promotion to /tmp/a03-visibility-7Ga6WB/snapshot/scripts/atlas-export-sheet.js\nrequires the corridor-geometry gate patch as well (patches/apply-a03-corridor-gate.sh)\nthen run the exporter with valid and negative authority fixtures and inject raster failures",
    "stderr": ""
   },
   "apply-a03-export-visibility.sh": {
    "exit": 0,
-   "stdout": "applied A03 published-geometry visibility witness to /tmp/a03-visibility-EY9NjF/snapshot/scripts/atlas-export-sheet.js\nnow run: node scripts/atlas-export-sheet.js ishod  (valid authority must pass, hidden geometry must fail)",
+   "stdout": "applied A03 published-geometry visibility witness to /tmp/a03-visibility-7Ga6WB/snapshot/scripts/atlas-export-sheet.js\nnow run: node scripts/atlas-export-sheet.js ishod  (valid authority must pass, hidden geometry must fail)",
    "stderr": ""
   },
   "apply-a03-export-visibility.sh (repeat)": {
    "exit": 1,
-   "stderr": "refusing: /tmp/a03-visibility-EY9NjF/snapshot/scripts/atlas-export-sheet.js is not the A03 transaction-patched version\n  expected 02d507b6219313ada4ab50f14a8dc6f2769d38f2\n  actual   5caa280ffcf4ee89065dfe596b7172fb43a13837\n  apply patches/apply-a03-export-transaction.sh first"
+   "stderr": "refusing: /tmp/a03-visibility-7Ga6WB/snapshot/scripts/atlas-export-sheet.js is not the A03 transaction-patched version\n  expected 02d507b6219313ada4ab50f14a8dc6f2769d38f2\n  actual   48c9a53d36877026293ad803cf82b9f5df3b55e5\n  apply patches/apply-a03-export-transaction.sh first"
   }
  },
  "noise": {
@@ -50,12 +50,12 @@
      "sha256": "93283ead494988eb04942ca17241ce1f147503915abb3cec866224d02577b5d6"
     },
     "ishod-preview.png": {
-     "bytes": 1604178,
-     "sha256": "a160e93b4914e5af6ee91b0c184e6e1804155a0ca2d67fbff31ae9cc36251239"
+     "bytes": 1604420,
+     "sha256": "22a0d230eb95de321f917275744bdafb210988b8dc5a9ec1d9eb5b28d5325bdd"
     },
     "ishod-hires.png": {
-     "bytes": 19284485,
-     "sha256": "5c5576ca94d4c12d4e908b1cfac91faa3252f5843e60db2f8e892bf2d7848678"
+     "bytes": 19284547,
+     "sha256": "a666f3de1467d83b1fd9cb8c079e7026c2c00c605d05baf84c49a20d9bfd8ae6"
     }
    },
    "leftovers": []
@@ -90,12 +90,12 @@
      "sha256": "41c71b321aa8ce103aedce4d03a1893e34ce6c55f151f6ccf7e80e4c94315986"
     },
     "avraam-preview.png": {
-     "bytes": 1749117,
-     "sha256": "d1149443489c86e3771ad411c08b8c5ebc79d2e60269b8e07613d847dd7989a4"
+     "bytes": 1749032,
+     "sha256": "ee48ca42dc48410c1ff6cdeefc3b15f304c441ba379f2e87d689579af83b8f84"
     },
     "avraam-hires.png": {
-     "bytes": 22293447,
-     "sha256": "007d254511996f572193827c2adf0350915434fa1ab9bc39c1c69d8e2a0e7de9"
+     "bytes": 22292067,
+     "sha256": "9901e4c7a0c03c10ca7d509283763871e3b9bb6d37278207697ea84d9b29196e"
     }
    },
    "leftovers": []
@@ -320,12 +320,42 @@
    "trioPreservedByteForByte": true,
    "leftovers": [],
    "pass": true
+  },
+  {
+   "name": "uncalibrated-numeric-without-approx",
+   "kind": "renderer",
+   "slug": "pavel",
+   "spec": {
+    "A03_FIXTURE": "scale-numeric-no-approx"
+   },
+   "exit": 1,
+   "diagnostic": "- Условный масштаб содержит числовые значения: 120 км",
+   "expectedDiagnostic": "Условный масштаб содержит числовые значения",
+   "diagnosticMatches": true,
+   "trioPreservedByteForByte": true,
+   "leftovers": [],
+   "pass": true
+  },
+  {
+   "name": "calibrated-wrong-segment-width",
+   "kind": "renderer",
+   "slug": "avraam",
+   "spec": {
+    "A03_FIXTURE": "calibrated-wrong-segment"
+   },
+   "exit": 1,
+   "diagnostic": "- Сегмент шкалы 0: ширина 163.04, ожидалось 108.70 (100 км / 0.92)",
+   "expectedDiagnostic": "Сегмент шкалы 0: ширина",
+   "diagnosticMatches": true,
+   "trioPreservedByteForByte": true,
+   "leftovers": [],
+   "pass": true
   }
  ],
  "pass": true,
  "patchedFiles": {
   "scripts/lib/atlas-effective-route.js": "950f5d756b19b8fbf93326ecfd1be8869334cc10f2765b106027dd64986a8359",
-  "scripts/atlas-export-sheet.js": "97d286bfa9b403cf3e1201ef08e5dbffad9b4792e8b13f9643f33b4c48cf7b36"
+  "scripts/atlas-export-sheet.js": "f4160505156a26af2904ac691df878fc4356c72a65a166d50b37a177bf088b75"
  },
  "rendererFixturesInstalled": true,
  "finalExport": {
@@ -336,12 +366,12 @@
     "sha256": "93283ead494988eb04942ca17241ce1f147503915abb3cec866224d02577b5d6"
    },
    "ishod-preview.png": {
-    "bytes": 1604565,
-    "sha256": "41ea26eb885dd2c8ef613a391fbe65b87e37975f4aa64ee1b20a2c2b6b40c433"
+    "bytes": 1604570,
+    "sha256": "c257e0005501cf63d02b3d3fd0d45525ff7a2521863e1f4e3b534b031db0ec72"
    },
    "ishod-hires.png": {
-    "bytes": 19285802,
-    "sha256": "c83ddccab5c395bdddcaca79ba3c6795eeddaab6970066f42d41cdf027e81d8c"
+    "bytes": 19284482,
+    "sha256": "206640c764f808cf2553a9d411638c75eeb267aaf22f6efb9e951ae41678ee0d"
    }
   },
   "leftovers": [],
