@@ -151,3 +151,4 @@ console.log('MAP CAPABILITIES CONTRACT: PASS — 11 governed routes + fail-close
 require('./map-copy-integrity-contract-test.js').runMapCopyIntegrityContract();
 require('./map-verse-quotes-contract-test.js').runMapVerseQuotesContract();
 require('./map-primary-source-facts-contract-test.js').runMapPrimarySourceFactsContract();
+require('./map-scientific-variants-contract-test.js').runMapScientificVariantsContract();

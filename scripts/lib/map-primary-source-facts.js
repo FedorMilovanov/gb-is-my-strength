@@ -24,6 +24,25 @@ const path = require('node:path');
 
 const ROOT = path.resolve(__dirname, '..', '..');
 const NEGATIVE_EVIDENCE_RE = /не подтвержда|не наход|без такого|не подтвержд|опроверг/i;
+// Same-sentence refutation/attribution qualifier for Phase 3 myth/conflation checks.
+const REFUTED_OR_QUALIFIED_RE = /не подтвержд|опроверг|отвергнут|отвергает|отвергнута|не к Филиппам|не Баб Тума|не могут|а не |не отсюда|не путать|не было|не перестраивал|не раскопан|не доказан|недоказуема|не приняты|миф|ранее, в Самарии|уже в Листре|отверг/i;
+
+// Sentence splitter that does NOT break on single-letter initials (Ч. Шимшек, D. Raviv)
+// or section numerals (V.5.3, XIV.27) and treats HTML block tags as sentence boundaries.
+function plainSentences(html) {
+  return String(html || '')
+    .replace(/<[^>]+>/g, '. ')
+    .split(/(?<![А-ЯЁA-Z])[.!?]+(?=\s+[А-ЯЁA-Z«])|[.!?]+\s*$|\n+/)
+    .map((s) => s.trim())
+    .filter(Boolean);
+}
+
+function placeFields(place) {
+  if (!place) return [];
+  return ['name', 'kick', 'story', 'arch', 'he_deep', 'bible_extra', 'dispute']
+    .filter((f) => typeof place[f] === 'string')
+    .map((f) => [f, place[f]]);
+}
 
 const PRIMARY_SOURCE_RULES = Object.freeze([
   Object.freeze({
@@ -142,6 +161,351 @@ const PRIMARY_SOURCE_RULES = Object.freeze([
       return [];
     },
   }),
+  Object.freeze({
+    id: 'pavel-nt-geography-epigraphy',
+    route: 'karty/pavel/route.json',
+    check(route) {
+      const out = [];
+      const byId = (id) => (route.places || []).find((p) => p.id === id);
+      const iconium = byId('iconium');
+      if (!iconium) return [{ code: 'missing-place', path: 'places.iconium', message: 'iconium missing' }];
+      for (const [f, text] of placeFields(iconium)) {
+        for (const s of plainSentences(text)) {
+          if (/жертв/.test(s) && /бог/.test(s) && !/Листр/.test(s)) {
+            out.push({ code: 'iconium-lystra-sacrifice-conflation', path: `places.iconium.${f}`, message: 'sacrifice as gods happened in Lystra (Деян 14:8–18), not Iconium (Деян 14:1–6)' });
+          }
+        }
+      }
+      const philippi = byId('philippi');
+      const phiSci = route.scientific_variants?.philippi || [];
+      for (const [where, text] of [...placeFields(philippi).map(([f, t]) => [`places.philippi.${f}`, t]), ...phiSci.map((r, i) => [`scientific_variants.philippi[${i}]`, `${r.title}. ${r.detail}`])]) {
+        for (const s of plainSentences(text)) {
+          if (/политарх|πολιτάρχ/i.test(s) && !/Фессалоник/.test(s) && !REFUTED_OR_QUALIFIED_RE.test(s)) {
+            out.push({ code: 'philippi-politarch-misattribution', path: where, message: 'politarch inscription (BM 1877,0511.1) belongs to Thessalonica (Деян 17:6); Philippi was a colony under duumvirs (Деян 16)' });
+          }
+        }
+      }
+      const thess = byId('thessalonica');
+      for (const [f, text] of placeFields(thess)) {
+        if (/написан[ыа]?\s+отсюда/i.test(text)) {
+          out.push({ code: 'thessalonica-letters-provenance', path: `places.thessalonica.${f}`, message: '1–2 Thessalonians were written from Corinth (Деян 18:1–5; 1Фес 3:1–6), not from Thessalonica' });
+        }
+      }
+      if (thess && (!/Вардарск/.test(thess.arch || '') || !/Британск|1877,0511\.1/.test(thess.arch || ''))) {
+        out.push({ code: 'thessalonica-missing-politarch-witness', path: 'places.thessalonica.arch', message: 'missing Vardar Gate / British Museum politarch primary provenance' });
+      }
+      const corinth = byId('corinth');
+      if (corinth && /ΣΥΝ/.test(corinth.arch || '') && !/IV|поздн/i.test(corinth.arch)) {
+        out.push({ code: 'corinth-lintel-anachronism', path: 'places.corinth.arch', message: 'Corinth [ΣΥΝ]ΑΓΩΓΗ lintel is late-antique (usually IV–V c. CE), not Paul’s synagogue' });
+      }
+      return out;
+    },
+  }),
+  Object.freeze({
+    id: 'laodicea-water-and-bouleuterion',
+    route: 'karty/revelation/route.json',
+    check(route) {
+      const out = [];
+      const lao = (route.places || []).find((p) => p.id === 'laodicea');
+      if (!lao) return [{ code: 'missing-place', path: 'places.laodicea', message: 'laodicea missing' }];
+      const sciRows = route.scientific_variants?.laodicea || [];
+      const surfaces = [
+        ...placeFields(lao).map(([f, t]) => [`places.laodicea.${f}`, t]),
+        ...sciRows.map((r, i) => [`scientific_variants.laodicea[${i}]`, `${r.title}. ${r.detail}`]),
+      ];
+      let hasBaspinarArch = false;
+      let hasBaspinarSci = false;
+      for (const [where, text] of surfaces) {
+        if (/Башпынар/.test(text)) {
+          if (where === 'places.laodicea.arch') hasBaspinarArch = true;
+          if (where.startsWith('scientific_variants.')) hasBaspinarSci = true;
+        }
+        for (const s of plainSentences(text)) {
+          if (/Иерапол/.test(s) && /вод|акведук|водопровод|источник/i.test(s) && !REFUTED_OR_QUALIFIED_RE.test(s)) {
+            out.push({ code: 'laodicea-hierapolis-aqueduct-myth', path: where, message: 'Laodicea water came from Başpınar (~8 km south) via inverted siphon (Şimşek & Büyükkolancı, Adalya IX 2006); Hierapolis hot-spring aqueduct is refuted' });
+          }
+          if (/50\s*г\.\s*до\s*н\.э\./.test(s) && /крест|хризм/i.test(s) && !/позднеантич|VII в\. н\.э\./i.test(s)) {
+            out.push({ code: 'laodicea-50bc-christian-anachronism', path: where, message: 'cross/Chi-Rho graffiti in the Augustan bouleuterion are late-antique, not 50 BCE Christian symbols' });
+          }
+        }
+      }
+      if (!hasBaspinarArch || !hasBaspinarSci) {
+        out.push({ code: 'laodicea-missing-baspinar-witness', path: 'places.laodicea / scientific_variants.laodicea', message: 'both arch and sci must name Başpınar (Башпынар) southern spring supply' });
+      }
+      return out;
+    },
+  }),
+  Object.freeze({
+    id: 'sardis-and-smyrna-facts',
+    route: 'karty/revelation/route.json',
+    check(route) {
+      const out = [];
+      const byId = (id) => (route.places || []).find((p) => p.id === id);
+      const sardis = byId('sardis');
+      const surfaces = [
+        ...placeFields(sardis).map(([f, t]) => [`places.sardis.${f}`, t]),
+        ...(route.scientific_variants?.sardis || []).map((r, i) => [`scientific_variants.sardis[${i}]`, `${r.title}. ${r.detail}`]),
+      ];
+      for (const [where, text] of surfaces) {
+        if (/\b549\b|\b218\s*г/.test(text)) {
+          out.push({ code: 'sardis-conflicting-capture-dates', path: where, message: 'obsolete/conflicting capture dates 549 / 218 BCE contradict 547/546 (Herodotus I.84) and 214/213 BCE (Polybius VII.15–18 / VIII.15–21)' });
+        }
+        if (where === 'places.sardis.arch' || where.startsWith('scientific_variants.')) {
+          if (!/Полибий/.test(text) || !/214/.test(text)) {
+            out.push({ code: 'sardis-missing-polybius-witness', path: where, message: 'Antiochus III capture of Sardis acropolis requires Polybius attribution and 214/213 BCE date' });
+          }
+        }
+      }
+      for (const [f, text] of placeFields(byId('smyrna'))) {
+        for (const s of plainSentences(text)) {
+          if (/единственн/i.test(s) && /упр[её]к/i.test(s) && !/двух|Филадельф/i.test(s)) {
+            out.push({ code: 'smyrna-false-uniqueness', path: `places.smyrna.${f}`, message: 'both Smyrna and Philadelphia receive no rebuke in Revelation 2–3 (not Smyrna alone)' });
+          }
+        }
+      }
+      return out;
+    },
+  }),
+  Object.freeze({
+    id: 'temple-gates-porch-damascus',
+    route: 'karty/early-church/route.json',
+    check(route) {
+      const out = [];
+      const byId = (id) => (route.places || []).find((p) => p.id === id);
+      const temple = byId('temple_early');
+      if (!temple) return [{ code: 'missing-place', path: 'places.temple_early', message: 'temple_early missing' }];
+      const templeSurfaces = [
+        ...placeFields(temple).map(([f, t]) => [`places.temple_early.${f}`, t]),
+        ...(route.scientific_variants?.temple_early || []).map((r, i) => [`scientific_variants.temple_early[${i}]`, `${r.title}. ${r.detail}`]),
+      ];
+      for (const [where, text] of templeSurfaces) {
+        if (/восточные ворота двора женщин/i.test(text)) {
+          out.push({ code: 'nicanor-east-west-confusion', path: where, message: 'Nicanor gate was on the WEST of the court of Israel (Middot 2:3,6; BJ 5.5.3), not eastern' });
+        }
+        if (/искажени[ея]\s+названия/i.test(text)) {
+          out.push({ code: 'hōraia-corruption-myth', path: where, message: 'Greek ὡραῖα means «beautiful», not a corrupted proper name' });
+        }
+      }
+      if (!/Миддот/.test(temple.arch || '') || !/западн/i.test(temple.arch || '')) {
+        out.push({ code: 'nicanor-missing-primary-witness', path: 'places.temple_early.arch', message: 'Beautiful gate arch must cite Middot and western orientation' });
+      }
+      for (const [i, r] of (route.scientific_variants?.temple_early || []).entries()) {
+        if (/Никанор/.test(r.title) && r.status === 'consensus') {
+          out.push({ code: 'beautiful-gate-false-consensus', path: `scientific_variants.temple_early[${i}].status`, message: 'Beautiful = Nicanor (vs eastern Shushan) is a candidate, not undisputed consensus' });
+        }
+      }
+      const porch = byId('solomons_porch');
+      for (const [f, text] of placeFields(porch)) {
+        for (const s of plainSentences(text)) {
+          if (/построен[а-яё]*\s+Иродом/i.test(s) && !REFUTED_OR_QUALIFIED_RE.test(s)) {
+            out.push({ code: 'solomons-porch-herodian-misattribution', path: `places.solomons_porch.${f}`, message: 'Josephus (Ant. 15.11.5; 20.9.7; BJ 5.5.1): Herod did NOT rebuild the eastern portico' });
+          }
+          if (/Раскопки открыли остатки колоннады/i.test(s)) {
+            out.push({ code: 'solomons-porch-phantom-excavation', path: `places.solomons_porch.${f}`, message: 'Solomon’s Porch inside Haram al-Sharif has not been excavated' });
+          }
+        }
+      }
+      for (const [f, text] of placeFields(byId('damascus'))) {
+        for (const s of plainSentences(text)) {
+          if (/ул\.\s*Баб Тума|Via Recta[^\n.]*Баб Тума/.test(s) && !REFUTED_OR_QUALIFIED_RE.test(s)) {
+            out.push({ code: 'via-recta-bab-tuma-conflation', path: `places.damascus.${f}`, message: 'Via Recta = Sharia al-Mustaqim (Bab Sharqi → Bab al-Jabiya), not Bab Tuma (NE gate)' });
+          }
+        }
+      }
+      for (const [i, r] of (route.scientific_variants?.damascus || []).entries()) {
+        for (const s of plainSentences(`${r.title}. ${r.detail}`)) {
+          if (/Баб Тума/.test(s) && !/не Баб Тума/.test(s)) {
+            out.push({ code: 'via-recta-bab-tuma-conflation', path: `scientific_variants.damascus[${i}]`, message: 'Via Recta must not be identified as Bab Tuma street' });
+          }
+        }
+      }
+      return out;
+    },
+  }),
+  Object.freeze({
+    id: 'maccabim-commanders-tribes-raviv',
+    route: 'karty/maccabim/route.json',
+    check(route) {
+      const out = [];
+      const byId = (id) => (route.places || []).find((p) => p.id === id);
+      for (const [f, text] of placeFields(byId('beth_horon'))) {
+        for (const s of plainSentences(text)) {
+          if (/Аполлони/i.test(s) && /побед|разби|арми|команд|сражен/i.test(s) && !REFUTED_OR_QUALIFIED_RE.test(s)) {
+            out.push({ code: 'beth-horon-apollonius-conflation', path: `places.beth_horon.${f}`, message: 'Beth-Horon victory was over Seron (Сирон, 1Макк 3:13–24); Apollonius was defeated earlier in Samaria (3:10–12)' });
+          }
+        }
+        if (/Серон/.test(text)) {
+          out.push({ code: 'non-synodal-seron-spelling', path: `places.beth_horon.${f}`, message: 'Synodal 1Макк 3:13,23 reads «Сирон», not «Серон»' });
+        }
+      }
+      for (const p of route.places || []) {
+        for (const [f, text] of placeFields(p)) {
+          if (/1Макк\s*3:13[–—-]26/.test(text)) {
+            out.push({ code: 'beth-horon-wrong-verse-range', path: `places.${p.id}.${f}`, message: 'Beth-Horon battle is 1Макк 3:13–24 (v.25–26 begin the aftermath/fame of Judas)' });
+          }
+          if (/Иосий Флавий/.test(text)) {
+            out.push({ code: 'josephus-name-typo', path: `places.${p.id}.${f}`, message: '«Иосий Флавий» is a typo for «Иосиф Флавий»' });
+          }
+          if (/Древности\s*12\.8\.[45]|Война\s*2\.21\.3/.test(text)) {
+            out.push({ code: 'josephus-maccabean-wrong-locus', path: `places.${p.id}.${f}`, message: 'Seron at Beth-Horon and Gorgias at Emmaus are in Antiquities XII.7 (Whiston), not XII.8.4–5 / BJ 2.21.3' });
+          }
+        }
+      }
+      for (const [f, text] of placeFields(byId('emmaus'))) {
+        if (/Горгии[я]|Горгия и Никанора/.test(text)) {
+          out.push({ code: 'emmaus-nicanor-conflation', path: `places.emmaus.${f}`, message: 'Emmaus camp was commanded by Gorgias (1Макк 4:1–25); Nicanor was defeated later at Adasa (1Макк 7:39–50)' });
+        }
+      }
+      const bz = byId('beth_zur');
+      if (bz && /Иуда Маккавей из другого колена/i.test(bz.bible_extra || '')) {
+        out.push({ code: 'maccabee-jesus-identity-conflation', path: 'places.beth_zur.bible_extra', message: 'must not call Jesus «Иуда Маккавей» or conflate Levi (1Макк 2:1) with Judah/David (Мф 1)' });
+      }
+      if (bz && /родится в Вифлееме/i.test(bz.bible_extra || '') && (!/Левия/.test(bz.bible_extra) || !/Иисус/.test(bz.bible_extra))) {
+        out.push({ code: 'maccabee-missing-tribal-distinction', path: 'places.beth_zur.bible_extra', message: 'Bethlehem note must distinguish Levi (Judah Maccabee) from Judah/David (Jesus)' });
+      }
+      if (route.scientific_variants?.elasa) {
+        out.push({ code: 'elasa-bet-zekharya-misattribution', path: 'scientific_variants.elasa', message: 'Raviv 2025 finds at Ḥorbat Bet Zekharya concern 1Макк 6 (~163/162 BCE), not Elasa (1Макк 9, 160 BCE)' });
+      }
+      for (const [i, r] of (route.scientific_variants?.beth_zur || []).entries()) {
+        if (/Raviv|Захари/.test(`${r.title} ${r.detail}`)) {
+          if (r.status === 'consensus' || r.status === 'primary') {
+            out.push({ code: 'raviv-false-consensus', path: `scientific_variants.beth_zur[${i}].status`, message: 'Raviv (2025) presents «possible evidence», not consensus' });
+          }
+          if (!/Israel Numismatic Research 20/.test(r.detail || '') || !/1Макк 6/.test(r.detail || '')) {
+            out.push({ code: 'raviv-missing-witness', path: `scientific_variants.beth_zur[${i}].detail`, message: 'missing INR 20 (2025) citation and 1Макк 6 battle context' });
+          }
+        }
+      }
+      return out;
+    },
+  }),
+  Object.freeze({
+    id: 'kings-chronology-and-provenance',
+    route: 'karty/melachim/route.json',
+    check(route) {
+      const out = [];
+      const byId = (id) => (route.places || []).find((p) => p.id === id);
+      const heb = byId('hebron_kings');
+      if (heb && /гробница Давидовой династии/i.test(heb.arch || '')) {
+        out.push({ code: 'machpelah-davidic-conflation', path: 'places.hebron_kings.arch', message: 'Machpelah is the patriarchs’ tomb (Быт 23; 49:29–32); Davidic kings were buried in the City of David (3Цар 2:10)' });
+      }
+      if (heb && /Махпела/.test(heb.arch || '') && (!/праотц|патриарх/i.test(heb.arch) || !/Городе Давидовом/.test(heb.arch))) {
+        out.push({ code: 'machpelah-missing-distinction', path: 'places.hebron_kings.arch', message: 'Machpelah note must name patriarchs and City of David for Davidic burials' });
+      }
+      for (const [i, r] of (route.scientific_variants?.hebron_kings || []).entries()) {
+        if (/Jewish Museum/i.test(r.detail || '')) {
+          out.push({ code: 'lmlk-wrong-provenance', path: `scientific_variants.hebron_kings[${i}].detail`, message: 'Tel Rumeida lmlk handles come from Hammond 1964–1966 (IAA / Israel Museum / BM), not found in Jewish Museum NY' });
+        }
+      }
+      for (const [i, r] of (route.scientific_variants?.jerusalem_kings || []).entries()) {
+        const d = String(r.detail || '');
+        if (/37\s*[–—-]?\s*38\s*год[а-яё]*\s*Навуходоносора\s*\(561/.test(d)) {
+          out.push({ code: 'jehoiachin-regnal-vs-exile-year-conflation', path: `scientific_variants.jerusalem_kings[${i}].detail`, message: '37th regnal year of Nebuchadnezzar = 568/567 BCE; 561 BCE (4Цар 25:27) is 37th year of Jehoiachin’s exile under Evil-Merodach' });
+        }
+        if (/паёк|Рационные|Иехони/i.test(r.title) && (/BM\s*114789|BM\s*115338/.test(d) || !/VAT\s*16378/.test(d))) {
+          out.push({ code: 'jehoiachin-wrong-museum-number', path: `scientific_variants.jerusalem_kings[${i}].detail`, message: 'Jehoiachin ration tablets are Berlin Vorderasiatisches Museum VAT 16378 etc. (Babylon 28122/28178/28186); BM 114789 is the Sippar Nebo-Sarsekim tablet' });
+        }
+        if (/паёк|Рационные|Иехони/i.test(r.title) && (!/592/.test(d) || !/568\/567/.test(d) || !/Weidner/.test(`${r.title} ${d}`))) {
+          out.push({ code: 'jehoiachin-missing-weidner-witness', path: `scientific_variants.jerusalem_kings[${i}].detail`, message: 'Jehoiachin ration tablets require Weidner 1939 / ANET 308 dating (10th–35th regnal years, incl. 592 BCE)' });
+        }
+      }
+      for (const [i, r] of (route.scientific_variants?.megiddo_kings || []).entries()) {
+        if (/водн[а-яё]*\s+то?ннель\s+65\s*м/i.test(r.detail || '')) {
+          out.push({ code: 'megiddo-sci-water-length-contradiction', path: `scientific_variants.megiddo_kings[${i}].detail`, message: 'contradicts places.megiddo_kings.arch (~25 m shaft + ~70 m tunnel)' });
+        }
+      }
+      return out;
+    },
+  }),
+  Object.freeze({
+    id: 'judges-shiloh-hazor',
+    route: 'karty/shoftim/route.json',
+    check(route) {
+      const out = [];
+      const byId = (id) => (route.places || []).find((p) => p.id === id);
+      for (const [f, text] of placeFields(byId('shiloh'))) {
+        if (/до Илии/.test(text)) {
+          out.push({ code: 'shiloh-eli-elijah-typo', path: `places.shiloh.${f}`, message: 'Tabernacle stood until high priest Eli (Илий), not prophet Elijah (Илия)' });
+        }
+        for (const s of plainSentences(text)) {
+          if (/369/.test(s) && !/талмуд|Зевахим|Седер Олам/i.test(s)) {
+            out.push({ code: 'shiloh-unattributed-369-years', path: `places.shiloh.${f}`, message: '369 years is rabbinic chronology (Zevachim 118b; Seder Olam 11), not Scripture or excavation data' });
+          }
+        }
+      }
+      for (const [i, r] of (route.scientific_variants?.shiloh || []).entries()) {
+        if (/ворот/i.test(`${r.title} ${r.detail}`) && r.status === 'consensus') {
+          out.push({ code: 'shiloh-gate-false-consensus', path: `scientific_variants.shiloh[${i}].status`, message: 'ABR Shiloh gate piers identification (1Цар 4:18) is Stripling’s preliminary hypothesis, not consensus' });
+        }
+        if (/ABR 2025:\s*ворот/i.test(r.detail || '')) {
+          out.push({ code: 'shiloh-gate-wrong-season', path: `scientific_variants.shiloh[${i}].detail`, message: 'Shiloh gate piers were reported from the May–June 2022 season (Aug 2022), not discovered in 2025' });
+        }
+      }
+      for (const [i, r] of (route.scientific_variants?.hazor || []).entries()) {
+        for (const s of plainSentences(`${r.title}. ${r.detail}`)) {
+          if (/Стратум[а-яё]*\s*2|XV\s*в\.|Тутмоса III/.test(s) && /Иисус|Навин|соответствует/.test(s) && !/не могут|доизраильск/.test(s)) {
+            out.push({ code: 'hazor-yadin-stratum-conflation', path: `scientific_variants.hazor[${i}].detail`, message: 'Yadin linked Joshua to final LB II destruction ~1230 BCE (Stratum XIII / 1a), NOT Stratum 2 / XV c. / Thutmose III' });
+          }
+        }
+      }
+      return out;
+    },
+  }),
+  Object.freeze({
+    id: 'tribes-ebal-gad',
+    route: 'karty/shvatim/route.json',
+    check(route) {
+      const out = [];
+      const byId = (id) => (route.places || []).find((p) => p.id === id);
+      for (const [i, r] of (route.scientific_variants?.mount_ebal || []).entries()) {
+        if (/Зерталь/.test(r.title) && r.status === 'consensus') {
+          out.push({ code: 'ebal-altar-false-consensus', path: `scientific_variants.mount_ebal[${i}].status`, message: 'Zertal’s Ebal altar interpretation is disputed (Finkelstein, Kempinski) and contradicts route’s own dispute block if marked consensus' });
+        }
+      }
+      const gad = byId('gad');
+      if (gad && /Рафидим/.test(gad.arch || '')) {
+        out.push({ code: 'gad-rephidim-conflation', path: 'places.gad.arch', message: 'Ramoth-Gilead (Втор 4:43) must not be conflated with Sinai Rephidim (Рефидим)' });
+      }
+      for (const [f, text] of placeFields(byId('ephraim'))) {
+        for (const s of plainSentences(text)) {
+          if (/369/.test(s) && !/талмуд|Зевахим|Седер Олам/i.test(s)) {
+            out.push({ code: 'shiloh-unattributed-369-years', path: `places.ephraim.${f}`, message: '369 years requires rabbinic chronology attribution' });
+          }
+        }
+      }
+      return out;
+    },
+  }),
+  Object.freeze({
+    id: 'yeshua-recent-finds',
+    route: 'karty/yeshua/route.json',
+    check(route) {
+      const out = [];
+      for (const [i, r] of (route.scientific_variants?.jerusalem_temple || []).entries()) {
+        if (/булла|Иеда/i.test(r.title)) {
+          if (r.status === 'consensus') {
+            out.push({ code: 'asaiah-bulla-false-consensus', path: `scientific_variants.jerusalem_temple[${i}].status`, message: 'TMSP Yedayah b. Asayahu bulla identification with Josiah’s official is tentative (Mendel-Geberovich & Dvira 2025)' });
+          }
+          for (const s of plainSentences(r.detail || '')) {
+            if (/отпечаток пальца/.test(s) && !/не отпечаток пальца|а не отпечаток пальца/.test(s)) {
+              out.push({ code: 'asaiah-bulla-phantom-fingerprint', path: `scientific_variants.jerusalem_temple[${i}].detail`, message: 'reverse bears bag-sealing fabric/cord impressions, not a fingerprint' });
+            }
+          }
+        }
+      }
+      for (const [i, r] of (route.scientific_variants?.sea_galilee || []).entries()) {
+        if (/Музее Библии/i.test(r.title) && /1QIsa/.test(r.detail || '') && !/остаётся в Храме Книги/.test(r.detail)) {
+          out.push({ code: 'motb-great-isaiah-misattribution', path: `scientific_variants.sea_galilee[${i}].detail`, message: '1QIsaᵃ remains in the Shrine of the Book (Jerusalem); MOTB 2025–2026 shows IAA fragments incl. 4Q58' });
+        }
+      }
+      for (const [i, r] of (route.scientific_variants?.golgotha || []).entries()) {
+        if (/Гробница I в\.\s*Однако/i.test(r.detail || '')) {
+          out.push({ code: 'garden-tomb-self-contradiction', path: `scientific_variants.golgotha[${i}].detail`, message: 'cannot assert both «Гробница I в.» and «гробница железного века VIII–VII вв.» (Barkay 1986)' });
+        }
+      }
+      return out;
+    },
+  }),
 ]);
 
 function checkRoutePrimarySourceFacts(rel, route) {
@@ -173,6 +537,8 @@ function checkPrimarySourceFiles(routeFiles, options = {}) {
 module.exports = {
   ROOT,
   NEGATIVE_EVIDENCE_RE,
+  REFUTED_OR_QUALIFIED_RE,
+  plainSentences,
   PRIMARY_SOURCE_RULES,
   checkRoutePrimarySourceFacts,
   checkPrimarySourceFiles,

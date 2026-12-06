@@ -11,6 +11,7 @@ const { getKartyHubInventory, isAtlasSheetDraft } = require('../src/lib/karty-hu
 const { checkRouteFiles } = require('./lib/map-copy-integrity.js');
 const { checkRouteVerseFiles } = require('./lib/map-verse-quotes.js');
 const { checkPrimarySourceFiles } = require('./lib/map-primary-source-facts.js');
+const { checkScientificVariantFiles } = require('./lib/map-scientific-variants.js');
 
 const ROOT = path.join(__dirname, '..');
 const ROUTES_ROOT = path.join(ROOT, 'karty');
@@ -293,6 +294,7 @@ function validateRoute(file) {
   if (scientificVariants && typeof scientificVariants === 'object' && !Array.isArray(scientificVariants)) {
     Object.entries(scientificVariants).forEach(([pid, rows]) => {
       const where = `${label}: scientific_variants.${pid}`;
+      if (!placeIds.has(pid)) bad(`${where}: unknown place id (unreachable in map-engine variants[place.id])`);
       if (!Array.isArray(rows)) bad(`${where}: must be array`);
       else rows.forEach((row, i) => {
         if (!row || typeof row !== 'object') return bad(`${where}[${i}]: not object`);
@@ -517,7 +519,15 @@ function checkMapVerseQuotes(files) {
   for (const warning of result.warnings) console.log(`⚠️ map verse-quote debt ratchet: ${warning}`);
   for (const error of result.errors) bad(`map verse quotes: ${error}`);
   if (result.ok) {
-    ok(`map verse quotes verbatim/ratchet-bounded (${result.checked} canonical quotes vs RUSSYN, ${result.deuterocanonical} deuterocanonical accounted, ${result.totalFindings} budgeted legacy hit(s))`);
+    ok(`map verse quotes verbatim/ratchet-bounded (${result.checked} canonical block quotes vs RUSSYN, ${result.deuterocanonical} deuterocanonical vs pinned Synodal witness, ${result.inlineChecked} inline quotes checked, ${result.totalFindings + result.inlineFindings} budgeted legacy hit(s))`);
+  }
+}
+
+function checkMapScientificVariants(files) {
+  const result = checkScientificVariantFiles(files);
+  for (const error of result.errors) bad(`map scientific variants: ${error}`);
+  if (result.ok) {
+    ok(`map scientific variants linked (${result.linkedKeys}/${result.totalKeys} keys resolve to route places, ${result.totalRows} rows, ${result.adapterChecks} custom Astro adapter checked)`);
   }
 }
 
@@ -544,6 +554,7 @@ function main() {
   checkMapCopyIntegrity(files);
   checkMapVerseQuotes(files);
   checkMapPrimarySourceFacts(files);
+  checkMapScientificVariants(files);
   const hubRouteFiles = files.filter(f => {
     try {
       return !isAtlasSheetDraft(JSON.parse(fs.readFileSync(f, 'utf8')));

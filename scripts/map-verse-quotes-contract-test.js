@@ -12,10 +12,15 @@ const path = require('node:path');
 const {
   ROOT,
   LEGACY_VERSE_QUOTE_DEBT,
+  LEGACY_INLINE_QUOTE_DEBT,
   loadCorpus,
+  parseVerseRef,
+  getCorpusVerses,
   checkVerseQuote,
   scanRouteVerseQuotes,
   evaluateVerseFindings,
+  scanRouteInlineVerseQuotes,
+  evaluateInlineFindings,
   checkRouteVerseFiles,
 } = require('./lib/map-verse-quotes.js');
 
@@ -39,9 +44,11 @@ function runMapVerseQuotesContract() {
   const repoResult = checkRouteVerseFiles(routeFiles, { corpus });
   assert.deepEqual(repoResult.errors, [], `live routes must pass verse-quote contract:\n${repoResult.errors.join('\n')}`);
   assert.equal(repoResult.ok, true);
-  assert.equal(repoResult.deuterocanonical, 3, 'all 3 deuterocanonical 1 Maccabees blocks must be counted explicitly');
+  assert.equal(repoResult.deuterocanonical, 3, 'all 3 deuterocanonical 1 Maccabees blocks must be verified verbatim against pinned Synodal witness');
   assert.equal(repoResult.proseWithoutRef, 2, '2 prose div.verse notes without <span> ref are not quotations');
   assert.equal(repoResult.totalFindings, LEGACY_VERSE_QUOTE_DEBT['karty/avraam/route.json'].max);
+  assert(repoResult.inlineChecked >= 40, 'inline «…» (ref) quotes must be scanned');
+  assert.equal(repoResult.inlineFindings, LEGACY_INLINE_QUOTE_DEBT['karty/avraam/route.json'].max, 'only the 3 fingerprinted avraam inline defects are budgeted');
 
   for (const rel of routeFiles) {
     const scan = scanRouteVerseQuotes(readRoute(rel), corpus);
@@ -87,9 +94,24 @@ function runMapVerseQuotesContract() {
     const res = checkVerseQuote(quote, ref, corpus);
     assert.equal(res.ok, true, `GREEN quote must pass: ${ref} — ${res.message}`);
   }
-  const deut = checkVerseQuote('«Всякий муж и воин…»', '1МАККАВЕЙСКАЯ 2:27', corpus);
-  assert.equal(deut.ok, true);
-  assert.equal(deut.skipped, 'deuterocanonical', 'deuterocanonical books absent from RUSSYN are explicitly accounted');
+  // 3b. Deuterocanonical Phase-3 contract: the 3 historical 1 Maccabees paraphrases must FAIL verbatim check.
+  const deutRedCases = [
+    ['«И возревновал Маттафия о законе… и воскликнул громким голосом: всякий, кто ревнует о законе, выходи за мною!»', '1МАККАВЕЙСКАЯ 2:27'],
+    ['«И напал на них Иуда, и убито было много, а остальные разбежались».', '1МАККАВЕЙСКАЯ 3:24'],
+    ['«И обратились в бегство язычники… Иуда же сказал: не желайте добычи, ибо война ещё предстоит нам».', '1МАККАВЕЙСКАЯ 4:16-17'],
+  ];
+  for (const [quote, ref] of deutRedCases) {
+    const res = checkVerseQuote(quote, ref, corpus);
+    assert.equal(res.ok, false, `RED deuterocanonical paraphrase must fail: ${ref}`);
+    assert.equal(res.code, 'word-mismatch', `RED deuterocanonical code for ${ref}`);
+    assert.equal(res.deuterocanonical, true);
+  }
+  const deutGreen = checkVerseQuote('«Перестав говорить, он внезапно бросился на них… и пало из них до восьмисот мужей, прочие же убежали в землю Филистимскую»', '1МАККАВЕЙСКАЯ 3:23–24', corpus);
+  assert.equal(deutGreen.ok, true, `GREEN deuterocanonical ellipsis: ${deutGreen.message}`);
+  assert.equal(deutGreen.deuterocanonical, true);
+  const unwitnessed = checkVerseQuote('«И произошло сражение»', '1МАККАВЕЙСКАЯ 6:1', corpus);
+  assert.equal(unwitnessed.ok, false);
+  assert.equal(unwitnessed.code, 'unverified-deuterocanonical', 'deuterocanonical verses outside pinned witness must fail closed');
 
   // 4. Ratchet anti-substitution on locked avraam: same count, different place|ref key must FAIL.
   const avraamFindings = scanRouteVerseQuotes(readRoute('karty/avraam/route.json'), corpus).findings;
@@ -109,6 +131,30 @@ function runMapVerseQuotesContract() {
   assert.deepEqual(cleanEv.errors, [], 'fully cleaned avraam after #2445 must pass');
   assert(cleanEv.warnings.length >= 1, 'cleaned avraam must prompt ratchet tightening');
 
+  // 4b. Phase 3 inline-quote contract & NUM 13 corpus shift (JSON 13:1 == printed Synodal 12:16).
+  const num1332 = getCorpusVerses(parseVerseRef('Числ 13:32'), corpus);
+  assert.equal(num1332.ok, true);
+  assert(num1332.text.includes('худую молву о земле'), 'NUM 13 shift: printed Synodal 13:32 must resolve to JSON 13:33');
+  assert.equal(checkVerseQuote('«распускали худую молву о земле»', 'Числ 13:32', corpus).ok, true);
+  assert.equal(checkVerseQuote('«это ли не величественный Вавилон, который построил я»', 'Дан 4:27', corpus).ok, true, 'Synodal Дан 4:27 verbatim');
+  const shvatimRoute = readRoute('karty/shvatim/route.json');
+  assert.deepEqual(scanRouteInlineVerseQuotes(shvatimRoute, corpus).findings, [], 'GREEN: shvatim inline quotes verbatim');
+  shvatimRoute.places.find((p) => p.id === 'asher').story = '<p>Благословение: «окунет в масло ногу свою» (Втор 33:24).</p>';
+  const inlineRed = scanRouteInlineVerseQuotes(shvatimRoute, corpus).findings;
+  assert.equal(inlineRed.length, 1, 'RED: pre-fix «в масло» inline paraphrase must fail');
+  assert.equal(evaluateInlineFindings('karty/shvatim/route.json', inlineRed).errors.length, 1);
+
+  const avInline = scanRouteInlineVerseQuotes(readRoute('karty/avraam/route.json'), corpus).findings;
+  assert.equal(avInline.length, 3);
+  assert.deepEqual(evaluateInlineFindings('karty/avraam/route.json', avInline).errors, []);
+  const swappedInline = [
+    ...avInline.slice(1),
+    { baseKey: 'places.bethel.arch|GEN:28:19', where: 'places.bethel.arch', ref: 'Быт 28:19', code: 'word-mismatch', message: 'injected' },
+  ];
+  const swapInlineEv = evaluateInlineFindings('karty/avraam/route.json', swappedInline);
+  assert(swapInlineEv.errors.some((e) => e.includes('novel inline verse-quote defect')), 'inline anti-substitution must fail at equal count');
+  assert(evaluateInlineFindings('karty/avraam/route.json', [...avInline, swappedInline[2]]).errors.some((e) => e.includes('exceeds budget')));
+
   // 5. Pinned repair witnesses.
   const ishodRaw = fs.readFileSync(path.join(ROOT, 'karty/ishod/route.json'), 'utf8');
   for (const w of ['ИСХОД 15:23–25', 'ВТОРОЗАКОНИЕ 2:14', 'лицем к лицу']) assert(ishodRaw.includes(w), `ishod missing ${w}`);
@@ -122,7 +168,7 @@ function runMapVerseQuotesContract() {
   assert(validatorSource.includes("require('./lib/map-verse-quotes.js')"), 'validate-map-routes.js must import map-verse-quotes');
   assert(validatorSource.includes('checkRouteVerseFiles('), 'validate-map-routes.js must execute checkRouteVerseFiles');
 
-  console.log(`MAP VERSE QUOTES CONTRACT: PASS — ${routeFiles.length} routes, ${repoResult.checked} canonical quotes verbatim vs RUSSYN, ${redCases.length} RED mutations killed, ${greenCases.length} GREEN controls clean, avraam ratchet (${repoResult.totalFindings}) anti-substitution verified`);
+  console.log(`MAP VERSE QUOTES CONTRACT: PASS — ${routeFiles.length} routes, ${repoResult.checked} canonical block quotes vs RUSSYN + ${repoResult.deuterocanonical} deuterocanonical vs pinned Synodal witness + ${repoResult.inlineChecked} inline quotes checked, ${redCases.length + deutRedCases.length + 1} RED mutations killed, ${greenCases.length} GREEN controls clean, avraam ratchets (${repoResult.totalFindings} block + ${repoResult.inlineFindings} inline) anti-substitution verified`);
 }
 
 if (require.main === module) {

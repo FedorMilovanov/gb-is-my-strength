@@ -55,9 +55,24 @@ const BOOK_ALIASES = Object.freeze({
   'деяния': 'ACT', 'деян': 'ACT',
   'откровение': 'REV', 'откр': 'REV',
   // Deuterocanonical books are absent from the 66-book public-domain RUSSYN corpus.
-  // They are counted explicitly (never silently ignored) and left to separate LXX verification.
+  // Phase 3 (KANON): verified verbatim against the pinned Synodal witness below — fail-closed outside it.
   '1маккавейская': { deuterocanonical: '1MACC' },
   '2маккавейская': { deuterocanonical: '2MACC' },
+});
+
+// Pinned Russian Synodal text (non-canonical for RUSSYN; sourced from Synodal 1 Maccabees,
+// txt.drevle.ru/bible/1makkavei & only.bible rst78). Every word is checked with the same
+// ordered token-sequence rule as canonical RUSSYN. Any deuterocanonical verse outside this
+// pinned witness fails closed with `unverified-deuterocanonical` (never silently skipped).
+const DEUTEROCANONICAL_SYNODAL_WITNESS = Object.freeze({
+  '1MACC': Object.freeze({
+    '2:26': 'И возревновал он по законе, как это сделал Финеес с Замврием, сыном Салома.',
+    '2:27': 'И воскликнул Маттафия в городе громким голосом: всякий, кто ревнует по законе и стоит в завете, да идет вслед за мною!',
+    '3:23': 'Перестав говорить, он внезапно бросился на них, и поражен был Сирон и войско его перед ним.',
+    '3:24': 'И они преследовали его по спуску Вефорона до самой равнины; и пало из них до восьмисот мужей, прочие же убежали в землю Филистимскую.',
+    '4:16': 'И возвратился Иуда и войско его от преследования их',
+    '4:17': 'и сказал народу: не бросайтесь на добычу, ибо война еще предстоит нам;',
+  }),
 });
 
 // karty/avraam/route.json is locked by PR #2445. Keys are `${placeId}|${normalizedRef}`.
@@ -80,6 +95,29 @@ const LEGACY_VERSE_QUOTE_DEBT = Object.freeze({
     ]),
   }),
 });
+
+// Inline «…» (Book ch:v) quotations outside <div class="verse"> (Phase 3).
+// Only quotations of >= 3 words are treated as verbatim claims (1–2-word labels/toponyms are prose).
+// Locked avraam (#2445) carries exactly 3 pre-existing inline defects — fingerprinted by USFM locus.
+const LEGACY_INLINE_QUOTE_DEBT = Object.freeze({
+  'karty/avraam/route.json': Object.freeze({
+    max: 3,
+    ownerPr: 2445,
+    allow: Object.freeze([
+      'places.dan.he_deep|GEN:30:6',
+      'places.zoar.he_deep|GEN:19:20',
+      'places.kadesh.arch|GEN:20:1',
+    ]),
+  }),
+});
+
+const INLINE_QUOTE_MIN_WORDS = 3;
+const INLINE_BOOK_GROUP = '(?:Быт|Исх|Лев|Числ|Втор|Нав|Суд|Руфь|Цар|Пар|Ездр|Неем|Есф|Иов|Пс|Притч|Еккл|Песн|Ис|Иер|Плач|Иез|Дан|Ос|Иоил|Ам|Авд|Ион|Мих|Наум|Авв|Соф|Агг|Зах|Мал|Мф|Мк|Лк|Ин|Деян|Иак|Пет|Иуд|Рим|Кор|Гал|Еф|Флп|Кол|Фес|Тим|Тит|Флм|Евр|Откр|Макк)';
+const INLINE_QUOTE_RE = new RegExp(
+  '«([^»]{5,})»\\s*[—–-]?\\s*\\((\\d?\\s?' + INLINE_BOOK_GROUP + '[А-Яа-яЁё]*\\s+\\d+:[\\d,\\s\\-–]+)\\)',
+  'g',
+);
+const VERSE_BLOCK_RE = /<div class="verse">[\s\S]*?<\/div>/gi;
 
 function normalizeRef(ref) {
   return String(ref).replace(/\s+/g, ' ').trim();
@@ -121,7 +159,10 @@ function getCorpusVerses(parsed, corpus) {
   const missing = [];
   for (const v of parsed.verses) {
     // public-domain-russyn.json JOS chapter 6 is shifted by -1: JSON 6:19 == printed Synodal 6:20.
-    const shift = parsed.usfm === 'JOS' && parsed.chapter === 6 ? 1 : 0;
+    // NUM chapter 13 places printed Synodal 12:16 as JSON 13:1 (MT versification): JSON 13:33 == printed Synodal 13:32.
+    const shift = parsed.usfm === 'JOS' && parsed.chapter === 6 ? 1
+      : parsed.usfm === 'NUM' && parsed.chapter === 13 ? -1
+      : 0;
     const key = `${parsed.chapter}:${v - shift}`;
     const text = book[key];
     if (typeof text !== 'string') missing.push(key);
@@ -156,28 +197,56 @@ function stripTags(html) {
   return String(html).replace(/<[^>]+>/g, ' ');
 }
 
+function getDeuterocanonicalVerses(parsed) {
+  const book = DEUTEROCANONICAL_SYNODAL_WITNESS[parsed.deuterocanonical];
+  const texts = [];
+  const missing = [];
+  for (const v of parsed.verses || []) {
+    const key = `${parsed.chapter}:${v}`;
+    const text = book && book[key];
+    if (typeof text !== 'string') missing.push(`${parsed.deuterocanonical} ${key}`);
+    else texts.push(text);
+  }
+  if (missing.length) {
+    return {
+      ok: false,
+      code: 'unverified-deuterocanonical',
+      missing,
+      message: `no pinned Synodal witness for ${missing.join(', ')} — deuterocanonical quotes are fail-closed (not skipped)`,
+    };
+  }
+  return { ok: true, text: texts.join(' ') };
+}
+
 function checkVerseQuote(quoteHtml, refText, corpus) {
   const parsed = parseVerseRef(refText);
   if (!parsed.ok) return { ok: false, code: parsed.code, ref: parsed.ref, message: `cannot parse reference «${refText}» (${parsed.code})` };
-  if (parsed.deuterocanonical) {
-    return { ok: true, skipped: 'deuterocanonical', usfm: parsed.deuterocanonical, ref: parsed.ref };
+  const isDeut = Boolean(parsed.deuterocanonical);
+  const cv = isDeut ? getDeuterocanonicalVerses(parsed) : getCorpusVerses(parsed, corpus);
+  if (!cv.ok) {
+    return {
+      ok: false,
+      code: cv.code,
+      ref: parsed.ref,
+      deuterocanonical: isDeut,
+      message: cv.message || `corpus missing ${cv.missing.join(', ')}`,
+    };
   }
-  const cv = getCorpusVerses(parsed, corpus);
-  if (!cv.ok) return { ok: false, code: cv.code, ref: parsed.ref, message: `corpus missing ${cv.missing.join(', ')}` };
 
   let quote = stripTags(quoteHtml).replace(/\s+/g, ' ').trim();
   if (quote.startsWith('«')) quote = quote.slice(1);
   if (/»\.?$/.test(quote)) quote = quote.replace(/»\.?$/, '');
   if (!/[«»]/.test(quoteHtml) && !/[«»]/.test(String(quoteHtml))) {
-    // A verse block with a canonical ref must actually mark the quotation.
-    return { ok: false, code: 'unquoted-verse', ref: parsed.ref, message: 'verse block lacks «…» quotation marks' };
+    // A verse block with a Scripture ref must actually mark the quotation.
+    return { ok: false, code: 'unquoted-verse', ref: parsed.ref, deuterocanonical: isDeut, message: 'verse block lacks «…» quotation marks' };
   }
 
   const rawFragments = quote.split(/…|\.\.\./);
   const fragments = rawFragments.map((f) => ({ raw: f.trim(), tokens: tokenizeWords(f) })).filter((f) => f.tokens.length > 0);
-  if (!fragments.length) return { ok: false, code: 'empty-quote', ref: parsed.ref, message: 'empty quotation' };
+  if (!fragments.length) return { ok: false, code: 'empty-quote', ref: parsed.ref, deuterocanonical: isDeut, message: 'empty quotation' };
 
   const corpusTokens = tokenizeWords(cv.text);
+  const sourceName = isDeut ? 'pinned Synodal deuterocanonical witness' : 'RUSSYN';
   let cursor = 0;
   for (const frag of fragments) {
     const at = findTokenSequence(corpusTokens, frag.tokens, cursor);
@@ -187,15 +256,16 @@ function checkVerseQuote(quoteHtml, refText, corpus) {
         ok: false,
         code: retry >= 0 ? 'fragment-order' : 'word-mismatch',
         ref: parsed.ref,
+        deuterocanonical: isDeut,
         fragment: frag.raw,
         message: retry >= 0
           ? `fragment «${frag.raw}» appears out of order in ${parsed.ref}`
-          : `fragment «${frag.raw}» is not verbatim ${parsed.ref} in RUSSYN`,
+          : `fragment «${frag.raw}» is not verbatim ${parsed.ref} in ${sourceName}`,
       };
     }
     cursor = at + frag.tokens.length;
   }
-  return { ok: true, ref: parsed.ref, usfm: parsed.usfm };
+  return { ok: true, ref: parsed.ref, usfm: isDeut ? parsed.deuterocanonical : parsed.usfm, deuterocanonical: isDeut };
 }
 
 function scanRouteVerseQuotes(route, corpus) {
@@ -214,8 +284,8 @@ function scanRouteVerseQuotes(route, corpus) {
       const ref = normalizeRef(spanM[1]);
       const quoteHtml = seg.replace(/<span>[\s\S]*?<\/span>/, '');
       const res = checkVerseQuote(quoteHtml, ref, corpus);
-      if (res.skipped === 'deuterocanonical') { deuterocanonical++; return; }
-      checked++;
+      if (res.deuterocanonical || res.usfm === '1MACC' || res.usfm === '2MACC') deuterocanonical++;
+      else checked++;
       if (!res.ok) {
         findings.push({
           key: `${place.id}|${ref}#${idx}`,
@@ -257,6 +327,70 @@ function evaluateVerseFindings(rel, findings) {
   return { ok: errors.length === 0, errors, warnings };
 }
 
+function canonicalLocus(parsed) {
+  const book = parsed.deuterocanonical || parsed.usfm;
+  return `${book}:${parsed.chapter}:${parsed.verses[0]}${parsed.verses.length > 1 ? `-${parsed.verses[parsed.verses.length - 1]}` : ''}`;
+}
+
+function scanRouteInlineVerseQuotes(route, corpus) {
+  const findings = [];
+  let checked = 0;
+  const surfaces = [];
+  for (const place of route.places || []) {
+    for (const f of ['kick', 'story', 'arch', 'he_deep', 'bible_extra', 'dispute']) {
+      if (typeof place[f] === 'string') surfaces.push([`places.${place.id}.${f}`, place[f]]);
+    }
+  }
+  const sv = route.scientific_variants && typeof route.scientific_variants === 'object' ? route.scientific_variants : {};
+  for (const [pid, rows] of Object.entries(sv)) {
+    if (!Array.isArray(rows)) continue;
+    rows.forEach((row, i) => {
+      if (row && typeof row === 'object') surfaces.push([`scientific_variants.${pid}[${i}]`, `${row.title || ''}. ${row.detail || ''}`]);
+    });
+  }
+  for (const [where, rawText] of surfaces) {
+    const text = rawText.replace(VERSE_BLOCK_RE, ' ');
+    for (const m of text.matchAll(INLINE_QUOTE_RE)) {
+      const quote = m[1];
+      if (tokenizeWords(quote).length < INLINE_QUOTE_MIN_WORDS) continue;
+      const ref = normalizeRef(m[2]);
+      const parsed = parseVerseRef(ref);
+      if (!parsed.ok) continue;
+      checked++;
+      const res = checkVerseQuote(`«${quote}»`, ref, corpus);
+      if (!res.ok) {
+        findings.push({
+          baseKey: `${where}|${canonicalLocus(parsed)}`,
+          where,
+          ref,
+          code: res.code,
+          message: `inline ${where} [${ref}]: ${res.message}`,
+        });
+      }
+    }
+  }
+  return { findings, checked };
+}
+
+function evaluateInlineFindings(rel, findings) {
+  const errors = [];
+  const debt = LEGACY_INLINE_QUOTE_DEBT[rel];
+  if (!debt) {
+    for (const f of findings) errors.push(`${rel}: ${f.message}`);
+    return { errors };
+  }
+  if (findings.length > debt.max) {
+    errors.push(`${rel}: inline verse-quote debt ${findings.length} exceeds budget ${debt.max} (PR #${debt.ownerPr})`);
+  }
+  const allow = new Set(debt.allow);
+  for (const f of findings) {
+    if (!allow.has(f.baseKey)) {
+      errors.push(`${rel}: novel inline verse-quote defect «${f.baseKey}» (${f.code}) — anti-substitution guard: ${f.message}`);
+    }
+  }
+  return { errors };
+}
+
 function checkRouteVerseFiles(routeFiles, options = {}) {
   const root = options.root || ROOT;
   const corpus = options.corpus || loadCorpus(root);
@@ -266,6 +400,8 @@ function checkRouteVerseFiles(routeFiles, options = {}) {
   let deuterocanonical = 0;
   let proseWithoutRef = 0;
   let totalFindings = 0;
+  let inlineChecked = 0;
+  let inlineFindings = 0;
   for (const file of routeFiles) {
     const abs = path.isAbsolute(file) ? file : path.join(root, file);
     const rel = path.relative(root, abs).replace(/\\/g, '/');
@@ -278,6 +414,11 @@ function checkRouteVerseFiles(routeFiles, options = {}) {
     const ev = evaluateVerseFindings(rel, scan.findings);
     errors.push(...ev.errors);
     warnings.push(...ev.warnings);
+
+    const inline = scanRouteInlineVerseQuotes(route, corpus);
+    inlineChecked += inline.checked;
+    inlineFindings += inline.findings.length;
+    errors.push(...evaluateInlineFindings(rel, inline.findings).errors);
   }
   return {
     ok: errors.length === 0,
@@ -286,6 +427,8 @@ function checkRouteVerseFiles(routeFiles, options = {}) {
     deuterocanonical,
     proseWithoutRef,
     totalFindings,
+    inlineChecked,
+    inlineFindings,
     errors,
     warnings,
   };
@@ -295,15 +438,21 @@ module.exports = {
   ROOT,
   CORPUS_REL,
   BOOK_ALIASES,
+  DEUTEROCANONICAL_SYNODAL_WITNESS,
   LEGACY_VERSE_QUOTE_DEBT,
+  LEGACY_INLINE_QUOTE_DEBT,
   normalizeRef,
   parseVerseRef,
   loadCorpus,
   getCorpusVerses,
+  getDeuterocanonicalVerses,
   tokenizeWords,
   findTokenSequence,
   checkVerseQuote,
   scanRouteVerseQuotes,
   evaluateVerseFindings,
+  canonicalLocus,
+  scanRouteInlineVerseQuotes,
+  evaluateInlineFindings,
   checkRouteVerseFiles,
 };

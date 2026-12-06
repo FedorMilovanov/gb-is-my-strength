@@ -39,7 +39,7 @@ function runMapPrimarySourceFactsContract() {
   const repoResult = checkPrimarySourceFiles(routeFiles);
   assert.deepEqual(repoResult.errors, [], `live routes must pass primary-source facts:\n${repoResult.errors.join('\n')}`);
   assert.equal(repoResult.ok, true);
-  assert.equal(repoResult.checks, 4, 'all 4 primary-source rules must execute');
+  assert.equal(repoResult.checks, 13, 'all 13 primary-source rules (4 Phase 2 + 9 Phase 3) must execute');
 
   const melachim = readRoute('karty/melachim/route.json');
   const ishod = readRoute('karty/ishod/route.json');
@@ -108,12 +108,166 @@ function runMapPrimarySourceFactsContract() {
     assert.equal(codesOf(I, r).size, 0, 'GREEN: explicitly refuted mention must not false-positive');
   }
 
+  // ===========================================================================
+  // Phase 3 RED regression mutations (real pre-Phase-3 historical defects).
+  // ===========================================================================
+  const P = 'karty/pavel/route.json';
+  const R = 'karty/revelation/route.json';
+  const E = 'karty/early-church/route.json';
+  const MC = 'karty/maccabim/route.json';
+  const SH = 'karty/shoftim/route.json';
+  const SV = 'karty/shvatim/route.json';
+  const Y = 'karty/yeshua/route.json';
+  let phase3Red = 0;
+  function expectRed(rel, route, code, label) {
+    const codes = codesOf(rel, route);
+    assert(codes.has(code), `RED Phase 3 (${label}): expected ${code}, got ${[...codes].join(', ')}`);
+    phase3Red++;
+  }
+
+  {
+    const r = readRoute(P);
+    r.places.find((p) => p.id === 'iconium').arch = '<p>Икония. Народ хотел принести им жертвы как богам.</p>';
+    expectRed(P, r, 'iconium-lystra-sacrifice-conflation', 'Lystra sacrifice in Iconium');
+  }
+  {
+    const r = readRoute(P);
+    r.places.find((p) => p.id === 'philippi').arch += ' Надпись с упоминанием πολιτάρχης подтверждает точность Деян 17:6.';
+    expectRed(P, r, 'philippi-politarch-misattribution', 'politarch in Philippi');
+  }
+  {
+    const r = readRoute(P);
+    r.places.find((p) => p.id === 'thessalonica').arch = '<p>Фессалоники. 1–2 Фессалоникийцам написаны отсюда.</p>';
+    const codes = codesOf(P, r);
+    assert(codes.has('thessalonica-letters-provenance') && codes.has('thessalonica-missing-politarch-witness'), 'RED: 1–2 Thess from Thessalonica must fail');
+    phase3Red++;
+  }
+  {
+    const r = readRoute(P);
+    r.places.find((p) => p.id === 'corinth').arch = '<p>Остатки синагоги (надпись [ΣΥΝ]ΑΓΩΓΗ).</p>';
+    expectRed(P, r, 'corinth-lintel-anachronism', 'undated Corinth lintel');
+  }
+  {
+    const r = readRoute(R);
+    r.places.find((p) => p.id === 'laodicea').arch = '<p>Город имел водопровод от горячих источников Иераполя, но вода остывала по пути.</p>';
+    const codes = codesOf(R, r);
+    assert(codes.has('laodicea-hierapolis-aqueduct-myth') && codes.has('laodicea-missing-baspinar-witness'), 'RED: Hierapolis aqueduct myth must fail');
+    phase3Red++;
+  }
+  {
+    const r = readRoute(R);
+    r.scientific_variants.laodicea[0].detail = 'Башпынар. Раскопки 2025: римский зал совета (50 г. до н.э.) с раннехристианскими символами — крест и хризма.';
+    expectRed(R, r, 'laodicea-50bc-christian-anachronism', '50 BCE Christian symbols');
+  }
+  {
+    const r = readRoute(R);
+    r.scientific_variants.sardis[0].detail = 'Город дважды падал из-за беспечности стражи (549 и 218 гг. до н.э.).';
+    const codes = codesOf(R, r);
+    assert(codes.has('sardis-conflicting-capture-dates') && codes.has('sardis-missing-polybius-witness'), 'RED: 549/218 Sardis dates must fail');
+    phase3Red++;
+  }
+  {
+    const r = readRoute(R);
+    r.places.find((p) => p.id === 'smyrna').story = '<p>Смирна — единственная церковь, не получившая упрёка.</p>';
+    expectRed(R, r, 'smyrna-false-uniqueness', 'Smyrna sole unrebuked church');
+  }
+  {
+    const r = readRoute(E);
+    const t = r.places.find((p) => p.id === 'temple_early');
+    t.arch = '<p>Красные ворота — восточные ворота двора женщин.</p>';
+    r.scientific_variants.temple_early = [{ title: 'Никаноровы ворота = Красные ворота', status: 'consensus', detail: '«Красные» (ὡραῖα) — вероятно, искажение названия.' }];
+    const codes = codesOf(E, r);
+    for (const c of ['nicanor-east-west-confusion', 'hōraia-corruption-myth', 'nicanor-missing-primary-witness', 'beautiful-gate-false-consensus']) {
+      assert(codes.has(c), `RED: Beautiful gate pre-fix must trigger ${c}`);
+    }
+    phase3Red++;
+  }
+  {
+    const r = readRoute(E);
+    r.places.find((p) => p.id === 'solomons_porch').arch = '<p>Раскопки открыли остатки колоннады Ирода.</p>';
+    expectRed(E, r, 'solomons-porch-phantom-excavation', 'Solomon porch phantom excavation');
+  }
+  {
+    const r = readRoute(E);
+    r.scientific_variants.damascus[0].detail = 'Прямая улица Дамаска существует до сих пор (ул. Баб Тума).';
+    expectRed(E, r, 'via-recta-bab-tuma-conflation', 'Via Recta = Bab Tuma');
+  }
+  {
+    const r = readRoute(MC);
+    r.places.find((p) => p.id === 'beth_horon').story = '<p>У перевала Беф-Орон Иуда Маккавей одержал первую крупную победу над армией Селевкидов под командованием Аполлония.</p>';
+    r.places.find((p) => p.id === 'beth_horon').dispute = 'Источники: 1Макк 3:13–26; Иосиф Флавий, Древности 12.8.4.';
+    r.places.find((p) => p.id === 'emmaus').dispute = 'Источники: 1Макк 3:38–4:25; Иосий Флавий, Древности 12.8.5, Война 2.21.3.';
+    r.places.find((p) => p.id === 'beth_zur').bible_extra = '<p>Через 200 лет Иуда Маккавей из другого колена — Иуда из рода Давида — родится в Вифлееме.</p>';
+    const codes = codesOf(MC, r);
+    for (const c of ['beth-horon-apollonius-conflation', 'maccabee-jesus-identity-conflation', 'beth-horon-wrong-verse-range', 'josephus-name-typo', 'josephus-maccabean-wrong-locus']) {
+      assert(codes.has(c), `RED: Maccabim pre-fix must trigger ${c}, got ${[...codes].join(', ')}`);
+    }
+    phase3Red++;
+  }
+  {
+    const r = readRoute(MC);
+    r.scientific_variants.elasa = [{ title: 'Битва при Эласе', status: 'consensus', detail: 'Снаряды у Хорбат Бет-Захария (2025).' }];
+    expectRed(MC, r, 'elasa-bet-zekharya-misattribution', 'Elasa Raviv misattribution');
+  }
+  {
+    const r = readRoute(M);
+    r.places.find((p) => p.id === 'hebron_kings').arch = '<p>Пещера Махпела — фамильная гробница Давидовой династии.</p>';
+    r.scientific_variants.hebron_kings[0].detail = 'Найдены в Jewish Museum NY.';
+    r.scientific_variants.jerusalem_kings[4].detail = 'Датированы 37-38 годами Навуходоносора (561-560 гг. до н.э.).';
+    r.scientific_variants.megiddo_kings[2].detail = 'Водный тоннель 65 м.';
+    const codes = codesOf(M, r);
+    for (const c of ['machpelah-davidic-conflation', 'lmlk-wrong-provenance', 'jehoiachin-regnal-vs-exile-year-conflation', 'megiddo-sci-water-length-contradiction']) {
+      assert(codes.has(c), `RED: Melachim pre-fix must trigger ${c}`);
+    }
+    phase3Red++;
+  }
+  {
+    const r = readRoute(M);
+    r.scientific_variants.jerusalem_kings[4].detail = r.scientific_variants.jerusalem_kings[4].detail.replace('VAT 16378', 'BM 114789');
+    expectRed(M, r, 'jehoiachin-wrong-museum-number', 'Nebo-Sarsekim BM 114789 confused with Jehoiachin tablet');
+  }
+  {
+    const r = readRoute(SH);
+    r.places.find((p) => p.id === 'shiloh').story = '<p>На протяжении 369 лет (от Иисуса Навина до Илии).</p>';
+    r.scientific_variants.shiloh[0] = { title: 'Силом', status: 'consensus', detail: 'Раскопки ABR 2025: воротный комплекс.' };
+    r.scientific_variants.hazor[0].detail = 'Дворец/храм Стратума 2 разрушен ~XV в. до н.э. Ядин: «Хацор периода Тутмоса III» — соответствует городу, сожжённому Иисусом Навином.';
+    const codes = codesOf(SH, r);
+    for (const c of ['shiloh-eli-elijah-typo', 'shiloh-gate-false-consensus', 'shiloh-gate-wrong-season', 'hazor-yadin-stratum-conflation']) {
+      assert(codes.has(c), `RED: Shoftim pre-fix must trigger ${c}`);
+    }
+    phase3Red++;
+  }
+  {
+    const r = readRoute(SV);
+    r.scientific_variants.mount_ebal[0].status = 'consensus';
+    r.places.find((p) => p.id === 'gad').arch += ' Рамоф-Галаадский (Рафидим/Рамот).';
+    const codes = codesOf(SV, r);
+    assert(codes.has('ebal-altar-false-consensus') && codes.has('gad-rephidim-conflation'), 'RED: Shvatim Ebal consensus & Rephidim must fail');
+    phase3Red++;
+  }
+  {
+    const r = readRoute(Y);
+    r.scientific_variants.jerusalem_temple[1].status = 'consensus';
+    r.scientific_variants.jerusalem_temple[1].detail = 'Булла имеет отпечаток пальца на обороте.';
+    r.scientific_variants.golgotha[1].detail = 'Гробница I в. Однако археологически это гробница железного века.';
+    const codes = codesOf(Y, r);
+    for (const c of ['asaiah-bulla-false-consensus', 'asaiah-bulla-phantom-fingerprint', 'garden-tomb-self-contradiction']) {
+      assert(codes.has(c), `RED: Yeshua pre-fix must trigger ${c}`);
+    }
+    phase3Red++;
+  }
+  // GREEN control: same-sentence refutation of Hierapolis myth is allowed beside Başpınar witness.
+  {
+    const r = readRoute(R);
+    assert.equal(codesOf(R, r).size, 0, 'GREEN: explicit same-sentence refutation of Hierapolis aqueduct must not false-positive');
+  }
+
   // Validator integration witness.
   const validatorSource = fs.readFileSync(path.join(ROOT, 'scripts/validate-map-routes.js'), 'utf8');
   assert(validatorSource.includes("require('./lib/map-primary-source-facts.js')"), 'validate-map-routes.js must import map-primary-source-facts');
   assert(validatorSource.includes('checkPrimarySourceFiles('), 'validate-map-routes.js must execute checkPrimarySourceFiles');
 
-  console.log(`MAP PRIMARY SOURCE FACTS CONTRACT: PASS — ${repoResult.files} routes, ${repoResult.checks} rules, 7 RED regression mutations killed, negative-evidence GREEN control clean`);
+  console.log(`MAP PRIMARY SOURCE FACTS CONTRACT: PASS — ${repoResult.files} routes, ${repoResult.checks} rules, ${7 + phase3Red} RED regression mutations killed (7 Phase 2 + ${phase3Red} Phase 3), negative-evidence GREEN control clean`);
 }
 
 if (require.main === module) {
