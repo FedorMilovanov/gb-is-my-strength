@@ -1,21 +1,26 @@
 #!/usr/bin/env node
 /**
- * Runtime placement contract for the two native map pages.
- * Run after a production-like build (including copy-legacy-to-dist):
+ * Runtime placement contract for every route with place markers.
+ * Avraam/Ishod use native pages; remaining routes are mounted as fixtures in
+ * the shared engine. Run after a production-like build (including legacy copy):
  *   GB_PLAYWRIGHT_CHROMIUM=/path/to/chromium node scripts/atlas-placement-browser-contract.mjs
  * Checks route -> actual SVG marker coordinates, not label positions or visual QA.
  */
 import assert from 'node:assert/strict';
 import { createServer } from 'node:http';
 import { readFile, stat } from 'node:fs/promises';
-import { existsSync } from 'node:fs';
+import { existsSync, readdirSync } from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { chromium } from 'playwright';
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const DIST = path.join(ROOT, 'dist');
-const ROUTES = ['avraam', 'ishod'];
+const NATIVE_ROUTES = new Set(['avraam', 'ishod']);
+const ROUTES = readdirSync(path.join(ROOT, 'karty'))
+  .filter((slug) => !slug.startsWith('_') && existsSync(path.join(ROOT, 'karty', slug, 'route.json')))
+  .sort();
+assert.ok(ROUTES.length > 0 && [...NATIVE_ROUTES].every((slug) => ROUTES.includes(slug)), 'route inventory is incomplete');
 const VIEWPORTS = [{ width: 390, height: 844 }, { width: 1280, height: 900 }];
 const mime = { '.html': 'text/html; charset=utf-8', '.js': 'text/javascript', '.css': 'text/css', '.json': 'application/json', '.svg': 'image/svg+xml', '.woff2': 'font/woff2', '.png': 'image/png', '.webp': 'image/webp', '.jpg': 'image/jpeg' };
 
@@ -57,13 +62,28 @@ try {
       const pageErrors = [];
       page.on('pageerror', (error) => pageErrors.push(String(error)));
       try {
-        const response = await page.goto(`${base}/karty/${slug}/`, { waitUntil: 'domcontentloaded', timeout: 30000 });
-        assert.equal(response?.status(), 200, `${slug}: route HTTP status`);
+        const nativePage = NATIVE_ROUTES.has(slug);
+        const pageSlug = nativePage ? slug : 'ishod';
+        const response = await page.goto(`${base}/karty/${pageSlug}/`, { waitUntil: 'domcontentloaded', timeout: 30000 });
+        assert.equal(response?.status(), 200, `${slug}: host page HTTP status`);
         await page.waitForSelector('#stage[data-map-state="ready"]', { timeout: 20000 });
+        if (!nativePage) {
+          await page.evaluate(async (routeSlug) => {
+            const response = await fetch(`/karty/${routeSlug}/route.json`, { cache: 'no-store' });
+            if (!response.ok) throw new Error(`${routeSlug}: fixture HTTP ${response.status}`);
+            const route = await response.json();
+            const stage = document.querySelector('#stage');
+            stage.replaceChildren();
+            window.__placementFixture = window.MapEngine.createMap(stage, route, { backUrl: '/karty/' });
+          }, slug);
+        }
         await page.waitForFunction((n) => document.querySelectorAll('#stage [data-screen-anchor="place"]').length === n, expected.length);
         const inspect = () => page.evaluate((places) => {
           const markers = [...document.querySelectorAll('#stage [data-screen-anchor="place"]')];
+          const svg = document.querySelector('#stage .me-canvas svg');
+          const rootMatrix = svg?.getScreenCTM();
           const errors = [];
+          if (!rootMatrix) errors.push('missing SVG screen transform');
           if (markers.length !== places.length) errors.push(`marker count ${markers.length} != ${places.length}`);
           for (const p of places) {
             const found = markers.filter((g) => g.getAttribute('data-place-id') === p.id);
@@ -73,8 +93,16 @@ try {
             const y = g.getAttribute('data-map-y');
             const m = g.transform.baseVal.consolidate()?.matrix;
             if (x === null || y === null || x.trim() === '' || y.trim() === '' || Number(x) !== p.x || Number(y) !== p.y ||
-                !m || Math.abs(m.e - p.x) > 1e-4 || Math.abs(m.f - p.y) > 1e-4 || !(m.a > 0)) {
+                !m || !Number.isFinite(m.e) || !Number.isFinite(m.f) || Math.abs(m.e - p.x) > 1e-4 || Math.abs(m.f - p.y) > 1e-4 || !(m.a > 0)) {
               errors.push(`${p.id}: expected ${p.x},${p.y}; attrs ${g.getAttribute('data-map-x')},${g.getAttribute('data-map-y')}; matrix ${m?.e},${m?.f}`);
+            }
+            const screenMatrix = g.getScreenCTM();
+            if (!rootMatrix || !screenMatrix) { errors.push(`${p.id}: missing screen transform`); continue; }
+            const expectedScreen = new DOMPoint(p.x, p.y).matrixTransform(rootMatrix);
+            const markerScreen = new DOMPoint(0, 0).matrixTransform(screenMatrix);
+            if (![expectedScreen.x, expectedScreen.y, markerScreen.x, markerScreen.y].every(Number.isFinite) ||
+                Math.abs(expectedScreen.x - markerScreen.x) > 0.02 || Math.abs(expectedScreen.y - markerScreen.y) > 0.02) {
+              errors.push(`${p.id}: screen drift ${markerScreen.x - expectedScreen.x},${markerScreen.y - expectedScreen.y}`);
             }
           }
           return errors;
@@ -98,13 +126,26 @@ try {
         assert.ok((await inspect()).some((error) => error.startsWith(`${first.id}:`)), `${slug}: negative control did not detect rendered displacement`);
         await page.evaluate(({ id, transform }) => document.querySelector(`#stage [data-screen-anchor="place"][data-place-id="${CSS.escape(id)}"]`).setAttribute('transform', transform), { id: first.id, transform: originalTransform });
         assert.deepEqual(await inspect(), [], `${slug}: matrix-negative-control restoration`);
+        const layerTransform = await page.evaluate(() => {
+          const layer = document.querySelector('#stage #me-markers');
+          const original = layer.getAttribute('transform');
+          layer.setAttribute('transform', 'translate(10,0)');
+          return original;
+        });
+        assert.ok((await inspect()).some((error) => error.includes('screen drift')), `${slug}: negative control did not detect displaced marker layer`);
+        await page.evaluate((original) => {
+          const layer = document.querySelector('#stage #me-markers');
+          if (original === null) layer.removeAttribute('transform');
+          else layer.setAttribute('transform', original);
+        }, layerTransform);
+        assert.deepEqual(await inspect(), [], `${slug}: layer-negative-control restoration`);
         const initialView = await page.locator('#stage .me-canvas svg').getAttribute('viewBox');
         await page.locator('#stage .me-zoom-btn[data-zoom="in"]').evaluate((button) => button.click());
         await page.waitForFunction((before) => document.querySelector('#stage .me-canvas svg')?.getAttribute('viewBox') !== before, initialView);
         assert.deepEqual(await inspect(), [], `${slug}/${viewport.width}: placement after zoom`);
         assert.deepEqual(pageErrors, [], `${slug}/${viewport.width}: uncaught browser errors`);
         verified += expected.length;
-        console.log(`PASS ${slug} ${viewport.width}x${viewport.height}: ${expected.length} markers before/after zoom; negative control detected`);
+        console.log(`PASS ${slug} ${viewport.width}x${viewport.height} [${nativePage ? 'native page' : 'shared-engine fixture'}]: ${expected.length} markers before/after zoom; negative controls detected`);
       } finally {
         await page.close();
       }
