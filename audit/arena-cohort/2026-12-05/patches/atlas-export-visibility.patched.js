@@ -1,0 +1,329 @@
+#!/usr/bin/env node
+/**
+ * atlas-export-sheet.js — production export pipeline листа Атласа.
+ *
+ * Собирает лист из текущих route.json и канонической географии через
+ * тот же загрузчик, что atlas-build-sheet.js. Передаёт свежий HTML
+ * напрямую в браузер; сохранённое preview не является источником экспорта.
+ * Извлекает только #sheet-svg, переносит авторский CSS внутрь SVG,
+ * проверяет оформление в отдельном SVG-документе и пишет:
+ *   images/atlas-export/<slug>.svg          — editable/web SVG (viewBox 0)
+ *   images/atlas-export/<slug>-preview.png  — 1536×960 (16:10)
+ *   images/atlas-export/<slug>-hires.png    — 6144×3840 (16:10, ×4)
+ *
+ * Гейтит сам себя: падает, если в сериализованном SVG обнаружены классы
+ * читалки (.spine/.dive-btn/.home-btn/.g9/.dossier/.place-card), дубли id,
+ * NaN/Infinity в атрибутах или zoom-классы (z2/z3/z4/zoomed) — экспорт
+ * обязан быть в базовом (незумленном) состоянии листа.
+ *
+ * Запуск: node scripts/atlas-export-sheet.js [slug ...]  (по умолчанию — все)
+ * Требует поднятый http://localhost:8090 для относительных ресурсов (шрифты)
+ * и playwright-core. HTML-ответ перехватывается локально в браузере.
+ * браузер — из образа (GB_PLAYWRIGHT_CHROMIUM) либо из установки Playwright.
+ */
+'use strict';
+
+const fs = require('fs');
+const path = require('path');
+const { renderCurrentSheet } = require('./lib/atlas-sheet-inputs');
+
+const ROOT = path.resolve(__dirname, '..');
+const OUTDIR = path.join(ROOT, 'images', 'atlas-export');
+const BASE_URL = process.env.AUDIT_BASE || 'http://127.0.0.1:8090';
+// Same browser resolution as the other browser contracts: the packaged Chromium
+// if the image pins one (GB_PLAYWRIGHT_CHROMIUM), else Playwright's own install.
+const PINNED_CHROMIUM = process.env.GB_PLAYWRIGHT_CHROMIUM || '/opt/pw-browsers/chromium';
+
+// One published generation per slug: the SVG and both rasters are rendered into a
+// staging directory and only then promoted together. A late raster failure must not
+// replace the previous coherent trio, and a failed promotion restores it byte for byte.
+const ARTIFACT_NAMES = slug => [`${slug}.svg`, `${slug}-preview.png`, `${slug}-hires.png`];
+
+function pngDimensions(file) {
+  const buf = fs.readFileSync(file);
+  if (buf.length < 24 || buf.toString('ascii', 1, 4) !== 'PNG') return null;
+  return { width: buf.readUInt32BE(16), height: buf.readUInt32BE(20) };
+}
+
+function assertStagedArtifacts(stageDir, slug) {
+  const svg = path.join(stageDir, `${slug}.svg`);
+  if (!fs.existsSync(svg) || fs.statSync(svg).size === 0) throw new Error('staged SVG is missing or empty');
+  for (const [file, width, height] of [
+    [path.join(stageDir, `${slug}-preview.png`), 1536, 960],
+    [path.join(stageDir, `${slug}-hires.png`), 6144, 3840]
+  ]) {
+    if (!fs.existsSync(file)) throw new Error(`staged raster is missing: ${path.basename(file)}`);
+    const size = pngDimensions(file);
+    if (!size || size.width !== width || size.height !== height) {
+      throw new Error(`staged raster has unexpected dimensions: ${path.basename(file)}`);
+    }
+  }
+}
+
+function promoteArtifacts(slug, stageDir) {
+  const marker = `.bak-${process.pid}`;
+  const moved = [];
+  try {
+    for (const name of ARTIFACT_NAMES(slug)) {
+      const target = path.join(OUTDIR, name);
+      const backup = fs.existsSync(target) ? `${target}${marker}` : null;
+      if (backup) fs.renameSync(target, backup);
+      moved.push({ target, backup });
+    }
+    for (const name of ARTIFACT_NAMES(slug)) {
+      fs.renameSync(path.join(stageDir, name), path.join(OUTDIR, name));
+    }
+  } catch (error) {
+    for (const { target, backup } of moved.reverse()) {
+      fs.rmSync(target, { force: true });
+      if (backup && fs.existsSync(backup)) fs.renameSync(backup, target);
+    }
+    throw error;
+  }
+  for (const { backup } of moved) if (backup) fs.rmSync(backup, { force: true });
+}
+
+// A03 visibility witness: bbox∩viewBox is necessary but not sufficient — the cartouche
+// plate, frame clipping or any later opaque layer can hide the outline. The check is a
+// pixel delta on the published standalone SVG: capture the element region, hide exactly
+// that element, capture again, and require at least one pixel that moved by more than the
+// measured anti-aliasing noise. AA_NOISE is calibrated in A03-export-visibility-verify.cjs
+// (same-page repeat capture differs by 0 pixels; cross-run raster noise stays <= 3).
+const { PNG } = require('pngjs');
+const AA_NOISE = 24;
+
+function pngDelta(aBuf, bBuf) {
+  const a = PNG.sync.read(aBuf);
+  const b = PNG.sync.read(bBuf);
+  if (a.width !== b.width || a.height !== b.height) return -1;
+  let changed = 0;
+  for (let i = 0; i < a.data.length; i += 4) {
+    if (Math.abs(a.data[i] - b.data[i]) > AA_NOISE ||
+        Math.abs(a.data[i + 1] - b.data[i + 1]) > AA_NOISE ||
+        Math.abs(a.data[i + 2] - b.data[i + 2]) > AA_NOISE) changed++;
+  }
+  return changed;
+}
+
+async function assertCorridorVisibility(page) {
+  const viewport = page.viewportSize();
+  const items = await page.evaluate(() => {
+    const root = document.getElementById('sheet-svg') || document.documentElement;
+    const vb = root.viewBox && root.viewBox.baseVal ? root.viewBox.baseVal : { x: 0, y: 0, width: 0, height: 0 };
+    const out = [];
+    document.querySelectorAll('g[data-uncertainty-corridor]').forEach((g, gi) => {
+      const id = g.getAttribute('data-uncertainty-corridor') || `corridor-${gi}`;
+      for (const [kind, el] of [['path', g.querySelector('path')], ['label', g.querySelector('text')]]) {
+        if (!el) continue;
+        const r = el.getBoundingClientRect();
+        const b = el.getBBox();
+        el.setAttribute('data-a03-vis', `${gi}-${kind}`);
+        out.push({
+          id, kind, tag: `${gi}-${kind}`,
+          client: [r.left, r.top, r.right, r.bottom],
+          bbox: [b.x, b.y, b.x + b.width, b.y + b.height],
+          vb: [vb.x, vb.y, vb.x + vb.width, vb.y + vb.height]
+        });
+      }
+    });
+    return out;
+  });
+  const issues = [];
+  const overlaps = (b, v) => b[0] <= v[2] && b[2] >= v[0] && b[1] <= v[3] && b[3] >= v[1];
+  const inside = (b, v) => b[0] >= v[0] && b[1] >= v[1] && b[2] <= v[2] && b[3] <= v[3];
+  for (const item of items) {
+    if (!overlaps(item.bbox, item.vb)) { issues.push(`${item.id} ${item.kind}: outside sheet viewBox`); continue; }
+    if (item.kind === 'label' && !inside(item.bbox, item.vb)) { issues.push(`${item.id} label: clipped by sheet viewBox`); continue; }
+    const x = Math.max(0, Math.floor(item.client[0]) - 1);
+    const y = Math.max(0, Math.floor(item.client[1]) - 1);
+    const clip = {
+      x, y,
+      width: Math.min(viewport.width, Math.ceil(item.client[2]) + 1) - x,
+      height: Math.min(viewport.height, Math.ceil(item.client[3]) + 1) - y
+    };
+    if (clip.width < 1 || clip.height < 1) { issues.push(`${item.id} ${item.kind}: no visible viewport area`); continue; }
+    const shown = await page.screenshot({ clip });
+    await page.evaluate((tag) => { document.querySelector(`[data-a03-vis="${tag}"]`).style.visibility = 'hidden'; }, item.tag);
+    const hidden = await page.screenshot({ clip });
+    await page.evaluate((tag) => { document.querySelector(`[data-a03-vis="${tag}"]`).style.visibility = 'visible'; }, item.tag);
+    const delta = pngDelta(shown, hidden);
+    if (delta <= 0) issues.push(`${item.id} ${item.kind}: not painted in published SVG (delta ${delta})`);
+  }
+  return issues;
+}
+
+const UI_CLASSES = ['.spine', '.dive-btn', '.home-btn', '.g9', '.dossier', '.place-card', '.stage-strip'];
+const FORBIDDEN_CLASSES = ['zoomed', 'z2', 'z3', 'z4'];
+
+// Intercept only the requested document. Both raster sizes consume the same
+// generated HTML; old files on the HTTP server cannot supply sheet geometry.
+async function openCurrentSheet(page, url, html) {
+  await page.route(url, route => route.fulfill({
+    status: 200, contentType: 'text/html; charset=utf-8', body: html
+  }));
+  const response = await page.goto(url, { waitUntil: 'networkidle' });
+  if (!response || !response.ok()) throw new Error('Current sheet document failed to load');
+  await page.evaluate(() => document.fonts.ready.then(() => true));
+}
+
+const args = process.argv.slice(2);
+const slugs = args.length ? args :
+  fs.readdirSync(path.join(ROOT, 'karty')).filter((d) => !d.startsWith('_') && fs.existsSync(path.join(ROOT, 'karty', d, 'route.json'))).sort();
+
+(async () => {
+  const { chromium } = require('playwright-core');
+  fs.mkdirSync(OUTDIR, { recursive: true });
+  const br = await chromium.launch(fs.existsSync(PINNED_CHROMIUM)
+    ? { executablePath: PINNED_CHROMIUM, args: ['--no-sandbox'] }
+    : { args: ['--no-sandbox'] });
+  let failed = 0;
+
+  for (const slug of slugs) {
+    let pg, pgHi, pgSvg, stage = null;
+    try {
+      stage = fs.mkdtempSync(path.join(OUTDIR, `.stage-${slug}-`));
+      const { html, space } = renderCurrentSheet(slug, { root: ROOT });
+      const url = `${BASE_URL.replace(/\/$/, '')}/audit/atlas-preview/sheet-${slug}.html`;
+      pg = await br.newPage({ viewport: { width: 1536, height: 960 }, deviceScaleFactor: 1, javaScriptEnabled: false });
+      await openCurrentSheet(pg, url, html);
+
+      const check = await pg.evaluate(({ uiSelectors, forbiddenClasses, scaleStatus, kmPerUnit }) => {
+        const svg = document.getElementById('sheet-svg');
+        if (!svg) return { ok: false, issues: ['#sheet-svg не найден'] };
+        const issues = [];
+        if (svg.getAttribute('data-scale-status') !== scaleStatus) issues.push('Статус масштаба не совпадает с реестром');
+        const actualScale = svg.getAttribute('data-km-per-unit');
+        if (kmPerUnit === null ? actualScale !== null : actualScale !== String(kmPerUnit)) {
+          issues.push('Коэффициент масштаба не совпадает с реестром');
+        }
+        const cls = (svg.getAttribute('class') || '').split(/\s+/);
+        forbiddenClasses.forEach((c) => { if (cls.includes(c)) issues.push(`незумленный экспорт содержит класс "${c}"`); });
+        uiSelectors.forEach((sel) => { if (svg.querySelector(sel)) issues.push(`UI-элемент читалки ${sel} внутри #sheet-svg`); });
+        const ids = {};
+        svg.querySelectorAll('[id]').forEach((el) => { ids[el.id] = (ids[el.id] || 0) + 1; });
+        Object.entries(ids).filter(([, n]) => n > 1).forEach(([id, n]) => issues.push(`дубль id "${id}" ×${n}`));
+        const bad = [...svg.querySelectorAll('*')].filter((el) =>
+          ['d', 'x', 'y', 'cx', 'cy', 'r', 'transform', 'viewBox'].some((a) => /NaN|Infinity/.test(el.getAttribute(a) || '')));
+        if (bad.length) issues.push(`NaN/Infinity в атрибутах: ${bad.length} элементов`);
+        // A standalone SVG must carry the same authored paint rules.
+        const styles = document.querySelectorAll('head style[data-atlas-sheet-style]');
+        if (styles.length !== 1 || !styles[0].textContent.trim()) {
+          issues.push('Отсутствует каноническая таблица стилей листа');
+          return { ok: false, issues };
+        }
+        const paintSelectors = ['.geo > .route', '.cart-title', '.frame', '.legend .pl-city', '.region-fill', '.uncertainty-corridor > path'];
+        const paint = Object.fromEntries(paintSelectors.flatMap(selector => {
+          const node = svg.querySelector(selector);
+          if (!node) return [];
+          const css = getComputedStyle(node);
+          return [[selector, [css.fill, css.stroke, css.opacity, css.fontFamily]]];
+        }));
+        const clone = svg.cloneNode(true);
+        const style = document.createElementNS('http://www.w3.org/2000/svg', 'style');
+        style.setAttribute('data-atlas-sheet-style', '');
+        style.textContent = styles[0].textContent;
+        clone.insertBefore(style, clone.firstChild);
+        const vb = (svg.getAttribute('data-vb') || svg.getAttribute('viewBox') || '').split(/\s+/).map(Number);
+        return { ok: issues.length === 0, issues, vb, paint, outerHTML: new XMLSerializer().serializeToString(clone) };
+      }, { uiSelectors: UI_CLASSES, forbiddenClasses: FORBIDDEN_CLASSES, scaleStatus: space.scaleStatus, kmPerUnit: space.kmPerUnit });
+
+      if (!check.ok) {
+        console.error(`[export] ${slug} FAILED:`);
+        check.issues.forEach((i) => console.error(`   - ${i}`));
+        failed++;
+        continue;
+      }
+
+      // editable/web SVG — как сериализовано (viewBox уже базовый, т.к. страница
+      // только что загружена и ни один zoom-класс не тронут — см. проверку выше)
+      const svgDoc = `<?xml version="1.0" encoding="UTF-8"?>\n${check.outerHTML}\n`;
+      // Reopen the actual XML bytes as an independent SVG, with no HTML
+      // stylesheet or scripts. Font families are preserved, but glyph shapes
+      // depend on locally installed fonts; do not redistribute font binaries.
+      pgSvg = await br.newPage({ viewport: { width: 1536, height: 960 }, deviceScaleFactor: 1, javaScriptEnabled: false });
+      const svgUrl = url.replace(/\.html$/, '.svg');
+      await pgSvg.route(svgUrl, route => route.fulfill({
+        status: 200, contentType: 'image/svg+xml; charset=utf-8', body: svgDoc
+      }));
+      const svgResponse = await pgSvg.goto(svgUrl, { waitUntil: 'load' });
+      if (!svgResponse || !svgResponse.ok()) throw new Error('Standalone SVG failed to load');
+      const standalone = await pgSvg.evaluate(paint => {
+        const root = document.documentElement;
+        if (root.namespaceURI !== 'http://www.w3.org/2000/svg' || root.id !== 'sheet-svg' ||
+            root.querySelectorAll('style[data-atlas-sheet-style]').length !== 1) {
+          return ['SVG XML or stylesheet contract invalid'];
+        }
+        const failures = [];
+        for (const [selector, expected] of Object.entries(paint)) {
+          const node = root.querySelector(selector);
+          if (!node) { failures.push(selector + ': missing'); continue; }
+          const css = getComputedStyle(node);
+          const actual = [css.fill, css.stroke, css.opacity, css.fontFamily];
+          if (JSON.stringify(actual) !== JSON.stringify(expected)) failures.push(selector + ': paint drift');
+        }
+        return failures;
+      }, check.paint);
+      if (standalone.length) throw new Error('Standalone SVG: ' + standalone.join('; '));
+      const invisible = await assertCorridorVisibility(pgSvg);
+      if (invisible.length) throw new Error('Visibility: ' + invisible.join('; '));
+      await pgSvg.close();
+      pgSvg = null;
+      fs.writeFileSync(path.join(stage, `${slug}.svg`), svgDoc);
+
+      // Лист сам по себе 3:2 (1800×1200), а требуемый формат экспорта — 16:10.
+      // Растягивать SVG нельзя (исказит карту) — вписываем "meet" в канвас
+      // целевых пропорций (letterbox тем же пергаментным фоном листа).
+      const renderCanvas = async (page, w, h, outPath) => {
+        await page.setViewportSize({ width: w, height: h });
+        await page.evaluate(({ width, height }) => {
+          const svg = document.getElementById('sheet-svg');
+          const bg = getComputedStyle(document.querySelector('svg.sheet') || svg).backgroundColor;
+          document.body.innerHTML = '';
+          document.body.style.margin = '0';
+          document.documentElement.style.background = '#f5edd8';
+          document.body.style.background = '#f5edd8';
+          const wrap = document.createElement('div');
+          wrap.style.cssText = `width:${width}px;height:${height}px;display:flex;align-items:center;justify-content:center;background:#f5edd8`;
+          svg.setAttribute('preserveAspectRatio', 'xMidYMid meet');
+          svg.style.width = '100%';
+          svg.style.height = '100%';
+          svg.style.display = 'block';
+          wrap.appendChild(svg);
+          document.body.appendChild(wrap);
+        }, { width: w, height: h });
+        await page.waitForTimeout(150);
+        await page.screenshot({ path: outPath });
+      };
+
+      const previewPath = path.join(stage, `${slug}-preview.png`);
+      await renderCanvas(pg, 1536, 960, previewPath);
+
+      pgHi = await br.newPage({ viewport: { width: 6144, height: 3840 }, javaScriptEnabled: false });
+      await openCurrentSheet(pgHi, url, html);
+      const hiresPath = path.join(stage, `${slug}-hires.png`);
+      await renderCanvas(pgHi, 6144, 3840, hiresPath);
+
+      assertStagedArtifacts(stage, slug);
+      promoteArtifacts(slug, stage);
+
+      const prevSize = fs.statSync(path.join(OUTDIR, `${slug}-preview.png`)).size;
+      const hiSize = fs.statSync(path.join(OUTDIR, `${slug}-hires.png`)).size;
+      console.log(`[export] ${slug}: ${slug}.svg (${(svgDoc.length / 1024).toFixed(0)}КБ), preview.png (${(prevSize / 1024).toFixed(0)}КБ), hires.png (${(hiSize / 1024 / 1024).toFixed(1)}МБ)`);
+    } catch (e) {
+      console.error(`[export] ${slug} FAILED: ${e.message}`);
+      failed++;
+    } finally {
+      if (pgSvg) await pgSvg.close();
+      if (pgHi) await pgHi.close();
+      if (pg) await pg.close();
+      if (stage) fs.rmSync(stage, { recursive: true, force: true });
+    }
+  }
+
+  await br.close();
+  if (failed) {
+    console.error(`\n❌ EXPORT: ${failed} карт(ы) с ошибками`);
+    process.exit(1);
+  }
+  console.log(`\n✅ EXPORT: ${slugs.length} карт(ы) экспортированы в ${path.relative(ROOT, OUTDIR)}/`);
+})();

@@ -1,0 +1,151 @@
+{
+ "generatedAt": "2026-12-06T13:49:48.538Z",
+ "node": "v22.23.4",
+ "base": "/tmp/a03-base",
+ "work": "/tmp/a03-visibility-lx8BEQ/snapshot",
+ "patches": {
+  "apply-a03-corridor-gate.sh": {
+   "exit": 0,
+   "stdout": "applied A03 corridor-geometry gate to /tmp/a03-visibility-lx8BEQ/snapshot/scripts/lib/atlas-effective-route.js\nnow run: node scripts/atlas-data-check.js && node scripts/atlas-build-sheet.js\nand the exporter for ishod with valid + negative authority fixtures",
+   "stderr": ""
+  },
+  "apply-a03-export-transaction.sh": {
+   "exit": 0,
+   "stdout": "applied A03 transactional export promotion to /tmp/a03-visibility-lx8BEQ/snapshot/scripts/atlas-export-sheet.js\nrequires the corridor-geometry gate patch as well (patches/apply-a03-corridor-gate.sh)\nthen run the exporter with valid and negative authority fixtures and inject raster failures",
+   "stderr": ""
+  },
+  "apply-a03-export-visibility.sh": {
+   "exit": 0,
+   "stdout": "applied A03 published-geometry visibility witness to /tmp/a03-visibility-lx8BEQ/snapshot/scripts/atlas-export-sheet.js\nnow run: node scripts/atlas-export-sheet.js ishod  (valid authority must pass, hidden geometry must fail)",
+   "stderr": ""
+  },
+  "apply-a03-export-visibility.sh (repeat)": {
+   "exit": 1,
+   "stderr": "refusing: /tmp/a03-visibility-lx8BEQ/snapshot/scripts/atlas-export-sheet.js is not the A03 transaction-patched version\n  expected 02d507b6219313ada4ab50f14a8dc6f2769d38f2\n  actual   1898b5da10a91553bf12483b62995f63aa0e489a\n  apply patches/apply-a03-export-transaction.sh first"
+  }
+ },
+ "noise": {
+  "repeatCaptureDelta": 0,
+  "aaNoiseThreshold": 24
+ },
+ "positiveControl": {
+  "exit": 0,
+  "stderr": "",
+  "stdout": " | ✅ EXPORT: 1 карт(ы) экспортированы в images/atlas-export/",
+  "trio": {
+   "ishod.svg": {
+    "bytes": 112953,
+    "sha256": "93283ead494988eb04942ca17241ce1f147503915abb3cec866224d02577b5d6"
+   },
+   "ishod-preview.png": {
+    "bytes": 1604546,
+    "sha256": "408a2228f6b29c233208cfeac95fc0a09745da6838ef2bc5fc7af64111c0031f"
+   },
+   "ishod-hires.png": {
+    "bytes": 19284869,
+    "sha256": "250b6e5ee65856917365cc3a57e620c297bbb345537f32df5e66dd8383868b21"
+   }
+  },
+  "leftovers": []
+ },
+ "fixtures": [
+  {
+   "name": "geometry-outside-sheet",
+   "spec": {
+    "d": "M5000,5000 L5100,5000 L5100,5100 Z"
+   },
+   "exit": 1,
+   "diagnostic": "Visibility: PH-CAND-NORTH path: outside sheet viewBox",
+   "expectedDiagnostic": "PH-CAND-NORTH path: outside sheet viewBox",
+   "diagnosticMatches": true,
+   "trioPreservedByteForByte": true,
+   "leftovers": [],
+   "pass": true
+  },
+  {
+   "name": "geometry-behind-cartouche-bbox-only",
+   "spec": {
+    "d": "M100,560 L300,560 L300,640 L100,640 Z"
+   },
+   "exit": 1,
+   "diagnostic": "Visibility: PH-CAND-NORTH path: not painted in published SVG (delta 0)",
+   "expectedDiagnostic": "PH-CAND-NORTH path: not painted in published SVG",
+   "diagnosticMatches": true,
+   "trioPreservedByteForByte": true,
+   "leftovers": [],
+   "pass": true
+  },
+  {
+   "name": "label-clipped-by-sheet-edge",
+   "spec": {
+    "labelPos": [
+     20,
+     900
+    ]
+   },
+   "exit": 1,
+   "diagnostic": "Visibility: PH-CAND-NORTH label: clipped by sheet viewBox",
+   "expectedDiagnostic": "PH-CAND-NORTH label: clipped by sheet viewBox",
+   "diagnosticMatches": true,
+   "trioPreservedByteForByte": true,
+   "leftovers": [],
+   "pass": true
+  },
+  {
+   "name": "label-behind-cartouche",
+   "spec": {
+    "labelPos": [
+     200,
+     600
+    ]
+   },
+   "exit": 1,
+   "diagnostic": "Visibility: PH-CAND-NORTH label: not painted in published SVG (delta 0)",
+   "expectedDiagnostic": "PH-CAND-NORTH label: not painted in published SVG",
+   "diagnosticMatches": true,
+   "trioPreservedByteForByte": true,
+   "leftovers": [],
+   "pass": true
+  },
+  {
+   "name": "label-outside-sheet",
+   "spec": {
+    "labelPos": [
+     2000,
+     900
+    ]
+   },
+   "exit": 1,
+   "diagnostic": "Visibility: PH-CAND-NORTH label: outside sheet viewBox",
+   "expectedDiagnostic": "PH-CAND-NORTH label: outside sheet viewBox",
+   "diagnosticMatches": true,
+   "trioPreservedByteForByte": true,
+   "leftovers": [],
+   "pass": true
+  }
+ ],
+ "pass": true,
+ "patchedFiles": {
+  "scripts/lib/atlas-effective-route.js": "950f5d756b19b8fbf93326ecfd1be8869334cc10f2765b106027dd64986a8359",
+  "scripts/atlas-export-sheet.js": "36536f2833a817044919744198d5bcb1c3bc1a8a4b8057bd2a412e012214b8a1"
+ },
+ "finalExport": {
+  "exit": 0,
+  "trio": {
+   "ishod.svg": {
+    "bytes": 112953,
+    "sha256": "93283ead494988eb04942ca17241ce1f147503915abb3cec866224d02577b5d6"
+   },
+   "ishod-preview.png": {
+    "bytes": 1604475,
+    "sha256": "64955c4f8e4ee821b379f0cd484ef2f27644848e2c633f778cdbed86291190eb"
+   },
+   "ishod-hires.png": {
+    "bytes": 19284588,
+    "sha256": "0e331d13dbcbf5e691dcc6c427ba526ba4b60ae4ab27aa5e3f59ff6a373419e0"
+   }
+  },
+  "leftovers": [],
+  "svgStable": true
+ }
+}

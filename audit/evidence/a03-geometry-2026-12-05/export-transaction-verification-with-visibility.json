@@ -1,0 +1,51 @@
+{
+  "generatedAt": "2026-12-06T13:51:53.546Z",
+  "node": "v22.23.4",
+  "source": "/tmp/a03-visibility-lx8BEQ/snapshot",
+  "scenarios": [
+    {
+      "scenario": "success-replaces-stale-trio",
+      "exitCode": 0,
+      "staleReplaced": true,
+      "preview": {
+        "width": 1536,
+        "height": 960
+      },
+      "hires": {
+        "width": 6144,
+        "height": 3840
+      },
+      "leftovers": [],
+      "stderr": "",
+      "pass": true
+    },
+    {
+      "scenario": "preview-failure",
+      "seeded": true,
+      "exitCode": 1,
+      "stderr": "[export] ishod FAILED: injected preview failure\n\n❌ EXPORT: 1 карт(ы) с ошибками",
+      "preservedByteForByte": true,
+      "leftovers": [],
+      "pass": true
+    },
+    {
+      "scenario": "hires-failure",
+      "seeded": true,
+      "exitCode": 1,
+      "stderr": "[export] ishod FAILED: injected hires failure\n\n❌ EXPORT: 1 карт(ы) с ошибками",
+      "preservedByteForByte": true,
+      "leftovers": [],
+      "pass": true
+    },
+    {
+      "scenario": "promotion-failure",
+      "seeded": true,
+      "exitCode": 1,
+      "stderr": "[export] ishod FAILED: injected promotion failure\n\n❌ EXPORT: 1 карт(ы) с ошибками",
+      "preservedByteForByte": true,
+      "leftovers": [],
+      "pass": true
+    }
+  ],
+  "pass": true
+}
