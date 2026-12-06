@@ -170,3 +170,67 @@ make `main` red.
 - **FACT** — G01 (#2450) removes it; contract passes at `430e55722`.
 - **FACT** — wiring the contract before #2450 turns main red; wiring after is safe.
 - **DECISION** — wiring withheld; patch handed off rather than forced.
+
+---
+
+## 9. REFRESHED — all 26 open PRs, both contracts
+
+The matrix in §2 covered 10 PRs and one contract. It went stale the same day:
+new PRs opened and existing heads moved (notably #2456 `a670a766 → 24ea14b2`,
+#2458 `a1c37bbb → db57235f`, #2451 `2d797b7b → bf7fbf81`, #2462 `f2782133 → 421822d9`,
+#2465 was closed while #2456 stayed open). Re-measured from scratch, every result
+produced by running the script inside a detached worktree of that exact head.
+
+Two contracts now: MapEngine version-sync, and the G01×G02 composition.
+
+| contract | pass | fail | which fail |
+|---|---|---|---|
+| `map-engine-version-sync-contract.mjs` | **25** | **1** | #2454 |
+| `workflow-matrix-integrity-contract.mjs` | **26** | **0** | — |
+| `genealogy-g01-g02-composition-contract.mjs` | **1** | **25** | everything except #2450 |
+
+### Reading the third row honestly
+
+25 of 26 failing is **not** 25 broken PRs. The composition contract is red on all
+of them because **every one carries the same `main` defect**: the
+`rahab--jos-2-1 → salmon--rut-4-20` parent row that contradicts the spouse row.
+Only **#2450 (`430e55722`)** removes it, and there the contract passes.
+
+So the row measures `main`'s debt, not each lane's work. It is still the correct
+result to publish: it shows that **every currently open genealogy-touching PR
+would inherit the contradiction**, which is exactly why #2456's new gate (§7)
+fails on its own head. A contract that only reports the PRs it likes would be
+useless.
+
+### The one genuinely broken PR
+
+**#2454** is the only PR failing `version-sync` (8 drifts). Unchanged since §2 and
+still repaired by `mapengine-version-repair-owner-bound.patch`. No other PR is
+blocked by either of my gates.
+
+### Consequence for ordering
+
+Merge order is not free:
+
+1. **#2450 first** — clears the shared data defect; unblocks the composition
+   contract and #2456's relation-type gate.
+2. **#2454 needs its repair patch** — otherwise red on its own literals.
+3. Everything else: green on all three contracts.
+
+Full per-PR table: `.github`-level detail in `/tmp/matrix.tsv` was transient;
+the reproducible command is below.
+
+```bash
+gh pr list --state open --limit 100 --json number,headRefOid --jq '.[]|"\(.number):\(.headRefOid)"' |
+while IFS=: read -r n h; do
+  git fetch -q origin "$h"
+  git worktree add -q --detach "/tmp/m$n" "$h"
+  cp scripts/map-engine-version-sync-contract.mjs \
+     scripts/workflow-matrix-integrity-contract.mjs \
+     scripts/genealogy-g01-g02-composition-contract.mjs "/tmp/m$n/scripts/"
+  ( cd "/tmp/m$n" \
+    && node scripts/map-engine-version-sync-contract.mjs >/dev/null; echo "#$n version-sync=$?" \
+    && node scripts/workflow-matrix-integrity-contract.mjs >/dev/null; echo "#$n matrix=$?" \
+    && node scripts/genealogy-g01-g02-composition-contract.mjs >/dev/null; echo "#$n g01-g02=$?" )
+done
+```
