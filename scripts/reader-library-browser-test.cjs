@@ -28,10 +28,10 @@ const html = [
   '<script src="/js/highlights.js"></script>',
   '</body></html>',
 ].join('');
-const gbsHtml = html.replace('</head>',
-  '<style>.hmbar{display:none!important}.gbs2-bbar{display:none}@media(max-width:84.999em){.gbs2-bbar{position:fixed;left:12px;right:12px;bottom:calc(12px + env(safe-area-inset-bottom,0px));height:60px;min-height:60px;box-sizing:border-box;padding:10px 12px;background:#fff4e9;z-index:2000;border:1px solid #a77d67;border-radius:22px;display:flex;align-items:center;gap:10px}}.gb-mobile-fallback-controls{display:none}@media(max-width:899px){.gb-mobile-fallback-controls{position:fixed!important;left:50%!important;bottom:calc(64px + env(safe-area-inset-bottom,0px))!important;z-index:2102!important;display:flex!important;align-items:center!important;gap:4px!important;transform:translateX(-50%)!important;min-height:44px;padding:5px 8px;background:#f7f0e9;border-radius:999px}}</style></head>')
+const gbsHtml = html.replace('<body>','<body class="gbs-world">').replace('</head>',
+  '<link rel="stylesheet" href="/css/floating-cluster.css"><style>.hmbar{display:none!important}.gbs2-bbar{display:none}@media(max-width:84.999em){.gbs2-bbar{position:fixed;left:12px;right:12px;bottom:calc(12px + env(safe-area-inset-bottom,0px));height:60px;min-height:60px;box-sizing:border-box;padding:10px 12px;background:#fff4e9;z-index:2000;border:1px solid #a77d67;border-radius:22px;display:flex;align-items:center;gap:10px}}.gb-mobile-fallback-controls{display:none}@media(max-width:899px){.gb-mobile-fallback-controls{position:fixed!important;left:50%!important;bottom:calc(64px + env(safe-area-inset-bottom,0px))!important;z-index:2102!important;display:flex!important;align-items:center!important;gap:4px!important;transform:translateX(-50%)!important;min-height:44px;padding:5px 8px;background:#f7f0e9;border-radius:999px}}</style></head>')
   .replace('<script src="/js/highlights.js"></script>',
-    '<button type="button" id="gbs2Bbar" class="gbs2-bbar"><b>0%</b><span>Оглавление серии</span></button><div class="gb-mobile-fallback-controls" data-fc-root role="region" aria-label="Быстрые действия чтения"><button type="button" class="gb-ember" aria-label="Слушать">▶</button><button type="button" class="gb-save" aria-label="Сохранить">☆</button></div><script defer src="/js/highlights.js"></script>');
+    '<div class="gbs2-world"><button type="button" id="gbs2Bbar" class="gbs2-bbar"><b>0%</b><span>Оглавление серии</span></button></div><div class="gb-mobile-fallback-controls" data-fc-root role="region" aria-label="Быстрые действия чтения"><button type="button" class="gb-ember" aria-label="Слушать">▶</button><button type="button" class="gb-save" aria-label="Сохранить">☆</button></div><script defer src="/js/highlights.js"></script>');
 
 const w57Html=html.replace('<body>','<body class="np-w57-ready">')
   .replace('<main>','<main class="np-u-reader-main">')
@@ -39,7 +39,7 @@ const w57Html=html.replace('<body>','<body class="np-w57-ready">')
   .replace('</body>','<aside id="npUResearch"><div class="np-u-right-scroll"></div></aside><script>window.GBReaderContract={articleRoot:()=>document.querySelector("article")};</script><script src="/research/reader-w57-pilot/assets/reader_w57_annotations.js"></script></body>');
 const server = http.createServer((req, res) => {
   const url = new URL(req.url, 'http://127.0.0.1');
-  if (url.pathname === '/js/highlights.js' || url.pathname === '/js/site-utils.js' || url.pathname === '/css/highlights-runtime.css' ||
+  if (url.pathname === '/js/highlights.js' || url.pathname === '/js/site-utils.js' || url.pathname === '/css/highlights-runtime.css' || url.pathname === '/css/floating-cluster.css' ||
       url.pathname === '/src/runtime/favorite-store.js' || url.pathname === '/js/reader-library-presenter.js' ||
       url.pathname === '/js/reader-library-storage.js' || url.pathname === '/js/reader-library-v3.js' || url.pathname === '/js/reader-library-research-core.js' || url.pathname === '/js/reader-library-dock.js' || url.pathname === '/js/reader-library-navigation.js' ||
       url.pathname === '/js/reader-library-record-transactions.js' || url.pathname === '/js/reader-library-selection.js' ||
@@ -219,6 +219,10 @@ async function checkGbs2(name, driver, url) {
       try { return Boolean(sheet && sheet.cssRules.length); } catch { return false; }
     });
     await page.locator('#gb-hl-fab').waitFor({ state: 'visible' });
+    await page.waitForFunction(() => Boolean(
+      document.querySelector('link[href^="/css/floating-cluster.css"]')?.sheet &&
+      document.getElementById('gbHlRuntimeCss')?.sheet
+    ));
     await dockRequest;
 
     const geometryAt = async width => {
