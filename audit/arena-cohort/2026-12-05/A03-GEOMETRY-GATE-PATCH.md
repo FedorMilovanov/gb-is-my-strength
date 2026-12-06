@@ -57,9 +57,14 @@ Chromium `153.0.8010.0`. Snapshot и патченная копия — disposabl
 | `M10,10 L100,100 L150,150 Z` (W208 collinear) | accept | **reject** | reject |
 | `M10,10 L100,10 L100,100 Z M10,10 L100,100 L100,10 Z` (W210 winding) | accept | **reject** | reject |
 | `M10,10 L100,10 L100,100` (unclosed) | reject | reject | reject |
+| BALLAH `M292,866 L292,866 L292,866 Z` | accept | **reject** `PH-CAND-BALLAH` | reject |
+| BALLAH `M1Z` | accept | **reject** `PH-CAND-BALLAH` | reject |
+| BITTER `M292,866 L292,866 L292,866 Z` | accept | **reject** `PH-CAND-BITTER` | reject |
+| BITTER `M1Z` | accept | **reject** `PH-CAND-BITTER` | reject |
 
-Unpatched даёт 3/8 корректных вердиктов, patched — 8/8. Каждая строка получена в отдельном
-процессе (свежий require, без кэша модуля).
+Unpatched даёт 3/12 корректных вердиктов, patched — 12/12; отказ всегда называет именно тот
+`featureId`, чья геометрия отклонена (проверены NORTH, BALLAH и BITTER по отдельности). Каждая
+строка получена в отдельном процессе (свежий require, без кэша модуля).
 
 ### 3.2 Штатный экспорт на патченной копии
 

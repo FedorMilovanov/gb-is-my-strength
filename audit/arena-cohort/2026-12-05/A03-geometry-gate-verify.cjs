@@ -43,19 +43,23 @@ const FIXTURES = [
   { name: 'valid-prefix-malformed-suffix', d: 'M10,10 L100,10 L100,100 Z M1Z', expect: 'reject' },
   { name: 'collinear-zero-area', d: 'M10,10 L100,100 L150,150 Z', expect: 'reject' },
   { name: 'opposite-winding', d: 'M10,10 L100,10 L100,100 Z M10,10 L100,100 L100,10 Z', expect: 'reject' },
-  { name: 'unclosed', d: 'M10,10 L100,10 L100,100', expect: 'reject' }
+  { name: 'unclosed', d: 'M10,10 L100,10 L100,100', expect: 'reject' },
+  { name: 'ballah-zero-contour', d: 'M292,866 L292,866 L292,866 Z', expect: 'reject', feature: 'PH-CAND-BALLAH' },
+  { name: 'ballah-malformed', d: 'M1Z', expect: 'reject', feature: 'PH-CAND-BALLAH' },
+  { name: 'bitter-zero-contour', d: 'M292,866 L292,866 L292,866 Z', expect: 'reject', feature: 'PH-CAND-BITTER' },
+  { name: 'bitter-malformed', d: 'M1Z', expect: 'reject', feature: 'PH-CAND-BITTER' }
 ];
 
 const probeSource = `
 'use strict';
 const fs = require('node:fs');
 const path = require('node:path');
-const [snapshot, fixture] = process.argv.slice(2);
+const [snapshot, fixture, featureId] = process.argv.slice(2);
 const root = path.resolve(snapshot);
 const { resolveEffectiveRoute } = require(path.join(root, 'scripts/lib/atlas-effective-route.js'));
 const raw = JSON.parse(fs.readFileSync(path.join(root, 'karty/ishod/route.json'), 'utf8'));
 const authority = JSON.parse(fs.readFileSync(path.join(root, 'karty/ishod/pihahiroth-authority.json'), 'utf8'));
-if (fixture !== 'actual') authority.corridors.find(c => c.featureId === 'PH-CAND-NORTH').d = fixture;
+if (fixture !== 'actual') authority.corridors.find(c => c.featureId === (featureId || 'PH-CAND-NORTH')).d = fixture;
 try {
   const { uncertainty } = resolveEffectiveRoute('ishod', raw, authority);
   console.log(JSON.stringify({ accepted: true, corridors: uncertainty.corridors.length }));
@@ -124,7 +128,7 @@ async function main() {
     for (const f of FIXTURES) {
       const row = { fixture: f.name, d: f.d, expected: f.expect };
       for (const [label, snapshot] of [['original', ORIGINAL], ['patched', PATCHED]]) {
-        const run = spawnSync(process.execPath, [probeFile, snapshot, f.d], { encoding: 'utf8' });
+        const run = spawnSync(process.execPath, [probeFile, snapshot, f.d, f.feature || CORRIDOR], { encoding: 'utf8' });
         if (run.status !== 0) throw new Error(`probe failed for ${f.name}/${label}: ${run.stderr}`);
         row[label] = JSON.parse(run.stdout.trim());
       }
@@ -132,7 +136,7 @@ async function main() {
       // reject every negative regardless of what the permissive regex did before.
       row.pass = f.expect === 'accept'
         ? row.original.accepted === true && row.patched.accepted === true
-        : row.patched.accepted === false && /invalid governed corridor: PH-CAND-NORTH/.test(row.patched.error);
+        : row.patched.accepted === false && row.patched.error.includes(`invalid governed corridor: ${f.feature || CORRIDOR}`);
       report.resolver.push(row);
     }
 
