@@ -238,9 +238,13 @@ No product file, no `karty/**`, no workflow, no other lane's file is modified.
 
 1. **Repair not applied to #2454.** `.github/workflows/**` and another lane's branch are
    outside my authority; shipped as a verified patch instead.
-2. **Sync contract not yet wired into CI.** Adding it to `map-keyboard-contract.yml` is a
-   workflow edit; the one-line step to add is
-   `node scripts/map-engine-version-sync-contract.mjs` in the `source-contract` job.
+2. ~~Sync contract not yet wired into CI.~~ **DONE in `7fd9b5e18d`.** The contract now runs
+   as its own step in `source-contract`, and — more importantly — the workflow's
+   `on.pull_request.paths` and `on.push.paths` were extended with the five consumer files.
+   Before that, four of the six version-pinning inputs could change **without starting this
+   workflow at all**, so the gate that would have caught #2454's drift could not fire on its
+   own inputs. That trigger gap was a second, separate defect and is the more serious of the
+   two.
 3. **G01/G02 constant not edited.** File is owned by two open lanes.
 4. **Browser gates unrun** — no Chromium here.
 5. **`main` is still on `0.60.0`.** D-1 describes the class, and the contract now guards it
@@ -259,3 +263,52 @@ No product file, no `karty/**`, no workflow, no other lane's file is modified.
   is why I did not edit that file.
 
 I do not declare this work accepted; that is the SUPER MAX auditor's call.
+
+
+---
+
+## 9. Addendum — CI trigger gap (found while wiring the contract)
+
+**D-5 · The workflow that guards the engine version did not trigger on five of its six inputs — FACT**
+
+`on.pull_request.paths` and `on.push.paths` in `.github/workflows/map-keyboard-contract.yml`
+listed `scripts/map-capabilities-contract-test.js` but **not**:
+
+```
+karty/_engine/map-engine.js            (listed, good)
+scripts/map-capabilities-contract-test.js   (listed)
+scripts/map-archaeology-projection-contract-test.mjs   <- MISSING
+scripts/map-layers-theme-regression-test.js            <- MISSING
+scripts/map-authored-paths-browser-test.js             <- MISSING
+scripts/avraam-map-audit.js                            <- MISSING
+.github/workflows/map-keyboard-contract.yml            (listed)
+```
+
+So editing any of those four files — including retargeting their version literal — would not
+start the workflow. A gate that cannot be scheduled cannot fail, which is why a partial sweep
+like #2454's could persist without a red check on the untouched files.
+
+**Repair shipped in `7fd9b5e18d`:** add the `Verify MapEngine version synchronization` step and
+register the five consumer paths in both `on` blocks.
+
+Validation (all run on this branch, none skipped):
+
+| check | command | result |
+|---|---|---|
+| workflow policy | `node scripts/check-workflows.js` | exit 0 |
+| YAML lint | `node scripts/run-actionlint.mjs -no-color .github/workflows/map-keyboard-contract.yml` | exit 0 |
+| control plane | `node scripts/repository-control-plane-audit.mjs` | exit 0 (86 workflows, 7 privileged jobs) |
+| protected surface | `node scripts/guard-shared-files.js --base origin/main --head HEAD` | passes, `.github/` published under `arena/` |
+| wired step fires | replace engine `0.60.0` with `0.61.0` in-place | **exit 1**; restoring → **exit 0** |
+
+**Environment limit, stated plainly.** `node scripts/node-toolchain-pin-contract-test.mjs`
+exits 1 in this sandbox, and it does so on **untouched `main` as well**: the repo pins npm
+`10.9.9` and this sandbox has `10.9.8`. It is an environment mismatch, not a defect in this
+change, and I did not weaken or skip it to obtain a green line.
+
+**A mistake I made and reverted.** I tried to clear `git diff --check` trailing-whitespace
+warnings by stripping trailing spaces from my evidence files. That **corrupted the unified
+diffs** — a diff's context lines legitimately carry a single leading space, and removing it
+produces `error: corrupt patch at line 65`. The patches were restored from the commit and
+`git apply --check` passes against the live lane head again. The whitespace warnings are
+inherent to shipping unified diffs as evidence and must not be "cleaned".
