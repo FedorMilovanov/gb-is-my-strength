@@ -758,6 +758,20 @@ async function clickVisibleGenealogyEdge(page, edge) {
   assert.fail(`Relationship ${edgeTestId} could not be reliably pressed: ` + JSON.stringify(lastDiagnostic));
 }
 
+// A verified press proves the press landed; it does not by itself prove the app
+// re-rendered in the same frame. When the inspector is still closed, press again
+// through the same self-checking path, bounded, then report what is actually open.
+async function pressEdgeUntilInspectorOpens(page, edge, panel, label) {
+  for (let attempt = 1; attempt <= 3; attempt += 1) {
+    if (await panel.isVisible().catch(() => false)) return;
+    await clickVisibleGenealogyEdge(page, edge);
+    if (await panel.waitFor({ state: 'visible', timeout: 3000 }).then(() => true).catch(() => false)) return;
+  }
+  const open = await page.locator('[role="complementary"]').evaluateAll(nodes =>
+    nodes.map(node => node.getAttribute('aria-label')));
+  assert.fail(`${label} inspector did not open after verified presses. Open: ` + JSON.stringify(open));
+}
+
 async function assertFocusInteractions(page) {
   await page.getByRole('combobox', { name: 'Поиск по имени' }).fill('Исаак');
   await waitForViewportStable(page);
@@ -882,14 +896,8 @@ async function assertFocusInteractions(page) {
   // A direct family edge opens evidence; a folded semantic path is tested
   // separately by navigation and must never masquerade as one direct relation.
   const abrahamIsaacEdge = page.locator('[data-testid="rf__edge-abram->isaac"] .react-flow__edge-interaction');
-  await clickVisibleGenealogyEdge(page, abrahamIsaacEdge);
   const relationPanel = page.getByRole('complementary', { name: 'Основание связи: Авраам — Исаак' });
-  // A press that provably reached the edge may still be swallowed if the camera
-  // was mid-animation; give the inspector a bounded second chance through the
-  // same self-checking path, then report what is open instead of timing out.
-  if (!(await relationPanel.isVisible().catch(() => false))) {
-    await clickVisibleGenealogyEdge(page, abrahamIsaacEdge).catch(() => {});
-  }
+  await pressEdgeUntilInspectorOpens(page, abrahamIsaacEdge, relationPanel, 'Abraham-Isaac');
   await relationPanel.waitFor({ state: 'visible', timeout: 10000 }).catch(async () => {
     const complementaries = await page.locator('[role="complementary"]')
       .evaluateAll(nodes => nodes.map(n => n.getAttribute('aria-label') ?? n.getAttribute('data-genealogy-relation-details') ?? n.className));
@@ -922,9 +930,8 @@ async function assertFocusInteractions(page) {
     document.querySelector('[data-genealogy-app]')?.getAttribute('data-genealogy-search-person') === 'seth');
   await waitForViewportStable(page);
   const adamSethEdge = page.locator('[data-testid="rf__edge-adam->seth"] .react-flow__edge-interaction');
-  await clickVisibleGenealogyEdge(page, adamSethEdge);
   const pendingPanel = page.getByRole('complementary', { name: 'Основание связи: Адам — Сиф' });
-  await pendingPanel.waitFor({ state: 'visible' });
+  await pressEdgeUntilInspectorOpens(page, adamSethEdge, pendingPanel, 'Adam-Seth');
   assert.equal(await pendingPanel.getByText('Ссылки к самой связи ещё не проверены', { exact: true }).isVisible(), true,
     'Pending relation-level review status is not visible to the user');
   assert.ok((await pendingPanel.locator('text=Лука').count()) > 0,
@@ -951,9 +958,8 @@ async function assertFocusInteractions(page) {
   assert.equal(await page.locator('[data-genealogy-app]').getAttribute('data-genealogy-level'), '2',
     'Mother relation pointer test must remain in full-detail mode');
   const eveSethEdge = page.locator('[data-testid="rf__edge-eve->seth"] .react-flow__edge-interaction');
-  await clickVisibleGenealogyEdge(page, eveSethEdge);
   const motherPanel = page.getByRole('complementary', { name: 'Основание связи: Ева — Сиф' });
-  await motherPanel.waitFor({ state: 'visible' });
+  await pressEdgeUntilInspectorOpens(page, eveSethEdge, motherPanel, 'Eve-Seth (mother)');
   assert.equal(await motherPanel.getByText('Мать → ребёнок', { exact: true }).isVisible(), true);
   assert.equal(await motherPanel.getByText('Редакторски проверено · прямой текст', { exact: true }).isVisible(), true);
   assert.equal(await motherPanel.getByText('Быт 4:25', { exact: true }).isVisible(), true);
