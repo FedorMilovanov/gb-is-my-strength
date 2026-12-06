@@ -116,6 +116,51 @@ try {
     /Источник: `node scripts\/atlas-inventory\.js --write`/,
     'отчёт обязан указывать команду, которая его создала');
   assert.equal(run(['--check']), 0, 'после --write база совпадает и --check зелёный');
+
+  // Новая карта допустима политикой G6, но её нельзя выдавать за проверенную.
+  const fullBaseline = fs.readFileSync(baselinePath, 'utf8');
+  const incompleteBaseline = JSON.parse(fullBaseline);
+  const fullCount = incompleteBaseline.maps.length;
+  assert.ok(incompleteBaseline.maps.some((m) => m.slug === 'nachalo'), 'в фикстуре нужна карта nachalo');
+  incompleteBaseline.maps = incompleteBaseline.maps.filter((m) => m.slug !== 'nachalo');
+  fs.writeFileSync(baselinePath, JSON.stringify(incompleteBaseline));
+  const partial = spawnSync(process.execPath, [path.join(copy, 'scripts', 'atlas-inventory.js'), '--check'],
+    { cwd: copy, encoding: 'utf8' });
+  assert.equal(partial.status, 0, 'новая карта не должна нарушать существующую политику гейта');
+  assert.ok(partial.stdout.includes(`${fullCount - 1}/${fullCount}`), 'охват должен считать только карты с эталоном');
+  assert.match(partial.stdout, /без эталона: nachalo/, 'непроверенная карта должна быть названа');
+  const failingBaseline = JSON.parse(JSON.stringify(incompleteBaseline));
+  failingBaseline.maps.find((m) => m.slug === 'avraam').counts.places = 999;
+  fs.writeFileSync(baselinePath, JSON.stringify(failingBaseline));
+  const partialFailure = spawnSync(process.execPath, [path.join(copy, 'scripts', 'atlas-inventory.js'), '--check'],
+    { cwd: copy, encoding: 'utf8' });
+  assert.equal(partialFailure.status, 1, 'реальное уменьшение должно остаться ошибкой');
+  assert.match(partialFailure.stderr, /вне сравнения: nachalo/, 'предупреждение нужно и при красном G6');
+  fs.writeFileSync(baselinePath, JSON.stringify(incompleteBaseline));
+
+  // При добавлении той же карты в эталон удаление содержания становится видимым.
+  const nachaloPath = path.join(copy, 'karty', 'nachalo', 'route.json');
+  const nachalo = JSON.parse(fs.readFileSync(nachaloPath, 'utf8'));
+  const fields = ['story', 'bible', 'bible_extra', 'arch', 'dispute', 'he', 'he_deep', 'kick', 'tr'];
+  let removed = false;
+  for (const place of nachalo.places) {
+    for (const field of fields) {
+      if (typeof place[field] === 'string' && place[field].length) {
+        place[field] = '';
+        removed = true;
+        break;
+      }
+    }
+    if (removed) break;
+  }
+  assert.ok(removed, 'в фикстуре должен быть непустой текст');
+  fs.writeFileSync(nachaloPath, JSON.stringify(nachalo));
+  assert.equal(run(['--check']), 0, 'неучтённая карта по-прежнему вне сравнения');
+  fs.writeFileSync(baselinePath, fullBaseline);
+  const covered = spawnSync(process.execPath, [path.join(copy, 'scripts', 'atlas-inventory.js'), '--check'],
+    { cwd: copy, encoding: 'utf8' });
+  assert.equal(covered.status, 1, 'с эталоном уменьшение содержания должно обнаруживаться');
+  assert.match(covered.stderr, /nachalo: content_chars уменьшился/);
 } finally {
   fs.rmSync(tmp, { recursive: true, force: true });
 }

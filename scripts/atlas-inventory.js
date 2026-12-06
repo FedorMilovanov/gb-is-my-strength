@@ -206,6 +206,7 @@ function runCheck(current) {
   const baseline = JSON.parse(fs.readFileSync(REPORT_JSON, 'utf8'));
   const problems = [];
   const baseBySlug = new Map(baseline.maps.map((m) => [m.slug, m]));
+  const unbaselined = current.maps.filter((m) => !baseBySlug.has(m.slug)).map((m) => m.slug);
   for (const m of current.maps) {
     const b = baseBySlug.get(m.slug);
     if (!b) continue; // новая карта — ок
@@ -222,10 +223,13 @@ function runCheck(current) {
   if (problems.length) {
     console.error('❌ ATLAS INVENTORY CHECK: потеря контента против базовой линии:');
     for (const p of problems) console.error('   - ' + p);
+    if (unbaselined.length) console.error('⚠ Без эталона, вне сравнения: ' + unbaselined.join(', '));
     console.error('Если удаление намеренное — обнови базовую линию (node scripts/atlas-inventory.js --write) и объясни в PR.');
     process.exit(1);
   }
-  console.log('✅ ATLAS INVENTORY CHECK: контент-паритет соблюдён (' + current.maps.length + ' карт)');
+  const coverage = `${current.maps.length - unbaselined.length}/${current.maps.length}`;
+  const coverageDetail = unbaselined.length ? `без эталона: ${unbaselined.join(', ')}` : 'все карты покрыты';
+  console.log(`✅ ATLAS INVENTORY CHECK: контент-паритет соблюдён для карт с эталоном (${coverage}; ${coverageDetail})`);
 }
 
 function main() {
