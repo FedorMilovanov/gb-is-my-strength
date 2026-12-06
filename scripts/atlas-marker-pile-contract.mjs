@@ -100,9 +100,14 @@ assert.equal(auditPiles(pair({}, {}), 'fixture')[0].verdict, 'UNINTENTIONAL',
     'e/w разводят подписи по разные стороны — это осознанная декластеризация');
 }
 
-// 3. Граница.
-assert.equal(auditPiles({ places: [{ id: 'a', x: 300, y: 200 }, { id: 'b', x: 316, y: 200 }] }, 'b').length, 0,
-  'ровно 2*MARKER_R не считается кучей');
+// 3. Граница обоих аудитов зависит от одной модели, а не от литерала 16.
+for (const [distance, expected] of [[2 * MARKER_R - 0.1, 1], [2 * MARKER_R, 0], [2 * MARKER_R + 0.1, 0]]) {
+  const route = { places: [{ id: 'a', x: 0, y: 0 }, { id: 'b', x: distance, y: 0 }] };
+  assert.equal(auditGeometry(route, 'boundary').markerPairs.length, expected,
+    `геометрический аудит: расстояние ${distance}, радиус ${MARKER_R}`);
+  assert.equal(auditPiles(route, 'boundary').length, expected,
+    `аудит куч: расстояние ${distance}, радиус ${MARKER_R}`);
+}
 
 // 4 + 5. Паритет с аудитом и живая проверка по всем картам.
 const KARTY = path.join(ROOT, 'karty');

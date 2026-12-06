@@ -42,14 +42,13 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { labelBox } from './atlas-label-audit.js';
+import { labelBox, MARKER_R } from './atlas-label-audit.js';
 
 const ROOT = path.dirname(fileURLToPath(new URL('.', import.meta.url)));
 const KARTY = path.join(ROOT, 'karty');
 const CHECK = process.argv.includes('--check');
 
-// Совпадает с моделью аудита: 2 * MARKER_R (радиус бейджа этапа).
-const MARKER_R = 8;
+// Та же граница, что в геометрическом аудите: два радиуса бейджа.
 const PILE_RADIUS = MARKER_R * 2;
 
 const slugOf = (p) => `${p.labelAnchor ?? ''}|${p.leader ? `${p.leader.dx},${p.leader.dy}` : ''}|${p.side ?? ''}`;
