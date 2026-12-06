@@ -18,6 +18,8 @@ on:
       - "scripts/lib/route-source-contract.js"
       - "scripts/build-scripture-occurrence-index.mjs"
       - "scripts/scripture-occurrence-index-contract.mjs"
+      - "scripts/search-scripture-alias-parity-contract.mjs"
+      - "js/search.js"
       - ".github/workflows/scripture-occurrence-index-contract.yml"
   push:
     branches: [main]
@@ -35,6 +37,8 @@ on:
       - "scripts/lib/route-source-contract.js"
       - "scripts/build-scripture-occurrence-index.mjs"
       - "scripts/scripture-occurrence-index-contract.mjs"
+      - "scripts/search-scripture-alias-parity-contract.mjs"
+      - "js/search.js"
       - ".github/workflows/scripture-occurrence-index-contract.yml"
   workflow_dispatch:
 
@@ -68,6 +72,10 @@ jobs:
           node --check scripts/scripture-occurrence-index-contract.mjs
           node scripts/build-scripture-occurrence-index.mjs --check
           node scripts/scripture-occurrence-index-contract.mjs
+      - name: Validate consumer alias parity for the Scripture scope
+        run: |
+          node --check scripts/search-scripture-alias-parity-contract.mjs
+          node scripts/search-scripture-alias-parity-contract.mjs
       - name: Build production-like publication witness
         run: npm run strangler:build:production-like
       - name: Validate route text and anchors in dist
