@@ -459,6 +459,25 @@ So unlike §D4 and §D8, this is **not** a fixed defect. There is no bug to repo
 
 ---
 
+## D10. Two unmatched Gospel adjacencies — checked, defensive, not defects
+
+The projection audit reports `textualAssertionsWithoutRelations: 2`. Of 116 Gospel textual assertions, 114 crosswalk to a published relation and two do not. Both were chased to the end rather than waved through as a known number.
+
+| Assertion | Pair | Ref | Why no relation exists |
+|---|---|---|---|
+| `luke:luke-3-23-2->luke-3-23-3` | `joseph--mat-1-16` → `heli--luk-3-23` | Лк 3:23 | "Иосиф, сын Илиев" is the crux of the Matthew/Luke harmonisation. The project resolves it through **Mary**, publishing `heli → mary` as `parent/father` with `provenanceClass: editorial-qualified`, `assertion: editorial-harmonization`, `confidence: disputed`, `directScripture: false`, and note *"Илий как отец Марии — предпочитаемая гармонизация проекта. Лк 3:23 прямо этого не утверждает."* Joseph→Heli is therefore deliberately **not** published as a relation. |
+| `luke:luke-3-35-5->luke-3-36-1` | `shelah--gen-10-24` → `cainan--luk-3-36` | Лк 3:35 → 3:36 | §D5: the tree follows the Masoretic text, so Cainan hangs off Arphaxad as a textual witness rather than a chain member. The adjacency is real in Luke and is kept as an assertion, but it does not express descent. |
+
+**Is the number defended, or does it drift silently?** Checked, because "it is 2 today" is not a guard. `genealogy-v2-publishable-audit.mjs:280-285` compares the observed set against an explicit whitelist of exactly these two ids and fails on any difference — adding a third unmatched adjacency reds the pipeline, and removing one reds it too.
+
+**Is the text itself honest?** Yes, and more strictly than I expected. Both assertions carry `familyInference: "none"` and hold no claim field at all — a textual adjacency is recorded as an adjacency and never dressed up as kinship. That is the right default: the reader gets the verse order without an invented relation.
+
+**Verdict: no defect, and nothing to fix.** Recorded because I had left the number unexplained in three previous rounds, and an unexplained number in my own report is exactly the kind of thing I criticise in others. Verified identical on the real #2450 head: 116 assertions, the same two unmatched, the same whitelist.
+
+The one thing worth flagging as fragile is not the data but the whitelist: it pins *ids*, so it is safe against a third silent adjacency but would not notice a future assertion whose text quietly gained a kinship claim, because the audit would still match the id. That is a **HYPOTHESIS about a future change**, not a present defect, and I have not touched the file.
+
+---
+
 ### Final head CI — `f7b8c39`, fully observed, 0 pending
 
 | Workflow | Result |
