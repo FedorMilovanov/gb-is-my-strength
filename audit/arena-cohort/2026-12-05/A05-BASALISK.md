@@ -223,15 +223,22 @@ Other workflows on the same head: Publication Safety, Metadata & IndexNow, Metad
 
 ## E. Remaining work
 
-**Confirmed blocker (by design, now measured not assumed).** #2456 must not merge before #2450. §D2 proves on the real #2450 head `430e5572` that the post-merge state is: 181 relations / 170 parent / 10 spouse / 158 `explicit-field`, generator exit 0, byte-identical projection, and 8/8 contracts green.
+**State at head `edec85f` (5 files, +460/−0, Draft PR #2456):** contract implemented, wired into CI, and observed running.
 
-**Dependencies on other agents.** PR #2450 (`lane/genealogy-marriage-evidence-20261205`) already rewrites `rahab`, `salmon`, `jochebed`, `amram` and adds `levi → jochebed`. I did not duplicate it.
+**Confirmed blocker (by design, measured not assumed).** #2456 must not merge before #2450. §D2 proves on the real #2450 head `430e5572` that the post-merge state is: 181 relations / 170 parent / 10 spouse / 158 `explicit-field`, generator exit 0, byte-identical projection, 8/8 contracts green — with the new workflow step in place. Verified again from the other direction: on unmerged `main` (`3f8f9d9d`) the same wired job fails at exactly one step, naming `rahab--jos-2-1|salmon--rut-4-20`.
+
+**Dependencies on other agents.** PR #2450 (`lane/genealogy-marriage-evidence-20261205`, still open/draft at `430e5572`, `mergeable: true`, main still `3f8f9d9d`) rewrites `rahab`, `salmon`, `jochebed`, `amram` and adds `levi → jochebed`. I did not duplicate or modify it; `data/genealogy/**` is untouched on this branch.
+
+**Remaining work, ordered:**
+1. **Owner action, not mine:** merge #2450, then #2456. I do not merge; acceptance is yours.
+2. **After merge:** confirm the wired step flips to green at the resulting head. Predicted green from §D2; unverified against a post-merge SHA that does not exist yet.
+3. **Optional, cosmetic:** the report header still narrates the original three-file delivery in §B while the final PR is five files; §D/§D2/§D3 are the authoritative evidence sections.
 
 **Missing evidence.**
-- Browser/pixel acceptance of `/rodosloviye/` (no browser in this sandbox: `cdn.playwright.dev` and `playwright.azureedge.net` unreachable, `gospod-bog.ru` → `SSL_ERROR_SYSCALL`). Hand-off scenario recorded in PR #2456 and below.
-- `genealogy-geometry-contract.mjs` — not runnable without `node_modules`; fails identically on untouched `main`.
+- Pixel-level visual acceptance of the corrected panel. Not obtainable here: `cdn.playwright.dev` / `playwright.azureedge.net` unreachable, `gospod-bog.ru` → `SSL_ERROR_SYSCALL`. Partly compensated — CI's `Genealogy full browser release gate` and `Route-specific visual parity contract` both pass on my head (43/43 steps in `Deploy Candidate Contract`), but those gates check the *existing* rendering path, not the specific «Салмон as both `[Супруги]` and `[Сын]`» string, which remains self-verified via SSR of the real `DetailPanel.tsx`.
+- `genealogy-geometry-contract.mjs` — not runnable without `node_modules`; fails identically on untouched `main`, so not a regression.
 
-**Conditions for completion.** (1) #2450 merges; (2) this branch rebased/refreshed on it; (3) generator + all genealogy contracts + new contract green at the resulting head; (4) optional follow-up wires the new contract into `genealogy-v2-publishable-contract.yml`.
+**Conditions for completion.** (1) #2450 merges; (2) this branch refreshed on it if GitHub requires it; (3) generator + all genealogy contracts + the newly wired contract green at the resulting head. Steps (4) *wire the contract into `genealogy-v2-publishable-contract.yml`* is **no longer outstanding** — done in §D3.
 
 ## F. Self-assessment
 
