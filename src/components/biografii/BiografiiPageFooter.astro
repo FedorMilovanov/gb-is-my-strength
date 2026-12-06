@@ -48,6 +48,17 @@ import { assetUrl } from '@/lib/asset-version';
   </span>
 </button>
 
+<style is:global>
+  .h-navbar .h-nav-logo,
+  footer.h-footer a {
+    display: inline-flex;
+    align-items: center;
+    min-height: 28px;
+    padding-block: 4px;
+    margin-block: -4px;
+  }
+</style>
+
 <script defer src={assetUrl('js/site-utils.js')} is:inline></script>
 <script defer src={assetUrl('js/scroll-perf.js')} is:inline></script>
 <script src={assetUrl('js/site.js')} defer is:inline></script>
