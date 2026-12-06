@@ -163,12 +163,52 @@ function runMapStructureChronologyContract() {
     assert(codes.has('sc4c-timeline-outside-stage'), `RED: 164 BCE on stage 0 (332–323 ДО Н.Э.) must fail SC-4c, got ${[...codes].join(', ')}`);
   }
 
+  // RED 12 (Phase 6 / SC-6a): shvatim shipped meta.stats.years = -1 (undated subtitle).
+  {
+    const rel = 'karty/shvatim/route.json';
+    assert.equal(readRoute(rel).meta.stats.years, 31, 'shvatim must declare 1406-1375 = 31 years');
+    for (const bad of [-1, 0, 1.5]) {
+      const r = readRoute(rel);
+      r.meta.stats.years = bad;
+      assert(codesOf(rel, r).has('sc6a-stats-years-nonpositive'), `RED SC-6a: years=${bad} must fail`);
+    }
+    // Subtitle now carries ~1406–1375 so SC-4a & SC-4b actively bind timeline to stats.years:
+    const drift = readRoute(rel);
+    drift.meta.stats.years = 30;
+    assert(codesOf(rel, drift).has('sc4a-stats-years-mismatch'), 'shvatim years drift must now be caught by SC-4a');
+  }
+  // RED 13 (Phase 6 / SC-6b & SC-6c): fabricated/estimated meta.stats.verses on free maps.
+  for (const [rel, preFix] of [
+    ['karty/ishod/route.json', 80],
+    ['karty/early-church/route.json', 350],
+    ['karty/melachim/route.json', 3000],
+    ['karty/pavel/route.json', 200],
+    ['karty/revelation/route.json', 150],
+    ['karty/shvatim/route.json', 400],
+  ]) {
+    const r = readRoute(rel);
+    r.meta.stats.verses = preFix;
+    assert(codesOf(rel, r).has('sc6b-stats-verses-mismatch'), `RED SC-6b ${rel}: pre-fix verses=${preFix} must fail`);
+  }
+  {
+    const rel = 'karty/nachalo/route.json';
+    const r = readRoute(rel);
+    delete r.meta.stats;
+    assert(codesOf(rel, r).has('sc6b-stats-verses-mismatch'), 'RED SC-6b: missing nachalo meta.stats must fail');
+  }
+  {
+    const rel = 'karty/maccabim/route.json';
+    const r = readRoute(rel);
+    r.meta.stats.verses = 150;
+    assert(codesOf(rel, r).has('sc6c-stats-verses-undefined-scope'), 'RED SC-6c: composite-scope maccabim verses=150 must fail');
+  }
+
   // Integration witnesses.
   const validatorSource = fs.readFileSync(path.join(ROOT, 'scripts/validate-map-routes.js'), 'utf8');
   assert(validatorSource.includes("require('./lib/map-structure-chronology.js')"), 'validate-map-routes.js must import map-structure-chronology');
   assert(validatorSource.includes('checkStructureChronologyFiles('), 'validate-map-routes.js must execute checkStructureChronologyFiles');
 
-  console.log(`MAP STRUCTURE CHRONOLOGY CONTRACT: PASS — ${repo.files} routes, locked avraam 0 findings, 11 RED mutation groups killed (SC-1..SC-5)`);
+  console.log(`MAP STRUCTURE CHRONOLOGY CONTRACT: PASS — ${repo.files} routes, locked avraam 0 findings, 13 RED mutation groups killed (SC-1..SC-6)`);
 }
 
 if (require.main === module) {

@@ -39,7 +39,7 @@ function runMapPrimarySourceFactsContract() {
   const repoResult = checkPrimarySourceFiles(routeFiles);
   assert.deepEqual(repoResult.errors, [], `live routes must pass primary-source facts:\n${repoResult.errors.join('\n')}`);
   assert.equal(repoResult.ok, true);
-  assert.equal(repoResult.checks, 24, 'all 24 primary-source rules (4 Phase 2 + 9 Phase 3 + 4 Phase 4 + 7 Phase 5) must execute');
+  assert.equal(repoResult.checks, 30, 'all 30 primary-source rules (4 Phase 2 + 9 Phase 3 + 4 Phase 4 + 7 Phase 5 + 6 Phase 6) must execute');
 
   const melachim = readRoute('karty/melachim/route.json');
   const ishod = readRoute('karty/ishod/route.json');
@@ -406,12 +406,102 @@ function runMapPrimarySourceFactsContract() {
   }
   assert.equal(phase5Red, 7, 'all 7 Phase-5 primary-source rules must be killed by RED fixtures');
 
+  // ===========================================================================
+  // Phase 6 RED regression mutations — restore exact pre-fix text into each of the 6 new rules.
+  // ===========================================================================
+  let phase6Red = 0;
+  {
+    const rel = SV;
+    const r = readRoute(rel);
+    r.places.find((p) => p.id === 'reuben').arch = '<p>Удел Рувима (Нав 13:15–23) — за Иорданом, к югу от Арнона. Есевон, Дивон.</p>';
+    r.places.find((p) => p.id === 'manasseh_e').arch = '<p>Авирам (Абел-Шиттим), Голаны. Земля Манассиии на востоке простиралась до горы Ермон.</p>';
+    r.stages[2].age = '2½ КОЛЕНА · ГАЛААД, ВАСАН, МОАВ';
+    expectCodes(rel, r, [
+      'reuben-south-of-arnon-inversion', 'reuben-north-of-arnon-missing',
+      'manasseh-aviram-abel-shittim-conflation', 'triple-cyrillic-letter-manassiya', 'manasseh-josh1330-towns-missing',
+      'stage3-moab-as-israelite-allotment', 'stage3-mishor-sihon-missing',
+    ], 'shvatim Reuben north of Arnon / Manasseh towns / no Moab allotment');
+    phase6Red++;
+  }
+  {
+    const rel = MC;
+    const r = readRoute(rel);
+    const mas = r.places.find((p) => p.id === 'masada');
+    mas.story = '<p>В 73 г. н.э. стала последним оплотом.</p>';
+    mas.arch = '<p>Иосиф Флавий приписывает её первое укрепление Ионатану Хасмонею (Древности 13.8.4) — первому маккавейскому правителю; позже перестроена Иродом.</p>';
+    mas.he_deep = '<p>В 73 г. н.э. стала последним оплотом.</p>';
+    const sam = r.places.find((p) => p.id === 'samaria_hasm');
+    sam.story = '<p>разрушил Самарию и храм на горе Гаризим (~107 г.).</p>';
+    sam.he_deep = '<p>разрушил Самарию и храм на Гаризиме (~107 г.).</p>';
+    expectCodes(rel, r, [
+      'masada-wrong-josephus-locus', 'masada-jonathan-first-ruler-error', 'masada-war-783-missing', 'masada-jannaeus-debate-missing', 'masada-73-74-date-missing',
+      'hyrcanus-gerizim-samaria-dates-conflated', 'gerizim-110bce-missing', 'samaria-108-107-missing',
+    ], 'maccabim Masada War VII.8.3 / Jannaeus / 73-74 & Hyrcanus dates');
+    phase6Red++;
+  }
+  {
+    const rel = I;
+    const r = readRoute(rel);
+    const pm = r.places.find((p) => p.id === 'plains_moab');
+    pm.he_deep = pm.he_deep.replace('Арава (рифтовая долина к югу от Мёртвого моря до залива Эйлат/Акаба)', 'Арава (пустыня к востоку от Мёртвого моря)');
+    r.places.find((p) => p.id === 'elim').he_deep = '<div class="he-block"><div class="he-etym">От <span class="hw" lang="he">אַיִל</span> — «овен, мощное дерево». 12 источников = 12 колен.</div></div>';
+    r.scientific_variants.kadesh_barnea[1].detail = 'Отождествление Кадеса с Рекем (Петрой) восходит к Иосифу Флавию (Древности IV.4.7; IV.7.1 — погребение Мириами).';
+    expectCodes(rel, r, [
+      'arabah-east-for-south-error', 'arabah-south-bearing-missing',
+      'elim-ram-terebinth-homonym-conflation', 'elim-trees-gloss-missing',
+      'josephus-aaron-miriam-locus-swap', 'josephus-aaron-petra-missing',
+    ], 'ishod Arabah south / Elim trees / Josephus Aaron vs Miriam');
+    phase6Red++;
+  }
+  {
+    const rel = P;
+    const r = readRoute(rel);
+    const ph = r.places.find((p) => p.id === 'philippi');
+    ph.he_deep = ph.he_deep.replace(/Римская колония с ius Italicum:[\s\S]*?Philippensis\)\./, 'Римская колония (с 42 г. до н.э.) с привилегиями.');
+    expectCodes(rel, r, ['philippi-colony-battle-year-conflation', 'philippi-actium-colony-date-missing', 'philippi-42-battle-qualifier'], 'pavel Philippi colony after Actium 31/30 BCE');
+    phase6Red++;
+  }
+  {
+    const rel = 'karty/nachalo/route.json';
+    const r = readRoute(rel);
+    r.places.find((p) => p.id === 'nineveh').arch = '<p>Основана, по Быт 10:11, Нимродом; раскопки Лэйарда.</p>';
+    r.places.find((p) => p.id === 'nineveh').lex.note = '«Из сей земли вышел Ассур и построил Ниневию» (Быт 10:11).';
+    r.places.find((p) => p.id === 'calah').arch = '<p>Телль до сих пор называется Нимруд.</p>';
+    r.places.find((p) => p.id === 'calah').lex.note = 'Город Быт 10:11 носит сегодня имя самого Нимрода — Нимруд: редкий случай, когда народная память принесла библейское имя обратно на телль.';
+    r.places.find((p) => p.id === 'uruk-city').arch = '<p>Слово «Ирак», вероятно, до сих пор носит его имя.</p>';
+    expectCodes(rel, r, [
+      'gen1011-nimrod-unqualified', 'nineveh-botta-1842-missing', 'gen1011-ambiguity-missing',
+      'nimrud-continuity-myth', 'kalhu-ancient-name-missing', 'niebuhr-1760-missing', 'nimrud-2015-isis-missing',
+      'iraq-uruk-etymology-overstated', 'iraq-etymology-hypothesis-marker',
+    ], 'nachalo Gen 10:11 / Kalhu-Nimrud / Iraq etymology');
+    phase6Red++;
+  }
+  {
+    const rel = R;
+    const r = readRoute(rel);
+    const th = r.places.find((p) => p.id === 'thyatira');
+    th.arch = '<p>Лидия, продавщица багряницы из Фиатиры, была первой европейской христианкой (Деян 16:14).</p>';
+    th.he_deep = '<p>Лидия, продавщица багряницы, первая европейская христианка, была из Фиатиры (Деян 16:14).</p>';
+    r.scientific_variants.thyatira[0].detail = 'Лидия была из Фиатиры.';
+    r.places.find((p) => p.id === 'philadelphia').arch = '<p>Город, основанный Атталом II Филадельфом (II в. до н.э.). Жители часто жили вне города.</p>';
+    r.scientific_variants.philadelphia[0].detail = 'Разрушен в 17 г. н.э.';
+    const sd = r.places.find((p) => p.id === 'sardis');
+    sd.he_deep = sd.he_deep.replace('214/213 г. до н.э.', '214 г. до н.э.');
+    expectCodes(rel, r, [
+      'lydia-first-european-overclaim', 'lydia-god-fearer-missing', 'lydia-household-missing',
+      'philadelphia-strabo-missing', 'philadelphia-tacitus-missing',
+      'sardis-214-only-date', 'sardis-214-213-missing',
+    ], 'revelation Lydia / Strabo & Tacitus Philadelphia / Sardis 214-213');
+    phase6Red++;
+  }
+  assert.equal(phase6Red, 6, 'all 6 Phase-6 primary-source rules must be killed by RED fixtures');
+
   // Validator integration witness.
   const validatorSource = fs.readFileSync(path.join(ROOT, 'scripts/validate-map-routes.js'), 'utf8');
   assert(validatorSource.includes("require('./lib/map-primary-source-facts.js')"), 'validate-map-routes.js must import map-primary-source-facts');
   assert(validatorSource.includes('checkPrimarySourceFiles('), 'validate-map-routes.js must execute checkPrimarySourceFiles');
 
-  console.log(`MAP PRIMARY SOURCE FACTS CONTRACT: PASS — ${repoResult.files} routes, ${repoResult.checks} rules, ${7 + phase3Red + phase5Red} RED regression mutations killed (7 Phase 2 + 18 Phase 3 + ${phase3Red - 18} Phase 4 + ${phase5Red} Phase 5), negative-evidence GREEN control clean`);
+  console.log(`MAP PRIMARY SOURCE FACTS CONTRACT: PASS — ${repoResult.files} routes, ${repoResult.checks} rules, ${7 + 18 + 5 + 7 + phase6Red} RED regression mutation groups killed (7 Phase 2 + 18 Phase 3 + 5 Phase 4 + 7 Phase 5 + ${phase6Red} Phase 6), negative-evidence GREEN control clean`);
 }
 
 if (require.main === module) {

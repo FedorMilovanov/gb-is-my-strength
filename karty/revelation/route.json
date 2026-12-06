@@ -8,7 +8,7 @@
     "stats": {
       "places": 7,
       "stages": 1,
-      "verses": 150,
+      "verses": 51,
       "years": 1,
       "photos": 7
     },
@@ -89,10 +89,10 @@
       "bible_extra": "<p class=\"bib-note\"><b>Ортодоксия без любви:</b> Эфесская церковь была доктринально чистой, но эмоционально холодной. Это предупреждение всем церквам, которые ставят правильное учение выше живой любви ко Христу и друг другу.</p>",
       "photos": [
         {
-          "src": "https://upload.wikimedia.org/wikipedia/commons/thumb/9/94/Ephesus_Celsus_Library_Fa%C3%A7ade.jpg/640px-Ephesus_Celsus_Library_Fa%C3%A7ade.jpg",
-          "thumb": "https://upload.wikimedia.org/wikipedia/commons/thumb/9/94/Ephesus_Celsus_Library_Fa%C3%A7ade.jpg/200px-Ephesus_Celsus_Library_Fa%C3%A7ade.jpg",
+          "src": "https://commons.wikimedia.org/wiki/Special:FilePath/Ephesus_Celsus_Library_Fa%C3%A7ade.jpg?width=1280",
+          "thumb": "https://commons.wikimedia.org/wiki/Special:FilePath/Ephesus_Celsus_Library_Fa%C3%A7ade.jpg?width=320",
           "label": "Библиотека Цельса — Эфес",
-          "credit": "Wikimedia Commons",
+          "credit": "Benh Lieu Song · CC BY-SA 3.0 · Wikimedia Commons",
           "type": "arch",
           "alt": "Эфес — библиотека Цельса"
         }
@@ -118,12 +118,12 @@
       "bible_extra": "<p class=\"bib-note\"><b>Церковь без упрёка:</b> Смирна — одна из двух церквей (наряду с Филадельфией), которую Христос ни в чём не упрекнул. Страдающая церковь часто оказывается самой чистой. Богатство в глазах Христа не измеряется банковским счётом.</p>",
       "photos": [
         {
-          "src": "https://upload.wikimedia.org/wikipedia/commons/thumb/0/0f/Smyrna_Agora.jpg/640px-Smyrna_Agora.jpg",
-          "thumb": "https://upload.wikimedia.org/wikipedia/commons/thumb/0/0f/Smyrna_Agora.jpg/200px-Smyrna_Agora.jpg",
-          "label": "Агора Смирны (Измир)",
-          "credit": "Wikimedia Commons",
+          "src": "https://commons.wikimedia.org/wiki/Special:FilePath/Izmir_agora_substructure_6257.jpg?width=1280",
+          "thumb": "https://commons.wikimedia.org/wiki/Special:FilePath/Izmir_agora_substructure_6257.jpg?width=320",
+          "label": "Подземные своды агоры Смирны (Измир)",
+          "credit": "Dosseman · CC BY-SA 4.0 · Wikimedia Commons",
           "type": "arch",
-          "alt": "Агора Смирны"
+          "alt": "Сводчатые подструктуры агоры Смирны в Измире"
         }
       ],
       "he_deep": "<div class=\"he-block\"><div class=\"he-word\"><span class=\"hw\" lang=\"el\">Σμύρνα</span><span class=\"he-tr\">Смирна</span></div><div class=\"he-etym\">От греч. σμύρνα — «мирра» (благовоние). Одна из двух церквей без упрёка (наряду с Филадельфией). «нищету (впрочем ты богат)» (Откр 2:9). Поликарп, по церковному преданию ученик Иоанна, — епископ Смирны, пострадавший мученической смертью ~155/156 г. н.э. (по хронологии Евсевия; предлагали также 160-е гг.). В «Мученичестве Поликарпа» 9:3 его ответ проконсулу передан так: «Восемьдесят шесть лет служу я Ему, и Он ничем не обидел меня; и как могу я хулить Царя моего, спасшего меня?»</div><div class=\"he-refs\">Откр 2:8-11 · Мученичество Поликарпа</div></div>",
@@ -147,10 +147,10 @@
       "bible_extra": "<p class=\"bib-note\"><b>«Престол сатаны»:</b> Скорее всего, великий алтарь Зевса или центр императорского культа: по рескрипту 29 г. до н.э. в Пергаме стоял первый провинциальный храм Ромы и Августа в Асии (Кассий Дион LI.20; Тацит, Анналы IV.37). Церковь жила в эпицентре языческой власти — и устояла при мученичестве Антипы, но допустила компромисс внутри.</p>",
       "photos": [
         {
-          "src": "https://upload.wikimedia.org/wikipedia/commons/thumb/0/0f/Pergamon_Altar.jpg/640px-Pergamon_Altar.jpg",
-          "thumb": "https://upload.wikimedia.org/wikipedia/commons/thumb/0/0f/Pergamon_Altar.jpg/200px-Pergamon_Altar.jpg",
+          "src": "https://commons.wikimedia.org/wiki/Special:FilePath/Pergamon_Altar.jpg?width=1280",
+          "thumb": "https://commons.wikimedia.org/wiki/Special:FilePath/Pergamon_Altar.jpg?width=320",
           "label": "Пергамский алтарь (Пергамский музей, Берлин)",
-          "credit": "Wikimedia Commons",
+          "credit": "Gryffindor · CC BY-SA 3.0 · Wikimedia Commons",
           "type": "arch",
           "alt": "Пергамский алтарь"
         }
@@ -172,19 +172,19 @@
       "side": "r",
       "story": "<p>Фиатира — церковь, которую Христос хвалит за любовь, веру и служение, но упрекает за попустительство «Иезавели» — лжепророчице, вводящей в блуд и идоложертвенное. Христос даёт ей время на покаяние. Побеждающему — власть над народами и утренняя звезда.</p>",
       "bible": "<div class=\"verse\">«Я дал ей время покаяться в любодеянии ее, но она не покаялась».<span>ОТКРОВЕНИЕ 2:21</span></div>",
-      "arch": "<p>Фиатира (Акхисар) — небольшой город, известный гильдиями ремесленников (красильщики, гончары, кузнецы). Лидия, продавщица багряницы из Фиатиры, была первой европейской христианкой (Деян 16:14).</p>",
+      "arch": "<p>Фиатира (Акхисар) — небольшой город, известный гильдиями ремесленников (красильщики, гончары, кузнецы). Лидия, уроженка малоазийской Фиатиры и торговка багряницей, уже была «чтущей Бога» (σεβομένη τὸν θεόν — иудейка или богобоязненная язычница) и стала первым поимённо названным в Деяниях обратившимся человеком в Европе, крестившись в Филиппах вместе со своим домом (Деян 16:14–15).</p>",
       "bible_extra": "<p class=\"bib-note\"><b>Опасность терпимости к греху:</b> Любовь и служение Фиатиры были реальными, но Христос не принимает «хорошие дела» как оправдание терпимости к греху. Святость и любовь неразделимы.</p>",
       "photos": [
         {
-          "src": "https://upload.wikimedia.org/wikipedia/commons/thumb/4/4a/Thyatira_Ruins.jpg/640px-Thyatira_Ruins.jpg",
-          "thumb": "https://upload.wikimedia.org/wikipedia/commons/thumb/4/4a/Thyatira_Ruins.jpg/200px-Thyatira_Ruins.jpg",
+          "src": "https://commons.wikimedia.org/wiki/Special:FilePath/Akhisar_ruins_Tempemezari_2.jpg?width=1280",
+          "thumb": "https://commons.wikimedia.org/wiki/Special:FilePath/Akhisar_ruins_Tempemezari_2.jpg?width=320",
           "label": "Руины Фиатиры (Акхисар)",
-          "credit": "Wikimedia Commons",
+          "credit": "Quintucket · CC BY-SA 4.0 · Wikimedia Commons",
           "type": "arch",
           "alt": "Фиатира"
         }
       ],
-      "he_deep": "<div class=\"he-block\"><div class=\"he-word\"><span class=\"hw\" lang=\"el\">Θυάτειρα</span><span class=\"he-tr\">Тиатира</span></div><div class=\"he-etym\">Город гильдий ремесленников — красильщиков, гончаров, кузнецов. Лидия, продавщица багряницы, первая европейская христианка, была из Фиатиры (Деян 16:14). Упрёк: терпимость к «Иезавели» — лжепророчице, вводящей в компромисс.</div><div class=\"he-refs\">Откр 2:18-29 · Деян 16:14</div></div>",
+      "he_deep": "<div class=\"he-block\"><div class=\"he-word\"><span class=\"hw\" lang=\"el\">Θυάτειρα</span><span class=\"he-tr\">Тиатира</span></div><div class=\"he-etym\">Город гильдий ремесленников — красильщиков, гончаров, кузнецов. Из Фиатиры была родом Лидия, «чтущая Бога» торговка багряницей, — первое поимённое обращение в Европе (Филиппы), крестившаяся со своим домом (Деян 16:14–15). Упрёк: терпимость к «Иезавели» — лжепророчице, вводящей в компромисс.</div><div class=\"he-refs\">Откр 2:18-29 · Деян 16:14</div></div>",
       "placeId": "thyatira"
     },
     {
@@ -205,15 +205,15 @@
       "bible_extra": "<p class=\"bib-note\"><b>Репутация без реальности:</b> Сардис — предупреждение церквам, которые живут прошлыми достижениями. Как город дважды пал из-за спящей стражи, так и церковь может потерять всё, если не бодрствует.</p>",
       "photos": [
         {
-          "src": "https://upload.wikimedia.org/wikipedia/commons/thumb/a/a2/Sardis_Temple_of_Artemis.jpg/640px-Sardis_Temple_of_Artemis.jpg",
-          "thumb": "https://upload.wikimedia.org/wikipedia/commons/thumb/a/a2/Sardis_Temple_of_Artemis.jpg/200px-Sardis_Temple_of_Artemis.jpg",
+          "src": "https://commons.wikimedia.org/wiki/Special:FilePath/Temple_of_Artemis_Sardis_Turkey.jpg?width=1280",
+          "thumb": "https://commons.wikimedia.org/wiki/Special:FilePath/Temple_of_Artemis_Sardis_Turkey.jpg?width=320",
           "label": "Храм Артемиды — Сардис",
-          "credit": "Wikimedia Commons",
+          "credit": "simonjenkins · CC BY-SA 2.0 · Wikimedia Commons",
           "type": "arch",
           "alt": "Храм Артемиды в Сардисе"
         }
       ],
-      "he_deep": "<div class=\"he-block\"><div class=\"he-word\"><span class=\"hw\" lang=\"el\">Σάρδεις</span><span class=\"he-tr\">Сардис</span></div><div class=\"he-etym\">Столица древней Лидии, город царя Креза. Дважды пал из-за невнимательности стражи: Кир Великий (546 г. до н.э.) и Антиох III (214 г. до н.э.). «Ты носишь имя, будто жив, но ты мёртв» — город знал, что значит быть застигнутым врасплох.</div><div class=\"he-refs\">Откр 3:1-6</div></div>",
+      "he_deep": "<div class=\"he-block\"><div class=\"he-word\"><span class=\"hw\" lang=\"el\">Σάρδεις</span><span class=\"he-tr\">Сардис</span></div><div class=\"he-etym\">Столица древней Лидии, город царя Крёза. Дважды пал из-за невнимательности стражи: Кир Великий (547/546 г. до н.э.) и Антиох III (214/213 г. до н.э.). «Ты носишь имя, будто жив, но ты мёртв» — город знал, что значит быть застигнутым врасплох.</div><div class=\"he-refs\">Откр 3:1-6</div></div>",
       "placeId": "sardis",
       "labelAnchor": "ne",
       "leader": {
@@ -235,14 +235,14 @@
       "side": "l",
       "story": "<p>Филадельфия — церковь, не получившая упрёка. «ты не много имеешь силы, и сохранил слово Мое, и не отрекся имени Моего» (Откр 3:8). Христос открывает перед ней дверь, которую никто не может затворить. Обещание: «Сделаю столпом в храме Бога Моего» (Откр 3:12).</p>",
       "bible": "<div class=\"verse\">«…вот, Я отворил перед тобою дверь, и никто не может затворить ее».<span>ОТКРОВЕНИЕ 3:8</span></div>",
-      "arch": "<p>Филадельфия (Алашехир) — город, основанный Атталом II Филадельфом (II в. до н.э.). Расположен в сейсмически активной зоне, часто разрушался землетрясениями. Жители часто жили вне города из-за страха — отсюда обещание «столпа» (устойчивости).</p>",
+      "arch": "<p>Филадельфия (Алашехир) — город, основанный пергамскими Атталидами (при Евмене II, 197–159 до н.э., назван в честь его брата Аттала Филадельфа, либо при самом Аттале II, 159–138 до н.э.). Сильно пострадал в землетрясении 17 г. н.э. (Тацит, Анналы II.47); Страбон (География XIII.4.10; ср. XII.8.18) свидетельствует, что из-за непрекращающихся толчков большинство жителей жили за городом на земле — на этом фоне звучит обещание «столпа» в храме Божием и «не выйдет вон» (Откр 3:12).</p>",
       "bible_extra": "<p class=\"bib-note\"><b>Малая сила — великая верность:</b> Филадельфия не была великой или влиятельной церковью. Но Христос ценит не размер, а верность. «Ты не много имеешь силы» — и этого достаточно, когда дверь открывает Бог.</p>",
       "photos": [
         {
-          "src": "https://upload.wikimedia.org/wikipedia/commons/thumb/5/5e/Philadelphia_Ala%C5%9Fehir_Church.jpg/640px-Philadelphia_Ala%C5%9Fehir_Church.jpg",
-          "thumb": "https://upload.wikimedia.org/wikipedia/commons/thumb/5/5e/Philadelphia_Ala%C5%9Fehir_Church.jpg/200px-Philadelphia_Ala%C5%9Fehir_Church.jpg",
+          "src": "https://commons.wikimedia.org/wiki/Special:FilePath/Alasehir_St_Jean_Church.jpg?width=1280",
+          "thumb": "https://commons.wikimedia.org/wiki/Special:FilePath/Alasehir_St_Jean_Church.jpg?width=320",
           "label": "Церковь Св. Иоанна — Филадельфия (Алашехир)",
-          "credit": "Wikimedia Commons",
+          "credit": "Quintucket · CC BY-SA 4.0 · Wikimedia Commons",
           "type": "arch",
           "alt": "Филадельфия"
         }
@@ -273,10 +273,10 @@
       "bible_extra": "<p class=\"bib-note\"><b>Богатство как духовная опасность:</b> Лаодикия — единственная церковь, о которой Христос не сказал ни одного доброго слова. Она думала, что ни в чём не нуждается — и не замечала, что Христос стоит снаружи. «Се, стою у двери и стучу» — это обращение к церкви, не к неверующим.</p>",
       "photos": [
         {
-          "src": "https://upload.wikimedia.org/wikipedia/commons/thumb/9/9a/Laodicea_on_the_Lycus.jpg/640px-Laodicea_on_the_Lycus.jpg",
-          "thumb": "https://upload.wikimedia.org/wikipedia/commons/thumb/9/9a/Laodicea_on_the_Lycus.jpg/200px-Laodicea_on_the_Lycus.jpg",
+          "src": "https://commons.wikimedia.org/wiki/Special:FilePath/Laodicea_on_the_Lycus%2C_2021.jpg?width=1280",
+          "thumb": "https://commons.wikimedia.org/wiki/Special:FilePath/Laodicea_on_the_Lycus%2C_2021.jpg?width=320",
           "label": "Руины Лаодикии",
-          "credit": "Wikimedia Commons",
+          "credit": "Basak · CC0 1.0 · Wikimedia Commons",
           "type": "arch",
           "alt": "Лаодикия"
         }

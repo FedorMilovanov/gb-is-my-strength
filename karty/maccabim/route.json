@@ -8,7 +8,6 @@
     "stats": {
       "places": 12,
       "stages": 5,
-      "verses": 150,
       "years": 295,
       "photos": 12
     },
@@ -108,10 +107,10 @@
       "bible": "<div class=\"verse\">«И сделаю тебя голою скалою, будешь местом для расстилания сетей».<span>ИЕЗЕКИИЛЬ 26:14</span></div>",
       "photos": [
         {
-          "src": "https://upload.wikimedia.org/wikipedia/commons/thumb/3/37/Tyre_Al_Mina_Excavations_-_The_Roman_City_2.jpg/640px-Tyre_Al_Mina_Excavations_-_The_Roman_City_2.jpg",
-          "thumb": "https://upload.wikimedia.org/wikipedia/commons/thumb/3/37/Tyre_Al_Mina_Excavations_-_The_Roman_City_2.jpg/200px-Tyre_Al_Mina_Excavations_-_The_Roman_City_2.jpg",
+          "src": "https://commons.wikimedia.org/wiki/Special:FilePath/Columns_at_Al_Mina_site%2C_Tyre%2C_Lebanon.jpg?width=1280",
+          "thumb": "https://commons.wikimedia.org/wiki/Special:FilePath/Columns_at_Al_Mina_site%2C_Tyre%2C_Lebanon.jpg?width=320",
           "label": "Тир — римские руины Аль-Мина",
-          "credit": "Wikimedia Commons",
+          "credit": "Vyacheslav Argenberg · CC BY 4.0 · Wikimedia Commons",
           "type": "arch",
           "alt": "Древний Тир"
         }
@@ -137,10 +136,10 @@
       "bible": "<div class=\"verse\">«…и поставит мерзость запустения».<span>ДАНИИЛ 11:31</span></div>",
       "photos": [
         {
-          "src": "https://upload.wikimedia.org/wikipedia/commons/thumb/0/0f/Jerusalem-2013-Temple_Mount-Dome_of_the_Rock_%28SE_exposure%29.jpg/640px-Jerusalem-2013-Temple_Mount-Dome_of_the_Rock_%28SE_exposure%29.jpg",
-          "thumb": "https://upload.wikimedia.org/wikipedia/commons/thumb/0/0f/Jerusalem-2013-Temple_Mount-Dome_of_the_Rock_%28SE_exposure%29.jpg/200px-Jerusalem-2013-Temple_Mount-Dome_of_the_Rock_%28SE_exposure%29.jpg",
+          "src": "https://commons.wikimedia.org/wiki/Special:FilePath/Jerusalem-2013-Aerial-Temple_Mount_03.jpg?width=1280",
+          "thumb": "https://commons.wikimedia.org/wiki/Special:FilePath/Jerusalem-2013-Aerial-Temple_Mount_03.jpg?width=320",
           "label": "Храмовая гора — Иерусалим",
-          "credit": "Wikimedia Commons",
+          "credit": "Godot13 · CC BY-SA 4.0 · Wikimedia Commons",
           "type": "arch",
           "alt": "Храмовая гора"
         }
@@ -172,10 +171,10 @@
       "bible": "<div class=\"verse\">По преданию о 70 (72) толковниках («Послание Аристея»; Филон) греческая Септуагинта стала основной формой Писания эллинистической диаспоры и ранней Церкви: большинство ветхозаветных цитат Нового Завета следует тексту LXX (наряду с чтениями, близкими к протомасоретскому).</div>",
       "photos": [
         {
-          "src": "https://upload.wikimedia.org/wikipedia/commons/thumb/6/6a/Alexandria_12-9-2005_3.JPG/640px-Alexandria_12-9-2005_3.JPG",
-          "thumb": "https://upload.wikimedia.org/wikipedia/commons/thumb/6/6a/Alexandria_12-9-2005_3.JPG/200px-Alexandria_12-9-2005_3.JPG",
+          "src": "https://commons.wikimedia.org/wiki/Special:FilePath/Qaitbay_0005.JPG?width=1280",
+          "thumb": "https://commons.wikimedia.org/wiki/Special:FilePath/Qaitbay_0005.JPG?width=320",
           "label": "Александрия — гавань и крепость Кайтбей",
-          "credit": "Wikimedia Commons",
+          "credit": "Delengar · CC BY-SA 3.0 · Wikimedia Commons",
           "type": "geo",
           "alt": "Александрия"
         }
@@ -201,12 +200,12 @@
       "bible": "<div class=\"verse\">«И возревновал он по законе, как это сделал Финеес с Замврием, сыном Салома. И воскликнул Маттафия в городе громким голосом: всякий, кто ревнует по законе и стоит в завете, да идет вслед за мною!»<span>1МАККАВЕЙСКАЯ 2:26–27</span></div>",
       "photos": [
         {
-          "src": "https://upload.wikimedia.org/wikipedia/commons/thumb/4/4e/Modiin_Illit.jpg/640px-Modiin_Illit.jpg",
-          "thumb": "https://upload.wikimedia.org/wikipedia/commons/thumb/4/4e/Modiin_Illit.jpg/200px-Modiin_Illit.jpg",
-          "label": "Модиин — родина Маккавейского восстания",
-          "credit": "Wikimedia Commons",
+          "src": "https://commons.wikimedia.org/wiki/Special:FilePath/Modiin-Umm-al-Umdan-336.jpg?width=1280",
+          "thumb": "https://commons.wikimedia.org/wiki/Special:FilePath/Modiin-Umm-al-Umdan-336.jpg?width=320",
+          "label": "Модиин — Умм эль-Умдан (синагога хасмонейского времени)",
+          "credit": "Bukvoed · CC BY 3.0 · Wikimedia Commons",
           "type": "geo",
-          "alt": "Модиин"
+          "alt": "Раскопки Умм эль-Умдан в Модиине"
         }
       ],
       "he_deep": "<div class=\"he-block\"><div class=\"he-word\"><span class=\"hw\" lang=\"he\">מוֹדִיעִין · מַכַּבִּי</span><span class=\"he-tr\">Модиин · Маккаби</span></div><div class=\"he-etym\"><b>Модиин</b> — этимология неясна. <b>Маккавей</b> (<span class=\"hw\" lang=\"he\">מַכַּבִּי</span>) — возможно от арам. <em>maqqaba</em> («молот») или акроним <span class=\"hw\" lang=\"he\">מִי כָמֹכָה בָּאֵלִים יְהוָה</span> («Кто, как Ты, Господи, между богами?» — Исх 15:11).</div></div>",
@@ -236,10 +235,10 @@
       "bible": "<div class=\"verse\">«…и возвратится, и озлобится на святый завет… и опять войдет в соглашение с отступниками от святаго завета».<span>ДАНИИЛ 11:30</span></div>",
       "photos": [
         {
-          "src": "https://upload.wikimedia.org/wikipedia/commons/thumb/1/1e/Hatay_Archaeology_Museum_Antioch_mosaic.jpg/640px-Hatay_Archaeology_Museum_Antioch_mosaic.jpg",
-          "thumb": "https://upload.wikimedia.org/wikipedia/commons/thumb/1/1e/Hatay_Archaeology_Museum_Antioch_mosaic.jpg/200px-Hatay_Archaeology_Museum_Antioch_mosaic.jpg",
+          "src": "https://commons.wikimedia.org/wiki/Special:FilePath/Antakya_Archaeological_Museum_Four_seasons_mosaic_All_or_large_view_in_2008_03.jpg?width=1280",
+          "thumb": "https://commons.wikimedia.org/wiki/Special:FilePath/Antakya_Archaeological_Museum_Four_seasons_mosaic_All_or_large_view_in_2008_03.jpg?width=320",
           "label": "Мозаика Антиохии Сирийской",
-          "credit": "Wikimedia Commons",
+          "credit": "Dosseman · CC BY-SA 4.0 · Wikimedia Commons",
           "type": "arch",
           "alt": "Антиохийская мозаика"
         }
@@ -266,12 +265,12 @@
       "bible_extra": "<p class=\"bib-note\"><b>Беф-Орон — место, где Бог сражается за Свой народ:</b> Этот перевал был местом не одной победы. Здесь Иисус Навин разбил аморреев (Нав 10:10-11). Здесь Иуда Маккавей разбил Сирона (1Макк 3:13–24). Один и тот же Бог, одна и та же география, та же верность.</p>",
       "photos": [
         {
-          "src": "https://upload.wikimedia.org/wikipedia/commons/thumb/5/5e/Beit_Horon.jpg/640px-Beit_Horon.jpg",
-          "thumb": "https://upload.wikimedia.org/wikipedia/commons/thumb/5/5e/Beit_Horon.jpg/200px-Beit_Horon.jpg",
-          "label": "Беф-Орон — вид на перевал",
-          "credit": "Wikimedia Commons",
+          "src": "https://commons.wikimedia.org/wiki/Special:FilePath/Beit_Horon.jpg?width=1280",
+          "thumb": "https://commons.wikimedia.org/wiki/Special:FilePath/Beit_Horon.jpg?width=320",
+          "label": "Бейт-Хорон — у древнего перевала Беф-Орон",
+          "credit": "Michali (Hebrew Wikipedia) · CC BY-SA 2.5 · Wikimedia Commons",
           "type": "geo",
-          "alt": "Беф-Орон"
+          "alt": "Бейт-Хорон у древнего перевала Беф-Орон"
         }
       ],
       "he_deep": "<div class=\"he-block\"><div class=\"he-word\"><span class=\"hw\" lang=\"he\">בֵּית חוֹרוֹן</span><span class=\"he-tr\">Бейт Хорон</span></div><div class=\"he-etym\">«Дом пещеры/ямы». Стратегический перевал, ведущий от Шфелы к Иерусалиму. Иисус Навин разбил здесь аморреев (Нав 10:10). Спустя более чем тысячу лет здесь Иуда Маккавей разбил Сирона (1Макк 3:13–24). Одна география, один Бог, та же верность.</div><div class=\"he-refs\">Нав 10:10-11 · 1Макк 3:16-24</div></div>",
@@ -300,10 +299,10 @@
       "bible": "<div class=\"verse\">«И возвратился Иуда и войско его от преследования их и сказал народу: не бросайтесь на добычу, ибо война еще предстоит нам»<span>1МАККАВЕЙСКАЯ 4:16–17</span></div>",
       "photos": [
         {
-          "src": "https://upload.wikimedia.org/wikipedia/commons/thumb/8/8f/Emmaus_Nicopolis_basilica.jpg/640px-Emmaus_Nicopolis_basilica.jpg",
-          "thumb": "https://upload.wikimedia.org/wikipedia/commons/thumb/8/8f/Emmaus_Nicopolis_basilica.jpg/200px-Emmaus_Nicopolis_basilica.jpg",
+          "src": "https://commons.wikimedia.org/wiki/Special:FilePath/Emmaus_Nicopolis_basilica.JPG?width=1280",
+          "thumb": "https://commons.wikimedia.org/wiki/Special:FilePath/Emmaus_Nicopolis_basilica.JPG?width=320",
           "label": "Еммаус Никополь — базилика",
-          "credit": "Wikimedia Commons",
+          "credit": "Emmaus · CC BY-SA 3.0 · Wikimedia Commons",
           "type": "arch",
           "alt": "Еммаус"
         }
@@ -334,12 +333,12 @@
       "story": "<p>Беф-Цур — стратегическая крепость на южной границе Иудеи, которую Иуда Маккавей укрепил для защиты от идумеев. Здесь произошло несколько сражений с селевкидскими войсками Лисия.</p>",
       "photos": [
         {
-          "src": "https://upload.wikimedia.org/wikipedia/commons/thumb/9/96/Hebron_Hills.jpg/640px-Hebron_Hills.jpg",
-          "thumb": "https://upload.wikimedia.org/wikipedia/commons/thumb/9/96/Hebron_Hills.jpg/200px-Hebron_Hills.jpg",
-          "label": "Хевронское нагорье — регион Беф-Цур",
-          "credit": "Wikimedia Commons",
+          "src": "https://commons.wikimedia.org/wiki/Special:FilePath/Judaean_Mountains_%28997008136926205171%29.jpg?width=1280",
+          "thumb": "https://commons.wikimedia.org/wiki/Special:FilePath/Judaean_Mountains_%28997008136926205171%29.jpg?width=320",
+          "label": "Иудейское нагорье — горный регион Беф-Цура",
+          "credit": "Benno Rothenberg (Meitar Collection, NLI) · CC BY 4.0 · Wikimedia Commons",
           "type": "geo",
-          "alt": "Хевронское нагорье"
+          "alt": "Иудейское нагорье (фото Б. Ротенберга)"
         }
       ],
       "bible_extra": "<p class=\"bib-note\"><b>Крепость на границе:</b> Беф-Цур защищал южную границу Иудеи от идумеев и перекрывал дорогу Иерусалим–Хеврон (1Макк 4:29,61; 6:7,31,50). Сам Иуда Маккавей происходил из священнического колена Левия (1Макк 2:1); спустя примерно полтора столетия в нескольких километрах южнее, в Вифлееме, родится Иисус — из колена Иуды и рода Давидова (Мф 1:1–16; 2:1–6; Лк 3:23–38).</p>",
@@ -363,10 +362,10 @@
       "story": "<p>Беф-Сан (эллинистический Скифополь) — город, где филистимляне повесили тело Саула на стене. В эллинистический период стал одним из городов Декаполиса. Упоминается в Маккавейских войнах как укреплённый пункт.</p>",
       "photos": [
         {
-          "src": "https://upload.wikimedia.org/wikipedia/commons/thumb/5/5a/Beit_Shean_roman_theatre.jpg/640px-Beit_Shean_roman_theatre.jpg",
-          "thumb": "https://upload.wikimedia.org/wikipedia/commons/thumb/5/5a/Beit_Shean_roman_theatre.jpg/200px-Beit_Shean_roman_theatre.jpg",
+          "src": "https://commons.wikimedia.org/wiki/Special:FilePath/Ancient_Roman_Theatre_in_Beit_She%27an-4.jpg?width=1280",
+          "thumb": "https://commons.wikimedia.org/wiki/Special:FilePath/Ancient_Roman_Theatre_in_Beit_She%27an-4.jpg?width=320",
           "label": "Беф-Сан (Скифополь) — римский театр",
-          "credit": "Wikimedia Commons",
+          "credit": "Yair-haklai · CC BY-SA 4.0 · Wikimedia Commons",
           "type": "arch",
           "alt": "Беф-Сан"
         }
@@ -388,19 +387,19 @@
       "id2": "Самария",
       "ep1": "Иосиф Флавий, Иудейские древности 13.10",
       "side": "l",
-      "story": "<p>Иоанн Гиркан I (134–104 до н.э.), внук Маттафии, расширил Хасмонейское царство и разрушил Самарию и храм на горе Гаризим (~107 г.). Это углубило раскол между иудеями и самарянами, сохранившийся до новозаветных времён.</p>",
+      "story": "<p>Иоанн Гиркан I (134–104 до н.э.), внук Маттафии, расширил Хасмонейское царство и разрушил храм на горе Гаризим (~111–110 г. до н.э. — по монетным находкам И. Магена; Иосиф Флавий в Др. XIII.9.1 относит поход к ~129/128 г.), а затем после годичной осады срыл город Самарию (~108/107 г. до н.э., Др. XIII.10.2–3; Война I.2.7). Это углубило раскол между иудеями и самарянами, сохранившийся до новозаветных времён.</p>",
       "photos": [
         {
-          "src": "https://upload.wikimedia.org/wikipedia/commons/thumb/c/cf/Sebastia-313.jpg/640px-Sebastia-313.jpg",
-          "thumb": "https://upload.wikimedia.org/wikipedia/commons/thumb/c/cf/Sebastia-313.jpg/200px-Sebastia-313.jpg",
+          "src": "https://commons.wikimedia.org/wiki/Special:FilePath/Drone_Aerial_View_of_the_Acropolis_and_Palace_Site_of_King_Omri_in_Samaria_Sebastia.jpg?width=1280",
+          "thumb": "https://commons.wikimedia.org/wiki/Special:FilePath/Drone_Aerial_View_of_the_Acropolis_and_Palace_Site_of_King_Omri_in_Samaria_Sebastia.jpg?width=320",
           "label": "Руины Самарии",
-          "credit": "Wikimedia Commons",
+          "credit": "Prof. Yong Woo Park · CC BY 4.0 · Wikimedia Commons",
           "type": "arch",
           "alt": "Самария"
         }
       ],
       "bible_extra": "<p class=\"bib-note\"><b>Корень вражды:</b> Разрушение Самарии и храма на Гаризиме Иоанном Гирканом (107 г. до н.э.) углубило раскол между иудеями и самарянами. Через 140 лет Иисус будет говорить с самарянкой у колодца Иакова (Ин 4) — исцеляя рану, нанесённую за полтора века до Него.</p>",
-      "he_deep": "<div class=\"he-block\"><div class=\"he-word\"><span class=\"hw\" lang=\"he\">שֹׁמְרוֹן · יוֹחָנָן הוֹרְקָנוֹס</span><span class=\"he-tr\">Шомрон · Йоханан Хорканос</span></div><div class=\"he-etym\">Иоанн Гиркан I (134–104 до н.э.), внук Маттафии, расширил Хасмонейское царство и разрушил Самарию и храм на Гаризиме (~107 г.). Это углубило раскол с самарянами, сохранившийся до новозаветных времён (Ин 4:9).</div><div class=\"he-refs\">Иосиф Флавий, Древности 13.9-10 · Ин 4:9</div></div>",
+      "he_deep": "<div class=\"he-block\"><div class=\"he-word\"><span class=\"hw\" lang=\"he\">שֹׁמְרוֹן · יוֹחָנָן הוֹרְקָנוֹס</span><span class=\"he-tr\">Шомрон · Йоханан Хорканос</span></div><div class=\"he-etym\">Иоанн Гиркан I (134–104 до н.э.), внук Маттафии, расширил Хасмонейское царство и разрушил храм на Гаризиме (~111–110 г. до н.э. по нумизматике; ~129/128 г. у Иосифа), а затем город Самарию (~108/107 г. до н.э.). Это углубило раскол с самарянами, сохранившийся до новозаветных времён (Ин 4:9).</div><div class=\"he-refs\">Иосиф Флавий, Древности 13.9-10 · Ин 4:9</div></div>",
       "arch": "<p>Самария (Шомрон) — столица Северного царства, перестроенная при Селевкидах и позже переименованная Иродом Великим в Себасту. Раскопки Гарварда (1908–1910) и последующие открыли дворцы, фортификации и римский храм Августа. Хронологически маккавейские события — до иродовой перестройки.</p>",
       "placeId": "samaria"
     },
@@ -420,10 +419,10 @@
       "bible": "<div class=\"verse\">«…тотчас встретил Его вышедший из гробов человек, одержимый нечистым духом».<span>МАРКА 5:2</span></div>",
       "photos": [
         {
-          "src": "https://upload.wikimedia.org/wikipedia/commons/thumb/8/89/Jerash_Forum.jpg/640px-Jerash_Forum.jpg",
-          "thumb": "https://upload.wikimedia.org/wikipedia/commons/thumb/8/89/Jerash_Forum.jpg/200px-Jerash_Forum.jpg",
+          "src": "https://commons.wikimedia.org/wiki/Special:FilePath/Jerash_-_Oval_Forum_02.jpg?width=1280",
+          "thumb": "https://commons.wikimedia.org/wiki/Special:FilePath/Jerash_-_Oval_Forum_02.jpg?width=320",
           "label": "Джераш (Гераса) — форум",
-          "credit": "Wikimedia Commons",
+          "credit": "Bernard Gagnon · CC BY-SA 3.0 · Wikimedia Commons",
           "type": "arch",
           "alt": "Гераса — форум"
         }
@@ -445,20 +444,20 @@
       "id2": "Иудейская пустыня",
       "ep1": "Иосиф Флавий, Иудейская война",
       "side": "b",
-      "story": "<p>Масада — крепость на вершине скалы над Мёртвым морем, построенная Хасмонеями. Позже Ирод Великий превратил её в роскошный дворец-убежище. В 73 г. н.э., уже после разрушения Храма, стала последним оплотом еврейских повстанцев.</p>",
+      "story": "<p>Масада — крепость на вершине скалы над Мёртвым морем, построенная Хасмонеями. Позже Ирод Великий превратил её в роскошный дворец-убежище. В 73/74 г. н.э., уже после разрушения Храма, стала последним оплотом еврейских повстанцев.</p>",
       "photos": [
         {
-          "src": "https://upload.wikimedia.org/wikipedia/commons/thumb/0/0e/Masada_Sunset.jpg/640px-Masada_Sunset.jpg",
-          "thumb": "https://upload.wikimedia.org/wikipedia/commons/thumb/0/0e/Masada_Sunset.jpg/200px-Masada_Sunset.jpg",
+          "src": "https://commons.wikimedia.org/wiki/Special:FilePath/Israel-2013-Aerial_21-Masada.jpg?width=1280",
+          "thumb": "https://commons.wikimedia.org/wiki/Special:FilePath/Israel-2013-Aerial_21-Masada.jpg?width=320",
           "label": "Масада — крепость на закате",
-          "credit": "Wikimedia Commons",
+          "credit": "Godot13 · CC BY-SA 4.0 · Wikimedia Commons",
           "type": "arch",
           "alt": "Масада"
         }
       ],
-      "he_deep": "<div class=\"he-block\"><div class=\"he-word\"><span class=\"hw\" lang=\"he\">מְצָדָה</span><span class=\"he-tr\">Мецада</span></div><div class=\"he-etym\">«Крепость» — на вершине скалы над Мёртвым морем (450 м). Построена Хасмонеями, расширена Иродом Великим. В 73 г. н.э. стала последним оплотом еврейских повстанцев. 960 человек предпочли смерть рабству. Символ сопротивления и трагедии.</div><div class=\"he-refs\">Иосиф Флавий, Иуд. война 7.8-9</div></div>",
+      "he_deep": "<div class=\"he-block\"><div class=\"he-word\"><span class=\"hw\" lang=\"he\">מְצָדָה</span><span class=\"he-tr\">Мецада</span></div><div class=\"he-etym\">«Крепость» — на вершине скалы над Мёртвым морем (450 м). Построена Хасмонеями, расширена Иродом Великим. В 73/74 г. н.э. (осада Флавия Сильвы) стала последним оплотом еврейских повстанцев. 960 человек предпочли смерть рабству. Символ сопротивления и трагедии.</div><div class=\"he-refs\">Иосиф Флавий, Иуд. война 7.8-9</div></div>",
       "bible_extra": "<p class=\"bib-note\"><b>Масада — символ сопротивления и трагедии:</b> Крепость на вершине скалы (450 м над Мёртвым морем). Построена Хасмонеями, расширена Иродом. В 73 г. н.э. 960 еврейских повстанцев предпочли смерть римскому рабству. Их история, записанная Иосифом Флавием, стала символом: «Масада больше не падёт».</p>",
-      "arch": "<p>Масада — крепость на вершине плато над Мёртвым морем. Иосиф Флавий приписывает её первое укрепление Ионатану Хасмонею (Древности 13.8.4) — первому маккавейскому правителю; позже перестроена Иродом. Раскопки Игаэля Ядина (1963–1965) открыли дворцы, синагогу и систему водосбора.</p>",
+      "arch": "<p>Масада — крепость на вершине плато над Мёртвым морем. Иосиф Флавий приписывает её первое укрепление «первосвященнику Ионафану» (Иудейская война VII.8.3, § 285): под ним понимают либо Александра Янная (103–76 до н.э., чьи монеты найдены на вершине; Э. Нецер, И. Ядин), либо Ионафана Маккавея (160–142 до н.э.; первым же вождём восстания после Маттафии был Иуда Маккавей, 166–160 до н.э.); в 30–20-х гг. до н.э. перестроена Иродом Великим. Раскопки Игаэля Ядина (1963–1965) открыли дворцы, синагогу и систему водосбора.</p>",
       "placeId": "masada"
     }
   ],

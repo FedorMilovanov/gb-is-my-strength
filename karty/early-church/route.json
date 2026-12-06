@@ -8,7 +8,7 @@
     "stats": {
       "places": 11,
       "stages": 4,
-      "verses": 350,
+      "verses": 439,
       "years": 14,
       "photos": 11
     },
@@ -95,10 +95,10 @@
       "bible": "<div class=\"verse\">«И внезапно сделался шум с неба… И явились им разделяющиеся языки, как бы огненные, и почили по одному на каждом из них».<span>ДЕЯНИЯ 2:2-3</span></div>",
       "photos": [
         {
-          "src": "https://upload.wikimedia.org/wikipedia/commons/thumb/d/d2/Last_Supper_Room_Mount_Zion.jpg/640px-Last_Supper_Room_Mount_Zion.jpg",
-          "thumb": "https://upload.wikimedia.org/wikipedia/commons/thumb/d/d2/Last_Supper_Room_Mount_Zion.jpg/200px-Last_Supper_Room_Mount_Zion.jpg",
+          "src": "https://commons.wikimedia.org/wiki/Special:FilePath/Abendmahlssahl_Cenacle_%28Jerusalem%29_%2808%29.jpg?width=1280",
+          "thumb": "https://commons.wikimedia.org/wiki/Special:FilePath/Abendmahlssahl_Cenacle_%28Jerusalem%29_%2808%29.jpg?width=320",
           "label": "Горница — гора Сион",
-          "credit": "Wikimedia Commons",
+          "credit": "Chris06 · CC BY-SA 4.0 · Wikimedia Commons",
           "type": "arch",
           "alt": "Горница — место Пятидесятницы"
         }
@@ -127,10 +127,10 @@
       "bible_extra": "<p class=\"bib-note\"><b>«Серебра и золота нет у меня»:</b> У Петра и Иоанна не было денег, но было то, что ценнее — власть воскресшего Христа. Это исцеление привело к аресту апостолов и первой проповеди перед Синедрионом, где Пётр провозгласил: «Нет другого имени под небом» (Деян 4:12).</p>",
       "photos": [
         {
-          "src": "https://upload.wikimedia.org/wikipedia/commons/thumb/7/72/Southern_Steps_of_the_Temple_Mount.jpg/640px-Southern_Steps_of_the_Temple_Mount.jpg",
-          "thumb": "https://upload.wikimedia.org/wikipedia/commons/thumb/7/72/Southern_Steps_of_the_Temple_Mount.jpg/200px-Southern_Steps_of_the_Temple_Mount.jpg",
+          "src": "https://commons.wikimedia.org/wiki/Special:FilePath/TempleStepsMay2009.JPG?width=1280",
+          "thumb": "https://commons.wikimedia.org/wiki/Special:FilePath/TempleStepsMay2009.JPG?width=320",
           "label": "Южные ступени Храмовой горы",
-          "credit": "Wikimedia Commons",
+          "credit": "Wilson44691 · Public domain · Wikimedia Commons",
           "type": "arch",
           "alt": "Южные ступени Храма"
         }
@@ -160,10 +160,10 @@
       "bible_extra": "<p class=\"bib-note\"><b>Притвор Соломонов — место собрания первой церкви:</b> Здесь Иисус ходил зимой (Ин 10:23). Здесь Пётр проповедовал после исцеления хромого (Деян 3:11). Здесь ежедневно собирались верующие (Деян 5:12). Удивительно: Церковь родилась не в подполье, а в самом публичном месте Иерусалима.</p>",
       "photos": [
         {
-          "src": "https://upload.wikimedia.org/wikipedia/commons/thumb/f/f1/Western_Wall_at_night.jpg/640px-Western_Wall_at_night.jpg",
-          "thumb": "https://upload.wikimedia.org/wikipedia/commons/thumb/f/f1/Western_Wall_at_night.jpg/200px-Western_Wall_at_night.jpg",
-          "label": "Стена Плача — Храмовая гора",
-          "credit": "Wikimedia Commons",
+          "src": "https://commons.wikimedia.org/wiki/Special:FilePath/Western_wall_and_its_square%2C_jerusalem.jpg?width=1280",
+          "thumb": "https://commons.wikimedia.org/wiki/Special:FilePath/Western_wall_and_its_square%2C_jerusalem.jpg?width=320",
+          "label": "Стена Плача — западная стена Храмовой горы",
+          "credit": "Someone35 · CC BY-SA 3.0 · Wikimedia Commons",
           "type": "arch",
           "alt": "Храмовая гора"
         }
@@ -193,12 +193,12 @@
       "bible": "<div class=\"verse\">«И, начав от сего Писания, благовествовал ему об Иисусе».<span>ДЕЯНИЯ 8:35</span></div>",
       "photos": [
         {
-          "src": "https://upload.wikimedia.org/wikipedia/commons/thumb/4/4e/Gaza_Strip_map.png/640px-Gaza_Strip_map.png",
-          "thumb": "https://upload.wikimedia.org/wikipedia/commons/thumb/4/4e/Gaza_Strip_map.png/200px-Gaza_Strip_map.png",
-          "label": "Дорога в Газу — регион",
-          "credit": "Wikimedia Commons",
+          "src": "https://commons.wikimedia.org/wiki/Special:FilePath/Jaffa_to_Jerusalem._Valley_of_Ajalon_LOC_matpc.00843.jpg?width=1280",
+          "thumb": "https://commons.wikimedia.org/wiki/Special:FilePath/Jaffa_to_Jerusalem._Valley_of_Ajalon_LOC_matpc.00843.jpg?width=320",
+          "label": "Долина Аялон — путь от Иерусалима к Шфеле и Газе",
+          "credit": "G. Eric & Edith Matson / Library of Congress · Public domain · Wikimedia Commons",
           "type": "geo",
-          "alt": "Дорога в Газу"
+          "alt": "Долина Аялон на пути от Иерусалима к побережью (фото Матсона)"
         }
       ],
       "bible_extra": "<p class=\"bib-note\"><b>Первое обращение африканца:</b> Эфиопский евнух читал Исайю 53 — главу о страдающем Рабе. Филипп «начав от сего Писания, благовествовал ему об Иисусе» (Деян 8:35). Евангелие выходит за пределы Израиля — в Эфиопию, в Африку. Исайя 56:3-5 обещал евнухам место в доме Божьем — и вот оно исполнилось.</p>",
@@ -223,10 +223,10 @@
       "bible": "<div class=\"verse\">«Но Пётр сказал ему: серебро твоё да будет в погибель с тобою».<span>ДЕЯНИЯ 8:20</span></div>",
       "photos": [
         {
-          "src": "https://upload.wikimedia.org/wikipedia/commons/thumb/c/cf/Sebastia-313.jpg/640px-Sebastia-313.jpg",
-          "thumb": "https://upload.wikimedia.org/wikipedia/commons/thumb/c/cf/Sebastia-313.jpg/200px-Sebastia-313.jpg",
+          "src": "https://commons.wikimedia.org/wiki/Special:FilePath/Drone_Aerial_View_of_the_Acropolis_and_Palace_Site_of_King_Omri_in_Samaria_Sebastia.jpg?width=1280",
+          "thumb": "https://commons.wikimedia.org/wiki/Special:FilePath/Drone_Aerial_View_of_the_Acropolis_and_Palace_Site_of_King_Omri_in_Samaria_Sebastia.jpg?width=320",
           "label": "Руины Самарии (Себастия)",
-          "credit": "Wikimedia Commons",
+          "credit": "Prof. Yong Woo Park · CC BY 4.0 · Wikimedia Commons",
           "type": "arch",
           "alt": "Самария"
         }
@@ -252,12 +252,12 @@
       "bible": "<div class=\"verse\">«И видели его все, живущие в Лидде и в Сароне, которые и обратились к Господу».<span>ДЕЯНИЯ 9:35</span></div>",
       "photos": [
         {
-          "src": "https://upload.wikimedia.org/wikipedia/commons/thumb/1/1b/Lod_street.jpg/640px-Lod_street.jpg",
-          "thumb": "https://upload.wikimedia.org/wikipedia/commons/thumb/1/1b/Lod_street.jpg/200px-Lod_street.jpg",
-          "label": "Лод (Лидда) — современный вид",
-          "credit": "Wikimedia Commons",
+          "src": "https://commons.wikimedia.org/wiki/Special:FilePath/Mosque_of_Al-Khadr%2C_Lod.jpg?width=1280",
+          "thumb": "https://commons.wikimedia.org/wiki/Special:FilePath/Mosque_of_Al-Khadr%2C_Lod.jpg?width=320",
+          "label": "Лидда (Лод) — комплекс св. Георгия и аль-Хадра",
+          "credit": "Dan Palraz · CC BY-SA 4.0 · Wikimedia Commons",
           "type": "geo",
-          "alt": "Лод — древняя Лидда"
+          "alt": "Комплекс св. Георгия в Лидде (Лод)"
         }
       ],
       "bible_extra": "<p class=\"bib-note\"><b>«Эней! исцеляет тебя Иисус Христос» (Деян 9:34):</b> Пётр не говорит «я исцеляю тебя» или «Бог исцеляет». Он называет имя Иисуса. Все чудеса в Деяниях совершаются во имя Христа — продолжение Его служения через апостолов.</p>",
@@ -281,10 +281,10 @@
       "bible": "<div class=\"verse\">«Тогда в другой раз был глас к нему: что Бог очистил, того ты не почитай нечистым».<span>ДЕЯНИЯ 10:15</span></div>",
       "photos": [
         {
-          "src": "https://upload.wikimedia.org/wikipedia/commons/thumb/1/17/Jaffa_Old_City_panoramic.jpg/640px-Jaffa_Old_City_panoramic.jpg",
-          "thumb": "https://upload.wikimedia.org/wikipedia/commons/thumb/1/17/Jaffa_Old_City_panoramic.jpg/200px-Jaffa_Old_City_panoramic.jpg",
+          "src": "https://commons.wikimedia.org/wiki/Special:FilePath/Jaffa-old-city-mosque-Al-Bahr-Mosque.jpg?width=1280",
+          "thumb": "https://commons.wikimedia.org/wiki/Special:FilePath/Jaffa-old-city-mosque-Al-Bahr-Mosque.jpg?width=320",
           "label": "Яффо (Иоппия) — старый город",
-          "credit": "Wikimedia Commons",
+          "credit": "Rakoon · CC0 1.0 · Wikimedia Commons",
           "type": "geo",
           "alt": "Яффо"
         }
@@ -311,10 +311,10 @@
       "arch": "<p>Кесария Приморская построена Иродом Великим (22–10 гг. до н.э.). Раскопан порт, театр, дворец прокуратора (здесь Павел провёл 2 года в узах). Надпись Пилата найдена в театре: «Tiberieum… Pontius Pilatus… Praefectus Iudaeae».</p>",
       "photos": [
         {
-          "src": "https://upload.wikimedia.org/wikipedia/commons/thumb/c/c1/Caesarea_Maritima_aqueduct.jpg/640px-Caesarea_Maritima_aqueduct.jpg",
-          "thumb": "https://upload.wikimedia.org/wikipedia/commons/thumb/c/c1/Caesarea_Maritima_aqueduct.jpg/200px-Caesarea_Maritima_aqueduct.jpg",
+          "src": "https://commons.wikimedia.org/wiki/Special:FilePath/Caesarea_Maritima_aqueduct.jpg?width=1280",
+          "thumb": "https://commons.wikimedia.org/wiki/Special:FilePath/Caesarea_Maritima_aqueduct.jpg?width=320",
           "label": "Акведук Кесарии Приморской",
-          "credit": "Wikimedia Commons",
+          "credit": "Mark87 · Public domain · Wikimedia Commons",
           "type": "arch",
           "alt": "Кесария Приморская"
         }
@@ -340,10 +340,10 @@
       "arch": "<p>Прямая улица (Via Recta, греч. ῥύμη εὐθεῖα — Деян 9:11) Дамаска существует до сих пор: Шариа аль-Мустаким / сук Мидхат-паши от Баб Шарки к Баб аль-Джабия (не Баб Тума). Традиционный дом Анании — подземная часовня в старом городе. Дамаск — один из древнейших непрерывно населённых городов мира.</p>",
       "photos": [
         {
-          "src": "https://upload.wikimedia.org/wikipedia/commons/thumb/a/a8/Umayyad_Mosque_%28night%29.jpg/640px-Umayyad_Mosque_%28night%29.jpg",
-          "thumb": "https://upload.wikimedia.org/wikipedia/commons/thumb/a/a8/Umayyad_Mosque_%28night%29.jpg/200px-Umayyad_Mosque_%28night%29.jpg",
+          "src": "https://commons.wikimedia.org/wiki/Special:FilePath/Umayyad_Mosque%2C_Damascus.jpg?width=1280",
+          "thumb": "https://commons.wikimedia.org/wiki/Special:FilePath/Umayyad_Mosque%2C_Damascus.jpg?width=320",
           "label": "Мечеть Омейядов — Дамаск",
-          "credit": "Wikimedia Commons",
+          "credit": "Bernard Gagnon · CC BY-SA 3.0 · Wikimedia Commons",
           "type": "arch",
           "alt": "Дамаск"
         }
@@ -368,10 +368,10 @@
       "bible": "<div class=\"verse\">«Потом Варнава пошёл в Тарс искать Савла и, найдя его, привёл в Антиохию».<span>ДЕЯНИЯ 11:25-26</span></div>",
       "photos": [
         {
-          "src": "https://upload.wikimedia.org/wikipedia/commons/thumb/5/5f/Tarsus_St_Paul_church.jpg/640px-Tarsus_St_Paul_church.jpg",
-          "thumb": "https://upload.wikimedia.org/wikipedia/commons/thumb/5/5f/Tarsus_St_Paul_church.jpg/200px-Tarsus_St_Paul_church.jpg",
+          "src": "https://commons.wikimedia.org/wiki/Special:FilePath/Saint_Paul%27s_Church%2C_Tarsus_01.jpg?width=1280",
+          "thumb": "https://commons.wikimedia.org/wiki/Special:FilePath/Saint_Paul%27s_Church%2C_Tarsus_01.jpg?width=320",
           "label": "Церковь Св. Павла — Тарс",
-          "credit": "Wikimedia Commons",
+          "credit": "Jordi Gili · CC BY-SA 4.0 · Wikimedia Commons",
           "type": "arch",
           "alt": "Церковь Св. Павла в Тарсе"
         }
@@ -397,10 +397,10 @@
       "bible": "<div class=\"verse\">«…И ученики в Антиохии в первый раз стали называться Христианами».<span>ДЕЯНИЯ 11:26</span></div>",
       "photos": [
         {
-          "src": "https://upload.wikimedia.org/wikipedia/commons/thumb/c/cb/Saint_Pierre_Church%2C_Antakya_01.jpg/640px-Saint_Pierre_Church%2C_Antakya_01.jpg",
-          "thumb": "https://upload.wikimedia.org/wikipedia/commons/thumb/c/cb/Saint_Pierre_Church%2C_Antakya_01.jpg/200px-Saint_Pierre_Church%2C_Antakya_01.jpg",
+          "src": "https://commons.wikimedia.org/wiki/Special:FilePath/Antioch_Saint_Pierre_Church_Front.JPG?width=1280",
+          "thumb": "https://commons.wikimedia.org/wiki/Special:FilePath/Antioch_Saint_Pierre_Church_Front.JPG?width=320",
           "label": "Церковь Св. Петра — Антакья (Антиохия)",
-          "credit": "Wikimedia Commons",
+          "credit": "Volkan Hatem · CC BY 2.5 · Wikimedia Commons",
           "type": "arch",
           "alt": "Церковь в Антиохии"
         }

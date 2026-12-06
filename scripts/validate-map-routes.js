@@ -14,6 +14,7 @@ const { checkPrimarySourceFiles } = require('./lib/map-primary-source-facts.js')
 const { checkScientificVariantFiles } = require('./lib/map-scientific-variants.js');
 const { checkStructureChronologyFiles } = require('./lib/map-structure-chronology.js');
 const { checkReferenceBoundsFiles } = require('./lib/map-reference-bounds.js');
+const { checkPhotoIntegrityFiles } = require('./lib/map-photo-integrity.js');
 
 const ROOT = path.join(__dirname, '..');
 const ROUTES_ROOT = path.join(ROOT, 'karty');
@@ -541,6 +542,14 @@ function checkMapStructureChronology(files) {
   }
 }
 
+function checkMapPhotoIntegrity(files) {
+  const result = checkPhotoIntegrityFiles(files);
+  for (const error of result.errors) bad(`map photo integrity: ${error}`);
+  if (result.ok) {
+    ok(`map photo integrity clean/pinned (${result.checked} photos, ${result.commonsFiles} verified Commons endpoints across ${result.files - 1} free routes; avraam locked)`);
+  }
+}
+
 function checkMapReferenceBounds(files) {
   const result = checkReferenceBoundsFiles(files);
   for (const warning of result.warnings) console.log(`⚠️ map reference bounds: ${warning}`);
@@ -576,6 +585,7 @@ function main() {
   checkMapScientificVariants(files);
   checkMapStructureChronology(files);
   checkMapReferenceBounds(files);
+  checkMapPhotoIntegrity(files);
   const hubRouteFiles = files.filter(f => {
     try {
       return !isAtlasSheetDraft(JSON.parse(fs.readFileSync(f, 'utf8')));

@@ -19,6 +19,27 @@
  */
 'use strict';
 
+
+// Phase 6 / KANON-SYS-12 (SC-6b): exact printed-Synodal verse counts of each map's declared canonical scope.
+// Verified by summing per-chapter max verse across public-domain-russyn.json:
+//   EXO 1-40 (1213) + NUM 33 (56) = 1269; ACT 1-12 = 439; ACT 13-28 = 567; REV 2-3 = 51; JDG 1-21 = 618;
+//   MAT+MRK+LUK+JHN = 1071+678+1151+879 = 3779; 1SA+2SA+1KI+2KI+1CH+2CH = 811+695+816+719+942+822 = 4805;
+//   GEN 1-11 = 299; JOS 1-24 printed Synodal = 658 (RUSSYN JSON has LXX extras in JOS 5 [16 vs 15] & JOS 24 [36 vs 33]).
+// Composite non-single-book scopes (maccabim: Dan+1Macc+2Macc+Josephus) and locked avraam (#2445, citation count)
+// must omit `meta.stats.verses` rather than publish a fabricated estimate.
+const CANONICAL_SCOPE_VERSES = Object.freeze({
+  'karty/early-church/route.json': 439,
+  'karty/ishod/route.json': 1269,
+  'karty/melachim/route.json': 4805,
+  'karty/nachalo/route.json': 299,
+  'karty/pavel/route.json': 567,
+  'karty/revelation/route.json': 51,
+  'karty/shoftim/route.json': 618,
+  'karty/shvatim/route.json': 658,
+  'karty/yeshua/route.json': 3779,
+});
+const FORBIDDEN_VERSES_ROUTES = Object.freeze(new Set(['karty/maccabim/route.json']));
+
 const fs = require('node:fs');
 const path = require('node:path');
 
@@ -194,6 +215,24 @@ function checkRouteStructureChronology(rel, route) {
       add('sc5c-stage-age-unmarked-years', `stages[${i}].age`, `year range in «${age}» lacks explicit era marker (гг. / до н.э. / н.э.)`);
     }
   });
+
+  // SC-6 (Phase 6 / KANON-SYS-12): meta.stats integrity for years & canonical-scope verse counts.
+  // (a) shvatim shipped `stats.years: -1` (subtitle lacked dates); years, when declared, must be >= 1.
+  // (b) stats.verses on free maps denotes the printed-Synodal verse count of the declared canonical scope
+  //     (proven by shoftim=618 [Judges 1-21] & yeshua=3779 [4 Gospels]), but ishod=80 (rendered on page!),
+  //     early-church=350 (Acts 1-12 = 439), pavel=200 (Acts 13-28 = 567), revelation=150 (Rev 2-3 = 51),
+  //     melachim=3000 (1-4 Ki + 1-2 Ch = 4805), maccabim=150 (composite non-single-book scope -> omit).
+  const stats = route.meta?.stats || {};
+  if (stats.years !== undefined && (!Number.isInteger(stats.years) || stats.years < 1)) {
+    add('sc6a-stats-years-nonpositive', 'meta.stats.years', `meta.stats.years=${stats.years} must be a positive integer (>= 1)`);
+  }
+
+  if (CANONICAL_SCOPE_VERSES[rel] !== undefined && stats.verses !== CANONICAL_SCOPE_VERSES[rel]) {
+    add('sc6b-stats-verses-mismatch', 'meta.stats.verses', `meta.stats.verses=${stats.verses} != printed-Synodal canonical scope ${CANONICAL_SCOPE_VERSES[rel]}`);
+  }
+  if (FORBIDDEN_VERSES_ROUTES.has(rel) && stats.verses !== undefined) {
+    add('sc6c-stats-verses-undefined-scope', 'meta.stats.verses', `composite multi-work scope must not publish a fabricated verse count (${stats.verses}) — omit meta.stats.verses`);
+  }
 
   // SC-4: subtitle ↔ meta.stats.years ↔ timeline ↔ stage ranges.
   const span = parseSubtitleSpan(route.meta?.subtitle);

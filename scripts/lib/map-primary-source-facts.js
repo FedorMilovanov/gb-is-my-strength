@@ -89,7 +89,8 @@ const PRIMARY_SOURCE_RULES = Object.freeze([
       const place = (route.places || []).find((p) => p.id === 'kir_haraseth');
       if (!place) return out;
       (place.photos || []).forEach((ph, i) => {
-        if (!/Karak/i.test(ph.src || '')) return;
+        // Phase 6 hardening: never key fact checks to a single URL spelling — Kerak_BW_1.JPG / Karak_Castle… / Russian label all qualify.
+        if (!/(?:Karak|Kerak)/i.test(`${ph.src || ''} ${ph.label || ''} ${ph.alt || ''}`)) return;
         const text = `${ph.label || ''} ${ph.alt || ''}`;
         if (!/крестоносц/i.test(text) || !/XII/.test(text)) {
           out.push({ code: 'karak-anachronistic-caption', path: `places.kir_haraseth.photos[${i}]`, message: 'Karak Castle photo must identify the 12th-century Crusader castle, not Iron-Age Kir-Hareseth' });
@@ -833,7 +834,160 @@ const PHASE5_PRIMARY_SOURCE_RULES = Object.freeze([
   }),
 ]);
 
-const ALL_PRIMARY_SOURCE_RULES = Object.freeze([...PRIMARY_SOURCE_RULES, ...PHASE5_PRIMARY_SOURCE_RULES]);
+const PHASE6_PRIMARY_SOURCE_RULES = Object.freeze([
+  Object.freeze({
+    id: 'shvatim-transjordan-geography-and-typos',
+    route: 'karty/shvatim/route.json',
+    check(route) {
+      const byId = (id) => (route.places || []).find((p) => p.id === id) || {};
+      return checkLocusWitnesses([], [
+        {
+          path: 'places.reuben.arch',
+          text: byId('reuben').arch,
+          forbidden: [[/к югу от Арнона/, 'reuben-south-of-arnon-inversion', 'Reuben’s allotment (Josh 13:15–23: Aroer on Arnon, Heshbon, Dibon, Baal-Meon, Nebo) lies NORTH of the Arnon; Moab proper is south of Arnon (Deut 2:9)']],
+          required: [[/к северу от Арнона/, 'reuben-north-of-arnon-missing', 'north of Arnon bearing']],
+        },
+        {
+          path: 'places.manasseh_e.arch',
+          text: byId('manasseh_e').arch,
+          forbidden: [
+            [/Авирам/, 'manasseh-aviram-abel-shittim-conflation', 'Abiram is a Reubenite rebel (Num 16:1) and Abel-Shittim is the Moabite-plains camp (Num 33:49) — neither belongs to eastern Manasseh (Josh 13:29–31: Mahanaim, Ashtaroth, Edrei, towns of Jair)'],
+            [/Манассиии/, 'triple-cyrillic-letter-manassiya', 'typo «Манассиии»'],
+          ],
+          required: [[/Маханаим|Аштароф|Едреи/, 'manasseh-josh1330-towns-missing', 'Josh 13:30–31 towns (Mahanaim / Ashtaroth / Edrei)']],
+        },
+        {
+          path: 'stages[2].age',
+          text: route.stages?.[2]?.age,
+          forbidden: [[/МОАВ/, 'stage3-moab-as-israelite-allotment', 'Moab proper was NOT allotted to Israel (Deut 2:9); Reuben received the Mishor / plains of Sihon north of Arnon']],
+          required: [[/МИШОР|СИГОНА|АРНОНА/i, 'stage3-mishor-sihon-missing', 'Mishor / kingdom of Sihon north of Arnon']],
+        },
+      ]);
+    },
+  }),
+  Object.freeze({
+    id: 'maccabim-masada-hyrcanus-gerasa',
+    route: 'karty/maccabim/route.json',
+    check(route) {
+      const byId = (id) => (route.places || []).find((p) => p.id === id) || {};
+      return checkLocusWitnesses([], [
+        {
+          path: 'places.masada (arch + story + he_deep)',
+          text: `${byId('masada').arch || ''}\n${byId('masada').story || ''}\n${byId('masada').he_deep || ''}`,
+          forbidden: [
+            [/Древности 13\.8\.4/, 'masada-wrong-josephus-locus', 'First fortification of Masada by “Jonathan the high priest” is Josephus, War VII.8.3 (§285), NOT Antiquities 13.8.4'],
+            [/первому маккавейскому правителю/, 'masada-jonathan-first-ruler-error', 'Judas Maccabeus was the first Maccabean leader (166–160 BCE); Josephus’s “Jonathan the high priest” is debated between Alexander Jannaeus (103–76 BCE, coins found on summit) and Jonathan Maccabeus (160–142 BCE)'],
+          ],
+          required: [[/Войн[а-яё]*\s+(?:VII\.8\.3|7\.8\.3)/i, 'masada-war-783-missing', 'Josephus War VII.8.3'], [/Янна/, 'masada-jannaeus-debate-missing', 'Alexander Jannaeus vs Jonathan identification'], [/73\/74/, 'masada-73-74-date-missing', '73/74 CE fall date']],
+        },
+        {
+          path: 'places.samaria_hasm (story + he_deep)',
+          text: `${byId('samaria_hasm').story || ''}\n${byId('samaria_hasm').he_deep || ''}`,
+          forbidden: [[/разрушил Самарию и храм на (?:горе )?Гаризим[а-яё]* \(~107 г\.\)/, 'hyrcanus-gerizim-samaria-dates-conflated', 'Mt Gerizim temple destroyed ~111–110 BCE (numismatics, Y. Magen; Josephus Ant. 13.9.1 places campaign ~128 BCE); city of Samaria razed ~108/107 BCE (Ant. 13.10.2–3)']],
+          required: [[/11[01]/, 'gerizim-110bce-missing', '~111–110 BCE Gerizim destruction'], [/108\/107|~108/, 'samaria-108-107-missing', '~108/107 BCE Samaria destruction']],
+        },
+      ]);
+    },
+  }),
+  Object.freeze({
+    id: 'ishod-aravah-elim-josephus',
+    route: 'karty/ishod/route.json',
+    check(route) {
+      const byId = (id) => (route.places || []).find((p) => p.id === id) || {};
+      return checkLocusWitnesses([], [
+        {
+          path: 'places.plains_moab.he_deep',
+          text: byId('plains_moab').he_deep,
+          forbidden: [[/Арава \(пустыня к востоку от Мёртвого моря\)/, 'arabah-east-for-south-error', 'Wadi Arabah runs SOUTH of the Dead Sea to the Gulf of Aqaba, not east']],
+          required: [[/к югу от Мёртвого моря/, 'arabah-south-bearing-missing', 'south of the Dead Sea']],
+        },
+        {
+          path: 'places.elim.he_deep',
+          text: byId('elim').he_deep,
+          forbidden: [[/От <span class="hw" lang="he">אַיִל<\/span> — «овен, мощное дерево»/, 'elim-ram-terebinth-homonym-conflation', 'BDB H362/H352 IV: Elim = place of terebinths or other great trees (אַיִל IV / אֵילָה), not אַיִל I «ram»']],
+          required: [[/теребинт|крупн[а-яё]* дерев/i, 'elim-trees-gloss-missing', 'terebinths / great trees gloss']],
+        },
+        {
+          path: 'scientific_variants.kadesh_barnea[1].detail',
+          text: route.scientific_variants?.kadesh_barnea?.[1]?.detail,
+          forbidden: [[/IV\.7\.1 — погребение Мириами/, 'josephus-aaron-miriam-locus-swap', 'Josephus Ant. IV.4.6 (§78) buries Miriam on mount Sin; IV.4.7 / IV.7.1 (§82) narrates AARON’s death at Arce/Rekem (Petra)']],
+          required: [[/Аарона/, 'josephus-aaron-petra-missing', 'Aaron’s death at Petra in IV.7.1']],
+        },
+      ]);
+    },
+  }),
+  Object.freeze({
+    id: 'pavel-philippi-colony-date',
+    route: 'karty/pavel/route.json',
+    check(route) {
+      const ph = (route.places || []).find((p) => p.id === 'philippi') || {};
+      return checkLocusWitnesses([], [
+        {
+          path: 'places.philippi.he_deep',
+          text: ph.he_deep,
+          forbidden: [[/Римская колония \(с 42 г\. до н\.э\.\)/, 'philippi-colony-battle-year-conflation', '42 BCE is the Battle of Philippi (Oct 42); Antony settled veterans after the victory, Octavian refounded Colonia Iulia Philippensis after Actium 31/30 BCE (Cassius Dio LI.4.6), Augusta from 27 BCE']],
+          required: [[/31\/30|30 г\. до н\.э\./, 'philippi-actium-colony-date-missing', 'post-Actium 31/30 BCE colony date'], [/битв/, 'philippi-42-battle-qualifier', '42 BCE identified as battle, not colony founding']],
+        },
+      ]);
+    },
+  }),
+  Object.freeze({
+    id: 'nachalo-nineveh-nimrud-iraq-ur',
+    route: 'karty/nachalo/route.json',
+    check(route) {
+      const byId = (id) => (route.places || []).find((p) => p.id === id) || {};
+      return checkLocusWitnesses([], [
+        {
+          path: 'places.nineveh (arch + lex.note)',
+          text: `${byId('nineveh').arch || ''}\n${byId('nineveh').lex?.note || ''}`,
+          forbidden: [[/Основана, по Быт 10:11, Нимродом;/, 'gen1011-nimrod-unqualified', 'Gen 10:11 is ambiguous between Nimrod («he went out to Assyria», cf. Mic 5:5) and Asshur as subject; arch asserted Nimrod while lex.note quoted Asshur without explaining']],
+          required: [[/Ботта/, 'nineveh-botta-1842-missing', 'Botta 1842–1843 vs Layard 1846/1849–1851 & Rassam 1853'], [/двусмыслен|два чтения|субъект/i, 'gen1011-ambiguity-missing', 'explicit Gen 10:11 ambiguity']],
+        },
+        {
+          path: 'places.calah (arch + lex.note)',
+          text: `${byId('calah').arch || ''}\n${byId('calah').lex?.note || ''}`,
+          forbidden: [[/народная память принесла библейское имя обратно на телль/, 'nimrud-continuity-myth', 'Ancient name Kalḫu; local Arabic “Nimrud” (recorded by Niebuhr 1760) is a post-biblical Islamic-era association; medieval geographers called it Athur; Rawlinson identified Calah in 1850']],
+          required: [[/Калху|Kalḫu/, 'kalhu-ancient-name-missing', 'ancient Kalḫu'], [/Нибур/, 'niebuhr-1760-missing', 'Niebuhr 1760 attestation'], [/ИГИЛ/, 'nimrud-2015-isis-missing', 'ISIS March–April 2015 destruction']],
+        },
+        {
+          path: 'places.uruk-city.arch',
+          text: byId('uruk-city').arch,
+          forbidden: [[/Слово «Ирак», вероятно, до сих пор носит его имя\./, 'iraq-uruk-etymology-overstated', 'Derivation of al-ʿIrāq from Uruk is one hypothesis beside Middle Persian erāq (“lowlands”) / Arabic ʿirāq (“shore”) — qualify as disputed']],
+          required: [[/гипотез/i, 'iraq-etymology-hypothesis-marker', 'hypothesis qualifier']],
+        },
+      ]);
+    },
+  }),
+  Object.freeze({
+    id: 'revelation-lydia-philadelphia-sardis',
+    route: 'karty/revelation/route.json',
+    check(route) {
+      const byId = (id) => (route.places || []).find((p) => p.id === id) || {};
+      return checkLocusWitnesses([], [
+        {
+          path: 'places.thyatira (arch + he_deep + sci[0])',
+          text: `${byId('thyatira').arch || ''}\n${byId('thyatira').he_deep || ''}\n${route.scientific_variants?.thyatira?.[0]?.detail || ''}`,
+          forbidden: [[/первой европейской христианкой|первая европейская христианка/, 'lydia-first-european-overclaim', 'Lydia was from Thyatira (Asia Minor), already a God-fearer (σεβομένη τὸν θεόν), baptized in Philippi WITH her household (Acts 16:14–15) — first named convert in Europe, not unqualified “first European Christian”']],
+          required: [[/чтущая Бога|богобоязненн/i, 'lydia-god-fearer-missing', 'God-fearer status (Acts 16:14)'], [/домом|домашними/, 'lydia-household-missing', 'household baptism (Acts 16:15)']],
+        },
+        {
+          path: 'places.philadelphia (arch + sci[0])',
+          text: `${byId('philadelphia').arch || ''}\n${route.scientific_variants?.philadelphia?.[0]?.detail || ''}`,
+          required: [[/Страбон/, 'philadelphia-strabo-missing', 'Strabo XIII.4.10 on residents living outside the quake-shaken city'], [/Тацит/, 'philadelphia-tacitus-missing', 'Tacitus Ann. II.47 (17 CE earthquake)']],
+        },
+        {
+          path: 'places.sardis.he_deep',
+          text: byId('sardis').he_deep,
+          forbidden: [[/Антиох III \(214 г\. до н\.э\.\)/, 'sardis-214-only-date', 'Polybius VII.15–18 / VIII.15–21: siege of Achaeus spanned 214–213 BCE; arch & sci use 214/213 — he_deep must agree']],
+          required: [[/214\/213/, 'sardis-214-213-missing', '214/213 BCE']],
+        },
+      ]);
+    },
+  }),
+]);
+
+
+const ALL_PRIMARY_SOURCE_RULES = Object.freeze([...PRIMARY_SOURCE_RULES, ...PHASE5_PRIMARY_SOURCE_RULES, ...PHASE6_PRIMARY_SOURCE_RULES]);
 
 function checkRoutePrimarySourceFacts(rel, route) {
   const findings = [];
@@ -868,6 +1022,7 @@ module.exports = {
   plainSentences,
   PRIMARY_SOURCE_RULES: ALL_PRIMARY_SOURCE_RULES,
   PHASE5_PRIMARY_SOURCE_RULES,
+  PHASE6_PRIMARY_SOURCE_RULES,
   checkRoutePrimarySourceFacts,
   checkPrimarySourceFiles,
 };

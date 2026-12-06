@@ -154,3 +154,4 @@ require('./map-primary-source-facts-contract-test.js').runMapPrimarySourceFactsC
 require('./map-scientific-variants-contract-test.js').runMapScientificVariantsContract();
 require('./map-structure-chronology-contract-test.js').runMapStructureChronologyContract();
 require('./map-reference-bounds-contract-test.js').runMapReferenceBoundsContract();
+require('./map-photo-integrity-contract-test.js').runMapPhotoIntegrityContract();

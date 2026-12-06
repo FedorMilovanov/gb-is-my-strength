@@ -56,6 +56,15 @@ const COPY_INTEGRITY_RULES = Object.freeze([
     why: 'internal English jargon / untranslated English gloss or `vs` between Russian words in Russian copy',
   }),
   Object.freeze({
+    id: 'triple-cyrillic-letter',
+    // Phase 6 / KANON-SYS-13: no native Russian word has three identical Cyrillic letters in a row
+    // («Земля Манассиии» in shvatim). Roman numerals III/VIII/XIII and www are Latin, never matched.
+    pattern: /([а-яё])\1\1/gi,
+    perTextNode: true,
+    rawPhrase: true,
+    why: 'three identical Cyrillic letters in a row (typo in Russian copy)',
+  }),
+  Object.freeze({
     id: 'repeated-cyrillic-word',
     // Per text node: <b>Ханука:</b> Ханука — «освящение» spans two nodes and is legitimate.
     // JS \b is ASCII-only; use explicit Cyrillic lookarounds so Russian words match.

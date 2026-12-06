@@ -8,7 +8,7 @@
     "stats": {
       "places": 10,
       "stages": 3,
-      "verses": 200,
+      "verses": 567,
       "years": 18,
       "photos": 10
     },
@@ -86,10 +86,10 @@
       "bible_extra": "<p class=\"bib-note\"><b>Центр миссии к язычникам:</b> Антиохия — первая мультикультурная церковь. Именно здесь Дух Святой сказал: «Отделите Мне Варнаву и Савла на дело» (Деян 13:2). Отсюда начались все три путешествия. Без Антиохии не было бы миссии Павла в том виде, в каком мы её знаем.</p>",
       "photos": [
         {
-          "src": "https://upload.wikimedia.org/wikipedia/commons/thumb/1/1e/Hatay_Archaeology_Museum_Antioch_mosaic.jpg/640px-Hatay_Archaeology_Museum_Antioch_mosaic.jpg",
-          "thumb": "https://upload.wikimedia.org/wikipedia/commons/thumb/1/1e/Hatay_Archaeology_Museum_Antioch_mosaic.jpg/200px-Hatay_Archaeology_Museum_Antioch_mosaic.jpg",
+          "src": "https://commons.wikimedia.org/wiki/Special:FilePath/Antakya_Archaeological_Museum_Four_seasons_mosaic_All_or_large_view_in_2008_03.jpg?width=1280",
+          "thumb": "https://commons.wikimedia.org/wiki/Special:FilePath/Antakya_Archaeological_Museum_Four_seasons_mosaic_All_or_large_view_in_2008_03.jpg?width=320",
           "label": "Мозаика из Антиохии (музей Антакьи)",
-          "credit": "Wikimedia Commons",
+          "credit": "Dosseman · CC BY-SA 4.0 · Wikimedia Commons",
           "type": "arch",
           "alt": "Античная мозаика из Антиохии"
         }
@@ -112,10 +112,10 @@
       "bible": "<div class=\"verse\">«Тогда проконсул, увидев происшедшее, уверовал, дивясь учению Господню».<span>ДЕЯНИЯ 13:12</span></div>",
       "photos": [
         {
-          "src": "https://upload.wikimedia.org/wikipedia/commons/thumb/1/16/Paphos_Archaeological_Site.jpg/640px-Paphos_Archaeological_Site.jpg",
-          "thumb": "https://upload.wikimedia.org/wikipedia/commons/thumb/1/16/Paphos_Archaeological_Site.jpg/200px-Paphos_Archaeological_Site.jpg",
+          "src": "https://commons.wikimedia.org/wiki/Special:FilePath/Columns_in_Paphos_Archaeological_Park_2016_Nov_02_%280309%29.jpg?width=1280",
+          "thumb": "https://commons.wikimedia.org/wiki/Special:FilePath/Columns_in_Paphos_Archaeological_Park_2016_Nov_02_%280309%29.jpg?width=320",
           "label": "Пафос — археологический парк",
-          "credit": "Wikimedia Commons",
+          "credit": "Alexey V. Kurochkin · CC BY-SA 4.0 · Wikimedia Commons",
           "type": "arch",
           "alt": "Пафос"
         }
@@ -141,10 +141,10 @@
       "bible": "<div class=\"verse\">«В Иконии они вошли вместе в Иудейскую синагогу и говорили так, что уверовало великое множество Иудеев и Еллинов».<span>ДЕЯНИЯ 14:1</span></div>",
       "photos": [
         {
-          "src": "https://upload.wikimedia.org/wikipedia/commons/thumb/0/0d/Konya_Alaeddin_Mosque.jpg/640px-Konya_Alaeddin_Mosque.jpg",
-          "thumb": "https://upload.wikimedia.org/wikipedia/commons/thumb/0/0d/Konya_Alaeddin_Mosque.jpg/200px-Konya_Alaeddin_Mosque.jpg",
+          "src": "https://commons.wikimedia.org/wiki/Special:FilePath/Al%C3%A2eddin_Mosque%2C_Konya_02.jpg?width=1280",
+          "thumb": "https://commons.wikimedia.org/wiki/Special:FilePath/Al%C3%A2eddin_Mosque%2C_Konya_02.jpg?width=320",
           "label": "Конья — древняя Икония",
-          "credit": "Wikimedia Commons",
+          "credit": "Bernard Gagnon · CC BY-SA 3.0 · Wikimedia Commons",
           "type": "geo",
           "alt": "Конья"
         }
@@ -171,16 +171,16 @@
       "arch": "<p>Филиппы — римская колония (Colonia Augusta Iulia Philippensis, Деян 16:12) на Via Egnatia: раскопаны форум, театр, византийские базилики и городские ворота у реки Гангит. Римская цистерна у форума традиционно почитается как «темница Павла». Лука точно называет магистратов колонии στρατηγοί (преторами/дуумвирами, Деян 16:20–22,35); титул πολιτάρχης (Деян 17:6) относится не к Филиппам, а к Фессалоникам.</p>",
       "photos": [
         {
-          "src": "https://upload.wikimedia.org/wikipedia/commons/thumb/7/7e/Philippi_Basilica_B.jpg/640px-Philippi_Basilica_B.jpg",
-          "thumb": "https://upload.wikimedia.org/wikipedia/commons/thumb/7/7e/Philippi_Basilica_B.jpg/200px-Philippi_Basilica_B.jpg",
-          "label": "Базилика в Филиппах",
-          "credit": "Wikimedia Commons",
+          "src": "https://commons.wikimedia.org/wiki/Special:FilePath/Basilica_B_fragment_-_Philippi.jpg?width=1280",
+          "thumb": "https://commons.wikimedia.org/wiki/Special:FilePath/Basilica_B_fragment_-_Philippi.jpg?width=320",
+          "label": "Базилика B в Филиппах (VI в. н.э.)",
+          "credit": "MrPanyGoff · CC BY-SA 3.0 · Wikimedia Commons",
           "type": "arch",
-          "alt": "Руины базилики в Филиппах"
+          "alt": "Остатки византийской базилики B в Филиппах"
         }
       ],
       "bible_extra": "<p class=\"bib-note\"><b>Первая церковь Европы:</b> Филиппы — первая европейская церковь, основанная Павлом. Послание к Филиппийцам — самое тёплое письмо апостола: «радость и венец мой» (Флп 4:1). Церковь, неоднократно присылавшая Павлу материальную поддержку в начале миссии (Флп 4:15–16; ср. 2Кор 11:8–9).</p>",
-      "he_deep": "<div class=\"he-block\"><div class=\"he-word\"><span class=\"hw\" lang=\"el\">Φίλιπποι</span><span class=\"he-tr\">Филиппи</span></div><div class=\"he-etym\">Назван в честь Филиппа II Македонского. Римская колония (с 42 г. до н.э.) с привилегиями. Первая европейская церковь. Здесь Павел и Сила были избиты и заключены в темницу — и пели гимны в полночь. Землетрясение открыло двери, и темничный страж уверовал.</div><div class=\"he-refs\">Деян 16:12-40 · Флп 1:1; 4:15</div></div>",
+      "he_deep": "<div class=\"he-block\"><div class=\"he-word\"><span class=\"hw\" lang=\"el\">Φίλιπποι</span><span class=\"he-tr\">Филиппи</span></div><div class=\"he-etym\">Назван в честь Филиппа II Македонского. Римская колония с ius Italicum: после битвы при Филиппах (42 г. до н.э.) Антоний поселил здесь ветеранов, а Октавиан после победы при Акциуме (31/30 г. до н.э.; Кассий Дион LI.4.6) вывел новую дедукцию — Colonia Iulia Philippensis (с 27 г. до н.э. — Colonia Iulia Augusta Philippensis). Первая европейская церковь. Здесь Павел и Сила были избиты и заключены в темницу — и пели гимны в полночь. Землетрясение открыло двери, и темничный страж уверовал.</div><div class=\"he-refs\">Деян 16:12-40 · Флп 1:1; 4:15</div></div>",
       "placeId": "philippi"
     },
     {
@@ -199,10 +199,10 @@
       "bible": "<div class=\"verse\">«Павел, по своему обыкновению, вошел к ним и три субботы говорил с ними из Писаний».<span>ДЕЯНИЯ 17:2</span></div>",
       "photos": [
         {
-          "src": "https://upload.wikimedia.org/wikipedia/commons/thumb/9/99/Thessaloniki_White_Tower.jpg/640px-Thessaloniki_White_Tower.jpg",
-          "thumb": "https://upload.wikimedia.org/wikipedia/commons/thumb/9/99/Thessaloniki_White_Tower.jpg/200px-Thessaloniki_White_Tower.jpg",
+          "src": "https://commons.wikimedia.org/wiki/Special:FilePath/White_Tower_in_Thessaloniki.jpg?width=1280",
+          "thumb": "https://commons.wikimedia.org/wiki/Special:FilePath/White_Tower_in_Thessaloniki.jpg?width=320",
           "label": "Салоники — древняя Фессалоника",
-          "credit": "Wikimedia Commons",
+          "credit": "Hermann Hammer · CC BY-SA 4.0 · Wikimedia Commons",
           "type": "geo",
           "alt": "Салоники"
         }
@@ -231,10 +231,10 @@
       "bible_extra": "<p class=\"bib-note\"><b>Проповедь философам:</b> Афины — классический образец проповеди Павла образованной языческой аудитории в Деяниях (наряду с язычниками Листры — Деян 14:8–18). Апостол согласуется с греческой поэтической традицией: «мы Им живем, и движемся, и существуем» (Деян 17:28; восточная экзегетическая традиция связывает с Эпименидом) и «мы Его и род» (Деян 17:28 — Арат, «Явления» 5; ср. Клеанфа). Результат скромный: несколько уверовавших (Дионисий Ареопагит, Дамарь). Но метод — образец контекстуализации Евангелия.</p>",
       "photos": [
         {
-          "src": "https://upload.wikimedia.org/wikipedia/commons/thumb/6/6c/Areopagus_from_Acropolis.jpg/640px-Areopagus_from_Acropolis.jpg",
-          "thumb": "https://upload.wikimedia.org/wikipedia/commons/thumb/6/6c/Areopagus_from_Acropolis.jpg/200px-Areopagus_from_Acropolis.jpg",
+          "src": "https://commons.wikimedia.org/wiki/Special:FilePath/View_of_the_Areopagus_from_the_Acropolis_in_Athens%2C_20240531_1329_9684.jpg?width=1280",
+          "thumb": "https://commons.wikimedia.org/wiki/Special:FilePath/View_of_the_Areopagus_from_the_Acropolis_in_Athens%2C_20240531_1329_9684.jpg?width=320",
           "label": "Ареопаг — Афины",
-          "credit": "Wikimedia Commons",
+          "credit": "Jakub Hałun · CC BY 4.0 · Wikimedia Commons",
           "type": "arch",
           "alt": "Ареопаг в Афинах"
         }
@@ -261,10 +261,10 @@
       "bible_extra": "<p class=\"bib-note\"><b>Галлион и хронология:</b> Деян 18:12-17 — Павел перед Галлионом на беме. Дельфийская надпись датирует проконсульство Галлиона 51-52 гг. Это один из самых надёжных хронологических якорей Нового Завета — и ключ к датировке всех путешествий Павла.</p>",
       "photos": [
         {
-          "src": "https://upload.wikimedia.org/wikipedia/commons/thumb/d/d8/Corinth_Bema.jpg/640px-Corinth_Bema.jpg",
-          "thumb": "https://upload.wikimedia.org/wikipedia/commons/thumb/d/d8/Corinth_Bema.jpg/200px-Corinth_Bema.jpg",
+          "src": "https://commons.wikimedia.org/wiki/Special:FilePath/Bema%2C_Corinth%2C_Kori513.jpg?width=1280",
+          "thumb": "https://commons.wikimedia.org/wiki/Special:FilePath/Bema%2C_Corinth%2C_Kori513.jpg?width=320",
           "label": "Бема в Коринфе — суд Галлиона",
-          "credit": "Wikimedia Commons",
+          "credit": "Zde · CC BY-SA 4.0 · Wikimedia Commons",
           "type": "arch",
           "alt": "Бема — каменная платформа суда в Коринфе"
         }
@@ -289,10 +289,10 @@
       "arch": "<p>Библиотека Цельса, Большой театр (24 000 мест), Одеон, Агора. Храм Артемиды (одно из семи чудес) — лишь фундамент. Предполагаемая гробница Иоанна на горе Айасолук. Базилика Св. Иоанна.</p>",
       "photos": [
         {
-          "src": "https://upload.wikimedia.org/wikipedia/commons/thumb/9/94/Ephesus_Celsus_Library_Fa%C3%A7ade.jpg/640px-Ephesus_Celsus_Library_Fa%C3%A7ade.jpg",
-          "thumb": "https://upload.wikimedia.org/wikipedia/commons/thumb/9/94/Ephesus_Celsus_Library_Fa%C3%A7ade.jpg/200px-Ephesus_Celsus_Library_Fa%C3%A7ade.jpg",
+          "src": "https://commons.wikimedia.org/wiki/Special:FilePath/Ephesus_Celsus_Library_Fa%C3%A7ade.jpg?width=1280",
+          "thumb": "https://commons.wikimedia.org/wiki/Special:FilePath/Ephesus_Celsus_Library_Fa%C3%A7ade.jpg?width=320",
           "label": "Библиотека Цельса — Эфес",
-          "credit": "Wikimedia Commons",
+          "credit": "Benh Lieu Song · CC BY-SA 3.0 · Wikimedia Commons",
           "type": "arch",
           "alt": "Библиотека Цельса в Эфесе"
         }
@@ -317,10 +317,10 @@
       "bible": "<div class=\"verse\">«Мужи, братия и отцы! Выслушайте теперь моё оправдание перед вами».<span>ДЕЯНИЯ 22:1</span></div>",
       "photos": [
         {
-          "src": "https://upload.wikimedia.org/wikipedia/commons/thumb/8/8b/Temple_Mount_%28Aerial_view%29.jpg/640px-Temple_Mount_%28Aerial_view%29.jpg",
-          "thumb": "https://upload.wikimedia.org/wikipedia/commons/thumb/8/8b/Temple_Mount_%28Aerial_view%29.jpg/200px-Temple_Mount_%28Aerial_view%29.jpg",
+          "src": "https://commons.wikimedia.org/wiki/Special:FilePath/Jerusalem-2013-Aerial-Temple_Mount_03.jpg?width=1280",
+          "thumb": "https://commons.wikimedia.org/wiki/Special:FilePath/Jerusalem-2013-Aerial-Temple_Mount_03.jpg?width=320",
           "label": "Храмовая гора — Иерусалим",
-          "credit": "Wikimedia Commons",
+          "credit": "Godot13 · CC BY-SA 4.0 · Wikimedia Commons",
           "type": "geo",
           "alt": "Вид на Храмовую гору с воздуха"
         }
@@ -349,12 +349,12 @@
       "he_deep": "<div class=\"he-block\"><div class=\"he-word\"><span class=\"hw\" lang=\"el\">Ῥώμη</span><span class=\"he-tr\">Роме</span></div><div class=\"he-etym\">Столица империи. Павел достиг Рима после кораблекрушения у Мелита (Мальты). Жил под домашним арестом два года, «принимал всех приходивших к нему, проповедуя Царствие Божие… со всяким дерзновением невозбранно» (Деян 28:30-31). По традиционной локализации узилища здесь написаны Послания к Ефесянам, Филиппийцам, Колоссянам и Филимону (меньшинство исследователей предлагает Кесарию или Эфес).</div><div class=\"he-refs\">Деян 28:16-31 · Рим 1:7 · Еф 3:1 · Флп 1:13</div></div>",
       "photos": [
         {
-          "src": "https://upload.wikimedia.org/wikipedia/commons/thumb/4/4b/Colosseum_Rome.jpg/640px-Colosseum_Rome.jpg",
-          "thumb": "https://upload.wikimedia.org/wikipedia/commons/thumb/4/4b/Colosseum_Rome.jpg/200px-Colosseum_Rome.jpg",
-          "label": "Колизей — Рим",
-          "credit": "Wikimedia Commons",
+          "src": "https://commons.wikimedia.org/wiki/Special:FilePath/Colosseum_Rome.jpg?width=1280",
+          "thumb": "https://commons.wikimedia.org/wiki/Special:FilePath/Colosseum_Rome.jpg?width=320",
+          "label": "Колизей в Риме — подземные камеры арены",
+          "credit": "Senior Airman Alex Wieman (USAF) · Public domain · Wikimedia Commons",
           "type": "arch",
-          "alt": "Колизей в Риме"
+          "alt": "Подземные камеры под ареной Колизея в Риме"
         }
       ],
       "placeId": "rome"

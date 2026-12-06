@@ -75,6 +75,9 @@ function runMapCopyIntegrityContract() {
     ['против Ainon near Salim (Ин 3:23)', 'english-editorial-leak'],
     ['Традиционная хронология vs Низкая хронология', 'english-editorial-leak'],
     ['Синай (Исход) vs Хорев (Второзаконие)', 'english-editorial-leak'],
+    ['Земля Манассиии на востоке простиралась', 'triple-cyrillic-letter'],
+    ['длиннный путь', 'triple-cyrillic-letter'],
+    ['согласссие', 'triple-cyrillic-letter'],
   ];
   for (const [sample, expectedRule] of redCases) {
     const hit = rulesHit(sample);
@@ -96,6 +99,8 @@ function runMapCopyIntegrityContract() {
     'Гипотеза Gordon vs. Saggs о локализации',      // Latin-vs-Latin scholarly contrast, not Russian prose `vs`
     '(N. Szanton, M. Hagbi, J. Uziel & D. T. Ariel, Tel Aviv 46(2), 2019, с. 147–166)',
     'Септуагинта (LXX) · AASOR 34–35 (1960)',       // standard scholarly sigla
+    'Эпоха III династии Ура · XVIII в. до н.э. · Тутмоса III', // Roman numerals are Latin, never triple-Cyrillic
+    '2½ КОЛЕНА · ГАЛААД, ВАСАН, МИШОР СИГОНА (от Арнона)',
   ];
   for (const sample of greenCases) {
     assert.deepEqual(scanString(sample), [], `GREEN fixture must NOT be flagged: ${JSON.stringify(sample)}`);

@@ -8,7 +8,7 @@
     "stats": {
       "places": 11,
       "stages": 6,
-      "verses": 80,
+      "verses": 1269,
       "years": 40,
       "photos": 11,
       "scientific_variants": 11,
@@ -109,16 +109,16 @@
       "arch": "<p>Тель эд-Даба = Аварис (столица гиксосов, ок. 1640–1530 до н.э.); в эпоху Рамессидов — южная часть комплекса Пер-Рамсеса, чья царская резиденция находилась в 2 км севернее, в Кантире (М. Битак, Э. Пуш). Раскопки с 1966 г. выявили семитские поселения Среднего царства и Второго переходного периода. Дата Исхода — ранняя (XV в.) или поздняя (XIII в., при Рамсесе II) — остаётся предметом дискуссии.</p>",
       "photos": [
         {
-          "src": "https://upload.wikimedia.org/wikipedia/commons/thumb/6/6a/Qantir_Pi-Ramesses.jpg/640px-Qantir_Pi-Ramesses.jpg",
-          "thumb": "https://upload.wikimedia.org/wikipedia/commons/thumb/6/6a/Qantir_Pi-Ramesses.jpg/200px-Qantir_Pi-Ramesses.jpg",
-          "label": "Тель эд-Даба/Кантир — Пи-Рамессес",
-          "credit": "Wikimedia Commons",
+          "src": "https://commons.wikimedia.org/wiki/Special:FilePath/Kolossalstatue_Qantir.JPG?width=1280",
+          "thumb": "https://commons.wikimedia.org/wiki/Special:FilePath/Kolossalstatue_Qantir.JPG?width=320",
+          "label": "Кантир — ступни колосса Рамсеса II (Пи-Рамсес)",
+          "credit": "Iri-en-achti · Public domain · Wikimedia Commons",
           "type": "arch",
-          "alt": "Раскопки Кантир — Пи-Рамессес"
+          "alt": "Ступни колоссальной статуи Рамсеса II в Кантире (Пер-Рамсес)"
         }
       ],
       "dispute": "<div class=\"dispute-block\"><div class=\"dispute-title\">Дата Исхода: XV или XIII в. до н.э.?</div><div class=\"dispute-pos cons\"><b>Ранняя (~1447 до н.э.)</b>: 3Цар 6:1 — 480 лет до Храма (~967). Фараон: Тутмос III / Аменхотеп II. <span class=\"conf-med\">Средняя</span></div><div class=\"dispute-pos alt\"><b>Поздняя (~1260 до н.э.)</b>: Исх 1:11 — Раамсес при Рамессидах. Фараон: Рамсес II. <span class=\"conf-med\">Средняя</span></div><div class=\"dispute-note\">Позиция: YEC — ранняя дата. Название «Раамсес» может быть ретроспективным (ср. Быт 14:14).</div></div>",
-      "he_deep": "<div class=\"he-block\"><div class=\"he-word\"><span class=\"hw\" lang=\"he\">רַעְמְסֵס</span><span class=\"he-tr\">Раамсес</span></div><div class=\"he-etym\">Егип. <em>pr-Rʿ-ms-sw</em> — «Дом Рамессеса». В масоретском тексте: регион Гесем (Быт 47:11) и город-склад (Исх 1:11).</div><div class=\"he-refs\">Быт 47:11 · Исх 1:11; 12:37 · Числ 33:3-5</div></div>",
+      "he_deep": "<div class=\"he-block\"><div class=\"he-word\"><span class=\"hw\" lang=\"he\">רַעְמְסֵס</span><span class=\"he-tr\">Раамсес</span></div><div class=\"he-etym\">Егип. <em>pr-Rʿ-ms-sw</em> — «Дом Рамсеса» (Пер-Рамсес). В масоретском тексте: регион Гесем (Быт 47:11) и город-склад (Исх 1:11).</div><div class=\"he-refs\">Быт 47:11 · Исх 1:11; 12:37 · Числ 33:3-5</div></div>",
       "bible_extra": "<p class=\"bib-note\"><b>Пророчество:</b> Быт 15:13-14 — «потомки твои будут пришельцами… но Я произведу суд» (Быт 15:13–14). Исполнено в Исх 12:35-36.</p>",
       "placeId": "rameses"
     },
@@ -147,12 +147,12 @@
       "bible_extra": "<p class=\"bib-note\"><b>Пасха и первенцы:</b> В Сокхофе даны законы о перворождённых (Исх 13:1-16). «И будет тебе знаком на руке» (13:9).</p>",
       "photos": [
         {
-          "src": "https://upload.wikimedia.org/wikipedia/commons/thumb/d/d2/Wadi_Tumilat.jpg/640px-Wadi_Tumilat.jpg",
-          "thumb": "https://upload.wikimedia.org/wikipedia/commons/thumb/d/d2/Wadi_Tumilat.jpg/200px-Wadi_Tumilat.jpg",
-          "label": "Вади Тумилат — путь из Дельты",
-          "credit": "Wikimedia Commons",
+          "src": "https://commons.wikimedia.org/wiki/Special:FilePath/AFR_V1_D515_Entrance_of_the_Wady-Tumilat%2C_Tel-el-Kebir.jpg?width=1280",
+          "thumb": "https://commons.wikimedia.org/wiki/Special:FilePath/AFR_V1_D515_Entrance_of_the_Wady-Tumilat%2C_Tel-el-Kebir.jpg?width=320",
+          "label": "Вход в Вади Тумилат у Тель эль-Кебира (гравюра XIX в.)",
+          "credit": "Unknown artist (book illustration) · Public domain · Wikimedia Commons",
           "type": "geo",
-          "alt": "Вади Тумилат"
+          "alt": "Вход в долину Вади Тумилат у Тель эль-Кебира (гравюра XIX в.)"
         }
       ],
       "placeId": "succoth"
@@ -183,10 +183,10 @@
       "bible_extra": "<p class=\"bib-note\"><b>Крещение в облаке и в море:</b> 1Кор 10:1-2: «все прошли сквозь море; … и все крестились в Моисея в облаке и в море» (1Кор 10:1–2). Переход через море — прообраз крещения: смерть старой жизни (Египет/рабство) и рождение новой (пустыня/Бог). Это не просто историческое событие, но богословский образ спасения.</p>",
       "photos": [
         {
-          "src": "https://upload.wikimedia.org/wikipedia/commons/thumb/1/1b/Gulf_of_Suez_from_ISS.jpg/640px-Gulf_of_Suez_from_ISS.jpg",
-          "thumb": "https://upload.wikimedia.org/wikipedia/commons/thumb/1/1b/Gulf_of_Suez_from_ISS.jpg/200px-Gulf_of_Suez_from_ISS.jpg",
+          "src": "https://commons.wikimedia.org/wiki/Special:FilePath/Gulf_of_Suez_and_Gulf_of_Aqaba_%28MODIS_2018-10-17%29.jpg?width=1280",
+          "thumb": "https://commons.wikimedia.org/wiki/Special:FilePath/Gulf_of_Suez_and_Gulf_of_Aqaba_%28MODIS_2018-10-17%29.jpg?width=320",
           "label": "Суэцкий залив из космоса — NASA",
-          "credit": "NASA PD",
+          "credit": "MODIS Land Rapid Response Team, NASA GSFC · Public domain · Wikimedia Commons",
           "type": "geo",
           "alt": "Суэцкий залив"
         }
@@ -218,10 +218,10 @@
       "bible_extra": "<p class=\"bib-note\"><b>Столп:</b> Исх 13:21-22 — первое явление Шехины, ведущей Израиль. Присутствие Бога продолжится в Скинии.</p>",
       "photos": [
         {
-          "src": "https://upload.wikimedia.org/wikipedia/commons/thumb/0/0c/Sinai_desert_wide.jpg/640px-Sinai_desert_wide.jpg",
-          "thumb": "https://upload.wikimedia.org/wikipedia/commons/thumb/0/0c/Sinai_desert_wide.jpg/200px-Sinai_desert_wide.jpg",
+          "src": "https://commons.wikimedia.org/wiki/Special:FilePath/Sinai_Desert%2C_Egypt%2C_Lunar_landscape_of_Sinai_desert.jpg?width=1280",
+          "thumb": "https://commons.wikimedia.org/wiki/Special:FilePath/Sinai_Desert%2C_Egypt%2C_Lunar_landscape_of_Sinai_desert.jpg?width=320",
           "label": "Синайская пустыня — край Ефама",
-          "credit": "Wikimedia Commons",
+          "credit": "Vyacheslav Argenberg · CC BY 4.0 · Wikimedia Commons",
           "type": "geo",
           "alt": "Синайская пустыня"
         }
@@ -253,10 +253,10 @@
       "bible_extra": "<p class=\"bib-note\"><b>Параллель Откровения:</b> Откр 8:10-11 описывает ангела, бросающего в воды «звезду Полынь» — воды становятся горькими и люди умирают. Обратный образ Мары: там дерево сделало горькое сладким — здесь звезда делает воды горькими. Мара — тип благодати; Полынь — образ суда.</p>",
       "photos": [
         {
-          "src": "https://upload.wikimedia.org/wikipedia/commons/thumb/a/a4/Sinai_desert_spring.jpg/640px-Sinai_desert_spring.jpg",
-          "thumb": "https://upload.wikimedia.org/wikipedia/commons/thumb/a/a4/Sinai_desert_spring.jpg/200px-Sinai_desert_spring.jpg",
-          "label": "Источник в Синайской пустыне",
-          "credit": "Wikimedia Commons",
+          "src": "https://commons.wikimedia.org/wiki/Special:FilePath/To_Sinai_via_the_desert._Scene_at_the_Springs_of_Moses%3B_%28Marah%3F%29._LOC_matpc.01944.jpg?width=1280",
+          "thumb": "https://commons.wikimedia.org/wiki/Special:FilePath/To_Sinai_via_the_desert._Scene_at_the_Springs_of_Moses%3B_%28Marah%3F%29._LOC_matpc.01944.jpg?width=320",
+          "label": "Источники Моисеевы (Айн Хавара, кандидат на Мару) — фото Матсона",
+          "credit": "G. Eric & Edith Matson / Library of Congress · Public domain · Wikimedia Commons",
           "type": "geo",
           "alt": "Синайский источник"
         }
@@ -284,14 +284,14 @@
       "story": "<p>После горьких вод Мары Израиль приходит в Елим: двенадцать источников и семьдесят пальм. Текст намеренно противопоставляет испытание и утешение: Бог не только испытывает, но и даёт место отдыха.</p>",
       "bible": "<div class=\"verse\">«И пришли в Елим; там было двенадцать источников воды и семьдесят финиковых дерев; и расположились там станом при водах».<span>ИСХОД 15:27</span></div>",
       "arch": "<p>Часто предлагается Вади Гарандель или соседние оазисы западного Синая. Идентификация вероятностная: карта фиксирует библейский стан и тип оазиса, а не окончательную точку.</p>",
-      "he_deep": "<div class=\"he-block\"><div class=\"he-word\"><span class=\"hw\" lang=\"he\">אֵילִם</span><span class=\"he-tr\">Элим</span></div><div class=\"he-etym\">От <span class=\"hw\" lang=\"he\">אַיִל</span> — «овен, мощное дерево». 12 источников = 12 колен; 70 пальм = 70 старейшин (Числ 11).</div><div class=\"he-refs\">Исх 15:27 · Числ 33:9</div></div>",
+      "he_deep": "<div class=\"he-block\"><div class=\"he-word\"><span class=\"hw\" lang=\"he\">אֵילִם</span><span class=\"he-tr\">Элим</span></div><div class=\"he-etym\">Мн. число от <span class=\"hw\" lang=\"he\">אַיִל</span> (IV) / <span class=\"hw\" lang=\"he\">אֵילָה</span> — «теребинт, крупное тенистое дерево»: «место теребинтов или больших деревьев» (BDB H362, H352 IV; не путать с омонимом אַיִל I — «овен»). Сопоставление 12 источников с 12 коленами и 70 пальм с 70 старейшинами (Исх 24:1; Числ 11:16) — позднейшая иудейская и патристическая (Ориген) интерпретация; сам текст Исх 15:27 описывает оазис без символической расшифровки.</div><div class=\"he-refs\">Исх 15:27 · Числ 33:9</div></div>",
       "bible_extra": "<p class=\"bib-note\"><b>Отдых после испытания:</b> За Мара следует Елим — принцип: за испытанием Бог даёт утешение (2Кор 1:3-5).</p>",
       "photos": [
         {
-          "src": "https://upload.wikimedia.org/wikipedia/commons/thumb/7/7e/Wadi_Gharandel.jpg/640px-Wadi_Gharandel.jpg",
-          "thumb": "https://upload.wikimedia.org/wikipedia/commons/thumb/7/7e/Wadi_Gharandel.jpg/200px-Wadi_Gharandel.jpg",
+          "src": "https://commons.wikimedia.org/wiki/Special:FilePath/Entrance_to_W%C3%A2dy_Gharandel_%28NYPL_b10607452-80729%29.jpg?width=1280",
+          "thumb": "https://commons.wikimedia.org/wiki/Special:FilePath/Entrance_to_W%C3%A2dy_Gharandel_%28NYPL_b10607452-80729%29.jpg?width=320",
           "label": "Вади Гарандель — возможный Елим",
-          "credit": "Wikimedia Commons",
+          "credit": "Col. Wilson (Picturesque Palestine, 1881) / NYPL scan · Public domain · Wikimedia Commons",
           "type": "geo",
           "alt": "Вади Гарандель"
         }
@@ -323,10 +323,10 @@
       "bible_extra": "<p class=\"bib-note\"><b>Скала и победа:</b> 1Кор 10:4 — «камень же был Христос» (1Кор 10:4). Руки Моисея — прообраз ходатайства. Иисус Навин = прообраз Иисуса Христа.</p>",
       "photos": [
         {
-          "src": "https://upload.wikimedia.org/wikipedia/commons/thumb/c/c2/Wadi_Feiran.jpg/640px-Wadi_Feiran.jpg",
-          "thumb": "https://upload.wikimedia.org/wikipedia/commons/thumb/c/c2/Wadi_Feiran.jpg/200px-Wadi_Feiran.jpg",
+          "src": "https://commons.wikimedia.org/wiki/Special:FilePath/Wadi_Feiran_997009324723105171.jpg?width=1280",
+          "thumb": "https://commons.wikimedia.org/wiki/Special:FilePath/Wadi_Feiran_997009324723105171.jpg?width=320",
           "label": "Вади Фейран — возможный Рефидим",
-          "credit": "Wikimedia Commons",
+          "credit": "Boris Carmi (Meitar Collection, NLI) · CC BY 4.0 · Wikimedia Commons",
           "type": "geo",
           "alt": "Вади Фейран"
         }
@@ -363,10 +363,10 @@
       "dispute": "<div class=\"dispute-block\"><div class=\"dispute-title\">⚖ Гора Синай: Джебель Муса или Джебель Лоз?</div><div class=\"dispute-pos cons\"><b>Джебель Муса (Южный Синай)</b>: традиция с IV в. н.э., монастырь Св. Екатерины, непрерывная паломническая история. <span class=\"conf-hi\">Надёжность: высокая (традиция)</span></div><div class=\"dispute-pos alt\"><b>Джебель Лоз (Саудовская Аравия)</b>: Рон Уайатт + Боб Корнуки (~1980-2000); Гал 4:25 «Синай в Аравии». Спорная гипотеза, не принятая основным потоком. <span class=\"conf-lo\">Надёжность: спорная</span></div><div class=\"dispute-note\">Позиция: Джебель Муса — наиболее обоснованная идентификация. Гал 4:25: «Аравия» в I в. н.э. включала Синайский полуостров.</div></div>",
       "photos": [
         {
-          "src": "https://upload.wikimedia.org/wikipedia/commons/thumb/4/4a/Mount_Sinai_%28Jabal_Musa%29.jpg/640px-Mount_Sinai_%28Jabal_Musa%29.jpg",
-          "thumb": "https://upload.wikimedia.org/wikipedia/commons/thumb/4/4a/Mount_Sinai_%28Jabal_Musa%29.jpg/200px-Mount_Sinai_%28Jabal_Musa%29.jpg",
+          "src": "https://commons.wikimedia.org/wiki/Special:FilePath/Mount_Sinai_morning_04.jpg?width=1280",
+          "thumb": "https://commons.wikimedia.org/wiki/Special:FilePath/Mount_Sinai_morning_04.jpg?width=320",
           "label": "Джебель Муса — традиционная гора Синай",
-          "credit": "Wikimedia Commons",
+          "credit": "Abraham · CC BY-SA 4.0 · Wikimedia Commons",
           "type": "arch",
           "alt": "Гора Синай — Джебель Муса"
         }
@@ -402,10 +402,10 @@
       "he_deep": "<div class=\"he-block\"><div class=\"he-word\"><span class=\"hw\" lang=\"he\">קָדֵשׁ בַּרְנֵעַ · מֵי מְרִיבָה</span><span class=\"he-tr\">Кадеш-Барнеа · Воды Меривы</span></div><div class=\"he-etym\"><b>קָדֵשׁ</b> — «святой, отделённый»: священный оазис. <b>בַּרְנֵעַ</b> — этимология неясна (возможно «сын скитания» или древний топоним). <b>מֵי מְרִיבָה</b> (<em>воды распри</em>): <span class=\"hw\" lang=\"he\">רִיב</span> — «тяжба, спор». Здесь Моисей ударил по скале вместо того чтобы говорить с ней (Числ 20:11) — и потерял право войти в Ханаан. Три имени одного места: Кадеш, Мерива, Эйн Мишпат («источник суда», Быт 14:7).</div><div class=\"he-refs\">Числ 13:26; 14:29; 20:1–13; 32:8 · Втор 1:19–46; 9:23 · Пс 77:20; 94:8</div></div>",
       "photos": [
         {
-          "src": "https://upload.wikimedia.org/wikipedia/commons/thumb/4/4f/Ein_el-Qudeirat.jpg/640px-Ein_el-Qudeirat.jpg",
-          "thumb": "https://upload.wikimedia.org/wikipedia/commons/thumb/4/4f/Ein_el-Qudeirat.jpg/200px-Ein_el-Qudeirat.jpg",
+          "src": "https://commons.wikimedia.org/wiki/Special:FilePath/PikiWiki_Israel_75836_the_oasis_of_kadesh_barnea.jpg?width=1280",
+          "thumb": "https://commons.wikimedia.org/wiki/Special:FilePath/PikiWiki_Israel_75836_the_oasis_of_kadesh_barnea.jpg?width=320",
           "label": "Эйн эль-Кудейрат — оазис",
-          "credit": "Wikimedia Commons",
+          "credit": "Roni Königsberg / PikiWiki Israel · CC BY 2.5 · Wikimedia Commons",
           "type": "arch",
           "alt": "Оазис Эйн эль-Кудейрат"
         }
@@ -439,10 +439,10 @@
       "bible_extra": "<p class=\"bib-note\"><b>Смерть первосвященника:</b> Священство переходит. Ветхозаветное священство смертно; Христос — «Священник вовек» (Евр 7:17).</p>",
       "photos": [
         {
-          "src": "https://upload.wikimedia.org/wikipedia/commons/thumb/9/9a/Jebel_Harun_Petra.jpg/640px-Jebel_Harun_Petra.jpg",
-          "thumb": "https://upload.wikimedia.org/wikipedia/commons/thumb/9/9a/Jebel_Harun_Petra.jpg/200px-Jebel_Harun_Petra.jpg",
+          "src": "https://commons.wikimedia.org/wiki/Special:FilePath/Mt_Harun_from_Taybe.JPG?width=1280",
+          "thumb": "https://commons.wikimedia.org/wiki/Special:FilePath/Mt_Harun_from_Taybe.JPG?width=320",
           "label": "Джебель Харун — гора Аарона близ Петры",
-          "credit": "Wikimedia Commons",
+          "credit": "Uri · CC BY-SA 3.0 · Wikimedia Commons",
           "type": "geo",
           "alt": "Гора Аарона"
         }
@@ -470,15 +470,15 @@
       "story": "<p>Последний стан: здесь произнесены речи Второзакония, благословение Моисея, перепись народа. Моисей взошёл на Нево (<span class='hw' lang='he'>נְבוֹ</span>) и увидел всю землю — и умер там, «никто не знает места погребения его даже до сего дня» (Втор 34:6). Израиль оплакивал его тридцать дней — и перешёл Иордан под вождством Иисуса Навина.</p>",
       "bible": "<div class=\"verse\">«И умер там Моисей, раб Господень, в земле Моавитской, по слову Господню».<span>ВТОРОЗАКОНИЕ 34:5</span></div><div class=\"verse\">«И не было более у Израиля пророка такого, как Моисей, которого Господь знал лицем к лицу».<span>ВТОРОЗАКОНИЕ 34:10</span></div>",
       "arch": "<p>Равнины Моавитские — хорошо идентифицированный регион к востоку от нижнего Иордана, напротив Иерихона. Нево (Джебель Нейба, ~817 м) — традиционное место смерти Моисея; на вершине — мозаичная карта IV в. и мемориальная церковь. Раскопки подтверждают железновековые поселения; для бронзового века — номадический характер.</p>",
-      "he_deep": "<div class=\"he-block\"><div class=\"he-word\"><span class=\"hw\" lang=\"he\">עַרְבוֹת מוֹאָב · הַר נְבוֹ</span><span class=\"he-tr\">Равнины Моава · гора Нево</span></div><div class=\"he-etym\"><b>עַרְבָה</b> (<em>арава</em>) — «степь, пустая равнина, иссушённая земля»: долина Иорданского рифта. Отсюда топоним Арава (пустыня к востоку от Мёртвого моря). <b>מוֹאָב</b> — «от отца» (так Лот назвал сына от старшей дочери, Быт 19:37 — игривая этимология текста). <b>נְבוֹ</b> — возможно от аккад. <em>Набу</em> (бог писцов); или от <span class=\"hw\" lang=\"he\">נבא</span> — «пророчествовать». Именно здесь умирает величайший пророк Израиля.</div><div class=\"he-refs\">Числ 22:1; 36:13 · Втор 32:49; 34:1-12 · Пс 82:10–11</div></div>",
+      "he_deep": "<div class=\"he-block\"><div class=\"he-word\"><span class=\"hw\" lang=\"he\">עַרְבוֹת מוֹאָב · הַר נְבוֹ</span><span class=\"he-tr\">Равнины Моава · гора Нево</span></div><div class=\"he-etym\"><b>עַרְבָה</b> (<em>арава</em>) — «степь, пустая равнина, иссушённая земля»: долина Иорданского рифта. Отсюда топоним Арава (рифтовая долина к югу от Мёртвого моря до залива Эйлат/Акаба). <b>מוֹאָב</b> — «от отца» (так Лот назвал сына от старшей дочери, Быт 19:37 — игривая этимология текста). <b>נְבוֹ</b> — возможно от аккад. <em>Набу</em> (бог писцов); или от <span class=\"hw\" lang=\"he\">נבא</span> — «пророчествовать». Именно здесь умирает величайший пророк Израиля.</div><div class=\"he-refs\">Числ 22:1; 36:13 · Втор 32:49; 34:1-12 · Пс 82:10–11</div></div>",
       "photos": [
         {
-          "src": "https://upload.wikimedia.org/wikipedia/commons/thumb/b/bf/Mount_Nebo_View.jpg/640px-Mount_Nebo_View.jpg",
-          "thumb": "https://upload.wikimedia.org/wikipedia/commons/thumb/b/bf/Mount_Nebo_View.jpg/200px-Mount_Nebo_View.jpg",
-          "label": "Вид с Нево на Ханаан",
-          "credit": "Wikimedia Commons",
+          "src": "https://commons.wikimedia.org/wiki/Special:FilePath/Mount_Nebo_View.jpg?width=1280",
+          "thumb": "https://commons.wikimedia.org/wiki/Special:FilePath/Mount_Nebo_View.jpg?width=320",
+          "label": "Гора Нево в Иордании — традиционное место смерти Моисея",
+          "credit": "Freedom's Falcon · CC BY-SA 3.0 · Wikimedia Commons",
           "type": "geo",
-          "alt": "Вид с горы Нево"
+          "alt": "Гора Нево в Иордании"
         }
       ],
       "bible_extra": "<p class=\"bib-note\"><b>Смерть Моисея:</b> Тора заканчивается не Ханааном. Закон не вводит в обетование — нужен Иисус (Навин). Втор 18:15 обещает Пророка.</p>",
@@ -580,7 +580,7 @@
       },
       {
         "title": "Петра / Рекем",
-        "detail": "Отождествление Кадеса с Рекем (Петрой) восходит к Иосифу Флавию (Древности IV.4.7; IV.7.1 — погребение Мириами) и Евсевию Кесарийскому (Ономастикон, IV в.); отвергается большинством исследователей по географии Числ 20–34 и Втор 1:2 (современные апологетические аргументы bible.ca консенсусом не приняты).",
+        "detail": "Отождествление Кадеса с Рекем (Петрой) восходит к Иосифу Флавию (Древности IV.4.6, § 78 — погребение Мариам на горе Син; IV.4.7 / IV.7.1, § 82 — переход к Арке/Рекему, то есть Петре, и смерть там Аарона на горе Ор: события Числ 20 у Кадеша Иосиф помещает у Петры) и Евсевию Кесарийскому (Ономастикон, IV в.); отвергается большинством исследователей по географии Числ 20–34 и Втор 1:2 (современные апологетические аргументы bible.ca консенсусом не приняты).",
         "status": "alternative"
       }
     ],

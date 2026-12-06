@@ -3,13 +3,13 @@
     "id": "shvatim",
     "title": "12 Колен Израиля",
     "title_he": "שִׁבְטֵי יִשְׂרָאֵל",
-    "subtitle": "Наследие колен · Иисус Навин 13–21",
+    "subtitle": "Завоевание и наследие колен · Иисус Навин · ~1406–1375 гг. до н.э.",
     "era": "bronze_late",
     "stats": {
       "places": 18,
       "stages": 3,
-      "verses": 400,
-      "years": -1,
+      "verses": 658,
+      "years": 31,
       "stories": 5,
       "photos": 18,
       "scientific_variants": 9
@@ -128,10 +128,10 @@
       "bible": "<div class=\"verse\">«Не отойдет скипетр от Иуды и законодатель от чресл его, доколе не приидет Примиритель».<span>БЫТИЕ 49:10</span></div>",
       "photos": [
         {
-          "src": "https://upload.wikimedia.org/wikipedia/commons/thumb/9/9e/Hebron_Cave_of_the_Patriarchs.jpg/640px-Hebron_Cave_of_the_Patriarchs.jpg",
-          "thumb": "https://upload.wikimedia.org/wikipedia/commons/thumb/9/9e/Hebron_Cave_of_the_Patriarchs.jpg/200px-Hebron_Cave_of_the_Patriarchs.jpg",
+          "src": "https://commons.wikimedia.org/wiki/Special:FilePath/Hebron_Cave_of_the_Patriarchs.jpg?width=1280",
+          "thumb": "https://commons.wikimedia.org/wiki/Special:FilePath/Hebron_Cave_of_the_Patriarchs.jpg?width=320",
           "label": "Хеврон — пещера Махпела",
-          "credit": "Wikimedia Commons",
+          "credit": "Djampa · CC BY-SA 4.0 · Wikimedia Commons",
           "type": "arch",
           "alt": "Пещера Патриархов"
         }
@@ -158,10 +158,10 @@
       "bible": "<div class=\"verse\">«Все общество сынов Израилевых собралось в Силом, и поставили там скинию собрания».<span>ИИСУС НАВИН 18:1</span></div>",
       "photos": [
         {
-          "src": "https://upload.wikimedia.org/wikipedia/commons/thumb/a/a8/Tel_Shiloh_%28Khirbet_Seilun%29_-_panoramio.jpg/640px-Tel_Shiloh_%28Khirbet_Seilun%29_-_panoramio.jpg",
-          "thumb": "https://upload.wikimedia.org/wikipedia/commons/thumb/a/a8/Tel_Shiloh_%28Khirbet_Seilun%29_-_panoramio.jpg/200px-Tel_Shiloh_%28Khirbet_Seilun%29_-_panoramio.jpg",
+          "src": "https://commons.wikimedia.org/wiki/Special:FilePath/Khirbet_Seilun_18.JPG?width=1280",
+          "thumb": "https://commons.wikimedia.org/wiki/Special:FilePath/Khirbet_Seilun_18.JPG?width=320",
           "label": "Силом — центр Ефрема",
-          "credit": "Wikimedia Commons",
+          "credit": "Abraham Sobkowski OFM · CC BY-SA 3.0 · Wikimedia Commons",
           "type": "arch",
           "alt": "Тель Шило"
         }
@@ -190,10 +190,10 @@
       "he_deep": "<div class=\"he-block\"><div class=\"he-word\"><span class=\"hw\" lang=\"he\">מְנַשֶּׁה</span><span class=\"he-tr\">Менаше</span></div><div class=\"he-etym\">«Заставляющий забыть» — Иосиф: «Бог дал мне забыть все несчастья мои и весь дом отца моего» (Быт 41:51). Единственное колено, разделённое на две половины — западную и восточную. Гедеон, один из величайших судей, был из Манассии.</div><div class=\"he-refs\">Быт 41:50-52; 48:13-20 · Нав 17:1-13 · Суд 6:11-15</div></div>",
       "photos": [
         {
-          "src": "https://upload.wikimedia.org/wikipedia/commons/thumb/7/72/Samaria_landscape.jpg/640px-Samaria_landscape.jpg",
-          "thumb": "https://upload.wikimedia.org/wikipedia/commons/thumb/7/72/Samaria_landscape.jpg/200px-Samaria_landscape.jpg",
+          "src": "https://commons.wikimedia.org/wiki/Special:FilePath/The_Holy_Land._The_Site_of_the_Ancient_City_of_Samaria_%28NBY_444286%29.jpg?width=1280",
+          "thumb": "https://commons.wikimedia.org/wiki/Special:FilePath/The_Holy_Land._The_Site_of_the_Ancient_City_of_Samaria_%28NBY_444286%29.jpg?width=320",
           "label": "Самарийский ландшафт — Манассия",
-          "credit": "Wikimedia Commons",
+          "credit": "Unknown / Library of Congress · Public domain · Wikimedia Commons",
           "type": "geo",
           "alt": "Самария"
         }
@@ -219,15 +219,15 @@
       "he_deep": "<div class=\"he-block\"><div class=\"he-word\"><span class=\"hw\" lang=\"he\">מְנַשֶּׁה · גִּלְעָד</span><span class=\"he-tr\">Менаше · Гильад</span></div><div class=\"he-etym\">Восточная половина Манассии — Галаад и Васан. Иаир из Манассии взял 60 городов. Иеффай Галаадитянин также был отсюда. Разделённое колено показывает: благословение может быть на обеих сторонах Иордана.</div><div class=\"he-refs\">Нав 13:29-31; 17:1 · Суд 10:3-4</div></div>",
       "photos": [
         {
-          "src": "https://upload.wikimedia.org/wikipedia/commons/thumb/4/42/Gilead_region_Jordan.jpg/640px-Gilead_region_Jordan.jpg",
-          "thumb": "https://upload.wikimedia.org/wikipedia/commons/thumb/4/42/Gilead_region_Jordan.jpg/200px-Gilead_region_Jordan.jpg",
+          "src": "https://commons.wikimedia.org/wiki/Special:FilePath/%D7%92%D7%91%D7%A2%D7%AA_%D7%90%D7%A8%D7%A0%D7%95%D7%9F.jpg?width=1280",
+          "thumb": "https://commons.wikimedia.org/wiki/Special:FilePath/%D7%92%D7%91%D7%A2%D7%AA_%D7%90%D7%A8%D7%A0%D7%95%D7%9F.jpg?width=320",
           "label": "Галаад — восточный Манассия",
-          "credit": "Wikimedia Commons",
+          "credit": "Yair Db · CC BY-SA 4.0 · Wikimedia Commons",
           "type": "geo",
           "alt": "Галаад"
         }
       ],
-      "arch": "<p>Удел Манассии восточный (Нав 17, 13:29–31) — за Иорданом, Васан. Авирам (Абел-Шиттим), Голаны. Земля Манассиии на востоке простиралась до горы Ермон; раскопки укреплённых городов басанского типа.</p>",
+      "arch": "<p>Удел Манассии восточный (Нав 17, 13:29–31) — за Иорданом, Васан. Маханаим (пограничный пункт удела), Аштароф и Едреи (столицы Ога Васанского) и 60 селений Иаира в Васане (Нав 13:30–31), а также город-убежище Голан (Втор 4:43; Нав 20:8). Земля Манассии на востоке простиралась от Маханаима через Галаад и Васан до горы Ермон; на базальтовом плато Васана сохранились укреплённые поселения бронзового и железного веков.</p>",
       "placeId": "manasseh-e"
     },
     {
@@ -249,10 +249,10 @@
       "bible_extra": "<p class=\"bib-note\"><b>Малое, но избранное:</b> Самое маленькое колено, но из него вышли: Саул (первый царь), Савл/Павел (апостол язычников), Есфирь и Мардохей. В благословении Иакова Вениамин — «хищный волк» (Быт 49:27) — но Бог превращает хищников в апостолов.</p>",
       "photos": [
         {
-          "src": "https://upload.wikimedia.org/wikipedia/commons/thumb/a/a0/Judean_Desert.jpg/640px-Judean_Desert.jpg",
-          "thumb": "https://upload.wikimedia.org/wikipedia/commons/thumb/a/a0/Judean_Desert.jpg/200px-Judean_Desert.jpg",
+          "src": "https://commons.wikimedia.org/wiki/Special:FilePath/Judaean_desert_banner.jpg?width=1280",
+          "thumb": "https://commons.wikimedia.org/wiki/Special:FilePath/Judaean_desert_banner.jpg?width=320",
           "label": "Иудейская пустыня — Вениамин",
-          "credit": "Wikimedia Commons",
+          "credit": "matanya / Tamuz · CC BY 2.5 · Wikimedia Commons",
           "type": "geo",
           "alt": "Иудейская пустыня"
         }
@@ -276,10 +276,10 @@
       "story": "<p>Изначально Дан получил удел в Шфеле, но не смог завоевать его. Колено переселилось на север и захватило Лаис (позже Дан). «От Дана до Вирсавии» — северная и южная границы Израиля.</p>",
       "photos": [
         {
-          "src": "https://upload.wikimedia.org/wikipedia/commons/thumb/f/f2/Dan_Gate.jpg/640px-Dan_Gate.jpg",
-          "thumb": "https://upload.wikimedia.org/wikipedia/commons/thumb/f/f2/Dan_Gate.jpg/200px-Dan_Gate.jpg",
+          "src": "https://commons.wikimedia.org/wiki/Special:FilePath/Tel-dan-kanaanite-gate-a.JPG?width=1280",
+          "thumb": "https://commons.wikimedia.org/wiki/Special:FilePath/Tel-dan-kanaanite-gate-a.JPG?width=320",
           "label": "Ворота Тель Дана",
-          "credit": "Wikimedia Commons",
+          "credit": "Mboesch · CC BY-SA 4.0 · Wikimedia Commons",
           "type": "arch",
           "alt": "Тель Дан"
         }
@@ -306,10 +306,10 @@
       "bible": "<div class=\"verse\">«Разделю их в Иакове и рассею их в Израиле».<span>БЫТИЕ 49:7</span></div>",
       "photos": [
         {
-          "src": "https://upload.wikimedia.org/wikipedia/commons/thumb/9/94/Negev_desert_panorama.jpg/640px-Negev_desert_panorama.jpg",
-          "thumb": "https://upload.wikimedia.org/wikipedia/commons/thumb/9/94/Negev_desert_panorama.jpg/200px-Negev_desert_panorama.jpg",
+          "src": "https://commons.wikimedia.org/wiki/Special:FilePath/Negev_Large_Makhtesh_Crater%2C_Negev_Desert_%28469168726%29.jpg?width=1280",
+          "thumb": "https://commons.wikimedia.org/wiki/Special:FilePath/Negev_Large_Makhtesh_Crater%2C_Negev_Desert_%28469168726%29.jpg?width=320",
           "label": "Пустыня Негев — Симеон",
-          "credit": "Wikimedia Commons",
+          "credit": "brewbooks · CC BY-SA 2.0 · Wikimedia Commons",
           "type": "geo",
           "alt": "Негев"
         }
@@ -335,10 +335,10 @@
       "story": "<p>Иссахар получил плодородную Изреельскую долину с городами Изреель, Сунем, Ен-Ганним. «Осёл крепкий, лежащий между протоками вод» (Быт 49:14) — земледельческое колено, снабжавшее Израиль продовольствием.</p>",
       "photos": [
         {
-          "src": "https://upload.wikimedia.org/wikipedia/commons/thumb/f/f6/Jezreel_Valley.jpg/640px-Jezreel_Valley.jpg",
-          "thumb": "https://upload.wikimedia.org/wikipedia/commons/thumb/f/f6/Jezreel_Valley.jpg/200px-Jezreel_Valley.jpg",
+          "src": "https://commons.wikimedia.org/wiki/Special:FilePath/Jezreel_Valley.jpg?width=1280",
+          "thumb": "https://commons.wikimedia.org/wiki/Special:FilePath/Jezreel_Valley.jpg?width=320",
           "label": "Изреельская долина",
-          "credit": "Wikimedia Commons",
+          "credit": "Darko Tepert Donatus · CC BY-SA 2.5 · Wikimedia Commons",
           "type": "geo",
           "alt": "Изреельская долина"
         }
@@ -366,12 +366,12 @@
       "bible_extra": "<p class=\"bib-note\"><b>Торговое колено:</b> Завулон получил выход к морским путям. На его земле находился Назарет. Пророчество Исайи о земле Завулоновой и Неффалимовой («земля Завулонова и земля Неффалимова» — Мф 4:15; ср. Ис 9:1) исполнилось в служении Христа в Галилее.</p>",
       "photos": [
         {
-          "src": "https://upload.wikimedia.org/wikipedia/commons/thumb/1/1e/Lower_Galilee.jpg/640px-Lower_Galilee.jpg",
-          "thumb": "https://upload.wikimedia.org/wikipedia/commons/thumb/1/1e/Lower_Galilee.jpg/200px-Lower_Galilee.jpg",
-          "label": "Нижняя Галилея — Завулон",
-          "credit": "Wikimedia Commons",
+          "src": "https://commons.wikimedia.org/wiki/Special:FilePath/Mount-Arbel-189.jpg?width=1280",
+          "thumb": "https://commons.wikimedia.org/wiki/Special:FilePath/Mount-Arbel-189.jpg?width=320",
+          "label": "Горы Арбель и Нитай — Нижняя Галилея, Завулон",
+          "credit": "Bukvoed · CC BY 3.0 · Wikimedia Commons",
           "type": "geo",
-          "alt": "Завулон"
+          "alt": "Горы Арбель и Нитай в Нижней Галилее"
         }
       ],
       "arch": "<p>Удел Завулона (Нав 19:10–16) — Нижняя Галилея. Города: Беф-Саул, Вифлеем Галилейский (не иудейский!), Назарет (возможно на границе). Пророчество: «при береге морском будет жить и у пристани корабельной» (Быт 49:13) — доступ к заливу Акко.</p>",
@@ -394,10 +394,10 @@
       "bible": "<div class=\"verse\">«Земля Завулонова и земля Неффалимова… народ, сидящий во тьме, увидел свет великий».<span>МАТФЕЯ 4:15-16</span></div>",
       "photos": [
         {
-          "src": "https://upload.wikimedia.org/wikipedia/commons/thumb/5/5f/Sea_of_Galilee_%28panoramic%29.jpg/640px-Sea_of_Galilee_%28panoramic%29.jpg",
-          "thumb": "https://upload.wikimedia.org/wikipedia/commons/thumb/5/5f/Sea_of_Galilee_%28panoramic%29.jpg/200px-Sea_of_Galilee_%28panoramic%29.jpg",
+          "src": "https://commons.wikimedia.org/wiki/Special:FilePath/Sea_of_Galilee_Tiberias_Ginosar_200704.JPG?width=1280",
+          "thumb": "https://commons.wikimedia.org/wiki/Special:FilePath/Sea_of_Galilee_Tiberias_Ginosar_200704.JPG?width=320",
           "label": "Галилейское море — Неффалим",
-          "credit": "Wikimedia Commons",
+          "credit": "gugganij · CC BY-SA 3.0 · Wikimedia Commons",
           "type": "geo",
           "alt": "Галилейское море"
         }
@@ -423,10 +423,10 @@
       "story": "<p>Асир получил северное побережье Средиземного моря с городами Акко, Тир, Сидон. Благословение Моисея: «благословен между сынами Асир… и окунет в елей ногу свою» (Втор 33:24) — регион славился оливковым маслом.</p>",
       "photos": [
         {
-          "src": "https://upload.wikimedia.org/wikipedia/commons/thumb/2/2c/Akko_Crusader_walls.jpg/640px-Akko_Crusader_walls.jpg",
-          "thumb": "https://upload.wikimedia.org/wikipedia/commons/thumb/2/2c/Akko_Crusader_walls.jpg/200px-Akko_Crusader_walls.jpg",
+          "src": "https://commons.wikimedia.org/wiki/Special:FilePath/Akka_%28Acre%2C_Accho%29._Acre._Crusader_sea_wall._1920_to_1933._matpc.15397.jpg?width=1280",
+          "thumb": "https://commons.wikimedia.org/wiki/Special:FilePath/Akka_%28Acre%2C_Accho%29._Acre._Crusader_sea_wall._1920_to_1933._matpc.15397.jpg?width=320",
           "label": "Акко — побережье Асира",
-          "credit": "Wikimedia Commons",
+          "credit": "American Colony (Jerusalem), Photo Dept. / Library of Congress · Public domain · Wikimedia Commons",
           "type": "geo",
           "alt": "Акко"
         }
@@ -452,10 +452,10 @@
       "story": "<p>Гад получил удел к югу от восточного Манассии и к северу от Рувима — территорию от Галаада до равнин Моава. Гадитяне славились как храбрые воины. Благословение Моисея: «он покоится как лев» (Втор 33:20).</p>",
       "photos": [
         {
-          "src": "https://upload.wikimedia.org/wikipedia/commons/thumb/4/42/Gilead_region_Jordan.jpg/640px-Gilead_region_Jordan.jpg",
-          "thumb": "https://upload.wikimedia.org/wikipedia/commons/thumb/4/42/Gilead_region_Jordan.jpg/200px-Gilead_region_Jordan.jpg",
+          "src": "https://commons.wikimedia.org/wiki/Special:FilePath/%D7%92%D7%91%D7%A2%D7%AA_%D7%90%D7%A8%D7%A0%D7%95%D7%9F.jpg?width=1280",
+          "thumb": "https://commons.wikimedia.org/wiki/Special:FilePath/%D7%92%D7%91%D7%A2%D7%AA_%D7%90%D7%A8%D7%A0%D7%95%D7%9F.jpg?width=320",
           "label": "Галаадские горы — Гад",
-          "credit": "Wikimedia Commons",
+          "credit": "Yair Db · CC BY-SA 4.0 · Wikimedia Commons",
           "type": "geo",
           "alt": "Галаад"
         }
@@ -481,17 +481,17 @@
       "story": "<p>Рувим — первенец Иакова, но потерял первородство из-за греха с Валлой. Получил южное Заиорданье от Арнона до Есевона. Племя постепенно растворилось среди моавитян. Благословение: «Рувим, первенец мой… но ты бушевал, как вода» (Быт 49:3-4).</p>",
       "photos": [
         {
-          "src": "https://upload.wikimedia.org/wikipedia/commons/thumb/6/6b/Machareus_view.jpg/640px-Machareus_view.jpg",
-          "thumb": "https://upload.wikimedia.org/wikipedia/commons/thumb/6/6b/Machareus_view.jpg/200px-Machareus_view.jpg",
-          "label": "Заиорданье — регион Рувима",
-          "credit": "Wikimedia Commons",
+          "src": "https://commons.wikimedia.org/wiki/Special:FilePath/Machaerus%2C_Jordan_%2834843284322%29.jpg?width=1280",
+          "thumb": "https://commons.wikimedia.org/wiki/Special:FilePath/Machaerus%2C_Jordan_%2834843284322%29.jpg?width=320",
+          "label": "Махерон (Мукавир) — восточнее Мёртвого моря, регион Рувима",
+          "credit": "Carole Raddato · CC BY-SA 2.0 · Wikimedia Commons",
           "type": "geo",
-          "alt": "Заиорданье"
+          "alt": "Крепость Махерон в Заиорданье"
         }
       ],
       "he_deep": "<div class=\"he-block\"><div class=\"he-word\"><span class=\"hw\" lang=\"he\">רְאוּבֵן</span><span class=\"he-tr\">Реувен</span></div><div class=\"he-etym\">«Смотрите — сын!» — восклицание Лии при рождении первенца (Быт 29:32). Рувим потерял первородство из-за греха с Валлой (Быт 35:22). Колено получило удел в Заиорданье и постепенно растворилось.</div><div class=\"he-refs\">Быт 29:32; 49:3-4 · Числ 32:1-5 · Нав 13:15-23</div></div>",
       "bible_extra": "<p class=\"bib-note\"><b>Потерянное первородство:</b> Рувим был первенцем Иакова, но потерял первородство из-за греха. Его удел в Заиорданье — первый захваченный, но и первый потерянный. Колено постепенно растворилось среди моавитян.</p>",
-      "arch": "<p>Удел Рувима (Нав 13:15–23) — за Иорданом, к югу от Арнона. Есевон (Хешбон — раскопки открыли моавитские/израильские слои), Дивон. Первоначальный удел, но колено рано ассимилировалось среди моавитян. «Рувим, первенец мой» (Быт 49:3).</p>",
+      "arch": "<p>Удел Рувима (Нав 13:15–23) — за Иорданом, к северу от Арнона — плато Мишор бывшего царства Сигона от Ароира у Арнона до Есевона и подножия Писги/Нево (собственно Моав южнее Арнона Израилю не принадлежал — Втор 2:9). Есевон (Тель Хисбан — слои железного века II и позднее; городского слоя поздней бронзы на телле не найдено), Дивон (Дибан — находка стелы моавитского царя Месы, IX в.). Первоначальный удел на границе с Моавом, где влияние моавитян было постоянным. «Рувим, первенец мой» (Быт 49:3).</p>",
       "placeId": "reuben"
     },
     {
@@ -511,10 +511,10 @@
       "bible": "<div class=\"verse\">«…и обрушилась вся стена города до своего основания, и весь народ пошел в город, каждый с своей стороны, и взяли город».<span>ИИСУС НАВИН 6:20</span></div>",
       "photos": [
         {
-          "src": "https://upload.wikimedia.org/wikipedia/commons/thumb/5/5a/Tell_es-Sultan_%28Jericho%29.jpg/640px-Tell_es-Sultan_%28Jericho%29.jpg",
-          "thumb": "https://upload.wikimedia.org/wikipedia/commons/thumb/5/5a/Tell_es-Sultan_%28Jericho%29.jpg/200px-Tell_es-Sultan_%28Jericho%29.jpg",
+          "src": "https://commons.wikimedia.org/wiki/Special:FilePath/Jericho_BW_1.jpg?width=1280",
+          "thumb": "https://commons.wikimedia.org/wiki/Special:FilePath/Jericho_BW_1.jpg?width=320",
           "label": "Тель эс-Султан — Иерихон",
-          "credit": "Wikimedia Commons",
+          "credit": "Berthold Werner · Public domain · Wikimedia Commons",
           "type": "arch",
           "alt": "Древний Иерихон"
         }
@@ -545,10 +545,10 @@
       "dispute": "<div class=\"dispute-block\"><div class=\"dispute-title\">Гай (Эт-Телль): археологическая проблема</div><div class=\"dispute-pos cons\"><b>Эт-Телль = Гай?</b> Раннебронзовый город (3100–2400 до н.э.). Разрушен ок. 2400 г. — за 1000 лет до Иисуса Навина. <span class=\"conf-med\">Надёжность идентификации: средняя</span></div><div class=\"dispute-pos alt\"><b>Альтернативы:</b> (1) Гай мог быть военным форпостом, не городом. (2) Название «Гай» (руины) могло быть дано позже. (3) Локализация может быть неверной. <span class=\"conf-lo\">Надёжность: низкая</span></div><div class=\"dispute-note\">YEC позиция: библейский текст точен. Археологическая проблема Гая — одна из самых сложных. Возможное решение: Bethel и Ai были единым военным объектом, или локализация требует пересмотра.</div></div>",
       "photos": [
         {
-          "src": "https://upload.wikimedia.org/wikipedia/commons/thumb/3/3e/Et-Tell.jpg/640px-Et-Tell.jpg",
-          "thumb": "https://upload.wikimedia.org/wikipedia/commons/thumb/3/3e/Et-Tell.jpg/200px-Et-Tell.jpg",
+          "src": "https://commons.wikimedia.org/wiki/Special:FilePath/Et-Tell_%28Ai%29_ruins.jpg?width=1280",
+          "thumb": "https://commons.wikimedia.org/wiki/Special:FilePath/Et-Tell_%28Ai%29_ruins.jpg?width=320",
           "label": "Эт-Телль — возможный Гай",
-          "credit": "Wikimedia Commons",
+          "credit": "Alex Ostrovsky · CC BY-SA 4.0 · Wikimedia Commons",
           "type": "arch",
           "alt": "Эт-Телль"
         }
@@ -578,10 +578,10 @@
       "bible": "<div class=\"verse\">«Стой, солнце, над Гаваоном, и луна, над долиною Аиалонскою! И остановилось солнце… доколе народ мстил врагам своим».<span>ИИСУС НАВИН 10:12-13</span></div>",
       "photos": [
         {
-          "src": "https://upload.wikimedia.org/wikipedia/commons/thumb/0/06/Gibeon_pool.jpg/640px-Gibeon_pool.jpg",
-          "thumb": "https://upload.wikimedia.org/wikipedia/commons/thumb/0/06/Gibeon_pool.jpg/200px-Gibeon_pool.jpg",
+          "src": "https://commons.wikimedia.org/wiki/Special:FilePath/PikiWiki_Israel_71364_el_jib_givon.jpg?width=1280",
+          "thumb": "https://commons.wikimedia.org/wiki/Special:FilePath/PikiWiki_Israel_71364_el_jib_givon.jpg?width=320",
           "label": "Пруд в Гаваоне (Эль-Джиб)",
-          "credit": "Wikimedia Commons",
+          "credit": "Roni Königsberg / PikiWiki Israel · CC BY 2.5 · Wikimedia Commons",
           "type": "arch",
           "alt": "Пруд в Гаваоне"
         }
@@ -613,10 +613,10 @@
       "bible": "<div class=\"verse\">«…и побили все дышащее, что было в нем, мечом, все предав заклятию: не осталось ни одной души; а Асор сожег он огнем».<span>ИИСУС НАВИН 11:11</span></div>",
       "photos": [
         {
-          "src": "https://upload.wikimedia.org/wikipedia/commons/thumb/4/4b/Hatzor-Israelite-4.jpg/640px-Hatzor-Israelite-4.jpg",
-          "thumb": "https://upload.wikimedia.org/wikipedia/commons/thumb/4/4b/Hatzor-Israelite-4.jpg/200px-Hatzor-Israelite-4.jpg",
+          "src": "https://commons.wikimedia.org/wiki/Special:FilePath/Tel-Hazor-1997.jpg?width=1280",
+          "thumb": "https://commons.wikimedia.org/wiki/Special:FilePath/Tel-Hazor-1997.jpg?width=320",
           "label": "Тель Хацор",
-          "credit": "Wikimedia Commons",
+          "credit": "Bukvoed · CC BY 4.0 · Wikimedia Commons",
           "type": "arch",
           "alt": "Тель Хацор"
         }
@@ -644,10 +644,10 @@
       "arch": "<p>Адам Зерталь (1980-е) обнаружил на Гевале массивную каменную структуру (9×7 м) с пандусом, датируемую железным веком I (~1250–1200 гг. до н.э.). В засыпи найдены кости только кошерных животных. Идентифицирован Зерталем как жертвенник Нав 8:30–31 (И. Финкельштейн и А. Кемпински оспаривают назначение).</p>",
       "photos": [
         {
-          "src": "https://upload.wikimedia.org/wikipedia/commons/thumb/7/72/Mount_Ebal_from_Mount_Gerizim.jpg/640px-Mount_Ebal_from_Mount_Gerizim.jpg",
-          "thumb": "https://upload.wikimedia.org/wikipedia/commons/thumb/7/72/Mount_Ebal_from_Mount_Gerizim.jpg/200px-Mount_Ebal_from_Mount_Gerizim.jpg",
+          "src": "https://commons.wikimedia.org/wiki/Special:FilePath/Ebal_IMG_2155.JPG?width=1280",
+          "thumb": "https://commons.wikimedia.org/wiki/Special:FilePath/Ebal_IMG_2155.JPG?width=320",
           "label": "Гора Гевал",
-          "credit": "Wikimedia Commons",
+          "credit": "Deror avi · CC BY-SA 3.0 · Wikimedia Commons",
           "type": "geo",
           "alt": "Гора Гевал"
         }
@@ -675,7 +675,7 @@
       "n": "III",
       "t": "Заиорданские колена",
       "r": "Нав 13, 22",
-      "age": "2½ КОЛЕНА · ГАЛААД, ВАСАН, МОАВ"
+      "age": "2½ КОЛЕНА · ГАЛААД, ВАСАН, МИШОР СИГОНА (от Арнона)"
     }
   ],
   "layers": [
