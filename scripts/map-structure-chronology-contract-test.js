@@ -7,13 +7,17 @@
 
 const assert = require('node:assert/strict');
 const fs = require('node:fs');
+const os = require('node:os');
 const path = require('node:path');
+const MapEngine = require('../karty/_engine/map-engine.js');
 const {
   ROOT,
   parseSubtitleSpan,
   defaultBceForRoute,
   eraYears,
   stageYearRange,
+  EXODUS_PERIOD_REL,
+  loadExodusPeriod,
   checkRouteStructureChronology,
   checkStructureChronologyFiles,
 } = require('./lib/map-structure-chronology.js');
@@ -203,12 +207,84 @@ function runMapStructureChronologyContract() {
     assert(codesOf(rel, r).has('sc6c-stats-verses-undefined-scope'), 'RED SC-6c: composite-scope maccabim verses=150 must fail');
   }
 
+  // Ishod follow-up: MapEngine navigation actually follows places[], not the
+  // already-correct order in story.place_ids. Check the real public helper too.
+  const I = 'karty/ishod/route.json';
+  const ishod = readRoute(I);
+  assert.deepEqual(MapEngine.getPlaceOrder(ishod, 'departure').ids,
+    ['rameses', 'succoth', 'etham', 'pihahiroth'], 'GREEN departure navigation must follow Ex 13:20–14:2');
+  assert.equal(ishod.places.find((p) => p.id === 'etham').stage, 0);
+  assert.equal(ishod.places.find((p) => p.id === 'pihahiroth').stage, 1);
+  const model = loadExodusPeriod();
+  assert(model && model.approx && model.maps.includes('ishod'), 'Ishod must use the approximate atlas chronology');
+  const eventYear = (label) => eraYears(ishod.timeline.find((r) => r.label === label)?.era, true);
+  assert.deepEqual(eventYear('Пасха · Раамсес'), [model.start]);
+  assert.deepEqual(eventYear('Синай · Завет'), [model.start]);
+  assert.deepEqual(eventYear('Скиния'), [model.start + 1], 'Ex 40:17 is the second year');
+  assert.deepEqual(eventYear('Странствия 40 лет'), [model.start, model.start + 40]);
+  assert.deepEqual(eventYear('Смерть Аарона'), [model.start + 39], 'Num 33:38 is the 40th, not the 41st year');
+  assert.deepEqual(eventYear('Равнины Моава'), [model.start + 39, model.start + 40]);
+
+  let ishodFollowupRed = 0;
+  function expectIshodRed(mutate, code, label) {
+    const r = clone(ishod);
+    mutate(r);
+    assert.notDeepEqual(r, ishod, `fixture must change the route: ${label}`);
+    assert(codesOf(I, r).has(code), `RED Ishod ${label}: expected ${code}`);
+    ishodFollowupRed++;
+  }
+  expectIshodRed((r) => {
+    const a = r.places.findIndex((p) => p.id === 'etham');
+    const b = r.places.findIndex((p) => p.id === 'pihahiroth');
+    [r.places[a], r.places[b]] = [r.places[b], r.places[a]];
+    assert.deepEqual(MapEngine.getPlaceOrder(r, 'departure').ids,
+      ['rameses', 'succoth', 'pihahiroth', 'etham'], 'RED engine must expose the original navigation order');
+  }, 'sc7-exodus-station-order', 'old reversed navigation');
+  expectIshodRed((r) => { r.places.find((p) => p.id === 'etham').stage = 1; }, 'sc7-exodus-stage-boundary', 'Etham moved into crossing stage');
+  for (const field of ['story', 'dispute']) {
+    expectIshodRed((r) => {
+      const p = r.places.find((x) => x.id === 'rameses');
+      p[field] = p[field].replace(String(-model.start), String(-model.start + 1));
+    }, 'sc8-exodus-text-year', `${field} drift from atlas period`);
+  }
+  for (const [label, era] of [
+    ['Пасха · Раамсес', `~${-model.start + 1}`],
+    ['Скиния', `~${-model.start}`],
+    ['Странствия 40 лет', `~${-model.start}–${-model.start - 39}`],
+    ['Смерть Аарона', `~${-model.start - 40}`],
+    ['Равнины Моава', `~${-model.start - 39}`],
+  ]) {
+    expectIshodRed((r) => { r.timeline.find((x) => x.label === label).era = era; }, 'sc8-exodus-timeline-year', `${label} incorrect year`);
+  }
+  expectIshodRed((r) => { r.timeline[0].era = String(-model.start); }, 'sc8-exodus-year-not-approximate', 'model date presented as exact');
+
+  // A changed or missing period is read from the supplied root, not silently
+  // replaced with a hard-coded 1446. Temporary files never alter the repo.
+  const temp = fs.mkdtempSync(path.join(os.tmpdir(), 'ishod-model-contract-'));
+  try {
+    assert(codesOf(I, ishod).size === 0);
+    assert(checkRouteStructureChronology(I, ishod, { root: temp }).some((f) => f.code === 'sc8-exodus-period-missing'), 'missing model must fail closed');
+    const alt = { ...model, start: model.start - 4 };
+    const dest = path.join(temp, EXODUS_PERIOD_REL);
+    fs.mkdirSync(path.dirname(dest), { recursive: true });
+    fs.writeFileSync(dest, JSON.stringify(alt));
+    assert(checkRouteStructureChronology(I, ishod, { root: temp }).some((f) => f.code === 'sc8-exodus-timeline-year'), 'changed model must expose the old timeline');
+    const shifted = clone(ishod);
+    const p = shifted.places.find((x) => x.id === 'rameses');
+    for (const field of ['story', 'dispute']) p[field] = p[field].replace(String(-model.start), String(-alt.start));
+    for (const row of shifted.timeline) row.era = row.era.replace(/\d{4}/g, (n) => String(Number(n) + 4));
+    assert(!checkRouteStructureChronology(I, shifted, { root: temp }).some((f) => f.code.startsWith('sc8-')), 'GREEN shifted route must follow a shifted atlas model');
+  } finally {
+    fs.rmSync(temp, { recursive: true, force: true });
+  }
+  assert.equal(ishodFollowupRed, 10);
+
   // Integration witnesses.
   const validatorSource = fs.readFileSync(path.join(ROOT, 'scripts/validate-map-routes.js'), 'utf8');
   assert(validatorSource.includes("require('./lib/map-structure-chronology.js')"), 'validate-map-routes.js must import map-structure-chronology');
   assert(validatorSource.includes('checkStructureChronologyFiles('), 'validate-map-routes.js must execute checkStructureChronologyFiles');
 
-  console.log(`MAP STRUCTURE CHRONOLOGY CONTRACT: PASS — ${repo.files} routes, locked avraam 0 findings, 13 RED mutation groups killed (SC-1..SC-6)`);
+  console.log(`MAP STRUCTURE CHRONOLOGY CONTRACT: PASS — ${repo.files} routes, locked avraam 0 findings, 13 existing + ${ishodFollowupRed} Ishod RED mutation groups killed (SC-1..SC-8)`);
 }
 
 if (require.main === module) {

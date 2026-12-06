@@ -128,7 +128,17 @@ function stageYearRange(txt, defaultBce) {
   return null;
 }
 
-function checkRouteStructureChronology(rel, route) {
+// Project chronology is a model, not an independently established archaeological date.
+const EXODUS_PERIOD_REL = 'data/atlas/periods/exodus-conquest.json';
+function loadExodusPeriod(root = ROOT) {
+  try {
+    const period = JSON.parse(fs.readFileSync(path.join(root, EXODUS_PERIOD_REL), 'utf8'));
+    return Number.isInteger(period.start) && period.start < 0 &&
+      Array.isArray(period.maps) && period.maps.includes('ishod') ? period : null;
+  } catch { return null; }
+}
+
+function checkRouteStructureChronology(rel, route, options = {}) {
   const findings = [];
   const add = (code, p, message) => findings.push({ code, path: p, message });
   const stages = Array.isArray(route.stages) ? route.stages : [];
@@ -260,6 +270,59 @@ function checkRouteStructureChronology(rel, route) {
     }
   });
 
+  // SC-7: the engine's navigation follows places[], not story.place_ids. The actual
+  // Exodus narrative is Rameses → Succoth → Etham → Pihahiroth (Ex 13:20–14:2;
+  // Num 33:5–7). Keep Etham in an earlier stage than the sea-crossing dossier.
+  if (rel === 'karty/ishod/route.json') {
+    const sequence = ['rameses', 'succoth', 'etham', 'pihahiroth'];
+    const indexes = sequence.map((id) => places.findIndex((p) => p.id === id));
+    if (indexes.some((i) => i < 0) || indexes.some((i, n) => n > 0 && i <= indexes[n - 1])) {
+      add('sc7-exodus-station-order', 'places', `navigation must follow ${sequence.join(' → ')} (places[] indexes: ${indexes.join(', ')})`);
+    }
+    const etham = places.find((p) => p.id === 'etham');
+    const sea = places.find((p) => p.id === 'pihahiroth');
+    if (etham && sea && (!Number.isInteger(etham.stage) || !Number.isInteger(sea.stage) || etham.stage >= sea.stage)) {
+      add('sc7-exodus-stage-boundary', 'places.etham.stage', 'Etham must precede the sea-crossing stage (Ex 13:20 versus Ex 14–15)');
+    }
+
+    // SC-8: bind the route's early-date model to the atlas period, rather than
+    // hard-code a second competing date. Sinai is in the Exodus year, the
+    // tabernacle is in the second year (Ex 40:17), and Aaron dies in the 40th
+    // year (Num 33:38), i.e. start + 39, not start + 40.
+    const period = loadExodusPeriod(options.root || ROOT);
+    if (!period) {
+      add('sc8-exodus-period-missing', EXODUS_PERIOD_REL, 'missing or invalid Exodus period for Ishod chronology');
+    } else {
+      const start = period.start;
+      const rameses = places.find((p) => p.id === 'rameses');
+      for (const field of ['story', 'dispute']) {
+        const text = String(rameses?.[field] || '');
+        const m = /ранн[^0-9]{0,60}(\d{3,4})/i.exec(text);
+        if (m && -Number(m[1]) !== start) {
+          add('sc8-exodus-text-year', `places.rameses.${field}`, `early Exodus year ${m[1]} disagrees with atlas period ${-start} BCE`);
+        }
+      }
+      const duration = route.meta?.stats?.years;
+      timeline.forEach((row, i) => {
+        const label = String(row.label || '');
+        let expected = null;
+        if ((Number.isInteger(row.stage) && row.stage >= 0 && row.stage <= 2) || /Синай\s*·\s*Завет/i.test(label)) expected = [start];
+        else if (/Скини/i.test(label)) expected = [start + 1];
+        else if (Number.isInteger(duration) && duration > 0 && /Странствия\s+40\s+лет/i.test(label)) expected = [start, start + duration];
+        else if (Number.isInteger(duration) && duration > 0 && /Смерть\s+Аарона/i.test(label)) expected = [start + duration - 1];
+        else if (Number.isInteger(duration) && duration > 0 && /Равнины\s+Моава/i.test(label)) expected = [start + duration - 1, start + duration];
+        if (!expected) return;
+        const actual = eraYears(row.era, true);
+        if (actual.length !== expected.length || actual.some((y, j) => y !== expected[j])) {
+          add('sc8-exodus-timeline-year', `timeline[${i}].era`, `«${label}» years ${actual.join(',')} disagree with the atlas model ${expected.join(',')}`);
+        }
+        if (period.approx === true && !/^\s*~/.test(String(row.era || ''))) {
+          add('sc8-exodus-year-not-approximate', `timeline[${i}].era`, `«${label}» must mark the atlas model's date as approximate`);
+        }
+      });
+    }
+  }
+
   return findings;
 }
 
@@ -272,7 +335,7 @@ function checkStructureChronologyFiles(routeFiles, options = {}) {
     const rel = path.relative(root, abs).replace(/\\/g, '/');
     const route = JSON.parse(fs.readFileSync(abs, 'utf8'));
     checks++;
-    for (const f of checkRouteStructureChronology(rel, route)) {
+    for (const f of checkRouteStructureChronology(rel, route, { root })) {
       errors.push(`${rel} [${f.code}] ${f.path}: ${f.message}`);
     }
   }
@@ -286,6 +349,8 @@ module.exports = {
   defaultBceForRoute,
   eraYears,
   stageYearRange,
+  EXODUS_PERIOD_REL,
+  loadExodusPeriod,
   checkRouteStructureChronology,
   checkStructureChronologyFiles,
 };

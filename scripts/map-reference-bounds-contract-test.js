@@ -79,6 +79,13 @@ function runMapReferenceBoundsContract() {
     ['Быт 16:14 и 20:99', 'rb2-ref-verse-out-of-bounds', 'book inheritance across «и» must bound ch.20'],
     ['Быт 1:1, 2, 31', null, 'multi-element comma verse list'],
     ['Быт 1:1, 2, 999', 'rb2-ref-verse-out-of-bounds', 'last element of multi-element comma list must be checked'],
+    ['Деян 9:11, 22:3', null, 'real Tarsus reference: comma introduces a new chapter'],
+    ['Деян 9:11, 22:99', 'rb2-ref-verse-out-of-bounds', 'new chapter after comma must not be swallowed as a verse in chapter 9'],
+    ['Деян 9:11,22:99', 'rb2-ref-verse-out-of-bounds', 'same inherited chapter without whitespace'],
+    ['Суд 4:7, 5:21', null, 'real Kishon reference spans two valid chapters'],
+    ['Суд 4:7, 5:99', 'rb2-ref-verse-out-of-bounds', 'new chapter after comma in Judges'],
+    ['Деян 6:8–8:13, 26–40, 9:99', 'rb2-ref-verse-out-of-bounds', 'chapter change after a cross-chapter verse list'],
+    ['Быт 1:1, 20, 31', null, 'plain comma-separated verses must stay in chapter 1'],
     ['Пс 82:10–11', null, 'Synodal Ps 82 coalition valid'],
     ['храм 11 · Иерусалим 32', null, 'Cyrillic word suffix must never be parsed as a book alias'],
     ['Бытиее 1:1', 'rb3-ref-unknown-book', 'unknown Cyrillic book must fail closed'],
@@ -108,6 +115,22 @@ function runMapReferenceBoundsContract() {
     p.he_deep = p.he_deep.replace('Деян 19:1–40', 'Деян 19:1-41');
     const res = evaluateReferenceBounds(rel, scanRouteReferenceBounds(r, corpus));
     assert(res.errors.some((e) => e.includes('rb2-ref-verse-out-of-bounds') && e.includes('ACT 19:41')), `RED revelation regression must fail: ${res.errors.join(' | ')}`);
+    redCount++;
+  }
+
+  // Actual authored loci: changing only the second chapter's verse used to
+  // pass with 0 findings because the tokenizer consumed the chapter as a verse.
+  for (const [rel, id, original, invalid, missing] of [
+    ['karty/early-church/route.json', 'tarsus', 'Деян 9:11, 22:3', 'Деян 9:11, 22:99', 'ACT 22:99'],
+    ['karty/shoftim/route.json', 'kishon', 'Суд 4:7, 5:21', 'Суд 4:7, 5:99', 'JDG 5:99'],
+  ]) {
+    const r = readRoute(rel);
+    const place = r.places.find((p) => p.id === id);
+    assert(place.arch.includes(original), `fixture must match the live reference in ${rel}`);
+    place.arch = place.arch.replace(original, invalid);
+    const res = evaluateReferenceBounds(rel, scanRouteReferenceBounds(r, corpus));
+    assert(res.errors.some((e) => e.includes('rb2-ref-verse-out-of-bounds') && e.includes(missing)),
+      `RED ${rel} comma chapter must detect ${missing}: ${res.errors.join(' | ')}`);
     redCount++;
   }
 

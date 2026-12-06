@@ -987,7 +987,48 @@ const PHASE6_PRIMARY_SOURCE_RULES = Object.freeze([
 ]);
 
 
-const ALL_PRIMARY_SOURCE_RULES = Object.freeze([...PRIMARY_SOURCE_RULES, ...PHASE5_PRIMARY_SOURCE_RULES, ...PHASE6_PRIMARY_SOURCE_RULES]);
+// Follow-up: the live Ishod route still contradicted its own Sinai variant and
+// the Synodal text after the earlier broad editorial passes. These checks are
+// deliberately limited to the actual loci and claims, not archaeology in general.
+const ISHOD_FOLLOWUP_RULES = Object.freeze([
+  Object.freeze({
+    id: 'ishod-sojourn-and-sinai-evidence',
+    route: 'karty/ishod/route.json',
+    check(route) {
+      const out = [];
+      const byId = (id) => (route.places || []).find((p) => p.id === id) || {};
+      const sojourn = String(byId('rameses').story || '');
+      if (/430\s+лет\s+рабства/i.test(sojourn)) {
+        out.push({ code: 'ishod-430-years-slavery', path: 'places.rameses.story', message: 'Ex 12:40–41 describes a sojourn, not 430 years of slavery' });
+      }
+      if (/430/.test(sojourn) && /Исх\s*12:40/.test(sojourn) &&
+          (!/синодальн/i.test(sojourn) || !/отц/i.test(sojourn) || !/египт/i.test(sojourn) || !/ханаан/i.test(sojourn))) {
+        out.push({ code: 'ishod-synodal-sojourn-scope', path: 'places.rameses.story', message: 'Synodal Ex 12:40 includes the Israelites and their fathers dwelling in Egypt and Canaan' });
+      }
+      const arch = String(byId('sinai').arch || '');
+      if (/монастырь\s+(?:св\.\s*)?екатерины\s+(?:IV|4)\s*в/i.test(arch)) {
+        out.push({ code: 'ishod-sinai-monastery-fourth-century', path: 'places.sinai.arch', message: 'St Catherine’s fortified monastery is Justinianic (VI century), not the IV-century chapel tradition' });
+      }
+      if (/монастыр/i.test(arch) && !/(?:VI\s*в|юстиниан)/i.test(arch)) {
+        out.push({ code: 'ishod-sinai-monastery-sixth-century-missing', path: 'places.sinai.arch', message: 'distinguish the VI-century Justinianic monastery from the earlier chapel tradition' });
+      }
+      if (/Корнуки/i.test(String(byId('sinai').dispute || ''))) {
+        out.push({ code: 'ishod-cornuke-inconsistent', path: 'places.sinai.dispute', message: 'use the same adopted transliteration Корнюк as the alternative’s detail' });
+      }
+      const variant = (route.scientific_variants?.sinai || []).find((v) => /эль-Лавз/i.test(v.title || ''));
+      const detail = String(variant?.detail || '');
+      if (/саудовские\s+археологи\s+нашли\s+надписи\s+о\s+«пророке\s+Мусе»/i.test(detail)) {
+        out.push({ code: 'ishod-cave-inscription-overclaim', path: 'scientific_variants.sinai (Jebel al-Lawz)', message: 'the claimed inscriptions were reported second-hand; do not state their discovery and attribution as established epigraphy' });
+      }
+      if (/Мидиани/i.test(detail)) {
+        out.push({ code: 'ishod-midian-grammar', path: 'scientific_variants.sinai (Jebel al-Lawz)', message: 'use «в Мадиаме» or «в Мидиане»' });
+      }
+      return out;
+    },
+  }),
+]);
+
+const ALL_PRIMARY_SOURCE_RULES = Object.freeze([...PRIMARY_SOURCE_RULES, ...PHASE5_PRIMARY_SOURCE_RULES, ...PHASE6_PRIMARY_SOURCE_RULES, ...ISHOD_FOLLOWUP_RULES]);
 
 function checkRoutePrimarySourceFacts(rel, route) {
   const findings = [];

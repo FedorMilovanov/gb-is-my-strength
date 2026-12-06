@@ -628,3 +628,57 @@ Workflow запускал `map-capabilities-contract-test.js` (в хвосте �
 Повторная проверка PI-4 выявила независимый обход: старый гейт считал локальный URL допустимым, если файл существовал **либо** в `public/`, **либо в корне репозитория**. Файлы в корне (например, `/karty/ishod/route.json` или `/scripts/validate-map-routes.js`) не являются развёрнутыми фото-ассетами; `/public/images/home/directions/maps-biblical-atlas.png` дополнительно принимался из корневого fallback, хотя такой URL не указывает на изображение под `public/public/`. Для всех трёх подмен RED-измерение на предыдущем гейте: **0 findings**. Также принимались выход за `public/` через `/images/../../scripts/validate-map-routes.js` и каталог `/images` как «файл». Это не утверждение о текущих данных карт: все 116 действующих фото используют Commons, а локальный URL проверяется как защитный регрессионный контракт.
 
 Исправлено строго в PI-4: локальный URL обязан начинаться с одного `/`, разрешаться в **обычный файл под `public/`**, не содержать компонентов `.`/`..` и не выходить из `public/` через символьную ссылку (`realpath` + `isFile`). Необнаруженный или недоступный файл отклоняется. Добавлены **5 RED-контролей**; фото-сюит теперь убивает **22 мутации** (17 ранее + 5), GREEN-контроль настоящего изображения в `public/images/` проходит; все 116 фото / 232 Commons endpoints и `npm run maps:validate` без ошибок. Данные карт и чужие лейны не менялись.
+
+---
+
+## 8. Дополнение: Ishod-редактура, SC-7/SC-8, PSF-31 и три закрытых обхода гейтов
+
+### KANON-MAP-34 — `ishod`: неверный порядок навигации и редакционные дефекты (FACT)
+
+`MapEngine.getPlaceOrder` / `visiblePlaces` сохраняют порядок `route.places`, поэтому старый массив мест давал читателю последовательность `rameses → succoth → pihahiroth → etham`, противоречащую и тексту карты, и корпусу: Исх 13:20 ставит Ефам после Сокхофа («и двинулись… из Сокхофа и расположились станом в Ефаме»), Числ 33:6–7 — Ефам перед поворотом к морю, Пи-Гахироф — стан у моря (Исх 14:2). Исправлено перестановкой существующих объектов без изменения координат, стадий и фото: `rameses → succoth → etham → pihahiroth`; Ефам остаётся stage 0, Пи-Гахироф stage 1.
+
+Одновременно исправлены подтверждённые редакционные дефекты: «430 лет рабства» → по Синодальному 430 лет охватывают обитание в Египте и Ханаане (Исх 12:40–41), а не срок рабства; «~1447/1446» → приблизительная реконструкция «~1446» (3Цар 6:1 — 480-й год после выхода, 4-й год Соломона ~966 г.), 480-й год назван как «480-м годом», а не «480 лет до храма»; монастырь Св. Екатерины — при Юстиниане VI в. (ранее ошибочно «IV в.»); «Уильямс» → «Уильямс/Корнюк» по источникам; надписи «пророк Муса» помечены как пересказ сообщения работника без публикации и датировки (источник — вторичный); грамматика «Мидиани» → «Мидиане». Геометрия, фото, signature, paths, regions, waypoints и stories не менялись (leaf-diff строго по списку).
+
+### KANON-SYS-15 — SC-7/SC-8: структурно-хронологические связи Ishod не проверялись (FACT)
+
+В `map-structure-chronology.js` добавлены **SC-7** (порядок мест в `route.places` обязан соответствовать событийной последовательности: Рамсес → Сокхоф → Ефам → Пи-Гахироф → …, читается из последовательности `ep1`/`story`-событий) и **SC-8** (модельная хронология `timeline[].era` согласуется с переданным atlas-периодом `exodus-conquest.json`: Исход/Синай ~1446, скиния ~1445, смерть Аарона ~1407, Иордан ~1406 до н.э.; период читается из переданного `root`, отсутствие/изменение модели — fail-closed). Добавлены **10 RED-групп мутаций** (перестановки мест, отсутствующий/изменённый период, ложные era-значения) и проверка реального `MapEngine.getPlaceOrder`. Сюит: **13 существующих + 10 Ishod RED-групп (SC-1..SC-8)**.
+
+### KANON-SYS-16 — PSF-31: Ishod-первоисточники не имели правила (FACT)
+
+31-е правило `map-primary-source-facts.js` закрывает Ishod: текстовые утверждения о 430 годах, датировке ~1446, VI в. монастыря, Корнюке и статусе надписей «пророк Муса». Сюит: **31 правило, 48 RED-групп** (5 новых Ishod-групп), негативные GREEN-контроли чисты.
+
+### KANON-SYS-17 — false-PASS `map-reference-bounds` для стихов с новой главой после запятой (FACT)
+
+Токенизатор `REF_TOKEN_RE` требовал `(?![0-9])` после стиха, но не после главы в списке через запятую: `Деян 9:11, 22:99` — regex-бэктрекинг поглощал `2` из `22` как стих главы 9 и не доходил до `:99`, давая **0 findings** (подтверждено на synthetic и на реальных полях: `Суд 4:7, 5:99` — 0 findings при максимуме JDG 5:31). Исправлено: `(\\d+):` в списке через запятую — отдельный наследуемый референс, + `(?![0-9:])` предотвращает backtracking внутри числа. RED: **4 новые группы** (включая `Деян 9:11,22:99` без пробела и `Деян 6:8–8:13, 26–40, 9:99`), **2 реальных поля** (Тарсус, Кишон) с инъекцией `:99` → находки `ACT 22:99` / `JDG 5:99`. Сюит: **20 RED, 15 GREEN**.
+
+### KANON-SYS-18 — обход фото-гейта смешанным Commons/local `src`+`thumb` (FACT)
+
+Старый PI-4 проверял `src` и `thumb` независимо: закреплённый Commons `src` + существующий локальный `thumb` (например, `/images/home/directions/maps-biblical-atlas.png`) проходил с **0 findings**, хотя локальный файл не имеет provenance-связи с закреплённым файлом Commons. Исправлено: смешанная пара (Commons+local в любом порядке) → `photo-src-thumb-mismatch` (fail-closed, пока не доказана связь «тот же снимок»). RED: **2 группы**, GREEN: локальный `src`+`thumb` с одинаковым URL проходит. Сюит: **24 RED, 2 GREEN**.
+
+### KANON-SYS-19 — XSS в подписи фото: `innerHTML` модалки без экранирования (FACT, гейт добавлен, sink — хэнд-офф #2454)
+
+Воспроизведено в jsdom: `photo.label = '<img src=x onerror="…">'` → панель экранирует через `esc()` в `data-label`, но чтение `img.dataset.label` возвращает **декодированную** строку, `openPhoto` и swipe-обработчик пишут её в `.me-photo-modal__caption` через **`innerHTML`** (`karty/_engine/map-engine.js:3542/3559`) → инлайн-обработчик выполняется (`window.__modalFlag=1`). Печатный `sheet-engine` вкладывает label/credit в `<script>` JSON (там JSON-escaping достаточен), опасен именно интерактивный sink.
+
+Файл `map-engine.js` занят открытым PR #2454 — sink не правился. В **моей** области добавлен fail-closed гейт `photo-caption-raw-html`: `label`/`credit` фото не должны содержать `<` (raw). RED: **2 группы** (label, credit), на всех 116 живых фото — 0 находок (ни одна подпись не содержит разметки). Сюит: **26 RED, 2 GREEN**. Хэнд-офф владельцу #2454: экранировать `label`/`credit` в `openPhoto`/swipe через `esc()` или `textContent`.
+
+### Синхронизация `data/atlas-inventory-baseline.json`
+
+`node scripts/atlas-inventory.js --check` на чистом HEAD падал по `avraam` (waypoints 5→3, content_chars 61554→61454) — предсуществующий рассинхрон (базовая линия фиксировала состояние до `c597d865f`/`897ee1ef6`, когда babylon/mari были waypoints; сейчас они places). Плюс baseline не знала о `nachalo` (10 → 11 карт) и устаревших `publication`/`archetype`. Регенерация `node scripts/atlas-inventory.js` (инструмент предписывает это при подтверждённом намеренном изменении): `--check` → **PASS, 11 карт**. Счётчики производны от `route.json`; чужие PR не пересекаются с файлом baseline.
+
+### Результаты дополнения (Node v22.22.3 локально; CI — отдельно)
+
+| Проверка | Результат |
+|---|---|
+| `node scripts/map-structure-chronology-contract-test.js` | **PASS**: 11 routes, 13 + 10 Ishod RED (SC-1..SC-8) |
+| `node scripts/map-primary-source-facts-contract-test.js` | **PASS**: 31 rules, 48 RED-групп |
+| `node scripts/map-reference-bounds-contract-test.js` | **PASS**: 20 RED, 15 GREEN |
+| `node scripts/map-photo-integrity-contract-test.js` | **PASS**: 26 RED, 2 GREEN, 116 photos / 232 endpoints / 94 pins |
+| `node scripts/map-copy-integrity-contract-test.js` | **PASS**: 21 RED, 15 GREEN |
+| `node scripts/map-verse-quotes-contract-test.js` | **PASS**: 20 RED, 8 GREEN |
+| `node scripts/map-scientific-variants-contract-test.js` | **PASS**: 72/72, 6 RED |
+| `node scripts/map-capabilities-contract-test.js` | **PASS** |
+| `node scripts/map-init-source-contract-test.js` / `map-keyboard` / `map-uncertainty-area` / `pihahiroth-uncertainty-release` / `map-archaeology-projection` / `map-archaeology-source-registry-audit` | **PASS** |
+| `node scripts/atlas-inventory.js --check` | **PASS** (11 карт) |
+| `npm run maps:validate` | **PASS**: 11 routes, все гейты зелёные |
+
+**Известный межветочный блокер (не ослаблять):** PR #2448 (`71b2d960`) в `atlas-effective-route.js` требует `stop.stage === historical.stage` для `breakAfter: 'etham'`; в #2466 корректные стадии Ефам 0 / Пи-Гахироф 1, в старых данных #2448 — 1/1. Локальная композиция: baseline #2448 → PASS, составная версия → FAIL `route gap boundary is no longer valid`, синтетический контроль с равными стадиями → PASS. Требуется согласование с владельцем #2448; текстово обоснованная коррекция стадии не откатывается.

@@ -73,9 +73,12 @@ const BOOK_ALT = ALL_BOOK_ALIASES
   .join('|');
 // Sequential reference tokenizer:
 //   [Book] ch[:v[–[ch2:]v2][,v[–v]]…]   with optional inherited [Book] when preceded by `;`, `,`, `–` or `и`.
+// A comma followed by ch:v starts a new inherited reference, not another verse
+// of the previous chapter (e.g. the live «Деян 9:11, 22:3»). The digit check
+// also prevents regex backtracking from consuming just the first digit of 22.
 const REF_TOKEN_RE = new RegExp(
   `(?:(?<![А-Яа-яЁё0-9])(\\d\\s*)?(${BOOK_ALT})(?![а-яё])\\s+)?` +
-  `(\\d+)(?::(\\d+)(?:\\s*[–-]\\s*(?:(\\d+):)?(\\d+))?((?:\\s*,\\s*\\d+(?:\\s*[–-]\\s*\\d+)?)*))?(?![0-9])`,
+  `(\\d+)(?::(\\d+)(?:\\s*[–-]\\s*(?:(\\d+):)?(\\d+))?((?:\\s*,\\s*\\d+(?:\\s*[–-]\\s*\\d+)?(?![0-9:]))*))?(?![0-9])`,
   'gi',
 );
 const UNKNOWN_BOOK_RE = /(?<![А-Яа-яЁё0-9])((?:\d\s*)?[А-Яа-яЁё]+(?:\s+[А-Яа-яЁё]+)?)\s+(\d+):(\d+)/g;

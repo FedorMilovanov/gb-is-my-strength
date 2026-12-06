@@ -39,7 +39,7 @@ function runMapPrimarySourceFactsContract() {
   const repoResult = checkPrimarySourceFiles(routeFiles);
   assert.deepEqual(repoResult.errors, [], `live routes must pass primary-source facts:\n${repoResult.errors.join('\n')}`);
   assert.equal(repoResult.ok, true);
-  assert.equal(repoResult.checks, 30, 'all 30 primary-source rules (4 Phase 2 + 9 Phase 3 + 4 Phase 4 + 7 Phase 5 + 6 Phase 6) must execute');
+  assert.equal(repoResult.checks, 31, 'all 30 existing primary-source rules and the Ishod follow-up must execute');
 
   const melachim = readRoute('karty/melachim/route.json');
   const ishod = readRoute('karty/ishod/route.json');
@@ -496,12 +496,58 @@ function runMapPrimarySourceFactsContract() {
   }
   assert.equal(phase6Red, 6, 'all 6 Phase-6 primary-source rules must be killed by RED fixtures');
 
+  // Ishod follow-up: reproduce the exact live defects found after Phase 6.
+  // The Synodal witness is a sojourn of the Israelites AND their fathers in
+  // Egypt and Canaan, not a statement that slavery lasted 430 years.
+  let ishodFollowupRed = 0;
+  {
+    const r = clone(ishod);
+    r.places.find((p) => p.id === 'rameses').story =
+      '<p>Отсюда вышли сыны Израилевы из Египта после 430 лет рабства (Исх 12:40-41).</p>';
+    const codes = codesOf(I, r);
+    for (const code of ['ishod-430-years-slavery', 'ishod-synodal-sojourn-scope']) assert(codes.has(code), `RED old 430-year claim: missing ${code}`);
+    ishodFollowupRed++;
+  }
+  {
+    const r = clone(ishod);
+    r.places.find((p) => p.id === 'sinai').arch = '<p>Джебель Муса, монастырь Св. Екатерины IV в.</p>';
+    const codes = codesOf(I, r);
+    for (const code of ['ishod-sinai-monastery-fourth-century', 'ishod-sinai-monastery-sixth-century-missing']) assert(codes.has(code), `RED old Sinai monastery date: missing ${code}`);
+    ishodFollowupRed++;
+  }
+  {
+    const r = clone(ishod);
+    const place = r.places.find((p) => p.id === 'sinai');
+    place.dispute = place.dispute.replace('Боб Корнюк', 'Боб Корнуки');
+    assert(codesOf(I, r).has('ishod-cornuke-inconsistent'), 'RED old alternative-name spelling must fail');
+    ishodFollowupRed++;
+  }
+  {
+    const r = clone(ishod);
+    const variant = r.scientific_variants.sinai.find((v) => /эль-Лавз/.test(v.title));
+    variant.detail += ' Саудовские археологи нашли надписи о «пророке Мусе» в пещерах.';
+    assert(codesOf(I, r).has('ishod-cave-inscription-overclaim'), 'RED unqualified cave-inscription claim must fail');
+    ishodFollowupRed++;
+  }
+  {
+    const r = clone(ishod);
+    const variant = r.scientific_variants.sinai.find((v) => /эль-Лавз/.test(v.title));
+    variant.detail = variant.detail.replace('в Мидиане', 'в Мидиани');
+    assert(codesOf(I, r).has('ishod-midian-grammar'), 'RED old Midian grammatical form must fail');
+    ishodFollowupRed++;
+  }
+  const sinai = ishod.places.find((p) => p.id === 'sinai');
+  const lawz = ishod.scientific_variants.sinai.find((v) => /эль-Лавз/.test(v.title));
+  assert(/VI\s*в/.test(sinai.arch) && /предание.*IV\s*в/i.test(sinai.arch), 'GREEN monastery versus earlier chapel must stay distinct');
+  assert(/Сторонники.*сообщение работника/.test(lawz.detail) && /публикация и датировка.*не указаны/.test(lawz.detail), 'GREEN cave inscription must remain attributed and unverified');
+  assert.equal(ishodFollowupRed, 5);
+
   // Validator integration witness.
   const validatorSource = fs.readFileSync(path.join(ROOT, 'scripts/validate-map-routes.js'), 'utf8');
   assert(validatorSource.includes("require('./lib/map-primary-source-facts.js')"), 'validate-map-routes.js must import map-primary-source-facts');
   assert(validatorSource.includes('checkPrimarySourceFiles('), 'validate-map-routes.js must execute checkPrimarySourceFiles');
 
-  console.log(`MAP PRIMARY SOURCE FACTS CONTRACT: PASS — ${repoResult.files} routes, ${repoResult.checks} rules, ${7 + 18 + 5 + 7 + phase6Red} RED regression mutation groups killed (7 Phase 2 + 18 Phase 3 + 5 Phase 4 + 7 Phase 5 + ${phase6Red} Phase 6), negative-evidence GREEN control clean`);
+  console.log(`MAP PRIMARY SOURCE FACTS CONTRACT: PASS — ${repoResult.files} routes, ${repoResult.checks} rules, ${7 + 18 + 5 + 7 + phase6Red + ishodFollowupRed} RED regression mutation groups killed (including ${ishodFollowupRed} Ishod follow-up), negative-evidence GREEN controls clean`);
 }
 
 if (require.main === module) {

@@ -91,11 +91,21 @@ function checkRoutePhotoIntegrity(rel, route, options = {}) {
       if (!ph || typeof ph !== 'object') { add('photo-invalid-shape', where, 'photo entry must be an object with src'); return; }
       checked++;
       if (!String(ph.alt || '').trim()) add('photo-missing-alt', where, 'missing non-empty alt text (WCAG 1.1.1)');
+      // Caption fields are plain text: the interactive modal writes label and
+      // credit into .me-photo-modal__caption with innerHTML (map-engine.js),
+      // and the print sheet embeds them into a <script> JSON payload. Raw '<'
+      // there becomes live markup (jsdom repro executed an inline onerror from
+      // a photo label), so fail closed at the data boundary.
+      for (const key of ['label', 'credit']) {
+        const raw = String(ph[key] ?? '');
+        if (raw.includes('<')) add('photo-caption-raw-html', `${where}.${key}`, `photo ${key} must be plain text, raw '<' is forbidden (innerHTML sink)`);
+      }
       const credit = String(ph.credit || '').trim();
       if (!credit || /^wikimedia\s+commons\.?$/i.test(credit)) {
         add('photo-anonymous-credit', where, `credit must name verified author & license, got «${credit || '(empty)'}»`);
       }
       const refs = {};
+      const localFiles = new Set();
       for (const key of ['src', 'thumb']) {
         const url = ph[key];
         if (!url) { if (key === 'src') add('photo-missing-src', where, 'photo missing src'); continue; }
@@ -144,11 +154,18 @@ function checkRoutePhotoIntegrity(rel, route, options = {}) {
           }
           if (!deployable) {
             add('photo-missing-local-file', `${where}.${key}`, `local photo must be a file under public/: ${url}`);
+          } else {
+            localFiles.add(key);
           }
         }
       }
       if (refs.src && refs.thumb && refs.src.file !== refs.thumb.file) {
         add('photo-src-thumb-mismatch', where, `src «${refs.src.file}» and thumb «${refs.thumb.file}» refer to different files`);
+      } else if ((refs.src && localFiles.has('thumb')) || (refs.thumb && localFiles.has('src'))) {
+        // A local asset has no pinned Commons identity. Until a provenance
+        // relation exists, an offline guard cannot prove that a mixed pair
+        // depicts the same image; do not silently accept an unrelated thumb.
+        add('photo-src-thumb-mismatch', where, 'mixed Commons/local src and thumb have no verified same-image provenance');
       }
 
     });

@@ -167,6 +167,20 @@ function runMapPhotoIntegrityContract() {
     expectCodes(r, null, ['photo-invalid-width'], 'thumbnail requesting full-size image');
   }
 
+  // A pinned Commons original paired with an unrelated, but existing, local
+  // image used to pass: the local branch did not populate refs.thumb. The
+  // reverse mixed pair must fail too; equality cannot be established offline.
+  {
+    const r = readRoute('karty/ishod/route.json');
+    r.places.find((p) => p.id === 'rameses').photos[0].thumb = '/images/home/directions/maps-biblical-atlas.png';
+    expectCodes(r, null, ['photo-src-thumb-mismatch'], 'pinned Commons original with unrelated local thumbnail');
+  }
+  {
+    const r = readRoute('karty/ishod/route.json');
+    r.places.find((p) => p.id === 'rameses').photos[0].src = '/images/home/directions/maps-biblical-atlas.png';
+    expectCodes(r, null, ['photo-src-thumb-mismatch'], 'local original with Commons thumbnail');
+  }
+
   // 9. A repository source file is not a deployable photo: only public/ files may back local URLs.
   for (const url of ['/karty/ishod/route.json', '/scripts/validate-map-routes.js',
     '/public/images/home/directions/maps-biblical-atlas.png',
@@ -175,11 +189,30 @@ function runMapPhotoIntegrityContract() {
     expectCodes(r, null, ['photo-missing-local-file'], `non-deployable local source ${url}`);
   }
 
-  // 9. GREEN control: existing local public asset with alt & credit passes.
+  // GREEN controls: a local public asset works both alone and with a same-URL thumbnail.
   {
     const r = { places: [{ id: 'local', photos: [{ src: '/images/home/directions/maps-biblical-atlas.png', alt: 'Атлас', credit: 'Проектный ассет' }] }] };
-    const res = checkRoutePhotoIntegrity('karty/ishod/route.json', r, { registry });
+    let res = checkRoutePhotoIntegrity('karty/ishod/route.json', r, { registry });
     assert.deepEqual(res.findings, [], `GREEN local public asset must pass: ${JSON.stringify(res.findings)}`);
+    r.places[0].photos[0].thumb = r.places[0].photos[0].src;
+    res = checkRoutePhotoIntegrity('karty/ishod/route.json', r, { registry });
+    assert.deepEqual(res.findings, [], `GREEN same local src/thumbnail must pass: ${JSON.stringify(res.findings)}`);
+  }
+
+  // Caption fields are plain text by contract. The interactive modal writes
+  // label/credit into .me-photo-modal__caption via innerHTML (map-engine
+  // openPhoto + swipe), and the print sheet embeds them in a <script> JSON
+  // payload; a jsdom repro executed an inline onerror handler from a route
+  // photo label through the data-label roundtrip. Raw '<' must fail closed.
+  {
+    const r = readRoute('karty/ishod/route.json');
+    r.places.find((p) => p.id === 'rameses').photos[0].label = '<img src=x onerror="window.__pwned=1">';
+    expectCodes(r, null, ['photo-caption-raw-html'], 'HTML in photo label reaches modal innerHTML sink');
+  }
+  {
+    const r = readRoute('karty/ishod/route.json');
+    r.places.find((p) => p.id === 'rameses').photos[0].credit = 'Author <script>window.__pwned=1</script>';
+    expectCodes(r, null, ['photo-caption-raw-html'], 'HTML in photo credit reaches modal innerHTML sink');
   }
 
   // 10. Validator & capabilities integration witnesses.
@@ -188,7 +221,7 @@ function runMapPhotoIntegrityContract() {
   assert(validatorSource.includes('checkPhotoIntegrityFiles('), 'validate-map-routes.js must execute checkPhotoIntegrityFiles');
   assert(fs.existsSync(path.join(ROOT, REGISTRY_REL)), `${REGISTRY_REL} must exist`);
 
-  console.log(`MAP PHOTO INTEGRITY CONTRACT: PASS — ${repo.checked} photos / ${repo.commonsFiles} pinned Commons endpoints (${Object.keys(registry.files).length} unique verified files), ${red} RED mutations killed, 1 GREEN local control clean, avraam locked`);
+  console.log(`MAP PHOTO INTEGRITY CONTRACT: PASS — ${repo.checked} photos / ${repo.commonsFiles} pinned Commons endpoints (${Object.keys(registry.files).length} unique verified files), ${red} RED mutations killed, 2 GREEN local controls clean, avraam locked`);
 }
 
 if (require.main === module) {
