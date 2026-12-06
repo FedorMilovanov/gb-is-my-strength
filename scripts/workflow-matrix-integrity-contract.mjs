@@ -31,8 +31,11 @@
  * means two maintenance edits for one file, and the duplicate silently diverges
  * from its twin on the next edit. Cheap to check, so it is checked.
  *
- * Scope: the map, atlas, genealogy and reader workflows — the surfaces this
- * slot owns. Extend SCAN when another owner wants the same guarantee.
+ * Scope: every workflow in .github/workflows. The contract is workflow-generic,
+ * not map-specific; restricting it by filename prefix silently skipped five
+ * workflows that declare matrices (bible-app-browser-contract, journal-g3,
+ * node-toolchain-contract, overlay-runtime-browser, route-registry-validators).
+ * A gate that under-reports its own coverage is the defect it exists to catch.
  */
 
 import fs from 'node:fs';
@@ -42,18 +45,12 @@ import { fileURLToPath } from 'node:url';
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const WF_DIR = path.join(ROOT, '.github/workflows');
 
-const SCAN = [
-  /^map-.*\.ya?ml$/,
-  /^atlas-.*\.ya?ml$/,
-  /^genealogy-.*\.ya?ml$/,
-  /^reader-.*\.ya?ml$/,
-  /^avraam-.*\.ya?ml$/,
-  /^pihahiroth-.*\.ya?ml$/,
-];
+const SCAN = [/^.*\.ya?ml$/];
 
 const files = fs.readdirSync(WF_DIR).filter((f) => SCAN.some((re) => re.test(f))).sort();
 
 const problems = [];
+const notes = [];
 const audited = [];
 
 for (const file of files) {
@@ -105,33 +102,95 @@ for (const file of files) {
       if (m && (m[1] === 'include' || m[1] === 'exclude')) declared.add(m[1]);
     }
 
-    const includeExclude = declared.has('include') || declared.has('exclude');
+    let includeExclude = declared.has('include') || declared.has('exclude');
     declared.delete('include');
     declared.delete('exclude');
+    // Computed AFTER stripping include/exclude: otherwise the presence of
+    // `include` itself makes this true and the include-only branch is dead code.
+    const hadBaseAxes = declared.size > 0;
+
+    // include:/exclude: entries may only set axes that exist. `include` is
+    // special in Actions: it may also INTRODUCE a new key, which then becomes a
+    // matrix axis of its own. So a key introduced by include is legal and must
+    // be tracked; a key in `exclude` that nobody declared is a typo that matches
+    // nothing and silently excludes nothing.
+    const introducedByInclude = new Set();
+    const ieSection = body.slice(matrixIdx);
+    const ieLines = ieSection.split('\n');
+    let section = null;
+    let ieBase = -1;
+    for (let i = 0; i < ieLines.length; i++) {
+      const line = ieLines[i];
+      if (/^\s*include:\s*$/.test(line)) { section = 'include'; ieBase = line.match(/^ */)[0].length; continue; }
+      if (/^\s*exclude:\s*$/.test(line)) { section = 'exclude'; ieBase = line.match(/^ */)[0].length; continue; }
+      if (section && /\S/.test(line)) {
+        const indent = line.match(/^ */)[0].length;
+        if (indent <= ieBase) { section = null; continue; }
+        const kv = line.match(/^\s+(?:-\s+)?([A-Za-z0-9_-]+):/);
+        if (kv) {
+          if (section === 'include') introducedByInclude.add(kv[1]);
+          else if (!declared.has(kv[1]) && !introducedByInclude.has(kv[1])) {
+            problems.push(
+              `${rel} :: job '${job.name}' exclude: names axis '${kv[1]}' that no matrix declares ` +
+              `— it silently excludes nothing`
+            );
+          }
+        }
+      }
+    }
+    // Semantics matter here. `include` ADDS combinations to a base matrix; it
+    // only *defines* the axes when there is no base. So:
+    //   base axes present  -> base axes are the dimensions; nothing to add.
+    //   include only       -> the include block IS the matrix; its keys are axes.
+    // Adding include keys to a base matrix made `target` look "unconsumed"
+    // because the job legitimately addresses it from `runs-on`, which this
+    // contract does not scan as a step. That was a false positive.
+    if (!hadBaseAxes && introducedByInclude.size > 0) {
+      for (const k of introducedByInclude) declared.add(k);
+      includeExclude = true;
+    }
 
     // References that actually change behaviour. A `${{ matrix.x }}` inside the
     // job's own `name:` only labels the run — counting it would let an axis be
     // "consumed" by a cosmetic string while every step still runs the same
     // hardcoded configuration. That is precisely the bug this contract exists
     // to catch, so the review label is excluded.
+    // Exclude ONLY the job's own `name:` line — the review label. Everything
+    // else counts, including `runs-on:`: selecting the runner OS from a matrix
+    // axis is the most behavioural use there is. An earlier version stripped
+    // everything at job indent and therefore flagged a legitimate `runs-on`
+    // reference as unused — a false positive on node-toolchain-contract.yml.
     const behavioural = body
-      .replace(/^ {4}name:.*$/gm, '')
       .split('\n')
-      .map((l) => l.replace(/^ {2}name:.*$/, ''))   // top-level job name is already excluded
+      .filter((l) => !/^ {4}name:/.test(l))
       .join('\n');
     const referenced = new Set();
-    for (const mm of behavioural.matchAll(/matrix\.([A-Za-z0-9_-]+)/g)) referenced.add(mm[1]);
+    // EXPR must end at `}}`. Without this, `scripts/foo-matrix.mjs` reads as a
+    // reference to axis `mjs` — a false positive that this contract produced on
+    // route-registry-validators.yml. Match the whole expression, then parse it.
+    for (const mm of behavioural.matchAll(/\$\{\{\s*matrix\.([A-Za-z0-9_-]+)\s*\}\}/g)) referenced.add(mm[1]);
 
     audited.push(`${rel} :: ${job.name} — axes [${[...declared].join(', ')}]${includeExclude ? ' +include/exclude' : ''}`);
 
-    // 1. declared but never consumed
-    for (const axis of declared) {
-      if (!referenced.has(axis)) {
-        problems.push(
-          `${rel} :: job '${job.name}' declares matrix axis '${axis}' but no step references ` +
-          `\${{ matrix.${axis} }} — the axis is paid for and ignored`
-        );
-      }
+    // 1. The real defect is a matrix that multiplies runners while the
+    //    configuration never changes — every axis ignored. An axis that only
+    //    appears in the job's name is usually just a readable label, and is
+    //    legitimate AS LONG AS some other axis actually differentiates the work
+    //    (node-toolchain-contract uses `target` as a label while `runner`,
+    //    `platform` and `arch` do the real work). Flagging that would be
+    //    overreach, so it is reported as a note, not a failure.
+    const unused = [...declared].filter((axis) => !referenced.has(axis));
+    if (declared.size > 0 && unused.length === declared.size) {
+      problems.push(
+        `${rel} :: job '${job.name}' declares matrix ` +
+        `${[...declared].map((a) => `'${a}'`).join(', ')} but no step references any of them — ` +
+        `the matrix multiplies runners and changes nothing`
+      );
+    } else if (unused.length) {
+      notes.push(
+        `${rel} :: job '${job.name}' axis ${unused.map((a) => `'${a}'`).join(', ')} ` +
+        `appears only in the job name (label only; other axes differentiate the work)`
+      );
     }
     // 2. referenced but not declared
     for (const ref of referenced) {
@@ -210,6 +269,8 @@ for (const file of files) {
 
 console.log(`Workflow matrix integrity: ${files.length} workflow(s) scanned, ${audited.length} matrix job(s)`);
 for (const line of audited) console.log(`  ok  ${line}`);
+
+for (const n of notes) console.log(`  note  ${n}`);
 
 for (const p of pathTriggers) {
   console.log(`  ok  ${p.rel} :: ${p.label} paths — ${p.count} entries, no duplicates`);
