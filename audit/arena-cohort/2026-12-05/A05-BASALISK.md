@@ -347,6 +347,31 @@ What would settle it: an explicit decision on the `spouse` relation for `tamar|j
 
 ---
 
+## D7. What the graph does not show, and whether the reader is told
+
+`meta.diagnostics.externalRefs` counts 65 relations the generator dropped as `outside-curated-subset`. That number is small, so I measured the full picture instead of trusting it.
+
+| Measure | Count |
+|---|---|
+| persons in curated v1 | 154 |
+| persons in the published projection | 154 |
+| edges pointing at people defined in v1 but **not** projected | **351** |
+| edges pointing at ids that are not in v1 at all | 65 |
+
+The projection carries the same 154 people but a fraction of their kin. **Not one of the 65 is an edge to a projected person** (`dropped edges whose target IS projected: 0`), so nothing is lost *inside* the subset — the generator's diagnostics are honest. The compression is the subset itself: 351 additional relations reference real, named, curated people who exist in v1 and are simply not published.
+
+Concretely, the corpus includes `keturah`, `hagar`, `bilhah`, `zilpah` and `zipporah` — Abraham's second wife and concubine, Jacob's two concubines, Moses' wife. Their marriages are dropped, and on the rendered pages Abraham's card shows **only Sarah**, with no note that these people exist.
+
+I then searched the entire genealogy UI for any statement of scope: `не все`, `неполн`, `выборк`, `подмнож`, `охват`, `curated`, `subset`, `вне атласа`, `за пределами`. **No match.** The only occurrences of "curated" are the internal relation-authority labels in `RelationshipInspector.tsx` ("Курированная родственная связь"), which describe how a *shown* link was sourced, not that the set is partial.
+
+**Why this matters for honesty, not just completeness.** The project's own methodology block (`RodosloviyeBody.astro:79-92`) says: *"Атлас не смешивает библейский текст и редакторскую реконструкцию. Статус связи показывается отдельно."* Per-link epistemic status is indeed handled well — reviewed / interpretive / pending are distinct, and the rendered card proves it. But **scope is not an epistemic status the page shows.** A reader who sees Abraham with exactly one wife has no signal that this is a curated subset rather than the text's full testimony; the same reader is carefully told which verses back a link that *is* shown. The asymmetry is the defect: evidence is disclosed per link, completeness is not disclosed at all.
+
+**Classification.** FACT for the measurements. HYPOTHESIS for the editorial consequence — I am asserting that a partial set should say so, which is a product judgement, not a measurement.
+
+**Not fixed here, deliberately.** The honest fixes are a one-line scope disclosure in the methodology block or the tree legend, or emitting `meta` coverage into the page. Both touch `RodosloviyeBody.astro` / `GenealogyTree.tsx`, which are UI surfaces outside my lane and plausibly being edited by the mobile/UX and text agents. Per the rules I prepared the evidence and hand it over rather than editing another owner's file. Nothing in my guard is affected: these are omissions, not contradictions, and a missing edge can never violate a type invariant.
+
+---
+
 ### Final head CI — `c2a856e`, fully observed, 0 pending
 
 | Workflow | Result |
