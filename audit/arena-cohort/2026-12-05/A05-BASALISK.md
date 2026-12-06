@@ -459,7 +459,7 @@ So unlike §D4 and §D8, this is **not** a fixed defect. There is no bug to repo
 
 ---
 
-### Final head CI — `e3065e5`, fully observed, 0 pending
+### Final head CI — `f7b8c39`, fully observed, 0 pending
 
 | Workflow | Result |
 |---|---|
@@ -479,7 +479,7 @@ So unlike §D4 and §D8, this is **not** a fixed defect. There is no bug to repo
 
 ## E. Remaining work
 
-**State at final head `e3065e5` (5 files, Draft PR #2456):** contract implemented, wired into CI, and observed running.
+**State at final head `f7b8c39` (5 files, Draft PR #2456):** contract implemented, wired into CI, and observed running.
 
 **Confirmed blocker (by design, measured not assumed).** #2456 must not merge before #2450. §D2 proves on the real #2450 head `430e5572` that the post-merge state is: 181 relations / 170 parent / 10 spouse / 158 `explicit-field`, generator exit 0, byte-identical projection, 8/8 contracts green — with the new workflow step in place. Verified again from the other direction: on unmerged `main` (`3f8f9d9d`) the same wired job fails at exactly one step, naming `rahab--jos-2-1|salmon--rut-4-20`.
 
