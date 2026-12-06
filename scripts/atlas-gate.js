@@ -101,6 +101,7 @@ for (const [name, script, args] of [
   ['G5a координаты route↔реестр', 'atlas-placement-consistency.js', ['--check']],
   ['G5a-инвариант деривации', 'atlas-placement-invariant-contract.mjs', []],
   ['G2-контракт решения', 'atlas-gate-g2-contract.mjs', []],
+  ['G2-контракт модели', 'atlas-label-audit-model-contract.mjs', []],
 ]) {
   try {
     const out = execFileSync('node', [path.join(ROOT, 'scripts', script), ...args], { encoding: 'utf8' });
