@@ -148,7 +148,7 @@ check.** That is the mechanism by which a green CI can publish three Abraham chr
   `scripts/map-authored-paths-browser-test.js`, and — invisibly to any `scripts/` grep —
   inside the inline heredoc in `.github/workflows/map-keyboard-contract.yml`.
 - **Reproduced:** all three runnable gates exit 1 on `dd86e9c1`, exit 0 on `3f8f9d9d`.
-- **Repair:** retarget four literals (`evidence/FIX-1-atlas-version-drift.patch`, 4 files, +7/−7).
+- **Repair:** retarget four literals (`evidence/FIX-1-atlas-version-drift.txt`, 4 files, +7/−7).
 - **Verified:** capabilities 0, archaeology-projection 0, keyboard 0, inline heredoc 0.
 - **Negative control:** re-breaking one assertion → exit 1; restoring → exit 0.
 - **Regression risk:** low, files are test-side only; the engine's semantic contract is
@@ -175,7 +175,7 @@ check.** That is the mechanism by which a green CI can publish three Abraham chr
 
 - **Repair:** keep G01's corrected data and counts, keep #2447's reviewed-mother admission,
   and replace the magic number with a **derived** expectation
-  (`explicitFieldParents + acceptedMothers.size`). `evidence/FIX-2-genealogy-merge-resolution.patch`.
+  (`explicitFieldParents + acceptedMothers.size`). `evidence/FIX-2-genealogy-merge-resolution.txt`.
 - **Verified:** all five genealogy contracts exit 0 on the resolved composite.
 - **Negative control:** #2447's contract verbatim on #2450's data → `Explicit curated parent
   authority count drift`, exit 1; restored resolution → exit 0.

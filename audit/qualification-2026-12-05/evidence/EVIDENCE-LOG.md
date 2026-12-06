@@ -76,7 +76,7 @@ This is the **actual** cause of the `Map Keyboard Contract / source-contract` re
 not the engine change itself. `scripts/map-authored-paths-browser-test.js` carries the
 same stale literal and will fail the browser job for the same reason.
 
-Repair (`evidence/FIX-1-atlas-version-drift.patch`, 4 files, +7/−7): retarget the four
+Repair (`evidence/FIX-1-atlas-version-drift.txt`, 4 files, +7/−7): retarget the four
 literals to `0.61.0` / `2026-12-05`. Verified after repair: capabilities 0,
 archaeology-projection 0, keyboard 0, inline heredoc 0. Negative control: re-breaking
 one assertion returns exit 1, restoring returns 0.
@@ -127,7 +127,7 @@ adapter on #2450 data unless the `reviewGatedParentAuthorities` admission path i
 in play — the semantics are inverted between the two lanes, which is why a textual
 "accept both" merge cannot be correct.
 
-**Resolution proved** (`evidence/FIX-2-genealogy-merge-resolution.patch`):
+**Resolution proved** (`evidence/FIX-2-genealogy-merge-resolution.txt`):
 keep G01's corrected data + counts, keep #2447's reviewed-mother admission, and replace
 the magic number with a **derived** expectation:
 

@@ -137,7 +137,7 @@ inside YAML.
 | inline workflow heredoc (re-executed verbatim) | exit 0 | **exit 1** — `missing: ['map-engine.js v0.60', "version:'0.60.0',buildDate:'2026-09-15'"]` |
 | `node scripts/map-keyboard-contract-test.js` | exit 0 | exit 0 |
 
-**Repair performed locally (not published):** `evidence/FIX-1-atlas-version-drift.patch`,
+**Repair performed locally (not published):** `evidence/FIX-1-atlas-version-drift.txt`,
 4 files, +7/−7. After repair all three gates return 0. **Negative control:** re-breaking one
 literal returns exit 1; restoring returns 0. **Regression surface:** test-side only; the
 engine's semantic contract is independently re-proved by `map-keyboard-contract-test.js`
@@ -178,7 +178,7 @@ So #2447's hardcoded `171` is correct **only against its own base** and is off b
 once G01's two corrected source removals land. #2447 is green at its own head, and that green
 is **not** merger readiness.
 
-**Repair performed locally (not published):** `evidence/FIX-2-genealogy-merge-resolution.patch`.
+**Repair performed locally (not published):** `evidence/FIX-2-genealogy-merge-resolution.txt`.
 Keep G01's corrected data and counts, keep #2447's reviewed-mother admission, and replace the
 magic number with a **derived** expectation
 (`explicitFieldParents + acceptedMothers.size`). All five genealogy contracts return 0 on the
