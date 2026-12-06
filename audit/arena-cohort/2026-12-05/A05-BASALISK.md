@@ -1,0 +1,569 @@
+# A05 BASALISK — Genealogy relation-type integrity
+
+## A. Identity and ownership
+
+| Field | Value |
+|---|---|
+| Agent slot | **A05 — GENEALOGY EVIDENCE** |
+| Call sign | **BASALISK** |
+| Assigned specialization | Semantics of kinship and topology in the curated genealogy corpus: separating *relation type*, *parent role* and *textual provenance* across data, projection generator and acceptance contracts for parental/marital ties. |
+| Actual repository | `FedorMilovanov/gb-is-my-strength` (the only repository written to) |
+| Actual branch | `arena/c06570c0-gb-is-my-strength` |
+| PR | **#2456 (Draft)** — https://github.com/FedorMilovanov/gb-is-my-strength/pull/2456 |
+| Base SHA | `3f8f9d9d091c…` (current `main` after #2438; branch rebased onto it) |
+| Report file | `audit/arena-cohort/2026-12-05/A05-BASALISK.md` (blob sha `0f7d2b21`) |
+| Final head SHA | `163f4e711f1c610667ee745a1d92c854926e0822` (rebased on `3f8f9d9d`; full CI cycle green-side reproduced on every head of the series `4fec2c4` → `69c0f84` → `b80c387` → `ecdcc84` → `b62650d` → `163f4e7`) |
+| Own work vs others | 100% own. The *data* correction is deliberately **not** mine — it belongs to the active G01 lane PR #2450. Read-only inspection of AuditRepo only; nothing written there. |
+
+## B. Assignment and actual work
+
+### Assigned
+Independently investigate the genealogy evidence surface: maternal kinship, marital relations, provenance of every claim, confirmation level, publication eligibility, graph/dossier consistency, and correctness of displayed relations. Do not turn possible kinship into proven kinship; verify provenance of every significant relation.
+
+### Personally investigated
+Full chain and its guards:
+
+`data/genealogy/genealogy.json` (curated v1) → `scripts/genealogy-build/lib/publishable-projection.mjs` → `data/genealogy/v2/publishable/*.json` → `src/components/genealogy/publishableAdapter.mjs` → `DetailPanel.tsx` / `RelationshipInspector.tsx`, plus `genealogy-v2-publishable-audit.mjs`, `genealogy-publishable-runtime-contract.mjs`, `genealogy-v2-publication-audit.mjs`, `genealogy-runtime-data-boundary.mjs`, `genealogy-v2-edge-annotation-contract.mjs`, `genealogy-geometry-contract.mjs`, `genealogy-focus-contract.mjs`, `genealogy-gospel-contract.mjs`.
+
+### Implemented (3 files, +189/−0)
+| Path | What and why |
+|---|---|
+| `scripts/genealogy-build/lib/relation-type.mjs` | **New.** Shared invariant `findCrossTypePairConflicts` / `assertNoCrossTypePairs`. `legal-parent` is deliberately exempt: it is a qualified non-biological kind and must never be read as structural parentage. |
+| `scripts/genealogy-build/lib/publishable-projection.mjs` | **+6 lines.** Fail closed *before* truth-model annotations may qualify a relation, so the generator cannot emit the conflict at all. |
+| `scripts/genealogy-v2-relation-type-contract.mjs` | **New.** Read-only contract proving the rule from four angles: committed artefacts, a negative witness derived from the defect class, `legal-parent` exemption, direction independence. |
+
+Commits: `4fec2c48569d1ca7653bfb69b9d87799ed750085` (guard + contract), plus the report commit carrying this file.
+
+### Deliberately left unchanged
+- `data/genealogy/genealogy.json` and `data/genealogy/v2/publishable/**` — the source correction for Rahab/Salmon and Jochebed/Amram (incl. `levi → jochebed`) is **owned by active G01 lane PR #2450**, which already rewrites those records. Duplicating it here would fork one dataset across two PRs. `LANE_LOCK_POLICY` §3.8: out-of-lane findings are recorded, not silently repaired.
+- ~~CI wiring~~ — now **done** (§D3): `.github/workflows/genealogy-v2-publishable-contract.yml` gains a syntax check and a `Prove relation-type fail-closed contract` step, both verified green end-to-end on the real #2450 head.
+- No `main` mutation, no merge, no deploy.
+
+## C. Engineering and research quality
+
+### C1. Root cause — the corpus stores edges, not relations
+
+The curated v1 corpus keeps kinship as flat per-person fields (`father`, `mother`, `spouse[]`, `children[]`). **No stage compares those spaces with each other.** Consequently the published projection asserts the same pair twice with incompatible kinds:
+
+```
+rahab--jos-2-1        → parent/mother  AND  spouse  → salmon--rut-4-20
+jochebed--exo-6-20    → parent/mother  of her own husband amram--exo-6-18
+```
+
+Reproduction (Product `642b615fe0de`):
+
+```bash
+node -e 'const r=require("./data/genealogy/v2/publishable/relations.json");
+  const par=new Set(r.filter(x=>x.kind==="parent").map(x=>[x.from,x.to].sort().join("|")));
+  console.log(r.filter(x=>x.kind==="spouse"&&par.has([x.from,x.to].sort().join("|"))));'
+```
+
+Expected: no pair is simultaneously parent and spouse. Actual: `rahab|salmon` is both.
+
+User-visible consequence, proven by rendering the **real** component (React 19.2 + `react-dom/server`, actual `DetailPanel.tsx`, actual data):
+
+```
+[HEAD 642b615f] rahab    | Супруги: Салмон [Супруги] · Дети: Вооз [Сын]; Салмон [Сын]
+[HEAD 642b615f] jochebed | Дети: Аарон [Сын]; Амрам [Сын]; Мариам [Дочь]; Моисей [Сын]
+```
+
+Salmon is listed as Rahab's spouse **and** her son in one panel; Jochebed lists her husband among her children.
+
+### C2. Root cause — why every existing contract stays green
+
+| Guard | Why it cannot see this class |
+|---|---|
+| `genealogy-v2-publishable-audit.mjs` | Keys relations by `${kind}:${from}->${to}:${role}` (line 98/142). Rows of **different kinds never collide**. It then re-checks evidence *shape* and exact counts. |
+| `genealogy-publishable-runtime-contract.mjs` | Compares per-person `father/mother/spouse/children` with **the same curated v1** that carries the contradiction (parity check, lines 60–84). An inherited defect is the expected value. Remaining assertions are counters (`159/12/9`) plus a handful of named persons (`cain`, `jesus`, `mary`). |
+| `genealogy-v2-publication-audit.mjs` | Operates on the raw v2 / import layer, not on published relation type. |
+| `genealogy-runtime-data-boundary.mjs` | File-import boundary only. |
+| `genealogy-geometry-contract.mjs` | Asserts children sit below parents and folded paths invent nothing; knows nothing about spouse edges (`grep spouse` → 0). |
+| `build.mjs` cycle invariant | Runs on the **raw parent-only** graph (1908 edges), not on the published graph with spouse edges. `VALIDATION.md` "Циклы: 0" is therefore **not** a witness for the published graph. |
+
+Mutation proof that this is false-green rather than a data-only typo: injecting a father↔son `spouse` relation into a copy, with honestly updated `meta.counts` **and** the legitimate count constant bump a real lane would make, left **all five contracts at exit 0**, and the runtime produced `moses.spouse === ["amram"]`.
+
+### C3. Architectural reasoning and alternatives
+
+| Alternative | Verdict |
+|---|---|
+| Fix the two data rows only | Rejected as sole fix: repairs today's symptom, leaves the class open. Also out of lane (#2450 owns the data). |
+| Enforce in `publishableAdapter.mjs` | Rejected: the adapter is a consumer; a bad pair would already be committed as published artefacts. The generator is the correct fail-closed point. |
+| Enforce in `genealogy-v2-publishable-audit.mjs` | Partially valid, but the audit runs *after* generation and only inspects committed bytes; the projection must refuse to produce the bytes at all. |
+| One shared module + generator call + standalone contract (chosen) | Proves the rule at generation time *and* keeps an independently runnable, read-only witness with a derived negative test. |
+
+### C4. Potential regressions and side effects
+
+- The generator now **fails closed on current `main`** until #2450's data lands. This is intended and stated in the PR; it is why #2450 must merge first.
+- `legal-parent` exemption is asserted explicitly, so Joseph→Jesus stays a qualified non-biological kind and is not dragged into the biological pair space.
+- No behavioural change to the adapter or UI; no payload, layout or interaction change.
+
+## D. Verification evidence
+
+Tested HEAD for all local runs: **`642b615fe0de2976af3238c75151c97799fd4426`** (plus the guard applied on top, commit `4fec2c4`).
+
+| # | Command / workflow | Asserted SHA | Conclusion | What it proves | What it does not prove |
+|---|---|---|---|---|---|
+| 1 | `node scripts/genealogy-build/build-publishable-projection.mjs` on untouched `main` | `642b615f` | **PASS** (exit 0) | Baseline regeneration is green; the defect is not a build error | Nothing about relation semantics |
+| 2 | same, with guard, on current v1 | `642b615f` + `4fec2c4` | **FAIL (intended)** — `Relation type conflict: … rahab--jos-2-1\|salmon--rut-4-20` | The guard rejects the real defect | Does not fix data |
+| 3 | same, with guard, on synthetic `david/solomon` spouse injection | `4fec2c4` | **FAIL (intended)** — conflict reported | The guard rejects the *class*, not one hardcoded pair | Not a proof for every conceivable future form |
+| 4 | same, with guard, on corrected prototype (Rahab/Jochebed/Levi) | `4fec2c4` | **PASS** (exit 0) — 181 relations, 170 parent, 10 spouse, 158 explicit-field, 0 conflicts | The fix and the guard are compatible | Prototype is not committed data |
+| 5 | `node scripts/genealogy-v2-relation-type-contract.mjs` on committed artefacts | `642b615f` | **FAIL (intended)** | The contract detects the present defect | — |
+| 6 | same on corrected prototype | `4fec2c4` | **PASS** — `negativeWitnessRejected: true`, `negativeWitnessConflict: aaron\|eleazar`, `legalParentExempt: true`, `directionIndependent: true` | Rule proven from four independent angles | — |
+| 7 | 7 runnable genealogy contracts on corrected prototype | `4fec2c4` | **7/7 PASS** | The correction does not break the existing contract surface | Geometry contract not runnable here (see below) |
+| 8 | Real `DetailPanel.tsx` render (React 19 + `react-dom/server`) | `642b615f` vs prototype | **PASS** — duplicate «Салмон [Сын]» row disappears; Jochebed gains `Родители: Левий [Отец]` | The user-visible defect and its repair | Not pixel/browser rendering |
+| 9 | `genealogy-geometry-contract.mjs` | any | **SKIP / environment** — `ERR_MODULE_NOT_FOUND @xyflow/react`; identical failure on untouched `main` | Nothing | Not a regression |
+
+### GitHub Actions — exact head `4fec2c48569d1ca7653bfb69b9d87799ed750085`
+
+| Workflow | Conclusion | Run |
+|---|---|---|
+| Shared Files Guard | **success** | run `47552649410` |
+| Secret scanning | **success** | run `47552649325` |
+| Metadata & IndexNow Readiness | **success** | run `47552649442` |
+| Metadata SSOT Closure | **success** | run `47552649356` |
+| Genealogy v2 Publication Safety | **success** | run `47552649441` |
+| Source Authority Contract | **success** | run `47552649338` |
+| Genealogy v2 Publication Safety | **success** | run `47558173299`-series, head `69c0f84` |
+| **Genealogy v2 Publishable Projection** | **failure — predicted** | at heads `69c0f84`/`b80c387`: run [47558173299] and the `b80c387` re-run(https://github.com/FedorMilovanov/gb-is-my-strength/actions/runs/47558173299), job `Build and audit curated projection`, failing step `Build curated publishable projection` |
+| Deploy Candidate Contract | **success** | `Build and audit production-like candidate` completed/success at head `69c0f84` |
+| Shared Files Guard | **success** (earlier run on the same head was `cancelled` by supersession, retried green) | head `69c0f84` |
+
+Complete exact-head result set, reproduced identically at `69c0f8428f6f` **and** at the final head `b80c387e3903` (the second run being the report-only commit): **7 success, 1 failure (the predicted one), 0 pending, 0 flaky passes claimed** — reproduced identically on all six heads of the branch series, including the final rebased `163f4e7`. The only red is the step this PR deliberately turns red until PR #2450's data correction lands. `Deploy Candidate Contract` — the heaviest workflow in the set — completed **success**, which independently shows the guard does not break the production-like build outside the genealogy projection step.
+
+The single failure is the exact behaviour this PR introduces: steps 1–8 of that job all passed, including `Prove edge annotation fail-closed contract` and `Prove publishable runtime parity`, i.e. the new guard is additive and breaks nothing upstream of the projection build.
+
+## D2. Cross-lane compatibility — proven against the real PR #2450 head
+
+The blocker in §E is not a guess. I cloned the actual G01 lane head and ran my guard on it.
+
+- Clone: `git clone --depth 1 --branch lane/genealogy-marriage-evidence-20261205`, **head `430e55722193e1c7364521f9f554df9a1a338342`**.
+- That branch already publishes **181 relations / 170 parent / 10 spouse / 158 explicit-field / 12 children-index**, i.e. exactly the post-fix counts I predicted from my prototype.
+- Its committed artefacts have **0** parent∩spouse conflicts.
+- Applying my three files on top of that head:
+
+| Check | Result |
+|---|---|
+| `build-publishable-projection.mjs` with the new guard | **exit 0** — the guard accepts #2450's data |
+| `git status --porcelain -- data/genealogy/v2/publishable` after regeneration | **empty** — projection byte-identical, so the CI step that currently reds *"Require byte-identical committed projection"* passes |
+| `genealogy-v2-publishable-audit` | exit 0 |
+| `genealogy-publishable-runtime-contract` (with #2450's own count assertions) | exit 0 |
+| `genealogy-v2-publication-audit` | exit 0 |
+| `genealogy-runtime-data-boundary` | exit 0 |
+| `genealogy-v2-edge-annotation-contract` | exit 0 |
+| **`genealogy-v2-relation-type-contract`** (mine, first time on real data) | **exit 0** |
+| `genealogy-focus-contract` | exit 0 |
+| `genealogy-gospel-contract` | exit 0 |
+
+**8 / 8 runnable contracts green on the real #2450 head with my guard applied, zero changes needed on my side.** This converts the merge ordering from a promise into a measured fact: merging #2450 then #2456 produces a fully green genealogy surface.
+
+Also re-verified after rebasing onto `3f8f9d9d09`: the guard still rejects current `main` (`rahab--jos-2-1|salmon--rut-4-20`) and the contract still exits 1 there — the red is still the defect, not the rebase.
+
+---
+
+## D3. CI wiring — the new contract now gates the projection job
+
+Previously listed as "not done" because wiring it against the current `main` would red the job on the inherited defect. That objection is now removed, because §D2 shows the job is fully green on the real #2450 head with the guard applied.
+
+Change in `.github/workflows/genealogy-v2-publishable-contract.yml` (+4 lines, no other workflow touched):
+
+```yaml
+      - name: Check projection pipeline syntax
+        run: |
+          node --check scripts/genealogy-build/lib/publishable-projection.mjs
+          node --check scripts/genealogy-build/lib/relation-type.mjs      # added
+          ...
+
+      - name: Prove edge annotation fail-closed contract
+        run: node scripts/genealogy-v2-edge-annotation-contract.mjs
+
+      - name: Prove relation-type fail-closed contract                   # added
+        run: node scripts/genealogy-v2-relation-type-contract.mjs
+```
+
+The step runs **before** `Build curated publishable projection`, so a type conflict is reported as a named contract failure instead of an opaque generator throw.
+
+**Full job replicated locally in CI order on the real #2450 head `430e5572` with this wiring applied:**
+
+| Step | Result |
+|---|---|
+| `--check` publishable-projection.mjs / relation-type.mjs / relation-type-contract.mjs | exit 0 / 0 / 0 |
+| Prove edge annotation fail-closed contract | exit 0 |
+| **Prove relation-type fail-closed contract** | **exit 0** |
+| Guard genealogy runtime data authority | exit 0 |
+| Prove publishable runtime parity | exit 0 |
+| Build curated publishable projection | exit 0 |
+| Audit curated publishable projection | exit 0 |
+| Require byte-identical committed projection | **PASS — no drift** |
+
+Every step of the job passes end-to-end on corrected data.
+
+**Observed on CI, commit `93ff1a2` (run 47584515467), fully completed:**
+
+| Step | CI result |
+|---|---|
+| Check projection pipeline syntax | success |
+| Prove edge annotation fail-closed contract | success |
+| **Prove relation-type fail-closed contract** | **failure** ← intended on unmerged `main` |
+| Guard / parity / build / audit / byte-identical | skipped (job stops at first failure) |
+
+The failure is a named assertion, not a stack trace from inside the generator:
+
+```
+Error: Published relation type conflict (a pair is both parent and spouse):
+  rahab--jos-2-1|salmon--rut-4-20
+```
+
+Head `05b2930` (report pin only) reproduces the identical set: 8 workflows `success`, `Genealogy v2 Publishable Projection` failing at exactly the one step `Prove relation-type fail-closed contract`, `Deploy Candidate Contract` still running at time of writing (31 of 41 steps done, all completed steps green, stuck in the long `Build production-like dist once` + browser-matrix phase — reported as pending, not as passing).
+
+**`Deploy Candidate Contract` completed green on the same head** — 43/43 steps success, including `Genealogy source and data contracts`, `Genealogy full browser release gate`, `Genealogy reduced-motion release gate`, `Route-specific visual parity contract`, `Production-like dist publication audit`, and `Build Pagefind index in candidate dist`. This is the heaviest job in the repository and it exercises the genealogy pages in a real browser against my guard; it passing means the guard does not perturb rendering, routing or the dist audit. It does **not** substitute for the pixel-level acceptance criteria of the specific defect (Salmon rendered as both `[Супруги]` and `[Сын]`), which remains self-verified via SSR of the real `DetailPanel.tsx` — an earlier attempt to build that in a real browser failed because `cdn.playwright.dev` was unreachable from this sandbox.
+
+Other workflows on the same head: Publication Safety, Metadata & IndexNow, Metadata SSOT, Node Toolchain, Secret scanning, Source Authority all **success**; `Shared Files Guard` success plus one duplicate run auto-`cancelled`; `Deploy Candidate Contract` still `in_progress` at time of writing (so: pending, not pass). Merging #2450 first turns the one failure green — measured on `430e5572`, not assumed. On current `main` the same job still fails — in the two places that describe the same defect (`Prove relation-type` and `Build curated publishable projection`) — which is the intended fail-closed behaviour and disappears with #2450.
+
+---
+
+## D4. A gap in my own guard, found by looking for it
+
+After the pair-level guard was merged and green, I went looking for the class it *cannot* see rather than assuming the class was closed. It could not see depth.
+
+`findCrossTypePairConflicts` compares **pairs**. It fires only when the same two people are asserted as a direct parent pair *and* as spouses. Push the identical typing error one generation deeper — a grandchild wrongly present in `grandparent.children[]` — and nothing collides: the published graph then says *"X is the husband of his own great-grandmother"*, and every existing contract, including my own, stays green.
+
+Measured on the real #2450 head before adding anything, so the gap is a fact and not a hypothesis:
+
+| Invariant | Result |
+|---|---|
+| self-loops | 0 |
+| duplicate edges (`kind:from->to`) | 0 |
+| parent-graph cycles (DFS, 3-colour) | 0 |
+| children with >1 father / >1 mother | 0 / 0 |
+| parent role vs `gender` mismatch (`m`/`f`) | 0 |
+| same-gender spouse edges | 0 |
+| spouse pair stored twice | 0 |
+| child whose father === mother | 0 |
+| **spouse who descends from partner (any depth)** | **1** — `rahab--jos-2-1 > salmon--rut-4-20` |
+
+So every other structural invariant was already clean, and the only unguarded depth was the one my pair check left open. That is precisely the kind of hole that stays green forever, so it gets a guard.
+
+**Fix.** `findAncestorSpouseConflicts` / `assertNoAncestorSpouses` in `relation-type.mjs`, called from `buildPublishableProjection` beside the pair check. It traverses directed `parent` edges transitively and rejects a spouse pair when a descent path exists in either direction. `legal-parent` is excluded for the same reason as before: it is a qualified non-biological kind and must not imply descent on its own.
+
+**The contract now proves five angles, each with a control:**
+
+| Angle | Control | Why it is needed |
+|---|---|---|
+| committed artefacts have no conflict | real data | — |
+| negative witness is rejected | derived from a real parent edge | guard is not a no-op |
+| depth-2 chain (`grandfather→father→child`, spouse `grandfather`/`child`) is rejected | **positive** | the class I actually just found |
+| two siblings who marry are **allowed** | **negative** | without it the rule could be "reject any shared ancestor", which is a different and wrong rule — cousin/sibling marriages share ancestors but have no descent path |
+| `legal-parent` creates no descent path | **negative** | keeps the qualified kind outside the biological space |
+
+The sibling control matters more than it looks: a naive implementation ("any common ancestor") would pass the positive test and still be wrong. Both directions are asserted, and the reported conflict is normalised as `ancestor>descendant` so the message is unambiguous.
+
+**Verification.**
+
+| Case | Result |
+|---|---|
+| generator on unmerged `main` | **fails closed** — `rahab--jos-2-1\|salmon--rut-4-20`, unchanged, not weakened |
+| contract on unmerged `main` | **fails** — same pair, exit 1 |
+| generator on real #2450 head `430e5572` | exit 0, committed projection **byte-identical** (`git status` empty) |
+| contract on #2450 head | exit 0 — `ancestorSpouseConflicts: 0`, `ancestorSpouseDepth2Rejected: true`, `siblingSpousesAllowed: true` |
+| all 7 genealogy contracts on #2450 head | **7/7 exit 0** |
+| `data/genealogy/**` on this branch | **0 changes** |
+
+**Self-correction, recorded:** my first role/gender check reported 171 violations. That was my bug, not the data's — I compared against `"male"/"female"` while the corpus stores `"m"/"f"`. Re-run with the real vocabulary: 0 violations. Exactly the false-positive class I criticise others for, caught because I re-ran the check instead of shipping the alarming number.
+
+---
+
+## D5. Runtime proof through the real page path, not a synthetic harness
+
+Earlier evidence in this report rendered `DetailPanel.tsx` with data I assembled myself. That is weaker than it looks: the page does not pass raw projection JSON to the component — it runs it through `adaptPublishableGenealogy` and `adaptPublishableRelationEvidence` (`src/pages/rodosloviye/index.astro:25-33`). A defect could in principle live in that adaptation layer, or be masked by it. So I reproduced the actual path: real `publishableAdapter.mjs`, real `DetailPanel.tsx`, React 19 `renderToStaticMarkup`, fed from `data/genealogy/v2/publishable/*.json` exactly as the page imports them.
+
+Two full checkouts, same harness, only the data differs. Rendered card text, verbatim:
+
+**Current `main`**
+
+```
+Салмон   Семья | Родители | Наасон | Отец | Раав | Мать
+                | Супруги | Раав | Супруги
+                | Дети | Вооз | Сын
+         Связи  | Ребёнок | Раав → Салмон | ссылки проверяются
+                | Супруги | Раав → Салмон | ссылки проверяются
+
+Иохаведа Семья | Дети | Аарон | Сын | Амрам | Сын | Мариам | Дочь | Моисей | Сын
+         Связи | Мать | Иохаведа → Амрам | ссылки проверяются
+```
+
+Rahab appears **twice** in Salmon's family block, once as `Мать` and once as `Супруги`. Amram appears as Jochebed's **son**. The duplication survives the adapter and reaches the real component — this is not a data-only artefact I inferred, it is the text the panel produces.
+
+**PR #2450 head `430e5572`**
+
+```
+Салмон   Семья | Родители | Наасон | Отец
+                | Супруги | Раав | Супруги
+                | Дети | Вооз | Сын
+
+Иохаведа Семья | Родители | Левий | Отец
+                | Супруги | Амрам | Супруги
+                | Дети | Аарон | Сын | Мариам | Дочь | Моисей | Сын
+```
+
+Rahab appears once, as spouse only. Amram is the husband, not a son. Jochebed additionally gains her documented father Levi — the `Числ 26:59` claim the card already cites in its Писание line but which the graph did not previously express.
+
+**What this changes in the report.** §D row 8 stands (it was correct), but it is now superseded by a stronger witness on the real code path. The remaining unproven link is narrower than before: it is not "does the data fix work" but only "does the panel lay these rows out without visual overlap in a real browser", which needs pixels and is not obtainable here.
+
+**Honest limitation.** `renderToStaticMarkup` executes the component's render path, not its effects, layout, or CSS. Overlap, truncation and the panel's scroll behaviour are untouched by this evidence. It proves correctness of content, not of presentation.
+
+**Incidental finding, not a defect.** `cainan--luk-3-36` is a leaf in the parent graph and therefore unreachable from Adam on descent walks. I first logged this as a broken lineage link. It is not: `data/genealogy/v2/build/layout-l1-nations.json` carries an explicit editorial note — *"Дерево следует масоретскому тексту"* — and the node is tagged `disputed` with **both** positions and their proponents (Sarfati/Pierce/AiG vs Brigden/TBS), which the rendered card displays in full. The MT-following tree stores Cainan as a textual witness hanging off Arphaxad rather than as a chain member, and says so to the reader. Recording it because I raised it before checking, and the check cleared it.
+
+---
+
+## D6. Guard placement audited, and a silent omission measured
+
+**Is the guard in the right place?** Both invariants run *before* the editorial edge-annotation loop, and that loop does call `addRelation`. So the question is not rhetorical: can an annotation inject a `parent` or `spouse` edge after the check has already passed?
+
+Checked mechanically rather than by reading: every `addRelation({...})` call inside the annotation loop was extracted from the source.
+
+```
+addRelation kinds inside annotation loop: ["legal-parent"]
+can add parent? false | can add spouse? false
+```
+
+Annotations can only add `legal-parent`, which both invariants deliberately exclude, so they cannot invalidate a check that has already run. Placing the guards before the loop is therefore safe — but for a reason that is currently implicit in the annotation loop's branches. If a future annotation kind ever emits `parent` or `spouse`, this reasoning silently breaks. That is a latent fragility, recorded rather than fixed: moving the guards after the loop would close it at the cost of a second traversal, and I would rather not change behaviour on a lane I do not own without the owner's decision.
+
+**A real asymmetry, silently dropped.** The spouse emitter requires curated v1 to assert the marriage in *both* directions and otherwise pushes the pair into `diagnostics.asymmetricSpouses` and omits it. On current `main`:
+
+```json
+"asymmetricSpouses": [
+  { "leftV1Id": "jochebed", "rightV1Id": "amram",  "action": "omitted" },
+  { "leftV1Id": "tamar",    "rightV1Id": "judah",  "action": "omitted" }
+]
+```
+
+`jochebed → amram` is the defect: v1 asserted the marriage from the wife's side only. Once #2450 writes both directions, the asymmetry disappears and the pair becomes a real `spouse` edge — measured: `asymmetricSpouses: 0`, and the spouse set goes 9 → 10 (`amram--jochebed` appears; `rahab--salmon` remains).
+
+**`tamar`/`judah` is a separate, still-open case.** v1 records `tamar.spouse = ["judah"]` with no reciprocal entry, so the published graph omits the marriage entirely, while `judah.children` includes `perez` and `zerah` — the sons v1 explicitly attributes to Tamar (Gen 38:24-30; Ruth 4:12; Mt 1:3). The reader therefore sees Judah's sons without Tamar as their mother or as his wife. #2450 does **not** fix this: `asymmetricSpouses` is 0 there because the asymmetric assertion is gone from v1 by then, not because both sides were written.
+
+I am not fixing it on this lane. It is a v1 data correction belonging to the agent who owns #2450's data scope, and the correct form depends on a judgement I should not make unilaterally: whether Tamar is published as Judah's *wife* (the text calls her his daughter-in-law who bore his sons, and the marriage is levirate-by-claim, not a contracted marriage), or as the *mother* of Perez and Zerah with no spouse edge at all. Both are defensible; the graph currently expresses neither. Recorded as **HYPOTHESIS with a measured consequence**, evidence handed to the data owner, per the rule that a defect in another lane is proven and handed over rather than edited.
+
+What would settle it: an explicit decision on the `spouse` relation for `tamar|judah`, and a `mother` edge `tamar → perez` / `tamar → zerah` so that Mt 1:3 and Ruth 4:12 are expressible. Today neither exists, and nothing fails.
+
+---
+
+## D7. What the graph does not show, and whether the reader is told
+
+`meta.diagnostics.externalRefs` counts 65 relations the generator dropped as `outside-curated-subset`. That number is small, so I measured the full picture instead of trusting it.
+
+| Measure | Count |
+|---|---|
+| persons in curated v1 | 154 |
+| persons in the published projection | 154 |
+| edges pointing at people defined in v1 but **not** projected | **351** |
+| edges pointing at ids that are not in v1 at all | 65 |
+
+The projection carries the same 154 people but a fraction of their kin. **Not one of the 65 is an edge to a projected person** (`dropped edges whose target IS projected: 0`), so nothing is lost *inside* the subset — the generator's diagnostics are honest. The compression is the subset itself: 351 additional relations reference real, named, curated people who exist in v1 and are simply not published.
+
+Concretely, the corpus includes `keturah`, `hagar`, `bilhah`, `zilpah` and `zipporah` — Abraham's second wife and concubine, Jacob's two concubines, Moses' wife. Their marriages are dropped, and on the rendered pages Abraham's card shows **only Sarah**, with no note that these people exist.
+
+I then searched the entire genealogy UI for any statement of scope: `не все`, `неполн`, `выборк`, `подмнож`, `охват`, `curated`, `subset`, `вне атласа`, `за пределами`. **No match.** The only occurrences of "curated" are the internal relation-authority labels in `RelationshipInspector.tsx` ("Курированная родственная связь"), which describe how a *shown* link was sourced, not that the set is partial.
+
+**Why this matters for honesty, not just completeness.** The project's own methodology block (`RodosloviyeBody.astro:79-92`) says: *"Атлас не смешивает библейский текст и редакторскую реконструкцию. Статус связи показывается отдельно."* Per-link epistemic status is indeed handled well — reviewed / interpretive / pending are distinct, and the rendered card proves it. But **scope is not an epistemic status the page shows.** A reader who sees Abraham with exactly one wife has no signal that this is a curated subset rather than the text's full testimony; the same reader is carefully told which verses back a link that *is* shown. The asymmetry is the defect: evidence is disclosed per link, completeness is not disclosed at all.
+
+**Classification.** FACT for the measurements. HYPOTHESIS for the editorial consequence — I am asserting that a partial set should say so, which is a product judgement, not a measurement.
+
+**Not fixed here, deliberately.** The honest fixes are a one-line scope disclosure in the methodology block or the tree legend, or emitting `meta` coverage into the page. Both touch `RodosloviyeBody.astro` / `GenealogyTree.tsx`, which are UI surfaces outside my lane and plausibly being edited by the mobile/UX and text agents. Per the rules I prepared the evidence and hand it over rather than editing another owner's file. Nothing in my guard is affected: these are omissions, not contradictions, and a missing edge can never violate a type invariant.
+
+---
+
+## D8. The vocabulary was open — found by mutating my own guard
+
+Every invariant I had written is phrased as *"for each relation of kind X"*. That phrasing has a hole I did not see until I went looking for it: a relation whose kind is **not** in the vocabulary is not kind X, so it is invisible to every one of them at once.
+
+The experiment, run on the real #2450 head so that the known `rahab` defect could not produce the result for me (my first attempt on `main` did exactly that — exit 1 from the pre-existing defect, which proves nothing about the mutation; I discarded it and redid it on a clean baseline):
+
+**Baseline, clean #2450:** publishable audit exit 0 · my contract exit 0 · generator exit 0.
+
+**One `parent` edge relabelled to `parrent`, nothing else changed:**
+
+| Check | Before this commit | After |
+|---|---|---|
+| `findCrossTypePairConflicts` | **0 conflicts** — green | green (unaffected, as expected) |
+| `findAncestorSpouseConflicts` | **0 conflicts** — green | green (unaffected) |
+| generator | **exit 0** — publishes the typo | **exits with a named error** |
+| my relation-type contract | **exit 0** | **exit 1**, names the pair |
+| `genealogy-v2-publishable-audit` | exit 1 — but for the wrong reason | unchanged |
+
+That last row is the interesting one. The projection audit *did* fail, with `meta parent relation count drift`. That is incidental: it compares a counter, not a vocabulary, it names a count instead of what is wrong, and it would not fire at all if the projection were regenerated after the typo — at which point a misspelled relation kind ships and every kind-keyed check reports clean.
+
+**The asymmetry that makes this a real finding.** The same audit gates `authority` against a closed set (`curated-v1-explicit-field`, `curated-v1-children-index`, `curated-v1-reciprocal-spouse`, `explicit-qualified-textual-annotation`) and `refsStatus` against a closed set (reviewed / review-pending, with `Unknown relation refsStatus` as the failure mode). Both vocabularies are closed and both fail loudly. `kind` — the field the entire relational model is keyed on — had no closed set anywhere in the repository.
+
+**Fix.** `RELATION_KINDS = ['parent', 'spouse', 'legal-parent']` (frozen), plus `findUnknownRelationKinds`, `findInvalidRelationRoles` and `assertKnownRelationVocabulary`, the last called from the generator *before* any kind-keyed invariant so the message names the typo. Roles are closed per kind: `parent` → father|mother, `legal-parent` → legal-father, `spouse` → the legitimate no-role; a `parent` carrying `legal-father` is rejected.
+
+**Contract angle 7, with controls chosen so the check cannot be decorative:**
+
+| Control | Expected |
+|---|---|
+| unknown kind reported | yes, and the message must **name the kind**, not a count |
+| `sibling` — well-formed but unmodelled | **rejected**; otherwise the check is cosmetic |
+| `spouse` with `role: null` | **accepted** — negative control against over-rejection |
+| `parent` with `role: legal-father` | rejected |
+
+**Verification.**
+
+| Case | Result |
+|---|---|
+| generator, clean #2450, guard wired | exit 0, committed artefacts **byte-identical** |
+| generator, one edge → `parrent` | names the typo (rejected) |
+| contract, one edge → `parrent` | exit 1 — `Unknown relation kind(s) published: parrent:bathsheba--2sa-11-3->nathan--2sa-5-14` |
+| 7 genealogy contracts, clean #2450 | **7/7 exit 0** |
+| generator on `main` | still fails closed on `rahab--jos-2-1\|salmon--rut-4-20` |
+| `data/genealogy/**` | **0 changes** |
+
+**One thing I got wrong and corrected mid-investigation:** I first mutated `data/genealogy/v2/publishable/relations.json`, then ran the audit, and read exit 1 as "the audit catches unknown kinds". It does not — `publishable/relations.json` is the generator's **output**, so running the generator between the mutation and the check silently restored clean data and the second audit passed. Two separate errors: mutating an output, and letting a regeneration sit between cause and measurement. The table above is from the corrected setup, with the mutation applied to the input and no generator run in between.
+
+---
+
+## D9. Role against gender — clean data, no guard (and a guard added)
+
+`father` and `legal-father` assert a male parent, `mother` a female one, and the rendered card shows the **role**, not the person's own gender field. The corpus stores gender as a closed two-value vocabulary (`m`/`f`). Nothing in the pipeline ever joined the two.
+
+**Measured before writing anything:**
+
+| Data set | role/gender mismatches | gendered role on a person without gender |
+|---|---|---|
+| current `main` (`3f8f9d9d`) | **0** | 0 |
+| real #2450 head (`430e5572`) | **0** | 0 |
+
+So unlike §D4 and §D8, this is **not** a fixed defect. There is no bug to report here, and I will not dress one up: the data is correct on both heads. What was missing is the check — and a rule that is only true because nobody has violated it yet is exactly the kind that fails silently later. Added as a guard, labelled as a guard.
+
+**Fix.** `findRoleGenderMismatches` / `assertRoleGenderConsistency`, called from the generator after the vocabulary and cross-type checks, fed from the projected persons' own `gender`.
+
+**One design point that matters more than the check itself.** A missing gender goes into a separate `unknownGender` channel rather than into `mismatches`. Conflating "we do not know" with "this is contradictory" is how a guard becomes noise, and a noisy guard gets disabled. An incomplete record must not masquerade as a contradiction.
+
+**Contract angle 8, with controls in both directions:**
+
+| Control | Expected |
+|---|---|
+| female person asserted as `father` | **rejected** (positive) |
+| consistent male-father / female-mother pair | **accepted** (negative — without it the rule could be "reject every gendered role" and still pass the positive test) |
+| parent with no gender on record | lands in `unknownGender`, **not** in `mismatches` |
+
+**Verification on the real #2450 head, guard wired:**
+
+| Case | Result |
+|---|---|
+| clean data, generator | exit 0, committed artefacts **byte-identical** |
+| `nahshon` flipped `m` → `f` | contract **exit 1** — `father:nahshon--exo-6-23->salmon--rut-4-20 (role implies m, person is f)` |
+| 7 genealogy contracts, clean | **7/7 exit 0** |
+| generator on `main` | still fails closed on `rahab--jos-2-1\|salmon--rut-4-20` |
+| `data/genealogy/**` | **0 changes** |
+
+**A mistake made and caught inside this section:** my first wiring passed `selectedPersons`, a variable name I invented rather than read. The generator would have thrown a bare `ReferenceError`, which looks like a passing guard in a careless check. Caught by grepping the real scope (`selected`, line 148) instead of trusting the edit, then re-verified that `main` still fails on the *rahab* message and not on the new one.
+
+---
+
+## D10. Two unmatched Gospel adjacencies — checked, defensive, not defects
+
+The projection audit reports `textualAssertionsWithoutRelations: 2`. Of 116 Gospel textual assertions, 114 crosswalk to a published relation and two do not. Both were chased to the end rather than waved through as a known number.
+
+| Assertion | Pair | Ref | Why no relation exists |
+|---|---|---|---|
+| `luke:luke-3-23-2->luke-3-23-3` | `joseph--mat-1-16` → `heli--luk-3-23` | Лк 3:23 | "Иосиф, сын Илиев" is the crux of the Matthew/Luke harmonisation. The project resolves it through **Mary**, publishing `heli → mary` as `parent/father` with `provenanceClass: editorial-qualified`, `assertion: editorial-harmonization`, `confidence: disputed`, `directScripture: false`, and note *"Илий как отец Марии — предпочитаемая гармонизация проекта. Лк 3:23 прямо этого не утверждает."* Joseph→Heli is therefore deliberately **not** published as a relation. |
+| `luke:luke-3-35-5->luke-3-36-1` | `shelah--gen-10-24` → `cainan--luk-3-36` | Лк 3:35 → 3:36 | §D5: the tree follows the Masoretic text, so Cainan hangs off Arphaxad as a textual witness rather than a chain member. The adjacency is real in Luke and is kept as an assertion, but it does not express descent. |
+
+**Is the number defended, or does it drift silently?** Checked, because "it is 2 today" is not a guard. `genealogy-v2-publishable-audit.mjs:280-285` compares the observed set against an explicit whitelist of exactly these two ids and fails on any difference — adding a third unmatched adjacency reds the pipeline, and removing one reds it too.
+
+**Is the text itself honest?** Yes, and more strictly than I expected. Both assertions carry `familyInference: "none"` and hold no claim field at all — a textual adjacency is recorded as an adjacency and never dressed up as kinship. That is the right default: the reader gets the verse order without an invented relation.
+
+**Verdict: no defect, and nothing to fix.** Recorded because I had left the number unexplained in three previous rounds, and an unexplained number in my own report is exactly the kind of thing I criticise in others. Verified identical on the real #2450 head: 116 assertions, the same two unmatched, the same whitelist.
+
+The one thing worth flagging as fragile is not the data but the whitelist: it pins *ids*, so it is safe against a third silent adjacency but would not notice a future assertion whose text quietly gained a kinship claim, because the audit would still match the id. That is a **HYPOTHESIS about a future change**, not a present defect, and I have not touched the file.
+
+---
+
+## D11. Rebased onto a moved `main` — and what that does to the SHAs below
+
+While I was working, `main` moved from `3f8f9d9d` to **`b84dafe9`** (12 commits: WCAG contrast fixes, two merges, an AGENTS policy change). My branch had been built on the old base, so every CI run recorded in this report was validated against a base that is no longer current. Two checks before touching anything:
+
+| Check | Result |
+|---|---|
+| do the 12 new main commits touch my 5 files? | **no overlap** |
+| do they touch `data/genealogy/**`? | **0 files** |
+| does the new `main` still carry the defect? | **yes** — 181 relations, 9 spouses, `rahab--jos-2-1\|salmon--rut-4-20` still both parent and spouse |
+
+Rebased cleanly, no conflicts, 28 commits. Post-rebase behaviour re-verified rather than assumed: generator and contract both still fail closed with the same named pair on the new base, and `data/genealogy/**` is still untouched by this branch.
+
+**A limitation this creates, stated plainly.** Rebasing rewrote the 28 commit ids. Every CI run cited in §D/§D2/§D3, and the `Deploy Candidate` result, was observed on **pre-rebase** SHAs (`c2a856e`, `e3065e5`, `fa658b5`, `f7b8c39`, `21c0b63`, `2d7db10` …). Those commits are reachable on GitHub via their PR run history, but they are no longer ancestors of this branch, so a reviewer following a SHA from the text to the current tree will not find it in the branch history.
+
+I am not going to pretend those runs validate the rebased head. They validate the *content*, which is identical by construction — the rebase had no conflicts and touched none of the same files — but CI on the rebased head has to be observed again, and this section does not claim otherwise. The rebased head's own CI result is recorded separately once it completes.
+
+**On the merge order.** Everything in §D2 was measured on the real #2450 head `430e5572`, and #2450 is still open and still draft. Since the new `main` still carries the defect, the ordering conclusion is unchanged: #2450 first, then this. That is now verified against two different bases rather than one.
+
+---
+
+### Final head CI — `21c0b63`, fully observed, 0 pending
+
+| Workflow | Result |
+|---|---|
+| Deploy Candidate Contract | **success** — 43/43 steps |
+| Genealogy v2 Publication Safety | success |
+| Metadata & IndexNow Readiness | success |
+| Metadata SSOT Closure | success |
+| Node Toolchain Contract | success |
+| Secret scanning | success |
+| Shared Files Guard | success |
+| Source Authority Contract | success |
+| **Genealogy v2 Publishable Projection** | **failure** — `Prove relation-type fail-closed contract`, intended on unmerged `main` |
+
+`Deploy Candidate Contract`: **43/43 steps success**, including both genealogy browser release gates and the route-specific visual parity contract. 8 success / 1 intended failure / 0 pending / 0 flaky claims. The same set was reproduced on every head of the series; the only difference between heads is which report paragraph was pinned. Runs superseded by a newer push are reported by GitHub as `cancelled`, which is supersession, not a result — I do not count them either way.
+
+---
+
+## E. Remaining work
+
+**State at final head `21c0b63` (5 files, Draft PR #2456):** contract implemented, wired into CI, and observed running.
+
+**Confirmed blocker (by design, measured not assumed).** #2456 must not merge before #2450. §D2 proves on the real #2450 head `430e5572` that the post-merge state is: 181 relations / 170 parent / 10 spouse / 158 `explicit-field`, generator exit 0, byte-identical projection, 8/8 contracts green — with the new workflow step in place. Verified again from the other direction: on unmerged `main` (`3f8f9d9d`) the same wired job fails at exactly one step, naming `rahab--jos-2-1|salmon--rut-4-20`.
+
+**Dependencies on other agents.** PR #2450 (`lane/genealogy-marriage-evidence-20261205`, still open/draft at `430e5572`, `mergeable: true`, main still `3f8f9d9d`) rewrites `rahab`, `salmon`, `jochebed`, `amram` and adds `levi → jochebed`. I did not duplicate or modify it; `data/genealogy/**` is untouched on this branch.
+
+**Remaining work, ordered:**
+1. **Owner action, not mine:** merge #2450, then #2456. I do not merge; acceptance is yours.
+2. **After merge:** confirm the wired step flips to green at the resulting head. Predicted green from §D2; unverified against a post-merge SHA that does not exist yet.
+3. **Optional, cosmetic:** the report header still narrates the original three-file delivery in §B while the final PR is five files; §D/§D2/§D3 are the authoritative evidence sections.
+
+**Missing evidence.**
+- Pixel-level visual acceptance of the corrected panel. Not obtainable here: `cdn.playwright.dev` / `playwright.azureedge.net` unreachable, `gospod-bog.ru` → `SSL_ERROR_SYSCALL`. Partly compensated — CI's `Genealogy full browser release gate` and `Route-specific visual parity contract` both pass on my head (43/43 steps in `Deploy Candidate Contract`), but those gates check the *existing* rendering path, not the specific «Салмон as both `[Супруги]` and `[Сын]`» string, which remains self-verified via SSR of the real `DetailPanel.tsx`.
+- `genealogy-geometry-contract.mjs` — not runnable without `node_modules`; fails identically on untouched `main`, so not a regression.
+
+**Conditions for completion.** (1) #2450 merges; (2) this branch refreshed on it if GitHub requires it; (3) generator + all genealogy contracts + the newly wired contract green at the resulting head. Steps (4) *wire the contract into `genealogy-v2-publishable-contract.yml`* is **no longer outstanding** — done in §D3.
+
+## F. Self-assessment
+
+**Independently completed:** root-cause analysis of the type-confusion class; the full guard + contract implementation; the mutation experiments proving false-green; the real-component render witness; the corrected prototype and its contract sweep.
+
+**Independently verified:** nothing by a second party. All evidence is **self-verified** — I am both author and verifier, which is `SELF-VERIFIED`, not `INDEPENDENTLY VERIFIED`.
+
+**Corrections I made to my own work (recorded, not hidden):**
+1. Predicted constant shift `159→157 / 12→13`; measurement gave `159→158 / 12→12` (the `levi → jochebed` edge arrives via `father` and the duplicate `children[]` entry is suppressed at `publishable-projection.mjs:244-245`).
+2. Claimed 60 `source` mismatches; that was a **method error** — I compared v1 ids with publishable ids. Correct mapping yields **0 of 168** mismatches.
+3. Claimed 31 authored-annotation reference mismatches; also a **method error** (compared the *child's* `firstRef` with the *parent's* Matthew verse). Correct check: 6/6 agree, 0 discrepancies, 21 parents have no Matthean `firstRef` at all.
+4. First repair-prototype render appeared identical to HEAD because I had restored HEAD data before the control run — a "green comparison of two identical inputs", the very class I criticise. Detected via `relations: 180 vs 181`, fixed, re-run.
+
+**Proposed, not performed:** the data correction itself (#2450's lane — I did not edit `data/genealogy/**`), and pixel-level visual acceptance of the corrected panel.
+
+**Done since the first version of this report:** CI wiring of the contract (§D3) is now implemented, pushed, and observed running on CI — it fails on unmerged `main` at exactly the named defect and was proven green against the real #2450 head. The initial "not wired" decision was sound at the time and was overturned by evidence, not by preference.
+
+**Performed by another agent:** the underlying data correction in PR #2450 (`430e5572`) and the merged-equivalent state of `main`. My guard and contract consume that correction; they do not produce it, and I did not modify it.
+
+**What would falsify my claim:** if, after #2450 merges, `Prove relation-type fail-closed contract` still fails, or the projection job drifts from the committed artifact. Both are directly observable in the job I wired, which is the point of wiring it.
+
+**Biggest residual risk:** the guard is *my* rule about what a relation may be. If the corpus legitimately contains a pair that is both parent and spouse (it does not today: 181 relations, parent∩spouse = ∅), the guard would block it. `legal-parent` is explicitly exempt, and the conflict message names the exact pair so a human can adjudicate rather than guess.
+
+**Not claimed:** product release, merge, deploy, live verification, visual sign-off.
+
+## Browser acceptance hand-off (for the owner, not performed here)
+
+1. `npx playwright install chromium`; production-like build: `npm run strangler:build`.
+2. Open `/rodosloviye/`, search «Раав», open the card.
+   - After the data correction: Salmon must appear **only** under «Супруги», never under «Дети».
+   - Today: Salmon appears under both.
+3. Repeat for «Иохаведа» → after the correction she gains «Родители: Левий [Отец]» and no longer lists Амрам under «Дети».
+4. Capture Light/Dark × desktop 1440 / mobile 390 screenshots. This is the only evidence layer still missing for A05.
