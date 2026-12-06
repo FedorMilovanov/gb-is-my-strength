@@ -372,6 +372,54 @@ I then searched the entire genealogy UI for any statement of scope: `не все
 
 ---
 
+## D8. The vocabulary was open — found by mutating my own guard
+
+Every invariant I had written is phrased as *"for each relation of kind X"*. That phrasing has a hole I did not see until I went looking for it: a relation whose kind is **not** in the vocabulary is not kind X, so it is invisible to every one of them at once.
+
+The experiment, run on the real #2450 head so that the known `rahab` defect could not produce the result for me (my first attempt on `main` did exactly that — exit 1 from the pre-existing defect, which proves nothing about the mutation; I discarded it and redid it on a clean baseline):
+
+**Baseline, clean #2450:** publishable audit exit 0 · my contract exit 0 · generator exit 0.
+
+**One `parent` edge relabelled to `parrent`, nothing else changed:**
+
+| Check | Before this commit | After |
+|---|---|---|
+| `findCrossTypePairConflicts` | **0 conflicts** — green | green (unaffected, as expected) |
+| `findAncestorSpouseConflicts` | **0 conflicts** — green | green (unaffected) |
+| generator | **exit 0** — publishes the typo | **exits with a named error** |
+| my relation-type contract | **exit 0** | **exit 1**, names the pair |
+| `genealogy-v2-publishable-audit` | exit 1 — but for the wrong reason | unchanged |
+
+That last row is the interesting one. The projection audit *did* fail, with `meta parent relation count drift`. That is incidental: it compares a counter, not a vocabulary, it names a count instead of what is wrong, and it would not fire at all if the projection were regenerated after the typo — at which point a misspelled relation kind ships and every kind-keyed check reports clean.
+
+**The asymmetry that makes this a real finding.** The same audit gates `authority` against a closed set (`curated-v1-explicit-field`, `curated-v1-children-index`, `curated-v1-reciprocal-spouse`, `explicit-qualified-textual-annotation`) and `refsStatus` against a closed set (reviewed / review-pending, with `Unknown relation refsStatus` as the failure mode). Both vocabularies are closed and both fail loudly. `kind` — the field the entire relational model is keyed on — had no closed set anywhere in the repository.
+
+**Fix.** `RELATION_KINDS = ['parent', 'spouse', 'legal-parent']` (frozen), plus `findUnknownRelationKinds`, `findInvalidRelationRoles` and `assertKnownRelationVocabulary`, the last called from the generator *before* any kind-keyed invariant so the message names the typo. Roles are closed per kind: `parent` → father|mother, `legal-parent` → legal-father, `spouse` → the legitimate no-role; a `parent` carrying `legal-father` is rejected.
+
+**Contract angle 7, with controls chosen so the check cannot be decorative:**
+
+| Control | Expected |
+|---|---|
+| unknown kind reported | yes, and the message must **name the kind**, not a count |
+| `sibling` — well-formed but unmodelled | **rejected**; otherwise the check is cosmetic |
+| `spouse` with `role: null` | **accepted** — negative control against over-rejection |
+| `parent` with `role: legal-father` | rejected |
+
+**Verification.**
+
+| Case | Result |
+|---|---|
+| generator, clean #2450, guard wired | exit 0, committed artefacts **byte-identical** |
+| generator, one edge → `parrent` | names the typo (rejected) |
+| contract, one edge → `parrent` | exit 1 — `Unknown relation kind(s) published: parrent:bathsheba--2sa-11-3->nathan--2sa-5-14` |
+| 7 genealogy contracts, clean #2450 | **7/7 exit 0** |
+| generator on `main` | still fails closed on `rahab--jos-2-1\|salmon--rut-4-20` |
+| `data/genealogy/**` | **0 changes** |
+
+**One thing I got wrong and corrected mid-investigation:** I first mutated `data/genealogy/v2/publishable/relations.json`, then ran the audit, and read exit 1 as "the audit catches unknown kinds". It does not — `publishable/relations.json` is the generator's **output**, so running the generator between the mutation and the check silently restored clean data and the second audit passed. Two separate errors: mutating an output, and letting a regeneration sit between cause and measurement. The table above is from the corrected setup, with the mutation applied to the input and no generator run in between.
+
+---
+
 ### Final head CI — `fa658b5`, fully observed, 0 pending
 
 | Workflow | Result |
