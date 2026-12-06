@@ -29,8 +29,9 @@ const html = [
   '</body></html>',
 ].join('');
 const gbsHtml = html.replace('</head>',
-  '<style>.hmbar{display:none!important}.gbs2-bbar{position:fixed;bottom:calc(10px + env(safe-area-inset-bottom,0px));left:10px;right:10px;height:60px;min-height:60px;box-sizing:border-box;padding:10px 12px;background:#fff4e9;z-index:2000;border:1px solid #a77d67;border-radius:22px;display:block}.gb-mobile-fallback-controls{position:fixed!important;left:50%!important;bottom:calc(64px + env(safe-area-inset-bottom,0px))!important;z-index:2102!important;display:flex!important;align-items:center!important;gap:4px!important;transform:translateX(-50%)!important;min-height:44px;padding:5px 8px;background:#f7f0e9;border-radius:999px}@media(min-width:900px){.gb-mobile-fallback-controls{display:none!important}}@media(min-width:1360px){.gbs2-bbar{display:none}}</style></head>')
-  .replace('</body>', '<button type="button" id="gbs2Bbar" class="gbs2-bbar">Оглавление серии</button><div class="gb-mobile-fallback-controls" data-fc-root role="region" aria-label="Быстрые действия чтения"><button type="button" class="gb-ember" aria-label="Слушать">▶</button><button type="button" class="gb-save" aria-label="Сохранить">☆</button></div></body>');
+  '<style>.hmbar{display:none!important}.gbs2-bbar{display:none}@media(max-width:84.999em){.gbs2-bbar{position:fixed;left:12px;right:12px;bottom:calc(12px + env(safe-area-inset-bottom,0px));height:60px;min-height:60px;box-sizing:border-box;padding:10px 12px;background:#fff4e9;z-index:2000;border:1px solid #a77d67;border-radius:22px;display:flex;align-items:center;gap:10px}body #gbs2Bbar ~ #gb-hl-fab:not(.gb-hl-fab--docked){bottom:calc(86px + env(safe-area-inset-bottom,0px));z-index:2102}}.gb-mobile-fallback-controls{display:none}@media(max-width:899px){.gb-mobile-fallback-controls{position:fixed!important;left:50%!important;bottom:calc(64px + env(safe-area-inset-bottom,0px))!important;z-index:2102!important;display:flex!important;align-items:center!important;gap:4px!important;transform:translateX(-50%)!important;min-height:44px;padding:5px 8px;background:#f7f0e9;border-radius:999px}}</style></head>')
+  .replace('<script src="/js/highlights.js"></script>',
+    '<button type="button" id="gbs2Bbar" class="gbs2-bbar"><b>0%</b><span>Оглавление серии</span></button><div class="gb-mobile-fallback-controls" data-fc-root role="region" aria-label="Быстрые действия чтения"><button type="button" class="gb-ember" aria-label="Слушать">▶</button><button type="button" class="gb-save" aria-label="Сохранить">☆</button></div><script defer src="/js/highlights.js"></script>');
 
 const w57Html=html.replace('<body>','<body class="np-w57-ready">')
   .replace('<main>','<main class="np-u-reader-main">')
@@ -229,7 +230,7 @@ async function checkGbs2(name, driver, url) {
           getComputedStyle(node).visibility !== 'hidden' && getComputedStyle(node).display !== 'none');
         return {
           docked: fab.classList.contains('gb-hl-fab--docked'),
-          above: fab.classList.contains('gb-hl-fab--gbs2-above-bar'),
+          above: Number.parseFloat(getComputedStyle(fab).bottom) >= 80 && Number(getComputedStyle(fab).zIndex) >= 2102,
           barVisible: visible(bar),
           fallbackVisible: visible(fallback),
           fallbackParent: fab.parentElement === fallback,

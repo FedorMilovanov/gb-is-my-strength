@@ -413,35 +413,12 @@
       .then(research=>{const early=earlyReading;watchEarly(false);return research.warmReadingProgress({isOpen,earlyReading:early,exitForResume:resume=>{close();requestAnimationFrame(()=>requestAnimationFrame(resume));}});})
       .catch(()=>{warmReadingPromise=null;leaveEarly();watchEarly(false);});
   }
-  // Keep the Library FAB reachable above the GBS2 fixed series bar while its
-  // lazy dock module is loading. The GBS2 bar remains active through 1359px,
-  // while its fallback action cluster exists only through 899px.
-  function syncGbs2FabPlacement() {
-    if (!fab || !document.body) return;
-    const bar = document.getElementById('gbs2Bbar');
-    const barVisible = bar && bar.getClientRects().length > 0 &&
-      getComputedStyle(bar).visibility !== 'hidden' && getComputedStyle(bar).display !== 'none';
-    if (barVisible && !fab.classList.contains('gb-hl-fab--docked')) {
-      fab.classList.add('gb-hl-fab--gbs2-above-bar');
-      fab.style.bottom = 'calc(86px + env(safe-area-inset-bottom, 0px))';
-      fab.style.zIndex = '2102';
-    } else {
-      fab.classList.remove('gb-hl-fab--gbs2-above-bar');
-      fab.style.bottom = '';
-      fab.style.zIndex = '';
-    }
-  }
   function dock() {
     if (!fab) return;
-    if (dockImpl) {
-      dockImpl(fab);
-      syncGbs2FabPlacement();
-      return;
-    }
-    syncGbs2FabPlacement();
+    if (dockImpl) return dockImpl(fab);
     watchEarly(true);
     dockLoad ||= import('/js/reader-library-dock.js?v=215fecef')
-      .then(m => { dockImpl = m.dockLibraryFab; dockImpl(fab); syncGbs2FabPlacement(); shouldWarmReading=m.shouldWarmReading; warmReading(); if(!warmReadingPromise)watchEarly(false); })
+      .then(m => { dockImpl = m.dockLibraryFab; dockImpl(fab); shouldWarmReading=m.shouldWarmReading; warmReading(); if(!warmReadingPromise)watchEarly(false); })
       .catch(()=>{dockLoad=null;leaveEarly();watchEarly(false);});
   }
   function render() { view?.render(); }
