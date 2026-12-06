@@ -105,49 +105,84 @@ function pngDelta(aBuf, bBuf) {
   return changed;
 }
 
-async function assertCorridorVisibility(page) {
+async function assertCorridorVisibility(page, expected) {
   const viewport = page.viewportSize();
-  const items = await page.evaluate(() => {
+  const snapshot = await page.evaluate(() => {
     const root = document.getElementById('sheet-svg') || document.documentElement;
     const vb = root.viewBox && root.viewBox.baseVal ? root.viewBox.baseVal : { x: 0, y: 0, width: 0, height: 0 };
-    const out = [];
-    document.querySelectorAll('g[data-uncertainty-corridor]').forEach((g, gi) => {
-      const id = g.getAttribute('data-uncertainty-corridor') || `corridor-${gi}`;
-      for (const [kind, el] of [['path', g.querySelector('path')], ['label', g.querySelector('text')]]) {
+    const groups = [];
+    root.querySelectorAll('g[data-uncertainty-corridor]').forEach((g, gi) => {
+      const paths = [...g.querySelectorAll('path')];
+      const texts = [...g.querySelectorAll('text')];
+      const entry = {
+        id: g.getAttribute('data-uncertainty-corridor'),
+        pathCount: paths.length,
+        textCount: texts.length,
+        labels: texts.map((t) => (t.textContent || '').trim()),
+        items: []
+      };
+      for (const [kind, el] of [['path', paths[0]], ['label', texts[0]]]) {
         if (!el) continue;
         const r = el.getBoundingClientRect();
         const b = el.getBBox();
         el.setAttribute('data-a03-vis', `${gi}-${kind}`);
-        out.push({
-          id, kind, tag: `${gi}-${kind}`,
+        entry.items.push({
+          kind, tag: `${gi}-${kind}`,
           client: [r.left, r.top, r.right, r.bottom],
-          bbox: [b.x, b.y, b.x + b.width, b.y + b.height],
-          vb: [vb.x, vb.y, vb.x + vb.width, vb.y + vb.height]
+          bbox: [b.x, b.y, b.x + b.width, b.y + b.height]
         });
       }
+      groups.push(entry);
     });
-    return out;
+    return { vb: [vb.x, vb.y, vb.x + vb.width, vb.y + vb.height], groups };
   });
+
   const issues = [];
   const overlaps = (b, v) => b[0] <= v[2] && b[2] >= v[0] && b[1] <= v[3] && b[3] >= v[1];
   const inside = (b, v) => b[0] >= v[0] && b[1] >= v[1] && b[2] <= v[2] && b[3] <= v[3];
-  for (const item of items) {
-    if (!overlaps(item.bbox, item.vb)) { issues.push(`${item.id} ${item.kind}: outside sheet viewBox`); continue; }
-    if (item.kind === 'label' && !inside(item.bbox, item.vb)) { issues.push(`${item.id} label: clipped by sheet viewBox`); continue; }
-    const x = Math.max(0, Math.floor(item.client[0]) - 1);
-    const y = Math.max(0, Math.floor(item.client[1]) - 1);
-    const clip = {
-      x, y,
-      width: Math.min(viewport.width, Math.ceil(item.client[2]) + 1) - x,
-      height: Math.min(viewport.height, Math.ceil(item.client[3]) + 1) - y
-    };
-    if (clip.width < 1 || clip.height < 1) { issues.push(`${item.id} ${item.kind}: no visible viewport area`); continue; }
-    const shown = await page.screenshot({ clip });
-    await page.evaluate((tag) => { document.querySelector(`[data-a03-vis="${tag}"]`).style.visibility = 'hidden'; }, item.tag);
-    const hidden = await page.screenshot({ clip });
-    await page.evaluate((tag) => { document.querySelector(`[data-a03-vis="${tag}"]`).style.visibility = 'visible'; }, item.tag);
-    const delta = pngDelta(shown, hidden);
-    if (delta <= 0) issues.push(`${item.id} ${item.kind}: not painted in published SVG (delta ${delta})`);
+
+  // 1. Structural contract: the published SVG must carry exactly the governed corridors —
+  // one group per authority featureId, one path and one non-empty label inside it. Without
+  // this an absent or renamed layer would pass the pixel check vacuously.
+  const known = new Set(expected.map((item) => item.featureId));
+  const found = new Map();
+  for (const group of snapshot.groups) found.set(group.id, [...(found.get(group.id) || []), group]);
+  for (const id of found.keys()) {
+    if (!known.has(id)) issues.push(`${id}: corridor group is not in the governed authority`);
+  }
+  const checked = [];
+  for (const item of expected) {
+    const groups = found.get(item.featureId) || [];
+    if (groups.length !== 1) { issues.push(`${item.featureId}: expected exactly one corridor group, found ${groups.length}`); continue; }
+    const group = groups[0];
+    if (group.pathCount !== 1) issues.push(`${item.featureId}: expected exactly one path, found ${group.pathCount}`);
+    if (group.textCount !== 1) issues.push(`${item.featureId}: expected exactly one label, found ${group.textCount}`);
+    const label = group.labels[0] || '';
+    if (group.textCount === 1 && !label) issues.push(`${item.featureId}: empty label`);
+    else if (group.textCount === 1 && item.label && label !== item.label) issues.push(`${item.featureId}: label "${label}" does not match authority "${item.label}"`);
+    if (group.pathCount === 1 && group.textCount === 1 && label && (!item.label || label === item.label)) checked.push({ id: item.featureId, group });
+  }
+
+  // 2. Pixel witness on the published bytes for the elements that survived step 1.
+  for (const { id, group } of checked) {
+    for (const item of group.items) {
+      if (!overlaps(item.bbox, snapshot.vb)) { issues.push(`${id} ${item.kind}: outside sheet viewBox`); continue; }
+      if (item.kind === 'label' && !inside(item.bbox, snapshot.vb)) { issues.push(`${id} label: clipped by sheet viewBox`); continue; }
+      const x = Math.max(0, Math.floor(item.client[0]) - 1);
+      const y = Math.max(0, Math.floor(item.client[1]) - 1);
+      const clip = {
+        x, y,
+        width: Math.min(viewport.width, Math.ceil(item.client[2]) + 1) - x,
+        height: Math.min(viewport.height, Math.ceil(item.client[3]) + 1) - y
+      };
+      if (clip.width < 1 || clip.height < 1) { issues.push(`${id} ${item.kind}: no visible viewport area`); continue; }
+      const shown = await page.screenshot({ clip });
+      await page.evaluate((tag) => { document.querySelector(`[data-a03-vis="${tag}"]`).style.visibility = 'hidden'; }, item.tag);
+      const hidden = await page.screenshot({ clip });
+      await page.evaluate((tag) => { document.querySelector(`[data-a03-vis="${tag}"]`).style.visibility = 'visible'; }, item.tag);
+      const delta = pngDelta(shown, hidden);
+      if (delta <= 0) issues.push(`${id} ${item.kind}: not painted in published SVG (delta ${delta})`);
+    }
   }
   return issues;
 }
@@ -182,7 +217,7 @@ const slugs = args.length ? args :
     let pg, pgHi, pgSvg, stage = null;
     try {
       stage = fs.mkdtempSync(path.join(OUTDIR, `.stage-${slug}-`));
-      const { html, space } = renderCurrentSheet(slug, { root: ROOT });
+      const { html, space, uncertainty } = renderCurrentSheet(slug, { root: ROOT });
       const url = `${BASE_URL.replace(/\/$/, '')}/audit/atlas-preview/sheet-${slug}.html`;
       pg = await br.newPage({ viewport: { width: 1536, height: 960 }, deviceScaleFactor: 1, javaScriptEnabled: false });
       await openCurrentSheet(pg, url, html);
@@ -264,7 +299,8 @@ const slugs = args.length ? args :
         return failures;
       }, check.paint);
       if (standalone.length) throw new Error('Standalone SVG: ' + standalone.join('; '));
-      const invisible = await assertCorridorVisibility(pgSvg);
+      const governed = uncertainty ? uncertainty.corridors.map((c) => ({ featureId: c.featureId, label: c.shortLabel || c.label || null })) : [];
+      const invisible = await assertCorridorVisibility(pgSvg, governed);
       if (invisible.length) throw new Error('Visibility: ' + invisible.join('; '));
       await pgSvg.close();
       pgSvg = null;

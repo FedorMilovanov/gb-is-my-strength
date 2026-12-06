@@ -1,7 +1,7 @@
 {
-  "generatedAt": "2026-12-06T13:50:50.782Z",
+  "generatedAt": "2026-12-06T14:07:18.829Z",
   "original": "/tmp/a03-base",
-  "patched": "/tmp/a03-visibility-lx8BEQ/snapshot",
+  "patched": "/tmp/a03-visibility-XhBhnE/snapshot",
   "node": "v22.23.4",
   "browser": "153.0.8010.0",
   "playwright": "1.64.1",
@@ -241,16 +241,16 @@
           "sha256": "93283ead494988eb04942ca17241ce1f147503915abb3cec866224d02577b5d6"
         },
         "ishod-preview.png": {
-          "bytes": 1606196,
-          "sha256": "3db06ea71fc1e14d4a5ac239f9a787eda6d91773c98ea58528c9462dbc3b8dbe",
+          "bytes": 1606392,
+          "sha256": "3e28666630c784f088420955f371fc0df0d847c5a1731fbb143fe37bd09f1699",
           "png": {
             "width": 1536,
             "height": 960
           }
         },
         "ishod-hires.png": {
-          "bytes": 19316161,
-          "sha256": "4123d1cd65d90495a308db5b546bea42ca69ffb00d6d2c81eff9887bc21a465c",
+          "bytes": 19316782,
+          "sha256": "1e51d26b055fa4251a3f38080eee9d1b172e7f8f5140954997ddbd78e732a586",
           "png": {
             "width": 6144,
             "height": 3840
@@ -346,8 +346,8 @@
     "trioPreservedByteForByte": true,
     "trio": {
       "ishod.svg": "93283ead494988eb04942ca17241ce1f147503915abb3cec866224d02577b5d6",
-      "ishod-preview.png": "3d35fdcdaeb40591bff2a1efd64290e00346062f92c6789127d56b017330cad0",
-      "ishod-hires.png": "7571be0428cec5227db3f4b9c78c6658d32d6ee8926fdf6c58066961df62209e"
+      "ishod-preview.png": "09d1b3ef75470667abde7f4ea6aabd260ea15bd26f65d12eca43feca293f961a",
+      "ishod-hires.png": "fba8706d7ef194427333b4f09f7badabb771b1c6b078e8c39d087bf1731d44ff"
     }
   },
   "pass": true

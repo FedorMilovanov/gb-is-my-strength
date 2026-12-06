@@ -1,27 +1,27 @@
 {
- "generatedAt": "2026-12-06T13:49:48.538Z",
+ "generatedAt": "2026-12-06T14:06:09.906Z",
  "node": "v22.23.4",
  "base": "/tmp/a03-base",
- "work": "/tmp/a03-visibility-lx8BEQ/snapshot",
+ "work": "/tmp/a03-visibility-XhBhnE/snapshot",
  "patches": {
   "apply-a03-corridor-gate.sh": {
    "exit": 0,
-   "stdout": "applied A03 corridor-geometry gate to /tmp/a03-visibility-lx8BEQ/snapshot/scripts/lib/atlas-effective-route.js\nnow run: node scripts/atlas-data-check.js && node scripts/atlas-build-sheet.js\nand the exporter for ishod with valid + negative authority fixtures",
+   "stdout": "applied A03 corridor-geometry gate to /tmp/a03-visibility-XhBhnE/snapshot/scripts/lib/atlas-effective-route.js\nnow run: node scripts/atlas-data-check.js && node scripts/atlas-build-sheet.js\nand the exporter for ishod with valid + negative authority fixtures",
    "stderr": ""
   },
   "apply-a03-export-transaction.sh": {
    "exit": 0,
-   "stdout": "applied A03 transactional export promotion to /tmp/a03-visibility-lx8BEQ/snapshot/scripts/atlas-export-sheet.js\nrequires the corridor-geometry gate patch as well (patches/apply-a03-corridor-gate.sh)\nthen run the exporter with valid and negative authority fixtures and inject raster failures",
+   "stdout": "applied A03 transactional export promotion to /tmp/a03-visibility-XhBhnE/snapshot/scripts/atlas-export-sheet.js\nrequires the corridor-geometry gate patch as well (patches/apply-a03-corridor-gate.sh)\nthen run the exporter with valid and negative authority fixtures and inject raster failures",
    "stderr": ""
   },
   "apply-a03-export-visibility.sh": {
    "exit": 0,
-   "stdout": "applied A03 published-geometry visibility witness to /tmp/a03-visibility-lx8BEQ/snapshot/scripts/atlas-export-sheet.js\nnow run: node scripts/atlas-export-sheet.js ishod  (valid authority must pass, hidden geometry must fail)",
+   "stdout": "applied A03 published-geometry visibility witness to /tmp/a03-visibility-XhBhnE/snapshot/scripts/atlas-export-sheet.js\nnow run: node scripts/atlas-export-sheet.js ishod  (valid authority must pass, hidden geometry must fail)",
    "stderr": ""
   },
   "apply-a03-export-visibility.sh (repeat)": {
    "exit": 1,
-   "stderr": "refusing: /tmp/a03-visibility-lx8BEQ/snapshot/scripts/atlas-export-sheet.js is not the A03 transaction-patched version\n  expected 02d507b6219313ada4ab50f14a8dc6f2769d38f2\n  actual   1898b5da10a91553bf12483b62995f63aa0e489a\n  apply patches/apply-a03-export-transaction.sh first"
+   "stderr": "refusing: /tmp/a03-visibility-XhBhnE/snapshot/scripts/atlas-export-sheet.js is not the A03 transaction-patched version\n  expected 02d507b6219313ada4ab50f14a8dc6f2769d38f2\n  actual   6888865bbb36579adae997ee6fba6dbdd3b1e116\n  apply patches/apply-a03-export-transaction.sh first"
   }
  },
  "noise": {
@@ -38,19 +38,104 @@
     "sha256": "93283ead494988eb04942ca17241ce1f147503915abb3cec866224d02577b5d6"
    },
    "ishod-preview.png": {
-    "bytes": 1604546,
-    "sha256": "408a2228f6b29c233208cfeac95fc0a09745da6838ef2bc5fc7af64111c0031f"
+    "bytes": 1604530,
+    "sha256": "8ff115d512267d915c02a8b59dcdea579be700e2b73b6a177bcbaed3370f6713"
    },
    "ishod-hires.png": {
-    "bytes": 19284869,
-    "sha256": "250b6e5ee65856917365cc3a57e620c297bbb345537f32df5e66dd8383868b21"
+    "bytes": 19285497,
+    "sha256": "2609c243b3f60b851b850e3a3e3bca1044859050f5836e533cf4bef4a2974cac"
    }
   },
   "leftovers": []
  },
  "fixtures": [
   {
+   "name": "renderer-drops-uncertainty-layer",
+   "kind": "renderer",
+   "spec": {
+    "A03_FIXTURE": "drop-uncertainty-layer"
+   },
+   "exit": 1,
+   "diagnostic": "Visibility: PH-CAND-NORTH: expected exactly one corridor group, found 0; PH-CAND-BALLAH: expected exactly one corridor group, found 0; PH-CAND-BITTER: expected exactly one corridor group, found 0",
+   "expectedDiagnostic": "PH-CAND-NORTH: expected exactly one corridor group, found 0",
+   "diagnosticMatches": true,
+   "trioPreservedByteForByte": true,
+   "leftovers": [],
+   "pass": true
+  },
+  {
+   "name": "renderer-drops-one-group",
+   "kind": "renderer",
+   "spec": {
+    "A03_FIXTURE": "drop-one-group"
+   },
+   "exit": 1,
+   "diagnostic": "Visibility: PH-CAND-BITTER: expected exactly one corridor group, found 0",
+   "expectedDiagnostic": "PH-CAND-BITTER: expected exactly one corridor group, found 0",
+   "diagnosticMatches": true,
+   "trioPreservedByteForByte": true,
+   "leftovers": [],
+   "pass": true
+  },
+  {
+   "name": "renderer-drops-path",
+   "kind": "renderer",
+   "spec": {
+    "A03_FIXTURE": "drop-path"
+   },
+   "exit": 1,
+   "diagnostic": "Visibility: PH-CAND-NORTH: expected exactly one path, found 0; PH-CAND-BALLAH: expected exactly one path, found 0; PH-CAND-BITTER: expected exactly one path, found 0",
+   "expectedDiagnostic": "PH-CAND-NORTH: expected exactly one path, found 0",
+   "diagnosticMatches": true,
+   "trioPreservedByteForByte": true,
+   "leftovers": [],
+   "pass": true
+  },
+  {
+   "name": "renderer-drops-label",
+   "kind": "renderer",
+   "spec": {
+    "A03_FIXTURE": "drop-label"
+   },
+   "exit": 1,
+   "diagnostic": "Visibility: PH-CAND-NORTH: expected exactly one label, found 0; PH-CAND-BALLAH: expected exactly one label, found 0; PH-CAND-BITTER: expected exactly one label, found 0",
+   "expectedDiagnostic": "PH-CAND-NORTH: expected exactly one label, found 0",
+   "diagnosticMatches": true,
+   "trioPreservedByteForByte": true,
+   "leftovers": [],
+   "pass": true
+  },
+  {
+   "name": "renderer-empties-label",
+   "kind": "renderer",
+   "spec": {
+    "A03_FIXTURE": "empty-label"
+   },
+   "exit": 1,
+   "diagnostic": "Visibility: PH-CAND-NORTH: empty label; PH-CAND-BALLAH: empty label; PH-CAND-BITTER: empty label",
+   "expectedDiagnostic": "PH-CAND-NORTH: empty label",
+   "diagnosticMatches": true,
+   "trioPreservedByteForByte": true,
+   "leftovers": [],
+   "pass": true
+  },
+  {
+   "name": "renderer-duplicates-feature-id",
+   "kind": "renderer",
+   "spec": {
+    "A03_FIXTURE": "duplicate-id"
+   },
+   "exit": 1,
+   "diagnostic": "Visibility: PH-CAND-NORTH: expected exactly one corridor group, found 2; PH-CAND-BALLAH: expected exactly one corridor group, found 0",
+   "expectedDiagnostic": "PH-CAND-NORTH: expected exactly one corridor group, found 2",
+   "diagnosticMatches": true,
+   "trioPreservedByteForByte": true,
+   "leftovers": [],
+   "pass": true
+  },
+  {
    "name": "geometry-outside-sheet",
+   "kind": "geometry",
    "spec": {
     "d": "M5000,5000 L5100,5000 L5100,5100 Z"
    },
@@ -64,6 +149,7 @@
   },
   {
    "name": "geometry-behind-cartouche-bbox-only",
+   "kind": "geometry",
    "spec": {
     "d": "M100,560 L300,560 L300,640 L100,640 Z"
    },
@@ -77,6 +163,7 @@
   },
   {
    "name": "label-clipped-by-sheet-edge",
+   "kind": "geometry",
    "spec": {
     "labelPos": [
      20,
@@ -93,6 +180,7 @@
   },
   {
    "name": "label-behind-cartouche",
+   "kind": "geometry",
    "spec": {
     "labelPos": [
      200,
@@ -109,6 +197,7 @@
   },
   {
    "name": "label-outside-sheet",
+   "kind": "geometry",
    "spec": {
     "labelPos": [
      2000,
@@ -127,8 +216,9 @@
  "pass": true,
  "patchedFiles": {
   "scripts/lib/atlas-effective-route.js": "950f5d756b19b8fbf93326ecfd1be8869334cc10f2765b106027dd64986a8359",
-  "scripts/atlas-export-sheet.js": "36536f2833a817044919744198d5bcb1c3bc1a8a4b8057bd2a412e012214b8a1"
+  "scripts/atlas-export-sheet.js": "60b27e6a529c00511415c0a2b2cf10ac815b41373a1c4ce2d4d079eeefd29171"
  },
+ "rendererFixturesInstalled": true,
  "finalExport": {
   "exit": 0,
   "trio": {
@@ -137,12 +227,12 @@
     "sha256": "93283ead494988eb04942ca17241ce1f147503915abb3cec866224d02577b5d6"
    },
    "ishod-preview.png": {
-    "bytes": 1604475,
-    "sha256": "64955c4f8e4ee821b379f0cd484ef2f27644848e2c633f778cdbed86291190eb"
+    "bytes": 1604605,
+    "sha256": "209f1fd63e3efe6f45422605cb433fe0ec74dc6b47192d5bac333f9e4ed688fd"
    },
    "ishod-hires.png": {
-    "bytes": 19284588,
-    "sha256": "0e331d13dbcbf5e691dcc6c427ba526ba4b60ae4ab27aa5e3f59ff6a373419e0"
+    "bytes": 19284809,
+    "sha256": "b7e7348581607926ce180194dde4de265d8358455aa907887252cb586f2bb8ae"
    }
   },
   "leftovers": [],
