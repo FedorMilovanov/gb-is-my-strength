@@ -298,7 +298,11 @@
       "review": "institutional",
       "perspective": "general",
       "evidenceUse": "high",
-      "identifiers": {}
+      "identifiers": {
+        "site": "Tell Hariri",
+        "grant": "ANR-11-LABX-0026-01",
+        "directors": "André Parrot; Jean-Claude Margueron; Pascal Butterlin"
+      }
     },
     "mari-excavation-history": {
       "canonicalUrl": "https://archeologie.culture.gouv.fr/mari/en/excavation-history",
@@ -660,7 +664,10 @@
       "review": "editorial",
       "perspective": "yec",
       "evidenceUse": "none",
-      "identifiers": {}
+      "identifiers": {
+        "issn": "1937-9056",
+        "volume": "5"
+      }
     },
     "aig-have-we-found-sodom": {
       "canonicalUrl": "https://answersingenesis.org/archaeology/have-we-found-sodom/",
@@ -1023,6 +1030,7 @@
       "identifiers": {
         "museumObject": "W_1896-0409-51",
         "bmNumber": "21946",
+        "registration": "1896,0409.51",
         "abc": "5"
       },
       "subjectDate": {
@@ -1034,7 +1042,7 @@
     },
     "bm-cyrus-cylinder-object": {
       "canonicalUrl": "https://www.britishmuseum.org/collection/object/W_1880-0617-1941",
-      "accessedAt": "2026-07-24",
+      "accessedAt": "2026-12-06",
       "publicationYear": null,
       "locatorType": "collection-page",
       "workType": "collection-record",
@@ -1044,7 +1052,8 @@
       "evidenceUse": "high",
       "identifiers": {
         "museumObject": "W_1880-0617-1941",
-        "bmNumber": "90920"
+        "bmNumber": "90920",
+        "registration": "1880,0617.1941"
       },
       "subjectDate": {
         "label": "539 BCE (after)",
@@ -1094,7 +1103,7 @@
     },
     "bm-nebusarsekim-tablet": {
       "canonicalUrl": "https://www.britishmuseum.org/collection/object/W_1920-1213-81",
-      "accessedAt": "2026-07-24",
+      "accessedAt": "2026-12-06",
       "publicationYear": null,
       "locatorType": "collection-page",
       "workType": "collection-record",
@@ -1104,12 +1113,15 @@
       "evidenceUse": "high",
       "identifiers": {
         "museumObject": "W_1920-1213-81",
-        "bmNumber": "114789"
+        "bmNumber": "114789",
+        "registration": "1920,1213.81",
+        "dateInText": "18.XI.10 Nebuchadnezzar II",
+        "editioPrinceps": "Jursa, NABU 2008/5"
       },
       "subjectDate": {
-        "label": "Neo-Babylonian, 605–562 BCE",
-        "startYear": -605,
-        "endYear": -562,
+        "label": "595–594 BCE (colophon: 18 Šabāṭu, year 10 of Nebuchadnezzar II; 594 BCE per Jursa 2008; BM header: 605–562 BCE)",
+        "startYear": -595,
+        "endYear": -594,
         "convention": "conventional-archaeological"
       }
     },
@@ -1262,7 +1274,10 @@
       "review": "institutional",
       "perspective": "general",
       "evidenceUse": "supporting",
-      "identifiers": {}
+      "identifiers": {
+        "directors": "Yosef Garfinkel; Saar Ganor",
+        "seasons": "2007-2013"
+      }
     },
     "hu-qeiyafa-vol1": {
       "canonicalUrl": "https://cris.huji.ac.il/en/publications/khirbet-qeiyafa-vol-1-excavation-report-2007-2008/",
@@ -1537,7 +1552,10 @@
       "review": "institutional",
       "perspective": "general",
       "evidenceUse": "high",
-      "identifiers": {}
+      "identifiers": {
+        "director": "Martin Steskal",
+        "founded": "1895"
+      }
     },
     "oeai-forschungen-ephesos": {
       "canonicalUrl": "https://www.oeaw.ac.at/en/oeai/publishing/series/forschungen-in-ephesos",
@@ -1549,7 +1567,11 @@
       "review": "institutional",
       "perspective": "general",
       "evidenceUse": "supporting",
-      "identifiers": {}
+      "identifiers": {
+        "seriesAbbrev": "FiE",
+        "editors": "Martin Steskal; Andrea M. Pülz",
+        "openAccessArchive": "https://digi.ub.uni-heidelberg.de/diglit/fie"
+      }
     },
     "pcma-retaba-2011": {
       "canonicalUrl": "https://pcma.uw.edu.pl/en/research/season-by-season/tell-el-retaba-egypt-2011/",
@@ -1561,11 +1583,15 @@
       "review": "institutional",
       "perspective": "general",
       "evidenceUse": "high",
-      "identifiers": {}
+      "identifiers": {
+        "season": "2011",
+        "mission": "Polish-Slovak Archaeological Mission",
+        "directors": "Sławomir Rzepka; Jozef Hudec"
+      }
     },
     "pcma-retaba-pam23": {
       "canonicalUrl": "https://pcma.uw.edu.pl/2018/02/28/pam-23-1/",
-      "accessedAt": "2026-07-24",
+      "accessedAt": "2026-12-06",
       "publicationYear": 2014,
       "locatorType": "journal-article",
       "workType": "excavation-report",
@@ -1573,7 +1599,14 @@
       "review": "peer-reviewed",
       "perspective": "general",
       "evidenceUse": "high",
-      "identifiers": {}
+      "identifiers": {
+        "issn": "1234-5415",
+        "eissn": "2083-537X",
+        "journal": "Polish Archaeology in the Mediterranean",
+        "volume": "23/1",
+        "pages": "87-108",
+        "authors": "Sławomir Rzepka; Jozef Hudec; Łukasz Jarmużek; Malwina Piorun"
+      }
     },
     "sapienza-jericho-2019-2023": {
       "canonicalUrl": "https://iris.uniroma1.it/handle/11573/1729743",

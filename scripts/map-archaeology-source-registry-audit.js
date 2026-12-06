@@ -236,10 +236,25 @@ for (const bsId of ['iaa-tel-sheva-campus-2025', 'iaa-nahal-beersheba-2013', 'ia
   const s = catalog.sources.find((item) => item.id === bsId);
   if (!s?.note || s.note.trim().length < 40) fail('beersheba-stratigraphic-context-note', `${bsId}: stratigraphic period note required`);
 }
+if (
+  records['bm-nebusarsekim-tablet']?.subjectDate?.startYear !== -595 ||
+  records['bm-nebusarsekim-tablet']?.subjectDate?.endYear !== -594 ||
+  records['bm-nebusarsekim-tablet']?.identifiers?.registration !== '1920,1213.81'
+) {
+  fail('bm-nebusarsekim-colophon-span', JSON.stringify(records['bm-nebusarsekim-tablet']?.subjectDate));
+}
+const cyrusCyl = catalog.sources.find((item) => item.id === 'bm-cyrus-cylinder-object');
+if (!cyrusCyl?.note || cyrusCyl.note.trim().length < 40 || !/not mention Judah or Jerusalem/i.test(cyrusCyl.note)) {
+  fail('bm-cyrus-cylinder-note', 'bm-cyrus-cylinder-object: note must clarify it does not mention Judah or Jerusalem directly');
+}
+if (records['pcma-retaba-pam23']?.identifiers?.issn !== '1234-5415' || records['pcma-retaba-pam23']?.identifiers?.volume !== '23/1') {
+  fail('pcma-retaba-pam23-issn', `${records['pcma-retaba-pam23']?.identifiers?.issn} / ${records['pcma-retaba-pam23']?.identifiers?.volume}`);
+}
 for (const [id, rec] of Object.entries(records)) {
   if (rec?.identifiers?.doi && !/^10\.\d{4,9}\/\S+$/.test(rec.identifiers.doi)) fail('identifier-doi-format', `${id}: ${rec.identifiers.doi}`);
   if (rec?.identifiers?.isbn && !/^97[89]\d{10}$/.test(rec.identifiers.isbn)) fail('identifier-isbn-format', `${id}: ${rec.identifiers.isbn}`);
   if (rec?.identifiers?.issn && !/^\d{4}-\d{3}[\dX]$/.test(rec.identifiers.issn)) fail('identifier-issn-format', `${id}: ${rec.identifiers.issn}`);
+  if (rec?.identifiers?.eissn && !/^\d{4}-\d{3}[\dX]$/.test(rec.identifiers.eissn)) fail('identifier-eissn-format', `${id}: ${rec.identifiers.eissn}`);
 }
 
 const claimIds = new Set();

@@ -352,12 +352,13 @@
       "tier": "official-collection",
       "status": "active",
       "verification": "verified",
-      "verifiedAt": "2026-07-24",
+      "verifiedAt": "2026-12-06",
       "maps": [
         "vozvrashchenie"
       ],
       "places": [],
-      "accessedAt": "2026-07-24",
+      "note": "BM 90920 (1880,0617.1941), Babylon, after 539 BCE: records Cyrus’s restoration of Mesopotamian sanctuaries and return of deported cult statues and peoples (e.g., Ashur, Susa, Akkad, Eshnunna, Der); it does not mention Judah or Jerusalem directly.",
+      "accessedAt": "2026-12-06",
       "topics": [
         "babylon",
         "persia"
@@ -413,12 +414,13 @@
       "tier": "official-collection",
       "status": "active",
       "verification": "verified",
-      "verifiedAt": "2026-07-24",
+      "verifiedAt": "2026-12-06",
       "maps": [
         "plenenie"
       ],
       "places": [],
-      "accessedAt": "2026-07-24",
+      "note": "BM 114789 (1920,1213.81): Neo-Babylonian gold receipt for Nabû-šarrūssu-ukīn, rab ša-rēši (linked to Nebo-Sarsekim rab-saris in Jer 39:3). BM catalog header lists generic reign 605–562 BCE, while the tablet’s colophon dates explicitly to Month XI (Šabāṭu), day 18, year 10 of Nebuchadnezzar II (regnal year 595/594 BCE; early 594 BCE per Jursa, NABU 2008/5).",
+      "accessedAt": "2026-12-06",
       "topics": [
         "babylon",
         "jerusalem"
@@ -1521,12 +1523,13 @@
       "tier": "peer-reviewed",
       "status": "active",
       "verification": "verified",
-      "verifiedAt": "2026-07-24",
+      "verifiedAt": "2026-12-06",
       "maps": [
         "ishod"
       ],
       "places": [],
-      "accessedAt": "2026-07-24",
+      "note": "Rzepka, Hudec, Jarmużek & Piorun 2014, PAM 23/1 (Research 2011), pp. 87–108 (ISSN 1234-5415): reports Second Intermediate Period/Hyksos cemetery, early 18th Dynasty settlement, Ramesses III fortress, and Third Intermediate Period remains in Wadi Tumilat; does not establish an Exodus date or event.",
+      "accessedAt": "2026-12-06",
       "topics": [
         "retaba"
       ]
