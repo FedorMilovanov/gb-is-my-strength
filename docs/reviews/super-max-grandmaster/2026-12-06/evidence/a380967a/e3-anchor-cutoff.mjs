@@ -2,7 +2,7 @@
 // Run: node docs/reviews/super-max-grandmaster/2026-12-06/evidence/e3-anchor-cutoff.mjs
 import fs from 'node:fs';
 import path from 'node:path';
-const ROOT = new URL('../../../../../', import.meta.url).pathname;
+const ROOT = new URL('../../../../../../', import.meta.url).pathname;
 
 const idx = JSON.parse(fs.readFileSync(path.join(ROOT, 'data/scripture-search-index.json'), 'utf8'));
 let occ = 0, nul = 0;

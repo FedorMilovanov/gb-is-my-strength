@@ -5,9 +5,9 @@
 //       -> cases 1 and 3 are REJECTED, case 2 is ACCEPTED
 // Run: node docs/reviews/super-max-grandmaster/2026-12-06/evidence/e4-negative-matrix.mjs
 import fs from 'node:fs';
-import { adaptPublishableGenealogy } from '../../../../../src/components/genealogy/publishableAdapter.mjs';
+import { adaptPublishableGenealogy } from '../../../../../../src/components/genealogy/publishableAdapter.mjs';
 
-const R = new URL('../../../../../', import.meta.url).pathname;
+const R = new URL('../../../../../../', import.meta.url).pathname;
 const load = (p) => {
   const dir = p.startsWith('/') ? p : R + p;
   return {

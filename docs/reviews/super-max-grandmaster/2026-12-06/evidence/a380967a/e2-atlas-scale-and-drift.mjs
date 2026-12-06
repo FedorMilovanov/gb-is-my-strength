@@ -5,7 +5,7 @@
 import fs from 'node:fs';
 import path from 'node:path';
 
-const ROOT = new URL('../../../../../', import.meta.url).pathname;
+const ROOT = new URL('../../../../../../', import.meta.url).pathname;
 const read = (p) => JSON.parse(fs.readFileSync(path.join(ROOT, p), 'utf8'));
 const hav = (a, b) => {
   const R = 6371.0088, rad = (x) => (x * Math.PI) / 180;

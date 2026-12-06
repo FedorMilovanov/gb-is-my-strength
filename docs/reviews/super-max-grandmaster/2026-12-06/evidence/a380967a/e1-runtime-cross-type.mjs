@@ -2,9 +2,9 @@
 // on the committed projection, and that the patched adapter rejects it.
 // Run: node docs/reviews/super-max-grandmaster/2026-12-06/evidence/e1-runtime-cross-type.mjs
 import fs from 'node:fs';
-import { adaptPublishableGenealogy } from '../../../../../src/components/genealogy/publishableAdapter.mjs';
+import { adaptPublishableGenealogy } from '../../../../../../src/components/genealogy/publishableAdapter.mjs';
 
-const base = new URL('../../../../../data/genealogy/v2/publishable/', import.meta.url);
+const base = new URL('../../../../../../data/genealogy/v2/publishable/', import.meta.url);
 const load = () => ({
   persons: JSON.parse(fs.readFileSync(new URL('persons.json', base))),
   relations: JSON.parse(fs.readFileSync(new URL('relations.json', base))),
