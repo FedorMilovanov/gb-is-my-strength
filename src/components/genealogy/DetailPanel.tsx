@@ -130,7 +130,7 @@ function DetailPanelComponent({ person, relations = [], persons = [], onInspectR
         {person.name.ru}
       </div>
       {person.name.he && (
-        <div style={{ fontSize: '18px', color: ls.border, direction: 'rtl', marginTop: '2px' }}>
+        <div style={{ fontSize: '18px', color: 'var(--genealogy-gold)', direction: 'rtl', marginTop: '2px' }}>
           {person.name.he}
         </div>
       )}
@@ -145,7 +145,7 @@ function DetailPanelComponent({ person, relations = [], persons = [], onInspectR
         {era && (
           <span style={{
             fontSize: '10px', padding: '3px 9px', borderRadius: '999px',
-            background: `${era.color}25`, color: era.color, border: `1px solid ${era.color}40`,
+            background: `${era.color}25`, color: 'var(--genealogy-text)', border: `1px solid ${era.color}55`,
           }}>{era.label}</span>
         )}
         {roleLabel && (
@@ -157,7 +157,7 @@ function DetailPanelComponent({ person, relations = [], persons = [], onInspectR
         {person.gender === 'f' && (
           <span style={{
             fontSize: '10px', padding: '3px 9px', borderRadius: '999px',
-            background: 'rgba(200,100,140,0.1)', color: '#d4889a', border: '1px solid rgba(200,100,140,0.2)',
+            background: 'var(--genealogy-female-bg)', color: 'var(--genealogy-female-text)', border: '1px solid var(--genealogy-female-border)',
           }}>Женщина</span>
         )}
       </div>
@@ -274,7 +274,7 @@ function DetailPanelComponent({ person, relations = [], persons = [], onInspectR
       {person.ref && (
         <div style={{ marginTop: '14px' }}>
           <div style={{ fontSize: '10px', textTransform: 'uppercase', letterSpacing: '0.1em', color: 'var(--genealogy-muted)', marginBottom: '4px' }}>Писание</div>
-          <div style={{ color: ls.border, fontSize: '13px', fontFamily: 'monospace' }}>{person.ref}</div>
+          <div style={{ color: 'var(--genealogy-gold)', fontSize: '13px', fontFamily: 'monospace' }}>{person.ref}</div>
         </div>
       )}
     </aside>
