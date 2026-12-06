@@ -30,7 +30,7 @@
  *
  * Запуск:
  *   node scripts/atlas-placement-consistency.js           — отчёт (exit 0)
- *   node scripts/atlas-placement-consistency.js --check   — exit 1 при дрейфе
+ *   node scripts/atlas-placement-consistency.js --check   — exit 1 при дрейфе или неполной проверке
  */
 'use strict';
 
@@ -59,7 +59,7 @@ function main() {
   for (const slug of mapSlugs) {
     const route = JSON.parse(fs.readFileSync(path.join(KARTY, slug, 'route.json'), 'utf8'));
     for (const p of route.places || []) {
-      if (typeof p.x !== 'number' || typeof p.y !== 'number') continue;
+      if (!Number.isFinite(p.x) || !Number.isFinite(p.y)) continue;
       occ.set(`${slug}:${p.id}`, { x: p.x, y: p.y, slug, id: p.id });
     }
   }
@@ -74,9 +74,14 @@ function main() {
 
   for (const place of places) {
     for (const [fam, placement] of Object.entries(place.placements || {})) {
-      const mine = (place.maps || []).filter((m) => familyOf[m.slug] === fam && occ.has(`${m.slug}:${m.localId}`));
+      const mine = (place.maps || []).filter((m) => familyOf[m.slug] === fam);
       if (!mine.length) {
-        unverifiable.push({ id: place.id, family: fam, why: 'нет вхождения в route.json для этого семейства' });
+        unverifiable.push({ id: place.id, family: fam, why: 'нет ссылки на карту этого семейства' });
+        continue;
+      }
+      const missing = mine.filter((m) => !occ.has(`${m.slug}:${m.localId}`));
+      if (missing.length) {
+        unverifiable.push({ id: place.id, family: fam, why: `нет валидных координат маршрута: ${missing.map((m) => `${m.slug}:${m.localId}`).join(', ')}` });
         continue;
       }
       checked++;
@@ -113,7 +118,7 @@ function main() {
     console.log(`       route=${d.route}  placement=${d.placement}  Δ=${d.deltaUnits} units`);
   }
   if (unverifiable.length) {
-    console.log(`  не проверено (нет вхождения в route.json): ${unverifiable.length}`);
+    console.log(`  не проверено: ${unverifiable.length}`);
     for (const u of unverifiable.slice(0, 10)) console.log(`       ${u.id} [${u.family}] — ${u.why}`);
   }
 
@@ -128,8 +133,8 @@ function main() {
     console.log('  совпасть хотя бы с одним из них — см. review-decisions.bethel.');
   }
 
-  if (CHECK && drift.length) {
-    console.error(`\n❌ ATLAS PLACEMENT CONSISTENCY: ${hard.length} HARD + ${drift.length - hard.length} SOFT расхождений`);
+  if (CHECK && (drift.length || unverifiable.length || checked === 0)) {
+    console.error(`\n❌ ATLAS PLACEMENT CONSISTENCY: ${hard.length} HARD + ${drift.length - hard.length} SOFT расхождений; не проверено: ${unverifiable.length}; проверено: ${checked}`);
     process.exit(1);
   }
   if (CHECK) console.log(`\n✅ ATLAS PLACEMENT CONSISTENCY: дрейфа нет (${checked} размещений)`);

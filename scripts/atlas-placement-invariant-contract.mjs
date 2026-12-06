@@ -19,6 +19,8 @@
  *      ВСЕМИ картами, но обязаны совпадать хотя бы с одной — иначе инвариант
  *      «первое вхождение» тоже нарушен.
  *   5. Скрипт сверки существует и имеет режим --check (иначе гейт G5a пуст).
+ *   6. Непроверяемые или частично отсутствующие источники не считаются PASS;
+ *      изолированные фикстуры проверяют реальные exit-коды CLI.
  *
  * Запуск: node scripts/atlas-placement-invariant-contract.mjs
  * Выход: exit 1 при нарушении любого пункта.
@@ -58,7 +60,7 @@ for (const slug of fs.readdirSync(KARTY)) {
   const f = path.join(KARTY, slug, 'route.json');
   if (!fs.existsSync(f)) continue;
   for (const p of JSON.parse(fs.readFileSync(f, 'utf8')).places || []) {
-    if (typeof p.x === 'number' && typeof p.y === 'number') occ.set(`${slug}:${p.id}`, { x: p.x, y: p.y });
+    if (Number.isFinite(p.x) && Number.isFinite(p.y)) occ.set(`${slug}:${p.id}`, { x: p.x, y: p.y });
   }
 }
 
@@ -66,13 +68,18 @@ let singleMap = 0;
 let multiMap = 0;
 const hardFailures = [];
 const softFailures = [];
+const unverifiableFailures = [];
 
 for (const file of fs.readdirSync(PLACES)) {
   if (!file.endsWith('.json') || file.startsWith('_')) continue;
   const place = JSON.parse(fs.readFileSync(path.join(PLACES, file), 'utf8'));
   for (const [fam, placement] of Object.entries(place.placements || {})) {
-    const mine = (place.maps || []).filter((m) => familyOf[m.slug] === fam && occ.has(`${m.slug}:${m.localId}`));
-    if (!mine.length) continue;
+    const mine = (place.maps || []).filter((m) => familyOf[m.slug] === fam);
+    const missing = mine.filter((m) => !occ.has(`${m.slug}:${m.localId}`));
+    if (!mine.length || missing.length) {
+      unverifiableFailures.push(`${place.id}[${fam}]: ${missing.length ? missing.map((m) => `${m.slug}:${m.localId}`).join(', ') : 'нет карты семейства'}`);
+      continue;
+    }
     const hits = mine.filter((m) => {
       const o = occ.get(`${m.slug}:${m.localId}`);
       return o.x === placement.x && o.y === placement.y;
@@ -87,6 +94,8 @@ for (const file of fs.readdirSync(PLACES)) {
   }
 }
 
+assert.deepEqual(unverifiableFailures, [],
+  `размещения без проверяемых источников: ${unverifiableFailures.slice(0, 5).join('; ')}`);
 assert.ok(singleMap > 0, 'в репозитории должны быть single-map места — иначе проверка вырождена');
 assert.deepEqual(hardFailures, [],
   `single-map placement обязан совпадать с route: ${hardFailures.slice(0, 5).join('; ')}`);
@@ -126,6 +135,37 @@ try {
   assert.match(soft.stdout, /1 SOFT/);
   assert.doesNotMatch(soft.stdout, /дрейфа нет/, 'ошибочный результат нельзя называть отсутствием дрейфа');
   assert.equal(check().status, 0, 'отчёт без --check остаётся не блокирующим');
+
+  // Отсутствующая координата не может считаться ни проверкой, ни дрейфом.
+  writeJson('karty/two/route.json', { places: [{ id: 'point', x: null, y: 40 }] });
+  writePlace(['two'], 30, 40);
+  const absent = check('--check');
+  assert.equal(absent.status, 1, 'полностью непроверяемое размещение не может проходить --check');
+  assert.match(absent.stdout, /не проверено/);
+  assert.match(absent.stdout, /two:point/);
+  assert.doesNotMatch(absent.stdout, /дрейфа нет/);
+
+  writePlace(['one', 'two'], 10, 20);
+  const partial = check('--check');
+  assert.equal(partial.status, 1, 'отсутствующая координата второй карты должна быть видна');
+  assert.match(partial.stdout, /two:point/);
+  assert.match(partial.stdout, /0 HARD \+ 0 SOFT/, 'непроверенное значение нельзя объявлять дрейфом');
+  assert.equal(check().status, 0, 'неполный отчёт без --check остаётся не блокирующим');
+
+  // Неконечные числа, допускаемые JSON.parse как результат большого экспонента,
+  // тоже не являются валидными координатами маршрута.
+  fs.writeFileSync(path.join(temp, 'karty/two/route.json'), '{"places":[{"id":"point","x":1e999,"y":40}]}');
+  assert.equal(check('--check').status, 1, 'неконечная координата должна блокировать --check');
+  writeJson('karty/two/route.json', { places: [{ id: 'point', x: 30, y: 40 }] });
+  assert.equal(check('--check').status, 0, 'восстановление координаты должно вернуть зелёный результат');
+  writePlace([], 10, 20);
+  const noMap = check('--check');
+  assert.equal(noMap.status, 1, 'размещение без ссылки на карту не может считаться проверенным');
+  assert.match(noMap.stdout, /нет ссылки на карту этого семейства/);
+  writeJson('data/atlas/places/point.json', { id: 'point', maps: [], placements: {} });
+  const empty = check('--check');
+  assert.equal(empty.status, 1, 'пустую выборку нельзя считать успешно проверенной');
+  assert.doesNotMatch(empty.stdout, /дрейфа нет/);
 } finally {
   fs.rmSync(temp, { recursive: true, force: true });
 }
