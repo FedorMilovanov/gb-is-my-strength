@@ -420,6 +420,45 @@ That last row is the interesting one. The projection audit *did* fail, with `met
 
 ---
 
+## D9. Role against gender — clean data, no guard (and a guard added)
+
+`father` and `legal-father` assert a male parent, `mother` a female one, and the rendered card shows the **role**, not the person's own gender field. The corpus stores gender as a closed two-value vocabulary (`m`/`f`). Nothing in the pipeline ever joined the two.
+
+**Measured before writing anything:**
+
+| Data set | role/gender mismatches | gendered role on a person without gender |
+|---|---|---|
+| current `main` (`3f8f9d9d`) | **0** | 0 |
+| real #2450 head (`430e5572`) | **0** | 0 |
+
+So unlike §D4 and §D8, this is **not** a fixed defect. There is no bug to report here, and I will not dress one up: the data is correct on both heads. What was missing is the check — and a rule that is only true because nobody has violated it yet is exactly the kind that fails silently later. Added as a guard, labelled as a guard.
+
+**Fix.** `findRoleGenderMismatches` / `assertRoleGenderConsistency`, called from the generator after the vocabulary and cross-type checks, fed from the projected persons' own `gender`.
+
+**One design point that matters more than the check itself.** A missing gender goes into a separate `unknownGender` channel rather than into `mismatches`. Conflating "we do not know" with "this is contradictory" is how a guard becomes noise, and a noisy guard gets disabled. An incomplete record must not masquerade as a contradiction.
+
+**Contract angle 8, with controls in both directions:**
+
+| Control | Expected |
+|---|---|
+| female person asserted as `father` | **rejected** (positive) |
+| consistent male-father / female-mother pair | **accepted** (negative — without it the rule could be "reject every gendered role" and still pass the positive test) |
+| parent with no gender on record | lands in `unknownGender`, **not** in `mismatches` |
+
+**Verification on the real #2450 head, guard wired:**
+
+| Case | Result |
+|---|---|
+| clean data, generator | exit 0, committed artefacts **byte-identical** |
+| `nahshon` flipped `m` → `f` | contract **exit 1** — `father:nahshon--exo-6-23->salmon--rut-4-20 (role implies m, person is f)` |
+| 7 genealogy contracts, clean | **7/7 exit 0** |
+| generator on `main` | still fails closed on `rahab--jos-2-1\|salmon--rut-4-20` |
+| `data/genealogy/**` | **0 changes** |
+
+**A mistake made and caught inside this section:** my first wiring passed `selectedPersons`, a variable name I invented rather than read. The generator would have thrown a bare `ReferenceError`, which looks like a passing guard in a careless check. Caught by grepping the real scope (`selected`, line 148) instead of trusting the edit, then re-verified that `main` still fails on the *rahab* message and not on the new one.
+
+---
+
 ### Final head CI — `e3065e5`, fully observed, 0 pending
 
 | Workflow | Result |
