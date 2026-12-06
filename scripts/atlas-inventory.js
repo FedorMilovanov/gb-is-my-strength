@@ -231,10 +231,18 @@ function runCheck(current) {
 function main() {
   const inv = buildInventory();
   const integrityErrors = inv.maps.flatMap((m) => m.errors.map((e) => `${m.slug}: ${e}`));
+  function failOnIntegrityErrors() {
+    if (!integrityErrors.length) return;
+    console.error('❌ Ошибки целостности данных карт:');
+    for (const e of integrityErrors) console.error('   - ' + e);
+    process.exit(1);
+  }
 
   if (CHECK_MODE) {
     runCheck(inv);
   } else if (WRITE_MODE) {
+    // Не записывать повреждённые данные даже при явном запросе на обновление.
+    failOnIntegrityErrors();
     fs.mkdirSync(path.dirname(REPORT_MD), { recursive: true });
     fs.writeFileSync(REPORT_JSON, JSON.stringify(inv, null, 2) + '\n');
     fs.writeFileSync(REPORT_MD, toMarkdown(inv));
@@ -247,11 +255,7 @@ function main() {
     console.log('  --write  — перезаписать базовую линию текущим состоянием (осознанное действие)');
   }
 
-  if (integrityErrors.length) {
-    console.error('❌ Ошибки целостности данных карт:');
-    for (const e of integrityErrors) console.error('   - ' + e);
-    process.exit(1);
-  }
+  failOnIntegrityErrors();
 }
 
 main();

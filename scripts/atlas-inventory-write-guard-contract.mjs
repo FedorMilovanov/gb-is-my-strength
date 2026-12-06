@@ -74,13 +74,39 @@ try {
   assert.notEqual(run(['--check']), 0, '--check обязан падать на испорченной базе');
 
   const beforeRun = fs.readFileSync(baselinePath, 'utf8');
-  run([]);
+  assert.equal(run([]), 0, 'режим только чтения должен успешно завершаться на валидных данных');
   const afterRun = fs.readFileSync(baselinePath, 'utf8');
   assert.equal(afterRun, beforeRun,
     'запуск без флагов обязан НЕ трогать baseline (иначе G6 лечится сам собой)');
 
   assert.notEqual(run(['--check']), 0,
     'G6 не должен зеленеть от обычного запуска без флагов');
+
+  // Ошибка целостности должна остановить --write до изменения обоих файлов.
+  const routePath = path.join(copy, 'karty', 'avraam', 'route.json');
+  const originalRoute = fs.readFileSync(routePath, 'utf8');
+  const invalidRoute = JSON.parse(originalRoute);
+  invalidRoute.places[1].id = invalidRoute.places[0].id;
+  fs.writeFileSync(routePath, JSON.stringify(invalidRoute));
+  const reportPath = path.join(copy, 'reports', 'atlas-inventory.md');
+  fs.mkdirSync(path.dirname(reportPath), { recursive: true });
+  const reportSentinel = 'предыдущий отчёт\n';
+  fs.writeFileSync(reportPath, reportSentinel);
+  const invalidWrite = spawnSync(process.execPath, [path.join(copy, 'scripts', 'atlas-inventory.js'), '--write'],
+    { cwd: copy, encoding: 'utf8' });
+  assert.equal(invalidWrite.status, 1, '--write с невалидными данными обязан завершаться ошибкой');
+  assert.match(invalidWrite.stderr, /duplicate place id/, 'должна сообщаться конкретная ошибка целостности');
+  assert.equal(fs.readFileSync(baselinePath, 'utf8'), beforeRun,
+    'невалидный --write не должен изменять baseline');
+  assert.equal(fs.readFileSync(reportPath, 'utf8'), reportSentinel,
+    'невалидный --write не должен изменять отчёт');
+  fs.rmSync(baselinePath);
+  fs.rmSync(reportPath);
+  assert.equal(run(['--write']), 1, 'невалидный --write без эталона тоже обязан падать');
+  assert.equal(fs.existsSync(baselinePath), false, 'невалидный --write не должен создавать baseline');
+  assert.equal(fs.existsSync(reportPath), false, 'невалидный --write не должен создавать отчёт');
+  fs.writeFileSync(baselinePath, beforeRun);
+  fs.writeFileSync(routePath, originalRoute);
 
   // И положительный контроль: --write пишет.
   assert.equal(run(['--write']), 0, '--write обязан завершаться успешно');
