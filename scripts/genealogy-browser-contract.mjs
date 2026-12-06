@@ -748,9 +748,20 @@ async function clickVisibleGenealogyEdge(page, edge) {
     await page.mouse.click(point.x, point.y);
   }
   const pressed = await page.evaluate(() => window.__gbPress ?? []);
+  const viewport = await page.evaluate(() => [innerWidth, innerHeight]);
   if (!pressed.length) {
-    assert.fail('Edge press produced no pointerdown event at all: ' + JSON.stringify({ point, viewport: [await page.evaluate(() => innerWidth), await page.evaluate(() => innerHeight)] }));
+    assert.fail('Edge press produced no pointerdown event: ' + JSON.stringify({ point, viewport }));
   }
+  // The press must land on the edge's own interaction path. React Flow attaches
+  // onEdgeClick to that element, so a pointerdown on a node, the pane, or a
+  // sibling edge cannot ever open this relationship's panel - and the resulting
+  // failure would surface 30s later as an unrelated missing dialog.
+  const edgeTestId = await edge.evaluate(node =>
+    node.closest('[data-testid]')?.getAttribute('data-testid') ?? null);
+  const reachedThisEdge = pressed.some(entry => entry.testid && entry.testid === edgeTestId);
+  assert.ok(reachedThisEdge,
+    `Edge press missed ${edgeTestId} and landed on ` + JSON.stringify(pressed.slice(-3)) +
+    ' at point ' + JSON.stringify(point) + ' in viewport ' + JSON.stringify(viewport));
 }
 
 async function assertFocusInteractions(page) {
@@ -879,7 +890,12 @@ async function assertFocusInteractions(page) {
   const abrahamIsaacEdge = page.locator('[data-testid="rf__edge-abram->isaac"] .react-flow__edge-interaction');
   await clickVisibleGenealogyEdge(page, abrahamIsaacEdge);
   const relationPanel = page.getByRole('complementary', { name: 'Основание связи: Авраам — Исаак' });
-  await relationPanel.waitFor({ state: 'visible' });
+  await relationPanel.waitFor({ state: 'visible', timeout: 10000 }).catch(async () => {
+    const complementaries = await page.locator('[role="complementary"]')
+      .evaluateAll(nodes => nodes.map(n => n.getAttribute('aria-label') ?? n.getAttribute('data-genealogy-relation-details') ?? n.className));
+    assert.fail('Relation inspector did not open after a press that reached the edge. ' +
+      JSON.stringify({ openComplementaries: complementaries, url: page.url() }));
+  });
   assert.equal(await relationPanel.getByRole('button', { name: 'Закрыть сведения о связи' })
     .evaluate(node => document.activeElement === node), true,
   'Focus did not enter the relationship inspector');
