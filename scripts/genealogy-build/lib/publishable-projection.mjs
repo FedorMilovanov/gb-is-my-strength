@@ -3,6 +3,7 @@ import {
   assertNoCrossTypePairs,
   assertNoAncestorSpouses,
   assertKnownRelationVocabulary,
+  assertRoleGenderConsistency,
 } from './relation-type.mjs';
 
 /**
@@ -320,6 +321,14 @@ export function buildPublishableProjection({
   assertKnownRelationVocabulary([...relations.values()]);
 
   assertNoCrossTypePairs([...relations.values()]);
+
+  // Role/gender invariant: `father` and `legal-father` assert a male parent,
+  // `mother` a female one. Nothing else in the pipeline compares the two, and
+  // the published card renders the role, not the person's own gender field.
+  assertRoleGenderConsistency(
+    [...relations.values()],
+    new Map(selected.map(person => [person.id, person.gender])),
+  );
 
   // Descent invariant: a spouse is never a descendant of their partner at any
   // depth. The pair check above only sees the defect when the same two people

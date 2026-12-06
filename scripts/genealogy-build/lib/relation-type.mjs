@@ -196,3 +196,61 @@ export function assertKnownRelationVocabulary(relations) {
   }
   return { relationKinds: RELATION_KINDS.length, checkedRelations: relations.length };
 }
+
+/**
+ * Return every parent relation whose role disagrees with the person's gender.
+ *
+ * The corpus stores `gender` as a closed two-value vocabulary (`m` / `f`), and
+ * the role on a parent edge is a gendered claim: `father`/`legal-father` assert
+ * a male parent, `mother` a female one. Nothing in the pipeline compared the
+ * two. Measured on both `main` and the real #2450 head: zero violations today,
+ * so this is a guard against a class that the data is currently clean for —
+ * recorded as such rather than as a fixed defect.
+ *
+ * A missing or unknown gender is reported separately instead of being treated as
+ * a mismatch, so that an incomplete record does not masquerade as a contradiction.
+ */
+const GENDERED_PARENT_ROLES = Object.freeze({
+  father: 'm',
+  'legal-father': 'm',
+  mother: 'f',
+});
+
+export function findRoleGenderMismatches(relations, genderById) {
+  if (!Array.isArray(relations)) {
+    throw new Error('findRoleGenderMismatches requires a relations array');
+  }
+  if (!(genderById instanceof Map)) {
+    throw new Error('findRoleGenderMismatches requires a gender Map');
+  }
+  const mismatches = [];
+  const unknown = [];
+  for (const relation of relations) {
+    if (!relation || (relation.kind !== 'parent' && relation.kind !== 'legal-parent')) continue;
+    const expected = GENDERED_PARENT_ROLES[relation.role];
+    if (expected === undefined) continue;
+    const actual = genderById.get(relation.from);
+    const label = `${relation.role}:${relation.from}->${relation.to}`;
+    if (actual === undefined || actual === null) {
+      unknown.push(label);
+    } else if (actual !== expected) {
+      mismatches.push(`${label} (role implies ${expected}, person is ${actual})`);
+    }
+  }
+  return {
+    mismatches: [...new Set(mismatches)].sort(),
+    unknownGender: [...new Set(unknown)].sort(),
+  };
+}
+
+/** Fail-closed variant used by the projection generator. */
+export function assertRoleGenderConsistency(relations, genderById) {
+  const { mismatches, unknownGender } = findRoleGenderMismatches(relations, genderById);
+  if (mismatches.length > 0) {
+    throw new Error(`Relation role contradicts person gender: ${mismatches.join(', ')}`);
+  }
+  if (unknownGender.length > 0) {
+    throw new Error(`Gendered parent role on a person without gender: ${unknownGender.join(', ')}`);
+  }
+  return { genderedParentRolesChecked: relations.filter(r => GENDERED_PARENT_ROLES[r.role] !== undefined).length };
+}

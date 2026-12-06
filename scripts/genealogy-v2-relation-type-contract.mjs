@@ -41,10 +41,12 @@ import {
   findUnknownRelationKinds,
   findInvalidRelationRoles,
   RELATION_KINDS,
+  findRoleGenderMismatches,
 } from './genealogy-build/lib/relation-type.mjs';
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const RELATIONS = path.join(ROOT, 'data', 'genealogy', 'v2', 'publishable', 'relations.json');
+const PERSONS = path.join(ROOT, 'data', 'genealogy', 'v2', 'publishable', 'persons.json');
 
 const fail = message => { throw new Error(message); };
 const assert = (condition, message) => { if (!condition) fail(message); };
@@ -180,6 +182,49 @@ assert(findInvalidRelationRoles([{ kind: 'spouse', from: 'a', to: 'b', role: nul
 assert(findInvalidRelationRoles([{ kind: 'parent', from: 'a', to: 'b', role: 'legal-father' }]).length === 1,
   'A parent relation may not carry the legal-father role');
 
+// --- 8. A parent's role must not contradict the parent's own gender ---------
+// `father`/`legal-father` assert a male parent and `mother` a female one. The
+// published card renders the role, so a contradiction here is not a metadata
+// problem: it tells the reader that a woman is the father. Nothing else in the
+// pipeline compares role against gender.
+const personsRaw = JSON.parse(fs.readFileSync(PERSONS, 'utf8'));
+const personList = Array.isArray(personsRaw) ? personsRaw : personsRaw.persons;
+assert(Array.isArray(personList), 'Publishable persons must be an array');
+const genderById = new Map(personList.map(person => [person.id, person.gender]));
+
+const roleGender = findRoleGenderMismatches(relations, genderById);
+assert(roleGender.mismatches.length === 0,
+  `Published parent role contradicts person gender: ${roleGender.mismatches.join(', ')}`);
+assert(roleGender.unknownGender.length === 0,
+  `Published gendered parent role on a person without gender: ${roleGender.unknownGender.join(', ')}`);
+
+// Positive control: a female person asserted as `father` must be caught.
+const genderWitness = findRoleGenderMismatches(
+  [{ kind: 'parent', from: 'f-person', to: 'child', role: 'father' }],
+  new Map([['f-person', 'f']]),
+);
+assert(genderWitness.mismatches.length === 1,
+  `Role/gender check must reject a female father, got ${JSON.stringify(genderWitness)}`);
+
+// Negative control: the mirrored case must be accepted, otherwise the check
+// could be "reject everything with a gendered role" and still pass above.
+const genderAllowed = findRoleGenderMismatches(
+  [{ kind: 'parent', from: 'm-person', to: 'child', role: 'father' },
+   { kind: 'parent', from: 'f-person', to: 'child', role: 'mother' }],
+  new Map([['m-person', 'm'], ['f-person', 'f']]),
+);
+assert(genderAllowed.mismatches.length === 0,
+  'Role/gender check must accept consistent role and gender pairs');
+
+// A parent with no gender on record is reported separately, not as a mismatch:
+// an incomplete record must not masquerade as a contradiction.
+const genderUnknown = findRoleGenderMismatches(
+  [{ kind: 'parent', from: 'unknown', to: 'child', role: 'mother' }],
+  new Map(),
+);
+assert(genderUnknown.mismatches.length === 0 && genderUnknown.unknownGender.length === 1,
+  'A missing gender must be reported as unknown, not as a mismatch');
+
 const parentCount = relations.filter(relation => relation.kind === 'parent').length;
 const spouseCount = relations.filter(relation => relation.kind === 'spouse').length;
 
@@ -193,6 +238,10 @@ console.log(JSON.stringify({
   negativeWitnessConflict: detected[0],
   relationKinds: RELATION_KINDS,
   unknownRelationKinds: 0,
+  roleGenderMismatches: 0,
+  roleGenderUnknown: 0,
+  roleGenderFemaleFatherRejected: true,
+  roleGenderConsistentAccepted: true,
   unknownKindNamedInMessage: true,
   unmodelledKindRejected: true,
   ancestorSpouseConflicts: 0,
