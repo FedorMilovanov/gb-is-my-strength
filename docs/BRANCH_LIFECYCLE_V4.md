@@ -1,9 +1,9 @@
 # Branch Lifecycle v4
 
-**Policy version:** 4.3  
+**Policy version:** 4.4  
 **Status:** current  
 **Effective since:** `da72713c550c83591ff7c4630b0cead65a8930e0` (2026-07-28; initial Worktree/Lifecycle v4 merge)  
-**Last policy revision:** `757946da67287354b819737813c0a47095f2d759` (2026-08-10; Writer Lease v1 integration)  
+**Last policy revision:** 2026-12-06 — autonomous PR completion and merge authority  
 **Goal:** preserve useful work without turning remote refs into an unreviewed archive.
 
 ## 1. Safety invariant
@@ -119,13 +119,66 @@ File count and line count are review signals, not automatic gates. A large mecha
 
 When a safe split is not practical, document review order, rollback units, tests and why the transaction remains together.
 
-## 9. Merge and deletion
+## 9. Autonomous PR completion and merge authority
 
-Prefer squash merge after exact-head evidence when one PR represents one logical change.
+A lane owner is responsible for completing the lane, not merely producing a branch or asking the repository owner to perform routine integration. Once the readiness conditions below are satisfied, the owner of the PR is expected and authorized to complete the ordinary merge of that PR, subject to GitHub permissions and the repository's active protections. No additional owner confirmation is required for a routine, in-scope merge.
 
-Do not enable automatic deletion of merged branches until the existing branch inventory is reconciled and active-agent exceptions are explicit.
+This authority applies only to the owner's canonical PR. It does not authorize merging another agent's PR, taking over another lane, bypassing branch protection, changing protected owner decisions or merging work outside the assigned scope.
 
-For old squash-merged branches, ancestry alone may be insufficient. Use PR records, patch equivalence or file-level comparison before disposition.
+### 9.1 Readiness gate
+
+Before marking a PR ready or merging it, the lane owner verifies:
+
+- the actual diff still matches the declared bounded scope and source of truth;
+- the exact current PR head SHA is known, and all checks required for the changed surface cover that exact head (or the exact test-merge / merge-queue candidate when repository protection requires it);
+- every applicable required check has a valid passing result; `success` is passing, while `neutral` or `skipped` is acceptable only when the check's contract explicitly establishes that the gate was not applicable and no required validation was bypassed;
+- `failure`, `timed_out`, `cancelled`, `action_required`, `startup_failure`, pending, queued or in-progress required checks are not treated as a green result;
+- required review approvals and required conversation resolution are satisfied; substantive review comments are answered or resolved;
+- Shared Files Guard and semantic lane ownership show no unresolved collision; the PR has no unresolved merge conflict;
+- any temporary writer, workflow, trigger, patcher or other automation introduced by the lane is removed;
+- the base branch is current when strict status checks, a merge queue or an actual conflict requires it.
+
+Use proportionate checks from `WORK_MODES.md`. Do not run every repository check for every change, and do not infer a production deployment from source CI. A green check from an earlier head does not validate a later commit.
+
+### 9.2 Complete the owned PR without routine approval requests
+
+When the readiness gate is satisfied:
+
+1. The lane owner marks its own draft PR ready for review.
+2. It checks GitHub's current mergeability and active repository rules.
+3. It uses the repository-required merge queue when one is required; otherwise it performs the permitted merge, normally **squash merge** for one logical lane.
+4. The merge request is bound to the exact reviewed head SHA where the API or tool supports an expected-head guard. If the head moves, stop and re-evaluate the new head instead of merging the stale snapshot.
+5. It verifies that GitHub reports the PR as merged and records the resulting merge SHA.
+
+Do not wait for unrelated agents or unrelated PRs to finish. An independently ready lane may merge when its own dependencies and ownership boundaries are clear. Wait only for a real dependency, overlapping exclusive file, shared source-of-truth change or repository protection that makes the work unsafe to integrate.
+
+The owner does not need to approve routine commits, pushes, checkpoint publication, applicable test runs, in-scope fixes, draft-to-ready transition or a normal merge that satisfies this policy. These are delegated execution responsibilities, not separate owner decisions.
+
+### 9.3 Protection and blocked-merge handling
+
+GitHub branch protection, rulesets and repository permissions remain authoritative. They may require status checks, approving reviews, resolved conversations, an up-to-date base, a merge queue, a deployment or a specific merge method.
+
+- If an approval is required, obtain the required review; do not self-approve, impersonate a reviewer or ask the owner a vague "may I merge?" question. Report the exact approval requirement and request only that review.
+- If a merge queue is required, enqueue the PR when permitted and wait for the queue's combined checks. Do not bypass the queue with a direct merge.
+- If the agent lacks merge permission, do not bypass protections, push to `main`, change rulesets or seek alternate credentials. Report the exact GitHub denial and the single authorized action needed.
+- If strict up-to-date checks fail, update only the lane's own branch using the approved worktree and writer-lease / compare-and-swap mechanics, then rerun the affected checks on the new exact head.
+- If Shared Files Guard reports a genuine earlier owner or exact-file collision, do not force the merge, create a duplicate branch, or edit the occupied files. Continue only non-overlapping work and provide a precise handoff.
+- If a merge attempt returns a conflict or stale-head error, inspect the live PR and head before any retry. Do not repeat the same failed operation blindly.
+- If the change requires an owner-sensitive decision under `OWNER-INVARIANTS.md`, or expands beyond the assigned scope, stop at that decision boundary and provide the evidence and recommended choice.
+
+A blocked merge is not a reason to ask a generic question or abandon the task. State the exact blocker, the relevant PR/head/check/rule, what has already been done, and the smallest next action. Continue all safe, independent work.
+
+### 9.4 Post-merge verification and reporting
+
+After merging:
+
+- confirm the PR is actually merged, not merely closed;
+- record the merge commit SHA and verify that the intended change is present on the current base branch;
+- run post-merge checks only when the change or repository contract requires them;
+- claim production/live success only with separate live evidence;
+- leave branch deletion and cleanup to the classifications and owner-approval rules below.
+
+The completion report should be concise and factual: PR link, final reviewed head SHA, applicable check result, merge SHA, and any remaining production or follow-up work. Do not repeat the full execution diary or ask what to do next when the assigned scope is complete.
 
 ## 10. Cleanup
 
