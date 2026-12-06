@@ -117,3 +117,21 @@ Because open PRs lock specific files (`#2447` occupies `GenealogyTree.tsx` and `
 - **Independently completed & self-verified:** 13-route Maps & Genealogy browser/axe/reflow audit across `320`/`390`/`768`/`1440` × Light/Dark; 6-file unoccupied fix set (`SplitView.css`, `GenealogyTree.css`, `DetailPanel.tsx`, `AppSearchSurface.astro`, `MapStyles.astro`, `AtlasBody.astro`); production-like build (`118` HTML, `0` drift); all Chromium contract suites and `axe-core` re-verifications PASS.
 - **Pending independent verification:** GitHub Actions CI on the newly pushed head commit.
 - **Handed off cleanly (unmodified due to lane locks):** `#2447` (`GenealogyTree.tsx`, `genealogy-browser-contract.mjs`) and `#2454` (`karty/_engine/map-engine.js`, `AvraamMap.astro`, `IshodMap.astro`).
+
+---
+
+## G. Subsequent A09 TACTILE Waves (`#2469`, `#2471`, `#2473` & Touch-Target Pass)
+
+1. **PR `#2469` (Merged `14cbf5c`, `15/15` CI PASS):** Implemented `#astroNavToggle`/`#astroNavDrawer` mobile drawer in `src/components/ui/Header.astro` and extended `scripts/header-cluster-browser-contract.mjs`.
+2. **PR `#2471` (Merged `a40c5b74`, `36/36` CI PASS):** Resolved Light/Dark `axe-core` contrast and WCAG 2.5.3 `label-content-name-mismatch` violations across `Header.astro`, `MobileChromePage.astro` (`.mcp-search`), `HermenevtikaMobileBar.astro`, `src/styles/global.css` (`.astro-author-card*`), and `G3Dossier.astro` (`<summary>Локатор и доступ</summary>`).
+3. **PR `#2473` (Merged `cca8482`, `42/42` active CI PASS):** Added keyboard-focusable horizontal scroll region runtime (`src/runtime/article-scrollable-regions.js`, `src/runtime/article-interactions.js` `VERSION=3`, `src/runtime/article-capabilities.css`) eliminating `scrollable-region-focusable` across all 7 affected routes; added `/karty/` `#kartyMain` skip link (`data-map-skip-link`) and `>=28–44px` touch-target padding across hub/footer navigation (`3772/3772 PASS` on Chromium `public-surface-cross-browser-matrix.mjs`).
+4. **Current Wave (Post-`cca8482` Full-Site `dist/` 118-Route `390×844` Touch-Target & Reflow Pass):**
+   - Verified **`0` horizontal overflow** across all **118** built routes at both `320×760` and `390×844`.
+   - Raised all **57** interactive footnote trigger buttons on `/articles/steven-lawson-samoobman-i-publichnyy-golos/` from `22.7×22.7px` to `max(24px, 1.5rem)` in `src/components/article-pilots/lawson/LawsonSourceRef.astro` (`lawson-mobile-chrome-regression.mjs` PASS across `320×760`, `390×844`, `430×932`, `844×390`).
+   - Raised header/footer/byline/breadcrumb/summary controls to `>=28px` hit targets (`padding-block: 4px; margin-block: -4px` with zero layout shift) across `journalEditorial.css` (`/journal/dossiers/g3/`, `/journal/dossiers/g3/history/`), `NagornayaClaimComparison.astro` (`summary`), all 8 `/nagornaya/*` breadcrumbs + `NagornayaIndexPageFooter.astro` + `NagornayaProjectNav.astro` (`.gbx-tts-speed`), `HomePageFooter.astro`, `BiografiiPageFooter.astro`, `HardTextsPageFooter.astro`, `NagornayaSeriyaBody.astro`, `NagornayaSeriyaPageFooter.astro`, `PastorSeriesPageChrome.astro`, `AboutPageChrome.astro`, `HermenevtikaBody.astro`, `KodDaVinchiBreadcrumb.astro`, `src/pages/articles/lot-i-sodom/index.astro`, `RodosloviyeStyles.astro`, and `BaptistyRossiiBookLanding.astro`.
+   - Verified `npm run strangler:build:production-like` (`0` errors), `node scripts/cache-bust.js` (`0`), `nagornaya-visual-parity-audit.js`, `about-visual-parity-audit.js --require-dist`, `home-visual-parity-audit.js --require-dist`, `hard-texts-visual-parity-audit.js --require-dist`, `journal-editorial-contract.mjs`, and `public-surface-cross-browser-matrix.mjs` (`GB_CROSS_BROWSER=chromium`: `3772/3772 PASS`).
+   - Remaining out-of-scope / lane-locked items from full-site `dist/` scan:
+     - `/nagornaya/istochniki/` & `/nagornaya/nakhodki/` `.bar-section-btn` (`22–23×44px` inside `css/floating-cluster.css`, locked by PR `#2451`).
+     - Interactive Command Palette (`#cp-status`, `#cp-option-0..6` `color-contrast` and `label-content-name-mismatch` inside `js/search.js` / `css/command-palette.css`, locked by PR `#2450` / governed assets).
+     - Legacy precompiled bundle `/konfessii/russkij-baptizm/_app/` (`label-content-name-mismatch` on `.rounded-[1.5rem]`).
+
