@@ -407,16 +407,37 @@ async function exerciseFaqProgressive(browser, browserName, baseUrl, route, view
       const opened = await page.locator('.faq-accordion__q[aria-expanded="true"]').evaluateAll(nodes => nodes.map(q => q.getAttribute('aria-controls')));
       assert.deepEqual(opened, [coldId], label + ': cold fragment opened unrelated answers');
     }
-    // Start the changed-fragment test from a known off-screen target rather
-    // than a partially visible adjacent answer left by the cold navigation.
-    await page.evaluate(() => window.scrollTo(0, 0));
-    await page.waitForFunction(id => {
+    // Prove the changed target is outside the viewport immediately before
+    // navigating. Document start is not necessarily outside the target on
+    // short pages, and smooth scrolling can leave an intermediate position.
+    // Only the setup scrolls; native fragment navigation must still expose
+    // the answer under the unchanged strict assertFragment() contract.
+    const preparation = await page.evaluate(({ id, coldId }) => {
       const body = document.getElementById(id);
-      return window.scrollY <= 2 && body.getBoundingClientRect().top >= innerHeight;
-    }, nextId);
-    const beforeChanged = await fragmentState(nextId);
-    assert.ok(beforeChanged.top >= beforeChanged.viewport, label + ': changed-fragment precondition not off-screen');
-    await page.evaluate(id => { location.hash = id; }, nextId);
+      const snapshot = () => {
+        const r = body.getBoundingClientRect();
+        return { top: r.top, bottom: r.bottom, viewport: innerHeight,
+          scrollY, scrollHeight: document.scrollingElement?.scrollHeight, hash: location.hash };
+      };
+      const outside = s => s.top >= s.viewport || s.bottom <= 0;
+      const initial = snapshot();
+      const attempts = [];
+      if (!outside(initial)) {
+        for (const edge of ['start', 'end']) {
+          const top = edge === 'start' ? 0 : document.scrollingElement.scrollHeight;
+          window.scrollTo({ top, behavior: 'instant' });
+          const state = snapshot();
+          attempts.push({ edge, ...state });
+          if (outside(state)) break;
+        }
+      }
+      const before = snapshot();
+      const ready = outside(before) && before.hash === '#' + coldId;
+      if (ready) location.hash = id;
+      return { initial, attempts, before, ready };
+    }, { id: nextId, coldId });
+    assert.ok(preparation.ready, label + ': changed-fragment precondition failed: ' + JSON.stringify(preparation));
+    const beforeChanged = preparation.before;
     const changed = await assertFragment(nextId);
     if (mode === 'normal') {
       const q = page.locator('.faq-accordion__q[aria-controls="' + nextId + '"]');
