@@ -199,11 +199,29 @@ async function main() {
 
     report.validSvgMatchesOriginalBytes = !!(report.patchedSvgSha256 && report.patchedSvgSha256 === report.originalSvgSha256);
 
+    // 3b. Preservation: a rejected authority must not replace the previously published trio.
+    const goodTrio = Object.fromEntries(FILES.map(n => [n, sha256(path.join(OUTDIR, n))]));
+    const badAuthority = structuredClone(originalAuthority);
+    badAuthority.corridors.find(c => c.featureId === CORRIDOR).d = 'M292,866 L292,866 L292,866 Z';
+    fs.writeFileSync(AUTHORITY, JSON.stringify(badAuthority, null, 2) + '\n');
+    const rejectRun = await exec(process.execPath, ['scripts/atlas-export-sheet.js', 'ishod'], {
+      cwd: PATCHED, env: { ...process.env, AUDIT_BASE: base }, stdio: ['ignore', 'pipe', 'pipe']
+    });
+    const trioAfterReject = Object.fromEntries(FILES.map(n => [n, fs.existsSync(path.join(OUTDIR, n)) ? sha256(path.join(OUTDIR, n)) : null]));
+    report.preservation = {
+      exitCode: rejectRun.code,
+      stderr: rejectRun.stderr.trim(),
+      trioPreservedByteForByte: FILES.every(n => trioAfterReject[n] === goodTrio[n]),
+      trio: trioAfterReject
+    };
+    fs.writeFileSync(AUTHORITY, JSON.stringify(originalAuthority, null, 2) + '\n');
+
     report.checks = {
       resolverMatrix: report.resolver.every(r => r.pass),
       exporterPositiveControl: report.exporter.find(r => r.fixture === 'actual-authority')?.pass === true,
       exporterNegativesFailClosed: report.exporter.filter(r => r.fixture !== 'actual-authority').every(r => r.pass),
-      validSvgUnchangedByPatch: report.validSvgMatchesOriginalBytes
+      validSvgUnchangedByPatch: report.validSvgMatchesOriginalBytes,
+      previousTrioPreservedOnRejection: report.preservation.exitCode !== 0 && report.preservation.trioPreservedByteForByte
     };
     report.pass = Object.values(report.checks).every(Boolean);
     console.log(JSON.stringify({ checks: report.checks, pass: report.pass }, null, 1));

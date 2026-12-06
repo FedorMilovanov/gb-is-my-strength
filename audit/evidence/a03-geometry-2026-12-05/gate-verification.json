@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-06T01:18:02.683Z",
+  "generatedAt": "2026-12-06T01:21:30.937Z",
   "original": "/tmp/a03-fixsnap",
   "patched": "/tmp/a03-patched",
   "node": "v22.23.4",
@@ -153,16 +153,16 @@
           "sha256": "93283ead494988eb04942ca17241ce1f147503915abb3cec866224d02577b5d6"
         },
         "ishod-preview.png": {
-          "bytes": 1606213,
-          "sha256": "b78c6a902aed75cb411f23a4c02ca8e95e4c0f343a089379048b55bd731b5915",
+          "bytes": 1606307,
+          "sha256": "4ab13ec78f419d09ab69f6235fae42f704af9c63da0a358a2d9549ee8550832b",
           "png": {
             "width": 1536,
             "height": 960
           }
         },
         "ishod-hires.png": {
-          "bytes": 19316450,
-          "sha256": "e91d3ffe08b3cb991a9bf529f6f945e334f3c60ed9027ff5f9186fb6dab6f262",
+          "bytes": 19315959,
+          "sha256": "56e692636005cfc39468dad6c39befd5da6b4f38f29393ccf438e58fc5757be8",
           "png": {
             "width": 6144,
             "height": 3840
@@ -247,9 +247,20 @@
     "resolverMatrix": true,
     "exporterPositiveControl": true,
     "exporterNegativesFailClosed": true,
-    "validSvgUnchangedByPatch": true
+    "validSvgUnchangedByPatch": true,
+    "previousTrioPreservedOnRejection": true
   },
   "patchedSvgSha256": "93283ead494988eb04942ca17241ce1f147503915abb3cec866224d02577b5d6",
   "originalSvgSha256": "93283ead494988eb04942ca17241ce1f147503915abb3cec866224d02577b5d6",
+  "preservation": {
+    "exitCode": 1,
+    "stderr": "[export] ishod FAILED: Atlas effective route: invalid governed corridor: PH-CAND-NORTH\n\n❌ EXPORT: 1 карт(ы) с ошибками",
+    "trioPreservedByteForByte": true,
+    "trio": {
+      "ishod.svg": "93283ead494988eb04942ca17241ce1f147503915abb3cec866224d02577b5d6",
+      "ishod-preview.png": "8f2f7e4b8a0cc3f7bc434cd879f7c535dd3b2c9d4d66d183de924c0a89ee2dee",
+      "ishod-hires.png": "5912e828dfd06ae6ad295b04181cc4c2a50d8db9a074f16b482407025522f9af"
+    }
+  },
   "pass": true
 }
