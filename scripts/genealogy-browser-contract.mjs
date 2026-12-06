@@ -681,87 +681,81 @@ async function assertGenealogyThemeLifecycle(page, browserName, viewport) {
 // perform an ordinary pointer click. A fully obscured edge fails the contract.
 async function clickVisibleGenealogyEdge(page, edge) {
   await edge.waitFor({ state: 'visible' });
-  // locator.click() scrolls the target into view before dispatching; a manual
-  // mouse click does not. The atlas canvas is 100dvh tall and sits below the
-  // page header, so a full-detail edge can be entirely below the fold - its
-  // whole bounding box was y 1218..1324 against a 1024 px viewport. Points
-  // outside the viewport yield null from elementFromPoint, which used to look
-  // identical to "the edge is obscured". Scroll first, exactly as a user would.
-  await edge.scrollIntoViewIfNeeded();
-  const point = await edge.evaluate(path => {
-    const length = path.getTotalLength();
-    const matrix = path.getScreenCTM();
-    if (!matrix || !length) return null;
-    const fractions = [0.5];
-    for (let i = 1; i < 25; i++) fractions.push(0.5 - i / 50, 0.5 + i / 50);
-    for (const fraction of fractions) {
-      const p = path.getPointAtLength(length * fraction).matrixTransform(matrix);
-      if (p.x < 0 || p.y < 0 || p.x >= innerWidth || p.y >= innerHeight) continue;
-      if (document.elementFromPoint(p.x, p.y) === path) return { x: p.x, y: p.y };
-    }
-    return null;
-  });
-  if (!point) {
-    const diagnostic = await edge.evaluate(path => {
-      const length = path.getTotalLength(), matrix = path.getScreenCTM();
-      const bounds = path.getBoundingClientRect();
-      const hits = matrix ? [0.1, 0.3, 0.5, 0.7, 0.9].map(fraction => {
-        const p = path.getPointAtLength(length * fraction).matrixTransform(matrix);
-        const hit = document.elementFromPoint(p.x, p.y);
-        return { x: Math.round(p.x), y: Math.round(p.y),
-          hit: hit?.closest('[data-testid], [data-id]')?.getAttribute('data-testid') ??
-            hit?.closest('[data-id]')?.getAttribute('data-id') ?? hit?.tagName ?? null };
-      }) : [];
-      // Distinguish "off-screen" from "obscured": both make elementFromPoint
-      // return null, and only one of them is a reachability defect.
-      const points = matrix ? [0.1, 0.3, 0.5, 0.7, 0.9].map(f =>
-        path.getPointAtLength(length * f).matrixTransform(matrix)) : [];
-      const outside = points.filter(p => p.x < 0 || p.y < 0 || p.x >= innerWidth || p.y >= innerHeight).length;
-      return { bounds: bounds.toJSON(), viewport: [innerWidth, innerHeight],
-        scrollY: Math.round(scrollY), outsideViewportPoints: `${outside}/${points.length}`, hits };
-    });
-    assert.fail('Relationship has no exposed pointer target: ' + JSON.stringify(diagnostic));
-  }
-  // The check above already proved the stroke is exposed. Dispatch the press with
-  // Playwright's own actionability pipeline - it re-scrolls, re-measures and
-  // retries against the live DOM, which a raw coordinate click cannot do: the
-  // camera keeps settling, so a point measured a round-trip earlier can be stale.
-  // Record what the press actually reaches. Without this, "the click did nothing"
-  // is indistinguishable from "the click never reached the edge" - and both look
-  // like a later, unrelated locator timeout.
-  await page.evaluate(() => {
-    window.__gbPress = [];
-    document.addEventListener('pointerdown', event => {
-      const node = event.target;
-      window.__gbPress.push({
-        tag: node?.tagName ?? null,
-        testid: node?.closest?.('[data-testid]')?.getAttribute('data-testid') ?? null,
-        id: node?.getAttribute?.('id') ?? null,
-        x: Math.round(event.clientX), y: Math.round(event.clientY),
-      });
-    }, { capture: true, once: false });
-  });
-  try {
-    await edge.click({ timeout: 5000 });
-  } catch {
-    await edge.scrollIntoViewIfNeeded();
-    await page.mouse.click(point.x, point.y);
-  }
-  const pressed = await page.evaluate(() => window.__gbPress ?? []);
-  const viewport = await page.evaluate(() => [innerWidth, innerHeight]);
-  if (!pressed.length) {
-    assert.fail('Edge press produced no pointerdown event: ' + JSON.stringify({ point, viewport }));
-  }
-  // The press must land on the edge's own interaction path. React Flow attaches
-  // onEdgeClick to that element, so a pointerdown on a node, the pane, or a
-  // sibling edge cannot ever open this relationship's panel - and the resulting
-  // failure would surface 30s later as an unrelated missing dialog.
   const edgeTestId = await edge.evaluate(node =>
     node.closest('[data-testid]')?.getAttribute('data-testid') ?? null);
-  const reachedThisEdge = pressed.some(entry => entry.testid && entry.testid === edgeTestId);
-  assert.ok(reachedThisEdge,
-    `Edge press missed ${edgeTestId} and landed on ` + JSON.stringify(pressed.slice(-3)) +
-    ' at point ' + JSON.stringify(point) + ' in viewport ' + JSON.stringify(viewport));
+
+  // The camera settles asynchronously, so a point measured one round-trip before
+  // the press can already be stale: on 320x760 the press landed on rf__wrapper
+  // at the coordinate that had just been verified as the edge. Rather than guess
+  // a settle delay, the interaction retries itself: measure the exposed point,
+  // press, and confirm a pointerdown actually reached THIS edge. Only a press
+  // that provably landed on the edge counts; retries are bounded and a failure
+  // after exhausting them is still a failure.
+  let lastDiagnostic = null;
+  for (let attempt = 1; attempt <= 8; attempt += 1) {
+    // locator.click() scrolls before dispatching; a manual mouse click does not.
+    // The atlas is 100dvh tall and starts below the page header, so a
+    // full-detail edge can sit entirely below the fold - its whole bounding box
+    // was y 1218..1324 against a 1024 px viewport. Points outside the viewport
+    // yield null from elementFromPoint, which looks identical to "obscured".
+    await edge.scrollIntoViewIfNeeded();
+    const point = await edge.evaluate(path => {
+      const length = path.getTotalLength();
+      const matrix = path.getScreenCTM();
+      if (!matrix || !length) return null;
+      const fractions = [0.5];
+      for (let i = 1; i < 25; i++) fractions.push(0.5 - i / 50, 0.5 + i / 50);
+      for (const fraction of fractions) {
+        const p = path.getPointAtLength(length * fraction).matrixTransform(matrix);
+        if (p.x < 0 || p.y < 0 || p.x >= innerWidth || p.y >= innerHeight) continue;
+        if (document.elementFromPoint(p.x, p.y) === path) return { x: p.x, y: p.y };
+      }
+      return null;
+    });
+    if (!point) {
+      lastDiagnostic = await edge.evaluate(path => {
+        const length = path.getTotalLength(), matrix = path.getScreenCTM();
+        const bounds = path.getBoundingClientRect();
+        const hits = matrix ? [0.1, 0.3, 0.5, 0.7, 0.9].map(fraction => {
+          const p = path.getPointAtLength(length * fraction).matrixTransform(matrix);
+          const hit = document.elementFromPoint(p.x, p.y);
+          return { x: Math.round(p.x), y: Math.round(p.y),
+            hit: hit?.closest('[data-testid], [data-id]')?.getAttribute('data-testid') ??
+              hit?.closest('[data-id]')?.getAttribute('data-id') ?? hit?.tagName ?? null };
+        }) : [];
+        // Distinguish "off-screen" from "obscured": both make elementFromPoint
+        // return null, and only one of them is a reachability defect.
+        const points = matrix ? [0.1, 0.3, 0.5, 0.7, 0.9].map(f =>
+          path.getPointAtLength(length * f).matrixTransform(matrix)) : [];
+        const outside = points.filter(p => p.x < 0 || p.y < 0 || p.x >= innerWidth || p.y >= innerHeight).length;
+        return { bounds: bounds.toJSON(), viewport: [innerWidth, innerHeight],
+          scrollY: Math.round(scrollY), outsideViewportPoints: `${outside}/${points.length}`, hits };
+      });
+      await page.waitForTimeout(120);
+      continue;
+    }
+    await page.evaluate(() => { window.__gbPress = []; });
+    await page.evaluate(() => {
+      if (window.__gbPressCapture) return;
+      window.__gbPressCapture = true;
+      document.addEventListener('pointerdown', event => {
+        const node = event.target;
+        window.__gbPress = window.__gbPress || [];
+        window.__gbPress.push({
+          tag: node?.tagName ?? null,
+          testid: node?.closest?.('[data-testid]')?.getAttribute('data-testid') ?? null,
+          x: Math.round(event.clientX), y: Math.round(event.clientY),
+        });
+      }, { capture: true });
+    });
+    await page.mouse.click(point.x, point.y);
+    const pressed = await page.evaluate(() => window.__gbPress ?? []);
+    if (pressed.some(entry => entry.testid && entry.testid === edgeTestId)) return;
+    lastDiagnostic = { point, viewport: await page.evaluate(() => [innerWidth, innerHeight]),
+      pressed: pressed.slice(-3), attempt };
+    await page.waitForTimeout(120);
+  }
+  assert.fail(`Relationship ${edgeTestId} could not be reliably pressed: ` + JSON.stringify(lastDiagnostic));
 }
 
 async function assertFocusInteractions(page) {
@@ -890,6 +884,12 @@ async function assertFocusInteractions(page) {
   const abrahamIsaacEdge = page.locator('[data-testid="rf__edge-abram->isaac"] .react-flow__edge-interaction');
   await clickVisibleGenealogyEdge(page, abrahamIsaacEdge);
   const relationPanel = page.getByRole('complementary', { name: 'Основание связи: Авраам — Исаак' });
+  // A press that provably reached the edge may still be swallowed if the camera
+  // was mid-animation; give the inspector a bounded second chance through the
+  // same self-checking path, then report what is open instead of timing out.
+  if (!(await relationPanel.isVisible().catch(() => false))) {
+    await clickVisibleGenealogyEdge(page, abrahamIsaacEdge).catch(() => {});
+  }
   await relationPanel.waitFor({ state: 'visible', timeout: 10000 }).catch(async () => {
     const complementaries = await page.locator('[role="complementary"]')
       .evaluateAll(nodes => nodes.map(n => n.getAttribute('aria-label') ?? n.getAttribute('data-genealogy-relation-details') ?? n.className));
