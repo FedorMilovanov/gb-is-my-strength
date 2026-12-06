@@ -423,20 +423,20 @@
     },
     {
       "id": "bm-papyrus-anastasi-v",
-      "title": "Papyrus Anastasi V",
+      "title": "Papyrus Anastasi V (sheet 8, cols. 19.2–19.8)",
       "organization": "British Museum",
       "year": null,
-      "url": "https://www.britishmuseum.org/collection/object/Y_EA10244-2",
+      "url": "https://www.britishmuseum.org/collection/object/Y_EA10244-8",
       "tier": "official-collection",
       "status": "active",
       "verification": "verified",
-      "verifiedAt": "2026-07-24",
+      "verifiedAt": "2026-12-06",
       "maps": [
         "ishod"
       ],
       "places": [],
-      "note": "New Kingdom scribal papyrus; historical context, not direct proof of the biblical Exodus.",
-      "accessedAt": "2026-07-24",
+      "note": "Late 19th Dynasty hieratic miscellany (EA 10244, sheet 8): begins the report on pursuing two runaway slaves across the eastern frontier past Tjeku and Migdol of Seti-Merneptah (cols. 19.2–19.8; continued on sheet 9, Y_EA10244-9, cols. 20.1–20.6). Replaces prior link to sheet 2 (Y_EA10244-2, scribal reproaches). Historical context, not direct proof of the biblical Exodus.",
+      "accessedAt": "2026-12-06",
       "topics": [
         "egypt"
       ]
@@ -539,20 +539,20 @@
       "title": "Aramaic Marriage Document from Elephantine",
       "organization": "Brooklyn Museum",
       "year": null,
-      "url": "https://www.brooklynmuseum.org/objects/3488.",
+      "url": "https://www.brooklynmuseum.org/objects/3488",
       "tier": "official-collection",
       "status": "active",
       "verification": "verified",
-      "verifiedAt": "2026-07-24",
+      "verifiedAt": "2026-12-06",
       "maps": [
         "vozvrashchenie"
       ],
       "places": [],
-      "accessedAt": "2026-07-24",
+      "accessedAt": "2026-12-06",
       "topics": [
         "elephantine"
       ],
-      "note": "Official object identity verified by accession 47.218.89; the public route may reject automated clients."
+      "note": "Official object identity verified by accession 47.218.89 (Marriage Document of Ananiah and Tamut, 3 July 449 BCE; trailing period removed from URL)."
     },
     {
       "id": "creation-chronogenealogies",

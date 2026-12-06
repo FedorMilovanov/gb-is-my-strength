@@ -611,7 +611,13 @@
       "review": "editorial",
       "perspective": "yec",
       "evidenceUse": "interpretation",
-      "identifiers": {}
+      "identifiers": {
+        "author": "Matt McClellan",
+        "journal": "Answers Research Journal",
+        "volume": "5",
+        "pages": "141-150",
+        "originalYear": 2012
+      }
     },
     "arj-volume-5": {
       "canonicalUrl": "https://answersresearchjournal.org/volumes/v5/",
@@ -1044,8 +1050,8 @@
       }
     },
     "bm-papyrus-anastasi-v": {
-      "canonicalUrl": "https://www.britishmuseum.org/collection/object/Y_EA10244-2",
-      "accessedAt": "2026-07-24",
+      "canonicalUrl": "https://www.britishmuseum.org/collection/object/Y_EA10244-8",
+      "accessedAt": "2026-12-06",
       "publicationYear": null,
       "locatorType": "collection-page",
       "workType": "collection-record",
@@ -1054,12 +1060,15 @@
       "perspective": "general",
       "evidenceUse": "high",
       "identifiers": {
-        "museumObject": "Y_EA10244-2"
+        "museumObject": "Y_EA10244-8",
+        "sheet": "8",
+        "columns": "19.2-19.8 (continued on Y_EA10244-9, 20.1-20.6)",
+        "trismegistos": "381201"
       },
       "subjectDate": {
-        "label": "New Kingdom, conventional c. 1250 BCE",
-        "startYear": -1275,
-        "endYear": -1225,
+        "label": "Late 19th Dynasty, conventional c. 1200 BCE",
+        "startYear": -1250,
+        "endYear": -1190,
         "convention": "conventional-archaeological"
       }
     },
@@ -1084,8 +1093,8 @@
       }
     },
     "brooklyn-elephantine-marriage": {
-      "canonicalUrl": "https://www.brooklynmuseum.org/objects/3488.",
-      "accessedAt": "2026-07-24",
+      "canonicalUrl": "https://www.brooklynmuseum.org/objects/3488",
+      "accessedAt": "2026-12-06",
       "publicationYear": null,
       "locatorType": "collection-page",
       "workType": "collection-record",

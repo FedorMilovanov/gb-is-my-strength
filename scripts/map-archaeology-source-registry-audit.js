@@ -111,6 +111,13 @@ for (const [index, source] of sources.entries()) {
     if (reviewRecord?.evidenceUse === 'high') fail('source-needs-review-high', source.id);
   }
   if (!/^https:\/\//.test(source.url || '')) fail('source-url', `${source.id}: HTTPS URL required`);
+  if (/\s/.test(source.url || '') || /[.,;)\]]$/.test(source.url || '')) fail('source-url-hygiene', `${source.id}: malformed URL (${source.url})`);
+  try {
+    const parsedUrl = new URL(source.url || '');
+    if (parsedUrl.protocol !== 'https:' || !parsedUrl.hostname) fail('source-url-parse', `${source.id}: ${source.url}`);
+  } catch {
+    fail('source-url-parse', `${source.id}: invalid URL (${source.url})`);
+  }
   if (catalogUrls.has(source.url)) fail('source-url-duplicate', `${source.id} duplicates ${catalogUrls.get(source.url)}`);
   catalogUrls.set(source.url, source.id);
   if (!/^\d{4}-\d{2}-\d{2}$/.test(source.verifiedAt || '')) fail('source-verified-at', `${source.id}: invalid verifiedAt`);
@@ -177,6 +184,14 @@ for (const id of ['lloyd-brice-harran-1951', 'harran-plain-survey-2021']) {
   if (!(sourceById.has(id) && records[id]?.evidenceUse === 'high' && records[id]?.review === 'peer-reviewed')) fail('harran-publication-missing', id);
 }
 if (records['lloyd-brice-harran-1951']?.identifiers?.jstor !== '3642359') fail('harran-jstor', records['lloyd-brice-harran-1951']?.identifiers?.jstor);
+if (records['brooklyn-elephantine-marriage']?.canonicalUrl !== 'https://www.brooklynmuseum.org/objects/3488') fail('brooklyn-elephantine-url', records['brooklyn-elephantine-marriage']?.canonicalUrl);
+if (records['bm-papyrus-anastasi-v']?.canonicalUrl !== 'https://www.britishmuseum.org/collection/object/Y_EA10244-8' || records['bm-papyrus-anastasi-v']?.identifiers?.museumObject !== 'Y_EA10244-8') {
+  fail('anastasi-v-sheet', `${records['bm-papyrus-anastasi-v']?.canonicalUrl} (must reference sheet 8 cols. 19.2-19.8, not sheet 2 Y_EA10244-2)`);
+}
+const arjChronoIds = records['arj-abraham-chronology']?.identifiers;
+if (arjChronoIds?.author !== 'Matt McClellan' || arjChronoIds?.volume !== '5' || arjChronoIds?.pages !== '141-150') {
+  fail('arj-abraham-identifiers', JSON.stringify(arjChronoIds));
+}
 
 const claimIds = new Set();
 for (const [index, claim] of claims.entries()) {
