@@ -38,6 +38,9 @@ import {
   assertNoCrossTypePairs,
   findAncestorSpouseConflicts,
   assertNoAncestorSpouses,
+  findUnknownRelationKinds,
+  findInvalidRelationRoles,
+  RELATION_KINDS,
 } from './genealogy-build/lib/relation-type.mjs';
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
@@ -147,6 +150,36 @@ const legalDescent = [
 assert(findAncestorSpouseConflicts(legalDescent).length === 0,
   'legal-parent must not create a descent path for the spouse invariant');
 
+// --- 7. The kind vocabulary is closed ---------------------------------------
+// Every invariant above is stated as "for each relation of kind X", so a kind
+// that is not in the vocabulary is invisible to all of them. Proven by mutation
+// on the real #2450 head: relabelling one parent edge to `parrent` left both
+// pair and descent checks green, and only an incidental meta count drift
+// reacted. That is the blind spot this angle closes.
+assert(findUnknownRelationKinds(relations).length === 0,
+  `Unknown relation kind(s) published: ${findUnknownRelationKinds(relations).join(', ')}`);
+assert(findInvalidRelationRoles(relations).length === 0,
+  `Relation role(s) invalid for their kind: ${findInvalidRelationRoles(relations).join(', ')}`);
+
+// Positive control: an unknown kind must be reported, and must not be reported
+// as something else — the message has to name the kind, not a count.
+const unknownWitness = [...relations, { kind: 'parrent', from: 'a', to: 'b', role: 'mother' }];
+const unknownDetected = findUnknownRelationKinds(unknownWitness);
+assert(unknownDetected.length === 1 && unknownDetected[0].startsWith('parrent'),
+  `Unknown-kind check must name the offending kind, got ${JSON.stringify(unknownDetected)}`);
+
+// Negative control: the closed set is small on purpose. A plausible-looking new
+// kind must still be rejected, otherwise the check is decorative.
+assert(findUnknownRelationKinds([{ kind: 'sibling', from: 'a', to: 'b' }]).length === 1,
+  'A well-formed but unmodelled kind (sibling) must be rejected, not silently accepted');
+
+// Role check must accept the legitimate role-less spouse and reject a role that
+// belongs to a different kind.
+assert(findInvalidRelationRoles([{ kind: 'spouse', from: 'a', to: 'b', role: null }]).length === 0,
+  'Spouse relations legitimately carry no role');
+assert(findInvalidRelationRoles([{ kind: 'parent', from: 'a', to: 'b', role: 'legal-father' }]).length === 1,
+  'A parent relation may not carry the legal-father role');
+
 const parentCount = relations.filter(relation => relation.kind === 'parent').length;
 const spouseCount = relations.filter(relation => relation.kind === 'spouse').length;
 
@@ -158,6 +191,10 @@ console.log(JSON.stringify({
   crossTypeConflicts: conflicts.length,
   negativeWitnessRejected: guardRejected,
   negativeWitnessConflict: detected[0],
+  relationKinds: RELATION_KINDS,
+  unknownRelationKinds: 0,
+  unknownKindNamedInMessage: true,
+  unmodelledKindRejected: true,
   ancestorSpouseConflicts: 0,
   ancestorSpouseDepth2Rejected: true,
   siblingSpousesAllowed: true,

@@ -1,5 +1,9 @@
 import { buildTextualAssertions } from './textual-assertions.mjs';
-import { assertNoCrossTypePairs, assertNoAncestorSpouses } from './relation-type.mjs';
+import {
+  assertNoCrossTypePairs,
+  assertNoAncestorSpouses,
+  assertKnownRelationVocabulary,
+} from './relation-type.mjs';
 
 /**
  * Build a closed, publication-safe projection from the curated v1 genealogy
@@ -310,6 +314,11 @@ export function buildPublishableProjection({
   // Cross-type invariant: a person is never both a parent and a spouse of the
   // same person. Kind-keyed relation ids and per-person parity checks cannot see
   // this class, so it must be asserted on the pair space directly.
+  // Vocabulary invariant comes first: every check below is "for each relation of
+  // kind X", so an unrecognised kind is invisible to all of them. Fail on the
+  // typo itself rather than on a downstream count drift.
+  assertKnownRelationVocabulary([...relations.values()]);
+
   assertNoCrossTypePairs([...relations.values()]);
 
   // Descent invariant: a spouse is never a descendant of their partner at any

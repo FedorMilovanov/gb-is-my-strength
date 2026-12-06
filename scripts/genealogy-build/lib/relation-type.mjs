@@ -132,3 +132,67 @@ export function assertNoAncestorSpouses(relations) {
   }
   return { spousePairsChecked: relations.filter(r => r.kind === 'spouse').length };
 }
+
+/**
+ * The set of relation kinds this repository publishes. Any other value is a
+ * typo or an unmodelled relation, and must fail loudly rather than be silently
+ * ignored by every invariant below.
+ *
+ * Measured on the real #2450 head: relabelling one `parent` edge to `parrent`
+ * left `findCrossTypePairConflicts`, `findAncestorSpouseConflicts` and the
+ * generator all green — the pair simply stopped being a parent for every check.
+ * The only thing that reacted was a `meta` count mismatch in
+ * genealogy-v2-publishable-audit.mjs, which is incidental: it reports
+ * "parent relation count drift", not "unknown kind", and would not fire at all
+ * if the projection were regenerated after the typo.
+ */
+export const RELATION_KINDS = Object.freeze(['parent', 'spouse', 'legal-parent']);
+
+/** Roles permitted per kind; `null` is the legitimate "no role" for spouse. */
+const ROLES_BY_KIND = Object.freeze({
+  parent: new Set(['father', 'mother']),
+  spouse: new Set([null, undefined]),
+  'legal-parent': new Set(['legal-father']),
+});
+
+export function findUnknownRelationKinds(relations) {
+  if (!Array.isArray(relations)) {
+    throw new Error('findUnknownRelationKinds requires a relations array');
+  }
+  const allowed = new Set(RELATION_KINDS);
+  const unknown = relations
+    .filter(relation => !relation || !allowed.has(relation.kind))
+    .map(relation => `${String(relation?.kind)}:${relation?.from}->${relation?.to}`);
+  return [...new Set(unknown)].sort();
+}
+
+export function findInvalidRelationRoles(relations) {
+  if (!Array.isArray(relations)) {
+    throw new Error('findInvalidRelationRoles requires a relations array');
+  }
+  const invalid = [];
+  for (const relation of relations) {
+    if (!relation || !RELATION_KINDS.includes(relation.kind)) continue;
+    const roles = ROLES_BY_KIND[relation.kind];
+    if (!roles.has(relation.role)) {
+      invalid.push(`${relation.kind}/${String(relation.role)}:${relation.from}->${relation.to}`);
+    }
+  }
+  return [...new Set(invalid)].sort();
+}
+
+/** Fail-closed variant used by the projection generator. */
+export function assertKnownRelationVocabulary(relations) {
+  if (!Array.isArray(relations)) {
+    throw new Error('assertKnownRelationVocabulary requires a relations array');
+  }
+  const unknown = findUnknownRelationKinds(relations);
+  if (unknown.length > 0) {
+    throw new Error(`Unknown relation kind (not in ${RELATION_KINDS.join('|')}): ${unknown.join(', ')}`);
+  }
+  const badRoles = findInvalidRelationRoles(relations);
+  if (badRoles.length > 0) {
+    throw new Error(`Invalid relation role for its kind: ${badRoles.join(', ')}`);
+  }
+  return { relationKinds: RELATION_KINDS.length, checkedRelations: relations.length };
+}
