@@ -1,0 +1,171 @@
+#!/usr/bin/env node
+'use strict';
+// A03 independent verification of the transactional export patch (W244 acceptance).
+// Each scenario runs on its own disposable copy of the patched snapshot:
+//   1. success: a stale trio is replaced by a coherent staged trio, no staging/backup leftovers;
+//   2. injected preview failure: the previously published trio stays byte-for-byte intact;
+//   3. injected hires failure: same preservation;
+//   4. injected promotion failure: backups are rolled back byte-for-byte.
+// Failure injection edits only the disposable copy, never the shipped patch.
+//
+// Usage:
+//   GB_PLAYWRIGHT_CHROMIUM=/path/to/chromium node A03-export-transaction-verify.cjs \
+//     <patched-snapshot> <evidence-dir>
+const fs = require('node:fs');
+const os = require('node:os');
+const path = require('node:path');
+const http = require('node:http');
+const crypto = require('node:crypto');
+const { spawn } = require('node:child_process');
+
+const [patchedArg, evidenceArg] = process.argv.slice(2);
+const executablePath = process.env.GB_PLAYWRIGHT_CHROMIUM;
+if (!patchedArg || !executablePath) {
+  console.error('Usage: GB_PLAYWRIGHT_CHROMIUM=/path/to/chromium node A03-export-transaction-verify.cjs <patched-snapshot> <evidence-dir>');
+  process.exit(2);
+}
+const SOURCE = path.resolve(patchedArg);
+const EVIDENCE = evidenceArg && path.resolve(evidenceArg);
+const FILES = ['ishod.svg', 'ishod-preview.png', 'ishod-hires.png'];
+const TEMP = fs.mkdtempSync(path.join(os.tmpdir(), 'a03-tx-'));
+const sha256 = file => crypto.createHash('sha256').update(fs.readFileSync(file)).digest('hex');
+const pngSize = file => {
+  const buf = fs.readFileSync(file);
+  if (buf.length < 24 || buf.toString('ascii', 1, 4) !== 'PNG') return null;
+  return { width: buf.readUInt32BE(16), height: buf.readUInt32BE(20) };
+};
+const trioHashes = dir => Object.fromEntries(FILES.map(name => {
+  const file = path.join(dir, name);
+  return [name, fs.existsSync(file) ? sha256(file) : null];
+}));
+const leftovers = dir => fs.readdirSync(dir).filter(name => /^\.(stage|bak)-/.test(name));
+
+const exec = (cwd, base) => new Promise((resolve, reject) => {
+  const child = spawn(process.execPath, ['scripts/atlas-export-sheet.js', 'ishod'], {
+    cwd, env: { ...process.env, AUDIT_BASE: base }, stdio: ['ignore', 'pipe', 'pipe']
+  });
+  let stdout = '', stderr = '';
+  child.stdout.on('data', d => { stdout += d; });
+  child.stderr.on('data', d => { stderr += d; });
+  child.on('error', reject);
+  child.on('close', (code, signal) => resolve({ code, signal, stdout, stderr }));
+});
+
+function freshCopy(name) {
+  const dir = path.join(TEMP, name);
+  fs.cpSync(SOURCE, dir, { recursive: true, filter: p => !['.git', 'node_modules'].includes(path.basename(p)) });
+  fs.rmSync(path.join(dir, 'images/atlas-export'), { recursive: true, force: true });
+  fs.mkdirSync(path.join(dir, 'images/atlas-export'), { recursive: true });
+  return dir;
+}
+
+function inject(dir, from, to) {
+  const file = path.join(dir, 'scripts/atlas-export-sheet.js');
+  const source = fs.readFileSync(file, 'utf8');
+  if (!source.includes(from)) throw new Error(`injection anchor missing: ${from.slice(0, 60)}`);
+  fs.writeFileSync(file, source.replace(from, to));
+}
+
+const mime = { '.css': 'text/css', '.woff': 'font/woff', '.woff2': 'font/woff2', '.ttf': 'font/ttf', '.svg': 'image/svg+xml' };
+let servedRoot = null;
+const server = http.createServer((req, res) => {
+  let pathname;
+  try { pathname = decodeURIComponent(new URL(req.url, 'http://localhost').pathname); }
+  catch { res.writeHead(400).end(); return; }
+  const file = path.resolve(servedRoot, '.' + pathname);
+  if (file !== servedRoot && !file.startsWith(servedRoot + path.sep)) { res.writeHead(403).end(); return; }
+  fs.readFile(file, (err, data) => {
+    if (err) { res.writeHead(404).end(); return; }
+    res.writeHead(200, { 'content-type': mime[path.extname(file)] || 'application/octet-stream' });
+    res.end(data);
+  });
+});
+
+async function main() {
+  await new Promise(resolve => server.listen(0, '127.0.0.1', resolve));
+  const base = `http://127.0.0.1:${server.address().port}`;
+  const report = { generatedAt: new Date().toISOString(), node: process.version, source: SOURCE, scenarios: [] };
+
+  // 1. Success replaces a stale trio and leaves no staging/backup files.
+  const okDir = freshCopy('success');
+  servedRoot = okDir;
+  const outDir = path.join(okDir, 'images/atlas-export');
+  const stale = {};
+  for (const name of FILES) {
+    const content = `stale-${name}`;
+    fs.writeFileSync(path.join(outDir, name), content);
+    stale[name] = crypto.createHash('sha256').update(content).digest('hex');
+  }
+  const okRun = await exec(okDir, base);
+  const okTrio = trioHashes(outDir);
+  const okPreview = pngSize(path.join(outDir, 'ishod-preview.png'));
+  const okHires = pngSize(path.join(outDir, 'ishod-hires.png'));
+  const okLeftovers = leftovers(outDir);
+  report.scenarios.push({
+    scenario: 'success-replaces-stale-trio',
+    exitCode: okRun.code,
+    staleReplaced: FILES.every(name => okTrio[name] && okTrio[name] !== stale[name]),
+    preview: okPreview,
+    hires: okHires,
+    leftovers: okLeftovers,
+    stderr: okRun.stderr.trim(),
+    pass: okRun.code === 0 && !okRun.signal &&
+      FILES.every(name => okTrio[name] && okTrio[name] !== stale[name]) &&
+      okPreview && okPreview.width === 1536 && okPreview.height === 960 &&
+      okHires && okHires.width === 6144 && okHires.height === 3840 &&
+      okLeftovers.length === 0
+  });
+
+  // 2-4. Injected failures after a good trio exists.
+  const injections = [
+    {
+      scenario: 'preview-failure',
+      anchor: '      await renderCanvas(pg, 1536, 960, previewPath);',
+      replacement: "      throw new Error('injected preview failure');"
+    },
+    {
+      scenario: 'hires-failure',
+      anchor: "      pgHi = await br.newPage({ viewport: { width: 6144, height: 3840 }, javaScriptEnabled: false });",
+      replacement: "      throw new Error('injected hires failure');"
+    },
+    {
+      scenario: 'promotion-failure',
+      anchor: "    for (const name of ARTIFACT_NAMES(slug)) {\n      fs.renameSync(path.join(stageDir, name), path.join(OUTDIR, name));",
+      replacement: "    throw new Error('injected promotion failure');\n    for (const name of ARTIFACT_NAMES(slug)) {\n      fs.renameSync(path.join(stageDir, name), path.join(OUTDIR, name));"
+    }
+  ];
+
+  for (const injection of injections) {
+    const dir = freshCopy(injection.scenario);
+    servedRoot = dir;
+    const dirOut = path.join(dir, 'images/atlas-export');
+    const seed = await exec(dir, base);
+    if (seed.code !== 0) throw new Error(`seed export failed for ${injection.scenario}: ${seed.stderr}`);
+    const before = trioHashes(dirOut);
+    inject(dir, injection.anchor, injection.replacement);
+    const run = await exec(dir, base);
+    const after = trioHashes(dirOut);
+    report.scenarios.push({
+      scenario: injection.scenario,
+      seeded: true,
+      exitCode: run.code,
+      stderr: run.stderr.trim(),
+      preservedByteForByte: FILES.every(name => before[name] && before[name] === after[name]),
+      leftovers: leftovers(dirOut),
+      pass: run.code !== 0 && !run.signal &&
+        FILES.every(name => before[name] && before[name] === after[name]) &&
+        leftovers(dirOut).length === 0
+    });
+  }
+
+  report.pass = report.scenarios.every(s => s.pass);
+  console.log(JSON.stringify({ scenarios: report.scenarios.map(s => ({ scenario: s.scenario, exit: s.exitCode, pass: s.pass })), pass: report.pass }, null, 1));
+  if (EVIDENCE) {
+    fs.mkdirSync(EVIDENCE, { recursive: true });
+    fs.writeFileSync(path.join(EVIDENCE, 'export-transaction-verification.json'), JSON.stringify(report, null, 2) + '\n');
+    console.log(`Evidence: ${path.join(EVIDENCE, 'export-transaction-verification.json')}`);
+  }
+  server.close();
+  if (!report.pass) process.exitCode = 1;
+}
+main().catch(e => { console.error(e); server.close(); process.exitCode = 2; });
