@@ -78,22 +78,29 @@ async function geometryCase(browser, base, route, width, contextSpec) {
       };
       const search = document.querySelector('#hCpBtnNav, #gbSearchBtn');
       const theme = document.getElementById('themeToggle');
+      const menu = document.getElementById('astroNavToggle');
       const searchBox = box(search);
       const themeBox = box(theme);
+      const menuBox = menu && getComputedStyle(menu).display !== 'none' ? box(menu) : null;
       const centerOwner = (element, rect) => {
         if (!element || !rect) return false;
         const hit = document.elementFromPoint(rect.left + rect.width / 2, rect.top + rect.height / 2);
         return hit === element || Boolean(hit?.closest(`#${element.id}`));
       };
+      const pairOverlap = (a, b) => (a && b
+        ? Math.max(0, Math.min(a.right, b.right) - Math.max(a.left, b.left))
+          * Math.max(0, Math.min(a.bottom, b.bottom) - Math.max(a.top, b.top))
+        : 0);
       const overlap = searchBox && themeBox
-        ? Math.max(0, Math.min(searchBox.right, themeBox.right) - Math.max(searchBox.left, themeBox.left))
-          * Math.max(0, Math.min(searchBox.bottom, themeBox.bottom) - Math.max(searchBox.top, themeBox.top))
+        ? pairOverlap(searchBox, themeBox) + pairOverlap(searchBox, menuBox) + pairOverlap(themeBox, menuBox)
         : Number.POSITIVE_INFINITY;
       return {
         searchBox,
         themeBox,
+        menuBox,
         searchHit: centerOwner(search, searchBox),
         themeHit: centerOwner(theme, themeBox),
+        menuHit: menuBox ? centerOwner(menu, menuBox) : null,
         overlap,
         rootOverflow: document.documentElement.scrollWidth - document.documentElement.clientWidth,
       };
@@ -102,9 +109,13 @@ async function geometryCase(browser, base, route, width, contextSpec) {
     const label = `${contextSpec.id}:${route}:${width}`;
     boxInsideViewport(metrics.searchBox, width, `${label}:search`);
     boxInsideViewport(metrics.themeBox, width, `${label}:theme`);
+    if (route !== '/') {
+      boxInsideViewport(metrics.menuBox, width, `${label}:menu`);
+      assert.equal(metrics.menuHit, true, `${label}: menu centre does not hit menu control`);
+    }
     assert.equal(metrics.searchHit, true, `${label}: search centre does not hit search control`);
     assert.equal(metrics.themeHit, true, `${label}: theme centre does not hit theme control`);
-    assert.equal(metrics.overlap, 0, `${label}: search/theme target overlap area ${metrics.overlap}`);
+    assert.equal(metrics.overlap, 0, `${label}: header control target overlap area ${metrics.overlap}`);
     assert.ok(metrics.rootOverflow <= 1, `${label}: root horizontal overflow ${metrics.rootOverflow}px`);
     assert.deepEqual(pageErrors, [], `${label}: page errors`);
 
@@ -154,7 +165,27 @@ async function interactionCase(browser, base, contextSpec) {
       await target.evaluate(() => document.documentElement.classList.remove('dark'));
     };
 
-    await collectFocusEvidence(page, `${contextSpec.id}:/izbrannoe/`, ['#hCpBtnNav', '#themeToggle']);
+    await collectFocusEvidence(page, `${contextSpec.id}:/izbrannoe/`, ['#hCpBtnNav', '#themeToggle', '#astroNavToggle']);
+
+    // Verify accessible mobile navigation drawer on <=900px: keyboard open,
+    // focus inside dialog, Escape close, and focus return to toggle.
+    await page.locator('#astroNavToggle').focus();
+    await page.keyboard.press('Enter');
+    await page.waitForFunction(() => {
+      const toggle = document.getElementById('astroNavToggle');
+      const drawer = document.getElementById('astroNavDrawer');
+      return toggle?.getAttribute('aria-expanded') === 'true'
+        && drawer && !drawer.hidden && !drawer.inert
+        && drawer.contains(document.activeElement);
+    }, null, { timeout: 5_000 });
+    await page.keyboard.press('Escape');
+    await page.waitForFunction(() => {
+      const toggle = document.getElementById('astroNavToggle');
+      const drawer = document.getElementById('astroNavDrawer');
+      return toggle?.getAttribute('aria-expanded') === 'false'
+        && drawer?.hidden === true && drawer?.inert === true
+        && document.activeElement === toggle;
+    }, null, { timeout: 5_000 });
 
     // Home renders its own control cluster (HomePageChrome.astro). The theme
     // toggle focus indicator was reported missing site-wide, so the same
