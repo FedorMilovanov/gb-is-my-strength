@@ -1,9 +1,9 @@
 # Git Worktree Policy
 
-**Policy version:** 1.4  
+**Policy version:** 1.4
 **Status:** current  
 **Effective since:** `da72713c550c83591ff7c4630b0cead65a8930e0` (2026-07-28; initial Worktree/Lifecycle v4 merge)  
-**Last policy revision:** 2026-12-06 — autonomous execution, publication and escalation rules  
+**Last policy revision:** 2026-12-06 — autonomous execution, publication and escalation rules
 **Scope:** local execution by humans and agents, diagnostics, experiments and product work.
 
 ## 1. Principle
