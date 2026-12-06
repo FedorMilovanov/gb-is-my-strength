@@ -50,16 +50,51 @@ const FIXTURES = [
   { name: 'bitter-malformed', d: 'M1Z', expect: 'reject', feature: 'PH-CAND-BITTER' }
 ];
 
+const ROUTE_FIXTURES = [
+  { name: 'route-authored-stage', mode: 'old', expect: 'accept', original: 'accept' },
+  { name: 'route-kanon-stage', mode: 'kanon', expect: 'accept', original: 'reject' },
+  { name: 'route-missing-stop', mode: 'missing-stop', expect: 'reject' },
+  { name: 'route-last-stop', mode: 'last-stop', expect: 'reject' },
+  { name: 'route-nonfinite-stop', mode: 'nonfinite', expect: 'reject' },
+  { name: 'route-nonmonotonic-stage', mode: 'nonmonotonic', expect: 'reject' },
+  { name: 'route-order-swapped', mode: 'order', expect: 'reject' },
+  { name: 'route-duplicate-stop', mode: 'duplicate', expect: 'reject' }
+];
+
 const probeSource = `
 'use strict';
 const fs = require('node:fs');
 const path = require('node:path');
-const [snapshot, fixture, featureId] = process.argv.slice(2);
+const [snapshot, fixture, featureId, routeMode] = process.argv.slice(2);
 const root = path.resolve(snapshot);
 const { resolveEffectiveRoute } = require(path.join(root, 'scripts/lib/atlas-effective-route.js'));
-const raw = JSON.parse(fs.readFileSync(path.join(root, 'karty/ishod/route.json'), 'utf8'));
+let raw = JSON.parse(fs.readFileSync(path.join(root, 'karty/ishod/route.json'), 'utf8'));
 const authority = JSON.parse(fs.readFileSync(path.join(root, 'karty/ishod/pihahiroth-authority.json'), 'utf8'));
 if (fixture !== 'actual') authority.corridors.find(c => c.featureId === (featureId || 'PH-CAND-NORTH')).d = fixture;
+const etham = () => raw.places.find((p) => p.id === 'etham');
+switch (routeMode) {
+  case undefined:
+  case '':
+  case 'old': break;
+  case 'kanon': etham().stage = 0; break;
+  case 'missing-stop': raw.places = raw.places.filter((p) => p.id !== 'etham'); break;
+  case 'last-stop':
+    for (const p of raw.places) {
+      if (['marah', 'elim', 'rephidim', 'sinai', 'kadesh_barnea', 'aaron_mount', 'plains_moab'].includes(p.id)) p.stage = null;
+    }
+    break;
+  case 'nonfinite': etham().x = null; break;
+  case 'nonmonotonic': raw.places.find((p) => p.id === 'marah').stage = 0; break;
+  case 'order': {
+    const i = raw.places.findIndex((p) => p.id === 'pihahiroth');
+    const [item] = raw.places.splice(i, 1);
+    const j = raw.places.findIndex((p) => p.id === 'etham');
+    raw.places.splice(j + 1, 0, item);
+    break;
+  }
+  case 'duplicate': raw.places.push({ ...etham() }); break;
+  default: throw new Error('unknown route fixture ' + routeMode);
+}
 try {
   const { uncertainty } = resolveEffectiveRoute('ishod', raw, authority);
   console.log(JSON.stringify({ accepted: true, corridors: uncertainty.corridors.length }));
@@ -139,6 +174,62 @@ async function main() {
         : row.patched.accepted === false && row.patched.error.includes(`invalid governed corridor: ${f.feature || CORRIDOR}`);
       report.resolver.push(row);
     }
+
+    // 2b. Route-gap boundary: the corrected KANON stage must keep the gap, the authored
+    // route must stay accepted, and malformed boundaries must still fail closed.
+    const routeJson = path.join(PATCHED, 'karty/ishod/route.json');
+    const authoredRoute = fs.readFileSync(routeJson, 'utf8');
+    report.routeGap = [];
+    for (const f of ROUTE_FIXTURES) {
+      const row = { fixture: f.name, mode: f.mode, expected: f.expect };
+      for (const [label, snapshot] of [['original', ORIGINAL], ['patched', PATCHED]]) {
+        const run = spawnSync(process.execPath, [probeFile, snapshot, 'actual', CORRIDOR, f.mode], { encoding: 'utf8' });
+        if (run.status !== 0) throw new Error(`route probe failed for ${f.name}/${label}: ${run.stderr}`);
+        row[label] = JSON.parse(run.stdout.trim());
+      }
+      // The unpatched resolver is expected to accept the authored stage and to reject
+      // the corrected KANON stage; the patched one must accept both.
+      const originalMatches = f.original === 'accept'
+        ? row.original.accepted === true
+        : f.original === 'reject' ? row.original.accepted === false : true;
+      row.pass = f.expect === 'accept'
+        ? row.patched.accepted === true && row.patched.corridors === 3 && originalMatches
+        : row.patched.accepted === false && row.patched.error.includes('route gap boundary is no longer valid') && originalMatches;
+      report.routeGap.push(row);
+    }
+
+    // 2c. Composition export: both the authored route and the corrected KANON stage must
+    // produce the governed sheet — three corridors, two route subpaths, no retired point.
+    report.routeComposition = [];
+    for (const mode of ['old', 'kanon']) {
+      const route = JSON.parse(authoredRoute);
+      if (mode === 'kanon') route.places.find((p) => p.id === 'etham').stage = 0;
+      fs.writeFileSync(routeJson, JSON.stringify(route, null, 2) + '\n');
+      fs.rmSync(OUTDIR, { recursive: true, force: true });
+      fs.mkdirSync(OUTDIR, { recursive: true });
+      const run = await exec(process.execPath, ['scripts/atlas-export-sheet.js', 'ishod'], {
+        cwd: PATCHED, env: { ...process.env, AUDIT_BASE: base }, stdio: ['ignore', 'pipe', 'pipe']
+      });
+      const svgFile = path.join(OUTDIR, 'ishod.svg');
+      const svg = fs.existsSync(svgFile) ? fs.readFileSync(svgFile, 'utf8') : '';
+      const routePath = (svg.match(/<path d="([^"]+)" class="route-under"/) || [])[1] || '';
+      const corridors = (svg.match(/data-uncertainty-corridor="/g) || []).length;
+      const routeSubpaths = (routePath.match(/M/g) || []).length;
+      const retiredPointNodes = (svg.match(/<g class="pl ([^"]*)" data-pid="pihahiroth"/g) || [])
+        .filter((m) => !m.includes('uncertainty-corridor')).length;
+      const png = ['ishod-preview.png', 'ishod-hires.png'].map((name) => {
+        const file = path.join(OUTDIR, name);
+        if (!fs.existsSync(file)) return null;
+        const buf = fs.readFileSync(file);
+        return [buf.readUInt32BE(16), buf.readUInt32BE(20)];
+      });
+      const row = { mode, exitCode: run.code, stderr: run.stderr.trim(), corridors, routeSubpaths, retiredPointNodes, png };
+      row.pass = run.code === 0 && corridors === 3 && routeSubpaths === 2 && retiredPointNodes === 0 &&
+        png[0] && png[0][0] === 1536 && png[0][1] === 960 &&
+        png[1] && png[1][0] === 6144 && png[1][1] === 3840;
+      report.routeComposition.push(row);
+    }
+    fs.writeFileSync(routeJson, authoredRoute);
 
     // 2. Exporter runs against the patched snapshot, fresh outputs each time.
     const exportFixtures = FIXTURES.filter(f => ['actual-authority', 'zero-contour', 'malformed', 'valid-prefix-malformed-suffix', 'collinear-zero-area', 'opposite-winding'].includes(f.name));
@@ -245,7 +336,9 @@ async function main() {
       exporterPositiveControl: report.exporter.find(r => r.fixture === 'actual-authority')?.pass === true,
       exporterNegativesFailClosed: report.exporter.filter(r => r.fixture !== 'actual-authority').every(r => r.pass),
       validSvgUnchangedByPatch: report.validSvgMatchesOriginalBytes,
-      previousTrioPreservedOnRejection: report.preservation.exitCode !== 0 && report.preservation.trioPreservedByteForByte
+      previousTrioPreservedOnRejection: report.preservation.exitCode !== 0 && report.preservation.trioPreservedByteForByte,
+      routeGapBoundary: report.routeGap.every(r => r.pass),
+      routeCompositionExports: report.routeComposition.every(r => r.pass)
     };
     report.pass = Object.values(report.checks).every(Boolean);
     console.log(JSON.stringify({ checks: report.checks, pass: report.pass }, null, 1));

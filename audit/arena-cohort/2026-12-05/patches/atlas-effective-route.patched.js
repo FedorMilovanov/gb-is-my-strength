@@ -133,10 +133,29 @@ function resolveEffectiveRoute(slug, raw, authority = null) {
     bible_extra: '<p class="bib-note"><b>Граница карты:</b> событие перехода исповедуется как реальное Божье избавление; точная современная координата в этой публикации не утверждается.</p>'
   };
   route.places = route.places.map(p => p.id === place.id ? place : p);
+  // The gap used to be pinned to `stop.stage === historical.stage`, which encoded the
+  // pre-KANON reading of the Ishod stages and throws as soon as that reading is
+  // corrected (etham 0, pihahiroth 1). The authored boundary is the stop identity
+  // plus its place in the authored order: the place carrying the uncertainty sits
+  // immediately in front of the last rendered stop, that stop is renderable with
+  // finite coordinates, and renderable stops exist on both sides of the gap. Stages
+  // only have to stay non-decreasing, so the corrected stage is accepted while the
+  // gap, the two route subpaths and the non-interpolated crossing are unchanged.
+  const isRenderableStop = (p) => typeof p.stage === 'number' && Number.isInteger(p.stage) &&
+    p.type !== 'region' && p.type !== 'cand' && p.type !== 'lot' && !p.noRoute && !p.asRegion;
+  const stops = route.places.filter(isRenderableStop);
   const stop = route.places.find(p => p.id === contract.breakAfter);
-  requireValue(stop && Number.isInteger(stop.stage) && stop.stage === historical.stage &&
+  const stopAt = stops.findIndex(p => p.id === contract.breakAfter);
+  const stopAtPlaces = route.places.findIndex(p => p.id === contract.breakAfter);
+  const placeAt = route.places.findIndex(p => p.id === contract.placeId);
+  requireValue(stop &&
+    route.places.filter(p => p.id === contract.breakAfter).length === 1 &&
+    route.places.filter(p => p.id === contract.placeId).length === 1 &&
+    stopAt > 0 && stopAt < stops.length - 1 &&
     Number.isFinite(stop.x) && Number.isFinite(stop.y) &&
-    route.places.some(p => Number.isInteger(p.stage) && p.stage > stop.stage),
+    Number.isInteger(stops[stopAt - 1].stage) && Number.isInteger(stops[stopAt + 1].stage) &&
+    stops.every((p, i) => i === 0 || p.stage >= stops[i - 1].stage) &&
+    placeAt >= 0 && placeAt === stopAtPlaces - 1,
     'route gap boundary is no longer valid');
   route.verified_waypoints = (route.verified_waypoints || []).filter(w => !contract.omitWaypoints.includes(w.id));
   delete route.signature;
