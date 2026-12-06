@@ -27,7 +27,15 @@ body[data-journal-surface] > a.skip-link { color: var(--color-canvas); }
 .journal-edition .je-article-meta { grid-area: meta; display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 13px 28px; padding-top: 21px; border-top: 1px solid var(--je-rule); color: var(--je-muted); font: 400 13px/1.55 var(--je-ui); }
 .journal-edition .je-article-byline { margin: 0; }
 .journal-edition .je-article-byline span { margin-right: 4px; }
-.journal-edition .je-article-byline a { font-weight: 600; text-decoration-color: var(--je-soft-gold); }
+.journal-edition .je-article-byline a {
+  display: inline-flex;
+  align-items: center;
+  min-height: 28px;
+  padding-block: 4px;
+  margin-block: -4px;
+  font-weight: 600;
+  text-decoration-color: var(--je-soft-gold);
+}
 .journal-edition .je-article-dates { display: flex; flex-wrap: wrap; gap: 5px 20px; }
 .journal-edition .je-article-dates > span:last-child { color: var(--je-gold); }
 .journal-edition .je-article-cover { grid-area: cover; margin: 0; align-self: center; min-width: 0; }
@@ -163,7 +171,14 @@ body[data-journal-surface] > a.skip-link { color: var(--color-canvas); }
 .journal-edition .je-reading-exit a { display: inline-flex; align-items: center; min-height: 44px; color: var(--je-muted); }
 .journal-edition .dossier-footer { margin: 48px 0 0; padding: 25px 0 0; border-top: 2px solid var(--je-gold); background: none; border-radius: 0; box-shadow: none; color: var(--je-muted); font: 14px/1.7 var(--je-ui); }
 .journal-edition .dossier-footer p { margin: 6px 0; }
-.journal-edition .dossier-footer a { color: var(--je-gold); }
+.journal-edition .dossier-footer a {
+  display: inline-flex;
+  align-items: center;
+  min-height: 28px;
+  padding-block: 4px;
+  margin-block: -4px;
+  color: var(--je-gold);
+}
 .journal-edition .je-next-story { margin: 36px 0 0; padding: 25px 0; border-block: 1px solid var(--je-gold); }
 .journal-edition .je-next-story > p { margin: 0 0 8px; color: var(--je-gold); font: 11px/1.5 var(--je-ui); letter-spacing: .12em; text-transform: uppercase; }
 .journal-edition .je-next-story a { font: 600 27px/1.35 var(--je-serif); text-decoration-color: var(--je-soft-gold); }
