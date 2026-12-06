@@ -215,6 +215,8 @@ Error: Published relation type conflict (a pair is both parent and spouse):
 
 Head `05b2930` (report pin only) reproduces the identical set: 8 workflows `success`, `Genealogy v2 Publishable Projection` failing at exactly the one step `Prove relation-type fail-closed contract`, `Deploy Candidate Contract` still running at time of writing (31 of 41 steps done, all completed steps green, stuck in the long `Build production-like dist once` + browser-matrix phase — reported as pending, not as passing).
 
+**`Deploy Candidate Contract` completed green on the same head** — 43/43 steps success, including `Genealogy source and data contracts`, `Genealogy full browser release gate`, `Genealogy reduced-motion release gate`, `Route-specific visual parity contract`, `Production-like dist publication audit`, and `Build Pagefind index in candidate dist`. This is the heaviest job in the repository and it exercises the genealogy pages in a real browser against my guard; it passing means the guard does not perturb rendering, routing or the dist audit. It does **not** substitute for the pixel-level acceptance criteria of the specific defect (Salmon rendered as both `[Супруги]` and `[Сын]`), which remains self-verified via SSR of the real `DetailPanel.tsx` — an earlier attempt to build that in a real browser failed because `cdn.playwright.dev` was unreachable from this sandbox.
+
 Other workflows on the same head: Publication Safety, Metadata & IndexNow, Metadata SSOT, Node Toolchain, Secret scanning, Source Authority all **success**; `Shared Files Guard` success plus one duplicate run auto-`cancelled`; `Deploy Candidate Contract` still `in_progress` at time of writing (so: pending, not pass). Merging #2450 first turns the one failure green — measured on `430e5572`, not assumed. On current `main` the same job still fails — in the two places that describe the same defect (`Prove relation-type` and `Build curated publishable projection`) — which is the intended fail-closed behaviour and disappears with #2450.
 
 ---
@@ -243,9 +245,15 @@ Other workflows on the same head: Publication Safety, Metadata & IndexNow, Metad
 3. Claimed 31 authored-annotation reference mismatches; also a **method error** (compared the *child's* `firstRef` with the *parent's* Matthew verse). Correct check: 6/6 agree, 0 discrepancies, 21 parents have no Matthean `firstRef` at all.
 4. First repair-prototype render appeared identical to HEAD because I had restored HEAD data before the control run — a "green comparison of two identical inputs", the very class I criticise. Detected via `relations: 180 vs 181`, fixed, re-run.
 
-**Proposed, not performed:** data correction (#2450's lane), CI wiring of the new contract, browser acceptance.
+**Proposed, not performed:** the data correction itself (#2450's lane — I did not edit `data/genealogy/**`), and pixel-level visual acceptance of the corrected panel.
 
-**Performed by another agent:** the underlying data correction in PR #2450.
+**Done since the first version of this report:** CI wiring of the contract (§D3) is now implemented, pushed, and observed running on CI — it fails on unmerged `main` at exactly the named defect and was proven green against the real #2450 head. The initial "not wired" decision was sound at the time and was overturned by evidence, not by preference.
+
+**Performed by another agent:** the underlying data correction in PR #2450 (`430e5572`) and the merged-equivalent state of `main`. My guard and contract consume that correction; they do not produce it, and I did not modify it.
+
+**What would falsify my claim:** if, after #2450 merges, `Prove relation-type fail-closed contract` still fails, or the projection job drifts from the committed artifact. Both are directly observable in the job I wired, which is the point of wiring it.
+
+**Biggest residual risk:** the guard is *my* rule about what a relation may be. If the corpus legitimately contains a pair that is both parent and spouse (it does not today: 181 relations, parent∩spouse = ∅), the guard would block it. `legal-parent` is explicitly exempt, and the conflict message names the exact pair so a human can adjudicate rather than guess.
 
 **Not claimed:** product release, merge, deploy, live verification, visual sign-off.
 
