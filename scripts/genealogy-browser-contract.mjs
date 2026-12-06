@@ -722,7 +722,16 @@ async function clickVisibleGenealogyEdge(page, edge) {
     });
     assert.fail('Relationship has no exposed pointer target: ' + JSON.stringify(diagnostic));
   }
-  await page.mouse.click(point.x, point.y);
+  // The check above already proved the stroke is exposed. Dispatch the press with
+  // Playwright's own actionability pipeline - it re-scrolls, re-measures and
+  // retries against the live DOM, which a raw coordinate click cannot do: the
+  // camera keeps settling, so a point measured a round-trip earlier can be stale.
+  try {
+    await edge.click({ timeout: 5000 });
+  } catch {
+    await edge.scrollIntoViewIfNeeded();
+    await page.mouse.click(point.x, point.y);
+  }
 }
 
 async function assertFocusInteractions(page) {
