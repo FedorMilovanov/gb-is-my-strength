@@ -30,14 +30,28 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { auditPiles } from './atlas-marker-pile-audit.mjs';
-import { auditGeometry } from './atlas-label-audit.js';
+import { auditGeometry, MARKER_R } from './atlas-label-audit.js';
 
 const ROOT = path.dirname(fileURLToPath(new URL('.', import.meta.url)));
 const engine = fs.readFileSync(path.join(ROOT, 'karty', '_engine', 'map-engine.js'), 'utf8');
+// MARKER_R импортируется из atlas-label-audit.js — единственного места, где эта
+// константа живёт. Хардкод «8» здесь разошёлся бы с аудитом при первой же правке.
 
 // 1. Движок умеет кучу и cycle-tap.
-assert.ok(/function resolveTapTarget/.test(engine), 'движок обязан иметь resolveTapTarget');
-assert.ok(/MARKER_TAP_RADIUS/.test(engine), 'движок обязан иметь MARKER_TAP_RADIUS');
+// Проверяем СТРУКТУРУ, а не номера строк: два активных PR (#2454, #2458) правят
+// map-engine.js и сдвигают всё на сотни строк. Контракт, привязанный к :2279,
+// после их мёржа дал бы ложное падение и был бы отключён — это хуже, чем его нет.
+const pileFnLine = engine.split('\n').findIndex((l) => /function resolveTapTarget/.test(l)) + 1;
+assert.ok(pileFnLine > 0, 'движок обязан иметь resolveTapTarget');
+const decl = /const\s+MARKER_TAP_RADIUS\s*=\s*(\d+)/.exec(engine);
+assert.ok(decl, 'движок обязан объявлять MARKER_TAP_RADIUS числом');
+const PILE_R = Number(decl[1]);
+// Куча собирается этим же радиусом — иначе классификация и рантайм живут в разных мирах.
+assert.ok(new RegExp(`d<=MARKER_TAP_RADIUS`).test(engine),
+  'сравнение d<=MARKER_TAP_RADIUS обязано существовать');
+// Радиус кучи не может быть меньше 2*MARKER_R, иначе места «в куче» физически
+// не перекрываются и понятие кучи теряет смысл.
+assert.ok(PILE_R >= 2 * MARKER_R, `MARKER_TAP_RADIUS=${PILE_R} обязан быть >= 2*MARKER_R=${2 * MARKER_R}`);
 assert.ok(/pileTapState/.test(engine), 'движок обязан иметь pileTapState для cycle-tap');
 assert.ok(/\(pileTapState\.index\+1\)%grouped\.length/.test(engine),
   'cycle-tap обязан переключать индекс по кругу — иначе второе место в куче недостижимо');
@@ -90,4 +104,4 @@ assert.deepEqual(unintentionalReal, [],
 
 console.log('✅ ATLAS MARKER PILE CONTRACT: PASS');
 console.log(`   пар проверено: ${pilePairs}; все INTENTIONAL (подписи разведены anchor+leader)`);
-console.log('   движок: resolveTapTarget + pileTapState cycle-tap подтверждены');
+console.log(`   движок: resolveTapTarget:${pileFnLine} + pileTapState cycle-tap, MARKER_TAP_RADIUS=${PILE_R}`);
