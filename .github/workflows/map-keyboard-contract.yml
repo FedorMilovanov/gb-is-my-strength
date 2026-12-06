@@ -9,6 +9,7 @@ on:
       - src/components/karty/ishod/IshodMap.astro
       - scripts/map-capabilities-contract-test.js
       - scripts/map-engine-version-sync-contract.mjs
+      - scripts/workflow-matrix-integrity-contract.mjs
       - scripts/map-archaeology-projection-contract-test.mjs
       - scripts/map-layers-theme-regression-test.js
       - scripts/map-authored-paths-browser-test.js
@@ -29,6 +30,7 @@ on:
       - src/components/karty/ishod/IshodMap.astro
       - scripts/map-capabilities-contract-test.js
       - scripts/map-engine-version-sync-contract.mjs
+      - scripts/workflow-matrix-integrity-contract.mjs
       - scripts/map-archaeology-projection-contract-test.mjs
       - scripts/map-layers-theme-regression-test.js
       - scripts/map-authored-paths-browser-test.js
@@ -59,6 +61,8 @@ jobs:
         run: node scripts/map-capabilities-contract-test.js
       - name: Verify MapEngine version synchronization
         run: node scripts/map-engine-version-sync-contract.mjs
+      - name: Verify workflow matrix integrity
+        run: node scripts/workflow-matrix-integrity-contract.mjs
       - name: Verify source keyboard policy
         run: node scripts/map-keyboard-contract-test.js
       - name: Verify viewport and authored-path sources
