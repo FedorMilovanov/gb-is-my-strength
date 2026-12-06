@@ -9,6 +9,7 @@ const edgeKinds = compiled.edgeKinds;
 ---
 
 <div class="atlas-app" id="atlasApp" data-view="graph" data-zoom-level="overview" data-relation-engine={compiled.engineVersion}>
+  <a class="atlas-skip-link" href="#atlasMain">Перейти к атласу</a>
   <header class="atlas-topbar">
     <div class="atlas-brand">
       <a href="/" class="atlas-back" aria-label="Вернуться на главную">
@@ -85,7 +86,7 @@ const edgeKinds = compiled.edgeKinds;
       </div>
     </aside>
 
-    <main class="atlas-main">
+    <main class="atlas-main" id="atlasMain" tabindex="-1">
       <section class="atlas-graph-view" id="atlasGraphView" aria-label="Интерактивная карта материалов">
         <svg id="atlasCanvas" viewBox="0 0 1600 1000" role="application" tabindex="0" aria-label="Интерактивный Атлас исследований. Используйте колесо или кнопки масштаба, чтобы приблизить карту.">
           <defs>
