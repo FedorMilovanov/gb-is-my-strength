@@ -1,5 +1,7 @@
 # A08 — KANON — Research/editorial verification: FAQ parity, TMS attribution, reading-time and source consistency
 
+> **Campaign continuation (2026-12-05):** SUPER MAX «MASSIVE MAPS & GENEALOGY» — подтверждённые исправления 5 свободных карт, Unicode/editorial контракт `scripts/lib/map-copy-integrity.js`, опровергнутые гипотезы (RUSSYN JOS 6, Лк 3) и проверенные handoff-патчи владельцам #2445 / #2454: см. **[A08-KANON-MAPS-GENEALOGY.md](./A08-KANON-MAPS-GENEALOGY.md)**.
+
 ## A. Identity and ownership
 
 - **Agent slot:** `A08`.

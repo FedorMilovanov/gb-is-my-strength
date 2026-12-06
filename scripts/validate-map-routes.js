@@ -8,6 +8,7 @@
 const fs = require('fs');
 const path = require('path');
 const { getKartyHubInventory, isAtlasSheetDraft } = require('../src/lib/karty-hub-inventory.cjs');
+const { checkRouteFiles } = require('./lib/map-copy-integrity.js');
 
 const ROOT = path.join(__dirname, '..');
 const ROUTES_ROOT = path.join(ROOT, 'karty');
@@ -449,6 +450,13 @@ const PROTECTED_MAP_NAME_FIXTURES = [
   { wrong: 'Аварон', right: 'Аарон', why: 'canonical Synodal Russian for Aaron' },
   { wrong: 'Чекy', right: 'Чеку', why: 'Russian toponym must not end in Latin y' },
   { wrong: '<em>hе</em>', right: '<em>he</em>', why: 'Hebrew-letter transliteration must not mix Latin h and Cyrillic e' },
+  { wrong: 'Кенyon', right: 'Кеньон', why: 'Kathleen Kenyon surname must be fully Cyrillic' },
+  { wrong: 'Элияhу', right: 'Элиягу', why: 'Hebrew אֵלִיָּהוּ transliteration uses Cyrillic г, not Latin h' },
+  { wrong: 'Газa', right: 'Газа', why: 'Russian toponym Gaza must end in Cyrillic а, not Latin a' },
+  { wrong: 'слоновья кость', right: 'слоновая кость', why: 'standard Russian spelling for ivory' },
+  { wrong: 'во рву рвом', right: 'рвом', why: 'garbled moat wording in Jezreel variants' },
+  { wrong: '3ЦАРСТВ 4:26', right: '3ЦАРСТВ 10:26', why: '1,400 chariots + 12,000 horsemen quote is 3 Kingdoms 10:26; 4:26 speaks of 40,000 stalls' },
+  { wrong: 'Авенир убил Асуила', right: 'стычка отрядов Иоава и Авенира (2Цар 2:12–17)', why: 'Asahel fell later in pursuit (2 Sam 2:18–24), not at Gibeon pool; Synodal form is Асаил' },
 ];
 function collectMapCopyFiles(dir, exts, out = []) {
   for (const entry of fs.readdirSync(dir, { withFileTypes: true })) {
@@ -493,6 +501,15 @@ function checkProtectedMapNames() {
   if (!hits) ok(`protected map name fixture clean (${PROTECTED_MAP_NAME_FIXTURES.length} pair(s), ${copyFiles.length} live map copy file(s))`);
 }
 
+function checkMapCopyIntegrity(files) {
+  const result = checkRouteFiles(files);
+  for (const warning of result.warnings) console.log(`⚠️ map copy debt ratchet: ${warning}`);
+  for (const error of result.errors) bad(`map copy integrity: ${error}`);
+  if (result.ok) {
+    ok(`map copy integrity clean/ratchet-bounded (${result.files} route file(s), ${result.totalFindings} budgeted legacy hit(s))`);
+  }
+}
+
 function main() {
   if (!fs.existsSync(schemaPath)) bad('karty/_shared/route.schema.json missing');
   else ok('route schema present');
@@ -505,6 +522,7 @@ function main() {
   if (!files.length) bad('No karty/*/route.json files found');
   files.sort().forEach(validateRoute);
   checkProtectedMapNames();
+  checkMapCopyIntegrity(files);
   const hubRouteFiles = files.filter(f => {
     try {
       return !isAtlasSheetDraft(JSON.parse(fs.readFileSync(f, 'utf8')));

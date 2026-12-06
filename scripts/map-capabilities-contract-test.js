@@ -145,3 +145,7 @@ for (const witness of [
 }
 
 console.log('MAP CAPABILITIES CONTRACT: PASS — 11 governed routes + fail-closed runtime projection');
+
+// A08 KANON: run Unicode/editorial route-copy contract in the same CI entry
+// (.github/workflows/map-keyboard-contract.yml already triggers on karty/*/route.json).
+require('./map-copy-integrity-contract-test.js').runMapCopyIntegrityContract();
