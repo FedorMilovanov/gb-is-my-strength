@@ -85,7 +85,7 @@ one assertion returns exit 1, restoring returns 0.
 which the brief forbids doing merely to get green. It is justified here because the
 gate's stated intent is version **synchronisation**, not a version **ceiling**, and
 because the engine's real semantic contract is separately re-proved by
-`map-keyboard-contract-test.js` (exit 0) against the new engine. The alternative — 
+`map-keyboard-contract-test.js` (exit 0) against the new engine. The alternative —
 reverting the engine to `0.60.0` — would falsify the engine's own release record.
 Owner should confirm this reading before it is applied.
 
