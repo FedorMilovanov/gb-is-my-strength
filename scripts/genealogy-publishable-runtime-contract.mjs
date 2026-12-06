@@ -35,6 +35,21 @@ const byId = new Map(adapted.map(person => [person.id, person]));
 assert(byId.size === adapted.length, 'Duplicate runtime person ids after publishable adaptation');
 
 const stable = value => JSON.stringify(value ?? null);
+// Explicit accepted G01 mothers: independently fixed witness, not inferred from adapter output.
+const acceptedMothers = new Map([
+  ['abel', 'eve'],
+  ['cain', 'eve'],
+  ['seth', 'eve'],
+  ['issachar', 'leah'],
+  ['levi', 'leah'],
+  ['reuben', 'leah'],
+  ['simeon', 'leah'],
+  ['zebulun', 'leah'],
+  ['benjamin', 'rachel'],
+  ['joseph', 'rachel'],
+  ['jacob', 'rebekah'],
+  ['perez', 'tamar'],
+]);
 const criticalFields = [
   'father',
   'mother',
@@ -58,11 +73,13 @@ for (const source of legacy.persons) {
   }
 
   for (const field of criticalFields) {
-    if (stable(source[field]) !== stable(person[field])) {
+    const expected = field === 'mother' && acceptedMothers.has(source.id)
+      ? acceptedMothers.get(source.id) : source[field];
+    if (stable(expected) !== stable(person[field])) {
       parityDrift.push({
         id: source.id,
         field,
-        expected: source[field] ?? null,
+        expected: expected ?? null,
         actual: person[field] ?? null,
       });
     }
@@ -106,7 +123,7 @@ const authorityCounts = relations.reduce((out, relation) => {
 assert(authorityCounts['curated-v1-explicit-field'] === 159,
   'Explicit curated parent authority count drift');
 assert(authorityCounts['curated-v1-children-index'] === 12,
-  'Evidence-only children-index relation count drift');
+  'Reviewed children-index relation count drift');
 assert(authorityCounts['curated-v1-reciprocal-spouse'] === 9,
   'Reciprocal spouse relation count drift');
 assert(authorityCounts['explicit-qualified-textual-annotation'] === 1,
@@ -115,8 +132,31 @@ assert(authorityCounts['explicit-qualified-textual-annotation'] === 1,
 const cain = byId.get('cain');
 const jesus = byId.get('jesus');
 const mary = byId.get('mary');
-assert(cain?.mother === null,
-  'children-index evidence leaked into current runtime topology (Cain mother)');
+assert(cain?.mother === 'eve', 'Reviewed Eve→Cain mother relation must enter topology');
+for (const [child, mother] of acceptedMothers) {
+  assert(byId.get(child)?.mother === mother, `Reviewed mother missing: ${mother}->${child}`);
+  assert(byId.get(mother)?.children.includes(child), `Reviewed child index missing: ${mother}->${child}`);
+}
+assert(adapted.reduce((n, p) => n + Number(Boolean(p.father)) + Number(Boolean(p.mother)), 0) === 171,
+  'Runtime must materialize exactly 171 parent links');
+// Retain fail-closed witnesses: mutating evidence in memory must not materialize the link.
+const eveCain = relations.find(e => e.authority === 'curated-v1-children-index' &&
+  e.from === 'eve--gen-3-20' && e.to === 'cain--gen-4-1');
+assert(eveCain, 'Eve→Cain source witness missing');
+for (const patch of [
+  { refsStatus: 'relation-level-review-pending' }, { directScripture: false },
+  { refs: [] }, { refs: [' '] }, { assertion: 'editorial-harmonization' },
+  { confidence: 'disputed' }, { provenanceClass: 'curated-source-derived' },
+  { editorialPosition: 'interpretation' },
+]) {
+  const mutated = relations.map(e => e === eveCain ? { ...e, evidence: { ...e.evidence, ...patch } } : e);
+  const guarded = adaptPublishableGenealogy({ persons: publishablePersons, relations: mutated });
+  assert(guarded.find(p => p.id === 'cain')?.mother === null, `Unqualified mother leaked: ${JSON.stringify(patch)}`);
+  assert(guarded.find(p => p.id === 'seth')?.mother === 'eve', 'Negative witness removed unrelated qualified mother');
+}
+const wrongRole = relations.map(e => e === eveCain ? { ...e, role: 'father' } : e);
+assert(adaptPublishableGenealogy({ persons: publishablePersons, relations: wrongRole }).find(p => p.id === 'cain')?.father === 'adam',
+  'Children-index father must not overwrite existing father');
 assert(jesus?.father === null && jesus?.mother === 'mary',
   'Jesus runtime topology must preserve non-biological/legal distinction');
 assert(mary?.father === 'heli_lk' && mary?.disputed?.level === 'genealogical',
@@ -124,7 +164,10 @@ assert(mary?.father === 'heli_lk' && mary?.disputed?.level === 'genealogical',
 
 assert(PUBLISHABLE_RUNTIME_POLICY.materializedParentAuthorities.length === 1 &&
   PUBLISHABLE_RUNTIME_POLICY.materializedParentAuthorities[0] === 'curated-v1-explicit-field',
-'Runtime parent policy unexpectedly broadened');
+'Explicit runtime parent policy unexpectedly broadened');
+assert(PUBLISHABLE_RUNTIME_POLICY.reviewGatedParentAuthorities.length === 1 &&
+  PUBLISHABLE_RUNTIME_POLICY.reviewGatedParentAuthorities[0] === 'curated-v1-children-index',
+  'Review-gated runtime policy unexpectedly broadened');
 
 const runtimeRelations = adaptPublishableRelationEvidence({
   persons: publishablePersons,
@@ -178,8 +221,9 @@ assert(adamSeth.textualAssertions.length >= 1,
 console.log(JSON.stringify({
   status: 'genealogy-publishable-runtime-parity-ok',
   persons: adapted.length,
-  materializedParentRelations: authorityCounts['curated-v1-explicit-field'],
-  evidenceOnlyParentRelations: authorityCounts['curated-v1-children-index'],
+  materializedParentRelations: 171,
+  reviewedChildrenIndexParentRelations: acceptedMothers.size,
+  evidenceOnlyParentRelations: 0,
   reciprocalSpouseRelations: authorityCounts['curated-v1-reciprocal-spouse'],
   nonTopologicalLegalRelations: authorityCounts['explicit-qualified-textual-annotation'],
   runtimeRelationEvidence: runtimeRelations.length,

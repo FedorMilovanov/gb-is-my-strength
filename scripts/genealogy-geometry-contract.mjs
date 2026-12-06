@@ -29,6 +29,21 @@ export function assertGenealogyGeometryContract() {
   const withoutChronology = buildLayout(persons.map(person => ({ ...person, chronology: null })), { showGolden: true, showLineage: 'all' });
   assert.deepEqual(withoutChronology.nodes.map(n => n.position), full.nodes.map(n => n.position), 'Unknown birth dates must not move families');
   const edgeSet = new Set(full.edges.map(e => `${e.source}->${e.target}`));
+  assert.equal(full.edges.length, 171, 'All accepted parent links must have layout edges');
+  assert.equal(edgeSet.size, full.edges.length, 'Duplicate layout parent edges');
+  const routeSignatures = new Set();
+  for (const edge of full.edges) {
+    const points = edge.data?.routePoints;
+    assert.ok(Array.isArray(points) && points.length >= 2, `${edge.id}: missing Dagre route`);
+    assert.ok(points.every(p => Number.isFinite(p.x) && Number.isFinite(p.y)), `${edge.id}: invalid route coordinates`);
+    const signature = JSON.stringify(points);
+    assert.ok(!routeSignatures.has(signature), `${edge.id}: duplicate complete route`);
+    routeSignatures.add(signature);
+  }
+  for (const id of ['eve', 'tamar']) {
+    assert.ok(full.edges.some(e => e.source === id), `${id}: accepted maternal edge missing from layout`);
+  }
+  assert.equal(edgeSet.has('joseph_nt->jesus'), false, 'Legal father must remain outside biological layout');
   const anchors = ['adam', 'noah', 'abram', 'david', 'jesus'];
   for (const size of [{ width: 320, height: 430 }, { width: 390, height: 550 }, { width: 1440, height: 700 }]) {
     const camera = fitGenealogyView(full.nodes.filter(n => overviewIds(full.nodes).has(n.id)), size.width, size.height);
