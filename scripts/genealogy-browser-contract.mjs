@@ -681,6 +681,13 @@ async function assertGenealogyThemeLifecycle(page, browserName, viewport) {
 // perform an ordinary pointer click. A fully obscured edge fails the contract.
 async function clickVisibleGenealogyEdge(page, edge) {
   await edge.waitFor({ state: 'visible' });
+  // locator.click() scrolls the target into view before dispatching; a manual
+  // mouse click does not. The atlas canvas is 100dvh tall and sits below the
+  // page header, so a full-detail edge can be entirely below the fold - its
+  // whole bounding box was y 1218..1324 against a 1024 px viewport. Points
+  // outside the viewport yield null from elementFromPoint, which used to look
+  // identical to "the edge is obscured". Scroll first, exactly as a user would.
+  await edge.scrollIntoViewIfNeeded();
   const point = await edge.evaluate(path => {
     const length = path.getTotalLength();
     const matrix = path.getScreenCTM();
@@ -705,7 +712,13 @@ async function clickVisibleGenealogyEdge(page, edge) {
           hit: hit?.closest('[data-testid], [data-id]')?.getAttribute('data-testid') ??
             hit?.closest('[data-id]')?.getAttribute('data-id') ?? hit?.tagName ?? null };
       }) : [];
-      return { bounds: bounds.toJSON(), viewport: [innerWidth, innerHeight], hits };
+      // Distinguish "off-screen" from "obscured": both make elementFromPoint
+      // return null, and only one of them is a reachability defect.
+      const points = matrix ? [0.1, 0.3, 0.5, 0.7, 0.9].map(f =>
+        path.getPointAtLength(length * f).matrixTransform(matrix)) : [];
+      const outside = points.filter(p => p.x < 0 || p.y < 0 || p.x >= innerWidth || p.y >= innerHeight).length;
+      return { bounds: bounds.toJSON(), viewport: [innerWidth, innerHeight],
+        scrollY: Math.round(scrollY), outsideViewportPoints: `${outside}/${points.length}`, hits };
     });
     assert.fail('Relationship has no exposed pointer target: ' + JSON.stringify(diagnostic));
   }
