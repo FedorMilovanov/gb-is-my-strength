@@ -25,7 +25,9 @@
  */
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
+import os from 'node:os';
 import path from 'node:path';
+import { spawnSync } from 'node:child_process';
 import { fileURLToPath } from 'node:url';
 
 const ROOT = path.dirname(fileURLToPath(new URL('.', import.meta.url)));
@@ -90,6 +92,43 @@ assert.deepEqual(hardFailures, [],
   `single-map placement обязан совпадать с route: ${hardFailures.slice(0, 5).join('; ')}`);
 assert.deepEqual(softFailures, [],
   `multi-map placement обязан совпасть хотя бы с одной картой: ${softFailures.slice(0, 5).join('; ')}`);
+
+// 6. Проверяем реальное решение CLI на изолированных данных, не только модель.
+// Multi-map может совпадать с любой одной картой; если не совпадает ни с одной,
+// инвариант нарушен, даже когда различия маршрутов между собой допустимы.
+const temp = fs.mkdtempSync(path.join(os.tmpdir(), 'atlas-placement-contract-'));
+try {
+  for (const dir of ['scripts', 'data/atlas/places', 'karty/one', 'karty/two']) {
+    fs.mkdirSync(path.join(temp, dir), { recursive: true });
+  }
+  fs.copyFileSync(consistencyPath, path.join(temp, 'scripts', 'atlas-placement-consistency.js'));
+  const writeJson = (file, value) => fs.writeFileSync(path.join(temp, file), JSON.stringify(value));
+  writeJson('data/atlas/coordinate-spaces.json', { spaces: { family: { maps: ['one', 'two'] } } });
+  writeJson('karty/one/route.json', { places: [{ id: 'point', x: 10, y: 20 }] });
+  writeJson('karty/two/route.json', { places: [{ id: 'point', x: 30, y: 40 }] });
+  const writePlace = (maps, x, y) => writeJson('data/atlas/places/point.json', {
+    id: 'point', maps: maps.map((slug) => ({ slug, localId: 'point' })), placements: { family: { x, y } },
+  });
+  const check = (...args) => spawnSync(process.execPath, [path.join(temp, 'scripts', 'atlas-placement-consistency.js'), ...args], { encoding: 'utf8' });
+
+  writePlace(['one'], 10, 20);
+  assert.equal(check('--check').status, 0, 'совпадение single-map должно проходить');
+  writePlace(['one'], 11, 20);
+  const hard = check('--check');
+  assert.equal(hard.status, 1, 'дрейф single-map должен приводить к exit 1');
+  assert.match(hard.stdout, /1 HARD/);
+
+  writePlace(['one', 'two'], 30, 40);
+  assert.equal(check('--check').status, 0, 'совпадение со второй картой допустимо, хотя первая отличается');
+  writePlace(['one', 'two'], 99, 40);
+  const soft = check('--check');
+  assert.equal(soft.status, 1, 'multi-map без совпадений должен приводить к exit 1');
+  assert.match(soft.stdout, /1 SOFT/);
+  assert.doesNotMatch(soft.stdout, /дрейфа нет/, 'ошибочный результат нельзя называть отсутствием дрейфа');
+  assert.equal(check().status, 0, 'отчёт без --check остаётся не блокирующим');
+} finally {
+  fs.rmSync(temp, { recursive: true, force: true });
+}
 
 console.log('✅ ATLAS PLACEMENT INVARIANT CONTRACT: PASS');
 console.log(`   single-map размещений проверено: ${singleMap} (жёсткий инвариант)`);

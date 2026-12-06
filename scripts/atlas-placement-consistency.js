@@ -124,11 +124,12 @@ function main() {
     console.log('  вербатим). Это дрейф промоушена: карту правили, реестр не пересобрали.');
     console.log('  Починка: node scripts/atlas-extract-places.js → atlas-enrich-places.js');
     console.log('  → atlas-promote-places.js, либо осознанно привести route.json к реестру.');
-    console.log('  SOFT (multi-map) может быть осмысленным — см. review-decisions.bethel.');
+    console.log('  У multi-map координаты маршрутов могут различаться, но placement обязан');
+    console.log('  совпасть хотя бы с одним из них — см. review-decisions.bethel.');
   }
 
-  if (CHECK && hard.length) {
-    console.error(`\n❌ ATLAS PLACEMENT CONSISTENCY: ${hard.length} жёстких расхождений`);
+  if (CHECK && drift.length) {
+    console.error(`\n❌ ATLAS PLACEMENT CONSISTENCY: ${hard.length} HARD + ${drift.length - hard.length} SOFT расхождений`);
     process.exit(1);
   }
   if (CHECK) console.log(`\n✅ ATLAS PLACEMENT CONSISTENCY: дрейфа нет (${checked} размещений)`);
