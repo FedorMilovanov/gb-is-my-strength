@@ -96,16 +96,60 @@ const GENEALOGY_TREE_SOURCE_PATH = path.join(ROOT, 'src', 'components', 'genealo
 const GENEALOGY_TREE_CSS_PATH = path.join(ROOT, 'src', 'components', 'genealogy', 'GenealogyTree.css');
 const GENEALOGY_ROUTE_SOURCE_PATH = path.join(ROOT, 'src', 'pages', 'rodosloviye', 'index.astro');
 
-assertGospelContract();
-assertGenealogyGeometryContract();
-assertGenealogyFallbackThemeSourceContract();
+// Relationship edges must remain reachable by pointer at every camera zoom.
+// React Flow's BaseEdge defaults interactionWidth to 20 CSS px and that value is
+// rendered inside the zoom transform, so the band a finger actually has to hit is
+// 20 * zoom screen pixels - 5.2 px at the 0.26 overview fit on a 768x1024 tablet,
+// against the 43.9 px minimum this contract enforces everywhere else. Measured in
+// the failing Deploy Candidate run and reproduced arithmetically here, so the check
+// is static and does not need a browser to regress.
+function assertGenealogyEdgePointerTargetContract() {
+  const source = fs.readFileSync(GENEALOGY_TREE_SOURCE_PATH, 'utf8');
+  assert.ok(/interactionWidth=\{interactionWidth \?\? 44\}/.test(source),
+    'Routed genealogy edge must floor its pointer target at 44 CSS px instead of inheriting the 20 px default');
+  assert.ok(/interactionWidth:\s*Math\.max\(44,\s*44 \/ camera\.zoom\)/.test(source),
+    'Genealogy edge pointer target must be compensated by camera zoom so zooming out cannot shrink it below 44 screen px');
+  // Guard the invariant itself, not just the literal: for the whole zoom range this
+  // graph runs at, the compensated band must stay at or above the contract minimum.
+  for (const zoom of [1.2, 1, 0.7, 0.5, 0.36, 0.3, 0.26]) {
+    const screenBand = Math.max(44, 44 / zoom) * zoom;
+    assert.ok(screenBand >= MIN_TOUCH_TARGET,
+      `Genealogy edge pointer band collapses to ${screenBand.toFixed(1)}px at zoom ${zoom}`);
+    // Negative control: the previous default must be shown to fail, otherwise this
+    // assertion could pass for a reason unrelated to the fix.
+    assert.ok(20 * zoom < MIN_TOUCH_TARGET,
+      `Negative control broken: the 20 px default would have sufficed at zoom ${zoom}`);
+  }
+}
+
+// CSS min-height/min-width is 44px; tolerate sub-pixel engine rounding.
+const MIN_TOUCH_TARGET = 43.9;
+
+// Static source contracts fail before any browser starts. They must still be
+// diagnosable: a throw here happens during module evaluation, so it never
+// reaches the main().catch() below, and the step would surface only "exit code
+// 1" while the real reason stayed inside unreachable run logs.
+function runStaticContracts() {
+  assertGospelContract();
+  assertGenealogyGeometryContract();
+  assertGenealogyFallbackThemeSourceContract();
+  assertGenealogyEdgePointerTargetContract();
+}
+
+try {
+  runStaticContracts();
+} catch (error) {
+  const reason = String(error?.message || error).replace(/[\r\n]/g, ' ').slice(0, 900);
+  console.log(`::error title=Genealogy static source contract::${reason}`);
+  console.error(error);
+  process.exit(1);
+}
+
 const BROWSERS = { chromium, webkit, firefox };
 // WebKit emits this delivery diagnostic from ReactFlow's internal observers
 // during controlled viewport updates. Keep it visible in the report while
 // failing on every other page exception.
 const KNOWN_WEBKIT_RESIZE_DIAGNOSTIC = 'ResizeObserver loop completed with undelivered notifications.';
-// CSS min-height/min-width is 44px; tolerate sub-pixel engine rounding.
-const MIN_TOUCH_TARGET = 43.9;
 const browserNames = String(process.env.GENEALOGY_BROWSERS || 'chromium,webkit')
   .split(',')
   .map((value) => value.trim())
@@ -632,6 +676,142 @@ async function assertGenealogyThemeLifecycle(page, browserName, viewport) {
   assert.equal(restored.bg, light.bg, 'Theme round-trip did not restore genealogy light tokens');
 }
 
+// SVG paths are not rectangular buttons: their bounding-box centre can be
+// empty or at a crossing. Locate an exposed point on the actual stroke and
+// perform an ordinary pointer click. A fully obscured edge fails the contract.
+// React Flow renders edges inside the zoom transform and dispatches onEdgeClick
+// from a real 'click' on the <g>. A browser only emits 'click' when pointerdown
+// and pointerup land within the same element chain, so pressing while the camera
+// is still animating can produce a verified pointerdown that never becomes a
+// click. Wait for the viewport transform to stop changing before measuring.
+async function waitForCameraStable(page, quietMs = 250, timeoutMs = 6000) {
+  const started = Date.now();
+  let previous = null;
+  let stableSince = Date.now();
+  while (Date.now() - started < timeoutMs) {
+    const current = await page.evaluate(() =>
+      document.querySelector('.react-flow__viewport')?.getAttribute('style') ?? '').catch(() => '');
+    if (current !== previous) {
+      previous = current;
+      stableSince = Date.now();
+    } else if (Date.now() - stableSince >= quietMs) {
+      return true;
+    }
+    await page.waitForTimeout(60);
+  }
+  return false;
+}
+
+async function clickVisibleGenealogyEdge(page, edge) {
+  await edge.waitFor({ state: 'visible' });
+  const edgeTestId = await edge.evaluate(node =>
+    node.closest('[data-testid]')?.getAttribute('data-testid') ?? null);
+
+  // The camera settles asynchronously, so a point measured one round-trip before
+  // the press can already be stale: on 320x760 the press landed on rf__wrapper
+  // at the coordinate that had just been verified as the edge. Rather than guess
+  // a settle delay, the interaction retries itself: measure the exposed point,
+  // press, and confirm a pointerdown actually reached THIS edge. Only a press
+  // that provably landed on the edge counts; retries are bounded and a failure
+  // after exhausting them is still a failure.
+  let lastDiagnostic = null;
+  for (let attempt = 1; attempt <= 8; attempt += 1) {
+    // locator.click() scrolls before dispatching; a manual mouse click does not.
+    // The atlas is 100dvh tall and starts below the page header, so a
+    // full-detail edge can sit entirely below the fold - its whole bounding box
+    // was y 1218..1324 against a 1024 px viewport. Points outside the viewport
+    // yield null from elementFromPoint, which looks identical to "obscured".
+    // Order matters: scroll, then let the camera settle, and only then measure.
+    // Waiting for stability *after* measuring re-introduces exactly the stale
+    // coordinate this loop exists to eliminate - the press landed on the sibling
+    // rf__edge-eve->abel at a point that had just been verified as adam->seth.
+    await edge.scrollIntoViewIfNeeded();
+    await waitForCameraStable(page);
+    const point = await edge.evaluate(path => {
+      const length = path.getTotalLength();
+      const matrix = path.getScreenCTM();
+      if (!matrix || !length) return null;
+      const fractions = [0.5];
+      for (let i = 1; i < 25; i++) fractions.push(0.5 - i / 50, 0.5 + i / 50);
+      for (const fraction of fractions) {
+        const p = path.getPointAtLength(length * fraction).matrixTransform(matrix);
+        if (p.x < 0 || p.y < 0 || p.x >= innerWidth || p.y >= innerHeight) continue;
+        if (document.elementFromPoint(p.x, p.y) === path) return { x: p.x, y: p.y };
+      }
+      return null;
+    });
+    if (!point) {
+      lastDiagnostic = await edge.evaluate(path => {
+        const length = path.getTotalLength(), matrix = path.getScreenCTM();
+        const bounds = path.getBoundingClientRect();
+        const hits = matrix ? [0.1, 0.3, 0.5, 0.7, 0.9].map(fraction => {
+          const p = path.getPointAtLength(length * fraction).matrixTransform(matrix);
+          const hit = document.elementFromPoint(p.x, p.y);
+          return { x: Math.round(p.x), y: Math.round(p.y),
+            hit: hit?.closest('[data-testid], [data-id]')?.getAttribute('data-testid') ??
+              hit?.closest('[data-id]')?.getAttribute('data-id') ?? hit?.tagName ?? null };
+        }) : [];
+        // Distinguish "off-screen" from "obscured": both make elementFromPoint
+        // return null, and only one of them is a reachability defect.
+        const points = matrix ? [0.1, 0.3, 0.5, 0.7, 0.9].map(f =>
+          path.getPointAtLength(length * f).matrixTransform(matrix)) : [];
+        const outside = points.filter(p => p.x < 0 || p.y < 0 || p.x >= innerWidth || p.y >= innerHeight).length;
+        return { bounds: bounds.toJSON(), viewport: [innerWidth, innerHeight],
+          scrollY: Math.round(scrollY), outsideViewportPoints: `${outside}/${points.length}`, hits };
+      });
+      await page.waitForTimeout(120);
+      continue;
+    }
+    await page.evaluate(() => {
+      window.__gbPress = [];
+      if (window.__gbPressCapture) return;
+      window.__gbPressCapture = true;
+      // Record all three phases: a pointerdown that never becomes a click means
+      // the camera moved between press and release, which is a different defect
+      // from a press that misses the edge entirely.
+      for (const type of ['pointerdown', 'pointerup', 'click']) {
+        document.addEventListener(type, event => {
+          const node = event.target;
+          window.__gbPress.push({
+            type,
+            testid: node?.closest?.('[data-testid]')?.getAttribute('data-testid') ?? null,
+          });
+        }, { capture: true });
+      }
+    });
+    // Re-assert the point still belongs to this edge immediately before pressing.
+    // Gap between this probe and the press is one CDP round-trip, which is the
+    // tightest guarantee available without synthesising the event (a synthetic
+    // click would not exercise real hit-testing).
+    const stillExposed = await edge.evaluate((path, p) => document.elementFromPoint(p.x, p.y) === path, point);
+    if (!stillExposed) {
+      await page.waitForTimeout(120);
+      continue;
+    }
+    await page.mouse.click(point.x, point.y);
+    const pressed = await page.evaluate(() => window.__gbPress ?? []);
+    if (pressed.some(entry => entry.type === 'click' && entry.testid && entry.testid === edgeTestId)) return;
+    lastDiagnostic = { point, viewport: await page.evaluate(() => [innerWidth, innerHeight]),
+      pressed: pressed.slice(-3), attempt };
+    await page.waitForTimeout(120);
+  }
+  assert.fail(`Relationship ${edgeTestId} could not be reliably pressed: ` + JSON.stringify(lastDiagnostic));
+}
+
+// A verified press proves the press landed; it does not by itself prove the app
+// re-rendered in the same frame. When the inspector is still closed, press again
+// through the same self-checking path, bounded, then report what is actually open.
+async function pressEdgeUntilInspectorOpens(page, edge, panel, label) {
+  for (let attempt = 1; attempt <= 3; attempt += 1) {
+    if (await panel.isVisible().catch(() => false)) return;
+    await clickVisibleGenealogyEdge(page, edge);
+    if (await panel.waitFor({ state: 'visible', timeout: 3000 }).then(() => true).catch(() => false)) return;
+  }
+  const open = await page.locator('[role="complementary"]').evaluateAll(nodes =>
+    nodes.map(node => node.getAttribute('aria-label')));
+  assert.fail(`${label} inspector did not open after verified presses. Open: ` + JSON.stringify(open));
+}
+
 async function assertFocusInteractions(page) {
   await page.getByRole('combobox', { name: 'Поиск по имени' }).fill('Исаак');
   await waitForViewportStable(page);
@@ -756,10 +936,14 @@ async function assertFocusInteractions(page) {
   // A direct family edge opens evidence; a folded semantic path is tested
   // separately by navigation and must never masquerade as one direct relation.
   const abrahamIsaacEdge = page.locator('[data-testid="rf__edge-abram->isaac"] .react-flow__edge-interaction');
-  await abrahamIsaacEdge.waitFor({ state: 'visible' });
-  await abrahamIsaacEdge.click();
   const relationPanel = page.getByRole('complementary', { name: 'Основание связи: Авраам — Исаак' });
-  await relationPanel.waitFor({ state: 'visible' });
+  await pressEdgeUntilInspectorOpens(page, abrahamIsaacEdge, relationPanel, 'Abraham-Isaac');
+  await relationPanel.waitFor({ state: 'visible', timeout: 10000 }).catch(async () => {
+    const complementaries = await page.locator('[role="complementary"]')
+      .evaluateAll(nodes => nodes.map(n => n.getAttribute('aria-label') ?? n.getAttribute('data-genealogy-relation-details') ?? n.className));
+    assert.fail('Relation inspector did not open after a press that reached the edge. ' +
+      JSON.stringify({ openComplementaries: complementaries, url: page.url() }));
+  });
   assert.equal(await relationPanel.getByRole('button', { name: 'Закрыть сведения о связи' })
     .evaluate(node => document.activeElement === node), true,
   'Focus did not enter the relationship inspector');
@@ -786,10 +970,8 @@ async function assertFocusInteractions(page) {
     document.querySelector('[data-genealogy-app]')?.getAttribute('data-genealogy-search-person') === 'seth');
   await waitForViewportStable(page);
   const adamSethEdge = page.locator('[data-testid="rf__edge-adam->seth"] .react-flow__edge-interaction');
-  await adamSethEdge.waitFor({ state: 'visible' });
-  await adamSethEdge.click();
   const pendingPanel = page.getByRole('complementary', { name: 'Основание связи: Адам — Сиф' });
-  await pendingPanel.waitFor({ state: 'visible' });
+  await pressEdgeUntilInspectorOpens(page, adamSethEdge, pendingPanel, 'Adam-Seth');
   assert.equal(await pendingPanel.getByText('Ссылки к самой связи ещё не проверены', { exact: true }).isVisible(), true,
     'Pending relation-level review status is not visible to the user');
   assert.ok((await pendingPanel.locator('text=Лука').count()) > 0,
@@ -802,6 +984,29 @@ async function assertFocusInteractions(page) {
   await pendingPanel.waitFor({ state: 'detached' });
   assert.equal(await page.evaluate(() => document.activeElement?.getAttribute('data-id')), 'adam',
     'Pending relation inspector did not restore focus to its source person');
+
+  // Both parents must remain independently clickable. On a narrow viewport,
+  // searching the child need not expose the mother's entire incoming route.
+  // Use the ordinary search UI to bring the mother into view, and test the
+  // actual SVG pointer target (not a synthetic dispatch or force click).
+  await page.getByRole('combobox', { name: 'Поиск по имени' }).fill('Ева');
+  await page.waitForFunction(() =>
+    document.querySelector('[data-genealogy-app]')?.getAttribute('data-genealogy-search-person') === 'eve');
+  await waitForViewportStable(page);
+  await page.getByRole('button', { name: 'Отдалить', exact: true }).click();
+  await waitForViewportStable(page);
+  assert.equal(await page.locator('[data-genealogy-app]').getAttribute('data-genealogy-level'), '2',
+    'Mother relation pointer test must remain in full-detail mode');
+  const eveSethEdge = page.locator('[data-testid="rf__edge-eve->seth"] .react-flow__edge-interaction');
+  const motherPanel = page.getByRole('complementary', { name: 'Основание связи: Ева — Сиф' });
+  await pressEdgeUntilInspectorOpens(page, eveSethEdge, motherPanel, 'Eve-Seth (mother)');
+  assert.equal(await motherPanel.getByText('Мать → ребёнок', { exact: true }).isVisible(), true);
+  assert.equal(await motherPanel.getByText('Редакторски проверено · прямой текст', { exact: true }).isVisible(), true);
+  assert.equal(await motherPanel.getByText('Быт 4:25', { exact: true }).isVisible(), true);
+  await page.keyboard.press('Escape');
+  await motherPanel.waitFor({ state: 'detached' });
+  assert.equal(await page.evaluate(() => document.activeElement?.getAttribute('data-id')), 'eve',
+    'Maternal relation inspector did not restore focus to its source person');
 
 }
 
@@ -1451,5 +1656,11 @@ main().catch((error) => {
   };
   fs.writeFileSync(path.join(REPORT_DIR, 'result.json'), `${JSON.stringify(report, null, 2)}\n`);
   console.error(error);
+  // Surface the failure reason through an Actions annotation. Run logs and
+  // artifacts live behind a blob host that is not reachable from every
+  // environment, but annotations are readable over the API, so the exact
+  // assertion that failed must travel in one.
+  const reason = String(error?.message || error).split('\n').slice(0, 12).join(' | ');
+  console.log(`::error title=Genealogy browser contract::${reason.replace(/[\r\n]/g, ' ').slice(0, 900)}`);
   process.exitCode = 1;
 });
