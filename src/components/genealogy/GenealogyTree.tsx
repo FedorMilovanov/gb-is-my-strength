@@ -33,8 +33,14 @@ function GenealogyRoutedEdge(props: EdgeProps) {
   const path = points && points.length >= 2
     ? points.map((point, index) => `${index === 0 ? 'M' : 'L'} ${point.x},${point.y}`).join(' ')
     : getSmoothStepPath({ sourceX, sourceY, targetX, targetY, sourcePosition, targetPosition })[0];
+  // React Flow's BaseEdge defaults interactionWidth to 20 CSS px, and that value
+  // lives inside the zoom transform, so at the overview zooms this graph actually
+  // runs at the pointer band collapses to a few screen pixels. The contract
+  // requires a 44 px minimum target everywhere else, so edges must meet the same
+  // bar rather than relying on a default that was never re-validated under zoom.
+  // interactionWidth arrives already scaled by the camera for this reason.
   return <BaseEdge id={id} path={path} markerStart={markerStart} markerEnd={markerEnd}
-    style={style} interactionWidth={interactionWidth} />;
+    style={style} interactionWidth={interactionWidth ?? 44} />;
 }
 
 const GENEALOGY_EDGE_TYPES = { 'genealogy-routed': GenealogyRoutedEdge };
@@ -310,6 +316,10 @@ function GenealogyTreeContent({ persons, eras, relations = [] }: GenealogyTreePr
             ...e,
             animated: false,
             style: { ...e.style, strokeWidth: Math.max(Number(e.style?.strokeWidth ?? 1.5), 2.2 / camera.zoom), opacity: 1 },
+            // The edge lives inside the zoom transform: keep the pointer band at a
+            // constant number of SCREEN pixels, so zooming out never makes a
+            // relationship unclickable on a phone.
+            interactionWidth: Math.max(44, 44 / camera.zoom),
           };
         }
         return {

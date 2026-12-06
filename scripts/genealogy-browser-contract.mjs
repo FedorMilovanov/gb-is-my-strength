@@ -96,9 +96,36 @@ const GENEALOGY_TREE_SOURCE_PATH = path.join(ROOT, 'src', 'components', 'genealo
 const GENEALOGY_TREE_CSS_PATH = path.join(ROOT, 'src', 'components', 'genealogy', 'GenealogyTree.css');
 const GENEALOGY_ROUTE_SOURCE_PATH = path.join(ROOT, 'src', 'pages', 'rodosloviye', 'index.astro');
 
+// Relationship edges must remain reachable by pointer at every camera zoom.
+// React Flow's BaseEdge defaults interactionWidth to 20 CSS px and that value is
+// rendered inside the zoom transform, so the band a finger actually has to hit is
+// 20 * zoom screen pixels - 5.2 px at the 0.26 overview fit on a 768x1024 tablet,
+// against the 43.9 px minimum this contract enforces everywhere else. Measured in
+// the failing Deploy Candidate run and reproduced arithmetically here, so the check
+// is static and does not need a browser to regress.
+function assertGenealogyEdgePointerTargetContract() {
+  const source = fs.readFileSync(GENEALOGY_TREE_SOURCE_PATH, 'utf8');
+  assert.ok(/interactionWidth=\{interactionWidth \?\? 44\}/.test(source),
+    'Routed genealogy edge must floor its pointer target at 44 CSS px instead of inheriting the 20 px default');
+  assert.ok(/interactionWidth:\s*Math\.max\(44,\s*44 \/ camera\.zoom\)/.test(source),
+    'Genealogy edge pointer target must be compensated by camera zoom so zooming out cannot shrink it below 44 screen px');
+  // Guard the invariant itself, not just the literal: for the whole zoom range this
+  // graph runs at, the compensated band must stay at or above the contract minimum.
+  for (const zoom of [1.2, 1, 0.7, 0.5, 0.36, 0.3, 0.26]) {
+    const screenBand = Math.max(44, 44 / zoom) * zoom;
+    assert.ok(screenBand >= MIN_TOUCH_TARGET,
+      `Genealogy edge pointer band collapses to ${screenBand.toFixed(1)}px at zoom ${zoom}`);
+    // Negative control: the previous default must be shown to fail, otherwise this
+    // assertion could pass for a reason unrelated to the fix.
+    assert.ok(20 * zoom < MIN_TOUCH_TARGET,
+      `Negative control broken: the 20 px default would have sufficed at zoom ${zoom}`);
+  }
+}
+
 assertGospelContract();
 assertGenealogyGeometryContract();
 assertGenealogyFallbackThemeSourceContract();
+assertGenealogyEdgePointerTargetContract();
 const BROWSERS = { chromium, webkit, firefox };
 // WebKit emits this delivery diagnostic from ReactFlow's internal observers
 // during controlled viewport updates. Keep it visible in the report while
