@@ -272,6 +272,49 @@ The sibling control matters more than it looks: a naive implementation ("any com
 
 ---
 
+## D5. Runtime proof through the real page path, not a synthetic harness
+
+Earlier evidence in this report rendered `DetailPanel.tsx` with data I assembled myself. That is weaker than it looks: the page does not pass raw projection JSON to the component — it runs it through `adaptPublishableGenealogy` and `adaptPublishableRelationEvidence` (`src/pages/rodosloviye/index.astro:25-33`). A defect could in principle live in that adaptation layer, or be masked by it. So I reproduced the actual path: real `publishableAdapter.mjs`, real `DetailPanel.tsx`, React 19 `renderToStaticMarkup`, fed from `data/genealogy/v2/publishable/*.json` exactly as the page imports them.
+
+Two full checkouts, same harness, only the data differs. Rendered card text, verbatim:
+
+**Current `main`**
+
+```
+Салмон   Семья | Родители | Наасон | Отец | Раав | Мать
+                | Супруги | Раав | Супруги
+                | Дети | Вооз | Сын
+         Связи  | Ребёнок | Раав → Салмон | ссылки проверяются
+                | Супруги | Раав → Салмон | ссылки проверяются
+
+Иохаведа Семья | Дети | Аарон | Сын | Амрам | Сын | Мариам | Дочь | Моисей | Сын
+         Связи | Мать | Иохаведа → Амрам | ссылки проверяются
+```
+
+Rahab appears **twice** in Salmon's family block, once as `Мать` and once as `Супруги`. Amram appears as Jochebed's **son**. The duplication survives the adapter and reaches the real component — this is not a data-only artefact I inferred, it is the text the panel produces.
+
+**PR #2450 head `430e5572`**
+
+```
+Салмон   Семья | Родители | Наасон | Отец
+                | Супруги | Раав | Супруги
+                | Дети | Вооз | Сын
+
+Иохаведа Семья | Родители | Левий | Отец
+                | Супруги | Амрам | Супруги
+                | Дети | Аарон | Сын | Мариам | Дочь | Моисей | Сын
+```
+
+Rahab appears once, as spouse only. Amram is the husband, not a son. Jochebed additionally gains her documented father Levi — the `Числ 26:59` claim the card already cites in its Писание line but which the graph did not previously express.
+
+**What this changes in the report.** §D row 8 stands (it was correct), but it is now superseded by a stronger witness on the real code path. The remaining unproven link is narrower than before: it is not "does the data fix work" but only "does the panel lay these rows out without visual overlap in a real browser", which needs pixels and is not obtainable here.
+
+**Honest limitation.** `renderToStaticMarkup` executes the component's render path, not its effects, layout, or CSS. Overlap, truncation and the panel's scroll behaviour are untouched by this evidence. It proves correctness of content, not of presentation.
+
+**Incidental finding, not a defect.** `cainan--luk-3-36` is a leaf in the parent graph and therefore unreachable from Adam on descent walks. I first logged this as a broken lineage link. It is not: `data/genealogy/v2/build/layout-l1-nations.json` carries an explicit editorial note — *"Дерево следует масоретскому тексту"* — and the node is tagged `disputed` with **both** positions and their proponents (Sarfati/Pierce/AiG vs Brigden/TBS), which the rendered card displays in full. The MT-following tree stores Cainan as a textual witness hanging off Arphaxad rather than as a chain member, and says so to the reader. Recording it because I raised it before checking, and the check cleared it.
+
+---
+
 ### Final head CI — `a670a76`, fully observed, 0 pending
 
 | Workflow | Result |
