@@ -272,7 +272,7 @@ The sibling control matters more than it looks: a naive implementation ("any com
 
 ---
 
-### Final head CI — `fdf7473`, fully observed, 0 pending
+### Final head CI — `a670a76`, fully observed, 0 pending
 
 | Workflow | Result |
 |---|---|
@@ -286,13 +286,13 @@ The sibling control matters more than it looks: a naive implementation ("any com
 | Source Authority Contract | success |
 | **Genealogy v2 Publishable Projection** | **failure** — `Prove relation-type fail-closed contract`, intended on unmerged `main` |
 
-8 success / 1 intended failure / 0 pending / 0 flaky claims. The same set was reproduced on every head of the series; the only difference between heads is which report paragraph was pinned.
+`Deploy Candidate Contract`: **43/43 steps success**, including both genealogy browser release gates and the route-specific visual parity contract. 8 success / 1 intended failure / 0 pending / 0 flaky claims. The same set was reproduced on every head of the series; the only difference between heads is which report paragraph was pinned. Runs superseded by a newer push are reported by GitHub as `cancelled`, which is supersession, not a result — I do not count them either way.
 
 ---
 
 ## E. Remaining work
 
-**State at final head `fdf7473` (5 files, +467/−0, Draft PR #2456):** contract implemented, wired into CI, and observed running.
+**State at final head `a670a76` (5 files, Draft PR #2456):** contract implemented, wired into CI, and observed running.
 
 **Confirmed blocker (by design, measured not assumed).** #2456 must not merge before #2450. §D2 proves on the real #2450 head `430e5572` that the post-merge state is: 181 relations / 170 parent / 10 spouse / 158 `explicit-field`, generator exit 0, byte-identical projection, 8/8 contracts green — with the new workflow step in place. Verified again from the other direction: on unmerged `main` (`3f8f9d9d`) the same wired job fails at exactly one step, naming `rahab--jos-2-1|salmon--rut-4-20`.
 
