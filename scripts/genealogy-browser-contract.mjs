@@ -122,17 +122,34 @@ function assertGenealogyEdgePointerTargetContract() {
   }
 }
 
-assertGospelContract();
-assertGenealogyGeometryContract();
-assertGenealogyFallbackThemeSourceContract();
-assertGenealogyEdgePointerTargetContract();
+// CSS min-height/min-width is 44px; tolerate sub-pixel engine rounding.
+const MIN_TOUCH_TARGET = 43.9;
+
+// Static source contracts fail before any browser starts. They must still be
+// diagnosable: a throw here happens during module evaluation, so it never
+// reaches the main().catch() below, and the step would surface only "exit code
+// 1" while the real reason stayed inside unreachable run logs.
+function runStaticContracts() {
+  assertGospelContract();
+  assertGenealogyGeometryContract();
+  assertGenealogyFallbackThemeSourceContract();
+  assertGenealogyEdgePointerTargetContract();
+}
+
+try {
+  runStaticContracts();
+} catch (error) {
+  const reason = String(error?.message || error).replace(/[\r\n]/g, ' ').slice(0, 900);
+  console.log(`::error title=Genealogy static source contract::${reason}`);
+  console.error(error);
+  process.exit(1);
+}
+
 const BROWSERS = { chromium, webkit, firefox };
 // WebKit emits this delivery diagnostic from ReactFlow's internal observers
 // during controlled viewport updates. Keep it visible in the report while
 // failing on every other page exception.
 const KNOWN_WEBKIT_RESIZE_DIAGNOSTIC = 'ResizeObserver loop completed with undelivered notifications.';
-// CSS min-height/min-width is 44px; tolerate sub-pixel engine rounding.
-const MIN_TOUCH_TARGET = 43.9;
 const browserNames = String(process.env.GENEALOGY_BROWSERS || 'chromium,webkit')
   .split(',')
   .map((value) => value.trim())
