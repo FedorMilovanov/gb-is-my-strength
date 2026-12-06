@@ -17,11 +17,6 @@
 # repository-wide whitespace gate strict everywhere else.
 tools/actionlint/v1.7.7/LICENSE.txt whitespace=-blank-at-eof
 
-# Unified diffs stored as evidence are byte-exact artifacts. A context line in a
-# diff is a single space, so trailing-whitespace trimming CORRUPTS the patch
-# ("corrupt patch at line N"). This narrow rule keeps the repository-wide
-# whitespace gate strict everywhere else while allowing diffs to stay valid.
-*.patch whitespace=-trailing-space,-blank-at-eof
 
 # Binary files — no line-ending conversion
 *.png  binary

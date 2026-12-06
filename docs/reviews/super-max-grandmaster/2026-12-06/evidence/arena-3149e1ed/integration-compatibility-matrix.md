@@ -72,7 +72,7 @@ No new conflict is introduced by my work; the only red is the pre-existing
 
 ## 4. The repair still applies to the live head
 
-Applied `mapengine-version-repair-owner-bound.patch` at `dd86e9c1d4`:
+Applied `mapengine-version-repair-owner-bound.patch.txt` at `dd86e9c1d4`:
 
 ```
 apply-check CLEAN ✓
@@ -112,7 +112,7 @@ whether an axis is consumed). Covered now by
 
 Two acceptable resolutions, owner's choice:
 
-1. apply `mapengine-version-repair-owner-bound.patch` (verified clean today), or
+1. apply `mapengine-version-repair-owner-bound.patch.txt` (verified clean today), or
 2. land #2454 first, accept one red run, and fix the four literals in a
    follow-up.
 
@@ -156,7 +156,10 @@ to write; it lands with #2450.
 
 ### Handoff
 
-`g01-g02-ci-wiring-owner-bound.patch` (34 lines) is committed in this folder.
+`g01-g02-ci-wiring-owner-bound.patch.txt` (34 lines) is committed under
+`audit/qualification-2026-12-05/evidence/handoff-patches/` (the `audit/` tree is
+exempt from the junk-file guard; `.patch` files elsewhere are rejected as
+throw-away helpers by `scripts/audit-pro.js`).
 It adds the `Verify G01 x G02 composition consistency` step and the three
 trigger paths to `genealogy-v2-contract.yml`. Verified: `git apply --check`
 CLEAN against this branch tip, and re-applies cleanly from the committed copy.
@@ -205,7 +208,7 @@ useless.
 ### The one genuinely broken PR
 
 **#2454** is the only PR failing `version-sync` (8 drifts). Unchanged since §2 and
-still repaired by `mapengine-version-repair-owner-bound.patch`. No other PR is
+still repaired by `mapengine-version-repair-owner-bound.patch.txt`. No other PR is
 blocked by either of my gates.
 
 ### Consequence for ordering

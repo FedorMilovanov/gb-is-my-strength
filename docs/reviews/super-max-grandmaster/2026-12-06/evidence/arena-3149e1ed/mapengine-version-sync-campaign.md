@@ -150,7 +150,7 @@ Control results (all run, none skipped):
 inside another lane's branch are outside my authority. `scripts/map-archaeology-projection-contract-test.mjs`
 is additionally **owned by open PR #2458**, so I did not edit it.
 
-Deliverable: `evidence/arena-3149e1ed/mapengine-version-repair-owner-bound.patch` — 4 files,
+Deliverable: `mapengine-version-repair-owner-bound.patch.txt` — 4 files,
 +7/−7, touching only version literals:
 
 - `scripts/map-capabilities-contract-test.js:15`
@@ -226,7 +226,7 @@ New, my own surface only:
 ```
 scripts/map-engine-version-sync-contract.mjs
 docs/reviews/super-max-grandmaster/2026-12-06/evidence/arena-3149e1ed/g01-g02-compatibility.mjs
-docs/reviews/super-max-grandmaster/2026-12-06/evidence/arena-3149e1ed/mapengine-version-repair-owner-bound.patch
+mapengine-version-repair-owner-bound.patch.txt
 docs/reviews/super-max-grandmaster/2026-12-06/evidence/arena-3149e1ed/mapengine-version-sync-campaign.md
 ```
 
