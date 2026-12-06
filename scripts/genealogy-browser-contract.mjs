@@ -1536,5 +1536,11 @@ main().catch((error) => {
   };
   fs.writeFileSync(path.join(REPORT_DIR, 'result.json'), `${JSON.stringify(report, null, 2)}\n`);
   console.error(error);
+  // Surface the failure reason through an Actions annotation. Run logs and
+  // artifacts live behind a blob host that is not reachable from every
+  // environment, but annotations are readable over the API, so the exact
+  // assertion that failed must travel in one.
+  const reason = String(error?.message || error).split('\n').slice(0, 12).join(' | ');
+  console.log(`::error title=Genealogy browser contract::${reason.replace(/[\r\n]/g, ' ').slice(0, 900)}`);
   process.exitCode = 1;
 });
