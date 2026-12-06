@@ -405,7 +405,7 @@ node scripts/scripture-occurrence-index-contract.mjs --dist=dist --audit-hosts
 #     /articles/20-antisovetov-pastoru/#articles-20-antisovetov-pastoru-faq-a4 <div> closed-accordion-body
 ```
 
-**Исправление (готово, проверено, не применено).** `patches/c5-section-only-anchors.patch` — 13 строк в `scripts/build-scripture-occurrence-index.mjs`: `ANCHOR_REJECT_TAGS` (корень, контролы, инлайн-теги) и отказ от `faq-accordion__body`; такие id деградируют в `null`, вхождение становится обычным «Упоминание в материале» — ровно то поведение, которое уже реализовано в `js/search.js` для неанкорированных вхождений.
+**Исправление (готово, проверено, не применено).** `patches/c5-section-only-anchors.patch` — 16 строк в `scripts/build-scripture-occurrence-index.mjs`: `ANCHOR_REJECT_TAGS` (корень, контролы, инлайн-теги) и отказ от `faq-accordion__body`; такие id деградируют в `null`, вхождение становится обычным «Упоминание в материале» — ровно то поведение, которое уже реализовано в `js/search.js` для неанкорированных вхождений.
 
 | Проверка | До | После | Как проверено |
 |---|---|---|---|
@@ -415,6 +415,8 @@ node scripts/scripture-occurrence-index-contract.mjs --dist=dist --audit-hosts
 | ссылок / вхождений в индексе | 1 389 / 3 550 | 1 389 / 3 550 | `node -e` по двум индексам |
 | `--enforce-hosts` | падал (67) | **проходит** | `--enforce-hosts` на пропатченном индексе |
 | `node scripts/build-scripture-occurrence-index.mjs --check` | — | индекс актуален | после `--write` |
+
+**Замечание о формате патча (моя же ошибка, исправлена).** Первая версия файла была обычным `git diff` с контекстом; пустая контекстная строка (« ») в нём — это трейлинг-пробел, на котором падал шаг `Verify exact changed diff hygiene` (`git diff --check`) сразу в двух прогонах: `production-like-contract` и `metadata-ssot-closure` умирали за 19–23 с, до установки зависимостей. Переделал в `-U0` — и получил вторую ошибку: без контекста `git apply` вставил блок не туда (`Illegal continue statement` на строке 575). Итоговый формат — `git diff -U1` с непустыми контекстными строками: 0 строк с трейлинг-пробелом, `git apply` ставит блоки на свои места, перегенерация даёт **побайтово тот же** индекс. Проверено после исправления, а не до.
 
 Положительный контроль: 1 844 вхождения сохраняют переход, контейнерные адресаты (`#faqAccordion`, `#timelineAnim`) не тронуты — контракт считает их допустимыми (`container`). Отрицательный контроль: `git apply --check` на чистом дереве — OK; после восстановления файлов индекс побайтово равен исходному.
 
