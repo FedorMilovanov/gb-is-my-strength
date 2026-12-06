@@ -13,10 +13,11 @@ const mobileChrome = mobileChromeFor('/karty/');
     <KartyPageHead />
   </head>
   <body>
+    <a class="skip-link" href="#kartyMain">Перейти к картам</a>
     {mobileChrome?.enabled && mobileChrome.mount === 'registry' && mobileChrome.engine === 'page' && (
       <MobileChromePage backHref={mobileChrome.backHref ?? '/'} homeHref="../" />
     )}
-    <main>
+    <main id="kartyMain" tabindex="-1">
       <KartyMain />
     </main>
   </body>
