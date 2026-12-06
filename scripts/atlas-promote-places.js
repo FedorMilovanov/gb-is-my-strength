@@ -21,10 +21,13 @@ const fs = require('fs');
 const path = require('path');
 
 const ROOT = path.resolve(__dirname, '..');
+const KARTY = path.join(ROOT, 'karty');
 const DRAFT = path.join(ROOT, 'data', 'atlas', 'places-draft.json');
 const REVIEW = path.join(ROOT, 'data', 'atlas', 'review-decisions.json');
 const OUT_DIR = path.join(ROOT, 'data', 'atlas', 'places');
 const CACHE = path.join(ROOT, '.cache', 'openbible');
+const GREEK_SCRIPT_RX = /[\u0370-\u03FF\u1F00-\u1FFF]/;
+const CANONICAL_ID_RX = /^[a-z0-9][a-z0-9-]*$/;
 
 // OpenBible types → enum place.schema.json
 const TYPE_MAP = {
@@ -51,7 +54,298 @@ const TYPE_MAP = {
 };
 
 function loadJsonl(file) {
+  if (!fs.existsSync(file)) {
+    console.error(`❌ promote: отсутствует кэш OpenBible ${path.relative(ROOT, file)} — каталог ${path.relative(ROOT, OUT_DIR)} не изменён.`);
+    process.exit(1);
+  }
   return fs.readFileSync(file, 'utf8').split('\n').filter(Boolean).map((l) => JSON.parse(l));
+}
+
+function stableJson(value) {
+  if (Array.isArray(value)) return `[${value.map(stableJson).join(',')}]`;
+  if (value && typeof value === 'object') {
+    const keys = Object.keys(value).sort();
+    return `{${keys.map((k) => `${JSON.stringify(k)}:${stableJson(value[k])}`).join(',')}}`;
+  }
+  return JSON.stringify(value);
+}
+
+function resolveFinalId(id, mergeInto, idRenames) {
+  let cur = id;
+  const visited = new Set([cur]);
+  while (mergeInto[cur] || idRenames[cur]) {
+    const next = mergeInto[cur] || idRenames[cur];
+    if (visited.has(next)) break;
+    visited.add(next);
+    cur = next;
+  }
+  return cur;
+}
+
+function collectRouteOccurrences(kartyDir) {
+  const occs = new Set();
+  const invalidRoutes = [];
+  if (!fs.existsSync(kartyDir)) return { occs, invalidRoutes };
+  const entries = fs.readdirSync(kartyDir, { withFileTypes: true })
+    .filter((d) => d.isDirectory() && !d.name.startsWith('_'))
+    .sort((a, b) => a.name.localeCompare(b.name));
+  for (const dir of entries) {
+    const routeFile = path.join(kartyDir, dir.name, 'route.json');
+    if (!fs.existsSync(routeFile)) continue;
+    try {
+      const route = JSON.parse(fs.readFileSync(routeFile, 'utf8'));
+      for (const pl of route.places || []) {
+        if (pl && pl.id) occs.add(`${dir.name}:${pl.id}`);
+      }
+    } catch (err) {
+      invalidRoutes.push(`${dir.name}/route.json: ${err.message}`);
+    }
+  }
+  return { occs, invalidRoutes };
+}
+
+function assertNoDestructiveLoss(places, seen, review) {
+  const buckets = {
+    invalidIds: [],
+    duplicateIds: [],
+    invalidRoutes: [],
+    missingRouteOccs: [],
+    phantomRouteOccs: [],
+    greekInHe: [],
+    invalidExisting: [],
+    missingIds: [],
+    namesRuChanged: [],
+    namesGrChanged: [],
+    namesHeChanged: [],
+    typeChanged: [],
+    openbibleChanged: [],
+    wikidataChanged: [],
+    pleiadesChanged: [],
+    rankChanged: [],
+    geoChanged: [],
+    bibleRefsLost: [],
+    mapsLost: [],
+    placementsChanged: [],
+    identificationsChanged: [],
+    notesChanged: [],
+  };
+
+  // 0. Валидность и уникальность финальных ID (защита от коллизий idRenames/splits с непересекающимися maps).
+  const idCounts = new Map();
+  for (const p of places) {
+    const id = p && typeof p.id === 'string' ? p.id : '';
+    if (!CANONICAL_ID_RX.test(id)) {
+      buckets.invalidIds.push(JSON.stringify(p && p.id));
+      continue;
+    }
+    idCounts.set(id, (idCounts.get(id) || 0) + 1);
+  }
+  const duplicateIdSet = new Set();
+  for (const [id, count] of [...idCounts.entries()].sort((a, b) => a[0].localeCompare(b[0]))) {
+    if (count > 1) {
+      duplicateIdSet.add(id);
+      buckets.duplicateIds.push(`${id} (x${count})`);
+    }
+  }
+
+  // 1. Полнота относительно karty/*/route.json (срабатывает и при пустом OUT_DIR).
+  const { occs: routeOccs, invalidRoutes } = collectRouteOccurrences(KARTY);
+  buckets.invalidRoutes.push(...invalidRoutes);
+  for (const k of [...routeOccs].sort()) {
+    if (!seen.has(k)) buckets.missingRouteOccs.push(k);
+  }
+  for (const k of [...seen].sort()) {
+    if (!routeOccs.has(k)) buckets.phantomRouteOccs.push(k);
+  }
+
+  // 2. Чистота скрипта имён: греческий топоним не должен возвращаться в names.he.
+  for (const p of [...places].sort((a, b) => String((a && a.id) || '').localeCompare(String((b && b.id) || '')))) {
+    const he = p.names && typeof p.names.he === 'string' ? p.names.he : '';
+    if (he && GREEK_SCRIPT_RX.test(he)) buckets.greekInHe.push(`${p.id}: ${he}`);
+  }
+
+  // 3. Защита уже закоммиченного OUT_DIR от тихой потери карточек и выверенных полей.
+  if (fs.existsSync(OUT_DIR)) {
+    const promotedById = new Map();
+    for (const p of places) {
+      if (p && typeof p.id === 'string' && CANONICAL_ID_RX.test(p.id) && !duplicateIdSet.has(p.id)) {
+        promotedById.set(p.id, p);
+      }
+    }
+    const mergeInto = review.mergeInto || {};
+    const idRenames = review.idRenames || {};
+    const splitMovedAway = new Set();
+    for (const sp of review.splits || []) {
+      const fromFinal = resolveFinalId(sp.from, mergeInto, idRenames);
+      const toFinal = resolveFinalId(sp.newId, mergeInto, idRenames);
+      if (promotedById.has(toFinal)) {
+        for (const m of sp.moveMaps || []) splitMovedAway.add(`${fromFinal}|${m.slug}:${m.localId}`);
+      }
+    }
+
+    const files = fs.readdirSync(OUT_DIR)
+      .filter((f) => f.endsWith('.json') && f !== '_index.json')
+      .sort();
+    for (const file of files) {
+      const stem = file.replace(/\.json$/, '');
+      let cur;
+      try {
+        cur = JSON.parse(fs.readFileSync(path.join(OUT_DIR, file), 'utf8'));
+      } catch (err) {
+        buckets.invalidExisting.push(`${file}: ${err.message}`);
+        continue;
+      }
+      if (!cur || typeof cur.id !== 'string' || cur.id !== stem) {
+        buckets.invalidExisting.push(`${file}: id mismatch (${cur && cur.id})`);
+        continue;
+      }
+      const curId = cur.id;
+      if (duplicateIdSet.has(curId)) continue;
+      const next = promotedById.get(curId);
+      if (!next) {
+        const resolved = resolveFinalId(curId, mergeInto, idRenames);
+        if (resolved !== curId && promotedById.has(resolved)) continue;
+        buckets.missingIds.push(curId);
+        continue;
+      }
+
+      const curNames = cur.names || {};
+      const nextNames = next.names || {};
+      if (curNames.ru && nextNames.ru !== curNames.ru) {
+        buckets.namesRuChanged.push(`${curId}: ${curNames.ru} -> ${nextNames.ru || 'missing'}`);
+      }
+      if (curNames.gr && nextNames.gr !== curNames.gr) {
+        buckets.namesGrChanged.push(`${curId}: ${curNames.gr} -> ${nextNames.gr || 'missing'}`);
+      }
+      if (curNames.he && nextNames.he !== curNames.he) {
+        buckets.namesHeChanged.push(`${curId}: ${curNames.he} -> ${nextNames.he || 'missing'}`);
+      }
+      if (cur.type && cur.type !== 'other' && next.type !== cur.type) {
+        buckets.typeChanged.push(`${curId}: ${cur.type} -> ${next.type || 'missing'}`);
+      }
+
+      const curSame = cur.sameAs || {};
+      const nextSame = next.sameAs || {};
+      if (curSame.openbible && nextSame.openbible !== curSame.openbible) {
+        buckets.openbibleChanged.push(`${curId}: ${curSame.openbible} -> ${nextSame.openbible || 'missing'}`);
+      }
+      if (curSame.wikidata && nextSame.wikidata !== curSame.wikidata) {
+        buckets.wikidataChanged.push(`${curId}: ${curSame.wikidata} -> ${nextSame.wikidata || 'missing'}`);
+      }
+      if (curSame.pleiades && nextSame.pleiades !== curSame.pleiades) {
+        buckets.pleiadesChanged.push(`${curId}: ${curSame.pleiades} -> ${nextSame.pleiades || 'missing'}`);
+      }
+
+      if (cur.rank !== undefined && next.rank !== cur.rank) {
+        buckets.rankChanged.push(`${curId}: ${cur.rank} -> ${next.rank === undefined ? 'missing' : next.rank}`);
+      }
+      if (cur.geo && stableJson(next.geo || null) !== stableJson(cur.geo)) {
+        buckets.geoChanged.push(curId);
+      }
+
+      const nextRefs = new Set(Array.isArray(next.bibleRefs) ? next.bibleRefs : []);
+      const lostRefs = (Array.isArray(cur.bibleRefs) ? cur.bibleRefs : []).filter((r) => !nextRefs.has(r));
+      if (lostRefs.length) buckets.bibleRefsLost.push(`${curId} [${lostRefs.join(', ')}]`);
+
+      const nextMaps = new Set((next.maps || []).map((m) => `${m.slug}:${m.localId}`));
+      const lostMaps = (cur.maps || [])
+        .map((m) => `${m.slug}:${m.localId}`)
+        .filter((k) => !nextMaps.has(k) && !splitMovedAway.has(`${curId}|${k}`));
+      if (lostMaps.length) buckets.mapsLost.push(`${curId} [${lostMaps.join(', ')}]`);
+
+      const curPl = cur.placements || {};
+      const nextPl = next.placements || {};
+      for (const fam of Object.keys(curPl).sort()) {
+        if (!(fam in nextPl) || stableJson(nextPl[fam]) !== stableJson(curPl[fam])) {
+          buckets.placementsChanged.push(`${curId}.${fam}`);
+        }
+      }
+
+      const curIdents = Array.isArray(cur.identifications) ? cur.identifications : [];
+      const nextIdents = Array.isArray(next.identifications) ? next.identifications : [];
+      if (curIdents.length > 0 && stableJson(nextIdents) !== stableJson(curIdents)) {
+        buckets.identificationsChanged.push(curId);
+      }
+
+      if (cur.notes && next.notes !== cur.notes) {
+        buckets.notesChanged.push(curId);
+      }
+    }
+  }
+
+  const nonEmpty = Object.entries(buckets).filter(([, list]) => list.length > 0);
+  if (!nonEmpty.length) return;
+
+  console.error('❌ atlas-promote-places: заблокировано ДО удаления data/atlas/places/ (W127–129 source-authority boundary; файлы на диске не изменены).');
+  console.error('   Перенесите отсутствующие записи и выверенные поля в канонические входы (places-draft.json через atlas-extract-places.js / #2448 + atlas-enrich-places.js и review-decisions.json) перед повторным запуском:');
+  const MAX_SHOW = 25;
+  for (const [name, list] of nonEmpty) {
+    const shown = list.length <= MAX_SHOW ? list.join(', ') : `${list.slice(0, 12).join(', ')} ... (+${list.length - 12})`;
+    console.error(`   - ${name} (${list.length}): ${shown}`);
+  }
+  process.exit(1);
+}
+
+function publishCatalogAtomically(outDir, places, index) {
+  const parentDir = path.dirname(outDir);
+  fs.mkdirSync(parentDir, { recursive: true });
+  const stageDir = fs.mkdtempSync(path.join(parentDir, '.places-stage-'));
+  let backupHolder = null;
+  let movedExisting = false;
+  try {
+    for (const p of places) {
+      fs.writeFileSync(path.join(stageDir, `${p.id}.json`), JSON.stringify(p, null, 2) + '\n');
+    }
+    fs.writeFileSync(path.join(stageDir, '_index.json'), JSON.stringify(index, null, 2) + '\n');
+
+    // Проверка полноты staging-каталога до подмены outDir.
+    const stagedNames = fs.readdirSync(stageDir).sort();
+    const expectedNames = [...places.map((p) => `${p.id}.json`), '_index.json'].sort();
+    if (stagedNames.length !== expectedNames.length || stagedNames.some((n, i) => n !== expectedNames[i])) {
+      throw new Error(`staging mismatch: got ${stagedNames.length} entries, expected ${expectedNames.length}`);
+    }
+    const parsedIndex = JSON.parse(fs.readFileSync(path.join(stageDir, '_index.json'), 'utf8'));
+    if (
+      parsedIndex.count !== places.length ||
+      !Array.isArray(parsedIndex.ids) ||
+      parsedIndex.ids.length !== places.length ||
+      new Set(parsedIndex.ids).size !== places.length ||
+      parsedIndex.ids.some((id, i) => id !== places[i].id)
+    ) {
+      throw new Error('staging _index.json count/ids invariant failed');
+    }
+
+    if (fs.existsSync(outDir)) {
+      backupHolder = fs.mkdtempSync(path.join(parentDir, '.places-backup-'));
+      const backupDir = path.join(backupHolder, 'prev');
+      fs.renameSync(outDir, backupDir);
+      movedExisting = true;
+      try {
+        fs.renameSync(stageDir, outDir);
+      } catch (swapErr) {
+        try {
+          fs.renameSync(backupDir, outDir);
+          movedExisting = false;
+        } catch (rollbackErr) {
+          throw new Error(`swap failed (${swapErr.message}) AND rollback failed (${rollbackErr.message}); backup preserved at ${backupDir}`);
+        }
+        throw swapErr;
+      }
+      fs.rmSync(backupHolder, { recursive: true, force: true });
+      backupHolder = null;
+      movedExisting = false;
+    } else {
+      fs.renameSync(stageDir, outDir);
+    }
+  } catch (err) {
+    try { fs.rmSync(stageDir, { recursive: true, force: true }); } catch {}
+    if (backupHolder && !movedExisting) {
+      try { fs.rmSync(backupHolder, { recursive: true, force: true }); } catch {}
+    }
+    const stateNote = movedExisting ? 'требуется ручное восстановление из backup-каталога' : 'прежний каталог сохранён';
+    console.error(`❌ atlas-promote-places: ошибка транзакционной публикации (${err.message}); ${stateNote}.`);
+    process.exit(1);
+  }
 }
 
 function scoreToStatus(score) {
@@ -215,11 +509,14 @@ function main() {
     }
   }
 
-  // 3c. Висячие parentId (экстрактор предлагал родителя, которого нет как записи) —
-  // убрать, кандидата сохранить в notes.
+  // 3c. Висячие и самоссылочные parentId (экстрактор предлагал родителя, которого нет
+  // как отдельной записи, либо idRenames свёл место к имени родителя) — убрать.
   const allIds = new Set(places.map((p) => p.id));
   for (const p of places) {
-    if (p.parentId && !allIds.has(p.parentId)) {
+    if (p.parentId && p.parentId === p.id) {
+      p.notes = [p.notes, 'self-parent removed (место самостоятельное)'].filter(Boolean).join(' | ');
+      delete p.parentId;
+    } else if (p.parentId && !allIds.has(p.parentId)) {
       p.notes = [p.notes, `parent-candidate: ${p.parentId} (записи нет — место самостоятельное)`].filter(Boolean).join(' | ');
       delete p.parentId;
     }
@@ -237,13 +534,13 @@ function main() {
     process.exit(1);
   }
 
-  // 5. Запись каталога.
-  fs.rmSync(OUT_DIR, { recursive: true, force: true });
-  fs.mkdirSync(OUT_DIR, { recursive: true });
+  // 4b. Fail-closed защита от деструктивной перезаписи (W127–129, #2448 / #2458):
+  // не удалять и не перезаписывать OUT_DIR, если канонические входы теряют карточки,
+  // вхождения karty/*/route.json или выверенные поля (включая names.gr и чистоту names.he).
+  assertNoDestructiveLoss(places, seen, review);
+
+  // 5. Транзакционная запись каталога через sibling staging-каталог с rollback.
   places.sort((a, b) => a.id.localeCompare(b.id));
-  for (const p of places) {
-    fs.writeFileSync(path.join(OUT_DIR, p.id + '.json'), JSON.stringify(p, null, 2) + '\n');
-  }
   const index = {
     $comment: 'Генерируется atlas-promote-places.js — не править руками. Атрибуция: identifications/geo частично из OpenBible.info Bible Geocoding Data (CC BY 4.0, snapshot 2021-11).',
     count: places.length,
@@ -252,7 +549,7 @@ function main() {
     byType: stats.byType,
     ids: places.map((p) => p.id),
   };
-  fs.writeFileSync(path.join(OUT_DIR, '_index.json'), JSON.stringify(index, null, 2) + '\n');
+  publishCatalogAtomically(OUT_DIR, places, index);
   console.log(`[atlas-promote] мест: ${places.length} (reviewed: ${stats.reviewed}, needsReview: ${stats.total - stats.reviewed})`);
   console.log('  типы:', JSON.stringify(stats.byType));
 }

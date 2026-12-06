@@ -2,7 +2,7 @@
   "id": "athens-areopagus",
   "names": {
     "ru": "Афины · Ареопаг",
-    "he": "Ἀθῆναι"
+    "gr": "Ἀθῆναι"
   },
   "type": "mountain",
   "notes": "SUB-LOCATION: проверить parentId | parent-candidate: athens (записи нет — место самостоятельное)",
