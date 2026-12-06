@@ -1,0 +1,96 @@
+#!/usr/bin/env node
+/**
+ * atlas-placement-invariant-contract.mjs — контракт на СМЫСЛ сверки координат.
+ *
+ * Защищает не числа, а рассуждение, на котором держится
+ * `scripts/atlas-placement-consistency.js`. Если конвейер реестра изменят так,
+ * что инвариант «single-map placement = копия route» перестанет быть верным,
+ * этот контракт обязан упасть — иначе гейт G5a начнёт требовать неверного.
+ *
+ * Проверяется:
+ *   1. Экстрактор действительно копирует координату вербатим
+ *      (`x: p.x, y: p.y` в atlas-extract-places.js).
+ *   2. Экстрактор действительно берёт ПЕРВОЕ вхождение семейства как placement
+ *      (`if (!placements[fam]) placements[fam] = { x: o.x, y: o.y }`).
+ *   3. Живая проверка деривации: для каждого single-map места в текущем
+ *      репозитории `placements[family]` совпадает с `route.places[].x/y`.
+ *      Это ловит дрейф даже если скрипты формально на месте.
+ *   4. Мульти-картные места в текущем репозитории не обязаны совпадать со
+ *      ВСЕМИ картами, но обязаны совпадать хотя бы с одной — иначе инвариант
+ *      «первое вхождение» тоже нарушен.
+ *   5. Скрипт сверки существует и имеет режим --check (иначе гейт G5a пуст).
+ *
+ * Запуск: node scripts/atlas-placement-invariant-contract.mjs
+ * Выход: exit 1 при нарушении любого пункта.
+ */
+import assert from 'node:assert/strict';
+import fs from 'node:fs';
+import path from 'node:path';
+import { fileURLToPath } from 'node:url';
+
+const ROOT = path.dirname(fileURLToPath(new URL('.', import.meta.url)));
+const KARTY = path.join(ROOT, 'karty');
+const PLACES = path.join(ROOT, 'data', 'atlas', 'places');
+
+// 1 + 2. Конвейер: экстрактор копирует координату вербатим и фиксирует первое вхождение.
+const extract = fs.readFileSync(path.join(ROOT, 'scripts', 'atlas-extract-places.js'), 'utf8');
+assert.ok(/x:\s*p\.x,\s*y:\s*p\.y/.test(extract),
+  'atlas-extract-places.js обязан копировать route x/y вербатим (x: p.x, y: p.y)');
+assert.ok(/if\s*\(!placements\[fam\]\)\s*placements\[fam\]\s*=\s*\{\s*x:\s*o\.x,\s*y:\s*o\.y\s*\}/.test(extract),
+  'atlas-extract-places.js обязан брать ПЕРВОЕ вхождение семейства как placement');
+
+// 5. Скрипт сверки на месте и умеет --check.
+const consistencyPath = path.join(ROOT, 'scripts', 'atlas-placement-consistency.js');
+assert.ok(fs.existsSync(consistencyPath), 'scripts/atlas-placement-consistency.js обязан существовать');
+assert.ok(fs.readFileSync(consistencyPath, 'utf8').includes("'--check'"),
+  'atlas-placement-consistency.js обязан поддерживать --check для гейта');
+
+// 3 + 4. Живая проверка деривации на реальных данных.
+const spaces = JSON.parse(fs.readFileSync(path.join(ROOT, 'data', 'atlas', 'coordinate-spaces.json'), 'utf8')).spaces;
+const familyOf = {};
+for (const [fam, sp] of Object.entries(spaces)) for (const slug of sp.maps || []) familyOf[slug] = fam;
+
+const occ = new Map();
+for (const slug of fs.readdirSync(KARTY)) {
+  if (slug.startsWith('_')) continue;
+  const f = path.join(KARTY, slug, 'route.json');
+  if (!fs.existsSync(f)) continue;
+  for (const p of JSON.parse(fs.readFileSync(f, 'utf8')).places || []) {
+    if (typeof p.x === 'number' && typeof p.y === 'number') occ.set(`${slug}:${p.id}`, { x: p.x, y: p.y });
+  }
+}
+
+let singleMap = 0;
+let multiMap = 0;
+const hardFailures = [];
+const softFailures = [];
+
+for (const file of fs.readdirSync(PLACES)) {
+  if (!file.endsWith('.json') || file.startsWith('_')) continue;
+  const place = JSON.parse(fs.readFileSync(path.join(PLACES, file), 'utf8'));
+  for (const [fam, placement] of Object.entries(place.placements || {})) {
+    const mine = (place.maps || []).filter((m) => familyOf[m.slug] === fam && occ.has(`${m.slug}:${m.localId}`));
+    if (!mine.length) continue;
+    const hits = mine.filter((m) => {
+      const o = occ.get(`${m.slug}:${m.localId}`);
+      return o.x === placement.x && o.y === placement.y;
+    });
+    if (mine.length === 1) {
+      singleMap++;
+      if (!hits.length) hardFailures.push(`${place.id}[${fam}] placement=${placement.x},${placement.y} route=${occ.get(`${mine[0].slug}:${mine[0].localId}`).x},${occ.get(`${mine[0].slug}:${mine[0].localId}`).y}`);
+    } else {
+      multiMap++;
+      if (!hits.length) softFailures.push(`${place.id}[${fam}] не совпал ни с одной из ${mine.length} карт`);
+    }
+  }
+}
+
+assert.ok(singleMap > 0, 'в репозитории должны быть single-map места — иначе проверка вырождена');
+assert.deepEqual(hardFailures, [],
+  `single-map placement обязан совпадать с route: ${hardFailures.slice(0, 5).join('; ')}`);
+assert.deepEqual(softFailures, [],
+  `multi-map placement обязан совпасть хотя бы с одной картой: ${softFailures.slice(0, 5).join('; ')}`);
+
+console.log('✅ ATLAS PLACEMENT INVARIANT CONTRACT: PASS');
+console.log(`   single-map размещений проверено: ${singleMap} (жёсткий инвариант)`);
+console.log(`   multi-map размещений проверено:  ${multiMap} (мягкий инвариант)`);

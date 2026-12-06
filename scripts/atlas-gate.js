@@ -96,6 +96,10 @@ try {
 for (const [name, script, args] of [
   ['G6 инвентарь-паритет', 'atlas-inventory.js', ['--check']],
   ['G7 реестры валидны', 'atlas-data-check.js', []],
+  // G5a: route.json и канонический реестр — два владельца одной координаты.
+  // atlas-data-check проверяет членство/покрытие, но НЕ равенство значений.
+  ['G5a координаты route↔реестр', 'atlas-placement-consistency.js', ['--check']],
+  ['G5a-инвариант деривации', 'atlas-placement-invariant-contract.mjs', []],
   ['G2-контракт решения', 'atlas-gate-g2-contract.mjs', []],
 ]) {
   try {
