@@ -476,7 +476,7 @@
     },
     "iaa-tel-sheva-2025": {
       "canonicalUrl": "https://hadashot.iaa.org.il/Report_Detail_Eng.aspx?id=26636",
-      "accessedAt": "2026-07-24",
+      "accessedAt": "2026-12-06",
       "publicationYear": 2025,
       "locatorType": "field-report",
       "workType": "excavation-report",
@@ -485,7 +485,9 @@
       "perspective": "general",
       "evidenceUse": "high",
       "identifiers": {
-        "iaaReport": "26636"
+        "iaaReport": "26636",
+        "permit": "A-9218",
+        "author": "Anastassia Dobrinin"
       }
     },
     "iaa-tel-sheva-campus-2025": {
@@ -504,7 +506,7 @@
     },
     "iaa-beersheba-hadassah-2025": {
       "canonicalUrl": "https://hadashot.iaa.org.il/Report_Detail_Eng.aspx?id=27693",
-      "accessedAt": "2026-07-24",
+      "accessedAt": "2026-12-06",
       "publicationYear": 2025,
       "locatorType": "field-report",
       "workType": "excavation-report",
@@ -513,12 +515,14 @@
       "perspective": "general",
       "evidenceUse": "high",
       "identifiers": {
-        "iaaReport": "27693"
+        "iaaReport": "27693",
+        "permit": "A-9009",
+        "author": "Tal Kayesar"
       }
     },
     "iaa-beersheba-trumpeldor-2024": {
       "canonicalUrl": "https://hadashot.iaa.org.il/Report_Detail_Eng.aspx?id=26486",
-      "accessedAt": "2026-07-24",
+      "accessedAt": "2026-12-06",
       "publicationYear": 2024,
       "locatorType": "field-report",
       "workType": "excavation-report",
@@ -527,13 +531,15 @@
       "perspective": "general",
       "evidenceUse": "high",
       "identifiers": {
-        "iaaReport": "26486"
+        "iaaReport": "26486",
+        "permit": "A-8951",
+        "author": "Tal Kayesar"
       }
     },
     "iaa-tel-sheva-chalcolithic": {
       "canonicalUrl": "https://publications.iaa.org.il/atiqot/vol87/iss1/3/",
-      "accessedAt": "2026-07-24",
-      "publicationYear": 2017,
+      "accessedAt": "2026-12-06",
+      "publicationYear": 2016,
       "locatorType": "journal-article",
       "workType": "journal-article",
       "authority": "secondary",
@@ -541,7 +547,10 @@
       "perspective": "general",
       "evidenceUse": "high",
       "identifiers": {
-        "atiqot": "87.3"
+        "atiqot": "87.3",
+        "doi": "10.70967/2948-040X.1772",
+        "author": "Yael Abadi-Reiss",
+        "pages": "43*-69*; 106"
       }
     },
     "iaa-nahal-beersheba-2013": {
@@ -901,7 +910,13 @@
       "review": "peer-reviewed",
       "perspective": "general",
       "evidenceUse": "high",
-      "identifiers": {}
+      "identifiers": {
+        "doi": "10.17498/kdeniz.1015403",
+        "authors": "Mehmet Önal; Süheyla İrem Mutlu; Semih Mutlu",
+        "journal": "Karadeniz Uluslararası Bilimsel Dergi",
+        "issue": "52",
+        "pages": "118-129"
+      }
     },
     "biu-gath-final-report": {
       "canonicalUrl": "https://cris.biu.ac.il/en/publications/tell-es-safigath-i-the-1996-2005-seasons/",
@@ -913,7 +928,11 @@
       "review": "institutional",
       "perspective": "general",
       "evidenceUse": "high",
-      "identifiers": {}
+      "identifiers": {
+        "isbn": "9783447067119",
+        "editor": "Aren M. Maeir",
+        "series": "Ägypten und Altes Testament 69"
+      }
     },
     "biu-gath-overview": {
       "canonicalUrl": "https://cris.biu.ac.il/en/publications/the-tell-e%E1%B9%A3-%E1%B9%A3%C3%A2figath-archaeological-project-overview-overview/",
@@ -957,7 +976,7 @@
     },
     "bm-babylonian-chronicle-21946": {
       "canonicalUrl": "https://www.britishmuseum.org/collection/object/W_1896-0409-51",
-      "accessedAt": "2026-07-24",
+      "accessedAt": "2026-12-06",
       "publicationYear": null,
       "locatorType": "collection-page",
       "workType": "collection-record",
@@ -966,12 +985,14 @@
       "perspective": "general",
       "evidenceUse": "high",
       "identifiers": {
-        "museumObject": "W_1896-0409-51"
+        "museumObject": "W_1896-0409-51",
+        "bmNumber": "21946",
+        "abc": "5"
       },
       "subjectDate": {
-        "label": "late 7th–early 6th century BCE",
-        "startYear": -625,
-        "endYear": -580,
+        "label": "Chronicle span 605–594 BCE (Late Babylonian tablet copy c. 550–400 BCE)",
+        "startYear": -605,
+        "endYear": -594,
         "convention": "conventional-archaeological"
       }
     },
@@ -1199,7 +1220,10 @@
       "review": "institutional",
       "perspective": "general",
       "evidenceUse": "high",
-      "identifiers": {}
+      "identifiers": {
+        "isbn": "9789652210777",
+        "authors": "Yosef Garfinkel; Saar Ganor"
+      }
     },
     "hu-qeiyafa-vol2": {
       "canonicalUrl": "https://cris.huji.ac.il/en/publications/khirbet-qeiyafa-vol-2-excavation-report-2009-2013-stratigraphy-an/",
@@ -1211,7 +1235,10 @@
       "review": "institutional",
       "perspective": "general",
       "evidenceUse": "high",
-      "identifiers": {}
+      "identifiers": {
+        "isbn": "9789652210968",
+        "authors": "Yosef Garfinkel; Saar Ganor; Michael G. Hasel; Martin Klingbeil"
+      }
     },
     "iaa-dss-digital-library": {
       "canonicalUrl": "https://www.deadseascrolls.org.il/about-the-project/the-digital-library?locale=en_US",
@@ -1478,7 +1505,12 @@
       "perspective": "general",
       "evidenceUse": "high",
       "identifiers": {
-        "handle": "11573/1729743"
+        "handle": "11573/1729743",
+        "doi": "10.53131/VO2724-587X2024-2_4",
+        "authors": "Lorenzo Nigro; Jehad Yasine",
+        "journal": "Vicino Oriente",
+        "volume": "29",
+        "pages": "47-96"
       }
     },
     "sapienza-jericho-project": {
@@ -1495,8 +1527,8 @@
     },
     "sapienza-jericho-urban-diversity": {
       "canonicalUrl": "https://iris.uniroma1.it/handle/11573/1680717",
-      "accessedAt": "2026-07-24",
-      "publicationYear": 2022,
+      "accessedAt": "2026-12-06",
+      "publicationYear": 2023,
       "locatorType": "journal-article",
       "workType": "archaeological-synthesis",
       "authority": "secondary",
@@ -1504,7 +1536,10 @@
       "perspective": "general",
       "evidenceUse": "high",
       "identifiers": {
-        "handle": "11573/1680717"
+        "handle": "11573/1680717",
+        "doi": "10.13173/9783447119030.399",
+        "author": "Lorenzo Nigro",
+        "pages": "399-414"
       }
     }
   },

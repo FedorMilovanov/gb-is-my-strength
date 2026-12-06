@@ -295,12 +295,13 @@
       "tier": "official-collection",
       "status": "active",
       "verification": "verified",
-      "verifiedAt": "2026-07-24",
+      "verifiedAt": "2026-12-06",
       "maps": [
         "plenenie"
       ],
       "places": [],
-      "accessedAt": "2026-07-24",
+      "note": "ABC 5 (Jerusalem Chronicle): covers 605–594 BCE (21st year of Nabopolassar through 11th year of Nebuchadnezzar II, including the 597 BCE campaign against Jerusalem). Clay tablet copy dated by the British Museum to 550–400 BCE.",
+      "accessedAt": "2026-12-06",
       "topics": [
         "babylon",
         "jerusalem"
@@ -825,14 +826,15 @@
       "tier": "primary-excavation",
       "status": "active",
       "verification": "verified",
-      "verifiedAt": "2026-07-24",
+      "verifiedAt": "2026-12-06",
       "maps": [
         "avraam"
       ],
       "places": [
         "beersheba"
       ],
-      "accessedAt": "2026-07-24"
+      "note": "Urban salvage report (HA-ESI 137, Kayesar 2025, Permit A-9009): post-1918 British Mandate residential compound with mixed stray Roman/Byzantine sherds; reflects modern Be’er Sheva‘ stratigraphy, not Bronze Age patriarchal layers.",
+      "accessedAt": "2026-12-06"
     },
     {
       "id": "iaa-beersheba-trumpeldor-2024",
@@ -843,14 +845,15 @@
       "tier": "primary-excavation",
       "status": "active",
       "verification": "verified",
-      "verifiedAt": "2026-07-24",
+      "verifiedAt": "2026-12-06",
       "maps": [
         "avraam"
       ],
       "places": [
         "beersheba"
       ],
-      "accessedAt": "2026-07-24"
+      "note": "Urban salvage report (HA-ESI 136, Kayesar 2024, Permit A-8951): Late Roman/early Byzantine wall (4th–5th c. CE) and Ottoman/British Mandate remains; much later than the patriarchal narrative.",
+      "accessedAt": "2026-12-06"
     },
     {
       "id": "iaa-dss-digital-library",
@@ -1077,14 +1080,15 @@
       "tier": "primary-excavation",
       "status": "active",
       "verification": "verified",
-      "verifiedAt": "2026-07-24",
+      "verifiedAt": "2026-12-06",
       "maps": [
         "avraam"
       ],
       "places": [
         "beersheba"
       ],
-      "accessedAt": "2026-07-24"
+      "note": "Regional salvage report (HA-ESI 137, Dobrinin 2025, Permit A-9218): late Byzantine (6th–7th c. CE) seasonal one-room dwelling and modern clearance heaps, c. 4 km east of ancient Tel Be’er Sheva‘; not the Bronze/Iron Age tell.",
+      "accessedAt": "2026-12-06"
     },
     {
       "id": "iaa-tel-sheva-campus-2025",
@@ -1108,19 +1112,20 @@
       "id": "iaa-tel-sheva-chalcolithic",
       "title": "A Chalcolithic Settlement at Tel Sheva‘",
       "organization": "Israel Antiquities Authority",
-      "year": 2017,
+      "year": 2016,
       "url": "https://publications.iaa.org.il/atiqot/vol87/iss1/3/",
       "tier": "peer-reviewed",
       "status": "active",
       "verification": "verified",
-      "verifiedAt": "2026-07-24",
+      "verifiedAt": "2026-12-06",
       "maps": [
         "avraam"
       ],
       "places": [
         "beersheba"
       ],
-      "accessedAt": "2026-07-24"
+      "note": "Y. Abadi-Reiss, ‘Atiqot 87 (2016), pp. 43*–69* (Hebrew) and p. 106 (English summary), DOI 10.70967/2948-040X.1772; corrects prior year 2017.",
+      "accessedAt": "2026-12-06"
     },
     {
       "id": "icr-biblical-age",
@@ -1618,17 +1623,18 @@
       "id": "sapienza-jericho-urban-diversity",
       "title": "Jericho from the Neolithic to the Bronze and Iron Ages",
       "organization": "Sapienza University of Rome",
-      "year": 2022,
+      "year": 2023,
       "url": "https://iris.uniroma1.it/handle/11573/1680717",
       "tier": "peer-reviewed",
       "status": "active",
       "verification": "verified",
-      "verifiedAt": "2026-07-24",
+      "verifiedAt": "2026-12-06",
       "maps": [
         "ierrihon"
       ],
       "places": [],
-      "accessedAt": "2026-07-24",
+      "note": "L. Nigro, Proceedings of the 12th ICAANE (Bologna 2021), Vol. 2, Harrassowitz Verlag, Wiesbaden 2023, pp. 399–414, DOI 10.13173/9783447119030.399; corrects prior year 2022 (from IRIS PDF filename).",
+      "accessedAt": "2026-12-06",
       "topics": [
         "jericho"
       ]

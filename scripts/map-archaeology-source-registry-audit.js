@@ -192,6 +192,23 @@ const arjChronoIds = records['arj-abraham-chronology']?.identifiers;
 if (arjChronoIds?.author !== 'Matt McClellan' || arjChronoIds?.volume !== '5' || arjChronoIds?.pages !== '141-150') {
   fail('arj-abraham-identifiers', JSON.stringify(arjChronoIds));
 }
+if (records['iaa-tel-sheva-chalcolithic']?.publicationYear !== 2016 || records['iaa-tel-sheva-chalcolithic']?.identifiers?.doi !== '10.70967/2948-040X.1772') {
+  fail('atiqot-87-year-doi', `${records['iaa-tel-sheva-chalcolithic']?.publicationYear} / ${records['iaa-tel-sheva-chalcolithic']?.identifiers?.doi}`);
+}
+if (records['sapienza-jericho-urban-diversity']?.publicationYear !== 2023 || records['sapienza-jericho-urban-diversity']?.identifiers?.doi !== '10.13173/9783447119030.399') {
+  fail('sapienza-jericho-year-doi', `${records['sapienza-jericho-urban-diversity']?.publicationYear} / ${records['sapienza-jericho-urban-diversity']?.identifiers?.doi}`);
+}
+if (records['bm-babylonian-chronicle-21946']?.subjectDate?.startYear !== -605 || records['bm-babylonian-chronicle-21946']?.subjectDate?.endYear !== -594) {
+  fail('bm-21946-span', JSON.stringify(records['bm-babylonian-chronicle-21946']?.subjectDate));
+}
+for (const lateId of ['iaa-beersheba-hadassah-2025', 'iaa-beersheba-trumpeldor-2024', 'iaa-tel-sheva-2025']) {
+  const s = catalog.sources.find((item) => item.id === lateId);
+  if (!s?.note || s.note.trim().length < 40) fail('beersheba-late-context-note', `${lateId}: stratigraphic context note required`);
+}
+for (const [id, rec] of Object.entries(records)) {
+  if (rec?.identifiers?.doi && !/^10\.\d{4,9}\/\S+$/.test(rec.identifiers.doi)) fail('identifier-doi-format', `${id}: ${rec.identifiers.doi}`);
+  if (rec?.identifiers?.isbn && !/^97[89]\d{10}$/.test(rec.identifiers.isbn)) fail('identifier-isbn-format', `${id}: ${rec.identifiers.isbn}`);
+}
 
 const claimIds = new Set();
 for (const [index, claim] of claims.entries()) {
