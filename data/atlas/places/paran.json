@@ -19,7 +19,8 @@
   ],
   "needsReview": false,
   "sameAs": {
-    "openbible": "paran"
+    "openbible": "paran",
+    "wikidata": "Q912861"
   },
   "identifications": [
     {
@@ -36,6 +37,13 @@
         }
       ]
     }
+  ],
+  "bibleRefs": [
+    "Gen 21:21",
+    "Num 10:12",
+    "Num 12:16",
+    "Num 13:3",
+    "Deut 1:1"
   ],
   "notes": "Регион-подпись листа Авраама (период: bronze_middle; Быт 21:21 — Измаил «жил в пустыне Фаран»)."
 }

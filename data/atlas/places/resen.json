@@ -18,7 +18,9 @@
     }
   ],
   "needsReview": true,
-  "sameAs": {},
+  "sameAs": {
+    "wikidata": "Q7315204"
+  },
   "identifications": [
     {
       "status": "candidate",
@@ -34,6 +36,9 @@
         }
       ]
     }
+  ],
+  "bibleRefs": [
+    "Gen 10:12"
   ],
   "notes": "Город Нимрода (Быт 10:12; периоды: bronze_early, iron); «город великий» грамматически может относиться ко всей ассирийской агломерации (ср. Ион 3:3)."
 }
