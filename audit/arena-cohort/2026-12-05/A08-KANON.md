@@ -1,6 +1,6 @@
 # A08 — KANON — Research/editorial verification: FAQ parity, TMS attribution, reading-time and source consistency
 
-> **Campaign continuation (2026-12-05):** SUPER MAX «MASSIVE MAPS & GENEALOGY» — подтверждённые исправления 5 свободных карт, Unicode/editorial контракт `scripts/lib/map-copy-integrity.js`, опровергнутые гипотезы (RUSSYN JOS 6, Лк 3) и проверенные handoff-патчи владельцам #2445 / #2454: см. **[A08-KANON-MAPS-GENEALOGY.md](./A08-KANON-MAPS-GENEALOGY.md)**.
+> **Campaign continuation (2026-12-05):** SUPER MAX «MASSIVE MAPS & GENEALOGY» — подтверждённые исправления свободных карт, Unicode/editorial контракт `scripts/lib/map-copy-integrity.js`, опровергнутые гипотезы и проверенные handoff-патчи владельцам #2445 / #2454: см. **[A08-KANON-MAPS-GENEALOGY.md](./A08-KANON-MAPS-GENEALOGY.md)**. **Фаза 2 («ПРОДОЛЖАЙ»):** стела Месы (KAI 181) vs 4Цар 3:27 + замок крестоносцев Керак XII в., Телль эль-Хебуа I/II (`consensus → candidate`, Gardiner 1920 / RdE 62), водная система Мегиддо, 51 дословная цитата `div.verse` по RUSSYN + контракты `map-verse-quotes.js` / `map-primary-source-facts.js`; handoff #2450 (русские имена персон: 19→1 легитимное ВЗ/НЗ различие, 7→0 склеенных translit, полная детерминированная пересборка) и дополнение #2445 (11 цитат `avraam`).
 
 ## A. Identity and ownership
 

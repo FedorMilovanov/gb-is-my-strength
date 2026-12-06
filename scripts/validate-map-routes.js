@@ -9,6 +9,8 @@ const fs = require('fs');
 const path = require('path');
 const { getKartyHubInventory, isAtlasSheetDraft } = require('../src/lib/karty-hub-inventory.cjs');
 const { checkRouteFiles } = require('./lib/map-copy-integrity.js');
+const { checkRouteVerseFiles } = require('./lib/map-verse-quotes.js');
+const { checkPrimarySourceFiles } = require('./lib/map-primary-source-facts.js');
 
 const ROOT = path.join(__dirname, '..');
 const ROUTES_ROOT = path.join(ROOT, 'karty');
@@ -510,6 +512,23 @@ function checkMapCopyIntegrity(files) {
   }
 }
 
+function checkMapVerseQuotes(files) {
+  const result = checkRouteVerseFiles(files);
+  for (const warning of result.warnings) console.log(`⚠️ map verse-quote debt ratchet: ${warning}`);
+  for (const error of result.errors) bad(`map verse quotes: ${error}`);
+  if (result.ok) {
+    ok(`map verse quotes verbatim/ratchet-bounded (${result.checked} canonical quotes vs RUSSYN, ${result.deuterocanonical} deuterocanonical accounted, ${result.totalFindings} budgeted legacy hit(s))`);
+  }
+}
+
+function checkMapPrimarySourceFacts(files) {
+  const result = checkPrimarySourceFiles(files);
+  for (const error of result.errors) bad(`map primary-source facts: ${error}`);
+  if (result.ok) {
+    ok(`map primary-source facts clean (${result.checks} rule check(s) across ${result.files} route file(s))`);
+  }
+}
+
 function main() {
   if (!fs.existsSync(schemaPath)) bad('karty/_shared/route.schema.json missing');
   else ok('route schema present');
@@ -523,6 +542,8 @@ function main() {
   files.sort().forEach(validateRoute);
   checkProtectedMapNames();
   checkMapCopyIntegrity(files);
+  checkMapVerseQuotes(files);
+  checkMapPrimarySourceFacts(files);
   const hubRouteFiles = files.filter(f => {
     try {
       return !isAtlasSheetDraft(JSON.parse(fs.readFileSync(f, 'utf8')));
