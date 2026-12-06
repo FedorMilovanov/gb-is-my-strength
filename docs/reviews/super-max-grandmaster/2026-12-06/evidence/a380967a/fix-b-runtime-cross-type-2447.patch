@@ -1,7 +1,8 @@
 diff --git a/src/components/genealogy/publishableAdapter.mjs b/src/components/genealogy/publishableAdapter.mjs
 --- a/src/components/genealogy/publishableAdapter.mjs
 +++ b/src/components/genealogy/publishableAdapter.mjs
-@@ -30,0 +31,21 @@
+@@ -30,2 +30,23 @@
+  */
 +function runtimeRelationPairKey(from, to) {
 +  return [from, to].sort(compareText).join('|');
 +}
@@ -23,7 +24,11 @@ diff --git a/src/components/genealogy/publishableAdapter.mjs b/src/components/ge
 +    `Publishable runtime relation type conflict (parent and spouse on one pair): ${uniqueConflicts.join(', ')}`);
 +}
 +
-@@ -39,0 +61 @@
+ function publishableRelationKey(relation) {
+@@ -39,2 +60,3 @@
+     'Publishable relations are required for relation evidence');
 +  assertNoRuntimeCrossTypePairs(relations);
-@@ -101,0 +124 @@
+   invariant(Array.isArray(textualAssertions?.assertions),
+@@ -101,1 +123,2 @@
+     'Publishable relations are required');
 +  assertNoRuntimeCrossTypePairs(relations);
