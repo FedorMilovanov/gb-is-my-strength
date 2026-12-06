@@ -2,10 +2,7 @@ diff --git a/scripts/build-scripture-occurrence-index.mjs b/scripts/build-script
 index 0435c92f2..a23af5b55 100644
 --- a/scripts/build-scripture-occurrence-index.mjs
 +++ b/scripts/build-scripture-occurrence-index.mjs
-@@ -24,6 +24,13 @@ export const OUTPUT_FILE = path.join(ROOT, 'data/scripture-search-index.json');
- const MANIFEST_FILE = path.join(ROOT, 'data/search-manifest.json');
- const SOURCE_EXTENSIONS = new Set(['.astro', '.mdx', '.html']);
- const SAFE_ANCHOR = /^[A-Za-zА-Яа-яЁё0-9][A-Za-zА-Яа-яЁё0-9_:.-]{0,127}$/u;
+@@ -26,0 +27,7 @@ const SAFE_ANCHOR = /^[A-Za-zА-Яа-яЁё0-9][A-Za-zА-Яа-яЁё0-9_:.-]{0,1
 +// Hosts that cannot serve as a scripture destination (mirrors the dist host oracle in
 +// scripts/scripture-occurrence-index-contract.mjs: document root, control, inline fragment).
 +const ANCHOR_REJECT_TAGS = new Set([
@@ -13,13 +10,7 @@ index 0435c92f2..a23af5b55 100644
 +  'button', 'input', 'select', 'textarea',
 +  'span', 'p', 'li', 'figcaption', 'caption', 'strong', 'em', 'a', 'small', 'time', 'code', 'abbr', 'cite', 'q', 'b', 'i',
 +]);
- 
- function readJson(file) {
-   return JSON.parse(fs.readFileSync(file, 'utf8'));
-@@ -260,6 +267,15 @@ export function nearestExplicitAnchor(source, offset, extension) {
-     // key, is not forwarded to the document, and may repeat many times per
-     // page, so it must never be projected as a dist anchor.
-     if (/^<[A-Z]/.test(match[0])) continue;
+@@ -262,0 +270,9 @@ export function nearestExplicitAnchor(source, offset, extension) {
 +    // A07-C5: the search modal sells an anchored occurrence as "Переход к разделу".
 +    // A host is not a section: `<main id>` drops the reader at the page root, `<button id>`
 +    // on a control, `<span id>`/`<figcaption id>` on an inline fragment, and
@@ -29,6 +20,3 @@ index 0435c92f2..a23af5b55 100644
 +    const hostName = hostTag ? hostTag[1].toLowerCase() : '';
 +    if (ANCHOR_REJECT_TAGS.has(hostName)) continue;
 +    if (/faq-accordion__body/u.test(match[0])) continue;
-     const attribute = literalIdAttribute(match[0]);
-     if (!attribute) continue;
-     const value = attribute.value;
