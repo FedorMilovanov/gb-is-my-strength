@@ -1,0 +1,254 @@
+# A07 — SIFT — handoff to the owners of the occupied files
+
+**From:** A07 / SIFT (Scripture search) · **To:** owner of `js/search.js` (PR #2438) and owner of `data/scripture-search-index.json` (PR #2445)
+**Exact head of this handoff:** head ветки в PR #2459 на момент чтения (файл обновляется вместе с полосой) · **Code head:** `49d31eb85238d8c01ba5ddac89696eba15262e22` (код с тех пор не менялся)
+**Base:** `132dcbbeae7bf5d3182d69a8594bd897cca673f6`; `main` at handoff `642b615fe0de2976af3238c75151c97799fd4426`
+
+Правила, которые я соблюдаю и не буду нарушать без явной передачи владения:
+
+- `js/search.js` и `data/scripture-search-index.json` я **не редактирую**; параллельных PR не создаю; существующую полосу #2438 не продолжаю.
+- `--enforce-hosts` **не включён** в обязательный CI и не будет включён мной; включать его можно только после переякоривания адресатов и согласования политики допустимых hosts.
+- Пять пунктов ниже — **пять отдельных контрактов**, не один патч. Каждый независимо mergeable, у каждого свой приёмочный критерий и свои фикстуры.
+- Мой PR #2459 даёт только инструмент наблюдения и доказательства; он не претендует на роль исправления.
+
+---
+
+## Обновление round 2 (2026-12-06) — C1 закрыт кодом, C5 готов патчем
+
+**C1 — ИСПРАВЛЕН в этой ветке.** #2438 смёржен, `js/search.js` освободился; ни один из 20 открытых PR файл не трогает. Якорь проблемы: индекс хранит родительный ярлык («Матфея 5:20»), таблица `BK` в модалке переводила сокращения в именительный («мф» → «матфей»), сравнение строгое → 774 из 3 550 вхождений (21,80 %) были недостижимы при запросе тем сокращением, которое напечатано в статье. Правка: пять записей в `BK` + `__gbScriptureKey()` только для Scripture-скоупа (свободный текст не задет, `$()` не изменена), паритет 3 550/3 550, фикстуры запросов 15/15 (было 5/15). Гейт: `scripts/search-scripture-alias-parity-contract.mjs` в workflow Scripture Occurrence Index. Подробности — §L отчёта.
+
+---
+
+## Обновление round 2 (2026-12-06) — состояние владения и готовый патч C5
+
+**Что изменилось с момента передачи.** `main` ушёл с `642b615` на `3f8f9d9` — **#2438 смёржен**. Следствия для владения:
+
+| Файл | Было | Сейчас |
+|---|---|---|
+| `js/search.js` | владелец — PR #2438 | **свободен**: открытых PR на файл нет (C1–C4 можно реализовывать) |
+| `data/scripture-search-index.json` | владелец — PR #2445 | **по-прежнему занят** (#2445 открыт) |
+
+**C5 перепроверен на новом `main` и не исправлен:** `--audit-hosts` на сборке `3f8f9d9` даёт те же `622 адресата / 1930 вхождений` и `67 / 94 (4,87 %)`. #2445 индекс двигает, но якоря не переякоривает.
+
+**C5 готов как проверенный патч, а не как предложение.** `patches/c5-section-only-anchors.patch` (13 строк в `scripts/build-scripture-occurrence-index.mjs`) + перегенерация индекса:
+
+```bash
+git apply audit/arena-cohort/2026-12-05/patches/c5-section-only-anchors.patch
+node scripts/build-scripture-occurrence-index.mjs --write
+node scripts/scripture-occurrence-index-contract.mjs --dist=dist --enforce-hosts   # проходит
+```
+
+Проверено: дефектных адресатов 67 → **0**, анкорированных вхождений 1930 → 1844 (−86 деградируют в «Упоминание в материале», 8 получают настоящий section-якорь), ссылки/вхождения не меняются (1389 / 3550), `--enforce-hosts` на пропатченном индексе зелёный. Поштучно — `c5-degraded-anchors.json`. Подробности и ограничения — §K отчёта.
+
+**Почему патч не применён мной.** Перегенерация трогает `data/scripture-search-index.json`, занятый #2445. Применение — за владельцем файла или по отдельному разрешению; `--enforce-hosts` в CI включать не мне (и он остаётся выключенным).
+
+---
+
+## C1 — Единая нормализация алиасов книг
+
+**Владелец файла:** PR #2438 (`js/search.js`).
+**Проблема.** Продюсер индекса берёт имя книги из реестра (`data/bible/books.json`, `aliases[0]` — родительный падеж), потребитель расширяет аббревиатуры собственной таблицей `BK` в именительный падеж; сравнение строгое (`js/search.js`, смещение 33949: `if($(n[r].label)===i)`), промах молча уходит в Pagefind.
+**Доказательство.** 774 / 3 550 вхождений (21,80 %), 305 / 1 389 ссылок, 328 написаний; 754 из 774 — четыре Евангелия. `Мф 5:20` → нет группы вхождений (`6 рез.`), `Матфея 5:20` → `12 вх.` Сам продукт разрешает оба написания через `src/lib/bible-reference-core.mjs`; единственный кросс-чек — `scripts/search-scripture-suggestion-contract.mjs:10` — фиксирует четыре резолвящиеся ссылки и ни одного Евангелия.
+**Требуемое изменение.** Один нормализатор, произведённый из `data/bible/books.json`; вторая таблица удаляется. Сравнение — по каноническому `bookId:key`, а не по строке падежа.
+**Приёмка.** (1) Контракт итерирует **все** `references[].occurrences[].raw` и требует `normalize(raw) === normalize(label)` → 3 550/3 550. (2) Отрицательные фикстуры `Мф 5:20`, `Нав. 1:8`, `Псалом 23` разрешаются в «Матфея 5:20», «Иисус Навин 1:8», «Псалтирь 23». (3) Положительные контроли `Рим 8:28`, `Иер 17:9`, `Тит 1` сохраняются. (4) При откате нормализатора гейт падает.
+**Риски.** Изменение поведения поиска для 754 вхождений; нужен прогон палитры по матрице запросов. Откат — возврат таблицы, гейт снова красный.
+
+## C2 — ИСПРАВЛЕН в этой ветке вариантом (b) (round 5)
+
+Точность адресата теперь требует настоящего фрагмента: `exactScripture && url.includes('#')`. 1 620 route-only вхождений больше не притворяются точными — ридер получает запрос и пытается найти текст, при неудаче отдаёт `gb:search-source-fallback`. Вариант (c) (флаг свидетеля в индексе) остаётся лучше, но требует занятого #2445. Детали — §O отчёта.
+
+## C2 — Решение для route-only результатов и handoff в Reader
+
+**Владелец файла:** PR #2438 (`js/search.js`) + решение владельца по `src/runtime/reader-search-handoff.js`.
+**Проблема.** `exactScripture:!!(exactScripture||e.isExactScripture)` ставится и для вхождений без якоря; `reader-search-handoff.js:88` выходит досрочно → **1 620 вхождений** открывают верх документа, хотя контракт индекса гарантирует текстовый свидетель для 3 518 из 3 550 (`scripture-occurrence-index-contract.mjs:362`).
+**Варианты.** (a) оставить как есть; (b) `locate()` для всех route-only; (c) `locate()` только при наличии текстового свидетеля в строке индекса.
+**Рекомендация.** (c) — самый узкий правдивый вариант; требует флага в данных индекса (см. C5, один и тот же владелец файла).
+**Приёмка.** Тест назначения: абзац со ссылкой в вьюпорте, фокус, событие `gb:search-source-focused`; для `manifest-metadata` без текста — `gb:search-source-fallback` без выдуманного фрагмента. Обновить `scripts/reader-search-handoff-unit-contract.mjs:327` и `:332` (сейчас они фиксируют текущее поведение).
+
+## C3 — ИСПРАВЛЕН в этой ветке (round 3)
+
+Таймаут 8 000 мс + `AbortController` + один повтор + сброс `loaded` при неудаче + `exhausted` после второй неудачи. Гейт: `scripts/search-scripture-index-resilience-contract.mjs` (фейковые таймеры, четыре сценария, падает на исходном файле). Детали и ограничения (в частности, отсутствие видимого статуса) — §M отчёта. Ниже — исходная постановка для истории.
+
+## C3 — Восстановление загрузки индекса после transient fetch failure
+
+**Владелец файла:** PR #2438 (`js/search.js`).
+**Проблема.** `__gbFlushScriptureIndex(null)` ставит `loaded=true` при ошибке; `__gbLoadScriptureIndex` после этого не ходит в сеть. Нет таймаута, нет `AbortController`, нет видимого статуса.
+**Доказательство.** jsdom: первый fetch бросает → `fetchCalls` остаётся 1, «Иоанна 3:16» → `[]`, `0 рез.`, повтор — то же. Индекс 4 504 100 Б (742 295 gzip), `cache:"no-cache"`.
+**Требуемое изменение.** Таймаут + retry-once + сброс `loaded` при неудаче + честный статус («точный указатель недоступен»).
+**Приёмка.** Тест «fail-then-succeed в одной сессии» возвращает точные вхождения; зависший запрос не оставляет «Ищу точные вхождения…» навсегда; существующий `indexFailureFallsBack` по-прежнему не изобретает результатов.
+**Риски.** Двойной запрос 742 КБ gzip на плохой сети — ограничить retry одним повтором и только после таймаута.
+
+## C4 — ИСПРАВЛЕН в этой ветке (round 4)
+
+`.cp-group` получил `role="group"` + `aria-labelledby` на свой видимый заголовок; в браузерный контракт `scripts/search-modal-browser-contract.mjs` добавлена проверка «у каждой группы есть имя, каждая опция внутри группы, опции не потеряны, вложенных listbox нет». Детали — §N отчёта. Ниже — исходная постановка.
+
+## C4 — ARIA-группировка списка результатов
+
+**Владелец файла:** PR #2438 (`js/search.js`).
+**Проблема.** `#cp-listbox` (`role="listbox"`) содержит `div.cp-group` без `role="group"`; заголовок группы — `div.cp-group-hd` без связи с группой.
+**Требуемое изменение.** `role="group"` + `aria-label` на `.cp-group` (или `aria-labelledby` на `.cp-group-hd`).
+**Приёмка.** Дерево ролей: `listbox → group → option`; опции сохраняют уникальные id, `aria-selected`, `aria-activedescendant`. Проверка — в браузерном тесте с дампом AX-дерева, не только по разметке.
+**Риски.** Минимальные; изменить только атрибуты, не порядок узлов.
+
+## C5 — 67 адресатов / 94 вхождения, которые не ведут к видимому section-like host
+
+**Владелец файла:** PR #2445 (`data/scripture-search-index.json`) + продюсер `scripts/build-scripture-occurrence-index.mjs`.
+**Проблема.** Якорь выбирается как ближайший предшествующий `id` без проверки, что хост — section-like и отрендерен.
+
+| Хост | Адресатов | Вхождений |
+|---|---|---|
+| `<main id="main-content">` | 33 | 42 |
+| закрытый ответ FAQ (`max-height:0` + `inert`) | 20 | 27 |
+| `button` (в т.ч. `#nagFontInc`) | 3 | 4 |
+| inline (`figcaption`, `span`, `p`, `li`) | 11 | 21 |
+
+**Требуемое изменение.** Политика допустимых хостов в продюсере: `h1–h4`/`section`/`figure`; запрет `main`, контролов, inline и содержимого закрытых аккордеонов/`<details>`; иначе вхождение понижается до «Упоминание в материале». Для C2 — флаг «есть текстовый свидетель» в строке индекса.
+**Точка правки (для владельца файла).** `scripts/build-scripture-occurrence-index.mjs:250-274` — `nearestExplicitAnchor()` уже держит в руках текст тега (`match[0]` в строке 264) и `literalIdAttribute(...)`, но возвращает только строку id. Политика хоста делается локально в этой функции: вместо единственного `last` вести список кандидатов и принимать только section-like хосты (`h1–h4`, `section`, `figure`), отвергая `main`, `button`, `input`, `figcaption`, `span`, `p`, `li`, а также `div` с классом `faq-accordion__body`. Возврат `null` уже штатно понижает вхождение до route-only — менять вызывающий код (строка 470) не нужно.
+
+**Отрицательные фикстуры продюсера** (в духе уже существующих в контракте): `<main id="m">…</main>`, `<button id="b">A+</button>`, `<figure><figcaption id="c">…</figcaption></figure>` → `nearestExplicitAnchor` обязан вернуть `null`; `<h2 id="h">` и `<section id="s">` → вернуть id.
+
+**Семантика секционных адресатов (проверено, отрицательный результат).** Из 554 section-like адресатов цитата целиком внутри своего раздела у **548 (98,9 %)**, ни одной — у **6 (1,1 %)**. То есть политика хостов не ломает здоровое большинство; шесть исключений (`#part2`, `#part3`, `#chto-dalshe`, `#chto-zdes-namerenno-ne-resheno`, два `#gbs2Hero`) стоит включить в тот же коммит. Для `figure`/hero — либо запрет, либо требование заголовка внутри.
+
+**Приёмка.** `node scripts/scripture-occurrence-index-contract.mjs --dist=dist --audit-hosts` → `not a section: 0`; затем, отдельным решением владельца, `--enforce-hosts` добавляется в CI. Инструмент уже в `main`-полосе этого PR (#2459), менять его не нужно.
+**Риски.** Меняются адресаты 67 вхождений; нужен прогон «до/после» по списку из `--audit-hosts` и проверка, что ни один читательский переход не стал хуже.
+
+---
+
+## Порядок, который я предлагаю
+
+1. C5 (данные) → C1 (матчинг) — оба дают наибольший пользовательский эффект и не зависят друг от друга.
+2. C3 — дешёвый локальный фикс устойчивости.
+3. C2 — только после решения владельца по варианту.
+4. C4 — попутно с любой правкой палитры.
+
+**Что нужно от владельцев:** явное освобождение файла или передача владения полосой. До этого я не трогаю ни `js/search.js`, ни `data/scripture-search-index.json` и не открываю второй PR.
+
+---
+
+## Приложение. Полный список 67 адресатов (выход `--audit-hosts` на `dist`, 622 адресата / 1 930 вхождений)
+
+**Проверено на двух базах.** `dist` собран отдельно на `132dcbbe` и на текущем `main` `642b615`: множества `(route, tag, kind)` для всех 67 совпадают, веса совпадают, итог один и тот же — 622 адресата / 1 930 вхождений / 67 не-секций (4,87 %). Список ниже актуален и на текущем `main`.
+
+Получено инструментом из этого PR (печать без ограничения в 40 строк; сама классификация не менялась). Это список «до» для владельца `data/scripture-search-index.json` — по нему удобно проверять «после».
+
+**document-root** (33)
+
+- `/hard-texts/angely-pod-mrakom-iuda-6-7-2-petra-2/#main-content` — `<main>`
+- `/hard-texts/blagovestie-mertvym-1-petra-4-5-6/#main-content` — `<main>`
+- `/hard-texts/duhi-v-temnice-noi-kreshchenie-pobeda/#main-content` — `<main>`
+- `/hard-texts/enoh-prorochestvoval-iuda-14-15-4q204/#main-content` — `<main>`
+- `/hard-texts/kniga-enoha-kotoroy-ne-bylo-kak-raznye-proizvedeniya-stali-korpusom/#main-content` — `<main>`
+- `/hard-texts/mozhno-li-doveryat-1-enohu-kanonicheskiy-audit/#main-content` — `<main>`
+- `/articles/lot-i-sodom/#content` — `<main>`
+- `/articles/myslennaya-zhizn-serdca/#main-content` — `<main>`
+- `/articles/tma-na-serdce/#main-content` — `<main>`
+- `/articles/starye-dorozhki-serdca/#main-content` — `<main>`
+- `/articles/krajne-li-isporcheno-serdce/#main-content` — `<main>`
+- `/articles/skrytye-idoly-serdca/#main-content` — `<main>`
+- `/articles/novoe-serdce/#main-content` — `<main>`
+- `/nagornaya/chast-1/#main-content` — `<main>`
+- `/nagornaya/chast-2/#main-content` — `<main>`
+- `/articles/serdce-hrista-k-nemoshchnym/#main-content` — `<main>`
+- `/articles/serdce-i-yazyk/#main-content` — `<main>`
+- `/articles/chto-bibliya-nazyvaet-serdcem/#main-content` — `<main>`
+- `/nagornaya/chast-3/#main-content` — `<main>`
+- `/articles/religioznoe-serdce/#main-content` — `<main>`
+- `/articles/serdce-i-sokrovishche/#main-content` — `<main>`
+- `/articles/sovest-vnutrenniy-sud/#main-content` — `<main>`
+- `/articles/serdce-i-telo/#main-content` — `<main>`
+- `/articles/svoboda-vo-hriste/#main-content` — `<main>`
+- `/articles/rimlyanam-7-veruyushchiy-ili-neveruyushchiy/#main-content` — `<main>`
+- `/articles/serdce-i-duh/#main-content` — `<main>`
+- `/articles/kak-menyaetsya-serdce/#main-content` — `<main>`
+- `/articles/hermenevticheskaya-otsenka-hristotsentrichnoy-germenevtiki/#content` — `<main>`
+- `/articles/serdce-ne-v-odinochku/#main-content` — `<main>`
+- `/articles/serdce-pod-skorbyu/#main-content` — `<main>`
+- `/articles/serdce-i-iskushenie/#main-content` — `<main>`
+- `/articles/strah-bozhij-rabskij-ili-synovnij/#main-content` — `<main>`
+- `/articles/osvobozhdennoe-serdce/#main-content` — `<main>`
+
+**closed-accordion-body** (20)
+
+- `/articles/krajne-li-isporcheno-serdce/#articles-krajne-li-isporcheno-serdce-faq-a2` — `<div>`
+- `/articles/krajne-li-isporcheno-serdce/#articles-krajne-li-isporcheno-serdce-faq-a1` — `<div>`
+- `/articles/hermenevticheskaya-otsenka-hristotsentrichnoy-germenevtiki/#articles-hermenevticheskaya-otsenka-hristotsentrichnoy-germenevtiki-faq-a2` — `<div>`
+- `/articles/20-antisovetov-pastoru/#articles-20-antisovetov-pastoru-faq-a4` — `<div>`
+- `/articles/20-antisovetov-pastoru/#articles-20-antisovetov-pastoru-faq-a5` — `<div>`
+- `/articles/20-antisovetov-pastoru/#articles-20-antisovetov-pastoru-faq-a6` — `<div>`
+- `/articles/20-antisovetov-pastoru/#articles-20-antisovetov-pastoru-faq-a1` — `<div>`
+- `/articles/kod-da-vinchi/#articles-kod-da-vinchi-faq-a3` — `<div>`
+- `/articles/kod-da-vinchi/#articles-kod-da-vinchi-faq-a5` — `<div>`
+- `/articles/kod-da-vinchi/#articles-kod-da-vinchi-faq-a7` — `<div>`
+- `/articles/kod-da-vinchi/#articles-kod-da-vinchi-faq-a8` — `<div>`
+- `/articles/hermenevticheskaya-otsenka-hristotsentrichnoy-germenevtiki/#articles-hermenevticheskaya-otsenka-hristotsentrichnoy-germenevtiki-faq-a1` — `<div>`
+- `/articles/kod-da-vinchi/#articles-kod-da-vinchi-faq-a2` — `<div>`
+- `/articles/kod-da-vinchi/#articles-kod-da-vinchi-faq-a1` — `<div>`
+- `/articles/20-antisovetov-pastoru/#articles-20-antisovetov-pastoru-faq-a3` — `<div>`
+- `/articles/kod-da-vinchi/#articles-kod-da-vinchi-faq-a6` — `<div>`
+- `/articles/krajne-li-isporcheno-serdce/#articles-krajne-li-isporcheno-serdce-faq-a3` — `<div>`
+- `/articles/kod-da-vinchi/#articles-kod-da-vinchi-faq-a4` — `<div>`
+- `/articles/20-antisovetov-pastoru/#articles-20-antisovetov-pastoru-faq-a2` — `<div>`
+- `/articles/hermenevticheskaya-otsenka-hristotsentrichnoy-germenevtiki/#articles-hermenevticheskaya-otsenka-hristotsentrichnoy-germenevtiki-faq-a3` — `<div>`
+
+**control** (3)
+
+- `/articles/krajne-li-isporcheno-serdce/#articles-krajne-li-isporcheno-serdce-faq-q1` — `<button>`
+- `/articles/krajne-li-isporcheno-serdce/#articles-krajne-li-isporcheno-serdce-faq-q2` — `<button>`
+- `/nagornaya/#nagFontInc` — `<button>`
+
+**inline** (11)
+
+- `/articles/lot-i-sodom/#lot-journey-caption` — `<figcaption>`
+- `/articles/lot-i-sodom/#lot-family-caption` — `<figcaption>`
+- `/articles/podrostok-za-kadrom-roditelyam-posle-razoblacheniya/#do-krizisa` — `<span>`
+- `/articles/podrostok-za-kadrom-roditelyam-posle-razoblacheniya/#ispravit-vred` — `<span>`
+- `/nagornaya/seriya/#aboutSeriesProseLabel` — `<p>`
+- `/articles/podrostok-za-kadrom-roditelyam-posle-razoblacheniya/#ne-tolko-ubrat` — `<span>`
+- `/articles/podrostok-za-kadrom-roditelyam-posle-razoblacheniya/#peresmatrivat-prichinu` — `<span>`
+- `/articles/dzhon-gill-chast-3-nasledie/#sec-church-gov-polity` — `<p>`
+- `/articles/podrostok-za-kadrom-roditelyam-posle-razoblacheniya/#ne-pokupat-prinyatie` — `<span>`
+- `/articles/podrostok-za-kadrom-roditelyam-posle-razoblacheniya/#net-moralnoy-komnaty-ozhidaniya` — `<span>`
+- `/journal/dossiers/g3/history/#g3-year-2019` — `<li>`
+
+---
+
+## Проверка дрейфа полос (read-only, после передачи)
+
+- **#2438, head `7c4530f`:** `js/search.js` 43 829 B против 43 349 B на `main` (+480); `BK` без изменений, `isExactScripture:!0` (×2), `loaded=!0`, `role:"group"` отсутствует → C1, C2, C3, C4 не реализованы; полоса закрывает только разметку и порядок.
+- **#2445, head `ceb11aff`:** индекс 1 394 ссылки / 3 556 вхождений, но **1 930 якорных и 622 адресата — без изменений** (добавлено 0, удалено 0, веса не менялись; 6 новых вхождений без якоря). Значит, **#2445 не закрывает C5 и не меняет список 67**: нужен отдельный коммит продюсера + регенерация.
+
+Приоритет не изменился: C5 → C1 → C3 → C2 → C4.
+
+---
+
+## Обновление round 8 (2026-12-06) — карты и генеалогия: навигации нет, адреса верны
+
+**Состояние владения на момент записи.** `main` = `a40c5b74` (#2471, a11y-правки `Header.astro`/`global.css`), моя ветка смержена с ним коммитом `4503a699`. Открыты и держат файлы, которые нужны для исправления C6: **#2445** (`data/scripture-search-index.json`, `karty/avraam/route.json`, `src/components/karty/avraam/AvraamMap.astro`), **#2454** (`karty/_engine/map-engine.js`), **#2466** (`karty/*/route.json`), **#2447** (`GenealogyTree.tsx`, `layout.ts`), **#2450 / #2452 / #2443** (данные и сборка генеалогии). Ничего из этого я не редактировал.
+
+**Что измерено (FACT, §Q отчёта).** В готовом DOM 114 страниц: 3 381 видимая ссылка на Писание, внутри `<a>` — 380 (11,24 %), и все 380 — навигационная мебель (похожие разделы, карточки, TOC), а не «стих → стих». Ссылок на стих (`#v<гл>-<ст>`) во всём `dist` — 0. `/karty/ishod/` — 29 ссылок, 0 ссылок-переходов; `/karty/avraam/` — 8 / 0; `/rodosloviye/` — 0 видимых (536 лежат в `props` острова, `DetailPanel.tsx:274-277` рисует `person.ref` как `<div>`). Причина не в забытом якоре: на сайте **нет адресуемой поверхности текста** (нет маршрута `/bible/`, `/app/` — лендинг Telegram-бота) и **поиск не принимает запрос** (`GBSearch.open()` без аргументов, `location.search` не читается). Поэтому «линкифицировать» ссылки на картах и в генеалогии сейчас нечем — любой `<a>` был бы ложью.
+
+**Что при этом в порядке.** Адреса ссылок существуют: 4 186 разобранных ссылок (данные карт 966, генеалогия 536, `raw` индекса 2 684) сверил с полным Синодальным текстом; подтверждённых несуществующих глав/стихов — **0**. Три флага разобраны как артефакт парсера и расхождение нумерации изданий (`Деян 19:41`/`Нав 6:27`).
+
+**Что нужно от владельцев (по возрастанию цены).**
+
+1. **Занято #2466/#2445:** у мест карт есть стабильные `id`/`placeId`, но страница не рендерит `id="place-<id>"`. Без этого якорей для вхождений взять негде.
+2. **Занято #2445:** `scripts/build-scripture-occurrence-index.mjs:250-274` и `:451` — продюсер берёт якоря только из заголовков разделов и читает только `record.inspection.files`. Нужны якоря мест карт и источник острова генеалогии; тогда 22 вхождения без якоря на `/karty/*/` и `/rodosloviye/` станут точными.
+3. **Занято #2447/#2450:** `DetailPanel.tsx:274-277` — до появления якорей (п. 1–2) оставить `<div>` и не ставить `<a>` в никуда.
+
+**Чего я не делал.** Не правил ни один занятый файл; `js/search.js` не трогал (запрет владельца); клиентское поведение карт/генеалогии в браузере не проверял — Playwright в песочнице не запускается, это CI-only. Скрипты замера разовые, в репозиторий не добавлены: контрактом CI они станут только после появления настоящих якорей, иначе гейт будет зелёным на пустоте.
+
+---
+
+## Обновление round 9 (2026-12-06) — генеалогия: девять подписей «Лк 3:26-30» не своим стихом
+
+**Найдено (FACT, §R отчёта).** В опубликованной проекции `/rodosloviye/` девять персон Лукиной ветви напечатаны с `ref` = «Лк 3:26-30», хотя их собственный TIPNR-ключ — `Luk.3.24` (Иосиф, Ианнай, Мелхий, Левий) или `Luk.3.25` (Наггесий, Если, Наум, Амос, Маттафия). Синодальный текст: 3:24 «Матфатов, Левиин, Мелхиев, Ианнаев, Иосифов», 3:25 «Маттафиев, Амосов, Наумов, Еслимов, Наггеев» — в 3:26–30 этих имён нет. Десятая персона того же блока, `matthat--luk-3-24`, уже имеет правильное «Лк 3:24».
+
+**Корень — первичные данные, не проекция.** `data/genealogy/genealogy.json` (v1-seed, `ref` у `naggesi_lk`, `esli_lk`, `naum_lk`, `amos_lk`, `mattathias2_lk`, `joseph_lk2`, `jannai_lk`, `melchi_lk2`, `levi_lk2`) → `scripts/genealogy-build/build.mjs:201` (`sourceRef: seed.ref ?? null`) → `v2/persons.json.skeleton.sourceRef` → `publishable/persons.json.ref` (копия проверена: 154/154 совпадений) → `DetailPanel.tsx:277`. Патч одной проекции оставил бы противоречие в seed.
+
+**Готовый патч, не применён (файл занят):** `patches/genealogy-luke-chain-refs.patch` — 9 строк в `data/genealogy/genealogy.json` (5 персон → «Лк 3:25», 4 → «Лк 3:24»). `git apply --check` проходит; после применения все 9 записей проверены (9/9), файл возвращён в исходное состояние. Порядок: применить → пересобрать `v2/persons.json` → пересобрать `publishable/persons.json` → пересобрать `/rodosloviye/`.
+
+**Рекомендация без патча (политика имён — владельца):** три имени расходятся и с цитируемым стихом, и с собственным `original` в той же записи — `cush--gen-10-6` «Хус» (כּוּשׁ, Синодальный «Хуш»), `put--gen-10-6` «Фув» (פּוּט, «Фут»), `menna--luk-3-31` «Менна» (Μαϊνάν, «Маинанов»). У всех трёх `ru.review=false`, `ru.verseRef=null`.
+
+**Что отверг сам, чтобы не отдать ложный дефект:** «имя не найдено в стихе» дало 15 персон, из них 12 — артефакт родительных падежей Синодального текста («Илиев», «Наумов»), реальных случаев три, а не пятнадцать. Одинаковые имена (Маттафия ×2, Иосиф ×2, Мелхий/Мелхий (Лк)) — не дубликаты: Маттафия есть в 3:25 и 3:26, Мелхий — в 3:24 и 3:29. Вне Лукиной ветви систематической ошибки адреса не нашёл: из 67 разобранных якорей 57 покрыты, 10 непокрытых объяснимы (первое упоминание ≠ основной отрывок).
+
+**Ограничение.** Аудирована опубликованная проекция (154 персоны из 3 056 в `v2/persons.json`); остальные 2 902 читателю не видны и их `sourceRef` не проверялся. Доля «непокрытых» посчитана по 67 разобранным якорям — оценка снизу.
