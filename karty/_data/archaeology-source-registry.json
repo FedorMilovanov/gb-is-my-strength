@@ -1028,14 +1028,15 @@
       "tier": "primary-excavation",
       "status": "active",
       "verification": "verified",
-      "verifiedAt": "2026-07-24",
+      "verifiedAt": "2026-12-06",
       "maps": [
         "avraam"
       ],
       "places": [
         "beersheba"
       ],
-      "accessedAt": "2026-07-24"
+      "note": "Final report (HA-ESI 125, Talis 2013, Permit A-6509): Iron Age IIB (8th c. BCE) three-phase extra-mural seasonal buildings c. 130 m SW of Tel Be’er Sheva‘; regional Iron Age II context, not Middle Bronze Age strata.",
+      "accessedAt": "2026-12-06"
     },
     {
       "id": "iaa-nahal-beersheba-west-2015",
@@ -1046,14 +1047,15 @@
       "tier": "primary-excavation",
       "status": "active",
       "verification": "verified",
-      "verifiedAt": "2026-07-24",
+      "verifiedAt": "2026-12-06",
       "maps": [
         "avraam"
       ],
       "places": [
         "beersheba"
       ],
-      "accessedAt": "2026-07-24"
+      "note": "Final report (HA-ESI 127, Talis 2015, Permit A-7111): Iron Age IIA single-stratum hazer settlement (Area A) and Byzantine field walls (Area B), c. 10 km SW of Tel Be’er Sheva‘; not Middle Bronze Age strata.",
+      "accessedAt": "2026-12-06"
     },
     {
       "id": "iaa-siloam-silwan-2014",
@@ -1103,14 +1105,15 @@
       "tier": "primary-excavation",
       "status": "active",
       "verification": "verified",
-      "verifiedAt": "2026-07-24",
+      "verifiedAt": "2026-12-06",
       "maps": [
         "avraam"
       ],
       "places": [
         "beersheba"
       ],
-      "accessedAt": "2026-07-24"
+      "note": "Preliminary report (HA-ESI 137, Fabian, Gil‘ad, Talis & Aladjem 2025, Permit A-5631): mainly Late Chalcolithic Ghassulian Culture (4500–4000 BCE) underground rooms and pits with sparse Byzantine/modern finds; not Middle Bronze Age strata.",
+      "accessedAt": "2026-12-06"
     },
     {
       "id": "iaa-tel-sheva-chalcolithic",
@@ -1331,14 +1334,14 @@
       "tier": "official-collection",
       "status": "active",
       "verification": "verified",
-      "verifiedAt": "2026-07-24",
+      "verifiedAt": "2026-12-06",
       "maps": [
         "david",
         "tsari"
       ],
       "places": [],
-      "note": "Official object record preserves the inscription and bibliography; disputed line readings remain disputed.",
-      "accessedAt": "2026-07-24",
+      "note": "Louvre AO 5066 (MNB 752 / MNB 752 BIS; KAI 181), from Diban: Louvre catalog header dates the stele to 830–805 BCE and inscription description notes engraving shortly after 842 BCE. Official object record preserves the inscription and bibliography; disputed line readings remain disputed.",
+      "accessedAt": "2026-12-06",
       "topics": [
         "moab"
       ]
@@ -1609,16 +1612,17 @@
       "title": "Jericho — Tell es-Sultan excavation project",
       "organization": "Sapienza University of Rome / Palestinian MOTA-DACH",
       "year": null,
-      "url": "https://www.antichita.uniroma1.it/eng/jericho-tell-es-sultan",
+      "url": "https://dipantichita.web.uniroma1.it/en/tell-es-sultangerico",
       "tier": "institutional-synthesis",
       "status": "active",
       "verification": "verified",
-      "verifiedAt": "2026-07-24",
+      "verifiedAt": "2026-12-06",
       "maps": [
         "ierrihon"
       ],
       "places": [],
-      "accessedAt": "2026-07-24",
+      "note": "Official Sapienza Dipartimento di Scienze dell’antichità project page (Director: Lorenzo Nigro); replaces migrated/unreachable legacy host www.antichita.uniroma1.it/eng/jericho-tell-es-sultan.",
+      "accessedAt": "2026-12-06",
       "topics": [
         "jericho"
       ]
@@ -1684,12 +1688,12 @@
       "id": "unesco-canaanite-city-states",
       "title": "Canaanite city-states tentative nomination",
       "organization": "UNESCO World Heritage Centre",
-      "year": null,
+      "year": 2026,
       "url": "https://whc.unesco.org/en/tentativelists/6949/",
       "tier": "institutional-synthesis",
       "status": "active",
       "verification": "verified",
-      "verifiedAt": "2026-07-24",
+      "verifiedAt": "2026-12-06",
       "maps": [
         "avraam"
       ],
@@ -1697,7 +1701,8 @@
         "shechem",
         "hebron"
       ],
-      "accessedAt": "2026-07-24"
+      "note": "UNESCO Tentative List submission Ref. 6949 (submitted 13 January 2026, criteria ii/iii/iv; includes Tell Balata, Tell al-Jib, and Tell el-Rumeida). Per UNESCO disclaimer, Tentative List text is the responsibility of the submitting State Party and is not an inscribed World Heritage listing.",
+      "accessedAt": "2026-12-06"
     },
     {
       "id": "unesco-hebron",

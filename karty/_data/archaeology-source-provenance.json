@@ -283,7 +283,9 @@
       "perspective": "general",
       "evidenceUse": "high",
       "identifiers": {
-        "handle": "11585/1050456"
+        "handle": "11585/1050456",
+        "author": "Nicolò Marchetti",
+        "series": "44. Kazı Sonuçları Toplantısı Bildirileri, Cilt 3"
       }
     },
     "mari-official-overview": {
@@ -396,8 +398,8 @@
     },
     "unesco-canaanite-city-states": {
       "canonicalUrl": "https://whc.unesco.org/en/tentativelists/6949/",
-      "accessedAt": "2026-07-24",
-      "publicationYear": null,
+      "accessedAt": "2026-12-06",
+      "publicationYear": 2026,
       "locatorType": "heritage-record",
       "workType": "heritage-synthesis",
       "authority": "secondary",
@@ -405,7 +407,10 @@
       "perspective": "general",
       "evidenceUse": "high",
       "identifiers": {
-        "unesco": "6949"
+        "unesco": "6949",
+        "list": "tentative",
+        "submittedDate": "2026-01-13",
+        "criteria": "(ii)(iii)(iv)"
       }
     },
     "oeaw-tell-balata": {
@@ -418,7 +423,10 @@
       "review": "institutional",
       "perspective": "general",
       "evidenceUse": "supporting",
-      "identifiers": {}
+      "identifiers": {
+        "publishedDate": "2022-04-26",
+        "researchers": "Felix Höflmayer; Katharina Streit; Agnes Woitzuck"
+      }
     },
     "hup-tell-balata-2023": {
       "canonicalUrl": "https://www.hup.fi/en/chapters/e/10.33134/HUP-19-6",
@@ -431,7 +439,10 @@
       "perspective": "general",
       "evidenceUse": "high",
       "identifiers": {
-        "doi": "10.33134/HUP-19-6"
+        "doi": "10.33134/HUP-19-6",
+        "isbn": "9789523690851",
+        "authors": "Hamdan Taha; Gerrit van der Kooij",
+        "pages": "121-151"
       }
     },
     "unesco-hebron": {
@@ -494,7 +505,7 @@
     },
     "iaa-tel-sheva-campus-2025": {
       "canonicalUrl": "https://hadashot.iaa.org.il/report_detail_eng.aspx?id=26647&mag_id=139",
-      "accessedAt": "2026-07-24",
+      "accessedAt": "2026-12-06",
       "publicationYear": 2025,
       "locatorType": "field-report",
       "workType": "excavation-report",
@@ -503,7 +514,10 @@
       "perspective": "general",
       "evidenceUse": "high",
       "identifiers": {
-        "iaaReport": "26647"
+        "iaaReport": "26647",
+        "volume": "137",
+        "permit": "A-5631",
+        "authors": "Peter Fabian; Yitzhak Gil‘ad; Svetlana Talis; Emil Aladjem"
       }
     },
     "iaa-beersheba-hadassah-2025": {
@@ -557,7 +571,7 @@
     },
     "iaa-nahal-beersheba-2013": {
       "canonicalUrl": "https://hadashot.iaa.org.il/Report_Detail_Eng.aspx?id=2233&mag_id=120",
-      "accessedAt": "2026-07-24",
+      "accessedAt": "2026-12-06",
       "publicationYear": 2013,
       "locatorType": "field-report",
       "workType": "excavation-report",
@@ -566,12 +580,15 @@
       "perspective": "general",
       "evidenceUse": "high",
       "identifiers": {
-        "iaaReport": "2233"
+        "iaaReport": "2233",
+        "volume": "125",
+        "permit": "A-6509",
+        "author": "Svetlana Talis"
       }
     },
     "iaa-nahal-beersheba-west-2015": {
       "canonicalUrl": "https://hadashot.iaa.org.il/Report_Detail_Eng.aspx?id=24835&mag_id=122",
-      "accessedAt": "2026-07-24",
+      "accessedAt": "2026-12-06",
       "publicationYear": 2015,
       "locatorType": "field-report",
       "workType": "excavation-report",
@@ -580,7 +597,10 @@
       "perspective": "general",
       "evidenceUse": "high",
       "identifiers": {
-        "iaaReport": "24835"
+        "iaaReport": "24835",
+        "volume": "127",
+        "permit": "A-7111",
+        "author": "Svetlana Talis"
       }
     },
     "scientific-reports-tall-retraction": {
@@ -908,7 +928,12 @@
       "perspective": "general",
       "evidenceUse": "high",
       "identifiers": {
-        "jstor": "3642359"
+        "jstor": "3642359",
+        "cdliPublication": "1787105",
+        "authors": "Seton Lloyd; William Brice",
+        "journal": "Anatolian Studies",
+        "volume": "1",
+        "pages": "77-111"
       }
     },
     "harran-plain-survey-2021": {
@@ -1400,7 +1425,10 @@
       "review": "institutional",
       "perspective": "general",
       "evidenceUse": "supporting",
-      "identifiers": {}
+      "identifiers": {
+        "exhibitionDates": "2000-03-28/2001-01-30",
+        "curators": "David Mevorah; Yael Israeli"
+      }
     },
     "imj-great-isaiah-scroll": {
       "canonicalUrl": "https://dss.collections.imj.org.il/isaiah",
@@ -1412,7 +1440,9 @@
       "review": "institutional",
       "perspective": "general",
       "evidenceUse": "high",
-      "identifiers": {},
+      "identifiers": {
+        "siglum": "1QIsaa"
+      },
       "subjectDate": {
         "label": "conventional late 2nd century BCE",
         "startYear": -150,
@@ -1430,7 +1460,11 @@
       "review": "institutional",
       "perspective": "general",
       "evidenceUse": "high",
-      "identifiers": {},
+      "identifiers": {
+        "exhibitionDates": "2007-04-19/2007-06-24",
+        "curator": "David Mevorah",
+        "inscribedYear": "178 BCE"
+      },
       "subjectDate": {
         "label": "178 BCE",
         "startYear": -178,
@@ -1460,7 +1494,9 @@
       "review": "institutional",
       "perspective": "general",
       "evidenceUse": "high",
-      "identifiers": {},
+      "identifiers": {
+        "siglum": "11Q19"
+      },
       "subjectDate": {
         "label": "Second Temple period",
         "startYear": -150,
@@ -1470,7 +1506,7 @@
     },
     "louvre-mesha-stele": {
       "canonicalUrl": "https://collections.louvre.fr/en/ark%3A/53355/cl010120339",
-      "accessedAt": "2026-07-24",
+      "accessedAt": "2026-12-06",
       "publicationYear": null,
       "locatorType": "collection-page",
       "workType": "collection-record",
@@ -1479,12 +1515,15 @@
       "perspective": "general",
       "evidenceUse": "high",
       "identifiers": {
-        "ark": "53355/cl010120339"
+        "ark": "53355/cl010120339",
+        "inventory": "AO 5066",
+        "secondaryInventory": "MNB 752; MNB 752 BIS",
+        "kai": "181"
       },
       "subjectDate": {
-        "label": "9th century BCE",
-        "startYear": -875,
-        "endYear": -825,
+        "label": "c. 840–805 BCE (Louvre header: 830–805 BCE; text: shortly after 842 BCE)",
+        "startYear": -842,
+        "endYear": -805,
         "convention": "conventional-archaeological"
       }
     },
@@ -1556,8 +1595,8 @@
       }
     },
     "sapienza-jericho-project": {
-      "canonicalUrl": "https://www.antichita.uniroma1.it/eng/jericho-tell-es-sultan",
-      "accessedAt": "2026-07-24",
+      "canonicalUrl": "https://dipantichita.web.uniroma1.it/en/tell-es-sultangerico",
+      "accessedAt": "2026-12-06",
       "publicationYear": null,
       "locatorType": "project-page",
       "workType": "research-project",
@@ -1565,7 +1604,10 @@
       "review": "institutional",
       "perspective": "general",
       "evidenceUse": "supporting",
-      "identifiers": {}
+      "identifiers": {
+        "director": "Lorenzo Nigro",
+        "formerUrl": "https://www.antichita.uniroma1.it/eng/jericho-tell-es-sultan"
+      }
     },
     "sapienza-jericho-urban-diversity": {
       "canonicalUrl": "https://iris.uniroma1.it/handle/11573/1680717",

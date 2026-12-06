@@ -214,9 +214,27 @@ const sinaiFort = catalog.sources.find((item) => item.id === 'egypt-sinai-fortif
 if (!sinaiFort?.note || sinaiFort.note.trim().length < 40 || !/Ptolemaic/i.test(sinaiFort.note)) {
   fail('egypt-sinai-context-note', 'egypt-sinai-fortifications: Ptolemaic/Roman stratigraphic note required');
 }
+if (records['sapienza-jericho-project']?.canonicalUrl !== 'https://dipantichita.web.uniroma1.it/en/tell-es-sultangerico') {
+  fail('sapienza-jericho-project-url', `${records['sapienza-jericho-project']?.canonicalUrl}`);
+}
+if (
+  records['louvre-mesha-stele']?.subjectDate?.startYear !== -842 ||
+  records['louvre-mesha-stele']?.subjectDate?.endYear !== -805 ||
+  records['louvre-mesha-stele']?.identifiers?.inventory !== 'AO 5066' ||
+  records['louvre-mesha-stele']?.identifiers?.kai !== '181'
+) {
+  fail('louvre-mesha-stele-span', JSON.stringify(records['louvre-mesha-stele']?.subjectDate));
+}
+if (records['unesco-canaanite-city-states']?.publicationYear !== 2026 || records['unesco-canaanite-city-states']?.identifiers?.list !== 'tentative') {
+  fail('unesco-6949-submission-year', `${records['unesco-canaanite-city-states']?.publicationYear} / ${records['unesco-canaanite-city-states']?.identifiers?.list}`);
+}
 for (const lateId of ['iaa-beersheba-hadassah-2025', 'iaa-beersheba-trumpeldor-2024', 'iaa-tel-sheva-2025']) {
   const s = catalog.sources.find((item) => item.id === lateId);
   if (!s?.note || s.note.trim().length < 40) fail('beersheba-late-context-note', `${lateId}: stratigraphic context note required`);
+}
+for (const bsId of ['iaa-tel-sheva-campus-2025', 'iaa-nahal-beersheba-2013', 'iaa-nahal-beersheba-west-2015']) {
+  const s = catalog.sources.find((item) => item.id === bsId);
+  if (!s?.note || s.note.trim().length < 40) fail('beersheba-stratigraphic-context-note', `${bsId}: stratigraphic period note required`);
 }
 for (const [id, rec] of Object.entries(records)) {
   if (rec?.identifiers?.doi && !/^10\.\d{4,9}\/\S+$/.test(rec.identifiers.doi)) fail('identifier-doi-format', `${id}: ${rec.identifiers.doi}`);
