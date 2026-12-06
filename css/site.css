@@ -2004,7 +2004,6 @@ body .article-body .article-header > .original-author-card + .article-byline {
    gold hairline is the sheet's only hue and the raster contract reads it as a
    gold header bar. Re-point the token; no priority override, no geometry change. */
 @layer components {
-  nav .gb-text-link { display: inline-flex; align-items: center; min-height: 28px; padding-block: 4px; margin-block: -4px; }
   @media print {
     .flip-card-back { --color-accent-selection: #9a9a96; }
   }
