@@ -1,0 +1,31 @@
+diff --git a/scripts/map-capabilities-contract-test.js b/scripts/map-capabilities-contract-test.js
+--- a/scripts/map-capabilities-contract-test.js
++++ b/scripts/map-capabilities-contract-test.js
+@@ -15 +15 @@
+-assert.equal(MapEngine.version, '0.60.0', 'capability runtime belongs to MapEngine v0.60.0');
++assert.equal(MapEngine.version, '0.61.0', 'capability runtime belongs to MapEngine v0.61.0');
+diff --git a/scripts/map-authored-paths-browser-test.js b/scripts/map-authored-paths-browser-test.js
+--- a/scripts/map-authored-paths-browser-test.js
++++ b/scripts/map-authored-paths-browser-test.js
+@@ -141 +141 @@
+-    assert(report.engineVersion === '0.60.0', 'MapEngine public version is not synchronized with v0.60 capability-driven renderer', { engineVersion: report.engineVersion });
++    assert(report.engineVersion === '0.61.0', 'MapEngine public version is not synchronized with v0.61 capability-driven renderer', { engineVersion: report.engineVersion });
+diff --git a/scripts/map-archaeology-projection-contract-test.mjs b/scripts/map-archaeology-projection-contract-test.mjs
+--- a/scripts/map-archaeology-projection-contract-test.mjs
++++ b/scripts/map-archaeology-projection-contract-test.mjs
+@@ -40,2 +40,2 @@
+-assert.match(engine,/version:'0.60.0'/);
+-assert.match(engine,/map-engine\.js v0\.60/);
++assert.match(engine,/version:'0.61.0'/);
++assert.match(engine,/map-engine\.js v0\.61/);
+diff --git a/.github/workflows/map-keyboard-contract.yml b/.github/workflows/map-keyboard-contract.yml
+--- a/.github/workflows/map-keyboard-contract.yml
++++ b/.github/workflows/map-keyboard-contract.yml
+@@ -60,2 +60,2 @@
+-            'map-engine.js v0.60',
+-            "version:'0.60.0',buildDate:'2026-09-15'",
++            'map-engine.js v0.61',
++            "version:'0.61.0',buildDate:'2026-12-05'",
+@@ -86 +86 @@
+-          console.log('PASS source map viewport, authored-path and v0.60 capability/projection contracts');
++          console.log('PASS source map viewport, authored-path and v0.61 capability/projection contracts');
