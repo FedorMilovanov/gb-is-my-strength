@@ -1,0 +1,255 @@
+{
+  "generatedAt": "2026-12-06T01:18:02.683Z",
+  "original": "/tmp/a03-fixsnap",
+  "patched": "/tmp/a03-patched",
+  "node": "v22.23.4",
+  "browser": "153.0.8010.0",
+  "playwright": "1.64.1",
+  "corridor": "PH-CAND-NORTH",
+  "actualPath": "M292,866 C328,842 376,846 425,876 L428,918 C384,904 342,908 300,936 Z",
+  "resolver": [
+    {
+      "fixture": "actual-authority",
+      "d": "actual",
+      "expected": "accept",
+      "original": {
+        "accepted": true,
+        "corridors": 3
+      },
+      "patched": {
+        "accepted": true,
+        "corridors": 3
+      },
+      "pass": true
+    },
+    {
+      "fixture": "triangle-control",
+      "d": "M10,10 L100,10 L100,100 Z",
+      "expected": "accept",
+      "original": {
+        "accepted": true,
+        "corridors": 3
+      },
+      "patched": {
+        "accepted": true,
+        "corridors": 3
+      },
+      "pass": true
+    },
+    {
+      "fixture": "zero-contour",
+      "d": "M292,866 L292,866 L292,866 Z",
+      "expected": "reject",
+      "original": {
+        "accepted": true,
+        "corridors": 3
+      },
+      "patched": {
+        "accepted": false,
+        "error": "Atlas effective route: invalid governed corridor: PH-CAND-NORTH"
+      },
+      "pass": true
+    },
+    {
+      "fixture": "malformed",
+      "d": "M1Z",
+      "expected": "reject",
+      "original": {
+        "accepted": true,
+        "corridors": 3
+      },
+      "patched": {
+        "accepted": false,
+        "error": "Atlas effective route: invalid governed corridor: PH-CAND-NORTH"
+      },
+      "pass": true
+    },
+    {
+      "fixture": "valid-prefix-malformed-suffix",
+      "d": "M10,10 L100,10 L100,100 Z M1Z",
+      "expected": "reject",
+      "original": {
+        "accepted": true,
+        "corridors": 3
+      },
+      "patched": {
+        "accepted": false,
+        "error": "Atlas effective route: invalid governed corridor: PH-CAND-NORTH"
+      },
+      "pass": true
+    },
+    {
+      "fixture": "collinear-zero-area",
+      "d": "M10,10 L100,100 L150,150 Z",
+      "expected": "reject",
+      "original": {
+        "accepted": true,
+        "corridors": 3
+      },
+      "patched": {
+        "accepted": false,
+        "error": "Atlas effective route: invalid governed corridor: PH-CAND-NORTH"
+      },
+      "pass": true
+    },
+    {
+      "fixture": "opposite-winding",
+      "d": "M10,10 L100,10 L100,100 Z M10,10 L100,100 L100,10 Z",
+      "expected": "reject",
+      "original": {
+        "accepted": true,
+        "corridors": 3
+      },
+      "patched": {
+        "accepted": false,
+        "error": "Atlas effective route: invalid governed corridor: PH-CAND-NORTH"
+      },
+      "pass": true
+    },
+    {
+      "fixture": "unclosed",
+      "d": "M10,10 L100,10 L100,100",
+      "expected": "reject",
+      "original": {
+        "accepted": false,
+        "error": "Atlas effective route: invalid governed corridor: PH-CAND-NORTH"
+      },
+      "patched": {
+        "accepted": false,
+        "error": "Atlas effective route: invalid governed corridor: PH-CAND-NORTH"
+      },
+      "pass": true
+    }
+  ],
+  "exporter": [
+    {
+      "fixture": "actual-authority",
+      "d": "actual",
+      "exitCode": 0,
+      "signal": null,
+      "files": {
+        "ishod.svg": true,
+        "ishod-preview.png": true,
+        "ishod-hires.png": true
+      },
+      "stderr": "",
+      "stdout": "[export] ishod: ishod.svg (100КБ), preview.png (1569КБ), hires.png (18.4МБ)\n\n✅ EXPORT: 1 карт(ы) экспортированы в images/atlas-export/",
+      "pass": true,
+      "svg": {
+        "corridorGroups": 3,
+        "path": "M292,866 C328,842 376,846 425,876 L428,918 C384,904 342,908 300,936 Z",
+        "length": 387.8397521972656,
+        "bbox": {
+          "x": 292,
+          "y": 850.4102783203125,
+          "width": 136,
+          "height": 85.5897216796875
+        },
+        "label": "Северный"
+      },
+      "artifacts": {
+        "ishod.svg": {
+          "bytes": 112953,
+          "sha256": "93283ead494988eb04942ca17241ce1f147503915abb3cec866224d02577b5d6"
+        },
+        "ishod-preview.png": {
+          "bytes": 1606213,
+          "sha256": "b78c6a902aed75cb411f23a4c02ca8e95e4c0f343a089379048b55bd731b5915",
+          "png": {
+            "width": 1536,
+            "height": 960
+          }
+        },
+        "ishod-hires.png": {
+          "bytes": 19316450,
+          "sha256": "e91d3ffe08b3cb991a9bf529f6f945e334f3c60ed9027ff5f9186fb6dab6f262",
+          "png": {
+            "width": 6144,
+            "height": 3840
+          }
+        }
+      },
+      "svgOk": true
+    },
+    {
+      "fixture": "zero-contour",
+      "d": "M292,866 L292,866 L292,866 Z",
+      "exitCode": 1,
+      "signal": null,
+      "files": {
+        "ishod.svg": false,
+        "ishod-preview.png": false,
+        "ishod-hires.png": false
+      },
+      "stderr": "[export] ishod FAILED: Atlas effective route: invalid governed corridor: PH-CAND-NORTH\n\n❌ EXPORT: 1 карт(ы) с ошибками",
+      "stdout": "",
+      "pass": true
+    },
+    {
+      "fixture": "malformed",
+      "d": "M1Z",
+      "exitCode": 1,
+      "signal": null,
+      "files": {
+        "ishod.svg": false,
+        "ishod-preview.png": false,
+        "ishod-hires.png": false
+      },
+      "stderr": "[export] ishod FAILED: Atlas effective route: invalid governed corridor: PH-CAND-NORTH\n\n❌ EXPORT: 1 карт(ы) с ошибками",
+      "stdout": "",
+      "pass": true
+    },
+    {
+      "fixture": "valid-prefix-malformed-suffix",
+      "d": "M10,10 L100,10 L100,100 Z M1Z",
+      "exitCode": 1,
+      "signal": null,
+      "files": {
+        "ishod.svg": false,
+        "ishod-preview.png": false,
+        "ishod-hires.png": false
+      },
+      "stderr": "[export] ishod FAILED: Atlas effective route: invalid governed corridor: PH-CAND-NORTH\n\n❌ EXPORT: 1 карт(ы) с ошибками",
+      "stdout": "",
+      "pass": true
+    },
+    {
+      "fixture": "collinear-zero-area",
+      "d": "M10,10 L100,100 L150,150 Z",
+      "exitCode": 1,
+      "signal": null,
+      "files": {
+        "ishod.svg": false,
+        "ishod-preview.png": false,
+        "ishod-hires.png": false
+      },
+      "stderr": "[export] ishod FAILED: Atlas effective route: invalid governed corridor: PH-CAND-NORTH\n\n❌ EXPORT: 1 карт(ы) с ошибками",
+      "stdout": "",
+      "pass": true
+    },
+    {
+      "fixture": "opposite-winding",
+      "d": "M10,10 L100,10 L100,100 Z M10,10 L100,100 L100,10 Z",
+      "exitCode": 1,
+      "signal": null,
+      "files": {
+        "ishod.svg": false,
+        "ishod-preview.png": false,
+        "ishod-hires.png": false
+      },
+      "stderr": "[export] ishod FAILED: Atlas effective route: invalid governed corridor: PH-CAND-NORTH\n\n❌ EXPORT: 1 карт(ы) с ошибками",
+      "stdout": "",
+      "pass": true
+    }
+  ],
+  "validSvgMatchesOriginalBytes": true,
+  "checks": {
+    "resolverMatrix": true,
+    "exporterPositiveControl": true,
+    "exporterNegativesFailClosed": true,
+    "validSvgUnchangedByPatch": true
+  },
+  "patchedSvgSha256": "93283ead494988eb04942ca17241ce1f147503915abb3cec866224d02577b5d6",
+  "originalSvgSha256": "93283ead494988eb04942ca17241ce1f147503915abb3cec866224d02577b5d6",
+  "pass": true
+}
