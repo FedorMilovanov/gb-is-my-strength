@@ -247,7 +247,10 @@ jobs:
           set -o pipefail
           {
             printf 'SOURCE_SHA=%s\n' "$(git rev-parse HEAD)"
-            node scripts/reader-library-v3-progress-test.cjs
+            for attempt in 1 2; do
+              printf 'PROGRESS_ATTEMPT=%s\n' "$attempt"
+              node scripts/reader-library-v3-progress-test.cjs
+            done
           } 2>&1 | tee reports/reader-library-v3-progress-test.log
 
       - name: Build production-like dist

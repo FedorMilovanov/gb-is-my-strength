@@ -16,65 +16,84 @@ const server=http.createServer((req,res)=>{
 });
 // Failure-only evidence for the existing native two-tab CAS contract.
 // Observe actual API results; never supply substitute storage values or locks.
-async function installProgressWitness(page,lockName){
- await page.evaluate(({key,lockName})=>{
-   const trace=[],restoreSteps=[];
-   let sequence=0,requestId=0;
-   const storage=localStorage;
-   const emit=(type,detail={})=>{
-     if(trace.length>=160)trace.shift();
-     trace.push({sequence:++sequence,time:performance.timeOrigin+performance.now(),type,...detail});
-   };
-   const wrap=(owner,name,make)=>{
-     const descriptor=Object.getOwnPropertyDescriptor(owner,name);
-     if(!descriptor||typeof descriptor.value!=='function')throw new Error('unavailable '+name);
-     const replacement=make(descriptor.value);
-     Object.defineProperty(owner,name,{...descriptor,value:replacement});
-     restoreSteps.push(()=>{
-       if(Object.getOwnPropertyDescriptor(owner,name)?.value===replacement)Object.defineProperty(owner,name,descriptor);
-     });
-   };
-   const onStorage=event=>{
-     if(event.storageArea===storage&&(event.key===key||event.key===null))
-       emit('storage-event',{key:event.key,oldValue:event.oldValue,newValue:event.newValue});
-   };
-   const onCommit=event=>{
-     if(event.detail?.key===key)emit('library-committed');
-   };
-   const restore=()=>{
-     window.removeEventListener('storage',onStorage);
-     window.removeEventListener('gb:library-committed',onCommit);
-     for(const undo of restoreSteps.splice(0).reverse())undo();
-   };
-   window.__gbProgressWitness={trace,restore};
-   try{
-     wrap(Storage.prototype,'getItem',original=>function(...args){
-       const result=Reflect.apply(original,this,args);
-       if(this===storage&&args[0]===key)emit('read',{raw:result});
-       return result;
-     });
-     wrap(Storage.prototype,'setItem',original=>function(...args){
-       const result=Reflect.apply(original,this,args);
-       if(this===storage&&args[0]===key)emit('write',{raw:args[1]});
-       return result;
-     });
-     wrap(Object.getPrototypeOf(navigator.locks),'request',original=>function(...args){
-       const index=args.length-1,callback=args[index];
-       if(args[0]!==lockName||typeof callback!=='function')return Reflect.apply(original,this,args);
-       const id=++requestId;
-       emit('lock-request',{id});
-       args[index]=function(...callbackArgs){
-         emit('lock-enter',{id});
-         try{return Reflect.apply(callback,this,callbackArgs);}
-         finally{emit('lock-callback-return',{id});}
-       };
-       return Reflect.apply(original,this,args);
-     });
-     window.addEventListener('storage',onStorage);
-     window.addEventListener('gb:library-committed',onCommit);
-   }catch(error){restore();emit('witness-unavailable',{message:String(error)});}
- },{key:'gb-library-reading-v1',lockName});
+async function installProgressWitness(page,lockName,navKey='gb-library-progress-navigation-v1'){
+ const install=({key,lockName,navKey})=>{
+  if(window.__gbProgressWitness?.installed)return;
+  const trace=[],restoreSteps=[];
+  let sequence=0,requestId=0;
+  const local=localStorage,session=sessionStorage;
+  const emit=(type,detail={})=>{
+   if(trace.length>=240)trace.shift();
+   trace.push({sequence:++sequence,time:performance.timeOrigin+performance.now(),type,...detail});
+  };
+  const wrap=(owner,name,make)=>{
+   const descriptor=Object.getOwnPropertyDescriptor(owner,name);
+   if(!descriptor||typeof descriptor.value!=='function')throw new Error('unavailable '+name);
+   const replacement=make(descriptor.value);
+   Object.defineProperty(owner,name,{...descriptor,value:replacement});
+   restoreSteps.push(()=>{if(Object.getOwnPropertyDescriptor(owner,name)?.value===replacement)Object.defineProperty(owner,name,descriptor);});
+  };
+  const onStorage=event=>{if(event.storageArea===local&&(event.key===key||event.key===null))emit('storage-event',{key:event.key,oldValue:event.oldValue,newValue:event.newValue});};
+  const onCommit=event=>{if(event.detail?.key===key)emit('library-committed');};
+  const restore=()=>{
+   window.removeEventListener('storage',onStorage);
+   window.removeEventListener('gb:library-committed',onCommit);
+   for(const undo of restoreSteps.splice(0).reverse())undo();
+  };
+  window.__gbProgressWitness={trace,restore,installed:true};
+  try{
+   wrap(Storage.prototype,'getItem',original=>function(...args){
+    const result=Reflect.apply(original,this,args);
+    if(this===local&&args[0]===key)emit('read',{raw:result,storage:'local'});
+    if(this===session&&args[0]===navKey)emit('session-read',{raw:result});
+    return result;
+   });
+   wrap(Storage.prototype,'setItem',original=>function(...args){
+    const result=Reflect.apply(original,this,args);
+    if(this===local&&args[0]===key)emit('write',{raw:args[1],storage:'local'});
+    if(this===session&&args[0]===navKey)emit('session-write',{raw:args[1]});
+    return result;
+   });
+   wrap(Storage.prototype,'removeItem',original=>function(...args){
+    const result=Reflect.apply(original,this,args);
+    if(this===local&&args[0]===key)emit('remove',{storage:'local'});
+    if(this===session&&args[0]===navKey)emit('session-remove');
+    return result;
+   });
+   wrap(Object.getPrototypeOf(navigator.locks),'request',original=>function(...args){
+    const index=args.length-1,callback=args[index],name=typeof args[0]==='string'?args[0]:args[0]?.name;
+    if(name!==lockName||typeof callback!=='function')return Reflect.apply(original,this,args);
+    const id=++requestId,options=typeof args[0]==='string'?args[1]:args[0];
+    emit('lock-request',{id,name,mode:options?.mode||'exclusive',ifAvailable:!!options?.ifAvailable,steal:!!options?.steal,signalAborted:!!options?.signal?.aborted});
+    args[index]=function(...callbackArgs){
+     emit('lock-enter',{id});
+     let result;
+     try{result=Reflect.apply(callback,this,callbackArgs);}catch(error){emit('lock-callback-threw',{id,error:String(error)});throw error;}
+     const thenable=!!result&&typeof result.then==='function';
+     emit('lock-callback-returned',{id,thenable});
+     if(thenable)Promise.resolve(result).then(
+      value=>emit('lock-callback-settled',{id,outcome:'fulfilled',result:{ok:value?.ok,reason:value?.reason}}),
+      error=>emit('lock-callback-settled',{id,outcome:'rejected',error:String(error)})
+     ); else emit('lock-callback-settled',{id,outcome:'sync'});
+     return result;
+    };
+    const request=Reflect.apply(original,this,args);
+    Promise.resolve(request).then(
+     value=>emit('lock-request-settled',{id,outcome:'fulfilled',result:{ok:value?.ok,reason:value?.reason}}),
+     error=>emit('lock-request-settled',{id,outcome:'rejected',error:String(error)})
+    );
+    return request;
+   });
+   window.addEventListener('storage',onStorage);
+   window.addEventListener('gb:library-committed',onCommit);
+   emit('witness-installed');
+  }catch(error){restore();emit('witness-unavailable',{message:String(error)});}
+ };
+ const args={key:'gb-library-reading-v1',lockName,navKey};
+ await page.addInitScript(install,args);
+ await page.evaluate(install,args);
 }
+
 async function reportProgressWitness(ctx,base,page,cold,engine){
  const key='gb-library-reading-v1';
  const snapshots=await Promise.allSettled([page,cold].map(tab=>tab.evaluate(key=>({
@@ -101,6 +120,27 @@ async function reportProgressWitness(ctx,base,page,cold,engine){
  console.error('READER_PROGRESS_FOREIGN_CONFLICT_WITNESS '+JSON.stringify({
    engine,writer:snapshots[0],scrolling:snapshots[1],fresh
  }));
+}
+async function waitForQueuedClient(tab,name,excludeClientId=null){
+ const args={name,excludeClientId};
+ await tab.waitForFunction(({name,excludeClientId})=>navigator.locks.query().then(q=>q.pending.some(l=>l.name===name&&l.clientId!==excludeClientId)),args,{timeout:5000});
+ const pending=await tab.evaluate(({name,excludeClientId})=>navigator.locks.query().then(q=>q.pending.filter(l=>l.name===name&&l.clientId!==excludeClientId)),args);
+ assert.equal(pending.length,1,'expected exactly one newly queued lock request: '+JSON.stringify(pending));
+ assert.ok(typeof pending[0].clientId==='string'&&pending[0].clientId,'queued request must expose its Web Locks clientId');
+ return pending[0].clientId;
+}
+async function waitForExactQueuedClient(tab,name,clientId){
+ await tab.waitForFunction(({name,clientId})=>navigator.locks.query().then(q=>q.pending.some(l=>l.name===name&&l.clientId===clientId)),{name,clientId},{timeout:5000});
+}
+async function reportNavigationHandoffWitness(page,peer,engine,details){
+ const args={key:'gb-library-reading-v1',navKey:'gb-library-progress-navigation-v1'};
+ const snapshot=tab=>tab.evaluate(async args=>{
+  let locks;try{locks=await navigator.locks.query();}catch(error){locks={error:String(error)};}
+  return {trace:window.__gbProgressWitness?.trace||[],raw:localStorage.getItem(args.key),
+   intent:sessionStorage.getItem(args.navKey),locks,foreignWriter:window.__navForeignWriteState||null};
+ },args);
+ const tabs=await Promise.allSettled([snapshot(page),snapshot(peer)]);
+ console.error('READER_NAVIGATION_HANDOFF_WITNESS '+JSON.stringify({engine,details,tabs}));
 }
 async function test(engine,driver,base){
  const browser=await driver.launch(), ctx=await browser.newContext({viewport:{width:390,height:844},serviceWorkers:'block'});
@@ -203,11 +243,11 @@ async function test(engine,driver,base){
  const peer=await ctx.newPage();
  await peer.goto(base+'/articles/navigation-peer/');
  await peer.waitForFunction(()=>typeof window.GBHighlights?.mutateLibrary==='function');
+ await Promise.all([page,peer].map(tab=>installProgressWitness(tab,openLock,navKey)));
  const acquirePeer=()=>peer.evaluate(name=>new Promise(resolve=>{
-   navigator.locks.request(name,()=>new Promise(release=>{window.__releaseNavLock=release;resolve();}));
+  navigator.locks.request(name,()=>new Promise(release=>{window.__releaseNavLock=release;resolve();}));
  }),openLock);
  const releasePeer=()=>peer.evaluate(()=>window.__releaseNavLock());
- const waitPeerQueue=()=>peer.waitForFunction(name=>navigator.locks.query().then(x=>x.pending.some(l=>l.name===name)),openLock);
  const leaveWithScroll=async()=>{
    const navigation=page.waitForURL(/navigation-destination/);
    const ratio=await page.evaluate(()=>new Promise(resolve=>{
@@ -225,9 +265,13 @@ async function test(engine,driver,base){
  await acquirePeer();
  let queuedRatio;
  try{
-   await page.evaluate(()=>window.scrollTo({top:0,behavior:'instant'}));
-   await waitPeerQueue();
-   queuedRatio=await leaveWithScroll();
+  const before=await peer.evaluate(name=>navigator.locks.query(),openLock);
+  assert.equal(before.held.filter(lock=>lock.name===openLock).length,1,'peer must hold the real Web Lock');
+  assert.equal(before.pending.filter(lock=>lock.name===openLock).length,0,'no earlier pending request may satisfy the queue witness');
+  await page.evaluate(()=>window.scrollTo({top:0,behavior:'instant'}));
+  const writerClientId=await waitForQueuedClient(page,openLock);
+  await waitForExactQueuedClient(peer,openLock,writerClientId);
+  queuedRatio=await leaveWithScroll();
  }finally{await releasePeer();}
  await page.waitForFunction(()=>JSON.parse(localStorage.getItem('gb-library-reading-v1'))['/articles/library-progress-demo']?.anchor==='third',null,{timeout:5000});
  await page.waitForFunction(key=>sessionStorage.getItem(key)===null,navKey);
@@ -240,20 +284,72 @@ async function test(engine,driver,base){
  // A foreign same-state change is queued ahead of the navigation replay.
  // Its exact bytes must win; a pending handoff is not a storage override.
  const navigationForeign={...record,anchor:'second',ratio:.25,updatedAt:Date.now(),title:'Other tab navigation'};
+ let peerClientId=null,pageClientId=null,intentBeforeRelease=null,foreignRawBefore=null,foreignRawAfter=null,finalRaw=null,released=false;
  await acquirePeer();
  try{
-   await peer.evaluate(value=>{
-     const key='gb-library-reading-v1';
-     window.__navForeignWrite=window.GBHighlights.mutateLibrary([key],stores=>({
-       changes:{[key]:{...stores[key],'/articles/library-progress-demo':value}}
-     }));
-   },navigationForeign);
-   await waitPeerQueue();
-   await leaveWithScroll();
- }finally{await releasePeer();}
- assert.equal((await peer.evaluate(()=>window.__navForeignWrite)).ok,true);
- await page.waitForFunction(key=>sessionStorage.getItem(key)===null,navKey);
- assert.deepEqual(await page.evaluate(()=>JSON.parse(localStorage.getItem('gb-library-reading-v1'))['/articles/library-progress-demo']),navigationForeign);
+  const before=await peer.evaluate(name=>navigator.locks.query(),openLock);
+  const held=before.held.filter(lock=>lock.name===openLock);
+  assert.equal(held.length,1,'peer must hold exactly one real navigation lock');
+  assert.equal(before.pending.filter(lock=>lock.name===openLock).length,0,'foreign writer starts from an empty queue');
+  peerClientId=held[0].clientId;
+  assert.ok(typeof peerClientId==='string'&&peerClientId,'held peer lock must expose its Web Locks clientId');
+  foreignRawBefore=await peer.evaluate(key=>localStorage.getItem(key),'gb-library-reading-v1');
+  await peer.evaluate(value=>{
+   const state={status:'pending',startedAt:performance.timeOrigin+performance.now()};
+   window.__navForeignWriteState=state;
+   const promise=window.GBHighlights.mutateLibrary(['gb-library-reading-v1'],stores=>({
+    changes:{'gb-library-reading-v1':{...stores['gb-library-reading-v1'],'/articles/library-progress-demo':value}}
+   }));
+   window.__navForeignWrite=promise;
+   promise.then(result=>Object.assign(state,{status:'fulfilled',result,settledAt:performance.timeOrigin+performance.now()}),
+    error=>Object.assign(state,{status:'rejected',error:String(error),settledAt:performance.timeOrigin+performance.now()}));
+  },navigationForeign);
+  await waitForExactQueuedClient(peer,openLock,peerClientId);
+  const foreignQueued=await peer.evaluate(name=>navigator.locks.query(),openLock);
+  assert.equal(foreignQueued.pending.filter(lock=>lock.name===openLock&&lock.clientId===peerClientId).length,1,
+   'foreign writer must be queued by the peer document itself');
+  await leaveWithScroll();
+  intentBeforeRelease=await page.evaluate(key=>sessionStorage.getItem(key),navKey);
+  assert.ok(intentBeforeRelease,'navigation intent must exist before releasing the competing writer');
+  pageClientId=await waitForQueuedClient(page,openLock,peerClientId);
+  const queueBeforeRelease=await peer.evaluate(name=>navigator.locks.query(),openLock);
+  assert.ok(queueBeforeRelease.pending.some(lock=>lock.name===openLock&&lock.clientId===peerClientId),
+   'foreign writer remains queued before lock release');
+  assert.ok(queueBeforeRelease.pending.some(lock=>lock.name===openLock&&lock.clientId===pageClientId),
+   'navigation replay is also queued before lock release');
+  await releasePeer();released=true;
+  await peer.waitForFunction(()=>window.__navForeignWriteState?.status==='fulfilled'||
+   window.__navForeignWriteState?.status==='rejected',null,{timeout:5000});
+  const writerState=await peer.evaluate(()=>window.__navForeignWriteState);
+  assert.equal(writerState.status,'fulfilled','foreign writer promise must settle');
+  assert.equal(writerState.result?.ok,true,'foreign canonical writer must commit successfully');
+  foreignRawAfter=await peer.evaluate(key=>localStorage.getItem(key),'gb-library-reading-v1');
+  await page.waitForFunction(key=>sessionStorage.getItem(key)===null,navKey,{timeout:8000});
+  finalRaw=await page.evaluate(key=>localStorage.getItem(key),'gb-library-reading-v1');
+  assert.deepEqual(JSON.parse(finalRaw)['/articles/library-progress-demo'],navigationForeign);
+  assert.equal(finalRaw,foreignRawAfter,'navigation replay must preserve the exact foreign canonical bytes');
+  const peerTrace=await peer.evaluate(()=>window.__gbProgressWitness?.trace||[]);
+  const pageTrace=await page.evaluate(()=>window.__gbProgressWitness?.trace||[]);
+  const peerWrite=peerTrace.find(event=>event.type==='write'&&event.raw===foreignRawAfter);
+  const pageStorageEvent=pageTrace.find(event=>event.type==='storage-event'&&event.newValue===foreignRawAfter);
+  const pageLockEnter=pageTrace.find(event=>event.type==='lock-enter');
+  assert.ok(peerWrite,'peer witness must capture the exact canonical foreign write');
+  assert.ok(pageStorageEvent,'navigation document must observe the exact foreign storage event');
+  assert.ok(pageLockEnter,'navigation replay must enter the real Web Lock');
+  assert.ok(peerWrite.time<pageLockEnter.time,'foreign canonical write must precede navigation replay lock entry');
+  assert.ok(pageStorageEvent.time<pageLockEnter.time,'foreign storage event must reach the navigation document before replay lock entry');
+  assert.ok(pageTrace.some(event=>event.type==='read'&&event.raw===foreignRawAfter&&event.time>=pageLockEnter.time),
+   'replay must read the foreign canonical bytes under the lock');
+  assert.equal(pageTrace.some(event=>event.type==='write'&&event.time>=pageLockEnter.time),false,
+   'replay must not write over the foreign canonical bytes');
+ }catch(error){
+  await reportNavigationHandoffWitness(page,peer,engine,{
+   error:String(error),peerClientId,pageClientId,intentBeforeRelease,foreignRawBefore,foreignRawAfter,finalRaw
+  });
+  throw error;
+ }finally{
+  if(!released)await releasePeer();
+ }
  await peer.close();
  console.log('PASS '+engine+' navigation handoff refuses foreign same-state replacement');
 
