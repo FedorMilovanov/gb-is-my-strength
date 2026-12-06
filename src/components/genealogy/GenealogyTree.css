@@ -245,14 +245,14 @@ html.dark .genealogy-app {
 @keyframes genealogy-slide-in-right { from { transform: translateX(100%); opacity: 0; } to { transform: translateX(0); opacity: 1; } }
 @keyframes genealogy-fade-in { from { opacity: 0; } to { opacity: 1; } }
 @media (max-width: 639px) {
-  .genealogy-toolbar { padding: 8px; }
+  .genealogy-toolbar { padding: 6px; gap: 6px; }
   .genealogy-primary-tools button { font-size: 12px; padding: 8px; }
   .genealogy-primary-tools input { font-size: 14px; }
   .genealogy-app .react-flow__minimap { display: none; }
   .genealogy-app .genealogy-minimap-toggle { display: flex; }
   .genealogy-app[data-minimap-open="true"] .react-flow__minimap { display: block; }
-  .genealogy-filter-tools { flex-wrap: wrap; overflow-x: visible; }
-  .genealogy-filter-tools button, .genealogy-filter-tools select { font-size: 12px; }
+  .genealogy-filter-tools { grid-column: 1 / -1; gap: 2px; padding: 2px; }
+  .genealogy-filter-tools button, .genealogy-filter-tools select { font-size: 10.5px; padding: 8px 4px; }
 }
 @media (prefers-reduced-motion: reduce) {
   .genealogy-app *, .genealogy-app *::before, .genealogy-app *::after { animation: none; transition: none; scroll-behavior: auto; }
