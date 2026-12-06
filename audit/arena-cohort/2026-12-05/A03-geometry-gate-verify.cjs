@@ -1,0 +1,263 @@
+#!/usr/bin/env node
+'use strict';
+// A03 independent verification of the bounded corridor-geometry gate patch.
+// Compares an unpatched snapshot of #2448 exact HEAD with a patched copy:
+//   1. resolver accept/reject matrix over positive, degenerate and adversarial fixtures;
+//   2. real exporter runs (SVG + preview + hires) for the positive control and every negative;
+//   3. browser metrics for the exported positive SVG;
+//   4. byte identity of the positive SVG against the unpatched exporter output.
+// Read-only w.r.t. the original snapshot; the patched copy is disposable.
+//
+// Usage:
+//   GB_PLAYWRIGHT_CHROMIUM=/path/to/chromium node A03-geometry-gate-verify.cjs \
+//     <original-snapshot> <patched-snapshot> <evidence-dir>
+const fs = require('node:fs');
+const os = require('node:os');
+const path = require('node:path');
+const http = require('node:http');
+const crypto = require('node:crypto');
+const { spawn, spawnSync } = require('node:child_process');
+const { chromium } = require('playwright-core');
+
+const [originalArg, patchedArg, evidenceArg] = process.argv.slice(2);
+const executablePath = process.env.GB_PLAYWRIGHT_CHROMIUM;
+if (!originalArg || !patchedArg || !executablePath) {
+  console.error('Usage: GB_PLAYWRIGHT_CHROMIUM=/path/to/chromium node A03-geometry-gate-verify.cjs <original> <patched> <evidence-dir>');
+  process.exit(2);
+}
+const ORIGINAL = path.resolve(originalArg);
+const PATCHED = path.resolve(patchedArg);
+const EVIDENCE = evidenceArg && path.resolve(evidenceArg);
+const OUTDIR = path.join(PATCHED, 'images/atlas-export');
+const FILES = ['ishod.svg', 'ishod-preview.png', 'ishod-hires.png'];
+const AUTHORITY = path.join(PATCHED, 'karty/ishod/pihahiroth-authority.json');
+const originalAuthority = JSON.parse(fs.readFileSync(AUTHORITY, 'utf8'));
+const CORRIDOR = 'PH-CAND-NORTH';
+const actualPath = originalAuthority.corridors.find(c => c.featureId === CORRIDOR).d;
+
+const FIXTURES = [
+  { name: 'actual-authority', d: 'actual', expect: 'accept' },
+  { name: 'triangle-control', d: 'M10,10 L100,10 L100,100 Z', expect: 'accept' },
+  { name: 'zero-contour', d: 'M292,866 L292,866 L292,866 Z', expect: 'reject' },
+  { name: 'malformed', d: 'M1Z', expect: 'reject' },
+  { name: 'valid-prefix-malformed-suffix', d: 'M10,10 L100,10 L100,100 Z M1Z', expect: 'reject' },
+  { name: 'collinear-zero-area', d: 'M10,10 L100,100 L150,150 Z', expect: 'reject' },
+  { name: 'opposite-winding', d: 'M10,10 L100,10 L100,100 Z M10,10 L100,100 L100,10 Z', expect: 'reject' },
+  { name: 'unclosed', d: 'M10,10 L100,10 L100,100', expect: 'reject' },
+  { name: 'ballah-zero-contour', d: 'M292,866 L292,866 L292,866 Z', expect: 'reject', feature: 'PH-CAND-BALLAH' },
+  { name: 'ballah-malformed', d: 'M1Z', expect: 'reject', feature: 'PH-CAND-BALLAH' },
+  { name: 'bitter-zero-contour', d: 'M292,866 L292,866 L292,866 Z', expect: 'reject', feature: 'PH-CAND-BITTER' },
+  { name: 'bitter-malformed', d: 'M1Z', expect: 'reject', feature: 'PH-CAND-BITTER' }
+];
+
+const probeSource = `
+'use strict';
+const fs = require('node:fs');
+const path = require('node:path');
+const [snapshot, fixture, featureId] = process.argv.slice(2);
+const root = path.resolve(snapshot);
+const { resolveEffectiveRoute } = require(path.join(root, 'scripts/lib/atlas-effective-route.js'));
+const raw = JSON.parse(fs.readFileSync(path.join(root, 'karty/ishod/route.json'), 'utf8'));
+const authority = JSON.parse(fs.readFileSync(path.join(root, 'karty/ishod/pihahiroth-authority.json'), 'utf8'));
+if (fixture !== 'actual') authority.corridors.find(c => c.featureId === (featureId || 'PH-CAND-NORTH')).d = fixture;
+try {
+  const { uncertainty } = resolveEffectiveRoute('ishod', raw, authority);
+  console.log(JSON.stringify({ accepted: true, corridors: uncertainty.corridors.length }));
+} catch (e) {
+  console.log(JSON.stringify({ accepted: false, error: e.message }));
+}
+`;
+const probeFile = path.join(fs.mkdtempSync(path.join(os.tmpdir(), 'a03-probe-')), 'probe.cjs');
+fs.writeFileSync(probeFile, probeSource);
+
+const mime = { '.css': 'text/css', '.woff': 'font/woff', '.woff2': 'font/woff2', '.ttf': 'font/ttf', '.svg': 'image/svg+xml' };
+const server = http.createServer((req, res) => {
+  let pathname;
+  try { pathname = decodeURIComponent(new URL(req.url, 'http://localhost').pathname); }
+  catch { res.writeHead(400).end(); return; }
+  const file = path.resolve(PATCHED, '.' + pathname);
+  if (file !== PATCHED && !file.startsWith(PATCHED + path.sep)) { res.writeHead(403).end(); return; }
+  fs.readFile(file, (err, data) => {
+    if (err) { res.writeHead(404).end(); return; }
+    res.writeHead(200, { 'content-type': mime[path.extname(file)] || 'application/octet-stream' });
+    res.end(data);
+  });
+});
+
+const exec = (cmd, args, options) => new Promise((resolve, reject) => {
+  const child = spawn(cmd, args, options);
+  let stdout = '', stderr = '';
+  child.stdout.on('data', d => { stdout += d; });
+  child.stderr.on('data', d => { stderr += d; });
+  child.on('error', reject);
+  child.on('close', (code, signal) => resolve({ code, signal, stdout, stderr }));
+});
+const sha256 = file => crypto.createHash('sha256').update(fs.readFileSync(file)).digest('hex');
+const pngHeader = file => {
+  const buf = fs.readFileSync(file);
+  return { width: buf.readUInt32BE(16), height: buf.readUInt32BE(20) };
+};
+const artifacts = dir => Object.fromEntries(FILES.map(name => {
+  const file = path.join(dir, name);
+  if (!fs.existsSync(file)) return [name, null];
+  const info = { bytes: fs.statSync(file).size, sha256: sha256(file) };
+  if (name.endsWith('.png')) info.png = pngHeader(file);
+  return [name, info];
+}));
+
+async function main() {
+  await new Promise(resolve => server.listen(0, '127.0.0.1', resolve));
+  const base = `http://127.0.0.1:${server.address().port}`;
+  const browser = await chromium.launch({ executablePath, args: ['--no-sandbox'] });
+  const report = {
+    generatedAt: new Date().toISOString(),
+    original: ORIGINAL, patched: PATCHED,
+    node: process.version,
+    browser: browser.version(),
+    playwright: require('playwright-core/package.json').version,
+    corridor: CORRIDOR,
+    actualPath,
+    resolver: [],
+    exporter: [],
+    validSvgMatchesOriginalBytes: null,
+    checks: {}
+  };
+
+  try {
+    // 1. Resolver matrix, each probe in a fresh process so module caches cannot leak.
+    for (const f of FIXTURES) {
+      const row = { fixture: f.name, d: f.d, expected: f.expect };
+      for (const [label, snapshot] of [['original', ORIGINAL], ['patched', PATCHED]]) {
+        const run = spawnSync(process.execPath, [probeFile, snapshot, f.d, f.feature || CORRIDOR], { encoding: 'utf8' });
+        if (run.status !== 0) throw new Error(`probe failed for ${f.name}/${label}: ${run.stderr}`);
+        row[label] = JSON.parse(run.stdout.trim());
+      }
+      // A fixture that the unpatched regex already rejects stays rejected; the gate must
+      // reject every negative regardless of what the permissive regex did before.
+      row.pass = f.expect === 'accept'
+        ? row.original.accepted === true && row.patched.accepted === true
+        : row.patched.accepted === false && row.patched.error.includes(`invalid governed corridor: ${f.feature || CORRIDOR}`);
+      report.resolver.push(row);
+    }
+
+    // 2. Exporter runs against the patched snapshot, fresh outputs each time.
+    const exportFixtures = FIXTURES.filter(f => ['actual-authority', 'zero-contour', 'malformed', 'valid-prefix-malformed-suffix', 'collinear-zero-area', 'opposite-winding'].includes(f.name));
+    for (const f of exportFixtures) {
+      const authority = structuredClone(originalAuthority);
+      if (f.d !== 'actual') authority.corridors.find(c => c.featureId === CORRIDOR).d = f.d;
+      fs.writeFileSync(AUTHORITY, JSON.stringify(authority, null, 2) + '\n');
+      fs.rmSync(OUTDIR, { recursive: true, force: true });
+      fs.mkdirSync(OUTDIR, { recursive: true });
+      const run = await exec(process.execPath, ['scripts/atlas-export-sheet.js', 'ishod'], {
+        cwd: PATCHED, env: { ...process.env, AUDIT_BASE: base }, stdio: ['ignore', 'pipe', 'pipe']
+      });
+      const files = Object.fromEntries(FILES.map(n => [n, fs.existsSync(path.join(OUTDIR, n))]));
+      const row = { fixture: f.name, d: f.d, exitCode: run.code, signal: run.signal, files, stderr: run.stderr.trim(), stdout: run.stdout.trim() };
+      if (f.expect === 'accept') {
+        row.pass = run.code === 0 && !run.signal && FILES.every(n => files[n]);
+        if (row.pass) {
+          const page = await browser.newPage({ javaScriptEnabled: false });
+          await page.goto(`${base}/images/atlas-export/ishod.svg`, { waitUntil: 'load' });
+          row.svg = await page.evaluate(id => {
+            const g = document.querySelector(`[data-uncertainty-corridor="${CSS.escape(id)}"]`);
+            const p = g && g.querySelector('path');
+            const b = p && p.getBBox();
+            return {
+              corridorGroups: document.querySelectorAll('[data-uncertainty-corridor]').length,
+              path: p && p.getAttribute('d'),
+              length: p && p.getTotalLength(),
+              bbox: b && { x: b.x, y: b.y, width: b.width, height: b.height },
+              label: g && g.querySelector('text') && g.querySelector('text').textContent
+            };
+          }, CORRIDOR);
+          // Browser paint witness for all three canonical corridors (independent of the analytic area).
+          row.paint = await page.evaluate(() => {
+            const out = [];
+            for (const g of document.querySelectorAll('[data-uncertainty-corridor]')) {
+              const p = g.querySelector('path');
+              if (!p) { out.push({ id: g.getAttribute('data-uncertainty-corridor'), hits: null }); continue; }
+              const b = p.getBBox();
+              let hits = 0;
+              const grid = 32;
+              for (let iy = 0; iy < grid; iy++) {
+                for (let ix = 0; ix < grid; ix++) {
+                  const x = b.x + (ix + 0.5) * b.width / grid;
+                  const y = b.y + (iy + 0.5) * b.height / grid;
+                  if (p.isPointInFill(new DOMPoint(x, y))) hits++;
+                }
+              }
+              out.push({ id: g.getAttribute('data-uncertainty-corridor'), bbox: { width: b.width, height: b.height }, length: p.getTotalLength(), hits, samples: grid * grid });
+            }
+            return out;
+          });
+          await page.close();
+          row.artifacts = artifacts(OUTDIR);
+          row.svgOk = !!(row.svg && row.svg.path === actualPath && row.svg.length > 0 && row.svg.bbox && row.svg.bbox.width > 0 && row.svg.bbox.height > 0 && row.svg.label);
+          row.pass = row.pass && row.svgOk &&
+            row.artifacts['ishod-preview.png'].png.width === 1536 && row.artifacts['ishod-preview.png'].png.height === 960 &&
+            row.artifacts['ishod-hires.png'].png.width === 6144 && row.artifacts['ishod-hires.png'].png.height === 3840;
+        }
+      } else {
+        row.pass = Number.isInteger(run.code) && run.code !== 0 && !run.signal &&
+          FILES.every(n => !files[n]) && /invalid governed corridor: PH-CAND-NORTH/.test(run.stderr);
+      }
+      report.exporter.push(row);
+    }
+
+    // 3. Patch must not alter the positive artifact. Restore the actual authority and export once more.
+    fs.writeFileSync(AUTHORITY, JSON.stringify(originalAuthority, null, 2) + '\n');
+    fs.rmSync(OUTDIR, { recursive: true, force: true });
+    fs.mkdirSync(OUTDIR, { recursive: true });
+    const finalRun = await exec(process.execPath, ['scripts/atlas-export-sheet.js', 'ishod'], {
+      cwd: PATCHED, env: { ...process.env, AUDIT_BASE: base }, stdio: ['ignore', 'pipe', 'pipe']
+    });
+    report.patchedSvgSha256 = finalRun.code === 0 && fs.existsSync(path.join(OUTDIR, 'ishod.svg')) ? sha256(path.join(OUTDIR, 'ishod.svg')) : null;
+
+    // 4. Reference export from the original snapshot for byte comparison, using the same browser.
+    fs.rmSync(path.join(ORIGINAL, 'images/atlas-export'), { recursive: true, force: true });
+    const originalRun = await exec(process.execPath, ['scripts/atlas-export-sheet.js', 'ishod'], {
+      cwd: ORIGINAL, env: { ...process.env, AUDIT_BASE: base }, stdio: ['ignore', 'pipe', 'pipe']
+    });
+    const originalSvg = path.join(ORIGINAL, 'images/atlas-export/ishod.svg');
+    report.originalSvgSha256 = originalRun.code === 0 && fs.existsSync(originalSvg) ? sha256(originalSvg) : null;
+
+    report.validSvgMatchesOriginalBytes = !!(report.patchedSvgSha256 && report.patchedSvgSha256 === report.originalSvgSha256);
+
+    // 3b. Preservation: a rejected authority must not replace the previously published trio.
+    const goodTrio = Object.fromEntries(FILES.map(n => [n, sha256(path.join(OUTDIR, n))]));
+    const badAuthority = structuredClone(originalAuthority);
+    badAuthority.corridors.find(c => c.featureId === CORRIDOR).d = 'M292,866 L292,866 L292,866 Z';
+    fs.writeFileSync(AUTHORITY, JSON.stringify(badAuthority, null, 2) + '\n');
+    const rejectRun = await exec(process.execPath, ['scripts/atlas-export-sheet.js', 'ishod'], {
+      cwd: PATCHED, env: { ...process.env, AUDIT_BASE: base }, stdio: ['ignore', 'pipe', 'pipe']
+    });
+    const trioAfterReject = Object.fromEntries(FILES.map(n => [n, fs.existsSync(path.join(OUTDIR, n)) ? sha256(path.join(OUTDIR, n)) : null]));
+    report.preservation = {
+      exitCode: rejectRun.code,
+      stderr: rejectRun.stderr.trim(),
+      trioPreservedByteForByte: FILES.every(n => trioAfterReject[n] === goodTrio[n]),
+      trio: trioAfterReject
+    };
+    fs.writeFileSync(AUTHORITY, JSON.stringify(originalAuthority, null, 2) + '\n');
+
+    report.checks = {
+      resolverMatrix: report.resolver.every(r => r.pass),
+      exporterPositiveControl: report.exporter.find(r => r.fixture === 'actual-authority')?.pass === true,
+      exporterNegativesFailClosed: report.exporter.filter(r => r.fixture !== 'actual-authority').every(r => r.pass),
+      validSvgUnchangedByPatch: report.validSvgMatchesOriginalBytes,
+      previousTrioPreservedOnRejection: report.preservation.exitCode !== 0 && report.preservation.trioPreservedByteForByte
+    };
+    report.pass = Object.values(report.checks).every(Boolean);
+    console.log(JSON.stringify({ checks: report.checks, pass: report.pass }, null, 1));
+    if (EVIDENCE) {
+      fs.mkdirSync(EVIDENCE, { recursive: true });
+      fs.writeFileSync(path.join(EVIDENCE, 'gate-verification.json'), JSON.stringify(report, null, 2) + '\n');
+      console.log(`Evidence: ${path.join(EVIDENCE, 'gate-verification.json')}`);
+    }
+    if (!report.pass) process.exitCode = 1;
+  } finally {
+    await browser.close();
+    server.close();
+  }
+}
+main().catch(e => { console.error(e); server.close(); process.exitCode = 2; });
