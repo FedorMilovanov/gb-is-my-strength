@@ -10,3 +10,11 @@
 # False-positive localStorage migration flag in W57 pilot (not API key).
 # Historical single-fingerprint exclusion; full-history scanner remains on.
 f2593f2d9cc3c22d301548f0350cebc9a40221d8:research/reader-w57-pilot/assets/reader_w57.js:generic-api-key:31
+
+# Policy-defined historical false positive (docs/LANE_LOCK_POLICY.md §3, lines 62-89):
+# GB_WRITER_LEASE_V1 ownerToken is a public, opaque concurrency identity — not a credential or secret.
+# The identifier matches the active PR #2445 writer lease (do not rotate) and was removed from the
+# current report in 69ea15fb. Suppress ONLY these two exact historical fingerprints; keep
+# generic-api-key scanning active for the entire remainder of the repository and history.
+ab76cb7b7d3fd52523f95ef50f4c690e310ddd58:audit/arena-cohort/2026-12-05/A02-GNOMON.md:generic-api-key:72
+ab76cb7b7d3fd52523f95ef50f4c690e310ddd58:audit/arena-cohort/2026-12-05/A02-GNOMON.md:generic-api-key:238
