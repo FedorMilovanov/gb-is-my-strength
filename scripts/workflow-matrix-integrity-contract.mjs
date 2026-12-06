@@ -23,6 +23,13 @@
  *      actually declared in that job (catches typos that silently expand to
  *      empty string).
  *   3. `include:` / `exclude:` entries only mention declared axes.
+ *   4. No workflow repeats a path in its `on.*.paths` list.
+ *
+ * (4) is the same class of defect as an ignored axis: a repeated path is not
+ * harmless tidiness. It is the visible residue of editing the trigger list by
+ * hand — the same edit that drops a needed path or leaves a stale one. It also
+ * means two maintenance edits for one file, and the duplicate silently diverges
+ * from its twin on the next edit. Cheap to check, so it is checked.
  *
  * Scope: the map, atlas, genealogy and reader workflows — the surfaces this
  * slot owns. Extend SCAN when another owner wants the same guarantee.
@@ -139,8 +146,74 @@ for (const file of files) {
   }
 }
 
+// ---------------------------------------------------------------------------
+// 4. Duplicate entries in on.*.paths
+// ---------------------------------------------------------------------------
+const pathTriggers = [];
+
+for (const file of files) {
+  const rel = `.github/workflows/${file}`;
+  const lines = fs.readFileSync(path.join(WF_DIR, file), 'utf8').split('\n');
+  let inOn = false;
+  let inPaths = false;
+  let baseIndent = -1;
+  let current = null;
+  const flush = () => {
+    if (!current) return;
+    const seen = new Map();
+    for (const e of current.entries) {
+      if (seen.has(e.value)) {
+        problems.push(
+          `${rel}:${e.n} — path '${e.value}' listed twice in '${current.label}' ` +
+          `(first at line ${seen.get(e.value)})`
+        );
+      } else {
+        seen.set(e.value, e.n);
+      }
+    }
+    pathTriggers.push({ rel, label: current.label, count: current.entries.length });
+    current = null;
+  };
+
+  for (let i = 0; i < lines.length; i++) {
+    const line = lines[i];
+    const n = i + 1;
+    if (/^on:\s*$/.test(line)) { inOn = true; continue; }
+    if (inOn && /^[A-Za-z]/.test(line)) { flush(); inOn = false; inPaths = false; continue; }
+    if (!inOn) continue;
+
+    const trig = line.match(/^ {2}([a-z_]+):\s*$/);
+    if (trig) { flush(); inPaths = false; continue; }
+
+    if (/^\s+paths:\s*$/.test(line)) {
+      flush();
+      inPaths = true;
+      baseIndent = line.match(/^ */)[0].length;
+      const owner = [...lines.slice(0, i)].reverse().find((l) => /^ {2}[a-z_]+:\s*$/.test(l));
+      current = { label: (owner || 'on').trim().replace(/:$/, ''), entries: [] };
+      continue;
+    }
+    if (inPaths) {
+      if (/^\s*$/.test(line)) continue;
+      const indent = line.match(/^ */)[0].length;
+      const item = line.match(/^\s+-\s+(.*)$/);
+      if (item && indent > baseIndent) {
+        current.entries.push({ value: item[1].trim().replace(/^['"]|['"]$/g, ''), n });
+      } else if (indent <= baseIndent) {
+        flush();
+        inPaths = false;
+      }
+    }
+  }
+  flush();
+}
+
 console.log(`Workflow matrix integrity: ${files.length} workflow(s) scanned, ${audited.length} matrix job(s)`);
 for (const line of audited) console.log(`  ok  ${line}`);
+
+for (const p of pathTriggers) {
+  console.log(`  ok  ${p.rel} :: ${p.label} paths — ${p.count} entries, no duplicates`);
+}
 
 if (problems.length) {
   console.error('\nMatrix integrity problems:');
@@ -148,4 +221,5 @@ if (problems.length) {
   console.error(`\nFAIL: ${problems.length} problem(s).`);
   process.exit(1);
 }
-console.log('\nPASS: every declared matrix axis is consumed and every reference resolves.');
+console.log('\nPASS: every declared matrix axis is consumed, every reference resolves,');
+console.log('      and no trigger path is listed twice.');

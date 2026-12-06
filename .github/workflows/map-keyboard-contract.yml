@@ -18,7 +18,6 @@ on:
       - scripts/map-keyboard-contract-test.js
       - scripts/map-browser-smoke.js
       - scripts/map-panel-viewport-browser-test.js
-      - scripts/map-authored-paths-browser-test.js
       - .github/workflows/map-keyboard-contract.yml
   push:
     branches:
@@ -39,7 +38,6 @@ on:
       - scripts/map-keyboard-contract-test.js
       - scripts/map-browser-smoke.js
       - scripts/map-panel-viewport-browser-test.js
-      - scripts/map-authored-paths-browser-test.js
       - .github/workflows/map-keyboard-contract.yml
 
 permissions:
