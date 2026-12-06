@@ -726,11 +726,30 @@ async function clickVisibleGenealogyEdge(page, edge) {
   // Playwright's own actionability pipeline - it re-scrolls, re-measures and
   // retries against the live DOM, which a raw coordinate click cannot do: the
   // camera keeps settling, so a point measured a round-trip earlier can be stale.
+  // Record what the press actually reaches. Without this, "the click did nothing"
+  // is indistinguishable from "the click never reached the edge" - and both look
+  // like a later, unrelated locator timeout.
+  await page.evaluate(() => {
+    window.__gbPress = [];
+    document.addEventListener('pointerdown', event => {
+      const node = event.target;
+      window.__gbPress.push({
+        tag: node?.tagName ?? null,
+        testid: node?.closest?.('[data-testid]')?.getAttribute('data-testid') ?? null,
+        id: node?.getAttribute?.('id') ?? null,
+        x: Math.round(event.clientX), y: Math.round(event.clientY),
+      });
+    }, { capture: true, once: false });
+  });
   try {
     await edge.click({ timeout: 5000 });
   } catch {
     await edge.scrollIntoViewIfNeeded();
     await page.mouse.click(point.x, point.y);
+  }
+  const pressed = await page.evaluate(() => window.__gbPress ?? []);
+  if (!pressed.length) {
+    assert.fail('Edge press produced no pointerdown event at all: ' + JSON.stringify({ point, viewport: [await page.evaluate(() => innerWidth), await page.evaluate(() => innerHeight)] }));
   }
 }
 
