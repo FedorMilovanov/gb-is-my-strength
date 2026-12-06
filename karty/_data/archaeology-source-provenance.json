@@ -472,7 +472,9 @@
       "review": "institutional",
       "perspective": "general",
       "evidenceUse": "high",
-      "identifiers": {}
+      "identifiers": {
+        "issn": "0334-1607"
+      }
     },
     "iaa-tel-sheva-2025": {
       "canonicalUrl": "https://hadashot.iaa.org.il/Report_Detail_Eng.aspx?id=26636",
@@ -855,7 +857,10 @@
       "perspective": "general",
       "evidenceUse": "interpretation",
       "identifiers": {
-        "wibilexSlug": "bethel-ort"
+        "wibilexSlug": "bethel-ort",
+        "stichwort": "10612",
+        "author": "Klaus Koenen",
+        "updated": "2010-05"
       }
     },
     "wibilex-hebron": {
@@ -869,7 +874,10 @@
       "perspective": "general",
       "evidenceUse": "interpretation",
       "identifiers": {
-        "wibilexSlug": "hebron"
+        "wibilexSlug": "hebron",
+        "stichwort": "20809",
+        "author": "Detlef Jericke",
+        "updated": "2016-05"
       }
     },
     "wibilex-beersheba": {
@@ -883,7 +891,10 @@
       "perspective": "general",
       "evidenceUse": "interpretation",
       "identifiers": {
-        "wibilexSlug": "beerscheba"
+        "wibilexSlug": "beerscheba",
+        "stichwort": "14780",
+        "author": "Detlef Jericke",
+        "updated": "2010-11"
       }
     },
     "lloyd-brice-harran-1951": {
@@ -1007,10 +1018,11 @@
       "perspective": "general",
       "evidenceUse": "high",
       "identifiers": {
-        "museumObject": "W_1880-0617-1941"
+        "museumObject": "W_1880-0617-1941",
+        "bmNumber": "90920"
       },
       "subjectDate": {
-        "label": "539 BCE",
+        "label": "539 BCE (after)",
         "startYear": -539,
         "endYear": -539,
         "convention": "conventional-archaeological"
@@ -1018,8 +1030,8 @@
     },
     "bm-kenyon-jericho-publication": {
       "canonicalUrl": "https://www.britishmuseum.org/collection/term/BIB11226",
-      "accessedAt": "2026-07-24",
-      "publicationYear": 1981,
+      "accessedAt": "2026-12-06",
+      "publicationYear": 1965,
       "locatorType": "publication-record",
       "workType": "excavation-report",
       "authority": "primary",
@@ -1027,12 +1039,15 @@
       "perspective": "general",
       "evidenceUse": "high",
       "identifiers": {
-        "catalog": "BIB11226"
+        "catalog": "BIB11226",
+        "author": "Kathleen M. Kenyon",
+        "volume": "2",
+        "publisher": "British School of Archaeology in Jerusalem"
       }
     },
     "bm-lachish-relief": {
       "canonicalUrl": "https://www.britishmuseum.org/collection/object/W_1856-0909-14_7",
-      "accessedAt": "2026-07-24",
+      "accessedAt": "2026-12-06",
       "publicationYear": null,
       "locatorType": "collection-page",
       "workType": "collection-record",
@@ -1041,12 +1056,14 @@
       "perspective": "general",
       "evidenceUse": "high",
       "identifiers": {
-        "museumObject": "W_1856-0909-14_7"
+        "museumObject": "W_1856-0909-14_7",
+        "bmNumber": "124911",
+        "registration": "1856,0909.14"
       },
       "subjectDate": {
-        "label": "c. 700 BCE",
-        "startYear": -710,
-        "endYear": -690,
+        "label": "700–692 BCE (BM production date; depicts 701 BCE siege)",
+        "startYear": -700,
+        "endYear": -692,
         "convention": "conventional-archaeological"
       }
     },
@@ -1061,7 +1078,8 @@
       "perspective": "general",
       "evidenceUse": "high",
       "identifiers": {
-        "museumObject": "W_1920-1213-81"
+        "museumObject": "W_1920-1213-81",
+        "bmNumber": "114789"
       },
       "subjectDate": {
         "label": "Neo-Babylonian, 605–562 BCE",
@@ -1104,7 +1122,9 @@
       "perspective": "general",
       "evidenceUse": "high",
       "identifiers": {
-        "museumObject": "W_1855-1003-1"
+        "museumObject": "W_1855-1003-1",
+        "bmNumber": "91032",
+        "registration": "1855,1003.1"
       },
       "subjectDate": {
         "label": "691 BCE",
@@ -1148,7 +1168,7 @@
     },
     "egypt-sinai-fortifications": {
       "canonicalUrl": "https://egymonuments.gov.eg/news/new-archaeological-discoveries-in-sinai/",
-      "accessedAt": "2026-07-24",
+      "accessedAt": "2026-12-06",
       "publicationYear": 2025,
       "locatorType": "news-item",
       "workType": "archaeological-synthesis",
@@ -1156,11 +1176,14 @@
       "review": "institutional",
       "perspective": "general",
       "evidenceUse": "supporting",
-      "identifiers": {}
+      "identifiers": {
+        "site": "Tell Abu Saifi (North Sinai)",
+        "releaseMonth": "2025-05"
+      }
     },
     "elephantine-yaho-tax-list": {
       "canonicalUrl": "https://elephantine.smb.museum/objects/object.php?o=306605",
-      "accessedAt": "2026-07-24",
+      "accessedAt": "2026-12-06",
       "publicationYear": null,
       "locatorType": "collection-page",
       "workType": "collection-record",
@@ -1169,12 +1192,15 @@
       "perspective": "general",
       "evidenceUse": "high",
       "identifiers": {
-        "object": "306605"
+        "object": "306605",
+        "inventory": "Pap. Berlin P. 13488A + 13488B",
+        "tad": "C3.15",
+        "cowley": "22"
       },
       "subjectDate": {
-        "label": "c. 420 BCE",
-        "startYear": -425,
-        "endYear": -415,
+        "label": "400 BCE (SMB/TAD C3.15; alternative 419 BCE)",
+        "startYear": -419,
+        "endYear": -400,
         "convention": "conventional-archaeological"
       }
     },
@@ -1189,7 +1215,10 @@
       "perspective": "general",
       "evidenceUse": "high",
       "identifiers": {
-        "object": "100282"
+        "object": "100282",
+        "inventory": "Pap. Berlin P. 13495",
+        "tad": "A4.7",
+        "dateInText": "25 Nov 407 BCE"
       },
       "subjectDate": {
         "label": "407 BCE",
@@ -1275,7 +1304,10 @@
       "perspective": "general",
       "evidenceUse": "high",
       "identifiers": {
-        "iaaReport": "26089"
+        "iaaReport": "26089",
+        "doi": "10.69704/jhaesi.116.2004.26089",
+        "volume": "133",
+        "licenses": "G-71/2017; G-11/2018"
       }
     },
     "iaa-givati-2019-2020": {
@@ -1289,7 +1321,9 @@
       "perspective": "general",
       "evidenceUse": "high",
       "identifiers": {
-        "iaaReport": "26474"
+        "iaaReport": "26474",
+        "volume": "136",
+        "permits": "G-10/2019; G-11/2020"
       }
     },
     "iaa-horbat-ha-gardi": {
@@ -1303,7 +1337,9 @@
       "perspective": "general",
       "evidenceUse": "high",
       "identifiers": {
-        "iaaReport": "26469"
+        "iaaReport": "26469",
+        "volume": "136",
+        "permit": "A-7490"
       }
     },
     "iaa-migdal-2013": {
@@ -1317,7 +1353,9 @@
       "perspective": "general",
       "evidenceUse": "high",
       "identifiers": {
-        "iaaReport": "2304"
+        "iaaReport": "2304",
+        "volume": "125",
+        "permits": "A-5718; A-6022; A-6098; A-6599; A-6683"
       }
     },
     "iaa-migdal-2015": {
@@ -1331,7 +1369,9 @@
       "perspective": "general",
       "evidenceUse": "high",
       "identifiers": {
-        "iaaReport": "25336"
+        "iaaReport": "25336",
+        "volume": "129",
+        "license": "G-9/2015"
       }
     },
     "iaa-siloam-silwan-2014": {
@@ -1345,7 +1385,9 @@
       "perspective": "general",
       "evidenceUse": "high",
       "identifiers": {
-        "iaaReport": "10572"
+        "iaaReport": "10572",
+        "volume": "126",
+        "permit": "A-6709"
       }
     },
     "imj-cradle-christianity": {

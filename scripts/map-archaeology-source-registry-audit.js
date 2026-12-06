@@ -201,6 +201,19 @@ if (records['sapienza-jericho-urban-diversity']?.publicationYear !== 2023 || rec
 if (records['bm-babylonian-chronicle-21946']?.subjectDate?.startYear !== -605 || records['bm-babylonian-chronicle-21946']?.subjectDate?.endYear !== -594) {
   fail('bm-21946-span', JSON.stringify(records['bm-babylonian-chronicle-21946']?.subjectDate));
 }
+if (records['bm-kenyon-jericho-publication']?.publicationYear !== 1965 || records['bm-kenyon-jericho-publication']?.identifiers?.catalog !== 'BIB11226') {
+  fail('bm-kenyon-bib11226-year', `${records['bm-kenyon-jericho-publication']?.publicationYear} / ${records['bm-kenyon-jericho-publication']?.identifiers?.catalog}`);
+}
+if (records['bm-lachish-relief']?.subjectDate?.startYear !== -700 || records['bm-lachish-relief']?.subjectDate?.endYear !== -692) {
+  fail('bm-lachish-relief-span', JSON.stringify(records['bm-lachish-relief']?.subjectDate));
+}
+if (records['elephantine-yaho-tax-list']?.subjectDate?.startYear !== -419 || records['elephantine-yaho-tax-list']?.subjectDate?.endYear !== -400 || records['elephantine-yaho-tax-list']?.identifiers?.tad !== 'C3.15') {
+  fail('elephantine-tax-list-span', JSON.stringify(records['elephantine-yaho-tax-list']?.subjectDate));
+}
+const sinaiFort = catalog.sources.find((item) => item.id === 'egypt-sinai-fortifications');
+if (!sinaiFort?.note || sinaiFort.note.trim().length < 40 || !/Ptolemaic/i.test(sinaiFort.note)) {
+  fail('egypt-sinai-context-note', 'egypt-sinai-fortifications: Ptolemaic/Roman stratigraphic note required');
+}
 for (const lateId of ['iaa-beersheba-hadassah-2025', 'iaa-beersheba-trumpeldor-2024', 'iaa-tel-sheva-2025']) {
   const s = catalog.sources.find((item) => item.id === lateId);
   if (!s?.note || s.note.trim().length < 40) fail('beersheba-late-context-note', `${lateId}: stratigraphic context note required`);
@@ -208,6 +221,7 @@ for (const lateId of ['iaa-beersheba-hadassah-2025', 'iaa-beersheba-trumpeldor-2
 for (const [id, rec] of Object.entries(records)) {
   if (rec?.identifiers?.doi && !/^10\.\d{4,9}\/\S+$/.test(rec.identifiers.doi)) fail('identifier-doi-format', `${id}: ${rec.identifiers.doi}`);
   if (rec?.identifiers?.isbn && !/^97[89]\d{10}$/.test(rec.identifiers.isbn)) fail('identifier-isbn-format', `${id}: ${rec.identifiers.isbn}`);
+  if (rec?.identifiers?.issn && !/^\d{4}-\d{3}[\dX]$/.test(rec.identifiers.issn)) fail('identifier-issn-format', `${id}: ${rec.identifiers.issn}`);
 }
 
 const claimIds = new Set();

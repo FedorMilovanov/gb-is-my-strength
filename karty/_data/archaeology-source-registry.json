@@ -367,17 +367,18 @@
       "id": "bm-kenyon-jericho-publication",
       "title": "Excavations at Jericho — Kenyon publication record",
       "organization": "British Museum",
-      "year": 1981,
+      "year": 1965,
       "url": "https://www.britishmuseum.org/collection/term/BIB11226",
       "tier": "primary-excavation",
       "status": "active",
       "verification": "verified",
-      "verifiedAt": "2026-07-24",
+      "verifiedAt": "2026-12-06",
       "maps": [
         "ierrihon"
       ],
       "places": [],
-      "accessedAt": "2026-07-24",
+      "note": "British Museum bibliography term BIB11226 records K. M. Kenyon, Excavations at Jericho, Vol. II: The Tombs Excavated in 1955–8 (British School of Archaeology in Jerusalem, London, 1965); corrects prior year 1981 (which belongs to Kenyon & Holland, Vol. III: The Architecture and Stratigraphy of the Tell).",
+      "accessedAt": "2026-12-06",
       "topics": [
         "jericho"
       ]
@@ -391,13 +392,14 @@
       "tier": "official-collection",
       "status": "active",
       "verification": "verified",
-      "verifiedAt": "2026-07-24",
+      "verifiedAt": "2026-12-06",
       "maps": [
         "tsari",
         "ierusalim"
       ],
       "places": [],
-      "accessedAt": "2026-07-24",
+      "note": "BM 124911 (Reg. 1856,0909.14), South West Palace at Nineveh, Room XXXVI, Panel 12. Production dated by the British Museum to 700–692 BCE (following Sennacherib’s 701 BCE Siege of Lachish).",
+      "accessedAt": "2026-12-06",
       "topics": [
         "lachish"
       ]
@@ -621,12 +623,13 @@
       "tier": "institutional-synthesis",
       "status": "active",
       "verification": "verified",
-      "verifiedAt": "2026-07-24",
+      "verifiedAt": "2026-12-06",
       "maps": [
         "ishod"
       ],
       "places": [],
-      "accessedAt": "2026-07-24",
+      "note": "Ministry press release (May 2025) on Tell Abu Saifi, North Sinai: documents Ptolemaic and Roman fortress gates, paved roads, barracks, and late-Roman quicklime kilns, plus an undated trench of an earlier third fortress; not Bronze Age Exodus-period fortifications.",
+      "accessedAt": "2026-12-06",
       "topics": [
         "sinai"
       ]
@@ -640,12 +643,13 @@
       "tier": "official-collection",
       "status": "active",
       "verification": "verified",
-      "verifiedAt": "2026-07-24",
+      "verifiedAt": "2026-12-06",
       "maps": [
         "vozvrashchenie"
       ],
       "places": [],
-      "accessedAt": "2026-07-24",
+      "note": "Pap. Berlin P. 13488A + 13488B (TAD C3.15; Cowley 22): two-shekel collection account listing contributions allocated to Yhw alongside Eshembethel and Anathbethel. SMB Elephantine database and Porten & Yardeni date it to 1 June 400 BCE (Year 5 of Amyrtaeus); earlier scholarship proposed 419 BCE (Year 5 of Darius II).",
+      "accessedAt": "2026-12-06",
       "topics": [
         "elephantine"
       ]
