@@ -347,7 +347,7 @@ What would settle it: an explicit decision on the `spouse` relation for `tamar|j
 
 ---
 
-### Final head CI — `a670a76`, fully observed, 0 pending
+### Final head CI — `c2a856e`, fully observed, 0 pending
 
 | Workflow | Result |
 |---|---|
@@ -367,7 +367,7 @@ What would settle it: an explicit decision on the `spouse` relation for `tamar|j
 
 ## E. Remaining work
 
-**State at final head `a670a76` (5 files, Draft PR #2456):** contract implemented, wired into CI, and observed running.
+**State at final head `c2a856e` (5 files, Draft PR #2456):** contract implemented, wired into CI, and observed running.
 
 **Confirmed blocker (by design, measured not assumed).** #2456 must not merge before #2450. §D2 proves on the real #2450 head `430e5572` that the post-merge state is: 181 relations / 170 parent / 10 spouse / 158 `explicit-field`, generator exit 0, byte-identical projection, 8/8 contracts green — with the new workflow step in place. Verified again from the other direction: on unmerged `main` (`3f8f9d9d`) the same wired job fails at exactly one step, naming `rahab--jos-2-1|salmon--rut-4-20`.
 
