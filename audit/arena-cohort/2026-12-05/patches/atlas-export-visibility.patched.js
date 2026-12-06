@@ -237,6 +237,25 @@ const slugs = args.length ? args :
         const ids = {};
         svg.querySelectorAll('[id]').forEach((el) => { ids[el.id] = (ids[el.id] || 0) + 1; });
         Object.entries(ids).filter(([, n]) => n > 1).forEach(([id, n]) => issues.push(`дубль id "${id}" ×${n}`));
+        // Scale furniture must not lie about its own calibration: an uncalibrated
+        // sheet carries exactly the "Масштаб условный" plate and no numeric value,
+        // a calibrated sheet carries numeric furniture and never the conventional
+        // label. The numeric value itself is not asserted here (the bar label is
+        // nominal ≈200 км by design), only the calibration class.
+        const furniture = svg.querySelector('.scale-furniture');
+        if (!furniture) issues.push('Шкала масштаба отсутствует');
+        else {
+          const scaleTexts = [...furniture.querySelectorAll('text')].map((t) => (t.textContent || '').trim());
+          const conventional = scaleTexts.filter((t) => t === 'Масштаб условный');
+          const numeric = scaleTexts.filter((t) => /≈\s*\d/.test(t));
+          if (kmPerUnit === null) {
+            if (conventional.length !== 1) issues.push(`Условный масштаб без ровно одной подписи «Масштаб условный» (${conventional.length})`);
+            if (numeric.length) issues.push(`Условный масштаб содержит числовые значения: ${numeric.join(', ')}`);
+          } else {
+            if (conventional.length) issues.push('Калиброванный масштаб помечен как условный');
+            if (!numeric.length) issues.push('Калиброванный масштаб без числовой шкалы');
+          }
+        }
         const bad = [...svg.querySelectorAll('*')].filter((el) =>
           ['d', 'x', 'y', 'cx', 'cy', 'r', 'transform', 'viewBox'].some((a) => /NaN|Infinity/.test(el.getAttribute(a) || '')));
         if (bad.length) issues.push(`NaN/Infinity в атрибутах: ${bad.length} элементов`);

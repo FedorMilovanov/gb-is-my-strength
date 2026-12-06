@@ -1,7 +1,7 @@
 {
-  "generatedAt": "2026-12-06T14:08:21.089Z",
+  "generatedAt": "2026-12-06T14:45:28.396Z",
   "node": "v22.23.4",
-  "source": "/tmp/a03-visibility-XhBhnE/snapshot",
+  "source": "/tmp/a03-visibility-XnCV4W/snapshot",
   "scenarios": [
     {
       "scenario": "success-replaces-stale-trio",

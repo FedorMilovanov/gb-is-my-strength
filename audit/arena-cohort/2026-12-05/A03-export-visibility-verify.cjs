@@ -37,7 +37,8 @@ const EVIDENCE = path.resolve(evidenceArg);
 const PATCHES = path.join(__dirname, 'patches');
 const AA_NOISE = 24;
 const SLUG = 'ishod';
-const TRIO = [`${SLUG}.svg`, `${SLUG}-preview.png`, `${SLUG}-hires.png`];
+const SEED_SLUGS = ['ishod', 'pavel', 'avraam'];
+const trioNames = (slug) => [`${slug}.svg`, `${slug}-preview.png`, `${slug}-hires.png`];
 const AUTHORITY = path.join('karty', SLUG, 'pihahiroth-authority.json');
 
 const sha256 = (file) => crypto.createHash('sha256').update(fs.readFileSync(file)).digest('hex');
@@ -74,6 +75,15 @@ function installRendererFixtures(work) {
     "  else if (a03Fixture === 'drop-label') uncertaintySvg = uncertaintySvg.replace(/<text [^>]*>[^<]*<\\/text>/g, '');",
     "  else if (a03Fixture === 'empty-label') uncertaintySvg = uncertaintySvg.replace(/(<text [^>]*>)[^<]*(<\\/text>)/g, '$1$2');"
   ].join('\n'));
+  source = source.replace('  const furn = `', [
+    "  const a03ScaleFixture = process.env.A03_FIXTURE || '';",
+    '  let a03Scale = scaleMarkup;',
+    "  if (a03ScaleFixture === 'scale-label-dropped') a03Scale = a03Scale.replace('Масштаб условный', '');",
+    "  else if (a03ScaleFixture === 'scale-numeric-leak') a03Scale = a03Scale.replace('Масштаб условный', 'Масштаб условный ≈120 км');",
+    "  else if (a03ScaleFixture === 'calibrated-marked-conditional') a03Scale += '<text x=\"0\" y=\"0\" class=\"sb-t\">Масштаб условный</text>';",
+    '  const furn = `'
+  ].join('\n'));
+  source = source.replace('${scaleMarkup}</g>', '${a03Scale}</g>');
   fs.writeFileSync(file, source);
   const check = spawnSync(process.execPath, ['--check', file], { encoding: 'utf8' });
   if (check.status !== 0) throw new Error('renderer fixture copy does not parse: ' + check.stderr);
@@ -90,7 +100,10 @@ const FIXTURES = [
   { name: 'geometry-behind-cartouche-bbox-only', spec: { d: 'M100,560 L300,560 L300,640 L100,640 Z' }, expect: 'PH-CAND-NORTH path: not painted in published SVG' },
   { name: 'label-clipped-by-sheet-edge', spec: { labelPos: [20, 900] }, expect: 'PH-CAND-NORTH label: clipped by sheet viewBox' },
   { name: 'label-behind-cartouche', spec: { labelPos: [200, 600] }, expect: 'PH-CAND-NORTH label: not painted in published SVG' },
-  { name: 'label-outside-sheet', spec: { labelPos: [2000, 900] }, expect: 'PH-CAND-NORTH label: outside sheet viewBox' }
+  { name: 'label-outside-sheet', spec: { labelPos: [2000, 900] }, expect: 'PH-CAND-NORTH label: outside sheet viewBox' },
+  { name: 'uncalibrated-label-dropped', slug: 'pavel', env: { A03_FIXTURE: 'scale-label-dropped' }, expect: 'Условный масштаб без ровно одной подписи' },
+  { name: 'uncalibrated-numeric-leak', slug: 'pavel', env: { A03_FIXTURE: 'scale-numeric-leak' }, expect: 'Условный масштаб содержит числовые значения' },
+  { name: 'calibrated-marked-conditional', slug: 'avraam', env: { A03_FIXTURE: 'calibrated-marked-conditional' }, expect: 'Калиброванный масштаб помечен как условный' }
 ];
 
 function pngDelta(aBuf, bBuf) {
@@ -131,7 +144,7 @@ async function calibrateNoise() {
     work,
     patches: {},
     noise: null,
-    positiveControl: null,
+    positiveControls: [],
     fixtures: [],
     pass: false
   };
@@ -157,27 +170,32 @@ async function calibrateNoise() {
   report.noise = await calibrateNoise();
 
   const outDir = path.join(work, 'images/atlas-export');
-  const exportOnce = (env) => run(process.execPath, ['scripts/atlas-export-sheet.js', SLUG], work, env);
-  const trioState = () => Object.fromEntries(TRIO.map((n) => {
+  const exportOnce = (env, slug = SLUG) => run(process.execPath, ['scripts/atlas-export-sheet.js', slug], work, env);
+  const trioState = (slug) => Object.fromEntries(trioNames(slug).map((n) => {
     const file = path.join(outDir, n);
     return [n, fs.existsSync(file) ? { bytes: fs.statSync(file).size, sha256: sha256(file) } : null];
   }));
   const leftovers = () => fs.readdirSync(outDir).filter((n) => n.startsWith('.stage-') || /\.bak-\d+$/.test(n));
 
-  const seed = exportOnce();
-  report.positiveControl = {
-    exit: seed.code,
-    stderr: seed.stderr.trim(),
-    stdout: seed.stdout.trim().split('\n').slice(-2).join(' | '),
-    trio: trioState(),
-    leftovers: leftovers()
-  };
-  if (seed.code !== 0) {
-    console.error('positive control failed:\n' + seed.stderr);
-    fs.writeFileSync(path.join(EVIDENCE, 'export-visibility-verification.json'), JSON.stringify(report, null, 1));
-    process.exit(1);
+  const seeds = {};
+  report.positiveControls = [];
+  for (const slug of SEED_SLUGS) {
+    const result = exportOnce(undefined, slug);
+    const state = trioState(slug);
+    report.positiveControls.push({
+      slug,
+      exit: result.code,
+      stderr: result.stderr.trim(),
+      trio: state,
+      leftovers: leftovers()
+    });
+    if (result.code !== 0) {
+      console.error(`positive control failed for ${slug}:\n` + result.stderr);
+      fs.writeFileSync(path.join(EVIDENCE, 'export-visibility-verification.json'), JSON.stringify(report, null, 1));
+      process.exit(1);
+    }
+    seeds[slug] = JSON.stringify(state);
   }
-  const seeded = JSON.stringify(trioState());
 
   const authorityPath = path.join(work, AUTHORITY);
   const pristine = fs.readFileSync(authorityPath, 'utf8');
@@ -188,33 +206,36 @@ async function calibrateNoise() {
       Object.assign(authority.corridors.find((c) => c.featureId === 'PH-CAND-NORTH'), fixture.spec);
       fs.writeFileSync(authorityPath, JSON.stringify(authority, null, 1));
     }
-    const result = exportOnce(fixture.env);
-    const state = trioState();
+    const slug = fixture.slug || SLUG;
+    const result = exportOnce(fixture.env, slug);
+    const state = trioState(slug);
     const lost = leftovers();
     report.fixtures.push({
       name: fixture.name,
       kind: fixture.env ? 'renderer' : 'geometry',
+      slug,
       spec: fixture.spec || fixture.env,
       exit: result.code,
-      diagnostic: (result.stderr.match(/Visibility: .*$/m) || [''])[0].trim(),
+      diagnostic: (result.stderr || '').split('\n').map((line) => line.trim()).find((line) => line.includes(fixture.expect)) || '',
       expectedDiagnostic: fixture.expect,
       diagnosticMatches: (result.stderr || '').includes(fixture.expect),
-      trioPreservedByteForByte: JSON.stringify(state) === seeded,
+      trioPreservedByteForByte: JSON.stringify(state) === seeds[slug],
       leftovers: lost,
-      pass: result.code === 1 && (result.stderr || '').includes(fixture.expect) && JSON.stringify(state) === seeded && lost.length === 0
+      pass: result.code === 1 && (result.stderr || '').includes(fixture.expect) && JSON.stringify(state) === seeds[slug] && lost.length === 0
     });
   }
 
   fs.writeFileSync(authorityPath, pristine);
   const final = exportOnce();
+  const finalTrio = trioState(SLUG);
   report.finalExport = {
     exit: final.code,
-    trio: trioState(),
+    trio: finalTrio,
     leftovers: leftovers(),
-    svgStable: (trioState())[`${SLUG}.svg`]?.sha256 === JSON.parse(seeded)[`${SLUG}.svg`]?.sha256
+    svgStable: finalTrio[`${SLUG}.svg`]?.sha256 === JSON.parse(seeds[SLUG])[`${SLUG}.svg`]?.sha256
   };
 
-  report.pass = report.positiveControl.exit === 0
+  report.pass = report.positiveControls.every((p) => p.exit === 0)
     && report.fixtures.every((f) => f.pass)
     && report.finalExport.exit === 0
     && report.finalExport.leftovers.length === 0
@@ -225,7 +246,7 @@ async function calibrateNoise() {
   fs.writeFileSync(path.join(EVIDENCE, 'export-visibility-verification.json'), JSON.stringify(report, null, 1));
   console.log(JSON.stringify({
     noise: report.noise,
-    positiveControl: { exit: report.positiveControl.exit, leftoverCount: report.positiveControl.leftovers.length },
+    positiveControls: report.positiveControls.map((p) => ({ slug: p.slug, exit: p.exit, leftoverCount: p.leftovers.length })),
     fixtures: report.fixtures.map((f) => ({ name: f.name, exit: f.exit, diagnostic: f.diagnostic, pass: f.pass })),
     finalExport: { exit: report.finalExport.exit, svgStable: report.finalExport.svgStable },
     repeatApplyRefused: report.patches['apply-a03-export-visibility.sh (repeat)'].exit === 1,
