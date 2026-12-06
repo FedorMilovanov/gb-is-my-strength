@@ -42,14 +42,29 @@ function expectedMd5Prefix(fileName) {
 }
 
 function extractCommonsRef(url) {
-  const s = String(url || '');
-  let m = s.match(/commons\.wikimedia\.org\/wiki\/Special:(?:FilePath|Redirect\/file)\/([^?#]+)/i);
-  if (m) return { kind: 'filepath', file: normalizeCommonsFileName(m[1]) };
-  m = s.match(/upload\.wikimedia\.org\/wikipedia\/commons\/(?:thumb\/)?([0-9a-f])\/([0-9a-f]{2})\/([^/?#]+)/i);
-  if (m) {
-    const rest = s.slice(s.indexOf(m[3]) + m[3].length);
-    const thumbM = rest.match(/^\/(\d+)px-/);
-    return { kind: thumbM ? 'upload-thumb' : 'upload-original', h1: m[1].toLowerCase(), h2: m[2].toLowerCase(), file: normalizeCommonsFileName(m[3]) };
+  let parsed;
+  try { parsed = new URL(url); } catch { return null; }
+  // The host must be exact: a substring match accepted https://evil.example/commons.wikimedia.org/...
+  if (parsed.protocol !== 'https:' || parsed.username || parsed.password || parsed.port || parsed.hash) return null;
+  const host = parsed.hostname.toLowerCase();
+  if (host === 'commons.wikimedia.org') {
+    const match = /^\/wiki\/Special:FilePath\/([^/]+)$/.exec(parsed.pathname);
+    if (!match || !/^\d{2,4}$/.test(parsed.searchParams.get('width') || '') ||
+        [...parsed.searchParams.keys()].length !== 1) return null;
+    try {
+      const file = normalizeCommonsFileName(match[1]);
+      if (!file || file.includes('/') || file.includes('\\') || /[\u0000-\u001f]/.test(file)) return null;
+      return { kind: 'filepath', file, width: Number(parsed.searchParams.get('width')) };
+    } catch { return null; }
+  }
+  if (host === 'upload.wikimedia.org') {
+    const match = /^\/wikipedia\/commons\/(?:thumb\/)?([0-9a-f])\/([0-9a-f]{2})\/([^/]+)(?:\/(\d+)px-[^/]+)?$/i.exec(parsed.pathname);
+    if (!match || parsed.search) return null;
+    try {
+      const file = normalizeCommonsFileName(match[3]);
+      if (!file || file.includes('/') || file.includes('\\')) return null;
+      return { kind: match[4] ? 'upload-thumb' : 'upload-original', h1: match[1].toLowerCase(), h2: match[2].toLowerCase(), file };
+    } catch { return null; }
   }
   return null;
 }
@@ -80,12 +95,14 @@ function checkRoutePhotoIntegrity(rel, route, options = {}) {
       if (!credit || /^wikimedia\s+commons\.?$/i.test(credit)) {
         add('photo-anonymous-credit', where, `credit must name verified author & license, got «${credit || '(empty)'}»`);
       }
+      const refs = {};
       for (const key of ['src', 'thumb']) {
         const url = ph[key];
         if (!url) { if (key === 'src') add('photo-missing-src', where, 'photo missing src'); continue; }
         if (/^https?:\/\//i.test(url)) {
           const ref = extractCommonsRef(url);
           if (ref) {
+            refs[key] = ref;
             commonsFiles++;
             if (ref.kind !== 'filepath') {
               const expected = expectedMd5Prefix(ref.file);
@@ -94,20 +111,32 @@ function checkRoutePhotoIntegrity(rel, route, options = {}) {
               } else {
                 add('photo-unpinned-upload-url', `${where}.${key}`, `direct upload.wikimedia.org URL bypasses Special:FilePath redirect resolution for «${ref.file}»`);
               }
+            } else if (ref.width !== (key === 'src' ? 1280 : 320)) {
+              add('photo-invalid-width', `${where}.${key}`, `${key} must request ${key === 'src' ? 1280 : 320}px, got ${ref.width}px`);
             }
             const entry = registry.files?.[ref.file];
-            if (!entry || !(entry.pageid > 0)) {
-              add('photo-unverified-commons-file', `${where}.${key}`, `Commons file «${ref.file}» absent from pinned ${REGISTRY_REL} (missing/unverified on Commons)`);
+            if (!entry || !Number.isSafeInteger(entry.pageid) || entry.pageid < 1 ||
+                typeof entry.artist !== 'string' || !entry.artist.trim() ||
+                typeof entry.license !== 'string' || !entry.license.trim()) {
+              add('photo-unverified-commons-file', `${where}.${key}`, `Commons file «${ref.file}» absent or incomplete in pinned ${REGISTRY_REL}`);
+            } else if (key === 'src' && credit !== `${entry.artist} · ${entry.license} · Wikimedia Commons`) {
+              add('photo-credit-registry-mismatch', where, `credit for «${ref.file}» differs from pinned artist/license in ${REGISTRY_REL}`);
             }
           } else {
-            add('photo-unverified-external-url', `${where}.${key}`, `external non-Commons photo URL requires explicit pin: ${url}`);
+            add('photo-unverified-external-url', `${where}.${key}`, `external non-canonical Commons URL: ${url}`);
           }
         } else {
-          const relPath = url.replace(/^\//, '');
+          const relPath = String(url).replace(/^\//, '');
           const candidates = [path.join(root, 'public', relPath), path.join(root, relPath)];
-          if (!candidates.some((c) => fs.existsSync(c))) add('photo-missing-local-file', `${where}.${key}`, `local photo file not found: ${url}`);
+          if (relPath.startsWith('../') || relPath.includes('/../') || !candidates.some((c) => fs.existsSync(c))) {
+            add('photo-missing-local-file', `${where}.${key}`, `local photo file not found under repository: ${url}`);
+          }
         }
       }
+      if (refs.src && refs.thumb && refs.src.file !== refs.thumb.file) {
+        add('photo-src-thumb-mismatch', where, `src «${refs.src.file}» and thumb «${refs.thumb.file}» refer to different files`);
+      }
+
     });
   });
   return { findings, checked, commonsFiles, locked: false };

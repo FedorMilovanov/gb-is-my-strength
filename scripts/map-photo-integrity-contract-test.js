@@ -121,6 +121,52 @@ function runMapPhotoIntegrityContract() {
     badReg.files['Kolossalstatue Qantir.JPG'].pageid = 0;
     expectCodes(r, badReg, ['photo-unverified-commons-file'], 'zeroed pageid anti-substitution');
   }
+  // Phase 7: four real bypasses in the Phase-6 gate, proven against its committed version.
+  // The old substring regex incorrectly recognized arbitrary hosts carrying the Commons path.
+  {
+    const r = readRoute('karty/ishod/route.json');
+    r.places.find((p) => p.id === 'rameses').photos[0].src =
+      'https://evil.example/commons.wikimedia.org/wiki/Special:FilePath/Kolossalstatue_Qantir.JPG?width=1280';
+    expectCodes(r, null, ['photo-unverified-external-url'], 'foreign host with Commons URL embedded in path');
+  }
+  // Distinct, individually pinned files for src and thumb are not a valid photo pair.
+  {
+    const r = readRoute('karty/ishod/route.json');
+    r.places.find((p) => p.id === 'rameses').photos[0].thumb =
+      'https://commons.wikimedia.org/wiki/Special:FilePath/Mount_Nebo_View.jpg?width=320';
+    expectCodes(r, null, ['photo-src-thumb-mismatch'], 'cross-object src/thumbnail substitution');
+  }
+  // Merely mentioning a license was not verified against the pinned Commons artist and terms.
+  {
+    const r = readRoute('karty/ishod/route.json');
+    r.places.find((p) => p.id === 'rameses').photos[0].credit = 'Imaginary photographer · CC0 · Wikimedia Commons';
+    expectCodes(r, null, ['photo-credit-registry-mismatch'], 'false attribution');
+  }
+  // A positive pageid alone is insufficient: missing artist/license voids the pin.
+  {
+    const r = readRoute('karty/ishod/route.json');
+    const badReg = clone(registry);
+    badReg.files['Kolossalstatue Qantir.JPG'].artist = '';
+    expectCodes(r, badReg, ['photo-unverified-commons-file'], 'incomplete registry attribution');
+  }
+  // Same host, but malformed path/query, scheme, or dimensions must not pass canonical URL checks.
+  for (const url of [
+    'http://commons.wikimedia.org/wiki/Special:FilePath/Kolossalstatue_Qantir.JPG?width=1280',
+    'https://commons.wikimedia.org/wiki/Special:FilePath/Kolossalstatue_Qantir.JPG?width=1280&download=1',
+    'https://commons.wikimedia.org/wiki/Special:FilePath/Kolossalstatue_Qantir.JPG?width=1280#untrusted',
+    'https://commons.wikimedia.org/wiki/Special:FilePath/Kolossalstatue_Qantir.JPG%2Fextra?width=1280',
+  ]) {
+    const r = readRoute('karty/ishod/route.json');
+    r.places.find((p) => p.id === 'rameses').photos[0].src = url;
+    expectCodes(r, null, ['photo-unverified-external-url'], `noncanonical Commons URL ${url}`);
+  }
+  {
+    const r = readRoute('karty/ishod/route.json');
+    r.places.find((p) => p.id === 'rameses').photos[0].thumb =
+      'https://commons.wikimedia.org/wiki/Special:FilePath/Kolossalstatue_Qantir.JPG?width=1280';
+    expectCodes(r, null, ['photo-invalid-width'], 'thumbnail requesting full-size image');
+  }
+
   // 9. GREEN control: existing local public asset with alt & credit passes.
   {
     const r = { places: [{ id: 'local', photos: [{ src: '/images/home/directions/maps-biblical-atlas.png', alt: 'Атлас', credit: 'Проектный ассет' }] }] };
