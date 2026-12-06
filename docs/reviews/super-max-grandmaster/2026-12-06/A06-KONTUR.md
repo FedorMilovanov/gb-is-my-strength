@@ -24,4 +24,10 @@ A Node `v22.23.4` geometry assertion regenerated all 11 sheet SVGs in memory. On
 
 PR #2448 is open, draft, and owns `scripts/lib/sheet-engine.js`; I did not edit it or add a parallel test in an owned area. Recommended fix: lay out the legend and scale as measured furniture, reflow/stack or relocate one when their boxes intersect, and retain a minimum gap. Add a regression assertion over all generated sheets, with `shvatim` as the failing fixture, requiring zero legend/furniture intersection and preserving every legend label/marker. Re-render and inspect the actual PNG/SVG at the intended print scale before accepting the change.
 
-No print paper size or effective DPI is specified in the current contract, so this finding is specifically the confirmed **legend occlusion**, not a claim about missing `pHYs` metadata or a particular physical print size. Browser/PDF output was not reproduced locally because Chromium/Playwright/PDF tools are unavailable.
+## Standalone SVG defect in tracked exports
+
+The two tracked `.svg` exports are not valid standalone XML: both contain `&nbsp;` references (for example, `images/atlas-export/avraam.svg:425`), but have no HTML DTD declaring that entity. Python's strict XML parser rejects both at line 425; `@resvg/resvg-js` 2.6.2 rejects them with `unknown entity reference 'nbsp'`. They also contain no `<style>` element: class styling is placed in the HTML `<head>` at `scripts/lib/sheet-engine.js:1239`, outside `#sheet-svg`, while `scripts/atlas-export-sheet.js:83` serializes only the SVG element. Thus the standalone asset loses authored paint/typography as well as failing strict XML parsing.
+
+The active #2448 exporter diff now appears to address both problems: it clones the SVG, embeds the sheet stylesheet, uses `XMLSerializer`, and reopens the exact SVG bytes for a standalone paint check. That candidate path was not executed here; the existing exact-head CI audit W241 reports that none of the eight successful jobs invoked the sheet/export commands. Chromium/Playwright are unavailable locally, so candidate runtime behavior remains unverified.
+
+No print paper size or effective DPI is specified in the current contract, so these are confirmed artifact defects, not a claim about missing `pHYs` metadata or a particular physical print size.
