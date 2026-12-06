@@ -51,11 +51,22 @@ if (ME.validateRoute) {
 }
 
 // G2: label-audit конкретной карты
+//
+// ВАЖНО: гейт обязан принимать решение по СТРУКТУРНОМУ результату аудита
+// (auditGeometry().issueCount), а не по подстрокам человекочитаемой строки.
+// Прежняя реализация искала в выводе '0 пересечений' и '0 наездов', которых
+// atlas-label-audit.js не печатает ни в одной ветке (его формат —
+// `labels=N, label→marker=N, marker↔marker=N, clipped=N, safe=N`). Условие
+// было невыполнимым при любых данных, поэтому G2 не мог стать зелёным даже на
+// безупречной карте, а формат вывода печатал 0 коллизий подписей как факт.
 try {
-  const out = execFileSync('node', [path.join(ROOT, 'scripts', 'atlas-label-audit.js')], { encoding: 'utf8' });
-  const line = out.split('\n').find((l) => l.includes(` ${slug}:`)) || '';
-  const ok = line.includes('✅') && line.includes('0 пересечений') && line.includes('0 наездов');
-  gate('G2 подписи карты: 0 коллизий', ok, line.trim().replace(/^[✅❌]\s*/, ''));
+  const { auditGeometry } = require('./atlas-label-audit.js');
+  const result = auditGeometry(route, slug);
+  const issues = result.issueCount;
+  gate('G2 подписи карты: 0 коллизий', issues === 0,
+    `labels=${result.pairs.length}, label→marker=${result.markerHits.length}, ` +
+    `marker↔marker=${result.markerPairs.length}, clipped=${result.clippedLabels.length}, ` +
+    `safe=${result.safeAreaHits.length}, всего=${issues}`);
 } catch (e) { gate('G2 подписи карты', false, 'label-audit упал: ' + String(e.message).slice(0, 120)); }
 
 // G4: placeId-связность карта↔реестр
@@ -74,10 +85,14 @@ try {
     (dangling.length ? `; расхождение: ${dangling.map((m) => m.id).join(',')}` : ''));
 }
 
-// G6 + G7: общие скрипты
+// G6 + G7 + G2-контракт: общие скрипты.
+// G2-контракт (atlas-gate-g2-contract.mjs) доказывает, что решение G2 выше
+// принимается по структуре, а не по подстрокам человекочитаемого вывода.
+// Без него правку G2 можно молча откатить, вернув невыполнимый предикат.
 for (const [name, script, args] of [
   ['G6 инвентарь-паритет', 'atlas-inventory.js', ['--check']],
   ['G7 реестры валидны', 'atlas-data-check.js', []],
+  ['G2-контракт решения', 'atlas-gate-g2-contract.mjs', []],
 ]) {
   try {
     const out = execFileSync('node', [path.join(ROOT, 'scripts', script), ...args], { encoding: 'utf8' });
