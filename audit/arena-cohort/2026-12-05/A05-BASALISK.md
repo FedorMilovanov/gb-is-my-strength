@@ -221,6 +221,57 @@ Other workflows on the same head: Publication Safety, Metadata & IndexNow, Metad
 
 ---
 
+## D4. A gap in my own guard, found by looking for it
+
+After the pair-level guard was merged and green, I went looking for the class it *cannot* see rather than assuming the class was closed. It could not see depth.
+
+`findCrossTypePairConflicts` compares **pairs**. It fires only when the same two people are asserted as a direct parent pair *and* as spouses. Push the identical typing error one generation deeper — a grandchild wrongly present in `grandparent.children[]` — and nothing collides: the published graph then says *"X is the husband of his own great-grandmother"*, and every existing contract, including my own, stays green.
+
+Measured on the real #2450 head before adding anything, so the gap is a fact and not a hypothesis:
+
+| Invariant | Result |
+|---|---|
+| self-loops | 0 |
+| duplicate edges (`kind:from->to`) | 0 |
+| parent-graph cycles (DFS, 3-colour) | 0 |
+| children with >1 father / >1 mother | 0 / 0 |
+| parent role vs `gender` mismatch (`m`/`f`) | 0 |
+| same-gender spouse edges | 0 |
+| spouse pair stored twice | 0 |
+| child whose father === mother | 0 |
+| **spouse who descends from partner (any depth)** | **1** — `rahab--jos-2-1 > salmon--rut-4-20` |
+
+So every other structural invariant was already clean, and the only unguarded depth was the one my pair check left open. That is precisely the kind of hole that stays green forever, so it gets a guard.
+
+**Fix.** `findAncestorSpouseConflicts` / `assertNoAncestorSpouses` in `relation-type.mjs`, called from `buildPublishableProjection` beside the pair check. It traverses directed `parent` edges transitively and rejects a spouse pair when a descent path exists in either direction. `legal-parent` is excluded for the same reason as before: it is a qualified non-biological kind and must not imply descent on its own.
+
+**The contract now proves five angles, each with a control:**
+
+| Angle | Control | Why it is needed |
+|---|---|---|
+| committed artefacts have no conflict | real data | — |
+| negative witness is rejected | derived from a real parent edge | guard is not a no-op |
+| depth-2 chain (`grandfather→father→child`, spouse `grandfather`/`child`) is rejected | **positive** | the class I actually just found |
+| two siblings who marry are **allowed** | **negative** | without it the rule could be "reject any shared ancestor", which is a different and wrong rule — cousin/sibling marriages share ancestors but have no descent path |
+| `legal-parent` creates no descent path | **negative** | keeps the qualified kind outside the biological space |
+
+The sibling control matters more than it looks: a naive implementation ("any common ancestor") would pass the positive test and still be wrong. Both directions are asserted, and the reported conflict is normalised as `ancestor>descendant` so the message is unambiguous.
+
+**Verification.**
+
+| Case | Result |
+|---|---|
+| generator on unmerged `main` | **fails closed** — `rahab--jos-2-1\|salmon--rut-4-20`, unchanged, not weakened |
+| contract on unmerged `main` | **fails** — same pair, exit 1 |
+| generator on real #2450 head `430e5572` | exit 0, committed projection **byte-identical** (`git status` empty) |
+| contract on #2450 head | exit 0 — `ancestorSpouseConflicts: 0`, `ancestorSpouseDepth2Rejected: true`, `siblingSpousesAllowed: true` |
+| all 7 genealogy contracts on #2450 head | **7/7 exit 0** |
+| `data/genealogy/**` on this branch | **0 changes** |
+
+**Self-correction, recorded:** my first role/gender check reported 171 violations. That was my bug, not the data's — I compared against `"male"/"female"` while the corpus stores `"m"/"f"`. Re-run with the real vocabulary: 0 violations. Exactly the false-positive class I criticise others for, caught because I re-ran the check instead of shipping the alarming number.
+
+---
+
 ### Final head CI — `fdf7473`, fully observed, 0 pending
 
 | Workflow | Result |
