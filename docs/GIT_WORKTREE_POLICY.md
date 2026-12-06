@@ -1,9 +1,9 @@
 # Git Worktree Policy
 
-**Policy version:** 1.3  
+**Policy version:** 1.4  
 **Status:** current  
 **Effective since:** `da72713c550c83591ff7c4630b0cead65a8930e0` (2026-07-28; initial Worktree/Lifecycle v4 merge)  
-**Last policy revision:** `cea7ee3e5227a409adda9ff2459be68ec68fa643` (2026-07-28)  
+**Last policy revision:** 2026-12-06 — autonomous execution, publication and escalation rules  
 **Scope:** local execution by humans and agents, diagnostics, experiments and product work.
 
 ## 1. Principle
@@ -49,6 +49,56 @@ git push -u origin HEAD
 Open one draft PR immediately after that first meaningful push. Do not create an empty remote branch that still equals `main` merely to reserve a name.
 
 Continue working after a checkpoint; do not wait for full CI after every intermediate push. Exact-head checks matter before ready-for-review and merge.
+
+## 2.1 Agent autonomy and routine execution
+
+A task assignment delegates the ordinary engineering decisions required to complete that bounded task. The assigned agent is accountable for carrying the work through implementation, verification, publication and handoff. Do not turn routine execution into a sequence of permission requests.
+
+Within the assigned scope, the agent is expected to do all of the following without asking the owner for approval each time:
+
+- create or use the one canonical branch for the lane; if Arena or another execution platform has already assigned a unique branch, that exact branch is canonical — do not create a replacement branch, switch to another agent's branch, or push to `main`;
+- make meaningful commits and push recoverable checkpoints;
+- open one draft PR after the first meaningful push, then continue on that same branch and PR;
+- run the checks applicable to the changed files, inspect failures and logs, fix defects within scope, and rerun the relevant checks;
+- update the PR description only when scope, ownership, blocker, handoff, readiness or other material state changes;
+- update its own branch from the current base only when required by repository policy, strict status checks or a real merge conflict, using the repository's writer-lease / compare-and-swap rules where applicable;
+- mark its own PR ready for review when the readiness conditions in `BRANCH_LIFECYCLE_V4.md` are met;
+- complete the ordinary merge of its own PR when all merge conditions and repository protections are satisfied.
+
+A push is a normal publication step, not a request for permission. A green check is evidence for one exact commit, not a request for permission to continue. The agent must verify that the remote branch actually contains the pushed commit; a local commit alone is not a published checkpoint.
+
+### Arena-assigned branch rule
+
+When Arena supplies a unique branch for the session, the agent must stay on that branch for the assigned lane. The branch name may contain a session identifier and need not match a preferred naming convention. Do not rename it, create a second branch for the same work, push to a branch suggested by another agent, or treat a failed push as permission to try a different destination.
+
+If publication fails, diagnose the exact cause (authentication, branch binding, non-fast-forward update, lease mismatch, network or repository policy). Preserve the local commit, do not bypass the platform boundary, and report the exact error and the smallest required owner/platform action. Never claim the result was published until the remote ref and SHA confirm it.
+
+### CI and review failure handling
+
+When a check fails or remains pending, the agent must inspect the run attached to the exact PR head and classify the result before acting:
+
+- **Code or test failure:** inspect the failing assertion/log, identify the root cause, fix it within scope and rerun the relevant checks.
+- **Flaky or transient infrastructure failure:** establish that it is infrastructure rather than a product defect; retry the affected job or workflow a bounded number of times. Do not repeatedly rerun an unchanged deterministic failure.
+- **Pending, queued or in-progress:** wait for the run; do not report PASS or ask whether to wait.
+- **Stale head/base or strict up-to-date requirement:** update only the agent's own lane using the approved branch mechanics, then verify the new exact head.
+- **Shared Files Guard or ownership collision:** do not retry blindly, edit the occupied surface, or create another branch. Continue useful non-overlapping work and provide the owning PR, exact path and required handoff.
+- **Permission, approval, merge-queue or platform restriction:** do not bypass it. State the exact GitHub/platform requirement and the single action that must be supplied by an authorized person.
+
+Never make a failing check green by weakening coverage, deleting a meaningful assertion, hiding errors with `|| true`, adding unjustified `continue-on-error`, skipping a required job or changing a threshold without an authorized reason.
+
+### When to involve the owner
+
+Ask the owner only when the next action requires a decision or authority that the assignment and current repository policy do not already provide, including:
+
+- a material change to product scope, architecture, public behavior or a protected owner-sensitive surface;
+- an irreversible/destructive action, external publication or consequential operation not already authorized;
+- a genuine conflict between current owner instructions or between two lane owners that cannot be resolved by a bounded handoff;
+- missing credentials, permissions or a required human approval that only the owner can provide;
+- an evidence-based ambiguity whose alternatives materially change correctness, doctrine, editorial meaning, data integrity or user-visible behavior.
+
+Do not ask whether to commit, push the assigned branch, open/update its PR, run or rerun applicable checks, fix an in-scope defect, continue a clearly assigned task, or squash-merge an eligible owned PR. Do not ask broad questions such as "what next?" while assigned work remains. If blocked, report the exact blocker, evidence, work already completed and one recommended owner action.
+
+Progress updates are event-driven. Report meaningful results, changed blockers, handoffs and completion; do not send repeated status narration or ask for confirmation after each routine step.
 
 ## 3. Economical checkpoints
 
