@@ -12,6 +12,16 @@
 - Never request, paste or store a PAT in chat, files, issues, PR descriptions, commits, gists or sample environment files.
 - An authenticated connector may publish directly when it preserves the same branch, PR, ownership and exact-head rules.
 
+## 1.1 Arena cohort repository boundary
+
+For agents assigned through Arena to work in this GB repository:
+
+- `FedorMilovanov/gb-is-my-strength` is the only writable repository.
+- The agent's branch, PR, comments, cohort report and durable evidence references stay in GB.
+- Cohort reports and handoffs use `audit/arena-cohort/YYYY-MM-DD/`.
+- Do not create or push to AuditRepo, Research or another repository; do not ask for credentials or try another account to bypass this boundary.
+- If an external backlog may need reconciliation, record the exact finding in GB and leave the external write to the owner or a separately authorized workflow.
+
 ## 2. Normal publication path
 
 Execution mechanics and checkpoint criteria live in [GIT_WORKTREE_POLICY.md](GIT_WORKTREE_POLICY.md).
@@ -94,7 +104,7 @@ Requires all of:
 - minimal bounded diff;
 - immediate exact post-push CI inspection;
 - rollback readiness;
-- AuditRepo reconciliation when canonical status changes.
+- AuditRepo reconciliation only when the owner explicitly assigned that workflow to AuditRepo and the writer is authorized there. For Arena cohort work, update the canonical GB PR/report instead.
 
 This is not a FAST shortcut.
 

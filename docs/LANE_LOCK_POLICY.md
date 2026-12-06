@@ -42,6 +42,14 @@ Use the minimum declaration from `WORK_MODES.md`. The PR description and actual 
 9. Temporary workflow, trigger, writer or patcher introduced by a lane must not survive that lane.
 10. A hygiene report is preliminary and read-only; it never authorizes cleanup.
 
+### Review-only collaboration
+
+- A lead may use one or more agents as read-only reviewers/commentators on the canonical PR or report. This does not create a second lane, branch or PR.
+- Reviewers should give a precise finding, evidence, impact and proposed correction. They do not edit the owned files, acquire a writer lease or become co-owners merely by commenting.
+- The lead remains accountable for integration and decides which evidence-backed suggestions to accept, reject or defer; no vote or unanimity is required.
+- If a reviewer is asked to implement, record an explicit bounded handoff with the exact files/surface and head SHA. The existing owner releases only that scope; unrelated ownership remains unchanged.
+- Parallel implementation is optional and should be used only for genuinely independent, non-overlapping work. Keep one owner per independently mergeable lane.
+
 ### Automated collision guard
 
 `Shared Files Guard` runs the read-only `scripts/lane-collision-guard.mjs` for pull requests. It supplements this policy; it does not replace the semantic pre-flight above.
