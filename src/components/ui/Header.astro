@@ -242,7 +242,13 @@ const drawerLinks = [
       padding: 0;
       list-style: none;
     }
-    .astro-header__nav a { text-decoration: none; }
+    .astro-header__nav a {
+      color: var(--astro-color-text, #e8e3d5);
+      text-decoration: none;
+    }
+    :global(body.page-izbrannoe) .astro-header__nav a {
+      color: var(--h-ink, #1a1714);
+    }
     .astro-header__nav a:hover,
     .astro-header__nav a:focus-visible { text-decoration: underline; text-underline-offset: .2em; }
     .astro-header__brand {
