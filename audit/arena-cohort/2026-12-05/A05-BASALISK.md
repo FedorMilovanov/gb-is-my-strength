@@ -478,6 +478,26 @@ The one thing worth flagging as fragile is not the data but the whitelist: it pi
 
 ---
 
+## D11. Rebased onto a moved `main` — and what that does to the SHAs below
+
+While I was working, `main` moved from `3f8f9d9d` to **`b84dafe9`** (12 commits: WCAG contrast fixes, two merges, an AGENTS policy change). My branch had been built on the old base, so every CI run recorded in this report was validated against a base that is no longer current. Two checks before touching anything:
+
+| Check | Result |
+|---|---|
+| do the 12 new main commits touch my 5 files? | **no overlap** |
+| do they touch `data/genealogy/**`? | **0 files** |
+| does the new `main` still carry the defect? | **yes** — 181 relations, 9 spouses, `rahab--jos-2-1\|salmon--rut-4-20` still both parent and spouse |
+
+Rebased cleanly, no conflicts, 28 commits. Post-rebase behaviour re-verified rather than assumed: generator and contract both still fail closed with the same named pair on the new base, and `data/genealogy/**` is still untouched by this branch.
+
+**A limitation this creates, stated plainly.** Rebasing rewrote the 28 commit ids. Every CI run cited in §D/§D2/§D3, and the `Deploy Candidate` result, was observed on **pre-rebase** SHAs (`c2a856e`, `e3065e5`, `fa658b5`, `f7b8c39`, `21c0b63`, `2d7db10` …). Those commits are reachable on GitHub via their PR run history, but they are no longer ancestors of this branch, so a reviewer following a SHA from the text to the current tree will not find it in the branch history.
+
+I am not going to pretend those runs validate the rebased head. They validate the *content*, which is identical by construction — the rebase had no conflicts and touched none of the same files — but CI on the rebased head has to be observed again, and this section does not claim otherwise. The rebased head's own CI result is recorded separately once it completes.
+
+**On the merge order.** Everything in §D2 was measured on the real #2450 head `430e5572`, and #2450 is still open and still draft. Since the new `main` still carries the defect, the ordering conclusion is unchanged: #2450 first, then this. That is now verified against two different bases rather than one.
+
+---
+
 ### Final head CI — `21c0b63`, fully observed, 0 pending
 
 | Workflow | Result |
