@@ -101,3 +101,30 @@ grep -c '"rahab--jos-2-1"' data/genealogy/v2/publishable/relations.json
 ```
 
 No file in #2456 was modified to produce this report.
+
+---
+
+## 7. UPDATE — the coupling was tested, not assumed
+
+Section 4 offered "land #2450 first" as a hypothesis. It was then **executed**.
+
+Took #2456's tree at `24ea14b2` and replaced only
+`data/genealogy/v2/publishable/{relations,persons}.json` with #2450's
+(`430e55722`) versions. Nothing else changed:
+
+| check | #2456 alone | #2456 + #2450 data |
+|---|---|---|
+| `genealogy-v2-relation-type-contract.mjs` | **exit 1** | **exit 0** |
+| `genealogy-g01-g02-composition-contract.mjs` | FAIL (1 contradiction) | **PASS** |
+
+Also verified on #2450's head directly: the `rahab--jos-2-1 → salmon--rut-4-20`
+rows go from **2** (parent + spouse) to **1** (spouse only). The parent row is
+removed, not re-labeled, and the surviving row is the scripturally correct one.
+
+So the resolution is confirmed by experiment, not inference: **#2450 must merge
+before, or together with, #2456.** After that, #2456's gate passes with no change
+to the gate itself.
+
+Correction to section 6 note: running #2456's contract on a #2450-only worktree
+returns exit 1 because the *file does not exist there* (it is #2456's own script),
+not because of a data conflict. The data-level check above is the valid one.
