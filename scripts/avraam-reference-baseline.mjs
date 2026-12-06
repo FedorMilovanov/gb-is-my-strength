@@ -211,6 +211,30 @@ async function runViewport(browser,viewport){
     if(clippedOverviewLabels.length)result.verificationFailures.push(`overview labels outside safe area: ${clippedOverviewLabels.map(label=>label.text||label.id||label.index).join(', ')}`);
     if(result.overview.motion.prefersReducedMotion&&result.overview.motion.smilAnimations>0&&!result.overview.motion.smilPaused)result.verificationFailures.push('reduced motion did not pause SVG animations');
 
+    // Bounding boxes alone cannot show whether a fixed control intercepts a
+    // route point. Test the actual hit target at the first authored route stop.
+    const firstStop=(SOURCE_ROUTE.places||[]).find(place=>Number.isInteger(place.stage)&&place.type==='main');
+    const overviewAccess=await page.evaluate(placeId=>{
+      const marker=[...document.querySelectorAll('#me-markers [data-place-id]')].find(el=>el.getAttribute('data-place-id')===placeId);
+      const dot=marker?.querySelector('.me-marker-dot');
+      if(!dot)return{ok:false,reason:'marker dot missing'};
+      const b=dot.getBoundingClientRect(),x=b.left+b.width/2,y=b.top+b.height/2;
+      const hit=document.elementFromPoint(x,y),owner=hit?.closest('[data-place-id]');
+      const zoom=document.querySelector('.me-zoom'),scale=document.querySelector('.me-scale');
+      const zr=zoom?.getBoundingClientRect(),sr=scale?.getBoundingClientRect();
+      const overlap=Boolean(zr&&sr&&Math.min(zr.right,sr.right)>Math.max(zr.left,sr.left)&&Math.min(zr.bottom,sr.bottom)>Math.max(zr.top,sr.top));
+      return{ok:owner?.getAttribute('data-place-id')===placeId&&!overlap,placeId,x,y,hit:hit?.outerHTML?.slice(0,240)||null,scaleZoomOverlap:overlap};
+    },firstStop?.id||'');
+    result.surfaces.overviewAccess=overviewAccess;
+    if(!overviewAccess.ok)result.verificationFailures.push('overview first route point not pointer reachable or footer overlap: '+JSON.stringify(overviewAccess));
+
+    const darkGeography=await page.evaluate(()=>[...document.querySelectorAll('#me-base-geo .lbl-overview.region-label,#me-base-geo .lbl-overview.sea-label')].map(el=>{
+      const css=getComputedStyle(el);
+      return{text:el.textContent,fill:css.fill,kind:el.classList.contains('sea-label')?'sea':'region'};
+    }));
+    result.surfaces.darkGeography=darkGeography;
+    if(!darkGeography.length||darkGeography.some(el=>el.fill!==(el.kind==='sea'?'rgb(154, 194, 215)':'rgb(198, 183, 151)')))result.verificationFailures.push('dark overview geography palette missing: '+JSON.stringify(darkGeography));
+
     const themeButton=page.locator('.me-theme-btn').first();
     if(await themeButton.isVisible().catch(()=>false)){
       await themeButton.evaluate(el=>el.click());await page.waitForTimeout(1350);

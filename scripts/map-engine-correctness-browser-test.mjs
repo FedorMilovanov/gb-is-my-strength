@@ -152,28 +152,41 @@ try {
       const line = stage?.querySelector('#me-scale-line');
       const label = stage?.querySelector('#me-scale-label');
       const viewBox = svg?.viewBox?.baseVal;
-      const km = Number.parseFloat(label?.textContent || '');
-      const kmPerUnit = window.MapEngine?.distanceKm?.({ x: 0, y: 0 }, { x: 1, y: 0 });
+      const labelText=label?.textContent||'';
+      const km = Number.parseFloat(labelText.replace(/^≈\s*/,''));
+      const kmPerUnit = Number(stage?.dataset?.mapKmPerUnit);
       const renderedWidth = canvas?.getBoundingClientRect().width || 0;
+      const renderedHeight = canvas?.getBoundingClientRect().height || 0;
       const lineWidth = line?.getBoundingClientRect().width || 0;
       return {
-        renderedWidth,
+        renderedWidth,renderedHeight,
         viewWidth: viewBox?.width || 0,
+        viewHeight: viewBox?.height || 0,
+        centerX: viewBox ? viewBox.x+viewBox.width/2 : null,
+        centerY: viewBox ? viewBox.y+viewBox.height/2 : null,
         lineWidth,
         km,
-        kmPerUnit,
-        expectedWidth: km && kmPerUnit && viewBox?.width
-          ? km * (renderedWidth / viewBox.width) * (1 / kmPerUnit)
+        kmPerUnit,labelText,
+        coordinateFamily:stage?.dataset?.mapCoordinateFamily||null,
+        scaleStatus:stage?.dataset?.mapScaleStatus||label?.closest('.me-scale')?.getAttribute('data-scale-status')||null,
+        expectedWidth: km && kmPerUnit && viewBox?.width && viewBox?.height
+          ? km * Math.min(renderedWidth / viewBox.width,renderedHeight / viewBox.height) * (1 / kmPerUnit)
           : 0,
       };
     });
     const before = await scaleFacts();
+    check('Artistic map scale exposes approximate status and localized unit',
+      before.coordinateFamily==='levant' && before.scaleStatus==='approximate' && /^≈\s+[\d.]+\s+км$/.test(before.labelText),
+      JSON.stringify(before));
     check('Scale bar matches rendered canvas geometry before resize', before.renderedWidth > 0 && before.expectedWidth > 0 && expectedScaleDelta(before) <= 2.5, JSON.stringify(before));
 
     await page.setViewportSize({ width: 760, height: 820 });
     const after = await waitForScaleConvergence(page, scaleFacts, before);
     check('Canvas really resized without a route reload', after.renderedWidth < before.renderedWidth - 100, JSON.stringify({ before, after }));
     check('Scale bar recomputes after rendered-width resize', after.expectedWidth > 0 && expectedScaleDelta(after) <= 2.5, JSON.stringify(after));
+    check('Resized camera matches canvas aspect ratio and preserves the horizontal centre',
+      Math.abs(after.viewHeight/after.viewWidth-after.renderedHeight/after.renderedWidth)<0.001 &&
+      Math.abs(after.centerX-before.centerX)<0.1, JSON.stringify({before,after}));
 
     const originalScaleLineStyle = await page.evaluate((staleWidth) => {
       const line = document.querySelector('#me-scale-line');
