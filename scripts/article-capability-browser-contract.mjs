@@ -385,7 +385,7 @@ async function exerciseFaqProgressive(browser, browserName, baseUrl, route, view
         height: r.height, content: inner.scrollHeight, top: r.top, bottom: r.bottom,
         viewport: innerHeight, hash: location.hash, focus: document.activeElement?.id || null };
     }, id);
-    const assertFragment = async id => {
+    const assertFragment = async (id, evidence = null) => {
       // Poll the real rendered answer, not an injected open state.
       let s;
       for (let attempt = 0; attempt < 30; attempt++) {
@@ -397,7 +397,8 @@ async function exerciseFaqProgressive(browser, browserName, baseUrl, route, view
       assert.equal(s.hash, '#' + id, label + ': wrong answer fragment');
       assert.ok(s.expanded === 'true' && !s.inert && s.content > 0 &&
         s.height >= s.content - 2 && s.top >= -2 && s.top < s.viewport - 24,
-        label + ': fragment answer hidden or out of view: ' + JSON.stringify(s));
+        label + ': fragment answer hidden or out of view: ' + JSON.stringify(s) +
+        (evidence ? '; transition=' + JSON.stringify(evidence) : ''));
       return s;
     };
     await page.goto(baseUrl + route.path + '?faq-fragment=1#' + encodeURIComponent(coldId), { waitUntil: 'load' });
@@ -447,7 +448,50 @@ async function exerciseFaqProgressive(browser, browserName, baseUrl, route, view
       await page.waitForTimeout(150);
       assert.equal(await q.getAttribute('aria-expanded'), 'false', label + ': unrelated fragment reopened a manually closed answer');
     }
-    return { browser: browserName, route: route.path, viewport, mode, answers: states.length, exactSchemaPairs: parity.pairs.length, blocked, orderedList, fragments: { cold, beforeChanged, changed } };
+    // Retain the original adjacent-answer navigation separately from the
+    // offscreen fixture. The deployed Antisovetov desktop fallback failed
+    // this exact transition with only the tail of the target visible.
+    // Neither scenario is a substitute for the other.
+    let adjacent = null;
+    if (route.path === '/articles/20-antisovetov-pastoru/' && viewport.width === 1366) {
+      const openCold = async scenario => {
+        const response = await page.goto(baseUrl + route.path + '?faq-fragment=' + scenario + '#' + encodeURIComponent(coldId), { waitUntil: 'load' });
+        assert.ok(response?.ok(), label + ': adjacent fixture route failed');
+        if (mode === 'normal') await page.waitForFunction(() => document.documentElement.dataset.gbArticleFaqReady === '1');
+        return assertFragment(coldId, { scenario });
+      };
+      const transition = async (scenario, preparePartial) => {
+        const from = await openCold(scenario);
+        const before = await page.evaluate(({ id, coldId, preparePartial }) => {
+          const body = document.getElementById(id);
+          const snapshot = () => {
+            const r = body.getBoundingClientRect();
+            return { top: r.top, bottom: r.bottom, height: r.height, viewport: innerHeight,
+              scrollY, hash: location.hash, inert: body.inert };
+          };
+          const initial = snapshot();
+          if (preparePartial) {
+            // Set only the starting viewport; never scroll after changing
+            // the fragment. Leave 70px of the answer tail in view.
+            window.scrollTo({ top: scrollY + initial.bottom - 70, behavior: 'instant' });
+          }
+          const target = snapshot();
+          const partial = target.top < -2 && target.bottom > 0 && target.bottom < target.viewport;
+          const ready = target.hash === '#' + coldId && (!preparePartial || (partial && !target.inert));
+          if (ready) location.hash = id;
+          return { initial, target, partial, ready };
+        }, { id: nextId, coldId, preparePartial });
+        const evidence = { scenario, from, before };
+        assert.ok(before.ready, label + ': adjacent fragment precondition failed: ' + JSON.stringify(evidence));
+        const result = await assertFragment(nextId, evidence);
+        return { ...evidence, result };
+      };
+      const natural = await transition('adjacent', false);
+      const controlled = mode !== 'normal' && !natural.before.partial
+        ? await transition('adjacent-partial', true) : null;
+      adjacent = { natural, controlled };
+    }
+    return { browser: browserName, route: route.path, viewport, mode, answers: states.length, exactSchemaPairs: parity.pairs.length, blocked, orderedList, fragments: { cold, beforeChanged, changed, adjacent } };
   } finally { await context.close(); }
 }
 
