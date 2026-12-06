@@ -127,7 +127,7 @@ This authority applies only to the owner's canonical PR. It does not authorize m
 
 ### 9.1 Readiness gate
 
-Before marking a PR ready, the lane owner verifies implementation readiness and applicable pre-review evidence. Before merging (or entering a required merge queue), the lane owner additionally verifies the merge-only requirements below:
+Before marking a PR ready, verify implementation readiness and applicable pre-review evidence. Before direct merge, verify all merge requirements below. For a required merge queue, satisfy its admission requirements first; checks that only run on the queued merge candidate must pass before integration, not before queue entry.
 
 - the actual diff still matches the declared bounded scope and source of truth;
 - the exact current PR head SHA is known; before merge, all checks required for the changed surface cover that exact head (or the exact test-merge / merge-queue candidate when repository protection requires it);
@@ -145,7 +145,7 @@ Use proportionate checks from `WORK_MODES.md`. Do not run every repository check
 When implementation readiness is satisfied:
 
 1. The lane owner marks its own draft PR ready for review, without waiting for approvals or checks that can only start after that transition.
-2. It obtains any required independent review and completes any checks triggered by readiness. Before merge, it verifies the full readiness gate and checks GitHub's current mergeability and active repository rules.
+2. It obtains any required independent review and completes checks triggered by readiness. It verifies the applicable merge or queue-admission gate and checks GitHub's current mergeability and active repository rules.
 3. It uses the repository-required merge queue when one is required; otherwise it performs the permitted merge, normally **squash merge** for one logical lane.
 4. The merge request is bound to the exact reviewed head SHA where the API or tool supports an expected-head guard. If the head moves, stop and re-evaluate the new head instead of merging the stale snapshot.
 5. It verifies that GitHub reports the PR as merged and records the resulting merge SHA.

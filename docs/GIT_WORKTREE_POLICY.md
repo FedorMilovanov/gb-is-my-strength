@@ -17,7 +17,7 @@ A worktree isolates files; it is not durable storage. A remote branch and draft 
 
 ## 2. Default productive path
 
-Create one named local branch in a dedicated worktree:
+In Arena or another branch-bound environment, use the existing assigned branch and worktree; the branch creation example below applies only to unassigned, authorized local work. For that local work, create one named branch in a dedicated worktree:
 
 ```bash
 git fetch origin main --prune
@@ -79,7 +79,7 @@ When a check fails or remains pending, the agent must inspect the run attached t
 
 - **Code or test failure:** inspect the failing assertion/log, identify the root cause, fix it within scope and rerun the relevant checks.
 - **Flaky or transient infrastructure failure:** establish that it is infrastructure rather than a product defect; retry the affected job or workflow a bounded number of times. Do not repeatedly rerun an unchanged deterministic failure.
-- **Pending, queued or in-progress:** wait for the run; do not report PASS or ask whether to wait.
+- **Pending, queued or in-progress:** inspect the exact-head run and continue independent verification or other assigned work where possible. If the run cannot finish within the current session, leave the durable checkpoint and resume from the live CI state on the next continuation. Do not report PASS or ask whether to wait.
 - **Stale head/base or strict up-to-date requirement:** update only the agent's own lane using the approved branch mechanics, then verify the new exact head.
 - **Shared Files Guard or ownership collision:** do not retry blindly, edit the occupied surface, or create another branch. Continue useful non-overlapping work and provide the owning PR, exact path and required handoff.
 - **Permission, approval, merge-queue or platform restriction:** do not bypass it. State the exact GitHub/platform requirement and the single action that must be supplied by an authorized person.
@@ -141,7 +141,7 @@ git status --porcelain=v1 > status.txt
 git diff --binary > experiment.patch
 ```
 
-When the work produces useful product material or evidence expensive to reproduce, promote it before further substantive work:
+When the work produces useful product material or evidence expensive to reproduce, promote it before further substantive work. In Arena, transfer the bounded change into the assigned branch and publish there; the branch creation example below is only for authorized local work without an assigned branch:
 
 ```bash
 git switch -c lane/<scope>-YYYY-MM-DD
