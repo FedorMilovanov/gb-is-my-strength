@@ -32,6 +32,18 @@ const KARTY = path.join(ROOT, 'karty');
 const REPORT_JSON = path.join(ROOT, 'data', 'atlas-inventory-baseline.json');
 const REPORT_MD = path.join(ROOT, 'reports', 'atlas-inventory.md');
 const CHECK_MODE = process.argv.includes('--check');
+// Перезапись базовой линии — отдельное, явное действие.
+//
+// БЕЗ ЭТОГО ФЛАГА был тупик: `runCheck` при расхождении сам советует
+// «обнови базовую линию (node scripts/atlas-inventory.js)». Эта команда
+// молча перезаписывала эталон текущим состоянием, после чего `--check`
+// становился зелёным — то есть доказательство потери контента уничтожалось
+// той же командой, которую гейт и предлагал. Проверено экспериментально:
+// после одного запуска без флагов база изменилась и G6 позеленел.
+//
+// Теперь запись требует --write. Без флагов и без --check команда только
+// печатает сводку и ничего не трогает.
+const WRITE_MODE = process.argv.includes('--write');
 
 // Поля места, считающиеся «контентными»: непустое значение = единица контента.
 const PLACE_CONTENT_FIELDS = ['story', 'bible', 'bible_extra', 'arch', 'dispute', 'he', 'he_deep', 'kick', 'tr'];
@@ -209,7 +221,7 @@ function runCheck(current) {
   if (problems.length) {
     console.error('❌ ATLAS INVENTORY CHECK: потеря контента против базовой линии:');
     for (const p of problems) console.error('   - ' + p);
-    console.error('Если удаление намеренное — обнови базовую линию (node scripts/atlas-inventory.js) и объясни в PR.');
+    console.error('Если удаление намеренное — обнови базовую линию (node scripts/atlas-inventory.js --write) и объясни в PR.');
     process.exit(1);
   }
   console.log('✅ ATLAS INVENTORY CHECK: контент-паритет соблюдён (' + current.maps.length + ' карт)');
@@ -221,11 +233,17 @@ function main() {
 
   if (CHECK_MODE) {
     runCheck(inv);
-  } else {
+  } else if (WRITE_MODE) {
     fs.mkdirSync(path.dirname(REPORT_MD), { recursive: true });
     fs.writeFileSync(REPORT_JSON, JSON.stringify(inv, null, 2) + '\n');
     fs.writeFileSync(REPORT_MD, toMarkdown(inv));
-    console.log(`[atlas-inventory] карт: ${inv.maps.length}; мест: ${inv.totals.places}; baseline: data/atlas-inventory-baseline.json; отчёт: reports/atlas-inventory.md`);
+    console.log(`[atlas-inventory] карт: ${inv.maps.length}; мест: ${inv.totals.places}; baseline перезаписан: data/atlas-inventory-baseline.json; отчёт: reports/atlas-inventory.md`);
+    console.log('[atlas-inventory] ВНИМАНИЕ: эталон обновлён. Это должно быть осознанным решением и объяснено в PR.');
+  } else {
+    console.log(`[atlas-inventory] карт: ${inv.maps.length}; мест: ${inv.totals.places}`);
+    console.log('[atlas-inventory] режим только чтения: эталон не изменён.');
+    console.log('  --check  — сверить с базовой линией (гейт G6)');
+    console.log('  --write  — перезаписать базовую линию текущим состоянием (осознанное действие)');
   }
 
   if (integrityErrors.length) {
