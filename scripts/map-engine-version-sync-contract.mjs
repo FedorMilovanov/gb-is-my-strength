@@ -147,8 +147,26 @@ const walk = (rel) => {
     if (registered.has(childRel)) continue;
     if (childRel === 'scripts/map-engine-version-sync-contract.mjs') continue;
     const src = read(childRel);
-    // Only count a pin pattern adjacent to MapEngine vocabulary, so unrelated
-    // semvers elsewhere in the tree are not false positives.
+
+    // A file that IMPORTS the engine is a consumer by definition, whether or not
+    // it happens to put the version on the same line as the word "MapEngine".
+    // The old rule required both on one line, so
+    //     const MapEngine = require('../karty/_engine/map-engine.js');
+    //     const EXPECTED_VERSION = '0.60.0';
+    // slipped through unregistered. Confirmed by control, now closed.
+    // Importing alone is not a pin: map-initial-state-*.js import the engine and
+    // never assert its version, and flagging them would be noise that trains
+    // people to ignore the contract. The signal is import AND a version literal.
+    // Two independent names/lines is still a consumer.
+    const importsEngine = /require\(\s*['"][^'"]*map-engine\.js['"]\s*\)|from\s+['"][^'"]*map-engine\.js['"]/.test(src);
+    const hasVersionLiteral = /['"]0\.\d+\.\d+['"]|\bv0\.\d+\b|buildDate\s*:/.test(src);
+    if (importsEngine && hasVersionLiteral && !registered.has(childRel)) {
+      unregistered.push(`${childRel}: imports ${ENGINE} and carries a version literal but is not a registered consumer`);
+      continue;
+    }
+
+    // Otherwise, count a pin only when the version sits next to engine vocabulary,
+    // so unrelated semvers elsewhere in the tree are not false positives.
     for (const line of src.split('\n')) {
       if (!/MapEngine|map-engine/.test(line)) continue;
       if (/['"]0\.\d+\.\d+['"]|\bv0\.\d+\b|buildDate:/.test(line)) {
