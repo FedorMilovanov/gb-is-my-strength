@@ -11,6 +11,7 @@ on:
       - 'scripts/genealogy-v2-publication-audit.mjs'
       - 'scripts/genealogy-v2-publishable-audit.mjs'
       - 'scripts/genealogy-v2-edge-annotation-contract.mjs'
+      - 'scripts/genealogy-v2-relation-type-contract.mjs'
       - 'scripts/genealogy-runtime-data-boundary.mjs'
       - 'scripts/genealogy-publishable-runtime-contract.mjs'
       - 'src/pages/rodosloviye/**'

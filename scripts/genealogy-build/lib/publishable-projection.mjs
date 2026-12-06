@@ -312,30 +312,6 @@ export function buildPublishableProjection({
     }
   }
 
-  // Cross-type invariant: a person is never both a parent and a spouse of the
-  // same person. Kind-keyed relation ids and per-person parity checks cannot see
-  // this class, so it must be asserted on the pair space directly.
-  // Vocabulary invariant comes first: every check below is "for each relation of
-  // kind X", so an unrecognised kind is invisible to all of them. Fail on the
-  // typo itself rather than on a downstream count drift.
-  assertKnownRelationVocabulary([...relations.values()]);
-
-  assertNoCrossTypePairs([...relations.values()]);
-
-  // Role/gender invariant: `father` and `legal-father` assert a male parent,
-  // `mother` a female one. Nothing else in the pipeline compares the two, and
-  // the published card renders the role, not the person's own gender field.
-  assertRoleGenderConsistency(
-    [...relations.values()],
-    new Map(selected.map(person => [person.id, person.gender])),
-  );
-
-  // Descent invariant: a spouse is never a descendant of their partner at any
-  // depth. The pair check above only sees the defect when the same two people
-  // are also a direct parent pair; a misplaced entry deeper in `children[]`
-  // would otherwise publish "husband of his own great-grandmother".
-  assertNoAncestorSpouses([...relations.values()]);
-
   // Editorial truth-model annotations may qualify an existing relation or add
   // a distinct non-biological/legal relation. They never rewrite biology.
   for (const annotation of edgeAnnotations.annotations) {
@@ -381,6 +357,31 @@ export function buildPublishableProjection({
       });
     }
   }
+
+  // Final invariant pass. This must run on the COMPLETE relation set, after the
+  // editorial annotation loop above, because that loop can still add relations
+  // (`legal-parent`), and `addRelation` only checks endpoints and duplicate keys
+  // — not kind, role or gender. Running these before the loop left
+  // annotation-derived relations unvalidated (W195 / review on 315bfc3b).
+  const finalRelations = [...relations.values()];
+  const genderById = new Map(selected.map(person => [person.id, person.gender]));
+
+  // Vocabulary first: every check below is "for each relation of kind X", so an
+  // unrecognised kind is invisible to all of them. Fail on the typo itself
+  // rather than on a downstream count drift.
+  assertKnownRelationVocabulary(finalRelations);
+
+  // A person is never both a parent and a spouse of the same person. Kind-keyed
+  // relation ids and per-person parity checks cannot see this class.
+  assertNoCrossTypePairs(finalRelations);
+
+  // `father` and `legal-father` assert a male parent, `mother` a female one. The
+  // published card renders the role, not the person's own gender field.
+  assertRoleGenderConsistency(finalRelations, genderById);
+
+  // A spouse is never a descendant of their partner at any depth: the pair check
+  // only sees the defect when the same two people are also a direct parent pair.
+  assertNoAncestorSpouses(finalRelations);
 
   const projectedGospels = {
     schemaVersion: gospelSequences.schemaVersion,

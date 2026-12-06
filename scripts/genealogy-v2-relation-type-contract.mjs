@@ -30,9 +30,11 @@
  *
  * Read-only: it never regenerates or rewrites the projection.
  */
+import { createHash } from 'node:crypto';
 import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { buildPublishableProjection } from './genealogy-build/lib/publishable-projection.mjs';
 import {
   findCrossTypePairConflicts,
   assertNoCrossTypePairs,
@@ -47,6 +49,10 @@ import {
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const RELATIONS = path.join(ROOT, 'data', 'genealogy', 'v2', 'publishable', 'relations.json');
 const PERSONS = path.join(ROOT, 'data', 'genealogy', 'v2', 'publishable', 'persons.json');
+const V1_PATH = path.join(ROOT, 'data', 'genealogy', 'genealogy.json');
+const V2_DIR = path.join(ROOT, 'data', 'genealogy', 'v2');
+const readText = file => fs.readFileSync(file, 'utf8');
+const sha256 = value => createHash('sha256').update(value).digest('hex');
 
 const fail = message => { throw new Error(message); };
 const assert = (condition, message) => { if (!condition) fail(message); };
@@ -225,6 +231,88 @@ const genderUnknown = findRoleGenderMismatches(
 assert(genderUnknown.mismatches.length === 0 && genderUnknown.unknownGender.length === 1,
   'A missing gender must be reported as unknown, not as a mismatch');
 
+// --- 9. The guard must be reached by the real builder, not just by this file --
+// Every angle above reads the committed JSON. That proves the rule holds for the
+// artefacts of one particular run; it does not prove buildPublishableProjection
+// itself is fail-closed, because a contract that only reads files can stay green
+// while the builder drops the call entirely. This angle therefore drives the real
+// builder function and shows it refuses a projection that violates the invariant.
+// Read as text and hash exactly the way the real builder entrypoint does, so the
+// contract exercises the same call shape rather than an approximation of it.
+const rawV1 = readText(V1_PATH);
+const rawPersons = readText(path.join(V2_DIR, 'persons.json'));
+const rawGospel = readText(path.join(V2_DIR, 'gospel-sequences.json'));
+const rawAnnotations = readText(path.join(V2_DIR, 'edge-annotations.json'));
+const rawMeta = readText(path.join(V2_DIR, 'meta.json'));
+const sourceHashes = {
+  curatedV1: sha256(rawV1),
+  v2Persons: sha256(rawPersons),
+  v2GospelSequences: sha256(rawGospel),
+  v2EdgeAnnotations: sha256(rawAnnotations),
+  v2Meta: sha256(rawMeta),
+};
+const buildInput = {
+  v1: JSON.parse(rawV1),
+  persons: JSON.parse(rawPersons),
+  gospelSequences: JSON.parse(rawGospel),
+  edgeAnnotations: JSON.parse(rawAnnotations),
+  rawMeta: JSON.parse(rawMeta),
+  sourceHashes,
+};
+
+// Control A: the real builder accepts the real inputs. If this fails, every other
+// builder-level result below is meaningless.
+const realProjection = buildPublishableProjection(buildInput);
+assert(Array.isArray(realProjection.relations) && realProjection.relations.length > 0,
+  'Builder must return relations for the committed inputs');
+
+// Control B (W195): a legal-parent annotation whose source is a FEMALE identity
+// must be refused. The annotation loop adds `legal-parent` AFTER the relation
+// build, and addRelation only checks endpoints and duplicate keys, so this class
+// is only caught if the final invariant pass runs on the completed relation set.
+const femaleId = personList.find(person => person.gender === 'f')?.id;
+assert(femaleId, 'Need a female identity to build the legal-parent witness');
+const targetId = 'jesus--isa-7-14';
+const legalSeedIndex = buildInput.edgeAnnotations.annotations.findIndex(
+  annotation => annotation.kind === 'parent' && annotation.set?.legal === true,
+);
+assert(legalSeedIndex >= 0, 'Need the real legal-parent annotation as a witness seed');
+const legalWitness = {
+  ...buildInput,
+  edgeAnnotations: {
+    ...buildInput.edgeAnnotations,
+    annotations: buildInput.edgeAnnotations.annotations.map((annotation, index) =>
+      index === legalSeedIndex ? { ...annotation, from: femaleId, to: targetId } : annotation),
+  },
+};
+let legalRejected = false;
+let legalMessage = '';
+try {
+  buildPublishableProjection(legalWitness);
+} catch (error) {
+  legalRejected = true;
+  legalMessage = String(error.message);
+}
+assert(legalRejected,
+  'Builder accepted a legal-father annotation from a female identity: the final invariant pass does not cover relations added by annotations');
+assert(/gender|role/i.test(legalMessage),
+  `Builder rejected the witness for the wrong reason: ${legalMessage}`);
+
+// Control C: the real legal-parent Joseph -> Jesus must still survive as a
+// qualified, non-biological relation. A guard that also rejected the legitimate
+// case would be over-broad, and could be "fixed" by widening an exception.
+const josephJesus = realProjection.relations.filter(relation =>
+  relation.kind === 'legal-parent' &&
+  relation.from.startsWith('joseph--') &&
+  relation.to === targetId);
+assert(josephJesus.length === 1,
+  `The legitimate legal-parent Joseph->Jesus relation must survive, got ${josephJesus.length}`);
+assert(josephJesus[0].evidence.biology === 'non-biological',
+  'Legal parentage must stay non-biological and outside the parent topology');
+assert(!realProjection.relations.some(relation =>
+  relation.kind === 'parent' && relation.from.startsWith('joseph--') && relation.to === targetId),
+  'Legal parentage must not be materialised as a biological parent relation');
+
 const parentCount = relations.filter(relation => relation.kind === 'parent').length;
 const spouseCount = relations.filter(relation => relation.kind === 'spouse').length;
 
@@ -242,6 +330,10 @@ console.log(JSON.stringify({
   roleGenderUnknown: 0,
   roleGenderFemaleFatherRejected: true,
   roleGenderConsistentAccepted: true,
+  builderReached: true,
+  builderAcceptedRealInputs: true,
+  builderRejectedFemaleLegalFather: true,
+  builderLegalParentSurvives: true,
   unknownKindNamedInMessage: true,
   unmodelledKindRejected: true,
   ancestorSpouseConflicts: 0,
