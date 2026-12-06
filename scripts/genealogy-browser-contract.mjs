@@ -721,7 +721,12 @@ async function clickVisibleGenealogyEdge(page, edge) {
     // full-detail edge can sit entirely below the fold - its whole bounding box
     // was y 1218..1324 against a 1024 px viewport. Points outside the viewport
     // yield null from elementFromPoint, which looks identical to "obscured".
+    // Order matters: scroll, then let the camera settle, and only then measure.
+    // Waiting for stability *after* measuring re-introduces exactly the stale
+    // coordinate this loop exists to eliminate - the press landed on the sibling
+    // rf__edge-eve->abel at a point that had just been verified as adam->seth.
     await edge.scrollIntoViewIfNeeded();
+    await waitForCameraStable(page);
     const point = await edge.evaluate(path => {
       const length = path.getTotalLength();
       const matrix = path.getScreenCTM();
@@ -774,7 +779,15 @@ async function clickVisibleGenealogyEdge(page, edge) {
         }, { capture: true });
       }
     });
-    await waitForCameraStable(page);
+    // Re-assert the point still belongs to this edge immediately before pressing.
+    // Gap between this probe and the press is one CDP round-trip, which is the
+    // tightest guarantee available without synthesising the event (a synthetic
+    // click would not exercise real hit-testing).
+    const stillExposed = await edge.evaluate((path, p) => document.elementFromPoint(p.x, p.y) === path, point);
+    if (!stillExposed) {
+      await page.waitForTimeout(120);
+      continue;
+    }
     await page.mouse.click(point.x, point.y);
     const pressed = await page.evaluate(() => window.__gbPress ?? []);
     if (pressed.some(entry => entry.type === 'click' && entry.testid && entry.testid === edgeTestId)) return;
