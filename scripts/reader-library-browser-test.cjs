@@ -29,7 +29,7 @@ const html = [
   '</body></html>',
 ].join('');
 const gbsHtml = html.replace('</head>',
-  '<style>.hmbar{display:none!important}.gbs2-bbar{position:fixed;bottom:12px;left:12px;right:12px;min-height:62px;padding:10px 12px;background:#fff4e9;z-index:2000;border:1px solid #a77d67;border-radius:22px;display:block}.gb-mobile-fallback-controls{position:fixed!important;left:50%!important;bottom:90px!important;z-index:2102!important;display:flex!important;align-items:center!important;gap:4px!important;transform:translateX(-50%)!important;min-height:44px;padding:4px 8px;background:#f7f0e9;border-radius:999px}@media(min-width:900px){.gb-mobile-fallback-controls{display:none!important}}@media(min-width:1200px){.gbs2-bbar{display:none}}</style></head>')
+  '<style>.hmbar{display:none!important}.gbs2-bbar{position:fixed;bottom:calc(10px + env(safe-area-inset-bottom,0px));left:10px;right:10px;height:60px;min-height:60px;box-sizing:border-box;padding:10px 12px;background:#fff4e9;z-index:2000;border:1px solid #a77d67;border-radius:22px;display:block}.gb-mobile-fallback-controls{position:fixed!important;left:50%!important;bottom:calc(64px + env(safe-area-inset-bottom,0px))!important;z-index:2102!important;display:flex!important;align-items:center!important;gap:4px!important;transform:translateX(-50%)!important;min-height:44px;padding:5px 8px;background:#f7f0e9;border-radius:999px}@media(min-width:900px){.gb-mobile-fallback-controls{display:none!important}}@media(min-width:1360px){.gbs2-bbar{display:none}}</style></head>')
   .replace('</body>', '<button type="button" id="gbs2Bbar" class="gbs2-bbar">Оглавление серии</button><div class="gb-mobile-fallback-controls" data-fc-root role="region" aria-label="Быстрые действия чтения"><button type="button" class="gb-ember" aria-label="Слушать">▶</button><button type="button" class="gb-save" aria-label="Сохранить">☆</button></div></body>');
 
 const w57Html=html.replace('<body>','<body class="np-w57-ready">')
@@ -201,45 +201,107 @@ async function checkGbs2(name, driver, url) {
   const browser = await driver.launch({ headless: true });
   const context = await browser.newContext({ viewport: { width: 320, height: 720 } });
   const page = await context.newPage();
+  let releaseDock;
+  let dockReleased = false;
+  const dockGate = new Promise(resolve => {
+    releaseDock = () => { if (!dockReleased) { dockReleased = true; resolve(); } };
+  });
   try {
-    await page.goto(url, { waitUntil: 'load' });
+    const dockRequest = page.waitForRequest(request => request.url().includes('/js/reader-library-dock.js'));
+    await page.route('**/js/reader-library-dock.js*', async route => {
+      await dockGate;
+      await route.continue();
+    });
+    await page.goto(url, { waitUntil: 'domcontentloaded' });
     await page.locator('#gb-hl-fab').waitFor({ state: 'visible' });
-    for (const width of [320, 390, 1440, 390]) {
+    await dockRequest;
+
+    const geometryAt = async width => {
       await page.setViewportSize({ width, height: 720 });
-      await page.waitForTimeout(80);
-      const geometry = await page.evaluate(() => {
+      await page.evaluate(() => new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve))));
+      return page.evaluate(() => {
         const fab = document.getElementById('gb-hl-fab');
         const bar = document.getElementById('gbs2Bbar');
+        const fallback = document.querySelector('.gb-mobile-fallback-controls');
         const f = fab.getBoundingClientRect(), b = bar.getBoundingClientRect();
         const top = document.elementFromPoint(f.left + f.width / 2, f.top + f.height / 2);
+        const visible = node => Boolean(node && node.getClientRects().length &&
+          getComputedStyle(node).visibility !== 'hidden' && getComputedStyle(node).display !== 'none');
         return {
           docked: fab.classList.contains('gb-hl-fab--docked'),
-          barVisible: bar.getClientRects().length > 0,
-          gap: b.top - f.bottom,
+          above: fab.classList.contains('gb-hl-fab--gbs2-above-bar'),
+          barVisible: visible(bar),
+          fallbackVisible: visible(fallback),
+          fallbackParent: fab.parentElement === fallback,
+          parent: fab.parentElement === document.body ? 'body' : (fab.parentElement?.className || 'other'),
+          gap: visible(bar) ? b.top - f.bottom : null,
           hittable: top === fab || fab.contains(top),
           width: f.width,
+          bottom: getComputedStyle(fab).bottom,
+          zIndex: getComputedStyle(fab).zIndex,
           topElement: top && (top.id || top.className || top.tagName),
-          fabBottom: getComputedStyle(fab).bottom,
         };
       });
-      assert.equal(geometry.hittable, true, 'book must receive a real pointer hit at ' + width + ': ' + JSON.stringify(geometry));
-      assert(geometry.width >= 43.5, 'GBS2 book hit box must be at least 44px');
+    };
+    const assertGeometry = (geometry, width, phase) => {
+      assert.equal(geometry.hittable, true, phase + ' GBS2 book must receive a real pointer hit at ' + width + ': ' + JSON.stringify(geometry));
+      assert(geometry.width >= 43.5, phase + ' GBS2 book hit box must be at least 44px');
       if (width < 900) {
-        assert.equal(geometry.docked, true, 'book must join existing GBS2 reader control cluster');
-        assert.equal(geometry.barVisible, true);
+        assert.equal(geometry.barVisible, true, phase + ' GBS2 bar must be visible below 1360px');
+        assert.equal(geometry.fallbackVisible, true, phase + ' mobile fallback must be visible below 900px');
+        if (phase === 'cold') {
+          assert.equal(geometry.docked, false, 'cold lazy-import state remains body-mounted');
+          assert.equal(geometry.above, true, 'cold mobile FAB is provisionally raised above the GBS2 bar');
+          assert.equal(geometry.parent, 'body');
+          assert(geometry.gap >= 8, 'cold mobile FAB must clear the GBS2 bar');
+        } else {
+          assert.equal(geometry.docked, true, 'settled mobile FAB joins the fallback cluster');
+          assert.equal(geometry.above, false);
+          assert.equal(geometry.fallbackParent, true);
+        }
+      } else if (width < 1360) {
+        assert.equal(geometry.barVisible, true, phase + ' GBS2 bar remains visible through 1359px');
+        assert.equal(geometry.fallbackVisible, false, phase + ' mobile fallback is absent from 900px');
+        assert.equal(geometry.docked, false, phase + ' medium-width FAB remains body-mounted');
+        assert.equal(geometry.above, true, phase + ' medium-width FAB must be raised above the GBS2 bar');
+        assert.equal(geometry.parent, 'body');
+        assert(geometry.gap >= 8, phase + ' medium-width FAB must clear the GBS2 bar');
       } else {
-        assert.equal(geometry.docked, false, 'book uses a floating desktop action');
+        assert.equal(geometry.barVisible, false, phase + ' GBS2 bar is hidden from 1360px');
+        assert.equal(geometry.fallbackVisible, false);
+        assert.equal(geometry.docked, false);
+        assert.equal(geometry.above, false);
+        assert.equal(geometry.parent, 'body');
       }
+    };
+
+    // Hold the real dynamic import so the first layout cannot pass by winning
+    // a timing race. Exercise both sides of each production breakpoint.
+    for (const width of [320, 899, 900, 1024, 1359, 1360]) {
+      assertGeometry(await geometryAt(width), width, 'cold');
+    }
+
+    const dockResponse = page.waitForResponse(response => response.url().includes('/js/reader-library-dock.js'));
+    releaseDock();
+    await dockResponse;
+    await page.setViewportSize({ width: 320, height: 720 });
+    await page.waitForFunction(() => document.getElementById('gb-hl-fab')?.classList.contains('gb-hl-fab--docked'), null, { timeout: 5000 });
+
+    for (const width of [320, 390, 899, 900, 1024, 1280, 1359, 1360, 1440, 390]) {
+      assertGeometry(await geometryAt(width), width, 'settled');
       await page.locator('#gb-hl-fab').click();
       await page.locator('#gb-hl-panel').waitFor({ state: 'visible' });
       await page.locator('#gb-hl-close').click();
     }
-    console.log('PASS', name, 'GBS2 footer clearance 320/390/1440/390, real pointer hit');
+    assert.deepEqual(await page.locator('#gb-hl-fab').evaluate(el => ({
+      inlineBottom: el.style.bottom, inlineZIndex: el.style.zIndex,
+    })), { inlineBottom: '', inlineZIndex: '' }, 'no stale GBS2 inline placement remains after returning to mobile fallback');
+    console.log('PASS', name, 'GBS2 cold/settled 320–1440, held lazy import, both breakpoints, real pointer hit');
   } finally {
+    releaseDock?.();
     await browser.close();
   }
 }
-
 
 // Exercise actual touch activation on both transient surfaces, with a controlled
 // first presenter request. Selection range setup is deterministic, not a claim
