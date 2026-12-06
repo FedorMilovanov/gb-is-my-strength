@@ -1,0 +1,205 @@
+{
+  "generatedAt": "2026-12-06T17:36:39Z",
+  "source": {
+    "commit": "71b2d960af272ab857bd8b0807d5407add1be044",
+    "note": "pristine export of the investigated head; patched copy is the same head plus the three A03 helpers"
+  },
+  "patches": [
+    "apply-a03-corridor-gate.sh",
+    "apply-a03-export-transaction.sh",
+    "apply-a03-export-visibility.sh"
+  ],
+  "export": {
+    "baseline": {
+      "exit": 0,
+      "files": 33,
+      "durationSeconds": 198,
+      "leftovers": 0
+    },
+    "patched": {
+      "exit": 0,
+      "files": 33,
+      "durationSeconds": 189,
+      "leftovers": 0,
+      "stderrLines": 0
+    },
+    "svgIdentical": "11/11",
+    "pngByteIdentical": "6/22",
+    "pngNote": "PNG bytes vary between runs (raster noise); SVG is the stable artifact and is compared byte-for-byte."
+  },
+  "sheets": [
+    {
+      "slug": "avraam",
+      "scaleStatus": "approximate",
+      "kmPerUnit": 0.92,
+      "barSegmentWidth": 108.69565217391303,
+      "expectedSegmentWidth": 108.695652,
+      "segmentMatchesResolvedScale": true,
+      "svgSha256": "41c71b321aa8ce103aedce4d03a1893e34ce6c55f151f6ccf7e80e4c94315986",
+      "svgIdenticalToPatchedExport": true,
+      "previewHiresBytes": [
+        1749055,
+        22881150
+      ]
+    },
+    {
+      "slug": "early-church",
+      "scaleStatus": "approximate",
+      "kmPerUnit": 0.92,
+      "barSegmentWidth": 108.69565217391303,
+      "expectedSegmentWidth": 108.695652,
+      "segmentMatchesResolvedScale": true,
+      "svgSha256": "5fce5039ead840a5c2b1d51bdc57515ad35e917615ad178f090585367746fdd7",
+      "svgIdenticalToPatchedExport": true,
+      "previewHiresBytes": [
+        1551150,
+        18124532
+      ]
+    },
+    {
+      "slug": "ishod",
+      "scaleStatus": "approximate",
+      "kmPerUnit": 0.92,
+      "barSegmentWidth": 108.69565217391303,
+      "expectedSegmentWidth": 108.695652,
+      "segmentMatchesResolvedScale": true,
+      "svgSha256": "93283ead494988eb04942ca17241ce1f147503915abb3cec866224d02577b5d6",
+      "svgIdenticalToPatchedExport": true,
+      "previewHiresBytes": [
+        1604651,
+        19285619
+      ]
+    },
+    {
+      "slug": "maccabim",
+      "scaleStatus": "approximate",
+      "kmPerUnit": 0.92,
+      "barSegmentWidth": 108.69565217391303,
+      "expectedSegmentWidth": 108.695652,
+      "segmentMatchesResolvedScale": true,
+      "svgSha256": "22936a809fe1f71240f6560fdc1ed259e60b25b6df86ee30007cf95e98a9d954",
+      "svgIdenticalToPatchedExport": true,
+      "previewHiresBytes": [
+        1612350,
+        20237687
+      ]
+    },
+    {
+      "slug": "melachim",
+      "scaleStatus": "approximate",
+      "kmPerUnit": 0.92,
+      "barSegmentWidth": 108.69565217391303,
+      "expectedSegmentWidth": 108.695652,
+      "segmentMatchesResolvedScale": true,
+      "svgSha256": "92525dd15382c08958833c65b15864ce47f5572a03a0192c813db9f46b2096d9",
+      "svgIdenticalToPatchedExport": true,
+      "previewHiresBytes": [
+        1462167,
+        15536669
+      ]
+    },
+    {
+      "slug": "nachalo",
+      "scaleStatus": "approximate",
+      "kmPerUnit": 0.854,
+      "barSegmentWidth": 117.096018735363,
+      "expectedSegmentWidth": 117.096019,
+      "segmentMatchesResolvedScale": true,
+      "svgSha256": "ca04f8dcacc4f209f7848f49db05d6f5b3e6ecb748cc679d638d8bd8455526a5",
+      "svgIdenticalToPatchedExport": true,
+      "previewHiresBytes": [
+        1567784,
+        17319108
+      ]
+    },
+    {
+      "slug": "pavel",
+      "scaleStatus": "uncalibrated",
+      "kmPerUnit": null,
+      "barSegmentWidth": null,
+      "expectedSegmentWidth": null,
+      "segmentMatchesResolvedScale": null,
+      "svgSha256": "15ff9604b33cc30734a107c176601ca7e046763db9c8a2c96c3d6acbb6481a8a",
+      "svgIdenticalToPatchedExport": true,
+      "previewHiresBytes": [
+        1514655,
+        16557371
+      ]
+    },
+    {
+      "slug": "revelation",
+      "scaleStatus": "uncalibrated",
+      "kmPerUnit": null,
+      "barSegmentWidth": null,
+      "expectedSegmentWidth": null,
+      "segmentMatchesResolvedScale": null,
+      "svgSha256": "1d279b2b4190dc55209d32b6f5df41f79ac7b4f45491aa96d7e58c7db3f9a291",
+      "svgIdenticalToPatchedExport": true,
+      "previewHiresBytes": [
+        1365109,
+        9932214
+      ]
+    },
+    {
+      "slug": "shoftim",
+      "scaleStatus": "approximate",
+      "kmPerUnit": 0.92,
+      "barSegmentWidth": 108.69565217391303,
+      "expectedSegmentWidth": 108.695652,
+      "segmentMatchesResolvedScale": true,
+      "svgSha256": "4b67140030e765416493c63919cc6d575a1b8227bf5886cdd2bf31a73ab3f34a",
+      "svgIdenticalToPatchedExport": true,
+      "previewHiresBytes": [
+        1517897,
+        21359889
+      ]
+    },
+    {
+      "slug": "shvatim",
+      "scaleStatus": "approximate",
+      "kmPerUnit": 0.92,
+      "barSegmentWidth": 108.69565217391303,
+      "expectedSegmentWidth": 108.695652,
+      "segmentMatchesResolvedScale": true,
+      "svgSha256": "e953a1983e1454db0b8a012a60f8132c7aec4482f3fdc3c11fcfb373daca0c80",
+      "svgIdenticalToPatchedExport": true,
+      "previewHiresBytes": [
+        1417755,
+        13590475
+      ]
+    },
+    {
+      "slug": "yeshua",
+      "scaleStatus": "approximate",
+      "kmPerUnit": 0.92,
+      "barSegmentWidth": 108.69565217391303,
+      "expectedSegmentWidth": 108.695652,
+      "segmentMatchesResolvedScale": true,
+      "svgSha256": "920cdc5b596d27dc43a7c59e573ce7a512072f5481ab421776dc6d51bf0ed017",
+      "svgIdenticalToPatchedExport": true,
+      "previewHiresBytes": [
+        1430881,
+        16384078
+      ]
+    }
+  ],
+  "result": {
+    "calibratedSheets": [
+      "avraam",
+      "early-church",
+      "ishod",
+      "maccabim",
+      "melachim",
+      "nachalo",
+      "shoftim",
+      "shvatim",
+      "yeshua"
+    ],
+    "uncalibratedSheets": [
+      "pavel",
+      "revelation"
+    ],
+    "allSegmentsMatchResolvedScale": true,
+    "allSvgsIdentical": true
+  }
+}
