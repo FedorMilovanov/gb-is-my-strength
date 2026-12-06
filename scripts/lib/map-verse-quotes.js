@@ -28,37 +28,86 @@ const path = require('node:path');
 const ROOT = path.resolve(__dirname, '..', '..');
 const CORPUS_REL = 'data/bible/public-domain-russyn.json';
 
-// Complete book-label inventory across all 11 governed routes (uppercase/lowercase insensitive).
-const BOOK_ALIASES = Object.freeze({
-  'бытие': 'GEN', 'быт': 'GEN',
-  'исход': 'EXO', 'исх': 'EXO',
-  'левит': 'LEV', 'лев': 'LEV',
-  'числа': 'NUM', 'числ': 'NUM',
-  'второзаконие': 'DEU', 'втор': 'DEU',
-  'иисус навин': 'JOS', 'нав': 'JOS',
-  'судей': 'JDG', 'суд': 'JDG',
-  'руфь': 'RUT', 'руф': 'RUT',
-  '1царств': '1SA', '1цар': '1SA',
-  '2царств': '2SA', '2цар': '2SA',
-  '3царств': '1KI', '3цар': '1KI',
-  '4царств': '2KI', '4цар': '2KI',
-  '1паралипоменон': '1CH', '1пар': '1CH',
-  '2паралипоменон': '2CH', '2пар': '2CH',
-  'псалом': 'PSA', 'пс': 'PSA',
-  'иеремия': 'JER', 'иер': 'JER',
-  'иезекииль': 'EZK', 'иез': 'EZK',
-  'даниил': 'DAN', 'дан': 'DAN',
-  'матфея': 'MAT', 'мф': 'MAT',
-  'марка': 'MRK', 'мк': 'MRK',
-  'луки': 'LUK', 'лк': 'LUK',
-  'иоанна': 'JHN', 'ин': 'JHN',
-  'деяния': 'ACT', 'деян': 'ACT',
-  'откровение': 'REV', 'откр': 'REV',
-  // Deuterocanonical books are absent from the 66-book public-domain RUSSYN corpus.
-  // Phase 3 (KANON): verified verbatim against the pinned Synodal witness below — fail-closed outside it.
-  '1маккавейская': { deuterocanonical: '1MACC' },
-  '2маккавейская': { deuterocanonical: '2MACC' },
+// Complete 66-book canonical inventory + 1/2 Maccabees (A08 KANON Phase 4, KANON-SYS-06).
+// Phase 2–3 listed only the ~22 full genitive labels seen in <div class="verse"><span>…</span>;
+// ~44 standard short abbreviations used in prose (Евр, Флп, 1Фес, Ис, Иона, Рим, 1Кор, Иак…) were
+// missing and silently skipped by the inline scanner. Every canonical USFM must exist in RUSSYN.
+const USFM_BOOK_NAMES = Object.freeze({
+  GEN: ['бытие', 'быт'],
+  EXO: ['исход', 'исх'],
+  LEV: ['левит', 'лев'],
+  NUM: ['числа', 'числ'],
+  DEU: ['второзаконие', 'втор'],
+  JOS: ['иисус навин', 'нав'],
+  JDG: ['судей', 'суд'],
+  RUT: ['руфь', 'руф'],
+  '1SA': ['1царств', '1царства', '1цар'],
+  '2SA': ['2царств', '2царства', '2цар'],
+  '1KI': ['3царств', '3царства', '3цар'],
+  '2KI': ['4царств', '4царства', '4цар'],
+  '1CH': ['1паралипоменон', '1пар'],
+  '2CH': ['2паралипоменон', '2пар'],
+  EZR: ['ездра', 'ездры', 'ездр'],
+  NEH: ['неемия', 'неемии', 'неем'],
+  EST: ['есфирь', 'есф'],
+  JOB: ['иов', 'иова'],
+  PSA: ['псалом', 'псалмы', 'псалтирь', 'пс'],
+  PRO: ['притчи', 'притча', 'притч'],
+  ECC: ['екклезиаст', 'екклезиаста', 'еккл'],
+  SNG: ['песнь песней', 'песни песней', 'песн'],
+  ISA: ['исаия', 'исаии', 'ис'],
+  JER: ['иеремия', 'иеремии', 'иер'],
+  LAM: ['плач иеремии', 'плач'],
+  EZK: ['иезекииль', 'иезекииля', 'иез'],
+  DAN: ['даниил', 'даниила', 'дан'],
+  HOS: ['осия', 'осии', 'ос'],
+  JOL: ['иоиль', 'иоиля', 'иоил'],
+  AMO: ['амос', 'амоса', 'ам'],
+  OBA: ['авдий', 'авдия', 'авд'],
+  JON: ['иона', 'ионы', 'ион'],
+  MIC: ['михей', 'михея', 'мих'],
+  NAM: ['наум', 'наума'],
+  HAB: ['аввакум', 'аввакума', 'авв'],
+  ZEP: ['софония', 'софонии', 'соф'],
+  HAG: ['аггей', 'аггея', 'агг'],
+  ZEC: ['захария', 'захарии', 'зах'],
+  MAL: ['малахия', 'малахии', 'мал'],
+  MAT: ['матфея', 'матфей', 'мф'],
+  MRK: ['марка', 'марк', 'мк'],
+  LUK: ['луки', 'лука', 'лк'],
+  JHN: ['иоанна', 'иоанн', 'ин'],
+  ACT: ['деяния', 'деян'],
+  ROM: ['римлянам', 'рим'],
+  '1CO': ['1коринфянам', '1кор'],
+  '2CO': ['2коринфянам', '2кор'],
+  GAL: ['галатам', 'гал'],
+  EPH: ['ефесянам', 'еф'],
+  PHP: ['филиппийцам', 'флп', 'фил'],
+  COL: ['колоссянам', 'кол'],
+  '1TH': ['1фессалоникийцам', '1фес', '1сол'],
+  '2TH': ['2фессалоникийцам', '2фес', '2сол'],
+  '1TI': ['1тимофею', '1тим'],
+  '2TI': ['2тимофею', '2тим'],
+  TIT: ['титу', 'тит'],
+  PHM: ['филимону', 'флм'],
+  HEB: ['евреям', 'евр'],
+  JAS: ['иакова', 'иаков', 'иак'],
+  '1PE': ['1петра', '1петр', '1пет'],
+  '2PE': ['2петра', '2петр', '2пет'],
+  '1JN': ['1иоанна', '1ин'],
+  '2JN': ['2иоанна', '2ин'],
+  '3JN': ['3иоанна', '3ин'],
+  JUD: ['иуды', 'иуда', 'иуд'],
+  REV: ['откровение', 'откр', 'отк', 'апокалипсис'],
+  '1MACC': ['1маккавейская', '1макк', '1мак'],
+  '2MACC': ['2маккавейская', '2макк', '2мак'],
 });
+
+const BOOK_ALIASES = Object.freeze(Object.fromEntries(
+  Object.entries(USFM_BOOK_NAMES).flatMap(([usfm, names]) =>
+    names.map((name) => [name, usfm.endsWith('MACC') ? Object.freeze({ deuterocanonical: usfm }) : usfm]),
+  ),
+));
 
 // Pinned Russian Synodal text (non-canonical for RUSSYN; sourced from Synodal 1 Maccabees,
 // txt.drevle.ru/bible/1makkavei & only.bible rst78). Every word is checked with the same
@@ -96,27 +145,45 @@ const LEGACY_VERSE_QUOTE_DEBT = Object.freeze({
   }),
 });
 
-// Inline «…» (Book ch:v) quotations outside <div class="verse"> (Phase 3).
+// Inline «…» (Book ch:v) quotations outside <div class="verse"> (Phases 3–4).
 // Only quotations of >= 3 words are treated as verbatim claims (1–2-word labels/toponyms are prose).
-// Locked avraam (#2445) carries exactly 3 pre-existing inline defects — fingerprinted by USFM locus.
+// Locked avraam (#2445) carries exactly 14 pre-existing inline defects once all 66 book aliases,
+// prefix refs, lex.note, ctx and campaign surfaces are scanned (Phase 3 saw only 3 due to KANON-SYS-06).
+// Every locus is fingerprinted: any new defect OR substitution at equal count fails.
 const LEGACY_INLINE_QUOTE_DEBT = Object.freeze({
   'karty/avraam/route.json': Object.freeze({
-    max: 3,
+    max: 14,
     ownerPr: 2445,
     allow: Object.freeze([
+      'places.bethel.lex.note|GEN:12:8',
+      'places.bethel.lex.note|GEN:13:3-4',
       'places.dan.he_deep|GEN:30:6',
+      'places.salem.arch|1KI:8:6-21',
+      'places.salem.he_deep|PSA:76:3',
+      'places.sodom.arch|ZEP:2:9',
+      'places.sodom.lex.note|HOS:11:8',
       'places.zoar.he_deep|GEN:19:20',
+      'places.zoar.lex.note|GEN:19:20-22',
       'places.kadesh.arch|GEN:20:1',
+      'places.lahairoi.lex.note|GEN:16:13-14',
+      'ctx.5.d|GEN:19:30',
+      'ctx.6.d|JOS:11:10',
+      'campaign.places[4].lex.note|GEN:14:6',
     ]),
   }),
 });
 
 const INLINE_QUOTE_MIN_WORDS = 3;
-const INLINE_BOOK_GROUP = '(?:Быт|Исх|Лев|Числ|Втор|Нав|Суд|Руфь|Цар|Пар|Ездр|Неем|Есф|Иов|Пс|Притч|Еккл|Песн|Ис|Иер|Плач|Иез|Дан|Ос|Иоил|Ам|Авд|Ион|Мих|Наум|Авв|Соф|Агг|Зах|Мал|Мф|Мк|Лк|Ин|Деян|Иак|Пет|Иуд|Рим|Кор|Гал|Еф|Флп|Кол|Фес|Тим|Тит|Флм|Евр|Откр|Макк)';
-const INLINE_QUOTE_RE = new RegExp(
-  '«([^»]{5,})»\\s*[—–-]?\\s*\\((\\d?\\s?' + INLINE_BOOK_GROUP + '[А-Яа-яЁё]*\\s+\\d+:[\\d,\\s\\-–]+)\\)',
-  'g',
-);
+// Single source of truth: derive book alternation from BOOK_ALIASES so regex cannot drift from parser.
+const INLINE_BOOK_STEMS = Object.freeze([...new Set(
+  Object.keys(BOOK_ALIASES).map((a) => a.replace(/^\d/, '').split(' ')[0]),
+)].sort((a, b) => b.length - a.length));
+const INLINE_BOOK_GROUP = '(?:' + INLINE_BOOK_STEMS.map((w) => w[0].toUpperCase() + w.slice(1)).join('|') + ')';
+const INLINE_REF_BODY = '\\d?\\s*' + INLINE_BOOK_GROUP + '[А-Яа-яЁё]*(?:\\s+[А-Яа-яЁё]+)?\\s+\\d+:[\\d,\\s\\-–]+';
+const INLINE_QUOTE_RE = new RegExp('«([^»]+)»\\s*[—–-]?\\s*\\((' + INLINE_REF_BODY + ')\\)', 'g');
+const INLINE_PREFIX_RE = new RegExp('(^|[\\s>;])(?:<b>)?(' + INLINE_REF_BODY + ')\\s*[:—–-]\\s*(?:</b>\\s*)?«([^»]+)»', 'g');
+// Generic «…» (Something 12:3) detector: unknown book abbreviations must FAIL CLOSED, never skip.
+const INLINE_ANY_REF_RE = /«([^»]+)»\s*[—–-]?\s*\((\d?\s*[А-Яа-яЁё]+(?:\s+[А-Яа-яЁё]+)?\s+\d+:[\d,\s\-–]+)\)/g;
 const VERSE_BLOCK_RE = /<div class="verse">[\s\S]*?<\/div>/gi;
 
 function normalizeRef(ref) {
@@ -127,7 +194,7 @@ function parseVerseRef(refText) {
   const ref = normalizeRef(refText);
   const m = ref.match(/^(\d?\s?[А-Яа-яЁё]+(?:\s+[А-Яа-яЁё]+)?)\s+(\d+):([\d,\s\-–]+)$/u);
   if (!m) return { ok: false, code: 'unparsed-ref', ref };
-  const bookKey = m[1].replace(/\s+/g, ' ').toLowerCase();
+  const bookKey = m[1].replace(/^(\d)\s+/, '$1').replace(/\s+/g, ' ').toLowerCase();
   const entry = BOOK_ALIASES[bookKey];
   if (!entry) return { ok: false, code: 'unknown-book', ref, book: m[1] };
   const chapter = Number(m[2]);
@@ -332,39 +399,84 @@ function canonicalLocus(parsed) {
   return `${book}:${parsed.chapter}:${parsed.verses[0]}${parsed.verses.length > 1 ? `-${parsed.verses[parsed.verses.length - 1]}` : ''}`;
 }
 
+const INLINE_SKIP_KEYS = new Set([
+  'publication', 'capabilities', 'photos', 'verified_waypoints', 'overlays', 'leader', 'labelAnchor',
+  'id', 'placeId', 'x', 'y', 'w', 'h', 'dx', 'dy', 'src', 'thumb', 'credit', 'alt', 'archetype', 'signature',
+]);
+
+function collectInlineSurfaces(node, path, out) {
+  if (typeof node === 'string') {
+    if (node.includes('«')) out.push([path || 'route', node]);
+    return;
+  }
+  if (Array.isArray(node)) {
+    node.forEach((v, i) => collectInlineSurfaces(v, `${path}[${i}]`, out));
+    return;
+  }
+  if (node && typeof node === 'object') {
+    for (const [k, v] of Object.entries(node)) {
+      if (INLINE_SKIP_KEYS.has(k)) continue;
+      collectInlineSurfaces(v, path ? `${path}.${k}` : k, out);
+    }
+  }
+}
+
 function scanRouteInlineVerseQuotes(route, corpus) {
   const findings = [];
   let checked = 0;
   const surfaces = [];
-  for (const place of route.places || []) {
-    for (const f of ['kick', 'story', 'arch', 'he_deep', 'bible_extra', 'dispute']) {
-      if (typeof place[f] === 'string') surfaces.push([`places.${place.id}.${f}`, place[f]]);
-    }
-  }
-  const sv = route.scientific_variants && typeof route.scientific_variants === 'object' ? route.scientific_variants : {};
-  for (const [pid, rows] of Object.entries(sv)) {
-    if (!Array.isArray(rows)) continue;
-    rows.forEach((row, i) => {
-      if (row && typeof row === 'object') surfaces.push([`scientific_variants.${pid}[${i}]`, `${row.title || ''}. ${row.detail || ''}`]);
-    });
-  }
-  for (const [where, rawText] of surfaces) {
+  collectInlineSurfaces(route, '', surfaces);
+  for (const [rawWhere, rawText] of surfaces) {
+    // <div class="verse"> blocks are checked by scanRouteVerseQuotes.
     const text = rawText.replace(VERSE_BLOCK_RE, ' ');
+    const where = rawWhere
+      .replace(/^places\[(\d+)\]/, (_, idx) => {
+        const p = (route.places || [])[Number(idx)];
+        return `places.${(p && p.id) || idx}`;
+      })
+      .replace(/^ctx\[(\d+)\]/, (_, idx) => {
+        const c = (route.ctx || [])[Number(idx)];
+        return `ctx.${(c && c.id) || idx}`;
+      });
+    const seenSpans = [];
+    const candidates = [];
     for (const m of text.matchAll(INLINE_QUOTE_RE)) {
-      const quote = m[1];
-      if (tokenizeWords(quote).length < INLINE_QUOTE_MIN_WORDS) continue;
+      candidates.push({ quote: m[1], ref: normalizeRef(m[2]), start: m.index, end: m.index + m[0].length });
+    }
+    for (const m of text.matchAll(INLINE_PREFIX_RE)) {
+      const quoteStart = m.index + m[0].lastIndexOf('«');
+      const overlap = candidates.some((c) => quoteStart >= c.start && quoteStart < c.end);
+      if (!overlap) candidates.push({ quote: m[3], ref: normalizeRef(m[2]), start: quoteStart, end: m.index + m[0].length });
+    }
+    for (const c of candidates) seenSpans.push([c.start, c.end]);
+    // Fail-closed unknown-book check on any «…» (Word 1:2) outside already-handled spans.
+    for (const m of text.matchAll(INLINE_ANY_REF_RE)) {
+      if (seenSpans.some(([a, b]) => m.index >= a && m.index < b)) continue;
+      if (tokenizeWords(m[1]).length < INLINE_QUOTE_MIN_WORDS) continue;
       const ref = normalizeRef(m[2]);
       const parsed = parseVerseRef(ref);
-      if (!parsed.ok) continue;
       checked++;
-      const res = checkVerseQuote(`«${quote}»`, ref, corpus);
+      findings.push({
+        baseKey: `${where}|UNRESOLVED:${ref}`,
+        where,
+        ref,
+        code: parsed.code || 'unparsed-ref',
+        message: `inline ${where} [${ref}]: unresolved book reference (${parsed.code || 'unparsed-ref'}) — fail-closed`,
+      });
+    }
+    for (const c of candidates) {
+      if (tokenizeWords(c.quote).length < INLINE_QUOTE_MIN_WORDS) continue;
+      checked++;
+      const res = checkVerseQuote(`«${c.quote}»`, c.ref, corpus);
       if (!res.ok) {
+        const parsed = parseVerseRef(c.ref);
+        const locus = parsed.ok ? canonicalLocus(parsed) : `UNRESOLVED:${c.ref}`;
         findings.push({
-          baseKey: `${where}|${canonicalLocus(parsed)}`,
+          baseKey: `${where}|${locus}`,
           where,
-          ref,
+          ref: c.ref,
           code: res.code,
-          message: `inline ${where} [${ref}]: ${res.message}`,
+          message: `inline ${where} [${c.ref}]: ${res.message}`,
         });
       }
     }
@@ -437,6 +549,7 @@ function checkRouteVerseFiles(routeFiles, options = {}) {
 module.exports = {
   ROOT,
   CORPUS_REL,
+  USFM_BOOK_NAMES,
   BOOK_ALIASES,
   DEUTEROCANONICAL_SYNODAL_WITNESS,
   LEGACY_VERSE_QUOTE_DEBT,

@@ -152,3 +152,4 @@ require('./map-copy-integrity-contract-test.js').runMapCopyIntegrityContract();
 require('./map-verse-quotes-contract-test.js').runMapVerseQuotesContract();
 require('./map-primary-source-facts-contract-test.js').runMapPrimarySourceFactsContract();
 require('./map-scientific-variants-contract-test.js').runMapScientificVariantsContract();
+require('./map-structure-chronology-contract-test.js').runMapStructureChronologyContract();

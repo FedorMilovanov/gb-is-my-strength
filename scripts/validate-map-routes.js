@@ -12,6 +12,7 @@ const { checkRouteFiles } = require('./lib/map-copy-integrity.js');
 const { checkRouteVerseFiles } = require('./lib/map-verse-quotes.js');
 const { checkPrimarySourceFiles } = require('./lib/map-primary-source-facts.js');
 const { checkScientificVariantFiles } = require('./lib/map-scientific-variants.js');
+const { checkStructureChronologyFiles } = require('./lib/map-structure-chronology.js');
 
 const ROOT = path.join(__dirname, '..');
 const ROUTES_ROOT = path.join(ROOT, 'karty');
@@ -531,6 +532,14 @@ function checkMapScientificVariants(files) {
   }
 }
 
+function checkMapStructureChronology(files) {
+  const result = checkStructureChronologyFiles(files);
+  for (const error of result.errors) bad(`map structure chronology: ${error}`);
+  if (result.ok) {
+    ok(`map structure & chronology wiring clean (${result.files} routes: stages/stories/timeline/subtitle/years consistent)`);
+  }
+}
+
 function checkMapPrimarySourceFacts(files) {
   const result = checkPrimarySourceFiles(files);
   for (const error of result.errors) bad(`map primary-source facts: ${error}`);
@@ -555,6 +564,7 @@ function main() {
   checkMapVerseQuotes(files);
   checkMapPrimarySourceFacts(files);
   checkMapScientificVariants(files);
+  checkMapStructureChronology(files);
   const hubRouteFiles = files.filter(f => {
     try {
       return !isAtlasSheetDraft(JSON.parse(fs.readFileSync(f, 'utf8')));

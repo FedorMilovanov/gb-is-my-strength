@@ -503,6 +503,102 @@ const PRIMARY_SOURCE_RULES = Object.freeze([
           out.push({ code: 'garden-tomb-self-contradiction', path: `scientific_variants.golgotha[${i}].detail`, message: 'cannot assert both «Гробница I в.» and «гробница железного века VIII–VII вв.» (Barkay 1986)' });
         }
       }
+      // Phase 4: Cenaculum lower floor — Pixner/Bagatti hypothesis vs synagogue/cenotaph, not undisputed early-church strata.
+      const jp = (route.places || []).find((p) => p.id === 'jerusalem_passion');
+      if (jp && /ниже — слои древней церкви/i.test(jp.arch || '')) {
+        out.push({ code: 'cenaculum-unqualified-lower-strata', path: 'places.jerusalem_passion.arch', message: 'Cenaculum upper hall is XIV c. Franciscan Gothic; lower-floor Judeo-Christian church identification is Pixner/Bagatti hypothesis, not undisputed «слои древней церкви»' });
+      }
+      if (jp && !/XIV/.test(jp.arch || '') && /Cenaculum/i.test(jp.arch || '')) {
+        out.push({ code: 'cenaculum-missing-date', path: 'places.jerusalem_passion.arch', message: 'Cenaculum upper hall must carry its XIV c. (1330s Franciscan) date' });
+      }
+      return out;
+    },
+  }),
+  Object.freeze({
+    id: 'modiin-ha-gardi-and-alexandria',
+    route: 'karty/maccabim/route.json',
+    check(route) {
+      const out = [];
+      const byId = (id) => (route.places || []).find((p) => p.id === id);
+      const mod = byId('modiin');
+      if (!mod) return [{ code: 'missing-place', path: 'places.modiin', message: 'modiin missing' }];
+      if (/Вердикт IAA:\s*«/i.test(mod.arch || '')) {
+        out.push({ code: 'modiin-fabricated-iaa-quote', path: 'places.modiin.arch', message: 'unsourced direct Russian quotation attributed to IAA — use indirect speech with Re’em & Shachar citation' });
+      }
+      if (/обнаружили мавзолей[^.]*со вторым этажом/i.test(mod.arch || '')) {
+        out.push({ code: 'modiin-phantom-second-floor', path: 'places.modiin.arch', message: 'second storey was Guérin’s 1870 reconstruction, not a 2015 discovery; HA-ESI 136 (2024) found corner pilasters/corbels and dates the structure Byzantine' });
+      }
+      if (!/HA-ESI 136|Hadashot Arkheologiyot 136|Хадашот Археологийот 136/.test(mod.arch || '') || !/византийск/i.test(mod.arch || '') || !/1Макк 13:27/.test(mod.arch || '')) {
+        out.push({ code: 'modiin-missing-final-report', path: 'places.modiin.arch', message: 'must cite Re’em & Shachar final report HA-ESI 136 (2024, Aug 2015 dig), Byzantine date, and Simon’s monument 1Макк 13:27–30 / AJ XIII.6.6' });
+      }
+      const alex = byId('alexandria');
+      if (alex && /при Птолемее II[^.]*перевод Ветхого Завета/i.test(alex.story || '')) {
+        out.push({ code: 'lxx-whole-ot-under-ptolemy-ii', path: 'places.alexandria.story', message: 'under Ptolemy II (~III c. BCE) the Pentateuch (Пятикнижие) was translated; Prophets/Writings followed in III–I cc. BCE (Sirach prologue)' });
+      }
+      const revoltStage = (route.stages || [])[3];
+      if (revoltStage && /167–142/.test(revoltStage.age || '') && /1Макк 2–9/.test(revoltStage.r || '') && !/1Макк 2–12/.test(revoltStage.r || '')) {
+        out.push({ code: 'maccabim-stage4-chapter-coverage', path: 'stages[3].r', message: '167–142 BCE includes Jonathan (160–142, 1Макк 9–12); 1Макк 2–9 ends with Judas’s death in 160 BCE' });
+      }
+      return out;
+    },
+  }),
+  Object.freeze({
+    id: 'lachish-ramp-and-ostracon',
+    route: 'karty/melachim/route.json',
+    check(route) {
+      const out = [];
+      const lach = (route.places || []).find((p) => p.id === 'lachish');
+      if (!lach) return [{ code: 'missing-place', path: 'places.lachish', message: 'lachish missing' }];
+      for (const [f, text] of placeFields(lach)) {
+        if (/единственная сохранившаяся in situ в мире/i.test(text)) {
+          out.push({ code: 'lachish-ramp-overclaim', path: `places.lachish.${f}`, message: 'Lachish is the only excavated ASSYRIAN siege ramp (Ussishkin); Roman siege ramps at Masada also survive — qualify «ассирийская»' });
+        }
+        if (/сигнальные огни Лахиша/.test(text) && !/письм[оа]\s*IV/i.test(text)) {
+          out.push({ code: 'lachish-letter-iv-unattributed', path: `places.lachish.${f}`, message: 'Azekah fire-signal quote is Lachish Ostracon IV (lines 10–13), not Scripture — must name Letter IV' });
+        }
+      }
+      return out;
+    },
+  }),
+  Object.freeze({
+    id: 'smyrna-polycarp-witness',
+    route: 'karty/revelation/route.json',
+    check(route) {
+      const out = [];
+      const smy = (route.places || []).find((p) => p.id === 'smyrna');
+      if (!smy) return [{ code: 'missing-place', path: 'places.smyrna', message: 'smyrna missing' }];
+      if (/«Бедна, но богата»/.test(smy.he_deep || '')) {
+        out.push({ code: 'smyrna-rev29-paraphrase', path: 'places.smyrna.he_deep', message: 'Rev 2:9 Synodal reads «нищету (впрочем ты богат)», not «Бедна, но богата»' });
+      }
+      if (/в 155 г\. н\.э\./.test(smy.he_deep || '') && !/155\/156/.test(smy.he_deep)) {
+        out.push({ code: 'polycarp-single-date-overclaim', path: 'places.smyrna.he_deep', message: 'Polycarp’s martyrdom is traditionally 155/156 CE (Eusebius), with scholarly alternatives — do not state bare 155 CE as certain' });
+      }
+      if (/86 лет я служил Ему/.test(smy.he_deep || '') && !/9:3/.test(smy.he_deep)) {
+        out.push({ code: 'polycarp-martyrdom-unsourced-quote', path: 'places.smyrna.he_deep', message: 'Polycarp’s prayer must cite Martyrdom of Polycarp 9:3 and match the Greek (δοῦλος/δουλεύω … τὸν σῶσάντά με)' });
+      }
+      return out;
+    },
+  }),
+  Object.freeze({
+    id: 'ishod-sinai-zion-and-arabia',
+    route: 'karty/ishod/route.json',
+    check(route) {
+      const out = [];
+      const sinai = (route.places || []).find((p) => p.id === 'sinai');
+      if (sinai && /«вы приступили к горе Сион»/.test(sinai.bible_extra || '')) {
+        out.push({ code: 'hebrews-12-sinai-zion-inversion', path: 'places.sinai.bible_extra', message: 'Heb 12 contrasts Sinai (12:18 «Вы приступили НЕ к горе, осязаемой…») with Zion (12:22 «к горе Сиону»); quoting Zion as Sinai inverts the text' });
+      }
+      if (sinai && /Евр 12/.test(sinai.bible_extra || '') && (!/Сиону/.test(sinai.bible_extra) || !/не к горе/i.test(sinai.bible_extra))) {
+        out.push({ code: 'hebrews-12-missing-contrast', path: 'places.sinai.bible_extra', message: 'Heb 12 citation at Sinai must include both 12:18 (not to Sinai) and 12:22 (to Zion)' });
+      }
+      const lawz = (route.scientific_variants?.sinai || []).find((r) => /эль-Лавз/.test(r.title || ''));
+      if (lawz && /Гал 4:25/.test(lawz.detail || '') && !/набатейск|Провинци|провинци/i.test(lawz.detail || '')) {
+        out.push({ code: 'gal425-arabia-unqualified', path: 'scientific_variants.sinai (Jebel al-Lawz)', message: 'Gal 4:25 «Аравия» denotes Nabataean/Roman Arabia (which also bordered Sinai), not proof of Midian/Jebel al-Lawz — caveat required' });
+      }
+      const st0 = (route.stages || [])[0];
+      if (st0 && /ДЕНЬ ПЕРВЫЙ/i.test(st0.age || '')) {
+        out.push({ code: 'exodus-stage1-single-day-myth', path: 'stages[0].age', message: 'Rameses → Succoth → Etham (Исх 12:37–13:20; Числ 33:3–6) spans multiple marches from 15 Nisan, not one day (~200 km)' });
+      }
       return out;
     },
   }),

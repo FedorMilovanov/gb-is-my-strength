@@ -39,7 +39,7 @@ function runMapPrimarySourceFactsContract() {
   const repoResult = checkPrimarySourceFiles(routeFiles);
   assert.deepEqual(repoResult.errors, [], `live routes must pass primary-source facts:\n${repoResult.errors.join('\n')}`);
   assert.equal(repoResult.ok, true);
-  assert.equal(repoResult.checks, 13, 'all 13 primary-source rules (4 Phase 2 + 9 Phase 3) must execute');
+  assert.equal(repoResult.checks, 17, 'all 17 primary-source rules (4 Phase 2 + 9 Phase 3 + 4 Phase 4) must execute');
 
   const melachim = readRoute('karty/melachim/route.json');
   const ishod = readRoute('karty/ishod/route.json');
@@ -256,6 +256,53 @@ function runMapPrimarySourceFactsContract() {
     }
     phase3Red++;
   }
+  // Phase 4 RED regression mutations (KANON-MAP-18..20).
+  {
+    const r = readRoute(MC);
+    r.places.find((p) => p.id === 'modiin').arch = '<p>В 2015 г. IAA обнаружили мавзолей на массивных столбах со вторым этажом и передним двором. Вердикт IAA: «археологических доказательств пока недостаточно, загадка не решена».</p>';
+    r.places.find((p) => p.id === 'alexandria').story = '<p>Здесь при Птолемее II Филадельфе (285–246) был выполнен перевод Ветхого Завета на греческий — Септуагинта (LXX).</p>';
+    r.stages[3].r = '1Макк 2–9; 2Макк 8–15';
+    const codes = codesOf(MC, r);
+    for (const c of ['modiin-fabricated-iaa-quote', 'modiin-phantom-second-floor', 'modiin-missing-final-report', 'lxx-whole-ot-under-ptolemy-ii', 'maccabim-stage4-chapter-coverage']) {
+      assert(codes.has(c), `RED Phase 4 maccabim must trigger ${c}, got ${[...codes].join(', ')}`);
+    }
+    phase3Red++;
+  }
+  {
+    const r = readRoute(M);
+    r.places.find((p) => p.id === 'lachish').he_deep = '<p>Ассирийская осадная рампа — единственная сохранившаяся in situ в мире. Остракон: «Мы смотрим на сигнальные огни Лахиша… но Азеки уже не видно».</p>';
+    const codes = codesOf(M, r);
+    assert(codes.has('lachish-ramp-overclaim') && codes.has('lachish-letter-iv-unattributed'), 'RED Phase 4 lachish overclaim & unattributed Letter IV must fail');
+    phase3Red++;
+  }
+  {
+    const r = readRoute(R);
+    r.places.find((p) => p.id === 'smyrna').he_deep = '<p>«Бедна, но богата». Поликарп сожжён за веру в 155 г. н.э. Его последние слова: «86 лет я служил Ему…»</p>';
+    const codes = codesOf(R, r);
+    for (const c of ['smyrna-rev29-paraphrase', 'polycarp-single-date-overclaim', 'polycarp-martyrdom-unsourced-quote']) {
+      assert(codes.has(c), `RED Phase 4 smyrna must trigger ${c}, got ${[...codes].join(', ')}`);
+    }
+    phase3Red++;
+  }
+  {
+    const rel = 'karty/ishod/route.json';
+    const r = readRoute(rel);
+    r.places.find((p) => p.id === 'sinai').bible_extra = '<p>Евр 12:18-24: «вы приступили к горе Сион».</p>';
+    r.scientific_variants.sinai[1].detail = 'Гал 4:25: «гора Синай в Аравии».';
+    r.stages[0].age = 'ДЕНЬ ПЕРВЫЙ · ПАСХА';
+    const codes = codesOf(rel, r);
+    for (const c of ['hebrews-12-sinai-zion-inversion', 'gal425-arabia-unqualified', 'exodus-stage1-single-day-myth']) {
+      assert(codes.has(c), `RED Phase 4 ishod must trigger ${c}, got ${[...codes].join(', ')}`);
+    }
+    phase3Red++;
+  }
+  {
+    const r = readRoute(Y);
+    r.places.find((p) => p.id === 'jerusalem_passion').arch = '<p>Горница Тайной Вечери (Cenaculum) — Нынешнее здание позднесредневековое, ниже — слои древней церкви.</p>';
+    const codes = codesOf(Y, r);
+    assert(codes.has('cenaculum-unqualified-lower-strata') && codes.has('cenaculum-missing-date'), 'RED Phase 4 Cenaculum unqualified strata must fail');
+    phase3Red++;
+  }
   // GREEN control: same-sentence refutation of Hierapolis myth is allowed beside Başpınar witness.
   {
     const r = readRoute(R);
@@ -267,7 +314,7 @@ function runMapPrimarySourceFactsContract() {
   assert(validatorSource.includes("require('./lib/map-primary-source-facts.js')"), 'validate-map-routes.js must import map-primary-source-facts');
   assert(validatorSource.includes('checkPrimarySourceFiles('), 'validate-map-routes.js must execute checkPrimarySourceFiles');
 
-  console.log(`MAP PRIMARY SOURCE FACTS CONTRACT: PASS — ${repoResult.files} routes, ${repoResult.checks} rules, ${7 + phase3Red} RED regression mutations killed (7 Phase 2 + ${phase3Red} Phase 3), negative-evidence GREEN control clean`);
+  console.log(`MAP PRIMARY SOURCE FACTS CONTRACT: PASS — ${repoResult.files} routes, ${repoResult.checks} rules, ${7 + phase3Red} RED regression mutations killed (7 Phase 2 + 18 Phase 3 + ${phase3Red - 18} Phase 4), negative-evidence GREEN control clean`);
 }
 
 if (require.main === module) {

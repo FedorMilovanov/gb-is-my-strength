@@ -1,0 +1,138 @@
+#!/usr/bin/env node
+/*
+ * map-structure-chronology-contract-test.js — positive/negative/mutation contract for
+ * scripts/lib/map-structure-chronology.js (KANON-SYS-07).
+ */
+'use strict';
+
+const assert = require('node:assert/strict');
+const fs = require('node:fs');
+const path = require('node:path');
+const {
+  ROOT,
+  parseSubtitleSpan,
+  defaultBceForRoute,
+  eraYears,
+  stageYearRange,
+  checkRouteStructureChronology,
+  checkStructureChronologyFiles,
+} = require('./lib/map-structure-chronology.js');
+
+function listRouteFiles() {
+  return fs.readdirSync(path.join(ROOT, 'karty'), { withFileTypes: true })
+    .filter((d) => d.isDirectory() && !d.name.startsWith('_') && fs.existsSync(path.join(ROOT, 'karty', d.name, 'route.json')))
+    .map((d) => `karty/${d.name}/route.json`)
+    .sort();
+}
+
+function readRoute(rel) {
+  return JSON.parse(fs.readFileSync(path.join(ROOT, rel), 'utf8'));
+}
+
+function clone(v) {
+  return JSON.parse(JSON.stringify(v));
+}
+
+function codesOf(rel, route) {
+  return new Set(checkRouteStructureChronology(rel, route).map((f) => f.code));
+}
+
+function runMapStructureChronologyContract() {
+  const routeFiles = listRouteFiles();
+  const repo = checkStructureChronologyFiles(routeFiles);
+  assert.deepEqual(repo.errors, [], `live routes must pass structure/chronology wiring:\n${repo.errors.join('\n')}`);
+  assert.equal(repo.ok, true);
+
+  // Locked lane #2445 must satisfy every rule without edits.
+  const avraam = readRoute('karty/avraam/route.json');
+  assert.deepEqual(checkRouteStructureChronology('karty/avraam/route.json', avraam), [], 'locked avraam must have 0 structure findings');
+
+  // Parser unit controls (incl. anti-false-positive guards discovered on avraam).
+  assert.deepEqual(parseSubtitleSpan('1–4 Царств · ~1050–516 гг. до н.э.'), { start: -1050, end: -516, years: 534, kind: 'bce' });
+  assert.equal(parseSubtitleSpan('Евангелия · ~4 г. до н.э. – ~30 г. н.э.').years, 33, 'no year 0 between 4 BCE and 30 CE');
+  const crossBce = defaultBceForRoute({ meta: { subtitle: 'Евангелия · ~4 г. до н.э. – ~30 г. н.э.' } });
+  assert.equal(crossBce, false, 'cross-era subtitle: unmarked timeline years are CE');
+  assert.deepEqual(eraYears('~4 до н.э.', crossBce), [-4]);
+  assert.deepEqual(eraYears('~30 г.', crossBce), [30]);
+  assert.equal(stageYearRange('318 ВОИНОВ · НОЧНОЙ МАРШ ~200 КМ', true), null, 'troop/km counters are not year ranges');
+  assert.deepEqual(stageYearRange('~1200–1140', true), { min: -1200, max: -1140, raw: '~1200–1140' });
+  assert.deepEqual(stageYearRange('53–63 гг. н.э.', false), { min: 53, max: 63, raw: '53–63 гг.' });
+  assert.deepEqual(stageYearRange('~34–44 ГГ. · ДАМАСК · АНТИОХИЯ', false), { min: 34, max: 44, raw: '34–44 ГГ.' });
+
+  // RED 1: shoftim pre-fix — all 12 places on stage 0 + stories shifted by +1 + Deborah/Gideon range drift.
+  const S = 'karty/shoftim/route.json';
+  {
+    const r = readRoute(S);
+    r.places.forEach((p) => { p.stage = 0; });
+    r.stories.find((s) => s.id === 'early').stage_ids = [0, 1];
+    r.stories.find((s) => s.id === 'deborah').stage_ids = [2];
+    r.stories.find((s) => s.id === 'gideon').stage_ids = [3];
+    r.stories.find((s) => s.id === 'jephthah').stage_ids = [4];
+    r.stories.find((s) => s.id === 'samson').stage_ids = [5];
+    r.stages[1].km = '~1200–1140';
+    r.stages[2].km = '~1190–1140';
+    const codes = codesOf(S, r);
+    for (const c of ['sc1-empty-stage', 'sc2b-story-stage-disconnected', 'sc2c-title-stage-mismatch', 'sc3-place-stage-conflict', 'sc4c-timeline-outside-stage', 'sc4d-timeline-dead-stage']) {
+      assert(codes.has(c), `RED shoftim pre-fix must trigger ${c}, got ${[...codes].join(', ')}`);
+    }
+  }
+  // RED 2: shvatim pre-fix — Judah placed in Northern tribes stage 0.
+  {
+    const rel = 'karty/shvatim/route.json';
+    const r = readRoute(rel);
+    r.places.find((p) => p.id === 'judah').stage = 0;
+    assert(codesOf(rel, r).has('sc3-place-stage-conflict'), 'RED: judah.stage=0 must fail SC-3');
+  }
+  // RED 3: melachim pre-fix — subtitle stops at 586 while timeline goes to 516 and stats.years=464.
+  {
+    const rel = 'karty/melachim/route.json';
+    const r = readRoute(rel);
+    r.meta.subtitle = '1-2 Царств · 1-2 Паралипоменон · ~1050–586 гг. до н.э.';
+    r.meta.stats.years = 464;
+    assert(codesOf(rel, r).has('sc4b-timeline-outside-subtitle'), 'RED: 516 Second Temple outside ~1050–586 subtitle must fail');
+  }
+  // RED 4: pavel pre-fix — subtitle & stage III end at 60 while timeline runs to 63.
+  {
+    const rel = 'karty/pavel/route.json';
+    const r = readRoute(rel);
+    r.meta.subtitle = 'Деяния 13–28 · 45–60 гг. н.э.';
+    r.meta.stats.years = 15;
+    r.stages[2].age = '53–60 гг. н.э.';
+    const codes = codesOf(rel, r);
+    assert(codes.has('sc4b-timeline-outside-subtitle') && codes.has('sc4c-timeline-outside-stage'), 'RED: 61–63 Rome outside 45–60 must fail SC-4b & SC-4c');
+  }
+  // RED 5: yeshua pre-fix — subtitle says 33 CE while timeline ends 30 CE and stats.years=33.
+  {
+    const rel = 'karty/yeshua/route.json';
+    const r = readRoute(rel);
+    r.meta.subtitle = 'Евангелия · ~4 г. до н.э. – 33 г. н.э.';
+    assert(codesOf(rel, r).has('sc4a-stats-years-mismatch'), 'RED: 4 BCE–33 CE span (36) != stats.years 33 must fail');
+  }
+  // RED 6: early-church pre-fix — Saul conversion 35 outside stage IV 37–47.
+  {
+    const rel = 'karty/early-church/route.json';
+    const r = readRoute(rel);
+    r.stages[3].age = '37–47 ГГ. · ДАМАСК · АНТИОХИЯ';
+    assert(codesOf(rel, r).has('sc4c-timeline-outside-stage'), 'RED: 35 CE conversion outside 37–47 stage must fail');
+  }
+  // RED 7: novel out-of-range story stage index.
+  {
+    const rel = 'karty/yeshua/route.json';
+    const r = readRoute(rel);
+    r.stories.find((s) => s.id === 'passion').stage_ids = [99];
+    assert(codesOf(rel, r).has('sc2a-stage-out-of-range'), 'RED: stage index 99 must fail');
+  }
+
+  // Integration witnesses.
+  const validatorSource = fs.readFileSync(path.join(ROOT, 'scripts/validate-map-routes.js'), 'utf8');
+  assert(validatorSource.includes("require('./lib/map-structure-chronology.js')"), 'validate-map-routes.js must import map-structure-chronology');
+  assert(validatorSource.includes('checkStructureChronologyFiles('), 'validate-map-routes.js must execute checkStructureChronologyFiles');
+
+  console.log(`MAP STRUCTURE CHRONOLOGY CONTRACT: PASS — ${repo.files} routes, locked avraam 0 findings, 7 RED mutation groups killed (SC-1..SC-4)`);
+}
+
+if (require.main === module) {
+  runMapStructureChronologyContract();
+}
+
+module.exports = { runMapStructureChronologyContract };

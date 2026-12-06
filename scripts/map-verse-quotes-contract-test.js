@@ -11,6 +11,7 @@ const fs = require('node:fs');
 const path = require('node:path');
 const {
   ROOT,
+  USFM_BOOK_NAMES,
   LEGACY_VERSE_QUOTE_DEBT,
   LEGACY_INLINE_QUOTE_DEBT,
   loadCorpus,
@@ -47,8 +48,17 @@ function runMapVerseQuotesContract() {
   assert.equal(repoResult.deuterocanonical, 3, 'all 3 deuterocanonical 1 Maccabees blocks must be verified verbatim against pinned Synodal witness');
   assert.equal(repoResult.proseWithoutRef, 2, '2 prose div.verse notes without <span> ref are not quotations');
   assert.equal(repoResult.totalFindings, LEGACY_VERSE_QUOTE_DEBT['karty/avraam/route.json'].max);
-  assert(repoResult.inlineChecked >= 40, 'inline «…» (ref) quotes must be scanned');
-  assert.equal(repoResult.inlineFindings, LEGACY_INLINE_QUOTE_DEBT['karty/avraam/route.json'].max, 'only the 3 fingerprinted avraam inline defects are budgeted');
+  assert(repoResult.inlineChecked >= 140, 'all inline «…» (ref) quotes (incl. short aliases, prefix refs, lex.note) must be scanned');
+  assert.equal(repoResult.inlineFindings, LEGACY_INLINE_QUOTE_DEBT['karty/avraam/route.json'].max, 'only the 14 fingerprinted avraam inline defects are budgeted');
+
+  // KANON-SYS-06: all 66 canonical USFM codes exist in RUSSYN; short aliases resolve (Phase 3 skipped them).
+  const canonicalUsfms = Object.keys(USFM_BOOK_NAMES).filter((u) => !u.endsWith('MACC'));
+  assert.equal(canonicalUsfms.length, 66, 'all 66 canonical books must have aliases');
+  for (const u of canonicalUsfms) assert(corpus[u] && typeof corpus[u] === 'object', `USFM ${u} missing from RUSSYN`);
+  for (const [shortRef, usfm] of [['Флп 4:1', 'PHP'], ['1Фес 1:3', '1TH'], ['Евр 11:1', 'HEB'], ['Ис 9:2', 'ISA'], ['Иона 3:3', 'JON'], ['3 Цар 8:6', '1KI'], ['1Кор 10:4', '1CO']]) {
+    assert.equal(parseVerseRef(shortRef).usfm, usfm, `short alias ${shortRef} must resolve to ${usfm}`);
+  }
+  assert.equal(parseVerseRef('1Макк 3:23').deuterocanonical, '1MACC', 'short 1Макк must resolve to deuterocanonical witness');
 
   for (const rel of routeFiles) {
     const scan = scanRouteVerseQuotes(readRoute(rel), corpus);
@@ -145,7 +155,7 @@ function runMapVerseQuotesContract() {
   assert.equal(evaluateInlineFindings('karty/shvatim/route.json', inlineRed).errors.length, 1);
 
   const avInline = scanRouteInlineVerseQuotes(readRoute('karty/avraam/route.json'), corpus).findings;
-  assert.equal(avInline.length, 3);
+  assert.equal(avInline.length, 14);
   assert.deepEqual(evaluateInlineFindings('karty/avraam/route.json', avInline).errors, []);
   const swappedInline = [
     ...avInline.slice(1),
@@ -153,7 +163,22 @@ function runMapVerseQuotesContract() {
   ];
   const swapInlineEv = evaluateInlineFindings('karty/avraam/route.json', swappedInline);
   assert(swapInlineEv.errors.some((e) => e.includes('novel inline verse-quote defect')), 'inline anti-substitution must fail at equal count');
-  assert(evaluateInlineFindings('karty/avraam/route.json', [...avInline, swappedInline[2]]).errors.some((e) => e.includes('exceeds budget')));
+  assert(evaluateInlineFindings('karty/avraam/route.json', [...avInline, swappedInline[swappedInline.length - 1]]).errors.some((e) => e.includes('exceeds budget')));
+
+  // Phase 4 RED: short-alias misquote in lex.note, prefix-ref misquote, and fail-closed unknown book.
+  {
+    const pavelRoute = readRoute('karty/pavel/route.json');
+    pavelRoute.places.find((p) => p.id === 'philippi').bible_extra = '<p>«радость моя и венец мой» (Флп 4:1).</p>';
+    assert.equal(scanRouteInlineVerseQuotes(pavelRoute, corpus).findings.length, 1, 'RED: short-alias Флп 4:1 extra «моя» must fail');
+    const tarsusRoute = readRoute('karty/early-church/route.json');
+    tarsusRoute.places.find((p) => p.id === 'tarsus').bible_extra = '<p>Гал 1:17-18: «Я пошёл в Аравию, и опять возвратился в Дамаск. Потом, спустя три года, ходил я в Иерусалим».</p>';
+    assert.equal(scanRouteInlineVerseQuotes(tarsusRoute, corpus).findings.length, 1, 'RED: prefix-ref Гал 1:17–18 misquote must fail');
+    const unknownRoute = readRoute('karty/pavel/route.json');
+    unknownRoute.places.find((p) => p.id === 'corinth').story = '<p>«неизвестная прямая цитата из четырёх слов» (Фейк 9:9).</p>';
+    const unk = scanRouteInlineVerseQuotes(unknownRoute, corpus).findings;
+    assert.equal(unk.length, 1, 'RED: unknown book abbreviation must fail closed, never skip');
+    assert.equal(unk[0].code, 'unknown-book');
+  }
 
   // 5. Pinned repair witnesses.
   const ishodRaw = fs.readFileSync(path.join(ROOT, 'karty/ishod/route.json'), 'utf8');
@@ -168,7 +193,7 @@ function runMapVerseQuotesContract() {
   assert(validatorSource.includes("require('./lib/map-verse-quotes.js')"), 'validate-map-routes.js must import map-verse-quotes');
   assert(validatorSource.includes('checkRouteVerseFiles('), 'validate-map-routes.js must execute checkRouteVerseFiles');
 
-  console.log(`MAP VERSE QUOTES CONTRACT: PASS — ${routeFiles.length} routes, ${repoResult.checked} canonical block quotes vs RUSSYN + ${repoResult.deuterocanonical} deuterocanonical vs pinned Synodal witness + ${repoResult.inlineChecked} inline quotes checked, ${redCases.length + deutRedCases.length + 1} RED mutations killed, ${greenCases.length} GREEN controls clean, avraam ratchets (${repoResult.totalFindings} block + ${repoResult.inlineFindings} inline) anti-substitution verified`);
+  console.log(`MAP VERSE QUOTES CONTRACT: PASS — ${routeFiles.length} routes, ${repoResult.checked} canonical block quotes vs RUSSYN + ${repoResult.deuterocanonical} deuterocanonical vs pinned Synodal witness + ${repoResult.inlineChecked} inline quotes checked, ${redCases.length + deutRedCases.length + 4} RED mutations killed (incl. short-alias, prefix-ref, unknown-book fail-closed), ${greenCases.length} GREEN controls clean, avraam ratchets (${repoResult.totalFindings} block + ${repoResult.inlineFindings} inline) anti-substitution verified`);
 }
 
 if (require.main === module) {
