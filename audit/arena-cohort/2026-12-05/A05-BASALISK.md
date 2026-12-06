@@ -195,7 +195,25 @@ The step runs **before** `Build curated publishable projection`, so a type confl
 | Audit curated publishable projection | exit 0 |
 | Require byte-identical committed projection | **PASS — no drift** |
 
-Every step of the job passes end-to-end on corrected data. On current `main` the same job still fails — in the two places that describe the same defect (`Prove relation-type` and `Build curated publishable projection`) — which is the intended fail-closed behaviour and disappears with #2450.
+Every step of the job passes end-to-end on corrected data.
+
+**Observed on CI, commit `93ff1a2` (run 47584515467), fully completed:**
+
+| Step | CI result |
+|---|---|
+| Check projection pipeline syntax | success |
+| Prove edge annotation fail-closed contract | success |
+| **Prove relation-type fail-closed contract** | **failure** ← intended on unmerged `main` |
+| Guard / parity / build / audit / byte-identical | skipped (job stops at first failure) |
+
+The failure is a named assertion, not a stack trace from inside the generator:
+
+```
+Error: Published relation type conflict (a pair is both parent and spouse):
+  rahab--jos-2-1|salmon--rut-4-20
+```
+
+Other workflows on the same head: Publication Safety, Metadata & IndexNow, Metadata SSOT, Node Toolchain, Secret scanning, Source Authority all **success**; `Shared Files Guard` success plus one duplicate run auto-`cancelled`; `Deploy Candidate Contract` still `in_progress` at time of writing (so: pending, not pass). Merging #2450 first turns the one failure green — measured on `430e5572`, not assumed. On current `main` the same job still fails — in the two places that describe the same defect (`Prove relation-type` and `Build curated publishable projection`) — which is the intended fail-closed behaviour and disappears with #2450.
 
 ---
 
