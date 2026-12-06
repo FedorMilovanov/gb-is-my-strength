@@ -511,7 +511,7 @@ a {
   height: 44px;
   border-radius: 50%;
   background: var(--astro-color-gold, #b8944b);
-  color: #fff;
+  color: #1c150c;
   display: flex;
   align-items: center;
   justify-content: center;
@@ -521,7 +521,7 @@ a {
 }
 .astro-author-card__label {
   font-size: .7rem;
-  color: var(--astro-color-muted, #666);
+  color: var(--color-text-muted, #57534e);
   letter-spacing: .08em;
   text-transform: uppercase;
   margin-bottom: .15rem;
@@ -529,20 +529,38 @@ a {
 .astro-author-card__name {
   font-weight: 700;
   font-size: .95rem;
-  color: var(--astro-color-text, #1a1a1a);
+  color: var(--color-text, #1a1a1a);
   margin-bottom: .35rem;
 }
 .astro-author-card__desc {
   font-size: .82rem;
-  color: var(--astro-color-muted, #666);
+  color: var(--color-text-muted, #57534e);
   line-height: 1.55;
 }
 .astro-author-card__desc a {
-  color: var(--astro-color-gold, #b8944b);
+  color: var(--color-accent, #7a2e2e);
   text-decoration: none;
   margin-left: .35rem;
 }
 .astro-author-card__desc a:hover { text-decoration: underline; }
+html.dark .astro-author-card,
+html[data-reader-theme="dark"] .astro-author-card {
+  background: var(--astro-color-card, #1f1c17);
+}
+html.dark .astro-author-card__name,
+html[data-reader-theme="dark"] .astro-author-card__name {
+  color: var(--astro-color-text, #e8e3d5);
+}
+html.dark .astro-author-card__label,
+html.dark .astro-author-card__desc,
+html[data-reader-theme="dark"] .astro-author-card__label,
+html[data-reader-theme="dark"] .astro-author-card__desc {
+  color: #b8b2a6;
+}
+html.dark .astro-author-card__desc a,
+html[data-reader-theme="dark"] .astro-author-card__desc a {
+  color: var(--astro-color-gold, #d4a574);
+}
 @media (prefers-color-scheme: dark) {
   .astro-author-card { background: var(--astro-color-card, #1f1c17); }
 }
