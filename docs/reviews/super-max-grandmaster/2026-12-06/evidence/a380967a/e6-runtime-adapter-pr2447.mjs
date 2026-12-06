@@ -54,7 +54,7 @@ try {
   assert(salmon?.spouse.includes('rahab'));
   console.log(`#2447 ${anchor}: OLD ADAPTER NEGATIVE reproduced.`);
 
-  execFileSync('patch', ['-p1', '-i', path.join(evidence, 'fix-b-runtime-cross-type-2447.patch')], {
+  execFileSync('git', ['apply', path.join(evidence, 'fix-b-runtime-cross-type-2447.patch')], {
     cwd: temp, stdio: 'pipe',
   });
   const patched = await import(pathToFileURL(adapterPath).href + `?patched=${Date.now()}`);

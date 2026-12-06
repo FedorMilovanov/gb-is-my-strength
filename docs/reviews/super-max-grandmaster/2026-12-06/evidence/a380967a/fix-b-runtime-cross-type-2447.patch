@@ -29,6 +29,6 @@ diff --git a/src/components/genealogy/publishableAdapter.mjs b/src/components/ge
      'Publishable relations are required for relation evidence');
 +  assertNoRuntimeCrossTypePairs(relations);
    invariant(Array.isArray(textualAssertions?.assertions),
-@@ -101,1 +123,2 @@
-     'Publishable relations are required');
+@@ -103,1 +125,2 @@
 +  assertNoRuntimeCrossTypePairs(relations);
+   const byPublishableId = new Map();
