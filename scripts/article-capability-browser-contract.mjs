@@ -154,7 +154,7 @@ function runDistFallbackInBrowser(faqModuleSource) {
     } catch (e) { error = error || String(e?.message || e); }
   }
   for (const s of generatedScripts) s.remove();
-  for (const r of saved) {
+  for (const r of [...saved].reverse()) {
     if (r.parent) r.parent.insertBefore(r.s, r.next && r.next.parentNode === r.parent ? r.next : null);
   }
   return {
@@ -175,6 +175,61 @@ async function assertDistFallbackMatches(page, faqModuleSource, expectedEntities
     assert.equal(entity.name, expectedEntities[index].name, label + `: dist fallback question #${index + 1} differs from static/reader`);
     assert.equal(entity.acceptedAnswer?.text, expectedEntities[index].acceptedAnswer?.text, label + `: dist fallback answer #${index + 1} differs from static/reader`);
   });
+  return result;
+}
+
+// Exercise a compact ordered list in the real route DOM, not the static DOM
+// adapter. The authored FAQ routes currently have no ordered-list answers.
+async function exerciseOrderedListFaq(page, faqModuleSource, originalEntities, label) {
+  const entity = {
+    '@type': 'Question', name: 'Порядок действий?',
+    acceptedAnswer: { '@type': 'Answer', text: 'До списка. Первый пункт. Второй пункт. После списка.' },
+  };
+  const expected = [...originalEntities, entity];
+  const state = await page.evaluateHandle(entity => {
+    const scripts = [...document.querySelectorAll('script[type="application/ld+json"]')];
+    const records = scripts.map(script => ({ script, text: script.textContent, parent: script.parentNode, next: script.nextSibling }));
+    const matches = records.flatMap(record => {
+      const value = JSON.parse(record.text);
+      return (value['@graph'] || [value]).filter(node => node['@type'] === 'FAQPage').map(faq => ({ record, value, faq }));
+    });
+    if (matches.length !== 1) throw Error('Expected exactly one static FAQ schema');
+    const { record, value, faq } = matches[0];
+    const accordions = [...document.querySelectorAll('.faq-accordion')];
+    const accordion = accordions.at(-1);
+    const originalButtons = [...document.querySelectorAll('.faq-accordion__q')];
+    const id = 'gb-contract-ordered-list-answer';
+    if (!accordion || document.getElementById(id)) throw Error('Ordered-list fixture collision');
+    const item = document.createElement('div');
+    item.className = 'faq-accordion__item';
+    item.innerHTML = '<button class="faq-accordion__q" aria-controls="' + id + '">Порядок действий?</button><div id="' + id + '"><div class="faq-accordion__body-inner"><p>До списка.</p><ol><li>Первый пункт.</li><li>Второй пункт.</li></ol><p>После списка.</p></div></div>';
+    faq.mainEntity.push(entity);
+    record.script.textContent = JSON.stringify(value);
+    accordion.appendChild(item);
+    return { records, record, item, originalButtons };
+  }, entity);
+  let result;
+  try {
+    const parity = await page.locator('.faq-accordion__q').evaluateAll(readFaqParityInBrowser);
+    assert.equal(parity.schemas, 1, label + ': ordered-list schema cardinality');
+    assert.deepEqual(parity.entities, expected, label + ': ordered-list static JSON-LD drift');
+    assert.deepEqual(parity.pairs, expected.map(e => ({ question: e.name, answer: e.acceptedAnswer.text })), label + ': ordered-list browser projection drift');
+    await assertDistFallbackMatches(page, faqModuleSource, expected, label + ' [ordered-list]');
+    result = { question: entity.name, answer: entity.acceptedAnswer.text, exactSchemaPairs: parity.pairs.length };
+  } finally {
+    const restored = await page.evaluate(state => {
+      state.item.remove();
+      state.record.script.textContent = state.record.text;
+      const scripts = [...document.querySelectorAll('script[type="application/ld+json"]')];
+      const buttons = [...document.querySelectorAll('.faq-accordion__q')];
+      return !state.item.isConnected && !document.getElementById('gb-contract-ordered-list-answer') &&
+        scripts.length === state.records.length && state.records.every((r, i) =>
+          scripts[i] === r.script && r.script.textContent === r.text && r.script.parentNode === r.parent && r.script.nextSibling === r.next) &&
+        buttons.length === state.originalButtons.length && buttons.every((button, i) => button === state.originalButtons[i]);
+    }, state);
+    await state.dispose();
+    assert.equal(restored, true, label + ': ordered-list probe did not restore original DOM/schema');
+  }
   return result;
 }
 
@@ -252,6 +307,8 @@ async function exerciseFaqProgressive(browser, browserName, baseUrl, route, view
       assert.equal(fallbackCheck.restoredSchemaCount, await page.locator('script[type="application/ld+json"]').count(),
         label + ': dist fallback probe must restore original JSON-LD scripts');
     }
+    const orderedList = mode === 'bundle-blocked' && route.path === faqRoutes[0].path && viewport.width === 1366
+      ? await exerciseOrderedListFaq(page, distFaqModuleSource, parity.entities, label) : null;
     const states = await buttons.evaluateAll(nodes => nodes.map(q => {
       const b = document.getElementById(q.getAttribute('aria-controls'));
       const inner = b?.querySelector('.faq-accordion__body-inner');
@@ -350,6 +407,15 @@ async function exerciseFaqProgressive(browser, browserName, baseUrl, route, view
       const opened = await page.locator('.faq-accordion__q[aria-expanded="true"]').evaluateAll(nodes => nodes.map(q => q.getAttribute('aria-controls')));
       assert.deepEqual(opened, [coldId], label + ': cold fragment opened unrelated answers');
     }
+    // Start the changed-fragment test from a known off-screen target rather
+    // than a partially visible adjacent answer left by the cold navigation.
+    await page.evaluate(() => window.scrollTo(0, 0));
+    await page.waitForFunction(id => {
+      const body = document.getElementById(id);
+      return window.scrollY <= 2 && body.getBoundingClientRect().top >= innerHeight;
+    }, nextId);
+    const beforeChanged = await fragmentState(nextId);
+    assert.ok(beforeChanged.top >= beforeChanged.viewport, label + ': changed-fragment precondition not off-screen');
     await page.evaluate(id => { location.hash = id; }, nextId);
     const changed = await assertFragment(nextId);
     if (mode === 'normal') {
@@ -360,7 +426,7 @@ async function exerciseFaqProgressive(browser, browserName, baseUrl, route, view
       await page.waitForTimeout(150);
       assert.equal(await q.getAttribute('aria-expanded'), 'false', label + ': unrelated fragment reopened a manually closed answer');
     }
-    return { browser: browserName, route: route.path, viewport, mode, answers: states.length, exactSchemaPairs: parity.pairs.length, blocked, fragments: { cold, changed } };
+    return { browser: browserName, route: route.path, viewport, mode, answers: states.length, exactSchemaPairs: parity.pairs.length, blocked, orderedList, fragments: { cold, beforeChanged, changed } };
   } finally { await context.close(); }
 }
 
