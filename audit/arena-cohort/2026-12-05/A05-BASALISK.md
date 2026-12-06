@@ -221,9 +221,27 @@ Other workflows on the same head: Publication Safety, Metadata & IndexNow, Metad
 
 ---
 
+### Final head CI — `fdf7473`, fully observed, 0 pending
+
+| Workflow | Result |
+|---|---|
+| Deploy Candidate Contract | **success** — 43/43 steps |
+| Genealogy v2 Publication Safety | success |
+| Metadata & IndexNow Readiness | success |
+| Metadata SSOT Closure | success |
+| Node Toolchain Contract | success |
+| Secret scanning | success |
+| Shared Files Guard | success |
+| Source Authority Contract | success |
+| **Genealogy v2 Publishable Projection** | **failure** — `Prove relation-type fail-closed contract`, intended on unmerged `main` |
+
+8 success / 1 intended failure / 0 pending / 0 flaky claims. The same set was reproduced on every head of the series; the only difference between heads is which report paragraph was pinned.
+
+---
+
 ## E. Remaining work
 
-**State at head `edec85f` (5 files, +460/−0, Draft PR #2456):** contract implemented, wired into CI, and observed running.
+**State at final head `fdf7473` (5 files, +467/−0, Draft PR #2456):** contract implemented, wired into CI, and observed running.
 
 **Confirmed blocker (by design, measured not assumed).** #2456 must not merge before #2450. §D2 proves on the real #2450 head `430e5572` that the post-merge state is: 181 relations / 170 parent / 10 spouse / 158 `explicit-field`, generator exit 0, byte-identical projection, 8/8 contracts green — with the new workflow step in place. Verified again from the other direction: on unmerged `main` (`3f8f9d9d`) the same wired job fails at exactly one step, naming `rahab--jos-2-1|salmon--rut-4-20`.
 
