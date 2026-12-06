@@ -225,7 +225,7 @@ async function generic(page, state, route, vp) {
   rec(vp, route, 'runtime:pageerror', state.pageErrors.length === 0, state.pageErrors.join(' | '), state.pageErrors);
   rec(vp, route, 'runtime:console-error', state.consoleErrors.length === 0, state.consoleErrors.join(' | '), state.consoleErrors);
   rec(vp, route, 'assets:same-origin', state.badAssets.length === 0, state.badAssets.join(' | '));
-  rec(vp, route, 'layout:no-horizontal-overflow', facts.overflow <= 8, `${facts.overflow}px`);
+  rec(vp, route, 'layout:no-horizontal-overflow', facts.overflow <= 1, `${facts.overflow}px`);
   rec(vp, route, 'document:title', facts.title.length >= 4, facts.title);
   rec(vp, route, 'document:h1', Boolean(facts.h1), facts.h1 || 'no visible h1');
 }
