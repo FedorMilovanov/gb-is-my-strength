@@ -315,6 +315,38 @@ Rahab appears once, as spouse only. Amram is the husband, not a son. Jochebed ad
 
 ---
 
+## D6. Guard placement audited, and a silent omission measured
+
+**Is the guard in the right place?** Both invariants run *before* the editorial edge-annotation loop, and that loop does call `addRelation`. So the question is not rhetorical: can an annotation inject a `parent` or `spouse` edge after the check has already passed?
+
+Checked mechanically rather than by reading: every `addRelation({...})` call inside the annotation loop was extracted from the source.
+
+```
+addRelation kinds inside annotation loop: ["legal-parent"]
+can add parent? false | can add spouse? false
+```
+
+Annotations can only add `legal-parent`, which both invariants deliberately exclude, so they cannot invalidate a check that has already run. Placing the guards before the loop is therefore safe — but for a reason that is currently implicit in the annotation loop's branches. If a future annotation kind ever emits `parent` or `spouse`, this reasoning silently breaks. That is a latent fragility, recorded rather than fixed: moving the guards after the loop would close it at the cost of a second traversal, and I would rather not change behaviour on a lane I do not own without the owner's decision.
+
+**A real asymmetry, silently dropped.** The spouse emitter requires curated v1 to assert the marriage in *both* directions and otherwise pushes the pair into `diagnostics.asymmetricSpouses` and omits it. On current `main`:
+
+```json
+"asymmetricSpouses": [
+  { "leftV1Id": "jochebed", "rightV1Id": "amram",  "action": "omitted" },
+  { "leftV1Id": "tamar",    "rightV1Id": "judah",  "action": "omitted" }
+]
+```
+
+`jochebed → amram` is the defect: v1 asserted the marriage from the wife's side only. Once #2450 writes both directions, the asymmetry disappears and the pair becomes a real `spouse` edge — measured: `asymmetricSpouses: 0`, and the spouse set goes 9 → 10 (`amram--jochebed` appears; `rahab--salmon` remains).
+
+**`tamar`/`judah` is a separate, still-open case.** v1 records `tamar.spouse = ["judah"]` with no reciprocal entry, so the published graph omits the marriage entirely, while `judah.children` includes `perez` and `zerah` — the sons v1 explicitly attributes to Tamar (Gen 38:24-30; Ruth 4:12; Mt 1:3). The reader therefore sees Judah's sons without Tamar as their mother or as his wife. #2450 does **not** fix this: `asymmetricSpouses` is 0 there because the asymmetric assertion is gone from v1 by then, not because both sides were written.
+
+I am not fixing it on this lane. It is a v1 data correction belonging to the agent who owns #2450's data scope, and the correct form depends on a judgement I should not make unilaterally: whether Tamar is published as Judah's *wife* (the text calls her his daughter-in-law who bore his sons, and the marriage is levirate-by-claim, not a contracted marriage), or as the *mother* of Perez and Zerah with no spouse edge at all. Both are defensible; the graph currently expresses neither. Recorded as **HYPOTHESIS with a measured consequence**, evidence handed to the data owner, per the rule that a defect in another lane is proven and handed over rather than edited.
+
+What would settle it: an explicit decision on the `spouse` relation for `tamar|judah`, and a `mother` edge `tamar → perez` / `tamar → zerah` so that Mt 1:3 and Ruth 4:12 are expressible. Today neither exists, and nothing fails.
+
+---
+
 ### Final head CI — `a670a76`, fully observed, 0 pending
 
 | Workflow | Result |
