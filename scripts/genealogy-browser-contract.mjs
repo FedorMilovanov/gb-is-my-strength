@@ -679,6 +679,29 @@ async function assertGenealogyThemeLifecycle(page, browserName, viewport) {
 // SVG paths are not rectangular buttons: their bounding-box centre can be
 // empty or at a crossing. Locate an exposed point on the actual stroke and
 // perform an ordinary pointer click. A fully obscured edge fails the contract.
+// React Flow renders edges inside the zoom transform and dispatches onEdgeClick
+// from a real 'click' on the <g>. A browser only emits 'click' when pointerdown
+// and pointerup land within the same element chain, so pressing while the camera
+// is still animating can produce a verified pointerdown that never becomes a
+// click. Wait for the viewport transform to stop changing before measuring.
+async function waitForCameraStable(page, quietMs = 250, timeoutMs = 6000) {
+  const started = Date.now();
+  let previous = null;
+  let stableSince = Date.now();
+  while (Date.now() - started < timeoutMs) {
+    const current = await page.evaluate(() =>
+      document.querySelector('.react-flow__viewport')?.getAttribute('style') ?? '').catch(() => '');
+    if (current !== previous) {
+      previous = current;
+      stableSince = Date.now();
+    } else if (Date.now() - stableSince >= quietMs) {
+      return true;
+    }
+    await page.waitForTimeout(60);
+  }
+  return false;
+}
+
 async function clickVisibleGenealogyEdge(page, edge) {
   await edge.waitFor({ state: 'visible' });
   const edgeTestId = await edge.evaluate(node =>
@@ -734,23 +757,27 @@ async function clickVisibleGenealogyEdge(page, edge) {
       await page.waitForTimeout(120);
       continue;
     }
-    await page.evaluate(() => { window.__gbPress = []; });
     await page.evaluate(() => {
+      window.__gbPress = [];
       if (window.__gbPressCapture) return;
       window.__gbPressCapture = true;
-      document.addEventListener('pointerdown', event => {
-        const node = event.target;
-        window.__gbPress = window.__gbPress || [];
-        window.__gbPress.push({
-          tag: node?.tagName ?? null,
-          testid: node?.closest?.('[data-testid]')?.getAttribute('data-testid') ?? null,
-          x: Math.round(event.clientX), y: Math.round(event.clientY),
-        });
-      }, { capture: true });
+      // Record all three phases: a pointerdown that never becomes a click means
+      // the camera moved between press and release, which is a different defect
+      // from a press that misses the edge entirely.
+      for (const type of ['pointerdown', 'pointerup', 'click']) {
+        document.addEventListener(type, event => {
+          const node = event.target;
+          window.__gbPress.push({
+            type,
+            testid: node?.closest?.('[data-testid]')?.getAttribute('data-testid') ?? null,
+          });
+        }, { capture: true });
+      }
     });
+    await waitForCameraStable(page);
     await page.mouse.click(point.x, point.y);
     const pressed = await page.evaluate(() => window.__gbPress ?? []);
-    if (pressed.some(entry => entry.testid && entry.testid === edgeTestId)) return;
+    if (pressed.some(entry => entry.type === 'click' && entry.testid && entry.testid === edgeTestId)) return;
     lastDiagnostic = { point, viewport: await page.evaluate(() => [innerWidth, innerHeight]),
       pressed: pressed.slice(-3), attempt };
     await page.waitForTimeout(120);
