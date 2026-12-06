@@ -7,7 +7,25 @@ rather than assumed.
 
 ---
 
-## 0. Location and format
+## 0. Where the patches went, and why
+
+The three handoff patches are **no longer stored in the repository**, and the two
+qualification-era FIX patches were removed with them.
+
+Repository policy decides this. `scripts/audit-pro.js` rejects `*.patch` anywhere
+outside `audit/` as "patch files are throw-away helpers", and the matching
+`.gitignore`-level intent is that diffs are transient. Renaming to `.txt` does not
+help either: `git diff --check` flags *any* stored text file whose lines end in
+whitespace, and a unified diff necessarily contains context lines that are a
+single space. The only ways to keep them would be to weaken `check-workflows.js`
+whitespace authority (a SYSTEM change outside this lane) or to corrupt the diffs.
+
+They are not needed to reproduce the work. Each patch is a two-minute edit fully
+described in its report, and the reports below carry the exact assertions, the
+before/after measurements and the commands. Where a patch is still wanted, it can
+be regenerated from the description.
+
+## 0b. Earlier location note
 
 The three handoff patches are stored here as `.patch.txt`, and are applied with
 `git apply` exactly as before. Two repository rules forced this:
