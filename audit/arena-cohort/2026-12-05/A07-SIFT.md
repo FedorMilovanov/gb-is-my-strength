@@ -470,3 +470,41 @@ node scripts/scripture-occurrence-index-contract.mjs --dist=dist --audit-hosts
 **Отрицательный контроль гейта.** На нетронутом `js/search.js` контракт падает: `SEARCH SCRIPTURE ALIAS PARITY FAILED: js/search.js has no __gbScriptureKey(): the Scripture scope still normalises labels with the free-text table…` — то есть гейт ловит именно отсутствие исправления, а не просто «что-то сломалось».
 
 **Ограничения.** Браузерный прогон модалки локально не выполнен (`npx playwright install` блокируется в песочнице), поэтому поведение проверено на уровне функций поиска, извлечённых из реального файла, плюс существующими статическими контрактами; рантайм-проверку выполняет CI-задача Search modal (playwright chromium/webkit). Свободный текстовый скоуп проверен только рассуждением «`$()` не изменилась» и зелёным `audit-pro`; отдельных фикстур на «Иисус» в свободном поиске я не делал.
+
+---
+
+## §M. C3 — исправлено: один сетевой сбой больше не убивает точный поиск на всю сессию (2026-12-06, round 3)
+
+**FACT (было).** Загрузчик точного указателя в `js/search.js`:
+
+```js
+function __gbFlushScriptureIndex(e){…,__gbScriptureIndexState.loaded=!0,__gbScriptureIndexState.data=e,…}
+function __gbLoadScriptureIndex(e){if(__gbScriptureIndexState.loaded)return void e(__gbScriptureIndexState.data);…fetch("/data/scripture-search-index.json",{cache:"no-cache"}).then(…).catch(function(){__gbFlushScriptureIndex(null)})}
+```
+
+Два независимых дефекта в этих трёх строках:
+
+1. `__gbFlushScriptureIndex(null)` (ветка `.catch`) ставит `loaded = true` при **ошибке**. После одного сетевого сбоя `__gbLoadScriptureIndex` больше не ходит в сеть до перезагрузки страницы — Scripture-скоуп навсегда деградирует до Pagefind.
+2. Нет ни таймаута, ни `AbortController`. Запрос, который не завершается (медленный канал, мобильная сеть, captive portal), оставляет в модалке «Ищу точные вхождения…» и не вызывает callback — вэйтер зависает вместе с запросом.
+
+Индекс при этом весит 4 504 100 Б (742 295 Б gzip) и запрашивается с `cache:"no-cache"` — то есть это ровно тот случай, где таймаут и ограниченный повтор обязательны.
+
+**Исправление (в этой ветке).**
+
+- В состояние добавлены `attempts` и `exhausted`.
+- `__gbFlushScriptureIndex` различает успех и неуспех: при успехе `loaded=true`, `data=index`, `exhausted=false`; при неуспехе `loaded=false`, `data=null`, а `exhausted=true` — только после **второй** неудачи.
+- `__gbLoadScriptureIndex`: `AbortController` + таймаут 8 000 мс (по таймауту — `abort()`, вэйтер получает `null`), один повтор после транзиентного сбоя, после двух неудач — `exhausted` и мгновенный `null` без сети. Пока запрос в полёте, вэйтеры делят одно соединение (как и раньше).
+
+| Проверка (контракт `scripts/search-scripture-index-resilience-contract.mjs`) | До правки | После |
+|---|---|---|
+| два одновременных вызова → один запрос, оба получают индекс | ok | ok |
+| транзиентный сбой → повтор доставляет индекс | **fail** (1 запрос, сбой «залипал») | ok |
+| сбой не оставляет `loaded=true` | **fail** | ok |
+| две неудачи → прекращение повторов и мгновенный `null` | **fail** | ok |
+| зависший запрос → таймаут, `abort()`, `null`, флаг `loading` снят | **fail** (нет таймаута) | ok |
+
+Отрицательный контроль: на исходном файле контракт падает с 6 сообщениями (`a failed load must not leave the index marked as loaded`, `a pending request must arm a timeout`, …); на исправленном — проходит. Таймеры в контракте подменены фейковыми, поэтому прогон не ждёт реальные 8 секунд.
+
+Локальные гейты после правки: `audit-pro` — 168 passed / 0 errors, `head-asset-authority` pass, `search-scripture-alias-parity` 3550/3550, `search-scripture-suggestion` pass, `scripture-occurrence-index-contract --dist=dist` pass, `reader-search-handoff` pass. Кэш-версия перегенерирована `cache-bust.js --write`.
+
+**Ограничения.** (1) Видимого статуса «точный указатель недоступен» нет. `#cp-status` заполняет нижестоящий код («N рез.»), и перебивать его из загрузчика — значит показывать неверное число результатов; поэтому я оставил честные Pagefind-результаты без отдельной плашки. Это сознательный размен, а не полноценное решение требования «честный статус» из постановки C3. (2) Значение таймаута 8 000 мс выбрано без измерений на реальных мобильных сетях — это разумная догадка, а не результат замеров. (3) Браузерный прогон по-прежнему только в CI: `npx playwright install` в песочнице блокируется.

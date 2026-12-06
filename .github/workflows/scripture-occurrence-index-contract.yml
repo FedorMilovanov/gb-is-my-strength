@@ -19,6 +19,7 @@ on:
       - "scripts/build-scripture-occurrence-index.mjs"
       - "scripts/scripture-occurrence-index-contract.mjs"
       - "scripts/search-scripture-alias-parity-contract.mjs"
+      - "scripts/search-scripture-index-resilience-contract.mjs"
       - "js/search.js"
       - ".github/workflows/scripture-occurrence-index-contract.yml"
   push:
@@ -38,6 +39,7 @@ on:
       - "scripts/build-scripture-occurrence-index.mjs"
       - "scripts/scripture-occurrence-index-contract.mjs"
       - "scripts/search-scripture-alias-parity-contract.mjs"
+      - "scripts/search-scripture-index-resilience-contract.mjs"
       - "js/search.js"
       - ".github/workflows/scripture-occurrence-index-contract.yml"
   workflow_dispatch:
@@ -76,6 +78,10 @@ jobs:
         run: |
           node --check scripts/search-scripture-alias-parity-contract.mjs
           node scripts/search-scripture-alias-parity-contract.mjs
+      - name: Validate Scripture index loader resilience
+        run: |
+          node --check scripts/search-scripture-index-resilience-contract.mjs
+          node scripts/search-scripture-index-resilience-contract.mjs
       - name: Build production-like publication witness
         run: npm run strangler:build:production-like
       - name: Validate route text and anchors in dist

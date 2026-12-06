@@ -61,6 +61,10 @@ node scripts/scripture-occurrence-index-contract.mjs --dist=dist --enforce-hosts
 **Рекомендация.** (c) — самый узкий правдивый вариант; требует флага в данных индекса (см. C5, один и тот же владелец файла).
 **Приёмка.** Тест назначения: абзац со ссылкой в вьюпорте, фокус, событие `gb:search-source-focused`; для `manifest-metadata` без текста — `gb:search-source-fallback` без выдуманного фрагмента. Обновить `scripts/reader-search-handoff-unit-contract.mjs:327` и `:332` (сейчас они фиксируют текущее поведение).
 
+## C3 — ИСПРАВЛЕН в этой ветке (round 3)
+
+Таймаут 8 000 мс + `AbortController` + один повтор + сброс `loaded` при неудаче + `exhausted` после второй неудачи. Гейт: `scripts/search-scripture-index-resilience-contract.mjs` (фейковые таймеры, четыре сценария, падает на исходном файле). Детали и ограничения (в частности, отсутствие видимого статуса) — §M отчёта. Ниже — исходная постановка для истории.
+
 ## C3 — Восстановление загрузки индекса после transient fetch failure
 
 **Владелец файла:** PR #2438 (`js/search.js`).
