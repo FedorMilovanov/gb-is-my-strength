@@ -7,18 +7,30 @@ interface Props {
 }
 const { badge, ariaLabel = 'Шапка сайта' } = Astro.props;
 const hardTextsLabel = SECTION_META['hard-texts'].label;
+const currentPath = Astro.url.pathname;
+const navLinks = [
+  { href: '/articles/', label: 'Все статьи' },
+  { href: '/app/', label: 'Приложение' },
+  { href: '/biografii/', label: 'Биографии' },
+  { href: '/hard-texts/', label: hardTextsLabel },
+  { href: '/karty/', label: 'Карты' },
+  { href: '/about/', label: 'О проекте' },
+] as const;
+const drawerLinks = [
+  ...navLinks,
+  { href: '/izbrannoe/', label: 'Избранное' },
+] as const;
 ---
 <header class="astro-header h-navbar" aria-label={ariaLabel}>
   <a class="astro-header__brand h-brand" href="/">{SITE.name}</a>
   {badge && <span class="astro-header__badge">{badge}</span>}
   <nav class="astro-header__nav" aria-label="Основная навигация">
     <ul class="h-nav-links">
-      <li><a href="/articles/">Все статьи</a></li>
-      <li><a href="/app/">Приложение</a></li>
-      <li><a href="/biografii/">Биографии</a></li>
-      <li><a href="/hard-texts/">{hardTextsLabel}</a></li>
-      <li><a href="/karty/">Карты</a></li>
-      <li><a href="/about/">О проекте</a></li>
+      {navLinks.map((link) => (
+        <li>
+          <a href={link.href} aria-current={currentPath === link.href ? 'page' : undefined}>{link.label}</a>
+        </li>
+      ))}
     </ul>
   </nav>
   <div class="astro-header__controls mobile-controls" data-gb-search-host="native" aria-label="Быстрые действия">
@@ -35,8 +47,65 @@ const hardTextsLabel = SECTION_META['hard-texts'].label;
       <svg class="icon-moon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"></path></svg>
       <svg class="icon-sun" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="4.5"></circle><path d="M12 2v2.5M12 19.5V22M4.9 4.9l1.8 1.8M17.3 17.3l1.8 1.8M2 12h2.5M19.5 12H22M4.9 19.1l1.8-1.8M17.3 6.7l1.8-1.8"></path></svg>
     </button>
+    <button
+      id="astroNavToggle"
+      class="astro-header__menu-btn"
+      type="button"
+      aria-label="Открыть меню разделов"
+      aria-expanded="false"
+      aria-controls="astroNavDrawer"
+      title="Меню разделов"
+      data-menu-toggle
+    >
+      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false">
+        <path d="M4 7h16"></path>
+        <path d="M4 12h16"></path>
+        <path d="M4 17h16"></path>
+      </svg>
+    </button>
   </div>
 </header>
+
+<div id="astroNavBackdrop" class="astro-nav-backdrop" aria-hidden="true" hidden></div>
+<div
+  id="astroNavDrawer"
+  class="astro-nav-drawer"
+  role="dialog"
+  aria-modal="true"
+  aria-labelledby="astroNavDrawerTitle"
+  aria-hidden="true"
+  inert
+  hidden
+>
+  <div class="astro-nav-drawer__head">
+    <span id="astroNavDrawerTitle" class="astro-nav-drawer__title">Разделы сайта</span>
+    <button
+      id="astroNavClose"
+      class="astro-nav-drawer__close"
+      type="button"
+      aria-label="Закрыть меню"
+    >
+      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false">
+        <path d="M18 6 6 18"></path>
+        <path d="m6 6 12 12"></path>
+      </svg>
+    </button>
+  </div>
+  <nav class="astro-nav-drawer__nav" aria-label="Разделы сайта">
+    <ul class="astro-nav-drawer__list">
+      {drawerLinks.map((link) => (
+        <li>
+          <a href={link.href} aria-current={currentPath === link.href ? 'page' : undefined}>
+            <span>{link.label}</span>
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false">
+              <path d="m9 18 6-6-6-6"></path>
+            </svg>
+          </a>
+        </li>
+      ))}
+    </ul>
+  </nav>
+</div>
 
 <script is:inline>
   // BaseLayout keeps search.js lazy. Its generic first-interaction loader does
@@ -51,6 +120,113 @@ const hardTextsLabel = SECTION_META['hard-texts'].label;
     event.preventDefault();
     window.dispatchEvent(new CustomEvent('gb:openSearch'));
   }, { once: true });
+
+  (() => {
+    const toggle = document.getElementById('astroNavToggle');
+    const drawer = document.getElementById('astroNavDrawer');
+    const backdrop = document.getElementById('astroNavBackdrop');
+    const closeBtn = document.getElementById('astroNavClose');
+    if (!toggle || !drawer || !backdrop || !closeBtn) return;
+    if (toggle.dataset.astroNavBound === '1') return;
+    toggle.dataset.astroNavBound = '1';
+
+    let returnFocusTo = null;
+    const focusableSelector = 'a[href], button:not([disabled]), [tabindex]:not([tabindex="-1"])';
+    const desktopMedia = window.matchMedia('(min-width: 901px)');
+
+    function isOpen() {
+      return !drawer.hidden && drawer.getAttribute('aria-hidden') === 'false';
+    }
+
+    function openDrawer() {
+      if (isOpen()) return;
+      returnFocusTo = document.activeElement instanceof HTMLElement ? document.activeElement : toggle;
+      backdrop.hidden = false;
+      backdrop.setAttribute('aria-hidden', 'false');
+      backdrop.classList.add('is-open');
+      drawer.hidden = false;
+      drawer.inert = false;
+      drawer.setAttribute('aria-hidden', 'false');
+      drawer.classList.add('is-open');
+      toggle.setAttribute('aria-expanded', 'true');
+      toggle.setAttribute('aria-label', 'Закрыть меню разделов');
+      requestAnimationFrame(() => {
+        const firstLink = drawer.querySelector('.astro-nav-drawer__list a[href]');
+        const target = firstLink instanceof HTMLElement ? firstLink : closeBtn;
+        target.focus({ preventScroll: true });
+      });
+    }
+
+    function closeDrawer(restoreFocus = true) {
+      if (!isOpen() && drawer.hidden) return;
+      drawer.classList.remove('is-open');
+      drawer.hidden = true;
+      drawer.inert = true;
+      drawer.setAttribute('aria-hidden', 'true');
+      backdrop.classList.remove('is-open');
+      backdrop.hidden = true;
+      backdrop.setAttribute('aria-hidden', 'true');
+      toggle.setAttribute('aria-expanded', 'false');
+      toggle.setAttribute('aria-label', 'Открыть меню разделов');
+      if (restoreFocus) {
+        const target = returnFocusTo && returnFocusTo.isConnected && returnFocusTo.getClientRects().length
+          ? returnFocusTo
+          : toggle;
+        if (target instanceof HTMLElement && target.getClientRects().length) {
+          target.focus({ preventScroll: true });
+        }
+      }
+      returnFocusTo = null;
+    }
+
+    toggle.addEventListener('click', () => {
+      if (isOpen()) closeDrawer(true);
+      else openDrawer();
+    });
+
+    closeBtn.addEventListener('click', () => closeDrawer(true));
+    backdrop.addEventListener('click', () => closeDrawer(true));
+
+    drawer.addEventListener('click', (event) => {
+      const target = event.target;
+      if (target instanceof Element && target.closest('a[href]')) {
+        closeDrawer(false);
+      }
+    });
+
+    drawer.addEventListener('keydown', (event) => {
+      if (event.key !== 'Tab' || !isOpen()) return;
+      const items = [...drawer.querySelectorAll(focusableSelector)].filter((el) => {
+        if (!(el instanceof HTMLElement)) return false;
+        const style = getComputedStyle(el);
+        return style.display !== 'none' && style.visibility !== 'hidden' && el.getClientRects().length > 0;
+      });
+      if (!items.length) return;
+      const first = items[0];
+      const last = items[items.length - 1];
+      if (event.shiftKey && document.activeElement === first) {
+        event.preventDefault();
+        last.focus();
+      } else if (!event.shiftKey && document.activeElement === last) {
+        event.preventDefault();
+        first.focus();
+      }
+    });
+
+    document.addEventListener('keydown', (event) => {
+      if (event.key === 'Escape' && isOpen()) {
+        event.preventDefault();
+        closeDrawer(true);
+      }
+    });
+
+    const onDesktopChange = (event) => {
+      if (event.matches && isOpen()) closeDrawer(false);
+    };
+    if (typeof desktopMedia.addEventListener === 'function') {
+      desktopMedia.addEventListener('change', onDesktopChange);
+    }
+  })();
 </script>
 
 <style>
@@ -66,7 +242,13 @@ const hardTextsLabel = SECTION_META['hard-texts'].label;
       padding: 0;
       list-style: none;
     }
-    .astro-header__nav a { text-decoration: none; }
+    .astro-header__nav a {
+      color: var(--astro-color-text, #e8e3d5);
+      text-decoration: none;
+    }
+    :global(body.page-izbrannoe) .astro-header__nav a {
+      color: var(--h-ink, #1a1714);
+    }
     .astro-header__nav a:hover,
     .astro-header__nav a:focus-visible { text-decoration: underline; text-underline-offset: .2em; }
     .astro-header__brand {
@@ -77,6 +259,28 @@ const hardTextsLabel = SECTION_META['hard-texts'].label;
     }
     .gb-nav-action-icon { display:inline-flex; align-items:center; justify-content:center; width:38px; height:38px; color: var(--color-text-muted, #6b7280); border:1px solid var(--color-border, rgba(0,0,0,.10)); border-radius:10px; background: var(--color-surface, #fffdf8); text-decoration:none; transition: color .15s, border-color .15s; }
     .gb-nav-action-icon:hover { color: var(--color-accent, #8a5a2b); border-color: var(--color-accent, #8a5a2b); }
+
+    .astro-header__menu-btn {
+      display: none;
+      align-items: center;
+      justify-content: center;
+      width: 44px;
+      min-width: 44px;
+      height: 44px;
+      min-height: 44px;
+      flex: 0 0 44px;
+      margin: 0;
+      padding: 0;
+      border: 0;
+      border-radius: 10px;
+      background: transparent;
+      color: var(--color-text, var(--h-ink, #e8e3d5));
+      cursor: pointer;
+      touch-action: manipulation;
+    }
+    .astro-header__menu-btn:hover {
+      color: var(--color-accent, var(--h-accent, #d4a574));
+    }
 
     /* The Astro header owns this control cluster. Legacy .theme-toggle geometry
        is page-level/absolute and must not pull the nested button out of flex. */
@@ -97,7 +301,8 @@ const hardTextsLabel = SECTION_META['hard-texts'].label;
        positioning context restores the intended stacking; `inset:auto` still
        cancels the legacy absolute offsets the button itself carries. */
     .astro-header__controls.mobile-controls .gb-nav-search-icon,
-    .astro-header__controls.mobile-controls .theme-toggle {
+    .astro-header__controls.mobile-controls .theme-toggle,
+    .astro-header__controls.mobile-controls .astro-header__menu-btn {
       position: relative !important;
       inset: auto !important;
       top: auto !important;
@@ -113,7 +318,8 @@ const hardTextsLabel = SECTION_META['hard-texts'].label;
     }
     .astro-header__controls.mobile-controls .gb-nav-search-icon:focus-visible,
     .astro-header__controls.mobile-controls .theme-toggle:focus-visible,
-    .astro-header__controls.mobile-controls .gb-nav-action-icon:focus-visible {
+    .astro-header__controls.mobile-controls .gb-nav-action-icon:focus-visible,
+    .astro-header__controls.mobile-controls .astro-header__menu-btn:focus-visible {
       outline: 2px solid var(--color-accent, #8a5a2b) !important;
       outline-offset: 2px !important;
       border-radius: 10px !important;
@@ -125,41 +331,204 @@ const hardTextsLabel = SECTION_META['hard-texts'].label;
        keep the legacy motion for the properties that carry it visually. */
     .astro-header__controls.mobile-controls .gb-nav-search-icon,
     .astro-header__controls.mobile-controls .theme-toggle,
-    .astro-header__controls.mobile-controls .gb-nav-action-icon {
+    .astro-header__controls.mobile-controls .gb-nav-action-icon,
+    .astro-header__controls.mobile-controls .astro-header__menu-btn {
       transition: opacity .18s ease, transform .18s ease, color .18s ease !important;
+    }
+
+    .astro-nav-backdrop[hidden],
+    .astro-nav-drawer[hidden] {
+      display: none !important;
+    }
+    .astro-nav-backdrop {
+      position: fixed;
+      inset: 0;
+      z-index: var(--z-overlay-high, 3000);
+      background: rgba(10, 12, 16, .48);
+    }
+    .astro-nav-drawer {
+      --drawer-bg: var(--color-surface, var(--h-surface, #ffffff));
+      --drawer-ink: var(--color-text, var(--h-ink, #1a1714));
+      --drawer-muted: var(--color-text-muted, var(--h-muted, #57534e));
+      --drawer-accent: var(--color-accent, var(--h-accent, #7c2d2d));
+      --drawer-border: var(--color-border, var(--h-border, #e5e2dc));
+      --drawer-active-bg: var(--color-accent-soft, #f6ece8);
+      position: fixed;
+      inset-block-start: calc(10px + env(safe-area-inset-top, 0px));
+      inset-inline: 10px;
+      margin-inline: auto;
+      width: min(420px, calc(100vw - 20px));
+      max-height: calc(100dvh - 20px - env(safe-area-inset-top, 0px) - env(safe-area-inset-bottom, 0px));
+      overflow-y: auto;
+      z-index: calc(var(--z-overlay-high, 3000) + 1);
+      padding: 12px 14px 16px;
+      border-radius: 16px;
+      border: 1px solid var(--drawer-border);
+      background: var(--drawer-bg);
+      color: var(--drawer-ink);
+      box-shadow: 0 20px 52px rgba(0, 0, 0, .28);
+      box-sizing: border-box;
+    }
+    :global(html.dark) .astro-nav-drawer {
+      --drawer-bg: #161a21;
+      --drawer-ink: #e8e3d5;
+      --drawer-muted: #b0b6c0;
+      --drawer-accent: #f0c48d;
+      --drawer-border: rgba(212, 165, 116, .26);
+      --drawer-active-bg: #232934;
+    }
+    .astro-nav-drawer__head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 0 4px 10px;
+      margin-bottom: 8px;
+      border-bottom: 1px solid var(--drawer-border);
+    }
+    .astro-nav-drawer__title {
+      font-family: var(--astro-font-sans, 'Source Sans 3', system-ui, sans-serif);
+      font-size: 11px;
+      font-weight: 800;
+      letter-spacing: .12em;
+      text-transform: uppercase;
+      color: var(--drawer-muted);
+    }
+    .astro-nav-drawer__close {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: 44px;
+      height: 44px;
+      min-width: 44px;
+      min-height: 44px;
+      padding: 0;
+      border: 1px solid var(--drawer-border);
+      border-radius: 10px;
+      background: transparent;
+      color: var(--drawer-ink);
+      cursor: pointer;
+    }
+    .astro-nav-drawer__close:hover {
+      color: var(--drawer-accent);
+      border-color: var(--drawer-accent);
+    }
+    .astro-nav-drawer__close:focus-visible,
+    .astro-nav-drawer__list a:focus-visible {
+      outline: 2px solid var(--drawer-accent);
+      outline-offset: 2px;
+    }
+    .astro-nav-drawer__list {
+      list-style: none;
+      margin: 0;
+      padding: 0;
+      display: grid;
+      gap: 4px;
+    }
+    .astro-nav-drawer__list a {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      min-height: 44px;
+      padding: 10px 12px;
+      border-radius: 10px;
+      color: var(--drawer-ink);
+      font-family: var(--astro-font-serif, Lora, Georgia, serif);
+      font-size: 15px;
+      font-weight: 600;
+      line-height: 1.3;
+      text-decoration: none;
+      transition: background .15s ease, color .15s ease;
+    }
+    .astro-nav-drawer__list a:hover {
+      background: var(--drawer-active-bg);
+      color: var(--drawer-accent);
+    }
+    .astro-nav-drawer__list a[aria-current="page"] {
+      background: var(--drawer-active-bg);
+      color: var(--drawer-accent);
+    }
+    .astro-nav-drawer__list svg {
+      flex: 0 0 auto;
+      opacity: .72;
     }
 
     @media (max-width: 900px) {
       .astro-header {
-        flex-wrap: wrap;
+        flex-wrap: nowrap;
         gap: .5rem;
         padding-block: .6rem;
       }
       .astro-header__nav {
         display: none !important;
       }
+      .astro-header__brand {
+        flex: 1 1 0%;
+      }
       .astro-header__controls.mobile-controls {
         margin-left: auto;
+      }
+      .astro-header__controls.mobile-controls .astro-header__menu-btn {
+        display: inline-flex;
+      }
+    }
+    @media (max-width: 460px) {
+      .astro-header__controls.mobile-controls .gb-nav-action-icon {
+        display: none;
       }
     }
     /* Mobile article chrome owns the top surface while its alternate reader
        bar is active. The lightweight `.mcp-top` stays in the DOM while
        translated offscreen, so only suppress the shared header after that bar
-       is actually shown; otherwise the global search has no visible owner. */
+       is actually shown; otherwise the global search has no visible owner.
+       Also suppress the header menu when a page mounts its own canonical
+       site-sections menu (#hMobileMenuBtn) or series mobile header. */
     @media (max-width: 1199px) {
       body:has(.hmtop) .astro-header,
-      body:has(.mobile-top-bar) .astro-header {
+      body:has(.mobile-top-bar) .astro-header,
+      body:has(.hmtop) .astro-nav-backdrop,
+      body:has(.hmtop) .astro-nav-drawer,
+      body:has(.mobile-top-bar) .astro-nav-backdrop,
+      body:has(.mobile-top-bar) .astro-nav-drawer {
         display: none !important;
       }
+    }
+    @media (max-width: 84.999em) {
+      body:has(.gbs2-mobile-head) .astro-header,
+      body:has(.gbs2-mobile-head) .astro-nav-backdrop,
+      body:has(.gbs2-mobile-head) .astro-nav-drawer {
+        display: none !important;
+      }
+    }
+    body:has(#hMobileMenuBtn) .astro-header__menu-btn,
+    body:has(#hMobileMenuBtn) .astro-nav-backdrop,
+    body:has(#hMobileMenuBtn) .astro-nav-drawer {
+      display: none !important;
     }
     /* Match MobileChromePage's own breakpoint: at wider widths its `.mcp-top`
        is display:none even though its scroll state can still become is-shown. */
     @media (max-width: 63.99em) {
-      body:has(.mobile-chrome.is-shown .mcp-top) .astro-header {
+      body:has(.mobile-chrome.is-shown .mcp-top) .astro-header,
+      body:has(.mobile-chrome.is-shown .mcp-top) .astro-nav-backdrop,
+      body:has(.mobile-chrome.is-shown .mcp-top) .astro-nav-drawer {
         display: none !important;
       }
     }
     @media (pointer: coarse) {
       .gb-nav-action-icon { width:44px; min-width:44px; height:44px; min-height:44px; }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      .astro-nav-drawer__list a,
+      .astro-header__controls.mobile-controls .astro-header__menu-btn {
+        transition: none !important;
+      }
+    }
+    @media print {
+      .astro-header__menu-btn,
+      .astro-nav-backdrop,
+      .astro-nav-drawer {
+        display: none !important;
+      }
     }
 </style>

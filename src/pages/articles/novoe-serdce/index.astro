@@ -2,8 +2,8 @@
 import NovoeSerdcePageHead from '@/components/article-pilots/novoe-serdce/NovoeSerdcePageHead.astro';
 import NovoeSerdceBody from '@/components/article-pilots/novoe-serdce/NovoeSerdceBody.astro';
 import HeartSeriesSocialMeta from '@/components/article-pilots/_shared/heart/HeartSeriesSocialMeta.astro';
-import { heartProgress } from '@/components/article-pilots/_shared/heartSeriesData';
-const hp = heartProgress('novoe');
+import { HARD_TEXTS_SERIES } from '@/components/article-pilots/_shared/series/hardTextsSeriesConfig';
+const p = HARD_TEXTS_SERIES.pages['novoe'];
 ---
 <!DOCTYPE html>
 <html lang="ru">
@@ -11,7 +11,7 @@ const hp = heartProgress('novoe');
     <NovoeSerdcePageHead />
     <HeartSeriesSocialMeta />
   </head>
-  <body class="gbs-world" data-gbs2-series="hard-texts" data-gbs2-done-min={hp.doneMin} data-gbs2-part-min={hp.partMin} data-gbs2-total-min={hp.totalMin}>
+  <body class="gbs-world" data-gbs2-series="hard-texts" data-gbs2-done-min={p.readingProgressDoneMin} data-gbs2-part-min={p.readingProgressPartMin} data-gbs2-total-min={p.readingProgressTotalMin}>
     <NovoeSerdceBody />
   </body>
 </html>

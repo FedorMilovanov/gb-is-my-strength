@@ -322,6 +322,111 @@ async function runBridgeCase(browser, origin, checks) {
   await context.close();
 }
 
+// Paper-specific policy: explicit local opt-in is independent of speech/search,
+ // but cannot resurrect hidden content or a paper-excluded ancestor.
+async function runPrintPolicyCase(browser, origin, checks) {
+  const cases = [
+    { id: 'teen', route: '/articles/podrostok-za-kadrom-dvoynaya-zhizn/', selector: '.teen-correction-boundary', kind: 'include', warning: 'Это не линия экстренной помощи и не служба защиты.' },
+    { id: 'teen-bibliography', route: '/articles/podrostok-za-kadrom-dvoynaya-zhizn/', selector: '.sources-block', kind: 'include', warning: 'Источники и сверка' },
+    { id: 'apostasy', route: '/articles/otstuplenie-chto-govorit-bibliya/', selector: '.apostasy-correction-boundary', kind: 'include', warning: 'Это не линия экстренной помощи и не пастырская консультация.' },
+    { id: 'quiz', route: '/articles/diotrefy-nashego-vremeni/', selector: '#quiz.quiz-wrapper', kind: 'exclude' },
+    { id: 'heart', route: '/articles/kak-hranit-serdce/', selector: 'figure.gbs2-hero.gbs2-noimg', kind: 'caption' },
+    { id: 'heart-image', route: '/articles/krajne-li-isporcheno-serdce/', selector: 'figure.gbs2-hero:not(.gbs2-noimg)', kind: 'image-caption' },
+    { id: 'hard-text-image', route: '/hard-texts/angely-pod-mrakom-iuda-6-7-2-petra-2/', selector: 'figure.gbs2-hero:not(.gbs2-noimg)', kind: 'image-caption' },
+    { id: 'gill-atlas', route: '/articles/dzhon-gill-chast-1-chelovek/', selector: '.gill-atlas', kind: 'atlas', warning: 'Порядок чтения, а не хронология событий.' },
+    { id: 'g3-matrix-status', route: '/journal/dossiers/g3/history/', selector: '.gm-status', kind: 'status' },
+  ];
+  for (const item of cases) {
+    const context = await browser.newContext({ viewport: { width: 794, height: 1123 } });
+    try {
+      const page = await context.newPage();
+      await page.goto(origin + item.route, { waitUntil: 'domcontentloaded' });
+      await page.waitForFunction(() => !!window.GBReaderProjection);
+      if (item.kind === 'status') {
+        await page.waitForFunction(selector => {
+          const el = document.querySelector(selector);
+          return el && !el.hidden && Boolean(el.textContent.trim());
+        }, item.selector);
+      }
+      await page.evaluate(async () => { await document.fonts.ready; });
+      await page.emulateMedia({ media: 'print' });
+      const state = await page.evaluate(({ selector, warning }) => {
+        const api = window.GBReaderProjection;
+        const el = document.querySelector(selector);
+        if (!el) return { present: false };
+        const nodes = api.getPrintNodes().filter(node => node === el || el.contains(node));
+        const visible = node => node.getClientRects().length > 0 && getComputedStyle(node).visibility !== 'hidden';
+        const caption = el.querySelector('figcaption');
+        const image = el.querySelector('img');
+        const imageRect = image?.getBoundingClientRect();
+        const captionRect = caption?.getBoundingClientRect();
+        return { present: true, policy: el.getAttribute('data-print-policy'),
+          visible: visible(el), height: el.getBoundingClientRect().height,
+          count: nodes.length, allVisible: nodes.every(visible),
+          speech: api.getTtsSegments().some(segment => el.contains(segment.element)),
+          speakable: api.getSpeakableNodes().some(node => el.contains(node)),
+          warningPresent: Boolean(warning && el.textContent.replace(/\s+/g, ' ').includes(warning)),
+          searchContainsWarning: Boolean(warning && api.getSearchText().includes(warning)),
+          atlasMembers: [...el.querySelectorAll('.atlas-title,.atlas-intro,.atlas-list .atlas-row,.atlas-foot p')].map(node => ({ projected: nodes.includes(node), visible: visible(node) })),
+           captionVisible: caption ? visible(caption) : false,
+          captionProjected: caption ? nodes.includes(caption) : false,
+          captionPosition: caption ? getComputedStyle(caption).position : null,
+          imageVisible: image ? visible(image) : false,
+          captionBelowImage: Boolean(imageRect && captionRect && captionRect.top >= imageRect.bottom - 1) };
+      }, item);
+      const pass = item.kind === 'include'
+        ? state.present && state.policy === 'include' && state.warningPresent && state.visible && state.count > 0 && state.allVisible && !state.speech && !state.speakable && !state.searchContainsWarning
+        : item.kind === 'atlas'
+          ? state.present && state.policy === 'include' && state.warningPresent && state.visible && state.atlasMembers.length === 9 && state.atlasMembers.every(node => node.projected && node.visible) && !state.speech && !state.speakable && !state.searchContainsWarning
+        : item.kind === 'exclude'
+          ? state.present && !state.visible && state.count === 0
+          : item.kind === 'status'
+            ? state.present && state.policy === 'exclude' && !state.visible && state.count === 0
+            : item.kind === 'image-caption'
+              ? state.present && state.imageVisible && state.captionVisible && state.captionProjected && state.captionPosition === 'static' && state.captionBelowImage
+              : state.present && state.visible && state.height < 80 && state.captionVisible && state.captionProjected;
+      record(checks, 'paper-policy-' + item.id, 'print-search', 'authored paper policy matches rendered route', pass, state);
+
+      if (item.id === 'teen') {
+        const fixtures = await page.evaluate(() => {
+          const api = window.GBReaderProjection;
+          const root = api.getRoot();
+          const holder = document.createElement('section');
+          holder.innerHTML = `<section data-reader-exclude data-print-policy="include">
+            <p id="paper-yes">PRINT_ONLY_MARKER</p>
+            <p id="paper-nested" data-reader-exclude>NESTED_READER_EXCLUSION</p>
+            <section data-print-policy="exclude"><p id="paper-hard" data-reader-exclude data-print-policy="include">HARD_EXCLUSION</p></section>
+            <section hidden><p id="paper-hidden" data-reader-exclude data-print-policy="include">HIDDEN_EXCLUSION</p></section>
+            <section aria-hidden="true"><p id="paper-aria" data-reader-exclude data-print-policy="include">ARIA_EXCLUSION</p></section>
+            <nav><p id="paper-nav" data-reader-exclude data-print-policy="include">NAV_EXCLUSION</p></nav>
+          </section><p id="paper-root-default" data-reader-exclude>ROOT_DEFAULT_EXCLUSION</p>
+          <section data-reader-exclude><p id="paper-soft-ancestor" data-reader-exclude data-print-policy="include">ANCESTOR_EXCLUSION</p></section>
+          <div class="quiz-wrapper"><p id="paper-quiz" data-reader-exclude data-print-policy="include">QUIZ_EXCLUSION</p></div>
+           <section data-pagefind-ignore data-print-policy="include">
+             <nav data-print-policy="include"><p id="paper-editorial-nav">EDITORIAL_NAV_MARKER</p></nav>
+             <footer data-print-policy="include"><p id="paper-editorial-footer">EDITORIAL_FOOTER_MARKER</p></footer>
+             <nav><p id="paper-child-nav" data-print-policy="include">CHILD_CANNOT_ADMIT_NAV</p></nav>
+             <footer><p id="paper-child-footer" data-print-policy="include">CHILD_CANNOT_ADMIT_FOOTER</p></footer>
+             <aside data-print-policy="include"><p id="paper-hard-aside">HARD_ASIDE_EXCLUSION</p></aside>
+             <nav data-print-policy="include" hidden><p id="paper-hidden-nav">HIDDEN_NAV_EXCLUSION</p></nav>
+           </section>
+          <p id="paper-normal">NORMAL_PAPER_MARKER</p>`;
+          root.append(holder);
+          api.refresh();
+          const result = { print: api.getPrintNodes().filter(node => holder.contains(node)).map(node => node.id),
+            speech: api.getTtsSegments().some(segment => /PRINT_ONLY_MARKER|EDITORIAL_NAV_MARKER|EDITORIAL_FOOTER_MARKER/.test(segment.text)),
+            search: /PRINT_ONLY_MARKER|EDITORIAL_NAV_MARKER|EDITORIAL_FOOTER_MARKER/.test(api.getSearchText()) };
+          holder.remove();
+          api.refresh();
+          return result;
+        });
+        record(checks, 'paper-policy-precedence', 'print-search', 'local print include wins only its own soft exclusion; hard and nested exclusions win',
+          JSON.stringify(fixtures.print) === JSON.stringify(['paper-yes', 'paper-editorial-nav', 'paper-editorial-footer', 'paper-normal']) && !fixtures.speech && !fixtures.search, fixtures);
+      }
+    } finally { await context.close(); }
+  }
+}
+
 const { server, origin } = await startServer();
 const browser = await chromium.launch({ headless: true });
 const checks = [];
@@ -330,6 +435,7 @@ try {
     for (const viewport of VIEWPORTS) await runRouteCase(browser, origin, route, viewport, checks);
   }
   await runBridgeCase(browser, origin, checks);
+  await runPrintPolicyCase(browser, origin, checks);
 } finally {
   await browser.close();
   await new Promise((resolve) => server.close(resolve));
