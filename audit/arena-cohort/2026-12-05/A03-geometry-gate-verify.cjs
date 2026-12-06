@@ -166,6 +166,26 @@ async function main() {
               label: g && g.querySelector('text') && g.querySelector('text').textContent
             };
           }, CORRIDOR);
+          // Browser paint witness for all three canonical corridors (independent of the analytic area).
+          row.paint = await page.evaluate(() => {
+            const out = [];
+            for (const g of document.querySelectorAll('[data-uncertainty-corridor]')) {
+              const p = g.querySelector('path');
+              if (!p) { out.push({ id: g.getAttribute('data-uncertainty-corridor'), hits: null }); continue; }
+              const b = p.getBBox();
+              let hits = 0;
+              const grid = 32;
+              for (let iy = 0; iy < grid; iy++) {
+                for (let ix = 0; ix < grid; ix++) {
+                  const x = b.x + (ix + 0.5) * b.width / grid;
+                  const y = b.y + (iy + 0.5) * b.height / grid;
+                  if (p.isPointInFill(new DOMPoint(x, y))) hits++;
+                }
+              }
+              out.push({ id: g.getAttribute('data-uncertainty-corridor'), bbox: { width: b.width, height: b.height }, length: p.getTotalLength(), hits, samples: grid * grid });
+            }
+            return out;
+          });
           await page.close();
           row.artifacts = artifacts(OUTDIR);
           row.svgOk = !!(row.svg && row.svg.path === actualPath && row.svg.length > 0 && row.svg.bbox && row.svg.bbox.width > 0 && row.svg.bbox.height > 0 && row.svg.label);

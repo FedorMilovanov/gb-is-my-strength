@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-06T01:21:30.937Z",
+  "generatedAt": "2026-12-06T01:34:22.368Z",
   "original": "/tmp/a03-fixsnap",
   "patched": "/tmp/a03-patched",
   "node": "v22.23.4",
@@ -133,7 +133,7 @@
         "ishod-hires.png": true
       },
       "stderr": "",
-      "stdout": "[export] ishod: ishod.svg (100КБ), preview.png (1569КБ), hires.png (18.4МБ)\n\n✅ EXPORT: 1 карт(ы) экспортированы в images/atlas-export/",
+      "stdout": "[export] ishod: ishod.svg (100КБ), preview.png (1568КБ), hires.png (18.4МБ)\n\n✅ EXPORT: 1 карт(ы) экспортированы в images/atlas-export/",
       "pass": true,
       "svg": {
         "corridorGroups": 3,
@@ -147,22 +147,54 @@
         },
         "label": "Северный"
       },
+      "paint": [
+        {
+          "id": "PH-CAND-NORTH",
+          "bbox": {
+            "width": 136,
+            "height": 85.5897216796875
+          },
+          "length": 387.8397521972656,
+          "hits": 685,
+          "samples": 1024
+        },
+        {
+          "id": "PH-CAND-BALLAH",
+          "bbox": {
+            "width": 122,
+            "height": 93.5384521484375
+          },
+          "length": 382.02410888671875,
+          "hits": 702,
+          "samples": 1024
+        },
+        {
+          "id": "PH-CAND-BITTER",
+          "bbox": {
+            "width": 132,
+            "height": 93.78790283203125
+          },
+          "length": 393.45654296875,
+          "hits": 718,
+          "samples": 1024
+        }
+      ],
       "artifacts": {
         "ishod.svg": {
           "bytes": 112953,
           "sha256": "93283ead494988eb04942ca17241ce1f147503915abb3cec866224d02577b5d6"
         },
         "ishod-preview.png": {
-          "bytes": 1606307,
-          "sha256": "4ab13ec78f419d09ab69f6235fae42f704af9c63da0a358a2d9549ee8550832b",
+          "bytes": 1606102,
+          "sha256": "e0cae91d844acc9b9391f7827632d4078bef3c8f3d6c3f57ae08c2492cd765a2",
           "png": {
             "width": 1536,
             "height": 960
           }
         },
         "ishod-hires.png": {
-          "bytes": 19315959,
-          "sha256": "56e692636005cfc39468dad6c39befd5da6b4f38f29393ccf438e58fc5757be8",
+          "bytes": 19316227,
+          "sha256": "e6ada5e19b0f9748d198f220906c6d80c89a924e6ee454bdeedf717dd7664d73",
           "png": {
             "width": 6144,
             "height": 3840
@@ -258,8 +290,8 @@
     "trioPreservedByteForByte": true,
     "trio": {
       "ishod.svg": "93283ead494988eb04942ca17241ce1f147503915abb3cec866224d02577b5d6",
-      "ishod-preview.png": "8f2f7e4b8a0cc3f7bc434cd879f7c535dd3b2c9d4d66d183de924c0a89ee2dee",
-      "ishod-hires.png": "5912e828dfd06ae6ad295b04181cc4c2a50d8db9a074f16b482407025522f9af"
+      "ishod-preview.png": "6bd22ae15318b8a8a482166413b9811b35ec622814720e513d873f4009758137",
+      "ishod-hires.png": "3e521942dad4e6538ee87072b7aab87fa1b51511c30d70216c90bb1e919e7786"
     }
   },
   "pass": true
