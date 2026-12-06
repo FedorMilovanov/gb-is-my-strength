@@ -478,7 +478,7 @@ The one thing worth flagging as fragile is not the data but the whitelist: it pi
 
 ---
 
-### Final head CI — `f7b8c39`, fully observed, 0 pending
+### Final head CI — `21c0b63`, fully observed, 0 pending
 
 | Workflow | Result |
 |---|---|
@@ -498,7 +498,7 @@ The one thing worth flagging as fragile is not the data but the whitelist: it pi
 
 ## E. Remaining work
 
-**State at final head `f7b8c39` (5 files, Draft PR #2456):** contract implemented, wired into CI, and observed running.
+**State at final head `21c0b63` (5 files, Draft PR #2456):** contract implemented, wired into CI, and observed running.
 
 **Confirmed blocker (by design, measured not assumed).** #2456 must not merge before #2450. §D2 proves on the real #2450 head `430e5572` that the post-merge state is: 181 relations / 170 parent / 10 spouse / 158 `explicit-field`, generator exit 0, byte-identical projection, 8/8 contracts green — with the new workflow step in place. Verified again from the other direction: on unmerged `main` (`3f8f9d9d`) the same wired job fails at exactly one step, naming `rahab--jos-2-1|salmon--rut-4-20`.
 
