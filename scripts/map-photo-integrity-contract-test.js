@@ -167,6 +167,14 @@ function runMapPhotoIntegrityContract() {
     expectCodes(r, null, ['photo-invalid-width'], 'thumbnail requesting full-size image');
   }
 
+  // 9. A repository source file is not a deployable photo: only public/ files may back local URLs.
+  for (const url of ['/karty/ishod/route.json', '/scripts/validate-map-routes.js',
+    '/public/images/home/directions/maps-biblical-atlas.png',
+    '/images/../../scripts/validate-map-routes.js', '/images']) {
+    const r = { places: [{ id: 'local', photos: [{ src: url, alt: 'Атлас', credit: 'Проектный ассет' }] }] };
+    expectCodes(r, null, ['photo-missing-local-file'], `non-deployable local source ${url}`);
+  }
+
   // 9. GREEN control: existing local public asset with alt & credit passes.
   {
     const r = { places: [{ id: 'local', photos: [{ src: '/images/home/directions/maps-biblical-atlas.png', alt: 'Атлас', credit: 'Проектный ассет' }] }] };

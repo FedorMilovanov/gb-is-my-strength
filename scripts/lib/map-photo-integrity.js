@@ -126,10 +126,24 @@ function checkRoutePhotoIntegrity(rel, route, options = {}) {
             add('photo-unverified-external-url', `${where}.${key}`, `external non-canonical Commons URL: ${url}`);
           }
         } else {
-          const relPath = String(url).replace(/^\//, '');
-          const candidates = [path.join(root, 'public', relPath), path.join(root, relPath)];
-          if (relPath.startsWith('../') || relPath.includes('/../') || !candidates.some((c) => fs.existsSync(c))) {
-            add('photo-missing-local-file', `${where}.${key}`, `local photo file not found under repository: ${url}`);
+          // Only public/ is copied unchanged into the production build. A source file at
+          // repository root may exist locally but will not be a served photo URL.
+          const local = String(url);
+          const relPath = local.slice(1);
+          const publicRoot = path.join(root, 'public');
+          const asset = path.resolve(publicRoot, relPath);
+          let deployable = false;
+          if (local.startsWith('/') && !local.startsWith('//') &&
+              relPath && !relPath.split('/').some((part) => part === '..' || part === '.') &&
+              asset.startsWith(publicRoot + path.sep)) {
+            try {
+              const realPublic = fs.realpathSync(publicRoot);
+              const realAsset = fs.realpathSync(asset);
+              deployable = realAsset.startsWith(realPublic + path.sep) && fs.statSync(realAsset).isFile();
+            } catch { /* missing or inaccessible file: fail closed */ }
+          }
+          if (!deployable) {
+            add('photo-missing-local-file', `${where}.${key}`, `local photo must be a file under public/: ${url}`);
           }
         }
       }
