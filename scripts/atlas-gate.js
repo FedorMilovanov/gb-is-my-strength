@@ -102,6 +102,10 @@ for (const [name, script, args] of [
   ['G5a-инвариант деривации', 'atlas-placement-invariant-contract.mjs', []],
   ['G2-контракт решения', 'atlas-gate-g2-contract.mjs', []],
   ['G2-контракт модели', 'atlas-label-audit-model-contract.mjs', []],
+  // Куча маркеров: осознанная (подписи разведены anchor+leader + cycle-tap)
+  // против неосознанной, где подписи действительно наложатся.
+  ['G2 куча маркеров', 'atlas-marker-pile-audit.mjs', ['--check']],
+  ['G2-контракт кучи', 'atlas-marker-pile-contract.mjs', []],
 ]) {
   try {
     const out = execFileSync('node', [path.join(ROOT, 'scripts', script), ...args], { encoding: 'utf8' });

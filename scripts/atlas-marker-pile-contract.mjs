@@ -1,0 +1,93 @@
+#!/usr/bin/env node
+/**
+ * atlas-marker-pile-contract.mjs — контракт на РАЗЛИЧЕНИЕ осознанной и
+ * неосознанной кучи маркеров (`scripts/atlas-marker-pile-audit.mjs`).
+ *
+ * ПОЧЕМУ ЭТО НУЖНО. `atlas-label-audit` считает любую пару маркеров ближе
+ * 2*MARKER_R дефектом. Но у движка есть штатный сценарий «несколько мест в одной
+ * точке»: `resolveTapTarget` (map-engine.js:2279) собирает кучу в радиусе
+ * `MARKER_TAP_RADIUS` и циклически переключает её по повторному тапу в течение
+ * 4 секунд. Если автор развёл ПОДПИСИ (`labelAnchor` + `leader`), куча читаема и
+ * кликабельна — требовать «развести точки» значит уничтожить историческую
+ * точность (Голгофа и Гробница стоят рядом по тексту, а не по ошибке).
+ *
+ * ЧТО ПРОВЕРЯЕТСЯ.
+ *   1. Движок действительно умеет cycle-tap (pileTapState + MARKER_TAP_RADIUS):
+ *      иначе «куча» — всегда дефект и весь класс «осознанных» фиктивен.
+ *   2. Четыре синтетических сценария классифицируются правильно, включая
+ *      ПОЛОЖИТЕЛЬНЫЙ (осознанная) и ОТРИЦАТЕЛЬНЫЙ (неосознанная) контроль.
+ *   3. Граница: ровно 2*MARKER_R не считается кучей.
+ *   4. На реальных данных число пар совпадает с числом пар аудита — то есть
+ *      инструменты судят с одинаковой гранулярностью (прямые пары, а не
+ *      транзитивные компоненты) и один не может «потерять» находки другого.
+ *   5. Живая проверка: в репозитории нет НЕОСОЗНАННЫХ куч.
+ *
+ * Запуск: node scripts/atlas-marker-pile-contract.mjs
+ * Выход: exit 1 при любом нарушении.
+ */
+import assert from 'node:assert/strict';
+import fs from 'node:fs';
+import path from 'node:path';
+import { fileURLToPath } from 'node:url';
+import { auditPiles } from './atlas-marker-pile-audit.mjs';
+import { auditGeometry } from './atlas-label-audit.js';
+
+const ROOT = path.dirname(fileURLToPath(new URL('.', import.meta.url)));
+const engine = fs.readFileSync(path.join(ROOT, 'karty', '_engine', 'map-engine.js'), 'utf8');
+
+// 1. Движок умеет кучу и cycle-tap.
+assert.ok(/function resolveTapTarget/.test(engine), 'движок обязан иметь resolveTapTarget');
+assert.ok(/MARKER_TAP_RADIUS/.test(engine), 'движок обязан иметь MARKER_TAP_RADIUS');
+assert.ok(/pileTapState/.test(engine), 'движок обязан иметь pileTapState для cycle-tap');
+assert.ok(/\(pileTapState\.index\+1\)%grouped\.length/.test(engine),
+  'cycle-tap обязан переключать индекс по кругу — иначе второе место в куче недостижимо');
+
+// 2. Классификация на синтетике (положительный и отрицательный контроль).
+const pair = (a, b) => ({ places: [{ id: 'a', x: 100, y: 100, ...a }, { id: 'b', x: 101, y: 100, ...b }] });
+const unintentional = auditPiles(pair({ labelAnchor: 'nw', leader: { dx: -8, dy: -8 } },
+  { labelAnchor: 'nw', leader: { dx: -8, dy: -8 } }), 'fixture');
+assert.equal(unintentional.length, 1);
+assert.equal(unintentional[0].verdict, 'UNINTENTIONAL',
+  'одинаковые anchor+leader обязаны давать UNINTENTIONAL — иначе подписи наложатся');
+
+assert.equal(auditPiles(pair({ labelAnchor: 'nw', leader: { dx: -8, dy: -8 } },
+  { labelAnchor: 'se', leader: { dx: 8, dy: 8 } }), 'fixture')[0].verdict, 'INTENTIONAL',
+  'разные anchor обязаны давать INTENTIONAL');
+
+assert.equal(auditPiles(pair({ labelAnchor: 'nw', leader: { dx: -8, dy: -8 } },
+  { labelAnchor: 'nw', leader: { dx: 8, dy: 8 } }), 'fixture')[0].verdict, 'INTENTIONAL',
+  'разный leader обязан давать INTENTIONAL');
+
+assert.equal(auditPiles(pair({}, {}), 'fixture')[0].verdict, 'UNINTENTIONAL',
+  'два голых места в одной точке обязаны давать UNINTENTIONAL');
+
+// 3. Граница.
+assert.equal(auditPiles({ places: [{ id: 'a', x: 300, y: 200 }, { id: 'b', x: 316, y: 200 }] }, 'b').length, 0,
+  'ровно 2*MARKER_R не считается кучей');
+
+// 4 + 5. Паритет с аудитом и живая проверка по всем картам.
+const KARTY = path.join(ROOT, 'karty');
+const slugs = fs.readdirSync(KARTY)
+  .filter((d) => !d.startsWith('_') && fs.existsSync(path.join(KARTY, d, 'route.json')))
+  .sort();
+
+let auditPairs = 0;
+let pilePairs = 0;
+const unintentionalReal = [];
+for (const slug of slugs) {
+  const route = JSON.parse(fs.readFileSync(path.join(KARTY, slug, 'route.json'), 'utf8'));
+  auditPairs += auditGeometry(route, slug).markerPairs.length;
+  const piles = auditPiles(route, slug);
+  pilePairs += piles.length;
+  for (const p of piles) if (p.verdict === 'UNINTENTIONAL') unintentionalReal.push(`${slug}:${p.places.join('×')}`);
+}
+
+assert.ok(auditPairs > 0, 'аудит обязан находить пары — иначе проверка вырождена');
+assert.equal(pilePairs, auditPairs,
+  `паритет гранулярности: pile-audit ${pilePairs} пар против label-audit ${auditPairs}`);
+assert.deepEqual(unintentionalReal, [],
+  `неосознанные кучи в репозитории: ${unintentionalReal.slice(0, 5).join('; ')}`);
+
+console.log('✅ ATLAS MARKER PILE CONTRACT: PASS');
+console.log(`   пар проверено: ${pilePairs}; все INTENTIONAL (подписи разведены anchor+leader)`);
+console.log('   движок: resolveTapTarget + pileTapState cycle-tap подтверждены');
