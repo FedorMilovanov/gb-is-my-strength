@@ -213,6 +213,8 @@ Error: Published relation type conflict (a pair is both parent and spouse):
   rahab--jos-2-1|salmon--rut-4-20
 ```
 
+Head `05b2930` (report pin only) reproduces the identical set: 8 workflows `success`, `Genealogy v2 Publishable Projection` failing at exactly the one step `Prove relation-type fail-closed contract`, `Deploy Candidate Contract` still running at time of writing (31 of 41 steps done, all completed steps green, stuck in the long `Build production-like dist once` + browser-matrix phase — reported as pending, not as passing).
+
 Other workflows on the same head: Publication Safety, Metadata & IndexNow, Metadata SSOT, Node Toolchain, Secret scanning, Source Authority all **success**; `Shared Files Guard` success plus one duplicate run auto-`cancelled`; `Deploy Candidate Contract` still `in_progress` at time of writing (so: pending, not pass). Merging #2450 first turns the one failure green — measured on `430e5572`, not assumed. On current `main` the same job still fails — in the two places that describe the same defect (`Prove relation-type` and `Build curated publishable projection`) — which is the intended fail-closed behaviour and disappears with #2450.
 
 ---
