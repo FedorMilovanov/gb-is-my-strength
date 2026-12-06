@@ -215,11 +215,14 @@ function main() {
     }
   }
 
-  // 3c. Висячие parentId (экстрактор предлагал родителя, которого нет как записи) —
-  // убрать, кандидата сохранить в notes.
+  // 3c. Висячие и самоссылочные parentId (экстрактор предлагал родителя, которого нет
+  // как отдельной записи, либо idRenames свёл место к имени родителя) — убрать.
   const allIds = new Set(places.map((p) => p.id));
   for (const p of places) {
-    if (p.parentId && !allIds.has(p.parentId)) {
+    if (p.parentId && p.parentId === p.id) {
+      p.notes = [p.notes, 'self-parent removed (место самостоятельное)'].filter(Boolean).join(' | ');
+      delete p.parentId;
+    } else if (p.parentId && !allIds.has(p.parentId)) {
       p.notes = [p.notes, `parent-candidate: ${p.parentId} (записи нет — место самостоятельное)`].filter(Boolean).join(' | ');
       delete p.parentId;
     }
