@@ -624,6 +624,36 @@ $ node scripts/atlas-inventory.js --check
 
 ---
 
+### F20. Ложные коллизии из скрытых SVG-подписей в браузерном отчёте
+
+**FACT.** На `30f255619c1314743aa22120de0006338abadaca` существующий `scripts/avraam-reference-baseline.mjs` завершился exit 0 и сообщил 0 verification failures на 8 размерах, но в таблице overview показал по одному пересечению подписей на 390×844, 360×800 и 360×740. Все три — один и тот же pair внутри `#debate`: обе подписи находятся под SVG-родителем с `display:none`. В Chromium 131 у скрытых SVG-текстов при этом остаются ненулевые `getBoundingClientRect()`, а `checkVisibility({checkOpacity:true,checkVisibilityCSS:true})` тоже вернул true. Следовательно, сама таблица здесь не свидетельствует о видимом наложении.
+
+Причина в `scripts/avraam-reference-baseline.mjs:102–105`: `isVisible` проверяет только стиль элемента и его прямоугольник, а не `display` и произведение opacity родительской цепочки. Скрипт принадлежит активному #2454; в его head `dd86e9c1` helper идентичен. Его файл на нашей ветке не редактирован.
+
+**Прототип для владельца**, проверен только на временной копии:
+
+```diff
+     const isVisible=(el)=>{
+       const style=getComputedStyle(el),r=el.getBoundingClientRect();
+-      return !el.hidden&&style.display!=='none'&&style.visibility!=='hidden'&&Number(style.opacity||1)>.02&&r.width>.5&&r.height>.5;
++      if(el.hidden||style.visibility==='hidden'||style.visibility==='collapse'||r.width<=.5||r.height<=.5)return false;
++      let opacity=1;
++      for(let node=el;node;node=node.parentElement){
++        const current=getComputedStyle(node);
++        if(node.hidden||current.display==='none')return false;
++        opacity*=Number(current.opacity);
++        if(opacity<=.02)return false;
++      }
++      return true;
+     };
+```
+
+В повторном прогоне всей матрицы на прототипе 8/8 завершились exit 0, `verificationFailures=0`; в overview все три ложных пересечения исчезли, а число проверяемых подписей изменилось. Независимый `evidence/a380967a/e11-hidden-svg-visibility.mjs` подтверждает: исходный helper ошибочно считает видимым реальный текст под `display:none`; прототип правильно различает скрытого и видимого родителя, нулевую opacity родителя и два настоящих видимых перекрывающихся текста (площадь 2769.375 px²). Это не доказывает отсутствие любых других визуальных дефектов.
+
+Оба полных прогона имели по одному failed request и console error на viewport: внешний Wikimedia-файл недоступен из среды (`ERR_CONNECTION_CLOSED`). Это не выдаётся за проверку загрузки внешних изображений или за штатный CI; реальные PDF, WebKit и Firefox не проверены.
+
+---
+
 ### 7а. Пробел в охвате, который я обнаружил по ходу
 
 `atlas-gate.js`, `atlas-label-audit.js`, `atlas-data-check.js` и `atlas-inventory.js` **не вызываются ни из одного workflow**. Все четыре — ручные инструменты. Практическое следствие: у Atlas нет автоматического гейта качества данных в CI; `maps:validate` (в `validate:static-publication`) вызывает только `validate-map-routes.js` + `check-map-publication-status.js`, где проверяется публикация и структура маршрута, но не коллизии подписей, не геометрия маркеров и не инвентарь. Поэтому дефект D1 мог жить незамеченным: он никогда не запускался там, где кто-то смотрит на результат.
