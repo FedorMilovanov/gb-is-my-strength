@@ -604,9 +604,240 @@ const PRIMARY_SOURCE_RULES = Object.freeze([
   }),
 ]);
 
+function checkLocusWitnesses(out, entries) {
+  for (const { path: where, text = '', forbidden = [], required = [] } of entries) {
+    const body = String(text);
+    for (const [re, code, why] of forbidden) {
+      if (re.test(body)) out.push({ code, path: where, message: why });
+    }
+    for (const [re, code, what] of required) {
+      if (!re.test(body)) out.push({ code, path: where, message: `missing required witness: ${what}` });
+    }
+  }
+  return out;
+}
+
+const PHASE5_PRIMARY_SOURCE_RULES = Object.freeze([
+  Object.freeze({
+    id: 'ishod-psalm82-sinai-helena-grammar',
+    route: 'karty/ishod/route.json',
+    check(route) {
+      const byId = (id) => (route.places || []).find((p) => p.id === id) || {};
+      const sv = route.scientific_variants || {};
+      return checkLocusWitnesses([], [
+        {
+          path: 'places.plains_moab.he_deep',
+          text: byId('plains_moab').he_deep,
+          forbidden: [[/Пс\s+83:10[–-]11/, 'psalm83-mt-numbering-in-synodal', 'coalition of Moab / sons of Lot / Midian is Synodal (LXX) Пс 82:10–11 (= MT 83:10–11); Synodal Пс 83 is «Как хорошо жилище Твое»']],
+          required: [[/Пс\s+82:10[–-]11/, 'psalm82-missing-synodal-ref', 'Synodal Пс 82:10–11']],
+        },
+        {
+          path: 'places.pihahiroth.dispute',
+          text: byId('pihahiroth').dispute,
+          forbidden: [[/и рядом исследователей/, 'pihahiroth-genitive-typo', '«и рядом исследователей» must be genitive «и ряда исследователей»']],
+          required: [[/и ряда (?:других )?исследователей/, 'pihahiroth-genitive-missing', '«и ряда исследователей»']],
+        },
+        {
+          path: 'places.sinai.he_deep',
+          text: byId('sinai').he_deep,
+          forbidden: [[/Имена Пятикнижия:[^<]*Второзаконие\/3Цар/, 'pentateuch-excludes-deuteronomy', 'Deuteronomy IS part of the Pentateuch; grouping «Имена Пятикнижия: Синай … vs Хорев (Второзаконие/3Цар/Пс)» is self-contradictory']],
+          required: [[/Имена в Писании/, 'sinai-horev-scope-missing', 'explicit «Имена в Писании» scope']],
+        },
+        {
+          path: 'scientific_variants.sinai[0].detail',
+          text: sv.sinai?.[0]?.detail,
+          forbidden: [[/Определена Еленой/, 'sinai-helena-unqualified-certainty', 'Helena chapel at the Burning Bush is church tradition; earliest written attestation of Jebel Musa pilgrimage is Egeria (~381–384), before Justinian VI c.']],
+          required: [[/Эгери/, 'sinai-egeria-missing', 'Egeria (~381–384) attestation'], [/традиц/i, 'sinai-helena-tradition-marker', 'tradition qualifier for Helena']],
+        },
+        {
+          path: 'scientific_variants.sinai[1].detail',
+          text: sv.sinai?.[1]?.detail,
+          forbidden: [[/Bob Cornuke|Larry Williams/, 'latin-author-names-untransliterated', 'Bob Cornuke / Larry Williams must be transliterated into Russian in Russian prose']],
+          required: [[/Корнюк/, 'cornuke-transliteration-missing', 'Боб Корнюк'], [/Уильямс/, 'williams-transliteration-missing', 'Ларри Уильямс']],
+        },
+      ]);
+    },
+  }),
+  Object.freeze({
+    id: 'shoftim-hazor-area-and-roots',
+    route: 'karty/shoftim/route.json',
+    check(route) {
+      const byId = (id) => (route.places || []).find((p) => p.id === id) || {};
+      return checkLocusWitnesses([], [
+        {
+          path: 'places.hazor (he_deep + arch)',
+          text: `${byId('hazor').he_deep || ''}\n${byId('hazor').arch || ''}`,
+          forbidden: [[/200\s*га/, 'hazor-acres-confused-with-hectares', 'Hazor is ~80 hectares = ~200 acres (upper mound ~12 ha / 30 acres + lower city ~70 ha / 175 acres; Univ. of Haifa / Ben-Tor / Bechar), NOT 200 ha — also contradicts hazor.arch 80 га']],
+          required: [[/80\s*га/, 'hazor-80ha-missing', '80 га'], [/200\s*акров/, 'hazor-200acres-missing', '200 акров equivalence']],
+        },
+        {
+          path: 'places.kishon.he_deep',
+          text: byId('kishon').he_deep,
+          forbidden: [[/«быть жёстким/, 'kishon-qsh-qsh-confusion', 'קוּשׁ (qush) = «ставить силки, ловить в сеть» (H6983/H7028); «быть жёстким» is קשה (qashah)']],
+          required: [[/силк|ловить в сеть|западн/, 'kishon-snare-gloss-missing', 'snare/trap gloss of קוּשׁ']],
+        },
+        {
+          path: 'places.sorek.he_deep',
+          text: byId('sorek').he_deep,
+          forbidden: [[/«свистеть, быть красным»/, 'sorek-sin-shin-root-confusion', 'שֹׂרֵק (śin, Isa 5:2; Jer 2:21) = choice noble vine; «свистеть» is שׁרק with shin']],
+          required: [[/благородн[а-яё]*\s+(?:сорт\s+)?виноград/, 'sorek-choice-vine-gloss-missing', 'choice/noble vine gloss'], [/сином/, 'sorek-sin-marker-missing', 'explicit śin (שׂ) disambiguation']],
+        },
+        {
+          path: 'places.hebron (he_deep + bible_extra)',
+          text: `${byId('hebron').he_deep || ''}\n${byId('hebron').bible_extra || ''}`,
+          forbidden: [
+            [/Гофониил \(«лев Божий»\)/, 'othniel-etymology-overstated', 'BDB leaves עתניאל unexplained; «лев Божий» is one hypothesis (Strong’s: «сила Божия»), not certain meaning'],
+            [/Его имя означает «лев Божий»/, 'othniel-etymology-overstated', 'BDB leaves עתניאל unexplained; qualify etymology'],
+          ],
+          required: [[/спорн|неопредел|гипотез/, 'othniel-uncertainty-missing', 'explicit etymology uncertainty'], [/сила Божия/, 'othniel-strong-gloss-missing', 'Strong’s H6274 «сила Божия»']],
+        },
+      ]);
+    },
+  }),
+  Object.freeze({
+    id: 'shvatim-ai-preabrahamic-name',
+    route: 'karty/shvatim/route.json',
+    check(route) {
+      const ai = (route.places || []).find((p) => p.id === 'ai') || {};
+      return checkLocusWitnesses([], [
+        {
+          path: 'places.ai.he_deep',
+          text: ai.he_deep,
+          forbidden: [[/После греха Ахана город стал грудой камней/, 'ai-name-chronological-inversion', 'הָעָי is already named in Gen 12:8 & 13:3 under Abraham (and et-Tell EB ruins ~2400 BCE predates Joshua by ~1000 yrs); the name cannot originate from Achan’s defeat']],
+          required: [[/Авраам/, 'ai-abraham-witness-missing', 'Abraham witness (Быт 12:8; 13:3) inside etymology prose'], [/за[д]?олго до завоевания|до завоевания|до Иисуса Навина/i, 'ai-preconquest-marker-missing', 'pre-conquest dating of the name']],
+        },
+        {
+          path: 'places.ai.arch',
+          text: ai.arch,
+          forbidden: [[/Callaway/, 'callaway-untransliterated', 'J. A. Callaway must be transliterated (Дж. Каллуэй) in Russian prose']],
+          required: [[/Каллуэй/, 'callaway-transliteration-missing', 'Каллуэй']],
+        },
+      ]);
+    },
+  }),
+  Object.freeze({
+    id: 'yeshua-nain-golgotha-qumran-citation',
+    route: 'karty/yeshua/route.json',
+    check(route) {
+      const byId = (id) => (route.places || []).find((p) => p.id === id) || {};
+      const sv = route.scientific_variants || {};
+      const golHw = (String(byId('golgotha').he_deep || '').match(/<span class="hw"[^>]*>([^<]*)<\/span>/) || [])[1] || '';
+      const out = [];
+      if (golHw && (golHw.match(/ל/g) || []).length !== 2) {
+        out.push({ code: 'golgotha-single-lamed-error', path: 'places.golgotha.he_deep', message: `Aramaic emphatic גֻּלְגֻּלְתָּא / גֻּלְגַּלְתָּא has TWO lameds (cf. Γολγοθᾶ); got «${golHw}»` });
+      }
+      return checkLocusWitnesses(out, [
+        {
+          path: 'places.nain.he_deep',
+          text: byId('nain').he_deep,
+          forbidden: [
+            [/<span class="hw" lang="he">נָעִים<\/span>/, 'nain-ayin-for-aleph', 'Greek Ναΐν reflects נָאִין (aleph-yod, from נאה; Thayer G3484), not נָעִים with ayin'],
+            [/«Приятный» — деревня/, 'nain-ayin-for-aleph', 'Greek Ναΐν reflects נָאִין (aleph-yod, from נאה), not נָעִים'],
+          ],
+          required: [[/נָאִין/, 'nain-aleph-form-missing', 'נָאִין'], [/Ναΐν/, 'nain-greek-witness-missing', 'Ναΐν']],
+        },
+        {
+          path: 'scientific_variants.jordan_baptism[0].detail',
+          text: sv.jordan_baptism?.[0]?.detail,
+          forbidden: [[/северо-западу от традиционного места крещения/, 'qumran-cardinal-direction-inverted', 'Qumran (31.741N, 35.462E) lies ~15 km SOUTH-WEST of Qasr el-Yahud / Al-Maghtas (~31.838N, 35.546E), not north-west']],
+          required: [[/юго-западу от традиционного места крещения/, 'qumran-southwest-missing', 'south-west bearing']],
+        },
+        {
+          path: 'places.jordan_baptism.dispute',
+          text: byId('jordan_baptism').dispute,
+          forbidden: [[/Ainon near Salim/, 'aenon-english-leak', 'Synodal John 3:23 reads «при Эноне, близ Салима»']],
+          required: [[/Энон/, 'aenon-synodal-name-missing', 'Энон близ Салима']],
+        },
+        {
+          path: 'scientific_variants.jerusalem_temple[0].detail',
+          text: sv.jerusalem_temple?.[0]?.detail,
+          forbidden: [[/Tel Aviv 47, 2020/, 'pilgrimage-road-phantom-citation', 'Pilate Stepped Street coin study is Szanton, Hagbi, Uziel & Ariel, Tel Aviv 46(2), 2019, 147–166 (doi:10.1080/03344355.2019.1650491); 2020 report was Qadmoniot 160, not Tel Aviv 47']],
+          required: [[/Tel Aviv 46/, 'pilgrimage-road-volume-missing', 'Tel Aviv 46'], [/2019/, 'pilgrimage-road-year-missing', '2019'], [/Hagbi/, 'pilgrimage-road-coauthors-missing', 'Hagbi co-author']],
+        },
+      ]);
+    },
+  }),
+  Object.freeze({
+    id: 'early-church-tarsus-cenaculum-citation',
+    route: 'karty/early-church/route.json',
+    check(route) {
+      const byId = (id) => (route.places || []).find((p) => p.id === id) || {};
+      const sv = route.scientific_variants || {};
+      return checkLocusWitnesses([], [
+        {
+          path: 'places.tarsus.he_deep',
+          text: byId('tarsus').he_deep,
+          forbidden: [[/«Крыло»\s*\(от семитского корня\)/, 'tarsus-semitic-wing-folk-etymology', 'Tarsus comes from Hittite Tārša / Assyrian Tarzu (prob. Luwian storm-god Tarhunza); Greek ταρσός = sole of foot in Perseus/Bellerophon legends, NOT a Semitic «wing»']],
+          required: [[/Tārša|Тарша/, 'tarsus-hittite-witness-missing', 'Hittite Tārša'], [/народная этимология|ступн|подошв/i, 'tarsus-greek-tarsos-missing', 'Greek ταρσός folk-etymology qualifier']],
+        },
+        {
+          path: 'places.jerusalem_upper.arch',
+          text: byId('jerusalem_upper').arch,
+          forbidden: [[/раннехристианская община Иерусалима собиралась здесь/, 'cenaculum-early-church-unqualified-claim', 'present upper hall is XIV c. Franciscan Gothic (~1335); I c. Judeo-Christian synagogue identification (Pixner/Bagatti) is a hypothesis, not fact']],
+          required: [[/XIV в\./, 'cenaculum-ec-missing-xiv-date', 'XIV c. upper hall date'], [/1335/, 'cenaculum-ec-missing-1335', '~1335 Franciscan rebuilding'], [/гипотез/i, 'cenaculum-ec-missing-hypothesis', 'hypothesis qualifier']],
+        },
+        {
+          path: 'scientific_variants.jerusalem_upper[0].detail',
+          text: sv.jerusalem_upper?.[0]?.detail,
+          forbidden: [[/Здание крестоносцев \(XII в\.\)(?![^]*XIV)/, 'cenaculum-sv-xii-only-date', 'Cenaculum visible Gothic hall is XIV c. (~1335) on earlier Crusader/late-antique structures; XII c. alone misleads']],
+          required: [[/XIV в\./, 'cenaculum-sv-xiv-missing', 'XIV c. date']],
+        },
+        {
+          path: 'scientific_variants.temple_early[2].detail',
+          text: sv.temple_early?.[2]?.detail,
+          forbidden: [[/Tel Aviv 47, 2020/, 'pilgrimage-road-phantom-citation', 'Szanton, Hagbi, Uziel & Ariel, Tel Aviv 46(2), 2019, 147–166']],
+          required: [[/Tel Aviv 46/, 'pilgrimage-road-volume-missing', 'Tel Aviv 46'], [/2019/, 'pilgrimage-road-year-missing', '2019']],
+        },
+      ]);
+    },
+  }),
+  Object.freeze({
+    id: 'melachim-gibeah-saul-and-megiddo',
+    route: 'karty/melachim/route.json',
+    check(route) {
+      const byId = (id) => (route.places || []).find((p) => p.id === id) || {};
+      const sv = route.scientific_variants || {};
+      return checkLocusWitnesses([], [
+        {
+          path: 'places.gibeah (story + arch + he_deep)',
+          text: `${byId('gibeah').story || ''}\n${byId('gibeah').arch || ''}\n${byId('gibeah').he_deep || ''}`,
+          forbidden: [
+            [/Здесь (?:он был|Саул был) помазан/, 'saul-anointed-in-gibeah-error', 'Samuel anointed Saul in Ramah (1Цар 10:1); 1Цар 10:26 is Saul returning HOME to Gibeah'],
+            [/[Чч]етырёхкомнатн[а-яё]*\s+ворот/, 'tell-el-ful-phantom-four-chamber-gate', 'Tell el-Ful yielded a SW corner tower (~13×9 m; Albright/Sinclair/N. Lapp; Finkelstein PEQ 143, 2011), NO four-chamber gate (six-chamber gates are Hazor/Megiddo/Gezer)'],
+          ],
+          required: [[/в Раме/, 'saul-ramah-anointing-missing', 'anointing in Ramah (1Цар 10:1)'], [/башн/, 'tell-el-ful-tower-missing', 'corner tower witness'], [/Финкельштейн/, 'tell-el-ful-finkelstein-missing', 'Finkelstein 2011 reassessment']],
+        },
+        {
+          path: 'scientific_variants.megiddo_kings[0].detail',
+          text: sv.megiddo_kings?.[0]?.detail,
+          forbidden: [[/^Ядин идентифицировал конюшни как Соломоновы \(X в\.\)\. Шестикамерные ворота/, 'megiddo-gates-stables-strata-conflated', 'Yadin placed six-chamber gates in VA–IVB (Solomon X c.) and stables in IVA; Ussishkin/Holladay showed IVA «stables» (IX–VIII c.) are later than the gates and their function is debated']],
+          required: [[/VA[–—-]IVB/, 'megiddo-gate-stratum-missing', 'gate stratum VA–IVB'], [/IVA/, 'megiddo-stable-stratum-missing', 'stable stratum IVA'], [/моложе|дискуссионн/i, 'megiddo-stable-debate-missing', 'stratigraphic separation & debated function']],
+        },
+      ]);
+    },
+  }),
+  Object.freeze({
+    id: 'maccabim-beth-zur-evidence-translation',
+    route: 'karty/maccabim/route.json',
+    check(route) {
+      const row = route.scientific_variants?.beth_zur?.[1] || {};
+      return checkLocusWitnesses([], [
+        {
+          path: 'scientific_variants.beth_zur[1].detail',
+          text: row.detail,
+          forbidden: [[/возможные \(possible evidence\) следы/, 'beth-zur-english-gloss-duple', 'untranslated English gloss «(possible evidence)» inside Russian sentence']],
+          required: [[/косвенные/, 'beth-zur-indirect-evidence-missing', 'Russian «косвенные» evidence phrasing']],
+        },
+      ]);
+    },
+  }),
+]);
+
+const ALL_PRIMARY_SOURCE_RULES = Object.freeze([...PRIMARY_SOURCE_RULES, ...PHASE5_PRIMARY_SOURCE_RULES]);
+
 function checkRoutePrimarySourceFacts(rel, route) {
   const findings = [];
-  for (const rule of PRIMARY_SOURCE_RULES) {
+  for (const rule of ALL_PRIMARY_SOURCE_RULES) {
     if (rule.route !== rel) continue;
     for (const f of rule.check(route)) findings.push({ rule: rule.id, ...f });
   }
@@ -621,7 +852,7 @@ function checkPrimarySourceFiles(routeFiles, options = {}) {
     const abs = path.isAbsolute(file) ? file : path.join(root, file);
     const rel = path.relative(root, abs).replace(/\\/g, '/');
     const route = JSON.parse(fs.readFileSync(abs, 'utf8'));
-    for (const rule of PRIMARY_SOURCE_RULES) {
+    for (const rule of ALL_PRIMARY_SOURCE_RULES) {
       if (rule.route !== rel) continue;
       checks++;
       for (const f of rule.check(route)) errors.push(`${rel} [${rule.id}] ${f.path}: ${f.message}`);
@@ -635,7 +866,8 @@ module.exports = {
   NEGATIVE_EVIDENCE_RE,
   REFUTED_OR_QUALIFIED_RE,
   plainSentences,
-  PRIMARY_SOURCE_RULES,
+  PRIMARY_SOURCE_RULES: ALL_PRIMARY_SOURCE_RULES,
+  PHASE5_PRIMARY_SOURCE_RULES,
   checkRoutePrimarySourceFacts,
   checkPrimarySourceFiles,
 };

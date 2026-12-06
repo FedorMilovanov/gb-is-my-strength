@@ -81,25 +81,28 @@ function stageYearRange(txt, defaultBce) {
   const s = String(txt || '');
   if (!/\d\s*[–—-]\s*~?\d/.test(s)) return null;
   if (/воин|муж|семей|стад|дней/i.test(s)) return null;
+  // Phase 5 fix: «ДО Н.Э.» itself contains «н.э.»; naive !/н\.э\./i disabled SC-4c for every explicit BCE stage.
+  const explicitBce = /до\s*н\.э\./i.test(s);
+  const explicitCe = /н\.э\./i.test(s.replace(/до\s*н\.э\./gi, ''));
+  const isBce = explicitBce && !explicitCe ? true : explicitCe ? false : defaultBce;
   let m = s.match(/~?(\d{3,4})\s*[–—-]\s*~?(\d{3,4})/);
   if (m) {
     const a = Number(m[1]);
     const b = Number(m[2]);
     if (a >= 500 && b >= 500) {
-      if (defaultBce && !/н\.э\./i.test(s) && a > b) return { min: -a, max: -b, raw: m[0] };
-      if (!defaultBce && a <= b) return { min: a, max: b, raw: m[0] };
+      if (explicitBce && !explicitCe) return { min: -Math.max(a, b), max: -Math.min(a, b), raw: m[0] };
+      if (isBce && a > b) return { min: -a, max: -b, raw: m[0] };
+      if (!isBce && a <= b) return { min: a, max: b, raw: m[0] };
     }
   }
-  m = s.match(/(\d{1,3})\s*[–—-]\s*(\d{1,3})\s*г{1,2}\./i);
+  m = s.match(/(\d{1,3})\s*[–—-]\s*~?(\d{1,3})(?=\s*(?:г{1,2}\.|до\s*н\.э\.|н\.э\.))(\s*г{1,2}\.)?/i);
   if (m) {
     const a = Number(m[1]);
     const b = Number(m[2]);
-    if (a > b) {
-      if (/до\s*н\.э\./i.test(s) || (defaultBce && !/н\.э\./i.test(s))) return { min: -a, max: -b, raw: m[0] };
-      return null;
-    }
-    if (/до\s*н\.э\./i.test(s)) return { min: -b, max: -a, raw: m[0] };
-    return { min: a, max: b, raw: m[0] };
+    if (explicitBce && !explicitCe) return { min: -Math.max(a, b), max: -Math.min(a, b), raw: m[0] };
+    if (isBce && a > b) return { min: -a, max: -b, raw: m[0] };
+    if (!isBce && a <= b) return { min: a, max: b, raw: m[0] };
+    return null;
   }
   return null;
 }
@@ -169,6 +172,29 @@ function checkRouteStructureChronology(rel, route) {
     }
   }
 
+  // SC-5 (Phase 5 / KANON-SYS-10): stages[].km is a DISTANCE field, stages[].age is the DATE/EPOCH field.
+  // sheet-engine.js:807 renders `s.age || s.km` inside <i> and atlas-reader.js:247 joins [st.age, st.km].
+  // melachim & shoftim stored BCE year ranges (`~1050–1010`) in km, corrupting both surfaces and SC-4c.
+  stages.forEach((st, i) => {
+    const km = String(st.km || '').trim();
+    if (km && km !== '—') {
+      if (/\d/.test(km) && !/км/i.test(km)) {
+        const isYear = stageYearRange(km, defaultBce) !== null || /\d{3,4}\s*[–—-]\s*~?\d{3,4}/.test(km);
+        add(
+          isYear ? 'sc5a-stage-km-year-misplacement' : 'sc5b-stage-km-unit-missing',
+          `stages[${i}].km`,
+          isYear
+            ? `year range «${km}» stored in distance field km — move to stages[${i}].age with explicit era (до н.э. / н.э.)`
+            : `distance «${km}» in stages[${i}].km lacks explicit «км» unit`,
+        );
+      }
+    }
+    const age = String(st.age || '');
+    if (/\d{1,4}\s*[–—-]\s*~?\d{1,4}/.test(age) && !/г{1,2}\.|до\s*н\.э\.|н\.э\.|bce|ce|дн(?:ей|я|и)|недел|нисан|ияр|сиван|таммуз|элул|тисри|хислев|хашван|тевет|шеват|адар|январ|феврал|март|апрел|ма[яйе]|июн|июл|август|сентябр|октябр|ноябр|декабр/i.test(age)) {
+      add('sc5c-stage-age-unmarked-years', `stages[${i}].age`, `year range in «${age}» lacks explicit era marker (гг. / до н.э. / н.э.)`);
+    }
+  });
+
   // SC-4: subtitle ↔ meta.stats.years ↔ timeline ↔ stage ranges.
   const span = parseSubtitleSpan(route.meta?.subtitle);
   const declaredYears = route.meta?.stats?.years;
@@ -185,7 +211,7 @@ function checkRouteStructureChronology(rel, route) {
     }
     const si = tl.stage;
     if (Number.isInteger(si) && stages[si]) {
-      const sr = stageYearRange(stages[si].km, defaultBce) || stageYearRange(stages[si].age, defaultBce);
+      const sr = stageYearRange(stages[si].age, defaultBce) || stageYearRange(stages[si].km, defaultBce);
       if (sr && (lo < sr.min || hi > sr.max)) {
         add('sc4c-timeline-outside-stage', `timeline[${idx}]`, `timeline «${tl.era} · ${tl.label}» falls outside stage ${si} range «${sr.raw}»`);
       }

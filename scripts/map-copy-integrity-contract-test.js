@@ -68,6 +68,13 @@ function runMapCopyIntegrityContract() {
     ['Оазис Гута (河 Барада)', 'cjk-ideograph'],
     ['лицом на восток восток спереди', 'repeated-cyrillic-word'],
     ['Восток   восток', 'repeated-cyrillic-word'],
+    ['Для scaffold карты это пограничный узел', 'english-editorial-leak'],
+    ['как возможные (possible evidence) следы битвы', 'english-editorial-leak'],
+    ['каменные опоры (piers)', 'english-editorial-leak'],
+    ['«what we think is the gate»', 'english-editorial-leak'],
+    ['против Ainon near Salim (Ин 3:23)', 'english-editorial-leak'],
+    ['Традиционная хронология vs Низкая хронология', 'english-editorial-leak'],
+    ['Синай (Исход) vs Хорев (Второзаконие)', 'english-editorial-leak'],
   ];
   for (const [sample, expectedRule] of redCases) {
     const hit = rulesHit(sample);
@@ -86,6 +93,9 @@ function runMapCopyIntegrityContract() {
     '<span lang="zh">河</span> (кит. цитата)',   // explicitly tagged CJK quotation
     'יְרִיחוֹ · Εὐνοῦχος · pr-Rʿ-ms-sw',          // Hebrew, Greek, transliteration
     'Раскопки Ussishkin & Woodhead (1990-1996)', // Latin surname after parenthesis/space
+    'Гипотеза Gordon vs. Saggs о локализации',      // Latin-vs-Latin scholarly contrast, not Russian prose `vs`
+    '(N. Szanton, M. Hagbi, J. Uziel & D. T. Ariel, Tel Aviv 46(2), 2019, с. 147–166)',
+    'Септуагинта (LXX) · AASOR 34–35 (1960)',       // standard scholarly sigla
   ];
   for (const sample of greenCases) {
     assert.deepEqual(scanString(sample), [], `GREEN fixture must NOT be flagged: ${JSON.stringify(sample)}`);
@@ -112,6 +122,29 @@ function runMapCopyIntegrityContract() {
   const cleanRes = evaluateFindings('karty/avraam/route.json', []);
   assert.deepEqual(cleanRes.errors, [], 'zero avraam debt must never fail after #2445 merges');
   assert(cleanRes.warnings.length >= 3, 'cleaned avraam should prompt ratchet tightening');
+
+  // 4d. Phase 5 avraam `vs` ratchet (#2445): exactly 4 `vs` between Russian words allowed; equal-count
+  //     substitution to `vs.` or growth to 5 must fail; non-avraam routes have ZERO budget.
+  {
+    const avRaw = JSON.stringify(avraam);
+    const vsFindings = scanRouteValue(avraam).filter((f) => f.rule === 'english-editorial-leak');
+    assert.equal(vsFindings.length, 4, 'avraam must carry exactly 4 pinned `vs` tokens (#2445)');
+    const swapVsRaw = avRaw.replace(' vs ', ' vs. ');
+    assert.notEqual(swapVsRaw, avRaw, 'avraam vs->vs. fixture must mutate');
+    const swapVsRes = evaluateFindings('karty/avraam/route.json', scanRouteValue(JSON.parse(swapVsRaw)));
+    assert(swapVsRes.errors.some((e) => e.includes('english-editorial-leak')), `vs -> vs. anti-substitution at equal count must fail: ${swapVsRes.errors.join(' | ')}`);
+    // Grow inside an existing dispute string without touching map titles:
+    const firstDisputeIdx = avraam.places.findIndex((pl) => typeof pl.dispute === 'string' && pl.dispute.includes(' vs '));
+    assert(firstDisputeIdx >= 0, 'avraam must have a dispute with vs');
+    const grownAv = JSON.parse(avRaw);
+    grownAv.places[firstDisputeIdx].dispute += ' Синай vs Хорев.';
+    const growVsRes = evaluateFindings('karty/avraam/route.json', scanRouteValue(grownAv));
+    assert(growVsRes.errors.some((e) => e.includes('english-editorial-leak') && e.includes('exceeds budget')), `5th vs must exceed avraam budget: ${growVsRes.errors.join(' | ')}`);
+    const shoftimVs = readRoute('karty/shoftim/route.json');
+    shoftimVs.scientific_variants.megiddo[1].detail += ' Традиционная хронология vs Низкая хронология.';
+    const shRes = evaluateFindings('karty/shoftim/route.json', scanRouteValue(shoftimVs));
+    assert(shRes.errors.some((e) => e.includes('english-editorial-leak')), 'unowned shoftim lane must reject `vs` immediately');
+  }
 
   // 5. Pinned editorial/scriptural regressions repaired in this lane (A08 KANON).
   const shvatimRaw = fs.readFileSync(path.join(ROOT, 'karty/shvatim/route.json'), 'utf8');

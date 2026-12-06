@@ -39,7 +39,7 @@ function runMapPrimarySourceFactsContract() {
   const repoResult = checkPrimarySourceFiles(routeFiles);
   assert.deepEqual(repoResult.errors, [], `live routes must pass primary-source facts:\n${repoResult.errors.join('\n')}`);
   assert.equal(repoResult.ok, true);
-  assert.equal(repoResult.checks, 17, 'all 17 primary-source rules (4 Phase 2 + 9 Phase 3 + 4 Phase 4) must execute');
+  assert.equal(repoResult.checks, 24, 'all 24 primary-source rules (4 Phase 2 + 9 Phase 3 + 4 Phase 4 + 7 Phase 5) must execute');
 
   const melachim = readRoute('karty/melachim/route.json');
   const ishod = readRoute('karty/ishod/route.json');
@@ -309,12 +309,109 @@ function runMapPrimarySourceFactsContract() {
     assert.equal(codesOf(R, r).size, 0, 'GREEN: explicit same-sentence refutation of Hierapolis aqueduct must not false-positive');
   }
 
+  // ===========================================================================
+  // Phase 5 RED regression mutations — restore the exact pre-fix text into each of the 7 new rules.
+  // ===========================================================================
+  let phase5Red = 0;
+  function expectCodes(rel, route, expected, label) {
+    const codes = codesOf(rel, route);
+    for (const c of expected) {
+      assert(codes.has(c), `RED Phase 5 (${label}): expected ${c}, got ${[...codes].join(', ')}`);
+    }
+    phase5Red++;
+  }
+  {
+    const r = readRoute(I);
+    r.places.find((p) => p.id === 'plains_moab').he_deep = r.places.find((p) => p.id === 'plains_moab').he_deep.replace('Пс 82:10–11', 'Пс 83:10-11');
+    r.places.find((p) => p.id === 'pihahiroth').dispute = r.places.find((p) => p.id === 'pihahiroth').dispute.replace('и ряда других исследователей', 'и рядом исследователей');
+    r.places.find((p) => p.id === 'sinai').he_deep = 'Имена Пятикнижия: Синай (Исход/Числа/Левит) vs Хорев (Второзаконие/3Цар/Пс).';
+    r.scientific_variants.sinai[0].detail = 'Определена Еленой, матерью Константина, в IV в.';
+    r.scientific_variants.sinai[1].detail = 'Обследования Bob Cornuke, Larry Williams и др.';
+    expectCodes(I, r, [
+      'psalm83-mt-numbering-in-synodal', 'psalm82-missing-synodal-ref',
+      'pihahiroth-genitive-typo', 'pihahiroth-genitive-missing',
+      'pentateuch-excludes-deuteronomy', 'sinai-horev-scope-missing',
+      'sinai-helena-unqualified-certainty', 'sinai-egeria-missing', 'sinai-helena-tradition-marker',
+      'latin-author-names-untransliterated', 'cornuke-transliteration-missing', 'williams-transliteration-missing',
+    ], 'ishod Ps 82 / genitive / Horev scope / Egeria / transliteration');
+  }
+  {
+    const r = readRoute(SH);
+    r.places.find((p) => p.id === 'hazor').he_deep = 'Крупнейший ханаанский город (200 га с нижним городом).';
+    r.places.find((p) => p.id === 'kishon').he_deep = 'От <span class="hw" lang="he">קוש</span> — «быть жёстким, извилистым».';
+    r.places.find((p) => p.id === 'sorek').he_deep = 'От <span class="hw" lang="he">שרק</span> — «свистеть, быть красным».';
+    r.places.find((p) => p.id === 'hebron').he_deep = 'Гофониил («лев Божий»), племянник Халева.';
+    r.places.find((p) => p.id === 'hebron').bible_extra = 'Племянник Халева. Его имя означает «лев Божий».';
+    expectCodes(SH, r, [
+      'hazor-acres-confused-with-hectares', 'hazor-200acres-missing',
+      'kishon-qsh-qsh-confusion', 'kishon-snare-gloss-missing',
+      'sorek-sin-shin-root-confusion', 'sorek-choice-vine-gloss-missing', 'sorek-sin-marker-missing',
+      'othniel-etymology-overstated', 'othniel-uncertainty-missing', 'othniel-strong-gloss-missing',
+    ], 'shoftim Hazor 80ha=200ac / Kishon / Sorek / Othniel');
+  }
+  {
+    const r = readRoute(SV);
+    r.places.find((p) => p.id === 'ai').he_deep = '«Груда развалин» — название говорит о результате. После греха Ахана город стал грудой камней.';
+    r.places.find((p) => p.id === 'ai').arch = r.places.find((p) => p.id === 'ai').arch.replace('Дж. Каллуэй (раскопки 1964–1972 гг.)', '(Callaway, 1960-е)');
+    expectCodes(SV, r, [
+      'ai-name-chronological-inversion', 'ai-abraham-witness-missing', 'ai-preconquest-marker-missing',
+      'callaway-untransliterated', 'callaway-transliteration-missing',
+    ], 'shvatim Ai pre-Abrahamic name & Callaway');
+  }
+  {
+    const r = readRoute(Y);
+    r.places.find((p) => p.id === 'nain').he_deep = '<div class="he-row"><span class="hw" lang="he">נָעִים</span><span class="he-tr">Наим</span></div><div class="he-etym">«Приятный» — деревня в Галилее</div>';
+    r.places.find((p) => p.id === 'golgotha').he_deep = r.places.find((p) => p.id === 'golgotha').he_deep.replace('גֻּלְגֻּלְתָּא</span>', 'גָּלְגָּתָא</span>');
+    r.scientific_variants.jordan_baptism[0].detail = r.scientific_variants.jordan_baptism[0].detail.replace('юго-западу от традиционного места крещения', 'северо-западу от традиционного места крещения');
+    r.places.find((p) => p.id === 'jordan_baptism').dispute = 'против Ainon near Salim (Ин 3:23)';
+    r.scientific_variants.jerusalem_temple[0].detail = '(Szanton & Uziel, Tel Aviv 47, 2020)';
+    expectCodes(Y, r, [
+      'golgotha-single-lamed-error',
+      'nain-ayin-for-aleph', 'nain-aleph-form-missing', 'nain-greek-witness-missing',
+      'qumran-cardinal-direction-inverted', 'qumran-southwest-missing',
+      'aenon-english-leak', 'aenon-synodal-name-missing',
+      'pilgrimage-road-phantom-citation', 'pilgrimage-road-volume-missing', 'pilgrimage-road-year-missing', 'pilgrimage-road-coauthors-missing',
+    ], 'yeshua Nain / Golgotha / Qumran SW / Aenon / Tel Aviv 46(2) 2019');
+  }
+  {
+    const r = readRoute(E);
+    r.places.find((p) => p.id === 'tarsus').he_deep = '«Крыло» (от семитского корня).';
+    r.places.find((p) => p.id === 'jerusalem_upper').arch = 'Cenaculum — традиционная локализация; раннехристианская община Иерусалима собиралась здесь.';
+    r.scientific_variants.jerusalem_upper[0].detail = 'Здание крестоносцев (XII в.) на месте более ранних структур.';
+    r.scientific_variants.temple_early[2].detail = '(Szanton & Uziel, Tel Aviv 47, 2020)';
+    expectCodes(E, r, [
+      'tarsus-semitic-wing-folk-etymology', 'tarsus-hittite-witness-missing', 'tarsus-greek-tarsos-missing',
+      'cenaculum-early-church-unqualified-claim', 'cenaculum-ec-missing-xiv-date', 'cenaculum-ec-missing-1335', 'cenaculum-ec-missing-hypothesis',
+      'cenaculum-sv-xii-only-date', 'cenaculum-sv-xiv-missing',
+      'pilgrimage-road-phantom-citation', 'pilgrimage-road-volume-missing', 'pilgrimage-road-year-missing',
+    ], 'early-church Tarsus / Cenaculum XIV c. / Tel Aviv 46(2) 2019');
+  }
+  {
+    const r = readRoute(M);
+    const gib = r.places.find((p) => p.id === 'gibeah');
+    gib.story = 'Здесь он был помазан на царство.';
+    gib.arch = 'Четырёхкомнатные ворота.';
+    gib.he_deep = 'Здесь Саул был помазан на царство (1Цар 10:26). Крепость с четырёхкомнатными воротами.';
+    r.scientific_variants.megiddo_kings[0].detail = 'Ядин идентифицировал конюшни как Соломоновы (X в.). Шестикамерные ворота в Мегиддо, Асоре и Газере.';
+    expectCodes(M, r, [
+      'saul-anointed-in-gibeah-error', 'tell-el-ful-phantom-four-chamber-gate',
+      'saul-ramah-anointing-missing', 'tell-el-ful-tower-missing', 'tell-el-ful-finkelstein-missing',
+      'megiddo-gates-stables-strata-conflated', 'megiddo-gate-stratum-missing', 'megiddo-stable-stratum-missing', 'megiddo-stable-debate-missing',
+    ], 'melachim Gibeah anointing/tower & Megiddo strata');
+  }
+  {
+    const r = readRoute(MC);
+    r.scientific_variants.beth_zur[1].detail = r.scientific_variants.beth_zur[1].detail.replace('косвенные, предварительные возможные следы', 'возможные (possible evidence) следы');
+    expectCodes(MC, r, ['beth-zur-english-gloss-duple', 'beth-zur-indirect-evidence-missing'], 'maccabim Beth-Zur English gloss');
+  }
+  assert.equal(phase5Red, 7, 'all 7 Phase-5 primary-source rules must be killed by RED fixtures');
+
   // Validator integration witness.
   const validatorSource = fs.readFileSync(path.join(ROOT, 'scripts/validate-map-routes.js'), 'utf8');
   assert(validatorSource.includes("require('./lib/map-primary-source-facts.js')"), 'validate-map-routes.js must import map-primary-source-facts');
   assert(validatorSource.includes('checkPrimarySourceFiles('), 'validate-map-routes.js must execute checkPrimarySourceFiles');
 
-  console.log(`MAP PRIMARY SOURCE FACTS CONTRACT: PASS — ${repoResult.files} routes, ${repoResult.checks} rules, ${7 + phase3Red} RED regression mutations killed (7 Phase 2 + 18 Phase 3 + ${phase3Red - 18} Phase 4), negative-evidence GREEN control clean`);
+  console.log(`MAP PRIMARY SOURCE FACTS CONTRACT: PASS — ${repoResult.files} routes, ${repoResult.checks} rules, ${7 + phase3Red + phase5Red} RED regression mutations killed (7 Phase 2 + 18 Phase 3 + ${phase3Red - 18} Phase 4 + ${phase5Red} Phase 5), negative-evidence GREEN control clean`);
 }
 
 if (require.main === module) {

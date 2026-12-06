@@ -58,6 +58,12 @@ function runMapStructureChronologyContract() {
   assert.deepEqual(stageYearRange('~1200–1140', true), { min: -1200, max: -1140, raw: '~1200–1140' });
   assert.deepEqual(stageYearRange('53–63 гг. н.э.', false), { min: 53, max: 63, raw: '53–63 гг.' });
   assert.deepEqual(stageYearRange('~34–44 ГГ. · ДАМАСК · АНТИОХИЯ', false), { min: 34, max: 44, raw: '34–44 ГГ.' });
+  // Phase 5 fix: «ДО Н.Э.» contains «н.э.»; explicit BCE stages (4-digit & 3-digit) must never return null.
+  assert.deepEqual(stageYearRange('~1050–1010 ДО Н.Э. · 40 ЛЕТ ПРАВЛЕНИЯ', true), { min: -1050, max: -1010, raw: '~1050–1010' });
+  assert.deepEqual(stageYearRange('~586–516 ДО Н.Э.', true), { min: -586, max: -516, raw: '~586–516' });
+  assert.deepEqual(stageYearRange('332–323 ДО Н.Э.', true), { min: -332, max: -323, raw: '332–323' });
+  assert.deepEqual(stageYearRange('166–160 ДО Н.Э.', true), { min: -166, max: -160, raw: '166–160' });
+  assert.equal(stageYearRange('30–35 ДО Н.Э.', false)?.min, -35, 'BCE explicit marker wins even when defaultBce=false');
 
   // RED 1: shoftim pre-fix — all 12 places on stage 0 + stories shifted by +1 + Deborah/Gideon range drift.
   const S = 'karty/shoftim/route.json';
@@ -123,12 +129,46 @@ function runMapStructureChronologyContract() {
     assert(codesOf(rel, r).has('sc2a-stage-out-of-range'), 'RED: stage index 99 must fail');
   }
 
+  // RED 8 (Phase 5 / SC-5a): pre-fix melachim & shoftim stored BCE years inside stages[].km.
+  for (const [rel, km] of [['karty/melachim/route.json', '~1050–1010'], ['karty/shoftim/route.json', '~1380–1250']]) {
+    const r = readRoute(rel);
+    r.stages[0].km = km;
+    const codes = codesOf(rel, r);
+    assert(codes.has('sc5a-stage-km-year-misplacement'), `RED SC-5a ${rel}: years in km must fail, got ${[...codes].join(', ')}`);
+  }
+  // RED 9 (Phase 5 / SC-5b): numeric km without explicit «км» unit.
+  {
+    const rel = 'karty/pavel/route.json';
+    const r = readRoute(rel);
+    r.stages[0].km = '~2000';
+    assert(codesOf(rel, r).has('sc5b-stage-km-unit-missing'), 'RED SC-5b: «~2000» without км unit must fail');
+  }
+  // RED 10 (Phase 5 / SC-5c): unmarked year range in stages[].age; GREEN: day-of-month ranges are not years.
+  {
+    const rel = 'karty/early-church/route.json';
+    const r = readRoute(rel);
+    r.stages[0].age = '30–35 · РОЖДЕНИЕ ЦЕРКВИ';
+    assert(codesOf(rel, r).has('sc5c-stage-age-unmarked-years'), 'RED SC-5c: unmarked 30–35 in age must fail');
+    const ok = readRoute(rel);
+    ok.stages[0].age = '15–17 НИСАНА · ПРАЗДНИК';
+    assert(!codesOf(rel, ok).has('sc5c-stage-age-unmarked-years'), 'GREEN SC-5c: calendar day range 15–17 НИСАНА is not a year range');
+  }
+  // RED 11 (Phase 5 regression): maccabim «332–323 ДО Н.Э.» previously parsed as null, silently disabling SC-4c.
+  {
+    const rel = 'karty/maccabim/route.json';
+    const r = readRoute(rel);
+    assert.equal(r.stages[0].age, '332–323 ДО Н.Э.');
+    r.timeline.push({ era: '164', label: 'Очищение храма', stage: 0 });
+    const codes = codesOf(rel, r);
+    assert(codes.has('sc4c-timeline-outside-stage'), `RED: 164 BCE on stage 0 (332–323 ДО Н.Э.) must fail SC-4c, got ${[...codes].join(', ')}`);
+  }
+
   // Integration witnesses.
   const validatorSource = fs.readFileSync(path.join(ROOT, 'scripts/validate-map-routes.js'), 'utf8');
   assert(validatorSource.includes("require('./lib/map-structure-chronology.js')"), 'validate-map-routes.js must import map-structure-chronology');
   assert(validatorSource.includes('checkStructureChronologyFiles('), 'validate-map-routes.js must execute checkStructureChronologyFiles');
 
-  console.log(`MAP STRUCTURE CHRONOLOGY CONTRACT: PASS — ${repo.files} routes, locked avraam 0 findings, 7 RED mutation groups killed (SC-1..SC-4)`);
+  console.log(`MAP STRUCTURE CHRONOLOGY CONTRACT: PASS — ${repo.files} routes, locked avraam 0 findings, 11 RED mutation groups killed (SC-1..SC-5)`);
 }
 
 if (require.main === module) {

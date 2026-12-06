@@ -7,6 +7,8 @@ on:
       - karty/_shared/route.schema.json
       - 'karty/*/route.json'
       - src/components/karty/ishod/IshodMap.astro
+      - 'scripts/lib/map-*.js'
+      - 'scripts/map-*-contract-test.js'
       - scripts/map-capabilities-contract-test.js
       - scripts/map-capabilities-browser-test.js
       - scripts/map-keyboard-contract-test.js
@@ -22,6 +24,8 @@ on:
       - karty/_shared/route.schema.json
       - 'karty/*/route.json'
       - src/components/karty/ishod/IshodMap.astro
+      - 'scripts/lib/map-*.js'
+      - 'scripts/map-*-contract-test.js'
       - scripts/map-capabilities-contract-test.js
       - scripts/map-capabilities-browser-test.js
       - scripts/map-keyboard-contract-test.js

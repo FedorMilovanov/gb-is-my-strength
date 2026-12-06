@@ -47,6 +47,15 @@ const COPY_INTEGRITY_RULES = Object.freeze([
     why: 'unmarked CJK ideograph/kana leaked into Russian map copy',
   }),
   Object.freeze({
+    id: 'english-editorial-leak',
+    // Internal authoring jargon, untranslated English glosses/quotes and `vs` between Russian words
+    // (Phase 5 / KANON-SYS-11). Legitimate Latin titles/terms (Gordon vs. Saggs, Tel Aviv, LXX) are untouched.
+    pattern: /(?<![A-Za-z])(?:scaffold|possible evidence|piers|what we think|Ainon near Salim)(?![A-Za-z])|(?<=[А-Яа-яЁё)\s])vs\.?\s+(?=[А-Яа-яЁё(])/gi,
+    perTextNode: true,
+    rawPhrase: true,
+    why: 'internal English jargon / untranslated English gloss or `vs` between Russian words in Russian copy',
+  }),
+  Object.freeze({
     id: 'repeated-cyrillic-word',
     // Per text node: <b>Ханука:</b> Ханука — «освящение» spans two nodes and is legitimate.
     // JS \b is ASCII-only; use explicit Cyrillic lookarounds so Russian words match.
@@ -92,6 +101,8 @@ const LEGACY_ROUTE_COPY_DEBT = Object.freeze({
       }),
       'cjk-ideograph': Object.freeze({ max: 1, allowedWords: Object.freeze(['河']) }),
       'repeated-cyrillic-word': Object.freeze({ max: 1, allowedWords: Object.freeze(['восток восток']) }),
+      // Phase 5: urfa/shechem/hammam/beersheba .dispute use English 'vs' between Russian words (handoff #2445).
+      'english-editorial-leak': Object.freeze({ max: 4, allowedWords: Object.freeze(['vs']) }),
     }),
   }),
 });
@@ -126,8 +137,8 @@ function scanString(value) {
       let m;
       while ((m = re.exec(segment)) !== null) {
         const raw = m[0];
-        const word = rule.id === 'repeated-cyrillic-word'
-          ? raw.replace(/\s+/g, ' ').toLowerCase()
+        const word = rule.id === 'repeated-cyrillic-word' || rule.rawPhrase
+          ? raw.replace(/\s+/g, ' ').trim().toLowerCase()
           : rule.id === 'cjk-ideograph'
             ? raw
             : containingWord(segment, m.index, m.index + raw.length);

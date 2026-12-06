@@ -13,6 +13,7 @@ const { checkRouteVerseFiles } = require('./lib/map-verse-quotes.js');
 const { checkPrimarySourceFiles } = require('./lib/map-primary-source-facts.js');
 const { checkScientificVariantFiles } = require('./lib/map-scientific-variants.js');
 const { checkStructureChronologyFiles } = require('./lib/map-structure-chronology.js');
+const { checkReferenceBoundsFiles } = require('./lib/map-reference-bounds.js');
 
 const ROOT = path.join(__dirname, '..');
 const ROUTES_ROOT = path.join(ROOT, 'karty');
@@ -540,6 +541,15 @@ function checkMapStructureChronology(files) {
   }
 }
 
+function checkMapReferenceBounds(files) {
+  const result = checkReferenceBoundsFiles(files);
+  for (const warning of result.warnings) console.log(`⚠️ map reference bounds: ${warning}`);
+  for (const error of result.errors) bad(`map reference bounds: ${error}`);
+  if (result.ok) {
+    ok(`map reference bounds clean/ratchet-bounded (${result.checkedBooks} book citations, ${result.checkedRefs} verse endpoints vs RUSSYN & pinned 1–2 Macc across ${result.files} routes)`);
+  }
+}
+
 function checkMapPrimarySourceFacts(files) {
   const result = checkPrimarySourceFiles(files);
   for (const error of result.errors) bad(`map primary-source facts: ${error}`);
@@ -565,6 +575,7 @@ function main() {
   checkMapPrimarySourceFacts(files);
   checkMapScientificVariants(files);
   checkMapStructureChronology(files);
+  checkMapReferenceBounds(files);
   const hubRouteFiles = files.filter(f => {
     try {
       return !isAtlasSheetDraft(JSON.parse(fs.readFileSync(f, 'utf8')));

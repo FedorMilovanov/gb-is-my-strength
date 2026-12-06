@@ -153,3 +153,4 @@ require('./map-verse-quotes-contract-test.js').runMapVerseQuotesContract();
 require('./map-primary-source-facts-contract-test.js').runMapPrimarySourceFactsContract();
 require('./map-scientific-variants-contract-test.js').runMapScientificVariantsContract();
 require('./map-structure-chronology-contract-test.js').runMapStructureChronologyContract();
+require('./map-reference-bounds-contract-test.js').runMapReferenceBoundsContract();
