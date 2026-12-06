@@ -18,7 +18,10 @@
  */
 'use strict';
 
-const KM_PER_UNIT = { levant: 0.92, mediterranean: 1.354, urheimat: 0.854 };
+const { coordinateSpaces } = require('./atlas-coordinate-spaces');
+const { assertEffectiveRoute } = require('./atlas-effective-route');
+const KM_PER_UNIT = Object.freeze(Object.fromEntries(coordinateSpaces.families.map(family =>
+  [family, coordinateSpaces.forFamily(family).kmPerUnit])));
 const ROMAN = ['I', 'II', 'III', 'IV', 'V', 'VI', 'VII', 'VIII', 'IX', 'X'];
 const STAGE_TINT = ['#8a6a1f', '#a25d33', '#4a7a52', '#8f4a56', '#6b5a43', '#3f6a8a', '#7a5a8a', '#4a6a6a'];
 // ═══ E1: палитра территорий (уделы колен + царства), пастель по эталону 05/07.
@@ -488,14 +491,18 @@ function catmullRom(pts) {
 }
 
 function renderSheet(route, opts) {
-  const { family, baseSvg, slug } = opts;
+  const { family, baseSvg, slug, uncertainty } = opts;
+  assertEffectiveRoute(slug || route.meta?.id, route, uncertainty);
+  const space = coordinateSpaces.forMap(slug || route.meta?.id);
+  if (family !== space.family) throw new Error(`Atlas sheet coordinate family mismatch: ${slug || route.meta?.id}`);
   const meta = route.meta || {};
   const places = route.places || [];
   const stages = route.stages || [];
 
   // Кадр листа: meta.sheet_viewport (своё поле листа) > meta.viewport_init (движковое) > bbox
   const vp = meta.sheet_viewport || meta.viewport_init || (() => {
-    const xs = places.map(p => p.x), ys = places.map(p => p.y);
+    const located = places.filter(p => Number.isFinite(p.x) && Number.isFinite(p.y));
+    const xs = located.map(p => p.x), ys = located.map(p => p.y);
     const cx = (Math.min(...xs) + Math.max(...xs)) / 2, cy = (Math.min(...ys) + Math.max(...ys)) / 2;
     return { cx, cy, w: Math.max(Math.max(...xs) - Math.min(...xs) + 260, (Math.max(...ys) - Math.min(...ys) + 200) * 1.5) };
   })();
@@ -523,12 +530,25 @@ function renderSheet(route, opts) {
   // (сами станы — данные, кривая между ними — интерполяция, ей нужны опоры)
   const viaMap = {};
   for (const v of (route.route_via || [])) viaMap[v.after] = v.pts || [];
-  const routePts = [];
-  for (const p of routeStops) {
-    routePts.push([p.x, p.y]);
-    if (viaMap[p.id]) routePts.push(...viaMap[p.id]);
+  // A governed uncertainty area breaks the drawn route: do not interpolate
+  // a replacement crossing from the last known stop to the next one.
+  const breakIndex = uncertainty ? routeStops.findIndex(p => p.id === uncertainty.breakAfter) : -1;
+  if (uncertainty && (breakIndex < 0 || breakIndex === routeStops.length - 1)) {
+    throw new Error('Uncertainty route gap cannot be rendered');
   }
-  const routePath = catmullRom(routePts);
+  const segments = uncertainty
+    ? [routeStops.slice(0, breakIndex + 1), routeStops.slice(breakIndex + 1)]
+    : [routeStops];
+  const routeGeometry = segments.map(stops => {
+    const points = [], indices = [];
+    for (const p of stops) {
+      indices.push(points.length);
+      points.push([p.x, p.y]);
+      if (viaMap[p.id] && p.id !== uncertainty?.breakAfter) points.push(...viaMap[p.id]);
+    }
+    return { stops, points, indices };
+  });
+  const routePath = routeGeometry.map(g => catmullRom(g.points)).filter(Boolean).join(' ');
 
   // Направление движения (AV-022): ОДИН шеврон на перегон между станами —
   // на самом длинном сегменте фактической полилинии этого перегона (с учётом
@@ -536,11 +556,8 @@ function renderSheet(route, opts) {
   // одного шеврона на перегон — визуальный шум. Экранный размер держит
   // non-scaling-stroke (.route-arrow).
   const routeArrows = [];
-  {
-    // границы перегонов в routePts: индексы точек-станов
-    const stopIdx = [];
-    let k2 = 0;
-    for (const p of routeStops) { stopIdx.push(k2); k2 += 1 + (viaMap[p.id] ? viaMap[p.id].length : 0); }
+  for (const { points: routePts, indices: stopIdx } of routeGeometry) {
+    // границы перегонов в routePts: индексы точек-станов отдельного сегмента
     for (let s = 0; s < stopIdx.length - 1; s++) {
       let best = null;
       for (let i = stopIdx[s]; i < stopIdx[s + 1]; i++) {
@@ -637,7 +654,7 @@ function renderSheet(route, opts) {
     labels.push(`<text x="${lx.toFixed(1)}" y="${ly.toFixed(1)}" class="lab-place ${fontPlace === fontMain ? 'lab-main' : 'lab-minor'}${p.type === 'cand' ? ' lab-cand' : ''}" font-size="${fontPlace.toFixed(2)}" text-anchor="${sp.ta}">${esc(p.name)}</text>`);
   }
 
-  const placeXY = places.filter(p => p.type !== 'region');
+  const placeXY = places.filter(p => p.type !== 'region' && Number.isFinite(p.x) && Number.isFinite(p.y));
   const wps = (route.verified_waypoints || []).map((w, wpi) => {
     const s = 2.3 * k;
     // wp, совпадающий с местом (арх-подтверждение той же точки) — текст вниз,
@@ -710,17 +727,21 @@ function renderSheet(route, opts) {
     `<g class="mile" data-stage="${m.n}" data-x="${m.x}" data-y="${m.y}">` +
     `<text x="${(m.fix ? m.x : m.x - 6.5 * k).toFixed(1)}" y="${(m.fix ? m.y : m.g ? m.y + 10.5 * k : m.y - 5 * k).toFixed(1)}" text-anchor="${m.fix ? 'middle' : 'end'}" class="mile-t" font-size="${(10 * k).toFixed(2)}" style="fill:${STAGE_TINT[m.n % STAGE_TINT.length]}">${ROMAN[m.n] || m.n + 1}</text></g>`);
 
-  const km100 = 100 / KM_PER_UNIT[family];
-  const sbW = km100 * 2;
+  const km100 = space.kmPerUnit === null ? null : 100 / space.kmPerUnit;
+  const sbW = km100 === null ? 154 * k : km100 * 2;
   const sbX = x0 + W - sbW - 60 * k, sbY = y0 + H - 34 * k;
-  const furn = `
-  <g class="furn">
-    <rect x="${sbX - 14 * k}" y="${sbY - 22 * k}" width="${sbW + 28 * k}" height="${40 * k}" rx="${6 * k}" class="plate"/>
+  const scaleMarkup = km100 === null
+    ? `<rect x="${sbX - 14 * k}" y="${sbY - 22 * k}" width="${sbW + 28 * k}" height="${40 * k}" rx="${6 * k}" class="plate"/>
+      <text x="${sbX + sbW / 2}" y="${sbY + 1 * k}" class="sb-t" font-size="${11 * k}" text-anchor="middle">Масштаб условный</text>`
+    : `<rect x="${sbX - 14 * k}" y="${sbY - 22 * k}" width="${sbW + 28 * k}" height="${40 * k}" rx="${6 * k}" class="plate"/>
     <rect x="${sbX}" y="${sbY}" width="${km100}" height="${7 * k}" class="sb-d"/>
     <rect x="${sbX + km100}" y="${sbY}" width="${km100}" height="${7 * k}" class="sb-l"/>
     <text x="${sbX}" y="${sbY - 7 * k}" class="sb-t" font-size="${11 * k}">0</text>
     <text x="${sbX + km100}" y="${sbY - 7 * k}" class="sb-t" font-size="${11 * k}" text-anchor="middle">100</text>
-    <text x="${sbX + km100 * 2}" y="${sbY - 7 * k}" class="sb-t" font-size="${11 * k}" text-anchor="end">200 км</text>
+    <text x="${sbX + km100 * 2}" y="${sbY - 7 * k}" class="sb-t" font-size="${11 * k}" text-anchor="end">≈200 км</text>`;
+  const furn = `
+  <g class="furn">
+    <g class="scale-furniture" data-scale-status="${space.scaleStatus}">${scaleMarkup}</g>
     <g transform="translate(${x0 + W - 52 * k},${y0 + 56 * k})">
       <circle r="${30 * k}" class="plate"/>
       <g class="rose">
@@ -738,17 +759,39 @@ function renderSheet(route, opts) {
   </g>`;
 
   const sheetNo = opts.sheetNo; // номер листа в атласе (римская цифра), опционально
-    const cartW = Math.max(400, 46 + Math.max((meta.title || slug).length * 14.6, ((meta.subtitle || '').length) * 6.6)) * k;
+  const wrapBoundary = value => {
+    const lines = [];
+    let line = '';
+    for (const word of value.split(/\s+/)) {
+      if (line && (line + ' ' + word).length > 58) { lines.push(line); line = word; }
+      else line += (line ? ' ' : '') + word;
+    }
+    if (line) lines.push(line);
+    return lines;
+  };
+  const boundaryLines = uncertainty
+    ? [...wrapBoundary(uncertainty.readerLabel), ...wrapBoundary(uncertainty.palaeowaterDisclaimer)] : [];
+  const cartW = Math.max(400, uncertainty ? 440 : 0, 46 + Math.max((meta.title || slug).length * 14.6, ((meta.subtitle || '').length) * 6.6)) * k;
+  const cartHeight = (84 + boundaryLines.length * 13 + (uncertainty ? 10 : 0)) * k;
+  const uncertaintySvg = uncertainty ? `<g class="uncertainty-layer" data-uncertainty-authority="${esc(uncertainty.authorityId)}" role="group" aria-label="${esc(uncertainty.readerLabel)}">
+    <title>${esc(uncertainty.readerLabel)}</title><desc>${esc(uncertainty.palaeowaterDisclaimer)}</desc>
+    ${uncertainty.corridors.map(c => `<g class="pl uncertainty-corridor" data-pid="${esc(uncertainty.placeId)}" data-uncertainty-corridor="${esc(c.featureId)}" data-status="${esc(c.status)}" data-confidence="${esc(c.confidence)}" data-source-ids="${esc(c.sourceIds.join(' '))}" data-rights="${esc(c.rights)}" data-evidence-class="${esc(c.evidenceClass)}">
+      <title>${esc(c.label)}</title>
+      <path d="${esc(c.d)}" fill="${esc(c.fill)}" fill-opacity=".26" stroke="#584c3d" stroke-width="1.5" stroke-dasharray="${c.status === 'ALTERNATIVE' ? '2 4' : '7 4'}" vector-effect="non-scaling-stroke"/>
+      <text x="${c.labelPos[0]}" y="${c.labelPos[1]}" text-anchor="middle" font-family="Georgia,serif" font-size="${9 * k}" font-weight="700" fill="#4a3a1c" stroke="#f5edd8" stroke-width="2.2" stroke-linejoin="round" paint-order="stroke" pointer-events="none">${esc(c.shortLabel)}</text>
+    </g>`).join('')}
+  </g>` : '';
   // орнаментальные углы картуша (внутр. рамка): 4 завитка + двойная линия
   // Минималистичный титульный картуш: одна чистая подложка + тонкая линейка-
   // акцент под шапкой; без вложенных рамок и угловых завитков (по просьбе).
   const cart = `
   <g class="cartouche">
-    <rect x="${x0 + 24 * k}" y="${y0 + 18 * k}" width="${cartW.toFixed(1)}" height="${84 * k}" rx="${5 * k}" class="cart-plate"/>
+    <rect x="${x0 + 24 * k}" y="${y0 + 18 * k}" width="${cartW.toFixed(1)}" height="${cartHeight}" rx="${5 * k}" class="cart-plate"/>
     <line x1="${x0 + 44 * k}" y1="${y0 + 47 * k}" x2="${(x0 + 24 * k + cartW - 20 * k).toFixed(1)}" y2="${y0 + 47 * k}" class="cart-rule"/>
     <text x="${x0 + 44 * k}" y="${y0 + 41 * k}" class="cart-over" font-size="${9 * k}">БИБЛЕЙСКИЙ АТЛАС${sheetNo ? ` · ЛИСТ ${sheetNo}` : ''}</text>
     <text x="${x0 + 44 * k}" y="${y0 + 70 * k}" class="cart-title" font-size="${25 * k}">${esc(meta.title || slug)}</text>
     <text x="${x0 + 44 * k}" y="${y0 + 90 * k}" class="cart-sub" font-size="${11.5 * k}">${esc(meta.subtitle || '')}</text>
+    ${boundaryLines.map((line, i) => `<text x="${x0 + 44 * k}" y="${y0 + (108 + i * 13) * k}" font-family="Georgia,serif" font-size="${10 * k}" fill="#4a3a1c">${esc(line)}</text>`).join('')}
   </g>`;
 
   // Легенда глифов — компакт над этап-зоной, левый низ
@@ -807,7 +850,7 @@ function renderSheet(route, opts) {
     (s.age || s.km ? `<i>${esc(String(s.age || s.km))}</i>` : '') + `</span></div>`).join('')}
   </div>` : '';
 
-  const svg = `<svg id="sheet-svg" viewBox="${x0.toFixed(1)} ${y0.toFixed(1)} ${W} ${H.toFixed(1)}" data-vb="${x0.toFixed(1)} ${y0.toFixed(1)} ${W} ${H.toFixed(1)}" data-km-per-unit="${KM_PER_UNIT[family]}" xmlns="http://www.w3.org/2000/svg" class="sheet" role="img" aria-label="${esc(meta.title || slug)} — лист Атласа">
+  const svg = `<svg id="sheet-svg" viewBox="${x0.toFixed(1)} ${y0.toFixed(1)} ${W} ${H.toFixed(1)}" data-vb="${x0.toFixed(1)} ${y0.toFixed(1)} ${W} ${H.toFixed(1)}" data-scale-status="${space.scaleStatus}"${space.kmPerUnit === null ? '' : ` data-km-per-unit="${space.kmPerUnit}"`} xmlns="http://www.w3.org/2000/svg" class="sheet" role="img" aria-label="${esc(meta.title || slug)} — лист Атласа">
 ${GEO_DEFS}
 <clipPath id="mapClip"><rect x="${(x0 + 8 * k).toFixed(1)}" y="${(y0 + 8 * k).toFixed(1)}" width="${(W - 16 * k).toFixed(1)}" height="${(H - 16 * k).toFixed(1)}"/></clipPath>
 <g class="geo" clip-path="url(#mapClip)">
@@ -816,6 +859,7 @@ ${GEO_DEFS}
 <g class="regions-layer">${regionsSvg}</g>
 ${RELIEF[family] || ''}
 ${DECOR[family] || ''}
+${uncertaintySvg}
 <path d="${routePath}" class="route-under"/>
 <path d="${routePath}" class="route"/>
 ${routeArrows.join('')}
@@ -1236,7 +1280,7 @@ function buildSheetHtml(route, opts) {
 <meta name="robots" content="noindex,nofollow">
 <title>${esc(meta.title)} — лист Атласа (светлый, awaiting G9)</title>
 <link rel="stylesheet" href="${opts.fontsHref || '../../fonts/fonts.css'}">
-<style>${sheetCss(k)}
+<style data-atlas-sheet-style>${sheetCss(k)}
 </style>
 </head>
 <body>

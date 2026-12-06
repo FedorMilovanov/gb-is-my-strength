@@ -39,12 +39,9 @@ const OUT_MD = path.join(ROOT, 'reports', 'atlas-places-extract.md');
 
 // Координатное семейство каждой карты (ATLAS-CONTRACT §6): x/y карты валидны ТОЛЬКО
 // в своём семействе. Писать их под чужим ключом — дефект (Рим не живёт в levant-фрейме).
-const SPACES = JSON.parse(fs.readFileSync(path.join(ROOT, 'data', 'atlas', 'coordinate-spaces.json'), 'utf8')).spaces;
-const MAP_FAMILY = {};
-for (const [fam, sp] of Object.entries(SPACES)) for (const slug of sp.maps || []) MAP_FAMILY[slug] = fam;
+const { coordinateSpaces } = require('./lib/atlas-coordinate-spaces');
 function familyOf(mapSlug) {
-  if (!MAP_FAMILY[mapSlug]) throw new Error(`карта "${mapSlug}" не приписана ни к одному координатному семейству в coordinate-spaces.json`);
-  return MAP_FAMILY[mapSlug];
+  return coordinateSpaces.forMap(mapSlug).family;
 }
 
 // Суффиксы локальных id, добавлявшиеся ради уникальности внутри карты.
