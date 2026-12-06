@@ -51,6 +51,8 @@ const sharedStorage=fs.readFileSync(path.join(root,'js/reader-library-storage.js
 const ownerSource=sharedStorage.slice(sharedStorage.indexOf('  function libraryFailure('),sharedStorage.indexOf('  window.GBLibraryStorage ='));
 assert.ok(ownerSource.includes('function libraryStoreSpec('));
 const keys={quotes:'gb-highlights-v1',notes:'gb-reader-notes-v1',favorites:'gb-favorites',tags:'gb-library-tags-v1',reading:'gb-library-reading-v1',revisit:'gb-library-revisit-v1'};
+const fixtureSetTimeout=(callback,delay)=>delay===0?globalThis.setTimeout(callback,0):1;
+const fixtureClearTimeout=handle=>{if(handle!==1)globalThis.clearTimeout(handle)};
 const fixture=(seed={},options={})=>{
  const raw=new Map(Object.entries(seed).map(([name,value])=>[keys[name],typeof value==='string'?value:JSON.stringify(value)]));
  const writes=[];
@@ -67,7 +69,7 @@ const fixture=(seed={},options={})=>{
   assert.equal(name,'gb-library:'+keys.notes);
   const run=queue.then(()=>fn({name}));queue=run.catch(()=>{});return run;
  }}};
- const owner=new Function('NOTES_KEY','QUOTES_KEY','LIMIT_NOTES','LIMIT_QUOTES','localStorage','navigator','window','CustomEvent','AbortController','setTimeout','clearTimeout','gbHighlightKey',ownerSource+'return {mutateLibrary,snapshotRaw,restoreRaw};')(keys.notes,keys.quotes,500,200,storage,nav,{dispatchEvent:()=>{},addEventListener:()=>{}},class{},AbortController,()=>1,()=>{},x=>x?.text);
+ const owner=new Function('NOTES_KEY','QUOTES_KEY','LIMIT_NOTES','LIMIT_QUOTES','localStorage','navigator','window','CustomEvent','AbortController','setTimeout','clearTimeout','gbHighlightKey',ownerSource+'return {mutateLibrary,snapshotRaw,restoreRaw};')(keys.notes,keys.quotes,500,200,storage,nav,{dispatchEvent:()=>{},addEventListener:()=>{}},class{},AbortController,fixtureSetTimeout,fixtureClearTimeout,x=>x?.text);
  const install=()=>{globalThis.window={GBHighlights:owner}};
  const snapshot=()=>Object.fromEntries(Object.values(keys).map(k=>[k,storage.getItem(k)]));
  return {owner,install,raw,writes,snapshot};
