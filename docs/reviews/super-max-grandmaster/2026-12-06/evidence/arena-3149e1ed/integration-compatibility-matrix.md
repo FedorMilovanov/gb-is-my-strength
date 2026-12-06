@@ -117,3 +117,56 @@ Two acceptable resolutions, owner's choice:
    follow-up.
 
 There is no third option where the gate is weakened. That is the point.
+
+---
+
+## 8. G01 x G02 composition contract — CI wiring decision
+
+**Wiring is prepared but deliberately NOT applied to main.**
+
+`genealogy-v2-contract.yml` is unowned by any open PR (checked: only
+`genealogy-v2-publishable-contract.yml` is owned, by #2456), so this lane is
+allowed to edit it. The wiring was written, validated
+(`check-workflows` 0, `actionlint` 0) and then **reverted**, because:
+
+**The composition contract is red on `main`.** Wiring it today would turn the
+Genealogy v2 Publication Safety workflow red on every push, for a defect this
+lane does not own and did not introduce.
+
+### The defect it catches (FACT, data level)
+
+`data/genealogy/v2/publishable/relations.json` on `main` contains **both** of:
+
+```
+{kind: parent, from: rahab--jos-2-1, to: salmon--rut-4-20, role: mother,
+ authority: curated-v1-explicit-field}
+{kind: spouse, from: rahab--jos-2-1, to: salmon--rut-4-20,
+ authority: curated-v1-reciprocal-spouse}
+```
+
+Rahab is simultaneously recorded as Salmon's **mother** and his **wife**.
+Scripturally (Matthew 1:5, Ruth 4:20-21) Rahab is Salmon's wife, so the `parent`
+row is wrong. Both rows are `relation-level-review-pending` — i.e. unreviewed —
+which is how the contradiction survived.
+
+**This is already fixed by G01.** At #2450 head `430e55722` the same contract
+prints `PASS: composition is consistent` — G01 removes the bad parent row
+(materialized 158, cross-type contradictions 0). The fix is therefore not mine
+to write; it lands with #2450.
+
+### Handoff
+
+`g01-g02-ci-wiring-owner-bound.patch` (34 lines) is committed in this folder.
+It adds the `Verify G01 x G02 composition consistency` step and the three
+trigger paths to `genealogy-v2-contract.yml`. Verified: `git apply --check`
+CLEAN against this branch tip, and re-applies cleanly from the committed copy.
+
+**Apply it after #2450 merges**, not before. Applying it first is what would
+make `main` red.
+
+### Classification
+
+- **FACT** — main carries a Rahab/Salmon parent+spouse contradiction, unreviewed.
+- **FACT** — G01 (#2450) removes it; contract passes at `430e55722`.
+- **FACT** — wiring the contract before #2450 turns main red; wiring after is safe.
+- **DECISION** — wiring withheld; patch handed off rather than forced.
