@@ -100,14 +100,16 @@ function inventoryMap(slug) {
     }
   }
 
-  // Научные варианты указывают на реальные места (ключ = place id, если совпадает по формату).
+  // Научные варианты указывают на реальные места (map-engine.js читает строго variants[place.id];
+  // «тематических» ключей движок не рендерит — несуществующее место = ошибка целостности, A08 Фаза 3).
   const sciKeys = Object.keys(sci);
   for (const key of sciKeys) {
     if (!placeIds.has(key)) {
-      // Не все ключи обязаны быть place id (исторически встречаются тематические ключи) — warning, не error.
+      errors.push(`scientific_variants key "${key}" references missing place`);
     }
   }
   const sciLinked = sciKeys.filter((k) => placeIds.has(k)).length;
+  const sciRows = Object.values(sci).reduce((acc, rows) => acc + (Array.isArray(rows) ? rows.length : 0), 0);
 
   // Контентные поля мест.
   const fieldCounts = {};
@@ -136,6 +138,7 @@ function inventoryMap(slug) {
       verified_waypoints: waypoints.length,
       scientific_variants: sciKeys.length,
       scientific_variants_linked: sciLinked,
+      scientific_variants_rows: sciRows,
       photos: photoCount,
       content_chars: contentChars,
       ...Object.fromEntries(Object.entries(fieldCounts).map(([k, v]) => ['places_with_' + k, v])),
@@ -159,7 +162,7 @@ function buildInventory() {
 }
 
 function toMarkdown(inv) {
-  const cols = ['places', 'stages', 'stories', 'ctx', 'layers', 'scientific_variants', 'photos', 'places_with_arch', 'places_with_dispute', 'content_chars'];
+  const cols = ['places', 'stages', 'stories', 'ctx', 'layers', 'scientific_variants', 'scientific_variants_linked', 'scientific_variants_rows', 'photos', 'places_with_arch', 'places_with_dispute', 'content_chars'];
   const lines = [];
   lines.push('# Atlas inventory — базовая линия контент-паритета (гейт G6)');
   lines.push('');
@@ -219,6 +222,14 @@ function main() {
   const inv = buildInventory();
   const integrityErrors = inv.maps.flatMap((m) => m.errors.map((e) => `${m.slug}: ${e}`));
 
+  // Integrity errors are checked BEFORE baseline-count comparison: otherwise runCheck()'s
+  // process.exit(1) on a count decrease masks unlinked scientific_variants / broken story refs.
+  if (integrityErrors.length) {
+    console.error('❌ Ошибки целостности данных карт:');
+    for (const e of integrityErrors) console.error('   - ' + e);
+    process.exit(1);
+  }
+
   if (CHECK_MODE) {
     runCheck(inv);
   } else {
@@ -226,12 +237,6 @@ function main() {
     fs.writeFileSync(REPORT_JSON, JSON.stringify(inv, null, 2) + '\n');
     fs.writeFileSync(REPORT_MD, toMarkdown(inv));
     console.log(`[atlas-inventory] карт: ${inv.maps.length}; мест: ${inv.totals.places}; baseline: data/atlas-inventory-baseline.json; отчёт: reports/atlas-inventory.md`);
-  }
-
-  if (integrityErrors.length) {
-    console.error('❌ Ошибки целостности данных карт:');
-    for (const e of integrityErrors) console.error('   - ' + e);
-    process.exit(1);
   }
 }
 

@@ -8,6 +8,12 @@
 const fs = require('fs');
 const path = require('path');
 const { getKartyHubInventory, isAtlasSheetDraft } = require('../src/lib/karty-hub-inventory.cjs');
+const { checkRouteFiles } = require('./lib/map-copy-integrity.js');
+const { checkRouteVerseFiles } = require('./lib/map-verse-quotes.js');
+const { checkPrimarySourceFiles } = require('./lib/map-primary-source-facts.js');
+const { checkScientificVariantFiles } = require('./lib/map-scientific-variants.js');
+const { checkStructureChronologyFiles } = require('./lib/map-structure-chronology.js');
+const { checkReferenceBoundsFiles } = require('./lib/map-reference-bounds.js');
 
 const ROOT = path.join(__dirname, '..');
 const ROUTES_ROOT = path.join(ROOT, 'karty');
@@ -290,6 +296,7 @@ function validateRoute(file) {
   if (scientificVariants && typeof scientificVariants === 'object' && !Array.isArray(scientificVariants)) {
     Object.entries(scientificVariants).forEach(([pid, rows]) => {
       const where = `${label}: scientific_variants.${pid}`;
+      if (!placeIds.has(pid)) bad(`${where}: unknown place id (unreachable in map-engine variants[place.id])`);
       if (!Array.isArray(rows)) bad(`${where}: must be array`);
       else rows.forEach((row, i) => {
         if (!row || typeof row !== 'object') return bad(`${where}[${i}]: not object`);
@@ -449,6 +456,13 @@ const PROTECTED_MAP_NAME_FIXTURES = [
   { wrong: 'Аварон', right: 'Аарон', why: 'canonical Synodal Russian for Aaron' },
   { wrong: 'Чекy', right: 'Чеку', why: 'Russian toponym must not end in Latin y' },
   { wrong: '<em>hе</em>', right: '<em>he</em>', why: 'Hebrew-letter transliteration must not mix Latin h and Cyrillic e' },
+  { wrong: 'Кенyon', right: 'Кеньон', why: 'Kathleen Kenyon surname must be fully Cyrillic' },
+  { wrong: 'Элияhу', right: 'Элиягу', why: 'Hebrew אֵלִיָּהוּ transliteration uses Cyrillic г, not Latin h' },
+  { wrong: 'Газa', right: 'Газа', why: 'Russian toponym Gaza must end in Cyrillic а, not Latin a' },
+  { wrong: 'слоновья кость', right: 'слоновая кость', why: 'standard Russian spelling for ivory' },
+  { wrong: 'во рву рвом', right: 'рвом', why: 'garbled moat wording in Jezreel variants' },
+  { wrong: '3ЦАРСТВ 4:26', right: '3ЦАРСТВ 10:26', why: '1,400 chariots + 12,000 horsemen quote is 3 Kingdoms 10:26; 4:26 speaks of 40,000 stalls' },
+  { wrong: 'Авенир убил Асуила', right: 'стычка отрядов Иоава и Авенира (2Цар 2:12–17)', why: 'Asahel fell later in pursuit (2 Sam 2:18–24), not at Gibeon pool; Synodal form is Асаил' },
 ];
 function collectMapCopyFiles(dir, exts, out = []) {
   for (const entry of fs.readdirSync(dir, { withFileTypes: true })) {
@@ -493,6 +507,57 @@ function checkProtectedMapNames() {
   if (!hits) ok(`protected map name fixture clean (${PROTECTED_MAP_NAME_FIXTURES.length} pair(s), ${copyFiles.length} live map copy file(s))`);
 }
 
+function checkMapCopyIntegrity(files) {
+  const result = checkRouteFiles(files);
+  for (const warning of result.warnings) console.log(`⚠️ map copy debt ratchet: ${warning}`);
+  for (const error of result.errors) bad(`map copy integrity: ${error}`);
+  if (result.ok) {
+    ok(`map copy integrity clean/ratchet-bounded (${result.files} route file(s), ${result.totalFindings} budgeted legacy hit(s))`);
+  }
+}
+
+function checkMapVerseQuotes(files) {
+  const result = checkRouteVerseFiles(files);
+  for (const warning of result.warnings) console.log(`⚠️ map verse-quote debt ratchet: ${warning}`);
+  for (const error of result.errors) bad(`map verse quotes: ${error}`);
+  if (result.ok) {
+    ok(`map verse quotes verbatim/ratchet-bounded (${result.checked} canonical block quotes vs RUSSYN, ${result.deuterocanonical} deuterocanonical vs pinned Synodal witness, ${result.inlineChecked} inline quotes checked, ${result.totalFindings + result.inlineFindings} budgeted legacy hit(s))`);
+  }
+}
+
+function checkMapScientificVariants(files) {
+  const result = checkScientificVariantFiles(files);
+  for (const error of result.errors) bad(`map scientific variants: ${error}`);
+  if (result.ok) {
+    ok(`map scientific variants linked (${result.linkedKeys}/${result.totalKeys} keys resolve to route places, ${result.totalRows} rows, ${result.adapterChecks} custom Astro adapter checked)`);
+  }
+}
+
+function checkMapStructureChronology(files) {
+  const result = checkStructureChronologyFiles(files);
+  for (const error of result.errors) bad(`map structure chronology: ${error}`);
+  if (result.ok) {
+    ok(`map structure & chronology wiring clean (${result.files} routes: stages/stories/timeline/subtitle/years consistent)`);
+  }
+}
+
+function checkMapReferenceBounds(files) {
+  const result = checkReferenceBoundsFiles(files);
+  for (const warning of result.warnings) console.log(`⚠️ map reference bounds: ${warning}`);
+  for (const error of result.errors) bad(`map reference bounds: ${error}`);
+  if (result.ok) {
+    ok(`map reference bounds clean/ratchet-bounded (${result.checkedBooks} book citations, ${result.checkedRefs} verse endpoints vs RUSSYN & pinned 1–2 Macc across ${result.files} routes)`);
+  }
+}
+
+function checkMapPrimarySourceFacts(files) {
+  const result = checkPrimarySourceFiles(files);
+  for (const error of result.errors) bad(`map primary-source facts: ${error}`);
+  if (result.ok) {
+    ok(`map primary-source facts clean (${result.checks} rule check(s) across ${result.files} route file(s))`);
+  }
+}
+
 function main() {
   if (!fs.existsSync(schemaPath)) bad('karty/_shared/route.schema.json missing');
   else ok('route schema present');
@@ -505,6 +570,12 @@ function main() {
   if (!files.length) bad('No karty/*/route.json files found');
   files.sort().forEach(validateRoute);
   checkProtectedMapNames();
+  checkMapCopyIntegrity(files);
+  checkMapVerseQuotes(files);
+  checkMapPrimarySourceFacts(files);
+  checkMapScientificVariants(files);
+  checkMapStructureChronology(files);
+  checkMapReferenceBounds(files);
   const hubRouteFiles = files.filter(f => {
     try {
       return !isAtlasSheetDraft(JSON.parse(fs.readFileSync(f, 'utf8')));
