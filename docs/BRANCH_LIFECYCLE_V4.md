@@ -127,13 +127,13 @@ This authority applies only to the owner's canonical PR. It does not authorize m
 
 ### 9.1 Readiness gate
 
-Before marking a PR ready or merging it, the lane owner verifies:
+Before marking a PR ready, the lane owner verifies implementation readiness and applicable pre-review evidence. Before merging (or entering a required merge queue), the lane owner additionally verifies the merge-only requirements below:
 
 - the actual diff still matches the declared bounded scope and source of truth;
-- the exact current PR head SHA is known, and all checks required for the changed surface cover that exact head (or the exact test-merge / merge-queue candidate when repository protection requires it);
-- every applicable required check has a valid passing result; `success` is passing, while `neutral` or `skipped` is acceptable only when the check's contract explicitly establishes that the gate was not applicable and no required validation was bypassed;
+- the exact current PR head SHA is known; before merge, all checks required for the changed surface cover that exact head (or the exact test-merge / merge-queue candidate when repository protection requires it);
+- before merge, every applicable required check has a valid passing result; `success` is passing, while `neutral` or `skipped` is acceptable only when the check's contract explicitly establishes that the gate was not applicable and no required validation was bypassed;
 - `failure`, `timed_out`, `cancelled`, `action_required`, `startup_failure`, pending, queued or in-progress required checks are not treated as a green result;
-- required review approvals and required conversation resolution are satisfied; substantive review comments are answered or resolved;
+- **Before merge:** required review approvals and required conversation resolution are satisfied; substantive review comments are answered or resolved. Do not require approvals that can only be obtained after the draft becomes ready as a prerequisite for marking it ready;
 - Shared Files Guard and semantic lane ownership show no unresolved collision; the PR has no unresolved merge conflict;
 - any temporary writer, workflow, trigger, patcher or other automation introduced by the lane is removed;
 - the base branch is current when strict status checks, a merge queue or an actual conflict requires it.
@@ -142,10 +142,10 @@ Use proportionate checks from `WORK_MODES.md`. Do not run every repository check
 
 ### 9.2 Complete the owned PR without routine approval requests
 
-When the readiness gate is satisfied:
+When implementation readiness is satisfied:
 
-1. The lane owner marks its own draft PR ready for review.
-2. It checks GitHub's current mergeability and active repository rules.
+1. The lane owner marks its own draft PR ready for review, without waiting for approvals or checks that can only start after that transition.
+2. It obtains any required independent review and completes any checks triggered by readiness. Before merge, it verifies the full readiness gate and checks GitHub's current mergeability and active repository rules.
 3. It uses the repository-required merge queue when one is required; otherwise it performs the permitted merge, normally **squash merge** for one logical lane.
 4. The merge request is bound to the exact reviewed head SHA where the API or tool supports an expected-head guard. If the head moves, stop and re-evaluate the new head instead of merging the stale snapshot.
 5. It verifies that GitHub reports the PR as merged and records the resulting merge SHA.
@@ -176,7 +176,7 @@ After merging:
 - record the merge commit SHA and verify that the intended change is present on the current base branch;
 - run post-merge checks only when the change or repository contract requires them;
 - claim production/live success only with separate live evidence;
-- leave branch deletion and cleanup to the classifications and owner-approval rules below.
+- leave branch deletion and cleanup to the disposition and owner-approval rules in §§6 and 10; do not enable automatic deletion of merged branches until the existing branch inventory is reconciled and active-agent exceptions are explicit; for old squash-merged branches, prove patch/file equivalence or use PR records when ancestry alone is insufficient.
 
 The completion report should be concise and factual: PR link, final reviewed head SHA, applicable check result, merge SHA, and any remaining production or follow-up work. Do not repeat the full execution diary or ask what to do next when the assigned scope is complete.
 
