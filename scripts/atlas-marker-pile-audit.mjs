@@ -17,10 +17,18 @@
  * наложения, где подписи тоже свалятся в кучу.
  *
  * ПРАВИЛО.
- *   НЕОЗНАЧЕННАЯ куча — хотя бы у двух мест в куче совпадают и `labelAnchor`,
- *   и `leader`. Тогда подписи действительно накладываются друг на друга.
- *   ОСОЗНАННАЯ — все места в куче имеют различимые подписи (разный anchor или
- *   разный leader), и пользователь доберётся до каждого через cycle-tap.
+ *   НЕОЗНАЧЕННАЯ куча — прямоугольники подписей двух мест в куче ПЕРЕСЕКАЮТСЯ.
+ *   Тогда текст действительно читается как каша, и разводить надо.
+ *   ОСОЗНАННАЯ — подписи не пересекаются, и до каждого места добираются
+ *   cycle-tap'ом.
+ *
+ * ПОЧЕМУ НЕ «СОВПАЛ slug». Первая версия судила по строке `anchor|leader|side`:
+ * совпала — неосознанная. Это косвенный признак. Он ошибается в обе стороны:
+ * два разных якоря (`n` и `ne`) могут дать пересекающиеся подписи и были бы
+ * названы осознанными, а одинаковый `anchor+leader` при разном `side` —
+ * осознанным по случайности. Геометрия подписей уже посчитана в
+ * `atlas-label-audit` (`labelBox`), поэтому берём её напрямую и сравниваем
+ * прямоугольники.
  *
  * Это НЕ ослабление гейта: количество находок не уменьшается, а делится на два
  * класса, и «неознaware» остаётся красным. Смысл в том, что осознанную кучу
@@ -34,6 +42,7 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { labelBox } from './atlas-label-audit.js';
 
 const ROOT = path.dirname(fileURLToPath(new URL('.', import.meta.url)));
 const KARTY = path.join(ROOT, 'karty');
@@ -58,7 +67,13 @@ function audit(route, slug) {
       if (distance >= PILE_RADIUS) continue;
       const a = places[i];
       const b = places[j];
-      const intentional = slugOf(a) !== slugOf(b);
+      // Геометрия подписей — тот же `labelBox`, что и в аудите, чтобы оба
+      // инструмента не разошлись в модели (F11: 4.8/8, leader, авто-сдвиг).
+      const boxA = labelBox(a, places);
+      const boxB = labelBox(b, places);
+      const overlapW = Math.min(boxA.x + boxA.w, boxB.x + boxB.w) - Math.max(boxA.x, boxB.x);
+      const overlapH = Math.min(boxA.y + boxA.h, boxB.y + boxB.h) - Math.max(boxA.y, boxB.y);
+      const overlaps = overlapW > 0 && overlapH > 0;
       piles.push({
         slug,
         at: `${a.x},${a.y}`,
@@ -66,7 +81,8 @@ function audit(route, slug) {
         places: [a.id, b.id],
         anchors: [a.labelAnchor ?? '-', b.labelAnchor ?? '-'],
         leaders: [a.leader ? `${a.leader.dx},${a.leader.dy}` : '-', b.leader ? `${b.leader.dx},${b.leader.dy}` : '-'],
-        verdict: intentional ? 'INTENTIONAL' : 'UNINTENTIONAL',
+        overlap: overlaps ? `${overlapW.toFixed(1)}x${overlapH.toFixed(1)}` : null,
+        verdict: overlaps ? 'UNINTENTIONAL' : 'INTENTIONAL',
       });
     }
   }
@@ -95,7 +111,7 @@ for (const slug of slugs) {
   for (const p of piles) {
     const mark = p.verdict === 'INTENTIONAL' ? '✔' : '❌';
     console.log(`  ${mark} @${p.at} d=${p.distance} [${p.verdict}] ${p.places.join(' × ')}`);
-    console.log(`      anchors=${p.anchors.join('/')}  leaders=${p.leaders.join(' / ')}`);
+    console.log(`      anchors=${p.anchors.join('/')}  leaders=${p.leaders.join(' / ')}` + (p.overlap ? `  ПЕРЕКРЫТИЕ=${p.overlap}` : ''));
   }
 }
 console.log(`\nВСЕГО: осознанных ${intentional}, неосознанных ${unintentional}`);

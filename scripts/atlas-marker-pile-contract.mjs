@@ -75,6 +75,31 @@ assert.equal(auditPiles(pair({ labelAnchor: 'nw', leader: { dx: -8, dy: -8 } },
 assert.equal(auditPiles(pair({}, {}), 'fixture')[0].verdict, 'UNINTENTIONAL',
   'два голых места в одной точке обязаны давать UNINTENTIONAL');
 
+// Косвенное правило («совпал anchor|leader|side») пропускало этот случай:
+// якоря РАЗНЫЕ (n и ne), но плашка шире смещения якоря, и подписи реально
+// пересекаются на 10x10. Геометрическое правило его ловит — это и есть причина
+// отказа от slug-эвристики.
+{
+  const nne = { meta: { canvas: { w: 400, h: 300 } }, places: [
+    { id: 'a', name: 'Альфа', x: 100, y: 100, labelAnchor: 'n' },
+    { id: 'b', name: 'Бета', x: 101, y: 100, labelAnchor: 'ne' },
+  ] };
+  const r = auditPiles(nne, 'fixture')[0];
+  assert.equal(r.verdict, 'UNINTENTIONAL',
+    'разные, но соседние якоря (n/ne) обязаны ловиться: плашка шире смещения якоря');
+  assert.ok(r.overlap, 'у неосознанной кучи обязан быть измеренный прямоугольник перекрытия');
+}
+
+// И наоборот: e/w при той же тесноте подписи не пересекают — INTENTIONAL.
+{
+  const ew = { meta: { canvas: { w: 400, h: 300 } }, places: [
+    { id: 'a', name: 'Альфа', x: 100, y: 100, labelAnchor: 'e' },
+    { id: 'b', name: 'Бета', x: 101, y: 100, labelAnchor: 'w' },
+  ] };
+  assert.equal(auditPiles(ew, 'fixture')[0].verdict, 'INTENTIONAL',
+    'e/w разводят подписи по разные стороны — это осознанная декластеризация');
+}
+
 // 3. Граница.
 assert.equal(auditPiles({ places: [{ id: 'a', x: 300, y: 200 }, { id: 'b', x: 316, y: 200 }] }, 'b').length, 0,
   'ровно 2*MARKER_R не считается кучей');
@@ -103,5 +128,5 @@ assert.deepEqual(unintentionalReal, [],
   `неосознанные кучи в репозитории: ${unintentionalReal.slice(0, 5).join('; ')}`);
 
 console.log('✅ ATLAS MARKER PILE CONTRACT: PASS');
-console.log(`   пар проверено: ${pilePairs}; все INTENTIONAL (подписи разведены anchor+leader)`);
+console.log(`   пар проверено: ${pilePairs}; все INTENTIONAL (прямоугольники подписей не пересекаются)`);
 console.log(`   движок: resolveTapTarget:${pileFnLine} + pileTapState cycle-tap, MARKER_TAP_RADIUS=${PILE_R}`);
