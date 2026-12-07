@@ -17,14 +17,14 @@ const EXPECTED_CACHES = new Set([
 ]);
 const OFFLINE_FALLBACK = '/404.html';
 const PRECACHE_ASSETS = [
-  '/css/site.css?v=a0716ec7',
+  '/css/site.css?v=362acb63',
   '/css/home.css?v=4a2fa9a3',
   '/css/command-palette.css?v=3b88813f',
   '/css/mobile-hotfix.css?v=9cfd6aee',
   '/css/nagornaya-mobile-toc.css?v=623e0845',
   '/css/floating-cluster.css?v=7e3c5bdf',
   '/css/series-samizdat.css?v=6d9658bd',
-  '/css/reader-preferences.css?v=7fcac21b',
+  '/css/reader-preferences.css?v=cc95f6d6',
   '/css/enhancements-runtime.css?v=d195a91d',
   '/css/highlights-runtime.css?v=99e2937d',
   '/css/sw-toast.css?v=2e540077',
@@ -49,7 +49,7 @@ const PRECACHE_ASSETS = [
   '/js/sw-register.js?v=921dd6a2',
   '/js/nagornaya-mobile-toc.js?v=b4714592',
   '/js/floating-cluster-controller.js?v=bd9587e5',
-  '/js/reader-preferences-head.js?v=41ac60a6',
+  '/js/reader-preferences-head.js?v=da07998c',
   '/js/reader-preferences.js?v=f7880f37',
   '/js/reader-state.js?v=b5ffaed9',
   '/pagefind/pagefind.js',

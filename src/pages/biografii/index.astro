@@ -69,7 +69,7 @@ import SiteSectionsMenu from '@/components/article-pilots/_shared/SiteSectionsMe
         <section class="h-hero" data-pagefind-body aria-label="Биографии служителей">
           <nav aria-label="Хлебные крошки" style="margin-bottom:16px;">
             <ol style="list-style:none;padding:0;margin:0;display:flex;align-items:center;gap:6px;font-size:13px;flex-wrap:wrap;">
-              <li><a href="../" class="gb-text-link">Главная</a></li>
+              <li><a href="../" class="gb-text-link" style="display:inline-flex;align-items:center;min-height:28px;padding-block:4px;margin-block:-4px;">Главная</a></li>
               <li aria-hidden="true" style="color:var(--h-muted);opacity:.5;">›</li>
               <li style="color:var(--h-text,var(--text));font-weight:500;"><span aria-current="page">Биографии служителей</span></li>
             </ol>
@@ -113,3 +113,15 @@ import SiteSectionsMenu from '@/components/article-pilots/_shared/SiteSectionsMe
     </div>
   </body>
 </html>
+
+<style>
+  /* Print removes the cover's positioned containing block and scrim.
+     Keep the caption with its image instead of sending it to the footer. */
+  @media print {
+    .bio-cover .bio-cover__caption {
+      position: static;
+      inset: auto;
+      transform: none;
+    }
+  }
+</style>

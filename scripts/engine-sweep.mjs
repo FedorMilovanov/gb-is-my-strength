@@ -723,6 +723,10 @@ for (const [id, url] of SINGLES) {
     const bs = body ? getComputedStyle(body) : null;
     const ps = pageWrap ? getComputedStyle(pageWrap) : null;
     const hs = hero ? getComputedStyle(hero) : null;
+    const caption = document.querySelector('.gbs2-hero-cap');
+    const capStyle = caption ? getComputedStyle(caption) : null;
+    const capRect = caption?.getBoundingClientRect();
+    const heroRect = hero?.getBoundingClientRect();
     return {
       visibleChrome,
       bodyOpacity: bs?.opacity, bodyColor: bs?.color,
@@ -732,14 +736,22 @@ for (const [id, url] of SINGLES) {
       heroBefore: getComputedStyle(document.querySelector('.gbs2-hero'), '::before').display,
       heroAfter: getComputedStyle(document.querySelector('.gbs2-hero'), '::after').display,
       heroPaddingTop: getComputedStyle(document.querySelector('.gbs2-hero')).paddingTop,
-      heroCapDisplay: getComputedStyle(document.querySelector('.gbs2-hero-cap')).display,
+      heroCapDisplay: capStyle?.display,
+      heroCapPosition: capStyle?.position,
+      heroCapVisible: !!capRect && capRect.width > 0 && capRect.height > 0 &&
+        capStyle.visibility === 'visible' && Number(capStyle.opacity) > 0,
+      heroCapHasText: !!caption?.textContent?.trim(),
+      heroCapBelowImage: !!capRect && !!heroRect && heroRect.height > 0 &&
+        capRect.top >= heroRect.bottom - 0.5,
       worldDisplay: getComputedStyle(document.querySelector('.gbs2-world')).display
     };
   });
   R('print', 'A4 media hides chrome and restores readable normal flow',
     !!printLayout && printLayout.visibleChrome.length === 0 && Number(printLayout.bodyOpacity) === 1 &&
     printLayout.heroPosition !== 'fixed' && printLayout.heroBefore === 'none' && printLayout.heroAfter === 'none' &&
-    printLayout.heroPaddingTop === '0px' && printLayout.heroCapDisplay === 'none' && printLayout.worldDisplay === 'block' &&
+    printLayout.heroPaddingTop === '0px' && printLayout.worldDisplay === 'block' &&
+    printLayout.heroCapDisplay === 'block' && printLayout.heroCapPosition === 'static' &&
+    printLayout.heroCapVisible && printLayout.heroCapHasText && printLayout.heroCapBelowImage &&
     printLayout.bodyPaddingTop === '0px' && printLayout.bodyPaddingBottom === '0px' &&
     printLayout.pageWrapPaddingTop === '0px' && printLayout.pageWrapPaddingBottom === '0px',
     JSON.stringify(printLayout));

@@ -14,7 +14,10 @@ on:
       - 'scripts/lib/journal-atlas-contrast-review.mjs'
       - 'public/images/journal/**'
       - 'research/news-visual-engineering/**'
+      - 'scripts/journal-print-semantic-pagination.py'
       - 'scripts/lib/journal-print-pdf.py'
+      - 'scripts/lib/journal-print-pdf-test.py'
+      - 'data/journal-print-word-floor.json'
       - 'scripts/g3-history-publication-contract.mjs'
       - 'data/route-profiles/journal-dossiers-g3-history.json'
       - 'data/search-manifest.json'
@@ -58,7 +61,10 @@ on:
       - 'scripts/lib/journal-atlas-contrast-review.mjs'
       - 'public/images/journal/**'
       - 'research/news-visual-engineering/**'
+      - 'scripts/journal-print-semantic-pagination.py'
       - 'scripts/lib/journal-print-pdf.py'
+      - 'scripts/lib/journal-print-pdf-test.py'
+      - 'data/journal-print-word-floor.json'
       - 'scripts/g3-history-publication-contract.mjs'
       - 'data/route-profiles/journal-dossiers-g3-history.json'
       - 'data/search-manifest.json'
@@ -97,8 +103,9 @@ concurrency:
 
 jobs:
   native-mobile-navigation:
+    # Match the canonical Pages runner; ubuntu-latest/Resolute exhausted the 55-minute three-engine browser gate.
     name: G3/JOURNAL mobile keyboard and sources (${{ matrix.engine }})
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
     timeout-minutes: 55
     strategy:
       fail-fast: false
@@ -230,7 +237,7 @@ jobs:
 
   actual-paper:
     name: G3/JOURNAL real PDF A4/Letter JS/noJS
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
     timeout-minutes: 55
     steps:
       - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2
@@ -260,6 +267,8 @@ jobs:
           npx playwright install --with-deps chromium
           python3 -m pip install --disable-pip-version-check 'PyMuPDF==1.26.6'
           python3 -c 'import fitz; print("PyMuPDF", fitz.VersionBind)'
+      - name: Verify mandatory authored PDF completeness floor
+        run: python3 scripts/lib/journal-print-pdf-test.py
       - name: Capture and inspect 24 actual printed PDFs
         shell: bash
         run: |
@@ -278,6 +287,12 @@ jobs:
           node scripts/journal-editorial-browser.mjs \
             --origin=http://127.0.0.1:4177 --browser=chromium --suite=print \
             --output=reports/g3-history-paper
+      - name: Verify live TOC destinations and wind-down intro on actual PDF pages
+        run: |
+          python3 scripts/journal-print-semantic-pagination.py \
+            --dist dist \
+            --capture reports/g3-history-paper/print/capture.json \
+            --output reports/g3-history-paper/print/semantic-pagination.json
       - name: Retain PDF text/page findings and 24 original print captures
         if: always()
         uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a # v4.4.3
@@ -289,7 +304,7 @@ jobs:
 
   news-document-exhibit:
     name: NEWS document exhibit (${{ matrix.engine }})
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
     timeout-minutes: 45
     strategy:
       fail-fast: false

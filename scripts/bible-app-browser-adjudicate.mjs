@@ -3,10 +3,9 @@
  * Adjudicate the raw Bible App browser report without hiding product failures.
  *
  * The deep contract intentionally runs with outbound Telegram and telemetry
- * isolated from the public network. Chromium/WebKit differ in how they expose
- * a target=_blank navigation whose response is locally fulfilled (popup page
- * may remain blank or never materialize), and WebKit reports two known browser
- * environment diagnostics that are not site failures. Those are excluded here;
+ * isolated from the public network. Telegram is fulfilled with a local HTML
+ * document, so popup creation and exact popup URL are mandatory in both engines.
+ * Only the two known WebKit environment diagnostics are excluded here;
  * all geometry, navigation, href/startapp, focus, page/runtime and asset
  * failures remain fail-closed.
  */
@@ -14,6 +13,7 @@ import { readFile, writeFile } from 'node:fs/promises';
 import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { dirname } from 'node:path';
+import { isDeepStrictEqual } from 'node:util';
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..');
 const REPORTS = join(ROOT, 'reports', 'bible-app-browser');
@@ -23,29 +23,149 @@ if (!['chromium', 'webkit'].includes(engine)) throw new Error(`Unsupported engin
 const rawPath = join(REPORTS, `bible-app-browser-${engine}.json`);
 const raw = JSON.parse(await readFile(rawPath, 'utf8'));
 
-function isEnvironmentNoise(failure) {
+function isEnvironmentNoise(failure, browser = engine) {
   const contract = String(failure.contract || '');
-  const detail = String(failure.detail || '');
+  const diagnostics = failure.diagnostics;
 
-  // The anchor click itself already ran. With t.me fulfilled locally as 204,
-  // engines do not guarantee a materialized popup document or final popup URL.
-  // Exact href/startapp, target and rel assertions remain mandatory in raw data.
-  if (/:popup(?:-url)?$/.test(contract)) return true;
+  // Preserve event boundaries. A joined display string is not a diagnostic:
+  // one known warning must never waive a different error in the same row.
+  if (browser !== 'webkit' || !Array.isArray(diagnostics) || diagnostics.length === 0 ||
+      diagnostics.some((message) => typeof message !== 'string' || !message) ||
+      failure.detail !== diagnostics.join(' | ')) return false;
 
-  // WebKit emits these from the isolated browser environment. They do not come
-  // from a same-origin production asset or application exception.
-  // Headless WebKit reports denied external Yandex watch requests as XHR
-  // page errors (and may serialize https:// as "https: /"). Only that
-  // exact third-party telemetry failure is environment noise; all same-origin
-  // page errors, other XHRs and application failures remain actionable.
-  if (engine === 'webkit' && contract === 'runtime:pageerror' &&
-      /^XMLHttpRequest cannot load https:\s*\/{1,2}mc\.yandex\.(?:ru|com)\/watch\/\d+/i.test(detail)) return true;
-  if (engine === 'webkit' && contract === 'runtime:console-error' && /interactive-widget/i.test(detail)) return true;
-
+  if (contract === 'runtime:pageerror') {
+    // WebKit can serialize https:// as "https: /". Accept only a complete
+    // individual denied Yandex watch request, never a prefix of a mixed row.
+    return diagnostics.every((message) =>
+      /^XMLHttpRequest cannot load https: ?\/{1,2}mc\.yandex\.(?:ru|com)\/watch\/\d+(?:\?[^\s|]*)?(?: due to access control checks\.)?$/i.test(message));
+  }
+  if (contract === 'runtime:console-error') {
+    return diagnostics.every((message) =>
+      message === 'Viewport argument key "interactive-widget" not recognized and ignored.');
+  }
   return false;
 }
 
-const ignored = raw.failures.filter(isEnvironmentNoise);
+function verifyDiagnosticAdjudication() {
+  const viewport = 'Viewport argument key "interactive-widget" not recognized and ignored.';
+  const telemetry = 'XMLHttpRequest cannot load https: /mc.yandex.com/watch/108353327?wmode=7';
+  const typeError = 'TypeError: application failure';
+  const row = (contract, diagnostics) => ({ contract, diagnostics, detail: diagnostics.join(' | ') });
+  const fixtures = [
+    [row('runtime:console-error', [viewport, viewport]), 'webkit', true],
+    [row('runtime:pageerror', [telemetry]), 'webkit', true],
+    [row('runtime:pageerror', [telemetry, telemetry.replace('https: /', 'https://') + ' due to access control checks.']), 'webkit', true],
+    [row('runtime:console-error', [viewport, typeError]), 'webkit', false],
+    [row('runtime:console-error', [typeError, viewport]), 'webkit', false],
+    [row('runtime:pageerror', [telemetry, typeError]), 'webkit', false],
+    [row('runtime:pageerror', [typeError, telemetry]), 'webkit', false],
+    [row('runtime:console-error', [typeError + ' interactive-widget']), 'webkit', false],
+    [row('runtime:pageerror', [telemetry + ' | ' + typeError]), 'webkit', false],
+    [row('runtime:pageerror', [telemetry.replace('mc.yandex.com', 'mc.yandex.com.evil.example')]), 'webkit', false],
+    [row('runtime:pageerror', [telemetry.replace('/watch/108353327', '/watch/108353327evil')]), 'webkit', false],
+    [row('runtime:console-error', [viewport]), 'chromium', false],
+    [row('app:hero-launch:popup', [viewport]), 'webkit', false],
+    [{ contract: 'runtime:console-error', detail: viewport }, 'webkit', false],
+    [{ ...row('runtime:console-error', [viewport]), detail: viewport + ' | ' + typeError }, 'webkit', false],
+  ];
+  for (const [index, [failure, browser, expected]] of fixtures.entries()) {
+    if (isEnvironmentNoise(failure, browser) !== expected) {
+      throw new Error('Bible App diagnostic adjudication fixture failed: ' + (index + 1));
+    }
+  }
+  console.log('Bible App diagnostic adjudication: ' + fixtures.length + '/' + fixtures.length + ' controls PASS');
+}
+verifyDiagnosticAdjudication();
+
+// The adjudicator is an independent witness of the required scenario matrix.
+const requiredViewports = [
+  { id: 'mobile-320', width: 320, height: 760, mobile: true },
+  { id: 'mobile-390', width: 390, height: 844, mobile: true },
+  { id: 'desktop-1440', width: 1440, height: 900, mobile: false },
+];
+const requiredRoutes = ['/', '/app/', '/hard-texts/duhi-v-temnice-noi-kreshchenie-pobeda/', '/hard-texts/blagovestie-mertvym-1-petra-4-5-6/'];
+const genericContracts = ['document:status', 'runtime:pageerror', 'runtime:console-error', 'assets:same-origin', 'layout:no-horizontal-overflow', 'document:title', 'document:h1'];
+const launchContracts = (name) => ['visible', 'href', 'target-blank', 'noopener', 'noreferrer', 'touch-target', 'inside-viewport', 'focusable', 'visible-focus', 'popup', 'popup-url'].map((suffix) => `${name}:${suffix}`);
+const internalContracts = (name) => [`${name}:visible`, `${name}:route`];
+const rowKey = ({ viewport, route, contract }) => JSON.stringify([viewport, route, contract]);
+const requiredRows = requiredViewports.flatMap((vp) => requiredRoutes.flatMap((route, index) => {
+  const specific = index === 0 ? [
+    ...(vp.mobile ? ['home:mobile-menu-trigger', 'home:mobile-menu-open'] : []),
+    'home:app-entry-visible', 'home:app-entry-target-height', 'home:app-entry-route',
+  ] : index === 1 ? [
+    'app:preview-visible', 'app:preview-three-modes',
+    ...['app:hero-launch', 'app:chapter3-launch', 'app:chapter4-launch'].flatMap(launchContracts),
+    ...['app:brand-home', 'app:chapter3-research', 'app:chapter4-research'].flatMap(internalContracts),
+  ] : [
+    'chapter:cta-count', 'chapter:compact-after-header', 'chapter:full-after-prose', 'chapter:cta-visible',
+    'chapter:first-variant-compact', 'chapter:start-param', 'chapter:study-flow-copy', ...launchContracts('chapter:launch'),
+  ];
+  return [...genericContracts, ...specific].map((contract) => ({ viewport: vp.id, route, contract }));
+}));
+const requiredKeys = new Set(requiredRows.map(rowKey));
+
+function validateRawReport(report, browser) {
+  const reject = (reason) => { throw new Error(`Invalid Bible App ${browser} report: ${reason}`); };
+  if (report?.schemaVersion !== 2 || report.engine !== browser) reject('schema or engine mismatch');
+  if (!isDeepStrictEqual(report.routes, requiredRoutes) || !isDeepStrictEqual(report.viewports, requiredViewports)) reject('route or viewport matrix mismatch');
+  if (!Array.isArray(report.results) || !Array.isArray(report.failures)) reject('missing result or failure rows');
+  const seen = new Set();
+  for (const row of report.results) {
+    if (!row || row.engine !== browser || !requiredViewports.some((vp) => vp.id === row.viewport) ||
+        typeof row.route !== 'string' || typeof row.contract !== 'string' || !row.contract ||
+        typeof row.ok !== 'boolean' || typeof row.detail !== 'string') reject('malformed result row');
+    const key = rowKey(row);
+    if (seen.has(key)) reject(`duplicate result ${key}`);
+    if (row.ok && !requiredKeys.has(key)) reject(`unexpected successful result ${key}`);
+    seen.add(key);
+  }
+  const failures = report.results.filter((row) => !row.ok);
+  if (report.contracts !== report.results.length || report.failed !== failures.length ||
+      report.passed !== report.results.length - failures.length || !isDeepStrictEqual(report.failures, failures)) reject('inconsistent counters or failure rows');
+  for (const key of requiredKeys) if (!seen.has(key)) reject(`missing mandatory result ${key}`);
+}
+
+function verifyReportValidation() {
+  const fixture = () => ({ schemaVersion: 2, engine: 'chromium', routes: requiredRoutes, viewports: requiredViewports,
+    contracts: requiredRows.length, passed: requiredRows.length, failed: 0, failures: [],
+    results: requiredRows.map((row) => ({ ...row, engine: 'chromium', ok: true, detail: '' })) });
+  const recount = (report) => {
+    report.contracts = report.results.length;
+    report.failures = report.results.filter((row) => !row.ok);
+    report.failed = report.failures.length;
+    report.passed = report.contracts - report.failed;
+  };
+  validateRawReport(fixture(), 'chromium');
+  const failure = fixture();
+  failure.results[0].ok = false;
+  recount(failure);
+  validateRawReport(failure, 'chromium');
+  const mutations = [
+    (r) => { r.results = []; recount(r); },
+    (r) => { r.engine = 'webkit'; r.failed = 6; r.results = []; },
+    (r) => { r.results[0].engine = 'webkit'; },
+    (r) => { r.results.pop(); recount(r); },
+    (r) => { r.results[r.results.length - 1] = r.results[0]; },
+    (r) => { r.failed = 6; },
+    (r) => { r.results[0].ok = false; r.passed--; r.failed++; },
+    (r) => { r.results[0].ok = 'true'; },
+    (r) => { r.results[0].contract = 'unexpected'; },
+    (r) => { r.routes = []; },
+    (r) => { r.viewports = []; },
+  ];
+  for (const [index, mutate] of mutations.entries()) {
+    const report = fixture();
+    mutate(report);
+    let rejected = false;
+    try { validateRawReport(report, 'chromium'); } catch { rejected = true; }
+    if (!rejected) throw new Error(`Bible App report validation fixture ${index + 1} accepted invalid evidence`);
+  }
+  console.log(`Bible App report validation: ${mutations.length + 2}/${mutations.length + 2} controls PASS (${requiredKeys.size} required results)`);
+}
+verifyReportValidation();
+validateRawReport(raw, engine);
+
+const ignored = raw.failures.filter((failure) => isEnvironmentNoise(failure));
 const actionable = raw.failures.filter((failure) => !isEnvironmentNoise(failure));
 const adjudicated = {
   schemaVersion: 1,

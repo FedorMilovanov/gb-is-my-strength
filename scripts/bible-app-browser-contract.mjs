@@ -49,8 +49,10 @@ const MIME = {
 };
 const results = [];
 
-function rec(vp, route, contract, ok, detail = '') {
-  results.push({ engine: ENGINE, viewport: vp.id, route, contract, ok: Boolean(ok), detail: String(detail || '') });
+function rec(vp, route, contract, ok, detail = '', diagnostics) {
+  const result = { engine: ENGINE, viewport: vp.id, route, contract, ok: Boolean(ok), detail: String(detail || '') };
+  if (Array.isArray(diagnostics)) result.diagnostics = [...diagnostics];
+  results.push(result);
 }
 function slug(route) {
   return route === '/' ? 'home' : route.replace(/^\/+|\/+$/g, '').replace(/[^a-z0-9а-яё_-]+/gi, '-').slice(0, 80);
@@ -102,30 +104,106 @@ async function elementShot(locator, vp, route, suffix) {
   await locator.screenshot({ path: join(dir, `${slug(route)}-${suffix}.png`), animations: 'disabled' }).catch(() => {});
 }
 
+const CRITICAL_RESOURCE_TYPES = new Set(['document', 'script', 'stylesheet', 'xhr', 'fetch']);
+
+function isKnownTelemetryLoadError(message, source) {
+  if (message !== 'Failed to load resource: net::ERR_FAILED') return false;
+  try {
+    const url = new URL(source);
+    return url.protocol === 'https:' && !url.port && !url.username && !url.password &&
+      ['mc.yandex.ru', 'mc.yandex.com'].includes(url.hostname) && /^\/watch\/\d+$/.test(url.pathname);
+  } catch { return false; }
+}
+
+function isCriticalSameOriginAsset(base, url, kind) {
+  return CRITICAL_RESOURCE_TYPES.has(kind) && new URL(url).origin === new URL(base).origin;
+}
+
 async function setupContext(browser, vp, base) {
   const context = await browser.newContext({
     viewport: { width: vp.width, height: vp.height }, locale: 'ru-RU', reducedMotion: 'reduce', serviceWorkers: 'block',
   });
-  // Do not contact Telegram during CI. A real click still opens a popup whose
-  // requested URL is verified exactly, while the response is fulfilled locally.
-  await context.route('https://t.me/**', (route) => route.fulfill({ status: 204, body: '' }));
+  // Keep Telegram offline in CI, but fulfill a real document navigation.
+  // HTTP 204 suppresses document creation and cannot witness a new tab.
+  await context.route('https://t.me/**', (route) => route.fulfill({
+    status: 200,
+    contentType: 'text/html; charset=utf-8',
+    body: '<!doctype html><html lang="en"><title>Telegram navigation fixture</title><body>Offline navigation fixture</body></html>',
+  }));
   const page = await context.newPage();
   const state = { pageErrors: [], consoleErrors: [], badAssets: [] };
-  page.on('pageerror', (e) => state.pageErrors.push(String(e).slice(0, 400)));
+  page.on('pageerror', (e) => state.pageErrors.push(String(e)));
   page.on('console', (m) => {
     if (m.type() !== 'error') return;
     const text = m.text();
-    if (/Failed to load resource: net::ERR_FAILED/i.test(text)) return; // external telemetry blocked by browser/network
-    state.consoleErrors.push(text.slice(0, 400));
+    const source = m.location().url;
+    // A generic network diagnostic alone does not establish an external origin.
+    if (isKnownTelemetryLoadError(text, source)) {
+      const url = new URL(source);
+      console.log('Known external telemetry load failure: ' + url.origin + url.pathname);
+      return;
+    }
+    state.consoleErrors.push(text);
   });
   page.on('response', (response) => {
-    if (!response.url().startsWith(base) || response.status() < 400) return;
-    const kind = response.request().resourceType();
-    if (['document', 'script', 'stylesheet', 'xhr', 'fetch'].includes(kind)) {
-      state.badAssets.push(`${response.status()} ${new URL(response.url()).pathname}`);
-    }
+    if (response.status() < 400 ||
+        !isCriticalSameOriginAsset(base, response.url(), response.request().resourceType())) return;
+    state.badAssets.push(`${response.status()} ${new URL(response.url()).pathname}`);
+  });
+  page.on('requestfailed', (request) => {
+    if (!isCriticalSameOriginAsset(base, request.url(), request.resourceType())) return;
+    state.badAssets.push(`${request.failure()?.errorText || '<missing failure detail>'} ${new URL(request.url()).pathname}`);
   });
   return { context, page, state };
+}
+
+async function verifyDiagnosticCapture(browser, base) {
+  const message = 'Failed to load resource: net::ERR_FAILED';
+  const telemetry = 'https://mc.yandex.ru/watch/108353327';
+  const fixtures = [
+    [message, telemetry, true],
+    [message, 'https://mc.yandex.com/watch/108353327?wmode=7', true],
+    [message, base + '/js/site.js', false],
+    [message, '', false],
+    ['TypeError: ' + message, telemetry, false],
+    [message, 'https://mc.yandex.ru.example.org/watch/108353327', false],
+    [message, telemetry + 'evil', false],
+  ];
+  for (const [index, [text, source, expected]] of fixtures.entries()) {
+    if (isKnownTelemetryLoadError(text, source) !== expected) {
+      throw new Error('Bible App capture allowlist fixture failed: ' + (index + 1));
+    }
+  }
+  const { context, page, state } = await setupContext(browser, VIEWPORTS[0], base);
+  const probeUrl = base + '/__gb-bible-diagnostic-probe__';
+  const goodUrl = base + '/__gb-bible-diagnostic-good__.js';
+  const badUrl = base + '/__gb-bible-diagnostic-failed__.js';
+  const mixed = 'TypeError: ' + message;
+  try {
+    await context.route(probeUrl, (route) => route.fulfill({
+      status: 200, contentType: 'text/html',
+      body: '<!doctype html><script src="' + goodUrl + '"></script><script src="' + badUrl +
+        '"></script><script>console.error(' + JSON.stringify(mixed) + ')</script>',
+    }));
+    await context.route(goodUrl, (route) => route.fulfill({
+      status: 200, contentType: 'application/javascript', body: 'globalThis.__gbCaptureGood = true;',
+    }));
+    await context.route(badUrl, (route) => route.abort('failed'));
+    await Promise.all([
+      page.waitForEvent('requestfailed', { predicate: (request) => request.url() === badUrl }),
+      page.goto(probeUrl, { waitUntil: 'load' }),
+    ]);
+    if (!(await page.evaluate(() => globalThis.__gbCaptureGood === true))) {
+      throw new Error('Bible App capture positive script control failed');
+    }
+    if (state.badAssets.length !== 1 || !state.badAssets[0].endsWith(' /__gb-bible-diagnostic-failed__.js')) {
+      throw new Error('Bible App same-origin request failure not isolated: ' + JSON.stringify(state.badAssets));
+    }
+    if (!state.consoleErrors.includes(mixed)) {
+      throw new Error('Bible App mixed application console error was discarded');
+    }
+    console.log('Bible App diagnostic capture: 7/7 allowlist controls PASS; real same-origin failed request and mixed console retained; successful script unaffected.');
+  } finally { await context.close(); }
 }
 
 async function go(page, state, base, route, vp) {
@@ -144,10 +222,10 @@ async function generic(page, state, route, vp) {
     });
     return { overflow: Math.max(0, root.scrollWidth - root.clientWidth), title: document.title.trim(), h1: h1?.textContent?.trim() || '' };
   });
-  rec(vp, route, 'runtime:pageerror', state.pageErrors.length === 0, state.pageErrors.join(' | '));
-  rec(vp, route, 'runtime:console-error', state.consoleErrors.length === 0, state.consoleErrors.join(' | '));
+  rec(vp, route, 'runtime:pageerror', state.pageErrors.length === 0, state.pageErrors.join(' | '), state.pageErrors);
+  rec(vp, route, 'runtime:console-error', state.consoleErrors.length === 0, state.consoleErrors.join(' | '), state.consoleErrors);
   rec(vp, route, 'assets:same-origin', state.badAssets.length === 0, state.badAssets.join(' | '));
-  rec(vp, route, 'layout:no-horizontal-overflow', facts.overflow <= 8, `${facts.overflow}px`);
+  rec(vp, route, 'layout:no-horizontal-overflow', facts.overflow <= 1, `${facts.overflow}px`);
   rec(vp, route, 'document:title', facts.title.length >= 4, facts.title);
   rec(vp, route, 'document:h1', Boolean(facts.h1), facts.h1 || 'no visible h1');
 }
@@ -193,9 +271,9 @@ async function verifyLaunch(page, selector, expected, vp, route, name) {
   rec(vp, route, `${name}:popup`, Boolean(popup), popup?.url() || 'no popup');
   if (popup) {
     await popup.waitForLoadState('domcontentloaded', { timeout: 5000 }).catch(() => {});
-    rec(vp, route, `${name}:popup-url`, popup.url() === expected, popup.url());
-    await popup.close().catch(() => {});
   }
+  rec(vp, route, `${name}:popup-url`, popup?.url() === expected, popup?.url() || 'no popup');
+  await popup?.close().catch(() => {});
 }
 
 async function clickInternal(page, base, selector, expectedRoute, vp, source, name) {
@@ -310,6 +388,7 @@ const { server, base } = await serve();
 let browser;
 try {
   browser = await launchBrowser();
+  await verifyDiagnosticCapture(browser, base);
   for (const vp of VIEWPORTS) await runViewport(browser, base, vp);
 } finally {
   await browser?.close().catch(() => {});

@@ -624,7 +624,7 @@ async function runContinuationContract(browserType, browserName, port, viewport)
           label: 'Иер 17:9',
           occurrences: Array.from({ length: 25 }, (_, index) => ({
             url: '/fixture/scripture-' + index + '/',
-            anchor: 'fixture-' + index,
+            anchor: index % 2 === 0 ? null : 'fixture-' + index,
             title: 'Fixture Scripture ' + index,
             context: 'Fixture context ' + index,
             topics: ['fixture'],
@@ -661,7 +661,12 @@ async function runContinuationContract(browserType, browserName, port, viewport)
       await page.locator('[data-scope="scripture"]').click();
       assert.equal(await page.locator('#cp-more-wrap > .cp-more').count(), 0, 'exact Scripture must clear stale continuation before index response');
       await input.fill('Иер 17:9');
-      summary.scripture = await assertPaged(page, 25, 'вх.');
+      summary.scripture = await assertPaged(page, 25, 'рез.');
+      assert.deepEqual(await page.locator('.cp-group-hd > span:first-child').allTextContents(),
+        ['Вхождения с переходом к разделу', 'Упоминания в материалах'],
+        'continued Scripture results must retain both destination groups in order');
+      assert.equal(await page.locator('.cp-group').first().locator('.cp-item[aria-label*="Переход к разделу"]').count(), 12);
+      assert.equal(await page.locator('.cp-group').last().locator('.cp-item[aria-label*="Упоминание в материале"]').count(), 13);
       await context.close();
     }
 

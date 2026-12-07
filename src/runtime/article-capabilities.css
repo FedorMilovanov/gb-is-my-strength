@@ -86,7 +86,9 @@
 .heading-anchor[data-gb-heading-anchor-owner="native-v1"] {
   display: inline-grid;
   place-items: center;
-  margin-inline-start: .4rem;
+  min-width: 28px;
+  min-height: 28px;
+  margin-inline-start: .2rem;
   color: inherit;
   opacity: .42;
   text-decoration: none;
@@ -97,6 +99,12 @@
 .heading-anchor[data-gb-heading-anchor-owner="native-v1"]:focus-visible,
 .heading-anchor[data-gb-heading-anchor-owner="native-v1"].copied {
   opacity: 1;
+}
+
+[data-gb-scroll-region="1"]:focus-visible {
+  outline: 2px solid var(--color-accent-strong, var(--color-accent, #7a2e2e));
+  outline-offset: 3px;
+  border-radius: 8px;
 }
 
 @media (max-width: 768px) {

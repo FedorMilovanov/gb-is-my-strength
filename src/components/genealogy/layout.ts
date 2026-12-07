@@ -108,6 +108,9 @@ export function buildLayout(persons: Person[], opts: LayoutOptions): LayoutResul
         source: parentId,
         target: p.id,
         type: 'smoothstep',
+        // Dagre owns the full-detail route as well as node placement. Preserve
+        // its per-edge boundary intersections and intermediate rank points.
+        data: { routePoints: g.edge(parentId, p.id).points },
         animated: false,
         style: {
           stroke: isGoldenEdge ? '#d4a857' : ls.border,

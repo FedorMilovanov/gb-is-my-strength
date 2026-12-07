@@ -174,8 +174,11 @@
     '.callout',
     '.fact-card',
     '.source-card',
+    '.context-links > a[href]',
+    '.series-card',
     '.author-card',
     '.original-author-card',
+    '.gb-accuracy-block',
     '.gbs2-timeline',
     '.series-map',
     '.series-roadmap',
@@ -190,7 +193,7 @@
     '.devotional-tail',
     '.epilogue'
   ].join(',');
-  var ROLE_CLASS_RE = /(?:^|[\s_-])(timeline|chronology|milestone|roadmap|series-map|series-overview|diagram|callout|flip-card|note-box|info-box|warn-box|quote-box|summary-card|fact-card|source-card|author-card|closing-mark|devotional-tail|epilogue)(?:$|[\s_-])/i;
+  var ROLE_CLASS_RE = /(?:^|[\s_-])(timeline|chronology|milestone|roadmap|series-map|series-overview|diagram|callout|flip-card|note-box|info-box|warn-box|quote-box|summary-card|fact-card|source-card|author-card|accuracy-block|closing-mark|devotional-tail|epilogue)(?:$|[\s_-])/i;
   var CHROME_SELECTOR = '.gbs-rail,.gbs-theme-corner,.mobile-top-bar,.mobile-bottom-bar,.toc-overlay,.gb-floater,.hrail,.gbs2-next,.gbs2-vignette,[aria-hidden="true"],[data-print-policy="exclude"],#npUniversalDemo';
   var TAIL_SELECTOR = '[data-print-tail],.article-end-block,.article-end-sdg-wrap,.article-end-sdg,.closing-mark,.devotional-tail,.epilogue,.astro-author-card,.author-card';
   var STYLE_ID = 'gb-print-pagination-contract';
@@ -250,7 +253,14 @@
       '  html body table tfoot { display: table-footer-group !important; }',
       '  html body [data-print-flow="atomic"].table-scroll { overflow: visible !important; max-height: none !important; }',
       '  html body .gb-print-closing-group { display: block !important; width: auto !important; min-width: 0 !important; margin: 0 !important; padding: 0 !important; border: 0 !important; }',
-      '  html body [data-print-tail] { display: block !important; min-height: 0 !important; height: auto !important; margin: 5mm 0 0 !important; padding: 3mm 0 0 !important; break-before: auto !important; page-break-before: auto !important; break-after: auto !important; page-break-after: auto !important; }',
+      // The trailing signature reserves no air of its own. Its 3mm top padding
+      // used to be charged on top of the block margin and could tip an already
+      // full sheet into an extra one that carried nothing but the colophon
+      // (measured on /dzhon-gill-chast-3-nasledie/: 3.9pt of room left on the
+      // last text page). The colophon never opens a sheet on its own either:
+      // break-before:avoid keeps it with whatever it closes, which is the whole
+      // point of a signature. Pages are allowed to end a line short for that.
+      '  html body [data-print-tail] { display: block !important; min-height: 0 !important; height: auto !important; margin: 3mm 0 0 !important; padding: 0 !important; break-before: avoid !important; page-break-before: avoid !important; break-after: auto !important; page-break-after: auto !important; }',
       '  html body [data-print-tail] > .article-end-sdg,',
       '  html body [data-print-tail].article-end-sdg { min-height: 0 !important; height: auto !important; margin: 0 !important; padding: 0 !important; break-before: auto !important; page-break-before: auto !important; break-after: auto !important; page-break-after: auto !important; }',
       '  /* GB_PRINT_TERMINAL_SEAL_V2_CSS */',
@@ -447,15 +457,79 @@
     try { return !!(node.compareDocumentPosition(reference) & Node.DOCUMENT_POSITION_FOLLOWING); } catch (_) { return false; }
   }
 
+  // A "keep-with-next" marker (kicker, section label, eyebrow, editorial
+  // dateline) is a label, not the content it introduces. Pairing a closing tail
+  // with one produced a group inside the label's own header — on the Gill atlas
+  // the Soli Deo Gloria block was re-parented into <header class="atlas-head">
+  // and printed above "Карта серии". Only a real flow block may be paired, and
+  // it must not live inside a heading/header wrapper: re-parenting it there
+  // would tear the wrapper apart.
+  var LABEL_ONLY_RE = /(?:^|[\s_-])(kicker|label|eyebrow|overline|dateline)(?:$|[\s_-])/i;
+
+  // The atlas header is itself the printable unit: <span class="atlas-kicker">
+  // labels <p class="atlas-title"> and <p class="atlas-intro"> inside one
+  // <header class="atlas-head">. It is a complete block, so the tail may be
+  // paired with the header as a whole, but never with a piece of it.
+  function isSelfContainedHeader(node) {
+    return !!node && node.tagName === 'HEADER' && /(?:^|\s)atlas-head(?:\s|$)/.test(
+      typeof node.className === 'string' ? node.className : ''
+    );
+  }
+
+  function isPairingBlock(node) {
+    if (!node || node.getAttribute('data-print-keep-next') === '1') return false;
+    var style = getComputedStyle(node);
+    var display = style.display;
+    if (!(display === 'block' || display === 'list-item' || display === 'flow-root' ||
+          display === 'flex' || display === 'grid' || display === 'table')) return false;
+    if (isSelfContainedHeader(node)) return true;
+    if (node.tagName === 'SPAN' || node.tagName === 'A' || node.tagName === 'LABEL' || node.tagName === 'STRONG' || node.tagName === 'B' || node.tagName === 'EM') return false;
+    var className = typeof node.className === 'string' ? node.className : '';
+    if (LABEL_ONLY_RE.test(className)) return false;
+    if (node.closest('header,figcaption,summary,h1,h2,h3,h4,h5,h6')) return false;
+    return true;
+  }
+
+  // A closing tail may only be paired with the block that DIRECTLY precedes it
+  // in the document flow. createClosingGroup MOVES the tail into a new group, so
+  // any content standing between the pair is silently reordered: measured before
+  // this guard, /articles/novoe-serdce/ teleported Soli Deo Gloria up to the hero
+  // figure, and the Gill routes re-parented it into <header class="atlas-head">
+  // above "Карта серии". When anything printable separates the two, skipping the
+  // group is the safe answer: the authored order already prints correctly.
+  function hasContentBetween(previous, tail, scope) {
+    var nodes = [];
+    try { nodes = Array.prototype.slice.call((scope || document).querySelectorAll('*')); } catch (_) { return true; }
+    for (var i = 0; i < nodes.length; i++) {
+      var node = nodes[i];
+      if (!precedes(previous, node) || !precedes(node, tail)) continue;
+      // The pairing block's own content is not "between" the pair: an atlas
+      // header carries its kicker, title and intro, and moving the whole
+      // header keeps that order intact.
+      if (node === previous || previous.contains(node)) continue;
+      // Related reading is screen-visible during beforeprint but display:none in
+      // @media print. It is not printable content between the feedback card and SDG.
+      if (node.closest && node.closest('.related-articles')) continue;
+      if (!isVisible(node)) continue;
+      var text = String(node.textContent || '').replace(/\s+/g, ' ').trim();
+      if (text.length > 0 || (node.matches && node.matches('img,svg,canvas,video,table,figure'))) return true;
+    }
+    return false;
+  }
+
   function previousSemanticFlow(tail, scope) {
     var nodes = [];
     try { nodes = Array.prototype.slice.call(scope.querySelectorAll('[data-print-flow],[data-print-keep-next]')); } catch (_) {}
     var previous = null;
     for (var i = 0; i < nodes.length; i++) {
       var node = nodes[i];
+      // `precedes` already rejects ancestors and descendants, so a label that
+      // lives inside the tail's own wrapper can never be paired.
       if (!isVisible(node) || !precedes(node, tail)) continue;
+      if (!isPairingBlock(node)) continue;
       previous = node;
     }
+    if (previous && hasContentBetween(previous, tail, scope)) return null;
     return previous;
   }
 
@@ -487,7 +561,10 @@
 
   function hasMeaningfulFollowingContent(anchor, scope) {
     var nodes = [];
-    try { nodes = Array.prototype.slice.call((scope || document).querySelectorAll('p,li,dt,dd,h1,h2,h3,h4,h5,h6,table,figure,blockquote,pre,section,article,[data-pagefind-body]')); } catch (_) {}
+    // A later visible closing div (for example SDG after the author card)
+    // is meaningful even without a paragraph or section child. Otherwise
+    // both tails get paired and the second group nests inside the first.
+    try { nodes = Array.prototype.slice.call((scope || document).querySelectorAll('p,li,dt,dd,h1,h2,h3,h4,h5,h6,table,figure,blockquote,pre,section,article,[data-pagefind-body],' + TAIL_SELECTOR)); } catch (_) {}
     for (var i = 0; i < nodes.length; i++) {
       var node = nodes[i];
       if (!precedes(anchor, node) || !isVisible(node)) continue;

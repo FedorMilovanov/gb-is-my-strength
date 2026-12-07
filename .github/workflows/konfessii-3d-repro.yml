@@ -48,12 +48,28 @@ jobs:
         working-directory: _build-tools/konfessii-baptizm/reconciled-app
         run: npm ci --no-audit --no-fund
 
+      - name: Audit exact nested app dependency tree
+        working-directory: _build-tools/konfessii-baptizm/reconciled-app
+        run: npm audit --audit-level=moderate
+
       - name: Build exact React/Vite singlefile
         working-directory: _build-tools/konfessii-baptizm/reconciled-app
         run: npm run build
 
       - name: Verify committed bundle and Reader asset revisions
         run: node scripts/konfessii-3d-source-repro-contract.cjs
+
+      - name: Upload exact 3D parity evidence
+        if: always()
+        uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a # v7.0.1
+        with:
+          name: konfessii-3d-parity-${{ github.run_id }}-${{ github.run_attempt }}
+          path: |
+            _build-tools/konfessii-baptizm/reconciled-app/dist/index.html
+            konfessii/russkij-baptizm/_app/index.html
+            reports/konfessii-3d-source-repro-diff.json
+          if-no-files-found: warn
+          retention-days: 7
 
       - name: Install site Playwright runtime
         run: npm ci --no-audit --no-fund
