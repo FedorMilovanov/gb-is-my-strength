@@ -89,7 +89,13 @@ assert.match(deploy, /permissions:\s*\n\s*actions:\s*read\s*\n\s*contents:\s*rea
 assert.ok(deploy.includes(PINS.downloadArtifact), `${RELEASE_PATH}: candidate download action identity drifted`);
 assert.match(deploy, /Download exact readiness candidate by artifact ID[\s\S]{0,260}artifact-ids:\s*\$\{\{ needs\.readiness\.outputs\.transport_artifact_id \}\}[\s\S]{0,100}merge-multiple:\s*true/, `${RELEASE_PATH}: candidate download is not bound to readiness artifact ID`);
 assert.match(deploy, /Verify downloaded candidate identity[\s\S]*EXPECTED_RUN_ID:\s*\$\{\{ github\.run_id \}\}[\s\S]*EXPECTED_CANDIDATE_DIGEST:\s*\$\{\{ needs\.readiness\.outputs\.candidate_digest \}\}/, `${RELEASE_PATH}: deploy verification is not bound to run/digest`);
-assert.doesNotMatch(step(deploy, 'Verify downloaded candidate identity'), /EXPECTED_RUN_ATTEMPT:/, `${RELEASE_PATH}: deploy rerun must not rebind readiness candidate`);
+// Promotion reuses the successful readiness producer, not the current
+// deployment attempt. A later rerun must retain this exact identity.
+assert.match(readiness, /producer_attempt:\s*\$\{\{ steps\.provenance\.outputs\.producer_attempt \}\}/, `${RELEASE_PATH}: readiness must expose producer attempt`);
+const candidateVerify = step(deploy, 'Verify downloaded candidate identity');
+assert.match(candidateVerify, /EXPECTED_RUN_ATTEMPT:\s*\$\{\{ needs\.readiness\.outputs\.producer_attempt \}\}/, `${RELEASE_PATH}: promotion must verify readiness producer attempt`);
+assert.doesNotMatch(candidateVerify, /EXPECTED_RUN_ATTEMPT:\s*\$\{\{ github\.run_attempt \}\}/, `${RELEASE_PATH}: deploy rerun must not rebind readiness candidate`);
+assert.match(step(deploy, 'Download exact readiness candidate by artifact ID'), /digest-mismatch:\s*error/, `${RELEASE_PATH}: archive digest mismatch must block promotion`);
 assert.ok(deploy.includes(PINS.uploadPages), `${RELEASE_PATH}: Pages packaging action identity drifted`);
 assert.match(deploy, /Upload exact candidate as Pages artifact[\s\S]{0,260}name:\s*\$\{\{ env\.PAGES_ARTIFACT_NAME \}\}[\s\S]{0,80}path:\s*dist/, `${RELEASE_PATH}: Pages artifact is not attempt-specific`);
 assert.ok(deploy.includes(PINS.deployPages), `${RELEASE_PATH}: Pages deployment action identity drifted`);
