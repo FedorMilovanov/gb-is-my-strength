@@ -305,3 +305,10 @@ node scripts/scripture-occurrence-index-contract.mjs --dist=dist --enforce-hosts
 - Do **not** "fix" `joseph_lk` (father Ионан → 3:30) or the 8 remaining records on `Лк 3:26-30`: their names are inside that range, the citation is coarse but true.
 - Regenerated `data/genealogy/v2/publishable/{persons,meta}.json` (deterministic on a second run); 5 genealogy contracts green; scripture index `--check` still current.
 - Still open in lane: C5 anchors patch (#2445 owns the index), C6, TTS-consent crawl blocker (main-side, reported on #2459/#2475).
+
+## Round 14 (correction) — pinned v2 corpus also carries the coarse ref
+
+- First attempt regenerated only `v2/publishable/*` → CI job «Regenerate pinned v2 corpus» failed. The pinned corpus keeps the v1 ref in `skeleton.sourceRef`, and `v2/meta.json → inputs.v1Skeleton.sha256` must track `genealogy.json`.
+- `build.mjs all` cannot run in this sandbox (fetches STEPBible/TIPNR from `raw.githubusercontent.com`), so the generator's changes were replicated by hand: 9 `skeleton.sourceRef`, refreshed `inputs.v1Skeleton.sha256`, then `build-publishable-projection.mjs` recomputed `sourceHashes`. Self-check: curatedV1 / v2Persons / v2Meta all match; publication audit clean; 5 genealogy contracts green.
+- Decisive verdict pending on CI: «Require byte-identical committed regeneration» (`git status --short -- data/genealogy/v2` after `build.mjs all`).
+- Also red in the same run: `Consent UI and reader-route browser contract` (known main-side TTS crawl) and `Home Chromium WebKit contract` (new — check whether flake or main-side).
