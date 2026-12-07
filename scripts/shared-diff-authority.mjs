@@ -107,6 +107,23 @@ export function mergeBase(base, head, cwd = ROOT) {
   return requireSha(resolved, 'Computed merge-base');
 }
 
+// All candidate evidence comes from one immutable pair of commits. Fetch an
+// exact missing object, never substitute a moving branch or a PR-files page.
+export function resolveCandidateOwnership({ liveBaseSha, headSha, cwd = ROOT, fetchMissing = false }) {
+  const base = requireSha(liveBaseSha, 'Ownership live base');
+  const head = requireSha(headSha, 'Ownership candidate head');
+  verifyCommit(base, 'Ownership live base', cwd);
+  try {
+    verifyCommit(head, 'Ownership candidate head', cwd);
+  } catch (error) {
+    if (!fetchMissing) throw error;
+    git(['fetch', '--no-tags', '--no-write-fetch-head', '--no-recurse-submodules', 'origin', head], cwd);
+    verifyCommit(head, 'Ownership candidate head', cwd);
+  }
+  const effectiveBaseSha = mergeBase(base, head, cwd);
+  return Object.freeze({ effectiveBaseSha, headSha: head, files: listRangeFiles(effectiveBaseSha, head, cwd) });
+}
+
 export function resolvePullRequestDiffAuthority({
   prNumber,
   baseRef,
@@ -154,6 +171,10 @@ export function resolvePullRequestDiffAuthority({
     mergeBaseSha,
     payloadBaseSha,
   });
+  const checkoutSha = requireSha(git(['rev-parse', 'HEAD'], cwd), 'Actual checkout SHA');
+  if (checkoutSha !== mergeRefSha) {
+    throw new Error(`Actual checkout ${checkoutSha} does not match checked PR merge ref ${mergeRefSha}`);
+  }
   const changedFiles = listRangeFiles(authority.effectiveBaseSha, authority.headSha, cwd);
 
   return Object.freeze({
@@ -161,6 +182,7 @@ export function resolvePullRequestDiffAuthority({
     baseRef: target,
     prNumber: number,
     mergeRefSha,
+    checkoutSha,
     changedFiles,
   });
 }
@@ -195,6 +217,7 @@ function runCli(env = process.env) {
   console.log(`  live target:    ${authority.liveBaseSha}`);
   console.log(`  current head:   ${authority.headSha}`);
   console.log(`  checked merge:  ${authority.mergeRefSha}`);
+  console.log(`  actual checkout: ${authority.checkoutSha}`);
   console.log(`  effective base: ${authority.effectiveBaseSha}`);
   console.log(`  payload stale:  ${authority.payloadBaseStale ? 'yes (ignored for ownership)' : 'no'}`);
   console.log(`  feature files:  ${authority.changedFiles.length}`);

@@ -9,6 +9,8 @@ import {
   derivePullRequestDiffAuthority,
   listRangeFiles,
   mergeBase,
+  resolveCandidateOwnership,
+  resolvePullRequestDiffAuthority,
 } from './shared-diff-authority.mjs';
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
@@ -113,6 +115,32 @@ try {
     payloadBaseSha: originalPayloadBase,
   }), /does not match current PR head/);
 
+  // A fresh fetched merge ref cannot certify scripts from an old checkout.
+  const oldMerge = git(['commit-tree', git(['rev-parse', headBeforeRefresh + '^{tree}'], fixture),
+    '-p', originalPayloadBase, '-p', headBeforeRefresh, '-m', 'old synthetic merge'], fixture);
+  const freshMerge = git(['commit-tree', git(['rev-parse', headAfterRefresh + '^{tree}'], fixture),
+    '-p', liveBaseAfterMove, '-p', headAfterRefresh, '-m', 'fresh synthetic merge'], fixture);
+  git(['update-ref', 'refs/remotes/origin/main', liveBaseAfterMove], fixture);
+  git(['update-ref', 'refs/remotes/pull/42/merge', freshMerge], fixture);
+  const options = { prNumber: 42, baseRef: 'main', headSha: headAfterRefresh, cwd: fixture, fetchRemote: false };
+  git(['switch', '--detach', oldMerge], fixture);
+  assert.throws(() => resolvePullRequestDiffAuthority(options), /Actual checkout .* does not match checked PR merge ref/);
+  git(['switch', '--detach', freshMerge], fixture);
+  const certified = resolvePullRequestDiffAuthority(options);
+  assert.equal(certified.checkoutSha, freshMerge);
+  assert.equal(certified.mergeRefSha, freshMerge);
+  git(['switch', 'feature'], fixture);
+
+  // The earlier and later head are independently usable immutable evidence.
+  const earlier = resolveCandidateOwnership({ liveBaseSha: liveBaseAfterMove, headSha: headBeforeRefresh, cwd: fixture });
+  const later = resolveCandidateOwnership({ liveBaseSha: liveBaseAfterMove, headSha: headAfterRefresh, cwd: fixture });
+  assert.deepEqual(earlier.files, ['feature.txt']);
+  assert.deepEqual(later.files, ['feature-after-refresh.txt', 'feature.txt']);
+  assert.equal(earlier.headSha, headBeforeRefresh);
+  assert.equal(later.headSha, headAfterRefresh);
+  assert.throws(() => resolveCandidateOwnership({ liveBaseSha: liveBaseAfterMove,
+    headSha: '0'.repeat(40), cwd: fixture }), /not a locally available commit/);
+
   // Both collision accounting and protected-file enforcement must see
   // original names, rename destinations, Unicode and type changes.
   git(['config', 'core.quotePath', 'true'], fixture);
@@ -141,6 +169,7 @@ try {
   git(['commit', '-m', 'rename and path changes'], fixture);
   const pathHead = git(['rev-parse', 'HEAD'], fixture);
   assert.deepEqual(listRangeFiles(pathBase, pathHead, fixture), expectedPaths.sort());
+  assert.deepEqual(resolveCandidateOwnership({ liveBaseSha: pathBase, headSha: pathHead, cwd: fixture }).files, expectedPaths);
   assert.deepEqual(listRangeFiles(pathHead, pathHead, fixture), []);
   assert.throws(() => listRangeFiles('missing-ref', pathHead, fixture), /not a locally available commit/);
 

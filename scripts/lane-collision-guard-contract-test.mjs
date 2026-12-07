@@ -2,7 +2,7 @@
 import assert from 'node:assert/strict';
 import {
   analyzeCollisions,
-  candidateFilesFromApi,
+  ownershipRoster,
   addedRegistryRouteKeys,
   disjointRegistryRouteAdditions,
   isDerivedProjectionPath,
@@ -139,11 +139,9 @@ const current = { number: 1057, repo, baseRef: 'main' };
 }
 
 {
-  const files = candidateFilesFromApi([
-    { status: 'renamed', filename: 'misc/owner.css', previous_filename: 'css/owner.css' },
-    { status: 'modified', filename: 'css/текст.css' },
-    { status: 'modified', filename: 'misc/literal\\name.txt' },
-  ]);
+  // Exact Git pathnames are now supplied by resolveCandidateOwnership, not the
+  // mutable GitHub PR-files API (native Git fixtures live in shared-diff test).
+  const files = ['misc/owner.css', 'css/owner.css', 'css/текст.css', 'misc/literal\\name.txt'];
   const result = analyzeCollisions({
     current,
     currentFiles: ['css/owner.css', 'css/текст.css', 'misc/literal/name.txt'],
@@ -151,9 +149,23 @@ const current = { number: 1057, repo, baseRef: 'main' };
   });
   assert.deepEqual(result.blockers[0].files, ['css/owner.css', 'css/текст.css'].sort(),
     'rename source and UTF-8 paths must collide; literal backslash is not a slash');
-  assert.throws(() => candidateFilesFromApi([{ status: 'renamed', filename: 'misc/owner.css' }]),
-    /non-empty string/, 'incomplete rename evidence must fail closed');
   assert.equal(normalizeRepoPath('misc/literal\\name.txt'), 'misc/literal\\name.txt');
+}
+{
+  const snapshot = { ...current, headSha: 'a'.repeat(40) };
+  const row = (number, sha, title = '') => ({ number, title, body: '',
+    base: { ref: 'main' }, head: { sha, repo: { full_name: repo } } });
+  const self = row(current.number, snapshot.headSha);
+  const earlier = row(1056, 'b'.repeat(40));
+  const roster = ownershipRoster([self, earlier], snapshot);
+  assert.deepEqual(ownershipRoster([earlier, self, row(1060, 'c'.repeat(40))], snapshot), roster);
+  assert.notDeepEqual(ownershipRoster([self, row(1056, 'c'.repeat(40))], snapshot), roster);
+  assert.notDeepEqual(ownershipRoster([self, row(1056, earlier.head.sha, 'superseded by #1057')], snapshot), roster);
+  assert.notDeepEqual(ownershipRoster([self], snapshot), roster);
+  assert.throws(() => ownershipRoster([earlier], snapshot), /Current PR missing/);
+  assert.throws(() => ownershipRoster([row(current.number, 'd'.repeat(40)), earlier], snapshot), /Current PR head or target changed/);
+  assert.throws(() => ownershipRoster([self, earlier, earlier], snapshot), /duplicate/);
+  assert.throws(() => ownershipRoster([self, row(1056, '')], snapshot), /Missing immutable PR head/);
 }
 assert.equal(normalizeRepoPath('./src/lib/asset-version.js'), 'src/lib/asset-version.js');
 assert.equal(isDerivedProjectionPath('data/legacy-reference-ledger/references-3.json'), true);

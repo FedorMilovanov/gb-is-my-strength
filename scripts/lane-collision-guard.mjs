@@ -3,7 +3,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { execFileSync } from 'node:child_process';
-import { listRangeFiles } from './shared-diff-authority.mjs';
+import { listRangeFiles, mergeBase, resolveCandidateOwnership } from './shared-diff-authority.mjs';
 
 const DERIVED_PROJECTION_PATTERNS = Object.freeze([
   /^data\/legacy-reference-ledger\/(?:manifest\.json|references-\d+\.json)$/,
@@ -86,17 +86,6 @@ export function predecessorSupersededByCurrent(candidate, currentNumber) {
 function normalizeFileList(files) {
   if (!Array.isArray(files)) throw new Error('PR files must be an array');
   return [...new Set(files.map((file) => normalizeRepoPath(file)))].sort();
-}
-
-export function candidateFilesFromApi(entries) {
-  if (!Array.isArray(entries)) throw new Error('PR file entries must be an array');
-  return normalizeFileList(entries.flatMap(entry => {
-    if (!entry || typeof entry !== 'object') throw new Error('Invalid PR file entry');
-    // GitHub reports a rename as one entry; ownership must include its source.
-    return entry.status === 'renamed'
-      ? [entry.filename, entry.previous_filename]
-      : [entry.filename];
-  }));
 }
 
 export function analyzeCollisions({ current, currentFiles, candidates }) {
@@ -209,8 +198,34 @@ function prModel(pr, files = []) {
     body: pr.body || '',
     baseRef: pr.base && pr.base.ref ? pr.base.ref : '',
     headRepo: pr.head && pr.head.repo && pr.head.repo.full_name ? pr.head.repo.full_name : '',
+    headSha: pr.head && pr.head.sha ? pr.head.sha : '',
     files,
   };
+}
+
+// A read-only observation, not a distributed lock. Include the current PR
+// and every earlier same-repository lane, including superseded candidates.
+export function ownershipRoster(pulls, current) {
+  if (!Array.isArray(pulls)) throw new Error('Missing open PR roster');
+  const seen = new Set();
+  const relevant = [];
+  for (const raw of pulls) {
+    const pr = prModel(raw);
+    if (!Number.isInteger(pr.number) || pr.number <= 0 || seen.has(pr.number)) {
+      throw new Error('Invalid or duplicate open PR number in roster');
+    }
+    seen.add(pr.number);
+    if (pr.number !== current.number &&
+        (pr.number > current.number || pr.baseRef !== current.baseRef || pr.headRepo !== current.repo)) continue;
+    if (!/^[a-f0-9]{40}$/.test(pr.headSha)) throw new Error('Missing immutable PR head for #' + pr.number);
+    if (pr.number === current.number && (pr.baseRef !== current.baseRef || pr.headSha !== current.headSha)) {
+      throw new Error('Current PR head or target changed during ownership certification');
+    }
+    relevant.push({ number: pr.number, headSha: pr.headSha, baseRef: pr.baseRef,
+      headRepo: pr.headRepo, superseded: predecessorSupersededByCurrent(pr, current.number) });
+  }
+  if (!relevant.some(pr => pr.number === current.number)) throw new Error('Current PR missing from open ownership roster');
+  return relevant.sort((a, b) => a.number - b.number);
 }
 
 export async function runCli(env = process.env) {
@@ -224,6 +239,7 @@ export async function runCli(env = process.env) {
     return 0;
   }
   if (!Number.isInteger(prNumber) || prNumber <= 0) {
+    if (eventName === 'pull_request') throw new Error('Missing pull request context');
     console.log('Lane collision guard: no pull request context; skipping.');
     return 0;
   }
@@ -247,13 +263,22 @@ export async function runCli(env = process.env) {
   const encodedName = encodeURIComponent(name);
   const baseQuery = encodeURIComponent(baseRef);
 
+  // Use the same checked-out merge tree certified by shared-diff-authority.
+  const parents = execFileSync('git', ['rev-list', '--parents', '-n', '1', 'HEAD'], { encoding: 'utf8' }).trim().split(/\s+/);
+  const [, liveBaseSha, checkoutHeadSha] = parents;
+  if (parents.length !== 3 || checkoutHeadSha !== effectiveHeadSha ||
+      mergeBase(liveBaseSha, effectiveHeadSha) !== effectiveBaseSha) {
+    throw new Error('Checked-out merge parents do not match effective ownership range');
+  }
   const currentFiles = listRangeFiles(effectiveBaseSha, effectiveHeadSha);
-
-  const openPulls = await pagedGithubArray({
+  const current = { number: prNumber, repo, baseRef, headSha: effectiveHeadSha };
+  const readOpenPulls = () => pagedGithubArray({
     apiUrl,
     token,
     route: `/repos/${encodedOwner}/${encodedName}/pulls?state=open&base=${baseQuery}`,
   });
+  const openPulls = await readOpenPulls();
+  const roster = ownershipRoster(openPulls, current);
 
   const candidateModels = [];
   for (const pr of openPulls) {
@@ -267,12 +292,9 @@ export async function runCli(env = process.env) {
       continue;
     }
 
-    const filesRaw = await pagedGithubArray({
-      apiUrl,
-      token,
-      route: `/repos/${encodedOwner}/${encodedName}/pulls/${pr.number}/files`,
-    });
-    candidate.files = candidateFilesFromApi(filesRaw);
+    const snapshot = resolveCandidateOwnership({ liveBaseSha, headSha: candidate.headSha, fetchMissing: true });
+    candidate.files = snapshot.files;
+    candidate.effectiveBaseSha = snapshot.effectiveBaseSha;
     candidateModels.push(candidate);
   }
 
@@ -284,31 +306,22 @@ export async function runCli(env = process.env) {
 
   // GitHub's file-level lock must not turn two independent route additions
   // into a false conflict merely because both extend the same JSON registry.
-  // Prove this from immutable Git SHAs, not PR prose or diff text. On any API
-  // failure or overlapping route key, retain the original fail-closed blocker.
+  // Both the file list and registry contents use exactly the same Git range.
+  // Missing evidence or overlapping routes retain the original blocker.
   const pageOwnershipPath = 'migration/page-ownership.json';
   const verifiedIndependent = [];
   for (const blocker of result.blockers) {
     if (!blocker.files.includes(pageOwnershipPath)) continue;
-    const candidate = openPulls.find(item => Number(item.number) === blocker.number);
-    if (!candidate?.head?.sha) continue;
+    const candidate = candidateModels.find(item => item.number === blocker.number);
+    if (!candidate?.effectiveBaseSha || !candidate.headSha) continue;
     try {
-      const compare = await githubJson(
-        `${apiUrl}/repos/${encodedOwner}/${encodedName}/compare/${effectiveBaseSha}...${candidate.head.sha}?per_page=1`, token,
-      );
-      const mergeBaseSha = compare.merge_base_commit?.sha;
-      if (!/^[a-f0-9]{40}$/.test(mergeBaseSha || '')) throw new Error('missing immutable merge base');
-      const getContents = async sha => {
-        const item = await githubJson(
-          `${apiUrl}/repos/${encodedOwner}/${encodedName}/contents/${pageOwnershipPath}?ref=${sha}`, token,
-        );
-        if (item.type !== 'file' || item.encoding !== 'base64' || !item.content) throw new Error('unavailable ownership JSON');
-        return JSON.parse(Buffer.from(item.content.replace(/\s+/g, ''), 'base64').toString('utf8'));
-      };
-      const currentBase = JSON.parse(execFileSync('git', ['show', `${effectiveBaseSha}:${pageOwnershipPath}`], { encoding: 'utf8' }));
-      const currentHead = JSON.parse(execFileSync('git', ['show', `${effectiveHeadSha}:${pageOwnershipPath}`], { encoding: 'utf8' }));
-      const candidateBase = await getContents(mergeBaseSha);
-      const candidateHead = await getContents(candidate.head.sha);
+      const readRegistry = sha => JSON.parse(execFileSync('git', ['show', `${sha}:${pageOwnershipPath}`], {
+        encoding: 'utf8', timeout: 30_000, stdio: ['ignore', 'pipe', 'pipe'],
+      }));
+      const currentBase = readRegistry(effectiveBaseSha);
+      const currentHead = readRegistry(effectiveHeadSha);
+      const candidateBase = readRegistry(candidate.effectiveBaseSha);
+      const candidateHead = readRegistry(candidate.headSha);
       if (disjointRegistryRouteAdditions(currentBase, currentHead, candidateBase, candidateHead)) {
         blocker.files = blocker.files.filter(file => file !== pageOwnershipPath);
         result.warnings.push({ number: blocker.number, title: candidate.title || '', files: [pageOwnershipPath],
@@ -336,6 +349,16 @@ export async function runCli(env = process.env) {
   }
 
   if (!result.blockers.length) {
+    const finalRoster = ownershipRoster(await readOpenPulls(), current);
+    if (JSON.stringify(finalRoster) !== JSON.stringify(roster)) {
+      throw new Error('Active ownership roster changed during certification; fresh certification required');
+    }
+    const liveTarget = execFileSync('git', ['ls-remote', '--refs', 'origin', `refs/heads/${baseRef}`], {
+      encoding: 'utf8', timeout: 30_000, stdio: ['ignore', 'pipe', 'pipe'],
+    }).trim().split(/\s+/);
+    if (liveTarget.length !== 2 || liveTarget[0] !== liveBaseSha || liveTarget[1] !== `refs/heads/${baseRef}`) {
+      throw new Error('Live target changed during ownership certification; fresh certification required');
+    }
     console.log('Lane collision guard passed: no earlier active same-repository PR owns an overlapping exclusive file.');
     return 0;
   }
