@@ -144,10 +144,11 @@ for (const witness of [
   assert(validatorSource.includes(witness), `validator capability/data equivalence marker missing: ${witness}`);
 }
 
-console.log('MAP CAPABILITIES CONTRACT: PASS — 11 governed routes + fail-closed runtime projection');
-
 // A08 KANON: run Unicode/editorial route-copy contract in the same CI entry
 // (.github/workflows/map-keyboard-contract.yml already triggers on karty/*/route.json).
+// Мета-PASS печатается ТОЛЬКО после всех под-сьютов: раньше строка шла до них,
+// и на сломанных данных CI-лог содержал ложный «PASS» при exit=1
+// (контракт: scripts/map-capabilities-entry-contract-test.js).
 require('./map-copy-integrity-contract-test.js').runMapCopyIntegrityContract();
 require('./map-verse-quotes-contract-test.js').runMapVerseQuotesContract();
 require('./map-primary-source-facts-contract-test.js').runMapPrimarySourceFactsContract();
@@ -155,3 +156,5 @@ require('./map-scientific-variants-contract-test.js').runMapScientificVariantsCo
 require('./map-structure-chronology-contract-test.js').runMapStructureChronologyContract();
 require('./map-reference-bounds-contract-test.js').runMapReferenceBoundsContract();
 require('./map-photo-integrity-contract-test.js').runMapPhotoIntegrityContract();
+
+console.log('MAP CAPABILITIES CONTRACT: PASS — 11 governed routes + fail-closed runtime projection');
