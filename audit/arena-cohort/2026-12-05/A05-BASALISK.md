@@ -561,7 +561,9 @@ Honest limits: every result here was reached by CI, never locally — this envir
 |---|---|---|---|---|
 | 1 | #2447 G02 | `b8523390` | 19 success / 0 pending / 0 failure | `d3acab24` |
 | 2 | #2450 G01 | `4b5e1fbb` | 17 success / 0 pending / 0 failure | `ccf88e2a` |
-| 3 | #2456 G03 | in progress | — | — |
+| 3 | #2456 G03 | `462f001a` | 13 success / 0 failure (docs-only head `793a7427`: 13 success) | `61682697` |
+
+`main` is now **`61682697`**. All three lanes closed as implementation, not audit. Re-verified on main after the final merge: all seven genealogy contracts exit 0; data is 181 relations with authorities 158 / 12 / 10 / 1; parent links 170.
 
 No force-push, no new branch, no replacement PR. #2447 went first because `Shared Files Guard` on #2450 was *correct* — two shared files — and #2456's `Prove relation-type fail-closed contract` could not pass until #2450's data correction landed.
 
