@@ -361,6 +361,10 @@ export async function verifyDiotrophesLiveRelease(options = {}) {
     workflowRunAttempt: expected.runAttempt,
     producer: { runId: expected.runId, runAttempt: expected.producerAttempt },
     transportArtifact: generic.transportArtifact || null,
+    genericEvidenceArtifact: process.env.GENERIC_EVIDENCE_ARTIFACT_ID ? {
+      id: Number(process.env.GENERIC_EVIDENCE_ARTIFACT_ID),
+      digest: normalizeArtifactDigest(process.env.GENERIC_EVIDENCE_ARTIFACT_DIGEST),
+    } : null,
     candidateId: expected.candidateId,
     candidateDigest: expected.candidateDigest,
     route,

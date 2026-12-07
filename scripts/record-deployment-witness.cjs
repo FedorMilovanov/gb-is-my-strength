@@ -39,7 +39,8 @@ function validateArtifact(artifact, label, runId, controlPlaneSha) {
   assert.ok(Number.isSafeInteger(artifact.id) && artifact.id > 0, `${label} artifact ID is missing`);
   assert.ok(Number.isSafeInteger(artifact.size_in_bytes) && artifact.size_in_bytes > 0, `${label} artifact is empty`);
   assert.match(normalize(artifact.digest), DIGEST_RE, `${label} artifact digest is missing or invalid`);
-  if (artifact.workflow_run) {
+  assert.ok(artifact.workflow_run, `${label} artifact lacks workflow identity`);
+  {
     assert.equal(artifact.workflow_run.id, runId, `${label} artifact run ID mismatch`);
     assert.equal(normalize(artifact.workflow_run.head_sha).toLowerCase(), controlPlaneSha, `${label} artifact control-plane SHA mismatch`);
   }
