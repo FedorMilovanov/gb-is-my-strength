@@ -7,12 +7,18 @@
  * сравнивать текущее состояние с ней. Любое уменьшение счётчика = потеря
  * контента = красный гейт, пока PR явно не объяснит удаление.
  *
- * Запуск:
- *   node scripts/atlas-inventory.js            — пересчитать и записать базовую линию
+ * Запуск (согласование G6, #7481139716 — обе стороны обязательны):
+ *   node scripts/atlas-inventory.js            — read-only: пересчитать, сверить с базовой
+ *                                                линией и показать сводку; БЕЗ записи
+ *                                                (bare-запуск раньше молча перезаписывал
+ *                                                эталон и прятал потерю контента)
+ *   node scripts/atlas-inventory.js --write    — единственный режим записи: пересчитать и
+ *                                                записать базовую линию
  *                                                data/atlas-inventory-baseline.json
  *                                                (+ локальный отчёт reports/atlas-inventory.md)
  *   node scripts/atlas-inventory.js --check    — сравнить с базовой линией,
  *                                                exit 1 при уменьшении счётчиков (гейт G6)
+ *   --check и --write вместе — ошибка использования.
  *
  * Кроме счётчиков проверяет целостность данных:
  *   - дубли id мест внутри карты;
@@ -32,6 +38,7 @@ const KARTY = path.join(ROOT, 'karty');
 const REPORT_JSON = path.join(ROOT, 'data', 'atlas-inventory-baseline.json');
 const REPORT_MD = path.join(ROOT, 'reports', 'atlas-inventory.md');
 const CHECK_MODE = process.argv.includes('--check');
+const WRITE_MODE = process.argv.includes('--write');
 
 // Поля места, считающиеся «контентными»: непустое значение = единица контента.
 const PLACE_CONTENT_FIELDS = ['story', 'bible', 'bible_extra', 'arch', 'dispute', 'he', 'he_deep', 'kick', 'tr'];
@@ -190,7 +197,7 @@ function toMarkdown(inv) {
 
 function runCheck(current) {
   if (!fs.existsSync(REPORT_JSON)) {
-    console.error('[atlas-inventory] --check: базовая линия data/atlas-inventory-baseline.json не найдена. Сначала запусти без --check.');
+    console.error('[atlas-inventory] базовая линия data/atlas-inventory-baseline.json не найдена. Сначала создай её: node scripts/atlas-inventory.js --write.');
     process.exit(1);
   }
   const baseline = JSON.parse(fs.readFileSync(REPORT_JSON, 'utf8'));
@@ -201,7 +208,10 @@ function runCheck(current) {
     if (!b) continue; // новая карта — ок
     for (const [k, v] of Object.entries(b.counts)) {
       const cur = m.counts[k];
-      if (typeof cur === 'number' && cur < v) {
+      if (typeof v === 'number' && !Number.isFinite(cur)) {
+        // Счётчик есть в эталоне, но не считается сейчас: пропуск = молчаливая потеря метрики.
+        problems.push(`${m.slug}: ${k} из эталона не может быть проверен`);
+      } else if (typeof cur === 'number' && cur < v) {
         problems.push(`${m.slug}: ${k} уменьшился ${v} → ${cur}`);
       }
     }
@@ -212,32 +222,41 @@ function runCheck(current) {
   if (problems.length) {
     console.error('❌ ATLAS INVENTORY CHECK: потеря контента против базовой линии:');
     for (const p of problems) console.error('   - ' + p);
-    console.error('Если удаление намеренное — обнови базовую линию (node scripts/atlas-inventory.js) и объясни в PR.');
+    console.error('Если удаление намеренное — обнови базовую линию явно: node scripts/atlas-inventory.js --write — и объясни в PR.');
     process.exit(1);
   }
   console.log('✅ ATLAS INVENTORY CHECK: контент-паритет соблюдён (' + current.maps.length + ' карт)');
 }
 
 function main() {
+  if (CHECK_MODE && WRITE_MODE) {
+    console.error('[atlas-inventory] --check и --write несовместимы: сверка read-only, запись только через --write.');
+    process.exit(1);
+  }
+
   const inv = buildInventory();
   const integrityErrors = inv.maps.flatMap((m) => m.errors.map((e) => `${m.slug}: ${e}`));
 
   // Integrity errors are checked BEFORE baseline-count comparison: otherwise runCheck()'s
   // process.exit(1) on a count decrease masks unlinked scientific_variants / broken story refs.
+  // Раньше всех проверок — и до любой записи (--write не должен фиксировать битые данные).
   if (integrityErrors.length) {
     console.error('❌ Ошибки целостности данных карт:');
     for (const e of integrityErrors) console.error('   - ' + e);
     process.exit(1);
   }
 
-  if (CHECK_MODE) {
-    runCheck(inv);
-  } else {
+  if (WRITE_MODE) {
     fs.mkdirSync(path.dirname(REPORT_MD), { recursive: true });
     fs.writeFileSync(REPORT_JSON, JSON.stringify(inv, null, 2) + '\n');
     fs.writeFileSync(REPORT_MD, toMarkdown(inv));
     console.log(`[atlas-inventory] карт: ${inv.maps.length}; мест: ${inv.totals.places}; baseline: data/atlas-inventory-baseline.json; отчёт: reports/atlas-inventory.md`);
+    return;
   }
+
+  // Read-only default (и --check): никаких записей, сверка с эталоном.
+  console.log(`[atlas-inventory] карт: ${inv.maps.length}; мест: ${inv.totals.places}; режим: read-only (запись эталона — только --write)`);
+  runCheck(inv);
 }
 
 main();
