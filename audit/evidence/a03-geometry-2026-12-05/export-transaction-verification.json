@@ -1,7 +1,7 @@
 {
-  "generatedAt": "2026-12-06T02:15:06.875Z",
+  "generatedAt": "2026-12-07T00:08:57.637Z",
   "node": "v22.23.4",
-  "source": "/tmp/a03-tx",
+  "source": "/tmp/a03-tx-only",
   "scenarios": [
     {
       "scenario": "success-replaces-stale-trio",
@@ -43,6 +43,28 @@
       "exitCode": 1,
       "stderr": "[export] ishod FAILED: injected promotion failure\n\n❌ EXPORT: 1 карт(ы) с ошибками",
       "preservedByteForByte": true,
+      "leftovers": [],
+      "pass": true
+    },
+    {
+      "scenario": "crash-interrupted-promotion",
+      "crashSignal": "SIGKILL",
+      "crashState": {
+        "signal": "SIGKILL",
+        "svgMissing": true,
+        "backupFiles": [
+          "ishod.svg.bak-2444"
+        ],
+        "stagedLeft": [
+          ".stage-ishod-2Qwc4x"
+        ],
+        "previewPreserved": true,
+        "hiresPreserved": true
+      },
+      "recoveryExit": 0,
+      "recoveryStderr": "[export] ishod: recovered after an interrupted promotion: ishod.svg, .stage-ishod-2Qwc4x",
+      "recovered": true,
+      "trioPublished": true,
       "leftovers": [],
       "pass": true
     }

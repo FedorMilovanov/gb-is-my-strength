@@ -5,7 +5,9 @@
 //   1. success: a stale trio is replaced by a coherent staged trio, no staging/backup leftovers;
 //   2. injected preview failure: the previously published trio stays byte-for-byte intact;
 //   3. injected hires failure: same preservation;
-//   4. injected promotion failure: backups are rolled back byte-for-byte.
+//   4. injected promotion failure: backups are rolled back byte-for-byte;
+//   5. SIGKILL between backups and promotion: the next run recovers the old trio
+//      from `.bak-<pid>`, drops the killed run's staging and publishes normally.
 // Failure injection edits only the disposable copy, never the shipped patch.
 //
 // Usage:
@@ -155,6 +157,52 @@ async function main() {
       pass: run.code !== 0 && !run.signal &&
         FILES.every(name => before[name] && before[name] === after[name]) &&
         leftovers(dirOut).length === 0
+    });
+  }
+
+  // 5. Hard interruption (SIGKILL) between the backup renames and the promotions.
+  // The patch cannot catch SIGKILL, so the next run must repair the published trio from
+  // the newest backup and drop the staging left by the killed run.
+  {
+    const dir = freshCopy('crash-interrupted-promotion');
+    servedRoot = dir;
+    const dirOut = path.join(dir, 'images/atlas-export');
+    const seed = await exec(dir, base);
+    if (seed.code !== 0) throw new Error(`seed export failed for crash-interrupted-promotion: ${seed.stderr}`);
+    const before = trioHashes(dirOut);
+    inject(
+      dir,
+      '      const backup = fs.existsSync(target) ? `${target}${marker}` : null;\n      if (backup) fs.renameSync(target, backup);',
+      '      const backup = fs.existsSync(target) ? `${target}${marker}` : null;\n      if (backup) fs.renameSync(target, backup);\n      if (name.endsWith(\'.svg\')) process.kill(process.pid, \'SIGKILL\');'
+    );
+    const crash = await exec(dir, base);
+    const crashState = {
+      signal: crash.signal,
+      svgMissing: !fs.existsSync(path.join(dirOut, 'ishod.svg')),
+      backupFiles: fs.readdirSync(dirOut).filter(n => /^ishod\.svg\.bak-\d+$/.test(n)),
+      stagedLeft: fs.readdirSync(dirOut).filter(n => n.startsWith('.stage-ishod-')),
+      previewPreserved: sha256(path.join(dirOut, 'ishod-preview.png')) === before['ishod-preview.png'],
+      hiresPreserved: sha256(path.join(dirOut, 'ishod-hires.png')) === before['ishod-hires.png']
+    };
+    // Remove the injection: the next run is the shipped exporter again.
+    fs.copyFileSync(path.join(SOURCE, 'scripts/atlas-export-sheet.js'), path.join(dir, 'scripts/atlas-export-sheet.js'));
+    const recovery = await exec(dir, base);
+    const after = trioHashes(dirOut);
+    const recovered = /recovered after an interrupted promotion: ishod\.svg/.test(recovery.stderr);
+    report.scenarios.push({
+      scenario: 'crash-interrupted-promotion',
+      crashSignal: crashState.signal,
+      crashState,
+      recoveryExit: recovery.code,
+      recoveryStderr: recovery.stderr.trim(),
+      recovered,
+      trioPublished: FILES.every(name => after[name]),
+      leftovers: leftovers(dirOut),
+      pass: crashState.signal === 'SIGKILL' && crashState.svgMissing &&
+        crashState.backupFiles.length === 1 && crashState.stagedLeft.length > 0 &&
+        crashState.previewPreserved && crashState.hiresPreserved &&
+        recovery.code === 0 && !recovery.signal && recovered &&
+        FILES.every(name => after[name]) && leftovers(dirOut).length === 0
     });
   }
 

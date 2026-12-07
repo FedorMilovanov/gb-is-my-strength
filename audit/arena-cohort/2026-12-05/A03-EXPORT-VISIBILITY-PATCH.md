@@ -13,8 +13,8 @@
 
 | файл | назначение |
 | --- | --- |
-| `patches/atlas-export-visibility.patched.js` | полный `scripts/atlas-export-sheet.js` = транзакционный патч + expectation-driven visibility witness + сверка класса масштаба и геометрии бара, сверка живого `viewBox` и границ растровой канвы, 434 строки, sha256 `c5cd8ce20a37bd2685c83bc9246a7f99f7e96fc23ccfe37595a4521b58763411` |
-| `patches/apply-a03-export-visibility.sh` | helper: пинуется на blob `02d507b6219313ada4ab50f14a8dc6f2769d38f2` (файл **после** транзакционного патча), иначе отказ с exit 1 |
+| `patches/atlas-export-visibility.patched.js` | полный `scripts/atlas-export-sheet.js` = транзакционный патч + expectation-driven visibility witness + сверка класса масштаба и геометрии бара, сверка живого `viewBox` и границ растровой канвы, recovery после SIGKILL, 464 строки, sha256 `3d78b806fa5ff17bcadac473e73692d8e89dd19b0d4b0a839abdaf2e4a78ea40` |
+| `patches/apply-a03-export-visibility.sh` | helper: пинуется на blob `a9725bcf095c100093168208b9d5b6f661359b8e` (файл **после** транзакционного патча), иначе отказ с exit 1 |
 | `A03-export-visibility-verify.cjs` | harness: одноразовая копия из базового дерева, три helper'а, калибровка шума, три позитива (`ishod`, `pavel`, `avraam`) и 18 негативов, 315 строк, sha256 `f21abafa6dd94a13b816e5d6d42384b1565dee94d6e56133214ebe2f9bc8f14e` |
 
 Порядок применения: `apply-a03-corridor-gate.sh` → `apply-a03-export-transaction.sh` →

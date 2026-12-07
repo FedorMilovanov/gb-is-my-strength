@@ -83,6 +83,34 @@ function promoteArtifacts(slug, stageDir) {
   for (const { backup } of moved) if (backup) fs.rmSync(backup, { force: true });
 }
 
+// A hard interruption (SIGKILL) between the backup renames and the promotions cannot be
+// caught by the rollback below: the published trio would be left with a missing file and
+// its previous version only under `.bak-<pid>`. The next run repairs that state from the
+// newest backup (and drops staging left by the killed run) before it stages anything new.
+// Handled exceptions still roll back immediately; this only closes the crash window.
+function recoverInterruptedPromotions(slug) {
+  const restored = [];
+  for (const name of ARTIFACT_NAMES(slug)) {
+    const target = path.join(OUTDIR, name);
+    if (fs.existsSync(target)) continue;
+    const backups = fs.readdirSync(OUTDIR)
+      .filter((entry) => entry.startsWith(`${name}.bak-`) && /\.bak-\d+$/.test(entry))
+      .map((entry) => ({ entry, mtime: fs.statSync(path.join(OUTDIR, entry)).mtimeMs }))
+      .sort((a, b) => b.mtime - a.mtime);
+    if (backups.length) {
+      fs.renameSync(path.join(OUTDIR, backups[0].entry), target);
+      restored.push(name);
+    }
+  }
+  for (const entry of fs.readdirSync(OUTDIR)) {
+    if (entry.startsWith(`.stage-${slug}-`)) {
+      fs.rmSync(path.join(OUTDIR, entry), { recursive: true, force: true });
+      restored.push(entry);
+    }
+  }
+  return restored;
+}
+
 const UI_CLASSES = ['.spine', '.dive-btn', '.home-btn', '.g9', '.dossier', '.place-card', '.stage-strip'];
 const FORBIDDEN_CLASSES = ['zoomed', 'z2', 'z3', 'z4'];
 
@@ -112,6 +140,8 @@ const slugs = args.length ? args :
   for (const slug of slugs) {
     let pg, pgHi, pgSvg, stage = null;
     try {
+      const restored = recoverInterruptedPromotions(slug);
+      if (restored.length) console.error(`[export] ${slug}: recovered after an interrupted promotion: ${restored.join(', ')}`);
       stage = fs.mkdtempSync(path.join(OUTDIR, `.stage-${slug}-`));
       const { html, space } = renderCurrentSheet(slug, { root: ROOT });
       const url = `${BASE_URL.replace(/\/$/, '')}/audit/atlas-preview/sheet-${slug}.html`;
