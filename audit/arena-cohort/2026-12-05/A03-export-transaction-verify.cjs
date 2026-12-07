@@ -7,7 +7,9 @@
 //   3. injected hires failure: same preservation;
 //   4. injected promotion failure: backups are rolled back byte-for-byte;
 //   5. SIGKILL between backups and promotion: the next run recovers the old trio
-//      from `.bak-<pid>`, drops the killed run's staging and publishes normally.
+//      from `.bak-<pid>`, drops the killed run's staging and publishes normally;
+//   6. SIGKILL after the trio was renamed into place but before the backups were
+//      dropped: the next run prunes the dead `.bak-<pid>` copies, keeps the trio.
 // Failure injection edits only the disposable copy, never the shipped patch.
 //
 // Usage:
@@ -40,7 +42,9 @@ const trioHashes = dir => Object.fromEntries(FILES.map(name => {
   const file = path.join(dir, name);
   return [name, fs.existsSync(file) ? sha256(file) : null];
 }));
-const leftovers = dir => fs.readdirSync(dir).filter(name => /^\.(stage|bak)-/.test(name));
+// Backups are named `<artifact>.bak-<pid>`, so a `^\.bak-` test would silently miss
+// every one of them; count both staging directories and per-artifact backups.
+const leftovers = dir => fs.readdirSync(dir).filter(name => /^\.stage-/.test(name) || /\.bak-\d+$/.test(name));
 
 const exec = (cwd, base) => new Promise((resolve, reject) => {
   const child = spawn(process.execPath, ['scripts/atlas-export-sheet.js', 'ishod'], {
@@ -202,6 +206,50 @@ async function main() {
         crashState.backupFiles.length === 1 && crashState.stagedLeft.length > 0 &&
         crashState.previewPreserved && crashState.hiresPreserved &&
         recovery.code === 0 && !recovery.signal && recovered &&
+        FILES.every(name => after[name]) && leftovers(dirOut).length === 0
+    });
+  }
+
+  // 6. Hard interruption (SIGKILL) after the staged trio was renamed into place but
+  // before the dead backups were removed. Public paths hold a coherent new trio; the
+  // killed run leaves `.bak-<pid>` copies behind. The next run must keep the trio and
+  // prune those backups, not let them accumulate across runs.
+  {
+    const dir = freshCopy('crash-after-promotion');
+    servedRoot = dir;
+    const dirOut = path.join(dir, 'images/atlas-export');
+    const seed = await exec(dir, base);
+    if (seed.code !== 0) throw new Error(`seed export failed for crash-after-promotion: ${seed.stderr}`);
+    inject(
+      dir,
+      '  for (const { backup } of moved) if (backup) fs.rmSync(backup, { force: true });',
+      '  process.kill(process.pid, \'SIGKILL\');\n'
+        + '  for (const { backup } of moved) if (backup) fs.rmSync(backup, { force: true });'
+    );
+    const crash = await exec(dir, base);
+    const crashState = {
+      signal: crash.signal,
+      trioPresent: FILES.every(name => fs.existsSync(path.join(dirOut, name))),
+      backupsLeft: fs.readdirSync(dirOut).filter(name => /\.bak-\d+$/.test(name)),
+      stagedLeft: fs.readdirSync(dirOut).filter(name => name.startsWith('.stage-ishod-'))
+    };
+    // Remove the injection: the next run is the shipped exporter again.
+    fs.copyFileSync(path.join(SOURCE, 'scripts/atlas-export-sheet.js'), path.join(dir, 'scripts/atlas-export-sheet.js'));
+    const recovery = await exec(dir, base);
+    const after = trioHashes(dirOut);
+    const pruned = /\.bak-\d+/.test(recovery.stderr);
+    report.scenarios.push({
+      scenario: 'crash-after-promotion',
+      crashSignal: crashState.signal,
+      crashState,
+      recoveryExit: recovery.code,
+      recoveryStderr: recovery.stderr.trim(),
+      prunedBackupsLogged: pruned,
+      trioPublished: FILES.every(name => after[name]),
+      leftovers: leftovers(dirOut),
+      pass: crashState.signal === 'SIGKILL' && crashState.trioPresent &&
+        crashState.backupsLeft.length === 3 && crashState.stagedLeft.length > 0 &&
+        recovery.code === 0 && !recovery.signal && pruned &&
         FILES.every(name => after[name]) && leftovers(dirOut).length === 0
     });
   }

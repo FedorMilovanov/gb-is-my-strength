@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-07T00:56:19.894Z",
+  "generatedAt": "2026-12-07T01:12:28.999Z",
   "node": "v22.23.4",
   "source": "/tmp/a03-gate-patched",
   "scenarios": [
@@ -53,17 +53,39 @@
         "signal": "SIGKILL",
         "svgMissing": true,
         "backupFiles": [
-          "ishod.svg.bak-10922"
+          "ishod.svg.bak-13333"
         ],
         "stagedLeft": [
-          ".stage-ishod-5LMFve"
+          ".stage-ishod-yEBve9"
         ],
         "previewPreserved": true,
         "hiresPreserved": true
       },
       "recoveryExit": 0,
-      "recoveryStderr": "[export] ishod: recovered after an interrupted promotion: ishod.svg, .stage-ishod-5LMFve",
+      "recoveryStderr": "[export] ishod: recovered after an interrupted promotion: ishod.svg, .stage-ishod-yEBve9",
       "recovered": true,
+      "trioPublished": true,
+      "leftovers": [],
+      "pass": true
+    },
+    {
+      "scenario": "crash-after-promotion",
+      "crashSignal": "SIGKILL",
+      "crashState": {
+        "signal": "SIGKILL",
+        "trioPresent": true,
+        "backupsLeft": [
+          "ishod-hires.png.bak-13626",
+          "ishod-preview.png.bak-13626",
+          "ishod.svg.bak-13626"
+        ],
+        "stagedLeft": [
+          ".stage-ishod-VbVdPI"
+        ]
+      },
+      "recoveryExit": 0,
+      "recoveryStderr": "[export] ishod: recovered after an interrupted promotion: .stage-ishod-VbVdPI, ishod.svg.bak-13626, ishod-preview.png.bak-13626, ishod-hires.png.bak-13626",
+      "prunedBackupsLogged": true,
       "trioPublished": true,
       "leftovers": [],
       "pass": true

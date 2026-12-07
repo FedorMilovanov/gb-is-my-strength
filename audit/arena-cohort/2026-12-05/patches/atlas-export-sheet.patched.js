@@ -90,11 +90,12 @@ function promoteArtifacts(slug, stageDir) {
 // Handled exceptions still roll back immediately; this only closes the crash window.
 function recoverInterruptedPromotions(slug) {
   const restored = [];
+  const backupsOf = (name) => fs.readdirSync(OUTDIR)
+    .filter((entry) => entry.startsWith(`${name}.bak-`) && /\.bak-\d+$/.test(entry));
   for (const name of ARTIFACT_NAMES(slug)) {
     const target = path.join(OUTDIR, name);
     if (fs.existsSync(target)) continue;
-    const backups = fs.readdirSync(OUTDIR)
-      .filter((entry) => entry.startsWith(`${name}.bak-`) && /\.bak-\d+$/.test(entry))
+    const backups = backupsOf(name)
       .map((entry) => ({ entry, mtime: fs.statSync(path.join(OUTDIR, entry)).mtimeMs }))
       .sort((a, b) => b.mtime - a.mtime);
     if (backups.length) {
@@ -106,6 +107,17 @@ function recoverInterruptedPromotions(slug) {
     if (entry.startsWith(`.stage-${slug}-`)) {
       fs.rmSync(path.join(OUTDIR, entry), { recursive: true, force: true });
       restored.push(entry);
+    }
+  }
+  // A run killed after the renames but before it dropped its `.bak-<pid>` copies leaves a
+  // coherent trio plus dead backups. Once all three artifacts exist, none of those copies
+  // is the only one left, so they are pruned here instead of piling up run after run.
+  if (ARTIFACT_NAMES(slug).every((name) => fs.existsSync(path.join(OUTDIR, name)))) {
+    for (const name of ARTIFACT_NAMES(slug)) {
+      for (const entry of backupsOf(name)) {
+        fs.rmSync(path.join(OUTDIR, entry), { force: true });
+        restored.push(entry);
+      }
     }
   }
   return restored;

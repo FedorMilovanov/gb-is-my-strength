@@ -1,8 +1,8 @@
 {
- "generatedAt": "2026-12-07T00:54:31.851Z",
+ "generatedAt": "2026-12-07T01:21:23.474Z",
  "node": "v22.23.4",
  "base": "/tmp/a03-repo-sim",
- "work": "/tmp/a03-visibility-VahdoJ/snapshot",
+ "work": "/tmp/a03-visibility-X30k9T/snapshot",
  "copied": {
   "skipped": [
    ".git",
@@ -17,22 +17,22 @@
  "patches": {
   "apply-a03-corridor-gate.sh": {
    "exit": 0,
-   "stdout": "applied A03 corridor-geometry gate to /tmp/a03-visibility-VahdoJ/snapshot/scripts/lib/atlas-effective-route.js\nnow run: node scripts/atlas-data-check.js && node scripts/atlas-build-sheet.js\nand the exporter for ishod with valid + negative authority fixtures",
+   "stdout": "applied A03 corridor-geometry gate to /tmp/a03-visibility-X30k9T/snapshot/scripts/lib/atlas-effective-route.js\nnow run: node scripts/atlas-data-check.js && node scripts/atlas-build-sheet.js\nand the exporter for ishod with valid + negative authority fixtures",
    "stderr": ""
   },
   "apply-a03-export-transaction.sh": {
    "exit": 0,
-   "stdout": "applied A03 transactional export promotion to /tmp/a03-visibility-VahdoJ/snapshot/scripts/atlas-export-sheet.js\nrequires the corridor-geometry gate patch as well (patches/apply-a03-corridor-gate.sh)\nthen run the exporter with valid and negative authority fixtures and inject raster failures",
+   "stdout": "applied A03 transactional export promotion to /tmp/a03-visibility-X30k9T/snapshot/scripts/atlas-export-sheet.js\nrequires the corridor-geometry gate patch as well (patches/apply-a03-corridor-gate.sh)\nthen run the exporter with valid and negative authority fixtures and inject raster failures",
    "stderr": ""
   },
   "apply-a03-export-visibility.sh": {
    "exit": 0,
-   "stdout": "applied A03 published-geometry visibility witness to /tmp/a03-visibility-VahdoJ/snapshot/scripts/atlas-export-sheet.js\nnow run: node scripts/atlas-export-sheet.js ishod  (valid authority must pass, hidden geometry must fail)",
+   "stdout": "applied A03 published-geometry visibility witness to /tmp/a03-visibility-X30k9T/snapshot/scripts/atlas-export-sheet.js\nnow run: node scripts/atlas-export-sheet.js ishod  (valid authority must pass, hidden geometry must fail)",
    "stderr": ""
   },
   "apply-a03-export-visibility.sh (repeat)": {
    "exit": 1,
-   "stderr": "refusing: /tmp/a03-visibility-VahdoJ/snapshot/scripts/atlas-export-sheet.js is not the A03 transaction-patched version\n  expected a9725bcf095c100093168208b9d5b6f661359b8e\n  actual   86c5ebe75e81edc186cfc782730fe90678449e74\n  apply patches/apply-a03-export-transaction.sh first"
+   "stderr": "refusing: /tmp/a03-visibility-X30k9T/snapshot/scripts/atlas-export-sheet.js is not the A03 transaction-patched version\n  expected a9dac4a6bb9dc6460e0cc2ff3d1a8e82f3ca439f\n  actual   b581611fac71320acacaf8fd62fc50876439c445\n  apply patches/apply-a03-export-transaction.sh first"
   }
  },
  "noise": {
@@ -50,12 +50,12 @@
      "sha256": "93283ead494988eb04942ca17241ce1f147503915abb3cec866224d02577b5d6"
     },
     "ishod-preview.png": {
-     "bytes": 1620586,
-     "sha256": "59ee8d5769fc5d149eddf8e2ed8d837a20aa25c651c3f22cf2c3ab1da735be79"
+     "bytes": 1620639,
+     "sha256": "b994049afff89b871b9deb16d88f229506cf9756f427f00191a6b5cb7c8b3823"
     },
     "ishod-hires.png": {
-     "bytes": 19331334,
-     "sha256": "56db74a0630c231d5fbb2875a5657bf85e0f30babff1c1f5bcf70ed8b54f55c1"
+     "bytes": 19331328,
+     "sha256": "fca0e5a117a7c6454a0ec5b9d2cbc2b0fa23de1a2ecd4ea334be65d21b952d90"
     }
    },
    "leftovers": []
@@ -90,12 +90,12 @@
      "sha256": "41c71b321aa8ce103aedce4d03a1893e34ce6c55f151f6ccf7e80e4c94315986"
     },
     "avraam-preview.png": {
-     "bytes": 1769835,
-     "sha256": "e943c784fe2a4b5aeddbcee8ef8f81230999fd5410558c121a43bc556f580947"
+     "bytes": 1769863,
+     "sha256": "3f8f4fb9c87722bca282487124756b4ff4b71783e86a6a4ff260aa45308269e5"
     },
     "avraam-hires.png": {
-     "bytes": 22568875,
-     "sha256": "ce98b2a867710b7637f099ca5ff713382e50085a7cf7e063f09caddc03f0073f"
+     "bytes": 22568285,
+     "sha256": "dd813474bafc0b4e53d75296257ef7bdec4721018af099fa6783216692ec949f"
     }
    },
    "leftovers": []
@@ -385,7 +385,7 @@
  "pass": true,
  "patchedFiles": {
   "scripts/lib/atlas-effective-route.js": "b3ed6767b964aa557fae32f853c2af313748d849dbc7ae316b19a482c2cc7bb7",
-  "scripts/atlas-export-sheet.js": "3d78b806fa5ff17bcadac473e73692d8e89dd19b0d4b0a839abdaf2e4a78ea40"
+  "scripts/atlas-export-sheet.js": "8c399b6827bee14474c35fa04fd5e598284f1388c7bdd05dce8a7c958bc6b0a5"
  },
  "rendererFixturesInstalled": true,
  "finalExport": {
@@ -396,12 +396,12 @@
     "sha256": "93283ead494988eb04942ca17241ce1f147503915abb3cec866224d02577b5d6"
    },
    "ishod-preview.png": {
-    "bytes": 1620541,
-    "sha256": "90b5cbd51a8ae507551ece5cfea0d4d0d3094585b4497090c35eb5e237d205fd"
+    "bytes": 1620631,
+    "sha256": "3b66e5add83e5d70c9fb832a1bedc523f9bbd7e40f6180902d78e6a474ec0e64"
    },
    "ishod-hires.png": {
-    "bytes": 19331194,
-    "sha256": "1cad99d564368b10714a5984ff5bf0f345a02b85585b74eb35ef8b501a9d6263"
+    "bytes": 19331315,
+    "sha256": "44dd2aeeaa8d050c688d3bb57be6f4beb057bfeff68675a5f1bdda81dcb5e735"
    }
   },
   "leftovers": [],

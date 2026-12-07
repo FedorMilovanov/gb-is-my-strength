@@ -7,7 +7,7 @@ set -euo pipefail
 ROOT="${1:-.}"
 TARGET="$ROOT/scripts/atlas-export-sheet.js"
 PATCHED="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)/atlas-export-visibility.patched.js"
-BASE_BLOB=a9725bcf095c100093168208b9d5b6f661359b8e
+BASE_BLOB=a9dac4a6bb9dc6460e0cc2ff3d1a8e82f3ca439f
 
 [ -f "$TARGET" ] || { echo "missing $TARGET" >&2; exit 1; }
 [ -f "$PATCHED" ] || { echo "missing $PATCHED" >&2; exit 1; }
