@@ -874,6 +874,13 @@ try {
         const url = BASE_ROUTES.find(([id]) => id === 'single-article')[1];
         const response = await page.goto(base + url, { waitUntil: 'load' });
         if (response?.status() !== 200) throw new Error('Herm route not served');
+        const fallbackMenu = page.locator('[data-gb-site-menu-nojs]');
+        const fallbackLinks = ['/#publikacii', '/#razbor', '/biografii/', '/articles/', '/app/', '/about/'];
+        if (!javaScriptEnabled) {
+          const actual = await fallbackMenu.locator('a').evaluateAll(links => links.map(a => a.getAttribute('href')));
+          if (!(await fallbackMenu.isVisible()) || JSON.stringify(actual) !== JSON.stringify(fallbackLinks))
+            throw new Error('No-JS screen navigation must retain all six canonical links');
+        }
         await page.evaluate(async () => { await document.fonts?.ready; });
         if (javaScriptEnabled) {
           await page.waitForFunction(() => window.GBPrintPagination?.geometryVersion === 3);
@@ -894,6 +901,18 @@ try {
         const paper = paperFormatWitness(pdf, format);
         const pdfText = await readFile(txt, 'utf8');
         const header = hermHeaderWitness(pdfText, HERM_HEADER_EXPECTED);
+        // The publications fragment is also a legitimate breadcrumb; do not ban it.
+        // Inspect physical first-page annotations, not just computed print CSS.
+        const menuOnlyLinks = new Set(fallbackLinks.slice(1));
+        const uriTable = execFileSync('pdfinfo', ['-url', pdf], { encoding: 'utf8', env: { ...process.env, LC_ALL: 'C' }, maxBuffer: 8 * 1024 * 1024 });
+        const leakedMenuLinks = uriTable.split('\n').flatMap(line => {
+          const match = line.match(/^\s*1\s+Annotation\s+(\S+)\s*$/);
+          if (!match) return [];
+          const uri = new URL(match[1]);
+          const target = uri.pathname + uri.hash;
+          return uri.origin === new URL(base).origin && menuOnlyLinks.has(target) ? [target] : [];
+        });
+        if (leakedMenuLinks.length) report.failures.push(`${name}: screen-only navigation leaked into physical PDF: ${leakedMenuLinks.join(', ')}`);
         const pdfPages = pdfText.split('\f');
         while (pdfPages.length && !pdfPages[pdfPages.length - 1].trim()) pdfPages.pop();
         const finalPageText = pdfPages.at(-1) || '';
@@ -929,7 +948,7 @@ try {
           && !document.querySelector('[data-gb-print-monolith]')
           && !document.documentElement.hasAttribute('data-gb-print-geometry-ready'));
         report.paperFormats.push({
-          name, paper, header, runtime, runtimeOk, terminalGroupTogether,
+          name, paper, header, runtime, runtimeOk, terminalGroupTogether, leakedMenuLinks,
           missingTerminalLabels, finalPage: pdfPages.length,
           pdf: 'paper-formats/' + name + '.pdf'
         });
