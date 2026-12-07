@@ -873,3 +873,41 @@ No CI has run on these three files as a PR, because no PR carries them. The evid
    - Today: Salmon appears under both.
 3. Repeat for «Иохаведа» → after the correction she gains «Родители: Левий [Отец]» and no longer lists Амрам under «Дети».
 4. Capture Light/Dark × desktop 1440 / mobile 390 screenshots. This is the only evidence layer still missing for A05.
+
+---
+
+## D20. PR opened — fixes are no longer branch-only
+
+**Date:** 2026-12-07. **Branch tip before this section:** `09464475`.
+
+§D18–§D19 recorded a blocker I could not clear by editing: the branch sat on a stale base, so a PR from it showed ~40 files — older copies of `research/PDF_*_WAVE*.md`, `data/atlas/*`, `scripts/atlas-promote-places.js`, `A02-GNOMON.md`, `A09-TACTILE.md`. Those are not my edits; they are snapshots from before `main` absorbed merges `33029036`, `5b5b01347`, `a8513c2c4`. Opening that PR would have silently reverted other lanes' merged work, so I did not open it.
+
+**What actually unblocked it:** the clone was shallow. `origin/main` had a single visible commit, so `git merge origin/main` failed with *"refusing to merge unrelated histories"* — twice. `git fetch --deepen=200 origin main` fixed the precondition: `.git/shallow` emptied and `origin/main` history went **1 → 1283 commits**. The merge then applied cleanly, with no conflict resolution and no manual edits.
+
+**Result of the merge — measured, not assumed:**
+
+| Check | Result |
+|---|---|
+| Diff `origin/main..HEAD` | **4 files**, all mine: three contracts + this report |
+| Stale-base files reverted | **0** |
+| Search contract fix present | yes (determinism assertion) |
+| Geometry `expectedPairs` present | yes |
+| Literal `171` in runtime contract | **0 occurrences** |
+| Geometry on merged tree | PASS `{ persons: 154, overlapPairs: 0, overviewAnchors: 5 }` |
+| Remaining eight genealogy contracts | 8/8 exit 0 |
+
+**PR:** #2495, draft, `[A05 BASALISK] Genealogy: fix three contract defects named in post-merge review`.
+
+### CI status at time of writing — partial, and honest about it
+
+Green: `guard`, `metadata-ssot-closure`, `production-like-contract` (10m26s), `gitleaks`, `Build and audit curated projection`, `Hermenevtika Chromium WebKit chrome contract`. `mergeable: MERGEABLE`.
+
+Still `queued`, not failed: `Home Chromium WebKit contract`, `Build and audit production-like candidate`, `Validate source metadata without building dist`.
+
+**I checked whether the queue stall was mine. It is not:** the same pending counts appear across the repository (#2493 has 15, #2485 has 12, #2494 has 10). `Home Chromium WebKit contract` has been `queued` since the run was created, with `startedAt` never advancing — a runner-capacity stall, not a contract failure.
+
+**This matters for my own claim.** `genealogy-browser-contract.mjs` — defect 1's fix — runs *only* inside `Home Chromium WebKit contract`, which is still queued. `genealogy-geometry-contract.mjs` is invoked from within it (imported at line 9 of the browser contract), and separately by `deploy.yml` / `deploy-candidate-contract.yml`, neither of which runs on pull requests. So **two of my three fixes have not yet been executed by any CI job.** `genealogy-publishable-runtime-contract.mjs` did run, via the path-filtered `Genealogy v2 Publishable Projection` workflow.
+
+Therefore: **the three fixes are locally verified and now publicly reviewable, but not yet CI-verified as a set.** I will not describe them as CI-green. If the queued jobs stall indefinitely, the fix for defects 1 and 3 remains self-verified only.
+
+**Still open, unchanged by this PR:** the Rahab–Salmon spouse materialized over `relation-level-review-pending` evidence, and the nine Luke seed refs reading `Лк 3:26-30`. Both remain one coordinated source correction through the canonical pipeline — and fix 1 removes the search-order blocker that stood in its way.
