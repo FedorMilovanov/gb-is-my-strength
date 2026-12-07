@@ -1,8 +1,8 @@
 import { Component, useMemo, useState, useRef, useEffect, useLayoutEffect, useCallback } from 'react';
 import type { ErrorInfo, ReactNode, KeyboardEvent as ReactKeyboardEvent } from 'react';
 import {
-  ReactFlow, Background, MiniMap, useNodesState,
-  type Node, type Edge, ConnectionLineType, type ReactFlowInstance, type Viewport,
+  ReactFlow, Background, MiniMap, useNodesState, BaseEdge, getSmoothStepPath,
+  type Node, type Edge, type EdgeProps, ConnectionLineType, type ReactFlowInstance, type Viewport,
 } from '@xyflow/react';
 import '@xyflow/react/dist/style.css';
 import type { Person, Era, LineageFilter, RuntimeGenealogyRelation } from './types';
@@ -21,6 +21,29 @@ import {
   genealogySearchOptionLabel,
   searchGenealogyPeople,
 } from './search';
+
+// The full-detail graph uses the routes calculated by the same layout engine
+// that placed the cards. Generic smoothstep edges share horizontal midlines
+// in multi-parent families and can intercept each other's pointer targets.
+// Semantic overview/folded edges keep their existing compact routing.
+function GenealogyRoutedEdge(props: EdgeProps) {
+  const { id, data, sourceX, sourceY, targetX, targetY, sourcePosition, targetPosition,
+    markerStart, markerEnd, style, interactionWidth } = props;
+  const points = data?.routePoints as { x: number; y: number }[] | undefined;
+  const path = points && points.length >= 2
+    ? points.map((point, index) => `${index === 0 ? 'M' : 'L'} ${point.x},${point.y}`).join(' ')
+    : getSmoothStepPath({ sourceX, sourceY, targetX, targetY, sourcePosition, targetPosition })[0];
+  // React Flow's BaseEdge defaults interactionWidth to 20 CSS px, and that value
+  // lives inside the zoom transform, so at the overview zooms this graph actually
+  // runs at the pointer band collapses to a few screen pixels. The contract
+  // requires a 44 px minimum target everywhere else, so edges must meet the same
+  // bar rather than relying on a default that was never re-validated under zoom.
+  // interactionWidth arrives already scaled by the camera for this reason.
+  return <BaseEdge id={id} path={path} markerStart={markerStart} markerEnd={markerEnd}
+    style={style} interactionWidth={interactionWidth ?? 44} />;
+}
+
+const GENEALOGY_EDGE_TYPES = { 'genealogy-routed': GenealogyRoutedEdge };
 
 const LINEAGE_FILTERS = [
   { id: 'all' as LineageFilter, label: 'Все' },
@@ -281,7 +304,8 @@ function GenealogyTreeContent({ persons, eras, relations = [] }: GenealogyTreePr
 
   // ── Compute display edges with focus highlighting ──
   const displayEdges: Edge[] = useMemo(() => {
-    let result = projection.edges;
+    let result = projection.level === 2 ? projection.edges.map(edge => edge.data?.routePoints && !edge.data?.collapsed
+      ? { ...edge, type: 'genealogy-routed' } : edge) : projection.edges;
 
     // If focus lineage is active, dim non-focus edges and highlight focus edges
     if (focusLineageIds) {
@@ -292,6 +316,10 @@ function GenealogyTreeContent({ persons, eras, relations = [] }: GenealogyTreePr
             ...e,
             animated: false,
             style: { ...e.style, strokeWidth: Math.max(Number(e.style?.strokeWidth ?? 1.5), 2.2 / camera.zoom), opacity: 1 },
+            // The edge lives inside the zoom transform: keep the pointer band at a
+            // constant number of SCREEN pixels, so zooming out never makes a
+            // relationship unclickable on a phone.
+            interactionWidth: Math.max(44, 44 / camera.zoom),
           };
         }
         return {
@@ -301,8 +329,17 @@ function GenealogyTreeContent({ persons, eras, relations = [] }: GenealogyTreePr
         };
       });
     }
+    // SVG edge hit areas overlap at junctions. Draw the explicitly searched
+    // person's outgoing connections last, then incoming connections, so
+    // unrelated paths cannot cover their pointer targets. Stable order for
+    // equal priority; never alter geometry or hide any other edge.
+    if (projection.level === 2 && searchMatch?.id) {
+      const id = searchMatch.id;
+      const priority = (edge: Edge) => edge.source === id ? 2 : edge.target === id ? 1 : 0;
+      result = [...result].sort((a, b) => priority(a) - priority(b));
+    }
     return result;
-  }, [projection.edges, focusLineageIds, camera.zoom, reducedMotion]);
+  }, [projection.edges, projection.level, focusLineageIds, camera.zoom, reducedMotion, searchMatch?.id]);
 
   // ── Helpers ──
   const focusPerson = useCallback((id: string, zoom?: number, duration = 500) => {
@@ -588,7 +625,7 @@ function GenealogyTreeContent({ persons, eras, relations = [] }: GenealogyTreePr
       </div>
       <div ref={canvasRoot} className="genealogy-canvas">
         <ReactFlow
-          nodes={flowNodes} onNodesChange={onNodesChange} edges={displayEdges}
+          nodes={flowNodes} onNodesChange={onNodesChange} edges={displayEdges} edgeTypes={GENEALOGY_EDGE_TYPES}
           onNodeClick={onNodeClick} onPaneClick={onPaneClick}
           onEdgeClick={onEdgeClick}
           onInit={inst => { rfInstance.current = inst; fitOverview(); }}

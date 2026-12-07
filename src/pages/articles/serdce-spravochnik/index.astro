@@ -2,8 +2,8 @@
 import SerdceSpravochnikPageHead from '@/components/article-pilots/serdce-spravochnik/SerdceSpravochnikPageHead.astro';
 import SerdceSpravochnikBody from '@/components/article-pilots/serdce-spravochnik/SerdceSpravochnikBody.astro';
 import HeartSeriesSocialMeta from '@/components/article-pilots/_shared/heart/HeartSeriesSocialMeta.astro';
-import { heartProgress } from '@/components/article-pilots/_shared/heartSeriesData';
-const hp = heartProgress('spravochnik');
+import { HARD_TEXTS_SERIES } from '@/components/article-pilots/_shared/series/hardTextsSeriesConfig';
+const p = HARD_TEXTS_SERIES.pages['spravochnik'];
 ---
 <!DOCTYPE html>
 <html lang="ru">
@@ -11,7 +11,7 @@ const hp = heartProgress('spravochnik');
     <SerdceSpravochnikPageHead />
     <HeartSeriesSocialMeta />
   </head>
-  <body class="gbs-world" data-gbs2-series="hard-texts" data-gbs2-done-min={hp.doneMin} data-gbs2-part-min={hp.partMin} data-gbs2-total-min={hp.totalMin}>
+  <body class="gbs-world" data-gbs2-series="hard-texts" data-gbs2-done-min={p.readingProgressDoneMin} data-gbs2-part-min={p.readingProgressPartMin} data-gbs2-total-min={p.readingProgressTotalMin}>
     <SerdceSpravochnikBody />
   </body>
 </html>
