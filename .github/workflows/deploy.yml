@@ -469,7 +469,7 @@ jobs:
           jq -e --arg id "$RELEASE_ARTIFACT_ID" \
             --arg name "pages-release-candidate-$GITHUB_RUN_ID-$PRODUCER_ATTEMPT" \
             --arg digest "$digest" --arg run "$GITHUB_RUN_ID" --arg sha "$CONTROL_PLANE_SHA" \
-            '(.id|tostring) == $id and .name == $name and .digest == $digest and .expired == false and .size_in_bytes > 0 and (.workflow_run.id|tostring) == $run and .workflow_run.head_sha == $sha' \
+            '(.id|tostring) == $id and .name == $name and .digest == $digest and .expired == false and (.size_in_bytes | type == "number" and . > 0 and floor == .) and (.id | type == "number") and (.workflow_run.id | type == "number") and (.workflow_run.id|tostring) == $run and .workflow_run.head_sha == $sha' \
             <<< "$metadata" > /dev/null
 
       - name: Download exact readiness candidate by artifact ID

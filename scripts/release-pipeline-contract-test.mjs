@@ -107,6 +107,9 @@ export function validate({ workflow, diagnostics, toolchain, library, writer, ve
   has('deploy strict archive digest', download, 'digest-mismatch: error');
   const transport = step(j.deploy, 'Bind exact readiness transport metadata');
   has('deploy binds transport artifact digest', transport, '.digest == $digest');
+  has('deploy transport numeric size', transport, '(.size_in_bytes | type == "number" and . > 0 and floor == .)');
+  has('readiness emits actual producer attempt', j.readiness, 'producer_attempt: ${{ steps.provenance.outputs.producer_attempt }}');
+  has('writer emits actual producer attempt', writer, 'producer_attempt=${report.workflowRunAttempt}');
   has('deploy binds transport producer name', transport, 'pages-release-candidate-$GITHUB_RUN_ID-$PRODUCER_ATTEMPT');
   if (!before(j.deploy, 'Bind exact readiness transport metadata', 'Download exact readiness candidate by artifact ID')) p.push('transport verification missing or late');
 
@@ -253,6 +256,59 @@ if (process.platform !== 'win32') {
     check('stale manual recovery control', { GITHUB_EVENT_NAME: 'workflow_dispatch', RELEASE_SHA: older, EXPECTED_RELEASE_SHA: older, FIXTURE_REF: older + '\trefs/heads/main' }, false);
     check('unknown event', { GITHUB_EVENT_NAME: 'schedule' }, false);
     console.log('Pre-publication authority: PASS (12 exact shell controls)');
+
+    // Replay both actual workflow gates in order with real bash and jq.
+    // Only the external API and Git ref observations are substituted. The
+    // sentinel is a stand-in for the publisher, not a call to GitHub Pages.
+    const transportScript = step(jobs(sources.workflow).deploy, 'Bind exact readiness transport metadata')
+      .split('\n          set -euo pipefail\n')[1];
+    assert.ok(transportScript, 'missing transport authorization script');
+    const transport = 'set -euo pipefail\n' + transportScript.trimEnd().split('\n').map(line => line.replace(/^          /, '')).join('\n');
+    fs.writeFileSync(path.join(fixture, 'curl'), '#!/bin/sh\n[ "$FIXTURE_CURL_STATUS" = 0 ] || exit "$FIXTURE_CURL_STATUS"\nfor last do :; done\n[ "$last" = "$GITHUB_API_URL/repos/$GITHUB_REPOSITORY/actions/artifacts/$RELEASE_ARTIFACT_ID" ] || exit 99\nprintf "%s" "$FIXTURE_ARTIFACT"\n', { mode: 0o755 });
+    const digest = 'sha256:' + 'c'.repeat(64);
+    const artifact = { id: 12345, name: 'pages-release-candidate-67890-1',
+      digest, expired: false, size_in_bytes: 100, workflow_run: { id: 67890, head_sha: sha } };
+    const transportEnv = { ...env, RELEASE_ARTIFACT_ID: '12345', RELEASE_ARTIFACT_DIGEST: digest,
+      PRODUCER_ATTEMPT: '1', GITHUB_RUN_ID: '67890', GITHUB_RUN_ATTEMPT: '2',
+      GITHUB_API_URL: 'https://api.github.com', GH_TOKEN: 'fixture-only',
+      FIXTURE_CURL_STATUS: '0', FIXTURE_ARTIFACT: JSON.stringify(artifact) };
+    const metadata = overrides => ({ FIXTURE_ARTIFACT: JSON.stringify({ ...artifact, ...overrides }) });
+    const cases = [
+      ['producer 1 -> publish 1', { GITHUB_RUN_ATTEMPT: '1' }, true],
+      ['producer 1 -> publish 2', {}, true],
+      ['bare sha256 digest', { RELEASE_ARTIFACT_DIGEST: digest.slice(7) }, true],
+      ['wrong artifact ID', metadata({ id: 12346 }), false],
+      ['wrong artifact name', metadata({ name: 'pages-release-candidate-67890-2' }), false],
+      ['wrong archive digest', metadata({ digest: 'sha256:' + 'd'.repeat(64) }), false],
+      ['expired artifact', metadata({ expired: true }), false],
+      ['empty artifact', metadata({ size_in_bytes: 0 }), false],
+      ['string byte count', metadata({ size_in_bytes: '0' }), false],
+      ['array byte count', metadata({ size_in_bytes: [] }), false],
+      ['fractional byte count', metadata({ size_in_bytes: 0.5 }), false],
+      ['string artifact ID', metadata({ id: '12345' }), false],
+      ['string run ID', metadata({ workflow_run: { id: '67890', head_sha: sha } }), false],
+      ['foreign run', metadata({ workflow_run: { id: 67891, head_sha: sha } }), false],
+      ['foreign control SHA', metadata({ workflow_run: { id: 67890, head_sha: older } }), false],
+      ['missing workflow identity', metadata({ workflow_run: null }), false],
+      ['future producer', { PRODUCER_ATTEMPT: '3' }, false],
+      ['missing producer', { PRODUCER_ATTEMPT: '' }, false],
+      ['malformed archive digest', { RELEASE_ARTIFACT_DIGEST: 'wrong' }, false],
+      ['bad API JSON', { FIXTURE_ARTIFACT: 'not JSON' }, false],
+      ['API unavailable', { FIXTURE_CURL_STATUS: '22' }, false],
+      ['stale main', { FIXTURE_REF: older + '\trefs/heads/main' }, false],
+      ['unavailable main', { FIXTURE_GIT_STATUS: '128' }, false],
+      ['automatic rollback', { RELEASE_SHA: older, EXPECTED_RELEASE_SHA: older }, false],
+      ['authorized rollback', { GITHUB_EVENT_NAME: 'workflow_dispatch', RELEASE_SHA: older, EXPECTED_RELEASE_SHA: older }, true],
+    ];
+    for (const [name, overrides, pass] of cases) {
+      const result = spawnSync('bash', ['-c', transport + '\n' + shell + '\nprintf "PUBLISHER_CALLED\\n"'], {
+        encoding: 'utf8', env: { ...transportEnv, ...overrides }, timeout: 5000,
+      });
+      assert.equal(result.error, undefined, name);
+      assert.equal(result.status === 0, pass, name + ': ' + result.stderr);
+      assert.equal((result.stdout.match(/PUBLISHER_CALLED/g) || []).length, Number(pass), name + ': publisher count');
+    }
+    console.log('Transport + pre-publication authority: PASS (' + cases.length + ' controls, publisher sentinel only)');
   } finally {
     fs.rmSync(fixture, { recursive: true, force: true });
   }
@@ -269,6 +325,8 @@ const mutations = [
   ['second build', { ...sources, workflow: sources.workflow.replace('name: Promote exact readiness candidate', 'run: npm run strangler:build:production-like\n\n    name: Promote exact readiness candidate') }],
   ['candidate download by name', { ...sources, workflow: mutateStep(sources.workflow, 'Download exact readiness candidate by artifact ID', 'artifact-ids: ${{ needs.readiness.outputs.transport_artifact_id }}', 'name: ${{ env.RELEASE_ARTIFACT_NAME }}') }],
   ['deploy rerun attempt rebound', { ...sources, workflow: mutateStep(sources.workflow, 'Verify downloaded candidate identity', 'EXPECTED_RUN_ATTEMPT: ${{ needs.readiness.outputs.producer_attempt }}', 'EXPECTED_RUN_ATTEMPT: ${{ github.run_attempt }}') }],
+  ['transport accepts malformed size', { ...sources, workflow: sources.workflow.replace('(.size_in_bytes | type == "number" and . > 0 and floor == .)', '.size_in_bytes > 0') }],
+  ['producer attempt output rebound', { ...sources, workflow: sources.workflow.replace('producer_attempt: ${{ steps.provenance.outputs.producer_attempt }}', 'producer_attempt: ${{ github.run_attempt }}') }],
   ['transport digest waiver', { ...sources, workflow: sources.workflow.replace('digest-mismatch: error', 'digest-mismatch: warn') }],
   ['transport producer name lost', { ...sources, workflow: sources.workflow.replace('pages-release-candidate-$GITHUB_RUN_ID-$PRODUCER_ATTEMPT', 'pages-release-candidate-latest') }],
   ['live producer rebound to deployment', { ...sources, live: sources.live.replace('expectedRunAttempt: producerAttempt', 'expectedRunAttempt: runAttempt') }],

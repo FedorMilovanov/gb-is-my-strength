@@ -110,6 +110,27 @@ try {
   });
   assert.equal(exact.manifest.artifact.digest, manifest.artifact.digest);
 
+  // The consumer verifies producer identity even when a later deployment
+  // attempt uses the same immutable bytes; it must never rewrite the tree.
+  const producer = fixture();
+  try {
+    const preparedOnce = prepareReleaseCandidate({ ...producer, ...identity, runAttempt: 1 });
+    const original = canonicalTreeStats(producer.dist);
+    for (const deploymentAttempt of [1, 2]) {
+      assert.ok(deploymentAttempt >= preparedOnce.manifest.workflow.runAttempt);
+      const checked = verifyReleaseCandidate({ dist: producer.dist,
+        expectedRepository: identity.repository, expectedReleaseSha: identity.releaseSha,
+        expectedControlPlaneSha: identity.controlPlaneSha, expectedRunId: identity.runId,
+        expectedRunAttempt: 1 });
+      assert.deepEqual(checked.stats, original);
+      assert.equal(checked.manifest.artifact.candidateId, preparedOnce.manifest.artifact.candidateId);
+    }
+    assert.throws(() => verifyReleaseCandidate({ dist: producer.dist, expectedRunAttempt: 2 }), /release run attempt mismatch/);
+    assert.deepEqual(canonicalTreeStats(producer.dist), original);
+  } finally {
+    fs.rmSync(producer.root, { recursive: true, force: true });
+  }
+
   // A malformed producer can calculate a self-consistent tree digest.
   // Independently require pointer and manifest producer identity equality.
   const inconsistent = fixture();
