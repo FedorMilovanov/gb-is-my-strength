@@ -293,3 +293,29 @@ node scripts/atlas-data-check.js
 | **Работа других агентов (явно отделена)** | Сам PR `#2445` (`0609ceac`..`ceb11aff`), досье `Research/GEO-DOSSIER-*.md`, комментарии `W01`, `W05`, `W25`, `W32`, `W38`, `W41`/`W70`, `W77`, `W83`, `W84`, `W140`, `W154`, `W170`, `W172`/`W174`, `W178`, `MAX SOLO`, а также PR `#2438`, `#2454`, `#2448`, `#2446`, `#2455`, `#2456`, `#2457`, `#2459`, `#2460`–`#2467`. |
 
 **Честная оговорка о ходе сессии:** до получения корректирующего распоряжения владельца предпринималась одна стандартная попытка `git push` отчёта в `FedorMilovanov/AuditRepo` (получен HTTP `403`, обход не предпринимался). После исправления инструкции владельца работа переведена исключительно в `FedorMilovanov/gb-is-my-strength` без каких-либо записей в `AuditRepo`. Количественная самооценка не выставляется.
+
+---
+
+## G. Post-merge ledger & Wave-2 follow-up (`2026-12-06` / `2026-12-07`)
+
+### G.1. Wave-1 merged & verified live — PR `#2458`
+- **Статус:** `MERGED` (`2026-12-06T23:15:21Z`, `squash`, `--match-head-commit a96ece9e19fc90b0dc24686adea8a417edb38c29`), финальный exact-head CI `10/10` `completed / success` (`47713417822`–`47713418017`).
+- **Squash merge commit в `main`:** `33029036c98d678ba61b28def133d428d4a81ef2` (`72` файла, `+1296 / -249`).
+- **Независимые подтверждения до merge:** `#7465520802` (`W225`), `#7466159762` (`MAX SOLO`), `#7466172369` (`W237`); пост-мердж квитанция `#7466864572`.
+- **Live release witnesses (`https://gospod-bog.ru`):**
+  - `Deploy to GitHub Pages` (`47715097868`, attempt 1) — `completed / success` (`23:40:16Z`).
+  - `Deployment Witness Ledger` (`47717591812`) — `completed / success`, `#7467224842` (`tree sha256:74b75ad726470262f780aadad6883d3986be8fe5ba15262fb47797e2c20f5e20`; generic artifact `16015338078`; TTS artifact `16015143783`).
+  - `Diotrophes Live Release Extension` (`47717591834`) — `completed / success`, `#7467216607` (`HTTP 200`, artifact `16015893737`).
+  - `Live Mobile PDF Print Witness` (`47717591928`) + все `9` post-merge проверочных workflow (`47715097790`–`47715098001`) — `completed / success` (`0` failed).
+- **Смежный handoff `#2466` (`karty/ishod/route.json`):** все `5/5` замечаний из `#7459285894` / `#7461045168` подтверждены закрытыми на `39a65aec` (квитанция `#7467634023`).
+
+### G.2. Wave-2 follow-up (zero overlap with open PRs)
+- **`scripts/atlas-promote-places.js`:** закрыт обход `W127–129` при `SIGKILL` в окне между `renameSync(outDir, prev)` и `renameSync(stage, outDir)` — добавлен единый sibling-каталог `.places-tx-<id>` с журналом фаз `tx.json` (`staging` → `swapping` → `committed`), SHA-256 дайджестами `prevDigest` / `stageDigest`, упорядоченной очисткой (`prev/` и `stage/` удаляются до `tx.json`) и детерминированным `recoverInterruptedPromotion` на старте (до чтения кэша/draft и до `assertNoDestructiveLoss`, без mtime-эвристик; fail-closed при `>1` активной транзакции/backup, расхождении SHA-256, повреждённом `tx.json` или симлинке). Добавлены явные режимы `--recover-only` и `--sync-index` без ослабления fail-closed режима по умолчанию. *Явная граница:* гарантируется single-writer crash recovery между запусками и rollback при ошибке `renameSync`, а **не** lock-free атомарность для параллельных читателей.
+- **`scripts/atlas-promote-places-contract-test.js`:** автономный тест (`21/21` PASS в `os.tmpdir()`), включая реальные `SIGKILL` в child-процессах, double-`SIGKILL` идемпотентность очистки, обход `W127–129` после `SIGKILL`, legacy `.places-backup-*/prev`, `EACCES` rollback, симлинки и read-only сверку `data/atlas/places/_index.json`.
+- **`data/atlas/places/_index.json`:** синхронизирован через `--sync-index` (`114 → 123` мест, добавлены `9` пропущенных карточек, `reviewed 107 → 112`, `needsReview 7 → 11`, удалён фантомный `byType.sea: 1` после исправления `marah` и ошибочный верхнеуровневый ключ `"rank": 3`).
+- **`data/atlas/generated/labels-levant.json`:** перегенерирован `scripts/atlas-labels.js --gate` (`47 → 50` подписей: добавлены `ur`, `harod`, `mari`; `mount-ebal` в `hiddenAtStatic`; `0` неразрешённых коллизий `G2`; детерминированный SHA-256).
+
+### G.3. Внешние зависимости (остаются в чужих PR)
+- **`#2448` (`W127–129`):** полная clean-room регенерация `data/atlas/places-draft.json` и `data/atlas/places/*.json` из канонических входов (`atlas-extract-places.js`).
+- **`#2454` (`W174`):** при обновлении `MapEngine` `0.60 → 0.61` сохранить строки `13–18` (`avraam-chronology-yec`) в `scripts/map-archaeology-projection-contract-test.mjs` и проверки `#2466`.
+- **`#2445`:** правки `karty/avraam/route.json` и координация владения `AvraamMap.astro` с `#2454`.
