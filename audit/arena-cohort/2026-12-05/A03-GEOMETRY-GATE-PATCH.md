@@ -216,3 +216,36 @@ read-only review. Ветки, PR или комментарии в чужих ф�
 как явно распознанная версия, пока интеграция #2466 не заменит байты.
 После синхронизации #2448 с #2466 тот же harness (resolver + route-gap + полный экспорт)
 прогоняется на новом exact head без изменения кода.
+
+### 5.1 Пакет интеграции (для ветки #2448, не для копирования байтов вслепую)
+
+Порядок применения и пины (все helper'ы сверяют base blob и падают, если файл не тот):
+
+| шаг | helper | что меняет | sha256 результата |
+| --- | --- | --- | --- |
+| 1 | `patches/apply-a03-corridor-gate.sh` | `scripts/lib/atlas-effective-route.js` (geometry gate + route-gap по порядку остановок) | `b3ed6767…` |
+| 2 | `patches/apply-a03-export-transaction.sh` | `scripts/atlas-export-sheet.js` (staging, журнал промоции, recovery, fail-closed на битый журнал) | `c76fa041…` |
+| 3 | `patches/apply-a03-export-visibility.sh` | `scripts/atlas-export-sheet.js` + visibility witness (пинуется на blob `fb488998…` из шага 2) | `9baca81e…` |
+| — | без helper'ов | просто скопировать `patches/*.patched.js` поверх exact HEAD `71b2d960` в том же порядке | те же |
+
+Проверка после применения:
+
+```
+GB_PLAYWRIGHT_CHROMIUM=<chromium> node A03-geometry-gate-verify.cjs <unpatched> <patched> <evidence>
+GB_PLAYWRIGHT_CHROMIUM=<chromium> node A03-export-transaction-verify.cjs <patched> <evidence>
+GB_PLAYWRIGHT_CHROMIUM=<chromium> node A03-export-visibility-verify.cjs <clean-base> <evidence>
+```
+
+Ожидания: gate 7/7 `pass: true` (resolver 12/12, routeGap 9/9, композиция authored + exact-KANON 2/2);
+transaction 10/10; visibility `pass: true` (18 фикстур). Парк: 11/11 дважды, leftovers 0 —
+`audit/evidence/a03-geometry-2026-12-05/export-park-journal*.json`.
+
+Совместимость стадий: точные байты текущего #2466 `karty/ishod/route.json`
+(sha256 `d16f9e970efea1e23d0bbae68394615d488e900df0803c6ada8c8a39cd7a6ab7`, одинаковые у
+`39a65aec` и у нынешнего head `460557bbd`) проходят и резолвер, и полный экспорт; legacy-байты
+`71b2d960` — тоже, как распознанная версия.
+
+Ограничения пакета: A03 не пишет в ветку #2448 и не создаёт конкурирующих веток; журнал и
+recovery дают целостность на следующем запуске, а не мгновенную атомарность; параллельный экспорт
+одного slug не поддерживается (single writer на каталог `images/atlas-export/`), читатели во время
+промоции могут видеть неполный trio до следующего запуска.
