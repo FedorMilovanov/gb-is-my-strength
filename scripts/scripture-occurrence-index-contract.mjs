@@ -457,9 +457,12 @@ if (!fs.existsSync(OUTPUT_FILE)) {
 
   if (HOST_AUDIT_ENABLED && !DIST_ROOT) {
     fail('--audit-hosts/--enforce-hosts require --dist=<production-like dist root>');
-  } else if (HOST_AUDIT_ENABLED) {
-    await runDestinationHostOracleFixtures();
   }
+  // The classifier fixtures are pure (inline HTML, no dist) and they guard the oracle itself, so
+  // they run on every invocation: audit mode is an extra report, not a precondition for the
+  // protection. A regression in classifyDestinationHost must fail the default gate, not only the
+  // opt-in one.
+  await runDestinationHostOracleFixtures();
 
   for (const reference of references) {
     if (!reference || typeof reference !== 'object') {
