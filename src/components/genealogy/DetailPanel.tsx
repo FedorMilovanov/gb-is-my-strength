@@ -219,9 +219,9 @@ function DetailPanelComponent({ person, relations = [], persons = [], onInspectR
                       type="button"
                       className="genealogy-family-person"
                       onClick={() => onNavigatePerson?.(member.id)}
-                      aria-label={`Открыть человека: ${member.person.name.ru} — ${member.relation}`}
+                      aria-label={`${member.person.name.ru} ${member.relation} — открыть человека`}
                     >
-                      <span>{member.person.name.ru}</span>
+                      <span>{member.person.name.ru}</span>{' '}
                       <small>{member.relation}</small>
                     </button>
                   ))}
@@ -247,6 +247,8 @@ function DetailPanelComponent({ person, relations = [], persons = [], onInspectR
               const fromName = personById.get(relation.from)?.name.ru ?? relation.from;
               const toName = personById.get(relation.to)?.name.ru ?? relation.to;
               const direction = `${fromName} → ${toName}`;
+              const kindLabel = relationshipKindLabel(relation, person.id);
+              const evidenceLabel = relationshipEvidenceLabel(relation);
               return (
                 <button
                   key={relation.id}
@@ -254,14 +256,14 @@ function DetailPanelComponent({ person, relations = [], persons = [], onInspectR
                   className="genealogy-person-relation"
                   data-relation-direction={direction}
                   onClick={() => onInspectRelation?.(relation)}
-                  aria-label={`Открыть основание связи: ${person.name.ru} — ${peerName}; ${direction}`}
+                  aria-label={`${kindLabel} ${direction} ${evidenceLabel} — Открыть основание связи: ${person.name.ru} — ${peerName}`}
                 >
                   <span className="genealogy-person-relation__main">
-                    <strong>{relationshipKindLabel(relation, person.id)}</strong>
+                    <strong>{kindLabel}</strong>{' '}
                     <span>{direction}</span>
-                  </span>
+                  </span>{' '}
                   <span className="genealogy-person-relation__status">
-                    {relationshipEvidenceLabel(relation)}
+                    {evidenceLabel}
                   </span>
                 </button>
               );
