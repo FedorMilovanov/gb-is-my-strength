@@ -715,6 +715,40 @@ Both directions only add content on the newer side, so the stash was a strict su
 A dirty working tree is not evidence that someone is mid-edit. Before declaring 163 files "another lane's work that must not be swept up", the cheap test is `git merge-base --is-ancestor origin/main HEAD` plus a diff against the *current* main — not against whatever base the checkout happens to sit on. I had run a related check in an earlier turn and still misread it here, because I compared against `132dcbb` while reasoning as if I were on the branch tip.
 
 ---
+
+## D17. Regression watch: `main` moved twice more, all eight genealogy contracts still pass
+
+This is a standing check rather than a new finding, recorded so that the three merges in §D14–§D15 are not left validated only against the `main` of the moment they landed.
+
+`main` went `f56ac63` → `e522af44` (#2480, an A02/Atlas single-writer recovery change that touches no genealogy file). Re-running the genealogy contracts from a throwaway worktree on the new tip:
+
+| Contract | Result |
+|---|---|
+| genealogy-v2-relation-type-contract | exit 0 |
+| genealogy-publishable-runtime-contract | exit 0 |
+| genealogy-v2-publishable-audit | exit 0 |
+| genealogy-runtime-data-boundary | exit 0 |
+| genealogy-v2-edge-annotation-contract | exit 0 |
+| genealogy-v2-publication-audit | exit 0 |
+| genealogy-gospel-contract | exit 0 |
+| genealogy-focus-contract | exit 0 |
+
+Data on the new tip is unchanged and still correct: 181 relations, authorities `158 / 12 / 10 / 1`. Specifically re-checked the pair that started all of this — **Rahab→Salmon parent links: 0**. Rahab's single parent link is `mother → boaz--rut-2-1`, which is the intended relation, so the count of 1 is the correct one and not a residual of the defect #2450 fixed.
+
+### The red check on `e522af44` is not genealogy
+
+`Deploy to GitHub Pages` run `47813797862` on `e522af44` is red, and it is worth stating exactly where, because a bare "main is failing" would misattribute it:
+
+    step 41. Broad production-like dist runtime smoke   FAILURE
+    step 12. Genealogy source and data contracts        SKIPPED
+    step 28. Genealogy full browser release gate        SKIPPED
+    step 30. Genealogy reduced-motion release gate      SKIPPED
+
+The genealogy gates skipped because #2480 changed no genealogy path — the scope step decided correctly. The failing step is `node scripts/dist-smoke-audit.js --no-build --production-like`, part of the A02/Atlas change that was just merged, and it belongs to that lane, not to this one. I did not reproduce it locally: it needs a built `dist/`, which is a full build of someone else's change, and guessing at their failure would be worse than naming it precisely and leaving it to its owner.
+
+**Scope of this claim:** the eight contracts above are the genealogy ones I own. Passing them says nothing about step 41.
+
+---
 ## E. Remaining work
 
 **State at final head `21c0b63` (5 files, Draft PR #2456):** contract implemented, wired into CI, and observed running.
