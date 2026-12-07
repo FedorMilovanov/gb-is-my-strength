@@ -58,7 +58,7 @@ index 1ee75a83a..f41ccfab6 100644
 @@ -735,6 +735,30 @@ async function runTests() {
    assert(structuralRuLabel('Abraham') === null,
      'обычное имя не попадает в structural placeholder classifier');
- 
+
 +  // KANON-GEN-07: машинные TIPNR-ярлыки обязаны локализовываться, а не
 +  // уходить в склеенный транслит («Моферинлавофпетер», «Угеман»…).
 +  assert(structuralRuLabel('motherInLaw_of_Peter')?.name === 'Мать (имя не указано)' &&
