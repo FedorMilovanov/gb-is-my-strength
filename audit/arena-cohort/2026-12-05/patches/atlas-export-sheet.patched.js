@@ -121,20 +121,36 @@ function recoverInterruptedPromotions(slug) {
     let journal = null;
     let parseError = '';
     try { journal = JSON.parse(fs.readFileSync(journalFile, 'utf8')); } catch (error) { parseError = error.message; }
-    const wellFormed = journal && journal.slug === slug && Array.isArray(journal.targets) &&
-      journal.targets.every((t) => t && typeof t.name === 'string' && typeof t.existed === 'boolean');
+    // The journal is only trusted when it is exactly the record this exporter writes: the
+    // canonical three artifact names in canonical order, a backup name derived from the pid
+    // for every artifact that existed, and a staging directory inside OUTDIR for this slug.
+    // An empty or partial `targets` array passes a bare `.every()` and must not be accepted.
+    const canonicalNames = ARTIFACT_NAMES(slug);
+    const canonicalOrder = (list) => Array.isArray(list) && list.length === canonicalNames.length &&
+      list.every((t, index) => t && typeof t === 'object' && t.name === canonicalNames[index]);
+    const backupMatchesPid = (t) => (t.existed
+      ? t.backup === `${t.name}.bak-${journal.pid}`
+      : t.backup === null);
+    const stageDir = journal && typeof journal.stageDir === 'string' ? journal.stageDir : '';
+    const stageInside = stageDir !== '' &&
+      path.dirname(path.resolve(stageDir)) === path.resolve(OUTDIR) &&
+      path.basename(stageDir).startsWith(`.stage-${slug}-`);
+    const wellFormed = journal && typeof journal === 'object' && journal.slug === slug &&
+      Number.isInteger(journal.pid) && canonicalOrder(journal.targets) &&
+      journal.targets.every((t) => typeof t.existed === 'boolean' && backupMatchesPid(t)) &&
+      stageInside;
     if (!wellFormed) {
       // Fail closed: a corrupt journal means we cannot tell a half-promoted trio from a
       // coherent one, so nothing is deleted and the operator has to look at the directory.
-      throw new Error(`transaction journal ${path.basename(journalFile)} is unreadable (${parseError || 'unexpected shape'}); `
+      throw new Error(`transaction journal ${path.basename(journalFile)} is not a valid transaction record (${parseError || 'unexpected shape'}); `
         + `refusing to guess about the published trio, backups and staging are preserved in ${OUTDIR}. `
         + 'Restore the previous generation by hand, then remove the journal and rerun.');
     }
-    const stageDir = typeof journal.stageDir === 'string' ? journal.stageDir : '';
     const stagedLeft = stageDir && fs.existsSync(stageDir)
       ? ARTIFACT_NAMES(slug).filter((name) => fs.existsSync(path.join(stageDir, name)))
       : [];
     const allPublic = ARTIFACT_NAMES(slug).every((name) => fs.existsSync(path.join(OUTDIR, name)));
+    const promotionStarted = stagedLeft.length < ARTIFACT_NAMES(slug).length;
     if (allPublic && stagedLeft.length === 0) {
       // Every rename went through; only the dead backups and staging are left behind.
       for (const t of journal.targets) {
@@ -145,7 +161,29 @@ function recoverInterruptedPromotions(slug) {
           restored.push(t.backup);
         }
       }
+    } else if (!promotionStarted) {
+      // Nothing left the staging directory yet: the backup loop itself was interrupted, so
+      // some journaled backups were never created. Restore only what is missing and touch
+      // nothing else; the public files still hold the previous generation.
+      for (const t of journal.targets) {
+        const target = path.join(OUTDIR, t.name);
+        if (fs.existsSync(target)) continue;
+        const backup = t.backup ? path.join(OUTDIR, t.backup) : null;
+        if (backup && fs.existsSync(backup)) {
+          fs.renameSync(backup, target);
+          restored.push(t.name);
+        }
+      }
     } else {
+      // Promotions had started, so the backup set must be complete. Rolling back without a
+      // promised backup would delete the public file and keep nothing — fail closed instead.
+      const lostBackups = journal.targets
+        .filter((t) => t.backup && !fs.existsSync(path.join(OUTDIR, t.backup)))
+        .map((t) => t.backup);
+      if (lostBackups.length) {
+        throw new Error(`transaction journal ${path.basename(journalFile)} names backups that are gone (${lostBackups.join(', ')}); `
+          + `refusing to touch the trio, staging and the remaining backups in ${OUTDIR} are preserved.`);
+      }
       // Interrupted in the middle of the promotion: put the previous generation back as a
       // whole, so the public paths never keep a mixture of two generations.
       for (const t of journal.targets) {

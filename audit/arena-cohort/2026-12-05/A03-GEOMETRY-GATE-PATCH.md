@@ -224,8 +224,8 @@ read-only review. Ветки, PR или комментарии в чужих ф�
 | шаг | helper | что меняет | sha256 результата |
 | --- | --- | --- | --- |
 | 1 | `patches/apply-a03-corridor-gate.sh` | `scripts/lib/atlas-effective-route.js` (geometry gate + route-gap по порядку остановок) | `b3ed6767…` |
-| 2 | `patches/apply-a03-export-transaction.sh` | `scripts/atlas-export-sheet.js` (staging, журнал промоции, recovery, fail-closed на битый журнал) | `c76fa041…` |
-| 3 | `patches/apply-a03-export-visibility.sh` | `scripts/atlas-export-sheet.js` + visibility witness (пинуется на blob `fb488998…` из шага 2) | `9baca81e…` |
+| 2 | `patches/apply-a03-export-transaction.sh` | `scripts/atlas-export-sheet.js` (staging, журнал промоции со строгой схемой, recovery, fail-closed) | `0a1fc191…` |
+| 3 | `patches/apply-a03-export-visibility.sh` | `scripts/atlas-export-sheet.js` + visibility witness (пинуется на blob `aad38990…` из шага 2) | `153f252b…` |
 | — | без helper'ов | просто скопировать `patches/*.patched.js` поверх exact HEAD `71b2d960` в том же порядке | те же |
 
 Проверка после применения:
@@ -237,13 +237,13 @@ GB_PLAYWRIGHT_CHROMIUM=<chromium> node A03-export-visibility-verify.cjs <clean-b
 ```
 
 Ожидания: gate 7/7 `pass: true` (resolver 12/12, routeGap 9/9, композиция authored + exact-KANON 2/2);
-transaction 10/10; visibility `pass: true` (18 фикстур). Парк: 11/11 дважды, leftovers 0 —
+transaction 12/12; visibility `pass: true` (18 фикстур). Парк: 11/11 дважды, leftovers 0 —
 `audit/evidence/a03-geometry-2026-12-05/export-park-journal*.json`.
 
 Оба пути интеграции проверены и эквивалентны: дерево, собранное тремя helper'ами, и дерево,
 собранное копированием `patches/*.patched.js` поверх `71b2d960`, совпадают побайтово
-(`sha256` route `b3ed6767…`, sheet `9baca81e…`, `diff -rq scripts` чист). На копии-дереве прогнаны
-gate 7/7 и transaction 10/10 (`gate-verification-plaincopy.json`,
+(`sha256` route `b3ed6767…`, sheet `153f252b…`, `diff -rq scripts` чист). На копии-дереве прогнаны
+gate 7/7 и transaction 12/12 (`gate-verification-plaincopy.json`,
 `export-transaction-verification-plaincopy.json`). Повторный запуск каждого helper'а на уже
 патченном дереве корректно отказывает с exit 1 — идемпотентности «на глаз» нет.
 

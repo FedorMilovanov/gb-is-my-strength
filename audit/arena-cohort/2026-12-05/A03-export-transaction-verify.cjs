@@ -16,7 +16,9 @@
 //      the partially published files instead of inventing a generation;
 //   9. a partial promotion left by a pre-journal handoff (no journal, backups + staging):
 //      recovery rolls the whole trio back instead of mixing generations;
-//  10. a corrupt journal fails closed: nothing is deleted until a human looks.
+//  10. a corrupt journal fails closed: nothing is deleted until a human looks;
+//  11. a syntactically valid but empty `targets: []` journal is rejected by schema, not accepted;
+//  12. a well-formed journal that names a backup which is gone fails closed before any mutation.
 // Failure injection edits only the disposable copy, never the shipped patch.
 //
 // Usage:
@@ -483,11 +485,96 @@ async function main() {
       trioPublished: FILES.every(name => after[name]),
       leftovers: leftovers(dirOut),
       pass: preserved.exitCode === 1 && !blocked.signal &&
-        /transaction journal \.promote-ishod\.json is unreadable/.test(preserved.stderr) &&
+        /transaction journal \.promote-ishod\.json is not a valid transaction record/.test(preserved.stderr) &&
         preserved.svgUntouched && preserved.backups === 3 && preserved.staged === 1 && preserved.journalPresent &&
         rollback.code === 1 && FILES.every(name => before[name] && rolledBack[name] === before[name]) &&
         recovery.code === 0 && !recovery.signal && FILES.every(name => after[name]) &&
         leftovers(dirOut).length === 0
+    });
+  }
+
+  // 11. `targets: []` is valid JSON and passes a bare `.every()`, but it is not this
+  // exporter's record. The schema check must reject it and leave everything untouched.
+  {
+    const dir = freshCopy('journal-empty-targets');
+    servedRoot = dir;
+    const dirOut = path.join(dir, 'images/atlas-export');
+    const seed = await exec(dir, base);
+    if (seed.code !== 0) throw new Error(`seed export failed for journal-empty-targets: ${seed.stderr}`);
+    const before = trioHashes(dirOut);
+    for (const name of FILES) fs.renameSync(path.join(dirOut, name), path.join(dirOut, `${name}.bak-123`));
+    fs.writeFileSync(path.join(dirOut, 'ishod.svg'), 'NEW-SVG-WITH-EMPTY-TARGETS');
+    const emptyStage = fs.mkdtempSync(path.join(dirOut, '.stage-ishod-'));
+    fs.writeFileSync(path.join(emptyStage, 'ishod-preview.png'), 'NEW-PREVIEW');
+    fs.writeFileSync(path.join(emptyStage, 'ishod-hires.png'), 'NEW-HIRES');
+    fs.writeFileSync(path.join(dirOut, '.promote-ishod.json'), `${JSON.stringify({
+      slug: 'ishod', pid: 123, stageDir: emptyStage, targets: []
+    })}\n`);
+    const blocked = await exec(dir, base);
+    const preserved = {
+      exitCode: blocked.code,
+      stderr: blocked.stderr.trim(),
+      svgUntouched: fs.readFileSync(path.join(dirOut, 'ishod.svg'), 'utf8') === 'NEW-SVG-WITH-EMPTY-TARGETS',
+      backups: fs.readdirSync(dirOut).filter(name => /\.bak-\d+$/.test(name)).length,
+      staged: fs.readdirSync(dirOut).filter(name => name.startsWith('.stage-ishod-')).length,
+      journalPresent: fs.existsSync(path.join(dirOut, '.promote-ishod.json'))
+    };
+    fs.rmSync(path.join(dirOut, '.promote-ishod.json'));
+    inject(
+      dir,
+      '      stage = fs.mkdtempSync(path.join(OUTDIR, `.stage-${slug}-`));',
+      '      throw new Error(\'stop right after recovery\');\n      stage = fs.mkdtempSync(path.join(OUTDIR, `.stage-${slug}-`));'
+    );
+    const rollback = await exec(dir, base);
+    const rolledBack = trioHashes(dirOut);
+    report.scenarios.push({
+      scenario: 'journal-empty-targets',
+      preserved,
+      rollbackExit: rollback.code,
+      restoredPreviousGeneration: FILES.every(name => before[name] && rolledBack[name] === before[name]),
+      leftovers: leftovers(dirOut),
+      pass: preserved.exitCode === 1 && !blocked.signal &&
+        /transaction journal \.promote-ishod\.json is not a valid transaction record/.test(preserved.stderr) &&
+        preserved.svgUntouched && preserved.backups === 3 && preserved.staged === 1 && preserved.journalPresent &&
+        rollback.code === 1 && FILES.every(name => before[name] && rolledBack[name] === before[name]) &&
+        leftovers(dirOut).length === 0
+    });
+  }
+
+  // 12. A well-formed journal whose named backup was lost must fail closed before mutating:
+  // rolling back without it would delete the public file and keep nothing.
+  {
+    const dir = freshCopy('journal-missing-backup');
+    servedRoot = dir;
+    const dirOut = path.join(dir, 'images/atlas-export');
+    const seed = await exec(dir, base);
+    if (seed.code !== 0) throw new Error(`seed export failed for journal-missing-backup: ${seed.stderr}`);
+    const pidStamp = 4242;
+    for (const name of FILES) fs.renameSync(path.join(dirOut, name), path.join(dirOut, `${name}.bak-${pidStamp}`));
+    fs.writeFileSync(path.join(dirOut, 'ishod.svg'), 'NEW-SVG-WITH-LOST-BACKUP');
+    const lostStage = fs.mkdtempSync(path.join(dirOut, '.stage-ishod-'));
+    fs.writeFileSync(path.join(lostStage, 'ishod-preview.png'), 'NEW-PREVIEW');
+    fs.writeFileSync(path.join(lostStage, 'ishod-hires.png'), 'NEW-HIRES');
+    fs.writeFileSync(path.join(dirOut, '.promote-ishod.json'), `${JSON.stringify({
+      slug: 'ishod', pid: pidStamp, stageDir: lostStage,
+      targets: FILES.map(name => ({ name, existed: true, backup: `${name}.bak-${pidStamp}` }))
+    })}\n`);
+    fs.rmSync(path.join(dirOut, `ishod-hires.png.bak-${pidStamp}`));
+    const blocked = await exec(dir, base);
+    const preserved = {
+      exitCode: blocked.code,
+      stderr: blocked.stderr.trim(),
+      svgUntouched: fs.readFileSync(path.join(dirOut, 'ishod.svg'), 'utf8') === 'NEW-SVG-WITH-LOST-BACKUP',
+      backups: fs.readdirSync(dirOut).filter(name => /\.bak-\d+$/.test(name)).sort(),
+      staged: fs.readdirSync(dirOut).filter(name => name.startsWith('.stage-ishod-')).length,
+      journalPresent: fs.existsSync(path.join(dirOut, '.promote-ishod.json'))
+    };
+    report.scenarios.push({
+      scenario: 'journal-missing-backup',
+      preserved,
+      pass: preserved.exitCode === 1 && !blocked.signal &&
+        /transaction journal \.promote-ishod\.json names backups that are gone/.test(preserved.stderr) &&
+        preserved.svgUntouched && preserved.backups.length === 2 && preserved.staged === 1 && preserved.journalPresent
     });
   }
 
