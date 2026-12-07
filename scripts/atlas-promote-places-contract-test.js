@@ -521,3 +521,7 @@ test('Committed data/atlas/places/_index.json matches canonical place cards (rea
 });
 
 console.log(`\n✅ atlas-promote-places-contract-test: ${passed}/${passed} PASS`);
+
+// Смежный контракт upstream KA-2b (atlas-enrich-places.js) и KA-5 (atlas-gate.js);
+// выделение прямых path-фильтров в map-archaeology-source-registry.yml отложено до merge #2482.
+require('./atlas-gate-enrich-contract-test.js').runAll();

@@ -1,0 +1,309 @@
+#!/usr/bin/env node
+/**
+ * atlas-gate-enrich-contract-test.js — автономный контрактный тест
+ * scripts/atlas-gate.js (G1/G2/G4, read-only без записи reports/) и
+ * scripts/atlas-enrich-places.js (fail-closed до записи DRAFT, идемпотентность,
+ * валидация пересечения overrides/noMatch и дублей, защита от симлинков).
+ *
+ * Все мутации выполняются исключительно в os.tmpdir().
+ * Запуск: node scripts/atlas-gate-enrich-contract-test.js
+ */
+'use strict';
+
+const assert = require('assert');
+const { spawnSync } = require('child_process');
+const fs = require('fs');
+const os = require('os');
+const path = require('path');
+
+const ROOT = path.resolve(__dirname, '..');
+const GATE_SRC = path.join(ROOT, 'scripts', 'atlas-gate.js');
+const ENRICH_SRC = path.join(ROOT, 'scripts', 'atlas-enrich-places.js');
+const LABEL_AUDIT_SRC = path.join(ROOT, 'scripts', 'atlas-label-audit.js');
+const { evaluateG2, evaluateG4 } = require(GATE_SRC);
+
+function makeEnrichSandbox(tmp, { draft, mapping, ancient = [], modern = [], withCache = true } = {}) {
+  fs.mkdirSync(path.join(tmp, 'scripts'), { recursive: true });
+  fs.copyFileSync(ENRICH_SRC, path.join(tmp, 'scripts', 'atlas-enrich-places.js'));
+  fs.mkdirSync(path.join(tmp, 'data', 'atlas'), { recursive: true });
+  const draftPath = path.join(tmp, 'data', 'atlas', 'places-draft.json');
+  fs.writeFileSync(draftPath, JSON.stringify(draft, null, 2) + '\n');
+  fs.writeFileSync(path.join(tmp, 'data', 'atlas', 'openbible-mapping.json'), JSON.stringify(mapping, null, 2) + '\n');
+  if (withCache) {
+    fs.mkdirSync(path.join(tmp, '.cache', 'openbible'), { recursive: true });
+    fs.writeFileSync(
+      path.join(tmp, '.cache', 'openbible', 'ancient.jsonl'),
+      ancient.map((r) => JSON.stringify(r)).join('\n') + (ancient.length ? '\n' : '')
+    );
+    fs.writeFileSync(
+      path.join(tmp, '.cache', 'openbible', 'modern.jsonl'),
+      modern.map((r) => JSON.stringify(r)).join('\n') + (modern.length ? '\n' : '')
+    );
+  }
+  return {
+    script: path.join(tmp, 'scripts', 'atlas-enrich-places.js'),
+    draftPath,
+    reportPath: path.join(tmp, 'reports', 'atlas-enrich.md'),
+  };
+}
+
+function runAll() {
+  let passed = 0;
+  function test(name, fn) {
+    const tmp = fs.mkdtempSync(path.join(os.tmpdir(), 'atlas-ge-test-'));
+    try {
+      fn(tmp);
+      passed++;
+      console.log(`✅ ${name}`);
+    } finally {
+      fs.rmSync(tmp, { recursive: true, force: true });
+    }
+  }
+
+  // --- atlas-gate.js ---
+
+  test('G2 passes on clean live maps (avraam, ishod, nachalo, pavel, revelation) and writes no reports/', () => {
+    const reportPath = path.join(ROOT, 'reports', 'atlas-label-audit.md');
+    const existedBefore = fs.existsSync(reportPath);
+    for (const slug of ['avraam', 'ishod', 'nachalo', 'pavel', 'revelation']) {
+      const route = JSON.parse(fs.readFileSync(path.join(ROOT, 'karty', slug, 'route.json'), 'utf8'));
+      const g2 = evaluateG2(route, slug);
+      assert.strictEqual(g2.ok, true, `expected G2 PASS for ${slug}, got: ${g2.detail}`);
+      assert.match(g2.detail, /labels=0, label→marker=0, marker↔marker=0, clipped=0, safe=0$/);
+    }
+    assert.strictEqual(fs.existsSync(reportPath), existedBefore, 'evaluateG2 must not write reports/atlas-label-audit.md');
+  });
+
+  test('G2 fails on live map with known overlaps (yeshua) and on synthetic overlap/clipping fixture', () => {
+    const yeshua = JSON.parse(fs.readFileSync(path.join(ROOT, 'karty', 'yeshua', 'route.json'), 'utf8'));
+    assert.strictEqual(evaluateG2(yeshua, 'yeshua').ok, false);
+
+    const synthetic = {
+      meta: { canvas: { w: 200, h: 120 } },
+      places: [
+        { id: 'a', name: 'А', x: 80, y: 60, side: 'r' },
+        { id: 'b', name: 'Б', x: 80, y: 60, side: 'l' },
+      ],
+    };
+    const g2 = evaluateG2(synthetic, 'fixture');
+    assert.strictEqual(g2.ok, false);
+    assert.match(g2.detail, /marker↔marker=1/);
+  });
+
+  test('G4 checks bidirectional parity, skips _index.json, catches missing/mismatch/orphan/duplicate/corrupt', (tmp) => {
+    const placesDir = path.join(tmp, 'places');
+    fs.mkdirSync(placesDir);
+    fs.writeFileSync(path.join(placesDir, '_index.json'), JSON.stringify({ count: 2, ids: ['ur', 'harran'] }));
+    fs.writeFileSync(path.join(placesDir, 'ur.json'), JSON.stringify({ id: 'ur', maps: [{ slug: 'demo', localId: 'ur' }] }));
+    fs.writeFileSync(path.join(placesDir, 'harran.json'), JSON.stringify({ id: 'harran', maps: [{ slug: 'demo', localId: 'harran' }] }));
+
+    const cleanRoute = { places: [{ id: 'ur', placeId: 'ur' }, { id: 'harran', placeId: 'harran' }] };
+    assert.strictEqual(evaluateG4(cleanRoute, 'demo', placesDir).ok, true);
+
+    // missing placeId
+    const rMissing = evaluateG4({ places: [{ id: 'ur' }, { id: 'harran', placeId: 'harran' }] }, 'demo', placesDir);
+    assert.strictEqual(rMissing.ok, false);
+    assert.match(rMissing.detail, /без placeId: ur/);
+
+    // forward mismatch
+    const rMismatch = evaluateG4({ places: [{ id: 'ur', placeId: 'wrong' }, { id: 'harran', placeId: 'harran' }] }, 'demo', placesDir);
+    assert.strictEqual(rMismatch.ok, false);
+    assert.match(rMismatch.detail, /расхождение: ur/);
+
+    // reverse orphan in registry (harran absent from route)
+    const rOrphan = evaluateG4({ places: [{ id: 'ur', placeId: 'ur' }] }, 'demo', placesDir);
+    assert.strictEqual(rOrphan.ok, false);
+    assert.match(rOrphan.detail, /лишние в реестре: harran→harran/);
+
+    // duplicate localId claim by two place cards
+    fs.writeFileSync(path.join(placesDir, 'ur-dup.json'), JSON.stringify({ id: 'ur-dup', maps: [{ slug: 'demo', localId: 'ur' }] }));
+    const rDup = evaluateG4(cleanRoute, 'demo', placesDir);
+    assert.strictEqual(rDup.ok, false);
+    assert.match(rDup.detail, /дубли localId: ur/);
+    fs.unlinkSync(path.join(placesDir, 'ur-dup.json'));
+
+    // corrupt JSON card
+    fs.writeFileSync(path.join(placesDir, 'bad.json'), '{broken');
+    const rBad = evaluateG4(cleanRoute, 'demo', placesDir);
+    assert.strictEqual(rBad.ok, false);
+    assert.match(rBad.detail, /битые файлы: bad\.json/);
+  });
+
+  test('G4 passes on all 11 live maps against committed data/atlas/places/', () => {
+    const placesDir = path.join(ROOT, 'data', 'atlas', 'places');
+    const slugs = fs.readdirSync(path.join(ROOT, 'karty'), { withFileTypes: true })
+      .filter((d) => d.isDirectory() && !d.name.startsWith('_') && fs.existsSync(path.join(ROOT, 'karty', d.name, 'route.json')))
+      .map((d) => d.name)
+      .sort();
+    assert.strictEqual(slugs.length, 11);
+    for (const slug of slugs) {
+      const route = JSON.parse(fs.readFileSync(path.join(ROOT, 'karty', slug, 'route.json'), 'utf8'));
+      const g4 = evaluateG4(route, slug, placesDir);
+      assert.strictEqual(g4.ok, true, `expected G4 PASS for ${slug}: ${g4.detail}`);
+    }
+  });
+
+  test('atlas-gate CLI rejects path-traversal/invalid slug (exit 2) and handles invalid route JSON without crash or reports/ write', (tmp) => {
+    const bad = spawnSync(process.execPath, [GATE_SRC, '../etc'], { encoding: 'utf8' });
+    assert.strictEqual(bad.status, 2);
+    assert.match(bad.stderr, /некорректный slug/);
+
+    const extra = spawnSync(process.execPath, [GATE_SRC, 'ishod', 'extra'], { encoding: 'utf8' });
+    assert.strictEqual(extra.status, 2);
+
+    // Isolated sandbox with corrupt route.json
+    fs.mkdirSync(path.join(tmp, 'scripts'), { recursive: true });
+    fs.copyFileSync(GATE_SRC, path.join(tmp, 'scripts', 'atlas-gate.js'));
+    fs.copyFileSync(LABEL_AUDIT_SRC, path.join(tmp, 'scripts', 'atlas-label-audit.js'));
+    fs.writeFileSync(path.join(tmp, 'scripts', 'atlas-inventory.js'), 'console.log("✅ ok");');
+    fs.writeFileSync(path.join(tmp, 'scripts', 'atlas-data-check.js'), 'console.log("✅ ok");');
+    fs.mkdirSync(path.join(tmp, 'karty', 'demo'), { recursive: true });
+    fs.writeFileSync(path.join(tmp, 'karty', 'demo', 'route.json'), '{not-json');
+    fs.mkdirSync(path.join(tmp, 'data', 'atlas', 'places'), { recursive: true });
+
+    const res = spawnSync(process.execPath, [path.join(tmp, 'scripts', 'atlas-gate.js'), 'demo'], { encoding: 'utf8' });
+    assert.strictEqual(res.status, 1);
+    assert.match(res.stdout, /❌ G1 .*invalid JSON/);
+    assert.strictEqual(fs.existsSync(path.join(tmp, 'reports')), false);
+  });
+
+  // --- atlas-enrich-places.js ---
+
+  test('atlas-enrich fails closed on unmapped place WITHOUT modifying places-draft.json byte-for-byte', (tmp) => {
+    const sb = makeEnrichSandbox(tmp, {
+      draft: {
+        $comment: 'Draft.',
+        stats: { occurrences: 2 },
+        places: [
+          { id: 'ur', names: { ru: 'Ур' }, maps: [{ slug: 'avraam', localId: 'ur' }] },
+          { id: 'mystery', names: { ru: 'Неизвестно' }, maps: [{ slug: 'avraam', localId: 'mystery' }] },
+        ],
+      },
+      mapping: { overrides: { ur: 'ur-1' }, noMatch: {} },
+      ancient: [{
+        url_slug: 'ur-1',
+        linked_data: { w: { id: 'Q5373099' } },
+        modern_associations: { m1: { name: 'Tell el-Muqayyar', score: 703, url_slug: 'tell-el-muqayyar' } },
+        verses: [{ readable: 'Gen 11:28' }],
+      }],
+      modern: [{ id: 'm1', lonlat: '46.1031,30.9628', precision: { type: 'exact' } }],
+    });
+    const before = fs.readFileSync(sb.draftPath, 'utf8');
+
+    const res = spawnSync(process.execPath, [sb.script], { encoding: 'utf8' });
+    assert.strictEqual(res.status, 1);
+    assert.match(res.stderr, /не изменён/);
+    assert.match(res.stderr, /mystery/);
+    assert.strictEqual(fs.readFileSync(sb.draftPath, 'utf8'), before, 'places-draft.json must stay byte-identical on unmapped fail');
+    assert.strictEqual(fs.existsSync(sb.reportPath), true, 'diagnostic report should still be generated');
+    assert.match(fs.readFileSync(sb.reportPath, 'utf8'), /- mystery/);
+  });
+
+  test('atlas-enrich is byte-for-byte idempotent on rerun (no duplicate no-match or $comment)', (tmp) => {
+    const sb = makeEnrichSandbox(tmp, {
+      draft: {
+        $comment: 'Draft.',
+        stats: { occurrences: 2 },
+        places: [
+          { id: 'ur', names: { ru: 'Ур' }, maps: [{ slug: 'avraam', localId: 'ur' }] },
+          { id: 'masada', names: { ru: 'Масада' }, notes: 'initial note', maps: [{ slug: 'maccabim', localId: 'masada' }] },
+        ],
+      },
+      mapping: { overrides: { ur: 'ur-1' }, noMatch: { masada: 'outside protestant canon' } },
+      ancient: [{
+        url_slug: 'ur-1',
+        linked_data: { w: { id: 'Q5373099' } },
+        modern_associations: { m1: { name: 'Tell el-Muqayyar', score: 703, url_slug: 'tell-el-muqayyar' } },
+        verses: [{ readable: 'Gen 11:28' }],
+      }],
+      modern: [{ id: 'm1', lonlat: '46.1031,30.9628', precision: { type: 'exact' } }],
+    });
+
+    const r1 = spawnSync(process.execPath, [sb.script], { encoding: 'utf8' });
+    assert.strictEqual(r1.status, 0, r1.stderr);
+    const after1 = fs.readFileSync(sb.draftPath, 'utf8');
+
+    const r2 = spawnSync(process.execPath, [sb.script], { encoding: 'utf8' });
+    assert.strictEqual(r2.status, 0, r2.stderr);
+    const after2 = fs.readFileSync(sb.draftPath, 'utf8');
+
+    assert.strictEqual(after2, after1, 'second run must produce byte-identical places-draft.json');
+    const parsed = JSON.parse(after2);
+    const masada = parsed.places.find((p) => p.id === 'masada');
+    assert.strictEqual(masada.notes, 'initial note | no-match: outside protestant canon');
+    assert.strictEqual(parsed.$comment.split('Обогащено atlas-enrich-places.js').length - 1, 1);
+  });
+
+  test('atlas-enrich handles missing $comment and missing stats without TypeError', (tmp) => {
+    const sb = makeEnrichSandbox(tmp, {
+      draft: { places: [{ id: 'masada', names: { ru: 'Масада' }, maps: [] }] },
+      mapping: { overrides: {}, noMatch: { masada: 'outside canon' } },
+    });
+    const res = spawnSync(process.execPath, [sb.script], { encoding: 'utf8' });
+    assert.strictEqual(res.status, 0, res.stderr);
+    const parsed = JSON.parse(fs.readFileSync(sb.draftPath, 'utf8'));
+    assert.match(parsed.$comment, /^Обогащено atlas-enrich-places\.js/);
+    assert.strictEqual(parsed.stats.enrichment.noMatchDocumented, 1);
+  });
+
+  test('atlas-enrich rejects overlapping overrides/noMatch and duplicate draft place IDs before writing', (tmp) => {
+    const sbA = makeEnrichSandbox(path.join(tmp, 'a'), {
+      draft: { $comment: 'D', stats: {}, places: [{ id: 'ur', maps: [] }] },
+      mapping: { overrides: { ur: 'ur-1' }, noMatch: { ur: 'conflict' } },
+      ancient: [{ url_slug: 'ur-1' }],
+    });
+    const beforeA = fs.readFileSync(sbA.draftPath, 'utf8');
+    const rA = spawnSync(process.execPath, [sbA.script], { encoding: 'utf8' });
+    assert.strictEqual(rA.status, 1);
+    assert.match(rA.stderr, /одновременно в overrides и noMatch/);
+    assert.strictEqual(fs.readFileSync(sbA.draftPath, 'utf8'), beforeA);
+
+    const sbB = makeEnrichSandbox(path.join(tmp, 'b'), {
+      draft: { $comment: 'D', stats: {}, places: [{ id: 'ur', maps: [] }, { id: 'ur', maps: [] }] },
+      mapping: { overrides: {}, noMatch: { ur: 'dup' } },
+    });
+    const beforeB = fs.readFileSync(sbB.draftPath, 'utf8');
+    const rB = spawnSync(process.execPath, [sbB.script], { encoding: 'utf8' });
+    assert.strictEqual(rB.status, 1);
+    assert.match(rB.stderr, /дублирующийся id "ur"/);
+    assert.strictEqual(fs.readFileSync(sbB.draftPath, 'utf8'), beforeB);
+  });
+
+  test('atlas-enrich rejects missing OpenBible cache and symlink at places-draft.json', (tmp) => {
+    const sbA = makeEnrichSandbox(path.join(tmp, 'a'), {
+      draft: { $comment: 'D', stats: {}, places: [{ id: 'masada', maps: [] }] },
+      mapping: { overrides: {}, noMatch: { masada: 'x' } },
+      withCache: false,
+    });
+    const beforeA = fs.readFileSync(sbA.draftPath, 'utf8');
+    const rA = spawnSync(process.execPath, [sbA.script], { encoding: 'utf8' });
+    assert.strictEqual(rA.status, 1);
+    assert.strictEqual(fs.readFileSync(sbA.draftPath, 'utf8'), beforeA);
+
+    const sbB = makeEnrichSandbox(path.join(tmp, 'b'), {
+      draft: { $comment: 'D', stats: {}, places: [{ id: 'masada', maps: [] }] },
+      mapping: { overrides: {}, noMatch: { masada: 'x' } },
+    });
+    const realFile = path.join(tmp, 'b', 'real-draft.json');
+    fs.renameSync(sbB.draftPath, realFile);
+    const beforeReal = fs.readFileSync(realFile, 'utf8');
+    fs.symlinkSync(realFile, sbB.draftPath);
+    const rB = spawnSync(process.execPath, [sbB.script], { encoding: 'utf8' });
+    assert.strictEqual(rB.status, 1);
+    assert.match(rB.stderr, /not a regular file/);
+    assert.strictEqual(fs.readFileSync(realFile, 'utf8'), beforeReal);
+    assert.strictEqual(
+      fs.readdirSync(path.dirname(sbB.draftPath)).filter((n) => n.includes('.tmp-')).length,
+      0
+    );
+  });
+
+  console.log(`\n✅ atlas-gate-enrich-contract-test: ${passed}/${passed} PASS`);
+  return passed;
+}
+
+if (require.main === module) {
+  runAll();
+} else {
+  module.exports = { runAll };
+}
