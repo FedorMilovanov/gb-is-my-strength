@@ -312,3 +312,10 @@ node scripts/scripture-occurrence-index-contract.mjs --dist=dist --enforce-hosts
 - `build.mjs all` cannot run in this sandbox (fetches STEPBible/TIPNR from `raw.githubusercontent.com`), so the generator's changes were replicated by hand: 9 `skeleton.sourceRef`, refreshed `inputs.v1Skeleton.sha256`, then `build-publishable-projection.mjs` recomputed `sourceHashes`. Self-check: curatedV1 / v2Persons / v2Meta all match; publication audit clean; 5 genealogy contracts green.
 - Decisive verdict pending on CI: «Require byte-identical committed regeneration» (`git status --short -- data/genealogy/v2` after `build.mjs all`).
 - Also red in the same run: `Consent UI and reader-route browser contract` (known main-side TTS crawl) and `Home Chromium WebKit contract` (new — check whether flake or main-side).
+
+## Round 14 (outcome) — Luke-chain fix held back by a frozen search-order expectation
+
+- The data fix was verified (name-in-verse 9/9, chain adjacency, v2 `firstRef` 9/9) and the pinned corpus was brought in line, but CI then failed deterministically on «Run genealogy Chromium WebKit contract» (heads `a8b950f8`, `b8d9ed5ac`).
+- Cause, reproduced locally without a browser: `scripts/genealogy-browser-contract.mjs:326` freezes the ambiguous-search order `['joseph_lk','joseph_lk2']`; `searchGenealogyPeople()` sorts by `score → name.ru → ref → id`, so giving `joseph_lk2` its true `Лк 3:24` reorders it to first (`["joseph_lk2","joseph_lk"]`). The expectation encodes the coarse ref the fix removes.
+- Per the lane rule (external blockers are reported, not patched) the data change was **reverted** to `8af400c0` state; `patches/genealogy-luke-chain-refs.patch` stays ready with the regeneration recipe. Diagnosis handed to the genealogy owners.
+- Lesson for the gate set: a contract that freezes a *sort order* derived from data is a data-artifact snapshot; it must assert set-equality + stability instead.
