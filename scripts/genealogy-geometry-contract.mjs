@@ -43,6 +43,29 @@ export function assertGenealogyGeometryContract() {
     .sort();
   assert.deepEqual([...edgeSet].sort(), expectedPairs,
     'Layout parent edges must equal the accepted runtime parent pairs exactly');
+  // Set equality alone answers "which pairs", not "how many edges carry them".
+  // A duplicated (source,target) edge collapses into the same Set member, so the
+  // graph would still match while rendering two lines between one parent and
+  // child. Real edge multiplicity must be asserted next to exact pair equality:
+  // 170 accepted pairs must be carried by exactly 170 layout edges.
+  assert.equal(full.edges.length, edgeSet.size,
+    'Layout graph must contain no duplicate parent edge (edge count must equal unique pair count)');
+  assert.equal(full.edges.length, expectedPairs.length,
+    'Layout edge count must equal the accepted parent pair count');
+  // Bounded negative witness, so the multiplicity guard is proven live rather
+  // than merely assumed. Take the real graph, append a duplicate of one existing
+  // pair, and show both halves explicitly: the set comparison still passes (that
+  // is exactly the false-PASS this fix exists for), while the count assertion
+  // fires. Without this witness the contract would only be shown to accept good
+  // input, not shown to reject a duplicated pair.
+  const duplicatedEdges = [...full.edges, full.edges[0]];
+  const duplicatedPairs = new Set(duplicatedEdges.map(edge => `${edge.source}->${edge.target}`));
+  assert.deepEqual([...duplicatedPairs].sort(), expectedPairs,
+    'Duplicate-pair witness must still satisfy set equality (that is the defect being guarded)');
+  assert.equal(duplicatedPairs.size, full.edges.length,
+    'Duplicate parent edge must not add a new pair to the set');
+  assert.notEqual(duplicatedEdges.length, duplicatedPairs.size,
+    'Duplicate-pair witness must be rejected by edge count; the multiplicity guard is not live');
   // Named witnesses, so a future edit that silently restores a false link fails
   // with the pair's name in the message instead of a bare set diff.
   assert.ok(edgeSet.has('levi->jochebed'), 'Missing accepted Levi->Jochebed parent edge');

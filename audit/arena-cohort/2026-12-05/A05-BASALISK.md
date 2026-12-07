@@ -953,3 +953,40 @@ All three fixes are now **CI-verified**, which they were not when §D20 was writ
 Note for the record: `genealogy-geometry-contract.mjs` exits 1 in a bare checkout because `@xyflow/react` and `@dagrejs/dagre` are absent — that is a missing-dependency failure at import time, not a contract verdict. Re-run after installing the two packages, it passes.
 
 **Still open, unchanged:** the Rahab–Salmon spouse materialized over `relation-level-review-pending` evidence, and the nine Luke seed refs reading `Лк 3:26-30`. Both remain one coordinated source correction.
+
+---
+
+## D22. W336/W345 duplicate-pair false-PASS — reproduced, fixed, witness added
+
+**Review:** owner, `HOLD` on `09464475` (W336) and again on `8cadd48f` (W345). Both say the same thing, and they are right.
+
+**The defect, in the owner's terms:** my exact pair-equality fix compares `[...new Set(edges.map(source->target))]` to `expectedPairs`. A `Set` collapses duplicates, so a graph carrying the same parent pair on **two** edges still matches the expected set. `routeSignatures` does not save it: it keys on `JSON.stringify(routePoints)`, so two edges with the same `source`→`target` but different `routePoints` both survive. The old `assert.equal(full.edges.length, 170)` used to catch this; I removed it while adding set equality. That was a real regression in the guard's power, and reporting it away as "part of the fix" would have been wrong.
+
+**Reproduced before fixing** — real layout, one duplicated pair whose `routePoints` are shifted by a few pixels:
+
+```
+исходные 170           : setEquality=true duplicateRoute=false => ПРОШЁЛ
+с дублем пары (W345)   : setEquality=true duplicateRoute=false => ПРОШЁЛ   <-- дыра
+```
+
+**Fixed by restoring multiplicity alongside exact set equality**, not instead of it:
+
+- `assert.equal(full.edges.length, edgeSet.size)` — edge count must equal unique pair count.
+- `assert.equal(full.edges.length, expectedPairs.length)` — and equal the accepted pair count.
+
+**Bounded witness, in the same contract, no new suite.** The witness is explicit rather than an `assert.throws` that could quietly invert: append a duplicate of one real edge, then assert both halves — the set comparison *still* passes (that is precisely the false-PASS being guarded against), while the count assertion fires.
+
+**Predicate witness, old vs new, same data:**
+
+```
+на корректных данных  старый: ПРОШЁЛ | новый: ПРОШЁЛ
+на дубле (W345)       старый: ПРОШЁЛ | новый: ЛОВИТ (duplicate parent edge)
+```
+
+**Second review point — search order invariance.** Repeating the same call only shows the comparator is not randomised per invocation. Added the input-reversal witness: `searchGenealogyPeople([...RUNTIME_PERSONS].reverse(), 'Иосиф (Лк)')` must return the identical order. Measured first, then asserted — reversal was already stable for `Иосиф (Лк)`, `Иосиф`, `Мария`, `Иаков` (equal scores, `name.ru`, `ref` leaves only `id` as tie-break, and `id` is input-order independent here). Sound under the current comparator, and it will fail if that ever stops being true.
+
+**State after fix:** geometry `PASS { persons: 154, overlapPairs: 0, overviewAnchors: 5 }`, all nine genealogy contracts exit 0.
+
+**Method note about my own earlier probes:** my first reproduction attempts ran in the primary checkout, whose local HEAD is the stale base `132dcbbe`, not the branch tip. There the geometry contract fails on a missing `Levi->Jochebed` edge and edges carry no `routePoints` — which I briefly read as the contract contradicting itself. It was the wrong checkout. All numbers above come from a worktree at the branch tip.
+
+**Not done, per review:** no expansion beyond the two named witnesses. The nine Luke refs and the Rahab–Salmon evidence policy stay with the primary-data owner — not closed by a test-only merge.

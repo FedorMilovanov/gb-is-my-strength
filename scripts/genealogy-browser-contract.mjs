@@ -335,6 +335,15 @@ function assertGenealogySearchContract() {
   assert.deepEqual(ambiguous.map(result => result.person.id),
     searchGenealogyPeople(RUNTIME_PERSONS, 'Иосиф (Лк)').map(result => result.person.id),
     'Duplicate identity search order must stay deterministic across calls');
+  // Repeating the same call only proves the comparator is not randomised per
+  // invocation. It does not prove order-independence of the input, which is what
+  // a caller actually relies on: the same corpus in a different array order must
+  // still produce the same ranking. Reverse the input and require an identical
+  // result order.
+  assert.deepEqual(
+    searchGenealogyPeople([...RUNTIME_PERSONS].reverse(), 'Иосиф (Лк)').map(result => result.person.id),
+    ambiguous.map(result => result.person.id),
+    'Search order must not depend on input array order');
   assert.equal(automaticGenealogySearchResult(ambiguous, 'Иосиф (Лк)'), null,
     'Ambiguous exact duplicate name must not auto-select the first dataset row');
 
