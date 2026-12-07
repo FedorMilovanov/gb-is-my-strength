@@ -606,7 +606,7 @@ Corroborating evidence, not just the mechanism: the attempt-1 deployment `833604
 
 Whether `gospod-bog.ru` is actually serving `61682697` right now. I cannot reach the host from here — `https://gospod-bog.ru` returns `SSL_ERROR_SYSCALL`, `http://` returns `http=000`, the same failure recorded in §D/§F. GitHub's Pages API reports the site as `built` with `cname gospod-bog.ru` and `https_enforced: true`, and the deploy step succeeded, but that is GitHub's view, not a fetch of the live HTML. Recording it as unverified rather than assumed.
 
-**Recommended, not done by me:** re-dispatch `deploy.yml` on `61682697` rather than re-running attempt 2, so a fresh attempt 1 produces a candidate and a live check with the same run number.
+**Recommended, not done by me — and the reason is a constraint, not caution.** `deploy.yml` accepts `workflow_dispatch` with a `release_sha` input described as *"Exact historical main SHA to promote; blank means current main"*, which is exactly the recovery path. I am not invoking it: it publishes to the production domain, and my standing constraint from the owner forbids deploy/publish to production. Dispatching it is the owner's call, and it is the correct fix rather than re-running attempt 2 — a fresh attempt 1 produces a candidate and a live check under the same run number.
 
 ---
 
