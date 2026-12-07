@@ -112,6 +112,55 @@ try {
     mergeBaseSha: refreshedMergeBase,
     payloadBaseSha: originalPayloadBase,
   }), /does not match current PR head/);
+
+  // Both collision accounting and protected-file enforcement must see
+  // original names, rename destinations, Unicode and type changes.
+  git(['config', 'core.quotePath', 'true'], fixture);
+  git(['config', 'diff.renames', 'true'], fixture);
+  for (const name of ['css/owner.css', 'css/текст.css', 'misc/type', ' leading.txt']) {
+    write(path.join(fixture, name), 'original\n');
+  }
+  write(path.join(fixture, 'misc/incoming.css'), 'incoming\n');
+  git(['add', '--', '.'], fixture);
+  git(['commit', '-m', 'path fixture base'], fixture);
+  const pathBase = git(['rev-parse', 'HEAD'], fixture);
+  git(['mv', 'css/owner.css', 'misc/owner.css'], fixture);
+  git(['mv', 'misc/incoming.css', 'css/incoming.css'], fixture);
+  write(path.join(fixture, 'css/текст.css'), 'changed\n');
+  write(path.join(fixture, ' leading.txt'), 'changed\n');
+  const expectedPaths = [' leading.txt', 'css/incoming.css', 'css/owner.css',
+    'css/текст.css', 'misc/incoming.css', 'misc/owner.css'];
+  if (process.platform !== 'win32') {
+    fs.unlinkSync(path.join(fixture, 'misc/type'));
+    fs.symlinkSync('owner.css', path.join(fixture, 'misc/type'));
+    write(path.join(fixture, 'misc/line\nbreak.txt'), 'new\n');
+    write(path.join(fixture, 'misc/literal\\name.txt'), 'new\n');
+    expectedPaths.push('misc/type', 'misc/line\nbreak.txt', 'misc/literal\\name.txt');
+  }
+  git(['add', '--', '.'], fixture);
+  git(['commit', '-m', 'rename and path changes'], fixture);
+  const pathHead = git(['rev-parse', 'HEAD'], fixture);
+  assert.deepEqual(listRangeFiles(pathBase, pathHead, fixture), expectedPaths.sort());
+  assert.deepEqual(listRangeFiles(pathHead, pathHead, fixture), []);
+  assert.throws(() => listRangeFiles('missing-ref', pathHead, fixture), /not a locally available commit/);
+
+  // Execute the actual existing protected-file CLI, not a copy of its logic.
+  const guardFile = path.join(fixture, 'scripts/guard-shared-files.js');
+  fs.mkdirSync(path.dirname(guardFile), { recursive: true });
+  fs.copyFileSync(path.join(ROOT, 'scripts/guard-shared-files.js'), guardFile);
+  const cliOptions = { cwd: fixture, encoding: 'utf8', stdio: ['ignore', 'pipe', 'pipe'] };
+  const ranged = ['--base', pathBase, '--head', pathHead, '--branch', 'scratch/noncanonical'];
+  assert.throws(() => execFileSync(process.execPath, [guardFile, ...ranged], cliOptions),
+    error => error.status === 1 && /3 protected/.test(error.stdout) &&
+      /css\/owner\.css/.test(error.stdout) && /css\/текст\.css/.test(error.stdout),
+    'rename source, destination and Unicode paths must block a noncanonical branch');
+  const allowed = execFileSync(process.execPath, [guardFile, ...ranged.slice(0, -1), 'lane/fixture'], cliOptions);
+  assert.match(allowed, /3 protected/);
+  assert.match(allowed, /guard passed/);
+  write(path.join(fixture, 'css/текст.css'), 'working tree change\n');
+  assert.throws(() => execFileSync(process.execPath, [guardFile, '--branch', 'scratch/noncanonical'],
+    { ...cliOptions, env: { ...process.env, GITHUB_ACTIONS: 'false' } }),
+    error => error.status === 1 && /1 protected/.test(error.stdout) && /css\/текст\.css/.test(error.stdout));
 } finally {
   fs.rmSync(fixture, { recursive: true, force: true });
 }

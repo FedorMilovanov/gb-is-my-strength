@@ -2,6 +2,7 @@
 import assert from 'node:assert/strict';
 import {
   analyzeCollisions,
+  candidateFilesFromApi,
   addedRegistryRouteKeys,
   disjointRegistryRouteAdditions,
   isDerivedProjectionPath,
@@ -137,6 +138,23 @@ const current = { number: 1057, repo, baseRef: 'main' };
   assert.equal(addedRegistryRouteKeys(base,schemaDrift), null, 'registry schema drift is a blocking change');
 }
 
+{
+  const files = candidateFilesFromApi([
+    { status: 'renamed', filename: 'misc/owner.css', previous_filename: 'css/owner.css' },
+    { status: 'modified', filename: 'css/текст.css' },
+    { status: 'modified', filename: 'misc/literal\\name.txt' },
+  ]);
+  const result = analyzeCollisions({
+    current,
+    currentFiles: ['css/owner.css', 'css/текст.css', 'misc/literal/name.txt'],
+    candidates: [{ number: 1056, baseRef: 'main', headRepo: repo, files }],
+  });
+  assert.deepEqual(result.blockers[0].files, ['css/owner.css', 'css/текст.css'].sort(),
+    'rename source and UTF-8 paths must collide; literal backslash is not a slash');
+  assert.throws(() => candidateFilesFromApi([{ status: 'renamed', filename: 'misc/owner.css' }]),
+    /non-empty string/, 'incomplete rename evidence must fail closed');
+  assert.equal(normalizeRepoPath('misc/literal\\name.txt'), 'misc/literal\\name.txt');
+}
 assert.equal(normalizeRepoPath('./src/lib/asset-version.js'), 'src/lib/asset-version.js');
 assert.equal(isDerivedProjectionPath('data/legacy-reference-ledger/references-3.json'), true);
 assert.throws(() => normalizeRepoPath('../escape'), /Unsafe repository path/);

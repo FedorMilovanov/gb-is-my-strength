@@ -91,15 +91,13 @@ export function derivePullRequestDiffAuthority({
 export function listRangeFiles(base, head, cwd = ROOT) {
   verifyCommit(base, 'Effective base', cwd);
   verifyCommit(head, 'Effective head', cwd);
-  const output = git([
-    'diff',
-    '--name-only',
-    '--diff-filter=ACMRD',
-    base,
-    head,
-    '--',
-  ], cwd);
-  return output ? output.split('\n').filter(Boolean).sort() : [];
+  // Ownership includes both ends of a rename and every changed file type.
+  // NUL-delimited raw paths avoid Git quoting and whitespace loss.
+  const output = execFileSync('git', [
+    'diff', '--no-renames', '--name-only', '-z', base, head, '--',
+  ], { cwd, timeout: 30_000, stdio: ['ignore', 'pipe', 'pipe'] });
+  return new TextDecoder('utf-8', { fatal: true, ignoreBOM: true })
+    .decode(output).split('\0').filter(Boolean).sort();
 }
 
 export function mergeBase(base, head, cwd = ROOT) {

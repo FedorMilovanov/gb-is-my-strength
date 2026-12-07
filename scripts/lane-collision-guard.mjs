@@ -52,9 +52,11 @@ export function normalizeRepoPath(value) {
   if (typeof value !== 'string' || value.length === 0) {
     throw new Error('Repository path must be a non-empty string');
   }
-  const normalized = value.replace(/\\/g, '/').replace(/^\.\//, '');
+  // Git and GitHub already use repository-relative paths. A literal
+  // backslash on POSIX is part of the filename, not a directory separator.
+  const normalized = value.replace(/^\.\//, '');
   if (
-    normalized.startsWith('/')
+    !normalized || normalized.startsWith('/')
     || normalized.includes('\0')
     || normalized.split('/').includes('..')
   ) {
@@ -84,6 +86,17 @@ export function predecessorSupersededByCurrent(candidate, currentNumber) {
 function normalizeFileList(files) {
   if (!Array.isArray(files)) throw new Error('PR files must be an array');
   return [...new Set(files.map((file) => normalizeRepoPath(file)))].sort();
+}
+
+export function candidateFilesFromApi(entries) {
+  if (!Array.isArray(entries)) throw new Error('PR file entries must be an array');
+  return normalizeFileList(entries.flatMap(entry => {
+    if (!entry || typeof entry !== 'object') throw new Error('Invalid PR file entry');
+    // GitHub reports a rename as one entry; ownership must include its source.
+    return entry.status === 'renamed'
+      ? [entry.filename, entry.previous_filename]
+      : [entry.filename];
+  }));
 }
 
 export function analyzeCollisions({ current, currentFiles, candidates }) {
@@ -259,7 +272,7 @@ export async function runCli(env = process.env) {
       token,
       route: `/repos/${encodedOwner}/${encodedName}/pulls/${pr.number}/files`,
     });
-    candidate.files = filesRaw.map((entry) => entry.filename);
+    candidate.files = candidateFilesFromApi(filesRaw);
     candidateModels.push(candidate);
   }
 
