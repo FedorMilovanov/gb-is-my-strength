@@ -793,6 +793,34 @@ The **Rahab–Salmon spouse is still materialized by reciprocal authority even t
 The branch checkout sat on its original base while `main` had moved, so rebasing in place tried to replay all of main's history. I applied the three edits in a detached worktree on `origin/main`, verified them there, cherry-picked the commit onto the branch tip, re-verified, and pushed. No force-push, and the working tree was never used to carry foreign changes.
 
 ---
+
+## D19. The three fixes are still unmerged, and `main` has moved again
+
+Standing check: `main` advanced `e522af44` → `bce9003`. On the new tip all three review defects from §D18 are **still present and unmodified**:
+
+| Defect | On `main bce9003` |
+|---|---|
+| frozen search order | still asserts the literal `['joseph_lk','joseph_lk2']` |
+| receipt prints `171` while asserting `170` | still present |
+| geometry compares count only | no pair-set comparison (`expectedPairs` absent) |
+
+So the fixes exist only on this branch (`2c45b5e8`, commit `d46a4511`), not on `main`. That is expected — the PRs for these lanes are merged and closed; this is a follow-up increment awaiting review. Recording the gap rather than implying the fixes are live.
+
+### Re-verified against the new main instead of assuming
+
+The branch tip is older than `bce9003`, so "it passed three merges ago" would be a weak claim. I re-applied the three-file diff in a detached worktree on `origin/main` and ran it there:
+
+**geometry PASS { persons: 154, overlapPairs: 0, overviewAnchors: 5 }**, receipt prints **170**, and the seven other genealogy contracts exit 0 on `bce9003`.
+
+The predicate witness still holds on the new base: the old count+unique check passes a swapped pair set, set equality rejects it, and both pass on correct data.
+
+Locally this needed `@xyflow/react` and `@dagrejs/dagre`, which the sandbox had reclaimed from `/tmp` again; installed into a throwaway prefix, never into the repository, and the symlink removed afterwards.
+
+### What this does not claim
+
+No CI has run on these three files as a PR, because no PR carries them. The evidence here is local execution on the exact `main` commit plus syntax checks — not a green pipeline. If these are to land, they need a PR whose head is this branch.
+
+---
 ## E. Remaining work
 
 **State at final head `21c0b63` (5 files, Draft PR #2456):** contract implemented, wired into CI, and observed running.
