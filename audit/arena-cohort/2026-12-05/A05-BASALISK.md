@@ -575,6 +575,41 @@ No force-push, no new branch, no replacement PR. #2447 went first because `Share
 
 ---
 
+## D13. Post-merge: production deploy of `main`, and one failure that is my re-run, not the code
+
+After all three lanes merged, `main` = `61682697` and CI on it read **18 success / 0 failure** for the verification workflows. The `Deploy to GitHub Pages` workflow is separate — it runs on push to `main` — and it told a more interesting story.
+
+### What the deploy actually did
+
+| Run | Head | Build | Promote | Deploy step | Live check |
+|---|---|---|---|---|---|
+| 47711728572 | `d3acab24` (#2447) | success | success | success | success |
+| 47721448074 | `ccf88e2a` (#2450) | success | success | success | success |
+| 47724892876 attempt 1 | `61682697` (#2456) | success | **failure** | never reached | never reached |
+| 47724892876 attempt 2 | `61682697` | success | failure | **success** | **failure** |
+
+Attempt 1 failed with a single annotation: `Deployment failed, try again later.` — the GitHub Pages API, not this repository. Attempt 2 got past it: step 7 `Deploy exact candidate to GitHub Pages` **succeeded**, so the `61682697` candidate was published.
+
+### The remaining failure is a self-inflicted artefact of my own retry — FACT
+
+Step 8 then failed in **zero seconds** (01:37:34 → 01:37:34). That duration is the tell. The live phase retries 36 times with a 10 s delay, so a network or CDN problem cannot fail in 0 s; only the preflight assertions can. Reading `scripts/release-candidate-lib.mjs`:
+
+    if (expectedRunAttempt !== null) assert.equal(manifest.workflow.runAttempt, Number(expectedRunAttempt), 'release run attempt mismatch');
+
+The downloaded candidate was built by attempt 1 and carries `runAttempt: 1`. `github.run_attempt` after a re-run is `2`, and the live contract passes it straight through as `GITHUB_RUN_ATTEMPT` without falling back to the readiness job's `transport_run_attempt`. So attempt 2 asserted `1 === 2`.
+
+Corroborating evidence, not just the mechanism: the attempt-1 deployment `8336045199` was still `in_progress` when attempt 2 started, and both ended `failure`. Two deployments of the same SHA — `8336045199` at 01:24:50 and `8336205144` at 01:36:56 — the second created by the re-run.
+
+**Conclusion: this is not a regression from #2447/#2450/#2456.** Both earlier deploys on the same lineage passed every step including the live check. The retry created a run-attempt mismatch that the contract correctly refuses. `gh run rerun` on a deploy whose live phase pins `run_attempt` is not a safe operation, and I will not use it again on this workflow.
+
+### What was not verified
+
+Whether `gospod-bog.ru` is actually serving `61682697` right now. I cannot reach the host from here — `https://gospod-bog.ru` returns `SSL_ERROR_SYSCALL`, `http://` returns `http=000`, the same failure recorded in §D/§F. GitHub's Pages API reports the site as `built` with `cname gospod-bog.ru` and `https_enforced: true`, and the deploy step succeeded, but that is GitHub's view, not a fetch of the live HTML. Recording it as unverified rather than assumed.
+
+**Recommended, not done by me:** re-dispatch `deploy.yml` on `61682697` rather than re-running attempt 2, so a fresh attempt 1 produces a candidate and a live check with the same run number.
+
+---
+
 ## E. Remaining work
 
 **State at final head `21c0b63` (5 files, Draft PR #2456):** contract implemented, wired into CI, and observed running.
