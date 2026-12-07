@@ -835,8 +835,8 @@ async function assertFocusInteractions(page) {
   await page.locator('[data-genealogy-app]').screenshot({ path: path.join(REPORT_DIR,
     `${page.context().browser().browserType().name()}-${page.viewportSize().width}x${page.viewportSize().height}-details.png`), animations: 'disabled' });
 
-  const fatherNav = details.getByRole('button', { name: 'Открыть человека: Авраам — Отец' });
-  const motherNav = details.getByRole('button', { name: 'Открыть человека: Сарра — Мать' });
+  const fatherNav = details.getByRole('button', { name: 'Авраам Отец — открыть человека' });
+  const motherNav = details.getByRole('button', { name: 'Сарра Мать — открыть человека' });
   for (const control of [fatherNav, motherNav]) {
     await control.waitFor({ state: 'visible' });
     const box = await control.boundingBox();
@@ -854,7 +854,7 @@ async function assertFocusInteractions(page) {
     'Family navigation did not center Abraham into the useful viewport');
 
   const abrahamDetails = page.getByRole('complementary', { name: 'Детали: Авраам' });
-  const backToIsaac = abrahamDetails.getByRole('button', { name: 'Открыть человека: Исаак — Сын' });
+  const backToIsaac = abrahamDetails.getByRole('button', { name: 'Исаак Сын — открыть человека' });
   await backToIsaac.waitFor({ state: 'visible' });
   if ((page.viewportSize()?.width ?? 999) <= 430) await backToIsaac.tap();
   else await backToIsaac.click();
