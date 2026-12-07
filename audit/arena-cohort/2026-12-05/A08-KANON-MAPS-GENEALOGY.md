@@ -682,3 +682,29 @@ Workflow запускал `map-capabilities-contract-test.js` (в хвосте �
 | `npm run maps:validate` | **PASS**: 11 routes, все гейты зелёные |
 
 **Известный межветочный блокер (не ослаблять):** PR #2448 (`71b2d960`) в `atlas-effective-route.js` требует `stop.stage === historical.stage` для `breakAfter: 'etham'`; в #2466 корректные стадии Ефам 0 / Пи-Гахироф 1, в старых данных #2448 — 1/1. Локальная композиция: baseline #2448 → PASS, составная версия → FAIL `route gap boundary is no longer valid`, синтетический контроль с равными стадиями → PASS. Требуется согласование с владельцем #2448; текстово обоснованная коррекция стадии не откатывается.
+
+---
+
+## 9. KANON-GEN-07A — склеенный транслит 7 машинных ярлыков: фикс verified, парковка из-за lane #2459 (2026-12-07)
+
+### Дефект (FACT, перепроверен после мержа #2450)
+
+#2450 слит в main, но переданный [#2450 #issuecomment-7450305947](https://github.com/FedorMilovanov/gb-is-my-strength/pull/2450#issuecomment-7450305947) патч KANON-GEN-07 **не применён**. На HEAD `a26db0305` (= main `f56ac63cd` по этим файлам) в `data/genealogy/v2/persons.json` ровно **7** персон с `source:'translit'` и машинным `en` (`[_#]`/camelCase) — склеенные псевдоимена: `canaanite-woman--gen-46-10` → «Канаанитевоман», `jerusalem-wives--2sa-5-13` → «Иерусалемвивес», `huge-man--2sa-21-20` → «Угеман», `queen-of-sheba--1ki-10-1` → «Куеенофшева», `motherinlaw-of-peter--mat-8-14` → «Моферинлавофпетер», `mary-magdalene--mat-27-56` → «Маримагдалене», `sergius-paulus--act-13-7` → «Сергиуспаулус». Контроль ширины: машинных `en` с любым другим source — 0 (52 structural + 608 легитимных translit-имён не задеваются). Прямые ошибки v1-seed из KANON-GEN-07 («Наасон», «Аддин», «Нири», «Иосиев (Лк)», «Наггесий (Лк)» — 5 вхождений) в `genealogy.json` **тоже на месте** — этот файл занят #2459.
+
+### Исправление (verified локально, НЕ влито — см. блокер)
+
+- **Baseline-доказательство детерминизма:** пиннинг-входы `tipnr.txt` (`1a3b7d7d…`) и `ru_synodal.json` (`ac900cd6…`) получены через `api.github.com` (raw.githubusercontent недоступен в песочнице), SHA256 совпали с пинами `config.mjs`; `build.mjs all` на **немодифицированном** HEAD → пустой `git status -- data/genealogy/v2` (побайтовая идентичность при node v22.22.3 против CI 22.23.4).
+- **RED → GREEN** (`node scripts/genealogy-build/build.mjs test`): 5 новых тестов упали на исходном коде (exit=1) — 4 локализации дескрипторов + fail-closed гард; после фикса — PASS (exit=0), все прежние тесты сохранены.
+- **Код:** `structuralRuLabel` +4 паттерна (`mother_?in_?law_of_` → «Мать (имя не указано)», `canaanite_woman` → «Ханаанянка (имя не указано)», `huge_man` → «Человек рослый (имя не указано)», `jerusalem_wives` → «Жены из Иерусалима (имя не указано)»); `assertRussianNameReviewState` — запрет `source:'translit'` при машинном `en` (`[_#]` или camelCase): `Machine structural label cannot fall back to translit`.
+- **3 override + `_evidence`** в `ru-overrides.json` (пин `ac900cd6…`, сверено с Синодальным корпусом): `queen-of-sheba--1ki-10-1` → «Царица Савская» (3Цар 10:1 «царица Савская»), `mary-magdalene--mat-27-56` → «Мария Магдалина» (Мф 27:56), `sergius-paulus--act-13-7` → «Сергий Павел» (Деян 13:7 «Сергием Павлом», именительный канон).
+- **Пересборка:** baseline до фикса — пустой дифф; после — ровно 5 файлов: `persons.json` (7 имён), `meta.json` (`ruReviewQueue` 2814→2807), `search-index.json`, `VALIDATION.md` (override 43→46, structural 52→56, translit 615→608, review 2814→2807), `publishable/meta.json` (только `sourceHashes.v2Persons`/`v2Meta`); повторный `build.mjs all` стабилен; `build.mjs validate` VALIDATION.md не переписывает; publication-audit / edge-annotation / relation-type / runtime-boundary / publishable-runtime-contract / publishable-audit — **PASS**; publishable-проекция побайтово идентична, кроме блока `sourceHashes`.
+
+### Блокер (не ослаблять): файлы занимает открытый #2459
+
+`lane-collision-guard.mjs` (`analyzeCollisions`): кандидат с номером **меньше** текущего (2459 < 2466) и пересечением по файлу даёт blocker (derived-исключения на genealogy не распространяются). На head #2459 `b8d9ed5a` уже заняты `data/genealogy/genealogy.json`, **`data/genealogy/v2/persons.json`**, **`data/genealogy/v2/meta.json`**, **`data/genealogy/v2/publishable/meta.json`**, `v2/publishable/persons.json` — мой реген ОБЯЗАН менять три из них (имена, счётчики, `sourceHashes`), поэтому влитие фикса сейчас сломало бы exact-head CI. Дополнительно: их правка `ref` (Лк 3:26-30 → Лк 3:25) задевает 16 `sourceRef` в `v2/persons.json` — регенерации обеих веток пересекаются механически и разруливаются порядком мержа.
+
+### Что передано
+
+- **Патч (source-side, 3 файла):** `audit/arena-cohort/2026-12-05/patches/genealogy-ru-translit-fix.patch` (116 строк). Проверено на чистом worktree от HEAD: `git apply --check` OK, после применения `build.mjs test` exit=0. Применение: `git apply` патча → `node scripts/genealogy-build/build.mjs all` → `node scripts/genealogy-build/build-publishable-projection.mjs` → те же контракты; данные регенерируются на актуальной базе, вручную править нечего.
+- **Хэнд-офф владельцу/соседу #2459:** [#2459 (комментарий)](https://github.com/FedorMilovanov/gb-is-my-strength/pull/2459) — патч может быть применён в их lane после/вместе с их регеном либо поглощён ими; в #2466 файлы `data/genealogy/**` и `scripts/genealogy-build/**` до слияния #2459 не трогаются.
+- Остаётся вне области (занято #2459): 17 `name.ru` прямых ошибок в корневом `genealogy.json` (KANON-GEN-07, часть 1) — как и раньше, построчная вычитка владельцем.

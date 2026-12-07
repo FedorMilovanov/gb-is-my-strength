@@ -1,0 +1,116 @@
+diff --git a/data/genealogy/v2/ru-overrides.json b/data/genealogy/v2/ru-overrides.json
+index 7d10b9750..74b43cfea 100644
+--- a/data/genealogy/v2/ru-overrides.json
++++ b/data/genealogy/v2/ru-overrides.json
+@@ -44,7 +44,10 @@
+     "dinah--gen-30-21": "Дина",
+     "onan--gen-38-4": "Онан",
+     "shelah--gen-38-5": "Шела",
+-    "mehetabel--gen-36-39": "Мегетавеель"
++    "mehetabel--gen-36-39": "Мегетавеель",
++    "queen-of-sheba--1ki-10-1": "Царица Савская",
++    "mary-magdalene--mat-27-56": "Мария Магдалина",
++    "sergius-paulus--act-13-7": "Сергий Павел"
+   },
+   "_evidence": {
+     "hepher--1ch-4-6": {
+@@ -164,6 +167,36 @@
+       "externalCheckUrl": "https://bible.by/verse-syn/1/36/39/",
+       "reviewedAt": "2026-09-24",
+       "note": "Verse directly says «имя жене его Мегетавеель». Exact-reference manual review; no neighbouring-token inference."
++    },
++    "queen-of-sheba--1ki-10-1": {
++      "identity": "Queen_of_Sheba@1Ki.10.1",
++      "source": "pinned Synodal 3Цар 10:1",
++      "sourceSha256": "ac900cd6675e524f728edcf965646bbd9cf791506a67e24e78bb8c7ff4d7c923",
++      "verseForm": "царица Савская",
++      "reviewedCanonical": "Царица Савская",
++      "externalCheckUrl": "https://bible.by/verse-syn/11/10/1/",
++      "reviewedAt": "2026-12-07",
++      "note": "Verse directly says «царица Савская» (1Ki.10.1). Machine label Queen_of_Sheba must not transliterate to «Куеенофшева»."
++    },
++    "mary-magdalene--mat-27-56": {
++      "identity": "Mary_Magdalene@Mat.27.56",
++      "source": "pinned Synodal Мф 27:56",
++      "sourceSha256": "ac900cd6675e524f728edcf965646bbd9cf791506a67e24e78bb8c7ff4d7c923",
++      "verseForm": "Мария Магдалина",
++      "reviewedCanonical": "Мария Магдалина",
++      "externalCheckUrl": "https://bible.by/verse-syn/40/27/56/",
++      "reviewedAt": "2026-12-07",
++      "note": "Verse directly says «Мария Магдалина» (Mat.27.56). Machine label Mary_Magdalene must not transliterate to «Маримагдалене»."
++    },
++    "sergius-paulus--act-13-7": {
++      "identity": "Sergius_Paulus@Act.13.7",
++      "source": "pinned Synodal Деян 13:7",
++      "sourceSha256": "ac900cd6675e524f728edcf965646bbd9cf791506a67e24e78bb8c7ff4d7c923",
++      "verseForm": "Сергием Павлом",
++      "reviewedCanonical": "Сергий Павел",
++      "externalCheckUrl": "https://bible.by/verse-syn/44/13/7/",
++      "reviewedAt": "2026-12-07",
++      "note": "Verse says «с проконсулом Сергием Павлом» (Act.13.7, oblique); nominative canonical is «Сергий Павел». Machine label Sergius_Paulus must not transliterate to «Сергиуспаулус»."
+     }
+   }
+ }
+diff --git a/scripts/genealogy-build/build.mjs b/scripts/genealogy-build/build.mjs
+index 1ee75a83a..f41ccfab6 100644
+--- a/scripts/genealogy-build/build.mjs
++++ b/scripts/genealogy-build/build.mjs
+@@ -735,6 +735,30 @@ async function runTests() {
+   assert(structuralRuLabel('Abraham') === null,
+     'обычное имя не попадает в structural placeholder classifier');
+ 
++  // KANON-GEN-07: машинные TIPNR-ярлыки обязаны локализовываться, а не
++  // уходить в склеенный транслит («Моферинлавофпетер», «Угеман»…).
++  assert(structuralRuLabel('motherInLaw_of_Peter')?.name === 'Мать (имя не указано)' &&
++    structuralRuLabel('motherInLaw_of_Peter')?.review === false,
++    'mother-in-law relation не транслитерируется как Моферинлавофпетер');
++  assert(structuralRuLabel('huge_man')?.name === 'Человек рослый (имя не указано)',
++    'huge_man локализуется синодальным описанием (2Сам 21:20), не «Угеман»');
++  assert(structuralRuLabel('Canaanite_woman')?.name === 'Ханаанянка (имя не указано)',
++    'Canaanite_woman — анонимный дескриптор, не «Канаанитевоман»');
++  assert(structuralRuLabel('Jerusalem_wives')?.name === 'Жены из Иерусалима (имя не указано)',
++    'Jerusalem_wives — коллективный анонимный узел, не «Иерусалемвивес»');
++  let gluedTranslitRejected = false;
++  try {
++    assertRussianNameReviewState([
++      { id: 'huge-man--2sa-21-20', en: 'huge_man', ru: { name: 'Угеман', source: 'translit', confidence: 0.3, review: true } },
++    ]);
++  } catch (error) { gluedTranslitRejected = /Machine structural label/.test(error.message); }
++  assert(gluedTranslitRejected,
++    'translit fallback на машинный ярлык (_/#/camelCase) обязан падать fail-closed');
++  // Контроль: обычные имена персон в translit-очереди не задеваются.
++  assertRussianNameReviewState([
++    { id: 'elnathan--2ki-14-7', en: 'Elnathan', ru: { name: 'Елнафан', source: 'translit', confidence: 0.3, review: true } },
++  ]);
++
+   const badNeighbour = extractRuName('Naamah', [
+     { ref: 'Gen.4.20', offset: -2, text: 'Ада родила Иавала; он был отец живущих в шатрах со стадами.' },
+     { ref: 'Gen.4.22', offset: 0, text: 'Сестра Тувалкаина Ноема.' },
+diff --git a/scripts/genealogy-build/lib/ru-extract.mjs b/scripts/genealogy-build/lib/ru-extract.mjs
+index 86ae1d6f2..1b2cc612d 100644
+--- a/scripts/genealogy-build/lib/ru-extract.mjs
++++ b/scripts/genealogy-build/lib/ru-extract.mjs
+@@ -14,6 +14,10 @@
+ /** Heuristic token evidence is not independent person identity review. */
+ export function assertRussianNameReviewState(persons) {
+   for (const person of persons) {
++    if (person.ru?.source === 'translit' && typeof person.en === 'string' &&
++        (/[_#]/.test(person.en) || /[a-z][A-Z]/.test(person.en))) {
++      throw new Error(`Machine structural label cannot fall back to translit: ${person.id} (${person.en})`);
++    }
+     if (['candidate', 'pattern', 'translit', 'none'].includes(person.ru?.source) &&
+         person.ru.review !== true) {
+       throw new Error(`Unreviewed Russian-name extraction cannot be certified: ${person.id}`);
+@@ -89,6 +93,12 @@ export function structuralRuLabel(enName) {
+     [/^(?:a_)?son_of_.+$/, 'Сын (имя не указано)'],
+     [/^(?:a_)?brother_of_.+$/, 'Брат (имя не указано)'],
+     [/^(?:a_)?sister_of_.+$/, 'Сестра (имя не указано)'],
++    // KANON-GEN-07: машинные дескрипторы TIPNR — не личные имена,
++    // склеенный транслит («Моферинлавофпетер», «Угеман») недопустим.
++    [/^mother_?in_?law_of_.+$/, 'Мать (имя не указано)'],
++    [/^canaanite_woman$/, 'Ханаанянка (имя не указано)'],
++    [/^huge_man$/, 'Человек рослый (имя не указано)'],
++    [/^jerusalem_wives$/, 'Жены из Иерусалима (имя не указано)'],
+   ];
+   const match = patterns.find(([re]) => re.test(normalized));
+   return match ? { name: match[1], source: 'structural', confidence: 1, review: false, anonymous: true } : null;
