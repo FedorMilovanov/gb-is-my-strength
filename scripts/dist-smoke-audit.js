@@ -149,7 +149,7 @@ async function inspect(page, route, viewportName) {
   }
   let chromium;
   try { ({ chromium } = require('playwright')); }
-  catch (_) { console.log('⏭ Playwright not installed; skipping dist smoke.'); process.exit(0); }
+  catch (error) { console.error('❌ Playwright import failed; dist smoke cannot run.', error); process.exit(1); }
 
   const server = await createServer();
   const browser = await chromium.launch({ args: ['--no-sandbox'] });
