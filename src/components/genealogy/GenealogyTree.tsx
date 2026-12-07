@@ -599,7 +599,7 @@ function GenealogyTreeContent({ persons, eras, relations = [] }: GenealogyTreePr
                       chooseSearchPerson(result.person.id);
                     }}
                   >
-                    <strong>{result.person.name.ru}</strong>
+                    <strong>{result.person.name.ru}</strong>{' '}
                     <span>{genealogySearchOptionContext(result.person)}</span>
                   </div>
                 ))}

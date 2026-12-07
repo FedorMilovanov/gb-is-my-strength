@@ -120,11 +120,11 @@ const authorityCounts = relations.reduce((out, relation) => {
   out[relation.authority] = (out[relation.authority] ?? 0) + 1;
   return out;
 }, {});
-assert(authorityCounts['curated-v1-explicit-field'] === 159,
+assert(authorityCounts['curated-v1-explicit-field'] === 158,
   'Explicit curated parent authority count drift');
 assert(authorityCounts['curated-v1-children-index'] === 12,
   'Reviewed children-index relation count drift');
-assert(authorityCounts['curated-v1-reciprocal-spouse'] === 9,
+assert(authorityCounts['curated-v1-reciprocal-spouse'] === 10,
   'Reciprocal spouse relation count drift');
 assert(authorityCounts['explicit-qualified-textual-annotation'] === 1,
   'Legal/textual annotation relation count drift');
@@ -132,13 +132,43 @@ assert(authorityCounts['explicit-qualified-textual-annotation'] === 1,
 const cain = byId.get('cain');
 const jesus = byId.get('jesus');
 const mary = byId.get('mary');
+const levi = byId.get('levi');
+const amram = byId.get('amram');
+const jochebed = byId.get('jochebed');
+const salmon = byId.get('salmon');
+const rahab = byId.get('rahab');
+const tamar = byId.get('tamar');
+assert(jochebed?.father === 'levi' && levi?.children?.includes('jochebed'),
+  'Jochebed must be represented as Levi’s daughter');
+assert(amram?.mother === null && !jochebed?.children?.includes('amram'),
+  'Jochebed must not be represented as Amram’s mother or child');
+assert(amram?.spouse?.includes('jochebed') && jochebed?.spouse?.includes('amram'),
+  'Amram/Jochebed marriage must be reciprocal');
+assert(salmon?.mother === null && !rahab?.children?.includes('salmon') && salmon?.children?.includes('boaz'),
+  'Rahab must be Boaz’s mother, not Salmon’s');
+assert(!tamar?.spouse?.includes('judah'),
+  'Tamar/Judah must not be represented as spouses');
+// G01's pre-#2447 expectation was `cain.mother === null`, i.e. children-index
+// evidence must not reach topology. #2447 landed Eve→Cain as a *qualified*
+// reviewed mother (direct-scripture-qualified, editorially-reviewed, certain),
+// which is exactly what the fail-closed admission was built to allow, so that
+// literal assertion is superseded by design rather than relaxed. What replaces
+// it is strictly stronger: the invariant is asserted positively here, and the
+// eight mutation witnesses below prove that the SAME relation stops entering
+// topology the moment any qualification is removed.
 assert(cain?.mother === 'eve', 'Reviewed Eve→Cain mother relation must enter topology');
+assert(relations.some(e => e.authority === 'curated-v1-children-index' &&
+  e.from === 'eve--gen-3-20' && e.to === 'cain--gen-4-1'),
+  'Eve→Cain must remain children-index authority, not be promoted to an explicit field');
 for (const [child, mother] of acceptedMothers) {
   assert(byId.get(child)?.mother === mother, `Reviewed mother missing: ${mother}->${child}`);
   assert(byId.get(mother)?.children.includes(child), `Reviewed child index missing: ${mother}->${child}`);
 }
-assert(adapted.reduce((n, p) => n + Number(Boolean(p.father)) + Number(Boolean(p.mother)), 0) === 171,
-  'Runtime must materialize exactly 171 parent links');
+// #2450 removes two false parent links (Jochebed→Amram, Rahab→Salmon) and adds
+// one (Levi→Jochebed), so this lane's exact total is 170 - not the 171 that
+// #2447 alone produced, and not the 169 a naive "minus two" would predict.
+assert(adapted.reduce((n, p) => n + Number(Boolean(p.father)) + Number(Boolean(p.mother)), 0) === 170,
+  'Runtime must materialize exactly 170 parent links');
 // Retain fail-closed witnesses: mutating evidence in memory must not materialize the link.
 const eveCain = relations.find(e => e.authority === 'curated-v1-children-index' &&
   e.from === 'eve--gen-3-20' && e.to === 'cain--gen-4-1');
@@ -176,6 +206,23 @@ const runtimeRelations = adaptPublishableRelationEvidence({
 });
 assert(runtimeRelations.length === relations.length,
   `Runtime relation evidence count drift: ${runtimeRelations.length}/${relations.length}`);
+
+const personId = v1Id => publishablePersons.find(person => person.v1Id === v1Id)?.id;
+const amramMarriage = relations.find(relation =>
+  relation.kind === 'spouse' && relation.from === personId('amram') && relation.to === personId('jochebed'));
+assert(amramMarriage?.evidence.refsStatus === 'editorially-reviewed' &&
+  amramMarriage.evidence.directScripture === true &&
+  amramMarriage.evidence.refs.includes('Исх 6:20'),
+'Amram/Jochebed marriage must carry direct textual evidence');
+const rahabSalmon = relations.find(relation =>
+  relation.kind === 'spouse' && relation.from === personId('rahab') && relation.to === personId('salmon'));
+assert(rahabSalmon?.evidence.refsStatus === 'relation-level-review-pending' &&
+  rahabSalmon.evidence.directScripture === null,
+'Rahab/Salmon marriage must remain pending: Matthew 1:5 does not state a marriage');
+assert(!relations.some(relation => relation.kind === 'spouse' &&
+  ((relation.from === personId('tamar') && relation.to === personId('judah')) ||
+   (relation.from === personId('judah') && relation.to === personId('tamar')))),
+'Tamar/Judah must not produce a spouse relation');
 
 const josephJesus = runtimeRelations.find(relation =>
   relation.kind === 'legal-parent' && relation.from === 'joseph_nt' && relation.to === 'jesus');
