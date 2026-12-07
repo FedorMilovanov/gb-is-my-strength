@@ -102,7 +102,13 @@ export function validate({ workflow, diagnostics, toolchain, library, writer, ve
   has('deploy control identity bound', verify, 'EXPECTED_CONTROL_PLANE_SHA: ${{ needs.readiness.outputs.control_plane_sha }}');
   has('deploy run ID bound', verify, 'EXPECTED_RUN_ID: ${{ github.run_id }}');
   has('deploy digest bound', verify, 'EXPECTED_CANDIDATE_DIGEST: ${{ needs.readiness.outputs.candidate_digest }}');
-  if (verify.includes('EXPECTED_RUN_ATTEMPT:')) p.push('deploy incorrectly binds rerun attempt');
+  has('deploy binds producer attempt', verify, 'EXPECTED_RUN_ATTEMPT: ${{ needs.readiness.outputs.producer_attempt }}');
+  if (verify.includes('EXPECTED_RUN_ATTEMPT: ${{ github.run_attempt }}')) p.push('deploy incorrectly binds rerun attempt');
+  has('deploy strict archive digest', download, 'digest-mismatch: error');
+  const transport = step(j.deploy, 'Bind exact readiness transport metadata');
+  has('deploy binds transport artifact digest', transport, '.digest == $digest');
+  has('deploy binds transport producer name', transport, 'pages-release-candidate-$GITHUB_RUN_ID-$PRODUCER_ATTEMPT');
+  if (!before(j.deploy, 'Bind exact readiness transport metadata', 'Download exact readiness candidate by artifact ID')) p.push('transport verification missing or late');
 
   const genealogyEvidence = step(j.readiness, 'Upload genealogy release evidence');
   has('genealogy evidence upload exists', j.readiness, 'Upload genealogy release evidence');
@@ -132,19 +138,23 @@ export function validate({ workflow, diagnostics, toolchain, library, writer, ve
   has('live release SHA bound', liveStep, 'RELEASE_SHA: ${{ needs.readiness.outputs.release_sha }}');
   has('live control SHA bound', liveStep, 'CONTROL_PLANE_SHA: ${{ needs.readiness.outputs.control_plane_sha }}');
   has('live candidate digest bound', liveStep, 'EXPECTED_CANDIDATE_DIGEST: ${{ needs.readiness.outputs.candidate_digest }}');
+  has('live producer attempt bound', liveStep, 'PRODUCER_RUN_ATTEMPT: ${{ needs.readiness.outputs.producer_attempt }}');
+  has('live verifier uses producer attempt', live, 'expectedRunAttempt: producerAttempt');
   const liveEvidence = step(j.deploy, 'Upload generic live release evidence');
   has('live evidence deployment-bound', liveEvidence, "steps.deploy_pages.outcome == 'success'");
   has('live evidence terminal-bound', liveEvidence, "steps.live_release.outcome == 'success' || steps.live_release.outcome == 'failure'");
-  has('live evidence rerun overwrite', liveEvidence, 'overwrite: true');
-  has('live evidence canonical name', liveEvidence, 'name: release-live-deployment-${{ github.run_id }}');
+  if (liveEvidence.includes('overwrite: true')) p.push('live evidence overwrites prior evidence');
+  has('live evidence attempt-specific name', liveEvidence, 'name: release-live-deployment-${{ github.run_id }}-${{ github.run_attempt }}');
 
   const ttsStep = step(j.deploy, 'Verify live TTS capability extension');
+  has('TTS producer attempt bound', ttsStep, 'PRODUCER_RUN_ATTEMPT: ${{ needs.readiness.outputs.producer_attempt }}');
+  has('TTS verifier uses producer attempt', tts, 'expectedRunAttempt: PRODUCER_RUN_ATTEMPT');
   has('TTS deployment-bound', ttsStep, "steps.deploy_pages.outcome == 'success'");
   has('TTS live-bound', ttsStep, "steps.live_release.outcome == 'success'");
   const ttsEvidence = step(j.deploy, 'Upload live TTS capability evidence');
   has('TTS evidence terminal-bound', ttsEvidence, "steps.tts_live.outcome == 'success' || steps.tts_live.outcome == 'failure'");
-  has('TTS evidence rerun overwrite', ttsEvidence, 'overwrite: true');
-  has('TTS evidence canonical name', ttsEvidence, 'name: tts-live-deployment-${{ github.run_id }}');
+  if (ttsEvidence.includes('overwrite: true')) p.push('TTS evidence overwrites prior evidence');
+  has('TTS evidence attempt-specific name', ttsEvidence, 'name: tts-live-deployment-${{ github.run_id }}-${{ github.run_attempt }}');
 
   if (!before(j.deploy, 'release-tools/verify-release-candidate.mjs', 'Upload exact candidate as Pages artifact')) p.push('Pages packaging precedes candidate verification');
   if (!before(j.deploy, 'Deploy exact candidate to GitHub Pages', 'Verify generic live release contract')) p.push('live verifier precedes Pages deploy');
@@ -258,14 +268,14 @@ const mutations = [
   ['ancestry removed', { ...sources, workflow: sources.workflow.replace('git merge-base --is-ancestor "$RELEASE_SHA" "$CONTROL_PLANE_SHA"', 'true') }],
   ['second build', { ...sources, workflow: sources.workflow.replace('name: Promote exact readiness candidate', 'run: npm run strangler:build:production-like\n\n    name: Promote exact readiness candidate') }],
   ['candidate download by name', { ...sources, workflow: mutateStep(sources.workflow, 'Download exact readiness candidate by artifact ID', 'artifact-ids: ${{ needs.readiness.outputs.transport_artifact_id }}', 'name: ${{ env.RELEASE_ARTIFACT_NAME }}') }],
-  ['deploy rerun attempt rebound', { ...sources, workflow: mutateStep(sources.workflow, 'Verify downloaded candidate identity', 'EXPECTED_RUN_ID: ${{ github.run_id }}', 'EXPECTED_RUN_ID: ${{ github.run_id }}\n          EXPECTED_RUN_ATTEMPT: ${{ github.run_attempt }}') }],
+  ['deploy rerun attempt rebound', { ...sources, workflow: mutateStep(sources.workflow, 'Verify downloaded candidate identity', 'EXPECTED_RUN_ATTEMPT: ${{ needs.readiness.outputs.producer_attempt }}', 'EXPECTED_RUN_ATTEMPT: ${{ github.run_attempt }}') }],
   ['Pages artifact no attempt', { ...sources, workflow: sources.workflow.replace('PAGES_ARTIFACT_NAME: github-pages-${{ github.run_id }}-${{ github.run_attempt }}', 'PAGES_ARTIFACT_NAME: github-pages') }],
   ['Pages deploy detached', { ...sources, workflow: mutateStep(sources.workflow, 'Deploy exact candidate to GitHub Pages', 'artifact_name: ${{ env.PAGES_ARTIFACT_NAME }}', 'artifact_name: github-pages') }],
   ['Cloudflare dependency reintroduced', { ...sources, workflow: sources.workflow.replace('      - name: Verify generic live release contract', "      - name: Purge Cloudflare release cache\n        env:\n          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}\n        run: node release-tools/cloudflare-release-purge.mjs\n\n      - name: Verify generic live release contract") }],
   ['live moved before deploy', { ...sources, workflow: sources.workflow.replace('Deploy exact candidate to GitHub Pages', '__DEPLOY__').replace('Verify generic live release contract', 'Deploy exact candidate to GitHub Pages').replace('__DEPLOY__', 'Verify generic live release contract') }],
-  ['live evidence overwrite removed', { ...sources, workflow: mutateStep(sources.workflow, 'Upload generic live release evidence', 'overwrite: true', 'overwrite: false') }],
+  ['live evidence attempt flattened', { ...sources, workflow: mutateStep(sources.workflow, 'Upload generic live release evidence', 'name: release-live-deployment-${{ github.run_id }}-${{ github.run_attempt }}', 'name: release-live-deployment-${{ github.run_id }}') }],
   ['TTS live boundary removed', { ...sources, workflow: mutateStep(sources.workflow, 'Verify live TTS capability extension', " && steps.live_release.outcome == 'success'", '') }],
-  ['TTS evidence overwrite removed', { ...sources, workflow: mutateStep(sources.workflow, 'Upload live TTS capability evidence', 'overwrite: true', 'overwrite: false') }],
+  ['TTS evidence attempt flattened', { ...sources, workflow: mutateStep(sources.workflow, 'Upload live TTS capability evidence', 'name: tts-live-deployment-${{ github.run_id }}-${{ github.run_attempt }}', 'name: tts-live-deployment-${{ github.run_id }}') }],
   ['genealogy evidence detached', { ...sources, workflow: mutateStep(sources.workflow, 'Upload genealogy release evidence', "steps.genealogy-scope.outputs.run == 'true'", "steps.genealogy-scope.outputs.run == 'false'") }],
   ['genealogy full matrix evidence removed', { ...sources, workflow: mutateStep(sources.workflow, 'Upload genealogy release evidence', 'reports/genealogy-browser-contract-full/', 'reports/genealogy-browser-contract-missing/') }],
   ['release/control aliased', { ...sources, workflow: sources.workflow.replace('EXPECTED_CONTROL_PLANE_SHA: ${{ needs.readiness.outputs.control_plane_sha }}', 'EXPECTED_CONTROL_PLANE_SHA: ${{ needs.readiness.outputs.release_sha }}') }],

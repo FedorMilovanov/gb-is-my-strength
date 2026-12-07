@@ -427,6 +427,51 @@ async function invoke(harness, witnessDirectory, overrides = {}) {
       );
     }
 
+    {
+      const generic = genericReport();
+      const tts = ttsReport();
+      const producer = { runId: RUN_ID, runAttempt: 1 };
+      const candidateId = RELEASE_SHA + ':' + RUN_ID + '-1';
+      const immutablePath = '/deployments/' + RELEASE_SHA + '/' + RUN_ID + '-1.json';
+      generic.producer = producer;
+      generic.candidate.id = candidateId;
+      generic.candidate.immutablePath = immutablePath;
+      generic.attempts[0].evidence.candidateId = candidateId;
+      generic.attempts[0].evidence.immutablePath = immutablePath;
+      tts.producer = producer;
+      tts.transportArtifact = generic.transportArtifact;
+      tts.candidateId = candidateId;
+      tts.expected.provenancePath = immutablePath;
+      tts.attempts[0].evidence.discovery.immutablePath = immutablePath;
+      tts.attempts[0].evidence.provenance.path = immutablePath;
+      tts.attempts[0].evidence.discovery.workflowRunAttempt = 1;
+      tts.attempts[0].evidence.provenance.workflowRunAttempt = 1;
+      const artifacts = [
+        candidateArtifact({ name: 'pages-release-candidate-' + RUN_ID + '-1' }),
+        genericArtifact({ name: 'release-live-deployment-' + RUN_ID + '-2' }),
+        ttsArtifact({ name: 'tts-live-deployment-' + RUN_ID + '-2' }),
+      ];
+      const witnessDirectory = createWitnessDirectory({ generic, tts });
+      directories.push(witnessDirectory);
+      const harness = createHarness({ artifacts });
+      const ids = { generic: GENERIC_ARTIFACT_ID, tts: TTS_ARTIFACT_ID };
+      const result = await invoke(harness, witnessDirectory, { evidenceArtifactIds: ids });
+      assert.deepEqual(result.envelope.releaseCandidate.producer, producer);
+      assert.equal(result.envelope.deploy.runAttempt, 2);
+      assert.equal(result.envelope.releaseCandidate.candidateId, candidateId);
+      assert.equal(result.envelope.releaseCandidate.transportArtifact.id, CANDIDATE_ARTIFACT_ID);
+      const wrongId = createHarness({ artifacts });
+      await assert.rejects(invoke(wrongId, witnessDirectory, { evidenceArtifactIds: { ...ids, generic: GENERIC_ARTIFACT_ID + 1 } }), /resolved generic artifact ID changed/);
+      assert.equal(wrongId.calls.comments.length, 0);
+      assert.equal(wrongId.calls.updates.length, 0);
+      const wrongAttempt = createWitnessDirectory({ generic, tts: { ...tts, workflowRunAttempt: 1 } });
+      directories.push(wrongAttempt);
+      const bad = createHarness({ artifacts });
+      await assert.rejects(invoke(bad, wrongAttempt), /TTS witness workflow run attempt mismatch/);
+      assert.equal(bad.calls.comments.length, 0);
+      assert.equal(bad.calls.updates.length, 0);
+    }
+
     console.log('Deployment release witness contract: PASS (independent identities, exact fallback, bounded push-interval PR attribution, idempotency, ambiguity and scope).');
   } finally {
     for (const directory of directories) fs.rmSync(directory, { recursive: true, force: true });
