@@ -186,6 +186,7 @@ function expectedFromGeneric(generic) {
     controlPlaneSha: normalize(generic.controlPlaneSha).toLowerCase(),
     runId: Number(generic.workflowRunId),
     runAttempt: Number(generic.workflowRunAttempt),
+    producerAttempt: Object.hasOwn(generic, 'producer') ? generic.producer?.runAttempt : Number(generic.workflowRunAttempt),
     candidateId: normalize(generic.candidate?.id),
     candidateDigest: normalize(generic.candidate?.digest),
     immutablePath: normalize(generic.candidate?.immutablePath),
@@ -195,6 +196,14 @@ function expectedFromGeneric(generic) {
   assert.match(expected.controlPlaneSha, FULL_SHA_RE, 'generic control-plane SHA is invalid');
   assert.ok(Number.isSafeInteger(expected.runId) && expected.runId > 0, 'generic run ID is invalid');
   assert.ok(Number.isSafeInteger(expected.runAttempt) && expected.runAttempt > 0, 'generic run attempt is invalid');
+  assert.ok(Number.isSafeInteger(expected.producerAttempt) && expected.producerAttempt > 0 && expected.producerAttempt <= expected.runAttempt, 'generic producer attempt is invalid');
+  if (Object.hasOwn(generic, 'producer')) {
+    assert.equal(generic.producer?.runId, expected.runId, 'generic producer run mismatch');
+    assert.ok(Number.isSafeInteger(generic.transportArtifact?.id) && generic.transportArtifact.id > 0, 'generic producer artifact ID is invalid');
+    assert.match(generic.transportArtifact?.digest || '', DIGEST_RE, 'generic producer transport digest is invalid');
+  }
+  assert.equal(expected.candidateId, `${expected.releaseSha}:${expected.runId}-${expected.producerAttempt}`, 'generic producer candidate ID mismatch');
+  assert.equal(expected.immutablePath, `/deployments/${expected.releaseSha}/${expected.runId}-${expected.producerAttempt}.json`, 'generic producer immutable path mismatch');
   assert.match(expected.candidateDigest, DIGEST_RE, 'generic candidate digest is invalid');
   assert.equal(evidence.releaseSha, expected.releaseSha, 'generic evidence release SHA mismatch');
   assert.equal(evidence.controlPlaneSha, expected.controlPlaneSha, 'generic evidence control-plane SHA mismatch');
@@ -212,7 +221,7 @@ function assertPointer(pointer, expected, label) {
   assert.equal(pointer.immutablePath, expected.immutablePath, `${label}: immutable path mismatch`);
   assert.equal(pointer.workflow?.name, 'Deploy to GitHub Pages', `${label}: workflow mismatch`);
   assert.equal(pointer.workflow?.runId, expected.runId, `${label}: run ID mismatch`);
-  assert.equal(pointer.workflow?.runAttempt, expected.runAttempt, `${label}: run attempt mismatch`);
+  assert.equal(pointer.workflow?.runAttempt, expected.producerAttempt, `${label}: producer attempt mismatch`);
   assert.equal(pointer.artifact?.candidateId, expected.candidateId, `${label}: candidate ID mismatch`);
   assert.equal(pointer.artifact?.digest, expected.candidateDigest, `${label}: candidate digest mismatch`);
 }
@@ -337,6 +346,8 @@ export async function verifyDiotrophesLiveRelease(options = {}) {
   const generic = readGenericReport(witnessDirectory);
   const expected = expectedFromGeneric(generic);
   if (process.env.EXPECTED_DEPLOY_RUN_ID) assert.equal(expected.runId, Number(process.env.EXPECTED_DEPLOY_RUN_ID), 'deploy run ID differs from workflow target');
+  if (process.env.EXPECTED_DEPLOY_RUN_ATTEMPT) assert.equal(expected.runAttempt, Number(process.env.EXPECTED_DEPLOY_RUN_ATTEMPT), 'deploy attempt differs from workflow target');
+  if (process.env.EXPECTED_GENERIC_EVIDENCE_FORMAT) assert.equal(Object.hasOwn(generic, 'producer') ? 'modern' : 'legacy', process.env.EXPECTED_GENERIC_EVIDENCE_FORMAT, 'generic evidence format differs from resolved artifact');
   if (process.env.EXPECTED_CONTROL_PLANE_SHA) assert.equal(expected.controlPlaneSha, normalize(process.env.EXPECTED_CONTROL_PLANE_SHA).toLowerCase(), 'control-plane SHA differs from workflow target');
 
   const report = {
@@ -348,6 +359,8 @@ export async function verifyDiotrophesLiveRelease(options = {}) {
     controlPlaneSha: expected.controlPlaneSha,
     workflowRunId: expected.runId,
     workflowRunAttempt: expected.runAttempt,
+    producer: { runId: expected.runId, runAttempt: expected.producerAttempt },
+    transportArtifact: generic.transportArtifact || null,
     candidateId: expected.candidateId,
     candidateDigest: expected.candidateDigest,
     route,
