@@ -29,7 +29,12 @@ export function assertGenealogyGeometryContract() {
   const withoutChronology = buildLayout(persons.map(person => ({ ...person, chronology: null })), { showGolden: true, showLineage: 'all' });
   assert.deepEqual(withoutChronology.nodes.map(n => n.position), full.nodes.map(n => n.position), 'Unknown birth dates must not move families');
   const edgeSet = new Set(full.edges.map(e => `${e.source}->${e.target}`));
-  assert.equal(full.edges.length, 171, 'All accepted parent links must have layout edges');
+  // 170, not 171: #2450 removes two false parent links (Jochebed->Amram,
+  // Rahab->Salmon) and adds one (Levi->Jochebed). The invariant this guards is
+  // that every accepted parent link gets a layout edge - the total is pinned so
+  // a silent drop cannot hide, and it is pinned to the value the adapter
+  // actually produces on this lane, which the runtime contract cross-checks.
+  assert.equal(full.edges.length, 170, 'All accepted parent links must have layout edges');
   assert.equal(edgeSet.size, full.edges.length, 'Duplicate layout parent edges');
   const routeSignatures = new Set();
   for (const edge of full.edges) {
