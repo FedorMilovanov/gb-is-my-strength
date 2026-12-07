@@ -2,7 +2,7 @@
   "id": "salamis",
   "names": {
     "ru": "Кипр · Саламин",
-    "he": "Κύπρος"
+    "gr": "Σαλαμίς"
   },
   "type": "city",
   "notes": "SUB-LOCATION: проверить parentId | parent-candidate: cyprus (записи нет — место самостоятельное)",

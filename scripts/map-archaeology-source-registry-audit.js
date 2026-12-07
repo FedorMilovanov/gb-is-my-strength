@@ -111,6 +111,13 @@ for (const [index, source] of sources.entries()) {
     if (reviewRecord?.evidenceUse === 'high') fail('source-needs-review-high', source.id);
   }
   if (!/^https:\/\//.test(source.url || '')) fail('source-url', `${source.id}: HTTPS URL required`);
+  if (/\s/.test(source.url || '') || /[.,;)\]]$/.test(source.url || '')) fail('source-url-hygiene', `${source.id}: malformed URL (${source.url})`);
+  try {
+    const parsedUrl = new URL(source.url || '');
+    if (parsedUrl.protocol !== 'https:' || !parsedUrl.hostname) fail('source-url-parse', `${source.id}: ${source.url}`);
+  } catch {
+    fail('source-url-parse', `${source.id}: invalid URL (${source.url})`);
+  }
   if (catalogUrls.has(source.url)) fail('source-url-duplicate', `${source.id} duplicates ${catalogUrls.get(source.url)}`);
   catalogUrls.set(source.url, source.id);
   if (!/^\d{4}-\d{2}-\d{2}$/.test(source.verifiedAt || '')) fail('source-verified-at', `${source.id}: invalid verifiedAt`);
@@ -177,6 +184,78 @@ for (const id of ['lloyd-brice-harran-1951', 'harran-plain-survey-2021']) {
   if (!(sourceById.has(id) && records[id]?.evidenceUse === 'high' && records[id]?.review === 'peer-reviewed')) fail('harran-publication-missing', id);
 }
 if (records['lloyd-brice-harran-1951']?.identifiers?.jstor !== '3642359') fail('harran-jstor', records['lloyd-brice-harran-1951']?.identifiers?.jstor);
+if (records['brooklyn-elephantine-marriage']?.canonicalUrl !== 'https://www.brooklynmuseum.org/objects/3488') fail('brooklyn-elephantine-url', records['brooklyn-elephantine-marriage']?.canonicalUrl);
+if (records['bm-papyrus-anastasi-v']?.canonicalUrl !== 'https://www.britishmuseum.org/collection/object/Y_EA10244-8' || records['bm-papyrus-anastasi-v']?.identifiers?.museumObject !== 'Y_EA10244-8') {
+  fail('anastasi-v-sheet', `${records['bm-papyrus-anastasi-v']?.canonicalUrl} (must reference sheet 8 cols. 19.2-19.8, not sheet 2 Y_EA10244-2)`);
+}
+const arjChronoIds = records['arj-abraham-chronology']?.identifiers;
+if (arjChronoIds?.author !== 'Matt McClellan' || arjChronoIds?.volume !== '5' || arjChronoIds?.pages !== '141-150') {
+  fail('arj-abraham-identifiers', JSON.stringify(arjChronoIds));
+}
+if (records['iaa-tel-sheva-chalcolithic']?.publicationYear !== 2016 || records['iaa-tel-sheva-chalcolithic']?.identifiers?.doi !== '10.70967/2948-040X.1772') {
+  fail('atiqot-87-year-doi', `${records['iaa-tel-sheva-chalcolithic']?.publicationYear} / ${records['iaa-tel-sheva-chalcolithic']?.identifiers?.doi}`);
+}
+if (records['sapienza-jericho-urban-diversity']?.publicationYear !== 2023 || records['sapienza-jericho-urban-diversity']?.identifiers?.doi !== '10.13173/9783447119030.399') {
+  fail('sapienza-jericho-year-doi', `${records['sapienza-jericho-urban-diversity']?.publicationYear} / ${records['sapienza-jericho-urban-diversity']?.identifiers?.doi}`);
+}
+if (records['bm-babylonian-chronicle-21946']?.subjectDate?.startYear !== -605 || records['bm-babylonian-chronicle-21946']?.subjectDate?.endYear !== -594) {
+  fail('bm-21946-span', JSON.stringify(records['bm-babylonian-chronicle-21946']?.subjectDate));
+}
+if (records['bm-kenyon-jericho-publication']?.publicationYear !== 1965 || records['bm-kenyon-jericho-publication']?.identifiers?.catalog !== 'BIB11226') {
+  fail('bm-kenyon-bib11226-year', `${records['bm-kenyon-jericho-publication']?.publicationYear} / ${records['bm-kenyon-jericho-publication']?.identifiers?.catalog}`);
+}
+if (records['bm-lachish-relief']?.subjectDate?.startYear !== -700 || records['bm-lachish-relief']?.subjectDate?.endYear !== -692) {
+  fail('bm-lachish-relief-span', JSON.stringify(records['bm-lachish-relief']?.subjectDate));
+}
+if (records['elephantine-yaho-tax-list']?.subjectDate?.startYear !== -419 || records['elephantine-yaho-tax-list']?.subjectDate?.endYear !== -400 || records['elephantine-yaho-tax-list']?.identifiers?.tad !== 'C3.15') {
+  fail('elephantine-tax-list-span', JSON.stringify(records['elephantine-yaho-tax-list']?.subjectDate));
+}
+const sinaiFort = catalog.sources.find((item) => item.id === 'egypt-sinai-fortifications');
+if (!sinaiFort?.note || sinaiFort.note.trim().length < 40 || !/Ptolemaic/i.test(sinaiFort.note)) {
+  fail('egypt-sinai-context-note', 'egypt-sinai-fortifications: Ptolemaic/Roman stratigraphic note required');
+}
+if (records['sapienza-jericho-project']?.canonicalUrl !== 'https://dipantichita.web.uniroma1.it/en/tell-es-sultangerico') {
+  fail('sapienza-jericho-project-url', `${records['sapienza-jericho-project']?.canonicalUrl}`);
+}
+if (
+  records['louvre-mesha-stele']?.subjectDate?.startYear !== -842 ||
+  records['louvre-mesha-stele']?.subjectDate?.endYear !== -805 ||
+  records['louvre-mesha-stele']?.identifiers?.inventory !== 'AO 5066' ||
+  records['louvre-mesha-stele']?.identifiers?.kai !== '181'
+) {
+  fail('louvre-mesha-stele-span', JSON.stringify(records['louvre-mesha-stele']?.subjectDate));
+}
+if (records['unesco-canaanite-city-states']?.publicationYear !== 2026 || records['unesco-canaanite-city-states']?.identifiers?.list !== 'tentative') {
+  fail('unesco-6949-submission-year', `${records['unesco-canaanite-city-states']?.publicationYear} / ${records['unesco-canaanite-city-states']?.identifiers?.list}`);
+}
+for (const lateId of ['iaa-beersheba-hadassah-2025', 'iaa-beersheba-trumpeldor-2024', 'iaa-tel-sheva-2025']) {
+  const s = catalog.sources.find((item) => item.id === lateId);
+  if (!s?.note || s.note.trim().length < 40) fail('beersheba-late-context-note', `${lateId}: stratigraphic context note required`);
+}
+for (const bsId of ['iaa-tel-sheva-campus-2025', 'iaa-nahal-beersheba-2013', 'iaa-nahal-beersheba-west-2015']) {
+  const s = catalog.sources.find((item) => item.id === bsId);
+  if (!s?.note || s.note.trim().length < 40) fail('beersheba-stratigraphic-context-note', `${bsId}: stratigraphic period note required`);
+}
+if (
+  records['bm-nebusarsekim-tablet']?.subjectDate?.startYear !== -595 ||
+  records['bm-nebusarsekim-tablet']?.subjectDate?.endYear !== -594 ||
+  records['bm-nebusarsekim-tablet']?.identifiers?.registration !== '1920,1213.81'
+) {
+  fail('bm-nebusarsekim-colophon-span', JSON.stringify(records['bm-nebusarsekim-tablet']?.subjectDate));
+}
+const cyrusCyl = catalog.sources.find((item) => item.id === 'bm-cyrus-cylinder-object');
+if (!cyrusCyl?.note || cyrusCyl.note.trim().length < 40 || !/not mention Judah or Jerusalem/i.test(cyrusCyl.note)) {
+  fail('bm-cyrus-cylinder-note', 'bm-cyrus-cylinder-object: note must clarify it does not mention Judah or Jerusalem directly');
+}
+if (records['pcma-retaba-pam23']?.identifiers?.issn !== '1234-5415' || records['pcma-retaba-pam23']?.identifiers?.volume !== '23/1') {
+  fail('pcma-retaba-pam23-issn', `${records['pcma-retaba-pam23']?.identifiers?.issn} / ${records['pcma-retaba-pam23']?.identifiers?.volume}`);
+}
+for (const [id, rec] of Object.entries(records)) {
+  if (rec?.identifiers?.doi && !/^10\.\d{4,9}\/\S+$/.test(rec.identifiers.doi)) fail('identifier-doi-format', `${id}: ${rec.identifiers.doi}`);
+  if (rec?.identifiers?.isbn && !/^97[89]\d{10}$/.test(rec.identifiers.isbn)) fail('identifier-isbn-format', `${id}: ${rec.identifiers.isbn}`);
+  if (rec?.identifiers?.issn && !/^\d{4}-\d{3}[\dX]$/.test(rec.identifiers.issn)) fail('identifier-issn-format', `${id}: ${rec.identifiers.issn}`);
+  if (rec?.identifiers?.eissn && !/^\d{4}-\d{3}[\dX]$/.test(rec.identifiers.eissn)) fail('identifier-eissn-format', `${id}: ${rec.identifiers.eissn}`);
+}
 
 const claimIds = new Set();
 for (const [index, claim] of claims.entries()) {
