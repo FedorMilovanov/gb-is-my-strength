@@ -190,9 +190,40 @@ function selfTest(){
   ]){const x=structuredClone(p);m(x);reject(()=>assertLiveDocument(x,e,3));}
   console.log('PDF release identity: modern partial-rerun/rollback and legacy PASS; '+negative+' negative controls rejected');
 }
+// Guard against restoring the unsound first-parent skip. The production job
+// deliberately runs all cases after verified deployment identity; no previous
+// publication baseline is currently carried by the generic PASS report.
+function checkWorkflow(source=fs.readFileSync(path.join(__dirname,'..','.github','workflows','live-mobile-print-pdf-witness.yml'),'utf8')){
+  const job=source.split('\n  live-a4:\n');
+  assert.equal(job.length,2,'one live PDF job');
+  const steps=job[1].split('\n    steps:\n');
+  assert.equal(steps.length,2,'live job steps');
+  assert.doesNotMatch(steps[1],/HEAD\^|run_pdf|force_pdf|steps\.scope|--match\b/,'no unproven release-scope shortcut');
+  const conditions=steps[1].split('\n').filter(l=>/^\s+if:/.test(l)).map(l=>l.trim());
+  assert.deepEqual(conditions,['if: always()'],'no conditional skip in live acceptance steps');
+  for(const command of ['--resolve','--prepare','npm ci','node scripts/live-mobile-print-pdf-witness.cjs'])
+    assert.equal(steps[1].split(command).length,2,'one mandatory live step: '+command);
+  assert.match(steps[1],/artifact-ids: \$\{\{ steps\.resolve\.outputs\.generic_artifact_id \}\}/,'exact evidence artifact');
+  assert.match(steps[1],/digest-mismatch: error/,'evidence digest is mandatory');
+}
+function workflowSelfTest(){
+  const source=fs.readFileSync(path.join(__dirname,'..','.github','workflows','live-mobile-print-pdf-witness.yml'),'utf8');
+  checkWorkflow(source);
+  const mutations=[
+    s=>s.replace('      - run: npm ci','      - run: npm ci\n        if: false'),
+    s=>s.replace('      - run: npm ci','      - run: git diff HEAD^ HEAD\n      - run: npm ci'),
+    s=>s.replace('node scripts/live-mobile-print-pdf-witness.cjs','echo skipped'),
+    s=>s.replace('digest-mismatch: error','digest-mismatch: warn'),
+    s=>s.replace('artifact-ids:','name:'),
+    s=>s.replace('node scripts/live-mobile-print-pdf-release.cjs --prepare','echo unverified'),
+  ];
+  for(const mutate of mutations){const changed=mutate(source);assert.notEqual(changed,source,'mutation fixture applied');assert.throws(()=>checkWorkflow(changed));}
+  console.log('PDF live workflow: full acceptance path PASS; '+mutations.length+' shortcut mutations rejected');
+}
 async function cli(){
   switch(process.argv[2]){
     case '--self-test':selfTest();break;
+    case '--check-workflow':workflowSelfTest();break;
     case '--resolve':{
       const {selected:s}=await getDeployment(eventRequest());
       fs.writeFileSync(resolutionPath(),JSON.stringify(s)+'\n');
@@ -200,11 +231,10 @@ async function cli(){
     }
     case '--prepare':{
       const e=await loadVerifiedIdentity();
-      const force=process.env.GITHUB_EVENT_NAME==='workflow_dispatch'||e.releaseSha!==e.controlPlaneSha||e.runAttempt!==1||e.producerAttempt!==e.runAttempt;
-      fs.appendFileSync(process.env.GITHUB_OUTPUT,'release_sha='+e.releaseSha+'\nforce_pdf='+force+'\n');break;
+      console.log('Verified exact PDF candidate '+e.candidateId+' for deploy '+e.runId+'-'+e.runAttempt);break;
     }
     default:throw Error('Unsupported PDF release identity command');
   }
 }
-module.exports={selectDeployment,validateGeneric,assertLiveDocument,loadVerifiedIdentity,readLiveIdentity,verifySourceSha,selfTest};
+module.exports={selectDeployment,validateGeneric,assertLiveDocument,loadVerifiedIdentity,readLiveIdentity,verifySourceSha,selfTest,checkWorkflow,workflowSelfTest};
 if(require.main===module)cli().catch(e=>{console.error(e.message);process.exitCode=1;});
