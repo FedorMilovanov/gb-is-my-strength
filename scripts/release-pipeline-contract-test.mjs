@@ -265,6 +265,23 @@ export function validate({ workflow, candidateWorkflow, genealogyScope, diagnost
   has('TTS workflow owns contract', ttsWorkflow, 'scripts/release-pipeline-contract-test.mjs');
   has('TTS workflow executes contract', ttsWorkflow, 'node scripts/release-pipeline-contract-test.mjs');
 
+  // Protect the actual legacy runtime and route sources, not only the Vosk owner.
+  // Source-contract also reads candidate scope and IndexNow mapping.
+  const ttsTrigger = ttsWorkflow.split('\njobs:')[0];
+  const prTrigger = ttsTrigger.split('\n  pull_request:\n')[1]?.split('\n  push:\n')[0] || '';
+  const pushTrigger = ttsTrigger.split('\n  push:\n')[1]?.split(/\n\S/)[0] || '';
+  const ttsRequiredPaths = ["js/site.js","js/site-utils.js","src/components/nagornaya/**","src/pages/nagornaya/**","nagornaya/**","src/components/ui/floating-cluster/PlayEmber.astro","src/runtime/reader-tts.css","src/runtime/reader-tts-click-guard.js","src/runtime/reader-tts-lifecycle.js",".github/workflows/deploy-candidate-contract.yml","scripts/genealogy-release-scope.sh","scripts/build-indexnow-urls.js"];
+  for (const file of ttsRequiredPaths) {
+    const line = '      - "' + file + '"';
+    has('TTS PR trigger covers ' + file, prTrigger, line);
+    has('TTS main-push trigger covers ' + file, pushTrigger, line);
+  }
+  const ttsBrowser = candidateJob(ttsWorkflow, 'browser-contract');
+  const ttsSource = candidateJob(ttsWorkflow, 'source-contract');
+  has('TTS browser evidence retains recovery ownership log', step(ttsBrowser, 'Upload interaction evidence'), 'reports/tts-recovery-ownership.log');
+  has('TTS browser evidence retains multitab JSON', step(ttsBrowser, 'Upload interaction evidence'), 'reports/tts-reader-multitab-lock.json');
+  if (step(ttsSource, 'Upload source contract diagnostics').includes('reports/tts-recovery-ownership.log')) p.push('TTS recovery evidence assigned to wrong job');
+
   const ambiguous = [library, writer, verifier, live, tts].join('\n');
   for (const legacy of [/\bcommitSha\b/, /DEPLOYED_SHA/, /EXPECTED_COMMIT_SHA/]) if (legacy.test(ambiguous)) p.push(`legacy single-SHA alias remains: ${legacy}`);
   return p;
@@ -561,6 +578,18 @@ if (process.platform !== 'win32') {
 }
 
 const mutations = [
+  ...["js/site.js","js/site-utils.js","src/components/nagornaya/**","src/pages/nagornaya/**","nagornaya/**","src/components/ui/floating-cluster/PlayEmber.astro","src/runtime/reader-tts.css","src/runtime/reader-tts-click-guard.js","src/runtime/reader-tts-lifecycle.js",".github/workflows/deploy-candidate-contract.yml","scripts/genealogy-release-scope.sh","scripts/build-indexnow-urls.js"].flatMap(file => {
+    const token = '      - "' + file + '"\n';
+    const first = sources.ttsWorkflow.indexOf(token);
+    const last = sources.ttsWorkflow.lastIndexOf(token);
+    assert.ok(first >= 0 && last > first, 'TTS fixture must cover both events: ' + file);
+    return [
+      ['TTS PR trigger omits ' + file, { ...sources, ttsWorkflow: sources.ttsWorkflow.slice(0, first) + sources.ttsWorkflow.slice(first + token.length) }],
+      ['TTS push trigger omits ' + file, { ...sources, ttsWorkflow: sources.ttsWorkflow.slice(0, last) + sources.ttsWorkflow.slice(last + token.length) }],
+    ];
+  }),
+  ['TTS browser recovery evidence lost', { ...sources, ttsWorkflow: sources.ttsWorkflow.replace('            reports/tts-recovery-ownership.log\n', '') }],
+  ['TTS browser multitab JSON lost', { ...sources, ttsWorkflow: sources.ttsWorkflow.replace('            reports/tts-reader-multitab-lock.json\n', '') }],
   ...[
     ['external candidate path filter', '    branches: [main]\n', '    branches: [main]\n    paths:\n      - "src/**"\n'],
     ['scope skips uncertainty', 'mode=full\n          reason=manual-or-uncertain', 'mode=documentation\n          reason=manual-or-uncertain'],

@@ -4,6 +4,18 @@ on:
   pull_request:
     paths:
       - "data/release-toolchain.json"
+      - "js/site.js"
+      - "js/site-utils.js"
+      - "src/components/nagornaya/**"
+      - "src/pages/nagornaya/**"
+      - "nagornaya/**"
+      - "src/components/ui/floating-cluster/PlayEmber.astro"
+      - "src/runtime/reader-tts.css"
+      - "src/runtime/reader-tts-click-guard.js"
+      - "src/runtime/reader-tts-lifecycle.js"
+      - ".github/workflows/deploy-candidate-contract.yml"
+      - "scripts/genealogy-release-scope.sh"
+      - "scripts/build-indexnow-urls.js"
       - "js/vosk-tts-engine.js"
       - "js/vosk-tts-worker.js"
       - "js/vosk-tts-core.js"
@@ -50,6 +62,18 @@ on:
     branches: [main]
     paths:
       - "data/release-toolchain.json"
+      - "js/site.js"
+      - "js/site-utils.js"
+      - "src/components/nagornaya/**"
+      - "src/pages/nagornaya/**"
+      - "nagornaya/**"
+      - "src/components/ui/floating-cluster/PlayEmber.astro"
+      - "src/runtime/reader-tts.css"
+      - "src/runtime/reader-tts-click-guard.js"
+      - "src/runtime/reader-tts-lifecycle.js"
+      - ".github/workflows/deploy-candidate-contract.yml"
+      - "scripts/genealogy-release-scope.sh"
+      - "scripts/build-indexnow-urls.js"
       - "js/vosk-tts-engine.js"
       - "js/vosk-tts-worker.js"
       - "js/vosk-tts-core.js"
@@ -214,7 +238,6 @@ jobs:
             reports/release-pipeline-source.log
             reports/deployment-witness-ledger-unit.log
             reports/deployment-witness-ledger-source.log
-            reports/tts-recovery-ownership.log
           if-no-files-found: warn
           retention-days: 14
 
@@ -277,6 +300,8 @@ jobs:
           path: |
             reports/tts-reader-runtime.log
             reports/tts-reader-multitab-lock.log
+            reports/tts-reader-multitab-lock.json
+            reports/tts-recovery-ownership.log
             reports/tts-reader-mobile-notice-click.png
             reports/tts-production-build.log
             reports/tts-route-crawl.log
