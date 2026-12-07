@@ -242,7 +242,12 @@ function main() {
     for (const id of stats.unmapped) lines.push(`- ${id}`);
     lines.push('');
   }
-  writeFileAtomically(OUT_MD, lines.join('\n') + '\n');
+  try {
+    writeFileAtomically(OUT_MD, lines.join('\n') + '\n');
+  } catch (err) {
+    console.error(`❌ atlas-enrich: не удалось записать ${path.relative(ROOT, OUT_MD)}: ${err.message}`);
+    process.exit(1);
+  }
 
   console.log(`[atlas-enrich] auto=${stats.auto} curated=${stats.curated} noMatch=${stats.noMatch} unmapped=${stats.unmapped.length} withGeo=${stats.enriched} wikidata=${stats.withWikidata}`);
   if (stats.unmapped.length) {

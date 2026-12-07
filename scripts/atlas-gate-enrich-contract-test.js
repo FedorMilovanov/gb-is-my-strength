@@ -298,6 +298,91 @@ function runAll() {
     );
   });
 
+  test('atlas-enrich leaves previous draft byte-identical and cleans .tmp-* on write/rename failure', (tmp) => {
+    for (const mode of ['write', 'rename']) {
+      const sub = path.join(tmp, mode);
+      const sb = makeEnrichSandbox(sub, {
+        draft: {
+          $comment: 'Previous valid draft.',
+          stats: { occurrences: 1 },
+          places: [{ id: 'masada', names: { ru: 'Масада' }, maps: [] }],
+        },
+        mapping: { overrides: {}, noMatch: { masada: 'outside canon' } },
+      });
+      const before = fs.readFileSync(sb.draftPath, 'utf8');
+      const preload = path.join(sub, 'fail-fs.js');
+      const hookBody = mode === 'write'
+        ? `const fs = require('fs');
+const orig = fs.writeFileSync;
+fs.writeFileSync = function (p, ...rest) {
+  if (String(p).includes('places-draft.json.tmp-')) {
+    const err = new Error('simulated ENOSPC');
+    err.code = 'ENOSPC';
+    throw err;
+  }
+  return orig.call(this, p, ...rest);
+};`
+        : `const fs = require('fs');
+const orig = fs.renameSync;
+fs.renameSync = function (src, dst, ...rest) {
+  if (String(dst).endsWith('places-draft.json')) {
+    const err = new Error('simulated EIO');
+    err.code = 'EIO';
+    throw err;
+  }
+  return orig.call(this, src, dst, ...rest);
+};`;
+      fs.writeFileSync(preload, hookBody + '\n');
+
+      const res = spawnSync(process.execPath, ['-r', preload, sb.script], { encoding: 'utf8' });
+      assert.strictEqual(res.status, 1, `expected exit 1 on ${mode} failure`);
+      assert.match(res.stderr, mode === 'write' ? /ENOSPC/ : /EIO/);
+      assert.strictEqual(
+        fs.readFileSync(sb.draftPath, 'utf8'),
+        before,
+        `places-draft.json must stay byte-identical on ${mode} failure`
+      );
+      assert.strictEqual(
+        fs.readdirSync(path.dirname(sb.draftPath)).filter((n) => n.includes('.tmp-')).length,
+        0,
+        `no leftover .tmp-* files after ${mode} failure`
+      );
+    }
+  });
+
+  test('atlas-enrich leaves stale previously-enriched draft byte-identical when new unmapped place appears', (tmp) => {
+    const sb = makeEnrichSandbox(tmp, {
+      draft: {
+        $comment: 'Draft. Обогащено atlas-enrich-places.js из OpenBible (old snapshot).',
+        attribution: 'old-attribution',
+        stats: { occurrences: 2, enrichment: { matchedAuto: 0, matchedCurated: 1, noMatchDocumented: 0, unmapped: 0, withGeo: 1, withWikidata: 1 } },
+        places: [
+          {
+            id: 'ur',
+            names: { ru: 'Ур' },
+            geo: { lat: 30.96, lng: 46.1 },
+            sameAs: { openbible: 'ur-1', wikidata: 'Q5373099' },
+            maps: [{ slug: 'avraam', localId: 'ur' }],
+          },
+          { id: 'unmapped-new', names: { ru: 'Новое место' }, maps: [{ slug: 'avraam', localId: 'unmapped-new' }] },
+        ],
+      },
+      mapping: { overrides: { ur: 'ur-1' }, noMatch: {} },
+      ancient: [{
+        url_slug: 'ur-1',
+        linked_data: { w: { id: 'Q5373099' } },
+        modern_associations: { m1: { name: 'Tell el-Muqayyar', score: 999, url_slug: 'tell-el-muqayyar' } },
+        verses: [{ readable: 'Gen 11:28' }],
+      }],
+      modern: [{ id: 'm1', lonlat: '46.1031,30.9628', precision: { type: 'exact' } }],
+    });
+    const before = fs.readFileSync(sb.draftPath, 'utf8');
+    const res = spawnSync(process.execPath, [sb.script], { encoding: 'utf8' });
+    assert.strictEqual(res.status, 1);
+    assert.strictEqual(fs.readFileSync(sb.draftPath, 'utf8'), before);
+    assert.match(fs.readFileSync(sb.reportPath, 'utf8'), /- unmapped-new/);
+  });
+
   console.log(`\n✅ atlas-gate-enrich-contract-test: ${passed}/${passed} PASS`);
   return passed;
 }
