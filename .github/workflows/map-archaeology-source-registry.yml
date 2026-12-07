@@ -12,6 +12,10 @@ on:
       - 'scripts/map-archaeology-category-coverage-audit.js'
       - 'scripts/atlas-promote-places.js'
       - 'scripts/atlas-promote-places-contract-test.js'
+      - 'scripts/atlas-gate.js'
+      - 'scripts/atlas-label-audit.js'
+      - 'scripts/atlas-enrich-places.js'
+      - 'scripts/atlas-gate-enrich-contract-test.js'
       - 'data/atlas/places/**'
       - '.github/workflows/map-archaeology-source-registry.yml'
   push:
@@ -25,6 +29,10 @@ on:
       - 'scripts/map-archaeology-category-coverage-audit.js'
       - 'scripts/atlas-promote-places.js'
       - 'scripts/atlas-promote-places-contract-test.js'
+      - 'scripts/atlas-gate.js'
+      - 'scripts/atlas-label-audit.js'
+      - 'scripts/atlas-enrich-places.js'
+      - 'scripts/atlas-gate-enrich-contract-test.js'
       - 'data/atlas/places/**'
       - '.github/workflows/map-archaeology-source-registry.yml'
   workflow_dispatch:
@@ -55,6 +63,10 @@ jobs:
           node --check scripts/map-archaeology-category-coverage-audit.js
           node --check scripts/atlas-promote-places.js
           node --check scripts/atlas-promote-places-contract-test.js
+          node --check scripts/atlas-gate.js
+          node --check scripts/atlas-label-audit.js
+          node --check scripts/atlas-enrich-places.js
+          node --check scripts/atlas-gate-enrich-contract-test.js
           node -e "JSON.parse(require('node:fs').readFileSync('karty/_data/archaeology-source-registry.json','utf8'))"
           node -e "JSON.parse(require('node:fs').readFileSync('karty/_data/archaeology-source-provenance.json','utf8'))"
           node -e "JSON.parse(require('node:fs').readFileSync('karty/avraam/route.json','utf8'))"
@@ -76,6 +88,8 @@ jobs:
         run: node scripts/map-archaeology-category-coverage-audit.js
       - name: Enforce Atlas place-promotion recovery and index parity
         run: node scripts/atlas-promote-places-contract-test.js
+      - name: Enforce Atlas gate and enrich contracts
+        run: node scripts/atlas-gate-enrich-contract-test.js
       - name: Lint workflow
         run: node scripts/run-actionlint.mjs -no-color .github/workflows/map-archaeology-source-registry.yml
       - name: Upload registry audits
