@@ -40,7 +40,7 @@ function mutateStep(yaml, name, from, to) {
   return yaml.replace(block, block.replace(from, to));
 }
 
-export function validate({ workflow, diagnostics, toolchain, library, writer, verifier, live, tts, ttsWorkflow, indexNow }) {
+export function validate({ workflow, candidateWorkflow, genealogyScope, diagnostics, toolchain, library, writer, verifier, live, tts, ttsWorkflow, indexNow }) {
   const p = [];
   const j = jobs(workflow);
   const has = (label, src, token) => { if (!src.includes(token)) p.push(label); };
@@ -113,6 +113,22 @@ export function validate({ workflow, diagnostics, toolchain, library, writer, ve
   has('deploy binds transport producer name', transport, 'pages-release-candidate-$GITHUB_RUN_ID-$PRODUCER_ATTEMPT');
   if (!before(j.deploy, 'Bind exact readiness transport metadata', 'Download exact readiness candidate by artifact ID')) p.push('transport verification missing or late');
 
+  for (const [label, source, invocation] of [
+    ['release', j.readiness, 'bash scripts/genealogy-release-scope.sh --release "$LIVE_SHA" "$RELEASE_SHA"'],
+    ['PR', candidateWorkflow, 'bash scripts/genealogy-release-scope.sh --pr "$PR_BASE_SHA" "$PR_HEAD_SHA"'],
+  ]) {
+    const scope = step(source, 'Determine genealogy release proof scope');
+    has(label + ' shared genealogy scope', scope, invocation);
+    has(label + ' default full genealogy proof', scope, 'run=true');
+    has(label + ' skip only proven unrelated', scope, 'if ' + invocation + '; then\n                run=false');
+    has(label + ' distinguish diff failure', scope, 'status=$?');
+    if (/git diff[^\n]*\|\s*grep/.test(scope)) p.push(label + ' lossy genealogy pipeline');
+  }
+  has('genealogy scope rename source retained', genealogyScope, '--no-renames');
+  has('genealogy scope uses native path status', genealogyScope, 'git diff --quiet');
+  has('genealogy scope PR common ancestor', genealogyScope, 'git merge-base --all');
+  has('genealogy scope live ancestor', genealogyScope, 'git merge-base --is-ancestor');
+  has('genealogy scope includes its own source', genealogyScope, "':(top)scripts/genealogy-*'");
   const genealogyEvidence = step(j.readiness, 'Upload genealogy release evidence');
   has('genealogy evidence upload exists', j.readiness, 'Upload genealogy release evidence');
   has('genealogy evidence condition scoped', genealogyEvidence, "steps.genealogy-scope.outputs.run == 'true'");
@@ -208,6 +224,8 @@ export function validate({ workflow, diagnostics, toolchain, library, writer, ve
 
 const sources = {
   workflow: read('.github/workflows/deploy.yml'),
+  candidateWorkflow: read('.github/workflows/deploy-candidate-contract.yml'),
+  genealogyScope: read('scripts/genealogy-release-scope.sh'),
   diagnostics: read('.github/workflows/indexnow.yml'),
   toolchain: read('data/release-toolchain.json'),
   library: read('scripts/release-candidate-lib.mjs'),
@@ -314,7 +332,104 @@ if (process.platform !== 'win32') {
   }
 }
 
+// Real Git controls for the shared scope predicate; use the existing release
+// contract, without another workflow or another browser build.
+if (process.platform !== 'win32') {
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'genealogy-release-scope-'));
+  const scopePath = path.join(ROOT, 'scripts/genealogy-release-scope.sh');
+  const git = (...args) => {
+    const result = spawnSync('git', args, { cwd: dir, encoding: 'utf8' });
+    assert.equal(result.status, 0, args.join(' ') + ': ' + result.stderr);
+    return result.stdout.trim();
+  };
+  const write = (p, value = 'fixture') => {
+    const file = path.join(dir, p);
+    fs.mkdirSync(path.dirname(file), { recursive: true });
+    fs.writeFileSync(file, value);
+  };
+  const commit = () => {
+    git('add', '-A');
+    git('commit', '-qm', 'scope fixture');
+    return git('rev-parse', 'HEAD');
+  };
+  let checked = 0;
+  const check = (name, mode, base, head, expected) => {
+    const result = spawnSync('bash', [scopePath, mode, base, head], { cwd: dir, encoding: 'utf8', timeout: 10000 });
+    assert.equal(result.error, undefined, name);
+    assert.equal(result.status, expected, name + ': ' + result.stderr);
+    checked++;
+  };
+  try {
+    git('init', '-q', '-b', 'main');
+    git('config', 'user.name', 'Scope fixture');
+    git('config', 'user.email', 'scope@example.invalid');
+    git('config', 'commit.gpgsign', 'false');
+    write('misc/keep.txt');
+    write('css/owner.css');
+    write('src/components/genealogy/tree.astro');
+    const base = commit();
+    check('empty', '--release', base, base, 0);
+    write('misc/keep.txt', 'unrelated');
+    const unrelated = commit();
+    check('unrelated', '--release', base, unrelated, 0);
+    for (const p of [
+      '.github/workflows/deploy.yml', '.github/workflows/deploy-candidate-contract.yml',
+      'scripts/genealogy-check.mjs', 'scripts/genealogy-folder/deep.js', 'data/genealogy/one.json',
+      'src/pages/rodosloviye/index.astro', 'src/components/genealogy/new.astro',
+      'src/components/rodosloviye/one.astro', 'src/components/search/one.astro',
+      'src/components/article-pilots/_shared/one.astro', 'src/components/ui/floating-cluster/one.astro',
+      'src/runtime/one.js', 'src/layouts/one.astro', 'src/styles/one.css', 'css/текст\n.css',
+      'js/one.js', 'astro.config.mjs', 'package.json', 'package-lock.json', 'scripts/genealogy-release-scope.sh',
+    ]) {
+      write(p);
+      check(p, '--release', unrelated, commit(), 1);
+      git('reset', '--hard', unrelated);
+    }
+    git('mv', 'css/owner.css', 'misc/retired.css');
+    check('rename-out', '--release', unrelated, commit(), 1);
+    git('reset', '--hard', unrelated);
+    git('mv', 'misc/keep.txt', 'css/in.txt');
+    check('rename-in', '--release', unrelated, commit(), 1);
+    git('reset', '--hard', unrelated);
+    fs.unlinkSync(path.join(dir, 'css/owner.css'));
+    check('delete', '--release', unrelated, commit(), 1);
+    git('reset', '--hard', unrelated);
+    fs.unlinkSync(path.join(dir, 'css/owner.css'));
+    fs.symlinkSync('../misc/keep.txt', path.join(dir, 'css/owner.css'));
+    check('type change', '--release', unrelated, commit(), 1);
+    git('reset', '--hard', unrelated);
+    for (let i = 0; i < 4000; i++) write('misc/large/' + String(i).padStart(4, '0') + '.txt');
+    write('css/early.css');
+    check('4001-path diff', '--release', unrelated, commit(), 1);
+    git('reset', '--hard', unrelated);
+    check('missing base', '--release', 'f'.repeat(40), unrelated, 2);
+    check('missing head', '--pr', unrelated, 'f'.repeat(40), 2);
+    check('symbolic ref', '--pr', 'main', unrelated, 2);
+    check('unknown mode', '--unknown', base, unrelated, 2);
+    git('checkout', '-qb', 'feature', base);
+    write('misc/feature.txt');
+    const feature = commit();
+    git('checkout', '-q', 'main');
+    write('css/base-only.css');
+    const advanced = commit();
+    check('PR excludes base-only changes', '--pr', advanced, feature, 0);
+    check('nonancestor live', '--release', advanced, feature, 2);
+    git('checkout', '-q', 'feature');
+    write('css/feature.css');
+    check('PR includes feature CSS', '--pr', advanced, commit(), 1);
+    assert.equal(checked, 34);
+    console.log('Genealogy release scope: PASS (34 native Git controls)');
+  } finally {
+    fs.rmSync(dir, { recursive: true, force: true });
+  }
+}
+
 const mutations = [
+  ['genealogy release skip on uncertainty', { ...sources, workflow: sources.workflow.replace('run=true\n          reason=unrecognized-event', 'run=false\n          reason=unrecognized-event') }],
+  ['genealogy PR predicate bypass', { ...sources, candidateWorkflow: sources.candidateWorkflow.replace('bash scripts/genealogy-release-scope.sh --pr', 'echo --pr') }],
+  ['genealogy rename detection enabled', { ...sources, genealogyScope: sources.genealogyScope.replace('--no-renames', '--find-renames') }],
+  ['genealogy PR merge-base lost', { ...sources, genealogyScope: sources.genealogyScope.replace('git merge-base --all', 'git rev-parse') }],
+
   ['push ownership removed', { ...sources, workflow: sources.workflow.replace('  push:\n', '  push-disabled:\n') }],
   ['running release cancellation reintroduced', { ...sources, workflow: sources.workflow.replace('cancel-in-progress: false', 'cancel-in-progress: true') }],
   ['IndexNow regresses to adjacent commit', { ...sources, workflow: sources.workflow.replace('git diff --name-only "$LIVE_SHA" "$AFTER_SHA"', 'git diff --name-only HEAD~1 HEAD') }],
