@@ -749,6 +749,50 @@ The genealogy gates skipped because #2480 changed no genealogy path — the scop
 **Scope of this claim:** the eight contracts above are the genealogy ones I own. Passing them says nothing about step 41.
 
 ---
+
+## D18. Acting on the owner's post-merge review — three real defects, all in my files
+
+Reading the comments on the merged PRs turned up substantive review, not acknowledgements. Three findings were specific enough to verify, and all three were still present on current `main` (`e522af44`). Two of the three are in files I authored, which is why I fixed them rather than filing them.
+
+### 1. A frozen search order that a correct data fix breaks — FACT, reproduced
+
+`scripts/genealogy-browser-contract.mjs:327` asserted an exact array:
+
+    assert.deepEqual(searchGenealogyPeople(RUNTIME_PERSONS, 'Иосиф (Лк)').map(r => r.person.id),
+      ['joseph_lk', 'joseph_lk2'], ...)
+
+`searchGenealogyPeople` sorts `score → name.ru → ref → id`. Both Joseph/Luke entries currently carry the coarse `Лк 3:26-30`, so the tie falls through to `id`. A legitimate ref correction to `joseph_lk2 → Лк 3:24` makes `ref` decide, and the pair swaps. I reproduced the comparator on the real JSON rather than trusting the report:
+
+    both ref = Лк 3:26-30   : ["joseph_lk","joseph_lk2"]
+    joseph_lk2 -> Лк 3:24  : ["joseph_lk2","joseph_lk"]
+
+So the gate would fail on a **correct** data fix. The assertion now checks the set `{joseph_lk, joseph_lk2}` and that the order is stable across calls. That is not a weakening: a disappearing identity still fails, and a non-deterministic comparator still fails.
+
+### 2. A receipt that contradicted its own assertion — FACT
+
+`scripts/genealogy-publishable-runtime-contract.mjs:170` asserts the adapter produced 170 parent links; line 271 printed the literal `materializedParentRelations: 171`. The machine-readable summary disagreed with the check that had just passed in the same run — anyone consuming the JSON would have concluded 171. Now derived from the adapter output and prints 170.
+
+### 3. Count-only geometry that cannot see a swap — FACT, with a predicate witness
+
+`assert.equal(full.edges.length, 170)` plus a uniqueness check passes a graph where one legitimate edge was dropped and a wrong one added, because the total is unchanged. Replaced with exact set equality between the accepted runtime parent pairs and the layout edge set, plus named witnesses: `levi->jochebed` must exist, `jochebed->amram` and `rahab->salmon` must not.
+
+Predicate witness, run directly:
+
+    old (count + unique) on a swapped pair set : PASSES  (defect missed)
+    new (set equality) on the same set         : REJECTS the swap
+    new on the correct data                    : PASSES
+
+Verified on `main`: geometry PASS (154 persons, 0 overlap pairs, 5 anchors), receipt prints 170, all nine other genealogy contracts exit 0.
+
+### Still open, and named rather than hidden
+
+The **Rahab–Salmon spouse is still materialized by reciprocal authority even though its own evidence is `relation-level-review-pending` with `refs: []` and `directScripture: null`**. The review is right that this should not be presented as established: it is admitted purely by `curated-v1-reciprocal-spouse`, not by the evidence-qualified path. I did not change it in this commit because it is a data-policy decision (keep it visibly pending, or gate it like mothers) that also touches the nine Luke seed refs still reading `Лк 3:26-30` — both belong to a single coordinated source correction, not three separate edits. Recording it here so it is not lost.
+
+### A note on how this was applied
+
+The branch checkout sat on its original base while `main` had moved, so rebasing in place tried to replay all of main's history. I applied the three edits in a detached worktree on `origin/main`, verified them there, cherry-picked the commit onto the branch tip, re-verified, and pushed. No force-push, and the working tree was never used to carry foreign changes.
+
+---
 ## E. Remaining work
 
 **State at final head `21c0b63` (5 files, Draft PR #2456):** contract implemented, wired into CI, and observed running.
