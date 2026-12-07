@@ -1,9 +1,9 @@
 {
-  "generatedAt": "2026-12-07T12:03:37.131Z",
+  "generatedAt": "2026-12-07T13:47:16.617Z",
   "tree": "/tmp/a03-park",
   "patchedFiles": {
     "scripts/lib/atlas-effective-route.js": "b3ed6767b964aa557fae32f853c2af313748d849dbc7ae316b19a482c2cc7bb7",
-    "scripts/atlas-export-sheet.js": "d27fd1b0f138b7b95f14321e3430476d21345229b978c5b3a852ce1b97590081"
+    "scripts/atlas-export-sheet.js": "9baca81e09fb1ef571ecbf039f9516ba37a8c803792cb35643b2dede25951f12"
   },
   "slugs": [
     "avraam",
@@ -20,8 +20,8 @@
   ],
   "exitCode": 0,
   "signal": null,
-  "durationMs": 164850,
-  "stdout": "[export] avraam: avraam.svg (116КБ), preview.png (1724КБ), hires.png (21.7МБ)\n[export] early-church: early-church.svg (96КБ), preview.png (1533КБ), hires.png (17.4МБ)\n[export] ishod: ishod.svg (100КБ), preview.png (1584КБ), hires.png (18.5МБ)\n[export] maccabim: maccabim.svg (98КБ), preview.png (1595КБ), hires.png (19.4МБ)\n[export] melachim: melachim.svg (98КБ), preview.png (1435КБ), hires.png (14.9МБ)\n[export] nachalo: nachalo.svg (58КБ), preview.png (1545КБ), hires.png (16.6МБ)\n[export] pavel: pavel.svg (61КБ), preview.png (1497КБ), hires.png (15.9МБ)\n[export] revelation: revelation.svg (54КБ), preview.png (1350КБ), hires.png (9.5МБ)\n[export] shoftim: shoftim.svg (96КБ), preview.png (1499КБ), hires.png (20.4МБ)\n[export] shvatim: shvatim.svg (98КБ), preview.png (1396КБ), hires.png (13.1МБ)\n[export] yeshua: yeshua.svg (95КБ), preview.png (1411КБ), hires.png (15.7МБ)\n\n✅ EXPORT: 11 карт(ы) экспортированы в images/atlas-export/",
+  "durationMs": 164275,
+  "stdout": "[export] avraam: avraam.svg (116КБ), preview.png (1724КБ), hires.png (21.9МБ)\n[export] early-church: early-church.svg (96КБ), preview.png (1533КБ), hires.png (17.4МБ)\n[export] ishod: ishod.svg (100КБ), preview.png (1584КБ), hires.png (18.5МБ)\n[export] maccabim: maccabim.svg (98КБ), preview.png (1595КБ), hires.png (19.4МБ)\n[export] melachim: melachim.svg (98КБ), preview.png (1435КБ), hires.png (14.9МБ)\n[export] nachalo: nachalo.svg (58КБ), preview.png (1545КБ), hires.png (16.6МБ)\n[export] pavel: pavel.svg (61КБ), preview.png (1497КБ), hires.png (15.9МБ)\n[export] revelation: revelation.svg (54КБ), preview.png (1350КБ), hires.png (9.5МБ)\n[export] shoftim: shoftim.svg (96КБ), preview.png (1499КБ), hires.png (20.4МБ)\n[export] shvatim: shvatim.svg (98КБ), preview.png (1395КБ), hires.png (13.1МБ)\n[export] yeshua: yeshua.svg (95КБ), preview.png (1411КБ), hires.png (15.7МБ)\n\n✅ EXPORT: 11 карт(ы) экспортированы в images/atlas-export/",
   "stderr": "",
   "leftovers": [],
   "artifactsInDir": 33,
@@ -34,16 +34,16 @@
         "sha256": "41c71b321aa8ce103aedce4d03a1893e34ce6c55f151f6ccf7e80e4c94315986"
       },
       "preview": {
-        "bytes": 1765028,
-        "sha256": "9af0493ba06419a9b833d7bb9a458180a53c8a3e8febb7ed633de23586e69094",
+        "bytes": 1765342,
+        "sha256": "28155c55243efd7cdc3626d2c98d7a1410a762691cddd03210bf64d63c96f1a2",
         "png": [
           1536,
           960
         ]
       },
       "hires": {
-        "bytes": 22720568,
-        "sha256": "2dc77d1d37b554850d78f908bac967d24132a8ccfe2adff157e055e99eca360a",
+        "bytes": 22988881,
+        "sha256": "b92dc49c5fa2923441309816d9f851b79a3b9777451557948bdd9f2bc63bdb82",
         "png": [
           6144,
           3840
@@ -58,16 +58,16 @@
         "sha256": "5fce5039ead840a5c2b1d51bdc57515ad35e917615ad178f090585367746fdd7"
       },
       "preview": {
-        "bytes": 1569347,
-        "sha256": "60581b90b3abc7dcc09f7d022c04b1b0c0cc535c341e7f99ebae3a3f15ad3d3e",
+        "bytes": 1569472,
+        "sha256": "781e52dbe20aee09f086d3c3030a3cac985478e7ae42632c7d54fd44c42210f8",
         "png": [
           1536,
           960
         ]
       },
       "hires": {
-        "bytes": 18199764,
-        "sha256": "e652313d74956b178b0214c63ab4062a7addfcc30668d5df621cb023eedb4ad3",
+        "bytes": 18200462,
+        "sha256": "c2fc30684bb6cbb73f86b877d386517842a45c26c86f1b1c222930290456f227",
         "png": [
           6144,
           3840
@@ -82,16 +82,16 @@
         "sha256": "93283ead494988eb04942ca17241ce1f147503915abb3cec866224d02577b5d6"
       },
       "preview": {
-        "bytes": 1622347,
-        "sha256": "b996cc870f1d66bdf4bbe8b38cc4d0a52192afd68aa38d3baaa47f0bdcfbf954",
+        "bytes": 1622219,
+        "sha256": "0984ab7cd4dc4027c22d5e013260b9d5ed9eff51a0df484353f61b3ea8ab8c82",
         "png": [
           1536,
           960
         ]
       },
       "hires": {
-        "bytes": 19362205,
-        "sha256": "409b3633faeb1f382afc4f009d358fd8b8dd9deac9df8e2bec540a8005004c1a",
+        "bytes": 19361849,
+        "sha256": "f60868ccab582e9e951ef05e9a0432252445eb428c160e515735a4d724350a56",
         "png": [
           6144,
           3840
@@ -106,16 +106,16 @@
         "sha256": "22936a809fe1f71240f6560fdc1ed259e60b25b6df86ee30007cf95e98a9d954"
       },
       "preview": {
-        "bytes": 1632856,
-        "sha256": "069e4ceab11b4e27dde6dbda3c304bd9e638f186d0a05ab754b8afa82fb1290c",
+        "bytes": 1632841,
+        "sha256": "d704d1126dc0537e7b8b52fffd4131c756fea8963f990e0a5669bc39608c6cf2",
         "png": [
           1536,
           960
         ]
       },
       "hires": {
-        "bytes": 20317668,
-        "sha256": "20501e694997606a599c48638b2d9fc27cc665f5299a8f597239d60a829f34ab",
+        "bytes": 20317810,
+        "sha256": "964342f07c94347699ab5f1be4f39b297bdd58d034414efff889529e4b6f98a2",
         "png": [
           6144,
           3840
@@ -130,16 +130,16 @@
         "sha256": "92525dd15382c08958833c65b15864ce47f5572a03a0192c813db9f46b2096d9"
       },
       "preview": {
-        "bytes": 1469471,
-        "sha256": "83fdb68883cecb62ea5dc8920c561a545ffc47893cf0b91ffa3dea6ed30d68dd",
+        "bytes": 1469390,
+        "sha256": "74072d8d3d0bb613e258733f5a14688293b19738921be19dd8fe14321b717122",
         "png": [
           1536,
           960
         ]
       },
       "hires": {
-        "bytes": 15577223,
-        "sha256": "6c4a76be126198b3390887d535843a4e1bd32d6a2c887c0e2c5b90e14d594378",
+        "bytes": 15577046,
+        "sha256": "39c5bfb628a72a9484ccc15a72f28114c49ada1baf1596d3376193a320f03d14",
         "png": [
           6144,
           3840
@@ -226,16 +226,16 @@
         "sha256": "4b67140030e765416493c63919cc6d575a1b8227bf5886cdd2bf31a73ab3f34a"
       },
       "preview": {
-        "bytes": 1535017,
-        "sha256": "3e555e8fc775d34dbaaabd3d7b6e4c0ff437f8a3fa5d844db08276a78f46a1e5",
+        "bytes": 1535032,
+        "sha256": "b6fb005f99ed815099d36d9d9a52ad24d38781074c568aa4f3127ad0bbc08ab7",
         "png": [
           1536,
           960
         ]
       },
       "hires": {
-        "bytes": 21426774,
-        "sha256": "8580a32e3da66c966b244224a32245acf36e4fd83d6ad1c79d4396fec5618b40",
+        "bytes": 21426901,
+        "sha256": "5bf53e6bf7050a58bf620881f05750cda9ae4995ed17b97bf416444ad97062c1",
         "png": [
           6144,
           3840
@@ -250,16 +250,16 @@
         "sha256": "e953a1983e1454db0b8a012a60f8132c7aec4482f3fdc3c11fcfb373daca0c80"
       },
       "preview": {
-        "bytes": 1429260,
-        "sha256": "8ae8750ba3a3cbae7aa7a1dfc4aa16189314cbbb4d393923e4e12665f629cd56",
+        "bytes": 1428863,
+        "sha256": "f12462937e1e293c23dbaf9c6a6c320e1344f3de00728d704749143a76c1c0c0",
         "png": [
           1536,
           960
         ]
       },
       "hires": {
-        "bytes": 13759891,
-        "sha256": "7c3d15aab2f526fb53643a5fb9ce0d23e8110d4e3a638796d4718e54fc7dcbb1",
+        "bytes": 13759505,
+        "sha256": "8b22dd0cda5dd0408b4317d1346557199ee1d8d84801948647ab376987488e37",
         "png": [
           6144,
           3840
@@ -274,16 +274,16 @@
         "sha256": "920cdc5b596d27dc43a7c59e573ce7a512072f5481ab421776dc6d51bf0ed017"
       },
       "preview": {
-        "bytes": 1444452,
-        "sha256": "04da3e586a6d73435646f661f5fb2e477bb006ed66002962e6976b6ce6a8c719",
+        "bytes": 1444400,
+        "sha256": "21a60d78ad7b3cd3522b227d5dbe0c5e18df49536738557462cbfb5b42b8c8fa",
         "png": [
           1536,
           960
         ]
       },
       "hires": {
-        "bytes": 16469462,
-        "sha256": "1850b65d26a37359ef6cf2f82c82a3ad9d79b5bf0a2cd1eeb4c7e46566e76765",
+        "bytes": 16469494,
+        "sha256": "0cc0223ab631bddfffb60f15c27c8a215627d4cfa19d5e2ff6f76339b5c28206",
         "png": [
           6144,
           3840

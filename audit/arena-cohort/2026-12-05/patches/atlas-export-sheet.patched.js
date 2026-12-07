@@ -103,77 +103,121 @@ function recoverInterruptedPromotions(slug) {
   const restored = [];
   const backupsOf = (name) => fs.readdirSync(OUTDIR)
     .filter((entry) => entry.startsWith(`${name}.bak-`) && /\.bak-\d+$/.test(entry));
+  const newestBackup = (name) => backupsOf(name)
+    .map((entry) => ({ entry, mtime: fs.statSync(path.join(OUTDIR, entry)).mtimeMs }))
+    .sort((a, b) => b.mtime - a.mtime)
+    .map(({ entry }) => entry)[0] || null;
+  const dropStaging = () => {
+    for (const entry of fs.readdirSync(OUTDIR)) {
+      if (entry.startsWith(`.stage-${slug}-`)) {
+        fs.rmSync(path.join(OUTDIR, entry), { recursive: true, force: true });
+        restored.push(entry);
+      }
+    }
+  };
+  const stagedDirs = () => fs.readdirSync(OUTDIR).filter((entry) => entry.startsWith(`.stage-${slug}-`));
   const journalFile = path.join(OUTDIR, `.promote-${slug}.json`);
   if (fs.existsSync(journalFile)) {
     let journal = null;
-    try { journal = JSON.parse(fs.readFileSync(journalFile, 'utf8')); } catch { journal = null; }
-    if (journal && journal.slug === slug && Array.isArray(journal.targets)) {
-      const stageDir = typeof journal.stageDir === 'string' ? journal.stageDir : '';
-      const stagedLeft = stageDir && fs.existsSync(stageDir)
-        ? ARTIFACT_NAMES(slug).filter((name) => fs.existsSync(path.join(stageDir, name)))
-        : [];
-      const allPublic = ARTIFACT_NAMES(slug).every((name) => fs.existsSync(path.join(OUTDIR, name)));
-      if (allPublic && stagedLeft.length === 0) {
-        // Every rename went through; only the dead backups and staging are left behind.
-        for (const t of journal.targets) {
-          if (!t.backup) continue;
-          const backup = path.join(OUTDIR, t.backup);
-          if (fs.existsSync(backup)) {
-            fs.rmSync(backup, { force: true });
-            restored.push(t.backup);
-          }
-        }
-      } else {
-        // Interrupted in the middle of the promotion: put the previous generation back
-        // as a whole, so the public paths never keep a mixture of two generations.
-        for (const t of journal.targets) {
-          const target = path.join(OUTDIR, t.name);
-          const backup = t.backup ? path.join(OUTDIR, t.backup) : null;
-          if (backup && fs.existsSync(backup)) {
-            fs.rmSync(target, { force: true });
-            fs.renameSync(backup, target);
-            restored.push(t.name);
-          } else if (!t.existed) {
-            fs.rmSync(target, { force: true });
-          }
+    let parseError = '';
+    try { journal = JSON.parse(fs.readFileSync(journalFile, 'utf8')); } catch (error) { parseError = error.message; }
+    const wellFormed = journal && journal.slug === slug && Array.isArray(journal.targets) &&
+      journal.targets.every((t) => t && typeof t.name === 'string' && typeof t.existed === 'boolean');
+    if (!wellFormed) {
+      // Fail closed: a corrupt journal means we cannot tell a half-promoted trio from a
+      // coherent one, so nothing is deleted and the operator has to look at the directory.
+      throw new Error(`transaction journal ${path.basename(journalFile)} is unreadable (${parseError || 'unexpected shape'}); `
+        + `refusing to guess about the published trio, backups and staging are preserved in ${OUTDIR}. `
+        + 'Restore the previous generation by hand, then remove the journal and rerun.');
+    }
+    const stageDir = typeof journal.stageDir === 'string' ? journal.stageDir : '';
+    const stagedLeft = stageDir && fs.existsSync(stageDir)
+      ? ARTIFACT_NAMES(slug).filter((name) => fs.existsSync(path.join(stageDir, name)))
+      : [];
+    const allPublic = ARTIFACT_NAMES(slug).every((name) => fs.existsSync(path.join(OUTDIR, name)));
+    if (allPublic && stagedLeft.length === 0) {
+      // Every rename went through; only the dead backups and staging are left behind.
+      for (const t of journal.targets) {
+        if (!t.backup) continue;
+        const backup = path.join(OUTDIR, t.backup);
+        if (fs.existsSync(backup)) {
+          fs.rmSync(backup, { force: true });
+          restored.push(t.backup);
         }
       }
-      if (stageDir && fs.existsSync(stageDir)) {
-        fs.rmSync(stageDir, { recursive: true, force: true });
-        restored.push(path.basename(stageDir));
+    } else {
+      // Interrupted in the middle of the promotion: put the previous generation back as a
+      // whole, so the public paths never keep a mixture of two generations.
+      for (const t of journal.targets) {
+        const target = path.join(OUTDIR, t.name);
+        const backup = t.backup ? path.join(OUTDIR, t.backup) : null;
+        if (backup && fs.existsSync(backup)) {
+          fs.rmSync(target, { force: true });
+          fs.renameSync(backup, target);
+          restored.push(t.name);
+        } else if (!t.existed) {
+          fs.rmSync(target, { force: true });
+        }
       }
-      fs.rmSync(journalFile, { force: true });
-      restored.push(path.basename(journalFile));
     }
+    dropStaging();
+    fs.rmSync(journalFile, { force: true });
+    restored.push(path.basename(journalFile));
+    return restored;
   }
-  for (const name of ARTIFACT_NAMES(slug)) {
-    const target = path.join(OUTDIR, name);
-    if (fs.existsSync(target)) continue;
-    const backups = backupsOf(name)
-      .map((entry) => ({ entry, mtime: fs.statSync(path.join(OUTDIR, entry)).mtimeMs }))
-      .sort((a, b) => b.mtime - a.mtime);
-    if (backups.length) {
-      fs.renameSync(path.join(OUTDIR, backups[0].entry), target);
-      restored.push(name);
-    }
-  }
-  for (const entry of fs.readdirSync(OUTDIR)) {
-    if (entry.startsWith(`.stage-${slug}-`)) {
-      fs.rmSync(path.join(OUTDIR, entry), { recursive: true, force: true });
-      restored.push(entry);
-    }
-  }
-  // A run killed after the renames but before it dropped its `.bak-<pid>` copies leaves a
-  // coherent trio plus dead backups. Once all three artifacts exist, none of those copies
-  // is the only one left, so they are pruned here instead of piling up run after run.
-  if (ARTIFACT_NAMES(slug).every((name) => fs.existsSync(path.join(OUTDIR, name)))) {
+
+  // No journal: a pre-journal handoff (or a hand-cleaned directory) can still be killed in
+  // the middle of a promotion. Backups and staged files are then the only evidence, and
+  // they are treated as one transaction group. In that older code every existing target is
+  // backed up before the first staged file is moved, so a staged artifact that is already
+  // gone proves the promotions had started and the backups cover the previous generation.
+  const stagedNames = ARTIFACT_NAMES(slug).filter((name) => stagedDirs()
+    .some((dir) => fs.existsSync(path.join(OUTDIR, dir, name))));
+  const hadStaging = stagedDirs().length > 0;
+  const promotedNames = ARTIFACT_NAMES(slug).filter((name) => !stagedNames.includes(name));
+  const anyBackup = ARTIFACT_NAMES(slug).some((name) => backupsOf(name).length > 0);
+  const allPublic = ARTIFACT_NAMES(slug).every((name) => fs.existsSync(path.join(OUTDIR, name)));
+  if (allPublic && !hadStaging) {
+    // Coherent trio on the public paths: drop dead backups, nothing else to do.
     for (const name of ARTIFACT_NAMES(slug)) {
       for (const entry of backupsOf(name)) {
         fs.rmSync(path.join(OUTDIR, entry), { force: true });
         restored.push(entry);
       }
     }
+    return restored;
   }
+  if (stagedNames.length > 0 && promotedNames.length > 0) {
+    // Promotions had started, so roll the whole trio back to the previous generation.
+    for (const name of ARTIFACT_NAMES(slug)) {
+      const target = path.join(OUTDIR, name);
+      const backup = newestBackup(name);
+      if (backup) {
+        fs.rmSync(target, { force: true });
+        fs.renameSync(path.join(OUTDIR, backup), target);
+        restored.push(name);
+      } else if (!stagedNames.includes(name)) {
+        // Nothing existed before this promotion, so the public file is a half-promoted new one.
+        fs.rmSync(target, { force: true });
+        restored.push(`${name} (partial)`);
+      }
+    }
+    dropStaging();
+    return restored;
+  }
+  if (anyBackup) {
+    // The backup loop was interrupted (or nothing was promoted yet): restore only what is missing.
+    for (const name of ARTIFACT_NAMES(slug)) {
+      const target = path.join(OUTDIR, name);
+      if (fs.existsSync(target)) continue;
+      const backup = newestBackup(name);
+      if (backup) {
+        fs.renameSync(path.join(OUTDIR, backup), target);
+        restored.push(name);
+      }
+    }
+  }
+  dropStaging();
   return restored;
 }
 

@@ -13,8 +13,8 @@
 
 | файл | назначение |
 | --- | --- |
-| `patches/atlas-export-visibility.patched.js` | полный `scripts/atlas-export-sheet.js` = транзакционный патч + expectation-driven visibility witness + сверка класса масштаба и геометрии бара, сверка живого `viewBox` и границ растровой канвы, journal-based recovery после SIGKILL (откат всей генерации, очистка мёртвых `.bak-<pid>`), 530 строк, sha256 `d27fd1b0f138b7b95f14321e3430476d21345229b978c5b3a852ce1b97590081` |
-| `patches/apply-a03-export-visibility.sh` | helper: пинуется на blob `5aa7994062208f0767cf876339a8268f2114bcce` (файл **после** транзакционного патча), иначе отказ с exit 1 |
+| `patches/atlas-export-visibility.patched.js` | полный `scripts/atlas-export-sheet.js` = транзакционный патч + expectation-driven visibility witness + сверка класса масштаба и геометрии бара, сверка живого `viewBox` и границ растровой канвы, journal-based recovery после SIGKILL (откат всей генерации, очистка мёртвых `.bak-<pid>`, fail-closed на битый журнал), 574 строки, sha256 `9baca81e09fb1ef571ecbf039f9516ba37a8c803792cb35643b2dede25951f12` |
+| `patches/apply-a03-export-visibility.sh` | helper: пинуется на blob `fb488998495cc315f0366f5860094d4cb43d055c` (файл **после** транзакционного патча), иначе отказ с exit 1 |
 | `A03-export-visibility-verify.cjs` | harness: одноразовая копия из базового дерева, три helper'а, калибровка шума, три позитива (`ishod`, `pavel`, `avraam`) и 18 негативов, 315 строк, sha256 `f21abafa6dd94a13b816e5d6d42384b1565dee94d6e56133214ebe2f9bc8f14e` |
 
 Порядок применения: `apply-a03-corridor-gate.sh` → `apply-a03-export-transaction.sh` →
@@ -157,7 +157,7 @@ authority восстанавливается, повторный экспорт 
 ## 4. Совместимость
 
 На дереве со всеми тремя патчами: resolver-harness 5/5 (12/12 решений, patched accept
-2/12 против unpatched 11/12), транзакционный harness 8/8, visibility harness `pass: true`
+2/12 против unpatched 11/12), транзакционный harness 10/10, visibility harness `pass: true`
 (18 фикстур + три позитива + отказ повторному применению helper'а).
 
 Полный парк на этой же версии (экспорт 11 листов на пине `71b2d960`, эталон — предыдущий экспорт

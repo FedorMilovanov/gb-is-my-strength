@@ -13,7 +13,10 @@
 //   7. SIGKILL in the middle of the promotions: the journal makes the next run roll
 //      the whole trio back to the previous generation, never a mixed one;
 //   8. the same interruption on a first export (no previous trio): recovery removes
-//      the partially published files instead of inventing a generation.
+//      the partially published files instead of inventing a generation;
+//   9. a partial promotion left by a pre-journal handoff (no journal, backups + staging):
+//      recovery rolls the whole trio back instead of mixing generations;
+//  10. a corrupt journal fails closed: nothing is deleted until a human looks.
 // Failure injection edits only the disposable copy, never the shipped patch.
 //
 // Usage:
@@ -377,6 +380,112 @@ async function main() {
         afterRollback.exitCode === 1 && afterRollback.publicFiles.length === 0 &&
         afterRollback.leftovers.length === 0 &&
         /recovered after an interrupted promotion:/.test(afterRollback.stderr) &&
+        recovery.code === 0 && !recovery.signal && FILES.every(name => after[name]) &&
+        leftovers(dirOut).length === 0
+    });
+  }
+
+  // 9. A partial promotion left by a pre-journal handoff: no journal, but the old trio is in
+  // one `.bak-123` set and the new PNGs are still staged while the new SVG is already public.
+  // The no-journal path must treat backups + staging as one transaction group and roll back.
+  {
+    const dir = freshCopy('legacy-partial-promotion');
+    servedRoot = dir;
+    const dirOut = path.join(dir, 'images/atlas-export');
+    const seed = await exec(dir, base);
+    if (seed.code !== 0) throw new Error(`seed export failed for legacy-partial-promotion: ${seed.stderr}`);
+    const before = trioHashes(dirOut);
+    for (const name of FILES) fs.renameSync(path.join(dirOut, name), path.join(dirOut, `${name}.bak-123`));
+    fs.writeFileSync(path.join(dirOut, 'ishod.svg'), 'NEW-SVG-FROM-PRE-JOURNAL-RUN');
+    const legacyStage = fs.mkdtempSync(path.join(dirOut, '.stage-ishod-'));
+    fs.writeFileSync(path.join(legacyStage, 'ishod-preview.png'), 'NEW-PREVIEW');
+    fs.writeFileSync(path.join(legacyStage, 'ishod-hires.png'), 'NEW-HIRES');
+    const crafted = {
+      svgIsNew: fs.readFileSync(path.join(dirOut, 'ishod.svg'), 'utf8') === 'NEW-SVG-FROM-PRE-JOURNAL-RUN',
+      previewMissing: !fs.existsSync(path.join(dirOut, 'ishod-preview.png')),
+      hiresMissing: !fs.existsSync(path.join(dirOut, 'ishod-hires.png')),
+      backups: fs.readdirSync(dirOut).filter(name => /\.bak-\d+$/.test(name)).length,
+      staged: fs.readdirSync(dirOut).filter(name => name.startsWith('.stage-ishod-')).length,
+      journal: fs.readdirSync(dirOut).filter(name => /^\.promote-.+\.json$/.test(name)).length
+    };
+    inject(
+      dir,
+      '      stage = fs.mkdtempSync(path.join(OUTDIR, `.stage-${slug}-`));',
+      '      throw new Error(\'stop right after recovery\');\n      stage = fs.mkdtempSync(path.join(OUTDIR, `.stage-${slug}-`));'
+    );
+    const rollback = await exec(dir, base);
+    const rolledBack = trioHashes(dirOut);
+    report.scenarios.push({
+      scenario: 'legacy-partial-promotion',
+      crafted,
+      rollbackExit: rollback.code,
+      rollbackStderr: rollback.stderr.trim(),
+      restoredPreviousGeneration: FILES.every(name => before[name] && rolledBack[name] === before[name]),
+      leftovers: leftovers(dirOut),
+      pass: crafted.svgIsNew && crafted.previewMissing && crafted.hiresMissing &&
+        crafted.backups === 3 && crafted.staged === 1 && crafted.journal === 0 &&
+        rollback.code === 1 && /recovered after an interrupted promotion:/.test(rollback.stderr) &&
+        FILES.every(name => before[name] && rolledBack[name] === before[name]) &&
+        leftovers(dirOut).length === 0
+    });
+    fs.copyFileSync(path.join(SOURCE, 'scripts/atlas-export-sheet.js'), path.join(dir, 'scripts/atlas-export-sheet.js'));
+    const recovery = await exec(dir, base);
+    const after = trioHashes(dirOut);
+    const last = report.scenarios[report.scenarios.length - 1];
+    last.recoveryExit = recovery.code;
+    last.trioPublished = FILES.every(name => after[name]);
+    last.leftoversAfterRecovery = leftovers(dirOut);
+    last.pass = last.pass && recovery.code === 0 && !recovery.signal && FILES.every(name => after[name]) && leftovers(dirOut).length === 0;
+  }
+
+  // 10. A corrupt journal must fail closed: an existing but unreadable `.promote-<slug>.json`
+  // stops the run before any fallback cleanup, keeping backups and staging for a human.
+  {
+    const dir = freshCopy('invalid-journal-fail-closed');
+    servedRoot = dir;
+    const dirOut = path.join(dir, 'images/atlas-export');
+    const seed = await exec(dir, base);
+    if (seed.code !== 0) throw new Error(`seed export failed for invalid-journal-fail-closed: ${seed.stderr}`);
+    const before = trioHashes(dirOut);
+    for (const name of FILES) fs.renameSync(path.join(dirOut, name), path.join(dirOut, `${name}.bak-123`));
+    fs.writeFileSync(path.join(dirOut, 'ishod.svg'), 'NEW-SVG-WITH-BROKEN-JOURNAL');
+    const brokenStage = fs.mkdtempSync(path.join(dirOut, '.stage-ishod-'));
+    fs.writeFileSync(path.join(brokenStage, 'ishod-preview.png'), 'NEW-PREVIEW');
+    fs.writeFileSync(path.join(brokenStage, 'ishod-hires.png'), 'NEW-HIRES');
+    fs.writeFileSync(path.join(dirOut, '.promote-ishod.json'), '{"slug":"ishod","targets":[');
+    const blocked = await exec(dir, base);
+    const preserved = {
+      exitCode: blocked.code,
+      stderr: blocked.stderr.trim(),
+      svgUntouched: fs.readFileSync(path.join(dirOut, 'ishod.svg'), 'utf8') === 'NEW-SVG-WITH-BROKEN-JOURNAL',
+      backups: fs.readdirSync(dirOut).filter(name => /\.bak-\d+$/.test(name)).length,
+      staged: fs.readdirSync(dirOut).filter(name => name.startsWith('.stage-ishod-')).length,
+      journalPresent: fs.existsSync(path.join(dirOut, '.promote-ishod.json'))
+    };
+    fs.rmSync(path.join(dirOut, '.promote-ishod.json'));
+    inject(
+      dir,
+      '      stage = fs.mkdtempSync(path.join(OUTDIR, `.stage-${slug}-`));',
+      '      throw new Error(\'stop right after recovery\');\n      stage = fs.mkdtempSync(path.join(OUTDIR, `.stage-${slug}-`));'
+    );
+    const rollback = await exec(dir, base);
+    const rolledBack = trioHashes(dirOut);
+    fs.copyFileSync(path.join(SOURCE, 'scripts/atlas-export-sheet.js'), path.join(dir, 'scripts/atlas-export-sheet.js'));
+    const recovery = await exec(dir, base);
+    const after = trioHashes(dirOut);
+    report.scenarios.push({
+      scenario: 'invalid-journal-fail-closed',
+      preserved,
+      rollbackExit: rollback.code,
+      rollbackStderr: rollback.stderr.trim(),
+      restoredPreviousGeneration: FILES.every(name => before[name] && rolledBack[name] === before[name]),
+      recoveryExit: recovery.code,
+      trioPublished: FILES.every(name => after[name]),
+      leftovers: leftovers(dirOut),
+      pass: preserved.exitCode === 1 && !blocked.signal &&
+        /transaction journal \.promote-ishod\.json is unreadable/.test(preserved.stderr) &&
+        preserved.svgUntouched && preserved.backups === 3 && preserved.staged === 1 && preserved.journalPresent &&
+        rollback.code === 1 && FILES.every(name => before[name] && rolledBack[name] === before[name]) &&
         recovery.code === 0 && !recovery.signal && FILES.every(name => after[name]) &&
         leftovers(dirOut).length === 0
     });

@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-07T11:21:12.328Z",
+  "generatedAt": "2026-12-07T13:27:10.805Z",
   "node": "v22.23.4",
   "source": "/tmp/a03-gate-patched",
   "scenarios": [
@@ -53,16 +53,16 @@
         "signal": "SIGKILL",
         "svgMissing": true,
         "backupFiles": [
-          "ishod.svg.bak-10173"
+          "ishod.svg.bak-16292"
         ],
         "stagedLeft": [
-          ".stage-ishod-hjg6eX"
+          ".stage-ishod-vAsrW3"
         ],
         "previewPreserved": true,
         "hiresPreserved": true
       },
       "recoveryExit": 0,
-      "recoveryStderr": "[export] ishod: recovered after an interrupted promotion: ishod.svg, .stage-ishod-hjg6eX, .promote-ishod.json",
+      "recoveryStderr": "[export] ishod: recovered after an interrupted promotion: ishod.svg, .stage-ishod-vAsrW3, .promote-ishod.json",
       "recovered": true,
       "trioPublished": true,
       "leftovers": [],
@@ -75,16 +75,16 @@
         "signal": "SIGKILL",
         "trioPresent": true,
         "backupsLeft": [
-          "ishod-hires.png.bak-10467",
-          "ishod-preview.png.bak-10467",
-          "ishod.svg.bak-10467"
+          "ishod-hires.png.bak-16591",
+          "ishod-preview.png.bak-16591",
+          "ishod.svg.bak-16591"
         ],
         "stagedLeft": [
-          ".stage-ishod-JDeyTK"
+          ".stage-ishod-qFDudw"
         ]
       },
       "recoveryExit": 0,
-      "recoveryStderr": "[export] ishod: recovered after an interrupted promotion: ishod.svg.bak-10467, ishod-preview.png.bak-10467, ishod-hires.png.bak-10467, .stage-ishod-JDeyTK, .promote-ishod.json",
+      "recoveryStderr": "[export] ishod: recovered after an interrupted promotion: ishod.svg.bak-16591, ishod-preview.png.bak-16591, ishod-hires.png.bak-16591, .stage-ishod-qFDudw, .promote-ishod.json",
       "prunedBackupsLogged": true,
       "trioPublished": true,
       "leftovers": [],
@@ -99,20 +99,20 @@
         "previewMissing": true,
         "hiresMissing": true,
         "backupsLeft": [
-          "ishod-hires.png.bak-10769",
-          "ishod-preview.png.bak-10769",
-          "ishod.svg.bak-10769"
+          "ishod-hires.png.bak-16889",
+          "ishod-preview.png.bak-16889",
+          "ishod.svg.bak-16889"
         ],
         "journalLeft": [
           ".promote-ishod.json"
         ],
         "stagedLeft": [
-          ".stage-ishod-3CrHth"
+          ".stage-ishod-4EuUOt"
         ]
       },
       "rollback": {
         "exitCode": 1,
-        "stderr": "[export] ishod: recovered after an interrupted promotion: ishod.svg, ishod-preview.png, ishod-hires.png, .stage-ishod-3CrHth, .promote-ishod.json\n[export] ishod FAILED: stop right after recovery\n\n❌ EXPORT: 1 карт(ы) с ошибками",
+        "stderr": "[export] ishod: recovered after an interrupted promotion: ishod.svg, ishod-preview.png, ishod-hires.png, .stage-ishod-4EuUOt, .promote-ishod.json\n[export] ishod FAILED: stop right after recovery\n\n❌ EXPORT: 1 карт(ы) с ошибками",
         "restoredPreviousGeneration": true,
         "leftovers": []
       },
@@ -135,17 +135,54 @@
           ".promote-ishod.json"
         ],
         "stagedLeft": [
-          ".stage-ishod-EQJxyO"
+          ".stage-ishod-OzladB"
         ]
       },
       "rollback": {
         "exitCode": 1,
-        "stderr": "[export] ishod: recovered after an interrupted promotion: .stage-ishod-EQJxyO, .promote-ishod.json\n[export] ishod FAILED: stop right after recovery\n\n❌ EXPORT: 1 карт(ы) с ошибками",
+        "stderr": "[export] ishod: recovered after an interrupted promotion: .stage-ishod-OzladB, .promote-ishod.json\n[export] ishod FAILED: stop right after recovery\n\n❌ EXPORT: 1 карт(ы) с ошибками",
         "publicFiles": [],
         "leftovers": []
       },
       "recoveryExit": 0,
       "recoveredLogged": true,
+      "trioPublished": true,
+      "leftovers": [],
+      "pass": true
+    },
+    {
+      "scenario": "legacy-partial-promotion",
+      "crafted": {
+        "svgIsNew": true,
+        "previewMissing": true,
+        "hiresMissing": true,
+        "backups": 3,
+        "staged": 1,
+        "journal": 0
+      },
+      "rollbackExit": 1,
+      "rollbackStderr": "[export] ishod: recovered after an interrupted promotion: ishod.svg, ishod-preview.png, ishod-hires.png, .stage-ishod-SOzRqM\n[export] ishod FAILED: stop right after recovery\n\n❌ EXPORT: 1 карт(ы) с ошибками",
+      "restoredPreviousGeneration": true,
+      "leftovers": [],
+      "pass": true,
+      "recoveryExit": 0,
+      "trioPublished": true,
+      "leftoversAfterRecovery": []
+    },
+    {
+      "scenario": "invalid-journal-fail-closed",
+      "preserved": {
+        "exitCode": 1,
+        "stderr": "[export] ishod FAILED: transaction journal .promote-ishod.json is unreadable (Unexpected end of JSON input); refusing to guess about the published trio, backups and staging are preserved in /tmp/a03-tx-7Bnqds/invalid-journal-fail-closed/images/atlas-export. Restore the previous generation by hand, then remove the journal and rerun.\n\n❌ EXPORT: 1 карт(ы) с ошибками",
+        "svgUntouched": true,
+        "backups": 3,
+        "staged": 1,
+        "journalPresent": true
+      },
+      "rollbackExit": 1,
+      "rollbackStderr": "[export] ishod: recovered after an interrupted promotion: ishod.svg, ishod-preview.png, ishod-hires.png, .stage-ishod-SZ1QM8\n[export] ishod FAILED: stop right after recovery\n\n❌ EXPORT: 1 карт(ы) с ошибками",
+      "restoredPreviousGeneration": true,
+      "recoveryExit": 0,
       "trioPublished": true,
       "leftovers": [],
       "pass": true

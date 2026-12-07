@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-07T10:59:53.692Z",
+  "generatedAt": "2026-12-07T13:38:33.244Z",
   "original": "/tmp/a03-gate-orig",
   "patched": "/tmp/a03-gate-patched",
   "node": "v22.23.4",
@@ -241,16 +241,16 @@
           "sha256": "93283ead494988eb04942ca17241ce1f147503915abb3cec866224d02577b5d6"
         },
         "ishod-preview.png": {
-          "bytes": 1622266,
-          "sha256": "fbed1634439e95c33ff8a8558baa367b9269a1c7dece46c674f00767ca631e11",
+          "bytes": 1622216,
+          "sha256": "374d6ac71a96bb2edeae2c85980ff607ec4270925a1719953c2c86817522f4ce",
           "png": {
             "width": 1536,
             "height": 960
           }
         },
         "ishod-hires.png": {
-          "bytes": 19362218,
-          "sha256": "1e7dea5770bbb6889f6b569179c5a5d5dba9a5751daedcf780e1b8b9ca90ea56",
+          "bytes": 19361461,
+          "sha256": "dc404d6901860c3316286395c3d5be72a7dc4b7ee1dbf4132ee731ef2257ef49",
           "png": {
             "width": 6144,
             "height": 3840
@@ -521,8 +521,8 @@
     "trioPreservedByteForByte": true,
     "trio": {
       "ishod.svg": "93283ead494988eb04942ca17241ce1f147503915abb3cec866224d02577b5d6",
-      "ishod-preview.png": "173b087335540acb67eb0c5a789d212658969cccd59dd8a6faa0e4442565e297",
-      "ishod-hires.png": "eabee26a9e6770d21068491f927569566345e906fa3e2e186dcaab79a9e27469"
+      "ishod-preview.png": "6c70977378dcb77ab58bdcd85e671ada616567f375189e3f45b4ca650b7c6291",
+      "ishod-hires.png": "9d1eb8be863c57d2b80c40c31038cd11934ecb37d27ebf47bf0f29800e8c4b5c"
     }
   },
   "pass": true
