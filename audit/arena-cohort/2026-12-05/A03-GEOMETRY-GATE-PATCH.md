@@ -240,6 +240,13 @@ GB_PLAYWRIGHT_CHROMIUM=<chromium> node A03-export-visibility-verify.cjs <clean-b
 transaction 10/10; visibility `pass: true` (18 фикстур). Парк: 11/11 дважды, leftovers 0 —
 `audit/evidence/a03-geometry-2026-12-05/export-park-journal*.json`.
 
+Оба пути интеграции проверены и эквивалентны: дерево, собранное тремя helper'ами, и дерево,
+собранное копированием `patches/*.patched.js` поверх `71b2d960`, совпадают побайтово
+(`sha256` route `b3ed6767…`, sheet `9baca81e…`, `diff -rq scripts` чист). На копии-дереве прогнаны
+gate 7/7 и transaction 10/10 (`gate-verification-plaincopy.json`,
+`export-transaction-verification-plaincopy.json`). Повторный запуск каждого helper'а на уже
+патченном дереве корректно отказывает с exit 1 — идемпотентности «на глаз» нет.
+
 Совместимость стадий: точные байты текущего #2466 `karty/ishod/route.json`
 (sha256 `d16f9e970efea1e23d0bbae68394615d488e900df0803c6ada8c8a39cd7a6ab7`, одинаковые у
 `39a65aec` и у нынешнего head `460557bbd`) проходят и резолвер, и полный экспорт; legacy-байты
