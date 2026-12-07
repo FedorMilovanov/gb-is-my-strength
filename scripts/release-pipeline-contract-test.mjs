@@ -128,9 +128,13 @@ export function validate({ workflow, candidateWorkflow, genealogyScope, diagnost
   has('genealogy scope uses native path status', genealogyScope, 'git diff --quiet');
   has('genealogy scope PR common ancestor', genealogyScope, 'git merge-base --all');
   has('genealogy scope live ancestor', genealogyScope, 'git merge-base --is-ancestor');
-  has('genealogy scope includes its own source', genealogyScope, "':(top)scripts/genealogy-*'");
-  for (const dependency of ["src/lib/asset-version.js","src/components/reader-platform/ReaderPreferencesHead.astro","fonts/"]) {
+  has('genealogy scope includes its own source', genealogyScope, "':(top)scripts/'");
+  for (const dependency of ["src/lib/asset-version.js","src/components/reader-platform/ReaderPreferencesHead.astro","fonts/","scripts/","migration/","public/","tsconfig.json","sw.js","data/scripture-search-index.json","icons/"]) {
     has('genealogy scope covers shared dependency ' + dependency, genealogyScope, "':(top)" + dependency + "'");
+  }
+  const candidateTrigger = candidateWorkflow.split('\njobs:')[0];
+  for (const dependency of ["public/**","icons/**","tsconfig.json"]) {
+    has('candidate PR trigger covers ' + dependency, candidateTrigger, '      - "' + dependency + '"');
   }
   const genealogyEvidence = step(j.readiness, 'Upload genealogy release evidence');
   has('genealogy evidence upload exists', j.readiness, 'Upload genealogy release evidence');
@@ -389,7 +393,7 @@ if (process.platform !== 'win32') {
       git('reset', '--hard', unrelated);
     }
     // Actual imports/preload from the Genealogy route, not incidental path names.
-    for (const p of ["src/lib/asset-version.js","src/components/reader-platform/ReaderPreferencesHead.astro","fonts/Lora/lora-cyrillic-400.woff2"]) {
+    for (const p of ["src/lib/asset-version.js","src/components/reader-platform/ReaderPreferencesHead.astro","fonts/Lora/lora-cyrillic-400.woff2","scripts/heading-name-hygiene.js","scripts/lib/reader-desktop-dist.js","migration/page-ownership.json","public/css/test.css","tsconfig.json","sw.js","data/scripture-search-index.json","icons/icon-512.png"]) {
       write(p);
       const dependencyChange = commit();
       check('shared dependency release: ' + p, '--release', unrelated, dependencyChange, 1);
@@ -428,15 +432,19 @@ if (process.platform !== 'win32') {
     git('checkout', '-q', 'feature');
     write('css/feature.css');
     check('PR includes feature CSS', '--pr', advanced, commit(), 1);
-    assert.equal(checked, 40);
-    console.log('Genealogy release scope: PASS (40 native Git controls)');
+    assert.equal(checked, 56);
+    console.log('Genealogy release scope: PASS (56 native Git controls)');
   } finally {
     fs.rmSync(dir, { recursive: true, force: true });
   }
 }
 
 const mutations = [
-  ...["src/lib/asset-version.js","src/components/reader-platform/ReaderPreferencesHead.astro","fonts/"].map(dependency => [
+  ...["public/**","icons/**","tsconfig.json"].map(dependency => [
+    'candidate PR trigger omits ' + dependency,
+    { ...sources, candidateWorkflow: sources.candidateWorkflow.replace('      - "' + dependency + '"\n', '') },
+  ]),
+  ...["src/lib/asset-version.js","src/components/reader-platform/ReaderPreferencesHead.astro","fonts/","scripts/","migration/","public/","tsconfig.json","sw.js","data/scripture-search-index.json","icons/"].map(dependency => [
     'genealogy scope omits shared dependency ' + dependency,
     { ...sources, genealogyScope: sources.genealogyScope.replace("':(top)" + dependency + "'", "':(top)unrelated-placeholder'") },
   ]),

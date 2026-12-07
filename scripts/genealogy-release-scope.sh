@@ -24,7 +24,14 @@ esac
 paths=(
   ':(top).github/workflows/deploy.yml*'
   ':(top).github/workflows/deploy-candidate-contract.yml*'
-  ':(top)scripts/genealogy-*'
+  # Shared build/postbuild scripts can change the final Genealogy HTML.
+  ':(top)scripts/'
+  ':(top)migration/'
+  ':(top)public/'
+  ':(top)tsconfig.json'
+  ':(top)sw.js'
+  ':(top)data/scripture-search-index.json'
+  ':(top)icons/'
   ':(top)data/genealogy/'
   ':(top)src/pages/rodosloviye/'
   ':(top)src/components/genealogy/'
