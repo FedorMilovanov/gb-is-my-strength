@@ -740,6 +740,18 @@ $ node scripts/atlas-inventory.js --check
 
 ---
 
+### F30. Актуальное состояние PR и новые пересечения
+
+**FACT.** Локальный checkout был возвращён средой к базе `3f8f9d9` при опубликованном HEAD ветки `19a389baed122db8cd84875f318216a314ede816`. Все изменённые tracked-файлы и наши untracked-скрипты/документы сверены по Git blob с удалённым HEAD: совпадают; два чужих untracked-обзора сохранены. После сверки локальный HEAD безопасно возвращён к `19a389b` через `reset --mixed`, без изменения рабочего дерева.
+
+Актуальные exact-head проверки: #2466 `5d48e51d` — 21 success, 1 failure (`guard`, шаг `Resolve live PR diff authority`), 1 skipped; комментарий владельца говорит о 21/21 success, но API check-runs на том же SHA показывает failure. Логи job недоступны (`EOF`), поэтому причину guard не утверждаю. #2486 `28ca64b8` — 6 success, 1 failure (`Build and audit production-like candidate`, шаг `Verify Home Refutations computed box model`), 1 skipped. #2448 `71b2d960` — 9 success, 1 skipped. #2459 `a8d4a3da` — 39 success, 2 failure, 5 без conclusion, 3 skipped. Наш HEAD — 0 check-runs. `main@e522af44` — 19 success, 2 failure, 4 без conclusion, 56 skipped в API check-runs; deploy-кандидат по комментарию #2480 не выложен.
+
+`git merge-tree --write-tree` после deepen: наша ветка с #2448 — чисто (`e010c30072a1f059fc5390adb21f63319c98d74f`); с #2459 — чисто (`df293c29fe5dfb79f503a38ba6107291b4f324cf`); с #2466 — конфликт `scripts/atlas-inventory.js` (F27); с #2486 — конфликт `scripts/atlas-gate.js`. #2486 основан на текущем main (`e522af44` — merge-base с main), наша ветка — на старой базе `3f8f9d9`; обе стороны переписали G2/G4/G6-список гейта. #2486 добавляет функции `evaluateG2/evaluateG4`, валидацию slug, module exports, orphans/duplicates/invalid-files в G4 и `process.execPath`; наша ветка добавляет G5a, G2-контракты, marker-pile и G6 write-guard в список гейта. Это не разрешение и не выбор стороны; нужен отдельный изолированный прототип/координация с владельцем #2486. #2486-main, #2448-main, #2466-main и #2459-main — все чистые по merge-tree.
+
+На изолированном архиве дерева наша ветка + #2448 при Node 22.23.4/npm 10.9.9: placement 127/0 HARD/0 SOFT, invariant 113 single/14 multi PASS, G7 123/144/11; inventory и labels freshness — exit 1 по тем же причинам, что и на нашей ветке; labels-артефакт дерева равен нашему (`522d64ad2b8f74acde016ed80166862974e1c3b092c32e3386d3684a17355987`), Sodom остаётся `(658,866)` против выноски `(653,874)`. #2479 — issue, не PR; генеалогические handoff'ы не менялись.
+
+---
+
 ### 7а. Пробел в охвате, который я обнаружил по ходу
 
 `atlas-gate.js`, `atlas-label-audit.js`, `atlas-data-check.js` и `atlas-inventory.js` **не вызываются ни из одного workflow**. Все четыре — ручные инструменты. Практическое следствие: у Atlas нет автоматического гейта качества данных в CI; `maps:validate` (в `validate:static-publication`) вызывает только `validate-map-routes.js` + `check-map-publication-status.js`, где проверяется публикация и структура маршрута, но не коллизии подписей, не геометрия маркеров и не инвентарь. Поэтому дефект D1 мог жить незамеченным: он никогда не запускался там, где кто-то смотрит на результат.
