@@ -126,9 +126,9 @@ function main() {
     console.log('');
     console.log('  HARD = место встречается в ОДНОЙ карте, значит placements обязан быть');
     console.log('  буквальной копией route.places[].x/y (atlas-extract-places.js копирует');
-    console.log('  вербатим). Это дрейф промоушена: карту правили, реестр не пересобрали.');
-    console.log('  Починка: node scripts/atlas-extract-places.js → atlas-enrich-places.js');
-    console.log('  → atlas-promote-places.js, либо осознанно привести route.json к реестру.');
+    console.log('  вербатим). Источники расходятся; причину и авторитетное значение нужно выяснить.');
+    console.log('  Перед пересборкой проверьте входы конвейера и сохранность выверенных данных;');
+    console.log('  не запускайте promotion вслепую. Любую правку согласуйте с владельцем данных.');
     console.log('  У multi-map координаты маршрутов могут различаться, но placement обязан');
     console.log('  совпасть хотя бы с одним из них — см. review-decisions.bethel.');
   }

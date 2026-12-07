@@ -126,6 +126,8 @@ try {
   const hard = check('--check');
   assert.equal(hard.status, 1, 'дрейф single-map должен приводить к exit 1');
   assert.match(hard.stdout, /1 HARD/);
+  assert.match(hard.stdout, /проверьте входы конвейера/, 'рекомендация должна предупреждать о проверке входов');
+  assert.doesNotMatch(hard.stdout, /Починка: node scripts\/atlas-extract-places\.js/, 'нельзя обещать, что слепая пересборка исправит дрейф');
 
   writePlace(['one', 'two'], 30, 40);
   assert.equal(check('--check').status, 0, 'совпадение со второй картой допустимо, хотя первая отличается');
