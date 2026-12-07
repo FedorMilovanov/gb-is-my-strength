@@ -118,11 +118,14 @@ try {
   // A fresh fetched merge ref cannot certify scripts from an old checkout.
   const oldMerge = git(['commit-tree', git(['rev-parse', headBeforeRefresh + '^{tree}'], fixture),
     '-p', originalPayloadBase, '-p', headBeforeRefresh, '-m', 'old synthetic merge'], fixture);
-  const freshMerge = git(['commit-tree', git(['rev-parse', headAfterRefresh + '^{tree}'], fixture),
-    '-p', liveBaseAfterMove, '-p', headAfterRefresh, '-m', 'fresh synthetic merge'], fixture);
+  // Keep the feature head fixed while main advances. Construct its new
+  // merge tree from the real merge of the two branches.
+  git(['switch', '--detach', liveBaseAfterMove], fixture);
+  git(['merge', '--no-edit', '--no-ff', headBeforeRefresh], fixture);
+  const freshMerge = git(['rev-parse', 'HEAD'], fixture);
   git(['update-ref', 'refs/remotes/origin/main', liveBaseAfterMove], fixture);
   git(['update-ref', 'refs/remotes/pull/42/merge', freshMerge], fixture);
-  const options = { prNumber: 42, baseRef: 'main', headSha: headAfterRefresh, cwd: fixture, fetchRemote: false };
+  const options = { prNumber: 42, baseRef: 'main', headSha: headBeforeRefresh, cwd: fixture, fetchRemote: false };
   git(['switch', '--detach', oldMerge], fixture);
   assert.throws(() => resolvePullRequestDiffAuthority(options), /Actual checkout .* does not match checked PR merge ref/);
   git(['switch', '--detach', freshMerge], fixture);
