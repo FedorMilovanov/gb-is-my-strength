@@ -21,6 +21,7 @@ on:
       - "scripts/search-scripture-alias-parity-contract.mjs"
       - "scripts/search-scripture-occurrence-card-contract.mjs"
       - "scripts/search-scripture-index-resilience-contract.mjs"
+      - "scripts/search-scripture-declared-reference-coverage-contract.mjs"
       - "js/search.js"
       - ".github/workflows/scripture-occurrence-index-contract.yml"
   push:
@@ -42,6 +43,7 @@ on:
       - "scripts/search-scripture-alias-parity-contract.mjs"
       - "scripts/search-scripture-occurrence-card-contract.mjs"
       - "scripts/search-scripture-index-resilience-contract.mjs"
+      - "scripts/search-scripture-declared-reference-coverage-contract.mjs"
       - "js/search.js"
       - ".github/workflows/scripture-occurrence-index-contract.yml"
   workflow_dispatch:
@@ -84,6 +86,10 @@ jobs:
         run: |
           node --check scripts/search-scripture-occurrence-card-contract.mjs
           node scripts/search-scripture-occurrence-card-contract.mjs
+      - name: Validate every declared Scripture reference reaches the reader
+        run: |
+          node --check scripts/search-scripture-declared-reference-coverage-contract.mjs
+          node scripts/search-scripture-declared-reference-coverage-contract.mjs
       - name: Validate Scripture index loader resilience
         run: |
           node --check scripts/search-scripture-index-resilience-contract.mjs
