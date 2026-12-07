@@ -377,3 +377,11 @@ node scripts/scripture-occurrence-index-contract.mjs --dist=dist --enforce-hosts
 - Gap found while re-reading the review remark: `runDestinationHostOracleFixtures()` ran only under `--audit-hosts`, so a classifier regression would leave the default CI steps (source, `--dist`) green. Fixtures are pure (inline HTML, no dist), so they now run on **every** invocation.
 - Verified: source exit 0 with byte-identical output (1389/3550/148); `--dist` exit 0, 86 routes; `--audit-hosts` exit 0 (622/1930); `--enforce-hosts` exit 1 with 68 destinations; negative control (duplicate branch disabled) now fails **without** `--audit-hosts`, on exactly the two duplicate fixtures.
 - Sandbox note: rollback #13 wiped `/tmp` again (node shim, npm prefix) and `node_modules`/`dist`; toolchain rebuilt from the PyPI wheel as usual, `npm ci`, `cache-bust --write`, full production-like build (114 pages).
+
+## Round 21 — Reader job failure on a63f616df traced to browser launch, not to an assertion
+
+- Rollback #14 recovered from the remote lane → `a63f616df`; `main` advanced `cc747cd28 → 6364ba5` (#2494 print-evidence binding) → merged, head `3d071960c`, no conflicts, diff vs main still 22 files.
+- CI on `a63f616df`: 39 pass / 3 skipping / 2 fail. Mine: `Deterministic source index and dist witness` **pass** (3m39s) — the always-on fixtures are green in CI.
+- Reader job (`47932255612`, 46 min) failed at **step 8** `reader-library-v3-progress-test.cjs`, not at step 12 (the Gill III route from W331). The stack points at `scripts/reader-library-v3-progress-test.cjs:638:29` = `const browser=await driver.launch();` — i.e. browser start-up, before any navigation or assertion. Locally unrunnable (no browsers in the sandbox).
+- Cross-head evidence that reader code is not the differentiator: `3508bcf35` ran the **whole** Reader job green with the same `js/search.js`, `404.html`, `asset-version.js`; `fe92df648` failed at step 12; dependabot branch `bafccf755` failed at the **same step 8** with none of my changes. Most plausible cause: runner resource exhaustion (14 runs queued, a neighbouring job spent 30 min in «Install dependencies»), but this is explicitly *not* proven — no launch-error log, no runner metrics.
+- Still open for W331: whether the Gill III navigation timeout reproduces on a green-runner head; on `3508bcf35` it did not.
