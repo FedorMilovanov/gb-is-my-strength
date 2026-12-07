@@ -40,6 +40,20 @@ function mutateStep(yaml, name, from, to) {
   return yaml.replace(block, block.replace(from, to));
 }
 
+function candidateJob(yaml, id) {
+  const marker = '\n  ' + id + ':\n';
+  const start = yaml.indexOf(marker);
+  if (start < 0) return '';
+  const body = yaml.slice(start + marker.length);
+  const end = body.search(/\n  [a-z][a-z0-9-]*:\n/);
+  return end < 0 ? body : body.slice(0, end);
+}
+function candidateShell(yaml, id, name) {
+  const block = step(candidateJob(yaml, id), name);
+  return (block.split('\n        run: |\n')[1] || '').trimEnd().split('\n')
+    .map(line => line.replace(/^          /, '')).join('\n') + '\n';
+}
+
 export function validate({ workflow, candidateWorkflow, genealogyScope, diagnostics, toolchain, library, writer, verifier, live, tts, ttsWorkflow, indexNow }) {
   const p = [];
   const j = jobs(workflow);
@@ -133,9 +147,36 @@ export function validate({ workflow, candidateWorkflow, genealogyScope, diagnost
     has('genealogy scope covers shared dependency ' + dependency, genealogyScope, "':(top)" + dependency + "'");
   }
   const candidateTrigger = candidateWorkflow.split('\njobs:')[0];
-  for (const dependency of ["public/**","icons/**","tsconfig.json"]) {
-    has('candidate PR trigger covers ' + dependency, candidateTrigger, '      - "' + dependency + '"');
-  }
+  matches('candidate starts for every main PR', candidateTrigger, /pull_request:\s*\n\s*branches:\s*\[main\]/);
+  if (/^\s*paths(?:-ignore)?:/m.test(candidateTrigger)) p.push('candidate workflow can disappear due to path filters');
+  const scopeJob = candidateJob(candidateWorkflow, 'candidate-scope');
+  const buildJob = candidateJob(candidateWorkflow, 'production-like-candidate');
+  const gateJob = candidateJob(candidateWorkflow, 'candidate-merge-gate');
+  const scopeShell = candidateShell(candidateWorkflow, 'candidate-scope', 'Classify candidate diff');
+  const gateShell = candidateShell(candidateWorkflow, 'candidate-merge-gate', 'Require proven candidate outcome');
+  has('scope checkout exact head', scopeJob, 'ref: ${{ github.event.pull_request.head.sha || github.sha }}');
+  has('scope checkout full history', scopeJob, 'fetch-depth: 0');
+  has('scope checkout credential-free', scopeJob, 'persist-credentials: false');
+  has('scope emits mode', scopeJob, 'mode: ${{ steps.scope.outputs.mode }}');
+  has('scope verifies checked out SHA', scopeShell, 'test "$(git rev-parse HEAD)" = "$EXPECTED_SHA"');
+  has('scope defaults to full', scopeShell, 'mode=full\nreason=manual-or-uncertain');
+  has('scope requires current base ancestry', scopeShell, 'git merge-base --is-ancestor "$PR_BASE_SHA" "$EXPECTED_SHA"');
+  has('scope reads complete raw Git diff', scopeShell, 'git diff --raw --no-abbrev -z --no-renames');
+  has('scope excludes executable/symlink changes', scopeShell, '(000000|100644)');
+  has('scope rejects unknown paths', scopeShell, '*) mode=full; reason=non-documentation-change; break ;;');
+  has('build needs scope', buildJob, 'needs: candidate-scope');
+  has('build conditional on proven full scope', buildJob, "if: ${{ needs.candidate-scope.outputs.mode == 'full' }}");
+  has('stable candidate gate name', gateJob, 'name: Candidate Merge Gate');
+  has('candidate gate always evaluates', gateJob, 'if: ${{ always() }}');
+  has('gate waits for scope and build', gateJob, 'needs: [candidate-scope, production-like-candidate]');
+  has('gate receives scope result', gateJob, 'SCOPE_RESULT: ${{ needs.candidate-scope.result }}');
+  has('gate receives scope mode', gateJob, 'SCOPE_MODE: ${{ needs.candidate-scope.outputs.mode }}');
+  has('gate receives build result', gateJob, 'BUILD_RESULT: ${{ needs.production-like-candidate.result }}');
+  has('gate requires successful full build', gateShell, 'success:full:success)');
+  has('gate allows only proven documentation skip', gateShell, 'success:documentation:skipped)');
+  has('gate rejects unexpected outcomes', gateShell, 'exit 1 ;;');
+  if (/continue-on-error:\s*true/.test(candidateWorkflow)) p.push('candidate workflow can waive failures');
+  if (count(candidateWorkflow, /\bnpm ci\b/g) !== 1 || count(candidateWorkflow, /npm run strangler:build:production-like/g) !== 1) p.push('candidate workflow duplicates installation or build');
   const genealogyEvidence = step(j.readiness, 'Upload genealogy release evidence');
   has('genealogy evidence upload exists', j.readiness, 'Upload genealogy release evidence');
   has('genealogy evidence condition scoped', genealogyEvidence, "steps.genealogy-scope.outputs.run == 'true'");
@@ -439,11 +480,100 @@ if (process.platform !== 'win32') {
   }
 }
 
+// Execute the actual candidate workflow shells, not a second predicate.
+if (process.platform !== 'win32') {
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'candidate-merge-'));
+  const work = path.join(dir, 'repo');
+  fs.mkdirSync(work);
+  const scope = candidateShell(sources.candidateWorkflow, 'candidate-scope', 'Classify candidate diff');
+  const gate = candidateShell(sources.candidateWorkflow, 'candidate-merge-gate', 'Require proven candidate outcome');
+  const git = (...args) => {
+    const r = spawnSync('git', args, { cwd: work, encoding: 'utf8', timeout: 20000 });
+    assert.equal(r.status, 0, args.join(' ') + ': ' + r.stderr);
+    return r.stdout.trim();
+  };
+  const write = (p, value = 'fixture') => {
+    const f = path.join(work, p);
+    fs.mkdirSync(path.dirname(f), { recursive: true });
+    fs.writeFileSync(f, value);
+  };
+  const commit = () => { git('add', '-A'); git('commit', '-qm', 'fixture'); return git('rev-parse', 'HEAD'); };
+  try {
+    git('init', '-qb', 'main');
+    git('config', 'user.name', 'Candidate fixture');
+    git('config', 'user.email', 'candidate@example.invalid');
+    git('config', 'commit.gpgsign', 'false');
+    write('README.md'); write('src/app.js'); write('audit/arena-cohort/old.md');
+    const base = commit();
+    let checked = 0;
+    const check = (label, mode, overrides = {}, status = 0) => {
+      const out = path.join(dir, 'output');
+      fs.writeFileSync(out, '');
+      const r = spawnSync('bash', ['-c', scope], {
+        cwd: work, encoding: 'utf8', timeout: 20000,
+        env: { ...process.env, EXPECTED_SHA: git('rev-parse', 'HEAD'),
+          EVENT_NAME: 'pull_request', PR_BASE_SHA: base, GITHUB_OUTPUT: out,
+          GITHUB_STEP_SUMMARY: path.join(dir, 'summary'), ...overrides },
+      });
+      assert.equal(r.error, undefined, label);
+      assert.equal(r.status, status, label + ': ' + r.stderr);
+      if (status === 0) assert.match(fs.readFileSync(out, 'utf8'), new RegExp('^mode=' + mode + '$', 'm'), label);
+      checked++;
+    };
+    const reset = () => { git('reset', '--hard', base); git('clean', '-fd'); };
+    check('empty', 'documentation');
+    for (const [file, mode] of [
+      ['README.md', 'documentation'], ['AGENTS.md', 'documentation'],
+      ['docs/ARENA-TEAM-MODEL.md', 'documentation'], ['audit/arena-cohort/2026/report.md', 'documentation'],
+      ['docs/unknown.md', 'full'], ['audit/arena-cohort/report.cjs', 'full'],
+      ['research/reader-w57-pilot/assets/readme.md', 'full'], ['public/a.css', 'full'],
+      ['src/app.js', 'full'], ['tsconfig.json', 'full'], ['.github/workflows/deploy.yml', 'full'],
+      ['audit/arena-cohort/foo.md\n.js', 'full'],
+    ]) { write(file, 'changed'); commit(); check(file, mode); reset(); }
+    git('mv', 'src/app.js', 'audit/arena-cohort/renamed.md'); commit(); check('rename into docs', 'full'); reset();
+    git('mv', 'audit/arena-cohort/old.md', 'src/renamed.js'); commit(); check('rename out of docs', 'full'); reset();
+    fs.unlinkSync(path.join(work, 'README.md')); commit(); check('doc deletion', 'documentation'); reset();
+    fs.unlinkSync(path.join(work, 'src/app.js')); commit(); check('source deletion', 'full'); reset();
+    fs.symlinkSync('README.md', path.join(work, 'audit/arena-cohort/link.md')); commit(); check('symlink add', 'full'); reset();
+    fs.chmodSync(path.join(work, 'README.md'), 0o755); commit(); check('executable mode change', 'full'); reset();
+    for (let i = 0; i < 4000; i++) write('audit/arena-cohort/large/' + String(i).padStart(4, '0') + '.md');
+    write('src/app.js', 'changed'); commit(); check('4001 paths including source', 'full'); reset();
+    check('manual', 'full', { EVENT_NAME: 'workflow_dispatch' });
+    check('missing base', 'full', { PR_BASE_SHA: 'f'.repeat(40) });
+    check('wrong HEAD rejected', '', { EXPECTED_SHA: 'f'.repeat(40) }, 1);
+    git('checkout', '-qb', 'feature', base); write('README.md', 'feature'); commit();
+    git('checkout', '-q', 'main'); write('src/app.js', 'advanced'); const advanced = commit();
+    git('checkout', '-q', 'feature'); check('nonancestor base', 'full', { PR_BASE_SHA: advanced });
+    assert.equal(checked, 24);
+    let outcomes = 0, accepted = 0;
+    const states = ['success', 'failure', 'cancelled', 'skipped', ''];
+    for (const s of states) for (const m of ['full', 'documentation', 'unknown', '']) for (const b of states) {
+      const expect = s === 'success' && ((m === 'full' && b === 'success') || (m === 'documentation' && b === 'skipped'));
+      const r = spawnSync('bash', ['-c', gate], { encoding: 'utf8', timeout: 5000,
+        env: { ...process.env, SCOPE_RESULT: s, SCOPE_MODE: m, BUILD_RESULT: b } });
+      assert.equal(r.error, undefined);
+      assert.equal(r.status === 0, expect, [s, m, b].join(':'));
+      outcomes++; if (expect) accepted++;
+    }
+    assert.equal(outcomes, 100); assert.equal(accepted, 2);
+    console.log('Candidate Merge Gate: PASS (24 native Git scope cases; 100 verdict combinations, 2 accepted)');
+  } finally { fs.rmSync(dir, { recursive: true, force: true }); }
+}
+
 const mutations = [
-  ...["public/**","icons/**","tsconfig.json"].map(dependency => [
-    'candidate PR trigger omits ' + dependency,
-    { ...sources, candidateWorkflow: sources.candidateWorkflow.replace('      - "' + dependency + '"\n', '') },
-  ]),
+  ...[
+    ['external candidate path filter', '    branches: [main]\n', '    branches: [main]\n    paths:\n      - "src/**"\n'],
+    ['scope skips uncertainty', 'mode=full\n          reason=manual-or-uncertain', 'mode=documentation\n          reason=manual-or-uncertain'],
+    ['scope loses ancestry', 'git merge-base --is-ancestor "$PR_BASE_SHA" "$EXPECTED_SHA"', 'true'],
+    ['scope enables rename detection', 'git diff --raw --no-abbrev -z --no-renames', 'git diff --raw --no-abbrev -z --find-renames'],
+    ['scope accepts unknown paths', '*) mode=full; reason=non-documentation-change; break ;;', '*) ;;'],
+    ['build ignores applicability', "if: ${{ needs.candidate-scope.outputs.mode == 'full' }}", 'if: true'],
+    ['gate skips failed dependency', 'if: ${{ always() }}', 'if: ${{ success() }}'],
+    ['gate drops build dependency', 'needs: [candidate-scope, production-like-candidate]', 'needs: candidate-scope'],
+    ['gate accepts skipped full build', 'success:full:success)', 'success:full:skipped)'],
+    ['gate accepts missing documentation proof', 'success:documentation:skipped)', 'failure:documentation:skipped)'],
+    ['gate permits unexpected outcome', 'exit 1 ;;', 'exit 0 ;;'],
+  ].map(([label, from, to]) => [label, { ...sources, candidateWorkflow: sources.candidateWorkflow.replace(from, to) }]),
   ...["src/lib/asset-version.js","src/components/reader-platform/ReaderPreferencesHead.astro","fonts/","scripts/","migration/","public/","tsconfig.json","sw.js","data/scripture-search-index.json","icons/"].map(dependency => [
     'genealogy scope omits shared dependency ' + dependency,
     { ...sources, genealogyScope: sources.genealogyScope.replace("':(top)" + dependency + "'", "':(top)unrelated-placeholder'") },

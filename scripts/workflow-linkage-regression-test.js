@@ -121,6 +121,16 @@ assert.notEqual(candidateBuild, -1, `${CANDIDATE_PATH}: production-like build is
 assert.notEqual(candidateFreeze, -1, `${CANDIDATE_PATH}: editorial metadata freeze audit is missing`);
 assert.ok(candidateFreeze > candidateBuild, `${CANDIDATE_PATH}: editorial freeze must validate the already-built candidate`);
 assert.equal((candidate.match(/npm run strangler:build:production-like/g) || []).length, 1, `${CANDIDATE_PATH}: exactly one production-like build is allowed`);
+assert.doesNotMatch(candidate.split('\njobs:')[0], /^\s*paths(?:-ignore)?:/m, 'required candidate workflow must not disappear due to path filters');
+const mergeGate = jobSection(candidate, 'candidate-merge-gate');
+assert.match(mergeGate, /name: Candidate Merge Gate/);
+assert.match(mergeGate, /if: \$\{\{ always\(\) \}\}/);
+assert.match(mergeGate, /needs: \[candidate-scope, production-like-candidate\]/);
+assert.match(mergeGate, /success:full:success\)/);
+assert.match(mergeGate, /success:documentation:skipped\)/);
+assert.match(mergeGate, /exit 1 ;;/);
+assert.doesNotMatch(candidate, /continue-on-error:\s*true/);
+
 assert.equal((candidate.match(/node scripts\/editorial-metadata-freeze-audit\.js/g) || []).length, 1, `${CANDIDATE_PATH}: exactly one editorial freeze audit is required`);
 assert.doesNotMatch(candidate, /cloudflare-release-purge|CLOUDFLARE_/, `${CANDIDATE_PATH}: PR candidate must not depend on Cloudflare`);
 assert.match(candidate, /permissions:\s*\n\s*contents:\s*read/, `${CANDIDATE_PATH}: workflow must remain read-only`);

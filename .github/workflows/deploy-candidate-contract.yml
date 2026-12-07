@@ -3,30 +3,6 @@ name: Deploy Candidate Contract
 on:
   pull_request:
     branches: [main]
-    paths:
-      - "src/**"
-      - "data/**"
-      - "migration/**"
-      - "css/**"
-      - "js/**"
-      - "images/**"
-      - "fonts/**"
-      - "public/**"
-      - "icons/**"
-      - "tsconfig.json"
-      - "audio/**"
-      - "*.html"
-      - "*.xml"
-      - "*.txt"
-      - "CNAME"
-      - "manifest.json"
-      - "sw.js"
-      - "package.json"
-      - "package-lock.json"
-      - "astro.config.mjs"
-      - "scripts/**"
-      - ".github/workflows/deploy.yml"
-      - ".github/workflows/deploy-candidate-contract.yml"
   workflow_dispatch:
 
 concurrency:
@@ -40,7 +16,60 @@ env:
   RELEASE_NPM_VERSION: '10.9.9'
 
 jobs:
+  candidate-scope:
+    name: Classify candidate applicability
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    outputs:
+      mode: ${{ steps.scope.outputs.mode }}
+    steps:
+      - name: Checkout exact head for scope
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: ${{ github.event.pull_request.head.sha || github.sha }}
+          fetch-depth: 0
+          persist-credentials: false
+
+      - name: Classify candidate diff
+        id: scope
+        shell: bash
+        env:
+          EVENT_NAME: ${{ github.event_name }}
+          EXPECTED_SHA: ${{ github.event.pull_request.head.sha || github.sha }}
+          PR_BASE_SHA: ${{ github.event.pull_request.base.sha }}
+        run: |
+          set -euo pipefail
+          [[ "$EXPECTED_SHA" =~ ^[a-f0-9]{40}$ ]]
+          test "$(git rev-parse HEAD)" = "$EXPECTED_SHA"
+          mode=full
+          reason=manual-or-uncertain
+          if [[ "$EVENT_NAME" == pull_request && "$PR_BASE_SHA" =~ ^[a-f0-9]{40}$ ]] &&
+             git merge-base --is-ancestor "$PR_BASE_SHA" "$EXPECTED_SHA"; then
+            changes="$(mktemp)"
+            trap 'rm -f "$changes"' EXIT
+            if git diff --raw --no-abbrev -z --no-renames --no-relative --no-ext-diff --no-textconv --ignore-submodules=none "$PR_BASE_SHA" "$EXPECTED_SHA" -- > "$changes"; then
+              mode=documentation
+              reason=allowlisted-documentation-or-empty
+              record_re='^:(000000|100644) (000000|100644) [0-9a-f]{40} [0-9a-f]{40} [AMD]$'
+              while IFS= read -r -d '' record; do
+                if ! IFS= read -r -d '' file || ! [[ "$record" =~ $record_re ]]; then
+                  mode=full
+                  reason=non-regular-or-unrecognized-change
+                  break
+                fi
+                case "$file" in
+                  README.md|AGENTS.md|AGENTS-REFERENCE.md|audit/arena-cohort/*.md|docs/AGENT_PUSH_MODEL.md|docs/ARENA-TEAM-MODEL.md|docs/LANE_LOCK_POLICY.md|docs/OWNER-INVARIANTS.md|docs/SANDBOX-ENV-2026-06-21.md|docs/WORK_MODES.md) ;;
+                  *) mode=full; reason=non-documentation-change; break ;;
+                esac
+              done < "$changes"
+            fi
+          fi
+          printf 'mode=%s\nreason=%s\n' "$mode" "$reason" >> "$GITHUB_OUTPUT"
+          printf 'Candidate scope: %s (%s)\n' "$mode" "$reason" >> "$GITHUB_STEP_SUMMARY"
+
   production-like-candidate:
+    needs: candidate-scope
+    if: ${{ needs.candidate-scope.outputs.mode == 'full' }}
     name: Build and audit production-like candidate
     # Match the canonical Pages release runner; ubuntu-latest/resolute previously
     # exhausted the full 55-minute gate while installing WebKit/Firefox.
@@ -268,3 +297,24 @@ jobs:
             reports/editorial-metadata-freeze.log
           if-no-files-found: error
           retention-days: 14
+
+  candidate-merge-gate:
+    name: Candidate Merge Gate
+    if: ${{ always() }}
+    needs: [candidate-scope, production-like-candidate]
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - name: Require proven candidate outcome
+        shell: bash
+        env:
+          SCOPE_RESULT: ${{ needs.candidate-scope.result }}
+          SCOPE_MODE: ${{ needs.candidate-scope.outputs.mode }}
+          BUILD_RESULT: ${{ needs.production-like-candidate.result }}
+        run: |
+          set -euo pipefail
+          case "$SCOPE_RESULT:$SCOPE_MODE:$BUILD_RESULT" in
+            success:full:success) echo 'Candidate Merge Gate: full candidate PASS' ;;
+            success:documentation:skipped) echo 'Candidate Merge Gate: proven documentation-only or empty diff' ;;
+            *) echo "::error::Candidate Merge Gate rejected scope=$SCOPE_RESULT mode=$SCOPE_MODE build=$BUILD_RESULT"; exit 1 ;;
+          esac
