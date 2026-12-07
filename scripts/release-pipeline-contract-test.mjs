@@ -54,7 +54,7 @@ function candidateShell(yaml, id, name) {
     .map(line => line.replace(/^          /, '')).join('\n') + '\n';
 }
 
-export function validate({ workflow, candidateWorkflow, genealogyScope, diagnostics, toolchain, library, writer, verifier, live, tts, ttsWorkflow, indexNow }) {
+export function validate({ workflow, candidateWorkflow, genealogyScope, diagnostics, toolchain, library, writer, verifier, live, tts, ttsWorkflow, ttsPolishWorkflow, indexNow }) {
   const p = [];
   const j = jobs(workflow);
   const has = (label, src, token) => { if (!src.includes(token)) p.push(label); };
@@ -282,6 +282,45 @@ export function validate({ workflow, candidateWorkflow, genealogyScope, diagnost
   has('TTS browser evidence retains multitab JSON', step(ttsBrowser, 'Upload interaction evidence'), 'reports/tts-reader-multitab-lock.json');
   if (step(ttsSource, 'Upload source contract diagnostics').includes('reports/tts-recovery-ownership.log')) p.push('TTS recovery evidence assigned to wrong job');
 
+
+  // Both former trigger sets belong to the single deterministic build owner.
+  for (const file of ["data/release-toolchain.json","js/site.js","js/site-utils.js","src/components/nagornaya/**","src/pages/nagornaya/**","nagornaya/**","src/components/ui/floating-cluster/PlayEmber.astro","src/runtime/reader-tts.css","src/runtime/reader-tts-click-guard.js","src/runtime/reader-tts-lifecycle.js",".github/workflows/deploy-candidate-contract.yml","scripts/genealogy-release-scope.sh","scripts/build-indexnow-urls.js","js/vosk-tts-engine.js","js/vosk-tts-worker.js","js/vosk-tts-core.js","js/vosk-stress-lookup.js","js/vosk-custom-terms.json","js/vosk-stress-marker.bin","js/floating-cluster-controller.js","css/tts-download-notice.css","src/components/reader-platform/ReaderActionsRuntime.astro","src/runtime/reader-tts.js","src/runtime/reader-tts-defaults.js","src/runtime/reader-tts-media-session.js","scripts/cache-bust-assets.js","scripts/cache-bust.js","scripts/lib/cache-bust-workflow-policy.js","scripts/check-workflows.js","scripts/dist-publication-audit.js","src/lib/asset-version.js","scripts/release-candidate-lib.mjs","scripts/release-pipeline-contract-test.mjs","scripts/deployment-provenance-contract-test.mjs","scripts/write-deployment-provenance.mjs","scripts/verify-release-candidate.mjs","scripts/live-release-contract.mjs","scripts/tts-live-deployment-contract.mjs","scripts/record-deployment-witness.cjs","scripts/record-deployment-witness-contract-test.cjs","scripts/deployment-witness-ledger-source-contract-test.cjs","scripts/tts-download-consent-contract-test.js","scripts/tts-engine-status-contract-test.js","scripts/tts-stress-dictionary-contract.js","scripts/tts-reader-runtime-browser-test.js","scripts/tts-reader-multitab-lock-browser-test.js","scripts/tts-recovery-ownership-browser-test.js","scripts/tts-route-crawl-browser-test.js","scripts/tts-mobile-notice-geometry-browser-test.js","scripts/workflow-linkage-regression-test.js",".github/workflows/deploy.yml",".github/workflows/indexnow.yml",".github/workflows/deployment-witness-ledger.yml",".github/workflows/tts-download-consent.yml",".github/workflows/tts-reader-polish.yml","src/pages/baptisty-rossii/index.astro","scripts/gill-v16-mobile-play-smoke.js","scripts/tts-ort-worker-path-contract.js","scripts/tts-reader-real-model-browser-test.js"]) {
+    const line = '      - "' + file + '"';
+    has('consolidated TTS PR trigger ' + file, prTrigger, line);
+    has('consolidated TTS push trigger ' + file, pushTrigger, line);
+  }
+  const realModel = candidateJob(ttsPolishWorkflow, 'real-model');
+  has('independent real Vosk contract', realModel, 'node scripts/tts-reader-real-model-browser-test.js');
+  has('independent Vosk report', realModel, 'reports/tts-reader-real-model.json');
+  if (/\n\s+needs:|\n\s+if:.*(?:success\(\)|needs\.)/.test(realModel)) p.push('real Vosk unnecessarily depends on another job');
+  if (count(ttsWorkflow + ttsPolishWorkflow, /npm run strangler:build:production-like/g) !== 1) p.push('TTS production-like build must have exactly one owner');
+  for (const command of [
+    'node scripts/tts-reader-runtime-browser-test.js', 'node scripts/tts-reader-multitab-lock-browser-test.js',
+    'node scripts/tts-recovery-ownership-browser-test.js', 'node scripts/tts-route-crawl-browser-test.js',
+    'node scripts/tts-mobile-notice-geometry-browser-test.js', 'node scripts/tts-ort-worker-path-contract.js',
+    'npm run gill:mobile-play:smoke',
+  ]) {
+    if ((ttsWorkflow + ttsPolishWorkflow).split(command).length !== 2 ||
+        !ttsBrowser.includes(command)) p.push('TTS browser command lost or duplicated: ' + command);
+  }
+  if ((ttsWorkflow + ttsPolishWorkflow).split('node scripts/tts-stress-dictionary-contract.js').length !== 2 ||
+      !ttsSource.includes('node scripts/tts-stress-dictionary-contract.js')) p.push('TTS stress dictionary must retain one owner');
+  has('TTS retained legacy interception guard', ttsBrowser, 'Obsolete Vosk interception layer is still referenced');
+  has('TTS retained document client ownership guard', ttsBrowser, 'Heavyweight Vosk ownership leaked');
+  has('TTS retained strict route result assertion', ttsBrowser, 'assert.equal(failures.length, 0');
+  has('TTS install step identity', step(ttsBrowser, 'Install dependencies'), 'id: install');
+  has('TTS build step identity', step(ttsBrowser, 'Build production-like routes'), 'id: build');
+  for (const name of ['Check syntax and architecture', 'Run deterministic reader runtime', 'Run multitab lock fixture', 'Run recovery ownership fixture', 'Build production-like routes']) {
+    has('TTS independent install-bound step ' + name, step(ttsBrowser, name), "if: ${{ !cancelled() && steps.install.outcome == 'success' }}");
+  }
+  for (const name of ['Run canonical Gill mobile PlayEmber smoke', 'Crawl every production-like TTS route', 'Run mobile notice viewport geometry']) {
+    has('TTS independent build-bound step ' + name, step(ttsBrowser, name), "if: ${{ !cancelled() && steps.build.outcome == 'success' }}");
+  }
+  for (const report of ['reports/tts-ort-worker-path.log', 'reports/gill-mobile-play-smoke.log', 'reports/gill-v16-mobile-play-smoke-2026-06-28/**']) {
+    has('TTS consolidated evidence ' + report, step(ttsBrowser, 'Upload interaction evidence'), report);
+  }
+  if (/continue-on-error:\s*true/.test(ttsWorkflow + ttsPolishWorkflow)) p.push('TTS must not waive failed tests');
+
   const ambiguous = [library, writer, verifier, live, tts].join('\n');
   for (const legacy of [/\bcommitSha\b/, /DEPLOYED_SHA/, /EXPECTED_COMMIT_SHA/]) if (legacy.test(ambiguous)) p.push(`legacy single-SHA alias remains: ${legacy}`);
   return p;
@@ -299,6 +338,7 @@ const sources = {
   live: read('scripts/live-release-contract.mjs'),
   tts: read('scripts/tts-live-deployment-contract.mjs'),
   ttsWorkflow: read('.github/workflows/tts-download-consent.yml'),
+  ttsPolishWorkflow: read('.github/workflows/tts-reader-polish.yml'),
   indexNow: read('scripts/build-indexnow-urls.js'),
 };
 assert.deepEqual(validate(sources), []);
@@ -578,6 +618,19 @@ if (process.platform !== 'win32') {
 }
 
 const mutations = [
+  ...[
+    ['TTS duplicate build', 'npm run strangler:build:production-like', 'npm run strangler:build:production-like\n          npm run strangler:build:production-like'],
+    ['TTS lost ORT contract', 'node scripts/tts-ort-worker-path-contract.js 2>&1 | tee', 'echo omitted | tee'],
+    ['TTS lost Gill smoke', 'npm run gill:mobile-play:smoke', 'echo omitted'],
+    ['TTS lost geometry', 'node scripts/tts-mobile-notice-geometry-browser-test.js 2>&1 | tee', 'echo omitted | tee'],
+    ['TTS fixture failures suppress later fixtures', "if: ${{ !cancelled() && steps.install.outcome == 'success' }}", 'if: ${{ success() }}'],
+    ['TTS crawl failure suppresses geometry', "if: ${{ !cancelled() && steps.build.outcome == 'success' }}", 'if: ${{ success() }}'],
+    ['TTS route failures waived', 'assert.equal(failures.length, 0', 'assert.equal(0, 0'],
+    ['TTS missing Gill evidence', '            reports/gill-mobile-play-smoke.log\n', ''],
+    ['TTS omits former Polish-only trigger', '      - "scripts/tts-ort-worker-path-contract.js"\n', ''],
+    ['TTS duplicate dictionary', 'node scripts/tts-stress-dictionary-contract.js 2>&1 | tee', 'node scripts/tts-stress-dictionary-contract.js && node scripts/tts-stress-dictionary-contract.js 2>&1 | tee'],
+  ].map(([label, from, to]) => [label, { ...sources, ttsWorkflow: sources.ttsWorkflow.replace(from, to) }]),
+  ['TTS lost independent real model', { ...sources, ttsPolishWorkflow: sources.ttsPolishWorkflow.replace('node scripts/tts-reader-real-model-browser-test.js', 'echo omitted') }],
   ...["js/site.js","js/site-utils.js","src/components/nagornaya/**","src/pages/nagornaya/**","nagornaya/**","src/components/ui/floating-cluster/PlayEmber.astro","src/runtime/reader-tts.css","src/runtime/reader-tts-click-guard.js","src/runtime/reader-tts-lifecycle.js",".github/workflows/deploy-candidate-contract.yml","scripts/genealogy-release-scope.sh","scripts/build-indexnow-urls.js"].flatMap(file => {
     const token = '      - "' + file + '"\n';
     const first = sources.ttsWorkflow.indexOf(token);
