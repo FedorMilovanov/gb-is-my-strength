@@ -265,10 +265,16 @@ assert(adamSeth.evidence.refsStatus === 'relation-level-review-pending' &&
 assert(adamSeth.textualAssertions.length >= 1,
   'Adam->Seth should retain Gospel textual adjacency context without treating adjacency as proof');
 
+// Derive the receipt from what the adapter actually produced. This used to be the
+// literal 171 while the assertion above required 170, so the machine-readable
+// summary contradicted the check that had just passed in the same run.
+const materializedParentRelations = adapted.reduce(
+  (n, p) => n + Number(Boolean(p.father)) + Number(Boolean(p.mother)), 0);
+
 console.log(JSON.stringify({
   status: 'genealogy-publishable-runtime-parity-ok',
   persons: adapted.length,
-  materializedParentRelations: 171,
+  materializedParentRelations,
   reviewedChildrenIndexParentRelations: acceptedMothers.size,
   evidenceOnlyParentRelations: 0,
   reciprocalSpouseRelations: authorityCounts['curated-v1-reciprocal-spouse'],
