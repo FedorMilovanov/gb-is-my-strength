@@ -610,6 +610,47 @@ Whether `gospod-bog.ru` is actually serving `61682697` right now. I cannot reach
 
 ---
 
+## D14. Post-merge closure: the deploy question from §D13 is answered
+
+§D13 ended with one thing I could not verify: whether the production domain actually serves the merged candidate. It now can be closed, and the retry defect I diagnosed there is confirmed as a retry defect by a clean comparison.
+
+### The deploy after mine
+
+`main` advanced to `f56ac63` (PR #2477, another lane). Its `Deploy to GitHub Pages` run `47731723006` is **attempt 1 — no re-run** — and it is **entirely green**:
+
+| Step | Result |
+|---|---|
+| `Build and validate immutable release candidate` | success |
+| `Promote exact readiness candidate` | success |
+| 7. `Deploy exact candidate to GitHub Pages` | success |
+| 8. `Verify generic live release contract` | **success** |
+
+That is the prediction §D13 made, tested from the other side: the live check passes on a normal attempt-1 deploy and failed only on my re-run. It also answers the open question — the live release contract fetches the production domain, and it passed, so publication and the live check both work on the current lineage. My earlier inability to reach `gospod-bog.ru` from this sandbox was a sandbox egress limitation, not a broken site; I record that correction rather than leave the pessimistic reading in place.
+
+**The `61682697` merge is not producing a broken deploy.** The candidate built from it published successfully in attempt 2 (step 7 success); only the attempt-number assertion failed, and the next clean push superseded it with a fully green deploy.
+
+### Verified on the current `main`, not assumed
+
+| Check | Result |
+|---|---|
+| `scripts/genealogy-v2-relation-type-contract.mjs` present in `main` | yes — G03 landed |
+| `scripts/genealogy-build/lib/relation-type.mjs` present in `main` | yes — relocation landed |
+| relations in `main` | 181, authorities `158 / 12 / 10 / 1` |
+| all three lanes merged | #2447 `d3acab24`, #2450 `ccf88e2a`, #2456 `61682697` |
+
+### A note on this session's git state, recorded because it is surprising
+
+On reconnecting, the sandbox checkout was `132dcbb` — my session's original base — with **163 uncommitted modifications**, and the repository was **shallow**, with `.git/shallow` listing both `132dcbbe` and `f56ac63`. The intermediate history object graph was gone; `be391fad` was not a valid object locally even though it was on the remote.
+
+Two things I checked before doing anything, because the obvious move would have been destructive:
+
+1. **Was my work lost?** No. `git fetch origin arena/c06570c0-gb-is-my-strength` restored it, and the tree at `be391fa` contains §D12 and §D13. Confirmed independently by a fresh `--depth 1` clone of the remote branch, which shows both sections in place.
+2. **Were those 163 modifications mine?** No. They are another lane's work — `data/atlas/places` and `data/atlas/persons` with added `sameAs.wikidata` fields, i.e. the Atlas/A02 line, plus 13 `scripts/` files. Nothing there is a genealogy file I touched.
+
+So I did **not** `git add -A`, did not stash, did not reset, and did not commit into that dirty tree. My only writes this turn go through the remote branch, which is mine. The dirty Atlas working tree belongs to whoever is working that lane in this sandbox and must not be swept up by me.
+
+---
+
 ## E. Remaining work
 
 **State at final head `21c0b63` (5 files, Draft PR #2456):** contract implemented, wired into CI, and observed running.
