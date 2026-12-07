@@ -752,6 +752,16 @@ $ node scripts/atlas-inventory.js --check
 
 ---
 
+### F31. Новый HEAD #2466 и актуальный main
+
+**FACT.** Локальный checkout снова был возвращён средой к базе; все наши tracked/untracked файлы сверены по blob с удалённым HEAD `5991e90fe8908108e4af2042d2f58fb14beef5d7` и локальный HEAD восстановлен без изменения рабочего дерева. Актуальный main — `bce90037dea14fe9352e9f4016b8ad3cfe5d833b` (включает #2480 и deploy witness). #2466 обновлён до `460557bbd2f6eff36ed3205b737a40e8a0a9ddec`: exact check-runs — 23 success, 1 skipped, 0 failure. #2486 на том же SHA теперь 7 success/1 skipped. #2459 `7a7792e1e` — 45 success, 1 failure (TTS crawl), 1 cancelled, 3 skipped. #2462 `a530abc8` — только 5 check-runs (4 success/1 skipped). #2488 синхронизирован с `bce90037` и clean.
+
+На изолированном архиве #2466 `460557bbd` при Node 22.23.4/npm 10.9.9: `atlas-inventory.js --check` — PASS по 11 картам; его `atlas-inventory-contract-test.js` — 8/8 PASS. Независимые witnesses из F27 на этом HEAD: удаление `nachalo:eden.arch` (267 символов) даёт exit 1 (`content_chars 2300→2033`, `places_with_arch 8→7`), bare-запуск не меняет эталон (`fc1bd0fb…`), `--check --write` отклоняется, удаление строки `avraam.scientific_variants.ur` даёт `scientific_variants_rows 46→45`. Эталон #2466 не менялся относительно его предыдущего HEAD (`fc1bd0fb…`), но отличается от актуального main (`bb8af769…`); решение по эталону остаётся за владельцем.
+
+`git merge-tree --write-tree`: наша ветка с актуальным main — чисто (`7f7eeff3162874a09733cbc8a9ffb0219c1f888e`); с #2466 новым HEAD — по-прежнему конфликт `scripts/atlas-inventory.js`, потому что наша ветка на старой базе и не содержит их интеграцию; #2466-main — чисто. На архиве нашей ветки + актуальный main: placement 127/0, invariant 113/14, G7 123/144/11; inventory и labels freshness — exit 1 по прежним причинам; labels дерева равен main (`f1278207…`), Sodom `(658,866)` против выноски `(653,874)`. Реальные файлы не менялись.
+
+---
+
 ### 7а. Пробел в охвате, который я обнаружил по ходу
 
 `atlas-gate.js`, `atlas-label-audit.js`, `atlas-data-check.js` и `atlas-inventory.js` **не вызываются ни из одного workflow**. Все четыре — ручные инструменты. Практическое следствие: у Atlas нет автоматического гейта качества данных в CI; `maps:validate` (в `validate:static-publication`) вызывает только `validate-map-routes.js` + `check-map-publication-status.js`, где проверяется публикация и структура маршрута, но не коллизии подписей, не геометрия маркеров и не инвентарь. Поэтому дефект D1 мог жить незамеченным: он никогда не запускался там, где кто-то смотрит на результат.
