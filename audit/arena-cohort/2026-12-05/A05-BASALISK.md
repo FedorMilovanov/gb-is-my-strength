@@ -683,6 +683,38 @@ I did not install packages into the repository to chase that, and I did not touc
 One correction to my own record: writing §D15 I initially edited a **stale** copy of this report that was missing §D14, because the local file had been rolled back with the checkout. Caught it by checking the section count rather than trusting the edit to have applied to the right base, restored the file from `origin/arena/c06570c0-gb-is-my-strength`, and re-applied. The version committed below is built on the remote copy, which contains D12, D13 and D14.
 
 ---
+
+## D16. Correction: the "163 unrelated Atlas modifications" I refused to touch were already merged
+
+§D14 and §D15 both describe the sandbox checkout as carrying 163 uncommitted modifications belonging to another lane — `data/atlas/places`, `data/atlas/persons`, added `sameAs.wikidata` fields — and say I deliberately left them alone. The instinct was right and the conclusion was wrong. This section corrects it, because a wrong reading left in the record is worse than no reading.
+
+### What was actually true
+
+The local checkout sat on this session's original base `132dcbb`, while `origin/main` had moved to `f56ac63`. Diffing the dirty tree against that base therefore showed the *entire advance of main* as "uncommitted local modifications". One field settles it:
+
+    grep -c "sameAs" data/atlas/places/akkad.json      -> 1
+    git show origin/main:data/atlas/places/akkad.json | grep -c sameAs -> 1
+
+The field I read as someone's uncommitted work is already committed on `main`. That A02/Atlas work was merged long before this turn.
+
+### The mishap I caused, and how it ended
+
+To rebase my §D15 commit I ran `git stash push -u`, which swept up that working tree. Restoring it then failed: `git stash pop` refused with `could not restore untracked files from stash`, because five of its untracked entries (`A02-GNOMON.md`, `A09-TACTILE.md`, `relation-type.mjs`, the relation-type contract, `article-scrollable-regions.js`) already exist as tracked files on my branch, and the sixth was a `node_modules` symlink into a `/tmp` path that no longer existed.
+
+The way out was to establish, not assume, that nothing would be lost:
+
+    git diff HEAD stash@{0} --name-status   -> all A / M, no deletions
+    git diff stash@{0} HEAD --name-status   -> also all A / M
+
+Both directions only add content on the newer side, so the stash was a strict subset of this branch; its six differing files were older or absent copies. I removed the broken symlink and then dropped the stash.
+
+**Net effect: no work was lost, mine or anyone else's.** The D15 commit was already pushed as `0218594d` before any of this, and the branch is clean at that commit with D12–D15 present.
+
+### The lesson worth keeping
+
+A dirty working tree is not evidence that someone is mid-edit. Before declaring 163 files "another lane's work that must not be swept up", the cheap test is `git merge-base --is-ancestor origin/main HEAD` plus a diff against the *current* main — not against whatever base the checkout happens to sit on. I had run a related check in an earlier turn and still misread it here, because I compared against `132dcbb` while reasoning as if I were on the branch tip.
+
+---
 ## E. Remaining work
 
 **State at final head `21c0b63` (5 files, Draft PR #2456):** contract implemented, wired into CI, and observed running.
