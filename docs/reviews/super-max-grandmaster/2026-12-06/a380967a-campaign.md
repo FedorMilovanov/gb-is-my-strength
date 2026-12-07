@@ -762,6 +762,16 @@ $ node scripts/atlas-inventory.js --check
 
 ---
 
+### F32. Актуальный main cc747cd2 и обновлённые PR
+
+**FACT.** Локальный checkout снова был возвращён средой к базе; все наши файлы сверены по blob с удалённым HEAD `1f54620b7216e9b3c00d1186238d5594a7f9009d` и восстановлены без изменения рабочего дерева. Актуальный main — `cc747cd28f0ae5bac9b2e8955fbf2be9820f76c5` (research-only #2409 поверх `56fb3ea2`); atlas-данные main не менялись относительно `bce90037` в части labels/inventory.
+
+#2486 обновлён до `4c70c20b54fb5e8264a28e687ff8d121c12a8732` merge'ем main; его `atlas-gate.js`, `atlas-enrich-places.js` и контракты имеют те же blob, что и на `28ca64b8`. Exact check-runs — 7 success/1 skipped. Наша ветка с #2486 по-прежнему конфликтует в `scripts/atlas-gate.js` (дерево `7e062768d3db52c72515c99ada867dc7d53f3800`); #2486-main чисто. #2459 обновлён до `fe92df64`: 43 success, 3 failure (Reader controls, TTS crawl, production-like candidate), 3 skipped; W331 отделяет Gill navigation timeout от TTS product finding. #2462 `b65ce8da` — 4 success/1 skipped. #2493 `8bc6277c` — 13 success, 3 без conclusion, 3 skipped; #2494 `2fb0642e` — 2 success, 10 без conclusion, 2 skipped. #2466 и #2448 не менялись.
+
+`git merge-tree --write-tree`: наша ветка с актуальным main — чисто (`3bcd91a5b0101656c3ec85c962f248be0e9d87a4`); с #2459 новым HEAD — чисто; с #2462 новым HEAD — чисто. На архиве нашей ветки + `cc747cd2` при Node 22.23.4/npm 10.9.9: placement 127/0, invariant 113/14, G7 123/144/11; inventory и labels freshness — exit 1 по прежним причинам; labels дерева равен main (`f1278207…`), Sodom `(658,866)` против выноски `(653,874)`. Реальные файлы не менялись.
+
+---
+
 ### 7а. Пробел в охвате, который я обнаружил по ходу
 
 `atlas-gate.js`, `atlas-label-audit.js`, `atlas-data-check.js` и `atlas-inventory.js` **не вызываются ни из одного workflow**. Все четыре — ручные инструменты. Практическое следствие: у Atlas нет автоматического гейта качества данных в CI; `maps:validate` (в `validate:static-publication`) вызывает только `validate-map-routes.js` + `check-map-publication-status.js`, где проверяется публикация и структура маршрута, но не коллизии подписей, не геометрия маркеров и не инвентарь. Поэтому дефект D1 мог жить незамеченным: он никогда не запускался там, где кто-то смотрит на результат.
