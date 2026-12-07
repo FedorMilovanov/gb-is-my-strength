@@ -13,6 +13,7 @@ import { readFile, writeFile } from 'node:fs/promises';
 import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { dirname } from 'node:path';
+import { isDeepStrictEqual } from 'node:util';
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..');
 const REPORTS = join(ROOT, 'reports', 'bible-app-browser');
@@ -75,6 +76,94 @@ function verifyDiagnosticAdjudication() {
   console.log('Bible App diagnostic adjudication: ' + fixtures.length + '/' + fixtures.length + ' controls PASS');
 }
 verifyDiagnosticAdjudication();
+
+// The adjudicator is an independent witness of the required scenario matrix.
+const requiredViewports = [
+  { id: 'mobile-320', width: 320, height: 760, mobile: true },
+  { id: 'mobile-390', width: 390, height: 844, mobile: true },
+  { id: 'desktop-1440', width: 1440, height: 900, mobile: false },
+];
+const requiredRoutes = ['/', '/app/', '/hard-texts/duhi-v-temnice-noi-kreshchenie-pobeda/', '/hard-texts/blagovestie-mertvym-1-petra-4-5-6/'];
+const genericContracts = ['document:status', 'runtime:pageerror', 'runtime:console-error', 'assets:same-origin', 'layout:no-horizontal-overflow', 'document:title', 'document:h1'];
+const launchContracts = (name) => ['visible', 'href', 'target-blank', 'noopener', 'noreferrer', 'touch-target', 'inside-viewport', 'focusable', 'visible-focus', 'popup', 'popup-url'].map((suffix) => `${name}:${suffix}`);
+const internalContracts = (name) => [`${name}:visible`, `${name}:route`];
+const rowKey = ({ viewport, route, contract }) => JSON.stringify([viewport, route, contract]);
+const requiredRows = requiredViewports.flatMap((vp) => requiredRoutes.flatMap((route, index) => {
+  const specific = index === 0 ? [
+    ...(vp.mobile ? ['home:mobile-menu-trigger', 'home:mobile-menu-open'] : []),
+    'home:app-entry-visible', 'home:app-entry-target-height', 'home:app-entry-route',
+  ] : index === 1 ? [
+    'app:preview-visible', 'app:preview-three-modes',
+    ...['app:hero-launch', 'app:chapter3-launch', 'app:chapter4-launch'].flatMap(launchContracts),
+    ...['app:brand-home', 'app:chapter3-research', 'app:chapter4-research'].flatMap(internalContracts),
+  ] : [
+    'chapter:cta-count', 'chapter:compact-after-header', 'chapter:full-after-prose', 'chapter:cta-visible',
+    'chapter:first-variant-compact', 'chapter:start-param', 'chapter:study-flow-copy', ...launchContracts('chapter:launch'),
+  ];
+  return [...genericContracts, ...specific].map((contract) => ({ viewport: vp.id, route, contract }));
+}));
+const requiredKeys = new Set(requiredRows.map(rowKey));
+
+function validateRawReport(report, browser) {
+  const reject = (reason) => { throw new Error(`Invalid Bible App ${browser} report: ${reason}`); };
+  if (report?.schemaVersion !== 2 || report.engine !== browser) reject('schema or engine mismatch');
+  if (!isDeepStrictEqual(report.routes, requiredRoutes) || !isDeepStrictEqual(report.viewports, requiredViewports)) reject('route or viewport matrix mismatch');
+  if (!Array.isArray(report.results) || !Array.isArray(report.failures)) reject('missing result or failure rows');
+  const seen = new Set();
+  for (const row of report.results) {
+    if (!row || row.engine !== browser || !requiredViewports.some((vp) => vp.id === row.viewport) ||
+        typeof row.route !== 'string' || typeof row.contract !== 'string' || !row.contract ||
+        typeof row.ok !== 'boolean' || typeof row.detail !== 'string') reject('malformed result row');
+    const key = rowKey(row);
+    if (seen.has(key)) reject(`duplicate result ${key}`);
+    if (row.ok && !requiredKeys.has(key)) reject(`unexpected successful result ${key}`);
+    seen.add(key);
+  }
+  const failures = report.results.filter((row) => !row.ok);
+  if (report.contracts !== report.results.length || report.failed !== failures.length ||
+      report.passed !== report.results.length - failures.length || !isDeepStrictEqual(report.failures, failures)) reject('inconsistent counters or failure rows');
+  for (const key of requiredKeys) if (!seen.has(key)) reject(`missing mandatory result ${key}`);
+}
+
+function verifyReportValidation() {
+  const fixture = () => ({ schemaVersion: 2, engine: 'chromium', routes: requiredRoutes, viewports: requiredViewports,
+    contracts: requiredRows.length, passed: requiredRows.length, failed: 0, failures: [],
+    results: requiredRows.map((row) => ({ ...row, engine: 'chromium', ok: true, detail: '' })) });
+  const recount = (report) => {
+    report.contracts = report.results.length;
+    report.failures = report.results.filter((row) => !row.ok);
+    report.failed = report.failures.length;
+    report.passed = report.contracts - report.failed;
+  };
+  validateRawReport(fixture(), 'chromium');
+  const failure = fixture();
+  failure.results[0].ok = false;
+  recount(failure);
+  validateRawReport(failure, 'chromium');
+  const mutations = [
+    (r) => { r.results = []; recount(r); },
+    (r) => { r.engine = 'webkit'; r.failed = 6; r.results = []; },
+    (r) => { r.results[0].engine = 'webkit'; },
+    (r) => { r.results.pop(); recount(r); },
+    (r) => { r.results[r.results.length - 1] = r.results[0]; },
+    (r) => { r.failed = 6; },
+    (r) => { r.results[0].ok = false; r.passed--; r.failed++; },
+    (r) => { r.results[0].ok = 'true'; },
+    (r) => { r.results[0].contract = 'unexpected'; },
+    (r) => { r.routes = []; },
+    (r) => { r.viewports = []; },
+  ];
+  for (const [index, mutate] of mutations.entries()) {
+    const report = fixture();
+    mutate(report);
+    let rejected = false;
+    try { validateRawReport(report, 'chromium'); } catch { rejected = true; }
+    if (!rejected) throw new Error(`Bible App report validation fixture ${index + 1} accepted invalid evidence`);
+  }
+  console.log(`Bible App report validation: ${mutations.length + 2}/${mutations.length + 2} controls PASS (${requiredKeys.size} required results)`);
+}
+verifyReportValidation();
+validateRawReport(raw, engine);
 
 const ignored = raw.failures.filter((failure) => isEnvironmentNoise(failure));
 const actionable = raw.failures.filter((failure) => !isEnvironmentNoise(failure));
