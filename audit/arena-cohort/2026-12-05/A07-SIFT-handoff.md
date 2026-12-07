@@ -326,3 +326,13 @@ node scripts/scripture-occurrence-index-contract.mjs --dist=dist --enforce-hosts
 - Candidate-route count went 81 → 83; the two new ones are `/nagornaya/istochniki/` and `/nagornaya/nakhodki/`, which have **no** play marker, no `data-fc-root`, no controller — only the string `gbx-tts` inside an inline `<style>`: `.gbx-tts-speed{min-width:28px;min-height:28px}`, added by `6e752b85` (#2475) as `:global(.gbx-tts-speed)`.
 - Mechanism: the crawler's marker regex `\bgbx-tts\b` matches CSS text → page enters the crawl set → `visiblePlayCount === 0` → status `no-visible-play` → the workflow post-assert (`status !== 'pass'`) fails. The class is dead: 0 of 114 pages contain `gbx-tts` in markup.
 - Fix belongs to others: drop the dead `:global` rule (#2475's file) and/or make the crawler scan markup only (strip `<style>`/`<script>` before the marker test). Reported, not patched — lane rule.
+
+## Round 16 — main re-merged (e522af445) and the whole lane re-measured on the merged head
+
+- Merge of `origin/main` `e522af445` (#2480 atlas single-writer): 6 files, atlas only, no conflicts → head `c55e4aab5`, tree clean.
+- Local re-verification at this head (toolchain: Node 24.19.0 from wheels for the build, which needs ≥ 22.23.4; npm 10.9.9 reinstalled into `/tmp/npm10` for the pin contract):
+  - `cache-bust --write` → revisions synchronized, repo unmodified; `strangler:build:production-like` → exit 0, drift 0;
+  - index `--check` → 1389 references / 3550 occurrences / 104 routes; contract 1389 / 3550 / 148 curated texts; `--dist=dist` → dist witnessed **86 routes**;
+  - alias parity 3550/3550 + 15/15; occurrence cards PASS; declared-reference coverage PASS (32 forms / 2 range spellings / 3 controls); index resilience PASS; suggestion 4 / 19 / 7-in-2-forms; handoff 11 cases;
+  - `audit-pro` clean (report deleted); `workflows:check` PASS (304 action pins, Node 22.23.4 / npm 10.9.9 pin contract).
+- TTS crawl defect still present after the merge, re-measured statically: 83 candidate routes and exactly two of them carry no play element at all — `/nagornaya/istochniki/` and `/nagornaya/nakhodki/`, matching §X. `patches/nagornaya-dead-gbx-tts-speed.patch` still applies.
