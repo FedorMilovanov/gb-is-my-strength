@@ -81,8 +81,6 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 50
     env:
-      GB_PDF_RESOLUTION: ${{ runner.temp }}/pdf-release-resolution.json
-      GB_PDF_GENERIC_REPORT: ${{ runner.temp }}/pdf-generic/release-live-deployment-contract.json
       GB_SOURCE_SHA: ${{ github.sha }}
     steps:
       # Trusted current workflow/verifier code, not the possibly rolled-back release tree.

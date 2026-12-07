@@ -2,6 +2,7 @@
 // Consume verified deployment evidence. This module has no publication authority.
 const assert=require('node:assert/strict');
 const fs=require('node:fs');
+const path=require('node:path');
 const {spawnSync}=require('node:child_process');
 const REPO='FedorMilovanov/gb-is-my-strength',HOST='https://gospod-bog.ru';
 const SHA=/^[a-f0-9]{40}$/,DIGEST=/^sha256:[a-f0-9]{64}$/;
@@ -111,6 +112,8 @@ async function getDeployment(q){
   return {run,artifacts,selected:selectDeployment(run,artifacts,q)};
 }
 const readJson=file=>JSON.parse(fs.readFileSync(file,'utf8'));
+const resolutionPath=()=>path.join(process.env.RUNNER_TEMP,'pdf-release-resolution.json');
+const genericReportPath=()=>path.join(process.env.RUNNER_TEMP,'pdf-generic','release-live-deployment-contract.json');
 function eventRequest(){
   const ev=readJson(process.env.GITHUB_EVENT_PATH);
   if(process.env.GITHUB_EVENT_NAME==='workflow_dispatch'){
@@ -124,8 +127,8 @@ function eventRequest(){
 }
 async function loadVerifiedIdentity(){
   const current=await getDeployment(eventRequest());
-  assert.deepEqual(current.selected,readJson(process.env.GB_PDF_RESOLUTION),'generic evidence changed after resolution');
-  return validateGeneric(readJson(process.env.GB_PDF_GENERIC_REPORT),current.selected,current.artifacts,current.run);
+  assert.deepEqual(current.selected,readJson(resolutionPath()),'generic evidence changed after resolution');
+  return validateGeneric(readJson(genericReportPath()),current.selected,current.artifacts,current.run);
 }
 async function readLiveIdentity(expected){
   async function get(relative){
@@ -192,7 +195,7 @@ async function cli(){
     case '--self-test':selfTest();break;
     case '--resolve':{
       const {selected:s}=await getDeployment(eventRequest());
-      fs.writeFileSync(process.env.GB_PDF_RESOLUTION,JSON.stringify(s)+'\n');
+      fs.writeFileSync(resolutionPath(),JSON.stringify(s)+'\n');
       fs.appendFileSync(process.env.GITHUB_OUTPUT,'deploy_run_id='+s.runId+'\ndeploy_run_attempt='+s.runAttempt+'\ngeneric_artifact_id='+s.genericArtifact.id+'\n');break;
     }
     case '--prepare':{
