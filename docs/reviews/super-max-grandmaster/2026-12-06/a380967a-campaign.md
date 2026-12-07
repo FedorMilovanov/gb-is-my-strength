@@ -732,6 +732,14 @@ $ node scripts/atlas-inventory.js --check
 
 ---
 
+### F29. Повторная проверка после публикации F28
+
+**FACT.** Повторный `git merge-tree --write-tree` нашей ветки `68157e33ba11a70a77eee090fb2aeb74c2fee436` с тем же актуальным main `e522af445ec4b6ca684ed920853a364c346ada03` дал дерево `680e725d95b022582ec14c7d2fe49def1f739331` без текстовых конфликтов. Разница с предыдущим синтетическим деревом — только новый раздел F28 и временные артефакты тестов; каталоги `data`, `scripts` и `karty` идентичны.
+
+На новом архиве при Node 22.23.4/npm 10.9.9 получены те же результаты: placement consistency 127/0 HARD/0 SOFT, invariant 113 single/14 multi PASS, G7 123 места/144 вхождения/11 карт; `atlas-gate.js avraam` exit 1 только из-за G6 (`verified_waypoints 5→3`, `content_chars 61554→61454`, `nachalo` без эталона). Labels freshness — exit 1; её контракт — PASS. Артефакт дерева равен main (`f127820742f6be2b3f0e75880521730974d89e53bcbb5db10f3308111cf9e417`), генератор на объединённых входах даёт SHA `1c892c4622e2c5fc5d559c3c406c4ab2f11d70db218c51725428aa8bf7eeef38`, 51 подпись вместо 50, добавляет `lydda` и меняет якоря `carmel`, `mount-beatitudes`, `lahairoi`, `tabor`, `sodom`, `zoar`. У Sodom источник `(658,866)`, артефакт — `(653,874)`. Реальные файлы не менялись.
+
+---
+
 ### 7а. Пробел в охвате, который я обнаружил по ходу
 
 `atlas-gate.js`, `atlas-label-audit.js`, `atlas-data-check.js` и `atlas-inventory.js` **не вызываются ни из одного workflow**. Все четыре — ручные инструменты. Практическое следствие: у Atlas нет автоматического гейта качества данных в CI; `maps:validate` (в `validate:static-publication`) вызывает только `validate-map-routes.js` + `check-map-publication-status.js`, где проверяется публикация и структура маршрута, но не коллизии подписей, не геометрия маркеров и не инвентарь. Поэтому дефект D1 мог жить незамеченным: он никогда не запускался там, где кто-то смотрит на результат.
