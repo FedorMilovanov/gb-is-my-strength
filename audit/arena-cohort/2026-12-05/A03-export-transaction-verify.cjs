@@ -9,7 +9,9 @@
 //   5. SIGKILL between backups and promotion: the next run recovers the old trio
 //      from `.bak-<pid>`, drops the killed run's staging and publishes normally;
 //   6. SIGKILL after the trio was renamed into place but before the backups were
-//      dropped: the next run prunes the dead `.bak-<pid>` copies, keeps the trio.
+//      dropped: the next run prunes the dead `.bak-<pid>` copies, keeps the trio;
+//   7. SIGKILL in the middle of the promotions: the journal makes the next run roll
+//      the whole trio back to the previous generation, never a mixed one.
 // Failure injection edits only the disposable copy, never the shipped patch.
 //
 // Usage:
@@ -44,7 +46,8 @@ const trioHashes = dir => Object.fromEntries(FILES.map(name => {
 }));
 // Backups are named `<artifact>.bak-<pid>`, so a `^\.bak-` test would silently miss
 // every one of them; count both staging directories and per-artifact backups.
-const leftovers = dir => fs.readdirSync(dir).filter(name => /^\.stage-/.test(name) || /\.bak-\d+$/.test(name));
+const leftovers = dir => fs.readdirSync(dir)
+  .filter(name => /^\.stage-/.test(name) || /\.bak-\d+$/.test(name) || /^\.promote-.+\.json$/.test(name));
 
 const exec = (cwd, base) => new Promise((resolve, reject) => {
   const child = spawn(process.execPath, ['scripts/atlas-export-sheet.js', 'ishod'], {
@@ -176,8 +179,8 @@ async function main() {
     const before = trioHashes(dirOut);
     inject(
       dir,
-      '      const backup = fs.existsSync(target) ? `${target}${marker}` : null;\n      if (backup) fs.renameSync(target, backup);',
-      '      const backup = fs.existsSync(target) ? `${target}${marker}` : null;\n      if (backup) fs.renameSync(target, backup);\n      if (name.endsWith(\'.svg\')) process.kill(process.pid, \'SIGKILL\');'
+      '      if (backup) fs.renameSync(target, path.join(OUTDIR, backup));',
+      '      if (backup) fs.renameSync(target, path.join(OUTDIR, backup));\n      if (backup.endsWith(\'.svg.bak-\' + process.pid)) process.kill(process.pid, \'SIGKILL\');'
     );
     const crash = await exec(dir, base);
     const crashState = {
@@ -251,6 +254,72 @@ async function main() {
         crashState.backupsLeft.length === 3 && crashState.stagedLeft.length > 0 &&
         recovery.code === 0 && !recovery.signal && pruned &&
         FILES.every(name => after[name]) && leftovers(dirOut).length === 0
+    });
+  }
+
+  // 7. Hard interruption (SIGKILL) in the middle of the promotions, after the first
+  // staged file became public. Without a journal the recovery would keep the new SVG and
+  // restore the old PNGs — a mixed generation. The journal must make the next run roll the
+  // whole trio back to the previous generation.
+  {
+    const dir = freshCopy('crash-mid-promotion');
+    servedRoot = dir;
+    const dirOut = path.join(dir, 'images/atlas-export');
+    const seed = await exec(dir, base);
+    if (seed.code !== 0) throw new Error(`seed export failed for crash-mid-promotion: ${seed.stderr}`);
+    const before = trioHashes(dirOut);
+    inject(
+      dir,
+      '    for (const name of ARTIFACT_NAMES(slug)) {\n      fs.renameSync(path.join(stageDir, name), path.join(OUTDIR, name));',
+      '    for (const name of ARTIFACT_NAMES(slug)) {\n      fs.renameSync(path.join(stageDir, name), path.join(OUTDIR, name));\n'
+        + '      process.kill(process.pid, \'SIGKILL\');'
+    );
+    const crash = await exec(dir, base);
+    const crashState = {
+      signal: crash.signal,
+      svgPresent: fs.existsSync(path.join(dirOut, 'ishod.svg')),
+      previewMissing: !fs.existsSync(path.join(dirOut, 'ishod-preview.png')),
+      hiresMissing: !fs.existsSync(path.join(dirOut, 'ishod-hires.png')),
+      backupsLeft: fs.readdirSync(dirOut).filter(name => /\.bak-\d+$/.test(name)).sort(),
+      journalLeft: fs.readdirSync(dirOut).filter(name => /^\.promote-.+\.json$/.test(name)),
+      stagedLeft: fs.readdirSync(dirOut).filter(name => name.startsWith('.stage-ishod-'))
+    };
+    // Rollback is only observable if the run stops right after recovery, so the next
+    // attempt throws before it stages anything new.
+    fs.copyFileSync(path.join(SOURCE, 'scripts/atlas-export-sheet.js'), path.join(dir, 'scripts/atlas-export-sheet.js'));
+    inject(
+      dir,
+      '      stage = fs.mkdtempSync(path.join(OUTDIR, `.stage-${slug}-`));',
+      '      throw new Error(\'stop right after recovery\');\n      stage = fs.mkdtempSync(path.join(OUTDIR, `.stage-${slug}-`));'
+    );
+    const rollback = await exec(dir, base);
+    const rolledBack = trioHashes(dirOut);
+    const rolledBackState = {
+      exitCode: rollback.code,
+      stderr: rollback.stderr.trim(),
+      restoredPreviousGeneration: FILES.every(name => before[name] && rolledBack[name] === before[name]),
+      leftovers: leftovers(dirOut)
+    };
+    // Third run is the shipped exporter again and must publish a coherent trio.
+    fs.copyFileSync(path.join(SOURCE, 'scripts/atlas-export-sheet.js'), path.join(dir, 'scripts/atlas-export-sheet.js'));
+    const recovery = await exec(dir, base);
+    const after = trioHashes(dirOut);
+    report.scenarios.push({
+      scenario: 'crash-mid-promotion',
+      crashSignal: crashState.signal,
+      crashState,
+      rollback: rolledBackState,
+      recoveryExit: recovery.code,
+      recoveredLogged: /recovered after an interrupted promotion:/.test(rollback.stderr),
+      trioPublished: FILES.every(name => after[name]),
+      leftovers: leftovers(dirOut),
+      pass: crashState.signal === 'SIGKILL' && crashState.svgPresent && crashState.previewMissing &&
+        crashState.hiresMissing && crashState.backupsLeft.length === 3 &&
+        crashState.journalLeft.length === 1 && crashState.stagedLeft.length > 0 &&
+        rolledBackState.restoredPreviousGeneration && rolledBackState.leftovers.length === 0 &&
+        /recovered after an interrupted promotion:/.test(rollback.stderr) &&
+        recovery.code === 0 && !recovery.signal && FILES.every(name => after[name]) &&
+        leftovers(dirOut).length === 0
     });
   }
 

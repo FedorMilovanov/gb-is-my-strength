@@ -60,15 +60,24 @@ function assertStagedArtifacts(stageDir, slug) {
   }
 }
 
+// The promotion is journalled so that a process killed in the middle of it cannot leave a
+// mixed generation behind: the journal names the previous backups and the stage directory,
+// and the next run either finishes the promotion (all three targets are already in place)
+// or rolls the whole trio back to the previous generation before it stages anything new.
 function promoteArtifacts(slug, stageDir) {
   const marker = `.bak-${process.pid}`;
+  const journalFile = path.join(OUTDIR, `.promote-${slug}.json`);
+  const targets = ARTIFACT_NAMES(slug).map((name) => {
+    const existed = fs.existsSync(path.join(OUTDIR, name));
+    return { name, existed, backup: existed ? `${name}${marker}` : null };
+  });
+  fs.writeFileSync(journalFile, `${JSON.stringify({ slug, pid: process.pid, stageDir, targets })}\n`);
   const moved = [];
   try {
-    for (const name of ARTIFACT_NAMES(slug)) {
+    for (const { name, backup } of targets) {
       const target = path.join(OUTDIR, name);
-      const backup = fs.existsSync(target) ? `${target}${marker}` : null;
-      if (backup) fs.renameSync(target, backup);
-      moved.push({ target, backup });
+      if (backup) fs.renameSync(target, path.join(OUTDIR, backup));
+      moved.push({ target, backup: backup ? path.join(OUTDIR, backup) : null });
     }
     for (const name of ARTIFACT_NAMES(slug)) {
       fs.renameSync(path.join(stageDir, name), path.join(OUTDIR, name));
@@ -78,9 +87,11 @@ function promoteArtifacts(slug, stageDir) {
       fs.rmSync(target, { force: true });
       if (backup && fs.existsSync(backup)) fs.renameSync(backup, target);
     }
+    fs.rmSync(journalFile, { force: true });
     throw error;
   }
   for (const { backup } of moved) if (backup) fs.rmSync(backup, { force: true });
+  fs.rmSync(journalFile, { force: true });
 }
 
 // A03 visibility witness: bbox∩viewBox is necessary but not sufficient — the cartouche
@@ -196,6 +207,49 @@ function recoverInterruptedPromotions(slug) {
   const restored = [];
   const backupsOf = (name) => fs.readdirSync(OUTDIR)
     .filter((entry) => entry.startsWith(`${name}.bak-`) && /\.bak-\d+$/.test(entry));
+  const journalFile = path.join(OUTDIR, `.promote-${slug}.json`);
+  if (fs.existsSync(journalFile)) {
+    let journal = null;
+    try { journal = JSON.parse(fs.readFileSync(journalFile, 'utf8')); } catch { journal = null; }
+    if (journal && journal.slug === slug && Array.isArray(journal.targets)) {
+      const stageDir = typeof journal.stageDir === 'string' ? journal.stageDir : '';
+      const stagedLeft = stageDir && fs.existsSync(stageDir)
+        ? ARTIFACT_NAMES(slug).filter((name) => fs.existsSync(path.join(stageDir, name)))
+        : [];
+      const allPublic = ARTIFACT_NAMES(slug).every((name) => fs.existsSync(path.join(OUTDIR, name)));
+      if (allPublic && stagedLeft.length === 0) {
+        // Every rename went through; only the dead backups and staging are left behind.
+        for (const t of journal.targets) {
+          if (!t.backup) continue;
+          const backup = path.join(OUTDIR, t.backup);
+          if (fs.existsSync(backup)) {
+            fs.rmSync(backup, { force: true });
+            restored.push(t.backup);
+          }
+        }
+      } else {
+        // Interrupted in the middle of the promotion: put the previous generation back
+        // as a whole, so the public paths never keep a mixture of two generations.
+        for (const t of journal.targets) {
+          const target = path.join(OUTDIR, t.name);
+          const backup = t.backup ? path.join(OUTDIR, t.backup) : null;
+          if (backup && fs.existsSync(backup)) {
+            fs.rmSync(target, { force: true });
+            fs.renameSync(backup, target);
+            restored.push(t.name);
+          } else if (!t.existed) {
+            fs.rmSync(target, { force: true });
+          }
+        }
+      }
+      if (stageDir && fs.existsSync(stageDir)) {
+        fs.rmSync(stageDir, { recursive: true, force: true });
+        restored.push(path.basename(stageDir));
+      }
+      fs.rmSync(journalFile, { force: true });
+      restored.push(path.basename(journalFile));
+    }
+  }
   for (const name of ARTIFACT_NAMES(slug)) {
     const target = path.join(OUTDIR, name);
     if (fs.existsSync(target)) continue;
