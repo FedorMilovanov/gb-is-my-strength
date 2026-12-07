@@ -637,7 +637,9 @@ function recoverInterruptedPromotion(outDir, opts = {}) {
       throw new Error(`ambiguous swapping state in ${txName} (outExists=${outExists}, hasPrev=${hasPrev}, hasStage=${hasStage})`);
     }
 
-    // hadExisting === false (первичное создание outDir)
+    // hadExisting === false (первичное создание outDir):
+    // при (!outExists && !hasPrev && !hasStage) намеренно fail-closed — без предыдущего
+    // каталога нельзя отличить прерванную pre-swap очистку от внешнего удаления outDir.
     if (!outExists && !hasPrev && hasStage) {
       removeTxDirOrdered(txDir, fsImpl);
       actions.push(`discarded interrupted initial-create transaction ${txName}`);
