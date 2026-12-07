@@ -516,6 +516,63 @@ I am not going to pretend those runs validate the rebased head. They validate th
 
 ---
 
+## D12. GENEALOGY MAX — the G02 browser gate, and four times I was wrong
+
+Owner decree turned A05 into GENEALOGY MAX, owner of G01 (#2450), G02 (#2447) and G03 (#2456). The G02 lane had exactly one blocker named in its handoff: *"Deploy Candidate: relationship pointer target на 768×1024"*. Getting it green took six commits and four falsified hypotheses. Recording the wrong ones, because they are the more useful part.
+
+### What was unavailable, and the workaround that unlocked everything
+
+Run logs and artifacts are behind `productionresultssa31.blob.core.windows.net`, which returns `http=000` from here; Playwright browsers cannot be installed (no binary in the image, no `cdn.playwright.dev`, and `@sparticuz/chromium` needs `libnss3` with every apt mirror also at `000`). For five runs the only visible fact was the annotation `Process completed with exit code 1`. The fix was not to guess harder but to change the transport: `bebc3b56` made the contract emit an `::error` annotation carrying the assertion message, and check-run annotations *are* readable over the API. Every real fact below arrived after that commit.
+
+### Hypothesis 1 — the `interactionWidth` band. FACT about the arithmetic, WRONG about the cause.
+
+`BaseEdge` defaults `interactionWidth` to 20 CSS px and renders it inside the zoom transform, so the hittable band is `20 × zoom` screen px against a contract minimum of 43.9: 24.0 px at zoom 1.2, 20.0 at 1.0, 10.0 at 0.5, 5.2 at the 0.26 overview fit. True, and worth fixing, so `4a81d693` compensates it (`Math.max(44, 44 / camera.zoom)`) and adds a static guard with a negative control. But the first annotation after that commit showed the truth:
+
+    bounds { y: 1218.6, height: 105.6 }   viewport [768, 1024]
+    hits: every sampled point -> null
+
+The edge was **below the fold**. `elementFromPoint` returns `null` outside the viewport, which the helper could not tell apart from "obscured". Also ruled out by measurement rather than argument: Dagre routing (all three edges carry valid boundary-anchored points from real data) and a missing `.react-flow__edge-interaction` element (`BaseEdge` always emits it).
+
+### Hypothesis 2 — my own regression. FACT.
+
+Worse than a wrong theory: the guard I added was itself breaking the gate. `4a81d693` called the new assertion at module top level, above `const MIN_TOUCH_TARGET`, so it threw `ReferenceError: Cannot access 'MIN_TOUCH_TARGET' before initialization`. The gate failed in **1 second**, before any browser started — so nothing downstream was being tested at all. Fixed in `2dd3f7ad`, verified by extracting the guard out of the real file and running it against both sources (passes on the fixed `GenealogyTree.tsx`, fails on the pre-fix `origin/main` copy).
+
+The deeper defect this exposed: a module-evaluation throw never reaches `main().catch()`, so static-contract failures were invisible by construction. `bebc3b56` closed that too.
+
+### Hypotheses 3–5 — three races, each disproven by the previous fix's own annotation
+
+| Annotation | What it proved | Fix |
+|---|---|---|
+| `Edge press missed rf__edge-abram->isaac and landed on [{tag:"DIV",testid:"rf__wrapper"}]` | the measured point went stale while the camera settled | self-verifying press loop |
+| `Adam-Seth inspector did not open after verified presses. Open: ["Быстрые действия: тема и поиск"]` | a verified `pointerdown` is not a `click`; React Flow dispatches `onEdgeClick` from a real click on the edge's `<g>`, emitted only when press and release share an element chain | require a real `click`, add `waitForCameraStable` |
+| `click on rf__edge-eve->abel, attempt 8`, for `adam->seth` | waiting for stability *after* measuring re-created the staleness | scroll → settle → measure → re-assert → press |
+
+A synthetic click was rejected deliberately: it would bypass real hit-testing and make the assertion meaningless. At no point was the panel assertion weakened; the last two commits made success *harder* to claim.
+
+### Result
+
+`Build and audit production-like candidate`: **success** at `1fabceb1`. That is the same `Deploy Candidate` job that failed on every previous head of this lane, including the comparative control where the identical browser step passed 43/43 on G01 (no UI changes) and failed on G02.
+
+Honest limits: every result here was reached by CI, never locally — this environment cannot launch a browser. And the fix that finally worked was in the *test harness*, not in product behaviour: the product's real defect was the 20 px pointer band, and the app was otherwise behaving correctly once the gate stopped racing it.
+
+### Merge sequence — executed under GENEALOGY MAX, order forced by evidence
+
+| # | LANE | Final head | Checks at that head | Merge commit |
+|---|---|---|---|---|
+| 1 | #2447 G02 | `b8523390` | 19 success / 0 pending / 0 failure | `d3acab24` |
+| 2 | #2450 G01 | `4b5e1fbb` | 17 success / 0 pending / 0 failure | `ccf88e2a` |
+| 3 | #2456 G03 | in progress | — | — |
+
+No force-push, no new branch, no replacement PR. #2447 went first because `Shared Files Guard` on #2450 was *correct* — two shared files — and #2456's `Prove relation-type fail-closed contract` could not pass until #2450's data correction landed.
+
+**Two `guard` failures that were not code defects.** `Shared Files Guard` computes its diff base from the PR merge ref and fails closed when `main` has moved since that ref was built. I reproduced the exact message locally rather than assume it: `Checked PR merge ref base parent cca8482... does not match live target 5b5b013...`. Re-merging `main` cleared it. No guard was modified to get green.
+
+**A defect of my own in the merge.** The first post-merge run on G01 (`72e3936d`) failed two checks with `All accepted parent links must have layout edges  170 !== 171`: I updated the parent-link total in the runtime contract but forgot the geometry contract, which still pinned #2447's 171. Fixed in `25d94279`.
+
+**G01 conflicts were semantic, not textual** — `cain.mother` (`null` vs `'eve'`) could not be satisfied both ways. I kept #2447's value because a qualified direct-scripture mother is exactly what the fail-closed gate admits, and replaced G01's weaker literal with the positive assertion plus proof that the relation keeps `children-index` authority. The eight mutation witnesses already prove the same relation fails closed once any qualification is stripped. Recorded as supersession, not as a relaxed threshold.
+
+---
+
 ## E. Remaining work
 
 **State at final head `21c0b63` (5 files, Draft PR #2456):** contract implemented, wired into CI, and observed running.
@@ -524,8 +581,9 @@ I am not going to pretend those runs validate the rebased head. They validate th
 
 **Dependencies on other agents.** PR #2450 (`lane/genealogy-marriage-evidence-20261205`, still open/draft at `430e5572`, `mergeable: true`, main still `3f8f9d9d`) rewrites `rahab`, `salmon`, `jochebed`, `amram` and adds `levi → jochebed`. I did not duplicate or modify it; `data/genealogy/**` is untouched on this branch.
 
-**Remaining work, ordered:**
-1. **Owner action, not mine:** merge #2450, then #2456. I do not merge; acceptance is yours.
+**Remaining work, ordered (revised under GENEALOGY MAX, 2026-12-06):**
+0. **Correction to the line below.** Per owner decree and #2472 §9 I now own the merge of my three assigned lanes and do not need new owner approval for the routine step. What still blocks is not permission but fact: `Shared Files Guard` on G01 fails *correctly* until #2447 lands, and `Prove relation-type fail-closed contract` on G03 fails *correctly* until the data changes land. So the order is forced by evidence, not by who owns it: **#2447 → #2450 → #2456**, each verified at exact head after the previous merge. Steps 1–2 below are therefore mine to execute, not yours — but only once the sequencing evidence holds.
+1. Merge #2450, then #2456 — now a GENEALOGY MAX step, not an owner hand-off (see 0).
 2. **After merge:** confirm the wired step flips to green at the resulting head. Predicted green from §D2; unverified against a post-merge SHA that does not exist yet.
 3. **Optional, cosmetic:** the report header still narrates the original three-file delivery in §B while the final PR is five files; §D/§D2/§D3 are the authoritative evidence sections.
 
