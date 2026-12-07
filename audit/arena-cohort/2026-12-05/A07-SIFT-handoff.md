@@ -296,3 +296,12 @@ node scripts/scripture-occurrence-index-contract.mjs --dist=dist --enforce-hosts
 - Result: 32 declared forms (21 distinct) covered, 45 chapter-range records present, exit 0. `npm run workflows:check` PASS (npm 10.9.9 via `/tmp/npm10`, 304 action pins, Node 22.23.4 / npm 10.9.9 pin contract).
 - Wired as a step in `.github/workflows/scripture-occurrence-index-contract.yml` + path filter in both `pull_request` and `push` blocks.
 - Measured (not fixed — owner decision): 126 chapter-inside-range queries across 37 ranges have no exact chapter record and fall back to legacy article search; 12 chapter records are thinner than their containing range (`Матфея 5` — 2 occurrences vs 40 in `matfeya:5–7`).
+
+## Round 14 — Luke-chain patch applied (#2450 merged), main re-merged
+
+- Merged `origin/main` `f56ac63c` (#2450 genealogy, #2477 tactile) → head `8af400c0`; had to `git fetch --deepen=400` first because the shallow clone lost the merge base ("refusing to merge unrelated histories").
+- `data/genealogy/genealogy.json` released (#2450 merged; #2452 touches only `v2/name-etymology.json` + `scripts/genealogy-build/*`), so `patches/genealogy-luke-chain-refs.patch` is now **applied**: 9 Luke-branch persons moved off the coarse `Лк 3:26-30` (`naggesi_lk`, `esli_lk`, `naum_lk`, `amos_lk`, `mattathias2_lk` → 3:25; `joseph_lk2`, `jannai_lk`, `melchi_lk2`, `levi_lk2` → 3:24).
+- Verified three ways: name stem present in the RUSSYN verse (9/9), father-adjacency in the chain, and agreement with the v2 projection's own `firstRef.ru`/`osis` (9/9 — v2 already knew the verse; only v1's coarse `ref` disagreed).
+- Do **not** "fix" `joseph_lk` (father Ионан → 3:30) or the 8 remaining records on `Лк 3:26-30`: their names are inside that range, the citation is coarse but true.
+- Regenerated `data/genealogy/v2/publishable/{persons,meta}.json` (deterministic on a second run); 5 genealogy contracts green; scripture index `--check` still current.
+- Still open in lane: C5 anchors patch (#2445 owns the index), C6, TTS-consent crawl blocker (main-side, reported on #2459/#2475).
