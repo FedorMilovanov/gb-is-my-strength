@@ -319,3 +319,10 @@ node scripts/scripture-occurrence-index-contract.mjs --dist=dist --enforce-hosts
 - Cause, reproduced locally without a browser: `scripts/genealogy-browser-contract.mjs:326` freezes the ambiguous-search order `['joseph_lk','joseph_lk2']`; `searchGenealogyPeople()` sorts by `score → name.ru → ref → id`, so giving `joseph_lk2` its true `Лк 3:24` reorders it to first (`["joseph_lk2","joseph_lk"]`). The expectation encodes the coarse ref the fix removes.
 - Per the lane rule (external blockers are reported, not patched) the data change was **reverted** to `8af400c0` state; `patches/genealogy-luke-chain-refs.patch` stays ready with the regeneration recipe. Diagnosis handed to the genealogy owners.
 - Lesson for the gate set: a contract that freezes a *sort order* derived from data is a data-artifact snapshot; it must assert set-equality + stability instead.
+
+## Round 15 — root cause of the red TTS crawl found statically
+
+- Built `dist` at the last green head `2b902150` (worktree) and at the current head, with Node 24.19.0 from the wheel package (the pipeline requires ≥ 22.23.4; the sandbox ships 22.22.3), then diffed the crawl's own feature set per route.
+- Candidate-route count went 81 → 83; the two new ones are `/nagornaya/istochniki/` and `/nagornaya/nakhodki/`, which have **no** play marker, no `data-fc-root`, no controller — only the string `gbx-tts` inside an inline `<style>`: `.gbx-tts-speed{min-width:28px;min-height:28px}`, added by `6e752b85` (#2475) as `:global(.gbx-tts-speed)`.
+- Mechanism: the crawler's marker regex `\bgbx-tts\b` matches CSS text → page enters the crawl set → `visiblePlayCount === 0` → status `no-visible-play` → the workflow post-assert (`status !== 'pass'`) fails. The class is dead: 0 of 114 pages contain `gbx-tts` in markup.
+- Fix belongs to others: drop the dead `:global` rule (#2475's file) and/or make the crawler scan markup only (strip `<style>`/`<script>` before the marker test). Reported, not patched — lane rule.
