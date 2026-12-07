@@ -651,6 +651,38 @@ So I did **not** `git add -A`, did not stash, did not reset, and did not commit 
 
 ---
 
+## D15. Final acceptance: both genealogy browser gates are green on `main`
+
+Everything in §D12 was argued from CI annotations because no browser could run in this environment, and the fix that finally worked was in the harness. The open question was whether the *product* behaviour actually passes a real browser matrix. This closes it with production evidence rather than inference.
+
+`main` = `f56ac63`. Its `Deploy to GitHub Pages` run `47731723006`, attempt 1, readiness job step list:
+
+| Step | Result |
+|---|---|
+| 12. Genealogy source and data contracts | success |
+| 27. Install Playwright WebKit and Firefox for genealogy release proof | success |
+| **28. Genealogy full browser release gate** | **success** |
+| 29. Preserve genealogy full-matrix evidence | success |
+| **30. Genealogy reduced-motion release gate** | **success** |
+| 31. Upload genealogy release evidence | success |
+
+Three browsers x eight viewports, plus the reduced-motion pass, on the merged tree containing #2447, #2450 and #2456. This is the same gate whose 25-minute failures drove §D12, and it is green on `main`.
+
+### What this settles, and what it does not
+
+**Settles:** the `interactionWidth` product fix and the harness fixes together produce a graph whose relationship edges are pressable across the full matrix — the earlier failures were real reachability/dispatch defects, not a flaky gate retried into green. The `Shared Files Guard` sequencing held: #2447, then #2450, then #2456.
+
+**Does not settle:** nothing about the live site beyond what the live release contract asserts, and no browser *I* observed — every browser result in this report comes from GitHub's runners. That distinction stays explicit rather than blurred.
+
+### Local verification this turn, and a sandbox reset worth recording
+
+`/tmp` was reclaimed between turns: `/tmp/pw`, `/tmp/g01`, `/tmp/g02`, `/tmp/a05fin` and the earlier worktrees were all gone, and the checkout was back at `132dcbb` with the same 163 unrelated Atlas modifications. Re-running the genealogy contracts from a throwaway `git worktree` on `origin/main` gave 6/7 exit 0; the seventh, `genealogy-geometry-contract.mjs`, failed only with `ERR_MODULE_NOT_FOUND: @xyflow/react` — the dependency is simply absent now, not a regression.
+
+I did not install packages into the repository to chase that, and I did not touch the dirty tree: the CI step above runs the same file on the same commit with dependencies present, which is stronger evidence than a local reconstruction.
+
+One correction to my own record: writing §D15 I initially edited a **stale** copy of this report that was missing §D14, because the local file had been rolled back with the checkout. Caught it by checking the section count rather than trusting the edit to have applied to the right base, restored the file from `origin/arena/c06570c0-gb-is-my-strength`, and re-applied. The version committed below is built on the remote copy, which contains D12, D13 and D14.
+
+---
 ## E. Remaining work
 
 **State at final head `21c0b63` (5 files, Draft PR #2456):** contract implemented, wired into CI, and observed running.
