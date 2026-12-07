@@ -614,6 +614,26 @@ function recoverInterruptedPromotion(outDir, opts = {}) {
         cleanLegacyStages();
         return { status: 'recovered', actions };
       }
+      if (outExists && !hasPrev && !hasStage) {
+        // Повторное падение (double-SIGKILL) внутри removeTxDirOrdered после уже выполненного
+        // rollback (prev->outDir, stage удалён) либо post-swap финализации (prev удалён),
+        // до удаления tx.json. Принимаем только при точном совпадении stageDigest или prevDigest.
+        const asStage = computeCatalogDigest(outDir, fsImpl);
+        if (asStage.ok && asStage.digest === tx.stageDigest) {
+          removeTxDirOrdered(txDir, fsImpl);
+          actions.push(`cleaned post-swap transaction journal ${txName} (stageDigest verified)`);
+          cleanLegacyStages();
+          return { status: 'recovered', actions };
+        }
+        const asPrev = computeRawDirDigest(outDir, fsImpl);
+        if (asPrev.ok && asPrev.digest === tx.prevDigest) {
+          removeTxDirOrdered(txDir, fsImpl);
+          actions.push(`cleaned post-rollback transaction journal ${txName} (prevDigest verified)`);
+          cleanLegacyStages();
+          return { status: 'recovered', actions };
+        }
+        throw new Error(`post-cleanup digest mismatch for ${path.basename(outDir)} in ${txName} (matches neither stageDigest nor prevDigest)`);
+      }
       throw new Error(`ambiguous swapping state in ${txName} (outExists=${outExists}, hasPrev=${hasPrev}, hasStage=${hasStage})`);
     }
 

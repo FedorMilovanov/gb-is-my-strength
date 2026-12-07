@@ -465,6 +465,49 @@ test('Symlink at outDir fails closed in recovery, publish, and --sync-index', (t
   assert.throws(() => promote.syncIndexOnly(linkOut), /not a regular directory/);
 });
 
+test('Double-SIGKILL during recovery cleanup (phase=swapping, neither prev/ nor stage/ left) is idempotent and fail-closed on tamper', (tmp) => {
+  // (a) Interrupted right after rollback (prev->outDir, stage/ removed, tx.json still present)
+  const dirA = path.join(tmp, 'rb');
+  const outA = path.join(dirA, 'places');
+  const oldPlaces = [makePlace('ur'), makePlace('harran')];
+  const newPlaces = [makePlace('ur'), makePlace('harran'), makePlace('bethel')];
+  writeCatalog(outA, oldPlaces);
+  const oldSnap = snapshotDir(outA);
+  runKillAtHook(outA, newPlaces, 'onAfterBackupRename');
+  const txA = listLeftovers(dirA)[0];
+  fs.renameSync(path.join(dirA, txA, 'prev'), outA);
+  fs.rmSync(path.join(dirA, txA, 'stage'), { recursive: true, force: true });
+  const recA = promote.recoverInterruptedPromotion(outA);
+  assert.strictEqual(recA.status, 'recovered');
+  assert.match(recA.actions[0], /prevDigest verified/);
+  assert.deepStrictEqual(listLeftovers(dirA), []);
+  assert.deepStrictEqual(snapshotDir(outA), oldSnap);
+
+  // (b) Interrupted right after post-swap finalize (prev/ removed, tx.json still present)
+  const dirB = path.join(tmp, 'fw');
+  const outB = path.join(dirB, 'places');
+  writeCatalog(outB, oldPlaces);
+  runKillAtHook(outB, newPlaces, 'onAfterStageRename');
+  const txB = listLeftovers(dirB)[0];
+  fs.rmSync(path.join(dirB, txB, 'prev'), { recursive: true, force: true });
+  const recB = promote.recoverInterruptedPromotion(outB);
+  assert.strictEqual(recB.status, 'recovered');
+  assert.match(recB.actions[0], /stageDigest verified/);
+  assert.deepStrictEqual(listLeftovers(dirB), []);
+  assert.strictEqual(JSON.parse(fs.readFileSync(path.join(outB, '_index.json'), 'utf8')).count, 3);
+
+  // (c) Tampered outDir matching neither prevDigest nor stageDigest fails closed
+  const dirC = path.join(tmp, 'bad');
+  const outC = path.join(dirC, 'places');
+  writeCatalog(outC, oldPlaces);
+  runKillAtHook(outC, newPlaces, 'onAfterStageRename');
+  const txC = listLeftovers(dirC)[0];
+  fs.rmSync(path.join(dirC, txC, 'prev'), { recursive: true, force: true });
+  fs.writeFileSync(path.join(outC, 'bethel.json'), JSON.stringify(makePlace('bethel', { notes: 'tampered' }), null, 2) + '\n');
+  assert.throws(() => promote.recoverInterruptedPromotion(outC), /post-cleanup digest mismatch/);
+  assert.strictEqual(listLeftovers(dirC).length, 1);
+});
+
 test('Committed data/atlas/places/_index.json matches canonical place cards (read-only)', () => {
   const realDir = path.join(ROOT, 'data', 'atlas', 'places');
   const check = promote.computeCatalogDigest(realDir);
