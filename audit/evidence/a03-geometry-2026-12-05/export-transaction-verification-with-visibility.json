@@ -1,7 +1,7 @@
 {
-  "generatedAt": "2026-12-07T00:11:31.111Z",
+  "generatedAt": "2026-12-07T00:56:19.894Z",
   "node": "v22.23.4",
-  "source": "/tmp/a03-tx-vis",
+  "source": "/tmp/a03-gate-patched",
   "scenarios": [
     {
       "scenario": "success-replaces-stale-trio",
@@ -53,16 +53,16 @@
         "signal": "SIGKILL",
         "svgMissing": true,
         "backupFiles": [
-          "ishod.svg.bak-3435"
+          "ishod.svg.bak-10922"
         ],
         "stagedLeft": [
-          ".stage-ishod-zUP4Co"
+          ".stage-ishod-5LMFve"
         ],
         "previewPreserved": true,
         "hiresPreserved": true
       },
       "recoveryExit": 0,
-      "recoveryStderr": "[export] ishod: recovered after an interrupted promotion: ishod.svg, .stage-ishod-zUP4Co",
+      "recoveryStderr": "[export] ishod: recovered after an interrupted promotion: ishod.svg, .stage-ishod-5LMFve",
       "recovered": true,
       "trioPublished": true,
       "leftovers": [],

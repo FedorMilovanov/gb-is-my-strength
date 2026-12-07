@@ -135,12 +135,15 @@ function resolveEffectiveRoute(slug, raw, authority = null) {
   route.places = route.places.map(p => p.id === place.id ? place : p);
   // The gap used to be pinned to `stop.stage === historical.stage`, which encoded the
   // pre-KANON reading of the Ishod stages and throws as soon as that reading is
-  // corrected (etham 0, pihahiroth 1). The authored boundary is the stop identity
-  // plus its place in the authored order: the place carrying the uncertainty sits
-  // immediately in front of the last rendered stop, that stop is renderable with
-  // finite coordinates, and renderable stops exist on both sides of the gap. Stages
-  // only have to stay non-decreasing, so the corrected stage is accepted while the
-  // gap, the two route subpaths and the non-interpolated crossing are unchanged.
+  // corrected (etham 0, pihahiroth 1, Ex 13:20 -> 14:2). The boundary is now the
+  // authored stop order, not an equality of stages: the uncertainty sits in the gap
+  // between the last known rendered stop (Etham) and the next renderable stop, with
+  // the stop itself renderable, finite and interior. The corrected KANON bytes put
+  // Pihahiroth immediately after Etham with `historical.stage === stop.stage + 1`.
+  // The documented legacy bytes (product HEAD before the KANON order fix) put it
+  // immediately before Etham with equal stages; that version is accepted only when
+  // both the adjacency and the stage relation match it exactly. Any other adjacency
+  // is rejected, so a stray reorder cannot ride along as "close enough".
   const isRenderableStop = (p) => typeof p.stage === 'number' && Number.isInteger(p.stage) &&
     p.type !== 'region' && p.type !== 'cand' && p.type !== 'lot' && !p.noRoute && !p.asRegion;
   const stops = route.places.filter(isRenderableStop);
@@ -148,14 +151,21 @@ function resolveEffectiveRoute(slug, raw, authority = null) {
   const stopAt = stops.findIndex(p => p.id === contract.breakAfter);
   const stopAtPlaces = route.places.findIndex(p => p.id === contract.breakAfter);
   const placeAt = route.places.findIndex(p => p.id === contract.placeId);
+  const stopStage = Number.isInteger(stop?.stage) ? stop.stage : NaN;
+  const historicalStage = Number.isInteger(historical.stage) ? historical.stage : NaN;
+  const correctedOrder = placeAt === stopAtPlaces + 1 && historicalStage === stopStage + 1;
+  const legacyOrder = placeAt === stopAtPlaces - 1 && historicalStage === stopStage;
   requireValue(stop &&
     route.places.filter(p => p.id === contract.breakAfter).length === 1 &&
     route.places.filter(p => p.id === contract.placeId).length === 1 &&
+    !isRenderableStop(place) &&
+    placeAt >= 0 &&
     stopAt > 0 && stopAt < stops.length - 1 &&
     Number.isFinite(stop.x) && Number.isFinite(stop.y) &&
     Number.isInteger(stops[stopAt - 1].stage) && Number.isInteger(stops[stopAt + 1].stage) &&
+    stops[stopAt + 1].stage > stop.stage &&
     stops.every((p, i) => i === 0 || p.stage >= stops[i - 1].stage) &&
-    placeAt >= 0 && placeAt === stopAtPlaces - 1,
+    (correctedOrder || legacyOrder),
     'route gap boundary is no longer valid');
   route.verified_waypoints = (route.verified_waypoints || []).filter(w => !contract.omitWaypoints.includes(w.id));
   delete route.signature;

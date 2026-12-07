@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-07T00:08:57.637Z",
+  "generatedAt": "2026-12-07T00:59:14.673Z",
   "node": "v22.23.4",
   "source": "/tmp/a03-tx-only",
   "scenarios": [
@@ -53,16 +53,16 @@
         "signal": "SIGKILL",
         "svgMissing": true,
         "backupFiles": [
-          "ishod.svg.bak-2444"
+          "ishod.svg.bak-11939"
         ],
         "stagedLeft": [
-          ".stage-ishod-2Qwc4x"
+          ".stage-ishod-oomo1t"
         ],
         "previewPreserved": true,
         "hiresPreserved": true
       },
       "recoveryExit": 0,
-      "recoveryStderr": "[export] ishod: recovered after an interrupted promotion: ishod.svg, .stage-ishod-2Qwc4x",
+      "recoveryStderr": "[export] ishod: recovered after an interrupted promotion: ishod.svg, .stage-ishod-oomo1t",
       "recovered": true,
       "trioPublished": true,
       "leftovers": [],

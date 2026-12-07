@@ -34,6 +34,10 @@ const AUTHORITY = path.join(PATCHED, 'karty/ishod/pihahiroth-authority.json');
 const originalAuthority = JSON.parse(fs.readFileSync(AUTHORITY, 'utf8'));
 const CORRIDOR = 'PH-CAND-NORTH';
 const actualPath = originalAuthority.corridors.find(c => c.featureId === CORRIDOR).d;
+// Exact route bytes of the corrected KANON head (39a65aec), used as the positive
+// composition witness. Kept as a file so the probe consumes the real bytes, not a
+// synthetic stage tweak of the authored route.
+const KANON_ROUTE = path.join(__dirname, 'fixtures/A03-route-kanon-39a65aec.json');
 
 const FIXTURES = [
   { name: 'actual-authority', d: 'actual', expect: 'accept' },
@@ -51,13 +55,14 @@ const FIXTURES = [
 ];
 
 const ROUTE_FIXTURES = [
-  { name: 'route-authored-stage', mode: 'old', expect: 'accept', original: 'accept' },
-  { name: 'route-kanon-stage', mode: 'kanon', expect: 'accept', original: 'reject' },
+  { name: 'route-authored-legacy', mode: 'old', expect: 'accept', original: 'accept' },
+  { name: 'route-kanon-corrected-bytes', mode: 'kanon-bytes', file: KANON_ROUTE, expect: 'accept', original: 'reject' },
   { name: 'route-missing-stop', mode: 'missing-stop', expect: 'reject' },
   { name: 'route-last-stop', mode: 'last-stop', expect: 'reject' },
   { name: 'route-nonfinite-stop', mode: 'nonfinite', expect: 'reject' },
   { name: 'route-nonmonotonic-stage', mode: 'nonmonotonic', expect: 'reject' },
-  { name: 'route-order-swapped', mode: 'order', expect: 'reject' },
+  { name: 'route-adjacency-arbitrary', mode: 'order', expect: 'reject', original: 'accept' },
+  { name: 'route-stage-mismatch', mode: 'stage-mismatch', expect: 'reject' },
   { name: 'route-duplicate-stop', mode: 'duplicate', expect: 'reject' }
 ];
 
@@ -65,7 +70,7 @@ const probeSource = `
 'use strict';
 const fs = require('node:fs');
 const path = require('node:path');
-const [snapshot, fixture, featureId, routeMode] = process.argv.slice(2);
+const [snapshot, fixture, featureId, routeMode, routeFixtureFile] = process.argv.slice(2);
 const root = path.resolve(snapshot);
 const { resolveEffectiveRoute } = require(path.join(root, 'scripts/lib/atlas-effective-route.js'));
 let raw = JSON.parse(fs.readFileSync(path.join(root, 'karty/ishod/route.json'), 'utf8'));
@@ -76,7 +81,15 @@ switch (routeMode) {
   case undefined:
   case '':
   case 'old': break;
-  case 'kanon': etham().stage = 0; break;
+  case 'kanon-bytes': raw = JSON.parse(fs.readFileSync(routeFixtureFile, 'utf8')); break;
+  case 'stage-mismatch': {
+    const i = raw.places.findIndex((p) => p.id === 'pihahiroth');
+    const [item] = raw.places.splice(i, 1);
+    const j = raw.places.findIndex((p) => p.id === 'etham');
+    raw.places.splice(j + 1, 0, item);
+    item.stage = 3;
+    break;
+  }
   case 'missing-stop': raw.places = raw.places.filter((p) => p.id !== 'etham'); break;
   case 'last-stop':
     for (const p of raw.places) {
@@ -182,8 +195,9 @@ async function main() {
     report.routeGap = [];
     for (const f of ROUTE_FIXTURES) {
       const row = { fixture: f.name, mode: f.mode, expected: f.expect };
+      if (f.file) row.routeSha256 = sha256(f.file);
       for (const [label, snapshot] of [['original', ORIGINAL], ['patched', PATCHED]]) {
-        const run = spawnSync(process.execPath, [probeFile, snapshot, 'actual', CORRIDOR, f.mode], { encoding: 'utf8' });
+        const run = spawnSync(process.execPath, [probeFile, snapshot, 'actual', CORRIDOR, f.mode, f.file || ''], { encoding: 'utf8' });
         if (run.status !== 0) throw new Error(`route probe failed for ${f.name}/${label}: ${run.stderr}`);
         row[label] = JSON.parse(run.stdout.trim());
       }
@@ -201,10 +215,12 @@ async function main() {
     // 2c. Composition export: both the authored route and the corrected KANON stage must
     // produce the governed sheet — three corridors, two route subpaths, no retired point.
     report.routeComposition = [];
-    for (const mode of ['old', 'kanon']) {
-      const route = JSON.parse(authoredRoute);
-      if (mode === 'kanon') route.places.find((p) => p.id === 'etham').stage = 0;
-      fs.writeFileSync(routeJson, JSON.stringify(route, null, 2) + '\n');
+    const compositionSources = [
+      { name: 'authored-legacy', bytes: authoredRoute, source: '71b2d960:karty/ishod/route.json' },
+      { name: 'kanon-corrected', bytes: fs.readFileSync(KANON_ROUTE, 'utf8'), source: '39a65aec:karty/ishod/route.json' }
+    ];
+    for (const cs of compositionSources) {
+      fs.writeFileSync(routeJson, cs.bytes);
       fs.rmSync(OUTDIR, { recursive: true, force: true });
       fs.mkdirSync(OUTDIR, { recursive: true });
       const run = await exec(process.execPath, ['scripts/atlas-export-sheet.js', 'ishod'], {
@@ -223,7 +239,9 @@ async function main() {
         const buf = fs.readFileSync(file);
         return [buf.readUInt32BE(16), buf.readUInt32BE(20)];
       });
-      const row = { mode, exitCode: run.code, stderr: run.stderr.trim(), corridors, routeSubpaths, retiredPointNodes, png };
+      const row = { mode: cs.name, routeSource: cs.source,
+        routeSha256: crypto.createHash('sha256').update(cs.bytes).digest('hex'),
+        exitCode: run.code, stderr: run.stderr.trim(), corridors, routeSubpaths, retiredPointNodes, png };
       row.pass = run.code === 0 && corridors === 3 && routeSubpaths === 2 && retiredPointNodes === 0 &&
         png[0] && png[0][0] === 1536 && png[0][1] === 960 &&
         png[1] && png[1][0] === 6144 && png[1][1] === 3840;

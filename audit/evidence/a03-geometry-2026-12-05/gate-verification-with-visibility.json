@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-06T23:04:07.749Z",
+  "generatedAt": "2026-12-07T00:52:18.158Z",
   "original": "/tmp/a03-gate-orig",
   "patched": "/tmp/a03-gate-patched",
   "node": "v22.23.4",
@@ -241,16 +241,16 @@
           "sha256": "93283ead494988eb04942ca17241ce1f147503915abb3cec866224d02577b5d6"
         },
         "ishod-preview.png": {
-          "bytes": 1622073,
-          "sha256": "49b61b6a5f40e380d46438eb23dca1616770e1259526b9341a4eeb8bc0e61d6a",
+          "bytes": 1622207,
+          "sha256": "700d696a87191c934ee507709afc6667ba4ef5d7025186478665b4001a773b5c",
           "png": {
             "width": 1536,
             "height": 960
           }
         },
         "ishod-hires.png": {
-          "bytes": 19362163,
-          "sha256": "4417448e8d5d2fd3eb2ae022c7aba68371d6d6ea9f5e0418e906b781b89902d1",
+          "bytes": 19361649,
+          "sha256": "bd9770f5a9f91d559006fc062b9cec2abb1f812ff543b0341b24eecedfd61105",
           "png": {
             "width": 6144,
             "height": 3840
@@ -342,7 +342,7 @@
   },
   "routeGap": [
     {
-      "fixture": "route-authored-stage",
+      "fixture": "route-authored-legacy",
       "mode": "old",
       "expected": "accept",
       "original": {
@@ -356,9 +356,10 @@
       "pass": true
     },
     {
-      "fixture": "route-kanon-stage",
-      "mode": "kanon",
+      "fixture": "route-kanon-corrected-bytes",
+      "mode": "kanon-bytes",
       "expected": "accept",
+      "routeSha256": "d16f9e970efea1e23d0bbae68394615d488e900df0803c6ada8c8a39cd7a6ab7",
       "original": {
         "accepted": false,
         "error": "Atlas effective route: route gap boundary is no longer valid"
@@ -426,12 +427,26 @@
       "pass": true
     },
     {
-      "fixture": "route-order-swapped",
+      "fixture": "route-adjacency-arbitrary",
       "mode": "order",
       "expected": "reject",
       "original": {
         "accepted": true,
         "corridors": 3
+      },
+      "patched": {
+        "accepted": false,
+        "error": "Atlas effective route: route gap boundary is no longer valid"
+      },
+      "pass": true
+    },
+    {
+      "fixture": "route-stage-mismatch",
+      "mode": "stage-mismatch",
+      "expected": "reject",
+      "original": {
+        "accepted": false,
+        "error": "Atlas effective route: route gap boundary is no longer valid"
       },
       "patched": {
         "accepted": false,
@@ -456,7 +471,9 @@
   ],
   "routeComposition": [
     {
-      "mode": "old",
+      "mode": "authored-legacy",
+      "routeSource": "71b2d960:karty/ishod/route.json",
+      "routeSha256": "14d2fb78a047b6c1cb3c877304087befa351dd2ce1b1f666454b2478e2772ab0",
       "exitCode": 0,
       "stderr": "",
       "corridors": 3,
@@ -475,7 +492,9 @@
       "pass": true
     },
     {
-      "mode": "kanon",
+      "mode": "kanon-corrected",
+      "routeSource": "39a65aec:karty/ishod/route.json",
+      "routeSha256": "d16f9e970efea1e23d0bbae68394615d488e900df0803c6ada8c8a39cd7a6ab7",
       "exitCode": 0,
       "stderr": "",
       "corridors": 3,
@@ -502,8 +521,8 @@
     "trioPreservedByteForByte": true,
     "trio": {
       "ishod.svg": "93283ead494988eb04942ca17241ce1f147503915abb3cec866224d02577b5d6",
-      "ishod-preview.png": "056b8b906367725670782b0f25af625ddfd5e69eafac335980a9a24bd40ab0f7",
-      "ishod-hires.png": "9cd82d1a66c3daa6560099e00df81847a7e90c1f33892a70cdfb5ad23dd80409"
+      "ishod-preview.png": "23054fb4ca589ee0b03c97340acc6824ff5b61d356b1cb3ca81ae59866e78318",
+      "ishod-hires.png": "d40c7aec627412399e08ab1559f6ebb575c750419e5ebf6ef2a4186ad47164c6"
     }
   },
   "pass": true
