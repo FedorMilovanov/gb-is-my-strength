@@ -129,6 +129,9 @@ export function validate({ workflow, candidateWorkflow, genealogyScope, diagnost
   has('genealogy scope PR common ancestor', genealogyScope, 'git merge-base --all');
   has('genealogy scope live ancestor', genealogyScope, 'git merge-base --is-ancestor');
   has('genealogy scope includes its own source', genealogyScope, "':(top)scripts/genealogy-*'");
+  for (const dependency of ["src/lib/asset-version.js","src/components/reader-platform/ReaderPreferencesHead.astro","fonts/"]) {
+    has('genealogy scope covers shared dependency ' + dependency, genealogyScope, "':(top)" + dependency + "'");
+  }
   const genealogyEvidence = step(j.readiness, 'Upload genealogy release evidence');
   has('genealogy evidence upload exists', j.readiness, 'Upload genealogy release evidence');
   has('genealogy evidence condition scoped', genealogyEvidence, "steps.genealogy-scope.outputs.run == 'true'");
@@ -385,6 +388,14 @@ if (process.platform !== 'win32') {
       check(p, '--release', unrelated, commit(), 1);
       git('reset', '--hard', unrelated);
     }
+    // Actual imports/preload from the Genealogy route, not incidental path names.
+    for (const p of ["src/lib/asset-version.js","src/components/reader-platform/ReaderPreferencesHead.astro","fonts/Lora/lora-cyrillic-400.woff2"]) {
+      write(p);
+      const dependencyChange = commit();
+      check('shared dependency release: ' + p, '--release', unrelated, dependencyChange, 1);
+      check('shared dependency PR: ' + p, '--pr', unrelated, dependencyChange, 1);
+      git('reset', '--hard', unrelated);
+    }
     git('mv', 'css/owner.css', 'misc/retired.css');
     check('rename-out', '--release', unrelated, commit(), 1);
     git('reset', '--hard', unrelated);
@@ -417,14 +428,18 @@ if (process.platform !== 'win32') {
     git('checkout', '-q', 'feature');
     write('css/feature.css');
     check('PR includes feature CSS', '--pr', advanced, commit(), 1);
-    assert.equal(checked, 34);
-    console.log('Genealogy release scope: PASS (34 native Git controls)');
+    assert.equal(checked, 40);
+    console.log('Genealogy release scope: PASS (40 native Git controls)');
   } finally {
     fs.rmSync(dir, { recursive: true, force: true });
   }
 }
 
 const mutations = [
+  ...["src/lib/asset-version.js","src/components/reader-platform/ReaderPreferencesHead.astro","fonts/"].map(dependency => [
+    'genealogy scope omits shared dependency ' + dependency,
+    { ...sources, genealogyScope: sources.genealogyScope.replace("':(top)" + dependency + "'", "':(top)unrelated-placeholder'") },
+  ]),
   ['genealogy release skip on uncertainty', { ...sources, workflow: sources.workflow.replace('run=true\n          reason=unrecognized-event', 'run=false\n          reason=unrecognized-event') }],
   ['genealogy PR predicate bypass', { ...sources, candidateWorkflow: sources.candidateWorkflow.replace('bash scripts/genealogy-release-scope.sh --pr', 'echo --pr') }],
   ['genealogy rename detection enabled', { ...sources, genealogyScope: sources.genealogyScope.replace('--no-renames', '--find-renames') }],

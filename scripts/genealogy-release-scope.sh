@@ -32,6 +32,10 @@ paths=(
   ':(top)src/components/search/'
   ':(top)src/components/article-pilots/_shared/'
   ':(top)src/components/ui/floating-cluster/'
+  # Direct dependencies of RodosloviyeBody/Styles and RodosloviyePageHead.
+  ':(top)src/lib/asset-version.js'
+  ':(top)src/components/reader-platform/ReaderPreferencesHead.astro'
+  ':(top)fonts/'
   ':(top)src/runtime/'
   ':(top)src/layouts/'
   ':(top)src/styles/'
