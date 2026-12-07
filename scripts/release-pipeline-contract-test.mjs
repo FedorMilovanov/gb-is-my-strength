@@ -2,6 +2,8 @@
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import path from 'node:path';
+import os from 'node:os';
+import { spawnSync } from 'node:child_process';
 import { fileURLToPath } from 'node:url';
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
@@ -113,6 +115,12 @@ export function validate({ workflow, diagnostics, toolchain, library, writer, ve
   const pagesUpload = step(j.deploy, 'Upload exact candidate as Pages artifact');
   has('Pages upload attempt-specific', pagesUpload, 'name: ${{ env.PAGES_ARTIFACT_NAME }}');
   has('Pages upload exact dist', pagesUpload, 'path: dist');
+  const authorization = step(j.deploy, 'Revalidate authorized main immediately before Pages');
+  has('publication checks live main', authorization, 'git ls-remote --exit-code --refs');
+  has('publication binds exact ref response', authorization, 'refs/heads/main');
+  has('publication binds readiness release', authorization, 'EXPECTED_RELEASE_SHA');
+  has('publication binds readiness control', authorization, 'EXPECTED_CONTROL_PLANE_SHA');
+  if (!before(j.deploy, 'Revalidate authorized main immediately before Pages', 'Deploy exact candidate to GitHub Pages')) p.push('publication freshness proof missing or too late');
   const pagesDeploy = step(j.deploy, 'Deploy exact candidate to GitHub Pages');
   has('Pages deploy consumes exact artifact', pagesDeploy, 'artifact_name: ${{ env.PAGES_ARTIFACT_NAME }}');
 
@@ -157,6 +165,7 @@ export function validate({ workflow, diagnostics, toolchain, library, writer, ve
   matches('toolchain exact', toolchain, /"schemaVersion":\s*1[\s\S]*"node":\s*"22\.23\.4"[\s\S]*"npm":\s*"10\.9\.9"/);
 
   has('tree rejects symlinks', library, 'assert.equal(stat.isSymbolicLink(), false');
+  has('pointer and manifest workflow identity match', library, 'assert.deepEqual(manifest.workflow, pointer.workflow,');
   has('canonical tree digest', library, 'sha256-canonical-pages-tree-v1');
   matches('manifest two-SHA schema', library, /schemaVersion:\s*4[\s\S]*releaseSha,[\s\S]*controlPlaneSha/);
   has('candidate addressed by release SHA', library, '`${releaseSha}:${runIdentity}`');
@@ -197,6 +206,47 @@ const sources = {
   indexNow: read('scripts/build-indexnow-urls.js'),
 };
 assert.deepEqual(validate(sources), []);
+
+// Exercise the actual pre-publish shell from the workflow. A local Git shim
+// makes the remote ref observation deterministic; never contact Pages.
+if (process.platform !== 'win32') {
+  const fixture = fs.mkdtempSync(path.join(os.tmpdir(), 'release-authority-'));
+  try {
+    const script = step(jobs(sources.workflow).deploy, 'Revalidate authorized main immediately before Pages')
+      .split('\n          set -euo pipefail\n')[1];
+    assert.ok(script, 'missing publication authorization script');
+    const shell = 'set -euo pipefail\n' + script.trimEnd().split('\n').map(line => line.replace(/^          /, '')).join('\n');
+    const git = path.join(fixture, 'git');
+    fs.writeFileSync(git, '#!/bin/sh\n[ "$1" = ls-remote ] && [ "$2" = --exit-code ] && [ "$3" = --refs ] && [ "$5" = refs/heads/main ] || exit 99\n[ "$FIXTURE_GIT_STATUS" = 0 ] || exit "$FIXTURE_GIT_STATUS"\nprintf "%s" "$FIXTURE_REF"\n', { mode: 0o755 });
+    const sha = 'a'.repeat(40), older = 'b'.repeat(40);
+    const env = { ...process.env, PATH: fixture + path.delimiter + process.env.PATH,
+      RELEASE_SHA: sha, CONTROL_PLANE_SHA: sha, EXPECTED_RELEASE_SHA: sha,
+      EXPECTED_CONTROL_PLANE_SHA: sha, GITHUB_SHA: sha, GITHUB_REF: 'refs/heads/main',
+      GITHUB_EVENT_NAME: 'push', GITHUB_SERVER_URL: 'https://github.com',
+      GITHUB_REPOSITORY: 'owner/repo', FIXTURE_REF: sha + '\trefs/heads/main',
+      FIXTURE_GIT_STATUS: '0' };
+    const check = (name, overrides, pass) => {
+      const result = spawnSync('bash', ['-c', shell], { encoding: 'utf8', env: { ...env, ...overrides }, timeout: 5000 });
+      assert.equal(result.error, undefined, name);
+      assert.equal(result.status === 0, pass, name + ': ' + result.stderr);
+    };
+    check('current automatic release', {}, true);
+    check('stale automatic release', { FIXTURE_REF: older + '\trefs/heads/main' }, false);
+    check('missing main', { FIXTURE_GIT_STATUS: '2' }, false);
+    check('remote failure', { FIXTURE_GIT_STATUS: '128' }, false);
+    check('ambiguous ref output', { FIXTURE_REF: env.FIXTURE_REF + '\n' + env.FIXTURE_REF }, false);
+    check('wrong ref', { GITHUB_REF: 'refs/heads/feature' }, false);
+    check('wrong producer release', { EXPECTED_RELEASE_SHA: older }, false);
+    check('wrong producer control', { EXPECTED_CONTROL_PLANE_SHA: older }, false);
+    check('automatic rollback not permitted', { RELEASE_SHA: older, EXPECTED_RELEASE_SHA: older }, false);
+    check('explicit ancestral recovery candidate', { GITHUB_EVENT_NAME: 'workflow_dispatch', RELEASE_SHA: older, EXPECTED_RELEASE_SHA: older }, true);
+    check('stale manual recovery control', { GITHUB_EVENT_NAME: 'workflow_dispatch', RELEASE_SHA: older, EXPECTED_RELEASE_SHA: older, FIXTURE_REF: older + '\trefs/heads/main' }, false);
+    check('unknown event', { GITHUB_EVENT_NAME: 'schedule' }, false);
+    console.log('Pre-publication authority: PASS (12 exact shell controls)');
+  } finally {
+    fs.rmSync(fixture, { recursive: true, force: true });
+  }
+}
 
 const mutations = [
   ['push ownership removed', { ...sources, workflow: sources.workflow.replace('  push:\n', '  push-disabled:\n') }],

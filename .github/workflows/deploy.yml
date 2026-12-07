@@ -512,6 +512,31 @@ jobs:
           echo "::error::Exact Pages artifact remained unavailable: ${PAGES_ARTIFACT_NAME}"
           exit 1
 
+      - name: Revalidate authorized main immediately before Pages
+        shell: bash
+        env:
+          EXPECTED_RELEASE_SHA: ${{ needs.readiness.outputs.release_sha }}
+          EXPECTED_CONTROL_PLANE_SHA: ${{ needs.readiness.outputs.control_plane_sha }}
+          GIT_TERMINAL_PROMPT: '0'
+        run: |
+          set -euo pipefail
+          [[ "$RELEASE_SHA" =~ ^[a-f0-9]{40}$ ]]
+          [[ "$CONTROL_PLANE_SHA" =~ ^[a-f0-9]{40}$ ]]
+          test "$EXPECTED_RELEASE_SHA" = "$RELEASE_SHA"
+          test "$EXPECTED_CONTROL_PLANE_SHA" = "$CONTROL_PLANE_SHA"
+          test "$GITHUB_SHA" = "$CONTROL_PLANE_SHA"
+          test "$GITHUB_REF" = refs/heads/main
+          case "$GITHUB_EVENT_NAME" in
+            push) test "$RELEASE_SHA" = "$CONTROL_PLANE_SHA" ;;
+            workflow_dispatch) ;; # readiness proved the explicitly selected release ancestry
+            *) echo "::error::Unsupported release event"; exit 1 ;;
+          esac
+          current="$(timeout 30s git ls-remote --exit-code --refs "$GITHUB_SERVER_URL/$GITHUB_REPOSITORY.git" refs/heads/main)"
+          if [ "$current" != "$(printf '%s\trefs/heads/main' "$CONTROL_PLANE_SHA")" ]; then
+            echo "::error::Release authorization is stale; use a new current-main run or explicit rollback"
+            exit 1
+          fi
+
       - name: Deploy exact candidate to GitHub Pages
         id: deploy_pages
         uses: actions/deploy-pages@368f82528645a54fb793d4d04e342629a3f51346 # v5.0.1

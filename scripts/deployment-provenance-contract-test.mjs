@@ -110,6 +110,33 @@ try {
   });
   assert.equal(exact.manifest.artifact.digest, manifest.artifact.digest);
 
+  // A malformed producer can calculate a self-consistent tree digest.
+  // Independently require pointer and manifest producer identity equality.
+  const inconsistent = fixture();
+  try {
+    const preparedMismatch = prepareReleaseCandidate({ ...inconsistent, ...identity });
+    const malformed = JSON.parse(fs.readFileSync(preparedMismatch.manifestPath, 'utf8'));
+    const pointerCopy = JSON.parse(fs.readFileSync(preparedMismatch.pointerPath, 'utf8'));
+    malformed.workflow.runAttempt += 1;
+    for (let i = 0; i < 8; i++) {
+      writeJson(preparedMismatch.manifestPath, malformed);
+      const measured = canonicalTreeStats(inconsistent.dist);
+      if (malformed.artifact.bytes === measured.bytes && malformed.artifact.files === measured.files) break;
+      malformed.artifact.bytes = measured.bytes;
+      malformed.artifact.files = measured.files;
+    }
+    const redigested = canonicalTreeStats(inconsistent.dist);
+    malformed.artifact.digest = redigested.digest;
+    pointerCopy.artifact.digest = redigested.digest;
+    writeJson(preparedMismatch.manifestPath, malformed);
+    writeJson(preparedMismatch.pointerPath, pointerCopy);
+    assert.equal(canonicalTreeStats(inconsistent.dist).digest, redigested.digest);
+    assert.throws(() => verifyReleaseCandidate({ dist: inconsistent.dist, expectedRunId: identity.runId,
+      expectedRunAttempt: malformed.workflow.runAttempt }), /pointer\/manifest workflow identity mismatch/);
+  } finally {
+    fs.rmSync(inconsistent.root, { recursive: true, force: true });
+  }
+
   const baselineDigest = canonicalTreeStats(dist).digest;
   write(path.join(dist, 'about/index.html'), '<!doctype html><title>Changed</title>');
   assert.notEqual(canonicalTreeStats(dist).digest, baselineDigest, 'any promoted byte change must change the tree digest');

@@ -302,6 +302,16 @@ export function verifyReleaseCandidate({
   assert.equal(manifest.artifact?.candidateId, pointer.artifact?.candidateId, 'release candidate ID pointer/manifest mismatch');
   assert.equal(manifest.artifact?.digest, pointer.artifact?.digest, 'release digest pointer/manifest mismatch');
   assert.equal(manifest.artifact?.algorithm, TREE_ALGORITHM, 'release tree algorithm drifted');
+  // A digest authenticates bytes, not their semantic consistency. The pointer
+  // and immutable manifest must describe the same producer attempt.
+  assert.deepEqual(manifest.workflow, pointer.workflow, 'release pointer/manifest workflow identity mismatch');
+  assertExactIdentity({
+    repository: manifest.repository,
+    releaseSha: manifest.releaseSha,
+    controlPlaneSha: manifest.controlPlaneSha,
+    runId: manifest.workflow?.runId,
+    runAttempt: manifest.workflow?.runAttempt,
+  });
   assert.equal(manifest.workflow?.name, 'Deploy to GitHub Pages', 'release workflow identity drifted');
   assert.equal(manifest.workflow?.stage, 'readiness', 'release workflow stage drifted');
   assert.equal(manifest.workflow?.controlPlaneSha, manifest.controlPlaneSha, 'release manifest workflow/control-plane SHA mismatch');
