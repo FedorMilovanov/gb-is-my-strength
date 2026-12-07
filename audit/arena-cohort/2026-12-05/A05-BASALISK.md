@@ -911,3 +911,45 @@ Still `queued`, not failed: `Home Chromium WebKit contract`, `Build and audit pr
 Therefore: **the three fixes are locally verified and now publicly reviewable, but not yet CI-verified as a set.** I will not describe them as CI-green. If the queued jobs stall indefinitely, the fix for defects 1 and 3 remains self-verified only.
 
 **Still open, unchanged by this PR:** the Rahab–Salmon spouse materialized over `relation-level-review-pending` evidence, and the nine Luke seed refs reading `Лк 3:26-30`. Both remain one coordinated source correction through the canonical pipeline — and fix 1 removes the search-order blocker that stood in its way.
+
+---
+
+## D21. CI executed all three fixes — 10/10 green
+
+**Date:** 2026-12-07. **Branch tip before this section:** `b0c2fce0` (merge of `main df27133`).
+
+§D20 had to state that two of my three fixes had never been executed by CI: `genealogy-browser-contract.mjs` runs only inside `Home Chromium WebKit contract`, which was sitting in the runner queue. That gap is now closed by observation, not by assumption.
+
+**Full check list on `8cadd48f`, all green, none skipped except one path-filtered autofix:**
+
+| Check | Result |
+|---|---|
+| guard | pass 1m5s |
+| metadata-ssot-closure | pass 3m4s |
+| production-like-contract | pass 9m28s |
+| Build and audit production-like candidate | pass 24m41s |
+| Build and audit curated projection | pass 20s |
+| Home Chromium WebKit contract | pass 12m36s |
+| Hermenevtika Chromium WebKit chrome contract | pass 15s |
+| interactive-audit | pass 15m29s |
+| Validate source metadata without building dist | pass 19s |
+| gitleaks | pass 19s |
+| Canonical headline autofix | skipping (path-filtered, pre-existing) |
+
+**The evidence that matters is the step list, not the badge.** Job `146965757709` steps:
+
+```
+9 success  Run genealogy Chromium WebKit contract
+```
+
+That is the real Chromium/WebKit run of `genealogy-browser-contract.mjs`, which imports `assertGenealogyGeometryContract` from `genealogy-geometry-contract.mjs` at line 9. So a single green step covers **defects 1 and 3 together**, on the real rendered app, not a unit stub. Defect 2 ran in the path-filtered `Genealogy v2 Publishable Projection` workflow (`Build and audit curated projection`).
+
+All three fixes are now **CI-verified**, which they were not when §D20 was written.
+
+**I could not read the job's log text.** `gh api .../jobs/<id>/logs` and `gh run download` both fail with `EOF` against the Azure blob host, which is outside this sandbox's egress allowlist. What I have instead is GitHub's own per-step `conclusion`, which is authoritative about whether the step exited 0. I am not claiming more than that: I have not seen the contract's stdout in CI.
+
+**Branch moved forward to current `main`.** `main` advanced `cc747cd → df27133` (A02 GNOMON #2486) during the run. Re-merged: clean, no conflicts. Diff against `origin/main` is still exactly **4 files** — three contracts plus this report — so the PR still reverts nothing from other lanes. Re-verified on `df27133`: geometry `PASS { persons: 154, overlapPairs: 0, overviewAnchors: 5 }`, the other eight genealogy contracts exit 0.
+
+Note for the record: `genealogy-geometry-contract.mjs` exits 1 in a bare checkout because `@xyflow/react` and `@dagrejs/dagre` are absent — that is a missing-dependency failure at import time, not a contract verdict. Re-run after installing the two packages, it passes.
+
+**Still open, unchanged:** the Rahab–Salmon spouse materialized over `relation-level-review-pending` evidence, and the nine Luke seed refs reading `Лк 3:26-30`. Both remain one coordinated source correction.
