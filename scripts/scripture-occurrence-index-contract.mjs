@@ -175,7 +175,16 @@ const HOST_KIND = {
   control: new Set(['button', 'input', 'select', 'textarea']),
   inline: new Set(['span', 'p', 'li', 'figcaption', 'caption', 'strong', 'em', 'a', 'small', 'time', 'code', 'abbr', 'cite', 'q', 'b', 'i']),
 };
-const HOST_DEFECT_KINDS = new Set(['document-root', 'closed-accordion-body', 'control', 'inline', 'closed-details', 'hidden-ancestor']);
+// A destination is acceptable when fragment navigation lands on a section, or on a container that
+// names itself (`aria-label` / `aria-labelledby`, i.e. a real landmark such as a titled region).
+// An unnamed container has no product criterion behind it: it is a wrapper, not a section, so it is
+// a defect like any other non-section host. Duplicate ids are a defect of their own: `#id`
+// navigation always resolves to the FIRST element carrying that id, so a later, better-looking host
+// must never mask what the reader actually reaches.
+const HOST_DEFECT_KINDS = new Set([
+  'document-root', 'closed-accordion-body', 'control', 'inline',
+  'closed-details', 'hidden-ancestor', 'container', 'ambiguous-duplicate',
+]);
 
 function elementClass(element) {
   const attribute = (element.attrs || []).find((entry) => entry.name === 'class');
@@ -215,26 +224,59 @@ function classifyDestinationHost(node, ancestors) {
   if (HOST_KIND.control.has(tag)) return { tag, kind: 'control', reason: 'anchor resolves to an interactive control' };
   if (HOST_KIND.inline.has(tag)) return { tag, kind: 'inline', reason: 'anchor resolves to an inline fragment, not a section' };
   if (HOST_KIND.section.has(tag)) return { tag, kind: 'section' };
-  return { tag, kind: 'container' };
+  const attrs = node.attrs || [];
+  const named = attrs.some((attribute) => (
+    (attribute.name === 'aria-label' && String(attribute.value || '').trim())
+    || (attribute.name === 'aria-labelledby' && String(attribute.value || '').trim())
+  ));
+  if (named) return { tag, kind: 'container-named', reason: 'container names itself as a landmark' };
+  return { tag, kind: 'container', reason: 'anchor resolves to an unnamed container, not a section' };
 }
 
 async function buildDestinationHostIndex(html) {
   const parse5 = await import('parse5');
   const document = parse5.parse(String(html || ''));
-  const hosts = new Map();
+  // Document order matters: `#id` navigation reaches the first element with that id, so the first
+  // occurrence is the host the reader actually gets, and every later duplicate makes the address
+  // ambiguous even when it looks like a section.
+  const first = new Map();
+  const counts = new Map();
   const walk = (node, ancestors) => {
     const idAttribute = (node.attrs || []).find((attribute) => attribute.name === 'id');
-    if (idAttribute) hosts.set(idAttribute.value, classifyDestinationHost(node, ancestors));
+    if (idAttribute) {
+      const id = idAttribute.value;
+      const seen = counts.get(id) || 0;
+      counts.set(id, seen + 1);
+      if (seen === 0) first.set(id, classifyDestinationHost(node, ancestors));
+    }
     const nextAncestors = [...ancestors, node];
     for (const child of node.childNodes || []) walk(child, nextAncestors);
   };
   walk(document, []);
+  const hosts = new Map();
+  for (const [id, host] of first) {
+    const duplicates = counts.get(id) || 1;
+    hosts.set(id, duplicates > 1
+      ? {
+        ...host,
+        kind: 'ambiguous-duplicate',
+        firstKind: host.kind,
+        duplicates,
+        reason: `#${id} appears ${duplicates} times; navigation reaches the first host (${host.kind})`,
+      }
+      : host);
+  }
   return hosts;
 }
 
 async function runDestinationHostOracleFixtures() {
   const fixtures = [
     ['<main id="article-root"><p>Рим. 8:28</p></main>', 'article-root', 'document-root'],
+    // duplicate ids: whatever the later element looks like, navigation reaches the first one
+    ['<button id="target">A+</button><h2 id="target">Тема</h2>', 'target', 'ambiguous-duplicate', 'control', 2],
+    ['<h2 id="target">Тема</h2><button id="target">A+</button>', 'target', 'ambiguous-duplicate', 'section', 2],
+    ['<div role="region" aria-label="Тематика" id="named-container">Рим. 8:28</div>', 'named-container', 'container-named'],
+    ['<div id="plain-container">Рим. 8:28</div>', 'plain-container', 'container'],
     ['<button id="font-inc" class="nag-fontsize-btn">A+</button>', 'font-inc', 'control'],
     ['<figure><figcaption id="caption">Рим. 8:28</figcaption></figure>', 'caption', 'inline'],
     ['<div class="faq-accordion__item"><button class="faq-accordion__q" aria-expanded="false">?</button><div class="faq-accordion__body" id="faq-a1"><div class="faq-accordion__body-inner">Рим. 8:28</div></div></div>', 'faq-a1', 'closed-accordion-body'],
@@ -244,11 +286,19 @@ async function runDestinationHostOracleFixtures() {
     ['<details><summary>Скрыто</summary><p id="inside-details">Рим. 8:28</p></details>', 'inside-details', 'closed-details'],
     ['<div hidden><p id="inside-hidden">Рим. 8:28</p></div>', 'inside-hidden', 'hidden-ancestor'],
   ];
-  for (const [html, id, expected] of fixtures) {
+  for (const [html, id, expected, expectedFirstKind, expectedDuplicates] of fixtures) {
     const hosts = await buildDestinationHostIndex(html);
-    const actual = hosts.get(id)?.kind;
+    const host = hosts.get(id);
+    const actual = host?.kind;
     if (actual !== expected) {
       fail(`destination host fixture: #${id} classified as ${actual}, expected ${expected}`);
+      continue;
+    }
+    if (expectedFirstKind && host.firstKind !== expectedFirstKind) {
+      fail(`destination host fixture: #${id} first host is ${host.firstKind}, expected ${expectedFirstKind}`);
+    }
+    if (expectedDuplicates && host.duplicates !== expectedDuplicates) {
+      fail(`destination host fixture: #${id} counted ${host.duplicates} duplicates, expected ${expectedDuplicates}`);
     }
   }
 }
@@ -265,7 +315,7 @@ function reportDestinationHostAudit(destinations) {
     byKind.set(record.kind, bucket);
   }
 
-  const order = ['section', 'container', 'document-root', 'closed-accordion-body', 'control', 'inline', 'closed-details', 'hidden-ancestor'];
+  const order = ['section', 'container-named', 'container', 'ambiguous-duplicate', 'document-root', 'closed-accordion-body', 'control', 'inline', 'closed-details', 'hidden-ancestor'];
   console.log(`Scripture destination host audit (dist): ${destinations.size} anchored destinations / ${totalWeight} anchored occurrences`);
   for (const kind of order) {
     const bucket = byKind.get(kind);
@@ -276,7 +326,7 @@ function reportDestinationHostAudit(destinations) {
   const defects = [...destinations.values()].filter((record) => HOST_DEFECT_KINDS.has(record.kind));
   const defectWeight = defects.reduce((sum, record) => sum + record.weight, 0);
   if (!defects.length) {
-    console.log('  every anchored destination resolves to a rendered section-like host');
+    console.log('  every anchored destination resolves to a rendered section or a self-named container');
     return;
   }
   console.log(`  not a section: ${defects.length} destinations / ${defectWeight} occurrences (${((defectWeight / totalWeight) * 100).toFixed(2)} % of anchored occurrences)`);
@@ -285,7 +335,7 @@ function reportDestinationHostAudit(destinations) {
   }
   if (defects.length > 40) console.log(`    ...and ${defects.length - 40} more`);
   if (HOST_ENFORCE) {
-    fail(`destination host audit: ${defects.length} anchored destinations do not resolve to a rendered section-like host (first: ${defects[0].route}#${defects[0].anchor})`);
+    fail(`destination host audit: ${defects.length} anchored destinations do not resolve to a rendered section or a self-named container (first: ${defects[0].route}#${defects[0].anchor})`);
   }
 }
 
