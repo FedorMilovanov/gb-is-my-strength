@@ -11,7 +11,9 @@
 //   6. SIGKILL after the trio was renamed into place but before the backups were
 //      dropped: the next run prunes the dead `.bak-<pid>` copies, keeps the trio;
 //   7. SIGKILL in the middle of the promotions: the journal makes the next run roll
-//      the whole trio back to the previous generation, never a mixed one.
+//      the whole trio back to the previous generation, never a mixed one;
+//   8. the same interruption on a first export (no previous trio): recovery removes
+//      the partially published files instead of inventing a generation.
 // Failure injection edits only the disposable copy, never the shipped patch.
 //
 // Usage:
@@ -318,6 +320,63 @@ async function main() {
         crashState.journalLeft.length === 1 && crashState.stagedLeft.length > 0 &&
         rolledBackState.restoredPreviousGeneration && rolledBackState.leftovers.length === 0 &&
         /recovered after an interrupted promotion:/.test(rollback.stderr) &&
+        recovery.code === 0 && !recovery.signal && FILES.every(name => after[name]) &&
+        leftovers(dirOut).length === 0
+    });
+  }
+
+  // 8. First export interrupted in the middle of the promotions: nothing existed before,
+  // so the journal has no backups and the rollback must remove the single already-public
+  // file instead of leaving a one-file "generation" behind.
+  {
+    const dir = freshCopy('crash-first-export');
+    servedRoot = dir;
+    const dirOut = path.join(dir, 'images/atlas-export');
+    inject(
+      dir,
+      '    for (const name of ARTIFACT_NAMES(slug)) {\n      fs.renameSync(path.join(stageDir, name), path.join(OUTDIR, name));',
+      '    for (const name of ARTIFACT_NAMES(slug)) {\n      fs.renameSync(path.join(stageDir, name), path.join(OUTDIR, name));\n'
+        + '      process.kill(process.pid, \'SIGKILL\');'
+    );
+    const crash = await exec(dir, base);
+    const crashState = {
+      signal: crash.signal,
+      publicFiles: fs.readdirSync(dirOut).filter(name => FILES.includes(name)),
+      backupsLeft: fs.readdirSync(dirOut).filter(name => /\.bak-\d+$/.test(name)),
+      journalLeft: fs.readdirSync(dirOut).filter(name => /^\.promote-.+\.json$/.test(name)),
+      stagedLeft: fs.readdirSync(dirOut).filter(name => name.startsWith('.stage-ishod-'))
+    };
+    fs.copyFileSync(path.join(SOURCE, 'scripts/atlas-export-sheet.js'), path.join(dir, 'scripts/atlas-export-sheet.js'));
+    inject(
+      dir,
+      '      stage = fs.mkdtempSync(path.join(OUTDIR, `.stage-${slug}-`));',
+      '      throw new Error(\'stop right after recovery\');\n      stage = fs.mkdtempSync(path.join(OUTDIR, `.stage-${slug}-`));'
+    );
+    const rollback = await exec(dir, base);
+    const afterRollback = {
+      exitCode: rollback.code,
+      stderr: rollback.stderr.trim(),
+      publicFiles: fs.readdirSync(dirOut).filter(name => FILES.includes(name)),
+      leftovers: leftovers(dirOut)
+    };
+    fs.copyFileSync(path.join(SOURCE, 'scripts/atlas-export-sheet.js'), path.join(dir, 'scripts/atlas-export-sheet.js'));
+    const recovery = await exec(dir, base);
+    const after = trioHashes(dirOut);
+    report.scenarios.push({
+      scenario: 'crash-first-export',
+      crashSignal: crashState.signal,
+      crashState,
+      rollback: afterRollback,
+      recoveryExit: recovery.code,
+      recoveredLogged: /recovered after an interrupted promotion:/.test(afterRollback.stderr),
+      trioPublished: FILES.every(name => after[name]),
+      leftovers: leftovers(dirOut),
+      pass: crashState.signal === 'SIGKILL' && crashState.publicFiles.length === 1 &&
+        crashState.backupsLeft.length === 0 && crashState.journalLeft.length === 1 &&
+        crashState.stagedLeft.length > 0 &&
+        afterRollback.exitCode === 1 && afterRollback.publicFiles.length === 0 &&
+        afterRollback.leftovers.length === 0 &&
+        /recovered after an interrupted promotion:/.test(afterRollback.stderr) &&
         recovery.code === 0 && !recovery.signal && FILES.every(name => after[name]) &&
         leftovers(dirOut).length === 0
     });
