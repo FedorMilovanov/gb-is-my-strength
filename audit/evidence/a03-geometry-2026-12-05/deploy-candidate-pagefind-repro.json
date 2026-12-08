@@ -1,0 +1,38 @@
+{
+  "generatedAt": "2026-12-08T22:54:27Z",
+  "purpose": "diagnose the red 'Candidate Merge Gate' on the evidence branch without changing product code",
+  "ci": {
+    "branch": "arena/9f03e404-gb-is-my-strength",
+    "head": "c8fa0dd3e",
+    "workflow": "deploy-candidate-contract.yml",
+    "run": 48167275706,
+    "attempts": 2,
+    "failingStep": "Match production no-Jekyll candidate state",
+    "symptom": "test -f dist/pagefind/pagefind.js fails although the previous step 'Build Pagefind index in candidate dist' reports success"
+  },
+  "unrelatedBranchSameWindow": {
+    "branch": "arena/c06570c0-gb-is-my-strength",
+    "head": "ee12f9dc0cd0b1268f68f8fc7f5505ed72415a2a",
+    "failingStep": "Match production no-Jekyll candidate state",
+    "createdAt": "2026-12-08T21:39:59Z"
+  },
+  "localReproductionOnSameBranch": {
+    "node": "v22.23.4",
+    "npm": "10.9.8",
+    "commands": [
+      "npm ci",
+      "npm run strangler:build:production-like",
+      "npm run pagefind:build:dist"
+    ],
+    "pagefindResult": {
+      "languages": 1,
+      "pages": 104,
+      "words": 29000,
+      "exitCode": 0
+    },
+    "artifactCheck": "test -f dist/pagefind/pagefind.js -> present",
+    "auditFilesInsideDist": "none"
+  },
+  "conclusion": "candidate workflow failure is not caused by the audit-only diff; local run of the same steps on the same branch publishes dist/pagefind/pagefind.js, and an unrelated branch failed at the identical step in the same window",
+  "pass": true
+}
