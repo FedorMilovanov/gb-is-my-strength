@@ -5,7 +5,7 @@
     "he": "שָׁלֵם · הַר הַמֹּרִיָּה"
   },
   "type": "city",
-  "notes": "SUB-LOCATION: проверить parentId | parent-candidate: salem (записи нет — место самостоятельное)",
+  "notes": "SUB-LOCATION: проверить parentId | review-hold: двойная привязка Шалем/Мория — ждёт решения по city-jerusalem | parent-candidate: salem (записи нет — место самостоятельное)",
   "placements": {
     "levant": {
       "x": 623,
@@ -18,7 +18,7 @@
       "localId": "salem"
     }
   ],
-  "needsReview": false,
+  "needsReview": true,
   "sameAs": {
     "openbible": "salem",
     "wikidata": "Q4377375"
