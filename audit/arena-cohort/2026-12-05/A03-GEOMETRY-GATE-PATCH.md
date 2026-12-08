@@ -146,7 +146,8 @@ Harness: `audit/arena-cohort/2026-12-05/A03-geometry-gate-verify.cjs`
 
 Теперь проверяется авторский порядок, а не совпадение стадий. Положительный witness —
 **реальные байты** исправленного KANON `39a65aec:karty/ishod/route.json`
-(sha256 `d16f9e970efea1e23d0bbae68394615d488e900df0803c6ada8c8a39cd7a6ab7`), а не синтетическая
+(sha256 `d16f9e970efea1e23d0bbae68394615d488e900df0803c6ada8c8a39cd7a6ab7`; те же байты у
+`460557bbd`, `5d48e51d` и `fd454a29`, то есть у текущих head'ов #2466), а не синтетическая
 правка одной стадии: `etham` 0 стоит в массиве перед `pihahiroth` 1. Инвариант:
 
 - `breakAfter` и место коридора существуют и уникальны; место коридора не является остановом;
@@ -168,6 +169,10 @@ Harness: `audit/arena-cohort/2026-12-05/A03-geometry-gate-verify.cjs`
 | произвольное соседство: Pihahiroth за Etham при равных стадиях | accept | **reject** | reject |
 | несовпадение стадии: Pihahiroth за Etham со стадией 3 | reject | **reject** | reject |
 | дубликат останова | accept | **reject** | reject |
+| W349 control: исправленные стадии (Etham 0, Pihahiroth 1) при неверном порядке | reject | **reject** | reject |
+| W349 control: исправленный порядок при равных стадиях (`0`/`0`) | accept | **reject** | reject |
+| W349 control: нет Etham | reject | **reject** | reject |
+| W349 control: нет authority | reject | **reject** | reject |
 
 Композиционный экспорт `ishod` на патченном дереве (реальный resolver + sheet + exporter,
 а не только предикат):

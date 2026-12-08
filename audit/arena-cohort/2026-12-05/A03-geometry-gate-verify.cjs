@@ -63,7 +63,12 @@ const ROUTE_FIXTURES = [
   { name: 'route-nonmonotonic-stage', mode: 'nonmonotonic', expect: 'reject' },
   { name: 'route-adjacency-arbitrary', mode: 'order', expect: 'reject', original: 'accept' },
   { name: 'route-stage-mismatch', mode: 'stage-mismatch', expect: 'reject' },
-  { name: 'route-duplicate-stop', mode: 'duplicate', expect: 'reject' }
+  { name: 'route-duplicate-stop', mode: 'duplicate', expect: 'reject' },
+  // W349 model controls: the corrected order must be positive, these four must fail closed.
+  { name: 'route-w349-swapped-kanon', mode: 'swap-kanon-stages', expect: 'reject' },
+  { name: 'route-w349-equal-stage', mode: 'equal-stage', expect: 'reject' },
+  { name: 'route-w349-missing-etham', mode: 'missing-stop', expect: 'reject' },
+  { name: 'route-w349-missing-authority', mode: 'no-authority', expect: 'reject', error: 'required authority missing or incompatible' }
 ];
 
 const probeSource = `
@@ -105,11 +110,29 @@ switch (routeMode) {
     raw.places.splice(j + 1, 0, item);
     break;
   }
+  case 'swap-kanon-stages': {
+    // Corrected stages (Etham 0, Pihahiroth 1) with the wrong order: the authored bytes keep
+    // Pihahiroth in front of Etham, so only the stages are rewritten here.
+    etham().stage = 0;
+    raw.places.find((p) => p.id === 'pihahiroth').stage = 1;
+    break;
+  }
+  case 'equal-stage': {
+    // Corrected order with equal stages: Pihahiroth moved after Etham and both forced to 0.
+    const i = raw.places.findIndex((p) => p.id === 'pihahiroth');
+    const [item] = raw.places.splice(i, 1);
+    const j = raw.places.findIndex((p) => p.id === 'etham');
+    raw.places.splice(j + 1, 0, item);
+    etham().stage = 0;
+    item.stage = 0;
+    break;
+  }
+  case 'no-authority': break;
   case 'duplicate': raw.places.push({ ...etham() }); break;
   default: throw new Error('unknown route fixture ' + routeMode);
 }
 try {
-  const { uncertainty } = resolveEffectiveRoute('ishod', raw, authority);
+  const { uncertainty } = resolveEffectiveRoute('ishod', raw, routeMode === 'no-authority' ? null : authority);
   console.log(JSON.stringify({ accepted: true, corridors: uncertainty.corridors.length }));
 } catch (e) {
   console.log(JSON.stringify({ accepted: false, error: e.message }));
@@ -208,7 +231,7 @@ async function main() {
         : f.original === 'reject' ? row.original.accepted === false : true;
       row.pass = f.expect === 'accept'
         ? row.patched.accepted === true && row.patched.corridors === 3 && originalMatches
-        : row.patched.accepted === false && row.patched.error.includes('route gap boundary is no longer valid') && originalMatches;
+        : row.patched.accepted === false && row.patched.error.includes(f.error || 'route gap boundary is no longer valid') && originalMatches;
       report.routeGap.push(row);
     }
 
