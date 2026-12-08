@@ -794,6 +794,16 @@ $ node scripts/atlas-inventory.js --check
 
 ---
 
+### F35. Новые HEAD #2459/#2462 и текущие пересечения
+
+**FACT.** Локальный checkout в этом заходе не был возвращён: HEAD `7c994f6e87564a3d720ea95756f7d378ba4bae1b`, tracked-дерево чистое, два чужих untracked-обзора сохранены. Main не менялся (`6364ba5425a3d91a9ba794d46309720cfb9b79ad`).
+
+#2459 обновлён до `4eb4071706dca3319eb03d26ee6d30df9e93639f` (main `6364ba5` merged): exact check-runs — 0 success, 45 без conclusion, 3 skipped; Round 21 утверждает, что Reader failure на `a63f616df` был на `driver.launch()`, а не на assertion/route, и что та же step-8 failure есть на Dependabot-ветке без изменений #2459. Это утверждение владельца, не независимая сертификация. Наша ветка с #2459 теперь конфликтует в `scripts/atlas-gate.js`, потому что #2459 влил main с #2486. #2462 обновлён до `66f7e7c088e108d4f93a039ed0de9907b024e31d` (только audit/evidence по W349, без изменения product-патчей): exact check-runs — 0 success, 4 без conclusion, 1 skipped; наша ветка с ним чисто. #2485 `83ddb075` — 4 success, 38 без conclusion, 4 skipped; наша ветка с ним конфликтует по гейту из-за #2486 в его базе. #2448 не менялся (9 success/1 skipped) и с нашей веткой чисто.
+
+`git merge-tree --write-tree`: наша ветка с актуальным main — по-прежнему конфликт `scripts/atlas-gate.js` (дерево `7a6d34937fffd5bf8326bf4d688fa5e9a39d1ea9`). На нашей ветке при Node 22.23.4/npm 10.9.9: placement 127/0, invariant 113/14, G7 123/144/11; inventory и labels freshness — exit 1 по прежним причинам; gate только G6 красный. Реальные файлы не менялись.
+
+---
+
 ### 7а. Пробел в охвате, который я обнаружил по ходу
 
 `atlas-gate.js`, `atlas-label-audit.js`, `atlas-data-check.js` и `atlas-inventory.js` **не вызываются ни из одного workflow**. Все четыре — ручные инструменты. Практическое следствие: у Atlas нет автоматического гейта качества данных в CI; `maps:validate` (в `validate:static-publication`) вызывает только `validate-map-routes.js` + `check-map-publication-status.js`, где проверяется публикация и структура маршрута, но не коллизии подписей, не геометрия маркеров и не инвентарь. Поэтому дефект D1 мог жить незамеченным: он никогда не запускался там, где кто-то смотрит на результат.
