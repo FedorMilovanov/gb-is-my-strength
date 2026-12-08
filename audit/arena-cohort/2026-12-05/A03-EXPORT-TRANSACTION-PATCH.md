@@ -160,6 +160,11 @@ SVG между двумя прогонами побайтово совпадаю
 `patches/*.patched.js` (`b3ed6767…` / `c65878c8…`), и транзакционный harness на таком дереве даёт
 15/15 — то есть поставка самодостаточна, helper'ы нужны только для пина на base blob.
 
+В файле **сняты trailing whitespace** (`sed 's/[[:space:]]*$//'`): пустые контекстные строки unified
+diff иначе состоят из одного пробела и валят repo-контракт `git diff --check`
+(`source-authority-contract`: «Verify exact changed diff hygiene»). После снятия `git apply`
+по-прежнему проходит и даёт побайтово те же файлы — проверено на чистом архиве `71b2d960`.
+
 Владельцу #2448: применить `patches/apply-a03-export-transaction.sh` (проверяет base blob и
 отказывается писать при несовпадении) либо заменить `scripts/atlas-export-sheet.js` файлом
 `patches/atlas-export-sheet.patched.js`. После нового implementation SHA A03 прогонит
