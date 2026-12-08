@@ -344,11 +344,13 @@ jobs:
           node scripts/tts-route-crawl-browser-test.js 2>&1 | tee reports/tts-route-crawl.log
           node - <<'NODE'
           const assert = require('node:assert/strict');
-          function validateRouteReport(report) {
+          function validateRouteReport(report, expectedRoutes) {
             assert.ok(Array.isArray(report.routes) && report.routes.length > 0, 'TTS route inventory is empty or invalid');
             assert.ok(report.routes.every(route => typeof route === 'string' && route.startsWith('/') && route.endsWith('/')), 'invalid TTS route inventory entry');
             const expected = new Set(report.routes);
             assert.equal(expected.size, report.routes.length, 'duplicate TTS inventory route');
+            assert.ok(Array.isArray(expectedRoutes) && expectedRoutes.length > 0, 'dist TTS inventory is empty or invalid');
+            assert.deepEqual([...expected].sort(), [...expectedRoutes].sort(), 'report routes differ from dist inventory');
             for (const [key, viewport] of [['desktop', 'desktop-1440'], ['mobile', 'mobile-390']]) {
               const rows = report[key];
               assert.ok(Array.isArray(rows), `${viewport}: missing result array`);
@@ -367,7 +369,8 @@ jobs:
             return checks.length;
           }
           const report = require('./reports/tts-route-crawl.json');
-          const count = validateRouteReport(report);
+          const { discoverCandidateRoutes } = require('./scripts/tts-route-crawl-browser-test.js');
+          const count = validateRouteReport(report, discoverCandidateRoutes());
           console.log(`All ${count} production-like TTS route checks passed.`);
           NODE
 

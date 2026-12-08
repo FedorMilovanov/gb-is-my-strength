@@ -5,12 +5,10 @@ const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const http = require('node:http');
 const path = require('node:path');
-const { chromium } = require('playwright');
 
 const ROOT = path.resolve(__dirname, '..');
 const DIST = path.join(ROOT, 'dist');
 const REPORTS = path.join(ROOT, 'reports');
-fs.mkdirSync(REPORTS, { recursive: true });
 
 const MIME = {
   '.html': 'text/html; charset=utf-8', '.js': 'text/javascript; charset=utf-8',
@@ -28,8 +26,8 @@ function walk(dir, output) {
   }
 }
 
-function routeFromFile(file) {
-  const relative = path.relative(DIST, file).split(path.sep).join('/');
+function routeFromFile(file, dist) {
+  const relative = path.relative(dist, file).split(path.sep).join('/');
   return relative === 'index.html' ? '/' : '/' + relative.replace(/index\.html$/, '');
 }
 
@@ -38,15 +36,15 @@ const LEGACY_ROUTE_EXPECTATIONS = Object.freeze({
   '/nagornaya/nakhodki/': 'required',
 });
 
-function discoverCandidateRoutes() {
+function discoverCandidateRoutes(dist = DIST) {
   const files = [];
-  walk(DIST, files);
+  walk(dist, files);
   // Discovery is intentionally conservative: legacy CSS is a candidate hint,
   // not proof of a player. Explicit reference-route expectations below decide
   // what the browser must observe; no existing candidate is discarded.
   const marker = /data-fc-action=["']play|\bgb-ember\b|data-fc-root|data-gbs2-theme|floating-cluster-controller\.js|\bgbx-tts\b/i;
-  const discovered = new Set(files.filter((file) => marker.test(fs.readFileSync(file, 'utf8'))).map(routeFromFile));
-  const available = new Set(files.map(routeFromFile));
+  const discovered = new Set(files.filter((file) => marker.test(fs.readFileSync(file, 'utf8'))).map(file => routeFromFile(file, dist)));
+  const available = new Set(files.map(file => routeFromFile(file, dist)));
   for (const route of Object.keys(LEGACY_ROUTE_EXPECTATIONS)) {
     assert.ok(available.has(route), 'declared TTS reference route missing from dist: ' + route);
     discovered.add(route);
@@ -377,7 +375,11 @@ async function runDocumentIdentityWitness(browser, origin, routes) {
   return results;
 }
 
-(async () => {
+module.exports = { discoverCandidateRoutes };
+
+if (require.main === module) (async () => {
+  const { chromium } = require('playwright');
+  fs.mkdirSync(REPORTS, { recursive: true });
   const routes = discoverCandidateRoutes();
   assert.ok(routes.length > 0, 'no TTS candidate routes were discovered in production-like dist');
   const { server, origin } = await startServer();
