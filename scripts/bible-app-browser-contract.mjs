@@ -474,6 +474,28 @@ async function verifyLaunch(page, selector, expected, vp, route, name) {
   await popup?.close().catch(() => {});
 }
 
+// A document visit must let its actual glossary initialization settle before
+// the harness immediately leaves it. A fast Back is not a network-health test.
+// Do not waive cancellations or errors: failed readiness and captured requests
+// remain actionable. Only documents with the existing loader and a prose root
+// have this readiness obligation.
+async function settleVisitedGlossary(page) {
+  await page.waitForLoadState('load', { timeout: 10000 });
+  const expected = await page.evaluate(() => {
+    const paths = [...document.scripts].map((script) => {
+      try { return new URL(script.src, location.href).pathname; } catch { return ''; }
+    });
+    return Boolean(document.querySelector('article,main[data-pagefind-body]') &&
+      (paths.includes('/js/glossary.js') ||
+       (paths.includes('/js/site.js') && document.querySelector('article'))));
+  });
+  if (!expected) return;
+  await page.waitForFunction(() => {
+    const r = window.__gbGlossaryRuntime;
+    return Boolean(r?.dict && r.policy && r.aliasToCanonical && r.regex);
+  }, undefined, { timeout: 10000 });
+}
+
 async function clickInternal(page, base, selector, expectedRoute, vp, source, name) {
   const loc = page.locator(selector).first();
   const visible = (await loc.count()) > 0 && await loc.isVisible().catch(() => false);
@@ -483,6 +505,7 @@ async function clickInternal(page, base, selector, expectedRoute, vp, source, na
   await loc.click({ timeout: 5000 }).catch((e) => rec(vp, source, `${name}:click`, false, e.message));
   await page.waitForURL((u) => u.origin === new URL(base).origin && u.pathname === expectedRoute, { timeout: 8000 }).catch(() => {});
   rec(vp, source, `${name}:route`, new URL(page.url()).pathname === expectedRoute, page.url());
+  if (new URL(page.url()).pathname === expectedRoute) await settleVisitedGlossary(page);
   await page.goBack({ waitUntil: 'domcontentloaded' }).catch(() => {});
   await page.waitForTimeout(300);
 }
@@ -508,6 +531,7 @@ async function auditHome(page, state, base, vp) {
   const visible = (await link.count()) > 0 && await link.isVisible().catch(() => false);
   rec(vp, route, 'home:app-entry-visible', visible, selector);
   if (visible) {
+    await settleVisitedGlossary(page);
     const r = await link.boundingBox();
     const minHeight = vp.mobile ? 44 : 24;
     rec(vp, route, 'home:app-entry-target-height', Boolean(r && r.height >= minHeight), r ? `${r.width}×${r.height}; minimum=${minHeight}` : 'no rect');
@@ -517,6 +541,7 @@ async function auditHome(page, state, base, vp) {
     rec(vp, route, 'home:app-entry-route', new URL(page.url()).pathname === ROUTES.app, page.url());
   }
   if (new URL(page.url()).pathname !== ROUTES.home) await page.goto(base + route, { waitUntil: 'domcontentloaded' });
+  await settleVisitedGlossary(page);
   await fullShot(page, vp, route);
 }
 
