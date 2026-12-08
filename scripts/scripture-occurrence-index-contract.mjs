@@ -299,12 +299,16 @@ async function buildDestinationHostIndex(html) {
 
 async function runDestinationHostOracleFixtures() {
   const fixtures = [
-    ['<main id="article-root"><p>Рим. 8:28</p></main>', 'article-root', 'document-root'],
+    // Suggestion coverage: every defect must point somewhere mechanical, or say there is nowhere.
+    ['<main id="article-root"><p>Рим. 8:28</p></main>', 'article-root', 'document-root', null, null, 'none', null],
+    ['<section id="chunk-a"><h2>Тема</h2></section><span id="late">Рим. 8:28</span>', 'late', 'inline', null, null, 'preceding-section', 'chunk-a'],
+    ['<main id="root"><h2 id="first-section">Тема</h2><p>Рим. 8:28</p></main>', 'root', 'document-root', null, null, 'following-section', 'first-section'],
+    ['<h2 id="before">Тема</h2><div id="wrapper"><p>Рим. 8:28</p></div>', 'wrapper', 'container', null, null, 'preceding-section', 'before'],
     // duplicate ids: whatever the later element looks like, navigation reaches the first one
-    ['<button id="target">A+</button><h2 id="target">Тема</h2>', 'target', 'ambiguous-duplicate', 'control', 2],
-    ['<h2 id="target">Тема</h2><button id="target">A+</button>', 'target', 'ambiguous-duplicate', 'section', 2],
+    ['<button id="target">A+</button><h2 id="target">Тема</h2>', 'target', 'ambiguous-duplicate', 'control', 2, 'deduplicate', null],
+    ['<h2 id="target">Тема</h2><button id="target">A+</button>', 'target', 'ambiguous-duplicate', 'section', 2, 'deduplicate', null],
     ['<div role="region" aria-label="Тематика" id="named-container">Рим. 8:28</div>', 'named-container', 'container-named'],
-    ['<div id="plain-container">Рим. 8:28</div>', 'plain-container', 'container'],
+    ['<div id="plain-container">Рим. 8:28</div>', 'plain-container', 'container', null, null, 'none', null],
     ['<button id="font-inc" class="nag-fontsize-btn">A+</button>', 'font-inc', 'control'],
     ['<figure><figcaption id="caption">Рим. 8:28</figcaption></figure>', 'caption', 'inline'],
     ['<div class="faq-accordion__item"><button class="faq-accordion__q" aria-expanded="false">?</button><div class="faq-accordion__body" id="faq-a1"><div class="faq-accordion__body-inner">Рим. 8:28</div></div></div>', 'faq-a1', 'closed-accordion-body'],
@@ -314,7 +318,7 @@ async function runDestinationHostOracleFixtures() {
     ['<details><summary>Скрыто</summary><p id="inside-details">Рим. 8:28</p></details>', 'inside-details', 'closed-details'],
     ['<div hidden><p id="inside-hidden">Рим. 8:28</p></div>', 'inside-hidden', 'hidden-ancestor'],
   ];
-  for (const [html, id, expected, expectedFirstKind, expectedDuplicates] of fixtures) {
+  for (const [html, id, expected, expectedFirstKind, expectedDuplicates, expectedRule, expectedAnchor] of fixtures) {
     const hosts = await buildDestinationHostIndex(html);
     const host = hosts.get(id);
     const actual = host?.kind;
@@ -327,6 +331,12 @@ async function runDestinationHostOracleFixtures() {
     }
     if (expectedDuplicates && host.duplicates !== expectedDuplicates) {
       fail(`destination host fixture: #${id} counted ${host.duplicates} duplicates, expected ${expectedDuplicates}`);
+    }
+    if (expectedRule && (host.suggestion?.rule ?? 'missing') !== expectedRule) {
+      fail(`destination host fixture: #${id} suggested ${host.suggestion?.rule ?? 'missing'}, expected ${expectedRule}`);
+    }
+    if (expectedAnchor !== undefined && (host.suggestion?.anchor ?? null) !== expectedAnchor) {
+      fail(`destination host fixture: #${id} suggested target ${host.suggestion?.anchor ?? 'none'}, expected ${expectedAnchor ?? 'none'}`);
     }
   }
 }

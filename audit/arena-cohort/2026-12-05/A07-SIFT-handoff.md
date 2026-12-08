@@ -421,3 +421,10 @@ node scripts/scripture-occurrence-index-contract.mjs --dist=dist --enforce-hosts
 - Current head: **68/68** defects have a target (35 preceding, 33 following, 0 none) — e.g. closed accordion answers → their `#faq` heading, page roots → the following figure/heading.
 - Suggestions verified independently of the code that produced them, over the built pages: all 68 targets exist, tags match, ids are not duplicated (`0/0/0`). Artifact still deterministic (`md5 05a57f0b…`, two runs).
 - Boundary: a suggestion is a mechanical "where a reachable address exists on this route", not a claim about what the occurrence means. Choosing remains the index owner's call (#2445); enforcement stays off.
+
+## Round 27 — suggestion logic is fixture-guarded, with a real negative control
+
+- Fixture rows can now declare `expectedRule`/`expectedAnchor`; the loop compares `suggestion.rule` and `suggestion.anchor` alongside `kind`/`firstKind`/`duplicates`.
+- Cases added: `<main>` with no sections → `none`; `<span>` after a section → `preceding-section`/`chunk-a`; `<main>` then `<h2 id="first-section">` → `following-section`/`first-section`; `<div>` after `<h2 id="before">` → `preceding-section`/`before`; both duplicate orders → `deduplicate`/null; unnamed container alone → `none`.
+- Negative control, honestly: the first mutation (dropping the `document-root` branch) was **unobservable** — in a fixture where `<main>` precedes the first section, "preceding" finds nothing and the fallback yields the same answer, so it proved nothing. The second mutation (`suggestFor` always `none`) produced **8 failures** (4 fixtures × rule and target), which is the real proof. Temporary copies deleted.
+- Data unchanged: artifact regenerated → same `md5 05a57f0b…`; `--dist` exit 0 with 86 routes; `--audit-hosts` exit 0 (622/1930).
