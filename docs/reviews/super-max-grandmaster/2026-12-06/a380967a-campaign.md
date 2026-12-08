@@ -897,6 +897,25 @@ Main ушёл `6364ba54 → a8820c6b202137975176079d3450bdd78d1fdc6c` — тол
 
 ---
 
+### F44. Восстановление checkout; новые docs-only HEAD #2459/#2495/#2466; #2466 квитанции; guard замера #2459
+
+**FACT.** Локальный checkout снова был возвращён на base `3f8f9d9d091c2ecb4b19b3f9bef77004a14c74bb`; удалённая ветка не менялась (`1818166f`, F43). Все tracked-блобы совпали с `1818166f` (единственный «MISMATCH» — symlink `images/articles/genesis6`); `git reset --mixed 1818166f` восстановил чистое tracked-состояние. Main не менялся (`0fdfd96f`).
+
+**Новые HEAD — все три docs-only:**
+- #2459 `10735cc8` (от `e1ea146a`; `A07-SIFT` + handoff, +36 строк): exact check-runs — **28 success, 3 skipped, 18 без conclusion, 0 failures**. Round 29: шаг 11 признан flake раннера (повтор на `a06f6fd7` прошёл step 11), атрибуция #2485 отозвана; stale merge-ref не может быть перепроверен re-run (`parents[1] !== head`); short-SHA `head_sha`-запрос ничего не матчит — ошибка замера; `Shared Files Guard` 47995596370 на live head `e1ea146a3` **success, 43/43 steps**, механизм round-28 подтверждён CI; `TTS Download Consent` step 7 остаётся красным 2/2 (отдано #2475/#2478).
+- #2495 `97898fb9` (от `0d66102d`; `A05-BASALISK.md` +35 строк, D26: guard failure на `0d66102d` диагностирован как merge-ref base race, не дефект диффа): exact check-runs — **7 success, 1 skipped, 3 без conclusion, 0 failures**.
+- #2466 `7d5cdcf4` (от `1a24cbd8`; `A08-KANON` chronicle +29/−2, GEN-07A routing → #2479): exact check-runs — **20 success, 1 skipped, 3 без conclusion, 0 failures**. Квитанция-10 подтверждена: stale preview исправлен (`11 карт / 123 места`), CI на `1a24cbd8` был 23+1/0. Основание: SUPER MAX W364 (preview после #2497 содержал `lab-rundefined`). `mergeStateStatus: BEHIND` — ветка не содержит main `0fdfd96f` (#2497); владелец не интегрировал main.
+
+**#2462 `5bf29493`** не менялся: mergeStateStatus теперь **CLEAN**, exact check-runs 4 success/1 skipped/0 failures. **#2493 `2fd98a27`** не менялся: W49 (RAW repair, detached `452945fe`, parent = current SYSTEM) и W50 (LATE repair, detached `a12d6f8d`, parent `452945fe`; 12/12 capture-controls, 7/7 combined report controls, 328 required rows сохранены) — **no refs moved**; exact check-runs без изменений (40 success/3 failures/6 skipped/14 без conclusion из F43).
+
+`git merge-tree --write-tree`: ours×main — конфликт только `scripts/atlas-gate.js` (дерево `4507161c…`; в F43 наблюдалось `327c9459…` при тех же HEAD/main — merge-ort может выбирать другой виртуальный предок в зависимости от локально доступных объектов; деревья конфликта совпадают по смыслу: только гейт). ours×#2466 `7d5cdcf4` — gate+inventory (`e66c4603…`, было `c671eb6c` при `1a24cbd8`); ours×#2459 `10735cc8` — только gate (`259e8bf4…`); ours×#2495 `97898fb9` — только gate (`e2b3f821…`); ours×#2493 — только gate (`0ba83036…`); ours×#2462 — только gate (`61bfbb13…`), ours×#2445 — clean (`302dab2e…`), ours×#2498 — только gate (`0ee1c203…`), ours×#2496 — только gate (`923116fd…`).
+
+**Собственный HEAD:** без изменений (`1818166f`), Node 22.23.4/npm 10.9.9 (tool-bin пересоздан): placement 127/0, invariant 113/14, inventory/labels exit 1 по прежним причинам, labels contract PASS, gate только G6 красный (11 зелёных строк). Реальные файлы не менялись.
+
+**Вывод:** новых доказанных регрессий в нашем scope нет; отказ #2459 (Consent UI) и #2493 (Reader controls + 2× guard на `2fd98a27`) зафиксирован ранее, новых failures на свежих heads нет. За владельцем остаются: G6 baseline ACK, регенерация labels (известен детерминированный результат `ded9a181…` для нового генератора), интеграция наших изменений с main/#2486 (gate reconciliation F38), #2466 preview-интеграция с main после #2497.
+
+---
+
 ### 7а. Пробел в охвате, который я обнаружил по ходу
 
 `atlas-gate.js`, `atlas-label-audit.js`, `atlas-data-check.js` и `atlas-inventory.js` **не вызываются ни из одного workflow**. Все четыре — ручные инструменты. Практическое следствие: у Atlas нет автоматического гейта качества данных в CI; `maps:validate` (в `validate:static-publication`) вызывает только `validate-map-routes.js` + `check-map-publication-status.js`, где проверяется публикация и структура маршрута, но не коллизии подписей, не геометрия маркеров и не инвентарь. Поэтому дефект D1 мог жить незамеченным: он никогда не запускался там, где кто-то смотрит на результат.
