@@ -984,6 +984,24 @@ Main ушёл `6364ba54 → a8820c6b202137975176079d3450bdd78d1fdc6c` — тол
 
 ---
 
+### F49. Восстановление checkout; #2459 интегрировал main и завёл issue #2500 (guard false-positive); CI продвигается
+
+**FACT.** Локальный checkout уже стоял на `bfd35afd`; удалённая ветка не менялась (revert между ходами не произошёл). Main не менялся (`b7f5ec748af00e25c6b86feb2db9faab4f3d6386`). Единственное изменение чужого head: **#2459 `ed0be3ab`** (merge main `b7f5ec74` → merge commit `9de54be3d` + docs §AJ.7–§AJ.8/round 34–35).
+
+**#2459 — Round 35:** collision c #2451 (`404.html` cache-bust token) классифицирован как **file-name coincidence, не content conflict**: `git merge-tree --write-tree` exit 0, auto-merging обеих строк; разные `?v=` токены одной генерации `cache-bust`. Владелец **не тюнил guard** и завёл [issue #2500](https://github.com/FedorMilovanov/gb-is-my-strength/issues/2500) с воспроизведением и четырьмя вариантами разрешения (расширить projection-list; narrow-правило «различается только в `?v=` токенах»; sequencing; explicit `superseded by #N`), а также с честным counter-argument: `404.html` не чисто генерируемый (hand-authored + token rewrite; `cache-bust.js:127` требует, чтобы оставался active utility surface, whitelist смягчил бы семантические правки). exact check-runs — **0 success / 45 pending / 3 skipped, 0 failures** (очередь на новых runs после merge).
+
+**Ключевой урок для нашего scope (подтверждает F47):** производные projection-файлы делят identity collision, даже когда содержимое чисто машинное и merge clean. Для `data/atlas/generated/labels-levant.json` это значит: интегрирующий владелец — единственный легитимный регенератор (F43: `ded9a181…`, 0 unresolved, byte-deterministic); сайдлайн не вправе и не должен его «подкрашивать».
+
+`git merge-tree --write-tree`: ours×#2459 `ed0be3ab` — конфликт только `scripts/atlas-gate.js` (дерево `835938e9…`). ours×main/#2451/#2496/#2462/#2495 — без изменений относительно F46–F48 (gate-only / gate+inventory у #2466).
+
+**CI на тех же heads (завершение, не PASS):** #2466 `3772f21b` — **20 success** (было 18), 3 pending, 0 failures; #2496 `9dbc560e` — **23 success** (было 19), 17 pending, 0 failures; #2495 `e97c7c83` — **7 success** / 3 pending, 0 failures; #2462 `01953380` — **2 success** (было 4 pending), 2 pending, 0 failures; **#2451 `22ee8235` — 10 success / 1 failure** (guard step 13 Legacy reference inventory; red тот же, F48); #2493 `2fd98a27` — без изменений (40 success/3 failures/6 skipped/14 pending).
+
+**Собственный HEAD (`bfd35afd`):** Node 22.23.4/npm 10.9.9: placement 127/0, invariant 113/14, inventory/labels freshness — exit 1 по прежним причинам, contract PASS, gate только G6 красный (11 зелёных строк). Реальные файлы не менялись.
+
+**Вывод:** новых пересечений с atlas нет; единственный файл конфликта везде — `scripts/atlas-gate.js` (+ `atlas-inventory.js` у #2466). Красные остались у #2451 (step 13, log EOF) и #2493 (Reader controls + 2× guard) — читаются как чужие, не наша регрессия. За владельцем без изменений: G6 ACK, labels регенерация при интеграции, gate reconciliation F38, generated-projection координация (#2500).
+
+---
+
 ### 7а. Пробел в охвате, который я обнаружил по ходу
 
 `atlas-gate.js`, `atlas-label-audit.js`, `atlas-data-check.js` и `atlas-inventory.js` **не вызываются ни из одного workflow**. Все четыре — ручные инструменты. Практическое следствие: у Atlas нет автоматического гейта качества данных в CI; `maps:validate` (в `validate:static-publication`) вызывает только `validate-map-routes.js` + `check-map-publication-status.js`, где проверяется публикация и структура маршрута, но не коллизии подписей, не геометрия маркеров и не инвентарь. Поэтому дефект D1 мог жить незамеченным: он никогда не запускался там, где кто-то смотрит на результат.
