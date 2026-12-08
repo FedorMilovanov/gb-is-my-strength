@@ -494,7 +494,7 @@
       "id": "cainan_2",
       "name": {
         "ru": "Каинан (Лк 3:36)",
-        "he": "Καιναν"
+        "greek": "Καιναν"
       },
       "father": "arphaxad",
       "spouse": [],
@@ -3129,7 +3129,7 @@
       "id": "heli_lk",
       "name": {
         "ru": "Илий",
-        "he": "Ἠλὶ"
+        "greek": "Ἠλὶ"
       },
       "father": "matthat_lk2",
       "mother": null,

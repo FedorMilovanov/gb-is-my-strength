@@ -583,8 +583,8 @@
     "names": {
       "ru": "Каинан (Лк 3:36)",
       "en": "Cainan",
-      "he": "Καιναν",
-      "greek": null
+      "he": null,
+      "greek": "Καιναν"
     },
     "gender": "m",
     "ref": "Лк 3:36 (LXX); Быт 10:24, 11:12 (MT — отсутствует)",
@@ -4181,8 +4181,8 @@
     "names": {
       "ru": "Илий",
       "en": "Heli",
-      "he": "Ἠλὶ",
-      "greek": null
+      "he": null,
+      "greek": "Ἠλὶ"
     },
     "gender": "m",
     "ref": "Лк 3:23",
