@@ -353,9 +353,12 @@ assert.equal(undoFixture.record.annotation.noteId,'A');
 const undoConflict=makeFixture({notes:[rawA],record:rawQ()});
 const oldReceipt=await removeProduct(undoConflict,itemA);
 const newNoteB={id:'B',text:'newer',quoteId:'quote-1'};
-undoConflict.replaceNotes([newNoteB]);
-undoConflict.record.annotation.noteId='B';
-undoConflict.record.annotation.color='rose';
+// Model an actual cooperating peer commit through the same authority, not
+// an unannounced legacy writer bypassing the durable receipt.
+assert.equal((await undoConflict.owner.mutateLibrary([nKey,qKey],stores=>({changes:{
+ [nKey]:[newNoteB],
+ [qKey]:stores[qKey].map(q=>({...q,annotation:{...q.annotation,noteId:'B',color:'rose'}}))
+}}))).ok,true);
 const newState=JSON.stringify([undoConflict.notes(),undoConflict.record]);
 assert.equal((await undoConflict.owner.restoreDeleted(oldReceipt)).ok,false,'cannot steal newer link');
 assert.equal(JSON.stringify([undoConflict.notes(),undoConflict.record]),newState);
