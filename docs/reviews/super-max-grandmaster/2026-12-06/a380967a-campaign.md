@@ -1031,6 +1031,22 @@ Main ушёл `6364ba54 → a8820c6b202137975176079d3450bdd78d1fdc6c` — тол
 
 ---
 
+### F52. CI-прогрессия; #2466 закрыл W364 (main integrated, preview regenerated, 23/23+1); #2451/#2459 красные прежнего класса
+
+**FACT.** Локальный checkout стоял на `0c3f9121` (revert между ходами не произошёл); remote совпадает. Main не менялся (`b7f5ec748af00e25c6b86feb2db9faab4f3d6386`). Heads чужих PR не менялись (#2459 `ed0be3ab`, #2501 `a8e1531a`, #2496 `9dbc560e`, #2451 `22ee8235`, #2462 `01953380`, #2495 `e97c7c83`).
+
+**#2466 `3772f21b` — квитанция-12 (W364 + COLLATOR):** ветка интегрировала main `0fdfd96f7` (merge `fd012a9a1`, пересечение 0 файлов), preview перегенерирован из финального источника — `lab-rundefined` **0**, два запуска детерминированы (md5 `0b283ee7…`), превью `labels-levant.json` = блоб main `4880bb54…`, `diff --check` чист, шапка 11 карт/123 места. Наблюдение: статический кадр — 49 мест (было 50), `harod` перешёл в `hiddenAtStatic` слитой логикой #2497; ребяческих правок нет, выход равен каноническому блобу main. exact check-runs — **23 success + 1 skipped, 0 failures** (CI 24/24 владельцем заявлен). Дельты COLLATOR применены: Phil/Diон и Сардис (мардец Гироиад / Полибий VII.15.2 Лагорас-Критянин).
+
+**#2451 `22ee8235` — 3 failures** (было 2): `guard` **step 13 `Legacy reference inventory and explicit path API`** — два независимых run'а (`48118571976/job147662610620`, `48118730747/job147663199610`, оба `completed 18:0x–18:24Z`, одинаковый шаг) + `Native owners + Chromium WebKit` (`48118585681/job147662669390`, **step 6 `Install Chromium and WebKit`**). Красные прежнего класса: два — Legacy reference inventory (родственный F48), один — env/install-класс (не product-контракт). Ни одного atlas-related шага; log EOF, корень не установлен.
+
+**#2459 `ed0be3ab` — 1 failure** (run `48125083887/job147685802539`): `guard` **step 6 `Guard active lane collisions`** — тот же `404.html` cache-bust collision c #2451 (F47/F49/F50); step 4 passed предположительно (не проверялся — не требуется). #2501 `a8e1531a` — **8 pending / 1 skipped / 0 failures** (очередь; BLOCKED за владельцем). #2496 `9dbc560e` — **35 success** (было 25... ранее 23→25→35 по мере завершения) / 1 failure (`Chromium + Firefox + WebKit Reader controls`, step 8 reading progress — F50), 4 pending.
+
+**Собственный HEAD (`0c3f9121`):** без изменений; ранее Node 22.23.4/npm 10.9.9 placement 127/0, invariant 113/14, inventory/labels exit 1, contract PASS, gate только G6 красный. В этом ходе тесты не перезапускались (HEAD не менялся). Реальные файлы не менялись.
+
+**Вывод:** W364 закрыт владельцем в #2466 — подтверждает нашу F43/F45 корректность: интегрирующий владелец перегенерирует preview/labels из финального источника, и результат побайтово равен каноническому блобу main. Это ровно то, что мы ожидаем при интеграции нашей ветки (регенерация `ded9a181…`). Красные #2451/#2459 прежнего класса и не указывают на atlas. За владельцем без изменений: G6 ACK, labels регенерация при интеграции, gate reconciliation F38, #2500, #2501 merge.
+
+---
+
 ### 7а. Пробел в охвате, который я обнаружил по ходу
 
 `atlas-gate.js`, `atlas-label-audit.js`, `atlas-data-check.js` и `atlas-inventory.js` **не вызываются ни из одного workflow**. Все четыре — ручные инструменты. Практическое следствие: у Atlas нет автоматического гейта качества данных в CI; `maps:validate` (в `validate:static-publication`) вызывает только `validate-map-routes.js` + `check-map-publication-status.js`, где проверяется публикация и структура маршрута, но не коллизии подписей, не геометрия маркеров и не инвентарь. Поэтому дефект D1 мог жить незамеченным: он никогда не запускался там, где кто-то смотрит на результат.
