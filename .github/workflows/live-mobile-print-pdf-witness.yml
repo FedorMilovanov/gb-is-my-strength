@@ -5,7 +5,7 @@ on:
     branches: [main]
     paths:
       - 'scripts/live-mobile-print-pdf-witness.cjs'
-      - 'scripts/live-mobile-print-pdf-scope.sh'
+      - 'scripts/live-mobile-print-pdf-release.cjs'
       - 'scripts/fixtures/mobile-print-lock-wave49-routes.json'
       - '.github/workflows/live-mobile-print-pdf-witness.yml'
   workflow_run:
@@ -14,8 +14,12 @@ on:
     branches: [main]
   workflow_dispatch:
     inputs:
-      expected_release_sha:
-        description: 'Exact 40-character production release SHA'
+      deploy_run_id:
+        description: 'Exact successful Pages deploy run ID'
+        required: true
+        type: string
+      deploy_run_attempt:
+        description: 'Exact successful Pages publication attempt'
         required: true
         type: string
 
@@ -23,29 +27,34 @@ permissions:
   contents: read
 
 concurrency:
-  group: live-mobile-print-${{ github.event.workflow_run.head_sha || github.sha }}
+  group: live-mobile-print-${{ github.event.workflow_run.id || inputs.deploy_run_id || github.run_id }}-${{ github.event.workflow_run.run_attempt || inputs.deploy_run_attempt || github.run_attempt }}
   cancel-in-progress: false
 
 jobs:
   source-guard:
     name: Validate mobile PDF witness and 73-route corpus
     if: >-
-      github.event_name != 'workflow_run' ||
-      (github.event.workflow_run.conclusion == 'success' &&
+      github.event_name == 'pull_request' ||
+      (github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/main') ||
+      (github.event_name == 'workflow_run' &&
+       github.event.workflow_run.conclusion == 'success' &&
        github.event.workflow_run.head_branch == 'main' &&
        github.event.workflow_run.head_repository.full_name == github.repository)
     runs-on: ubuntu-latest
-    outputs:
-      run_pdf: ${{ steps.scope.outputs.run_pdf }}
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
-          ref: ${{ github.event.workflow_run.head_sha || github.event.pull_request.head.sha || github.sha }}
-          fetch-depth: 2
+          ref: ${{ github.event.pull_request.head.sha || github.sha }}
           persist-credentials: false
-      - name: Validate syntax and original AuditRepo corpus
+      - uses: actions/setup-node@820762786026740c76f36085b0efc47a31fe5020 # v7.0.0
+        with:
+          node-version: '22.23.4'
+      - name: Validate syntax, release identity and original AuditRepo corpus
         run: |
           node --check scripts/live-mobile-print-pdf-witness.cjs
+          node --check scripts/live-mobile-print-pdf-release.cjs
+          node scripts/live-mobile-print-pdf-release.cjs --self-test
+          node scripts/live-mobile-print-pdf-release.cjs --check-workflow
           node - <<'NODE'
           const assert = require('node:assert/strict');
           const dataset = require('./scripts/fixtures/mobile-print-lock-wave49-routes.json');
@@ -58,59 +67,63 @@ jobs:
             ['gill-part-toc','hermenevtika-toc'].includes(x.owner)));
           console.log('Live mobile PDF source and AuditRepo 73-route matrix PASS');
           NODE
-      - name: Run expensive live witness only for print-owner changes
-        id: scope
-        shell: bash
-        run: |
-          bash scripts/live-mobile-print-pdf-scope.sh --self-test
-          if [ "$GITHUB_EVENT_NAME" != 'workflow_run' ]; then
-            echo 'run_pdf=true' >> "$GITHUB_OUTPUT"
-            exit 0
-          fi
-          git diff --name-only HEAD^ HEAD > /tmp/live-print-changed-paths.txt
-          if bash scripts/live-mobile-print-pdf-scope.sh --match < /tmp/live-print-changed-paths.txt; then
-            echo 'run_pdf=true' >> "$GITHUB_OUTPUT"
-          else
-            status=$?
-            if [ "$status" -ne 1 ]; then exit "$status"; fi
-            echo 'run_pdf=false' >> "$GITHUB_OUTPUT"
-            echo 'No relevant print-owner change; live 82-PDF scan not needed.'
-          fi
 
   live-a4:
     name: Exact production SHA, 73 mobile PDFs and 9 theme/motion cases
     if: >-
-      ((github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/main') ||
-        github.event_name == 'workflow_run') &&
-      needs.source-guard.outputs.run_pdf == 'true'
+      (github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/main') ||
+      github.event_name == 'workflow_run'
     needs: [source-guard]
+    permissions:
+      contents: read
+      actions: read
     runs-on: ubuntu-latest
     timeout-minutes: 50
+    env:
+      GB_SOURCE_SHA: ${{ github.sha }}
     steps:
+      # Trusted current workflow/verifier code, not the possibly rolled-back release tree.
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
-          ref: ${{ github.event.workflow_run.head_sha || github.sha }}
+          ref: ${{ github.sha }}
           persist-credentials: false
       - uses: actions/setup-node@820762786026740c76f36085b0efc47a31fe5020 # v7.0.0
         with:
           node-version: '22.23.4'
-          cache: npm
+      - name: Resolve exact successful deployment evidence
+        id: resolve
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: node scripts/live-mobile-print-pdf-release.cjs --resolve
+      - name: Download exact generic evidence archive
+        uses: actions/download-artifact@3e5f45b2cfb9172054b4087a40e8e0b5a5461e7c # v8.0.1
+        with:
+          artifact-ids: ${{ steps.resolve.outputs.generic_artifact_id }}
+          run-id: ${{ steps.resolve.outputs.deploy_run_id }}
+          digest-mismatch: error
+          github-token: ${{ github.token }}
+          path: ${{ runner.temp }}/pdf-generic
+      - name: Bind generic evidence and exact producer transport
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: node scripts/live-mobile-print-pdf-release.cjs --prepare
+      # No attested previous published baseline is carried by generic evidence.
+      # A first-parent diff is not a release range; run the full witness rather than guess.
       - run: npm ci
       - run: npx playwright install --with-deps chromium
       - name: Install native PDF text extractor
         run: |
           sudo apt-get update
           sudo apt-get install -y poppler-utils
-      - name: Verify exact live SHA, A4 pagination, terminal text and scroll owners
+      - name: Verify exact candidate, A4 pagination, terminal text and scroll owners
         env:
-          GB_EXPECTED_RELEASE_SHA: ${{ github.event.workflow_run.head_sha || inputs.expected_release_sha }}
-          GB_SOURCE_SHA: ${{ github.event.workflow_run.head_sha || github.sha }}
+          GH_TOKEN: ${{ github.token }}
         run: node scripts/live-mobile-print-pdf-witness.cjs
       - name: Preserve result report without large PDF binaries
         if: always()
         uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a # v7.0.1
         with:
-          name: live-mobile-print-pdf-${{ github.event.workflow_run.head_sha || github.sha }}-${{ github.run_id }}
+          name: live-mobile-print-pdf-${{ steps.resolve.outputs.deploy_run_id }}-${{ steps.resolve.outputs.deploy_run_attempt }}-${{ github.run_id }}-${{ github.run_attempt }}
           path: reports/live-mobile-print-pdf
           if-no-files-found: warn
           retention-days: 14
