@@ -4,7 +4,7 @@ import crypto from 'node:crypto';
 import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { verifyReleaseCandidate } from './release-candidate-lib.mjs';
+import { verifyReleaseCandidate, verifyLegacyTtsLiveBytes } from './release-candidate-lib.mjs';
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const DIST = path.join(ROOT, 'dist');
@@ -214,6 +214,7 @@ async function verifyAttempt(attempt) {
   const provenance = parseJson(await fetchBuffer(expected.provenancePath, attempt, 'deployment-provenance'), 'deployment provenance');
   assertProvenance(provenance);
 
+  const legacyLiveEvidence = await verifyLegacyTtsLiveBytes({ dist: DIST, fetchBuffer, attempt });
   const routeEvidence = [];
   for (const route of ROUTES) {
     const page = await fetchBuffer(route, attempt, `html-${route.replace(/\W+/g, '-')}`);
@@ -289,6 +290,7 @@ async function verifyAttempt(attempt) {
       candidateDigest: provenance.artifact.digest,
     },
     routeEvidence,
+    legacyLiveEvidence,
     assets: {
       controller: { path: expected.controllerPath, revision: md5(controller.buffer), sha256: sha256(controller.buffer).slice('sha256:'.length) },
       engine: { path: expected.enginePath, revision: md5(engine.buffer), sha256: sha256(engine.buffer).slice('sha256:'.length) },

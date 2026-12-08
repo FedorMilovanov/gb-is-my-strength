@@ -120,6 +120,27 @@ function fileRecord(root, relativePath, publicPath = `/${relativePath}`) {
   };
 }
 
+
+export async function verifyLegacyTtsLiveBytes({ dist, fetchBuffer, attempt }) {
+  const siteFile = 'js/site.js';
+  const revision = crypto.createHash('md5').update(fs.readFileSync(path.join(dist, siteFile))).digest('hex').slice(0, 8);
+  const targets = [
+    ['legacy-bibliography', 'nagornaya/istochniki/index.html', '/nagornaya/istochniki/'],
+    ['legacy-findings', 'nagornaya/nakhodki/index.html', '/nagornaya/nakhodki/'],
+    ['legacy-runtime', siteFile, `/js/site.js?v=${revision}`],
+  ];
+  const evidence = {};
+  for (const [label, relative, publicPath] of targets) {
+    const record = fileRecord(dist, relative, publicPath);
+    const response = await fetchBuffer(record.path, attempt, label);
+    assert.equal(response.buffer.length, record.bytes, `${label}: live byte count mismatch`);
+    const digest = `sha256:${sha256Buffer(response.buffer)}`;
+    assert.equal(digest, record.sha256, `${label}: live SHA-256 mismatch`);
+    evidence[label] = { path: record.path, url: response.url, bytes: response.buffer.length, sha256: digest };
+  }
+  return evidence;
+}
+
 function countHtmlRoutes(dist) {
   return walkFiles(dist).filter((relativePath) => relativePath === 'index.html' || relativePath.endsWith('/index.html')).length;
 }

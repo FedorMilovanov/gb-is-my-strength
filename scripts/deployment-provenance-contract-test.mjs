@@ -12,6 +12,7 @@ import {
   assertPublicPagesTree,
   prepareReleaseCandidate,
   verifyReleaseCandidate,
+  verifyLegacyTtsLiveBytes,
 } from './release-candidate-lib.mjs';
 import {
   assertReleaseControlPlaneBoundary,
@@ -45,6 +46,43 @@ function fixture() {
   return { root, dist };
 }
 
+
+async function testLegacyTtsLiveBytes(root) {
+  const dist = path.join(root, 'legacy-live-fixture');
+  const fixture = new Map([
+    ['/nagornaya/istochniki/', ['nagornaya/istochniki/index.html', '<body data-tts-policy="disabled">Bibliography</body>']],
+    ['/nagornaya/nakhodki/', ['nagornaya/nakhodki/index.html', '<body data-tts-policy="required">Findings</body>']],
+    ['/js/site.js?v=03cfd746', ['js/site.js', 'legacy tts source\n']],
+  ]);
+  for (const [relative, value] of fixture.values()) {
+    const file = path.join(dist, relative);
+    fs.mkdirSync(path.dirname(file), { recursive: true });
+    fs.writeFileSync(file, value);
+  }
+  const requested = [];
+  const fetchFixture = (mutatedPath, mode) => async (url, attempt) => {
+    requested.push(url);
+    assert.equal(attempt, 7);
+    const entry = fixture.get(url);
+    assert.ok(entry, `unexpected live request: ${url}`);
+    if (url === mutatedPath && mode === 'missing') throw new Error('HTTP 404');
+    let buffer = Buffer.from(entry[1]);
+    if (url === mutatedPath && mode === 'digest') { buffer = Buffer.from(buffer); buffer[0] ^= 1; }
+    if (url === mutatedPath && mode === 'length') buffer = buffer.subarray(1);
+    return { url: 'https://example.test' + url, buffer };
+  };
+  const evidence = await verifyLegacyTtsLiveBytes({ dist, fetchBuffer: fetchFixture(), attempt: 7 });
+  assert.deepEqual(requested, [...fixture.keys()]);
+  assert.deepEqual(Object.keys(evidence), ['legacy-bibliography', 'legacy-findings', 'legacy-runtime']);
+  assert.equal(evidence['legacy-runtime'].path, '/js/site.js?v=03cfd746');
+  for (const url of fixture.keys()) {
+    await assert.rejects(verifyLegacyTtsLiveBytes({ dist, fetchBuffer: fetchFixture(url, 'digest'), attempt: 7 }), /live SHA-256 mismatch/);
+    await assert.rejects(verifyLegacyTtsLiveBytes({ dist, fetchBuffer: fetchFixture(url, 'length'), attempt: 7 }), /live byte count mismatch/);
+    await assert.rejects(verifyLegacyTtsLiveBytes({ dist, fetchBuffer: fetchFixture(url, 'missing'), attempt: 7 }), /HTTP 404/);
+  }
+  console.log('Legacy TTS live byte witness: positive + 9 negative controls PASS');
+}
+
 function gitRunner({ releaseSha, controlPlaneSha, checkedOutSha = releaseSha, mainSha = controlPlaneSha, ancestor = true }) {
   return (_command, args) => {
     if (args[0] === 'rev-parse' && args[2] === 'HEAD^{commit}') {
@@ -73,6 +111,7 @@ const identity = {
 
 const { root, dist } = fixture();
 try {
+  await testLegacyTtsLiveBytes(root);
   const prepared = prepareReleaseCandidate({ root, dist, ...identity });
   const { manifest, pointer, stats } = prepared;
   assert.equal(manifest.schemaVersion, 4);

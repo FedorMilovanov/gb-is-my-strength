@@ -275,6 +275,8 @@ export function validate({ workflow, candidateWorkflow, genealogyScope, diagnost
   matches('live preserves preflight evidence', live, /phase:\s*'preflight'[\s\S]*catch \(error\) \{\s*failPreflight\(error\);/);
   matches('TTS checks two identities', tts, /RELEASE_SHA[\s\S]*CONTROL_PLANE_SHA[\s\S]*expectedReleaseSha[\s\S]*expectedControlPlaneSha/);
   matches('TTS preserves preflight evidence', tts, /phase:\s*'preflight'[\s\S]*catch \(error\) \{\s*failPreflight\(error\);/);
+  has('legacy TTS live witness called', tts, 'await verifyLegacyTtsLiveBytes({ dist: DIST, fetchBuffer, attempt })');
+  has('legacy TTS live witness retained', tts, '    legacyLiveEvidence,');
   has('TTS workflow owns contract', ttsWorkflow, 'scripts/release-pipeline-contract-test.mjs');
   has('TTS workflow executes contract', ttsWorkflow, 'node scripts/release-pipeline-contract-test.mjs');
 
@@ -321,6 +323,13 @@ export function validate({ workflow, candidateWorkflow, genealogyScope, diagnost
   has('TTS retained legacy interception guard', ttsBrowser, 'Obsolete Vosk interception layer is still referenced');
   has('TTS retained document client ownership guard', ttsBrowser, 'Heavyweight Vosk ownership leaked');
   has('TTS retained strict route result assertion', ttsBrowser, 'assert.equal(failures.length, 0');
+  has('TTS route inventory required', ttsBrowser, 'assert.ok(Array.isArray(report.routes) && report.routes.length > 0');
+  has('TTS route inventory unique', ttsBrowser, 'assert.equal(expected.size, report.routes.length');
+  has('TTS complete viewport matrix', ttsBrowser, 'assert.equal(rows.length, expected.size');
+  has('TTS route belongs to inventory', ttsBrowser, 'assert.ok(row && expected.has(row.route)');
+  has('TTS viewport identity', ttsBrowser, 'assert.equal(row.viewport, viewport');
+  has('TTS route result unique', ttsBrowser, 'assert.ok(!seen.has(row.route)');
+  has('TTS route matrix validation invoked', ttsBrowser, 'const count = validateRouteReport(report);');
   has('TTS install step identity', step(ttsBrowser, 'Install dependencies'), 'id: install');
   has('TTS build step identity', step(ttsBrowser, 'Build production-like routes'), 'id: build');
   for (const name of ['Check syntax and architecture', 'Run deterministic reader runtime', 'Run multitab lock fixture', 'Run recovery ownership fixture', 'Build production-like routes']) {
@@ -355,6 +364,42 @@ const sources = {
   indexNow: read('scripts/build-indexnow-urls.js'),
 };
 assert.deepEqual(validate(sources), []);
+
+// Execute the actual report consumer from the workflow, without a browser/build.
+const crawlStep = step(candidateJob(sources.ttsWorkflow, 'browser-contract'), 'Crawl every production-like TTS route');
+const reportGateSource = crawlStep.match(/function validateRouteReport\(report\) \{[\s\S]*?\n          \}/)?.[0];
+assert.ok(reportGateSource, 'TTS report validator source missing');
+// The closing brace is at the heredoc's indentation, not an inner block.
+const validateRouteReport = new Function('assert', reportGateSource + '\nreturn validateRouteReport;')(assert);
+const ttsFixtureRoutes = ['/fixture/one/', '/fixture/two/'];
+const ttsFixture = {
+  routes: ttsFixtureRoutes,
+  desktop: ttsFixtureRoutes.map(route => ({ route, viewport: 'desktop-1440', status: 'pass' })),
+  mobile: ttsFixtureRoutes.map(route => ({ route, viewport: 'mobile-390', status: 'pass' })),
+};
+assert.equal(validateRouteReport(ttsFixture), 4);
+const ttsReportMutations = [
+  ['missing mobile', x => { delete x.mobile; }, /missing result array/],
+  ['empty mobile', x => { x.mobile = []; }, /incomplete route matrix/],
+  ['empty both', x => { x.desktop = []; x.mobile = []; }, /incomplete route matrix/],
+  ['duplicate desktop', x => { x.desktop[0] = x.desktop[1]; }, /duplicate route/],
+  ['unexpected desktop', x => { x.desktop[0].route = '/unknown/'; }, /unexpected route/],
+  ['wrong viewport', x => { x.mobile[0].viewport = 'desktop-1440'; }, /wrong viewport/],
+  ['failed row', x => { x.mobile[0].status = 'harness-or-route-error'; }, /harness-or-route-error/],
+  ['empty inventory', x => { x.routes = []; }, /inventory is empty/],
+  ['duplicate inventory', x => { x.routes[0] = x.routes[1]; }, /duplicate TTS inventory/],
+  ['invalid inventory route', x => { x.routes[0] = null; }, /invalid TTS route/],
+  ['null row', x => { x.desktop[0] = null; }, /unexpected route/],
+  ['extra result', x => { x.mobile.push(x.mobile[0]); }, /incomplete route matrix/],
+  ['missing status', x => { delete x.desktop[0].status; }, /"route"/],
+];
+for (const [name, mutate, reason] of ttsReportMutations) {
+  const report = JSON.parse(JSON.stringify(ttsFixture));
+  mutate(report);
+  assert.throws(() => validateRouteReport(report), reason, name);
+}
+console.log('TTS route report gate: positive + ' + ttsReportMutations.length + ' negative controls PASS');
+
 
 // Exercise the actual pre-publish shell from the workflow. A local Git shim
 // makes the remote ref observation deterministic; never contact Pages.
@@ -645,6 +690,13 @@ const mutations = [
     ['TTS fixture failures suppress later fixtures', "if: ${{ !cancelled() && steps.install.outcome == 'success' }}", 'if: ${{ success() }}'],
     ['TTS crawl failure suppresses geometry', "if: ${{ !cancelled() && steps.build.outcome == 'success' }}", 'if: ${{ success() }}'],
     ['TTS route failures waived', 'assert.equal(failures.length, 0', 'assert.equal(0, 0'],
+    ['TTS inventory absent', 'assert.ok(Array.isArray(report.routes) && report.routes.length > 0', 'assert.ok(true'],
+    ['TTS inventory duplicate accepted', 'assert.equal(expected.size, report.routes.length', 'assert.equal(0, 0'],
+    ['TTS viewport incomplete accepted', 'assert.equal(rows.length, expected.size', 'assert.equal(0, 0'],
+    ['TTS unlisted route accepted', 'assert.ok(row && expected.has(row.route)', 'assert.ok(true'],
+    ['TTS incorrect viewport accepted', 'assert.equal(row.viewport, viewport', 'assert.equal(0, 0'],
+    ['TTS duplicate result accepted', 'assert.ok(!seen.has(row.route)', 'assert.ok(true'],
+    ['TTS report gate not called', 'const count = validateRouteReport(report);', 'const count = report.desktop.length;'],
     ['TTS missing Gill evidence', '            reports/gill-mobile-play-smoke.log\n', ''],
     ['TTS omits former Polish-only trigger', '      - "scripts/tts-ort-worker-path-contract.js"\n', ''],
     ['TTS duplicate dictionary', 'node scripts/tts-stress-dictionary-contract.js 2>&1 | tee', 'node scripts/tts-stress-dictionary-contract.js && node scripts/tts-stress-dictionary-contract.js 2>&1 | tee'],
@@ -716,6 +768,8 @@ const mutations = [
   ['verifier ignores control', { ...sources, verifier: sources.verifier.replace(/\n\s*expectedControlPlaneSha,\n/, '\n') }],
   ['live Home bytes unchecked', { ...sources, live: sources.live.replace("assert.equal(homeResponse.buffer.length, localHomeBuffer.length, 'home-index: live byte count mismatch');", '') }],
   ['live Home digest unchecked', { ...sources, live: sources.live.replace("assert.equal(homeDigest, localHomeDigest, 'home-index: live SHA-256 mismatch');", '') }],
+  ['legacy TTS live witness omitted', { ...sources, tts: sources.tts.replace('await verifyLegacyTtsLiveBytes({ dist: DIST, fetchBuffer, attempt })', '{}') }],
+  ['legacy TTS live evidence omitted', { ...sources, tts: sources.tts.replace('    legacyLiveEvidence,', '') }],
   ['TTS control ignored', { ...sources, tts: sources.tts.replace('expectedControlPlaneSha: CONTROL_PLANE_SHA,', '') }],
   ['diagnostics rebuilds', { ...sources, diagnostics: `${sources.diagnostics}\n# npm ci\n# npm run strangler:build:production-like\n` }],
 ];
