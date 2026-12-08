@@ -538,6 +538,55 @@ async function checkStorageAndSelectionRaces(name,driver,base) {
     await a.waitForFunction(()=>window.qaClearDelivered===true);
     const fresh=await a.evaluate(async key=>({result:await window.GBLibraryStorage.mutateLibrary([key],()=>({changes:{[key]:[{id:'fresh',text:'fresh note'}]}})),raw:localStorage.getItem(key)}),key);
     assert.equal(fresh.result.ok,true);assert.equal(JSON.parse(fresh.raw)[0].id,'fresh');
+    // Real IndexedDB and Web Locks, with a deterministic stale renderer read
+    // injected only for this key. A fresh peer commit must not be overwritten.
+    await b.waitForFunction(({key,raw})=>localStorage.getItem(key)===raw,{key,raw:fresh.raw});
+    const peerRows=[{id:'peer',text:'newer peer note'}];
+    const peerWrite=await b.evaluate(({key,rows})=>GBLibraryStorage.mutateLibrary([key],()=>({changes:{[key]:rows}})),{key,rows:peerRows});
+    assert.equal(peerWrite.ok,true);
+    const peerRaw=JSON.stringify(peerRows);
+    await a.waitForFunction(({key,raw})=>localStorage.getItem(key)===raw,{key,raw:peerRaw});
+    const rejected=await a.evaluate(async({key,stale})=>{
+      const original=Storage.prototype.getItem;let prepared=0;
+      Storage.prototype.getItem=function(k){return this===localStorage&&k===key?stale:original.call(this,k)};
+      try{
+        const result=await GBLibraryStorage.mutateLibrary([key],stores=>{
+          prepared++;return {changes:{[key]:[...stores[key],{id:'stale',text:'must not commit'}]}};
+        });
+        return {result,prepared};
+      }finally{Storage.prototype.getItem=original;}
+    },{key,stale:fresh.raw});
+    assert.equal(rejected.result.ok,false);assert.equal(rejected.result.reason,'storage-changed');
+    assert.equal(rejected.prepared,0,'stale renderer must not enter preparation');
+    assert.equal(await b.evaluate(key=>localStorage.getItem(key),key),peerRaw);
+    const successor=await a.evaluate(key=>GBLibraryStorage.mutateLibrary([key],stores=>({
+      changes:{[key]:[...stores[key],{id:'fresh-successor',text:'new edit'}]}
+    })),key);
+    assert.equal(successor.ok,true);
+    const archive=await a.evaluate(()=>GBLibraryStorage.snapshotRaw());
+    assert.equal(archive.ok,true);
+    // Explicit recovery is permitted for an absent projection only when its
+    // bytes match the known authority; external nonempty conflicts are refused.
+    const restored=await a.evaluate(async({key,raw})=>{
+      localStorage.removeItem(key);
+      const result=await GBLibraryStorage.restoreRaw(raw);
+      return {result,actual:localStorage.getItem(key)};
+    },{key,raw:archive.raw});
+    assert.equal(restored.result.ok,true);assert.equal(restored.actual,archive.raw[key]);
+    const conflict=await a.evaluate(async({key,raw})=>{
+      const external=JSON.stringify([{id:'legacy',text:'unannounced legacy writer'}]);
+      localStorage.setItem(key,external);
+      const snapshot=await GBLibraryStorage.snapshotRaw();
+      const refusal=await GBLibraryStorage.restoreRaw(raw);
+      const mutation=await GBLibraryStorage.mutateLibrary([key],()=>({changes:{[key]:[]}}));
+      return {snapshot,refusal,mutation,actual:localStorage.getItem(key),external};
+    },{key,raw:archive.raw});
+    assert.equal(conflict.snapshot.ok,true);
+    assert.equal(conflict.snapshot.raw[key],conflict.external);
+    assert.equal(conflict.snapshot.authorityRaw[key],archive.raw[key]);
+    assert.equal(conflict.refusal.ok,false);assert.equal(conflict.mutation.ok,false);
+    assert.equal(conflict.actual,conflict.external,'unknown legacy bytes must remain intact');
+    console.log('PASS',name,'durable authority stale projection, clear, fresh successor and recovery');
     assert.deepEqual(errors,[]);
     console.log('PASS',name,'same-origin storage and selection races');
   } finally {await context.close();await browser.close();}
