@@ -519,7 +519,7 @@ try {
           className: typeof node.className === 'string' ? node.className.slice(0, 120) : '',
           text: String(node.textContent || '').replace(/\s+/g, ' ').trim().replace(/GBP_R\d+_[AK]\d+_[SE]/g, '').slice(0, 120),
           height: Math.round(rect.height),
-          linkedCard: node.matches('.context-links > a[href],.series-card'),
+          linkedCard: node.matches('.context-links > a[href],.context-links > .gill-linked-card,.series-card'),
           breakInside: getComputedStyle(node).breakInside
         };
       });
