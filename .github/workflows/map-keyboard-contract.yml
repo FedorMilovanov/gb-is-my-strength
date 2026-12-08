@@ -49,6 +49,8 @@ jobs:
       - uses: actions/setup-node@820762786026740c76f36085b0efc47a31fe5020 # v7.0.0
         with:
           node-version: '22.23.4'
+      - name: Verify capabilities entry order (meta-PASS after sub-suites)
+        run: node scripts/map-capabilities-entry-contract-test.js
       - name: Verify route capability runtime contract
         run: node scripts/map-capabilities-contract-test.js
       - name: Verify source keyboard policy

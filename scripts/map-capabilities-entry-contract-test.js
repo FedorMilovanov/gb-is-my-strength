@@ -53,11 +53,19 @@ check('PASS-строка стоит после всех под-сьютов (н�
 });
 
 check('каждый под-сьют вызван ровно один раз', () => {
-  const names = [...SRC.matchAll(/require\('\.\/(map-[^']+)' \)/g)];
-  void names;
   const calls = [...SRC.matchAll(/require\('\.\/map-[^']+contract-test\.js'\)\.run[A-Za-z]+\(\);/g)].map((m) => m[0]);
   const uniq = new Set(calls);
   assert(uniq.size === calls.length, `duplicate sub-suite calls: ${calls.length - uniq.size}`);
+});
+
+check('CI-вход запускает этот контракт (map-keyboard-contract.yml, source-contract)', () => {
+  const wfPath = path.join(ROOT, '.github', 'workflows', 'map-keyboard-contract.yml');
+  assert(fs.existsSync(wfPath), 'workflow map-keyboard-contract.yml missing');
+  const wf = fs.readFileSync(wfPath, 'utf8');
+  assert(
+    /node scripts\/map-capabilities-entry-contract-test\.js/.test(wf),
+    'workflow must run `node scripts/map-capabilities-entry-contract-test.js` — иначе страж порядка не исполняется в CI (репо-конвенция: явный шаг, см. writer-lease/vosk-loader)',
+  );
 });
 
 console.log(`\npassed=${passed} failed=${failed}`);
