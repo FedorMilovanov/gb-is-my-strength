@@ -260,6 +260,11 @@ sha256 `59a9b3e6f53082acbf154d5a8316a87c4b4236808d95c8751a5157bd827eb930`; об�
 1536×960 и 6144×3840 на всех 11 листах. Второй прогон поверх готового парка — те же 11/11, leftovers 0.
 Evidence: `export-park-composed.json`, `export-park-composed-rerun.json`.
 
+Сверка всех 11 маршрутов на composed-дереве (`route-sweep-composed.json`): ровно одно расхождение
+между unpatched и patched — `ishod` (было `route gap boundary is no longer valid`, стало 3 коридора).
+Остальные 10 маршрутов без authority дают одинаковый вердикт до и после патча и `corridors = 0`,
+то есть guard не задевает legacy-листы с параллельными стадиями.
+
 Оба пути интеграции проверены и эквивалентны: дерево, собранное тремя helper'ами, и дерево,
 собранное копированием `patches/*.patched.js` поверх `71b2d960`, совпадают побайтово
 (`sha256` route `b3ed6767…`, sheet `153f252b…`, `diff -rq scripts` чист). На копии-дереве прогнаны
