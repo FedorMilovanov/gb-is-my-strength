@@ -29,6 +29,7 @@ on:
       - 'scripts/check-print-geometry-contract.js'
       - 'scripts/engine-sweep.mjs'
       - 'scripts/lib/reader-pdf-*.mjs'
+      - 'scripts/lib/print-uri-geometry.py'
       - 'scripts/reader-pdf-bundle-contract.mjs'
       - 'scripts/reader-pdf-projection-contract.mjs'
       - 'scripts/print-paper-pdf-audit.py'
@@ -76,7 +77,13 @@ jobs:
       - run: npx playwright install --with-deps chromium webkit
       - run: |
           sudo apt-get update
-          sudo apt-get install -y poppler-utils python3-pil
+          sudo apt-get install -y poppler-utils python3-pil python3-venv
+      - name: Install exact physical URI parser
+        shell: bash
+        run: |
+          python3 -m venv --system-site-packages "$RUNNER_TEMP/gb-print-uri-venv"
+          "$RUNNER_TEMP/gb-print-uri-venv/bin/python" -m pip install --disable-pip-version-check --no-deps PyMuPDF==1.26.7
+          printf 'GB_PRINT_URI_PYTHON=%s\n' "$RUNNER_TEMP/gb-print-uri-venv/bin/python" >> "$GITHUB_ENV"
       - name: Prove private PDF publication and byte-to-review parity
         shell: bash
         run: |

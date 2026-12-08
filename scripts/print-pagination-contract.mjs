@@ -1135,6 +1135,87 @@ try {
   if (report.nagornayaFormats.length !== 8) report.failures.push('Nagornaya physical matrix incomplete');
   if (report.nagornayaOverlayPrint.length !== 2) report.failures.push('Nagornaya overlay physical matrix incomplete');
 
+  // Existing Print Paper owner: the real Gill route, normal and deliberately
+  // oversized linked card. Inspect actual PDF URI rectangles, not CSS alone.
+  const gillUriDir=join(OUT,'gill-linked-card-uri');
+  await mkdir(gillUriDir,{recursive:true});
+  report.gillLinkedCardUri=[];
+  const uriPython=process.env.GB_PRINT_URI_PYTHON||'python3';
+  const uriScript=join(ROOT,'scripts/lib/print-uri-geometry.py');
+  execFileSync(uriPython,[uriScript,'--self-test'],{stdio:'inherit'});
+  const gillTargets=['dzhon-gill-istoricheskiy-kontekst','dzhon-gill-chast-1-chelovek',
+    'dzhon-gill-chast-2-uchenyi','dzhon-gill-chast-4-ekzeget','dzhon-gill-chast-3-nasledie']
+    .map(slug=>base+'/articles/'+slug+'/');
+  const gillMarkers=Array.from({length:60},(_,i)=>'GILLSTRESS'+String(i+1).padStart(3,'0'));
+  const gillSentence='A plain numbered paper witness preserves the exact inserted paragraph.';
+  for(const javaScriptEnabled of [true,false]){
+    let normalTargets=null;
+    for(const stress of [false,true]){
+      const name='gill-linked-'+(javaScriptEnabled?'js':'nojs')+'-'+(stress?'stress':'normal');
+      const context=await browser.newContext({viewport:{width:1240,height:900},javaScriptEnabled,serviceWorkers:'block'});
+      try {
+        const page=await context.newPage(),errors=[];
+        page.on('pageerror',error=>errors.push(String(error)));
+        await page.route('**/*',r=>r.request().url().startsWith(base+'/')?r.continue():r.abort());
+        const response=await page.goto(base+'/articles/dzhon-gill-spravochnik/',{waitUntil:'load'});
+        if(response?.status()!==200)throw Error('Gill route not served');
+        await page.evaluate(async()=>{await document.fonts?.ready;});
+        const cards=page.locator('article.article-body .context-links');
+        if(await cards.count()!==1)throw Error('Gill linked-card source missing or ambiguous');
+        const actual=await cards.locator('a[href]').evaluateAll(links=>links.map(link=>link.href));
+        if(JSON.stringify(actual)!==JSON.stringify(gillTargets))throw Error('Gill authored target inventory changed');
+        if(stress) {
+          await cards.evaluate((grid,{markers,sentence})=>{
+            const first=grid.firstElementChild;
+            if(!first)throw Error('Gill stress host missing');
+            for(const marker of markers){
+              const p=document.createElement('p');
+              p.textContent=marker+' '+Array(12).fill(sentence).join(' ');
+              first.appendChild(p);
+            }
+          },{markers:gillMarkers,sentence:gillSentence});
+        }
+        const pdf=join(gillUriDir,name+'.pdf');
+        await page.pdf({path:pdf,format:'A4',printBackground:true,preferCSSPageSize:true,tagged:true});
+        const paper=paperFormatWitness(pdf,'A4');
+        const text=execFileSync('pdftotext',['-enc','UTF-8','-layout',pdf,'-'],{encoding:'utf8',maxBuffer:32*1024*1024});
+        await writeFile(join(gillUriDir,name+'.txt'),text);
+        const row={name,paper,errors,pdf:'gill-linked-card-uri/'+name+'.pdf'};
+        report.gillLinkedCardUri.push(row);
+        const counts=new Map();
+        for(const marker of text.match(/\bGILLSTRESS\d{3}\b/g)||[])counts.set(marker,(counts.get(marker)||0)+1);
+        row.markerCount=[...counts.values()].reduce((a,b)=>a+b,0);
+        const expectedCount=stress?gillMarkers.length:0;
+        if(row.markerCount!==expectedCount||counts.size!==expectedCount||
+          (stress&&gillMarkers.some(marker=>counts.get(marker)!==1)))
+          report.failures.push(name+': physical stress marker conservation failed');
+        const compact=normalizePdfText(text),sentence=normalizePdfText(gillSentence);
+        row.sentenceCount=compact.split(sentence).length-1;
+        if(row.sentenceCount!==expectedCount*12)report.failures.push(name+': physical stress text conservation failed');
+        // Compare both parsers on exactly the bytes produced above. A nonzero
+        // witness status is a real contract failure, but retain its JSON.
+        let raw;
+        try {
+          raw=execFileSync(uriPython,[uriScript,'--pdf',pdf,'--required-json',JSON.stringify(gillTargets)],
+            {encoding:'utf8',maxBuffer:8*1024*1024});
+        } catch(error) {
+          raw=String(error.stdout||'');
+          report.failures.push(name+': physical URI geometry rejected PDF');
+          if(!raw)throw error;
+        }
+        row.geometry=JSON.parse(raw);
+        if(!Array.isArray(row.geometry.targets)||row.geometry.failureCount!==0||row.geometry.pages!==paper.total)
+          report.failures.push(name+': invalid physical URI geometry or page inventory');
+        if(!stress)normalTargets=row.geometry.targets;
+        else if(!normalTargets||JSON.stringify(normalTargets)!==JSON.stringify(row.geometry.targets))
+          report.failures.push(name+': stress changed the distinct URI target inventory');
+        if(paper.failures.length||errors.length)report.failures.push(name+': '+JSON.stringify({paper:paper.failures,errors}));
+      }catch(error){report.failures.push(name+': '+String(error));}
+      finally{await context.close();}
+    }
+  }
+  if(report.gillLinkedCardUri.length!==4)report.failures.push('Gill physical URI profile matrix incomplete');
+
   // G3 finance lead: native paper, authored route, separate artifacts to
   // preserve the existing fixed paper-format matrix and independent raster gate.
   // A4 was the real split counterexample; Letter is the positive control.
