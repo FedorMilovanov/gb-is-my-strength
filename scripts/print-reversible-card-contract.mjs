@@ -346,6 +346,70 @@ try {
   }
 
   await context.close();
+
+  // The screen-first path is distinct from the emulated print witness above.
+  // On mobile reduced-motion, flipping after a first print used to split the
+  // English verse between two sheets. Do not prepare/reset or emulate print.
+  report.nativeMobile = [];
+  const expectedFaces = report.modes[0]?.faceTexts;
+  if (!expectedFaces || expectedFaces.length !== 2 || expectedFaces.some(lines => !lines.length)) {
+    report.failures.push('native mobile: missing authored face authority');
+  } else {
+    const mobileContext = await browser.newContext({
+      viewport: { width: 390, height: 844 }, isMobile: true, hasTouch: true,
+      reducedMotion: 'reduce', colorScheme: 'light', serviceWorkers: 'block',
+    });
+    try {
+      const mobile = await mobileContext.newPage();
+      await mobile.route('**/*', route => route.request().url().startsWith(base + '/') ? route.continue() : route.abort());
+      await mobile.goto(base + ROUTE, { waitUntil: 'load' });
+      await mobile.waitForFunction(() => window.GBPrintPagination?.geometryVersion === 3);
+      await mobile.evaluate(async () => { await document.fonts?.ready; });
+      const mobileCard = mobile.locator(CARD_SELECTOR);
+      const screenState = () => mobileCard.evaluate(card => ({
+        flipped: card.classList.contains('flipped'),
+        flow: card.getAttribute('data-print-flow'),
+        printing: matchMedia('print').matches,
+        monolith: document.querySelectorAll('[data-gb-print-monolith]').length,
+      }));
+      for (const format of ['A4', 'Letter']) {
+        let frontText = null;
+        for (const flipped of [false, true]) {
+          const label = 'native-mobile-' + format.toLowerCase() + '-' + (flipped ? 'back' : 'front');
+          await mobileCard.evaluate((card, desired) => {
+            if (card.classList.contains('flipped') !== desired) card.click();
+          }, flipped);
+          await mobile.waitForFunction(desired => document.querySelector('.gill-hymn-card')?.classList.contains('flipped') === desired, flipped);
+          const before = await screenState();
+          if (before.flipped !== flipped || before.flow !== null || before.printing || before.monolith) {
+            report.failures.push(label + ': dirty screen before direct physical print');
+          }
+          const pdf = join(MARKERS, label + '.pdf');
+          await mobile.pdf({ path: pdf, format, printBackground: true, preferCSSPageSize: true });
+          const text = execFileSync('pdftotext', ['-layout', pdf, '-'], { encoding: 'utf8', maxBuffer: 8 * 1024 * 1024 });
+          const pages = text.split('\f').map(normalize);
+          const facePages = expectedFaces.map(lines =>
+            pages.flatMap((paper, index) => lines.every(line => paper.includes(normalize(line))) ? [index + 1] : []));
+          const complete = facePages.every(matches => matches.length === 1) && facePages[1][0] === facePages[0][0] + 1;
+          const info = execFileSync('pdfinfo', [pdf], { encoding: 'utf8', env: { ...process.env, LC_ALL: 'C' } });
+          const size = info.match(/^Page size:\s+([\d.]+) x ([\d.]+) pts/m);
+          const wanted = format === 'Letter' ? [612, 792] : [595.28, 841.89];
+          const physicalFormat = !!size && wanted.every((pt, index) => Math.abs(Number(size[index + 1]) - pt) <= 2);
+          const hintAbsent = !normalize(text).includes(normalize(SCREEN_HINT));
+          await mobile.waitForFunction(() => !matchMedia('print').matches && !document.querySelector('[data-gb-print-monolith]'));
+          const restored = JSON.stringify(await screenState()) === JSON.stringify(before);
+          const pairParity = !flipped || text === frontText;
+          if (!flipped) frontText = text;
+          if (!complete || !physicalFormat || !hintAbsent || !restored || !pairParity) {
+            report.failures.push(label + ': direct native mobile card contract failed');
+          }
+          report.nativeMobile.push({ label, facePages, complete, physicalFormat, hintAbsent, restored, pairParity, pdf: 'markers/' + label + '.pdf' });
+        }
+      }
+    } finally {
+      await mobileContext.close();
+    }
+  }
 } finally {
   await browser.close().catch(() => {});
   await new Promise((resolve) => server.close(resolve));

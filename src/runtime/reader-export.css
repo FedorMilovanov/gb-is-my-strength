@@ -110,3 +110,14 @@
   }
   html body figure.gbs2-hero .gbs2-hero-cap i { display: none; }
 }
+
+/* This authored bilingual hymn spans two sheets. Native mobile print after a
+   screen flip can split the short English face despite break-inside: avoid.
+   Start the translation's original on its own sheet; leave other cards alone. */
+@media print {
+  html body .gill-hymn-card > .flip-card-inner > .flip-card-back,
+  html body .gill-hymn-card.flipped > .flip-card-inner > .flip-card-back {
+    break-before: page !important;
+    page-break-before: always !important;
+  }
+}
