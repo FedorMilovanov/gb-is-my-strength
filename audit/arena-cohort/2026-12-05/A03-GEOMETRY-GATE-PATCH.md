@@ -265,6 +265,23 @@ Evidence: `export-park-composed.json`, `export-park-composed-rerun.json`.
 Остальные 10 маршрутов без authority дают одинаковый вердикт до и после патча и `corridors = 0`,
 то есть guard не задевает legacy-листы с параллельными стадиями.
 
+### 5.3 Третий target: `#2448 × main` (актуальный `main`, не только #2466)
+
+`git merge-tree --write-tree 71b2d960 origin/main` — чисто, tree `cae672e2…`. В этом слиянии
+`scripts/atlas-export-sheet.js` равен `fa66af61…`, то есть **ровно тому base blob, на который
+рассчитаны helper'ы**: все три патча применяются без rebase и без пересчёта `BASE_BLOB`.
+`karty/ishod/route.json` здесь — авторские байты `14d2fb78…` (не KANON `d16f9e97…`), resolver
+принимает их и до, и после патча (3 коридора).
+
+| проверка на `#2448 × main` | результат |
+| --- | --- |
+| три helper'а | applied, `BASE_BLOB` совпал |
+| транзакции | 13/13 |
+| полный экспорт | 11/11, exit 0, leftovers 0 |
+| `ishod.svg` | 3 коридора, 2 подпути, отдельных узлов `pihahiroth` — 0 (три вхождения `data-pid` — сами коридоры) |
+
+Evidence: `export-transaction-verification-maintree.json`, `export-park-maintree.json`.
+
 Оба пути интеграции проверены и эквивалентны: дерево, собранное тремя helper'ами, и дерево,
 собранное копированием `patches/*.patched.js` поверх `71b2d960`, совпадают побайтово
 (`sha256` route `b3ed6767…`, sheet `153f252b…`, `diff -rq scripts` чист). На копии-дереве прогнаны
