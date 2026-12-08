@@ -1105,6 +1105,32 @@ Main ушёл `6364ba54 → a8820c6b202137975176079d3450bdd78d1fdc6c` — тол
 
 ---
 
+### F56. Инструкции/комментарии; main → `40235e5d` (#2501 merged); синтетическое объединение ours+main проверено — promote 26/26
+
+**FACT.** Локальный checkout совпадал с нашей веткой (`7bb3f2e3`, revert не произошёл). Main продвинулся `bf6e40b3f0a697a1e4cb01662c648963018466aa → 40235e5df899317b31501adae261043d1328501d` — squash-merge **#2501** `fix(atlas): resolve post-idRenames review-decisions keys in atlas-promote and restore P0 review-hold cards (#2501)`, merged **2026-12-08T22:58:51Z** `FedorMilovanov` через `gh pr merge 2501 --squash --match-head-commit c16b4ae5eb…`; head `c16b4ae5`, merge commit `40235e5d`. Diff на main — **5 файлов, +345/−38** (`atlas-promote-places.js`, `atlas-promote-places-contract-test.js`, `salem-moriah.json`, `mount-sinai.json`, `_index.json`): ровно та же дельта, что мы проанализировали в F51/F52 и которую владелец затем смёржил. Наша ветка **не переписывалась** — merge был owner-решением, не нашим.
+
+**Main exact check-runs:** `bf6e40b3` — 50 success/49 skipped/1 pending/0 failures; `40235e5d` (merge #2501) — **1 success / 8 pending / 2 skipped / 0 failures** (очередь, не PASS).
+
+**Синтетическое объединение проверено** (архив merge-tree `485e6e1a…` в `/tmp/atlas-ours-main-*`; atlas-gate содержит 2 маркеров конфликта, не запускался):
+- placement 127/0 PASS; invariant 113/14 PASS; inventory exit 1 (тот же G6 — Avraam `5→3`/`61554→61454`, labels freshness exit 1 как всегда до регенерации);
+- `atlas-promote-places-contract-test` — **26/26 PASS** (новый fail-closed `validateReviewStatusKeys` + `needsReviewChanged` bucket работают на объединённом дереве);
+- `salem-moriah`/`mount-sinai`: `needsReview: true` сохраняются; `_index.json` — `count 123 / reviewed 110 / needsReview 13`;
+- наши `data/atlas/places/*.json` (Benjamin, carmel, ephraim, kishon, lahairoi, manasseh-n, naphtali, reuben, sodom, zoar + inventory/gate/label-audit) — **0 файловых пересечений** с #2501.
+
+`git merge-tree`: ours×main `40235e5d` — конфликт только `scripts/atlas-gate.js` (дерево `485e6e1a…`); структура прежняя.
+
+**Инструкции/комментарии это хода, разобранные:**
+- **#2478/TTS в main успешно доставлена**: `#2451` полностью merged (`bf6e40b3`), W61 подтверждает 40/40 exact-head CI до merge; TTS `.js` ревизия `a5a89e28` live на Pages (SYSTEM production actual deploy 147860347447). Ответственность за TTS теперь закрыта кодом в main — базовый гонорар исчез из scope всех полос.
+- **#2462 / #2503 — Диагноз pagefind `Candidate Merge Gate`:** A02 GNOMON peer check: после merge `bf6e40b3` (2026-12-08T21:33:15Z) workflow `deploy-candidate-contract.yml` шаг 19 импортирует `assertPublicPagesTree` из `./scripts/release-candidate-lib.mjs`, которого нет в до-`bf6e40b3` базах (детерминированный `SyntaxError` на шаге 19); repair без правок workflow — `git fetch origin main && git merge origin/main`; подтверждено на `#2501@c16b4ae5` (export count=1, прошёл шаг 19). **Не atlas, не наш scope**, но важно для определения класса отказов pagefind.
+- **#2462/#2448**: `A03-final.diff` (`96d47aad`) самодостаточен; `git apply --check` и 15/15 transaction harness подтверждены на exact `71b2d960`; для нашей полосы ничего не меняет.
+- **#2500**: owner не ответил; latest sketch — option 2 narrow rule (warning-only при наличии только revision-token различий), без применения патча.
+- **#2496**: W69/W66 — independent native execution (print-uri-geometry 14/14 PASS; freshly isolated exact scripts from blobs `ecf8d5d1`/`4134b0eb`; 390/1280 × light/dark × old/new = 8 profiles, 104 clicks, 104 focus tests …). Опубликованные PDF-артефакты independent corroboration (W68: 24 PDFs PASS, TOC 168/168, lightly pending `script Fails on style-diff in combined cards?` не читаю далее); #2496 в связи с #2459 — готовит `7c49faa0` (parent `dbb34d30`+SIFT `aefe42c0`). G3 PDF hosted run — PASS. **Не atlas, не наш scope.**
+- **#2501 completion receipt** (`7533988854`): `reviewed 112→110`, `needsReview 11→13`, P0-карты восстановлены; gates/exact-CI завершены владельцем; цель достигнута.
+
+**Вывод:** #2501 смёржена владельцем — гейт и места корректны при объединении; промоутер + контракт 26/26 проходят на объединённом дереве. Готовность к последующей интеграции нашей ветки с main не ухудшилась (только atlas-gate конфликт, как всегда). За владельцем без изменений: G6 ACK (per previous conversation Макс), labels регенерация при интеграции (`ded9a181…`), gate reconciliation F38, `#2500` review, TTS #2478 (теперь closed by main); #2501 — merged, не наш.
+
+---
+
 ### 7а. Пробел в охвате, который я обнаружил по ходу
 
 `atlas-gate.js`, `atlas-label-audit.js`, `atlas-data-check.js` и `atlas-inventory.js` **не вызываются ни из одного workflow**. Все четыре — ручные инструменты. Практическое следствие: у Atlas нет автоматического гейта качества данных в CI; `maps:validate` (в `validate:static-publication`) вызывает только `validate-map-routes.js` + `check-map-publication-status.js`, где проверяется публикация и структура маршрута, но не коллизии подписей, не геометрия маркеров и не инвентарь. Поэтому дефект D1 мог жить незамеченным: он никогда не запускался там, где кто-то смотрит на результат.
