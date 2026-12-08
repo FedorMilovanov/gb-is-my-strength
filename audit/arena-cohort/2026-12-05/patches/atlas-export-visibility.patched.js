@@ -308,58 +308,20 @@ function recoverInterruptedPromotions(slug) {
     return restored;
   }
 
-  // No journal: a pre-journal handoff (or a hand-cleaned directory) can still be killed in
-  // the middle of a promotion. Backups and staged files are then the only evidence, and
-  // they are treated as one transaction group. In that older code every existing target is
-  // backed up before the first staged file is moved, so a staged artifact that is already
-  // gone proves the promotions had started and the backups cover the previous generation.
-  const stagedNames = ARTIFACT_NAMES(slug).filter((name) => stagedDirs()
-    .some((dir) => fs.existsSync(path.join(OUTDIR, dir, name))));
-  const hadStaging = stagedDirs().length > 0;
-  const promotedNames = ARTIFACT_NAMES(slug).filter((name) => !stagedNames.includes(name));
+  // No journal. The shipped exporter writes the journal before the first rename, so an
+  // unjournaled directory is not evidence of a promotion that started: at most it is staging
+  // left by a run killed while it was still rendering. Neither main nor the #2448 lane ever
+  // shipped a pre-journal backup protocol, so reading "staged file is missing" as "already
+  // promoted" would delete the published PNGs of the previous generation (W378). Abandoned
+  // staging is safe to drop; unjournaled backups are not ours to interpret, so they stop the
+  // run before anything is touched and stay on disk for manual recovery.
   const anyBackup = ARTIFACT_NAMES(slug).some((name) => backupsOf(name).length > 0);
-  const allPublic = ARTIFACT_NAMES(slug).every((name) => fs.existsSync(path.join(OUTDIR, name)));
-  if (allPublic && !hadStaging) {
-    // Coherent trio on the public paths: drop dead backups, nothing else to do.
-    for (const name of ARTIFACT_NAMES(slug)) {
-      for (const entry of backupsOf(name)) {
-        fs.rmSync(path.join(OUTDIR, entry), { force: true });
-        restored.push(entry);
-      }
-    }
-    return restored;
-  }
-  if (stagedNames.length > 0 && promotedNames.length > 0) {
-    // Promotions had started, so roll the whole trio back to the previous generation.
-    for (const name of ARTIFACT_NAMES(slug)) {
-      const target = path.join(OUTDIR, name);
-      const backup = newestBackup(name);
-      if (backup) {
-        fs.rmSync(target, { force: true });
-        fs.renameSync(path.join(OUTDIR, backup), target);
-        restored.push(name);
-      } else if (!stagedNames.includes(name)) {
-        // Nothing existed before this promotion, so the public file is a half-promoted new one.
-        fs.rmSync(target, { force: true });
-        restored.push(`${name} (partial)`);
-      }
-    }
-    dropStaging();
-    return restored;
-  }
   if (anyBackup) {
-    // The backup loop was interrupted (or nothing was promoted yet): restore only what is missing.
-    for (const name of ARTIFACT_NAMES(slug)) {
-      const target = path.join(OUTDIR, name);
-      if (fs.existsSync(target)) continue;
-      const backup = newestBackup(name);
-      if (backup) {
-        fs.renameSync(path.join(OUTDIR, backup), target);
-        restored.push(name);
-      }
-    }
+    const names = ARTIFACT_NAMES(slug).flatMap((name) => backupsOf(name)).join(', ');
+    throw new Error(`found backup files without a transaction journal (${names}); refusing to guess which generation they belong to — `
+      + `nothing was deleted, the public trio is untouched. Restore the previous generation by hand, then remove the backups and rerun.`);
   }
-  dropStaging();
+  if (stagedDirs().length > 0) dropStaging();
   return restored;
 }
 
