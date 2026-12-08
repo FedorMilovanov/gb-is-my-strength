@@ -1017,6 +1017,20 @@ Main ушёл `6364ba54 → a8820c6b202137975176079d3450bdd78d1fdc6c` — тол
 
 ---
 
+### F51. Новый atlas-PR #2501 (A02 GNOMON, post-idRenames): merge-tree конфликт только гейт; синтетическое объединение проверено
+
+**FACT.** Появился PR **#2501** `fix(atlas): resolve post-idRenames curatedConfirm exceptions and restore review-hold on salem-moriah & mount-sinai` (head `a8e1531ac3402becceda77d87f82f97538bf6350`, ветка `arena/dea84470-…`, автор owner lane, base `main` = `b7f5ec74`, **BLOCKED / MERGEABLE**, created 2026-12-08T18:05:41Z). 5 файлов, 345/38: `scripts/atlas-promote-places.js` (+lookupReviewEntry/validateReviewStatusKeys/applyReviewStatus, `$`-комментарии игнор, prototype-ключи отброшены, fail-closed на unknown keys с `exit 1` до записи в OUT_DIR, bucket `needsReviewChanged` в assertNoDestructiveLoss), `scripts/atlas-promote-places-contract-test.js` (21→26/26), `data/atlas/places/salem-moriah.json` и `mount-sinai.json` (`needsReview` false→true + восстановлен `review-hold:` в точном порядке шага 3→3c), `_index.json` пересобран (`count 123`, `reviewed 112→110`, `needsReview 11→13`). Не меняет `scripts/atlas-gate.js`, `atlas-inventory.js`, labels-levant, координаты.
+
+**Пересечение с нами:** `git merge-tree --write-tree`ours×#2501 — конфликт **только `scripts/atlas-gate.js`** (дерево `02a72ec0…`; auto-merge остальных). Файл-уровневых пересечений с нашими `M` нет нигде; `Lahairoi/sodom.json` auto-merge.
+
+**Синтетическое объединение проверено** (архив `02a72ec0…` в `/tmp/atlas-ours-2501-*`, без мутации репозитория; gate содержит маркеры конфликта — не запускался): placement 127/0, invariant 113/14 PASS, inventory exit 1 (тот же G6: Avraam 5→3 / 61554→61454), labels freshness exit 1 (ожидаемо, генератор не менялся), `reviewed=110`, `needsReview=13`, обе P0-карты `needsReview: true`. Все наши гейты, читающие coordination-данные, ведут себя так же, как на HEAD, дрейф не появился.
+
+**#2501 exact check-runs: 8 pending / 1 skipped, 0 failures** (очередь). Объект PR — `mapping.overrides` (pre-rename ID) против `curatedConfirm.exceptions` (post-idRenames ID) ⇒ две P0-карты молча получали `needsReview: false` и теряли `review-hold:`; исправление fail-closed, тест +5. Это корректинг продвигающего слоя, не labels/coordinates; наш evidence (F43: `ded9a181…` на новом генераторе, 0 unresolved) остаётся в силе.
+
+**За владельцем:** решение по merge #2501 и полная exact-CI-проверка на merged head (наш F38 gate reconciliation не зависит от #2501 — gate им не трогается). G6 ACK, labels регенерация при интеграции, gate reconciliation F38, generated-projection координация (#2500) — без изменений.
+
+---
+
 ### 7а. Пробел в охвате, который я обнаружил по ходу
 
 `atlas-gate.js`, `atlas-label-audit.js`, `atlas-data-check.js` и `atlas-inventory.js` **не вызываются ни из одного workflow**. Все четыре — ручные инструменты. Практическое следствие: у Atlas нет автоматического гейта качества данных в CI; `maps:validate` (в `validate:static-publication`) вызывает только `validate-map-routes.js` + `check-map-publication-status.js`, где проверяется публикация и структура маршрута, но не коллизии подписей, не геометрия маркеров и не инвентарь. Поэтому дефект D1 мог жить незамеченным: он никогда не запускался там, где кто-то смотрит на результат.
