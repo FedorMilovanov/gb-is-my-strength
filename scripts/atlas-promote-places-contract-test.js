@@ -79,7 +79,7 @@ function listLeftovers(parentDir) {
     .sort();
 }
 
-function makeSandboxRepo(tmp, { places = [], routeIds = null, withCache = true, draftPlaces = null, review = {} } = {}) {
+function makeSandboxRepo(tmp, { places = [], routeIds = null, withCache = true, draftPlaces = null, review = {}, mapping = { overrides: {}, notes: {}, noMatch: {} } } = {}) {
   fs.mkdirSync(path.join(tmp, 'scripts'), { recursive: true });
   fs.copyFileSync(SCRIPT_SRC, path.join(tmp, 'scripts', 'atlas-promote-places.js'));
   fs.mkdirSync(path.join(tmp, 'data', 'atlas'), { recursive: true });
@@ -100,7 +100,7 @@ function makeSandboxRepo(tmp, { places = [], routeIds = null, withCache = true, 
     JSON.stringify({ stats: { occurrences: occCount }, places: dPlaces }, null, 2) + '\n'
   );
   fs.writeFileSync(path.join(tmp, 'data', 'atlas', 'review-decisions.json'), JSON.stringify(review, null, 2) + '\n');
-  fs.writeFileSync(path.join(tmp, 'data', 'atlas', 'openbible-mapping.json'), JSON.stringify({ overrides: {}, notes: {}, noMatch: {} }, null, 2) + '\n');
+  fs.writeFileSync(path.join(tmp, 'data', 'atlas', 'openbible-mapping.json'), JSON.stringify(mapping, null, 2) + '\n');
 
   if (withCache) {
     fs.mkdirSync(path.join(tmp, '.cache', 'openbible'), { recursive: true });
@@ -518,6 +518,220 @@ test('Committed data/atlas/places/_index.json matches canonical place cards (rea
   const committed = JSON.parse(fs.readFileSync(path.join(realDir, '_index.json'), 'utf8'));
   assert.deepStrictEqual(committed, expected);
   assert.strictEqual('rank' in committed, false);
+});
+
+test('applyReviewStatus honors post-idRenames curatedConfirm.exceptions including openbible===finalId', () => {
+  const review = {
+    idRenames: {
+      'salem--гора-мория': 'salem-moriah',
+      'sinai--гора-хорив': 'mount-sinai',
+      'cyprus--саламин': 'salamis',
+      'jerusalem--горница': 'jerusalem-upper-room',
+    },
+    confirmedMerges: {
+      'jerusalem--горница': 'подтверждённое слияние',
+    },
+    curatedConfirm: {
+      exceptions: {
+        'salem-moriah': 'двойная привязка Шалем/Мория',
+        'mount-sinai': 'P0-досье в Research',
+        'auto-hold': 'исключение для autoMatched',
+      },
+    },
+  };
+  const mapping = {
+    overrides: {
+      'salem--гора-мория': 'salem',
+      'sinai--гора-хорив': 'mount-sinai',
+      'cyprus--саламин': 'salamis-1',
+    },
+  };
+
+  const salem = makePlace('salem--гора-мория', { needsReview: true, notes: 'SUB-LOCATION', sameAs: { openbible: 'salem' } });
+  const sinai = makePlace('sinai--гора-хорив', { needsReview: true, notes: 'SUB-LOCATION', sameAs: { openbible: 'mount-sinai' } });
+  const salamis = makePlace('cyprus--саламин', { needsReview: true, notes: 'SUB-LOCATION', sameAs: { openbible: 'salamis-1' } });
+  const autoHold = makePlace('auto-hold', { needsReview: true, notes: '', sameAs: { openbible: 'auto-hold' } });
+  const upperRoom = makePlace('jerusalem--горница', {
+    needsReview: true,
+    notes: '',
+    maps: [{ slug: 'yeshua', localId: 'u1' }, { slug: 'early-church', localId: 'u2' }],
+  });
+
+  promote.applyReviewStatus(salem, review, mapping);
+  promote.applyReviewStatus(sinai, review, mapping);
+  promote.applyReviewStatus(salamis, review, mapping);
+  promote.applyReviewStatus(autoHold, review, mapping);
+  promote.applyReviewStatus(upperRoom, review, mapping);
+
+  assert.strictEqual(salem.needsReview, true);
+  assert.strictEqual(salem.notes, 'SUB-LOCATION | review-hold: двойная привязка Шалем/Мория');
+  assert.strictEqual(sinai.needsReview, true);
+  assert.strictEqual(sinai.notes, 'SUB-LOCATION | review-hold: P0-досье в Research');
+  assert.strictEqual(salamis.needsReview, false);
+  assert.strictEqual(salamis.notes, 'SUB-LOCATION');
+  assert.strictEqual(autoHold.needsReview, true);
+  assert.strictEqual(autoHold.notes, 'review-hold: исключение для autoMatched');
+  assert.strictEqual(upperRoom.needsReview, false);
+  assert.strictEqual(upperRoom.notes, 'review: подтверждённое слияние');
+});
+
+test('applyReviewStatus handles post-rename dossierConfirmed/noMatchConfirmedTypes, ignores $comment and rejects duplicates', () => {
+  const review = {
+    idRenames: { 'a--ru': 'alpha', 'b--ru': 'beta' },
+    curatedConfirm: {
+      noMatchConfirmedTypes: ['alpha'],
+      noMatchConfirmedNote: 'племенной удел',
+    },
+    dossierConfirmed: {
+      $comment: 'metadata comment must be ignored',
+      beta: 'подтверждено досье',
+    },
+  };
+  const a = makePlace('a--ru', { needsReview: true, notes: '', sameAs: {} });
+  const b = makePlace('b--ru', { needsReview: true, notes: '', sameAs: {} });
+  const proto = makePlace('constructor', { needsReview: true, notes: '', sameAs: {} });
+
+  promote.applyReviewStatus(a, review, { overrides: {} });
+  promote.applyReviewStatus(b, review, { overrides: {} });
+  promote.applyReviewStatus(proto, review, { overrides: {} });
+
+  assert.strictEqual(a.needsReview, false);
+  assert.strictEqual(a.notes, 'племенной удел');
+  assert.strictEqual(b.needsReview, false);
+  assert.strictEqual(b.notes, 'review: досье — подтверждено досье');
+  assert.strictEqual(proto.needsReview, true);
+
+  const dupReview = {
+    idRenames: { 'salem--гора-мория': 'salem-moriah' },
+    curatedConfirm: { exceptions: { 'salem--гора-мория': 'pre', 'salem-moriah': 'post' } },
+  };
+  assert.throws(
+    () => promote.applyReviewStatus(makePlace('salem--гора-мория', { needsReview: true }), dupReview, {}),
+    /конфликтующие ключи/
+  );
+});
+
+test('CLI fails closed on unknown review-decisions status key without mutating OUT_DIR', (tmp) => {
+  const existing = [makePlace('ur')];
+  const sb = makeSandboxRepo(tmp, {
+    places: existing,
+    draftPlaces: existing,
+    review: {
+      curatedConfirm: {
+        exceptions: { 'nonexistent-typo': 'should fail closed' },
+        noMatchConfirmedTypes: ['ghost-tribe'],
+      },
+      dossierConfirmed: { $comment: 'ok', 'ghost-dossier': 'bad' },
+    },
+  });
+  const before = snapshotDir(sb.outDir);
+  const res = spawnSync(process.execPath, [sb.script], { cwd: tmp, encoding: 'utf8' });
+  assert.strictEqual(res.status, 1);
+  assert.match(res.stderr, /curatedConfirm\.exceptions: неизвестный id "nonexistent-typo"/);
+  assert.match(res.stderr, /curatedConfirm\.noMatchConfirmedTypes: неизвестный id "ghost-tribe"/);
+  assert.match(res.stderr, /dossierConfirmed: неизвестный id "ghost-dossier"/);
+  assert.deepStrictEqual(snapshotDir(sb.outDir), before);
+  assert.deepStrictEqual(listLeftovers(sb.parentDir), []);
+});
+
+test('CLI preserves review-hold on renamed place end-to-end and blocks silent needsReview flip', (tmp) => {
+  const dirA = path.join(tmp, 'e2e');
+  const sbA = makeSandboxRepo(dirA, {
+    places: null,
+    routeIds: ['salem', 'sinai'],
+    draftPlaces: [
+      makePlace('salem--гора-мория', {
+        needsReview: true,
+        notes: 'SUB-LOCATION: проверить parentId',
+        parentId: 'salem',
+        maps: [{ slug: 'avraam', localId: 'salem' }],
+        sameAs: { openbible: 'salem', wikidata: 'Q4377375' },
+      }),
+      makePlace('sinai--гора-хорив', {
+        needsReview: true,
+        notes: 'SUB-LOCATION: проверить parentId',
+        parentId: 'sinai',
+        maps: [{ slug: 'avraam', localId: 'sinai' }],
+        sameAs: { openbible: 'mount-sinai', wikidata: 'Q377485' },
+      }),
+    ],
+    mapping: {
+      overrides: { 'salem--гора-мория': 'salem', 'sinai--гора-хорив': 'mount-sinai' },
+      notes: {},
+      noMatch: {},
+    },
+    review: {
+      idRenames: { 'salem--гора-мория': 'salem-moriah', 'sinai--гора-хорив': 'mount-sinai' },
+      curatedConfirm: {
+        exceptions: {
+          'salem-moriah': 'hold salem',
+          'mount-sinai': 'hold sinai',
+        },
+      },
+    },
+  });
+  const ok = spawnSync(process.execPath, [sbA.script], { cwd: dirA, encoding: 'utf8' });
+  assert.strictEqual(ok.status, 0, ok.stderr);
+  const outSalem = JSON.parse(fs.readFileSync(path.join(sbA.outDir, 'salem-moriah.json'), 'utf8'));
+  const outSinai = JSON.parse(fs.readFileSync(path.join(sbA.outDir, 'mount-sinai.json'), 'utf8'));
+  assert.strictEqual(outSalem.needsReview, true);
+  assert.strictEqual(outSalem.notes, 'SUB-LOCATION: проверить parentId | review-hold: hold salem | parent-candidate: salem (записи нет — место самостоятельное)');
+  assert.strictEqual(outSinai.needsReview, true);
+  assert.strictEqual(outSinai.notes, 'SUB-LOCATION: проверить parentId | review-hold: hold sinai | parent-candidate: sinai (записи нет — место самостоятельное)');
+
+  // Now attempt a promote that silently flips needsReview: true -> false without changing notes
+  const dirB = path.join(tmp, 'flip');
+  const sbB = makeSandboxRepo(dirB, {
+    places: [makePlace('ur', { needsReview: true, notes: 'hold note' })],
+    draftPlaces: [makePlace('ur', { needsReview: true, notes: 'hold note', sameAs: { openbible: 'ur', wikidata: 'Q1218' } })],
+  });
+  const beforeB = snapshotDir(sbB.outDir);
+  const blocked = spawnSync(process.execPath, [sbB.script], { cwd: dirB, encoding: 'utf8' });
+  assert.strictEqual(blocked.status, 1);
+  assert.match(blocked.stderr, /needsReviewChanged \(1\): ur: true -> false/);
+  assert.deepStrictEqual(snapshotDir(sbB.outDir), beforeB);
+});
+
+test('Committed curatedConfirm.exceptions match canonical place cards and review-decisions keys validate (read-only)', () => {
+  const realDir = path.join(ROOT, 'data', 'atlas', 'places');
+  const review = JSON.parse(fs.readFileSync(path.join(ROOT, 'data', 'atlas', 'review-decisions.json'), 'utf8'));
+  const draft = JSON.parse(fs.readFileSync(path.join(ROOT, 'data', 'atlas', 'places-draft.json'), 'utf8'));
+  const renames = review.idRenames || {};
+  const mergeInto = review.mergeInto || {};
+  const confirmedFinal = new Set(
+    Object.keys(review.confirmedMerges || {})
+      .filter((k) => !k.startsWith('$'))
+      .map((k) => promote.resolveFinalId(k, mergeInto, renames))
+  );
+
+  // Validate review status keys against committed draft after mergeInto + splits
+  const draftAfterMerge = draft.places
+    .filter((p) => !Object.prototype.hasOwnProperty.call(mergeInto, p.id))
+    .concat((review.splits || []).map((s) => ({ id: s.newId })));
+  assert.deepStrictEqual(promote.validateReviewStatusKeys(draftAfterMerge, review), []);
+
+  // Every declared curatedConfirm.exception must carry review-hold: in its canonical card
+  // and retain needsReview: true unless explicitly cleared via confirmedMerges or dossierConfirmed
+  const dossierFinal = new Set(
+    Object.keys(review.dossierConfirmed || {})
+      .filter((k) => !k.startsWith('$'))
+      .map((k) => promote.resolveFinalId(k, mergeInto, renames))
+  );
+  const exceptions = (review.curatedConfirm && review.curatedConfirm.exceptions) || {};
+  for (const [key, reason] of Object.entries(exceptions)) {
+    if (key.startsWith('$')) continue;
+    const finalId = promote.resolveFinalId(key, mergeInto, renames);
+    const cardPath = path.join(realDir, `${finalId}.json`);
+    assert.ok(fs.existsSync(cardPath), `missing canonical card for exception "${key}" -> ${finalId}.json`);
+    const card = JSON.parse(fs.readFileSync(cardPath, 'utf8'));
+    assert.ok(
+      typeof card.notes === 'string' && card.notes.includes(`review-hold: ${reason}`),
+      `${finalId}.json missing review-hold note from review-decisions.json`
+    );
+    if (!confirmedFinal.has(finalId) && !dossierFinal.has(finalId)) {
+      assert.strictEqual(card.needsReview, true, `${finalId}.json must preserve needsReview: true`);
+    }
+  }
 });
 
 console.log(`\n✅ atlas-promote-places-contract-test: ${passed}/${passed} PASS`);

@@ -5,12 +5,10 @@ const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const http = require('node:http');
 const path = require('node:path');
-const { chromium } = require('playwright');
 
 const ROOT = path.resolve(__dirname, '..');
 const DIST = path.join(ROOT, 'dist');
 const REPORTS = path.join(ROOT, 'reports');
-fs.mkdirSync(REPORTS, { recursive: true });
 
 const MIME = {
   '.html': 'text/html; charset=utf-8', '.js': 'text/javascript; charset=utf-8',
@@ -18,7 +16,7 @@ const MIME = {
   '.webp': 'image/webp', '.png': 'image/png', '.jpg': 'image/jpeg', '.jpeg': 'image/jpeg',
   '.woff2': 'font/woff2', '.bin': 'application/octet-stream',
 };
-const PLAY_SELECTOR = '[data-fc-action="play"]:visible, .gb-ember:visible, [data-tts-action="play"]:visible, #gbxTtsPlay:visible, .gbx-tts button:visible';
+const PLAY_SELECTOR = '[data-fc-action="play"]:visible, .gb-ember:visible, [data-tts-action="play"]:visible, #gbxTtsPlay:visible, .gbx-tts .gbx-tts-play:visible';
 
 function walk(dir, output) {
   for (const entry of fs.readdirSync(dir, { withFileTypes: true })) {
@@ -28,19 +26,30 @@ function walk(dir, output) {
   }
 }
 
-function routeFromFile(file) {
-  const relative = path.relative(DIST, file).split(path.sep).join('/');
+function routeFromFile(file, dist) {
+  const relative = path.relative(dist, file).split(path.sep).join('/');
   return relative === 'index.html' ? '/' : '/' + relative.replace(/index\.html$/, '');
 }
 
-function discoverCandidateRoutes() {
+const LEGACY_ROUTE_EXPECTATIONS = Object.freeze({
+  '/nagornaya/istochniki/': 'disabled',
+  '/nagornaya/nakhodki/': 'required',
+});
+
+function discoverCandidateRoutes(dist = DIST) {
   const files = [];
-  walk(DIST, files);
+  walk(dist, files);
+  // Discovery is intentionally conservative: legacy CSS is a candidate hint,
+  // not proof of a player. Explicit reference-route expectations below decide
+  // what the browser must observe; no existing candidate is discarded.
   const marker = /data-fc-action=["']play|\bgb-ember\b|data-fc-root|data-gbs2-theme|floating-cluster-controller\.js|\bgbx-tts\b/i;
-  return files
-    .filter((file) => marker.test(fs.readFileSync(file, 'utf8')))
-    .map(routeFromFile)
-    .sort();
+  const discovered = new Set(files.filter((file) => marker.test(fs.readFileSync(file, 'utf8'))).map(file => routeFromFile(file, dist)));
+  const available = new Set(files.map(file => routeFromFile(file, dist)));
+  for (const route of Object.keys(LEGACY_ROUTE_EXPECTATIONS)) {
+    assert.ok(available.has(route), 'declared TTS reference route missing from dist: ' + route);
+    discovered.add(route);
+  }
+  return [...discovered].sort();
 }
 
 function startServer() {
@@ -108,7 +117,7 @@ async function inspectRoute(page, origin, route, viewportName, screenshotBudget)
         const rect = element.getBoundingClientRect();
         return style.display !== 'none' && style.visibility !== 'hidden' && Number(style.opacity || 1) > 0 && rect.width > 0 && rect.height > 0;
       };
-      const all = Array.from(document.querySelectorAll('[data-fc-action="play"], .gb-ember, [data-tts-action="play"], #gbxTtsPlay, .gbx-tts button'));
+      const all = Array.from(document.querySelectorAll('[data-fc-action="play"], .gb-ember, [data-tts-action="play"], #gbxTtsPlay, .gbx-tts .gbx-tts-play'));
       return {
         visiblePlayCount: all.filter(visible).length,
         totalPlayCount: all.length,
@@ -116,9 +125,33 @@ async function inspectRoute(page, origin, route, viewportName, screenshotBudget)
         visibleFcRoots: Array.from(document.querySelectorAll('[data-fc-root]')).filter(visible).length,
         clusterOwner: !!window.__gbCluster,
         legacyOverlay: !!document.querySelector('.gbx-tts'),
+        capabilityPolicy: document.body.getAttribute('data-tts-policy'),
       };
     });
     Object.assign(result, inventory);
+    const expectedCapability = LEGACY_ROUTE_EXPECTATIONS[route] || null;
+    result.expectedCapability = expectedCapability;
+    if (expectedCapability && inventory.capabilityPolicy !== expectedCapability) {
+      result.status = 'product-finding';
+      result.problems = ['legacy-tts-policy-mismatch'];
+      return result;
+    }
+    if (expectedCapability === 'disabled') {
+      // This remains an exercised route, not a skipped or silently excluded test.
+      if (inventory.totalPlayCount || inventory.legacyOverlay || inventory.fcRoots ||
+          await page.evaluate(() => window.__ttsCrawl.speaks > 0)) {
+        result.status = 'product-finding';
+        result.problems = ['unexpected-tts-on-reference-surface'];
+      } else {
+        result.status = 'pass';
+      }
+      return result;
+    }
+    if (expectedCapability === 'required' && !inventory.legacyOverlay) {
+      result.status = 'product-finding';
+      result.problems = ['required-legacy-tts-owner-missing'];
+      return result;
+    }
     // A series-themed background must not override fixed reader controls.
     // In the manuscript theme, position:relative once moved Play beneath
     // a 100k-pixel article while leaving the fixed bottom bar functional.
@@ -168,7 +201,7 @@ async function inspectRoute(page, origin, route, viewportName, screenshotBudget)
         cancels: window.__ttsCrawl.cancels,
         textLength: window.__ttsCrawl.lastText.length,
       };
-    }, '[data-fc-action="play"], .gb-ember, [data-tts-action="play"], #gbxTtsPlay, .gbx-tts button');
+    }, '[data-fc-action="play"], .gb-ember, [data-tts-action="play"], #gbxTtsPlay, .gbx-tts .gbx-tts-play');
     result.afterStart = afterStart;
 
     await play.click({ timeout: 5000 });
@@ -342,7 +375,11 @@ async function runDocumentIdentityWitness(browser, origin, routes) {
   return results;
 }
 
-(async () => {
+module.exports = { discoverCandidateRoutes };
+
+if (require.main === module) (async () => {
+  const { chromium } = require('playwright');
+  fs.mkdirSync(REPORTS, { recursive: true });
   const routes = discoverCandidateRoutes();
   assert.ok(routes.length > 0, 'no TTS candidate routes were discovered in production-like dist');
   const { server, origin } = await startServer();
