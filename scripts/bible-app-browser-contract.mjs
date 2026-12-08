@@ -181,6 +181,84 @@ function isCriticalSameOriginAsset(base, url, kind) {
   return CRITICAL_RESOURCE_TYPES.has(kind) && new URL(url).origin === new URL(base).origin;
 }
 
+const DIAGNOSTIC_CONTRACTS = ['runtime:pageerror', 'runtime:console-error', 'assets:same-origin'];
+
+function diagnosticRoute(base, documentUrl) {
+  try {
+    const url = new URL(documentUrl);
+    return url.origin === new URL(base).origin ? url.pathname : url.href;
+  } catch { return '<unknown>'; }
+}
+
+function diagnosticRows(vp, base, events) {
+  const groups = new Map();
+  for (const route of Object.values(ROUTES)) {
+    for (const contract of DIAGNOSTIC_CONTRACTS) groups.set(JSON.stringify([route, contract]), []);
+  }
+  for (const event of events) {
+    const route = diagnosticRoute(base, event.documentUrl);
+    const contract = Object.values(ROUTES).includes(route) ? event.contract : 'unmapped:' + event.contract;
+    const key = JSON.stringify([route, contract]);
+    if (!groups.has(key)) groups.set(key, []);
+    groups.get(key).push(event);
+  }
+  return [...groups].map(([key, captured]) => {
+    const [route, contract] = JSON.parse(key);
+    const diagnostics = captured.map((event) => event.message);
+    return { engine: ENGINE, viewport: vp.id, route, contract, ok: !captured.length,
+      detail: diagnostics.join(' | '), diagnostics, events: captured };
+  });
+}
+
+function attachDiagnosticCapture(context, base, state) {
+  const requestOrigins = new WeakMap();
+  const attached = new WeakSet();
+  const record = (contract, message, documentUrl, sourceUrl, startedPhase = state.phase) => {
+    state.events.push({ contract, message, documentUrl: documentUrl || '<unknown>',
+      sourceUrl: sourceUrl || '', startedPhase, observedPhase: state.phase });
+  };
+  const pageUrl = (page) => page.url() || '<unknown>';
+  const requestDocument = (request) => {
+    if (request.isNavigationRequest()) return request.url();
+    try { return request.frame().url() || '<unknown>'; } catch { return '<unknown>'; }
+  };
+  const requestOrigin = (request) => requestOrigins.get(request) ||
+    { documentUrl: requestDocument(request), phase: state.phase };
+  context.on('request', (request) => {
+    requestOrigins.set(request, { documentUrl: requestDocument(request), phase: state.phase });
+  });
+  const assetFailure = (request, message) => {
+    if (!isCriticalSameOriginAsset(base, request.url(), request.resourceType())) return;
+    const origin = requestOrigin(request);
+    record('assets:same-origin', message + ' ' + new URL(request.url()).pathname,
+      origin.documentUrl, request.url(), origin.phase);
+  };
+  context.on('response', (response) => {
+    if (response.status() >= 400) assetFailure(response.request(), String(response.status()));
+  });
+  context.on('requestfailed', (request) => {
+    assetFailure(request, request.failure()?.errorText || '<missing failure detail>');
+  });
+  const attachPage = (page) => {
+    if (attached.has(page)) return;
+    attached.add(page);
+    page.on('pageerror', (error) => record('runtime:pageerror', String(error), pageUrl(page), ''));
+    page.on('console', (m) => {
+      if (m.type() !== 'error') return;
+      const message = m.text();
+      const source = m.location().url;
+      if (isKnownTelemetryLoadError(message, source)) {
+        const url = new URL(source);
+        console.log('Known external telemetry load failure: ' + url.origin + url.pathname);
+        return;
+      }
+      record('runtime:console-error', message, pageUrl(page), source);
+    });
+  };
+  context.on('page', attachPage);
+  return attachPage;
+}
+
 async function setupContext(browser, vp, base) {
   const context = await browser.newContext({
     viewport: { width: vp.width, height: vp.height }, locale: 'ru-RU', reducedMotion: 'reduce', serviceWorkers: 'block',
@@ -192,30 +270,10 @@ async function setupContext(browser, vp, base) {
     contentType: 'text/html; charset=utf-8',
     body: '<!doctype html><html lang="en"><title>Telegram navigation fixture</title><body>Offline navigation fixture</body></html>',
   }));
+  const state = { events: [], phase: 'setup' };
+  const attachPage = attachDiagnosticCapture(context, base, state);
   const page = await context.newPage();
-  const state = { pageErrors: [], consoleErrors: [], badAssets: [] };
-  page.on('pageerror', (e) => state.pageErrors.push(String(e)));
-  page.on('console', (m) => {
-    if (m.type() !== 'error') return;
-    const text = m.text();
-    const source = m.location().url;
-    // A generic network diagnostic alone does not establish an external origin.
-    if (isKnownTelemetryLoadError(text, source)) {
-      const url = new URL(source);
-      console.log('Known external telemetry load failure: ' + url.origin + url.pathname);
-      return;
-    }
-    state.consoleErrors.push(text);
-  });
-  page.on('response', (response) => {
-    if (response.status() < 400 ||
-        !isCriticalSameOriginAsset(base, response.url(), response.request().resourceType())) return;
-    state.badAssets.push(`${response.status()} ${new URL(response.url()).pathname}`);
-  });
-  page.on('requestfailed', (request) => {
-    if (!isCriticalSameOriginAsset(base, request.url(), request.resourceType())) return;
-    state.badAssets.push(`${request.failure()?.errorText || '<missing failure detail>'} ${new URL(request.url()).pathname}`);
-  });
+  attachPage(page);
   return { context, page, state };
 }
 
@@ -258,18 +316,64 @@ async function verifyDiagnosticCapture(browser, base) {
     if (!(await page.evaluate(() => globalThis.__gbCaptureGood === true))) {
       throw new Error('Bible App capture positive script control failed');
     }
-    if (state.badAssets.length !== 1 || !state.badAssets[0].endsWith(' /__gb-bible-diagnostic-failed__.js')) {
-      throw new Error('Bible App same-origin request failure not isolated: ' + JSON.stringify(state.badAssets));
+    const assets = state.events.filter((event) => event.contract === 'assets:same-origin');
+    if (assets.length !== 1 || !assets[0].message.endsWith(' /__gb-bible-diagnostic-failed__.js')) {
+      throw new Error('Bible App same-origin request failure not isolated: ' + JSON.stringify(assets));
     }
-    if (!state.consoleErrors.includes(mixed)) {
+    if (!state.events.some((event) => event.contract === 'runtime:console-error' && event.message === mixed)) {
       throw new Error('Bible App mixed application console error was discarded');
     }
     console.log('Bible App diagnostic capture: 7/7 allowlist controls PASS; real same-origin failed request and mixed console retained; successful script unaffected.');
+    const late404 = base + '/__gb-bible-late-404__.js';
+    const lateFailed = base + '/__gb-bible-late-failed__.js';
+    const nextUrl = base + '/__gb-bible-next__';
+    await context.route(late404, (route) => route.fulfill({ status: 404, body: 'missing' }));
+    await context.route(lateFailed, (route) => route.abort('failed'));
+    await context.route(nextUrl, (route) => route.fulfill({ status: 200, contentType: 'text/html', body: '<!doctype html><title>Next</title>' }));
+    await page.evaluate(({ late404, lateFailed }) => {
+      const button = document.createElement('button');
+      button.id = 'late-probe';
+      button.textContent = 'Diagnostic probe';
+      button.addEventListener('click', () => {
+        for (const src of [late404, lateFailed]) {
+          const script = document.createElement('script');
+          script.src = src;
+          document.head.append(script);
+        }
+        throw new Error('GB_BIBLE_LATE_PAGEERROR');
+      });
+      document.body.append(button);
+    }, { late404, lateFailed });
+    state.phase = 'fixture:after-click';
+    await Promise.all([
+      page.waitForEvent('pageerror', { predicate: (error) => String(error).includes('GB_BIBLE_LATE_PAGEERROR') }),
+      page.waitForEvent('response', { predicate: (response) => response.url() === late404 && response.status() === 404 }),
+      page.waitForEvent('requestfailed', { predicate: (request) => request.url() === lateFailed }),
+      page.locator('#late-probe').click(),
+    ]);
+    await page.goto(nextUrl, { waitUntil: 'domcontentloaded' });
+    const recorded = state.events.filter((event) => event.observedPhase === 'fixture:after-click');
+    for (const [contract, token] of [
+      ['runtime:pageerror', 'GB_BIBLE_LATE_PAGEERROR'],
+      ['assets:same-origin', '404 /__gb-bible-late-404__.js'],
+      ['assets:same-origin', '/__gb-bible-late-failed__.js'],
+    ]) {
+      if (!recorded.some((event) => event.contract === contract && event.message.includes(token) && event.documentUrl === probeUrl)) {
+        throw new Error('Bible App late diagnostic lost or misattributed: ' + token);
+      }
+    }
+    const rows = diagnosticRows(VIEWPORTS[0], base, state.events);
+    const probeRows = rows.filter((row) => row.route === new URL(probeUrl).pathname && !row.ok);
+    if (!probeRows.some((row) => row.contract === 'unmapped:runtime:pageerror') ||
+        !probeRows.some((row) => row.contract === 'unmapped:assets:same-origin' && row.diagnostics.some((message) => message.includes(lateFailed.split('/').pop())))) {
+      throw new Error('Bible App late diagnostics lost in final aggregation');
+    }
+    console.log('Bible App late diagnostic capture: pageerror, HTTP 404, failed request retained across navigation.');
   } finally { await context.close(); }
 }
 
 async function go(page, state, base, route, vp) {
-  state.pageErrors.length = 0; state.consoleErrors.length = 0; state.badAssets.length = 0;
+  state.phase = 'navigate:' + route;
   const response = await page.goto(base + route, { waitUntil: 'domcontentloaded', timeout: 30000 });
   await page.waitForTimeout(500);
   rec(vp, route, 'document:status', response?.status() === 200, response?.status() ?? 'no response');
@@ -284,9 +388,7 @@ async function generic(page, state, route, vp) {
     });
     return { overflow: Math.max(0, root.scrollWidth - root.clientWidth), title: document.title.trim(), h1: h1?.textContent?.trim() || '' };
   });
-  rec(vp, route, 'runtime:pageerror', state.pageErrors.length === 0, state.pageErrors.join(' | '), state.pageErrors);
-  rec(vp, route, 'runtime:console-error', state.consoleErrors.length === 0, state.consoleErrors.join(' | '), state.consoleErrors);
-  rec(vp, route, 'assets:same-origin', state.badAssets.length === 0, state.badAssets.join(' | '));
+  state.phase = 'interact:' + route;
   rec(vp, route, 'layout:no-horizontal-overflow', facts.overflow <= 1, `${facts.overflow}px`);
   rec(vp, route, 'document:title', facts.title.length >= 4, facts.title);
   rec(vp, route, 'document:h1', Boolean(facts.h1), facts.h1 || 'no visible h1');
@@ -441,7 +543,9 @@ async function runViewport(browser, base, vp) {
     try { await task(); }
     catch (e) { rec(vp, page.url() || '<unknown>', 'audit:uncaught', false, e?.stack || e); }
   }
-  await context.close().catch(() => {});
+  state.phase = 'close-context';
+  await context.close();
+  results.push(...diagnosticRows(vp, base, state.events));
 }
 
 if (!existsSync(DIST)) throw new Error('dist/ missing; build production-like dist first');
