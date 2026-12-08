@@ -824,6 +824,16 @@ $ node scripts/atlas-inventory.js --check
 
 ---
 
+### F38. Изолированный прототип reconciliation гейта с #2486
+
+**FACT.** Новых HEAD PR нет (все updatedAt те же, что в F37); main не менялся (`6364ba5425a3d91a9ba794d46309720cfb9b79ad`). Изменились только conclusions: #2496 — 3 success/3 skipped/32 без conclusion (было 1/3/34); #2485 — 41 success/4 skipped/2 без conclusion (было 4/4/38). Остальные без изменений: #2466 0/22/1, #2459 0/45/1 cancelled/3, #2462 0/4/1, #2495 0/9/1, #2493 0/55/6, #2448 9/1.
+
+Конфликт гейта разобран по существу: main (#2486) функционализировал `scripts/atlas-gate.js` — `evaluateG2`/`evaluateG4`, `CANONICAL_SLUG_RX`, `module.exports`, `process.execPath`, try/catch вокруг JSON.parse; наша ветка добавляет 8 записей в общий цикл скриптов (G6 write-guard, G5a consistency, G5a invariant, G2 decision, G2 model, marker pile audit, marker pile contract) и деталь `всего=` в G2 (в main уже структурный G2 через `evaluateG2`, так что наша G2-правка избыточна кроме детали). Собран изолированный прототип: файл main + наши 8 записей, сохранён как `evidence/a380967a/fix-gate-reconciliation-prototype.patch` (применяется к функционализированному гейту main, не к нашему). Прогон на архиве HEAD (`/tmp/atlas-gate-proto-TJJUE5`, Node 22.23.4/npm 10.9.9): `node --check` OK; `atlas-gate.js avraam` — exit 1, только G6 красный, все 8 наших записей зелёные; экспорты `CANONICAL_SLUG_RX,evaluateG2,evaluateG4` на месте; slug-валидация — exit 2 на `../etc` и без аргумента; `evaluateG4` orphan-негатив ловит `ghost-place→sodom`. То есть reconciliation сохраняет обе стороны без ослабления.
+
+`git merge-tree --write-tree`: наша ветка с main — конфликт `scripts/atlas-gate.js` (дерево `79c64f7c4ea63046c42ff2019f16cd43eefb1329`); с #2466 — гейт + инвентарь (`7a9e35bc7aeec1bdd670e28700f1587b6bb46c26`); с #2462 — чисто (`6b86278202affba5fc27f56c1a765ffc107fd3f2`). На нашей ветке: placement 127/0, invariant 113/14, G7 123/144/11; inventory и labels freshness — exit 1 по прежним причинам; gate только G6 красный (11 зелёных строк). Реальные файлы не менялись, кроме evidence-патча и этой записи.
+
+---
+
 ### 7а. Пробел в охвате, который я обнаружил по ходу
 
 `atlas-gate.js`, `atlas-label-audit.js`, `atlas-data-check.js` и `atlas-inventory.js` **не вызываются ни из одного workflow**. Все четыре — ручные инструменты. Практическое следствие: у Atlas нет автоматического гейта качества данных в CI; `maps:validate` (в `validate:static-publication`) вызывает только `validate-map-routes.js` + `check-map-publication-status.js`, где проверяется публикация и структура маршрута, но не коллизии подписей, не геометрия маркеров и не инвентарь. Поэтому дефект D1 мог жить незамеченным: он никогда не запускался там, где кто-то смотрит на результат.

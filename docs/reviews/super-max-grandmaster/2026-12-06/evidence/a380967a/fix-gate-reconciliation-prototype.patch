@@ -1,0 +1,20 @@
+--- a/scripts/atlas-gate.js
++++ b/scripts/atlas-gate.js
+@@ -172 +172,4 @@
+-  // G6 + G7: общие скрипты
++  // G6 + G7 + G5a/G2-контракты: общие скрипты.
++  // G5a/G2/marker/G6-write-guard записи перенесены из ветки a380967a без
++  // изменения функционализации #2486 (evaluateG2/evaluateG4, slug-валидация,
++  // module.exports, process.execPath сохранены).
+@@ -174,0 +178,3 @@
++    // Эталон G6 нельзя перезаписать случайной командой: без --write прогон
++    // только читает, иначе гейт «лечится» сам собой.
++    ['G6-контракт записи', 'atlas-inventory-write-guard-contract.mjs', []],
+@@ -175,0 +182,7 @@
++    // G5a: route.json и канонический реестр — два владельца одной координаты.
++    ['G5a координаты route↔реестр', 'atlas-placement-consistency.js', ['--check']],
++    ['G5a-инвариант деривации', 'atlas-placement-invariant-contract.mjs', []],
++    ['G2-контракт решения', 'atlas-gate-g2-contract.mjs', []],
++    ['G2-контракт модели', 'atlas-label-audit-model-contract.mjs', []],
++    ['G2 куча маркеров', 'atlas-marker-pile-audit.mjs', ['--check']],
++    ['G2-контракт кучи', 'atlas-marker-pile-contract.mjs', []],
