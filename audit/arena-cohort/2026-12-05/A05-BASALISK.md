@@ -990,3 +990,33 @@ Note for the record: `genealogy-geometry-contract.mjs` exits 1 in a bare checkou
 **Method note about my own earlier probes:** my first reproduction attempts ran in the primary checkout, whose local HEAD is the stale base `132dcbbe`, not the branch tip. There the geometry contract fails on a missing `Levi->Jochebed` edge and edges carry no `routePoints` — which I briefly read as the contract contradicting itself. It was the wrong checkout. All numbers above come from a worktree at the branch tip.
 
 **Not done, per review:** no expansion beyond the two named witnesses. The nine Luke refs and the Rahab–Salmon evidence policy stay with the primary-data owner — not closed by a test-only merge.
+
+---
+
+## D23. HOLD conditions met — 10/10 green on exact head `76d8bd4f`
+
+The owner set two conditions in W345: fix the duplicate false-PASS, and show exact-head CI. Both are now satisfied on the same commit.
+
+**Exact-head CI, `76d8bd4f`, all ten green, one path-filtered skip:**
+
+| Check | Result |
+|---|---|
+| guard | pass 1m4s |
+| metadata-ssot-closure | pass 3m6s |
+| production-like-contract | pass 10m31s |
+| Build and audit production-like candidate | pass 24m2s |
+| Build and audit curated projection | pass 22s |
+| Home Chromium WebKit contract | pass 8m44s |
+| Hermenevtika Chromium WebKit chrome contract | pass 18s |
+| interactive-audit | pass 20m2s |
+| Validate source metadata without building dist | pass 23s |
+| gitleaks | pass 17s |
+| Canonical headline autofix | skipping (pre-existing path filter) |
+
+**Verified against the commit, not just the badge.** Job on this run reports `head_sha = 76d8bd4f` and step 9 `success Run genealogy Chromium WebKit contract`. That single step executes the patched `genealogy-browser-contract.mjs`, which imports `assertGenealogyGeometryContract`. So the duplicate-pair guard and the input-reversal witness both ran on real Chromium/WebKit in CI, on the head that contains them.
+
+**What this does and does not prove.** It proves the patched contracts pass in CI on this head, and that the multiplicity guard rejects a duplicate when exercised by the witness. The witness is self-contained: it demonstrates rejection on a constructed duplicate, which is the only way to show a negative without corrupting the real dataset. It does not prove that no other duplicate class exists outside the parent-pair shape it tests.
+
+**Judge-side judgement remains open.** Per W336/W345, the data decisions — nine Luke refs and the Rahab–Salmon evidence policy — are the primary-data owner's, and a test-only merge must not be treated as closing them. They stay open here.
+
+**Nothing was expanded beyond the review.** Two witnesses added, one regression restored, no new suite, no change to product code or data.
