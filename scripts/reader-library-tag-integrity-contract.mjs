@@ -53,6 +53,34 @@ assert.ok(ownerSource.includes('function libraryStoreSpec('));
 const keys={quotes:'gb-highlights-v1',notes:'gb-reader-notes-v1',favorites:'gb-favorites',tags:'gb-library-tags-v1',reading:'gb-library-reading-v1',revisit:'gb-library-revisit-v1'};
 const fixtureSetTimeout=(callback,delay)=>delay===0?globalThis.setTimeout(callback,0):1;
 const fixtureClearTimeout=handle=>{if(handle!==1)globalThis.clearTimeout(handle)};
+// The transaction adapter is a deterministic test-only double. A real
+// browser contract separately executes the actual IndexedDB implementation.
+const authorityFixture=()=>{
+ let value, writes=0, failAt=0;
+ const copy=x=>x===undefined?undefined:JSON.parse(JSON.stringify(x));
+ const db={
+  close(){},
+  transaction(store,mode){
+   assert.equal(store,'state');
+   const tx={};
+   const operation=(write,next)=>{
+    const request={};
+    Promise.resolve().then(()=>{
+     if(write&&++writes===failAt){tx.error=Error('fixture authority failure');tx.onabort?.();return;}
+     if(write)value=copy(next);else request.result=copy(value);
+     tx.oncomplete?.();
+    });
+    return request;
+   };
+   tx.objectStore=()=>({get:key=>{assert.equal(key,'library');return operation(false);},
+    put:(next,key)=>{assert.equal(key,'library');assert.equal(mode,'readwrite');return operation(true,next);}});
+   tx.abort=()=>tx.onabort?.();
+   return tx;
+  }
+ };
+ const indexedDB={open:()=>{const req={};Promise.resolve().then(()=>{req.result=db;req.onsuccess?.();});return req;}};
+ return {indexedDB,get value(){return copy(value)},set value(next){value=copy(next)},get writes(){return writes},failAt:n=>{failAt=n;}};
+};
 const fixture=(seed={},options={})=>{
  const raw=new Map(Object.entries(seed).map(([name,value])=>[keys[name],typeof value==='string'?value:JSON.stringify(value)]));
  const writes=[];
@@ -69,10 +97,11 @@ const fixture=(seed={},options={})=>{
   assert.equal(name,'gb-library:'+keys.notes);
   const run=queue.then(()=>fn({name}));queue=run.catch(()=>{});return run;
  }}};
- const owner=new Function('NOTES_KEY','QUOTES_KEY','LIMIT_NOTES','LIMIT_QUOTES','localStorage','navigator','window','CustomEvent','AbortController','setTimeout','clearTimeout','gbHighlightKey',ownerSource+'return {mutateLibrary,snapshotRaw,restoreRaw};')(keys.notes,keys.quotes,500,200,storage,nav,{dispatchEvent:()=>{},addEventListener:()=>{}},class{},AbortController,fixtureSetTimeout,fixtureClearTimeout,x=>x?.text);
+ const authority=options.authority||authorityFixture();
+ const owner=new Function('NOTES_KEY','QUOTES_KEY','LIMIT_NOTES','LIMIT_QUOTES','localStorage','navigator','window','CustomEvent','AbortController','setTimeout','clearTimeout','gbHighlightKey',ownerSource+'return {mutateLibrary,snapshotRaw,restoreRaw};')(keys.notes,keys.quotes,500,200,storage,nav,{indexedDB:options.noAuthority?undefined:authority.indexedDB,dispatchEvent:()=>{},addEventListener:()=>{}},class{},AbortController,fixtureSetTimeout,fixtureClearTimeout,x=>x?.text);
  const install=()=>{globalThis.window={GBHighlights:owner}};
  const snapshot=()=>Object.fromEntries(Object.values(keys).map(k=>[k,storage.getItem(k)]));
- return {owner,install,raw,writes,snapshot};
+ return {owner,install,raw,writes,snapshot,authority};
 };
 const envelope={version:1,custom:'preserve',items:[{path:'/a/',title:'old'}]};
 const f=fixture({quotes:'[ {"id":"A","text":"a"} ]',notes:[numeric],favorites:envelope,tags:{'note:42':['old']}});
@@ -404,4 +433,59 @@ console.log('W38: 14/14 capacity and ownership cases PASS');
  await replayNavigation(deps);assert.equal(raw,null);assert.deepEqual(invalid.writes,[]);
  delete globalThis.sessionStorage;
  console.log('W403 navigation queue: 4/4 acknowledgement, refusal, mixed conflict and malformed cases PASS');
+}
+
+// W57: a Web Lock alone cannot make a renderer-local cache fresh.
+// Use two independent projections with one transactional authority.
+{
+ const old={state:'reading',title:'Cold',anchor:'first',ratio:.1,updatedAt:1};
+ const peer={...old,title:'Other tab',anchor:'second',ratio:.25,updatedAt:2};
+ const key=keys.reading, route='/articles/cold-progress';
+ const a=fixture({reading:{[route]:old}}), b=fixture({reading:{[route]:old}},{authority:a.authority});
+ const accepted=await a.owner.mutateLibrary([key],()=>({changes:{[key]:{[route]:peer}}}));
+ assert.equal(accepted.ok,true);
+ let prepared=false;
+ const refused=await b.owner.mutateLibrary([key],()=>{prepared=true;return{changes:{[key]:{[route]:old}}};});
+ assert.equal(refused.ok,false);assert.equal(refused.reason,'storage-changed');
+ assert.equal(prepared,false);assert.deepEqual(b.writes,[]);
+ assert.deepEqual(JSON.parse(a.raw.get(key))[route],peer);
+ b.raw.set(key,a.raw.get(key));
+ const fresh=await b.owner.mutateLibrary([key],stores=>({changes:{[key]:{...stores[key],[route]:{...peer,anchor:'third'}}}}));
+ assert.equal(fresh.ok,true);assert.equal(JSON.parse(b.raw.get(key))[route].anchor,'third');
+
+ // A crash after the durable intent cannot admit an old snapshot as a
+ // new canonical write. Known projection bytes can complete the intent.
+ const f=fixture({reading:{[route]:old}});
+ const before=f.snapshot(), after={...before,[key]:JSON.stringify({[route]:peer})};
+ f.authority.value={schema:1,raw:after,before};
+ const resumed=await f.owner.mutateLibrary([key],stores=>({changes:{},result:{reading:stores[key]}}));
+ assert.equal(resumed.ok,true);assert.deepEqual(resumed.reading[route],peer);
+ assert.deepEqual(f.authority.value,{schema:1,raw:after});assert.equal(f.raw.get(key),after[key]);
+ // A genuinely different external value is preserved; exact archive
+ // retains both independent byte sets, not just the old projection.
+ const unknown=fixture({reading:{[route]:{...peer,title:'External'}}});
+ unknown.authority.value={schema:1,raw:after,before};
+ const unknownBefore=unknown.snapshot();
+ assert.equal((await unknown.owner.mutateLibrary([key],()=>{throw Error('must not prepare')})).ok,false);
+ assert.deepEqual(unknown.snapshot(),unknownBefore);assert.deepEqual(unknown.writes,[]);
+ const archive=await unknown.owner.snapshotRaw();assert.equal(archive.ok,true);
+ assert.deepEqual(archive.raw,unknownBefore);assert.deepEqual(archive.authorityRaw,after);
+ // External clear of formerly present data must never be repaired by replay.
+ const cleared=fixture();cleared.authority.value={schema:1,raw:after,before};
+ assert.equal((await cleared.owner.mutateLibrary([key],()=>{throw Error('must not prepare')})).ok,false);
+ assert.deepEqual(cleared.writes,[]);
+ // IDB abort before projection and IDB finalization abort after projection.
+ const failBefore=fixture({reading:{[route]:old}});failBefore.authority.failAt(2);
+ assert.equal((await failBefore.owner.mutateLibrary([key],()=>({changes:{[key]:{[route]:peer}}}))).ok,false);
+ assert.deepEqual(failBefore.writes,[]);
+ const failAfter=fixture({reading:{[route]:old}});failAfter.authority.failAt(3);
+ const partial=await failAfter.owner.mutateLibrary([key],()=>({changes:{[key]:{[route]:peer}}}));
+ assert.equal(partial.reason,'partial-write');assert.equal(failAfter.raw.get(key),after[key]);
+ assert.ok(failAfter.authority.value.before);
+ const resumedFinal=await failAfter.owner.mutateLibrary([key],()=>({changes:{}}));
+ assert.equal(resumedFinal.ok,true);assert.ok(!failAfter.authority.value.before);
+ const blocked=fixture({reading:{[route]:old}},{noAuthority:true});
+ assert.equal((await blocked.owner.mutateLibrary([key],()=>({changes:{[key]:{[route]:peer}}}))).ok,false);
+ assert.deepEqual(blocked.writes,[]);assert.equal((await blocked.owner.snapshotRaw()).ok,true);
+ console.log('W57 transactional authority: stale projection, fresh successor, interrupted intent, external conflict/clear, pre/post commit abort, unavailable authority PASS');
 }

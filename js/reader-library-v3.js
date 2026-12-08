@@ -225,7 +225,7 @@ function validateRecovery(payload) {
 async function serializeRecovery() {
   const result=await window.GBHighlights?.snapshotRaw?.();
   if(!result?.ok)throw new Error('Не удалось прочитать исходные данные. Аварийная копия не создана.');
-  return {format:RECOVERY_FORMAT,version:1,exportedAt:new Date().toISOString(),raw:result.raw};
+  return {format:RECOVERY_FORMAT,version:1,exportedAt:new Date().toISOString(),raw:result.raw,...(result.authorityRaw?{authorityRaw:result.authorityRaw}:{})};
 }
 async function atomicRecovery(raw,shouldContinue=()=>true) {
   const result=await window.GBHighlights?.restoreRaw?.(raw,shouldContinue);

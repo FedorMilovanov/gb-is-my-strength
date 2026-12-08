@@ -47,6 +47,112 @@
       if (timer !== undefined) clearTimeout(timer);
     }
   }
+  // localStorage can expose a stale renderer-local cache even after a Web Lock
+  // is granted. IndexedDB is the durable transaction authority; the existing
+  // six localStorage keys remain an exact compatibility projection.
+  const AUTHORITY_DB = 'gb-reader-library-authority-v1';
+  const projection = () => Object.fromEntries(recoveryKeys().map(key => [key, localStorage.getItem(key)]));
+  const sameRaw = (a,b) => recoveryKeys().every(key => a[key] === b[key]);
+  function openAuthority() {
+    return new Promise((resolve,reject) => {
+      if (!window.indexedDB) { reject(new Error('Library authority unavailable')); return; }
+      let finished = false;
+      const timer = setTimeout(() => finish(new Error('Library authority open timeout')),3000);
+      const finish = (error,db) => {
+        if (finished) { db?.close(); return; }
+        finished = true; clearTimeout(timer);
+        if (error) reject(error); else resolve(db);
+      };
+      let request;
+      try { request = window.indexedDB.open(AUTHORITY_DB,1); }
+      catch (error) { finish(error); return; }
+      request.onupgradeneeded = () => {
+        if (!request.result.objectStoreNames.contains('state')) request.result.createObjectStore('state');
+      };
+      request.onblocked = () => finish(new Error('Library authority blocked'));
+      request.onerror = () => finish(request.error || new Error('Library authority open failed'));
+      request.onsuccess = () => finish(null,request.result);
+    });
+  }
+  function authorityIO(db, value) {
+    return new Promise((resolve,reject) => {
+      const write = value !== undefined;
+      let tx, request, timer;
+      try {
+        tx = db.transaction('state',write?'readwrite':'readonly');
+        request = write ? tx.objectStore('state').put(value,'library') : tx.objectStore('state').get('library');
+      } catch (error) { reject(error); return; }
+      timer = setTimeout(() => { try { tx.abort(); } catch {} },3000);
+      tx.oncomplete = () => { clearTimeout(timer); resolve(write?undefined:request.result); };
+      tx.onabort = tx.onerror = () => {
+        clearTimeout(timer); reject(tx.error || new Error('Library authority transaction failed'));
+      };
+    });
+  }
+  function validAuthority(record) {
+    return record?.schema===1 && rawRecoveryShape(record.raw) &&
+      (!Object.hasOwn(record,'before') || rawRecoveryShape(record.before));
+  }
+  const committedAuthority = raw => ({schema:1,raw});
+  async function loadAuthority(db,generation) {
+    let record = await authorityIO(db);
+    if (record === undefined) {
+      // One-time migration: preserve every raw byte, including corrupt legacy
+      // sections and absent keys. Never normalize or rewrite the projection.
+      record = committedAuthority(projection());
+      await authorityIO(db,record);
+    }
+    if (!validAuthority(record) || generation!==clearGeneration) return null;
+    if (Object.hasOwn(record,'before')) {
+      // A committed intent precedes projection. On interruption, only replay
+      // known before/after bytes. Never overwrite unknown external data or
+      // recreate a formerly present key that has been externally removed.
+      const current = projection();
+      if (!recoveryKeys().every(key => current[key]===record.raw[key] ||
+          (current[key]===record.before[key] && !(current[key]===null && record.before[key]!==null)))) return null;
+      const staged = recoveryKeys().filter(key=>current[key]!==record.raw[key])
+        .map(key=>({key,raw:record.raw[key],before:current[key]}));
+      // A pending write must never remove data; our public mutations only
+      // write JSON strings and exact recovery only fills absent keys.
+      if (staged.some(change=>change.raw===null) || generation!==clearGeneration) return null;
+      const result = applyStaged(current,staged,{});
+      if (!result.ok) return null;
+      record = committedAuthority(record.raw);
+      await authorityIO(db,record);
+    }
+    if (generation!==clearGeneration || !sameRaw(projection(),record.raw)) return null;
+    return record;
+  }
+  async function withCanonical(task) {
+    const generation = clearGeneration;
+    const db = await openAuthority();
+    try {
+      const record = await loadAuthority(db,generation);
+      if (!record) return libraryFailure('storage-changed');
+      return await task(db,record,generation);
+    } finally { db.close(); }
+  }
+  async function commitCanonical(db,record,generation,before,staged,result) {
+    if (generation!==clearGeneration || !sameRaw(projection(),record.raw)) return libraryFailure('storage-changed');
+    if (!staged.length) return applyStaged(before,staged,result);
+    const raw = {...record.raw};
+    for (const change of staged) raw[change.key]=change.raw;
+    // Persist the entire intended transaction before touching the projection.
+    // A renderer crash cannot leave a stale old authority that permits a new
+    // writer to overwrite an already accepted mutation.
+    try { await authorityIO(db,{schema:1,raw,before:record.raw}); }
+    catch { return libraryFailure('storage-write'); }
+    let outcome;
+    if (generation!==clearGeneration || !sameRaw(projection(),record.raw)) outcome=libraryFailure('storage-changed');
+    else outcome=applyStaged(before,staged,result);
+    if (outcome.reason==='partial-write') return outcome;
+    try {
+      // A known fully compensated failure restores only the previous authority.
+      // An interrupted finalization leaves the durable intent for safe replay.
+      await authorityIO(db,committedAuthority(outcome.ok?raw:record.raw));
+    } catch { return libraryFailure('partial-write'); }
+    return outcome;
+  }
   function libraryStoreSpec(key) {
     if (key === QUOTES_KEY) return { array: true, limit: LIMIT_QUOTES };
     if (key === NOTES_KEY) return { array: true, limit: LIMIT_NOTES };
@@ -59,8 +165,8 @@
   function validLibraryShape(value, spec) {
     return spec.array ? Array.isArray(value) : value !== null && typeof value === 'object' && !Array.isArray(value);
   }
-  function strictLibraryRead(key) {
-    const spec = libraryStoreSpec(key), raw = localStorage.getItem(key);
+  function strictLibraryRead(key, raw) {
+    const spec = libraryStoreSpec(key);
     const value = raw === null ? (spec.array ? [] : {}) : JSON.parse(raw);
     const envelope = spec.envelope && value && !Array.isArray(value) && Array.isArray(value.items) ? value : null;
     const items = envelope ? envelope.items : value;
@@ -75,10 +181,10 @@
         keys.some(key => !libraryStoreSpec(key))) {
       return Promise.resolve(libraryFailure('invalid-keys'));
     }
-    return withLibraryLock(async () => {
+    return withLibraryLock(() => withCanonical(async (db,record,generation) => {
       let state, outcome, staged;
       try {
-        state = Object.fromEntries(keys.map(key => [key, strictLibraryRead(key)]));
+        state = Object.fromEntries(keys.map(key => [key, strictLibraryRead(key,record.raw[key])]));
         // Preparation is synchronous but may mutate the decoded working copy.
         // Capture the pre-prepare count, not a reference to a mutable array/map.
         const count = (value,spec) => spec.array ? value.length : Object.keys(value).length;
@@ -105,16 +211,8 @@
       } catch {
         return libraryFailure('storage-read-or-prepare');
       }
-      const result = applyStaged(Object.fromEntries(keys.map(key=>[key,state[key].raw])),staged,outcome.result);
-      if (result.ok && keys.includes('gb-library-reading-v1')) {
-        // WebKit can grant the next queued Web Lock before delivering this
-        // commit's storage event to another Reader tab. Keep the lock through
-        // one event-loop turn so that tab invalidates stale pending progress
-        // before it is allowed to perform its own read-modify-write.
-        await new Promise(resolve => setTimeout(resolve, 0));
-      }
-      return result;
-    });
+      return commitCanonical(db,record,generation,Object.fromEntries(keys.map(key=>[key,state[key].raw])),staged,outcome.result);
+    }));
   }
   function applyStaged(before, staged, result) {
     const completed = [];
@@ -165,10 +263,19 @@
   }
   // Archival export can preserve even unparseable legacy data. No normalization.
   function snapshotRaw() {
-    return withLibraryLock(()=>{
-      const keys=recoveryKeys(),raw=Object.fromEntries(keys.map(key=>[key,localStorage.getItem(key)]));
-      if(keys.some(key=>localStorage.getItem(key)!==raw[key])) return libraryFailure('storage-changed');
-      return {ok:true,raw};
+    return withLibraryLock(async ()=>{
+      const raw=projection();
+      // Raw archival export remains available even if the authority is blocked
+      // or the compatibility projection is corrupt. Preserve both distinct
+      // byte sets for recovery rather than silently choose or overwrite one.
+      let authorityRaw,db;
+      try {
+        db=await openAuthority();
+        const record=await authorityIO(db);
+        if(validAuthority(record)&&!sameRaw(record.raw,raw))authorityRaw=record.raw;
+      } catch {} finally { db?.close(); }
+      if(!sameRaw(projection(),raw)) return libraryFailure('storage-changed');
+      return {ok:true,raw,...(authorityRaw?{authorityRaw}:{})};
     });
   }
   // Exact recovery is intentionally NOT a merge or a replacement. Only absent
@@ -177,9 +284,9 @@
   function restoreRaw(raw, shouldContinue=()=>true) {
     if(!rawRecoveryShape(raw))return Promise.resolve(libraryFailure('invalid-recovery'));
     const requested={...raw};
-    return withLibraryLock(()=>{
+    return withLibraryLock(() => withCanonical(async (db,record,generation)=>{
       if(!shouldContinue())return libraryFailure('cancelled');
-      const keys=recoveryKeys(), before=Object.fromEntries(keys.map(key=>[key,localStorage.getItem(key)]));
+      const keys=recoveryKeys(), before=record.raw;
       const staged=[];
       for(const key of keys) {
         const value=requested[key],current=before[key];
@@ -192,8 +299,8 @@
         if(!validLibraryShape(items,spec))return libraryFailure('invalid-recovery');
         staged.push({key,raw:value,before:current});
       }
-      return applyStaged(before,staged,{restored:staged.length});
-    });
+      return commitCanonical(db,record,generation,before,staged,{restored:staged.length});
+    }));
   }
   window.addEventListener('storage', onLibraryStorage);
   window.GBLibraryStorage = Object.freeze({version:1,mutateLibrary,snapshotRaw,restoreRaw});
