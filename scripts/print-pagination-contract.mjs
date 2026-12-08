@@ -1148,22 +1148,37 @@ try {
     .map(slug=>base+'/articles/'+slug+'/');
   const gillMarkers=Array.from({length:60},(_,i)=>'GILLSTRESS'+String(i+1).padStart(3,'0'));
   const gillSentence='A plain numbered paper witness preserves the exact inserted paragraph.';
+  const gillRoute=base+'/articles/dzhon-gill-spravochnik/';
+  const openGillPage=async(context,errors,expectDesktop)=>{
+    const page=await context.newPage();
+    page.on('pageerror',error=>errors.push(String(error)));
+    await page.route('**/*',r=>r.request().url().startsWith(base+'/')?r.continue():r.abort());
+    const response=await page.goto(gillRoute,{waitUntil:'load'});
+    if(response?.status()!==200)throw Error('Gill route not served');
+    if(expectDesktop)await page.waitForFunction(()=>document.body.classList.contains('np-w57-ready')&&
+      window.__NP_UNIVERSAL_PREVIEW__?.ready&&window.__NP_W57_ANNOTATIONS__?.ready);
+    await page.evaluate(async()=>{await document.fonts?.ready;});
+    if(page.url()!==gillRoute||
+      await page.evaluate(()=>document.body.classList.contains('np-w57-ready'))!==expectDesktop)
+      throw Error('Gill unexpected reader route or presentation');
+    return page;
+  };
+  const requireGillCards=async page=>{
+    const cards=page.locator('article.article-body .context-links');
+    if(await cards.count()!==1)throw Error('Gill linked-card source missing or ambiguous');
+    const actual=await cards.locator('a[href]').evaluateAll(links=>links.map(link=>link.href));
+    if(JSON.stringify(actual)!==JSON.stringify(gillTargets))throw Error('Gill authored target inventory changed');
+    return cards;
+  };
   for(const javaScriptEnabled of [true,false]){
     let normalTargets=null;
     for(const stress of [false,true]){
       const name='gill-linked-'+(javaScriptEnabled?'js':'nojs')+'-'+(stress?'stress':'normal');
       const context=await browser.newContext({viewport:{width:1240,height:900},javaScriptEnabled,serviceWorkers:'block'});
       try {
-        const page=await context.newPage(),errors=[];
-        page.on('pageerror',error=>errors.push(String(error)));
-        await page.route('**/*',r=>r.request().url().startsWith(base+'/')?r.continue():r.abort());
-        const response=await page.goto(base+'/articles/dzhon-gill-spravochnik/',{waitUntil:'load'});
-        if(response?.status()!==200)throw Error('Gill route not served');
-        await page.evaluate(async()=>{await document.fonts?.ready;});
-        const cards=page.locator('article.article-body .context-links');
-        if(await cards.count()!==1)throw Error('Gill linked-card source missing or ambiguous');
-        const actual=await cards.locator('a[href]').evaluateAll(links=>links.map(link=>link.href));
-        if(JSON.stringify(actual)!==JSON.stringify(gillTargets))throw Error('Gill authored target inventory changed');
+        const errors=[];
+        const page=await openGillPage(context,errors,javaScriptEnabled);
+        const cards=await requireGillCards(page);
         // Full names must retain the authored description although only the
         // short title is a physical link annotation. Screen hit area remains
         // the entire card at both common responsive widths.
@@ -1175,34 +1190,40 @@ try {
             'Часть III: Экзегет Экзегеза семи спорных текстов, полемика с Уитби, провозглашение против предложения, отвержение и долг веры.',
             'Часть IV: Наследие Уэсли, гиперкальвинизм, Америка, ислам, Рим и Сперджен.'
           ];
+          // Cold entry per width: the Reader intentionally reloads when
+          // crossing its desktop threshold. Do not race a discarded document
+          // or disable the desktop pilot to make the screen witness pass.
           for(const width of [390,1280]){
-            await page.setViewportSize({width,height:900});
-            await page.evaluate(async()=>{await document.fonts?.ready;});
-            for(let i=0;i<expectedNames.length;i++){
-              const link=cards.getByRole('link',{name:expectedNames[i],exact:true});
-              if(await link.count()!==1)throw Error('Gill card accessible name changed: '+i);
-              await link.evaluate(a=>a.closest('.gill-linked-card')?.scrollIntoView({block:'center',inline:'nearest',behavior:'instant'}));
-              // Use the physical card, not the link box, to sample margins
-              // and description. No injected CSS or event simulation.
-              const witness=await link.evaluate(a=>{
-                const host=a.closest('.gill-linked-card');
-                if(!host)return {ok:false,reason:'semantic host missing'};
-                const r=host.getBoundingClientRect();
-                const points=[[r.left+5,r.top+5],[r.right-5,r.top+5],[r.left+r.width/2,r.bottom-5]];
-                const hits=points.map(([x,y])=>document.elementFromPoint(x,y)?.closest('a')===a);
-                return {ok:hits.every(Boolean)&&getComputedStyle(host).hyphens==='none',hits};
-              });
-              if(!witness.ok)throw Error('Gill card screen hit-area witness: '+width+'/'+i+' '+JSON.stringify(witness));
-            }
-            await cards.getByRole('link',{name:expectedNames[0],exact:true}).focus();
-            for(let i=1;i<expectedNames.length;i++){
-              await page.keyboard.press('Tab');
-              const link=cards.getByRole('link',{name:expectedNames[i],exact:true});
-              if(!await link.evaluate(a=>document.activeElement===a&&a.matches(':focus-visible')))
-                throw Error('Gill card keyboard order/focus-visible drift: '+width+'/'+i);
-            }
+            const screenContext=await browser.newContext({viewport:{width,height:900},javaScriptEnabled,serviceWorkers:'block'});
+            try{
+              const screenPage=await openGillPage(screenContext,errors,javaScriptEnabled&&width===1280);
+              const screenCards=await requireGillCards(screenPage);
+              for(let i=0;i<expectedNames.length;i++){
+                const link=screenCards.getByRole('link',{name:expectedNames[i],exact:true});
+                if(await link.count()!==1)throw Error('Gill card accessible name changed: '+i);
+                await link.evaluate(a=>a.closest('.gill-linked-card')?.scrollIntoView({block:'center',inline:'nearest',behavior:'instant'}));
+                // Use the physical card, not the link box, to sample margins
+                // and description. No injected CSS or event simulation.
+                const witness=await link.evaluate(a=>{
+                  const host=a.closest('.gill-linked-card');
+                  if(!host)return {ok:false,reason:'semantic host missing'};
+                  const r=host.getBoundingClientRect();
+                  const points=[[r.left+5,r.top+5],[r.right-5,r.top+5],[r.left+r.width/2,r.bottom-5]];
+                  const hits=points.map(([x,y])=>document.elementFromPoint(x,y)?.closest('a')===a);
+                  return {ok:hits.every(Boolean)&&getComputedStyle(host).hyphens==='none',hits};
+                });
+                if(!witness.ok)throw Error('Gill card screen hit-area witness: '+width+'/'+i+' '+JSON.stringify(witness));
+              }
+              await screenCards.getByRole('link',{name:expectedNames[0],exact:true}).focus();
+              for(let i=1;i<expectedNames.length;i++){
+                await screenPage.keyboard.press('Tab');
+                const link=screenCards.getByRole('link',{name:expectedNames[i],exact:true});
+                if(!await link.evaluate(a=>document.activeElement===a&&a.matches(':focus-visible')))
+                  throw Error('Gill card keyboard order/focus-visible drift: '+width+'/'+i);
+              }
+              if(screenPage.url()!==gillRoute)throw Error('Gill screen route changed');
+            }finally{await screenContext.close();}
           }
-          await page.setViewportSize({width:1240,height:900});
         }
         if(stress) {
           await cards.evaluate((grid,{markers,sentence})=>{
