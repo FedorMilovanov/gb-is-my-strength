@@ -49,6 +49,7 @@ const pngSize = file => {
   if (buf.length < 24 || buf.toString('ascii', 1, 4) !== 'PNG') return null;
   return { width: buf.readUInt32BE(16), height: buf.readUInt32BE(20) };
 };
+const hashIfExists = file => (fs.existsSync(file) ? sha256(file) : null);
 const trioHashes = dir => Object.fromEntries(FILES.map(name => {
   const file = path.join(dir, name);
   return [name, fs.existsSync(file) ? sha256(file) : null];
@@ -420,7 +421,7 @@ async function main() {
       previewMissing: !fs.existsSync(path.join(dirOut, 'ishod-preview.png')),
       hiresMissing: !fs.existsSync(path.join(dirOut, 'ishod-hires.png')),
       backups: fs.readdirSync(dirOut).filter(name => /\.bak-\d+$/.test(name)).length,
-      backupBytesIntact: FILES.every(name => before[name] === sha256(path.join(dirOut, `${name}.bak-123`))),
+      backupBytesIntact: FILES.every(name => hashIfExists(path.join(dirOut, `${name}.bak-123`)) === before[name]),
       staged: fs.readdirSync(dirOut).filter(name => name.startsWith('.stage-ishod-')).length,
       stagedFilesKept: fs.existsSync(legacyStage) ? fs.readdirSync(legacyStage).length : -1,
       journal: fs.readdirSync(dirOut).filter(name => /^\.promote-.+\.json$/.test(name)).length
@@ -428,7 +429,8 @@ async function main() {
     // Manual recovery, exactly as the error message asks: put the old trio back, drop staging.
     for (const name of FILES) {
       fs.rmSync(path.join(dirOut, name), { force: true });
-      fs.renameSync(path.join(dirOut, `${name}.bak-123`), path.join(dirOut, name));
+      const backup = path.join(dirOut, `${name}.bak-123`);
+      if (fs.existsSync(backup)) fs.renameSync(backup, path.join(dirOut, name));
     }
     fs.rmSync(legacyStage, { recursive: true, force: true });
     const manual = trioHashes(dirOut);
@@ -490,7 +492,8 @@ async function main() {
     // Manual recovery: old trio back in place, staging removed.
     for (const name of FILES) {
       fs.rmSync(path.join(dirOut, name), { force: true });
-      fs.renameSync(path.join(dirOut, `${name}.bak-123`), path.join(dirOut, name));
+      const backup = path.join(dirOut, `${name}.bak-123`);
+      if (fs.existsSync(backup)) fs.renameSync(backup, path.join(dirOut, name));
     }
     for (const entry of fs.readdirSync(dirOut)) {
       if (entry.startsWith('.stage-ishod-')) fs.rmSync(path.join(dirOut, entry), { recursive: true, force: true });
@@ -558,7 +561,8 @@ async function main() {
     };
     for (const name of FILES) {
       fs.rmSync(path.join(dirOut, name), { force: true });
-      fs.renameSync(path.join(dirOut, `${name}.bak-123`), path.join(dirOut, name));
+      const backup = path.join(dirOut, `${name}.bak-123`);
+      if (fs.existsSync(backup)) fs.renameSync(backup, path.join(dirOut, name));
     }
     fs.rmSync(emptyStage, { recursive: true, force: true });
     const rolledBack = trioHashes(dirOut);

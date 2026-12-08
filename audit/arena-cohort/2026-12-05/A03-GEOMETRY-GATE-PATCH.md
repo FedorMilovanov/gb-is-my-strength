@@ -229,8 +229,8 @@ read-only review. Ветки, PR или комментарии в чужих ф�
 | шаг | helper | что меняет | sha256 результата |
 | --- | --- | --- | --- |
 | 1 | `patches/apply-a03-corridor-gate.sh` | `scripts/lib/atlas-effective-route.js` (geometry gate + route-gap по порядку остановок) | `b3ed6767…` |
-| 2 | `patches/apply-a03-export-transaction.sh` | `scripts/atlas-export-sheet.js` (staging, журнал промоции со строгой схемой, recovery, fail-closed) | `0a1fc191…` |
-| 3 | `patches/apply-a03-export-visibility.sh` | `scripts/atlas-export-sheet.js` + visibility witness (пинуется на blob `aad38990…` из шага 2) | `153f252b…` |
+| 2 | `patches/apply-a03-export-transaction.sh` | `scripts/atlas-export-sheet.js` (staging, журнал промоции со строгой схемой, recovery, fail-closed) | `7a9c4428…` |
+| 3 | `patches/apply-a03-export-visibility.sh` | `scripts/atlas-export-sheet.js` + visibility witness (пинуется на blob `48ba4e29…` из шага 2) | `4f911d75…` |
 | — | без helper'ов | просто скопировать `patches/*.patched.js` поверх exact HEAD `71b2d960` в том же порядке | те же |
 
 Проверка после применения:
@@ -242,7 +242,7 @@ GB_PLAYWRIGHT_CHROMIUM=<chromium> node A03-export-visibility-verify.cjs <clean-b
 ```
 
 Ожидания: gate 7/7 `pass: true` (resolver 12/12, routeGap 9/9, композиция authored + exact-KANON 2/2);
-transaction 13/13; visibility `pass: true` (18 фикстур). Парк: 11/11 дважды, leftovers 0 —
+transaction 15/15; visibility `pass: true` (18 фикстур). Парк: 11/11 дважды, leftovers 0 —
 `audit/evidence/a03-geometry-2026-12-05/export-park-journal*.json`.
 
 ### 5.2 Реальный composed tree `#2448 × #2466`
@@ -276,7 +276,7 @@ Evidence: `export-park-composed.json`, `export-park-composed-rerun.json`.
 | проверка на `#2448 × main` | результат |
 | --- | --- |
 | три helper'а | applied, `BASE_BLOB` совпал |
-| транзакции | 13/13 |
+| транзакции | 15/15 |
 | полный экспорт | 11/11, exit 0, leftovers 0 |
 | `ishod.svg` | 3 коридора, 2 подпути, отдельных узлов `pihahiroth` — 0 (три вхождения `data-pid` — сами коридоры) |
 
@@ -284,8 +284,8 @@ Evidence: `export-transaction-verification-maintree.json`, `export-park-maintree
 
 Оба пути интеграции проверены и эквивалентны: дерево, собранное тремя helper'ами, и дерево,
 собранное копированием `patches/*.patched.js` поверх `71b2d960`, совпадают побайтово
-(`sha256` route `b3ed6767…`, sheet `153f252b…`, `diff -rq scripts` чист). На копии-дереве прогнаны
-gate 7/7 и transaction 13/13 (`gate-verification-plaincopy.json`,
+(`sha256` route `b3ed6767…`, sheet `4f911d75…`, `diff -rq scripts` чист). На копии-дереве прогнаны
+gate 7/7 и transaction 15/15 (`gate-verification-plaincopy.json`,
 `export-transaction-verification-plaincopy.json`). Повторный запуск каждого helper'а на уже
 патченном дереве корректно отказывает с exit 1 — идемпотентности «на глаз» нет.
 

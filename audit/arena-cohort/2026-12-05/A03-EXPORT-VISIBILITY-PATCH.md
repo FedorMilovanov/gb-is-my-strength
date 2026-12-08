@@ -13,8 +13,8 @@
 
 | файл | назначение |
 | --- | --- |
-| `patches/atlas-export-visibility.patched.js` | полный `scripts/atlas-export-sheet.js` = транзакционный патч + expectation-driven visibility witness + сверка класса масштаба и геометрии бара, сверка живого `viewBox` и границ растровой канвы, journal-based recovery после SIGKILL (строгая схема журнала, откат всей генерации, очистка мёртвых `.bak-<pid>`, fail-closed), 598 строк, sha256 `153f252bef70e48240d7a7050d09e3edec6ff667f92e49d2c6b6cbb32d2bc062` |
-| `patches/apply-a03-export-visibility.sh` | helper: пинуется на blob `aad38990de1cb7d3dc49f79caabdfc9cd6a78e85` (файл **после** транзакционного патча), иначе отказ с exit 1 |
+| `patches/atlas-export-visibility.patched.js` | полный `scripts/atlas-export-sheet.js` = транзакционный патч + expectation-driven visibility witness + сверка класса масштаба и геометрии бара, сверка живого `viewBox` и границ растровой канвы, journal-based recovery после SIGKILL (строгая схема журнала, откат всей генерации, очистка мёртвых `.bak-<pid>`, fail-closed), 574 строки, sha256 `4f911d75 |
+| `patches/apply-a03-export-visibility.sh` | helper: пинуется на blob `48ba4e29a3996a47a16915d37cf47400314ef8c4` (файл **после** транзакционного патча), иначе отказ с exit 1 |
 | `A03-export-visibility-verify.cjs` | harness: одноразовая копия из базового дерева, три helper'а, калибровка шума, три позитива (`ishod`, `pavel`, `avraam`) и 18 негативов, 315 строк, sha256 `f21abafa6dd94a13b816e5d6d42384b1565dee94d6e56133214ebe2f9bc8f14e` |
 
 Порядок применения: `apply-a03-corridor-gate.sh` → `apply-a03-export-transaction.sh` →
@@ -157,7 +157,7 @@ authority восстанавливается, повторный экспорт 
 ## 4. Совместимость
 
 На дереве со всеми тремя патчами: resolver-harness 5/5 (12/12 решений, patched accept
-2/12 против unpatched 11/12), транзакционный harness 13/13, visibility harness `pass: true`
+2/12 против unpatched 11/12), транзакционный harness 15/15, visibility harness `pass: true`
 (18 фикстур + три позитива + отказ повторному применению helper'а).
 
 Полный парк на этой же версии (экспорт 11 листов на пине `71b2d960`, эталон — предыдущий экспорт
