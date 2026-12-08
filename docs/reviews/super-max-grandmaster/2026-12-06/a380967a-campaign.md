@@ -846,6 +846,16 @@ Main ушёл `6364ba54 → a8820c6b202137975176079d3450bdd78d1fdc6c` — тол
 
 ---
 
+### F40. Новые HEAD #2459/#2497/#2462 и новый #2498
+
+**FACT.** Локальный checkout не был возвращён: HEAD `a44eb261ddbcf21d27c1d1d8625e10202400f0ad`, tracked-дерево чистое, два чужих untracked-обзора сохранены. Main не менялся (`a8820c6b202137975176079d3450bdd78d1fdc6c`).
+
+#2459 обновлён до `42788fe0f2945aa9ee538f81818aa13babd4fc3d` (main `a8820c6b` merged): exact check-runs — 0 success, 45 без conclusion, 3 skipped; Round 25: inventory `a07-host-defects.json` после слияния #2485 побайтово идентичен (md5 `47b06595…`, 622/1930, 68/95/40) — дрейфует только при изменении addressing. #2497 обновлён до `ba6419d46b68b571afbc08b26122d4b3e034675a`: exact check-runs — 0 success, 12 без conclusion, 1 skipped; комментариев нет. #2462 обновлён до `ae6fc1f34ec59964ad7fe12a787382614bf42be9`: exact check-runs — 0 success, 4 без conclusion, 1 skipped; новых комментариев нет. Новый #2498 (`2604d11e`, exact: 0 success, 15 без conclusion, 2 skipped; комментариев нет) — follow-up той же ветки `arena/42638379`, что и влитый #2485: ARIA-атрибуты в scrollable regions.
+
+`git merge-tree --write-tree`: наша ветка с main — конфликт только `scripts/atlas-gate.js` (дерево `851482a75a009ef28d10a04b507d2118533df040`); с #2459/#2497/#2498 — только гейт; с #2462 — чисто (`e1adfde7c7973a26d144d580b519daf37dc80bc3`). На нашей ветке при Node 22.23.4/npm 10.9.9: placement 127/0, invariant 113/14, G7 123/144/11; inventory и labels freshness — exit 1 по прежним причинам; gate только G6 красный (11 зелёных строк). Реальные файлы не менялись.
+
+---
+
 ### 7а. Пробел в охвате, который я обнаружил по ходу
 
 `atlas-gate.js`, `atlas-label-audit.js`, `atlas-data-check.js` и `atlas-inventory.js` **не вызываются ни из одного workflow**. Все четыре — ручные инструменты. Практическое следствие: у Atlas нет автоматического гейта качества данных в CI; `maps:validate` (в `validate:static-publication`) вызывает только `validate-map-routes.js` + `check-map-publication-status.js`, где проверяется публикация и структура маршрута, но не коллизии подписей, не геометрия маркеров и не инвентарь. Поэтому дефект D1 мог жить незамеченным: он никогда не запускался там, где кто-то смотрит на результат.
