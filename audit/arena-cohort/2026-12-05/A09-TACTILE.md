@@ -117,3 +117,26 @@ Because open PRs lock specific files (`#2447` occupies `GenealogyTree.tsx` and `
 - **Independently completed & self-verified:** 13-route Maps & Genealogy browser/axe/reflow audit across `320`/`390`/`768`/`1440` × Light/Dark; 6-file unoccupied fix set (`SplitView.css`, `GenealogyTree.css`, `DetailPanel.tsx`, `AppSearchSurface.astro`, `MapStyles.astro`, `AtlasBody.astro`); production-like build (`118` HTML, `0` drift); all Chromium contract suites and `axe-core` re-verifications PASS.
 - **Pending independent verification:** GitHub Actions CI on the newly pushed head commit.
 - **Handed off cleanly (unmodified due to lane locks):** `#2447` (`GenealogyTree.tsx`, `genealogy-browser-contract.mjs`) and `#2454` (`karty/_engine/map-engine.js`, `AvraamMap.astro`, `IshodMap.astro`).
+
+---
+
+## G. Follow-up Campaigns Completed (`#2465`, `#2469`, `#2471`, `#2473`, `#2475`, and Post-`#2447` Wave)
+
+### G1. Merged PRs on `main`
+- **PR `#2465` (`2ce7283`, `30/30` CI PASS):** `/app/` 320px reflow + Maps & Genealogy campaign (`SplitView.css`, `GenealogyTree.css`, `DetailPanel.tsx`, `AppSearchSurface.astro`, `AtlasBody.astro`, `MapStyles.astro`).
+- **PR `#2469` (`14cbf5c`, `15/15` CI PASS):** Responsive navigation drawer (`#astroNavToggle` / `#astroNavDrawer`) in `Header.astro` + `header-cluster-browser-contract.mjs`.
+- **PR `#2471` (`a40c5b74`, `36/36` CI PASS):** Header, `.mcp-search`, `HermenevtikaMobileBar`, `.astro-author-card*` contrast, and `G3Dossier` `<summary>` target-size/accessibility fixes.
+- **PR `#2473` (`cca84826`, `42/42` CI PASS):** Site-wide 104-route `axe-core` + `scrollable-region-focusable` (`src/runtime/article-scrollable-regions.js`) + `320px`/`390px` touch-target & reflow fixes across `/karty/`, `/updates/`, `/otstupniki/`, `/podrostok-za-kadrom/`, `/biografii/`, `/nagornaya/seriya/`, `/hard-texts/`, `/pastor-series/`, `/konfessii/russkij-baptizm/`.
+- **PR `#2475` (`5b5b0134`, `49/49` active CI PASS):** Site-wide `320×760` & `390×844` touch-target (`>=28px` nav/footer/breadcrumb links, `.je-article-byline a`, `.dossier-footer a`, `LawsonSourceRef` `max(24px, 1.5rem)`, `NagornayaClaimComparison`, `NagornayaProjectNav`, `.gbx-tts-speed`) and `0` horizontal overflow across `114` routes (`3772/3772` `public-surface-cross-browser-matrix.mjs` PASS).
+
+### G2. Current Wave (Post-`#2447` Merge Unlock + Native Heading-Anchor Target Size)
+Now that PR `#2447` has merged (`d3acab2`), previously lane-locked Genealogy WCAG 2.5.3 `label-content-name-mismatch` defects and native article heading-anchor `<24px` targets are resolved in unoccupied files:
+- **`src/components/genealogy/{DetailPanel.tsx,GenealogyTree.tsx,search.ts}` & `scripts/genealogy-browser-contract.mjs`:** Aligned `aria-label` and added explicit JSX text spacing (`{' '}`) between adjacent `<span>`/`<strong>`/`<small>` elements on `.genealogy-family-person`, `.genealogy-person-relation`, and `.genealogy-search-popover [role="option"]`. Re-verified in Chromium + `axe-core`: `0` violations across `/rodosloviye/` search `"Ио"`, `Каин`, `Иосиф (Обручник)`, and `Авраам` `DetailPanel` states (`genealogy-browser-contract.mjs` PASS).
+- **`src/runtime/article-capabilities.css` & `src/components/article-pilots/gill-series/GillSeriesResponsiveStyles.astro`:** Expanded `.heading-anchor[data-gb-heading-anchor-owner="native-v1"]` touch/pointer box from `14×14px` to `min-width: 28px; min-height: 28px` (centered SVG icon), eliminating `<24px` WCAG 2.5.8 target-size findings across `12` article/Nagornaya routes (`article-capability-browser-contract.mjs` `5/5` + `24/24` FAQ PASS; `public-surface-cross-browser-matrix.mjs` `3772/3772` PASS).
+
+### G3. Remaining External / Lane-Locked Items (Untouched)
+- `button.bar-section-btn` (`22–23×44px` on `/nagornaya/{istochniki,nakhodki}/`) — owned by `css/floating-cluster.css` (locked by open PR `#2451`).
+- Command Palette `label-content-name-mismatch` — owned by `js/search.js` (locked by open PR `#2459`).
+- `.gbx-tts-speed` (`aria-label="Скорость"` vs `"1×"`) in `js/site.js:267` — requires governed cache-bust update in `sw.js` (locked by open PRs `#2451`, `#2464`).
+- Maps engine keyboard `Enter` / `Escape` focus restore / `.me-panel__close` `aria-label` — owned by `karty/_engine/map-engine.js` (locked by open PR `#2454`).
+- `konfessii/russkij-baptizm/_app/index.html` `.rounded-[1.5rem]` (`label-content-name-mismatch`) — `built-app` (`copy-as-built-asset`, `risk: 5`).

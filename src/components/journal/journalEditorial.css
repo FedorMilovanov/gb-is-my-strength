@@ -396,7 +396,8 @@ body[data-journal-surface] > a.skip-link { color: var(--color-canvas); }
 }
 
 @media print {
-  .journal-edition, html.dark .journal-edition { --je-paper: #fff; --je-paper-raised: #fff; --je-ink: #111; --je-muted: #333; --je-gold: #333; --je-rule: #aaa; background: #fff; color: #111; }
+  .journal-edition, html.dark .journal-edition { --je-paper: #fff; --je-paper-raised: #fff; --je-ink: #111; --je-muted: #333; --je-gold: #333; --je-soft-gold: #aaa; --je-rule: #aaa; background: #fff; color: #111; }
+  .journal-edition .section-heading { border-bottom-color: var(--je-rule); }
   .journal-edition :is(.je-masthead, .je-editorial-rail, .skip-link, .je-source-return, .je-reading-exit) { display: none; }
   .journal-edition :is([data-journal-citation], .bibliography-item):target { outline: none; }
   /* A held manuscript must remain visibly unpublished on paper as well. */

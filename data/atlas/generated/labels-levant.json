@@ -18,6 +18,16 @@
       "font": 22
     },
     {
+      "id": "babylon",
+      "text": "Вавилон",
+      "x": 1552.5,
+      "y": 718,
+      "anchor": "e",
+      "zbucket": "far",
+      "rank": 1,
+      "font": 22
+    },
+    {
       "id": "dan",
       "text": "Дан (Лаиш)",
       "x": 279.66,
@@ -134,11 +144,11 @@
       }
     },
     {
-      "id": "babylon",
-      "text": "Вавилон",
-      "x": 1552.5,
-      "y": 718,
-      "anchor": "e",
+      "id": "ur",
+      "text": "Ур Халдейский",
+      "x": 1523.18,
+      "y": 907,
+      "anchor": "w",
       "zbucket": "far",
       "rank": 1,
       "font": 22
@@ -472,6 +482,16 @@
       "font": 18.5
     },
     {
+      "id": "mari",
+      "text": "Мари",
+      "x": 1196.8,
+      "y": 476.25,
+      "anchor": "e",
+      "zbucket": "close",
+      "rank": 3,
+      "font": 18.5
+    },
+    {
       "id": "mizpah-gilead",
       "text": "Массифа Галаадская",
       "x": 684.44,
@@ -714,11 +734,11 @@
     }
   ],
   "report": {
-    "placed": 47,
+    "placed": 49,
     "perBucket": {
-      "far": 14,
+      "far": 15,
       "mid": 11,
-      "close": 22,
+      "close": 23,
       "detail": 0
     },
     "demoted": [
@@ -736,6 +756,7 @@
       "lachish",
       "lydda",
       "masada",
+      "mount-ebal",
       "nain",
       "nazareth",
       "ophrah",
