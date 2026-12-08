@@ -951,6 +951,22 @@ Main ушёл `6364ba54 → a8820c6b202137975176079d3450bdd78d1fdc6c` — тол
 
 ---
 
+### F47. Восстановление checkout; новый head #2459 (`86956ba9`) с красным guard из-за сгенерированного `404.html`; прецедент для нашего labels-freshness
+
+**FACT.** Локальный checkout уже совпадал с `74802c0a` (удалённая ветка **не менялась** между ходами — внешний revert на этот раз не произошёл; единственное постороннее — untracked `ARGUS-7.md`). `main` не менялся (`b7f5ec748af00e25c6b86feb2db9faab4f3d6386`).
+
+**#2459 обновлён до `86956ba9`** (docs+source дельта поверх `2e0f1693`): exact check-runs — **0 success, 3 skipped, 45 без conclusion, 0 failures** (CI ещё в очереди). Но точный guard-run этого head **уже дал красный отличающегося класса** (Round 34 владельца, self-reproduced in worktree at `refs/pull/2459/merge`, `EFFECTIVE_BASE_SHA=origin/main`, verbatim с CI): step **6** `Guard active lane collisions` — **fail**, хотя step 4 `Resolve live PR diff authority` прошёл. Причина: один сгенерированный cache-bust токен в `404.html` (`search.js?v=f9008115 → 8804703d`) совпадает с тем, что объявляет integration PR **#2451**; `src/lib/asset-version.js` пересекается только warning (whitelisted derived projection), а `404.html` — нет. Откат `404.html` на `b7f5ec74` делает `node scripts/cache-bust.js` exit 1 (`Stale files: 1 — 404.html`), т.е. красный переезжает в шаг 7 того же job; `DERIVED_PROJECTION_PATTERNS` включает `asset-version.js`, но не `404.html`. Владелец ни строку кода не менял ради ублажения guard и вынес конфликт на координацию.
+
+**Значение для нашего scope (факт, не аналогия-требующая действия):** это второй наблюдённый в репозитории случай, где **сгенерированный производный артефакт** становится пересечением полос. У нас тот же класс риска — `data/atlas/generated/labels-levant.json` (проекция `data/atlas/places|routes` через `scripts/atlas-labels.js`). Вывод, который мы уже зафиксировали в F43 и повторный независимый частный пример теперь подтверждают, остаётся в силе: **производный артефакт должен перегенерироваться тем, кто интегрирует объединённые данные** (после регенерации генератором #2497-линии: `ded9a181…`, 0 unresolved, G2 PASS), а не правиться ни одним сайдлайном «под свой gate». Наш freshness-check не мутирует файлы и не является визуальной сертификацией — поведение намеренно.
+
+`git merge-tree --write-tree`: ours×#2459 `86956ba9` — конфликт только `scripts/atlas-gate.js` (дерево `b3ee4514…`). ours×main/#2466/#2462/#2495/#2496/#2451 — без изменений относительно F45/F46 (gate-only или gate+inventory у #2466; baselines/labels не трогаем).
+
+**Собственный HEAD (`74802c0a`):** Node 22.23.4/npm 10.9.9: placement 127/0, invariant 113/14, inventory и labels freshness — exit 1 по прежним причинам, labels contract PASS, gate только G6 красный (11 зелёных строк). Реальные файлы не менялись.
+
+**Открыто по чужим полосам:** #2451 `22ee8235` — integration PR (BLOCKED, guard-конкуренция с #2459 по `404.html` подтверждена); #2496 `9dbc560e` — PDF lanes independent; #2493 `2fd98a27` — preserved predecessor; #2466 `3772f21b` — CI в очереди, W381–383 указали owner'у на narrow guard coverage gap для старых Sardis bytes (their scope); #2462 `01953380` — W378 fix отработал нативным SIGKILL, exact CI в очереди.
+
+---
+
 ### 7а. Пробел в охвате, который я обнаружил по ходу
 
 `atlas-gate.js`, `atlas-label-audit.js`, `atlas-data-check.js` и `atlas-inventory.js` **не вызываются ни из одного workflow**. Все четыре — ручные инструменты. Практическое следствие: у Atlas нет автоматического гейта качества данных в CI; `maps:validate` (в `validate:static-publication`) вызывает только `validate-map-routes.js` + `check-map-publication-status.js`, где проверяется публикация и структура маршрута, но не коллизии подписей, не геометрия маркеров и не инвентарь. Поэтому дефект D1 мог жить незамеченным: он никогда не запускался там, где кто-то смотрит на результат.
