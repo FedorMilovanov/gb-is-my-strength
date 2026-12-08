@@ -50,13 +50,16 @@ const makeFixture=(options={})=>{
   },
   removeItem:()=>{throw new Error('unexpected missing fixture key')}
  };
+ // Match the real exclusive Web Lock: a queued callback starts only after
+ // the earlier async transaction has completely settled.
+ let ownerQueue=Promise.resolve();
  const navigatorFixture=options.lock==='absent'?{}:{locks:{request:(name,opts,task)=>{
   assert.equal(name,'gb-library:'+nKey,'one shared lock name');
   assert.equal(opts.mode,'exclusive');
   if(options.lock==='rejected')return Promise.reject(new Error('lock rejected'));
   if(options.lock==='null')return Promise.resolve(task(null));
   if(options.lock==='held')return new Promise((_,reject)=>opts.signal.addEventListener('abort',()=>reject(new Error('aborted'))));
-  return Promise.resolve().then(()=>task({name}));
+  const run=ownerQueue.then(()=>task({name}));ownerQueue=run.catch(()=>{});return run;
  }}};
  const windowFixture={indexedDB:authority.indexedDB,crypto:globalThis.crypto,addEventListener(){},dispatchEvent:()=>{if(options.failNotify)throw new Error('notify failed');return true}};
  const CustomEventFixture=class{constructor(type,init){this.type=type;this.detail=init&&init.detail}};
