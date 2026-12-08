@@ -866,6 +866,16 @@ Main ушёл `6364ba54 → a8820c6b202137975176079d3450bdd78d1fdc6c` — тол
 
 ---
 
+### F42. Восстановление checkout, новые HEAD #2459/#2495/#2462/#2493, квитанция-8 #2466
+
+**FACT.** Локальный checkout снова был возвращён на base `3f8f9d9d091c2ecb4b19b3f9bef77004a14c74bb`. Все tracked-блобы совпали с удалённым HEAD `b183aa1861703e7088abd7275aa79c234c607b01` (единственный «MISMATCH» — symlink `images/articles/genesis6`); все 26 untracked-блобов совпали, кроме чужих `ARGUS-7.md`/`a380967a.md`. Выполнен `git reset --mixed b183aa18`. Main не менялся (`a8820c6b202137975176079d3450bdd78d1fdc6c`).
+
+#2466 не менялся (`22933ebe`), но квитанция-8 владельца: страж порядка `map-capabilities-entry-contract-test.js` не запускался ни одним workflow (path-триггеры есть, `run:`-шага нет) — RED 2/3 → добавлен шаг в `map-keyboard-contract.yml` → GREEN 3/3, actionlint чист; exact-head CI 22 success + 1 skipped, 0 fail. #2459 обновлён до `e4ff0e4b4`: exact check-runs — 6 success, 3 skipped, 40 без conclusion; Round 27: suggestion-логика теперь fixture-guarded (`expectedRule`/`expectedAnchor`), честный negative control — мутация `suggestFor → none` даёт 8 failures (первая мутация оказалась ненаблюдаемой и отброшена), артефакт байт-идентичен (md5 `05a57f0b…`). #2495 обновлён до `0d66102d`: exact check-runs — 0 success, 9 без conclusion, 1 skipped; владелец заявляет 10/10 зелёных на `8f76b84a` (по шагам, `head_sha` проверен), SUPER MAX даёт exact-head independent acceptance и требует штатного завершения без churn. #2462 обновлён до `e3022e20`: exact check-runs — 0 success, 4 без conclusion, 1 skipped; новых комментариев нет. #2493 обновлён до `9293d811`: exact check-runs — 0 success, 55 без conclusion, 6 skipped; W37 — production-like server authority repair (old 9/11 → corrected 11/11), W38 — deduplication без ослабления гейта (143 assertion calls PASS в read-only адаптере).
+
+`git merge-tree --write-tree`: наша ветка с main — конфликт только `scripts/atlas-gate.js` (дерево `20d2ac5522e7e01223a093cc0c46663f15e4abd4`); с #2459/#2495/#2493 — только гейт; с #2462 — чисто (`221e8e998b259cd1847c90a40c1eb210eaf005a9`). На нашей ветке при Node 22.23.4/npm 10.9.9: placement 127/0, invariant 113/14, G7 123/144/11; inventory и labels freshness — exit 1 по прежним причинам; gate только G6 красный (11 зелёных строк). Реальные файлы не менялись.
+
+---
+
 ### 7а. Пробел в охвате, который я обнаружил по ходу
 
 `atlas-gate.js`, `atlas-label-audit.js`, `atlas-data-check.js` и `atlas-inventory.js` **не вызываются ни из одного workflow**. Все четыре — ручные инструменты. Практическое следствие: у Atlas нет автоматического гейта качества данных в CI; `maps:validate` (в `validate:static-publication`) вызывает только `validate-map-routes.js` + `check-map-publication-status.js`, где проверяется публикация и структура маршрута, но не коллизии подписей, не геометрия маркеров и не инвентарь. Поэтому дефект D1 мог жить незамеченным: он никогда не запускался там, где кто-то смотрит на результат.
