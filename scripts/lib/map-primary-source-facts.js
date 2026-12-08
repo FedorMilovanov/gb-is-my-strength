@@ -629,8 +629,8 @@ const PHASE5_PRIMARY_SOURCE_RULES = Object.freeze([
         {
           path: 'places.plains_moab.he_deep',
           text: byId('plains_moab').he_deep,
-          forbidden: [[/Пс\s+83:10[–-]11/, 'psalm83-mt-numbering-in-synodal', 'coalition of Moab / sons of Lot / Midian is Synodal (LXX) Пс 82:10–11 (= MT 83:10–11); Synodal Пс 83 is «Как хорошо жилище Твое»']],
-          required: [[/Пс\s+82:10[–-]11/, 'psalm82-missing-synodal-ref', 'Synodal Пс 82:10–11']],
+          forbidden: [[/Пс\s+83:10[–-]11/, 'psalm83-mt-numbering-in-synodal', 'MT numbering for the Midian/Assur verses: Synodal Пс 82:10–11 = MT 83:10–11; Synodal Пс 83 is «Как хорошо жилище Твое»'], [/Пс\s+82:10[–-]11/, 'psalm82-coalition-verses-mismatch', 'Пс 82:10–11 is Midian/Assur, not this locus: Moab is v.7 and the sons of Lot v.9 — the Plains-of-Moab witness is Synodal Пс 82:7,9']],
+          required: [[/Пс\s+82:7[,–-\s]+9/, 'psalm82-missing-synodal-ref', 'Synodal Пс 82:7,9 (Moab — v.7; sons of Lot — v.9)']],
         },
         {
           path: 'places.pihahiroth.dispute',
@@ -925,8 +925,8 @@ const PHASE6_PRIMARY_SOURCE_RULES = Object.freeze([
         {
           path: 'places.philippi.he_deep',
           text: ph.he_deep,
-          forbidden: [[/Римская колония \(с 42 г\. до н\.э\.\)/, 'philippi-colony-battle-year-conflation', '42 BCE is the Battle of Philippi (Oct 42); Antony settled veterans after the victory, Octavian refounded Colonia Iulia Philippensis after Actium 31/30 BCE (Cassius Dio LI.4.6), Augusta from 27 BCE']],
-          required: [[/31\/30|30 г\. до н\.э\./, 'philippi-actium-colony-date-missing', 'post-Actium 31/30 BCE colony date'], [/битв/, 'philippi-42-battle-qualifier', '42 BCE identified as battle, not colony founding']],
+          forbidden: [[/Римская колония \(с 42 г\. до н\.э\.\)/, 'philippi-colony-battle-year-conflation', '42 BCE is the Battle of Philippi (Oct 42); Antony settled veterans after the victory; Octavian’s refounding in 30 BCE with the name Colonia Iulia Philippensis (Augusta from 27 BCE) is a modern reconstruction (BMCR 2020.03.34) — Dio LI.4.6 attests only the settlement of dispossessed Italics at Dyrrhachium and Philippi, not the deduction or the colony name']],
+          required: [[/31\/30|30 г\. до н\.э\./, 'philippi-actium-colony-date-missing', 'post-Actium 31/30 BCE colony date'], [/битв/, 'philippi-42-battle-qualifier', '42 BCE identified as battle, not colony founding'], [/BMCR 2020\.03\.34/, 'philippi-refounding-source-missing', 'refounding-in-30-BCE reconstruction attributed to BMCR 2020.03.34, not to Dio']],
         },
       ]);
     },

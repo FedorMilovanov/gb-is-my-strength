@@ -322,13 +322,13 @@ function runMapPrimarySourceFactsContract() {
   }
   {
     const r = readRoute(I);
-    r.places.find((p) => p.id === 'plains_moab').he_deep = r.places.find((p) => p.id === 'plains_moab').he_deep.replace('Пс 82:10–11', 'Пс 83:10-11');
+    r.places.find((p) => p.id === 'plains_moab').he_deep = r.places.find((p) => p.id === 'plains_moab').he_deep.replace('Пс 82:7,9', 'Пс 83:10-11 · Пс 82:10–11');
     r.places.find((p) => p.id === 'pihahiroth').dispute = r.places.find((p) => p.id === 'pihahiroth').dispute.replace('и ряда других исследователей', 'и рядом исследователей');
     r.places.find((p) => p.id === 'sinai').he_deep = 'Имена Пятикнижия: Синай (Исход/Числа/Левит) vs Хорев (Второзаконие/3Цар/Пс).';
     r.scientific_variants.sinai[0].detail = 'Определена Еленой, матерью Константина, в IV в.';
     r.scientific_variants.sinai[1].detail = 'Обследования Bob Cornuke, Larry Williams и др.';
     expectCodes(I, r, [
-      'psalm83-mt-numbering-in-synodal', 'psalm82-missing-synodal-ref',
+      'psalm83-mt-numbering-in-synodal', 'psalm82-coalition-verses-mismatch', 'psalm82-missing-synodal-ref',
       'pihahiroth-genitive-typo', 'pihahiroth-genitive-missing',
       'pentateuch-excludes-deuteronomy', 'sinai-horev-scope-missing',
       'sinai-helena-unqualified-certainty', 'sinai-egeria-missing', 'sinai-helena-tradition-marker',
@@ -458,7 +458,7 @@ function runMapPrimarySourceFactsContract() {
     const r = readRoute(rel);
     const ph = r.places.find((p) => p.id === 'philippi');
     ph.he_deep = ph.he_deep.replace(/Римская колония с ius Italicum:[\s\S]*?Philippensis\)\./, 'Римская колония (с 42 г. до н.э.) с привилегиями.');
-    expectCodes(rel, r, ['philippi-colony-battle-year-conflation', 'philippi-actium-colony-date-missing', 'philippi-42-battle-qualifier'], 'pavel Philippi colony after Actium 31/30 BCE');
+    expectCodes(rel, r, ['philippi-colony-battle-year-conflation', 'philippi-actium-colony-date-missing', 'philippi-42-battle-qualifier', 'philippi-refounding-source-missing'], 'pavel Philippi colony after Actium 31/30 BCE');
     phase6Red++;
   }
   {
