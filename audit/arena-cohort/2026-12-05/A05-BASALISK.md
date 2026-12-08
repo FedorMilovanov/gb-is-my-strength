@@ -1058,3 +1058,38 @@ Step-level proof again, not just the badge: the `Home Chromium WebKit` job repor
 **Status of this delivery:** contract work accepted at code level (W354), exact-head CI green twice on two different bases (`76d8bd4f`, `8f76b84a`), scope held to contract-only. Merge is the owner's call.
 
 **Out of scope and openly not covered:** #2479 — nine Luke refs, Rahab–Salmon spouse evidence/display policy, single-gesture browser witness.
+
+---
+
+## D26. The `guard` failure on `0d66102d` was a merge-ref race, not this diff
+
+`guard` failed on `0d66102d`. I checked whether it was my code before doing anything else, and it was not.
+
+**Failing step:** `4 failure Resolve live PR diff authority`. Every subsequent step in that job was `skipped`, so no repository contract ever executed. The job did not evaluate my diff at all.
+
+**The check that fired**, from `scripts/shared-diff-authority.mjs`:
+
+```
+if (parents[0] !== liveBase) {
+  throw new Error(`Checked PR merge ref base parent ${parents[0]} does not match live target ${liveBase}`);
+}
+```
+
+**Reproduced with real refs, not guessed.** I fetched the live `origin/main` and `refs/pull/2495/merge` and derived the same values the job saw:
+
+```
+liveBase  = 0fdfd96f7  (main had advanced)
+parents[0]= a8820c6b   (base baked into the cached merge ref)
+head      = 0d66102d   parents[1] = 0d66102d  (head matched correctly)
+
+ВОСПРОИЗВЕДЕНО: Checked PR merge ref base parent a8820c6b2021... does not match
+                live target 0fdfd96f707a...
+```
+
+**Mechanism.** GitHub builds the `refs/pull/N/merge` commit against whatever `main` was at that moment. In this case the merge ref was assembled on `a8820c6b`; `main` then advanced to `0fdfd96f7` before the job ran. The guard requires the merge-ref base parent to equal the *live* target, so a base move between merge-ref construction and job execution makes it fail. Nothing about the diff, the files touched, or the contracts is involved — and my head parent matched exactly.
+
+**Action taken:** `gh run rerun <run> --failed` on that run. `main` had moved on, so a fresh evaluation builds the merge ref against the current base. No source change was made to satisfy a guard that failed for a timing reason; changing code to appease this would have been the wrong fix.
+
+**Status when this was written (honest, not green):** nine of ten checks pass on `0d66102d` — `guard` is the only non-pass, and it is sitting `queued` with `started_at = 05:23Z` and no runner assigned for roughly two hours, while `main` stayed at `0fdfd96f7`. Repository-wide runner starvation again, same as §D20 and §D25. I am not calling this head green until `guard` actually completes.
+
+**For the record on what is already proven:** the accepted code was fully green on `8f76b84a` (10/10, step-level confirmed) and on `76d8bd4f` (10/10). Both of those are the same three contracts plus report. The only content difference from `0d66102d` is a newer base merge.
