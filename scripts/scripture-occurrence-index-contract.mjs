@@ -243,18 +243,43 @@ async function buildDestinationHostIndex(html) {
   // ambiguous even when it looks like a section.
   const first = new Map();
   const counts = new Map();
+  // Section-like elements that carry an id are the only addresses a reader can land on, so they are
+  // also the candidate targets when the current anchor points at a page root, an inline fragment,
+  // a control, a collapsed answer or an unnamed container.
+  const sections = [];
+  let order = 0;
   const walk = (node, ancestors) => {
+    order += 1;
+    const tag = String(node.nodeName || '').toLowerCase();
     const idAttribute = (node.attrs || []).find((attribute) => attribute.name === 'id');
     if (idAttribute) {
       const id = idAttribute.value;
       const seen = counts.get(id) || 0;
       counts.set(id, seen + 1);
-      if (seen === 0) first.set(id, classifyDestinationHost(node, ancestors));
+      if (seen === 0) first.set(id, { ...classifyDestinationHost(node, ancestors), order });
+      if (HOST_KIND.section.has(tag)) sections.push({ id, tag, order });
     }
     const nextAncestors = [...ancestors, node];
     for (const child of node.childNodes || []) walk(child, nextAncestors);
   };
   walk(document, []);
+  // Advisory only: re-anchoring is a product decision (data/scripture-search-index.json, #2445).
+  // The rule is deliberately mechanical — an anchor on a page root suggests the first section that
+  // follows it, every other defect suggests the nearest section that precedes it — so that nobody
+  // mistakes the suggestion for a judgement about the content.
+  const suggestFor = (host) => {
+    if (host.kind === 'ambiguous-duplicate') return { rule: 'deduplicate', anchor: null, tag: null };
+    const target = host.kind === 'document-root'
+      ? sections.find((section) => section.order > host.order)
+      : [...sections].reverse().find((section) => section.order < host.order)
+        || sections.find((section) => section.order > host.order);
+    if (!target) return { rule: 'none', anchor: null, tag: null };
+    return {
+      rule: host.kind === 'document-root' ? 'following-section' : 'preceding-section',
+      anchor: target.id,
+      tag: target.tag,
+    };
+  };
   const hosts = new Map();
   for (const [id, host] of first) {
     const duplicates = counts.get(id) || 1;
@@ -267,6 +292,7 @@ async function buildDestinationHostIndex(html) {
         reason: `#${id} appears ${duplicates} times; navigation reaches the first host (${host.kind})`,
       }
       : host);
+    if (HOST_DEFECT_KINDS.has(hosts.get(id).kind)) hosts.get(id).suggestion = suggestFor(hosts.get(id));
   }
   return hosts;
 }
@@ -319,6 +345,7 @@ function writeDestinationHostReport(destinations) {
       ...(record.firstKind ? { firstKind: record.firstKind } : {}),
       ...(record.duplicates ? { duplicates: record.duplicates } : {}),
       reason: record.reason,
+      ...(record.suggestion ? { suggestion: record.suggestion } : {}),
     }))
     .sort((left, right) => (left.route === right.route
       ? left.anchor.localeCompare(right.anchor)
@@ -334,6 +361,8 @@ function writeDestinationHostReport(destinations) {
       defect_destinations: defects.length,
       defect_occurrences: defects.reduce((sum, row) => sum + row.occurrences, 0),
       defect_routes: byRoute.size,
+      defect_with_suggestion: defects.filter((row) => row.suggestion?.anchor).length,
+      defect_without_suggestion: defects.filter((row) => !row.suggestion?.anchor).length,
     },
     defect_routes: [...byRoute.entries()]
       .map(([route, occurrences]) => ({ route, occurrences }))

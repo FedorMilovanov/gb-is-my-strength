@@ -414,3 +414,10 @@ node scripts/scripture-occurrence-index-contract.mjs --dist=dist --enforce-hosts
 - `main` advanced to `a8820c6b2` (#2485 a11y: contrast, target sizes, label names, rail-TOC layout; 32 files incl. `src/styles/*`, `NagornayaProjectNav.astro`, Gill components) → merged, head `a2a6df00d`, diff vs main 23 files.
 - Rebuilt `dist` (114 pages) and regenerated the host inventory: **byte-identical** (`md5 47b06595…`, 0 added / 0 removed / 0 changed), totals unchanged (622/1930, 68/95/40). The artifact drifts only when addressing changes, not when neighbouring lanes touch unrelated CSS/markup.
 - Gates on the merged head: source exit 0 (1389/3550/148), `--dist` exit 0 + 86 routes, `--audit-hosts` exit 0, `--enforce-hosts` exit 1 with the same 68 (opt-in), `validate:static-publication` exit 0, `workflows:check` PASS, `audit-pro` 0 errors.
+
+## Round 26 — each defect now carries a mechanical target suggestion
+
+- `--host-report` gained `suggestion` per defective destination and `defect_with_suggestion`/`defect_without_suggestion` in totals. Candidates are only reachable addresses (`h1–h6`, `section`, `figure` with a non-empty `id`), in document order: `document-root` → first following section (`following-section`); every other defect → nearest preceding section (`preceding-section`); `ambiguous-duplicate` → `deduplicate` with no target; no section on the route → `none`.
+- Current head: **68/68** defects have a target (35 preceding, 33 following, 0 none) — e.g. closed accordion answers → their `#faq` heading, page roots → the following figure/heading.
+- Suggestions verified independently of the code that produced them, over the built pages: all 68 targets exist, tags match, ids are not duplicated (`0/0/0`). Artifact still deterministic (`md5 05a57f0b…`, two runs).
+- Boundary: a suggestion is a mechanical "where a reachable address exists on this route", not a claim about what the occurrence means. Choosing remains the index owner's call (#2445); enforcement stays off.

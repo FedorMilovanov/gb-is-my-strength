@@ -5,7 +5,9 @@
   "occurrences": 1930,
   "defect_destinations": 68,
   "defect_occurrences": 95,
-  "defect_routes": 40
+  "defect_routes": 40,
+  "defect_with_suggestion": 68,
+  "defect_without_suggestion": 0
  },
  "defect_routes": [
   {
@@ -177,7 +179,12 @@
    "kind": "closed-accordion-body",
    "defect": true,
    "occurrences": 4,
-   "reason": "anchor sits in a collapsed accordion answer (zero height, inert)"
+   "reason": "anchor sits in a collapsed accordion answer (zero height, inert)",
+   "suggestion": {
+    "rule": "preceding-section",
+    "anchor": "faq",
+    "tag": "h2"
+   }
   },
   {
    "route": "/articles/20-antisovetov-pastoru/",
@@ -186,7 +193,12 @@
    "kind": "closed-accordion-body",
    "defect": true,
    "occurrences": 1,
-   "reason": "anchor sits in a collapsed accordion answer (zero height, inert)"
+   "reason": "anchor sits in a collapsed accordion answer (zero height, inert)",
+   "suggestion": {
+    "rule": "preceding-section",
+    "anchor": "faq",
+    "tag": "h2"
+   }
   },
   {
    "route": "/articles/20-antisovetov-pastoru/",
@@ -195,7 +207,12 @@
    "kind": "closed-accordion-body",
    "defect": true,
    "occurrences": 1,
-   "reason": "anchor sits in a collapsed accordion answer (zero height, inert)"
+   "reason": "anchor sits in a collapsed accordion answer (zero height, inert)",
+   "suggestion": {
+    "rule": "preceding-section",
+    "anchor": "faq",
+    "tag": "h2"
+   }
   },
   {
    "route": "/articles/20-antisovetov-pastoru/",
@@ -204,7 +221,12 @@
    "kind": "closed-accordion-body",
    "defect": true,
    "occurrences": 2,
-   "reason": "anchor sits in a collapsed accordion answer (zero height, inert)"
+   "reason": "anchor sits in a collapsed accordion answer (zero height, inert)",
+   "suggestion": {
+    "rule": "preceding-section",
+    "anchor": "faq",
+    "tag": "h2"
+   }
   },
   {
    "route": "/articles/20-antisovetov-pastoru/",
@@ -213,7 +235,12 @@
    "kind": "closed-accordion-body",
    "defect": true,
    "occurrences": 1,
-   "reason": "anchor sits in a collapsed accordion answer (zero height, inert)"
+   "reason": "anchor sits in a collapsed accordion answer (zero height, inert)",
+   "suggestion": {
+    "rule": "preceding-section",
+    "anchor": "faq",
+    "tag": "h2"
+   }
   },
   {
    "route": "/articles/20-antisovetov-pastoru/",
@@ -222,7 +249,12 @@
    "kind": "closed-accordion-body",
    "defect": true,
    "occurrences": 2,
-   "reason": "anchor sits in a collapsed accordion answer (zero height, inert)"
+   "reason": "anchor sits in a collapsed accordion answer (zero height, inert)",
+   "suggestion": {
+    "rule": "preceding-section",
+    "anchor": "faq",
+    "tag": "h2"
+   }
   },
   {
    "route": "/articles/20-antisovetov-pastoru/",
@@ -519,7 +551,12 @@
    "kind": "document-root",
    "defect": true,
    "occurrences": 1,
-   "reason": "anchor resolves to the page root, not a section"
+   "reason": "anchor resolves to the page root, not a section",
+   "suggestion": {
+    "rule": "following-section",
+    "anchor": "gbs2Hero",
+    "tag": "figure"
+   }
   },
   {
    "route": "/articles/chto-bibliya-nazyvaet-serdcem/",
@@ -760,7 +797,12 @@
    "kind": "inline",
    "defect": true,
    "occurrences": 3,
-   "reason": "anchor resolves to an inline fragment, not a section"
+   "reason": "anchor resolves to an inline fragment, not a section",
+   "suggestion": {
+    "rule": "preceding-section",
+    "anchor": "sec-church-gov",
+    "tag": "h3"
+   }
   },
   {
    "route": "/articles/dzhon-gill-chast-3-nasledie/",
@@ -865,7 +907,12 @@
    "kind": "closed-accordion-body",
    "defect": true,
    "occurrences": 1,
-   "reason": "anchor sits in a collapsed accordion answer (zero height, inert)"
+   "reason": "anchor sits in a collapsed accordion answer (zero height, inert)",
+   "suggestion": {
+    "rule": "preceding-section",
+    "anchor": "spravka",
+    "tag": "h2"
+   }
   },
   {
    "route": "/articles/hermenevticheskaya-otsenka-hristotsentrichnoy-germenevtiki/",
@@ -874,7 +921,12 @@
    "kind": "closed-accordion-body",
    "defect": true,
    "occurrences": 1,
-   "reason": "anchor sits in a collapsed accordion answer (zero height, inert)"
+   "reason": "anchor sits in a collapsed accordion answer (zero height, inert)",
+   "suggestion": {
+    "rule": "preceding-section",
+    "anchor": "spravka",
+    "tag": "h2"
+   }
   },
   {
    "route": "/articles/hermenevticheskaya-otsenka-hristotsentrichnoy-germenevtiki/",
@@ -883,7 +935,12 @@
    "kind": "closed-accordion-body",
    "defect": true,
    "occurrences": 1,
-   "reason": "anchor sits in a collapsed accordion answer (zero height, inert)"
+   "reason": "anchor sits in a collapsed accordion answer (zero height, inert)",
+   "suggestion": {
+    "rule": "preceding-section",
+    "anchor": "spravka",
+    "tag": "h2"
+   }
   },
   {
    "route": "/articles/hermenevticheskaya-otsenka-hristotsentrichnoy-germenevtiki/",
@@ -892,7 +949,12 @@
    "kind": "document-root",
    "defect": true,
    "occurrences": 1,
-   "reason": "anchor resolves to the page root, not a section"
+   "reason": "anchor resolves to the page root, not a section",
+   "suggestion": {
+    "rule": "following-section",
+    "anchor": "summary-title-auto",
+    "tag": "h2"
+   }
   },
   {
    "route": "/articles/hermenevticheskaya-otsenka-hristotsentrichnoy-germenevtiki/",
@@ -997,7 +1059,12 @@
    "kind": "document-root",
    "defect": true,
    "occurrences": 1,
-   "reason": "anchor resolves to the page root, not a section"
+   "reason": "anchor resolves to the page root, not a section",
+   "suggestion": {
+    "rule": "following-section",
+    "anchor": "gbs2Hero",
+    "tag": "figure"
+   }
   },
   {
    "route": "/articles/kak-menyaetsya-serdce/",
@@ -1046,7 +1113,12 @@
    "kind": "closed-accordion-body",
    "defect": true,
    "occurrences": 1,
-   "reason": "anchor sits in a collapsed accordion answer (zero height, inert)"
+   "reason": "anchor sits in a collapsed accordion answer (zero height, inert)",
+   "suggestion": {
+    "rule": "preceding-section",
+    "anchor": "sec-faq",
+    "tag": "h2"
+   }
   },
   {
    "route": "/articles/kod-da-vinchi/",
@@ -1055,7 +1127,12 @@
    "kind": "closed-accordion-body",
    "defect": true,
    "occurrences": 1,
-   "reason": "anchor sits in a collapsed accordion answer (zero height, inert)"
+   "reason": "anchor sits in a collapsed accordion answer (zero height, inert)",
+   "suggestion": {
+    "rule": "preceding-section",
+    "anchor": "sec-faq",
+    "tag": "h2"
+   }
   },
   {
    "route": "/articles/kod-da-vinchi/",
@@ -1064,7 +1141,12 @@
    "kind": "closed-accordion-body",
    "defect": true,
    "occurrences": 2,
-   "reason": "anchor sits in a collapsed accordion answer (zero height, inert)"
+   "reason": "anchor sits in a collapsed accordion answer (zero height, inert)",
+   "suggestion": {
+    "rule": "preceding-section",
+    "anchor": "sec-faq",
+    "tag": "h2"
+   }
   },
   {
    "route": "/articles/kod-da-vinchi/",
@@ -1073,7 +1155,12 @@
    "kind": "closed-accordion-body",
    "defect": true,
    "occurrences": 1,
-   "reason": "anchor sits in a collapsed accordion answer (zero height, inert)"
+   "reason": "anchor sits in a collapsed accordion answer (zero height, inert)",
+   "suggestion": {
+    "rule": "preceding-section",
+    "anchor": "sec-faq",
+    "tag": "h2"
+   }
   },
   {
    "route": "/articles/kod-da-vinchi/",
@@ -1082,7 +1169,12 @@
    "kind": "closed-accordion-body",
    "defect": true,
    "occurrences": 1,
-   "reason": "anchor sits in a collapsed accordion answer (zero height, inert)"
+   "reason": "anchor sits in a collapsed accordion answer (zero height, inert)",
+   "suggestion": {
+    "rule": "preceding-section",
+    "anchor": "sec-faq",
+    "tag": "h2"
+   }
   },
   {
    "route": "/articles/kod-da-vinchi/",
@@ -1091,7 +1183,12 @@
    "kind": "closed-accordion-body",
    "defect": true,
    "occurrences": 1,
-   "reason": "anchor sits in a collapsed accordion answer (zero height, inert)"
+   "reason": "anchor sits in a collapsed accordion answer (zero height, inert)",
+   "suggestion": {
+    "rule": "preceding-section",
+    "anchor": "sec-faq",
+    "tag": "h2"
+   }
   },
   {
    "route": "/articles/kod-da-vinchi/",
@@ -1100,7 +1197,12 @@
    "kind": "closed-accordion-body",
    "defect": true,
    "occurrences": 1,
-   "reason": "anchor sits in a collapsed accordion answer (zero height, inert)"
+   "reason": "anchor sits in a collapsed accordion answer (zero height, inert)",
+   "suggestion": {
+    "rule": "preceding-section",
+    "anchor": "sec-faq",
+    "tag": "h2"
+   }
   },
   {
    "route": "/articles/kod-da-vinchi/",
@@ -1109,7 +1211,12 @@
    "kind": "closed-accordion-body",
    "defect": true,
    "occurrences": 1,
-   "reason": "anchor sits in a collapsed accordion answer (zero height, inert)"
+   "reason": "anchor sits in a collapsed accordion answer (zero height, inert)",
+   "suggestion": {
+    "rule": "preceding-section",
+    "anchor": "sec-faq",
+    "tag": "h2"
+   }
   },
   {
    "route": "/articles/kod-da-vinchi/",
@@ -1150,7 +1257,12 @@
    "kind": "container",
    "defect": true,
    "occurrences": 1,
-   "reason": "anchor resolves to an unnamed container, not a section"
+   "reason": "anchor resolves to an unnamed container, not a section",
+   "suggestion": {
+    "rule": "preceding-section",
+    "anchor": "sec-dates",
+    "tag": "h2"
+   }
   },
   {
    "route": "/articles/kogda-chelovek-uhodit-ot-very/",
@@ -1335,7 +1447,12 @@
    "kind": "closed-accordion-body",
    "defect": true,
    "occurrences": 2,
-   "reason": "anchor sits in a collapsed accordion answer (zero height, inert)"
+   "reason": "anchor sits in a collapsed accordion answer (zero height, inert)",
+   "suggestion": {
+    "rule": "preceding-section",
+    "anchor": "spravka",
+    "tag": "h2"
+   }
   },
   {
    "route": "/articles/krajne-li-isporcheno-serdce/",
@@ -1344,7 +1461,12 @@
    "kind": "closed-accordion-body",
    "defect": true,
    "occurrences": 1,
-   "reason": "anchor sits in a collapsed accordion answer (zero height, inert)"
+   "reason": "anchor sits in a collapsed accordion answer (zero height, inert)",
+   "suggestion": {
+    "rule": "preceding-section",
+    "anchor": "spravka",
+    "tag": "h2"
+   }
   },
   {
    "route": "/articles/krajne-li-isporcheno-serdce/",
@@ -1353,7 +1475,12 @@
    "kind": "closed-accordion-body",
    "defect": true,
    "occurrences": 1,
-   "reason": "anchor sits in a collapsed accordion answer (zero height, inert)"
+   "reason": "anchor sits in a collapsed accordion answer (zero height, inert)",
+   "suggestion": {
+    "rule": "preceding-section",
+    "anchor": "spravka",
+    "tag": "h2"
+   }
   },
   {
    "route": "/articles/krajne-li-isporcheno-serdce/",
@@ -1362,7 +1489,12 @@
    "kind": "control",
    "defect": true,
    "occurrences": 1,
-   "reason": "anchor resolves to an interactive control"
+   "reason": "anchor resolves to an interactive control",
+   "suggestion": {
+    "rule": "preceding-section",
+    "anchor": "spravka",
+    "tag": "h2"
+   }
   },
   {
    "route": "/articles/krajne-li-isporcheno-serdce/",
@@ -1371,7 +1503,12 @@
    "kind": "control",
    "defect": true,
    "occurrences": 1,
-   "reason": "anchor resolves to an interactive control"
+   "reason": "anchor resolves to an interactive control",
+   "suggestion": {
+    "rule": "preceding-section",
+    "anchor": "spravka",
+    "tag": "h2"
+   }
   },
   {
    "route": "/articles/krajne-li-isporcheno-serdce/",
@@ -1420,7 +1557,12 @@
    "kind": "document-root",
    "defect": true,
    "occurrences": 1,
-   "reason": "anchor resolves to the page root, not a section"
+   "reason": "anchor resolves to the page root, not a section",
+   "suggestion": {
+    "rule": "following-section",
+    "anchor": "gbs2Hero",
+    "tag": "figure"
+   }
   },
   {
    "route": "/articles/krajne-li-isporcheno-serdce/",
@@ -1469,7 +1611,12 @@
    "kind": "document-root",
    "defect": true,
    "occurrences": 2,
-   "reason": "anchor resolves to the page root, not a section"
+   "reason": "anchor resolves to the page root, not a section",
+   "suggestion": {
+    "rule": "following-section",
+    "anchor": "lot-summary-title",
+    "tag": "h2"
+   }
   },
   {
    "route": "/articles/lot-i-sodom/",
@@ -1478,7 +1625,12 @@
    "kind": "inline",
    "defect": true,
    "occurrences": 1,
-   "reason": "anchor resolves to an inline fragment, not a section"
+   "reason": "anchor resolves to an inline fragment, not a section",
+   "suggestion": {
+    "rule": "preceding-section",
+    "anchor": "sec-canonical-verdict",
+    "tag": "h2"
+   }
   },
   {
    "route": "/articles/lot-i-sodom/",
@@ -1487,7 +1639,12 @@
    "kind": "inline",
    "defect": true,
    "occurrences": 1,
-   "reason": "anchor resolves to an inline fragment, not a section"
+   "reason": "anchor resolves to an inline fragment, not a section",
+   "suggestion": {
+    "rule": "preceding-section",
+    "anchor": "sec-abraham-lot",
+    "tag": "h2"
+   }
   },
   {
    "route": "/articles/lot-i-sodom/",
@@ -1696,7 +1853,12 @@
    "kind": "document-root",
    "defect": true,
    "occurrences": 1,
-   "reason": "anchor resolves to the page root, not a section"
+   "reason": "anchor resolves to the page root, not a section",
+   "suggestion": {
+    "rule": "following-section",
+    "anchor": "gbs2Hero",
+    "tag": "figure"
+   }
   },
   {
    "route": "/articles/myslennaya-zhizn-serdca/",
@@ -1793,7 +1955,12 @@
    "kind": "document-root",
    "defect": true,
    "occurrences": 1,
-   "reason": "anchor resolves to the page root, not a section"
+   "reason": "anchor resolves to the page root, not a section",
+   "suggestion": {
+    "rule": "following-section",
+    "anchor": "gbs2Hero",
+    "tag": "figure"
+   }
   },
   {
    "route": "/articles/novoe-serdce/",
@@ -1874,7 +2041,12 @@
    "kind": "document-root",
    "defect": true,
    "occurrences": 1,
-   "reason": "anchor resolves to the page root, not a section"
+   "reason": "anchor resolves to the page root, not a section",
+   "suggestion": {
+    "rule": "following-section",
+    "anchor": "gbs2Hero",
+    "tag": "figure"
+   }
   },
   {
    "route": "/articles/osvobozhdennoe-serdce/",
@@ -2459,7 +2631,12 @@
    "kind": "inline",
    "defect": true,
    "occurrences": 2,
-   "reason": "anchor resolves to an inline fragment, not a section"
+   "reason": "anchor resolves to an inline fragment, not a section",
+   "suggestion": {
+    "rule": "preceding-section",
+    "anchor": "ответственность-необращённого-ребёнка",
+    "tag": "h3"
+   }
   },
   {
    "route": "/articles/podrostok-za-kadrom-roditelyam-posle-razoblacheniya/",
@@ -2492,7 +2669,12 @@
    "kind": "inline",
    "defect": true,
    "occurrences": 3,
-   "reason": "anchor resolves to an inline fragment, not a section"
+   "reason": "anchor resolves to an inline fragment, not a section",
+   "suggestion": {
+    "rule": "preceding-section",
+    "anchor": "poiman-ne-raven-pokayalsya",
+    "tag": "h2"
+   }
   },
   {
    "route": "/articles/podrostok-za-kadrom-roditelyam-posle-razoblacheniya/",
@@ -2501,7 +2683,12 @@
    "kind": "inline",
    "defect": true,
    "occurrences": 1,
-   "reason": "anchor resolves to an inline fragment, not a section"
+   "reason": "anchor resolves to an inline fragment, not a section",
+   "suggestion": {
+    "rule": "preceding-section",
+    "anchor": "roditeli-tozhe-na-svet",
+    "tag": "h2"
+   }
   },
   {
    "route": "/articles/podrostok-za-kadrom-roditelyam-posle-razoblacheniya/",
@@ -2518,7 +2705,12 @@
    "kind": "inline",
    "defect": true,
    "occurrences": 4,
-   "reason": "anchor resolves to an inline fragment, not a section"
+   "reason": "anchor resolves to an inline fragment, not a section",
+   "suggestion": {
+    "rule": "preceding-section",
+    "anchor": "где-божья-заповедь-а-где-домашнее-правило",
+    "tag": "h3"
+   }
   },
   {
    "route": "/articles/podrostok-za-kadrom-roditelyam-posle-razoblacheniya/",
@@ -2527,7 +2719,12 @@
    "kind": "inline",
    "defect": true,
    "occurrences": 1,
-   "reason": "anchor resolves to an inline fragment, not a section"
+   "reason": "anchor resolves to an inline fragment, not a section",
+   "suggestion": {
+    "rule": "preceding-section",
+    "anchor": "ne-spasiteli-ne-zriteli",
+    "tag": "h2"
+   }
   },
   {
    "route": "/articles/podrostok-za-kadrom-roditelyam-posle-razoblacheniya/",
@@ -2544,7 +2741,12 @@
    "kind": "inline",
    "defect": true,
    "occurrences": 2,
-   "reason": "anchor resolves to an inline fragment, not a section"
+   "reason": "anchor resolves to an inline fragment, not a section",
+   "suggestion": {
+    "rule": "preceding-section",
+    "anchor": "doverie-ne-pereklyuchatel",
+    "tag": "h2"
+   }
   },
   {
    "route": "/articles/podrostok-za-kadrom-roditelyam-posle-razoblacheniya/",
@@ -2625,7 +2827,12 @@
    "kind": "document-root",
    "defect": true,
    "occurrences": 1,
-   "reason": "anchor resolves to the page root, not a section"
+   "reason": "anchor resolves to the page root, not a section",
+   "suggestion": {
+    "rule": "following-section",
+    "anchor": "gbs2Hero",
+    "tag": "figure"
+   }
   },
   {
    "route": "/articles/religioznoe-serdce/",
@@ -2690,7 +2897,12 @@
    "kind": "document-root",
    "defect": true,
    "occurrences": 1,
-   "reason": "anchor resolves to the page root, not a section"
+   "reason": "anchor resolves to the page root, not a section",
+   "suggestion": {
+    "rule": "following-section",
+    "anchor": "gbs2Hero",
+    "tag": "figure"
+   }
   },
   {
    "route": "/articles/rimlyanam-7-veruyushchiy-ili-neveruyushchiy/",
@@ -2851,7 +3063,12 @@
    "kind": "document-root",
    "defect": true,
    "occurrences": 1,
-   "reason": "anchor resolves to the page root, not a section"
+   "reason": "anchor resolves to the page root, not a section",
+   "suggestion": {
+    "rule": "following-section",
+    "anchor": "gbs2Hero",
+    "tag": "figure"
+   }
   },
   {
    "route": "/articles/serdce-hrista-k-nemoshchnym/",
@@ -2996,7 +3213,12 @@
    "kind": "document-root",
    "defect": true,
    "occurrences": 1,
-   "reason": "anchor resolves to the page root, not a section"
+   "reason": "anchor resolves to the page root, not a section",
+   "suggestion": {
+    "rule": "following-section",
+    "anchor": "gbs2Hero",
+    "tag": "figure"
+   }
   },
   {
    "route": "/articles/serdce-i-duh/",
@@ -3085,7 +3307,12 @@
    "kind": "document-root",
    "defect": true,
    "occurrences": 1,
-   "reason": "anchor resolves to the page root, not a section"
+   "reason": "anchor resolves to the page root, not a section",
+   "suggestion": {
+    "rule": "following-section",
+    "anchor": "gbs2Hero",
+    "tag": "figure"
+   }
   },
   {
    "route": "/articles/serdce-i-iskushenie/",
@@ -3166,7 +3393,12 @@
    "kind": "document-root",
    "defect": true,
    "occurrences": 1,
-   "reason": "anchor resolves to the page root, not a section"
+   "reason": "anchor resolves to the page root, not a section",
+   "suggestion": {
+    "rule": "following-section",
+    "anchor": "gbs2Hero",
+    "tag": "figure"
+   }
   },
   {
    "route": "/articles/serdce-i-sokrovishche/",
@@ -3231,7 +3463,12 @@
    "kind": "document-root",
    "defect": true,
    "occurrences": 1,
-   "reason": "anchor resolves to the page root, not a section"
+   "reason": "anchor resolves to the page root, not a section",
+   "suggestion": {
+    "rule": "following-section",
+    "anchor": "gbs2Hero",
+    "tag": "figure"
+   }
   },
   {
    "route": "/articles/serdce-i-telo/",
@@ -3288,7 +3525,12 @@
    "kind": "document-root",
    "defect": true,
    "occurrences": 1,
-   "reason": "anchor resolves to the page root, not a section"
+   "reason": "anchor resolves to the page root, not a section",
+   "suggestion": {
+    "rule": "following-section",
+    "anchor": "gbs2Hero",
+    "tag": "figure"
+   }
   },
   {
    "route": "/articles/serdce-i-yazyk/",
@@ -3369,7 +3611,12 @@
    "kind": "document-root",
    "defect": true,
    "occurrences": 1,
-   "reason": "anchor resolves to the page root, not a section"
+   "reason": "anchor resolves to the page root, not a section",
+   "suggestion": {
+    "rule": "following-section",
+    "anchor": "gbs2Hero",
+    "tag": "figure"
+   }
   },
   {
    "route": "/articles/serdce-ne-v-odinochku/",
@@ -3426,7 +3673,12 @@
    "kind": "document-root",
    "defect": true,
    "occurrences": 1,
-   "reason": "anchor resolves to the page root, not a section"
+   "reason": "anchor resolves to the page root, not a section",
+   "suggestion": {
+    "rule": "following-section",
+    "anchor": "gbs2Hero",
+    "tag": "figure"
+   }
   },
   {
    "route": "/articles/serdce-pod-skorbyu/",
@@ -3571,7 +3823,12 @@
    "kind": "document-root",
    "defect": true,
    "occurrences": 1,
-   "reason": "anchor resolves to the page root, not a section"
+   "reason": "anchor resolves to the page root, not a section",
+   "suggestion": {
+    "rule": "following-section",
+    "anchor": "gbs2Hero",
+    "tag": "figure"
+   }
   },
   {
    "route": "/articles/skrytye-idoly-serdca/",
@@ -3772,7 +4029,12 @@
    "kind": "document-root",
    "defect": true,
    "occurrences": 1,
-   "reason": "anchor resolves to the page root, not a section"
+   "reason": "anchor resolves to the page root, not a section",
+   "suggestion": {
+    "rule": "following-section",
+    "anchor": "gbs2Hero",
+    "tag": "figure"
+   }
   },
   {
    "route": "/articles/sovest-vnutrenniy-sud/",
@@ -3829,7 +4091,12 @@
    "kind": "document-root",
    "defect": true,
    "occurrences": 1,
-   "reason": "anchor resolves to the page root, not a section"
+   "reason": "anchor resolves to the page root, not a section",
+   "suggestion": {
+    "rule": "following-section",
+    "anchor": "gbs2Hero",
+    "tag": "figure"
+   }
   },
   {
    "route": "/articles/starye-dorozhki-serdca/",
@@ -3926,7 +4193,12 @@
    "kind": "document-root",
    "defect": true,
    "occurrences": 1,
-   "reason": "anchor resolves to the page root, not a section"
+   "reason": "anchor resolves to the page root, not a section",
+   "suggestion": {
+    "rule": "following-section",
+    "anchor": "gbs2Hero",
+    "tag": "figure"
+   }
   },
   {
    "route": "/articles/strah-bozhij-rabskij-ili-synovnij/",
@@ -3983,7 +4255,12 @@
    "kind": "document-root",
    "defect": true,
    "occurrences": 1,
-   "reason": "anchor resolves to the page root, not a section"
+   "reason": "anchor resolves to the page root, not a section",
+   "suggestion": {
+    "rule": "following-section",
+    "anchor": "gbs2Hero",
+    "tag": "figure"
+   }
   },
   {
    "route": "/articles/svoboda-vo-hriste/",
@@ -4168,7 +4445,12 @@
    "kind": "document-root",
    "defect": true,
    "occurrences": 1,
-   "reason": "anchor resolves to the page root, not a section"
+   "reason": "anchor resolves to the page root, not a section",
+   "suggestion": {
+    "rule": "following-section",
+    "anchor": "gbs2Hero",
+    "tag": "figure"
+   }
   },
   {
    "route": "/articles/tma-na-serdce/",
@@ -4633,7 +4915,12 @@
    "kind": "document-root",
    "defect": true,
    "occurrences": 2,
-   "reason": "anchor resolves to the page root, not a section"
+   "reason": "anchor resolves to the page root, not a section",
+   "suggestion": {
+    "rule": "following-section",
+    "anchor": "gbs2Hero",
+    "tag": "figure"
+   }
   },
   {
    "route": "/hard-texts/blagovestie-mertvym-1-petra-4-5-6/",
@@ -4642,7 +4929,12 @@
    "kind": "document-root",
    "defect": true,
    "occurrences": 2,
-   "reason": "anchor resolves to the page root, not a section"
+   "reason": "anchor resolves to the page root, not a section",
+   "suggestion": {
+    "rule": "following-section",
+    "anchor": "gbs2Hero",
+    "tag": "figure"
+   }
   },
   {
    "route": "/hard-texts/duhi-v-temnice-noi-kreshchenie-pobeda/",
@@ -4651,7 +4943,12 @@
    "kind": "document-root",
    "defect": true,
    "occurrences": 2,
-   "reason": "anchor resolves to the page root, not a section"
+   "reason": "anchor resolves to the page root, not a section",
+   "suggestion": {
+    "rule": "following-section",
+    "anchor": "gbs2Hero",
+    "tag": "figure"
+   }
   },
   {
    "route": "/hard-texts/enoh-prorochestvoval-iuda-14-15-4q204/",
@@ -4660,7 +4957,12 @@
    "kind": "document-root",
    "defect": true,
    "occurrences": 2,
-   "reason": "anchor resolves to the page root, not a section"
+   "reason": "anchor resolves to the page root, not a section",
+   "suggestion": {
+    "rule": "following-section",
+    "anchor": "gbs2Hero",
+    "tag": "figure"
+   }
   },
   {
    "route": "/hard-texts/genesis-6/",
@@ -4677,7 +4979,12 @@
    "kind": "document-root",
    "defect": true,
    "occurrences": 2,
-   "reason": "anchor resolves to the page root, not a section"
+   "reason": "anchor resolves to the page root, not a section",
+   "suggestion": {
+    "rule": "following-section",
+    "anchor": "gbs2Hero",
+    "tag": "figure"
+   }
   },
   {
    "route": "/hard-texts/mozhno-li-doveryat-1-enohu-kanonicheskiy-audit/",
@@ -4686,7 +4993,12 @@
    "kind": "document-root",
    "defect": true,
    "occurrences": 2,
-   "reason": "anchor resolves to the page root, not a section"
+   "reason": "anchor resolves to the page root, not a section",
+   "suggestion": {
+    "rule": "following-section",
+    "anchor": "gbs2Hero",
+    "tag": "figure"
+   }
   },
   {
    "route": "/hard-texts/otstuplenie-ot-very-iuda-evreyam-6/",
@@ -4911,7 +5223,12 @@
    "kind": "inline",
    "defect": true,
    "occurrences": 1,
-   "reason": "anchor resolves to an inline fragment, not a section"
+   "reason": "anchor resolves to an inline fragment, not a section",
+   "suggestion": {
+    "rule": "preceding-section",
+    "anchor": "g3-later-title",
+    "tag": "h2"
+   }
   },
   {
    "route": "/karty/",
@@ -4936,7 +5253,12 @@
    "kind": "control",
    "defect": true,
    "occurrences": 2,
-   "reason": "anchor resolves to an interactive control"
+   "reason": "anchor resolves to an interactive control",
+   "suggestion": {
+    "rule": "preceding-section",
+    "anchor": "nag-study-title",
+    "tag": "h1"
+   }
   },
   {
    "route": "/nagornaya/",
@@ -4977,7 +5299,12 @@
    "kind": "document-root",
    "defect": true,
    "occurrences": 2,
-   "reason": "anchor resolves to the page root, not a section"
+   "reason": "anchor resolves to the page root, not a section",
+   "suggestion": {
+    "rule": "following-section",
+    "anchor": "summary-title-auto",
+    "tag": "h2"
+   }
   },
   {
    "route": "/nagornaya/chast-1/",
@@ -5018,7 +5345,12 @@
    "kind": "document-root",
    "defect": true,
    "occurrences": 2,
-   "reason": "anchor resolves to the page root, not a section"
+   "reason": "anchor resolves to the page root, not a section",
+   "suggestion": {
+    "rule": "following-section",
+    "anchor": "summary-title-auto",
+    "tag": "h2"
+   }
   },
   {
    "route": "/nagornaya/chast-2/",
@@ -5051,7 +5383,12 @@
    "kind": "document-root",
    "defect": true,
    "occurrences": 1,
-   "reason": "anchor resolves to the page root, not a section"
+   "reason": "anchor resolves to the page root, not a section",
+   "suggestion": {
+    "rule": "following-section",
+    "anchor": "summary-title-auto",
+    "tag": "h2"
+   }
   },
   {
    "route": "/nagornaya/chast-3/",
@@ -5204,7 +5541,12 @@
    "kind": "inline",
    "defect": true,
    "occurrences": 2,
-   "reason": "anchor resolves to an inline fragment, not a section"
+   "reason": "anchor resolves to an inline fragment, not a section",
+   "suggestion": {
+    "rule": "preceding-section",
+    "anchor": "summary-title-auto",
+    "tag": "h2"
+   }
   },
   {
    "route": "/otstupniki/",
