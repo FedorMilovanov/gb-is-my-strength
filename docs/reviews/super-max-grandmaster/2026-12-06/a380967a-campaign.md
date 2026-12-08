@@ -834,6 +834,18 @@ $ node scripts/atlas-inventory.js --check
 
 ---
 
+### F39. Восстановление checkout, main `a8820c6b`, #2485 merged, новый #2497
+
+**FACT.** Локальный checkout снова был возвращён на base `3f8f9d9d091c2ecb4b19b3f9bef77004a14c74bb`. Все tracked-блобы совпали с удалённым HEAD `7738f6a1d1fa9eb8cf5ed91d7fe70d9b663bca70` (единственный «MISMATCH» — symlink `images/articles/genesis6`, существует как symlink); все 25 untracked-блобов совпали, кроме чужих `ARGUS-7.md`/`a380967a.md`. Выполнен `git reset --mixed 7738f6a1`.
+
+Main ушёл `6364ba54 → a8820c6b202137975176079d3450bdd78d1fdc6c` — только #2485 (9 UI-файлов, без атласа). #2485 теперь MERGED. #2459 обновлён до `a217499266e3322e625e07325f5a8fa2576e85c1` (exact check-runs: 0 success, 45 без conclusion, 3 skipped; Round 24: junction с #2493 проверен merge-tree, 45/45 manifest md5-8, 68-row inventory перепроверен regex-методом 622/622). #2496 обновлён до `b04a6cc8` (exact: 0 success, 35 без conclusion, 3 skipped; mobile fragmentation closure, 26 runs queued). #2466 не менялся (`22933ebe`), но exact check-runs выросли: 14 success, 1 skipped, 8 без conclusion; новый MAX Research комментарий (02:12) — остаточные атрибуции ishod `kadesh_barnea` (Ant IV.4.6/IV.4.7/IV.7.1), `plains_moab.he_deep` (Пс 82:7,9 vs 82:10–11), правка диагностических сообщений в `map-primary-source-facts.js` L913–914 без ослабления защиты. #2493 не менялся (`f18581fe`), exact: 13 success, 1 cancelled, 6 skipped, 43 без conclusion; W29 подтверждает tar-дефект на реальном Pages-артефакте, W32 — residual keepalive resume при `document.hidden` с минимальным патчем.
+
+**Новый #2497** (`f61e05b2`, exact: 0 success, 12 без conclusion, 1 skipped; комментариев нет): `scripts/atlas-labels.js` — `effectiveRank` (undefined/null → 3, прочее невалидное → fail-closed), детерминированная сортировка, атомарная запись, экспорт под `require.main`; `labels-levant.json` перегенерирован (sha256 `55ff895e…`, rank-порядок `1→2→3`, `sea-galilee`/`tabor` перед rank 3, `mari` получил `rank: 3`); плюс contract-test и workflow. Наш freshness-check копирует `atlas-labels.js` + `data/atlas/{places,routes}` во временный каталог и запускает `--gate`, затем сравнивает байты — то есть после слияния #2497 он будет гонять новый генератор на объединённых входах и по-прежнему падать, пока владелец не перегенерирует артефакт на объединённых данных (наш Sodom-дрейф ортогонален rank-фиксу #2497).
+
+`git merge-tree --write-tree`: наша ветка с новым main — конфликт только `scripts/atlas-gate.js` (дерево `5af31e8c3468d27422ac99eb3cdd81028fb718ca`); с #2497 — только гейт (`2fc62387560cb2303ef1ccbaee9a8425df1600e8`), без конфликта в `atlas-labels.js`/`labels-levant.json` (мы их не трогаем); с #2459/#2496 — только гейт; с #2466 — гейт + инвентарь. На нашей ветке при Node 22.23.4/npm 10.9.9: placement 127/0, invariant 113/14, G7 123/144/11; inventory и labels freshness — exit 1 по прежним причинам; gate только G6 красный (11 зелёных строк). Реальные файлы не менялись.
+
+---
+
 ### 7а. Пробел в охвате, который я обнаружил по ходу
 
 `atlas-gate.js`, `atlas-label-audit.js`, `atlas-data-check.js` и `atlas-inventory.js` **не вызываются ни из одного workflow**. Все четыре — ручные инструменты. Практическое следствие: у Atlas нет автоматического гейта качества данных в CI; `maps:validate` (в `validate:static-publication`) вызывает только `validate-map-routes.js` + `check-map-publication-status.js`, где проверяется публикация и структура маршрута, но не коллизии подписей, не геометрия маркеров и не инвентарь. Поэтому дефект D1 мог жить незамеченным: он никогда не запускался там, где кто-то смотрит на результат.
