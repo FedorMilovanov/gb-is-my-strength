@@ -506,3 +506,11 @@ node scripts/scripture-occurrence-index-contract.mjs --dist=dist --enforce-hosts
 - **Boundary:** it checks consistency with markup, not exhaustiveness — naive heuristics (4000-char window, stack ignoring invalid nesting), so corroboration rather than proof; the contract fixtures remain the regression defence. Round 24 verified ids/tags/duplicates and round 26 verified suggestions; this closes the third claim.
 - **Fourth invariance case:** merged `main` `0ac9f8b5d` (#2499, header mobile nav) → `da6b4564f`, rebuilt 114 pages, artifact **byte-identical** (`md5 05a57f0b…`), crosscheck 68/68 again. Gates: `--dist` 0, `--audit-hosts` 0, `--enforce-hosts` 1 with the same 68.
 - **Unchanged blockers:** `guard` step 6 (#2451 keeps `404.html`; #2500 awaits the owner) and `TTS Download Consent` step 7 (#2478).
+
+## Round 38 — head `025290827` finished 27/29, both reds external, step 12 flake closed
+
+- **29 runs: 27 `success`, 2 `failure`.** Red #1 `Shared Files Guard` step 6 (#2451 owns `404.html`; step 4 passed, so the round-35 prediction holds after #2499 too). Red #2 `TTS Download Consent` step 7 (known §X/§Z blocker, filed to #2478).
+- **`Reader Controls Accessibility` fully green** (`48134892256`): steps 11 (Gill/atlas), 12 (permanent browser contracts) and 13 (evidence upload) all `success`. That closes the round-34 question: the step-12 failure on `2e0f1693a` was intermittent, not a regression — same site content, different outcome. #2464 remains a candidate for the underlying flake, not something a green run disproves.
+- **What the report may now say, narrowly:** everything that depends on this diff is green across the full 29-run set, and both reds have an external owner plus a reproduction. It still does not claim merge-readiness, that `--enforce-hosts` should be enabled (#2445), or that the TTS red is fixed (#2478).
+- **Not claimed:** that the #2451 collision can be worked around in this branch — verified impossible (`404.html` cannot be dropped without breaking `cache-bust`, and `git merge-tree` is clean, so it is an ordering/rule question, not a conflict).
+- **Environment:** another rollback to `132dcbbea` with 216 dirty files and a deleted remote ref; recovered with `git fetch origin <branch>` + `git checkout -B <branch> origin/<branch> -f`, head `025290827`, clean.
