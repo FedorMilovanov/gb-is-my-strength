@@ -245,6 +245,21 @@ GB_PLAYWRIGHT_CHROMIUM=<chromium> node A03-export-visibility-verify.cjs <clean-b
 transaction 12/12; visibility `pass: true` (18 фикстур). Парк: 11/11 дважды, leftovers 0 —
 `audit/evidence/a03-geometry-2026-12-05/export-park-journal*.json`.
 
+### 5.2 Реальный composed tree `#2448 × #2466`
+
+Слияние exact `71b2d960` с head'ом #2466 `460557bbd` — **чистое** (`git merge-tree --write-tree`
+даёт tree `e697337948516a8033a6aa26180d741979e3c2df`, конфликтов нет). На этом дереве:
+
+| состояние | `resolveEffectiveRoute('ishod')` | full export |
+| --- | --- | --- |
+| composed, без патчей | **reject**: `route gap boundary is no longer valid` | — |
+| composed + три патча | **accept**: 11 places, 3 corridors | 11/11 листов, exit 0, leftovers 0 |
+
+`ishod.svg` на composed-дереве: 3 коридора, 2 подпути маршрута, отдельных узлов `pihahiroth` — 0,
+sha256 `59a9b3e6f53082acbf154d5a8316a87c4b4236808d95c8751a5157bd827eb930`; обе растровые версии
+1536×960 и 6144×3840 на всех 11 листах. Второй прогон поверх готового парка — те же 11/11, leftovers 0.
+Evidence: `export-park-composed.json`, `export-park-composed-rerun.json`.
+
 Оба пути интеграции проверены и эквивалентны: дерево, собранное тремя helper'ами, и дерево,
 собранное копированием `patches/*.patched.js` поверх `71b2d960`, совпадают побайтово
 (`sha256` route `b3ed6767…`, sheet `153f252b…`, `diff -rq scripts` чист). На копии-дереве прогнаны
