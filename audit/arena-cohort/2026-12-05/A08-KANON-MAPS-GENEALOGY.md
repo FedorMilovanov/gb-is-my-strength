@@ -706,5 +706,32 @@ Workflow запускал `map-capabilities-contract-test.js` (в хвосте �
 ### Что передано
 
 - **Патч (source-side, 3 файла):** `audit/arena-cohort/2026-12-05/patches/genealogy-ru-translit-fix.patch` (116 строк). Проверено на чистом worktree от HEAD: `git apply --check` OK, после применения `build.mjs test` exit=0. Применение: `git apply` патча → `node scripts/genealogy-build/build.mjs all` → `node scripts/genealogy-build/build-publishable-projection.mjs` → те же контракты; данные регенерируются на актуальной базе, вручную править нечего.
-- **Хэнд-офф владельцу/соседу #2459:** [#2459 (комментарий)](https://github.com/FedorMilovanov/gb-is-my-strength/pull/2459) — патч может быть применён в их lane после/вместе с их регеном либо поглощён ими; в #2466 файлы `data/genealogy/**` и `scripts/genealogy-build/**` до слияния #2459 не трогаются.
-- Остаётся вне области (занято #2459): 17 `name.ru` прямых ошибок в корневом `genealogy.json` (KANON-GEN-07, часть 1) — как и раньше, построчная вычитка владельцем.
+- **Хэнд-офф (маршрут изменён назначением `7481753933`):** первоначально — [#2459 (комментарий)](https://github.com/FedorMilovanov/gb-is-my-strength/pull/2459); действующему владельцу генеалогии (BASALISK, per body issue) передано через **#2479**: [issuecomment-7483811158](https://github.com/FedorMilovanov/gb-is-my-strength/issues/2479#issuecomment-7483811158) — 7 имён KANON-GEN-07A + карта влияния 9 Luke refs. Патч применяется в генеалогическом lane владельца; в #2466 файлы `data/genealogy/**` и `scripts/genealogy-build/**` не менялись.
+- Остаётся вне области: 17 `name.ru` прямых ошибок в корневом `genealogy.json` (KANON-GEN-07, часть 1) и 9 Luke refs (scope #2479) — построчная вычитка владельцем.
+
+## 10. Послефазная летопись: G6-интеграция, CI-проводка, устаревший прототип (2026-12-07/08)
+
+Всё ниже — после сдачи Фаз 1–6 и §9; каждый пункт имеет доказательство в PR #2466 (квитанции 5–11).
+
+### KANON-G6-01 — конфликт G6: обе стороны обязательны (FACT; назначение `7481753933`)
+
+- Координатный аудит #7481139716: их сторона — read-only default + явный `--write` (bare-запуск раньше перезаписывал эталон и прятал потерю контента → ложно зелёный `--check`); моя сторона — счётчики `scientific_variants*` + приоритет ошибок целостности.
+- Фикс в `scripts/atlas-inventory.js`: bare и `--check` — read-only; запись только `--write`; `--check`+`--write` вместе → exit 1; новый fail-closed блок «счётчик эталона не может быть проверен» (числовой счётчик без текущего значения).
+- Контракт `scripts/atlas-inventory-contract-test.js`: RED 5 → GREEN 8/8 (negative witnesses: W-write×2, W-check, W-counter, W-rows, W-integrity, W-write-ok, конфликт флагов). Эталон `data/atlas-inventory-baseline.json` не изменён; ATLAS-CONTRACT §8/§11 обновлён. Ответ аудитору: квитанция-5/комментарий в #2466.
+
+### KANON-CI-01 — мета-PASS до под-сьютов и непроведённый страж (FACT, два дефекта)
+
+- `map-capabilities-contract-test.js`: A08-блок из 7 под-сьютов был дописан **после** строки `MAP CAPABILITIES CONTRACT: PASS` → на сломанных данных CI-лог печатал PASS при exit=1 (свидетель: запуск на main). Фикс: PASS после всех сьютов; контракт `map-capabilities-entry-contract-test.js` (RED 1 → GREEN 2).
+- Проводка: страж не выполнялся ни одним workflow (path-триггеры запускали воркфлоу, `run:` — нет). Фикс: source-проверка воркфлофа в контракте (RED 2/3) + шаг в `map-keyboard-contract.yml` job `source-contract` (GREEN 3/3), actionlint чист.
+
+### KANON-PREV-01 — устаревший «живой прототип» `audit/atlas-preview/index.html` (FACT)
+
+- Закоммиченный файл (последняя реген `a885934fd`) заявлял 10 карт / 114 мест при реальных 11 / 123 (live karty + G6-эталон с `nachalo`); ссылки на `images/atlas-*-scene-*.webp` отсутствуют в репо (`git ls-files` = 0), хотя шапка генератора обещает «РЕАЛЬНЫЕ данные» и плейсхолдер при отсутствии файла.
+- Реген детерминирован (два запуска байт-в-байт), но шаблонные литералы давали trailing whitespace → `git diff --check` exit 2 (7 строк) — прямая угроза Source Authority. Фикс: strip `[ \t]+$` при записи в `scripts/atlas-build-shell-preview.js`; итог — 0 ws, чистый diff-check, `<b>11</b> карт / <b>123</b> мест`, честные плейсхолдеры hero. Владение свободно (#2448 — только `atlas-reader.js`).
+
+### Сводные проверки (без правок — доказанной грязи нет)
+
+- **Прогон моих7 data-гейтов на свежем main** (`cc747cd28`): все падения ровно в тех же 10 `karty/*/route.json`, которые правит PR; вне — ни одного (регрессий от #2480/#2490 в данных карт нет).
+- **Репозиторный sweep:** 67 `*contract-test*` + 12 генеалогических контрактов → 73 ok; после `npm ci` ещё +3 (articles-editorial, reader-toc 15/15, genealogy-geometry); оставшиеся падения — только окружение (нет `node_modules`/dist, node 22.22.3≠22.23.4, npm 10.9.8≠10.9.9) и все покрыты CI.
+- **`data/atlas` реестры:** 337 JSON парсятся; обратный индекс `maps[].localId` → karty: 144/144 (мои правки ничего не сломали); waypoints routes: 19/19 резолвятся; periods/events/persons `periodIds` и `relations` — 0 битых; books: 66/66 канонических чисел глав, 46/46 ссылок на карты; `labels-levant` реген — пустой diff, G2 gate 0 unresolved. `scripts/atlas-labels.js` занят #2497 (слит в main `0fdfd96f7`).
+- **Браузерный слой локально недоступен** (CDN playwright вне allowlist, системных браузеров нет) — контракты покрыты CI-джобами (chromium/webkit/firefox-матрицы в `map-keyboard-contract.yml` и др.).
