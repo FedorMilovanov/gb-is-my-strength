@@ -352,7 +352,7 @@
       // Raw archival export remains available even if the authority is blocked
       // or the compatibility projection is corrupt. Preserve both distinct
       // byte sets for recovery rather than silently choose or overwrite one.
-      let authorityRaw,db;
+      let authorityRaw,pendingRaw,db;
       try {
         db=await openAuthority();
         const stored=await authorityIO(db,[META,...recoveryKeys().map(dataKey)]);
@@ -360,13 +360,16 @@
         if(validMeta(meta)) {
           const known=Object.fromEntries(recoveryKeys().map(key=>[key,stored[dataKey(key)]===undefined?raw[key]:stored[dataKey(key)]]));
           if(rawRecoveryShape(known)) {
-            const intended={...known,...meta.pending?.changes};
-            if(!sameRaw(intended,raw))authorityRaw=intended;
+            if(!sameRaw(known,raw))authorityRaw=known;
+            if(meta.pending) {
+              const intended={...known,...meta.pending.changes};
+              if(!sameRaw(intended,raw)&&!sameRaw(intended,known))pendingRaw=intended;
+            }
           }
         }
       } catch {} finally { db?.close(); }
       if(!sameRaw(projection(),raw)) return libraryFailure('storage-changed');
-      return {ok:true,raw,...(authorityRaw?{authorityRaw}:{})};
+      return {ok:true,raw,...(authorityRaw?{authorityRaw}:{}),...(pendingRaw?{pendingRaw}:{})};
     });
   }
   // Exact recovery is intentionally NOT a merge or a replacement. Only absent
