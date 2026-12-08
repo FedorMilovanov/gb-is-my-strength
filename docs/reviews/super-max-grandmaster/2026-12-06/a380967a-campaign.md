@@ -1065,6 +1065,24 @@ Main ушёл `6364ba54 → a8820c6b202137975176079d3450bdd78d1fdc6c` — тол
 
 ---
 
+### F54. Восстановление checkout после revert; main → `ceaac1e0` (#2495 merged); #2451 интегрировал main+genealogy; #2459 red в прежних классах
+
+**FACT.** Локальный checkout снова был возвращён на base `3f8f9d9d`; удалённая ветка не менялась (`ce491262`, F53). Все tracked-блобы совпали (единственный «MISMATCH» — symlink `images/articles/genesis6`); `git reset --mixed ce491262` восстановил чистое состояние. Main продвинулся `0ac9f8b5d3e17c17ba48f7c4177f6fedb13f9b3b → ceaac1e04d6880603c12f957333f24f6ff694706` — squash-merge **#2495** `[A05 BASALISK] Genealogy: fix three contract defects named in post-merge review` (4 файла: `A05-BASALISK.md` +497, `genealogy-browser-contract.mjs`, `genealogy-geometry-contract.mjs`, `genealogy-publishable-runtime-contract.mjs`; суммарно +565/−11). **Atlas-файлов на main не менялось** (diff по atlas-путям пуст). Main exact check-runs — **16 success / 16 skipped / 0 failures**.
+
+**#2451 `e6d16b164c2840429af6cab53cc3077035e040c5`** (from `22ee8235`): цепочка — `0ac9f8b5d` (main) → `192917a2` (release: legacy inventory explicit path API + header sync) → `369111e2` (executable mode) → `3e438cd0` (W57 scenarios via actual owner) → `ceaac1e0` (merge main genealogy contracts) → `e6d16b16` (integration merge). Дифф vs `22ee8235` — 9 файлов, +896/−32, всё вне atlas. exact check-runs — **54 success / 6 skipped / 8 pending / 0 failures** (оба прежних red F50/F52 теперь не повторяются на этом head; очередь завершилась чисто — это **не** recertification посли `64136cdf`, и owner-у решать).
+
+**#2459 `025290827127b0981f6d06a504d8be0af43cfae3`** (from `e4ebea93`): merge main (Header/contract #2499) + `02529082` (docs §AJ.9/round-36 + независимый kind-crosscheck для 68 дефектов с негативным контролем). exact check-runs — **44 success / 3 skipped / 2 failures**: `guard` step **6 `Guard active lane collisions`** (run `48134892447`, job `147720626286`, тот же `404.html` collision с #2451, F47–F52) и `Consent UI and reader-route browser contract` step **7 `Crawl every production-like TTS route`** (run `48134893149`, job `147720633011`) — тот же known TTS-класс (#2478), ранее признан SIFT red 2/2. Atlas-связанных шагов нет.
+
+**#2496 `9dbc560e` не менялся** (35 success / 1 failure Reading-progress step 8 / 17 pending из F52); **#2501 `a8e1531a`→`59c82ab8` не менялся** с F53; **#2502** `7480e8b2` (новый PR, quiz scroll) — не atlas; **#2466 `6c271ab1` не менялся** (F53).
+
+`git merge-tree --write-tree`: ours×main `ceaac1e0` — только `atlas-gate.js` (дерево `5e97b600…`); ours×#2451 `e6d16b16` — только gate (`8938fcb1…`); ours×#2459 `02529082` — только gate (`3b081483…`); ours×#2466/#2501/#2496/#2493/#2462 — без изменений относительно F53/F45 (#2466 gate+inventory).
+
+**Собственный HEAD (`ce491262`):** Node 22.23.4/npm 10.9.9 (tool-bin пересоздан): placement 127/0, invariant 113/14, inventory и labels freshness — exit 1 по прежним причинам, contract PASS, gate только G6 красный (11 зелёных строк). Реальные файлы не менялись.
+
+**Вывод:** два слияния в main без atlas-правок; интеграция #2495 (genealogy contracts) не затрагивает наш scope. Красные #2459 прежних классов (guard collision `404.html`, TTS crawl step 7) — на unmodified нашим репозиторием lane; #2451 на новом head полностью зелёный (54/0, очередь не завершилась до конца — 8 pending — но **0 failures**, в отличие от F48/F50/F52; это не посли-merge recertification). За владельцем без изменений: G6 ACK, labels регенерация при интеграции (`ded9a181…`), gate reconciliation F38, #2500, #2501 merge.
+
+---
+
 ### 7а. Пробел в охвате, который я обнаружил по ходу
 
 `atlas-gate.js`, `atlas-label-audit.js`, `atlas-data-check.js` и `atlas-inventory.js` **не вызываются ни из одного workflow**. Все четыре — ручные инструменты. Практическое следствие: у Atlas нет автоматического гейта качества данных в CI; `maps:validate` (в `validate:static-publication`) вызывает только `validate-map-routes.js` + `check-map-publication-status.js`, где проверяется публикация и структура маршрута, но не коллизии подписей, не геометрия маркеров и не инвентарь. Поэтому дефект D1 мог жить незамеченным: он никогда не запускался там, где кто-то смотрит на результат.
