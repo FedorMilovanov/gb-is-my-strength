@@ -43,8 +43,9 @@ function staticServer(root) {
 }
 
 const routeMatrix = [
-  { path: '/izbrannoe/', widths: [360, 390, 414, 768] },
-  { path: '/hard-texts/genesis-6/', widths: [360, 390, 414, 768] },
+  { path: '/izbrannoe/', widths: [320, 360, 390, 414, 768] },
+  { path: '/updates/', widths: [320, 390, 768] },
+  { path: '/hard-texts/genesis-6/', widths: [320, 360, 390, 414, 768] },
   { path: '/', widths: [768] },
 ];
 const contexts = [
@@ -79,25 +80,33 @@ async function geometryCase(browser, base, route, width, contextSpec) {
       const search = document.querySelector('#hCpBtnNav, #gbSearchBtn');
       const theme = document.getElementById('themeToggle');
       const menu = document.getElementById('astroNavToggle');
+      const appLink = document.querySelector('.astro-header__controls .gb-nav-action-icon[href="/app/"]');
+      const favLink = document.querySelector('.astro-header__controls .gb-nav-action-icon[href="/izbrannoe/"]');
       const searchBox = box(search);
       const themeBox = box(theme);
       const menuBox = menu && getComputedStyle(menu).display !== 'none' ? box(menu) : null;
+      const appBox = appLink && getComputedStyle(appLink).display !== 'none' ? box(appLink) : null;
+      const favBox = favLink && getComputedStyle(favLink).display !== 'none' ? box(favLink) : null;
       const centerOwner = (element, rect) => {
         if (!element || !rect) return false;
         const hit = document.elementFromPoint(rect.left + rect.width / 2, rect.top + rect.height / 2);
-        return hit === element || Boolean(hit?.closest(`#${element.id}`));
+        return hit === element || Boolean(element.contains(hit)) || (element.id ? Boolean(hit?.closest(`#${element.id}`)) : false);
       };
       const pairOverlap = (a, b) => (a && b
         ? Math.max(0, Math.min(a.right, b.right) - Math.max(a.left, b.left))
           * Math.max(0, Math.min(a.bottom, b.bottom) - Math.max(a.top, b.top))
         : 0);
-      const overlap = searchBox && themeBox
-        ? pairOverlap(searchBox, themeBox) + pairOverlap(searchBox, menuBox) + pairOverlap(themeBox, menuBox)
-        : Number.POSITIVE_INFINITY;
+      const boxes = [appBox, favBox, searchBox, themeBox, menuBox].filter(Boolean);
+      let overlap = searchBox && themeBox ? 0 : Number.POSITIVE_INFINITY;
+      for (let i = 0; i < boxes.length; i += 1) {
+        for (let j = i + 1; j < boxes.length; j += 1) overlap += pairOverlap(boxes[i], boxes[j]);
+      }
       return {
         searchBox,
         themeBox,
         menuBox,
+        appBox,
+        favBox,
         searchHit: centerOwner(search, searchBox),
         themeHit: centerOwner(theme, themeBox),
         menuHit: menuBox ? centerOwner(menu, menuBox) : null,
@@ -112,6 +121,10 @@ async function geometryCase(browser, base, route, width, contextSpec) {
     if (route !== '/') {
       boxInsideViewport(metrics.menuBox, width, `${label}:menu`);
       assert.equal(metrics.menuHit, true, `${label}: menu centre does not hit menu control`);
+      if (width <= 460) {
+        assert.equal(metrics.appBox, null, `${label}: duplicate /app/ quick action must stay hidden when working drawer is present`);
+        assert.equal(metrics.favBox, null, `${label}: duplicate /izbrannoe/ quick action must stay hidden when working drawer is present`);
+      }
     }
     assert.equal(metrics.searchHit, true, `${label}: search centre does not hit search control`);
     assert.equal(metrics.themeHit, true, `${label}: theme centre does not hit theme control`);
@@ -168,7 +181,8 @@ async function interactionCase(browser, base, contextSpec) {
     await collectFocusEvidence(page, `${contextSpec.id}:/izbrannoe/`, ['#hCpBtnNav', '#themeToggle', '#astroNavToggle']);
 
     // Verify accessible mobile navigation drawer on <=900px: keyboard open,
-    // focus inside dialog, Escape close, and focus return to toggle.
+    // focus inside dialog, Tab trap + background modality, Escape close, and
+    // focus + background modality restoration.
     await page.locator('#astroNavToggle').focus();
     await page.keyboard.press('Enter');
     await page.waitForFunction(() => {
@@ -178,12 +192,28 @@ async function interactionCase(browser, base, contextSpec) {
         && drawer && !drawer.hidden && !drawer.inert
         && drawer.contains(document.activeElement);
     }, null, { timeout: 5_000 });
+    const modalState = await page.evaluate(() => ({
+      mainInert: Boolean(document.querySelector('main')?.inert),
+      headerInert: Boolean(document.querySelector('.astro-header')?.inert),
+      footerInert: Boolean(document.querySelector('footer')?.inert),
+    }));
+    assert.equal(modalState.mainInert, true, `${contextSpec.id}: <main> must be inert while drawer is open`);
+    assert.equal(modalState.headerInert, true, `${contextSpec.id}: <header> must be inert while drawer is open`);
+    await page.keyboard.press('Shift+Tab');
+    assert.equal(
+      await page.evaluate(() => document.getElementById('astroNavDrawer')?.contains(document.activeElement)),
+      true,
+      `${contextSpec.id}: Shift+Tab escaped drawer`,
+    );
     await page.keyboard.press('Escape');
     await page.waitForFunction(() => {
       const toggle = document.getElementById('astroNavToggle');
       const drawer = document.getElementById('astroNavDrawer');
+      const main = document.querySelector('main');
+      const header = document.querySelector('.astro-header');
       return toggle?.getAttribute('aria-expanded') === 'false'
         && drawer?.hidden === true && drawer?.inert === true
+        && main?.inert === false && header?.inert === false
         && document.activeElement === toggle;
     }, null, { timeout: 5_000 });
 
@@ -224,6 +254,168 @@ async function interactionCase(browser, base, contextSpec) {
   }
 }
 
+async function fallbackNavigationCase(browser, base, route, width, mode) {
+  const context = await browser.newContext({
+    viewport: { width, height: 900 },
+    javaScriptEnabled: mode !== 'js-disabled',
+  });
+  if (mode === 'blocked-init') {
+    await context.addInitScript(() => {
+      const orig = Document.prototype.getElementById;
+      Document.prototype.getElementById = function (id) {
+        if (id === 'astroNavDrawer') return null;
+        return orig.call(this, id);
+      };
+    });
+  }
+  const page = await context.newPage();
+  const pageErrors = [];
+  page.on('pageerror', (error) => pageErrors.push(String(error)));
+  try {
+    const response = await page.goto(`${base}${route}`, { waitUntil: 'load', timeout: 60_000 });
+    assert.ok(response && response.status() < 400, `${mode}:${route}:${width} returned ${response?.status() ?? 'no response'}`);
+
+    const snap = await page.evaluate(() => {
+      const box = (el) => {
+        if (!el || getComputedStyle(el).display === 'none') return null;
+        const r = el.getBoundingClientRect();
+        return { left: r.left, right: r.right, top: r.top, bottom: r.bottom, width: r.width, height: r.height };
+      };
+      const centerOwner = (el, rect) => {
+        if (!el || !rect) return false;
+        const hit = document.elementFromPoint(rect.left + rect.width / 2, rect.top + rect.height / 2);
+        return hit === el || el.contains(hit);
+      };
+      const pairOverlap = (a, b) => (a && b
+        ? Math.max(0, Math.min(a.right, b.right) - Math.max(a.left, b.left))
+          * Math.max(0, Math.min(a.bottom, b.bottom) - Math.max(a.top, b.top))
+        : 0);
+      const toggle = document.getElementById('astroNavToggle');
+      const app = document.querySelector('.astro-header__controls .gb-nav-action-icon[href="/app/"]');
+      const fav = document.querySelector('.astro-header__controls .gb-nav-action-icon[href="/izbrannoe/"]');
+      const search = document.getElementById('hCpBtnNav');
+      const theme = document.getElementById('themeToggle');
+      const toggleBox = box(toggle);
+      const appBox = box(app);
+      const favBox = box(fav);
+      const searchBox = box(search);
+      const themeBox = box(theme);
+      const boxes = [appBox, favBox, searchBox, themeBox, toggleBox].filter(Boolean);
+      let overlap = 0;
+      for (let i = 0; i < boxes.length; i += 1) {
+        for (let j = i + 1; j < boxes.length; j += 1) overlap += pairOverlap(boxes[i], boxes[j]);
+      }
+      return {
+        bound: toggle?.dataset.astroNavBound || null,
+        toggleBox,
+        appBox,
+        favBox,
+        searchBox,
+        themeBox,
+        appHit: centerOwner(app, appBox),
+        favHit: centerOwner(fav, favBox),
+        searchHit: centerOwner(search, searchBox),
+        themeHit: centerOwner(theme, themeBox),
+        overlap,
+        rootOverflow: document.documentElement.scrollWidth - document.documentElement.clientWidth,
+      };
+    });
+
+    const label = `${mode}:${route}:${width}`;
+    assert.equal(snap.bound, null, `${label}: drawer unexpectedly bound`);
+    assert.equal(snap.toggleBox, null, `${label}: inert drawer toggle must stay hidden when drawer is unavailable`);
+    boxInsideViewport(snap.appBox, width, `${label}:app`);
+    boxInsideViewport(snap.favBox, width, `${label}:izbrannoe`);
+    boxInsideViewport(snap.searchBox, width, `${label}:search`);
+    boxInsideViewport(snap.themeBox, width, `${label}:theme`);
+    assert.equal(snap.appHit, true, `${label}: /app/ centre not hittable`);
+    assert.equal(snap.favHit, true, `${label}: /izbrannoe/ centre not hittable`);
+    assert.equal(snap.searchHit, true, `${label}: search centre not hittable`);
+    assert.equal(snap.themeHit, true, `${label}: theme centre not hittable`);
+    assert.equal(snap.overlap, 0, `${label}: control overlap ${snap.overlap}`);
+    assert.ok(snap.rootOverflow <= 1, `${label}: horizontal overflow ${snap.rootOverflow}`);
+    assert.deepEqual(pageErrors, [], `${label}: page errors`);
+
+    // Keyboard reachability via real Tab traversal from brand link to /app/ and /izbrannoe/
+    await page.locator('.astro-header__brand').focus();
+    const tabHrefs = [];
+    for (let i = 0; i < 6; i += 1) {
+      await page.keyboard.press('Tab');
+      const active = await page.evaluate(() => {
+        const el = document.activeElement;
+        if (!(el instanceof HTMLElement)) return null;
+        const cs = getComputedStyle(el);
+        return {
+          tag: el.tagName,
+          href: el.getAttribute('href'),
+          outlineStyle: cs.outlineStyle,
+          outlineWidth: Number.parseFloat(cs.outlineWidth) || 0,
+        };
+      });
+      if (active?.href) {
+        tabHrefs.push(active.href);
+        assert.notEqual(active.outlineStyle, 'none', `${label}: focus outline missing on ${active.href}`);
+        assert.ok(active.outlineWidth >= 2, `${label}: focus outline too thin on ${active.href}`);
+      }
+    }
+    assert.ok(tabHrefs.includes('/app/'), `${label}: Tab did not reach /app/ (${tabHrefs.join(',')})`);
+    assert.ok(tabHrefs.includes('/izbrannoe/'), `${label}: Tab did not reach /izbrannoe/ (${tabHrefs.join(',')})`);
+
+    if (mode === 'blocked-init') {
+      // Theme toggle and search trigger remain functional even if drawer init failed.
+      const beforeDark = await page.evaluate(() => document.documentElement.classList.contains('dark'));
+      await page.locator('#themeToggle').click();
+      const afterDark = await page.evaluate(() => document.documentElement.classList.contains('dark'));
+      assert.notEqual(afterDark, beforeDark, `${label}: theme toggle failed when drawer init was blocked`);
+
+      await page.locator('#hCpBtnNav').click();
+      await page.waitForFunction(() => document.querySelectorAll('.cp-backdrop.is-open[role="dialog"]').length === 1, null, { timeout: 30_000 });
+      await page.locator('.cp-close').click();
+    }
+
+    return { mode, route, width, ...snap, tabHrefs };
+  } finally {
+    await context.close();
+  }
+}
+
+async function alternateChromeCase(browser, base) {
+  const context = await browser.newContext({ viewport: { width: 390, height: 900 } });
+  const page = await context.newPage();
+  try {
+    await page.goto(`${base}/hard-texts/genesis-6/`, { waitUntil: 'load', timeout: 60_000 });
+    await page.locator('#astroNavToggle').focus();
+    await page.keyboard.press('Enter');
+    await page.waitForFunction(() => {
+      const toggle = document.getElementById('astroNavToggle');
+      const drawer = document.getElementById('astroNavDrawer');
+      return toggle?.getAttribute('aria-expanded') === 'true'
+        && drawer && !drawer.hidden && !drawer.inert
+        && document.querySelector('main')?.inert === true;
+    }, null, { timeout: 5_000 });
+
+    // Scrolling into MobileChromePage's sticky top bar must suppress the shared header
+    // and automatically release drawer state and <main> inertness.
+    await page.evaluate(() => window.scrollTo(0, 600));
+    await page.waitForFunction(() => {
+      const mcp = document.querySelector('.mobile-chrome');
+      const header = document.querySelector('.astro-header');
+      const drawer = document.getElementById('astroNavDrawer');
+      const toggle = document.getElementById('astroNavToggle');
+      const main = document.querySelector('main');
+      return mcp?.classList.contains('is-shown')
+        && header && getComputedStyle(header).display === 'none'
+        && drawer?.hidden === true
+        && toggle?.getAttribute('aria-expanded') === 'false'
+        && main?.inert === false;
+    }, null, { timeout: 5_000 });
+
+    return { route: '/hard-texts/genesis-6/', alternateChromeTakeoverClean: true };
+  } finally {
+    await context.close();
+  }
+}
+
 assert.ok(fs.existsSync(path.join(dist, 'index.html')), `missing dist/index.html: ${dist}`);
 fs.mkdirSync(reportDir, { recursive: true });
 const server = staticServer(dist);
@@ -238,6 +430,8 @@ const base = `http://127.0.0.1:${port}`;
 const browser = await chromium.launch({ headless: true });
 const geometry = [];
 const interactions = [];
+const fallbackNavigation = [];
+let alternateChrome = null;
 try {
   for (const contextSpec of contexts) {
     for (const route of routeMatrix) {
@@ -245,6 +439,14 @@ try {
     }
     interactions.push(await interactionCase(browser, base, contextSpec));
   }
+  for (const mode of ['js-disabled', 'blocked-init']) {
+    for (const route of ['/izbrannoe/', '/updates/']) {
+      for (const width of [320, 390]) {
+        fallbackNavigation.push(await fallbackNavigationCase(browser, base, route, width, mode));
+      }
+    }
+  }
+  alternateChrome = await alternateChromeCase(browser, base);
 } finally {
   await browser.close();
   await new Promise((resolve) => server.close(resolve));
@@ -254,8 +456,8 @@ const report = {
   schemaVersion: 1,
   source: 'actual Astro Header.astro in production-like dist',
   assertions: {
-    widths: [360, 390, 414, 768],
-    routes: ['/izbrannoe/', '/hard-texts/genesis-6/', '/'],
+    widths: [320, 360, 390, 414, 768],
+    routes: ['/izbrannoe/', '/updates/', '/hard-texts/genesis-6/', '/'],
     plainAndMobileTouchContexts: true,
     targets44px: true,
     insideViewport: true,
@@ -265,9 +467,14 @@ const report = {
     homeClusterFocusVisibleLightDark: true,
     firstClickOpensExactlyOnce: true,
     ctrlKOpensExactlyOnce: true,
+    noJsAndBlockedInitFallbackLinks: true,
+    drawerBackgroundModalityAndTabTrap: true,
+    alternateMobileChromeCoordination: true,
   },
   geometry,
   interactions,
+  fallbackNavigation,
+  alternateChrome,
 };
 fs.writeFileSync(path.join(reportDir, 'report.json'), `${JSON.stringify(report, null, 2)}\n`);
-console.log(`HEADER CLUSTER BROWSER CONTRACT: PASS (${geometry.length} geometry cases, ${interactions.length} interaction contexts)`);
+console.log(`HEADER CLUSTER BROWSER CONTRACT: PASS (${geometry.length} geometry cases, ${interactions.length} interaction contexts, ${fallbackNavigation.length} fallback cases, alternateChrome=true)`);

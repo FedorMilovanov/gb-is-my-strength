@@ -10,6 +10,7 @@
  * failures remain fail-closed.
  */
 import { readFile, writeFile } from 'node:fs/promises';
+import { execFileSync } from 'node:child_process';
 import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { dirname } from 'node:path';
@@ -20,6 +21,24 @@ const REPORTS = join(ROOT, 'reports', 'bible-app-browser');
 const engine = String(process.env.GB_APP_BROWSER || '').trim().toLowerCase();
 if (!['chromium', 'webkit'].includes(engine)) throw new Error(`Unsupported engine: ${engine}`);
 
+function reportIdentity(engine) {
+  const checkoutSha = execFileSync('git', ['rev-parse', 'HEAD'], { cwd: ROOT, encoding: 'utf8' }).trim();
+  const runId = process.env.GITHUB_RUN_ID || null;
+  const runAttempt = process.env.GITHUB_RUN_ATTEMPT || null;
+  if (!/^[0-9a-f]{40}$/.test(checkoutSha) ||
+      (process.env.GITHUB_ACTIONS === 'true' &&
+        (!/^[1-9][0-9]*$/.test(runId || '') || !/^[1-9][0-9]*$/.test(runAttempt || '')))) {
+    throw new Error('Bible App report identity unavailable');
+  }
+  return { checkoutSha, runId, runAttempt, engine };
+}
+
+const identity = reportIdentity(engine);
+const inCI = process.env.GITHUB_ACTIONS === 'true';
+const rawStatus = process.env.GB_APP_RAW_STATUS;
+if ((inCI || rawStatus !== undefined) && !['0', '42'].includes(rawStatus)) {
+  throw new Error('Bible App producer did not supply an accepted exit status');
+}
 const rawPath = join(REPORTS, `bible-app-browser-${engine}.json`);
 const raw = JSON.parse(await readFile(rawPath, 'utf8'));
 
@@ -104,9 +123,36 @@ const requiredRows = requiredViewports.flatMap((vp) => requiredRoutes.flatMap((r
 }));
 const requiredKeys = new Set(requiredRows.map(rowKey));
 
-function validateRawReport(report, browser) {
+const diagnosticContracts = new Set(['runtime:pageerror', 'runtime:console-error', 'assets:same-origin']);
+const diagnosticType = (contract) => {
+  const name = contract.startsWith('unmapped:') ? contract.slice('unmapped:'.length) : contract;
+  return diagnosticContracts.has(name) ? name : null;
+};
+
+function validateDiagnosticLedger(row, reject) {
+  const type = diagnosticType(row.contract);
+  if (!type) {
+    if (Object.hasOwn(row, 'events')) reject('event ledger on non-diagnostic row');
+    return;
+  }
+  if (!Array.isArray(row.events) || !Array.isArray(row.diagnostics) ||
+      row.events.some((event) => !event || event.contract !== type ||
+        typeof event.message !== 'string' || typeof event.sourceUrl !== 'string' ||
+        ['documentUrl', 'startedPhase', 'observedPhase'].some((key) =>
+          typeof event[key] !== 'string' || !event[key]))) reject('malformed diagnostic event ledger');
+  // The classification input is a lossless projection of the retained events.
+  // Never allow an environment-only verdict on a different diagnostic subset.
+  if (!isDeepStrictEqual(row.diagnostics, row.events.map((event) => event.message)) ||
+      row.detail !== row.diagnostics.join(' | ') ||
+      row.ok !== (row.events.length === 0)) reject('diagnostic event ledger mismatch');
+}
+
+function validateRawReport(report, browser, expectedIdentity, observedExit) {
   const reject = (reason) => { throw new Error(`Invalid Bible App ${browser} report: ${reason}`); };
-  if (report?.schemaVersion !== 2 || report.engine !== browser) reject('schema or engine mismatch');
+  if (report?.schemaVersion !== 3 || report.engine !== browser) reject('schema or engine mismatch');
+  if (!isDeepStrictEqual(report.identity, expectedIdentity) || expectedIdentity.engine !== browser) reject('producer identity mismatch');
+  if (report.completed !== true || ![0, 42].includes(report.producerExit) ||
+      (observedExit !== undefined && report.producerExit !== observedExit)) reject('producer completion or exit mismatch');
   if (!isDeepStrictEqual(report.routes, requiredRoutes) || !isDeepStrictEqual(report.viewports, requiredViewports)) reject('route or viewport matrix mismatch');
   if (!Array.isArray(report.results) || !Array.isArray(report.failures)) reject('missing result or failure rows');
   const seen = new Set();
@@ -114,6 +160,7 @@ function validateRawReport(report, browser) {
     if (!row || row.engine !== browser || !requiredViewports.some((vp) => vp.id === row.viewport) ||
         typeof row.route !== 'string' || typeof row.contract !== 'string' || !row.contract ||
         typeof row.ok !== 'boolean' || typeof row.detail !== 'string') reject('malformed result row');
+    validateDiagnosticLedger(row, reject);
     const key = rowKey(row);
     if (seen.has(key)) reject(`duplicate result ${key}`);
     if (row.ok && !requiredKeys.has(key)) reject(`unexpected successful result ${key}`);
@@ -122,24 +169,28 @@ function validateRawReport(report, browser) {
   const failures = report.results.filter((row) => !row.ok);
   if (report.contracts !== report.results.length || report.failed !== failures.length ||
       report.passed !== report.results.length - failures.length || !isDeepStrictEqual(report.failures, failures)) reject('inconsistent counters or failure rows');
+  if (report.producerExit !== (failures.length ? 42 : 0)) reject('producer exit inconsistent with rows');
   for (const key of requiredKeys) if (!seen.has(key)) reject(`missing mandatory result ${key}`);
 }
 
 function verifyReportValidation() {
-  const fixture = () => ({ schemaVersion: 2, engine: 'chromium', routes: requiredRoutes, viewports: requiredViewports,
+  const fixtureIdentity = { checkoutSha: 'a'.repeat(40), runId: '123', runAttempt: '2', engine: 'chromium' };
+  const fixture = () => ({ schemaVersion: 3, identity: { ...fixtureIdentity }, completed: true, producerExit: 0, engine: 'chromium', routes: requiredRoutes, viewports: requiredViewports,
     contracts: requiredRows.length, passed: requiredRows.length, failed: 0, failures: [],
-    results: requiredRows.map((row) => ({ ...row, engine: 'chromium', ok: true, detail: '' })) });
+    results: requiredRows.map((row) => ({ ...row, engine: 'chromium', ok: true, detail: '',
+      ...(diagnosticType(row.contract) ? { diagnostics: [], events: [] } : {}) })) });
   const recount = (report) => {
     report.contracts = report.results.length;
     report.failures = report.results.filter((row) => !row.ok);
     report.failed = report.failures.length;
     report.passed = report.contracts - report.failed;
+    report.producerExit = report.failed ? 42 : 0;
   };
-  validateRawReport(fixture(), 'chromium');
+  validateRawReport(fixture(), 'chromium', fixtureIdentity, 0);
   const failure = fixture();
   failure.results[0].ok = false;
   recount(failure);
-  validateRawReport(failure, 'chromium');
+  validateRawReport(failure, 'chromium', fixtureIdentity, 42);
   const mutations = [
     (r) => { r.results = []; recount(r); },
     (r) => { r.engine = 'webkit'; r.failed = 6; r.results = []; },
@@ -152,18 +203,58 @@ function verifyReportValidation() {
     (r) => { r.results[0].contract = 'unexpected'; },
     (r) => { r.routes = []; },
     (r) => { r.viewports = []; },
+    (r) => { r.identity.checkoutSha = 'b'.repeat(40); },
+    (r) => { r.identity.runId = '124'; },
+    (r) => { r.identity.runAttempt = '3'; },
+    (r) => { r.identity.engine = 'webkit'; },
+    (r) => { delete r.identity; },
+    (r) => { r.completed = false; },
+    (r) => { r.producerExit = 1; },
+    (r) => { r.producerExit = 42; },
   ];
   for (const [index, mutate] of mutations.entries()) {
     const report = fixture();
     mutate(report);
     let rejected = false;
-    try { validateRawReport(report, 'chromium'); } catch { rejected = true; }
+    try { validateRawReport(report, 'chromium', fixtureIdentity, 0); } catch { rejected = true; }
     if (!rejected) throw new Error(`Bible App report validation fixture ${index + 1} accepted invalid evidence`);
   }
-  console.log(`Bible App report validation: ${mutations.length + 2}/${mutations.length + 2} controls PASS (${requiredKeys.size} required results)`);
+  const diagnosticFixture = () => {
+    const report = fixture();
+    const row = report.results.find((item) => item.contract === 'runtime:console-error');
+    const messages = ['Viewport argument key "interactive-widget" not recognized and ignored.', 'TypeError: application failure'];
+    row.ok = false;
+    row.events = messages.map((message) => ({ contract: row.contract, message,
+      documentUrl: 'http://127.0.0.1:1234/', sourceUrl: '', startedPhase: 'interact:/', observedPhase: 'interact:/' }));
+    row.diagnostics = [...messages];
+    row.detail = messages.join(' | ');
+    recount(report);
+    return { report, row };
+  };
+  validateRawReport(diagnosticFixture().report, 'chromium', fixtureIdentity, 42);
+  const eventMutations = [
+    (r, row) => { row.diagnostics.pop(); row.detail = row.diagnostics.join(' | '); },
+    (r, row) => { row.events[1].message = 'different retained error'; },
+    (r, row) => { delete row.events; },
+    (r, row) => { delete row.events[0].observedPhase; },
+    (r, row) => { row.events[0].contract = 'runtime:pageerror'; },
+    (r, row) => { row.ok = true; },
+    (r, row) => { delete row.diagnostics; },
+    (r) => { r.results[0].events = []; },
+  ];
+  for (const [index, mutate] of eventMutations.entries()) {
+    const { report, row } = diagnosticFixture();
+    mutate(report, row);
+    recount(report);
+    let rejected = false;
+    try { validateRawReport(report, 'chromium', fixtureIdentity, report.producerExit); } catch { rejected = true; }
+    if (!rejected) throw new Error('Bible App event ledger fixture ' + (index + 1) + ' accepted invalid evidence');
+  }
+  const count = mutations.length + eventMutations.length + 3;
+  console.log(`Bible App report validation: ${count}/${count} controls PASS (${requiredKeys.size} required results)`);
 }
 verifyReportValidation();
-validateRawReport(raw, engine);
+validateRawReport(raw, engine, identity, rawStatus === undefined ? undefined : Number(rawStatus));
 
 const ignored = raw.failures.filter((failure) => isEnvironmentNoise(failure));
 const actionable = raw.failures.filter((failure) => !isEnvironmentNoise(failure));
@@ -171,6 +262,8 @@ const adjudicated = {
   schemaVersion: 1,
   generatedAt: new Date().toISOString(),
   engine,
+  identity: raw.identity,
+  producerExit: raw.producerExit,
   rawContracts: raw.contracts,
   rawPassed: raw.passed,
   rawFailed: raw.failed,
