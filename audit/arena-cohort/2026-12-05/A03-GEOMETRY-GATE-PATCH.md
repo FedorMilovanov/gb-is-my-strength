@@ -276,7 +276,7 @@ Evidence: `export-park-composed.json`, `export-park-composed-rerun.json`.
 | проверка на `#2448 × main` | результат |
 | --- | --- |
 | три helper'а | applied, `BASE_BLOB` совпал |
-| транзакции | 15/15 |
+| транзакции | 15/15 (включая native SIGKILL во время staging) |
 | полный экспорт | 11/11, exit 0, leftovers 0 |
 | `ishod.svg` | 3 коридора, 2 подпути, отдельных узлов `pihahiroth` — 0 (три вхождения `data-pid` — сами коридоры) |
 
