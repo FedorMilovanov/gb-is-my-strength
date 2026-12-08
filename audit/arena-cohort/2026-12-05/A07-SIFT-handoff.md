@@ -408,3 +408,9 @@ node scripts/scripture-occurrence-index-contract.mjs --dist=dist --enforce-hosts
 - Full verification of the merged tree: **45/45** manifest entries match md5-8 of their blobs (0 missing / 0 mismatched); `sw.js` precache — 37 versioned entries, **0** revision mismatches against the manifest, 0 manifested-but-unversioned.
 - Consequence: either merge order works, and the second lane gets a zero-diff `cache-bust`. The Guard should not be disabled or bypassed — the file *is* exclusive; the second merger must regenerate revisions rather than hand-merge.
 - Also verified the round-23 artifact independently of the code that produced it: for all **622** rows, the id declaration exists in the built page, the element tag matches `tag`, and the occurrence count matches `duplicates` (`0` not-found, `0` tag mismatch, `0` count mismatch).
+
+## Round 25 — inventory invariance proven against an unrelated main change
+
+- `main` advanced to `a8820c6b2` (#2485 a11y: contrast, target sizes, label names, rail-TOC layout; 32 files incl. `src/styles/*`, `NagornayaProjectNav.astro`, Gill components) → merged, head `a2a6df00d`, diff vs main 23 files.
+- Rebuilt `dist` (114 pages) and regenerated the host inventory: **byte-identical** (`md5 47b06595…`, 0 added / 0 removed / 0 changed), totals unchanged (622/1930, 68/95/40). The artifact drifts only when addressing changes, not when neighbouring lanes touch unrelated CSS/markup.
+- Gates on the merged head: source exit 0 (1389/3550/148), `--dist` exit 0 + 86 routes, `--audit-hosts` exit 0, `--enforce-hosts` exit 1 with the same 68 (opt-in), `validate:static-publication` exit 0, `workflows:check` PASS, `audit-pro` 0 errors.
