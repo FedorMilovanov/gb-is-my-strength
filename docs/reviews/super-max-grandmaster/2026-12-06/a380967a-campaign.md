@@ -1047,6 +1047,24 @@ Main ушёл `6364ba54 → a8820c6b202137975176079d3450bdd78d1fdc6c` — тол
 
 ---
 
+### F53. Main → `0ac9f8b5` (#2499 merged); #2501/#2495 интегрировали main; #2466 W383 Sardis-байты в правиле; git merge-tree refresh
+
+**FACT.** Локальный checkout стоял на `5882b2eb`; remote совпадает; main продвинулся `b7f5ec748af00e25c6b86feb2db9faab4f3d6386 → 0ac9f8b5d3e17c17ba48f7c4177f6fedb13f9b3b` — squash-merge **#2499** `fix(header): preserve direct mobile navigation links…` (2 файла: `scripts/header-cluster-browser-contract.mjs` +227, `src/components/ui/Header.astro` +75/−12). **Atlas-файлов на main не менялось** (diff по atlas-путям пуст); Main exact check-runs — 14 pending / 8 skipped / **0 failures**.
+
+**Новые heads:**
+- #2501 `59c82ab8` — merge main `0ac9f8b5d` в ветку (co-authored arena-agent), дифф = только `Header.astro` + header-cluster-browser-contract (тот же, что main). exact check-runs — **8 pending / 1 skipped / 0 failures**. Функционально без изменений относительно F51.
+- #2466 `6c271ab1` — `fix(maps): reject pre-fix Sardis name bytes in existing sardis-and-smyrna-facts rule (W383)` (+6 в `scripts/lib/map-primary-source-facts.js`, +7/−1 в `map-primary-source-facts-contract-test.js`). Закрывает узкое coverage-gap из W381–383 (старые байты «перс Хирей»/«Крита Лагоры» теперь reject, новые PASS). exact check-runs — **1 success / 22 pending / 1 skipped / 0 failures**. `atlas-gate.js` #2466 не трогает.
+- #2459 `e4ebea93` — docs(round 36) только. exact check-runs — **3 success / 42 pending / 3 skipped / 0 failures** (очередь; связь guard red по `404.html` с #2451 сохраняется, см. F47–F50/issue #2500).
+- #2495 `cd35ac78f` — merge main `0ac9f8b5d` (co-authored arena-agent), дифф = Header.astro + header-cluster-browser-contract. exact check-runs — **9 pending / 1 skipped / 0 failures**.
+
+`git merge-tree --write-tree` (Node/git нативные): ours×main `0ac9f8b5` — только `atlas-gate.js` (дерево `3dc295df…`); ours×#2501 `59c82ab8` — только gate (`b86d8294…`); ours×#2466 `6c271ab1` — gate+inventory (`31e225db…`, как всегда с #2466); ours×#2459 `e4ebea93` — только gate (`7fc58841…`); ours×#2495 `cd35ac78f` — только gate (`44fe7d1c…`); ours×#2451/#2496/#2493/#2462/#2498 — без изменений (#2498 влился в main).
+
+**Собственный HEAD (`5882b2eb`):** не менялся в этом ходе; F52 тесты действительны (placement 127/0, invariant 113/14, inventory/labels exit 1, contract PASS, gate только G6 красный). Реальные файлы не менялись.
+
+**Вывод:** main очередной раз двинулся без atlas-правок; Integrate-main-волна (#2501, #2495) — только Header/contract-дельта #2499; #2466 получил W383 — узкий шаг в чужой полосе, не atlas-гейт. Примечание: `main` exact check-runs 0 failures, но 14 pending — очередь, не PASS. За владельцем без изменений: G6 ACK, labels регенерация при интеграции (`ded9a181…`), gate reconciliation F38, #2500, #2501 merge.
+
+---
+
 ### 7а. Пробел в охвате, который я обнаружил по ходу
 
 `atlas-gate.js`, `atlas-label-audit.js`, `atlas-data-check.js` и `atlas-inventory.js` **не вызываются ни из одного workflow**. Все четыре — ручные инструменты. Практическое следствие: у Atlas нет автоматического гейта качества данных в CI; `maps:validate` (в `validate:static-publication`) вызывает только `validate-map-routes.js` + `check-map-publication-status.js`, где проверяется публикация и структура маршрута, но не коллизии подписей, не геометрия маркеров и не инвентарь. Поэтому дефект D1 мог жить незамеченным: он никогда не запускался там, где кто-то смотрит на результат.
