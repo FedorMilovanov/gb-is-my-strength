@@ -1002,6 +1002,21 @@ Main ушёл `6364ba54 → a8820c6b202137975176079d3450bdd78d1fdc6c` — тол
 
 ---
 
+### F50. Восстановление checkout; два новых красных у чужих полос — оба диагностированы по шагам (не с продукта)
+
+**FACT.** Локальный checkout уже стоял на `ba31b901`; удалённая ветка не менялась. Main не менялся (`b7f5ec748af00e25c6b86feb2db9faab4f3d6386`). **Ни один чужой head между F49 и F50 не менялся.** Новое красное в CI на тех же heads:
+
+- **#2451 `22ee8235` — 2 failures** (было 1): `guard` step 13 `Legacy reference inventory and explicit path API` (F48, red тот же) и **`Native owners + Chromium WebKit`** (run `48118585681`, job `147662669390`) — **step 6 `Install Chromium and WebKit`**. Это класс environment/install-отказа (не product-контракт); согласуется с тем, что SIFT пометил как «apt/Playwright install exit124, not product failure» для `job147573002680`. Судебных выводов о корне не делаю; log не вычитывался (EOF-класс).
+- **#2496 `9dbc560e` — 1 failure** (было 0): `Chromium + Firefox + WebKit Reader controls and real-asset contracts` (run `48108760775`, job `147627664037`) — **step 8 `Run exact-head reading progress and lazy boundary contract`** (completed `2026-12-08T18:03:24Z`, запущен 17:29:20Z). Это контракт reading-progress, родственный family, которая падала на `job147606465631` (#2459/SIFT short-viewport topic deletion race — отдельное явление, не смешиваю).
+
+Остальные heads: #2466 `3772f21b` — **22 success**/1 pending/1 skipped/**0 failures**; #2495 `e97c7c83` — **7 success**/3 pending/0 failures; #2462 `01953380` — **2 success**/2 pending/0 failures (кандидат на финальный зелёный — не наш scope); #2459 `ed0be3ab` — **0 success / 45 pending** (guard red collision c #2451 через `404.html`, см. F47/F49; issue #2500 открыт); #2493 `2fd98a27` — без изменений (40 success/3 failures/6 skipped/14 pending).
+
+`git merge-tree` без изменений относительно F49/F46 (ours×main/#2451/#2496/#2459/#2462/#2495 — gate-only; #2466 — gate+inventory; #2445 — clean). Собственный HEAD `ba31b901`: placement 0, invariant 0, freshness/inventory exit 1, contract 0, gate exit 1 только G6 (11 зелёных строк). Реальные файлы не менялись.
+
+**Вывод:** оба новых красных — не atlas и не наш scope; причины по шагам зафиксированы, вывод о продукте не делается. За владельцем без изменений: G6 ACK, labels регенерация при интеграции (`ded9a181…`), gate reconciliation F38, generated-projection координация (#2500); TTS red (#2478) и #2451 — владельцу lane.
+
+---
+
 ### 7а. Пробел в охвате, который я обнаружил по ходу
 
 `atlas-gate.js`, `atlas-label-audit.js`, `atlas-data-check.js` и `atlas-inventory.js` **не вызываются ни из одного workflow**. Все четыре — ручные инструменты. Практическое следствие: у Atlas нет автоматического гейта качества данных в CI; `maps:validate` (в `validate:static-publication`) вызывает только `validate-map-routes.js` + `check-map-publication-status.js`, где проверяется публикация и структура маршрута, но не коллизии подписей, не геометрия маркеров и не инвентарь. Поэтому дефект D1 мог жить незамеченным: он никогда не запускался там, где кто-то смотрит на результат.
