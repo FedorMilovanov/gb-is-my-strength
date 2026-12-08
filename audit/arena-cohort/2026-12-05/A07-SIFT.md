@@ -1259,3 +1259,32 @@ node scripts/lane-collision-guard.mjs
 **Что это даёт лейну.** Впервые с round 28 у меня есть голова, где одновременно: 27 зелёных (включая `guard`-шаг 4, весь Reader, все постоянные браузерные контракты, оба индекса и все статические валидаторы), и оба красных имеют внешнего владельца и воспроизведение. То есть всё, что зависит от этого диффа, зелёное, а красное — чужое по владельцу, а не по недоказанности.
 
 **Что по-прежнему не утверждается.** Что PR готов к мержу (решение владельца); что `--enforce-hosts` пора включать (ждёт #2445); что TTS-красный исправлен (он у #2478); что столкновение с #2451 можно обойти правкой в моей ветке (нельзя: проверено, `404.html` нельзя убрать без поломки `cache-bust`, а `git merge-tree` показывает чистое слияние — значит это вопрос порядка и правила, а не конфликта).
+
+### §AJ.11. Слепое пятно закрыто: шаги guard'а после шестого не запускались в CI — прогнаны локально (round 39)
+
+Пока `guard` падает на шаге 6 (столкновение с #2451, §AJ.7), **шаги 7–40 этого workflow в CI не выполняются вообще**. Это значит, что мой собственный новый файл `audit/…/a07-kind-crosscheck.mjs` и вообще всё содержимое ветки не проверялись теми проверками guard'а, которые идут после столкновения. Красный шаг маскировал бы их отказ — ровно тот класс ошибки, который я в этом отчёте уже ловил.
+
+**Что прогнано локально (на голове `025290827`, с пересобранным инструментарием):**
+
+| Шаг guard'а | Команда | Итог |
+|---|---|---|
+| 7 `Asset revision drift (read-only)` | `node scripts/cache-bust.js` | 0 |
+| 8 `Deterministic font asset contracts` | `font-assets-contract-test.mjs` | 0 |
+| 9 `Workflow policy contracts` | `npm run workflows:check` | 0 |
+| 10 `CI failure lifecycle regressions` | `ci-failure-lifecycle-contract-test.cjs` | 0 |
+| 11 `Repository control-plane integrity` | `npm run control-plane:audit` | 0 |
+| 13 `Legacy reference inventory…` | inventory / path-contract / audit-pro corpus / strangler `--self-test` | 0 / 0 / 0 / 0 |
+| 14 `Gill claim surface reference authority` | `gill-claim-surface-audit.js --json` | 0 |
+| 15 `Baptist roadmap publication authority` | `baptisty-roadmap-audit.js` | 0 |
+| 16 `Retained readable reference authority` | `readable-audit.js` | 0 |
+| 12 `Bible legacy authority regressions` | `bible-legacy-authority-regression-test.mjs` | 0 |
+| 17 `Owner UI retained reference authority` | `owner-ui-regression-guard.js` | 0 |
+| 37 `Guard actual shared/system diff` | `guard-shared-files.js --base <merge-base> --head HEAD` | 0 — `24 changed file(s), 2 protected` (`…scripture-occurrence-index-contract.yml`, `js/search.js`) |
+
+**Что НЕ прогнано и почему.** Шаги, требующие браузера (`Visual Parity Guard — pixel-diff`, `Runtime integrity regressions`, `Overlay runtime contracts`, `Engine contracts and map P0 regressions`, `Map initial-state / layers`, `Reader preferences`, `Highlights`, вся нагорнинская серия), в этой среде неисполнимы: Playwright-браузеров нет. Про них я не говорю «зелёные» — говорю «не проверены локально, и в CI они не запускались из-за шага 6». Это остаётся слепым пятном, но теперь оно названное и ограничено, а не безмолвное.
+
+**Побочно исправлена моя же процедура.** Локальный запуск `guard-shared-files.js` сначала упал на `Use --base and --head together`, потому что `git merge-base origin/main HEAD` в мелком клоне даёт пустую строку — та же ловушка, что описана в handoff (`--deepen` перед merge-base). После `git fetch --deepen=400` шаг 37 проходит.
+
+**Пятый случай инвариантности.** `origin/main` ушёл на `ceaac1e04` (`#2495`, правки контрактов генеалогии). Слито → `c8dba505d`, пересобрано 114 страниц, артефакт **побайтово тот же** (`md5 05a57f0b…`), независимый классификатор — снова 68/68. Генеалогические данные были правдоподобным источником дрейфа якорей (маршрут `/rodoslovie/`), и он не реализовался — теперь это измерено.
+
+**Замечание о среде.** Инструментарий (`/tmp/node24`, `node_modules`) за эту сессию сносился четыре раза; установка теперь сведена в один скрипт (`npm ci` + wheel-Node 24.19.0 + npm 10.9.9). Без этого шага сборка падает `MODULE_NOT_FOUND` в `astro7-satteri-contract.mjs` на системном Node 22.22.3 — и любая цифра, снятая после такого падения, была бы фикцией.
