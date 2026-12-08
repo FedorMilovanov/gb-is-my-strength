@@ -28,6 +28,9 @@ on:
       - 'src/lib/asset-version.js'
       - 'scripts/check-print-geometry-contract.js'
       - 'scripts/engine-sweep.mjs'
+      - 'scripts/lib/reader-pdf-*.mjs'
+      - 'scripts/reader-pdf-bundle-contract.mjs'
+      - 'scripts/reader-pdf-projection-contract.mjs'
       - 'scripts/print-paper-pdf-audit.py'
       - 'scripts/print-pagination-contract.mjs'
       - 'scripts/print-pagination-raster-audit.py'
@@ -74,6 +77,15 @@ jobs:
       - run: |
           sudo apt-get update
           sudo apt-get install -y poppler-utils python3-pil
+      - name: Prove private PDF publication and byte-to-review parity
+        shell: bash
+        run: |
+          set -o pipefail
+          {
+            node scripts/lib/reader-pdf-manifest-contract.mjs &&
+            node scripts/reader-pdf-bundle-contract.mjs &&
+            node scripts/reader-pdf-projection-contract.mjs
+          } 2>&1 | tee reports/print-paper/pdf-publication-contract.log
       - name: Build exact production-like dist
         id: print_build
         run: npm run strangler:build:production-like
