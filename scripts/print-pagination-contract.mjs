@@ -1181,7 +1181,7 @@ try {
             for(let i=0;i<expectedNames.length;i++){
               const link=cards.getByRole('link',{name:expectedNames[i],exact:true});
               if(await link.count()!==1)throw Error('Gill card accessible name changed: '+i);
-              await link.scrollIntoViewIfNeeded();
+              await link.evaluate(a=>a.closest('.gill-linked-card')?.scrollIntoView({block:'center',inline:'nearest',behavior:'instant'}));
               // Use the physical card, not the link box, to sample margins
               // and description. No injected CSS or event simulation.
               const witness=await link.evaluate(a=>{
