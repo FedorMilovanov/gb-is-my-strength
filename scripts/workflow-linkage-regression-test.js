@@ -149,6 +149,49 @@ assert.match(refutationsBrowser, /boxSizing,\s*'border-box'/, `${REFUTATIONS_BRO
 assert.match(refutationsBrowser, /Math\.abs\(card\.cardWidth - card\.shellWidth\) <= 1/, `${REFUTATIONS_BROWSER_PATH}: card/shell width assertion is missing`);
 assert.match(refutationsBrowser, /Math\.abs\(card\.cardHeight - card\.shellHeight\) <= 1/, `${REFUTATIONS_BROWSER_PATH}: card/shell height assertion is missing`);
 
+
+// engine:contracts is the single execution owner for these two fixtures.
+// Preserve the other step assertions; do not silently waive a contract or run it twice.
+function assertSharedEngineCoverage(workflow, scripts) {
+  const commands = workflow.split('\n').map(line => line.trim().replace(/^run:\s+/, ''));
+  const count = (command) => commands.filter(line => line === command).length;
+  assert.equal(count('npm run engine:contracts'), 1, 'Shared Files Guard requires exactly one engine:contracts');
+  const engine = String(scripts['engine:contracts'] || '').split(/\s*&&\s*/);
+  for (const [alias, file] of [
+    ['series:facade:guard', 'scripts/series-reader-facade-regression-test.js'],
+    ['nagornaya:bar-asset:contract', 'scripts/nagornaya-bar-asset-contract-test.js'],
+  ]) {
+    const call = 'npm run ' + alias;
+    assert.equal(engine.filter(command => command === call).length, 1, 'engine contract missing or duplicated: ' + alias);
+    assert.equal(scripts[alias], 'node ' + file, 'engine contract target changed: ' + alias);
+    assert.equal(count(call) + count('node ' + file), 0, 'redundant direct fixture execution: ' + file);
+  }
+  for (const command of [
+    'node --check scripts/nagornaya-bar-asset-contract-test.js',
+    'node scripts/check-engine-contracts.js',
+    'node --check karty/_engine/map-engine.js',
+    'node scripts/map-engine-p0-regression-test.js',
+    'node scripts/avraam-map-audit.js',
+    'npm run surface:registry:check',
+    'node scripts/series-capability-route-name-regression-test.js',
+  ]) {
+    assert.equal(count(command) + engine.filter(entry => entry === command).length, 1, 'shared contract coverage changed: ' + command);
+  }
+}
+
+const sharedGuard = read('.github/workflows/shared-files-guard.yml');
+const packageScripts = JSON.parse(read('package.json')).scripts;
+assertSharedEngineCoverage(sharedGuard, packageScripts);
+for (const [name, workflow, scripts] of [
+  ['duplicate facade execution', sharedGuard + '\n          npm run series:facade:guard', packageScripts],
+  ['duplicate Nagornaya execution', sharedGuard + '\n          node scripts/nagornaya-bar-asset-contract-test.js', packageScripts],
+  ['missing engine', sharedGuard.replace('npm run engine:contracts', 'echo omitted'), packageScripts],
+  ['missing nested fixture', sharedGuard, { ...packageScripts, 'engine:contracts': packageScripts['engine:contracts'].replace(' && npm run nagornaya:bar-asset:contract', '') }],
+  ['missing syntax check', sharedGuard.replace('node --check scripts/nagornaya-bar-asset-contract-test.js', 'echo omitted'), packageScripts],
+  ['missing adjacent route contract', sharedGuard.replace('node scripts/series-capability-route-name-regression-test.js', 'echo omitted'), packageScripts],
+]) assert.throws(() => assertSharedEngineCoverage(workflow, scripts), undefined, name);
+console.log('Shared Files Guard engine coverage: 1 positive + 6 negative controls PASS');
+
 console.log('✅ workflow linkage: one direct-push control plane owns readiness and Pages promotion');
 console.log('✅ two-SHA boundary: release candidate identity is independent from trusted workflow identity');
 console.log('✅ build-once: one checkout, one npm ci, one production build, one deploy-pages');
