@@ -166,6 +166,12 @@ async function elementShot(locator, vp, route, suffix) {
   await locator.screenshot({ path: join(dir, `${slug(route)}-${suffix}.png`), animations: 'disabled' }).catch(() => {});
 }
 
+// The deep product contract is not a live analytics integration test. Isolate
+// only the exact third-party script referenced by the Home build; keep all
+// application-side errors, unknown destinations and same-origin assets visible.
+const METRIKA_SCRIPT = 'https://mc.yandex.ru/metrika/tag.js?id=108353327';
+const isOfflineMetrikaScript = (url) => url.href === METRIKA_SCRIPT;
+
 const CRITICAL_RESOURCE_TYPES = new Set(['document', 'script', 'stylesheet', 'xhr', 'fetch']);
 
 function isKnownTelemetryLoadError(message, source) {
@@ -270,7 +276,14 @@ async function setupContext(browser, vp, base) {
     contentType: 'text/html; charset=utf-8',
     body: '<!doctype html><html lang="en"><title>Telegram navigation fixture</title><body>Offline navigation fixture</body></html>',
   }));
-  const state = { events: [], phase: 'setup' };
+  const state = { events: [], phase: 'setup', metrikaFixtureHits: 0 };
+  await context.route(isOfflineMetrikaScript, async (route) => {
+    state.metrikaFixtureHits++;
+    await route.fulfill({
+      status: 200, contentType: 'application/javascript; charset=utf-8',
+      body: 'globalThis.__gbBibleOfflineMetrika = true;',
+    });
+  });
   const attachPage = attachDiagnosticCapture(context, base, state);
   const page = await context.newPage();
   attachPage(page);
@@ -316,6 +329,27 @@ async function verifyDiagnosticCapture(browser, base) {
     if (!(await page.evaluate(() => globalThis.__gbCaptureGood === true))) {
       throw new Error('Bible App capture positive script control failed');
     }
+    // Prove the exact vendor-script fixture actually executes in both engines.
+    // Nearby hosts, paths and IDs must not match this route.
+    for (const [url, expected] of [
+      [METRIKA_SCRIPT, true],
+      [METRIKA_SCRIPT.replace('108353327', '108353328'), false],
+      [METRIKA_SCRIPT.replace('mc.yandex.ru', 'mc.yandex.ru.example.org'), false],
+      [METRIKA_SCRIPT.replace('metrika/tag.js', 'watch/108353327'), false],
+      [METRIKA_SCRIPT + '&extra=1', false],
+      ['https://mdd.yandex.net/', false],
+      [base + '/metrika/tag.js?id=108353327', false],
+    ]) assert.equal(isOfflineMetrikaScript(new URL(url)), expected, 'Metrika fixture scope: ' + url);
+    await page.evaluate((src) => new Promise((resolve, reject) => {
+      const script = document.createElement('script');
+      script.onload = resolve;
+      script.onerror = () => reject(new Error('offline Metrika fixture failed'));
+      script.src = src;
+      document.head.append(script);
+    }), METRIKA_SCRIPT);
+    assert.equal(state.metrikaFixtureHits, 1, 'Metrika exact script interception');
+    assert.equal(await page.evaluate(() => globalThis.__gbBibleOfflineMetrika), true);
+    console.log('Bible App offline Metrika script: 7/7 scope controls; exact script fulfilled and executed.');
     const assets = state.events.filter((event) => event.contract === 'assets:same-origin');
     if (assets.length !== 1 || !assets[0].message.endsWith(' /__gb-bible-diagnostic-failed__.js')) {
       throw new Error('Bible App same-origin request failure not isolated: ' + JSON.stringify(assets));
@@ -546,6 +580,7 @@ async function runViewport(browser, base, vp) {
   state.phase = 'close-context';
   await context.close();
   results.push(...diagnosticRows(vp, base, state.events));
+  console.log(`Bible App ${vp.id}: offline Metrika script hits=${state.metrikaFixtureHits}`);
 }
 
 if (!existsSync(DIST)) throw new Error('dist/ missing; build production-like dist first');
