@@ -1093,3 +1093,30 @@ head      = 0d66102d   parents[1] = 0d66102d  (head matched correctly)
 **Status when this was written (honest, not green):** nine of ten checks pass on `0d66102d` — `guard` is the only non-pass, and it is sitting `queued` with `started_at = 05:23Z` and no runner assigned for roughly two hours, while `main` stayed at `0fdfd96f7`. Repository-wide runner starvation again, same as §D20 and §D25. I am not calling this head green until `guard` actually completes.
 
 **For the record on what is already proven:** the accepted code was fully green on `8f76b84a` (10/10, step-level confirmed) and on `76d8bd4f` (10/10). Both of those are the same three contracts plus report. The only content difference from `0d66102d` is a newer base merge.
+
+---
+
+## D27. `guard` fails on a stale merge ref, and rerun does not fix it
+
+`guard` failed twice more (`0d66102d`, then `a0dd9b1a`) on the same step: `4 Resolve live PR diff authority`. Both times it took ~20 seconds and every later step was skipped, so no contract ran.
+
+**Root cause, measured each time on live refs:**
+
+```
+attempt 1: live main = 0fdfd96f7   merge-ref base parent = a8820c6b     fail
+attempt 2: live main = b7f5ec748   merge-ref base parent = 0fdfd96f     fail
+```
+
+GitHub caches `refs/pull/2495/merge`. It is rebuilt when the PR head changes or the base branch's tip changes *as observed by GitHub*, but a `gh run rerun --failed` does **not** rebuild it: after the rerun the base parent was still `0fdfd96f` while `main` had moved to `b7f5ec748`. So rerunning a `guard` that failed this way burns time and cannot succeed while `main` keeps moving. In §D26 I assumed a rerun would rebuild the merge ref; that assumption was wrong, and this section corrects it.
+
+**The merge attempt was also denied, and the denial is specific.** I asked GitHub directly rather than guessing:
+
+```
+X Pull request #2495 is not mergeable: the head branch is not up to date with the base branch.
+```
+
+So the branch protection requires an up-to-date head, not merely green checks. `--admin` would bypass exactly that requirement. I did not use it, and will not: the lane rule here is explicit that guards are not bypassed, and an out-of-date branch is a real state, not a technicality.
+
+**Consequence:** while `main` moves faster than a full CI cycle (~1–2 hours per head under current runner load), a green exact-head run on a `BEHIND` branch cannot be merged. The only honest way through is to advance the head so the merge ref is rebuilt against the new base, then let CI run again — which is what this commit does.
+
+**What is already established and does not need repeating:** the three contracts plus report were fully green with `guard` passing on `97898fb9a` (10/10), and the same content was green on `8f76b84a` (10/10, independently inspected by the owner in W375) and `76d8bd4f` (10/10). The failures since are all one cause — a merge ref built against a base that moved — not the diff.
