@@ -25,13 +25,17 @@ function toPosix(relativePath) {
   return relativePath.split(path.sep).join('/');
 }
 
-function walkFiles(root) {
+function walkFiles(root, publicPages = false) {
   assert.ok(fs.existsSync(root) && fs.statSync(root).isDirectory(), `directory is missing: ${root}`);
   const files = [];
   const visit = (directory) => {
     for (const entry of fs.readdirSync(directory, { withFileTypes: true })) {
       const absolute = path.join(directory, entry.name);
       const stat = fs.lstatSync(absolute);
+      if (publicPages && entry.name.startsWith('.')) {
+        const relative = toPosix(path.relative(root, absolute));
+        assert.ok(relative === '.nojekyll' && stat.isFile(), 'unapproved hidden Pages entry: ' + relative);
+      }
       assert.equal(stat.isSymbolicLink(), false, `release candidate must not contain symlinks: ${absolute}`);
       if (stat.isDirectory()) visit(absolute);
       else if (stat.isFile()) files.push(toPosix(path.relative(root, absolute)));
@@ -57,8 +61,18 @@ function normalizeSelfDigest(relativePath, bytes) {
   return Buffer.from(normalized, 'utf8');
 }
 
-export function canonicalTreeStats(root) {
-  const files = walkFiles(root);
+// Publishing hidden files is intentional only for the public no-Jekyll marker.
+// Fail before certification on unknown hidden entries, including directories;
+// never silently hash a different tree or publish build metadata/secrets.
+export function assertPublicPagesTree(root) {
+  const files = walkFiles(root, true);
+  assert.ok(files.includes('.nojekyll'), 'public Pages tree requires .nojekyll');
+  return ['.nojekyll'];
+}
+
+export function canonicalTreeStats(root, { publicPages = false } = {}) {
+  const files = walkFiles(root, publicPages);
+  if (publicPages) assert.ok(files.includes('.nojekyll'), 'public Pages tree requires .nojekyll');
   const hash = crypto.createHash('sha256');
   let bytes = 0;
   for (const relativePath of files) {
@@ -148,6 +162,7 @@ export function prepareReleaseCandidate({
 }) {
   assertExactIdentity({ repository, releaseSha, controlPlaneSha, runId, runAttempt });
   assert.ok(fs.existsSync(dist) && fs.statSync(dist).isDirectory(), 'dist must exist before release-candidate preparation');
+  console.log('Public hidden entries:', assertPublicPagesTree(dist));
 
   const toolchain = readToolchain(root);
   assert.equal(actualNodeVersion.replace(/^v/, ''), toolchain.node, 'runtime Node version does not match pinned toolchain');
@@ -316,7 +331,7 @@ export function verifyReleaseCandidate({
   assert.equal(manifest.workflow?.stage, 'readiness', 'release workflow stage drifted');
   assert.equal(manifest.workflow?.controlPlaneSha, manifest.controlPlaneSha, 'release manifest workflow/control-plane SHA mismatch');
 
-  const stats = canonicalTreeStats(dist);
+  const stats = canonicalTreeStats(dist, { publicPages: true });
   assert.equal(stats.digest, manifest.artifact.digest, 'release candidate tree digest mismatch');
   assert.equal(stats.bytes, manifest.artifact.bytes, 'release candidate byte count mismatch');
   assert.equal(stats.files, manifest.artifact.files, 'release candidate file count mismatch');

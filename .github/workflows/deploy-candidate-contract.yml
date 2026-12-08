@@ -196,6 +196,28 @@ jobs:
         run: |
           test -f dist/pagefind/pagefind.js
           touch dist/.nojekyll
+          node --input-type=module -e "import { assertPublicPagesTree } from './scripts/release-candidate-lib.mjs'; console.log('Public hidden entries:', assertPublicPagesTree('dist'))"
+
+      - name: Verify Pages packing on production-like candidate
+        shell: bash
+        run: |
+          set -euo pipefail
+          tmp="$(mktemp -d "$RUNNER_TEMP/pages-candidate.XXXXXX")"
+          trap 'rm -rf "$tmp"' EXIT
+          mkdir "$tmp/unpacked"
+          # Exact Linux archive arguments of pinned upload-pages-artifact,
+          # with include-hidden-files=true; no upload or publication in PR.
+          tar --dereference --hard-dereference --directory dist -cvf "$tmp/artifact.tar" --exclude=.git --exclude=.github . > /dev/null
+          tar --extract --file "$tmp/artifact.tar" --directory "$tmp/unpacked" --no-same-owner --no-same-permissions
+          diff -qr --no-dereference dist "$tmp/unpacked"
+          PAGES_UNPACKED="$tmp/unpacked" node --input-type=module -e '
+            import assert from "node:assert/strict";
+            import { canonicalTreeStats } from "./scripts/release-candidate-lib.mjs";
+            const expected = canonicalTreeStats("dist", { publicPages: true });
+            const actual = canonicalTreeStats(process.env.PAGES_UNPACKED, { publicPages: true });
+            assert.deepEqual(actual, expected);
+            console.log("Pages candidate roundtrip PASS:", JSON.stringify({ files: actual.files, bytes: actual.bytes, digest: actual.digest }));
+          '
 
       - name: Route-specific visual parity contract
         run: npm run visual:parity:production

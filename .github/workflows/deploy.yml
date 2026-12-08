@@ -498,6 +498,27 @@ jobs:
         with:
           name: ${{ env.PAGES_ARTIFACT_NAME }}
           path: dist
+          include-hidden-files: true
+
+      - name: Verify Pages archive matches certified tree
+        shell: bash
+        env:
+          EXPECTED_REPOSITORY: ${{ github.repository }}
+          EXPECTED_RELEASE_SHA: ${{ needs.readiness.outputs.release_sha }}
+          EXPECTED_CONTROL_PLANE_SHA: ${{ needs.readiness.outputs.control_plane_sha }}
+          EXPECTED_RUN_ID: ${{ github.run_id }}
+          EXPECTED_RUN_ATTEMPT: ${{ needs.readiness.outputs.producer_attempt }}
+          EXPECTED_CANDIDATE_DIGEST: ${{ needs.readiness.outputs.candidate_digest }}
+        run: |
+          set -euo pipefail
+          test -s "$RUNNER_TEMP/artifact.tar"
+          unpacked="$(mktemp -d "$RUNNER_TEMP/pages-verify.XXXXXX")"
+          trap 'rm -rf "$unpacked"' EXIT
+          tar --extract --file "$RUNNER_TEMP/artifact.tar" --directory "$unpacked" --no-same-owner --no-same-permissions
+          diff -qr --no-dereference dist "$unpacked"
+          RELEASE_CANDIDATE_DIST="$unpacked" node release-tools/verify-release-candidate.mjs
+          sha256sum "$RUNNER_TEMP/artifact.tar"
+          echo "Pages archive: exact certified file paths and bytes verified"
 
       # actions/deploy-pages can query the run's artifact list before a newly
       # uploaded Pages artifact is visible through the Actions API. On 2026-11-22

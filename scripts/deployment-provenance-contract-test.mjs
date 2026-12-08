@@ -3,10 +3,13 @@ import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
+import { spawnSync } from 'node:child_process';
+import { fileURLToPath } from 'node:url';
 import {
   ZERO_DIGEST,
   TREE_ALGORITHM,
   canonicalTreeStats,
+  assertPublicPagesTree,
   prepareReleaseCandidate,
   verifyReleaseCandidate,
 } from './release-candidate-lib.mjs';
@@ -27,6 +30,7 @@ function fixture() {
   writeJson(path.join(root, 'data/route-profiles/home.json'), { route: '/', currentStatus: 'production-dist' });
   writeJson(path.join(root, 'data/route-profiles/about.json'), { route: '/about/', currentStatus: 'production-dist' });
   writeJson(path.join(root, 'package-lock.json'), { name: 'fixture', lockfileVersion: 3 });
+  write(path.join(dist, '.nojekyll'), '');
   write(path.join(dist, 'index.html'), '<!doctype html><title>Home</title>');
   write(path.join(dist, 'about/index.html'), '<!doctype html><title>About</title>');
   write(path.join(dist, 'sitemap.xml'), '<urlset><url><loc>https://example.test/</loc></url><url><loc>https://example.test/about/</loc></url></urlset>');
@@ -109,6 +113,79 @@ try {
     expectedRunAttempt: identity.runAttempt,
   });
   assert.equal(exact.manifest.artifact.digest, manifest.artifact.digest);
+
+
+  // Prove the final Pages tar, not just the first transport or YAML spelling.
+  // These are the Linux GNU tar arguments of pinned upload-pages-artifact v5.
+  if (process.platform === 'linux') {
+    const pages = fixture();
+    try {
+      const sealed = prepareReleaseCandidate({ ...pages, ...identity });
+      const repoRoot = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
+      const workflow = fs.readFileSync(path.join(repoRoot, '.github/workflows/deploy.yml'), 'utf8');
+      const block = workflow.split('\n      - name: Verify Pages archive matches certified tree\n')[1]?.split('\n      - name: ')[0];
+      assert.ok(block, 'missing Pages archive gate');
+      const shell = block.split('\n        run: |\n')[1]?.split('\n      #')[0].trimEnd().split('\n').map(l => l.replace(/^          /, '')).join('\n');
+      assert.ok(shell, 'missing executable Pages archive gate');
+      const runnerTemp = path.join(pages.root, 'runner-temp');
+      const tar = path.join(runnerTemp, 'artifact.tar');
+      fs.mkdirSync(runnerTemp);
+      fs.mkdirSync(path.join(pages.root, 'release-tools'));
+      for (const file of ['release-candidate-lib.mjs', 'verify-release-candidate.mjs']) {
+        fs.copyFileSync(path.join(repoRoot, 'scripts', file), path.join(pages.root, 'release-tools', file));
+      }
+      const pack = (hidden) => {
+        const args = ['--dereference', '--hard-dereference', '--directory', pages.dist, '-cvf', tar,
+          '--exclude=.git', '--exclude=.github', ...(hidden ? [] : ['--exclude=.[^/]*']), '.'];
+        const result = spawnSync('tar', args, { encoding: 'utf8' });
+        assert.equal(result.status, 0, result.stderr);
+      };
+      const check = (label, pass, overrides = {}) => {
+        const result = spawnSync('bash', ['-c', shell + '\nprintf "PUBLISHER_CALLED\\n"'], {
+          cwd: pages.root, encoding: 'utf8', timeout: 15000,
+          env: { ...process.env, RUNNER_TEMP: runnerTemp,
+            EXPECTED_REPOSITORY: identity.repository, EXPECTED_RELEASE_SHA: identity.releaseSha,
+            EXPECTED_CONTROL_PLANE_SHA: identity.controlPlaneSha, EXPECTED_RUN_ID: String(identity.runId),
+            EXPECTED_RUN_ATTEMPT: String(identity.runAttempt), EXPECTED_CANDIDATE_DIGEST: sealed.stats.digest, ...overrides },
+        });
+        assert.equal(result.error, undefined, label);
+        assert.equal(result.status === 0, pass, label + ': ' + result.stdout + result.stderr);
+        assert.equal((result.stdout.match(/PUBLISHER_CALLED/g) || []).length, Number(pass), label + ': publisher sentinel');
+        return result.stdout + result.stderr;
+      };
+      pack(false);
+      assert.match(check('old action silently loses hidden file', false), /\.nojekyll/);
+      pack(true);
+      assert.match(check('correct action preserves sealed tree', true), /Pages archive: exact certified file paths and bytes verified/);
+      check('wrong expected canonical digest', false, { EXPECTED_CANDIDATE_DIGEST: 'sha256:' + 'f'.repeat(64) });
+      write(path.join(pages.dist, 'about/index.html'), 'changed after packing');
+      check('different file bytes', false);
+      fs.rmSync(tar);
+      check('missing tar', false);
+      console.log('Final Pages archive: PASS (5 native GNU tar/gate controls, no publication)');
+    } finally {
+      fs.rmSync(pages.root, { recursive: true, force: true });
+    }
+  }
+
+  const hidden = fixture();
+  try {
+    assert.deepEqual(assertPublicPagesTree(hidden.dist), ['.nojekyll']);
+    for (const relative of ['.env', '.vite/manifest.json', 'nested/.git/config', 'nested/.github/workflow.yml']) {
+      const target = path.join(hidden.dist, relative);
+      write(target, 'fixture-only');
+      assert.throws(() => prepareReleaseCandidate({ ...hidden, ...identity }), /unapproved hidden Pages entry/);
+      fs.rmSync(path.join(hidden.dist, relative.split('/')[0]), { recursive: true, force: true });
+    }
+    fs.mkdirSync(path.join(hidden.dist, '.empty'));
+    assert.throws(() => assertPublicPagesTree(hidden.dist), /unapproved hidden Pages entry/);
+    fs.rmdirSync(path.join(hidden.dist, '.empty'));
+    fs.rmSync(path.join(hidden.dist, '.nojekyll'));
+    assert.throws(() => assertPublicPagesTree(hidden.dist), /requires \.nojekyll/);
+    console.log('Public Pages hidden inventory: PASS (6 negative controls)');
+  } finally {
+    fs.rmSync(hidden.root, { recursive: true, force: true });
+  }
 
   // The consumer verifies producer identity even when a later deployment
   // attempt uses the same immutable bytes; it must never rewrite the tree.

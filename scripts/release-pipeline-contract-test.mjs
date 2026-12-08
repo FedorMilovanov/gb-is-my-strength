@@ -188,6 +188,19 @@ export function validate({ workflow, candidateWorkflow, genealogyScope, diagnost
   const pagesUpload = step(j.deploy, 'Upload exact candidate as Pages artifact');
   has('Pages upload attempt-specific', pagesUpload, 'name: ${{ env.PAGES_ARTIFACT_NAME }}');
   has('Pages upload exact dist', pagesUpload, 'path: dist');
+  has('Pages packaging retains certified hidden files', pagesUpload, 'include-hidden-files: true');
+  const pagesArchive = step(j.deploy, 'Verify Pages archive matches certified tree');
+  has('Pages archive extracts actual action tar', pagesArchive, 'tar --extract --file "$RUNNER_TEMP/artifact.tar"');
+  has('Pages archive compares raw paths and bytes', pagesArchive, 'diff -qr --no-dereference dist "$unpacked"');
+  has('Pages archive independently verifies digest', pagesArchive, 'RELEASE_CANDIDATE_DIST="$unpacked" node release-tools/verify-release-candidate.mjs');
+  has('Pages archive exact producer digest', pagesArchive, 'EXPECTED_CANDIDATE_DIGEST: ${{ needs.readiness.outputs.candidate_digest }}');
+  has('Pages archive exact producer attempt', pagesArchive, 'EXPECTED_RUN_ATTEMPT: ${{ needs.readiness.outputs.producer_attempt }}');
+  if (!before(j.deploy, 'Upload exact candidate as Pages artifact', 'Verify Pages archive matches certified tree') ||
+      !before(j.deploy, 'Verify Pages archive matches certified tree', 'Revalidate authorized main immediately before Pages') ||
+      /\n\s+(?:if:|continue-on-error:)/.test(pagesArchive)) p.push('Pages archive proof missing, waivable or out of order');
+  has('candidate checks public hidden inventory', candidateWorkflow, "assertPublicPagesTree('dist')");
+  has('candidate compares complete packed tree', step(buildJob, 'Verify Pages packing on production-like candidate'), 'assert.deepEqual(actual, expected);');
+  has('release checks public hidden inventory before sealing', library, "console.log('Public hidden entries:', assertPublicPagesTree(dist));");
   const authorization = step(j.deploy, 'Revalidate authorized main immediately before Pages');
   has('publication checks live main', authorization, 'git ls-remote --exit-code --refs');
   has('publication binds exact ref response', authorization, 'refs/heads/main');
@@ -618,6 +631,12 @@ if (process.platform !== 'win32') {
 }
 
 const mutations = [
+  ['Pages second upload drops hidden files', { ...sources, workflow: mutateStep(sources.workflow, 'Upload exact candidate as Pages artifact', 'include-hidden-files: true', 'include-hidden-files: false') }],
+  ['Pages archive byte comparison bypassed', { ...sources, workflow: mutateStep(sources.workflow, 'Verify Pages archive matches certified tree', 'diff -qr --no-dereference dist "$unpacked"', 'true') }],
+  ['Pages archive verifies wrong directory', { ...sources, workflow: mutateStep(sources.workflow, 'Verify Pages archive matches certified tree', 'RELEASE_CANDIDATE_DIST="$unpacked"', 'RELEASE_CANDIDATE_DIST=dist') }],
+  ['Pages archive proof waived', { ...sources, workflow: mutateStep(sources.workflow, 'Verify Pages archive matches certified tree', 'shell: bash', 'continue-on-error: true\n        shell: bash') }],
+  ['candidate hidden inventory skipped', { ...sources, candidateWorkflow: sources.candidateWorkflow.replace("assertPublicPagesTree('dist')", "true") }],
+  ['candidate roundtrip bypassed', { ...sources, candidateWorkflow: sources.candidateWorkflow.replace('assert.deepEqual(actual, expected);', 'void actual;') }],
   ...[
     ['TTS duplicate build', 'npm run strangler:build:production-like', 'npm run strangler:build:production-like\n          npm run strangler:build:production-like'],
     ['TTS lost ORT contract', 'node scripts/tts-ort-worker-path-contract.js 2>&1 | tee', 'echo omitted | tee'],
