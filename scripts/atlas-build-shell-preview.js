@@ -1104,5 +1104,7 @@ const html = `<!DOCTYPE html>
 </html>`;
 
 fs.mkdirSync(path.dirname(OUT), { recursive: true });
-fs.writeFileSync(OUT, html);
+// Гигиена генерируемого файла: шаблонные литералы содержат отступные строки-«воздухи»
+// с пробелами, которые ловит `git diff --check` (Source Authority, запрет trailing whitespace).
+fs.writeFileSync(OUT, html.replace(/[ \t]+$/gm, ''));
 console.log(`[atlas-shell-preview] → ${path.relative(ROOT, OUT)} (${Math.round(html.length / 1024)} KB; шкала ${Math.round(W)}×${H}px; hero-обложек найдено: ${inventory.maps.filter((m) => fs.existsSync(path.join(ROOT, 'images', `atlas-${m.slug}-scene-600w.webp`))).length}/${inventory.maps.length})`);
