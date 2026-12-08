@@ -1,4 +1,5 @@
 import assert from 'node:assert/strict';
+import {authorityFixture,FENCE_MARKER} from './lib/reader-library-authority-fixture.mjs';
 import fs from 'node:fs';
 import path from 'node:path';
 import {fileURLToPath,pathToFileURL} from 'node:url';
@@ -51,11 +52,16 @@ const sharedStorage=fs.readFileSync(path.join(root,'js/reader-library-storage.js
 const ownerSource=sharedStorage.slice(sharedStorage.indexOf('  function libraryFailure('),sharedStorage.indexOf('  window.GBLibraryStorage ='));
 assert.ok(ownerSource.includes('function libraryStoreSpec('));
 const keys={quotes:'gb-highlights-v1',notes:'gb-reader-notes-v1',favorites:'gb-favorites',tags:'gb-library-tags-v1',reading:'gb-library-reading-v1',revisit:'gb-library-revisit-v1'};
+const fixtureSetTimeout=(callback,delay)=>delay===0?globalThis.setTimeout(callback,0):1;
+const fixtureClearTimeout=handle=>{if(handle!==1)globalThis.clearTimeout(handle)};
+// The transaction adapter is a deterministic test-only double. A real
+// browser contract separately executes the actual IndexedDB implementation.
 const fixture=(seed={},options={})=>{
  const raw=new Map(Object.entries(seed).map(([name,value])=>[keys[name],typeof value==='string'?value:JSON.stringify(value)]));
  const writes=[];
- let queue=Promise.resolve();
- const storage={getItem:k=>raw.has(k)?raw.get(k):null,setItem:(k,v)=>{
+ let queue=Promise.resolve(),marker=options.marker??null,storageListener;
+ const storage={getItem:k=>k===FENCE_MARKER?marker:raw.has(k)?raw.get(k):null,setItem:(k,v)=>{
+  if(k===FENCE_MARKER){marker=String(v);return;}
   if(k===options.failKey) {
    if(options.onFailure)options.onFailure(raw);
    throw Error('QuotaExceededError');
@@ -67,10 +73,14 @@ const fixture=(seed={},options={})=>{
   assert.equal(name,'gb-library:'+keys.notes);
   const run=queue.then(()=>fn({name}));queue=run.catch(()=>{});return run;
  }}};
- const owner=new Function('NOTES_KEY','QUOTES_KEY','LIMIT_NOTES','LIMIT_QUOTES','localStorage','navigator','window','CustomEvent','AbortController','setTimeout','clearTimeout','gbHighlightKey',ownerSource+'return {mutateLibrary,snapshotRaw,restoreRaw};')(keys.notes,keys.quotes,500,200,storage,nav,{dispatchEvent:()=>{},addEventListener:()=>{}},class{},AbortController,()=>1,()=>{},x=>x?.text);
+ const authority=options.authority||authorityFixture();
+ const owner=new Function('NOTES_KEY','QUOTES_KEY','LIMIT_NOTES','LIMIT_QUOTES','localStorage','navigator','window','CustomEvent','AbortController','setTimeout','clearTimeout','gbHighlightKey',ownerSource+'return {mutateLibrary,snapshotRaw,restoreRaw};')(keys.notes,keys.quotes,500,200,storage,nav,{crypto:globalThis.crypto,indexedDB:options.noAuthority?undefined:authority.indexedDB,dispatchEvent:()=>{},addEventListener:(_,fn)=>{storageListener=fn}},class{},AbortController,fixtureSetTimeout,fixtureClearTimeout,x=>x?.text);
  const install=()=>{globalThis.window={GBHighlights:owner}};
  const snapshot=()=>Object.fromEntries(Object.values(keys).map(k=>[k,storage.getItem(k)]));
- return {owner,install,raw,writes,snapshot};
+ return {owner,install,raw,writes,snapshot,authority,get marker(){return marker},
+  receiveMarker:value=>{marker=value;storageListener({storageArea:storage,key:FENCE_MARKER,newValue:value});},
+  clear:()=>{raw.clear();marker=null;storageListener({storageArea:storage,key:null,newValue:null});}
+ };
 };
 const envelope={version:1,custom:'preserve',items:[{path:'/a/',title:'old'}]};
 const f=fixture({quotes:'[ {"id":"A","text":"a"} ]',notes:[numeric],favorites:envelope,tags:{'note:42':['old']}});
@@ -402,4 +412,93 @@ console.log('W38: 14/14 capacity and ownership cases PASS');
  await replayNavigation(deps);assert.equal(raw,null);assert.deepEqual(invalid.writes,[]);
  delete globalThis.sessionStorage;
  console.log('W403 navigation queue: 4/4 acknowledgement, refusal, mixed conflict and malformed cases PASS');
+}
+
+// W58: shared durable receipts, independent renderer projections and epochs.
+{
+ const old={state:'reading',title:'Cold',anchor:'first',ratio:.1,updatedAt:1};
+ const peer={...old,title:'Other tab',anchor:'second',ratio:.25,updatedAt:2};
+ const key=keys.reading, route='/articles/cold-progress';
+ const a=fixture({reading:{[route]:old},notes:[{id:'large',text:'unrelated note'}]}),
+       b=fixture({reading:{[route]:old}},{authority:a.authority});
+ const accepted=await a.owner.mutateLibrary([key],()=>({changes:{[key]:{[route]:peer}}}));
+ assert.equal(accepted.ok,true);
+ assert.equal(a.authority.get('data:'+keys.notes),undefined,'progress must not duplicate unrelated notes');
+ let prepared=false;
+ const refused=await b.owner.mutateLibrary([key],()=>{prepared=true;return{changes:{[key]:{[route]:old}}};});
+ assert.equal(refused.ok,false);assert.equal(refused.reason,'storage-changed');
+ assert.equal(prepared,false);assert.deepEqual(b.writes,[]);
+ assert.deepEqual(JSON.parse(a.raw.get(key))[route],peer);
+ b.raw.set(key,a.raw.get(key));b.receiveMarker(a.marker);
+ const fresh=await b.owner.mutateLibrary([key],stores=>({changes:{[key]:{...stores[key],[route]:{...peer,anchor:'third'}}}}));
+ assert.equal(fresh.ok,true);assert.equal(JSON.parse(b.raw.get(key))[route].anchor,'third');
+
+ // A durable journal interrupted before projection is replayed only against
+ // the exact prior revision and known bytes, never unknown external data.
+ const before=JSON.stringify({[route]:old}),after=JSON.stringify({[route]:peer});
+ const rev='1'.repeat(32),next='2'.repeat(32);
+ const interrupted=(value=before,marker=rev)=>{
+  const f=fixture(value===null?{}:{reading:value},{marker});
+  f.authority.set('data:'+key,before);
+  f.authority.set('meta',{schema:2,revision:rev,pending:{next,before:{[key]:before},
+    canonicalBefore:{[key]:before},changes:{[key]:after}}});
+  return f;
+ };
+ const f=interrupted();
+ const resumed=await f.owner.mutateLibrary([key],stores=>({changes:{},result:{reading:stores[key]}}));
+ assert.equal(resumed.ok,true);assert.deepEqual(resumed.reading[route],peer);
+ assert.equal(f.authority.get('data:'+key),after);assert.equal(f.authority.get('meta').revision,next);
+ assert.ok(!f.authority.get('meta').pending);assert.equal(f.raw.get(key),after);
+ const unknown=interrupted(JSON.stringify({[route]:{...peer,title:'External'}}));
+ const unknownBefore=unknown.snapshot();
+ assert.equal((await unknown.owner.mutateLibrary([key],()=>{throw Error('must not prepare')})).ok,false);
+ assert.deepEqual(unknown.snapshot(),unknownBefore);assert.deepEqual(unknown.writes,[]);
+ const archive=await unknown.owner.snapshotRaw();assert.equal(archive.ok,true);
+ assert.deepEqual(archive.raw,unknownBefore);assert.equal(archive.authorityRaw[key],before);assert.equal(archive.pendingRaw[key],after);
+ unknown.install();
+ const multi=await serializeRecovery();
+ assert.equal(multi.version,2);assert.deepEqual(Object.keys(multi.variants),['projection','authority','pending']);
+ assert.throws(()=>validateRecovery(multi),/Выберите одну/);
+ assert.deepEqual(validateRecovery(multi,'projection'),unknownBefore);
+ assert.equal(validateRecovery(multi,'authority')[key],before);
+ assert.equal(validateRecovery(multi,'pending')[key],after);
+ assert.throws(()=>validateRecovery({...multi,variants:{...multi.variants,other:unknownBefore}},'projection'),/Некорректная/);
+ assert.throws(()=>validateRecovery({...multi,variants:{...multi.variants,pending:{}}},'projection'),/Некорректная/);
+ const cleared=interrupted(null,null);
+ assert.equal((await cleared.owner.mutateLibrary([key],()=>{throw Error('must not prepare')})).ok,false);
+ assert.deepEqual(cleared.writes,[]);
+ // Actual clear witness tied to the latest marker permits fresh data without
+ // resurrecting the prior journal. An older clear cannot reset a later epoch.
+ const clear=interrupted();clear.clear();
+ const afterClear=await clear.owner.mutateLibrary([keys.notes],()=>({changes:{[keys.notes]:[{id:'fresh',text:'new'}]}}));
+ assert.equal(afterClear.ok,true);assert.equal(clear.raw.has(key),false);
+ assert.equal(clear.authority.get('data:'+key),null);
+ assert.deepEqual(JSON.parse(clear.raw.get(keys.notes)),[{id:'fresh',text:'new'}]);
+ const staleClear=interrupted();staleClear.clear();
+ staleClear.authority.set('meta',{schema:2,revision:next});
+ staleClear.authority.set('data:'+key,after);
+ assert.equal((await staleClear.owner.mutateLibrary([key],()=>{throw Error('must not prepare')})).ok,false);
+ assert.equal(staleClear.authority.get('data:'+key),after);
+ // Explicit recovery can fill missing projection only with matching known
+ // bytes, not silently choose conflicting historical content.
+ const recover=fixture({}, {authority:a.authority});
+ const target={...recover.snapshot(),[key]:after};
+ assert.equal((await recover.owner.restoreRaw(target)).ok,false,'old archive must not replace later successor');
+ const latest={...recover.snapshot(),[key]:a.authority.get('data:'+key)};
+ assert.equal((await recover.owner.restoreRaw(latest)).ok,true);
+ assert.equal(recover.raw.get(key),latest[key]);
+
+ const failBefore=fixture({reading:before});failBefore.authority.failAt(2);
+ assert.equal((await failBefore.owner.mutateLibrary([key],()=>({changes:{[key]:{[route]:peer}}}))).ok,false);
+ assert.deepEqual(failBefore.writes,[]);
+ const failAfter=fixture({reading:before});failAfter.authority.failAt(3);
+ const partial=await failAfter.owner.mutateLibrary([key],()=>({changes:{[key]:{[route]:peer}}}));
+ assert.equal(partial.reason,'partial-write');assert.equal(failAfter.raw.get(key),after);
+ assert.ok(failAfter.authority.get('meta').pending);
+ const resumedFinal=await failAfter.owner.mutateLibrary([key],()=>({changes:{}}));
+ assert.equal(resumedFinal.ok,true);assert.ok(!failAfter.authority.get('meta').pending);
+ const blocked=fixture({reading:before},{noAuthority:true});
+ assert.equal((await blocked.owner.mutateLibrary([key],()=>({changes:{[key]:{[route]:peer}}}))).ok,false);
+ assert.deepEqual(blocked.writes,[]);assert.equal((await blocked.owner.snapshotRaw()).ok,true);
+ console.log('W58 keyed authority: stale/fresh, scoped reads, interrupted intent, conflict/clear epochs, exact recovery, pre/post commit abort, unavailable authority PASS');
 }
