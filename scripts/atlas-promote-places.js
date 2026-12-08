@@ -84,16 +84,122 @@ function stableJson(value) {
   return JSON.stringify(value);
 }
 
+function hasOwn(obj, key) {
+  return !!(obj && typeof obj === 'object' && Object.prototype.hasOwnProperty.call(obj, key));
+}
+
 function resolveFinalId(id, mergeInto, idRenames) {
   let cur = id;
   const visited = new Set([cur]);
-  while (mergeInto[cur] || idRenames[cur]) {
-    const next = mergeInto[cur] || idRenames[cur];
+  while (hasOwn(mergeInto, cur) || hasOwn(idRenames, cur)) {
+    const next = hasOwn(mergeInto, cur) ? mergeInto[cur] : idRenames[cur];
     if (visited.has(next)) break;
     visited.add(next);
     cur = next;
   }
   return cur;
+}
+
+function lookupReviewEntry(obj, preId, finalId, sectionName) {
+  if (!obj || typeof obj !== 'object') return { matched: false, value: undefined };
+  const hasPre = typeof preId === 'string' && !preId.startsWith('$') && hasOwn(obj, preId);
+  const hasFinal = typeof finalId === 'string' && finalId !== preId && !finalId.startsWith('$') && hasOwn(obj, finalId);
+  if (hasPre && hasFinal) {
+    throw new Error(`${sectionName}: конфликтующие ключи для "${preId}" и "${finalId}"`);
+  }
+  if (hasFinal) return { matched: true, key: finalId, value: obj[finalId] };
+  if (hasPre) return { matched: true, key: preId, value: obj[preId] };
+  return { matched: false, value: undefined };
+}
+
+function validateReviewStatusKeys(places, review) {
+  const renames = (review && review.idRenames) || {};
+  const validIds = new Set();
+  const pairs = [];
+  for (const p of places) {
+    if (!p || typeof p.id !== 'string') continue;
+    const preId = p.id;
+    const finalId = resolveFinalId(preId, {}, renames);
+    validIds.add(preId);
+    validIds.add(finalId);
+    if (finalId !== preId) pairs.push([preId, finalId]);
+  }
+  const errors = [];
+  const checkObjectKeys = (sectionName, obj) => {
+    if (!obj || typeof obj !== 'object') return;
+    for (const k of Object.keys(obj).sort()) {
+      if (k.startsWith('$')) continue;
+      if (!validIds.has(k)) errors.push(`${sectionName}: неизвестный id "${k}"`);
+    }
+    for (const [preId, finalId] of pairs) {
+      if (hasOwn(obj, preId) && hasOwn(obj, finalId)) {
+        errors.push(`${sectionName}: дублирующие ключи "${preId}" и "${finalId}"`);
+      }
+    }
+  };
+  const cc = (review && review.curatedConfirm) || {};
+  checkObjectKeys('confirmedMerges', review && review.confirmedMerges);
+  checkObjectKeys('curatedConfirm.exceptions', cc.exceptions);
+  checkObjectKeys('dossierConfirmed', review && review.dossierConfirmed);
+  if (Array.isArray(cc.noMatchConfirmedTypes)) {
+    const seen = new Set();
+    for (const k of cc.noMatchConfirmedTypes) {
+      if (typeof k !== 'string' || !validIds.has(k)) {
+        errors.push(`curatedConfirm.noMatchConfirmedTypes: неизвестный id ${JSON.stringify(k)}`);
+      }
+      seen.add(k);
+    }
+    for (const [preId, finalId] of pairs) {
+      if (seen.has(preId) && seen.has(finalId)) {
+        errors.push(`curatedConfirm.noMatchConfirmedTypes: дублирующие ключи "${preId}" и "${finalId}"`);
+      }
+    }
+  }
+  return errors;
+}
+
+function applyReviewStatus(p, review, mapping) {
+  const renames = (review && review.idRenames) || {};
+  const preId = p.id;
+  const finalId = resolveFinalId(preId, {}, renames);
+  const confirmedMap = (review && review.confirmedMerges) || {};
+  const cc = (review && review.curatedConfirm) || {};
+  const dossierMap = (review && review.dossierConfirmed) || {};
+
+  const singleMap = Array.isArray(p.maps) && p.maps.length === 1;
+  // autoMatched и mapping.overrides индексированы по pre-rename draft ID, а решения
+  // review-decisions (в т. ч. curatedConfirm.exceptions) могут ссылаться на pre-rename
+  // или финальный post-idRenames ID (напр. salem-moriah, mount-sinai).
+  const autoMatched = !!(p.sameAs && p.sameAs.openbible === preId);
+  const isCurated = !!(mapping && mapping.overrides && hasOwn(mapping.overrides, preId));
+  const confirmedHit = lookupReviewEntry(confirmedMap, preId, finalId, 'confirmedMerges');
+  const exceptionHit = lookupReviewEntry(cc.exceptions, preId, finalId, 'curatedConfirm.exceptions');
+  const isException = exceptionHit.matched;
+
+  const noMatchList = Array.isArray(cc.noMatchConfirmedTypes) ? cc.noMatchConfirmedTypes : [];
+  const hasNoMatchPre = noMatchList.includes(preId);
+  const hasNoMatchFinal = finalId !== preId && noMatchList.includes(finalId);
+  if (hasNoMatchPre && hasNoMatchFinal) {
+    throw new Error(`curatedConfirm.noMatchConfirmedTypes: конфликтующие ключи для "${preId}" и "${finalId}"`);
+  }
+  const isNoMatchConfirmed = hasNoMatchPre || hasNoMatchFinal;
+  const dossierHit = lookupReviewEntry(dossierMap, preId, finalId, 'dossierConfirmed');
+
+  if (confirmedHit.matched || (singleMap && autoMatched && !isException)) p.needsReview = false;
+  if (isCurated && singleMap && p.geo && !isException) p.needsReview = false;
+  if (isException) p.notes = [p.notes, `review-hold: ${exceptionHit.value}`].filter(Boolean).join(' | ');
+  if (isNoMatchConfirmed) {
+    p.needsReview = false;
+    p.notes = [p.notes, cc.noMatchConfirmedNote].filter(Boolean).join(' | ');
+  }
+  if (dossierHit.matched && typeof dossierHit.value === 'string') {
+    p.needsReview = false;
+    p.notes = [p.notes, `review: досье — ${dossierHit.value}`].filter(Boolean).join(' | ');
+  }
+  if (confirmedHit.matched) {
+    p.notes = [p.notes, `review: ${confirmedHit.value}`].filter(Boolean).join(' | ');
+  }
+  return { preId, finalId, isCurated, isException, isNoMatchConfirmed, confirmed: confirmedHit.matched };
 }
 
 function collectRouteOccurrences(kartyDir) {
@@ -141,6 +247,7 @@ function assertNoDestructiveLoss(places, seen, review) {
     mapsLost: [],
     placementsChanged: [],
     identificationsChanged: [],
+    needsReviewChanged: [],
     notesChanged: [],
   };
 
@@ -281,6 +388,10 @@ function assertNoDestructiveLoss(places, seen, review) {
       const nextIdents = Array.isArray(next.identifications) ? next.identifications : [];
       if (curIdents.length > 0 && stableJson(nextIdents) !== stableJson(curIdents)) {
         buckets.identificationsChanged.push(curId);
+      }
+
+      if (typeof cur.needsReview === 'boolean' && next.needsReview !== cur.needsReview) {
+        buckets.needsReviewChanged.push(`${curId}: ${cur.needsReview} -> ${next.needsReview}`);
       }
 
       if (cur.notes && next.notes !== cur.notes) {
@@ -970,37 +1081,15 @@ function main(argv = process.argv.slice(2)) {
   }
 
   // 3. Типизация, parent, needsReview, чистка служебных полей.
-  const confirmed = new Set(Object.keys(review.confirmedMerges || {}));
+  const reviewKeyErrors = validateReviewStatusKeys(places, review);
+  if (reviewKeyErrors.length) {
+    for (const msg of reviewKeyErrors) console.error(`❌ review-decisions: ${msg}`);
+    process.exit(1);
+  }
   for (const p of places) {
     p.type = deriveType(p, ancBySlug, review.typeOverrides || {});
     if ((review.parentOverrides || {})[p.id]) p.parentId = review.parentOverrides[p.id];
-
-    const singleMap = p.maps.length === 1;
-    const autoMatched = p.sameAs && p.sameAs.openbible === p.id;
-    if (confirmed.has(p.id) || (singleMap && autoMatched)) p.needsReview = false;
-
-    // curatedConfirm: выверенные по стихам curated-мэппинги (KA-2b) с одной картой
-    // и заполненным geo — reviewed, кроме содержательных исключений.
-    const cc = review.curatedConfirm || {};
-    const isCurated = !!(mapping.overrides && mapping.overrides[p.id]);
-    const isException = !!(cc.exceptions && cc.exceptions[p.id]);
-    if (isCurated && singleMap && p.geo && !isException) p.needsReview = false;
-    if (isException) p.notes = [p.notes, `review-hold: ${cc.exceptions[p.id]}`].filter(Boolean).join(' | ');
-    if ((cc.noMatchConfirmedTypes || []).includes(p.id)) {
-      p.needsReview = false;
-      p.notes = [p.notes, cc.noMatchConfirmedNote].filter(Boolean).join(' | ');
-    }
-    // dossierConfirmed: needsReview снят готовым GEO-DOSSIER Research, когда решение
-    // досье НЕ меняет данные записи (та же точка/статус). Содержательные развилки,
-    // где owner может изменить данные, остаются в curatedConfirm.exceptions.
-    const dossier = (review.dossierConfirmed || {})[p.id];
-    if (typeof dossier === 'string') {
-      p.needsReview = false;
-      p.notes = [p.notes, `review: досье — ${dossier}`].filter(Boolean).join(' | ');
-    }
-    if (confirmed.has(p.id)) {
-      p.notes = [p.notes, `review: ${review.confirmedMerges[p.id]}`].filter(Boolean).join(' | ');
-    }
+    applyReviewStatus(p, review, mapping);
     delete p._extract;
   }
 
@@ -1068,6 +1157,10 @@ if (require.main === module) {
     LEGACY_STAGE_PREFIX,
     LEGACY_BACKUP_PREFIX,
     stableJson,
+    resolveFinalId,
+    lookupReviewEntry,
+    validateReviewStatusKeys,
+    applyReviewStatus,
     buildIndex,
     computeRawDirDigest,
     computeCatalogDigest,
