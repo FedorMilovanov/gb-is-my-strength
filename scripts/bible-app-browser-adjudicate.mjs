@@ -123,6 +123,30 @@ const requiredRows = requiredViewports.flatMap((vp) => requiredRoutes.flatMap((r
 }));
 const requiredKeys = new Set(requiredRows.map(rowKey));
 
+const diagnosticContracts = new Set(['runtime:pageerror', 'runtime:console-error', 'assets:same-origin']);
+const diagnosticType = (contract) => {
+  const name = contract.startsWith('unmapped:') ? contract.slice('unmapped:'.length) : contract;
+  return diagnosticContracts.has(name) ? name : null;
+};
+
+function validateDiagnosticLedger(row, reject) {
+  const type = diagnosticType(row.contract);
+  if (!type) {
+    if (Object.hasOwn(row, 'events')) reject('event ledger on non-diagnostic row');
+    return;
+  }
+  if (!Array.isArray(row.events) || !Array.isArray(row.diagnostics) ||
+      row.events.some((event) => !event || event.contract !== type ||
+        typeof event.message !== 'string' || typeof event.sourceUrl !== 'string' ||
+        ['documentUrl', 'startedPhase', 'observedPhase'].some((key) =>
+          typeof event[key] !== 'string' || !event[key]))) reject('malformed diagnostic event ledger');
+  // The classification input is a lossless projection of the retained events.
+  // Never allow an environment-only verdict on a different diagnostic subset.
+  if (!isDeepStrictEqual(row.diagnostics, row.events.map((event) => event.message)) ||
+      row.detail !== row.diagnostics.join(' | ') ||
+      row.ok !== (row.events.length === 0)) reject('diagnostic event ledger mismatch');
+}
+
 function validateRawReport(report, browser, expectedIdentity, observedExit) {
   const reject = (reason) => { throw new Error(`Invalid Bible App ${browser} report: ${reason}`); };
   if (report?.schemaVersion !== 3 || report.engine !== browser) reject('schema or engine mismatch');
@@ -136,6 +160,7 @@ function validateRawReport(report, browser, expectedIdentity, observedExit) {
     if (!row || row.engine !== browser || !requiredViewports.some((vp) => vp.id === row.viewport) ||
         typeof row.route !== 'string' || typeof row.contract !== 'string' || !row.contract ||
         typeof row.ok !== 'boolean' || typeof row.detail !== 'string') reject('malformed result row');
+    validateDiagnosticLedger(row, reject);
     const key = rowKey(row);
     if (seen.has(key)) reject(`duplicate result ${key}`);
     if (row.ok && !requiredKeys.has(key)) reject(`unexpected successful result ${key}`);
@@ -152,7 +177,8 @@ function verifyReportValidation() {
   const fixtureIdentity = { checkoutSha: 'a'.repeat(40), runId: '123', runAttempt: '2', engine: 'chromium' };
   const fixture = () => ({ schemaVersion: 3, identity: { ...fixtureIdentity }, completed: true, producerExit: 0, engine: 'chromium', routes: requiredRoutes, viewports: requiredViewports,
     contracts: requiredRows.length, passed: requiredRows.length, failed: 0, failures: [],
-    results: requiredRows.map((row) => ({ ...row, engine: 'chromium', ok: true, detail: '' })) });
+    results: requiredRows.map((row) => ({ ...row, engine: 'chromium', ok: true, detail: '',
+      ...(diagnosticType(row.contract) ? { diagnostics: [], events: [] } : {}) })) });
   const recount = (report) => {
     report.contracts = report.results.length;
     report.failures = report.results.filter((row) => !row.ok);
@@ -193,7 +219,39 @@ function verifyReportValidation() {
     try { validateRawReport(report, 'chromium', fixtureIdentity, 0); } catch { rejected = true; }
     if (!rejected) throw new Error(`Bible App report validation fixture ${index + 1} accepted invalid evidence`);
   }
-  console.log(`Bible App report validation: ${mutations.length + 2}/${mutations.length + 2} controls PASS (${requiredKeys.size} required results)`);
+  const diagnosticFixture = () => {
+    const report = fixture();
+    const row = report.results.find((item) => item.contract === 'runtime:console-error');
+    const messages = ['Viewport argument key "interactive-widget" not recognized and ignored.', 'TypeError: application failure'];
+    row.ok = false;
+    row.events = messages.map((message) => ({ contract: row.contract, message,
+      documentUrl: 'http://127.0.0.1:1234/', sourceUrl: '', startedPhase: 'interact:/', observedPhase: 'interact:/' }));
+    row.diagnostics = [...messages];
+    row.detail = messages.join(' | ');
+    recount(report);
+    return { report, row };
+  };
+  validateRawReport(diagnosticFixture().report, 'chromium', fixtureIdentity, 42);
+  const eventMutations = [
+    (r, row) => { row.diagnostics.pop(); row.detail = row.diagnostics.join(' | '); },
+    (r, row) => { row.events[1].message = 'different retained error'; },
+    (r, row) => { delete row.events; },
+    (r, row) => { delete row.events[0].observedPhase; },
+    (r, row) => { row.events[0].contract = 'runtime:pageerror'; },
+    (r, row) => { row.ok = true; },
+    (r, row) => { delete row.diagnostics; },
+    (r) => { r.results[0].events = []; },
+  ];
+  for (const [index, mutate] of eventMutations.entries()) {
+    const { report, row } = diagnosticFixture();
+    mutate(report, row);
+    recount(report);
+    let rejected = false;
+    try { validateRawReport(report, 'chromium', fixtureIdentity, report.producerExit); } catch { rejected = true; }
+    if (!rejected) throw new Error('Bible App event ledger fixture ' + (index + 1) + ' accepted invalid evidence');
+  }
+  const count = mutations.length + eventMutations.length + 3;
+  console.log(`Bible App report validation: ${count}/${count} controls PASS (${requiredKeys.size} required results)`);
 }
 verifyReportValidation();
 validateRawReport(raw, engine, identity, rawStatus === undefined ? undefined : Number(rawStatus));
