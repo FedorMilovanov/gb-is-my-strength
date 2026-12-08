@@ -324,7 +324,7 @@ function sP(i,g){
   if(!/(android)/i.test(navigator.userAgent)){
     clearInterval(resumeTimer);
     resumeTimer=setInterval(function(){
-      if(!active(g))return;
+      if(!active(g)||document.hidden)return;
       speechSynthesis.pause();speechSynthesis.resume();
     },13000);
   }

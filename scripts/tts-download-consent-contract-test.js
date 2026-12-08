@@ -218,6 +218,7 @@ function legacyFixture(source, initialVoices = true, policy = null, paragraphCou
     m, advance, mounted, play: () => click('.gbx-tts-play'), close: () => click('.gbx-tts-close'), speed: () => click('.gbx-tts-speed'),
     hide: () => window.emit('pagehide', { persisted: true }), show: () => window.emit('pageshow', { persisted: true }),
     emitVoices: () => speech.emit('voiceschanged'), listeners: () => speech.count('voiceschanged'),
+    visibility: hidden => { document.hidden = hidden; document.emit('visibilitychange'); },
     highlights: () => body.querySelectorAll('.gbx-speaking').length,
   };
 }
@@ -239,6 +240,10 @@ const legacyCases = [
   ['no-voice-timeout-and-listener-cleanup', false, x => { x.play(); x.advance(3100); return x.m.speaks.length === 1 && x.listeners() === 1; }],
   ['late-old-end-after-speed', true, x => { x.play(); x.advance(100); const old = x.m.active; x.speed(); old.onend(); x.advance(300); return x.m.speaks.length === 2 && x.m.speaks[0].text === x.m.speaks[1].text; }],
   ['pagehide-stops-keepalive-and-highlight', true, x => { x.play(); x.advance(120); x.hide(); const c = x.m.cancels, pauses = x.m.pauses, resumes = x.m.resumes; x.advance(26000); return x.m.speaks.length === 1 && x.m.cancels === c && x.m.pauses === pauses && x.m.resumes === resumes && x.highlights() === 0; }],
+  ['hidden-keepalive-stays-paused', true, x => { x.play(); x.advance(150); x.visibility(true); const p=x.m.pauses,r=x.m.resumes; x.advance(40000); return x.m.pauses===p && x.m.resumes===r; }],
+  ['visible-return-resumes-and-keeps-alive', true, x => { x.play(); x.advance(150); x.visibility(true); x.advance(14000); const r=x.m.resumes; x.visibility(false); const resumed=x.m.resumes===r+1; x.advance(13000); return resumed && x.m.resumes===r+2 && x.m.speaks.length===1; }],
+  ['hidden-pagehide-remains-stopped', true, x => { x.play(); x.advance(150); x.visibility(true); x.hide(); const r=x.m.resumes,c=x.m.cancels; x.advance(40000); x.visibility(false); return x.m.resumes===r && x.m.cancels===c && x.m.speaks.length===1; }],
+  ['visible-keepalive-preserved', true, x => { x.play(); x.advance(150); const r=x.m.resumes,p=x.m.pauses; x.advance(14000); return x.m.resumes===r+1 && x.m.pauses===p+1; }],
 ];
 const legacyFailures = [];
 for (const [name, voices, check] of legacyCases) {
