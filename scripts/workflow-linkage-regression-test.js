@@ -89,7 +89,13 @@ assert.match(deploy, /permissions:\s*\n\s*actions:\s*read\s*\n\s*contents:\s*rea
 assert.ok(deploy.includes(PINS.downloadArtifact), `${RELEASE_PATH}: candidate download action identity drifted`);
 assert.match(deploy, /Download exact readiness candidate by artifact ID[\s\S]{0,260}artifact-ids:\s*\$\{\{ needs\.readiness\.outputs\.transport_artifact_id \}\}[\s\S]{0,100}merge-multiple:\s*true/, `${RELEASE_PATH}: candidate download is not bound to readiness artifact ID`);
 assert.match(deploy, /Verify downloaded candidate identity[\s\S]*EXPECTED_RUN_ID:\s*\$\{\{ github\.run_id \}\}[\s\S]*EXPECTED_CANDIDATE_DIGEST:\s*\$\{\{ needs\.readiness\.outputs\.candidate_digest \}\}/, `${RELEASE_PATH}: deploy verification is not bound to run/digest`);
-assert.doesNotMatch(step(deploy, 'Verify downloaded candidate identity'), /EXPECTED_RUN_ATTEMPT:/, `${RELEASE_PATH}: deploy rerun must not rebind readiness candidate`);
+// Promotion reuses the successful readiness producer, not the current
+// deployment attempt. A later rerun must retain this exact identity.
+assert.match(readiness, /producer_attempt:\s*\$\{\{ steps\.provenance\.outputs\.producer_attempt \}\}/, `${RELEASE_PATH}: readiness must expose producer attempt`);
+const candidateVerify = step(deploy, 'Verify downloaded candidate identity');
+assert.match(candidateVerify, /EXPECTED_RUN_ATTEMPT:\s*\$\{\{ needs\.readiness\.outputs\.producer_attempt \}\}/, `${RELEASE_PATH}: promotion must verify readiness producer attempt`);
+assert.doesNotMatch(candidateVerify, /EXPECTED_RUN_ATTEMPT:\s*\$\{\{ github\.run_attempt \}\}/, `${RELEASE_PATH}: deploy rerun must not rebind readiness candidate`);
+assert.match(step(deploy, 'Download exact readiness candidate by artifact ID'), /digest-mismatch:\s*error/, `${RELEASE_PATH}: archive digest mismatch must block promotion`);
 assert.ok(deploy.includes(PINS.uploadPages), `${RELEASE_PATH}: Pages packaging action identity drifted`);
 assert.match(deploy, /Upload exact candidate as Pages artifact[\s\S]{0,260}name:\s*\$\{\{ env\.PAGES_ARTIFACT_NAME \}\}[\s\S]{0,80}path:\s*dist/, `${RELEASE_PATH}: Pages artifact is not attempt-specific`);
 assert.ok(deploy.includes(PINS.deployPages), `${RELEASE_PATH}: Pages deployment action identity drifted`);
@@ -115,6 +121,16 @@ assert.notEqual(candidateBuild, -1, `${CANDIDATE_PATH}: production-like build is
 assert.notEqual(candidateFreeze, -1, `${CANDIDATE_PATH}: editorial metadata freeze audit is missing`);
 assert.ok(candidateFreeze > candidateBuild, `${CANDIDATE_PATH}: editorial freeze must validate the already-built candidate`);
 assert.equal((candidate.match(/npm run strangler:build:production-like/g) || []).length, 1, `${CANDIDATE_PATH}: exactly one production-like build is allowed`);
+assert.doesNotMatch(candidate.split('\njobs:')[0], /^\s*paths(?:-ignore)?:/m, 'required candidate workflow must not disappear due to path filters');
+const mergeGate = jobSection(candidate, 'candidate-merge-gate');
+assert.match(mergeGate, /name: Candidate Merge Gate/);
+assert.match(mergeGate, /if: \$\{\{ always\(\) \}\}/);
+assert.match(mergeGate, /needs: \[candidate-scope, production-like-candidate\]/);
+assert.match(mergeGate, /success:full:success\)/);
+assert.match(mergeGate, /success:documentation:skipped\)/);
+assert.match(mergeGate, /exit 1 ;;/);
+assert.doesNotMatch(candidate, /continue-on-error:\s*true/);
+
 assert.equal((candidate.match(/node scripts\/editorial-metadata-freeze-audit\.js/g) || []).length, 1, `${CANDIDATE_PATH}: exactly one editorial freeze audit is required`);
 assert.doesNotMatch(candidate, /cloudflare-release-purge|CLOUDFLARE_/, `${CANDIDATE_PATH}: PR candidate must not depend on Cloudflare`);
 assert.match(candidate, /permissions:\s*\n\s*contents:\s*read/, `${CANDIDATE_PATH}: workflow must remain read-only`);
@@ -132,6 +148,49 @@ assert.match(refutationsBrowser, /assert\.ok\(DEPLOY_WORKFLOW\.includes\(SCRIPT_
 assert.match(refutationsBrowser, /boxSizing,\s*'border-box'/, `${REFUTATIONS_BROWSER_PATH}: computed border-box assertion is missing`);
 assert.match(refutationsBrowser, /Math\.abs\(card\.cardWidth - card\.shellWidth\) <= 1/, `${REFUTATIONS_BROWSER_PATH}: card/shell width assertion is missing`);
 assert.match(refutationsBrowser, /Math\.abs\(card\.cardHeight - card\.shellHeight\) <= 1/, `${REFUTATIONS_BROWSER_PATH}: card/shell height assertion is missing`);
+
+
+// engine:contracts is the single execution owner for these two fixtures.
+// Preserve the other step assertions; do not silently waive a contract or run it twice.
+function assertSharedEngineCoverage(workflow, scripts) {
+  const commands = workflow.split('\n').map(line => line.trim().replace(/^run:\s+/, ''));
+  const count = (command) => commands.filter(line => line === command).length;
+  assert.equal(count('npm run engine:contracts'), 1, 'Shared Files Guard requires exactly one engine:contracts');
+  const engine = String(scripts['engine:contracts'] || '').split(/\s*&&\s*/);
+  for (const [alias, file] of [
+    ['series:facade:guard', 'scripts/series-reader-facade-regression-test.js'],
+    ['nagornaya:bar-asset:contract', 'scripts/nagornaya-bar-asset-contract-test.js'],
+  ]) {
+    const call = 'npm run ' + alias;
+    assert.equal(engine.filter(command => command === call).length, 1, 'engine contract missing or duplicated: ' + alias);
+    assert.equal(scripts[alias], 'node ' + file, 'engine contract target changed: ' + alias);
+    assert.equal(count(call) + count('node ' + file), 0, 'redundant direct fixture execution: ' + file);
+  }
+  for (const command of [
+    'node --check scripts/nagornaya-bar-asset-contract-test.js',
+    'node scripts/check-engine-contracts.js',
+    'node --check karty/_engine/map-engine.js',
+    'node scripts/map-engine-p0-regression-test.js',
+    'node scripts/avraam-map-audit.js',
+    'npm run surface:registry:check',
+    'node scripts/series-capability-route-name-regression-test.js',
+  ]) {
+    assert.equal(count(command) + engine.filter(entry => entry === command).length, 1, 'shared contract coverage changed: ' + command);
+  }
+}
+
+const sharedGuard = read('.github/workflows/shared-files-guard.yml');
+const packageScripts = JSON.parse(read('package.json')).scripts;
+assertSharedEngineCoverage(sharedGuard, packageScripts);
+for (const [name, workflow, scripts] of [
+  ['duplicate facade execution', sharedGuard + '\n          npm run series:facade:guard', packageScripts],
+  ['duplicate Nagornaya execution', sharedGuard + '\n          node scripts/nagornaya-bar-asset-contract-test.js', packageScripts],
+  ['missing engine', sharedGuard.replace('npm run engine:contracts', 'echo omitted'), packageScripts],
+  ['missing nested fixture', sharedGuard, { ...packageScripts, 'engine:contracts': packageScripts['engine:contracts'].replace(' && npm run nagornaya:bar-asset:contract', '') }],
+  ['missing syntax check', sharedGuard.replace('node --check scripts/nagornaya-bar-asset-contract-test.js', 'echo omitted'), packageScripts],
+  ['missing adjacent route contract', sharedGuard.replace('node scripts/series-capability-route-name-regression-test.js', 'echo omitted'), packageScripts],
+]) assert.throws(() => assertSharedEngineCoverage(workflow, scripts), undefined, name);
+console.log('Shared Files Guard engine coverage: 1 positive + 6 negative controls PASS');
 
 console.log('✅ workflow linkage: one direct-push control plane owns readiness and Pages promotion');
 console.log('✅ two-SHA boundary: release candidate identity is independent from trusted workflow identity');
