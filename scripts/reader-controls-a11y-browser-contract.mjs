@@ -2408,24 +2408,39 @@ async function auditArticleScrollableRegions(browser, origin) {
       reoverflow.external.tabindex === '-1' && reoverflow.external.role === 'group' && reoverflow.external.label === 'Новая подпись',
       reoverflow);
 
-    // 2. Authored Kod Da Vinchi #canonTimeline .ctw-body preserves role/aria-labelledby/tabindex across transitions.
-    await page.goto(origin + '/articles/kod-da-vinchi/', { waitUntil: 'load' });
-    await page.waitForFunction(() => Boolean(window.GBArticleInteractions?.scrollableRegions), null, { timeout: 10000 });
-    await page.setViewportSize(DESKTOP);
-    await page.waitForTimeout(160);
-    await page.evaluate(() => window.GBArticleInteractions.scrollableRegions.sync());
-    const canon = await page.evaluate(() => {
-      const el = document.querySelector('#canonTimeline .ctw-body');
-      return el ? {
-        role: el.getAttribute('role'),
-        labelledby: el.getAttribute('aria-labelledby'),
-        tabindex: el.getAttribute('tabindex'),
-      } : null;
-    });
+    // 2. Authored Kod Da Vinchi #canonTimeline .ctw-body preserves role/aria-labelledby/tabindex in fresh desktop & mobile contexts
+    //    (fresh contexts avoid reader-desktop/bootstrap.js breakpoint reload during viewport resize).
+    const readCanon = async (viewport) => {
+      const c = await browser.newContext({
+        viewport, isMobile: false, hasTouch: false,
+        serviceWorkers: 'block', reducedMotion: 'reduce',
+      });
+      const p = await c.newPage();
+      try {
+        await p.goto(origin + '/articles/kod-da-vinchi/', { waitUntil: 'load' });
+        await p.waitForFunction(() => Boolean(window.GBArticleInteractions?.scrollableRegions), null, { timeout: 10000 });
+        await p.evaluate(() => window.GBArticleInteractions.scrollableRegions.sync());
+        return await p.evaluate(() => {
+          const el = document.querySelector('#canonTimeline .ctw-body');
+          return el ? {
+            role: el.getAttribute('role'),
+            labelledby: el.getAttribute('aria-labelledby'),
+            tabindex: el.getAttribute('tabindex'),
+          } : null;
+        });
+      } finally {
+        await c.close();
+      }
+    };
+    const canonDesktop = await readCanon(DESKTOP);
+    const canonMobile = await readCanon(MOBILE);
     record(checks, caseId + '-canon-authored',
-      'authored #canonTimeline .ctw-body preserves role, aria-labelledby, and tabindex when fitted',
-      Boolean(canon && canon.role === 'region' && canon.labelledby === 'canon-timeline-region-label' && canon.tabindex === '0'),
-      canon);
+      'authored #canonTimeline .ctw-body preserves role, aria-labelledby, and tabindex across desktop and mobile',
+      Boolean(
+        canonDesktop && canonDesktop.role === 'region' && canonDesktop.labelledby === 'canon-timeline-region-label' && canonDesktop.tabindex === '0' &&
+        canonMobile && canonMobile.role === 'region' && canonMobile.labelledby === 'canon-timeline-region-label' && canonMobile.tabindex === '0'
+      ),
+      { canonDesktop, canonMobile });
   } catch (error) {
     record(checks, caseId + '-exception', 'scrollable regions ARIA ownership browser case completes',
       false, String(error.stack || error).slice(0, 1000));
