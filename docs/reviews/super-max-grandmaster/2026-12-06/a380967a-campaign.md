@@ -935,6 +935,22 @@ Main ушёл `6364ba54 → a8820c6b202137975176079d3450bdd78d1fdc6c` — тол
 
 ---
 
+### F46. Восстановление checkout; main не менялся (`b7f5ec74`); #2451 стал интеграционным PR для SYSTEM/Reader/TTS; новые heads #2462/#2496/#2495/#2499
+
+**FACT.** Локальный checkout снова был возвращён на base `3f8f9d9d`; удалённая ветка не менялась (`36eb2102`, F45); все tracked-блобы совпали (только symlink `images/articles/genesis6`); восстановлено `git reset --mixed 36eb2102`. **Main не менялся** (`b7f5ec748af00e25c6b86feb2db9faab4f3d6386`, exact runs: 4 success/17 skipped/11 pending/0 failures).
+
+**Крупное событие чужих полос (не наш scope, фиксируется фактом):** SYSTEM MAX W57/W58 — владелец интеграции передал полномочия; единый интеграционный PR теперь **#2451 `22ee8235`** («SYSTEM MAX: consolidate release lifecycle, Metadata, Reader and TTS», parent — `b7f5ec74`, 47 путей, behind=0, #2493 `2fd98a27` остаётся его предком). #2496 перенесён `e686bc9a → 9dbc560e` (merge main + два PDF-фикса `33018aef`/`75a4d15e`, 13 blobs, behind=0). #2493 не менялся и остаётся open как preserved predecessor. #2451 exact check-runs — **1 success, 6 skipped, 1 cancelled, 58 без conclusion, 0 failures** (очередь); #2496 `9dbc560e` — **14 success, 0 failures** (26 pending); #2462 `01953380` — **0 success (4 pending), 1 skipped, 0 failures**; #2495 `e97c7c83` — **4 success + 1 skipped, 5 pending, 0 failures**; новый PR **#2499** `9c812f4a` (mobile nav links, BLOCKED, MERGEABLE) — не atlas.
+
+#2462 `01953380`: W378-фикс закоммичен владельцем — `9c86d131` (unjournaled backups fail closed; abandoned staging — единственное, что можно удалить), `d5e3935d` (15/15 evidence), `33576f52` (11/11 ре-экспорт), `01953380` (gate rerun 7/7 + 13 route controls). diff vs `32b906f5`: 13 файлов, +997/−267. W378/W379 closure теперь в коде, но exact CI ещё не завершён.
+
+`git merge-tree --write-tree`: ours×main — конфликт только `atlas-gate.js` (дерево `bf6260b5…`); ours×#2462 `01953380` — только gate (`11f2cab6…`); ours×#2496 `9dbc560e` — только gate (`4c8b08a1…`); ours×#2451 `22ee8235` — только gate (`3b253548…`); ours×#2495 `e97c7c83` — только gate (`6ec863f9…`); ours×#2459 `2e0f1693` — только gate (`b54566f9`, F45); ours×#2466 `3772f21b` — gate+inventory (`f9132878`, F45); ours×#2445 — clean (`302dab2e`). Пересечений по atlas с интеграционным #2451 и #2496 — только gate (наш файл).
+
+**Собственный HEAD (`36eb2102`):** Node 22.23.4/npm 10.9.9 (tool-bin пересоздан): placement 127/0, invariant 113/14, inventory и labels freshness — exit 1 по прежним причинам, labels contract PASS, gate только G6 красный (11 зелёных строк). Реальные файлы не менялись.
+
+**Вывод:** пересечения по atlas не изменились — единственный конфликтующий файл везде `scripts/atlas-gate.js` (и `atlas-inventory.js` у #2466). Никаких новых atlas-правок в чужих полосах. Отказов на свежих heads нет. За владельцем: G6 ACK, labels регенерация при интеграции (`ded9a181…`), gate reconciliation F38; watch items: #2451 (TTS WebKit race persists hosted job147573003300; SIFT red job147606465631 — separate), #2493 preserved, #2496 physical PDF acceptance.
+
+---
+
 ### 7а. Пробел в охвате, который я обнаружил по ходу
 
 `atlas-gate.js`, `atlas-label-audit.js`, `atlas-data-check.js` и `atlas-inventory.js` **не вызываются ни из одного workflow**. Все четыре — ручные инструменты. Практическое следствие: у Atlas нет автоматического гейта качества данных в CI; `maps:validate` (в `validate:static-publication`) вызывает только `validate-map-routes.js` + `check-map-publication-status.js`, где проверяется публикация и структура маршрута, но не коллизии подписей, не геометрия маркеров и не инвентарь. Поэтому дефект D1 мог жить незамеченным: он никогда не запускался там, где кто-то смотрит на результат.
