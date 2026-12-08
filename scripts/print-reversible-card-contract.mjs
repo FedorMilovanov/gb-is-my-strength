@@ -3,10 +3,10 @@
  * Physical paged-media proof for reversible cards.
  *
  * The real card must keep its screen flip after priority cleanup, then print
- * exactly one static face in both front and flipped states. Full marker PDFs
- * prove that each active face remains wholly on one sheet. The clean PDFs used
- * by the raster audit contain only that physical sheet, so unrelated sparse
- * pages elsewhere in the article cannot create false failures.
+ * both static faces in both front and flipped states, on A4 and Letter.
+ * Marker PDFs and independently located clean physical pages prove that each
+ * face remains whole. Raster audit receives BOTH clean sheets, not just the
+ * first face, while the full unmarked paper is retained as a witness.
  */
 import { createServer } from 'node:http';
 import { readFile, stat, mkdir, writeFile } from 'node:fs/promises';
@@ -24,6 +24,8 @@ const ROUTE = '/articles/dzhon-gill-chast-1-chelovek/';
 const CARD_SELECTOR = '.flip-card,.heart-flip-card,.error-flip-card';
 const INNER_SELECTOR = '.flip-card-inner,.heart-flip-inner,.error-flip-inner';
 const FACE_SELECTOR = '.flip-card-front,.flip-card-back,.heart-flip-front,.heart-flip-back,.error-flip-front,.error-flip-back';
+const SCREEN_HINT = 'Нажмите, чтобы увидеть оригинал.';
+const normalize = (value) => String(value).normalize('NFKC').toLowerCase().replace(/[\s\u00ad\u200b-\u200d-]/g, '');
 const MIME = { '.html':'text/html', '.css':'text/css', '.js':'text/javascript', '.svg':'image/svg+xml', '.webp':'image/webp', '.png':'image/png', '.json':'application/json', '.woff2':'font/woff2' };
 
 async function serve() {
@@ -118,11 +120,18 @@ try {
     }
   }
 
+  const hint = page.locator(CARD_SELECTOR).locator('[data-print-policy="exclude"]');
+  if (await hint.count() !== 1 || !(await hint.isVisible()) || (await hint.innerText()).trim() !== SCREEN_HINT) {
+    report.failures.push('screen-only original-language hint missing from front face');
+  }
+
   await page.emulateMedia({ media: 'print' });
 
   for (const mode of [
-    { name: 'front', flipped: false },
-    { name: 'back', flipped: true },
+    { name: 'front', flipped: false, format: 'A4' },
+    { name: 'back', flipped: true, format: 'A4' },
+    { name: 'letter-front', flipped: false, format: 'Letter' },
+    { name: 'letter-back', flipped: true, format: 'Letter' },
   ]) {
     const startToken = `GBCARD_${mode.name.toUpperCase()}_S`;
     const endToken = `GBCARD_${mode.name.toUpperCase()}_E`;
@@ -152,6 +161,7 @@ try {
       if (stuck.length) return { error: `face still positioned/transformed (${stuck.length})` };
       if (active[0].rect.bottom > active[1].rect.top + 1) return { error: 'faces are not stacked in reading order' };
 
+      const faceTexts = active.map(({ face }) => face.innerText.split('\n').map(line => line.trim()).filter(Boolean));
       const activeFace = active[0].face;
       const activeStyle = active[0].style;
       activeFace.classList.add('gb-card-print-audit-host');
@@ -222,6 +232,7 @@ try {
         facePosition: activeStyle.position,
         faceTransform: activeStyle.transform,
         faceCount: active.length,
+        faceTexts,
       };
     }, { cardSelector: CARD_SELECTOR, innerSelector: INNER_SELECTOR, faceSelector: FACE_SELECTOR, flipped: mode.flipped, startToken, endToken });
 
@@ -245,7 +256,7 @@ try {
     const cleanPdf = join(OUT, `${mode.name}.pdf`);
     const screenshot = join(OUT, `${mode.name}.png`);
     await page.locator(CARD_SELECTOR).screenshot({ path: screenshot });
-    await page.pdf({ path: markerPdf, format: 'A4', printBackground: true, preferCSSPageSize: true });
+    await page.pdf({ path: markerPdf, format: mode.format, printBackground: true, preferCSSPageSize: true });
     execFileSync('pdftotext', ['-layout', markerPdf, markerTxt]);
     const text = await readFile(markerTxt, 'utf8');
     // Every face is checked on its own: the question and the answer must each
@@ -263,19 +274,42 @@ try {
     const endPage = faceSpans[faceSpans.length - 1].end;
 
     await removeAuditMarkers(page);
-    await page.pdf({
-      path: cleanPdf,
-      format: 'A4',
-      printBackground: true,
-      preferCSSPageSize: true,
-      ...(startPage ? { pageRanges: String(startPage) } : {}),
+    // Marker insertion can change pagination. Locate the real clean faces
+    // independently and extract those actual sheets from the unmarked PDF.
+    const fullCleanPdf = join(MARKERS, mode.name + '-clean.pdf');
+    await page.pdf({ path: fullCleanPdf, format: mode.format, printBackground: true, preferCSSPageSize: true });
+    const cleanText = execFileSync('pdftotext', ['-layout', fullCleanPdf, '-'], { encoding: 'utf8', maxBuffer: 8 * 1024 * 1024 });
+    const cleanPages = cleanText.split('\f').map(normalize);
+    const cleanFacePages = snapshot.faceTexts.map(lines => {
+      const expected = lines.map(normalize).filter(Boolean);
+      return cleanPages.flatMap((paper, index) => expected.every(line => paper.includes(line)) ? [index + 1] : []);
     });
+    if (normalize(cleanText).includes(normalize(SCREEN_HINT))) report.failures.push(mode.name + ': screen-only hint leaked into clean PDF');
+    const info = execFileSync('pdfinfo', [fullCleanPdf], { encoding: 'utf8', env: { ...process.env, LC_ALL: 'C' } });
+    const size = info.match(/^Page size:\s+([\d.]+) x ([\d.]+) pts/m);
+    const wanted = mode.format === 'Letter' ? [612, 792] : [595.28, 841.89];
+    if (!size || wanted.some((pt, index) => Math.abs(Number(size[index + 1]) - pt) > 2)) {
+      report.failures.push(mode.name + ': incorrect physical paper dimensions');
+    }
+    const cleanStart = cleanFacePages[0]?.[0];
+    const cleanEnd = cleanFacePages[1]?.[0];
+    if (cleanFacePages.some(matches => matches.length !== 1) || !cleanStart || !cleanEnd || cleanEnd < cleanStart) {
+      report.failures.push(mode.name + ': incomplete or reordered clean paper faces: ' + JSON.stringify(cleanFacePages));
+    } else {
+      const pattern = join(MARKERS, mode.name + '-face-%d.pdf');
+      execFileSync('pdfseparate', ['-f', String(cleanStart), '-l', String(cleanEnd), fullCleanPdf, pattern]);
+      const sheets = Array.from({ length: cleanEnd - cleanStart + 1 }, (_, index) => pattern.replace('%d', String(cleanStart + index)));
+      execFileSync('pdfunite', [...sheets, cleanPdf]);
+    }
 
     report.modes.push({
       ...snapshot,
+      format: mode.format,
       faceSpans,
       startPage,
       endPage,
+      cleanFacePages,
+      fullCleanPdf: 'markers/' + mode.name + '-clean.pdf',
       markerPdf: `markers/${mode.name}.pdf`,
       pdf: `${mode.name}.pdf`,
       screenshot: `${mode.name}.png`,
