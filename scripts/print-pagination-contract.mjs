@@ -108,6 +108,44 @@ function paperFormatWitness(file, format) {
   return { format, total, first: sizes.get(1) || null, failures };
 }
 
+function g3FinanceLeadWitness(text, physicalPages) {
+  const anchors = ['Доходы, расходы и активы',
+    'Финансовые годы, заканчивающиеся в декабре · USD', 'Доходы и расходы'];
+  const compact = value => String(value).normalize('NFKC').replace(/[\s\u00ad]+/g,'');
+  const pages = String(text).split('\f');
+  // Poppler emits one terminal form feed. Keep any actual blank sheets.
+  if(pages.at(-1)==='')pages.pop();
+  const matches = anchors.map(anchor => pages.flatMap((page,index) =>
+    page.split(/\r?\n/).flatMap((line,y)=>compact(line)===compact(anchor)?[{page:index+1,y}]:[])));
+  const failures = [];
+  if(pages.length!==physicalPages)failures.push('extracted sheet count differs from pdfinfo');
+  if(matches.some(locations=>locations.length!==1))failures.push('finance lead missing or ambiguous');
+  else {
+    const [head,meta,chart] = matches.map(locations=>locations[0]);
+    if(head.page!==meta.page||meta.page!==chart.page||!(head.y<meta.y&&meta.y<chart.y))
+      failures.push('finance heading, metadata and primary chart split or reversed');
+  }
+  return {physicalPages, locations:matches, failures};
+}
+
+function verifyG3FinanceLeadWitness() {
+  const head='Доходы, расходы и активы',meta='Финансовые годы, заканчивающиеся в декабре · USD',chart='Доходы и расходы';
+  const clean=[head,meta,chart].join('\n')+'\f';
+  const cases=[
+    [clean,1,true],
+    [head+'\n'+meta+'\f'+chart+'\f',2,false],
+    [head+'\n'+chart+'\n'+meta+'\f',1,false],
+    [head+'\n'+meta+'\f',1,false],
+    [clean+clean,2,false],
+    [clean,2,false],
+  ];
+  for(const [text,pages,expected] of cases){
+    if((g3FinanceLeadWitness(text,pages).failures.length===0)!==expected)
+      throw Error('G3 finance physical witness fixture did not fail closed');
+  }
+  console.log('G3 finance physical lead witness: 6/6 controls');
+}
+
 function gillAtlasTextWitness(text, route){
   const labels=[['Введение','Исторический контекст','28 мин'],['I','Человек','32 мин'],['II','Учёный','39 мин'],['III','Экзегет','71 мин'],['IV','Наследие','54 мин'],['Справочный раздел','Справочник по Гиллу','15 мин']];
   const current=GILL_ATLAS_ROUTE_URLS.indexOf(route);
@@ -1096,6 +1134,43 @@ try {
   }
   if (report.nagornayaFormats.length !== 8) report.failures.push('Nagornaya physical matrix incomplete');
   if (report.nagornayaOverlayPrint.length !== 2) report.failures.push('Nagornaya overlay physical matrix incomplete');
+
+  // G3 finance lead: native paper, authored route, separate artifacts to
+  // preserve the existing fixed paper-format matrix and independent raster gate.
+  // A4 was the real split counterexample; Letter is the positive control.
+  verifyG3FinanceLeadWitness();
+  report.g3FinanceLead=[];
+  const financeDir=join(OUT,'g3-finance-lead');
+  await mkdir(financeDir,{recursive:true});
+  for(const format of ['A4','Letter']){
+    for(const javaScriptEnabled of [true,false]){
+      for(const colorScheme of ['light','dark']){
+        const name=`g3-finance-${format.toLowerCase()}-${javaScriptEnabled?'js':'nojs'}-${colorScheme}`;
+        const context=await browser.newContext({viewport:{width:1240,height:900},javaScriptEnabled,colorScheme,serviceWorkers:'block'});
+        try {
+          const page=await context.newPage();
+          const errors=[];
+          page.on('pageerror',error=>errors.push(String(error)));
+          await page.route('**/*',r=>r.request().url().startsWith(base+'/')?r.continue():r.abort());
+          const response=await page.goto(base+'/journal/dossiers/g3/',{waitUntil:'load'});
+          if(response?.status()!==200)throw Error('G3 dossier route not served');
+          if(await page.locator('.g3-annual-finance > .gaf-meta').count()!==1)throw Error('finance source missing or ambiguous');
+          await page.evaluate(async()=>{await document.fonts?.ready;});
+          const pdf=join(financeDir,name+'.pdf');
+          await page.pdf({path:pdf,format,printBackground:true,preferCSSPageSize:true,tagged:true});
+          const paper=paperFormatWitness(pdf,format);
+          const text=execFileSync('pdftotext',['-enc','UTF-8','-layout',pdf,'-'],{encoding:'utf8',maxBuffer:16*1024*1024});
+          const lead=g3FinanceLeadWitness(text,paper.total);
+          await writeFile(join(financeDir,name+'.txt'),text);
+          report.g3FinanceLead.push({name,paper,lead,errors,pdf:'g3-finance-lead/'+name+'.pdf'});
+          if(paper.failures.length||lead.failures.length||errors.length)
+            report.failures.push(name+': '+JSON.stringify({paper:paper.failures,lead:lead.failures,errors}));
+        }catch(error){report.failures.push(name+': '+String(error));}
+        finally{await context.close();}
+      }
+    }
+  }
+  if(report.g3FinanceLead.length!==8)report.failures.push('G3 finance physical profile matrix incomplete');
 
   // W42 privacy: real Product Library, fresh contexts, synthetic private
   // data only. Physical PDFs must match a clean same-route baseline.
