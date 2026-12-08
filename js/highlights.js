@@ -81,7 +81,7 @@
     const intent = clearIntent;
     try {
       if(window.GBLibraryStorage?.version!==1)
-        await import('/js/reader-library-storage.js?v=32cc815c');
+        await import('/js/reader-library-storage.js?v=c5ca73c9');
       if (intent !== clearIntent) return libraryFailure('storage-changed');
       const owner=window.GBLibraryStorage;
       if(owner?.version!==1||typeof owner[method]!=='function')return libraryFailure('lock-unavailable');
@@ -179,7 +179,7 @@
     if (!presenterPromise) {
       presenterPromise = Promise.all([
         import('/js/reader-library-presenter.js?v=3df72e8a'),
-        import('/js/reader-library-v3.js?v=ec2d1d76'),
+        import('/js/reader-library-v3.js?v=2b3482fd'),
         ensureRanges(),
       ]).then(([module,researchModule,{currentTitle,uid}]) => {
           if (!view) {
