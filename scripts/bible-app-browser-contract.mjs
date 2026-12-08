@@ -479,8 +479,8 @@ async function verifyLaunch(page, selector, expected, vp, route, name) {
 // Do not waive cancellations or errors: failed readiness and captured requests
 // remain actionable. Only documents with the existing loader and a prose root
 // have this readiness obligation.
-async function settleVisitedGlossary(page) {
-  await page.waitForLoadState('load', { timeout: 10000 });
+async function settleVisitedGlossary(page, timeout = 10000) {
+  await page.waitForLoadState('load', { timeout });
   const expected = await page.evaluate(() => {
     const paths = [...document.scripts].map((script) => {
       try { return new URL(script.src, location.href).pathname; } catch { return ''; }
@@ -493,7 +493,63 @@ async function settleVisitedGlossary(page) {
   await page.waitForFunction(() => {
     const r = window.__gbGlossaryRuntime;
     return Boolean(r?.dict && r.policy && r.aliasToCanonical && r.regex);
-  }, undefined, { timeout: 10000 });
+  }, undefined, { timeout });
+}
+
+// Exercise the production Home loader with controlled response completion,
+// not a mocked glossary runtime. A broken response must still fail closed.
+async function verifyVisitedGlossary(browser, base) {
+  for (const broken of [false, true]) {
+    const { context, page, state } = await setupContext(browser, VIEWPORTS[0], base);
+    let release;
+    const pending = new Promise((resolve) => { release = resolve; });
+    const jobs = [];
+    try {
+      await context.route((url) => url.origin === base &&
+        ['/data/glossary.json', '/data/glossary-policy.json'].includes(url.pathname), (route) => {
+        const job = (async () => {
+          await pending;
+          if (broken && new URL(route.request().url()).pathname === '/data/glossary.json') {
+            await route.fulfill({ status: 404, body: 'missing glossary fixture' });
+          } else {
+            await route.fulfill({ response: await route.fetch() });
+          }
+        })();
+        jobs.push(job);
+        return job;
+      });
+      await page.goto(base + ROUTES.app, { waitUntil: 'load' });
+      await Promise.all([
+        ...['/data/glossary.json', '/data/glossary-policy.json'].map((path) =>
+          page.waitForRequest((request) => request.url() === base + path)),
+        page.locator('.app-brand[href="/"]').click(),
+      ]);
+      await page.waitForLoadState('load');
+      assert.equal(await page.evaluate(() => Boolean(window.__gbGlossaryRuntime?.dict)), false,
+        'glossary fixture must hold the actual dictionary request');
+      // Both requests have started and are held at the transport boundary.
+      // Observe the bounded readiness result after releasing actual responses.
+      const readiness = settleVisitedGlossary(page, broken ? 2000 : 10000);
+      release();
+      await Promise.all(jobs);
+      if (broken) {
+        await assert.rejects(readiness, { name: 'TimeoutError' });
+        assert(state.events.some((event) => event.contract === 'assets:same-origin' &&
+          event.message === '404 /data/glossary.json'), 'broken dictionary diagnostic missing');
+      } else {
+        await readiness;
+        assert.equal(await page.evaluate(() => Boolean(window.__gbGlossaryRuntime?.dict)), true);
+        await page.goBack({ waitUntil: 'domcontentloaded' });
+        assert.equal(state.events.filter((event) => event.contract === 'assets:same-origin').length, 0,
+          'completed glossary requests must not be cancelled on Back');
+      }
+    } finally {
+      release();
+      await Promise.allSettled(jobs);
+      await context.close();
+    }
+  }
+  console.log('Bible App visited glossary: actual delayed data completes before Back; 404 fails readiness and remains captured.');
 }
 
 async function clickInternal(page, base, selector, expectedRoute, vp, source, name) {
@@ -616,6 +672,7 @@ let browser;
 try {
   browser = await launchBrowser();
   await verifyDiagnosticCapture(browser, base);
+  await verifyVisitedGlossary(browser, base);
   for (const vp of VIEWPORTS) await runViewport(browser, base, vp);
 } finally {
   await browser?.close().catch(() => {});
