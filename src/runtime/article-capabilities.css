@@ -119,6 +119,22 @@
   }
 }
 
+html[data-reader-theme="sepia"] .related-articles__tag {
+  color: #6d3624;
+  opacity: 1;
+}
+
+html[data-reader-theme="sepia"] .manuscript-quote--bilingual .mq-translation-reference {
+  opacity: 1;
+  color: var(--color-text-muted, #6b583f);
+}
+
+html[data-reader-theme="sepia"] .article-body table.compare-table thead th,
+html[data-reader-theme="sepia"] .article-body table thead th {
+  color: #6d3624;
+  opacity: 1;
+}
+
 @media print {
   .gb-strategic-map-popover,
   .gb-anchor-copy-toast,

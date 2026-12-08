@@ -519,6 +519,9 @@ a {
   font-size: 1rem;
   font-family: var(--astro-font-serif, Georgia, serif);
 }
+html[data-reader-theme="sepia"] .astro-author-card__icon {
+  color: #fff8e8;
+}
 .astro-author-card__label {
   font-size: .7rem;
   color: var(--color-text-muted, #57534e);
