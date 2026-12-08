@@ -814,6 +814,16 @@ $ node scripts/atlas-inventory.js --check
 
 ---
 
+### F37. Массовое обновление HEAD и W28/#2478 в #2493
+
+**FACT.** Локальный checkout не был возвращён: HEAD `2a86faf7e972b1c07e32a0681b89f07d90ec1785`, tracked-дерево чистое, два чужих untracked-обзора сохранены. Main не менялся (`6364ba5425a3d91a9ba794d46309720cfb9b79ad`).
+
+#2466 обновлён до `22933ebeb9cbacae34dcb0afe859f61fed26a663`: exact check-runs — 0 success, 22 без conclusion, 1 skipped; новых комментариев нет. #2459 обновлён до `4984cee6624e41bdb3f983f2f9590d1a778cfb5e`: exact check-runs — 0 success, 45 без conclusion, 1 cancelled, 3 skipped; Round 23 коммитит `audit/arena-cohort/2026-12-05/a07-host-defects.json` (622 destinations/1930 occurrences, 68 defective destinations/95 occurrences/40 routes, deterministic md5 `47b06595…`) и заявляет, что Reader job на этом HEAD прошёл (32m13s). #2462 обновлён до `df9e6fe8`: exact check-runs — 0 success, 4 без conclusion, 1 skipped; новых комментариев нет. #2495 обновлён до `8f76b84a`: exact check-runs — 0 success, 9 без conclusion, 1 skipped; владелец подтверждает contract-only scope и что девять Luke-ссылок остаются в #2479. #2496 обновлён до `1ef7820a`: exact check-runs — 1 success, 3 skipped, 34 без conclusion; MAX PDF добавляет Gill Part 1 print-hint exclusion и raster contract, real candidate CI не сертифицирован. #2493 обновлён до `f18581fe07cfee3f9839b303a1de3b5da7686355`: exact check-runs — 0 success, 55 без conclusion, 6 skipped; W28 реализует #2478 TTS product fix в этой lane (19/19 native Node controls, old 7/19, 83 routes, canonical revisions updated), Guard ownership conflicts остаются.
+
+`git merge-tree --write-tree`: наша ветка с актуальным main — по-прежнему конфликт `scripts/atlas-gate.js` (дерево `3dc937367c866c2122514284635827b261367e83`); с #2466 — гейт + инвентарь; с #2459/#2495/#2496/#2493 — только гейт; с #2462 — чисто. На нашей ветке при Node 22.23.4/npm 10.9.9: placement 127/0, invariant 113/14, G7 123/144/11; inventory и labels freshness — exit 1 по прежним причинам; gate только G6 красный. Реальные файлы не менялись.
+
+---
+
 ### 7а. Пробел в охвате, который я обнаружил по ходу
 
 `atlas-gate.js`, `atlas-label-audit.js`, `atlas-data-check.js` и `atlas-inventory.js` **не вызываются ни из одного workflow**. Все четыре — ручные инструменты. Практическое следствие: у Atlas нет автоматического гейта качества данных в CI; `maps:validate` (в `validate:static-publication`) вызывает только `validate-map-routes.js` + `check-map-publication-status.js`, где проверяется публикация и структура маршрута, но не коллизии подписей, не геометрия маркеров и не инвентарь. Поэтому дефект D1 мог жить незамеченным: он никогда не запускался там, где кто-то смотрит на результат.
