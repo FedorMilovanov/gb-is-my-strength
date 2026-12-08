@@ -6,7 +6,8 @@
  * durable route/component screenshots.
  */
 import { createServer } from 'node:http';
-import { readFile, stat, mkdir, writeFile, realpath, mkdtemp, rm, symlink } from 'node:fs/promises';
+import { execFileSync } from 'node:child_process';
+import { readFile, stat, mkdir, writeFile, realpath, mkdtemp, rm, symlink, rename } from 'node:fs/promises';
 import { existsSync } from 'node:fs';
 import { join, extname, dirname, resolve, relative, isAbsolute, sep } from 'node:path';
 import { tmpdir } from 'node:os';
@@ -24,6 +25,20 @@ const browserType = playwright[ENGINE];
 if (!['chromium', 'webkit'].includes(ENGINE) || !browserType) {
   throw new Error(`GB_APP_BROWSER must be chromium or webkit; got ${ENGINE}`);
 }
+
+function reportIdentity(engine) {
+  const checkoutSha = execFileSync('git', ['rev-parse', 'HEAD'], { cwd: ROOT, encoding: 'utf8' }).trim();
+  const runId = process.env.GITHUB_RUN_ID || null;
+  const runAttempt = process.env.GITHUB_RUN_ATTEMPT || null;
+  if (!/^[0-9a-f]{40}$/.test(checkoutSha) ||
+      (process.env.GITHUB_ACTIONS === 'true' &&
+        (!/^[1-9][0-9]*$/.test(runId || '') || !/^[1-9][0-9]*$/.test(runAttempt || '')))) {
+    throw new Error('Bible App report identity unavailable');
+  }
+  return { checkoutSha, runId, runAttempt, engine };
+}
+
+const identity = reportIdentity(ENGINE);
 
 const VIEWPORTS = [
   { id: 'mobile-320', width: 320, height: 760, mobile: true },
@@ -445,8 +460,8 @@ try {
 
 const failures = results.filter((r) => !r.ok);
 const passed = results.length - failures.length;
-const summary = { schemaVersion: 2, generatedAt: new Date().toISOString(), engine: ENGINE, routes: Object.values(ROUTES), viewports: VIEWPORTS, contracts: results.length, passed, failed: failures.length, failures, results };
-await writeFile(join(REPORTS, `bible-app-browser-${ENGINE}.json`), `${JSON.stringify(summary, null, 2)}\n`);
+const producerExit = failures.length ? 42 : 0;
+const summary = { schemaVersion: 3, identity, completed: true, producerExit, generatedAt: new Date().toISOString(), engine: ENGINE, routes: Object.values(ROUTES), viewports: VIEWPORTS, contracts: results.length, passed, failed: failures.length, failures, results };
 await writeFile(join(REPORTS, `bible-app-browser-${ENGINE}.md`), [
   `# Bible App deep browser contract — ${ENGINE}`, '',
   `- Contracts: **${passed}/${results.length} PASS**`, `- Failures: **${failures.length}**`, '',
@@ -454,4 +469,8 @@ await writeFile(join(REPORTS, `bible-app-browser-${ENGINE}.md`), [
 ].join('\n'));
 for (const f of failures) console.error(`FAIL [${f.viewport}] ${f.route} ${f.contract} :: ${f.detail}`);
 console.log(`BIBLE APP BROWSER ${ENGINE.toUpperCase()}: ${passed}/${results.length} PASS`);
-if (failures.length) process.exitCode = 1;
+const finalPath = join(REPORTS, `bible-app-browser-${ENGINE}.json`);
+const temporaryPath = `${finalPath}.${process.pid}.tmp`;
+await writeFile(temporaryPath, `${JSON.stringify(summary, null, 2)}\n`, { flag: 'wx' });
+await rename(temporaryPath, finalPath);
+process.exitCode = producerExit;

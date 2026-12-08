@@ -10,6 +10,7 @@
  * failures remain fail-closed.
  */
 import { readFile, writeFile } from 'node:fs/promises';
+import { execFileSync } from 'node:child_process';
 import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { dirname } from 'node:path';
@@ -20,6 +21,24 @@ const REPORTS = join(ROOT, 'reports', 'bible-app-browser');
 const engine = String(process.env.GB_APP_BROWSER || '').trim().toLowerCase();
 if (!['chromium', 'webkit'].includes(engine)) throw new Error(`Unsupported engine: ${engine}`);
 
+function reportIdentity(engine) {
+  const checkoutSha = execFileSync('git', ['rev-parse', 'HEAD'], { cwd: ROOT, encoding: 'utf8' }).trim();
+  const runId = process.env.GITHUB_RUN_ID || null;
+  const runAttempt = process.env.GITHUB_RUN_ATTEMPT || null;
+  if (!/^[0-9a-f]{40}$/.test(checkoutSha) ||
+      (process.env.GITHUB_ACTIONS === 'true' &&
+        (!/^[1-9][0-9]*$/.test(runId || '') || !/^[1-9][0-9]*$/.test(runAttempt || '')))) {
+    throw new Error('Bible App report identity unavailable');
+  }
+  return { checkoutSha, runId, runAttempt, engine };
+}
+
+const identity = reportIdentity(engine);
+const inCI = process.env.GITHUB_ACTIONS === 'true';
+const rawStatus = process.env.GB_APP_RAW_STATUS;
+if ((inCI || rawStatus !== undefined) && !['0', '42'].includes(rawStatus)) {
+  throw new Error('Bible App producer did not supply an accepted exit status');
+}
 const rawPath = join(REPORTS, `bible-app-browser-${engine}.json`);
 const raw = JSON.parse(await readFile(rawPath, 'utf8'));
 
@@ -104,9 +123,12 @@ const requiredRows = requiredViewports.flatMap((vp) => requiredRoutes.flatMap((r
 }));
 const requiredKeys = new Set(requiredRows.map(rowKey));
 
-function validateRawReport(report, browser) {
+function validateRawReport(report, browser, expectedIdentity, observedExit) {
   const reject = (reason) => { throw new Error(`Invalid Bible App ${browser} report: ${reason}`); };
-  if (report?.schemaVersion !== 2 || report.engine !== browser) reject('schema or engine mismatch');
+  if (report?.schemaVersion !== 3 || report.engine !== browser) reject('schema or engine mismatch');
+  if (!isDeepStrictEqual(report.identity, expectedIdentity) || expectedIdentity.engine !== browser) reject('producer identity mismatch');
+  if (report.completed !== true || ![0, 42].includes(report.producerExit) ||
+      (observedExit !== undefined && report.producerExit !== observedExit)) reject('producer completion or exit mismatch');
   if (!isDeepStrictEqual(report.routes, requiredRoutes) || !isDeepStrictEqual(report.viewports, requiredViewports)) reject('route or viewport matrix mismatch');
   if (!Array.isArray(report.results) || !Array.isArray(report.failures)) reject('missing result or failure rows');
   const seen = new Set();
@@ -122,11 +144,13 @@ function validateRawReport(report, browser) {
   const failures = report.results.filter((row) => !row.ok);
   if (report.contracts !== report.results.length || report.failed !== failures.length ||
       report.passed !== report.results.length - failures.length || !isDeepStrictEqual(report.failures, failures)) reject('inconsistent counters or failure rows');
+  if (report.producerExit !== (failures.length ? 42 : 0)) reject('producer exit inconsistent with rows');
   for (const key of requiredKeys) if (!seen.has(key)) reject(`missing mandatory result ${key}`);
 }
 
 function verifyReportValidation() {
-  const fixture = () => ({ schemaVersion: 2, engine: 'chromium', routes: requiredRoutes, viewports: requiredViewports,
+  const fixtureIdentity = { checkoutSha: 'a'.repeat(40), runId: '123', runAttempt: '2', engine: 'chromium' };
+  const fixture = () => ({ schemaVersion: 3, identity: { ...fixtureIdentity }, completed: true, producerExit: 0, engine: 'chromium', routes: requiredRoutes, viewports: requiredViewports,
     contracts: requiredRows.length, passed: requiredRows.length, failed: 0, failures: [],
     results: requiredRows.map((row) => ({ ...row, engine: 'chromium', ok: true, detail: '' })) });
   const recount = (report) => {
@@ -134,12 +158,13 @@ function verifyReportValidation() {
     report.failures = report.results.filter((row) => !row.ok);
     report.failed = report.failures.length;
     report.passed = report.contracts - report.failed;
+    report.producerExit = report.failed ? 42 : 0;
   };
-  validateRawReport(fixture(), 'chromium');
+  validateRawReport(fixture(), 'chromium', fixtureIdentity, 0);
   const failure = fixture();
   failure.results[0].ok = false;
   recount(failure);
-  validateRawReport(failure, 'chromium');
+  validateRawReport(failure, 'chromium', fixtureIdentity, 42);
   const mutations = [
     (r) => { r.results = []; recount(r); },
     (r) => { r.engine = 'webkit'; r.failed = 6; r.results = []; },
@@ -152,18 +177,26 @@ function verifyReportValidation() {
     (r) => { r.results[0].contract = 'unexpected'; },
     (r) => { r.routes = []; },
     (r) => { r.viewports = []; },
+    (r) => { r.identity.checkoutSha = 'b'.repeat(40); },
+    (r) => { r.identity.runId = '124'; },
+    (r) => { r.identity.runAttempt = '3'; },
+    (r) => { r.identity.engine = 'webkit'; },
+    (r) => { delete r.identity; },
+    (r) => { r.completed = false; },
+    (r) => { r.producerExit = 1; },
+    (r) => { r.producerExit = 42; },
   ];
   for (const [index, mutate] of mutations.entries()) {
     const report = fixture();
     mutate(report);
     let rejected = false;
-    try { validateRawReport(report, 'chromium'); } catch { rejected = true; }
+    try { validateRawReport(report, 'chromium', fixtureIdentity, 0); } catch { rejected = true; }
     if (!rejected) throw new Error(`Bible App report validation fixture ${index + 1} accepted invalid evidence`);
   }
   console.log(`Bible App report validation: ${mutations.length + 2}/${mutations.length + 2} controls PASS (${requiredKeys.size} required results)`);
 }
 verifyReportValidation();
-validateRawReport(raw, engine);
+validateRawReport(raw, engine, identity, rawStatus === undefined ? undefined : Number(rawStatus));
 
 const ignored = raw.failures.filter((failure) => isEnvironmentNoise(failure));
 const actionable = raw.failures.filter((failure) => !isEnvironmentNoise(failure));
@@ -171,6 +204,8 @@ const adjudicated = {
   schemaVersion: 1,
   generatedAt: new Date().toISOString(),
   engine,
+  identity: raw.identity,
+  producerExit: raw.producerExit,
   rawContracts: raw.contracts,
   rawPassed: raw.passed,
   rawFailed: raw.failed,
