@@ -908,7 +908,7 @@ Main ушёл `6364ba54 → a8820c6b202137975176079d3450bdd78d1fdc6c` — тол
 
 **#2462 `5bf29493`** не менялся: mergeStateStatus теперь **CLEAN**, exact check-runs 4 success/1 skipped/0 failures. **#2493 `2fd98a27`** не менялся: W49 (RAW repair, detached `452945fe`, parent = current SYSTEM) и W50 (LATE repair, detached `a12d6f8d`, parent `452945fe`; 12/12 capture-controls, 7/7 combined report controls, 328 required rows сохранены) — **no refs moved**; exact check-runs без изменений (40 success/3 failures/6 skipped/14 без conclusion из F43).
 
-`git merge-tree --write-tree`: ours×main — конфликт только `scripts/atlas-gate.js` (дерево `4507161c…`; в F43 наблюдалось `327c9459…` при тех же HEAD/main — merge-ort может выбирать другой виртуальный предок в зависимости от локально доступных объектов; деревья конфликта совпадают по смыслу: только гейт). ours×#2466 `7d5cdcf4` — gate+inventory (`e66c4603…`, было `c671eb6c` при `1a24cbd8`); ours×#2459 `10735cc8` — только gate (`259e8bf4…`); ours×#2495 `97898fb9` — только gate (`e2b3f821…`); ours×#2493 — только gate (`0ba83036…`); ours×#2462 — только gate (`61bfbb13…`), ours×#2445 — clean (`302dab2e…`), ours×#2498 — только gate (`0ee1c203…`), ours×#2496 — только gate (`923116fd…`).
+``git merge-tree --write-tree`: ours×main — конфликт только `scripts/atlas-gate.js` (дерево `4507161c…`; в F43 наблюдалось `327c9459…` при тех же HEAD/main — merge-ort может выбирать другой виртуальный предок в зависимости от локально доступных объектов; деревья конфликта совпадают по смыслу: только гейт). ours×#2466 `7d5cdcf4` — gate+inventory (`e66c4603…`, было `c671eb6c` при `1a24cbd8`); ours×#2459 `10735cc8` — только gate (`259e8bf4…`); ours×#2495 `97898fb9` — только gate (`e2b3f821…`); ours×#2493 — только gate (`0ba83036…`); ours×#2462 — только gate (`61bfbb13…`), ours×#2445 — clean (`302dab2e…`), ours×#2498 — только gate (`0ee1c203…`), ours×#2496 — только gate (`923116fd…`).
 
 **Собственный HEAD:** без изменений (`1818166f`), Node 22.23.4/npm 10.9.9 (tool-bin пересоздан): placement 127/0, invariant 113/14, inventory/labels exit 1 по прежним причинам, labels contract PASS, gate только G6 красный (11 зелёных строк). Реальные файлы не менялись.
 
@@ -1080,6 +1080,28 @@ Main ушёл `6364ba54 → a8820c6b202137975176079d3450bdd78d1fdc6c` — тол
 **Собственный HEAD (`ce491262`):** Node 22.23.4/npm 10.9.9 (tool-bin пересоздан): placement 127/0, invariant 113/14, inventory и labels freshness — exit 1 по прежним причинам, contract PASS, gate только G6 красный (11 зелёных строк). Реальные файлы не менялись.
 
 **Вывод:** два слияния в main без atlas-правок; интеграция #2495 (genealogy contracts) не затрагивает наш scope. Красные #2459 прежних классов (guard collision `404.html`, TTS crawl step 7) — на unmodified нашим репозиторием lane; #2451 на новом head полностью зелёный (54/0, очередь не завершилась до конца — 8 pending — но **0 failures**, в отличие от F48/F50/F52; это не посли-merge recertification). За владельцем без изменений: G6 ACK, labels регенерация при интеграции (`ded9a181…`), gate reconciliation F38, #2500, #2501 merge.
+
+---
+
+### F55. Инструкции/комментарии; #2451 слит в main; интеграция новых heads; CI без отказов
+
+**FACT.** Локальный checkout снова был возвращён на base `3f8f9d9d`; удалённая ветка не менялась (`ab97f5c8`); все tracked-блобы совпали (единственный «MISMATCH» — symlink `images/articles/genesis6`); восстановлено `git reset --mixed ab97f5c8`.
+
+**Main `ceaac1e0 → bf6e40b3f0a697a1e4cb01662c648963018466aa`** («SYSTEM MAX: consolidate release lifecycle, Metadata, Reader and TTS») — гигантский merge, включающий #2451 (`e6d16b16` уже в истории), FAQ/metadata и Reader; 50+ файлов, +3854/−492; **atlas-файлы на main не менялись, atlas-workflows не менялись** (diff пуст). Main exact check-runs на `bf6e40b3`: **48 success / 49 skipped / 3 pending / 0 failures**.
+
+**Новые heads (все = merge принятого main `bf6e40b3`, 54–59 файлов / +4300… каждая):**
+- #2501 `c16b4ae5` — merge принятого SYSTEM main (+e6d16b16 ранее, `eba38525` второй merge). **exact check-runs: 10 success + 1 skipped, 0 failures**; PR теперь **CLEAN / MERGEABLE** (awaits owner). Labels/coordinate/promote не менялись сверх F51.
+- #2459 `aefe42c0` — «Merge accepted SYSTEM main into SIFT» (compose 404.html `site.js`/`search.js` и asset-version.js carriers; merge commit). per owner W65 — branch kept draft until fresh exact-head CI; **3 success / 0 failures so far, 42 pending**.
+- #2496 `78315d21` — «Merge accepted SYSTEM main into PDF … retain independent physical finance lead contract». **42 success / 0 failures / 6 pending**. Вдобавок comment W68: Journal G3 PDF hosted run `48166950258` PASS (24 PDFs, 168/168 TOC, SHA256 `3b1cb8d5…`), merge SHA `597fea5f` vs PDF head `78315d21` — zero diff; PDF lane работает на accepted SYSTEM main; `#2464` закрыт как superseded. W68 не имеет atlas-пересечений.
+- #2462 `28631df6` — новый комментарий: Candidate Merge Gate красный (`Match production no-Jekyll candidate state` — `dist/pagefind/pagefind.js` absent после успешного Pagefind build); owner расследует как **infra-level trap** (соседняя ветка `c06570c0` `ee12f9dc` падает на том же шаге); продуктовые файлы не трогал. **Не atlas:** atlas-покрытие пусто.
+- #2451 — **MERGED** (в main). Повторные комментарии W384/W65 были историческими; merge соответствует нашим F54 наблюдениям (54 success/0 failures на `e6d16b16`).
+- #2467 обновлён (20:59:35) — sync с AuditRepo #688: autonomy of MAX/lead, redirection of idle → useful work; GB-only write boundary сохраняется; не atlas.
+
+`git merge-tree --write-tree`: ours×main `bf6e40b3` — конфликт **только** `scripts/atlas-gate.js`, дерево `77eb662eb660e047efb897689fa4cd863fabf365` (было `5e97b600` при `ceaac1e0`; структура та же — main не менял gate). ours×#2501/#2459/#2496/#2462 — gate-only; `Lahairoi/sodom` auto-merge как всегда; ours×#2466/#2501 — см. F51/F53.
+
+**Собственный HEAD (`ab97f5c8`):** Node 22.23.4/npm 10.9.9 (tool-bin пересоздан, npm 10.9.9 explicit): placement 127/0, invariant 113/14, inventory и labels freshness — exit 1 по прежним причинам, contract PASS, gate только G6 красный (11 зелёных строк). Реальные файлы не менялись.
+
+**Вывод:** инструкция «читай новые инструкции и комментарии» исполнена: прямых задач для Atlas-lane нет; найдены (а) #2501 clean+green и ожидание решения owner, (б) #2451 консолидация в main — atlas не затронут, (в) pagefind Candidate Merge Gate — инфра-класс, не наш scope, (г) #2459 W65 — keep draft, fetch/fast-forward для будущего editor'а; (д) #2500 sketch owner-а option 2 — narrow rule; (е) #2501/#2459/#2496 все на accepted SYSTEM main. За владельцем без изменений: G6 ACK, labels регенерация при интеграции (`ded9a181…`), gate reconciliation F38, #2500 review, #2501 merge.
 
 ---
 
