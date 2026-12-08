@@ -1164,6 +1164,46 @@ try {
         if(await cards.count()!==1)throw Error('Gill linked-card source missing or ambiguous');
         const actual=await cards.locator('a[href]').evaluateAll(links=>links.map(link=>link.href));
         if(JSON.stringify(actual)!==JSON.stringify(gillTargets))throw Error('Gill authored target inventory changed');
+        // Full names must retain the authored description although only the
+        // short title is a physical link annotation. Screen hit area remains
+        // the entire card at both common responsive widths.
+        if(!stress){
+          const expectedNames=[
+            'Исторический контекст Диссентеры, Саутварк, Козий двор (Goat’s Yard), Картер-Лейн и книги.',
+            'Часть I: Человек Детство, обращение, семья и Декларация.',
+            'Часть II: Учёный Экзегеза, раввинистика, Троица и Свод богословия.',
+            'Часть III: Экзегет Экзегеза семи спорных текстов, полемика с Уитби, провозглашение против предложения, отвержение и долг веры.',
+            'Часть IV: Наследие Уэсли, гиперкальвинизм, Америка, ислам, Рим и Сперджен.'
+          ];
+          for(const width of [390,1280]){
+            await page.setViewportSize({width,height:900});
+            await page.evaluate(async()=>{await document.fonts?.ready;});
+            for(let i=0;i<expectedNames.length;i++){
+              const link=cards.getByRole('link',{name:expectedNames[i],exact:true});
+              if(await link.count()!==1)throw Error('Gill card accessible name changed: '+i);
+              await link.scrollIntoViewIfNeeded();
+              // Use the physical card, not the link box, to sample margins
+              // and description. No injected CSS or event simulation.
+              const witness=await link.evaluate(a=>{
+                const host=a.closest('.gill-linked-card');
+                if(!host)return {ok:false,reason:'semantic host missing'};
+                const r=host.getBoundingClientRect();
+                const points=[[r.left+5,r.top+5],[r.right-5,r.top+5],[r.left+r.width/2,r.bottom-5]];
+                const hits=points.map(([x,y])=>document.elementFromPoint(x,y)?.closest('a')===a);
+                return {ok:hits.every(Boolean)&&getComputedStyle(host).hyphens==='none',hits};
+              });
+              if(!witness.ok)throw Error('Gill card screen hit-area witness: '+width+'/'+i+' '+JSON.stringify(witness));
+            }
+            await cards.getByRole('link',{name:expectedNames[0],exact:true}).focus();
+            for(let i=1;i<expectedNames.length;i++){
+              await page.keyboard.press('Tab');
+              const link=cards.getByRole('link',{name:expectedNames[i],exact:true});
+              if(!await link.evaluate(a=>document.activeElement===a&&a.matches(':focus-visible')))
+                throw Error('Gill card keyboard order/focus-visible drift: '+width+'/'+i);
+            }
+          }
+          await page.setViewportSize({width:1240,height:900});
+        }
         if(stress) {
           await cards.evaluate((grid,{markers,sentence})=>{
             const first=grid.firstElementChild;
