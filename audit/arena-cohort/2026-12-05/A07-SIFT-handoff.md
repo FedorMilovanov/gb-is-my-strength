@@ -392,3 +392,11 @@ node scripts/scripture-occurrence-index-contract.mjs --dist=dist --enforce-hosts
 - Code path read (not executed): `js/reader-library-research-core.js` — `onScroll` captures `expected` at scroll time, 800 ms debounce, `updateProgress` CAS on exact record equality, `refreshReading`/`onStorage` cancel pending intents unless the exact acknowledged own successor. The cold tab's queued scroll write became canonical over the foreign record; mechanism is **hypothesis with code pointers**, not proven (no runtime witness available).
 - Ownership: #2464 «fix(reader): preserve cross-tab reading progress in WebKit» (draft `be95178fe`). No writes there and none to reader files.
 - W356 also accepts the fixtures-on-default-direction but not full host acceptance; enforcement stays opt-in because 68 destinations are not re-anchored and that data belongs to #2445.
+
+## Round 23 — a machine-readable defect inventory for the re-anchoring lane
+
+- Rollback #15 recovered from the remote lane → `e06ba87f5`; `main` unchanged at `6364ba5` (already merged).
+- CI on `e06ba87f5`: 37 pass / 3 skipping / 1 fail (`Consent UI`, external TTS step 7) / 8 pending at inspection — **the Reader job passed (32m13s)**, i.e. the WebKit foreign-conflict witness did not reproduce on this head; TTS fails exactly as §Z.1 describes.
+- New in-lane capability: `--host-report=<path>` on `scripts/scripture-occurrence-index-contract.mjs` emits the full anchored-destination inventory (requires `--dist`, default behaviour unchanged, deterministic output — two runs produced byte-identical files, `md5 47b06595…`).
+- Artifact `audit/arena-cohort/2026-12-05/a07-host-defects.json`: 622 destinations / 1930 occurrences, **68 defect destinations / 95 occurrences / 40 routes**, by kind `document-root` 33, `closed-accordion-body` 20, `inline` 11, `control` 3, `container` 1. Row-level sums verified against the totals, so the list is exhaustive rather than truncated — this is the input `data/scripture-search-index.json` (#2445) needs to re-anchor before `--enforce-hosts` can ever be switched on.
+- Not done on purpose: no enforcement toggle, no index edits, no route edits, no acceptance claim.

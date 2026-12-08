@@ -29,7 +29,9 @@ const DIST_ARGUMENT = process.argv.find((argument) => argument.startsWith('--dis
 const DIST_ROOT = DIST_ARGUMENT ? path.resolve(ROOT, DIST_ARGUMENT.slice('--dist='.length)) : null;
 const HOST_AUDIT = process.argv.includes('--audit-hosts');
 const HOST_ENFORCE = process.argv.includes('--enforce-hosts');
-const HOST_AUDIT_ENABLED = HOST_AUDIT || HOST_ENFORCE;
+const HOST_REPORT_ARGUMENT = process.argv.find((argument) => argument.startsWith('--host-report='));
+const HOST_REPORT_PATH = HOST_REPORT_ARGUMENT ? path.resolve(ROOT, HOST_REPORT_ARGUMENT.slice('--host-report='.length)) : null;
+const HOST_AUDIT_ENABLED = HOST_AUDIT || HOST_ENFORCE || Boolean(HOST_REPORT_PATH);
 const errors = [];
 
 function fail(message) {
@@ -303,6 +305,46 @@ async function runDestinationHostOracleFixtures() {
   }
 }
 
+// Machine-readable inventory of every anchored destination, for the lane that will re-anchor the
+// index (data/scripture-search-index.json, #2445). Sorted and timestamp-free so a diff is meaningful.
+function writeDestinationHostReport(destinations) {
+  const rows = [...destinations.values()]
+    .map((record) => ({
+      route: record.route,
+      anchor: record.anchor,
+      tag: record.tag,
+      kind: record.kind,
+      defect: HOST_DEFECT_KINDS.has(record.kind),
+      occurrences: record.weight,
+      ...(record.firstKind ? { firstKind: record.firstKind } : {}),
+      ...(record.duplicates ? { duplicates: record.duplicates } : {}),
+      reason: record.reason,
+    }))
+    .sort((left, right) => (left.route === right.route
+      ? left.anchor.localeCompare(right.anchor)
+      : left.route.localeCompare(right.route)));
+  const defects = rows.filter((row) => row.defect);
+  const byRoute = new Map();
+  for (const row of defects) byRoute.set(row.route, (byRoute.get(row.route) || 0) + row.occurrences);
+  const report = {
+    generated_by: 'scripts/scripture-occurrence-index-contract.mjs --host-report',
+    totals: {
+      destinations: rows.length,
+      occurrences: rows.reduce((sum, row) => sum + row.occurrences, 0),
+      defect_destinations: defects.length,
+      defect_occurrences: defects.reduce((sum, row) => sum + row.occurrences, 0),
+      defect_routes: byRoute.size,
+    },
+    defect_routes: [...byRoute.entries()]
+      .map(([route, occurrences]) => ({ route, occurrences }))
+      .sort((left, right) => right.occurrences - left.occurrences || left.route.localeCompare(right.route)),
+    destinations: rows,
+  };
+  fs.mkdirSync(path.dirname(HOST_REPORT_PATH), { recursive: true });
+  fs.writeFileSync(HOST_REPORT_PATH, `${JSON.stringify(report, null, 1)}\n`);
+  console.log(`Scripture destination host report written: ${path.relative(ROOT, HOST_REPORT_PATH)} (${defects.length} defects / ${report.totals.defect_occurrences} occurrences across ${byRoute.size} routes)`);
+}
+
 function reportDestinationHostAudit(destinations) {
   const byKind = new Map();
   let totalWeight = 0;
@@ -456,7 +498,7 @@ if (!fs.existsSync(OUTPUT_FILE)) {
   const destinationHosts = new Map();
 
   if (HOST_AUDIT_ENABLED && !DIST_ROOT) {
-    fail('--audit-hosts/--enforce-hosts require --dist=<production-like dist root>');
+    fail('--audit-hosts/--enforce-hosts/--host-report require --dist=<production-like dist root>');
   }
   // The classifier fixtures are pure (inline HTML, no dist) and they guard the oracle itself, so
   // they run on every invocation: audit mode is an extra report, not a precondition for the
@@ -578,6 +620,7 @@ if (!fs.existsSync(OUTPUT_FILE)) {
 
   if (!errors.length) {
     if (HOST_AUDIT_ENABLED) reportDestinationHostAudit(destinationHosts);
+    if (!errors.length && HOST_REPORT_PATH) writeDestinationHostReport(destinationHosts);
     if (!errors.length) {
       const suffix = DIST_ROOT ? `; dist witnessed ${witnessedRoutes.size} routes` : '';
       console.log(`Scripture occurrence index contract passed: ${references.length} references, ${occurrenceCount} occurrences, ${canonicalTextCount} curated text records${suffix}.`);
