@@ -6,9 +6,11 @@
  * durable route/component screenshots.
  */
 import { createServer } from 'node:http';
-import { readFile, stat, mkdir, writeFile } from 'node:fs/promises';
+import { readFile, stat, mkdir, writeFile, realpath, mkdtemp, rm, symlink } from 'node:fs/promises';
 import { existsSync } from 'node:fs';
-import { join, extname, dirname } from 'node:path';
+import { join, extname, dirname, resolve, relative, isAbsolute, sep } from 'node:path';
+import { tmpdir } from 'node:os';
+import assert from 'node:assert/strict';
 import { fileURLToPath } from 'node:url';
 import { createRequire } from 'node:module';
 
@@ -57,20 +59,23 @@ function rec(vp, route, contract, ok, detail = '', diagnostics) {
 function slug(route) {
   return route === '/' ? 'home' : route.replace(/^\/+|\/+$/g, '').replace(/[^a-z0-9а-яё_-]+/gi, '-').slice(0, 80);
 }
-function routeFile(pathname) {
-  const clean = decodeURIComponent(pathname.split('?')[0]).replace(/^\/+/, '');
-  return join(DIST, clean, clean.endsWith('.html') ? '' : 'index.html');
+function inside(root, file) {
+  const rel = relative(root, file);
+  return rel === '' || (!isAbsolute(rel) && rel !== '..' && !rel.startsWith('..' + sep));
 }
 
-async function serve() {
+// The browser must see the certified output, never a source-tree fallback.
+async function serve(dist = DIST) {
+  const root = await realpath(dist);
   const server = createServer(async (req, res) => {
     try {
-      const pathname = new URL(req.url || '/', 'http://127.0.0.1').pathname;
-      let file = pathname.includes('.') && !pathname.endsWith('/')
-        ? join(DIST, pathname.replace(/^\/+/, ''))
-        : routeFile(pathname);
-      try { if ((await stat(file)).isDirectory()) file = join(file, 'index.html'); }
-      catch { file = join(ROOT, pathname.replace(/^\/+/, '')); }
+      const pathname = decodeURIComponent(new URL(req.url || '/', 'http://127.0.0.1').pathname);
+      if (pathname.includes('\\') || pathname.includes('\0') || pathname.split('/').includes('..')) throw new Error('invalid path');
+      let file = resolve(root, '.' + pathname);
+      if (!inside(root, file)) throw new Error('outside dist');
+      if ((await stat(file)).isDirectory()) file = join(file, 'index.html');
+      file = await realpath(file);
+      if (!inside(root, file) || !(await stat(file)).isFile()) throw new Error('outside dist or not a file');
       const body = await readFile(file);
       res.writeHead(200, { 'content-type': MIME[extname(file).toLowerCase()] || 'application/octet-stream', 'cache-control': 'no-store' });
       res.end(body);
@@ -81,6 +86,48 @@ async function serve() {
   });
   await new Promise((resolve) => server.listen(0, '127.0.0.1', resolve));
   return { server, base: `http://127.0.0.1:${server.address().port}` };
+}
+
+async function verifyDistServer() {
+  const fixture = await mkdtemp(join(tmpdir(), 'gb-bible-dist-'));
+  const dist = join(fixture, 'dist');
+  const write = async (file, value) => {
+    await mkdir(dirname(file), { recursive: true });
+    await writeFile(file, value);
+  };
+  let server;
+  try {
+    await write(join(fixture, 'js/site.js'), 'root source only');
+    await write(join(fixture, 'index.html'), 'root html only');
+    await write(join(dist, 'index.html'), 'dist home');
+    await write(join(dist, 'app/index.html'), 'dist app');
+    await write(join(dist, 'js/ok.js'), 'dist JS');
+    await write(join(dist, 'a.b/index.html'), 'dist dotted directory');
+    const cases = [
+      ['/', 200, 'dist home'], ['/app/', 200, 'dist app'], ['/app', 200, 'dist app'],
+      ['/js/ok.js?v=abcd', 200, 'dist JS'], ['/a.b/', 200, 'dist dotted directory'],
+      ['/js/site.js?v=abcd', 404, 'not found'], ['/missing/', 404, 'not found'],
+      ['/%2e%2e%2fjs/site.js', 404, 'not found'], ['/%2e%2e%5cjs/site.js', 404, 'not found'],
+      ['/%00', 404, 'not found'],
+    ];
+    // Windows may require developer mode/admin privileges for file symlinks.
+    // The hosted Linux contract always exercises this negative control.
+    if (process.platform !== 'win32') {
+      await symlink(join(fixture, 'js/site.js'), join(dist, 'leak.js'));
+      cases.push(['/leak.js', 404, 'not found']);
+    }
+    const running = await serve(dist);
+    server = running.server;
+    for (const [url, status, body] of cases) {
+      const response = await fetch(running.base + url);
+      assert.equal(response.status, status, 'dist server status: ' + url);
+      assert.equal(await response.text(), body, 'dist server bytes: ' + url);
+    }
+    console.log(`Bible App dist-only HTTP server: ${cases.length}/${cases.length} controls PASS`);
+  } finally {
+    if (server) await new Promise((resolve) => server.close(resolve));
+    await rm(fixture, { recursive: true, force: true });
+  }
 }
 
 async function launchBrowser() {
@@ -383,6 +430,7 @@ async function runViewport(browser, base, vp) {
 }
 
 if (!existsSync(DIST)) throw new Error('dist/ missing; build production-like dist first');
+await verifyDistServer();
 await mkdir(REPORTS, { recursive: true });
 const { server, base } = await serve();
 let browser;
