@@ -856,6 +856,16 @@ Main ушёл `6364ba54 → a8820c6b202137975176079d3450bdd78d1fdc6c` — тол
 
 ---
 
+### F41. Восстановление checkout, новые HEAD #2459/#2496, W33
+
+**FACT.** Локальный checkout снова был возвращён на base `3f8f9d9d091c2ecb4b19b3f9bef77004a14c74bb`. Все tracked-блобы совпали с удалённым HEAD `64ed61b8cf54527b8b4b5750361d9eef61070a3c` (единственный «MISMATCH» — symlink `images/articles/genesis6`); все 26 untracked-блобов совпали, кроме чужих `ARGUS-7.md`/`a380967a.md`. Выполнен `git reset --mixed 64ed61b8`. Main не менялся (`a8820c6b202137975176079d3450bdd78d1fdc6c`).
+
+#2459 обновлён до `01e768ce866a5640a024f93569ca658fa908e545`: exact check-runs — 0 success, 45 без conclusion, 2 cancelled, 3 skipped; Round 26: каждый из 68 дефектов получил механическую `suggestion` (35 preceding-section, 33 following-section, 0 none), независимо проверено regex-методом 68/68, файл детерминирован (md5 `05a57f0b…`). #2496 обновлён до `e686bc9a1189daa33892453c99ece1f59747eada`: exact check-runs — 0 success, 35 без conclusion, 3 skipped; только base-синхронизация с main `a8820c6b`, 6 own blobs неизменны, behind=0. #2493 не менялся (`f18581fe`), но W33 сохраняет W32-фикс как detached commit `4421858f7b95ad2ee48c2fad6328d4cfd688ddcf` (parents `f18581fe` + `a8820c6b`, 3959/3959 entries, legacy fixture 23/23 в VM-адаптере) — checkpoint, не обход Guard; hosted CI старого HEAD: queued 26, success 8, cancelled 1.
+
+`git merge-tree --write-tree`: наша ветка с main — конфликт только `scripts/atlas-gate.js` (дерево `0934bb1b4bcad87c7e96659e9bfee7ce27327dde`); с #2459/#2496 — только гейт. На нашей ветке при Node 22.23.4/npm 10.9.9: placement 127/0, invariant 113/14, G7 123/144/11; inventory и labels freshness — exit 1 по прежним причинам; gate только G6 красный (11 зелёных строк). Реальные файлы не менялись.
+
+---
+
 ### 7а. Пробел в охвате, который я обнаружил по ходу
 
 `atlas-gate.js`, `atlas-label-audit.js`, `atlas-data-check.js` и `atlas-inventory.js` **не вызываются ни из одного workflow**. Все четыре — ручные инструменты. Практическое следствие: у Atlas нет автоматического гейта качества данных в CI; `maps:validate` (в `validate:static-publication`) вызывает только `validate-map-routes.js` + `check-map-publication-status.js`, где проверяется публикация и структура маршрута, но не коллизии подписей, не геометрия маркеров и не инвентарь. Поэтому дефект D1 мог жить незамеченным: он никогда не запускался там, где кто-то смотрит на результат.
