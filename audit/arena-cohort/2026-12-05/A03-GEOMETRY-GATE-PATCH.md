@@ -242,7 +242,7 @@ GB_PLAYWRIGHT_CHROMIUM=<chromium> node A03-export-visibility-verify.cjs <clean-b
 ```
 
 Ожидания: gate 7/7 `pass: true` (resolver 12/12, routeGap 9/9, композиция authored + exact-KANON 2/2);
-transaction 12/12; visibility `pass: true` (18 фикстур). Парк: 11/11 дважды, leftovers 0 —
+transaction 13/13; visibility `pass: true` (18 фикстур). Парк: 11/11 дважды, leftovers 0 —
 `audit/evidence/a03-geometry-2026-12-05/export-park-journal*.json`.
 
 ### 5.2 Реальный composed tree `#2448 × #2466`
@@ -268,7 +268,7 @@ Evidence: `export-park-composed.json`, `export-park-composed-rerun.json`.
 Оба пути интеграции проверены и эквивалентны: дерево, собранное тремя helper'ами, и дерево,
 собранное копированием `patches/*.patched.js` поверх `71b2d960`, совпадают побайтово
 (`sha256` route `b3ed6767…`, sheet `153f252b…`, `diff -rq scripts` чист). На копии-дереве прогнаны
-gate 7/7 и transaction 12/12 (`gate-verification-plaincopy.json`,
+gate 7/7 и transaction 13/13 (`gate-verification-plaincopy.json`,
 `export-transaction-verification-plaincopy.json`). Повторный запуск каждого helper'а на уже
 патченном дереве корректно отказывает с exit 1 — идемпотентности «на глаз» нет.
 

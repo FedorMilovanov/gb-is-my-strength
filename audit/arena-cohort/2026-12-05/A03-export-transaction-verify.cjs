@@ -6,19 +6,21 @@
 //   2. injected preview failure: the previously published trio stays byte-for-byte intact;
 //   3. injected hires failure: same preservation;
 //   4. injected promotion failure: backups are rolled back byte-for-byte;
-//   5. SIGKILL between backups and promotion: the next run recovers the old trio
+//   5. injected failure between the trio renames: the artifact that was already promoted is
+//      rolled back and all three previous files stay byte-for-byte intact;
+//   6. SIGKILL between backups and promotion: the next run recovers the old trio
 //      from `.bak-<pid>`, drops the killed run's staging and publishes normally;
-//   6. SIGKILL after the trio was renamed into place but before the backups were
+//   7. SIGKILL after the trio was renamed into place but before the backups were
 //      dropped: the next run prunes the dead `.bak-<pid>` copies, keeps the trio;
-//   7. SIGKILL in the middle of the promotions: the journal makes the next run roll
+//   8. SIGKILL in the middle of the promotions: the journal makes the next run roll
 //      the whole trio back to the previous generation, never a mixed one;
-//   8. the same interruption on a first export (no previous trio): recovery removes
+//   9. the same interruption on a first export (no previous trio): recovery removes
 //      the partially published files instead of inventing a generation;
-//   9. a partial promotion left by a pre-journal handoff (no journal, backups + staging):
+//  10. a partial promotion left by a pre-journal handoff (no journal, backups + staging):
 //      recovery rolls the whole trio back instead of mixing generations;
-//  10. a corrupt journal fails closed: nothing is deleted until a human looks;
-//  11. a syntactically valid but empty `targets: []` journal is rejected by schema, not accepted;
-//  12. a well-formed journal that names a backup which is gone fails closed before any mutation.
+//  11. a corrupt journal fails closed: nothing is deleted until a human looks;
+//  12. a syntactically valid but empty `targets: []` journal is rejected by schema, not accepted;
+//  13. a well-formed journal that names a backup which is gone fails closed before any mutation.
 // Failure injection edits only the disposable copy, never the shipped patch.
 //
 // Usage:
@@ -132,7 +134,7 @@ async function main() {
       okLeftovers.length === 0
   });
 
-  // 2-4. Injected failures after a good trio exists.
+  // 2-5. Injected failures after a good trio exists.
   const injections = [
     {
       scenario: 'preview-failure',
@@ -148,6 +150,14 @@ async function main() {
       scenario: 'promotion-failure',
       anchor: "    for (const name of ARTIFACT_NAMES(slug)) {\n      fs.renameSync(path.join(stageDir, name), path.join(OUTDIR, name));",
       replacement: "    throw new Error('injected promotion failure');\n    for (const name of ARTIFACT_NAMES(slug)) {\n      fs.renameSync(path.join(stageDir, name), path.join(OUTDIR, name));"
+    },
+    {
+      // The previous-suite gap: the first artifact is already renamed into place when the
+      // second one fails, so the rollback has to take the new file back out and restore the
+      // previous generation from its backup. Nothing here may survive as a mixed trio.
+      scenario: 'mid-promotion-failure',
+      anchor: "    for (const name of ARTIFACT_NAMES(slug)) {\n      fs.renameSync(path.join(stageDir, name), path.join(OUTDIR, name));",
+      replacement: "    for (const name of ARTIFACT_NAMES(slug)) {\n      if (name.endsWith('-preview.png')) throw new Error('injected mid-promotion failure');\n      fs.renameSync(path.join(stageDir, name), path.join(OUTDIR, name));"
     }
   ];
 

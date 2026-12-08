@@ -1,7 +1,7 @@
 {
-  "generatedAt": "2026-12-07T20:20:30.307Z",
+  "generatedAt": "2026-12-08T03:41:58.811Z",
   "node": "v22.23.4",
-  "source": "/tmp/a03-tx-only",
+  "source": "/tmp/a03-full",
   "scenarios": [
     {
       "scenario": "success-replaces-stale-trio",
@@ -47,22 +47,31 @@
       "pass": true
     },
     {
+      "scenario": "mid-promotion-failure",
+      "seeded": true,
+      "exitCode": 1,
+      "stderr": "[export] ishod FAILED: injected mid-promotion failure\n\n❌ EXPORT: 1 карт(ы) с ошибками",
+      "preservedByteForByte": true,
+      "leftovers": [],
+      "pass": true
+    },
+    {
       "scenario": "crash-interrupted-promotion",
       "crashSignal": "SIGKILL",
       "crashState": {
         "signal": "SIGKILL",
         "svgMissing": true,
         "backupFiles": [
-          "ishod.svg.bak-8327"
+          "ishod.svg.bak-2643"
         ],
         "stagedLeft": [
-          ".stage-ishod-lW0Kt4"
+          ".stage-ishod-QwZZEw"
         ],
         "previewPreserved": true,
         "hiresPreserved": true
       },
       "recoveryExit": 0,
-      "recoveryStderr": "[export] ishod: recovered after an interrupted promotion: ishod.svg, .stage-ishod-lW0Kt4, .promote-ishod.json",
+      "recoveryStderr": "[export] ishod: recovered after an interrupted promotion: ishod.svg, .stage-ishod-QwZZEw, .promote-ishod.json",
       "recovered": true,
       "trioPublished": true,
       "leftovers": [],
@@ -75,16 +84,16 @@
         "signal": "SIGKILL",
         "trioPresent": true,
         "backupsLeft": [
-          "ishod-hires.png.bak-8616",
-          "ishod-preview.png.bak-8616",
-          "ishod.svg.bak-8616"
+          "ishod-hires.png.bak-2932",
+          "ishod-preview.png.bak-2932",
+          "ishod.svg.bak-2932"
         ],
         "stagedLeft": [
-          ".stage-ishod-eLMmgg"
+          ".stage-ishod-AnuHr7"
         ]
       },
       "recoveryExit": 0,
-      "recoveryStderr": "[export] ishod: recovered after an interrupted promotion: ishod.svg.bak-8616, ishod-preview.png.bak-8616, ishod-hires.png.bak-8616, .stage-ishod-eLMmgg, .promote-ishod.json",
+      "recoveryStderr": "[export] ishod: recovered after an interrupted promotion: ishod.svg.bak-2932, ishod-preview.png.bak-2932, ishod-hires.png.bak-2932, .stage-ishod-AnuHr7, .promote-ishod.json",
       "prunedBackupsLogged": true,
       "trioPublished": true,
       "leftovers": [],
@@ -99,20 +108,20 @@
         "previewMissing": true,
         "hiresMissing": true,
         "backupsLeft": [
-          "ishod-hires.png.bak-8915",
-          "ishod-preview.png.bak-8915",
-          "ishod.svg.bak-8915"
+          "ishod-hires.png.bak-3220",
+          "ishod-preview.png.bak-3220",
+          "ishod.svg.bak-3220"
         ],
         "journalLeft": [
           ".promote-ishod.json"
         ],
         "stagedLeft": [
-          ".stage-ishod-QUbRTZ"
+          ".stage-ishod-fNYcGc"
         ]
       },
       "rollback": {
         "exitCode": 1,
-        "stderr": "[export] ishod: recovered after an interrupted promotion: ishod.svg, ishod-preview.png, ishod-hires.png, .stage-ishod-QUbRTZ, .promote-ishod.json\n[export] ishod FAILED: stop right after recovery\n\n❌ EXPORT: 1 карт(ы) с ошибками",
+        "stderr": "[export] ishod: recovered after an interrupted promotion: ishod.svg, ishod-preview.png, ishod-hires.png, .stage-ishod-fNYcGc, .promote-ishod.json\n[export] ishod FAILED: stop right after recovery\n\n❌ EXPORT: 1 карт(ы) с ошибками",
         "restoredPreviousGeneration": true,
         "leftovers": []
       },
@@ -135,12 +144,12 @@
           ".promote-ishod.json"
         ],
         "stagedLeft": [
-          ".stage-ishod-HaJC6J"
+          ".stage-ishod-sScKzy"
         ]
       },
       "rollback": {
         "exitCode": 1,
-        "stderr": "[export] ishod: recovered after an interrupted promotion: .stage-ishod-HaJC6J, .promote-ishod.json\n[export] ishod FAILED: stop right after recovery\n\n❌ EXPORT: 1 карт(ы) с ошибками",
+        "stderr": "[export] ishod: recovered after an interrupted promotion: .stage-ishod-sScKzy, .promote-ishod.json\n[export] ishod FAILED: stop right after recovery\n\n❌ EXPORT: 1 карт(ы) с ошибками",
         "publicFiles": [],
         "leftovers": []
       },
@@ -161,7 +170,7 @@
         "journal": 0
       },
       "rollbackExit": 1,
-      "rollbackStderr": "[export] ishod: recovered after an interrupted promotion: ishod.svg, ishod-preview.png, ishod-hires.png, .stage-ishod-7qUhA2\n[export] ishod FAILED: stop right after recovery\n\n❌ EXPORT: 1 карт(ы) с ошибками",
+      "rollbackStderr": "[export] ishod: recovered after an interrupted promotion: ishod.svg, ishod-preview.png, ishod-hires.png, .stage-ishod-Z0MGN5\n[export] ishod FAILED: stop right after recovery\n\n❌ EXPORT: 1 карт(ы) с ошибками",
       "restoredPreviousGeneration": true,
       "leftovers": [],
       "pass": true,
@@ -173,14 +182,14 @@
       "scenario": "invalid-journal-fail-closed",
       "preserved": {
         "exitCode": 1,
-        "stderr": "[export] ishod FAILED: transaction journal .promote-ishod.json is not a valid transaction record (Unexpected end of JSON input); refusing to guess about the published trio, backups and staging are preserved in /tmp/a03-tx-hn2uD0/invalid-journal-fail-closed/images/atlas-export. Restore the previous generation by hand, then remove the journal and rerun.\n\n❌ EXPORT: 1 карт(ы) с ошибками",
+        "stderr": "[export] ishod FAILED: transaction journal .promote-ishod.json is not a valid transaction record (Unexpected end of JSON input); refusing to guess about the published trio, backups and staging are preserved in /tmp/a03-tx-VdUVOl/invalid-journal-fail-closed/images/atlas-export. Restore the previous generation by hand, then remove the journal and rerun.\n\n❌ EXPORT: 1 карт(ы) с ошибками",
         "svgUntouched": true,
         "backups": 3,
         "staged": 1,
         "journalPresent": true
       },
       "rollbackExit": 1,
-      "rollbackStderr": "[export] ishod: recovered after an interrupted promotion: ishod.svg, ishod-preview.png, ishod-hires.png, .stage-ishod-sDlaEP\n[export] ishod FAILED: stop right after recovery\n\n❌ EXPORT: 1 карт(ы) с ошибками",
+      "rollbackStderr": "[export] ishod: recovered after an interrupted promotion: ishod.svg, ishod-preview.png, ishod-hires.png, .stage-ishod-HamoVm\n[export] ishod FAILED: stop right after recovery\n\n❌ EXPORT: 1 карт(ы) с ошибками",
       "restoredPreviousGeneration": true,
       "recoveryExit": 0,
       "trioPublished": true,
@@ -191,7 +200,7 @@
       "scenario": "journal-empty-targets",
       "preserved": {
         "exitCode": 1,
-        "stderr": "[export] ishod FAILED: transaction journal .promote-ishod.json is not a valid transaction record (unexpected shape); refusing to guess about the published trio, backups and staging are preserved in /tmp/a03-tx-hn2uD0/journal-empty-targets/images/atlas-export. Restore the previous generation by hand, then remove the journal and rerun.\n\n❌ EXPORT: 1 карт(ы) с ошибками",
+        "stderr": "[export] ishod FAILED: transaction journal .promote-ishod.json is not a valid transaction record (unexpected shape); refusing to guess about the published trio, backups and staging are preserved in /tmp/a03-tx-VdUVOl/journal-empty-targets/images/atlas-export. Restore the previous generation by hand, then remove the journal and rerun.\n\n❌ EXPORT: 1 карт(ы) с ошибками",
         "svgUntouched": true,
         "backups": 3,
         "staged": 1,
@@ -206,7 +215,7 @@
       "scenario": "journal-missing-backup",
       "preserved": {
         "exitCode": 1,
-        "stderr": "[export] ishod FAILED: transaction journal .promote-ishod.json names backups that are gone (ishod-hires.png.bak-4242); refusing to touch the trio, staging and the remaining backups in /tmp/a03-tx-hn2uD0/journal-missing-backup/images/atlas-export are preserved.\n\n❌ EXPORT: 1 карт(ы) с ошибками",
+        "stderr": "[export] ishod FAILED: transaction journal .promote-ishod.json names backups that are gone (ishod-hires.png.bak-4242); refusing to touch the trio, staging and the remaining backups in /tmp/a03-tx-VdUVOl/journal-missing-backup/images/atlas-export are preserved.\n\n❌ EXPORT: 1 карт(ы) с ошибками",
         "svgUntouched": true,
         "backups": [
           "ishod-preview.png.bak-4242",
