@@ -967,6 +967,23 @@ Main ушёл `6364ba54 → a8820c6b202137975176079d3450bdd78d1fdc6c` — тол
 
 ---
 
+### F48. CI-прогресс на точных heads (queue→зелёные); #2451 red класса «Legacy reference inventory» (step 13), log недоступен (EOF); heads не менялись
+
+**FACT.** Локальный checkout уже был на `3b98b294` (revert между ходами не произошёл). Main не менялся (`b7f5ec748af00e25c6b86feb2db9faab4f3d6386`). **Ни один чужой head не менялся** между F47 и F48. Уточнение CI на тех же точных heads (готовность ≠ PASS, только завершение):
+
+- #2466 `3772f21b`: **18 success** (было 0), 5 pending, 1 skipped, **0 failures**;
+- #2496 `9dbc560e`: **19 success** (было 14), 21 pending, 3 skipped, **0 failures**;
+- #2495 `e97c7c83`: **7 success** (было 4), 3 pending, 1 skipped, **0 failures**;
+- #2493 `2fd98a27`: без изменений (40 success / 3 failures / 6 skipped / 14 pending; Reader controls + 2× guard — прежний отказ, не наш scope);
+- #2459 `86956ba9`: **0 success / 45 pending / 3 skipped, 0 failures** — guard red остаётся (`404.html` collision с #2451, F47);
+- **#2451 `22ee8235` — 6 success / 1 failure**: job `guard` (run `48118571976`, job `147662610620`), failed step **13 `Legacy reference inventory and explicit path API`** (completed, `exit≠0`); при этом step 4 `Resolve live PR diff authority` **skipped** и step 6 `Guard active lane collisions` **skipped** (в отличие от #2459, где step 6 fail по `404.html`). Step 7 `Asset revision drift (read-only)` — success. **Причина отказа не установлена:** попытка вычитать failed log даёт тот же `EOF` от results-receiver, что и ранее; выводов о корневом дефекте не делаю. Это не шаги, пересекающиеся с нашим scope (не atlas).
+
+`git merge-tree` без изменений относительно F47 (ours×#2451/#2459/#2466/#2462/#2496/#2495 — gate-only, у #2466 gate+inventory; ours×main `b7f5ec74` — gate-only). Собственный HEAD: placement 0, invariant 0, freshness/inventory exit 1, contract 0, gate exit 1 только G6 (11 зелёных строк). Реальные файлы не менялись.
+
+**Вывод:** CI продвигается без наших правок; единственное новое красное — #2451 step 13 (Legacy reference inventory), log недоступен, root cause не установлен; #2459/#2493 красные прежнего класса. За владельцем без изменений: G6 ACK, labels регенерация при интеграции, gate reconciliation F38, generated-artifact координация (#2451↔#2459).
+
+---
+
 ### 7а. Пробел в охвате, который я обнаружил по ходу
 
 `atlas-gate.js`, `atlas-label-audit.js`, `atlas-data-check.js` и `atlas-inventory.js` **не вызываются ни из одного workflow**. Все четыре — ручные инструменты. Практическое следствие: у Atlas нет автоматического гейта качества данных в CI; `maps:validate` (в `validate:static-publication`) вызывает только `validate-map-routes.js` + `check-map-publication-status.js`, где проверяется публикация и структура маршрута, но не коллизии подписей, не геометрия маркеров и не инвентарь. Поэтому дефект D1 мог жить незамеченным: он никогда не запускался там, где кто-то смотрит на результат.
