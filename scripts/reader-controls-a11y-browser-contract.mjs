@@ -2261,6 +2261,180 @@ async function auditGillTooltipSelection(browser, origin) {
   return { caseId, checks };
 }
 
+async function auditArticleScrollableRegions(browser, origin) {
+  const caseId = 'article-scrollable-regions-aria-ownership';
+  const checks = [];
+  const ctx = await browser.newContext({
+    viewport: MOBILE, isMobile: false, hasTouch: false,
+    serviceWorkers: 'block', reducedMotion: 'reduce',
+  });
+  const page = await ctx.newPage();
+  try {
+    await page.goto(origin + '/nagornaya/chast-1/', { waitUntil: 'load' });
+    await page.waitForFunction(() => Boolean(window.GBArticleInteractions?.scrollableRegions), null, { timeout: 10000 });
+    await page.waitForTimeout(150);
+
+    // 1. Real overflow -> fit -> overflow on native Nagornaya .overflow-x-auto regions + authored & external mutations.
+    const initial = await page.evaluate(() => {
+      const regions = Array.from(document.querySelectorAll('main .overflow-x-auto'));
+      if (regions.length < 3) return { count: regions.length };
+      // Fixture A: region[0] keeps pure runtime-generated attributes.
+      // Fixture B: region[1] simulates authored aria-label without role/tabindex, re-synced cleanly.
+      const authored = regions[1];
+      authored.removeAttribute('tabindex');
+      authored.removeAttribute('role');
+      delete authored.dataset.gbScrollRegion;
+      delete authored.dataset.gbScrollRegionOwner;
+      delete authored.dataset.gbScrollRegionAria;
+      delete authored.dataset.gbScrollRegionTabindex;
+      delete authored.dataset.gbScrollRegionRole;
+      delete authored.dataset.gbScrollRegionLabel;
+      authored.setAttribute('aria-label', 'Сравнение переводов');
+      window.GBArticleInteractions.scrollableRegions.sync();
+      // Fixture C: region[2] gets externally mutated role/aria-label/tabindex after runtime injection.
+      const external = regions[2];
+      const preMutate = {
+        tabindex: external.getAttribute('tabindex'),
+        role: external.getAttribute('role'),
+        label: external.getAttribute('aria-label'),
+      };
+      external.setAttribute('role', 'group');
+      external.setAttribute('aria-label', 'Новая подпись');
+      external.setAttribute('tabindex', '-1');
+
+      const snap = (el) => ({
+        tabindex: el.getAttribute('tabindex'),
+        role: el.getAttribute('role'),
+        label: el.getAttribute('aria-label'),
+        sw: el.scrollWidth,
+        cw: el.clientWidth,
+      });
+      return {
+        count: regions.length,
+        preMutate,
+        plain: snap(regions[0]),
+        authored: snap(authored),
+        external: snap(external),
+      };
+    });
+    record(checks, caseId + '-overflow-initial',
+      'overflowing regions populate runtime attributes without overwriting authored aria-label',
+      initial.count >= 3 &&
+      initial.plain.sw > initial.plain.cw + 1 &&
+      initial.plain.tabindex === '0' && initial.plain.role === 'region' && Boolean(initial.plain.label) &&
+      initial.authored.tabindex === '0' && initial.authored.role === 'region' && initial.authored.label === 'Сравнение переводов' &&
+      initial.preMutate.tabindex === '0' && initial.preMutate.role === 'region' && Boolean(initial.preMutate.label),
+      initial);
+
+    // Real Tab + ArrowRight keyboard scrolling on the overflowing region.
+    await page.evaluate(() => {
+      const target = document.querySelectorAll('main .overflow-x-auto')[0];
+      target.scrollLeft = 0;
+      const anchor = document.createElement('button');
+      anchor.type = 'button';
+      anchor.id = '__gbScrollFocusAnchor';
+      anchor.textContent = 'Focus probe';
+      target.parentNode.insertBefore(anchor, target);
+      anchor.focus();
+    });
+    await page.keyboard.press('Tab');
+    await page.keyboard.press('ArrowRight');
+    await page.waitForTimeout(80);
+    const kbScroll = await page.evaluate(() => {
+      const target = document.querySelectorAll('main .overflow-x-auto')[0];
+      const focused = document.activeElement === target;
+      const scrollLeft = target.scrollLeft;
+      document.getElementById('__gbScrollFocusAnchor')?.remove();
+      return { focused, scrollLeft };
+    });
+    record(checks, caseId + '-tab-arrow-right',
+      'Tab reaches overflowing region and ArrowRight scrolls horizontally',
+      kbScroll.focused && kbScroll.scrollLeft > 0, kbScroll);
+
+    // Resize to desktop (1440x900) so regions fit cleanly without horizontal overflow.
+    await page.setViewportSize(DESKTOP);
+    await page.waitForTimeout(160);
+    await page.evaluate(() => window.GBArticleInteractions.scrollableRegions.sync());
+    const fitted = await page.evaluate(() => {
+      const regions = Array.from(document.querySelectorAll('main .overflow-x-auto'));
+      const snap = (el) => ({
+        hasTab: el.hasAttribute('tabindex'),
+        tabindex: el.getAttribute('tabindex'),
+        hasRole: el.hasAttribute('role'),
+        role: el.getAttribute('role'),
+        hasLabel: el.hasAttribute('aria-label'),
+        label: el.getAttribute('aria-label'),
+        sw: el.scrollWidth,
+        cw: el.clientWidth,
+      });
+      return {
+        plain: snap(regions[0]),
+        authored: snap(regions[1]),
+        external: snap(regions[2]),
+      };
+    });
+    record(checks, caseId + '-fit-cleanup',
+      'when horizontal overflow disappears, only unchanged runtime-created attributes are removed while authored and externally mutated attributes survive',
+      fitted.plain.sw <= fitted.plain.cw + 1 &&
+      !fitted.plain.hasTab && !fitted.plain.hasRole && !fitted.plain.hasLabel &&
+      !fitted.authored.hasTab && !fitted.authored.hasRole && fitted.authored.label === 'Сравнение переводов' &&
+      fitted.external.tabindex === '-1' && fitted.external.role === 'group' && fitted.external.label === 'Новая подпись',
+      fitted);
+
+    // Resize back to mobile (390x844) so regions re-overflow.
+    await page.setViewportSize(MOBILE);
+    await page.waitForTimeout(160);
+    await page.evaluate(() => window.GBArticleInteractions.scrollableRegions.sync());
+    const reoverflow = await page.evaluate(() => {
+      const regions = Array.from(document.querySelectorAll('main .overflow-x-auto'));
+      const snap = (el) => ({
+        tabindex: el.getAttribute('tabindex'),
+        role: el.getAttribute('role'),
+        label: el.getAttribute('aria-label'),
+        sw: el.scrollWidth,
+        cw: el.clientWidth,
+      });
+      return {
+        plain: snap(regions[0]),
+        authored: snap(regions[1]),
+        external: snap(regions[2]),
+      };
+    });
+    record(checks, caseId + '-reoverflow',
+      'when overflow returns, runtime attributes recreate cleanly while authored and externally mutated attributes stay intact',
+      reoverflow.plain.sw > reoverflow.plain.cw + 1 &&
+      reoverflow.plain.tabindex === '0' && reoverflow.plain.role === 'region' && Boolean(reoverflow.plain.label) &&
+      reoverflow.authored.tabindex === '0' && reoverflow.authored.role === 'region' && reoverflow.authored.label === 'Сравнение переводов' &&
+      reoverflow.external.tabindex === '-1' && reoverflow.external.role === 'group' && reoverflow.external.label === 'Новая подпись',
+      reoverflow);
+
+    // 2. Authored Kod Da Vinchi #canonTimeline .ctw-body preserves role/aria-labelledby/tabindex across transitions.
+    await page.goto(origin + '/articles/kod-da-vinchi/', { waitUntil: 'load' });
+    await page.waitForFunction(() => Boolean(window.GBArticleInteractions?.scrollableRegions), null, { timeout: 10000 });
+    await page.setViewportSize(DESKTOP);
+    await page.waitForTimeout(160);
+    await page.evaluate(() => window.GBArticleInteractions.scrollableRegions.sync());
+    const canon = await page.evaluate(() => {
+      const el = document.querySelector('#canonTimeline .ctw-body');
+      return el ? {
+        role: el.getAttribute('role'),
+        labelledby: el.getAttribute('aria-labelledby'),
+        tabindex: el.getAttribute('tabindex'),
+      } : null;
+    });
+    record(checks, caseId + '-canon-authored',
+      'authored #canonTimeline .ctw-body preserves role, aria-labelledby, and tabindex when fitted',
+      Boolean(canon && canon.role === 'region' && canon.labelledby === 'canon-timeline-region-label' && canon.tabindex === '0'),
+      canon);
+  } catch (error) {
+    record(checks, caseId + '-exception', 'scrollable regions ARIA ownership browser case completes',
+      false, String(error.stack || error).slice(0, 1000));
+  } finally {
+    await ctx.close();
+  }
+  return { caseId, checks };
+}
+
 const { server, origin } = await startServer();
 const browser = await chromium.launch({ headless: true });
 try {
@@ -2287,6 +2461,7 @@ try {
   cases.push(await auditGillGlossaryEligibility(browser));
   for(const desktop of [false,true]) cases.push(await auditGillLateLexicon(browser,origin,desktop));
   cases.push(await auditGillTooltipSelection(browser, origin));
+  cases.push(await auditArticleScrollableRegions(browser, origin));
   for (const [width,dark] of [[195,false],[195,true],[220,false],[260,false],[268,false],[320,false]]) cases.push(await auditGillNarrowZoomBar(browser, origin, width, dark));
   for (const [width,height,dark] of [[320,700,false],[360,780,false],[361,501,false],[390,500,false],[390,844,false],[390,844,true],[440,844,false],[526,844,false],[768,844,false],[480,320,false],[568,320,false],[568,320,true],[639,360,false],[640,360,false],[667,375,false],[768,320,false],[768,320,true],[844,390,false],[844,390,true],[960,390,false],[961,390,false],[1024,390,false],[1024,390,true],[1359,390,false],[1359,390,true],[1280,800,false]]) cases.push(await auditGillStableMobileChrome(browser, origin, width, height, dark));
   const checks = cases.flatMap((item) => item.checks);
