@@ -39,7 +39,7 @@ export const ASSET_VERSIONS = {
   'js/scroll-perf.js': '454d6f7b',
   'js/search.js': 'f9008115',
   'js/site-utils.js': '1d1c72c3',
-  'js/site.js': 'a505847b',
+  'js/site.js': '366e9647',
   'js/sw-register.js': '921dd6a2',
   'js/vosk-custom-terms.json': 'bf5ae0e3',
   'js/vosk-stress-lookup.js': '2c33f2e9',

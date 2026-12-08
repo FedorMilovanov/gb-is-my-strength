@@ -134,3 +134,119 @@ for (const [name, changes] of mutations) {
 }
 
 console.log(`TTS SharedWorker-first consent contract: PASS (${mutations.length} adversarial mutations rejected).`);
+
+// Legacy article player: execute the real closure with deterministic timers and
+// speech events. No browser, network, or production mutation is needed here.
+const vm = require('node:vm');
+function legacyFixture(source, initialVoices = true, policy = null, paragraphCount = 7) {
+  const start = source.indexOf(';!function(){"use strict";\n/* §1.2 TTS');
+  const end = source.indexOf(';!function(){"use strict";\n/* §1.5', start);
+  assert.ok(start >= 0 && end > start, 'legacy TTS closure not found');
+  let now = 0, id = 0;
+  const jobs = new Map();
+  const timer = (fn, ms, repeat = false) => {
+    const key = ++id;
+    jobs.set(key, { fn, at: now + ms, ms, repeat });
+    return key;
+  };
+  const clear = key => jobs.delete(key);
+  function advance(ms) {
+    const target = now + ms;
+    let guard = 0;
+    for (;;) {
+      const next = [...jobs].sort((a, b) => a[1].at - b[1].at)[0];
+      if (!next || next[1].at > target) break;
+      assert.ok(++guard < 10000, 'timer loop did not converge');
+      const [key, job] = next;
+      now = job.at;
+      if (job.repeat) job.at += job.ms;
+      else jobs.delete(key);
+      job.fn();
+    }
+    now = target;
+  }
+  function eventTarget() {
+    const events = new Map();
+    return {
+      addEventListener(name, fn) { if (!events.has(name)) events.set(name, new Set()); events.get(name).add(fn); },
+      removeEventListener(name, fn) { events.get(name)?.delete(fn); },
+      emit(name, event) { for (const fn of [...(events.get(name) || [])]) fn(event); },
+      count(name) { return events.get(name)?.size || 0; },
+    };
+  }
+  function element(text = '') {
+    const classes = new Set();
+    return Object.assign(eventTarget(), {
+      textContent: text, style: {},
+      classList: { add: x => classes.add(x), remove: x => classes.delete(x), contains: x => classes.has(x) },
+      setAttribute() {}, getAttribute() { return null; }, scrollIntoView() {}, closest() { return null; },
+    });
+  }
+  const elements = new Map(), overlay = element();
+  overlay.querySelector = selector => {
+    if (!elements.has(selector)) elements.set(selector, element());
+    return elements.get(selector);
+  };
+  const paras = Array.from({ length: paragraphCount }, (_, i) => element('A substantive paragraph for reading with index ' + i));
+  const body = element();
+  body.querySelectorAll = selector => selector === 'p' ? paras : paras.filter(p => p.classList.contains('gbx-speaking'));
+  body.querySelector = () => null;
+  const document = Object.assign(eventTarget(), { body: element(), querySelector: s => s === 'article' ? body : null, createElement: () => overlay, hidden: false });
+  let mounted = false;
+  document.body.appendChild = () => { mounted = true; };
+  document.body.getAttribute = name => name === 'data-tts-policy' ? policy : null;
+  const window = eventTarget(), speech = eventTarget();
+  const russianVoice = { name: 'Russian', lang: 'ru-RU' };
+  const m = { speaks: [], cancels: 0, pauses: 0, resumes: 0, voices: initialVoices ? [russianVoice] : [], active: null, sticky: false };
+  Object.assign(speech, {
+    getVoices: () => m.voices,
+    speak(u) { m.speaks.push(u); m.active = u; },
+    cancel() { m.cancels++; m.active = null; },
+    pause() { m.pauses++; }, resume() { m.resumes++; },
+  });
+  Object.defineProperty(speech, 'speaking', { get: () => m.sticky || !!m.active });
+  window.speechSynthesis = speech;
+  vm.runInNewContext(source.slice(start, end), {
+    window, document, location: { pathname: '/nagornaya/nakhodki/' }, navigator: { userAgent: 'Chrome' },
+    localStorage: { getItem() { return null; }, setItem() {} }, speechSynthesis: speech,
+    SpeechSynthesisUtterance: class { constructor(text) { this.text = text; } },
+    setTimeout: (fn, ms) => timer(fn, ms), clearTimeout: clear,
+    setInterval: (fn, ms) => timer(fn, ms, true), clearInterval: clear,
+  });
+  const click = selector => overlay.querySelector(selector).emit('click');
+  return {
+    m, advance, mounted, play: () => click('.gbx-tts-play'), close: () => click('.gbx-tts-close'), speed: () => click('.gbx-tts-speed'),
+    hide: () => window.emit('pagehide', { persisted: true }), show: () => window.emit('pageshow', { persisted: true }),
+    emitVoices: () => speech.emit('voiceschanged'), listeners: () => speech.count('voiceschanged'),
+    highlights: () => body.querySelectorAll('.gbx-speaking').length,
+  };
+}
+const legacySource = read('js/site.js');
+const legacyCases = [
+  ['close-before-start', true, x => { x.play(); x.close(); x.advance(240); return x.m.speaks.length === 0; }],
+  ['pause-before-start', true, x => { x.play(); x.play(); x.advance(240); return x.m.speaks.length === 0; }],
+  ['pagehide-before-start', true, x => { x.play(); const c = x.m.cancels; x.hide(); x.advance(240); return x.m.speaks.length === 0 && x.m.cancels > c; }],
+  ['close-during-speed', true, x => { x.play(); x.advance(110); x.speed(); x.close(); x.advance(400); return x.m.speaks.length === 1; }],
+  ['pagehide-during-nested-retry', true, x => { x.play(); x.advance(110); x.m.sticky = true; x.speed(); x.advance(140); const c = x.m.cancels; x.hide(); x.m.sticky = false; x.advance(350); return x.m.speaks.length === 1 && x.m.cancels > c; }],
+  ['voice-event-after-close', false, x => { x.play(); x.close(); x.m.voices = [{ name: 'Russian', lang: 'ru-RU' }]; x.emitVoices(); x.advance(250); return x.m.speaks.length === 0 && x.listeners() === 1; }],
+  ['voice-poll-after-pagehide', false, x => { x.play(); const c = x.m.cancels; x.hide(); x.advance(3200); return x.m.speaks.length === 0 && x.m.cancels > c && x.listeners() === 1; }],
+  ['normal-start-pause-resume', true, x => { x.play(); x.advance(120); const c = x.m.cancels; x.play(); x.advance(100); x.play(); x.advance(150); return x.m.speaks.length === 2 && x.m.speaks[0].text === x.m.speaks[1].text && x.m.cancels > c; }],
+  ['speed-restarts-once', true, x => { x.play(); x.advance(110); x.speed(); x.speed(); x.advance(420); return x.m.speaks.length === 2 && x.m.speaks[1].rate === 1.5 && x.m.speaks[0].text === x.m.speaks[1].text; }],
+  ['pagehide-explicit-replay', true, x => { x.play(); x.advance(110); const old = x.m.active, c = x.m.cancels; x.hide(); x.show(); old.onend(); x.advance(150); const stopped = x.m.speaks.length === 1 && x.m.cancels > c; x.play(); x.advance(150); return stopped && x.m.speaks.length === 2 && x.m.speaks[0].text === x.m.speaks[1].text; }],
+  ['normal-next-paragraph', true, x => { x.play(); x.advance(110); x.m.active.onend(); x.advance(100); return x.m.speaks.length === 2 && x.m.speaks[0].text !== x.m.speaks[1].text; }],
+  ['close-reopen-replay', true, x => { x.play(); x.advance(110); x.close(); x.play(); x.play(); x.advance(150); return x.m.speaks.length === 2 && x.m.speaks[0].text === x.m.speaks[1].text; }],
+  ['voice-arrives-and-starts-once', false, x => { x.play(); x.m.voices = [{ name: 'Russian', lang: 'ru-RU' }]; x.emitVoices(); x.advance(3200); return x.m.speaks.length === 1 && x.listeners() === 1; }],
+  ['no-voice-timeout-and-listener-cleanup', false, x => { x.play(); x.advance(3100); return x.m.speaks.length === 1 && x.listeners() === 1; }],
+  ['late-old-end-after-speed', true, x => { x.play(); x.advance(100); const old = x.m.active; x.speed(); old.onend(); x.advance(300); return x.m.speaks.length === 2 && x.m.speaks[0].text === x.m.speaks[1].text; }],
+  ['pagehide-stops-keepalive-and-highlight', true, x => { x.play(); x.advance(120); x.hide(); const c = x.m.cancels, pauses = x.m.pauses, resumes = x.m.resumes; x.advance(26000); return x.m.speaks.length === 1 && x.m.cancels === c && x.m.pauses === pauses && x.m.resumes === resumes && x.highlights() === 0; }],
+];
+const legacyFailures = [];
+for (const [name, voices, check] of legacyCases) {
+  const fixture = legacyFixture(legacySource, voices);
+  if (!check(fixture)) legacyFailures.push(name);
+}
+for (const [policy, count, mounted] of [['disabled', 7, false], ['required', 7, true], [null, 2, false]]) {
+  if (legacyFixture(legacySource, true, policy, count).mounted !== mounted) legacyFailures.push('capability ' + policy + '/' + count);
+}
+console.log(`Legacy TTS lifecycle/capability: ${legacyCases.length + 3 - legacyFailures.length}/${legacyCases.length + 3} passed`);
+assert.deepEqual(legacyFailures, [], 'legacy TTS lifecycle/capability regressions');
