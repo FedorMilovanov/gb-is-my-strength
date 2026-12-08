@@ -1,6 +1,6 @@
-// Deterministic, valid, one-sheet synthetic PDF for private publication contracts.
+// Deterministic, valid, one- or two-sheet synthetic PDF for private publication contracts.
 // ASCII text only: no user content, rights grants, renderer or browser dependency.
-export function makePdf(text) {
+export function makePdf(text, extraPageStream) {
   if (!/^[a-zA-Z0-9 ]+$/.test(text)) throw new Error('fixture ASCII text required');
   const stream = 'BT /F1 14 Tf 50 700 Td (' + text + ') Tj ET\n';
   const objects = [
@@ -10,6 +10,13 @@ export function makePdf(text) {
     '<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica >>',
     '<< /Length ' + Buffer.byteLength(stream) + ' >>\nstream\n' + stream + 'endstream',
   ];
+  if (extraPageStream !== undefined) {
+    objects[1] = '<< /Type /Pages /Kids [3 0 R 6 0 R] /Count 2 >>';
+    objects.push(
+      '<< /Type /Page /Parent 2 0 R /MediaBox [0 0 595 842] /Resources << /Font << /F1 4 0 R >> >> /Contents 7 0 R >>',
+      '<< /Length ' + Buffer.byteLength(extraPageStream) + ' >>\nstream\n' + extraPageStream + 'endstream',
+    );
+  }
   let pdf = '%PDF-1.4\n';
   const offsets = [0];
   objects.forEach((value,i) => {

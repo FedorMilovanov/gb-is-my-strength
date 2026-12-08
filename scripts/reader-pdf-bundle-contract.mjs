@@ -24,7 +24,7 @@ const writeReceipt = r => writeFileSync(join(stage,'receipt.json'),JSON.stringif
 writeReceipt(receipt);
 const args = { stages:[stage], revision, sourceDist, registry:{errors:[],entries:[{route,routeRole:'reading',owner:'astro',status:'production-dist'}]}, approvals:[{route,scope:'standalone-pdf-distribution',status:'approved',evidence:'synthetic fixture only'}], reviews:[{route,textHash,evidence:'synthetic fixture only'}] };
 let passed=0;
-function positive(overrides, count) { const out=prepareReaderPdfBundle({...args,...overrides}); try { assert.equal(out.result.artifacts,count); if(count) assert.deepEqual(readFileSync(join(out.dir,out.manifest.entries[0].url)),pdf); passed++; } finally {rmSync(out.dir,{recursive:true,force:true});} }
+function positive(overrides, count, expectedPdf = pdf) { const out=prepareReaderPdfBundle({...args,...overrides}); try { assert.equal(out.result.artifacts,count); if(count) assert.deepEqual(readFileSync(join(out.dir,out.manifest.entries[0].url)),expectedPdf); passed++; } finally {rmSync(out.dir,{recursive:true,force:true});} }
 function negative(overrides, mutate, pattern) {writeReceipt(receipt); if(mutate) writeReceipt(mutate(structuredClone(receipt))); assert.throws(()=>{const out=prepareReaderPdfBundle({...args,...overrides});rmSync(out.dir,{recursive:true,force:true});},pattern); passed++;}
 try {
  positive({},1); positive({stages:[],approvals:[],reviews:[]},0);
@@ -47,7 +47,27 @@ try {
  writeFileSync(join(stage,'1440.pdf'),changed);
  try { negative({},()=>replacementReceipt,/actual PDF text differs from independent review/); }
  finally { writeFileSync(join(stage,'1440.pdf'),pdf); writeReceipt(receipt); }
- negative({},r=>{r.results.forEach(x=>x.pages=2);return r;},/actual PDF text-page count differs from receipt/);
- console.log('PDF bundle contract: '+passed+'/15 PASS (valid synthetic PDFs)');
+ // A text-identical PDF can still acquire an additional physical sheet.
+ for (const stream of ['', '0 0 0 rg 50 50 100 100 re f\n']) {
+   const expanded = makePdf('synthetic reviewed text', stream);
+   const altered = structuredClone(receipt);
+   altered.results[1].bytes=expanded.length;
+   altered.results[1].sha256=hash(expanded);
+   writeFileSync(join(stage,'1440.pdf'),expanded);
+   try { negative({},()=>altered,/actual PDF physical page count differs from receipt/); }
+   finally { writeFileSync(join(stage,'1440.pdf'),pdf); writeReceipt(receipt); }
+ }
+ // An image-only second sheet is not itself a count mismatch when both receipts are truthful.
+ const expanded = makePdf('synthetic reviewed text', '0 0 0 rg 50 50 100 100 re f\n');
+ const twoSheets = structuredClone(receipt);
+ for (const r of twoSheets.results) {
+   r.pages=2;r.bytes=expanded.length;r.sha256=hash(expanded);
+   writeFileSync(join(stage,r.width+'.pdf'),expanded);
+ }
+ writeReceipt(twoSheets);
+ try { positive({},1,expanded); }
+ finally { for (const w of [390,1440]) writeFileSync(join(stage,w+'.pdf'),pdf); writeReceipt(receipt); }
+ negative({},r=>{r.results.forEach(x=>x.pages=2);return r;},/actual PDF physical page count differs from receipt/);
+ console.log('PDF bundle contract: '+passed+'/18 PASS (valid synthetic PDFs)');
 
 } finally {rmSync(root,{recursive:true,force:true});}

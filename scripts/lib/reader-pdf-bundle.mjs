@@ -7,6 +7,7 @@ import { join } from 'node:path';
 import { tmpdir } from 'node:os';
 import { execFileSync } from 'node:child_process';
 import { validateReaderPdfManifest } from './reader-pdf-manifest.mjs';
+import { physicalPdfPageCount } from './reader-pdf-inspection.mjs';
 
 const hash = bytes => createHash('sha256').update(bytes).digest('hex');
 const sha = /^[a-f0-9]{64}$/;
@@ -50,7 +51,7 @@ export function prepareReaderPdfBundle({ stages, registry, approvals, reviews, r
         });
         const actualTextHash = hash(text.normalize('NFKC').replace(/[\s\u00ad]+/g, ''));
         assert.equal(actualTextHash, review[0].textHash, 'actual PDF text differs from independent review');
-        assert.equal(text.split('\f').filter(p => p.trim()).length, result.pages, 'actual PDF text-page count differs from receipt');
+        assert.equal(physicalPdfPageCount(bytes), result.pages, 'actual PDF physical page count differs from receipt');
         if (result.width === 1440) selected = bytes;
       }
       const sha256 = hash(selected);
