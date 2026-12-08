@@ -290,6 +290,38 @@
       "font": 18.5
     },
     {
+      "id": "sea-galilee",
+      "text": "Галилейское море",
+      "x": 154.04800000000006,
+      "y": 663.85,
+      "anchor": "w",
+      "zbucket": "mid",
+      "rank": 2,
+      "font": 18.5,
+      "leader": {
+        "fromX": 658,
+        "fromY": 678,
+        "toX": 337.5680000000001,
+        "toY": 655.6
+      }
+    },
+    {
+      "id": "tabor",
+      "text": "Фавор",
+      "x": 468.25,
+      "y": 633.5600000000001,
+      "anchor": "nw",
+      "zbucket": "mid",
+      "rank": 2,
+      "font": 18.5,
+      "leader": {
+        "fromX": 640,
+        "fromY": 691,
+        "toX": 525.6,
+        "toY": 625.3100000000001
+      }
+    },
+    {
       "id": "alexandria",
       "text": "Александрия",
       "x": 96.44,
@@ -303,8 +335,8 @@
       "id": "caesarea-cornelius",
       "text": "Кесария Приморская",
       "x": 33.05999999999972,
-      "y": 659.0559999999998,
-      "anchor": "nw",
+      "y": 752.6440000000001,
+      "anchor": "sw",
       "zbucket": "close",
       "rank": 3,
       "font": 18.5,
@@ -312,7 +344,7 @@
         "fromX": 590,
         "fromY": 714,
         "toX": 239.51999999999973,
-        "toY": 650.8059999999998
+        "toY": 744.3940000000001
       }
     },
     {
@@ -420,22 +452,6 @@
       "font": 18.5
     },
     {
-      "id": "harod",
-      "text": "Источник Харод",
-      "x": 199.34799999999973,
-      "y": 746.6440000000001,
-      "anchor": "sw",
-      "zbucket": "close",
-      "rank": 3,
-      "font": 18.5,
-      "leader": {
-        "fromX": 637,
-        "fromY": 708,
-        "toX": 359.92799999999977,
-        "toY": 738.3940000000001
-      }
-    },
-    {
       "id": "joppa",
       "text": "Иоппия",
       "x": 500.38000000000005,
@@ -472,39 +488,8 @@
       "y": 476.25,
       "anchor": "e",
       "zbucket": "close",
+      "rank": 3,
       "font": 18.5
-    },
-    {
-      "id": "sea-galilee",
-      "text": "Галилейское море",
-      "x": 680.64,
-      "y": 719.14,
-      "anchor": "se",
-      "zbucket": "mid",
-      "rank": 2,
-      "font": 18.5,
-      "leader": {
-        "fromX": 658,
-        "fromY": 678,
-        "toX": 680.64,
-        "toY": 710.89
-      }
-    },
-    {
-      "id": "tabor",
-      "text": "Фавор",
-      "x": 468.25,
-      "y": 633.5600000000001,
-      "anchor": "nw",
-      "zbucket": "mid",
-      "rank": 2,
-      "font": 18.5,
-      "leader": {
-        "fromX": 640,
-        "fromY": 691,
-        "toX": 525.6,
-        "toY": 625.3100000000001
-      }
     },
     {
       "id": "mizpah-gilead",
@@ -749,22 +734,23 @@
     }
   ],
   "report": {
-    "placed": 50,
+    "placed": 49,
     "perBucket": {
       "far": 15,
       "mid": 11,
-      "close": 24,
+      "close": 23,
       "detail": 0
     },
     "demoted": [
       "jericho: far→mid"
     ],
-    "leaders": 17,
+    "leaders": 16,
     "clustered": 14,
     "hiddenAtStatic": [
       "beit-shean",
       "beth-zur",
       "gezer",
+      "harod",
       "jezreel",
       "kishon",
       "lachish",
