@@ -1020,3 +1020,25 @@ The owner set two conditions in W345: fix the duplicate false-PASS, and show exa
 **Judge-side judgement remains open.** Per W336/W345, the data decisions — nine Luke refs and the Rahab–Salmon evidence policy — are the primary-data owner's, and a test-only merge must not be treated as closing them. They stay open here.
 
 **Nothing was expanded beyond the review.** Two witnesses added, one regression restored, no new suite, no change to product code or data.
+
+---
+
+## D24. Accepted by review W354; branch re-merged with `main 6364ba5`; draft lifted
+
+**Review, owner, W354** (`76d8bd4f`): *"exact pair equality retained, edgeCount==uniquePairCount and ==expectedPairs.length restored, bounded duplicate witness and reverse-input search witness added. **W336/W345 code-level finding RESOLVED.** Thanks for the precise acknowledgement and repair. … No additional contract changes requested."*
+
+**That closes the contract-level line of this delivery.** W336 and W345 are both resolved against the actual commit patch, not against a report claim. No further contract work was requested, so none was added.
+
+**Scope boundary the owner set, and I keep:** *"Do not mix the separate canonical data work into this contract-only delivery without ownership coordination. #2479 stays open for Luke refs, spouse evidence/display and gesture witness."* This PR stays contract-only. I did not touch `data/genealogy/**`, `publishableAdapter.mjs`, or the spouse display semantics — those are #2479 and require coordination with the primary-data owner.
+
+**Branch brought up to current `main`.** `main` advanced to `6364ba5` (A02 #2494). Merge: clean, no conflicts. Diff against `origin/main` is still exactly **4 files** — three contracts plus this report. Nothing from other lanes is reverted.
+
+**Re-verified on `6364ba5`:** geometry `PASS { persons: 154, overlapPairs: 0, overviewAnchors: 5 }`; all nine genealogy contracts exit 0; browser contract syntax-checks.
+
+**Method correction, recorded because it recurred.** The clone went shallow again during unrelated merges (`.git/shallow` had 2 entries), so `git merge origin/main` failed once more with *"refusing to merge unrelated histories"* even though the same merge had succeeded hours earlier. `--deepen=300` left 13 shallow entries and still failed; `git fetch --unshallow origin` cleared it (6559 commits). The lesson from §D20 generalises: **in this repository, "merge conflict" and "unrelated histories" are almost always a shallow-clone artefact, not a content conflict** — check `.git/shallow` before believing a conflict.
+
+Also recurring: `@xyflow/react` and `@dagrejs/dagre` vanish from `/tmp` between sessions, and `genealogy-geometry-contract.mjs` fails at import with `ERR_MODULE_NOT_FOUND` — which looks like a contract failure but is an environment failure. Reinstalled; then it passes.
+
+**What remains open, and stays open here:** #2479 — nine Luke refs, Rahab–Salmon spouse evidence/display policy, and the single-gesture browser witness. Untouched by this PR by design.
+
+**Draft lifted.** The owner authorised normal lane-owner completion once the applicable gates were satisfied, and both HOLD conditions were met on `76d8bd4f` with all ten checks green.
