@@ -216,11 +216,13 @@ async function run(engine, name) {
       'stale write must not alter the positional quote link');
     await A.screenshot({path:resolve(OUT,name+'-delete-conflict.png'),animations:'disabled'});
     // Reverse direction: Product opens, W57 writes, Product must retain draft.
-    await A.evaluate(({nid,qid,initial}) => {
+    const resetNote=await A.evaluate(({nid,qid,initial}) => {
       const notes = [{id:nid,quoteId:qid,text:initial,quoteText:'fixture',
         url:location.origin+location.pathname,articleTitle:document.title,savedAt:Date.now()}];
-      localStorage.setItem('gb-reader-notes-v1',JSON.stringify(notes));
+      const key='gb-reader-notes-v1';
+      return GBHighlights.mutateLibrary([key],()=>({changes:{[key]:notes}}));
     },{nid:NID,qid:QID,initial:sourceNote});
+    assert.equal(resetNote.ok,true,'reverse-direction fixture must commit through the actual owner: '+JSON.stringify(resetNote));
     await A.reload({waitUntil:'domcontentloaded'}); await ready(A);
     await B.reload({waitUntil:'domcontentloaded'}); await ready(B);
     await openProduct(B);
@@ -237,12 +239,14 @@ async function run(engine, name) {
     await B.screenshot({path:resolve(OUT,name+'-reverse-conflict.png'),animations:'disabled'});
     // W39: the Product card opens a NEW linked draft. A genuine W57
     // switch mutates the same saved source quote before Product saves.
-    await A.evaluate(() => {
-      const q = JSON.parse(localStorage.getItem('gb-highlights-v1'))[0];
-      q.annotation = {...q.annotation, noteId:null, kind:'quote'};
-      localStorage.setItem('gb-highlights-v1',JSON.stringify([q]));
-      localStorage.setItem('gb-reader-notes-v1','[]');
+    const resetLinked=await A.evaluate(() => {
+      const qKey='gb-highlights-v1',nKey='gb-reader-notes-v1';
+      return GBHighlights.mutateLibrary([qKey,nKey],stores=>{
+        const q=stores[qKey][0];
+        return {changes:{[qKey]:[{...q,annotation:{...q.annotation,noteId:null,kind:'quote'}}],[nKey]:[]}};
+      });
     });
+    assert.equal(resetLinked.ok,true,'linked-source fixture must commit through the actual owner: '+JSON.stringify(resetLinked));
     await A.reload({waitUntil:'domcontentloaded'}); await ready(A);
     await B.reload({waitUntil:'domcontentloaded'}); await ready(B);
     await openProduct(B,'quote',QID);

@@ -2941,6 +2941,14 @@ html.dark .gb-roman {
   color: var(--color-accent-gold, #b8936a);
 }
 
+/* Keep the Library FAB above the GBS2 bar until its lazy dock host is available. */
+@media (max-width: 84.999em) {
+  body.gbs-world:has(.gbs2-bbar) #gb-hl-fab:not(.gb-hl-fab--docked) {
+    bottom: calc(86px + env(safe-area-inset-bottom, 0px));
+    z-index: 2102;
+  }
+}
+
 /* =========================================================
    Mobile fallback PremiumControls for series-rich/GBS2 routes
    ---------------------------------------------------------

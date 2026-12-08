@@ -427,6 +427,74 @@ async function invoke(harness, witnessDirectory, overrides = {}) {
       );
     }
 
+    {
+      const generic = genericReport();
+      const tts = ttsReport();
+      const producer = { runId: RUN_ID, runAttempt: 1 };
+      const candidateId = RELEASE_SHA + ':' + RUN_ID + '-1';
+      const immutablePath = '/deployments/' + RELEASE_SHA + '/' + RUN_ID + '-1.json';
+      generic.producer = producer;
+      generic.candidate.id = candidateId;
+      generic.candidate.immutablePath = immutablePath;
+      generic.attempts[0].evidence.candidateId = candidateId;
+      generic.attempts[0].evidence.immutablePath = immutablePath;
+      tts.producer = producer;
+      const legacyLiveEvidence = Object.fromEntries([
+        ['legacy-bibliography', '/nagornaya/istochniki/'],
+        ['legacy-findings', '/nagornaya/nakhodki/'],
+        ['legacy-runtime', '/js/site.js?v=12345678'],
+      ].map(([key, path]) => [key, { path, url: 'https://gospod-bog.ru' + path, bytes: 42, sha256: 'sha256:' + 'a'.repeat(64) }]));
+      tts.attempts[0].evidence.legacyLiveEvidence = legacyLiveEvidence;
+      tts.transportArtifact = generic.transportArtifact;
+      tts.candidateId = candidateId;
+      tts.expected.provenancePath = immutablePath;
+      tts.attempts[0].evidence.discovery.immutablePath = immutablePath;
+      tts.attempts[0].evidence.provenance.path = immutablePath;
+      tts.attempts[0].evidence.discovery.workflowRunAttempt = 1;
+      tts.attempts[0].evidence.provenance.workflowRunAttempt = 1;
+      const artifacts = [
+        candidateArtifact({ name: 'pages-release-candidate-' + RUN_ID + '-1' }),
+        genericArtifact({ name: 'release-live-deployment-' + RUN_ID + '-2' }),
+        ttsArtifact({ name: 'tts-live-deployment-' + RUN_ID + '-2' }),
+      ];
+      const witnessDirectory = createWitnessDirectory({ generic, tts });
+      directories.push(witnessDirectory);
+      const harness = createHarness({ artifacts });
+      const ids = { generic: GENERIC_ARTIFACT_ID, tts: TTS_ARTIFACT_ID };
+      const result = await invoke(harness, witnessDirectory, { evidenceArtifactIds: ids });
+      assert.deepEqual(result.envelope.releaseCandidate.producer, producer);
+      assert.equal(result.envelope.deploy.runAttempt, 2);
+      assert.equal(result.envelope.releaseCandidate.candidateId, candidateId);
+      assert.equal(result.envelope.releaseCandidate.transportArtifact.id, CANDIDATE_ARTIFACT_ID);
+      assert.deepEqual(result.envelope.extensions.tts.legacyLiveEvidence, legacyLiveEvidence);
+      for (const [label, mutate, reason] of [
+        ['missing evidence', x => { delete x.attempts[0].evidence.legacyLiveEvidence; }, /lacks legacy byte evidence/],
+        ['missing resource', x => { delete x.attempts[0].evidence.legacyLiveEvidence['legacy-findings']; }, /resource set mismatch/],
+        ['wrong route', x => { x.attempts[0].evidence.legacyLiveEvidence['legacy-findings'].path = '/nagornaya/istochniki/'; }, /wrong route/],
+        ['invalid digest', x => { x.attempts[0].evidence.legacyLiveEvidence['legacy-runtime'].sha256 = 'bad'; }, /invalid digest/],
+        ['zero bytes', x => { x.attempts[0].evidence.legacyLiveEvidence['legacy-runtime'].bytes = 0; }, /invalid byte count/],
+        ['wrong revision', x => { x.attempts[0].evidence.legacyLiveEvidence['legacy-runtime'].url = 'https://gospod-bog.ru/js/site.js?v=87654321'; }, /URL revision mismatch/],
+        ['wrong origin', x => { x.attempts[0].evidence.legacyLiveEvidence['legacy-runtime'].url = 'https://example.test/js/site.js?v=12345678'; }, /origin mismatch/],
+        ['duplicate revision', x => { x.attempts[0].evidence.legacyLiveEvidence['legacy-runtime'].url += '&v=87654321'; }, /URL revision mismatch/],
+      ]) {
+        const damaged = JSON.parse(JSON.stringify(tts)); mutate(damaged);
+        const directory = createWitnessDirectory({ generic, tts: damaged }); directories.push(directory);
+        const failed = createHarness({ artifacts });
+        await assert.rejects(invoke(failed, directory, { evidenceArtifactIds: ids }), reason, label);
+        assert.equal(failed.calls.comments.length, 0); assert.equal(failed.calls.updates.length, 0);
+      }
+      const wrongId = createHarness({ artifacts });
+      await assert.rejects(invoke(wrongId, witnessDirectory, { evidenceArtifactIds: { ...ids, generic: GENERIC_ARTIFACT_ID + 1 } }), /resolved generic artifact ID changed/);
+      assert.equal(wrongId.calls.comments.length, 0);
+      assert.equal(wrongId.calls.updates.length, 0);
+      const wrongAttempt = createWitnessDirectory({ generic, tts: { ...tts, workflowRunAttempt: 1 } });
+      directories.push(wrongAttempt);
+      const bad = createHarness({ artifacts });
+      await assert.rejects(invoke(bad, wrongAttempt), /TTS witness workflow run attempt mismatch/);
+      assert.equal(bad.calls.comments.length, 0);
+      assert.equal(bad.calls.updates.length, 0);
+    }
+
     console.log('Deployment release witness contract: PASS (independent identities, exact fallback, bounded push-interval PR attribution, idempotency, ambiguity and scope).');
   } finally {
     for (const directory of directories) fs.rmSync(directory, { recursive: true, force: true });
