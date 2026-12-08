@@ -34,6 +34,8 @@ on:
       - 'scripts/reader-pdf-projection-contract.mjs'
       - 'scripts/print-paper-pdf-audit.py'
       - 'scripts/print-pagination-contract.mjs'
+      - 'scripts/build-pagefind.js'
+      - 'src/runtime/article-interactions.css'
       - 'scripts/print-pagination-raster-audit.py'
       - 'scripts/print-reversible-card-contract.mjs'
       - 'scripts/reader-mobile-print-lock-browser-contract.cjs'
@@ -95,7 +97,7 @@ jobs:
           } 2>&1 | tee reports/print-paper/pdf-publication-contract.log
       - name: Build exact production-like dist
         id: print_build
-        run: npm run strangler:build:production-like
+        run: npm run strangler:build:production-like && npm run pagefind:build:dist
       - name: Prove Nagornaya adaptive screen controls and print visibility
         if: ${{ !cancelled() && steps.print_build.outcome == 'success' }}
         shell: bash

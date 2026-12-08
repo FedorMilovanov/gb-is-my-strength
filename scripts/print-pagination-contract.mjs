@@ -14,9 +14,9 @@
  * raster geometry gates. Legacy pagination markers remain owned by BASE_ROUTES.
  */
 import { createServer } from 'node:http';
-import { readFile, stat, mkdir, writeFile } from 'node:fs/promises';
+import { readFile, stat, mkdir, writeFile, realpath } from 'node:fs/promises';
 import { existsSync } from 'node:fs';
-import { join, extname, dirname } from 'node:path';
+import { join, extname, dirname, resolve, relative, isAbsolute, sep } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { execFileSync } from 'node:child_process';
 import { chromium } from 'playwright';
@@ -262,19 +262,53 @@ for (const url of LINKED_CARD_ROUTES) {
 const ROUTES = [...routeMap.values()];
 
 async function serve() {
+  const root = await realpath(DIST);
+  const witness = { requests: 0, missing: [], negativeControl: false, positiveControl: false };
+  const contained = file => {
+    const rel = relative(root, file);
+    if (rel === '..' || rel.startsWith('..' + sep) || isAbsolute(rel))
+      throw Error('Print Paper path escapes dist');
+    return file;
+  };
   const server = createServer(async (req, res) => {
+    witness.requests++;
     try {
-      let pathname = decodeURIComponent(req.url.split('?')[0]);
-      let file = join(DIST, pathname);
-      try { if ((await stat(file)).isDirectory()) file = join(file, 'index.html'); }
-      catch { file = join(ROOT, pathname); }
+      const pathname = decodeURIComponent(req.url.split('?')[0]);
+      let file = contained(resolve(root, '.' + pathname));
+      if ((await stat(file)).isDirectory()) file = join(file, 'index.html');
+      file = contained(await realpath(file));
       const body = await readFile(file);
       res.writeHead(200, { 'content-type': MIME[extname(file)] || 'application/octet-stream' });
       res.end(body);
-    } catch { res.writeHead(404); res.end('not found'); }
+    } catch {
+      witness.missing.push(req.url);
+      res.writeHead(404);
+      res.end('not found');
+    }
   });
   await new Promise((resolve) => server.listen(0, '127.0.0.1', resolve));
-  return { server, base: `http://127.0.0.1:${server.address().port}` };
+  const base = `http://127.0.0.1:${server.address().port}`;
+  try {
+    // Source-only negative control: a missing deployed file cannot silently
+    // become a successful HTTP response by reading from the checkout.
+    const sourceOnly = '/scripts/print-pagination-contract.mjs';
+    if (!existsSync(join(ROOT, sourceOnly)) || existsSync(join(DIST, sourceOnly)))
+      throw Error('Print Paper source-only control is not isolated');
+    const absent = await fetch(base + sourceOnly);
+    await absent.arrayBuffer();
+    witness.negativeControl = absent.status === 404;
+    const present = await fetch(base + '/data/note-registry.json');
+    witness.positiveControl = present.ok &&
+      Buffer.from(await present.arrayBuffer()).equals(await readFile(NOTE_REGISTRY_PATH));
+    if (!witness.negativeControl || !witness.positiveControl)
+      throw Error('Print Paper dist HTTP authority control failed');
+    witness.requests = 0;
+    witness.missing = [];
+    return { server, base, witness };
+  } catch (error) {
+    await new Promise(resolve => server.close(resolve));
+    throw error;
+  }
 }
 
 function pageMap(text) {
@@ -289,7 +323,7 @@ await mkdir(OUT, { recursive: true });
 await mkdir(MARKERS, { recursive: true });
 await mkdir(NOTE_MARKERS, { recursive: true });
 await mkdir(MUTATION, { recursive: true });
-const { server, base } = await serve();
+const { server, base, witness: distHttpWitness } = await serve();
 const pinned = process.env.GB_PLAYWRIGHT_CHROMIUM || '/opt/pw-browsers/chromium';
 const browser = await chromium.launch(existsSync(pinned) ? { executablePath: pinned } : {});
 const report = {
@@ -1252,6 +1286,12 @@ try {
           report.failures.push(name+': physical stress marker conservation failed');
         const compact=normalizePdfText(text),sentence=normalizePdfText(gillSentence);
         row.sentenceCount=compact.split(sentence).length-1;
+        const quizNotice=normalizePdfText('Интерактивный тест доступен в электронной версии статьи.');
+        const quizLoading=normalizePdfText('Тест загружается');
+        row.quizNoticeCount=compact.split(quizNotice).length-1;
+        row.quizLoadingCount=compact.split(quizLoading).length-1;
+        if(row.quizNoticeCount!==1||row.quizLoadingCount!==0)
+          report.failures.push(name+': physical quiz notice must be independent of JS');
         if(row.sentenceCount!==expectedCount*12)report.failures.push(name+': physical stress text conservation failed');
         // Compare both parsers on exactly the bytes produced above. A nonzero
         // witness status is a real contract failure, but retain its JSON.
@@ -1580,6 +1620,9 @@ for (const url of GILL_ATLAS_ROUTE_URLS) {
   }
 }
 if (!mutationWitnessDone) report.failures.push('NoteRegistry mutation witness did not run');
+report.distHttp = distHttpWitness;
+if (!distHttpWitness.requests || distHttpWitness.missing.length)
+  report.failures.push('Print Paper dist HTTP authority: missing resources '+JSON.stringify([...new Set(distHttpWitness.missing)]));
 await writeFile(join(OUT, 'report.json'), JSON.stringify(report, null, 2));
 console.log(JSON.stringify(report, null, 2));
 if (report.failures.length) process.exitCode = 1;
