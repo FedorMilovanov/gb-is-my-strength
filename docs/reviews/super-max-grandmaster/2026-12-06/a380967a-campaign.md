@@ -916,6 +916,25 @@ Main ушёл `6364ba54 → a8820c6b202137975176079d3450bdd78d1fdc6c` — тол
 
 ---
 
+### F45. Восстановление checkout; main → `b7f5ec74` (#2498 merged); #2466/#2462/#2459/#2495 интегрировали main; новые docs-only heads
+
+**FACT.** Локальный checkout снова был возвращён на base `3f8f9d9d`; удалённая ветка не менялась (`583e7c3d`, F44); все tracked-блобы совпали (только symlink `images/articles/genesis6`); восстановлено `git reset --mixed`. Main продвинулся `0fdfd96f → b7f5ec748af00e25c6b86feb2db9faab4f3d6386` — squash-merge #2498 (3 файла: `scripts/article-capability-owner-contract.mjs` +161, `scripts/reader-controls-a11y-browser-contract.mjs` +190, `src/runtime/article-scrollable-regions.js` 97 строк, +429/−19). **Ни один atlas-файл на main не менялся** (diff по `atlas-*.js`, `labels-levant.json`, `atlas-inventory.js` пуст); наш labels-artifact и gate F38 остаются валидными. Main exact check-runs: 4 success, 17 skipped, 11 без conclusion, **0 failures**.
+
+**Новые HEAD:**
+- #2466 `3772f21b`: история — `0fdfd96f` (main) ← `fd012a9a` (merge main в ветку) ← `4ab3a648` (regenerate living preview from post-#2497 labels, W364) ← `3772f21b` (COLLATOR deltas: Philippi/Sardis source separation, Ps 82 guard alignment, docs+route/lib правки). exact check-runs — **0 success, 1 skipped, 23 без conclusion, 0 failures** (ещё в очереди). BEHIND, MERGEABLE.
+- #2462 `32b906f5`: `audit(a03): rehearse the #2448 x main merge, patches apply unchanged and export 11/11`. exact check-runs — **4 success + 1 skipped, 0 failures**. W378 (моделированный FS: data-loss recovery defect в pre-journal interruption, 4/8 control теряют старые байты) + W379 (native SIGKILL на реальном Linux FS: предложенная no-journal/no-backup очистка сохранила 4/4 OLD). Merge-tree ours×#2462 теперь конфликт только `atlas-gate.js` (`b68d28e7…`).
+- #2459 `2e0f1693`: 5 последовательных docs-only коммитов (§AJ.3–§AJ.6, round 29–33). exact check-runs — **0 success, 3 skipped, 1 cancelled, 45 без conclusion, 0 failures**. Round 32: `428a8cd52` 28/29 green, единственный красный — TTS Download Consent step 7 (известный §X/§Z blocker, отдан #2478); round 29: шаг 11 признан flake раннера, атрибуция #2485 отозвана, `Shared Files Guard` 43/43 на live head.
+- #2495 `a0dd9b1a`: merge main `0fdfd96f` в ветку (co-authored arena-agent). exact check-runs — **4 success + 1 skipped, 0 failures** (было 8/8 на `97898fb9`; новые прогоны после merge ещё не завершены). W375 SUPER MAX: 8/8 success на `97898fb9`, делегировал routine merge; владелец не мержил (BEHIND, MERGEABLE).
+- #2493 `2fd98a27` не менялся (W53/W54: native full-product Browser Evidence — Chromium 328/328, WebKit 319/328 с 9 viewport-warning-only rows, 0 actionable; `#2451` failure 162/166 те же два Nagornaya routes ×2 viewport; CI 23 success + queue). #2451 `64136cdf`, #2464, #2467 не менялись.
+
+`git merge-tree --write-tree`: ours×main `b7f5ec74` — конфликт только `atlas-gate.js` (дерево `245078df`); ours×#2466 `3772f21b` — gate+inventory (`f9132878`); ours×#2459 `2e0f1693` — только gate (`b54566f9`); ours×#2495 `a0dd9b1a` — только gate (`81337ced`); ours×#2462 `32b906f5` — только gate (`b68d28e7`); ours×#2498 — clean ранее (merged in main), ours×#2445 — clean (`302dab2e`).
+
+**Собственный HEAD (`583e7c3d`):** Node 22.23.4/npm 10.9.9 (tool-bin пересоздан): placement 127/0, invariant 113/14, inventory и labels freshness — exit 1 по прежним причинам, labels contract PASS, gate только G6 красный (11 зелёных строк). Реальные файлы не менялись.
+
+**Вывод:** интеграция main `#2498` не затрагивает atlas; #2466 и #2495 интегрировали main `0fdfd96f` (labels #2497) в свои ветки — owner-RED по labels freshness для объединённого дерева теперь можно закрывать штатной регенерацией генератора main (результат `ded9a181…` подтверждён дважды в /tmp, F43). Отказов на новых heads нет; очереди CI широкие. За владельцем: G6 ACK, labels регенерация при интеграции, gate reconciliation F38, routine merge по #2495/#2498-подобным полосам не наша.
+
+---
+
 ### 7а. Пробел в охвате, который я обнаружил по ходу
 
 `atlas-gate.js`, `atlas-label-audit.js`, `atlas-data-check.js` и `atlas-inventory.js` **не вызываются ни из одного workflow**. Все четыре — ручные инструменты. Практическое следствие: у Atlas нет автоматического гейта качества данных в CI; `maps:validate` (в `validate:static-publication`) вызывает только `validate-map-routes.js` + `check-map-publication-status.js`, где проверяется публикация и структура маршрута, но не коллизии подписей, не геометрия маркеров и не инвентарь. Поэтому дефект D1 мог жить незамеченным: он никогда не запускался там, где кто-то смотрит на результат.
