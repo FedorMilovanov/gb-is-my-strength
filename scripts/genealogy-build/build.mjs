@@ -207,6 +207,12 @@ async function runAll() {
         chronology: seed.chronology ?? null,
         disputed: seed.disputed ?? null,
         he: seed.name?.he ?? null,
+        // Греческие формы не должны попадать в поле иврита: у Cainan@Luk.3.36 и
+        // Heli@Luk.3.23 источниками засвидетельствована только греческая форма,
+        // поэтому она уходит в greek, а he остаётся null. Еврейский эквивалент
+        // не выводится. Ключ добавляется только когда форма есть, чтобы не
+        // менять остальные 3054 записи.
+        ...(seed.name?.greek ? { greek: seed.name.greek } : {}),
       } : undefined,
     });
   }
