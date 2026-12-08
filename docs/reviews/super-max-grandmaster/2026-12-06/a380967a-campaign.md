@@ -804,6 +804,16 @@ $ node scripts/atlas-inventory.js --check
 
 ---
 
+### F36. Восстановление checkout, новые HEAD #2459/#2495/#2493/#2496 и W357
+
+**FACT.** Локальный checkout снова был возвращён на base `3f8f9d9d091c2ecb4b19b3f9bef77004a14c74bb`: 13 tracked-файлов и 24 untracked-файла были локальными изменениями. Все 13 tracked-блобов и 24 untracked-блоба совпали с удалённым HEAD `86d604be16e78b310b478e7b43e97a7788b0794c` (единственный «MISSING» — symlink `images/articles/genesis6`, он существует как symlink). Выполнен `git reset --mixed 86d604be`; статус — только чужие untracked `ARGUS-7.md` и `a380967a.md`. Main не менялся (`6364ba5425a3d91a9ba794d46309720cfb9b79ad`).
+
+#2466 не менялся (`5a7f3a8a`), но квитанция-7 владельца подтверждает: guard был stale из-за очереди раннера после #2486, свежий merge `df271335b` устранил; exact-head CI — 22 success + 1 skipped, 0 fail. W357 добавляет одно bounded исправление: Jericho arch в `karty/shvatim/route.json` («Пружина Айн-эс-Султан — источник, делавший город оазисом» → идиоматичная форма) и требует закрыть inventory baseline decision. #2459 обновлён до `e06ba87f5f1b7bb6a6473157e64aa550de339b46`: exact check-runs — 38 success, 1 failure, 3 skipped, 7 без conclusion; Round 22 явно отзывает Round 21: Reader failure — это WebKit cross-tab progress witness (`reader-library-v3-progress-test.cjs:407`), не `driver.launch()` и не регрессия #2459. #2495 обновлён до `fe4bc0c22ea8295dee2804958dd381e645ed2331`: exact check-runs — 7 success, 1 skipped, 2 без conclusion; владелец заявляет 10/10 зелёных на `76d8bd4f` (не на новом HEAD). #2493 обновлён до `6cf2cc427832dd33272cce632d393769a6462b22`: exact check-runs — 7 success, 1 failure (тот же Consent UI/reader-route), 3 skipped, 11 без conclusion; W25/W26 фиксируют tar `.nojekyll` дефект и corrected mode 1513/1513. #2496 не менялся (`1bc52925`): exact check-runs — 32 success, 3 skipped, 1 без conclusion; MAX PDF заявляет exact-head physical acceptance (47 PDF/1200 страниц/1618 URI, archive `16117114535`).
+
+`git merge-tree --write-tree`: наша ветка с актуальным main — по-прежнему конфликт `scripts/atlas-gate.js` (дерево `6b0581deb4a7638d749064584d69c6a679bc8cc5`); с #2466 — гейт + инвентарь; с #2459/#2495/#2493/#2496 — только гейт. На нашей ветке при Node 22.23.4/npm 10.9.9: placement 127/0, invariant 113/14, G7 123/144/11; inventory и labels freshness — exit 1 по прежним причинам; gate только G6 красный. Реальные файлы не менялись.
+
+---
+
 ### 7а. Пробел в охвате, который я обнаружил по ходу
 
 `atlas-gate.js`, `atlas-label-audit.js`, `atlas-data-check.js` и `atlas-inventory.js` **не вызываются ни из одного workflow**. Все четыре — ручные инструменты. Практическое следствие: у Atlas нет автоматического гейта качества данных в CI; `maps:validate` (в `validate:static-publication`) вызывает только `validate-map-routes.js` + `check-map-publication-status.js`, где проверяется публикация и структура маршрута, но не коллизии подписей, не геометрия маркеров и не инвентарь. Поэтому дефект D1 мог жить незамеченным: он никогда не запускался там, где кто-то смотрит на результат.
