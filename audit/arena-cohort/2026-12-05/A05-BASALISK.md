@@ -1042,3 +1042,19 @@ Also recurring: `@xyflow/react` and `@dagrejs/dagre` vanish from `/tmp` between 
 **What remains open, and stays open here:** #2479 — nine Luke refs, Rahab–Salmon spouse evidence/display policy, and the single-gesture browser witness. Untouched by this PR by design.
 
 **Draft lifted.** The owner authorised normal lane-owner completion once the applicable gates were satisfied, and both HOLD conditions were met on `76d8bd4f` with all ten checks green.
+
+---
+
+## D25. Accepted head `8f76b84a` is fully green; branch re-merged with `main a8820c6b`
+
+**Exact-head CI on the accepted commit, 10/10 green:** `guard` 1m14s, `metadata-ssot-closure` 2m3s, `production-like-contract` 8m51s, `Build and audit production-like candidate` 24m17s, `Build and audit curated projection` 24s, `Home Chromium WebKit contract` 10m35s, `Hermenevtika` 14s, `interactive-audit` 14m48s, `Validate source metadata` 16s, `gitleaks` 18s. One pre-existing path-filtered skip.
+
+Step-level proof again, not just the badge: the `Home Chromium WebKit` job reports `head_sha = 8f76b84a` and `success Run genealogy Chromium WebKit contract`. So the accepted code — exact pair equality, restored edge multiplicity, duplicate-pair witness, reverse-input search witness — ran green in CI on the accepted commit.
+
+**Why the two long jobs took ~2 hours.** I checked rather than assumed: `Build and audit production-like candidate` was genuinely `in_progress` (24m17s actual compute, ~50 min queueing) and `interactive-audit` was `queued` with a fixed `started_at`. Both eventually completed successfully. The delay was runner capacity across the repository, not a hung step, and not anything in this diff.
+
+**Branch re-merged to `main a8820c6b`.** Clean, no conflicts; diff against `origin/main` is still exactly **4 files** — three contracts plus this report. Re-verified on the new base: geometry `PASS { persons: 154, overlapPairs: 0, overviewAnchors: 5 }`, nine of nine genealogy contracts exit 0.
+
+**Status of this delivery:** contract work accepted at code level (W354), exact-head CI green twice on two different bases (`76d8bd4f`, `8f76b84a`), scope held to contract-only. Merge is the owner's call.
+
+**Out of scope and openly not covered:** #2479 — nine Luke refs, Rahab–Salmon spouse evidence/display policy, single-gesture browser witness.
