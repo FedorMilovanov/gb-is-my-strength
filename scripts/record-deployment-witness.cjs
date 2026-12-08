@@ -53,6 +53,28 @@ function requireOneArtifact(artifacts, name, label, runId, controlPlaneSha) {
   return matching[0];
 }
 
+
+function assertLegacyTtsEvidence(evidence) {
+  const keys = ['legacy-bibliography', 'legacy-findings', 'legacy-runtime'];
+  assert.ok(evidence && typeof evidence === 'object' && !Array.isArray(evidence), 'modern TTS witness lacks legacy byte evidence');
+  assert.deepEqual(Object.keys(evidence).sort(), [...keys].sort(), 'legacy TTS witness resource set mismatch');
+  for (const key of keys) {
+    const row = evidence[key];
+    assert.ok(row && Number.isSafeInteger(row.bytes) && row.bytes > 0, 'legacy TTS witness invalid byte count: ' + key);
+    assert.match(String(row.sha256 || ''), DIGEST_RE, 'legacy TTS witness invalid digest: ' + key);
+    if (key === 'legacy-runtime') {
+      assert.match(String(row.path || ''), /^\/js\/site\.js\?v=[a-f0-9]{8}$/, 'legacy TTS witness invalid runtime revision');
+    } else {
+      assert.equal(row.path, key === 'legacy-bibliography' ? '/nagornaya/istochniki/' : '/nagornaya/nakhodki/', 'legacy TTS witness wrong route: ' + key);
+    }
+    const expected = new URL(row.path, 'https://gospod-bog.ru');
+    const actual = new URL(row.url);
+    assert.equal(actual.origin, expected.origin, 'legacy TTS witness origin mismatch: ' + key);
+    assert.equal(actual.pathname, expected.pathname, 'legacy TTS witness URL path mismatch: ' + key);
+    assert.deepEqual(actual.searchParams.getAll('v'), expected.searchParams.getAll('v'), 'legacy TTS witness URL revision mismatch: ' + key);
+  }
+}
+
 function readVerifiedReports({ witnessDirectory, repository, controlPlaneSha, runId, runAttempt, producerAttempt, candidateArtifact, genericEntry }) {
   const ttsEntry = readOneReport(witnessDirectory, TTS_REPORT_BASENAME);
   const generic = genericEntry.value;
@@ -124,6 +146,8 @@ function readVerifiedReports({ witnessDirectory, repository, controlPlaneSha, ru
   assert.ok(Array.isArray(ttsEvidence.routeEvidence) && ttsEvidence.routeEvidence.length >= 2, 'TTS witness route evidence is incomplete');
   assert.ok(ttsEvidence.assets?.controller && ttsEvidence.assets?.engine && ttsEvidence.assets?.noticeCss && ttsEvidence.assets?.serviceWorker, 'TTS witness asset evidence is incomplete');
   assert.equal(ttsEvidence.assets.serviceWorker.lazyTtsPrecache, false, 'TTS witness reports lazy TTS precache');
+  // Historical pre-producer reports remain readable without inventing evidence.
+  if (generic.producer) assertLegacyTtsEvidence(ttsEvidence.legacyLiveEvidence);
 
   return {
     releaseSha,
@@ -355,6 +379,7 @@ module.exports = async function recordDeploymentWitness({ github, context, core,
         },
         routes: verified.ttsEvidence.routeEvidence.map((entry) => entry.route),
         assets: verified.ttsEvidence.assets,
+        ...(verified.generic.producer ? { legacyLiveEvidence: verified.ttsEvidence.legacyLiveEvidence } : {}),
       },
     },
   };
