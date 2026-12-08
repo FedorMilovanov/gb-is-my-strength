@@ -251,6 +251,12 @@ const PRIMARY_SOURCE_RULES = Object.freeze([
         if (/\b549\b|\b218\s*г/.test(text)) {
           out.push({ code: 'sardis-conflicting-capture-dates', path: where, message: 'obsolete/conflicting capture dates 549 / 218 BCE contradict 547/546 (Herodotus I.84) and 214/213 BCE (Polybius VII.15–18 / VIII.15–21)' });
         }
+        if (/перс Хирей/.test(text)) {
+          out.push({ code: 'sardis-hyroiades-persian-misnomer', path: where, message: 'Herodotus I.84 names the Mardian Hyroiades (Гироиад) who climbed the unguarded acropolis slope — not «перс Хирей»' });
+        }
+        if (/Крита Лагоры|отряд Лагоры/.test(text)) {
+          out.push({ code: 'sardis-lagoras-name-misnomer', path: where, message: 'Polybius VII.15.2: Lagoras the Cretan (отряд критянина Лагораса) — old renderings «Крита Лагоры» / «отряд Лагоры» are wrong; VIII.15–21 is the separate Acheus episode' });
+        }
         if (where === 'places.sardis.arch' || where.startsWith('scientific_variants.')) {
           if (!/Полибий/.test(text) || !/214/.test(text)) {
             out.push({ code: 'sardis-missing-polybius-witness', path: where, message: 'Antiochus III capture of Sardis acropolis requires Polybius attribution and 214/213 BCE date' });

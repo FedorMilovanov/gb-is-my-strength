@@ -487,11 +487,16 @@ function runMapPrimarySourceFactsContract() {
     r.scientific_variants.philadelphia[0].detail = 'Разрушен в 17 г. н.э.';
     const sd = r.places.find((p) => p.id === 'sardis');
     sd.he_deep = sd.he_deep.replace('214/213 г. до н.э.', '214 г. до н.э.');
+    // W383: exact pre-fix bytes (7d5cdcf4) of both visible Sardis surfaces must
+    // be rejected by the existing sardis-and-smyrna-facts rule (name regressions).
+    sd.arch = '<p>Сардис — столица древней Лидии, город царя Крёза, на отрогах горы Тмол. Его почти неприступный акрополь дважды брался через неохраняемый крутой склон: персами Кира II в 547/546 г. до н.э. (Геродот I.84) и войсками Антиоха III через отряд Лагоры в 214/213 г. до н.э. (Полибий VII.15–18 / VIII.15–21). Храм Артемиды (IV в. до н.э.), гимнасий и величественная синагога III–IV вв. н.э.</p>';
+    r.scientific_variants.sardis[0].detail = 'Бывшая столица Лидии (Крёз). Акрополь дважды пал из-за беспечности стражи: при Кире II в 547/546 г. до н.э. (Геродот I.84 — перс Хирей) и при Антиохе III в 214/213 г. до н.э. (Полибий VII.15–18 / VIII.15–21 — отряд Крита Лагоры) — исторический фон призыва «бодрствуй» (Откр 3:2). Синагога в гимнасии (III–IV вв. н.э.) свидетельствует о крупной еврейской общине.';
     expectCodes(rel, r, [
       'lydia-first-european-overclaim', 'lydia-god-fearer-missing', 'lydia-household-missing',
       'philadelphia-strabo-missing', 'philadelphia-tacitus-missing',
       'sardis-214-only-date', 'sardis-214-213-missing',
-    ], 'revelation Lydia / Strabo & Tacitus Philadelphia / Sardis 214-213');
+      'sardis-hyroiades-persian-misnomer', 'sardis-lagoras-name-misnomer',
+    ], 'revelation Lydia / Strabo & Tacitus Philadelphia / Sardis 214-213 + old name bytes');
     phase6Red++;
   }
   assert.equal(phase6Red, 6, 'all 6 Phase-6 primary-source rules must be killed by RED fixtures');
