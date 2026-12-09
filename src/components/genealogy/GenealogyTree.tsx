@@ -7,7 +7,8 @@ import {
 import '@xyflow/react/dist/style.css';
 import type { Person, Era, LineageFilter, RuntimeGenealogyRelation } from './types';
 import { getLineStyle, NODE_W, NODE_H } from './theme';
-import { projectGenealogy, overviewIds, fitGenealogyView, centerOf, getDetailLevel, MIN_ZOOM, MAX_ZOOM, boxesOverlap } from './semanticGraph';
+import { projectGenealogy, overviewIds, fitGenealogyView, centerOf, getDetailLevel, MIN_ZOOM, MAX_ZOOM, boxesOverlap,
+  overviewNeedsCompactLayout, compactOverviewLayout } from './semanticGraph';
 import './GenealogyTree.css';
 import { buildLayout, computeFocusLineage } from './layout';
 import { matchesLineage } from './focusGraph';
@@ -195,12 +196,30 @@ function GenealogyTreeContent({ persons, eras, relations = [] }: GenealogyTreePr
     };
   }, []);
 
+  // On a short canvas the five story anchors cannot each keep a 44px card at
+  // their dagre positions: the ranks are generations apart, so the fit camera
+  // pulls them together until the cards overlap. Level 0 is the only level where
+  // the anchors are the whole picture, so it may use an even overview rhythm
+  // while every deeper level keeps the real graph coordinates.
+  const overviewAnchorIds = useMemo(() => overviewIds(laidNodes), [laidNodes]);
+  const overviewPositions = useMemo(() => {
+    if (!canvasSize.height || !canvasSize.width ||
+      !overviewNeedsCompactLayout(laidNodes, overviewAnchorIds, canvasSize.width, canvasSize.height)) return null;
+    return compactOverviewLayout(laidNodes, overviewAnchorIds, canvasSize.height);
+  }, [laidNodes, overviewAnchorIds, canvasSize.width, canvasSize.height]);
+
   const fitOverview = useCallback(() => {
-    const ids = overviewIds(laidNodes);
     if (!rfInstance.current || !canvasSize.width || !canvasSize.height) return;
-    const viewport = fitGenealogyView(laidNodes.filter(n => ids.has(n.id)), canvasSize.width, canvasSize.height);
+    const anchors = laidNodes.filter(n => overviewAnchorIds.has(n.id));
+    // fitGenealogyView reads node centres, so a compact anchor is re-centred on
+    // its overview position before the camera is fitted to it.
+    const fitted = overviewPositions ? anchors.map(node => {
+      const spot = overviewPositions.get(node.id)!;
+      return { ...node, position: { x: spot.x - NODE_W / 2, y: spot.y - NODE_H / 2 } };
+    }) : anchors;
+    const viewport = fitGenealogyView(fitted, canvasSize.width, canvasSize.height);
     void rfInstance.current.setViewport(viewport, { duration: 0 });
-  }, [laidNodes, canvasSize]);
+  }, [laidNodes, overviewAnchorIds, overviewPositions, canvasSize]);
 
   // Search, filters and resize share one camera decision. In particular, a
   // search that clears an excluding filter must not race a second fit command.
@@ -263,7 +282,7 @@ function GenealogyTreeContent({ persons, eras, relations = [] }: GenealogyTreePr
       const isInFocus = focusLineageIds?.has(n.id) ?? false;
       const isDimmed = focusLineageIds ? !isInFocus : false;
       const semanticHidden = !visibleNodeIds.has(n.id);
-      const center = centerOf(n);
+      const center = projection.level === 0 && overviewPositions?.get(n.id) ? overviewPositions.get(n.id)! : centerOf(n);
       const cardData = { ...d, highlighted: isHighlighted, dimmed: isDimmed, focused: focusLineageIds ? isInFocus : false };
       const compact = projection.level !== 2;
       return {
@@ -302,7 +321,7 @@ function GenealogyTreeContent({ persons, eras, relations = [] }: GenealogyTreePr
         },
       };
     });
-  }, [laidNodes, visibleNodeIds, searchMatch, activeId, focusLineageIds, projection]);
+  }, [laidNodes, visibleNodeIds, searchMatch, activeId, focusLineageIds, projection, overviewPositions]);
 
   // ReactFlow's controlled nodes must retain measured geometry. Replacing the
   // input with fresh objects without `measured` resets the wrappers and can hide
@@ -582,7 +601,7 @@ function GenealogyTreeContent({ persons, eras, relations = [] }: GenealogyTreePr
   const resetView = () => { setSearch(''); setSearchSelectionId(null); setSearchCursor(-1); setActiveId(null); setSelected(null); setSelectedRelation(null); setRelationReturnFocusId(null); setTourIndex(-1); fitOverview(); };
   const hasCardsInView = laidNodes.some(node => {
     if (!visibleNodeIds.has(node.id)) return false;
-    const center = centerOf(node);
+    const center = detailLevel === 0 && overviewPositions?.get(node.id) ? overviewPositions.get(node.id)! : centerOf(node);
     return boxesOverlap({ x: center.x * camera.zoom + camera.x - 72, y: center.y * camera.zoom + camera.y - 26, width: 144, height: 52 },
       { x: 0, y: 0, ...canvasSize });
   });

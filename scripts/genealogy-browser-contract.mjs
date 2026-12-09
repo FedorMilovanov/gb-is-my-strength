@@ -1007,6 +1007,11 @@ async function assertAtlasNavigation(page, viewport, screenshotPrefix) {
       throw new Error(`Atlas primary control smaller than 44px: ${JSON.stringify({ text: await button.textContent(), box })}`);
     }
   }
+  // A short landscape viewport is shorter than the embedded atlas, so the page
+  // scrolls: reach the toolbar the way a reader does before asserting that no
+  // site chrome covers it. Scrolling cannot uncover a control, so the hit-test
+  // keeps its meaning.
+  await app.locator('.genealogy-toolbar').scrollIntoViewIfNeeded();
   await page.waitForFunction(() => {
     const controls = [...document.querySelectorAll('.genealogy-primary-tools button, .genealogy-primary-tools input')];
     return controls.length > 0 && controls.every(control => {
@@ -1026,6 +1031,9 @@ async function assertAtlasNavigation(page, viewport, screenshotPrefix) {
       });
     }));
   assert.deepEqual(controlObstructions, [], 'Site controls obscure atlas search or actions');
+  // Return to the map before asserting that every overview card is on screen.
+  await app.locator('.genealogy-canvas').scrollIntoViewIfNeeded();
+  await waitForAtlasChromeStable(page);
   const labels = await app.locator('.react-flow__node .genealogy-node').evaluateAll(cards => cards
     .filter(card => getComputedStyle(card).visibility !== 'hidden')
     .map(card => { const r = card.getBoundingClientRect(); return { width: r.width, height: r.height }; }));

@@ -172,8 +172,16 @@ const mobileChrome = mobileChromeFor('/rodosloviye/');
       }
 
       @media (max-height: 560px) {
-        .genealogy-interactive-wrap { min-height: 540px; }
-        html.genealogy-workspace-mode .genealogy-interactive-wrap { min-height: 0; }
+        /* The atlas cannot compress below its own chrome: 165px toolbar + 280px
+           map + 57px navigation + 82px status bar. The island must be allowed to
+           reach that height — any less and `.genealogy-app { overflow: clip }`
+           silently cuts the status bar, including the focus-reset control. */
+        .genealogy-interactive-wrap { min-height: 584px; }
+        /* The immersive workspace is fixed to the viewport, so on a screen shorter
+           than the atlas it has to scroll internally. Clipping instead left the
+           status bar — and with it the only focus-reset control — unreachable. */
+        html.genealogy-workspace-mode .genealogy-workspace { overflow-y: auto; }
+        html.genealogy-workspace-mode .genealogy-interactive-wrap { min-height: 584px; }
       }
 
       .genealogy-island-fallback {
