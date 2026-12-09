@@ -93,7 +93,24 @@ preview и hires. Любая ошибка после `:150` оставляет �
 
 Без исправления (прежний no-journal fallback) эти строки **падают**: recovery считал отсутствующий
 в staging файл уже промоутированным и удалял старые публичные PNG — evidence
-`export-transaction-verification-old-recovery.json` (W378), 5 из 15 сценариев красные.
+`export-transaction-verification-old-recovery.json` (W378), 5 из 15 сценариев тогдашнего набора красные.
+
+### W379 — SIGKILL в каждой точке staging
+
+W379 прислал нативное доказательство (8 дочерних процессов, настоящий `SIGKILL` после 0/1/2/3
+записанных staged-файлов) и просил внести обе пре-journal точки в **существующий** harness, без
+нового suite. Внесено сразу четыре точки — весь диапазон staging:
+
+| сценарий | staged-файлов | публичный trio | после recovery | после доустановки |
+| --- | ---: | --- | --- | --- |
+| `kill-after-staging-created` | 0 | старые байты 3/3 | старые байты 3/3 | новый trio, leftovers 0 |
+| `kill-after-staged-svg` | 1 | 3/3 | 3/3 | новый trio, leftovers 0 |
+| `kill-after-staged-preview` | 2 | 3/3 | 3/3 | новый trio, leftovers 0 |
+| `kill-after-staged-hires` | 3 | 3/3 | 3/3 | новый trio, leftovers 0 |
+
+Каждый сценарий — три реальных прогона экспортёра: killed-прогон, прогон с остановкой сразу
+после recovery (доказывает, что recovery не трогает прошлую генерацию) и финальный прогон.
+Итог набора — 17/17; evidence `export-transaction-verification.json`.
 
 ### W378 — почему no-journal ветка переписана
 
@@ -159,7 +176,7 @@ SVG между двумя прогонами побайтово совпадаю
 и W378-фикс, и `scripts/lib/sheet-engine.js` — переход на общий `isRenderableStop`). Проверено: на
 чистом архиве `71b2d960` `git apply --check` проходит, после применения все три файла побайтово
 равны `patches/*.patched.js` (`759532a8…` / `c65878c8…` / `f55f1b5a…`), и транзакционный harness на
-таком дереве даёт 15/15 — то есть поставка самодостаточна, helper'ы нужны только для пина на base blob.
+таком дереве даёт 17/17 — то есть поставка самодостаточна, helper'ы нужны только для пина на base blob.
 
 В файле **сняты trailing whitespace** (`sed 's/[[:space:]]*$//'`): пустые контекстные строки unified
 diff иначе состоят из одного пробела и валят repo-контракт `git diff --check`

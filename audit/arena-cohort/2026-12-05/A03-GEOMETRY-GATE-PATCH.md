@@ -243,7 +243,7 @@ GB_PLAYWRIGHT_CHROMIUM=<chromium> node A03-export-visibility-verify.cjs <clean-b
 ```
 
 Ожидания: gate 8/8 `pass: true` (resolver 12/12, routeGap 9/9, композиция authored + exact-KANON 2/2);
-transaction 15/15; visibility `pass: true` (18 фикстур). Парк: 11/11 дважды, leftovers 0 —
+transaction 17/17; visibility `pass: true` (18 фикстур). Парк: 11/11 дважды, leftovers 0 —
 `audit/evidence/a03-geometry-2026-12-05/export-park-journal*.json`.
 
 ### 5.2 Реальный composed tree `#2448 × #2466`
@@ -309,7 +309,7 @@ SVG совпадает с непатченным.
 | проверка на `#2448 × main` | результат |
 | --- | --- |
 | три helper'а | applied, `BASE_BLOB` совпал |
-| транзакции | 15/15 (включая native SIGKILL во время staging) |
+| транзакции | 17/17 (включая четыре native SIGKILL во время staging: 0/1/2/3 записанных файла) |
 | полный экспорт | 11/11, exit 0, leftovers 0 |
 | `ishod.svg` | 3 коридора, 2 подпути, отдельных узлов `pihahiroth` — 0 (три вхождения `data-pid` — сами коридоры) |
 
@@ -320,13 +320,13 @@ Evidence: `export-transaction-verification-maintree.json`, `export-park-maintree
 записанными (`atlas-export-sheet.js` `fa66af61…`, `sheet-engine.js` `f435ce71…`,
 `atlas-effective-route.js` `e33915e5…`), то есть все четыре helper'а применяются без rebase. На
 этом дереве: gate 8/8 `pass: true`, парк 11/11 (leftovers 0), а три патченных файла побайтово равны
-файлам на `71b2d960`, на которых прогнаны транзакции 15/15. Evidence:
+файлам на `71b2d960`, на которых прогнаны транзакции 17/17. Evidence:
 `gate-verification-merge-tree.json`, `export-park-merge-tree.json`.
 
 Оба пути интеграции проверены и эквивалентны: дерево, собранное тремя helper'ами, и дерево,
 собранное копированием `patches/*.patched.js` поверх `71b2d960`, совпадают побайтово
 (`sha256` route `759532a8…`, sheet `4f911d75…`, `diff -rq scripts` чист). На копии-дереве прогнаны
-gate 8/8 и transaction 15/15 (`gate-verification-plaincopy.json`,
+gate 8/8 и transaction 17/17 (`gate-verification-plaincopy.json`,
 `export-transaction-verification-plaincopy.json`). Повторный запуск каждого helper'а на уже
 патченном дереве корректно отказывает с exit 1 — идемпотентности «на глаз» нет.
 

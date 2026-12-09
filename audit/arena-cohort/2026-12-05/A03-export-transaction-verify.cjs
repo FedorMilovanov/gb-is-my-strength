@@ -624,7 +624,16 @@ async function main() {
   // after the staged SVG is written and after the staged preview is written, both before the
   // journal exists. The public trio must survive untouched; the next run may only drop the
   // abandoned staging, never read "artifact is not in staging" as "already promoted".
+  // W379: a real SIGKILL at every point of staging — after the staging directory is created
+  // (0 writes), after the staged SVG (1), after the staged preview (2) and after the staged
+  // hires (3). The journal does not exist yet at any of these points, so recovery has no
+  // record to roll back with: every old byte must simply survive.
   const stagingKills = [
+    {
+      scenario: 'kill-after-staging-created',
+      anchor: '      stage = fs.mkdtempSync(path.join(OUTDIR, `.stage-${slug}-`));',
+      stagedFiles: []
+    },
     {
       scenario: 'kill-after-staged-svg',
       anchor: '      fs.writeFileSync(path.join(stage, `${slug}.svg`), svgDoc);',
@@ -634,6 +643,11 @@ async function main() {
       scenario: 'kill-after-staged-preview',
       anchor: '      await renderCanvas(pg, 1536, 960, previewPath);',
       stagedFiles: ['ishod-preview.png', 'ishod.svg']
+    },
+    {
+      scenario: 'kill-after-staged-hires',
+      anchor: '      await renderCanvas(pgHi, 6144, 3840, hiresPath);',
+      stagedFiles: ['ishod-hires.png', 'ishod-preview.png', 'ishod.svg']
     }
   ];
   for (const kill of stagingKills) {
