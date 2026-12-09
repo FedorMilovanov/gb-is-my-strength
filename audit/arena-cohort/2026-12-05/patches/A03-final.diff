@@ -460,7 +460,7 @@ index fa66af619..c65878c83 100644
    }
 
 diff --git a/scripts/lib/atlas-effective-route.js b/scripts/lib/atlas-effective-route.js
-index e33915e55..60f6dd932 100644
+index e33915e55..4ba670b43 100644
 --- a/scripts/lib/atlas-effective-route.js
 +++ b/scripts/lib/atlas-effective-route.js
 @@ -21,7 +21,66 @@ const requireValue = (ok, message) => {
@@ -582,7 +582,7 @@ index e33915e55..60f6dd932 100644
      'route gap boundary is no longer valid');
    route.verified_waypoints = (route.verified_waypoints || []).filter(w => !contract.omitWaypoints.includes(w.id));
    delete route.signature;
-@@ -120,7 +208,87 @@ function resolveEffectiveRoute(slug, raw, authority = null) {
+@@ -120,7 +208,103 @@ function resolveEffectiveRoute(slug, raw, authority = null) {
    return { route, uncertainty };
  }
 
@@ -602,6 +602,22 @@ index e33915e55..60f6dd932 100644
 +
 +function assertRenderInputGeometry(route, uncertainty) {
 +  const places = Array.isArray(route?.places) ? route.places : [];
++  // W401: the frame is validated here, before the renderer derives anything from it.
++  // A declared viewport that is not a positive finite frame, or a fallback that has no
++  // located place to derive one from, otherwise reaches the SVG as NaN/Infinity.
++  const declaredViewport = route?.meta?.sheet_viewport ?? route?.meta?.viewport_init ?? null;
++  if (declaredViewport != null) {
++    requireValue(typeof declaredViewport === 'object' && !Array.isArray(declaredViewport),
++      `sheet viewport is not an object (${JSON.stringify(declaredViewport)})`);
++    requireValue(Number.isFinite(declaredViewport.cx) && Number.isFinite(declaredViewport.cy),
++      `sheet viewport has no finite center (${declaredViewport.cx}, ${declaredViewport.cy})`);
++    requireValue(Number.isFinite(declaredViewport.w) && declaredViewport.w > 0,
++      `sheet viewport width ${JSON.stringify(declaredViewport.w)} is not a positive finite number`);
++  } else {
++    const located = places.filter(p => Number.isFinite(p?.x) && Number.isFinite(p?.y));
++    requireValue(located.length > 0,
++      'route declares no sheet viewport and has no located place to derive a frame from');
++  }
 +  const stages = Array.isArray(route?.stages) ? route.stages : [];
 +  const stops = places.filter(isRenderableStop);
 +  for (const stop of stops) {
@@ -670,7 +686,7 @@ index e33915e55..60f6dd932 100644
    if (!authorityFileForMap(slug)) {
      requireValue(!uncertainty, `unexpected uncertainty projection for ${slug}`);
      return;
-@@ -129,4 +297,4 @@ function assertEffectiveRoute(slug, route, uncertainty) {
+@@ -129,4 +313,4 @@ function assertEffectiveRoute(slug, route, uncertainty) {
      `governed route ${slug} must be resolved before rendering`);
  }
 

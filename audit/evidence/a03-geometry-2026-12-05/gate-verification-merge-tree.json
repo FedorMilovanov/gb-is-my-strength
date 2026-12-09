@@ -1,10 +1,10 @@
 {
-  "generatedAt": "2026-12-09T05:36:44.916Z",
+  "generatedAt": "2026-12-09T10:51:41.713Z",
   "original": "/tmp/a03-merge-base",
   "patched": "/tmp/a03-merge",
   "node": "v22.23.4",
   "browser": "158.0.8127.0",
-  "playwright": "1.65.2",
+  "playwright": "1.64.1",
   "corridor": "PH-CAND-NORTH",
   "actualPath": "M292,866 C328,842 376,846 425,876 L428,918 C384,904 342,908 300,936 Z",
   "resolver": [
@@ -241,16 +241,16 @@
           "sha256": "93283ead494988eb04942ca17241ce1f147503915abb3cec866224d02577b5d6"
         },
         "ishod-preview.png": {
-          "bytes": 1622290,
-          "sha256": "fb0ac5ee0db10b73280daaf2d6bdb2aaf9eeecdd6fa2c5e43b14ed4d95ab98fa",
+          "bytes": 1622230,
+          "sha256": "cb4f72fa7f595c188ccac8ca052bc607609d47d109d99d6add24571c370990d7",
           "png": {
             "width": 1536,
             "height": 960
           }
         },
         "ishod-hires.png": {
-          "bytes": 19362120,
-          "sha256": "33007e782515b3851324af0f5cad9cba2609f0162e6918fad3c77215ab7ff3d3",
+          "bytes": 19362038,
+          "sha256": "29d8e03b45d617aa4d4a3e9307bfbc31bf22506d3b2865601ed91b0667240ccd",
           "png": {
             "width": 6144,
             "height": 3840
@@ -578,8 +578,8 @@
     "trioPreservedByteForByte": true,
     "trio": {
       "ishod.svg": "93283ead494988eb04942ca17241ce1f147503915abb3cec866224d02577b5d6",
-      "ishod-preview.png": "17bf82869d993ec277d41b2b2797e7de9958303bbe230fc91b3d35705623d6f6",
-      "ishod-hires.png": "04dc5d5daf622f0b4beed88f10eb11bf95837b599366e6c42e108c2c2ff38d2d"
+      "ishod-preview.png": "5f63defe18525302908cdb9093b012bdbda31722e045d62eaa0ae1edbde4a51f",
+      "ishod-hires.png": "05ba8c97905bb6110ddcec48b3fb7fcdea2f493872060c7e790a5fd7786443cf"
     }
   },
   "renderInputGuard": [
@@ -728,6 +728,70 @@
       "pass": true
     },
     {
+      "case": "viewport-declared-w-zero",
+      "slug": "avraam",
+      "expected": "reject",
+      "accepted": false,
+      "error": "Atlas effective route: sheet viewport width 0 is not a positive finite number",
+      "pass": true
+    },
+    {
+      "case": "viewport-declared-w-negative",
+      "slug": "avraam",
+      "expected": "reject",
+      "accepted": false,
+      "error": "Atlas effective route: sheet viewport width -1800 is not a positive finite number",
+      "pass": true
+    },
+    {
+      "case": "viewport-declared-cx-missing",
+      "slug": "avraam",
+      "expected": "reject",
+      "accepted": false,
+      "error": "Atlas effective route: sheet viewport has no finite center (undefined, 400)",
+      "pass": true
+    },
+    {
+      "case": "viewport-declared-cy-missing",
+      "slug": "avraam",
+      "expected": "reject",
+      "accepted": false,
+      "error": "Atlas effective route: sheet viewport has no finite center (600, undefined)",
+      "pass": true
+    },
+    {
+      "case": "viewport-declared-w-missing",
+      "slug": "avraam",
+      "expected": "reject",
+      "accepted": false,
+      "error": "Atlas effective route: sheet viewport width undefined is not a positive finite number",
+      "pass": true
+    },
+    {
+      "case": "viewport-declared-not-object",
+      "slug": "avraam",
+      "expected": "reject",
+      "accepted": false,
+      "error": "Atlas effective route: sheet viewport is not an object ([600,400,1200])",
+      "pass": true
+    },
+    {
+      "case": "viewport-init-w-zero",
+      "slug": "avraam",
+      "expected": "reject",
+      "accepted": false,
+      "error": "Atlas effective route: sheet viewport width 0 is not a positive finite number",
+      "pass": true
+    },
+    {
+      "case": "viewport-fallback-no-located-place",
+      "slug": "avraam",
+      "expected": "reject",
+      "accepted": false,
+      "error": "Atlas effective route: route declares no sheet viewport and has no located place to derive a frame from",
+      "pass": true
+    },
+    {
       "case": "ishod-baseline",
       "slug": "ishod",
       "expected": "accept",
@@ -748,7 +812,7 @@
       "slug": "avraam",
       "expected": "reject",
       "accepted": false,
-      "error": "Atlas sheet viewport is invalid for avraam",
+      "error": "Atlas effective route: sheet viewport width 0 is not a positive finite number",
       "pass": true
     },
     {
@@ -756,7 +820,7 @@
       "slug": "avraam",
       "expected": "reject",
       "accepted": false,
-      "error": "Atlas sheet viewport is invalid for avraam",
+      "error": "Atlas effective route: sheet viewport width -1800 is not a positive finite number",
       "pass": true
     },
     {
@@ -764,7 +828,7 @@
       "slug": "avraam",
       "expected": "reject",
       "accepted": false,
-      "error": "Atlas sheet viewport is invalid for avraam",
+      "error": "Atlas effective route: sheet viewport has no finite center (undefined, 400)",
       "pass": true
     },
     {

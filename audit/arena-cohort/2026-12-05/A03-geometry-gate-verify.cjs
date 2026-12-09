@@ -405,7 +405,17 @@ async function main() {
         { name: 'campaign-not-object', slug: 'avraam', mutate: r => { r.campaign = [[100, 200]]; } },
         { name: 'via-point-sparse-hole', slug: 'avraam', mutate: r => { r.route_via = [{ after: stopIdsOf(r)[1], pts: [sparsePoint(120)] }]; } },
         { name: 'overlay-point-sparse-hole', slug: 'avraam', mutate: r => { r.overlays = [{ path: [sparsePoint(100)] }]; } },
-        { name: 'overlay-labelpos-sparse-hole', slug: 'avraam', mutate: r => { r.overlays = [{ label: 'x', labelPos: sparsePoint(300) }]; } }
+        { name: 'overlay-labelpos-sparse-hole', slug: 'avraam', mutate: r => { r.overlays = [{ label: 'x', labelPos: sparsePoint(300) }]; } },
+        // W401: the declared frame must be rejected by the guard itself, not only by the
+        // renderer that derives coordinates from it.
+        { name: 'viewport-declared-w-zero', slug: 'avraam', mutate: r => { r.meta = { ...r.meta, sheet_viewport: { cx: 600, cy: 400, w: 0 } }; } },
+        { name: 'viewport-declared-w-negative', slug: 'avraam', mutate: r => { r.meta = { ...r.meta, sheet_viewport: { cx: 600, cy: 400, w: -1800 } }; } },
+        { name: 'viewport-declared-cx-missing', slug: 'avraam', mutate: r => { r.meta = { ...r.meta, sheet_viewport: { cy: 400, w: 1200 } }; } },
+        { name: 'viewport-declared-cy-missing', slug: 'avraam', mutate: r => { r.meta = { ...r.meta, sheet_viewport: { cx: 600, w: 1200 } }; } },
+        { name: 'viewport-declared-w-missing', slug: 'avraam', mutate: r => { r.meta = { ...r.meta, sheet_viewport: { cx: 600, cy: 400 } }; } },
+        { name: 'viewport-declared-not-object', slug: 'avraam', mutate: r => { r.meta = { ...r.meta, sheet_viewport: [600, 400, 1200] }; } },
+        { name: 'viewport-init-w-zero', slug: 'avraam', mutate: r => { r.meta = { ...r.meta, sheet_viewport: undefined, viewport_init: { cx: 600, cy: 400, w: 0 } }; } },
+        { name: 'viewport-fallback-no-located-place', slug: 'avraam', mutate: r => { r.meta = { ...r.meta, sheet_viewport: undefined, viewport_init: undefined }; r.places = []; } }
       ];
       report.renderInputGuard = guardFixtures.map(f => {
         const route = loadRoute(f.slug);
@@ -434,7 +444,7 @@ async function main() {
           engine.renderSheet(route, { family, baseSvg: '<svg xmlns="http://www.w3.org/2000/svg"></svg>', slug, uncertainty: null });
           accepted = true;
         } catch (e) { error = e.message; }
-        return { case: name, slug, expected: 'reject', accepted, error, pass: !accepted && /viewport is invalid/.test(error || '') };
+        return { case: name, slug, expected: 'reject', accepted, error, pass: !accepted && /viewport/i.test(error || '') };
       };
       report.renderInputGuard.push(
         renderCase('viewport-w-zero', 'avraam', r => { r.meta = { ...r.meta, sheet_viewport: { cx: 600, cy: 400, w: 0 } }; }),

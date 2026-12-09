@@ -224,6 +224,22 @@ const isRenderableStop = (place) => !!place && typeof place.stage === 'number' &
 
 function assertRenderInputGeometry(route, uncertainty) {
   const places = Array.isArray(route?.places) ? route.places : [];
+  // W401: the frame is validated here, before the renderer derives anything from it.
+  // A declared viewport that is not a positive finite frame, or a fallback that has no
+  // located place to derive one from, otherwise reaches the SVG as NaN/Infinity.
+  const declaredViewport = route?.meta?.sheet_viewport ?? route?.meta?.viewport_init ?? null;
+  if (declaredViewport != null) {
+    requireValue(typeof declaredViewport === 'object' && !Array.isArray(declaredViewport),
+      `sheet viewport is not an object (${JSON.stringify(declaredViewport)})`);
+    requireValue(Number.isFinite(declaredViewport.cx) && Number.isFinite(declaredViewport.cy),
+      `sheet viewport has no finite center (${declaredViewport.cx}, ${declaredViewport.cy})`);
+    requireValue(Number.isFinite(declaredViewport.w) && declaredViewport.w > 0,
+      `sheet viewport width ${JSON.stringify(declaredViewport.w)} is not a positive finite number`);
+  } else {
+    const located = places.filter(p => Number.isFinite(p?.x) && Number.isFinite(p?.y));
+    requireValue(located.length > 0,
+      'route declares no sheet viewport and has no located place to derive a frame from');
+  }
   const stages = Array.isArray(route?.stages) ? route.stages : [];
   const stops = places.filter(isRenderableStop);
   for (const stop of stops) {
