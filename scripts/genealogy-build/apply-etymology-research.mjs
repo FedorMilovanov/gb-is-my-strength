@@ -120,6 +120,20 @@ const BATCH_OVERRIDES = new Map([
   ['nt-circle.json:Mary', 'Mary@Mat.1.16'],
 ]);
 
+// Multi-subject notes are represented by curated lexical records, never one arbitrary person.
+const BATCH_LEXEMES = new Map([
+  ['edom-nations.json:Dedan', 'H1719'],
+  ['edom-nations.json:Uz', 'H5780'],
+  ['exodus-circle.json:Abimelech', 'H40'],
+  ['minor-prophets.json:Obadiah', 'H5662'],
+  ['northern-kings.json:Jeroboam', 'H3379'],
+]);
+
+function strongRoot(value) {
+  const match = /^([HG])0*(\d+)[A-Z]*$/u.exec(String(value ?? ''));
+  return match ? match[1] + String(Number(match[2])) : null;
+}
+
 // Explicit research-only entities; never silently treat them as TIPNR persons.
 const NON_PERSON_KEYS = new Set(['Edom@Gen.25.30', 'Bozrah@Gen.36.33', 'Molech@Lev.18.21']);
 
@@ -156,15 +170,30 @@ async function main() {
     enToKeys.get(p.en).add(p.key);
   }
   const haveKey = new Set(main.entries.map(e => e.key));
+  const personByKey = new Map(parr.map(p => [p.key, p]));
 
   const files = (await readdir(RES)).filter(f => f.endsWith('.json')).sort();
   const byKey = new Map(main.entries.map(e => [e.key, e]));
-  let added = 0, skipped = 0, enriched = 0; const noKey = [];
+  let added = 0, skipped = 0, enriched = 0, lexical = 0; const noKey = [];
   for (const f of files) {
     const batch = JSON.parse(await readFile(path.join(RES, f), 'utf8'));
     if (!Array.isArray(batch.entries)) throw new Error(`Invalid entries array: ${f}`);
     for (const e of batch.entries) {
       if (!e || typeof e.en !== 'string' || !e.en.trim()) throw new Error(`Invalid research entry: ${f}`);
+      const lexicalId = BATCH_LEXEMES.get(`${f}:${e.en}`);
+      if (lexicalId !== undefined) {
+        const records = (main.lexemes ?? []).filter(record => record.id === lexicalId);
+        if (!records.length) { noKey.push(`${f}: ${e.en} — missing curated lexical record ${lexicalId}`); continue; }
+        const candidates = [...(enToKeys.get(e.en) ?? [])];
+        const record = records[0];
+        if (records.length !== 1 || 'key' in record || !Array.isArray(record.strongs) ||
+            !record.strongs.includes(lexicalId) || !Array.isArray(record.sources) || !record.sources.length ||
+            candidates.length < 2 || !candidates.every(k => {
+              const primary = personByKey.get(k)?.names?.[0];
+              return primary?.en === e.en && strongRoot(primary.strong) === lexicalId;
+            })) throw new Error(`Invalid lexical subject: ${f}: ${e.en} → ${lexicalId}`);
+        lexical++; continue;
+      }
       const { key, reason } = resolveResearchKey(e.en, enToKeys, personKeys, KEY_OVERRIDES, NON_PERSON_KEYS, f);
       if (!key) { noKey.push(`${f}: ${e.en} — ${reason}`); continue; }
       if (haveKey.has(key)) {
@@ -183,7 +212,7 @@ async function main() {
     }
   }
   await writeFile(path.join(V2, 'name-etymology.json'), JSON.stringify(main, null, 1) + '\n');
-  console.log(`[apply-etymology] батчей ${files.length} · добавлено ${added} · уже были ${skipped} · дозаполнено ru ${enriched} · всего ${main.entries.length}`);
+  console.log(`[apply-etymology] батчей ${files.length} · добавлено ${added} · уже были ${skipped} · дозаполнено ru ${enriched} · лексических ${lexical} · всего ${main.entries.length}`);
   if (noKey.length) console.log('  без key (проверить вручную):', noKey.join('; '));
 }
 
