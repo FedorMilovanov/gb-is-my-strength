@@ -1574,6 +1574,32 @@ stages: count 8=8, stage ids одинаковы: True
 
 ---
 
+### F75. Production-like build не может быть запущен локально: Satteri требует Node ≥ 22.23.4, песочница даёт 22.22.3 — попытка зафиксирована честно; интеграционный чеклист для владельца
+
+**Среда этой волны:** отката НЕ было — HEAD оставался tip `44e2c889`, `.git/shallow` присутствует из ре-клона (история связалась через F73 `deepen=300`), иностранный untracked intact; main `9b34857` без движения; **PR/issues: ноль активности после 14:15Z** (активность PRs/членений-policy: `#2448` BEHIND 14:00; `#2454` BEHIND 13:48; `#2496` BLOCKED 13:45; `#2479` 14:00 — без новых комментариев).
+
+**Попытка production-like сборки композиции ours×main (`/tmp/atlas-build-src`, дерево `84970733…`, stale-cleaned, 4007 files):** `npm ci` — exit 0 за 8 с (378 пакетов; только EBADENGINE-предупреждения, движок `~22.22.3`). `npm run strangler:build:production-like` → цепочка дошла до `astro:check → astro:7:satteri:contract` и встала на **`ASTRO 7 SATTERI CONTRACT: FAIL — astro requires Node >=22.23.4, installed 22.22.3`**. Проверил доступность Node ≥ 22.23.4 без обращения к запрещённым hosts: npm-пакет `node` = тонкий обёрт в 1 863 B с postinstall-загрузчиком с nodejs.org (не в allowlist), `nodejs-bin` — 404, `node-bin` — v9.9.0. **Саттери-контракт не обходился и не правился (это gate, не наша полоса).** Значение: локальное локальное принудительное доказательство сборки этой среды невозможно; у владельца/полос CI (SIFT `#2510`: `npm run strangler:build:production-like` exit 0 на `main@6549ce69`, Node 22.23.4) гейт проекта гарантированно отработает.
+
+**Ценный побочный отчёт `npm ci`:** дерево зависимостей резолвится чисто (0 install-блокеров, только engine-замечания на astro 7.4.12/prism).
+
+**Интеграционный чеклист для владельца (owner-led, после вашего решения):**
+1. `git fetch origin; git log --oneline -3 origin/main`
+2. `git merge --no-ff <слить-ветку>` в удобной форме владельца; проверить MergeResult
+3. Применить F62 patch к `scripts/atlas-gate.js` (файл: `evidence/a380967a/fix-gate-reconciliation-prototype-2026-12-09.patch`) — единственный способ сделать gate зелёным кроме G6
+4. Регенерация labels: `node scripts/atlas-labels.js --gate`; коммит `data/atlas/generated/labels-levant.json`; **ожидаемый sha256 = `bd8e8d6a82b311995f441abdd1a36e5a0122ecf46387268460b5f7b28b19de53`** (16 159 B; cardsTotal 123; placed 50; hiddenAtStatic 14; unresolved 0)
+5. После коммита labels: `node scripts/atlas-labels-freshness-check.mjs` — ожидается **exit 0** и печать "производная совпадает"
+6. Ре-гейт: `node scripts/atlas-gate.js avraam` — ожидается ровно **1 красный:** pre-existing G6 (Avraam `verified_waypoints 5→3`, `content_chars 61554→61454`); любое сверх — STOP
+7. Battery: `node scripts/atlas-data-check.js` / `node scripts/atlas-placement-consistency.js --check` / `node scripts/atlas-promote-places-contract-test.js` / `node scripts/atlas-labels-freshness-contract.mjs` / `node scripts/atlas-inventory.js --check` (последнее — только G6 строки, `nachalo` вне базовой линии, это норма)
+8. Канон §15 статики и визуальный осмотр — за владельцем; золотые setы — решение владельца
+9. Не комбинируйте наш labels-реген с регеном полосы A02 (`#2510 §AQ`: «индекс брать из main и перегенерировать, не сливать построчно») — разные файлы; не сливайте `scripture-search-index.json` построчно
+10. Если что-то в этом порядке не сходится — остановитесь и ткните меня; фиксы/адаптация я делаю только в этой lane
+
+**Детерминизм labels прогрет тремя независимыми прогонами** (F68, F72, F74) — всегда `bd8e8d6a…`; labels artifact на main не меняется автоматически при owner merge (`bc14e454…`).
+
+**0 check-runs** на всех коммитах нашей ветки. Внешних публикаций в этой волне не отправлено. Доставлено: F75 (запись + попытка локальной сборки + чеклист).
+
+---
+
 ### 7а. Пробел в охвате, который я обнаружил по ходу
 
 `atlas-gate.js`, `atlas-label-audit.js`, `atlas-data-check.js` и `atlas-inventory.js` **не вызываются ни из одного workflow**. Все четыре — ручные инструменты. Практическое следствие: у Atlas нет автоматического гейта качества данных в CI; `maps:validate` (в `validate:static-publication`) вызывает только `validate-map-routes.js` + `check-map-publication-status.js`, где проверяется публикация и структура маршрута, но не коллизии подписей, не геометрия маркеров и не инвентарь. Поэтому дефект D1 мог жить незамеченным: он никогда не запускался там, где кто-то смотрит на результат.
