@@ -51,6 +51,7 @@ jobs:
       release_sha: ${{ steps.provenance.outputs.release_sha }}
       control_plane_sha: ${{ steps.provenance.outputs.control_plane_sha }}
       candidate_id: ${{ steps.provenance.outputs.candidate_id }}
+      producer_attempt: ${{ steps.provenance.outputs.producer_attempt }}
       candidate_digest: ${{ steps.provenance.outputs.candidate_digest }}
       candidate_bytes: ${{ steps.provenance.outputs.candidate_bytes }}
       candidate_files: ${{ steps.provenance.outputs.candidate_files }}
@@ -87,30 +88,28 @@ jobs:
           EVENT_NAME: ${{ github.event_name }}
         run: |
           set -euo pipefail
-          run=false
-          reason=no-genealogy-change-since-live
-          genealogy_pattern='^(\.github/workflows/(deploy\.yml|deploy-candidate-contract\.yml)|scripts/genealogy-|data/genealogy/|src/pages/rodosloviye/|src/components/(genealogy|rodosloviye)/|src/components/search/|src/components/article-pilots/_shared/|src/components/ui/floating-cluster/|src/runtime/|src/layouts/|src/styles/|css/|js/|astro\.config\.mjs|package\.json|package-lock\.json)'
-
+          run=true
+          reason=unrecognized-event
           case "$EVENT_NAME" in
             workflow_dispatch)
-              run=true
               reason=workflow_dispatch
               ;;
             push)
               LIVE_SHA="$(
-                curl --fail --silent --show-error --retry 2 --max-time 10                   "https://gospod-bog.ru/deployments/current.json?genealogy_baseline=${GITHUB_RUN_ID}-${GITHUB_RUN_ATTEMPT}"                   | jq -r '.releaseSha // empty' 2>/dev/null || true
+                curl --fail --silent --show-error --retry 2 --max-time 10 \
+                  "https://gospod-bog.ru/deployments/current.json?genealogy_baseline=${GITHUB_RUN_ID}-${GITHUB_RUN_ATTEMPT}" \
+                  | jq -r '.releaseSha // empty' 2>/dev/null || true
               )"
-
-              if [[ "$LIVE_SHA" =~ ^[a-f0-9]{40}$ ]]                 && git cat-file -e "${LIVE_SHA}^{commit}" 2>/dev/null                 && git merge-base --is-ancestor "$LIVE_SHA" "$RELEASE_SHA"; then
-                if git diff --name-only "$LIVE_SHA" "$RELEASE_SHA" | grep -Eq "$genealogy_pattern"; then
-                  run=true
-                  reason=genealogy-change-since-live
-                fi
+              if bash scripts/genealogy-release-scope.sh --release "$LIVE_SHA" "$RELEASE_SHA"; then
+                run=false
+                reason=no-genealogy-change-since-live
               else
-                # A missing, malformed or non-ancestor live baseline must never
-                # suppress a specialty-app release witness.
-                run=true
-                reason=live-baseline-unavailable
+                status=$?
+                if [ "$status" -eq 1 ]; then
+                  reason=genealogy-change-since-live
+                else
+                  reason=live-baseline-or-diff-unavailable
+                fi
               fi
               ;;
           esac
@@ -446,11 +445,37 @@ jobs:
       url: ${{ steps.deploy_pages.outputs.page_url }}
 
     steps:
+      - name: Bind exact readiness transport metadata
+        shell: bash
+        env:
+          GH_TOKEN: ${{ github.token }}
+          PRODUCER_ATTEMPT: ${{ needs.readiness.outputs.producer_attempt }}
+          RELEASE_ARTIFACT_ID: ${{ needs.readiness.outputs.transport_artifact_id }}
+          RELEASE_ARTIFACT_DIGEST: ${{ needs.readiness.outputs.transport_artifact_digest }}
+        run: |
+          set -euo pipefail
+          [[ "$RELEASE_ARTIFACT_ID" =~ ^[1-9][0-9]*$ ]]
+          [[ "$PRODUCER_ATTEMPT" =~ ^[1-9][0-9]*$ ]]
+          (( PRODUCER_ATTEMPT <= GITHUB_RUN_ATTEMPT ))
+          digest="$RELEASE_ARTIFACT_DIGEST"
+          if [[ "$digest" != sha256:* ]]; then digest="sha256:$digest"; fi
+          [[ "$digest" =~ ^sha256:[a-f0-9]{64}$ ]]
+          metadata="$(curl --fail --silent --show-error --max-time 30 \
+            -H "Accept: application/vnd.github+json" \
+            -H "Authorization: Bearer $GH_TOKEN" \
+            "$GITHUB_API_URL/repos/$GITHUB_REPOSITORY/actions/artifacts/$RELEASE_ARTIFACT_ID")"
+          jq -e --arg id "$RELEASE_ARTIFACT_ID" \
+            --arg name "pages-release-candidate-$GITHUB_RUN_ID-$PRODUCER_ATTEMPT" \
+            --arg digest "$digest" --arg run "$GITHUB_RUN_ID" --arg sha "$CONTROL_PLANE_SHA" \
+            '(.id|tostring) == $id and .name == $name and .digest == $digest and .expired == false and (.size_in_bytes | type == "number" and . > 0 and floor == .) and (.id | type == "number") and (.workflow_run.id | type == "number") and (.workflow_run.id|tostring) == $run and .workflow_run.head_sha == $sha' \
+            <<< "$metadata" > /dev/null
+
       - name: Download exact readiness candidate by artifact ID
         uses: actions/download-artifact@3e5f45b2cfb9172054b4087a40e8e0b5a5461e7c # v8.0.1
         with:
           artifact-ids: ${{ needs.readiness.outputs.transport_artifact_id }}
           merge-multiple: true
+          digest-mismatch: error
           path: .
 
       - name: Set up pinned Node verifier
@@ -464,6 +489,7 @@ jobs:
           EXPECTED_RELEASE_SHA: ${{ needs.readiness.outputs.release_sha }}
           EXPECTED_CONTROL_PLANE_SHA: ${{ needs.readiness.outputs.control_plane_sha }}
           EXPECTED_RUN_ID: ${{ github.run_id }}
+          EXPECTED_RUN_ATTEMPT: ${{ needs.readiness.outputs.producer_attempt }}
           EXPECTED_CANDIDATE_DIGEST: ${{ needs.readiness.outputs.candidate_digest }}
         run: node release-tools/verify-release-candidate.mjs
 
@@ -472,6 +498,27 @@ jobs:
         with:
           name: ${{ env.PAGES_ARTIFACT_NAME }}
           path: dist
+          include-hidden-files: true
+
+      - name: Verify Pages archive matches certified tree
+        shell: bash
+        env:
+          EXPECTED_REPOSITORY: ${{ github.repository }}
+          EXPECTED_RELEASE_SHA: ${{ needs.readiness.outputs.release_sha }}
+          EXPECTED_CONTROL_PLANE_SHA: ${{ needs.readiness.outputs.control_plane_sha }}
+          EXPECTED_RUN_ID: ${{ github.run_id }}
+          EXPECTED_RUN_ATTEMPT: ${{ needs.readiness.outputs.producer_attempt }}
+          EXPECTED_CANDIDATE_DIGEST: ${{ needs.readiness.outputs.candidate_digest }}
+        run: |
+          set -euo pipefail
+          test -s "$RUNNER_TEMP/artifact.tar"
+          unpacked="$(mktemp -d "$RUNNER_TEMP/pages-verify.XXXXXX")"
+          trap 'rm -rf "$unpacked"' EXIT
+          tar --extract --file "$RUNNER_TEMP/artifact.tar" --directory "$unpacked" --no-same-owner --no-same-permissions
+          diff -qr --no-dereference dist "$unpacked"
+          RELEASE_CANDIDATE_DIST="$unpacked" node release-tools/verify-release-candidate.mjs
+          sha256sum "$RUNNER_TEMP/artifact.tar"
+          echo "Pages archive: exact certified file paths and bytes verified"
 
       # actions/deploy-pages can query the run's artifact list before a newly
       # uploaded Pages artifact is visible through the Actions API. On 2026-11-22
@@ -512,6 +559,31 @@ jobs:
           echo "::error::Exact Pages artifact remained unavailable: ${PAGES_ARTIFACT_NAME}"
           exit 1
 
+      - name: Revalidate authorized main immediately before Pages
+        shell: bash
+        env:
+          EXPECTED_RELEASE_SHA: ${{ needs.readiness.outputs.release_sha }}
+          EXPECTED_CONTROL_PLANE_SHA: ${{ needs.readiness.outputs.control_plane_sha }}
+          GIT_TERMINAL_PROMPT: '0'
+        run: |
+          set -euo pipefail
+          [[ "$RELEASE_SHA" =~ ^[a-f0-9]{40}$ ]]
+          [[ "$CONTROL_PLANE_SHA" =~ ^[a-f0-9]{40}$ ]]
+          test "$EXPECTED_RELEASE_SHA" = "$RELEASE_SHA"
+          test "$EXPECTED_CONTROL_PLANE_SHA" = "$CONTROL_PLANE_SHA"
+          test "$GITHUB_SHA" = "$CONTROL_PLANE_SHA"
+          test "$GITHUB_REF" = refs/heads/main
+          case "$GITHUB_EVENT_NAME" in
+            push) test "$RELEASE_SHA" = "$CONTROL_PLANE_SHA" ;;
+            workflow_dispatch) ;; # readiness proved the explicitly selected release ancestry
+            *) echo "::error::Unsupported release event"; exit 1 ;;
+          esac
+          current="$(timeout 30s git ls-remote --exit-code --refs "$GITHUB_SERVER_URL/$GITHUB_REPOSITORY.git" refs/heads/main)"
+          if [ "$current" != "$(printf '%s\trefs/heads/main' "$CONTROL_PLANE_SHA")" ]; then
+            echo "::error::Release authorization is stale; use a new current-main run or explicit rollback"
+            exit 1
+          fi
+
       - name: Deploy exact candidate to GitHub Pages
         id: deploy_pages
         uses: actions/deploy-pages@368f82528645a54fb793d4d04e342629a3f51346 # v5.0.1
@@ -525,6 +597,7 @@ jobs:
           RELEASE_SHA: ${{ needs.readiness.outputs.release_sha }}
           CONTROL_PLANE_SHA: ${{ needs.readiness.outputs.control_plane_sha }}
           EXPECTED_CANDIDATE_DIGEST: ${{ needs.readiness.outputs.candidate_digest }}
+          PRODUCER_RUN_ATTEMPT: ${{ needs.readiness.outputs.producer_attempt }}
           RELEASE_ARTIFACT_ID: ${{ needs.readiness.outputs.transport_artifact_id }}
           RELEASE_ARTIFACT_DIGEST: ${{ needs.readiness.outputs.transport_artifact_digest }}
         run: node release-tools/live-release-contract.mjs
@@ -533,11 +606,10 @@ jobs:
         if: ${{ always() && steps.deploy_pages.outcome == 'success' && (steps.live_release.outcome == 'success' || steps.live_release.outcome == 'failure') }}
         uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a # v7.0.1
         with:
-          name: release-live-deployment-${{ github.run_id }}
+          name: release-live-deployment-${{ github.run_id }}-${{ github.run_attempt }}
           path: reports/release-live-deployment-contract.json
           if-no-files-found: error
           retention-days: 30
-          overwrite: true
 
       - name: Verify live TTS capability extension
         id: tts_live
@@ -547,17 +619,19 @@ jobs:
           RELEASE_SHA: ${{ needs.readiness.outputs.release_sha }}
           CONTROL_PLANE_SHA: ${{ needs.readiness.outputs.control_plane_sha }}
           EXPECTED_CANDIDATE_DIGEST: ${{ needs.readiness.outputs.candidate_digest }}
+          PRODUCER_RUN_ATTEMPT: ${{ needs.readiness.outputs.producer_attempt }}
+          RELEASE_ARTIFACT_ID: ${{ needs.readiness.outputs.transport_artifact_id }}
+          RELEASE_ARTIFACT_DIGEST: ${{ needs.readiness.outputs.transport_artifact_digest }}
         run: node release-tools/tts-live-deployment-contract.mjs
 
       - name: Upload live TTS capability evidence
         if: ${{ always() && steps.deploy_pages.outcome == 'success' && (steps.tts_live.outcome == 'success' || steps.tts_live.outcome == 'failure') }}
         uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a # v7.0.1
         with:
-          name: tts-live-deployment-${{ github.run_id }}
+          name: tts-live-deployment-${{ github.run_id }}-${{ github.run_attempt }}
           path: reports/tts-live-deployment-contract.json
           if-no-files-found: error
           retention-days: 30
-          overwrite: true
 
       - name: Submit precomputed URLs to IndexNow
         continue-on-error: true

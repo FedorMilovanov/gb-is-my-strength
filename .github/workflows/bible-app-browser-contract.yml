@@ -75,12 +75,18 @@ jobs:
           GB_APP_BROWSER: ${{ matrix.engine }}
         shell: bash
         run: |
-          set +e
-          node scripts/bible-app-browser-contract.mjs
-          raw_status=$?
+          set -euo pipefail
+          raw="reports/bible-app-browser/bible-app-browser-${GB_APP_BROWSER}.json"
+          rm -f -- "$raw"
+          raw_status=0
+          node scripts/bible-app-browser-contract.mjs || raw_status=$?
           echo "Raw browser contract exit: $raw_status"
-          test -f "reports/bible-app-browser/bible-app-browser-${GB_APP_BROWSER}.json"
-          exit 0
+          case "$raw_status" in
+            0|42) ;;
+            *) exit 1 ;;
+          esac
+          test -s "$raw"
+          printf 'GB_APP_RAW_STATUS=%s\n' "$raw_status" >> "$GITHUB_ENV"
 
       - name: Adjudicate browser-environment noise fail-closed
         env:

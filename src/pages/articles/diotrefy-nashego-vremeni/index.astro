@@ -1,6 +1,8 @@
 ---
 import DiotrophesPageHead from '@/components/article-pilots/diotrophes/DiotrophesPageHead.astro';
 import DiotrophesPublishedPage from '@/components/article-pilots/diotrophes/DiotrophesPublishedPage.astro';
+import { PASTOR_SERIES } from '@/components/article-pilots/_shared/series/pastorSeriesConfig';
+const p = PASTOR_SERIES.pages['diotrophes'];
 ---
 <!DOCTYPE html>
 <html lang="ru">
@@ -12,9 +14,9 @@ import DiotrophesPublishedPage from '@/components/article-pilots/diotrophes/Diot
     data-pagefind-body
     data-wave12-publication="true"
     data-gbs2-series="pastor-series"
-    data-gbs2-done-min="0"
-    data-gbs2-part-min="15"
-    data-gbs2-total-min="15"
+    data-gbs2-done-min={p.readingProgressDoneMin}
+    data-gbs2-part-min={p.readingProgressPartMin}
+    data-gbs2-total-min={p.readingProgressTotalMin}
   >
     <DiotrophesPublishedPage />
   </body>

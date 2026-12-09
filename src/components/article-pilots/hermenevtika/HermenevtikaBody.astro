@@ -316,3 +316,15 @@ import ReaderSettings from '../_shared/ReaderSettings.astro'
 <script is:inline defer="" src={assetUrl('js/highlights.js')}></script>
 <script is:inline defer="" src={assetUrl('js/enhancements.js')}></script>
 <ReaderFloatingControlsRuntime />
+
+<style is:global>
+  .breadcrumb__link,
+  .article-header a[href^="mailto:"],
+  footer a {
+    display: inline-flex;
+    align-items: center;
+    min-height: 28px;
+    padding-block: 4px;
+    margin-block: -4px;
+  }
+</style>

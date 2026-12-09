@@ -23,12 +23,12 @@
   "counts": {
     "persons": 154,
     "relations": 181,
-    "parentRelations": 171,
-    "spouseRelations": 9,
+    "parentRelations": 170,
+    "spouseRelations": 10,
     "legalParentRelations": 1,
-    "relationEvidenceReviewed": 54,
-    "relationEvidencePending": 127,
-    "directScriptureRelations": 53,
+    "relationEvidenceReviewed": 75,
+    "relationEvidencePending": 106,
+    "directScriptureRelations": 74,
     "gospelSequences": 2,
     "gospelOccurrences": 118,
     "textualAssertions": 116,
@@ -37,11 +37,11 @@
     "textualAssertionsReviewedCrosswalks": 55
   },
   "sourceHashes": {
-    "curatedV1": "b66da575abe6a34189d8ae192b30e4e4934210c5cd51c046c12c5c28de9e1d85",
-    "v2Persons": "5254508988f62034796e5f18722c607eca079cc0abe9d50c590f52238f4a1499",
+    "curatedV1": "309d4be9ac125dc0123bbd5552ebbdd3465bcba4b8759314dcf60ad0a7c14cbd",
+    "v2Persons": "22e0bcd96446454c077603f087e3776d99317a52f4596016c6bdb36a1565fd3f",
     "v2GospelSequences": "b8b829223018e437f5f57efa8d4962f9d74c53132041fd6a3e66903f57b43a83",
-    "v2EdgeAnnotations": "89c27f40019c9567b2b5bb4a86e900e3921e27d3a7e13db133b9e9d11be0716d",
-    "v2Meta": "981ab0f8c3efe6aa7b0399b1cd15a9ca8aa336837390fe362637e16016274eff"
+    "v2EdgeAnnotations": "8bdf2631cbb2709a3590537ab0ab12d6ab69eeb3c801ad2e484891e5c7c1922a",
+    "v2Meta": "31461108757195604ae958608f9b8628b92a92c0a0c63c4dccd1e8891dabc559"
   },
   "diagnostics": {
     "externalRefs": [
@@ -445,18 +445,7 @@
         "action": "omitted"
       }
     ],
-    "asymmetricSpouses": [
-      {
-        "leftV1Id": "jochebed",
-        "rightV1Id": "amram",
-        "action": "omitted"
-      },
-      {
-        "leftV1Id": "tamar",
-        "rightV1Id": "judah",
-        "action": "omitted"
-      }
-    ],
+    "asymmetricSpouses": [],
     "orphanAnnotations": []
   }
 }

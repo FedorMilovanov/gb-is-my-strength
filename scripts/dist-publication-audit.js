@@ -483,6 +483,70 @@ function checkPagefind() {
   else ok('Pagefind source pages exclude dev routes');
 }
 
+
+function checkDiotrophesProgress() {
+  const source = (file) => fs.readFileSync(path.join(ROOT, file), 'utf8');
+  const routeSource = source('src/pages/articles/diotrefy-nashego-vremeni/index.astro');
+  const configSource = source('src/components/article-pilots/_shared/series/pastorSeriesConfig.ts');
+  const headSource = source('src/components/article-pilots/diotrophes/DiotrophesPageHead.astro');
+  const bodySource = source('src/components/article-pilots/diotrophes/DiotrophesDraft.astro');
+  const manifest = JSON.parse(source('data/search-manifest.json'));
+  const routeBinding = [
+    "import { PASTOR_SERIES } from '@/components/article-pilots/_shared/series/pastorSeriesConfig';",
+    "const p = PASTOR_SERIES.pages['diotrophes'];",
+    'data-gbs2-done-min={p.readingProgressDoneMin}',
+    'data-gbs2-part-min={p.readingProgressPartMin}',
+    'data-gbs2-total-min={p.readingProgressTotalMin}',
+  ];
+  if (routeBinding.every((part) => routeSource.includes(part))) ok('Diotrophes route binds all progress carriers to PASTOR_SERIES');
+  else bad('Diotrophes route must derive all progress carriers from PASTOR_SERIES');
+  const pageStart = configSource.indexOf('    diotrophes: {');
+  const pageEnd = configSource.indexOf('\n    },', pageStart);
+  const pageBlock = pageStart >= 0 && pageEnd > pageStart ? configSource.slice(pageStart, pageEnd) : '';
+  const itemStart = configSource.indexOf("id: 'diotrophes',");
+  const itemEnd = configSource.indexOf('\n    },', itemStart);
+  const itemBlock = itemStart >= 0 && itemEnd > itemStart ? configSource.slice(itemStart, itemEnd) : '';
+  if (pageBlock.includes('readingProgressDoneMin: 0') &&
+      pageBlock.includes('readingProgressPartMin: 35') &&
+      pageBlock.includes('readingProgressTotalMin: 35') &&
+      itemBlock.includes("readingTime: '35 мин'")) ok('Diotrophes canonical series owner is 35/35 minutes');
+  else bad('Diotrophes PASTOR_SERIES canonical duration/progress must remain 35/35');
+  if (headSource.includes('readingTime: 35')) ok('Diotrophes native head metadata remains 35 minutes');
+  else bad('Diotrophes native head metadata drifted from 35 minutes');
+  if (bodySource.includes('<span data-pagefind-meta="readTime" hidden>35</span>') &&
+      bodySource.includes("publicationMode ? '35 мин'")) ok('Diotrophes native Pagefind and visible byline remain 35 minutes');
+  else bad('Diotrophes native Pagefind/byline metadata must remain 35 minutes');
+  const searchItem = manifest.items.find((item) => item.id === 'diotrefy-nashego-vremeni');
+  if (searchItem?.readTime === 35) ok('Diotrophes published search manifest remains 35 minutes');
+  else bad('Diotrophes search manifest must remain 35 minutes');
+
+  const file = 'articles/diotrefy-nashego-vremeni/index.html';
+  if (!exists(file)) { bad('Diotrophes built route missing: ' + file); return; }
+  const html = read(file);
+  const bodyStart = html.indexOf('<body');
+  const bodyEnd = html.indexOf('>', bodyStart);
+  const bodyTag = bodyStart >= 0 && bodyEnd > bodyStart ? html.slice(bodyStart, bodyEnd + 1) : '';
+  const expected = {
+    'data-gbs2-series': 'pastor-series',
+    'data-gbs2-done-min': '0',
+    'data-gbs2-part-min': '35',
+    'data-gbs2-total-min': '35',
+  };
+  for (const [name, value] of Object.entries(expected)) {
+    const matches = [...bodyTag.matchAll(new RegExp(name + '="([^"]*)"', 'g'))];
+    if (matches.length === 1 && matches[0][1] === value) ok('Diotrophes built ' + name + '=' + value);
+    else bad('Diotrophes built ' + name + ' expected exactly once as ' + value);
+  }
+  const pagefind = html.match(/data-pagefind-meta="readTime"[^>]*>([^<]*)<[/]span>/i)?.[1]?.trim();
+  if (pagefind === '35') ok('Diotrophes built Pagefind readTime is 35');
+  else bad('Diotrophes built Pagefind readTime must be 35');
+  const bylineStart = html.indexOf('<p class="article-byline">');
+  const bylineEnd = html.indexOf('</p>', bylineStart);
+  const bylineHtml = bylineStart >= 0 && bylineEnd > bylineStart ? html.slice(bylineStart, bylineEnd) : '';
+  if (stripTags(bylineHtml).includes('35 мин')) ok('Diotrophes built visible article byline is 35 minutes');
+  else bad('Diotrophes built visible article byline must be 35 minutes');
+}
+
 if (!fs.existsSync(DIST)) {
   bad('dist/ missing. Run npm run strangler:build first.');
   writeReport('FAIL');
@@ -499,6 +563,13 @@ checkAstroAboutOwnership();
 checkAstroArticlesIndexOwnership();
 checkAstroSeriesLandingOwnership();
 checkAstroArticleOwnership();
+checkDiotrophesProgress();
+// Reuse the canonical book source/sequence guard against the actual dist.
+const bookProgress = spawnSync(process.execPath, [
+  path.join(__dirname, 'hard-texts-visual-parity-audit.js'), '--require-dist',
+], { stdio: 'inherit' });
+if (bookProgress.status !== 0) bad('heart-book progress parity failed (exit=' + bookProgress.status + ', signal=' + (bookProgress.signal || 'none') + ')');
+else ok('heart-book source and built progress parity');
 checkDevNoindex();
 checkCspCoverage();
 checkSwPrecache();
