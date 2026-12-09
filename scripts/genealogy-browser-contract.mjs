@@ -1285,6 +1285,117 @@ async function assertPendingSpouseDisclosure(page, browserName, viewport) {
   await dismissPersonDrawer(page);
 }
 
+// A single user gesture must be enough. Locator clicks and retry loops can mask
+// a camera that is still moving: a press that misses, followed by a retry that
+// lands, reads as a pass. This witness performs exactly one press and reports
+// what that one gesture actually did. Preparation (scroll, camera settle, point
+// measurement) is not part of the gesture and may repeat; the gesture may not.
+async function measureExposedEdgePoint(page, edge) {
+  await edge.scrollIntoViewIfNeeded();
+  await waitForViewportStable(page);
+  return edge.evaluate(path => {
+    const length = path.getTotalLength();
+    const matrix = path.getScreenCTM();
+    if (!matrix || !length) return null;
+    const fractions = [0.5];
+    for (let i = 1; i < 25; i += 1) fractions.push(0.5 - i / 50, 0.5 + i / 50);
+    for (const fraction of fractions) {
+      const point = path.getPointAtLength(length * fraction).matrixTransform(matrix);
+      if (point.x < 0 || point.y < 0 || point.x >= innerWidth || point.y >= innerHeight) continue;
+      if (document.elementFromPoint(point.x, point.y) === path) return { x: point.x, y: point.y };
+    }
+    return null;
+  });
+}
+
+async function pressEdgeExactlyOnce(page, edge, label) {
+  const point = await measureExposedEdgePoint(page, edge);
+  assert.ok(point, `${label}: no exposed point on the edge after the camera settled`);
+  const edgeTestId = await edge.evaluate(node =>
+    node.closest('[data-testid]')?.getAttribute('data-testid') ?? null);
+
+  await page.evaluate(() => {
+    window.__gbSinglePress = [];
+    if (window.__gbSinglePressCapture) return;
+    window.__gbSinglePressCapture = true;
+    // All three phases matter: a pointerdown without a click means the camera
+    // moved between press and release, which is a different defect from a press
+    // that misses the edge entirely.
+    for (const type of ['pointerdown', 'pointerup', 'click']) {
+      document.addEventListener(type, event => {
+        window.__gbSinglePress.push({
+          type,
+          testid: event.target?.closest?.('[data-testid]')?.getAttribute('data-testid') ?? null,
+        });
+      }, { capture: true });
+    }
+  });
+
+  // One round-trip between this probe and the press is the tightest guarantee
+  // available without synthesising the event (a synthetic click would not
+  // exercise real hit-testing).
+  const stillExposed = await edge.evaluate((path, p) => document.elementFromPoint(p.x, p.y) === path, point);
+  assert.ok(stillExposed, `${label}: the measured point left the edge before the single press`);
+
+  const touch = (page.viewportSize()?.width ?? 999) <= 430;
+  if (touch) await page.touchscreen.tap(point.x, point.y);
+  else await page.mouse.click(point.x, point.y);
+
+  const phases = await page.evaluate(() => window.__gbSinglePress ?? []);
+  const reached = type => phases.some(entry => entry.type === type && entry.testid === edgeTestId);
+  for (const type of ['pointerdown', 'pointerup', 'click']) {
+    assert.ok(reached(type), `${label}: the single ${touch ? 'tap' : 'click'} did not reach this edge (${type}). ` +
+      `Phases: ${JSON.stringify(phases.slice(-6))}`);
+  }
+  return { phases, edgeTestId, touch };
+}
+
+async function assertSingleGestureEdgePress(page, browserName, viewport) {
+  // Negative witness for #2447 comment 7464860755: the FIRST verified user
+  // gesture must open the inspector. An already-open panel, a later gesture,
+  // or a retry that lands after a miss must never satisfy this check.
+  const label = `${browserName} ${viewport.width}x${viewport.height}`;
+  const search = page.getByRole('combobox', { name: 'Поиск по имени' });
+
+  // Reviewed relation: one gesture opens the inspector with reviewed evidence.
+  await search.fill('Исаак');
+  await page.waitForFunction(() =>
+    document.querySelector('[data-genealogy-app]')?.getAttribute('data-genealogy-search-person') === 'isaac');
+  await page.waitForFunction(() =>
+    document.querySelector('[data-genealogy-app]')?.getAttribute('data-genealogy-level') === '2');
+  await waitForViewportStable(page);
+  const reviewedEdge = page.locator('[data-testid="rf__edge-abram->isaac"] .react-flow__edge-interaction');
+  await reviewedEdge.waitFor({ state: 'visible' });
+  const reviewedPanel = page.getByRole('complementary', { name: 'Основание связи: Авраам — Исаак' });
+  assert.equal(await reviewedPanel.isVisible().catch(() => false), false,
+    `${label}: the relation inspector was already open before the single gesture`);
+  const reviewedPress = await pressEdgeExactlyOnce(page, reviewedEdge, 'Abraham-Isaac single gesture');
+  await reviewedPanel.waitFor({ state: 'visible' });
+  assert.equal(await reviewedPanel.getByText('Редакторски проверено · прямой текст', { exact: true }).isVisible(), true,
+    `${label}: one verified ${reviewedPress.touch ? 'tap' : 'click'} did not open reviewed evidence`);
+  await page.keyboard.press('Escape');
+  await reviewedPanel.waitFor({ state: 'detached' });
+
+  // Pending relation: the same single gesture must show pending, never reviewed.
+  await search.fill('Сиф');
+  await page.waitForFunction(() =>
+    document.querySelector('[data-genealogy-app]')?.getAttribute('data-genealogy-search-person') === 'seth');
+  await waitForViewportStable(page);
+  const pendingEdge = page.locator('[data-testid="rf__edge-adam->seth"] .react-flow__edge-interaction');
+  await pendingEdge.waitFor({ state: 'visible' });
+  const pendingPanel = page.getByRole('complementary', { name: 'Основание связи: Адам — Сиф' });
+  assert.equal(await pendingPanel.isVisible().catch(() => false), false,
+    `${label}: the pending inspector was already open before the single gesture`);
+  const pendingPress = await pressEdgeExactlyOnce(page, pendingEdge, 'Adam-Seth single gesture');
+  await pendingPanel.waitFor({ state: 'visible' });
+  assert.equal(await pendingPanel.getByText('Ссылки к самой связи ещё не проверены', { exact: true }).isVisible(), true,
+    `${label}: one verified ${pendingPress.touch ? 'tap' : 'click'} did not open the pending caveat`);
+  assert.equal(await pendingPanel.getByText('Редакторски проверено · прямой текст', { exact: true }).count(), 0,
+    `${label}: the single gesture on a pending relation produced reviewed evidence`);
+  await page.keyboard.press('Escape');
+  await pendingPanel.waitFor({ state: 'detached' });
+}
+
 async function assertImmersiveWorkspace(page, browserName, viewport, baseUrl) {
   const label = `${browserName} ${viewport.width}x${viewport.height}`;
   await page.goto(`${baseUrl}/rodosloviye/`, { waitUntil: 'networkidle' });
@@ -1749,6 +1860,8 @@ async function runViewport(browserName, browser, baseUrl, viewport, { skipFocus 
     await assertExplicitResetContract(page, browserName, viewport);
     phase = 'pending-spouse-disclosure';
     await assertPendingSpouseDisclosure(page, browserName, viewport);
+    phase = 'single-gesture-edge-press';
+    await assertSingleGestureEdgePress(page, browserName, viewport);
     phase = 'jacob-family-disclosure';
     await assertJacobFamilyDisclosureInBrowser(page, browserName, viewport, baseUrl);
     phase = 'immersive-workspace';
