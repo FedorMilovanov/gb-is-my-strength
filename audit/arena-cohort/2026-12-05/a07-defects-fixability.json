@@ -1,0 +1,1293 @@
+{
+ "generatedBy": "A07 SIFT · audit/arena-cohort/2026-12-05/a07-defects-fixability.mjs",
+ "method": "for each defect destination: does any existing id on the built page have a range (heading -> next heading of same or higher level; subtree for <section>) that contains every quotation of that destination?",
+ "totals": {
+  "defects": 68,
+  "fixableByAnchor": 66,
+  "needsContentEdit": 2
+ },
+ "defects": [
+  {
+   "route": "/articles/20-antisovetov-pastoru/",
+   "anchor": "articles-20-antisovetov-pastoru-faq-a1",
+   "kind": "closed-accordion-body",
+   "occurrences": 4,
+   "candidates": [
+    {
+     "id": "faq",
+     "covers": 4,
+     "size": 7973
+    }
+   ]
+  },
+  {
+   "route": "/articles/20-antisovetov-pastoru/",
+   "anchor": "articles-20-antisovetov-pastoru-faq-a2",
+   "kind": "closed-accordion-body",
+   "occurrences": 1,
+   "candidates": [
+    {
+     "id": "point-20",
+     "covers": 1,
+     "size": 3624
+    },
+    {
+     "id": "faq",
+     "covers": 1,
+     "size": 7973
+    },
+    {
+     "id": "section-v",
+     "covers": 1,
+     "size": 8345
+    }
+   ]
+  },
+  {
+   "route": "/articles/20-antisovetov-pastoru/",
+   "anchor": "articles-20-antisovetov-pastoru-faq-a3",
+   "kind": "closed-accordion-body",
+   "occurrences": 1,
+   "candidates": [
+    {
+     "id": "faq",
+     "covers": 1,
+     "size": 7973
+    },
+    {
+     "id": "antidot",
+     "covers": 1,
+     "size": 7994
+    }
+   ]
+  },
+  {
+   "route": "/articles/20-antisovetov-pastoru/",
+   "anchor": "articles-20-antisovetov-pastoru-faq-a4",
+   "kind": "closed-accordion-body",
+   "occurrences": 2,
+   "candidates": [
+    {
+     "id": "faq",
+     "covers": 2,
+     "size": 7973
+    }
+   ]
+  },
+  {
+   "route": "/articles/20-antisovetov-pastoru/",
+   "anchor": "articles-20-antisovetov-pastoru-faq-a5",
+   "kind": "closed-accordion-body",
+   "occurrences": 1,
+   "candidates": [
+    {
+     "id": "faq",
+     "covers": 1,
+     "size": 7973
+    }
+   ]
+  },
+  {
+   "route": "/articles/20-antisovetov-pastoru/",
+   "anchor": "articles-20-antisovetov-pastoru-faq-a6",
+   "kind": "closed-accordion-body",
+   "occurrences": 2,
+   "candidates": [
+    {
+     "id": "istochniki",
+     "covers": 2,
+     "size": 2209
+    },
+    {
+     "id": "church-health-series",
+     "covers": 2,
+     "size": 5909
+    },
+    {
+     "id": "faq",
+     "covers": 2,
+     "size": 7973
+    }
+   ]
+  },
+  {
+   "route": "/articles/chto-bibliya-nazyvaet-serdcem/",
+   "anchor": "main-content",
+   "kind": "document-root",
+   "occurrences": 1,
+   "candidates": [
+    {
+     "id": "bog-trebuet-vsyo",
+     "covers": 1,
+     "size": 644
+    },
+    {
+     "id": "summary-title-auto",
+     "covers": 1,
+     "size": 1335
+    },
+    {
+     "id": "karta-pisaniya",
+     "covers": 1,
+     "size": 1939
+    }
+   ]
+  },
+  {
+   "route": "/articles/dzhon-gill-chast-3-nasledie/",
+   "anchor": "sec-church-gov-polity",
+   "kind": "inline",
+   "occurrences": 3,
+   "candidates": [
+    {
+     "id": "sec-church-gov",
+     "covers": 3,
+     "size": 4568
+    },
+    {
+     "id": "part-legacy",
+     "covers": 3,
+     "size": 67658
+    }
+   ]
+  },
+  {
+   "route": "/articles/hermenevticheskaya-otsenka-hristotsentrichnoy-germenevtiki/",
+   "anchor": "articles-hermenevticheskaya-otsenka-hristotsentrichnoy-germenevtiki-faq-a1",
+   "kind": "closed-accordion-body",
+   "occurrences": 1,
+   "candidates": [
+    {
+     "id": "spravka",
+     "covers": 1,
+     "size": 2104
+    }
+   ]
+  },
+  {
+   "route": "/articles/hermenevticheskaya-otsenka-hristotsentrichnoy-germenevtiki/",
+   "anchor": "articles-hermenevticheskaya-otsenka-hristotsentrichnoy-germenevtiki-faq-a2",
+   "kind": "closed-accordion-body",
+   "occurrences": 1,
+   "candidates": [
+    {
+     "id": "spravka",
+     "covers": 1,
+     "size": 2104
+    }
+   ]
+  },
+  {
+   "route": "/articles/hermenevticheskaya-otsenka-hristotsentrichnoy-germenevtiki/",
+   "anchor": "articles-hermenevticheskaya-otsenka-hristotsentrichnoy-germenevtiki-faq-a3",
+   "kind": "closed-accordion-body",
+   "occurrences": 1,
+   "candidates": [
+    {
+     "id": "spravka",
+     "covers": 1,
+     "size": 2104
+    },
+    {
+     "id": "summary-title-auto",
+     "covers": 1,
+     "size": 2172
+    },
+    {
+     "id": "sec-exceptions-passages",
+     "covers": 1,
+     "size": 6454
+    }
+   ]
+  },
+  {
+   "route": "/articles/hermenevticheskaya-otsenka-hristotsentrichnoy-germenevtiki/",
+   "anchor": "content",
+   "kind": "document-root",
+   "occurrences": 1,
+   "candidates": [
+    {
+     "id": "sec-question-posed",
+     "covers": 1,
+     "size": 3461
+    },
+    {
+     "id": "sec-exceptions-theological",
+     "covers": 1,
+     "size": 15699
+    },
+    {
+     "id": "note-endnotes-articles-hermenevticheskaya-otsenka-hristotsentrichnoy-germenevtiki",
+     "covers": 1,
+     "size": 18274
+    }
+   ]
+  },
+  {
+   "route": "/articles/kak-menyaetsya-serdce/",
+   "anchor": "main-content",
+   "kind": "document-root",
+   "occurrences": 1,
+   "candidates": [
+    {
+     "id": "dva-nevernyh-otveta",
+     "covers": 1,
+     "size": 1110
+    },
+    {
+     "id": "istochniki",
+     "covers": 1,
+     "size": 1351
+    },
+    {
+     "id": "summary-title-auto",
+     "covers": 1,
+     "size": 1463
+    }
+   ]
+  },
+  {
+   "route": "/articles/kod-da-vinchi/",
+   "anchor": "articles-kod-da-vinchi-faq-a1",
+   "kind": "closed-accordion-body",
+   "occurrences": 1,
+   "candidates": [
+    {
+     "id": "sec-feminine",
+     "covers": 1,
+     "size": 3653
+    },
+    {
+     "id": "sec-faq",
+     "covers": 1,
+     "size": 5184
+    },
+    {
+     "id": "articleH1",
+     "covers": 1,
+     "size": 51461
+    }
+   ]
+  },
+  {
+   "route": "/articles/kod-da-vinchi/",
+   "anchor": "articles-kod-da-vinchi-faq-a2",
+   "kind": "closed-accordion-body",
+   "occurrences": 1,
+   "candidates": [
+    {
+     "id": "sec-faq",
+     "covers": 1,
+     "size": 5184
+    },
+    {
+     "id": "articleH1",
+     "covers": 1,
+     "size": 51461
+    }
+   ]
+  },
+  {
+   "route": "/articles/kod-da-vinchi/",
+   "anchor": "articles-kod-da-vinchi-faq-a3",
+   "kind": "closed-accordion-body",
+   "occurrences": 2,
+   "candidates": [
+    {
+     "id": "sec-faq",
+     "covers": 2,
+     "size": 5184
+    },
+    {
+     "id": "articleH1",
+     "covers": 2,
+     "size": 51461
+    }
+   ]
+  },
+  {
+   "route": "/articles/kod-da-vinchi/",
+   "anchor": "articles-kod-da-vinchi-faq-a4",
+   "kind": "closed-accordion-body",
+   "occurrences": 1,
+   "candidates": [
+    {
+     "id": "sec-faq",
+     "covers": 1,
+     "size": 5184
+    },
+    {
+     "id": "articleH1",
+     "covers": 1,
+     "size": 51461
+    }
+   ]
+  },
+  {
+   "route": "/articles/kod-da-vinchi/",
+   "anchor": "articles-kod-da-vinchi-faq-a5",
+   "kind": "closed-accordion-body",
+   "occurrences": 1,
+   "candidates": [
+    {
+     "id": "sec-faq",
+     "covers": 1,
+     "size": 5184
+    },
+    {
+     "id": "articleH1",
+     "covers": 1,
+     "size": 51461
+    }
+   ]
+  },
+  {
+   "route": "/articles/kod-da-vinchi/",
+   "anchor": "articles-kod-da-vinchi-faq-a6",
+   "kind": "closed-accordion-body",
+   "occurrences": 1,
+   "candidates": [
+    {
+     "id": "sec-faq",
+     "covers": 1,
+     "size": 5184
+    },
+    {
+     "id": "articleH1",
+     "covers": 1,
+     "size": 51461
+    }
+   ]
+  },
+  {
+   "route": "/articles/kod-da-vinchi/",
+   "anchor": "articles-kod-da-vinchi-faq-a7",
+   "kind": "closed-accordion-body",
+   "occurrences": 1,
+   "candidates": [
+    {
+     "id": "sec-faq",
+     "covers": 1,
+     "size": 5184
+    },
+    {
+     "id": "articleH1",
+     "covers": 1,
+     "size": 51461
+    }
+   ]
+  },
+  {
+   "route": "/articles/kod-da-vinchi/",
+   "anchor": "articles-kod-da-vinchi-faq-a8",
+   "kind": "closed-accordion-body",
+   "occurrences": 1,
+   "candidates": [
+    {
+     "id": "sec-faq",
+     "covers": 1,
+     "size": 5184
+    },
+    {
+     "id": "articleH1",
+     "covers": 1,
+     "size": 51461
+    }
+   ]
+  },
+  {
+   "route": "/articles/kod-da-vinchi/",
+   "anchor": "timelineAnim",
+   "kind": "container",
+   "occurrences": 1,
+   "candidates": [
+    {
+     "id": "sec-dates",
+     "covers": 1,
+     "size": 753
+    },
+    {
+     "id": "sec-feminine",
+     "covers": 1,
+     "size": 3653
+    },
+    {
+     "id": "articleH1",
+     "covers": 1,
+     "size": 51461
+    }
+   ]
+  },
+  {
+   "route": "/articles/krajne-li-isporcheno-serdce/",
+   "anchor": "articles-krajne-li-isporcheno-serdce-faq-a1",
+   "kind": "closed-accordion-body",
+   "occurrences": 2,
+   "candidates": [
+    {
+     "id": "spravka",
+     "covers": 2,
+     "size": 2046
+    },
+    {
+     "id": "otnositsya-li-k-veruyushchemu",
+     "covers": 2,
+     "size": 6850
+    },
+    {
+     "id": "serdce-istochnik-samoobmana",
+     "covers": 2,
+     "size": 6859
+    }
+   ]
+  },
+  {
+   "route": "/articles/krajne-li-isporcheno-serdce/",
+   "anchor": "articles-krajne-li-isporcheno-serdce-faq-a2",
+   "kind": "closed-accordion-body",
+   "occurrences": 1,
+   "candidates": [
+    {
+     "id": "spravka",
+     "covers": 1,
+     "size": 2046
+    }
+   ]
+  },
+  {
+   "route": "/articles/krajne-li-isporcheno-serdce/",
+   "anchor": "articles-krajne-li-isporcheno-serdce-faq-a3",
+   "kind": "closed-accordion-body",
+   "occurrences": 1,
+   "candidates": [
+    {
+     "id": "spravka",
+     "covers": 1,
+     "size": 2046
+    }
+   ]
+  },
+  {
+   "route": "/articles/krajne-li-isporcheno-serdce/",
+   "anchor": "articles-krajne-li-isporcheno-serdce-faq-q1",
+   "kind": "control",
+   "occurrences": 1,
+   "candidates": [
+    {
+     "id": "summary-title-auto",
+     "covers": 1,
+     "size": 1319
+    },
+    {
+     "id": "spravka",
+     "covers": 1,
+     "size": 2046
+    },
+    {
+     "id": "otnositsya-li-k-veruyushchemu",
+     "covers": 1,
+     "size": 6850
+    }
+   ]
+  },
+  {
+   "route": "/articles/krajne-li-isporcheno-serdce/",
+   "anchor": "articles-krajne-li-isporcheno-serdce-faq-q2",
+   "kind": "control",
+   "occurrences": 1,
+   "candidates": [
+    {
+     "id": "summary-title-auto",
+     "covers": 1,
+     "size": 1319
+    },
+    {
+     "id": "spravka",
+     "covers": 1,
+     "size": 2046
+    },
+    {
+     "id": "otnositsya-li-k-veruyushchemu",
+     "covers": 1,
+     "size": 6850
+    }
+   ]
+  },
+  {
+   "route": "/articles/krajne-li-isporcheno-serdce/",
+   "anchor": "main-content",
+   "kind": "document-root",
+   "occurrences": 1,
+   "candidates": [
+    {
+     "id": "spravka",
+     "covers": 1,
+     "size": 2046
+    },
+    {
+     "id": "greh-vyrezannyy",
+     "covers": 1,
+     "size": 4732
+    },
+    {
+     "id": "otnositsya-li-k-veruyushchemu",
+     "covers": 1,
+     "size": 6850
+    }
+   ]
+  },
+  {
+   "route": "/articles/lot-i-sodom/",
+   "anchor": "content",
+   "kind": "document-root",
+   "occurrences": 2,
+   "candidates": []
+  },
+  {
+   "route": "/articles/lot-i-sodom/",
+   "anchor": "lot-family-caption",
+   "kind": "inline",
+   "occurrences": 1,
+   "candidates": [
+    {
+     "id": "sec-not-blood-curse",
+     "covers": 1,
+     "size": 336
+    },
+    {
+     "id": "sec-not-one-sin",
+     "covers": 1,
+     "size": 402
+    },
+    {
+     "id": "sec-zoar",
+     "covers": 1,
+     "size": 763
+    }
+   ]
+  },
+  {
+   "route": "/articles/lot-i-sodom/",
+   "anchor": "lot-journey-caption",
+   "kind": "inline",
+   "occurrences": 1,
+   "candidates": [
+    {
+     "id": "sec-abraham-lot",
+     "covers": 1,
+     "size": 1679
+    },
+    {
+     "id": "sec-canonical-verdict",
+     "covers": 1,
+     "size": 1969
+    }
+   ]
+  },
+  {
+   "route": "/articles/myslennaya-zhizn-serdca/",
+   "anchor": "main-content",
+   "kind": "document-root",
+   "occurrences": 1,
+   "candidates": [
+    {
+     "id": "summary-title-auto",
+     "covers": 1,
+     "size": 1199
+    },
+    {
+     "id": "bibleiskaya-meditatsiya",
+     "covers": 1,
+     "size": 1583
+    },
+    {
+     "id": "istochniki",
+     "covers": 1,
+     "size": 2292
+    }
+   ]
+  },
+  {
+   "route": "/articles/novoe-serdce/",
+   "anchor": "main-content",
+   "kind": "document-root",
+   "occurrences": 1,
+   "candidates": [
+    {
+     "id": "chto-novo-chto-net",
+     "covers": 1,
+     "size": 1205
+    },
+    {
+     "id": "ne-radi-vas",
+     "covers": 1,
+     "size": 1568
+    },
+    {
+     "id": "summary-title-auto",
+     "covers": 1,
+     "size": 1635
+    }
+   ]
+  },
+  {
+   "route": "/articles/osvobozhdennoe-serdce/",
+   "anchor": "main-content",
+   "kind": "document-root",
+   "occurrences": 1,
+   "candidates": [
+    {
+     "id": "summary-title-auto",
+     "covers": 1,
+     "size": 1257
+    }
+   ]
+  },
+  {
+   "route": "/articles/podrostok-za-kadrom-roditelyam-posle-razoblacheniya/",
+   "anchor": "do-krizisa",
+   "kind": "inline",
+   "occurrences": 2,
+   "candidates": [
+    {
+     "id": "писание",
+     "covers": 2,
+     "size": 397
+    },
+    {
+     "id": "что-прежний-уклад-дома-объясняет-в-кризисе",
+     "covers": 2,
+     "size": 1600
+    },
+    {
+     "id": "источники-и-сверка",
+     "covers": 2,
+     "size": 4366
+    }
+   ]
+  },
+  {
+   "route": "/articles/podrostok-za-kadrom-roditelyam-posle-razoblacheniya/",
+   "anchor": "ispravit-vred",
+   "kind": "inline",
+   "occurrences": 3,
+   "candidates": [
+    {
+     "id": "писание",
+     "covers": 3,
+     "size": 397
+    },
+    {
+     "id": "плоды-покаяния-и-исправление-вреда",
+     "covers": 3,
+     "size": 1546
+    },
+    {
+     "id": "источники-и-сверка",
+     "covers": 3,
+     "size": 4366
+    }
+   ]
+  },
+  {
+   "route": "/articles/podrostok-za-kadrom-roditelyam-posle-razoblacheniya/",
+   "anchor": "ne-pokupat-prinyatie",
+   "kind": "inline",
+   "occurrences": 1,
+   "candidates": [
+    {
+     "id": "писание",
+     "covers": 1,
+     "size": 397
+    },
+    {
+     "id": "божье-прощение-нельзя-заработать-дисциплиной",
+     "covers": 1,
+     "size": 851
+    },
+    {
+     "id": "roditeli-tozhe-na-svet",
+     "covers": 1,
+     "size": 3268
+    }
+   ]
+  },
+  {
+   "route": "/articles/podrostok-za-kadrom-roditelyam-posle-razoblacheniya/",
+   "anchor": "ne-tolko-ubrat",
+   "kind": "inline",
+   "occurrences": 4,
+   "candidates": [
+    {
+     "id": "писание",
+     "covers": 4,
+     "size": 397
+    },
+    {
+     "id": "закрыть-опасный-доступ-и-наполнить-дом-жизнью",
+     "covers": 4,
+     "size": 1759
+    },
+    {
+     "id": "источники-и-сверка",
+     "covers": 4,
+     "size": 4366
+    }
+   ]
+  },
+  {
+   "route": "/articles/podrostok-za-kadrom-roditelyam-posle-razoblacheniya/",
+   "anchor": "net-moralnoy-komnaty-ozhidaniya",
+   "kind": "inline",
+   "occurrences": 1,
+   "candidates": [
+    {
+     "id": "писание",
+     "covers": 1,
+     "size": 397
+    },
+    {
+     "id": "ответственность-необращённого-ребёнка",
+     "covers": 1,
+     "size": 1405
+    },
+    {
+     "id": "gnev-nepokornost-beschinstvo",
+     "covers": 1,
+     "size": 3210
+    }
+   ]
+  },
+  {
+   "route": "/articles/podrostok-za-kadrom-roditelyam-posle-razoblacheniya/",
+   "anchor": "peresmatrivat-prichinu",
+   "kind": "inline",
+   "occurrences": 2,
+   "candidates": [
+    {
+     "id": "время-и-конкретные-шаги-доверия",
+     "covers": 2,
+     "size": 1894
+    },
+    {
+     "id": "doverie-ne-pereklyuchatel",
+     "covers": 2,
+     "size": 3734
+    }
+   ]
+  },
+  {
+   "route": "/articles/religioznoe-serdce/",
+   "anchor": "main-content",
+   "kind": "document-root",
+   "occurrences": 1,
+   "candidates": [
+    {
+     "id": "summary-title-auto",
+     "covers": 1,
+     "size": 1151
+    }
+   ]
+  },
+  {
+   "route": "/articles/rimlyanam-7-veruyushchiy-ili-neveruyushchiy/",
+   "anchor": "main-content",
+   "kind": "document-root",
+   "occurrences": 1,
+   "candidates": [
+    {
+     "id": "vopros",
+     "covers": 1,
+     "size": 816
+    },
+    {
+     "id": "lloyd-jones",
+     "covers": 1,
+     "size": 1230
+    },
+    {
+     "id": "vyvod",
+     "covers": 1,
+     "size": 1367
+    }
+   ]
+  },
+  {
+   "route": "/articles/serdce-hrista-k-nemoshchnym/",
+   "anchor": "main-content",
+   "kind": "document-root",
+   "occurrences": 1,
+   "candidates": [
+    {
+     "id": "summary-title-auto",
+     "covers": 1,
+     "size": 2042
+    }
+   ]
+  },
+  {
+   "route": "/articles/serdce-i-duh/",
+   "anchor": "main-content",
+   "kind": "document-root",
+   "occurrences": 1,
+   "candidates": [
+    {
+     "id": "kak-uznat",
+     "covers": 1,
+     "size": 672
+    },
+    {
+     "id": "esli-bog-za-nas",
+     "covers": 1,
+     "size": 1139
+    },
+    {
+     "id": "dvoynoe-hodatajstvo",
+     "covers": 1,
+     "size": 1225
+    }
+   ]
+  },
+  {
+   "route": "/articles/serdce-i-iskushenie/",
+   "anchor": "main-content",
+   "kind": "document-root",
+   "occurrences": 1,
+   "candidates": [
+    {
+     "id": "summary-title-auto",
+     "covers": 1,
+     "size": 1183
+    },
+    {
+     "id": "iskushenie-ne-greh",
+     "covers": 1,
+     "size": 1492
+    },
+    {
+     "id": "istochniki",
+     "covers": 1,
+     "size": 2116
+    }
+   ]
+  },
+  {
+   "route": "/articles/serdce-i-sokrovishche/",
+   "anchor": "main-content",
+   "kind": "document-root",
+   "occurrences": 1,
+   "candidates": [
+    {
+     "id": "bogatyj-bezumec",
+     "covers": 1,
+     "size": 1094
+    },
+    {
+     "id": "summary-title-auto",
+     "covers": 1,
+     "size": 1360
+    }
+   ]
+  },
+  {
+   "route": "/articles/serdce-i-telo/",
+   "anchor": "main-content",
+   "kind": "document-root",
+   "occurrences": 1,
+   "candidates": [
+    {
+     "id": "chleny-oruzhie",
+     "covers": 1,
+     "size": 1089
+    },
+    {
+     "id": "summary-title-auto",
+     "covers": 1,
+     "size": 1321
+    },
+    {
+     "id": "istochniki",
+     "covers": 1,
+     "size": 1681
+    }
+   ]
+  },
+  {
+   "route": "/articles/serdce-i-yazyk/",
+   "anchor": "main-content",
+   "kind": "document-root",
+   "occurrences": 1,
+   "candidates": [
+    {
+     "id": "yazyk-forma-serdca",
+     "covers": 1,
+     "size": 999
+    },
+    {
+     "id": "summary-title-auto",
+     "covers": 1,
+     "size": 1373
+    },
+    {
+     "id": "istochniki",
+     "covers": 1,
+     "size": 2259
+    }
+   ]
+  },
+  {
+   "route": "/articles/serdce-ne-v-odinochku/",
+   "anchor": "main-content",
+   "kind": "document-root",
+   "occurrences": 1,
+   "candidates": [
+    {
+     "id": "summary-title-auto",
+     "covers": 1,
+     "size": 1355
+    },
+    {
+     "id": "istochniki",
+     "covers": 1,
+     "size": 1901
+    },
+    {
+     "id": "vyhod",
+     "covers": 1,
+     "size": 13278
+    }
+   ]
+  },
+  {
+   "route": "/articles/serdce-pod-skorbyu/",
+   "anchor": "main-content",
+   "kind": "document-root",
+   "occurrences": 1,
+   "candidates": [
+    {
+     "id": "summary-title-auto",
+     "covers": 1,
+     "size": 1299
+    },
+    {
+     "id": "istochniki",
+     "covers": 1,
+     "size": 1876
+    },
+    {
+     "id": "vyhod",
+     "covers": 1,
+     "size": 13295
+    }
+   ]
+  },
+  {
+   "route": "/articles/skrytye-idoly-serdca/",
+   "anchor": "main-content",
+   "kind": "document-root",
+   "occurrences": 1,
+   "candidates": [
+    {
+     "id": "summary-title-auto",
+     "covers": 1,
+     "size": 1279
+    },
+    {
+     "id": "idol-vnutri",
+     "covers": 1,
+     "size": 1979
+    }
+   ]
+  },
+  {
+   "route": "/articles/sovest-vnutrenniy-sud/",
+   "anchor": "main-content",
+   "kind": "document-root",
+   "occurrences": 1,
+   "candidates": [
+    {
+     "id": "summary-title-auto",
+     "covers": 1,
+     "size": 1331
+    },
+    {
+     "id": "chto-takoe-sovest",
+     "covers": 1,
+     "size": 1434
+    },
+    {
+     "id": "istochniki",
+     "covers": 1,
+     "size": 2100
+    }
+   ]
+  },
+  {
+   "route": "/articles/starye-dorozhki-serdca/",
+   "anchor": "main-content",
+   "kind": "document-root",
+   "occurrences": 1,
+   "candidates": [
+    {
+     "id": "vtoraya-natura",
+     "covers": 1,
+     "size": 1146
+    },
+    {
+     "id": "summary-title-auto",
+     "covers": 1,
+     "size": 1478
+    },
+    {
+     "id": "istochniki",
+     "covers": 1,
+     "size": 1963
+    }
+   ]
+  },
+  {
+   "route": "/articles/strah-bozhij-rabskij-ili-synovnij/",
+   "anchor": "main-content",
+   "kind": "document-root",
+   "occurrences": 1,
+   "candidates": [
+    {
+     "id": "istochniki",
+     "covers": 1,
+     "size": 1087
+    },
+    {
+     "id": "dva-straha",
+     "covers": 1,
+     "size": 1182
+    },
+    {
+     "id": "summary-title-auto",
+     "covers": 1,
+     "size": 1273
+    }
+   ]
+  },
+  {
+   "route": "/articles/svoboda-vo-hriste/",
+   "anchor": "main-content",
+   "kind": "document-root",
+   "occurrences": 1,
+   "candidates": [
+    {
+     "id": "summary-title-auto",
+     "covers": 1,
+     "size": 1114
+    },
+    {
+     "id": "istochniki",
+     "covers": 1,
+     "size": 1181
+    },
+    {
+     "id": "prestol-ne-prisutstvie",
+     "covers": 1,
+     "size": 1302
+    }
+   ]
+  },
+  {
+   "route": "/articles/tma-na-serdce/",
+   "anchor": "main-content",
+   "kind": "document-root",
+   "occurrences": 1,
+   "candidates": [
+    {
+     "id": "psalmopevec-sporit",
+     "covers": 1,
+     "size": 1500
+    },
+    {
+     "id": "summary-title-auto",
+     "covers": 1,
+     "size": 1504
+    },
+    {
+     "id": "istochniki",
+     "covers": 1,
+     "size": 3855
+    }
+   ]
+  },
+  {
+   "route": "/hard-texts/angely-pod-mrakom-iuda-6-7-2-petra-2/",
+   "anchor": "main-content",
+   "kind": "document-root",
+   "occurrences": 2,
+   "candidates": [
+    {
+     "id": "footnote-label",
+     "covers": 2,
+     "size": 4496
+    }
+   ]
+  },
+  {
+   "route": "/hard-texts/blagovestie-mertvym-1-petra-4-5-6/",
+   "anchor": "main-content",
+   "kind": "document-root",
+   "occurrences": 2,
+   "candidates": [
+    {
+     "id": "footnote-label",
+     "covers": 2,
+     "size": 4038
+    }
+   ]
+  },
+  {
+   "route": "/hard-texts/duhi-v-temnice-noi-kreshchenie-pobeda/",
+   "anchor": "main-content",
+   "kind": "document-root",
+   "occurrences": 2,
+   "candidates": [
+    {
+     "id": "footnote-label",
+     "covers": 2,
+     "size": 4994
+    }
+   ]
+  },
+  {
+   "route": "/hard-texts/enoh-prorochestvoval-iuda-14-15-4q204/",
+   "anchor": "main-content",
+   "kind": "document-root",
+   "occurrences": 2,
+   "candidates": [
+    {
+     "id": "footnote-label",
+     "covers": 2,
+     "size": 4327
+    }
+   ]
+  },
+  {
+   "route": "/hard-texts/kniga-enoha-kotoroy-ne-bylo-kak-raznye-proizvedeniya-stali-korpusom/",
+   "anchor": "main-content",
+   "kind": "document-root",
+   "occurrences": 2,
+   "candidates": [
+    {
+     "id": "footnote-label",
+     "covers": 2,
+     "size": 11255
+    }
+   ]
+  },
+  {
+   "route": "/hard-texts/mozhno-li-doveryat-1-enohu-kanonicheskiy-audit/",
+   "anchor": "main-content",
+   "kind": "document-root",
+   "occurrences": 2,
+   "candidates": [
+    {
+     "id": "footnote-label",
+     "covers": 2,
+     "size": 11189
+    }
+   ]
+  },
+  {
+   "route": "/journal/dossiers/g3/history/",
+   "anchor": "g3-year-2019",
+   "kind": "inline",
+   "occurrences": 1,
+   "candidates": [
+    {
+     "id": "g3-later-conferences",
+     "covers": 1,
+     "size": 3604
+    },
+    {
+     "id": "g3-later-title",
+     "covers": 1,
+     "size": 3619
+    },
+    {
+     "id": "history-bibliography-title",
+     "covers": 1,
+     "size": 8257
+    }
+   ]
+  },
+  {
+   "route": "/nagornaya/",
+   "anchor": "nagFontInc",
+   "kind": "control",
+   "occurrences": 2,
+   "candidates": [
+    {
+     "id": "пять-частей-серии",
+     "covers": 2,
+     "size": 975
+    },
+    {
+     "id": "nag-study-title",
+     "covers": 2,
+     "size": 2894
+    }
+   ]
+  },
+  {
+   "route": "/nagornaya/chast-1/",
+   "anchor": "main-content",
+   "kind": "document-root",
+   "occurrences": 2,
+   "candidates": [
+    {
+     "id": "x-финал-два-строителя",
+     "covers": 2,
+     "size": 5080
+    }
+   ]
+  },
+  {
+   "route": "/nagornaya/chast-2/",
+   "anchor": "main-content",
+   "kind": "document-root",
+   "occurrences": 2,
+   "candidates": []
+  },
+  {
+   "route": "/nagornaya/chast-3/",
+   "anchor": "main-content",
+   "kind": "document-root",
+   "occurrences": 1,
+   "candidates": [
+    {
+     "id": "sec-5",
+     "covers": 1,
+     "size": 453
+    },
+    {
+     "id": "sec-1",
+     "covers": 1,
+     "size": 1361
+    },
+    {
+     "id": "sec-6",
+     "covers": 1,
+     "size": 1485
+    }
+   ]
+  },
+  {
+   "route": "/nagornaya/seriya/",
+   "anchor": "aboutSeriesProseLabel",
+   "kind": "inline",
+   "occurrences": 2,
+   "candidates": [
+    {
+     "id": "summary-title-auto",
+     "covers": 2,
+     "size": 4043
+    }
+   ]
+  }
+ ]
+}
