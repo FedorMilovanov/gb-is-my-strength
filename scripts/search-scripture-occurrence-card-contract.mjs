@@ -62,35 +62,38 @@ function buildItem(source, { highlight = value => `<mark>${value}</mark>`, icon 
   return vm.runInContext(`(${body})`, context);
 }
 
-const reference = { id: 'test:1', label: 'Бытие 1:1' };
+const testReference = { id: 'test:1', label: 'Бытие 1:1' };
 
-function cardFor(item, occurrence) {
-  return item(reference, occurrence, 0, 'бытие');
+// W231: the live-index passes must hand the card builder the *actual* reference entry, so a card
+// that ignores `e.label` (title, titleHtml, ariaLabel, article.scripture) is caught. The constant
+// stub stays only for the hand-built truth table, which deliberately uses no real row.
+function cardFor(item, reference, occurrence) {
+  return item(reference, occurrence, 0, reference.label.toLowerCase());
 }
 
 // --- truth table on hand-built occurrences ------------------------------------------------------
 {
   const item = buildItem(fs.readFileSync(SEARCH_JS, 'utf8'));
 
-  const anchored = cardFor(item, { url: '/articles/x/', anchor: 'sec-one', title: 'Материал', context: 'цитата' });
+  const anchored = cardFor(item, testReference, { url: '/articles/x/', anchor: 'sec-one', title: 'Материал', context: 'цитата' });
   assert.equal(anchored.article.url, '/articles/x/#sec-one', 'anchored href must carry the section fragment');
   assert.equal(anchored.tags[0], ANCHORED_LABEL, 'anchored tag must promise a section jump');
   assert.ok(anchored.meta.startsWith(ANCHORED_META), 'anchored meta must promise a section jump');
   assert.equal(anchored.sub, 'цитата', 'anchored card must show the quoted context, not a substitute');
 
-  const routeOnly = cardFor(item, { url: '/karty/avraam/', anchor: null, title: 'Авраам', context: null });
+  const routeOnly = cardFor(item, testReference, { url: '/karty/avraam/', anchor: null, title: 'Авраам', context: null });
   assert.equal(routeOnly.article.url, '/karty/avraam/', 'route-only href must not invent a fragment');
   assert.equal(routeOnly.tags[0], UNANCHORED_LABEL, 'route-only tag must not promise a section jump');
   assert.ok(routeOnly.meta.startsWith(UNANCHORED_META), 'route-only meta must not promise a section jump');
   assert.equal(routeOnly.sub, 'Авраам', 'route-only card falls back to the material title');
 
   // An empty anchor is not an anchor: `!!'' === false`, and the href must not end with '#'.
-  const emptyAnchor = cardFor(item, { url: '/rodosloviye/', anchor: '', title: 'Родословие', context: null });
+  const emptyAnchor = cardFor(item, testReference, { url: '/rodosloviye/', anchor: '', title: 'Родословие', context: null });
   assert.equal(emptyAnchor.article.url, '/rodosloviye/', 'empty anchor must not append a bare "#"');
   assert.equal(emptyAnchor.tags[0], UNANCHORED_LABEL, 'empty anchor must not be advertised as a section jump');
 
   // A URL that already carries a fragment but no anchor must not gain a second fragment.
-  const strayHash = cardFor(item, { url: '/articles/y/#existing', anchor: null, title: 'Y', context: null });
+  const strayHash = cardFor(item, testReference, { url: '/articles/y/#existing', anchor: null, title: 'Y', context: null });
   assert.equal(strayHash.article.url, '/articles/y/#existing', 'existing fragment must be preserved as-is');
 
   console.log('Occurrence card truth table passed: anchored, route-only, empty anchor and preserved fragment.');
@@ -111,7 +114,7 @@ if (!routeOnly.length) fail('live index has no route-only occurrence: the route-
 {
   const item = buildItem(fs.readFileSync(SEARCH_JS, 'utf8'));
   for (const { reference: entry, occurrence } of anchored) {
-    const card = cardFor(item, occurrence);
+    const card = cardFor(item, entry, occurrence);
     const expectedUrl = `${occurrence.url}#${encodeURIComponent(occurrence.anchor)}`;
     if (card.article.url !== expectedUrl) {
       fail(`anchored card href drift: ${entry.id} ${occurrence.url} expected ${expectedUrl}, got ${card.article.url}`);
@@ -121,15 +124,20 @@ if (!routeOnly.length) fail('live index has no route-only occurrence: the route-
       fail(`anchored card wording drift: ${entry.id} ${occurrence.url}#${occurrence.anchor}`);
       break;
     }
+    // W231: the accessible name must carry the same truthful classification as the visible tag.
+    if (!card.ariaLabel.includes(ANCHORED_LABEL) || card.ariaLabel.includes(UNANCHORED_LABEL)) {
+      fail(`anchored ariaLabel contradicts the visible tag: ${entry.id} ${occurrence.url}#${occurrence.anchor} got ${JSON.stringify(card.ariaLabel)}`);
+      break;
+    }
+    if (card.title !== entry.label || card.article.scripture !== entry.label) {
+      fail(`anchored card ignores the reference label: ${entry.id} expected ${JSON.stringify(entry.label)}, got ${JSON.stringify(card.title)}`);
+      break;
+    }
   }
-  // Sample the route-only set at both ends plus the map/genealogy routes C6 depends on.
-  const sample = [
-    ...routeOnly.slice(0, 5),
-    ...routeOnly.slice(-5),
-    ...routeOnly.filter(({ occurrence }) => /^\/(karty|rodosloviye)\//.test(occurrence.url)).slice(0, 5),
-  ];
-  for (const { reference: entry, occurrence } of sample) {
-    const card = cardFor(item, occurrence);
+  // W231: iterate every route-only row. These are cheap synchronous `vm` calls, so sampling was
+  // never justified; each row must agree with its own destination and its own reference entry.
+  for (const { reference: entry, occurrence } of routeOnly) {
+    const card = cardFor(item, entry, occurrence);
     if (card.article.url !== occurrence.url) {
       fail(`route-only card href drift: ${entry.id} ${occurrence.url} got ${card.article.url}`);
       break;
@@ -138,8 +146,16 @@ if (!routeOnly.length) fail('live index has no route-only occurrence: the route-
       fail(`route-only card claims a section jump it cannot deliver: ${entry.id} ${occurrence.ref || occurrence.url}`);
       break;
     }
+    if (!card.ariaLabel.includes(UNANCHORED_LABEL) || card.ariaLabel.includes(ANCHORED_LABEL)) {
+      fail(`route-only ariaLabel contradicts the visible tag: ${entry.id} ${occurrence.url} got ${JSON.stringify(card.ariaLabel)}`);
+      break;
+    }
+    if (card.title !== entry.label) {
+      fail(`route-only card ignores the reference label: ${entry.id} expected ${JSON.stringify(entry.label)}, got ${JSON.stringify(card.title)}`);
+      break;
+    }
   }
-  console.log(`Live index sampled: ${anchored.length} anchored cards and ${sample.length} route-only cards agree with their hrefs.`);
+  console.log(`Live index iterated: ${anchored.length} anchored and ${routeOnly.length} route-only cards agree with their hrefs, tags, meta, ariaLabel and reference label.`);
 }
 
 // --- negative control: the contract must fail on the C2 defect it exists for --------------------
@@ -150,7 +166,7 @@ if (!routeOnly.length) fail('live index has no route-only occurrence: the route-
   else {
     const mutated = source.replace(honest, `"${ANCHORED_LABEL}"`);
     const item = buildItem(mutated);
-    const card = cardFor(item, { url: '/karty/avraam/', anchor: null, title: 'Авраам', context: null });
+    const card = cardFor(item, testReference, { url: '/karty/avraam/', anchor: null, title: 'Авраам', context: null });
     if (card.tags[0] !== ANCHORED_LABEL) {
       fail('negative control: a card that promises a section jump without an anchor was not detected');
     } else {
@@ -162,7 +178,7 @@ if (!routeOnly.length) fail('live index has no route-only occurrence: the route-
     if (!source.includes(metaHonest)) fail(`js/search.js no longer contains ${metaHonest}; meta negative control cannot be built`);
     else {
       const metaMutated = buildItem(source.replace(metaHonest, `"${ANCHORED_META}"`));
-      const metaCard = cardFor(metaMutated, { url: '/karty/avraam/', anchor: null, title: 'Авраам', context: null });
+      const metaCard = cardFor(metaMutated, testReference, { url: '/karty/avraam/', anchor: null, title: 'Авраам', context: null });
       if (metaCard.meta.startsWith(ANCHORED_META)) {
         console.log('Negative control 2 verified: a "К разделу ·" meta on a route-only occurrence is caught.');
       } else {
@@ -170,9 +186,35 @@ if (!routeOnly.length) fail('live index has no route-only occurrence: the route-
       }
     }
 
+    // Fifth witness: a card that stops reading the reference entry at all (title hard-coded).
+    const labelMutated = buildItem(source.replace('title:e.label,titleHtml:R(e.label', 'title:"Материал",titleHtml:R("Материал"'));
+    if (!source.includes('title:e.label,titleHtml:R(e.label')) {
+      fail('reference-label negative control cannot be built: js/search.js shape changed');
+    } else {
+      const labelCard = cardFor(labelMutated, { id: 'w231:1', label: 'Бытие 1:1' }, { url: '/karty/avraam/', anchor: null, title: 'Авраам', context: null });
+      if (labelCard.title !== 'Бытие 1:1') {
+        console.log('Negative control 5 verified: a card that ignores the reference label is caught.');
+      } else {
+        fail('negative control: a card that ignores the reference label was not detected');
+      }
+    }
+
+    // Fourth witness: an ariaLabel that claims a section jump on a route-only row.
+    const ariaSource = source.replace(/ariaLabel:e\.label\+" — "\+o\[0\]/, 'ariaLabel:e.label+" — "+"Переход к разделу"');
+    if (ariaSource === source) fail('ariaLabel negative control cannot be built: js/search.js shape changed');
+    else {
+      const ariaItem = buildItem(ariaSource);
+      const ariaCard = cardFor(ariaItem, testReference, { url: '/karty/avraam/', anchor: null, title: 'Авраам', context: null });
+      if (!ariaCard.ariaLabel.includes(UNANCHORED_LABEL) && ariaCard.ariaLabel.includes(ANCHORED_LABEL)) {
+        console.log('Negative control 4 verified: an ariaLabel promising a section jump on a route-only card is caught.');
+      } else {
+        fail(`negative control: a route-only ariaLabel advertising "Переход к разделу" was not detected (got ${JSON.stringify(ariaCard.ariaLabel)})`);
+      }
+    }
+
     // Third witness: dropping the fragment from the href must be caught by the href assertion.
     const hrefMutated = buildItem(source.replace('r=t.url+(anchored?"#"', 'r=t.url+(false?"#"'));
-    const hrefCard = cardFor(hrefMutated, { url: '/articles/x/', anchor: 'sec-one', title: 'Материал', context: 'цитата' });
+    const hrefCard = cardFor(hrefMutated, testReference, { url: '/articles/x/', anchor: 'sec-one', title: 'Материал', context: 'цитата' });
     if (hrefCard.article.url === '/articles/x/') {
       console.log('Negative control 3 verified: dropping the section fragment from an anchored href is caught.');
     } else {
@@ -185,4 +227,4 @@ if (failures.length) {
   console.error(`\n${failures.length} failure(s).`);
   process.exit(1);
 }
-console.log('Search Scripture occurrence card contract passed: href, tag and meta of every sampled card agree with the destination.');
+console.log('Search Scripture occurrence card contract passed: href, tag, meta, ariaLabel and reference label of every indexed card agree with the destination.');

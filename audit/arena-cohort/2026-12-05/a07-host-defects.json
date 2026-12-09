@@ -554,8 +554,8 @@
    "reason": "anchor resolves to the page root, not a section",
    "suggestion": {
     "rule": "following-section",
-    "anchor": "gbs2Hero",
-    "tag": "figure"
+    "anchor": "summary-title-auto",
+    "tag": "h2"
    }
   },
   {
@@ -1062,8 +1062,8 @@
    "reason": "anchor resolves to the page root, not a section",
    "suggestion": {
     "rule": "following-section",
-    "anchor": "gbs2Hero",
-    "tag": "figure"
+    "anchor": "summary-title-auto",
+    "tag": "h2"
    }
   },
   {
@@ -1560,8 +1560,8 @@
    "reason": "anchor resolves to the page root, not a section",
    "suggestion": {
     "rule": "following-section",
-    "anchor": "gbs2Hero",
-    "tag": "figure"
+    "anchor": "summary-title-auto",
+    "tag": "h2"
    }
   },
   {
@@ -1856,8 +1856,8 @@
    "reason": "anchor resolves to the page root, not a section",
    "suggestion": {
     "rule": "following-section",
-    "anchor": "gbs2Hero",
-    "tag": "figure"
+    "anchor": "summary-title-auto",
+    "tag": "h2"
    }
   },
   {
@@ -1958,8 +1958,8 @@
    "reason": "anchor resolves to the page root, not a section",
    "suggestion": {
     "rule": "following-section",
-    "anchor": "gbs2Hero",
-    "tag": "figure"
+    "anchor": "summary-title-auto",
+    "tag": "h2"
    }
   },
   {
@@ -2044,8 +2044,8 @@
    "reason": "anchor resolves to the page root, not a section",
    "suggestion": {
     "rule": "following-section",
-    "anchor": "gbs2Hero",
-    "tag": "figure"
+    "anchor": "summary-title-auto",
+    "tag": "h2"
    }
   },
   {
@@ -2830,8 +2830,8 @@
    "reason": "anchor resolves to the page root, not a section",
    "suggestion": {
     "rule": "following-section",
-    "anchor": "gbs2Hero",
-    "tag": "figure"
+    "anchor": "summary-title-auto",
+    "tag": "h2"
    }
   },
   {
@@ -2900,8 +2900,8 @@
    "reason": "anchor resolves to the page root, not a section",
    "suggestion": {
     "rule": "following-section",
-    "anchor": "gbs2Hero",
-    "tag": "figure"
+    "anchor": "summary-title-auto",
+    "tag": "h2"
    }
   },
   {
@@ -3066,8 +3066,8 @@
    "reason": "anchor resolves to the page root, not a section",
    "suggestion": {
     "rule": "following-section",
-    "anchor": "gbs2Hero",
-    "tag": "figure"
+    "anchor": "summary-title-auto",
+    "tag": "h2"
    }
   },
   {
@@ -3216,8 +3216,8 @@
    "reason": "anchor resolves to the page root, not a section",
    "suggestion": {
     "rule": "following-section",
-    "anchor": "gbs2Hero",
-    "tag": "figure"
+    "anchor": "summary-title-auto",
+    "tag": "h2"
    }
   },
   {
@@ -3310,8 +3310,8 @@
    "reason": "anchor resolves to the page root, not a section",
    "suggestion": {
     "rule": "following-section",
-    "anchor": "gbs2Hero",
-    "tag": "figure"
+    "anchor": "summary-title-auto",
+    "tag": "h2"
    }
   },
   {
@@ -3396,8 +3396,8 @@
    "reason": "anchor resolves to the page root, not a section",
    "suggestion": {
     "rule": "following-section",
-    "anchor": "gbs2Hero",
-    "tag": "figure"
+    "anchor": "summary-title-auto",
+    "tag": "h2"
    }
   },
   {
@@ -3466,8 +3466,8 @@
    "reason": "anchor resolves to the page root, not a section",
    "suggestion": {
     "rule": "following-section",
-    "anchor": "gbs2Hero",
-    "tag": "figure"
+    "anchor": "summary-title-auto",
+    "tag": "h2"
    }
   },
   {
@@ -3528,8 +3528,8 @@
    "reason": "anchor resolves to the page root, not a section",
    "suggestion": {
     "rule": "following-section",
-    "anchor": "gbs2Hero",
-    "tag": "figure"
+    "anchor": "summary-title-auto",
+    "tag": "h2"
    }
   },
   {
@@ -3614,8 +3614,8 @@
    "reason": "anchor resolves to the page root, not a section",
    "suggestion": {
     "rule": "following-section",
-    "anchor": "gbs2Hero",
-    "tag": "figure"
+    "anchor": "summary-title-auto",
+    "tag": "h2"
    }
   },
   {
@@ -3676,8 +3676,8 @@
    "reason": "anchor resolves to the page root, not a section",
    "suggestion": {
     "rule": "following-section",
-    "anchor": "gbs2Hero",
-    "tag": "figure"
+    "anchor": "summary-title-auto",
+    "tag": "h2"
    }
   },
   {
@@ -3826,8 +3826,8 @@
    "reason": "anchor resolves to the page root, not a section",
    "suggestion": {
     "rule": "following-section",
-    "anchor": "gbs2Hero",
-    "tag": "figure"
+    "anchor": "summary-title-auto",
+    "tag": "h2"
    }
   },
   {
@@ -4032,8 +4032,8 @@
    "reason": "anchor resolves to the page root, not a section",
    "suggestion": {
     "rule": "following-section",
-    "anchor": "gbs2Hero",
-    "tag": "figure"
+    "anchor": "summary-title-auto",
+    "tag": "h2"
    }
   },
   {
@@ -4094,8 +4094,8 @@
    "reason": "anchor resolves to the page root, not a section",
    "suggestion": {
     "rule": "following-section",
-    "anchor": "gbs2Hero",
-    "tag": "figure"
+    "anchor": "summary-title-auto",
+    "tag": "h2"
    }
   },
   {
@@ -4196,8 +4196,8 @@
    "reason": "anchor resolves to the page root, not a section",
    "suggestion": {
     "rule": "following-section",
-    "anchor": "gbs2Hero",
-    "tag": "figure"
+    "anchor": "summary-title-auto",
+    "tag": "h2"
    }
   },
   {
@@ -4258,8 +4258,8 @@
    "reason": "anchor resolves to the page root, not a section",
    "suggestion": {
     "rule": "following-section",
-    "anchor": "gbs2Hero",
-    "tag": "figure"
+    "anchor": "summary-title-auto",
+    "tag": "h2"
    }
   },
   {
@@ -4448,8 +4448,8 @@
    "reason": "anchor resolves to the page root, not a section",
    "suggestion": {
     "rule": "following-section",
-    "anchor": "gbs2Hero",
-    "tag": "figure"
+    "anchor": "summary-title-auto",
+    "tag": "h2"
    }
   },
   {
@@ -4918,8 +4918,8 @@
    "reason": "anchor resolves to the page root, not a section",
    "suggestion": {
     "rule": "following-section",
-    "anchor": "gbs2Hero",
-    "tag": "figure"
+    "anchor": "коротко",
+    "tag": "h2"
    }
   },
   {
@@ -4932,8 +4932,8 @@
    "reason": "anchor resolves to the page root, not a section",
    "suggestion": {
     "rule": "following-section",
-    "anchor": "gbs2Hero",
-    "tag": "figure"
+    "anchor": "коротко",
+    "tag": "h2"
    }
   },
   {
@@ -4946,8 +4946,8 @@
    "reason": "anchor resolves to the page root, not a section",
    "suggestion": {
     "rule": "following-section",
-    "anchor": "gbs2Hero",
-    "tag": "figure"
+    "anchor": "коротко",
+    "tag": "h2"
    }
   },
   {
@@ -4960,8 +4960,8 @@
    "reason": "anchor resolves to the page root, not a section",
    "suggestion": {
     "rule": "following-section",
-    "anchor": "gbs2Hero",
-    "tag": "figure"
+    "anchor": "коротко",
+    "tag": "h2"
    }
   },
   {
@@ -4982,8 +4982,8 @@
    "reason": "anchor resolves to the page root, not a section",
    "suggestion": {
     "rule": "following-section",
-    "anchor": "gbs2Hero",
-    "tag": "figure"
+    "anchor": "коротко",
+    "tag": "h2"
    }
   },
   {
@@ -4996,8 +4996,8 @@
    "reason": "anchor resolves to the page root, not a section",
    "suggestion": {
     "rule": "following-section",
-    "anchor": "gbs2Hero",
-    "tag": "figure"
+    "anchor": "коротко",
+    "tag": "h2"
    }
   },
   {

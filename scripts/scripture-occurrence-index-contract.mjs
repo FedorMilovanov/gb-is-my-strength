@@ -171,6 +171,7 @@ function htmlHasLiteralId(html, expected) {
 // CSS collapses to zero height (css/site.css: `.faq-accordion__item:not(.open) .faq-accordion__body`).
 // Audit mode classifies every anchored destination by its host element; --enforce-hosts turns the
 // classification into a hard failure once the index has been re-anchored.
+const TEXT_SECTION_TAGS = new Set(['h1', 'h2', 'h3', 'h4', 'h5', 'h6', 'section']);
 const HOST_KIND = {
   section: new Set(['h1', 'h2', 'h3', 'h4', 'h5', 'h6', 'section', 'figure']),
   root: new Set(['main', 'body', 'html']),
@@ -191,6 +192,26 @@ const HOST_DEFECT_KINDS = new Set([
 function elementClass(element) {
   const attribute = (element.attrs || []).find((entry) => entry.name === 'class');
   return String(attribute?.value || '');
+}
+
+// A `<figure>` is an acceptable destination only when it names itself. Without a name it is a
+// media wrapper: navigation lands on an image (or an empty frame) while the card promises
+// «Переход к разделу». Owner criterion (issue #2510): name = aria-label / aria-labelledby body or
+// a `<figcaption>` child — the same test the named-container rule already uses.
+function figureHasName(node) {
+  const labelled = (node.attrs || []).some((attribute) => (
+    (attribute.name === 'aria-label' || attribute.name === 'aria-labelledby')
+    && String(attribute.value || '').trim()
+  ));
+  if (labelled) return true;
+  let found = false;
+  const walk = (element) => {
+    if (found) return;
+    if (String(element.nodeName || '').toLowerCase() === 'figcaption') { found = true; return; }
+    for (const child of element.childNodes || []) walk(child);
+  };
+  walk(node);
+  return found;
 }
 
 function classifyDestinationHost(node, ancestors) {
@@ -225,7 +246,12 @@ function classifyDestinationHost(node, ancestors) {
   if (HOST_KIND.root.has(tag)) return { tag, kind: 'document-root', reason: 'anchor resolves to the page root, not a section' };
   if (HOST_KIND.control.has(tag)) return { tag, kind: 'control', reason: 'anchor resolves to an interactive control' };
   if (HOST_KIND.inline.has(tag)) return { tag, kind: 'inline', reason: 'anchor resolves to an inline fragment, not a section' };
-  if (HOST_KIND.section.has(tag)) return { tag, kind: 'section' };
+  if (HOST_KIND.section.has(tag)) {
+    if (tag === 'figure' && !figureHasName(node)) {
+      return { tag, kind: 'container', reason: 'anchor resolves to an unnamed <figure> (no aria-label, aria-labelledby or <figcaption>)' };
+    }
+    return { tag, kind: 'section' };
+  }
   const attrs = node.attrs || [];
   const named = attrs.some((attribute) => (
     (attribute.name === 'aria-label' && String(attribute.value || '').trim())
@@ -269,10 +295,16 @@ async function buildDestinationHostIndex(html) {
   // mistakes the suggestion for a judgement about the content.
   const suggestFor = (host) => {
     if (host.kind === 'ambiguous-duplicate') return { rule: 'deduplicate', anchor: null, tag: null };
+    // A `<figure>` is a media block, not a section: it stays an accepted *destination* (so the
+    // inventory is unchanged), but it must never be the recommended destination while a real text
+    // section (`h1`–`h6`, `section`) exists on the page — otherwise a mechanical re-anchor would
+    // trade a page-root target for a hero image and still promise «Переход к разделу».
+    const textSections = sections.filter((section) => TEXT_SECTION_TAGS.has(section.tag));
+    const pool = textSections.length ? textSections : sections;
     const target = host.kind === 'document-root'
-      ? sections.find((section) => section.order > host.order)
-      : [...sections].reverse().find((section) => section.order < host.order)
-        || sections.find((section) => section.order > host.order);
+      ? pool.find((section) => section.order > host.order)
+      : [...pool].reverse().find((section) => section.order < host.order)
+        || pool.find((section) => section.order > host.order);
     if (!target) return { rule: 'none', anchor: null, tag: null };
     return {
       rule: host.kind === 'document-root' ? 'following-section' : 'preceding-section',
@@ -317,6 +349,12 @@ async function runDestinationHostOracleFixtures() {
     ['<section id="chunk"><h2>Тема</h2></section>', 'chunk', 'section'],
     ['<details><summary>Скрыто</summary><p id="inside-details">Рим. 8:28</p></details>', 'inside-details', 'closed-details'],
     ['<div hidden><p id="inside-hidden">Рим. 8:28</p></div>', 'inside-hidden', 'hidden-ancestor'],
+    // `figure` as a destination: allowed only when named (aria-label / aria-labelledby / figcaption).
+    ['<main id="m1"><figure id="hero-named"><figcaption>Серия · Глава III</figcaption></figure><h2 id="s1">Тема</h2></main>', 'hero-named', 'section'],
+    ['<main id="m2"><figure id="hero-labelled" aria-label="Карта путешествия"><img src="x"></figure><h2 id="s2">Тема</h2></main>', 'hero-labelled', 'section'],
+    ['<main id="m3"><h2 id="s0">Вступление</h2><figure id="hero-bare"><img src="x"></figure><h2 id="s3">Тема</h2><p>Рим. 8:28</p></main>', 'hero-bare', 'container', null, null, 'preceding-section', 's0'],
+    // …and a named figure must never be *suggested* while a text section exists.
+    ['<main id="m4"><figure id="hero-skip"><figcaption>Серия</figcaption></figure><h2 id="t1">Тема</h2></main>', 'm4', 'document-root', null, null, 'following-section', 't1'],
   ];
   for (const [html, id, expected, expectedFirstKind, expectedDuplicates, expectedRule, expectedAnchor] of fixtures) {
     const hosts = await buildDestinationHostIndex(html);
