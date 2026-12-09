@@ -1747,6 +1747,20 @@ stages: count 8=8, stage ids одинаковы: True
 
 ---
 
+### F83. Девятый откат восстановлен; #2518 (A05 genealogy kinship guard) смержен владельцем; Atlas-байты идентичны `b8b2f4a`; наша композиция зелёная кроме G6
+
+**Откат №9 (2026-12-09, ~18:35Z):** рабочее дерево снова в базовом снимке `3f8f9d9` (overlay 43 файла / 624K). Remote-tip `4eeed33f` цел. Протокол F73: backup → `/tmp/overlay-backup-1796841979`; `git reset --hard 4eeed33f`; `git fetch --deepen=300 origin main`; **байт-верификация overlay vs restored tip → ok=41, mismatch=0, not-in-tip=2** (те же два иностранных A05-артефакта). Счёт откатов: **9**.
+
+**Движение main в этом окне:** `b8b2f4aa → 2ea621d3` — **#2518 `[A05 BASALISK] Genealogy: guard canonical kinship + provenance against G09 transplant rollback` (merged 2026-12-09T18:28:37Z)**. Diff = **ровно один файл**: `scripts/genealogy-canonical-kinship-regression-contract.mjs` (+94) — новый guard-контракт kinship/provenance (amram.mother→jochebed / jochebed.father / salmon.mother≥… / 75→40 аннотации). **Atlas-факторы отсутствуют**; `data/atlas/{places,routes,labels-levant.json,review-decisions.json,emmaus.json}`, `data/scripture-search-index.json`, `js/search.js`, `llms.txt` — **байт-идентичны** `b8b2f4a` (проверено поблочно).
+
+**Композиция ours×`2ea621d3` + F62 (Node 22.22.3):** `merge-tree` → единственный конфликт `scripts/atlas-gate.js`; battery после F62: gate-avraam → **1 красный = pre-existing G6**; `atlas-data-check` green; placement **127/0**; promote-places-contract **26/26**; labels-freshness-contract **PASS**. labels-регенерация продолжит давать `bd8e8d6a…` (входы не менялись). 
+
+**#2479** — обновился 18:28:46Z, скорее cross-ref на merge; новых содержательных комментариев не было. **#2454** — наш verify по D2 (7560018415) на месте; ответа не было. **#2510** — без новых записей после §BA. **#2516** — BEHIND. **#2517** — handoff-трей на месте; owner-assignment отсутствует. **#2466** — BEHIND. Внешние публикации в этой волне не отправлялись (ничего не менялось, нечего адресовать). **0 check-runs.**
+
+**За владельцем (без изменений по сути):** интеграционный F75; D4 (36/68 + 2 контентные); A09 Gill III/IV; #2517 assignment; D2 масштаба `kmPerUnit` (теперь двойное свидетельство F82/F82); KA; golden set «ДА»; D2/E1. **Новое для owner-порядка:** для интеграции нашей ветки применяйте F75 c main `2ea621d3`; Atlas-компоненты после #2518 не меняются, поэтому все предыдущие шаги чеклиста остаются pеlevant.
+
+---
+
 ### 7а. Пробел в охвате, который я обнаружил по ходу
 
 `atlas-gate.js`, `atlas-label-audit.js`, `atlas-data-check.js` и `atlas-inventory.js` **не вызываются ни из одного workflow**. Все четыре — ручные инструменты. Практическое следствие: у Atlas нет автоматического гейта качества данных в CI; `maps:validate` (в `validate:static-publication`) вызывает только `validate-map-routes.js` + `check-map-publication-status.js`, где проверяется публикация и структура маршрута, но не коллизии подписей, не геометрия маркеров и не инвентарь. Поэтому дефект D1 мог жить незамеченным: он никогда не запускался там, где кто-то смотрит на результат.
