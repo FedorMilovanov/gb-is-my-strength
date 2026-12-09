@@ -16,7 +16,7 @@
  *        data/atlas/routes/*.json (waypoints: placeId | xy)
  * Выход: data/atlas/generated/labels-levant.json
  *        { labels:[{id,text,x,y,anchor,zbucket,rank,font}], routes:[{id,title,pts,kind}],
- *          report:{placed,perBucket,demoted,unresolved:[]} }
+ *          report:{cardsTotal,placed,perBucket,demoted,leaders,clustered,hiddenAtStatic,unresolved,excludedCount,excluded} }
  *
  * Геометрия в юнитах viewBox 0 0 1900 1430 (шрифт подписи = 12.5 юнитов,
  * как рендерит превью). Запуск: node scripts/atlas-labels.js [--gate]
@@ -120,10 +120,38 @@ function anchors(x, y, w, h, r) {
 
 const inFrame = (rc) => rc.x >= 4 && rc.y >= 4 && rc.x + rc.w <= 1896 && rc.y + rc.h <= 1426;
 
+/**
+ * Классифицирует причину исключения карточки из статического слоя levant
+ * в строгом взаимоисключающем порядке (без двойного счёта):
+ * noLevant > hasParent > region. Возвращает null для участвующих карточек.
+ */
+function classifyPlaceExclusion(p) {
+  if (!(p && p.placements && p.placements.levant)) return 'noLevant';
+  if (p.parentId) return 'hasParent';
+  if (p.type === 'region') return 'region';
+  return null;
+}
+
 function buildLabelsPayload(placesAll, routesAll) {
-  const places = placesAll
-    .filter((p) => p.placements && p.placements.levant && !p.parentId && p.type !== 'region')
-    .sort((a, b) => a.id.localeCompare(b.id));
+  const seenIds = new Set();
+  for (const p of placesAll) {
+    if (!p || typeof p.id !== 'string' || p.id.length === 0) {
+      throw new Error('place card missing valid non-empty string id');
+    }
+    if (seenIds.has(p.id)) {
+      throw new Error(`duplicate place id "${p.id}"`);
+    }
+    seenIds.add(p.id);
+  }
+
+  const excluded = { noLevant: [], hasParent: [], region: [] };
+  const places = [];
+  for (const p of [...placesAll].sort((a, b) => a.id.localeCompare(b.id))) {
+    const reason = classifyPlaceExclusion(p);
+    if (reason) excluded[reason].push(p.id);
+    else places.push(p);
+  }
+  const excludedCount = excluded.noLevant.length + excluded.hasParent.length + excluded.region.length;
   const byId = new Map(places.map((p) => [p.id, p]));
 
   // Валидируем rank всех участвующих мест заранее (fail-closed до размещения).
@@ -195,6 +223,7 @@ function buildLabelsPayload(placesAll, routesAll) {
     .sort((a, b) => (effectiveRank(a) - effectiveRank(b)) || ((b.maps || []).length - (a.maps || []).length) || a.id.localeCompare(b.id));
   const labels = [];
   const report = {
+    cardsTotal: placesAll.length,
     placed: 0,
     perBucket: { far: 0, mid: 0, close: 0, detail: 0 },
     demoted: [],
@@ -202,6 +231,8 @@ function buildLabelsPayload(placesAll, routesAll) {
     clustered: clusterMembers.length,
     hiddenAtStatic: [],
     unresolved: [],
+    excludedCount,
+    excluded,
   };
 
   for (const p of order) {
@@ -234,6 +265,11 @@ function buildLabelsPayload(placesAll, routesAll) {
     else report.unresolved.push(p.id);
   }
 
+  const accounted = report.placed + report.hiddenAtStatic.length + report.unresolved.length + report.clustered + report.excludedCount;
+  if (accounted !== report.cardsTotal) {
+    throw new Error(`coverage mismatch: accounted ${accounted} !== cardsTotal ${report.cardsTotal}`);
+  }
+
   return {
     orderCount: order.length,
     payload: {
@@ -258,7 +294,7 @@ function main() {
   const { orderCount, payload } = result;
   const { report } = payload;
 
-  console.log(`[atlas-labels] мест: ${orderCount} · размещено: ${report.placed} (far ${report.perBucket.far} / mid ${report.perBucket.mid} / close ${report.perBucket.close} / detail ${report.perBucket.detail}) · понижено: ${report.demoted.length} · выносок: ${report.leaders} · кластер: ${report.clustered} · скрыто до зума: ${report.hiddenAtStatic.length} · НЕРАЗРЕШЕНО(r1/r2): ${report.unresolved.length}`);
+  console.log(`[atlas-labels] карточек: ${report.cardsTotal} · исключено: ${report.excludedCount} (noLevant ${report.excluded.noLevant.length} / hasParent ${report.excluded.hasParent.length} / region ${report.excluded.region.length}) · к размещению: ${orderCount} · размещено: ${report.placed} (far ${report.perBucket.far} / mid ${report.perBucket.mid} / close ${report.perBucket.close} / detail ${report.perBucket.detail}) · понижено: ${report.demoted.length} · выносок: ${report.leaders} · кластер: ${report.clustered} · скрыто до зума: ${report.hiddenAtStatic.length} · НЕРАЗРЕШЕНО(r1/r2): ${report.unresolved.length}`);
   if (report.demoted.length) console.log('   demoted: ' + report.demoted.slice(0, 12).join('; ') + (report.demoted.length > 12 ? ' …' : ''));
   if (report.unresolved.length) {
     console.error(`❌ G2: неразрешённые коллизии (файл ${path.relative(ROOT, OUT)} не изменён): ${report.unresolved.join(', ')}`);
@@ -281,6 +317,7 @@ if (require.main === module) {
     CLUSTER_R,
     effectiveRank,
     markerR,
+    classifyPlaceExclusion,
     buildLabelsPayload,
     writeFileAtomically,
   };
