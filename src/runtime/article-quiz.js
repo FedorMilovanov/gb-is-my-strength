@@ -188,10 +188,8 @@ function buildQuiz(placeholder, config) {
     launch.hidden = true;
     panel.hidden = false;
     renderQuestion();
-    panel.scrollIntoView({
-      block: 'nearest',
-      behavior: window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth',
-    });
+    // Scroll synchronously so newly rendered options never glide under an immediate click/tap.
+    panel.scrollIntoView({ block: 'nearest', behavior: 'instant' });
   });
 }
 
