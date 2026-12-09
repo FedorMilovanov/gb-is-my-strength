@@ -12,6 +12,11 @@ function check(name, ok, hint = '') {
 }
 const coverGuard = spawnSync(process.execPath, [path.join(ROOT, 'scripts/editorial-cover-contract.cjs')], { encoding: 'utf8' });
 check('Editorial hero art: historical sources and no fabricated headline posters', coverGuard.status === 0, (coverGuard.stderr || coverGuard.stdout || '').trim());
+const overviewProjection = spawnSync(process.execPath,
+  ['--experimental-strip-types', path.join(ROOT, 'scripts/genealogy-overview-projection-contract.mjs')],
+  { encoding: 'utf8' });
+check('Genealogy: story anchors stay separate on a short map and keep their layout elsewhere',
+  overviewProjection.status === 0, (overviewProjection.stderr || overviewProjection.stdout || '').trim());
 function syntaxCheck(file) {
   const result = spawnSync(process.execPath, ['--check', path.join(ROOT, file)], { encoding: 'utf8' });
   check('JS syntax: ' + file, result.status === 0, (result.stderr || result.stdout || '').trim());
