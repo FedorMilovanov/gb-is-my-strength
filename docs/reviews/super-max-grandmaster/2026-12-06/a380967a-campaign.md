@@ -1487,6 +1487,30 @@ stages: count 8=8, stage ids одинаковы: True
 
 ---
 
+### F71. #2514 (SIFT) расширен заходами GNOMON из A02: llms.txt-дедуп; #2513 (A05) получила точные readback-свидетельства W36/W38; свежесть ветки наша не претерпела отката
+
+**Состояние среды (контроль в начале волны):** HEAD `bd619cc4`, удалённый tip ветки `bd619cc4`, worktree чисты кроме иностранных untracked (`ARGUS-7.md`, `a380967a.md`); main **не сдвинулся** (`ccf3e562`, т.е. Emmaus-merge остаётся последним Atlas-событием). Автоматических откатов не было.
+
+**#2514 head `6456f01e…` (force-list завершения на `05ab20da…`):** расширен вторым набором изменений поверх figure-classification правки (A07 SIFT, #2510 item 3):
+- llms.txt **удалён дублирующийся** `/biografii/` (строка «Серия о Джоне Гилле», 105→ **104 links / 104 unique**; полное GNOMON-замечание A02 из #2512 (7549519970) закрывает дубль; расхождение ярлыков Gill III/IV остаётся — #2514 его НЕ трогает — требует владельческого A09. `audit-pro.js` G88 (не модифицируется) честно отмечает: URL all-resolvable, но дубли не видит;
+- `search-scripture-occurrence-card-contract.mjs` изменён (46+/почти 0 маркировки-связи); автор явно указывает, что card-gate sampling fix (item 1) **не в этом PR**;
+- `data/scripture-search-index.json` **сознательно не затронут** (policy #2445 — за владельцем);
+- `mergeStateStatus: BLOCKED`; PR contains main (ancestor check).
+**Проверка с нашей стороны:** ours×#2514 → единственный gate-конфликт; никаких пересечений с нашей lane (Atlas-data/scripts).
+
+**#2513 head `c4d6094f…` (A05 genealogy G09, BEHIND→ BLOCKED):** два независимых readback-свидетельства от W36 и W38 по exact-скриптам `5c325de7`:
+- **W36**: 14 кластеров, 2119 memberships, 355 admitted, 143 distinct, 121 multi-cluster, 11 вне всех; четыре нулевые группы подтверждены; все 12 father-рёбер и 6/2/4 материнское состояние соглашаются; **настоятельно различается** «пересечение coverage» от «painted/reachable nodes»; `--require-coverage` по всей драфт-таксономии **не должен становиться admission/release-gate**. 11 из 12 негруппированных identity — женщины (Ева, Рахав, Руфь, Ревекка, Лея, Рахиль, Вирсавия, Фамарь…), поэтому прямое партицирование драфт-кластеров потеряет существенную семейную информацию;
+- **W38**: exact-script mutation witness `l1-sons-of-israel-contract.mjs`: exit 0 чисто; удаление Jacob→Judah edge → fail; замена father-role на mother → fail; но swap материнских identity Judah/Joseph сохраняет 6/2/4 и миссит; `Judah.gender='f'` тоже проходит, хотя UI G09 явно фильтрует мужчин. Не использовать счётчики без identity→maternal точного маппинга и adapter authority.
+**Релевантность для нашей lane:** none (genealogy, A05). ours×#2513 → единственный gate-конфликт; нашей ветке материал не мешает; интегрируется независимо от ours.
+
+**#2511 head `130be73e`** — now BEHIND (была UNKNOWN); checks зелёные-ish (exact-pins, pixel-diff, canonical headline autofix, production-like-contract, actionlint ×3, gitleaks — все present); W06 re-verification подтверждает публикационный дефект закрытым; pre-delete rollback — известный предел; чужая lane.
+**#2510**: без новых комментариев после 11:51Z; D4 advisory остаётся policy-решением владельца (#2445).
+**#2479**: без новых комментариев. **#2462 / #2448 / #2452**: UNKNOWN/без движения; ours×#2462 → gate-only (зафиксировано F66). **Наши комментарии в чужих PR не публиковались.** **0 check-runs** на наших коммитах. Доставлено: F71 запись + повторные композиции.
+
+**За владельцем (обновлено):** follow-up по Gill III/IV в A09 (#2514 закрыл дубли, но НЕ ярлык); решение по #2514 (BLOCKED) и #2445 re-anchoring; apply F62; G6 ACK; регенерация labels (`bd8e8d6a…`); KA-волна; golden set «ДА»; D2/D4/E1.
+
+---
+
 ### 7а. Пробел в охвате, который я обнаружил по ходу
 
 `atlas-gate.js`, `atlas-label-audit.js`, `atlas-data-check.js` и `atlas-inventory.js` **не вызываются ни из одного workflow**. Все четыре — ручные инструменты. Практическое следствие: у Atlas нет автоматического гейта качества данных в CI; `maps:validate` (в `validate:static-publication`) вызывает только `validate-map-routes.js` + `check-map-publication-status.js`, где проверяется публикация и структура маршрута, но не коллизии подписей, не геометрия маркеров и не инвентарь. Поэтому дефект D1 мог жить незамеченным: он никогда не запускался там, где кто-то смотрит на результат.
