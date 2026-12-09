@@ -134,6 +134,11 @@ function DetailPanelComponent({ person, relations = [], persons = [], onInspectR
           {person.name.he}
         </div>
       )}
+      {person.name.greek && (
+        <div style={{ fontSize: '18px', color: 'var(--genealogy-gold)', direction: 'ltr', marginTop: '2px' }}>
+          {person.name.greek}
+        </div>
+      )}
       {person.name.altName && (
         <div style={{ color: 'var(--genealogy-muted)', fontSize: '13px', marginTop: '3px' }}>
           также: {person.name.altName}
