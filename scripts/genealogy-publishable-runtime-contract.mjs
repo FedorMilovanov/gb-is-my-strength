@@ -201,6 +201,31 @@ assert(adamSeth.evidence.refsStatus === 'relation-level-review-pending' &&
 assert(adamSeth.textualAssertions.length >= 1,
   'Adam->Seth should retain Gospel textual adjacency context without treating adjacency as proof');
 
+// Rahab-Salmon exists only by reciprocal-spouse authority: the record is an
+// unverified interpretation and must never be presented as a directly witnessed
+// marriage. The graph still needs the pair, and Boaz must keep both co-parents.
+const rahabSalmon = runtimeRelations.find(relation =>
+  relation.kind === 'spouse' && relation.from === 'rahab' && relation.to === 'salmon');
+assert(rahabSalmon, 'Rahab-Salmon reciprocal spouse relation missing from runtime evidence');
+assert(rahabSalmon.evidence.refsStatus === 'relation-level-review-pending',
+  `Rahab-Salmon must stay review-pending, got ${rahabSalmon.evidence.refsStatus}`);
+assert(rahabSalmon.evidence.directScripture === null,
+  'Rahab-Salmon must not claim direct scripture');
+assert((rahabSalmon.evidence.refs ?? []).length === 0,
+  'Rahab-Salmon must not carry scripture refs while pending');
+const rahab = byId.get('rahab'), salmon = byId.get('salmon'), boaz = byId.get('boaz');
+assert(rahab?.spouse.includes('salmon') && salmon?.spouse.includes('rahab'),
+  'Rahab-Salmon must be materialized as a reciprocal spouse pair');
+assert(boaz?.father === 'salmon' && boaz?.mother === 'rahab',
+  'Co-parent links to Boaz must survive the reciprocal-spouse materialization');
+// Negative control for the whole spouse class: no marriage may be presented as
+// directly witnessed scripture unless it actually cites the verses.
+for (const relation of runtimeRelations.filter(candidate => candidate.kind === 'spouse')) {
+  if (relation.evidence.directScripture !== true) continue;
+  assert((relation.evidence.refs ?? []).length > 0,
+    `${relation.id}: a direct-scripture marriage must cite its verses`);
+}
+
 console.log(JSON.stringify({
   status: 'genealogy-publishable-runtime-parity-ok',
   persons: adapted.length,
