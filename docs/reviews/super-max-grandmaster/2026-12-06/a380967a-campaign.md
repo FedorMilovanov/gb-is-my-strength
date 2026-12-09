@@ -1464,6 +1464,29 @@ stages: count 8=8, stage ids одинаковы: True
 
 ---
 
+### F70. Emmaus смержен (`ccf3e562`, 11:56Z); main нёс два известных дефекта llms.txt; #2514 (классификация `<figure>`) открыта; композиция против нового main повторно доказана
+
+**Что вошло на main от #2512 (merge commit `ccf3e562`):** `data/atlas/places/emmaus.json` (geo = Emmaus Nicopolis `31.8393, 34.989458`, `needsReview: true`, refs `1Макк 3:40; 1Макк 4:3; 1Макк 9:50; Лк 24:13; Лк 24:28; Лк 24:35`), `_index.json` (needsReview 13→14), `review-decisions.json` (+emmaus), `data/scripture-search-index.json` (4+/4− контекстов), `llms.txt` (+(нет) 55→104 маршрутов), 3 `.mdx` копи-правки. **Проверено после merge:** emmaus точно как в PR; labels artifact на main **не изменился** (`bc14e454…`, sha256 `2dda63b6eb…`).
+
+**Честно зафиксированное:** несмотря на то что A02 GNOMON (#2512 `7549519970`) указал на два маленьких, перепроверенных нами дефекта в `llms.txt`, merge состоялся **с ними**:
+- дубликат `https://gospod-bog.ru/biografii/` на строках 16 и 23 (**105 URL, 104 уникальных**);
+- «Часть III — Экзегет → `-chast-4-ekzeget/`» и «Часть IV — Наследие → `-chast-3-nasledie/`» (подписи обращены к слагам).
+Это не продуктовые данные (сайт-конфиг/SEO), не исправлено на нашей lane; владельцу A09 — фиксация факта: merged-issue владельцу требуется follow-up (по GNOMON, два one-line выреза + развернуть ярлыки). отвечать в этой ветке не будем.
+
+**Новый PR #2514** `[A07 SIFT] Stop treating a figure as a section in the Scripture destination audit` (head `05ab20da…`, BLOCKED): одна правка классификации `<figure>`/`figcaption` из `section` в `HOST_DEFECT_KINDS` плюс 4 fixture'а; рекламирует, что подсказки `#gbs2Hero` уходят с 28→ **0**, defect destinations 68→**70**, occurrences 95→**97**, все 70 подсказок резолвятся; индекс сознательно не трогает. Тело PR прямо ссылается на наш `7541351224` (`#2510` item 3). Наша lane не затронута; не публикуем комментариев.
+
+**#2510 thread (SIFT, закалённые числа, формулировки уточнены):**
+- `2a1c90c7a` — поправки: **1414** (89,0 %) «вычислим адресат», а не 1416; «до первого раздела» **174**; «различных адресатов» **281**; распределение подтверждает `1620 = 32 manifest-metadata + 1588 текстовых`; все 1588 найдены; 0 страниц без id раздела;
+- `ee5f994f8` — 68 подсказок **проверены по тексту**: 55 содержат все свои цитаты, 1 — часть, **12 — не содержат ни одной** (вхождений внутри **70 / 95**); все 13 промахов — один рисунок: подсказка «следующий раздел» от корня документа попадает в резюме/шапку (`summary-title-auto`, `коротко`);
+- `11:51` — реальный production-build `main@6549ce69` (Node 22.23.4, `npm run strangler:build:production-like`, exit 0): **622 anchored destinations / 1930 anchored occurrences / 3550 total**, 86 routes; `search-scripture-occurrence-card-contract.mjs` — прежний sampler (15/1620, placeholder `{ id: 'test:1', label: 'Бытие 1:1' }`) — т.е. дефект воспроизведён на смерженном main.
+**Следствие для нашей lane:** класс D4 закрыт как инженерная задача — сначала человеческо-артефакт №1 (proximity-rule), теперь артефакт №2 подтверждён в прод-сборке. Единственный незакрытый пункт — #2445 re-anchoring (**policy**, не инженерия).
+
+**Композиция ours×main(`ccf3e562`) с F62 gate** (Node 22.23.4): `merge-tree` → единственный конфликт `scripts/atlas-gate.js`; `G1/G2/G4/G5a/инвариант/G2-контракты/G2-куча/G7` — зелёные; `atlas-data-check` зелен; placement **127/0**; promote-places-contract **26/26**; labels-freshness-contract **PASS**; единственный красный — **pre-existing G6** (Avraam `verified_waypoints 5→3`, `content_chars 61554→61454`). В композиции labels остался `2dda63b6eb…` (= смерженный #2504); freshness-check закономерно fail-closed на нашей нормализации placements — это подсказка «нужна регенерация при интеграции», не дефект.
+
+**Среда:** автоматического отката рабочая копия не претерпела (HEAD tip `bf556c1b`); remote-ветка intact. **0 check-runs** на всех коммитах нашей ветки. **Доставлено в этой волне:** F70 + повторные доказательства; продуктовых файлов не меняли; комментарии в чужих PR не публиковались. **За владельцем:** follow-up по двум дефектам llms.txt в A09; решение по #2514 (BLOCKED) и #2445 (re-anchoring policy); apply F62; G6 baseline ACK; регенерация labels нашей ветки (`bd8e8d6a…`); KA-волна; golden set «ДА»; D2/D4/E1.
+
+---
+
 ### 7а. Пробел в охвате, который я обнаружил по ходу
 
 `atlas-gate.js`, `atlas-label-audit.js`, `atlas-data-check.js` и `atlas-inventory.js` **не вызываются ни из одного workflow**. Все четыре — ручные инструменты. Практическое следствие: у Atlas нет автоматического гейта качества данных в CI; `maps:validate` (в `validate:static-publication`) вызывает только `validate-map-routes.js` + `check-map-publication-status.js`, где проверяется публикация и структура маршрута, но не коллизии подписей, не геометрия маркеров и не инвентарь. Поэтому дефект D1 мог жить незамеченным: он никогда не запускался там, где кто-то смотрит на результат.
