@@ -440,6 +440,17 @@ const orphans = fs.readdirSync(path.join(ROOT, 'src/components/article-pilots/_s
   .filter((file) => allSource.split(file.replace('.astro', '')).length - 1 === 0);
 check('No orphan shared reader components', orphans.length === 0, orphans.join(', '));
 
+// Short screens: the atlas needs 584px of chrome and map, and the app clips its
+// own overflow. If the island is allowed to be shorter than that, the status bar
+// — and with it the only focus-reset control — is cut off; in the fixed workspace
+// it is cut off with no way to scroll to it.
+const genealogyRoute = read('src/pages/rodosloviye/index.astro');
+check('Genealogy: a short screen still shows the whole atlas, and the workspace can scroll to it',
+  /@media \(max-height: 560px\)[\s\S]*?\.genealogy-interactive-wrap \{ min-height: 584px; \}/.test(genealogyRoute)
+  && /html\.genealogy-workspace-mode \.genealogy-workspace \{ overflow-y: auto; \}/.test(genealogyRoute)
+  && /html\.genealogy-workspace-mode \.genealogy-interactive-wrap \{ min-height: 584px; \}/.test(genealogyRoute),
+  'the island must reach the atlas content height (584px) and the fixed workspace must scroll internally');
+
 console.log('');
 if (fails) {
   console.error(`❌ engine:contracts — ${fails} contract(s) failed. Fix the cause; never weaken the guard.`);
