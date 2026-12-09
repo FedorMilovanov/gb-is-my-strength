@@ -67,6 +67,10 @@
       [data-gill-v16]
       .heading-anchor[data-gb-heading-anchor-owner="native-v1"] {
       display: inline-flex !important;
+      align-items: center;
+      justify-content: center;
+      min-width: 28px;
+      min-height: 28px;
     }
 
     [data-gill-v16] .article-body > * {
@@ -419,6 +423,38 @@
       box-sizing:border-box !important;
       padding-block:2px !important;
     }
+  }
+
+  @media (min-width: 64em) {
+    /* Keep the active-part TOC scroller readable on 7–14-part series at 900px height
+       so sibling rail cards cannot crush #gbsTocScroll or overlap tabbed TOC links. */
+    [data-gill-v16] .gbs-rail .gbs2-rmid > .gbs2-current:not(.toc-collapsed) {
+      flex-shrink: 0;
+    }
+
+    [data-gill-v16] .gbs-rail .gbs2-rmid > .gbs2-current:not(.toc-collapsed) .gbs2-tocscroll {
+      min-height: 120px;
+      max-height: min(320px, 38vh);
+    }
+
+    /* WCAG 2.5.8 target size (>=24px) for the desktop rail TOC disclosure button. */
+    [data-gill-v16] .gbs2-toch-toggle {
+      width: 28px;
+      height: 28px;
+      min-width: 28px;
+      min-height: 28px;
+    }
+
+    /* Dark-mode contrast (>=4.5:1) for secondary small metadata on Gill rail cards. */
+    html:is(.dark, [data-reader-theme="dark"]) [data-gill-v16] .gbs-rail-card__info small {
+      color: #cf7c6c;
+    }
+  }
+
+  [data-gill-v16] .gill-card__cta {
+    display: inline-flex;
+    align-items: center;
+    min-height: 28px;
   }
 
   @media print {

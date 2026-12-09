@@ -3,27 +3,6 @@ name: Deploy Candidate Contract
 on:
   pull_request:
     branches: [main]
-    paths:
-      - "src/**"
-      - "data/**"
-      - "migration/**"
-      - "css/**"
-      - "js/**"
-      - "images/**"
-      - "fonts/**"
-      - "audio/**"
-      - "*.html"
-      - "*.xml"
-      - "*.txt"
-      - "CNAME"
-      - "manifest.json"
-      - "sw.js"
-      - "package.json"
-      - "package-lock.json"
-      - "astro.config.mjs"
-      - "scripts/**"
-      - ".github/workflows/deploy.yml"
-      - ".github/workflows/deploy-candidate-contract.yml"
   workflow_dispatch:
 
 concurrency:
@@ -37,7 +16,60 @@ env:
   RELEASE_NPM_VERSION: '10.9.9'
 
 jobs:
+  candidate-scope:
+    name: Classify candidate applicability
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    outputs:
+      mode: ${{ steps.scope.outputs.mode }}
+    steps:
+      - name: Checkout exact head for scope
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: ${{ github.event.pull_request.head.sha || github.sha }}
+          fetch-depth: 0
+          persist-credentials: false
+
+      - name: Classify candidate diff
+        id: scope
+        shell: bash
+        env:
+          EVENT_NAME: ${{ github.event_name }}
+          EXPECTED_SHA: ${{ github.event.pull_request.head.sha || github.sha }}
+          PR_BASE_SHA: ${{ github.event.pull_request.base.sha }}
+        run: |
+          set -euo pipefail
+          [[ "$EXPECTED_SHA" =~ ^[a-f0-9]{40}$ ]]
+          test "$(git rev-parse HEAD)" = "$EXPECTED_SHA"
+          mode=full
+          reason=manual-or-uncertain
+          if [[ "$EVENT_NAME" == pull_request && "$PR_BASE_SHA" =~ ^[a-f0-9]{40}$ ]] &&
+             git merge-base --is-ancestor "$PR_BASE_SHA" "$EXPECTED_SHA"; then
+            changes="$(mktemp)"
+            trap 'rm -f "$changes"' EXIT
+            if git diff --raw --no-abbrev -z --no-renames --no-relative --no-ext-diff --no-textconv --ignore-submodules=none "$PR_BASE_SHA" "$EXPECTED_SHA" -- > "$changes"; then
+              mode=documentation
+              reason=allowlisted-documentation-or-empty
+              record_re='^:(000000|100644) (000000|100644) [0-9a-f]{40} [0-9a-f]{40} [AMD]$'
+              while IFS= read -r -d '' record; do
+                if ! IFS= read -r -d '' file || ! [[ "$record" =~ $record_re ]]; then
+                  mode=full
+                  reason=non-regular-or-unrecognized-change
+                  break
+                fi
+                case "$file" in
+                  README.md|AGENTS.md|AGENTS-REFERENCE.md|audit/arena-cohort/*.md|docs/AGENT_PUSH_MODEL.md|docs/ARENA-TEAM-MODEL.md|docs/LANE_LOCK_POLICY.md|docs/OWNER-INVARIANTS.md|docs/SANDBOX-ENV-2026-06-21.md|docs/WORK_MODES.md) ;;
+                  *) mode=full; reason=non-documentation-change; break ;;
+                esac
+              done < "$changes"
+            fi
+          fi
+          printf 'mode=%s\nreason=%s\n' "$mode" "$reason" >> "$GITHUB_OUTPUT"
+          printf 'Candidate scope: %s (%s)\n' "$mode" "$reason" >> "$GITHUB_STEP_SUMMARY"
+
   production-like-candidate:
+    needs: candidate-scope
+    if: ${{ needs.candidate-scope.outputs.mode == 'full' }}
     name: Build and audit production-like candidate
     # Match the canonical Pages release runner; ubuntu-latest/resolute previously
     # exhausted the full 55-minute gate while installing WebKit/Firefox.
@@ -76,21 +108,27 @@ jobs:
           PR_HEAD_SHA: ${{ github.event.pull_request.head.sha }}
         run: |
           set -euo pipefail
-          run=false
-          reason=unrelated-change
-          genealogy_pattern='^(\.github/workflows/(deploy\.yml|deploy-candidate-contract\.yml)|scripts/genealogy-|data/genealogy/|src/pages/rodosloviye/|src/components/(genealogy|rodosloviye)/|src/components/search/|src/components/article-pilots/_shared/|src/components/ui/floating-cluster/|src/runtime/|src/layouts/|src/styles/|css/|js/|astro\.config\.mjs|package\.json|package-lock\.json)'
+          run=true
+          reason=unrecognized-event
           case "$EVENT_NAME" in
             workflow_dispatch)
-              run=true
               reason=workflow_dispatch
               ;;
             pull_request)
-              if git diff --name-only "$PR_BASE_SHA" "$PR_HEAD_SHA" | grep -Eq "$genealogy_pattern"; then
-                run=true
-                reason=genealogy-impacting-change
+              if bash scripts/genealogy-release-scope.sh --pr "$PR_BASE_SHA" "$PR_HEAD_SHA"; then
+                run=false
+                reason=unrelated-change
+              else
+                status=$?
+                if [ "$status" -eq 1 ]; then
+                  reason=genealogy-impacting-change
+                else
+                  reason=pr-baseline-or-diff-unavailable
+                fi
               fi
               ;;
           esac
+
           {
             echo "run=$run"
             echo "reason=$reason"
@@ -158,6 +196,28 @@ jobs:
         run: |
           test -f dist/pagefind/pagefind.js
           touch dist/.nojekyll
+          node --input-type=module -e "import { assertPublicPagesTree } from './scripts/release-candidate-lib.mjs'; console.log('Public hidden entries:', assertPublicPagesTree('dist'))"
+
+      - name: Verify Pages packing on production-like candidate
+        shell: bash
+        run: |
+          set -euo pipefail
+          tmp="$(mktemp -d "$RUNNER_TEMP/pages-candidate.XXXXXX")"
+          trap 'rm -rf "$tmp"' EXIT
+          mkdir "$tmp/unpacked"
+          # Exact Linux archive arguments of pinned upload-pages-artifact,
+          # with include-hidden-files=true; no upload or publication in PR.
+          tar --dereference --hard-dereference --directory dist -cvf "$tmp/artifact.tar" --exclude=.git --exclude=.github . > /dev/null
+          tar --extract --file "$tmp/artifact.tar" --directory "$tmp/unpacked" --no-same-owner --no-same-permissions
+          diff -qr --no-dereference dist "$tmp/unpacked"
+          PAGES_UNPACKED="$tmp/unpacked" node --input-type=module -e '
+            import assert from "node:assert/strict";
+            import { canonicalTreeStats } from "./scripts/release-candidate-lib.mjs";
+            const expected = canonicalTreeStats("dist", { publicPages: true });
+            const actual = canonicalTreeStats(process.env.PAGES_UNPACKED, { publicPages: true });
+            assert.deepEqual(actual, expected);
+            console.log("Pages candidate roundtrip PASS:", JSON.stringify({ files: actual.files, bytes: actual.bytes, digest: actual.digest }));
+          '
 
       - name: Route-specific visual parity contract
         run: npm run visual:parity:production
@@ -259,3 +319,24 @@ jobs:
             reports/editorial-metadata-freeze.log
           if-no-files-found: error
           retention-days: 14
+
+  candidate-merge-gate:
+    name: Candidate Merge Gate
+    if: ${{ always() }}
+    needs: [candidate-scope, production-like-candidate]
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - name: Require proven candidate outcome
+        shell: bash
+        env:
+          SCOPE_RESULT: ${{ needs.candidate-scope.result }}
+          SCOPE_MODE: ${{ needs.candidate-scope.outputs.mode }}
+          BUILD_RESULT: ${{ needs.production-like-candidate.result }}
+        run: |
+          set -euo pipefail
+          case "$SCOPE_RESULT:$SCOPE_MODE:$BUILD_RESULT" in
+            success:full:success) echo 'Candidate Merge Gate: full candidate PASS' ;;
+            success:documentation:skipped) echo 'Candidate Merge Gate: proven documentation-only or empty diff' ;;
+            *) echo "::error::Candidate Merge Gate rejected scope=$SCOPE_RESULT mode=$SCOPE_MODE build=$BUILD_RESULT"; exit 1 ;;
+          esac

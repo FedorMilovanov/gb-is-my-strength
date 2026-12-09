@@ -4,6 +4,22 @@ on:
   pull_request:
     paths:
       - "data/release-toolchain.json"
+      - "src/pages/baptisty-rossii/index.astro"
+      - "scripts/gill-v16-mobile-play-smoke.js"
+      - "scripts/tts-ort-worker-path-contract.js"
+      - "scripts/tts-reader-real-model-browser-test.js"
+      - "js/site.js"
+      - "js/site-utils.js"
+      - "src/components/nagornaya/**"
+      - "src/pages/nagornaya/**"
+      - "nagornaya/**"
+      - "src/components/ui/floating-cluster/PlayEmber.astro"
+      - "src/runtime/reader-tts.css"
+      - "src/runtime/reader-tts-click-guard.js"
+      - "src/runtime/reader-tts-lifecycle.js"
+      - ".github/workflows/deploy-candidate-contract.yml"
+      - "scripts/genealogy-release-scope.sh"
+      - "scripts/build-indexnow-urls.js"
       - "js/vosk-tts-engine.js"
       - "js/vosk-tts-worker.js"
       - "js/vosk-tts-core.js"
@@ -50,6 +66,22 @@ on:
     branches: [main]
     paths:
       - "data/release-toolchain.json"
+      - "src/pages/baptisty-rossii/index.astro"
+      - "scripts/gill-v16-mobile-play-smoke.js"
+      - "scripts/tts-ort-worker-path-contract.js"
+      - "scripts/tts-reader-real-model-browser-test.js"
+      - "js/site.js"
+      - "js/site-utils.js"
+      - "src/components/nagornaya/**"
+      - "src/pages/nagornaya/**"
+      - "nagornaya/**"
+      - "src/components/ui/floating-cluster/PlayEmber.astro"
+      - "src/runtime/reader-tts.css"
+      - "src/runtime/reader-tts-click-guard.js"
+      - "src/runtime/reader-tts-lifecycle.js"
+      - ".github/workflows/deploy-candidate-contract.yml"
+      - "scripts/genealogy-release-scope.sh"
+      - "scripts/build-indexnow-urls.js"
       - "js/vosk-tts-engine.js"
       - "js/vosk-tts-worker.js"
       - "js/vosk-tts-core.js"
@@ -214,7 +246,6 @@ jobs:
             reports/release-pipeline-source.log
             reports/deployment-witness-ledger-unit.log
             reports/deployment-witness-ledger-source.log
-            reports/tts-recovery-ownership.log
           if-no-files-found: warn
           retention-days: 14
 
@@ -234,37 +265,117 @@ jobs:
           cache: npm
 
       - name: Install dependencies
+        id: install
         run: |
           npm ci
           npx playwright install --with-deps chromium webkit
 
-      - name: Run deterministic reader and lock fixtures
+      - name: Check syntax and architecture
+        if: ${{ !cancelled() && steps.install.outcome == 'success' }}
+        run: |
+          set -o pipefail
+          mkdir -p reports
+          node --check src/runtime/reader-tts-defaults.js
+          node --check src/runtime/reader-tts-click-guard.js
+          node --check src/runtime/reader-tts.js
+          node --check src/runtime/reader-tts-media-session.js
+          node --check js/floating-cluster-controller.js
+          node --check js/vosk-tts-engine.js
+          node --check js/vosk-tts-worker.js
+          node --check scripts/gill-v16-mobile-play-smoke.js
+          node --check scripts/tts-stress-dictionary-contract.js
+          node --check scripts/tts-ort-worker-path-contract.js
+          node --check scripts/tts-reader-runtime-browser-test.js
+          node --check scripts/tts-reader-multitab-lock-browser-test.js
+          node --check scripts/tts-reader-real-model-browser-test.js
+          node --check scripts/tts-route-crawl-browser-test.js
+          if grep -R "reader-vosk-download-worker\|readerVoskFetch\|installOneShotUnzip" src js; then
+            echo "Obsolete Vosk interception layer is still referenced by product runtime" >&2
+            exit 1
+          fi
+          if grep -q "InferenceSession\|unzipSync\|model-quant.zip" js/vosk-tts-engine.js; then
+            echo "Heavyweight Vosk ownership leaked into the document client" >&2
+            exit 1
+          fi
+          grep -q "InferenceSession" js/vosk-tts-worker.js
+          grep -q "unzipSync" js/vosk-tts-worker.js
+          node scripts/tts-ort-worker-path-contract.js 2>&1 | tee reports/tts-ort-worker-path.log
+
+
+      - name: Run deterministic reader runtime
+        if: ${{ !cancelled() && steps.install.outcome == 'success' }}
         run: |
           mkdir -p reports
           set -o pipefail
           node scripts/tts-reader-runtime-browser-test.js 2>&1 | tee reports/tts-reader-runtime.log
+
+      - name: Run multitab lock fixture
+        if: ${{ !cancelled() && steps.install.outcome == 'success' }}
+        run: |
+          mkdir -p reports
+          set -o pipefail
           node scripts/tts-reader-multitab-lock-browser-test.js 2>&1 | tee reports/tts-reader-multitab-lock.log
+
+      - name: Run recovery ownership fixture
+        if: ${{ !cancelled() && steps.install.outcome == 'success' }}
+        run: |
+          mkdir -p reports
+          set -o pipefail
           node scripts/tts-recovery-ownership-browser-test.js 2>&1 | tee reports/tts-recovery-ownership.log
 
       - name: Build production-like routes
+        id: build
+        if: ${{ !cancelled() && steps.install.outcome == 'success' }}
         run: |
           set -o pipefail
           npm run strangler:build:production-like 2>&1 | tee reports/tts-production-build.log
 
+      - name: Run canonical Gill mobile PlayEmber smoke
+        if: ${{ !cancelled() && steps.build.outcome == 'success' }}
+        run: |
+          set -o pipefail
+          npm run gill:mobile-play:smoke 2>&1 | tee reports/gill-mobile-play-smoke.log
+
+
       - name: Crawl every production-like TTS route
+        if: ${{ !cancelled() && steps.build.outcome == 'success' }}
         run: |
           set -o pipefail
           node scripts/tts-route-crawl-browser-test.js 2>&1 | tee reports/tts-route-crawl.log
           node - <<'NODE'
           const assert = require('node:assert/strict');
+          function validateRouteReport(report, expectedRoutes) {
+            assert.ok(Array.isArray(report.routes) && report.routes.length > 0, 'TTS route inventory is empty or invalid');
+            assert.ok(report.routes.every(route => typeof route === 'string' && route.startsWith('/') && route.endsWith('/')), 'invalid TTS route inventory entry');
+            const expected = new Set(report.routes);
+            assert.equal(expected.size, report.routes.length, 'duplicate TTS inventory route');
+            assert.ok(Array.isArray(expectedRoutes) && expectedRoutes.length > 0, 'dist TTS inventory is empty or invalid');
+            assert.deepEqual([...expected].sort(), [...expectedRoutes].sort(), 'report routes differ from dist inventory');
+            for (const [key, viewport] of [['desktop', 'desktop-1440'], ['mobile', 'mobile-390']]) {
+              const rows = report[key];
+              assert.ok(Array.isArray(rows), `${viewport}: missing result array`);
+              assert.equal(rows.length, expected.size, `${viewport}: incomplete route matrix`);
+              const seen = new Set();
+              for (const row of rows) {
+                assert.ok(row && expected.has(row.route), `${viewport}: unexpected route`);
+                assert.equal(row.viewport, viewport, `${row.route}: wrong viewport`);
+                assert.ok(!seen.has(row.route), `${viewport}: duplicate route ${row.route}`);
+                seen.add(row.route);
+              }
+            }
+            const checks = report.desktop.concat(report.mobile);
+            const failures = checks.filter((item) => item.status !== 'pass');
+            assert.equal(failures.length, 0, JSON.stringify(failures, null, 2));
+            return checks.length;
+          }
           const report = require('./reports/tts-route-crawl.json');
-          const checks = report.desktop.concat(report.mobile);
-          const failures = checks.filter((item) => item.status !== 'pass');
-          assert.equal(failures.length, 0, JSON.stringify(failures, null, 2));
-          console.log(`All ${checks.length} production-like TTS route checks passed.`);
+          const { discoverCandidateRoutes } = require('./scripts/tts-route-crawl-browser-test.js');
+          const count = validateRouteReport(report, discoverCandidateRoutes());
+          console.log(`All ${count} production-like TTS route checks passed.`);
           NODE
 
       - name: Run mobile notice viewport geometry
+        if: ${{ !cancelled() && steps.build.outcome == 'success' }}
         run: |
           set -o pipefail
           node scripts/tts-mobile-notice-geometry-browser-test.js 2>&1 | tee reports/tts-mobile-notice-geometry.log
@@ -277,8 +388,13 @@ jobs:
           path: |
             reports/tts-reader-runtime.log
             reports/tts-reader-multitab-lock.log
+            reports/tts-reader-multitab-lock.json
+            reports/tts-recovery-ownership.log
             reports/tts-reader-mobile-notice-click.png
             reports/tts-production-build.log
+            reports/tts-ort-worker-path.log
+            reports/gill-mobile-play-smoke.log
+            reports/gill-v16-mobile-play-smoke-2026-06-28/**
             reports/tts-route-crawl.log
             reports/tts-route-crawl.json
             reports/tts-crawl-*.png

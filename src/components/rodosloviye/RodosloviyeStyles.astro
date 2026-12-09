@@ -9,3 +9,12 @@ const stylesheets = [
 ];
 ---
 {stylesheets.map((href) => <link rel="stylesheet" href={href} />)}
+<style is:global>
+  .breadcrumb__link {
+    display: inline-flex;
+    align-items: center;
+    min-height: 28px;
+    padding-block: 4px;
+    margin-block: -4px;
+  }
+</style>

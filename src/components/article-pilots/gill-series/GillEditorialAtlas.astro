@@ -11,13 +11,13 @@ const paths: Record<GillSeriesPageId, string> = {
   spravochnik: 'M6 4h20v24H6zM10 4v24M14 10h8m-8 5h8m-8 5h8M3 8h6M3 16h6M3 24h6',
 };
 ---
-<section class="gill-atlas" aria-label="Карта серии Джона Гилла" data-glossary-skip data-pagefind-ignore>
+<section class="gill-atlas" aria-label="Карта серии Джона Гилла" data-glossary-skip data-pagefind-ignore data-print-policy="include">
   <header class="atlas-head">
     <span class="atlas-kicker">Джон Гилл · путеводитель</span>
     <p class="atlas-title">Карта серии</p>
     <p class="atlas-intro">Четыре основные части, историческое введение и справочник.</p>
   </header>
-  <nav aria-label="Порядок чтения серии Джона Гилла">
+  <nav aria-label="Порядок чтения серии Джона Гилла" data-print-policy="include">
     <ol class="atlas-list" role="list">
       {GILL_SERIES_ITEMS.map(item => (
         <li class:list={['atlas-row', { 'atlas-endpoint': item.mark.kind === 'label', 'atlas-current': item.id === current }]}>
@@ -38,7 +38,7 @@ const paths: Record<GillSeriesPageId, string> = {
       ))}
     </ol>
   </nav>
-  <footer class="atlas-foot">
+  <footer class="atlas-foot" data-print-policy="include">
     <svg class="atlas-rule" viewBox="0 0 320 16" preserveAspectRatio="none" aria-hidden="true" focusable="false"><path d="M0 8H150m20 0H320M154 8l6-5 6 5-6 5z" vector-effect="non-scaling-stroke"/></svg>
     <p>Порядок чтения, а не хронология событий.</p>
   </footer>
