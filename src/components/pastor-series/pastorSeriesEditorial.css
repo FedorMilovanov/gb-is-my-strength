@@ -37,3 +37,14 @@
     .pastor-series-landing #main-content .h-section[aria-labelledby="seriesLabel"] .h-article-abstract { font-size: .8125rem; line-height: 1.6; }
   }
 }
+
+/* Keep the title beside its image, but give reading metadata and summaries the full mobile measure. */
+@media screen and (max-width:759px) {
+.pastor-series-landing #main-content .h-section[aria-labelledby="seriesLabel"] .h-article-card {display:grid;grid-template-columns:96px minmax(0,1fr);grid-template-areas:'thumb kicker' 'thumb title' 'meta meta' 'abstract abstract';gap:6px 12px;align-items:start;}
+.pastor-series-landing #main-content .h-section[aria-labelledby="seriesLabel"] .h-article-thumb {grid-area:thumb;align-self:start;}
+.pastor-series-landing #main-content .h-section[aria-labelledby="seriesLabel"] .h-article-body {display:contents;}
+.pastor-series-landing #main-content .h-section[aria-labelledby="seriesLabel"] .h-article-kicker {grid-area:kicker;margin:0;}
+.pastor-series-landing #main-content .h-section[aria-labelledby="seriesLabel"] .h-article-title {grid-area:title;margin:0;}
+.pastor-series-landing #main-content .h-section[aria-labelledby="seriesLabel"] .h-article-meta {grid-area:meta;margin:5px 0 0;}
+.pastor-series-landing #main-content .h-section[aria-labelledby="seriesLabel"] .h-article-abstract {grid-area:abstract;margin:3px 0 0;}
+}
