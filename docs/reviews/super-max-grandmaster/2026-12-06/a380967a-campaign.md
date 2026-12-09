@@ -1600,6 +1600,22 @@ stages: count 8=8, stage ids одинаковы: True
 
 ---
 
+### F76. Седьмой откат восстановлен; main сдвинулся #2515 (генеалогия только); Atlas-блобы идентичны `9b3485757`; композиция зелёная кроме G6; наш HEAD — 7th FF-пушенный tip
+
+**Откат №7 (2026-12-09, ~15:30Z):** пересозданное рабочее дерево снова на базовом снимке `3f8f9d9` (overlay 43 файла / 616K; 13 modified Atlas-файла + 11 untracked). Remote-tip `2f5bcbce` цел. **Протокол F73 снова сработал:** backup — `/tmp/overlay-backup-1796829360`; `git reset --hard 2f5bcbce`; `git fetch --deepen=300 origin main` (восстановлен merge-base); **байт-верификация overlay vs restored tip → ok=41, mismatch=0, not-in-tip=2** (ровно иностранные `ARGUS-7.md`, `a380967a.md`).
+
+**Движение main в этом окне:** `9b3485757 → b4725e37` (**#2515 `[A02/A05] fix(genealogy): restore biblical MT patriarch chronology (Abram 2008 AM)` MERGED в 2026-12-09, владельцем**). Diff = **только genealogy**: `data/genealogy/genealogy.json`, `v2/{persons,meta,build/layout-l0}.json`, `v2/publishable/{persons,meta}.json`, `scripts/genealogy-publishable-runtime-contract.mjs` (+61); **Atlas-факторы отсутствуют** — `data/atlas/places` (tree `bf14567a…`), `data/atlas/routes` (`1d80cb97…`), `labels-levant.json` (`bc14e454…`, sha256 `2dda63b6eb…`), `review-decisions.json` (`0e424286…`) — **байт-идентичны** `9b3485757`. Отпечаток `bd8e8d6a…` ожидаемой регенерации остаётся валидным по построению (входы генератора не менялись).
+
+**Композиция ours×`b4725e37` + F62 gate** (Node 22.22.3): `merge-tree` → единственный конфликт `scripts/atlas-gate.js`; после наложения main-версии + F62 patch: gate-avraam → **1 красный = pre-existing G6**, `atlas-data-check` green, placement **127/0**, promote-places-contract **26/26**, labels-freshness-contract **PASS**.
+
+**Новый чужой PR #2516** `[A02] fix(reader-projection): enforce bidirectional speakable selector authority (SYS-READER-PROJECTION-SPEAKABLE-AUTHORITY-OVERWRITE)` (BLOCKED; lane branch `arena/42638379-…`): правка рантайма `src/runtime/reader-projection.js` (удаление early-return на defaults; strict global matching vs `speakerNodeAllowed`; отказ от dead-selector fallback) + расширенный `scripts/reader-projection-browser-contract.mjs` (herm-21 обновлён; `runSpeakableAuthorityCase` добавлен: Hermenevtika zero-match default pruning, Antisovetov/Hermenevtika outside-root `<aside>` negative fixtures). **Lane — reader-projection, не Atlas.** Комментариев в PR нет. ours×#2516: не проверялось глубоко (не пересекает нашу полосу); при интеграции ours **никаких шагов не требуется**.
+
+**Чужие PR:** #2516 BLOCKED (новый); #2514 BLOCKED (`6456f01e`) без изменений; #2448/#2454 BEHIND; #2496 BLOCKED; **0 check-runs.** Внешних публикаций нет. Доставлено: F76 (запись восстановления отката №7 + сверка Atlas-идентичности main `b4725e37` + повторный battery).
+
+**За владельцем (без изменений):** применение интеграционного чеклиста F75 (merge → F62 → регенерация labels `bd8e8d6a…` → регейт, ровно 1 G6 → §15 статика); KA-волна; golden set «ДА»; A09 follow-up (Gill III/IV); решения #2514/#2445; D2/D4/E1 ответы.
+
+---
+
 ### 7а. Пробел в охвате, который я обнаружил по ходу
 
 `atlas-gate.js`, `atlas-label-audit.js`, `atlas-data-check.js` и `atlas-inventory.js` **не вызываются ни из одного workflow**. Все четыре — ручные инструменты. Практическое следствие: у Atlas нет автоматического гейта качества данных в CI; `maps:validate` (в `validate:static-publication`) вызывает только `validate-map-routes.js` + `check-map-publication-status.js`, где проверяется публикация и структура маршрута, но не коллизии подписей, не геометрия маркеров и не инвентарь. Поэтому дефект D1 мог жить незамеченным: он никогда не запускался там, где кто-то смотрит на результат.
