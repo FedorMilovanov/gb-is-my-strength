@@ -30,6 +30,10 @@
   --genealogy-warning-bg: rgba(177,116,49,.10);
   --genealogy-warning-border: rgba(154,100,42,.28);
   --genealogy-minimap-mask: rgba(244,239,229,.72);
+  /* Heights of the two bottom rows of the app column. The person panel is
+     absolutely positioned against this element and must stop above them. */
+  --genealogy-nav-h: 57px;
+  --genealogy-status-h: 82px;
   position: relative;
   display: flex;
   flex-direction: column;
@@ -251,7 +255,16 @@ html.dark .genealogy-app {
   .genealogy-app *, .genealogy-app *::before, .genealogy-app *::after { animation: none; transition: none; scroll-behavior: auto; }
 }
 
-.genealogy-details { position: absolute; top: 0; right: 0; bottom: 0; width: min(380px, 100%); }
+/* The desktop sidebar shares the app column with the status bar and the map
+   navigation. Pinned to top:0/bottom:0 it covered the status bar — including the
+   "Фокус: N из M · Сбросить" control at the right edge — and hit-tests at that
+   control landed inside the panel instead. Stop the sidebar above the two bottom
+   rows so the desktop escape hatches stay reachable. */
+.genealogy-details {
+  position: absolute; top: 0; right: 0;
+  bottom: calc(var(--genealogy-nav-h, 57px) + var(--genealogy-status-h, 82px));
+  width: min(380px, 100%);
+}
 .genealogy-family { margin-top: 16px; }
 .genealogy-family__title,
 .genealogy-person-relations__title {
@@ -328,7 +341,20 @@ html.dark .genealogy-app {
   max-width: 42%;
   text-align: right;
 }
-@media (max-width: 639px) { .genealogy-details { top: auto; left: 0; width: 100%; max-height: 78%; border-radius: 16px 16px 0 0; } }
+/* Mobile bottomsheet. The sheet is a child of .genealogy-app and used to be pinned
+   to its bottom, but the map navigation and the status bar are the last two rows of
+   that column: the sheet covered the "Обзор древа" control and left the reader with
+   no visible way back to the overview. Stop the sheet above both bars: 57px of
+   navigation (44px control + 6px padding + 1px border, see .genealogy-navigation)
+   plus the status bar's own min-height. */
+@media (max-width: 639px) {
+  .genealogy-details {
+    top: auto; left: 0; width: 100%;
+    border-radius: 16px 16px 0 0;
+    bottom: calc(var(--genealogy-nav-h) + var(--genealogy-status-h));
+    max-height: calc(100% - var(--genealogy-nav-h) - var(--genealogy-status-h));
+  }
+}
 @media (prefers-reduced-motion: reduce) { .genealogy-app { --genealogy-messiah-animation: none; --genealogy-panel-animation: none; --genealogy-person-transition: none; } }
 
 .genealogy-heading { grid-column: 1; display: flex; align-items: center; min-height: 36px; margin-bottom: 8px; }

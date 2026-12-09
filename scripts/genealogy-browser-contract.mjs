@@ -1080,6 +1080,77 @@ async function assertAtlasNavigation(page, viewport, screenshotPrefix) {
 
 }
 
+async function dismissPersonDrawer(page) {
+  // Phases run on one page in sequence and several leave a person drawer open.
+  // The mobile bottomsheet overlaps the toolbar, so the next phase must start from
+  // a clean surface — closing it the way a reader does, not by forcing state.
+  if (!await page.locator('[data-genealogy-details]').count()) return;
+  await page.getByRole('button', { name: 'Закрыть панель', exact: true }).first().click();
+  await page.waitForFunction(() => !document.querySelector('[data-genealogy-details]'));
+}
+
+async function assertExplicitResetContract(page, browserName, viewport) {
+  // The first vertical ends with "back / reset / deep links". Focus reset and the
+  // overview button are the two explicit escape hatches a reader has after drilling
+  // into a person, and neither was covered by a browser assertion.
+  const label = `${browserName} ${viewport.width}x${viewport.height}`;
+  const app = page.locator('[data-genealogy-app]');
+  await app.scrollIntoViewIfNeeded();
+  // Earlier phases may leave a person drawer open; it overlays the graph.
+  const closeDrawer = page.getByRole('button', { name: 'Закрыть панель', exact: true });
+  if (await page.locator('[data-genealogy-details]').count()) await closeDrawer.first().click();
+  await page.waitForFunction(() => !document.querySelector('[data-genealogy-details]'));
+
+  // Reach a branch-level person the way a reader does: search brings the branch
+  // into view and raises the detail level, after which cards are clickable.
+  const personSearch = page.getByRole('combobox', { name: 'Поиск по имени' });
+  await personSearch.fill('Исаак');
+  await page.waitForFunction(() =>
+    document.querySelector('[data-genealogy-app]')?.getAttribute('data-genealogy-search-person') === 'isaac');
+  await waitForViewportStable(page);
+  await page.locator('.react-flow__node[data-id="isaac"]').click();
+  await page.getByRole('complementary', { name: 'Детали: Исаак' }).waitFor({ state: 'visible' });
+  const resetFocus = page.locator('[data-genealogy-focus-count]');
+  await resetFocus.waitFor({ state: 'visible' });
+  const focusLabel = (await resetFocus.textContent()).trim();
+  assert.match(focusLabel, /^Фокус: \d+ из \d+ · Сбросить$/, `${label}: focus reset control lost its count or label: "${focusLabel}"`);
+  const focusBox = await resetFocus.boundingBox();
+  assert.ok(focusBox && focusBox.height >= MIN_TOUCH_TARGET * 0.9, `${label}: focus reset control is too small`);
+  await resetFocus.click();
+  assert.equal(await page.locator('[data-genealogy-focus-count]').count(), 0,
+    `${label}: focus reset left the focus counter behind`);
+  assert.equal(await page.locator('[data-genealogy-details]').count(), 0,
+    `${label}: focus reset left person details open`);
+  assert.equal(await app.getAttribute('data-genealogy-active-person'), null,
+    `${label}: focus reset left a stale active person`);
+
+  // Now return to the overview through the explicit control. Focusing a person
+  // raises the detail level above 0, which is the pre-condition the control removes.
+  await personSearch.fill('Исаак');
+  await page.waitForFunction(() =>
+    document.querySelector('[data-genealogy-app]')?.getAttribute('data-genealogy-search-person') === 'isaac');
+  await waitForViewportStable(page);
+  await page.locator('.react-flow__node[data-id="isaac"]').click();
+  await page.getByRole('complementary', { name: 'Детали: Исаак' }).waitFor({ state: 'visible' });
+  await page.waitForFunction(() =>
+    document.querySelector('[data-genealogy-app]')?.getAttribute('data-genealogy-level') !== '0');
+  const overview = page.locator('[data-genealogy-overview]');
+  await overview.waitFor({ state: 'visible' });
+  const overviewBox = await overview.boundingBox();
+  assert.ok(overviewBox && overviewBox.width >= MIN_TOUCH_TARGET * 0.9 && overviewBox.height >= MIN_TOUCH_TARGET * 0.9,
+    `${label}: overview control is smaller than the touch target`);
+  if (viewport.width <= 430) await overview.tap();
+  else await overview.click();
+  await page.waitForFunction(() =>
+    document.querySelector('[data-genealogy-app]')?.getAttribute('data-genealogy-level') === '0');
+  await waitForViewportStable(page);
+  const restored = await measurePersonViewport(page);
+  assert.deepEqual([...restored.visibleIds].sort(), ['adam', 'noah', 'abram', 'david', 'jesus'].sort(),
+    `${label}: overview control did not restore the full anchor overview`);
+  assert.equal(await page.locator('[data-genealogy-details]').count(), 0,
+    `${label}: overview reset left a person panel open`);
+}
+
 async function assertJacobFamilyDisclosureInBrowser(page, browserName, viewport, baseUrl) {
   // W37 acceptance in a real browser: the disclosure must be built from publishable
   // father relations (not draft cluster counts), navigation out of it must reset an
@@ -1088,6 +1159,8 @@ async function assertJacobFamilyDisclosureInBrowser(page, browserName, viewport,
   await page.goto(`${baseUrl}/rodosloviye/`, { waitUntil: 'networkidle' });
   await page.locator('[data-genealogy-app]').waitFor({ state: 'attached' });
   const app = page.locator('[data-genealogy-app]');
+  // Previous phases may leave a person drawer open; it overlays the toolbar.
+  await dismissPersonDrawer(page);
   const opener = page.getByRole('button', { name: /Сыны Иакова/ });
   const panel = page.locator('#genealogy-jacob-sons');
   const openerLabel = (await opener.textContent()).trim();
@@ -1119,6 +1192,7 @@ async function assertJacobFamilyDisclosureInBrowser(page, browserName, viewport,
   await page.waitForFunction(() => !document.getElementById('genealogy-jacob-sons'));
 
   // Escape must close the disclosure even though focus stays on the toolbar opener.
+  await dismissPersonDrawer(page);
   await ensureOpen();
   await page.keyboard.press('Escape');
   await page.waitForFunction(() => !document.getElementById('genealogy-jacob-sons'));
@@ -1128,6 +1202,7 @@ async function assertJacobFamilyDisclosureInBrowser(page, browserName, viewport,
   // Navigating to a non-messianic son from the disclosure must reset the filter and say so.
   await page.locator('.genealogy-filter-tools button', { hasText: 'Мессианская' }).first().click();
   await page.waitForTimeout(250);
+  await dismissPersonDrawer(page);
   await ensureOpen();
   await panel.locator('[data-genealogy-cluster-person="levi"]').click();
   await page.getByRole('complementary', { name: 'Детали: Левий' }).waitFor({ state: 'visible' });
@@ -1145,6 +1220,8 @@ async function assertJacobFamilyDisclosureInBrowser(page, browserName, viewport,
     .map(node => node.getAttribute('data-id')));
   assert.ok(visibleIds.includes('levi'), `${label}: Levi was not brought into view after the reset`);
 
+  // The Levi drawer covers the toolbar filters.
+  await dismissPersonDrawer(page);
   await page.locator('.genealogy-filter-tools button', { hasText: 'Прочие' }).first().click();
   await page.waitForTimeout(200);
   assert.equal(await page.locator('[role="status"]').filter({ hasText: 'снят' }).count(), 0,
@@ -1158,6 +1235,7 @@ async function assertImmersiveWorkspace(page, browserName, viewport, baseUrl) {
   await page.evaluate(() => window.scrollTo(0, 0));
   const app = page.locator('[data-genealogy-app]');
   await app.waitFor({ state: 'attached' });
+  await dismissPersonDrawer(page);
   const search = page.getByRole('combobox', { name: 'Поиск по имени' });
   await search.fill('Исаак');
   await page.waitForFunction(() => document.querySelector('[data-genealogy-app]')?.getAttribute('data-genealogy-search-person') === 'isaac');
@@ -1610,6 +1688,8 @@ async function runViewport(browserName, browser, baseUrl, viewport, { skipFocus 
       phase = 'legal-relations';
       await assertLegalRelationInteractions(page);
     }
+    phase = 'explicit-reset';
+    await assertExplicitResetContract(page, browserName, viewport);
     phase = 'jacob-family-disclosure';
     await assertJacobFamilyDisclosureInBrowser(page, browserName, viewport, baseUrl);
     phase = 'immersive-workspace';
