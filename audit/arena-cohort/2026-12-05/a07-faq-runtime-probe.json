@@ -1,0 +1,568 @@
+{
+  "generatedAt": "2026-12-09T16:20:55.832Z",
+  "runner": "jsdom (no layout, no CSS cascade, no scroll) — a state witness, not a screenshot",
+  "module": "src/runtime/article-faq-accordion.js",
+  "rows": 20,
+  "revealedAfterHydration": 20,
+  "notRevealed": 0,
+  "perRoute": {
+    "/articles/20-antisovetov-pastoru/": {
+      "rows": 6,
+      "revealed": 6
+    },
+    "/articles/hermenevticheskaya-otsenka-hristotsentrichnoy-germenevtiki/": {
+      "rows": 3,
+      "revealed": 3
+    },
+    "/articles/kod-da-vinchi/": {
+      "rows": 8,
+      "revealed": 8
+    },
+    "/articles/krajne-li-isporcheno-serdce/": {
+      "rows": 3,
+      "revealed": 3
+    }
+  },
+  "results": [
+    {
+      "route": "/articles/20-antisovetov-pastoru/",
+      "anchor": "articles-20-antisovetov-pastoru-faq-a1",
+      "occurrences": 4,
+      "before": {
+        "targetFound": true,
+        "itemFound": true,
+        "isOpen": false,
+        "ariaExpanded": "true",
+        "buttonDisabled": true,
+        "inert": false,
+        "maxHeight": "",
+        "readyFlag": null
+      },
+      "after": {
+        "targetFound": true,
+        "itemFound": true,
+        "isOpen": true,
+        "ariaExpanded": "true",
+        "buttonDisabled": false,
+        "inert": false,
+        "maxHeight": "none",
+        "readyFlag": "1"
+      },
+      "error": null,
+      "revealed": true
+    },
+    {
+      "route": "/articles/20-antisovetov-pastoru/",
+      "anchor": "articles-20-antisovetov-pastoru-faq-a2",
+      "occurrences": 1,
+      "before": {
+        "targetFound": true,
+        "itemFound": true,
+        "isOpen": false,
+        "ariaExpanded": "true",
+        "buttonDisabled": true,
+        "inert": false,
+        "maxHeight": "",
+        "readyFlag": null
+      },
+      "after": {
+        "targetFound": true,
+        "itemFound": true,
+        "isOpen": true,
+        "ariaExpanded": "true",
+        "buttonDisabled": false,
+        "inert": false,
+        "maxHeight": "none",
+        "readyFlag": "1"
+      },
+      "error": null,
+      "revealed": true
+    },
+    {
+      "route": "/articles/20-antisovetov-pastoru/",
+      "anchor": "articles-20-antisovetov-pastoru-faq-a3",
+      "occurrences": 1,
+      "before": {
+        "targetFound": true,
+        "itemFound": true,
+        "isOpen": false,
+        "ariaExpanded": "true",
+        "buttonDisabled": true,
+        "inert": false,
+        "maxHeight": "",
+        "readyFlag": null
+      },
+      "after": {
+        "targetFound": true,
+        "itemFound": true,
+        "isOpen": true,
+        "ariaExpanded": "true",
+        "buttonDisabled": false,
+        "inert": false,
+        "maxHeight": "none",
+        "readyFlag": "1"
+      },
+      "error": null,
+      "revealed": true
+    },
+    {
+      "route": "/articles/20-antisovetov-pastoru/",
+      "anchor": "articles-20-antisovetov-pastoru-faq-a4",
+      "occurrences": 2,
+      "before": {
+        "targetFound": true,
+        "itemFound": true,
+        "isOpen": false,
+        "ariaExpanded": "true",
+        "buttonDisabled": true,
+        "inert": false,
+        "maxHeight": "",
+        "readyFlag": null
+      },
+      "after": {
+        "targetFound": true,
+        "itemFound": true,
+        "isOpen": true,
+        "ariaExpanded": "true",
+        "buttonDisabled": false,
+        "inert": false,
+        "maxHeight": "none",
+        "readyFlag": "1"
+      },
+      "error": null,
+      "revealed": true
+    },
+    {
+      "route": "/articles/20-antisovetov-pastoru/",
+      "anchor": "articles-20-antisovetov-pastoru-faq-a5",
+      "occurrences": 1,
+      "before": {
+        "targetFound": true,
+        "itemFound": true,
+        "isOpen": false,
+        "ariaExpanded": "true",
+        "buttonDisabled": true,
+        "inert": false,
+        "maxHeight": "",
+        "readyFlag": null
+      },
+      "after": {
+        "targetFound": true,
+        "itemFound": true,
+        "isOpen": true,
+        "ariaExpanded": "true",
+        "buttonDisabled": false,
+        "inert": false,
+        "maxHeight": "none",
+        "readyFlag": "1"
+      },
+      "error": null,
+      "revealed": true
+    },
+    {
+      "route": "/articles/20-antisovetov-pastoru/",
+      "anchor": "articles-20-antisovetov-pastoru-faq-a6",
+      "occurrences": 2,
+      "before": {
+        "targetFound": true,
+        "itemFound": true,
+        "isOpen": false,
+        "ariaExpanded": "true",
+        "buttonDisabled": true,
+        "inert": false,
+        "maxHeight": "",
+        "readyFlag": null
+      },
+      "after": {
+        "targetFound": true,
+        "itemFound": true,
+        "isOpen": true,
+        "ariaExpanded": "true",
+        "buttonDisabled": false,
+        "inert": false,
+        "maxHeight": "none",
+        "readyFlag": "1"
+      },
+      "error": null,
+      "revealed": true
+    },
+    {
+      "route": "/articles/hermenevticheskaya-otsenka-hristotsentrichnoy-germenevtiki/",
+      "anchor": "articles-hermenevticheskaya-otsenka-hristotsentrichnoy-germenevtiki-faq-a1",
+      "occurrences": 1,
+      "before": {
+        "targetFound": true,
+        "itemFound": true,
+        "isOpen": false,
+        "ariaExpanded": "true",
+        "buttonDisabled": true,
+        "inert": false,
+        "maxHeight": "",
+        "readyFlag": null
+      },
+      "after": {
+        "targetFound": true,
+        "itemFound": true,
+        "isOpen": true,
+        "ariaExpanded": "true",
+        "buttonDisabled": false,
+        "inert": false,
+        "maxHeight": "none",
+        "readyFlag": "1"
+      },
+      "error": null,
+      "revealed": true
+    },
+    {
+      "route": "/articles/hermenevticheskaya-otsenka-hristotsentrichnoy-germenevtiki/",
+      "anchor": "articles-hermenevticheskaya-otsenka-hristotsentrichnoy-germenevtiki-faq-a2",
+      "occurrences": 1,
+      "before": {
+        "targetFound": true,
+        "itemFound": true,
+        "isOpen": false,
+        "ariaExpanded": "true",
+        "buttonDisabled": true,
+        "inert": false,
+        "maxHeight": "",
+        "readyFlag": null
+      },
+      "after": {
+        "targetFound": true,
+        "itemFound": true,
+        "isOpen": true,
+        "ariaExpanded": "true",
+        "buttonDisabled": false,
+        "inert": false,
+        "maxHeight": "none",
+        "readyFlag": "1"
+      },
+      "error": null,
+      "revealed": true
+    },
+    {
+      "route": "/articles/hermenevticheskaya-otsenka-hristotsentrichnoy-germenevtiki/",
+      "anchor": "articles-hermenevticheskaya-otsenka-hristotsentrichnoy-germenevtiki-faq-a3",
+      "occurrences": 1,
+      "before": {
+        "targetFound": true,
+        "itemFound": true,
+        "isOpen": false,
+        "ariaExpanded": "true",
+        "buttonDisabled": true,
+        "inert": false,
+        "maxHeight": "",
+        "readyFlag": null
+      },
+      "after": {
+        "targetFound": true,
+        "itemFound": true,
+        "isOpen": true,
+        "ariaExpanded": "true",
+        "buttonDisabled": false,
+        "inert": false,
+        "maxHeight": "none",
+        "readyFlag": "1"
+      },
+      "error": null,
+      "revealed": true
+    },
+    {
+      "route": "/articles/kod-da-vinchi/",
+      "anchor": "articles-kod-da-vinchi-faq-a1",
+      "occurrences": 1,
+      "before": {
+        "targetFound": true,
+        "itemFound": true,
+        "isOpen": false,
+        "ariaExpanded": "true",
+        "buttonDisabled": true,
+        "inert": false,
+        "maxHeight": "",
+        "readyFlag": null
+      },
+      "after": {
+        "targetFound": true,
+        "itemFound": true,
+        "isOpen": true,
+        "ariaExpanded": "true",
+        "buttonDisabled": false,
+        "inert": false,
+        "maxHeight": "none",
+        "readyFlag": "1"
+      },
+      "error": null,
+      "revealed": true
+    },
+    {
+      "route": "/articles/kod-da-vinchi/",
+      "anchor": "articles-kod-da-vinchi-faq-a2",
+      "occurrences": 1,
+      "before": {
+        "targetFound": true,
+        "itemFound": true,
+        "isOpen": false,
+        "ariaExpanded": "true",
+        "buttonDisabled": true,
+        "inert": false,
+        "maxHeight": "",
+        "readyFlag": null
+      },
+      "after": {
+        "targetFound": true,
+        "itemFound": true,
+        "isOpen": true,
+        "ariaExpanded": "true",
+        "buttonDisabled": false,
+        "inert": false,
+        "maxHeight": "none",
+        "readyFlag": "1"
+      },
+      "error": null,
+      "revealed": true
+    },
+    {
+      "route": "/articles/kod-da-vinchi/",
+      "anchor": "articles-kod-da-vinchi-faq-a3",
+      "occurrences": 2,
+      "before": {
+        "targetFound": true,
+        "itemFound": true,
+        "isOpen": false,
+        "ariaExpanded": "true",
+        "buttonDisabled": true,
+        "inert": false,
+        "maxHeight": "",
+        "readyFlag": null
+      },
+      "after": {
+        "targetFound": true,
+        "itemFound": true,
+        "isOpen": true,
+        "ariaExpanded": "true",
+        "buttonDisabled": false,
+        "inert": false,
+        "maxHeight": "none",
+        "readyFlag": "1"
+      },
+      "error": null,
+      "revealed": true
+    },
+    {
+      "route": "/articles/kod-da-vinchi/",
+      "anchor": "articles-kod-da-vinchi-faq-a4",
+      "occurrences": 1,
+      "before": {
+        "targetFound": true,
+        "itemFound": true,
+        "isOpen": false,
+        "ariaExpanded": "true",
+        "buttonDisabled": true,
+        "inert": false,
+        "maxHeight": "",
+        "readyFlag": null
+      },
+      "after": {
+        "targetFound": true,
+        "itemFound": true,
+        "isOpen": true,
+        "ariaExpanded": "true",
+        "buttonDisabled": false,
+        "inert": false,
+        "maxHeight": "none",
+        "readyFlag": "1"
+      },
+      "error": null,
+      "revealed": true
+    },
+    {
+      "route": "/articles/kod-da-vinchi/",
+      "anchor": "articles-kod-da-vinchi-faq-a5",
+      "occurrences": 1,
+      "before": {
+        "targetFound": true,
+        "itemFound": true,
+        "isOpen": false,
+        "ariaExpanded": "true",
+        "buttonDisabled": true,
+        "inert": false,
+        "maxHeight": "",
+        "readyFlag": null
+      },
+      "after": {
+        "targetFound": true,
+        "itemFound": true,
+        "isOpen": true,
+        "ariaExpanded": "true",
+        "buttonDisabled": false,
+        "inert": false,
+        "maxHeight": "none",
+        "readyFlag": "1"
+      },
+      "error": null,
+      "revealed": true
+    },
+    {
+      "route": "/articles/kod-da-vinchi/",
+      "anchor": "articles-kod-da-vinchi-faq-a6",
+      "occurrences": 1,
+      "before": {
+        "targetFound": true,
+        "itemFound": true,
+        "isOpen": false,
+        "ariaExpanded": "true",
+        "buttonDisabled": true,
+        "inert": false,
+        "maxHeight": "",
+        "readyFlag": null
+      },
+      "after": {
+        "targetFound": true,
+        "itemFound": true,
+        "isOpen": true,
+        "ariaExpanded": "true",
+        "buttonDisabled": false,
+        "inert": false,
+        "maxHeight": "none",
+        "readyFlag": "1"
+      },
+      "error": null,
+      "revealed": true
+    },
+    {
+      "route": "/articles/kod-da-vinchi/",
+      "anchor": "articles-kod-da-vinchi-faq-a7",
+      "occurrences": 1,
+      "before": {
+        "targetFound": true,
+        "itemFound": true,
+        "isOpen": false,
+        "ariaExpanded": "true",
+        "buttonDisabled": true,
+        "inert": false,
+        "maxHeight": "",
+        "readyFlag": null
+      },
+      "after": {
+        "targetFound": true,
+        "itemFound": true,
+        "isOpen": true,
+        "ariaExpanded": "true",
+        "buttonDisabled": false,
+        "inert": false,
+        "maxHeight": "none",
+        "readyFlag": "1"
+      },
+      "error": null,
+      "revealed": true
+    },
+    {
+      "route": "/articles/kod-da-vinchi/",
+      "anchor": "articles-kod-da-vinchi-faq-a8",
+      "occurrences": 1,
+      "before": {
+        "targetFound": true,
+        "itemFound": true,
+        "isOpen": false,
+        "ariaExpanded": "true",
+        "buttonDisabled": true,
+        "inert": false,
+        "maxHeight": "",
+        "readyFlag": null
+      },
+      "after": {
+        "targetFound": true,
+        "itemFound": true,
+        "isOpen": true,
+        "ariaExpanded": "true",
+        "buttonDisabled": false,
+        "inert": false,
+        "maxHeight": "none",
+        "readyFlag": "1"
+      },
+      "error": null,
+      "revealed": true
+    },
+    {
+      "route": "/articles/krajne-li-isporcheno-serdce/",
+      "anchor": "articles-krajne-li-isporcheno-serdce-faq-a1",
+      "occurrences": 2,
+      "before": {
+        "targetFound": true,
+        "itemFound": true,
+        "isOpen": false,
+        "ariaExpanded": "true",
+        "buttonDisabled": true,
+        "inert": false,
+        "maxHeight": "",
+        "readyFlag": null
+      },
+      "after": {
+        "targetFound": true,
+        "itemFound": true,
+        "isOpen": true,
+        "ariaExpanded": "true",
+        "buttonDisabled": false,
+        "inert": false,
+        "maxHeight": "none",
+        "readyFlag": "1"
+      },
+      "error": null,
+      "revealed": true
+    },
+    {
+      "route": "/articles/krajne-li-isporcheno-serdce/",
+      "anchor": "articles-krajne-li-isporcheno-serdce-faq-a2",
+      "occurrences": 1,
+      "before": {
+        "targetFound": true,
+        "itemFound": true,
+        "isOpen": false,
+        "ariaExpanded": "true",
+        "buttonDisabled": true,
+        "inert": false,
+        "maxHeight": "",
+        "readyFlag": null
+      },
+      "after": {
+        "targetFound": true,
+        "itemFound": true,
+        "isOpen": true,
+        "ariaExpanded": "true",
+        "buttonDisabled": false,
+        "inert": false,
+        "maxHeight": "none",
+        "readyFlag": "1"
+      },
+      "error": null,
+      "revealed": true
+    },
+    {
+      "route": "/articles/krajne-li-isporcheno-serdce/",
+      "anchor": "articles-krajne-li-isporcheno-serdce-faq-a3",
+      "occurrences": 1,
+      "before": {
+        "targetFound": true,
+        "itemFound": true,
+        "isOpen": false,
+        "ariaExpanded": "true",
+        "buttonDisabled": true,
+        "inert": false,
+        "maxHeight": "",
+        "readyFlag": null
+      },
+      "after": {
+        "targetFound": true,
+        "itemFound": true,
+        "isOpen": true,
+        "ariaExpanded": "true",
+        "buttonDisabled": false,
+        "inert": false,
+        "maxHeight": "none",
+        "readyFlag": "1"
+      },
+      "error": null,
+      "revealed": true
+    }
+  ]
+}
