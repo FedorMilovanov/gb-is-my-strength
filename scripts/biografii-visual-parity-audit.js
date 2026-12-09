@@ -27,7 +27,7 @@ mustExist('src/components/biografii/BiografiiPageChrome.astro', 'BiografiiPageCh
 mustExist('src/components/biografii/BiografiiPageFooter.astro', 'BiografiiPageFooter.astro component file');
 
 const sectionFiles = [
-  'BiografiiRecentSection.astro','BiografiiFocusSection.astro','BiografiiEraStubSection.astro',
+  'BiografiiRecentSection.astro','BiografiiFocusSection.astro','BiografiiEraSection.astro',
   'BiografiiAwakeningSection.astro','BiografiiEpigraphSection.astro','BiografiiArticleEndBlock.astro'
 ];
 for (const rel of sectionFiles) {
@@ -52,13 +52,19 @@ printCaptionRule.test(page)
   : bad('biography cover caption must remain in normal flow for print');
 
 // Protect the recovered native historical archive and its two complete shelves.
-const era = read('src/components/biografii/BiografiiEraStubSection.astro');
+const era = read('src/components/biografii/BiografiiEraSection.astro');
 const awakening = read('src/components/biografii/BiografiiAwakeningSection.astro');
 must(main, 'class="bio-archive-intro"', 'archive introduction is present');
 must(era, 'class="bio-era-entry"', 'historical era is a compact native entry');
 must(era, 'Материалы в подготовке', 'unpublished eras explicitly labelled');
+must(era, 'Материалы опубликованы', 'published eras explicitly labelled');
+must(era, "const published = Astro.slots.has('default')", 'publication status derives from actual content slot');
+must(era, '<slot />', 'published content uses the same era component');
+must(awakening, '<BiografiiEraSection badge="XVIII в." id="era-awakening"', 'published eighteenth century uses common era bookplate');
+mustNot(awakening, 'class="bio-era__head"', 'no second incompatible era header');
+must(era, '.bio-era-entry[data-era-state="pending"]{break-inside:avoid}', 'only pending entries are indivisible in print');
 mustNot(era, 'class="bio-stub"', 'no retired decorative placeholder');
-const eraIds = [...main.matchAll(/<BiografiiEraStubSection\b[^>]*\bid="([^"]+)"/g)].map(m => m[1]);
+const eraIds = [...main.matchAll(/<BiografiiEraSection\b[^>]*\bid="([^"]+)"/g)].map(m => m[1]);
 const expectedEraIds = ['era-ancient','era-medieval','era-reformation','era-modern','era-contemporary'];
 JSON.stringify(eraIds) === JSON.stringify(expectedEraIds) ? ok('five canonical unpublished era IDs in historical order') : bad('historical era inventory/order drift');
 for (const [label, shelf, count] of [['recent',recent,6],['awakening',awakening,4]]) {
