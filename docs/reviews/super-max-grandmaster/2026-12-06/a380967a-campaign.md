@@ -1553,6 +1553,27 @@ stages: count 8=8, stage ids одинаковы: True
 
 ---
 
+### F74. Шестой откат снапшота восстановлен; main не сдвинулся; ours×#2448 и ours×#2454 — полностью чистые; labels-отпечаток повторно воспроизведён на свежей композиции
+
+**Откат №6 (2026-12-09, ~13:40Z):** рабочее дерево опять пересоздано в базовом снимке `3f8f9d9` (overlay: 13 modified + 11 untracked Atlas-скрипты/docs; remote tip `b4e18266` цел). **Протокол отката теперь включает shallow-deepen:** backup overlay → `/tmp/overlay-backup-1796824845` (43 файла), `git reset --hard b4e18266`, `git fetch --deepen=300 origin main` (восстановлен merge-base, Atlas-история связана), **байт-верификация overlay vs restored tip → ok=41, mismatch=0, not-in-tip=2** (те же два иностранных). Remote-ветка не страдала ни разу.
+
+**main без изменений** (`9b34857`, #2513 Genealogy G09 последний merge 13:04Z). Мерджей за окно 13:30→14:10Z не было; issues: #2479 обновился 14:00Z без новых комментариев (без новых записей).
+
+**Чистые композиции с двумя Atlas-линиями (без единого конфликта):**
+- ours×#2448 (`71b2d960`, coordinate-authority, BEHIND 14:00) → merge-tree выдаёт **только дерево**, ноль конфликтных записей — раньше считалось CLEAN, подтверждается повторно;
+- ours×#2454 (`dd86e9c1`, nonpoint runtime / karta rendering, BEHIND 13:48) → merge-tree **только дерево**, ноль конфликтов — карта-рендеринг линия не пересекается с нашей (наш game-разбор отвесен к gate/data/labels).
+Оба PR содержат несовпадающие пути, не трогают нашу Atlas-полосу (contract/placement/labels). Интеграция по-прежнему owner-led.
+
+**#2496 (A08 PDF) стал BLOCKED 13:45Z** — добавлен `.github/workflows/print-paper-contract.yml` + raster-аудит/рисовые тесты к существующим scripts; workflow-файл — чужая полоса (мы её не трогаем, #2500-guard цель их не касается). Комментариев нет.
+
+**Композиция ours×main(`9b34857`) + F62 battery** (Node 22.23.4, заново на восстановленном окружении): `atlas-gate avraam` → **1 красный = pre-existing G6**; `atlas-data-check` green; placement **127/0**; promote-places-contract **26/26**; labels-freshness-contract **PASS**. **Labels-регенерация F72 повторилась побайтово**: sha256 **`bd8e8d6a82b311995f441abdd1a36e5a0122ecf46387268460b5f7b28b19de53`** (`G2: 0 коллизий`) — третий независимый прогон даёт тот же отпечаток на текущем main.
+
+**Чужие PR/issues:** #2514 BLOCKED без изменений (`6456f01e`); #2448/#2454 BEHIND; #2462 12:47Z BEHIND; #2445 12:24Z BEHIND; #2496 BLOCKED; **0 check-runs.** Ни одной внешней публикации в этой волне не отправлено.
+
+**За владельцем (без изменений по сути):** интеграционная регенерация labels (ожидаемый отпечаток устойчив — `bd8e8d6a…`); apply F62; G6 ACK; A09 follow-up; решения по #2514/#2445; KA-волна; golden set «ДА»; D2/D4/E1.
+
+---
+
 ### 7а. Пробел в охвате, который я обнаружил по ходу
 
 `atlas-gate.js`, `atlas-label-audit.js`, `atlas-data-check.js` и `atlas-inventory.js` **не вызываются ни из одного workflow**. Все четыре — ручные инструменты. Практическое следствие: у Atlas нет автоматического гейта качества данных в CI; `maps:validate` (в `validate:static-publication`) вызывает только `validate-map-routes.js` + `check-map-publication-status.js`, где проверяется публикация и структура маршрута, но не коллизии подписей, не геометрия маркеров и не инвентарь. Поэтому дефект D1 мог жить незамеченным: он никогда не запускался там, где кто-то смотрит на результат.
