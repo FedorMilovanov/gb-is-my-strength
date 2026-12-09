@@ -245,10 +245,10 @@
   // schema owner's intent: the runtime must never blanket-replace it with
   // the global default list. A route delegates to the defaults by authoring
   // the canonical list verbatim; any other authored list is preserved, and
-  // only selectors that resolve to zero canonical in-scope nodes (stale
-  // classes, selectors whose every match is outside the reader root or
-  // policy-excluded) are pruned, so the emitted selectors always target
-  // exactly the nodes getSpeakableNodes() returns. The pre-sync authored
+  // every candidate selector (including the generic defaults) is pruned unless
+  // it matches at least one node in the document and every global match is
+  // inside the projection owner and allowed by speakable policy, guaranteeing
+  // bidirectional equality with getSpeakableNodes(). The pre-sync authored
   // list is stamped on the script element, so later refreshes keep
   // validating the original intent instead of their own output.
   function authoredSpeakableSelectors() {
@@ -285,15 +285,15 @@
   function effectiveSpeakableSelectors(scope = document) {
     const root = readerRoot(scope);
     const authored = authoredSpeakableSelectors();
-    if (!authored) return [...SPEAKABLE_SELECTORS];
-    if (JSON.stringify(authored) === JSON.stringify(SPEAKABLE_SELECTORS)) return [...SPEAKABLE_SELECTORS];
-    if (!root) return [...authored];
-    const kept = authored.filter((selector) => {
+    const candidates = authored ? [...authored] : [...SPEAKABLE_SELECTORS];
+    if (!root) return candidates;
+    const owner = projectionOwner(root);
+    const queryScope = scope instanceof Element ? scope : document;
+    return candidates.filter((selector) => {
       let matches;
-      try { matches = document.querySelectorAll(selector); } catch { return false; }
-      return Array.from(matches).some((node) => speakableNodeAllowed(node, root));
+      try { matches = queryScope.querySelectorAll(selector); } catch { return false; }
+      return matches.length > 0 && Array.from(matches).every((node) => owner.contains(node) && speakableNodeAllowed(node, root));
     });
-    return kept.length ? kept : [...authored];
   }
 
   function getSpeakableNodes(scope = document) {
@@ -370,7 +370,6 @@
     const root = readerRoot(document);
     if (!root) return 0;
     const effective = effectiveSpeakableSelectors(document);
-    if (!effective.length) return 0;
     let updated = 0;
     document.querySelectorAll('script[type="application/ld+json"]').forEach((script) => {
       let payload;
@@ -379,6 +378,11 @@
       const visit = (value) => {
         if (!value || typeof value !== 'object') return;
         if (value.speakable && typeof value.speakable === 'object') {
+          if (!effective.length) {
+            delete value.speakable;
+            changed = true;
+            return;
+          }
           const current = value.speakable.cssSelector;
           const normalized = (Array.isArray(current) ? current : [current])
             .filter((item) => typeof item === 'string' && item.trim());
