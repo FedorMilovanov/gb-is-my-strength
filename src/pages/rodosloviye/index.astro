@@ -76,7 +76,8 @@ const mobileChrome = mobileChromeFor('/rodosloviye/');
         Именованный <section> даёт ориентир, внутри которого лежат панели
         атласа (toolbar/navigation/status), — иначе axe: region. */}
     <section id="genealogy-workspace" class="genealogy-workspace" tabindex="-1" aria-label="Рабочее пространство интерактивного атласа">
-    <div id="genealogy-tree" class="genealogy-interactive-wrap">
+      <a class="genealogy-workspace-back" href="#genealogy-methodology" aria-label="Вернуться к описанию раздела">← К разделу</a>
+      <div id="genealogy-tree" class="genealogy-interactive-wrap">
       <GenealogyTree client:only="react" persons={persons} eras={eras} relations={relationEvidence}>
         <section
           slot="fallback"
@@ -113,6 +114,8 @@ const mobileChrome = mobileChromeFor('/rodosloviye/');
         display: none !important;
       }
 
+      .genealogy-workspace-back { display: none; }
+
       html.genealogy-workspace-mode .genealogy-workspace {
         position: fixed;
         inset: 0;
@@ -121,11 +124,47 @@ const mobileChrome = mobileChromeFor('/rodosloviye/');
         background: var(--genealogy-bg, #f4efe5);
       }
 
+      html.genealogy-workspace-mode .genealogy-workspace-back {
+        position: absolute;
+        z-index: 10001;
+        top: max(10px, env(safe-area-inset-top, 0px));
+        left: max(10px, env(safe-area-inset-left, 0px));
+        display: inline-flex;
+        min-width: 44px;
+        min-height: 44px;
+        align-items: center;
+        justify-content: center;
+        padding: 0 13px;
+        border: 1px solid var(--genealogy-border, #cdbfa8);
+        border-radius: 999px;
+        background: var(--genealogy-panel, #fffaf2);
+        color: var(--genealogy-text, #30271d);
+        font: 600 12px/1.2 system-ui, sans-serif;
+        text-decoration: none;
+      }
+
+      html.genealogy-workspace-mode .genealogy-workspace-back:focus-visible {
+        outline: 2px solid #8b682f;
+        outline-offset: 2px;
+      }
+
       html.genealogy-workspace-mode .genealogy-interactive-wrap {
         height: 100dvh;
         min-height: 0;
         margin: 0;
         border: 0;
+      }
+
+      html.genealogy-workspace-mode .genealogy-island-fallback {
+        height: 100%;
+        min-height: 0;
+      }
+
+      @media print {
+        html.genealogy-workspace-mode body > :not(.genealogy-workspace) { display: revert !important; }
+        html.genealogy-workspace-mode .genealogy-workspace { position: static; overflow: visible; }
+        html.genealogy-workspace-mode .genealogy-interactive-wrap { height: auto; min-height: 0; margin-top: 2rem; }
+        html.genealogy-workspace-mode .genealogy-workspace-back { display: none; }
       }
 
       @media (max-height: 560px) {

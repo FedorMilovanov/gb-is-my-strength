@@ -107,6 +107,17 @@ function GenealogyTreeContent({ persons, eras, relations = [] }: GenealogyTreePr
     return () => window.removeEventListener('hashchange', syncComparison);
   }, []);
 
+  const openComparison = () => {
+    if (window.location.hash !== '#genealogy-comparison') window.location.hash = '#genealogy-comparison';
+    else setShowSplit(true);
+  };
+  const closeComparison = () => {
+    setShowSplit(false);
+    if (window.location.hash === '#genealogy-comparison') {
+      window.history.replaceState(null, '', `${window.location.pathname}${window.location.search}#genealogy-workspace`);
+    }
+  };
+
   // ── Layout (source of truth) ──
   const { nodes: laidNodes, edges: laidEdges, goldenPath, bounds } = useMemo(
     () => buildLayout(persons, { showGolden, showLineage }), [persons, showGolden, showLineage],
@@ -181,11 +192,15 @@ function GenealogyTreeContent({ persons, eras, relations = [] }: GenealogyTreePr
     if (searchMatch) {
       const node = laidNodes.find(n => n.id === searchMatch.id);
       if (!node) { setShowLineage('all'); setActiveId(null); setSelected(null); return; }
-      if (searchId !== before.searchId || filterChanged || resized) {
+      if (searchId !== before.searchId || filterChanged) {
         const center = centerOf(node);
         void instance.setCenter(center.x, center.y, { zoom: 1.2, duration: 0 });
+      } else if (resized) {
+        const current = instance.getViewport();
+        void instance.setViewport({ ...current, x: current.x + (canvasSize.width - before.width) / 2,
+          y: current.y + (canvasSize.height - before.height) / 2 }, { duration: 0 });
       }
-    } else if (!before.width || filterChanged || (resized && getDetailLevel(instance.getZoom()) === 0)) {
+    } else if (!before.width || filterChanged) {
       fitOverview();
     } else if (resized) {
       const current = instance.getViewport();
@@ -525,10 +540,7 @@ function GenealogyTreeContent({ persons, eras, relations = [] }: GenealogyTreePr
       data-genealogy-search-person={searchMatch?.id ?? undefined}
       onKeyDownCapture={handleGraphKeyDown}>
       <div className="genealogy-toolbar" role="toolbar" aria-label="Управление древом">
-        <div className="genealogy-heading">
-          <h2>Библейские родословия</h2>
-          <a className="genealogy-workspace-exit" href="#genealogy-methodology" aria-label="Вернуться к описанию раздела">← <span>К разделу</span></a>
-        </div>
+        <div className="genealogy-heading"><h2>Библейские родословия</h2></div>
         <div className="genealogy-primary-tools">
           <div className="genealogy-person-search">
             <input
@@ -585,7 +597,7 @@ function GenealogyTreeContent({ persons, eras, relations = [] }: GenealogyTreePr
               <div className="genealogy-search-empty" role="status">Ничего не найдено</div>
             )}
           </div>
-          <button ref={splitOpener} type="button" onClick={() => setShowSplit(true)} title="Сравнить Мф/Лк">Мф / Лк</button>
+          <button ref={splitOpener} type="button" onClick={openComparison} title="Сравнить Мф/Лк">Мф / Лк</button>
           <button type="button" onClick={startTour} title="Тур" aria-label="Тур: пройти мессианскую нить">Тур</button>
         </div>
         <div className="genealogy-filter-tools" role="group" aria-label="Линии и эпохи">
@@ -674,7 +686,7 @@ function GenealogyTreeContent({ persons, eras, relations = [] }: GenealogyTreePr
           if (returnId) setKeyboardTarget({ id: returnId });
         }}
       />
-      {showSplit && <SplitView persons={persons} returnFocusTo={splitOpener.current} onClose={() => setShowSplit(false)} />}
+      {showSplit && <SplitView persons={persons} returnFocusTo={splitOpener.current ?? document.getElementById('genealogy-workspace')} onClose={closeComparison} />}
       {tourActive && tourPerson && <div className="genealogy-tour" role="group" aria-label="Путешествие по родословию">
         <button type="button" onClick={tourPrev} disabled={tourIndex === 0} aria-label="Предыдущий">←</button>
         <div><strong>{tourPerson.name.ru}</strong><span>Шаг {tourIndex + 1} из {goldenArray.length}</span></div>

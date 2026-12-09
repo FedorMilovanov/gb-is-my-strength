@@ -997,6 +997,84 @@ async function assertAtlasNavigation(page, viewport, screenshotPrefix) {
 
 }
 
+async function assertImmersiveWorkspace(page, browserName, viewport, baseUrl) {
+  const label = `${browserName} ${viewport.width}x${viewport.height}`;
+  await page.goto(`${baseUrl}/rodosloviye/`, { waitUntil: 'networkidle' });
+  await page.locator('[data-genealogy-app]').waitFor({ state: 'attached' });
+  await page.evaluate(() => window.scrollTo(0, 0));
+  const app = page.locator('[data-genealogy-app]');
+  await app.waitFor({ state: 'attached' });
+  const nodeCount = await page.locator('.react-flow__node .genealogy-node').count();
+
+  await page.getByRole('link', { name: 'Исследовать атлас', exact: true }).click();
+  await page.waitForFunction(() => location.hash === '#genealogy-workspace' &&
+    document.documentElement.classList.contains('genealogy-workspace-mode'));
+  const workspace = page.locator('#genealogy-workspace');
+  const workspaceBox = await workspace.boundingBox();
+  const back = page.getByRole('link', { name: 'Вернуться к описанию раздела' });
+  const backBox = await back.boundingBox();
+  assert.ok(workspaceBox && Math.abs(workspaceBox.width - viewport.width) <= 1 &&
+    Math.abs(workspaceBox.height - viewport.height) <= 1,
+  `${label}: immersive workspace does not match viewport bounds: ${JSON.stringify(workspaceBox)}`);
+  assert.ok(backBox && backBox.width >= MIN_TOUCH_TARGET && backBox.height >= MIN_TOUCH_TARGET &&
+    backBox.x >= 0 && backBox.y >= 0 && backBox.x + backBox.width <= viewport.width + 1 &&
+    backBox.y + backBox.height <= viewport.height + 1,
+  `${label}: stable workspace exit is not reachable in the viewport: ${JSON.stringify(backBox)}`);
+  assert.equal(await page.locator('.genealogy-department').evaluate(node => getComputedStyle(node).display), 'none',
+    `${label}: editorial shell remains exposed as a second workspace surface`);
+  assert.equal(await page.locator('.react-flow__node .genealogy-node').count(), nodeCount,
+    `${label}: entering workspace remounted or dropped the graph nodes`);
+
+  await back.click();
+  await page.waitForFunction(() => location.hash === '#genealogy-methodology' &&
+    !document.documentElement.classList.contains('genealogy-workspace-mode'));
+  assert.equal(await page.locator('.genealogy-department').evaluate(node => getComputedStyle(node).display), 'block',
+    `${label}: return path did not restore the editorial shell`);
+
+  await page.getByRole('link', { name: 'К сравнению', exact: true }).click();
+  await page.waitForFunction(() => location.hash === '#genealogy-comparison' &&
+    document.documentElement.classList.contains('genealogy-workspace-mode'));
+  const dialog = page.locator('dialog.genealogy-split-dialog[open]');
+  await dialog.waitFor({ state: 'visible' });
+  await dialog.getByRole('button', { name: 'Закрыть сравнение' }).click();
+  await page.waitForFunction(() => location.hash === '#genealogy-workspace' &&
+    !document.querySelector('dialog.genealogy-split-dialog[open]'));
+
+  await page.locator('.genealogy-primary-tools').getByTitle('Сравнить Мф/Лк').click();
+  await page.waitForFunction(() => location.hash === '#genealogy-comparison');
+  await dialog.waitFor({ state: 'visible' });
+  await page.goBack();
+  await page.waitForFunction(() => location.hash === '#genealogy-workspace' &&
+    !document.querySelector('dialog.genealogy-split-dialog[open]'));
+  await page.goForward();
+  await page.waitForFunction(() => location.hash === '#genealogy-comparison');
+  await dialog.waitFor({ state: 'visible' });
+  await dialog.getByRole('button', { name: 'Закрыть сравнение' }).click();
+  await page.waitForFunction(() => location.hash === '#genealogy-workspace' &&
+    !document.querySelector('dialog.genealogy-split-dialog[open]'));
+
+  await page.goto(`${baseUrl}/rodosloviye/#genealogy-comparison`, { waitUntil: 'networkidle' });
+  await page.waitForFunction(() => document.documentElement.classList.contains('genealogy-workspace-mode'));
+  await page.locator('dialog.genealogy-split-dialog[open]').waitFor({ state: 'visible' });
+  await page.locator('dialog.genealogy-split-dialog[open]').getByRole('button', { name: 'Закрыть сравнение' }).click();
+  await page.waitForFunction(() => location.hash === '#genealogy-workspace' &&
+    !document.querySelector('dialog.genealogy-split-dialog[open]'));
+
+  await page.setViewportSize({ width: 844, height: 390 });
+  await waitForViewportStable(page);
+  const landscapeWorkspaceBox = await workspace.boundingBox();
+  const landscapeBackBox = await back.boundingBox();
+  assert.ok(landscapeWorkspaceBox && Math.abs(landscapeWorkspaceBox.width - 844) <= 1 &&
+    Math.abs(landscapeWorkspaceBox.height - 390) <= 1,
+  `${label}: short-landscape workspace is not viewport-sized: ${JSON.stringify(landscapeWorkspaceBox)}`);
+  assert.ok(landscapeBackBox && landscapeBackBox.width >= MIN_TOUCH_TARGET &&
+    landscapeBackBox.height >= MIN_TOUCH_TARGET && landscapeBackBox.y >= 0 &&
+    landscapeBackBox.y + landscapeBackBox.height <= 391,
+  `${label}: short-landscape exit is clipped: ${JSON.stringify(landscapeBackBox)}`);
+  return { workspaceBox, backBox, landscapeWorkspaceBox, landscapeBackBox, nodeCount,
+    compareHashCloseAndHistory: 'PASS', directComparisonDeepLink: 'PASS' };
+}
+
 async function assertHydrationFallback(browserName, browser, baseUrl) {
   const viewport = { width: 390, height: 844 };
   const context = await browser.newContext({
@@ -1028,6 +1106,30 @@ async function assertHydrationFallback(browserName, browser, baseUrl) {
       `${browserName}: no Astro island script was actually blocked in the hydration fallback witness`);
     assert.equal(await page.locator('[data-genealogy-app]').count(), 0,
       `${browserName}: genealogy app hydrated even though Astro island scripts were blocked`);
+
+    await page.getByRole('link', { name: 'Исследовать атлас', exact: true }).click();
+    await page.waitForFunction(() => location.hash === '#genealogy-workspace' &&
+      document.documentElement.classList.contains('genealogy-workspace-mode'));
+    const workspaceBack = page.getByRole('link', { name: 'Вернуться к описанию раздела' });
+    const workspaceBackBox = await workspaceBack.boundingBox();
+    assert.ok(workspaceBackBox && workspaceBackBox.width >= MIN_TOUCH_TARGET &&
+      workspaceBackBox.height >= MIN_TOUCH_TARGET && workspaceBackBox.y + workspaceBackBox.height <= viewport.height + 1,
+    `${browserName}: no-hydration workspace exit is unreachable: ${JSON.stringify(workspaceBackBox)}`);
+    await workspaceBack.click();
+    await page.waitForFunction(() => location.hash === '#genealogy-methodology' &&
+      !document.documentElement.classList.contains('genealogy-workspace-mode'));
+    await fallback.waitFor({ state: 'visible' });
+    await page.setViewportSize({ width: 844, height: 390 });
+    await page.getByRole('link', { name: 'Исследовать атлас', exact: true }).click();
+    await page.waitForFunction(() => document.documentElement.classList.contains('genealogy-workspace-mode'));
+    const landscapeBackBox = await page.getByRole('link', { name: 'Вернуться к описанию раздела' }).boundingBox();
+    assert.ok(landscapeBackBox && landscapeBackBox.width >= MIN_TOUCH_TARGET &&
+      landscapeBackBox.height >= MIN_TOUCH_TARGET && landscapeBackBox.y >= 0 &&
+      landscapeBackBox.y + landscapeBackBox.height <= 391,
+    `${browserName}: no-hydration short-landscape exit is unreachable: ${JSON.stringify(landscapeBackBox)}`);
+    await page.getByRole('link', { name: 'Вернуться к описанию раздела' }).click();
+    await page.waitForFunction(() => !document.documentElement.classList.contains('genealogy-workspace-mode'));
+    await fallback.waitFor({ state: 'visible' });
 
     await fallback.getByRole('heading', { name: 'Загружаем интерактивный атлас' }).waitFor({ state: 'visible' });
     const methodology = fallback.getByRole('link', { name: 'Как читать связи', exact: true });
@@ -1336,13 +1438,15 @@ async function runViewport(browserName, browser, baseUrl, viewport, { skipFocus 
       phase = 'legal-relations';
       await assertLegalRelationInteractions(page);
     }
+    phase = 'immersive-workspace';
+    const immersiveWorkspace = await assertImmersiveWorkspace(page, browserName, viewport, baseUrl);
     phase = 'final';
     const browserDiagnostics = pageErrors.filter(error => browserName === 'webkit' && error.includes(KNOWN_WEBKIT_RESIZE_DIAGNOSTIC));
     const actionablePageErrors = pageErrors.filter(error => !browserDiagnostics.includes(error));
     assert.deepEqual(actionablePageErrors, [], `${browserName} ${viewport.width}x${viewport.height}: uncaught page errors`);
 
     return { browser: browserName, viewport, touch, mobileEmulation: touch && browserName !== 'firefox',
-      reducedMotion: process.env.GENEALOGY_REDUCED_MOTION === '1', initial, afterFit, afterSearch, pageErrors, browserDiagnostics };
+      reducedMotion: process.env.GENEALOGY_REDUCED_MOTION === '1', initial, afterFit, afterSearch, immersiveWorkspace, pageErrors, browserDiagnostics };
   } finally {
     await context.close();
   }
