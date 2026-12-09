@@ -1,0 +1,830 @@
+{
+  "generatedAt": "2026-12-09T16:22:48.350Z",
+  "method": "rank = position of the tightest covering admissible id among <h1..h6|section id> in document order; a proxy for reader scanning cost, not a layout measurement",
+  "rows": 68,
+  "byKind": {
+    "closed-accordion-body": {
+      "rows": 20,
+      "withCoveringSection": 19,
+      "rankMedian": 20,
+      "rankMax": 36,
+      "coveringSizeMedian": 4419
+    },
+    "document-root": {
+      "rows": 33,
+      "withCoveringSection": 31,
+      "rankMedian": 2,
+      "rankMax": 13,
+      "coveringSizeMedian": 1114
+    },
+    "inline": {
+      "rows": 11,
+      "withCoveringSection": 11,
+      "rankMedian": 26,
+      "rankMax": 31,
+      "coveringSizeMedian": 397
+    },
+    "container": {
+      "rows": 1,
+      "withCoveringSection": 1,
+      "rankMedian": 4,
+      "rankMax": 4,
+      "coveringSizeMedian": 753
+    },
+    "control": {
+      "rows": 3,
+      "withCoveringSection": 1,
+      "rankMedian": 2,
+      "rankMax": 2,
+      "coveringSizeMedian": 975
+    }
+  },
+  "documentRootBeyondFirstScreen": [
+    {
+      "route": "/articles/chto-bibliya-nazyvaet-serdcem/",
+      "coveringId": "bog-trebuet-vsyo",
+      "rank": 5,
+      "sectionsOnPage": 23
+    },
+    {
+      "route": "/articles/hermenevticheskaya-otsenka-hristotsentrichnoy-germenevtiki/",
+      "coveringId": "sec-question-posed",
+      "rank": 8,
+      "sectionsOnPage": 17
+    },
+    {
+      "route": "/articles/novoe-serdce/",
+      "coveringId": "chto-novo-chto-net",
+      "rank": 7,
+      "sectionsOnPage": 15
+    },
+    {
+      "route": "/articles/serdce-i-duh/",
+      "coveringId": "kak-uznat",
+      "rank": 12,
+      "sectionsOnPage": 16
+    },
+    {
+      "route": "/nagornaya/chast-1/",
+      "coveringId": "x-финал-два-строителя",
+      "rank": 13,
+      "sectionsOnPage": 14
+    },
+    {
+      "route": "/nagornaya/chast-3/",
+      "coveringId": "sec-5",
+      "rank": 6,
+      "sectionsOnPage": 12
+    }
+  ],
+  "details": [
+    {
+      "route": "/articles/20-antisovetov-pastoru/",
+      "anchor": "articles-20-antisovetov-pastoru-faq-a1",
+      "kind": "closed-accordion-body",
+      "occurrences": 4,
+      "coveringId": "faq",
+      "coveringTag": "h2",
+      "coveringSize": 7973,
+      "rank": 33,
+      "sectionsOnPage": 40
+    },
+    {
+      "route": "/articles/20-antisovetov-pastoru/",
+      "anchor": "articles-20-antisovetov-pastoru-faq-a2",
+      "kind": "closed-accordion-body",
+      "occurrences": 1,
+      "coveringId": "point-20",
+      "coveringTag": "h3",
+      "coveringSize": 3624,
+      "rank": 28,
+      "sectionsOnPage": 40
+    },
+    {
+      "route": "/articles/20-antisovetov-pastoru/",
+      "anchor": "articles-20-antisovetov-pastoru-faq-a3",
+      "kind": "closed-accordion-body",
+      "occurrences": 1,
+      "coveringId": "faq",
+      "coveringTag": "h2",
+      "coveringSize": 7973,
+      "rank": 33,
+      "sectionsOnPage": 40
+    },
+    {
+      "route": "/articles/20-antisovetov-pastoru/",
+      "anchor": "articles-20-antisovetov-pastoru-faq-a4",
+      "kind": "closed-accordion-body",
+      "occurrences": 2,
+      "coveringId": "faq",
+      "coveringTag": "h2",
+      "coveringSize": 7973,
+      "rank": 33,
+      "sectionsOnPage": 40
+    },
+    {
+      "route": "/articles/20-antisovetov-pastoru/",
+      "anchor": "articles-20-antisovetov-pastoru-faq-a5",
+      "kind": "closed-accordion-body",
+      "occurrences": 1,
+      "coveringId": "faq",
+      "coveringTag": "h2",
+      "coveringSize": 7973,
+      "rank": 33,
+      "sectionsOnPage": 40
+    },
+    {
+      "route": "/articles/20-antisovetov-pastoru/",
+      "anchor": "articles-20-antisovetov-pastoru-faq-a6",
+      "kind": "closed-accordion-body",
+      "occurrences": 2,
+      "coveringId": "istochniki",
+      "coveringTag": "section",
+      "coveringSize": 4419,
+      "rank": 36,
+      "sectionsOnPage": 40
+    },
+    {
+      "route": "/articles/chto-bibliya-nazyvaet-serdcem/",
+      "anchor": "main-content",
+      "kind": "document-root",
+      "occurrences": 1,
+      "coveringId": "bog-trebuet-vsyo",
+      "coveringTag": "h2",
+      "coveringSize": 644,
+      "rank": 5,
+      "sectionsOnPage": 23
+    },
+    {
+      "route": "/articles/dzhon-gill-chast-3-nasledie/",
+      "anchor": "sec-church-gov-polity",
+      "kind": "inline",
+      "occurrences": 3,
+      "coveringId": "sec-church-gov",
+      "coveringTag": "h3",
+      "coveringSize": 4568,
+      "rank": 6,
+      "sectionsOnPage": 37
+    },
+    {
+      "route": "/articles/hermenevticheskaya-otsenka-hristotsentrichnoy-germenevtiki/",
+      "anchor": "articles-hermenevticheskaya-otsenka-hristotsentrichnoy-germenevtiki-faq-a1",
+      "kind": "closed-accordion-body",
+      "occurrences": 1,
+      "coveringId": "spravka",
+      "coveringTag": "h2",
+      "coveringSize": 2104,
+      "rank": 14,
+      "sectionsOnPage": 17
+    },
+    {
+      "route": "/articles/hermenevticheskaya-otsenka-hristotsentrichnoy-germenevtiki/",
+      "anchor": "articles-hermenevticheskaya-otsenka-hristotsentrichnoy-germenevtiki-faq-a2",
+      "kind": "closed-accordion-body",
+      "occurrences": 1,
+      "coveringId": "spravka",
+      "coveringTag": "h2",
+      "coveringSize": 2104,
+      "rank": 14,
+      "sectionsOnPage": 17
+    },
+    {
+      "route": "/articles/hermenevticheskaya-otsenka-hristotsentrichnoy-germenevtiki/",
+      "anchor": "articles-hermenevticheskaya-otsenka-hristotsentrichnoy-germenevtiki-faq-a3",
+      "kind": "closed-accordion-body",
+      "occurrences": 1,
+      "coveringId": null,
+      "coveringTag": null,
+      "coveringSize": null,
+      "rank": null,
+      "sectionsOnPage": 17
+    },
+    {
+      "route": "/articles/hermenevticheskaya-otsenka-hristotsentrichnoy-germenevtiki/",
+      "anchor": "content",
+      "kind": "document-root",
+      "occurrences": 1,
+      "coveringId": "sec-question-posed",
+      "coveringTag": "h4",
+      "coveringSize": 3461,
+      "rank": 8,
+      "sectionsOnPage": 17
+    },
+    {
+      "route": "/articles/kak-menyaetsya-serdce/",
+      "anchor": "main-content",
+      "kind": "document-root",
+      "occurrences": 1,
+      "coveringId": "dva-nevernyh-otveta",
+      "coveringTag": "h2",
+      "coveringSize": 1110,
+      "rank": 2,
+      "sectionsOnPage": 13
+    },
+    {
+      "route": "/articles/kod-da-vinchi/",
+      "anchor": "articles-kod-da-vinchi-faq-a1",
+      "kind": "closed-accordion-body",
+      "occurrences": 1,
+      "coveringId": "sec-feminine",
+      "coveringTag": "h2",
+      "coveringSize": 3653,
+      "rank": 7,
+      "sectionsOnPage": 24
+    },
+    {
+      "route": "/articles/kod-da-vinchi/",
+      "anchor": "articles-kod-da-vinchi-faq-a2",
+      "kind": "closed-accordion-body",
+      "occurrences": 1,
+      "coveringId": "sec-faq",
+      "coveringTag": "h2",
+      "coveringSize": 5184,
+      "rank": 20,
+      "sectionsOnPage": 24
+    },
+    {
+      "route": "/articles/kod-da-vinchi/",
+      "anchor": "articles-kod-da-vinchi-faq-a3",
+      "kind": "closed-accordion-body",
+      "occurrences": 2,
+      "coveringId": "sec-faq",
+      "coveringTag": "h2",
+      "coveringSize": 5184,
+      "rank": 20,
+      "sectionsOnPage": 24
+    },
+    {
+      "route": "/articles/kod-da-vinchi/",
+      "anchor": "articles-kod-da-vinchi-faq-a4",
+      "kind": "closed-accordion-body",
+      "occurrences": 1,
+      "coveringId": "sec-faq",
+      "coveringTag": "h2",
+      "coveringSize": 5184,
+      "rank": 20,
+      "sectionsOnPage": 24
+    },
+    {
+      "route": "/articles/kod-da-vinchi/",
+      "anchor": "articles-kod-da-vinchi-faq-a5",
+      "kind": "closed-accordion-body",
+      "occurrences": 1,
+      "coveringId": "articles-kod-da-vinchi-faq-a3",
+      "coveringTag": "div",
+      "coveringSize": 547,
+      "rank": null,
+      "sectionsOnPage": 24
+    },
+    {
+      "route": "/articles/kod-da-vinchi/",
+      "anchor": "articles-kod-da-vinchi-faq-a6",
+      "kind": "closed-accordion-body",
+      "occurrences": 1,
+      "coveringId": "sec-faq",
+      "coveringTag": "h2",
+      "coveringSize": 5184,
+      "rank": 20,
+      "sectionsOnPage": 24
+    },
+    {
+      "route": "/articles/kod-da-vinchi/",
+      "anchor": "articles-kod-da-vinchi-faq-a7",
+      "kind": "closed-accordion-body",
+      "occurrences": 1,
+      "coveringId": "articles-kod-da-vinchi-faq-a3",
+      "coveringTag": "div",
+      "coveringSize": 547,
+      "rank": null,
+      "sectionsOnPage": 24
+    },
+    {
+      "route": "/articles/kod-da-vinchi/",
+      "anchor": "articles-kod-da-vinchi-faq-a8",
+      "kind": "closed-accordion-body",
+      "occurrences": 1,
+      "coveringId": "sec-faq",
+      "coveringTag": "h2",
+      "coveringSize": 5184,
+      "rank": 20,
+      "sectionsOnPage": 24
+    },
+    {
+      "route": "/articles/kod-da-vinchi/",
+      "anchor": "timelineAnim",
+      "kind": "container",
+      "occurrences": 1,
+      "coveringId": "sec-dates",
+      "coveringTag": "h2",
+      "coveringSize": 753,
+      "rank": 4,
+      "sectionsOnPage": 24
+    },
+    {
+      "route": "/articles/krajne-li-isporcheno-serdce/",
+      "anchor": "articles-krajne-li-isporcheno-serdce-faq-a1",
+      "kind": "closed-accordion-body",
+      "occurrences": 2,
+      "coveringId": "spravka",
+      "coveringTag": "h2",
+      "coveringSize": 2046,
+      "rank": 16,
+      "sectionsOnPage": 20
+    },
+    {
+      "route": "/articles/krajne-li-isporcheno-serdce/",
+      "anchor": "articles-krajne-li-isporcheno-serdce-faq-a2",
+      "kind": "closed-accordion-body",
+      "occurrences": 1,
+      "coveringId": "spravka",
+      "coveringTag": "h2",
+      "coveringSize": 2046,
+      "rank": 16,
+      "sectionsOnPage": 20
+    },
+    {
+      "route": "/articles/krajne-li-isporcheno-serdce/",
+      "anchor": "articles-krajne-li-isporcheno-serdce-faq-a3",
+      "kind": "closed-accordion-body",
+      "occurrences": 1,
+      "coveringId": "spravka",
+      "coveringTag": "h2",
+      "coveringSize": 2046,
+      "rank": 16,
+      "sectionsOnPage": 20
+    },
+    {
+      "route": "/articles/krajne-li-isporcheno-serdce/",
+      "anchor": "articles-krajne-li-isporcheno-serdce-faq-q1",
+      "kind": "control",
+      "occurrences": 1,
+      "coveringId": null,
+      "coveringTag": null,
+      "coveringSize": null,
+      "rank": null,
+      "sectionsOnPage": 20
+    },
+    {
+      "route": "/articles/krajne-li-isporcheno-serdce/",
+      "anchor": "articles-krajne-li-isporcheno-serdce-faq-q2",
+      "kind": "control",
+      "occurrences": 1,
+      "coveringId": null,
+      "coveringTag": null,
+      "coveringSize": null,
+      "rank": null,
+      "sectionsOnPage": 20
+    },
+    {
+      "route": "/articles/krajne-li-isporcheno-serdce/",
+      "anchor": "main-content",
+      "kind": "document-root",
+      "occurrences": 1,
+      "coveringId": "articles-krajne-li-isporcheno-serdce-faq-a1",
+      "coveringTag": "div",
+      "coveringSize": 614,
+      "rank": null,
+      "sectionsOnPage": 20
+    },
+    {
+      "route": "/articles/lot-i-sodom/",
+      "anchor": "content",
+      "kind": "document-root",
+      "occurrences": 2,
+      "coveringId": null,
+      "coveringTag": null,
+      "coveringSize": null,
+      "rank": null,
+      "sectionsOnPage": 30
+    },
+    {
+      "route": "/articles/lot-i-sodom/",
+      "anchor": "lot-family-caption",
+      "kind": "inline",
+      "occurrences": 1,
+      "coveringId": "sec-not-blood-curse",
+      "coveringTag": "h3",
+      "coveringSize": 336,
+      "rank": 26,
+      "sectionsOnPage": 30
+    },
+    {
+      "route": "/articles/lot-i-sodom/",
+      "anchor": "lot-journey-caption",
+      "kind": "inline",
+      "occurrences": 1,
+      "coveringId": "sec-abraham-lot",
+      "coveringTag": "h2",
+      "coveringSize": 1679,
+      "rank": 6,
+      "sectionsOnPage": 30
+    },
+    {
+      "route": "/articles/myslennaya-zhizn-serdca/",
+      "anchor": "main-content",
+      "kind": "document-root",
+      "occurrences": 1,
+      "coveringId": "summary-title-auto",
+      "coveringTag": "h2",
+      "coveringSize": 1199,
+      "rank": 1,
+      "sectionsOnPage": 14
+    },
+    {
+      "route": "/articles/novoe-serdce/",
+      "anchor": "main-content",
+      "kind": "document-root",
+      "occurrences": 1,
+      "coveringId": "chto-novo-chto-net",
+      "coveringTag": "h2",
+      "coveringSize": 1205,
+      "rank": 7,
+      "sectionsOnPage": 15
+    },
+    {
+      "route": "/articles/osvobozhdennoe-serdce/",
+      "anchor": "main-content",
+      "kind": "document-root",
+      "occurrences": 1,
+      "coveringId": "summary-title-auto",
+      "coveringTag": "h2",
+      "coveringSize": 1257,
+      "rank": 1,
+      "sectionsOnPage": 12
+    },
+    {
+      "route": "/articles/podrostok-za-kadrom-roditelyam-posle-razoblacheniya/",
+      "anchor": "do-krizisa",
+      "kind": "inline",
+      "occurrences": 2,
+      "coveringId": "писание",
+      "coveringTag": "h3",
+      "coveringSize": 397,
+      "rank": 31,
+      "sectionsOnPage": 37
+    },
+    {
+      "route": "/articles/podrostok-za-kadrom-roditelyam-posle-razoblacheniya/",
+      "anchor": "ispravit-vred",
+      "kind": "inline",
+      "occurrences": 3,
+      "coveringId": "писание",
+      "coveringTag": "h3",
+      "coveringSize": 397,
+      "rank": 31,
+      "sectionsOnPage": 37
+    },
+    {
+      "route": "/articles/podrostok-za-kadrom-roditelyam-posle-razoblacheniya/",
+      "anchor": "ne-pokupat-prinyatie",
+      "kind": "inline",
+      "occurrences": 1,
+      "coveringId": "писание",
+      "coveringTag": "h3",
+      "coveringSize": 397,
+      "rank": 31,
+      "sectionsOnPage": 37
+    },
+    {
+      "route": "/articles/podrostok-za-kadrom-roditelyam-posle-razoblacheniya/",
+      "anchor": "ne-tolko-ubrat",
+      "kind": "inline",
+      "occurrences": 4,
+      "coveringId": "писание",
+      "coveringTag": "h3",
+      "coveringSize": 397,
+      "rank": 31,
+      "sectionsOnPage": 37
+    },
+    {
+      "route": "/articles/podrostok-za-kadrom-roditelyam-posle-razoblacheniya/",
+      "anchor": "net-moralnoy-komnaty-ozhidaniya",
+      "kind": "inline",
+      "occurrences": 1,
+      "coveringId": "писание",
+      "coveringTag": "h3",
+      "coveringSize": 397,
+      "rank": 31,
+      "sectionsOnPage": 37
+    },
+    {
+      "route": "/articles/podrostok-za-kadrom-roditelyam-posle-razoblacheniya/",
+      "anchor": "peresmatrivat-prichinu",
+      "kind": "inline",
+      "occurrences": 2,
+      "coveringId": "время-и-конкретные-шаги-доверия",
+      "coveringTag": "h3",
+      "coveringSize": 1894,
+      "rank": 25,
+      "sectionsOnPage": 37
+    },
+    {
+      "route": "/articles/religioznoe-serdce/",
+      "anchor": "main-content",
+      "kind": "document-root",
+      "occurrences": 1,
+      "coveringId": "summary-title-auto",
+      "coveringTag": "h2",
+      "coveringSize": 1151,
+      "rank": 1,
+      "sectionsOnPage": 11
+    },
+    {
+      "route": "/articles/rimlyanam-7-veruyushchiy-ili-neveruyushchiy/",
+      "anchor": "main-content",
+      "kind": "document-root",
+      "occurrences": 1,
+      "coveringId": "vopros",
+      "coveringTag": "h2",
+      "coveringSize": 816,
+      "rank": 2,
+      "sectionsOnPage": 16
+    },
+    {
+      "route": "/articles/serdce-hrista-k-nemoshchnym/",
+      "anchor": "main-content",
+      "kind": "document-root",
+      "occurrences": 1,
+      "coveringId": "summary-title-auto",
+      "coveringTag": "h2",
+      "coveringSize": 2042,
+      "rank": 1,
+      "sectionsOnPage": 18
+    },
+    {
+      "route": "/articles/serdce-i-duh/",
+      "anchor": "main-content",
+      "kind": "document-root",
+      "occurrences": 1,
+      "coveringId": "kak-uznat",
+      "coveringTag": "h2",
+      "coveringSize": 672,
+      "rank": 12,
+      "sectionsOnPage": 16
+    },
+    {
+      "route": "/articles/serdce-i-iskushenie/",
+      "anchor": "main-content",
+      "kind": "document-root",
+      "occurrences": 1,
+      "coveringId": "summary-title-auto",
+      "coveringTag": "h2",
+      "coveringSize": 1183,
+      "rank": 1,
+      "sectionsOnPage": 13
+    },
+    {
+      "route": "/articles/serdce-i-sokrovishche/",
+      "anchor": "main-content",
+      "kind": "document-root",
+      "occurrences": 1,
+      "coveringId": "bogatyj-bezumec",
+      "coveringTag": "h2",
+      "coveringSize": 1094,
+      "rank": 2,
+      "sectionsOnPage": 13
+    },
+    {
+      "route": "/articles/serdce-i-telo/",
+      "anchor": "main-content",
+      "kind": "document-root",
+      "occurrences": 1,
+      "coveringId": "chleny-oruzhie",
+      "coveringTag": "h2",
+      "coveringSize": 1089,
+      "rank": 3,
+      "sectionsOnPage": 14
+    },
+    {
+      "route": "/articles/serdce-i-yazyk/",
+      "anchor": "main-content",
+      "kind": "document-root",
+      "occurrences": 1,
+      "coveringId": "yazyk-forma-serdca",
+      "coveringTag": "h2",
+      "coveringSize": 999,
+      "rank": 2,
+      "sectionsOnPage": 14
+    },
+    {
+      "route": "/articles/serdce-ne-v-odinochku/",
+      "anchor": "main-content",
+      "kind": "document-root",
+      "occurrences": 1,
+      "coveringId": "summary-title-auto",
+      "coveringTag": "h2",
+      "coveringSize": 1355,
+      "rank": 1,
+      "sectionsOnPage": 14
+    },
+    {
+      "route": "/articles/serdce-pod-skorbyu/",
+      "anchor": "main-content",
+      "kind": "document-root",
+      "occurrences": 1,
+      "coveringId": "summary-title-auto",
+      "coveringTag": "h2",
+      "coveringSize": 1299,
+      "rank": 1,
+      "sectionsOnPage": 13
+    },
+    {
+      "route": "/articles/skrytye-idoly-serdca/",
+      "anchor": "main-content",
+      "kind": "document-root",
+      "occurrences": 1,
+      "coveringId": "summary-title-auto",
+      "coveringTag": "h2",
+      "coveringSize": 1279,
+      "rank": 1,
+      "sectionsOnPage": 13
+    },
+    {
+      "route": "/articles/sovest-vnutrenniy-sud/",
+      "anchor": "main-content",
+      "kind": "document-root",
+      "occurrences": 1,
+      "coveringId": "summary-title-auto",
+      "coveringTag": "h2",
+      "coveringSize": 1331,
+      "rank": 1,
+      "sectionsOnPage": 14
+    },
+    {
+      "route": "/articles/starye-dorozhki-serdca/",
+      "anchor": "main-content",
+      "kind": "document-root",
+      "occurrences": 1,
+      "coveringId": "vtoraya-natura",
+      "coveringTag": "h2",
+      "coveringSize": 1146,
+      "rank": 4,
+      "sectionsOnPage": 15
+    },
+    {
+      "route": "/articles/strah-bozhij-rabskij-ili-synovnij/",
+      "anchor": "main-content",
+      "kind": "document-root",
+      "occurrences": 1,
+      "coveringId": "dva-straha",
+      "coveringTag": "h2",
+      "coveringSize": 1182,
+      "rank": 2,
+      "sectionsOnPage": 11
+    },
+    {
+      "route": "/articles/svoboda-vo-hriste/",
+      "anchor": "main-content",
+      "kind": "document-root",
+      "occurrences": 1,
+      "coveringId": "summary-title-auto",
+      "coveringTag": "h2",
+      "coveringSize": 1114,
+      "rank": 1,
+      "sectionsOnPage": 13
+    },
+    {
+      "route": "/articles/tma-na-serdce/",
+      "anchor": "main-content",
+      "kind": "document-root",
+      "occurrences": 1,
+      "coveringId": "psalmopevec-sporit",
+      "coveringTag": "h2",
+      "coveringSize": 1500,
+      "rank": 4,
+      "sectionsOnPage": 15
+    },
+    {
+      "route": "/hard-texts/angely-pod-mrakom-iuda-6-7-2-petra-2/",
+      "anchor": "main-content",
+      "kind": "document-root",
+      "occurrences": 2,
+      "coveringId": "gbs2Hero",
+      "coveringTag": "figure",
+      "coveringSize": 36,
+      "rank": null,
+      "sectionsOnPage": 27
+    },
+    {
+      "route": "/hard-texts/blagovestie-mertvym-1-petra-4-5-6/",
+      "anchor": "main-content",
+      "kind": "document-root",
+      "occurrences": 2,
+      "coveringId": "gbs2Hero",
+      "coveringTag": "figure",
+      "coveringSize": 35,
+      "rank": null,
+      "sectionsOnPage": 22
+    },
+    {
+      "route": "/hard-texts/duhi-v-temnice-noi-kreshchenie-pobeda/",
+      "anchor": "main-content",
+      "kind": "document-root",
+      "occurrences": 2,
+      "coveringId": "gbs2Hero",
+      "coveringTag": "figure",
+      "coveringSize": 37,
+      "rank": null,
+      "sectionsOnPage": 28
+    },
+    {
+      "route": "/hard-texts/enoh-prorochestvoval-iuda-14-15-4q204/",
+      "anchor": "main-content",
+      "kind": "document-root",
+      "occurrences": 2,
+      "coveringId": "gbs2Hero",
+      "coveringTag": "figure",
+      "coveringSize": 35,
+      "rank": null,
+      "sectionsOnPage": 23
+    },
+    {
+      "route": "/hard-texts/kniga-enoha-kotoroy-ne-bylo-kak-raznye-proizvedeniya-stali-korpusom/",
+      "anchor": "main-content",
+      "kind": "document-root",
+      "occurrences": 2,
+      "coveringId": "gbs2Hero",
+      "coveringTag": "figure",
+      "coveringSize": 36,
+      "rank": null,
+      "sectionsOnPage": 60
+    },
+    {
+      "route": "/hard-texts/mozhno-li-doveryat-1-enohu-kanonicheskiy-audit/",
+      "anchor": "main-content",
+      "kind": "document-root",
+      "occurrences": 2,
+      "coveringId": "gbs2Hero",
+      "coveringTag": "figure",
+      "coveringSize": 36,
+      "rank": null,
+      "sectionsOnPage": 44
+    },
+    {
+      "route": "/journal/dossiers/g3/history/",
+      "anchor": "g3-year-2019",
+      "kind": "inline",
+      "occurrences": 1,
+      "coveringId": "g3-later-title",
+      "coveringTag": "h2",
+      "coveringSize": 3619,
+      "rank": 16,
+      "sectionsOnPage": 26
+    },
+    {
+      "route": "/nagornaya/",
+      "anchor": "nagFontInc",
+      "kind": "control",
+      "occurrences": 2,
+      "coveringId": "пять-частей-серии",
+      "coveringTag": "h2",
+      "coveringSize": 975,
+      "rank": 2,
+      "sectionsOnPage": 4
+    },
+    {
+      "route": "/nagornaya/chast-1/",
+      "anchor": "main-content",
+      "kind": "document-root",
+      "occurrences": 2,
+      "coveringId": "x-финал-два-строителя",
+      "coveringTag": "h2",
+      "coveringSize": 5080,
+      "rank": 13,
+      "sectionsOnPage": 14
+    },
+    {
+      "route": "/nagornaya/chast-2/",
+      "anchor": "main-content",
+      "kind": "document-root",
+      "occurrences": 2,
+      "coveringId": null,
+      "coveringTag": null,
+      "coveringSize": null,
+      "rank": null,
+      "sectionsOnPage": 21
+    },
+    {
+      "route": "/nagornaya/chast-3/",
+      "anchor": "main-content",
+      "kind": "document-root",
+      "occurrences": 1,
+      "coveringId": "sec-5",
+      "coveringTag": "h2",
+      "coveringSize": 453,
+      "rank": 6,
+      "sectionsOnPage": 12
+    },
+    {
+      "route": "/nagornaya/seriya/",
+      "anchor": "aboutSeriesProseLabel",
+      "kind": "inline",
+      "occurrences": 2,
+      "coveringId": "summary-title-auto",
+      "coveringTag": "h2",
+      "coveringSize": 4043,
+      "rank": 1,
+      "sectionsOnPage": 1
+    }
+  ]
+}
