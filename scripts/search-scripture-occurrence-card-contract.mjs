@@ -5,7 +5,8 @@
 // with the destination, or the card lies:
 //   * `article.url` — the href the card opens (route + section anchor when one exists);
 //   * `tags[0]`     — «Переход к разделу» / «Упоминание в материале»;
-//   * `meta`        — «К разделу · …» / «Без точного перехода · …».
+//   * `meta`        — «К разделу · …» / «Без точного перехода · …»;
+//   * `ariaLabel`   — the accessible name, which announces the same promise to a screen reader.
 //
 // C2 was exactly the opposite case: the handoff flag claimed an exact destination for all 3 550
 // occurrences, including the 1 620 that carry no anchor, so a card could say one thing and behave
@@ -28,6 +29,8 @@ const ANCHORED_LABEL = 'Переход к разделу';
 const UNANCHORED_LABEL = 'Упоминание в материале';
 const ANCHORED_META = 'К разделу · ';
 const UNANCHORED_META = 'Без точного перехода · ';
+const ANCHORED_ARIA = 'Переход к разделу';
+const UNANCHORED_ARIA = 'Упоминание в материале';
 
 const failures = [];
 function fail(message) {
@@ -77,12 +80,16 @@ function cardFor(item, occurrence) {
   assert.equal(anchored.tags[0], ANCHORED_LABEL, 'anchored tag must promise a section jump');
   assert.ok(anchored.meta.startsWith(ANCHORED_META), 'anchored meta must promise a section jump');
   assert.equal(anchored.sub, 'цитата', 'anchored card must show the quoted context, not a substitute');
+  assert.ok(anchored.ariaLabel.includes(ANCHORED_ARIA) && !anchored.ariaLabel.includes(UNANCHORED_ARIA),
+    'anchored accessible name must promise a section jump');
 
   const routeOnly = cardFor(item, { url: '/karty/avraam/', anchor: null, title: 'Авраам', context: null });
   assert.equal(routeOnly.article.url, '/karty/avraam/', 'route-only href must not invent a fragment');
   assert.equal(routeOnly.tags[0], UNANCHORED_LABEL, 'route-only tag must not promise a section jump');
   assert.ok(routeOnly.meta.startsWith(UNANCHORED_META), 'route-only meta must not promise a section jump');
   assert.equal(routeOnly.sub, 'Авраам', 'route-only card falls back to the material title');
+  assert.ok(routeOnly.ariaLabel.includes(UNANCHORED_ARIA) && !routeOnly.ariaLabel.includes(ANCHORED_ARIA),
+    'route-only accessible name must not promise a section jump');
 
   // An empty anchor is not an anchor: `!!'' === false`, and the href must not end with '#'.
   const emptyAnchor = cardFor(item, { url: '/rodosloviye/', anchor: '', title: 'Родословие', context: null });
@@ -110,6 +117,8 @@ if (!routeOnly.length) fail('live index has no route-only occurrence: the route-
 
 {
   const item = buildItem(fs.readFileSync(SEARCH_JS, 'utf8'));
+  // Every occurrence is checked, not a sample: the card text is cheap to evaluate, and a sample is
+  // exactly how the C2 class of defect survives a green gate.
   for (const { reference: entry, occurrence } of anchored) {
     const card = cardFor(item, occurrence);
     const expectedUrl = `${occurrence.url}#${encodeURIComponent(occurrence.anchor)}`;
@@ -121,14 +130,12 @@ if (!routeOnly.length) fail('live index has no route-only occurrence: the route-
       fail(`anchored card wording drift: ${entry.id} ${occurrence.url}#${occurrence.anchor}`);
       break;
     }
+    if (!card.ariaLabel.includes(ANCHORED_ARIA) || card.ariaLabel.includes(UNANCHORED_ARIA)) {
+      fail(`anchored card accessible name drift: ${entry.id} ${occurrence.url}#${occurrence.anchor}`);
+      break;
+    }
   }
-  // Sample the route-only set at both ends plus the map/genealogy routes C6 depends on.
-  const sample = [
-    ...routeOnly.slice(0, 5),
-    ...routeOnly.slice(-5),
-    ...routeOnly.filter(({ occurrence }) => /^\/(karty|rodosloviye)\//.test(occurrence.url)).slice(0, 5),
-  ];
-  for (const { reference: entry, occurrence } of sample) {
+  for (const { reference: entry, occurrence } of routeOnly) {
     const card = cardFor(item, occurrence);
     if (card.article.url !== occurrence.url) {
       fail(`route-only card href drift: ${entry.id} ${occurrence.url} got ${card.article.url}`);
@@ -138,8 +145,12 @@ if (!routeOnly.length) fail('live index has no route-only occurrence: the route-
       fail(`route-only card claims a section jump it cannot deliver: ${entry.id} ${occurrence.ref || occurrence.url}`);
       break;
     }
+    if (!card.ariaLabel.includes(UNANCHORED_ARIA)) {
+      fail(`route-only card accessible name claims a section jump: ${entry.id} ${occurrence.ref || occurrence.url}`);
+      break;
+    }
   }
-  console.log(`Live index sampled: ${anchored.length} anchored cards and ${sample.length} route-only cards agree with their hrefs.`);
+  console.log(`Live index verified: ${anchored.length} anchored and ${routeOnly.length} route-only cards agree with their href, tag, meta and accessible name.`);
 }
 
 // --- negative control: the contract must fail on the C2 defect it exists for --------------------
@@ -178,6 +189,21 @@ if (!routeOnly.length) fail('live index has no route-only occurrence: the route-
     } else {
       fail('negative control: an anchored href without its fragment was not detected');
     }
+
+    // Fourth witness: the accessible name is what a screen reader announces, so a card that keeps
+    // the honest tag/meta but promises a section jump in `ariaLabel` must still be caught.
+    const ariaHonest = `e.label+" — "+o[0]+" — "`;
+    if (!source.includes(ariaHonest)) fail('js/search.js no longer builds ariaLabel from the tag; aria negative control cannot be built');
+    else {
+      const ariaMutated = buildItem(source.replace(ariaHonest, `e.label+" — Переход к разделу — "`));
+      const ariaCard = cardFor(ariaMutated, { url: '/karty/avraam/', anchor: null, title: 'Авраам', context: null });
+      const lies = ariaCard.ariaLabel.includes(ANCHORED_ARIA) && ariaCard.tags[0] === UNANCHORED_LABEL;
+      if (!lies) fail('negative control: an ariaLabel that promises a section jump while the tag does not was not produced');
+      else if (ariaCard.ariaLabel.includes(UNANCHORED_ARIA) && !ariaCard.ariaLabel.includes(ANCHORED_ARIA)) {
+        fail('negative control: aria mutation did not change the accessible name');
+      } else console.log('Negative control 4 verified: a route-only card whose accessible name promises a section jump is caught.');
+    }
+
   }
 }
 
@@ -185,4 +211,4 @@ if (failures.length) {
   console.error(`\n${failures.length} failure(s).`);
   process.exit(1);
 }
-console.log('Search Scripture occurrence card contract passed: href, tag and meta of every sampled card agree with the destination.');
+console.log('Search Scripture occurrence card contract passed: href, tag, meta and accessible name of every card agree with the destination.');

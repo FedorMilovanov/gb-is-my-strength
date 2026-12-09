@@ -172,7 +172,13 @@ function htmlHasLiteralId(html, expected) {
 // Audit mode classifies every anchored destination by its host element; --enforce-hosts turns the
 // classification into a hard failure once the index has been re-anchored.
 const HOST_KIND = {
-  section: new Set(['h1', 'h2', 'h3', 'h4', 'h5', 'h6', 'section', 'figure']),
+  // `figure` is deliberately absent: a figure is a media wrapper, not a section. Both live
+  // `#gbs2Hero` addresses are the article hero that sits *before* the <h1> and carries only a
+  // series caption, so "Переход к разделу" landing there contradicts the card that sent the
+  // reader (see the destination-host report and #2510). Figures are classified as `figure` and
+  // stay defects unless the element names itself as a landmark.
+  section: new Set(['h1', 'h2', 'h3', 'h4', 'h5', 'h6', 'section']),
+  figure: new Set(['figure', 'figcaption']),
   root: new Set(['main', 'body', 'html']),
   control: new Set(['button', 'input', 'select', 'textarea']),
   inline: new Set(['span', 'p', 'li', 'figcaption', 'caption', 'strong', 'em', 'a', 'small', 'time', 'code', 'abbr', 'cite', 'q', 'b', 'i']),
@@ -185,7 +191,7 @@ const HOST_KIND = {
 // must never mask what the reader actually reaches.
 const HOST_DEFECT_KINDS = new Set([
   'document-root', 'closed-accordion-body', 'control', 'inline',
-  'closed-details', 'hidden-ancestor', 'container', 'ambiguous-duplicate',
+  'closed-details', 'hidden-ancestor', 'container', 'ambiguous-duplicate', 'figure',
 ]);
 
 function elementClass(element) {
@@ -223,6 +229,9 @@ function classifyDestinationHost(node, ancestors) {
   }
 
   if (HOST_KIND.root.has(tag)) return { tag, kind: 'document-root', reason: 'anchor resolves to the page root, not a section' };
+  if (HOST_KIND.figure.has(tag)) {
+    return { tag, kind: 'figure', reason: 'anchor resolves to a media wrapper, not a named section' };
+  }
   if (HOST_KIND.control.has(tag)) return { tag, kind: 'control', reason: 'anchor resolves to an interactive control' };
   if (HOST_KIND.inline.has(tag)) return { tag, kind: 'inline', reason: 'anchor resolves to an inline fragment, not a section' };
   if (HOST_KIND.section.has(tag)) return { tag, kind: 'section' };
@@ -274,8 +283,11 @@ async function buildDestinationHostIndex(html) {
       : [...sections].reverse().find((section) => section.order < host.order)
         || sections.find((section) => section.order > host.order);
     if (!target) return { rule: 'none', anchor: null, tag: null };
+    // Report the rule that was actually used, not the one the host kind implies: a figure near the
+    // top of a page has no preceding section, so its suggestion is the following one.
+    const follows = target.order > host.order;
     return {
-      rule: host.kind === 'document-root' ? 'following-section' : 'preceding-section',
+      rule: follows ? 'following-section' : 'preceding-section',
       anchor: target.id,
       tag: target.tag,
     };
@@ -310,7 +322,12 @@ async function runDestinationHostOracleFixtures() {
     ['<div role="region" aria-label="Тематика" id="named-container">Рим. 8:28</div>', 'named-container', 'container-named'],
     ['<div id="plain-container">Рим. 8:28</div>', 'plain-container', 'container', null, null, 'none', null],
     ['<button id="font-inc" class="nag-fontsize-btn">A+</button>', 'font-inc', 'control'],
-    ['<figure><figcaption id="caption">Рим. 8:28</figcaption></figure>', 'caption', 'inline'],
+    ['<figure><figcaption id="caption">Рим. 8:28</figcaption></figure>', 'caption', 'figure'],
+    // A figure is not a section: landing there is a defect, and it must never be *suggested* as a
+    // target either, otherwise re-anchoring by the report's own advice walks into the hero image.
+    ['<h2 id="before">Тема</h2><figure id="hero"><img alt=""></figure><h2 id="after">Тема 2</h2>', 'hero', 'figure', null, null, 'preceding-section', 'before'],
+    ['<figure id="hero"><img alt=""></figure><h2 id="after">Тема</h2>', 'hero', 'figure', null, null, 'following-section', 'after'],
+    ['<figure id="named-hero" aria-label="Серия «Сердце», глава III"><img alt=""></figure>', 'named-hero', 'figure'],
     ['<div class="faq-accordion__item"><button class="faq-accordion__q" aria-expanded="false">?</button><div class="faq-accordion__body" id="faq-a1"><div class="faq-accordion__body-inner">Рим. 8:28</div></div></div>', 'faq-a1', 'closed-accordion-body'],
     ['<div class="faq-accordion__item is-open"><div class="faq-accordion__body" id="faq-open"><div class="faq-accordion__body-inner">Рим. 8:28</div></div></div>', 'faq-open', 'container'],
     ['<h2 id="section-title">Тема</h2>', 'section-title', 'section'],
@@ -396,7 +413,7 @@ function reportDestinationHostAudit(destinations) {
     byKind.set(record.kind, bucket);
   }
 
-  const order = ['section', 'container-named', 'container', 'ambiguous-duplicate', 'document-root', 'closed-accordion-body', 'control', 'inline', 'closed-details', 'hidden-ancestor'];
+  const order = ['section', 'container-named', 'container', 'ambiguous-duplicate', 'document-root', 'closed-accordion-body', 'control', 'inline', 'figure', 'closed-details', 'hidden-ancestor'];
   console.log(`Scripture destination host audit (dist): ${destinations.size} anchored destinations / ${totalWeight} anchored occurrences`);
   for (const kind of order) {
     const bucket = byKind.get(kind);
