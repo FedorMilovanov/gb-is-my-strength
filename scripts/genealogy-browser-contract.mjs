@@ -105,6 +105,21 @@ function assertJacobFamilyAndFilteredNavigationContract() {
   }
 }
 
+function assertImmersiveWorkspaceScopingContract() {
+  // The workspace-mode hide rule targets body's children (skip-link, mobile chrome,
+  // <main>), which are rendered by other components and therefore never carry this
+  // page's data-astro-cid marker. If the selector is left scoped, Astro appends
+  // [data-astro-cid-…] to it, the rule never matches, and the editorial shell stays
+  // visible as a second surface. Guard both the hide and the print revert.
+  const routeSource = fs.readFileSync(GENEALOGY_ROUTE_SOURCE_PATH, 'utf8');
+  assert.match(routeSource, /:global\(html\.genealogy-workspace-mode body > :not\(\.genealogy-workspace\)\)\s*\{\s*display: none !important;\s*\}/,
+    'Workspace-mode shell hide must be :global (body children are rendered by other components)');
+  assert.match(routeSource, /:global\(html\.genealogy-workspace-mode body > :not\(\.genealogy-workspace\)\)\s*\{\s*display: revert !important;\s*\}/,
+    'Workspace-mode print revert must be :global for the same reason');
+  assert.doesNotMatch(routeSource, /^\s*html\.genealogy-workspace-mode body > :not/m,
+    'A scoped workspace-mode body-child selector silently fails to hide the editorial shell');
+}
+
 const ROOT = path.resolve(process.cwd());
 const DIST = path.join(ROOT, 'dist');
 const REPORT_DIR = process.env.GENEALOGY_REPORT_DIR
@@ -120,6 +135,7 @@ assertGospelContract();
 assertGenealogyGeometryContract();
 assertGenealogyFallbackThemeSourceContract();
 assertJacobFamilyAndFilteredNavigationContract();
+assertImmersiveWorkspaceScopingContract();
 const BROWSERS = { chromium, webkit, firefox };
 // WebKit emits this delivery diagnostic from ReactFlow's internal observers
 // during controlled viewport updates. Keep it visible in the report while
@@ -127,6 +143,22 @@ const BROWSERS = { chromium, webkit, firefox };
 const KNOWN_WEBKIT_RESIZE_DIAGNOSTIC = 'ResizeObserver loop completed with undelivered notifications.';
 // CSS min-height/min-width is 44px; tolerate sub-pixel engine rounding.
 const MIN_TOUCH_TARGET = 43.9;
+
+// Environments without Playwright-managed browsers (restricted networks,
+// sandboxes) may supply an external Chromium executable. The hook is inert
+// unless both env vars are set; CI matrix behaviour is unchanged.
+const CHROMIUM_EXECUTABLE_OVERRIDE = process.env.GENEALOGY_CHROMIUM_EXECUTABLE || '';
+const EXTRA_LAUNCH_ARGS = String(process.env.GENEALOGY_LAUNCH_ARGS || '')
+  .split(',').map(arg => arg.trim()).filter(Boolean);
+
+function browserLaunchOptions(browserName) {
+  const options = { headless: true };
+  if (browserName === 'chromium' && CHROMIUM_EXECUTABLE_OVERRIDE) {
+    options.executablePath = CHROMIUM_EXECUTABLE_OVERRIDE;
+  }
+  if (EXTRA_LAUNCH_ARGS.length) options.args = EXTRA_LAUNCH_ARGS;
+  return options;
+}
 const browserNames = String(process.env.GENEALOGY_BROWSERS || 'chromium,webkit')
   .split(',')
   .map((value) => value.trim())
@@ -570,7 +602,10 @@ async function assertDepartmentShell(page, browserName, viewport) {
   const explore = page.getByRole('link', { name: 'Исследовать атлас', exact: true });
   const methodology = page.getByRole('link', { name: 'Как читать связи', exact: true });
   const bibleApp = page.getByRole('link', { name: 'Открыть приложение', exact: true });
-  assert.equal(await explore.getAttribute('href'), '#genealogy-tree',
+  // The primary action enters the dedicated workspace hash (#genealogy-workspace),
+  // consistent with the route's workspaceHashes set and the hydration-fallback
+  // witness above. #genealogy-tree is now an inner element of that workspace.
+  assert.equal(await explore.getAttribute('href'), '#genealogy-workspace',
     'Department primary action does not target the atlas');
   assert.equal(await methodology.getAttribute('href'), '#genealogy-methodology',
     'Department methodology action does not target the evidence explanation');
@@ -1219,7 +1254,7 @@ async function assertHydrationFallback(browserName, browser, baseUrl) {
 
 async function runIsolatedInteractionPhase(browserName, browserType, baseUrl, viewport, phaseName, assertion) {
   const touch = viewport.width <= 430;
-  const browser = await browserType.launch({ headless: true });
+  const browser = await browserType.launch(browserLaunchOptions(browserName));
   const context = await browser.newContext({
     viewport,
     hasTouch: touch,
@@ -1519,7 +1554,7 @@ async function main() {
       }
 
       if (!SKIP_HYDRATION_FALLBACK) {
-        const fallbackBrowser = await browserType.launch({ headless: true });
+        const fallbackBrowser = await browserType.launch(browserLaunchOptions(browserName));
         try {
           hydrationFallbackResults.push(
             await assertHydrationFallback(browserName, fallbackBrowser, server.baseUrl),
@@ -1533,7 +1568,7 @@ async function main() {
       // browser process after the long navigation/search/split lifecycle.
       // This is phase isolation, not a retry: either phase still fails the worker.
       const isolateWebKitFocus = browserName === 'webkit';
-      const browser = await browserType.launch({ headless: true });
+      const browser = await browserType.launch(browserLaunchOptions(browserName));
       try {
         for (const viewport of VIEWPORTS) {
           const result = await runViewport(

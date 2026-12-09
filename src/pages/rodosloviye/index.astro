@@ -110,7 +110,11 @@ const mobileChrome = mobileChromeFor('/rodosloviye/');
         border-top: 1px solid var(--border-color, #e2e8f0);
       }
 
-      html.genealogy-workspace-mode body > :not(.genealogy-workspace) {
+      /* body's children (skip-link, mobile chrome, <main> from RodosloviyeBody/BaseLayout)
+         are rendered by other components, so they never carry this page's
+         data-astro-cid scope marker. The selector must stay unscoped — this is
+         exactly what the browser contract asserts as "no second workspace surface". */
+      :global(html.genealogy-workspace-mode body > :not(.genealogy-workspace)) {
         display: none !important;
       }
 
@@ -161,7 +165,7 @@ const mobileChrome = mobileChromeFor('/rodosloviye/');
       }
 
       @media print {
-        html.genealogy-workspace-mode body > :not(.genealogy-workspace) { display: revert !important; }
+        :global(html.genealogy-workspace-mode body > :not(.genealogy-workspace)) { display: revert !important; }
         html.genealogy-workspace-mode .genealogy-workspace { position: static; overflow: visible; }
         html.genealogy-workspace-mode .genealogy-interactive-wrap { height: auto; min-height: 0; margin-top: 2rem; }
         html.genealogy-workspace-mode .genealogy-workspace-back { display: none; }
