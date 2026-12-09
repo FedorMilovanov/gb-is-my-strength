@@ -1,0 +1,1098 @@
+{
+ "generatedBy": "A07 SIFT · audit/arena-cohort/2026-12-05/a07-verify-suggestions.mjs",
+ "method": "suggestion section range = heading -> next heading of same or higher level; verified = every quotation of the destination is inside that range",
+ "base": "main 3ac3f5f33 + lane commits, dist 114 pages",
+ "totals": {
+  "defects": 68,
+  "verified": 55,
+  "unverified": 13,
+  "occurrences": 95,
+  "occurrencesVerified": 70
+ },
+ "defects": [
+  {
+   "route": "/articles/20-antisovetov-pastoru/",
+   "anchor": "articles-20-antisovetov-pastoru-faq-a1",
+   "kind": "closed-accordion-body",
+   "occurrences": 4,
+   "suggestion": {
+    "anchor": "faq",
+    "tag": "h2",
+    "rule": "preceding-section"
+   },
+   "verified": true,
+   "verifiedOccurrences": 4
+  },
+  {
+   "route": "/articles/20-antisovetov-pastoru/",
+   "anchor": "articles-20-antisovetov-pastoru-faq-a2",
+   "kind": "closed-accordion-body",
+   "occurrences": 1,
+   "suggestion": {
+    "anchor": "faq",
+    "tag": "h2",
+    "rule": "preceding-section"
+   },
+   "verified": true,
+   "verifiedOccurrences": 1
+  },
+  {
+   "route": "/articles/20-antisovetov-pastoru/",
+   "anchor": "articles-20-antisovetov-pastoru-faq-a3",
+   "kind": "closed-accordion-body",
+   "occurrences": 1,
+   "suggestion": {
+    "anchor": "faq",
+    "tag": "h2",
+    "rule": "preceding-section"
+   },
+   "verified": true,
+   "verifiedOccurrences": 1
+  },
+  {
+   "route": "/articles/20-antisovetov-pastoru/",
+   "anchor": "articles-20-antisovetov-pastoru-faq-a4",
+   "kind": "closed-accordion-body",
+   "occurrences": 2,
+   "suggestion": {
+    "anchor": "faq",
+    "tag": "h2",
+    "rule": "preceding-section"
+   },
+   "verified": true,
+   "verifiedOccurrences": 2
+  },
+  {
+   "route": "/articles/20-antisovetov-pastoru/",
+   "anchor": "articles-20-antisovetov-pastoru-faq-a5",
+   "kind": "closed-accordion-body",
+   "occurrences": 1,
+   "suggestion": {
+    "anchor": "faq",
+    "tag": "h2",
+    "rule": "preceding-section"
+   },
+   "verified": true,
+   "verifiedOccurrences": 1
+  },
+  {
+   "route": "/articles/20-antisovetov-pastoru/",
+   "anchor": "articles-20-antisovetov-pastoru-faq-a6",
+   "kind": "closed-accordion-body",
+   "occurrences": 2,
+   "suggestion": {
+    "anchor": "faq",
+    "tag": "h2",
+    "rule": "preceding-section"
+   },
+   "verified": true,
+   "verifiedOccurrences": 2
+  },
+  {
+   "route": "/articles/chto-bibliya-nazyvaet-serdcem/",
+   "anchor": "main-content",
+   "kind": "document-root",
+   "occurrences": 1,
+   "suggestion": {
+    "anchor": "summary-title-auto",
+    "tag": "h2",
+    "rule": "following-section"
+   },
+   "verified": true,
+   "verifiedOccurrences": 1
+  },
+  {
+   "route": "/articles/dzhon-gill-chast-3-nasledie/",
+   "anchor": "sec-church-gov-polity",
+   "kind": "inline",
+   "occurrences": 3,
+   "suggestion": {
+    "anchor": "sec-church-gov",
+    "tag": "h3",
+    "rule": "preceding-section"
+   },
+   "verified": true,
+   "verifiedOccurrences": 3
+  },
+  {
+   "route": "/articles/hermenevticheskaya-otsenka-hristotsentrichnoy-germenevtiki/",
+   "anchor": "articles-hermenevticheskaya-otsenka-hristotsentrichnoy-germenevtiki-faq-a1",
+   "kind": "closed-accordion-body",
+   "occurrences": 1,
+   "suggestion": {
+    "anchor": "spravka",
+    "tag": "h2",
+    "rule": "preceding-section"
+   },
+   "verified": true,
+   "verifiedOccurrences": 1
+  },
+  {
+   "route": "/articles/hermenevticheskaya-otsenka-hristotsentrichnoy-germenevtiki/",
+   "anchor": "articles-hermenevticheskaya-otsenka-hristotsentrichnoy-germenevtiki-faq-a2",
+   "kind": "closed-accordion-body",
+   "occurrences": 1,
+   "suggestion": {
+    "anchor": "spravka",
+    "tag": "h2",
+    "rule": "preceding-section"
+   },
+   "verified": true,
+   "verifiedOccurrences": 1
+  },
+  {
+   "route": "/articles/hermenevticheskaya-otsenka-hristotsentrichnoy-germenevtiki/",
+   "anchor": "articles-hermenevticheskaya-otsenka-hristotsentrichnoy-germenevtiki-faq-a3",
+   "kind": "closed-accordion-body",
+   "occurrences": 1,
+   "suggestion": {
+    "anchor": "spravka",
+    "tag": "h2",
+    "rule": "preceding-section"
+   },
+   "verified": true,
+   "verifiedOccurrences": 1
+  },
+  {
+   "route": "/articles/hermenevticheskaya-otsenka-hristotsentrichnoy-germenevtiki/",
+   "anchor": "content",
+   "kind": "document-root",
+   "occurrences": 1,
+   "suggestion": {
+    "anchor": "summary-title-auto",
+    "tag": "h2",
+    "rule": "following-section"
+   },
+   "verified": false,
+   "verifiedOccurrences": 0,
+   "sectionCandidates": [
+    {
+     "id": "sec-question-posed",
+     "tag": "h4",
+     "covers": 1,
+     "size": 3461
+    },
+    {
+     "id": "sec-exceptions-theological",
+     "tag": "h4",
+     "covers": 1,
+     "size": 15699
+    },
+    {
+     "id": "note-endnotes-articles-hermenevticheskaya-otsenka-hristotsentrichnoy-germenevtiki",
+     "tag": "h2",
+     "covers": 1,
+     "size": 18274
+    },
+    {
+     "id": "sec-assessment",
+     "tag": "h3",
+     "covers": 1,
+     "size": 25653
+    }
+   ],
+   "position": "inside-some-section"
+  },
+  {
+   "route": "/articles/kak-menyaetsya-serdce/",
+   "anchor": "main-content",
+   "kind": "document-root",
+   "occurrences": 1,
+   "suggestion": {
+    "anchor": "summary-title-auto",
+    "tag": "h2",
+    "rule": "following-section"
+   },
+   "verified": true,
+   "verifiedOccurrences": 1
+  },
+  {
+   "route": "/articles/kod-da-vinchi/",
+   "anchor": "articles-kod-da-vinchi-faq-a1",
+   "kind": "closed-accordion-body",
+   "occurrences": 1,
+   "suggestion": {
+    "anchor": "sec-faq",
+    "tag": "h2",
+    "rule": "preceding-section"
+   },
+   "verified": true,
+   "verifiedOccurrences": 1
+  },
+  {
+   "route": "/articles/kod-da-vinchi/",
+   "anchor": "articles-kod-da-vinchi-faq-a2",
+   "kind": "closed-accordion-body",
+   "occurrences": 1,
+   "suggestion": {
+    "anchor": "sec-faq",
+    "tag": "h2",
+    "rule": "preceding-section"
+   },
+   "verified": true,
+   "verifiedOccurrences": 1
+  },
+  {
+   "route": "/articles/kod-da-vinchi/",
+   "anchor": "articles-kod-da-vinchi-faq-a3",
+   "kind": "closed-accordion-body",
+   "occurrences": 2,
+   "suggestion": {
+    "anchor": "sec-faq",
+    "tag": "h2",
+    "rule": "preceding-section"
+   },
+   "verified": true,
+   "verifiedOccurrences": 2
+  },
+  {
+   "route": "/articles/kod-da-vinchi/",
+   "anchor": "articles-kod-da-vinchi-faq-a4",
+   "kind": "closed-accordion-body",
+   "occurrences": 1,
+   "suggestion": {
+    "anchor": "sec-faq",
+    "tag": "h2",
+    "rule": "preceding-section"
+   },
+   "verified": true,
+   "verifiedOccurrences": 1
+  },
+  {
+   "route": "/articles/kod-da-vinchi/",
+   "anchor": "articles-kod-da-vinchi-faq-a5",
+   "kind": "closed-accordion-body",
+   "occurrences": 1,
+   "suggestion": {
+    "anchor": "sec-faq",
+    "tag": "h2",
+    "rule": "preceding-section"
+   },
+   "verified": true,
+   "verifiedOccurrences": 1
+  },
+  {
+   "route": "/articles/kod-da-vinchi/",
+   "anchor": "articles-kod-da-vinchi-faq-a6",
+   "kind": "closed-accordion-body",
+   "occurrences": 1,
+   "suggestion": {
+    "anchor": "sec-faq",
+    "tag": "h2",
+    "rule": "preceding-section"
+   },
+   "verified": true,
+   "verifiedOccurrences": 1
+  },
+  {
+   "route": "/articles/kod-da-vinchi/",
+   "anchor": "articles-kod-da-vinchi-faq-a7",
+   "kind": "closed-accordion-body",
+   "occurrences": 1,
+   "suggestion": {
+    "anchor": "sec-faq",
+    "tag": "h2",
+    "rule": "preceding-section"
+   },
+   "verified": true,
+   "verifiedOccurrences": 1
+  },
+  {
+   "route": "/articles/kod-da-vinchi/",
+   "anchor": "articles-kod-da-vinchi-faq-a8",
+   "kind": "closed-accordion-body",
+   "occurrences": 1,
+   "suggestion": {
+    "anchor": "sec-faq",
+    "tag": "h2",
+    "rule": "preceding-section"
+   },
+   "verified": true,
+   "verifiedOccurrences": 1
+  },
+  {
+   "route": "/articles/kod-da-vinchi/",
+   "anchor": "timelineAnim",
+   "kind": "container",
+   "occurrences": 1,
+   "suggestion": {
+    "anchor": "sec-dates",
+    "tag": "h2",
+    "rule": "preceding-section"
+   },
+   "verified": true,
+   "verifiedOccurrences": 1
+  },
+  {
+   "route": "/articles/krajne-li-isporcheno-serdce/",
+   "anchor": "articles-krajne-li-isporcheno-serdce-faq-a1",
+   "kind": "closed-accordion-body",
+   "occurrences": 2,
+   "suggestion": {
+    "anchor": "spravka",
+    "tag": "h2",
+    "rule": "preceding-section"
+   },
+   "verified": true,
+   "verifiedOccurrences": 2
+  },
+  {
+   "route": "/articles/krajne-li-isporcheno-serdce/",
+   "anchor": "articles-krajne-li-isporcheno-serdce-faq-a2",
+   "kind": "closed-accordion-body",
+   "occurrences": 1,
+   "suggestion": {
+    "anchor": "spravka",
+    "tag": "h2",
+    "rule": "preceding-section"
+   },
+   "verified": true,
+   "verifiedOccurrences": 1
+  },
+  {
+   "route": "/articles/krajne-li-isporcheno-serdce/",
+   "anchor": "articles-krajne-li-isporcheno-serdce-faq-a3",
+   "kind": "closed-accordion-body",
+   "occurrences": 1,
+   "suggestion": {
+    "anchor": "spravka",
+    "tag": "h2",
+    "rule": "preceding-section"
+   },
+   "verified": true,
+   "verifiedOccurrences": 1
+  },
+  {
+   "route": "/articles/krajne-li-isporcheno-serdce/",
+   "anchor": "articles-krajne-li-isporcheno-serdce-faq-q1",
+   "kind": "control",
+   "occurrences": 1,
+   "suggestion": {
+    "anchor": "spravka",
+    "tag": "h2",
+    "rule": "preceding-section"
+   },
+   "verified": true,
+   "verifiedOccurrences": 1
+  },
+  {
+   "route": "/articles/krajne-li-isporcheno-serdce/",
+   "anchor": "articles-krajne-li-isporcheno-serdce-faq-q2",
+   "kind": "control",
+   "occurrences": 1,
+   "suggestion": {
+    "anchor": "spravka",
+    "tag": "h2",
+    "rule": "preceding-section"
+   },
+   "verified": true,
+   "verifiedOccurrences": 1
+  },
+  {
+   "route": "/articles/krajne-li-isporcheno-serdce/",
+   "anchor": "main-content",
+   "kind": "document-root",
+   "occurrences": 1,
+   "suggestion": {
+    "anchor": "summary-title-auto",
+    "tag": "h2",
+    "rule": "following-section"
+   },
+   "verified": false,
+   "verifiedOccurrences": 0,
+   "sectionCandidates": [
+    {
+     "id": "spravka",
+     "tag": "h2",
+     "covers": 1,
+     "size": 2046
+    },
+    {
+     "id": "greh-vyrezannyy",
+     "tag": "h2",
+     "covers": 1,
+     "size": 4732
+    },
+    {
+     "id": "otnositsya-li-k-veruyushchemu",
+     "tag": "h2",
+     "covers": 1,
+     "size": 6850
+    },
+    {
+     "id": "serdce-istochnik-samoobmana",
+     "tag": "h2",
+     "covers": 1,
+     "size": 6859
+    }
+   ],
+   "position": "inside-some-section"
+  },
+  {
+   "route": "/articles/lot-i-sodom/",
+   "anchor": "content",
+   "kind": "document-root",
+   "occurrences": 2,
+   "suggestion": {
+    "anchor": "lot-summary-title",
+    "tag": "h2",
+    "rule": "following-section"
+   },
+   "verified": false,
+   "verifiedOccurrences": 0,
+   "sectionCandidates": [],
+   "position": "before-first-section"
+  },
+  {
+   "route": "/articles/lot-i-sodom/",
+   "anchor": "lot-family-caption",
+   "kind": "inline",
+   "occurrences": 1,
+   "suggestion": {
+    "anchor": "sec-canonical-verdict",
+    "tag": "h2",
+    "rule": "preceding-section"
+   },
+   "verified": true,
+   "verifiedOccurrences": 1
+  },
+  {
+   "route": "/articles/lot-i-sodom/",
+   "anchor": "lot-journey-caption",
+   "kind": "inline",
+   "occurrences": 1,
+   "suggestion": {
+    "anchor": "sec-abraham-lot",
+    "tag": "h2",
+    "rule": "preceding-section"
+   },
+   "verified": true,
+   "verifiedOccurrences": 1
+  },
+  {
+   "route": "/articles/myslennaya-zhizn-serdca/",
+   "anchor": "main-content",
+   "kind": "document-root",
+   "occurrences": 1,
+   "suggestion": {
+    "anchor": "summary-title-auto",
+    "tag": "h2",
+    "rule": "following-section"
+   },
+   "verified": true,
+   "verifiedOccurrences": 1
+  },
+  {
+   "route": "/articles/novoe-serdce/",
+   "anchor": "main-content",
+   "kind": "document-root",
+   "occurrences": 1,
+   "suggestion": {
+    "anchor": "summary-title-auto",
+    "tag": "h2",
+    "rule": "following-section"
+   },
+   "verified": true,
+   "verifiedOccurrences": 1
+  },
+  {
+   "route": "/articles/osvobozhdennoe-serdce/",
+   "anchor": "main-content",
+   "kind": "document-root",
+   "occurrences": 1,
+   "suggestion": {
+    "anchor": "summary-title-auto",
+    "tag": "h2",
+    "rule": "following-section"
+   },
+   "verified": true,
+   "verifiedOccurrences": 1
+  },
+  {
+   "route": "/articles/podrostok-za-kadrom-roditelyam-posle-razoblacheniya/",
+   "anchor": "do-krizisa",
+   "kind": "inline",
+   "occurrences": 2,
+   "suggestion": {
+    "anchor": "ответственность-необращённого-ребёнка",
+    "tag": "h3",
+    "rule": "preceding-section"
+   },
+   "verified": false,
+   "verifiedOccurrences": 0,
+   "sectionCandidates": [
+    {
+     "id": "писание",
+     "tag": "h3",
+     "covers": 2,
+     "size": 397
+    },
+    {
+     "id": "что-прежний-уклад-дома-объясняет-в-кризисе",
+     "tag": "h3",
+     "covers": 2,
+     "size": 1600
+    },
+    {
+     "id": "источники-и-сверка",
+     "tag": "h2",
+     "covers": 2,
+     "size": 4366
+    },
+    {
+     "id": "ne-spasiteli-ne-zriteli",
+     "tag": "h2",
+     "covers": 2,
+     "size": 4894
+    }
+   ],
+   "position": "inside-some-section"
+  },
+  {
+   "route": "/articles/podrostok-za-kadrom-roditelyam-posle-razoblacheniya/",
+   "anchor": "ispravit-vred",
+   "kind": "inline",
+   "occurrences": 3,
+   "suggestion": {
+    "anchor": "poiman-ne-raven-pokayalsya",
+    "tag": "h2",
+    "rule": "preceding-section"
+   },
+   "verified": true,
+   "verifiedOccurrences": 3
+  },
+  {
+   "route": "/articles/podrostok-za-kadrom-roditelyam-posle-razoblacheniya/",
+   "anchor": "ne-pokupat-prinyatie",
+   "kind": "inline",
+   "occurrences": 1,
+   "suggestion": {
+    "anchor": "roditeli-tozhe-na-svet",
+    "tag": "h2",
+    "rule": "preceding-section"
+   },
+   "verified": true,
+   "verifiedOccurrences": 1
+  },
+  {
+   "route": "/articles/podrostok-za-kadrom-roditelyam-posle-razoblacheniya/",
+   "anchor": "ne-tolko-ubrat",
+   "kind": "inline",
+   "occurrences": 4,
+   "suggestion": {
+    "anchor": "где-божья-заповедь-а-где-домашнее-правило",
+    "tag": "h3",
+    "rule": "preceding-section"
+   },
+   "verified": false,
+   "verifiedOccurrences": 0,
+   "sectionCandidates": [
+    {
+     "id": "писание",
+     "tag": "h3",
+     "covers": 4,
+     "size": 397
+    },
+    {
+     "id": "закрыть-опасный-доступ-и-наполнить-дом-жизнью",
+     "tag": "h3",
+     "covers": 4,
+     "size": 1759
+    },
+    {
+     "id": "источники-и-сверка",
+     "tag": "h2",
+     "covers": 4,
+     "size": 4366
+    },
+    {
+     "id": "rebenok-kotoryy-est",
+     "tag": "h2",
+     "covers": 4,
+     "size": 4591
+    }
+   ],
+   "position": "inside-some-section"
+  },
+  {
+   "route": "/articles/podrostok-za-kadrom-roditelyam-posle-razoblacheniya/",
+   "anchor": "net-moralnoy-komnaty-ozhidaniya",
+   "kind": "inline",
+   "occurrences": 1,
+   "suggestion": {
+    "anchor": "ne-spasiteli-ne-zriteli",
+    "tag": "h2",
+    "rule": "preceding-section"
+   },
+   "verified": true,
+   "verifiedOccurrences": 1
+  },
+  {
+   "route": "/articles/podrostok-za-kadrom-roditelyam-posle-razoblacheniya/",
+   "anchor": "peresmatrivat-prichinu",
+   "kind": "inline",
+   "occurrences": 2,
+   "suggestion": {
+    "anchor": "doverie-ne-pereklyuchatel",
+    "tag": "h2",
+    "rule": "preceding-section"
+   },
+   "verified": true,
+   "verifiedOccurrences": 2
+  },
+  {
+   "route": "/articles/religioznoe-serdce/",
+   "anchor": "main-content",
+   "kind": "document-root",
+   "occurrences": 1,
+   "suggestion": {
+    "anchor": "summary-title-auto",
+    "tag": "h2",
+    "rule": "following-section"
+   },
+   "verified": true,
+   "verifiedOccurrences": 1
+  },
+  {
+   "route": "/articles/rimlyanam-7-veruyushchiy-ili-neveruyushchiy/",
+   "anchor": "main-content",
+   "kind": "document-root",
+   "occurrences": 1,
+   "suggestion": {
+    "anchor": "summary-title-auto",
+    "tag": "h2",
+    "rule": "following-section"
+   },
+   "verified": true,
+   "verifiedOccurrences": 1
+  },
+  {
+   "route": "/articles/serdce-hrista-k-nemoshchnym/",
+   "anchor": "main-content",
+   "kind": "document-root",
+   "occurrences": 1,
+   "suggestion": {
+    "anchor": "summary-title-auto",
+    "tag": "h2",
+    "rule": "following-section"
+   },
+   "verified": true,
+   "verifiedOccurrences": 1
+  },
+  {
+   "route": "/articles/serdce-i-duh/",
+   "anchor": "main-content",
+   "kind": "document-root",
+   "occurrences": 1,
+   "suggestion": {
+    "anchor": "summary-title-auto",
+    "tag": "h2",
+    "rule": "following-section"
+   },
+   "verified": true,
+   "verifiedOccurrences": 1
+  },
+  {
+   "route": "/articles/serdce-i-iskushenie/",
+   "anchor": "main-content",
+   "kind": "document-root",
+   "occurrences": 1,
+   "suggestion": {
+    "anchor": "summary-title-auto",
+    "tag": "h2",
+    "rule": "following-section"
+   },
+   "verified": true,
+   "verifiedOccurrences": 1
+  },
+  {
+   "route": "/articles/serdce-i-sokrovishche/",
+   "anchor": "main-content",
+   "kind": "document-root",
+   "occurrences": 1,
+   "suggestion": {
+    "anchor": "summary-title-auto",
+    "tag": "h2",
+    "rule": "following-section"
+   },
+   "verified": true,
+   "verifiedOccurrences": 1
+  },
+  {
+   "route": "/articles/serdce-i-telo/",
+   "anchor": "main-content",
+   "kind": "document-root",
+   "occurrences": 1,
+   "suggestion": {
+    "anchor": "summary-title-auto",
+    "tag": "h2",
+    "rule": "following-section"
+   },
+   "verified": true,
+   "verifiedOccurrences": 1
+  },
+  {
+   "route": "/articles/serdce-i-yazyk/",
+   "anchor": "main-content",
+   "kind": "document-root",
+   "occurrences": 1,
+   "suggestion": {
+    "anchor": "summary-title-auto",
+    "tag": "h2",
+    "rule": "following-section"
+   },
+   "verified": true,
+   "verifiedOccurrences": 1
+  },
+  {
+   "route": "/articles/serdce-ne-v-odinochku/",
+   "anchor": "main-content",
+   "kind": "document-root",
+   "occurrences": 1,
+   "suggestion": {
+    "anchor": "summary-title-auto",
+    "tag": "h2",
+    "rule": "following-section"
+   },
+   "verified": true,
+   "verifiedOccurrences": 1
+  },
+  {
+   "route": "/articles/serdce-pod-skorbyu/",
+   "anchor": "main-content",
+   "kind": "document-root",
+   "occurrences": 1,
+   "suggestion": {
+    "anchor": "summary-title-auto",
+    "tag": "h2",
+    "rule": "following-section"
+   },
+   "verified": true,
+   "verifiedOccurrences": 1
+  },
+  {
+   "route": "/articles/skrytye-idoly-serdca/",
+   "anchor": "main-content",
+   "kind": "document-root",
+   "occurrences": 1,
+   "suggestion": {
+    "anchor": "summary-title-auto",
+    "tag": "h2",
+    "rule": "following-section"
+   },
+   "verified": true,
+   "verifiedOccurrences": 1
+  },
+  {
+   "route": "/articles/sovest-vnutrenniy-sud/",
+   "anchor": "main-content",
+   "kind": "document-root",
+   "occurrences": 1,
+   "suggestion": {
+    "anchor": "summary-title-auto",
+    "tag": "h2",
+    "rule": "following-section"
+   },
+   "verified": true,
+   "verifiedOccurrences": 1
+  },
+  {
+   "route": "/articles/starye-dorozhki-serdca/",
+   "anchor": "main-content",
+   "kind": "document-root",
+   "occurrences": 1,
+   "suggestion": {
+    "anchor": "summary-title-auto",
+    "tag": "h2",
+    "rule": "following-section"
+   },
+   "verified": true,
+   "verifiedOccurrences": 1
+  },
+  {
+   "route": "/articles/strah-bozhij-rabskij-ili-synovnij/",
+   "anchor": "main-content",
+   "kind": "document-root",
+   "occurrences": 1,
+   "suggestion": {
+    "anchor": "summary-title-auto",
+    "tag": "h2",
+    "rule": "following-section"
+   },
+   "verified": true,
+   "verifiedOccurrences": 1
+  },
+  {
+   "route": "/articles/svoboda-vo-hriste/",
+   "anchor": "main-content",
+   "kind": "document-root",
+   "occurrences": 1,
+   "suggestion": {
+    "anchor": "summary-title-auto",
+    "tag": "h2",
+    "rule": "following-section"
+   },
+   "verified": true,
+   "verifiedOccurrences": 1
+  },
+  {
+   "route": "/articles/tma-na-serdce/",
+   "anchor": "main-content",
+   "kind": "document-root",
+   "occurrences": 1,
+   "suggestion": {
+    "anchor": "summary-title-auto",
+    "tag": "h2",
+    "rule": "following-section"
+   },
+   "verified": true,
+   "verifiedOccurrences": 1
+  },
+  {
+   "route": "/hard-texts/angely-pod-mrakom-iuda-6-7-2-petra-2/",
+   "anchor": "main-content",
+   "kind": "document-root",
+   "occurrences": 2,
+   "suggestion": {
+    "anchor": "коротко",
+    "tag": "h2",
+    "rule": "following-section"
+   },
+   "verified": false,
+   "verifiedOccurrences": 0,
+   "sectionCandidates": [
+    {
+     "id": "footnote-label",
+     "tag": "h2",
+     "covers": 2,
+     "size": 4496
+    }
+   ],
+   "position": "inside-some-section"
+  },
+  {
+   "route": "/hard-texts/blagovestie-mertvym-1-petra-4-5-6/",
+   "anchor": "main-content",
+   "kind": "document-root",
+   "occurrences": 2,
+   "suggestion": {
+    "anchor": "коротко",
+    "tag": "h2",
+    "rule": "following-section"
+   },
+   "verified": false,
+   "verifiedOccurrences": 0,
+   "sectionCandidates": [
+    {
+     "id": "footnote-label",
+     "tag": "h2",
+     "covers": 2,
+     "size": 4038
+    }
+   ],
+   "position": "inside-some-section"
+  },
+  {
+   "route": "/hard-texts/duhi-v-temnice-noi-kreshchenie-pobeda/",
+   "anchor": "main-content",
+   "kind": "document-root",
+   "occurrences": 2,
+   "suggestion": {
+    "anchor": "коротко",
+    "tag": "h2",
+    "rule": "following-section"
+   },
+   "verified": false,
+   "verifiedOccurrences": 0,
+   "sectionCandidates": [
+    {
+     "id": "footnote-label",
+     "tag": "h2",
+     "covers": 2,
+     "size": 4994
+    }
+   ],
+   "position": "inside-some-section"
+  },
+  {
+   "route": "/hard-texts/enoh-prorochestvoval-iuda-14-15-4q204/",
+   "anchor": "main-content",
+   "kind": "document-root",
+   "occurrences": 2,
+   "suggestion": {
+    "anchor": "коротко",
+    "tag": "h2",
+    "rule": "following-section"
+   },
+   "verified": false,
+   "verifiedOccurrences": 0,
+   "sectionCandidates": [
+    {
+     "id": "footnote-label",
+     "tag": "h2",
+     "covers": 2,
+     "size": 4327
+    }
+   ],
+   "position": "inside-some-section"
+  },
+  {
+   "route": "/hard-texts/kniga-enoha-kotoroy-ne-bylo-kak-raznye-proizvedeniya-stali-korpusom/",
+   "anchor": "main-content",
+   "kind": "document-root",
+   "occurrences": 2,
+   "suggestion": {
+    "anchor": "коротко",
+    "tag": "h2",
+    "rule": "following-section"
+   },
+   "verified": false,
+   "verifiedOccurrences": 0,
+   "sectionCandidates": [
+    {
+     "id": "footnote-label",
+     "tag": "h2",
+     "covers": 2,
+     "size": 11255
+    }
+   ],
+   "position": "inside-some-section"
+  },
+  {
+   "route": "/hard-texts/mozhno-li-doveryat-1-enohu-kanonicheskiy-audit/",
+   "anchor": "main-content",
+   "kind": "document-root",
+   "occurrences": 2,
+   "suggestion": {
+    "anchor": "коротко",
+    "tag": "h2",
+    "rule": "following-section"
+   },
+   "verified": false,
+   "verifiedOccurrences": 0,
+   "sectionCandidates": [
+    {
+     "id": "footnote-label",
+     "tag": "h2",
+     "covers": 2,
+     "size": 11189
+    }
+   ],
+   "position": "inside-some-section"
+  },
+  {
+   "route": "/journal/dossiers/g3/history/",
+   "anchor": "g3-year-2019",
+   "kind": "inline",
+   "occurrences": 1,
+   "suggestion": {
+    "anchor": "g3-later-title",
+    "tag": "h2",
+    "rule": "preceding-section"
+   },
+   "verified": true,
+   "verifiedOccurrences": 1
+  },
+  {
+   "route": "/nagornaya/",
+   "anchor": "nagFontInc",
+   "kind": "control",
+   "occurrences": 2,
+   "suggestion": {
+    "anchor": "nag-study-title",
+    "tag": "h1",
+    "rule": "preceding-section"
+   },
+   "verified": true,
+   "verifiedOccurrences": 2
+  },
+  {
+   "route": "/nagornaya/chast-1/",
+   "anchor": "main-content",
+   "kind": "document-root",
+   "occurrences": 2,
+   "suggestion": {
+    "anchor": "summary-title-auto",
+    "tag": "h2",
+    "rule": "following-section"
+   },
+   "verified": false,
+   "verifiedOccurrences": 1,
+   "sectionCandidates": [
+    {
+     "id": "x-финал-два-строителя",
+     "tag": "h2",
+     "covers": 2,
+     "size": 5080
+    },
+    {
+     "id": "viii-горе-вам-у-луки-лк-62426",
+     "tag": "h2",
+     "covers": 1,
+     "size": 953
+    },
+    {
+     "id": "iv-шесть-антитез-кульминаций-мф-52148",
+     "tag": "h2",
+     "covers": 1,
+     "size": 2172
+    },
+    {
+     "id": "vii-блаженства-матфей-против-луки",
+     "tag": "h2",
+     "covers": 1,
+     "size": 2446
+    }
+   ],
+   "position": "inside-some-section"
+  },
+  {
+   "route": "/nagornaya/chast-2/",
+   "anchor": "main-content",
+   "kind": "document-root",
+   "occurrences": 2,
+   "suggestion": {
+    "anchor": "summary-title-auto",
+    "tag": "h2",
+    "rule": "following-section"
+   },
+   "verified": false,
+   "verifiedOccurrences": 0,
+   "sectionCandidates": [
+    {
+     "id": "vii-аргумент-перевода-арамейский-греческий",
+     "tag": "h2",
+     "covers": 1,
+     "size": 696
+    }
+   ],
+   "position": "inside-some-section"
+  },
+  {
+   "route": "/nagornaya/chast-3/",
+   "anchor": "main-content",
+   "kind": "document-root",
+   "occurrences": 1,
+   "suggestion": {
+    "anchor": "summary-title-auto",
+    "tag": "h2",
+    "rule": "following-section"
+   },
+   "verified": true,
+   "verifiedOccurrences": 1
+  },
+  {
+   "route": "/nagornaya/seriya/",
+   "anchor": "aboutSeriesProseLabel",
+   "kind": "inline",
+   "occurrences": 2,
+   "suggestion": {
+    "anchor": "summary-title-auto",
+    "tag": "h2",
+    "rule": "preceding-section"
+   },
+   "verified": true,
+   "verifiedOccurrences": 2
+  }
+ ]
+}
