@@ -8,13 +8,15 @@
  * face remains whole. Raster audit receives BOTH clean sheets, not just the
  * first face, while the full unmarked paper is retained as a witness.
  */
-import { createServer } from 'node:http';
-import { readFile, stat, mkdir, writeFile } from 'node:fs/promises';
+import { servePrintDist } from './lib/print-dist-http.mjs';
+import { readFile, mkdir, writeFile } from 'node:fs/promises';
 import { existsSync } from 'node:fs';
-import { join, extname, dirname } from 'node:path';
+import { join, dirname } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { execFileSync } from 'node:child_process';
 import { chromium } from 'playwright';
+import { parseFragment } from 'parse5';
+import assert from 'node:assert/strict';
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..');
 const DIST = join(ROOT, 'dist');
@@ -26,26 +28,39 @@ const INNER_SELECTOR = '.flip-card-inner,.heart-flip-inner,.error-flip-inner';
 const FACE_SELECTOR = '.flip-card-front,.flip-card-back,.heart-flip-front,.heart-flip-back,.error-flip-front,.error-flip-back';
 const SCREEN_HINT = 'Нажмите, чтобы увидеть оригинал.';
 const normalize = (value) => String(value).normalize('NFKC').toLowerCase().replace(/[\s\u00ad\u200b-\u200d-]/g, '');
-const MIME = { '.html':'text/html', '.css':'text/css', '.js':'text/javascript', '.svg':'image/svg+xml', '.webp':'image/webp', '.png':'image/png', '.json':'application/json', '.woff2':'font/woff2' };
 
-async function serve() {
-  const server = createServer(async (req, res) => {
-    try {
-      const pathname = decodeURIComponent(req.url.split('?')[0]);
-      let file = join(DIST, pathname);
-      try { if ((await stat(file)).isDirectory()) file = join(file, 'index.html'); }
-      catch { file = join(ROOT, pathname); }
-      const body = await readFile(file);
-      res.writeHead(200, { 'content-type': MIME[extname(file)] || 'application/octet-stream' });
-      res.end(body);
-    } catch {
-      res.writeHead(404);
-      res.end('not found');
-    }
-  });
-  await new Promise((resolve) => server.listen(0, '127.0.0.1', resolve));
-  return { server, base: `http://127.0.0.1:${server.address().port}` };
-}
+
+const norm=s=>s.normalize('NFKC').replace(/\u00ad/g,'').replace(/\s+/gu,' ').trim();
+const attr=(n,k)=>n.attrs?.find(x=>x.name===k)?.value;
+const has=(n,k)=>attr(n,'class')?.split(/\s+/).includes(k);
+const find=(n,f)=>[...(f(n)?[n]:[]),...(n.childNodes||[]).flatMap(c=>find(c,f))];
+const text=(n)=>{if(attr(n,'data-print-policy')==='exclude')return ''; if(n.nodeName==='#text')return n.value;const t=(n.childNodes||[]).map(text).join(' ');return attr(n,'style')?.includes('text-transform: uppercase')?t.toUpperCase():t;};
+const one=(xs)=>{assert.equal(xs.length,1);return xs[0]};
+const tree=parseFragment(await readFile(join(ROOT,'src/components/article-pilots/gill-part1/GillPart1SectionConversion.astro'),'utf8'));
+const card=one(find(tree,n=>has(n,'gill-hymn-card')));
+const faces=['flip-card-front','flip-card-back'].map(k=>one(find(card,n=>has(n,k))));
+const expected=faces.map(n=>norm(text(n)));
+const head=norm(text(one((faces[0].childNodes||[]).filter(n=>n.tagName==='div'&&attr(n,'style')?.includes('text-transform: uppercase')))));
+const siblings=card.parentNode.childNodes, next=siblings.slice(siblings.indexOf(card)+1).find(n=>n.tagName);
+assert.equal(next.tagName,'p');
+const anchor=norm(text(next)).split(' ').slice(0,7).join(' ');
+function locate(pdf){const pages=pdf.split('\f');return [pages.flatMap((p,i)=>{const t=norm(p);return t.split(head).length===2&&head+t.split(head)[1]===expected[0]?[i+1]:[]}),pages.flatMap((p,i)=>{const t=norm(p);return t.split(anchor).length===2&&t.split(anchor)[0].trim()===expected[1]?[i+1]:[]})];}
+const pass=m=>m.every(x=>x.length===1)&&m[1][0]===m[0][0]+1;
+
+const p0=expected[0],p1=expected[1]+' '+anchor,w=p0.split(' ');
+const bad=[
+ [w.slice(0,2).reverse().join(' ')+' '+w.slice(2).join(' '),p1],
+ [w.slice(0,3).concat(w.slice(4)).join(' '),p1],
+ [p0+' EXTRA',p1],[p0,expected[1]+' EXTRA '+anchor],
+ [p0,expected[1]+' '+expected[1]+' '+anchor],
+ [w.slice(0,2).join('')+' '+w.slice(2).join(' '),p1],
+ [w.slice(0,2).join('-')+' '+w.slice(2).join(' '),p1],
+ [p0,'interruption',p1]
+];
+assert(pass(locate([p0,p1].join('\f'))));
+assert(bad.every(x=>!pass(locate(x.join('\f')))));
+
+console.log("Authored reversible-face text: 8/8 negative controls");
 
 function tokenPage(text, token) {
   const pages = text.split('\f');
@@ -70,7 +85,7 @@ async function removeAuditMarkers(page) {
 
 await mkdir(OUT, { recursive: true });
 await mkdir(MARKERS, { recursive: true });
-const { server, base } = await serve();
+const { server, base, witness } = await servePrintDist({ ROOT, DIST });
 const pinned = process.env.GB_PLAYWRIGHT_CHROMIUM || '/opt/pw-browsers/chromium';
 const browser = await chromium.launch(existsSync(pinned) ? { executablePath: pinned } : {});
 const report = { route: ROUTE, screen: null, modes: [], restored: null, failures: [] };
@@ -79,7 +94,8 @@ try {
   const context = await browser.newContext({ viewport: { width: 1240, height: 900 } });
   const page = await context.newPage();
   await page.route(/gospod-bog\.ru|mc\.yandex/, (route) => route.abort());
-  await page.goto(base + ROUTE, { waitUntil: 'networkidle' });
+  const response=await page.goto(base + ROUTE, { waitUntil: 'networkidle' });
+  if(!response?.ok())throw Error('route not served');
   await page.evaluate(async () => { if (document.fonts?.ready) await document.fonts.ready; });
 
   const cardCount = await page.locator(CARD_SELECTOR).count();
@@ -279,11 +295,8 @@ try {
     const fullCleanPdf = join(MARKERS, mode.name + '-clean.pdf');
     await page.pdf({ path: fullCleanPdf, format: mode.format, printBackground: true, preferCSSPageSize: true });
     const cleanText = execFileSync('pdftotext', ['-layout', fullCleanPdf, '-'], { encoding: 'utf8', maxBuffer: 8 * 1024 * 1024 });
-    const cleanPages = cleanText.split('\f').map(normalize);
-    const cleanFacePages = snapshot.faceTexts.map(lines => {
-      const expected = lines.map(normalize).filter(Boolean);
-      return cleanPages.flatMap((paper, index) => expected.every(line => paper.includes(line)) ? [index + 1] : []);
-    });
+    const cleanFacePages = locate(cleanText);
+    if (!pass(cleanFacePages) || JSON.stringify(snapshot.faceTexts.map(lines => norm(lines.join(' ')))) !== JSON.stringify(expected)) report.failures.push(mode.name + ': authored clean-face integrity mismatch');
     if (normalize(cleanText).includes(normalize(SCREEN_HINT))) report.failures.push(mode.name + ': screen-only hint leaked into clean PDF');
     const info = execFileSync('pdfinfo', [fullCleanPdf], { encoding: 'utf8', env: { ...process.env, LC_ALL: 'C' } });
     const size = info.match(/^Page size:\s+([\d.]+) x ([\d.]+) pts/m);
@@ -387,10 +400,8 @@ try {
           const pdf = join(MARKERS, label + '.pdf');
           await mobile.pdf({ path: pdf, format, printBackground: true, preferCSSPageSize: true });
           const text = execFileSync('pdftotext', ['-layout', pdf, '-'], { encoding: 'utf8', maxBuffer: 8 * 1024 * 1024 });
-          const pages = text.split('\f').map(normalize);
-          const facePages = expectedFaces.map(lines =>
-            pages.flatMap((paper, index) => lines.every(line => paper.includes(normalize(line))) ? [index + 1] : []));
-          const complete = facePages.every(matches => matches.length === 1) && facePages[1][0] === facePages[0][0] + 1;
+          const facePages = locate(text);
+          const complete = pass(facePages);
           const info = execFileSync('pdfinfo', [pdf], { encoding: 'utf8', env: { ...process.env, LC_ALL: 'C' } });
           const size = info.match(/^Page size:\s+([\d.]+) x ([\d.]+) pts/m);
           const wanted = format === 'Letter' ? [612, 792] : [595.28, 841.89];
@@ -415,6 +426,8 @@ try {
   await new Promise((resolve) => server.close(resolve));
 }
 
+report.distHttp=witness;
+if(witness.missing.length)report.failures.push('unexpected same-origin missing assets: '+JSON.stringify(witness.missing));
 await writeFile(join(OUT, 'report.json'), JSON.stringify(report, null, 2));
 console.log(JSON.stringify(report, null, 2));
 if (report.failures.length) process.exitCode = 1;

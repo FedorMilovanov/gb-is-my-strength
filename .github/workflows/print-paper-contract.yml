@@ -34,6 +34,8 @@ on:
       - 'scripts/reader-pdf-projection-contract.mjs'
       - 'scripts/print-paper-pdf-audit.py'
       - 'scripts/print-pagination-contract.mjs'
+      - 'scripts/lib/print-dist-http.mjs'
+      - 'src/runtime/article-quiz.js'
       - 'scripts/build-pagefind.js'
       - 'src/runtime/article-interactions.css'
       - 'scripts/print-pagination-raster-audit.py'
@@ -145,6 +147,9 @@ jobs:
       - name: Raster-audit the complete physical paper-format matrix
         if: ${{ !cancelled() && (steps.print_matrix.outcome == 'success' || steps.print_matrix.outcome == 'failure') }}
         run: python3 scripts/print-pagination-raster-audit.py reports/print-paper/matrix/paper-formats --out reports/print-paper/paper-formats-raster --require-paper-formats
+      - name: Raster-audit all four Gill linked-card profiles
+        if: ${{ !cancelled() && (steps.print_matrix.outcome == 'success' || steps.print_matrix.outcome == 'failure') }}
+        run: python3 scripts/print-pagination-raster-audit.py reports/print-paper/matrix/gill-linked-card-uri --out reports/print-paper/gill-linked-card-uri-raster --require-gill-linked-card-uri
       - name: Raster-audit reversible-card PDFs
         if: ${{ !cancelled() && (steps.reversible_card.outcome == 'success' || steps.reversible_card.outcome == 'failure') }}
         run: python3 scripts/print-pagination-raster-audit.py reports/print-paper/reversible-card --out reports/print-paper/reversible-card-raster
