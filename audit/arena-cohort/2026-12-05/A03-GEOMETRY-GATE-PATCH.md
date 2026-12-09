@@ -6,7 +6,7 @@
 **Файл:** `scripts/lib/atlas-effective-route.js`: geometry-gate (строка `59` + helper) и
 route-gap boundary вместо случайного равенства стадий (см. §2)
 **Патч:** `audit/arena-cohort/2026-12-05/patches/atlas-effective-route.patched.js`
-(217 строк вместо 132: +85 helper'ов и замен; sha256 `b3ed6767b964aa557fae32f853c2af313748d849dbc7ae316b19a482c2cc7bb7`)
+(276 строк вместо 132: +144 helper'ов, замен и общего render-input guard; sha256 `d4b776cca6cb9c5d31a36b01f1d8529529f8b10196ff71b8c54400396fb525bc`)
 + идемпотентный helper
 `patches/apply-a03-corridor-gate.sh`, который отказывается писать, если base blob не
 `e33915e55dc1a2c131420ac2802bfa87d60e0741`
@@ -44,7 +44,7 @@ compound-контур со взаимно гасящейся намоткой. �
   сам разрыв и запрет интерполяции через воду сохраняются.
 
 Проверено применение helper'а на свежей копии snapshot: результат байт-в-байт совпадает с
-проверенным патченным файлом (sha256 `b3ed6767b964aa557fae32f853c2af313748d849dbc7ae316b19a482c2cc7bb7`);
+проверенным патченным файлом (sha256 `d4b776cca6cb9c5d31a36b01f1d8529529f8b10196ff71b8c54400396fb525bc`);
 повторный запуск на уже изменённом файле корректно отказывает (exit 1).
 
 Ошибка остаётся прежней и конкретной: `Atlas effective route: invalid governed corridor: PH-CAND-NORTH`.
@@ -228,7 +228,7 @@ read-only review. Ветки, PR или комментарии в чужих ф�
 
 | шаг | helper | что меняет | sha256 результата |
 | --- | --- | --- | --- |
-| 1 | `patches/apply-a03-corridor-gate.sh` | `scripts/lib/atlas-effective-route.js` (geometry gate + route-gap по порядку остановок) | `b3ed6767…` |
+| 1 | `patches/apply-a03-corridor-gate.sh` | `scripts/lib/atlas-effective-route.js` (geometry gate + route-gap по порядку остановок) | `d4b776cc…` |
 | 2 | `patches/apply-a03-export-transaction.sh` | `scripts/atlas-export-sheet.js` (staging, журнал промоции со строгой схемой, recovery, fail-closed) | `7a9c4428…` |
 | 3 | `patches/apply-a03-export-visibility.sh` | `scripts/atlas-export-sheet.js` + visibility witness (пинуется на blob `48ba4e29…` из шага 2) | `4f911d75…` |
 | — | без helper'ов | просто скопировать `patches/*.patched.js` поверх exact HEAD `71b2d960` в том же порядке | те же |
@@ -241,7 +241,7 @@ GB_PLAYWRIGHT_CHROMIUM=<chromium> node A03-export-transaction-verify.cjs <patche
 GB_PLAYWRIGHT_CHROMIUM=<chromium> node A03-export-visibility-verify.cjs <clean-base> <evidence>
 ```
 
-Ожидания: gate 7/7 `pass: true` (resolver 12/12, routeGap 9/9, композиция authored + exact-KANON 2/2);
+Ожидания: gate 8/8 `pass: true` (resolver 12/12, routeGap 9/9, композиция authored + exact-KANON 2/2);
 transaction 15/15; visibility `pass: true` (18 фикстур). Парк: 11/11 дважды, leftovers 0 —
 `audit/evidence/a03-geometry-2026-12-05/export-park-journal*.json`.
 
@@ -265,6 +265,34 @@ Evidence: `export-park-composed.json`, `export-park-composed-rerun.json`.
 Остальные 10 маршрутов без authority дают одинаковый вердикт до и после патча и `corridors = 0`,
 то есть guard не задевает legacy-листы с параллельными стадиями.
 
+### 5.4 Render-input boundary: W391/W392
+
+Резолвер фильтрует целые стадии и проверяет координаты только у границы разрыва, а рендерер
+(`scripts/lib/sheet-engine.js`) берёт **все** места с числовой стадией и интерполирует их
+координаты. Поэтому дробная стадия (`2.5`) доезжала до SVG текстом, а отсутствующий `x`/`y` —
+как `NaN` в `d`; осиротевший, дублирующийся или терминальный `via.after` тихо менял линию
+(W391/W392). Границы в рендерере не было — только в резолвере, для одного `breakAfter`.
+
+Guard добавлен в тот же общий модуль, который рендерер уже вызывает перед отрисовкой
+(`assertEffectiveRoute` → `assertRenderInputGeometry` в `scripts/lib/atlas-effective-route.js`),
+поэтому `sheet-engine.js` не менялся: одна точка правды, без второго набора схем.
+
+| контроль | результат |
+| --- | --- |
+| дробная стадия `marah.stage = 2.5` | reject, `non-integer stage 2.5` |
+| нет `x` у `marah` / нет `y` у `marah` / нет `x` у `succoth` | reject, `no finite position` |
+| `via.pts` с `undefined` | reject, `is not a finite [x, y]` |
+| `via.after` на несуществующий стан | reject, `not a rendered route stop` |
+| дублирующийся `via.after` | reject, `a duplicated entry silently wins` |
+| `via.after` на последний стан | reject, `there is no segment left` |
+| точка `overlays[].path` без `y` | reject |
+| `verified_waypoints` без `x` | reject |
+| реальные `ishod` и `avraam` | accept, без изменений |
+
+Все 11 реальных маршрутов проходят guard, положительный SVG остаётся побайтово тем же, что
+у непатченного экспортёра. Контроли встроены в существующую gate-матрицу как восьмая проверка
+`renderInputGuard` (12 кейсов), без нового suite.
+
 ### 5.3 Третий target: `#2448 × main` (актуальный `main`, не только #2466)
 
 `git merge-tree --write-tree 71b2d960 origin/main` — чисто, tree `cae672e2…`. В этом слиянии
@@ -284,8 +312,8 @@ Evidence: `export-transaction-verification-maintree.json`, `export-park-maintree
 
 Оба пути интеграции проверены и эквивалентны: дерево, собранное тремя helper'ами, и дерево,
 собранное копированием `patches/*.patched.js` поверх `71b2d960`, совпадают побайтово
-(`sha256` route `b3ed6767…`, sheet `4f911d75…`, `diff -rq scripts` чист). На копии-дереве прогнаны
-gate 7/7 и transaction 15/15 (`gate-verification-plaincopy.json`,
+(`sha256` route `d4b776cc…`, sheet `4f911d75…`, `diff -rq scripts` чист). На копии-дереве прогнаны
+gate 8/8 и transaction 15/15 (`gate-verification-plaincopy.json`,
 `export-transaction-verification-plaincopy.json`). Повторный запуск каждого helper'а на уже
 патченном дереве корректно отказывает с exit 1 — идемпотентности «на глаз» нет.
 

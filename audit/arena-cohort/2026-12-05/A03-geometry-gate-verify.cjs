@@ -372,6 +372,46 @@ async function main() {
     };
     fs.writeFileSync(AUTHORITY, JSON.stringify(originalAuthority, null, 2) + '\n');
 
+    // 3c. Renderer input boundary (W391/W392), executed against the real route files.
+    // The renderer draws every place with a numeric stage and interpolates its coordinates,
+    // so a fractional stage or a missing coordinate reaches the published SVG as text/NaN;
+    // orphan, duplicated and terminal via entries change the drawn route silently. The
+    // shared guard in the resolver module must fail closed for all of them and accept the
+    // untouched routes byte-for-byte.
+    {
+      const guard = require(path.join(PATCHED, 'scripts/lib/atlas-effective-route.js'));
+      const loadRoute = (slug) => JSON.parse(fs.readFileSync(path.join(PATCHED, 'karty', slug, 'route.json'), 'utf8'));
+      const stopIdsOf = (route) => route.places
+        .filter(p => typeof p.stage === 'number' && !['region', 'cand', 'lot'].includes(p.type) && !p.noRoute && !p.asRegion)
+        .map(p => p.id);
+      const guardFixtures = [
+        { name: 'stage-fraction-2.5', slug: 'ishod', mutate: r => { r.places.find(p => p.id === 'marah').stage = 2.5; } },
+        { name: 'stop-x-missing', slug: 'ishod', mutate: r => { delete r.places.find(p => p.id === 'marah').x; } },
+        { name: 'stop-y-missing', slug: 'ishod', mutate: r => { delete r.places.find(p => p.id === 'marah').y; } },
+        { name: 'succoth-x-missing', slug: 'ishod', mutate: r => { delete r.places.find(p => p.id === 'succoth').x; } },
+        { name: 'via-point-y-missing', slug: 'avraam', mutate: r => { r.route_via = [{ after: stopIdsOf(r)[1], pts: [[120, undefined]] }]; } },
+        { name: 'via-after-orphan', slug: 'avraam', mutate: r => { r.route_via = [{ after: 'no-such-stop', pts: [[120, 240]] }]; } },
+        { name: 'via-after-duplicate', slug: 'avraam', mutate: r => { const id = stopIdsOf(r)[1]; r.route_via = [{ after: id, pts: [[110, 210]] }, { after: id, pts: [[130, 230]] }]; } },
+        { name: 'via-after-terminal', slug: 'avraam', mutate: r => { const ids = stopIdsOf(r); r.route_via = [{ after: ids[ids.length - 1], pts: [[400, 400]] }]; } },
+        { name: 'overlay-point-y-missing', slug: 'avraam', mutate: r => { r.overlays = [{ path: [[100, 200], [300, undefined]] }]; } },
+        { name: 'waypoint-x-missing', slug: 'avraam', mutate: r => { r.verified_waypoints = [{ name: 'wp', y: 240 }]; } }
+      ];
+      report.renderInputGuard = guardFixtures.map(f => {
+        const route = loadRoute(f.slug);
+        f.mutate(route);
+        let error = null;
+        let accepted = false;
+        try { guard.assertRenderInputGeometry(route, null); accepted = true; } catch (e) { error = e.message; }
+        return { case: f.name, slug: f.slug, expected: 'reject', accepted, error, pass: !accepted && /^Atlas effective route: /.test(error || '') };
+      });
+      for (const slug of ['ishod', 'avraam']) {
+        const route = loadRoute(slug);
+        let accepted = true, error = null;
+        try { guard.assertRenderInputGeometry(route, null); } catch (e) { accepted = false; error = e.message; }
+        report.renderInputGuard.push({ case: `${slug}-baseline`, slug, expected: 'accept', accepted, error, pass: accepted });
+      }
+    }
+
     report.checks = {
       resolverMatrix: report.resolver.every(r => r.pass),
       exporterPositiveControl: report.exporter.find(r => r.fixture === 'actual-authority')?.pass === true,
@@ -379,7 +419,8 @@ async function main() {
       validSvgUnchangedByPatch: report.validSvgMatchesOriginalBytes,
       previousTrioPreservedOnRejection: report.preservation.exitCode !== 0 && report.preservation.trioPreservedByteForByte,
       routeGapBoundary: report.routeGap.every(r => r.pass),
-      routeCompositionExports: report.routeComposition.every(r => r.pass)
+      routeCompositionExports: report.routeComposition.every(r => r.pass),
+      renderInputGuard: report.renderInputGuard.every(r => r.pass)
     };
     report.pass = Object.values(report.checks).every(Boolean);
     console.log(JSON.stringify({ checks: report.checks, pass: report.pass }, null, 1));

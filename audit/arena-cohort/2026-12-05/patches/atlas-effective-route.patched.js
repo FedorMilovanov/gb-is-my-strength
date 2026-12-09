@@ -205,7 +205,66 @@ function resolveEffectiveRoute(slug, raw, authority = null) {
   return { route, uncertainty };
 }
 
+/** Renderer input boundary shared with the sheet renderer.
+ *
+ * `sheet-engine.js` builds the hero route from every place with a numeric stage and then
+ * interpolates its coordinates through catmullRom. A fractional stage is printed verbatim,
+ * and a missing coordinate becomes `NaN` inside the published SVG (W391); an orphan,
+ * duplicated or terminal `via.after` silently changes the drawn route (W392). Neither is
+ * visible to the resolver, which only inspects the governed uncertainty boundary, so the
+ * check runs here — once, for every sheet, before any coordinate is interpolated.
+ * Malformed input fails closed: nothing is dropped silently to make the render succeed.
+ */
+const RENDER_STOP_SKIPPED_TYPES = new Set(['region', 'cand', 'lot']);
+const isRenderableStop = (place) => !!place && typeof place.stage === 'number' &&
+  !RENDER_STOP_SKIPPED_TYPES.has(place.type) && !place.noRoute && !place.asRegion;
+
+function assertRenderInputGeometry(route, uncertainty) {
+  const places = Array.isArray(route?.places) ? route.places : [];
+  const stops = places.filter(isRenderableStop);
+  for (const stop of stops) {
+    requireValue(Number.isInteger(stop.stage),
+      `route stop ${stop.id} has a non-integer stage ${JSON.stringify(stop.stage)}; the renderer prints it verbatim`);
+    requireValue(point([stop.x, stop.y]),
+      `route stop ${stop.id} has no finite position (${stop.x}, ${stop.y})`);
+  }
+  const stopIds = new Set(stops.map((stop) => stop.id));
+  const lastStopId = stops.length ? stops[stops.length - 1].id : null;
+  const bent = new Set();
+  const routeVia = Array.isArray(route?.route_via) ? route.route_via : [];
+  routeVia.forEach((via, index) => {
+    const label = `route_via[${index}]`;
+    requireValue(via && text(via.after), `${label} has no 'after' stop`);
+    requireValue(stopIds.has(via.after), `${label} refers to ${via.after}, which is not a rendered route stop`);
+    requireValue(via.after !== lastStopId, `${label} bends after the last stop ${via.after}; there is no segment left`);
+    requireValue(!bent.has(via.after), `${label} repeats 'after' ${via.after}; a duplicated entry silently wins`);
+    requireValue(Array.isArray(via.pts) && via.pts.length > 0, `${label} has no support points`);
+    via.pts.forEach((pt, j) => requireValue(point(pt), `${label}.pts[${j}] is not a finite [x, y]`));
+    bent.add(via.after);
+  });
+  const overlays = Array.isArray(route?.overlays) ? route.overlays : [];
+  overlays.forEach((overlay, index) => {
+    requireValue(!!overlay && typeof overlay === 'object', `overlays[${index}] is not an object`);
+    if (overlay.path != null) {
+      requireValue(Array.isArray(overlay.path), `overlays[${index}].path is not an array of points`);
+      overlay.path.forEach((pt, j) => requireValue(point(pt), `overlays[${index}].path[${j}] is not a finite [x, y]`));
+    }
+    if (overlay.labelPos != null) requireValue(point(overlay.labelPos), `overlays[${index}].labelPos is not a finite [x, y]`);
+  });
+  const waypoints = Array.isArray(route?.verified_waypoints) ? route.verified_waypoints : [];
+  waypoints.forEach((waypoint, index) => {
+    requireValue(!!waypoint && Number.isFinite(waypoint.x) && Number.isFinite(waypoint.y),
+      `verified_waypoints[${index}] has no finite position`);
+  });
+  if (uncertainty) {
+    const index = stops.findIndex((stop) => stop.id === uncertainty.breakAfter);
+    requireValue(index >= 0, `uncertainty breakAfter ${JSON.stringify(uncertainty.breakAfter)} is not a rendered route stop`);
+    requireValue(index < stops.length - 1, 'uncertainty breakAfter is the last stop; nothing is left to break');
+  }
+}
+
 function assertEffectiveRoute(slug, route, uncertainty) {
+  assertRenderInputGeometry(route, uncertainty);
   if (!authorityFileForMap(slug)) {
     requireValue(!uncertainty, `unexpected uncertainty projection for ${slug}`);
     return;
@@ -214,4 +273,4 @@ function assertEffectiveRoute(slug, route, uncertainty) {
     `governed route ${slug} must be resolved before rendering`);
 }
 
-module.exports = { authorityFileForMap, resolveEffectiveRoute, assertEffectiveRoute };
+module.exports = { authorityFileForMap, resolveEffectiveRoute, assertEffectiveRoute, assertRenderInputGeometry };

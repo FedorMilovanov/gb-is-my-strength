@@ -157,7 +157,7 @@ SVG между двумя прогонами побайтово совпадаю
 `71b2d960`, содержит обе правки (`scripts/lib/atlas-effective-route.js` и
 `scripts/atlas-export-sheet.js`, включая visibility witness и W378-фикс). Проверено: на чистом
 архиве `71b2d960` `git apply --check` проходит, после применения оба файла побайтово равны
-`patches/*.patched.js` (`b3ed6767…` / `c65878c8…`), и транзакционный harness на таком дереве даёт
+`patches/*.patched.js` (`d4b776cc…` / `c65878c8…`), и транзакционный harness на таком дереве даёт
 15/15 — то есть поставка самодостаточна, helper'ы нужны только для пина на base blob.
 
 В файле **сняты trailing whitespace** (`sed 's/[[:space:]]*$//'`): пустые контекстные строки unified
