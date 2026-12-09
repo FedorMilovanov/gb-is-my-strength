@@ -1171,3 +1171,47 @@ naphtali.significance = {"ru": "Неффалим", "he": "נַפְתָּלִי"}
 `publishable-projection.mjs:172` copies it with `?? null`, `publishableAdapter.mjs:133` with `?? undefined`, and `DetailPanel.tsx:188` renders it directly as `{person.significance}` — React throws on an object child. The 17/17 green workflows on #2503 could not catch this, and the runtime contract's `stable()` comparison passes precisely because **both** layers carry the same invalid value. That is the same class of false green I have been fixing, and it is inside my residual scope.
 
 Not yet done, listed honestly: no browser reproduction (static path proven only), and the data fix needs source-backed wording for Naphtali (Gen 30:8) rather than a guess.
+
+---
+
+## D29. P0 fixed: Naphtali's `significance` was an object, and the contract certified it
+
+Research reported this after #2503 merged. It is real, it survived my own green 17/17, and the reason it survived is the same false-green class I have been fixing elsewhere.
+
+**The defect.** Of 154 authored persons, exactly one had a non-string `significance`:
+
+```
+v1 non-string significance: [('naphtali', 'dict')]
+naphtali.significance = {"ru": "Неффалим", "he": "נַפְתָּלִי"}
+```
+
+A name object had been pasted into the free-text field. Path to the screen: `publishable-projection.mjs:172` copies it with `?? null`, `publishableAdapter.mjs:133` with `?? undefined`, and `DetailPanel.tsx:188` renders `{person.significance}` as a React child. An object child is not renderable, so selecting Naphtali throws.
+
+**Why CI could not see it.** `genealogy-publishable-runtime-contract.mjs:76-86` compares source to projection:
+`if (stable(expected) !== stable(person[field]))`. Both layers carried the *same* object, so the values were equal and parity passed. A deep-equality check between two copies of the same invalid value can never detect invalidity — it only detects divergence. That is why 17/17 workflows were green.
+
+**The data fix, from a checked source, not memory.** I fetched the pinned Synodal JSON and verified its SHA256 against `config.mjs` (`ac900cd6675e524f…`), then read Genesis 49:21 there:
+
+```
+Быт 49:21 — Неффалим – теревинф рослый, распускающий прекрасные ветви.
+```
+
+The field now reads `«Теревинф рослый, распускающие прекрасные ветви» (Быт 49:21).` — matching the shape of his brothers (`dan`, `gad`, `asher` all quote Gen 49), not a guess. 0 non-string `significance` values remain across all 154.
+
+**Type assertion added independently of parity.** `freeTextFields = ['significance', 'ref']` are now asserted `typeof === 'string'` or absent, over both the authored and the adapted layers.
+
+**Predicate witness, old vs new, on the same defective data:**
+
+```
+old contract, naphtali.significance = object  -> exit 0  (defect certified)
+new contract, same data                       -> exit 1
+  Free-text fields must be strings or null:
+  [{"id":"naphtali","field":"significance","type":"object"}]
+new contract, corrected data                  -> exit 0
+```
+
+The error names the record and the field, so the next occurrence is diagnosable without reading code.
+
+**Preserved:** 154 persons, 181 relations, identities unchanged, four files touched, no UI stringification or masking. 9/9 genealogy contracts exit 0.
+
+**Not done, stated plainly:** no browser reproduction. The path is proven statically (object reaches a React child position); the owner asked for a Chromium/WebKit witness selecting exact Naphtali, and that remains open with the G09 work.
