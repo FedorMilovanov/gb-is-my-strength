@@ -58,6 +58,25 @@ const KEY_OVERRIDES = {
 const BATCH_OVERRIDES = new Map([
   ['antediluvian.json:Enoch', 'Enoch@Gen.5.18'],
   ['judges-conquest.json:Deborah', 'Deborah@Jdg.4.4'],
+  // Source notes identify these particular prophets, rulers and family members.
+  ['minor-prophets.json:Joel', 'Joel@Jol.1.1'],
+  ['minor-prophets.json:Amos', 'Amos@Amo.1.1'],
+  ['minor-prophets.json:Micah', 'Micah@Jer.26.18'],
+  ['minor-prophets.json:Nahum', 'Nahum@Nam.1.1'],
+  ['minor-prophets.json:Zephaniah', 'Zephaniah@Zep.1.1'],
+  ['minor-prophets.json:Zechariah', 'Zechariah@Ezr.5.1'],
+  ['northern-kings.json:Omri', 'Omri@1Ki.16.16'],
+  ['northern-kings.json:Ahab', 'Ahab@1Ki.16.28'],
+  ['northern-kings.json:Jehu', 'Jehu@1Ki.19.16'],
+  ['northern-kings.json:Elijah', 'Elijah@1Ki.17.1'],
+  ['northern-kings.json:Hoshea', 'Hoshea@2Ki.15.30'],
+  ['postdiluvian.json:Shelah', 'Shelah@Gen.10.24'],
+  ['postdiluvian.json:Eber', 'Eber@Gen.10.21'],
+  ['matriarchs-women.json:Tamar', 'Tamar@Gen.38.6'],
+  ['matriarchs-women.json:Mary', 'Mary@Mat.1.16'],
+  ['women-ot-2.json:Abigail', 'Abigail@1Sa.25.3'],
+  ['women-ot-2.json:Athaliah', 'Athaliah@2Ki.8.26'],
+  ['nt-circle.json:Mary', 'Mary@Mat.1.16'],
 ]);
 
 // Explicit research-only entities; never silently treat them as TIPNR persons.
