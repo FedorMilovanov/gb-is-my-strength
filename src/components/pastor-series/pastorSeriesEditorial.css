@@ -1,0 +1,39 @@
+/* Visual Loop W01: route-owned editorial layout. Shared site controls and print remain unchanged. */
+@media screen {
+  .pastor-series-landing .home-content .h-hero { padding-block-end: 8px; }
+  .pastor-series-landing .h-hero-title { margin-bottom: 8px; }
+  .pastor-series-landing .h-hero-desc { max-width: none; line-height: 1.55; color: var(--h-text, var(--text-main)); font-weight: 400; }
+  .pastor-series-landing .summary-card { margin-block: 14px 0; }
+  .pastor-series-landing .h-hero .h-rule { margin-block-start: 10px; }
+  .pastor-series-landing #main-content { width: 100%; padding-top: 8px; padding-inline: 0; }
+  .pastor-series-landing #main-content .h-section[aria-labelledby="seriesLabel"] { padding-top: 12px; }
+  /* The inherited site.css main .h-articles-group rule is !important.
+     Override only on this series, not the shared article or Reader surfaces. */
+  .pastor-series-landing #main-content .h-section[aria-labelledby="seriesLabel"] .h-articles-group { margin-top: 14px !important; }
+  .pastor-series-landing #main-content .h-section[aria-labelledby="seriesLabel"] .h-section-accent { margin-bottom: 0; }
+  .pastor-series-landing #seriesLabel { font-family: "Playfair Display", Georgia, serif; font-size: clamp(1.5rem, 2.5vw, 2rem); line-height: 1.25; letter-spacing: -.02em; text-transform: none; color: var(--h-text, var(--text-main)); margin-bottom: 10px; }
+  .pastor-series-landing #main-content .h-section[aria-labelledby="seriesLabel"] .h-article-list { margin: 0; }
+  .pastor-series-landing #main-content .h-section[aria-labelledby="seriesLabel"] .h-article-card { gap: 24px; align-items: start; border-radius: 0; box-shadow: none; margin-inline: 0; padding-inline: 0; }
+  .pastor-series-landing #main-content .h-section[aria-labelledby="seriesLabel"] .h-article-thumb { width: 190px; height: auto; aspect-ratio: 16 / 10; flex: 0 0 190px; border-radius: 3px; }
+  .pastor-series-landing #main-content .h-section[aria-labelledby="seriesLabel"] .h-article-thumb picture,
+  .pastor-series-landing #main-content .h-section[aria-labelledby="seriesLabel"] .h-article-thumb img { display: block; width: 100%; height: 100%; }
+  .pastor-series-landing #main-content .h-section[aria-labelledby="seriesLabel"] .h-article-thumb img { object-fit: cover; }
+  .pastor-series-landing #main-content .h-section[aria-labelledby="seriesLabel"] .h-article-title { font-size: clamp(1.1rem, 1.8vw, 1.5rem); line-height: 1.25; }
+  .pastor-series-landing #main-content .h-section[aria-labelledby="seriesLabel"] .h-article-abstract { color: var(--h-muted, var(--text-main)); font-family: Lora, Georgia, serif; font-size: .875rem; line-height: 1.7; display: block; -webkit-line-clamp: unset; max-height: none; overflow: visible; }
+  @media (min-width: 760px) {
+    .pastor-series-landing .h-hero { display: grid; grid-template-columns: minmax(0, 1.2fr) minmax(0, .8fr); column-gap: 40px; align-items: start; }
+    .pastor-series-landing .h-hero > :is(nav, .h-hero-tagline, .h-rule, .summary-card) { grid-column: 1 / -1; }
+    .pastor-series-landing .h-hero-title { grid-column: 1; font-size: clamp(36px, 4.4vw, 60px); line-height: 1.05; align-self: center; white-space: normal; min-width: 0; }
+    .pastor-series-landing .h-hero-title :is(.h-title-static, .h-title-accent) { display: block; white-space: normal; max-width: 100%; }
+    .pastor-series-landing .h-title-dash { display: none; }
+    .pastor-series-landing .h-hero-desc { grid-column: 2; align-self: center; min-width: 0; }
+  }
+  @media (max-width: 759px) {
+    .pastor-series-landing .h-hero { padding-top: 76px; }
+    .pastor-series-landing .h-hero-title { margin-bottom: 12px; }
+    .pastor-series-landing #main-content .h-section[aria-labelledby="seriesLabel"] .h-article-card { gap: 12px; }
+    .pastor-series-landing #main-content .h-section[aria-labelledby="seriesLabel"] .h-article-thumb { width: 96px; flex-basis: 96px; aspect-ratio: 4 / 3; }
+    .pastor-series-landing #main-content .h-section[aria-labelledby="seriesLabel"] .h-article-title { font-size: 1.05rem; }
+    .pastor-series-landing #main-content .h-section[aria-labelledby="seriesLabel"] .h-article-abstract { font-size: .8125rem; line-height: 1.6; }
+  }
+}
