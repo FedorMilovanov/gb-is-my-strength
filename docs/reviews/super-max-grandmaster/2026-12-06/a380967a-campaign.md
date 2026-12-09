@@ -1636,6 +1636,29 @@ stages: count 8=8, stage ids одинаковы: True
 
 ---
 
+### F78. Восьмой откат восстановлен; #2514 смержен владельцем (main `b8b2f4a`); consensus-дыма SIFT: 20 FAQ-строк читаемы; D4-приоритет 36/68; Gill-ярлыки всё ещё не исправлены на main
+
+**Откат №8 (2026-12-09, ~16:30Z):** рабочее дерево снова в базовом снимке `3f8f9d9` (overlay 43 файла / 624K, 13 M Atlas + 11 untracked). Remote-tip `946b210b` цел. **Протокол F73:** backup → `/tmp/overlay-backup-1796833996`; `git reset --hard 946b210b`; `git fetch --deepen=300 origin main` (merge-base восстановлен); **байт-верификация overlay vs restored tip → ok=41, mismatch=0, not-in-tip=2** (ровно иностранные). Счёт откатов среды: **8**.
+
+**#2514 MERGED в main `b8b2f4a` (16:33:03Z, владелец):** diff `b4725e37..b8b2f4a` = `llms.txt` (−1, дубль `/biografii/`), `scripts/scripture-occurrence-index-contract.mjs` (+27: `<figure>`/`<figcaption>` → собственный defect-kind, excluded from suggestion pool, 4 fixture'а), `scripts/search-scripture-occurrence-card-contract.mjs` (+46). **Atlas-факторы отсутствуют**: `data/atlas/places`, `routes`, `labels-levant.json` (`bc14e454…`), `review-decisions.json`, `emmaus.json` — все **байт-идентичны** `b4725e37`. **На main ПО-ПРЕЖНЕМУ остались обращённые подписи Gill Part III/IV** (`Часть III — Экзегет → -chast-4-`, `Часть IV — Наследие → -chast-3-`) — follow-up A09 за владельцем, мы не правим. llms.txt: 104/104 без дубликатов.
+
+**Композиция ours×`b8b2f4a` + F62 (Node 22.22.3):** единственный конфликт `scripts/atlas-gate.js`; battery после F62 → gate-avraam **1 красный = pre-existing G6**; `atlas-data-check` green; placement **127/0**; promote-places-contract **26/26**; labels-freshness-contract **PASS**. labels-регенерация по F72
+будет давать `bd8e8d6a…` (входы генератора не менялись).
+
+**#2510 (SIFT) — три новых раздела (16:15–16:23Z), все прочитаны:**
+- **§AT** (`7557767879`): 20 строк classified as static-only do have runtime fix (рантайм `article-faq-accordion.js` раскрывает ответы по фрагменту после `install()`; `install()` сначала сбрасывает `aria-expanded`/`max-height`/`inert`) — но **SIFT сначала не проверил CSS** и опубликовал «без JS читатель не увидит» → поправиться пришлось тут же;
+- **§AU** (`7557983220`): **поправка** — CSS-правило `article-capabilities.css` («Readable server-rendered FAQ», специфичность (0,5,0)) бьёт site.css (0,4,0); серверные ответы **раскрыты целиком без JS**; 20/20 строк `gbArticleFaqReady="1"`, измерено jsdom-пробом (`§AU/a07-faq-runtime-probe`); 20 строк — **не дефект ни в одном состоянии**; рекомендация переякорять их **снята**;
+- **§AV** (`7558010717`): приоритет переякорения по читательской цене: **36 строк** (33 `document-root` + 3 `control`), из них **6 длинного ожидания** (rank ≥5); остальные **32** — контрактные (20 FAQ-аккордеонов (читаемы) + 12 видимых адресатов). §AR ("66 якорей") остаётся по-прежнему техусловной; приоритет — читатель.
+**Следствие для D4/#2445 (за владельцем, policy):** технический мандат чище всего: `--enforce-hosts` в текущем виде **SIFT не рекомендует** (он потребует и те 20 переклеиваемых аккордеон-страниц); правильная форма — политика «read 36 центр→край», а не «all 68»; решение остаётся за владельцем (D4-просьба живая).
+
+**#2516 (A02 reader-projection)** head снова перенесён (`ac528d50`, BEHIND). **#2445** UNKNOWN/checked (#2448 BEHIND). **#2479** — без новых записей. **#2517 (аналитика)** — за каноническим analytics-владельцем, Atlas-маршрут `/karty/` требует его аудита; назначения нет.
+
+**Заметка-состояние:** composite теперь `#2504 + #2512(Emmaus) + #2515(genealogy) + #2514(SIFT)` — все owner-слияния закрыты; каждая проверка после каждого изменения даёт один и тот же G6-красный. Все доказательства (battery/composition/labels-sha) в F62–F78 валидны относительно новых баз.
+
+**0 check-runs.** Внешних публикаций нет. Доставлено: F78.
+
+---
+
 ### 7а. Пробел в охвате, который я обнаружил по ходу
 
 `atlas-gate.js`, `atlas-label-audit.js`, `atlas-data-check.js` и `atlas-inventory.js` **не вызываются ни из одного workflow**. Все четыре — ручные инструменты. Практическое следствие: у Atlas нет автоматического гейта качества данных в CI; `maps:validate` (в `validate:static-publication`) вызывает только `validate-map-routes.js` + `check-map-publication-status.js`, где проверяется публикация и структура маршрута, но не коллизии подписей, не геометрия маркеров и не инвентарь. Поэтому дефект D1 мог жить незамеченным: он никогда не запускался там, где кто-то смотрит на результат.
