@@ -589,7 +589,7 @@ if (require.main === module) (async () => {
     console.error('[visual-parity] HINT: Run `npx playwright install --with-deps chromium` first.');
   }
 
-  const summary = { startedAt: new Date().toISOString(), threshold: THRESHOLD_PCT, routes: [] };
+  const summary = { startedAt: new Date().toISOString(), threshold: THRESHOLD_PCT, requestedRoutes: ROUTES, routes: [] };
   let failed = 0;
   let captureFailed = 0;
 
