@@ -16,6 +16,7 @@ const releaseSha = String(process.env.RELEASE_SHA || '').trim().toLowerCase();
 const controlPlaneSha = String(process.env.CONTROL_PLANE_SHA || '').trim().toLowerCase();
 const runId = Number(process.env.GITHUB_RUN_ID || 0);
 const runAttempt = Number(process.env.GITHUB_RUN_ATTEMPT || 0);
+const producerAttempt = Number(process.env.PRODUCER_RUN_ATTEMPT || 0);
 const expectedDigest = String(process.env.EXPECTED_CANDIDATE_DIGEST || '').trim();
 const transportArtifactId = Number(process.env.RELEASE_ARTIFACT_ID || 0) || null;
 const rawTransportArtifactDigest = String(process.env.RELEASE_ARTIFACT_DIGEST || '').trim();
@@ -35,6 +36,7 @@ const report = {
   controlPlaneSha,
   workflowRunId: runId,
   workflowRunAttempt: runAttempt,
+  producer: { runId, runAttempt: producerAttempt },
   candidate: null,
   transportArtifact: {
     id: transportArtifactId,
@@ -57,7 +59,9 @@ try {
   assert.ok(Number.isSafeInteger(runId) && runId > 0, 'GITHUB_RUN_ID must be positive');
   assert.ok(Number.isSafeInteger(runAttempt) && runAttempt > 0, 'GITHUB_RUN_ATTEMPT must be positive');
   assert.match(expectedDigest, /^sha256:[a-f0-9]{64}$/, 'EXPECTED_CANDIDATE_DIGEST must be exact');
-  if (transportArtifactDigest) assert.match(transportArtifactDigest, /^sha256:[a-f0-9]{64}$/, 'RELEASE_ARTIFACT_DIGEST must be exact');
+  assert.ok(Number.isSafeInteger(producerAttempt) && producerAttempt > 0 && producerAttempt <= runAttempt, 'PRODUCER_RUN_ATTEMPT must identify a completed producer attempt');
+  assert.ok(Number.isSafeInteger(transportArtifactId) && transportArtifactId > 0, 'RELEASE_ARTIFACT_ID must be positive');
+  assert.match(transportArtifactDigest || '', /^sha256:[a-f0-9]{64}$/, 'RELEASE_ARTIFACT_DIGEST must be exact');
 
   local = verifyReleaseCandidate({
     dist: DIST,
@@ -65,7 +69,7 @@ try {
     expectedReleaseSha: releaseSha,
     expectedControlPlaneSha: controlPlaneSha,
     expectedRunId: runId,
-    expectedRunAttempt: runAttempt,
+    expectedRunAttempt: producerAttempt,
   });
   assert.equal(local.manifest.artifact.digest, expectedDigest, 'local candidate digest differs from resolver output');
   assert.equal(fs.existsSync(localHomePath), true, 'local candidate home index is missing');
@@ -213,7 +217,7 @@ function assertPointer(pointer) {
   assert.equal(pointer.workflow?.stage, 'readiness', 'live pointer workflow stage mismatch');
   assert.equal(pointer.workflow?.controlPlaneSha, controlPlaneSha, 'live pointer workflow control-plane SHA mismatch');
   assert.equal(pointer.workflow?.runId, runId, 'live pointer run ID mismatch');
-  assert.equal(pointer.workflow?.runAttempt, runAttempt, 'live pointer run attempt mismatch');
+  assert.equal(pointer.workflow?.runAttempt, producerAttempt, 'live pointer producer attempt mismatch');
   assert.equal(pointer.artifact?.candidateId, local.manifest.artifact.candidateId, 'live pointer candidate ID mismatch');
   assert.equal(pointer.artifact?.digest, expectedDigest, 'live pointer candidate digest mismatch');
 }

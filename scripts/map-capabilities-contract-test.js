@@ -12,7 +12,7 @@ const schemaArchetypes = schema.properties?.archetype?.enum || [];
 const routeSlugs = ['avraam','early-church','ishod','maccabim','melachim','nachalo','pavel','revelation','shoftim','shvatim','yeshua'];
 const validatorSource = fs.readFileSync(path.join(ROOT, 'scripts/validate-map-routes.js'), 'utf8');
 
-assert.equal(MapEngine.version, '0.60.0', 'capability runtime belongs to MapEngine v0.60.0');
+assert.equal(MapEngine.version, '0.61.0', 'capability runtime belongs to MapEngine v0.61.0');
 assert.deepEqual(MapEngine.ROUTE_CAPABILITY_VALUES, schemaCapabilities, 'engine capability vocabulary must equal route schema');
 assert.deepEqual(MapEngine.ROUTE_ARCHETYPE_VALUES, schemaArchetypes, 'engine archetype vocabulary must equal route schema');
 

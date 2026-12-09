@@ -10,6 +10,12 @@ assert.ok(Object.keys(avraam.byPlace).length>=7,'expected governed Avraam place 
 assert.ok(avraam.byPlace.ur?.some(card=>card.claimId==='ur-ancient-city-context'));
 assert.ok(avraam.byPlace.hammam?.some(card=>card.status==='rejected'));
 assert.ok(!avraam.byPlace.bethel?.some(card=>card.claimId==='bethel-beitin-candidate'));
+const avraamChronology=avraam.mapCards.find(card=>card.claimId==='avraam-chronology-yec');
+assert.ok(avraamChronology,'expected avraam-chronology-yec map card in Avraam projection');
+assert.match(avraamChronology.statement,/2166/);
+assert.match(avraamChronology.statement,/1996/);
+assert.doesNotMatch(avraamChronology.statement,/по традиционной хронологии Аш+ера/i,'must not attribute 2166 BC to Ussher');
+assert.doesNotMatch(avraamChronology.statement,/(^|[^А-Яа-яЁё])Ашер[ауеыо]?([^А-Яа-яЁё]|$)/,'must use double-ш spelling Ашшер');
 
 const runtimeScopes=[...new Set((registry.runtimeCategories||[]).flatMap(category=>category.mapScopes||[]))];
 for(const mapId of runtimeScopes){
@@ -37,7 +43,7 @@ assert.match(engine,/dataset.sourceVerification/);
 assert.match(engine,/dataset.sourcePerspective/);
 assert.match(engine,/url.protocol==='https:'/);
 assert.match(engine,/textContent/);
-assert.match(engine,/version:'0.60.0'/);
+assert.match(engine,/version:'0.61.0'/);
 assert.match(engine,/map-engine\.js v0\.60/);
 assert.ok(engine.includes('const fallbackOverlayStates = new Map()'));
 assert.ok(engine.includes("element.removeAttribute('inert')"));
