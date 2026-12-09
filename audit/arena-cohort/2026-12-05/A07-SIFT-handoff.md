@@ -1,12 +1,12 @@
 # A07 — SIFT — handoff to the owners of the occupied files
 
-**From:** A07 / SIFT (Scripture search) · **To:** owner of `js/search.js` (PR #2438) and owner of `data/scripture-search-index.json` (PR #2445)
-**Exact head of this handoff:** head ветки в PR #2459 на момент чтения (файл обновляется вместе с полосой) · **Code head:** `49d31eb85238d8c01ba5ddac89696eba15262e22` (код с тех пор не менялся)
-**Base:** `132dcbbeae7bf5d3182d69a8594bd897cca673f6`; `main` at handoff `642b615fe0de2976af3238c75151c97799fd4426`
+**From:** A07 / SIFT (Scripture search) · **To:** owner of `data/scripture-search-index.json` (#2445) и контент-владельцы 40 маршрутов
+**Status:** полоса закрыта мержем `main 3ac3f5f33` (2026-12-09); `js/search.js` больше не занят #2438 — #2438 смёржен 2026-12-05
+**Base:** `132dcbbea` · **Delivered at:** `3ac3f5f33` (tree `eef9b4eb`) · **Post-merge follow-up:** `a6bc094` на полосе `arena/d381e0c7…`, в `main` не влит
 
 Правила, которые я соблюдаю и не буду нарушать без явной передачи владения:
 
-- `js/search.js` и `data/scripture-search-index.json` я **не редактирую**; параллельных PR не создаю; существующую полосу #2438 не продолжаю.
+- `data/scripture-search-index.json` я не редактирую; `js/search.js` — уже моя доставленная поверхность (C1–C4 в `main`). Параллельных реализаций не создаю; переякорение 68 дефектов и включение `--enforce-hosts` — решение владельца #2445, не моё.
 - `--enforce-hosts` **не включён** в обязательный CI и не будет включён мной; включать его можно только после переякоривания адресатов и согласования политики допустимых hosts.
 - Пять пунктов ниже — **пять отдельных контрактов**, не один патч. Каждый независимо mergeable, у каждого свой приёмочный критерий и свои фикстуры.
 - Мой PR #2459 даёт только инструмент наблюдения и доказательства; он не претендует на роль исправления.
