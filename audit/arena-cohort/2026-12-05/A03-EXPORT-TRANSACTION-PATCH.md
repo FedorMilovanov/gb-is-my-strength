@@ -154,11 +154,12 @@ SVG между двумя прогонами побайтово совпадаю
 ## 5. Handoff
 
 **Один файл на всю поставку:** `patches/A03-final.diff` — обычный `git diff -p1` от exact
-`71b2d960`, содержит обе правки (`scripts/lib/atlas-effective-route.js` и
-`scripts/atlas-export-sheet.js`, включая visibility witness и W378-фикс). Проверено: на чистом
-архиве `71b2d960` `git apply --check` проходит, после применения оба файла побайтово равны
-`patches/*.patched.js` (`d4b776cc…` / `c65878c8…`), и транзакционный harness на таком дереве даёт
-15/15 — то есть поставка самодостаточна, helper'ы нужны только для пина на base blob.
+`71b2d960`, blob `bdf6d69f…`, 677 строк; содержит все правки
+(`scripts/lib/atlas-effective-route.js`, `scripts/atlas-export-sheet.js` включая visibility witness
+и W378-фикс, и `scripts/lib/sheet-engine.js` — переход на общий `isRenderableStop`). Проверено: на
+чистом архиве `71b2d960` `git apply --check` проходит, после применения все три файла побайтово
+равны `patches/*.patched.js` (`759532a8…` / `c65878c8…` / `f55f1b5a…`), и транзакционный harness на
+таком дереве даёт 15/15 — то есть поставка самодостаточна, helper'ы нужны только для пина на base blob.
 
 В файле **сняты trailing whitespace** (`sed 's/[[:space:]]*$//'`): пустые контекстные строки unified
 diff иначе состоят из одного пробела и валят repo-контракт `git diff --check`

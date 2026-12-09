@@ -1,0 +1,684 @@
+{
+  "generatedAt": "2026-12-09T03:25:21.146Z",
+  "original": "/tmp/a03-merge-base",
+  "patched": "/tmp/a03-merge",
+  "node": "v22.23.4",
+  "browser": "158.0.8127.0",
+  "playwright": "1.65.2",
+  "corridor": "PH-CAND-NORTH",
+  "actualPath": "M292,866 C328,842 376,846 425,876 L428,918 C384,904 342,908 300,936 Z",
+  "resolver": [
+    {
+      "fixture": "actual-authority",
+      "d": "actual",
+      "expected": "accept",
+      "original": {
+        "accepted": true,
+        "corridors": 3
+      },
+      "patched": {
+        "accepted": true,
+        "corridors": 3
+      },
+      "pass": true
+    },
+    {
+      "fixture": "triangle-control",
+      "d": "M10,10 L100,10 L100,100 Z",
+      "expected": "accept",
+      "original": {
+        "accepted": true,
+        "corridors": 3
+      },
+      "patched": {
+        "accepted": true,
+        "corridors": 3
+      },
+      "pass": true
+    },
+    {
+      "fixture": "zero-contour",
+      "d": "M292,866 L292,866 L292,866 Z",
+      "expected": "reject",
+      "original": {
+        "accepted": true,
+        "corridors": 3
+      },
+      "patched": {
+        "accepted": false,
+        "error": "Atlas effective route: invalid governed corridor: PH-CAND-NORTH"
+      },
+      "pass": true
+    },
+    {
+      "fixture": "malformed",
+      "d": "M1Z",
+      "expected": "reject",
+      "original": {
+        "accepted": true,
+        "corridors": 3
+      },
+      "patched": {
+        "accepted": false,
+        "error": "Atlas effective route: invalid governed corridor: PH-CAND-NORTH"
+      },
+      "pass": true
+    },
+    {
+      "fixture": "valid-prefix-malformed-suffix",
+      "d": "M10,10 L100,10 L100,100 Z M1Z",
+      "expected": "reject",
+      "original": {
+        "accepted": true,
+        "corridors": 3
+      },
+      "patched": {
+        "accepted": false,
+        "error": "Atlas effective route: invalid governed corridor: PH-CAND-NORTH"
+      },
+      "pass": true
+    },
+    {
+      "fixture": "collinear-zero-area",
+      "d": "M10,10 L100,100 L150,150 Z",
+      "expected": "reject",
+      "original": {
+        "accepted": true,
+        "corridors": 3
+      },
+      "patched": {
+        "accepted": false,
+        "error": "Atlas effective route: invalid governed corridor: PH-CAND-NORTH"
+      },
+      "pass": true
+    },
+    {
+      "fixture": "opposite-winding",
+      "d": "M10,10 L100,10 L100,100 Z M10,10 L100,100 L100,10 Z",
+      "expected": "reject",
+      "original": {
+        "accepted": true,
+        "corridors": 3
+      },
+      "patched": {
+        "accepted": false,
+        "error": "Atlas effective route: invalid governed corridor: PH-CAND-NORTH"
+      },
+      "pass": true
+    },
+    {
+      "fixture": "unclosed",
+      "d": "M10,10 L100,10 L100,100",
+      "expected": "reject",
+      "original": {
+        "accepted": false,
+        "error": "Atlas effective route: invalid governed corridor: PH-CAND-NORTH"
+      },
+      "patched": {
+        "accepted": false,
+        "error": "Atlas effective route: invalid governed corridor: PH-CAND-NORTH"
+      },
+      "pass": true
+    },
+    {
+      "fixture": "ballah-zero-contour",
+      "d": "M292,866 L292,866 L292,866 Z",
+      "expected": "reject",
+      "original": {
+        "accepted": true,
+        "corridors": 3
+      },
+      "patched": {
+        "accepted": false,
+        "error": "Atlas effective route: invalid governed corridor: PH-CAND-BALLAH"
+      },
+      "pass": true
+    },
+    {
+      "fixture": "ballah-malformed",
+      "d": "M1Z",
+      "expected": "reject",
+      "original": {
+        "accepted": true,
+        "corridors": 3
+      },
+      "patched": {
+        "accepted": false,
+        "error": "Atlas effective route: invalid governed corridor: PH-CAND-BALLAH"
+      },
+      "pass": true
+    },
+    {
+      "fixture": "bitter-zero-contour",
+      "d": "M292,866 L292,866 L292,866 Z",
+      "expected": "reject",
+      "original": {
+        "accepted": true,
+        "corridors": 3
+      },
+      "patched": {
+        "accepted": false,
+        "error": "Atlas effective route: invalid governed corridor: PH-CAND-BITTER"
+      },
+      "pass": true
+    },
+    {
+      "fixture": "bitter-malformed",
+      "d": "M1Z",
+      "expected": "reject",
+      "original": {
+        "accepted": true,
+        "corridors": 3
+      },
+      "patched": {
+        "accepted": false,
+        "error": "Atlas effective route: invalid governed corridor: PH-CAND-BITTER"
+      },
+      "pass": true
+    }
+  ],
+  "exporter": [
+    {
+      "fixture": "actual-authority",
+      "d": "actual",
+      "exitCode": 0,
+      "signal": null,
+      "files": {
+        "ishod.svg": true,
+        "ishod-preview.png": true,
+        "ishod-hires.png": true
+      },
+      "stderr": "",
+      "stdout": "[export] ishod: ishod.svg (100КБ), preview.png (1584КБ), hires.png (18.5МБ)\n\n✅ EXPORT: 1 карт(ы) экспортированы в images/atlas-export/",
+      "pass": true,
+      "svg": {
+        "corridorGroups": 3,
+        "path": "M292,866 C328,842 376,846 425,876 L428,918 C384,904 342,908 300,936 Z",
+        "length": 387.8397521972656,
+        "bbox": {
+          "x": 292,
+          "y": 850.4102783203125,
+          "width": 136,
+          "height": 85.5897216796875
+        },
+        "label": "Северный"
+      },
+      "paint": [
+        {
+          "id": "PH-CAND-NORTH",
+          "bbox": {
+            "width": 136,
+            "height": 85.5897216796875
+          },
+          "length": 387.8397521972656,
+          "hits": 685,
+          "samples": 1024
+        },
+        {
+          "id": "PH-CAND-BALLAH",
+          "bbox": {
+            "width": 122,
+            "height": 93.5384521484375
+          },
+          "length": 382.02410888671875,
+          "hits": 702,
+          "samples": 1024
+        },
+        {
+          "id": "PH-CAND-BITTER",
+          "bbox": {
+            "width": 132,
+            "height": 93.78790283203125
+          },
+          "length": 393.45654296875,
+          "hits": 718,
+          "samples": 1024
+        }
+      ],
+      "artifacts": {
+        "ishod.svg": {
+          "bytes": 112953,
+          "sha256": "93283ead494988eb04942ca17241ce1f147503915abb3cec866224d02577b5d6"
+        },
+        "ishod-preview.png": {
+          "bytes": 1622361,
+          "sha256": "99b625cdde7a473fd886233f684ba42f3ddb7b168ee3e99271006889f66da962",
+          "png": {
+            "width": 1536,
+            "height": 960
+          }
+        },
+        "ishod-hires.png": {
+          "bytes": 19361539,
+          "sha256": "76e3a99862b3127c720702cef45faf74796a509414131b550f8ed286d92e545a",
+          "png": {
+            "width": 6144,
+            "height": 3840
+          }
+        }
+      },
+      "svgOk": true
+    },
+    {
+      "fixture": "zero-contour",
+      "d": "M292,866 L292,866 L292,866 Z",
+      "exitCode": 1,
+      "signal": null,
+      "files": {
+        "ishod.svg": false,
+        "ishod-preview.png": false,
+        "ishod-hires.png": false
+      },
+      "stderr": "[export] ishod FAILED: Atlas effective route: invalid governed corridor: PH-CAND-NORTH\n\n❌ EXPORT: 1 карт(ы) с ошибками",
+      "stdout": "",
+      "pass": true
+    },
+    {
+      "fixture": "malformed",
+      "d": "M1Z",
+      "exitCode": 1,
+      "signal": null,
+      "files": {
+        "ishod.svg": false,
+        "ishod-preview.png": false,
+        "ishod-hires.png": false
+      },
+      "stderr": "[export] ishod FAILED: Atlas effective route: invalid governed corridor: PH-CAND-NORTH\n\n❌ EXPORT: 1 карт(ы) с ошибками",
+      "stdout": "",
+      "pass": true
+    },
+    {
+      "fixture": "valid-prefix-malformed-suffix",
+      "d": "M10,10 L100,10 L100,100 Z M1Z",
+      "exitCode": 1,
+      "signal": null,
+      "files": {
+        "ishod.svg": false,
+        "ishod-preview.png": false,
+        "ishod-hires.png": false
+      },
+      "stderr": "[export] ishod FAILED: Atlas effective route: invalid governed corridor: PH-CAND-NORTH\n\n❌ EXPORT: 1 карт(ы) с ошибками",
+      "stdout": "",
+      "pass": true
+    },
+    {
+      "fixture": "collinear-zero-area",
+      "d": "M10,10 L100,100 L150,150 Z",
+      "exitCode": 1,
+      "signal": null,
+      "files": {
+        "ishod.svg": false,
+        "ishod-preview.png": false,
+        "ishod-hires.png": false
+      },
+      "stderr": "[export] ishod FAILED: Atlas effective route: invalid governed corridor: PH-CAND-NORTH\n\n❌ EXPORT: 1 карт(ы) с ошибками",
+      "stdout": "",
+      "pass": true
+    },
+    {
+      "fixture": "opposite-winding",
+      "d": "M10,10 L100,10 L100,100 Z M10,10 L100,100 L100,10 Z",
+      "exitCode": 1,
+      "signal": null,
+      "files": {
+        "ishod.svg": false,
+        "ishod-preview.png": false,
+        "ishod-hires.png": false
+      },
+      "stderr": "[export] ishod FAILED: Atlas effective route: invalid governed corridor: PH-CAND-NORTH\n\n❌ EXPORT: 1 карт(ы) с ошибками",
+      "stdout": "",
+      "pass": true
+    }
+  ],
+  "validSvgMatchesOriginalBytes": true,
+  "checks": {
+    "resolverMatrix": true,
+    "exporterPositiveControl": true,
+    "exporterNegativesFailClosed": true,
+    "validSvgUnchangedByPatch": true,
+    "previousTrioPreservedOnRejection": true,
+    "routeGapBoundary": true,
+    "routeCompositionExports": true,
+    "renderInputGuard": true
+  },
+  "routeGap": [
+    {
+      "fixture": "route-authored-legacy",
+      "mode": "old",
+      "expected": "accept",
+      "original": {
+        "accepted": true,
+        "corridors": 3
+      },
+      "patched": {
+        "accepted": true,
+        "corridors": 3
+      },
+      "pass": true
+    },
+    {
+      "fixture": "route-kanon-corrected-bytes",
+      "mode": "kanon-bytes",
+      "expected": "accept",
+      "routeSha256": "d16f9e970efea1e23d0bbae68394615d488e900df0803c6ada8c8a39cd7a6ab7",
+      "original": {
+        "accepted": false,
+        "error": "Atlas effective route: route gap boundary is no longer valid"
+      },
+      "patched": {
+        "accepted": true,
+        "corridors": 3
+      },
+      "pass": true
+    },
+    {
+      "fixture": "route-missing-stop",
+      "mode": "missing-stop",
+      "expected": "reject",
+      "original": {
+        "accepted": false,
+        "error": "Atlas effective route: route gap boundary is no longer valid"
+      },
+      "patched": {
+        "accepted": false,
+        "error": "Atlas effective route: route gap boundary is no longer valid"
+      },
+      "pass": true
+    },
+    {
+      "fixture": "route-last-stop",
+      "mode": "last-stop",
+      "expected": "reject",
+      "original": {
+        "accepted": false,
+        "error": "Atlas effective route: route gap boundary is no longer valid"
+      },
+      "patched": {
+        "accepted": false,
+        "error": "Atlas effective route: route gap boundary is no longer valid"
+      },
+      "pass": true
+    },
+    {
+      "fixture": "route-nonfinite-stop",
+      "mode": "nonfinite",
+      "expected": "reject",
+      "original": {
+        "accepted": false,
+        "error": "Atlas effective route: route gap boundary is no longer valid"
+      },
+      "patched": {
+        "accepted": false,
+        "error": "Atlas effective route: route gap boundary is no longer valid"
+      },
+      "pass": true
+    },
+    {
+      "fixture": "route-nonmonotonic-stage",
+      "mode": "nonmonotonic",
+      "expected": "reject",
+      "original": {
+        "accepted": true,
+        "corridors": 3
+      },
+      "patched": {
+        "accepted": false,
+        "error": "Atlas effective route: route gap boundary is no longer valid"
+      },
+      "pass": true
+    },
+    {
+      "fixture": "route-adjacency-arbitrary",
+      "mode": "order",
+      "expected": "reject",
+      "original": {
+        "accepted": true,
+        "corridors": 3
+      },
+      "patched": {
+        "accepted": false,
+        "error": "Atlas effective route: route gap boundary is no longer valid"
+      },
+      "pass": true
+    },
+    {
+      "fixture": "route-stage-mismatch",
+      "mode": "stage-mismatch",
+      "expected": "reject",
+      "original": {
+        "accepted": false,
+        "error": "Atlas effective route: route gap boundary is no longer valid"
+      },
+      "patched": {
+        "accepted": false,
+        "error": "Atlas effective route: route gap boundary is no longer valid"
+      },
+      "pass": true
+    },
+    {
+      "fixture": "route-duplicate-stop",
+      "mode": "duplicate",
+      "expected": "reject",
+      "original": {
+        "accepted": true,
+        "corridors": 3
+      },
+      "patched": {
+        "accepted": false,
+        "error": "Atlas effective route: route gap boundary is no longer valid"
+      },
+      "pass": true
+    },
+    {
+      "fixture": "route-w349-swapped-kanon",
+      "mode": "swap-kanon-stages",
+      "expected": "reject",
+      "original": {
+        "accepted": false,
+        "error": "Atlas effective route: route gap boundary is no longer valid"
+      },
+      "patched": {
+        "accepted": false,
+        "error": "Atlas effective route: route gap boundary is no longer valid"
+      },
+      "pass": true
+    },
+    {
+      "fixture": "route-w349-equal-stage",
+      "mode": "equal-stage",
+      "expected": "reject",
+      "original": {
+        "accepted": true,
+        "corridors": 3
+      },
+      "patched": {
+        "accepted": false,
+        "error": "Atlas effective route: route gap boundary is no longer valid"
+      },
+      "pass": true
+    },
+    {
+      "fixture": "route-w349-missing-etham",
+      "mode": "missing-stop",
+      "expected": "reject",
+      "original": {
+        "accepted": false,
+        "error": "Atlas effective route: route gap boundary is no longer valid"
+      },
+      "patched": {
+        "accepted": false,
+        "error": "Atlas effective route: route gap boundary is no longer valid"
+      },
+      "pass": true
+    },
+    {
+      "fixture": "route-w349-missing-authority",
+      "mode": "no-authority",
+      "expected": "reject",
+      "original": {
+        "accepted": false,
+        "error": "Atlas effective route: required authority missing or incompatible"
+      },
+      "patched": {
+        "accepted": false,
+        "error": "Atlas effective route: required authority missing or incompatible"
+      },
+      "pass": true
+    }
+  ],
+  "routeComposition": [
+    {
+      "mode": "authored-legacy",
+      "routeSource": "71b2d960:karty/ishod/route.json",
+      "routeSha256": "14d2fb78a047b6c1cb3c877304087befa351dd2ce1b1f666454b2478e2772ab0",
+      "exitCode": 0,
+      "stderr": "",
+      "corridors": 3,
+      "routeSubpaths": 2,
+      "retiredPointNodes": 0,
+      "png": [
+        [
+          1536,
+          960
+        ],
+        [
+          6144,
+          3840
+        ]
+      ],
+      "pass": true
+    },
+    {
+      "mode": "kanon-corrected",
+      "routeSource": "39a65aec:karty/ishod/route.json",
+      "routeSha256": "d16f9e970efea1e23d0bbae68394615d488e900df0803c6ada8c8a39cd7a6ab7",
+      "exitCode": 0,
+      "stderr": "",
+      "corridors": 3,
+      "routeSubpaths": 2,
+      "retiredPointNodes": 0,
+      "png": [
+        [
+          1536,
+          960
+        ],
+        [
+          6144,
+          3840
+        ]
+      ],
+      "pass": true
+    }
+  ],
+  "patchedSvgSha256": "93283ead494988eb04942ca17241ce1f147503915abb3cec866224d02577b5d6",
+  "originalSvgSha256": "93283ead494988eb04942ca17241ce1f147503915abb3cec866224d02577b5d6",
+  "preservation": {
+    "exitCode": 1,
+    "stderr": "[export] ishod FAILED: Atlas effective route: invalid governed corridor: PH-CAND-NORTH\n\n❌ EXPORT: 1 карт(ы) с ошибками",
+    "trioPreservedByteForByte": true,
+    "trio": {
+      "ishod.svg": "93283ead494988eb04942ca17241ce1f147503915abb3cec866224d02577b5d6",
+      "ishod-preview.png": "5d46eb44ac19869cd10c7fb8b78ba77544c796878ce7ab05916e6393c063492f",
+      "ishod-hires.png": "66c2c4de962e6808e9dd06b6eb408eed2180a37c3280be8785c5a982efb3488d"
+    }
+  },
+  "renderInputGuard": [
+    {
+      "case": "stage-fraction-2.5",
+      "slug": "ishod",
+      "expected": "reject",
+      "accepted": false,
+      "error": "Atlas effective route: route stop marah has a non-integer stage 2.5; the renderer prints it verbatim",
+      "pass": true
+    },
+    {
+      "case": "stop-x-missing",
+      "slug": "ishod",
+      "expected": "reject",
+      "accepted": false,
+      "error": "Atlas effective route: route stop marah has no finite position (undefined, 1010)",
+      "pass": true
+    },
+    {
+      "case": "stop-y-missing",
+      "slug": "ishod",
+      "expected": "reject",
+      "accepted": false,
+      "error": "Atlas effective route: route stop marah has no finite position (450, undefined)",
+      "pass": true
+    },
+    {
+      "case": "succoth-x-missing",
+      "slug": "ishod",
+      "expected": "reject",
+      "accepted": false,
+      "error": "Atlas effective route: route stop succoth has no finite position (undefined, 920)",
+      "pass": true
+    },
+    {
+      "case": "via-point-y-missing",
+      "slug": "avraam",
+      "expected": "reject",
+      "accepted": false,
+      "error": "Atlas effective route: route_via[0].pts[0] is not a finite [x, y]",
+      "pass": true
+    },
+    {
+      "case": "via-after-orphan",
+      "slug": "avraam",
+      "expected": "reject",
+      "accepted": false,
+      "error": "Atlas effective route: route_via[0] refers to no-such-stop, which is not a rendered route stop",
+      "pass": true
+    },
+    {
+      "case": "via-after-duplicate",
+      "slug": "avraam",
+      "expected": "reject",
+      "accepted": false,
+      "error": "Atlas effective route: route_via[1] repeats 'after' harran; a duplicated entry silently wins",
+      "pass": true
+    },
+    {
+      "case": "via-after-terminal",
+      "slug": "avraam",
+      "expected": "reject",
+      "accepted": false,
+      "error": "Atlas effective route: route_via[0] bends after the last stop beersheba; there is no segment left",
+      "pass": true
+    },
+    {
+      "case": "overlay-point-y-missing",
+      "slug": "avraam",
+      "expected": "reject",
+      "accepted": false,
+      "error": "Atlas effective route: overlays[0].path[1] is not a finite [x, y]",
+      "pass": true
+    },
+    {
+      "case": "waypoint-x-missing",
+      "slug": "avraam",
+      "expected": "reject",
+      "accepted": false,
+      "error": "Atlas effective route: verified_waypoints[0] has no finite position",
+      "pass": true
+    },
+    {
+      "case": "ishod-baseline",
+      "slug": "ishod",
+      "expected": "accept",
+      "accepted": true,
+      "error": null,
+      "pass": true
+    },
+    {
+      "case": "avraam-baseline",
+      "slug": "avraam",
+      "expected": "accept",
+      "accepted": true,
+      "error": null,
+      "pass": true
+    }
+  ],
+  "pass": true
+}

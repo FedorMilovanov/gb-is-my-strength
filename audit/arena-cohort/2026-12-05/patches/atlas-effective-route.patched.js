@@ -273,4 +273,4 @@ function assertEffectiveRoute(slug, route, uncertainty) {
     `governed route ${slug} must be resolved before rendering`);
 }
 
-module.exports = { authorityFileForMap, resolveEffectiveRoute, assertEffectiveRoute, assertRenderInputGeometry };
+module.exports = { authorityFileForMap, resolveEffectiveRoute, assertEffectiveRoute, assertRenderInputGeometry, isRenderableStop };

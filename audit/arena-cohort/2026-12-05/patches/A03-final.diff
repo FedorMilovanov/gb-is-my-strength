@@ -460,7 +460,7 @@ index fa66af619..c65878c83 100644
    }
 
 diff --git a/scripts/lib/atlas-effective-route.js b/scripts/lib/atlas-effective-route.js
-index e33915e55..1c86b39a8 100644
+index e33915e55..9dad807f5 100644
 --- a/scripts/lib/atlas-effective-route.js
 +++ b/scripts/lib/atlas-effective-route.js
 @@ -22,6 +22,62 @@ const requireValue = (ok, message) => {
@@ -649,4 +649,29 @@ index e33915e55..1c86b39a8 100644
  }
 
 -module.exports = { authorityFileForMap, resolveEffectiveRoute, assertEffectiveRoute };
-+module.exports = { authorityFileForMap, resolveEffectiveRoute, assertEffectiveRoute, assertRenderInputGeometry };
++module.exports = { authorityFileForMap, resolveEffectiveRoute, assertEffectiveRoute, assertRenderInputGeometry, isRenderableStop };
+diff --git a/scripts/lib/sheet-engine.js b/scripts/lib/sheet-engine.js
+index f435ce719..aab0673db 100644
+--- a/scripts/lib/sheet-engine.js
++++ b/scripts/lib/sheet-engine.js
+@@ -19,7 +19,7 @@
+ 'use strict';
+
+ const { coordinateSpaces } = require('./atlas-coordinate-spaces');
+-const { assertEffectiveRoute } = require('./atlas-effective-route');
++const { assertEffectiveRoute, isRenderableStop } = require('./atlas-effective-route');
+ const KM_PER_UNIT = Object.freeze(Object.fromEntries(coordinateSpaces.families.map(family =>
+   [family, coordinateSpaces.forFamily(family).kmPerUnit])));
+ const ROMAN = ['I', 'II', 'III', 'IV', 'V', 'VI', 'VII', 'VIII', 'IX', 'X'];
+@@ -523,8 +523,9 @@ function renderSheet(route, opts) {
+
+   // Маршрут героя — только основные станы: кандидаты (cand) и линии спутников
+   // (lot и т.п.) в главную нить не входят
+-  const routeStops = places.filter(p => typeof p.stage === 'number' &&
+-    p.type !== 'region' && p.type !== 'cand' && p.type !== 'lot' && !p.noRoute && !p.asRegion);
++  // Один предикат с резолвером (isRenderableStop): guard входных данных и рендерер
++  // обязаны отбирать одни и те же станы, иначе проверка и отрисовка расходятся.
++  const routeStops = places.filter(isRenderableStop);
+   // route_via: невидимые формирующие точки между станами — гнут нить вокруг
+   // воды/гор там, где прямая интерполяция между городами шла бы по озеру
+   // (сами станы — данные, кривая между ними — интерполяция, ей нужны опоры)

@@ -17,8 +17,11 @@
 | `patches/apply-a03-export-visibility.sh` | helper: пинуется на blob `48ba4e29a3996a47a16915d37cf47400314ef8c4` (файл **после** транзакционного патча), иначе отказ с exit 1 |
 | `A03-export-visibility-verify.cjs` | harness: одноразовая копия из базового дерева, три helper'а, калибровка шума, три позитива (`ishod`, `pavel`, `avraam`) и 18 негативов, 315 строк, sha256 `f21abafa6dd94a13b816e5d6d42384b1565dee94d6e56133214ebe2f9bc8f14e` |
 
+| `patches/atlas-sheet-engine.patched.js` | `scripts/lib/sheet-engine.js`: фильтр остановок через общий `isRenderableStop` из резолвера — рендерер и render-input guard перестают держать две копии правила, 7 строк diff'а, sha256 `f55f1b5a…` |
+| `patches/apply-a03-sheet-engine.sh` | helper: пинуется на blob `f435ce7191f2d1c4c8eb7ad5545b7120be837037` |
+
 Порядок применения: `apply-a03-corridor-gate.sh` → `apply-a03-export-transaction.sh` →
-`apply-a03-export-visibility.sh`. Каждый helper проверяет `git hash-object` цели;
+`apply-a03-export-visibility.sh` → `apply-a03-sheet-engine.sh`. Каждый helper проверяет `git hash-object` цели;
 повторное применение — exit 1.
 
 Аргументом harness'а может быть настоящий checkout: `.git`, `node_modules`, `dist`,

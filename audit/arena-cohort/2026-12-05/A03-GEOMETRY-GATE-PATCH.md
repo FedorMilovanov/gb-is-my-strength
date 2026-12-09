@@ -6,7 +6,7 @@
 **Файл:** `scripts/lib/atlas-effective-route.js`: geometry-gate (строка `59` + helper) и
 route-gap boundary вместо случайного равенства стадий (см. §2)
 **Патч:** `audit/arena-cohort/2026-12-05/patches/atlas-effective-route.patched.js`
-(276 строк вместо 132: +144 helper'ов, замен и общего render-input guard; sha256 `d4b776cca6cb9c5d31a36b01f1d8529529f8b10196ff71b8c54400396fb525bc`)
+(276 строк вместо 132: +144 helper'ов, замен и общего render-input guard; sha256 `759532a8165250e00074a0ea3a2bbbea089701b9f0d16617c5a0ff9237751a8d`)
 + идемпотентный helper
 `patches/apply-a03-corridor-gate.sh`, который отказывается писать, если base blob не
 `e33915e55dc1a2c131420ac2802bfa87d60e0741`
@@ -44,7 +44,7 @@ compound-контур со взаимно гасящейся намоткой. �
   сам разрыв и запрет интерполяции через воду сохраняются.
 
 Проверено применение helper'а на свежей копии snapshot: результат байт-в-байт совпадает с
-проверенным патченным файлом (sha256 `d4b776cca6cb9c5d31a36b01f1d8529529f8b10196ff71b8c54400396fb525bc`);
+проверенным патченным файлом (sha256 `759532a8165250e00074a0ea3a2bbbea089701b9f0d16617c5a0ff9237751a8d`);
 повторный запуск на уже изменённом файле корректно отказывает (exit 1).
 
 Ошибка остаётся прежней и конкретной: `Atlas effective route: invalid governed corridor: PH-CAND-NORTH`.
@@ -228,9 +228,10 @@ read-only review. Ветки, PR или комментарии в чужих ф�
 
 | шаг | helper | что меняет | sha256 результата |
 | --- | --- | --- | --- |
-| 1 | `patches/apply-a03-corridor-gate.sh` | `scripts/lib/atlas-effective-route.js` (geometry gate + route-gap по порядку остановок) | `d4b776cc…` |
+| 1 | `patches/apply-a03-corridor-gate.sh` | `scripts/lib/atlas-effective-route.js` (geometry gate + route-gap по порядку остановок) | `759532a8…` |
 | 2 | `patches/apply-a03-export-transaction.sh` | `scripts/atlas-export-sheet.js` (staging, журнал промоции со строгой схемой, recovery, fail-closed) | `7a9c4428…` |
 | 3 | `patches/apply-a03-export-visibility.sh` | `scripts/atlas-export-sheet.js` + visibility witness (пинуется на blob `48ba4e29…` из шага 2) | `4f911d75…` |
+| 4 | `patches/apply-a03-sheet-engine.sh` | `scripts/lib/sheet-engine.js` (фильтр остановок = общий `isRenderableStop` из резолвера вместо копии правила) | `f55f1b5a…` |
 | — | без helper'ов | просто скопировать `patches/*.patched.js` поверх exact HEAD `71b2d960` в том же порядке | те же |
 
 Проверка после применения:
@@ -275,7 +276,11 @@ Evidence: `export-park-composed.json`, `export-park-composed-rerun.json`.
 
 Guard добавлен в тот же общий модуль, который рендерер уже вызывает перед отрисовкой
 (`assertEffectiveRoute` → `assertRenderInputGeometry` в `scripts/lib/atlas-effective-route.js`),
-поэтому `sheet-engine.js` не менялся: одна точка правды, без второго набора схем.
+а сам рендерер переведён на общий предикат: `places.filter(p => typeof p.stage === 'number' && …)`
+в `scripts/lib/sheet-engine.js` заменён на `places.filter(isRenderableStop)` с импортом из
+резолвера. Это 4-я правка поставки (3 строки diff'а): без неё guard и рендерер держали бы две
+копии одного правила и могли разойтись. Логика отбора не изменилась побайтово — положительный
+SVG совпадает с непатченным.
 
 | контроль | результат |
 | --- | --- |
@@ -310,9 +315,17 @@ Guard добавлен в тот же общий модуль, который р
 
 Evidence: `export-transaction-verification-maintree.json`, `export-park-maintree.json`.
 
+**Свежий live-merge (после появления четвёртой правки).** `refs/pull/2448/merge` на 2026-12-05 =
+`818f43bcc` (head `71b2d960` в `0ac9f8b5`). В этом дереве все четыре base blob'а совпадают с
+записанными (`atlas-export-sheet.js` `fa66af61…`, `sheet-engine.js` `f435ce71…`,
+`atlas-effective-route.js` `e33915e5…`), то есть все четыре helper'а применяются без rebase. На
+этом дереве: gate 8/8 `pass: true`, парк 11/11 (leftovers 0), а три патченных файла побайтово равны
+файлам на `71b2d960`, на которых прогнаны транзакции 15/15. Evidence:
+`gate-verification-merge-tree.json`, `export-park-merge-tree.json`.
+
 Оба пути интеграции проверены и эквивалентны: дерево, собранное тремя helper'ами, и дерево,
 собранное копированием `patches/*.patched.js` поверх `71b2d960`, совпадают побайтово
-(`sha256` route `d4b776cc…`, sheet `4f911d75…`, `diff -rq scripts` чист). На копии-дереве прогнаны
+(`sha256` route `759532a8…`, sheet `4f911d75…`, `diff -rq scripts` чист). На копии-дереве прогнаны
 gate 8/8 и transaction 15/15 (`gate-verification-plaincopy.json`,
 `export-transaction-verification-plaincopy.json`). Повторный запуск каждого helper'а на уже
 патченном дереве корректно отказывает с exit 1 — идемпотентности «на глаз» нет.
