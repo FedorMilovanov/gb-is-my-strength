@@ -1304,6 +1304,30 @@ Main ушёл `6364ba54 → a8820c6b202137975176079d3450bdd78d1fdc6c` — тол
 
 ---
 
+### F62. Свежий reconciliation-прототип гейта против текущего main (`3ac3f5f3`); patch сохранён; proven зелёный
+
+F38 (reconciliation против #2486-эпохи) устарел по дате: main ушёл `0fdfd96f → 3ac3f5f3` (#2497/#2485/#2498/#2486-гены/#2451/#2499/#2495/#2498/#2451/#2501/#2459/#2503/#2502). `scripts/atlas-gate.js` на main не менялся после функционализации (`evaluateG2`/`evaluateG4`, `CANONICAL_SLUG_RX`, `module.exports`, `process.execPath`, аргументная валидация + exit 2 классы) — diff `40235e5d..3ac3f5f3` по gate пуст.
+
+**Свежий прототип собран заново на exact main `3ac3f5f3`** (не патч их файлов в репозитории, только изолированный архив `/tmp/atlas-recon-f62-*`): `main-gate + 8 наших записей в общий runner + детальный суффикс G2 «, всего=»`. `git merge-tree` ours×main `3ac3f5f3` подтверждает прежний конфликт — только `atlas-gate.js` (дерево `0285f16d303e4c173157b8663c6760431f0c2f03`).
+
+Результаты на объединённом дереве (Node 22.23.4):
+```
+node --check scripts/atlas-gate.js                       → syntax OK
+node scripts/atlas-gate.js avraam                        → exit 1, ровно 1 красный: G6 (pre-existing)
+  ✅ G1 … 22 мест
+  ✅ G2 подписи карты: 0 коллизий — labels=0 … всего=0
+  ✅ G4 placeId-миграция мест — 22/22 связано
+  ✅ G6-контракт записи / G5a координаты / G5a-инвариант / G2-контракт решения / G2-контракт модели / G2 куча маркеров / G2-контракт кучи / G7 (144 вхождений)
+node -e "require('./scripts/atlas-gate.js')"             → CANONICAL_SLUG_RX/evaluateG2/evaluateG4 функции на месте
+node scripts/atlas-gate.js '../etc'                      → exit 2 «некорректный slug»; без аргумента → exit 2 usage
+```
+
+Эталон свежести labels (для справки, см. F61): sha256 `bd8e8d6a82b311995f441abdd1a36e5a0122ecf46387268460b5f7b28b19de53` / blob `1250a22e…` (ок для интеграционного дерева с генератором #2504; в репозиторий НЕ выносилось).
+
+**Доказательство сохранено:** `evidence/a380967a/fix-gate-reconciliation-prototype-2026-12-09.patch` — минимальный diff, применяется к `main 3ac3f5f3:scripts/atlas-gate.js` (`git apply --check` на архиве main: ожидается чисто), идентичен провененному `/tmp/.../recon.js`. Применение/merge остаётся за владельцем при интеграции нашей ветки; никакие файлы продукта в репозитории не изменялись. Влияние на CI: none (workflows не наша lane; гейт — ручной инструмент).
+
+---
+
 ### 7а. Пробел в охвате, который я обнаружил по ходу
 
 `atlas-gate.js`, `atlas-label-audit.js`, `atlas-data-check.js` и `atlas-inventory.js` **не вызываются ни из одного workflow**. Все четыре — ручные инструменты. Практическое следствие: у Atlas нет автоматического гейта качества данных в CI; `maps:validate` (в `validate:static-publication`) вызывает только `validate-map-routes.js` + `check-map-publication-status.js`, где проверяется публикация и структура маршрута, но не коллизии подписей, не геометрия маркеров и не инвентарь. Поэтому дефект D1 мог жить незамеченным: он никогда не запускался там, где кто-то смотрит на результат.

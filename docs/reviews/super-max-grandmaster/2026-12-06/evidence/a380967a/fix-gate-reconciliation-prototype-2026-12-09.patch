@@ -1,0 +1,35 @@
+--- a/scripts/atlas-gate.js
++++ b/scripts/atlas-gate.js
+@@ -34,7 +34,7 @@
+     `marker↔marker=${result.markerPairs.length}, clipped=${result.clippedLabels.length}, safe=${result.safeAreaHits.length}`;
+   return {
+     ok: result.issueCount === 0,
+-    detail: summary,
++    detail: summary + ', всего=' + result.issueCount,
+     result,
+   };
+ }
+@@ -169,9 +169,22 @@
+     gate('G4 placeId-миграция мест', false, 'route.json не разобран');
+   }
+ 
+-  // G6 + G7: общие скрипты
++  // G6 + G7 + G5a/G2-контракты: общие скрипты.
++  // G5a/G2/marker/G6-write-guard записи перенесены из ветки a380967a без
++  // изменения функционализации main (#2486+) (evaluateG2/evaluateG4, slug-валидация,
++  // module.exports, process.execPath сохранены).
+   for (const [name, script, args] of [
+     ['G6 инвентарь-паритет', 'atlas-inventory.js', ['--check']],
++    // Эталон G6 нельзя перезаписать случайной командой: без --write прогон
++    // только читает, иначе гейт «лечится» сам собой.
++    ['G6-контракт записи', 'atlas-inventory-write-guard-contract.mjs', []],
++    // G5a: route.json и канонический реестр — два владельца одной координаты.
++    ['G5a координаты route↔реестр', 'atlas-placement-consistency.js', ['--check']],
++    ['G5a-инвариант деривации', 'atlas-placement-invariant-contract.mjs', []],
++    ['G2-контракт решения', 'atlas-gate-g2-contract.mjs', []],
++    ['G2-контракт модели', 'atlas-label-audit-model-contract.mjs', []],
++    ['G2 куча маркеров', 'atlas-marker-pile-audit.mjs', ['--check']],
++    ['G2-контракт кучи', 'atlas-marker-pile-contract.mjs', []],
+     ['G7 реестры валидны', 'atlas-data-check.js', []],
+   ]) {
+     try {
