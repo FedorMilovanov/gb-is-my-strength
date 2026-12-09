@@ -214,7 +214,13 @@ function GenealogyTreeContent({ persons, eras, relations = [] }: GenealogyTreePr
     const searchId = searchMatch?.id ?? null;
     if (searchMatch) {
       const node = laidNodes.find(n => n.id === searchMatch.id);
-      if (!node) { setShowLineage('all'); setActiveId(null); setSelected(null); return; }
+      if (!node) {
+        // Same honesty contract as family navigation: an automatic filter
+        // reset must be disclosed, never a silent camera race toward a node
+        // that is not in the current layout.
+        setNavigationNotice(`Фильтр «${LINEAGE_FILTERS.find(filter => filter.id === showLineage)?.label ?? 'текущий'}» снят, чтобы показать ${searchMatch.name.ru}.`);
+        setShowLineage('all'); setActiveId(null); setSelected(null); return;
+      }
       if (searchId !== before.searchId || filterChanged) {
         const center = centerOf(node);
         void instance.setCenter(center.x, center.y, { zoom: 1.2, duration: 0 });

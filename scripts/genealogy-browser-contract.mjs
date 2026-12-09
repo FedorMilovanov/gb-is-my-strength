@@ -93,6 +93,8 @@ function assertJacobFamilyAndFilteredNavigationContract() {
     'Jacob family disclosure must expose its actual membership count');
   assert.match(source, /setNavigationNotice\(`Фильтр[\s\S]*setShowLineage\('all'\)[\s\S]*setPendingNavigationId\(personId\)/,
     'Navigation to a filtered-out family member must disclose filter reset and defer camera movement');
+  assert.match(source, /if \(!node\) \{[\s\S]{0,400}setNavigationNotice\(`Фильтр/,
+    'Search-driven navigation across an excluding filter must also disclose the automatic reset');
   assert.match(source, /if \(!pendingNavigationId \|\| !laidNodes\.some\(node => node\.id === pendingNavigationId\)\) return;[\s\S]*focusPerson\(pendingNavigationId/,
     'Deferred navigation must focus only after the target node is in the rendered layout');
   assert.match(source, /setNavigationNotice\(null\);[\s\S]*const active = persons\.find/,
