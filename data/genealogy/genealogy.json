@@ -33,13 +33,13 @@
       "id": "postdiluvian",
       "name": "Послепотопный мир",
       "amStart": 1658,
-      "amEnd": 1948,
+      "amEnd": 2008,
       "color": "#6B8E4E"
     },
     {
       "id": "patriarchs",
       "name": "Патриархи",
-      "amStart": 1948,
+      "amStart": 2008,
       "amEnd": 2315,
       "color": "#C4A04A"
     },

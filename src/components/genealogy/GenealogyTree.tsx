@@ -1,14 +1,13 @@
 import { Component, useMemo, useState, useRef, useEffect, useLayoutEffect, useCallback } from 'react';
 import type { ErrorInfo, ReactNode, KeyboardEvent as ReactKeyboardEvent } from 'react';
 import {
-  ReactFlow, Background, MiniMap, useNodesState,
-  type Node, type Edge, ConnectionLineType, type ReactFlowInstance, type Viewport,
+  ReactFlow, Background, MiniMap, useNodesState, BaseEdge, getSmoothStepPath,
+  type Node, type Edge, type EdgeProps, ConnectionLineType, type ReactFlowInstance, type Viewport,
 } from '@xyflow/react';
 import '@xyflow/react/dist/style.css';
 import type { Person, Era, LineageFilter, RuntimeGenealogyRelation } from './types';
 import { getLineStyle, NODE_W, NODE_H } from './theme';
-import { projectGenealogy, overviewIds, fitGenealogyView, centerOf, getDetailLevel, MIN_ZOOM, MAX_ZOOM, boxesOverlap,
-  overviewNeedsCompactLayout, compactOverviewLayout } from './semanticGraph';
+import { projectGenealogy, overviewIds, fitGenealogyView, centerOf, getDetailLevel, MIN_ZOOM, MAX_ZOOM, boxesOverlap } from './semanticGraph';
 import './GenealogyTree.css';
 import { buildLayout, computeFocusLineage } from './layout';
 import { matchesLineage } from './focusGraph';
@@ -22,6 +21,29 @@ import {
   genealogySearchOptionLabel,
   searchGenealogyPeople,
 } from './search';
+
+// The full-detail graph uses the routes calculated by the same layout engine
+// that placed the cards. Generic smoothstep edges share horizontal midlines
+// in multi-parent families and can intercept each other's pointer targets.
+// Semantic overview/folded edges keep their existing compact routing.
+function GenealogyRoutedEdge(props: EdgeProps) {
+  const { id, data, sourceX, sourceY, targetX, targetY, sourcePosition, targetPosition,
+    markerStart, markerEnd, style, interactionWidth } = props;
+  const points = data?.routePoints as { x: number; y: number }[] | undefined;
+  const path = points && points.length >= 2
+    ? points.map((point, index) => `${index === 0 ? 'M' : 'L'} ${point.x},${point.y}`).join(' ')
+    : getSmoothStepPath({ sourceX, sourceY, targetX, targetY, sourcePosition, targetPosition })[0];
+  // React Flow's BaseEdge defaults interactionWidth to 20 CSS px, and that value
+  // lives inside the zoom transform, so at the overview zooms this graph actually
+  // runs at the pointer band collapses to a few screen pixels. The contract
+  // requires a 44 px minimum target everywhere else, so edges must meet the same
+  // bar rather than relying on a default that was never re-validated under zoom.
+  // interactionWidth arrives already scaled by the camera for this reason.
+  return <BaseEdge id={id} path={path} markerStart={markerStart} markerEnd={markerEnd}
+    style={style} interactionWidth={interactionWidth ?? 44} />;
+}
+
+const GENEALOGY_EDGE_TYPES = { 'genealogy-routed': GenealogyRoutedEdge };
 
 const LINEAGE_FILTERS = [
   { id: 'all' as LineageFilter, label: 'Все' },
@@ -92,10 +114,6 @@ function GenealogyTreeContent({ persons, eras, relations = [] }: GenealogyTreePr
   const splitOpener = useRef<HTMLButtonElement | null>(null);
   const [showMiniMap, setShowMiniMap] = useState(false);
   const [showSplit, setShowSplit] = useState(false);
-  const [showJacobCluster, setShowJacobCluster] = useState(false);
-  const jacobClusterOpener = useRef<HTMLButtonElement | null>(null);
-  const [pendingNavigationId, setPendingNavigationId] = useState<string | null>(null);
-  const [navigationNotice, setNavigationNotice] = useState<string | null>(null);
   const canvasRoot = useRef<HTMLDivElement | null>(null);
   const [canvasSize, setCanvasSize] = useState({ width: 0, height: 0 });
   const [camera, setCamera] = useState<Viewport>({ x: 0, y: 0, zoom: 0.04 });
@@ -105,47 +123,10 @@ function GenealogyTreeContent({ persons, eras, relations = [] }: GenealogyTreePr
   const [keyboardTarget, setKeyboardTarget] = useState<{ id: string } | null>(null);
   const [tourIndex, setTourIndex] = useState(-1);
 
-  useEffect(() => {
-    const syncComparison = () => setShowSplit(window.location.hash === '#genealogy-comparison');
-    syncComparison();
-    window.addEventListener('hashchange', syncComparison);
-    return () => window.removeEventListener('hashchange', syncComparison);
-  }, []);
-
-  const openComparison = () => {
-    if (window.location.hash !== '#genealogy-comparison') window.location.hash = '#genealogy-comparison';
-    else setShowSplit(true);
-  };
-  const closeComparison = () => {
-    setShowSplit(false);
-    if (window.location.hash === '#genealogy-comparison') {
-      window.history.replaceState(null, '', `${window.location.pathname}${window.location.search}#genealogy-workspace`);
-    }
-  };
-
   // ── Layout (source of truth) ──
   const { nodes: laidNodes, edges: laidEdges, goldenPath, bounds } = useMemo(
     () => buildLayout(persons, { showGolden, showLineage }), [persons, showGolden, showLineage],
   );
-  const personById = useMemo(() => new Map(persons.map(person => [person.id, person])), [persons]);
-  const jacobSons = useMemo(() => persons.filter(person => person.father === 'jacob' && person.gender === 'm'), [persons]);
-  const jacobSonGroups = useMemo(() => {
-    const groups = new Map<string, Person[]>();
-    for (const person of jacobSons) {
-      const mother = person.mother ? personById.get(person.mother) : null;
-      const key = mother ? `mother:${mother.id}` : person.mother ? 'mother-unpublished' : 'mother-unrecorded';
-      groups.set(key, [...(groups.get(key) ?? []), person]);
-    }
-    return [...groups].map(([id, members]) => ({
-      id,
-      label: id.startsWith('mother:')
-        ? personById.get(id.slice('mother:'.length))?.name.ru ?? 'Связь с матерью не опубликована'
-        : id === 'mother-unpublished'
-          ? 'Материнская связь не включена в publishable-ядро'
-          : 'Мать в опубликованной модели не указана',
-      members,
-    }));
-  }, [jacobSons, personById]);
 
   // ── Search match ──
   const searchResults = useMemo(() => searchGenealogyPeople(persons, search), [persons, search]);
@@ -196,30 +177,12 @@ function GenealogyTreeContent({ persons, eras, relations = [] }: GenealogyTreePr
     };
   }, []);
 
-  // On a short canvas the five story anchors cannot each keep a 44px card at
-  // their dagre positions: the ranks are generations apart, so the fit camera
-  // pulls them together until the cards overlap. Level 0 is the only level where
-  // the anchors are the whole picture, so it may use an even overview rhythm
-  // while every deeper level keeps the real graph coordinates.
-  const overviewAnchorIds = useMemo(() => overviewIds(laidNodes), [laidNodes]);
-  const overviewPositions = useMemo(() => {
-    if (!canvasSize.height || !canvasSize.width ||
-      !overviewNeedsCompactLayout(laidNodes, overviewAnchorIds, canvasSize.width, canvasSize.height)) return null;
-    return compactOverviewLayout(laidNodes, overviewAnchorIds, canvasSize.height);
-  }, [laidNodes, overviewAnchorIds, canvasSize.width, canvasSize.height]);
-
   const fitOverview = useCallback(() => {
+    const ids = overviewIds(laidNodes);
     if (!rfInstance.current || !canvasSize.width || !canvasSize.height) return;
-    const anchors = laidNodes.filter(n => overviewAnchorIds.has(n.id));
-    // fitGenealogyView reads node centres, so a compact anchor is re-centred on
-    // its overview position before the camera is fitted to it.
-    const fitted = overviewPositions ? anchors.map(node => {
-      const spot = overviewPositions.get(node.id)!;
-      return { ...node, position: { x: spot.x - NODE_W / 2, y: spot.y - NODE_H / 2 } };
-    }) : anchors;
-    const viewport = fitGenealogyView(fitted, canvasSize.width, canvasSize.height);
+    const viewport = fitGenealogyView(laidNodes.filter(n => ids.has(n.id)), canvasSize.width, canvasSize.height);
     void rfInstance.current.setViewport(viewport, { duration: 0 });
-  }, [laidNodes, overviewAnchorIds, overviewPositions, canvasSize]);
+  }, [laidNodes, canvasSize]);
 
   // Search, filters and resize share one camera decision. In particular, a
   // search that clears an excluding filter must not race a second fit command.
@@ -233,22 +196,12 @@ function GenealogyTreeContent({ persons, eras, relations = [] }: GenealogyTreePr
     const searchId = searchMatch?.id ?? null;
     if (searchMatch) {
       const node = laidNodes.find(n => n.id === searchMatch.id);
-      if (!node) {
-        // Same honesty contract as family navigation: an automatic filter
-        // reset must be disclosed, never a silent camera race toward a node
-        // that is not in the current layout.
-        setNavigationNotice(`Фильтр «${LINEAGE_FILTERS.find(filter => filter.id === showLineage)?.label ?? 'текущий'}» снят, чтобы показать ${searchMatch.name.ru}.`);
-        setShowLineage('all'); setActiveId(null); setSelected(null); return;
-      }
-      if (searchId !== before.searchId || filterChanged) {
+      if (!node) { setShowLineage('all'); setActiveId(null); setSelected(null); return; }
+      if (searchId !== before.searchId || filterChanged || resized) {
         const center = centerOf(node);
         void instance.setCenter(center.x, center.y, { zoom: 1.2, duration: 0 });
-      } else if (resized) {
-        const current = instance.getViewport();
-        void instance.setViewport({ ...current, x: current.x + (canvasSize.width - before.width) / 2,
-          y: current.y + (canvasSize.height - before.height) / 2 }, { duration: 0 });
       }
-    } else if (!before.width || filterChanged) {
+    } else if (!before.width || filterChanged || (resized && getDetailLevel(instance.getZoom()) === 0)) {
       fitOverview();
     } else if (resized) {
       const current = instance.getViewport();
@@ -282,7 +235,7 @@ function GenealogyTreeContent({ persons, eras, relations = [] }: GenealogyTreePr
       const isInFocus = focusLineageIds?.has(n.id) ?? false;
       const isDimmed = focusLineageIds ? !isInFocus : false;
       const semanticHidden = !visibleNodeIds.has(n.id);
-      const center = projection.level === 0 && overviewPositions?.get(n.id) ? overviewPositions.get(n.id)! : centerOf(n);
+      const center = centerOf(n);
       const cardData = { ...d, highlighted: isHighlighted, dimmed: isDimmed, focused: focusLineageIds ? isInFocus : false };
       const compact = projection.level !== 2;
       return {
@@ -321,7 +274,7 @@ function GenealogyTreeContent({ persons, eras, relations = [] }: GenealogyTreePr
         },
       };
     });
-  }, [laidNodes, visibleNodeIds, searchMatch, activeId, focusLineageIds, projection, overviewPositions]);
+  }, [laidNodes, visibleNodeIds, searchMatch, activeId, focusLineageIds, projection]);
 
   // ReactFlow's controlled nodes must retain measured geometry. Replacing the
   // input with fresh objects without `measured` resets the wrappers and can hide
@@ -351,7 +304,8 @@ function GenealogyTreeContent({ persons, eras, relations = [] }: GenealogyTreePr
 
   // ── Compute display edges with focus highlighting ──
   const displayEdges: Edge[] = useMemo(() => {
-    let result = projection.edges;
+    let result = projection.level === 2 ? projection.edges.map(edge => edge.data?.routePoints && !edge.data?.collapsed
+      ? { ...edge, type: 'genealogy-routed' } : edge) : projection.edges;
 
     // If focus lineage is active, dim non-focus edges and highlight focus edges
     if (focusLineageIds) {
@@ -362,6 +316,10 @@ function GenealogyTreeContent({ persons, eras, relations = [] }: GenealogyTreePr
             ...e,
             animated: false,
             style: { ...e.style, strokeWidth: Math.max(Number(e.style?.strokeWidth ?? 1.5), 2.2 / camera.zoom), opacity: 1 },
+            // The edge lives inside the zoom transform: keep the pointer band at a
+            // constant number of SCREEN pixels, so zooming out never makes a
+            // relationship unclickable on a phone.
+            interactionWidth: Math.max(44, 44 / camera.zoom),
           };
         }
         return {
@@ -371,8 +329,17 @@ function GenealogyTreeContent({ persons, eras, relations = [] }: GenealogyTreePr
         };
       });
     }
+    // SVG edge hit areas overlap at junctions. Draw the explicitly searched
+    // person's outgoing connections last, then incoming connections, so
+    // unrelated paths cannot cover their pointer targets. Stable order for
+    // equal priority; never alter geometry or hide any other edge.
+    if (projection.level === 2 && searchMatch?.id) {
+      const id = searchMatch.id;
+      const priority = (edge: Edge) => edge.source === id ? 2 : edge.target === id ? 1 : 0;
+      result = [...result].sort((a, b) => priority(a) - priority(b));
+    }
     return result;
-  }, [projection.edges, focusLineageIds, camera.zoom, reducedMotion]);
+  }, [projection.edges, projection.level, focusLineageIds, camera.zoom, reducedMotion, searchMatch?.id]);
 
   // ── Helpers ──
   const focusPerson = useCallback((id: string, zoom?: number, duration = 500) => {
@@ -380,30 +347,6 @@ function GenealogyTreeContent({ persons, eras, relations = [] }: GenealogyTreePr
     if (n && rfInstance.current) rfInstance.current.setCenter(n.position.x + NODE_W / 2, n.position.y + NODE_H / 2, { zoom: zoom ?? 1.0, duration: reducedMotion ? 0 : duration });
     setActiveId(id);
   }, [laidNodes, reducedMotion]);
-
-  const navigateToPerson = useCallback((personId: string) => {
-    const target = personById.get(personId);
-    if (!target) return;
-    setSelectedRelation(null);
-    setRelationReturnFocusId(null);
-    setActiveId(personId);
-    setSelected(target);
-    setNavigationNotice(null);
-    if (!laidNodes.some(node => node.id === personId)) {
-      const currentFilter = LINEAGE_FILTERS.find(filter => filter.id === showLineage)?.label ?? 'текущий';
-      setNavigationNotice(`Фильтр «${currentFilter}» снят, чтобы показать ${target.name.ru}.`);
-      setShowLineage('all');
-      setPendingNavigationId(personId);
-      return;
-    }
-    focusPerson(personId, 1, 0);
-  }, [personById, laidNodes, showLineage, focusPerson]);
-
-  useEffect(() => {
-    if (!pendingNavigationId || !laidNodes.some(node => node.id === pendingNavigationId)) return;
-    focusPerson(pendingNavigationId, 1, 0);
-    setPendingNavigationId(null);
-  }, [pendingNavigationId, laidNodes, focusPerson]);
 
   const onNodeClick = useCallback((_evt: React.MouseEvent, node: Node) => {
     setSelectedRelation(null);
@@ -434,7 +377,6 @@ function GenealogyTreeContent({ persons, eras, relations = [] }: GenealogyTreePr
   }, []);
 
   const changeLineage = useCallback((filter: LineageFilter) => {
-    setNavigationNotice(null);
     setShowLineage(filter);
     setSearch('');
     setSearchSelectionId(null);
@@ -466,16 +408,6 @@ function GenealogyTreeContent({ persons, eras, relations = [] }: GenealogyTreePr
       setSelectedRelation(null);
       setRelationReturnFocusId(null);
       setKeyboardTarget({ id: returnId });
-      return;
-    }
-    // The family disclosure is entered from its toolbar opener (which keeps focus),
-    // so its own onKeyDown never fires for the user's Escape. Root-level handling is
-    // what makes "Escape closes and returns to the opener" true in the browser.
-    if (e.key === 'Escape' && showJacobCluster) {
-      e.preventDefault();
-      e.stopPropagation();
-      setShowJacobCluster(false);
-      jacobClusterOpener.current?.focus({ preventScroll: true });
       return;
     }
     // Toolbar, dialogs, links and editable fields own their native keys.
@@ -513,7 +445,7 @@ function GenealogyTreeContent({ persons, eras, relations = [] }: GenealogyTreePr
       case 'Enter': case ' ': { if (detailLevel < 2) { moveFocus(person.id); } else { setActiveId(person.id); setSelected(person); } break; }
       case 'Escape': setActiveId(null); setSelected(null); break;
     }
-  }, [persons, laidNodes, selected, selectedRelation, relationReturnFocusId, showSplit, focusPerson, detailLevel, showJacobCluster]);
+  }, [persons, laidNodes, selected, selectedRelation, relationReturnFocusId, showSplit, focusPerson, detailLevel]);
 
   // ── Golden path tour ──
   const goldenArray = useMemo(() => {
@@ -601,7 +533,7 @@ function GenealogyTreeContent({ persons, eras, relations = [] }: GenealogyTreePr
   const resetView = () => { setSearch(''); setSearchSelectionId(null); setSearchCursor(-1); setActiveId(null); setSelected(null); setSelectedRelation(null); setRelationReturnFocusId(null); setTourIndex(-1); fitOverview(); };
   const hasCardsInView = laidNodes.some(node => {
     if (!visibleNodeIds.has(node.id)) return false;
-    const center = detailLevel === 0 && overviewPositions?.get(node.id) ? overviewPositions.get(node.id)! : centerOf(node);
+    const center = centerOf(node);
     return boxesOverlap({ x: center.x * camera.zoom + camera.x - 72, y: center.y * camera.zoom + camera.y - 26, width: 144, height: 52 },
       { x: 0, y: 0, ...canvasSize });
   });
@@ -667,7 +599,7 @@ function GenealogyTreeContent({ persons, eras, relations = [] }: GenealogyTreePr
                       chooseSearchPerson(result.person.id);
                     }}
                   >
-                    <strong>{result.person.name.ru}</strong>
+                    <strong>{result.person.name.ru}</strong>{' '}
                     <span>{genealogySearchOptionContext(result.person)}</span>
                   </div>
                 ))}
@@ -680,7 +612,7 @@ function GenealogyTreeContent({ persons, eras, relations = [] }: GenealogyTreePr
               <div className="genealogy-search-empty" role="status">Ничего не найдено</div>
             )}
           </div>
-          <button ref={splitOpener} type="button" onClick={openComparison} title="Сравнить Мф/Лк">Мф / Лк</button>
+          <button ref={splitOpener} type="button" onClick={() => setShowSplit(true)} title="Сравнить Мф/Лк">Мф / Лк</button>
           <button type="button" onClick={startTour} title="Тур" aria-label="Тур: пройти мессианскую нить">Тур</button>
         </div>
         <div className="genealogy-filter-tools" role="group" aria-label="Линии и эпохи">
@@ -688,51 +620,12 @@ function GenealogyTreeContent({ persons, eras, relations = [] }: GenealogyTreePr
             aria-pressed={showLineage === l.id}>{l.label}</button>)}
           <button type="button" onClick={() => setShowGolden(g => !g)} aria-pressed={showGolden}
             title="Золотая мессианская нить">✦ Нить</button>
-          <button ref={jacobClusterOpener} type="button" aria-expanded={showJacobCluster}
-            aria-controls="genealogy-jacob-sons" onClick={() => setShowJacobCluster(open => !open)}>
-            Сыны Иакова · {jacobSons.length}
-          </button>
 
         </div>
       </div>
-      {showJacobCluster && <aside id="genealogy-jacob-sons" className="genealogy-family-cluster" aria-labelledby="genealogy-jacob-sons-title"
-        onKeyDown={event => {
-          if (event.key !== 'Escape') return;
-          event.preventDefault();
-          setShowJacobCluster(false);
-          jacobClusterOpener.current?.focus({ preventScroll: true });
-        }}>
-        <header className="genealogy-family-cluster__header">
-          <div>
-            <p>Раскрытая семья · отец указан в модели</p>
-            <h3 id="genealogy-jacob-sons-title">Сыны Иакова <span>{jacobSons.length}</span></h3>
-          </div>
-          <button type="button" aria-label="Свернуть семью Иакова" onClick={() => {
-            setShowJacobCluster(false);
-            jacobClusterOpener.current?.focus({ preventScroll: true });
-          }}>×</button>
-        </header>
-        <p className="genealogy-family-cluster__note">
-          Состав построен по опубликованным связям «отец → сын». Материнские группы показаны только там, где связь включена в эту модель.
-        </p>
-        <div className="genealogy-family-cluster__groups">
-          {jacobSonGroups.map(group => <section key={group.id} aria-label={`${group.label}: ${group.members.length}`}>
-            <h4>{group.label} <span>{group.members.length}</span></h4>
-            <ul>{group.members.map(person => <li key={person.id}>
-              <button type="button" data-genealogy-cluster-person={person.id} onClick={() => {
-                setShowJacobCluster(false);
-                navigateToPerson(person.id);
-              }}>
-                <strong>{person.name.ru}</strong>
-                {person.ref && <span>{person.ref}</span>}
-              </button>
-            </li>)}</ul>
-          </section>)}
-        </div>
-      </aside>}
       <div ref={canvasRoot} className="genealogy-canvas">
         <ReactFlow
-          nodes={flowNodes} onNodesChange={onNodesChange} edges={displayEdges}
+          nodes={flowNodes} onNodesChange={onNodesChange} edges={displayEdges} edgeTypes={GENEALOGY_EDGE_TYPES}
           onNodeClick={onNodeClick} onPaneClick={onPaneClick}
           onEdgeClick={onEdgeClick}
           onInit={inst => { rfInstance.current = inst; fitOverview(); }}
@@ -770,7 +663,6 @@ function GenealogyTreeContent({ persons, eras, relations = [] }: GenealogyTreePr
       <div className="genealogy-status">
         <div><strong>{detailLabel}</strong><span>Показано {visibleCount} из {laidNodes.length}</span></div>
         <p>{detailLevel < 2 ? 'Пунктир — путь через скрытые персоны. Нажмите имя, чтобы раскрыть ветвь.' : 'Схема поколений: расстояния не обозначают годы.'}</p>
-        {navigationNotice && <p role="status" aria-live="polite">{navigationNotice}</p>}
         {activeId && <button type="button" data-genealogy-focus-count onClick={() => { setActiveId(null); setSelected(null); setSelectedRelation(null); setRelationReturnFocusId(null); }}>
           Фокус: {visibleFocusCount} из {focusLineageIds?.size ?? 0} · Сбросить
         </button>}
@@ -785,7 +677,15 @@ function GenealogyTreeContent({ persons, eras, relations = [] }: GenealogyTreePr
           setRelationReturnFocusId(returnId);
           setSelectedRelation(relation);
         }}
-        onNavigatePerson={navigateToPerson}
+        onNavigatePerson={personId => {
+          const target = persons.find(person => person.id === personId);
+          if (!target) return;
+          setSelectedRelation(null);
+          setRelationReturnFocusId(null);
+          setActiveId(personId);
+          setSelected(target);
+          focusPerson(personId, 1, 0);
+        }}
         onClose={() => {
           if (selected) setKeyboardTarget({ id: selected.id });
           setSelected(null);
@@ -801,7 +701,7 @@ function GenealogyTreeContent({ persons, eras, relations = [] }: GenealogyTreePr
           if (returnId) setKeyboardTarget({ id: returnId });
         }}
       />
-      {showSplit && <SplitView persons={persons} returnFocusTo={splitOpener.current ?? document.getElementById('genealogy-workspace')} onClose={closeComparison} />}
+      {showSplit && <SplitView persons={persons} returnFocusTo={splitOpener.current} onClose={() => setShowSplit(false)} />}
       {tourActive && tourPerson && <div className="genealogy-tour" role="group" aria-label="Путешествие по родословию">
         <button type="button" onClick={tourPrev} disabled={tourIndex === 0} aria-label="Предыдущий">←</button>
         <div><strong>{tourPerson.name.ru}</strong><span>Шаг {tourIndex + 1} из {goldenArray.length}</span></div>

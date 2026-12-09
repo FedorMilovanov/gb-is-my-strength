@@ -12,11 +12,6 @@ function check(name, ok, hint = '') {
 }
 const coverGuard = spawnSync(process.execPath, [path.join(ROOT, 'scripts/editorial-cover-contract.cjs')], { encoding: 'utf8' });
 check('Editorial hero art: historical sources and no fabricated headline posters', coverGuard.status === 0, (coverGuard.stderr || coverGuard.stdout || '').trim());
-const overviewProjection = spawnSync(process.execPath,
-  ['--experimental-strip-types', path.join(ROOT, 'scripts/genealogy-overview-projection-contract.mjs')],
-  { encoding: 'utf8' });
-check('Genealogy: story anchors stay separate on a short map and keep their layout elsewhere',
-  overviewProjection.status === 0, (overviewProjection.stderr || overviewProjection.stdout || '').trim());
 function syntaxCheck(file) {
   const result = spawnSync(process.execPath, ['--check', path.join(ROOT, file)], { encoding: 'utf8' });
   check('JS syntax: ' + file, result.status === 0, (result.stderr || result.stdout || '').trim());
@@ -439,17 +434,6 @@ const orphans = fs.readdirSync(path.join(ROOT, 'src/components/article-pilots/_s
   .filter((file) => file.endsWith('.astro'))
   .filter((file) => allSource.split(file.replace('.astro', '')).length - 1 === 0);
 check('No orphan shared reader components', orphans.length === 0, orphans.join(', '));
-
-// Short screens: the atlas needs 584px of chrome and map, and the app clips its
-// own overflow. If the island is allowed to be shorter than that, the status bar
-// — and with it the only focus-reset control — is cut off; in the fixed workspace
-// it is cut off with no way to scroll to it.
-const genealogyRoute = read('src/pages/rodosloviye/index.astro');
-check('Genealogy: a short screen still shows the whole atlas, and the workspace can scroll to it',
-  /@media \(max-height: 560px\)[\s\S]*?\.genealogy-interactive-wrap \{ min-height: 584px; \}/.test(genealogyRoute)
-  && /html\.genealogy-workspace-mode \.genealogy-workspace \{ overflow-y: auto; \}/.test(genealogyRoute)
-  && /html\.genealogy-workspace-mode \.genealogy-interactive-wrap \{ min-height: 584px; \}/.test(genealogyRoute),
-  'the island must reach the atlas content height (584px) and the fixed workspace must scroll internally');
 
 console.log('');
 if (fails) {

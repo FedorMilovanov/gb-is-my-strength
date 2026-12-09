@@ -91,6 +91,148 @@ async function exerciseFaq(page, label) {
   assert.equal(restored.itemOpen, restored.expanded === 'true', `${label}: FAQ restored visual/open state diverges from aria-expanded`);
 }
 
+function extractFaqModuleSource(bundleSource) {
+  const firstOuter = bundleSource.indexOf('!function(){');
+  const faqStart = bundleSource.indexOf('!function(){', firstOuter + 1);
+  const nextModule = bundleSource.indexOf('}(),function(){var e=document.createElement("link")', faqStart);
+  if (faqStart < 0 || nextModule <= faqStart) return null;
+  return bundleSource.slice(faqStart, nextModule + 3);
+}
+
+// Executed inside the real browser against the live reader DOM. Block padding
+// and tooltip exclusion match reader-projection.js and the fallback serializer.
+function readFaqParityInBrowser(nodes) {
+  const blocks = new Set(['P', 'UL', 'LI', 'OL']);
+  const text = node => {
+    if (node.nodeType === 3) return node.nodeValue || '';
+    if (node.nodeType !== 1 || node.matches('.faq-accordion__icon[aria-hidden="true"],.faq-accordion__num[aria-hidden="true"],.gterm .gtip,.btip,[data-generated-scripture-tip]')) return '';
+    const value = Array.from(node.childNodes, text).join('');
+    return blocks.has(node.tagName) ? ' ' + value + ' ' : value;
+  };
+  const normalize = node => text(node).replace(/\s+/g, ' ').trim();
+  const scripts = [...document.querySelectorAll('script[type="application/ld+json"]')];
+  const parsed = scripts.map(script => JSON.parse(script.textContent));
+  const schemas = parsed.flatMap(value => value['@graph'] || [value])
+    .filter(value => value['@type'] === 'FAQPage');
+  const pairs = nodes.map(question => {
+    const answer = document.getElementById(question.getAttribute('aria-controls'))
+      ?.querySelector('.faq-accordion__body-inner');
+    return { question: normalize(question), answer: answer ? normalize(answer) : null };
+  });
+  const runtimeDiagnostics = {
+    jsonLd: parsed.map((value, index) => {
+      const graph = Array.isArray(value['@graph']) ? value['@graph'] : [value];
+      const faq = graph.find(node => node['@type'] === 'FAQPage');
+      return { index, graphTypes: graph.map(node => node['@type']), firstFaqAnswer: faq?.mainEntity?.[0]?.acceptedAnswer?.text };
+    }),
+    enhancementScriptRefs: [...document.scripts].map(script => script.getAttribute('src')).filter(src => src && src.includes('enhancements.js')),
+    tooltipNodes: [...document.querySelectorAll('.faq-accordion__body-inner .btip,.faq-accordion__body-inner [data-generated-scripture-tip],.faq-accordion__body-inner .gterm .gtip')].map(node => node.textContent),
+    portaledBodyTips: document.querySelectorAll('body > .btip.gb-floating-tip.is-open').length,
+    firstReferenceHtml: document.querySelector('.faq-accordion__body-inner .bref[data-ref]')?.outerHTML?.slice(0, 1200),
+    firstReferenceAdjacentTipHtml: document.querySelector('.faq-accordion__body-inner .bref[data-ref] + .btip[data-generated-scripture-tip="1"]')?.outerHTML?.slice(0, 1200),
+  };
+  return { schemas: schemas.length, entities: schemas[0]?.mainEntity, pairs, runtimeDiagnostics };
+}
+
+// Execute the actual built fallback IIFE from dist/js/enhancements.js against
+// the live route DOM (with static schemas detached so the !hasFaq branch runs),
+// then restore the exact original JSON-LD script positions.
+function runDistFallbackInBrowser(faqModuleSource) {
+  const scripts = [...document.querySelectorAll('script[type="application/ld+json"]')];
+  const before = new Set(scripts);
+  const saved = scripts.map(s => ({ s, parent: s.parentNode, next: s.nextSibling }));
+  for (const r of saved) r.s.remove();
+  let error = null;
+  try { new Function(faqModuleSource)(); } catch (e) { error = String(e?.message || e); }
+  const generatedScripts = [...document.querySelectorAll('script[type="application/ld+json"]')].filter(s => !before.has(s));
+  let generated = null;
+  for (const s of generatedScripts) {
+    try {
+      const value = JSON.parse(s.textContent);
+      const graph = Array.isArray(value['@graph']) ? value['@graph'] : [value];
+      generated = graph.find(node => node['@type'] === 'FAQPage') || generated;
+    } catch (e) { error = error || String(e?.message || e); }
+  }
+  for (const s of generatedScripts) s.remove();
+  for (const r of [...saved].reverse()) {
+    if (r.parent) r.parent.insertBefore(r.s, r.next && r.next.parentNode === r.parent ? r.next : null);
+  }
+  return {
+    error,
+    entities: generated?.mainEntity || null,
+    portaledBodyTips: document.querySelectorAll('body > .btip.gb-floating-tip.is-open').length,
+    restoredSchemaCount: document.querySelectorAll('script[type="application/ld+json"]').length,
+  };
+}
+
+async function assertDistFallbackMatches(page, faqModuleSource, expectedEntities, label) {
+  assert.ok(faqModuleSource, label + ': dist FAQ module boundary missing');
+  const result = await page.evaluate(runDistFallbackInBrowser, faqModuleSource);
+  assert.equal(result.error, null, label + ': dist fallback threw');
+  assert.ok(Array.isArray(result.entities), label + ': dist fallback did not emit FAQPage');
+  assert.equal(result.entities.length, expectedEntities.length, label + ': dist fallback count drift');
+  result.entities.forEach((entity, index) => {
+    assert.equal(entity.name, expectedEntities[index].name, label + `: dist fallback question #${index + 1} differs from static/reader`);
+    assert.equal(entity.acceptedAnswer?.text, expectedEntities[index].acceptedAnswer?.text, label + `: dist fallback answer #${index + 1} differs from static/reader`);
+  });
+  return result;
+}
+
+// Exercise a compact ordered list in the real route DOM, not the static DOM
+// adapter. The authored FAQ routes currently have no ordered-list answers.
+async function exerciseOrderedListFaq(page, faqModuleSource, originalEntities, label) {
+  const entity = {
+    '@type': 'Question', name: 'Порядок действий?',
+    acceptedAnswer: { '@type': 'Answer', text: 'До списка. Первый пункт. Второй пункт. После списка.' },
+  };
+  const expected = [...originalEntities, entity];
+  const state = await page.evaluateHandle(entity => {
+    const scripts = [...document.querySelectorAll('script[type="application/ld+json"]')];
+    const records = scripts.map(script => ({ script, text: script.textContent, parent: script.parentNode, next: script.nextSibling }));
+    const matches = records.flatMap(record => {
+      const value = JSON.parse(record.text);
+      return (value['@graph'] || [value]).filter(node => node['@type'] === 'FAQPage').map(faq => ({ record, value, faq }));
+    });
+    if (matches.length !== 1) throw Error('Expected exactly one static FAQ schema');
+    const { record, value, faq } = matches[0];
+    const accordions = [...document.querySelectorAll('.faq-accordion')];
+    const accordion = accordions.at(-1);
+    const originalButtons = [...document.querySelectorAll('.faq-accordion__q')];
+    const id = 'gb-contract-ordered-list-answer';
+    if (!accordion || document.getElementById(id)) throw Error('Ordered-list fixture collision');
+    const item = document.createElement('div');
+    item.className = 'faq-accordion__item';
+    item.innerHTML = '<button class="faq-accordion__q" aria-controls="' + id + '">Порядок действий?</button><div id="' + id + '"><div class="faq-accordion__body-inner"><p>До списка.</p><ol><li>Первый пункт.</li><li>Второй пункт.</li></ol><p>После списка.</p></div></div>';
+    faq.mainEntity.push(entity);
+    record.script.textContent = JSON.stringify(value);
+    accordion.appendChild(item);
+    return { records, record, item, originalButtons };
+  }, entity);
+  let result;
+  try {
+    const parity = await page.locator('.faq-accordion__q').evaluateAll(readFaqParityInBrowser);
+    assert.equal(parity.schemas, 1, label + ': ordered-list schema cardinality');
+    assert.deepEqual(parity.entities, expected, label + ': ordered-list static JSON-LD drift');
+    assert.deepEqual(parity.pairs, expected.map(e => ({ question: e.name, answer: e.acceptedAnswer.text })), label + ': ordered-list browser projection drift');
+    await assertDistFallbackMatches(page, faqModuleSource, expected, label + ' [ordered-list]');
+    result = { question: entity.name, answer: entity.acceptedAnswer.text, exactSchemaPairs: parity.pairs.length };
+  } finally {
+    const restored = await page.evaluate(state => {
+      state.item.remove();
+      state.record.script.textContent = state.record.text;
+      const scripts = [...document.querySelectorAll('script[type="application/ld+json"]')];
+      const buttons = [...document.querySelectorAll('.faq-accordion__q')];
+      return !state.item.isConnected && !document.getElementById('gb-contract-ordered-list-answer') &&
+        scripts.length === state.records.length && state.records.every((r, i) =>
+          scripts[i] === r.script && r.script.textContent === r.text && r.script.parentNode === r.parent && r.script.nextSibling === r.next) &&
+        buttons.length === state.originalButtons.length && buttons.every((button, i) => button === state.originalButtons[i]);
+    }, state);
+    await state.dispose();
+    assert.equal(restored, true, label + ': ordered-list probe did not restore original DOM/schema');
+  }
+  return result;
+}
+
 // The real built route must keep all answer text readable if the native
 // owner is unavailable, but keep the normal interactive controls collapsed.
 async function exerciseFaqProgressive(browser, browserName, baseUrl, route, viewport, mode) {
@@ -122,6 +264,51 @@ async function exerciseFaqProgressive(browser, browserName, baseUrl, route, view
     if (mode === 'bundle-blocked') assert.ok(blocked > 0, label + ': did not block actual native entry');
     const buttons = page.locator('.faq-accordion__q');
     assert.equal(await buttons.count(), route.count, label + ': FAQ count drift');
+    // Compare the actual built reader surface with the emitted static schema.
+    // Read text nodes with block boundaries, preserve inline punctuation and
+    // ignore decorative question markers and generated tooltip children, while
+    // retaining the glossary term and Scripture-reference labels themselves.
+    const builtFile = resolveRequestPath(route.path);
+    const builtHtml = fs.readFileSync(builtFile, 'utf8');
+    const builtJsonLd = [...builtHtml.matchAll(/<script\b([^>]*)>([\s\S]*?)<\/script>/gi)]
+      .filter(match => /type=["']application\/ld\+json["']/i.test(match[1]))
+      .map(match => {
+        try {
+          const value = JSON.parse(match[2]);
+          const graph = Array.isArray(value['@graph']) ? value['@graph'] : [value];
+          const faq = graph.find(node => node['@type'] === 'FAQPage');
+          return { attrs: match[1].trim(), graphTypes: graph.map(node => node['@type']), firstFaqAnswer: faq?.mainEntity?.[0]?.acceptedAnswer?.text };
+        } catch (error) {
+          return { attrs: match[1].trim(), parseError: String(error), snippet: match[2].slice(0, 250) };
+        }
+      });
+    const distEnhancementPath = path.join(DIST, 'js', 'enhancements.js');
+    const distEnhancement = fs.existsSync(distEnhancementPath) ? fs.readFileSync(distEnhancementPath, 'utf8') : '';
+    const distFaqModuleSource = extractFaqModuleSource(distEnhancement);
+    const builtDiagnostics = {
+      jsonLd: builtJsonLd,
+      enhancementScriptRefs: [...builtHtml.matchAll(/<script\b[^>]*src=["']([^"']*enhancements\.js[^"']*)["'][^>]*>/gi)].map(match => match[1]),
+      distFaqModuleExtracted: Boolean(distFaqModuleSource),
+    };
+    const parity = await buttons.evaluateAll(readFaqParityInBrowser);
+    assert.equal(parity.schemas, 1, label + ': expected one FAQPage');
+    assert.ok(Array.isArray(parity.entities), label + ': FAQPage mainEntity missing');
+    assert.equal(parity.entities.length, route.count, label + ': schema count drift');
+    parity.pairs.forEach((pair, index) => {
+      const entity = parity.entities[index], item = label + ' FAQ #' + (index + 1);
+      assert.ok(pair.question && pair.answer, item + ': empty reader text');
+      assert.equal(entity['@type'], 'Question', item + ': invalid Question');
+      assert.equal(entity.acceptedAnswer?.['@type'], 'Answer', item + ': invalid Answer');
+      assert.equal(entity.name, pair.question, item + ': question differs from reader');
+      assert.equal(entity.acceptedAnswer.text, pair.answer, item + ': answer differs from reader; diagnostics=' + JSON.stringify({ built: builtDiagnostics, runtime: parity.runtimeDiagnostics }));
+    });
+    if (mode !== 'no-js') {
+      const fallbackCheck = await assertDistFallbackMatches(page, distFaqModuleSource, parity.entities, label);
+      assert.equal(fallbackCheck.restoredSchemaCount, await page.locator('script[type="application/ld+json"]').count(),
+        label + ': dist fallback probe must restore original JSON-LD scripts');
+    }
+    const orderedList = mode === 'bundle-blocked' && route.path === faqRoutes[0].path && viewport.width === 1366
+      ? await exerciseOrderedListFaq(page, distFaqModuleSource, parity.entities, label) : null;
     const states = await buttons.evaluateAll(nodes => nodes.map(q => {
       const b = document.getElementById(q.getAttribute('aria-controls'));
       const inner = b?.querySelector('.faq-accordion__body-inner');
@@ -154,6 +341,27 @@ async function exerciseFaqProgressive(browser, browserName, baseUrl, route, view
         return !b.inert && b.getBoundingClientRect().height >= inner.scrollHeight - 2;
       }, id);
       assert.equal(await button.getAttribute('aria-expanded'), 'true');
+      if (viewport.width <= 768) {
+        const firstRef = page.locator(`[id="${id}"] .bref[data-ref]`).first();
+        const routeRefs = await page.locator('.faq-accordion__body-inner .bref[data-ref]').count();
+        if (routeRefs > 0) {
+          assert.equal(await firstRef.count(), 1, label + ': FAQ #1 must expose the portal-tested Scripture reference');
+          const adjacentBefore = await page.locator('.faq-accordion__body-inner .bref[data-ref] + .btip[data-generated-scripture-tip="1"]').count();
+          await firstRef.click();
+          await page.waitForFunction(() => document.querySelectorAll('body > .btip.gb-floating-tip.is-open').length === 1);
+          const portaled = await buttons.evaluateAll(readFaqParityInBrowser);
+          assert.equal(portaled.runtimeDiagnostics.portaledBodyTips, 1, label + ': opened mobile tooltip must portal into document.body');
+          portaled.pairs.forEach((pair, index) => {
+            assert.equal(pair.question, parity.entities[index].name, label + ': portaled question text drift');
+            assert.equal(pair.answer, parity.entities[index].acceptedAnswer.text, label + ': portaled answer text drift');
+          });
+          const portaledFallback = await assertDistFallbackMatches(page, distFaqModuleSource, parity.entities, label + ' [portaled]');
+          assert.equal(portaledFallback.portaledBodyTips, 1, label + ': fallback probe closed the live portal unexpectedly');
+          await page.keyboard.press('Escape');
+          await page.waitForFunction(() => document.querySelectorAll('body > .btip.gb-floating-tip.is-open').length === 0);
+          await page.waitForFunction(expected => document.querySelectorAll('.faq-accordion__body-inner .bref[data-ref] + .btip[data-generated-scripture-tip="1"]').length === expected, adjacentBefore);
+        }
+      }
       await button.focus();
       await page.keyboard.press('Enter');
       await page.waitForFunction(id => {
@@ -177,7 +385,7 @@ async function exerciseFaqProgressive(browser, browserName, baseUrl, route, view
         height: r.height, content: inner.scrollHeight, top: r.top, bottom: r.bottom,
         viewport: innerHeight, hash: location.hash, focus: document.activeElement?.id || null };
     }, id);
-    const assertFragment = async id => {
+    const assertFragment = async (id, evidence = null) => {
       // Poll the real rendered answer, not an injected open state.
       let s;
       for (let attempt = 0; attempt < 30; attempt++) {
@@ -189,7 +397,8 @@ async function exerciseFaqProgressive(browser, browserName, baseUrl, route, view
       assert.equal(s.hash, '#' + id, label + ': wrong answer fragment');
       assert.ok(s.expanded === 'true' && !s.inert && s.content > 0 &&
         s.height >= s.content - 2 && s.top >= -2 && s.top < s.viewport - 24,
-        label + ': fragment answer hidden or out of view: ' + JSON.stringify(s));
+        label + ': fragment answer hidden or out of view: ' + JSON.stringify(s) +
+        (evidence ? '; transition=' + JSON.stringify(evidence) : ''));
       return s;
     };
     await page.goto(baseUrl + route.path + '?faq-fragment=1#' + encodeURIComponent(coldId), { waitUntil: 'load' });
@@ -199,7 +408,37 @@ async function exerciseFaqProgressive(browser, browserName, baseUrl, route, view
       const opened = await page.locator('.faq-accordion__q[aria-expanded="true"]').evaluateAll(nodes => nodes.map(q => q.getAttribute('aria-controls')));
       assert.deepEqual(opened, [coldId], label + ': cold fragment opened unrelated answers');
     }
-    await page.evaluate(id => { location.hash = id; }, nextId);
+    // Prove the changed target is outside the viewport immediately before
+    // navigating. Document start is not necessarily outside the target on
+    // short pages, and smooth scrolling can leave an intermediate position.
+    // Only the setup scrolls; native fragment navigation must still expose
+    // the answer under the unchanged strict assertFragment() contract.
+    const preparation = await page.evaluate(({ id, coldId }) => {
+      const body = document.getElementById(id);
+      const snapshot = () => {
+        const r = body.getBoundingClientRect();
+        return { top: r.top, bottom: r.bottom, viewport: innerHeight,
+          scrollY, scrollHeight: document.scrollingElement?.scrollHeight, hash: location.hash };
+      };
+      const outside = s => s.top >= s.viewport || s.bottom <= 0;
+      const initial = snapshot();
+      const attempts = [];
+      if (!outside(initial)) {
+        for (const edge of ['start', 'end']) {
+          const top = edge === 'start' ? 0 : document.scrollingElement.scrollHeight;
+          window.scrollTo({ top, behavior: 'instant' });
+          const state = snapshot();
+          attempts.push({ edge, ...state });
+          if (outside(state)) break;
+        }
+      }
+      const before = snapshot();
+      const ready = outside(before) && before.hash === '#' + coldId;
+      if (ready) location.hash = id;
+      return { initial, attempts, before, ready };
+    }, { id: nextId, coldId });
+    assert.ok(preparation.ready, label + ': changed-fragment precondition failed: ' + JSON.stringify(preparation));
+    const beforeChanged = preparation.before;
     const changed = await assertFragment(nextId);
     if (mode === 'normal') {
       const q = page.locator('.faq-accordion__q[aria-controls="' + nextId + '"]');
@@ -209,7 +448,50 @@ async function exerciseFaqProgressive(browser, browserName, baseUrl, route, view
       await page.waitForTimeout(150);
       assert.equal(await q.getAttribute('aria-expanded'), 'false', label + ': unrelated fragment reopened a manually closed answer');
     }
-    return { browser: browserName, route: route.path, viewport, mode, answers: states.length, blocked, fragments: { cold, changed } };
+    // Retain the original adjacent-answer navigation separately from the
+    // offscreen fixture. The deployed Antisovetov desktop fallback failed
+    // this exact transition with only the tail of the target visible.
+    // Neither scenario is a substitute for the other.
+    let adjacent = null;
+    if (route.path === '/articles/20-antisovetov-pastoru/' && viewport.width === 1366) {
+      const openCold = async scenario => {
+        const response = await page.goto(baseUrl + route.path + '?faq-fragment=' + scenario + '#' + encodeURIComponent(coldId), { waitUntil: 'load' });
+        assert.ok(response?.ok(), label + ': adjacent fixture route failed');
+        if (mode === 'normal') await page.waitForFunction(() => document.documentElement.dataset.gbArticleFaqReady === '1');
+        return assertFragment(coldId, { scenario });
+      };
+      const transition = async (scenario, preparePartial) => {
+        const from = await openCold(scenario);
+        const before = await page.evaluate(({ id, coldId, preparePartial }) => {
+          const body = document.getElementById(id);
+          const snapshot = () => {
+            const r = body.getBoundingClientRect();
+            return { top: r.top, bottom: r.bottom, height: r.height, viewport: innerHeight,
+              scrollY, hash: location.hash, inert: body.inert };
+          };
+          const initial = snapshot();
+          if (preparePartial) {
+            // Set only the starting viewport; never scroll after changing
+            // the fragment. Leave 70px of the answer tail in view.
+            window.scrollTo({ top: scrollY + initial.bottom - 70, behavior: 'instant' });
+          }
+          const target = snapshot();
+          const partial = target.top < -2 && target.bottom > 0 && target.bottom < target.viewport;
+          const ready = target.hash === '#' + coldId && (!preparePartial || (partial && !target.inert));
+          if (ready) location.hash = id;
+          return { initial, target, partial, ready };
+        }, { id: nextId, coldId, preparePartial });
+        const evidence = { scenario, from, before };
+        assert.ok(before.ready, label + ': adjacent fragment precondition failed: ' + JSON.stringify(evidence));
+        const result = await assertFragment(nextId, evidence);
+        return { ...evidence, result };
+      };
+      const natural = await transition('adjacent', false);
+      const controlled = mode !== 'normal' && !natural.before.partial
+        ? await transition('adjacent-partial', true) : null;
+      adjacent = { natural, controlled };
+    }
+    return { browser: browserName, route: route.path, viewport, mode, answers: states.length, exactSchemaPairs: parity.pairs.length, blocked, orderedList, fragments: { cold, beforeChanged, changed, adjacent } };
   } finally { await context.close(); }
 }
 

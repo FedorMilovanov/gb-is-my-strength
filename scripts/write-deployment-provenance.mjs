@@ -125,6 +125,7 @@ export function writeDeploymentProvenance({
       `release_sha=${report.releaseSha}`,
       `control_plane_sha=${report.controlPlaneSha}`,
       `candidate_id=${report.candidateId}`,
+      `producer_attempt=${report.workflowRunAttempt}`,
       `candidate_digest=${report.digest}`,
       `candidate_bytes=${report.bytes}`,
       `candidate_files=${report.files}`,

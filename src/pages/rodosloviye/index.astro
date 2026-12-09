@@ -46,20 +46,6 @@ const mobileChrome = mobileChromeFor('/rodosloviye/');
     <RodosloviyePageHead />
     <meta name="twitter:creator" content="@FedorMilovanov">
     <RodosloviyeStyles />
-    <script is:inline>
-      (() => {
-        const workspaceHashes = new Set(['#genealogy-workspace', '#genealogy-comparison']);
-        const syncWorkspace = () => {
-          const active = workspaceHashes.has(location.hash);
-          document.documentElement.classList.toggle('genealogy-workspace-mode', active);
-          if (active) requestAnimationFrame(() => document.getElementById('genealogy-workspace')?.focus({ preventScroll: true }));
-          else if (location.hash === '#genealogy-methodology') requestAnimationFrame(() => document.getElementById('genealogy-methodology')?.focus({ preventScroll: true }));
-        };
-        syncWorkspace();
-        window.addEventListener('hashchange', syncWorkspace);
-        window.addEventListener('pageshow', syncWorkspace);
-      })();
-    </script>
   </head>
   <body class="site-page">
     {/* Skip-link — первый интерактивный элемент документа: только тогда он
@@ -75,9 +61,8 @@ const mobileChrome = mobileChromeFor('/rodosloviye/');
         (100dvh-канвас), поэтому не может быть вложен в width-контейнер main.
         Именованный <section> даёт ориентир, внутри которого лежат панели
         атласа (toolbar/navigation/status), — иначе axe: region. */}
-    <section id="genealogy-workspace" class="genealogy-workspace" tabindex="-1" aria-label="Рабочее пространство интерактивного атласа">
-      <a class="genealogy-workspace-back" href="#genealogy-methodology" aria-label="Вернуться к описанию раздела">← К разделу</a>
-      <div id="genealogy-tree" class="genealogy-interactive-wrap">
+    <section aria-label="Интерактивный атлас родословия">
+    <div id="genealogy-tree" class="genealogy-interactive-wrap">
       <GenealogyTree client:only="react" persons={persons} eras={eras} relations={relationEvidence}>
         <section
           slot="fallback"
@@ -99,8 +84,6 @@ const mobileChrome = mobileChromeFor('/rodosloviye/');
     </section>
 
     <style>
-      .genealogy-workspace { min-width: 0; }
-
       .genealogy-interactive-wrap {
         width: 100%;
         height: 100dvh;
@@ -108,80 +91,6 @@ const mobileChrome = mobileChromeFor('/rodosloviye/');
         margin-top: 2rem;
         position: relative;
         border-top: 1px solid var(--border-color, #e2e8f0);
-      }
-
-      /* body's children (skip-link, mobile chrome, <main> from RodosloviyeBody/BaseLayout)
-         are rendered by other components, so they never carry this page's
-         data-astro-cid scope marker. The selector must stay unscoped — this is
-         exactly what the browser contract asserts as "no second workspace surface". */
-      :global(html.genealogy-workspace-mode body > :not(.genealogy-workspace)) {
-        display: none !important;
-      }
-
-      .genealogy-workspace-back { display: none; }
-
-      html.genealogy-workspace-mode .genealogy-workspace {
-        position: fixed;
-        inset: 0;
-        z-index: 9999;
-        overflow: hidden;
-        background: var(--genealogy-bg, #f4efe5);
-      }
-
-      html.genealogy-workspace-mode .genealogy-workspace-back {
-        position: absolute;
-        z-index: 10001;
-        top: max(10px, env(safe-area-inset-top, 0px));
-        left: max(10px, env(safe-area-inset-left, 0px));
-        display: inline-flex;
-        min-width: 44px;
-        min-height: 44px;
-        align-items: center;
-        justify-content: center;
-        padding: 0 13px;
-        border: 1px solid var(--genealogy-border, #cdbfa8);
-        border-radius: 999px;
-        background: var(--genealogy-panel, #fffaf2);
-        color: var(--genealogy-text, #30271d);
-        font: 600 12px/1.2 system-ui, sans-serif;
-        text-decoration: none;
-      }
-
-      html.genealogy-workspace-mode .genealogy-workspace-back:focus-visible {
-        outline: 2px solid #8b682f;
-        outline-offset: 2px;
-      }
-
-      html.genealogy-workspace-mode .genealogy-interactive-wrap {
-        height: 100dvh;
-        min-height: 0;
-        margin: 0;
-        border: 0;
-      }
-
-      html.genealogy-workspace-mode .genealogy-island-fallback {
-        height: 100%;
-        min-height: 0;
-      }
-
-      @media print {
-        :global(html.genealogy-workspace-mode body > :not(.genealogy-workspace)) { display: revert !important; }
-        html.genealogy-workspace-mode .genealogy-workspace { position: static; overflow: visible; }
-        html.genealogy-workspace-mode .genealogy-interactive-wrap { height: auto; min-height: 0; margin-top: 2rem; }
-        html.genealogy-workspace-mode .genealogy-workspace-back { display: none; }
-      }
-
-      @media (max-height: 560px) {
-        /* The atlas cannot compress below its own chrome: 165px toolbar + 280px
-           map + 57px navigation + 82px status bar. The island must be allowed to
-           reach that height — any less and `.genealogy-app { overflow: clip }`
-           silently cuts the status bar, including the focus-reset control. */
-        .genealogy-interactive-wrap { min-height: 584px; }
-        /* The immersive workspace is fixed to the viewport, so on a screen shorter
-           than the atlas it has to scroll internally. Clipping instead left the
-           status bar — and with it the only focus-reset control — unreachable. */
-        html.genealogy-workspace-mode .genealogy-workspace { overflow-y: auto; }
-        html.genealogy-workspace-mode .genealogy-interactive-wrap { min-height: 584px; }
       }
 
       .genealogy-island-fallback {

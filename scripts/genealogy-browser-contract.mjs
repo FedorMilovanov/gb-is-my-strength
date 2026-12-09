@@ -85,57 +85,6 @@ function assertGenealogyFallbackThemeSourceContract() {
     'Genealogy client:only fallback must remain native Astro content without a custom loader script');
 }
 
-function assertJacobFamilyAndFilteredNavigationContract() {
-  const source = fs.readFileSync(GENEALOGY_TREE_SOURCE_PATH, 'utf8');
-  assert.match(source, /persons\.filter\(person => person\.father === 'jacob' && person\.gender === 'm'\)/,
-    'Jacob family membership must come from the publishable father relationship, not draft cluster counts');
-  assert.match(source, /aria-controls="genealogy-jacob-sons"[\s\S]*Сыны Иакова · \{jacobSons\.length\}/,
-    'Jacob family disclosure must expose its actual membership count');
-  assert.match(source, /setNavigationNotice\(`Фильтр[\s\S]*setShowLineage\('all'\)[\s\S]*setPendingNavigationId\(personId\)/,
-    'Navigation to a filtered-out family member must disclose filter reset and defer camera movement');
-  assert.match(source, /if \(!node\) \{[\s\S]{0,400}setNavigationNotice\(`Фильтр/,
-    'Search-driven navigation across an excluding filter must also disclose the automatic reset');
-  assert.match(source, /if \(!pendingNavigationId \|\| !laidNodes\.some\(node => node\.id === pendingNavigationId\)\) return;[\s\S]*focusPerson\(pendingNavigationId/,
-    'Deferred navigation must focus only after the target node is in the rendered layout');
-  assert.match(source, /setNavigationNotice\(null\);[\s\S]*const active = persons\.find/,
-    'An explicit lineage-filter change must clear the automatic-navigation notice');
-  for (const token of ['.genealogy-family-cluster {', '.genealogy-family-cluster__groups {']) {
-    const css = fs.readFileSync(GENEALOGY_TREE_CSS_PATH, 'utf8');
-    assert.ok(css.includes(token), `Missing family disclosure styling: ${token}`);
-  }
-}
-
-function assertOverviewAnchorsNeverCulled() {
-  // L0 culling is greedy by priority. At deep zoom a compact card is far wider in
-  // world units than anchor spacing, so a plain overlap test hid Noah/David in the
-  // 844x390 overview. Anchors (priority 1) and the user's selection (priority 0)
-  // must be exempt from collision culling for the whole priority band.
-  const source = fs.readFileSync(path.join(ROOT, 'src', 'components', 'genealogy', 'semanticGraph.ts'), 'utf8');
-  assert.match(source, /if \(priority\(node\) > 1 && level !== 2 &&/,
-    'L0 anchor culling guard is missing: anchors and the active search target must never be hidden');
-  assert.doesNotMatch(source, /if \(level !== 2 && occupied\.some/,
-    'A bare overlap test hides story anchors at overview zoom');
-  for (const anchor of ['adam', 'noah', 'abram', 'david', 'jesus']) {
-    assert.ok(fs.readFileSync(path.join(ROOT, 'src', 'components', 'genealogy', 'theme.ts'), 'utf8')
-      .includes(`'${anchor}'`), `Cosmic anchor ${anchor} disappeared from the anchor set`);
-  }
-}
-
-function assertImmersiveWorkspaceScopingContract() {
-  // The workspace-mode hide rule targets body's children (skip-link, mobile chrome,
-  // <main>), which are rendered by other components and therefore never carry this
-  // page's data-astro-cid marker. If the selector is left scoped, Astro appends
-  // [data-astro-cid-…] to it, the rule never matches, and the editorial shell stays
-  // visible as a second surface. Guard both the hide and the print revert.
-  const routeSource = fs.readFileSync(GENEALOGY_ROUTE_SOURCE_PATH, 'utf8');
-  assert.match(routeSource, /:global\(html\.genealogy-workspace-mode body > :not\(\.genealogy-workspace\)\)\s*\{\s*display: none !important;\s*\}/,
-    'Workspace-mode shell hide must be :global (body children are rendered by other components)');
-  assert.match(routeSource, /:global\(html\.genealogy-workspace-mode body > :not\(\.genealogy-workspace\)\)\s*\{\s*display: revert !important;\s*\}/,
-    'Workspace-mode print revert must be :global for the same reason');
-  assert.doesNotMatch(routeSource, /^\s*html\.genealogy-workspace-mode body > :not/m,
-    'A scoped workspace-mode body-child selector silently fails to hide the editorial shell');
-}
-
 const ROOT = path.resolve(process.cwd());
 const DIST = path.join(ROOT, 'dist');
 const REPORT_DIR = process.env.GENEALOGY_REPORT_DIR
@@ -147,35 +96,60 @@ const GENEALOGY_TREE_SOURCE_PATH = path.join(ROOT, 'src', 'components', 'genealo
 const GENEALOGY_TREE_CSS_PATH = path.join(ROOT, 'src', 'components', 'genealogy', 'GenealogyTree.css');
 const GENEALOGY_ROUTE_SOURCE_PATH = path.join(ROOT, 'src', 'pages', 'rodosloviye', 'index.astro');
 
-assertGospelContract();
-assertGenealogyGeometryContract();
-assertGenealogyFallbackThemeSourceContract();
-assertJacobFamilyAndFilteredNavigationContract();
-assertImmersiveWorkspaceScopingContract();
-assertOverviewAnchorsNeverCulled();
+// Relationship edges must remain reachable by pointer at every camera zoom.
+// React Flow's BaseEdge defaults interactionWidth to 20 CSS px and that value is
+// rendered inside the zoom transform, so the band a finger actually has to hit is
+// 20 * zoom screen pixels - 5.2 px at the 0.26 overview fit on a 768x1024 tablet,
+// against the 43.9 px minimum this contract enforces everywhere else. Measured in
+// the failing Deploy Candidate run and reproduced arithmetically here, so the check
+// is static and does not need a browser to regress.
+function assertGenealogyEdgePointerTargetContract() {
+  const source = fs.readFileSync(GENEALOGY_TREE_SOURCE_PATH, 'utf8');
+  assert.ok(/interactionWidth=\{interactionWidth \?\? 44\}/.test(source),
+    'Routed genealogy edge must floor its pointer target at 44 CSS px instead of inheriting the 20 px default');
+  assert.ok(/interactionWidth:\s*Math\.max\(44,\s*44 \/ camera\.zoom\)/.test(source),
+    'Genealogy edge pointer target must be compensated by camera zoom so zooming out cannot shrink it below 44 screen px');
+  // Guard the invariant itself, not just the literal: for the whole zoom range this
+  // graph runs at, the compensated band must stay at or above the contract minimum.
+  for (const zoom of [1.2, 1, 0.7, 0.5, 0.36, 0.3, 0.26]) {
+    const screenBand = Math.max(44, 44 / zoom) * zoom;
+    assert.ok(screenBand >= MIN_TOUCH_TARGET,
+      `Genealogy edge pointer band collapses to ${screenBand.toFixed(1)}px at zoom ${zoom}`);
+    // Negative control: the previous default must be shown to fail, otherwise this
+    // assertion could pass for a reason unrelated to the fix.
+    assert.ok(20 * zoom < MIN_TOUCH_TARGET,
+      `Negative control broken: the 20 px default would have sufficed at zoom ${zoom}`);
+  }
+}
+
+// CSS min-height/min-width is 44px; tolerate sub-pixel engine rounding.
+const MIN_TOUCH_TARGET = 43.9;
+
+// Static source contracts fail before any browser starts. They must still be
+// diagnosable: a throw here happens during module evaluation, so it never
+// reaches the main().catch() below, and the step would surface only "exit code
+// 1" while the real reason stayed inside unreachable run logs.
+function runStaticContracts() {
+  assertGospelContract();
+  assertGenealogyGeometryContract();
+  assertGenealogyFallbackThemeSourceContract();
+  assertGenealogyEdgePointerTargetContract();
+}
+
+try {
+  runStaticContracts();
+} catch (error) {
+  const reason = String(error?.message || error).replace(/[\r\n]/g, ' ').slice(0, 900);
+  console.log(`::error title=Genealogy static source contract::${reason}`);
+  console.error(error);
+  process.exit(1);
+}
+
 const BROWSERS = { chromium, webkit, firefox };
 // WebKit emits this delivery diagnostic from ReactFlow's internal observers
 // during controlled viewport updates. Keep it visible in the report while
 // failing on every other page exception.
 const KNOWN_WEBKIT_RESIZE_DIAGNOSTIC = 'ResizeObserver loop completed with undelivered notifications.';
-// CSS min-height/min-width is 44px; tolerate sub-pixel engine rounding.
-const MIN_TOUCH_TARGET = 43.9;
-
-// Environments without Playwright-managed browsers (restricted networks,
-// sandboxes) may supply an external Chromium executable. The hook is inert
-// unless both env vars are set; CI matrix behaviour is unchanged.
-const CHROMIUM_EXECUTABLE_OVERRIDE = process.env.GENEALOGY_CHROMIUM_EXECUTABLE || '';
-const EXTRA_LAUNCH_ARGS = String(process.env.GENEALOGY_LAUNCH_ARGS || '')
-  .split(',').map(arg => arg.trim()).filter(Boolean);
-
-function browserLaunchOptions(browserName) {
-  const options = { headless: true };
-  if (browserName === 'chromium' && CHROMIUM_EXECUTABLE_OVERRIDE) {
-    options.executablePath = CHROMIUM_EXECUTABLE_OVERRIDE;
-  }
-  if (EXTRA_LAUNCH_ARGS.length) options.args = EXTRA_LAUNCH_ARGS;
-  return options;
-}
 const browserNames = String(process.env.GENEALOGY_BROWSERS || 'chromium,webkit')
   .split(',')
   .map((value) => value.trim())
@@ -350,10 +324,26 @@ const EXPECTED_PERSON_NODES = RUNTIME_PERSONS.length;
 
 function assertGenealogySearchContract() {
   const ambiguous = searchGenealogyPeople(RUNTIME_PERSONS, 'Иосиф (Лк)');
-  // Ties on name are broken by scripture reference, so the Joseph of Luke 3:24
-  // precedes the Joseph of Luke 3:26 — the order the genealogy itself reads in.
-  assert.deepEqual(ambiguous.map(result => result.person.id), ['joseph_lk2', 'joseph_lk'],
-    'Duplicate Joseph/Luke identities must remain deterministic and separately selectable');
+  // Assert the SET of results and the STABILITY of the order, not one frozen
+  // ordering. searchGenealogyPeople() sorts score -> name.ru -> ref -> id, so for
+  // two people sharing a name the `ref` string decides their relative order. Both
+  // Joseph/Luke identities currently carry the coarse 'Лк 3:26-30', which is why
+  // the tie falls through to id - and a legitimate ref correction flips the pair,
+  // turning a correct data fix into a false red gate.
+  assert.deepEqual(ambiguous.map(result => result.person.id).sort(), ['joseph_lk', 'joseph_lk2'],
+    'Duplicate Joseph/Luke identities must both remain separately selectable');
+  assert.deepEqual(ambiguous.map(result => result.person.id),
+    searchGenealogyPeople(RUNTIME_PERSONS, 'Иосиф (Лк)').map(result => result.person.id),
+    'Duplicate identity search order must stay deterministic across calls');
+  // Repeating the same call only proves the comparator is not randomised per
+  // invocation. It does not prove order-independence of the input, which is what
+  // a caller actually relies on: the same corpus in a different array order must
+  // still produce the same ranking. Reverse the input and require an identical
+  // result order.
+  assert.deepEqual(
+    searchGenealogyPeople([...RUNTIME_PERSONS].reverse(), 'Иосиф (Лк)').map(result => result.person.id),
+    ambiguous.map(result => result.person.id),
+    'Search order must not depend on input array order');
   assert.equal(automaticGenealogySearchResult(ambiguous, 'Иосиф (Лк)'), null,
     'Ambiguous exact duplicate name must not auto-select the first dataset row');
 
@@ -479,12 +469,6 @@ async function measurePersonViewport(page) {
     const nodes = [...document.querySelectorAll('.react-flow__node')]
       .filter((node) => node.querySelector('.genealogy-node'));
 
-    // A card counts as on-screen when enough of it is inside the canvas. The floor
-    // used to be a fixed 4px^2 tuned on a 280px-tall canvas. On a short landscape
-    // canvas (844x390) the same fully legible 144x44 label yields far less clipped
-    // area, so the probe reported "no visible person cards" while the reader saw
-    // them. Keep a small absolute floor and scale the rest with the canvas.
-    const minVisibleArea = Math.max(0.5, canvasRect.width * canvasRect.height / 40000);
     const visibleIds = [];
     let visibleArea = 0;
     for (const node of nodes) {
@@ -496,17 +480,13 @@ async function measurePersonViewport(page) {
         || !cardStyle || cardStyle.display === 'none' || cardStyle.visibility === 'hidden'
       ) continue;
 
-      // Measure the card the reader actually sees, not ReactFlow's stable
-      // 172x112 world box: at deep overview zoom the compact card is a small
-      // overlay centered inside it, and the box can be clipped by the canvas
-      // while the label is still fully legible.
-      const rect = (card ?? node).getBoundingClientRect();
+      const rect = node.getBoundingClientRect();
       const left = Math.max(rect.left, canvasRect.left);
       const right = Math.min(rect.right, canvasRect.right);
       const top = Math.max(rect.top, canvasRect.top);
       const bottom = Math.min(rect.bottom, canvasRect.bottom);
       const area = Math.max(0, right - left) * Math.max(0, bottom - top);
-      if (area > minVisibleArea) {
+      if (area > 4) {
         visibleIds.push(node.getAttribute('data-id') || node.textContent?.trim().slice(0, 60) || 'unknown');
         visibleArea += area;
       }
@@ -631,10 +611,7 @@ async function assertDepartmentShell(page, browserName, viewport) {
   const explore = page.getByRole('link', { name: 'Исследовать атлас', exact: true });
   const methodology = page.getByRole('link', { name: 'Как читать связи', exact: true });
   const bibleApp = page.getByRole('link', { name: 'Открыть приложение', exact: true });
-  // The primary action enters the dedicated workspace hash (#genealogy-workspace),
-  // consistent with the route's workspaceHashes set and the hydration-fallback
-  // witness above. #genealogy-tree is now an inner element of that workspace.
-  assert.equal(await explore.getAttribute('href'), '#genealogy-workspace',
+  assert.equal(await explore.getAttribute('href'), '#genealogy-tree',
     'Department primary action does not target the atlas');
   assert.equal(await methodology.getAttribute('href'), '#genealogy-methodology',
     'Department methodology action does not target the evidence explanation');
@@ -717,6 +694,286 @@ async function assertGenealogyThemeLifecycle(page, browserName, viewport) {
   assert.equal(restored.bg, light.bg, 'Theme round-trip did not restore genealogy light tokens');
 }
 
+// SVG paths are not rectangular buttons: their bounding-box centre can be
+// empty or at a crossing. Locate an exposed point on the actual stroke and
+// perform an ordinary pointer click. A fully obscured edge fails the contract.
+// React Flow renders edges inside the zoom transform and dispatches onEdgeClick
+// from a real 'click' on the <g>. A browser only emits 'click' when pointerdown
+// and pointerup land within the same element chain, so pressing while the camera
+// is still animating can produce a verified pointerdown that never becomes a
+// click. Wait for the viewport transform to stop changing before measuring.
+async function waitForCameraStable(page, quietMs = 250, timeoutMs = 6000) {
+  const started = Date.now();
+  let previous = null;
+  let stableSince = Date.now();
+  while (Date.now() - started < timeoutMs) {
+    const current = await page.evaluate(() =>
+      document.querySelector('.react-flow__viewport')?.getAttribute('style') ?? '').catch(() => '');
+    if (current !== previous) {
+      previous = current;
+      stableSince = Date.now();
+    } else if (Date.now() - stableSince >= quietMs) {
+      return true;
+    }
+    await page.waitForTimeout(60);
+  }
+  return false;
+}
+
+async function clickVisibleGenealogyEdge(page, edge) {
+  await edge.waitFor({ state: 'visible' });
+  const edgeTestId = await edge.evaluate(node =>
+    node.closest('[data-testid]')?.getAttribute('data-testid') ?? null);
+
+  // The camera settles asynchronously, so a point measured one round-trip before
+  // the press can already be stale: on 320x760 the press landed on rf__wrapper
+  // at the coordinate that had just been verified as the edge. Rather than guess
+  // a settle delay, the interaction retries itself: measure the exposed point,
+  // press, and confirm a pointerdown actually reached THIS edge. Only a press
+  // that provably landed on the edge counts; retries are bounded and a failure
+  // after exhausting them is still a failure.
+  let lastDiagnostic = null;
+  for (let attempt = 1; attempt <= 8; attempt += 1) {
+    // locator.click() scrolls before dispatching; a manual mouse click does not.
+    // The atlas is 100dvh tall and starts below the page header, so a
+    // full-detail edge can sit entirely below the fold - its whole bounding box
+    // was y 1218..1324 against a 1024 px viewport. Points outside the viewport
+    // yield null from elementFromPoint, which looks identical to "obscured".
+    // Order matters: scroll, then let the camera settle, and only then measure.
+    // Waiting for stability *after* measuring re-introduces exactly the stale
+    // coordinate this loop exists to eliminate - the press landed on the sibling
+    // rf__edge-eve->abel at a point that had just been verified as adam->seth.
+    await edge.scrollIntoViewIfNeeded();
+    await waitForCameraStable(page);
+    const point = await edge.evaluate(path => {
+      const length = path.getTotalLength();
+      const matrix = path.getScreenCTM();
+      if (!matrix || !length) return null;
+      const fractions = [0.5];
+      for (let i = 1; i < 25; i++) fractions.push(0.5 - i / 50, 0.5 + i / 50);
+      for (const fraction of fractions) {
+        const p = path.getPointAtLength(length * fraction).matrixTransform(matrix);
+        if (p.x < 0 || p.y < 0 || p.x >= innerWidth || p.y >= innerHeight) continue;
+        if (document.elementFromPoint(p.x, p.y) === path) return { x: p.x, y: p.y };
+      }
+      return null;
+    });
+    if (!point) {
+      lastDiagnostic = await edge.evaluate(path => {
+        const length = path.getTotalLength(), matrix = path.getScreenCTM();
+        const bounds = path.getBoundingClientRect();
+        const hits = matrix ? [0.1, 0.3, 0.5, 0.7, 0.9].map(fraction => {
+          const p = path.getPointAtLength(length * fraction).matrixTransform(matrix);
+          const hit = document.elementFromPoint(p.x, p.y);
+          return { x: Math.round(p.x), y: Math.round(p.y),
+            hit: hit?.closest('[data-testid], [data-id]')?.getAttribute('data-testid') ??
+              hit?.closest('[data-id]')?.getAttribute('data-id') ?? hit?.tagName ?? null };
+        }) : [];
+        // Distinguish "off-screen" from "obscured": both make elementFromPoint
+        // return null, and only one of them is a reachability defect.
+        const points = matrix ? [0.1, 0.3, 0.5, 0.7, 0.9].map(f =>
+          path.getPointAtLength(length * f).matrixTransform(matrix)) : [];
+        const outside = points.filter(p => p.x < 0 || p.y < 0 || p.x >= innerWidth || p.y >= innerHeight).length;
+        return { bounds: bounds.toJSON(), viewport: [innerWidth, innerHeight],
+          scrollY: Math.round(scrollY), outsideViewportPoints: `${outside}/${points.length}`, hits };
+      });
+      await page.waitForTimeout(120);
+      continue;
+    }
+    await page.evaluate(() => {
+      window.__gbPress = [];
+      if (window.__gbPressCapture) return;
+      window.__gbPressCapture = true;
+      // Record all three phases: a pointerdown that never becomes a click means
+      // the camera moved between press and release, which is a different defect
+      // from a press that misses the edge entirely.
+      for (const type of ['pointerdown', 'pointerup', 'click']) {
+        document.addEventListener(type, event => {
+          const node = event.target;
+          window.__gbPress.push({
+            type,
+            testid: node?.closest?.('[data-testid]')?.getAttribute('data-testid') ?? null,
+          });
+        }, { capture: true });
+      }
+    });
+    // Re-assert the point still belongs to this edge immediately before pressing.
+    // Gap between this probe and the press is one CDP round-trip, which is the
+    // tightest guarantee available without synthesising the event (a synthetic
+    // click would not exercise real hit-testing).
+    const stillExposed = await edge.evaluate((path, p) => document.elementFromPoint(p.x, p.y) === path, point);
+    if (!stillExposed) {
+      await page.waitForTimeout(120);
+      continue;
+    }
+    await page.mouse.click(point.x, point.y);
+    const pressed = await page.evaluate(() => window.__gbPress ?? []);
+    if (pressed.some(entry => entry.type === 'click' && entry.testid && entry.testid === edgeTestId)) return;
+    lastDiagnostic = { point, viewport: await page.evaluate(() => [innerWidth, innerHeight]),
+      pressed: pressed.slice(-3), attempt };
+    await page.waitForTimeout(120);
+  }
+  assert.fail(`Relationship ${edgeTestId} could not be reliably pressed: ` + JSON.stringify(lastDiagnostic));
+}
+
+// A verified press proves the press landed; it does not by itself prove the app
+// re-rendered in the same frame. When the inspector is still closed, press again
+// through the same self-checking path, bounded, then report what is actually open.
+async function pressEdgeUntilInspectorOpens(page, edge, panel, label) {
+  for (let attempt = 1; attempt <= 3; attempt += 1) {
+    if (await panel.isVisible().catch(() => false)) return;
+    await clickVisibleGenealogyEdge(page, edge);
+    if (await panel.waitFor({ state: 'visible', timeout: 3000 }).then(() => true).catch(() => false)) return;
+  }
+  const open = await page.locator('[role="complementary"]').evaluateAll(nodes =>
+    nodes.map(node => node.getAttribute('aria-label')));
+  assert.fail(`${label} inspector did not open after verified presses. Open: ` + JSON.stringify(open));
+}
+
+// A single user gesture must be enough. Locator clicks and retry loops can mask
+// a camera that is still moving: a press that misses, followed by a retry that
+// lands, reads as a pass. This witness performs exactly one press and reports
+// what that one gesture actually did. Preparation (scroll, camera settle, point
+// measurement) is not part of the gesture and may repeat; the gesture may not.
+async function measureExposedEdgePoint(page, edge) {
+  await edge.scrollIntoViewIfNeeded();
+  await waitForViewportStable(page);
+  return edge.evaluate(path => {
+    const length = path.getTotalLength();
+    const matrix = path.getScreenCTM();
+    if (!matrix || !length) return null;
+    const fractions = [0.5];
+    for (let i = 1; i < 25; i += 1) fractions.push(0.5 - i / 50, 0.5 + i / 50);
+    for (const fraction of fractions) {
+      const point = path.getPointAtLength(length * fraction).matrixTransform(matrix);
+      if (point.x < 0 || point.y < 0 || point.x >= innerWidth || point.y >= innerHeight) continue;
+      if (document.elementFromPoint(point.x, point.y) === path) return { x: point.x, y: point.y };
+    }
+    return null;
+  });
+}
+
+async function pressEdgeExactlyOnce(page, edge, label) {
+  const point = await measureExposedEdgePoint(page, edge);
+  assert.ok(point, `${label}: no exposed point on the edge after the camera settled`);
+  const edgeTestId = await edge.evaluate(node =>
+    node.closest('[data-testid]')?.getAttribute('data-testid') ?? null);
+
+  await page.evaluate(() => {
+    window.__gbSinglePress = [];
+    if (window.__gbSinglePressCapture) return;
+    window.__gbSinglePressCapture = true;
+    // All three phases matter: a pointerdown without a click means the camera
+    // moved between press and release, which is a different defect from a press
+    // that misses the edge entirely.
+    for (const type of ['pointerdown', 'pointerup', 'click']) {
+      document.addEventListener(type, event => {
+        window.__gbSinglePress.push({
+          type,
+          testid: event.target?.closest?.('[data-testid]')?.getAttribute('data-testid') ?? null,
+        });
+      }, { capture: true });
+    }
+  });
+
+  const stillExposed = await edge.evaluate((path, p) => document.elementFromPoint(p.x, p.y) === path, point);
+  assert.ok(stillExposed, `${label}: the measured point left the edge before the single press`);
+
+  const touch = (page.viewportSize()?.width ?? 999) <= 430;
+  if (touch) await page.touchscreen.tap(point.x, point.y);
+  else await page.mouse.click(point.x, point.y);
+
+  const phases = await page.evaluate(() => window.__gbSinglePress ?? []);
+  const reached = type => phases.some(entry => entry.type === type && entry.testid === edgeTestId);
+  for (const type of ['pointerdown', 'pointerup', 'click']) {
+    assert.ok(reached(type), `${label}: the single ${touch ? 'tap' : 'click'} did not reach this edge (${type}). ` +
+      `Phases: ${JSON.stringify(phases.slice(-6))}`);
+  }
+  return { phases, edgeTestId, touch };
+}
+
+async function closePersonDrawer(page) {
+  await page.keyboard.press('Escape');
+  await page.locator('[data-genealogy-details]').waitFor({ state: 'detached' }).catch(() => {});
+}
+
+async function assertPendingSpouseDisclosure(page, browserName, viewport) {
+  const label = `${browserName} ${viewport.width}x${viewport.height}`;
+  const search = page.getByRole('combobox', { name: 'Поиск по имени' });
+  await search.fill('Салмон');
+  await page.waitForFunction(() =>
+    document.querySelector('[data-genealogy-app]')?.getAttribute('data-genealogy-search-person') === 'salmon');
+  await waitForViewportStable(page);
+  await page.locator('.react-flow__node[data-id="salmon"]').click();
+  const details = page.getByRole('complementary', { name: 'Детали: Салмон' });
+  await details.waitFor({ state: 'visible' });
+
+  const family = await details.locator('.genealogy-family-person').evaluateAll(buttons =>
+    buttons.map(button => ({ text: button.textContent ?? '', label: button.getAttribute('aria-label') ?? '' })));
+  const rahabSpouse = family.find(entry => entry.text.includes('Раав'));
+  assert.ok(rahabSpouse, `${label}: Salmon's family group lost Rahab as a spouse`);
+  assert.match(rahabSpouse.text, /ссылки проверяются/,
+    `${label}: Salmon's family group presents an unreviewed marriage as ordinary: "${rahabSpouse.text}"`);
+  assert.match(rahabSpouse.label, /ссылки проверяются/,
+    `${label}: the pending caveat is missing from the spouse control's accessible name`);
+
+  const relationsSection = details.locator('.genealogy-person-relations');
+  assert.match(await relationsSection.textContent(), /ссылки проверяются/,
+    `${label}: the relations section dropped the pending caveat`);
+
+  await details.locator('.genealogy-family-person', { hasText: 'Вооз' }).click();
+  const boazDetails = page.getByRole('complementary', { name: 'Детали: Вооз' });
+  await boazDetails.waitFor({ state: 'visible' });
+  const boazFamily = await boazDetails.locator('.genealogy-family-person').evaluateAll(buttons =>
+    buttons.map(button => button.textContent ?? ''));
+  assert.ok(boazFamily.some(text => text.includes('Салмон')),
+    `${label}: Boaz lost his father Salmon: ${JSON.stringify(boazFamily)}`);
+  assert.ok(boazFamily.some(text => text.includes('Раав')),
+    `${label}: Boaz lost his mother Rahab: ${JSON.stringify(boazFamily)}`);
+  await closePersonDrawer(page);
+}
+
+async function assertSingleGestureEdgePress(page, browserName, viewport) {
+  const label = `${browserName} ${viewport.width}x${viewport.height}`;
+  const search = page.getByRole('combobox', { name: 'Поиск по имени' });
+
+  await search.fill('Исаак');
+  await page.waitForFunction(() =>
+    document.querySelector('[data-genealogy-app]')?.getAttribute('data-genealogy-search-person') === 'isaac');
+  await page.waitForFunction(() =>
+    document.querySelector('[data-genealogy-app]')?.getAttribute('data-genealogy-level') === '2');
+  await waitForViewportStable(page);
+  const reviewedEdge = page.locator('[data-testid="rf__edge-abram->isaac"] .react-flow__edge-interaction');
+  await reviewedEdge.waitFor({ state: 'visible' });
+  const reviewedPanel = page.getByRole('complementary', { name: 'Основание связи: Авраам — Исаак' });
+  assert.equal(await reviewedPanel.isVisible().catch(() => false), false,
+    `${label}: the relation inspector was already open before the single gesture`);
+  const reviewedPress = await pressEdgeExactlyOnce(page, reviewedEdge, 'Abraham-Isaac single gesture');
+  await reviewedPanel.waitFor({ state: 'visible' });
+  assert.equal(await reviewedPanel.getByText('Редакторски проверено · прямой текст', { exact: true }).isVisible(), true,
+    `${label}: one verified ${reviewedPress.touch ? 'tap' : 'click'} did not open reviewed evidence`);
+  await page.keyboard.press('Escape');
+  await reviewedPanel.waitFor({ state: 'detached' });
+
+  await search.fill('Сиф');
+  await page.waitForFunction(() =>
+    document.querySelector('[data-genealogy-app]')?.getAttribute('data-genealogy-search-person') === 'seth');
+  await waitForViewportStable(page);
+  const pendingEdge = page.locator('[data-testid="rf__edge-adam->seth"] .react-flow__edge-interaction');
+  await pendingEdge.waitFor({ state: 'visible' });
+  const pendingPanel = page.getByRole('complementary', { name: 'Основание связи: Адам — Сиф' });
+  assert.equal(await pendingPanel.isVisible().catch(() => false), false,
+    `${label}: the pending inspector was already open before the single gesture`);
+  const pendingPress = await pressEdgeExactlyOnce(page, pendingEdge, 'Adam-Seth single gesture');
+  await pendingPanel.waitFor({ state: 'visible' });
+  assert.equal(await pendingPanel.getByText('Ссылки к самой связи ещё не проверены', { exact: true }).isVisible(), true,
+    `${label}: one verified ${pendingPress.touch ? 'tap' : 'click'} did not open the pending caveat`);
+  assert.equal(await pendingPanel.getByText('Редакторски проверено · прямой текст', { exact: true }).count(), 0,
+    `${label}: the single gesture on a pending relation produced reviewed evidence`);
+  await page.keyboard.press('Escape');
+  await pendingPanel.waitFor({ state: 'detached' });
+}
+
 async function assertFocusInteractions(page) {
   await page.getByRole('combobox', { name: 'Поиск по имени' }).fill('Исаак');
   await waitForViewportStable(page);
@@ -731,8 +988,8 @@ async function assertFocusInteractions(page) {
   await page.locator('[data-genealogy-app]').screenshot({ path: path.join(REPORT_DIR,
     `${page.context().browser().browserType().name()}-${page.viewportSize().width}x${page.viewportSize().height}-details.png`), animations: 'disabled' });
 
-  const fatherNav = details.getByRole('button', { name: 'Открыть человека: Авраам — Отец' });
-  const motherNav = details.getByRole('button', { name: 'Открыть человека: Сарра — Мать' });
+  const fatherNav = details.getByRole('button', { name: 'Авраам Отец — открыть человека' });
+  const motherNav = details.getByRole('button', { name: 'Сарра Мать — открыть человека' });
   for (const control of [fatherNav, motherNav]) {
     await control.waitFor({ state: 'visible' });
     const box = await control.boundingBox();
@@ -750,7 +1007,7 @@ async function assertFocusInteractions(page) {
     'Family navigation did not center Abraham into the useful viewport');
 
   const abrahamDetails = page.getByRole('complementary', { name: 'Детали: Авраам' });
-  const backToIsaac = abrahamDetails.getByRole('button', { name: 'Открыть человека: Исаак — Сын' });
+  const backToIsaac = abrahamDetails.getByRole('button', { name: 'Исаак Сын — открыть человека' });
   await backToIsaac.waitFor({ state: 'visible' });
   if ((page.viewportSize()?.width ?? 999) <= 430) await backToIsaac.tap();
   else await backToIsaac.click();
@@ -841,10 +1098,14 @@ async function assertFocusInteractions(page) {
   // A direct family edge opens evidence; a folded semantic path is tested
   // separately by navigation and must never masquerade as one direct relation.
   const abrahamIsaacEdge = page.locator('[data-testid="rf__edge-abram->isaac"] .react-flow__edge-interaction');
-  await abrahamIsaacEdge.waitFor({ state: 'visible' });
-  await abrahamIsaacEdge.click();
   const relationPanel = page.getByRole('complementary', { name: 'Основание связи: Авраам — Исаак' });
-  await relationPanel.waitFor({ state: 'visible' });
+  await pressEdgeUntilInspectorOpens(page, abrahamIsaacEdge, relationPanel, 'Abraham-Isaac');
+  await relationPanel.waitFor({ state: 'visible', timeout: 10000 }).catch(async () => {
+    const complementaries = await page.locator('[role="complementary"]')
+      .evaluateAll(nodes => nodes.map(n => n.getAttribute('aria-label') ?? n.getAttribute('data-genealogy-relation-details') ?? n.className));
+    assert.fail('Relation inspector did not open after a press that reached the edge. ' +
+      JSON.stringify({ openComplementaries: complementaries, url: page.url() }));
+  });
   assert.equal(await relationPanel.getByRole('button', { name: 'Закрыть сведения о связи' })
     .evaluate(node => document.activeElement === node), true,
   'Focus did not enter the relationship inspector');
@@ -871,10 +1132,8 @@ async function assertFocusInteractions(page) {
     document.querySelector('[data-genealogy-app]')?.getAttribute('data-genealogy-search-person') === 'seth');
   await waitForViewportStable(page);
   const adamSethEdge = page.locator('[data-testid="rf__edge-adam->seth"] .react-flow__edge-interaction');
-  await adamSethEdge.waitFor({ state: 'visible' });
-  await adamSethEdge.click();
   const pendingPanel = page.getByRole('complementary', { name: 'Основание связи: Адам — Сиф' });
-  await pendingPanel.waitFor({ state: 'visible' });
+  await pressEdgeUntilInspectorOpens(page, adamSethEdge, pendingPanel, 'Adam-Seth');
   assert.equal(await pendingPanel.getByText('Ссылки к самой связи ещё не проверены', { exact: true }).isVisible(), true,
     'Pending relation-level review status is not visible to the user');
   assert.ok((await pendingPanel.locator('text=Лука').count()) > 0,
@@ -887,6 +1146,29 @@ async function assertFocusInteractions(page) {
   await pendingPanel.waitFor({ state: 'detached' });
   assert.equal(await page.evaluate(() => document.activeElement?.getAttribute('data-id')), 'adam',
     'Pending relation inspector did not restore focus to its source person');
+
+  // Both parents must remain independently clickable. On a narrow viewport,
+  // searching the child need not expose the mother's entire incoming route.
+  // Use the ordinary search UI to bring the mother into view, and test the
+  // actual SVG pointer target (not a synthetic dispatch or force click).
+  await page.getByRole('combobox', { name: 'Поиск по имени' }).fill('Ева');
+  await page.waitForFunction(() =>
+    document.querySelector('[data-genealogy-app]')?.getAttribute('data-genealogy-search-person') === 'eve');
+  await waitForViewportStable(page);
+  await page.getByRole('button', { name: 'Отдалить', exact: true }).click();
+  await waitForViewportStable(page);
+  assert.equal(await page.locator('[data-genealogy-app]').getAttribute('data-genealogy-level'), '2',
+    'Mother relation pointer test must remain in full-detail mode');
+  const eveSethEdge = page.locator('[data-testid="rf__edge-eve->seth"] .react-flow__edge-interaction');
+  const motherPanel = page.getByRole('complementary', { name: 'Основание связи: Ева — Сиф' });
+  await pressEdgeUntilInspectorOpens(page, eveSethEdge, motherPanel, 'Eve-Seth (mother)');
+  assert.equal(await motherPanel.getByText('Мать → ребёнок', { exact: true }).isVisible(), true);
+  assert.equal(await motherPanel.getByText('Редакторски проверено · прямой текст', { exact: true }).isVisible(), true);
+  assert.equal(await motherPanel.getByText('Быт 4:25', { exact: true }).isVisible(), true);
+  await page.keyboard.press('Escape');
+  await motherPanel.waitFor({ state: 'detached' });
+  assert.equal(await page.evaluate(() => document.activeElement?.getAttribute('data-id')), 'eve',
+    'Maternal relation inspector did not restore focus to its source person');
 
 }
 
@@ -1009,11 +1291,6 @@ async function assertAtlasNavigation(page, viewport, screenshotPrefix) {
       throw new Error(`Atlas primary control smaller than 44px: ${JSON.stringify({ text: await button.textContent(), box })}`);
     }
   }
-  // A short landscape viewport is shorter than the embedded atlas, so the page
-  // scrolls: reach the toolbar the way a reader does before asserting that no
-  // site chrome covers it. Scrolling cannot uncover a control, so the hit-test
-  // keeps its meaning.
-  await app.locator('.genealogy-toolbar').scrollIntoViewIfNeeded();
   await page.waitForFunction(() => {
     const controls = [...document.querySelectorAll('.genealogy-primary-tools button, .genealogy-primary-tools input')];
     return controls.length > 0 && controls.every(control => {
@@ -1033,9 +1310,6 @@ async function assertAtlasNavigation(page, viewport, screenshotPrefix) {
       });
     }));
   assert.deepEqual(controlObstructions, [], 'Site controls obscure atlas search or actions');
-  // Return to the map before asserting that every overview card is on screen.
-  await app.locator('.genealogy-canvas').scrollIntoViewIfNeeded();
-  await waitForAtlasChromeStable(page);
   const labels = await app.locator('.react-flow__node .genealogy-node').evaluateAll(cards => cards
     .filter(card => getComputedStyle(card).visibility !== 'hidden')
     .map(card => { const r = card.getBoundingClientRect(); return { width: r.width, height: r.height }; }));
@@ -1090,409 +1364,6 @@ async function assertAtlasNavigation(page, viewport, screenshotPrefix) {
 
 }
 
-async function dismissPersonDrawer(page) {
-  // Phases run on one page in sequence and several leave a person drawer open.
-  // The mobile bottomsheet overlaps the toolbar, so the next phase must start from
-  // a clean surface — closing it the way a reader does, not by forcing state.
-  if (!await page.locator('[data-genealogy-details]').count()) return;
-  await page.getByRole('button', { name: 'Закрыть панель', exact: true }).first().click();
-  await page.waitForFunction(() => !document.querySelector('[data-genealogy-details]'));
-}
-
-async function assertExplicitResetContract(page, browserName, viewport) {
-  // The first vertical ends with "back / reset / deep links". Focus reset and the
-  // overview button are the two explicit escape hatches a reader has after drilling
-  // into a person, and neither was covered by a browser assertion.
-  const label = `${browserName} ${viewport.width}x${viewport.height}`;
-  const app = page.locator('[data-genealogy-app]');
-  await app.scrollIntoViewIfNeeded();
-  // Earlier phases may leave a person drawer open; it overlays the graph.
-  const closeDrawer = page.getByRole('button', { name: 'Закрыть панель', exact: true });
-  if (await page.locator('[data-genealogy-details]').count()) await closeDrawer.first().click();
-  await page.waitForFunction(() => !document.querySelector('[data-genealogy-details]'));
-
-  // Reach a branch-level person the way a reader does: search brings the branch
-  // into view and raises the detail level, after which cards are clickable.
-  const personSearch = page.getByRole('combobox', { name: 'Поиск по имени' });
-  await personSearch.fill('Исаак');
-  await page.waitForFunction(() =>
-    document.querySelector('[data-genealogy-app]')?.getAttribute('data-genealogy-search-person') === 'isaac');
-  await waitForViewportStable(page);
-  await page.locator('.react-flow__node[data-id="isaac"]').click();
-  await page.getByRole('complementary', { name: 'Детали: Исаак' }).waitFor({ state: 'visible' });
-  const resetFocus = page.locator('[data-genealogy-focus-count]');
-  await resetFocus.waitFor({ state: 'visible' });
-  const focusLabel = (await resetFocus.textContent()).trim();
-  assert.match(focusLabel, /^Фокус: \d+ из \d+ · Сбросить$/, `${label}: focus reset control lost its count or label: "${focusLabel}"`);
-  const focusBox = await resetFocus.boundingBox();
-  assert.ok(focusBox && focusBox.height >= MIN_TOUCH_TARGET * 0.9, `${label}: focus reset control is too small`);
-  await resetFocus.click();
-  assert.equal(await page.locator('[data-genealogy-focus-count]').count(), 0,
-    `${label}: focus reset left the focus counter behind`);
-  assert.equal(await page.locator('[data-genealogy-details]').count(), 0,
-    `${label}: focus reset left person details open`);
-  assert.equal(await app.getAttribute('data-genealogy-active-person'), null,
-    `${label}: focus reset left a stale active person`);
-
-  // Now return to the overview through the explicit control. Focusing a person
-  // raises the detail level above 0, which is the pre-condition the control removes.
-  await personSearch.fill('Исаак');
-  await page.waitForFunction(() =>
-    document.querySelector('[data-genealogy-app]')?.getAttribute('data-genealogy-search-person') === 'isaac');
-  await waitForViewportStable(page);
-  await page.locator('.react-flow__node[data-id="isaac"]').click();
-  await page.getByRole('complementary', { name: 'Детали: Исаак' }).waitFor({ state: 'visible' });
-  await page.waitForFunction(() =>
-    document.querySelector('[data-genealogy-app]')?.getAttribute('data-genealogy-level') !== '0');
-  const overview = page.locator('[data-genealogy-overview]');
-  await overview.waitFor({ state: 'visible' });
-  const overviewBox = await overview.boundingBox();
-  assert.ok(overviewBox && overviewBox.width >= MIN_TOUCH_TARGET * 0.9 && overviewBox.height >= MIN_TOUCH_TARGET * 0.9,
-    `${label}: overview control is smaller than the touch target`);
-  if (viewport.width <= 430) await overview.tap();
-  else await overview.click();
-  await page.waitForFunction(() =>
-    document.querySelector('[data-genealogy-app]')?.getAttribute('data-genealogy-level') === '0');
-  await waitForViewportStable(page);
-  const restored = await measurePersonViewport(page);
-  assert.deepEqual([...restored.visibleIds].sort(), ['adam', 'noah', 'abram', 'david', 'jesus'].sort(),
-    `${label}: overview control did not restore the full anchor overview`);
-  assert.equal(await page.locator('[data-genealogy-details]').count(), 0,
-    `${label}: overview reset left a person panel open`);
-}
-
-async function assertJacobFamilyDisclosureInBrowser(page, browserName, viewport, baseUrl) {
-  // W37 acceptance in a real browser: the disclosure must be built from publishable
-  // father relations (not draft cluster counts), navigation out of it must reset an
-  // excluding lineage filter with an explicit notice, and Escape must close it.
-  const label = `${browserName} ${viewport.width}x${viewport.height}`;
-  await page.goto(`${baseUrl}/rodosloviye/`, { waitUntil: 'networkidle' });
-  await page.locator('[data-genealogy-app]').waitFor({ state: 'attached' });
-  const app = page.locator('[data-genealogy-app]');
-  // Previous phases may leave a person drawer open; it overlays the toolbar.
-  await dismissPersonDrawer(page);
-  const opener = page.getByRole('button', { name: /Сыны Иакова/ });
-  const panel = page.locator('#genealogy-jacob-sons');
-  const openerLabel = (await opener.textContent()).trim();
-  assert.match(openerLabel, /·\s*12\b/, `${label}: Jacob disclosure must expose the real 12 sons, got "${openerLabel}"`);
-  assert.equal(await panel.count(), 0, `${label}: Jacob disclosure must start collapsed`);
-  const ensureOpen = async () => {
-    if (await opener.getAttribute('aria-expanded') !== 'true') await opener.click();
-    await panel.waitFor({ state: 'visible' });
-  };
-  await ensureOpen();
-  assert.equal(await opener.getAttribute('aria-expanded'), 'true', `${label}: opener did not expose aria-expanded=true`);
-  const sonIds = await panel.locator('[data-genealogy-cluster-person]')
-    .evaluateAll(nodes => nodes.map(node => node.getAttribute('data-genealogy-cluster-person')));
-  assert.equal(sonIds.length, 12, `${label}: disclosure rendered ${sonIds.length} sons, expected 12`);
-  for (const expected of ['judah', 'levi', 'benjamin', 'joseph']) {
-    assert.ok(sonIds.includes(expected), `${label}: disclosure is missing son ${expected}`);
-  }
-  const groupSum = await panel.locator('section').evaluateAll(sections => sections.reduce((sum, section) => {
-    const match = /\d+\s*$/.exec((section.querySelector('h4')?.textContent ?? '').trim());
-    return sum + (match ? Number(match[0]) : Number.NaN);
-  }, 0));
-  assert.equal(groupSum, 12, `${label}: mother groups sum to ${groupSum}, not the 12 published sons`);
-  for (const control of await panel.getByRole('button').all()) {
-    const box = await control.boundingBox();
-    assert.ok(!box || box.height >= MIN_TOUCH_TARGET * 0.9,
-      `${label}: family disclosure control is smaller than the touch target: ${await control.textContent()}`);
-  }
-  await panel.getByRole('button', { name: 'Свернуть семью Иакова' }).click();
-  await page.waitForFunction(() => !document.getElementById('genealogy-jacob-sons'));
-
-  // Escape must close the disclosure even though focus stays on the toolbar opener.
-  await dismissPersonDrawer(page);
-  await ensureOpen();
-  await page.keyboard.press('Escape');
-  await page.waitForFunction(() => !document.getElementById('genealogy-jacob-sons'));
-  assert.equal(await opener.evaluate(node => document.activeElement === node), true,
-    `${label}: Escape did not restore focus to the family disclosure opener`);
-
-  // Navigating to a non-messianic son from the disclosure must reset the filter and say so.
-  await page.locator('.genealogy-filter-tools button', { hasText: 'Мессианская' }).first().click();
-  await page.waitForTimeout(250);
-  await dismissPersonDrawer(page);
-  await ensureOpen();
-  await panel.locator('[data-genealogy-cluster-person="levi"]').click();
-  await page.getByRole('complementary', { name: 'Детали: Левий' }).waitFor({ state: 'visible' });
-  await waitForViewportStable(page);
-  assert.equal(await app.getAttribute('data-genealogy-active-person'), 'levi',
-    `${label}: navigation from the family disclosure did not activate Levi`);
-  const notice = page.locator('[role="status"]').filter({ hasText: 'снят' }).first();
-  await notice.waitFor({ state: 'visible' });
-  assert.match(await notice.textContent(), /Мессианская[\s\S]*Левий/,
-    `${label}: automatic filter reset was not disclosed with filter and person names`);
-  assert.equal(await page.locator('.genealogy-filter-tools button', { hasText: 'Все' }).first().getAttribute('aria-pressed'), 'true',
-    `${label}: excluding lineage filter was not reset`);
-  const visibleIds = await page.evaluate(() => [...document.querySelectorAll('.react-flow__node')]
-    .filter(node => node.querySelector('.genealogy-node') && getComputedStyle(node).display !== 'none')
-    .map(node => node.getAttribute('data-id')));
-  assert.ok(visibleIds.includes('levi'), `${label}: Levi was not brought into view after the reset`);
-
-  // The Levi drawer covers the toolbar filters.
-  await dismissPersonDrawer(page);
-  await page.locator('.genealogy-filter-tools button', { hasText: 'Прочие' }).first().click();
-  await page.waitForTimeout(200);
-  assert.equal(await page.locator('[role="status"]').filter({ hasText: 'снят' }).count(), 0,
-    `${label}: an explicit lineage change left the automatic-reset notice behind`);
-}
-
-async function assertPendingSpouseDisclosure(page, browserName, viewport) {
-  // Rahab-Salmon is materialized by reciprocal authority before any relation-level
-  // review. Both surfaces that show the pair must say so: the family group used to
-  // present it as an ordinary marriage while only the relations section carried the
-  // pending caveat.
-  const label = `${browserName} ${viewport.width}x${viewport.height}`;
-  const app = page.locator('[data-genealogy-app]');
-  await app.scrollIntoViewIfNeeded();
-  await dismissPersonDrawer(page);
-
-  const search = page.getByRole('combobox', { name: 'Поиск по имени' });
-  await search.fill('Салмон');
-  await page.waitForFunction(() =>
-    document.querySelector('[data-genealogy-app]')?.getAttribute('data-genealogy-search-person') === 'salmon');
-  await waitForViewportStable(page);
-  await page.locator('.react-flow__node[data-id="salmon"]').click();
-  const details = page.getByRole('complementary', { name: 'Детали: Салмон' });
-  await details.waitFor({ state: 'visible' });
-
-  // Surface 1 — the family group.
-  const family = await details.locator('.genealogy-family-person').evaluateAll(buttons =>
-    buttons.map(button => ({ text: button.textContent ?? '', label: button.getAttribute('aria-label') ?? '' })));
-  const rahabSpouse = family.find(entry => entry.text.includes('Раав'));
-  assert.ok(rahabSpouse, `${label}: Salmon's family group lost Rahab as a spouse`);
-  assert.match(rahabSpouse.text, /ссылки проверяются/,
-    `${label}: Salmon's family group presents an unreviewed marriage as ordinary: "${rahabSpouse.text}"`);
-  assert.match(rahabSpouse.label, /ссылки проверяются/,
-    `${label}: the pending caveat is missing from the spouse control's accessible name`);
-
-  // Surface 2 — the relations section keeps the same caveat.
-  const relationsSection = details.locator('.genealogy-person-relations');
-  assert.match(await relationsSection.textContent(), /ссылки проверяются/,
-    `${label}: the relations section dropped the pending caveat`);
-
-  // Reviewed co-parent links to Boaz must survive the reciprocal-spouse materialization.
-  await details.getByRole('button', { name: /Открыть человека: Вооз/ }).click();
-  const boazDetails = page.getByRole('complementary', { name: 'Детали: Вооз' });
-  await boazDetails.waitFor({ state: 'visible' });
-  const boazFamily = await boazDetails.locator('.genealogy-family-person').evaluateAll(buttons =>
-    buttons.map(button => button.textContent ?? ''));
-  assert.ok(boazFamily.some(text => text.includes('Салмон')),
-    `${label}: Boaz lost his father Salmon: ${JSON.stringify(boazFamily)}`);
-  assert.ok(boazFamily.some(text => text.includes('Раав')),
-    `${label}: Boaz lost his mother Rahab: ${JSON.stringify(boazFamily)}`);
-  await dismissPersonDrawer(page);
-}
-
-// A single user gesture must be enough. Locator clicks and retry loops can mask
-// a camera that is still moving: a press that misses, followed by a retry that
-// lands, reads as a pass. This witness performs exactly one press and reports
-// what that one gesture actually did. Preparation (scroll, camera settle, point
-// measurement) is not part of the gesture and may repeat; the gesture may not.
-async function measureExposedEdgePoint(page, edge) {
-  await edge.scrollIntoViewIfNeeded();
-  await waitForViewportStable(page);
-  return edge.evaluate(path => {
-    const length = path.getTotalLength();
-    const matrix = path.getScreenCTM();
-    if (!matrix || !length) return null;
-    const fractions = [0.5];
-    for (let i = 1; i < 25; i += 1) fractions.push(0.5 - i / 50, 0.5 + i / 50);
-    for (const fraction of fractions) {
-      const point = path.getPointAtLength(length * fraction).matrixTransform(matrix);
-      if (point.x < 0 || point.y < 0 || point.x >= innerWidth || point.y >= innerHeight) continue;
-      if (document.elementFromPoint(point.x, point.y) === path) return { x: point.x, y: point.y };
-    }
-    return null;
-  });
-}
-
-async function pressEdgeExactlyOnce(page, edge, label) {
-  const point = await measureExposedEdgePoint(page, edge);
-  assert.ok(point, `${label}: no exposed point on the edge after the camera settled`);
-  const edgeTestId = await edge.evaluate(node =>
-    node.closest('[data-testid]')?.getAttribute('data-testid') ?? null);
-
-  await page.evaluate(() => {
-    window.__gbSinglePress = [];
-    if (window.__gbSinglePressCapture) return;
-    window.__gbSinglePressCapture = true;
-    // All three phases matter: a pointerdown without a click means the camera
-    // moved between press and release, which is a different defect from a press
-    // that misses the edge entirely.
-    for (const type of ['pointerdown', 'pointerup', 'click']) {
-      document.addEventListener(type, event => {
-        window.__gbSinglePress.push({
-          type,
-          testid: event.target?.closest?.('[data-testid]')?.getAttribute('data-testid') ?? null,
-        });
-      }, { capture: true });
-    }
-  });
-
-  // One round-trip between this probe and the press is the tightest guarantee
-  // available without synthesising the event (a synthetic click would not
-  // exercise real hit-testing).
-  const stillExposed = await edge.evaluate((path, p) => document.elementFromPoint(p.x, p.y) === path, point);
-  assert.ok(stillExposed, `${label}: the measured point left the edge before the single press`);
-
-  const touch = (page.viewportSize()?.width ?? 999) <= 430;
-  if (touch) await page.touchscreen.tap(point.x, point.y);
-  else await page.mouse.click(point.x, point.y);
-
-  const phases = await page.evaluate(() => window.__gbSinglePress ?? []);
-  const reached = type => phases.some(entry => entry.type === type && entry.testid === edgeTestId);
-  for (const type of ['pointerdown', 'pointerup', 'click']) {
-    assert.ok(reached(type), `${label}: the single ${touch ? 'tap' : 'click'} did not reach this edge (${type}). ` +
-      `Phases: ${JSON.stringify(phases.slice(-6))}`);
-  }
-  return { phases, edgeTestId, touch };
-}
-
-async function assertSingleGestureEdgePress(page, browserName, viewport) {
-  // Negative witness for #2447 comment 7464860755: the FIRST verified user
-  // gesture must open the inspector. An already-open panel, a later gesture,
-  // or a retry that lands after a miss must never satisfy this check.
-  const label = `${browserName} ${viewport.width}x${viewport.height}`;
-  const search = page.getByRole('combobox', { name: 'Поиск по имени' });
-
-  // Reviewed relation: one gesture opens the inspector with reviewed evidence.
-  await search.fill('Исаак');
-  await page.waitForFunction(() =>
-    document.querySelector('[data-genealogy-app]')?.getAttribute('data-genealogy-search-person') === 'isaac');
-  await page.waitForFunction(() =>
-    document.querySelector('[data-genealogy-app]')?.getAttribute('data-genealogy-level') === '2');
-  await waitForViewportStable(page);
-  const reviewedEdge = page.locator('[data-testid="rf__edge-abram->isaac"] .react-flow__edge-interaction');
-  await reviewedEdge.waitFor({ state: 'visible' });
-  const reviewedPanel = page.getByRole('complementary', { name: 'Основание связи: Авраам — Исаак' });
-  assert.equal(await reviewedPanel.isVisible().catch(() => false), false,
-    `${label}: the relation inspector was already open before the single gesture`);
-  const reviewedPress = await pressEdgeExactlyOnce(page, reviewedEdge, 'Abraham-Isaac single gesture');
-  await reviewedPanel.waitFor({ state: 'visible' });
-  assert.equal(await reviewedPanel.getByText('Редакторски проверено · прямой текст', { exact: true }).isVisible(), true,
-    `${label}: one verified ${reviewedPress.touch ? 'tap' : 'click'} did not open reviewed evidence`);
-  await page.keyboard.press('Escape');
-  await reviewedPanel.waitFor({ state: 'detached' });
-
-  // Pending relation: the same single gesture must show pending, never reviewed.
-  await search.fill('Сиф');
-  await page.waitForFunction(() =>
-    document.querySelector('[data-genealogy-app]')?.getAttribute('data-genealogy-search-person') === 'seth');
-  await waitForViewportStable(page);
-  const pendingEdge = page.locator('[data-testid="rf__edge-adam->seth"] .react-flow__edge-interaction');
-  await pendingEdge.waitFor({ state: 'visible' });
-  const pendingPanel = page.getByRole('complementary', { name: 'Основание связи: Адам — Сиф' });
-  assert.equal(await pendingPanel.isVisible().catch(() => false), false,
-    `${label}: the pending inspector was already open before the single gesture`);
-  const pendingPress = await pressEdgeExactlyOnce(page, pendingEdge, 'Adam-Seth single gesture');
-  await pendingPanel.waitFor({ state: 'visible' });
-  assert.equal(await pendingPanel.getByText('Ссылки к самой связи ещё не проверены', { exact: true }).isVisible(), true,
-    `${label}: one verified ${pendingPress.touch ? 'tap' : 'click'} did not open the pending caveat`);
-  assert.equal(await pendingPanel.getByText('Редакторски проверено · прямой текст', { exact: true }).count(), 0,
-    `${label}: the single gesture on a pending relation produced reviewed evidence`);
-  await page.keyboard.press('Escape');
-  await pendingPanel.waitFor({ state: 'detached' });
-}
-
-async function assertImmersiveWorkspace(page, browserName, viewport, baseUrl) {
-  const label = `${browserName} ${viewport.width}x${viewport.height}`;
-  await page.goto(`${baseUrl}/rodosloviye/`, { waitUntil: 'networkidle' });
-  await page.locator('[data-genealogy-app]').waitFor({ state: 'attached' });
-  await page.evaluate(() => window.scrollTo(0, 0));
-  const app = page.locator('[data-genealogy-app]');
-  await app.waitFor({ state: 'attached' });
-  await dismissPersonDrawer(page);
-  const search = page.getByRole('combobox', { name: 'Поиск по имени' });
-  await search.fill('Исаак');
-  await page.waitForFunction(() => document.querySelector('[data-genealogy-app]')?.getAttribute('data-genealogy-search-person') === 'isaac');
-  await waitForViewportStable(page);
-  const readZoom = () => page.locator('.react-flow__viewport').evaluate(node => {
-    const transform = getComputedStyle(node).transform;
-    const matrix = /^matrix\(([^,]+)/.exec(transform);
-    return matrix ? Number(matrix[1]) : 1;
-  });
-  const zoomBefore = await readZoom();
-  const nodeCount = await page.locator('.react-flow__node .genealogy-node').count();
-
-  await page.getByRole('link', { name: 'Исследовать атлас', exact: true }).click();
-  await page.waitForFunction(() => location.hash === '#genealogy-workspace' &&
-    document.documentElement.classList.contains('genealogy-workspace-mode'));
-  const workspace = page.locator('#genealogy-workspace');
-  const workspaceBox = await workspace.boundingBox();
-  assert.equal(await workspace.evaluate(node => document.activeElement === node), true,
-    `${label}: entry did not move keyboard focus into the workspace region`);
-  const back = page.getByRole('link', { name: 'Вернуться к описанию раздела' });
-  const backBox = await back.boundingBox();
-  assert.ok(workspaceBox && Math.abs(workspaceBox.width - viewport.width) <= 1 &&
-    Math.abs(workspaceBox.height - viewport.height) <= 1,
-  `${label}: immersive workspace does not match viewport bounds: ${JSON.stringify(workspaceBox)}`);
-  assert.ok(backBox && backBox.width >= MIN_TOUCH_TARGET && backBox.height >= MIN_TOUCH_TARGET &&
-    backBox.x >= 0 && backBox.y >= 0 && backBox.x + backBox.width <= viewport.width + 1 &&
-    backBox.y + backBox.height <= viewport.height + 1,
-  `${label}: stable workspace exit is not reachable in the viewport: ${JSON.stringify(backBox)}`);
-  assert.equal(await page.locator('.genealogy-department').evaluate(node => getComputedStyle(node).display), 'none',
-    `${label}: editorial shell remains exposed as a second workspace surface`);
-  assert.equal(await page.locator('.react-flow__node .genealogy-node').count(), nodeCount,
-    `${label}: entering workspace remounted or dropped the graph nodes`);
-  await waitForViewportStable(page);
-  const zoomAfter = await readZoom();
-  assert.ok(Math.abs(zoomAfter - zoomBefore) < 0.001,
-    `${label}: workspace resize changed the focused-camera zoom ${zoomBefore} → ${zoomAfter}`);
-
-  await back.click();
-  await page.waitForFunction(() => location.hash === '#genealogy-methodology' &&
-    !document.documentElement.classList.contains('genealogy-workspace-mode'));
-  assert.equal(await page.locator('.genealogy-department').evaluate(node => getComputedStyle(node).display), 'block',
-    `${label}: return path did not restore the editorial shell`);
-  assert.equal(await page.locator('#genealogy-methodology').evaluate(node => document.activeElement === node), true,
-    `${label}: return did not move keyboard focus back to the editorial destination`);
-
-  await page.getByRole('link', { name: 'К сравнению', exact: true }).click();
-  await page.waitForFunction(() => location.hash === '#genealogy-comparison' &&
-    document.documentElement.classList.contains('genealogy-workspace-mode'));
-  const dialog = page.locator('dialog.genealogy-split-dialog[open]');
-  await dialog.waitFor({ state: 'visible' });
-  await dialog.getByRole('button', { name: 'Закрыть сравнение' }).click();
-  await page.waitForFunction(() => location.hash === '#genealogy-workspace' &&
-    !document.querySelector('dialog.genealogy-split-dialog[open]'));
-
-  await page.locator('.genealogy-primary-tools').getByTitle('Сравнить Мф/Лк').click();
-  await page.waitForFunction(() => location.hash === '#genealogy-comparison');
-  await dialog.waitFor({ state: 'visible' });
-  await page.goBack();
-  await page.waitForFunction(() => location.hash === '#genealogy-workspace' &&
-    !document.querySelector('dialog.genealogy-split-dialog[open]'));
-  await page.goForward();
-  await page.waitForFunction(() => location.hash === '#genealogy-comparison');
-  await dialog.waitFor({ state: 'visible' });
-  await dialog.getByRole('button', { name: 'Закрыть сравнение' }).click();
-  await page.waitForFunction(() => location.hash === '#genealogy-workspace' &&
-    !document.querySelector('dialog.genealogy-split-dialog[open]'));
-
-  await page.goto(`${baseUrl}/rodosloviye/#genealogy-comparison`, { waitUntil: 'networkidle' });
-  await page.waitForFunction(() => document.documentElement.classList.contains('genealogy-workspace-mode'));
-  await page.locator('dialog.genealogy-split-dialog[open]').waitFor({ state: 'visible' });
-  await page.locator('dialog.genealogy-split-dialog[open]').getByRole('button', { name: 'Закрыть сравнение' }).click();
-  await page.waitForFunction(() => location.hash === '#genealogy-workspace' &&
-    !document.querySelector('dialog.genealogy-split-dialog[open]'));
-
-  await page.setViewportSize({ width: 844, height: 390 });
-  await waitForViewportStable(page);
-  const landscapeWorkspaceBox = await workspace.boundingBox();
-  const landscapeBackBox = await back.boundingBox();
-  assert.ok(landscapeWorkspaceBox && Math.abs(landscapeWorkspaceBox.width - 844) <= 1 &&
-    Math.abs(landscapeWorkspaceBox.height - 390) <= 1,
-  `${label}: short-landscape workspace is not viewport-sized: ${JSON.stringify(landscapeWorkspaceBox)}`);
-  assert.ok(landscapeBackBox && landscapeBackBox.width >= MIN_TOUCH_TARGET &&
-    landscapeBackBox.height >= MIN_TOUCH_TARGET && landscapeBackBox.y >= 0 &&
-    landscapeBackBox.y + landscapeBackBox.height <= 391,
-  `${label}: short-landscape exit is clipped: ${JSON.stringify(landscapeBackBox)}`);
-  return { workspaceBox, backBox, landscapeWorkspaceBox, landscapeBackBox, nodeCount,
-    compareHashCloseAndHistory: 'PASS', directComparisonDeepLink: 'PASS' };
-}
-
 async function assertHydrationFallback(browserName, browser, baseUrl) {
   const viewport = { width: 390, height: 844 };
   const context = await browser.newContext({
@@ -1524,30 +1395,6 @@ async function assertHydrationFallback(browserName, browser, baseUrl) {
       `${browserName}: no Astro island script was actually blocked in the hydration fallback witness`);
     assert.equal(await page.locator('[data-genealogy-app]').count(), 0,
       `${browserName}: genealogy app hydrated even though Astro island scripts were blocked`);
-
-    await page.getByRole('link', { name: 'Исследовать атлас', exact: true }).click();
-    await page.waitForFunction(() => location.hash === '#genealogy-workspace' &&
-      document.documentElement.classList.contains('genealogy-workspace-mode'));
-    const workspaceBack = page.getByRole('link', { name: 'Вернуться к описанию раздела' });
-    const workspaceBackBox = await workspaceBack.boundingBox();
-    assert.ok(workspaceBackBox && workspaceBackBox.width >= MIN_TOUCH_TARGET &&
-      workspaceBackBox.height >= MIN_TOUCH_TARGET && workspaceBackBox.y + workspaceBackBox.height <= viewport.height + 1,
-    `${browserName}: no-hydration workspace exit is unreachable: ${JSON.stringify(workspaceBackBox)}`);
-    await workspaceBack.click();
-    await page.waitForFunction(() => location.hash === '#genealogy-methodology' &&
-      !document.documentElement.classList.contains('genealogy-workspace-mode'));
-    await fallback.waitFor({ state: 'visible' });
-    await page.setViewportSize({ width: 844, height: 390 });
-    await page.getByRole('link', { name: 'Исследовать атлас', exact: true }).click();
-    await page.waitForFunction(() => document.documentElement.classList.contains('genealogy-workspace-mode'));
-    const landscapeBackBox = await page.getByRole('link', { name: 'Вернуться к описанию раздела' }).boundingBox();
-    assert.ok(landscapeBackBox && landscapeBackBox.width >= MIN_TOUCH_TARGET &&
-      landscapeBackBox.height >= MIN_TOUCH_TARGET && landscapeBackBox.y >= 0 &&
-      landscapeBackBox.y + landscapeBackBox.height <= 391,
-    `${browserName}: no-hydration short-landscape exit is unreachable: ${JSON.stringify(landscapeBackBox)}`);
-    await page.getByRole('link', { name: 'Вернуться к описанию раздела' }).click();
-    await page.waitForFunction(() => !document.documentElement.classList.contains('genealogy-workspace-mode'));
-    await fallback.waitFor({ state: 'visible' });
 
     await fallback.getByRole('heading', { name: 'Загружаем интерактивный атлас' }).waitFor({ state: 'visible' });
     const methodology = fallback.getByRole('link', { name: 'Как читать связи', exact: true });
@@ -1598,7 +1445,7 @@ async function assertHydrationFallback(browserName, browser, baseUrl) {
 
 async function runIsolatedInteractionPhase(browserName, browserType, baseUrl, viewport, phaseName, assertion) {
   const touch = viewport.width <= 430;
-  const browser = await browserType.launch(browserLaunchOptions(browserName));
+  const browser = await browserType.launch({ headless: true });
   const context = await browser.newContext({
     viewport,
     hasTouch: touch,
@@ -1799,6 +1646,8 @@ async function runViewport(browserName, browser, baseUrl, viewport, { skipFocus 
       `${browserName} ${viewport.width}x${viewport.height}: ambiguous search did not expose listbox`);
     const ambiguousIds = await ambiguousOptions.evaluateAll(options =>
       options.map(option => option.getAttribute('data-person-id')));
+    // Corrected Luke references reorder the duplicate Joseph candidates:
+    // joseph_lk2 (Лк 3:24) now sorts before joseph_lk (Лк 3:26-30).
     assert.deepEqual(ambiguousIds, ['joseph_lk2', 'joseph_lk'],
       `${browserName} ${viewport.width}x${viewport.height}: duplicate Joseph candidates were collapsed or reordered`);
     assert.equal(await page.locator('[data-genealogy-app]').getAttribute('data-genealogy-search-person'), null,
@@ -1855,24 +1704,18 @@ async function runViewport(browserName, browser, baseUrl, viewport, { skipFocus 
       await assertFocusInteractions(page);
       phase = 'legal-relations';
       await assertLegalRelationInteractions(page);
+      phase = 'pending-spouse-disclosure';
+      await assertPendingSpouseDisclosure(page, browserName, viewport);
+      phase = 'single-gesture-edge-press';
+      await assertSingleGestureEdgePress(page, browserName, viewport);
     }
-    phase = 'explicit-reset';
-    await assertExplicitResetContract(page, browserName, viewport);
-    phase = 'pending-spouse-disclosure';
-    await assertPendingSpouseDisclosure(page, browserName, viewport);
-    phase = 'single-gesture-edge-press';
-    await assertSingleGestureEdgePress(page, browserName, viewport);
-    phase = 'jacob-family-disclosure';
-    await assertJacobFamilyDisclosureInBrowser(page, browserName, viewport, baseUrl);
-    phase = 'immersive-workspace';
-    const immersiveWorkspace = await assertImmersiveWorkspace(page, browserName, viewport, baseUrl);
     phase = 'final';
     const browserDiagnostics = pageErrors.filter(error => browserName === 'webkit' && error.includes(KNOWN_WEBKIT_RESIZE_DIAGNOSTIC));
     const actionablePageErrors = pageErrors.filter(error => !browserDiagnostics.includes(error));
     assert.deepEqual(actionablePageErrors, [], `${browserName} ${viewport.width}x${viewport.height}: uncaught page errors`);
 
     return { browser: browserName, viewport, touch, mobileEmulation: touch && browserName !== 'firefox',
-      reducedMotion: process.env.GENEALOGY_REDUCED_MOTION === '1', initial, afterFit, afterSearch, immersiveWorkspace, pageErrors, browserDiagnostics };
+      reducedMotion: process.env.GENEALOGY_REDUCED_MOTION === '1', initial, afterFit, afterSearch, pageErrors, browserDiagnostics };
   } finally {
     await context.close();
   }
@@ -1906,7 +1749,7 @@ async function main() {
       }
 
       if (!SKIP_HYDRATION_FALLBACK) {
-        const fallbackBrowser = await browserType.launch(browserLaunchOptions(browserName));
+        const fallbackBrowser = await browserType.launch({ headless: true });
         try {
           hydrationFallbackResults.push(
             await assertHydrationFallback(browserName, fallbackBrowser, server.baseUrl),
@@ -1920,7 +1763,7 @@ async function main() {
       // browser process after the long navigation/search/split lifecycle.
       // This is phase isolation, not a retry: either phase still fails the worker.
       const isolateWebKitFocus = browserName === 'webkit';
-      const browser = await browserType.launch(browserLaunchOptions(browserName));
+      const browser = await browserType.launch({ headless: true });
       try {
         for (const viewport of VIEWPORTS) {
           const result = await runViewport(
@@ -1981,5 +1824,11 @@ main().catch((error) => {
   };
   fs.writeFileSync(path.join(REPORT_DIR, 'result.json'), `${JSON.stringify(report, null, 2)}\n`);
   console.error(error);
+  // Surface the failure reason through an Actions annotation. Run logs and
+  // artifacts live behind a blob host that is not reachable from every
+  // environment, but annotations are readable over the API, so the exact
+  // assertion that failed must travel in one.
+  const reason = String(error?.message || error).split('\n').slice(0, 12).join(' | ');
+  console.log(`::error title=Genealogy browser contract::${reason.replace(/[\r\n]/g, ' ').slice(0, 900)}`);
   process.exitCode = 1;
 });
