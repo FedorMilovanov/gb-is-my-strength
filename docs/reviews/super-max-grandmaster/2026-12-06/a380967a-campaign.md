@@ -1403,6 +1403,28 @@ stages: count 8=8, stage ids одинаковы: True
 
 ---
 
+### F67. Подвижные головы чужих PR; Emmaus #2512 переоформлен на актуальный main; окружением восстановлен повторно; композиция повторно доказана
+
+Среда снова восстановила рабочую копию к точке форка (третий случай за сессию). HEAD восстановлен до удалённого tip `6a295ad4` побайтовым сравнением **41/41 файла (0 расхождений)**; иностранные untracked файлы не тронуты; все проверки ниже пересчитаны на верном HEAD.
+
+**Изменения, произошедшие с открытыми PR/issues с момента F66 (10:10–11:10 UTC):**
+- **#2512 → head `a5a77796`** (`fix(...llms.txt & scripture index`)): ветка теперь **основана на актуальном main** (`6519eb63` — ancestor), `mergeStateStatus` — **BLOCKED**. Новая дельта к `3ac3f5f`-версии: `data/scripture-search-index.json` (8 строк: 4 вставки/4 удаления — обновлённые `context`/`raw`-сниппеты статей, да, включая замену `μετασχηματίζονται` на греческий `τ`); `emmaus.json`/`_index.json`/`review-decisions.json`/`llms.txt` — идентичны версии 22ecbae (дифф пуст). На stock-дереве PR: `atlas-data-check` зелёный (123 места/11 карт), promote-contract 26/26; наши sanity-пробы Emmaus (линейный fit по 7 опорным точкам maccabim) сохраняют вывод F66: authored `emmaus (600,793)` ближе к **Emmaus Nicopolis (~1.4 ед.)**, чем к Qalunya (~18.4 ед.). **Ничего не применено.**
+- **#2512 → A02 GNOMON (`7548021390`, 10:28)**: независимая проверка границы `atlas-promote-places.js` на их head. Существующий `assertNoDestructiveLoss` закономерно остановил запись (`exit 1`): `geoChanged: emmaus`, `identificationsChanged: emmaus`, `bibleRefsLost: emmaus` (все 6 новых refs) + уже существующие `rankChanged`/`placementsChanged` (отставание draft). Вывод A02: данные PR не проходят canonical-pipeline автоматически; geo/identifications/bibleRefs **нельзя** принять автоматическим promote — нужно источниковое решение владельца; идея «разрешить под curatedConfirm» **отклоняется** (exceptions удерживает review, но не производит новых данных). Для нашей lane это снимает вопрос «можно ли формально прошептать #2512 в main»: интеграция требует решения по источнику/идентификации, не скрипта.
+- **#2510 → A07 SIFT (`7548075718`, 10:30)**: «**§AL** advisory, не дефект» — 183 «чужих секции» объяснены правилом близости в `build-scripture-occurrence-index.mjs`; воспроизведено 1909/1922 = **99,3 %**; 13 расхождений (12 внутри 68 `/hard-texts/*`, `#main-content`; 1 `/karty/` `#mapsTitle` — явная ветка генератора); переякорения не требуется; строка остаётся advisory. Это закрывает наш D4-хэндофф по линии «артефакт правила, не дефект»: **решение о смене якоря — контент-владельцы/владелец, не индекс**. Мы ранее опубликовали D4-рамку (`7541351224` + поправка `7541353505`), факты SIFT её подтверждают.
+- **#2448** — head тот же `71b2d960`, scope сузился до «fix(atlas): preserve authored styling in standalone SVG exports» (накладывается REF #2462/A03: corridor geometry, fail-closed guard для `atlas-effective-route.js`). ours×#2448 → **CLEAN**.
+- **#2462 → 9d7bcf26** (10:53; chain `…→ 30d64a2d → 9d7bcf26`: «validate the declared sheet viewport inside the shared guard (W401)», +16k bin PNG) — Atlas print/export P0-lane; ours×#2462 → конфликт **только** `atlas-gate.js` (наш файл). Не наша полоса, не трогаем.
+- **#2504** — head тот же `748b5d22`, **BLOCKED**; ours×#2504 → gate-only (atlas-gate.js); data-файлы авто-мёржатся. Это всё ещё owner-определённая интеграция с mоментом регенерации labels.
+- **#2511** (system visual 20261209) — BLOCKED; **#2496** (MAX PDF) — CLEAN; **#2466** (A08 KANON +26) — BEHIND. Не Atlas, оставлены владельцам.
+
+**Повторная полная композиция (ours×new-main×#2512(a5a77796) + F62 gate)**, HEAD `6a295ad4`, main `6519eb63`, Node 22.23.4:
+`atlas-gate avraam` → **1 красный = pre-existing G6** (`verified_waypoints 5→3`, `content_chars 61554→61454`); `G1/G2/G4/G5a/инвариант/G2-контракты/Marker-pile/G7` — **все зелёные**; `atlas-data-check` — green (123 места/11 карт/144 вхождений); placement — **127 размещений, 0 HARD/SOFT**; promote-places-contract — **26/26**; labels-freshness-contract — **PASS**. emmaus в композиции: `needsReview: true`, geo = Nicopolis (31.8393, 34.989458), refs `1Макк 3:40; 1Макк 4:3; 1Макк 9:50; Лк 24:13; Лк 24:28; Лк 24:35`. `scripture-search-index.json` мёржится без конфликта (композиция `C1×#2512` rc=0).
+
+**Состояние внешних наблюдений (непубликуемые без слова):** чужие HEAD'ы даны выше; оба патча, которые A02/SIFT подготовили, — подальше от нашей lane, применять/согласовывать их должны владельцы; наши комментарии `7541345182/7541348348/7541351224/7541353505` уже опубликованы раньше, новых после F66 не публиковали.
+
+**Доставлено в этой волне:** F67 + повторные доказательства (закоммичено). **Осталось за владельцем:** применение F62 patch; G6 baseline ACK; регенерация labels; KA-волна; golden set «ДА»; #2504 (BLOCKED) / #2448 / #2454 / #2512 интеграционные решения; D2/D4/E1 ответы; #2445 queued (re-anchoring advisory §AL — не блокер, но L25-порядок следует ратифицировать). **0 check-runs** на всех коммитах — PASS не заявляется.
+
+---
+
 ### 7а. Пробел в охвате, который я обнаружил по ходу
 
 `atlas-gate.js`, `atlas-label-audit.js`, `atlas-data-check.js` и `atlas-inventory.js` **не вызываются ни из одного workflow**. Все четыре — ручные инструменты. Практическое следствие: у Atlas нет автоматического гейта качества данных в CI; `maps:validate` (в `validate:static-publication`) вызывает только `validate-map-routes.js` + `check-map-publication-status.js`, где проверяется публикация и структура маршрута, но не коллизии подписей, не геометрия маркеров и не инвентарь. Поэтому дефект D1 мог жить незамеченным: он никогда не запускался там, где кто-то смотрит на результат.
