@@ -72,7 +72,16 @@ function DetailPanelComponent({ person, relations = [], persons = [], onInspectR
       label: 'Супруги',
       members: [...(person.spouse ?? [])]
         .sort(compareText)
-        .map(id => ({ id, relation: 'Супруги' })),
+        .map(id => {
+          // A spouse can be materialized by reciprocal authority alone, before
+          // any relation-level review. The "Связи" section below labels that,
+          // but this group used to present the pair as an ordinary marriage.
+          const relation = personRelations.find(candidate => candidate.kind === 'spouse'
+            && ((candidate.from === person.id && candidate.to === id)
+              || (candidate.to === person.id && candidate.from === id)));
+          const pending = relation?.evidence.refsStatus === 'relation-level-review-pending';
+          return { id, relation: 'Супруги', evidence: pending ? 'ссылки проверяются' : null };
+        }),
     },
     {
       id: 'children',
@@ -91,7 +100,7 @@ function DetailPanelComponent({ person, relations = [], persons = [], onInspectR
     ...group,
     members: group.members
       .map(member => ({ ...member, person: personById.get(member.id) }))
-      .filter((member): member is { id: string; relation: string; person: Person } => Boolean(member.person)),
+      .filter((member): member is { id: string; relation: string; evidence?: string | null; person: Person } => Boolean(member.person)),
   })).filter(group => group.members.length > 0);
 
   return (
@@ -219,10 +228,10 @@ function DetailPanelComponent({ person, relations = [], persons = [], onInspectR
                       type="button"
                       className="genealogy-family-person"
                       onClick={() => onNavigatePerson?.(member.id)}
-                      aria-label={`Открыть человека: ${member.person.name.ru} — ${member.relation}`}
+                      aria-label={`Открыть человека: ${member.person.name.ru} — ${member.relation}${member.evidence ? ` · ${member.evidence}` : ''}`}
                     >
                       <span>{member.person.name.ru}</span>
-                      <small>{member.relation}</small>
+                      <small>{member.relation}{member.evidence ? ` · ${member.evidence}` : ''}</small>
                     </button>
                   ))}
                 </div>

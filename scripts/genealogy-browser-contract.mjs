@@ -1238,6 +1238,53 @@ async function assertJacobFamilyDisclosureInBrowser(page, browserName, viewport,
     `${label}: an explicit lineage change left the automatic-reset notice behind`);
 }
 
+async function assertPendingSpouseDisclosure(page, browserName, viewport) {
+  // Rahab-Salmon is materialized by reciprocal authority before any relation-level
+  // review. Both surfaces that show the pair must say so: the family group used to
+  // present it as an ordinary marriage while only the relations section carried the
+  // pending caveat.
+  const label = `${browserName} ${viewport.width}x${viewport.height}`;
+  const app = page.locator('[data-genealogy-app]');
+  await app.scrollIntoViewIfNeeded();
+  await dismissPersonDrawer(page);
+
+  const search = page.getByRole('combobox', { name: 'Поиск по имени' });
+  await search.fill('Салмон');
+  await page.waitForFunction(() =>
+    document.querySelector('[data-genealogy-app]')?.getAttribute('data-genealogy-search-person') === 'salmon');
+  await waitForViewportStable(page);
+  await page.locator('.react-flow__node[data-id="salmon"]').click();
+  const details = page.getByRole('complementary', { name: 'Детали: Салмон' });
+  await details.waitFor({ state: 'visible' });
+
+  // Surface 1 — the family group.
+  const family = await details.locator('.genealogy-family-person').evaluateAll(buttons =>
+    buttons.map(button => ({ text: button.textContent ?? '', label: button.getAttribute('aria-label') ?? '' })));
+  const rahabSpouse = family.find(entry => entry.text.includes('Раав'));
+  assert.ok(rahabSpouse, `${label}: Salmon's family group lost Rahab as a spouse`);
+  assert.match(rahabSpouse.text, /ссылки проверяются/,
+    `${label}: Salmon's family group presents an unreviewed marriage as ordinary: "${rahabSpouse.text}"`);
+  assert.match(rahabSpouse.label, /ссылки проверяются/,
+    `${label}: the pending caveat is missing from the spouse control's accessible name`);
+
+  // Surface 2 — the relations section keeps the same caveat.
+  const relationsSection = details.locator('.genealogy-person-relations');
+  assert.match(await relationsSection.textContent(), /ссылки проверяются/,
+    `${label}: the relations section dropped the pending caveat`);
+
+  // Reviewed co-parent links to Boaz must survive the reciprocal-spouse materialization.
+  await details.getByRole('button', { name: /Открыть человека: Вооз/ }).click();
+  const boazDetails = page.getByRole('complementary', { name: 'Детали: Вооз' });
+  await boazDetails.waitFor({ state: 'visible' });
+  const boazFamily = await boazDetails.locator('.genealogy-family-person').evaluateAll(buttons =>
+    buttons.map(button => button.textContent ?? ''));
+  assert.ok(boazFamily.some(text => text.includes('Салмон')),
+    `${label}: Boaz lost his father Salmon: ${JSON.stringify(boazFamily)}`);
+  assert.ok(boazFamily.some(text => text.includes('Раав')),
+    `${label}: Boaz lost his mother Rahab: ${JSON.stringify(boazFamily)}`);
+  await dismissPersonDrawer(page);
+}
+
 async function assertImmersiveWorkspace(page, browserName, viewport, baseUrl) {
   const label = `${browserName} ${viewport.width}x${viewport.height}`;
   await page.goto(`${baseUrl}/rodosloviye/`, { waitUntil: 'networkidle' });
@@ -1700,6 +1747,8 @@ async function runViewport(browserName, browser, baseUrl, viewport, { skipFocus 
     }
     phase = 'explicit-reset';
     await assertExplicitResetContract(page, browserName, viewport);
+    phase = 'pending-spouse-disclosure';
+    await assertPendingSpouseDisclosure(page, browserName, viewport);
     phase = 'jacob-family-disclosure';
     await assertJacobFamilyDisclosureInBrowser(page, browserName, viewport, baseUrl);
     phase = 'immersive-workspace';
