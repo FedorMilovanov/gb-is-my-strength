@@ -3,16 +3,9 @@
  * BiografiiAwakeningSection.astro — populated XVIII century section for /biografii/.
  * Native SSR owns visibility; the shelf remains readable without runtime reveal.
  */
+import BiografiiEraSection from './BiografiiEraSection.astro';
 ---
-<section class="h-section bio-era" style="padding-top:0;" aria-labelledby="era-awakening">
-  <div class="bio-era__head">
-    <span class="bio-era__badge">XVIII в.</span>
-    <span class="bio-era__rule" aria-hidden="true"></span>
-  </div>
-  <h2 class="bio-era__title" id="era-awakening">Век Пробуждения</h2>
-  <p class="bio-era__desc">Эпоха, когда проповедь, миссия и богословская полемика заново обострили вопрос о живой вере.</p>
-
-  <div class="h-articles-group">
+<BiografiiEraSection badge="XVIII в." id="era-awakening" title="Век Пробуждения" desc="Эпоха, когда проповедь, миссия и богословская полемика заново обострили вопрос о живой вере.">
     <ul class="h-article-list bio-study-list">
       <li>
         <a href="../articles/dzhon-gill-chast-1-chelovek/" class="h-article-card">
@@ -98,5 +91,4 @@
         </a>
       </li>
     </ul>
-  </div>
-</section>
+</BiografiiEraSection>
