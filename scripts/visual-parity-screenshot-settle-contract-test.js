@@ -12,20 +12,20 @@ const WORKFLOW_PATH = path.join(ROOT, '.github', 'workflows', 'visual-parity.yml
 function validate(source) {
   const problems = [];
   const warm = source.indexOf('Warm up long pages twice');
-  const prime = source.indexOf('await primeHomeRevealObservers(page, route);');
-  const settle = source.indexOf('await settleHomeRevealState(page, route);');
+  const prime = source.indexOf('await primeRevealObservers(page, route);');
+  const settle = source.indexOf('const revealsBefore = await settleRevealState(page, route);');
   const heroSettle = source.indexOf('const heroBefore = await settleHeroCaptureState(page, route);');
   const freeze = source.indexOf('// Freeze only after observers');
   const freezeCall = source.indexOf('await freezeCaptureAnimations(page);');
   const heroValidate = source.indexOf('await validateHeroCaptureState(page, route, heroBefore);');
-  const validateCapture = source.indexOf('await validateHomeCaptureState(page, route);');
+  const validateCapture = source.indexOf('await validateRevealCaptureState(page, route, revealsBefore);');
   const screenshot = source.indexOf('await page.screenshot({ path: outFile');
 
   if (warm === -1) problems.push('warm-scroll marker missing');
   if (prime === -1) problems.push('per-section observer priming call missing');
-  if (settle === -1) problems.push('home reveal settle call missing');
+  if (settle === -1) problems.push('route reveal settle call missing');
   if (freeze === -1) problems.push('post-settle animation freeze marker missing');
-  if (validateCapture === -1) problems.push('post-freeze home capture validation missing');
+  if (validateCapture === -1) problems.push('post-freeze route capture validation missing');
   if (screenshot === -1) problems.push('screenshot call missing');
   if (heroSettle === -1 || freezeCall === -1 || heroValidate === -1) problems.push('hero pre/post capture guard missing');
   if (![warm, prime, settle, heroSettle, freeze, freezeCall, validateCapture, heroValidate, screenshot].some((index) => index === -1)
@@ -35,12 +35,13 @@ function validate(source) {
 
   for (const marker of [
     "document.querySelectorAll('.h-reveal')",
-    "element.scrollIntoView({ behavior: 'auto', block: 'center', inline: 'nearest' })",
-    'Delayed reveal variants reach roughly 1.2s',
-    "element.setAttribute('data-visual-parity-settled', '1')",
-    'home reveal content hidden before animation freeze',
-    '[data-visual-parity-settled="1"]',
-    'home capture state lost after animation freeze',
+    "element.scrollIntoView({ behavior: 'instant', block: 'center', inline: 'nearest' })",
+    'await page.waitForFunction(revealCaptureProbe,',
+    'reveal content hidden before animation freeze',
+    'reveal capture state lost after animation freeze',
+    'after.total !== before.total',
+    'item.transform !== original.transform',
+    'home reveal inventory incomplete before capture',
     'home body text unexpectedly short before capture',
     'home horizontal overflow before capture',
     'hero capture content hidden or unsettled before animation freeze',
@@ -58,28 +59,42 @@ function validate(source) {
     problems.push('cancelling animations destroys settled forward-filled styles');
   }
 
+  if (/data-visual-parity-settled|\.classList\.add\(['"]h-in['"]\)/.test(source)) {
+    problems.push('capture must not manufacture reveal visibility');
+  }
+  const primeSource = source.slice(source.indexOf('async function primeRevealObservers('), source.indexOf('function revealCaptureProbe('));
+  if (/if\s*\(route\s*!==\s*['"]\/['"]\)/.test(primeSource)) problems.push('priming must cover non-home routes');
+
+  const opacityComparison = 'Math.abs(item.opacity - original.opacity) > 0.005';
+  for (const [start, end] of [['async function validateRevealCaptureState(', '// Measure real authored entry effects;'], ['async function validateHeroCaptureState(', 'async function screenshot(']]) {
+    if (!source.slice(source.indexOf(start), source.indexOf(end)).includes(opacityComparison)) problems.push('missing exact opacity comparison: ' + start);
+  }
   return problems;
 }
 
 const source = fs.readFileSync(SCREENSHOT_PATH, 'utf8');
 const workflow = fs.readFileSync(WORKFLOW_PATH, 'utf8');
 
-assert.deepEqual(validate(source), [], 'current screenshot pipeline must settle only proven-visible home reveal sections');
+assert.deepEqual(validate(source), [], 'current screenshot pipeline must settle real reveal sections on every applicable route');
 assert.match(workflow, /node scripts\/visual-parity-screenshot-settle-contract-test\.js --browser/, 'Visual Parity workflow must run the settle-order contract');
 
 const mutations = [
-  source.replace('await primeHomeRevealObservers(page, route);', '// mutation: per-section priming removed'),
-  source.replace('await settleHomeRevealState(page, route);', '// mutation: settle removed'),
+  source.replace('await primeRevealObservers(page, route);', '// mutation: per-section priming removed'),
+  source.replace('const revealsBefore = await settleRevealState(page, route);', '// mutation: settle removed'),
   source.replace('// Freeze only after observers', '// mutation: marker removed'),
-  source.replace('await validateHomeCaptureState(page, route);', '// mutation: validation removed'),
-  source.replace("element.setAttribute('data-visual-parity-settled', '1')", '// mutation: marker assignment removed'),
-  source.replace('home reveal content hidden before animation freeze', 'home reveal warning only'),
+  source.replace('await validateRevealCaptureState(page, route, revealsBefore);', '// mutation: validation removed'),
+  source.replace('async function primeRevealObservers(page, route) {', "async function primeRevealObservers(page, route) { if (route !== '/') return null;"),
+  source.replace('reveal content hidden before animation freeze', 'reveal warning only'),
+  source.replace('element.scrollIntoView(', "element.classList.add('h-in'); element.scrollIntoView("),
+  source.replace('after.total !== before.total', 'false'),
+  source.replace('item.transform !== original.transform', 'false'),
   source.replace('const heroBefore = await settleHeroCaptureState(page, route);', '// mutation: hero settle removed'),
   source.replace('await validateHeroCaptureState(page, route, heroBefore);', '// mutation: hero validation removed'),
   source.replace('animation-play-state: paused !important', 'animation: none !important'),
   source.replace('if (captureFailed > 0) process.exit(2);', '// mutation: capture failure swallowed'),
   source.replace('fs.copyFileSync(candidateFiles[index], file)', 'void file'),
   source.replace('Math.abs(item.opacity - original.opacity) > 0.005', 'false'),
+  source.replace('|| Math.abs(item.opacity - original.opacity) > 0.005;\n  })) {', '|| false;\n  })) {'),
   source.replace('const ready = !pending && (decorative || (rendered && opacity >= 0.98))', 'const ready = !pending && rendered && opacity >= 0.98'),
 ];
 
@@ -92,7 +107,7 @@ console.log('Visual parity screenshot settle contract: PASS (prime/order, fail-c
 // Run the actual production capture functions against browser fixtures, not a
 // separately implemented approximation. The CI step runs after browser install.
 if (process.argv.includes('--browser')) (async () => {
-  const { settleHeroCaptureState, freezeCaptureAnimations, validateHeroCaptureState } = require('./visual-parity-screenshots.js');
+  const { primeRevealObservers, settleRevealState, validateRevealCaptureState, settleHeroCaptureState, freezeCaptureAnimations, validateHeroCaptureState } = require('./visual-parity-screenshots.js');
   const { chromium } = require('playwright');
   const browser = await chromium.launch();
   const fixture = `<!doctype html><style>
@@ -141,7 +156,35 @@ if (process.argv.includes('--browser')) (async () => {
         await assert.rejects(validateHeroCaptureState(page, '/fixture/', visibleHero), /hero capture state lost/);
         await page.setContent(fixture + '<style>.h-hero-title{animation:none;opacity:0}</style>');
         await assert.rejects(settleHeroCaptureState(page, '/fixture/', 500), /hidden or unsettled before/);
-        console.log('Browser capture contract: PASS at ' + width + 'px (natural entry states, authored translucent rule, opacity drift red, old freeze red, pre/post hidden red).');
+        // Real IntersectionObserver, not an injected class or opacity override.
+        await page.setContent(`<!doctype html><style>
+          html{scroll-behavior:smooth} .spacer{height:1600px}
+          .h-reveal{min-height:180px;opacity:0;transform:translateY(18px);transition:opacity .12s,transform .12s}
+          .h-reveal.h-in{opacity:1;transform:translateY(0)} [hidden]{display:none}
+        </style><div class="spacer"></div><section id="shelf" class="h-reveal">Shelf</section>
+        <div class="spacer"></div><section id="stats" class="h-reveal">Stats</section>
+        <section class="h-reveal" hidden>Optional hidden content</section>
+        <script>window.revealed=[];const io=new IntersectionObserver(entries=>{for(const entry of entries){if(entry.isIntersecting){window.revealed.push(entry.target.id);entry.target.classList.add('h-in');io.unobserve(entry.target)}}},{threshold:.08,rootMargin:'0px 0px -40px 0px'});document.querySelectorAll('.h-reveal').forEach(el=>io.observe(el));</script>`);
+        await assert.rejects(settleRevealState(page, '/hard-texts/', 250), /reveal content hidden before/);
+        await primeRevealObservers(page, '/hard-texts/');
+        const revealed = await settleRevealState(page, '/hard-texts/');
+        assert.equal(revealed.total, 2);
+        assert.deepEqual((await page.evaluate(() => window.revealed)).sort(), ['shelf', 'stats']);
+        await freezeCaptureAnimations(page);
+        const settled = await validateRevealCaptureState(page, '/hard-texts/', revealed);
+        assert.equal(settled.hidden.length, 0);
+        assert.equal(await page.locator('[hidden]').evaluate(el => getComputedStyle(el).display), 'none');
+        await page.locator('#stats').evaluate(el => el.classList.remove('h-in'));
+        await assert.rejects(validateRevealCaptureState(page, '/hard-texts/', revealed), /reveal capture state lost/);
+        // Keep Home's stricter inventory and body contract as a real witness.
+        await page.setContent('<section class="h-reveal" style="opacity:1">one</section>');
+        await assert.rejects(settleRevealState(page, '/', 300), /home reveal inventory incomplete/);
+        await page.setContent('<style>body{margin:0}.h-reveal{height:100px;opacity:1}</style>' + Array.from({ length: 6 }, (_, index) => '<section class="h-reveal" id="h' + index + '">' + 'word '.repeat(180) + '</section>').join(''));
+        const homeBefore = await settleRevealState(page, '/');
+        assert.equal(homeBefore.total, 6);
+        await freezeCaptureAnimations(page);
+        assert.equal((await validateRevealCaptureState(page, '/', homeBefore)).total, 6);
+        console.log('Browser capture contract: PASS at ' + width + 'px (entry animations, authored translucent rule, opacity drift, hidden-title controls, non-home real observer, hidden-section controls, Home inventory).');
       } finally { await page.close(); }
     }
   } finally { await browser.close(); }

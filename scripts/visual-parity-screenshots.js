@@ -151,111 +151,86 @@ function routeSlug(route) {
   return route.replace(/^\//, '').replace(/\/$/, '').replace(/[^a-z0-9\-_]+/gi, '_') || 'root';
 }
 
-async function primeHomeRevealObservers(page, route) {
-  if (route !== '/') return null;
-  return page.evaluate(async () => {
+// Prime the actual product observer on every route that has reveal sections.
+async function primeRevealObservers(page, route) {
+  return page.evaluate(async (strictHome) => {
     const reveals = Array.from(document.querySelectorAll('.h-reveal'));
-    const pause = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
     for (const element of reveals) {
-      element.scrollIntoView({ behavior: 'auto', block: 'center', inline: 'nearest' });
-      await new Promise((resolve) => requestAnimationFrame(() => requestAnimationFrame(resolve)));
-      await pause(120);
+      const rect = element.getBoundingClientRect();
+      if (!strictHome && (rect.width <= 0 || rect.height <= 0)) continue;
+      // 'auto' can inherit CSS smooth scrolling and skip observer delivery.
+      element.scrollIntoView({ behavior: 'instant', block: 'center', inline: 'nearest' });
+      await new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve)));
     }
-    window.scrollTo(0, 0);
-    await new Promise((resolve) => requestAnimationFrame(() => requestAnimationFrame(resolve)));
-    // Delayed reveal variants reach roughly 1.2s; retain margin for CI runners.
-    await pause(1500);
-    return { total: reveals.length };
-  });
+    window.scrollTo({ top: 0, left: 0, behavior: 'instant' });
+    await new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve)));
+  }, route === '/');
 }
 
-async function settleHomeRevealState(page, route) {
-  if (route !== '/') return null;
-
-  const state = await page.evaluate(() => {
-    const reveals = Array.from(document.querySelectorAll('.h-reveal'));
-    const snapshots = reveals.map((element) => {
-      const style = getComputedStyle(element);
-      const rect = element.getBoundingClientRect();
-      return {
-        element,
-        id: element.id || element.getAttribute('aria-labelledby') || element.className,
-        opacity: Number.parseFloat(style.opacity || '1'),
-        visibility: style.visibility,
-        display: style.display,
-        contentVisibility: style.contentVisibility,
-        width: rect.width,
-        height: rect.height,
-      };
-    });
-    const hidden = snapshots.filter((item) => (
-      item.opacity < 0.98
-      || item.visibility === 'hidden'
-      || item.display === 'none'
-      || item.contentVisibility === 'hidden'
-      || item.width <= 0
-      || item.height <= 0
-    ));
-    if (!hidden.length) {
-      snapshots.forEach((item) => item.element.setAttribute('data-visual-parity-settled', '1'));
-    }
-    return {
-      total: snapshots.length,
-      settled: hidden.length ? 0 : snapshots.length,
-      hidden: hidden.map(({ id, opacity, visibility, display, contentVisibility, width, height }) => ({
-        id: String(id).slice(0, 120),
-        opacity,
-        visibility,
-        display,
-        contentVisibility,
-        width,
-        height,
-      })),
-      bodyTextLength: document.body.innerText.length,
-      scrollWidth: document.documentElement.scrollWidth,
-      viewportWidth: window.innerWidth,
-    };
+function revealCaptureProbe({ strictHome, report }) {
+  const snapshots = Array.from(document.querySelectorAll('.h-reveal')).flatMap((element, index) => {
+    const style = getComputedStyle(element);
+    const rect = element.getBoundingClientRect();
+    // Outside Home, responsive/closed descendants with no layout are optional.
+    if (!strictHome && (rect.width <= 0 || rect.height <= 0)) return [];
+    return [{
+      index,
+      id: String(element.id || element.getAttribute('aria-labelledby') || element.className).slice(0, 120),
+      opacity: Number.parseFloat(style.opacity || '1'),
+      transform: style.transform,
+      pending: element.getAnimations().some(animation => ['opacity', 'transform'].includes(animation.transitionProperty) && animation.playState !== 'finished'),
+      visibility: style.visibility,
+      display: style.display,
+      contentVisibility: style.contentVisibility,
+      width: rect.width,
+      height: rect.height,
+    }];
   });
+  const hidden = snapshots.filter(item => (
+    item.pending || item.opacity < 0.98 || item.visibility !== 'visible' || item.display === 'none'
+    || item.contentVisibility === 'hidden' || item.width <= 0 || item.height <= 0
+  ));
+  if (!report) return hidden.length === 0;
+  return {
+    total: snapshots.length,
+    snapshots,
+    hidden,
+    bodyTextLength: document.body.innerText.length,
+    scrollWidth: document.documentElement.scrollWidth,
+    viewportWidth: window.innerWidth,
+  };
+}
 
-  if (state.total < 6) {
-    throw new Error(`home reveal inventory incomplete before capture: ${state.total} (expected at least 6)`);
+async function settleRevealState(page, route, timeout = 5000) {
+  const strictHome = route === '/';
+  // Wait for actual observer/transition convergence, not an arbitrary sleep.
+  await page.waitForFunction(revealCaptureProbe, { strictHome, report: false }, { timeout }).catch(() => {});
+  const state = await page.evaluate(revealCaptureProbe, { strictHome, report: true });
+  if (strictHome && state.total < 6) {
+    throw new Error('home reveal inventory incomplete before capture: ' + state.total + ' (expected at least 6)');
   }
   if (state.hidden.length) {
-    throw new Error(`home reveal content hidden before animation freeze: ${JSON.stringify(state.hidden)}`);
+    throw new Error('reveal content hidden before animation freeze: ' + route + ' ' + JSON.stringify(state.hidden));
   }
-  if (state.bodyTextLength < 4000) {
-    throw new Error(`home body text unexpectedly short before capture: ${state.bodyTextLength}`);
+  if (strictHome && state.bodyTextLength < 4000) {
+    throw new Error('home body text unexpectedly short before capture: ' + state.bodyTextLength);
   }
-  if (state.scrollWidth > state.viewportWidth) {
-    throw new Error(`home horizontal overflow before capture: ${state.scrollWidth} > ${state.viewportWidth}`);
+  if (strictHome && state.scrollWidth > state.viewportWidth) {
+    throw new Error('home horizontal overflow before capture: ' + state.scrollWidth + ' > ' + state.viewportWidth);
   }
   return state;
 }
 
-async function validateHomeCaptureState(page, route) {
-  if (route !== '/') return null;
-  const state = await page.evaluate(() => {
-    const reveals = Array.from(document.querySelectorAll('[data-visual-parity-settled="1"]'));
-    const hidden = reveals.filter((element) => {
-      const style = getComputedStyle(element);
-      const rect = element.getBoundingClientRect();
-      return Number.parseFloat(style.opacity || '1') < 0.98
-        || style.visibility === 'hidden'
-        || style.display === 'none'
-        || style.contentVisibility === 'hidden'
-        || rect.width <= 0
-        || rect.height <= 0;
-    });
-    return {
-      total: reveals.length,
-      visible: reveals.length - hidden.length,
-      hidden: hidden.map((element) => element.id || element.getAttribute('aria-labelledby') || element.className),
-    };
-  });
-  if (state.total < 6 || state.visible !== state.total) {
-    throw new Error(`home capture state lost after animation freeze: ${JSON.stringify(state)}`);
+async function validateRevealCaptureState(page, route, before) {
+  const after = await page.evaluate(revealCaptureProbe, { strictHome: route === '/', report: true });
+  if (after.total !== before.total || after.hidden.length || after.snapshots.some((item, index) => {
+    const original = before.snapshots[index];
+    return item.index !== original.index || item.id !== original.id
+      || item.transform !== original.transform || Math.abs(item.opacity - original.opacity) > 0.005;
+  })) {
+    throw new Error('reveal capture state lost after animation freeze: ' + route + ' ' + JSON.stringify({ before, after }));
   }
-  return state;
+  return after;
 }
 
 // Measure real authored entry effects; never manufacture visibility for a hero.
@@ -299,15 +274,9 @@ async function settleHeroCaptureState(page, route, timeout = 5000) {
 
 async function freezeCaptureAnimations(page) {
   // Pausing preserves forward-filled final keyframes; animation:none cancels them.
-  // Keep the existing, separately proven Home observer state contract intact.
+  // Observer-driven reveal classes already reached their natural visible state.
   await page.addStyleTag({ content: `
     *, *::before, *::after { animation-play-state: paused !important; transition: none !important; caret-color: transparent !important; }
-    [data-visual-parity-settled="1"] {
-      opacity: 1 !important;
-      visibility: visible !important;
-      transform: none !important;
-      content-visibility: visible !important;
-    }
   ` });
 }
 
@@ -364,17 +333,15 @@ async function screenshot(page, baseUrl, route, viewport, outFile) {
   }).catch(() => {});
 
   // A coarse scroll can skip IntersectionObserver delivery on long mobile pages.
-  // Visit every home reveal section like a real reader before proving visibility.
-  await primeHomeRevealObservers(page, route);
+  // Visit every applicable reveal section like a real reader before proving visibility.
+  await primeRevealObservers(page, route);
 
-  // Fail closed on a real hidden-home state. Only already-visible reveal sections
-  // receive a capture marker, so the screenshot harness cannot mask a runtime bug.
-  await settleHomeRevealState(page, route);
+  // Fail closed if product content has not naturally appeared.
+  const revealsBefore = await settleRevealState(page, route);
   const heroBefore = await settleHeroCaptureState(page, route);
 
   // Freeze only after observers, lazy media and reveal animations have reached
-  // their final state. The capture marker preserves that proven state while
-  // removing timing variance from the screenshot itself.
+  // their final state. Never add reveal classes or force visibility for capture.
   await freezeCaptureAnimations(page);
 
   await page.waitForLoadState('networkidle', { timeout: 10_000 }).catch(() => {});
@@ -383,7 +350,7 @@ async function screenshot(page, baseUrl, route, viewport, outFile) {
     return imgs.every((img) => img.complete && (img.naturalWidth > 0 || img.dataset.brokenOk === '1'));
   }, { timeout: 15_000 }).catch(() => {});
   await page.waitForTimeout(400);
-  await validateHomeCaptureState(page, route);
+  await validateRevealCaptureState(page, route, revealsBefore);
   await validateHeroCaptureState(page, route, heroBefore);
   // Always ensure outFile dir exists (defensive for retry)
   fs.mkdirSync(path.dirname(outFile), { recursive: true });
@@ -525,7 +492,7 @@ function writeSummary(OUT_DIR, summary) {
   } catch (_) {}
 }
 
-module.exports = { settleHeroCaptureState, freezeCaptureAnimations, validateHeroCaptureState };
+module.exports = { primeRevealObservers, settleRevealState, validateRevealCaptureState, settleHeroCaptureState, freezeCaptureAnimations, validateHeroCaptureState };
 
 // ---------- main ----------
 if (require.main === module) (async () => {
