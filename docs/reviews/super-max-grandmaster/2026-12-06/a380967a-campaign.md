@@ -1274,6 +1274,36 @@ Main ушёл `6364ba54 → a8820c6b202137975176079d3450bdd78d1fdc6c` — тол
 
 ---
 
+### F61. Возврат в контур: independent verification кандидата #2504; handoff'ы D2/D4/E1; main → `3ac3f5f3` (#2459, #2503, #2502 merged)
+
+**Чек-аут цел**, revert не было; main продвинулся `40235e5d → 3ac3f5f33da91d731fad67d30dd056d6aea3a3a5` squash-мержами: **#2459** `3ac3f5f3 fix(search): certify scripture occurrence search and reader handoff` (tree `eef9b4eb`, merged 2026-12-09; SIFT lane), **#2503** `2f67643e` (BASALISK, Greek-in-Hebrew names), **#2502** `848c9ec8` (quiz scroll). **`atlas-gate.js` на main НЕ менялся** (diff `40235e5d..3ac3f5f3` пуст); `build-scripture-occurrence-index.mjs` включительно: строки **252** (`offset − 1800`) и **270** (`> 1200 → null`) на main `3ac3f5f3` не изменены — SIFT-волна сертифицирует нынешнюю механику, D4 не закрыла.
+
+**Новые/изменённые atlas-релевантные PR/issue (09.12, UTC):**
+- **#2504 `21446d86`** (A02 GNOMON, `Research#666` §29–§30): `atlas-labels.js` получает `classifyPlaceExclusion()` (noLevant>hasParent>region), fail-closed-валидатор, `report.excluded*`; `labels-levant.json` перегенерирован (`--gate`); артефакт 49 labels / hidden 15; **мы его прочли, проверили и записали (ниже)**.
+- **#2448 `71b2d960`** (SYSTEM/MAPS MAX SOLO): «centralize coordinate family and honest scale resolution» — build-time only, «no production MapEngine mutation», mediterranean uncalibrated не рендерится числом, approximation marked. Это закрывает D2 **в печати**, не интерактиве; comment SUPER MAX адресный по scope (VISUAL LOOP #702 / #2467) — добавили в handoff только фактуру интерактива (#2454), не дублируем scope #2448.
+- **#2462 head `e75a86e8`** и **`mergeStateStatus`** (не читал REPO глубоко; не наш scope).
+- **#2460** `arena/e2e30cda` (A01 ATLAS-A01) — audit-report PR по #2454; **#2446** (`15694da6`) docs(atlas) living plan; **#2505** docs g09; **#2506** `e18dd168` genealogy P0 naphtali significance; **#2507/#2508/#2509/#2511** visual-loop/heart-book; **#2510 NEW ISSUE** (A07 SIFT post-merge) — occurrence-card gate coverage (15/1620, ariaLabel непроверяема), hero-anchor class (28/68 подсказок ведут на `#gbs2Hero`), anchor-vs-text 90,5% (183 «неподтверждённых»), `nearestExplicitAnchor` воспроизведён (1909/1922=99,3%). Issue OPEN; мы добавили туда D4-рамку (см. ниже).
+- **#2459 MERGED**, issue #2510 — открытый post-mortem 2 недели назад.
+
+**Independent verification #2504 (изолированное дерево в /tmp `/tmp/atlas-ours2504-*`, Node 22.23.4):**
+`git merge-tree --write-tree` ours×#2504 → конфликт **только** `scripts/atlas-gate.js` (наш файл; `labels-levant.json`, `atlas-labels.js`, `atlas-labels-contract-test.js` — **0 пересечений**). На объединённом дереве:
+- placement **127/0 HARD/0 SOFT**; invariant **PASS**; promote-тест **26/26 PASS**; labels-freshness-contract **PASS**; labels-freshness exit 1 ожидаемо (см. ниже);
+- sha256 **committed артефакта равен** `2dda63b6eb0c18c6b0ce0de9ff1a593696b6b9eaeb66d6a2cccbd5e8a61a2954` — ровно тому, что указано в Summary #2504: посторонняя сверка подтверждает, что их артефакт байт-в-байт воспроизводится;
+- детерминированный артефакт для «наши placements + их генератор» (в /tmp, не в репозитории): 123 карточки, excluded **45** (noLevant 21 / hasParent 6 / region 18), **placed 50** (vs 49 в #2504 — расхождение от нашей нормализации координат), hiddenAtStatic 14, unresolved 0, **G2 PASS**, **sha256 `bd8e8d6a82b311995f441abdd1a36e5a0122ecf46387268460b5f7b28b19de53`** (blob `1250a22e94b0557aa3c9853d2562898c5b7a32cf`, 16 159 B). `ded9a181…` больше не ориентир для интеграционного пути; файл в репозитории не трогал, регенерация — **только владельцем при интеграции**.
+
+**ours×#2454** → **CLEAN** (дерево `87003228…`, без конфликтов); ours×main `3ac3f5f3` → конфликт только `atlas-gate.js` (как всегда).
+
+**Handoff-комментарии (по запросу «взаимодействуй с агентами»; без кода, без merge-просьб):**
+- [#2504 ← issuecomment 7541345182] — independent verification (см. выше);
+- [#2454 ← issuecomment 7541348348] — **D2** (interactive `map-engine.js:34/65/1749`: Mediterranean family получает Levant-константу 0.92, registry `kmPerUnit=null`, `hasDistanceScale` отсутствует — вопрос runtime-владельцу: fail-closed vs пометка) и **E1** (engine `regions`/`asRegion` = 0 на оба токена; печатный слой есть, M1 невозможен интерактивно до примитива);
+- [#2510 ← issuecomment 7541351224] — **D4** (константы 1800/1200 не изменены в main; 1620/3550 = 45,6 % route-only; их воспроизведённый анализ подтверждает: узкое правило покрытия, не ошибка вычисления), с явным указанием, что решение (а/б/в) — за владельцем; [поправка ← 7541353505] (опечатка к предыдущему комментарию исправлена).
+
+**Отмена претензий о DIRECT-авторстве:** 2026-12-09 все open PR'ы авторства `FedorMilovanov` — полосы различаются по именам веток/маркам (A02/A03/A04…), не по логинам; в handoff'ах названы осмысленные лейны, не логины.
+
+**Не сделано / за владельцем:** G6 ACK; labels регенерация (для текущего пути знаем детерминированный результат `bd8e8d6a…`); gate reconciliation F38 (остаётся конфликтом #2501-subtree); #2500 review; подача KA-волны по референсам (F59); решение по D2/D4/E1 — ждут ответов по комментариям. **Вывод:** цикл «вернуться к атласу» замкнут действием, а не журналом: чужой кандидат проверен изолированно, свои дефекты отнесены адресно владельцам runtime/search/labels, atlas-gate не тронут, файлы продукта не редактировались. Процессные блокеры (G6/labels/gate) остаются владельческими и не обходятся самовольно.
+
+---
+
 ### 7а. Пробел в охвате, который я обнаружил по ходу
 
 `atlas-gate.js`, `atlas-label-audit.js`, `atlas-data-check.js` и `atlas-inventory.js` **не вызываются ни из одного workflow**. Все четыре — ручные инструменты. Практическое следствие: у Atlas нет автоматического гейта качества данных в CI; `maps:validate` (в `validate:static-publication`) вызывает только `validate-map-routes.js` + `check-map-publication-status.js`, где проверяется публикация и структура маршрута, но не коллизии подписей, не геометрия маркеров и не инвентарь. Поэтому дефект D1 мог жить незамеченным: он никогда не запускался там, где кто-то смотрит на результат.
