@@ -1004,6 +1004,16 @@ async function assertImmersiveWorkspace(page, browserName, viewport, baseUrl) {
   await page.evaluate(() => window.scrollTo(0, 0));
   const app = page.locator('[data-genealogy-app]');
   await app.waitFor({ state: 'attached' });
+  const search = page.getByRole('combobox', { name: 'Поиск по имени' });
+  await search.fill('Исаак');
+  await page.waitForFunction(() => document.querySelector('[data-genealogy-app]')?.getAttribute('data-genealogy-search-person') === 'isaac');
+  await waitForViewportStable(page);
+  const readZoom = () => page.locator('.react-flow__viewport').evaluate(node => {
+    const transform = getComputedStyle(node).transform;
+    const matrix = /^matrix\(([^,]+)/.exec(transform);
+    return matrix ? Number(matrix[1]) : 1;
+  });
+  const zoomBefore = await readZoom();
   const nodeCount = await page.locator('.react-flow__node .genealogy-node').count();
 
   await page.getByRole('link', { name: 'Исследовать атлас', exact: true }).click();
@@ -1011,6 +1021,8 @@ async function assertImmersiveWorkspace(page, browserName, viewport, baseUrl) {
     document.documentElement.classList.contains('genealogy-workspace-mode'));
   const workspace = page.locator('#genealogy-workspace');
   const workspaceBox = await workspace.boundingBox();
+  assert.equal(await workspace.evaluate(node => document.activeElement === node), true,
+    `${label}: entry did not move keyboard focus into the workspace region`);
   const back = page.getByRole('link', { name: 'Вернуться к описанию раздела' });
   const backBox = await back.boundingBox();
   assert.ok(workspaceBox && Math.abs(workspaceBox.width - viewport.width) <= 1 &&
@@ -1024,12 +1036,18 @@ async function assertImmersiveWorkspace(page, browserName, viewport, baseUrl) {
     `${label}: editorial shell remains exposed as a second workspace surface`);
   assert.equal(await page.locator('.react-flow__node .genealogy-node').count(), nodeCount,
     `${label}: entering workspace remounted or dropped the graph nodes`);
+  await waitForViewportStable(page);
+  const zoomAfter = await readZoom();
+  assert.ok(Math.abs(zoomAfter - zoomBefore) < 0.001,
+    `${label}: workspace resize changed the focused-camera zoom ${zoomBefore} → ${zoomAfter}`);
 
   await back.click();
   await page.waitForFunction(() => location.hash === '#genealogy-methodology' &&
     !document.documentElement.classList.contains('genealogy-workspace-mode'));
   assert.equal(await page.locator('.genealogy-department').evaluate(node => getComputedStyle(node).display), 'block',
     `${label}: return path did not restore the editorial shell`);
+  assert.equal(await page.locator('#genealogy-methodology').evaluate(node => document.activeElement === node), true,
+    `${label}: return did not move keyboard focus back to the editorial destination`);
 
   await page.getByRole('link', { name: 'К сравнению', exact: true }).click();
   await page.waitForFunction(() => location.hash === '#genealogy-comparison' &&
