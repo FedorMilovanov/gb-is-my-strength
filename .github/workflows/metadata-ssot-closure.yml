@@ -76,6 +76,7 @@ jobs:
         run: |
           node scripts/rss-feed-normalizer-test.js
           node scripts/metadata-ssot-closure-contract.js
+          node scripts/faq-jsonld-text-contract-test.js
           node scripts/rss-feed-normalizer.js --check
 
       - name: Build production-like metadata surface

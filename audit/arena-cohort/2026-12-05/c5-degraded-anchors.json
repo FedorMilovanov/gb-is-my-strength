@@ -1,0 +1,328 @@
+{
+ "generated_by": "audit/arena-cohort/2026-12-05/patches/c5-section-only-anchors.patch",
+ "before": {
+  "references": 1389,
+  "occurrences": 3550,
+  "anchored_occurrences": 1930
+ },
+ "after": {
+  "references": 1389,
+  "occurrences": 3550,
+  "anchored_occurrences": 1844
+ },
+ "degraded_destinations": 67,
+ "degraded_occurrences": 94,
+ "routes_affected": 40,
+ "top_routes": [
+  {
+   "route": "/articles/podrostok-za-kadrom-roditelyam-posle-razoblacheniya/",
+   "occurrences": 13
+  },
+  {
+   "route": "/articles/20-antisovetov-pastoru/",
+   "occurrences": 11
+  },
+  {
+   "route": "/articles/kod-da-vinchi/",
+   "occurrences": 9
+  },
+  {
+   "route": "/articles/krajne-li-isporcheno-serdce/",
+   "occurrences": 7
+  },
+  {
+   "route": "/articles/lot-i-sodom/",
+   "occurrences": 4
+  },
+  {
+   "route": "/articles/hermenevticheskaya-otsenka-hristotsentrichnoy-germenevtiki/",
+   "occurrences": 4
+  },
+  {
+   "route": "/articles/dzhon-gill-chast-3-nasledie/",
+   "occurrences": 3
+  },
+  {
+   "route": "/hard-texts/angely-pod-mrakom-iuda-6-7-2-petra-2/",
+   "occurrences": 2
+  },
+  {
+   "route": "/hard-texts/blagovestie-mertvym-1-petra-4-5-6/",
+   "occurrences": 2
+  },
+  {
+   "route": "/hard-texts/duhi-v-temnice-noi-kreshchenie-pobeda/",
+   "occurrences": 2
+  }
+ ],
+ "destinations": [
+  {
+   "destination": "/articles/podrostok-za-kadrom-roditelyam-posle-razoblacheniya/#ne-tolko-ubrat",
+   "occurrences": 4
+  },
+  {
+   "destination": "/articles/20-antisovetov-pastoru/#articles-20-antisovetov-pastoru-faq-a1",
+   "occurrences": 4
+  },
+  {
+   "destination": "/articles/podrostok-za-kadrom-roditelyam-posle-razoblacheniya/#ispravit-vred",
+   "occurrences": 3
+  },
+  {
+   "destination": "/articles/dzhon-gill-chast-3-nasledie/#sec-church-gov-polity",
+   "occurrences": 3
+  },
+  {
+   "destination": "/hard-texts/angely-pod-mrakom-iuda-6-7-2-petra-2/#main-content",
+   "occurrences": 2
+  },
+  {
+   "destination": "/hard-texts/blagovestie-mertvym-1-petra-4-5-6/#main-content",
+   "occurrences": 2
+  },
+  {
+   "destination": "/hard-texts/duhi-v-temnice-noi-kreshchenie-pobeda/#main-content",
+   "occurrences": 2
+  },
+  {
+   "destination": "/hard-texts/enoh-prorochestvoval-iuda-14-15-4q204/#main-content",
+   "occurrences": 2
+  },
+  {
+   "destination": "/hard-texts/kniga-enoha-kotoroy-ne-bylo-kak-raznye-proizvedeniya-stali-korpusom/#main-content",
+   "occurrences": 2
+  },
+  {
+   "destination": "/hard-texts/mozhno-li-doveryat-1-enohu-kanonicheskiy-audit/#main-content",
+   "occurrences": 2
+  },
+  {
+   "destination": "/articles/lot-i-sodom/#content",
+   "occurrences": 2
+  },
+  {
+   "destination": "/articles/podrostok-za-kadrom-roditelyam-posle-razoblacheniya/#do-krizisa",
+   "occurrences": 2
+  },
+  {
+   "destination": "/articles/krajne-li-isporcheno-serdce/#articles-krajne-li-isporcheno-serdce-faq-a1",
+   "occurrences": 2
+  },
+  {
+   "destination": "/nagornaya/#nagFontInc",
+   "occurrences": 2
+  },
+  {
+   "destination": "/nagornaya/chast-1/#main-content",
+   "occurrences": 2
+  },
+  {
+   "destination": "/nagornaya/chast-2/#main-content",
+   "occurrences": 2
+  },
+  {
+   "destination": "/nagornaya/seriya/#aboutSeriesProseLabel",
+   "occurrences": 2
+  },
+  {
+   "destination": "/articles/20-antisovetov-pastoru/#articles-20-antisovetov-pastoru-faq-a4",
+   "occurrences": 2
+  },
+  {
+   "destination": "/articles/20-antisovetov-pastoru/#articles-20-antisovetov-pastoru-faq-a6",
+   "occurrences": 2
+  },
+  {
+   "destination": "/articles/kod-da-vinchi/#articles-kod-da-vinchi-faq-a3",
+   "occurrences": 2
+  },
+  {
+   "destination": "/articles/podrostok-za-kadrom-roditelyam-posle-razoblacheniya/#peresmatrivat-prichinu",
+   "occurrences": 2
+  },
+  {
+   "destination": "/articles/lot-i-sodom/#lot-journey-caption",
+   "occurrences": 1
+  },
+  {
+   "destination": "/articles/lot-i-sodom/#lot-family-caption",
+   "occurrences": 1
+  },
+  {
+   "destination": "/articles/myslennaya-zhizn-serdca/#main-content",
+   "occurrences": 1
+  },
+  {
+   "destination": "/articles/tma-na-serdce/#main-content",
+   "occurrences": 1
+  },
+  {
+   "destination": "/articles/starye-dorozhki-serdca/#main-content",
+   "occurrences": 1
+  },
+  {
+   "destination": "/articles/krajne-li-isporcheno-serdce/#articles-krajne-li-isporcheno-serdce-faq-a2",
+   "occurrences": 1
+  },
+  {
+   "destination": "/articles/krajne-li-isporcheno-serdce/#articles-krajne-li-isporcheno-serdce-faq-q1",
+   "occurrences": 1
+  },
+  {
+   "destination": "/articles/krajne-li-isporcheno-serdce/#articles-krajne-li-isporcheno-serdce-faq-q2",
+   "occurrences": 1
+  },
+  {
+   "destination": "/articles/krajne-li-isporcheno-serdce/#main-content",
+   "occurrences": 1
+  },
+  {
+   "destination": "/articles/skrytye-idoly-serdca/#main-content",
+   "occurrences": 1
+  },
+  {
+   "destination": "/articles/novoe-serdce/#main-content",
+   "occurrences": 1
+  },
+  {
+   "destination": "/articles/hermenevticheskaya-otsenka-hristotsentrichnoy-germenevtiki/#articles-hermenevticheskaya-otsenka-hristotsentrichnoy-germenevtiki-faq-a2",
+   "occurrences": 1
+  },
+  {
+   "destination": "/articles/20-antisovetov-pastoru/#articles-20-antisovetov-pastoru-faq-a5",
+   "occurrences": 1
+  },
+  {
+   "destination": "/articles/serdce-hrista-k-nemoshchnym/#main-content",
+   "occurrences": 1
+  },
+  {
+   "destination": "/articles/serdce-i-yazyk/#main-content",
+   "occurrences": 1
+  },
+  {
+   "destination": "/articles/chto-bibliya-nazyvaet-serdcem/#main-content",
+   "occurrences": 1
+  },
+  {
+   "destination": "/nagornaya/chast-3/#main-content",
+   "occurrences": 1
+  },
+  {
+   "destination": "/articles/religioznoe-serdce/#main-content",
+   "occurrences": 1
+  },
+  {
+   "destination": "/articles/kod-da-vinchi/#articles-kod-da-vinchi-faq-a5",
+   "occurrences": 1
+  },
+  {
+   "destination": "/articles/kod-da-vinchi/#articles-kod-da-vinchi-faq-a7",
+   "occurrences": 1
+  },
+  {
+   "destination": "/articles/serdce-i-sokrovishche/#main-content",
+   "occurrences": 1
+  },
+  {
+   "destination": "/articles/kod-da-vinchi/#articles-kod-da-vinchi-faq-a8",
+   "occurrences": 1
+  },
+  {
+   "destination": "/articles/hermenevticheskaya-otsenka-hristotsentrichnoy-germenevtiki/#articles-hermenevticheskaya-otsenka-hristotsentrichnoy-germenevtiki-faq-a1",
+   "occurrences": 1
+  },
+  {
+   "destination": "/articles/kod-da-vinchi/#articles-kod-da-vinchi-faq-a2",
+   "occurrences": 1
+  },
+  {
+   "destination": "/articles/kod-da-vinchi/#articles-kod-da-vinchi-faq-a1",
+   "occurrences": 1
+  },
+  {
+   "destination": "/articles/20-antisovetov-pastoru/#articles-20-antisovetov-pastoru-faq-a3",
+   "occurrences": 1
+  },
+  {
+   "destination": "/articles/kod-da-vinchi/#articles-kod-da-vinchi-faq-a6",
+   "occurrences": 1
+  },
+  {
+   "destination": "/articles/sovest-vnutrenniy-sud/#main-content",
+   "occurrences": 1
+  },
+  {
+   "destination": "/articles/podrostok-za-kadrom-roditelyam-posle-razoblacheniya/#ne-pokupat-prinyatie",
+   "occurrences": 1
+  },
+  {
+   "destination": "/articles/serdce-i-telo/#main-content",
+   "occurrences": 1
+  },
+  {
+   "destination": "/articles/svoboda-vo-hriste/#main-content",
+   "occurrences": 1
+  },
+  {
+   "destination": "/articles/rimlyanam-7-veruyushchiy-ili-neveruyushchiy/#main-content",
+   "occurrences": 1
+  },
+  {
+   "destination": "/articles/serdce-i-duh/#main-content",
+   "occurrences": 1
+  },
+  {
+   "destination": "/articles/kak-menyaetsya-serdce/#main-content",
+   "occurrences": 1
+  },
+  {
+   "destination": "/articles/krajne-li-isporcheno-serdce/#articles-krajne-li-isporcheno-serdce-faq-a3",
+   "occurrences": 1
+  },
+  {
+   "destination": "/articles/kod-da-vinchi/#articles-kod-da-vinchi-faq-a4",
+   "occurrences": 1
+  },
+  {
+   "destination": "/articles/20-antisovetov-pastoru/#articles-20-antisovetov-pastoru-faq-a2",
+   "occurrences": 1
+  },
+  {
+   "destination": "/articles/podrostok-za-kadrom-roditelyam-posle-razoblacheniya/#net-moralnoy-komnaty-ozhidaniya",
+   "occurrences": 1
+  },
+  {
+   "destination": "/journal/dossiers/g3/history/#g3-year-2019",
+   "occurrences": 1
+  },
+  {
+   "destination": "/articles/hermenevticheskaya-otsenka-hristotsentrichnoy-germenevtiki/#articles-hermenevticheskaya-otsenka-hristotsentrichnoy-germenevtiki-faq-a3",
+   "occurrences": 1
+  },
+  {
+   "destination": "/articles/hermenevticheskaya-otsenka-hristotsentrichnoy-germenevtiki/#content",
+   "occurrences": 1
+  },
+  {
+   "destination": "/articles/serdce-ne-v-odinochku/#main-content",
+   "occurrences": 1
+  },
+  {
+   "destination": "/articles/serdce-pod-skorbyu/#main-content",
+   "occurrences": 1
+  },
+  {
+   "destination": "/articles/serdce-i-iskushenie/#main-content",
+   "occurrences": 1
+  },
+  {
+   "destination": "/articles/strah-bozhij-rabskij-ili-synovnij/#main-content",
+   "occurrences": 1
+  },
+  {
+   "destination": "/articles/osvobozhdennoe-serdce/#main-content",
+   "occurrences": 1
+  }
+ ]
+}

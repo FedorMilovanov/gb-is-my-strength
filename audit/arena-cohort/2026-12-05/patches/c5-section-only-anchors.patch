@@ -1,0 +1,26 @@
+diff --git a/scripts/build-scripture-occurrence-index.mjs b/scripts/build-scripture-occurrence-index.mjs
+index 0435c92f2..044daa8a9 100644
+--- a/scripts/build-scripture-occurrence-index.mjs
++++ b/scripts/build-scripture-occurrence-index.mjs
+@@ -25,2 +25,9 @@ const MANIFEST_FILE = path.join(ROOT, 'data/search-manifest.json');
+ const SOURCE_EXTENSIONS = new Set(['.astro', '.mdx', '.html']);
++// Hosts that cannot serve as a scripture destination (mirrors the dist host oracle in
++// scripts/scripture-occurrence-index-contract.mjs: document root, control, inline fragment).
++const ANCHOR_REJECT_TAGS = new Set([
++  'main', 'body', 'html',
++  'button', 'input', 'select', 'textarea',
++  'span', 'p', 'li', 'figcaption', 'caption', 'strong', 'em', 'a', 'small', 'time', 'code', 'abbr', 'cite', 'q', 'b', 'i',
++]);
+ const SAFE_ANCHOR = /^[A-Za-zА-Яа-яЁё0-9][A-Za-zА-Яа-яЁё0-9_:.-]{0,127}$/u;
+@@ -262,2 +269,11 @@ export function nearestExplicitAnchor(source, offset, extension) {
+     if (/^<[A-Z]/.test(match[0])) continue;
++    // A07-C5: the search modal sells an anchored occurrence as "Переход к разделу".
++    // A host is not a section: `<main id>` drops the reader at the page root, `<button id>`
++    // on a control, `<span id>`/`<figcaption id>` on an inline fragment, and
++    // `<div class="faq-accordion__body">` on a collapsed answer with zero height.
++    // Such ids must degrade to an unanchored "Упоминание в материале" instead.
++    const hostTag = /^<([A-Za-z][A-Za-z0-9-]*)/u.exec(match[0]);
++    const hostName = hostTag ? hostTag[1].toLowerCase() : '';
++    if (ANCHOR_REJECT_TAGS.has(hostName)) continue;
++    if (/faq-accordion__body/u.test(match[0])) continue;
+     const attribute = literalIdAttribute(match[0]);

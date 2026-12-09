@@ -8,13 +8,13 @@ const path = require('node:path');
 const crypto = require('node:crypto');
 const { spawnSync } = require('node:child_process');
 const { chromium } = require('playwright');
+const { loadVerifiedIdentity, readLiveIdentity, verifySourceSha } = require('./live-mobile-print-pdf-release.cjs');
 
 const ROOT = path.resolve(__dirname, '..');
 const OUTPUT = path.join(ROOT, 'reports', 'live-mobile-print-pdf');
 const CORPUS = require('./fixtures/mobile-print-lock-wave49-routes.json');
 const HOST = 'https://gospod-bog.ru';
-const SHA = String(process.env.GB_EXPECTED_RELEASE_SHA || '').trim();
-const SOURCE_SHA = String(process.env.GB_SOURCE_SHA || process.env.GITHUB_SHA || '').trim();
+const SOURCE_SHA = String(process.env.GB_SOURCE_SHA || '').trim();
 const A4 = { format: 'A4', printBackground: true };
 const representative = new Set([
   '/articles/dzhon-gill-istoricheskiy-kontekst/',
@@ -29,8 +29,7 @@ const PROFILES = [
 ];
 
 function checkInputs() {
-  assert.match(SHA, /^[a-f0-9]{40}$/, 'Exact published SHA is required');
-  assert.equal(SOURCE_SHA, SHA, 'Workflow source SHA and intended live SHA must agree');
+  verifySourceSha(SOURCE_SHA);
   assert.equal(CORPUS.expectedRoutes, 73);
   assert.equal(CORPUS.entries.length, 73, 'Do not shrink AuditRepo route matrix');
   assert.equal(new Set(CORPUS.entries.map(x => x.path)).size, 73);
@@ -39,17 +38,6 @@ function checkInputs() {
   assert.equal(CORPUS.entries.filter(x => representative.has(x.path)).length, 3);
 }
 
-async function readLiveManifest() {
-  const response = await fetch(HOST + '/deployments/current.json?t=' + Date.now(), {
-    headers: { 'Cache-Control': 'no-cache' }, signal: AbortSignal.timeout(20000),
-  });
-  assert.equal(response.status, 200, 'Live manifest HTTP status');
-  const m = await response.json();
-  assert.equal(m.repository, 'FedorMilovanov/gb-is-my-strength');
-  assert.equal(m.releaseSha, SHA, 'Exact live release SHA');
-  assert.equal(m.controlPlaneSha, SHA, 'Exact live control plane SHA');
-  return { releaseSha: m.releaseSha, runId: m.workflow?.runId, candidateId: m.artifact?.candidateId };
-}
 
 function countPages(pdf) {
   return (pdf.toString('latin1').match(/\/Type\s*\/Page\b/g) || []).length;
@@ -154,10 +142,11 @@ async function verifyRoute(browser, record, profile) {
 async function main() {
   fs.mkdirSync(OUTPUT, { recursive: true });
   checkInputs();
-  const started = await readLiveManifest();
+  const identity = await loadVerifiedIdentity();
+  const started = await readLiveIdentity(identity);
   const report = {
-    schemaVersion: 1, expectedSha: SHA, sourceSha: SOURCE_SHA,
-    timestamp: new Date().toISOString(), startManifest: started,
+    schemaVersion: 2, result: 'FAIL', expectedSha: identity.releaseSha, sourceSha: SOURCE_SHA,
+    deployment: identity, timestamp: new Date().toISOString(), startManifest: started,
     routeCorpus: CORPUS.provenance,
     method: 'unmodified-live-production-A4-Chromium-mobile-print-media',
     limitation: 'Headless page.pdf exercises the native print lifecycle with open overlay, not a visible OS print dialog click.',
@@ -184,19 +173,32 @@ async function main() {
     }
   } finally {
     await browser.close();
-    try { report.endManifest = await readLiveManifest(); }
-    catch (error) { report.endManifestError = String(error.message).slice(0,700); }
+    try {
+      assert.deepEqual(await loadVerifiedIdentity(), identity, 'Deployment evidence changed during PDF audit');
+      report.endManifest = await readLiveIdentity(identity);
+      assert.deepEqual(report.endManifest, started, 'Published candidate changed during PDF audit');
+      report.stableCandidate = true;
+    } catch (error) {
+      report.stableCandidate = false;
+      report.endManifestError = String(error.message).slice(0,700);
+    }
     report.totals = {
       expected: 82, checked: report.results.length,
       passed: report.results.filter(x => x.pass).length,
       failed: report.results.filter(x => !x.pass).length,
     };
+    if (report.stableCandidate && report.totals.checked === 82 && report.totals.failed === 0) report.result = 'PASS';
     fs.writeFileSync(path.join(OUTPUT, 'witness.json'), JSON.stringify(report, null, 2) + '\n');
     fs.writeFileSync(path.join(OUTPUT, 'witness.md'), [
       '# Live mobile PDF witness', '',
-      '- Release SHA: ' + SHA,
-      '- Start manifest: ' + started.releaseSha,
-      '- End manifest: ' + (report.endManifest?.releaseSha || report.endManifestError),
+      '- Release SHA: ' + identity.releaseSha,
+      '- Control SHA: ' + identity.controlPlaneSha,
+      '- Producer: ' + identity.runId + '-' + identity.producerAttempt,
+      '- Deployment: ' + identity.runId + '-' + identity.runAttempt,
+      '- Candidate: ' + identity.candidateId + ' / ' + identity.candidateDigest,
+      '- Stable candidate: ' + report.stableCandidate,
+      '- Result: ' + report.result,
+      '- End manifest: ' + (report.endManifest?.pointer.releaseSha || report.endManifestError),
       '- Original AuditRepo corpus: 73 routes, 68 Gill/common and 5 standalone owners',
       '- Extra Light/Dark × reduced/normal representative tests: 9',
       '- PASS: ' + report.totals.passed + '/' + report.totals.checked,
@@ -208,7 +210,8 @@ async function main() {
   }
   assert.equal(report.totals.checked, 82, 'Full 73+9 matrix required');
   assert.equal(report.totals.failed, 0, 'Every live native PDF case required');
-  assert.equal(report.endManifest?.releaseSha, SHA, 'Published SHA must not change during audit');
-  console.log('LIVE MOBILE PDF WITNESS 82/82 PASS, release=' + SHA);
+  assert.equal(report.stableCandidate, true, 'Published candidate and deployment evidence must not change during audit: ' + (report.endManifestError || ''));
+  assert.equal(report.result, 'PASS');
+  console.log('LIVE MOBILE PDF WITNESS 82/82 PASS, release=' + identity.releaseSha + ', candidate=' + identity.candidateId);
 }
 main().catch(e => { console.error(e.stack || e); process.exitCode = 1; });

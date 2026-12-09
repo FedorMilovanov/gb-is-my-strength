@@ -4,7 +4,7 @@ import crypto from 'node:crypto';
 import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { verifyReleaseCandidate } from './release-candidate-lib.mjs';
+import { verifyReleaseCandidate, verifyLegacyTtsLiveBytes } from './release-candidate-lib.mjs';
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const DIST = path.join(ROOT, 'dist');
@@ -16,6 +16,10 @@ const CONTROL_PLANE_SHA = String(process.env.CONTROL_PLANE_SHA || '').trim().toL
 const EXPECTED_REPOSITORY = String(process.env.GITHUB_REPOSITORY || 'FedorMilovanov/gb-is-my-strength').trim();
 const WORKFLOW_RUN_ID = Number(process.env.GITHUB_RUN_ID || 0);
 const WORKFLOW_RUN_ATTEMPT = Number(process.env.GITHUB_RUN_ATTEMPT || 0);
+const PRODUCER_RUN_ATTEMPT = Number(process.env.PRODUCER_RUN_ATTEMPT || 0);
+const transportArtifactId = Number(process.env.RELEASE_ARTIFACT_ID || 0);
+const rawTransportDigest = String(process.env.RELEASE_ARTIFACT_DIGEST || '').trim();
+const transportArtifactDigest = rawTransportDigest.startsWith('sha256:') ? rawTransportDigest : `sha256:${rawTransportDigest}`;
 const EXPECTED_CANDIDATE_DIGEST = String(process.env.EXPECTED_CANDIDATE_DIGEST || '').trim();
 const MAX_ATTEMPTS = Number.parseInt(process.env.TTS_LIVE_MAX_ATTEMPTS || '36', 10);
 const RETRY_DELAY_MS = Number.parseInt(process.env.TTS_LIVE_RETRY_DELAY_MS || '10000', 10);
@@ -41,6 +45,8 @@ const report = {
   expectedRepository: EXPECTED_REPOSITORY,
   workflowRunId: WORKFLOW_RUN_ID,
   workflowRunAttempt: WORKFLOW_RUN_ATTEMPT,
+  producer: { runId: WORKFLOW_RUN_ID, runAttempt: PRODUCER_RUN_ATTEMPT },
+  transportArtifact: { id: transportArtifactId, digest: transportArtifactDigest },
   candidateDigest: EXPECTED_CANDIDATE_DIGEST,
   expected: null,
   phase: 'preflight',
@@ -60,6 +66,9 @@ try {
   assert.ok(Number.isSafeInteger(WORKFLOW_RUN_ID) && WORKFLOW_RUN_ID > 0, 'GITHUB_RUN_ID must be positive');
   assert.ok(Number.isSafeInteger(WORKFLOW_RUN_ATTEMPT) && WORKFLOW_RUN_ATTEMPT > 0, 'GITHUB_RUN_ATTEMPT must be positive');
   assert.match(EXPECTED_CANDIDATE_DIGEST, /^sha256:[a-f0-9]{64}$/, 'EXPECTED_CANDIDATE_DIGEST must be exact');
+  assert.ok(Number.isSafeInteger(PRODUCER_RUN_ATTEMPT) && PRODUCER_RUN_ATTEMPT > 0 && PRODUCER_RUN_ATTEMPT <= WORKFLOW_RUN_ATTEMPT, 'PRODUCER_RUN_ATTEMPT must identify a completed producer attempt');
+  assert.ok(Number.isSafeInteger(transportArtifactId) && transportArtifactId > 0, 'RELEASE_ARTIFACT_ID must be positive');
+  assert.match(transportArtifactDigest, /^sha256:[a-f0-9]{64}$/, 'RELEASE_ARTIFACT_DIGEST must be exact');
 
   local = verifyReleaseCandidate({
     dist: DIST,
@@ -67,7 +76,7 @@ try {
     expectedReleaseSha: RELEASE_SHA,
     expectedControlPlaneSha: CONTROL_PLANE_SHA,
     expectedRunId: WORKFLOW_RUN_ID,
-    expectedRunAttempt: WORKFLOW_RUN_ATTEMPT,
+    expectedRunAttempt: PRODUCER_RUN_ATTEMPT,
   });
   assert.equal(local.manifest.artifact.digest, EXPECTED_CANDIDATE_DIGEST, 'local TTS candidate digest mismatch');
   ttsManifest = local.manifest.extensions?.tts;
@@ -75,7 +84,8 @@ try {
   assert.deepEqual(ttsManifest.lazyNoPrecache, [PUBLIC_ASSETS.noticeCss, PUBLIC_ASSETS.engine, PUBLIC_ASSETS.worker]);
 
   deployed = Object.fromEntries(Object.entries(PUBLIC_ASSETS).map(([name, relative]) => [name, readDist(relative)]));
-  runIdentity = `${WORKFLOW_RUN_ID}-${WORKFLOW_RUN_ATTEMPT}`;
+  runIdentity = `${WORKFLOW_RUN_ID}-${PRODUCER_RUN_ATTEMPT}`;
+  report.candidateId = local.manifest.artifact.candidateId;
   expected = Object.freeze({
     currentPointerPath: '/deployments/current.json',
     provenancePath: `/deployments/${RELEASE_SHA}/${runIdentity}.json`,
@@ -180,7 +190,8 @@ function assertPointer(pointer) {
   assert.equal(pointer.workflow?.stage, 'readiness', 'deployment current pointer stage mismatch');
   assert.equal(pointer.workflow?.controlPlaneSha, CONTROL_PLANE_SHA, 'deployment current pointer workflow control-plane SHA mismatch');
   assert.equal(pointer.workflow?.runId, WORKFLOW_RUN_ID, 'deployment current pointer run ID mismatch');
-  assert.equal(pointer.workflow?.runAttempt, WORKFLOW_RUN_ATTEMPT, 'deployment current pointer run attempt mismatch');
+  assert.equal(pointer.workflow?.runAttempt, PRODUCER_RUN_ATTEMPT, 'deployment current pointer producer attempt mismatch');
+  assert.equal(pointer.artifact?.candidateId, local.manifest.artifact.candidateId, 'deployment current pointer candidate ID mismatch');
   assert.equal(pointer.artifact?.digest, EXPECTED_CANDIDATE_DIGEST, 'deployment current pointer candidate digest mismatch');
 }
 function assertProvenance(manifest) {
@@ -191,7 +202,9 @@ function assertProvenance(manifest) {
   assert.equal(manifest.immutablePath, expected.provenancePath, 'deployment provenance path mismatch');
   assert.equal(manifest.workflow?.controlPlaneSha, CONTROL_PLANE_SHA, 'deployment provenance workflow control-plane SHA mismatch');
   assert.equal(manifest.workflow?.runId, WORKFLOW_RUN_ID, 'deployment provenance workflow run ID mismatch');
-  assert.equal(manifest.workflow?.runAttempt, WORKFLOW_RUN_ATTEMPT, 'deployment provenance workflow run attempt mismatch');
+  assert.equal(manifest.workflow?.runAttempt, PRODUCER_RUN_ATTEMPT, 'deployment provenance producer attempt mismatch');
+  assert.equal(manifest.artifact?.candidateId, local.manifest.artifact.candidateId, 'deployment provenance candidate ID mismatch');
+  assert.deepEqual(manifest.workflow, local.manifest.workflow, 'deployment provenance workflow identity mismatch');
   assert.equal(manifest.artifact?.digest, EXPECTED_CANDIDATE_DIGEST, 'deployment provenance candidate digest mismatch');
   assert.deepEqual(manifest.extensions?.tts, ttsManifest, 'deployment provenance TTS extension mismatch');
 }
@@ -201,6 +214,7 @@ async function verifyAttempt(attempt) {
   const provenance = parseJson(await fetchBuffer(expected.provenancePath, attempt, 'deployment-provenance'), 'deployment provenance');
   assertProvenance(provenance);
 
+  const legacyLiveEvidence = await verifyLegacyTtsLiveBytes({ dist: DIST, fetchBuffer, attempt });
   const routeEvidence = [];
   for (const route of ROUTES) {
     const page = await fetchBuffer(route, attempt, `html-${route.replace(/\W+/g, '-')}`);
@@ -276,6 +290,7 @@ async function verifyAttempt(attempt) {
       candidateDigest: provenance.artifact.digest,
     },
     routeEvidence,
+    legacyLiveEvidence,
     assets: {
       controller: { path: expected.controllerPath, revision: md5(controller.buffer), sha256: sha256(controller.buffer).slice('sha256:'.length) },
       engine: { path: expected.enginePath, revision: md5(engine.buffer), sha256: sha256(engine.buffer).slice('sha256:'.length) },
