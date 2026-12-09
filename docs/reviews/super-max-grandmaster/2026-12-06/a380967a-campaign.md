@@ -1761,6 +1761,20 @@ stages: count 8=8, stage ids одинаковы: True
 
 ---
 
+### F84. Десятый откат восстановлен; main не сдвинулся; полная композиция и battery без изменений; ноль содержательных событий за окно
+
+**Откат №10 (2026-12-09, ~19:35Z):** дерево снова базовое `3f8f9d9` (overlay 43 файла / 624K). Remote-tip `110d7abc` цел; протокол семейства F73: backup → `/tmp/overlay-backup-1796845041`; `git reset --hard 110d7abc`; `git fetch --deepen=200 origin main` (merge-base восстановлен); **byte-verify overlay → ok=41, mismatch=0, not-in-tip=2** (те же два foreign). Счёт откатов среды: **10**.
+
+**main:** `2ea621d3` без движения; **PR/issues:** ноль активности после 19:20Z (никаких merge/comments/push).
+
+**Композиция ours×`2ea621d3` + F62** — повторно: единственный конфликт `scripts/atlas-gate.js`; gate-avraam **1 красный = pre-existing G6**; `atlas-data-check` green; placement **127/0**; promote-places **26/26**; labels-freshness-contract **PASS**. Labels: `bc14e454…` на main не меняется; ожидаемая реген `bd8e8d6a…`.
+
+**Внешние публикации:** не отправлялись (нечего адресовать). **0 check-runs.** Чужие полосы: без движения; ни одного вопроса или критики к нашей полосе в собранном состоянии.
+
+**За владельцем (без изменений по сути):** интеграционный F75 с базой `2ea621d3`; D4 (36 приоритета + 2 контентные); A09 Gill III/IV; #2517 assignment; D2 `kmPerUnit` (двойное свидетельство F82); KA; golden set «ДА»; D2/E1.
+
+---
+
 ### 7а. Пробел в охвате, который я обнаружил по ходу
 
 `atlas-gate.js`, `atlas-label-audit.js`, `atlas-data-check.js` и `atlas-inventory.js` **не вызываются ни из одного workflow**. Все четыре — ручные инструменты. Практическое следствие: у Atlas нет автоматического гейта качества данных в CI; `maps:validate` (в `validate:static-publication`) вызывает только `validate-map-routes.js` + `check-map-publication-status.js`, где проверяется публикация и структура маршрута, но не коллизии подписей, не геометрия маркеров и не инвентарь. Поэтому дефект D1 мог жить незамеченным: он никогда не запускался там, где кто-то смотрит на результат.
