@@ -4,6 +4,12 @@
 **Дата:** 2026-12-06 · слот A03 (экспорт SVG/PNG, артефакты)
 **База:** exact HEAD #2448 `71b2d960`, `scripts/atlas-export-sheet.js` blob `fa66af6192524fb537662388916c20cce4ea25ac`
 **Файл-кандидат:** `audit/arena-cohort/2026-12-05/patches/atlas-export-sheet.patched.js`
+
+> Это **промежуточный** файл: он содержит только транзакционную правку (staging, журнал,
+> recovery) и не включает visibility witness и сверку масштаба. Итоговый экспортёр поставки —
+> `patches/atlas-export-visibility.patched.js` (blob `c65878c8389c…`); брать этот файл как
+> «финальный» нельзя. Владельцу: применять helper'ы по порядку или `A03-final.diff`, а не
+> копировать промежуточный файл.
 (398 строк вместо 204) + helper `patches/apply-a03-export-transaction.sh`; sha256 `7a9c4428`
 **Проверка:** `A03-export-transaction-verify.cjs`, `audit/evidence/a03-geometry-2026-12-05/export-transaction-verification.json`
 
