@@ -264,6 +264,7 @@ function heroCaptureProbe(report) {
   const state = Array.from(document.querySelectorAll(selector)).flatMap((element, index) => {
     const rect = element.getBoundingClientRect();
     const title = element.matches('.h-hero-title');
+    const decorative = element.matches('.h-rule');
     // Optional responsive decorations may legitimately have no layout box.
     if (!title && (rect.width <= 0 || rect.height <= 0)) return [];
     let opacity = 1;
@@ -278,9 +279,13 @@ function heroCaptureProbe(report) {
       const end = animation.effect.getComputedTiming().endTime;
       return animation.playState !== 'finished' && !(typeof animation.currentTime === 'number' && animation.currentTime >= end - 1);
     });
-    return [{ index, element: element.className, opacity, rendered, pending, visible: rendered && opacity >= 0.98 && !pending }];
+    // Rules can be intentionally translucent (e.g. the biography divider at .3).
+    // Their authored state must survive the capture, not meet a text-opacity rule.
+    const visible = rendered && opacity > 0;
+    const ready = !pending && (decorative || (rendered && opacity >= 0.98));
+    return [{ index, element: element.className, decorative, opacity, rendered, pending, visible, ready }];
   });
-  return report ? state : state.every(item => item.visible);
+  return report ? state : state.every(item => item.ready);
 }
 
 async function settleHeroCaptureState(page, route, timeout = 5000) {
@@ -308,7 +313,12 @@ async function freezeCaptureAnimations(page) {
 
 async function validateHeroCaptureState(page, route, before) {
   const after = await page.evaluate(heroCaptureProbe, true);
-  if (after.length !== before.length || after.some((item, index) => !item.visible || item.index !== before[index].index || item.element !== before[index].element)) {
+  if (after.length !== before.length || after.some((item, index) => {
+    const original = before[index];
+    return !item.ready || item.index !== original.index || item.element !== original.element
+      || item.rendered !== original.rendered || item.decorative !== original.decorative
+      || Math.abs(item.opacity - original.opacity) > 0.005;
+  })) {
     throw new Error('hero capture state lost after animation freeze: ' + route + ' ' + JSON.stringify({ before, after }));
   }
   return after;

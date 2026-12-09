@@ -48,6 +48,8 @@ function validate(source) {
     'animation-play-state: paused !important',
     'if (captureFailed > 0) process.exit(2);',
     'fs.copyFileSync(candidateFiles[index], file)',
+    'Math.abs(item.opacity - original.opacity) > 0.005',
+    'const ready = !pending && (decorative || (rendered && opacity >= 0.98))',
   ]) {
     if (!source.includes(marker)) problems.push(`missing fail-closed marker: ${marker}`);
   }
@@ -77,6 +79,8 @@ const mutations = [
   source.replace('animation-play-state: paused !important', 'animation: none !important'),
   source.replace('if (captureFailed > 0) process.exit(2);', '// mutation: capture failure swallowed'),
   source.replace('fs.copyFileSync(candidateFiles[index], file)', 'void file'),
+  source.replace('Math.abs(item.opacity - original.opacity) > 0.005', 'false'),
+  source.replace('const ready = !pending && (decorative || (rendered && opacity >= 0.98))', 'const ready = !pending && rendered && opacity >= 0.98'),
 ];
 
 mutations.forEach((mutation, index) => {
@@ -118,12 +122,26 @@ if (process.argv.includes('--browser')) (async () => {
         assert.equal(after.length, 6);
         assert(after.every(item => item.visible));
         assert.equal(await page.locator('[hidden]').evaluate(el => getComputedStyle(el).display), 'none');
+        // Reproduce the actual biography false-red: another rule outside the hero
+        // deliberately renders at .3. It must remain .3, not become opaque.
+        await page.setContent(fixture + '<style>.archive-divider{animation:none;opacity:.3}</style><hr class="h-rule archive-divider">');
+        const withDivider = await settleHeroCaptureState(page, '/biografii/');
+        assert.equal(withDivider.length, 7);
+        assert.equal(withDivider[6].opacity, 0.3);
+        await freezeCaptureAnimations(page);
+        const dividerAfter = await validateHeroCaptureState(page, '/biografii/', withDivider);
+        assert.equal(dividerAfter[6].opacity, 0.3);
+        await page.addStyleTag({ content: '.archive-divider{opacity:.6!important}' });
+        await assert.rejects(validateHeroCaptureState(page, '/biografii/', withDivider), /hero capture state lost/);
+        await page.setContent(fixture);
+        const visibleHero = await settleHeroCaptureState(page, '/fixture/');
+        await freezeCaptureAnimations(page);
         // A genuine product defect must stay red; the harness may not reveal it.
         await page.addStyleTag({ content: '.h-hero-title { opacity:0 !important }' });
-        await assert.rejects(validateHeroCaptureState(page, '/fixture/', before), /hero capture state lost/);
+        await assert.rejects(validateHeroCaptureState(page, '/fixture/', visibleHero), /hero capture state lost/);
         await page.setContent(fixture + '<style>.h-hero-title{animation:none;opacity:0}</style>');
         await assert.rejects(settleHeroCaptureState(page, '/fixture/', 500), /hidden or unsettled before/);
-        console.log('Browser capture contract: PASS at ' + width + 'px (six natural entry states, old freeze red, pre/post hidden red).');
+        console.log('Browser capture contract: PASS at ' + width + 'px (natural entry states, authored translucent rule, opacity drift red, old freeze red, pre/post hidden red).');
       } finally { await page.close(); }
     }
   } finally { await browser.close(); }
