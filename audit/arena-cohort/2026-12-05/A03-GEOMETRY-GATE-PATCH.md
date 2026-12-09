@@ -6,7 +6,7 @@
 **Файл:** `scripts/lib/atlas-effective-route.js`: geometry-gate (строка `59` + helper) и
 route-gap boundary вместо случайного равенства стадий (см. §2)
 **Патч:** `audit/arena-cohort/2026-12-05/patches/atlas-effective-route.patched.js`
-(276 строк вместо 132: +144 helper'ов, замен и общего render-input guard; sha256 `759532a8165250e00074a0ea3a2bbbea089701b9f0d16617c5a0ff9237751a8d`)
+(300 строк вместо 132: +168 helper'ов, замен и общего render-input guard; sha256 `f10707c01fcdfb6e3fe1f1cd2ba1cb0eed24e48df2bfdff3cc6df0492526a6c3`)
 + идемпотентный helper
 `patches/apply-a03-corridor-gate.sh`, который отказывается писать, если base blob не
 `e33915e55dc1a2c131420ac2802bfa87d60e0741`
@@ -44,7 +44,7 @@ compound-контур со взаимно гасящейся намоткой. �
   сам разрыв и запрет интерполяции через воду сохраняются.
 
 Проверено применение helper'а на свежей копии snapshot: результат байт-в-байт совпадает с
-проверенным патченным файлом (sha256 `759532a8165250e00074a0ea3a2bbbea089701b9f0d16617c5a0ff9237751a8d`);
+проверенным патченным файлом (sha256 `f10707c01fcdfb6e3fe1f1cd2ba1cb0eed24e48df2bfdff3cc6df0492526a6c3`);
 повторный запуск на уже изменённом файле корректно отказывает (exit 1).
 
 Ошибка остаётся прежней и конкретной: `Atlas effective route: invalid governed corridor: PH-CAND-NORTH`.
@@ -228,10 +228,10 @@ read-only review. Ветки, PR или комментарии в чужих ф�
 
 | шаг | helper | что меняет | sha256 результата |
 | --- | --- | --- | --- |
-| 1 | `patches/apply-a03-corridor-gate.sh` | `scripts/lib/atlas-effective-route.js` (geometry gate + route-gap по порядку остановок) | `759532a8…` |
+| 1 | `patches/apply-a03-corridor-gate.sh` | `scripts/lib/atlas-effective-route.js` (geometry gate + route-gap по порядку остановок) | `f10707c0…` |
 | 2 | `patches/apply-a03-export-transaction.sh` | `scripts/atlas-export-sheet.js` (staging, журнал промоции со строгой схемой, recovery, fail-closed) | `7a9c4428…` |
 | 3 | `patches/apply-a03-export-visibility.sh` | `scripts/atlas-export-sheet.js` + visibility witness (пинуется на blob `48ba4e29…` из шага 2) | `4f911d75…` |
-| 4 | `patches/apply-a03-sheet-engine.sh` | `scripts/lib/sheet-engine.js` (фильтр остановок = общий `isRenderableStop` из резолвера вместо копии правила) | `f55f1b5a…` |
+| 4 | `patches/apply-a03-sheet-engine.sh` | `scripts/lib/sheet-engine.js` (фильтр остановок = общий `isRenderableStop` из резолвера + fail-closed проверка кадра `sheet_viewport`) | `3062b5b4…` |
 | — | без helper'ов | просто скопировать `patches/*.patched.js` поверх exact HEAD `71b2d960` в том же порядке | те же |
 
 Проверка после применения:
@@ -294,9 +294,27 @@ SVG совпадает с непатченным.
 | `verified_waypoints` без `x` | reject |
 | реальные `ishod` и `avraam` | accept, без изменений |
 
-Все 11 реальных маршрутов проходят guard, положительный SVG остаётся побайтово тем же, что
-у непатченного экспортёра. Контроли встроены в существующую gate-матрицу как восьмая проверка
-`renderInputGuard` (12 кейсов), без нового suite.
+### 5.5 Добор W393: viewport, стадии вне списка, кампания, дырки в кортежах
+
+W393 прислал delta и семь оставшихся негативов (viewport `w = 0`, `w = -1800`, отсутствующий `cx`;
+стадии `99` и `-1`; точка пути кампании без `y`; место кампании без `x`), которые до этого
+принимались. Внесены в тот же контракт guard'а, плюс то, что они вскрыли:
+
+| контроль | результат |
+| --- | --- |
+| `sheet_viewport.w = 0`, `w = -1800`, нет `cx` | reject `Atlas sheet viewport is invalid`, проверка в рендерере (кадр считается там) |
+| пустой bbox-fallback (нет конечных координат) | reject ещё на guard'е координат |
+| `stage = 99`, `stage = -1` при 8 стадиях | reject `stage 99 outside [0, 8)` |
+| `campaign.path` точка без `y`, `campaign.places` без `x`, `campaign` не объект | reject |
+| дырка в кортеже (`[x, , ]`) у `route_via`, `overlays[].path`, `overlays[].labelPos` | reject |
+
+Последняя строка — реальный дефект: `Array#every` пропускает дырки разреженного массива, поэтому
+`value.every(Number.isFinite)` считал `[x, , ]` валидной точкой и печатал `NaN` в `d`/координаты.
+`point()` теперь читает оба индекса явно. Все семь негативов W393 и три дырки — кейсы проверки
+`renderInputGuard` (24 кейса: 21 отказ, 3 положительных), новых suite нет.
+
+Все 11 реальных маршрутов проходят guard (включая проверку `stage < route.stages.length`),
+положительный SVG остаётся побайтово тем же, что у непатченного экспортёра, парк 11/11.
 
 ### 5.3 Третий target: `#2448 × main` (актуальный `main`, не только #2466)
 
@@ -325,7 +343,7 @@ Evidence: `export-transaction-verification-maintree.json`, `export-park-maintree
 
 Оба пути интеграции проверены и эквивалентны: дерево, собранное тремя helper'ами, и дерево,
 собранное копированием `patches/*.patched.js` поверх `71b2d960`, совпадают побайтово
-(`sha256` route `759532a8…`, sheet `4f911d75…`, `diff -rq scripts` чист). На копии-дереве прогнаны
+(`sha256` route `f10707c0…`, sheet `4f911d75…`, `diff -rq scripts` чист). На копии-дереве прогнаны
 gate 8/8 и transaction 17/17 (`gate-verification-plaincopy.json`,
 `export-transaction-verification-plaincopy.json`). Повторный запуск каждого helper'а на уже
 патченном дереве корректно отказывает с exit 1 — идемпотентности «на глаз» нет.

@@ -381,9 +381,9 @@ async function main() {
     {
       const guard = require(path.join(PATCHED, 'scripts/lib/atlas-effective-route.js'));
       const loadRoute = (slug) => JSON.parse(fs.readFileSync(path.join(PATCHED, 'karty', slug, 'route.json'), 'utf8'));
-      const stopIdsOf = (route) => route.places
-        .filter(p => typeof p.stage === 'number' && !['region', 'cand', 'lot'].includes(p.type) && !p.noRoute && !p.asRegion)
-        .map(p => p.id);
+      const isRenderable = (p) => typeof p.stage === 'number' && !['region', 'cand', 'lot'].includes(p.type) && !p.noRoute && !p.asRegion;
+      const stopIdsOf = (route) => route.places.filter(isRenderable).map(p => p.id);
+      const sparsePoint = (x) => { const tuple = []; tuple.length = 2; tuple[0] = x; return tuple; };
       const guardFixtures = [
         { name: 'stage-fraction-2.5', slug: 'ishod', mutate: r => { r.places.find(p => p.id === 'marah').stage = 2.5; } },
         { name: 'stop-x-missing', slug: 'ishod', mutate: r => { delete r.places.find(p => p.id === 'marah').x; } },
@@ -394,7 +394,18 @@ async function main() {
         { name: 'via-after-duplicate', slug: 'avraam', mutate: r => { const id = stopIdsOf(r)[1]; r.route_via = [{ after: id, pts: [[110, 210]] }, { after: id, pts: [[130, 230]] }]; } },
         { name: 'via-after-terminal', slug: 'avraam', mutate: r => { const ids = stopIdsOf(r); r.route_via = [{ after: ids[ids.length - 1], pts: [[400, 400]] }]; } },
         { name: 'overlay-point-y-missing', slug: 'avraam', mutate: r => { r.overlays = [{ path: [[100, 200], [300, undefined]] }]; } },
-        { name: 'waypoint-x-missing', slug: 'avraam', mutate: r => { r.verified_waypoints = [{ name: 'wp', y: 240 }]; } }
+        { name: 'waypoint-x-missing', slug: 'avraam', mutate: r => { r.verified_waypoints = [{ name: 'wp', y: 240 }]; } },
+        // W393: stage outside the authored stage list, campaign geometry, and sparse tuples.
+        // `[x, , ]` is a hole, not `undefined`: Array#every skips it, which is why the guard
+        // reads both slots explicitly.
+        { name: 'stage-99', slug: 'avraam', mutate: r => { r.places.filter(isRenderable)[0].stage = 99; } },
+        { name: 'stage-negative-1', slug: 'avraam', mutate: r => { r.places.filter(isRenderable)[0].stage = -1; } },
+        { name: 'campaign-path-y-missing', slug: 'avraam', mutate: r => { r.campaign = { path: [[100, 200], [300, undefined]] }; } },
+        { name: 'campaign-place-x-missing', slug: 'avraam', mutate: r => { r.campaign = { places: [{ name: 'c', y: 240 }] }; } },
+        { name: 'campaign-not-object', slug: 'avraam', mutate: r => { r.campaign = [[100, 200]]; } },
+        { name: 'via-point-sparse-hole', slug: 'avraam', mutate: r => { r.route_via = [{ after: stopIdsOf(r)[1], pts: [sparsePoint(120)] }]; } },
+        { name: 'overlay-point-sparse-hole', slug: 'avraam', mutate: r => { r.overlays = [{ path: [sparsePoint(100)] }]; } },
+        { name: 'overlay-labelpos-sparse-hole', slug: 'avraam', mutate: r => { r.overlays = [{ label: 'x', labelPos: sparsePoint(300) }]; } }
       ];
       report.renderInputGuard = guardFixtures.map(f => {
         const route = loadRoute(f.slug);
@@ -409,6 +420,36 @@ async function main() {
         let accepted = true, error = null;
         try { guard.assertRenderInputGeometry(route, null); } catch (e) { accepted = false; error = e.message; }
         report.renderInputGuard.push({ case: `${slug}-baseline`, slug, expected: 'accept', accepted, error, pass: accepted });
+      }
+      // W393 viewport controls: the frame is computed in the renderer, not in the resolver,
+      // so these run the real patched sheet engine with mutated route bytes.
+      const engine = require(path.join(PATCHED, 'scripts/lib/sheet-engine.js'));
+      const { coordinateSpaces } = require(path.join(PATCHED, 'scripts/lib/atlas-coordinate-spaces.js'));
+      const renderCase = (name, slug, mutate) => {
+        const route = loadRoute(slug);
+        mutate(route);
+        const family = coordinateSpaces.forMap(slug).family;
+        let accepted = false, error = null;
+        try {
+          engine.renderSheet(route, { family, baseSvg: '<svg xmlns="http://www.w3.org/2000/svg"></svg>', slug, uncertainty: null });
+          accepted = true;
+        } catch (e) { error = e.message; }
+        return { case: name, slug, expected: 'reject', accepted, error, pass: !accepted && /viewport is invalid/.test(error || '') };
+      };
+      report.renderInputGuard.push(
+        renderCase('viewport-w-zero', 'avraam', r => { r.meta = { ...r.meta, sheet_viewport: { cx: 600, cy: 400, w: 0 } }; }),
+        renderCase('viewport-w-negative', 'avraam', r => { r.meta = { ...r.meta, sheet_viewport: { cx: 600, cy: 400, w: -1800 } }; }),
+        renderCase('viewport-cx-missing', 'avraam', r => { r.meta = { ...r.meta, sheet_viewport: { cy: 400, w: 1200 } }; })
+      );
+      {
+        const route = loadRoute('avraam');
+        route.meta = { ...route.meta, sheet_viewport: { cx: 600, cy: 400, w: 1200 } };
+        const family = coordinateSpaces.forMap('avraam').family;
+        let accepted = true, error = null;
+        try {
+          engine.renderSheet(route, { family, baseSvg: '<svg xmlns="http://www.w3.org/2000/svg"></svg>', slug: 'avraam', uncertainty: null });
+        } catch (e) { accepted = false; error = e.message; }
+        report.renderInputGuard.push({ case: 'viewport-valid-renders', slug: 'avraam', expected: 'accept', accepted, error, pass: accepted });
       }
     }
 

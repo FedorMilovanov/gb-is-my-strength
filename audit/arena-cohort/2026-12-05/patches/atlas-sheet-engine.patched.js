@@ -506,6 +506,12 @@ function renderSheet(route, opts) {
     const cx = (Math.min(...xs) + Math.max(...xs)) / 2, cy = (Math.min(...ys) + Math.max(...ys)) / 2;
     return { cx, cy, w: Math.max(Math.max(...xs) - Math.min(...xs) + 260, (Math.max(...ys) - Math.min(...ys) + 200) * 1.5) };
   })();
+  // The viewport is the only framing contract of the sheet: a zero/negative/NaN frame
+  // silently produces an empty or mirrored drawing, so it fails closed here instead.
+  if (!Number.isFinite(vp?.cx) || !Number.isFinite(vp?.cy) ||
+      !Number.isFinite(vp?.w) || vp.w <= 0) {
+    throw new Error(`Atlas sheet viewport is invalid for ${slug || route.meta?.id}`);
+  }
   const W = vp.w, H = W / 1.5;
   const x0 = vp.cx - W / 2, y0 = vp.cy - H / 2;
   const k = W / 1200;

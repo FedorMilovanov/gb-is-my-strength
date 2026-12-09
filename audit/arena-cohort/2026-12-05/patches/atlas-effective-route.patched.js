@@ -21,7 +21,10 @@ const requireValue = (ok, message) => {
   if (!ok) throw new Error(`Atlas effective route: ${message}`);
 };
 const text = value => typeof value === 'string' && value.trim().length > 0;
-const point = value => Array.isArray(value) && value.length === 2 && value.every(Number.isFinite);
+// Both tuple slots are read explicitly: Array#every skips holes, so a sparse [x, , ]
+// passed a `every(Number.isFinite)` check and later printed NaN into the SVG.
+const point = value => Array.isArray(value) && value.length === 2 &&
+  Number.isFinite(value[0]) && Number.isFinite(value[1]);
 const PATH_NUMBER = String.raw`-?(?:\d+(?:\.\d*)?|\.\d+)`;
 const PATH_PAIR = `(${PATH_NUMBER}),(${PATH_NUMBER})`;
 
@@ -221,10 +224,13 @@ const isRenderableStop = (place) => !!place && typeof place.stage === 'number' &
 
 function assertRenderInputGeometry(route, uncertainty) {
   const places = Array.isArray(route?.places) ? route.places : [];
+  const stages = Array.isArray(route?.stages) ? route.stages : [];
   const stops = places.filter(isRenderableStop);
   for (const stop of stops) {
     requireValue(Number.isInteger(stop.stage),
       `route stop ${stop.id} has a non-integer stage ${JSON.stringify(stop.stage)}; the renderer prints it verbatim`);
+    requireValue(stop.stage >= 0 && stop.stage < stages.length,
+      `route stop ${stop.id} has stage ${stop.stage} outside [0, ${stages.length})`);
     requireValue(point([stop.x, stop.y]),
       `route stop ${stop.id} has no finite position (${stop.x}, ${stop.y})`);
   }
@@ -256,6 +262,24 @@ function assertRenderInputGeometry(route, uncertainty) {
     requireValue(!!waypoint && Number.isFinite(waypoint.x) && Number.isFinite(waypoint.y),
       `verified_waypoints[${index}] has no finite position`);
   });
+  const campaign = route?.campaign;
+  if (campaign != null) {
+    requireValue(campaign && typeof campaign === 'object' && !Array.isArray(campaign),
+      'campaign is not an object');
+    if (campaign.path != null) {
+      requireValue(Array.isArray(campaign.path), 'campaign.path is not an array of points');
+      campaign.path.forEach((pt, index) => requireValue(point(pt),
+        `campaign.path[${index}] is not a finite [x, y]`));
+    }
+    if (campaign.places != null) {
+      requireValue(Array.isArray(campaign.places), 'campaign.places is not an array');
+      campaign.places.forEach((place, index) => requireValue(place &&
+        Number.isFinite(place.x) && Number.isFinite(place.y),
+        `campaign.places[${index}] has no finite position`));
+    }
+    if (campaign.notePos != null) requireValue(point(campaign.notePos),
+      'campaign.notePos is not a finite [x, y]');
+  }
   if (uncertainty) {
     const index = stops.findIndex((stop) => stop.id === uncertainty.breakAfter);
     requireValue(index >= 0, `uncertainty breakAfter ${JSON.stringify(uncertainty.breakAfter)} is not a rendered route stop`);
