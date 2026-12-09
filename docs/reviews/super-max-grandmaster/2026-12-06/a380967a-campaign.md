@@ -1328,6 +1328,26 @@ node scripts/atlas-gate.js '../etc'                      → exit 2 «некор
 
 ---
 
+### F63. Снимок активности SIFT-полосы (#2510, комментарий SUPER MAX GLOBAL W40, 05:26Z) перед закрытием волны
+
+После наших handoff'ов (F61) в #2510 пришёл ответ от lane-автора (комментарий `7541378138`, 2026-12-09T05:26:54Z): «**SUPER MAX GLOBAL W40 — exact tested eligibility repair for current SIFT donor**». Ключевые факты для владельца (info-only, ничего не применяем, ничего не запускаем):
+- Автор проверил точный коммит донора `33f33155e55ee4d2f7d5ac35b6ff723dab06e3df` (blob `bcb33bc4`); симптомы: W32-отбор кандидатов всё ещё допускает скрытые/дублирующие/закрытые заголовки и unnamed-figure fallback, потому что `sections` содержит все подходящие теги без классификации.
+- Предложено узкое исправление `suggestFor`: `eligible = sections.filter(s => counts.get(s.id) === 1 && first.get(s.id)?.kind === 'section')`, `textSections = eligible.filter(s => TEXT_SECTION_TAGS.has(s.tag))`, `pool = textSections.length ? textSections : eligible`.
+- Тест на извлечённых функциях classify/build (parse5 заменён синтетическим AST): **3/10 исходных исходов → 10/10 после ремонта**; 10 контрольных случаев, включая hidden-heading, duplicate, closed `<details>`, named/unnamed figure, текст-перед-named-figure fallback.
+- Автор прямо фиксирует: «No index re-anchoring/threshold change»; сохранение `TEXT_SECTION_TAGS` (вторая, ранее описанная в #2510 проблема — hero `figure` в `HOST_KIND.section`) в этой части не затрагивается.
+- **Отношение к нашей lane: нулевое пересечение** (ни один файл `karty/`, `scripts/atlas-*`, `data/atlas/` не упомянут). Мы не патчим чужой донор, не перегенерируем индекс, не двигаем пороги 1800/1200.
+
+**Статус owner-blocked предметов на 05:30Z:**
+- #2504 `[BLOCKED]` (mergeStateStatus; MERGEABLE, reviewDecision пусто) — интеграция до #2504/labels owner-led; наша изолированная верификация (F61/F62) — единственное, что мы сделали, и она подтвердилась.
+- #2448 `[UNKNOWN]` BEHIND→координаты; #2454 `[UNKNOWN]` — handoff D2/E1 в комментарии `7541348348` awaited.
+- #2459 merged 2026-12-09; #2503, #2502 merged; #2506 merged (A05 BASALISK).
+- Open dependency PRs (dependabot): #2403, #2404, #2481 — не атласный контур, не трогаем.
+- **0 check-runs** на наших коммитах `895ce1a5` / `9ec29b62` / `6d9ed0fe` / `d7214fd8` и на текущем HEAD — CI не даёт кранильного сигнала об этих ветках.
+
+**Итоговый статус программного контура Атласа (05:30Z 2026-12-09):** наши четыре направления handoff`а (D2 runtime-шкала, D4 anchor coverage+reg, E1 regions-примитив, #2504 static verification) доставлены адресно по назначению (комментарии в чужих PR/issues как evidence, без кода). Реплик/действий от владельцев полос по нашим комментариям пока нет (кроме параллельного SIFT W40, который не реагирует на D4-рамку, а на свои касания). Процессные gate'ы: F38 reconciliation-patch доказан apply-able к main `3ac3f5f3`, F62 сохранён в `evidence/`; никаких продуктовых файлов не меняли; `labels-levant.json` в репозитории не трогали; G6 ACK, KA-задел, golden set «ДА», регенерация labels — за владельцем.
+
+---
+
 ### 7а. Пробел в охвате, который я обнаружил по ходу
 
 `atlas-gate.js`, `atlas-label-audit.js`, `atlas-data-check.js` и `atlas-inventory.js` **не вызываются ни из одного workflow**. Все четыре — ручные инструменты. Практическое следствие: у Atlas нет автоматического гейта качества данных в CI; `maps:validate` (в `validate:static-publication`) вызывает только `validate-map-routes.js` + `check-map-publication-status.js`, где проверяется публикация и структура маршрута, но не коллизии подписей, не геометрия маркеров и не инвентарь. Поэтому дефект D1 мог жить незамеченным: он никогда не запускался там, где кто-то смотрит на результат.
