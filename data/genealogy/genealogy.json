@@ -494,7 +494,7 @@
       "id": "cainan_2",
       "name": {
         "ru": "Каинан (Лк 3:36)",
-        "he": "Καιναν"
+        "greek": "Καιναν"
       },
       "father": "arphaxad",
       "spouse": [],
@@ -940,7 +940,7 @@
       "children": [
         "mattatha"
       ],
-      "ref": "2Цар 5:14; Лк 3:31",
+      "ref": "2Цар 5:14; Лк 3:31; 1Пар 3:5",
       "lineage": "messianic-luke",
       "significance": "Сын Давида. Луканова кровная линия к Христу (через Марию).",
       "era": "kings",
@@ -1497,7 +1497,8 @@
       "mother": null,
       "spouse": [],
       "children": [
-        "kohath"
+        "kohath",
+        "jochebed"
       ],
       "chronology": null,
       "ref": "Быт 29-30, 49",
@@ -1578,10 +1579,7 @@
       "chronology": null,
       "ref": "Быт 29-30, 49",
       "lineage": "neutral",
-      "significance": {
-        "ru": "Неффалим",
-        "he": "נַפְתָּלִי"
-      },
+      "significance": "«Теревинф рослый, распускающий прекрасные ветви» (Быт 49:21).",
       "era": "patriarchs",
       "gender": "m",
       "role": "patriarch",
@@ -1694,8 +1692,10 @@
         "he": "עַמְרָם"
       },
       "father": "kohath",
-      "mother": "jochebed",
-      "spouse": [],
+      "mother": null,
+      "spouse": [
+        "jochebed"
+      ],
       "children": [
         "aaron",
         "moses",
@@ -1716,7 +1716,7 @@
         "ru": "Иохаведа",
         "he": "יוֹכֶבֶד"
       },
-      "father": null,
+      "father": "levi",
       "mother": null,
       "spouse": [
         "amram"
@@ -1724,8 +1724,7 @@
       "children": [
         "aaron",
         "moses",
-        "miriam",
-        "amram"
+        "miriam"
       ],
       "chronology": null,
       "ref": "Числ 26:59",
@@ -1937,7 +1936,7 @@
         "he": "שַׂלְמָה"
       },
       "father": "nahshon",
-      "mother": "rahab",
+      "mother": null,
       "spouse": [
         "rahab"
       ],
@@ -1947,7 +1946,7 @@
       "chronology": null,
       "ref": "Руфь 4:20-21; Мф 1:4-5; Лк 3:32",
       "lineage": "messianic",
-      "significance": "Женился на Раав (блуднице Иерихонской). Предок Давида.",
+      "significance": "Отец Вооза от Раавы. Предок Давида.",
       "era": "patriarchs",
       "gender": "m",
       "role": "patriarch",
@@ -1965,8 +1964,7 @@
         "salmon"
       ],
       "children": [
-        "boaz",
-        "salmon"
+        "boaz"
       ],
       "chronology": null,
       "ref": "Нав 2, 6; Мф 1:5; Евр 11:31; Иак 2:25",
@@ -3128,7 +3126,7 @@
       "id": "heli_lk",
       "name": {
         "ru": "Илий",
-        "he": "Ἠλὶ"
+        "greek": "Ἠλὶ"
       },
       "father": "matthat_lk2",
       "mother": null,
@@ -3516,9 +3514,7 @@
       },
       "father": null,
       "mother": null,
-      "spouse": [
-        "judah"
-      ],
+      "spouse": [],
       "children": [
         "perez",
         "zerah"

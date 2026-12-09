@@ -129,11 +129,11 @@ const authorityCounts = relations.reduce((out, relation) => {
   out[relation.authority] = (out[relation.authority] ?? 0) + 1;
   return out;
 }, {});
-assert(authorityCounts['curated-v1-explicit-field'] === 159,
+assert(authorityCounts['curated-v1-explicit-field'] === 158,
   'Explicit curated parent authority count drift');
 assert(authorityCounts['curated-v1-children-index'] === 12,
   'Evidence-only children-index relation count drift');
-assert(authorityCounts['curated-v1-reciprocal-spouse'] === 9,
+assert(authorityCounts['curated-v1-reciprocal-spouse'] === 10,
   'Reciprocal spouse relation count drift');
 assert(authorityCounts['explicit-qualified-textual-annotation'] === 1,
   'Legal/textual annotation relation count drift');
