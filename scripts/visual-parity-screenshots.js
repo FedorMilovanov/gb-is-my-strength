@@ -58,7 +58,7 @@ const LEGACY_DIR = path.resolve(ROOT, arg('--legacy', '.'));
 const DIST_DIR = path.resolve(ROOT, arg('--dist', 'dist'));
 const OUT_DIR = path.resolve(ROOT, arg('--out', 'reports/visual-parity'));
 // Ensure report dir exists before any async work so writeSummary() never fails.
-fs.mkdirSync(OUT_DIR, { recursive: true });
+if (require.main === module) fs.mkdirSync(OUT_DIR, { recursive: true });
 const THRESHOLD_PCT = parseFloat(arg('--threshold', '1.0'));
 const PIXEL_THRESHOLD = parseFloat(arg('--pixel-threshold', '0.1'));
 const WARN_ONLY = flag('--warn-only');
@@ -258,6 +258,62 @@ async function validateHomeCaptureState(page, route) {
   return state;
 }
 
+// Measure real authored entry effects; never manufacture visibility for a hero.
+function heroCaptureProbe(report) {
+  const selector = '.h-hero-title, .h-hero-tagline, .h-sacred-block, .h-hero-desc, .h-hero-search-wrap, .h-rule';
+  const state = Array.from(document.querySelectorAll(selector)).flatMap((element, index) => {
+    const rect = element.getBoundingClientRect();
+    const title = element.matches('.h-hero-title');
+    // Optional responsive decorations may legitimately have no layout box.
+    if (!title && (rect.width <= 0 || rect.height <= 0)) return [];
+    let opacity = 1;
+    let rendered = rect.width > 0 && rect.height > 0;
+    for (let node = element; node; node = node.parentElement) {
+      const style = getComputedStyle(node);
+      opacity *= Number.parseFloat(style.opacity || '1');
+      if (style.display === 'none' || style.visibility !== 'visible' || style.contentVisibility === 'hidden') rendered = false;
+    }
+    const pending = element.getAnimations().some(animation => {
+      if (!['h-fade-up', 'h-fade-in'].includes(animation.animationName)) return false;
+      const end = animation.effect.getComputedTiming().endTime;
+      return animation.playState !== 'finished' && !(typeof animation.currentTime === 'number' && animation.currentTime >= end - 1);
+    });
+    return [{ index, element: element.className, opacity, rendered, pending, visible: rendered && opacity >= 0.98 && !pending }];
+  });
+  return report ? state : state.every(item => item.visible);
+}
+
+async function settleHeroCaptureState(page, route, timeout = 5000) {
+  try {
+    await page.waitForFunction(heroCaptureProbe, false, { timeout });
+  } catch (error) {
+    throw new Error('hero capture content hidden or unsettled before animation freeze: ' + route + ' ' + JSON.stringify(await page.evaluate(heroCaptureProbe, true)));
+  }
+  return page.evaluate(heroCaptureProbe, true);
+}
+
+async function freezeCaptureAnimations(page) {
+  // Pausing preserves forward-filled final keyframes; animation:none cancels them.
+  // Keep the existing, separately proven Home observer state contract intact.
+  await page.addStyleTag({ content: `
+    *, *::before, *::after { animation-play-state: paused !important; transition: none !important; caret-color: transparent !important; }
+    [data-visual-parity-settled="1"] {
+      opacity: 1 !important;
+      visibility: visible !important;
+      transform: none !important;
+      content-visibility: visible !important;
+    }
+  ` });
+}
+
+async function validateHeroCaptureState(page, route, before) {
+  const after = await page.evaluate(heroCaptureProbe, true);
+  if (after.length !== before.length || after.some((item, index) => !item.visible || item.index !== before[index].index || item.element !== before[index].element)) {
+    throw new Error('hero capture state lost after animation freeze: ' + route + ' ' + JSON.stringify({ before, after }));
+  }
+  return after;
+}
+
 async function screenshot(page, baseUrl, route, viewport, outFile) {
   await page.setViewportSize({ width: viewport.width, height: viewport.height });
   const url = baseUrl.replace(/\/$/, '') + route;
@@ -304,22 +360,12 @@ async function screenshot(page, baseUrl, route, viewport, outFile) {
   // Fail closed on a real hidden-home state. Only already-visible reveal sections
   // receive a capture marker, so the screenshot harness cannot mask a runtime bug.
   await settleHomeRevealState(page, route);
+  const heroBefore = await settleHeroCaptureState(page, route);
 
   // Freeze only after observers, lazy media and reveal animations have reached
   // their final state. The capture marker preserves that proven state while
   // removing timing variance from the screenshot itself.
-  await page.addStyleTag({
-    content: `
-      *, *::before, *::after { animation: none !important; transition: none !important; caret-color: transparent !important; }
-      .lazyload, [data-lazy], img[loading="lazy"] { animation: none !important; }
-      [data-visual-parity-settled="1"] {
-        opacity: 1 !important;
-        visibility: visible !important;
-        transform: none !important;
-        content-visibility: visible !important;
-      }
-    `,
-  }).catch(() => {});
+  await freezeCaptureAnimations(page);
 
   await page.waitForLoadState('networkidle', { timeout: 10_000 }).catch(() => {});
   await page.waitForFunction(() => {
@@ -328,6 +374,7 @@ async function screenshot(page, baseUrl, route, viewport, outFile) {
   }, { timeout: 15_000 }).catch(() => {});
   await page.waitForTimeout(400);
   await validateHomeCaptureState(page, route);
+  await validateHeroCaptureState(page, route, heroBefore);
   // Always ensure outFile dir exists (defensive for retry)
   fs.mkdirSync(path.dirname(outFile), { recursive: true });
   await page.screenshot({ path: outFile, fullPage: FULL_PAGE });
@@ -468,8 +515,10 @@ function writeSummary(OUT_DIR, summary) {
   } catch (_) {}
 }
 
+module.exports = { settleHeroCaptureState, freezeCaptureAnimations, validateHeroCaptureState };
+
 // ---------- main ----------
-(async () => {
+if (require.main === module) (async () => {
   ({ default: pixelmatch } = await import('pixelmatch'));
   console.log(`[visual-parity] Starting at ${new Date().toISOString()}`);
   console.log(`[visual-parity] Node ${process.version}, cwd ${process.cwd()}`);
@@ -521,6 +570,7 @@ function writeSummary(OUT_DIR, summary) {
 
   const summary = { startedAt: new Date().toISOString(), threshold: THRESHOLD_PCT, routes: [] };
   let failed = 0;
+  let captureFailed = 0;
 
   if (chromiumFailed) {
     summary.error = `chromium-launch-failed: ${chromiumError}`;
@@ -561,21 +611,32 @@ function writeSummary(OUT_DIR, summary) {
       const diffFile = path.join(routeDir, `diff-${vp.name}.png`);
       const MAX_ATTEMPTS = 3;
       let best = null; let lastError = null;
+      for (const file of [legacyFile, distFile, diffFile]) fs.rmSync(file, { force: true });
       for (let attempt = 1; attempt <= MAX_ATTEMPTS; attempt++) {
+        const attemptDir = fs.mkdtempSync(path.join(routeDir, '.capture-'));
+        let legacyPage, distPage;
         try {
-          const legacyPage = await context.newPage();
-          const distPage = await context.newPage();
-          await screenshot(legacyPage, legacyUrl, route, vp, legacyFile);
-          await screenshot(distPage, distUrl, route, vp, distFile);
-          await legacyPage.close().catch(() => {});
-          await distPage.close().catch(() => {});
-          const d = diffPng(legacyFile, distFile, diffFile);
-          if (!best || d.diffPct < best.diffPct) best = { ...d, attempts: attempt };
+          legacyPage = await context.newPage();
+          distPage = await context.newPage();
+          const candidateFiles = [legacyFile, distFile, diffFile].map(file => path.join(attemptDir, path.basename(file)));
+          await screenshot(legacyPage, legacyUrl, route, vp, candidateFiles[0]);
+          await screenshot(distPage, distUrl, route, vp, candidateFiles[1]);
+          const d = diffPng(...candidateFiles);
+          if (!best || d.diffPct < best.diffPct) {
+            for (const [index, file] of [legacyFile, distFile, diffFile].entries()) fs.copyFileSync(candidateFiles[index], file);
+            best = { ...d, attempts: attempt };
+          }
           if (d.diffPct <= THRESHOLD_PCT) break;
         } catch (e) { lastError = e; }
+        finally {
+          if (legacyPage) await legacyPage.close().catch(() => {});
+          if (distPage) await distPage.close().catch(() => {});
+          fs.rmSync(attemptDir, { recursive: true, force: true });
+        }
       }
       if (!best) {
         failed++;
+        captureFailed++;
         const errMsg = lastError ? `ERROR: ${lastError.message}` : 'screenshot failed';
         if (!QUIET) console.log(`❌ ${route} ${vp.name}: ${errMsg}`);
         routeResult.viewports[vp.name] = { pass: false, error: errMsg };
@@ -604,6 +665,7 @@ function writeSummary(OUT_DIR, summary) {
 
   summary.finishedAt = new Date().toISOString();
   summary.failed = failed;
+  summary.captureFailed = captureFailed;
   writeSummary(OUT_DIR, summary);
 
   if (!QUIET) {
@@ -612,6 +674,8 @@ function writeSummary(OUT_DIR, summary) {
     else console.log(`❌ visual parity FAILED for ${failed} pair(s) (legacy vs dist). See ${path.relative(ROOT, OUT_DIR)}/`);
   }
 
+  // Diagnostic pixel differences may warn; missing/invalid capture evidence may not.
+  if (captureFailed > 0) process.exit(2);
   if (failed > 0 && !WARN_ONLY) process.exit(1);
 })().catch((e) => {
   console.error('FATAL', e);

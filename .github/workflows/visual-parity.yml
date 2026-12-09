@@ -89,14 +89,14 @@ jobs:
         with:
           node-version: '22.23.4'
 
-      - name: Verify screenshot settle ordering
-        run: node scripts/visual-parity-screenshot-settle-contract-test.js
-
       - name: Install dependencies
         run: npm ci --no-audit --no-fund
 
       - name: Install Chromium for Playwright
         run: npx playwright install --with-deps chromium
+
+      - name: Verify screenshot settle ordering and browser capture
+        run: node scripts/visual-parity-screenshot-settle-contract-test.js --browser
 
       - name: Download fonts (if not in repo)
         run: node scripts/download-fonts.js || echo "Fonts download skipped"
