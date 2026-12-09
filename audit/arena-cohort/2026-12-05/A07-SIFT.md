@@ -96,7 +96,24 @@
 
 Классификатор вырос с 16 до **20 фикстур** — четыре новые ровно про `figure`: именованный `<figcaption>`, `aria-label`, безымянный (контейнер + подсказка на предыдущий текстовый заголовок) и «именованный `figure` не рекомендуется, пока есть текстовая секция».
 
-Проверено на этом дереве: `node scripts/scripture-occurrence-index-contract.mjs` — exit 0 (1389 ссылок / 3550 вхождений / 148 записей); `--dist=dist --host-report=…` — exit 0 (622 / 1930, 68 / 95); `node scripts/search-scripture-occurrence-card-contract.mjs` — exit 0 (3550/3550). Что **не** проверено: браузерный контракт модалки в песочнице не запускается (`chromium_headless_shell-1234` отсутствует) — по этой части новых утверждений нет.
+**Воспроизведено с нуля, а не переиспользовано.** Прогоны ниже сделаны в чистой среде: `npm ci` с нуля (Node **24.19.0**, npm **10.9.9** — отклонение от требуемых `>=22.23.4` заявлено), затем `npm run strangler:build:production-like` — **114** `index.html`, затем отчёт по свежему `dist` дал **тот же** `md5 3a25672135f9ce6ef1280f45556b58b3`, что закоммичен в артефакте. То есть артефакт не «дописан руками», а воспроизводим из исходников.
+
+| Контракт / гейт | Итог |
+|---|---|
+| `scripture-occurrence-index-contract.mjs` (source) | 0 — 1389 ссылок / 3550 вхождений / 148 записей |
+| `… --dist=dist` | 0 — 86 маршрутов |
+| `… --dist=dist --host-report=…` | 0 — 622 / 1930, 68 / 95, `md5 3a256721…` |
+| `… --dist=dist --enforce-hosts` | **1** с теми же 68 — ожидаемо, флаг выключен (#2445) |
+| `search-scripture-occurrence-card-contract.mjs` | 0 — 3550/3550, 5 негативных контролей |
+| `search-scripture-alias-parity-contract.mjs` | 0 — 3550/3550, 15/15 запросов |
+| `search-scripture-suggestion-contract.mjs` | 0 — 4 подсказки / 19 ссылок / 7 диапазонов |
+| `search-scripture-declared-reference-coverage-contract.mjs` | 0 — негативные контроли срабатывают |
+| `search-scripture-index-resilience-contract.mjs` | 0 — in-flight / retry / bounded |
+| `reader-search-handoff-unit-contract.mjs` | 0 — 11 кейсов |
+| `a07-kind-crosscheck.mjs` | 0 — 68/68 |
+| `workflows:check` | 0 |
+
+Что **не** проверено: браузерный контракт модалки в песочнице не запускается (`chromium_headless_shell-1234` отсутствует, CDN закрыт) — по C4 новых утверждений нет.
 
 ### Что намеренно оставлено без изменений и почему
 
