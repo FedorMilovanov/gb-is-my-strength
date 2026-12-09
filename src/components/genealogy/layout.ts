@@ -74,6 +74,7 @@ export function buildLayout(persons: Person[], opts: LayoutOptions): LayoutResul
       data: {
         name: p.name.ru,
         hebrew: p.name.he,
+        greek: p.name.greek,
         birthName: p.name.birthName,
         altName: p.name.altName,
         lineage: p.lineage,
