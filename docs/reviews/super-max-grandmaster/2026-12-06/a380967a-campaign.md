@@ -1425,6 +1425,29 @@ stages: count 8=8, stage ids одинаковы: True
 
 ---
 
+### F68. Владелец смержил #2504 в main (`6549ce69`, 11:11:08Z); композиция против нового main повторно доказана; labels детерминированно перевычислены
+
+**Событие, значимое для Atlas-полосы:** владелец влил **#2504** (`fix(atlas): account for excluded place cards and enforce 1:1 coverage in atlas-labels`) в `main` 2026-12-09T11:11:08Z squash/merge. Атласные файлы, изменённые в main 6519eb63→6549ce69: `data/atlas/generated/labels-levant.json`, `scripts/atlas-labels.js`, `scripts/atlas-labels-contract-test.js`. Ветка `arena/b7e9221c` эти файлы не трогает — merge нас ни в чём не ломает.
+
+**Проверка доставленного артефакта (read-only):**
+- labels на main: blob `bc14e45459a1e45ed254e94ea6f56b6fc5287df1`, sha256 `2dda63b6eb0c18c6b0ce0de9ff1a593696b6b9eaeb66d6a2cccbd5e8a61a2954` — **байт-в-байт совпадает с head PR** (`748b5d22`) — merge чистый, без догенерации;
+- `report`: `cardsTotal 123`, `excluded 45 (noLevant 21 / hasParent 6 / region 18)`, `placed 49`, `hiddenAtStatic 15`, `unresolved 0`;
+- ours×новый main → конфликт **только** `scripts/atlas-gate.js` (ожидаемо; единственные строки в общем домене).
+
+**Композиция ours×новый main + F62 gate (Node 22.23.4):** все контрактные записи зелёные — `G1/G2/G4/G5a/инвариант/G2-контракты/G2-куча/G7`; `atlas-data-check` green; placement **127 размещений, 0 HARD/SOFT**; promote-places-contract **26/26**; labels-freshness-contract **PASS**; единственный красный — **pre-existing G6** (Avraam `verified_waypoints 5→3`, `content_chars 61554→61454`) — наследован с main, не усугублён #2504.
+
+**Детерминированное перевычисление labels на composed-дереве** (наша нормализация placements + merged #2504 generator, read-only в /tmp, репозиторий не задет): sha256 **`bd8e8d6a82b311995f441abdd1a36e5a0122ecf46387268460b5f7b28b19de53`** (16 159 B, blob `1250a22e94b0557aa3c9853d2562898c5b7a32cf`); `cardsTotal 123`, `excluded 45 (noLevant 21 / hasParent 6 / region 18)`, `placed 50` (расхождение 49→50 именно от наших нормализованных placements), `hiddenAtStatic 14`, `unresolved 0`, `G2 PASS` — результат **идентичен прежнему измерению F61**, т.е. композированная регенерация воспроизводима побайтово. Для интеграции нашей ветки владелец может ожидать именно этот артефакт; коммит labels в репозитории не производился (правило: регенерация — за владельцем).
+
+**Расхождение freshness-check на composed-дереве** — ожидаемо: committed labels на main (49 placed) сгенерирован по данным без наших placements; наш freshness-check (сухарь в `/tmp`) закономерно fail-closed ("отличается от результата генератора"); это не defect ветки, это сигнал необходимости регенерации при интеграции.
+
+**GNOMON-вопрос #2512 остаётся открытым:** `assertNoDestructiveLoss` останавливает запись Emmaus-карточки (`exit 1`), см. `7548021390`; интеграция требует источникового решения, не скриптового promote. **§AL (SIFT)** — advisory, якорь не требует перегенерации; перепроектирование ни к чему. **Окружение опять восстановлено автоматически** (четвёртый случай); мы восстановили tip и довели F68 до ветки без потери untracked иностранных файлов.
+
+**Обновлённое состояние чужих PR:** #2504 **MERGED** (by owner); #2511 BLOCKED; #2512 BLOCKED (head `a5a77796`); #2513 NEW (`arena/c06570c0`, A05 BASALISK, genealogy G09 coverage+L1 — не Atlas); #2496 BEHIND (PDF lane); #2462 BEHIND (Atlas P0 corridor lane; ours×#2462 → gate-only); #2448 (координаты; ours×#2448 → CLEAN); #2445 (Avraam chronology; CLEAN). **0 check-runs** на всех наших коммитах.
+
+**Доставлено в этой волне:** F68 + повторные композиции и labels-репродукция. **Осталось владельческим:** применение F62 patch; G6 baseline ACK; регенерация labels нашей ветки (ожидаемый артефакт — `bd8e8d6a…`, имеется отпечаток); KA-волна; golden set «ДА»; #2448/#2454/#2512 решения; #2445 очерёдность; D2/D4/E1.
+
+---
+
 ### 7а. Пробел в охвате, который я обнаружил по ходу
 
 `atlas-gate.js`, `atlas-label-audit.js`, `atlas-data-check.js` и `atlas-inventory.js` **не вызываются ни из одного workflow**. Все четыре — ручные инструменты. Практическое следствие: у Atlas нет автоматического гейта качества данных в CI; `maps:validate` (в `validate:static-publication`) вызывает только `validate-map-routes.js` + `check-map-publication-status.js`, где проверяется публикация и структура маршрута, но не коллизии подписей, не геометрия маркеров и не инвентарь. Поэтому дефект D1 мог жить незамеченным: он никогда не запускался там, где кто-то смотрит на результат.
