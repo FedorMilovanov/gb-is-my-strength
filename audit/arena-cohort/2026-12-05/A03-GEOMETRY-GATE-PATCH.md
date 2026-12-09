@@ -432,3 +432,38 @@ gate 9/9 и transaction 17/17 (`gate-verification-plaincopy.json`,
 recovery дают целостность на следующем запуске, а не мгновенную атомарность; параллельный экспорт
 одного slug не поддерживается (single writer на каталог `images/atlas-export/`), читатели во время
 промоции могут видеть неполный trio до следующего запуска.
+
+### 5.9 Runbook владельцу и тройное подтверждение транспорта
+
+W406 независимо применил все 16 хунков `A03-final.diff` в памяти к `71b2d960` и получил
+`c65878c8389c` (exporter), `4ba670b431e9` (эффективный маршрут), `2feae99acc27` (sheet-engine).
+У меня те же три блоба получаются двумя независимыми путями: `git hash-object` по
+`patches/*.patched.js` и сборка из `refs/pull/2448/head` четырьмя helper'ами. Совпадение тройное:
+мой прогон, W398 (текст 15/16 хунков), W406 (в памяти).
+
+**Порядок для владельца `#2448`** (единственный writer, не мой):
+
+```bash
+# на ветке #2448, HEAD 71b2d960
+git apply -p1 audit/arena-cohort/2026-12-05/patches/A03-final.diff
+# либо четыре helper'а по порядку; каждый пинуется на BASE_BLOB и откажется при несовпадении:
+#   apply-a03-corridor-gate.sh → apply-a03-export-transaction.sh
+#   → apply-a03-export-visibility.sh → apply-a03-sheet-engine.sh
+
+git hash-object scripts/atlas-export-sheet.js                  scripts/lib/atlas-effective-route.js                  scripts/lib/sheet-engine.js
+# ожидание: c65878c8389c… / 4ba670b431e9… / 2feae99acc27…
+
+GB_PLAYWRIGHT_CHROMIUM=<chromium> node A03-geometry-gate-verify.cjs <unpatched> <patched> <evidence>   # 9/9
+GB_PLAYWRIGHT_CHROMIUM=<chromium> node A03-export-transaction-verify.cjs <patched> <evidence>          # 17/17
+GB_PLAYWRIGHT_CHROMIUM=<chromium> node A03-export-park-run.cjs <patched> <evidence>                    # 11/11
+```
+
+`A03-export-park-run.cjs` — воспроизводимый прогон парка (локальный HTTP-сервер + экспортёр), не gate
+и не отдельный suite; проверен на собранном дереве: 11/11, leftovers 0, sha256 всех 11 SVG совпадают
+с предыдущими прогонами парка побайтово (`export-park-committed-helper.json`).
+
+**Две границы, которые нельзя переобещать.**
+1. KANON-порядок стадий из #2466 сохраняется: патченный резолвер принимает исправленные стадии,
+   откатывать редакционную правку под старый guard нельзя.
+2. Патч даёт crash recovery комплекта и откат по журналу, но **не** мгновенную атомарность для
+   внешнего читателя: для неё нужен каталог-версия + атомарный указатель, это решение владельца.
