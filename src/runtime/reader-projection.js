@@ -235,8 +235,13 @@
 
   function speakableNodeAllowed(node, root) {
     if (!(node instanceof Element) || !root) return false;
+    const owner = projectionOwner(root);
     const isPageLead = node.matches('h1,.article-lead');
-    if (!root.contains(node) && !isPageLead) return false;
+    // NoteRegistry projects canonical publication endnotes immediately after
+    // </article> inside the projection owner as the explicit speakable/TTS
+    // endnote surface while inline markers inside the article stay excluded.
+    const isNoteEndnotes = node.matches('[data-note-registry-endnotes]');
+    if (!root.contains(node) && !isPageLead && !(isNoteEndnotes && owner && owner.contains(node))) return false;
     return !isExcluded(node, 'speakable');
   }
 
