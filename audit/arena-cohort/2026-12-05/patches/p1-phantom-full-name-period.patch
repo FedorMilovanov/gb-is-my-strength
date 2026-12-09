@@ -1,0 +1,64 @@
+diff --git a/data/scripture-search-index.json b/data/scripture-search-index.json
+index 380738375..07f91fd9c 100644
+--- a/data/scripture-search-index.json
++++ b/data/scripture-search-index.json
+@@ -14,10 +14,10 @@
+     "manifestItems": 105,
+     "indexedRoutes": 104,
+     "scannedSourceFiles": 566,
+-    "references": 1389,
+-    "occurrences": 3550,
++    "references": 1388,
++    "occurrences": 3549,
+     "canonicalTextRecords": 148,
+-    "referencesWithoutCanonicalText": 1241,
++    "referencesWithoutCanonicalText": 1240,
+     "chapterRanges": 45,
+     "manifestOccurrences": 32,
+     "kartyHubOccurrences": 1,
+@@ -22261,32 +22261,6 @@
+         }
+       ]
+     },
+-    {
+-      "id": "matfeya:2",
+-      "bookId": "matfeya",
+-      "testament": "NT",
+-      "key": "2",
+-      "kind": "chapter",
+-      "label": "Матфея 2",
+-      "canonicalText": null,
+-      "canonicalSource": null,
+-      "occurrences": [
+-        {
+-          "url": "/nagornaya/chast-4/",
+-          "title": "Можно ли доверять Евангелиям? Богодухновенность и Нагорная проповедь",
+-          "context": "ество евангелиста?» 19 Если Матфей мог вложить в уста Христа целые абзацы, которых Тот никогда не произносил, — канонический текст теряет статус Слова Божьего и становится словом Матфея. 2. «Иисус Семинар» (The Jesus Seminar). В 1980–90-е годы группа представителей радикальной критической школы (Р. Функ, Д. Кроссан) превратила богословскую оценку текстов…",
+-          "anchor": null,
+-          "raw": "Матфея. 2",
+-          "topics": [
+-            "Матфей 6",
+-            "Молитва",
+-            "Нагорная проповедь"
+-          ],
+-          "sourceOwner": "src/components/nagornaya/chast-4/NagornayaChast4MainShell.astro",
+-          "sourceKind": "astro-source"
+-        }
+-      ]
+-    },
+     {
+       "id": "matfeya:3:8",
+       "bookId": "matfeya",
+diff --git a/scripts/build-scripture-occurrence-index.mjs b/scripts/build-scripture-occurrence-index.mjs
+index 0435c92f2..23b31672a 100644
+--- a/scripts/build-scripture-occurrence-index.mjs
++++ b/scripts/build-scripture-occurrence-index.mjs
+@@ -104,7 +104,7 @@ function aliasPattern(alias) {
+     else if (/[‐‑‒–—−-]/u.test(char)) output += '[‐‑‒–—−-]';
+     else output += char.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+   }
+-  return output + '\\.?';
++  return output + (String(alias || '').trim().endsWith('.') ? '\\.' : '');
+ }
+ 
+ function createReferenceRegex(registry) {
