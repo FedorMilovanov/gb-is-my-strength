@@ -1,0 +1,51 @@
+{
+  "generatedFrom": {
+    "index": "data/scripture-search-index.json",
+    "indexContract": "SEARCH-P1-04-S1-source-owned-occurrence-index",
+    "indexSchemaVersion": 1
+  },
+  "counts": {
+    "references": 1389,
+    "occurrences": 3550,
+    "uniqueUrlRef": 2131,
+    "cardsByUrlAnchor": 3007,
+    "anchoredOccurrences": 1930,
+    "unanchoredOccurrences": 1620,
+    "distinctUrls": 86,
+    "distinctBookIds": 58,
+    "canonicalTextRecords": 148
+  },
+  "bookCoverage": {
+    "registryBooks": 66,
+    "indexBookIdsNotInRegistry": []
+  },
+  "routes": {
+    "ownershipRoutes": 114,
+    "indexUrlsMissingFromOwnership": []
+  },
+  "unexpectedKeyShapes": [],
+  "verseSuffixAlphabet": {
+    "cyrillic": [
+      {
+        "id": "luki:6:21а",
+        "label": "Луки 6:21а"
+      },
+      {
+        "id": "luki:6:21б",
+        "label": "Луки 6:21б"
+      },
+      {
+        "id": "2timofeyu:4:2б",
+        "label": "2 Тимофею 4:2б"
+      }
+    ],
+    "latin": [
+      {
+        "id": "rimlyanam:7:25b",
+        "label": "Римлянам 7:25b"
+      }
+    ]
+  },
+  "invariantProblems": [],
+  "verdict": "internal-consistency-ok"
+}

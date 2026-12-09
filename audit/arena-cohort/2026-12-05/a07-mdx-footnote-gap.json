@@ -1,0 +1,403 @@
+{
+  "rules": [
+    "reference taken from a footnote definition line masked by the index builder",
+    "definition rendered iff its marker appears in body prose (GFM emits only referenced notes)",
+    "pair covered iff the route already has that verse, a containing range, or the chapter",
+    "abbreviations resolved only through data/bible/books.json aliases (non-canonical works excluded)"
+  ],
+  "files": [
+    {
+      "file": "src/content/articles/angely-pod-mrakom-iuda-6-7-2-petra-2.mdx",
+      "route": "/hard-texts/angely-pod-mrakom-iuda-6-7-2-petra-2/",
+      "definitions": 13,
+      "renderedDefinitions": 13,
+      "canonicalRefs": 0,
+      "renderedRefs": 0,
+      "coveredRefs": 0,
+      "newRefs": 0,
+      "entries": []
+    },
+    {
+      "file": "src/content/articles/blagovestie-mertvym-1-petra-4-5-6.mdx",
+      "route": "/hard-texts/blagovestie-mertvym-1-petra-4-5-6/",
+      "definitions": 6,
+      "renderedDefinitions": 6,
+      "canonicalRefs": 0,
+      "renderedRefs": 0,
+      "coveredRefs": 0,
+      "newRefs": 0,
+      "entries": []
+    },
+    {
+      "file": "src/content/articles/duhi-v-temnice-noi-kreshchenie-pobeda.mdx",
+      "route": "/hard-texts/duhi-v-temnice-noi-kreshchenie-pobeda/",
+      "definitions": 15,
+      "renderedDefinitions": 15,
+      "canonicalRefs": 5,
+      "renderedRefs": 5,
+      "coveredRefs": 3,
+      "newRefs": 2,
+      "entries": [
+        {
+          "refId": "1petra:3:13",
+          "definitionId": "1",
+          "rendered": true,
+          "chapter": 3,
+          "verse": 13,
+          "book": "1petra",
+          "covered": false
+        },
+        {
+          "refId": "1korinfyanam:12:13",
+          "definitionId": "14",
+          "rendered": true,
+          "chapter": 12,
+          "verse": 13,
+          "book": "1korinfyanam",
+          "covered": true
+        },
+        {
+          "refId": "rimlyanam:6:3",
+          "definitionId": "14",
+          "rendered": true,
+          "chapter": 6,
+          "verse": 3,
+          "book": "rimlyanam",
+          "covered": false
+        },
+        {
+          "refId": "galatam:3:27",
+          "definitionId": "14",
+          "rendered": true,
+          "chapter": 3,
+          "verse": 27,
+          "book": "galatam",
+          "covered": true
+        },
+        {
+          "refId": "kolossyanam:2:12",
+          "definitionId": "14",
+          "rendered": true,
+          "chapter": 2,
+          "verse": 12,
+          "book": "kolossyanam",
+          "covered": true
+        }
+      ]
+    },
+    {
+      "file": "src/content/articles/enoh-prorochestvoval-iuda-14-15-4q204.mdx",
+      "route": "/hard-texts/enoh-prorochestvoval-iuda-14-15-4q204/",
+      "definitions": 10,
+      "renderedDefinitions": 10,
+      "canonicalRefs": 0,
+      "renderedRefs": 0,
+      "coveredRefs": 0,
+      "newRefs": 0,
+      "entries": []
+    },
+    {
+      "file": "src/content/articles/kniga-enoha-kotoroy-ne-bylo-kak-raznye-proizvedeniya-stali-korpusom.mdx",
+      "route": "/hard-texts/kniga-enoha-kotoroy-ne-bylo-kak-raznye-proizvedeniya-stali-korpusom/",
+      "definitions": 27,
+      "renderedDefinitions": 27,
+      "canonicalRefs": 0,
+      "renderedRefs": 0,
+      "coveredRefs": 0,
+      "newRefs": 0,
+      "entries": []
+    },
+    {
+      "file": "src/content/articles/mozhno-li-doveryat-1-enohu-kanonicheskiy-audit.mdx",
+      "route": "/hard-texts/mozhno-li-doveryat-1-enohu-kanonicheskiy-audit/",
+      "definitions": 26,
+      "renderedDefinitions": 26,
+      "canonicalRefs": 21,
+      "renderedRefs": 21,
+      "coveredRefs": 5,
+      "newRefs": 16,
+      "entries": [
+        {
+          "refId": "deyaniya:17:28",
+          "definitionId": "2",
+          "rendered": true,
+          "chapter": 17,
+          "verse": 28,
+          "book": "deyaniya",
+          "covered": false
+        },
+        {
+          "refId": "titu:1:12",
+          "definitionId": "2",
+          "rendered": true,
+          "chapter": 1,
+          "verse": 12,
+          "book": "titu",
+          "covered": false
+        },
+        {
+          "refId": "bytie:6:1",
+          "definitionId": "4",
+          "rendered": true,
+          "chapter": 6,
+          "verse": 1,
+          "book": "bytie",
+          "covered": true
+        },
+        {
+          "refId": "iov:1:6",
+          "definitionId": "4",
+          "rendered": true,
+          "chapter": 1,
+          "verse": 6,
+          "book": "iov",
+          "covered": true
+        },
+        {
+          "refId": "2petra:2:4",
+          "definitionId": "12",
+          "rendered": true,
+          "chapter": 2,
+          "verse": 4,
+          "book": "2petra",
+          "covered": true
+        },
+        {
+          "refId": "vtorozakonie:18:9",
+          "definitionId": "6",
+          "rendered": true,
+          "chapter": 18,
+          "verse": 9,
+          "book": "vtorozakonie",
+          "covered": false
+        },
+        {
+          "refId": "ishod:22:18",
+          "definitionId": "6",
+          "rendered": true,
+          "chapter": 22,
+          "verse": 18,
+          "book": "ishod",
+          "covered": false
+        },
+        {
+          "refId": "galatam:5:20",
+          "definitionId": "6",
+          "rendered": true,
+          "chapter": 5,
+          "verse": 20,
+          "book": "galatam",
+          "covered": false
+        },
+        {
+          "refId": "bytie:4:20",
+          "definitionId": "6",
+          "rendered": true,
+          "chapter": 4,
+          "verse": 20,
+          "book": "bytie",
+          "covered": false
+        },
+        {
+          "refId": "ishod:35:30",
+          "definitionId": "6",
+          "rendered": true,
+          "chapter": 35,
+          "verse": 30,
+          "book": "ishod",
+          "covered": false
+        },
+        {
+          "refId": "ieremiya:17:9",
+          "definitionId": "8",
+          "rendered": true,
+          "chapter": 17,
+          "verse": 9,
+          "book": "ieremiya",
+          "covered": true
+        },
+        {
+          "refId": "marka:7:20",
+          "definitionId": "8",
+          "rendered": true,
+          "chapter": 7,
+          "verse": 20,
+          "book": "marka",
+          "covered": false
+        },
+        {
+          "refId": "rimlyanam:5:12",
+          "definitionId": "8",
+          "rendered": true,
+          "chapter": 5,
+          "verse": 12,
+          "book": "rimlyanam",
+          "covered": false
+        },
+        {
+          "refId": "1korinfyanam:15:21",
+          "definitionId": "8",
+          "rendered": true,
+          "chapter": 15,
+          "verse": 21,
+          "book": "1korinfyanam",
+          "covered": false
+        },
+        {
+          "refId": "iakova:1:14",
+          "definitionId": "8",
+          "rendered": true,
+          "chapter": 1,
+          "verse": 14,
+          "book": "iakova",
+          "covered": false
+        },
+        {
+          "refId": "matfeya:25:41",
+          "definitionId": "12",
+          "rendered": true,
+          "chapter": 25,
+          "verse": 41,
+          "book": "matfeya",
+          "covered": false
+        },
+        {
+          "refId": "marka:1:23",
+          "definitionId": "12",
+          "rendered": true,
+          "chapter": 1,
+          "verse": 23,
+          "book": "marka",
+          "covered": false
+        },
+        {
+          "refId": "luki:8:27",
+          "definitionId": "12",
+          "rendered": true,
+          "chapter": 8,
+          "verse": 27,
+          "book": "luki",
+          "covered": false
+        },
+        {
+          "refId": "efesyanam:6:12",
+          "definitionId": "12",
+          "rendered": true,
+          "chapter": 6,
+          "verse": 12,
+          "book": "efesyanam",
+          "covered": false
+        },
+        {
+          "refId": "otkrovenie:12:7",
+          "definitionId": "12",
+          "rendered": true,
+          "chapter": 12,
+          "verse": 7,
+          "book": "otkrovenie",
+          "covered": false
+        },
+        {
+          "refId": "1timofeyu:2:5",
+          "definitionId": "13",
+          "rendered": true,
+          "chapter": 2,
+          "verse": 5,
+          "book": "1timofeyu",
+          "covered": true
+        }
+      ]
+    }
+  ],
+  "totals": {
+    "filesWithFootnoteDefinitions": 6,
+    "definitions": 97,
+    "canonicalRefs": 26,
+    "refsInRenderedDefinitions": 26,
+    "coveredPairs": 8,
+    "newPairs": 18
+  },
+  "newPairs": [
+    {
+      "route": "/hard-texts/duhi-v-temnice-noi-kreshchenie-pobeda/",
+      "refId": "1petra:3:13"
+    },
+    {
+      "route": "/hard-texts/duhi-v-temnice-noi-kreshchenie-pobeda/",
+      "refId": "rimlyanam:6:3"
+    },
+    {
+      "route": "/hard-texts/mozhno-li-doveryat-1-enohu-kanonicheskiy-audit/",
+      "refId": "1korinfyanam:15:21"
+    },
+    {
+      "route": "/hard-texts/mozhno-li-doveryat-1-enohu-kanonicheskiy-audit/",
+      "refId": "bytie:4:20"
+    },
+    {
+      "route": "/hard-texts/mozhno-li-doveryat-1-enohu-kanonicheskiy-audit/",
+      "refId": "deyaniya:17:28"
+    },
+    {
+      "route": "/hard-texts/mozhno-li-doveryat-1-enohu-kanonicheskiy-audit/",
+      "refId": "efesyanam:6:12"
+    },
+    {
+      "route": "/hard-texts/mozhno-li-doveryat-1-enohu-kanonicheskiy-audit/",
+      "refId": "galatam:5:20"
+    },
+    {
+      "route": "/hard-texts/mozhno-li-doveryat-1-enohu-kanonicheskiy-audit/",
+      "refId": "iakova:1:14"
+    },
+    {
+      "route": "/hard-texts/mozhno-li-doveryat-1-enohu-kanonicheskiy-audit/",
+      "refId": "ishod:22:18"
+    },
+    {
+      "route": "/hard-texts/mozhno-li-doveryat-1-enohu-kanonicheskiy-audit/",
+      "refId": "ishod:35:30"
+    },
+    {
+      "route": "/hard-texts/mozhno-li-doveryat-1-enohu-kanonicheskiy-audit/",
+      "refId": "luki:8:27"
+    },
+    {
+      "route": "/hard-texts/mozhno-li-doveryat-1-enohu-kanonicheskiy-audit/",
+      "refId": "marka:1:23"
+    },
+    {
+      "route": "/hard-texts/mozhno-li-doveryat-1-enohu-kanonicheskiy-audit/",
+      "refId": "marka:7:20"
+    },
+    {
+      "route": "/hard-texts/mozhno-li-doveryat-1-enohu-kanonicheskiy-audit/",
+      "refId": "matfeya:25:41"
+    },
+    {
+      "route": "/hard-texts/mozhno-li-doveryat-1-enohu-kanonicheskiy-audit/",
+      "refId": "otkrovenie:12:7"
+    },
+    {
+      "route": "/hard-texts/mozhno-li-doveryat-1-enohu-kanonicheskiy-audit/",
+      "refId": "rimlyanam:5:12"
+    },
+    {
+      "route": "/hard-texts/mozhno-li-doveryat-1-enohu-kanonicheskiy-audit/",
+      "refId": "titu:1:12"
+    },
+    {
+      "route": "/hard-texts/mozhno-li-doveryat-1-enohu-kanonicheskiy-audit/",
+      "refId": "vtorozakonie:18:9"
+    }
+  ],
+  "unresolvedAbbreviations": [
+    "1 Енох",
+    "3 Мак",
+    "Неффалима",
+    "Сопоставление",
+    "Формула",
+    "Чтение",
+    "Юбилеи"
+  ]
+}
