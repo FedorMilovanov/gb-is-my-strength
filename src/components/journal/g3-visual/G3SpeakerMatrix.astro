@@ -44,7 +44,7 @@ if (new Set(data.rows.map(row => row.id)).size !== data.rows.length ||
     <label>Год конференции<select><option value="">Все годы</option>{years.map(year => <option value={year}>{year}</option>)}</select></label>
     <button type="button">Сбросить</button>
   </div>
-  <p class="gm-status" role="status" hidden></p>
+  <p class="gm-status" role="status" data-print-policy="exclude" hidden></p>
   <div class="gm-head" aria-hidden="true"><span>Имя в каталоге</span>{years.map(year => <span>{year}</span>)}</div>
   <ul class="gm-list" role="list">
     {data.rows.map(row => <li class="gm-row" data-years={row.years.join(' ')}>

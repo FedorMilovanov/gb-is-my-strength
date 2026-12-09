@@ -329,10 +329,30 @@ function entry(path = '/articles/gill-ii/', extra = {}) {
   const search = readFileSync(new URL('../js/search.js', import.meta.url), 'utf8');
   assert.ok(search.includes('__gbOpenArticleResult(e.article,e.isExactScripture)'), 'selection forwards exact-result authority');
   assert.ok(search.includes('image:null,isExactScripture:!0'), 'preview retains exact-result authority');
-  assert.ok(search.includes('exactScripture:!!(exactScripture||e.isExactScripture)'), 'preview and result both forward authority');
+  // A07/C2: an exact-result claim is only honest when the URL actually carries a
+  // fragment. Route-only occurrences used to pass exactScripture:true as well, which
+  // short-circuited prepare() and dropped the reader at the top of the document with
+  // no literal-query attempt and no fallback signal.
+  assert.ok(
+    search.includes('exactScripture:!!(exactScripture||e.isExactScripture)&&-1!==String(t).indexOf("#")'),
+    'exact-result authority must require a real fragment in the destination URL',
+  );
 }
 
 
+
+// A07/C2 — a route-only occurrence must reach the reader as a literal-query handoff
+// (so the reader may highlight it), not as an exact destination that short-circuits.
+{
+  const state = harness();
+  const href = '/articles/gill-ii/';
+  const url = state.prepare(href, 'Бытие 3:9', { exactScripture: false });
+  assert.equal(new URL(url).hash, '', 'route-only occurrence keeps the bare URL');
+  const record = state.storage.get(KEY);
+  assert.ok(record, 'route-only occurrence must record a literal-query handoff');
+  assert.equal(JSON.parse(record).query, 'Бытие 3:9');
+  assert.equal(JSON.parse(record).path, '/articles/gill-ii/');
+}
 
 // A hub page used to be a silent dead end. Its prose lives in <main>, marked by
 // Pagefind, while targetArticle() only knew `article`. Returning null meant

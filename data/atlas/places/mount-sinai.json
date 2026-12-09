@@ -5,7 +5,7 @@
     "he": "הַר סִינַי · חֹרֵב"
   },
   "type": "mountain",
-  "notes": "SUB-LOCATION: проверить parentId | parent-candidate: sinai (записи нет — место самостоятельное)",
+  "notes": "SUB-LOCATION: проверить parentId | review-hold: P0-досье в Research (крупнейшая дискуссия локализации) | parent-candidate: sinai (записи нет — место самостоятельное)",
   "placements": {
     "levant": {
       "x": 560,
@@ -18,7 +18,7 @@
       "localId": "sinai"
     }
   ],
-  "needsReview": false,
+  "needsReview": true,
   "sameAs": {
     "openbible": "mount-sinai",
     "wikidata": "Q377485"
