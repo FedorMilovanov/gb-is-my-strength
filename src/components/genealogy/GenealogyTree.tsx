@@ -91,6 +91,10 @@ function GenealogyTreeContent({ persons, eras, relations = [] }: GenealogyTreePr
   const splitOpener = useRef<HTMLButtonElement | null>(null);
   const [showMiniMap, setShowMiniMap] = useState(false);
   const [showSplit, setShowSplit] = useState(false);
+  const [showJacobCluster, setShowJacobCluster] = useState(false);
+  const jacobClusterOpener = useRef<HTMLButtonElement | null>(null);
+  const [pendingNavigationId, setPendingNavigationId] = useState<string | null>(null);
+  const [navigationNotice, setNavigationNotice] = useState<string | null>(null);
   const canvasRoot = useRef<HTMLDivElement | null>(null);
   const [canvasSize, setCanvasSize] = useState({ width: 0, height: 0 });
   const [camera, setCamera] = useState<Viewport>({ x: 0, y: 0, zoom: 0.04 });
@@ -122,6 +126,25 @@ function GenealogyTreeContent({ persons, eras, relations = [] }: GenealogyTreePr
   const { nodes: laidNodes, edges: laidEdges, goldenPath, bounds } = useMemo(
     () => buildLayout(persons, { showGolden, showLineage }), [persons, showGolden, showLineage],
   );
+  const personById = useMemo(() => new Map(persons.map(person => [person.id, person])), [persons]);
+  const jacobSons = useMemo(() => persons.filter(person => person.father === 'jacob' && person.gender === 'm'), [persons]);
+  const jacobSonGroups = useMemo(() => {
+    const groups = new Map<string, Person[]>();
+    for (const person of jacobSons) {
+      const mother = person.mother ? personById.get(person.mother) : null;
+      const key = mother ? `mother:${mother.id}` : person.mother ? 'mother-unpublished' : 'mother-unrecorded';
+      groups.set(key, [...(groups.get(key) ?? []), person]);
+    }
+    return [...groups].map(([id, members]) => ({
+      id,
+      label: id.startsWith('mother:')
+        ? personById.get(id.slice('mother:'.length))?.name.ru ?? 'Связь с матерью не опубликована'
+        : id === 'mother-unpublished'
+          ? 'Материнская связь не включена в publishable-ядро'
+          : 'Мать в опубликованной модели не указана',
+      members,
+    }));
+  }, [jacobSons, personById]);
 
   // ── Search match ──
   const searchResults = useMemo(() => searchGenealogyPeople(persons, search), [persons, search]);
@@ -333,6 +356,30 @@ function GenealogyTreeContent({ persons, eras, relations = [] }: GenealogyTreePr
     setActiveId(id);
   }, [laidNodes, reducedMotion]);
 
+  const navigateToPerson = useCallback((personId: string) => {
+    const target = personById.get(personId);
+    if (!target) return;
+    setSelectedRelation(null);
+    setRelationReturnFocusId(null);
+    setActiveId(personId);
+    setSelected(target);
+    setNavigationNotice(null);
+    if (!laidNodes.some(node => node.id === personId)) {
+      const currentFilter = LINEAGE_FILTERS.find(filter => filter.id === showLineage)?.label ?? 'текущий';
+      setNavigationNotice(`Фильтр «${currentFilter}» снят, чтобы показать ${target.name.ru}.`);
+      setShowLineage('all');
+      setPendingNavigationId(personId);
+      return;
+    }
+    focusPerson(personId, 1, 0);
+  }, [personById, laidNodes, showLineage, focusPerson]);
+
+  useEffect(() => {
+    if (!pendingNavigationId || !laidNodes.some(node => node.id === pendingNavigationId)) return;
+    focusPerson(pendingNavigationId, 1, 0);
+    setPendingNavigationId(null);
+  }, [pendingNavigationId, laidNodes, focusPerson]);
+
   const onNodeClick = useCallback((_evt: React.MouseEvent, node: Node) => {
     setSelectedRelation(null);
     setRelationReturnFocusId(null);
@@ -362,6 +409,7 @@ function GenealogyTreeContent({ persons, eras, relations = [] }: GenealogyTreePr
   }, []);
 
   const changeLineage = useCallback((filter: LineageFilter) => {
+    setNavigationNotice(null);
     setShowLineage(filter);
     setSearch('');
     setSearchSelectionId(null);
@@ -605,9 +653,48 @@ function GenealogyTreeContent({ persons, eras, relations = [] }: GenealogyTreePr
             aria-pressed={showLineage === l.id}>{l.label}</button>)}
           <button type="button" onClick={() => setShowGolden(g => !g)} aria-pressed={showGolden}
             title="Золотая мессианская нить">✦ Нить</button>
+          <button ref={jacobClusterOpener} type="button" aria-expanded={showJacobCluster}
+            aria-controls="genealogy-jacob-sons" onClick={() => setShowJacobCluster(open => !open)}>
+            Сыны Иакова · {jacobSons.length}
+          </button>
 
         </div>
       </div>
+      {showJacobCluster && <aside id="genealogy-jacob-sons" className="genealogy-family-cluster" aria-labelledby="genealogy-jacob-sons-title"
+        onKeyDown={event => {
+          if (event.key !== 'Escape') return;
+          event.preventDefault();
+          setShowJacobCluster(false);
+          jacobClusterOpener.current?.focus({ preventScroll: true });
+        }}>
+        <header className="genealogy-family-cluster__header">
+          <div>
+            <p>Раскрытая семья · отец указан в модели</p>
+            <h3 id="genealogy-jacob-sons-title">Сыны Иакова <span>{jacobSons.length}</span></h3>
+          </div>
+          <button type="button" aria-label="Свернуть семью Иакова" onClick={() => {
+            setShowJacobCluster(false);
+            jacobClusterOpener.current?.focus({ preventScroll: true });
+          }}>×</button>
+        </header>
+        <p className="genealogy-family-cluster__note">
+          Состав построен по опубликованным связям «отец → сын». Материнские группы показаны только там, где связь включена в эту модель.
+        </p>
+        <div className="genealogy-family-cluster__groups">
+          {jacobSonGroups.map(group => <section key={group.id} aria-label={`${group.label}: ${group.members.length}`}>
+            <h4>{group.label} <span>{group.members.length}</span></h4>
+            <ul>{group.members.map(person => <li key={person.id}>
+              <button type="button" data-genealogy-cluster-person={person.id} onClick={() => {
+                setShowJacobCluster(false);
+                navigateToPerson(person.id);
+              }}>
+                <strong>{person.name.ru}</strong>
+                {person.ref && <span>{person.ref}</span>}
+              </button>
+            </li>)}</ul>
+          </section>)}
+        </div>
+      </aside>}
       <div ref={canvasRoot} className="genealogy-canvas">
         <ReactFlow
           nodes={flowNodes} onNodesChange={onNodesChange} edges={displayEdges}
@@ -648,6 +735,7 @@ function GenealogyTreeContent({ persons, eras, relations = [] }: GenealogyTreePr
       <div className="genealogy-status">
         <div><strong>{detailLabel}</strong><span>Показано {visibleCount} из {laidNodes.length}</span></div>
         <p>{detailLevel < 2 ? 'Пунктир — путь через скрытые персоны. Нажмите имя, чтобы раскрыть ветвь.' : 'Схема поколений: расстояния не обозначают годы.'}</p>
+        {navigationNotice && <p role="status" aria-live="polite">{navigationNotice}</p>}
         {activeId && <button type="button" data-genealogy-focus-count onClick={() => { setActiveId(null); setSelected(null); setSelectedRelation(null); setRelationReturnFocusId(null); }}>
           Фокус: {visibleFocusCount} из {focusLineageIds?.size ?? 0} · Сбросить
         </button>}
@@ -662,15 +750,7 @@ function GenealogyTreeContent({ persons, eras, relations = [] }: GenealogyTreePr
           setRelationReturnFocusId(returnId);
           setSelectedRelation(relation);
         }}
-        onNavigatePerson={personId => {
-          const target = persons.find(person => person.id === personId);
-          if (!target) return;
-          setSelectedRelation(null);
-          setRelationReturnFocusId(null);
-          setActiveId(personId);
-          setSelected(target);
-          focusPerson(personId, 1, 0);
-        }}
+        onNavigatePerson={navigateToPerson}
         onClose={() => {
           if (selected) setKeyboardTarget({ id: selected.id });
           setSelected(null);

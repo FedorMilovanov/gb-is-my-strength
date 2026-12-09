@@ -85,6 +85,24 @@ function assertGenealogyFallbackThemeSourceContract() {
     'Genealogy client:only fallback must remain native Astro content without a custom loader script');
 }
 
+function assertJacobFamilyAndFilteredNavigationContract() {
+  const source = fs.readFileSync(GENEALOGY_TREE_SOURCE_PATH, 'utf8');
+  assert.match(source, /persons\.filter\(person => person\.father === 'jacob' && person\.gender === 'm'\)/,
+    'Jacob family membership must come from the publishable father relationship, not draft cluster counts');
+  assert.match(source, /aria-controls="genealogy-jacob-sons"[\s\S]*Сыны Иакова · \{jacobSons\.length\}/,
+    'Jacob family disclosure must expose its actual membership count');
+  assert.match(source, /setNavigationNotice\(`Фильтр[\s\S]*setShowLineage\('all'\)[\s\S]*setPendingNavigationId\(personId\)/,
+    'Navigation to a filtered-out family member must disclose filter reset and defer camera movement');
+  assert.match(source, /if \(!pendingNavigationId \|\| !laidNodes\.some\(node => node\.id === pendingNavigationId\)\) return;[\s\S]*focusPerson\(pendingNavigationId/,
+    'Deferred navigation must focus only after the target node is in the rendered layout');
+  assert.match(source, /setNavigationNotice\(null\);[\s\S]*const active = persons\.find/,
+    'An explicit lineage-filter change must clear the automatic-navigation notice');
+  for (const token of ['.genealogy-family-cluster {', '.genealogy-family-cluster__groups {']) {
+    const css = fs.readFileSync(GENEALOGY_TREE_CSS_PATH, 'utf8');
+    assert.ok(css.includes(token), `Missing family disclosure styling: ${token}`);
+  }
+}
+
 const ROOT = path.resolve(process.cwd());
 const DIST = path.join(ROOT, 'dist');
 const REPORT_DIR = process.env.GENEALOGY_REPORT_DIR
@@ -99,6 +117,7 @@ const GENEALOGY_ROUTE_SOURCE_PATH = path.join(ROOT, 'src', 'pages', 'rodosloviye
 assertGospelContract();
 assertGenealogyGeometryContract();
 assertGenealogyFallbackThemeSourceContract();
+assertJacobFamilyAndFilteredNavigationContract();
 const BROWSERS = { chromium, webkit, firefox };
 // WebKit emits this delivery diagnostic from ReactFlow's internal observers
 // during controlled viewport updates. Keep it visible in the report while

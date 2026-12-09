@@ -459,3 +459,123 @@ html.dark .genealogy-app {
     border-radius: 16px 16px 0 0;
   }
 }
+
+.genealogy-family-cluster {
+  position: absolute;
+  z-index: 54;
+  top: min(164px, 36dvh);
+  right: 12px;
+  bottom: 102px;
+  width: min(370px, calc(100% - 24px));
+  min-width: 0;
+  overflow: auto;
+  padding: 16px;
+  border: 1px solid var(--genealogy-border);
+  border-radius: 16px;
+  color: var(--genealogy-text);
+  background: var(--genealogy-detail-bg);
+  box-shadow: 0 14px 42px #0005;
+  overscroll-behavior: contain;
+}
+
+.genealogy-family-cluster__header {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.genealogy-family-cluster__header p {
+  margin: 0 44px 4px 0;
+  color: var(--genealogy-muted);
+  font: 11px/1.4 system-ui, sans-serif;
+}
+
+.genealogy-family-cluster__header h3 {
+  margin: 0;
+  color: var(--genealogy-text);
+  font: 600 20px/1.25 "Lora", Georgia, serif;
+}
+
+.genealogy-family-cluster__header h3 span,
+.genealogy-family-cluster__groups h4 span {
+  color: var(--genealogy-gold);
+  font: 600 12px/1 system-ui, sans-serif;
+}
+
+.genealogy-family-cluster__header button {
+  flex: 0 0 44px;
+  width: 44px;
+  height: 44px;
+  padding: 0;
+  font-size: 20px;
+}
+
+.genealogy-family-cluster__note {
+  margin: 12px 0;
+  padding: 10px 11px;
+  border-left: 2px solid var(--genealogy-gold);
+  color: var(--genealogy-muted);
+  background: var(--genealogy-soft-surface);
+  font: 12px/1.5 system-ui, sans-serif;
+}
+
+.genealogy-family-cluster__groups { display: grid; gap: 12px; }
+.genealogy-family-cluster__groups section { min-width: 0; }
+.genealogy-family-cluster__groups h4 {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 10px;
+  margin: 0 0 6px;
+  padding-bottom: 5px;
+  border-bottom: 1px solid var(--genealogy-border);
+  color: var(--genealogy-section-text);
+  font: 600 12px/1.35 system-ui, sans-serif;
+}
+.genealogy-family-cluster__groups ul {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 5px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.genealogy-family-cluster__groups li { min-width: 0; }
+.genealogy-family-cluster__groups li button {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  align-items: flex-start;
+  width: 100%;
+  min-height: 48px;
+  min-width: 0;
+  padding: 7px 9px;
+  text-align: left;
+}
+.genealogy-family-cluster__groups li strong {
+  overflow-wrap: anywhere;
+  font-size: 12px;
+}
+.genealogy-family-cluster__groups li span {
+  overflow: hidden;
+  max-width: 100%;
+  color: var(--genealogy-muted);
+  font-size: 10px;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+@media (max-width: 639px) {
+  .genealogy-family-cluster {
+    top: auto;
+    right: 8px;
+    bottom: calc(100px + env(safe-area-inset-bottom, 0px));
+    left: 8px;
+    width: auto;
+    max-height: min(58dvh, 520px);
+    padding: 14px;
+    border-radius: 16px;
+  }
+  .genealogy-family-cluster__groups ul { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
