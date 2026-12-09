@@ -350,7 +350,9 @@ const EXPECTED_PERSON_NODES = RUNTIME_PERSONS.length;
 
 function assertGenealogySearchContract() {
   const ambiguous = searchGenealogyPeople(RUNTIME_PERSONS, 'Иосиф (Лк)');
-  assert.deepEqual(ambiguous.map(result => result.person.id), ['joseph_lk', 'joseph_lk2'],
+  // Ties on name are broken by scripture reference, so the Joseph of Luke 3:24
+  // precedes the Joseph of Luke 3:26 — the order the genealogy itself reads in.
+  assert.deepEqual(ambiguous.map(result => result.person.id), ['joseph_lk2', 'joseph_lk'],
     'Duplicate Joseph/Luke identities must remain deterministic and separately selectable');
   assert.equal(automaticGenealogySearchResult(ambiguous, 'Иосиф (Лк)'), null,
     'Ambiguous exact duplicate name must not auto-select the first dataset row');
@@ -1639,20 +1641,20 @@ async function runViewport(browserName, browser, baseUrl, viewport, { skipFocus 
       `${browserName} ${viewport.width}x${viewport.height}: ambiguous search did not expose listbox`);
     const ambiguousIds = await ambiguousOptions.evaluateAll(options =>
       options.map(option => option.getAttribute('data-person-id')));
-    assert.deepEqual(ambiguousIds, ['joseph_lk', 'joseph_lk2'],
+    assert.deepEqual(ambiguousIds, ['joseph_lk2', 'joseph_lk'],
       `${browserName} ${viewport.width}x${viewport.height}: duplicate Joseph candidates were collapsed or reordered`);
     assert.equal(await page.locator('[data-genealogy-app]').getAttribute('data-genealogy-search-person'), null,
       `${browserName} ${viewport.width}x${viewport.height}: ambiguous search silently selected a person`);
     await search.press('ArrowDown');
-    assert.equal(await search.getAttribute('aria-activedescendant'), 'genealogy-search-option-joseph_lk',
+    assert.equal(await search.getAttribute('aria-activedescendant'), 'genealogy-search-option-joseph_lk2',
       `${browserName} ${viewport.width}x${viewport.height}: ArrowDown did not expose active search option`);
     await search.press('Enter');
     await page.waitForFunction(() =>
-      document.querySelector('[data-genealogy-app]')?.getAttribute('data-genealogy-search-person') === 'joseph_lk');
+      document.querySelector('[data-genealogy-app]')?.getAttribute('data-genealogy-search-person') === 'joseph_lk2');
     assert.equal(await search.getAttribute('aria-expanded'), 'false',
       `${browserName} ${viewport.width}x${viewport.height}: explicit search selection did not close listbox`);
     await waitForViewportStable(page);
-    assert.ok((await measurePersonViewport(page)).visibleIds.includes('joseph_lk'),
+    assert.ok((await measurePersonViewport(page)).visibleIds.includes('joseph_lk2'),
       `${browserName} ${viewport.width}x${viewport.height}: chosen duplicate Joseph was not centered into view`);
 
     await search.fill('');
@@ -1660,7 +1662,7 @@ async function runViewport(browserName, browser, baseUrl, viewport, { skipFocus 
     await searchList.waitFor({ state: 'attached' });
     await searchList.getByRole('option').first().waitFor({ state: 'visible' });
     await search.press('ArrowUp');
-    assert.equal(await search.getAttribute('aria-activedescendant'), 'genealogy-search-option-joseph_lk2',
+    assert.equal(await search.getAttribute('aria-activedescendant'), 'genealogy-search-option-joseph_lk',
       `${browserName} ${viewport.width}x${viewport.height}: ArrowUp did not wrap to the last duplicate candidate`);
     await search.press('Escape');
     assert.equal(await search.inputValue(), '',
@@ -1675,11 +1677,11 @@ async function runViewport(browserName, browser, baseUrl, viewport, { skipFocus 
     if (touch) await secondJoseph.tap();
     else await secondJoseph.click();
     await page.waitForFunction(() =>
-      document.querySelector('[data-genealogy-app]')?.getAttribute('data-genealogy-search-person') === 'joseph_lk2');
+      document.querySelector('[data-genealogy-app]')?.getAttribute('data-genealogy-search-person') === 'joseph_lk');
     assert.equal(await search.getAttribute('aria-expanded'), 'false',
       `${browserName} ${viewport.width}x${viewport.height}: pointer selection left ambiguous listbox open`);
     await waitForViewportStable(page);
-    assert.ok((await measurePersonViewport(page)).visibleIds.includes('joseph_lk2'),
+    assert.ok((await measurePersonViewport(page)).visibleIds.includes('joseph_lk'),
       `${browserName} ${viewport.width}x${viewport.height}: pointer-selected second Joseph was not centered`);
     await search.fill('');
 

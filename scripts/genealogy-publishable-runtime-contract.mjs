@@ -23,6 +23,32 @@ assert(publishablePersons.find(person => person.v1Id === 'joram')?.id === 'jehor
 assert(publishablePersons.find(person => person.v1Id === 'abihud_mt')?.id === 'abiud--mat-1-13',
   'Published Matthew Abiud must not identify the Benjaminite Abihud');
 
+// Nine exact Luke reference witnesses. The hand-written `ref` ranges had drifted
+// to "Лк 3:26-30", which excludes the verse each of these persons appears in;
+// the machine-derived firstRef (pinned Synodal) is the witness for the exact verse.
+const LUKE_REFERENCE_WITNESSES = [
+  ['joseph_lk2', 'Лк 3:24'],
+  ['jannai_lk', 'Лк 3:24'],
+  ['melchi_lk2', 'Лк 3:24'],
+  ['levi_lk2', 'Лк 3:24'],
+  ['naggesi_lk', 'Лк 3:25'],
+  ['esli_lk', 'Лк 3:25'],
+  ['naum_lk', 'Лк 3:25'],
+  ['amos_lk', 'Лк 3:25'],
+  ['mattathias2_lk', 'Лк 3:25'],
+];
+for (const [v1Id, expected] of LUKE_REFERENCE_WITNESSES) {
+  const person = publishablePersons.find(candidate => candidate.v1Id === v1Id);
+  assert(person, `Luke reference witness missing from publishable persons: ${v1Id}`);
+  assert(person.ref === expected,
+    `${v1Id}: reference must be ${expected}, got ${person.ref}`);
+  assert(person.firstRef?.ru === expected,
+    `${v1Id}: firstRef disagrees with the reference witness (${person.firstRef?.ru})`);
+  const legacyPerson = legacy.persons.find(candidate => candidate.id === v1Id);
+  assert(legacyPerson?.ref === expected,
+    `${v1Id}: legacy skeleton reference must be ${expected}, got ${legacyPerson?.ref}`);
+}
+
 const adapted = adaptPublishableGenealogy({
   persons: publishablePersons,
   relations,
