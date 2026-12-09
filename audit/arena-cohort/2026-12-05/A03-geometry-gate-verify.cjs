@@ -461,6 +461,36 @@ async function main() {
         } catch (e) { accepted = false; error = e.message; }
         report.renderInputGuard.push({ case: 'viewport-valid-renders', slug: 'avraam', expected: 'accept', accepted, error, pass: accepted });
       }
+      // W397's exact seven remaining mutants, replayed through the actual renderSheet (not the
+      // guard alone): stage outside the authored list, campaign path/place without coordinates.
+      const rendererNegatives = [
+        ['renderer-stage-99', r => { r.places.filter(isRenderable)[0].stage = 99; }],
+        ['renderer-stage-negative-1', r => { r.places.filter(isRenderable)[0].stage = -1; }],
+        ['renderer-campaign-path-y-missing', r => { r.campaign = { path: [[100, 200], [300, undefined]] }; }],
+        ['renderer-campaign-place-x-missing', r => { r.campaign = { places: [{ name: 'c', y: 240 }] }; }],
+        ['renderer-overlay-labelpos-sparse', r => { r.overlays = [{ label: 'x', labelPos: sparsePoint(300) }]; }]
+      ];
+      for (const [name, mutate] of rendererNegatives) {
+        const route = loadRoute('avraam');
+        mutate(route);
+        let accepted = false, error = null;
+        try {
+          engine.renderSheet(route, { family: coordinateSpaces.forMap('avraam').family, baseSvg: '<svg xmlns="http://www.w3.org/2000/svg"></svg>', slug: 'avraam', uncertainty: null });
+          accepted = true;
+        } catch (e) { error = e.message; }
+        report.renderInputGuard.push({ case: name, slug: 'avraam', expected: 'reject', accepted, error, pass: !accepted && /^Atlas effective route: /.test(error || '') });
+      }
+      // Both valid renderer controls must stay byte-identical to the unpatched engine.
+      const originalEngine = require(path.join(ORIGINAL, 'scripts/lib/sheet-engine.js'));
+      report.rendererParity = ['avraam'].map(slug => {
+        const svgOf = (mod) => {
+          const route = loadRoute(slug);
+          return mod.renderSheet(route, { family: coordinateSpaces.forMap(slug).family, baseSvg: '<svg xmlns="http://www.w3.org/2000/svg"></svg>', slug, uncertainty: null });
+        };
+        const before = crypto.createHash('sha256').update(svgOf(originalEngine).svg).digest('hex');
+        const after = crypto.createHash('sha256').update(svgOf(engine).svg).digest('hex');
+        return { slug, before, after, pass: before === after };
+      });
     }
 
     report.checks = {
@@ -471,7 +501,8 @@ async function main() {
       previousTrioPreservedOnRejection: report.preservation.exitCode !== 0 && report.preservation.trioPreservedByteForByte,
       routeGapBoundary: report.routeGap.every(r => r.pass),
       routeCompositionExports: report.routeComposition.every(r => r.pass),
-      renderInputGuard: report.renderInputGuard.every(r => r.pass)
+      renderInputGuard: report.renderInputGuard.every(r => r.pass),
+      rendererParity: report.rendererParity.every(r => r.pass)
     };
     report.pass = Object.values(report.checks).every(Boolean);
     console.log(JSON.stringify({ checks: report.checks, pass: report.pass }, null, 1));

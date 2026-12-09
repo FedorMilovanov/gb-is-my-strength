@@ -242,7 +242,7 @@ GB_PLAYWRIGHT_CHROMIUM=<chromium> node A03-export-transaction-verify.cjs <patche
 GB_PLAYWRIGHT_CHROMIUM=<chromium> node A03-export-visibility-verify.cjs <clean-base> <evidence>
 ```
 
-Ожидания: gate 8/8 `pass: true` (resolver 12/12, routeGap 9/9, композиция authored + exact-KANON 2/2);
+Ожидания: gate 9/9 `pass: true` (resolver 12/12, routeGap 9/9, композиция authored + exact-KANON 2/2);
 transaction 17/17; visibility `pass: true` (18 фикстур). Парк: 11/11 дважды, leftovers 0 —
 `audit/evidence/a03-geometry-2026-12-05/export-park-journal*.json`.
 
@@ -311,7 +311,7 @@ W401 указал на границу, которую я оставил откр
 
 Проверка в рендерере осталась: она валидирует **вычисленный** bbox перед выбросом координат в SVG,
 то есть другой факт, чем объявленный кадр. Итог: 11 реальных маршрутов проходят, положительный SVG
-побайтово прежний, gate 8/8, кейсов в `renderInputGuard` — 32.
+побайтово прежний, gate 9/9, кейсов в `renderInputGuard` — 37.
 
 ### 5.5 Добор W393: стадии вне списка, кампания, дырки в кортежах
 
@@ -330,12 +330,35 @@ W393 прислал delta и семь оставшихся негативов (v
 Последняя строка — реальный дефект: `Array#every` пропускает дырки разреженного массива, поэтому
 `value.every(Number.isFinite)` считал `[x, , ]` валидной точкой и печатал `NaN` в `d`/координаты.
 `point()` теперь читает оба индекса явно. Все семь негативов W393 и три дырки — кейсы проверки
-`renderInputGuard` (32 кейса: 28 отказов, 4 положительных), новых suite нет.
+`renderInputGuard` (37 кейсов: 34 отказа, 3 положительных), новых suite нет.
 
 Все 11 реальных маршрутов проходят guard (включая проверку `stage < route.stages.length`),
 положительный SVG остаётся побайтово тем же, что у непатченного экспортёра, парк 11/11.
 
-### 5.6 Третий target: `#2448 × main` (актуальный `main`, не только #2466)
+### 5.6 W397: 18 мутантов, 18 отказов
+
+W397 исполнял 18 исходных мутантов W391–393 и получил 11/18: четыре W391 и шесть W392 проходили,
+а семь W393 (кадр `w=0`, `w=-1800`, нет `cx`; `stage=99`, `stage=-1`; точка пути кампании без `y`;
+место кампании без `x`) реальный `renderSheet` всё ещё принимал — с 74/1/4/6 невалидными токенами
+в SVG.
+
+Теперь эти семь replay'ятся через **тот же** `renderSheet`, а не только через guard, и все
+отклоняются:
+
+| мутант | слой, который поймал | сообщение |
+| --- | --- | --- |
+| `stage = 99`, `stage = -1` | guard (и рендерер, т.к. он его вызывает) | `stage 99 outside [0, 8)` |
+| `campaign.path[1]` без `y` | guard | `campaign.path[1] is not a finite [x, y]` |
+| `campaign.places[0]` без `x` | guard | `campaign.places[0] has no finite position` |
+| `overlays[0].labelPos` c дыркой | guard | `overlays[0].labelPos is not a finite [x, y]` |
+| три кадра из W401 | guard + рендерер | `sheet viewport …` |
+
+Плюс два положительных контроля: `viewport-valid-renders` и новая проверка `rendererParity` —
+`renderSheet('avraam')` на патченном и непатченном движке даёт один и тот же SVG
+(sha256 `0d4ba5f4…`). Вторая половина паритета, `ishod`, уже покрыта `validSvgUnchangedByPatch`
+через полный экспорт. Итого gate 9/9, кейсов в `renderInputGuard` — 37 (34 отказа, 3 принятия).
+
+### 5.7 Третий target: `#2448 × main` (актуальный `main`, не только #2466)
 
 `git merge-tree --write-tree 71b2d960 origin/main` — чисто, tree `cae672e2…`. В этом слиянии
 `scripts/atlas-export-sheet.js` равен `fa66af61…`, то есть **ровно тому base blob, на который
@@ -356,14 +379,14 @@ Evidence: `export-transaction-verification-maintree.json`, `export-park-maintree
 `452ab4fa5` (head `71b2d960` в актуальный `main`). В этом дереве все четыре base blob'а совпадают с
 записанными (`atlas-export-sheet.js` `fa66af61…`, `sheet-engine.js` `f435ce71…`,
 `atlas-effective-route.js` `e33915e5…`), то есть все четыре helper'а применяются без rebase. На
-этом дереве: gate 8/8 `pass: true`, парк 11/11 (leftovers 0), а три патченных файла побайтово равны
+этом дереве: gate 9/9 `pass: true`, парк 11/11 (leftovers 0), а три патченных файла побайтово равны
 файлам на `71b2d960`, на которых прогнаны транзакции 17/17. Evidence:
 `gate-verification-merge-tree.json`, `export-park-merge-tree.json`.
 
 Оба пути интеграции проверены и эквивалентны: дерево, собранное тремя helper'ами, и дерево,
 собранное копированием `patches/*.patched.js` поверх `71b2d960`, совпадают побайтово
 (`sha256` route `460d2cd0…`, sheet `4f911d75…`, `diff -rq scripts` чист). На копии-дереве прогнаны
-gate 8/8 и transaction 17/17 (`gate-verification-plaincopy.json`,
+gate 9/9 и transaction 17/17 (`gate-verification-plaincopy.json`,
 `export-transaction-verification-plaincopy.json`). Повторный запуск каждого helper'а на уже
 патченном дереве корректно отказывает с exit 1 — идемпотентности «на глаз» нет.
 

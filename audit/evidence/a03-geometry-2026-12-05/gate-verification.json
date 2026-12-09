@@ -1,9 +1,9 @@
 {
-  "generatedAt": "2026-12-06T01:47:51.489Z",
-  "original": "/tmp/a03-fixsnap",
-  "patched": "/tmp/a03-patched",
+  "generatedAt": "2026-12-09T12:06:11.091Z",
+  "original": "/tmp/a03-gate-orig",
+  "patched": "/tmp/a03-full",
   "node": "v22.23.4",
-  "browser": "153.0.8010.0",
+  "browser": "158.0.8127.0",
   "playwright": "1.64.1",
   "corridor": "PH-CAND-NORTH",
   "actualPath": "M292,866 C328,842 376,846 425,876 L428,918 C384,904 342,908 300,936 Z",
@@ -189,7 +189,7 @@
         "ishod-hires.png": true
       },
       "stderr": "",
-      "stdout": "[export] ishod: ishod.svg (100КБ), preview.png (1569КБ), hires.png (18.4МБ)\n\n✅ EXPORT: 1 карт(ы) экспортированы в images/atlas-export/",
+      "stdout": "[export] ishod: ishod.svg (100КБ), preview.png (1584КБ), hires.png (18.5МБ)\n\n✅ EXPORT: 1 карт(ы) экспортированы в images/atlas-export/",
       "pass": true,
       "svg": {
         "corridorGroups": 3,
@@ -241,16 +241,16 @@
           "sha256": "93283ead494988eb04942ca17241ce1f147503915abb3cec866224d02577b5d6"
         },
         "ishod-preview.png": {
-          "bytes": 1606235,
-          "sha256": "c94b0d5f29b9290ecda631baa6088e1458f07c84b29598ac9b60edcaef1e400e",
+          "bytes": 1622355,
+          "sha256": "e8859bff42c61eb1581bfaf5d0316ad0c576eecea1426040d2263538de2614fb",
           "png": {
             "width": 1536,
             "height": 960
           }
         },
         "ishod-hires.png": {
-          "bytes": 19316937,
-          "sha256": "5a933cbf9aa96925fd0b23787756e2dac548e3fafe70e433e02891d1ef918e4a",
+          "bytes": 19362476,
+          "sha256": "ecbe0847f3a295fda2063be2eb351bc9e6ce20af01b33441677edd6440035b5f",
           "png": {
             "width": 6144,
             "height": 3840
@@ -336,8 +336,241 @@
     "exporterPositiveControl": true,
     "exporterNegativesFailClosed": true,
     "validSvgUnchangedByPatch": true,
-    "previousTrioPreservedOnRejection": true
+    "previousTrioPreservedOnRejection": true,
+    "routeGapBoundary": true,
+    "routeCompositionExports": true,
+    "renderInputGuard": true,
+    "rendererParity": true
   },
+  "routeGap": [
+    {
+      "fixture": "route-authored-legacy",
+      "mode": "old",
+      "expected": "accept",
+      "original": {
+        "accepted": true,
+        "corridors": 3
+      },
+      "patched": {
+        "accepted": true,
+        "corridors": 3
+      },
+      "pass": true
+    },
+    {
+      "fixture": "route-kanon-corrected-bytes",
+      "mode": "kanon-bytes",
+      "expected": "accept",
+      "routeSha256": "d16f9e970efea1e23d0bbae68394615d488e900df0803c6ada8c8a39cd7a6ab7",
+      "original": {
+        "accepted": false,
+        "error": "Atlas effective route: route gap boundary is no longer valid"
+      },
+      "patched": {
+        "accepted": true,
+        "corridors": 3
+      },
+      "pass": true
+    },
+    {
+      "fixture": "route-missing-stop",
+      "mode": "missing-stop",
+      "expected": "reject",
+      "original": {
+        "accepted": false,
+        "error": "Atlas effective route: route gap boundary is no longer valid"
+      },
+      "patched": {
+        "accepted": false,
+        "error": "Atlas effective route: route gap boundary is no longer valid"
+      },
+      "pass": true
+    },
+    {
+      "fixture": "route-last-stop",
+      "mode": "last-stop",
+      "expected": "reject",
+      "original": {
+        "accepted": false,
+        "error": "Atlas effective route: route gap boundary is no longer valid"
+      },
+      "patched": {
+        "accepted": false,
+        "error": "Atlas effective route: route gap boundary is no longer valid"
+      },
+      "pass": true
+    },
+    {
+      "fixture": "route-nonfinite-stop",
+      "mode": "nonfinite",
+      "expected": "reject",
+      "original": {
+        "accepted": false,
+        "error": "Atlas effective route: route gap boundary is no longer valid"
+      },
+      "patched": {
+        "accepted": false,
+        "error": "Atlas effective route: route gap boundary is no longer valid"
+      },
+      "pass": true
+    },
+    {
+      "fixture": "route-nonmonotonic-stage",
+      "mode": "nonmonotonic",
+      "expected": "reject",
+      "original": {
+        "accepted": true,
+        "corridors": 3
+      },
+      "patched": {
+        "accepted": false,
+        "error": "Atlas effective route: route gap boundary is no longer valid"
+      },
+      "pass": true
+    },
+    {
+      "fixture": "route-adjacency-arbitrary",
+      "mode": "order",
+      "expected": "reject",
+      "original": {
+        "accepted": true,
+        "corridors": 3
+      },
+      "patched": {
+        "accepted": false,
+        "error": "Atlas effective route: route gap boundary is no longer valid"
+      },
+      "pass": true
+    },
+    {
+      "fixture": "route-stage-mismatch",
+      "mode": "stage-mismatch",
+      "expected": "reject",
+      "original": {
+        "accepted": false,
+        "error": "Atlas effective route: route gap boundary is no longer valid"
+      },
+      "patched": {
+        "accepted": false,
+        "error": "Atlas effective route: route gap boundary is no longer valid"
+      },
+      "pass": true
+    },
+    {
+      "fixture": "route-duplicate-stop",
+      "mode": "duplicate",
+      "expected": "reject",
+      "original": {
+        "accepted": true,
+        "corridors": 3
+      },
+      "patched": {
+        "accepted": false,
+        "error": "Atlas effective route: route gap boundary is no longer valid"
+      },
+      "pass": true
+    },
+    {
+      "fixture": "route-w349-swapped-kanon",
+      "mode": "swap-kanon-stages",
+      "expected": "reject",
+      "original": {
+        "accepted": false,
+        "error": "Atlas effective route: route gap boundary is no longer valid"
+      },
+      "patched": {
+        "accepted": false,
+        "error": "Atlas effective route: route gap boundary is no longer valid"
+      },
+      "pass": true
+    },
+    {
+      "fixture": "route-w349-equal-stage",
+      "mode": "equal-stage",
+      "expected": "reject",
+      "original": {
+        "accepted": true,
+        "corridors": 3
+      },
+      "patched": {
+        "accepted": false,
+        "error": "Atlas effective route: route gap boundary is no longer valid"
+      },
+      "pass": true
+    },
+    {
+      "fixture": "route-w349-missing-etham",
+      "mode": "missing-stop",
+      "expected": "reject",
+      "original": {
+        "accepted": false,
+        "error": "Atlas effective route: route gap boundary is no longer valid"
+      },
+      "patched": {
+        "accepted": false,
+        "error": "Atlas effective route: route gap boundary is no longer valid"
+      },
+      "pass": true
+    },
+    {
+      "fixture": "route-w349-missing-authority",
+      "mode": "no-authority",
+      "expected": "reject",
+      "original": {
+        "accepted": false,
+        "error": "Atlas effective route: required authority missing or incompatible"
+      },
+      "patched": {
+        "accepted": false,
+        "error": "Atlas effective route: required authority missing or incompatible"
+      },
+      "pass": true
+    }
+  ],
+  "routeComposition": [
+    {
+      "mode": "authored-legacy",
+      "routeSource": "71b2d960:karty/ishod/route.json",
+      "routeSha256": "14d2fb78a047b6c1cb3c877304087befa351dd2ce1b1f666454b2478e2772ab0",
+      "exitCode": 0,
+      "stderr": "",
+      "corridors": 3,
+      "routeSubpaths": 2,
+      "retiredPointNodes": 0,
+      "png": [
+        [
+          1536,
+          960
+        ],
+        [
+          6144,
+          3840
+        ]
+      ],
+      "pass": true
+    },
+    {
+      "mode": "kanon-corrected",
+      "routeSource": "39a65aec:karty/ishod/route.json",
+      "routeSha256": "d16f9e970efea1e23d0bbae68394615d488e900df0803c6ada8c8a39cd7a6ab7",
+      "exitCode": 0,
+      "stderr": "",
+      "corridors": 3,
+      "routeSubpaths": 2,
+      "retiredPointNodes": 0,
+      "png": [
+        [
+          1536,
+          960
+        ],
+        [
+          6144,
+          3840
+        ]
+      ],
+      "pass": true
+    }
+  ],
   "patchedSvgSha256": "93283ead494988eb04942ca17241ce1f147503915abb3cec866224d02577b5d6",
   "originalSvgSha256": "93283ead494988eb04942ca17241ce1f147503915abb3cec866224d02577b5d6",
   "preservation": {
@@ -346,9 +579,315 @@
     "trioPreservedByteForByte": true,
     "trio": {
       "ishod.svg": "93283ead494988eb04942ca17241ce1f147503915abb3cec866224d02577b5d6",
-      "ishod-preview.png": "fae52559125e628bb1e2d2df5178dc3aaba61760e776a050b40712d2796ed598",
-      "ishod-hires.png": "969ae986733ce53513af1fd9cf533e9c02a4940f32045643b306dd5d20e7b730"
+      "ishod-preview.png": "33eb289273473edee87f5b02023d48be6bc9666b678b2b1efbd6cc6ccd2e7e51",
+      "ishod-hires.png": "48fef3fb29623c00d5cc8330c7f061f30e77989837856ae5e3be27b67f7216fc"
     }
   },
+  "renderInputGuard": [
+    {
+      "case": "stage-fraction-2.5",
+      "slug": "ishod",
+      "expected": "reject",
+      "accepted": false,
+      "error": "Atlas effective route: route stop marah has a non-integer stage 2.5; the renderer prints it verbatim",
+      "pass": true
+    },
+    {
+      "case": "stop-x-missing",
+      "slug": "ishod",
+      "expected": "reject",
+      "accepted": false,
+      "error": "Atlas effective route: route stop marah has no finite position (undefined, 1010)",
+      "pass": true
+    },
+    {
+      "case": "stop-y-missing",
+      "slug": "ishod",
+      "expected": "reject",
+      "accepted": false,
+      "error": "Atlas effective route: route stop marah has no finite position (450, undefined)",
+      "pass": true
+    },
+    {
+      "case": "succoth-x-missing",
+      "slug": "ishod",
+      "expected": "reject",
+      "accepted": false,
+      "error": "Atlas effective route: route stop succoth has no finite position (undefined, 920)",
+      "pass": true
+    },
+    {
+      "case": "via-point-y-missing",
+      "slug": "avraam",
+      "expected": "reject",
+      "accepted": false,
+      "error": "Atlas effective route: route_via[0].pts[0] is not a finite [x, y]",
+      "pass": true
+    },
+    {
+      "case": "via-after-orphan",
+      "slug": "avraam",
+      "expected": "reject",
+      "accepted": false,
+      "error": "Atlas effective route: route_via[0] refers to no-such-stop, which is not a rendered route stop",
+      "pass": true
+    },
+    {
+      "case": "via-after-duplicate",
+      "slug": "avraam",
+      "expected": "reject",
+      "accepted": false,
+      "error": "Atlas effective route: route_via[1] repeats 'after' harran; a duplicated entry silently wins",
+      "pass": true
+    },
+    {
+      "case": "via-after-terminal",
+      "slug": "avraam",
+      "expected": "reject",
+      "accepted": false,
+      "error": "Atlas effective route: route_via[0] bends after the last stop beersheba; there is no segment left",
+      "pass": true
+    },
+    {
+      "case": "overlay-point-y-missing",
+      "slug": "avraam",
+      "expected": "reject",
+      "accepted": false,
+      "error": "Atlas effective route: overlays[0].path[1] is not a finite [x, y]",
+      "pass": true
+    },
+    {
+      "case": "waypoint-x-missing",
+      "slug": "avraam",
+      "expected": "reject",
+      "accepted": false,
+      "error": "Atlas effective route: verified_waypoints[0] has no finite position",
+      "pass": true
+    },
+    {
+      "case": "stage-99",
+      "slug": "avraam",
+      "expected": "reject",
+      "accepted": false,
+      "error": "Atlas effective route: route stop ur has stage 99 outside [0, 8)",
+      "pass": true
+    },
+    {
+      "case": "stage-negative-1",
+      "slug": "avraam",
+      "expected": "reject",
+      "accepted": false,
+      "error": "Atlas effective route: route stop ur has stage -1 outside [0, 8)",
+      "pass": true
+    },
+    {
+      "case": "campaign-path-y-missing",
+      "slug": "avraam",
+      "expected": "reject",
+      "accepted": false,
+      "error": "Atlas effective route: campaign.path[1] is not a finite [x, y]",
+      "pass": true
+    },
+    {
+      "case": "campaign-place-x-missing",
+      "slug": "avraam",
+      "expected": "reject",
+      "accepted": false,
+      "error": "Atlas effective route: campaign.places[0] has no finite position",
+      "pass": true
+    },
+    {
+      "case": "campaign-not-object",
+      "slug": "avraam",
+      "expected": "reject",
+      "accepted": false,
+      "error": "Atlas effective route: campaign is not an object",
+      "pass": true
+    },
+    {
+      "case": "via-point-sparse-hole",
+      "slug": "avraam",
+      "expected": "reject",
+      "accepted": false,
+      "error": "Atlas effective route: route_via[0].pts[0] is not a finite [x, y]",
+      "pass": true
+    },
+    {
+      "case": "overlay-point-sparse-hole",
+      "slug": "avraam",
+      "expected": "reject",
+      "accepted": false,
+      "error": "Atlas effective route: overlays[0].path[0] is not a finite [x, y]",
+      "pass": true
+    },
+    {
+      "case": "overlay-labelpos-sparse-hole",
+      "slug": "avraam",
+      "expected": "reject",
+      "accepted": false,
+      "error": "Atlas effective route: overlays[0].labelPos is not a finite [x, y]",
+      "pass": true
+    },
+    {
+      "case": "viewport-declared-w-zero",
+      "slug": "avraam",
+      "expected": "reject",
+      "accepted": false,
+      "error": "Atlas effective route: sheet viewport width 0 is not a positive finite number",
+      "pass": true
+    },
+    {
+      "case": "viewport-declared-w-negative",
+      "slug": "avraam",
+      "expected": "reject",
+      "accepted": false,
+      "error": "Atlas effective route: sheet viewport width -1800 is not a positive finite number",
+      "pass": true
+    },
+    {
+      "case": "viewport-declared-cx-missing",
+      "slug": "avraam",
+      "expected": "reject",
+      "accepted": false,
+      "error": "Atlas effective route: sheet viewport has no finite center (undefined, 400)",
+      "pass": true
+    },
+    {
+      "case": "viewport-declared-cy-missing",
+      "slug": "avraam",
+      "expected": "reject",
+      "accepted": false,
+      "error": "Atlas effective route: sheet viewport has no finite center (600, undefined)",
+      "pass": true
+    },
+    {
+      "case": "viewport-declared-w-missing",
+      "slug": "avraam",
+      "expected": "reject",
+      "accepted": false,
+      "error": "Atlas effective route: sheet viewport width undefined is not a positive finite number",
+      "pass": true
+    },
+    {
+      "case": "viewport-declared-not-object",
+      "slug": "avraam",
+      "expected": "reject",
+      "accepted": false,
+      "error": "Atlas effective route: sheet viewport is not an object ([600,400,1200])",
+      "pass": true
+    },
+    {
+      "case": "viewport-init-w-zero",
+      "slug": "avraam",
+      "expected": "reject",
+      "accepted": false,
+      "error": "Atlas effective route: sheet viewport width 0 is not a positive finite number",
+      "pass": true
+    },
+    {
+      "case": "viewport-fallback-no-located-place",
+      "slug": "avraam",
+      "expected": "reject",
+      "accepted": false,
+      "error": "Atlas effective route: route declares no sheet viewport and has no located place to derive a frame from",
+      "pass": true
+    },
+    {
+      "case": "ishod-baseline",
+      "slug": "ishod",
+      "expected": "accept",
+      "accepted": true,
+      "error": null,
+      "pass": true
+    },
+    {
+      "case": "avraam-baseline",
+      "slug": "avraam",
+      "expected": "accept",
+      "accepted": true,
+      "error": null,
+      "pass": true
+    },
+    {
+      "case": "viewport-w-zero",
+      "slug": "avraam",
+      "expected": "reject",
+      "accepted": false,
+      "error": "Atlas effective route: sheet viewport width 0 is not a positive finite number",
+      "pass": true
+    },
+    {
+      "case": "viewport-w-negative",
+      "slug": "avraam",
+      "expected": "reject",
+      "accepted": false,
+      "error": "Atlas effective route: sheet viewport width -1800 is not a positive finite number",
+      "pass": true
+    },
+    {
+      "case": "viewport-cx-missing",
+      "slug": "avraam",
+      "expected": "reject",
+      "accepted": false,
+      "error": "Atlas effective route: sheet viewport has no finite center (undefined, 400)",
+      "pass": true
+    },
+    {
+      "case": "viewport-valid-renders",
+      "slug": "avraam",
+      "expected": "accept",
+      "accepted": true,
+      "error": null,
+      "pass": true
+    },
+    {
+      "case": "renderer-stage-99",
+      "slug": "avraam",
+      "expected": "reject",
+      "accepted": false,
+      "error": "Atlas effective route: route stop ur has stage 99 outside [0, 8)",
+      "pass": true
+    },
+    {
+      "case": "renderer-stage-negative-1",
+      "slug": "avraam",
+      "expected": "reject",
+      "accepted": false,
+      "error": "Atlas effective route: route stop ur has stage -1 outside [0, 8)",
+      "pass": true
+    },
+    {
+      "case": "renderer-campaign-path-y-missing",
+      "slug": "avraam",
+      "expected": "reject",
+      "accepted": false,
+      "error": "Atlas effective route: campaign.path[1] is not a finite [x, y]",
+      "pass": true
+    },
+    {
+      "case": "renderer-campaign-place-x-missing",
+      "slug": "avraam",
+      "expected": "reject",
+      "accepted": false,
+      "error": "Atlas effective route: campaign.places[0] has no finite position",
+      "pass": true
+    },
+    {
+      "case": "renderer-overlay-labelpos-sparse",
+      "slug": "avraam",
+      "expected": "reject",
+      "accepted": false,
+      "error": "Atlas effective route: overlays[0].labelPos is not a finite [x, y]",
+      "pass": true
+    }
+  ],
+  "rendererParity": [
+    {
+      "slug": "avraam",
+      "before": "0d4ba5f4f3ade9967a4fe079a8e885c5e82caacf394579f736baf211371a12c7",
+      "after": "0d4ba5f4f3ade9967a4fe079a8e885c5e82caacf394579f736baf211371a12c7",
+      "pass": true
+    }
+  ],
   "pass": true
 }
