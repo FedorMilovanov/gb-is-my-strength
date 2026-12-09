@@ -26,11 +26,14 @@ export function fitGenealogyView(nodes: Node[], width: number, height: number, m
   return { zoom, x: width / 2 - (minX + maxX) / 2 * zoom, y: height / 2 - (minY + maxY) / 2 * zoom };
 }
 
-/** Screen room one story anchor needs at L0: the 44px compact card plus a
- *  visible gap. Below it the five anchors read as one smeared stack. */
-export const OVERVIEW_ANCHOR_GAP = 52;
+/** Centre-to-centre room one story anchor needs at L0 not to overlap the next:
+ *  the compact card's own 44px height. The threshold stays at the defect rather
+ *  than at a preferred breathing space, so canvases that already separate the
+ *  anchors keep their editorial layout untouched. */
+export const OVERVIEW_ANCHOR_GAP = 44;
 
-/** True when the fitted overview cannot give every story anchor its own card.
+/** True when the fitted overview cannot give every story anchor its own card
+ *  without overlapping the next one.
  *  The dagre ranks are editorially uneven — nine generations to Noah, fourteen
  *  to David — so on a short canvas the anchor cards overlap even though the fit
  *  camera keeps all five centres inside it. The cards themselves never shrink
