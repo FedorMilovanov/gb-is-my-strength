@@ -2102,3 +2102,21 @@ scripts/scripture-occurrence-index-contract.mjs изменён — это и е�
 **Где именно «подано как факт».** В списке связей `DetailPanel.tsx:33` уже пишет «ссылки проверяются» для pending; `RelationshipInspector` тоже знает про pending. А блок «Семья» строится из плоских полей (`person.spouse`), где evidence нет, — там оговорки не видно. То есть дефект узкий и именно в том месте, которое #2519 правит коммитом «mark an unreviewed spouse in the family group, not only in relations».
 
 **Вывод для #2479:** пункт про spouse-evidence — `CONFIRMED-CURRENT`, адресат — блок «Семья» (и, по вкусу владельца, гейт в адаптере), связь `rahab → boaz` (`Мф 1:5`, `certain`) сохраняется; расширять на 9 проверенных браков и 7 законных ссылок Луки не нужно. Комментарий: #2479 → 7562104407.
+
+---
+
+## §BF. Перепроверка #2519 после ответа владельца: потеряно не два улучшения, а пять
+
+Владелец на #2519 перечислил два откатанных улучшения из `main` (`interactionWidth`, приоритет ребра «explicitly searched»). Проверил своим grep на head `51476ba11` против `main 2ea621d38` — оба подтверждаются, и к ним добавляются три того же класса:
+
+| Улучшение в `main` | `main` | `pr-2519` |
+| --- | --- | --- |
+| `interactionWidth: Math.max(44, 44 / camera.zoom)` | 1 | 0 |
+| `explicitly searched` | 1 | 0 |
+| `Duplicate identity search order must stay deterministic` | 1 | 0 |
+| `Search order must not depend on input array order` | 1 | 0 |
+| receipt `materializedParentRelations` из `adapted.reduce` | есть | откачен на `authorityCounts['curated-v1-explicit-field']` |
+
+**Числовое расхождение в receipt.** На `pr-2519`: строка 232 печатает `authorityCounts['curated-v1-explicit-field']`, строка 132 assert'ит это же значение `=== 158`. Адаптер на данных той же ветки даёт **170** материализованных родительских связей (154 персоны; проверено запуском `adaptPublishableGenealogy` на `git show pr-2519:data/genealogy/v2/publishable/{persons,relations}.json`). То есть машиночитаемая сводка снова расходится с фактом — класс дефекта §D18 («receipt contradicted its own assertion»), только в другую сторону. Разница 12 численно совпадает с числом `curated-v1-children-index`-связей; совпадение я не выдаю за причину.
+
+**Следствие для переноса.** Инкрементально брать из `main` нужно блоки в трёх файлах: `src/components/genealogy/GenealogyTree.tsx` (два места), `scripts/genealogy-browser-contract.mjs` (поисковые инварианты), `scripts/genealogy-publishable-runtime-contract.mjs` (receipt). Комментарий: #2519 → 7562125889.
