@@ -28,6 +28,24 @@ export function assertGenealogyGeometryContract() {
   }
   const withoutChronology = buildLayout(persons.map(person => ({ ...person, chronology: null })), { showGolden: true, showLineage: 'all' });
   assert.deepEqual(withoutChronology.nodes.map(n => n.position), full.nodes.map(n => n.position), 'Unknown birth dates must not move families');
+
+  // Exact pair-set equality. A total and a uniqueness check are not enough: a
+  // wrong pair can hide behind a right count. The layout must draw exactly the
+  // parent relations the runtime admits — no invented edge, no missing one.
+  const admittedParentPairs = new Set();
+  for (const person of persons) {
+    if (person.father) admittedParentPairs.add(`${person.father}->${person.id}`);
+    if (person.mother) admittedParentPairs.add(`${person.mother}->${person.id}`);
+  }
+  const layoutParentPairs = full.edges.map(edge => `${edge.source}->${edge.target}`);
+  assert.equal(new Set(layoutParentPairs).size, layoutParentPairs.length, 'Layout edges must be unique parent pairs');
+  assert.deepEqual([...new Set(layoutParentPairs)].sort(), [...admittedParentPairs].sort(),
+    'Layout edges diverge from the admitted runtime parent pairs');
+  // Named controls so the comparison itself cannot silently go vacuous.
+  assert.ok(admittedParentPairs.has('adam->seth'), 'Positive control: Adam -> Seth must be an admitted parent pair');
+  assert.ok(layoutParentPairs.includes('adam->seth'), 'Positive control: Adam -> Seth must be drawn as an edge');
+  assert.ok(!admittedParentPairs.has('seth->adam'), 'Negative control: reversed Seth -> Adam must not be admitted');
+  assert.ok(!layoutParentPairs.includes('seth->adam'), 'Negative control: reversed Seth -> Adam must not be drawn');
   const edgeSet = new Set(full.edges.map(e => `${e.source}->${e.target}`));
   const anchors = ['adam', 'noah', 'abram', 'david', 'jesus'];
   for (const size of [{ width: 320, height: 430 }, { width: 390, height: 550 }, { width: 1440, height: 700 }]) {
