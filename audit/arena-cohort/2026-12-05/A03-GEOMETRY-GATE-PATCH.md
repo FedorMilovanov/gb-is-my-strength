@@ -377,6 +377,20 @@ W397 исполнял 18 исходных мутантов W391–393 и пол�
   по которой KANON-байты Ishod не могут уехать без corridor gate.
 - Evidence: `kanon-integration-compat.json` (по маршруту: sha256 до/после, байты, вердикт).
 
+**3. Транспорт привязан к базе #2448, и это осознанно fail-closed.** Блобы трёх файлов:
+
+| файл | #2448 `71b2d960` / live merge | main / #2466 / #2445 / #2454 |
+| --- | --- | --- |
+| `scripts/atlas-export-sheet.js` | `fa66af61…` | `69aa2c45…` |
+| `scripts/lib/sheet-engine.js` | `f435ce71…` | `854af38e…` |
+| `scripts/lib/atlas-effective-route.js` | `e33915e5…` | файла нет |
+
+Поэтому `git apply` на дереве `main` **падает** (проверено: `patch does not apply` для exporter и
+sheet-engine, `No such file or directory` для резолвера), а helper'ы на main-based ветках
+отказываются писать, не совпав по `BASE_BLOB`. Это не дефект транспорта, а защита: патч
+применяется к #2448 и к его live merge, а после вливания #2448 в `main` его надо пересобрать
+против новой базы, а не «протолкнуть» вслепую.
+
 ### 5.8 Третий target: `#2448 × main` (актуальный `main`, не только #2466)
 
 `git merge-tree --write-tree 71b2d960 origin/main` — чисто, tree `cae672e2…`. В этом слиянии
