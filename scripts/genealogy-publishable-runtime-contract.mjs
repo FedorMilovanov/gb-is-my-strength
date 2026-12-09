@@ -63,7 +63,26 @@ const criticalFields = [
   'disputed',
 ];
 const criticalNameFields = ['ru', 'he', 'greek', 'birthName', 'altName'];
+// Fields that must be a string or absent. Parity below compares source against
+// projection with deep equality, so it cannot see a wrong TYPE: when both layers
+// carry the same object, `stable(expected) === stable(person[field])` and the
+// contract passes while React throws on the object child. That is exactly how
+// naphtali.significance held `{ru, he}` through a green 17/17 CI run. Assert the
+// type independently of parity.
+const freeTextFields = ['significance', 'ref'];
 const parityDrift = [];
+const typeViolations = [];
+for (const person of [...legacy.persons, ...adapted]) {
+  for (const field of freeTextFields) {
+    const value = person[field];
+    if (value === undefined || value === null) continue;
+    if (typeof value !== 'string') {
+      typeViolations.push({ id: person.id, field, type: Array.isArray(value) ? 'array' : typeof value });
+    }
+  }
+}
+assert(typeViolations.length === 0,
+  `Free-text fields must be strings or null: ${JSON.stringify(typeViolations.slice(0, 20))}`);
 
 for (const source of legacy.persons) {
   const person = byId.get(source.id);
