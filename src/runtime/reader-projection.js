@@ -77,10 +77,25 @@
 
   function isExcluded(element, policy = 'reader') {
     if (!(element instanceof Element)) return true;
+    if (policy === 'print') {
+      // site.css already removes the interactive quiz wrapper from paper.
+      // Hard paper exclusions and hidden/UI ancestors are never overridden.
+      // An authored nav/footer can be publication content (e.g. a reading
+      // folio). Like other soft exclusions, each such landmark needs its own
+      // explicit paper opt-in; its descendants cannot opt it in for themselves.
+      if (element.closest('[data-print-policy="exclude"],[hidden],[aria-hidden="true"],aside,.quiz-wrapper')) return true;
+      // Each excluded ancestor needs its own authored paper opt-in. The
+      // generated article-root default cannot re-admit arbitrary descendants.
+      const root = readerRoot(document);
+      for (let excluded = element.closest(EXCLUDE_SELECTOR); excluded;
+        excluded = excluded.parentElement?.closest(EXCLUDE_SELECTOR)) {
+        if (excluded === root || excluded.getAttribute('data-print-policy') !== 'include') return true;
+      }
+      return false;
+    }
     if (element.closest(EXCLUDE_SELECTOR)) return true;
     if (policy === 'search' && element.closest('[data-search-policy="exclude"]')) return true;
     if (policy === 'speakable' && element.closest('[data-speakable-policy="exclude"]')) return true;
-    if (policy === 'print' && element.closest('[data-print-policy="exclude"]')) return true;
     return false;
   }
 

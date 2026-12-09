@@ -59,6 +59,9 @@ jobs:
     outputs:
       deploy_run_id: ${{ steps.resolve.outputs.deploy_run_id }}
       deploy_run_attempt: ${{ steps.resolve.outputs.deploy_run_attempt }}
+      generic_artifact_id: ${{ steps.resolve.outputs.generic_artifact_id }}
+      generic_artifact_digest: ${{ steps.resolve.outputs.generic_artifact_digest }}
+      generic_evidence_format: ${{ steps.resolve.outputs.generic_evidence_format }}
       control_plane_sha: ${{ steps.resolve.outputs.control_plane_sha }}
       recorder_ref: ${{ steps.resolve.outputs.recorder_ref }}
     steps:
@@ -97,6 +100,21 @@ jobs:
             assert.match(String(workflowRun.head_sha || ''), /^[a-f0-9]{40}$/, 'target deploy run lacks an exact control-plane SHA');
             assert.ok(Number.isSafeInteger(Number(workflowRun.run_attempt)) && Number(workflowRun.run_attempt) > 0, 'target deploy run attempt is invalid');
 
+            const artifacts = await github.paginate(github.rest.actions.listWorkflowRunArtifacts, {
+              owner: context.repo.owner, repo: context.repo.repo, run_id: runId, per_page: 100,
+            });
+            const modern = artifacts.some(a => a.name.startsWith('release-live-deployment-' + runId + '-'));
+            const name = 'release-live-deployment-' + runId + (modern ? '-' + workflowRun.run_attempt : '');
+            const matches = artifacts.filter(a => a.name === name);
+            assert.equal(matches.length, 1, 'expected one generic evidence artifact');
+            const artifact = matches[0];
+            assert.ok(Number.isSafeInteger(artifact.id) && artifact.id > 0 && !artifact.expired, 'invalid generic evidence artifact');
+            assert.match(String(artifact.digest || ''), /^sha256:[a-f0-9]{64}$/, 'generic evidence digest is invalid');
+            assert.equal(artifact.workflow_run?.id, runId, 'generic evidence run mismatch');
+            assert.equal(artifact.workflow_run?.head_sha, workflowRun.head_sha, 'generic evidence control SHA mismatch');
+            core.setOutput('generic_artifact_id', String(artifact.id));
+            core.setOutput('generic_artifact_digest', artifact.digest);
+            core.setOutput('generic_evidence_format', modern ? 'modern' : 'legacy');
             core.setOutput('deploy_run_id', String(workflowRun.id));
             core.setOutput('deploy_run_attempt', String(workflowRun.run_attempt));
             core.setOutput('control_plane_sha', workflowRun.head_sha);
@@ -125,7 +143,8 @@ jobs:
       - name: Download exact-run generic live PASS evidence
         uses: actions/download-artifact@3e5f45b2cfb9172054b4087a40e8e0b5a5461e7c # v8.0.1
         with:
-          name: release-live-deployment-${{ needs.resolve.outputs.deploy_run_id }}
+          artifact-ids: ${{ needs.resolve.outputs.generic_artifact_id }}
+          digest-mismatch: error
           path: ${{ runner.temp }}/diotrophes-live-witness/release
           run-id: ${{ needs.resolve.outputs.deploy_run_id }}
           github-token: ${{ github.token }}
@@ -147,6 +166,10 @@ jobs:
           LIVE_BASE_URL: https://gospod-bog.ru
           WITNESS_DIRECTORY: ${{ runner.temp }}/diotrophes-live-witness
           EXPECTED_DEPLOY_RUN_ID: ${{ needs.resolve.outputs.deploy_run_id }}
+          EXPECTED_DEPLOY_RUN_ATTEMPT: ${{ needs.resolve.outputs.deploy_run_attempt }}
+          EXPECTED_GENERIC_EVIDENCE_FORMAT: ${{ needs.resolve.outputs.generic_evidence_format }}
+          GENERIC_EVIDENCE_ARTIFACT_ID: ${{ needs.resolve.outputs.generic_artifact_id }}
+          GENERIC_EVIDENCE_ARTIFACT_DIGEST: ${{ needs.resolve.outputs.generic_artifact_digest }}
           EXPECTED_CONTROL_PLANE_SHA: ${{ needs.resolve.outputs.control_plane_sha }}
           DIOTROPHES_LIVE_REPORT_PATH: ${{ github.workspace }}/reports/diotrophes-live-release-contract.json
         run: node scripts/diotrophes-live-release-contract.mjs
@@ -165,6 +188,9 @@ jobs:
         uses: actions/github-script@3a2844b7e9c422d3c10d287c895573f7108da1b3 # v9.0.0
         env:
           REPORT_PATH: ${{ github.workspace }}/reports/diotrophes-live-release-contract.json
+          GENERIC_EVIDENCE_ARTIFACT_ID: ${{ needs.resolve.outputs.generic_artifact_id }}
+          GENERIC_EVIDENCE_ARTIFACT_DIGEST: ${{ needs.resolve.outputs.generic_artifact_digest }}
+          EXPECTED_GENERIC_EVIDENCE_FORMAT: ${{ needs.resolve.outputs.generic_evidence_format }}
           EXPECTED_DEPLOY_RUN_ID: ${{ needs.resolve.outputs.deploy_run_id }}
           EXPECTED_DEPLOY_RUN_ATTEMPT: ${{ needs.resolve.outputs.deploy_run_attempt }}
           EXPECTED_CONTROL_PLANE_SHA: ${{ needs.resolve.outputs.control_plane_sha }}
@@ -205,6 +231,9 @@ jobs:
             assert.equal(report.controlPlaneSha, controlPlaneSha, 'witness control-plane SHA mismatch');
             assert.equal(report.workflowRunId, deployRunId, 'witness deploy run ID mismatch');
             assert.equal(report.workflowRunAttempt, deployRunAttempt, 'witness deploy run attempt mismatch');
+            assert.equal(report.producer?.runId, deployRunId, 'witness producer run mismatch');
+            assert.ok(Number.isSafeInteger(report.producer?.runAttempt) && report.producer.runAttempt > 0 && report.producer.runAttempt <= deployRunAttempt, 'witness producer attempt invalid');
+            assert.equal(report.evidence?.pointer?.workflowRunAttempt, report.producer.runAttempt, 'witness pointer producer attempt mismatch');
             assert.match(report.candidateDigest, /^sha256:[a-f0-9]{64}$/, 'witness candidate digest is invalid');
             assert.equal(report.route, '/articles/diotrefy-nashego-vremeni/', 'witness route mismatch');
             assert.equal(report.evidence?.pointer?.stableAcrossRouteRead, true, 'deployment pointer was not stable');
@@ -260,6 +289,26 @@ jobs:
               recorderSha,
               artifactDigest,
             });
+
+            const genericArtifactId = Number(process.env.GENERIC_EVIDENCE_ARTIFACT_ID);
+            assert.ok(Number.isSafeInteger(genericArtifactId) && genericArtifactId > 0, 'generic artifact ID invalid');
+            assert.equal(report.genericEvidenceArtifact?.id, genericArtifactId, 'generic artifact ID mismatch');
+            assert.equal(report.genericEvidenceArtifact?.digest, process.env.GENERIC_EVIDENCE_ARTIFACT_DIGEST, 'generic artifact digest mismatch');
+            const genericArtifact = (await github.rest.actions.getArtifact({
+              owner: context.repo.owner, repo: context.repo.repo, artifact_id: genericArtifactId,
+            })).data;
+            assert.equal(genericArtifact.id, genericArtifactId, 'generic artifact API identity mismatch');
+            const genericName = 'release-live-deployment-' + deployRunId + (process.env.EXPECTED_GENERIC_EVIDENCE_FORMAT === 'modern' ? '-' + deployRunAttempt : '');
+            assertEvidenceArtifactProvenance({ artifact: genericArtifact, expectedName: genericName,
+              recorderRunId: deployRunId, recorderSha: controlPlaneSha, artifactDigest: report.genericEvidenceArtifact.digest });
+            assert.ok(Number.isSafeInteger(report.transportArtifact?.id) && report.transportArtifact.id > 0, 'candidate artifact ID invalid');
+            const producerArtifact = (await github.rest.actions.getArtifact({
+              owner: context.repo.owner, repo: context.repo.repo, artifact_id: report.transportArtifact.id,
+            })).data;
+            assert.equal(producerArtifact.id, report.transportArtifact.id, 'candidate artifact API identity mismatch');
+            assertEvidenceArtifactProvenance({ artifact: producerArtifact,
+              expectedName: 'pages-release-candidate-' + deployRunId + '-' + report.producer.runAttempt,
+              recorderRunId: deployRunId, recorderSha: controlPlaneSha, artifactDigest: report.transportArtifact.digest });
 
             const deployRun = (await github.rest.actions.getWorkflowRun({
               owner: context.repo.owner,

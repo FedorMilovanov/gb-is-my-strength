@@ -132,7 +132,7 @@ if (!wrapper.includes('<slot />')) fail('teen wrapper must preserve native Astro
 if (/Astro\.slots\.render\(['"]default['"]\)|set:html|document\.querySelector\(['"]\.teen-series-prose['"]\)/u.test(wrapper)) {
   fail('teen bibliography projection must not use raw-HTML or client-side DOM rewriting');
 }
-if (!readerProjector.includes('projectTeenSourcesBoundary') || !readerProjector.includes('class="sources-block"') || !readerProjector.includes('data-reader-exclude') || !readerProjector.includes('data-pagefind-ignore')) {
+if (!readerProjector.includes('projectTeenSourcesBoundary') || !readerProjector.includes('class="sources-block"') || !readerProjector.includes('data-reader-exclude') || !readerProjector.includes('data-pagefind-ignore') || !readerProjector.includes('data-print-policy="include"')) {
   fail('canonical reader projector is missing teen bibliography boundary ownership');
 }
 if (!landingSource.includes('const ogImagePath = TEEN_SERIES_MEDIA.series.hero;')) fail('landing social image must use media authority');
@@ -277,8 +277,8 @@ if (fs.existsSync(DIST)) {
     }
     if (route !== LANDING) {
       if (!html.includes('data-gbs2-series="teen-double-life"')) fail(`${route}: reader series identity missing`);
-      if (!/<section\b[^>]*class="sources-block"[^>]*data-reader-exclude[^>]*data-pagefind-ignore/iu.test(html)) {
-        fail(`${route}: bibliography boundary is not static in built HTML before Pagefind`);
+      if (!/<section\b[^>]*class="sources-block"[^>]*data-reader-exclude[^>]*data-pagefind-ignore[^>]*data-print-policy="include"/iu.test(html)) {
+        fail(`${route}: bibliography boundary lacks static reader/search exclusion or paper inclusion`);
       }
     } else {
       if (!html.includes(SITE + '/#organization')) fail(`${route}: Organization JSON-LD node missing`);
