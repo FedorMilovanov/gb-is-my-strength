@@ -48,7 +48,9 @@ function validate(source) {
     'hero capture state lost after animation freeze',
     'animation-play-state: paused !important',
     'if (captureFailed > 0) process.exit(2);',
-    'fs.copyFileSync(candidateFiles[index], file)',
+    'io.copyFileSync(chosenFiles[index], file)',
+    'best = await captureBestPair(',
+    'throw new Error(\'capture pair failed: ',
     'Math.abs(item.opacity - original.opacity) > 0.005',
     'const ready = !pending && (decorative || (rendered && opacity >= 0.98))',
   ]) {
@@ -92,7 +94,8 @@ const mutations = [
   source.replace('await validateHeroCaptureState(page, route, heroBefore);', '// mutation: hero validation removed'),
   source.replace('animation-play-state: paused !important', 'animation: none !important'),
   source.replace('if (captureFailed > 0) process.exit(2);', '// mutation: capture failure swallowed'),
-  source.replace('fs.copyFileSync(candidateFiles[index], file)', 'void file'),
+  source.replace('io.copyFileSync(chosenFiles[index], file)', 'void file'),
+  source.replace('best = await captureBestPair(', 'best = await unverifiedCapture('),
   source.replace('Math.abs(item.opacity - original.opacity) > 0.005', 'false'),
   source.replace('|| Math.abs(item.opacity - original.opacity) > 0.005;\n  })) {', '|| false;\n  })) {'),
   source.replace('const ready = !pending && (decorative || (rendered && opacity >= 0.98))', 'const ready = !pending && rendered && opacity >= 0.98'),
@@ -104,10 +107,58 @@ mutations.forEach((mutation, index) => {
 
 console.log('Visual parity screenshot settle contract: PASS (prime/order, fail-closed state, ' + mutations.length + ' mutations).');
 
+async function testCapturePublication(captureBestPair) {
+  const os = require('node:os');
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'visual-capture-publication-'));
+  const files = ['legacy.png', 'dist.png', 'diff.png'].map(name => path.join(dir, name));
+  const assertClean = expected => {
+    assert.deepEqual(fs.readdirSync(dir).sort(), expected.slice().sort());
+  };
+  const writeAttempt = async (candidateFiles, attempt) => {
+    candidateFiles.forEach((file, index) => fs.writeFileSync(file, `${attempt}:${index}`));
+    return { diffPct: attempt === 1 ? 2 : 1 };
+  };
+  try {
+    const best = await captureBestPair(files, 3, 1, writeAttempt);
+    assert.deepEqual(best, { diffPct: 1, attempts: 2 });
+    assert.deepEqual(files.map(file => fs.readFileSync(file, 'utf8')), ['2:0', '2:1', '2:2']);
+    assertClean(files.map(file => path.basename(file)));
+    const first = await captureBestPair(files, 2, 0, async (candidateFiles, attempt) => {
+      if (attempt === 2) throw new Error('capture retry failed');
+      return writeAttempt(candidateFiles, attempt);
+    });
+    assert.deepEqual(first, { diffPct: 2, attempts: 1 });
+    assert.deepEqual(files.map(file => fs.readFileSync(file, 'utf8')), ['1:0', '1:1', '1:2']);
+    for (const failAt of [1, 2, 3]) {
+      let copies = 0;
+      let attempts = 0;
+      const io = { ...fs, copyFileSync(from, to) {
+        if (++copies === failAt) throw Object.assign(new Error('injected EIO'), { code: 'EIO' });
+        return fs.copyFileSync(from, to);
+      } };
+      await assert.rejects(captureBestPair(files, 3, 1, async (...args) => {
+        attempts++;
+        assert(files.every(file => !fs.existsSync(file)), 'no publication before selection');
+        return writeAttempt(...args);
+      }, io), /capture pair failed: injected EIO/);
+      assert.equal(attempts, 2);
+      assert.equal(copies, failAt);
+      assertClean([]);
+    }
+    await assert.rejects(captureBestPair(files, 2, 1, async candidateFiles => {
+      fs.writeFileSync(candidateFiles[0], 'partial');
+      throw new Error('all captures failed');
+    }), /capture pair failed: all captures failed/);
+    assertClean([]);
+    console.log('Capture publication contract: PASS (best attempt, failed retry, EIO on each final file, all captures failed; no mixed or partial evidence).');
+  } finally { fs.rmSync(dir, { recursive: true, force: true }); }
+}
+
 // Run the actual production capture functions against browser fixtures, not a
 // separately implemented approximation. The CI step runs after browser install.
 if (process.argv.includes('--browser')) (async () => {
-  const { primeRevealObservers, settleRevealState, validateRevealCaptureState, settleHeroCaptureState, freezeCaptureAnimations, validateHeroCaptureState } = require('./visual-parity-screenshots.js');
+  const { captureBestPair, primeRevealObservers, settleRevealState, validateRevealCaptureState, settleHeroCaptureState, freezeCaptureAnimations, validateHeroCaptureState } = require('./visual-parity-screenshots.js');
+  await testCapturePublication(captureBestPair);
   const { chromium } = require('playwright');
   const browser = await chromium.launch();
   const fixture = `<!doctype html><style>

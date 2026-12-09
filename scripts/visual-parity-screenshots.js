@@ -357,6 +357,50 @@ async function screenshot(page, baseUrl, route, viewport, outFile) {
   await page.screenshot({ path: outFile, fullPage: FULL_PAGE });
 }
 
+// Select first; publish once. A failed publication must never retain a best verdict.
+async function captureBestPair(files, maxAttempts, threshold, captureAttempt, io = fs) {
+  let scratch;
+  try {
+    for (const file of files) io.rmSync(file, { force: true });
+    scratch = io.mkdtempSync(path.join(path.dirname(files[0]), '.capture-'));
+    let best = null;
+    let chosenFiles = null;
+    let lastError = null;
+    for (let attempt = 1; attempt <= maxAttempts; attempt++) {
+      const attemptDir = path.join(scratch, String(attempt));
+      io.mkdirSync(attemptDir);
+      const candidateFiles = files.map(file => path.join(attemptDir, path.basename(file)));
+      try {
+        const d = await captureAttempt(candidateFiles, attempt);
+        if (!Number.isFinite(d.diffPct) || d.diffPct < 0 || d.diffPct > 100) {
+          throw new Error('invalid capture diff percentage');
+        }
+        if (!best || d.diffPct < best.diffPct) {
+          best = { ...d, attempts: attempt };
+          chosenFiles = candidateFiles;
+        }
+        if (d.diffPct <= threshold) break;
+      } catch (error) { lastError = error; }
+    }
+    if (!best) throw lastError || new Error('screenshot failed');
+    for (const [index, file] of files.entries()) io.copyFileSync(chosenFiles[index], file);
+    io.rmSync(scratch, { recursive: true, force: true });
+    return best;
+  } catch (error) {
+    const cleanupErrors = [];
+    for (const file of files) {
+      try { io.rmSync(file, { force: true }); }
+      catch (cleanupError) { cleanupErrors.push(cleanupError.message); }
+    }
+    if (scratch) {
+      try { io.rmSync(scratch, { recursive: true, force: true }); }
+      catch (cleanupError) { cleanupErrors.push(cleanupError.message); }
+    }
+    const detail = cleanupErrors.length ? '; cleanup: ' + cleanupErrors.join('; ') : '';
+    throw new Error('capture pair failed: ' + error.message + detail, { cause: error });
+  }
+}
+
 function diffPng(aFile, bFile, diffFile) {
   const a = PNG.sync.read(fs.readFileSync(aFile));
   const b = PNG.sync.read(fs.readFileSync(bFile));
@@ -492,7 +536,7 @@ function writeSummary(OUT_DIR, summary) {
   } catch (_) {}
 }
 
-module.exports = { primeRevealObservers, settleRevealState, validateRevealCaptureState, settleHeroCaptureState, freezeCaptureAnimations, validateHeroCaptureState };
+module.exports = { captureBestPair, primeRevealObservers, settleRevealState, validateRevealCaptureState, settleHeroCaptureState, freezeCaptureAnimations, validateHeroCaptureState };
 
 // ---------- main ----------
 if (require.main === module) (async () => {
@@ -586,35 +630,25 @@ if (require.main === module) (async () => {
       const legacyFile = path.join(routeDir, `legacy-${vp.name}.png`);
       const distFile = path.join(routeDir, `dist-${vp.name}.png`);
       const diffFile = path.join(routeDir, `diff-${vp.name}.png`);
-      const MAX_ATTEMPTS = 3;
-      let best = null; let lastError = null;
-      for (const file of [legacyFile, distFile, diffFile]) fs.rmSync(file, { force: true });
-      for (let attempt = 1; attempt <= MAX_ATTEMPTS; attempt++) {
-        const attemptDir = fs.mkdtempSync(path.join(routeDir, '.capture-'));
-        let legacyPage, distPage;
-        try {
-          legacyPage = await context.newPage();
-          distPage = await context.newPage();
-          const candidateFiles = [legacyFile, distFile, diffFile].map(file => path.join(attemptDir, path.basename(file)));
-          await screenshot(legacyPage, legacyUrl, route, vp, candidateFiles[0]);
-          await screenshot(distPage, distUrl, route, vp, candidateFiles[1]);
-          const d = diffPng(...candidateFiles);
-          if (!best || d.diffPct < best.diffPct) {
-            for (const [index, file] of [legacyFile, distFile, diffFile].entries()) fs.copyFileSync(candidateFiles[index], file);
-            best = { ...d, attempts: attempt };
+      let best;
+      try {
+        best = await captureBestPair([legacyFile, distFile, diffFile], 3, THRESHOLD_PCT, async candidateFiles => {
+          let legacyPage, distPage;
+          try {
+            legacyPage = await context.newPage();
+            distPage = await context.newPage();
+            await screenshot(legacyPage, legacyUrl, route, vp, candidateFiles[0]);
+            await screenshot(distPage, distUrl, route, vp, candidateFiles[1]);
+            return diffPng(...candidateFiles);
+          } finally {
+            if (legacyPage) await legacyPage.close().catch(() => {});
+            if (distPage) await distPage.close().catch(() => {});
           }
-          if (d.diffPct <= THRESHOLD_PCT) break;
-        } catch (e) { lastError = e; }
-        finally {
-          if (legacyPage) await legacyPage.close().catch(() => {});
-          if (distPage) await distPage.close().catch(() => {});
-          fs.rmSync(attemptDir, { recursive: true, force: true });
-        }
-      }
-      if (!best) {
+        });
+      } catch (error) {
         failed++;
         captureFailed++;
-        const errMsg = lastError ? `ERROR: ${lastError.message}` : 'screenshot failed';
+        const errMsg = `ERROR: ${error.message}`;
         if (!QUIET) console.log(`❌ ${route} ${vp.name}: ${errMsg}`);
         routeResult.viewports[vp.name] = { pass: false, error: errMsg };
         continue;
