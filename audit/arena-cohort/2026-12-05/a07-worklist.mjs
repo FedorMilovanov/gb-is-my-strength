@@ -24,23 +24,46 @@ import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 
 const here = path.dirname(fileURLToPath(import.meta.url));
-const read = name => JSON.parse(fs.readFileSync(path.join(here, name), 'utf8'));
-const defects = read('a07-host-defects.json');
+const read = name => JSON.parse(fs.readFileSync(name.includes('/') ? name : path.join(here, name), 'utf8'));
+const REPORT = process.env.REPORT || path.join(here, 'a07-host-defects.json');
+const FIXABILITY = process.env.FIXABILITY || path.join(here, 'a07-defects-fixability.json');
+const DIST_ROOT = process.env.DIST_ROOT || path.join(here, '../../../dist');
+const OUT = process.env.OUT || path.join(here, 'A07-WORKLIST.md');
+const BASIS = process.env.BASIS || 'lane @0724935e4, pre-#2514 (figure-as-section rule)';
+
+const defects = read(REPORT);
 const rows = defects.destinations ?? defects;
-const fixability = read('a07-defects-fixability.json').defects;
-const readerCost = read('a07-reader-cost.json');
+const fixability = read(FIXABILITY).defects;
 
 const key = row => `${row.route}#${row.anchor}`;
-const costByKey = new Map(readerCost.details.map(r => [key(r), r]));
 const fixByKey = new Map(fixability.map(r => [key(r), r]));
 
-const bestSection = row => {
+// Rank is computed here rather than read from a07-reader-cost.json: that artifact is tied
+// to one build, and the worklist has to be regenerable for whatever tree it describes.
+const sectionIds = html => [...html.matchAll(/<(h[1-6]|section)\b[^>]*\bid="([^"]+)"/gi)].map(m => m[2]);
+const pageCache = new Map();
+const sectionsOf = route => {
+  if (!pageCache.has(route)) {
+    const file = path.join(DIST_ROOT, route.replace(/^\//, ''), 'index.html');
+    pageCache.set(route, fs.existsSync(file) ? sectionIds(fs.readFileSync(file, 'utf8')) : []);
+  }
+  return pageCache.get(route);
+};
+
+const candidateFor = row => {
   const fix = fixByKey.get(key(row));
-  if (!fix) return null;
-  return fix.candidates.find(c => c.admissible && c.covers === row.occurrences) ?? null;
+  if (!fix) return { candidate: null, notes: false };
+  // The suggestion is the artifact's own answer. `weak` is a marker — a notes/TOC block can
+  // cover every quotation without being the passage — not a reclassification: whoever decides
+  // whether «Сноски» is an acceptable landing needs both facts, so neither is dropped.
+  const candidate = fix.bestAdmissible
+    ?? fix.candidates.find(c => c.admissible && c.covers === row.occurrences)
+    ?? null;
+  return { candidate, notes: Boolean(fix.bestAdmissible?.weak) };
 };
 const cell = value => String(value ?? '—').replace(/\|/gu, '\\|');
 
+const defectRows = rows.filter(r => r.defect);
 const documentRoot = rows.filter(r => r.kind === 'document-root');
 const controls = rows.filter(r => r.kind === 'control');
 const inlineAndContainer = rows.filter(r => r.kind === 'inline' || r.kind === 'container');
@@ -52,9 +75,10 @@ const table = (list, kindLabel) => {
     '|---|---|---|---|---|---|',
   ];
   for (const row of list) {
-    const cost = costByKey.get(key(row));
-    const section = bestSection(row);
-    const rank = cost?.rank ? `${cost.rank} / ${cost.sectionsOnPage}` : (section ? '— (не заголовок)' : '—');
+    const { candidate: section, notes: notesOnly } = candidateFor(row);
+    const order = sectionsOf(row.route);
+    const position = section && order.includes(section.id) ? order.indexOf(section.id) + 1 : null;
+    const rank = position ? `${position} / ${order.length}` : (section ? '— (не заголовок)' : '—');
     let reader;
     if (row.kind === 'document-root') {
       reader = `верх страницы (${row.tag})`;
@@ -65,7 +89,10 @@ const table = (list, kindLabel) => {
     } else {
       reader = 'текст в самой цели / маркер у заголовка';
     }
-    lines.push(`| \`${cell(row.route)}\` | \`#${cell(row.anchor)}\` | ${row.occurrences} | ${reader} | ${section ? `\`#${cell(section.id)}\` (${cell(section.tag)})` : 'нет покрывающего раздела'} | ${rank} |`);
+    const suggested = section
+      ? `\`#${cell(section.id)}\` (${cell(section.tag)})${notesOnly ? ' *' : ''}`
+      : 'нет покрывающего раздела (контент)';
+    lines.push(`| \`${cell(row.route)}\` | \`#${cell(row.anchor)}\` | ${row.occurrences} | ${reader} | ${suggested} | ${rank} |`);
   }
   return [`### ${kindLabel} — ${list.length}`, '', ...lines, ''].join('\n');
 };
@@ -74,13 +101,15 @@ const occurrences = list => list.reduce((sum, row) => sum + row.occurrences, 0);
 const out = [
   '# A07 — рабочий список по дефектам адресатов',
   '',
-  `Сгенерировано \`a07-worklist.mjs\` из \`a07-host-defects.json\`, \`a07-defects-fixability.json\`, \`a07-reader-cost.json\`.`,
+  `Сгенерировано \`a07-worklist.mjs\` из отчёта адресатов и артефакта починки. База: ${BASIS}.`,
   'Ранг раздела — его позиция среди секционных id страницы (прокси «сколько просмотреть», не пиксели).',
   'Кандидат — это кандидат: какой раздел редакционно правильный, решают контент-владельцы.',
-  'Список перегенерируется без сборки; `a07-reader-cost.json` и `a07-arrival-probe.json` — уже нет: им нужен `dist`',
+  `* — покрывает все цитаты, но это блок сносок/навигации, а не место, где изложен текст:`,
+  'решение, годится ли такой адресат, редакционное.',
+  'Ранги считаются по `dist` на месте, поэтому для перегенерации нужна сборка',
   '(`npm run -s strangler:build:production-like`), иначе ранги и «что видит читатель» не воспроизведутся.',
   '',
-  `Всего 68 строк / 95 вхождений. Читателю стоят денег ${documentRoot.length + controls.length} строк ` +
+  `Всего ${defectRows.length} строк / ${defectRows.reduce((n, r) => n + r.occurrences, 0)} вхождений. Читателю стоят денег ${documentRoot.length + controls.length} строк ` +
     `(${occurrences(documentRoot) + occurrences(controls)} вхождений) — §AV. Ниже они и перечислены.`,
   '',
   table(documentRoot, 'A. Корень документа — читатель приезжает в начало статьи'),
@@ -103,7 +132,7 @@ const out = [
   '',
 ].join('\n');
 
-fs.writeFileSync(path.join(here, 'A07-WORKLIST.md'), out);
+fs.writeFileSync(OUT, out);
 const counts = {
   documentRoot: [documentRoot.length, occurrences(documentRoot)],
   controls: [controls.length, occurrences(controls)],
