@@ -24,7 +24,7 @@ import { assetUrl } from '@/lib/asset-version';
           от общего обзора — к конкретному человеку, семье и основанию каждой связи.
         </p>
         <div class="genealogy-hero__actions">
-          <a class="btn btn-primary" href="#genealogy-tree">Исследовать атлас</a>
+          <a class="btn btn-primary" href="#genealogy-workspace">Исследовать атлас</a>
           <a class="btn" href="#genealogy-methodology">Как читать связи</a>
           <a class="btn" href="/app/">Открыть приложение</a>
         </div>
@@ -56,13 +56,13 @@ import { assetUrl } from '@/lib/asset-version';
           <span class="genealogy-entry-card__index" aria-hidden="true">01</span>
           <h3>Исследовать</h3>
           <p>Панорамируйте карту, меняйте масштаб, используйте поиск, линии и переходы по эпохам.</p>
-          <a href="#genealogy-tree">Открыть древо <span aria-hidden="true">→</span></a>
+          <a href="#genealogy-workspace">Открыть древо <span aria-hidden="true">→</span></a>
         </article>
         <article class="genealogy-entry-card">
           <span class="genealogy-entry-card__index" aria-hidden="true">02</span>
           <h3>Сравнить</h3>
           <p>Откройте режим «Мф / Лк», чтобы видеть две евангельские родословные как независимые текстовые последовательности.</p>
-          <a href="#genealogy-tree">К сравнению <span aria-hidden="true">→</span></a>
+          <a href="#genealogy-comparison">К сравнению <span aria-hidden="true">→</span></a>
         </article>
         <article class="genealogy-entry-card">
           <span class="genealogy-entry-card__index" aria-hidden="true">03</span>
@@ -73,7 +73,7 @@ import { assetUrl } from '@/lib/asset-version';
       </div>
     </section>
 
-    <section id="genealogy-methodology" class="genealogy-methodology" aria-labelledby="genealogy-methodology-title">
+    <section id="genealogy-methodology" class="genealogy-methodology" tabindex="-1" aria-labelledby="genealogy-methodology-title">
       <div class="genealogy-section-heading">
         <p class="section-label">Методология</p>
         <h2 id="genealogy-methodology-title">Что именно утверждает линия</h2>

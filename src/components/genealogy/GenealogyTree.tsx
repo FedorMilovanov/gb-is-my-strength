@@ -100,6 +100,13 @@ function GenealogyTreeContent({ persons, eras, relations = [] }: GenealogyTreePr
   const [keyboardTarget, setKeyboardTarget] = useState<{ id: string } | null>(null);
   const [tourIndex, setTourIndex] = useState(-1);
 
+  useEffect(() => {
+    const syncComparison = () => setShowSplit(window.location.hash === '#genealogy-comparison');
+    syncComparison();
+    window.addEventListener('hashchange', syncComparison);
+    return () => window.removeEventListener('hashchange', syncComparison);
+  }, []);
+
   // ── Layout (source of truth) ──
   const { nodes: laidNodes, edges: laidEdges, goldenPath, bounds } = useMemo(
     () => buildLayout(persons, { showGolden, showLineage }), [persons, showGolden, showLineage],
@@ -518,7 +525,10 @@ function GenealogyTreeContent({ persons, eras, relations = [] }: GenealogyTreePr
       data-genealogy-search-person={searchMatch?.id ?? undefined}
       onKeyDownCapture={handleGraphKeyDown}>
       <div className="genealogy-toolbar" role="toolbar" aria-label="Управление древом">
-        <div className="genealogy-heading"><h2>Библейские родословия</h2></div>
+        <div className="genealogy-heading">
+          <h2>Библейские родословия</h2>
+          <a className="genealogy-workspace-exit" href="#genealogy-methodology" aria-label="Вернуться к описанию раздела">← <span>К разделу</span></a>
+        </div>
         <div className="genealogy-primary-tools">
           <div className="genealogy-person-search">
             <input

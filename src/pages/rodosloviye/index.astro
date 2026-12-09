@@ -46,6 +46,20 @@ const mobileChrome = mobileChromeFor('/rodosloviye/');
     <RodosloviyePageHead />
     <meta name="twitter:creator" content="@FedorMilovanov">
     <RodosloviyeStyles />
+    <script is:inline>
+      (() => {
+        const workspaceHashes = new Set(['#genealogy-workspace', '#genealogy-comparison']);
+        const syncWorkspace = () => {
+          const active = workspaceHashes.has(location.hash);
+          document.documentElement.classList.toggle('genealogy-workspace-mode', active);
+          if (active) requestAnimationFrame(() => document.getElementById('genealogy-workspace')?.focus({ preventScroll: true }));
+          else if (location.hash === '#genealogy-methodology') requestAnimationFrame(() => document.getElementById('genealogy-methodology')?.focus({ preventScroll: true }));
+        };
+        syncWorkspace();
+        window.addEventListener('hashchange', syncWorkspace);
+        window.addEventListener('pageshow', syncWorkspace);
+      })();
+    </script>
   </head>
   <body class="site-page">
     {/* Skip-link — первый интерактивный элемент документа: только тогда он
@@ -61,7 +75,7 @@ const mobileChrome = mobileChromeFor('/rodosloviye/');
         (100dvh-канвас), поэтому не может быть вложен в width-контейнер main.
         Именованный <section> даёт ориентир, внутри которого лежат панели
         атласа (toolbar/navigation/status), — иначе axe: region. */}
-    <section aria-label="Интерактивный атлас родословия">
+    <section id="genealogy-workspace" class="genealogy-workspace" tabindex="-1" aria-label="Рабочее пространство интерактивного атласа">
     <div id="genealogy-tree" class="genealogy-interactive-wrap">
       <GenealogyTree client:only="react" persons={persons} eras={eras} relations={relationEvidence}>
         <section
@@ -84,6 +98,8 @@ const mobileChrome = mobileChromeFor('/rodosloviye/');
     </section>
 
     <style>
+      .genealogy-workspace { min-width: 0; }
+
       .genealogy-interactive-wrap {
         width: 100%;
         height: 100dvh;
@@ -91,6 +107,30 @@ const mobileChrome = mobileChromeFor('/rodosloviye/');
         margin-top: 2rem;
         position: relative;
         border-top: 1px solid var(--border-color, #e2e8f0);
+      }
+
+      html.genealogy-workspace-mode body > :not(.genealogy-workspace) {
+        display: none !important;
+      }
+
+      html.genealogy-workspace-mode .genealogy-workspace {
+        position: fixed;
+        inset: 0;
+        z-index: 9999;
+        overflow: hidden;
+        background: var(--genealogy-bg, #f4efe5);
+      }
+
+      html.genealogy-workspace-mode .genealogy-interactive-wrap {
+        height: 100dvh;
+        min-height: 0;
+        margin: 0;
+        border: 0;
+      }
+
+      @media (max-height: 560px) {
+        .genealogy-interactive-wrap { min-height: 540px; }
+        html.genealogy-workspace-mode .genealogy-interactive-wrap { min-height: 0; }
       }
 
       .genealogy-island-fallback {
