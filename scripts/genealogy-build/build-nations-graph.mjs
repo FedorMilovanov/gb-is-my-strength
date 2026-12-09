@@ -42,22 +42,37 @@ async function main() {
   const derivedIds = new Set(doc._meta.counts.plusDerived);
   const persons = JSON.parse(await readFile(path.join(OUT, 'persons.json'), 'utf8'));
   const personKeys = new Set(persons.map(person => person.key));
+  // Exact TIPNR subject joins when canonical names or first references differ.
+  const canonicalExceptions = new Map(Object.entries({
+    'japheth|Gen.10.2': 'Japheth@Gen.5.32',
+    'ham|Gen.10.6': 'Ham@Gen.5.32',
+    'shem|Gen.10.21': 'Shem@Gen.5.32',
+    'canaan|Gen.10.6': 'Canaan@Gen.9.18',
+    'arphaxad|Gen.10.22': 'Arpachshad@Gen.10.22',
+    'eber|Gen.10.24': 'Eber@Gen.10.21',
+    'mizraim|Gen.10.6': 'Egypt@Gen.10.6',
+  }));
   const seenTableIds = new Set();
   function verifyIdentity(node) {
     if (!node.id || seenTableIds.has(node.id)) throw new Error(`Duplicate or missing nation node id: ${node.id}`);
     seenTableIds.add(node.id);
-    if (node.tipnrKey && !personKeys.has(node.tipnrKey)) throw new Error(`Unknown TIPNR identity: ${node.tipnrKey}`);
+    const exception = canonicalExceptions.get(node.id + '|' + node.ref);
+    const expected = exception ?? (node.en + '@' + node.ref);
+    if ((node.kind === 'person' || exception) && !node.tipnrKey) throw new Error(`Missing TIPNR identity: ${node.id}`);
+    if (node.tipnrKey && (!personKeys.has(node.tipnrKey) || node.tipnrKey !== expected)) throw new Error(`Wrong TIPNR subject: ${node.id}: ${node.tipnrKey}`);
   }
 
   // ── строим логическое дерево: Ной → 3 ветви → потомки ──
   let branchOf = new Map();                            // node → branch id (для цвета/облака)
-  const root = { ru: 'Ной', en: 'Noah', ref: 'Быт 5:29', heb: 'נֹחַ', kind: 'root', children: [] };
+  const noahKey = 'Noah@Gen.5.29';
+  if (!personKeys.has(noahKey)) throw new Error('Missing TIPNR identity: Noah');
+  const root = { ru: 'Ной', en: 'Noah', ref: 'Быт 5:29', heb: 'נֹחַ', kind: 'root', personKey: noahKey, children: [] };
   for (const br of doc.branches) {
     verifyIdentity(br);
     const b = BRANCH[br.en];
     if (!b) throw new Error(`Unknown branch: ${br.en}`);
     const bn = { ru: b.ru, en: br.en, ref: br.ref, heb: br.heb, gloss: br.gloss, region: br.region,
-      kind: 'branch', branch: b.id, children: [] };
+      kind: 'branch', branch: b.id, personKey: br.tipnrKey, children: [] };
     root.children.push(bn);
     const attach = (src, parent) => {
       for (const c of src.children ?? []) {
@@ -137,6 +152,7 @@ async function main() {
 
   // ── «народы смешались»: документированные повторы имён / напряжения в тексте ──
   const byId = new Map(nodes.map(n => [n.id, n]));
+  if (byId.size !== nodes.length) throw new Error('Duplicate emitted nation node id');
   const overlaps = (doc._meta.nameOverlaps ?? []).map(ov => {
     const members = ov.refs.map(r => {
       const id = 'nat:' + r.en + '@' + r.ref;

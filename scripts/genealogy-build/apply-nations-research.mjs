@@ -24,6 +24,7 @@ for (const f of ['japheth.json', 'ham.json', 'shem.json']) {
 console.log('research entries:', map.size);
 
 const doc = JSON.parse(await readFile(OUT, 'utf8'));
+const branchIds = new Set(doc.branches.map(n => n.id));
 let hit = 0; const miss = []; const seen = new Set();
 (function walk(list) {
   for (const n of list ?? []) {
@@ -40,9 +41,8 @@ let hit = 0; const miss = []; const seen = new Set();
         if (r.identRu) n.ident = r.identRu;          // верифицированное отождествление
         map.delete(key(n.en, n.ref));
         hit++;
-      } else if (n.kind !== undefined || n.children?.length >= 0) {
-        // узел-народ без совпадения (кроме ветвей/корня) — на контроль
-        if (!['Japheth', 'Ham', 'Shem'].includes(n.en)) miss.push(`${n.ru} (${n.en}, ${n.ref})`);
+      } else if (!branchIds.has(n.id)) {
+        miss.push(`${n.ru} (${n.en}, ${n.ref})`);
       }
     }
     walk(n.children);
