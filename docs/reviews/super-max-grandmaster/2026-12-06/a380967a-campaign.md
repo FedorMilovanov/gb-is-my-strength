@@ -1385,6 +1385,24 @@ stages: count 8=8, stage ids одинаковы: True
 
 ---
 
+### F66. Main → `6519eb63` (#2505); новый Atlas-полосовый PR #2512; полная композиция ours×main×#2512 доказана; восстановление локального HEAD
+
+**Инцидент среды (честно фиксирую):** между волнами рабочий каталог был восстановлен из снапшота и `HEAD` локально оказался на точке форка `3f8f9d9d` (remote tip `2ca97031` был нетронут). Пробел в истории был выявлен, проверен **байтовым сравнением всех 41 изменённых файлов tip↔worktree (0 расхождений)**, затем `HEAD` восстановлен fast-forward до `2ca97031`; иностранные untracked файлы (`ARGUS-7.md`, `a380967a.md`) не тронуты; резервная копия оверлея сохранена в /tmp. Все пробы ниже пересчитаны на верном `HEAD`.
+
+**Main продвинулся `3ac3f5f3 → 6519eb63`** (`cb34990d` docs-genealogy: flagship-атлас intent P1; `af4d3430` #2506 BASALISK naphtali asserts; merge #2505). Атласные файлы и `scripts/atlas-gate.js` на main не затронуты. ours×`6519eb63` → конфликт **только** `scripts/atlas-gate.js` (ожидаемо, см. F62).
+
+**PR #2512 (`arena/42638379`, BEHIND, база `3ac3f5f3`)** — заявленный fix(content,atlas,seo): EEEmmaus запись (данные `_index.json` 110→109/13→14 по needsReview, `eEmmaus.json` — geo/кандидаты/аргументы 1Макк+Лк24, needsReview:true, review-decision entry), reader copy-integrity, llms.txt 104/104 routes. Nothing merged; читал как evidence, ничего не применял.
+- ours×#2512 → конфликт **только** `atlas-gate.js`; main×#2512 → **CLEAN** (tree `75db9fdf…`);
+- **Композиция ours×main×#2512 + F62 gate** (новый main как база, единственный конфликт — gate, разрешён evidence-патчем `fix-gate-reconciliation-prototype-2026-12-09.patch`): `G1/G2/G4/G5a/G5a-инвариант/G2-контракты/G2 куча/G7` **все зелёные** (123 места, 144 вхождений), placement **127/0**, promote **26/26**, freshness-contract **PASS**, единственный красный — **pre-existing G6** (`avraam verified_waypoints 5→3`, `content_chars 61554→61454`) — наследуется с main, #2512 его не усугубляет;
+- **Независимая локальная sanity-проверка проекции EEmmaus** (порядок и знак): по 7 опорным точкам карты maccabim (tyre, alexandria, antioch, jerusalem, masada, samaria, beit-shean; линейный fit lat/lng→map), авторская точка `eEEmmaus (600,793)` попадает в: EEEmmaus Nicopolis → **~1.4 ед.**, Qalunya → **~18.4 ед.**, El Qubeibeh → ~13.8 ед. — согласуется по порядку величины и знаку с аргументацией PR (их метод: 0.8 против 19.4 ед.); подтверждает направление правки geo (Nicopolis/Имвас), не заменяет их проверочный аппарат.
+- Вывод для владельца: #2512 не пересекается по данным с нашей lane (кандидаты/seed/coverage без пересечения), чисто мёрж независимо с нашей lane и с main; интеграция — owner-led, с вниманием к #2504 (BLOCKED) и фрэшности регенерированных labels после merge.
+
+**Повторные попытки после восстановления:** ours×#2445 → **CLEAN** (tree `08beaafe…`); ours×#2504 (новый head `748b5d22`, по-прежнему BLOCKED) → конфликт **только** `atlas-gate.js` (конфликты в данных по-прежнему авто-мёржатся чисто: lahairoi/sodom); ours×new main → gate-only конфликт.
+
+**Доставлено в этой волне (закоммичено вперёд):** F66 + повторные доказательства; продуктовых файлов не меняли; `labels-levant.json` не трогали; 0 check-runs на опубликованных коммитах — PASS не заявляется. **Осталось владельческим:** применение F62 patch при интеграции, G6 baseline ACK, регенерация labels (bd8e8d6a-фикс), KA-волна, golden set «ДА», интеграционные решения по #2504/#2448/#2454/#2512.
+
+---
+
 ### 7а. Пробел в охвате, который я обнаружил по ходу
 
 `atlas-gate.js`, `atlas-label-audit.js`, `atlas-data-check.js` и `atlas-inventory.js` **не вызываются ни из одного workflow**. Все четыре — ручные инструменты. Практическое следствие: у Atlas нет автоматического гейта качества данных в CI; `maps:validate` (в `validate:static-publication`) вызывает только `validate-map-routes.js` + `check-map-publication-status.js`, где проверяется публикация и структура маршрута, но не коллизии подписей, не геометрия маркеров и не инвентарь. Поэтому дефект D1 мог жить незамеченным: он никогда не запускался там, где кто-то смотрит на результат.
