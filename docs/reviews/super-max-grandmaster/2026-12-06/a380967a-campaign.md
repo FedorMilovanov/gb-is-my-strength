@@ -1723,6 +1723,30 @@ stages: count 8=8, stage ids одинаковы: True
 
 ---
 
+### F82. Перепроверка агента A05 (ARGUS-7/candidate): D2 (map-engine scale) воспроизведена точно; наша n=3248 vs их 3245 — отмечено; комментарий оформлен на #2454
+
+**Среда:** отката НЕ было (HEAD `fd7abd8a` весь заход; main `b8b2f4a` без движения; `.git/shallow` от F73; foreign untracked intact; 0 check-runs до коммита волны).
+
+**Перепроверка candidate-отчёта (`ARGUS-7.md`, `a380967a.md` — foreign untracked, прочитаны read-only, без копирования в коммиты):**
+- ARGUS-7 сам честно пометил Atlas-угол у себя как **«условный риск, не собственная репродукция»** и «не полный аудит картографических источников / всей MapEngine»; направление его проверки — genealogy/reader; наш коридор Atlas — вне его объёма;
+- candidate (D1): Rahab/Salmon mother-spouse cross-type pair — генеалогия; covered by owner-merge #2516-adjacent/Emmaus-adjacent и прочим castle; disposition записана в #2518 (см. F81);
+- **candidate (D2/E2)**: «один жёстко заданный масштаб `kmPerUnit: 0.92` для всех семей координат» — **воспроизведено побайтово нашим же E2-скриптом** (`evidence/a380967a/e2-atlas-scale-and-drift.mjs` — одинаков blob `35a474634e…` у нас и у кандидата, diff пуст):
+  ```text
+  derived km/unit: levant 0.931 (n=3248, median) | mediterranean 1.348 (n=118) | urheimat 0.792 (n=1)
+  levant engine 0.92 vs 0.931  → -1.2 %
+  mediterranean engine 0.92 vs 1.348 → -31.8 %
+  urheimat     engine 0.92 vs 0.792 → +16.2 %
+  route.json vs canonical placements: divergent = 0
+  ```
+  Вариант с кандидатом — тот же знак и порядок; **расхождение 3 строки (n=3248 vs 3245) объяснено нашими нормализованными картами**; медианный вывод совпадает. Затронутый код на main `b8b2f4aa`: `karty/_engine/map-engine.js:34` (`DEFAULTS.kmPerUnit: 0.92`), `:65` (`distanceKm`), `:1749` (`pxPerKm`).
+- **Комментарий опубликован на #2454** (`7560018415`) — verify/handoff; Atlas-полоса фиксирует измерение, правку/проектное решение оставляет owner-lane #2454 (`karty/_engine`) / coordinate-authority (#2448). Ничего не правим, ничего не согласуем.
+- **#2510 §BA** прочтена: диспозиции всех находок на main (CONFIRMED/FIXED/PARTIAL) фиксируют фиксацию #2514 как закрывшую figure-surface и llms.txt-дедуп; **drift-ответствий на наши комментарии не было**. Consistency окна сходится с нашим перепроверкой.
+- **#2516/#2518** — без нового содержимого для нас (#2518 ответил A02/GNOMON: candidate сейчас проходит guard inline; CI всё ещё не подключён — только за владельцем). **#2479/#2517** — без новых записей. Внешние публикации этой волны: только `#2454` (7560018415). Протокол волны: F82 только FF-пушит наш integrity; foreign untracked intact.
+
+**За владельцем (без изменений по сути):** интеграционный F75; D4 (36 приоритета + 2 контентные); A09 Gill III/IV; #2517 assignment; #2454/#2448 scope-решение (D2 картографический масштаб); KA; golden set «ДА»; D2/E1.
+
+---
+
 ### 7а. Пробел в охвате, который я обнаружил по ходу
 
 `atlas-gate.js`, `atlas-label-audit.js`, `atlas-data-check.js` и `atlas-inventory.js` **не вызываются ни из одного workflow**. Все четыре — ручные инструменты. Практическое следствие: у Atlas нет автоматического гейта качества данных в CI; `maps:validate` (в `validate:static-publication`) вызывает только `validate-map-routes.js` + `check-map-publication-status.js`, где проверяется публикация и структура маршрута, но не коллизии подписей, не геометрия маркеров и не инвентарь. Поэтому дефект D1 мог жить незамеченным: он никогда не запускался там, где кто-то смотрит на результат.
