@@ -4,6 +4,7 @@
  "totals": {
   "defects": 68,
   "fixableByAnchor": 66,
+  "tightestAdmissible": 55,
   "needsContentEdit": 2
  },
  "defects": [
@@ -12,11 +13,31 @@
    "anchor": "articles-20-antisovetov-pastoru-faq-a1",
    "kind": "closed-accordion-body",
    "occurrences": 4,
+   "tightestIsAdmissible": true,
    "candidates": [
     {
      "id": "faq",
+     "tag": "h2",
+     "admissible": true,
+     "hidden": false,
      "covers": 4,
      "size": 7973
+    },
+    {
+     "id": "main-content",
+     "tag": "main",
+     "admissible": false,
+     "hidden": false,
+     "covers": 4,
+     "size": 106731
+    },
+    {
+     "id": "content",
+     "tag": "div",
+     "admissible": false,
+     "hidden": false,
+     "covers": 4,
+     "size": 106787
     }
    ]
   },
@@ -25,21 +46,39 @@
    "anchor": "articles-20-antisovetov-pastoru-faq-a2",
    "kind": "closed-accordion-body",
    "occurrences": 1,
+   "tightestIsAdmissible": true,
    "candidates": [
     {
      "id": "point-20",
+     "tag": "h3",
+     "admissible": true,
+     "hidden": false,
      "covers": 1,
      "size": 3624
     },
     {
      "id": "faq",
+     "tag": "h2",
+     "admissible": true,
+     "hidden": false,
      "covers": 1,
      "size": 7973
     },
     {
      "id": "section-v",
+     "tag": "h2",
+     "admissible": true,
+     "hidden": false,
      "covers": 1,
      "size": 8345
+    },
+    {
+     "id": "main-content",
+     "tag": "main",
+     "admissible": false,
+     "hidden": false,
+     "covers": 1,
+     "size": 106731
     }
    ]
   },
@@ -48,16 +87,39 @@
    "anchor": "articles-20-antisovetov-pastoru-faq-a3",
    "kind": "closed-accordion-body",
    "occurrences": 1,
+   "tightestIsAdmissible": true,
    "candidates": [
     {
      "id": "faq",
+     "tag": "h2",
+     "admissible": true,
+     "hidden": false,
      "covers": 1,
      "size": 7973
     },
     {
      "id": "antidot",
+     "tag": "h2",
+     "admissible": true,
+     "hidden": false,
      "covers": 1,
      "size": 7994
+    },
+    {
+     "id": "main-content",
+     "tag": "main",
+     "admissible": false,
+     "hidden": false,
+     "covers": 1,
+     "size": 106731
+    },
+    {
+     "id": "content",
+     "tag": "div",
+     "admissible": false,
+     "hidden": false,
+     "covers": 1,
+     "size": 106787
     }
    ]
   },
@@ -66,11 +128,31 @@
    "anchor": "articles-20-antisovetov-pastoru-faq-a4",
    "kind": "closed-accordion-body",
    "occurrences": 2,
+   "tightestIsAdmissible": true,
    "candidates": [
     {
      "id": "faq",
+     "tag": "h2",
+     "admissible": true,
+     "hidden": false,
      "covers": 2,
      "size": 7973
+    },
+    {
+     "id": "main-content",
+     "tag": "main",
+     "admissible": false,
+     "hidden": false,
+     "covers": 2,
+     "size": 106731
+    },
+    {
+     "id": "content",
+     "tag": "div",
+     "admissible": false,
+     "hidden": false,
+     "covers": 2,
+     "size": 106787
     }
    ]
   },
@@ -79,11 +161,31 @@
    "anchor": "articles-20-antisovetov-pastoru-faq-a5",
    "kind": "closed-accordion-body",
    "occurrences": 1,
+   "tightestIsAdmissible": true,
    "candidates": [
     {
      "id": "faq",
+     "tag": "h2",
+     "admissible": true,
+     "hidden": false,
      "covers": 1,
      "size": 7973
+    },
+    {
+     "id": "main-content",
+     "tag": "main",
+     "admissible": false,
+     "hidden": false,
+     "covers": 1,
+     "size": 106731
+    },
+    {
+     "id": "content",
+     "tag": "div",
+     "admissible": false,
+     "hidden": false,
+     "covers": 1,
+     "size": 106787
     }
    ]
   },
@@ -92,21 +194,39 @@
    "anchor": "articles-20-antisovetov-pastoru-faq-a6",
    "kind": "closed-accordion-body",
    "occurrences": 2,
+   "tightestIsAdmissible": true,
    "candidates": [
     {
      "id": "istochniki",
+     "tag": "section",
+     "admissible": true,
+     "hidden": false,
      "covers": 2,
-     "size": 2209
+     "size": 4419
     },
     {
      "id": "church-health-series",
+     "tag": "h2",
+     "admissible": true,
+     "hidden": false,
      "covers": 2,
      "size": 5909
     },
     {
      "id": "faq",
+     "tag": "h2",
+     "admissible": true,
+     "hidden": false,
      "covers": 2,
      "size": 7973
+    },
+    {
+     "id": "main-content",
+     "tag": "main",
+     "admissible": false,
+     "hidden": false,
+     "covers": 2,
+     "size": 106731
     }
    ]
   },
@@ -115,21 +235,39 @@
    "anchor": "main-content",
    "kind": "document-root",
    "occurrences": 1,
+   "tightestIsAdmissible": true,
    "candidates": [
     {
      "id": "bog-trebuet-vsyo",
+     "tag": "h2",
+     "admissible": true,
+     "hidden": false,
      "covers": 1,
      "size": 644
     },
     {
      "id": "summary-title-auto",
+     "tag": "h2",
+     "admissible": true,
+     "hidden": false,
      "covers": 1,
      "size": 1335
     },
     {
      "id": "karta-pisaniya",
+     "tag": "h2",
+     "admissible": true,
+     "hidden": false,
      "covers": 1,
      "size": 1939
+    },
+    {
+     "id": "content",
+     "tag": "div",
+     "admissible": false,
+     "hidden": false,
+     "covers": 1,
+     "size": 22685
     }
    ]
   },
@@ -138,16 +276,39 @@
    "anchor": "sec-church-gov-polity",
    "kind": "inline",
    "occurrences": 3,
+   "tightestIsAdmissible": true,
    "candidates": [
     {
      "id": "sec-church-gov",
+     "tag": "h3",
+     "admissible": true,
+     "hidden": false,
      "covers": 3,
      "size": 4568
     },
     {
      "id": "part-legacy",
+     "tag": "h2",
+     "admissible": true,
+     "hidden": false,
      "covers": 3,
      "size": 67658
+    },
+    {
+     "id": "main-content",
+     "tag": "main",
+     "admissible": false,
+     "hidden": false,
+     "covers": 3,
+     "size": 71138
+    },
+    {
+     "id": "content",
+     "tag": "div",
+     "admissible": false,
+     "hidden": false,
+     "covers": 3,
+     "size": 71179
     }
    ]
   },
@@ -156,11 +317,31 @@
    "anchor": "articles-hermenevticheskaya-otsenka-hristotsentrichnoy-germenevtiki-faq-a1",
    "kind": "closed-accordion-body",
    "occurrences": 1,
+   "tightestIsAdmissible": false,
    "candidates": [
     {
+     "id": "faqAccordion",
+     "tag": "div",
+     "admissible": false,
+     "hidden": false,
+     "covers": 1,
+     "size": 2079
+    },
+    {
      "id": "spravka",
+     "tag": "h2",
+     "admissible": true,
+     "hidden": false,
      "covers": 1,
      "size": 2104
+    },
+    {
+     "id": "content",
+     "tag": "main",
+     "admissible": false,
+     "hidden": false,
+     "covers": 1,
+     "size": 96986
     }
    ]
   },
@@ -169,11 +350,31 @@
    "anchor": "articles-hermenevticheskaya-otsenka-hristotsentrichnoy-germenevtiki-faq-a2",
    "kind": "closed-accordion-body",
    "occurrences": 1,
+   "tightestIsAdmissible": false,
    "candidates": [
     {
+     "id": "faqAccordion",
+     "tag": "div",
+     "admissible": false,
+     "hidden": false,
+     "covers": 1,
+     "size": 2079
+    },
+    {
      "id": "spravka",
+     "tag": "h2",
+     "admissible": true,
+     "hidden": false,
      "covers": 1,
      "size": 2104
+    },
+    {
+     "id": "content",
+     "tag": "main",
+     "admissible": false,
+     "hidden": false,
+     "covers": 1,
+     "size": 96986
     }
    ]
   },
@@ -182,21 +383,39 @@
    "anchor": "articles-hermenevticheskaya-otsenka-hristotsentrichnoy-germenevtiki-faq-a3",
    "kind": "closed-accordion-body",
    "occurrences": 1,
+   "tightestIsAdmissible": false,
    "candidates": [
     {
-     "id": "spravka",
+     "id": "note-end-articles-hermenevticheskaya-otsenka-hristotsentrichnoy-germenevtiki-note-1e9c22b366d0",
+     "tag": "li",
+     "admissible": false,
+     "hidden": false,
      "covers": 1,
-     "size": 2104
+     "size": 311
     },
     {
-     "id": "summary-title-auto",
+     "id": "note-ref-articles-hermenevticheskaya-otsenka-hristotsentrichnoy-germenevtiki-note-1e9c22b366d0",
+     "tag": "span",
+     "admissible": false,
+     "hidden": false,
      "covers": 1,
-     "size": 2172
+     "size": 317
     },
     {
-     "id": "sec-exceptions-passages",
+     "id": "note-tip-articles-hermenevticheskaya-otsenka-hristotsentrichnoy-germenevtiki-note-1e9c22b366d0",
+     "tag": "span",
+     "admissible": false,
+     "hidden": false,
      "covers": 1,
-     "size": 6454
+     "size": 317
+    },
+    {
+     "id": "faqAccordion",
+     "tag": "div",
+     "admissible": false,
+     "hidden": false,
+     "covers": 1,
+     "size": 2079
     }
    ]
   },
@@ -205,21 +424,39 @@
    "anchor": "content",
    "kind": "document-root",
    "occurrences": 1,
+   "tightestIsAdmissible": false,
    "candidates": [
     {
+     "id": "note-end-articles-hermenevticheskaya-otsenka-hristotsentrichnoy-germenevtiki-note-5bf5ff685db8",
+     "tag": "li",
+     "admissible": false,
+     "hidden": false,
+     "covers": 1,
+     "size": 326
+    },
+    {
+     "id": "note-tip-articles-hermenevticheskaya-otsenka-hristotsentrichnoy-germenevtiki-note-5bf5ff685db8",
+     "tag": "span",
+     "admissible": false,
+     "hidden": false,
+     "covers": 1,
+     "size": 331
+    },
+    {
+     "id": "note-ref-articles-hermenevticheskaya-otsenka-hristotsentrichnoy-germenevtiki-note-5bf5ff685db8",
+     "tag": "span",
+     "admissible": false,
+     "hidden": false,
+     "covers": 1,
+     "size": 334
+    },
+    {
      "id": "sec-question-posed",
+     "tag": "h4",
+     "admissible": true,
+     "hidden": false,
      "covers": 1,
      "size": 3461
-    },
-    {
-     "id": "sec-exceptions-theological",
-     "covers": 1,
-     "size": 15699
-    },
-    {
-     "id": "note-endnotes-articles-hermenevticheskaya-otsenka-hristotsentrichnoy-germenevtiki",
-     "covers": 1,
-     "size": 18274
     }
    ]
   },
@@ -228,21 +465,39 @@
    "anchor": "main-content",
    "kind": "document-root",
    "occurrences": 1,
+   "tightestIsAdmissible": true,
    "candidates": [
     {
      "id": "dva-nevernyh-otveta",
+     "tag": "h2",
+     "admissible": true,
+     "hidden": false,
      "covers": 1,
      "size": 1110
     },
     {
-     "id": "istochniki",
-     "covers": 1,
-     "size": 1351
-    },
-    {
      "id": "summary-title-auto",
+     "tag": "h2",
+     "admissible": true,
+     "hidden": false,
      "covers": 1,
      "size": 1463
+    },
+    {
+     "id": "umershchvlenie",
+     "tag": "h2",
+     "admissible": true,
+     "hidden": false,
+     "covers": 1,
+     "size": 1711
+    },
+    {
+     "id": "istochniki",
+     "tag": "section",
+     "admissible": true,
+     "hidden": false,
+     "covers": 1,
+     "size": 2703
     }
    ]
   },
@@ -251,19 +506,37 @@
    "anchor": "articles-kod-da-vinchi-faq-a1",
    "kind": "closed-accordion-body",
    "occurrences": 1,
+   "tightestIsAdmissible": true,
    "candidates": [
     {
      "id": "sec-feminine",
+     "tag": "h2",
+     "admissible": true,
+     "hidden": false,
      "covers": 1,
      "size": 3653
     },
     {
      "id": "sec-faq",
+     "tag": "h2",
+     "admissible": true,
+     "hidden": false,
      "covers": 1,
      "size": 5184
     },
     {
+     "id": "main-content",
+     "tag": "main",
+     "admissible": false,
+     "hidden": false,
+     "covers": 1,
+     "size": 51398
+    },
+    {
      "id": "articleH1",
+     "tag": "h1",
+     "admissible": true,
+     "hidden": false,
      "covers": 1,
      "size": 51461
     }
@@ -274,16 +547,39 @@
    "anchor": "articles-kod-da-vinchi-faq-a2",
    "kind": "closed-accordion-body",
    "occurrences": 1,
+   "tightestIsAdmissible": true,
    "candidates": [
     {
      "id": "sec-faq",
+     "tag": "h2",
+     "admissible": true,
+     "hidden": false,
      "covers": 1,
      "size": 5184
     },
     {
+     "id": "main-content",
+     "tag": "main",
+     "admissible": false,
+     "hidden": false,
+     "covers": 1,
+     "size": 51398
+    },
+    {
      "id": "articleH1",
+     "tag": "h1",
+     "admissible": true,
+     "hidden": false,
      "covers": 1,
      "size": 51461
+    },
+    {
+     "id": "content",
+     "tag": "div",
+     "admissible": false,
+     "hidden": false,
+     "covers": 1,
+     "size": 51499
     }
    ]
   },
@@ -292,16 +588,39 @@
    "anchor": "articles-kod-da-vinchi-faq-a3",
    "kind": "closed-accordion-body",
    "occurrences": 2,
+   "tightestIsAdmissible": true,
    "candidates": [
     {
      "id": "sec-faq",
+     "tag": "h2",
+     "admissible": true,
+     "hidden": false,
      "covers": 2,
      "size": 5184
     },
     {
+     "id": "main-content",
+     "tag": "main",
+     "admissible": false,
+     "hidden": false,
+     "covers": 2,
+     "size": 51398
+    },
+    {
      "id": "articleH1",
+     "tag": "h1",
+     "admissible": true,
+     "hidden": false,
      "covers": 2,
      "size": 51461
+    },
+    {
+     "id": "content",
+     "tag": "div",
+     "admissible": false,
+     "hidden": false,
+     "covers": 2,
+     "size": 51499
     }
    ]
   },
@@ -310,16 +629,39 @@
    "anchor": "articles-kod-da-vinchi-faq-a4",
    "kind": "closed-accordion-body",
    "occurrences": 1,
+   "tightestIsAdmissible": true,
    "candidates": [
     {
      "id": "sec-faq",
+     "tag": "h2",
+     "admissible": true,
+     "hidden": false,
      "covers": 1,
      "size": 5184
     },
     {
+     "id": "main-content",
+     "tag": "main",
+     "admissible": false,
+     "hidden": false,
+     "covers": 1,
+     "size": 51398
+    },
+    {
      "id": "articleH1",
+     "tag": "h1",
+     "admissible": true,
+     "hidden": false,
      "covers": 1,
      "size": 51461
+    },
+    {
+     "id": "content",
+     "tag": "div",
+     "admissible": false,
+     "hidden": false,
+     "covers": 1,
+     "size": 51499
     }
    ]
   },
@@ -328,16 +670,39 @@
    "anchor": "articles-kod-da-vinchi-faq-a5",
    "kind": "closed-accordion-body",
    "occurrences": 1,
+   "tightestIsAdmissible": true,
    "candidates": [
     {
+     "id": "articles-kod-da-vinchi-faq-a3",
+     "tag": "div",
+     "admissible": true,
+     "hidden": false,
+     "covers": 1,
+     "size": 547
+    },
+    {
+     "id": "articles-kod-da-vinchi-faq-a7",
+     "tag": "div",
+     "admissible": true,
+     "hidden": false,
+     "covers": 1,
+     "size": 616
+    },
+    {
      "id": "sec-faq",
+     "tag": "h2",
+     "admissible": true,
+     "hidden": false,
      "covers": 1,
      "size": 5184
     },
     {
-     "id": "articleH1",
+     "id": "main-content",
+     "tag": "main",
+     "admissible": false,
+     "hidden": false,
      "covers": 1,
-     "size": 51461
+     "size": 51398
     }
    ]
   },
@@ -346,16 +711,39 @@
    "anchor": "articles-kod-da-vinchi-faq-a6",
    "kind": "closed-accordion-body",
    "occurrences": 1,
+   "tightestIsAdmissible": true,
    "candidates": [
     {
      "id": "sec-faq",
+     "tag": "h2",
+     "admissible": true,
+     "hidden": false,
      "covers": 1,
      "size": 5184
     },
     {
+     "id": "main-content",
+     "tag": "main",
+     "admissible": false,
+     "hidden": false,
+     "covers": 1,
+     "size": 51398
+    },
+    {
      "id": "articleH1",
+     "tag": "h1",
+     "admissible": true,
+     "hidden": false,
      "covers": 1,
      "size": 51461
+    },
+    {
+     "id": "content",
+     "tag": "div",
+     "admissible": false,
+     "hidden": false,
+     "covers": 1,
+     "size": 51499
     }
    ]
   },
@@ -364,16 +752,39 @@
    "anchor": "articles-kod-da-vinchi-faq-a7",
    "kind": "closed-accordion-body",
    "occurrences": 1,
+   "tightestIsAdmissible": true,
    "candidates": [
     {
+     "id": "articles-kod-da-vinchi-faq-a3",
+     "tag": "div",
+     "admissible": true,
+     "hidden": false,
+     "covers": 1,
+     "size": 547
+    },
+    {
+     "id": "articles-kod-da-vinchi-faq-a5",
+     "tag": "div",
+     "admissible": true,
+     "hidden": false,
+     "covers": 1,
+     "size": 578
+    },
+    {
      "id": "sec-faq",
+     "tag": "h2",
+     "admissible": true,
+     "hidden": false,
      "covers": 1,
      "size": 5184
     },
     {
-     "id": "articleH1",
+     "id": "main-content",
+     "tag": "main",
+     "admissible": false,
+     "hidden": false,
      "covers": 1,
-     "size": 51461
+     "size": 51398
     }
    ]
   },
@@ -382,16 +793,39 @@
    "anchor": "articles-kod-da-vinchi-faq-a8",
    "kind": "closed-accordion-body",
    "occurrences": 1,
+   "tightestIsAdmissible": true,
    "candidates": [
     {
      "id": "sec-faq",
+     "tag": "h2",
+     "admissible": true,
+     "hidden": false,
      "covers": 1,
      "size": 5184
     },
     {
+     "id": "main-content",
+     "tag": "main",
+     "admissible": false,
+     "hidden": false,
+     "covers": 1,
+     "size": 51398
+    },
+    {
      "id": "articleH1",
+     "tag": "h1",
+     "admissible": true,
+     "hidden": false,
      "covers": 1,
      "size": 51461
+    },
+    {
+     "id": "content",
+     "tag": "div",
+     "admissible": false,
+     "hidden": false,
+     "covers": 1,
+     "size": 51499
     }
    ]
   },
@@ -400,19 +834,37 @@
    "anchor": "timelineAnim",
    "kind": "container",
    "occurrences": 1,
+   "tightestIsAdmissible": true,
    "candidates": [
     {
      "id": "sec-dates",
+     "tag": "h2",
+     "admissible": true,
+     "hidden": false,
      "covers": 1,
      "size": 753
     },
     {
      "id": "sec-feminine",
+     "tag": "h2",
+     "admissible": true,
+     "hidden": false,
      "covers": 1,
      "size": 3653
     },
     {
+     "id": "main-content",
+     "tag": "main",
+     "admissible": false,
+     "hidden": false,
+     "covers": 1,
+     "size": 51398
+    },
+    {
      "id": "articleH1",
+     "tag": "h1",
+     "admissible": true,
+     "hidden": false,
      "covers": 1,
      "size": 51461
     }
@@ -423,19 +875,37 @@
    "anchor": "articles-krajne-li-isporcheno-serdce-faq-a1",
    "kind": "closed-accordion-body",
    "occurrences": 2,
+   "tightestIsAdmissible": false,
    "candidates": [
     {
+     "id": "faqAccordion",
+     "tag": "div",
+     "admissible": false,
+     "hidden": false,
+     "covers": 2,
+     "size": 1995
+    },
+    {
      "id": "spravka",
+     "tag": "h2",
+     "admissible": true,
+     "hidden": false,
      "covers": 2,
      "size": 2046
     },
     {
      "id": "otnositsya-li-k-veruyushchemu",
+     "tag": "h2",
+     "admissible": true,
+     "hidden": false,
      "covers": 2,
      "size": 6850
     },
     {
      "id": "serdce-istochnik-samoobmana",
+     "tag": "h2",
+     "admissible": true,
+     "hidden": false,
      "covers": 2,
      "size": 6859
     }
@@ -446,11 +916,39 @@
    "anchor": "articles-krajne-li-isporcheno-serdce-faq-a2",
    "kind": "closed-accordion-body",
    "occurrences": 1,
+   "tightestIsAdmissible": false,
    "candidates": [
     {
+     "id": "faqAccordion",
+     "tag": "div",
+     "admissible": false,
+     "hidden": false,
+     "covers": 1,
+     "size": 1995
+    },
+    {
      "id": "spravka",
+     "tag": "h2",
+     "admissible": true,
+     "hidden": false,
      "covers": 1,
      "size": 2046
+    },
+    {
+     "id": "main-content",
+     "tag": "main",
+     "admissible": false,
+     "hidden": false,
+     "covers": 1,
+     "size": 71763
+    },
+    {
+     "id": "content",
+     "tag": "div",
+     "admissible": false,
+     "hidden": false,
+     "covers": 1,
+     "size": 71804
     }
    ]
   },
@@ -459,11 +957,39 @@
    "anchor": "articles-krajne-li-isporcheno-serdce-faq-a3",
    "kind": "closed-accordion-body",
    "occurrences": 1,
+   "tightestIsAdmissible": false,
    "candidates": [
     {
+     "id": "faqAccordion",
+     "tag": "div",
+     "admissible": false,
+     "hidden": false,
+     "covers": 1,
+     "size": 1995
+    },
+    {
      "id": "spravka",
+     "tag": "h2",
+     "admissible": true,
+     "hidden": false,
      "covers": 1,
      "size": 2046
+    },
+    {
+     "id": "main-content",
+     "tag": "main",
+     "admissible": false,
+     "hidden": false,
+     "covers": 1,
+     "size": 71763
+    },
+    {
+     "id": "content",
+     "tag": "div",
+     "admissible": false,
+     "hidden": false,
+     "covers": 1,
+     "size": 71804
     }
    ]
   },
@@ -472,21 +998,39 @@
    "anchor": "articles-krajne-li-isporcheno-serdce-faq-q1",
    "kind": "control",
    "occurrences": 1,
+   "tightestIsAdmissible": false,
    "candidates": [
     {
-     "id": "summary-title-auto",
+     "id": "articles-krajne-li-isporcheno-serdce-faq-q2",
+     "tag": "button",
+     "admissible": false,
+     "hidden": false,
      "covers": 1,
-     "size": 1319
+     "size": 52
     },
     {
-     "id": "spravka",
+     "id": "gbs2Toc",
+     "tag": "ul",
+     "admissible": false,
+     "hidden": false,
      "covers": 1,
-     "size": 2046
+     "size": 507
     },
     {
-     "id": "otnositsya-li-k-veruyushchemu",
+     "id": "gbat-art-region-krajne",
+     "tag": "div",
+     "admissible": false,
+     "hidden": true,
      "covers": 1,
-     "size": 6850
+     "size": 507
+    },
+    {
+     "id": "gbsTocScroll",
+     "tag": "div",
+     "admissible": false,
+     "hidden": false,
+     "covers": 1,
+     "size": 702
     }
    ]
   },
@@ -495,21 +1039,39 @@
    "anchor": "articles-krajne-li-isporcheno-serdce-faq-q2",
    "kind": "control",
    "occurrences": 1,
+   "tightestIsAdmissible": false,
    "candidates": [
     {
-     "id": "summary-title-auto",
+     "id": "articles-krajne-li-isporcheno-serdce-faq-q1",
+     "tag": "button",
+     "admissible": false,
+     "hidden": false,
      "covers": 1,
-     "size": 1319
+     "size": 75
     },
     {
-     "id": "spravka",
+     "id": "gbs2Toc",
+     "tag": "ul",
+     "admissible": false,
+     "hidden": false,
      "covers": 1,
-     "size": 2046
+     "size": 507
     },
     {
-     "id": "otnositsya-li-k-veruyushchemu",
+     "id": "gbat-art-region-krajne",
+     "tag": "div",
+     "admissible": false,
+     "hidden": true,
      "covers": 1,
-     "size": 6850
+     "size": 507
+    },
+    {
+     "id": "gbsTocScroll",
+     "tag": "div",
+     "admissible": false,
+     "hidden": false,
+     "covers": 1,
+     "size": 702
     }
    ]
   },
@@ -518,21 +1080,39 @@
    "anchor": "main-content",
    "kind": "document-root",
    "occurrences": 1,
+   "tightestIsAdmissible": true,
    "candidates": [
     {
+     "id": "articles-krajne-li-isporcheno-serdce-faq-a1",
+     "tag": "div",
+     "admissible": true,
+     "hidden": false,
+     "covers": 1,
+     "size": 614
+    },
+    {
+     "id": "faqAccordion",
+     "tag": "div",
+     "admissible": false,
+     "hidden": false,
+     "covers": 1,
+     "size": 1995
+    },
+    {
      "id": "spravka",
+     "tag": "h2",
+     "admissible": true,
+     "hidden": false,
      "covers": 1,
      "size": 2046
     },
     {
      "id": "greh-vyrezannyy",
+     "tag": "h2",
+     "admissible": true,
+     "hidden": false,
      "covers": 1,
      "size": 4732
-    },
-    {
-     "id": "otnositsya-li-k-veruyushchemu",
-     "covers": 1,
-     "size": 6850
     }
    ]
   },
@@ -541,6 +1121,7 @@
    "anchor": "content",
    "kind": "document-root",
    "occurrences": 2,
+   "tightestIsAdmissible": false,
    "candidates": []
   },
   {
@@ -548,21 +1129,39 @@
    "anchor": "lot-family-caption",
    "kind": "inline",
    "occurrences": 1,
+   "tightestIsAdmissible": true,
    "candidates": [
     {
      "id": "sec-not-blood-curse",
+     "tag": "h3",
+     "admissible": true,
+     "hidden": false,
      "covers": 1,
      "size": 336
     },
     {
      "id": "sec-not-one-sin",
+     "tag": "h3",
+     "admissible": true,
+     "hidden": false,
      "covers": 1,
      "size": 402
     },
     {
      "id": "sec-zoar",
+     "tag": "h2",
+     "admissible": true,
+     "hidden": false,
      "covers": 1,
      "size": 763
+    },
+    {
+     "id": "sec-ruth",
+     "tag": "h2",
+     "admissible": true,
+     "hidden": false,
+     "covers": 1,
+     "size": 986
     }
    ]
   },
@@ -571,16 +1170,31 @@
    "anchor": "lot-journey-caption",
    "kind": "inline",
    "occurrences": 1,
+   "tightestIsAdmissible": true,
    "candidates": [
     {
      "id": "sec-abraham-lot",
+     "tag": "h2",
+     "admissible": true,
+     "hidden": false,
      "covers": 1,
      "size": 1679
     },
     {
      "id": "sec-canonical-verdict",
+     "tag": "h2",
+     "admissible": true,
+     "hidden": false,
      "covers": 1,
      "size": 1969
+    },
+    {
+     "id": "content",
+     "tag": "main",
+     "admissible": false,
+     "hidden": false,
+     "covers": 1,
+     "size": 37047
     }
    ]
   },
@@ -589,21 +1203,39 @@
    "anchor": "main-content",
    "kind": "document-root",
    "occurrences": 1,
+   "tightestIsAdmissible": true,
    "candidates": [
     {
      "id": "summary-title-auto",
+     "tag": "h2",
+     "admissible": true,
+     "hidden": false,
      "covers": 1,
      "size": 1199
     },
     {
      "id": "bibleiskaya-meditatsiya",
+     "tag": "h2",
+     "admissible": true,
+     "hidden": false,
      "covers": 1,
      "size": 1583
     },
     {
      "id": "istochniki",
+     "tag": "section",
+     "admissible": true,
+     "hidden": false,
      "covers": 1,
-     "size": 2292
+     "size": 4585
+    },
+    {
+     "id": "vyhod",
+     "tag": "h2",
+     "admissible": true,
+     "hidden": false,
+     "covers": 1,
+     "size": 13809
     }
    ]
   },
@@ -612,21 +1244,39 @@
    "anchor": "main-content",
    "kind": "document-root",
    "occurrences": 1,
+   "tightestIsAdmissible": true,
    "candidates": [
     {
      "id": "chto-novo-chto-net",
+     "tag": "h2",
+     "admissible": true,
+     "hidden": false,
      "covers": 1,
      "size": 1205
     },
     {
      "id": "ne-radi-vas",
+     "tag": "h2",
+     "admissible": true,
+     "hidden": false,
      "covers": 1,
      "size": 1568
     },
     {
      "id": "summary-title-auto",
+     "tag": "h2",
+     "admissible": true,
+     "hidden": false,
      "covers": 1,
      "size": 1635
+    },
+    {
+     "id": "dam-serdce-novoe",
+     "tag": "h2",
+     "admissible": true,
+     "hidden": false,
+     "covers": 1,
+     "size": 1676
     }
    ]
   },
@@ -635,11 +1285,23 @@
    "anchor": "main-content",
    "kind": "document-root",
    "occurrences": 1,
+   "tightestIsAdmissible": true,
    "candidates": [
     {
      "id": "summary-title-auto",
+     "tag": "h2",
+     "admissible": true,
+     "hidden": false,
      "covers": 1,
      "size": 1257
+    },
+    {
+     "id": "content",
+     "tag": "div",
+     "admissible": false,
+     "hidden": false,
+     "covers": 1,
+     "size": 11522
     }
    ]
   },
@@ -648,21 +1310,39 @@
    "anchor": "do-krizisa",
    "kind": "inline",
    "occurrences": 2,
+   "tightestIsAdmissible": true,
    "candidates": [
     {
      "id": "писание",
+     "tag": "h3",
+     "admissible": true,
+     "hidden": false,
      "covers": 2,
      "size": 397
     },
     {
      "id": "что-прежний-уклад-дома-объясняет-в-кризисе",
+     "tag": "h3",
+     "admissible": true,
+     "hidden": false,
      "covers": 2,
      "size": 1600
     },
     {
      "id": "источники-и-сверка",
+     "tag": "h2",
+     "admissible": true,
+     "hidden": false,
      "covers": 2,
      "size": 4366
+    },
+    {
+     "id": "ne-spasiteli-ne-zriteli",
+     "tag": "h2",
+     "admissible": true,
+     "hidden": false,
+     "covers": 2,
+     "size": 4894
     }
    ]
   },
@@ -671,21 +1351,39 @@
    "anchor": "ispravit-vred",
    "kind": "inline",
    "occurrences": 3,
+   "tightestIsAdmissible": true,
    "candidates": [
     {
      "id": "писание",
+     "tag": "h3",
+     "admissible": true,
+     "hidden": false,
      "covers": 3,
      "size": 397
     },
     {
      "id": "плоды-покаяния-и-исправление-вреда",
+     "tag": "h3",
+     "admissible": true,
+     "hidden": false,
      "covers": 3,
      "size": 1546
     },
     {
      "id": "источники-и-сверка",
+     "tag": "h2",
+     "admissible": true,
+     "hidden": false,
      "covers": 3,
      "size": 4366
+    },
+    {
+     "id": "poiman-ne-raven-pokayalsya",
+     "tag": "h2",
+     "admissible": true,
+     "hidden": false,
+     "covers": 3,
+     "size": 4566
     }
    ]
   },
@@ -694,21 +1392,39 @@
    "anchor": "ne-pokupat-prinyatie",
    "kind": "inline",
    "occurrences": 1,
+   "tightestIsAdmissible": true,
    "candidates": [
     {
      "id": "писание",
+     "tag": "h3",
+     "admissible": true,
+     "hidden": false,
      "covers": 1,
      "size": 397
     },
     {
      "id": "божье-прощение-нельзя-заработать-дисциплиной",
+     "tag": "h3",
+     "admissible": true,
+     "hidden": false,
      "covers": 1,
      "size": 851
     },
     {
      "id": "roditeli-tozhe-na-svet",
+     "tag": "h2",
+     "admissible": true,
+     "hidden": false,
      "covers": 1,
      "size": 3268
+    },
+    {
+     "id": "источники-и-сверка",
+     "tag": "h2",
+     "admissible": true,
+     "hidden": false,
+     "covers": 1,
+     "size": 4366
     }
    ]
   },
@@ -717,21 +1433,39 @@
    "anchor": "ne-tolko-ubrat",
    "kind": "inline",
    "occurrences": 4,
+   "tightestIsAdmissible": true,
    "candidates": [
     {
      "id": "писание",
+     "tag": "h3",
+     "admissible": true,
+     "hidden": false,
      "covers": 4,
      "size": 397
     },
     {
      "id": "закрыть-опасный-доступ-и-наполнить-дом-жизнью",
+     "tag": "h3",
+     "admissible": true,
+     "hidden": false,
      "covers": 4,
      "size": 1759
     },
     {
      "id": "источники-и-сверка",
+     "tag": "h2",
+     "admissible": true,
+     "hidden": false,
      "covers": 4,
      "size": 4366
+    },
+    {
+     "id": "rebenok-kotoryy-est",
+     "tag": "h2",
+     "admissible": true,
+     "hidden": false,
+     "covers": 4,
+     "size": 4591
     }
    ]
   },
@@ -740,21 +1474,39 @@
    "anchor": "net-moralnoy-komnaty-ozhidaniya",
    "kind": "inline",
    "occurrences": 1,
+   "tightestIsAdmissible": true,
    "candidates": [
     {
      "id": "писание",
+     "tag": "h3",
+     "admissible": true,
+     "hidden": false,
      "covers": 1,
      "size": 397
     },
     {
      "id": "ответственность-необращённого-ребёнка",
+     "tag": "h3",
+     "admissible": true,
+     "hidden": false,
      "covers": 1,
      "size": 1405
     },
     {
      "id": "gnev-nepokornost-beschinstvo",
+     "tag": "h2",
+     "admissible": true,
+     "hidden": false,
      "covers": 1,
      "size": 3210
+    },
+    {
+     "id": "источники-и-сверка",
+     "tag": "h2",
+     "admissible": true,
+     "hidden": false,
+     "covers": 1,
+     "size": 4366
     }
    ]
   },
@@ -763,16 +1515,39 @@
    "anchor": "peresmatrivat-prichinu",
    "kind": "inline",
    "occurrences": 2,
+   "tightestIsAdmissible": true,
    "candidates": [
     {
      "id": "время-и-конкретные-шаги-доверия",
+     "tag": "h3",
+     "admissible": true,
+     "hidden": false,
      "covers": 2,
      "size": 1894
     },
     {
      "id": "doverie-ne-pereklyuchatel",
+     "tag": "h2",
+     "admissible": true,
+     "hidden": false,
      "covers": 2,
      "size": 3734
+    },
+    {
+     "id": "article-content",
+     "tag": "div",
+     "admissible": false,
+     "hidden": false,
+     "covers": 2,
+     "size": 57827
+    },
+    {
+     "id": "main-content",
+     "tag": "main",
+     "admissible": false,
+     "hidden": false,
+     "covers": 2,
+     "size": 59142
     }
    ]
   },
@@ -781,11 +1556,23 @@
    "anchor": "main-content",
    "kind": "document-root",
    "occurrences": 1,
+   "tightestIsAdmissible": true,
    "candidates": [
     {
      "id": "summary-title-auto",
+     "tag": "h2",
+     "admissible": true,
+     "hidden": false,
      "covers": 1,
      "size": 1151
+    },
+    {
+     "id": "content",
+     "tag": "div",
+     "admissible": false,
+     "hidden": false,
+     "covers": 1,
+     "size": 12149
     }
    ]
   },
@@ -794,21 +1581,39 @@
    "anchor": "main-content",
    "kind": "document-root",
    "occurrences": 1,
+   "tightestIsAdmissible": false,
    "candidates": [
     {
+     "id": "gbs2Toc",
+     "tag": "ul",
+     "admissible": false,
+     "hidden": false,
+     "covers": 1,
+     "size": 484
+    },
+    {
+     "id": "gbat-art-region-rimlyanam",
+     "tag": "div",
+     "admissible": false,
+     "hidden": true,
+     "covers": 1,
+     "size": 484
+    },
+    {
+     "id": "gbsTocScroll",
+     "tag": "div",
+     "admissible": false,
+     "hidden": false,
+     "covers": 1,
+     "size": 643
+    },
+    {
      "id": "vopros",
+     "tag": "h2",
+     "admissible": true,
+     "hidden": false,
      "covers": 1,
      "size": 816
-    },
-    {
-     "id": "lloyd-jones",
-     "covers": 1,
-     "size": 1230
-    },
-    {
-     "id": "vyvod",
-     "covers": 1,
-     "size": 1367
     }
    ]
   },
@@ -817,11 +1622,23 @@
    "anchor": "main-content",
    "kind": "document-root",
    "occurrences": 1,
+   "tightestIsAdmissible": true,
    "candidates": [
     {
      "id": "summary-title-auto",
+     "tag": "h2",
+     "admissible": true,
+     "hidden": false,
      "covers": 1,
      "size": 2042
+    },
+    {
+     "id": "content",
+     "tag": "div",
+     "admissible": false,
+     "hidden": false,
+     "covers": 1,
+     "size": 36590
     }
    ]
   },
@@ -830,21 +1647,39 @@
    "anchor": "main-content",
    "kind": "document-root",
    "occurrences": 1,
+   "tightestIsAdmissible": true,
    "candidates": [
     {
      "id": "kak-uznat",
+     "tag": "h2",
+     "admissible": true,
+     "hidden": false,
      "covers": 1,
      "size": 672
     },
     {
      "id": "esli-bog-za-nas",
+     "tag": "h2",
+     "admissible": true,
+     "hidden": false,
      "covers": 1,
      "size": 1139
     },
     {
      "id": "dvoynoe-hodatajstvo",
+     "tag": "h2",
+     "admissible": true,
+     "hidden": false,
      "covers": 1,
      "size": 1225
+    },
+    {
+     "id": "duh-zhivet",
+     "tag": "h2",
+     "admissible": true,
+     "hidden": false,
+     "covers": 1,
+     "size": 1294
     }
    ]
   },
@@ -853,21 +1688,39 @@
    "anchor": "main-content",
    "kind": "document-root",
    "occurrences": 1,
+   "tightestIsAdmissible": true,
    "candidates": [
     {
      "id": "summary-title-auto",
+     "tag": "h2",
+     "admissible": true,
+     "hidden": false,
      "covers": 1,
      "size": 1183
     },
     {
      "id": "iskushenie-ne-greh",
+     "tag": "h2",
+     "admissible": true,
+     "hidden": false,
      "covers": 1,
      "size": 1492
     },
     {
      "id": "istochniki",
+     "tag": "section",
+     "admissible": true,
+     "hidden": false,
      "covers": 1,
-     "size": 2116
+     "size": 4233
+    },
+    {
+     "id": "vyhod",
+     "tag": "h2",
+     "admissible": true,
+     "hidden": false,
+     "covers": 1,
+     "size": 13978
     }
    ]
   },
@@ -876,16 +1729,31 @@
    "anchor": "main-content",
    "kind": "document-root",
    "occurrences": 1,
+   "tightestIsAdmissible": true,
    "candidates": [
     {
      "id": "bogatyj-bezumec",
+     "tag": "h2",
+     "admissible": true,
+     "hidden": false,
      "covers": 1,
      "size": 1094
     },
     {
      "id": "summary-title-auto",
+     "tag": "h2",
+     "admissible": true,
+     "hidden": false,
      "covers": 1,
      "size": 1360
+    },
+    {
+     "id": "content",
+     "tag": "div",
+     "admissible": false,
+     "hidden": false,
+     "covers": 1,
+     "size": 12376
     }
    ]
   },
@@ -894,21 +1762,39 @@
    "anchor": "main-content",
    "kind": "document-root",
    "occurrences": 1,
+   "tightestIsAdmissible": true,
    "candidates": [
     {
      "id": "chleny-oruzhie",
+     "tag": "h2",
+     "admissible": true,
+     "hidden": false,
      "covers": 1,
      "size": 1089
     },
     {
      "id": "summary-title-auto",
+     "tag": "h2",
+     "admissible": true,
+     "hidden": false,
      "covers": 1,
      "size": 1321
     },
     {
      "id": "istochniki",
+     "tag": "section",
+     "admissible": true,
+     "hidden": false,
      "covers": 1,
-     "size": 1681
+     "size": 3363
+    },
+    {
+     "id": "content",
+     "tag": "div",
+     "admissible": false,
+     "hidden": false,
+     "covers": 1,
+     "size": 13088
     }
    ]
   },
@@ -917,21 +1803,39 @@
    "anchor": "main-content",
    "kind": "document-root",
    "occurrences": 1,
+   "tightestIsAdmissible": true,
    "candidates": [
     {
      "id": "yazyk-forma-serdca",
+     "tag": "h2",
+     "admissible": true,
+     "hidden": false,
      "covers": 1,
      "size": 999
     },
     {
      "id": "summary-title-auto",
+     "tag": "h2",
+     "admissible": true,
+     "hidden": false,
      "covers": 1,
      "size": 1373
     },
     {
      "id": "istochniki",
+     "tag": "section",
+     "admissible": true,
+     "hidden": false,
      "covers": 1,
-     "size": 2259
+     "size": 4519
+    },
+    {
+     "id": "vyhod",
+     "tag": "h2",
+     "admissible": true,
+     "hidden": false,
+     "covers": 1,
+     "size": 13771
     }
    ]
   },
@@ -940,19 +1844,37 @@
    "anchor": "main-content",
    "kind": "document-root",
    "occurrences": 1,
+   "tightestIsAdmissible": true,
    "candidates": [
     {
      "id": "summary-title-auto",
+     "tag": "h2",
+     "admissible": true,
+     "hidden": false,
      "covers": 1,
      "size": 1355
     },
     {
      "id": "istochniki",
+     "tag": "section",
+     "admissible": true,
+     "hidden": false,
      "covers": 1,
-     "size": 1901
+     "size": 3803
+    },
+    {
+     "id": "content",
+     "tag": "div",
+     "admissible": false,
+     "hidden": false,
+     "covers": 1,
+     "size": 13096
     },
     {
      "id": "vyhod",
+     "tag": "h2",
+     "admissible": true,
+     "hidden": false,
      "covers": 1,
      "size": 13278
     }
@@ -963,21 +1885,39 @@
    "anchor": "main-content",
    "kind": "document-root",
    "occurrences": 1,
+   "tightestIsAdmissible": true,
    "candidates": [
     {
      "id": "summary-title-auto",
+     "tag": "h2",
+     "admissible": true,
+     "hidden": false,
      "covers": 1,
      "size": 1299
     },
     {
      "id": "istochniki",
+     "tag": "section",
+     "admissible": true,
+     "hidden": false,
      "covers": 1,
-     "size": 1876
+     "size": 3753
     },
     {
      "id": "vyhod",
+     "tag": "h2",
+     "admissible": true,
+     "hidden": false,
      "covers": 1,
      "size": 13295
+    },
+    {
+     "id": "content",
+     "tag": "div",
+     "admissible": false,
+     "hidden": false,
+     "covers": 1,
+     "size": 13607
     }
    ]
   },
@@ -986,16 +1926,31 @@
    "anchor": "main-content",
    "kind": "document-root",
    "occurrences": 1,
+   "tightestIsAdmissible": true,
    "candidates": [
     {
      "id": "summary-title-auto",
+     "tag": "h2",
+     "admissible": true,
+     "hidden": false,
      "covers": 1,
      "size": 1279
     },
     {
      "id": "idol-vnutri",
+     "tag": "h2",
+     "admissible": true,
+     "hidden": false,
      "covers": 1,
      "size": 1979
+    },
+    {
+     "id": "content",
+     "tag": "div",
+     "admissible": false,
+     "hidden": false,
+     "covers": 1,
+     "size": 15297
     }
    ]
   },
@@ -1004,21 +1959,39 @@
    "anchor": "main-content",
    "kind": "document-root",
    "occurrences": 1,
+   "tightestIsAdmissible": true,
    "candidates": [
     {
      "id": "summary-title-auto",
+     "tag": "h2",
+     "admissible": true,
+     "hidden": false,
      "covers": 1,
      "size": 1331
     },
     {
      "id": "chto-takoe-sovest",
+     "tag": "h2",
+     "admissible": true,
+     "hidden": false,
      "covers": 1,
      "size": 1434
     },
     {
      "id": "istochniki",
+     "tag": "section",
+     "admissible": true,
+     "hidden": false,
      "covers": 1,
-     "size": 2100
+     "size": 4201
+    },
+    {
+     "id": "vyhod",
+     "tag": "h2",
+     "admissible": true,
+     "hidden": false,
+     "covers": 1,
+     "size": 13874
     }
    ]
   },
@@ -1027,21 +2000,39 @@
    "anchor": "main-content",
    "kind": "document-root",
    "occurrences": 1,
+   "tightestIsAdmissible": true,
    "candidates": [
     {
      "id": "vtoraya-natura",
+     "tag": "h2",
+     "admissible": true,
+     "hidden": false,
      "covers": 1,
      "size": 1146
     },
     {
      "id": "summary-title-auto",
+     "tag": "h2",
+     "admissible": true,
+     "hidden": false,
      "covers": 1,
      "size": 1478
     },
     {
      "id": "istochniki",
+     "tag": "section",
+     "admissible": true,
+     "hidden": false,
      "covers": 1,
-     "size": 1963
+     "size": 3927
+    },
+    {
+     "id": "vyhod",
+     "tag": "h2",
+     "admissible": true,
+     "hidden": false,
+     "covers": 1,
+     "size": 13703
     }
    ]
   },
@@ -1050,21 +2041,39 @@
    "anchor": "main-content",
    "kind": "document-root",
    "occurrences": 1,
+   "tightestIsAdmissible": true,
    "candidates": [
     {
-     "id": "istochniki",
-     "covers": 1,
-     "size": 1087
-    },
-    {
      "id": "dva-straha",
+     "tag": "h2",
+     "admissible": true,
+     "hidden": false,
      "covers": 1,
      "size": 1182
     },
     {
      "id": "summary-title-auto",
+     "tag": "h2",
+     "admissible": true,
+     "hidden": false,
      "covers": 1,
      "size": 1273
+    },
+    {
+     "id": "vlechet-k-bogu",
+     "tag": "h2",
+     "admissible": true,
+     "hidden": false,
+     "covers": 1,
+     "size": 1937
+    },
+    {
+     "id": "istochniki",
+     "tag": "section",
+     "admissible": true,
+     "hidden": false,
+     "covers": 1,
+     "size": 2175
     }
    ]
   },
@@ -1073,21 +2082,39 @@
    "anchor": "main-content",
    "kind": "document-root",
    "occurrences": 1,
+   "tightestIsAdmissible": true,
    "candidates": [
     {
      "id": "summary-title-auto",
+     "tag": "h2",
+     "admissible": true,
+     "hidden": false,
      "covers": 1,
      "size": 1114
     },
     {
-     "id": "istochniki",
-     "covers": 1,
-     "size": 1181
-    },
-    {
      "id": "prestol-ne-prisutstvie",
+     "tag": "h2",
+     "admissible": true,
+     "hidden": false,
      "covers": 1,
      "size": 1302
+    },
+    {
+     "id": "istochniki",
+     "tag": "section",
+     "admissible": true,
+     "hidden": false,
+     "covers": 1,
+     "size": 2363
+    },
+    {
+     "id": "content",
+     "tag": "div",
+     "admissible": false,
+     "hidden": false,
+     "covers": 1,
+     "size": 11538
     }
    ]
   },
@@ -1096,21 +2123,39 @@
    "anchor": "main-content",
    "kind": "document-root",
    "occurrences": 1,
+   "tightestIsAdmissible": true,
    "candidates": [
     {
      "id": "psalmopevec-sporit",
+     "tag": "h2",
+     "admissible": true,
+     "hidden": false,
      "covers": 1,
      "size": 1500
     },
     {
      "id": "summary-title-auto",
+     "tag": "h2",
+     "admissible": true,
+     "hidden": false,
      "covers": 1,
      "size": 1504
     },
     {
      "id": "istochniki",
+     "tag": "section",
+     "admissible": true,
+     "hidden": false,
      "covers": 1,
-     "size": 3855
+     "size": 7711
+    },
+    {
+     "id": "vyhod",
+     "tag": "h2",
+     "admissible": true,
+     "hidden": false,
+     "covers": 1,
+     "size": 17327
     }
    ]
   },
@@ -1119,11 +2164,39 @@
    "anchor": "main-content",
    "kind": "document-root",
    "occurrences": 2,
+   "tightestIsAdmissible": true,
    "candidates": [
     {
-     "id": "footnote-label",
+     "id": "gbs2Hero",
+     "tag": "figure",
+     "admissible": true,
+     "hidden": false,
      "covers": 2,
-     "size": 4496
+     "size": 36
+    },
+    {
+     "id": "seriesTocOverlay",
+     "tag": "div",
+     "admissible": false,
+     "hidden": true,
+     "covers": 2,
+     "size": 308
+    },
+    {
+     "id": "gbs2PartToc",
+     "tag": "div",
+     "admissible": true,
+     "hidden": true,
+     "covers": 2,
+     "size": 1839
+    },
+    {
+     "id": "partTocOverlay",
+     "tag": "div",
+     "admissible": false,
+     "hidden": true,
+     "covers": 2,
+     "size": 2013
     }
    ]
   },
@@ -1132,11 +2205,39 @@
    "anchor": "main-content",
    "kind": "document-root",
    "occurrences": 2,
+   "tightestIsAdmissible": true,
    "candidates": [
     {
-     "id": "footnote-label",
+     "id": "gbs2Hero",
+     "tag": "figure",
+     "admissible": true,
+     "hidden": false,
      "covers": 2,
-     "size": 4038
+     "size": 35
+    },
+    {
+     "id": "seriesTocOverlay",
+     "tag": "div",
+     "admissible": false,
+     "hidden": true,
+     "covers": 2,
+     "size": 308
+    },
+    {
+     "id": "gbsRailMid",
+     "tag": "div",
+     "admissible": false,
+     "hidden": false,
+     "covers": 2,
+     "size": 584
+    },
+    {
+     "id": "gbs2PartToc",
+     "tag": "div",
+     "admissible": true,
+     "hidden": true,
+     "covers": 2,
+     "size": 1837
     }
    ]
   },
@@ -1145,11 +2246,39 @@
    "anchor": "main-content",
    "kind": "document-root",
    "occurrences": 2,
+   "tightestIsAdmissible": true,
    "candidates": [
     {
-     "id": "footnote-label",
+     "id": "gbs2Hero",
+     "tag": "figure",
+     "admissible": true,
+     "hidden": false,
      "covers": 2,
-     "size": 4994
+     "size": 37
+    },
+    {
+     "id": "seriesTocOverlay",
+     "tag": "div",
+     "admissible": false,
+     "hidden": true,
+     "covers": 2,
+     "size": 308
+    },
+    {
+     "id": "gbsRailMid",
+     "tag": "div",
+     "admissible": false,
+     "hidden": false,
+     "covers": 2,
+     "size": 615
+    },
+    {
+     "id": "gbs2PartToc",
+     "tag": "div",
+     "admissible": true,
+     "hidden": true,
+     "covers": 2,
+     "size": 1842
     }
    ]
   },
@@ -1158,11 +2287,39 @@
    "anchor": "main-content",
    "kind": "document-root",
    "occurrences": 2,
+   "tightestIsAdmissible": true,
    "candidates": [
     {
-     "id": "footnote-label",
+     "id": "gbs2Hero",
+     "tag": "figure",
+     "admissible": true,
+     "hidden": false,
      "covers": 2,
-     "size": 4327
+     "size": 35
+    },
+    {
+     "id": "seriesTocOverlay",
+     "tag": "div",
+     "admissible": false,
+     "hidden": true,
+     "covers": 2,
+     "size": 308
+    },
+    {
+     "id": "gbsRailMid",
+     "tag": "div",
+     "admissible": false,
+     "hidden": false,
+     "covers": 2,
+     "size": 718
+    },
+    {
+     "id": "gbs2PartToc",
+     "tag": "div",
+     "admissible": true,
+     "hidden": true,
+     "covers": 2,
+     "size": 1837
     }
    ]
   },
@@ -1171,11 +2328,39 @@
    "anchor": "main-content",
    "kind": "document-root",
    "occurrences": 2,
+   "tightestIsAdmissible": true,
    "candidates": [
     {
-     "id": "footnote-label",
+     "id": "gbs2Hero",
+     "tag": "figure",
+     "admissible": true,
+     "hidden": false,
      "covers": 2,
-     "size": 11255
+     "size": 36
+    },
+    {
+     "id": "seriesTocOverlay",
+     "tag": "div",
+     "admissible": false,
+     "hidden": true,
+     "covers": 2,
+     "size": 308
+    },
+    {
+     "id": "gbsRailMid",
+     "tag": "div",
+     "admissible": false,
+     "hidden": false,
+     "covers": 2,
+     "size": 602
+    },
+    {
+     "id": "gbs2PartToc",
+     "tag": "div",
+     "admissible": true,
+     "hidden": true,
+     "covers": 2,
+     "size": 1837
     }
    ]
   },
@@ -1184,11 +2369,39 @@
    "anchor": "main-content",
    "kind": "document-root",
    "occurrences": 2,
+   "tightestIsAdmissible": true,
    "candidates": [
     {
-     "id": "footnote-label",
+     "id": "gbs2Hero",
+     "tag": "figure",
+     "admissible": true,
+     "hidden": false,
      "covers": 2,
-     "size": 11189
+     "size": 36
+    },
+    {
+     "id": "seriesTocOverlay",
+     "tag": "div",
+     "admissible": false,
+     "hidden": true,
+     "covers": 2,
+     "size": 308
+    },
+    {
+     "id": "gbsRailMid",
+     "tag": "div",
+     "admissible": false,
+     "hidden": false,
+     "covers": 2,
+     "size": 567
+    },
+    {
+     "id": "gbs2PartToc",
+     "tag": "div",
+     "admissible": true,
+     "hidden": true,
+     "covers": 2,
+     "size": 1837
     }
    ]
   },
@@ -1197,19 +2410,37 @@
    "anchor": "g3-year-2019",
    "kind": "inline",
    "occurrences": 1,
+   "tightestIsAdmissible": false,
    "candidates": [
     {
-     "id": "g3-later-conferences",
+     "id": "history-source-piper-2019",
+     "tag": "li",
+     "admissible": false,
+     "hidden": false,
      "covers": 1,
-     "size": 3604
+     "size": 261
     },
     {
      "id": "g3-later-title",
+     "tag": "h2",
+     "admissible": true,
+     "hidden": false,
      "covers": 1,
      "size": 3619
     },
     {
+     "id": "g3-later-conferences",
+     "tag": "section",
+     "admissible": true,
+     "hidden": false,
+     "covers": 1,
+     "size": 7209
+    },
+    {
      "id": "history-bibliography-title",
+     "tag": "h2",
+     "admissible": true,
+     "hidden": false,
      "covers": 1,
      "size": 8257
     }
@@ -1220,16 +2451,31 @@
    "anchor": "nagFontInc",
    "kind": "control",
    "occurrences": 2,
+   "tightestIsAdmissible": true,
    "candidates": [
     {
      "id": "пять-частей-серии",
+     "tag": "h2",
+     "admissible": true,
+     "hidden": false,
      "covers": 2,
      "size": 975
     },
     {
      "id": "nag-study-title",
+     "tag": "h1",
+     "admissible": true,
+     "hidden": false,
      "covers": 2,
      "size": 2894
+    },
+    {
+     "id": "main-content",
+     "tag": "main",
+     "admissible": false,
+     "hidden": false,
+     "covers": 2,
+     "size": 2904
     }
    ]
   },
@@ -1238,9 +2484,13 @@
    "anchor": "main-content",
    "kind": "document-root",
    "occurrences": 2,
+   "tightestIsAdmissible": true,
    "candidates": [
     {
      "id": "x-финал-два-строителя",
+     "tag": "h2",
+     "admissible": true,
+     "hidden": false,
      "covers": 2,
      "size": 5080
     }
@@ -1251,6 +2501,7 @@
    "anchor": "main-content",
    "kind": "document-root",
    "occurrences": 2,
+   "tightestIsAdmissible": false,
    "candidates": []
   },
   {
@@ -1258,21 +2509,39 @@
    "anchor": "main-content",
    "kind": "document-root",
    "occurrences": 1,
+   "tightestIsAdmissible": true,
    "candidates": [
     {
      "id": "sec-5",
+     "tag": "h2",
+     "admissible": true,
+     "hidden": false,
      "covers": 1,
      "size": 453
     },
     {
      "id": "sec-1",
+     "tag": "h2",
+     "admissible": true,
+     "hidden": false,
      "covers": 1,
      "size": 1361
     },
     {
      "id": "sec-6",
+     "tag": "h2",
+     "admissible": true,
+     "hidden": false,
      "covers": 1,
      "size": 1485
+    },
+    {
+     "id": "summary-title-auto",
+     "tag": "h2",
+     "admissible": true,
+     "hidden": false,
+     "covers": 1,
+     "size": 1955
     }
    ]
   },
@@ -1281,11 +2550,23 @@
    "anchor": "aboutSeriesProseLabel",
    "kind": "inline",
    "occurrences": 2,
+   "tightestIsAdmissible": true,
    "candidates": [
     {
      "id": "summary-title-auto",
+     "tag": "h2",
+     "admissible": true,
+     "hidden": false,
      "covers": 2,
      "size": 4043
+    },
+    {
+     "id": "main-content",
+     "tag": "main",
+     "admissible": false,
+     "hidden": false,
+     "covers": 2,
+     "size": 4050
     }
    ]
   }
