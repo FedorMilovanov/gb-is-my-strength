@@ -1616,6 +1616,26 @@ stages: count 8=8, stage ids одинаковы: True
 
 ---
 
+### F77. Без отката: #2514 влилась с origin/main (HEAD `50ca750e`); #2462 освежила evidence (head `58a0244`); #2510 опубликовал «66 из 68 — только якоря»; #2517 новый (аналитика/Metrika) — /karty/ упомянута
+
+**Среда стабильна:** HEAD `cd2765bf` = tip без отката; `.git/shallow` остаётся от ре-клона (связь восстановлена в F73); foreign untracked intact; main `b4725e37` без движения; 0 check-runs.
+
+**#2514 rebased onto main** (head `6456f01e → 50ca750e`, BLOCKED, updated 14:11Z): merge-commit "Merge remote-tracking branch 'origin/main'" — ветка впитала `b4725e37` (genealogy #2515). llms.txt: **дубль `/biografii/` по-прежнему удалён** (1 occurrence), Gill Part III/IV подписи по-прежнему обращены к слагам; diffstat идентичен прежнему (`llms.txt` −1, `scripture-occurrence-index-contract.mjs` +27, `search-scripture-occurrence-card-contract.mjs` +46/+16 lines total). ours×#2514(new) → единственный конфликт `scripts/atlas-gate.js`. **Что осталось владельцу A09:** Gill III/IV bright-line.
+
+**#2462 (A03, head `9c597619 → 58a024430`, 15:32Z):** delta — 5 audit-evidence файлов (`A03-EXPORT-TRANSACTION-PATCH.md`, `A03-GEOMETRY-GATE-PATCH.md`, `A03-export-park-run.cjs`, `evidence/a03-geometry-2026-12-05/{export-park-committed-helper.json, kanon-integration-compat.json}`); **Atlas-демо/данные/карты не меняются**; ours×#2462(new) → единственный конфликт `scripts/atlas-gate.js` (тот же статус gate-only; integration owners: A03 + владелец).
+
+**#2510 (SIFT) — новая записка `7555942929` (15:21Z):** «66 из 68 defects — только смена якоря» (55 — самый тесный годный id, **11 более широкий годный раздел**; 0 негодных/hidden candidates; 2 строки (lot-i-sodom `#content`, nagornaya-chast-2 `#main-content`) требуют контентной правки). Корректность: собственное прежнее число-обман "самый тесный" исправлено (commit `c27c3907f`). **Следствие отмерено:** `--enforce-hosts` снова становится реалистичным вариантом, но всё ещё **policy-decision владельца** (D4). Предыдущие записи SIFT остаются: 1414/89,0 % вычислим адресат; 2700/3311 = 81,5 % покрытие; 68/95/40 (затворы/вхождения/маршруты); `main@9b3485757` — идентичные счётчики; `matfeya:2` — воспроизводимый выход алгоритма. Ре-опор связывания (#2445) — за владельцем.
+
+**#2517 (NEW, `analytics: reconcile production Metrika counter identity and runtime delivery`):** подтверждено production Metrika Management API: `108353327` (исторический github-pages-хост) и `108779157` (`gospod-bog.ru`) — оба owner-accessible; production HTML (включая homepage и `/articles/kod-da-vinchi/`) ссылается на старый ID; **"`/karty/` contains neither literal ID; inspect its actual loader before concluding that it has no analytics"**, измерений по обоим счётчикам в окне нет. Задача отнесена к "existing SYSTEM MAX / canonical analytics owner" — **это не наша lane**, и мы к ней не подключаемся, но Atlas-страница (`/karty/`) названа явно: требуйте у владельца/Layer-Analytics assignees, что loader /karty/ будет проверен **до** release с любым интеграционным решением по Atlas полосе. Никакого копирования ID/удаления счётчика мы не делаем.
+
+**#2479 (genealogy P1) — свежие записи W18/253149:** владелец отклонил дженерик-медальоны и literal AI-reference copying; Research→BASALISK поручения по Cainan/Eli (#2503) closed; **не наша lane**.
+
+**Слияния:** отсутствуют в этом окне (пост-#2515). **Issues:** #2510 с двумя новыми; #2517 новый (аналитика); #2479 без новых записей; #2514 без комментариев. **0 check-runs** на наших коммитах. **Внешние публикации:** нет.
+
+**За владельцем (обновлено):** интеграционный чеклист (F75) — порядок без изменений; по #2514 — Gill III/IV (ярлыки); D4 = включение `--enforce-hosts` + re-anchor #2445 (теперь technical-ready: 66/68 якорей да, 2 — контент); **#2517-воздействие на Atlas: /karty/ analytics loader audit владелец/Layer-Analytics**; G6 ACK; KA-волна; golden set «ДА»; D2/D4/E1 (D4 теперь с точными числами: 55/11/2).
+
+---
+
 ### 7а. Пробел в охвате, который я обнаружил по ходу
 
 `atlas-gate.js`, `atlas-label-audit.js`, `atlas-data-check.js` и `atlas-inventory.js` **не вызываются ни из одного workflow**. Все четыре — ручные инструменты. Практическое следствие: у Atlas нет автоматического гейта качества данных в CI; `maps:validate` (в `validate:static-publication`) вызывает только `validate-map-routes.js` + `check-map-publication-status.js`, где проверяется публикация и структура маршрута, но не коллизии подписей, не геометрия маркеров и не инвентарь. Поэтому дефект D1 мог жить незамеченным: он никогда не запускался там, где кто-то смотрит на результат.
