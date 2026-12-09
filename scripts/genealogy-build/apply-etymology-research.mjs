@@ -58,6 +58,18 @@ const KEY_OVERRIDES = {
 const BATCH_OVERRIDES = new Map([
   ['antediluvian.json:Enoch', 'Enoch@Gen.5.18'],
   ['judges-conquest.json:Deborah', 'Deborah@Jdg.4.4'],
+  ['major-prophets.json:Shaphan', 'Shaphan@2Ki.22.3'],
+  ['major-prophets.json:Gedaliah', 'Gedaliah@2Ki.25.22'],
+  ['postdiluvian.json:Nahor', 'Nahor@Gen.11.22'],
+  ['postexilic-nt.json:Ezra', 'Ezra@Ezr.7.1'],
+  ['postexilic-nt.json:Nehemiah', 'Nehemiah@Neh.1.1'],
+  ['postexilic-nt.json:Mordecai', 'Mordecai@Est.2.5'],
+  ['postexilic-nt.json:John', 'John@Mat.3.1'],
+  ['postexilic-nt.json:Lazarus', 'Lazarus@Jhn.11.1'],
+  ['ruth-circle.json:Ram', 'Ram@Rut.4.19'],
+  ['ruth-circle.json:Amminadab', 'Amminadab@Exo.6.23'],
+  ['ruth-circle.json:Mahlah', 'Mahlah@Num.26.33'],
+  ['women-ot-2.json:Miriam', 'Miriam@Exo.15.20'],
   // Subject-specific research notes, not global aliases for homonyms.
   ['antediluvian.json:Mahalalel', 'Mahalalel@Gen.5.12'],
   ['antediluvian.json:Lamech', 'Lamech@Gen.5.25'],
