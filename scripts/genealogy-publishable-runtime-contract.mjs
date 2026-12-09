@@ -14,6 +14,7 @@ const fail = message => { throw new Error(message); };
 const assert = (condition, message) => { if (!condition) fail(message); };
 
 const legacy = readJson('data/genealogy/genealogy.json');
+const chronology = readJson('data/genealogy/v2/chronology.json');
 const publishablePersons = readJson('data/genealogy/v2/publishable/persons.json');
 const relations = readJson('data/genealogy/v2/publishable/relations.json');
 const textualAssertions = readJson('data/genealogy/v2/publishable/textual-assertions.json');
@@ -289,6 +290,66 @@ assert(adamSeth.textualAssertions.length >= 1,
 // summary contradicted the check that had just passed in the same run.
 const materializedParentRelations = adapted.reduce(
   (n, p) => n + Number(Boolean(p.father)) + Number(Boolean(p.mother)), 0);
+
+// Patriarchal MT chronology contract (Gen 11:26,32; 12:4; Acts 7:4; Gen 17:17; 21:5; 25:26; 47:9,28):
+// Terah began fathering sons at 70 (birth 1878, death 2083 at 205), and Abram left Haran at 75
+// after Terah died -> Abram birth = 2008 AM (not 1948 AM). Keep era boundaries and v2 chronology aligned.
+const chronologyAnchor = id => chronology.anchors?.find(entry => entry.id === id)?.am;
+const chronologyEra = id => chronology.eraSpans?.find(entry => entry.id === id);
+const legacyEra = id => legacy.eras?.find(entry => entry.id === id);
+
+const terah = byId.get('terah');
+const abram = byId.get('abram');
+const sarah = byId.get('sarah');
+const isaac = byId.get('isaac');
+const jacob = byId.get('jacob');
+
+assert(terah?.chronology?.mt?.ageAtSon === 70 &&
+  terah.chronology.mt.birthAM === 1878 &&
+  terah.chronology.mt.deathAM === 2083 &&
+  terah.chronology.mt.lifespan === 205,
+'Terah MT chronology must remain 1878–2083 AM (ageAtSon=70, lifespan=205)');
+assert(abram?.chronology?.mt?.birthAM === 2008 &&
+  abram.chronology.mt.deathAM === 2183 &&
+  abram.chronology.mt.ageAtSon === 100 &&
+  abram.chronology.mt.lifespan === 175 &&
+  abram.chronology.mt.birthAM + 75 === terah.chronology.mt.deathAM,
+'Abram MT chronology must be 2008–2183 AM (born when Terah was 130; left Haran at 75 after Terah died at 2083 AM)');
+assert(sarah?.chronology?.mt?.birthAM === 2018 &&
+  sarah.chronology.mt.deathAM === 2145 &&
+  sarah.chronology.mt.lifespan === 127 &&
+  sarah.chronology.mt.birthAM === abram.chronology.mt.birthAM + 10,
+'Sarah MT chronology must be 2018–2145 AM (10 years younger than Abraham, died at 127)');
+assert(isaac?.chronology?.mt?.birthAM === 2108 &&
+  isaac.chronology.mt.deathAM === 2288 &&
+  isaac.chronology.mt.ageAtSon === 60 &&
+  isaac.chronology.mt.lifespan === 180 &&
+  isaac.chronology.mt.birthAM === abram.chronology.mt.birthAM + abram.chronology.mt.ageAtSon,
+'Isaac MT chronology must be 2108–2288 AM (born when Abraham was 100, died at 180)');
+assert(jacob?.chronology?.mt?.birthAM === 2168 &&
+  jacob.chronology.mt.deathAM === 2315 &&
+  jacob.chronology.mt.lifespan === 147 &&
+  jacob.chronology.mt.birthAM === isaac.chronology.mt.birthAM + isaac.chronology.mt.ageAtSon,
+'Jacob MT chronology must be 2168–2315 AM (born when Isaac was 60, died at 147)');
+
+assert(chronologyAnchor('abraham-birth') === abram.chronology.mt.birthAM &&
+  chronologyAnchor('covenant') === abram.chronology.mt.birthAM + 75 &&
+  chronologyAnchor('jacob-egypt') === jacob.chronology.mt.birthAM + 130,
+'Patriarch runtime chronology drifted from data/genealogy/v2/chronology.json anchors');
+assert(legacyEra('postdiluvian')?.amEnd === 2008 &&
+  legacyEra('patriarchs')?.amStart === 2008 &&
+  legacyEra('patriarchs')?.amEnd === 2315 &&
+  chronologyEra('postdiluvian')?.amTo === legacyEra('postdiluvian')?.amEnd &&
+  chronologyEra('patriarchs')?.amFrom === legacyEra('patriarchs')?.amStart,
+'Genealogy v1 era boundaries must match v2 chronology (postdiluvian -> 2008, patriarchs 2008–2315)');
+
+for (const person of adapted) {
+  const mt = person.chronology?.mt;
+  if (mt?.birthAM !== undefined && mt?.lifespan !== undefined && mt?.deathAM !== undefined) {
+    assert(mt.birthAM + mt.lifespan === mt.deathAM,
+      `Arithmetic chronology mismatch for ${person.id}: ${mt.birthAM} + ${mt.lifespan} !== ${mt.deathAM}`);
+  }
+}
 
 console.log(JSON.stringify({
   status: 'genealogy-publishable-runtime-parity-ok',
