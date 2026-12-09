@@ -42,7 +42,7 @@ const KEY_OVERRIDES = {
   Hananiah: 'Hananiah@Dan.1.6',     // Анания-Седрах (тёзок 15)
   Mishael: 'Mishael@Dan.1.6',       // Мисаил-Мисах (первый — дядя Моисея)
   Azariah: 'Azariah@Dan.1.6',       // Азария-Авденаго (тёзок 19)
-  'Mary Magdalene': 'Mary@Mat.27.56',
+  'Mary Magdalene': 'Mary_Magdalene@Mat.27.56',
   Naaman: 'Naaman@2Ki.5.1',          // сириец-прокажённый (первый — сын Вениамина)
   'Ben-Hadad': 'Ben-hadad@1Ki.15.18',
   Jair: 'Jair@Jdg.10.3',             // судья (первый — сын Манассии)
@@ -54,10 +54,22 @@ const KEY_OVERRIDES = {
   Molech: 'Molech@Lev.18.21',
 };
 
+// Source-qualified homonyms: never apply these outside the original batch.
+const BATCH_OVERRIDES = new Map([
+  ['antediluvian.json:Enoch', 'Enoch@Gen.5.18'],
+  ['judges-conquest.json:Deborah', 'Deborah@Jdg.4.4'],
+]);
+
 // Explicit research-only entities; never silently treat them as TIPNR persons.
 const NON_PERSON_KEYS = new Set(['Edom@Gen.25.30', 'Bozrah@Gen.36.33', 'Molech@Lev.18.21']);
 
-function resolveResearchKey(en, enToKeys, personKeys, overrides, nonPersonKeys) {
+function resolveResearchKey(en, enToKeys, personKeys, overrides, nonPersonKeys, batchFile) {
+  const scoped = BATCH_OVERRIDES.get(`${batchFile}:${en}`);
+  if (scoped !== undefined) {
+    return personKeys.has(scoped) && enToKeys.get(en)?.has(scoped)
+      ? { key: scoped }
+      : { reason: `invalid scoped override ${scoped}` };
+  }
   if (Object.hasOwn(overrides, en)) {
     const key = overrides[en];
     return personKeys.has(key) || nonPersonKeys.has(key)
@@ -90,8 +102,10 @@ async function main() {
   let added = 0, skipped = 0, enriched = 0; const noKey = [];
   for (const f of files) {
     const batch = JSON.parse(await readFile(path.join(RES, f), 'utf8'));
-    for (const e of batch.entries || []) {
-      const { key, reason } = resolveResearchKey(e.en, enToKeys, personKeys, KEY_OVERRIDES, NON_PERSON_KEYS);
+    if (!Array.isArray(batch.entries)) throw new Error(`Invalid entries array: ${f}`);
+    for (const e of batch.entries) {
+      if (!e || typeof e.en !== 'string' || !e.en.trim()) throw new Error(`Invalid research entry: ${f}`);
+      const { key, reason } = resolveResearchKey(e.en, enToKeys, personKeys, KEY_OVERRIDES, NON_PERSON_KEYS, f);
       if (!key) { noKey.push(`${f}: ${e.en} — ${reason}`); continue; }
       if (haveKey.has(key)) {
         // существующую запись не перезатираем (ядро побеждает), но
