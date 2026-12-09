@@ -212,7 +212,7 @@ async function runRouteCase(browser, origin, route, viewport, checks) {
   record(checks, `${prefix}-12`, 'search', 'search representation is non-empty', state.searchLength > 100, state.searchLength);
   record(checks, `${prefix}-13`, 'print', 'print representation is non-empty', state.printCount > 0, state.printCount);
   record(checks, `${prefix}-14`, 'speakable', 'canonical speakable selectors are exact', JSON.stringify(state.selectors) === JSON.stringify(['h1', '.article-lead', '.summary-card', '[data-speakable]']), state.selectors);
-  record(checks, `${prefix}-15`, 'speakable', 'speakable representation is non-empty', state.speakableCount > 0, state.speakableCount);
+  record(checks, `${prefix}-15`, 'speakable', 'speakable representation is non-empty', state.speakableCount > 0 && state.ledger?.speakable === state.speakableCount, { speakableCount: state.speakableCount, ledgerSpeakable: state.ledger?.speakable });
   record(checks, `${prefix}-16`, 'sections', 'current section has a label', Boolean(state.section?.label), state.section);
   record(checks, `${prefix}-17`, 'preservation', 'canonical TTS owner remains installed', Number(state.ttsOwner) >= 2, state.ttsOwner);
   record(checks, `${prefix}-18`, 'preservation', 'controls accessibility owner remains installed', Number(state.controlsOwner) >= 1, state.controlsOwner);
@@ -484,7 +484,19 @@ async function runSpeakableAuthorityCase(browser, origin, checks) {
       try {
         const jsPage = await jsContext.newPage();
         await jsPage.goto(`${origin}/articles/lot-i-sodom/`, { waitUntil: 'domcontentloaded', timeout: 60000 });
-        await jsPage.waitForFunction(() => window.GBReaderProjection?.version === 1, null, { timeout: 15000 });
+        await jsPage.waitForFunction(
+          () => window.GBReaderProjection?.version === 1 && document.documentElement.getAttribute('data-gb-reader-projection-ready') === '1',
+          null,
+          { timeout: 15000 },
+        );
+        const expectedArgon = await jsPage.evaluate(() => Boolean(document.querySelector('[data-gb-reader-desktop-bootstrap]')));
+        if (expectedArgon) {
+          await jsPage.waitForFunction(
+            () => document.body.classList.contains('np-w57-ready') && Boolean(window.__NP_UNIVERSAL_PREVIEW__?.ready) && Boolean(window.__NP_W57_ANNOTATIONS__?.ready),
+            null,
+            { timeout: 15000 },
+          );
+        }
         await jsPage.evaluate(() => window.GBReaderProjection.refresh());
         const jsState = await snapshot(jsPage);
         record(
@@ -513,7 +525,19 @@ async function runSpeakableAuthorityCase(browser, origin, checks) {
     try {
       const page = await context.newPage();
       await page.goto(`${origin}${ROUTES[0].route}`, { waitUntil: 'domcontentloaded', timeout: 60000 });
-      await page.waitForFunction(() => window.GBReaderProjection?.version === 1, null, { timeout: 15000 });
+      await page.waitForFunction(
+        () => window.GBReaderProjection?.version === 1 && document.documentElement.getAttribute('data-gb-reader-projection-ready') === '1',
+        null,
+        { timeout: 15000 },
+      );
+      const expectedArgon = await page.evaluate(() => Boolean(document.querySelector('[data-gb-reader-desktop-bootstrap]')));
+      if (expectedArgon) {
+        await page.waitForFunction(
+          () => document.body.classList.contains('np-w57-ready') && Boolean(window.__NP_UNIVERSAL_PREVIEW__?.ready) && Boolean(window.__NP_W57_ANNOTATIONS__?.ready),
+          null,
+          { timeout: 15000 },
+        );
+      }
       await page.evaluate(() => window.GBReaderProjection.refresh());
       const state = await snapshot(page);
       const leadCount = await page.evaluate(() => document.querySelectorAll('.article-lead').length);
@@ -547,7 +571,11 @@ async function runSpeakableAuthorityCase(browser, origin, checks) {
     try {
       const page = await context.newPage();
       await page.goto(`${origin}${fixtureCase.route}`, { waitUntil: 'domcontentloaded', timeout: 60000 });
-      await page.waitForFunction(() => window.GBReaderProjection?.version === 1, null, { timeout: 15000 });
+      await page.waitForFunction(
+        () => window.GBReaderProjection?.version === 1 && document.documentElement.getAttribute('data-gb-reader-projection-ready') === '1',
+        null,
+        { timeout: 15000 },
+      );
       await page.evaluate(() => window.GBReaderProjection.refresh());
       const before = await snapshot(page);
       await page.evaluate((leakClass) => {
@@ -610,11 +638,17 @@ async function runSpeakableAuthorityCase(browser, origin, checks) {
     try {
       const page = await context.newPage();
       await page.goto(`${origin}${ROUTES[0].route}`, { waitUntil: 'domcontentloaded', timeout: 60000 });
-      await page.waitForFunction(() => window.GBReaderProjection?.version === 1, null, { timeout: 15000 });
-      await page.evaluate(() => {
+      await page.waitForFunction(
+        () => window.GBReaderProjection?.version === 1 && document.documentElement.getAttribute('data-gb-reader-projection-ready') === '1',
+        null,
+        { timeout: 15000 },
+      );
+      const stampedFound = await page.evaluate(() => {
         const script = document.querySelector('script[data-gb-authored-speakable]');
-        script?.setAttribute('data-gb-authored-speakable', JSON.stringify(['.nonexistent-speakable-fixture', 'aside']));
+        if (!script) return false;
+        script.setAttribute('data-gb-authored-speakable', JSON.stringify(['.nonexistent-speakable-fixture', 'aside']));
         window.GBReaderProjection.refresh();
+        return true;
       });
       const state = await snapshot(page);
       record(
@@ -622,10 +656,11 @@ async function runSpeakableAuthorityCase(browser, origin, checks) {
         'speakable-auth-04',
         'speakable',
         'all-dead or excluded authored selectors leave zero dead selectors in effective list or JSON-LD',
-        state.effectiveSelectors.length === 0
+        stampedFound
+          && state.effectiveSelectors.length === 0
           && state.speakableCount === 0
           && state.schemaSelectors.length === 0,
-        { effective: state.effectiveSelectors, speakableCount: state.speakableCount, schemaSelectors: state.schemaSelectors },
+        { stampedFound, effective: state.effectiveSelectors, speakableCount: state.speakableCount, schemaSelectors: state.schemaSelectors },
       );
     } finally {
       await context.close();

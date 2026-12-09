@@ -288,10 +288,12 @@
     const candidates = authored ? [...authored] : [...SPEAKABLE_SELECTORS];
     if (!root) return candidates;
     const owner = projectionOwner(root);
-    const queryScope = scope instanceof Element ? scope : document;
+    const queryDoc = scope instanceof Element
+      ? (scope.ownerDocument || document)
+      : (scope && typeof scope.querySelectorAll === 'function' ? scope : document);
     return candidates.filter((selector) => {
       let matches;
-      try { matches = queryScope.querySelectorAll(selector); } catch { return false; }
+      try { matches = queryDoc.querySelectorAll(selector); } catch { return false; }
       return matches.length > 0 && Array.from(matches).every((node) => owner.contains(node) && speakableNodeAllowed(node, root));
     });
   }
