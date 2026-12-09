@@ -1120,3 +1120,54 @@ So the branch protection requires an up-to-date head, not merely green checks. `
 **Consequence:** while `main` moves faster than a full CI cycle (~1–2 hours per head under current runner load), a green exact-head run on a `BEHIND` branch cannot be merged. The only honest way through is to advance the head so the merge ref is rebuilt against the new base, then let CI run again — which is what this commit does.
 
 **What is already established and does not need repeating:** the three contracts plus report were fully green with `guard` passing on `97898fb9a` (10/10), and the same content was green on `8f76b84a` (10/10, independently inspected by the owner in W375) and `76d8bd4f` (10/10). The failures since are all one cause — a merge ref built against a base that moved — not the diff.
+
+---
+
+## D28. Where this lane drifted from the original intent — audit against every source
+
+**Instruction:** check where we turned aside from the owner's intent; read all comments, references, agent messages and research. Sources read for this section: issue #2479 all 40 comments, #2505 (plan), `docs/GENEALOGY-INTERFACE-SPEC-2026-07-11.md`, `docs/design-references/selected/01_genealogy_references/` (10 files), `src/pages/rodosloviye/index.astro`, `src/components/genealogy/semanticGraph.ts`, `DetailPanel.tsx`.
+
+### The drift, stated plainly
+
+My last two PRs (#2495 contracts, #2503 Greek names) were **both green and both narrow**. Neither moved the product. The owner's message of 2026-12-09 is blunt about the consequence:
+
+> "Owner explicitly rejects the live sparse embedded atlas and confirms the initial product intent: restrained editorial entrance with a real Open Atlas link, dedicated immersive workspace, meaningful spatial clusters and handcrafted visual quality. … The persistent problem is now **ownership/delivery, not lack of more diagnosis**."
+
+So the drift is not a wrong test. It is that a lane producing correct, verified, narrow fixes can run for many cycles and still leave the flagship feature unbuilt — while its green checks read as progress. That is the thing to correct, not another contract.
+
+### What the original intent actually says
+
+`GENEALOGY-INTERFACE-SPEC-2026-07-11.md` §1, "three main goals (do not lose the original)":
+
+1. **"Карта ОГРОМНАЯ и зумируемая"** — minimap shows the viewport frame as a small part of a large node field; overview shows ~24 large, zoom reveals the rest.
+2. **"Семантический зум: сжатая группа → раскрытие"** — clusters show a "fan of dots" plus "+N имён" / "множество имён" (legend of ref 04), and **expand** on zoom or click.
+3. **Focus mode** — a lineage highlights gold, everything else dims.
+
+### What the code actually does — measured
+
+- **Goal 2 is not implemented at all.** `grep` for `Сжатая группа|множество имён|clusterFan|fanOf` across `src/components/genealogy/` returns **zero hits**. There is no cluster concept and no fan. What exists is the opposite: `semanticGraph.ts:59` *suppresses* any overlapping candidate — `if (level !== 2 && occupied.some(...)) continue;`. Nodes are hidden, not grouped.
+- **Goal 1 breaks against that mechanism.** At `level === 0` the candidates are only `COSMIC_ANCHORS` (`semanticGraph.ts:52`), then overlap suppression runs with zero tolerance. W25 reproduced the result: at 1679×900, one zoom-out step leaves exactly `adam/abram/david/jesus` — **Noah disappears**. The owner's screenshot is that state: "vast empty cream canvas, only Adam/Abraham/David/Christ, Noah absent."
+- **Entry is an embed, not a workspace.** `index.astro:64-66` mounts `<RodosloviyeBody />`, then `index.astro:69` wraps the atlas in `<section>` with `.genealogy-interactive-wrap { height: 100dvh; margin-top: 2rem; }`. The atlas is a block *below* an article, which is exactly what the owner rejected.
+
+### The ownership question the owner asked me directly
+
+> "SYSTEM MAX/BASALISK: acknowledge who owns the actual G09 implementation and identify the existing/assigned candidate."
+
+**Answer, checked rather than assumed:** there is **no G09 implementation PR**. The open PR list, filtered for `G09|genealog|atlas|родослов`, contains only #2505 — a *docs-only* intent PR (`docs/g09-product-intent-20261209`) — plus unrelated atlas/genealogy lanes (#2504, #2462, #2461, #2460, #2454, #2452, #2448, #2445, #2444, #2443). W21–W25 independently report "no separate G09 implementation found in current PR search". So: **nobody owns it, and no candidate exists.**
+
+### What I am not doing, and why
+
+I am not starting a second implementation branch: the owner said "do not create another branch" and #2479 is explicit that a new branch would be a parallel writer. I am also not producing another disconnected HTML sketch — W17/W19 already rejected five standalone runtimes.
+
+### The one concrete defect that is mine to fix now
+
+Research reported a P0 that survived my own #2503, and it is real:
+
+```
+v1 non-string significance: [('naphtali', 'dict')]
+naphtali.significance = {"ru": "Неффалим", "he": "נַפְתָּלִי"}
+```
+
+`publishable-projection.mjs:172` copies it with `?? null`, `publishableAdapter.mjs:133` with `?? undefined`, and `DetailPanel.tsx:188` renders it directly as `{person.significance}` — React throws on an object child. The 17/17 green workflows on #2503 could not catch this, and the runtime contract's `stable()` comparison passes precisely because **both** layers carry the same invalid value. That is the same class of false green I have been fixing, and it is inside my residual scope.
+
+Not yet done, listed honestly: no browser reproduction (static path proven only), and the data fix needs source-backed wording for Naphtali (Gen 30:8) rather than a guess.
