@@ -1448,6 +1448,22 @@ stages: count 8=8, stage ids одинаковы: True
 
 ---
 
+### F69. #2512 переоснован на смерженный main (head `165153ee`) с #2504 внутри; две находки GNOMON независимо подтверждены; композиция повторно доказана
+
+**Факт переноса ветки #2512:** head `a5a77796 → 165153ee` (rebase на main `6549ce69`, т.е. содержит смерженный #2504 инклюзивно); `mergeStateStatus: BLOCKED`. На примере: delta `a5a77796..165153ee` = ровно файлы #2504 (`labels-levant.json`, `atlas-labels-contract-test.js`, `atlas-labels.js`); `emmaus.json`/`review-decisions.json`/`_index.json`/`scripture-search-index.json`/`llms.txt`/mdx — содержимое пунта a5a77796 сохранено; `llms.txt` дифф = ∅.
+
+**Независимая сверка двух находок A02 GNOMON (`7549519970`), head `165153ee` (read-only, локальный счёт):**
+1. **Дубликат `/biografii/`** — подтверждён: всего URL в llms.txt = **105**, уникальных = **104**; единственный дубликат — `https://gospod-bog.ru/biografii/` (строки 16 и 23); заявление «104/104 indexable, 0 non-indexable» в остальном корректно (все 9 non-index / 7 karty + `/izbrannoe/:noindex` не перечислены). Требуется удалить одну строку; суть не атласная, но PR Atlas-полосовый.
+2. **Гилл III/IV слот-реверс** — подтверждён: строки «Часть III — Экзегет → `-chast-4-ekzeget/`», «Часть IV — Наследие → `-chast-3-nasledie/`» — подписи к слагам обращены относительно имён статей (pre-existing, PR этих строк касается). Обе вещи фиксируются в кампании как открытые по #2512; применять правки — не наша lane (A09 owner-led) (A09 owner-led)
+
+**Композиция ours×main×#2512(new) с F62 gate** (head `165153ee`, main `6549ce69`, Node 22.23.4): `merge-tree` → единственный конфликт — `scripts/atlas-gate.js`; `C1×pr2512` → **rc=0** (tree `fcb8e920…`) — т.е. конечная композиция мёржится чисто после gate-разрешения; `atlas-gate avraam` → **1 красный = pre-existing G6** (`verified_waypoints 5→3`, `content_chars 61554→61454`); `G1/G2/G4/G5a/инвариант/G2-контракты/G2-куча/G7` — зелёные; `atlas-data-check` green; placement **127/0**; promote-places-contract **26/26**; labels-freshness-contract **PASS**. Лейбл в композиции остался **от смерженного #2504** (`2dda63b6eb…`, placed 49) — композиция его не перезаписывает (регенерация всё ещё за владельцем при интеграции нашей ветки; ожидаемый отпечаток — `bd8e8d6a…`, как в F68; в репозиторий не закоммичено).
+
+**Состояние среды:** в этот раз автоматического отката не было (HEAD был tip `31c52632`); удалённые ветки PR форс-листали (#2512), мы обновились с `--force`; `origin/main` ручной fetch — без изменений (`6549ce69`).
+
+**Чужие PR в карточке на момент F69:** #2504 **MERGED** (владелец); #2511 BLOCKED (W06 re-verification: publication defect fixed, pre-delete rollback не откатывается — известный предел); #2512 BLOCKED (две находки GNOMON разобраны здесь; A09 owner-led); #2513 BEHIND (A05 genealogy G09 — не Atlas); #2496 BEHIND (PDF); #2466 BEHIND (A08). **Наши комментарии в чужих PR в этой волне не публиковались.** **0 check-runs** на всех коммитах ветки. Доставлено: F69 + повторные композиции/сверки; продуктовые файлы не менялись.
+
+---
+
 ### 7а. Пробел в охвате, который я обнаружил по ходу
 
 `atlas-gate.js`, `atlas-label-audit.js`, `atlas-data-check.js` и `atlas-inventory.js` **не вызываются ни из одного workflow**. Все четыре — ручные инструменты. Практическое следствие: у Atlas нет автоматического гейта качества данных в CI; `maps:validate` (в `validate:static-publication`) вызывает только `validate-map-routes.js` + `check-map-publication-status.js`, где проверяется публикация и структура маршрута, но не коллизии подписей, не геометрия маркеров и не инвентарь. Поэтому дефект D1 мог жить незамеченным: он никогда не запускался там, где кто-то смотрит на результат.
