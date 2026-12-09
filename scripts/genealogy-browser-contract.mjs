@@ -105,6 +105,22 @@ function assertJacobFamilyAndFilteredNavigationContract() {
   }
 }
 
+function assertOverviewAnchorsNeverCulled() {
+  // L0 culling is greedy by priority. At deep zoom a compact card is far wider in
+  // world units than anchor spacing, so a plain overlap test hid Noah/David in the
+  // 844x390 overview. Anchors (priority 1) and the user's selection (priority 0)
+  // must be exempt from collision culling for the whole priority band.
+  const source = fs.readFileSync(path.join(ROOT, 'src', 'components', 'genealogy', 'semanticGraph.ts'), 'utf8');
+  assert.match(source, /if \(priority\(node\) > 1 && level !== 2 &&/,
+    'L0 anchor culling guard is missing: anchors and the active search target must never be hidden');
+  assert.doesNotMatch(source, /if \(level !== 2 && occupied\.some/,
+    'A bare overlap test hides story anchors at overview zoom');
+  for (const anchor of ['adam', 'noah', 'abram', 'david', 'jesus']) {
+    assert.ok(fs.readFileSync(path.join(ROOT, 'src', 'components', 'genealogy', 'theme.ts'), 'utf8')
+      .includes(`'${anchor}'`), `Cosmic anchor ${anchor} disappeared from the anchor set`);
+  }
+}
+
 function assertImmersiveWorkspaceScopingContract() {
   // The workspace-mode hide rule targets body's children (skip-link, mobile chrome,
   // <main>), which are rendered by other components and therefore never carry this
@@ -136,6 +152,7 @@ assertGenealogyGeometryContract();
 assertGenealogyFallbackThemeSourceContract();
 assertJacobFamilyAndFilteredNavigationContract();
 assertImmersiveWorkspaceScopingContract();
+assertOverviewAnchorsNeverCulled();
 const BROWSERS = { chromium, webkit, firefox };
 // WebKit emits this delivery diagnostic from ReactFlow's internal observers
 // during controlled viewport updates. Keep it visible in the report while
@@ -460,6 +477,12 @@ async function measurePersonViewport(page) {
     const nodes = [...document.querySelectorAll('.react-flow__node')]
       .filter((node) => node.querySelector('.genealogy-node'));
 
+    // A card counts as on-screen when enough of it is inside the canvas. The floor
+    // used to be a fixed 4px^2 tuned on a 280px-tall canvas. On a short landscape
+    // canvas (844x390) the same fully legible 144x44 label yields far less clipped
+    // area, so the probe reported "no visible person cards" while the reader saw
+    // them. Keep a small absolute floor and scale the rest with the canvas.
+    const minVisibleArea = Math.max(0.5, canvasRect.width * canvasRect.height / 40000);
     const visibleIds = [];
     let visibleArea = 0;
     for (const node of nodes) {
@@ -471,13 +494,17 @@ async function measurePersonViewport(page) {
         || !cardStyle || cardStyle.display === 'none' || cardStyle.visibility === 'hidden'
       ) continue;
 
-      const rect = node.getBoundingClientRect();
+      // Measure the card the reader actually sees, not ReactFlow's stable
+      // 172x112 world box: at deep overview zoom the compact card is a small
+      // overlay centered inside it, and the box can be clipped by the canvas
+      // while the label is still fully legible.
+      const rect = (card ?? node).getBoundingClientRect();
       const left = Math.max(rect.left, canvasRect.left);
       const right = Math.min(rect.right, canvasRect.right);
       const top = Math.max(rect.top, canvasRect.top);
       const bottom = Math.min(rect.bottom, canvasRect.bottom);
       const area = Math.max(0, right - left) * Math.max(0, bottom - top);
-      if (area > 4) {
+      if (area > minVisibleArea) {
         visibleIds.push(node.getAttribute('data-id') || node.textContent?.trim().slice(0, 60) || 'unknown');
         visibleArea += area;
       }
@@ -1053,6 +1080,77 @@ async function assertAtlasNavigation(page, viewport, screenshotPrefix) {
 
 }
 
+async function assertJacobFamilyDisclosureInBrowser(page, browserName, viewport, baseUrl) {
+  // W37 acceptance in a real browser: the disclosure must be built from publishable
+  // father relations (not draft cluster counts), navigation out of it must reset an
+  // excluding lineage filter with an explicit notice, and Escape must close it.
+  const label = `${browserName} ${viewport.width}x${viewport.height}`;
+  await page.goto(`${baseUrl}/rodosloviye/`, { waitUntil: 'networkidle' });
+  await page.locator('[data-genealogy-app]').waitFor({ state: 'attached' });
+  const app = page.locator('[data-genealogy-app]');
+  const opener = page.getByRole('button', { name: /Сыны Иакова/ });
+  const panel = page.locator('#genealogy-jacob-sons');
+  const openerLabel = (await opener.textContent()).trim();
+  assert.match(openerLabel, /·\s*12\b/, `${label}: Jacob disclosure must expose the real 12 sons, got "${openerLabel}"`);
+  assert.equal(await panel.count(), 0, `${label}: Jacob disclosure must start collapsed`);
+  const ensureOpen = async () => {
+    if (await opener.getAttribute('aria-expanded') !== 'true') await opener.click();
+    await panel.waitFor({ state: 'visible' });
+  };
+  await ensureOpen();
+  assert.equal(await opener.getAttribute('aria-expanded'), 'true', `${label}: opener did not expose aria-expanded=true`);
+  const sonIds = await panel.locator('[data-genealogy-cluster-person]')
+    .evaluateAll(nodes => nodes.map(node => node.getAttribute('data-genealogy-cluster-person')));
+  assert.equal(sonIds.length, 12, `${label}: disclosure rendered ${sonIds.length} sons, expected 12`);
+  for (const expected of ['judah', 'levi', 'benjamin', 'joseph']) {
+    assert.ok(sonIds.includes(expected), `${label}: disclosure is missing son ${expected}`);
+  }
+  const groupSum = await panel.locator('section').evaluateAll(sections => sections.reduce((sum, section) => {
+    const match = /\d+\s*$/.exec((section.querySelector('h4')?.textContent ?? '').trim());
+    return sum + (match ? Number(match[0]) : Number.NaN);
+  }, 0));
+  assert.equal(groupSum, 12, `${label}: mother groups sum to ${groupSum}, not the 12 published sons`);
+  for (const control of await panel.getByRole('button').all()) {
+    const box = await control.boundingBox();
+    assert.ok(!box || box.height >= MIN_TOUCH_TARGET * 0.9,
+      `${label}: family disclosure control is smaller than the touch target: ${await control.textContent()}`);
+  }
+  await panel.getByRole('button', { name: 'Свернуть семью Иакова' }).click();
+  await page.waitForFunction(() => !document.getElementById('genealogy-jacob-sons'));
+
+  // Escape must close the disclosure even though focus stays on the toolbar opener.
+  await ensureOpen();
+  await page.keyboard.press('Escape');
+  await page.waitForFunction(() => !document.getElementById('genealogy-jacob-sons'));
+  assert.equal(await opener.evaluate(node => document.activeElement === node), true,
+    `${label}: Escape did not restore focus to the family disclosure opener`);
+
+  // Navigating to a non-messianic son from the disclosure must reset the filter and say so.
+  await page.locator('.genealogy-filter-tools button', { hasText: 'Мессианская' }).first().click();
+  await page.waitForTimeout(250);
+  await ensureOpen();
+  await panel.locator('[data-genealogy-cluster-person="levi"]').click();
+  await page.getByRole('complementary', { name: 'Детали: Левий' }).waitFor({ state: 'visible' });
+  await waitForViewportStable(page);
+  assert.equal(await app.getAttribute('data-genealogy-active-person'), 'levi',
+    `${label}: navigation from the family disclosure did not activate Levi`);
+  const notice = page.locator('[role="status"]').filter({ hasText: 'снят' }).first();
+  await notice.waitFor({ state: 'visible' });
+  assert.match(await notice.textContent(), /Мессианская[\s\S]*Левий/,
+    `${label}: automatic filter reset was not disclosed with filter and person names`);
+  assert.equal(await page.locator('.genealogy-filter-tools button', { hasText: 'Все' }).first().getAttribute('aria-pressed'), 'true',
+    `${label}: excluding lineage filter was not reset`);
+  const visibleIds = await page.evaluate(() => [...document.querySelectorAll('.react-flow__node')]
+    .filter(node => node.querySelector('.genealogy-node') && getComputedStyle(node).display !== 'none')
+    .map(node => node.getAttribute('data-id')));
+  assert.ok(visibleIds.includes('levi'), `${label}: Levi was not brought into view after the reset`);
+
+  await page.locator('.genealogy-filter-tools button', { hasText: 'Прочие' }).first().click();
+  await page.waitForTimeout(200);
+  assert.equal(await page.locator('[role="status"]').filter({ hasText: 'снят' }).count(), 0,
+    `${label}: an explicit lineage change left the automatic-reset notice behind`);
+}
+
 async function assertImmersiveWorkspace(page, browserName, viewport, baseUrl) {
   const label = `${browserName} ${viewport.width}x${viewport.height}`;
   await page.goto(`${baseUrl}/rodosloviye/`, { waitUntil: 'networkidle' });
@@ -1512,6 +1610,8 @@ async function runViewport(browserName, browser, baseUrl, viewport, { skipFocus 
       phase = 'legal-relations';
       await assertLegalRelationInteractions(page);
     }
+    phase = 'jacob-family-disclosure';
+    await assertJacobFamilyDisclosureInBrowser(page, browserName, viewport, baseUrl);
     phase = 'immersive-workspace';
     const immersiveWorkspace = await assertImmersiveWorkspace(page, browserName, viewport, baseUrl);
     phase = 'final';

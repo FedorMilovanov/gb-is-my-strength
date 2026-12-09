@@ -56,7 +56,15 @@ export function projectGenealogy(
   for (const node of candidates) {
     const center = centerOf(node);
     const box = { x: center.x - width / 2, y: center.y - height / 2, width, height };
-    if (level !== 2 && occupied.some(other => boxesOverlap(box, other, level === 0 ? 0 : 8 * scale))) continue;
+    // Priority 0 (the user's current search/selection) and priority 1 (the L0
+    // story anchors) are never dropped by collision culling. At deep zoom the
+    // compact card is far wider in world units than the anchor spacing, so a
+    // greedy overlap test used to hide anchors such as Noah and David in the
+    // 844x390 overview while the fit camera kept both inside the canvas. They
+    // are a fixed, editorial set whose whole point is being present together;
+    // lower priorities still cull around them as before.
+    if (priority(node) > 1 && level !== 2 &&
+      occupied.some(other => boxesOverlap(box, other, level === 0 ? 0 : 8 * scale))) continue;
     occupied.push(box);
     visibleIds.add(node.id);
   }

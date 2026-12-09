@@ -449,6 +449,16 @@ function GenealogyTreeContent({ persons, eras, relations = [] }: GenealogyTreePr
       setKeyboardTarget({ id: returnId });
       return;
     }
+    // The family disclosure is entered from its toolbar opener (which keeps focus),
+    // so its own onKeyDown never fires for the user's Escape. Root-level handling is
+    // what makes "Escape closes and returns to the opener" true in the browser.
+    if (e.key === 'Escape' && showJacobCluster) {
+      e.preventDefault();
+      e.stopPropagation();
+      setShowJacobCluster(false);
+      jacobClusterOpener.current?.focus({ preventScroll: true });
+      return;
+    }
     // Toolbar, dialogs, links and editable fields own their native keys.
     // Only a focused node inside this atlas can invoke graph navigation.
     const focusedElement = document.activeElement;
@@ -484,7 +494,7 @@ function GenealogyTreeContent({ persons, eras, relations = [] }: GenealogyTreePr
       case 'Enter': case ' ': { if (detailLevel < 2) { moveFocus(person.id); } else { setActiveId(person.id); setSelected(person); } break; }
       case 'Escape': setActiveId(null); setSelected(null); break;
     }
-  }, [persons, laidNodes, selected, selectedRelation, relationReturnFocusId, showSplit, focusPerson, detailLevel]);
+  }, [persons, laidNodes, selected, selectedRelation, relationReturnFocusId, showSplit, focusPerson, detailLevel, showJacobCluster]);
 
   // ── Golden path tour ──
   const goldenArray = useMemo(() => {
