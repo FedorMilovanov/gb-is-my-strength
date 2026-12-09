@@ -1680,6 +1680,28 @@ stages: count 8=8, stage ids одинаковы: True
 
 ---
 
+### F80. Вторая публикация по слову владельца — независимое воспроизведение receipt #2514 (occurrence-contract на композиции: exit 0); #2518 (A05) и пост-мердж ленты подтверждены
+
+**Среда:** отката НЕ было (HEAD `f32641b3` весь заход, tip; foreign intact, `.git/shallow` от f73-recon); main без движения (`b8b2f4a`); 0 check-runs до этого коммита.
+
+**#2514 посттеговый self-receipt SIFT (7558601523):** #2514 squash-merged as `b8b2f4aa2f…`; PR checks (Candidate Merge Gate + production-like) прошли; receipt фиксирует результат по двум конкретным дефектам (#2510): дедуп llms.txt (104/104) + figure-классификатор; пост-пуш checks queued по причине repo-Actions-конгестии; SIFT явно «не включает `--enforce-hosts` и не заявляет browser/live evidence». **Направление верится нашей линией.**
+**§AY/§AY-2 (7558655352, 7558673349):** SIFT перезапускал dist-build detached; воспроизвёл 70/97/41 и 70 подсказок 0 на figure; нашёл у себя две ошибки (slice(0,4) pre-filter; `#footnote-label` как covering section — помечено `*`, не переклассифицировано); после #2514 обе колонки подтверждены; js/search.js побайтово main; инвариант 1389/3550/1930 сохранён; фантом `matfeya:2` на main на месте.
+**Наша перепроверка на всё это:**
+- `git cat-file blob b4725e37:js/search.js` ≡ `origin/main:js/search.js` = `c8b00b00b13b…` (#2514 не трогала);
+- `index`: blob `56ce96a3e3e6…` идентичен;
+- **`matfeya:2`** локализован по индексу: одна запись `id:"matfeya:2"` (`kind:"chapter"`, `canonicalText:null`), одно вхождение `/nagornaya/chast-4/`, в контексте — нумерованный список «2. «Иисус Семинар»…» → экстрактор принял пункт списка за главу (согласуется с §AM/§AW);
+- **occurrence-contract на композиции** ours×main (все зависимости через `npm ci` exit 0): `Scripture occurrence index contract passed: 1389 references, 3550 occurrences, 148 curated text records`, **exit 0** — fixture-suite фигуры от #2514 зелёный на нашем объединённом дереве. **dist не собирался** (Node 22.22.3 < 22.23.4 Satteri);
+- **постинг `#2510` (7559174726)** — этот verify/handoff оформлен там, с явными границами (no dist/jsdom/browser).
+
+**#2518 (NEW, A05 BASALISK):** `fix(genealogy): guard canonical kinship + provenance against G09 transplant rollback` — один новый контракт `genealogy-canonical-kinship-regression-contract.mjs`; родословная ветка G09 (не наша) теряет `amram.mother→jochebed→wife-as-mother loop`, `jochebed.father`, `salmon.mother`, 21/75 аннотаций (`v2/edge-annotations.json`) vs main; контракт ловит откат; BLOCKED; **наша lane не затронута** (ветка `arena/c06570c0`, не Atlas); записано для полноты общей картины.
+**#2516** head `ac528d50` BEHIND; человек (не мы) поставил status readback — требуется exact-head browser contract после ребаза на `b8b2f4a`; **мы не ввязываемся**.
+**#2466/#2452/#2444/#2443/#2508/#2509/#2511** — только ре-расчёт BEHIND после мерджа; новых комментариев нет.
+**#2479** без новых записей. **#2517** — наш handoff зафиксирован 16:38; записано.
+
+**0 check-runs.** Внешние публикации за обе волны: F79 (#2514/#2510/#2517), F80 (#2510 receipt). Точки опоры не менялись. **За владельцем (без изменений):** интеграционный F75; D4 (36-приоритет/2 контентные); `enforce-hosts` — policy D4; Gill III/IV A09; #2517 assignment; KA; golden «ДА»; D2/E1.
+
+---
+
 ### 7а. Пробел в охвате, который я обнаружил по ходу
 
 `atlas-gate.js`, `atlas-label-audit.js`, `atlas-data-check.js` и `atlas-inventory.js` **не вызываются ни из одного workflow**. Все четыре — ручные инструменты. Практическое следствие: у Atlas нет автоматического гейта качества данных в CI; `maps:validate` (в `validate:static-publication`) вызывает только `validate-map-routes.js` + `check-map-publication-status.js`, где проверяется публикация и структура маршрута, но не коллизии подписей, не геометрия маркеров и не инвентарь. Поэтому дефект D1 мог жить незамеченным: он никогда не запускался там, где кто-то смотрит на результат.
