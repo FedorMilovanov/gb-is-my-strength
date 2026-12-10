@@ -10,6 +10,8 @@
  */
 import searchManifest from '../../../data/search-manifest.json';
 import pageOwnership from '../../../migration/page-ownership.json';
+import { editorialDate, updatesForArticle } from '../../lib/editorial-updates';
+import { isPublishedRoute } from '../../lib/editorial-update-admission.mjs';
 
 interface PublicationRecord {
   status?: string;
@@ -95,11 +97,10 @@ for (const forbiddenFixture of [
 
 const manifestItems = searchManifest.items as CatalogItem[];
 const productionRoutes = pageOwnership.routes as Record<string, PublicationRecord>;
-const held = (record?: PublicationRecord) => [record?.status, record?.publicationStatus, record?.publicationGate].includes('PUBLICATION_HOLD');
 const routeIsPublished = (item: CatalogItem) => {
   const owner = productionRoutes[String(item.url || '').split('#')[0]];
   // A HOLD is only a veto, never a second positive publication authority.
-  return owner?.status === 'production-dist' && !held(owner) && !held(item);
+  return isPublishedRoute(item, owner);
 };
 const byEditorialOrder = (a: CatalogItem, b: CatalogItem) => {
   const priorityDelta = Number(b.priority || 0) - Number(a.priority || 0);
@@ -147,7 +148,9 @@ const plural = (count: number, one: string, few: string, many: string) => {
       <section class="articles-topic" aria-labelledby={topic.id}>
         <div class="articles-topic-heading"><h3 id={topic.id} tabindex="-1">{topic.name}</h3><span>{topic.items.length} {plural(topic.items.length, 'материал', 'материала', 'материалов')}</span></div>
         <ul class="h-article-list h-article-list--grid">
-          {topic.items.map((item) => (
+          {topic.items.map((item) => {
+            const latestUpdate = updatesForArticle(item.url)[0];
+            return (
             <li class="h-article-card">
               <a href={item.url} class="articles-entry" data-catalog-route={item.url}>
                 <!-- Text-first index: original covers stay in manifest/articles, not an OG-download gallery. -->
@@ -157,12 +160,14 @@ const plural = (count: number, one: string, few: string, many: string) => {
                     <span class="h-meta-author" data-catalog-role={catalogAttribution(item).kind}>{catalogAttribution(item).label}</span>
                     {Number.isFinite(item.readTime) && <span class="h-meta-time">{item.readTime} мин</span>}
                     {item.section && item.section !== topic.name && <span class="h-meta-tag h-meta-tag--neutral">{item.section}</span>}
+                    {latestUpdate && <span class="h-meta-tag h-meta-tag--neutral" data-catalog-editorial-update={latestUpdate.id}>Обновлено: <time datetime={latestUpdate.date}>{editorialDate(latestUpdate.date)}</time></span>}
                   </div>
                   {item.description && <p class="h-article-abstract">{item.description}</p>}
                 </div>
               </a>
             </li>
-          ))}
+            );
+          })}
         </ul>
       </section>
     ))}
