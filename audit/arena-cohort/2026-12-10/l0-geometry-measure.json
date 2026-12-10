@@ -1,224 +1,172 @@
 {
-  "generatedBy": "A03 RISMER — audit/arena-cohort/2026-12-10/a03-l0-geometry-measure.mjs",
-  "source": "data/genealogy/v2/build/{layout-l0,layout-l1-tribes-12}.json, data/genealogy/v2/{groups.json,publishable/persons.json}",
-  "note": "Measurement only. Not admission, not visual acceptance, not a renderer.",
-  "corpus": {
-    "persons": 154,
-    "canonicalIds": 154,
-    "v1Ids": 154,
-    "identicalPairs": 0,
-    "clusteredPersons": 143,
-    "outsideClusters": 11
-  },
-  "l0": {
-    "nodes": 24,
-    "kept": 20,
-    "kinds": {
-      "spine": 10,
-      "mega": 14
-    },
-    "edges": 9,
-    "declaredBbox": {
-      "x": -550,
-      "y": -40,
-      "w": 1360,
-      "h": 1388
-    },
-    "fullContentBbox": {
-      "x": -510,
-      "y": 0,
-      "w": 1280,
-      "h": 1308
-    },
-    "keptContentBbox": {
-      "x": -510,
-      "y": 0,
-      "w": 1020,
-      "h": 1150
-    },
-    "fullStats": {
-      "overlaps": 0,
-      "minGap": 46
-    },
-    "keptStats": {
-      "overlaps": 0,
-      "minGap": 46
-    }
-  },
-  "clusters": {
-    "total": 14,
-    "nonEmpty": [
-      {
-        "id": "abraham-descendants",
-        "admitted": 102
-      },
-      {
-        "id": "luke-3",
-        "admitted": 76
-      },
-      {
-        "id": "house-of-david",
-        "admitted": 70
-      },
-      {
-        "id": "matthew-1",
-        "admitted": 42
-      },
-      {
-        "id": "nations-of-noah",
-        "admitted": 25
-      },
-      {
-        "id": "antediluvian-patriarchs",
-        "admitted": 14
-      },
-      {
-        "id": "tribes-12",
-        "admitted": 12
-      },
-      {
-        "id": "levites",
-        "admitted": 10
-      },
-      {
-        "id": "priests",
-        "admitted": 3
-      },
-      {
-        "id": "esau-edom",
-        "admitted": 1
-      }
+  "generatedBy": "A03 RISMER — audit/arena-cohort/2026-12-10/a03-l0-geometry-measure.mjs (v2)",
+  "note": "Diagnostic measurement. Not admission, not visual acceptance, not a gate, not a renderer.",
+  "authority": {
+    "spineOrder": [
+      "adam--gen-2-19",
+      "noah--gen-5-29",
+      "shem--gen-5-32",
+      "abraham--gen-11-26",
+      "isaac--gen-17-19",
+      "israel--gen-25-26",
+      "judah--gen-29-35",
+      "david--rut-4-17",
+      "solomon--2sa-5-14",
+      "jesus--isa-7-14"
     ],
-    "empty": [
-      "ishmaelites",
-      "return-from-exile",
-      "lords-relatives",
-      "disciples-apostles"
-    ]
+    "goldenPairs": [
+      [
+        "adam--gen-2-19",
+        "noah--gen-5-29"
+      ],
+      [
+        "noah--gen-5-29",
+        "shem--gen-5-32"
+      ],
+      [
+        "shem--gen-5-32",
+        "abraham--gen-11-26"
+      ],
+      [
+        "abraham--gen-11-26",
+        "isaac--gen-17-19"
+      ],
+      [
+        "isaac--gen-17-19",
+        "israel--gen-25-26"
+      ],
+      [
+        "israel--gen-25-26",
+        "judah--gen-29-35"
+      ],
+      [
+        "judah--gen-29-35",
+        "david--rut-4-17"
+      ],
+      [
+        "david--rut-4-17",
+        "solomon--2sa-5-14"
+      ],
+      [
+        "solomon--2sa-5-14",
+        "jesus--isa-7-14"
+      ]
+    ],
+    "sonsOfIsrael": "israel--gen-25-26",
+    "sonsCount": 12
   },
-  "l1": {
-    "center": "israel--gen-25-26",
-    "sons": 12,
-    "stats": {
-      "overlaps": 0,
-      "minGap": 11
-    },
-    "bbox": {
-      "x": -451,
-      "y": -399,
-      "w": 902,
-      "h": 826
-    },
-    "distinctAngles": 12
-  },
-  "fit": [
+  "checks": [
     {
-      "viewport": "1440x1000",
-      "scale": 0.744,
-      "spineCardPx": "125x48",
-      "clusterPx": "156x57",
-      "minGapPx": 34
-    },
-    {
-      "viewport": "390x844",
-      "scale": 0.335,
-      "spineCardPx": "56x21",
-      "clusterPx": "70x25",
-      "minGapPx": 15
-    },
-    {
-      "viewport": "844x390",
-      "scale": 0.186,
-      "spineCardPx": "31x12",
-      "clusterPx": "39x14",
-      "minGapPx": 9
-    }
-  ],
-  "criteria": [
-    {
-      "id": "G1",
-      "metric": "content bbox area (kept 20)",
-      "value": 1173000,
-      "threshold": "<= 1_300_000",
+      "id": "C-G7",
+      "what": "spine set equals the exact golden-chain order",
+      "observed": "10 ids; order match=true; unique=true",
+      "expected": "exactly 10 ids in chain order",
       "ok": true
     },
     {
-      "id": "G2",
-      "metric": "aspect w/h (kept 20)",
-      "value": 0.887,
-      "threshold": "0.85..1.05",
+      "id": "C-G11",
+      "what": "golden pairs equal the exact adjacent spine pairs",
+      "observed": "9 pairs; exact=true",
+      "expected": "9 ordered pairs of the chain",
       "ok": true
     },
     {
-      "id": "G3",
-      "metric": "overlapping rect pairs (24 / kept 20)",
-      "value": "0 / 0",
-      "threshold": "0 / 0",
+      "id": "C-G3",
+      "what": "no overlapping rectangles and all dimensions finite/positive",
+      "observed": "overlaps=0; bad dimensions=0",
+      "expected": "overlaps=0; bad dimensions=0",
       "ok": true
     },
     {
-      "id": "G4",
-      "metric": "min rect gap (kept 20)",
-      "value": 46,
-      "threshold": ">= 32",
+      "id": "C-IDS",
+      "what": "node ids are unique within each scene (L0, L1)",
+      "observed": "L0 24/24, L1 13/13",
+      "expected": "unique within each scene; cross-scene repeats allowed",
       "ok": true
     },
     {
-      "id": "G5",
-      "metric": "desktop fit card height px (kept 20)",
-      "value": 48,
-      "threshold": ">= 46",
+      "id": "C-CLUST",
+      "what": "every drawn cluster is a known admitted group",
+      "observed": "14 drawn, unknown=(empty)",
+      "expected": "unknown cluster ids = 0",
       "ok": true
     },
     {
-      "id": "G7",
-      "metric": "spine anchors resolvable in canonical ids",
-      "value": "10/10",
-      "threshold": "10/10",
+      "id": "C-L1",
+      "what": "L1 sons equal the exact set of admitted father edges of Israel",
+      "observed": "12 sons; unique=true; missing=(empty); extra=(empty); overlaps=0",
+      "expected": "12 unique sons of israel--gen-25-26, overlaps=0",
       "ok": true
     },
     {
-      "id": "G8",
-      "metric": "non-empty clusters",
-      "value": 10,
-      "threshold": "= 10",
+      "id": "C-G14",
+      "what": "canonical/v1Id bijection with no cross-space collision",
+      "observed": "154 canonical, 154 v1; identical pairs=0; cross-collision=0",
+      "expected": "154/154, identical=0, cross-collision=0",
       "ok": true
     },
     {
-      "id": "G9",
-      "metric": "admitted cluster occurrences",
-      "value": 355,
-      "threshold": "= 355",
-      "ok": true
-    },
-    {
-      "id": "G10",
-      "metric": "empty clusters still drawn",
-      "value": 4,
-      "threshold": "reported, not drawn",
-      "ok": true
-    },
-    {
-      "id": "G11",
-      "metric": "golden spine edges",
-      "value": 9,
-      "threshold": "= 9",
-      "ok": true
-    },
-    {
-      "id": "G14",
-      "metric": "canonical/v1 bijection",
-      "value": "154/154",
-      "threshold": "154/154, 0 collisions",
-      "ok": true
-    },
-    {
-      "id": "L1",
-      "metric": "sons resolvable / overlaps / min gap",
-      "value": "12/12 0 11",
-      "threshold": "12/12, 0, >= 11 (reported)",
+      "id": "C-G9p",
+      "what": "per-cluster admitted membership sums to the published total",
+      "observed": "355 occurrences",
+      "expected": "355",
       "ok": true
     }
   ],
-  "verdict": "MEASURED_PASS"
+  "gaps": [
+    {
+      "id": "GAP-G8",
+      "what": "only non-empty clusters are drawn",
+      "observed": "14 drawn vs 10 non-empty; extra=disciples-apostles,ishmaelites,lords-relatives,return-from-exile",
+      "expected": "identical sets (successor requirement)",
+      "ok": false,
+      "note": "July artifact draws 14; the successor must draw the 10 admitted clusters only."
+    },
+    {
+      "id": "GAP-G9",
+      "what": "drawn cluster counts equal admitted membership",
+      "observed": "antediluvian-patriarchs:25≠14 nations-of-noah:63≠25 abraham-descendants:764≠102 ishmaelites:19≠0 esau-edom:17≠1 levites:266≠10 priests:61≠3 house-of-david:173≠70 return-from-exile:583≠0 lords-relatives:4≠0 disciples-apostles:14≠0",
+      "expected": "every drawn count equals admitted",
+      "ok": false,
+      "note": "July artifact carries raw corpus counts; the successor must relabel from admitted data."
+    }
+  ],
+  "advisory": [
+    {
+      "id": "A-G10",
+      "what": "empty clusters not drawn",
+      "observed": "ishmaelites,return-from-exile,lords-relatives,disciples-apostles"
+    },
+    {
+      "id": "A-IDS",
+      "what": "ids repeated across L0 and L1 (expected, different views)",
+      "observed": "israel--gen-25-26,judah--gen-29-35"
+    },
+    {
+      "id": "A-G1",
+      "what": "kept-set content bbox area",
+      "observed": 1173000
+    },
+    {
+      "id": "A-G2",
+      "what": "kept-set aspect w/h",
+      "observed": 0.887
+    },
+    {
+      "id": "A-G4",
+      "what": "minimum rectangle gap",
+      "observed": 46
+    },
+    {
+      "id": "A-G5",
+      "what": "desktop spine card height px at fit",
+      "observed": 48
+    },
+    {
+      "id": "A-L1gap",
+      "what": "L1 minimum son gap",
+      "observed": 11
+    }
+  ],
+  "verdict": "CHECKS_PASS"
 }

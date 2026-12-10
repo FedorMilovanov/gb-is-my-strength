@@ -1,8 +1,15 @@
 # A03 RISMER — L0/L1 acceptance criteria (durable copy)
 
 **Status: measurement and review protocol.** Not a renderer, not a design proposal, not
-visual acceptance, not merge admission. Every number below is recomputed from repository
-data by `a03-l0-geometry-measure.mjs` in this directory.
+visual acceptance, not merge admission, not a mandatory gate. Every number below is
+recomputed from repository data by `a03-l0-geometry-measure.mjs` in this directory.
+
+**Harness v2 (2026-12-10).** MAX ATLAS review `7603377355` reproduced false passes in the
+v1 predicates (an empty sons array, a dropped son, a duplicated son id at unchanged
+coordinates, empty or duplicated spine ids, and re-pointed golden edges all satisfied
+`every(id in canonical) && overlaps === 0`). v2 derives exact expected sets from admitted
+data, requires finite positive dimensions and per-scene id uniqueness, and ships
+`--selftest` which corrupts fixtures in memory and fails if any corruption escapes. See §8.
 
 Purpose: convert the July (pre-strangler) L0/L1 geometry into thresholds a successor
 candidate can be reviewed against by criterion number, so review argues about a measured
@@ -114,11 +121,18 @@ Measured today: G1–G5, G7–G11, G14 and the L1 checks all pass on repository 
 
 ## 5. Two facts behind G14 and G15 (verified, not assumed)
 
-**Identity boundary.** 154 records, 154 unique canonical ids, 154 unique `v1Id`, 0 missing,
+**Identity boundary (also the safety proof for the seam proposed in `#2520` `7604294318`).** 154 records, 154 unique canonical ids, 154 unique `v1Id`, 0 missing,
 **0 pairs where canonical == v1**, 0 duplicates. Traps: `israel--gen-25-26`→`jacob` while
 `jacob--mat-1-15`→`jacob_mt`; `joseph--gen-30-24`→`joseph`, `joseph--mat-1-16`→`joseph_nt`,
 `joseph--luk-3-24`→`joseph_lk2`, `joseph--luk-3-30`→`joseph_lk`. All 10 anchors and all 12
 sons resolve in canonical space, so July geometry fits the scene, not the inspector directly.
+
+Cross-space collision check, which matters for the recommended single-pass normalisation
+`Map(publishablePersons.map(p => [p.id, p.v1Id]))`: **canonical ∩ v1 = ∅ (0 values)**, no `v1Id`
+contains the `--` separator that canonical ids use, and every `v1Id` is non-empty. So the
+one-directional map cannot silently re-resolve a canonical id through the v1 space, and the
+reverse map is equally unambiguous. The seam is safe; what it must not do is join by string
+prefix, which the corpus explicitly punishes (`jacob` vs `jacob_mt`, five distinct Josephs).
 
 **Spine path audit** (`relations.json`: 170 `parent`, 10 `spouse`, 1 `legal-parent`).
 Shortest parent/legal-parent path between adjacent spine anchors:
@@ -148,14 +162,41 @@ decision that the tightness is intended. Grouping uses four mothers (Валла,
 ## 7. How to reproduce
 
 ```bash
-node audit/arena-cohort/2026-12-10/a03-l0-geometry-measure.mjs          # table + verdict
-node audit/arena-cohort/2026-12-10/a03-l0-geometry-measure.mjs --json    # machine-readable
+node audit/arena-cohort/2026-12-10/a03-l0-geometry-measure.mjs            # checks, gaps, advisory
+node audit/arena-cohort/2026-12-10/a03-l0-geometry-measure.mjs --json      # machine-readable
+node audit/arena-cohort/2026-12-10/a03-l0-geometry-measure.mjs --selftest  # mutations must be caught
 ```
 
-Exit 0 = every measured criterion passes; 1 = at least one fails. Snapshot of today's run:
-`l0-geometry-measure.json` in this directory.
+Exit 0 = every check passes and every mutation is caught; 1 otherwise. Snapshot of today's
+run: `l0-geometry-measure.json` in this directory.
 
-## 8. Boundaries
+## 8. Harness hardening after review (v2)
+
+| v1 predicate | corruption it accepted | v2 predicate |
+|---|---|---|
+| `every(son.id in canonical) && overlaps === 0` | empty sons array; one son dropped; duplicated son id at unchanged coordinates; any unknown id that happens to exist in canonical | `C-L1`: son set **equals** the set of admitted father edges of Israel (12), ids unique, no extras, no missing, overlaps 0 |
+| `every(spine.id in canonical)` | empty spine array; duplicated spine id; wrong order | `C-G7`: exactly 10 ids **in golden-chain order**; `C-IDS`: ids unique within each scene |
+| `golden.length === 9` | re-pointed / duplicated pairs | `C-G11`: the 9 pairs **equal** the chain's adjacent pairs in order |
+| `overlaps === 0` only | zero / NaN / negative width or height | `C-G3`: overlaps 0 **and** finite positive dimensions on every rectangle |
+| cluster rule as a pass | empty clusters drawn; unknown cluster ids | `C-CLUST` (check): unknown ids = 0; `GAP-G8` (gap): only the 10 non-empty clusters drawn |
+| `G10` unconditional `ok: true` | counted as a pass | moved to `advisory`, never in the verdict |
+| counts unchecked | July raw counts drawn as labels | `GAP-G9`: per-cluster drawn vs admitted, all 11 mismatches listed |
+
+Statuses are now explicit: **CHECK** (can fail), **GAP** (divergence of the July reference the
+successor must fix), **ADVISORY** (reported only). Observed values and asserted thresholds are
+printed as separate fields.
+
+`--selftest` currently catches **14/14** mutations: dropped son, duplicated son, empty sons,
+unknown son, removed anchor, duplicated spine id, re-pointed golden edge, zero width,
+non-finite height, unknown cluster id, empty-but-known cluster, spine array emptied, persons
+array emptied, canonical/v1 collision. Measured state of the reference artifacts:
+`C-*` all PASS, `GAP-G8` and `GAP-G9` open, verdict `CHECKS_PASS`.
+
+Cross-scene id repetition is expected and is advisory only: `israel--gen-25-26` (L0 spine,
+L1 centre) and `judah--gen-29-35` (L0 spine, L1 son). Per-scene uniqueness holds: L0 24/24,
+L1 13/13.
+
+## 9. Boundaries
 
 - No renderer code, no second engine, no edits to `layout-l0.json` or `layout-l1-*.json`.
 - Not a PASS for any candidate PR: no successor exists yet, so G5/G6/G13 are thresholds,

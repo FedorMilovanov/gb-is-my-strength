@@ -35,8 +35,8 @@ repository and GitHub in this session, not recalled.
 | `audit/arena-cohort/2026-12-05/fixtures/A03-route-kanon-39a65aec.json` (57.4 KB) | route canon fixture |
 | `audit/evidence/a03-geometry-2026-12-05/*.json` (20+ files) | machine-readable evidence: park runs, transaction/visibility verification, fleet scale |
 | `audit/arena-cohort/2026-12-10/A03-L0-ACCEPTANCE-CRITERIA.md` | criteria G1–G15, ladder structure, mobile arithmetic |
-| `audit/arena-cohort/2026-12-10/a03-l0-geometry-measure.mjs` | reproducible measurement, exit code = verdict |
-| `audit/arena-cohort/2026-12-10/l0-geometry-measure.json` | today's measured snapshot |
+| `audit/arena-cohort/2026-12-10/a03-l0-geometry-measure.mjs` | measurement v2: exact expected sets, explicit CHECK/GAP/ADVISORY, `--selftest` catches 14/14 mutations (exit code = verdict) |
+| `audit/arena-cohort/2026-12-10/l0-geometry-measure.json` | today's measured snapshot: `CHECKS_PASS`, gaps GAP-G8/GAP-G9 open |
 
 ## D. Undelivered local material
 
@@ -53,7 +53,7 @@ findings are recorded in `#2520`.
 ## E. What is implemented, what is only research, what is obsolete
 
 - **Implemented in product:** nothing by me — my authoring is audit and measurement; the patches are proposals for the product executor.
-- **Research only:** criteria G1–G15, the ladder/off-grid finding, the identity bijection audit, the spine path audit, the live browser baseline.
+- **Research only:** criteria G1–G15 (harness v2 after MAX ATLAS review `7603377355`), the ladder/off-grid finding, the identity bijection audit, the spine path audit, the live browser baseline.
 - **Obsolete:** the earlier assumption that a single fit-to-bbox view could serve mobile (disproved by arithmetic, 56×21 px cards); the July raw cluster counts (764/266/583) as labels — they exceed admitted membership by 3–7×; the idea that empty clusters can stay visible as decoration.
 
 ## F. Self-assessment (0–10, with evidence)
