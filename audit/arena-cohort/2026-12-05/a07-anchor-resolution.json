@@ -1,0 +1,22 @@
+{
+  "generatedFrom": "data/scripture-search-index.json",
+  "counts": {
+    "anchoredOccurrences": 1930,
+    "distinctRouteAnchorPairs": 622,
+    "resolvedInOwnerFile": 621,
+    "resolvedOutsideOwner": 1,
+    "unresolved": 0
+  },
+  "outsideOwner": [
+    {
+      "url": "/karty/",
+      "anchor": "mapsTitle",
+      "owners": [
+        "karty/avraam/route.json"
+      ],
+      "foundIn": "src/components/karty/KartyHeroSection.astro"
+    }
+  ],
+  "unresolved": [],
+  "verdict": "anchors-resolve"
+}
