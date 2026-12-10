@@ -9,8 +9,9 @@
   const LIMIT_QUOTES = 200;
   const LIMIT_NOTES = 500;
   const BATCH_SIZE = 30;
-  const bookSvg = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="4.5" height="15" rx="1"/><rect x="8" y="3" width="4.5" height="16" rx="1"/><path d="m14 5 4-1 4 14-4 1zM3 22h19M4.5 8H6m3.5-1H11"/></svg>';
-  const penSvg = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m4 20 4-1 11-11a2 2 0 0 0-3-3L5 16l-1 4Z"/><path d="m14 7 3 3"/></svg>';
+  const iconSvg = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">';
+  const bookSvg = iconSvg + '<rect x="3" y="4" width="4.5" height="15" rx="1"/><rect x="8" y="3" width="4.5" height="16" rx="1"/><path d="m14 5 4-1 4 14-4 1zM3 22h19M4.5 8H6m3.5-1H11"/></svg>';
+  const penSvg = iconSvg + '<path d="m4 20 4-1 11-11a2 2 0 0 0-3-3L5 16l-1 4Z"/><path d="m14 7 3 3"/></svg>';
   function normalizeText(value) { return String(value == null ? '' : value).replace(/\s+/g, ' ').trim(); }
   let rangeRuntime, rangeLoad, GBReaderAnchors;
   // Lazy range owner, synchronous once loaded.

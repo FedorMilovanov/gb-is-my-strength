@@ -21,7 +21,7 @@ export const ASSET_VERSIONS = {
   'js/enhancements.js': 'f11e93b2',
   'js/floating-cluster-controller.js': '1e474a3d',
   'js/glossary.js': '96636792',
-  'js/highlights.js': 'f969d65f',
+  'js/highlights.js': 'ef77836a',
   'js/nagornaya-bar-extras.js': '0d09c638',
   'js/nagornaya-mobile-toc.js': 'b4714592',
   'js/reader-library-dock.js': '215fecef',
