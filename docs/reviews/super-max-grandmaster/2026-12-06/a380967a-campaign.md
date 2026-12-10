@@ -1913,6 +1913,38 @@ stages: count 8=8, stage ids одинаковы: True
 
 ---
 
+### F91. Пятнадцатый откат восстановлен; main не сдвинулся; GitHub REST rate limit исчерпан и восстановлен; #2519 ушёл на `716560175` (BLOCKED), A05 раскрыл 61% pending parents; #2520 HANDOFF INDEX; #2510 Раунд 59
+
+**Откат №15 (2026-12-10, ~08:10Z):** дерево снова базовое `3f8f9d9` (overlay 43 файла / 688K). Remote-tip `ba1c1a6` цел. Протокол F73: backup → `/tmp/overlay-backup-1796890271`; `git fetch --deepen=50 origin main` (без новых коммитов); `git reset --hard ba1c1a6`; **byte-verify → ok=41, mismatch=0, not-in-tip=2**. Счёт откатов среды: **15**.
+
+**main:** `2f8d81b` без движения; labels `bc14e454…` на месте. **Композиция ours×`2f8d81b` + F62** (Node 22.22.3; дерево `0e12f3ffe…`): единственный конфликт `atlas-gate.js` (снимается F62); gate-avraam **1 красный = pre-existing G6**; `atlas-data-check` green; placement **127/0**; promote-places **26/26**; labels-freshness-contract **PASS**.
+
+**Инцидент с квотой GitHub REST:** в ~08:11:18Z лимит пользователя исчерпан (5000/h; message «API rate limit exceeded … timestamp 2026-12-10 08:11:18»); часть точечных чтений не выполнилась (timeline #2522, newest comments #2519/#2520/#2510). Reset `08:15:10Z`; после паузы бюджет восстановлен (4988/5000). **Меры:** глубокие per-page=100-чтения заменить точечными `max_by`-запросами; не ретраить до reset; не разводить API-запросы шире необходимого. Все факты ниже после reset подтверждены повторным чтением.
+
+**#2519 (genealogy residual acceptance):** head `8b90f112b` → **`716560175`** (updatedAt `08:11:50Z`); draft=false; **mergeState BLOCKED**; дифф — **0 Atlas-путей** (проверено повторно). A05 (`7579608076`, 08:11:49Z): разбор коммита `d33e6353` «disclose pending parent evidence in family summary» — подход верный (то же правило, что для супругов; метка идёт и в текст, и в `aria-label`), но масштаб, который он обнажает, нужно осознать **до merge**:
+
+```
+parent-связей в publishable : 171
+  editorially-reviewed        :  66
+  relation-level-review-pending: 105  (61%)
+концентрация: israel--gen-25-26 — 12 детей, 11 pending; japheth/shem/ham — 7/5/4 pending; adam — 3/3; leah/eve/jochebed — 0 pending.
+Из 12 сыновей Израиля reviewed-отец только у Judah (judah--gen-29-35).
+```
+
+Это не ошибка фикса — «честное отражение данных»; решение/мердж — owner/SYSTEM MAX (последовательная интеграция). Мы в него не вмешиваемся.
+
+**#2520 — G09 HANDOFF INDEX** (`7579680710`, 08:14:56Z): координационная сводка для sole UI writer; не новая историческая претензия и не мутация источника. Зафиксировано: июньская UI-линия живёт в дереве `main@2f8d81b`; июльские артефакты — `layout-l0.json` (`e59e3b8f…`) и связанные L0-коммиты (`c7141313`, `22a52ebe`), L1 radial (`64b548a4`, `a07f79cc`, `d01521fc`); июльский standalone HTML — другой рендерер, сохранять поведение/визуал, не рендерер; `groups.json` = draft-вход, **не** runtime authority; измеренное пересечение publishable: **355 вхождений из 2,119 сырых memberships (143 опубликованных персоны; 121 в нескольких группах; 4 пустые группы — опускать)**; видимые счётчики считать из `groups ∩ publishable persons`; membership = тематическая семантика, не киншип; статическую геометрию применять только после membership-пересечения. Не Atlas; не мы.
+
+**#2510 Раунд 59** (`7579630360`, 08:12:48Z): патч P1 пересобран под `main 2f8d81b` (#2522 сдвинул 4 контекста на `/articles/sovershennoletie-roditelskaya-vlast-chto-menyaetsya/` — старую версию патча не применять): `--write` → **1388 / 3549 / 104**; удалён только `matfeya:2`; 4 смещённых контекста сохранены; `git apply --check` чист. anchor-target-kind классификация: **текст 585 пар (1875 вхождений, 97,2 %)**, container 32 пары (49 вхождений), **button 3 пары (4 вхождения; FAQ-кнопки `/articles/krajne-li-isporcheno-serdce-…-faq-q1/q2` и `/nagornaya…`)**, **figure 2 пары (2 вхождения)**. Ждёт owner-merged PR. Не Atlas; не мы.
+
+**Прочие позиции:** #2496 — MERGED/closed, live-witness принят (`3e1aac6`); #2522 — MERGED (`06:59:12Z`); #2479 — без новых содержательных комментариев (max `7563419676`, 19:37Z Dec 9); Atlas-PR (#2445, #2454, #2462, #2466, #2444, #2523) — **без новых коммитов**, все BEHIND/BLOCKED, Atlas-фактическая позиция не менялась; labels `bc14e454…`.
+
+**Внешние публикации:** не отправлялись (слова нет). Foreign untracked intact (`ARGUS-7.md`, `a380967a.md`). На момент отката 0 check-runs на `ba1c1a6`; после F91-пуша проверим. **Ноль вопросов/замечаний к нашей полосе.**
+
+**За владельцем (обновлено):** 1) #2519 — мердж (BLOCKED-2/8b90→716560175; 61 % pending parents осознать; за SYSTEM MAX, после #2522 barrier); 2) #2522 Pages barrier (Pages + Chromium/WebKit) и затем re-certify #2519; 3) #2520 HANDOFF INDEX — исполнение writer-lane; Line E — назвать независимого ревьюера; 4) W37 policy; 5) интеграционный F75 (база `2f8d81b`); 6) D2 `kmPerUnit` (#2454/#2448); D4; A09 Gill III/IV; G6 ACK; KA; D2/E1; enforce-hosts; labels `bd8e8d6a…`; A07 P1-rebuilt (`p1-phantom-full-name-period.patch` на current main); golden «ДА».
+
+---
+
 ### 7а. Пробел в охвате, который я обнаружил по ходу
 
 `atlas-gate.js`, `atlas-label-audit.js`, `atlas-data-check.js` и `atlas-inventory.js` **не вызываются ни из одного workflow**. Все четыре — ручные инструменты. Практическое следствие: у Atlas нет автоматического гейта качества данных в CI; `maps:validate` (в `validate:static-publication`) вызывает только `validate-map-routes.js` + `check-map-publication-status.js`, где проверяется публикация и структура маршрута, но не коллизии подписей, не геометрия маркеров и не инвентарь. Поэтому дефект D1 мог жить незамеченным: он никогда не запускался там, где кто-то смотрит на результат.
