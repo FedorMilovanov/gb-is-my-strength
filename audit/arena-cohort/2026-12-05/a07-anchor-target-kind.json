@@ -1,0 +1,475 @@
+{
+  "generatedFrom": "data/scripture-search-index.json",
+  "distinctPairs": 622,
+  "anchoredOccurrences": 1930,
+  "byKind": {
+    "text": {
+      "pairs": 585,
+      "occurrences": 1875
+    },
+    "container": {
+      "pairs": 32,
+      "occurrences": 49
+    },
+    "figure": {
+      "pairs": 2,
+      "occurrences": 2
+    },
+    "control": {
+      "pairs": 3,
+      "occurrences": 4
+    }
+  },
+  "figureAnchors": [
+    {
+      "url": "/articles/kak-hranit-serdce/",
+      "anchor": "gbs2Hero",
+      "occurrences": 1,
+      "references": [
+        "pritchi:4:23"
+      ],
+      "tag": "figure",
+      "kind": "figure",
+      "foundIn": "src/components/article-pilots/kak-hranit/KakHranitBody.astro"
+    },
+    {
+      "url": "/articles/rimlyanam-7-veruyushchiy-ili-neveruyushchiy/",
+      "anchor": "gbs2Hero",
+      "occurrences": 1,
+      "references": [
+        "rimlyanam:7"
+      ],
+      "tag": "figure",
+      "kind": "figure",
+      "foundIn": "src/components/article-pilots/rimlyanam7/Rimlyanam7Body.astro"
+    }
+  ],
+  "nonTextAnchors": [
+    {
+      "url": "/articles/lot-i-sodom/",
+      "anchor": "lot-journey-caption",
+      "occurrences": 1,
+      "references": [
+        "bytie:11–19"
+      ],
+      "tag": "figcaption",
+      "kind": "container",
+      "foundIn": "src/components/article-pilots/lot/LotJourneyDiagram.astro"
+    },
+    {
+      "url": "/articles/lot-i-sodom/",
+      "anchor": "lot-family-caption",
+      "occurrences": 1,
+      "references": [
+        "bytie:19"
+      ],
+      "tag": "figcaption",
+      "kind": "container",
+      "foundIn": "src/components/article-pilots/lot/LotFamilyDiagram.astro"
+    },
+    {
+      "url": "/articles/podrostok-za-kadrom-roditelyam-posle-razoblacheniya/",
+      "anchor": "do-krizisa",
+      "occurrences": 2,
+      "references": [
+        "vtorozakonie:6:4–9",
+        "pritchi:22:6"
+      ],
+      "tag": "span",
+      "kind": "container",
+      "foundIn": "src/content/articles/podrostok-za-kadrom-roditelyam-posle-razoblacheniya.mdx"
+    },
+    {
+      "url": "/articles/kak-hranit-serdce/",
+      "anchor": "gbs2Hero",
+      "occurrences": 1,
+      "references": [
+        "pritchi:4:23"
+      ],
+      "tag": "figure",
+      "kind": "figure",
+      "foundIn": "src/components/article-pilots/kak-hranit/KakHranitBody.astro"
+    },
+    {
+      "url": "/articles/krajne-li-isporcheno-serdce/",
+      "anchor": "articles-krajne-li-isporcheno-serdce-faq-a2",
+      "occurrences": 1,
+      "references": [
+        "ieremiya:17:5–10"
+      ],
+      "tag": "div",
+      "kind": "container",
+      "foundIn": "src/components/article-pilots/krajne/KrajneBody.astro"
+    },
+    {
+      "url": "/articles/krajne-li-isporcheno-serdce/",
+      "anchor": "articles-krajne-li-isporcheno-serdce-faq-a1",
+      "occurrences": 2,
+      "references": [
+        "ieremiya:17:9",
+        "iizikil:36:26"
+      ],
+      "tag": "div",
+      "kind": "container",
+      "foundIn": "src/components/article-pilots/krajne/KrajneBody.astro"
+    },
+    {
+      "url": "/articles/krajne-li-isporcheno-serdce/",
+      "anchor": "articles-krajne-li-isporcheno-serdce-faq-q1",
+      "occurrences": 1,
+      "references": [
+        "ieremiya:17:9"
+      ],
+      "tag": "button",
+      "kind": "control",
+      "foundIn": "src/components/article-pilots/krajne/KrajneBody.astro"
+    },
+    {
+      "url": "/articles/krajne-li-isporcheno-serdce/",
+      "anchor": "articles-krajne-li-isporcheno-serdce-faq-q2",
+      "occurrences": 1,
+      "references": [
+        "ieremiya:17:9"
+      ],
+      "tag": "button",
+      "kind": "control",
+      "foundIn": "src/components/article-pilots/krajne/KrajneBody.astro"
+    },
+    {
+      "url": "/articles/podrostok-za-kadrom-roditelyam-posle-razoblacheniya/",
+      "anchor": "ispravit-vred",
+      "occurrences": 3,
+      "references": [
+        "matfeya:3:8",
+        "luki:19:1–10",
+        "deyaniya:26:20"
+      ],
+      "tag": "span",
+      "kind": "container",
+      "foundIn": "src/content/articles/podrostok-za-kadrom-roditelyam-posle-razoblacheniya.mdx"
+    },
+    {
+      "url": "/nagornaya/",
+      "anchor": "nagFontInc",
+      "occurrences": 2,
+      "references": [
+        "matfeya:5–7",
+        "luki:6:17–49"
+      ],
+      "tag": "button",
+      "kind": "control",
+      "foundIn": "src/components/nagornaya/index/NagornayaIndexPageChrome.astro"
+    },
+    {
+      "url": "/nagornaya/seriya/",
+      "anchor": "aboutSeriesProseLabel",
+      "occurrences": 2,
+      "references": [
+        "matfeya:5–7",
+        "luki:6:17–49"
+      ],
+      "tag": "p",
+      "kind": "container",
+      "foundIn": "src/components/nagornaya/seriya/NagornayaSeriyaBody.astro"
+    },
+    {
+      "url": "/articles/hermenevticheskaya-otsenka-hristotsentrichnoy-germenevtiki/",
+      "anchor": "articles-hermenevticheskaya-otsenka-hristotsentrichnoy-germenevtiki-faq-a2",
+      "occurrences": 1,
+      "references": [
+        "matfeya:5:17"
+      ],
+      "tag": "div",
+      "kind": "container",
+      "foundIn": "src/components/article-pilots/hermenevtika/HermenevtikaBody.astro"
+    },
+    {
+      "url": "/articles/podrostok-za-kadrom-roditelyam-posle-razoblacheniya/",
+      "anchor": "ne-tolko-ubrat",
+      "occurrences": 4,
+      "references": [
+        "matfeya:5:27–30",
+        "rimlyanam:13:14",
+        "1korinfyanam:6:18",
+        "2timofeyu:2:22"
+      ],
+      "tag": "span",
+      "kind": "container",
+      "foundIn": "src/content/articles/podrostok-za-kadrom-roditelyam-posle-razoblacheniya.mdx"
+    },
+    {
+      "url": "/articles/20-antisovetov-pastoru/",
+      "anchor": "articles-20-antisovetov-pastoru-faq-a4",
+      "occurrences": 2,
+      "references": [
+        "matfeya:7:1",
+        "matfeya:18"
+      ],
+      "tag": "div",
+      "kind": "container",
+      "foundIn": "src/components/article-pilots/antisovetov/AntisovetovBody.astro"
+    },
+    {
+      "url": "/articles/20-antisovetov-pastoru/",
+      "anchor": "articles-20-antisovetov-pastoru-faq-a5",
+      "occurrences": 1,
+      "references": [
+        "matfeya:7:16"
+      ],
+      "tag": "div",
+      "kind": "container",
+      "foundIn": "src/components/article-pilots/antisovetov/AntisovetovBody.astro"
+    },
+    {
+      "url": "/articles/20-antisovetov-pastoru/",
+      "anchor": "articles-20-antisovetov-pastoru-faq-a6",
+      "occurrences": 2,
+      "references": [
+        "matfeya:18:15",
+        "galatam:2:11–14"
+      ],
+      "tag": "div",
+      "kind": "container",
+      "foundIn": "src/components/article-pilots/antisovetov/AntisovetovBody.astro"
+    },
+    {
+      "url": "/articles/20-antisovetov-pastoru/",
+      "anchor": "articles-20-antisovetov-pastoru-faq-a1",
+      "occurrences": 4,
+      "references": [
+        "matfeya:20:25–28",
+        "deyaniya:20:28",
+        "titu:1:9",
+        "evreyam:13:17"
+      ],
+      "tag": "div",
+      "kind": "container",
+      "foundIn": "src/components/article-pilots/antisovetov/AntisovetovBody.astro"
+    },
+    {
+      "url": "/articles/kod-da-vinchi/",
+      "anchor": "articles-kod-da-vinchi-faq-a3",
+      "occurrences": 2,
+      "references": [
+        "luki:1:1–4",
+        "2petra:3:15–16"
+      ],
+      "tag": "div",
+      "kind": "container",
+      "foundIn": "src/components/article-pilots/kod-da-vinchi/KodDaVinchiSectionFaq.astro"
+    },
+    {
+      "url": "/articles/kod-da-vinchi/",
+      "anchor": "articles-kod-da-vinchi-faq-a5",
+      "occurrences": 1,
+      "references": [
+        "luki:1:1–4"
+      ],
+      "tag": "div",
+      "kind": "container",
+      "foundIn": "src/components/article-pilots/kod-da-vinchi/KodDaVinchiSectionFaq.astro"
+    },
+    {
+      "url": "/articles/kod-da-vinchi/",
+      "anchor": "articles-kod-da-vinchi-faq-a7",
+      "occurrences": 1,
+      "references": [
+        "luki:1:1–4"
+      ],
+      "tag": "div",
+      "kind": "container",
+      "foundIn": "src/components/article-pilots/kod-da-vinchi/KodDaVinchiSectionFaq.astro"
+    },
+    {
+      "url": "/articles/kod-da-vinchi/",
+      "anchor": "timelineAnim",
+      "occurrences": 1,
+      "references": [
+        "luki:7"
+      ],
+      "tag": "ul",
+      "kind": "container",
+      "foundIn": "src/components/article-pilots/kod-da-vinchi/KodDaVinchiSectionDates.astro"
+    },
+    {
+      "url": "/articles/podrostok-za-kadrom-roditelyam-posle-razoblacheniya/",
+      "anchor": "peresmatrivat-prichinu",
+      "occurrences": 2,
+      "references": [
+        "luki:16:10–12",
+        "efesyanam:4:20–25"
+      ],
+      "tag": "span",
+      "kind": "container",
+      "foundIn": "src/content/articles/podrostok-za-kadrom-roditelyam-posle-razoblacheniya.mdx"
+    },
+    {
+      "url": "/articles/kod-da-vinchi/",
+      "anchor": "articles-kod-da-vinchi-faq-a8",
+      "occurrences": 1,
+      "references": [
+        "luki:22:14–20"
+      ],
+      "tag": "div",
+      "kind": "container",
+      "foundIn": "src/components/article-pilots/kod-da-vinchi/KodDaVinchiSectionFaq.astro"
+    },
+    {
+      "url": "/articles/hermenevticheskaya-otsenka-hristotsentrichnoy-germenevtiki/",
+      "anchor": "articles-hermenevticheskaya-otsenka-hristotsentrichnoy-germenevtiki-faq-a1",
+      "occurrences": 1,
+      "references": [
+        "luki:24:27"
+      ],
+      "tag": "div",
+      "kind": "container",
+      "foundIn": "src/components/article-pilots/hermenevtika/HermenevtikaBody.astro"
+    },
+    {
+      "url": "/articles/kod-da-vinchi/",
+      "anchor": "articles-kod-da-vinchi-faq-a2",
+      "occurrences": 1,
+      "references": [
+        "ioanna:20:11–18"
+      ],
+      "tag": "div",
+      "kind": "container",
+      "foundIn": "src/components/article-pilots/kod-da-vinchi/KodDaVinchiSectionFaq.astro"
+    },
+    {
+      "url": "/articles/kod-da-vinchi/",
+      "anchor": "articles-kod-da-vinchi-faq-a1",
+      "occurrences": 1,
+      "references": [
+        "ioanna:20:17–18"
+      ],
+      "tag": "div",
+      "kind": "container",
+      "foundIn": "src/components/article-pilots/kod-da-vinchi/KodDaVinchiSectionFaq.astro"
+    },
+    {
+      "url": "/articles/dzhon-gill-chast-3-nasledie/",
+      "anchor": "sec-church-gov-polity",
+      "occurrences": 3,
+      "references": [
+        "deyaniya:9:26–27",
+        "1korinfyanam:5",
+        "2korinfyanam:2:6"
+      ],
+      "tag": "p",
+      "kind": "container",
+      "foundIn": "src/components/article-pilots/gill-part3/GillPart3ArticleBody.astro"
+    },
+    {
+      "url": "/articles/20-antisovetov-pastoru/",
+      "anchor": "articles-20-antisovetov-pastoru-faq-a3",
+      "occurrences": 1,
+      "references": [
+        "deyaniya:17:11"
+      ],
+      "tag": "div",
+      "kind": "container",
+      "foundIn": "src/components/article-pilots/antisovetov/AntisovetovBody.astro"
+    },
+    {
+      "url": "/articles/kod-da-vinchi/",
+      "anchor": "articles-kod-da-vinchi-faq-a6",
+      "occurrences": 1,
+      "references": [
+        "deyaniya:26:26"
+      ],
+      "tag": "div",
+      "kind": "container",
+      "foundIn": "src/components/article-pilots/kod-da-vinchi/KodDaVinchiSectionFaq.astro"
+    },
+    {
+      "url": "/articles/podrostok-za-kadrom-roditelyam-posle-razoblacheniya/",
+      "anchor": "ne-pokupat-prinyatie",
+      "occurrences": 1,
+      "references": [
+        "rimlyanam:3:21–26"
+      ],
+      "tag": "span",
+      "kind": "container",
+      "foundIn": "src/content/articles/podrostok-za-kadrom-roditelyam-posle-razoblacheniya.mdx"
+    },
+    {
+      "url": "/articles/rimlyanam-7-veruyushchiy-ili-neveruyushchiy/",
+      "anchor": "gbs2Hero",
+      "occurrences": 1,
+      "references": [
+        "rimlyanam:7"
+      ],
+      "tag": "figure",
+      "kind": "figure",
+      "foundIn": "src/components/article-pilots/rimlyanam7/Rimlyanam7Body.astro"
+    },
+    {
+      "url": "/articles/krajne-li-isporcheno-serdce/",
+      "anchor": "articles-krajne-li-isporcheno-serdce-faq-a3",
+      "occurrences": 1,
+      "references": [
+        "1korinfyanam:4:4"
+      ],
+      "tag": "div",
+      "kind": "container",
+      "foundIn": "src/components/article-pilots/krajne/KrajneBody.astro"
+    },
+    {
+      "url": "/articles/kod-da-vinchi/",
+      "anchor": "articles-kod-da-vinchi-faq-a4",
+      "occurrences": 1,
+      "references": [
+        "1korinfyanam:15:3–8"
+      ],
+      "tag": "div",
+      "kind": "container",
+      "foundIn": "src/components/article-pilots/kod-da-vinchi/KodDaVinchiSectionFaq.astro"
+    },
+    {
+      "url": "/articles/20-antisovetov-pastoru/",
+      "anchor": "articles-20-antisovetov-pastoru-faq-a2",
+      "occurrences": 1,
+      "references": [
+        "galatam:6:1"
+      ],
+      "tag": "div",
+      "kind": "container",
+      "foundIn": "src/components/article-pilots/antisovetov/AntisovetovBody.astro"
+    },
+    {
+      "url": "/articles/podrostok-za-kadrom-roditelyam-posle-razoblacheniya/",
+      "anchor": "net-moralnoy-komnaty-ozhidaniya",
+      "occurrences": 1,
+      "references": [
+        "efesyanam:6:1–4"
+      ],
+      "tag": "span",
+      "kind": "container",
+      "foundIn": "src/content/articles/podrostok-za-kadrom-roditelyam-posle-razoblacheniya.mdx"
+    },
+    {
+      "url": "/journal/dossiers/g3/history/",
+      "anchor": "g3-year-2019",
+      "occurrences": 1,
+      "references": [
+        "filippiytsam:2:17–18"
+      ],
+      "tag": "li",
+      "kind": "container",
+      "foundIn": "src/components/journal/G3HistoryFeature.astro"
+    },
+    {
+      "url": "/articles/hermenevticheskaya-otsenka-hristotsentrichnoy-germenevtiki/",
+      "anchor": "articles-hermenevticheskaya-otsenka-hristotsentrichnoy-germenevtiki-faq-a3",
+      "occurrences": 1,
+      "references": [
+        "2timofeyu:2:15"
+      ],
+      "tag": "div",
+      "kind": "container",
+      "foundIn": "src/components/article-pilots/hermenevtika/HermenevtikaBody.astro"
+    }
+  ],
+  "verdict": "figure-anchors-present"
+}
