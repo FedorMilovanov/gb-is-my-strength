@@ -38,6 +38,7 @@ jobs:
         run: npm run strangler:build:production-like
       - name: Screenshot and interact with exact W57 pilot
         env:
+          GB_READER_W57_VISUAL_OUT: reports/reader-w57-visual-qa
           GITHUB_SHA: ${{ github.event.pull_request.head.sha || github.sha }}
         run: node scripts/reader-w57-browser-visual-qa.mjs
       - name: Upload screenshots and browser results
@@ -45,6 +46,6 @@ jobs:
         uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a # v7.0.1
         with:
           name: reader-w57-browser-visual-${{ github.run_id }}
-          path: reports/reader-w57-visual/
-          if-no-files-found: warn
+          path: reports/reader-w57-visual-qa/
+          if-no-files-found: error
           retention-days: 14
