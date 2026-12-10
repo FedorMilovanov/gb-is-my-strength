@@ -1,0 +1,13 @@
+diff --git a/scripts/build-scripture-occurrence-index.mjs b/scripts/build-scripture-occurrence-index.mjs
+index 0435c92..23b3167 100644
+--- a/scripts/build-scripture-occurrence-index.mjs
++++ b/scripts/build-scripture-occurrence-index.mjs
+@@ -104,7 +104,7 @@ function aliasPattern(alias) {
+     else if (/[‐‑‒–—−-]/u.test(char)) output += '[‐‑‒–—−-]';
+     else output += char.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+   }
+-  return output + '\\.?';
++  return output + (String(alias || '').trim().endsWith('.') ? '\\.' : '');
+ }
+ 
+ function createReferenceRegex(registry) {
