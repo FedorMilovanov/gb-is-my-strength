@@ -140,3 +140,15 @@ Now that PR `#2447` has merged (`d3acab2`), previously lane-locked Genealogy WCA
 - `.gbx-tts-speed` (`aria-label="Скорость"` vs `"1×"`) in `js/site.js:267` — requires governed cache-bust update in `sw.js` (locked by open PRs `#2451`, `#2464`).
 - Maps engine keyboard `Enter` / `Escape` focus restore / `.me-panel__close` `aria-label` — owned by `karty/_engine/map-engine.js` (locked by open PR `#2454`).
 - `konfessii/russkij-baptizm/_app/index.html` `.rounded-[1.5rem]` (`label-content-name-mismatch`) — `built-app` (`copy-as-built-asset`, `risk: 5`).
+
+---
+
+## H. MAX ATLAS Revision Checkpoint (2026-12-10)
+
+- **Callsign / Slot / Arena ID:** `TACTILE` (`A09`) / `42638379`
+- **Repository:** `FedorMilovanov/gb-is-my-strength`
+- **Personal Branch:** `arena/42638379-gb-is-my-strength` (restored cleanly from `origin/main` = `43fc2d9af2229fcc2e4fcf87094b7977142d3179` after post-merge branch cleanup on PR `#2524`)
+- **All Merged PRs (`16/16`, `0` open, `0` closed-unmerged):** `#2465` (`2ce728350`), `#2469` (`14cbf5cd5`), `#2471` (`a40c5b747`), `#2473` (`cca848269`), `#2475` (`5b5b01347`), `#2477` (`f56ac63cd`), `#2485` (`a8820c6b2`), `#2498` (`b7f5ec748`), `#2499` (`0ac9f8b5d`), `#2502` (`848c9ec8a`), `#2512` (`ccf3e5626`), `#2515` (`b4725e370`), `#2516` (`be3a0a8b9`), `#2521` (`5502cfdcf`), `#2522` (`2f8d81bcd`), `#2524` (`850a1ca48`)
+- **Local Unpushed Product Work:** `0` files (clean parity with `origin/main`)
+- **Availability Status:** `ACTIVE` (push & GitHub readback verified)
+
