@@ -12,7 +12,7 @@ import {chromium,webkit} from 'playwright';
 
 const ROOT=resolve(dirname(fileURLToPath(import.meta.url)),'..');
 const require=createRequire(import.meta.url);
-const OUT=resolve(ROOT,'reports/reader-w57-visual');
+const OUT=resolve(ROOT,process.env.GB_READER_W57_VISUAL_OUT||'reports/reader-w57-visual-qa');
 const BASE='http://127.0.0.1:19061';
 const TESTED_SHA=execFileSync('git',['rev-parse','HEAD'],{cwd:ROOT,encoding:'utf8'}).trim();
 const REPORT={sha:TESTED_SHA,environmentSha:process.env.GITHUB_SHA||null,scenes:[],findings:[],failures:[]};
@@ -319,7 +319,8 @@ async function selectText(page){
  });
 }
 try{
- server=spawn('python3',['-u','research/reader-w57-pilot/preview.py'],{
+ const python = process.env.GB_READER_PYTHON || (process.platform === 'win32' ? 'python' : 'python3');
+ server=spawn(python,['-u','research/reader-w57-pilot/preview.py'],{
   cwd:ROOT,env:{...process.env,READER_W57_PORT:'19061',READER_W57_DIST:resolve(ROOT,'dist')},
   stdio:['ignore','pipe','pipe']});
  server.stderr.on('data',x=>console.error('PY_W57 '+String(x).slice(0,500)));
@@ -575,35 +576,51 @@ try{
   await d.page.locator('#npW57NoteEditor').waitFor({state:'hidden'});
   const prev=await d.page.evaluate(()=>JSON.parse(localStorage.getItem('gb-reader-notes-v1')||'[]'));
   assert.equal(prev.length,1);
-  await d.page.locator('#npW57NotesList li[data-id] [data-action="edit"]').first().click();
+  // The fragment list is read-only apart from navigation and deletion.
+  // Edit through the real selection toolbar; the shared Product note stays intact.
+  const selectSaved=async()=>{
+   await d.page.evaluate(async()=>{
+    await GBHighlights.ensureRanges();
+    const q=JSON.parse(localStorage.getItem('gb-highlights-v1'))[0];
+    const r=GBReaderAnchors.resolve(GBReaderContract.articleRoot(document),q.annotation.anchor);
+    if(!r)throw Error('Saved anchor unresolved');
+    r.startContainer.parentElement.scrollIntoView({block:'center',behavior:'instant'});
+   });
+   await d.page.waitForTimeout(300);
+   await d.page.evaluate(()=>{
+    const q=JSON.parse(localStorage.getItem('gb-highlights-v1'))[0];
+    const r=GBReaderAnchors.resolve(GBReaderContract.articleRoot(document),q.annotation.anchor);
+    const selection=getSelection();selection.removeAllRanges();selection.addRange(r);
+    document.dispatchEvent(new Event('selectionchange'));
+   });
+   await d.page.locator('#npW57SelectionToolbar').waitFor({state:'visible'});
+  };
+  await selectSaved();
+  await d.page.locator('#npW57SelectionToolbar [data-w57-action="note"]').click();
+  assert.equal(await d.page.locator('#npW57NoteText').inputValue(),prev[0].text);
   await d.page.locator('#npW57NoteText').fill('Исправленная заметка W57');
   await d.page.locator('#npW57SaveNote').click();
   await waitW57Store(d.page,'gb-reader-notes-v1',{count:1,text:'Исправленная заметка W57'});
   await d.page.locator('#npW57NoteEditor').waitFor({state:'hidden'});
-  await d.page.waitForFunction(()=>document.querySelector('#npW57NotesList li[data-id] .np-w57-note-preview-text')?.textContent==='Исправленная заметка W57',null,{timeout:8000});
   const next=await d.page.evaluate(()=>JSON.parse(localStorage.getItem('gb-reader-notes-v1')||'[]'));
-  assert.equal(next.length,1);assert.equal(next[0].id,prev[0].id);assert.equal(next[0].text,'Исправленная заметка W57');
+  assert.equal(next.length,1);assert.equal(next[0].id,prev[0].id);
   d.item.note={count:next.length,idPreserved:true};
-  const notePreview=d.page.locator('#npW57NotesList li[data-id] .np-w57-note-preview-text').first();
-  assert.equal(await notePreview.textContent(),'Исправленная заметка W57',
-   'edited linked note must be visibly rendered in the panel');
-  assert.equal(await d.page.locator('#npW57NotesList li[data-id] [data-action="edit"]').first().textContent(),
-   'Изменить заметку','edit action must be self-explanatory');
+  const card=d.page.locator('#npW57NotesList li[data-id]').first();
+  assert.deepEqual(await card.locator('[data-action]').evaluateAll(nodes=>nodes.map(n=>n.dataset.action).sort()),['delete','goto']);
+  assert.equal(await card.locator('.np-w57-note-preview-text').count(),0);
   await snap(d.page,'desktop-saved-note');
-  await d.page.locator('#npW57NotesList li[data-id] [data-action="recolor"]').first().click();
-  await d.page.keyboard.press('Escape');
-  const cancelledColor=await d.page.evaluate(()=>
-   JSON.parse(localStorage.getItem('gb-highlights-v1')||'[]').find(x=>x.annotation?.version===1)?.annotation?.color);
-  assert.equal(cancelledColor,'sage','Escape must not mutate the highlight color');
-  await d.page.locator('#npW57NotesList li[data-id] [data-action="recolor"]').first().click();
+  // Choosing a palette color alone must not rewrite any saved fragment.
+  const before=await d.page.evaluate(()=>localStorage.getItem('gb-highlights-v1'));
   await d.page.locator('#npW57Palette [data-color="lime"]').click();
+  assert.equal(await d.page.evaluate(()=>localStorage.getItem('gb-highlights-v1')),before);
+  await selectSaved();
+  await d.page.locator('#npW57SelectionToolbar [data-w57-action="marker"]').click();
   await waitW57Store(d.page,'gb-highlights-v1',{count:1,positional:true,color:'lime'});
-  const recolored=await d.page.evaluate(()=>{
-    const q=JSON.parse(localStorage.getItem('gb-highlights-v1')||'[]');
-    return q.find(x=>x.annotation?.version===1)?.annotation?.color;
-  });
+  const recolored=await d.page.evaluate(()=>JSON.parse(localStorage.getItem('gb-highlights-v1'))[0].annotation.color);
+  assert.equal(recolored,'lime');
   d.item.recolor=recolored;
-  assert.equal(recolored,'lime','explicit palette selection must recolor only the saved highlight');
+  await card.locator('[data-action="goto"]').click();
+  assert.equal(await d.page.locator('#npW57NotesDetails').evaluate(x=>x.open),true);
   await snap(d.page,'desktop-lime-highlight');
   await d.page.locator('#npW57NotesList li[data-id] [data-action="delete"]').first().click();
   await waitW57Store(d.page,'gb-highlights-v1',{count:0,positional:true});
@@ -660,8 +677,15 @@ try{
    assert.ok(record?.id!=null,'dependent W57 save did not establish the library fixture');
    await editNote(p,record.id,text);
    await submitNote(p);
-   for(const page of [p,other])await page.waitForFunction(t=>
-    document.querySelector('#npW57NotesList .np-w57-note-preview-text')?.textContent===t,text,{timeout:4000});
+   for(const page of [p,other]){
+    await waitW57Store(page,'gb-reader-notes-v1',{count:1,text});
+    assert.equal(await page.locator('#npW57NotesList .np-w57-note-preview-text').count(),0);
+   }
+   await openLibrary(other);
+   await editNote(other,record.id,text);
+   assert.equal(await other.locator('#gb-hl-note-text').inputValue(),text);
+   await other.locator('#gb-hl-close').click();
+   await p.bringToFront();
    await p.locator(`${library} [data-library-tab=quote]`).click();
    await p.locator(`${library} .gb-hl-item[data-type=quote] [data-library-action=delete]`).click();
    const expectCount=async count=>{

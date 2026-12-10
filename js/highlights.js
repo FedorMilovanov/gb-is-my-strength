@@ -9,14 +9,14 @@
   const LIMIT_QUOTES = 200;
   const LIMIT_NOTES = 500;
   const BATCH_SIZE = 30;
-  const bookSvg = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 6c-2.5-2-5.5-2.5-9-1.5v14c3.5-1 6.5-.5 9 1.5 2.5-2 5.5-2.5 9-1.5v-14c-3.5-1-6.5-.5-9 1.5Z"/><path d="M12 6v14"/></svg>';
+  const bookSvg = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="4.5" height="15" rx="1"/><rect x="8" y="3" width="4.5" height="16" rx="1"/><path d="m14 5 4-1 4 14-4 1zM3 22h19M4.5 8H6m3.5-1H11"/></svg>';
   const penSvg = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m4 20 4-1 11-11a2 2 0 0 0-3-3L5 16l-1 4Z"/><path d="m14 7 3 3"/></svg>';
   function normalizeText(value) { return String(value == null ? '' : value).replace(/\s+/g, ' ').trim(); }
   let rangeRuntime, rangeLoad, GBReaderAnchors;
   // Lazy range owner, synchronous once loaded.
   function ensureRanges() {
     if (rangeRuntime) return Promise.resolve(rangeRuntime);
-    return rangeLoad ||= import('/js/reader-library-ranges.js?v=d086b4de')
+    return rangeLoad ||= import('/js/reader-library-ranges.js?v=8f35704e')
       .then(m=>{
         const runtime=m.createRangeRuntime({normalizeText,quotes,gbHighlightPath,gbHighlightKey,MARK_COLORS,cancelScheduledPaint,rememberShareText});
         GBReaderAnchors=runtime.GBReaderAnchors;
@@ -499,7 +499,7 @@
     }).catch(() => { /* failed mount is retried on the next selection */ });
   }
   function loadSelectionController() {
-    return selectionLoad ||= import('/js/reader-library-selection.js?v=b301d44f')
+    return selectionLoad ||= import('/js/reader-library-selection.js?v=9473eecd')
       .catch(() => { selectionLoad = null; return null; });
   }
   // Prewarm touch/pen, not keyboard/drag.

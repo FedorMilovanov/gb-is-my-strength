@@ -179,6 +179,15 @@ export function createRangeRuntime({normalizeText,quotes,gbHighlightPath,gbHighl
       // Without a stable block ID, cross-block relocation is safe only when
       // the complete original block fingerprint and local context both agree.
       if(!stablePreferred&&!sameBlock)continue;
+      // A complete unchanged block has no surrounding context by definition.
+      // Exact full text and its block hash are sufficient only if this
+      // occurrence is unique across the eligible source blocks.
+      if(sameBlock&&anchor.start===0&&anchor.end===anchor.exact.length&&
+         !anchor.prefix&&!anchor.suffix&&raw===anchor.exact){
+        const range=makeRange(p,0,raw.length);
+        if(range)candidates.push(range);
+        continue;
+      }
       let at=0;
       while((at=raw.indexOf(anchor.exact,at))!==-1){
         if(surroundingMatches(raw,at,at+anchor.exact.length)){

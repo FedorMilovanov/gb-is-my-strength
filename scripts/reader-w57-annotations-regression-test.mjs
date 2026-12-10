@@ -413,7 +413,7 @@ const qFixture=(initial=[],mode='ok')=>{
   const factory=new Function('selection','uid','currentTitle','sourceUrl','transactionCall','QUOTES_KEY','NOTES_KEY','LIMIT_QUOTES','MARK_COLORS','gbHighlightKey','gbAddHighlight','gbHighlightPath','gbHighlightText','gbContextKey','document','GBReaderAnchors','locate','textIndex','paintMarks','sync','statusMessage','toast','undoQuotes',selectionActionSource.slice(quoteStart,quoteEnd)+selectionActionSource.slice(markerStart,markerEnd)+'return {saveSelectedQuote,saveMarker};');
   return factory(()=>selected,()=> 'product-'+(++id),()=> 'Article',()=>loc.origin+loc.pathname,(method,...args)=>createRecordTransactions({mutateLibrary:owner.mutateLibrary,libraryFailure:reason=>({ok:false,reason}),gbHighlightKey:keys.gbHighlightKey,NOTES_KEY:n,QUOTES_KEY:q,LIMIT_NOTES:500,LIMIT_QUOTES:200})[method](...args),q,n,200,['amber','sage','rose'],keys.gbHighlightKey,keys.gbAddHighlight,keys.gbHighlightPath,keys.gbHighlightText,keys.gbContextKey,documentFixture,{resolution:()=>a=>a,sameRange:(a,b)=>JSON.stringify(a)===JSON.stringify(b)},()=>null,()=>null,()=>({supported:false}),noOp,m=>messages.push(m),noOp,()=>noOp);
  };
- const wapi=new Function('window','qKey','nKey','kinds','currentColor','document','location','normalize','sameId','say','repaint',wQuoteSource+'return {save,updateRecord};')(windowFixture,q,n,['quote','marker','underline'],'amber',documentFixture,loc,v=>String(v), (a,b)=>a!=null&&b!=null&&String(a)===String(b),m=>messages.push(m),noOp);
+ const wapi=new Function('window','qKey','nKey','kinds','currentColor','document','location','normalize','sameId','say','repaint',wQuoteSource+'return {save};')(windowFixture,q,n,['quote','marker','underline'],'amber',documentFixture,loc,v=>String(v), (a,b)=>a!=null&&b!=null&&String(a)===String(b),m=>messages.push(m),noOp);
  return {selection,product,wapi,rows:()=>JSON.parse(raw),raw:()=>raw,writes:()=>count,messages,owner};
 };
 const anchor1={blockId:'b1',start:0,end:12,exact:'First phrase',prefix:'',suffix:''};
@@ -443,22 +443,21 @@ assert.ok(await conversion.wapi.save(qa,'quote'));
 assert.equal(conversion.raw(),convertedRaw,'same kind and quote/note preserve existing paint');
 console.log('W57 selection conversion: quote -> marker -> underline, same identity/anchor/note, idempotent PASS');
 const oldMark=qRace.rows().find(x=>x.text==='Second phrase');
-assert.ok(await qRace.wapi.updateRecord(oldMark.id,x=>{x.annotation.color='rose'},JSON.stringify(oldMark)));
-const roseRaw=qRace.raw();
-assert.equal(await qRace.wapi.updateRecord(oldMark.id,x=>{x.annotation.color='sage'},JSON.stringify(oldMark)),null,'stale recolor refused');
-assert.equal(qRace.raw(),roseRaw);
+// Conversion is now explicitly invoked from a fresh article selection.
 assert.equal(await qRace.product(qb).saveMarker('sage'),true);
 assert.equal(qRace.rows().find(x=>x.id===oldMark.id).annotation.color,'sage');
 assert.equal(qRace.rows().length,2);
+assert.ok(await qRace.wapi.save(qb,'underline'));
+assert.equal(qRace.rows().find(x=>x.id===oldMark.id).annotation.kind,'underline');
 const numericMark={...oldMark,id:42,extra:{legacy:true}};
 const numeric=qFixture([numericMark]);
-assert.ok(await numeric.wapi.updateRecord('42',x=>{x.annotation.kind='underline'},JSON.stringify(numericMark)));
+assert.ok(await numeric.wapi.save(qb,'underline'));
 assert.equal(numeric.rows()[0].id,42);
 assert.deepEqual(numeric.rows()[0].extra,numericMark.extra);
 assert.equal(numeric.rows()[0].annotation.kind,'underline');
 const duplicate=qFixture([numericMark,{...numericMark,text:'duplicate'}]);
 const dupBefore=duplicate.raw();
-assert.equal(await duplicate.wapi.updateRecord('42',x=>{x.annotation.color='sage'},JSON.stringify(numericMark)),null);
+assert.equal(await duplicate.wapi.save(qb,'underline'),null);
 assert.equal(duplicate.raw(),dupBefore);
 const capQuote=qFixture(Array.from({length:200},(_,i)=>({id:'q'+i,text:'other'+i,url:'/other'})));
 const capBefore=capQuote.raw();
@@ -1160,18 +1159,18 @@ console.log('W40: 6/6 Undo integrity cases PASS');
  const a6=scene();await a6.issue();a6.session();assert.equal((await a6.api.restore(a6.receipt)).saved,true);
  const a7=scene();a7.clear();a7.reset();await a7.issue();assert.equal((await a7.api.restore(a7.receipt)).saved,true);
 }
-// W70: ARGON invalidates Undo and recolor without touching the active draft.
+// W70: ARGON invalidates obsolete Undo without touching the active draft.
 {
  const src=readFileSync(resolve(root,'research/reader-w57-pilot/assets/reader_w57_annotations.js'),'utf8');
  const a=src.indexOf('    function onExternalLibraryStorage('),b=src.indexOf("    window.addEventListener('gb:library-committed'",a);
  assert.ok(a>=0&&b>a);
- const localStorage={},labels=[],messages=[],commits=[];let listener;
- const api=new Function('window','localStorage','palette','say','onLibraryCommit',
-  'let lastUndo={},recolorGeneration=7,pendingRecolorId="q",pendingRecolorSnapshot="old",pendingNoteId="note",noteText={value:"draft"};'+src.slice(a,b)+'return ()=>({lastUndo,recolorGeneration,pendingRecolorId,pendingRecolorSnapshot,pendingNoteId,draft:noteText.value});')(
-  {addEventListener:(_,fn)=>listener=fn},localStorage,{setAttribute:(_,v)=>labels.push(v)},x=>messages.push(x),k=>commits.push(k));
- listener({storageArea:{},key:null});assert.equal(commits.length,0);assert.equal(api().recolorGeneration,7);
- listener({storageArea:localStorage,key:'q'});assert.equal(commits.length,1);assert.equal(api().pendingRecolorId,'q');
- listener({storageArea:localStorage,key:null});assert.equal(commits.length,2);assert.equal(api().lastUndo,null);assert.equal(api().recolorGeneration,8);assert.equal(api().pendingRecolorId,null);assert.equal(api().pendingRecolorSnapshot,null);assert.equal(api().pendingNoteId,'note');assert.equal(api().draft,'draft');assert.equal(labels.at(-1),'Цвет выделения');assert.equal(messages.length,1);
+ const localStorage={},messages=[],commits=[];let listener;
+ const api=new Function('window','localStorage','say','onLibraryCommit',
+  'let lastUndo={},pendingNoteId="note",noteText={value:"draft"};'+src.slice(a,b)+'return ()=>({lastUndo,pendingNoteId,draft:noteText.value});')(
+  {addEventListener:(_,fn)=>listener=fn},localStorage,x=>messages.push(x),k=>commits.push(k));
+ listener({storageArea:{},key:null});assert.equal(commits.length,0);assert.ok(api().lastUndo);
+ listener({storageArea:localStorage,key:'q'});assert.equal(commits.length,1);assert.ok(api().lastUndo);
+ listener({storageArea:localStorage,key:null});assert.equal(commits.length,2);assert.equal(api().lastUndo,null);assert.equal(api().pendingNoteId,'note');assert.equal(api().draft,'draft');assert.equal(messages.length,1);
 }
 
 // W70: obsolete favorite Undo promises and timers cannot reinstall a button

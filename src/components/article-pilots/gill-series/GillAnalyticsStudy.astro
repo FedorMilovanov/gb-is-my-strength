@@ -13,7 +13,7 @@ const studyData = JSON.stringify({
 <details id="gbAnalyticsStudy" class="gb-analytics-study gbr-marginalia-group" data-reader-exclude data-pagefind-ignore data-no-speech data-print-policy="exclude" data-print-disclosure="ui" data-study={studyData} hidden>
   <!-- One canonical accordion shell shared with Scripture, Terms, Text Flow and Notes.
        The movable quiz retains exactly one ID, DOM owner and saved attempt. -->
-  <summary class="gb-analytics-study__title gbr-marginalia-group-head"><strong>Проверь себя</strong><span id="gbAnalyticsStudyCount"></span></summary>
+  <summary class="gb-analytics-study__title gbr-marginalia-group-head"><strong><svg class="gb-study-title-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><rect x="5" y="4.5" width="14" height="16" rx="2"/><path d="M9 4.5V3h6v1.5M8.5 10l1.5 1.5 2.5-2.8M14 10.5h2.5M8.5 15.5l1.5 1.5 2.5-2.8M14 16h2.5"/></svg>Проверь себя</strong><span id="gbAnalyticsStudyCount"></span></summary>
   <div class="gb-analytics-study__inner">
     <div class="gb-analytics-study__modes" role="group" aria-label="Выбрать тест">
       <button type="button" data-study-mode="article" hidden>По статье</button>
@@ -29,6 +29,7 @@ const studyData = JSON.stringify({
 <style is:global>
   #gbAnalyticsStudy {margin:12px 0 16px; border:1px solid color-mix(in srgb,#a18460 35%,transparent);border-radius:12px;color:inherit;background:transparent;min-width:0}
   #gbAnalyticsStudy[hidden] {display:none!important}
+  #gbAnalyticsStudy .gb-study-title-icon {display:none}
   .gb-study-inline-launch{font:600 14px/1.4 system-ui,sans-serif;padding:12px 16px;min-height:44px;border:1px solid color-mix(in srgb,#a18460 35%,transparent);border-radius:10px;color:inherit;background:transparent;cursor:pointer}
   .gb-study-inline-launch[hidden]{display:none!important}
   #gbAnalyticsStudy > summary {cursor:pointer;min-height:44px;display:flex;align-items:center;justify-content:space-between;gap:12px;padding:10px 13px;font:600 14px/1.4 system-ui,sans-serif;list-style:none}

@@ -395,7 +395,7 @@ body.np-u-preview.np-u-compact #npUniversalDemo.np-u-argon .np-u-narrow-series-a
  font-size:12px;line-height:1.45;padding:9px 0;color:var(--np-u-ink);
 }
 #npUniversalDemo.np-u-argon .np-u-source-note{
- padding:12px 6px 28px;color:var(--np-u-muted);
+ padding:10px 6px 8px;color:var(--np-u-muted);
  border-top:1px solid var(--np-u-rule);
 }
 #npUniversalDemo.np-u-argon .np-u-note-link,
@@ -992,6 +992,58 @@ body.np-u-preview.np-u-argon-shell .gbs2-world[data-gill-v16] article[data-reade
 #npUniversalDemo.np-u-argon:not(.np-u-research-focused) .np-u-right-scroll > #npW57NotesDetails + #npUSectionHost:empty + #npUOtherHost:not(:empty){
  margin-block-start:var(--np-u-research-gap,9px);
 }
+/* The existing movable Product quiz remains the last research item.
+   A short stack leaves flexible breathing room above it, while long stacks
+   scroll naturally. No sticky overlay or duplicate quiz runtime. */
+#npUniversalDemo.np-u-argon .np-u-right-scroll:has(> #gbAnalyticsStudy:not([hidden])){
+ display:flex;flex-direction:column;
+}
+#npUniversalDemo.np-u-argon .np-u-right-scroll:has(> #gbAnalyticsStudy:not([hidden])) > *{
+ flex-shrink:0;
+}
+#npUniversalDemo.np-u-argon .np-u-right-scroll > #gbAnalyticsStudy{
+ margin: auto 0 0;min-width:0;
+ border:1px solid var(--np-u-rule);border-radius:8px;
+ background:var(--np-u-white);color:var(--np-u-ink);
+}
+#npUniversalDemo.np-u-argon .np-u-right-scroll > #gbAnalyticsStudy > summary{
+ min-height:48px;padding:10px 12px;gap:8px;
+ font:500 13px/1.4 'Source Sans 3',system-ui,sans-serif;
+ transition:background-color .18s ease,color .18s ease;
+ border-radius:7px;
+}
+#npUniversalDemo.np-u-argon .np-u-right-scroll > #gbAnalyticsStudy > summary > strong{
+ display:flex;align-items:center;gap:9px;min-width:0;
+ font:550 13px/1.4 'Source Sans 3',system-ui,sans-serif;
+}
+#npUniversalDemo.np-u-argon #gbAnalyticsStudy .gb-study-title-icon{
+ display:block;width:19px;height:19px;flex:0 0 19px;color:var(--np-u-red);
+}
+#npUniversalDemo.np-u-argon #gbAnalyticsStudyCount{
+ margin-inline-start:auto;font:500 11px/1.4 'Source Sans 3',system-ui,sans-serif;
+ color:var(--np-u-muted);opacity:1;
+}
+#npUniversalDemo.np-u-argon .np-u-right-scroll > #gbAnalyticsStudy > summary::after{
+ content:'';display:block;width:7px;height:7px;flex:0 0 7px;
+ margin-inline:3px 2px;border:solid currentColor;border-width:0 1px 1px 0;
+ transform:rotate(45deg);color:var(--np-u-muted);transition:transform .18s ease;
+}
+#npUniversalDemo.np-u-argon .np-u-right-scroll > #gbAnalyticsStudy[open] > summary::after{
+ transform:rotate(225deg);
+}
+#npUniversalDemo.np-u-argon .np-u-right-scroll > #gbAnalyticsStudy > summary:is(:hover,:focus-visible){
+ background:var(--np-u-red-soft);color:var(--np-u-red);
+}
+#npUniversalDemo.np-u-argon .np-u-right-scroll > #gbAnalyticsStudy > summary:focus-visible{
+ outline:2px solid var(--np-u-red);outline-offset:-3px;
+}
+@media(prefers-reduced-motion:reduce){
+ #npUniversalDemo.np-u-argon #gbAnalyticsStudy > summary,
+ #npUniversalDemo.np-u-argon #gbAnalyticsStudy > summary::after{transition:none}
+}
+#npUniversalDemo.np-u-argon .np-u-right-scroll > :has(+ #gbAnalyticsStudy:not([hidden])){
+ margin-block-end:var(--np-u-research-gap,9px);
+}
 /* Original ARGON independent research-window geometry and controls. */
 #npUniversalDemo.np-u-argon .np-u-research-module{
  display:block;position:relative;min-width:0;flex:0 0 auto;
@@ -1152,14 +1204,14 @@ body.np-u-preview.np-u-argon-shell .gbs2-world[data-gill-v16] article[data-reade
 body.np-u-preview .np-u-central-overview,
 body.np-u-preview .np-u-central-contents{
  box-sizing:border-box;width:100%;max-width:100%;
- margin:24px 0 0!important;padding:0!important;
+ margin-block:24px 0!important;padding:0!important;
  background:transparent!important;color:var(--np-u-ink);
  border:0!important;border-top:1px solid var(--np-u-rule)!important;
  border-radius:0!important;box-shadow:none!important;
  font-family:'Source Sans 3',-apple-system,'Segoe UI',sans-serif;
 }
 body.np-u-preview .np-u-central-contents{
- margin:0 0 28px!important;border-top:0!important;
+ margin-block:0 28px!important;border-top:0!important;
  border-bottom:1px solid var(--np-u-rule)!important;
 }
 body.np-u-preview .np-u-central-overview>summary,
@@ -1338,13 +1390,37 @@ body.np-u-preview article[data-reader-projection] > .summary-card[hidden]{displa
 }
 #npUniversalDemo.np-u-argon .np-u-research-follow #npUFollowToggle{
  display:inline-flex;align-items:center;gap:7px;
- padding:1px 0 0;margin:0;border:0;background:transparent!important;
+ min-height:28px;padding:1px 0 0;margin:0;border:0;background:transparent!important;
  color:var(--np-u-muted);font:450 10px/1.35 'Source Sans 3',system-ui,sans-serif;
  cursor:pointer;
 }
+/* Optical alignment with the Source Sans 3 text line, without changing row geometry. */
+#npUniversalDemo.np-u-argon .np-u-research-follow #npUFollowToggle i{transform:translateY(2px)}
 #npUniversalDemo.np-u-argon .np-u-research-follow #npUFollowToggle[aria-pressed=false] i{background:var(--np-u-muted)}
 #npUniversalDemo.np-u-argon .np-u-research-follow #npUFollowToggle:is(:hover,:focus-visible){
  color:var(--np-u-red);
+}
+/* Compact, non-layout tooltip for the original follow control. */
+#npUniversalDemo.np-u-argon .np-u-research-follow{position:relative;overflow:visible}
+#npUniversalDemo.np-u-argon .np-u-follow-hint{
+ position:absolute;z-index:90;inset-inline-start:12px;top:calc(100% + 4px);
+ box-sizing:border-box;width:max-content;max-width:min(252px,calc(100% - 24px));
+ padding:9px 11px;border:1px solid var(--np-u-rule);border-radius:8px;
+ background:var(--np-u-white);color:var(--np-u-ink);
+ font:400 12px/1.45 'Source Sans 3',system-ui,sans-serif;
+ box-shadow:0 6px 20px rgba(45,34,25,.13);
+ opacity:0;visibility:hidden;pointer-events:none;transform:translateY(-3px);
+ transition:opacity .15s ease,transform .15s ease,visibility 0s linear .15s;
+}
+#npUniversalDemo.np-u-argon .np-u-research-follow:not([data-hint-dismissed]) #npUFollowToggle:is(:hover,:focus-visible)+.np-u-follow-hint{
+ opacity:1;visibility:visible;pointer-events:auto;transform:none;
+ transition-delay:.35s,.35s,.35s;
+}
+#npUniversalDemo.np-u-argon .np-u-research-follow:not([data-hint-dismissed]) .np-u-follow-hint:hover{
+ opacity:1;visibility:visible;pointer-events:auto;transform:none;transition-delay:0s;
+}
+@media(prefers-reduced-motion:reduce){
+ #npUniversalDemo.np-u-argon .np-u-follow-hint{transition:none;transform:none}
 }
 #npUniversalDemo.np-u-argon #npUNativeResearchActions .np-u-global-action-label{
  display:inline!important;position:static!important;
@@ -1423,6 +1499,24 @@ body.np-u-preview article[data-reader-projection] > .summary-card[hidden]{displa
 /* Real ARGON per-window pinning: independent from the global follow switch. */
 #npUniversalDemo.np-u-argon .np-u-research-module:has(> .np-u-module-pin)
  .np-u-window>summary{padding-right:132px!important}
+/* On compact desktop panels, keep both independent 44px controls and use
+   the second line for metadata instead of forcing the title into a column. */
+@media(min-width:1121px) and (max-width:1199px){
+ #npUniversalDemo.np-u-argon .np-u-research-module:has(> .np-u-module-pin) .np-u-window>summary{
+  display:grid;grid-template-columns:16px minmax(0,1fr);
+  grid-template-rows:auto auto;column-gap:5px;row-gap:0;align-content:center;
+  padding-left:9px!important;
+ }
+ #npUniversalDemo.np-u-argon .np-u-research-module:has(> .np-u-module-pin) .np-u-instrument-number{
+  grid-column:1;grid-row:1/3;align-self:center;width:16px;
+ }
+ #npUniversalDemo.np-u-argon .np-u-research-module:has(> .np-u-module-pin) summary strong{
+  grid-column:2;grid-row:1;line-height:1.2;
+ }
+ #npUniversalDemo.np-u-argon .np-u-research-module:has(> .np-u-module-pin) .np-u-window-meta{
+  grid-column:2;grid-row:2;margin:0;justify-self:start;line-height:1.2;
+ }
+}
 #npUniversalDemo.np-u-argon .np-u-research-module .np-u-module-pin{
  display:grid!important;place-items:center!important;
  position:absolute;z-index:3;top:2px;right:84px;

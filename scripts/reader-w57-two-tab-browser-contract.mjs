@@ -16,7 +16,7 @@ import { setTimeout as delay } from 'node:timers/promises';
 import { chromium, webkit } from 'playwright';
 
 const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), '..');
-const OUT = resolve(ROOT, 'reports/reader-w57-two-tab');
+const OUT = resolve(ROOT, process.env.GB_READER_W57_TWO_TAB_OUT || 'reports/reader-w57-two-tab-qa');
 mkdirSync(OUT, {recursive:true});
 const ROUTE = '/articles/dzhon-gill-chast-2-uchenyi/';
 const QID = 'quote-w94b-fixture';
@@ -73,10 +73,27 @@ async function waitStatus(page, selector, pattern, label) {
 async function quoteState(page) {
   return page.evaluate(() => JSON.parse(localStorage.getItem('gb-highlights-v1') || '[]'));
 }
+async function selectW57Source(page) {
+  await page.bringToFront();
+  await page.evaluate(async qid=>{
+    await GBHighlights.ensureRanges();
+    const q=JSON.parse(localStorage.getItem('gb-highlights-v1')).find(x=>x.id===qid);
+    const r=GBReaderAnchors.resolve(GBReaderContract.articleRoot(document),q.annotation.anchor);
+    if(!r)throw Error('Saved anchor unresolved');
+    r.startContainer.parentElement.scrollIntoView({block:'center',behavior:'instant'});
+  },QID);
+  await page.waitForTimeout(300);
+  await page.evaluate(qid=>{
+    const q=JSON.parse(localStorage.getItem('gb-highlights-v1')).find(x=>x.id===qid);
+    const r=GBReaderAnchors.resolve(GBReaderContract.articleRoot(document),q.annotation.anchor);
+    const selection=getSelection();selection.removeAllRanges();selection.addRange(r);
+    document.dispatchEvent(new Event('selectionchange'));
+  },QID);
+  await page.locator('#npW57SelectionToolbar').waitFor({state:'visible'});
+}
 async function openW57(page, draft) {
-  const section = page.locator('#npW57NotesDetails');
-  if (!(await section.evaluate(x => x.open))) await section.locator('summary').click();
-  await page.locator('#npW57NotesList li[data-id="' + QID + '"] [data-action="edit"]').click();
+  await selectW57Source(page);
+  await page.locator('#npW57SelectionToolbar [data-w57-action="note"]').click();
   await page.locator('#npW57NoteText').fill(draft);
 }
 async function openProduct(page, type = 'note', id = NID) {
@@ -255,7 +272,8 @@ async function run(engine, name) {
     await B.locator('#gb-hl-note-text').fill('Черновик к исходной цитате W39');
     const w39section = A.locator('#npW57NotesDetails');
     if (!(await w39section.evaluate(x => x.open))) await w39section.locator('summary').click();
-    await A.locator('#npW57NotesList li[data-id="' + QID + '"] [data-action="switch"]').click();
+    await selectW57Source(A);
+    await A.locator('#npW57SelectionToolbar [data-w57-action="marker"]').click();
     await A.waitForFunction(qid => JSON.parse(localStorage.getItem('gb-highlights-v1')||'[]').some(q=>q.id===qid&&q.annotation.kind==='marker'),QID);
     const afterSwitch = await A.evaluate(() => [localStorage.getItem('gb-highlights-v1'),localStorage.getItem('gb-reader-notes-v1')]);
     await B.locator('#gb-hl-editor button[type="submit"]').click();

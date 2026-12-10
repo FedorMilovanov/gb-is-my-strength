@@ -36,10 +36,15 @@ function validate(engine, worker, css) {
     ['engine: terminal load cancellation', "send({ type: 'cancel-load' });"],
     ['engine: terminal local teardown', 'terminateWorker(error);'],
     ['engine: compact refusal action', "actionLabel = 'Не загружать'"],
-    ['engine: ordinary voice reassurance', 'Системный голос уже работает'],
+    ['engine: playback truth gate', 'function resolvePlaybackTruth()'],
+    ['engine: verified active reassurance copy', 'Системный голос уже работает'],
+    ['engine: unstarted loading copy without speech claim', 'Локальная модель · около 280 МБ'],
     ['engine: user cancellation distinguished', 'userCancelled: true'],
     ['engine: status lifecycle event', 'gb:vosk-status'],
   ]) requireText(label, engine, value);
+  if (/else if \(name === 'loading'\)[\s\S]{0,160}meta = 'Системный голос уже работает/.test(engine)) {
+    problems.push('engine: loading unconditionally claims system voice works');
+  }
 
   if (!ordered(engine, [
     "new SharedWorker(WORKER_SRC, 'gb-vosk-tts')",
@@ -126,6 +131,7 @@ const mutations = [
   ['notice intercepts PLAY', { css: sources.css.replace('pointer-events:none;\n  transform:translate(-50%,0)', 'pointer-events:auto;\n  transform:translate(-50%,0)') }],
   ['stylesheet revision drifts', { engine: sources.engine.replace(/(NOTICE_CSS_URL\s*=\s*['"][^'"]+\?v=)[a-f0-9]{8}/, '$100000000') }],
   ['Worker revision drifts', { engine: sources.engine.replace(/(WORKER_SRC\s*=\s*['"][^'"]+\?v=)[a-f0-9]{8}/, '$100000000') }],
+  ['unconditional loading playback claim returns', { engine: sources.engine.replace(/else if \(name === 'loading'\)[\s\S]{0,220}meta = truth\.nativeStarted/, "else if (name === 'loading') {\ntitle = 'Улучшенный голос загружается';\nmeta = 'Системный голос уже работает · около 280 МБ';\n//") }],
 ];
 
 for (const [name, changes] of mutations) {
@@ -255,3 +261,305 @@ for (const [policy, count, mounted] of [['disabled', 7, false], ['required', 7, 
 }
 console.log(`Legacy TTS lifecycle/capability: ${legacyCases.length + 3 - legacyFailures.length}/${legacyCases.length + 3} passed`);
 assert.deepEqual(legacyFailures, [], 'legacy TTS lifecycle/capability regressions');
+
+function createStatusNoticeVm({ speechSynthesis = undefined, hasUtterance = false, readerState = null } = {}) {
+  const listeners = new Map();
+  const dispatched = [];
+  const makeNode = (tagName = 'div') => {
+    const attrs = new Map();
+    const classes = new Set();
+    const children = [];
+    const nodeListeners = new Map();
+    const toAttr = (prop) => 'data-' + String(prop).replace(/[A-Z]/g, (m) => '-' + m.toLowerCase());
+    const toProp = (attr) => attr.slice(5).replace(/-([a-z])/g, (_, ch) => ch.toUpperCase());
+    const dataset = new Proxy({}, {
+      get(_, prop) { return attrs.get(toAttr(prop)); },
+      set(_, prop, val) { attrs.set(toAttr(prop), String(val)); return true; },
+      deleteProperty(_, prop) { attrs.delete(toAttr(prop)); return true; },
+    });
+    const node = {
+      tagName: String(tagName).toUpperCase(),
+      hidden: false,
+      textContent: '',
+      children,
+      dataset,
+      style: {},
+      get className() { return Array.from(classes).join(' '); },
+      set className(value) {
+        classes.clear();
+        String(value || '').split(/\s+/).filter(Boolean).forEach((c) => classes.add(c));
+      },
+      classList: {
+        add: (...names) => names.forEach((n) => classes.add(n)),
+        remove: (...names) => names.forEach((n) => classes.delete(n)),
+        contains: (n) => classes.has(n),
+      },
+      setAttribute(name, value) {
+        const str = String(value);
+        attrs.set(name, str);
+        if (name === 'class') {
+          classes.clear();
+          str.split(/\s+/).filter(Boolean).forEach((c) => classes.add(c));
+        }
+      },
+      getAttribute(name) {
+        if (name === 'class') return Array.from(classes).join(' ');
+        return attrs.has(name) ? attrs.get(name) : null;
+      },
+      removeAttribute(name) { attrs.delete(name); },
+      appendChild(child) { children.push(child); child.parentNode = node; return child; },
+      addEventListener(type, fn) {
+        if (!nodeListeners.has(type)) nodeListeners.set(type, []);
+        nodeListeners.get(type).push(fn);
+      },
+      matches: () => false,
+      contains: (target) => children.some((c) => c === target || c.contains(target)),
+      querySelector(sel) {
+        for (const child of children) {
+          if (sel.startsWith('.') && child.classList.contains(sel.slice(1))) return child;
+          const m = sel.match(/^([a-z]+)\[([^=\]]+)="([^"]+)"\]$/i);
+          if (m && child.tagName === m[1].toUpperCase() && child.getAttribute(m[2]) === m[3]) return child;
+          const nested = child.querySelector(sel);
+          if (nested) return nested;
+        }
+        return null;
+      },
+      set innerHTML(_) {
+        children.length = 0;
+        const icon = makeNode('span'); icon.setAttribute('class', 'gb-tts-download-notice__icon');
+        const copy = makeNode('span'); copy.setAttribute('class', 'gb-tts-download-notice__copy');
+        const title = makeNode('strong'); title.setAttribute('class', 'gb-tts-download-notice__title');
+        const meta = makeNode('span'); meta.setAttribute('class', 'gb-tts-download-notice__meta');
+        copy.appendChild(title);
+        copy.appendChild(meta);
+        const action = makeNode('button'); action.setAttribute('class', 'gb-tts-download-notice__action');
+        node.appendChild(icon);
+        node.appendChild(copy);
+        node.appendChild(action);
+      },
+    };
+    return node;
+  };
+
+  const head = makeNode('head');
+  const body = makeNode('body');
+  const documentElement = makeNode('html');
+  documentElement.appendChild(head);
+  documentElement.appendChild(body);
+  const document = {
+    head,
+    body,
+    documentElement,
+    activeElement: null,
+    createElement: (tag) => makeNode(tag),
+    querySelector: (sel) => body.querySelector(sel) || head.querySelector(sel),
+  };
+
+  let activeReaderState = readerState;
+  const windowObj = {
+    location: { href: 'https://gospod-bog.ru/articles/test/', pathname: '/articles/test/' },
+    navigator: {},
+    localStorage: { getItem: () => null, setItem: () => {}, removeItem: () => {} },
+    CustomEvent: class CustomEvent { constructor(type, init = {}) { this.type = type; this.detail = init.detail; } },
+    addEventListener(type, fn) {
+      if (!listeners.has(type)) listeners.set(type, []);
+      listeners.get(type).push(fn);
+    },
+    dispatchEvent(evt) {
+      dispatched.push(evt);
+      for (const fn of listeners.get(evt.type) || []) fn(evt);
+      return true;
+    },
+    GBReaderTTS: { getState: () => activeReaderState },
+  };
+  if (speechSynthesis) windowObj.speechSynthesis = speechSynthesis;
+  if (hasUtterance) windowObj.SpeechSynthesisUtterance = function SpeechSynthesisUtterance() {};
+
+  const ctx = {
+    window: windowObj,
+    document,
+    navigator: windowObj.navigator,
+    localStorage: windowObj.localStorage,
+    CustomEvent: windowObj.CustomEvent,
+    location: windowObj.location,
+    setTimeout: () => 1,
+    clearTimeout: () => {},
+    performance: { now: () => 0 },
+    console: { warn() {}, error() {}, log() {} },
+  };
+  if (speechSynthesis) ctx.speechSynthesis = speechSynthesis;
+  if (hasUtterance) ctx.SpeechSynthesisUtterance = windowObj.SpeechSynthesisUtterance;
+  windowObj.window = windowObj;
+  windowObj.document = document;
+  vm.createContext(ctx);
+  vm.runInContext(sources.engine, ctx);
+
+  const cluster = read('js/floating-cluster-controller.js');
+  const start = cluster.indexOf('  function resolveFallbackPlaybackTruth() {');
+  const end = cluster.indexOf('  function showVoskStatus(', start);
+  assert.ok(start !== -1 && end !== -1, 'fallback status functions missing in floating-cluster-controller.js');
+  let fallbackTtsState = {
+    engine: activeReaderState && activeReaderState.engine || null,
+    paused: false,
+    utterance: null,
+    chunks: [],
+    nativePlaybackStarted: Boolean(activeReaderState && activeReaderState.nativePlaybackStarted),
+    nativePlaybackError: activeReaderState && activeReaderState.nativePlaybackError || null,
+    voskPlaybackStarted: Boolean(activeReaderState && activeReaderState.voskPlaybackStarted),
+  };
+  const fallbackHarness = `
+    var fallbackTtsNoticeTimer = null;
+    var TTS_NOTICE_CSS_SRC = '/css/tts-download-notice.css?v=test';
+    var ttsState = __getTtsState();
+    function qs(sel) { return document.querySelector(sel); }
+    function speechAvailability() {
+      if (!('speechSynthesis' in window) || typeof window.SpeechSynthesisUtterance !== 'function') return 'unavailable';
+      try {
+        var vs = window.speechSynthesis && typeof window.speechSynthesis.getVoices === 'function' ? window.speechSynthesis.getVoices() : null;
+        if (Array.isArray(vs) && vs.length && !vs.some(function (v) { return v && /^ru\\b/i.test(v.lang || ''); })) return 'no-voice';
+      } catch (_) {}
+      return 'available';
+    }
+    function ensureFallbackTtsNoticeStyles() {}
+    function getFallbackTtsNotice() {
+      var el = qs('.gb-tts-download-notice');
+      if (!el) {
+        el = document.createElement('div');
+        el.className = 'gb-tts-download-notice';
+        el.innerHTML = 'x';
+        document.body.appendChild(el);
+      }
+      return el;
+    }
+    ${cluster.slice(start, end)}
+    window.__showFallbackTtsStatus = showFallbackTtsStatus;
+  `;
+  ctx.__getTtsState = () => fallbackTtsState;
+  vm.runInContext(fallbackHarness, ctx);
+
+  return {
+    engine: windowObj.VoskTTSEngine,
+    showFallback: (s, opts) => windowObj.__showFallbackTtsStatus(s, opts),
+    setReaderState(next) {
+      activeReaderState = next;
+      fallbackTtsState.engine = next && next.engine || null;
+      fallbackTtsState.nativePlaybackStarted = Boolean(next && next.nativePlaybackStarted);
+      fallbackTtsState.nativePlaybackError = next && next.nativePlaybackError || null;
+      fallbackTtsState.voskPlaybackStarted = Boolean(next && next.voskPlaybackStarted);
+      windowObj.dispatchEvent(new windowObj.CustomEvent('gb:tts-playback-truth', { detail: next }));
+    },
+    readNotice() {
+      const el = document.querySelector('.gb-tts-download-notice');
+      return {
+        state: el.getAttribute('data-state'),
+        nativeState: el.getAttribute('data-native-state'),
+        title: el.querySelector('.gb-tts-download-notice__title').textContent,
+        meta: el.querySelector('.gb-tts-download-notice__meta').textContent,
+      };
+    },
+    dispatched,
+  };
+}
+
+const forbiddenFalseActiveRe = /(Системный голос уже работает|Сейчас системный голос|Сейчас используется системный голос|Системный голос работает|Системный голос продолжает работать|Работает улучшенный голос)/;
+
+{
+  // Negative control 1: no speechSynthesis API at all
+  const vmEnv = createStatusNoticeVm({
+    readerState: { engine: null, phase: 'idle', nativePlaybackStarted: false, nativePlaybackError: null, voskPlaybackStarted: false, speechAvailability: 'unavailable' },
+  });
+  for (const st of ['preparing', 'connected', 'loading', 'disabled', 'save-data', 'cancelled', 'error', 'browser', 'selected']) {
+    vmEnv.engine.showStatus(st);
+    const r = vmEnv.readNotice();
+    assert.doesNotMatch(`${r.title} | ${r.meta}`, forbiddenFalseActiveRe, `engine ${st} falsely claimed active playback without speech API`);
+    assert.equal(r.nativeState, 'unavailable', `engine ${st} nativeState should be unavailable`);
+    vmEnv.showFallback(st);
+    const f = vmEnv.readNotice();
+    assert.doesNotMatch(`${f.title} | ${f.meta}`, forbiddenFalseActiveRe, `fallback ${st} falsely claimed active playback without speech API`);
+  }
+}
+
+{
+  // Negative control 2: speechSynthesis exists, speak() has not fired onstart yet
+  const vmEnv = createStatusNoticeVm({
+    speechSynthesis: { getVoices: () => [{ lang: 'ru-RU', name: 'Russian' }] },
+    hasUtterance: true,
+    readerState: { engine: 'webspeech', phase: 'starting', nativePlaybackStarted: false, nativePlaybackError: null, voskPlaybackStarted: false, speechAvailability: 'available' },
+  });
+  vmEnv.engine.showStatus('browser');
+  const b = vmEnv.readNotice();
+  assert.equal(b.title, 'Запускаем системный голос');
+  assert.equal(b.nativeState, 'unstarted');
+  vmEnv.engine.showStatus('loading');
+  assert.equal(vmEnv.readNotice().meta, 'Локальная модель · около 280 МБ');
+  vmEnv.engine.showStatus('selected');
+  assert.equal(vmEnv.readNotice().state, 'ready');
+  assert.equal(vmEnv.readNotice().title, 'Улучшенный голос выбран');
+  vmEnv.showFallback('browser');
+  assert.equal(vmEnv.readNotice().title, 'Запускаем системный голос');
+  vmEnv.showFallback('selected');
+  assert.equal(vmEnv.readNotice().state, 'ready');
+  assert.equal(vmEnv.readNotice().title, 'Улучшенный голос выбран');
+}
+
+{
+  // Negative control 3 & 4: no Russian voice, and native playback error
+  const noVoiceVm = createStatusNoticeVm({
+    speechSynthesis: { getVoices: () => [{ lang: 'en-US', name: 'English' }] },
+    hasUtterance: true,
+    readerState: { engine: 'webspeech', phase: 'idle', nativePlaybackStarted: false, nativePlaybackError: null, voskPlaybackStarted: false, speechAvailability: 'no-voice' },
+  });
+  noVoiceVm.engine.showStatus('preparing');
+  assert.equal(noVoiceVm.readNotice().nativeState, 'no-voice');
+  assert.match(noVoiceVm.readNotice().meta, /нет доступного русского голоса/);
+
+  const errVm = createStatusNoticeVm({
+    speechSynthesis: { getVoices: () => [{ lang: 'ru-RU', name: 'Russian' }] },
+    hasUtterance: true,
+    readerState: { engine: 'webspeech', phase: 'idle', nativePlaybackStarted: false, nativePlaybackError: 'audio-busy', voskPlaybackStarted: false, speechAvailability: 'available' },
+  });
+  errVm.engine.showStatus('browser');
+  assert.equal(errVm.readNotice().state, 'error');
+  assert.equal(errVm.readNotice().title, 'Системный голос не запустился');
+  errVm.engine.showStatus('error');
+  assert.equal(errVm.readNotice().meta, 'Системный голос также завершился ошибкой');
+}
+
+{
+  // Positive control 1 & live refresh: notice opens unstarted, then transitions live on gb:tts-playback-truth
+  const vmEnv = createStatusNoticeVm({
+    speechSynthesis: { getVoices: () => [{ lang: 'ru-RU', name: 'Russian' }] },
+    hasUtterance: true,
+    readerState: { engine: 'webspeech', phase: 'starting', nativePlaybackStarted: false, nativePlaybackError: null, voskPlaybackStarted: false, speechAvailability: 'available' },
+  });
+  vmEnv.engine.showStatus('loading');
+  assert.equal(vmEnv.readNotice().meta, 'Локальная модель · около 280 МБ');
+  vmEnv.setReaderState({ engine: 'webspeech', phase: 'playing', nativePlaybackStarted: true, nativePlaybackError: null, voskPlaybackStarted: false, speechAvailability: 'available' });
+  const live = vmEnv.readNotice();
+  assert.equal(live.nativeState, 'active');
+  assert.equal(live.meta, 'Системный голос уже работает · около 280 МБ');
+  vmEnv.engine.showStatus('browser');
+  assert.equal(vmEnv.readNotice().title, 'Сейчас системный голос');
+  vmEnv.showFallback('browser');
+  assert.equal(vmEnv.readNotice().title, 'Сейчас системный голос');
+  vmEnv.engine.showStatus('disabled');
+  assert.equal(vmEnv.readNotice().meta, 'Сейчас используется системный голос');
+  vmEnv.engine.showStatus('save-data');
+  assert.equal(vmEnv.readNotice().meta, 'Системный голос работает · модель около 280 МБ');
+  vmEnv.engine.showStatus('error');
+  assert.equal(vmEnv.readNotice().meta, 'Системный голос продолжает работать');
+}
+
+{
+  // Positive control 2: Vosk only claims Работает улучшенный голос after voskPlaybackStarted === true
+  const vmEnv = createStatusNoticeVm({
+    readerState: { engine: 'vosk', phase: 'playing', nativePlaybackStarted: false, nativePlaybackError: null, voskPlaybackStarted: true, speechAvailability: 'unavailable' },
+  });
+  vmEnv.engine.showStatus('selected');
+  assert.equal(vmEnv.readNotice().state, 'selected');
+  assert.equal(vmEnv.readNotice().title, 'Работает улучшенный голос');
+  vmEnv.showFallback('selected');
+  assert.equal(vmEnv.readNotice().state, 'selected');
+  assert.equal(vmEnv.readNotice().title, 'Работает улучшенный голос');
+}
+console.log('TTS playback-truth notice VM matrix: 6/6 scenarios passed');

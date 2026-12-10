@@ -77,6 +77,7 @@ assert.match(js, /Math.round\(v.fontScale\*100\)/, 'actual stored font scale mus
 assert.match(preview, /input:not\(\[disabled\]\),summary/, 'range and sample disclosure belong in settings keyboard focus loop');
 assert.match(js, /width:v\.measure==='narrow'\?'narrow'/, 'narrow persisted state mismatches');
 assert.match(preview, /one top-level right research card at a time/, 'exclusive right cards missing');
+assert.match(preview,/new MutationObserver\(reconcileResearchCards\)/,'accordion must arbitrate actual open mutations instead of delayed toggle events');
 assert.match(preview, /openResearchForAnnotation\(\)/,'right research owner must expose opening action');
 assert.match(preview, /positionFontPanel\(\)/, 'font popup must have breakpoint-aware modal ownership');
 assert.match(preview, /syncFontDialog\(open\)/, 'mobile font settings own their dialog layer');
@@ -89,11 +90,11 @@ assert.match(preview, /querySelector\('#npUOutline'\):root/, 'mobile TOC dialog 
 assert.doesNotMatch(preview, /root\.append\(fontPanel\)/, 'no unconditional out-of-modal popup');
 assert.match(preview, /closeResearchForAnnotation\(\)/,'right research owner must expose closing action');
 assert.match(css, /np-w57-note-actions/, 'note cancel/confirm row missing');
-assert.match(css, /np-w57-note-preview-text/, 'linked note preview style missing');
-assert.match(annotations, /pendingRecolorId=id/, 'saved-quote palette selection must use a single mode');
-assert.match(annotations, /palette\.addEventListener\('keydown'/, 'Escape must cancel pending recolor');
-assert.doesNotMatch(annotations, /colors\[\(colors\.indexOf\(/, 'do not silently cycle color on click');
-assert.match(annotations, /const existingNote=linkedNote\(record\)/, 'saved notes must be shown next to their excerpts');
+assert.doesNotMatch(annotations,/pendingRecolorId|np-w57-card-actions|np-w57-note-preview/,'saved fragments have no secondary edit menu or nested personal note');
+assert.match(annotations,/remove.dataset.action='delete'/,'direct remove action required');
+assert.match(annotations,/goto.dataset.action='goto'/,'direct source navigation required');
+assert.match(annotations,/currentColor=button.dataset.color/,'palette applies to next selection');
+assert.match(preview,/if\(keepAnnotationsOpen\)/,'passive context updates preserve open fragments');
 assert.ok(annotations.includes('repaint();\n      say(result.message);'), 'successful note changes must refresh immediately');
 assert.match(annotations, /Мягкий лаймовый/, 'palette label must describe toned-down citron');
 assert.ok(preview.includes('event.preventDefault();event.stopImmediatePropagation();'),

@@ -8,8 +8,8 @@
     },
     {
       "name": "reader_argon_first.css",
-      "sha256": "91fe95fee53646bd3e10a5b4fd8bbebd88703588edbe5185b6c5526eb65c6b93",
-      "bytes": 150066
+      "sha256": "df534bdff9aa8b4506fd91a86241517daac5113c7c30f66125f22b49050312a6",
+      "bytes": 154988
     },
     {
       "name": "reader_editorial_refinement.css",
@@ -28,8 +28,8 @@
     },
     {
       "name": "reader_w57.css",
-      "sha256": "44591c53f194a567f78735a68d8be1bfd2eaf7155c065e113d43c7e2e57198c4",
-      "bytes": 39130
+      "sha256": "91b6ff0cebf46f440e35be5a3087b999efc5d4cdb8b23b07a32dfe2156e922e2",
+      "bytes": 42468
     },
     {
       "name": "reader_universal_contract.js",
@@ -38,8 +38,8 @@
     },
     {
       "name": "reader_universal_preview.js",
-      "sha256": "2a4776594bb285972625366a1152b4210ca11807e43d06ebad414a02d06f5073",
-      "bytes": 155620
+      "sha256": "207f498cf7f07ce50158797ba23e58d85158ad2a4a388b56fc302ac577bf2430",
+      "bytes": 158300
     },
     {
       "name": "reader_editorial_refinement.js",
@@ -58,8 +58,8 @@
     },
     {
       "name": "reader_w57_annotations.js",
-      "sha256": "4c2ca4abe20de9d8ea88668663b9700fab376e71238ed83d92e5c2c775938e4c",
-      "bytes": 36091
+      "sha256": "f0bf95df7feb0f10c117a0bacb8d5deea3acbda2d411ffd874c9cc547c405fe5",
+      "bytes": 33662
     }
   ],
   "normalization": "SHA-256 and UTF-8 byte counts from exact pilot sources; W94a W57 note editor concurrency guard and checksum reconciled. Screenshot/browser QA and canonical Product port still release HOLD. W121 removes old Learning UI declarations; no authored content, approved geometry or notes storage changed. W268 reconciles the cumulative candidate preview and lazy annotation owner hashes; not visual acceptance or production approval."

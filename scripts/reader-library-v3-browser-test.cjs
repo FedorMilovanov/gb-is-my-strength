@@ -44,6 +44,15 @@ const fixture={
  notes:[{id:'n1',text:'Отдельная заметка по исследованию Писания',articleTitle:'Размышления о благодати',url:route,savedAt:1781130000000}],
  favorites:[{path:'/articles/second/',title:'Основы истолкования',addedAt:1781140001000}]
 };
+// Storage commit and UI refresh are distinct observable postconditions.
+async function waitReadingUi(page,state,count,timeout=2000){
+ await page.waitForFunction(({state,count})=>{
+  const reading=JSON.parse(localStorage.getItem('gb-library-reading-v1')||'{}');
+  return reading['/articles/test-reader-v3']?.state===state &&
+    document.querySelectorAll('[data-research-action="resume"]').length===count;
+ },{state,count},{timeout,polling:'raf'});
+ assert.equal(await page.locator('[data-research-action="resume"]').count(),count);
+}
 async function test(engine,driver,width,height,base){
  const browser=await driver.launch();
  const context=await browser.newContext({viewport:{width,height},acceptDownloads:true,locale:'ru-RU',serviceWorkers:'block'});
@@ -166,11 +175,11 @@ async function test(engine,driver,width,height,base){
  await action('start-current').click();
  await page.waitForFunction(()=>JSON.parse(localStorage.getItem('gb-library-reading-v1')||'{}')['/articles/test-reader-v3']?.state==='reading');
  assert.equal((await state()).reading['/articles/test-reader-v3'].state,'reading');
- assert.equal(await action('resume').count(),1,'continue only active reading');
+ await waitReadingUi(page,'reading',1);
  await action('finish-current').click();
  await page.waitForFunction(()=>JSON.parse(localStorage.getItem('gb-library-reading-v1')||'{}')['/articles/test-reader-v3']?.state==='finished');
  assert.equal((await state()).reading['/articles/test-reader-v3'].state,'finished');
- assert.equal(await action('resume').count(),0,'finished disappears from continue');
+ await waitReadingUi(page,'finished',0);
  await action('manage').click();
  await action('start-reading').first().click();
  await page.waitForFunction(()=>JSON.parse(localStorage.getItem('gb-library-reading-v1')||'{}')['/articles/test-reader-v3']?.state==='reading');
@@ -179,7 +188,23 @@ async function test(engine,driver,width,height,base){
  await action('dismiss-current').click();
  await page.waitForFunction(()=>JSON.parse(localStorage.getItem('gb-library-reading-v1')||'{}')['/articles/test-reader-v3']?.state==='dismissed');
  assert.equal((await state()).reading['/articles/test-reader-v3'].state,'dismissed');
- assert.equal(await action('resume').count(),0,'dismissed disappears');
+ await waitReadingUi(page,'dismissed',0);
+  // Negative control: committed storage alone must not certify a stale resume UI.
+  if(width===320){
+   await page.evaluate(()=>{
+    const stale=document.createElement('button');
+    stale.id='gb-test-stale-resume';stale.dataset.researchAction='resume';
+    document.body.append(stale);
+   });
+   try{
+    assert.equal((await state()).reading['/articles/test-reader-v3'].state,'dismissed');
+    assert.equal(await action('resume').count(),1);
+    await assert.rejects(waitReadingUi(page,'dismissed',0,300),{name:'TimeoutError'});
+    assert.equal(await action('resume').count(),1,'negative control stayed stale');
+   }finally{await page.evaluate(()=>document.getElementById('gb-test-stale-resume')?.remove());}
+   await waitReadingUi(page,'dismissed',0);
+   console.log('PASS '+engine+' stale resume negative control');
+  }
  assert.equal(await page.locator('.gb-hl-daily').count(),1,'daily quote');
  await action('hide-today').click();
  await page.locator('.gb-hl-daily').waitFor({state:'hidden'});

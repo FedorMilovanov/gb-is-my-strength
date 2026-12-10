@@ -4,6 +4,7 @@
   const $=s=>document.querySelector(s);
   const qKey='gb-highlights-v1',nKey='gb-reader-notes-v1';
   const colors=['amber','sage','lime','rose','blue'];
+  const colorNames={amber:'Янтарный',sage:'Оливковый',lime:'Мягкий лаймовый',rose:'Пыльно-розовый',blue:'Голубой'};
   const kinds=['marker','underline','quote'];
   const hex={amber:'#eacb93',sage:'#c6d5ae',lime:'#d9dc8b',rose:'#dab7ba',blue:'#bfd2da'};
   const normalize=s=>String(s||'').replace(/\s+/g,' ').trim();
@@ -32,7 +33,7 @@
     section.id='npW57NotesDetails';section.className='np-w57-accordion';
     section.innerHTML='<summary><span class="np-w57-summary-label">✎ Пометы <span class="np-w57-count" id="npW57NotesCount">0</span></span></summary>'+
       '<div class="np-w57-detail-body">'+
-       '<p class="np-w57-tool-help">Выделите фразу в статье. Маркер, подчёркивание, цитата и заметка сохраняются в существующей библиотеке Product.</p>'+
+       '<p class="np-w57-tool-help">Выделите фразу в статье, чтобы сохранить помету.</p>'+
        '<div class="np-w57-palette" role="group" aria-label="Цвет выделения" id="npW57Palette"></div>'+
        '<div id="npW57NotesStatus" role="status" aria-live="polite" class="np-w57-tool-help"></div>'+
        '<div id="npW57NoteEditor" class="np-w57-comment" hidden><label for="npW57NoteText">Заметка к выбранной цитате</label>'+
@@ -102,7 +103,7 @@
     for(const color of colors){
       const b=document.createElement('button');b.type='button';
       b.dataset.color=color;b.style.setProperty('--swatch',hex[color]);
-      b.setAttribute('aria-label',{'amber':'Янтарный','sage':'Оливковый','lime':'Мягкий лаймовый','rose':'Пыльно-розовый','blue':'Голубой'}[color]);
+      b.setAttribute('aria-label',colorNames[color]);
       b.title=b.getAttribute('aria-label');b.setAttribute('aria-pressed',String(color===currentColor));
       b.textContent='✓';b.style.color=color===currentColor?'#3c2c26':'transparent';
       palette.append(b);
@@ -113,9 +114,8 @@
       x?.annotation?.version===1 ? x : {...x,
         annotation:{version:0,kind:x.kind||'marker',color:x.color||'amber',noteId:null}});
     const all=()=>read(qKey);
-    let rangeById=new Map(),pendingNoteId=null,pendingNoteSnapshot=null,pendingRecolorId=null,pendingRecolorSnapshot=null;
+    let rangeById=new Map(),pendingNoteId=null,pendingNoteSnapshot=null;
     const noteSaves=new WeakSet();
-    let recolorGeneration=0,recolorInFlight=null;
     function paint(){
       rangeById=new Map();
       const groups={};
@@ -142,9 +142,39 @@
       return missing;
     }
     function say(text){status.textContent=text;status.hidden=!text}
+    // Only view state: the saved quote/note remains intact in Product's library.
+    const expandedAnnotationText=new Set();
+    function appendCompactText(host,className,value,limit,key){
+      const full=String(value||'');
+      const plain=full.replace(/\s+/gu,' ').trim();
+      const long=plain.length>limit||full.split(/\r?\n/u).length>4;
+      const text=document.createElement('span');text.className=className;
+      host.append(text);
+      if(!long){text.textContent=full;return}
+      const short=plain.slice(0,limit);
+      const boundary=short.lastIndexOf(' ');
+      const preview=(boundary>limit*.65?short.slice(0,boundary):short)+'…';
+      const toggle=document.createElement('button');toggle.type='button';
+      toggle.className='np-w57-text-disclosure';
+      const sync=()=>{
+        const open=expandedAnnotationText.has(key);
+        text.textContent=open?full:preview;
+        text.classList.toggle('np-w57-preview-collapsed',!open);
+        toggle.textContent=open?'Свернуть':'Читать полностью';
+        toggle.setAttribute('aria-expanded',String(open));
+      };
+      toggle.addEventListener('click',()=>{
+        if(expandedAnnotationText.has(key))expandedAnnotationText.delete(key);
+        else expandedAnnotationText.add(key);
+        sync();
+      });
+      sync();host.append(toggle);
+    }
     let rangeRepaintPending=false;
     function repaint(){
       const saved=entries();
+      const validKeys=new Set(saved.map(r=>String(r.id)+':quote'));
+      for(const key of expandedAnnotationText)if(!validKeys.has(key))expandedAnnotationText.delete(key);
       count.textContent=String(saved.length);
       if(saved.length&&!window.GBReaderAnchors){
         if(rangeRepaintPending)return;
@@ -168,32 +198,33 @@
       }
       for(const record of saved.slice().sort((a,b)=>(b.savedAt||0)-(a.savedAt||0))){
         const li=document.createElement('li');li.dataset.id=record.id;
-        const quote=document.createElement('span');quote.className='np-w57-annotation-quote';
-        quote.textContent=record.text.slice(0,230)+(record.text.length>230?'…':'');
-        li.append(quote);
-        // Linked note uses Product's existing store; never make a second copy.
-        const existingNote=linkedNote(record);
-        if(existingNote?.text){
-          const preview=document.createElement('div');preview.className='np-w57-note-preview';
-          const name=document.createElement('span');name.className='np-w57-note-preview-label';
-          name.textContent='Личная заметка';
-          const content=document.createElement('p');content.className='np-w57-note-preview-text';
-          content.textContent=existingNote.text;
-          preview.append(name,content);li.append(preview);
+        li.className='np-w57-annotation-card';
+        li.dataset.kind=record.annotation.kind;
+        li.style.setProperty('--np-w57-mark',hex[record.annotation.color]||hex.amber);
+        const heading=document.createElement('div');heading.className='np-w57-annotation-heading';
+        const type=document.createElement('span');type.className='np-w57-annotation-type';
+        type.textContent=record.annotation.kind==='marker'?'Маркер':record.annotation.kind==='underline'?'Подчёркивание':'Цитата';
+        heading.append(type);
+        if(record.annotation.kind!=='quote'){
+          const color=document.createElement('span');color.className='np-w57-annotation-color';
+          color.textContent=(colorNames[record.annotation.color]||colorNames.amber);
+          heading.append(color);
         }
+        li.append(heading);
+        const quoteHost=document.createElement('div');quoteHost.className='np-w57-quote-host';
+        appendCompactText(quoteHost,'np-w57-annotation-quote',record.text,96,String(record.id)+':quote');
+        li.append(quoteHost);
+        // Saved fragments are a compact index. Personal notes remain in the
+        // canonical Library; this list neither duplicates nor deletes them.
         const meta=document.createElement('div');meta.className='np-w57-annotation-meta';
-        const state=document.createElement('span');
-        state.textContent=(record.annotation.kind==='marker'?'Маркер':record.annotation.kind==='underline'?'Подчёркнуто':'Цитата')+
-          ' · '+({'amber':'янтарь','sage':'оливка','lime':'лайм','rose':'розовый','blue':'голубой'}[record.annotation.color]||'янтарь');
-        meta.append(state);
-        for(const [action,label] of [['goto','К тексту'],['switch','Сменить тип'],['recolor','Цвет'],['edit','Заметка'],['delete','Удалить']]){
-          const b=document.createElement('button');b.type='button';b.dataset.action=action;
-          b.textContent=action==='edit'?(existingNote?'Изменить заметку':'Добавить заметку'):label;
-          if(action==='recolor')b.title='Выбрать цвет этой пометы';
-          meta.append(b);
-        }
+        const remove=document.createElement('button');remove.type='button';remove.dataset.action='delete';
+        remove.textContent='Удалить';remove.setAttribute('aria-label','Удалить помету');
+        const goto=document.createElement('button');goto.type='button';goto.dataset.action='goto';goto.textContent='К тексту →';
+        meta.append(remove,goto);
         if(!rangeById.has(record.id)){
-          const warn=document.createElement('span');warn.textContent='Фрагмент не найден';warn.title='Текст статьи изменился или фраза неоднозначна';meta.prepend(warn);
+          goto.disabled=true;
+          const warn=document.createElement('span');warn.className='np-w57-anchor-warning';
+          warn.textContent='Место в статье не найдено';warn.title='Цитата сохранена. Исходный текст изменился или привязка неоднозначна.';meta.append(warn);
         }
         li.append(meta);list.append(li);
       }
@@ -243,28 +274,6 @@
       say(canPaint?'Помета сохранена в библиотеке.':
         'Помета сохранена, но этот браузер не поддерживает цветное выделение в тексте.');
       return result.updated||record;
-    }
-    async function updateRecord(id,updater,expected){
-      const owner=window.GBHighlights;
-      if(typeof owner?.mutateLibrary!=='function'){say('Безопасное сохранение недоступно.');return null}
-      const result=await owner.mutateLibrary([qKey],stores=>{
-        const old=stores[qKey],matches=old.filter(x=>x&&sameId(x.id,id));
-        if(matches.length!==1)return{reason:'conflict'};
-        const live=matches[0],positional=live.annotation?.version===1;
-        if(!positional&&!live.color)return{reason:'conflict'};
-        const projected=positional?live:{...live,annotation:{version:0,kind:live.kind||'marker',color:live.color||'amber',noteId:null}};
-        if(expected!==JSON.stringify(projected))return{reason:'conflict'};
-        const updated={...live,annotation:{...live.annotation,
-          kind:live.annotation?.kind||live.kind||'marker',
-          color:live.annotation?.color||live.color||'amber'}};
-        updater(updated);
-        updated.color=updated.annotation.color;
-        updated.kind=updated.annotation.kind;
-        if(!positional)delete updated.annotation;
-        return{changes:{[qKey]:old.map(x=>x===live?updated:x)},result:{updated}};
-      });
-      if(!result.ok){say('Не удалось обновить помету.');return null}
-      repaint();return result.updated;
     }
     // The Product Library owns the same note list and the shared mutation lock.
     // W57 must refuse when that owner is not loaded; no independent fallback.
@@ -357,7 +366,8 @@
     function locate(id){
       const r=rangeById.get(id);
       if(!r)return say('Фрагмент не найден. Исходная цитата сохранена.');
-      section.open=false;
+      // Desktop navigation must retain the user's open saved-fragment list.
+      // On narrow screens only the overlay closes; its accordion stays open.
       window.__NP_UNIVERSAL_PREVIEW__?.closeResearchForAnnotation?.();
       const el=r.startContainer.parentElement?.closest('p,li,blockquote')||r.startContainer.parentElement;
       el?.scrollIntoView({behavior:matchMedia('(prefers-reduced-motion:reduce)').matches?'instant':'smooth',block:'center'});
@@ -451,55 +461,22 @@
       }
       window.getSelection()?.removeAllRanges();
     });
-    palette.addEventListener('click',async e=>{
+    // Palette selects the color for the next explicit selection action only.
+    palette.addEventListener('click',e=>{
       const button=e.target.closest('[data-color]');if(!button)return;
-      const chosenColor=button.dataset.color,targetId=pendingRecolorId;
-      if(targetId){
-        const generation=recolorGeneration;
-        if(recolorInFlight===generation)return;
-        recolorInFlight=generation;
-        let updated;
-        try {updated=await updateRecord(targetId,x=>{x.annotation.color=chosenColor},pendingRecolorSnapshot);}
-        finally {if(recolorInFlight===generation)recolorInFlight=null;}
-        if(recolorGeneration!==generation)return;
-        if(!updated){say('Цвет не сохранён. Выберите цвет ещё раз или нажмите Escape.');return}
-        recolorGeneration++;
-        pendingRecolorId=null;pendingRecolorSnapshot=null;
-        palette.setAttribute('aria-label','Цвет выделения');
-      }
-      currentColor=chosenColor;
+      currentColor=button.dataset.color;
       for(const b of palette.querySelectorAll('button')){
         const chosen=b.dataset.color===currentColor;
         b.setAttribute('aria-pressed',String(chosen));b.style.color=chosen?'#3c2c26':'transparent';
       }
-      say((targetId?'Цвет сохранённой пометы изменён: ':'Выбран цвет: ')+button.getAttribute('aria-label')+'.');
-    });
-    palette.addEventListener('keydown',e=>{
-      if(e.key!=='Escape'||!pendingRecolorId)return;
-      e.preventDefault();e.stopPropagation();
-      const saving=recolorInFlight===recolorGeneration;
-      recolorGeneration++;
-      pendingRecolorId=null;pendingRecolorSnapshot=null;
-      palette.setAttribute('aria-label','Цвет выделения');
-      say(saving?'Палитра закрыта. Начатое сохранение может завершиться.':'Смена цвета отменена. Помета не изменена.');
+      say('Выбран цвет: '+button.getAttribute('aria-label')+'.');
     });
     list.addEventListener('click',async e=>{
       const b=e.target.closest('[data-action]'),li=b?.closest('li[data-id]');if(!li)return;
       const id=li.dataset.id,action=b.dataset.action,record=entries().find(x=>sameId(x.id,id));
       if(!record)return;
-      if(action==='goto'){locate(id);return}
-      if(action==='switch'){
-        await updateRecord(id,x=>{x.annotation.kind=x.annotation.kind==='marker'?'underline':x.annotation.kind==='underline'?'marker':'marker'},JSON.stringify(record));
-      }else if(action==='recolor'){
-        recolorGeneration++;
-        pendingRecolorId=id;pendingRecolorSnapshot=JSON.stringify(record);
-        palette.setAttribute('aria-label','Выберите новый цвет сохранённой пометы');
-        say('Выберите цвет этой пометы в палитре выше. Escape — отмена.');
-        palette.querySelector('[data-color="'+record.annotation.color+'"]')?.focus({preventScroll:true});
-        palette.scrollIntoView({block:'nearest'});
-      }else if(action==='edit'){
-        openNoteEditor(record);
-      }else if(action==='delete'){
+      if(action==='goto'){locate(record.id);return}
+      if(action==='delete'){
         const owner=window.GBHighlights;
         if(typeof owner?.mutateLibrary!=='function'||typeof owner?.restoreDeleted!=='function'){say('Безопасное удаление недоступно.');return}
         const deleted=await owner.mutateLibrary([qKey],stores=>{
@@ -512,7 +489,6 @@
         });
         if(!deleted.ok){say('Не удалось безопасно удалить помету. Повторите попытку.');return}
         // An open draft is never discarded as a side effect of deletion.
-        if(sameId(pendingRecolorId,id)){recolorGeneration++;pendingRecolorId=null;pendingRecolorSnapshot=null;palette.setAttribute('aria-label','Цвет выделения')}
         const receipt=deleted.receipt;
         lastUndo=receipt;repaint();say('Помета удалена. Связанная заметка остаётся в библиотеке. ');
         const undo=document.createElement('button');undo.type='button';undo.textContent='Отменить';
@@ -566,14 +542,10 @@
     function onExternalLibraryStorage(event) {
       if (event.storageArea !== localStorage) return;
       if (event.key === null) {
-        const hadUndo = lastUndo !== null, hadRecolor = pendingRecolorId !== null;
+        const hadUndo = lastUndo !== null;
         lastUndo = null;
-        recolorGeneration++;
-        pendingRecolorId = null;
-        pendingRecolorSnapshot = null;
-        palette.setAttribute('aria-label','Цвет выделения');
         // say() replaces the obsolete Undo button, but not the note editor.
-        if (hadUndo || hadRecolor || pendingNoteId !== null)
+        if (hadUndo || pendingNoteId !== null)
           say(pendingNoteId !== null
             ? 'Данные библиотеки очищены в другой вкладке. Текст заметки остаётся в редакторе.'
             : 'Данные библиотеки очищены в другой вкладке. Прежнее действие недоступно.');
