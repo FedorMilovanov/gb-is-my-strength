@@ -979,8 +979,18 @@ body.np-u-preview.np-u-argon-shell .gbs2-world[data-gill-v16] article[data-reade
  padding:11px 12px 18px!important;overflow-y:auto!important;
  overscroll-behavior:contain;
 }
+#npUniversalDemo.np-u-argon .np-u-right-scroll{
+ --np-u-research-gap:9px;
+}
 #npUniversalDemo.np-u-argon :is(#npUSectionHost,#npUOtherHost){
- display:flex;flex-direction:column;gap:9px;
+ display:flex;flex-direction:column;gap:var(--np-u-research-gap,9px);
+}
+/* The notes and supplemental host are siblings, not children of the
+   section stack. Keep the same rhythm at nonempty group boundaries. */
+#npUniversalDemo.np-u-argon:not(.np-u-research-focused) .np-u-right-scroll > #npW57NotesDetails + #npUSectionHost:not(:empty),
+#npUniversalDemo.np-u-argon:not(.np-u-research-focused) .np-u-right-scroll > #npUSectionHost:not(:empty) + #npUOtherHost:not(:empty),
+#npUniversalDemo.np-u-argon:not(.np-u-research-focused) .np-u-right-scroll > #npW57NotesDetails + #npUSectionHost:empty + #npUOtherHost:not(:empty){
+ margin-block-start:var(--np-u-research-gap,9px);
 }
 /* Original ARGON independent research-window geometry and controls. */
 #npUniversalDemo.np-u-argon .np-u-research-module{

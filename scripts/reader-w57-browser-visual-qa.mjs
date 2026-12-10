@@ -131,6 +131,18 @@ async function sectionFollowChecks(browser,name){
  const {page,item}=s;
  try{
   await page.waitForFunction(()=>window.ReaderState?.getSnapshot()&&window.__NP_UNIVERSAL_PREVIEW__?.ready);
+  await page.evaluate(()=>window.__NP_UNIVERSAL_PREVIEW__.openResearchForAnnotation());
+  await page.waitForFunction(()=>!document.body.classList.contains('np-u-hide-right'));
+  const spacing=await page.evaluate(()=>{
+   const root=document.querySelector('#npUResearch .np-u-right-scroll');
+   const cards=[...root.querySelectorAll('#npW57NotesDetails,.np-u-research-module')].filter(el=>el.getClientRects().length);
+   return {supplemental:cards.some(el=>el.dataset.npUModule==='sources'),
+    gaps:cards.slice(1).map((el,i)=>el.getBoundingClientRect().top-cards[i].getBoundingClientRect().bottom)};
+  });
+  assert.ok(spacing.supplemental,'fixture must include supplemental sources');
+  assert.ok(spacing.gaps.length>1&&spacing.gaps.every(g=>Math.abs(g-9)<1),
+   'research stack gaps, including notes and sources: '+JSON.stringify(spacing));
+  item.researchStackSpacing=spacing;
   const actual=await page.evaluate(()=>window.__NP_UNIVERSAL_PREVIEW__.groups.map(g=>g.id));
   assert.deepEqual(actual,fixture.groups,'major groups must match authored source exactly');
   if(fixture.suffix==='herm')assert.ok(actual.slice(1,-1).length>=2,'expected multiple interior visual groups');
