@@ -1869,6 +1869,30 @@ stages: count 8=8, stage ids одинаковы: True
 
 ---
 
+### F89. Четырнадцатый откат восстановлен; #2496 ЗАКРЫТ live-witness (release=controlPlane=`3e1aac6`); #2522 merged; main = `2f8d81b`; Atlas byte-identical; композиция G6-only; #2519 23/23 зелёные (BEHIND)
+
+**Откат №14 (2026-12-10, ~07:25Z):** дерево снова базовое `3f8f9d9` (overlay 43 файла / 680K). Remote-tip `816a41a` цел. Протокол F73: backup → `/tmp/overlay-backup-1796887596`; `git fetch --deepen=50 origin main` (новый tip найден); `git reset --hard 816a41a`; **byte-verify → ok=41, mismatch=0, not-in-tip=2**. Счёт откатов среды: **14**.
+
+**main `3e1aac6` → `2f8d81b`:** **#2522 squash-merged** (`2026-12-10T06:59:12Z`): «fix(editorial): reconcile Baptist published dateline labels with approved sequence» — 6 файлов (+182/−5): `scripts/metadata-ssot-closure-contract.js`, `scripts/fixtures/editorial-metadata-registry-preservation-test.js`, 4 Baptist `*Body.astro`. **0 Atlas-путей.** Byte-identity: labels `bc14e454…`, `benjamin.json`, `coordinate-spaces.json`, `data/scripture-search-index.json`, `js/search.js`, `llms.txt`, `karty/avraam/route.json` — все IDENTICAL. (Родитель `2f8d81b` = `3e1aac6`, squash; проверено локально.)
+
+**#2496 — цикл полностью закрыт (владелец/SYSTEM MAX):** merged `05:06:58Z` (squash; pre-merge 36/36 workflows SUCCESS); W420 checkpoint `05:54:29Z` (`7576621151`: Pages build PASS, promotion queued); **live release witness ACCEPTED `07:00:20Z`** (`7578062443`): Release SHA = Control-plane SHA = **`3e1aac6`**, deploy run **48477046903 · attempt 1**, candidate tree `sha256:2bcaab39…`, route `/articles/diotrefy-nashego-vremeni/` 200 / 370441 bytes, publication/source authority `true` / `148`. Прежний freeze-гейт снят и закрыт. Последовательная интеграция формально разблокирована (owner/SYSTEM MAX); наша полоса по-прежнему ничего не интеграет.
+
+**#2519 (genealogy residual acceptance) — все проверки зелёные, но BEHIND:** A05 (`7578484293`, 07:20:44Z): **23/23 pass / 3 skipped / 0 pending**; `a4-paper` признан флейком (тот же шаг прошёл на `7583de74e`; PR не трогает Nagornaya); три прежних замечания A05 закрыты (`v2/meta.json` хэш; regen 3 строки `amos_lk`; `interactionWidth` + edge-priority); kinship-guard #2518 и cluster-coverage проходят; детерминированная сверка источников без расхождений. **mergeState = BEHIND на 2 чужих коммита (#2496, #2522)**; draft=false; дифф 0 Atlas-путей. **По словам A05 — «по моей части PR закрыт»; мердж — за владельца/SYSTEM MAX** (последовательная интеграция).
+
+**#2517 W41** (`7576808563`, 06:02:57Z): `SitesAnalytics-Daily` завершён 09:00:45 local, exit 0; GB за окно 2026-11-07..12-06: Google Search Console 14 clicks / 289 impressions; Yandex Webmaster 236 / 6,924; **Metrika totals `[0,0,0]` для обоих counter'ов** (`108779157`, `108353327`); `measurement_coverage_proxy = 0.0` — indicator расследования, не доказательство дефекта; **W37-политика остаётся UNAPPROVED** («this comment is evidence only, not owner approval»). Без наших действий.
+
+**#2520 W420** (`7576682976`, 05:56:50Z): G09-аудит — publishable adapter материализует pending parent-связи как обычные solid-рёбра (11 из 12 якорей Jacob→son; `publishableAdapter.mjs` не тащит refsStatus; `layout.ts`/`GenealogyTree.tsx` не рендерят review-pending иначе); рекомендован bounded fix (relation-evidence lookup, refsStatus на рёбрах, dash+lower-contrast). Writer-lane/SYSTEM MAX scope; **не Atlas, не мы**.
+
+**Прочее без изменений по существу:** #2454 (D2 `kmPerUnit`) — новых комментариев нет (max — 05-дек, W232); двойное свидетельство в силе; **#2462** (A03 Atlas print/export) — head `67a2864e2`, draft, **дифф 0 Atlas-путей**; **#2523** — новый PR «fix(ci): install locked dependencies before Scripture autofix contract» (`76bec89ac`), не Atlas; **#2479** — последний апдейт (20:48Z Dec 9) — cross-ref #2519; **#2454/#2448** — owner-silence.
+
+**Композиция ours×`2f8d81b` + F62 (Node 22.22.3):** merge-tree даёт единственный конфликт `atlas-gate.js` (снимается F62); gate-avraam **1 красный = pre-existing G6**; `atlas-data-check` green (123/14/3/77/40/66; 144 вхождений в 11 картах); placement **127/0**; promote-places-contract **26/26**; labels-freshness-contract **PASS**. Ожидаемый sha регена labels владельцем — `bd8e8d6a…`.
+
+**Внешние публикации:** не отправлялись. Foreign untracked intact (`ARGUS-7.md`, `a380967a.md`). **После F89-пуша** 0 check-runs на нашем tip сверим. **Ноль вопросов/замечаний к нашей полосе.**
+
+**За владельцем (обновлено):** 1) последовательная интеграция (owner/SYSTEM MAX; freeze закрыт; Atlas-интеграция owner-led, база `2f8d81b`); 2) #2519 merge (23/23 зелёные; BEHIND-2; A05 снял свои замечания); 3) W37 policy confirm/correct (`108779157` prod-only + consent-gated, `108353327` только Pages-хост); 4) #2520 Line E — назвать независимого ревьюера; 5) интеграционный F75 (база `2f8d81b`); 6) D4 36+2; A09 Gill III/IV; D2 `kmPerUnit`; G6 ACK; KA; D2/E1; enforce-hosts; labels `bd8e8d6a…`; A07 патч `matfeya:2` (owner-merged PR → 1388/3549); golden «ДА».
+
+---
+
 ### 7а. Пробел в охвате, который я обнаружил по ходу
 
 `atlas-gate.js`, `atlas-label-audit.js`, `atlas-data-check.js` и `atlas-inventory.js` **не вызываются ни из одного workflow**. Все четыре — ручные инструменты. Практическое следствие: у Atlas нет автоматического гейта качества данных в CI; `maps:validate` (в `validate:static-publication`) вызывает только `validate-map-routes.js` + `check-map-publication-status.js`, где проверяется публикация и структура маршрута, но не коллизии подписей, не геометрия маркеров и не инвентарь. Поэтому дефект D1 мог жить незамеченным: он никогда не запускался там, где кто-то смотрит на результат.
