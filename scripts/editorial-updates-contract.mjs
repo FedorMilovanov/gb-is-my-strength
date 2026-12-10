@@ -9,6 +9,12 @@ import assert from 'node:assert/strict';
 import { assertPublishedEditorialUpdate, hasExplicitUpdateDate } from '../src/lib/editorial-update-admission.mjs';
 
 // Permanent negative controls for the same admission function used by Astro.
+for (const date of ['2026-02-30T12:30:00+03:00', '2026-04-31T12:30:00Z', '1900-02-29T12:30:00Z', '2026-12-10T24:00:00Z', '2026-11-13T12:60:00Z', '2026-11-13T12:30:00+24:00']) {
+  assert.equal(hasExplicitUpdateDate(date), false, 'Invalid civil timestamp: ' + date);
+}
+for (const date of ['2000-02-29T12:30:00Z', '2024-02-29T12:30:00Z', '2026-11-13T12:30:00+03:00', '2026-11-13T12:30:00+0300', '2026-11-13T09:30:00.000Z', '2026-11-13T09:30Z']) {
+  assert.equal(hasExplicitUpdateDate(date), true, 'Valid explicit timestamp: ' + date);
+}
 const fixtureEntry = { id: 'admission-fixture', articleUrl: '/articles/fixture/', date: '2026-01-02T00:00:00Z' };
 const fixtureArticle = { type: 'article', url: fixtureEntry.articleUrl, publishedTime: '2026-01-01T00:00:00Z', modifiedTime: '2026-01-03T00:00:00Z' };
 const fixtureOwner = { status: 'production-dist' };

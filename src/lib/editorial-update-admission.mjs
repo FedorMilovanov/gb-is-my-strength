@@ -1,7 +1,10 @@
 /** Shared build-time editorial admission; no independent publication registry. */
 /** @param {unknown} value */
 export function hasExplicitUpdateDate(value) {
-  return typeof value === 'string' && /^\d{4}-\d{2}-\d{2}T.*(?:Z|[+-]\d{2}:?\d{2})$/.test(value) && Number.isFinite(Date.parse(value));
+  if (typeof value !== 'string' || !/^\d{4}-\d{2}-\d{2}T(?:[01]\d|2[0-3]):[0-5]\d(?::[0-5]\d(?:\.\d+)?)?(?:Z|[+-]\d{2}:?\d{2})$/.test(value) || !Number.isFinite(Date.parse(value))) return false;
+  // Date.parse can roll 30 February or 31 April into the next month.
+  const day = new Date(value.slice(0, 10) + 'T00:00:00Z');
+  return Number.isFinite(day.getTime()) && day.toISOString().slice(0, 10) === value.slice(0, 10);
 }
 
 /**
