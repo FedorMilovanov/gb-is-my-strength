@@ -45,13 +45,21 @@ const source = fs.readFileSync(SEARCH_FILE, 'utf8');
 const manifest = JSON.parse(fs.readFileSync(MANIFEST_FILE, 'utf8'));
 const registry = loadBibleRegistry(ROOT);
 const manifestReferences = new Map();
-let unparsedLegacyReferences = 0;
+// Forms the core parser cannot read (it has no range grammar). They are not coverage
+// holes: the search consumer normalises them and `search-scripture-declared-reference-
+// coverage-contract.mjs` gates that. Collected here so the summary states the fact
+// instead of implying the forms are outside the product.
+const unparsedForms = new Map();
+let unparsedDeclarations = 0;
 
 for (const item of manifest.items || []) {
   for (const reference of splitReferences(item.scripture)) {
     const id = referenceId(reference, registry);
     if (!id) {
-      unparsedLegacyReferences += 1;
+      unparsedDeclarations += 1;
+      const owners = unparsedForms.get(reference) || [];
+      owners.push(item.url || item.id || '(unknown)');
+      unparsedForms.set(reference, owners);
       continue;
     }
     const owners = manifestReferences.get(id) || [];
@@ -94,5 +102,13 @@ if (!source.includes(expectedGeneralArray)) {
 }
 
 if (!process.exitCode) {
-  console.log(`Search Scripture suggestion contract passed: ${EXPECTED_SUGGESTIONS.length} truthful suggestions, ${manifestReferences.size} parseable manifest references, ${unparsedLegacyReferences} legacy forms intentionally outside this S0 contract.`);
+  const unparsed = [...unparsedForms.entries()]
+    .map(([form, owners]) => `${form} ×${owners.length}`)
+    .join(', ');
+  console.log(
+    `Search Scripture suggestion contract passed: ${EXPECTED_SUGGESTIONS.length} truthful suggestions, `
+    + `${manifestReferences.size} manifest references the core parser reads, `
+    + `${unparsedDeclarations} range declarations in ${unparsedForms.size} distinct forms the core parser cannot read (${unparsed}) `
+    + `— the search consumer resolves them and search-scripture-declared-reference-coverage-contract.mjs gates that.`,
+  );
 }

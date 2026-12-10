@@ -33,13 +33,13 @@
       "id": "postdiluvian",
       "name": "Послепотопный мир",
       "amStart": 1658,
-      "amEnd": 1948,
+      "amEnd": 2008,
       "color": "#6B8E4E"
     },
     {
       "id": "patriarchs",
       "name": "Патриархи",
-      "amStart": 1948,
+      "amStart": 2008,
       "amEnd": 2315,
       "color": "#C4A04A"
     },
@@ -494,7 +494,7 @@
       "id": "cainan_2",
       "name": {
         "ru": "Каинан (Лк 3:36)",
-        "he": "Καιναν"
+        "greek": "Καιναν"
       },
       "father": "arphaxad",
       "spouse": [],
@@ -732,8 +732,8 @@
         "mt": {
           "ageAtSon": 100,
           "lifespan": 175,
-          "birthAM": 1948,
-          "deathAM": 2123
+          "birthAM": 2008,
+          "deathAM": 2183
         }
       },
       "ref": "Быт 11:26–25:11; Мф 1:2; Рим 4; Гал 3; Евр 11:8",
@@ -760,8 +760,8 @@
       "chronology": {
         "mt": {
           "lifespan": 127,
-          "birthAM": 1958,
-          "deathAM": 2085
+          "birthAM": 2018,
+          "deathAM": 2145
         }
       },
       "ref": "Быт 11:29–23:2; Евр 11:11",
@@ -790,8 +790,8 @@
         "mt": {
           "ageAtSon": 60,
           "lifespan": 180,
-          "birthAM": 2048,
-          "deathAM": 2228
+          "birthAM": 2108,
+          "deathAM": 2288
         }
       },
       "ref": "Быт 21:1–35:29; Мф 1:2; Евр 11:9",
@@ -832,8 +832,8 @@
       "chronology": {
         "mt": {
           "lifespan": 147,
-          "birthAM": 2108,
-          "deathAM": 2255
+          "birthAM": 2168,
+          "deathAM": 2315
         }
       },
       "ref": "Быт 25:26–49:33; Мф 1:2; Лк 3:34",
@@ -1579,10 +1579,7 @@
       "chronology": null,
       "ref": "Быт 29-30, 49",
       "lineage": "neutral",
-      "significance": {
-        "ru": "Неффалим",
-        "he": "נַפְתָּלִי"
-      },
+      "significance": "«Теревинф рослый, распускающий прекрасные ветви» (Быт 49:21).",
       "era": "patriarchs",
       "gender": "m",
       "role": "patriarch",
@@ -3129,7 +3126,7 @@
       "id": "heli_lk",
       "name": {
         "ru": "Илий",
-        "he": "Ἠλὶ"
+        "greek": "Ἠλὶ"
       },
       "father": "matthat_lk2",
       "mother": null,
