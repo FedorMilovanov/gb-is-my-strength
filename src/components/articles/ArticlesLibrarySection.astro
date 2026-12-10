@@ -10,8 +10,8 @@
  */
 import searchManifest from '../../../data/search-manifest.json';
 import pageOwnership from '../../../migration/page-ownership.json';
-import { editorialDate, updatesForArticle } from '../../lib/editorial-updates';
-import { isPublishedRoute } from '../../lib/editorial-update-admission.mjs';
+import { editorialDate, publishedEditorialUpdates, updatesForArticle } from '../../lib/editorial-updates';
+import { hasExplicitUpdateDate, isPublishedRoute } from '../../lib/editorial-update-admission.mjs';
 
 interface PublicationRecord {
   status?: string;
@@ -31,6 +31,7 @@ interface CatalogItem extends PublicationRecord {
   readTime?: number;
   image?: string;
   priority?: number;
+  publishedTime?: string;
   modifiedTime?: string;
 }
 
@@ -118,6 +119,14 @@ const items = manifestItems
   .filter((item) => item.type === 'article' && routeIsPublished(item))
   .sort(byEditorialOrder);
 
+// New means initial publication, not a modifiedTime bump. Include all equal
+// timestamps at the fifth-item boundary; a verified update takes precedence.
+const updatedRoutes = new Set(publishedEditorialUpdates.map(update => update.articleUrl));
+const recent = items.filter(item => !updatedRoutes.has(item.url) && hasExplicitUpdateDate(item.publishedTime))
+  .sort((a, b) => Date.parse(b.publishedTime || '') - Date.parse(a.publishedTime || ''));
+const newCutoff = recent.length ? Date.parse(recent[Math.min(4, recent.length - 1)].publishedTime || '') : Infinity;
+const newRoutes = new Set(recent.filter(item => Date.parse(item.publishedTime || '') >= newCutoff).map(item => item.url));
+
 // A navigation projection of the SAME item set, not another catalog registry.
 const topics = [...new Set(items.map((item) => item.section || 'Другие материалы'))].map((name) => ({
   name,
@@ -135,23 +144,30 @@ const plural = (count: number, one: string, few: string, many: string) => {
     <div><p class="eyebrow">Библиотека издания</p><h2 id="hLibraryLabel">Выберите направление</h2></div>
     <p class="articles-count"><strong>{items.length}</strong> {plural(items.length, 'материал', 'материала', 'материалов')}<span>{series.length} {plural(series.length, 'серия и сборник', 'серии и сборника', 'серий и сборников')}</span></p>
   </div>
+  <div class="articles-catalog-filters" data-catalog-filters hidden role="group" aria-label="Виды материалов">
+    <button type="button" data-catalog-filter="all" aria-pressed="true" aria-controls="catalog-materials">Все</button>
+    <button type="button" data-catalog-filter="new" aria-pressed="false" aria-controls="catalog-materials">Новые</button>
+    <button type="button" data-catalog-filter="updated" aria-pressed="false" aria-controls="catalog-materials">Обновлённые</button>
+    <span class="articles-catalog-filter-status" data-catalog-filter-status role="status"></span>
+  </div>
   <nav class="articles-topics" aria-label="Рубрики каталога" data-catalog-topics>
     <ul>
-      {topics.map((topic) => <li><a href={`#${topic.id}`}><span>{topic.name}</span><span class="articles-topic-count">{topic.items.length}</span></a></li>)}
+      {topics.map((topic) => <li data-catalog-topic-nav={topic.id}><a href={`#${topic.id}`}><span>{topic.name}</span><span class="articles-topic-count" data-catalog-topic-count>{topic.items.length}</span></a></li>)}
     </ul>
     {series.length > 0 && <a class="articles-series-jump" href="#catalog-series">Серии и сборники <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M12 4v16m-6-6 6 6 6-6" /></svg></a>}
   </nav>
 
   <section class="h-articles-group articles-materials" id="catalog-materials" aria-labelledby="hArticlesLabel" tabindex="-1">
-    <div class="articles-section-heading"><h2 id="hArticlesLabel">Все материалы</h2><p>Полный каталог по рубрикам</p></div>
+    <div class="articles-section-heading"><h2 id="hArticlesLabel" data-catalog-materials-title>Все материалы</h2><p data-catalog-materials-description>Полный каталог по рубрикам</p></div>
+    <p data-catalog-filter-empty hidden>Нет материалов этой категории.</p>
     {topics.map((topic) => (
-      <section class="articles-topic" aria-labelledby={topic.id}>
-        <div class="articles-topic-heading"><h3 id={topic.id} tabindex="-1">{topic.name}</h3><span>{topic.items.length} {plural(topic.items.length, 'материал', 'материала', 'материалов')}</span></div>
+      <section class="articles-topic" aria-labelledby={topic.id} data-catalog-topic={topic.id}>
+        <div class="articles-topic-heading"><h3 id={topic.id} tabindex="-1">{topic.name}</h3><span data-catalog-topic-label={`${topic.items.length} ${plural(topic.items.length, 'материал', 'материала', 'материалов')}`}>{topic.items.length} {plural(topic.items.length, 'материал', 'материала', 'материалов')}</span></div>
         <ul class="h-article-list h-article-list--grid">
           {topic.items.map((item) => {
             const latestUpdate = updatesForArticle(item.url)[0];
             return (
-            <li class="h-article-card">
+            <li class="h-article-card" data-catalog-article={latestUpdate ? 'updated' : newRoutes.has(item.url) ? 'new' : 'other'}>
               <a href={item.url} class="articles-entry" data-catalog-route={item.url}>
                 <!-- Text-first index: original covers stay in manifest/articles, not an OG-download gallery. -->
                 <div class="h-article-body">
@@ -161,6 +177,7 @@ const plural = (count: number, one: string, few: string, many: string) => {
                     {Number.isFinite(item.readTime) && <span class="h-meta-time">{item.readTime} мин</span>}
                     {item.section && item.section !== topic.name && <span class="h-meta-tag h-meta-tag--neutral">{item.section}</span>}
                     {latestUpdate && <span class="h-meta-tag h-meta-tag--neutral" data-catalog-editorial-update={latestUpdate.id}>Обновлено: <time datetime={latestUpdate.date}>{editorialDate(latestUpdate.date)}</time></span>}
+                    {!latestUpdate && newRoutes.has(item.url) && item.publishedTime && <span class="h-meta-tag h-meta-tag--neutral" data-catalog-new-publication>Опубликовано: <time datetime={item.publishedTime}>{editorialDate(item.publishedTime)}</time></span>}
                   </div>
                   {item.description && <p class="h-article-abstract">{item.description}</p>}
                 </div>
@@ -197,3 +214,54 @@ const plural = (count: number, one: string, few: string, many: string) => {
   )}
 
 </section>
+
+<script is:inline>
+(() => {
+  const root = document.querySelector('[data-catalog-source]');
+  const controls = root?.querySelector('[data-catalog-filters]');
+  if (!root || !controls) return;
+  const buttons = Array.from(controls.querySelectorAll('[data-catalog-filter]'));
+  const topics = Array.from(root.querySelectorAll('[data-catalog-topic]'));
+  const nav = new Map(Array.from(root.querySelectorAll('[data-catalog-topic-nav]'), node => [node.dataset.catalogTopicNav, node]));
+  const status = controls.querySelector('[data-catalog-filter-status]');
+  const empty = root.querySelector('[data-catalog-filter-empty]');
+  const title = root.querySelector('[data-catalog-materials-title]');
+  const description = root.querySelector('[data-catalog-materials-description]');
+  if (!status || !empty || !title || !description || buttons.length !== 3 || !topics.length || topics.some(topic => !nav.has(topic.dataset.catalogTopic))) return;
+  const headings = { all: ['Все материалы', 'Полный каталог по рубрикам'], new: ['Новые публикации', 'Последние пять первичных публикаций, включая совпадающие даты, без редакционных обновлений'], updated: ['Обновлённые материалы', 'Статьи с опубликованными редакционными событиями'] };
+  let selected = 'all';
+  function render(mode) {
+    let total = 0;
+    for (const topic of topics) {
+      let count = 0;
+      for (const card of topic.querySelectorAll('[data-catalog-article]')) {
+        card.hidden = mode !== 'all' && card.dataset.catalogArticle !== mode;
+        if (!card.hidden) count++;
+      }
+      topic.hidden = count === 0;
+      const navItem = nav.get(topic.dataset.catalogTopic);
+      navItem.hidden = topic.hidden;
+      navItem.querySelector('[data-catalog-topic-count]').textContent = String(count);
+      const label = topic.querySelector('[data-catalog-topic-label]');
+      label.textContent = mode === 'all' ? label.dataset.catalogTopicLabel : 'Материалов: ' + count;
+      total += count;
+    }
+    buttons.forEach(button => button.setAttribute('aria-pressed', String(button.dataset.catalogFilter === mode)));
+    status.textContent = 'Показано материалов: ' + total;
+    empty.hidden = total !== 0;
+    title.textContent = headings[mode][0];
+    description.textContent = headings[mode][1];
+  }
+  for (const button of buttons) button.addEventListener('click', () => {
+    const mode = button.dataset.catalogFilter;
+    if (!Object.hasOwn(headings, mode)) return;
+    selected = mode;
+    render(selected);
+  });
+  // Printing retains the original full catalog, independent of screen selection.
+  window.addEventListener('beforeprint', () => render('all'));
+  window.addEventListener('afterprint', () => render(selected));
+  render(selected);
+  controls.hidden = false;
+})();
+</script>
