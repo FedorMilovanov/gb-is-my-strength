@@ -291,7 +291,35 @@
     runId: 0,
     suppressEnd: false,
     engine: null,
+    nativePlaybackStarted: false,
+    nativePlaybackError: null,
+    voskPlaybackStarted: false,
   };
+
+  function speechAvailability() {
+    if (!('speechSynthesis' in window) || typeof window.SpeechSynthesisUtterance !== 'function') {
+      return 'unavailable';
+    }
+    try {
+      var voices = window.speechSynthesis.getVoices() || [];
+      if (voices.length > 0 && !pickRuVoice()) return 'no-voice';
+    } catch (_) {}
+    return 'available';
+  }
+
+  function syncLegacyPlaybackTruth() {
+    if (window.GBReaderTTS && typeof window.GBReaderTTS.getState === 'function') return;
+    var snapshot = {
+      engine: ttsState.engine,
+      phase: ttsState.paused ? 'paused' : (ttsState.utterance || ttsState.chunks.length ? 'playing' : 'idle'),
+      nativePlaybackStarted: !!ttsState.nativePlaybackStarted,
+      nativePlaybackError: ttsState.nativePlaybackError,
+      voskPlaybackStarted: !!ttsState.voskPlaybackStarted,
+      speechAvailability: speechAvailability(),
+    };
+    window.__gbFallbackTtsTruth = snapshot;
+    try { window.dispatchEvent(new CustomEvent('gb:tts-playback-truth', { detail: snapshot })); } catch (_) {}
+  }
 
   // Не зависит от того, успел ли уже подгрузиться js/vosk-tts-engine.js
   // (он лениво подключается только внутри resolveTtsEngine()) — просто проверяет,
@@ -334,7 +362,7 @@
   }
 
   var _voskEngineScriptPromise = null;
-  var VOSK_ENGINE_SRC = '/js/vosk-tts-engine.js?v=2f4a99f4';
+  var VOSK_ENGINE_SRC = '/js/vosk-tts-engine.js?v=868168e5';
   var TTS_NOTICE_CSS_SRC = '/css/tts-download-notice.css?v=a72ba924';
   var fallbackTtsNoticeTimer = null;
 
@@ -397,25 +425,127 @@
     return el;
   }
 
+  function resolveFallbackPlaybackTruth() {
+    var readerState = null;
+    try {
+      if (window.GBReaderTTS && typeof window.GBReaderTTS.getState === 'function') {
+        readerState = window.GBReaderTTS.getState();
+      }
+    } catch (_) {}
+    var activeReader = readerState || {
+      engine: ttsState.engine,
+      phase: ttsState.paused ? 'paused' : (ttsState.utterance || ttsState.chunks.length ? 'playing' : 'idle'),
+      nativePlaybackStarted: !!ttsState.nativePlaybackStarted,
+      nativePlaybackError: ttsState.nativePlaybackError,
+      voskPlaybackStarted: !!ttsState.voskPlaybackStarted,
+      speechAvailability: speechAvailability(),
+    };
+    var voskStarted = Boolean(
+      activeReader && activeReader.voskPlaybackStarted === true && activeReader.engine === 'vosk' &&
+      (activeReader.phase === 'playing' || activeReader.phase === 'paused')
+    );
+    var nativeStarted = Boolean(
+      activeReader && activeReader.nativePlaybackStarted === true && activeReader.engine === 'webspeech' &&
+      (activeReader.phase === 'playing' || activeReader.phase === 'starting' || activeReader.phase === 'paused')
+    );
+    var nativeError = activeReader && activeReader.nativePlaybackError ? String(activeReader.nativePlaybackError) : null;
+    var availability = activeReader && activeReader.speechAvailability ? activeReader.speechAvailability : speechAvailability();
+    return {
+      nativeStarted: nativeStarted,
+      nativeError: nativeError,
+      voskStarted: voskStarted,
+      speechAvailability: availability,
+      nativeState: nativeStarted ? 'active' : nativeError ? 'error' : availability !== 'available' ? availability : 'unstarted',
+    };
+  }
+
   function showFallbackTtsStatus(stateName, options) {
     options = options || {};
     ensureFallbackTtsNoticeStyles();
     clearTimeout(fallbackTtsNoticeTimer);
     var el = getFallbackTtsNotice();
+    var truth = resolveFallbackPlaybackTruth();
     var title = el.querySelector('.gb-tts-download-notice__title');
     var meta = el.querySelector('.gb-tts-download-notice__meta');
     var action = el.querySelector('.gb-tts-download-notice__action');
-    var map = {
-      browser: ['Сейчас системный голос', 'Улучшенный голос проверяется в фоне', null, ''],
-      preparing: ['Проверяем улучшенный голос', 'Системный голос уже работает', null, ''],
-      disabled: ['Улучшенный голос отключён', 'Сейчас используется системный голос', 'enable', 'Включить'],
-      'save-data': ['Включена экономия трафика', 'Системный голос работает · модель около 280 МБ', 'manual', 'Загрузить'],
-      error: ['Улучшенный голос не запустился', 'Системный голос продолжает работать', 'retry', 'Повторить'],
-      selected: ['Работает улучшенный голос', 'Локальная модель · текст никуда не отправляется', null, ''],
-      ready: ['Улучшенный голос готов', 'Можно включить его сейчас или позже через PLAY', 'switch', 'Включить сейчас']
-    };
-    var row = map[stateName] || map.error;
-    el.setAttribute('data-state', stateName);
+    var resolvedState = stateName;
+    var row;
+    if (stateName === 'browser') {
+      if (truth.nativeStarted) {
+        row = ['Сейчас системный голос', 'Улучшенный голос проверяется в фоне', null, ''];
+      } else if (truth.nativeError) {
+        resolvedState = 'error';
+        row = ['Системный голос не запустился', 'Пробуем подготовить улучшенный голос', null, ''];
+      } else if (truth.speechAvailability !== 'available') {
+        row = ['Системный голос недоступен', 'Пробуем подготовить улучшенный голос', null, ''];
+      } else {
+        row = ['Запускаем системный голос', 'Улучшенный голос проверяется в фоне', null, ''];
+      }
+    } else if (stateName === 'preparing') {
+      row = [
+        'Проверяем улучшенный голос',
+        truth.nativeStarted
+          ? 'Системный голос уже работает'
+          : truth.nativeError
+          ? 'Системный голос не запустился'
+          : truth.speechAvailability !== 'available'
+          ? 'В браузере нет доступного русского голоса'
+          : 'Подготовка локального голоса',
+        null,
+        ''
+      ];
+    } else if (stateName === 'disabled') {
+      row = [
+        'Улучшенный голос отключён',
+        truth.nativeStarted
+          ? 'Сейчас используется системный голос'
+          : truth.nativeError
+          ? 'Системный голос не запустился'
+          : truth.speechAvailability !== 'available'
+          ? 'Загрузка отключена · системный голос недоступен'
+          : 'Автозагрузка локальной модели отключена',
+        'enable',
+        'Включить'
+      ];
+    } else if (stateName === 'save-data') {
+      row = [
+        'Включена экономия трафика',
+        truth.nativeStarted
+          ? 'Системный голос работает · модель около 280 МБ'
+          : truth.nativeError
+          ? 'Системный голос не запустился · модель около 280 МБ'
+          : truth.speechAvailability !== 'available'
+          ? 'Системный голос недоступен · модель около 280 МБ'
+          : 'Автозагрузка отложена · модель около 280 МБ',
+        'manual',
+        'Загрузить'
+      ];
+    } else if (stateName === 'selected') {
+      if (truth.voskStarted) {
+        row = ['Работает улучшенный голос', 'Локальная модель · текст никуда не отправляется', null, ''];
+      } else {
+        resolvedState = 'ready';
+        row = ['Улучшенный голос выбран', 'Начнёт говорить с текущего фрагмента', null, ''];
+      }
+    } else if (stateName === 'ready') {
+      row = ['Улучшенный голос готов', 'Можно включить его сейчас или позже через PLAY', 'switch', 'Включить сейчас'];
+    } else {
+      resolvedState = 'error';
+      row = [
+        'Улучшенный голос не запустился',
+        truth.nativeStarted
+          ? 'Системный голос продолжает работать'
+          : truth.nativeError
+          ? 'Системный голос также завершился ошибкой'
+          : truth.speechAvailability !== 'available'
+          ? 'В этом браузере нет доступного запасного голоса'
+          : 'Локальный голос не удалось запустить',
+        'retry',
+        'Повторить'
+      ];
+    }
+    el.setAttribute('data-state', resolvedState);
+    el.setAttribute('data-native-state', truth.nativeState);
     if (title) title.textContent = options.title || row[0];
     if (meta) meta.textContent = options.meta || row[1];
     if (action) {
@@ -430,8 +560,8 @@
     // WebKit may defer requestAnimationFrame while the page is settling; queuing
     // visibility there lets later states overwrite the still-hidden browser notice.
     el.classList.add('is-visible');
-    var autoHide = options.autoHide || (stateName === 'ready' ? 8500
-      : (stateName === 'error' || stateName === 'disabled' || stateName === 'save-data') ? 9000 : 0);
+    var autoHide = options.autoHide || (resolvedState === 'ready' ? 8500
+      : (resolvedState === 'error' || resolvedState === 'disabled' || resolvedState === 'save-data') ? 9000 : 0);
     if (autoHide) {
       fallbackTtsNoticeTimer = setTimeout(function hideFallbackNotice() {
         if (el.matches(':hover') || el.contains(document.activeElement)) {
@@ -570,8 +700,11 @@
       ttsState.suppressEnd = true;
       cancelActiveEngine();
       ttsState.utterance = null;
+      ttsState.nativePlaybackStarted = false;
+      ttsState.voskPlaybackStarted = false;
       ttsState.engine = 'vosk';
       ttsState.suppressEnd = false;
+      syncLegacyPlaybackTruth();
       reportTtsOutcome('vosk');
       showVoskStatus('selected', { autoHide: 1800 });
       if (!ttsState.paused && ttsState.chunkIdx < ttsState.chunks.length) {
@@ -580,6 +713,8 @@
       }
       return;
     }
+    ttsState.nativePlaybackStarted = false;
+    syncLegacyPlaybackTruth();
     showVoskStatus('selected', { autoHide: 1800 });
   }
 
@@ -603,7 +738,7 @@
       showVoskStatus('selected', { autoHide: 1800 });
       return Promise.resolve('vosk');
     }
-    if ('speechSynthesis' in window) {
+    if ('speechSynthesis' in window && typeof window.SpeechSynthesisUtterance === 'function') {
       showVoskStatus('browser');
       warmVoskInBackground({ preserveBrowserStatus: true });
       return Promise.resolve('webspeech');
@@ -819,7 +954,14 @@
       }
       // Если ошибка — стопаем чисто, без infinite loop
       console.warn('[gbx-tts] chunk error:', (e && e.error) || e);
-      if (ttsState.engine === 'vosk') reportTtsIssue('chunk_playback: ' + ((e && (e.error || e.message)) || e));
+      if (ttsState.engine === 'vosk') {
+        ttsState.voskPlaybackStarted = false;
+        reportTtsIssue('chunk_playback: ' + ((e && (e.error || e.message)) || e));
+      } else {
+        ttsState.nativePlaybackStarted = false;
+        ttsState.nativePlaybackError = String((e && (e.error || e.message)) || e || 'speech-error');
+      }
+      syncLegacyPlaybackTruth();
       ttsState.utterance = null;
       setEmberState('idle');
     }
@@ -834,6 +976,12 @@
     u.lang = 'ru-RU';
     if (!ttsState.voice) ttsState.voice = pickRuVoice();
     if (ttsState.voice) u.voice = ttsState.voice;
+    u.onstart = function () {
+      if (runId !== ttsState.runId) return;
+      ttsState.nativePlaybackStarted = true;
+      ttsState.nativePlaybackError = null;
+      syncLegacyPlaybackTruth();
+    };
     u.onboundary = function (ev) {
       // Continuous ring: without this the ring only advanced on chunk ends
       // (~every 200 chars), which on a long article reads as "no progress".
@@ -876,6 +1024,10 @@
     ttsState.paused = false;
     ttsState.utterance = null;
     ttsState.engine = null;
+    ttsState.nativePlaybackStarted = false;
+    ttsState.nativePlaybackError = null;
+    ttsState.voskPlaybackStarted = false;
+    syncLegacyPlaybackTruth();
     resolveTtsEngine().then(function (engine) {
       if (myRun !== ttsState.runId) return; // stopped/replayed/navigated while we waited
       if (!engine) { showToast('Не удалось запустить озвучку', false); setEmberState('idle'); return; }
@@ -952,6 +1104,10 @@
     ttsState.chunkIdx = 0;
     ttsState.spokenChars = 0;
     ttsState.engine = null;
+    ttsState.nativePlaybackStarted = false;
+    ttsState.nativePlaybackError = null;
+    ttsState.voskPlaybackStarted = false;
+    syncLegacyPlaybackTruth();
     followState.active = false;
     mediaSessionSet('none');
     setEmberState('idle');

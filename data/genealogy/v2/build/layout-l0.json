@@ -56,7 +56,7 @@
    "h": 64,
    "label": "Авраам",
    "refRu": "Быт 11:26",
-   "am": 1948,
+   "am": 2008,
    "era": "patriarchs",
    "golden": true,
    "messiah": false
@@ -71,7 +71,7 @@
    "h": 64,
    "label": "Исаак",
    "refRu": "Быт 17:19",
-   "am": 2048,
+   "am": 2108,
    "era": "patriarchs",
    "golden": true,
    "messiah": false
@@ -86,7 +86,7 @@
    "h": 64,
    "label": "Иаков",
    "refRu": "Быт 25:26",
-   "am": 2108,
+   "am": 2168,
    "era": "patriarchs",
    "golden": true,
    "messiah": false

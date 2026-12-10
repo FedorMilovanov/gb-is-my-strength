@@ -3176,8 +3176,8 @@
     "mt": {
      "ageAtSon": 100,
      "lifespan": 175,
-     "birthAM": 1948,
-     "deathAM": 2123
+     "birthAM": 2008,
+     "deathAM": 2183
     }
    },
    "disputed": null,
@@ -3375,8 +3375,8 @@
    "chronology": {
     "mt": {
      "lifespan": 127,
-     "birthAM": 1958,
-     "deathAM": 2085
+     "birthAM": 2018,
+     "deathAM": 2145
     }
    },
    "disputed": null,
@@ -3957,8 +3957,8 @@
     "mt": {
      "ageAtSon": 60,
      "lifespan": 180,
-     "birthAM": 2048,
-     "deathAM": 2228
+     "birthAM": 2108,
+     "deathAM": 2288
     }
    },
    "disputed": null,
@@ -5557,8 +5557,8 @@
    "chronology": {
     "mt": {
      "lifespan": 147,
-     "birthAM": 2108,
-     "deathAM": 2255
+     "birthAM": 2168,
+     "deathAM": 2315
     }
    },
    "disputed": null,
@@ -6235,10 +6235,7 @@
    "lineage": "neutral",
    "era": "patriarchs",
    "role": "patriarch",
-   "significance": {
-    "ru": "Неффалим",
-    "he": "נַפְתָּלִי"
-   },
+   "significance": "«Теревинф рослый, распускающий прекрасные ветви» (Быт 49:21).",
    "chronology": null,
    "disputed": null,
    "he": "נַפְתָּלִי"
@@ -18344,7 +18341,7 @@
    "lineage": "messianic",
    "era": "patriarchs",
    "role": "patriarch",
-   "significance": "Женился на Раав (блуднице Иерихонской). Предок Давида.",
+   "significance": "Отец Вооза от Раавы. Предок Давида.",
    "chronology": null,
    "disputed": null,
    "he": "שַׂלְמָה"
@@ -20798,7 +20795,7 @@
   ],
   "skeleton": {
    "v1Id": "nathan_prince",
-   "sourceRef": "2Цар 5:14; Лк 3:31",
+   "sourceRef": "2Цар 5:14; Лк 3:31; 1Пар 3:5",
    "sourceGender": "m",
    "lineage": "messianic-luke",
    "era": "kings",
@@ -86554,7 +86551,8 @@
      }
     ]
    },
-   "he": "Ἠλὶ"
+   "he": null,
+   "greek": "Ἠλὶ"
   }
  },
  {
@@ -86585,7 +86583,7 @@
   ],
   "skeleton": {
    "v1Id": "jannai_lk",
-   "sourceRef": "Лк 3:26-30",
+   "sourceRef": "Лк 3:24",
    "sourceGender": "m",
    "lineage": "messianic-luke",
    "era": "exile",
@@ -86624,7 +86622,7 @@
   ],
   "skeleton": {
    "v1Id": "joseph_lk2",
-   "sourceRef": "Лк 3:26-30",
+   "sourceRef": "Лк 3:24",
    "sourceGender": "m",
    "lineage": "messianic-luke",
    "era": "exile",
@@ -86663,7 +86661,7 @@
   ],
   "skeleton": {
    "v1Id": "levi_lk2",
-   "sourceRef": "Лк 3:26-30",
+   "sourceRef": "Лк 3:24",
    "sourceGender": "m",
    "lineage": "messianic-luke",
    "era": "exile",
@@ -86741,7 +86739,7 @@
   ],
   "skeleton": {
    "v1Id": "melchi_lk2",
-   "sourceRef": "Лк 3:26-30",
+   "sourceRef": "Лк 3:24",
    "sourceGender": "m",
    "lineage": "messianic-luke",
    "era": "exile",
@@ -86780,7 +86778,7 @@
   ],
   "skeleton": {
    "v1Id": "amos_lk",
-   "sourceRef": "Лк 3:26-30",
+   "sourceRef": "Лк 3:25",
    "sourceGender": "m",
    "lineage": "messianic-luke",
    "era": "exile",
@@ -86819,7 +86817,7 @@
   ],
   "skeleton": {
    "v1Id": "esli_lk",
-   "sourceRef": "Лк 3:26-30",
+   "sourceRef": "Лк 3:25",
    "sourceGender": "m",
    "lineage": "messianic-luke",
    "era": "exile",
@@ -86858,7 +86856,7 @@
   ],
   "skeleton": {
    "v1Id": "mattathias2_lk",
-   "sourceRef": "Лк 3:26-30",
+   "sourceRef": "Лк 3:25",
    "sourceGender": "m",
    "lineage": "messianic-luke",
    "era": "exile",
@@ -86897,7 +86895,7 @@
   ],
   "skeleton": {
    "v1Id": "naggesi_lk",
-   "sourceRef": "Лк 3:26-30",
+   "sourceRef": "Лк 3:25",
    "sourceGender": "m",
    "lineage": "messianic-luke",
    "era": "exile",
@@ -86936,7 +86934,7 @@
   ],
   "skeleton": {
    "v1Id": "naum_lk",
-   "sourceRef": "Лк 3:26-30",
+   "sourceRef": "Лк 3:25",
    "sourceGender": "m",
    "lineage": "messianic-luke",
    "era": "exile",
@@ -88110,7 +88108,8 @@
      }
     ]
    },
-   "he": "Καιναν"
+   "he": null,
+   "greek": "Καιναν"
   }
  },
  {

@@ -29,9 +29,7 @@
 полный environment inventory или запускать все repository checks. Возможности среды
 проверяются только когда выбранные команды от них зависят.
 
-Для гибкой командной работы Arena, автономного продолжения и ролей ведущего/проверяющих
-используй [`docs/ARENA-TEAM-MODEL.md`](docs/ARENA-TEAM-MODEL.md). Это не отменяет текущие
-правила lane ownership, branch safety и exact-head verification.
+При выборе инструментов применяй [общий ресурсный протокол AuditRepo](https://github.com/FedorMilovanov/AuditRepo/blob/main/LOCAL_EXECUTION_RESOURCE_PROTOCOL.md): авторизованный прямой API/CLI/SDK для поддерживаемых операций, квотируемые инструменты по конкретной необходимости, без ослабления проверок.
 
 ## 2. Minimum lane record
 
@@ -75,21 +73,15 @@ Required checks:
 - Workflow/control-plane diff требует соответствующих workflow/control-plane checks.
 - CSS/JS, route, content, data и runtime используют только свои targeted contracts.
 
-### 4.1 Verified backlog and Arena delivery — owner directive
+### 4.1 Verified backlog to zero — owner directive
 
-- `AuditRepo/verified/MASTER_BUG_MATRIX.md` остаётся каноническим реестром verified backlog
-  **только для задач, которые владелец отдельно назначил на AuditRepo и для которых
-  исполнитель явно уполномочен работать в том репозитории**. Эта ссылка не даёт GB Arena
-  агентам права или обязанности писать туда.
-- Для Arena cohort, назначенной на этот репозиторий, единственная разрешённая цель записи —
-  `FedorMilovanov/gb-is-my-strength`. Отчёты и handoff сохраняются в
-  `audit/arena-cohort/YYYY-MM-DD/`; Product-изменения идут через каноническую branch + PR.
-  Не создавай ветки, коммиты, PR, issues или файлы в AuditRepo либо любом другом репозитории;
-  не запрашивай и не ищи для этого альтернативные credentials.
-- Находка, которая может относиться к отдельному внешнему backlog, сначала фиксируется
-  в GB с точным evidence и ссылкой/локатором. Внешняя reconciliation остаётся владельцу
-  или отдельному явно авторизованному workflow; она не является частью обычной Arena-доставки.
-- Для любой Product mutation проверь находку на одном exact current anchor и присвой
+- Цель AuditRepo — последовательно довести **проверенный открытый backlog до нуля**.
+  `verified/MASTER_BUG_MATRIX.md` — durable registry найденных и верифицированных
+  проблем, а не телеметрия каждого коммита `main`, route count или deployment.
+- Не создавай authority-only синхронизацию только потому, что source `main` сдвинулся.
+  Обновляй AuditRepo, когда материально меняются disposition находки, её scope,
+  evidence, repair-readiness, счётчики или meaningful handoff.
+- Перед product mutation проверь находку на одном exact current anchor и присвой
   фактический исход: `FIXED-CURRENT`, `STALE-ON-CURRENT-HEAD`, `FALSE-POSITIVE`,
   `DUPLICATE/MERGED`, `CONFIRMED-CURRENT` либо `PARTIAL/NARROWED`.
   Raw, suspected или историческая формулировка сама по себе не repair-ready.
@@ -97,12 +89,13 @@ Required checks:
   бесследно. Сохраняй provenance/evidence; при частичном исправлении сужай открытую
   строку до реального остатка.
 - Product repair разрешён только для `CONFIRMED-CURRENT` проблемы с bounded root cause,
-  объявленным scope и применимыми checks. Не смешивай независимые кластеры в один PR.
+  объявленным scope и применимыми checks. Не смешивай независимые кластеры в один
+  «починим все баги» PR.
 - После bounded source fix проверяй final PR head. Production witness нужен отдельно
   только при production claim; старый зелёный SHA не переносится на новый.
-- Цель доведения verified open backlog до нуля применяется к тому каноническому backlog,
-  который владелец явно поручил вести. Она не требует от Arena cohort доступа к AuditRepo
-  и не должна задерживать маленький доказанный repair в GB.
+- Повторяй цикл `verify → close stale/fixed/false/duplicate → repair confirmed → reverify`,
+  пока open-счётчик не станет нулём. Не задерживай маленький доказанный repair ради
+  попытки сначала догнать матрицей каждое движение source.
 
 ## 5. Critical invariants
 
@@ -165,7 +158,6 @@ docs/WORK_MODES.md
 docs/LANE_LOCK_POLICY.md
 docs/OWNER-INVARIANTS.md
 docs/AGENT_PUSH_MODEL.md
-docs/ARENA-TEAM-MODEL.md
 docs/GIT_WORKTREE_POLICY.md
 docs/BRANCH_LIFECYCLE_V4.md
 migration/**

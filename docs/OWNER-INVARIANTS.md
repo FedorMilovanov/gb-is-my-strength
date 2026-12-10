@@ -1,7 +1,7 @@
 # OWNER INVARIANTS — канонический список инвариантов владельца
 
-**Updated:** 2026-12-05
-**Owner decision:** issue #219 + direct owner directives 2026-08-02 and 2026-12-05
+**Updated:** 2026-08-02
+**Owner decision:** issue #219 + direct owner directive 2026-08-02
 
 > Этот файл хранит устойчивые требования владельца, а не снимок конкретной ветки,
 > sandbox-сессии или UI-итерации. Менять его можно только по прямому решению владельца
@@ -15,7 +15,7 @@
 2. текущий `docs/OWNER-INVARIANTS.md` и нормативные разделы `AGENTS.md`;
 3. текущий `main`, открытые PR/issues и exact-head CI;
 4. текущие `WORK_MODES`, `LANE_LOCK_POLICY`, source registries и guards;
-5. AuditRepo как канон verified backlog только для отдельно назначенных и авторизованных AuditRepo workflows; для Arena cohort, работающей в GB, каноничны PR и отчёты внутри GB;
+5. AuditRepo как канон подтверждённого backlog/reverify evidence;
 6. исторические PR, отчёты, sandbox-документы и старые visual baselines.
 
 Исторический документ не становится вечным инвариантом только из-за того, что когда-то
@@ -63,13 +63,10 @@
 11. **Зелёный шаг workflow не равен доказательству.** Допуски `continue-on-error`,
     `|| true`, skipped jobs и bot-commits анализируются явно. Закрытие требует fixture,
     fix, применимых gates и immutable SHA.
-12. **AuditRepo — канонический verified backlog только для явно назначенных и авторизованных
-    AuditRepo workflows**, прежде всего `verified/MASTER_BUG_MATRIX.md` и актуальных verified
-    ledgers/recovery evidence. Это не даёт Arena-агентам, подключённым к GB, права или
-    обязанности писать в AuditRepo. Для Arena cohort каноническая доставка — branch/PR и
-    отчёт в `FedorMilovanov/gb-is-my-strength`, обычно под `audit/arena-cohort/YYYY-MM-DD/`.
-    `SUPER_AUDIT_2026-07-06_14a49be8.md` остаётся историческим baseline, а не текущим
-    универсальным источником истины.
+12. **Каноническая правда аудита — текущий AuditRepo**, прежде всего
+    `verified/MASTER_BUG_MATRIX.md` и актуальные verified ledgers/recovery evidence.
+    `SUPER_AUDIT_2026-07-06_14a49be8.md` сохраняется как важный исторический baseline,
+    но не является единственным или автоматически самым свежим источником.
 13. **Среда определяется live-discovery.** Старый sandbox-документ полезен как список
     известных ловушек, но не гарантирует текущие CPU/RAM, persistence, сеть, редактор
     или установленные браузеры.
@@ -78,14 +75,12 @@
 
 ## 5. Verified backlog и цель закрытия
 
-15. **Для отдельно назначенного AuditRepo workflow AuditRepo — verified backlog, а не
-    телеметрия `main`.** Матрица хранит подтверждённые проблемы, disposition и evidence,
-    но не догоняет каждый source commit, deploy, route count или временное движение PR.
-    Arena cohort в GB не создаёт и не обновляет эту матрицу; её результаты остаются в GB.
-16. **Цель владельца — довести явно назначенный verified open backlog до нуля.** Цикл:
+15. **AuditRepo — проверенный backlog, а не телеметрия `main`.** Матрица обязана хранить
+    подтверждённые проблемы, их disposition и evidence, но не должна догонять каждый
+    source commit, deploy, route count или временное движение active PR.
+16. **Цель владельца — довести verified open backlog до нуля.** Работа идёт циклом:
     актуальная верификация → закрытие fixed/stale/false/duplicate → bounded repair
-    confirmed-current проблем → exact-head reverify. Это не поручает GB Arena-агентам
-    доступ или запись в AuditRepo.
+    confirmed-current проблем → exact-head reverify.
 17. **Сначала verify, потом repair.** Исторический, raw или suspected claim не является
     разрешением менять product. На одном exact source anchor нужно установить реальный
     исход: fixed-current, stale-on-current-head, false-positive, duplicate/merged,
@@ -94,12 +89,10 @@
     как stale, ошибочную как false-positive, дубль как merged/duplicate. Evidence и
     provenance сохраняются; частично исправленная строка остаётся открытой только в
     суженной фактической формулировке.
-19. **Reconciliation должна быть пропорциональной и оставаться в назначенном репозитории.**
-    В отдельно авторизованном AuditRepo workflow матрица обновляется при реальном изменении
-    disposition, scope, evidence, repair-readiness, счётчиков или meaningful handoff.
-    В GB Arena workflow такие изменения фиксируются в GB PR/отчёте; внешняя синхронизация
-    выполняется только владельцем или отдельно авторизованным исполнителем. Не задерживай
-    небольшой доказанный repair ради необязательной внешней reconciliation.
+19. **Reconciliation должна быть пропорциональной.** AuditRepo обновляется при реальном
+    изменении статуса, scope, evidence, repair-readiness, счётчиков или meaningful handoff.
+    Отдельная синхронизация только ради нового `main` SHA не требуется и не должна
+    задерживать маленький доказанный repair.
 20. **Не превращать закрытие в мегапроект.** Подтверждённые проблемы ремонтируются
     независимыми mergeable lanes по root cause/поверхности. Нельзя смешивать матричную
     уборку, несвязанные product fixes, README/authority sync и production claims в один

@@ -236,7 +236,7 @@ const sources = {
 // without a consent card, survive a reload, take over mid-narration and must not
 // stall between segments. These checks freeze that contract in source.
 function validateDelivery(input) {
-  const { engine, worker, reader } = input;
+  const { engine, worker, reader, controller } = input;
   const problems = [];
   const requireText = (label, source, value) => { if (!source.includes(value)) problems.push(label); };
 
@@ -264,7 +264,22 @@ function validateDelivery(input) {
     ['reader: implicit warm-up is quiet', 'function warmVosk({ retry = false, quiet = true } = {}) {'],
     ['reader: cap on a lost job instead of a hang', 'function armStallWatchdog(operation) {'],
     ['reader: failed job cancelled before fallback', 'window.VoskTTSEngine.cancel(state.voskHandle)'],
+    ['reader: native playback truth flag', 'nativePlaybackStarted: false'],
+    ['reader: native playback error flag', 'nativePlaybackError: null'],
+    ['reader: vosk playback truth flag', 'voskPlaybackStarted: false'],
+    ['reader: native playback truth gated by onstart', 'utterance.onstart = () => {'],
+    ['reader: playback truth snapshot field', 'nativePlaybackStarted: !!state.nativePlaybackStarted'],
+    ['reader: playback truth change event', "window.dispatchEvent(new CustomEvent('gb:tts-playback-truth'"],
+    ['engine: central playback truth resolver', 'function resolvePlaybackTruth()'],
+    ['engine: live notice refresh listener', "window.addEventListener('gb:tts-playback-truth'"],
   ]) requireText(label, label.startsWith('worker:') ? worker : label.startsWith('engine:') ? engine : reader, value);
+
+  if (!reader.includes('state.nativePlaybackStarted = true;')) {
+    problems.push('reader: nativePlaybackStarted is never flipped true on utterance start');
+  }
+  if (!controller.includes('function resolveFallbackPlaybackTruth()') || !controller.includes('u.onstart = function ()')) {
+    problems.push('controller: fallback controller lacks native playback truth tracking');
+  }
 
   if (/if \(type === 'audio'\) \{[\s\S]{0,400}?audio\.play\(\)/.test(engine)) {
     problems.push('engine: arriving audio still auto-plays and can cut the audible fragment');
@@ -295,6 +310,9 @@ const deliveryMutations = [
   ['hand-over restarts instead of continuing', { reader: sources.reader.replace('if (typeof engine.isPrepared === \'function\' && engine.isPrepared(handle)) {', 'if (false) {') }],
   ['lost job hangs forever', { reader: sources.reader.replace('function armStallWatchdog(operation) {', 'function armStallWatchdogDisabled(operation) {') }],
   ['failed job keeps synthesizing under the system voice', { reader: sources.reader.replaceAll('window.VoskTTSEngine.cancel(state.voskHandle)', 'void 0') }],
+  ['native playback truth removed from reader onstart', { reader: sources.reader.replace('state.nativePlaybackStarted = true;', 'void 0;') }],
+  ['playback truth resolver bypassed in engine', { engine: sources.engine.replace('function resolvePlaybackTruth()', 'function resolvePlaybackTruthDisabled()') }],
+  ['fallback controller loses native onstart gate', { controller: sources.controller.replace('u.onstart = function ()', 'u.onunused = function ()') }],
 ];
 
 for (const [name, changes] of deliveryMutations) {

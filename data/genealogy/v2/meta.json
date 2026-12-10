@@ -29,7 +29,7 @@
   "inputs": {
     "v1Skeleton": {
       "path": "data/genealogy/genealogy.json",
-      "sha256": "b66da575abe6a34189d8ae192b30e4e4934210c5cd51c046c12c5c28de9e1d85",
+      "sha256": "3a5eb0dbc3a67c8526c5fbce319556970f9b9d8f1e551098dfa74cbfbfae373a",
       "persons": 154
     },
     "gospelSequences": {
@@ -709,7 +709,7 @@
         {
           "id": "amos_lk",
           "target": "Amos@Luk.3.25",
-          "method": "source-chapter"
+          "method": "source-verse"
         },
         {
           "id": "mattathias2_lk",

@@ -1,0 +1,5560 @@
+{
+ "generated_by": "scripts/scripture-occurrence-index-contract.mjs --host-report",
+ "totals": {
+  "destinations": 622,
+  "occurrences": 1930,
+  "defect_destinations": 68,
+  "defect_occurrences": 95,
+  "defect_routes": 40,
+  "defect_with_suggestion": 68,
+  "defect_without_suggestion": 0
+ },
+ "defect_routes": [
+  {
+   "route": "/articles/podrostok-za-kadrom-roditelyam-posle-razoblacheniya/",
+   "occurrences": 13
+  },
+  {
+   "route": "/articles/20-antisovetov-pastoru/",
+   "occurrences": 11
+  },
+  {
+   "route": "/articles/kod-da-vinchi/",
+   "occurrences": 10
+  },
+  {
+   "route": "/articles/krajne-li-isporcheno-serdce/",
+   "occurrences": 7
+  },
+  {
+   "route": "/articles/hermenevticheskaya-otsenka-hristotsentrichnoy-germenevtiki/",
+   "occurrences": 4
+  },
+  {
+   "route": "/articles/lot-i-sodom/",
+   "occurrences": 4
+  },
+  {
+   "route": "/articles/dzhon-gill-chast-3-nasledie/",
+   "occurrences": 3
+  },
+  {
+   "route": "/hard-texts/angely-pod-mrakom-iuda-6-7-2-petra-2/",
+   "occurrences": 2
+  },
+  {
+   "route": "/hard-texts/blagovestie-mertvym-1-petra-4-5-6/",
+   "occurrences": 2
+  },
+  {
+   "route": "/hard-texts/duhi-v-temnice-noi-kreshchenie-pobeda/",
+   "occurrences": 2
+  },
+  {
+   "route": "/hard-texts/enoh-prorochestvoval-iuda-14-15-4q204/",
+   "occurrences": 2
+  },
+  {
+   "route": "/hard-texts/kniga-enoha-kotoroy-ne-bylo-kak-raznye-proizvedeniya-stali-korpusom/",
+   "occurrences": 2
+  },
+  {
+   "route": "/hard-texts/mozhno-li-doveryat-1-enohu-kanonicheskiy-audit/",
+   "occurrences": 2
+  },
+  {
+   "route": "/nagornaya/",
+   "occurrences": 2
+  },
+  {
+   "route": "/nagornaya/chast-1/",
+   "occurrences": 2
+  },
+  {
+   "route": "/nagornaya/chast-2/",
+   "occurrences": 2
+  },
+  {
+   "route": "/nagornaya/seriya/",
+   "occurrences": 2
+  },
+  {
+   "route": "/articles/chto-bibliya-nazyvaet-serdcem/",
+   "occurrences": 1
+  },
+  {
+   "route": "/articles/kak-menyaetsya-serdce/",
+   "occurrences": 1
+  },
+  {
+   "route": "/articles/myslennaya-zhizn-serdca/",
+   "occurrences": 1
+  },
+  {
+   "route": "/articles/novoe-serdce/",
+   "occurrences": 1
+  },
+  {
+   "route": "/articles/osvobozhdennoe-serdce/",
+   "occurrences": 1
+  },
+  {
+   "route": "/articles/religioznoe-serdce/",
+   "occurrences": 1
+  },
+  {
+   "route": "/articles/rimlyanam-7-veruyushchiy-ili-neveruyushchiy/",
+   "occurrences": 1
+  },
+  {
+   "route": "/articles/serdce-hrista-k-nemoshchnym/",
+   "occurrences": 1
+  },
+  {
+   "route": "/articles/serdce-i-duh/",
+   "occurrences": 1
+  },
+  {
+   "route": "/articles/serdce-i-iskushenie/",
+   "occurrences": 1
+  },
+  {
+   "route": "/articles/serdce-i-sokrovishche/",
+   "occurrences": 1
+  },
+  {
+   "route": "/articles/serdce-i-telo/",
+   "occurrences": 1
+  },
+  {
+   "route": "/articles/serdce-i-yazyk/",
+   "occurrences": 1
+  },
+  {
+   "route": "/articles/serdce-ne-v-odinochku/",
+   "occurrences": 1
+  },
+  {
+   "route": "/articles/serdce-pod-skorbyu/",
+   "occurrences": 1
+  },
+  {
+   "route": "/articles/skrytye-idoly-serdca/",
+   "occurrences": 1
+  },
+  {
+   "route": "/articles/sovest-vnutrenniy-sud/",
+   "occurrences": 1
+  },
+  {
+   "route": "/articles/starye-dorozhki-serdca/",
+   "occurrences": 1
+  },
+  {
+   "route": "/articles/strah-bozhij-rabskij-ili-synovnij/",
+   "occurrences": 1
+  },
+  {
+   "route": "/articles/svoboda-vo-hriste/",
+   "occurrences": 1
+  },
+  {
+   "route": "/articles/tma-na-serdce/",
+   "occurrences": 1
+  },
+  {
+   "route": "/journal/dossiers/g3/history/",
+   "occurrences": 1
+  },
+  {
+   "route": "/nagornaya/chast-3/",
+   "occurrences": 1
+  }
+ ],
+ "destinations": [
+  {
+   "route": "/articles/20-antisovetov-pastoru/",
+   "anchor": "articles-20-antisovetov-pastoru-faq-a1",
+   "tag": "div",
+   "kind": "closed-accordion-body",
+   "defect": true,
+   "occurrences": 4,
+   "reason": "anchor sits in a collapsed accordion answer (zero height, inert)",
+   "suggestion": {
+    "rule": "preceding-section",
+    "anchor": "faq",
+    "tag": "h2"
+   }
+  },
+  {
+   "route": "/articles/20-antisovetov-pastoru/",
+   "anchor": "articles-20-antisovetov-pastoru-faq-a2",
+   "tag": "div",
+   "kind": "closed-accordion-body",
+   "defect": true,
+   "occurrences": 1,
+   "reason": "anchor sits in a collapsed accordion answer (zero height, inert)",
+   "suggestion": {
+    "rule": "preceding-section",
+    "anchor": "faq",
+    "tag": "h2"
+   }
+  },
+  {
+   "route": "/articles/20-antisovetov-pastoru/",
+   "anchor": "articles-20-antisovetov-pastoru-faq-a3",
+   "tag": "div",
+   "kind": "closed-accordion-body",
+   "defect": true,
+   "occurrences": 1,
+   "reason": "anchor sits in a collapsed accordion answer (zero height, inert)",
+   "suggestion": {
+    "rule": "preceding-section",
+    "anchor": "faq",
+    "tag": "h2"
+   }
+  },
+  {
+   "route": "/articles/20-antisovetov-pastoru/",
+   "anchor": "articles-20-antisovetov-pastoru-faq-a4",
+   "tag": "div",
+   "kind": "closed-accordion-body",
+   "defect": true,
+   "occurrences": 2,
+   "reason": "anchor sits in a collapsed accordion answer (zero height, inert)",
+   "suggestion": {
+    "rule": "preceding-section",
+    "anchor": "faq",
+    "tag": "h2"
+   }
+  },
+  {
+   "route": "/articles/20-antisovetov-pastoru/",
+   "anchor": "articles-20-antisovetov-pastoru-faq-a5",
+   "tag": "div",
+   "kind": "closed-accordion-body",
+   "defect": true,
+   "occurrences": 1,
+   "reason": "anchor sits in a collapsed accordion answer (zero height, inert)",
+   "suggestion": {
+    "rule": "preceding-section",
+    "anchor": "faq",
+    "tag": "h2"
+   }
+  },
+  {
+   "route": "/articles/20-antisovetov-pastoru/",
+   "anchor": "articles-20-antisovetov-pastoru-faq-a6",
+   "tag": "div",
+   "kind": "closed-accordion-body",
+   "defect": true,
+   "occurrences": 2,
+   "reason": "anchor sits in a collapsed accordion answer (zero height, inert)",
+   "suggestion": {
+    "rule": "preceding-section",
+    "anchor": "faq",
+    "tag": "h2"
+   }
+  },
+  {
+   "route": "/articles/20-antisovetov-pastoru/",
+   "anchor": "istochniki",
+   "tag": "section",
+   "kind": "section",
+   "defect": false,
+   "occurrences": 12
+  },
+  {
+   "route": "/articles/20-antisovetov-pastoru/",
+   "anchor": "point-1",
+   "tag": "h3",
+   "kind": "section",
+   "defect": false,
+   "occurrences": 1
+  },
+  {
+   "route": "/articles/20-antisovetov-pastoru/",
+   "anchor": "point-10",
+   "tag": "h3",
+   "kind": "section",
+   "defect": false,
+   "occurrences": 1
+  },
+  {
+   "route": "/articles/20-antisovetov-pastoru/",
+   "anchor": "point-11",
+   "tag": "h3",
+   "kind": "section",
+   "defect": false,
+   "occurrences": 1
+  },
+  {
+   "route": "/articles/20-antisovetov-pastoru/",
+   "anchor": "point-14",
+   "tag": "h3",
+   "kind": "section",
+   "defect": false,
+   "occurrences": 1
+  },
+  {
+   "route": "/articles/20-antisovetov-pastoru/",
+   "anchor": "point-15",
+   "tag": "h3",
+   "kind": "section",
+   "defect": false,
+   "occurrences": 2
+  },
+  {
+   "route": "/articles/20-antisovetov-pastoru/",
+   "anchor": "point-16",
+   "tag": "h3",
+   "kind": "section",
+   "defect": false,
+   "occurrences": 5
+  },
+  {
+   "route": "/articles/20-antisovetov-pastoru/",
+   "anchor": "point-17",
+   "tag": "h3",
+   "kind": "section",
+   "defect": false,
+   "occurrences": 2
+  },
+  {
+   "route": "/articles/20-antisovetov-pastoru/",
+   "anchor": "point-18",
+   "tag": "h3",
+   "kind": "section",
+   "defect": false,
+   "occurrences": 1
+  },
+  {
+   "route": "/articles/20-antisovetov-pastoru/",
+   "anchor": "point-2",
+   "tag": "h3",
+   "kind": "section",
+   "defect": false,
+   "occurrences": 1
+  },
+  {
+   "route": "/articles/20-antisovetov-pastoru/",
+   "anchor": "point-4",
+   "tag": "h3",
+   "kind": "section",
+   "defect": false,
+   "occurrences": 1
+  },
+  {
+   "route": "/articles/20-antisovetov-pastoru/",
+   "anchor": "point-5",
+   "tag": "h3",
+   "kind": "section",
+   "defect": false,
+   "occurrences": 1
+  },
+  {
+   "route": "/articles/20-antisovetov-pastoru/",
+   "anchor": "point-7",
+   "tag": "h3",
+   "kind": "section",
+   "defect": false,
+   "occurrences": 2
+  },
+  {
+   "route": "/articles/20-antisovetov-pastoru/",
+   "anchor": "point-8",
+   "tag": "h3",
+   "kind": "section",
+   "defect": false,
+   "occurrences": 1
+  },
+  {
+   "route": "/articles/20-antisovetov-pastoru/",
+   "anchor": "section-1",
+   "tag": "h2",
+   "kind": "section",
+   "defect": false,
+   "occurrences": 1
+  },
+  {
+   "route": "/articles/20-antisovetov-pastoru/",
+   "anchor": "section-3",
+   "tag": "h2",
+   "kind": "section",
+   "defect": false,
+   "occurrences": 1
+  },
+  {
+   "route": "/articles/20-antisovetov-pastoru/",
+   "anchor": "two-way-mirror",
+   "tag": "h2",
+   "kind": "section",
+   "defect": false,
+   "occurrences": 1
+  },
+  {
+   "route": "/articles/20-antisovetov-pastoru/",
+   "anchor": "zaklyuchenie",
+   "tag": "h2",
+   "kind": "section",
+   "defect": false,
+   "occurrences": 2
+  },
+  {
+   "route": "/articles/anatomiya-padeniya-pyat-stadiy/",
+   "anchor": "stadiya-1",
+   "tag": "h2",
+   "kind": "section",
+   "defect": false,
+   "occurrences": 2
+  },
+  {
+   "route": "/articles/anatomiya-padeniya-pyat-stadiy/",
+   "anchor": "stadiya-2",
+   "tag": "h2",
+   "kind": "section",
+   "defect": false,
+   "occurrences": 5
+  },
+  {
+   "route": "/articles/anatomiya-padeniya-pyat-stadiy/",
+   "anchor": "stadiya-3",
+   "tag": "h2",
+   "kind": "section",
+   "defect": false,
+   "occurrences": 7
+  },
+  {
+   "route": "/articles/anatomiya-padeniya-pyat-stadiy/",
+   "anchor": "stadiya-4",
+   "tag": "h2",
+   "kind": "section",
+   "defect": false,
+   "occurrences": 2
+  },
+  {
+   "route": "/articles/anatomiya-padeniya-pyat-stadiy/",
+   "anchor": "stadiya-5",
+   "tag": "h2",
+   "kind": "section",
+   "defect": false,
+   "occurrences": 2
+  },
+  {
+   "route": "/articles/cerkovnaya-disciplina-vlast-granicy-zashchita/",
+   "anchor": "1tim",
+   "tag": "h2",
+   "kind": "section",
+   "defect": false,
+   "occurrences": 1
+  },
+  {
+   "route": "/articles/cerkovnaya-disciplina-vlast-granicy-zashchita/",
+   "anchor": "bogoslovie-vlasti",
+   "tag": "h2",
+   "kind": "section",
+   "defect": false,
+   "occurrences": 5
+  },
+  {
+   "route": "/articles/cerkovnaya-disciplina-vlast-granicy-zashchita/",
+   "anchor": "cel",
+   "tag": "h2",
+   "kind": "section",
+   "defect": false,
+   "occurrences": 5
+  },
+  {
+   "route": "/articles/cerkovnaya-disciplina-vlast-granicy-zashchita/",
+   "anchor": "dvustoronnee",
+   "tag": "h2",
+   "kind": "section",
+   "defect": false,
+   "occurrences": 1
+  },
+  {
+   "route": "/articles/cerkovnaya-disciplina-vlast-granicy-zashchita/",
+   "anchor": "istochniki",
+   "tag": "h2",
+   "kind": "section",
+   "defect": false,
+   "occurrences": 14
+  },
+  {
+   "route": "/articles/cerkovnaya-disciplina-vlast-granicy-zashchita/",
+   "anchor": "kortko",
+   "tag": "h2",
+   "kind": "section",
+   "defect": false,
+   "occurrences": 1
+  },
+  {
+   "route": "/articles/cerkovnaya-disciplina-vlast-granicy-zashchita/",
+   "anchor": "matfeya-18",
+   "tag": "h2",
+   "kind": "section",
+   "defect": false,
+   "occurrences": 3
+  },
+  {
+   "route": "/articles/cerkovnaya-disciplina-vlast-granicy-zashchita/",
+   "anchor": "mnozhestvennost",
+   "tag": "h2",
+   "kind": "section",
+   "defect": false,
+   "occurrences": 4
+  },
+  {
+   "route": "/articles/chto-bibliya-nazyvaet-serdcem/",
+   "anchor": "bog-trebuet-vsyo",
+   "tag": "h2",
+   "kind": "section",
+   "defect": false,
+   "occurrences": 3
+  },
+  {
+   "route": "/articles/chto-bibliya-nazyvaet-serdcem/",
+   "anchor": "bog-vidit-serdce",
+   "tag": "h2",
+   "kind": "section",
+   "defect": false,
+   "occurrences": 4
+  },
+  {
+   "route": "/articles/chto-bibliya-nazyvaet-serdcem/",
+   "anchor": "hranit-serdce",
+   "tag": "h2",
+   "kind": "section",
+   "defect": false,
+   "occurrences": 2
+  },
+  {
+   "route": "/articles/chto-bibliya-nazyvaet-serdcem/",
+   "anchor": "istochniki",
+   "tag": "section",
+   "kind": "section",
+   "defect": false,
+   "occurrences": 21
+  },
+  {
+   "route": "/articles/chto-bibliya-nazyvaet-serdcem/",
+   "anchor": "karta-pisaniya",
+   "tag": "h2",
+   "kind": "section",
+   "defect": false,
+   "occurrences": 36
+  },
+  {
+   "route": "/articles/chto-bibliya-nazyvaet-serdcem/",
+   "anchor": "main-content",
+   "tag": "main",
+   "kind": "document-root",
+   "defect": true,
+   "occurrences": 1,
+   "reason": "anchor resolves to the page root, not a section",
+   "suggestion": {
+    "rule": "following-section",
+    "anchor": "gbs2Hero",
+    "tag": "figure"
+   }
+  },
+  {
+   "route": "/articles/chto-bibliya-nazyvaet-serdcem/",
+   "anchor": "nepravilno-slyshim",
+   "tag": "h2",
+   "kind": "section",
+   "defect": false,
+   "occurrences": 5
+  },
+  {
+   "route": "/articles/chto-bibliya-nazyvaet-serdcem/",
+   "anchor": "novoe-serdce",
+   "tag": "h2",
+   "kind": "section",
+   "defect": false,
+   "occurrences": 3
+  },
+  {
+   "route": "/articles/chto-bibliya-nazyvaet-serdcem/",
+   "anchor": "padshee-serdce",
+   "tag": "h2",
+   "kind": "section",
+   "defect": false,
+   "occurrences": 3
+  },
+  {
+   "route": "/articles/chto-bibliya-nazyvaet-serdcem/",
+   "anchor": "serdce-boga",
+   "tag": "h2",
+   "kind": "section",
+   "defect": false,
+   "occurrences": 6
+  },
+  {
+   "route": "/articles/chto-bibliya-nazyvaet-serdcem/",
+   "anchor": "serdce-chuvstvuet",
+   "tag": "h2",
+   "kind": "section",
+   "defect": false,
+   "occurrences": 11
+  },
+  {
+   "route": "/articles/chto-bibliya-nazyvaet-serdcem/",
+   "anchor": "serdce-dusha-duh",
+   "tag": "h2",
+   "kind": "section",
+   "defect": false,
+   "occurrences": 3
+  },
+  {
+   "route": "/articles/chto-bibliya-nazyvaet-serdcem/",
+   "anchor": "serdce-govorit",
+   "tag": "h2",
+   "kind": "section",
+   "defect": false,
+   "occurrences": 3
+  },
+  {
+   "route": "/articles/chto-bibliya-nazyvaet-serdcem/",
+   "anchor": "serdce-lyubit",
+   "tag": "h2",
+   "kind": "section",
+   "defect": false,
+   "occurrences": 2
+  },
+  {
+   "route": "/articles/chto-bibliya-nazyvaet-serdcem/",
+   "anchor": "serdce-myslit",
+   "tag": "h2",
+   "kind": "section",
+   "defect": false,
+   "occurrences": 5
+  },
+  {
+   "route": "/articles/chto-bibliya-nazyvaet-serdcem/",
+   "anchor": "serdce-reshaet",
+   "tag": "h2",
+   "kind": "section",
+   "defect": false,
+   "occurrences": 3
+  },
+  {
+   "route": "/articles/chto-bibliya-nazyvaet-serdcem/",
+   "anchor": "serdce-sovest",
+   "tag": "h2",
+   "kind": "section",
+   "defect": false,
+   "occurrences": 5
+  },
+  {
+   "route": "/articles/chto-bibliya-nazyvaet-serdcem/",
+   "anchor": "serdce-veruet",
+   "tag": "h2",
+   "kind": "section",
+   "defect": false,
+   "occurrences": 6
+  },
+  {
+   "route": "/articles/chto-bibliya-nazyvaet-serdcem/",
+   "anchor": "summary-title-auto",
+   "tag": "h2",
+   "kind": "section",
+   "defect": false,
+   "occurrences": 1
+  },
+  {
+   "route": "/articles/chto-bibliya-nazyvaet-serdcem/",
+   "anchor": "vyhod",
+   "tag": "h2",
+   "kind": "section",
+   "defect": false,
+   "occurrences": 6
+  },
+  {
+   "route": "/articles/diotrefy-nashego-vremeni/",
+   "anchor": "biblical-profile",
+   "tag": "h2",
+   "kind": "section",
+   "defect": false,
+   "occurrences": 2
+  },
+  {
+   "route": "/articles/diotrefy-nashego-vremeni/",
+   "anchor": "faithful-positive-heading",
+   "tag": "h2",
+   "kind": "section",
+   "defect": false,
+   "occurrences": 1
+  },
+  {
+   "route": "/articles/dzhon-gill-chast-1-chelovek/",
+   "anchor": "sec-conversion",
+   "tag": "h3",
+   "kind": "section",
+   "defect": false,
+   "occurrences": 2
+  },
+  {
+   "route": "/articles/dzhon-gill-chast-1-chelovek/",
+   "anchor": "sec-daughter-sermon",
+   "tag": "h3",
+   "kind": "section",
+   "defect": false,
+   "occurrences": 1
+  },
+  {
+   "route": "/articles/dzhon-gill-chast-1-chelovek/",
+   "anchor": "sec-last-words-wife",
+   "tag": "h3",
+   "kind": "section",
+   "defect": false,
+   "occurrences": 1
+  },
+  {
+   "route": "/articles/dzhon-gill-chast-1-chelovek/",
+   "anchor": "sec-ordination-1720",
+   "tag": "h3",
+   "kind": "section",
+   "defect": false,
+   "occurrences": 4
+  },
+  {
+   "route": "/articles/dzhon-gill-chast-1-chelovek/",
+   "anchor": "sec-skepp-detail",
+   "tag": "h3",
+   "kind": "section",
+   "defect": false,
+   "occurrences": 1
+  },
+  {
+   "route": "/articles/dzhon-gill-chast-2-uchenyi/",
+   "anchor": "sec-christology",
+   "tag": "h3",
+   "kind": "section",
+   "defect": false,
+   "occurrences": 3
+  },
+  {
+   "route": "/articles/dzhon-gill-chast-2-uchenyi/",
+   "anchor": "sec-deism-polemic",
+   "tag": "h3",
+   "kind": "section",
+   "defect": false,
+   "occurrences": 2
+  },
+  {
+   "route": "/articles/dzhon-gill-chast-2-uchenyi/",
+   "anchor": "sec-ecclesiology",
+   "tag": "h3",
+   "kind": "section",
+   "defect": false,
+   "occurrences": 3
+  },
+  {
+   "route": "/articles/dzhon-gill-chast-2-uchenyi/",
+   "anchor": "sec-exegesis",
+   "tag": "h3",
+   "kind": "section",
+   "defect": false,
+   "occurrences": 3
+  },
+  {
+   "route": "/articles/dzhon-gill-chast-2-uchenyi/",
+   "anchor": "sec-habakkuk",
+   "tag": "h3",
+   "kind": "section",
+   "defect": false,
+   "occurrences": 2
+  },
+  {
+   "route": "/articles/dzhon-gill-chast-2-uchenyi/",
+   "anchor": "sec-lectures",
+   "tag": "h3",
+   "kind": "section",
+   "defect": false,
+   "occurrences": 1
+  },
+  {
+   "route": "/articles/dzhon-gill-chast-2-uchenyi/",
+   "anchor": "sec-pactum",
+   "tag": "h3",
+   "kind": "section",
+   "defect": false,
+   "occurrences": 4
+  },
+  {
+   "route": "/articles/dzhon-gill-chast-3-nasledie/",
+   "anchor": "sec-church-gov",
+   "tag": "h3",
+   "kind": "section",
+   "defect": false,
+   "occurrences": 2
+  },
+  {
+   "route": "/articles/dzhon-gill-chast-3-nasledie/",
+   "anchor": "sec-church-gov-polity",
+   "tag": "p",
+   "kind": "inline",
+   "defect": true,
+   "occurrences": 3,
+   "reason": "anchor resolves to an inline fragment, not a section",
+   "suggestion": {
+    "rule": "preceding-section",
+    "anchor": "sec-church-gov",
+    "tag": "h3"
+   }
+  },
+  {
+   "route": "/articles/dzhon-gill-chast-3-nasledie/",
+   "anchor": "sec-gill-islam-detail",
+   "tag": "h3",
+   "kind": "section",
+   "defect": false,
+   "occurrences": 1
+  },
+  {
+   "route": "/articles/dzhon-gill-chast-3-nasledie/",
+   "anchor": "sec-gill-last-pages",
+   "tag": "h3",
+   "kind": "section",
+   "defect": false,
+   "occurrences": 1
+  },
+  {
+   "route": "/articles/dzhon-gill-chast-4-ekzeget/",
+   "anchor": "sec-1tim-2-4",
+   "tag": "h3",
+   "kind": "section",
+   "defect": false,
+   "occurrences": 2
+  },
+  {
+   "route": "/articles/dzhon-gill-chast-4-ekzeget/",
+   "anchor": "sec-2pet-3-9",
+   "tag": "h3",
+   "kind": "section",
+   "defect": false,
+   "occurrences": 4
+  },
+  {
+   "route": "/articles/dzhon-gill-chast-4-ekzeget/",
+   "anchor": "sec-conclusion",
+   "tag": "h2",
+   "kind": "section",
+   "defect": false,
+   "occurrences": 4
+  },
+  {
+   "route": "/articles/dzhon-gill-chast-4-ekzeget/",
+   "anchor": "sec-duty-faith",
+   "tag": "h2",
+   "kind": "section",
+   "defect": false,
+   "occurrences": 1
+  },
+  {
+   "route": "/articles/dzhon-gill-chast-4-ekzeget/",
+   "anchor": "sec-exegete-intro",
+   "tag": "h2",
+   "kind": "section",
+   "defect": false,
+   "occurrences": 3
+  },
+  {
+   "route": "/articles/dzhon-gill-chast-4-ekzeget/",
+   "anchor": "sec-proclamation",
+   "tag": "h2",
+   "kind": "section",
+   "defect": false,
+   "occurrences": 1
+  },
+  {
+   "route": "/articles/dzhon-gill-chast-4-ekzeget/",
+   "anchor": "sec-sources",
+   "tag": "section",
+   "kind": "section",
+   "defect": false,
+   "occurrences": 7
+  },
+  {
+   "route": "/articles/dzhon-gill-chast-4-ekzeget/",
+   "anchor": "sec-three-shorter-texts",
+   "tag": "h3",
+   "kind": "section",
+   "defect": false,
+   "occurrences": 6
+  },
+  {
+   "route": "/articles/dzhon-gill-chast-4-ekzeget/",
+   "anchor": "sec-world-texts",
+   "tag": "h3",
+   "kind": "section",
+   "defect": false,
+   "occurrences": 5
+  },
+  {
+   "route": "/articles/dzhon-gill-spravochnik/",
+   "anchor": "sec-timeline",
+   "tag": "h2",
+   "kind": "section",
+   "defect": false,
+   "occurrences": 2
+  },
+  {
+   "route": "/articles/hermenevticheskaya-otsenka-hristotsentrichnoy-germenevtiki/",
+   "anchor": "articles-hermenevticheskaya-otsenka-hristotsentrichnoy-germenevtiki-faq-a1",
+   "tag": "div",
+   "kind": "closed-accordion-body",
+   "defect": true,
+   "occurrences": 1,
+   "reason": "anchor sits in a collapsed accordion answer (zero height, inert)",
+   "suggestion": {
+    "rule": "preceding-section",
+    "anchor": "spravka",
+    "tag": "h2"
+   }
+  },
+  {
+   "route": "/articles/hermenevticheskaya-otsenka-hristotsentrichnoy-germenevtiki/",
+   "anchor": "articles-hermenevticheskaya-otsenka-hristotsentrichnoy-germenevtiki-faq-a2",
+   "tag": "div",
+   "kind": "closed-accordion-body",
+   "defect": true,
+   "occurrences": 1,
+   "reason": "anchor sits in a collapsed accordion answer (zero height, inert)",
+   "suggestion": {
+    "rule": "preceding-section",
+    "anchor": "spravka",
+    "tag": "h2"
+   }
+  },
+  {
+   "route": "/articles/hermenevticheskaya-otsenka-hristotsentrichnoy-germenevtiki/",
+   "anchor": "articles-hermenevticheskaya-otsenka-hristotsentrichnoy-germenevtiki-faq-a3",
+   "tag": "div",
+   "kind": "closed-accordion-body",
+   "defect": true,
+   "occurrences": 1,
+   "reason": "anchor sits in a collapsed accordion answer (zero height, inert)",
+   "suggestion": {
+    "rule": "preceding-section",
+    "anchor": "spravka",
+    "tag": "h2"
+   }
+  },
+  {
+   "route": "/articles/hermenevticheskaya-otsenka-hristotsentrichnoy-germenevtiki/",
+   "anchor": "content",
+   "tag": "main",
+   "kind": "document-root",
+   "defect": true,
+   "occurrences": 1,
+   "reason": "anchor resolves to the page root, not a section",
+   "suggestion": {
+    "rule": "following-section",
+    "anchor": "summary-title-auto",
+    "tag": "h2"
+   }
+  },
+  {
+   "route": "/articles/hermenevticheskaya-otsenka-hristotsentrichnoy-germenevtiki/",
+   "anchor": "sec-exceptions-passages",
+   "tag": "h4",
+   "kind": "section",
+   "defect": false,
+   "occurrences": 6
+  },
+  {
+   "route": "/articles/hermenevticheskaya-otsenka-hristotsentrichnoy-germenevtiki/",
+   "anchor": "sec-exceptions-theological",
+   "tag": "h4",
+   "kind": "section",
+   "defect": false,
+   "occurrences": 2
+  },
+  {
+   "route": "/articles/hermenevticheskaya-otsenka-hristotsentrichnoy-germenevtiki/",
+   "anchor": "sec-why",
+   "tag": "h3",
+   "kind": "section",
+   "defect": false,
+   "occurrences": 2
+  },
+  {
+   "route": "/articles/kak-hranit-serdce/",
+   "anchor": "bditelnost",
+   "tag": "h2",
+   "kind": "section",
+   "defect": false,
+   "occurrences": 1
+  },
+  {
+   "route": "/articles/kak-hranit-serdce/",
+   "anchor": "gbs2Hero",
+   "tag": "figure",
+   "kind": "section",
+   "defect": false,
+   "occurrences": 1
+  },
+  {
+   "route": "/articles/kak-hranit-serdce/",
+   "anchor": "istochnik",
+   "tag": "h2",
+   "kind": "section",
+   "defect": false,
+   "occurrences": 1
+  },
+  {
+   "route": "/articles/kak-hranit-serdce/",
+   "anchor": "istochniki",
+   "tag": "section",
+   "kind": "section",
+   "defect": false,
+   "occurrences": 9
+  },
+  {
+   "route": "/articles/kak-hranit-serdce/",
+   "anchor": "pamyat-strazh",
+   "tag": "h2",
+   "kind": "section",
+   "defect": false,
+   "occurrences": 1
+  },
+  {
+   "route": "/articles/kak-hranit-serdce/",
+   "anchor": "slovo-v-serdce",
+   "tag": "h2",
+   "kind": "section",
+   "defect": false,
+   "occurrences": 3
+  },
+  {
+   "route": "/articles/kak-hranit-serdce/",
+   "anchor": "vyhod",
+   "tag": "h2",
+   "kind": "section",
+   "defect": false,
+   "occurrences": 1
+  },
+  {
+   "route": "/articles/kak-menyaetsya-serdce/",
+   "anchor": "dva-nevernyh-otveta",
+   "tag": "h2",
+   "kind": "section",
+   "defect": false,
+   "occurrences": 2
+  },
+  {
+   "route": "/articles/kak-menyaetsya-serdce/",
+   "anchor": "istochniki",
+   "tag": "section",
+   "kind": "section",
+   "defect": false,
+   "occurrences": 8
+  },
+  {
+   "route": "/articles/kak-menyaetsya-serdce/",
+   "anchor": "main-content",
+   "tag": "main",
+   "kind": "document-root",
+   "defect": true,
+   "occurrences": 1,
+   "reason": "anchor resolves to the page root, not a section",
+   "suggestion": {
+    "rule": "following-section",
+    "anchor": "gbs2Hero",
+    "tag": "figure"
+   }
+  },
+  {
+   "route": "/articles/kak-menyaetsya-serdce/",
+   "anchor": "novaya-lyubov",
+   "tag": "h2",
+   "kind": "section",
+   "defect": false,
+   "occurrences": 1
+  },
+  {
+   "route": "/articles/kak-menyaetsya-serdce/",
+   "anchor": "ostayushchiysya-i-carstvuyushchiy",
+   "tag": "h2",
+   "kind": "section",
+   "defect": false,
+   "occurrences": 1
+  },
+  {
+   "route": "/articles/kak-menyaetsya-serdce/",
+   "anchor": "summary-title-auto",
+   "tag": "h2",
+   "kind": "section",
+   "defect": false,
+   "occurrences": 1
+  },
+  {
+   "route": "/articles/kak-menyaetsya-serdce/",
+   "anchor": "umershchvlenie",
+   "tag": "h2",
+   "kind": "section",
+   "defect": false,
+   "occurrences": 2
+  },
+  {
+   "route": "/articles/kak-menyaetsya-serdce/",
+   "anchor": "vyhod",
+   "tag": "h2",
+   "kind": "section",
+   "defect": false,
+   "occurrences": 2
+  },
+  {
+   "route": "/articles/kod-da-vinchi/",
+   "anchor": "articles-kod-da-vinchi-faq-a1",
+   "tag": "div",
+   "kind": "closed-accordion-body",
+   "defect": true,
+   "occurrences": 1,
+   "reason": "anchor sits in a collapsed accordion answer (zero height, inert)",
+   "suggestion": {
+    "rule": "preceding-section",
+    "anchor": "sec-faq",
+    "tag": "h2"
+   }
+  },
+  {
+   "route": "/articles/kod-da-vinchi/",
+   "anchor": "articles-kod-da-vinchi-faq-a2",
+   "tag": "div",
+   "kind": "closed-accordion-body",
+   "defect": true,
+   "occurrences": 1,
+   "reason": "anchor sits in a collapsed accordion answer (zero height, inert)",
+   "suggestion": {
+    "rule": "preceding-section",
+    "anchor": "sec-faq",
+    "tag": "h2"
+   }
+  },
+  {
+   "route": "/articles/kod-da-vinchi/",
+   "anchor": "articles-kod-da-vinchi-faq-a3",
+   "tag": "div",
+   "kind": "closed-accordion-body",
+   "defect": true,
+   "occurrences": 2,
+   "reason": "anchor sits in a collapsed accordion answer (zero height, inert)",
+   "suggestion": {
+    "rule": "preceding-section",
+    "anchor": "sec-faq",
+    "tag": "h2"
+   }
+  },
+  {
+   "route": "/articles/kod-da-vinchi/",
+   "anchor": "articles-kod-da-vinchi-faq-a4",
+   "tag": "div",
+   "kind": "closed-accordion-body",
+   "defect": true,
+   "occurrences": 1,
+   "reason": "anchor sits in a collapsed accordion answer (zero height, inert)",
+   "suggestion": {
+    "rule": "preceding-section",
+    "anchor": "sec-faq",
+    "tag": "h2"
+   }
+  },
+  {
+   "route": "/articles/kod-da-vinchi/",
+   "anchor": "articles-kod-da-vinchi-faq-a5",
+   "tag": "div",
+   "kind": "closed-accordion-body",
+   "defect": true,
+   "occurrences": 1,
+   "reason": "anchor sits in a collapsed accordion answer (zero height, inert)",
+   "suggestion": {
+    "rule": "preceding-section",
+    "anchor": "sec-faq",
+    "tag": "h2"
+   }
+  },
+  {
+   "route": "/articles/kod-da-vinchi/",
+   "anchor": "articles-kod-da-vinchi-faq-a6",
+   "tag": "div",
+   "kind": "closed-accordion-body",
+   "defect": true,
+   "occurrences": 1,
+   "reason": "anchor sits in a collapsed accordion answer (zero height, inert)",
+   "suggestion": {
+    "rule": "preceding-section",
+    "anchor": "sec-faq",
+    "tag": "h2"
+   }
+  },
+  {
+   "route": "/articles/kod-da-vinchi/",
+   "anchor": "articles-kod-da-vinchi-faq-a7",
+   "tag": "div",
+   "kind": "closed-accordion-body",
+   "defect": true,
+   "occurrences": 1,
+   "reason": "anchor sits in a collapsed accordion answer (zero height, inert)",
+   "suggestion": {
+    "rule": "preceding-section",
+    "anchor": "sec-faq",
+    "tag": "h2"
+   }
+  },
+  {
+   "route": "/articles/kod-da-vinchi/",
+   "anchor": "articles-kod-da-vinchi-faq-a8",
+   "tag": "div",
+   "kind": "closed-accordion-body",
+   "defect": true,
+   "occurrences": 1,
+   "reason": "anchor sits in a collapsed accordion answer (zero height, inert)",
+   "suggestion": {
+    "rule": "preceding-section",
+    "anchor": "sec-faq",
+    "tag": "h2"
+   }
+  },
+  {
+   "route": "/articles/kod-da-vinchi/",
+   "anchor": "sec-church",
+   "tag": "h2",
+   "kind": "section",
+   "defect": false,
+   "occurrences": 2
+  },
+  {
+   "route": "/articles/kod-da-vinchi/",
+   "anchor": "sec-conclusion",
+   "tag": "h2",
+   "kind": "section",
+   "defect": false,
+   "occurrences": 3
+  },
+  {
+   "route": "/articles/kod-da-vinchi/",
+   "anchor": "sec-gnostic",
+   "tag": "h2",
+   "kind": "section",
+   "defect": false,
+   "occurrences": 6
+  },
+  {
+   "route": "/articles/kod-da-vinchi/",
+   "anchor": "sec-lie4",
+   "tag": "h2",
+   "kind": "section",
+   "defect": false,
+   "occurrences": 2
+  },
+  {
+   "route": "/articles/kod-da-vinchi/",
+   "anchor": "timelineAnim",
+   "tag": "ul",
+   "kind": "container",
+   "defect": true,
+   "occurrences": 1,
+   "reason": "anchor resolves to an unnamed container, not a section",
+   "suggestion": {
+    "rule": "preceding-section",
+    "anchor": "sec-dates",
+    "tag": "h2"
+   }
+  },
+  {
+   "route": "/articles/kogda-chelovek-uhodit-ot-very/",
+   "anchor": "active-perseverance",
+   "tag": "h2",
+   "kind": "section",
+   "defect": false,
+   "occurrences": 5
+  },
+  {
+   "route": "/articles/kogda-chelovek-uhodit-ot-very/",
+   "anchor": "after-grievous-sin",
+   "tag": "h2",
+   "kind": "section",
+   "defect": false,
+   "occurrences": 1
+  },
+  {
+   "route": "/articles/kogda-chelovek-uhodit-ot-very/",
+   "anchor": "discipline",
+   "tag": "h2",
+   "kind": "section",
+   "defect": false,
+   "occurrences": 6
+  },
+  {
+   "route": "/articles/kogda-chelovek-uhodit-ot-very/",
+   "anchor": "exhortation",
+   "tag": "h2",
+   "kind": "section",
+   "defect": false,
+   "occurrences": 1
+  },
+  {
+   "route": "/articles/kogda-chelovek-uhodit-ot-very/",
+   "anchor": "false-teachers",
+   "tag": "h2",
+   "kind": "section",
+   "defect": false,
+   "occurrences": 2
+  },
+  {
+   "route": "/articles/kogda-chelovek-uhodit-ot-very/",
+   "anchor": "fear-denial",
+   "tag": "h2",
+   "kind": "section",
+   "defect": false,
+   "occurrences": 2
+  },
+  {
+   "route": "/articles/kogda-chelovek-uhodit-ot-very/",
+   "anchor": "gentleness",
+   "tag": "h2",
+   "kind": "section",
+   "defect": false,
+   "occurrences": 2
+  },
+  {
+   "route": "/articles/kogda-chelovek-uhodit-ot-very/",
+   "anchor": "no-detached-assurance",
+   "tag": "h2",
+   "kind": "section",
+   "defect": false,
+   "occurrences": 4
+  },
+  {
+   "route": "/articles/kogda-chelovek-uhodit-ot-very/",
+   "anchor": "not-every-crisis",
+   "tag": "h2",
+   "kind": "section",
+   "defect": false,
+   "occurrences": 2
+  },
+  {
+   "route": "/articles/kogda-chelovek-uhodit-ot-very/",
+   "anchor": "not-final-judge",
+   "tag": "h2",
+   "kind": "section",
+   "defect": false,
+   "occurrences": 4
+  },
+  {
+   "route": "/articles/kogda-chelovek-uhodit-ot-very/",
+   "anchor": "remember",
+   "tag": "h2",
+   "kind": "section",
+   "defect": false,
+   "occurrences": 2
+  },
+  {
+   "route": "/articles/kogda-chelovek-uhodit-ot-very/",
+   "anchor": "response-to-reproof",
+   "tag": "h2",
+   "kind": "section",
+   "defect": false,
+   "occurrences": 1
+  },
+  {
+   "route": "/articles/kogda-chelovek-uhodit-ot-very/",
+   "anchor": "restoration-consequences",
+   "tag": "h2",
+   "kind": "section",
+   "defect": false,
+   "occurrences": 2
+  },
+  {
+   "route": "/articles/kogda-chelovek-uhodit-ot-very/",
+   "anchor": "sources",
+   "tag": "h2",
+   "kind": "section",
+   "defect": false,
+   "occurrences": 22
+  },
+  {
+   "route": "/articles/kogda-chelovek-uhodit-ot-very/",
+   "anchor": "upstream",
+   "tag": "h2",
+   "kind": "section",
+   "defect": false,
+   "occurrences": 15
+  },
+  {
+   "route": "/articles/kogda-uhodit-kogda-ostavatsya/",
+   "anchor": "dve-kanavy",
+   "tag": "h2",
+   "kind": "section",
+   "defect": false,
+   "occurrences": 2
+  },
+  {
+   "route": "/articles/kogda-uhodit-kogda-ostavatsya/",
+   "anchor": "istochniki",
+   "tag": "h2",
+   "kind": "section",
+   "defect": false,
+   "occurrences": 11
+  },
+  {
+   "route": "/articles/kogda-uhodit-kogda-ostavatsya/",
+   "anchor": "kogda-govorit",
+   "tag": "h2",
+   "kind": "section",
+   "defect": false,
+   "occurrences": 2
+  },
+  {
+   "route": "/articles/kogda-uhodit-kogda-ostavatsya/",
+   "anchor": "kogda-molchat",
+   "tag": "h2",
+   "kind": "section",
+   "defect": false,
+   "occurrences": 3
+  },
+  {
+   "route": "/articles/kogda-uhodit-kogda-ostavatsya/",
+   "anchor": "kogda-uhodit",
+   "tag": "h2",
+   "kind": "section",
+   "defect": false,
+   "occurrences": 2
+  },
+  {
+   "route": "/articles/kogda-uhodit-kogda-ostavatsya/",
+   "anchor": "komu-govorit",
+   "tag": "h2",
+   "kind": "section",
+   "defect": false,
+   "occurrences": 1
+  },
+  {
+   "route": "/articles/kogda-uhodit-kogda-ostavatsya/",
+   "anchor": "ton",
+   "tag": "h2",
+   "kind": "section",
+   "defect": false,
+   "occurrences": 3
+  },
+  {
+   "route": "/articles/krajne-li-isporcheno-serdce/",
+   "anchor": "articles-krajne-li-isporcheno-serdce-faq-a1",
+   "tag": "div",
+   "kind": "closed-accordion-body",
+   "defect": true,
+   "occurrences": 2,
+   "reason": "anchor sits in a collapsed accordion answer (zero height, inert)",
+   "suggestion": {
+    "rule": "preceding-section",
+    "anchor": "spravka",
+    "tag": "h2"
+   }
+  },
+  {
+   "route": "/articles/krajne-li-isporcheno-serdce/",
+   "anchor": "articles-krajne-li-isporcheno-serdce-faq-a2",
+   "tag": "div",
+   "kind": "closed-accordion-body",
+   "defect": true,
+   "occurrences": 1,
+   "reason": "anchor sits in a collapsed accordion answer (zero height, inert)",
+   "suggestion": {
+    "rule": "preceding-section",
+    "anchor": "spravka",
+    "tag": "h2"
+   }
+  },
+  {
+   "route": "/articles/krajne-li-isporcheno-serdce/",
+   "anchor": "articles-krajne-li-isporcheno-serdce-faq-a3",
+   "tag": "div",
+   "kind": "closed-accordion-body",
+   "defect": true,
+   "occurrences": 1,
+   "reason": "anchor sits in a collapsed accordion answer (zero height, inert)",
+   "suggestion": {
+    "rule": "preceding-section",
+    "anchor": "spravka",
+    "tag": "h2"
+   }
+  },
+  {
+   "route": "/articles/krajne-li-isporcheno-serdce/",
+   "anchor": "articles-krajne-li-isporcheno-serdce-faq-q1",
+   "tag": "button",
+   "kind": "control",
+   "defect": true,
+   "occurrences": 1,
+   "reason": "anchor resolves to an interactive control",
+   "suggestion": {
+    "rule": "preceding-section",
+    "anchor": "spravka",
+    "tag": "h2"
+   }
+  },
+  {
+   "route": "/articles/krajne-li-isporcheno-serdce/",
+   "anchor": "articles-krajne-li-isporcheno-serdce-faq-q2",
+   "tag": "button",
+   "kind": "control",
+   "defect": true,
+   "occurrences": 1,
+   "reason": "anchor resolves to an interactive control",
+   "suggestion": {
+    "rule": "preceding-section",
+    "anchor": "spravka",
+    "tag": "h2"
+   }
+  },
+  {
+   "route": "/articles/krajne-li-isporcheno-serdce/",
+   "anchor": "chto-izmenilos",
+   "tag": "h2",
+   "kind": "section",
+   "defect": false,
+   "occurrences": 1
+  },
+  {
+   "route": "/articles/krajne-li-isporcheno-serdce/",
+   "anchor": "dva-obraza-doveriya",
+   "tag": "h2",
+   "kind": "section",
+   "defect": false,
+   "occurrences": 3
+  },
+  {
+   "route": "/articles/krajne-li-isporcheno-serdce/",
+   "anchor": "greh-vyrezannyy",
+   "tag": "h2",
+   "kind": "section",
+   "defect": false,
+   "occurrences": 3
+  },
+  {
+   "route": "/articles/krajne-li-isporcheno-serdce/",
+   "anchor": "istochniki",
+   "tag": "h2",
+   "kind": "section",
+   "defect": false,
+   "occurrences": 6
+  },
+  {
+   "route": "/articles/krajne-li-isporcheno-serdce/",
+   "anchor": "kak-nelzya-primenyat",
+   "tag": "h2",
+   "kind": "section",
+   "defect": false,
+   "occurrences": 3
+  },
+  {
+   "route": "/articles/krajne-li-isporcheno-serdce/",
+   "anchor": "main-content",
+   "tag": "main",
+   "kind": "document-root",
+   "defect": true,
+   "occurrences": 1,
+   "reason": "anchor resolves to the page root, not a section",
+   "suggestion": {
+    "rule": "following-section",
+    "anchor": "gbs2Hero",
+    "tag": "figure"
+   }
+  },
+  {
+   "route": "/articles/krajne-li-isporcheno-serdce/",
+   "anchor": "otnositsya-li-k-veruyushchemu",
+   "tag": "h2",
+   "kind": "section",
+   "defect": false,
+   "occurrences": 4
+  },
+  {
+   "route": "/articles/krajne-li-isporcheno-serdce/",
+   "anchor": "serdce-istochnik-samoobmana",
+   "tag": "h2",
+   "kind": "section",
+   "defect": false,
+   "occurrences": 2
+  },
+  {
+   "route": "/articles/krajne-li-isporcheno-serdce/",
+   "anchor": "summary-title-auto",
+   "tag": "h2",
+   "kind": "section",
+   "defect": false,
+   "occurrences": 2
+  },
+  {
+   "route": "/articles/krajne-li-isporcheno-serdce/",
+   "anchor": "velikaya-nadezhda",
+   "tag": "h2",
+   "kind": "section",
+   "defect": false,
+   "occurrences": 1
+  },
+  {
+   "route": "/articles/krajne-li-isporcheno-serdce/",
+   "anchor": "zaklyuchenie",
+   "tag": "h2",
+   "kind": "section",
+   "defect": false,
+   "occurrences": 1
+  },
+  {
+   "route": "/articles/lot-i-sodom/",
+   "anchor": "content",
+   "tag": "main",
+   "kind": "document-root",
+   "defect": true,
+   "occurrences": 2,
+   "reason": "anchor resolves to the page root, not a section",
+   "suggestion": {
+    "rule": "following-section",
+    "anchor": "lot-summary-title",
+    "tag": "h2"
+   }
+  },
+  {
+   "route": "/articles/lot-i-sodom/",
+   "anchor": "lot-family-caption",
+   "tag": "figcaption",
+   "kind": "inline",
+   "defect": true,
+   "occurrences": 1,
+   "reason": "anchor resolves to an inline fragment, not a section",
+   "suggestion": {
+    "rule": "preceding-section",
+    "anchor": "sec-canonical-verdict",
+    "tag": "h2"
+   }
+  },
+  {
+   "route": "/articles/lot-i-sodom/",
+   "anchor": "lot-journey-caption",
+   "tag": "figcaption",
+   "kind": "inline",
+   "defect": true,
+   "occurrences": 1,
+   "reason": "anchor resolves to an inline fragment, not a section",
+   "suggestion": {
+    "rule": "preceding-section",
+    "anchor": "sec-abraham-lot",
+    "tag": "h2"
+   }
+  },
+  {
+   "route": "/articles/lot-i-sodom/",
+   "anchor": "lot-sources-title",
+   "tag": "h2",
+   "kind": "section",
+   "defect": false,
+   "occurrences": 7
+  },
+  {
+   "route": "/articles/lot-i-sodom/",
+   "anchor": "lot-summary-title",
+   "tag": "h2",
+   "kind": "section",
+   "defect": false,
+   "occurrences": 2
+  },
+  {
+   "route": "/articles/lot-i-sodom/",
+   "anchor": "sec-abraham-lot",
+   "tag": "h2",
+   "kind": "section",
+   "defect": false,
+   "occurrences": 3
+  },
+  {
+   "route": "/articles/lot-i-sodom/",
+   "anchor": "sec-archaeology",
+   "tag": "h2",
+   "kind": "section",
+   "defect": false,
+   "occurrences": 2
+  },
+  {
+   "route": "/articles/lot-i-sodom/",
+   "anchor": "sec-canonical-verdict",
+   "tag": "h2",
+   "kind": "section",
+   "defect": false,
+   "occurrences": 2
+  },
+  {
+   "route": "/articles/lot-i-sodom/",
+   "anchor": "sec-cave",
+   "tag": "h2",
+   "kind": "section",
+   "defect": false,
+   "occurrences": 1
+  },
+  {
+   "route": "/articles/lot-i-sodom/",
+   "anchor": "sec-choice",
+   "tag": "h2",
+   "kind": "section",
+   "defect": false,
+   "occurrences": 3
+  },
+  {
+   "route": "/articles/lot-i-sodom/",
+   "anchor": "sec-hesitation",
+   "tag": "h2",
+   "kind": "section",
+   "defect": false,
+   "occurrences": 1
+  },
+  {
+   "route": "/articles/lot-i-sodom/",
+   "anchor": "sec-lot-legacy",
+   "tag": "h2",
+   "kind": "section",
+   "defect": false,
+   "occurrences": 1
+  },
+  {
+   "route": "/articles/lot-i-sodom/",
+   "anchor": "sec-lots-wife",
+   "tag": "h2",
+   "kind": "section",
+   "defect": false,
+   "occurrences": 3
+  },
+  {
+   "route": "/articles/lot-i-sodom/",
+   "anchor": "sec-main-theology",
+   "tag": "h2",
+   "kind": "section",
+   "defect": false,
+   "occurrences": 3
+  },
+  {
+   "route": "/articles/lot-i-sodom/",
+   "anchor": "sec-moab-ammon",
+   "tag": "h2",
+   "kind": "section",
+   "defect": false,
+   "occurrences": 3
+  },
+  {
+   "route": "/articles/lot-i-sodom/",
+   "anchor": "sec-not-blood-curse",
+   "tag": "h3",
+   "kind": "section",
+   "defect": false,
+   "occurrences": 2
+  },
+  {
+   "route": "/articles/lot-i-sodom/",
+   "anchor": "sec-not-fake-believer",
+   "tag": "h3",
+   "kind": "section",
+   "defect": false,
+   "occurrences": 1
+  },
+  {
+   "route": "/articles/lot-i-sodom/",
+   "anchor": "sec-not-one-sin",
+   "tag": "h3",
+   "kind": "section",
+   "defect": false,
+   "occurrences": 3
+  },
+  {
+   "route": "/articles/lot-i-sodom/",
+   "anchor": "sec-ruth",
+   "tag": "h2",
+   "kind": "section",
+   "defect": false,
+   "occurrences": 2
+  },
+  {
+   "route": "/articles/lot-i-sodom/",
+   "anchor": "sec-sodom-night",
+   "tag": "h2",
+   "kind": "section",
+   "defect": false,
+   "occurrences": 2
+  },
+  {
+   "route": "/articles/lot-i-sodom/",
+   "anchor": "sec-tall-el-hammam",
+   "tag": "h2",
+   "kind": "section",
+   "defect": false,
+   "occurrences": 1
+  },
+  {
+   "route": "/articles/lot-i-sodom/",
+   "anchor": "sec-war",
+   "tag": "h2",
+   "kind": "section",
+   "defect": false,
+   "occurrences": 4
+  },
+  {
+   "route": "/articles/lot-i-sodom/",
+   "anchor": "sec-who-is-lot",
+   "tag": "h2",
+   "kind": "section",
+   "defect": false,
+   "occurrences": 3
+  },
+  {
+   "route": "/articles/lot-i-sodom/",
+   "anchor": "sec-why-sodom",
+   "tag": "h2",
+   "kind": "section",
+   "defect": false,
+   "occurrences": 5
+  },
+  {
+   "route": "/articles/lot-i-sodom/",
+   "anchor": "sec-zoar",
+   "tag": "h2",
+   "kind": "section",
+   "defect": false,
+   "occurrences": 2
+  },
+  {
+   "route": "/articles/lot-i-sodom/",
+   "anchor": "sec-zoar-tradition",
+   "tag": "h2",
+   "kind": "section",
+   "defect": false,
+   "occurrences": 1
+  },
+  {
+   "route": "/articles/myslennaya-zhizn-serdca/",
+   "anchor": "bibleiskaya-meditatsiya",
+   "tag": "h2",
+   "kind": "section",
+   "defect": false,
+   "occurrences": 5
+  },
+  {
+   "route": "/articles/myslennaya-zhizn-serdca/",
+   "anchor": "istochniki",
+   "tag": "section",
+   "kind": "section",
+   "defect": false,
+   "occurrences": 14
+  },
+  {
+   "route": "/articles/myslennaya-zhizn-serdca/",
+   "anchor": "main-content",
+   "tag": "main",
+   "kind": "document-root",
+   "defect": true,
+   "occurrences": 1,
+   "reason": "anchor resolves to the page root, not a section",
+   "suggestion": {
+    "rule": "following-section",
+    "anchor": "gbs2Hero",
+    "tag": "figure"
+   }
+  },
+  {
+   "route": "/articles/myslennaya-zhizn-serdca/",
+   "anchor": "obekty-meditatsii",
+   "tag": "h2",
+   "kind": "section",
+   "defect": false,
+   "occurrences": 4
+  },
+  {
+   "route": "/articles/myslennaya-zhizn-serdca/",
+   "anchor": "potok-myslej-sledy-serdca",
+   "tag": "h2",
+   "kind": "section",
+   "defect": false,
+   "occurrences": 1
+  },
+  {
+   "route": "/articles/myslennaya-zhizn-serdca/",
+   "anchor": "vyhod",
+   "tag": "h2",
+   "kind": "section",
+   "defect": false,
+   "occurrences": 1
+  },
+  {
+   "route": "/articles/nesovershennyy-chelovek-v-nesovershennoy-cerkvi/",
+   "anchor": "avtonomiya",
+   "tag": "h2",
+   "kind": "section",
+   "defect": false,
+   "occurrences": 2
+  },
+  {
+   "route": "/articles/nesovershennyy-chelovek-v-nesovershennoy-cerkvi/",
+   "anchor": "istochniki",
+   "tag": "h2",
+   "kind": "section",
+   "defect": false,
+   "occurrences": 12
+  },
+  {
+   "route": "/articles/nesovershennyy-chelovek-v-nesovershennoy-cerkvi/",
+   "anchor": "proshchenie",
+   "tag": "h2",
+   "kind": "section",
+   "defect": false,
+   "occurrences": 1
+  },
+  {
+   "route": "/articles/nesovershennyy-chelovek-v-nesovershennoy-cerkvi/",
+   "anchor": "sovest",
+   "tag": "h2",
+   "kind": "section",
+   "defect": false,
+   "occurrences": 1
+  },
+  {
+   "route": "/articles/novoe-serdce/",
+   "anchor": "chto-novo-chto-net",
+   "tag": "h2",
+   "kind": "section",
+   "defect": false,
+   "occurrences": 3
+  },
+  {
+   "route": "/articles/novoe-serdce/",
+   "anchor": "dam-serdce-novoe",
+   "tag": "h2",
+   "kind": "section",
+   "defect": false,
+   "occurrences": 1
+  },
+  {
+   "route": "/articles/novoe-serdce/",
+   "anchor": "istochniki",
+   "tag": "section",
+   "kind": "section",
+   "defect": false,
+   "occurrences": 12
+  },
+  {
+   "route": "/articles/novoe-serdce/",
+   "anchor": "lidiya",
+   "tag": "h2",
+   "kind": "section",
+   "defect": false,
+   "occurrences": 1
+  },
+  {
+   "route": "/articles/novoe-serdce/",
+   "anchor": "main-content",
+   "tag": "main",
+   "kind": "document-root",
+   "defect": true,
+   "occurrences": 1,
+   "reason": "anchor resolves to the page root, not a section",
+   "suggestion": {
+    "rule": "following-section",
+    "anchor": "gbs2Hero",
+    "tag": "figure"
+   }
+  },
+  {
+   "route": "/articles/novoe-serdce/",
+   "anchor": "ne-radi-vas",
+   "tag": "h2",
+   "kind": "section",
+   "defect": false,
+   "occurrences": 2
+  },
+  {
+   "route": "/articles/novoe-serdce/",
+   "anchor": "ne-remont-a-rozhdenie",
+   "tag": "h2",
+   "kind": "section",
+   "defect": false,
+   "occurrences": 2
+  },
+  {
+   "route": "/articles/novoe-serdce/",
+   "anchor": "obrezanie-serdca",
+   "tag": "h2",
+   "kind": "section",
+   "defect": false,
+   "occurrences": 4
+  },
+  {
+   "route": "/articles/novoe-serdce/",
+   "anchor": "summary-title-auto",
+   "tag": "h2",
+   "kind": "section",
+   "defect": false,
+   "occurrences": 2
+  },
+  {
+   "route": "/articles/novoe-serdce/",
+   "anchor": "tverdo-ne-dubinkoy",
+   "tag": "h2",
+   "kind": "section",
+   "defect": false,
+   "occurrences": 1
+  },
+  {
+   "route": "/articles/novoe-serdce/",
+   "anchor": "vyhod",
+   "tag": "h2",
+   "kind": "section",
+   "defect": false,
+   "occurrences": 2
+  },
+  {
+   "route": "/articles/novoe-serdce/",
+   "anchor": "zavet-na-serdce",
+   "tag": "h2",
+   "kind": "section",
+   "defect": false,
+   "occurrences": 1
+  },
+  {
+   "route": "/articles/osvobozhdennoe-serdce/",
+   "anchor": "istochniki",
+   "tag": "section",
+   "kind": "section",
+   "defect": false,
+   "occurrences": 9
+  },
+  {
+   "route": "/articles/osvobozhdennoe-serdce/",
+   "anchor": "kak-menyaet-borbu",
+   "tag": "h2",
+   "kind": "section",
+   "defect": false,
+   "occurrences": 1
+  },
+  {
+   "route": "/articles/osvobozhdennoe-serdce/",
+   "anchor": "main-content",
+   "tag": "main",
+   "kind": "document-root",
+   "defect": true,
+   "occurrences": 1,
+   "reason": "anchor resolves to the page root, not a section",
+   "suggestion": {
+    "rule": "following-section",
+    "anchor": "gbs2Hero",
+    "tag": "figure"
+   }
+  },
+  {
+   "route": "/articles/osvobozhdennoe-serdce/",
+   "anchor": "ne-besplotnoe-parenie",
+   "tag": "h2",
+   "kind": "section",
+   "defect": false,
+   "occurrences": 2
+  },
+  {
+   "route": "/articles/osvobozhdennoe-serdce/",
+   "anchor": "ne-sposobno-greshit",
+   "tag": "h2",
+   "kind": "section",
+   "defect": false,
+   "occurrences": 3
+  },
+  {
+   "route": "/articles/osvobozhdennoe-serdce/",
+   "anchor": "pobeda-nad-vragom",
+   "tag": "h2",
+   "kind": "section",
+   "defect": false,
+   "occurrences": 1
+  },
+  {
+   "route": "/articles/osvobozhdennoe-serdce/",
+   "anchor": "tverdo-ne-dubinkoy",
+   "tag": "h2",
+   "kind": "section",
+   "defect": false,
+   "occurrences": 1
+  },
+  {
+   "route": "/articles/osvobozhdennoe-serdce/",
+   "anchor": "vopl-i-otvet",
+   "tag": "h2",
+   "kind": "section",
+   "defect": false,
+   "occurrences": 5
+  },
+  {
+   "route": "/articles/osvobozhdennoe-serdce/",
+   "anchor": "vyhod",
+   "tag": "h2",
+   "kind": "section",
+   "defect": false,
+   "occurrences": 1
+  },
+  {
+   "route": "/articles/otreklis-ot-hrista-istoriya-cerkvi/",
+   "anchor": "recoverable-denial",
+   "tag": "h2",
+   "kind": "section",
+   "defect": false,
+   "occurrences": 1
+  },
+  {
+   "route": "/articles/otstuplenie-chto-govorit-bibliya/",
+   "anchor": "desyat-form",
+   "tag": "h2",
+   "kind": "section",
+   "defect": false,
+   "occurrences": 4
+  },
+  {
+   "route": "/articles/otstuplenie-chto-govorit-bibliya/",
+   "anchor": "do-razryva",
+   "tag": "h2",
+   "kind": "section",
+   "defect": false,
+   "occurrences": 8
+  },
+  {
+   "route": "/articles/otstuplenie-chto-govorit-bibliya/",
+   "anchor": "hard-texts",
+   "tag": "h2",
+   "kind": "section",
+   "defect": false,
+   "occurrences": 5
+  },
+  {
+   "route": "/articles/otstuplenie-chto-govorit-bibliya/",
+   "anchor": "ioann-i-iakov",
+   "tag": "h2",
+   "kind": "section",
+   "defect": false,
+   "occurrences": 6
+  },
+  {
+   "route": "/articles/otstuplenie-chto-govorit-bibliya/",
+   "anchor": "joshua-22",
+   "tag": "h2",
+   "kind": "section",
+   "defect": false,
+   "occurrences": 1
+  },
+  {
+   "route": "/articles/otstuplenie-chto-govorit-bibliya/",
+   "anchor": "jude",
+   "tag": "h2",
+   "kind": "section",
+   "defect": false,
+   "occurrences": 1
+  },
+  {
+   "route": "/articles/otstuplenie-chto-govorit-bibliya/",
+   "anchor": "models",
+   "tag": "h2",
+   "kind": "section",
+   "defect": false,
+   "occurrences": 1
+  },
+  {
+   "route": "/articles/otstuplenie-chto-govorit-bibliya/",
+   "anchor": "odno-slovo",
+   "tag": "h2",
+   "kind": "section",
+   "defect": false,
+   "occurrences": 6
+  },
+  {
+   "route": "/articles/otstuplenie-chto-govorit-bibliya/",
+   "anchor": "ozhestochenie",
+   "tag": "h2",
+   "kind": "section",
+   "defect": false,
+   "occurrences": 5
+  },
+  {
+   "route": "/articles/otstuplenie-chto-govorit-bibliya/",
+   "anchor": "perseverance-not",
+   "tag": "h2",
+   "kind": "section",
+   "defect": false,
+   "occurrences": 4
+  },
+  {
+   "route": "/articles/otstuplenie-chto-govorit-bibliya/",
+   "anchor": "prosperity",
+   "tag": "h2",
+   "kind": "section",
+   "defect": false,
+   "occurrences": 1
+  },
+  {
+   "route": "/articles/otstuplenie-chto-govorit-bibliya/",
+   "anchor": "religioznost",
+   "tag": "h2",
+   "kind": "section",
+   "defect": false,
+   "occurrences": 1
+  },
+  {
+   "route": "/articles/otstuplenie-chto-govorit-bibliya/",
+   "anchor": "revelation",
+   "tag": "h2",
+   "kind": "section",
+   "defect": false,
+   "occurrences": 3
+  },
+  {
+   "route": "/articles/otstuplenie-chto-govorit-bibliya/",
+   "anchor": "sources",
+   "tag": "h2",
+   "kind": "section",
+   "defect": false,
+   "occurrences": 30
+  },
+  {
+   "route": "/articles/otstuplenie-chto-govorit-bibliya/",
+   "anchor": "vozvrat",
+   "tag": "h2",
+   "kind": "section",
+   "defect": false,
+   "occurrences": 2
+  },
+  {
+   "route": "/articles/otstupniki-biblii-iuda-saul-ierovoam-dimas/",
+   "anchor": "balaam",
+   "tag": "h2",
+   "kind": "section",
+   "defect": false,
+   "occurrences": 3
+  },
+  {
+   "route": "/articles/otstupniki-biblii-iuda-saul-ierovoam-dimas/",
+   "anchor": "demas",
+   "tag": "h2",
+   "kind": "section",
+   "defect": false,
+   "occurrences": 2
+  },
+  {
+   "route": "/articles/otstupniki-biblii-iuda-saul-ierovoam-dimas/",
+   "anchor": "first-timothy",
+   "tag": "h2",
+   "kind": "section",
+   "defect": false,
+   "occurrences": 1
+  },
+  {
+   "route": "/articles/otstupniki-biblii-iuda-saul-ierovoam-dimas/",
+   "anchor": "hymenaeus-alexander",
+   "tag": "h2",
+   "kind": "section",
+   "defect": false,
+   "occurrences": 2
+  },
+  {
+   "route": "/articles/otstupniki-biblii-iuda-saul-ierovoam-dimas/",
+   "anchor": "hymenaeus-philetus",
+   "tag": "h2",
+   "kind": "section",
+   "defect": false,
+   "occurrences": 1
+  },
+  {
+   "route": "/articles/otstupniki-biblii-iuda-saul-ierovoam-dimas/",
+   "anchor": "judas",
+   "tag": "h2",
+   "kind": "section",
+   "defect": false,
+   "occurrences": 2
+  },
+  {
+   "route": "/articles/otstupniki-biblii-iuda-saul-ierovoam-dimas/",
+   "anchor": "jude",
+   "tag": "h2",
+   "kind": "section",
+   "defect": false,
+   "occurrences": 1
+  },
+  {
+   "route": "/articles/otstupniki-biblii-iuda-saul-ierovoam-dimas/",
+   "anchor": "kings-17",
+   "tag": "h2",
+   "kind": "section",
+   "defect": false,
+   "occurrences": 2
+  },
+  {
+   "route": "/articles/otstupniki-biblii-iuda-saul-ierovoam-dimas/",
+   "anchor": "mechanisms",
+   "tag": "h2",
+   "kind": "section",
+   "defect": false,
+   "occurrences": 1
+  },
+  {
+   "route": "/articles/otstupniki-biblii-iuda-saul-ierovoam-dimas/",
+   "anchor": "saul",
+   "tag": "h2",
+   "kind": "section",
+   "defect": false,
+   "occurrences": 2
+  },
+  {
+   "route": "/articles/otstupniki-biblii-iuda-saul-ierovoam-dimas/",
+   "anchor": "second-peter",
+   "tag": "h2",
+   "kind": "section",
+   "defect": false,
+   "occurrences": 1
+  },
+  {
+   "route": "/articles/otstupniki-biblii-iuda-saul-ierovoam-dimas/",
+   "anchor": "solomon",
+   "tag": "h2",
+   "kind": "section",
+   "defect": false,
+   "occurrences": 2
+  },
+  {
+   "route": "/articles/otstupniki-biblii-iuda-saul-ierovoam-dimas/",
+   "anchor": "sources",
+   "tag": "h2",
+   "kind": "section",
+   "defect": false,
+   "occurrences": 15
+  },
+  {
+   "route": "/articles/otstupniki-biblii-iuda-saul-ierovoam-dimas/",
+   "anchor": "titus",
+   "tag": "h2",
+   "kind": "section",
+   "defect": false,
+   "occurrences": 2
+  },
+  {
+   "route": "/articles/petr-i-iuda-padenie-ili-otstuplenie/",
+   "anchor": "david",
+   "tag": "h2",
+   "kind": "section",
+   "defect": false,
+   "occurrences": 1
+  },
+  {
+   "route": "/articles/petr-i-iuda-padenie-ili-otstuplenie/",
+   "anchor": "discernment",
+   "tag": "h2",
+   "kind": "section",
+   "defect": false,
+   "occurrences": 1
+  },
+  {
+   "route": "/articles/petr-i-iuda-padenie-ili-otstuplenie/",
+   "anchor": "hidden-trajectory",
+   "tag": "h2",
+   "kind": "section",
+   "defect": false,
+   "occurrences": 1
+  },
+  {
+   "route": "/articles/petr-i-iuda-padenie-ili-otstuplenie/",
+   "anchor": "james",
+   "tag": "h2",
+   "kind": "section",
+   "defect": false,
+   "occurrences": 3
+  },
+  {
+   "route": "/articles/petr-i-iuda-padenie-ili-otstuplenie/",
+   "anchor": "john-6",
+   "tag": "h2",
+   "kind": "section",
+   "defect": false,
+   "occurrences": 1
+  },
+  {
+   "route": "/articles/petr-i-iuda-padenie-ili-otstuplenie/",
+   "anchor": "jude-rescue",
+   "tag": "h2",
+   "kind": "section",
+   "defect": false,
+   "occurrences": 1
+  },
+  {
+   "route": "/articles/petr-i-iuda-padenie-ili-otstuplenie/",
+   "anchor": "luke-22",
+   "tag": "h2",
+   "kind": "section",
+   "defect": false,
+   "occurrences": 1
+  },
+  {
+   "route": "/articles/petr-i-iuda-padenie-ili-otstuplenie/",
+   "anchor": "manasseh",
+   "tag": "h2",
+   "kind": "section",
+   "defect": false,
+   "occurrences": 1
+  },
+  {
+   "route": "/articles/petr-i-iuda-padenie-ili-otstuplenie/",
+   "anchor": "second-timothy",
+   "tag": "h2",
+   "kind": "section",
+   "defect": false,
+   "occurrences": 1
+  },
+  {
+   "route": "/articles/petr-i-iuda-padenie-ili-otstuplenie/",
+   "anchor": "sources",
+   "tag": "h2",
+   "kind": "section",
+   "defect": false,
+   "occurrences": 10
+  },
+  {
+   "route": "/articles/petr-i-iuda-padenie-ili-otstuplenie/",
+   "anchor": "tears",
+   "tag": "h2",
+   "kind": "section",
+   "defect": false,
+   "occurrences": 1
+  },
+  {
+   "route": "/articles/petr-i-iuda-padenie-ili-otstuplenie/",
+   "anchor": "warning-real",
+   "tag": "h2",
+   "kind": "section",
+   "defect": false,
+   "occurrences": 2
+  },
+  {
+   "route": "/articles/podrostok-za-kadrom-chto-delat-tserkvi/",
+   "anchor": "chto-dalshe",
+   "tag": "h2",
+   "kind": "section",
+   "defect": false,
+   "occurrences": 3
+  },
+  {
+   "route": "/articles/podrostok-za-kadrom-chto-delat-tserkvi/",
+   "anchor": "deti-ne-vne-zakona",
+   "tag": "h2",
+   "kind": "section",
+   "defect": false,
+   "occurrences": 1
+  },
+  {
+   "route": "/articles/podrostok-za-kadrom-chto-delat-tserkvi/",
+   "anchor": "hor-ne-dlya-bezgreshnyh",
+   "tag": "h2",
+   "kind": "section",
+   "defect": false,
+   "occurrences": 1
+  },
+  {
+   "route": "/articles/podrostok-za-kadrom-chto-delat-tserkvi/",
+   "anchor": "konfidentsialnost-i-svet",
+   "tag": "h2",
+   "kind": "section",
+   "defect": false,
+   "occurrences": 3
+  },
+  {
+   "route": "/articles/podrostok-za-kadrom-chto-delat-tserkvi/",
+   "anchor": "kreshchennyy-podrostok",
+   "tag": "h2",
+   "kind": "section",
+   "defect": false,
+   "occurrences": 1
+  },
+  {
+   "route": "/articles/podrostok-za-kadrom-chto-delat-tserkvi/",
+   "anchor": "molodezhka-ne-neytralna",
+   "tag": "h2",
+   "kind": "section",
+   "defect": false,
+   "occurrences": 2
+  },
+  {
+   "route": "/articles/podrostok-za-kadrom-chto-delat-tserkvi/",
+   "anchor": "ne-hor-i-ne-reputatsiya",
+   "tag": "h2",
+   "kind": "section",
+   "defect": false,
+   "occurrences": 1
+  },
+  {
+   "route": "/articles/podrostok-za-kadrom-chto-delat-tserkvi/",
+   "anchor": "pesnya-i-zhizn",
+   "tag": "h2",
+   "kind": "section",
+   "defect": false,
+   "occurrences": 3
+  },
+  {
+   "route": "/articles/podrostok-za-kadrom-chto-delat-tserkvi/",
+   "anchor": "slovo-i-privilegii",
+   "tag": "h2",
+   "kind": "section",
+   "defect": false,
+   "occurrences": 2
+  },
+  {
+   "route": "/articles/podrostok-za-kadrom-chto-delat-tserkvi/",
+   "anchor": "svyatost-i-vosstanovlenie",
+   "tag": "h2",
+   "kind": "section",
+   "defect": false,
+   "occurrences": 3
+  },
+  {
+   "route": "/articles/podrostok-za-kadrom-chto-delat-tserkvi/",
+   "anchor": "uveshchevanie-ne-tolpa",
+   "tag": "h2",
+   "kind": "section",
+   "defect": false,
+   "occurrences": 1
+  },
+  {
+   "route": "/articles/podrostok-za-kadrom-chto-delat-tserkvi/",
+   "anchor": "vneshniy-i-brat",
+   "tag": "h2",
+   "kind": "section",
+   "defect": false,
+   "occurrences": 1
+  },
+  {
+   "route": "/articles/podrostok-za-kadrom-dvoynaya-zhizn/",
+   "anchor": "kompaniya",
+   "tag": "h2",
+   "kind": "section",
+   "defect": false,
+   "occurrences": 1
+  },
+  {
+   "route": "/articles/podrostok-za-kadrom-dvoynaya-zhizn/",
+   "anchor": "lozh",
+   "tag": "h2",
+   "kind": "section",
+   "defect": false,
+   "occurrences": 1
+  },
+  {
+   "route": "/articles/podrostok-za-kadrom-dvoynaya-zhizn/",
+   "anchor": "ne-telefon",
+   "tag": "h2",
+   "kind": "section",
+   "defect": false,
+   "occurrences": 2
+  },
+  {
+   "route": "/articles/podrostok-za-kadrom-dvoynaya-zhizn/",
+   "anchor": "part2",
+   "tag": "h2",
+   "kind": "section",
+   "defect": false,
+   "occurrences": 10
+  },
+  {
+   "route": "/articles/podrostok-za-kadrom-dvoynaya-zhizn/",
+   "anchor": "pornografiya",
+   "tag": "h2",
+   "kind": "section",
+   "defect": false,
+   "occurrences": 3
+  },
+  {
+   "route": "/articles/podrostok-za-kadrom-dvoynaya-zhizn/",
+   "anchor": "rech",
+   "tag": "h2",
+   "kind": "section",
+   "defect": false,
+   "occurrences": 2
+  },
+  {
+   "route": "/articles/podrostok-za-kadrom-dvoynaya-zhizn/",
+   "anchor": "sladost",
+   "tag": "h2",
+   "kind": "section",
+   "defect": false,
+   "occurrences": 3
+  },
+  {
+   "route": "/articles/podrostok-za-kadrom-dvoynaya-zhizn/",
+   "anchor": "sovest",
+   "tag": "h2",
+   "kind": "section",
+   "defect": false,
+   "occurrences": 2
+  },
+  {
+   "route": "/articles/podrostok-za-kadrom-dvoynaya-zhizn/",
+   "anchor": "sovest-nazad",
+   "tag": "h2",
+   "kind": "section",
+   "defect": false,
+   "occurrences": 2
+  },
+  {
+   "route": "/articles/podrostok-za-kadrom-dvoynaya-zhizn/",
+   "anchor": "strah",
+   "tag": "h2",
+   "kind": "section",
+   "defect": false,
+   "occurrences": 4
+  },
+  {
+   "route": "/articles/podrostok-za-kadrom-dvoynaya-zhizn/",
+   "anchor": "svet",
+   "tag": "h2",
+   "kind": "section",
+   "defect": false,
+   "occurrences": 1
+  },
+  {
+   "route": "/articles/podrostok-za-kadrom-dvoynaya-zhizn/",
+   "anchor": "svet-vyhod",
+   "tag": "h2",
+   "kind": "section",
+   "defect": false,
+   "occurrences": 4
+  },
+  {
+   "route": "/articles/podrostok-za-kadrom-roditelyam-posle-razoblacheniya/",
+   "anchor": "do-krizisa",
+   "tag": "span",
+   "kind": "inline",
+   "defect": true,
+   "occurrences": 2,
+   "reason": "anchor resolves to an inline fragment, not a section",
+   "suggestion": {
+    "rule": "preceding-section",
+    "anchor": "ответственность-необращённого-ребёнка",
+    "tag": "h3"
+   }
+  },
+  {
+   "route": "/articles/podrostok-za-kadrom-roditelyam-posle-razoblacheniya/",
+   "anchor": "doverie-ne-pereklyuchatel",
+   "tag": "h2",
+   "kind": "section",
+   "defect": false,
+   "occurrences": 4
+  },
+  {
+   "route": "/articles/podrostok-za-kadrom-roditelyam-posle-razoblacheniya/",
+   "anchor": "gnev-nepokornost-beschinstvo",
+   "tag": "h2",
+   "kind": "section",
+   "defect": false,
+   "occurrences": 4
+  },
+  {
+   "route": "/articles/podrostok-za-kadrom-roditelyam-posle-razoblacheniya/",
+   "anchor": "granitsy-tela-v-seme",
+   "tag": "h2",
+   "kind": "section",
+   "defect": false,
+   "occurrences": 2
+  },
+  {
+   "route": "/articles/podrostok-za-kadrom-roditelyam-posle-razoblacheniya/",
+   "anchor": "ispravit-vred",
+   "tag": "span",
+   "kind": "inline",
+   "defect": true,
+   "occurrences": 3,
+   "reason": "anchor resolves to an inline fragment, not a section",
+   "suggestion": {
+    "rule": "preceding-section",
+    "anchor": "poiman-ne-raven-pokayalsya",
+    "tag": "h2"
+   }
+  },
+  {
+   "route": "/articles/podrostok-za-kadrom-roditelyam-posle-razoblacheniya/",
+   "anchor": "ne-pokupat-prinyatie",
+   "tag": "span",
+   "kind": "inline",
+   "defect": true,
+   "occurrences": 1,
+   "reason": "anchor resolves to an inline fragment, not a section",
+   "suggestion": {
+    "rule": "preceding-section",
+    "anchor": "roditeli-tozhe-na-svet",
+    "tag": "h2"
+   }
+  },
+  {
+   "route": "/articles/podrostok-za-kadrom-roditelyam-posle-razoblacheniya/",
+   "anchor": "ne-spasiteli-ne-zriteli",
+   "tag": "h2",
+   "kind": "section",
+   "defect": false,
+   "occurrences": 3
+  },
+  {
+   "route": "/articles/podrostok-za-kadrom-roditelyam-posle-razoblacheniya/",
+   "anchor": "ne-tolko-ubrat",
+   "tag": "span",
+   "kind": "inline",
+   "defect": true,
+   "occurrences": 4,
+   "reason": "anchor resolves to an inline fragment, not a section",
+   "suggestion": {
+    "rule": "preceding-section",
+    "anchor": "где-божья-заповедь-а-где-домашнее-правило",
+    "tag": "h3"
+   }
+  },
+  {
+   "route": "/articles/podrostok-za-kadrom-roditelyam-posle-razoblacheniya/",
+   "anchor": "net-moralnoy-komnaty-ozhidaniya",
+   "tag": "span",
+   "kind": "inline",
+   "defect": true,
+   "occurrences": 1,
+   "reason": "anchor resolves to an inline fragment, not a section",
+   "suggestion": {
+    "rule": "preceding-section",
+    "anchor": "ne-spasiteli-ne-zriteli",
+    "tag": "h2"
+   }
+  },
+  {
+   "route": "/articles/podrostok-za-kadrom-roditelyam-posle-razoblacheniya/",
+   "anchor": "part3",
+   "tag": "h2",
+   "kind": "section",
+   "defect": false,
+   "occurrences": 29
+  },
+  {
+   "route": "/articles/podrostok-za-kadrom-roditelyam-posle-razoblacheniya/",
+   "anchor": "peresmatrivat-prichinu",
+   "tag": "span",
+   "kind": "inline",
+   "defect": true,
+   "occurrences": 2,
+   "reason": "anchor resolves to an inline fragment, not a section",
+   "suggestion": {
+    "rule": "preceding-section",
+    "anchor": "doverie-ne-pereklyuchatel",
+    "tag": "h2"
+   }
+  },
+  {
+   "route": "/articles/podrostok-za-kadrom-roditelyam-posle-razoblacheniya/",
+   "anchor": "poiman-ne-raven-pokayalsya",
+   "tag": "h2",
+   "kind": "section",
+   "defect": false,
+   "occurrences": 3
+  },
+  {
+   "route": "/articles/podrostok-za-kadrom-roditelyam-posle-razoblacheniya/",
+   "anchor": "roditeli-tozhe-na-svet",
+   "tag": "h2",
+   "kind": "section",
+   "defect": false,
+   "occurrences": 3
+  },
+  {
+   "route": "/articles/podrostok-za-kadrom-roditelyam-posle-razoblacheniya/",
+   "anchor": "vlast-bez-tiranii",
+   "tag": "h2",
+   "kind": "section",
+   "defect": false,
+   "occurrences": 3
+  },
+  {
+   "route": "/articles/priznaki-zdorovoy-cerkvi/",
+   "anchor": "1tim",
+   "tag": "h2",
+   "kind": "section",
+   "defect": false,
+   "occurrences": 1
+  },
+  {
+   "route": "/articles/priznaki-zdorovoy-cerkvi/",
+   "anchor": "disciplina",
+   "tag": "h2",
+   "kind": "section",
+   "defect": false,
+   "occurrences": 2
+  },
+  {
+   "route": "/articles/priznaki-zdorovoy-cerkvi/",
+   "anchor": "istochniki",
+   "tag": "h2",
+   "kind": "section",
+   "defect": false,
+   "occurrences": 12
+  },
+  {
+   "route": "/articles/priznaki-zdorovoy-cerkvi/",
+   "anchor": "slovo",
+   "tag": "h2",
+   "kind": "section",
+   "defect": false,
+   "occurrences": 1
+  },
+  {
+   "route": "/articles/religioznoe-serdce/",
+   "anchor": "farisey-mytar",
+   "tag": "h2",
+   "kind": "section",
+   "defect": false,
+   "occurrences": 2
+  },
+  {
+   "route": "/articles/religioznoe-serdce/",
+   "anchor": "istochniki",
+   "tag": "section",
+   "kind": "section",
+   "defect": false,
+   "occurrences": 12
+  },
+  {
+   "route": "/articles/religioznoe-serdce/",
+   "anchor": "main-content",
+   "tag": "main",
+   "kind": "document-root",
+   "defect": true,
+   "occurrences": 1,
+   "reason": "anchor resolves to the page root, not a section",
+   "suggestion": {
+    "rule": "following-section",
+    "anchor": "gbs2Hero",
+    "tag": "figure"
+   }
+  },
+  {
+   "route": "/articles/religioznoe-serdce/",
+   "anchor": "prakticheskiy-ateizm",
+   "tag": "h2",
+   "kind": "section",
+   "defect": false,
+   "occurrences": 1
+  },
+  {
+   "route": "/articles/religioznoe-serdce/",
+   "anchor": "summary-title-auto",
+   "tag": "h2",
+   "kind": "section",
+   "defect": false,
+   "occurrences": 2
+  },
+  {
+   "route": "/articles/religioznoe-serdce/",
+   "anchor": "ustami-chtut",
+   "tag": "h2",
+   "kind": "section",
+   "defect": false,
+   "occurrences": 2
+  },
+  {
+   "route": "/articles/rimlyanam-7-veruyushchiy-ili-neveruyushchiy/",
+   "anchor": "gbs2Hero",
+   "tag": "figure",
+   "kind": "section",
+   "defect": false,
+   "occurrences": 1
+  },
+  {
+   "route": "/articles/rimlyanam-7-veruyushchiy-ili-neveruyushchiy/",
+   "anchor": "istochniki",
+   "tag": "section",
+   "kind": "section",
+   "defect": false,
+   "occurrences": 8
+  },
+  {
+   "route": "/articles/rimlyanam-7-veruyushchiy-ili-neveruyushchiy/",
+   "anchor": "kak-otlichit",
+   "tag": "h2",
+   "kind": "section",
+   "defect": false,
+   "occurrences": 4
+  },
+  {
+   "route": "/articles/rimlyanam-7-veruyushchiy-ili-neveruyushchiy/",
+   "anchor": "lloyd-jones",
+   "tag": "h2",
+   "kind": "section",
+   "defect": false,
+   "occurrences": 6
+  },
+  {
+   "route": "/articles/rimlyanam-7-veruyushchiy-ili-neveruyushchiy/",
+   "anchor": "main-content",
+   "tag": "main",
+   "kind": "document-root",
+   "defect": true,
+   "occurrences": 1,
+   "reason": "anchor resolves to the page root, not a section",
+   "suggestion": {
+    "rule": "following-section",
+    "anchor": "gbs2Hero",
+    "tag": "figure"
+   }
+  },
+  {
+   "route": "/articles/rimlyanam-7-veruyushchiy-ili-neveruyushchiy/",
+   "anchor": "pastyrskoe",
+   "tag": "h2",
+   "kind": "section",
+   "defect": false,
+   "occurrences": 7
+  },
+  {
+   "route": "/articles/rimlyanam-7-veruyushchiy-ili-neveruyushchiy/",
+   "anchor": "pozitsiya-neveruyushchiy",
+   "tag": "h2",
+   "kind": "section",
+   "defect": false,
+   "occurrences": 4
+  },
+  {
+   "route": "/articles/rimlyanam-7-veruyushchiy-ili-neveruyushchiy/",
+   "anchor": "pozitsiya-veruyushchiy",
+   "tag": "h2",
+   "kind": "section",
+   "defect": false,
+   "occurrences": 1
+  },
+  {
+   "route": "/articles/rimlyanam-7-veruyushchiy-ili-neveruyushchiy/",
+   "anchor": "struktura",
+   "tag": "h2",
+   "kind": "section",
+   "defect": false,
+   "occurrences": 10
+  },
+  {
+   "route": "/articles/rimlyanam-7-veruyushchiy-ili-neveruyushchiy/",
+   "anchor": "summary-title-auto",
+   "tag": "h2",
+   "kind": "section",
+   "defect": false,
+   "occurrences": 4
+  },
+  {
+   "route": "/articles/rimlyanam-7-veruyushchiy-ili-neveruyushchiy/",
+   "anchor": "tekst",
+   "tag": "h2",
+   "kind": "section",
+   "defect": false,
+   "occurrences": 1
+  },
+  {
+   "route": "/articles/rimlyanam-7-veruyushchiy-ili-neveruyushchiy/",
+   "anchor": "tmsj",
+   "tag": "h2",
+   "kind": "section",
+   "defect": false,
+   "occurrences": 5
+  },
+  {
+   "route": "/articles/rimlyanam-7-veruyushchiy-ili-neveruyushchiy/",
+   "anchor": "tverdo-ne-dubinkoy",
+   "tag": "h2",
+   "kind": "section",
+   "defect": false,
+   "occurrences": 5
+  },
+  {
+   "route": "/articles/rimlyanam-7-veruyushchiy-ili-neveruyushchiy/",
+   "anchor": "vopros",
+   "tag": "h2",
+   "kind": "section",
+   "defect": false,
+   "occurrences": 4
+  },
+  {
+   "route": "/articles/rimlyanam-7-veruyushchiy-ili-neveruyushchiy/",
+   "anchor": "vyvod",
+   "tag": "h2",
+   "kind": "section",
+   "defect": false,
+   "occurrences": 4
+  },
+  {
+   "route": "/articles/sem-tipov-razlichenie-uchiteley/",
+   "anchor": "dve-osi",
+   "tag": "h2",
+   "kind": "section",
+   "defect": false,
+   "occurrences": 3
+  },
+  {
+   "route": "/articles/sem-tipov-razlichenie-uchiteley/",
+   "anchor": "eliy",
+   "tag": "h2",
+   "kind": "section",
+   "defect": false,
+   "occurrences": 3
+  },
+  {
+   "route": "/articles/sem-tipov-razlichenie-uchiteley/",
+   "anchor": "istochniki",
+   "tag": "h2",
+   "kind": "section",
+   "defect": false,
+   "occurrences": 16
+  },
+  {
+   "route": "/articles/sem-tipov-razlichenie-uchiteley/",
+   "anchor": "kortko",
+   "tag": "h2",
+   "kind": "section",
+   "defect": false,
+   "occurrences": 1
+  },
+  {
+   "route": "/articles/sem-tipov-razlichenie-uchiteley/",
+   "anchor": "os-kovarstva",
+   "tag": "h2",
+   "kind": "section",
+   "defect": false,
+   "occurrences": 5
+  },
+  {
+   "route": "/articles/sem-tipov-razlichenie-uchiteley/",
+   "anchor": "posleslovie",
+   "tag": "h2",
+   "kind": "section",
+   "defect": false,
+   "occurrences": 1
+  },
+  {
+   "route": "/articles/sem-tipov-razlichenie-uchiteley/",
+   "anchor": "saul",
+   "tag": "h2",
+   "kind": "section",
+   "defect": false,
+   "occurrences": 3
+  },
+  {
+   "route": "/articles/sem-tipov-razlichenie-uchiteley/",
+   "anchor": "sem-kategoriy",
+   "tag": "h2",
+   "kind": "section",
+   "defect": false,
+   "occurrences": 6
+  },
+  {
+   "route": "/articles/serdce-hrista-k-nemoshchnym/",
+   "anchor": "istochniki",
+   "tag": "section",
+   "kind": "section",
+   "defect": false,
+   "occurrences": 14
+  },
+  {
+   "route": "/articles/serdce-hrista-k-nemoshchnym/",
+   "anchor": "main-content",
+   "tag": "main",
+   "kind": "document-root",
+   "defect": true,
+   "occurrences": 1,
+   "reason": "anchor resolves to the page root, not a section",
+   "suggestion": {
+    "rule": "following-section",
+    "anchor": "gbs2Hero",
+    "tag": "figure"
+   }
+  },
+  {
+   "route": "/articles/serdce-hrista-k-nemoshchnym/",
+   "anchor": "nadlomlennaya-trost",
+   "tag": "h2",
+   "kind": "section",
+   "defect": false,
+   "occurrences": 2
+  },
+  {
+   "route": "/articles/serdce-hrista-k-nemoshchnym/",
+   "anchor": "obraz-otca",
+   "tag": "h2",
+   "kind": "section",
+   "defect": false,
+   "occurrences": 3
+  },
+  {
+   "route": "/articles/serdce-hrista-k-nemoshchnym/",
+   "anchor": "plod-ne-spektakl",
+   "tag": "h2",
+   "kind": "section",
+   "defect": false,
+   "occurrences": 1
+  },
+  {
+   "route": "/articles/serdce-hrista-k-nemoshchnym/",
+   "anchor": "plot-nepobedimyj-vrag",
+   "tag": "h2",
+   "kind": "section",
+   "defect": false,
+   "occurrences": 2
+  },
+  {
+   "route": "/articles/serdce-hrista-k-nemoshchnym/",
+   "anchor": "pot-krik-borenie",
+   "tag": "h2",
+   "kind": "section",
+   "defect": false,
+   "occurrences": 2
+  },
+  {
+   "route": "/articles/serdce-hrista-k-nemoshchnym/",
+   "anchor": "serdce-hrista",
+   "tag": "h2",
+   "kind": "section",
+   "defect": false,
+   "occurrences": 1
+  },
+  {
+   "route": "/articles/serdce-hrista-k-nemoshchnym/",
+   "anchor": "slabaya-vera",
+   "tag": "h2",
+   "kind": "section",
+   "defect": false,
+   "occurrences": 4
+  },
+  {
+   "route": "/articles/serdce-hrista-k-nemoshchnym/",
+   "anchor": "sovershennyj-chelovek",
+   "tag": "h2",
+   "kind": "section",
+   "defect": false,
+   "occurrences": 3
+  },
+  {
+   "route": "/articles/serdce-hrista-k-nemoshchnym/",
+   "anchor": "summary-title-auto",
+   "tag": "h2",
+   "kind": "section",
+   "defect": false,
+   "occurrences": 4
+  },
+  {
+   "route": "/articles/serdce-hrista-k-nemoshchnym/",
+   "anchor": "umer-za-vragov",
+   "tag": "h2",
+   "kind": "section",
+   "defect": false,
+   "occurrences": 1
+  },
+  {
+   "route": "/articles/serdce-hrista-k-nemoshchnym/",
+   "anchor": "vyhod",
+   "tag": "h2",
+   "kind": "section",
+   "defect": false,
+   "occurrences": 1
+  },
+  {
+   "route": "/articles/serdce-i-duh/",
+   "anchor": "duh-usynovleniya",
+   "tag": "h2",
+   "kind": "section",
+   "defect": false,
+   "occurrences": 2
+  },
+  {
+   "route": "/articles/serdce-i-duh/",
+   "anchor": "duh-zhivet",
+   "tag": "h2",
+   "kind": "section",
+   "defect": false,
+   "occurrences": 3
+  },
+  {
+   "route": "/articles/serdce-i-duh/",
+   "anchor": "dvoynoe-hodatajstvo",
+   "tag": "h2",
+   "kind": "section",
+   "defect": false,
+   "occurrences": 1
+  },
+  {
+   "route": "/articles/serdce-i-duh/",
+   "anchor": "esli-bog-za-nas",
+   "tag": "h2",
+   "kind": "section",
+   "defect": false,
+   "occurrences": 1
+  },
+  {
+   "route": "/articles/serdce-i-duh/",
+   "anchor": "istochniki",
+   "tag": "section",
+   "kind": "section",
+   "defect": false,
+   "occurrences": 16
+  },
+  {
+   "route": "/articles/serdce-i-duh/",
+   "anchor": "kak-uznat",
+   "tag": "h2",
+   "kind": "section",
+   "defect": false,
+   "occurrences": 3
+  },
+  {
+   "route": "/articles/serdce-i-duh/",
+   "anchor": "main-content",
+   "tag": "main",
+   "kind": "document-root",
+   "defect": true,
+   "occurrences": 1,
+   "reason": "anchor resolves to the page root, not a section",
+   "suggestion": {
+    "rule": "following-section",
+    "anchor": "gbs2Hero",
+    "tag": "figure"
+   }
+  },
+  {
+   "route": "/articles/serdce-i-duh/",
+   "anchor": "net-osuzhdeniya",
+   "tag": "h2",
+   "kind": "section",
+   "defect": false,
+   "occurrences": 1
+  },
+  {
+   "route": "/articles/serdce-i-duh/",
+   "anchor": "pomyshleniya",
+   "tag": "h2",
+   "kind": "section",
+   "defect": false,
+   "occurrences": 1
+  },
+  {
+   "route": "/articles/serdce-i-duh/",
+   "anchor": "sila-i-nemoshch",
+   "tag": "h2",
+   "kind": "section",
+   "defect": false,
+   "occurrences": 1
+  },
+  {
+   "route": "/articles/serdce-i-duh/",
+   "anchor": "stenanie-tvari",
+   "tag": "h2",
+   "kind": "section",
+   "defect": false,
+   "occurrences": 4
+  },
+  {
+   "route": "/articles/serdce-i-duh/",
+   "anchor": "summary-title-auto",
+   "tag": "h2",
+   "kind": "section",
+   "defect": false,
+   "occurrences": 4
+  },
+  {
+   "route": "/articles/serdce-i-duh/",
+   "anchor": "tverdo-ne-dubinkoy",
+   "tag": "h2",
+   "kind": "section",
+   "defect": false,
+   "occurrences": 3
+  },
+  {
+   "route": "/articles/serdce-i-duh/",
+   "anchor": "vyhod",
+   "tag": "h2",
+   "kind": "section",
+   "defect": false,
+   "occurrences": 2
+  },
+  {
+   "route": "/articles/serdce-i-duh/",
+   "anchor": "zolotaya-cep",
+   "tag": "h2",
+   "kind": "section",
+   "defect": false,
+   "occurrences": 1
+  },
+  {
+   "route": "/articles/serdce-i-iskushenie/",
+   "anchor": "iskushenie-ne-greh",
+   "tag": "h2",
+   "kind": "section",
+   "defect": false,
+   "occurrences": 2
+  },
+  {
+   "route": "/articles/serdce-i-iskushenie/",
+   "anchor": "istochniki",
+   "tag": "section",
+   "kind": "section",
+   "defect": false,
+   "occurrences": 7
+  },
+  {
+   "route": "/articles/serdce-i-iskushenie/",
+   "anchor": "main-content",
+   "tag": "main",
+   "kind": "document-root",
+   "defect": true,
+   "occurrences": 1,
+   "reason": "anchor resolves to the page root, not a section",
+   "suggestion": {
+    "rule": "following-section",
+    "anchor": "gbs2Hero",
+    "tag": "figure"
+   }
+  },
+  {
+   "route": "/articles/serdce-i-iskushenie/",
+   "anchor": "summary-title-auto",
+   "tag": "h2",
+   "kind": "section",
+   "defect": false,
+   "occurrences": 1
+  },
+  {
+   "route": "/articles/serdce-i-iskushenie/",
+   "anchor": "tverdo-ne-dubinkoy",
+   "tag": "h2",
+   "kind": "section",
+   "defect": false,
+   "occurrences": 1
+  },
+  {
+   "route": "/articles/serdce-i-iskushenie/",
+   "anchor": "vojti-v-iskushenie",
+   "tag": "h2",
+   "kind": "section",
+   "defect": false,
+   "occurrences": 1
+  },
+  {
+   "route": "/articles/serdce-i-iskushenie/",
+   "anchor": "vyhod",
+   "tag": "h2",
+   "kind": "section",
+   "defect": false,
+   "occurrences": 2
+  },
+  {
+   "route": "/articles/serdce-i-sokrovishche/",
+   "anchor": "bogatyj-bezumec",
+   "tag": "h2",
+   "kind": "section",
+   "defect": false,
+   "occurrences": 2
+  },
+  {
+   "route": "/articles/serdce-i-sokrovishche/",
+   "anchor": "dovolstvo-vyuchennoe",
+   "tag": "h2",
+   "kind": "section",
+   "defect": false,
+   "occurrences": 3
+  },
+  {
+   "route": "/articles/serdce-i-sokrovishche/",
+   "anchor": "hristos-obnishchal",
+   "tag": "h2",
+   "kind": "section",
+   "defect": false,
+   "occurrences": 1
+  },
+  {
+   "route": "/articles/serdce-i-sokrovishche/",
+   "anchor": "istochniki",
+   "tag": "section",
+   "kind": "section",
+   "defect": false,
+   "occurrences": 16
+  },
+  {
+   "route": "/articles/serdce-i-sokrovishche/",
+   "anchor": "koren-ne-dengi",
+   "tag": "h2",
+   "kind": "section",
+   "defect": false,
+   "occurrences": 1
+  },
+  {
+   "route": "/articles/serdce-i-sokrovishche/",
+   "anchor": "main-content",
+   "tag": "main",
+   "kind": "document-root",
+   "defect": true,
+   "occurrences": 1,
+   "reason": "anchor resolves to the page root, not a section",
+   "suggestion": {
+    "rule": "following-section",
+    "anchor": "gbs2Hero",
+    "tag": "figure"
+   }
+  },
+  {
+   "route": "/articles/serdce-i-sokrovishche/",
+   "anchor": "osnovanie-prisutstvie",
+   "tag": "h2",
+   "kind": "section",
+   "defect": false,
+   "occurrences": 2
+  },
+  {
+   "route": "/articles/serdce-i-sokrovishche/",
+   "anchor": "summary-title-auto",
+   "tag": "h2",
+   "kind": "section",
+   "defect": false,
+   "occurrences": 2
+  },
+  {
+   "route": "/articles/serdce-i-sokrovishche/",
+   "anchor": "tverdo-ne-dubinkoy",
+   "tag": "h2",
+   "kind": "section",
+   "defect": false,
+   "occurrences": 2
+  },
+  {
+   "route": "/articles/serdce-i-sokrovishche/",
+   "anchor": "vyhod",
+   "tag": "h2",
+   "kind": "section",
+   "defect": false,
+   "occurrences": 1
+  },
+  {
+   "route": "/articles/serdce-i-telo/",
+   "anchor": "chleny-oruzhie",
+   "tag": "h2",
+   "kind": "section",
+   "defect": false,
+   "occurrences": 3
+  },
+  {
+   "route": "/articles/serdce-i-telo/",
+   "anchor": "hram-kuplennyj",
+   "tag": "h2",
+   "kind": "section",
+   "defect": false,
+   "occurrences": 1
+  },
+  {
+   "route": "/articles/serdce-i-telo/",
+   "anchor": "istochniki",
+   "tag": "section",
+   "kind": "section",
+   "defect": false,
+   "occurrences": 15
+  },
+  {
+   "route": "/articles/serdce-i-telo/",
+   "anchor": "main-content",
+   "tag": "main",
+   "kind": "document-root",
+   "defect": true,
+   "occurrences": 1,
+   "reason": "anchor resolves to the page root, not a section",
+   "suggestion": {
+    "rule": "following-section",
+    "anchor": "gbs2Hero",
+    "tag": "figure"
+   }
+  },
+  {
+   "route": "/articles/serdce-i-telo/",
+   "anchor": "ne-hlebom-odnim",
+   "tag": "h2",
+   "kind": "section",
+   "defect": false,
+   "occurrences": 2
+  },
+  {
+   "route": "/articles/serdce-i-telo/",
+   "anchor": "telo-ne-vrag",
+   "tag": "h2",
+   "kind": "section",
+   "defect": false,
+   "occurrences": 1
+  },
+  {
+   "route": "/articles/serdce-i-telo/",
+   "anchor": "zhivaya-zhertva",
+   "tag": "h2",
+   "kind": "section",
+   "defect": false,
+   "occurrences": 1
+  },
+  {
+   "route": "/articles/serdce-i-yazyk/",
+   "anchor": "blagoslovenie-i-proklyatie",
+   "tag": "h2",
+   "kind": "section",
+   "defect": false,
+   "occurrences": 3
+  },
+  {
+   "route": "/articles/serdce-i-yazyk/",
+   "anchor": "dazhe-prazdnoe-slovo",
+   "tag": "h2",
+   "kind": "section",
+   "defect": false,
+   "occurrences": 1
+  },
+  {
+   "route": "/articles/serdce-i-yazyk/",
+   "anchor": "istochniki",
+   "tag": "section",
+   "kind": "section",
+   "defect": false,
+   "occurrences": 18
+  },
+  {
+   "route": "/articles/serdce-i-yazyk/",
+   "anchor": "main-content",
+   "tag": "main",
+   "kind": "document-root",
+   "defect": true,
+   "occurrences": 1,
+   "reason": "anchor resolves to the page root, not a section",
+   "suggestion": {
+    "rule": "following-section",
+    "anchor": "gbs2Hero",
+    "tag": "figure"
+   }
+  },
+  {
+   "route": "/articles/serdce-i-yazyk/",
+   "anchor": "malenkij-chlen",
+   "tag": "h2",
+   "kind": "section",
+   "defect": false,
+   "occurrences": 3
+  },
+  {
+   "route": "/articles/serdce-i-yazyk/",
+   "anchor": "smert-i-zhizn",
+   "tag": "h2",
+   "kind": "section",
+   "defect": false,
+   "occurrences": 4
+  },
+  {
+   "route": "/articles/serdce-i-yazyk/",
+   "anchor": "summary-title-auto",
+   "tag": "h2",
+   "kind": "section",
+   "defect": false,
+   "occurrences": 1
+  },
+  {
+   "route": "/articles/serdce-i-yazyk/",
+   "anchor": "tverdo-ne-dubinkoy",
+   "tag": "h2",
+   "kind": "section",
+   "defect": false,
+   "occurrences": 1
+  },
+  {
+   "route": "/articles/serdce-i-yazyk/",
+   "anchor": "yazyk-forma-serdca",
+   "tag": "h2",
+   "kind": "section",
+   "defect": false,
+   "occurrences": 1
+  },
+  {
+   "route": "/articles/serdce-ne-v-odinochku/",
+   "anchor": "dvoe-luchshe",
+   "tag": "h2",
+   "kind": "section",
+   "defect": false,
+   "occurrences": 1
+  },
+  {
+   "route": "/articles/serdce-ne-v-odinochku/",
+   "anchor": "ezhednevnoe-slovo",
+   "tag": "h2",
+   "kind": "section",
+   "defect": false,
+   "occurrences": 1
+  },
+  {
+   "route": "/articles/serdce-ne-v-odinochku/",
+   "anchor": "ispoved",
+   "tag": "h2",
+   "kind": "section",
+   "defect": false,
+   "occurrences": 1
+  },
+  {
+   "route": "/articles/serdce-ne-v-odinochku/",
+   "anchor": "istochniki",
+   "tag": "section",
+   "kind": "section",
+   "defect": false,
+   "occurrences": 10
+  },
+  {
+   "route": "/articles/serdce-ne-v-odinochku/",
+   "anchor": "main-content",
+   "tag": "main",
+   "kind": "document-root",
+   "defect": true,
+   "occurrences": 1,
+   "reason": "anchor resolves to the page root, not a section",
+   "suggestion": {
+    "rule": "following-section",
+    "anchor": "gbs2Hero",
+    "tag": "figure"
+   }
+  },
+  {
+   "route": "/articles/serdce-ne-v-odinochku/",
+   "anchor": "priobresti-brata",
+   "tag": "h2",
+   "kind": "section",
+   "defect": false,
+   "occurrences": 1
+  },
+  {
+   "route": "/articles/serdce-ne-v-odinochku/",
+   "anchor": "summary-title-auto",
+   "tag": "h2",
+   "kind": "section",
+   "defect": false,
+   "occurrences": 2
+  },
+  {
+   "route": "/articles/serdce-ne-v-odinochku/",
+   "anchor": "tverdo-ne-dubinkoy",
+   "tag": "h2",
+   "kind": "section",
+   "defect": false,
+   "occurrences": 1
+  },
+  {
+   "route": "/articles/serdce-ne-v-odinochku/",
+   "anchor": "vosstanovlenie",
+   "tag": "h2",
+   "kind": "section",
+   "defect": false,
+   "occurrences": 1
+  },
+  {
+   "route": "/articles/serdce-pod-skorbyu/",
+   "anchor": "ispytanie-ne-iskushenie",
+   "tag": "h2",
+   "kind": "section",
+   "defect": false,
+   "occurrences": 3
+  },
+  {
+   "route": "/articles/serdce-pod-skorbyu/",
+   "anchor": "istochniki",
+   "tag": "section",
+   "kind": "section",
+   "defect": false,
+   "occurrences": 16
+  },
+  {
+   "route": "/articles/serdce-pod-skorbyu/",
+   "anchor": "main-content",
+   "tag": "main",
+   "kind": "document-root",
+   "defect": true,
+   "occurrences": 1,
+   "reason": "anchor resolves to the page root, not a section",
+   "suggestion": {
+    "rule": "following-section",
+    "anchor": "gbs2Hero",
+    "tag": "figure"
+   }
+  },
+  {
+   "route": "/articles/serdce-pod-skorbyu/",
+   "anchor": "ne-vsyakaya-bol-nakazanie",
+   "tag": "h2",
+   "kind": "section",
+   "defect": false,
+   "occurrences": 2
+  },
+  {
+   "route": "/articles/serdce-pod-skorbyu/",
+   "anchor": "plach-forma-very",
+   "tag": "h2",
+   "kind": "section",
+   "defect": false,
+   "occurrences": 3
+  },
+  {
+   "route": "/articles/serdce-pod-skorbyu/",
+   "anchor": "providenie-ne-molotok",
+   "tag": "h2",
+   "kind": "section",
+   "defect": false,
+   "occurrences": 2
+  },
+  {
+   "route": "/articles/serdce-pod-skorbyu/",
+   "anchor": "summary-title-auto",
+   "tag": "h2",
+   "kind": "section",
+   "defect": false,
+   "occurrences": 1
+  },
+  {
+   "route": "/articles/serdce-pod-skorbyu/",
+   "anchor": "tverdo-ne-dubinkoy",
+   "tag": "h2",
+   "kind": "section",
+   "defect": false,
+   "occurrences": 1
+  },
+  {
+   "route": "/articles/serdce-pod-skorbyu/",
+   "anchor": "uteshenie-bez-deshevyh-otvetov",
+   "tag": "h2",
+   "kind": "section",
+   "defect": false,
+   "occurrences": 2
+  },
+  {
+   "route": "/articles/serdce-spravochnik/",
+   "anchor": "citaty",
+   "tag": "h2",
+   "kind": "section",
+   "defect": false,
+   "occurrences": 6
+  },
+  {
+   "route": "/articles/serdce-spravochnik/",
+   "anchor": "formula",
+   "tag": "h2",
+   "kind": "section",
+   "defect": false,
+   "occurrences": 6
+  },
+  {
+   "route": "/articles/serdce-spravochnik/",
+   "anchor": "indeks",
+   "tag": "h2",
+   "kind": "section",
+   "defect": false,
+   "occurrences": 39
+  },
+  {
+   "route": "/articles/serdce-spravochnik/",
+   "anchor": "ispovedanie",
+   "tag": "h2",
+   "kind": "section",
+   "defect": false,
+   "occurrences": 6
+  },
+  {
+   "route": "/articles/serdce-spravochnik/",
+   "anchor": "seriya",
+   "tag": "h2",
+   "kind": "section",
+   "defect": false,
+   "occurrences": 4
+  },
+  {
+   "route": "/articles/serdce-spravochnik/",
+   "anchor": "setki",
+   "tag": "h2",
+   "kind": "section",
+   "defect": false,
+   "occurrences": 3
+  },
+  {
+   "route": "/articles/serdce-spravochnik/",
+   "anchor": "slovar",
+   "tag": "h2",
+   "kind": "section",
+   "defect": false,
+   "occurrences": 4
+  },
+  {
+   "route": "/articles/serdce-spravochnik/",
+   "anchor": "sostoyaniya",
+   "tag": "h2",
+   "kind": "section",
+   "defect": false,
+   "occurrences": 1
+  },
+  {
+   "route": "/articles/serdce-spravochnik/",
+   "anchor": "vyvody",
+   "tag": "h2",
+   "kind": "section",
+   "defect": false,
+   "occurrences": 7
+  },
+  {
+   "route": "/articles/skrytye-idoly-serdca/",
+   "anchor": "idol-vnutri",
+   "tag": "h2",
+   "kind": "section",
+   "defect": false,
+   "occurrences": 2
+  },
+  {
+   "route": "/articles/skrytye-idoly-serdca/",
+   "anchor": "istochniki",
+   "tag": "section",
+   "kind": "section",
+   "defect": false,
+   "occurrences": 11
+  },
+  {
+   "route": "/articles/skrytye-idoly-serdca/",
+   "anchor": "main-content",
+   "tag": "main",
+   "kind": "document-root",
+   "defect": true,
+   "occurrences": 1,
+   "reason": "anchor resolves to the page root, not a section",
+   "suggestion": {
+    "rule": "following-section",
+    "anchor": "gbs2Hero",
+    "tag": "figure"
+   }
+  },
+  {
+   "route": "/articles/skrytye-idoly-serdca/",
+   "anchor": "mehanizm-obmena",
+   "tag": "h2",
+   "kind": "section",
+   "defect": false,
+   "occurrences": 3
+  },
+  {
+   "route": "/articles/skrytye-idoly-serdca/",
+   "anchor": "rentgen-serdca",
+   "tag": "h2",
+   "kind": "section",
+   "defect": false,
+   "occurrences": 1
+  },
+  {
+   "route": "/articles/skrytye-idoly-serdca/",
+   "anchor": "serdce-ishchet-sokrovishche",
+   "tag": "h2",
+   "kind": "section",
+   "defect": false,
+   "occurrences": 2
+  },
+  {
+   "route": "/articles/skrytye-idoly-serdca/",
+   "anchor": "serdce-poklonyaetsya",
+   "tag": "h2",
+   "kind": "section",
+   "defect": false,
+   "occurrences": 2
+  },
+  {
+   "route": "/articles/skrytye-idoly-serdca/",
+   "anchor": "summary-title-auto",
+   "tag": "h2",
+   "kind": "section",
+   "defect": false,
+   "occurrences": 2
+  },
+  {
+   "route": "/articles/skrytye-idoly-serdca/",
+   "anchor": "tverdo-no-chestno",
+   "tag": "h2",
+   "kind": "section",
+   "defect": false,
+   "occurrences": 1
+  },
+  {
+   "route": "/articles/skrytye-idoly-serdca/",
+   "anchor": "zaklyuchenie",
+   "tag": "h2",
+   "kind": "section",
+   "defect": false,
+   "occurrences": 1
+  },
+  {
+   "route": "/articles/sovershennoletie-roditelskaya-vlast-chto-menyaetsya/",
+   "anchor": "cerkov-ne-zamena-seme",
+   "tag": "h2",
+   "kind": "section",
+   "defect": false,
+   "occurrences": 1
+  },
+  {
+   "route": "/articles/sovershennoletie-roditelskaya-vlast-chto-menyaetsya/",
+   "anchor": "chto-znachit-pochitat",
+   "tag": "h2",
+   "kind": "section",
+   "defect": false,
+   "occurrences": 2
+  },
+  {
+   "route": "/articles/sovershennoletie-roditelskaya-vlast-chto-menyaetsya/",
+   "anchor": "dve-karikatury",
+   "tag": "h2",
+   "kind": "section",
+   "defect": false,
+   "occurrences": 2
+  },
+  {
+   "route": "/articles/sovershennoletie-roditelskaya-vlast-chto-menyaetsya/",
+   "anchor": "gospel-center",
+   "tag": "h2",
+   "kind": "section",
+   "defect": false,
+   "occurrences": 1
+  },
+  {
+   "route": "/articles/sovershennoletie-roditelskaya-vlast-chto-menyaetsya/",
+   "anchor": "grazhdanskiy-vozrast-realno-znachim",
+   "tag": "h2",
+   "kind": "section",
+   "defect": false,
+   "occurrences": 2
+  },
+  {
+   "route": "/articles/sovershennoletie-roditelskaya-vlast-chto-menyaetsya/",
+   "anchor": "novyy-dom-posle-braka",
+   "tag": "h2",
+   "kind": "section",
+   "defect": false,
+   "occurrences": 3
+  },
+  {
+   "route": "/articles/sovershennoletie-roditelskaya-vlast-chto-menyaetsya/",
+   "anchor": "pochitanie-i-poslushanie",
+   "tag": "h2",
+   "kind": "section",
+   "defect": false,
+   "occurrences": 2
+  },
+  {
+   "route": "/articles/sovershennoletie-roditelskaya-vlast-chto-menyaetsya/",
+   "anchor": "primer-brak",
+   "tag": "h2",
+   "kind": "section",
+   "defect": false,
+   "occurrences": 3
+  },
+  {
+   "route": "/articles/sovershennoletie-roditelskaya-vlast-chto-menyaetsya/",
+   "anchor": "primer-grekhovnoe-trebovanie",
+   "tag": "h2",
+   "kind": "section",
+   "defect": false,
+   "occurrences": 1
+  },
+  {
+   "route": "/articles/sovershennoletie-roditelskaya-vlast-chto-menyaetsya/",
+   "anchor": "primer-pozhilye-roditeli",
+   "tag": "h2",
+   "kind": "section",
+   "defect": false,
+   "occurrences": 2
+  },
+  {
+   "route": "/articles/sovershennoletie-roditelskaya-vlast-chto-menyaetsya/",
+   "anchor": "pyataya-zapoved-ne-istekaet",
+   "tag": "h2",
+   "kind": "section",
+   "defect": false,
+   "occurrences": 4
+  },
+  {
+   "route": "/articles/sovershennoletie-roditelskaya-vlast-chto-menyaetsya/",
+   "anchor": "roditeli-dolzhny-gotovit-k-zrelosti",
+   "tag": "h2",
+   "kind": "section",
+   "defect": false,
+   "occurrences": 2
+  },
+  {
+   "route": "/articles/sovershennoletie-roditelskaya-vlast-chto-menyaetsya/",
+   "anchor": "samostoyatelnost-dva-smysla",
+   "tag": "h2",
+   "kind": "section",
+   "defect": false,
+   "occurrences": 3
+  },
+  {
+   "route": "/articles/sovershennoletie-roditelskaya-vlast-chto-menyaetsya/",
+   "anchor": "syn-i-doch-obshaya-osnova",
+   "tag": "h2",
+   "kind": "section",
+   "defect": false,
+   "occurrences": 3
+  },
+  {
+   "route": "/articles/sovest-vnutrenniy-sud/",
+   "anchor": "chto-takoe-sovest",
+   "tag": "h2",
+   "kind": "section",
+   "defect": false,
+   "occurrences": 1
+  },
+  {
+   "route": "/articles/sovest-vnutrenniy-sud/",
+   "anchor": "istochniki",
+   "tag": "section",
+   "kind": "section",
+   "defect": false,
+   "occurrences": 12
+  },
+  {
+   "route": "/articles/sovest-vnutrenniy-sud/",
+   "anchor": "klejmo-i-krov",
+   "tag": "h2",
+   "kind": "section",
+   "defect": false,
+   "occurrences": 5
+  },
+  {
+   "route": "/articles/sovest-vnutrenniy-sud/",
+   "anchor": "main-content",
+   "tag": "main",
+   "kind": "document-root",
+   "defect": true,
+   "occurrences": 1,
+   "reason": "anchor resolves to the page root, not a section",
+   "suggestion": {
+    "rule": "following-section",
+    "anchor": "gbs2Hero",
+    "tag": "figure"
+   }
+  },
+  {
+   "route": "/articles/sovest-vnutrenniy-sud/",
+   "anchor": "ozhestochenie-vs-borba",
+   "tag": "h2",
+   "kind": "section",
+   "defect": false,
+   "occurrences": 1
+  },
+  {
+   "route": "/articles/sovest-vnutrenniy-sud/",
+   "anchor": "serdce-bolshe-serdca",
+   "tag": "h2",
+   "kind": "section",
+   "defect": false,
+   "occurrences": 1
+  },
+  {
+   "route": "/articles/sovest-vnutrenniy-sud/",
+   "anchor": "summary-title-auto",
+   "tag": "h2",
+   "kind": "section",
+   "defect": false,
+   "occurrences": 1
+  },
+  {
+   "route": "/articles/sovest-vnutrenniy-sud/",
+   "anchor": "vyhod",
+   "tag": "h2",
+   "kind": "section",
+   "defect": false,
+   "occurrences": 1
+  },
+  {
+   "route": "/articles/starye-dorozhki-serdca/",
+   "anchor": "detstvo",
+   "tag": "h2",
+   "kind": "section",
+   "defect": false,
+   "occurrences": 3
+  },
+  {
+   "route": "/articles/starye-dorozhki-serdca/",
+   "anchor": "istochniki",
+   "tag": "section",
+   "kind": "section",
+   "defect": false,
+   "occurrences": 12
+  },
+  {
+   "route": "/articles/starye-dorozhki-serdca/",
+   "anchor": "main-content",
+   "tag": "main",
+   "kind": "document-root",
+   "defect": true,
+   "occurrences": 1,
+   "reason": "anchor resolves to the page root, not a section",
+   "suggestion": {
+    "rule": "following-section",
+    "anchor": "gbs2Hero",
+    "tag": "figure"
+   }
+  },
+  {
+   "route": "/articles/starye-dorozhki-serdca/",
+   "anchor": "pamyat-i-telo",
+   "tag": "h2",
+   "kind": "section",
+   "defect": false,
+   "occurrences": 1
+  },
+  {
+   "route": "/articles/starye-dorozhki-serdca/",
+   "anchor": "strah-cheloveka",
+   "tag": "h2",
+   "kind": "section",
+   "defect": false,
+   "occurrences": 1
+  },
+  {
+   "route": "/articles/starye-dorozhki-serdca/",
+   "anchor": "vtoraya-natura",
+   "tag": "h2",
+   "kind": "section",
+   "defect": false,
+   "occurrences": 2
+  },
+  {
+   "route": "/articles/starye-dorozhki-serdca/",
+   "anchor": "vyhod",
+   "tag": "h2",
+   "kind": "section",
+   "defect": false,
+   "occurrences": 4
+  },
+  {
+   "route": "/articles/steven-lawson-samoobman-i-publichnyy-golos/",
+   "anchor": "objections",
+   "tag": "h2",
+   "kind": "section",
+   "defect": false,
+   "occurrences": 1
+  },
+  {
+   "route": "/articles/steven-lawson-samoobman-i-publichnyy-golos/",
+   "anchor": "platform",
+   "tag": "h2",
+   "kind": "section",
+   "defect": false,
+   "occurrences": 2
+  },
+  {
+   "route": "/articles/steven-lawson-samoobman-i-publichnyy-golos/",
+   "anchor": "repentance",
+   "tag": "h2",
+   "kind": "section",
+   "defect": false,
+   "occurrences": 1
+  },
+  {
+   "route": "/articles/steven-lawson-samoobman-i-publichnyy-golos/",
+   "anchor": "self-deception",
+   "tag": "h2",
+   "kind": "section",
+   "defect": false,
+   "occurrences": 1
+  },
+  {
+   "route": "/articles/strah-bozhij-rabskij-ili-synovnij/",
+   "anchor": "dva-straha",
+   "tag": "h2",
+   "kind": "section",
+   "defect": false,
+   "occurrences": 6
+  },
+  {
+   "route": "/articles/strah-bozhij-rabskij-ili-synovnij/",
+   "anchor": "gonit-proch",
+   "tag": "h2",
+   "kind": "section",
+   "defect": false,
+   "occurrences": 2
+  },
+  {
+   "route": "/articles/strah-bozhij-rabskij-ili-synovnij/",
+   "anchor": "istochniki",
+   "tag": "section",
+   "kind": "section",
+   "defect": false,
+   "occurrences": 9
+  },
+  {
+   "route": "/articles/strah-bozhij-rabskij-ili-synovnij/",
+   "anchor": "main-content",
+   "tag": "main",
+   "kind": "document-root",
+   "defect": true,
+   "occurrences": 1,
+   "reason": "anchor resolves to the page root, not a section",
+   "suggestion": {
+    "rule": "following-section",
+    "anchor": "gbs2Hero",
+    "tag": "figure"
+   }
+  },
+  {
+   "route": "/articles/strah-bozhij-rabskij-ili-synovnij/",
+   "anchor": "summary-title-auto",
+   "tag": "h2",
+   "kind": "section",
+   "defect": false,
+   "occurrences": 2
+  },
+  {
+   "route": "/articles/strah-bozhij-rabskij-ili-synovnij/",
+   "anchor": "tverdo-ne-dubinkoy",
+   "tag": "h2",
+   "kind": "section",
+   "defect": false,
+   "occurrences": 1
+  },
+  {
+   "route": "/articles/strah-bozhij-rabskij-ili-synovnij/",
+   "anchor": "vlechet-k-bogu",
+   "tag": "h2",
+   "kind": "section",
+   "defect": false,
+   "occurrences": 3
+  },
+  {
+   "route": "/articles/strah-bozhij-rabskij-ili-synovnij/",
+   "anchor": "vyhod",
+   "tag": "h2",
+   "kind": "section",
+   "defect": false,
+   "occurrences": 1
+  },
+  {
+   "route": "/articles/svoboda-vo-hriste/",
+   "anchor": "istochniki",
+   "tag": "section",
+   "kind": "section",
+   "defect": false,
+   "occurrences": 8
+  },
+  {
+   "route": "/articles/svoboda-vo-hriste/",
+   "anchor": "kak-menyaet-borbu",
+   "tag": "h2",
+   "kind": "section",
+   "defect": false,
+   "occurrences": 1
+  },
+  {
+   "route": "/articles/svoboda-vo-hriste/",
+   "anchor": "main-content",
+   "tag": "main",
+   "kind": "document-root",
+   "defect": true,
+   "occurrences": 1,
+   "reason": "anchor resolves to the page root, not a section",
+   "suggestion": {
+    "rule": "following-section",
+    "anchor": "gbs2Hero",
+    "tag": "figure"
+   }
+  },
+  {
+   "route": "/articles/svoboda-vo-hriste/",
+   "anchor": "mehanizm",
+   "tag": "h2",
+   "kind": "section",
+   "defect": false,
+   "occurrences": 2
+  },
+  {
+   "route": "/articles/svoboda-vo-hriste/",
+   "anchor": "net-svobody-bez-hozyaina",
+   "tag": "h2",
+   "kind": "section",
+   "defect": false,
+   "occurrences": 2
+  },
+  {
+   "route": "/articles/svoboda-vo-hriste/",
+   "anchor": "prestol-ne-prisutstvie",
+   "tag": "h2",
+   "kind": "section",
+   "defect": false,
+   "occurrences": 3
+  },
+  {
+   "route": "/articles/svoboda-vo-hriste/",
+   "anchor": "slova-hrista",
+   "tag": "h2",
+   "kind": "section",
+   "defect": false,
+   "occurrences": 2
+  },
+  {
+   "route": "/articles/svoboda-vo-hriste/",
+   "anchor": "summary-title-auto",
+   "tag": "h2",
+   "kind": "section",
+   "defect": false,
+   "occurrences": 3
+  },
+  {
+   "route": "/articles/svoboda-vo-hriste/",
+   "anchor": "svoboda-dlya-lyubvi",
+   "tag": "h2",
+   "kind": "section",
+   "defect": false,
+   "occurrences": 3
+  },
+  {
+   "route": "/articles/svoboda-vo-hriste/",
+   "anchor": "tverdo-ne-dubinkoy",
+   "tag": "h2",
+   "kind": "section",
+   "defect": false,
+   "occurrences": 2
+  },
+  {
+   "route": "/articles/svoboda-vo-hriste/",
+   "anchor": "vopros-pavla",
+   "tag": "h2",
+   "kind": "section",
+   "defect": false,
+   "occurrences": 2
+  },
+  {
+   "route": "/articles/teksty-pisaniya-kotorymi-manipuliruyut/",
+   "anchor": "istochniki",
+   "tag": "h2",
+   "kind": "section",
+   "defect": false,
+   "occurrences": 5
+  },
+  {
+   "route": "/articles/teksty-pisaniya-kotorymi-manipuliruyut/",
+   "anchor": "kvalifikacii",
+   "tag": "h2",
+   "kind": "section",
+   "defect": false,
+   "occurrences": 3
+  },
+  {
+   "route": "/articles/teksty-pisaniya-kotorymi-manipuliruyut/",
+   "anchor": "ne-sudite",
+   "tag": "h2",
+   "kind": "section",
+   "defect": false,
+   "occurrences": 3
+  },
+  {
+   "route": "/articles/teksty-pisaniya-kotorymi-manipuliruyut/",
+   "anchor": "obshchee",
+   "tag": "h2",
+   "kind": "section",
+   "defect": false,
+   "occurrences": 3
+  },
+  {
+   "route": "/articles/teksty-pisaniya-kotorymi-manipuliruyut/",
+   "anchor": "pomazanniki",
+   "tag": "h2",
+   "kind": "section",
+   "defect": false,
+   "occurrences": 5
+  },
+  {
+   "route": "/articles/teksty-pisaniya-kotorymi-manipuliruyut/",
+   "anchor": "protivoves",
+   "tag": "h2",
+   "kind": "section",
+   "defect": false,
+   "occurrences": 8
+  },
+  {
+   "route": "/articles/teksty-pisaniya-kotorymi-manipuliruyut/",
+   "anchor": "semya-dengi",
+   "tag": "h2",
+   "kind": "section",
+   "defect": false,
+   "occurrences": 5
+  },
+  {
+   "route": "/articles/teksty-pisaniya-kotorymi-manipuliruyut/",
+   "anchor": "vsegda-prav",
+   "tag": "h2",
+   "kind": "section",
+   "defect": false,
+   "occurrences": 5
+  },
+  {
+   "route": "/articles/teksty-pisaniya-kotorymi-manipuliruyut/",
+   "anchor": "zaklyuchenie",
+   "tag": "h2",
+   "kind": "section",
+   "defect": false,
+   "occurrences": 2
+  },
+  {
+   "route": "/articles/teksty-pisaniya-kotorymi-manipuliruyut/",
+   "anchor": "zhanr-sokrytie",
+   "tag": "h2",
+   "kind": "section",
+   "defect": false,
+   "occurrences": 4
+  },
+  {
+   "route": "/articles/tma-na-serdce/",
+   "anchor": "ditya-sveta-vo-tme",
+   "tag": "h2",
+   "kind": "section",
+   "defect": false,
+   "occurrences": 2
+  },
+  {
+   "route": "/articles/tma-na-serdce/",
+   "anchor": "iliya-pod-mozhzhevelnikom",
+   "tag": "h2",
+   "kind": "section",
+   "defect": false,
+   "occurrences": 2
+  },
+  {
+   "route": "/articles/tma-na-serdce/",
+   "anchor": "istochniki",
+   "tag": "section",
+   "kind": "section",
+   "defect": false,
+   "occurrences": 13
+  },
+  {
+   "route": "/articles/tma-na-serdce/",
+   "anchor": "kogda-vina-realna",
+   "tag": "h2",
+   "kind": "section",
+   "defect": false,
+   "occurrences": 3
+  },
+  {
+   "route": "/articles/tma-na-serdce/",
+   "anchor": "main-content",
+   "tag": "main",
+   "kind": "document-root",
+   "defect": true,
+   "occurrences": 1,
+   "reason": "anchor resolves to the page root, not a section",
+   "suggestion": {
+    "rule": "following-section",
+    "anchor": "gbs2Hero",
+    "tag": "figure"
+   }
+  },
+  {
+   "route": "/articles/tma-na-serdce/",
+   "anchor": "oblichenie-i-obvinenie",
+   "tag": "h2",
+   "kind": "section",
+   "defect": false,
+   "occurrences": 1
+  },
+  {
+   "route": "/articles/tma-na-serdce/",
+   "anchor": "pered-bogom",
+   "tag": "h2",
+   "kind": "section",
+   "defect": false,
+   "occurrences": 1
+  },
+  {
+   "route": "/articles/tma-na-serdce/",
+   "anchor": "psalmopevec-sporit",
+   "tag": "h2",
+   "kind": "section",
+   "defect": false,
+   "occurrences": 3
+  },
+  {
+   "route": "/articles/tma-na-serdce/",
+   "anchor": "vyhod",
+   "tag": "h2",
+   "kind": "section",
+   "defect": false,
+   "occurrences": 3
+  },
+  {
+   "route": "/articles/vernye-i-neizvestnye-zdorovoe-pastyrstvo/",
+   "anchor": "1tim5",
+   "tag": "h2",
+   "kind": "section",
+   "defect": false,
+   "occurrences": 2
+  },
+  {
+   "route": "/articles/vernye-i-neizvestnye-zdorovoe-pastyrstvo/",
+   "anchor": "glava",
+   "tag": "h2",
+   "kind": "section",
+   "defect": false,
+   "occurrences": 2
+  },
+  {
+   "route": "/articles/vernye-i-neizvestnye-zdorovoe-pastyrstvo/",
+   "anchor": "harakter",
+   "tag": "h2",
+   "kind": "section",
+   "defect": false,
+   "occurrences": 2
+  },
+  {
+   "route": "/articles/vernye-i-neizvestnye-zdorovoe-pastyrstvo/",
+   "anchor": "ispravimost",
+   "tag": "h2",
+   "kind": "section",
+   "defect": false,
+   "occurrences": 1
+  },
+  {
+   "route": "/articles/vernye-i-neizvestnye-zdorovoe-pastyrstvo/",
+   "anchor": "istochniki",
+   "tag": "h2",
+   "kind": "section",
+   "defect": false,
+   "occurrences": 12
+  },
+  {
+   "route": "/articles/vernye-i-neizvestnye-zdorovoe-pastyrstvo/",
+   "anchor": "kortko",
+   "tag": "h2",
+   "kind": "section",
+   "defect": false,
+   "occurrences": 2
+  },
+  {
+   "route": "/articles/vernye-i-neizvestnye-zdorovoe-pastyrstvo/",
+   "anchor": "mnozhestvennost",
+   "tag": "h2",
+   "kind": "section",
+   "defect": false,
+   "occurrences": 4
+  },
+  {
+   "route": "/articles/vernye-i-neizvestnye-zdorovoe-pastyrstvo/",
+   "anchor": "neizvestnye",
+   "tag": "h2",
+   "kind": "section",
+   "defect": false,
+   "occurrences": 1
+  },
+  {
+   "route": "/articles/vernye-i-neizvestnye-zdorovoe-pastyrstvo/",
+   "anchor": "pokayanie",
+   "tag": "h2",
+   "kind": "section",
+   "defect": false,
+   "occurrences": 2
+  },
+  {
+   "route": "/articles/vernye-i-neizvestnye-zdorovoe-pastyrstvo/",
+   "anchor": "primer",
+   "tag": "h2",
+   "kind": "section",
+   "defect": false,
+   "occurrences": 2
+  },
+  {
+   "route": "/articles/vernye-i-neizvestnye-zdorovoe-pastyrstvo/",
+   "anchor": "realnaya-vlast",
+   "tag": "h2",
+   "kind": "section",
+   "defect": false,
+   "occurrences": 5
+  },
+  {
+   "route": "/articles/vernye-i-neizvestnye-zdorovoe-pastyrstvo/",
+   "anchor": "zerkalo",
+   "tag": "h2",
+   "kind": "section",
+   "defect": false,
+   "occurrences": 3
+  },
+  {
+   "route": "/articles/vzroslaya-doch-otets-brak-soglasie-granitsy-vlasti/",
+   "anchor": "1689-consent",
+   "tag": "h2",
+   "kind": "section",
+   "defect": false,
+   "occurrences": 1
+  },
+  {
+   "route": "/articles/vzroslaya-doch-otets-brak-soglasie-granitsy-vlasti/",
+   "anchor": "already-married",
+   "tag": "h2",
+   "kind": "section",
+   "defect": false,
+   "occurrences": 3
+  },
+  {
+   "route": "/articles/vzroslaya-doch-otets-brak-soglasie-granitsy-vlasti/",
+   "anchor": "fatherhood-not-husband-headship",
+   "tag": "h2",
+   "kind": "section",
+   "defect": false,
+   "occurrences": 3
+  },
+  {
+   "route": "/articles/vzroslaya-doch-otets-brak-soglasie-granitsy-vlasti/",
+   "anchor": "first-corinthians-7",
+   "tag": "h2",
+   "kind": "section",
+   "defect": false,
+   "occurrences": 2
+  },
+  {
+   "route": "/articles/vzroslaya-doch-otets-brak-soglasie-granitsy-vlasti/",
+   "anchor": "genesis-24",
+   "tag": "h2",
+   "kind": "section",
+   "defect": false,
+   "occurrences": 3
+  },
+  {
+   "route": "/articles/vzroslaya-doch-otets-brak-soglasie-granitsy-vlasti/",
+   "anchor": "gospel-center",
+   "tag": "h2",
+   "kind": "section",
+   "defect": false,
+   "occurrences": 1
+  },
+  {
+   "route": "/articles/vzroslaya-doch-otets-brak-soglasie-granitsy-vlasti/",
+   "anchor": "leave-cleave",
+   "tag": "h2",
+   "kind": "section",
+   "defect": false,
+   "occurrences": 1
+  },
+  {
+   "route": "/articles/vzroslaya-doch-otets-brak-soglasie-granitsy-vlasti/",
+   "anchor": "marriage-is-not-cure",
+   "tag": "h2",
+   "kind": "section",
+   "defect": false,
+   "occurrences": 1
+  },
+  {
+   "route": "/articles/vzroslaya-doch-otets-brak-soglasie-granitsy-vlasti/",
+   "anchor": "numbers-30",
+   "tag": "h2",
+   "kind": "section",
+   "defect": false,
+   "occurrences": 4
+  },
+  {
+   "route": "/articles/vzroslaya-doch-otets-brak-soglasie-granitsy-vlasti/",
+   "anchor": "numbers-36",
+   "tag": "h2",
+   "kind": "section",
+   "defect": false,
+   "occurrences": 2
+  },
+  {
+   "route": "/articles/vzroslaya-doch-otets-brak-soglasie-granitsy-vlasti/",
+   "anchor": "pyataya-zapoved-doch",
+   "tag": "h2",
+   "kind": "section",
+   "defect": false,
+   "occurrences": 4
+  },
+  {
+   "route": "/articles/vzroslaya-doch-otets-brak-soglasie-granitsy-vlasti/",
+   "anchor": "unjust-refusal",
+   "tag": "h2",
+   "kind": "section",
+   "defect": false,
+   "occurrences": 1
+  },
+  {
+   "route": "/articles/vzroslaya-doch-otets-brak-soglasie-granitsy-vlasti/",
+   "anchor": "work-education-gifts",
+   "tag": "h2",
+   "kind": "section",
+   "defect": false,
+   "occurrences": 4
+  },
+  {
+   "route": "/articles/vzroslyy-rebenok-doma-dengi-pomoshch-posledstviya/",
+   "anchor": "chetyre-urovnya-trebovaniy",
+   "tag": "h2",
+   "kind": "section",
+   "defect": false,
+   "occurrences": 7
+  },
+  {
+   "route": "/articles/vzroslyy-rebenok-doma-dengi-pomoshch-posledstviya/",
+   "anchor": "mediate-before-coalition",
+   "tag": "h2",
+   "kind": "section",
+   "defect": false,
+   "occurrences": 2
+  },
+  {
+   "route": "/articles/vzroslyy-rebenok-doma-dengi-pomoshch-posledstviya/",
+   "anchor": "nasledstvo-ne-rychag-i-ne-algoritm",
+   "tag": "h2",
+   "kind": "section",
+   "defect": false,
+   "occurrences": 4
+  },
+  {
+   "route": "/articles/vzroslyy-rebenok-doma-dengi-pomoshch-posledstviya/",
+   "anchor": "pomoshch-ne-ravna-nalichnym",
+   "tag": "h2",
+   "kind": "section",
+   "defect": false,
+   "occurrences": 2
+  },
+  {
+   "route": "/articles/vzroslyy-rebenok-doma-dengi-pomoshch-posledstviya/",
+   "anchor": "poruchitelstvo-ne-obyazannost-lyubvi",
+   "tag": "h2",
+   "kind": "section",
+   "defect": false,
+   "occurrences": 1
+  },
+  {
+   "route": "/articles/vzroslyy-rebenok-doma-dengi-pomoshch-posledstviya/",
+   "anchor": "rabota-i-otvetstvennost",
+   "tag": "h2",
+   "kind": "section",
+   "defect": false,
+   "occurrences": 1
+  },
+  {
+   "route": "/articles/vzroslyy-rebenok-doma-dengi-pomoshch-posledstviya/",
+   "anchor": "tretie-litsa-i-alternativnyy-dom",
+   "tag": "h2",
+   "kind": "section",
+   "defect": false,
+   "occurrences": 1
+  },
+  {
+   "route": "/articles/vzroslyy-rebenok-doma-dengi-pomoshch-posledstviya/",
+   "anchor": "vzroslyy-v-dome-ne-gost-i-ne-rebenok",
+   "tag": "h2",
+   "kind": "section",
+   "defect": false,
+   "occurrences": 3
+  },
+  {
+   "route": "/articles/vzroslyy-rebenok-ushel-kontakt-pokayanie-vozvrashchenie/",
+   "anchor": "bog-daet-pokayanie",
+   "tag": "h2",
+   "kind": "section",
+   "defect": false,
+   "occurrences": 1
+  },
+  {
+   "route": "/articles/vzroslyy-rebenok-ushel-kontakt-pokayanie-vozvrashchenie/",
+   "anchor": "chto-roditeli-mogut",
+   "tag": "h2",
+   "kind": "section",
+   "defect": false,
+   "occurrences": 1
+  },
+  {
+   "route": "/articles/vzroslyy-rebenok-ushel-kontakt-pokayanie-vozvrashchenie/",
+   "anchor": "chto-zdes-namerenno-ne-resheno",
+   "tag": "h2",
+   "kind": "section",
+   "defect": false,
+   "occurrences": 5
+  },
+  {
+   "route": "/articles/vzroslyy-rebenok-ushel-kontakt-pokayanie-vozvrashchenie/",
+   "anchor": "dalnyaya-strana-segodnya",
+   "tag": "h2",
+   "kind": "section",
+   "defect": false,
+   "occurrences": 2
+  },
+  {
+   "route": "/articles/vzroslyy-rebenok-ushel-kontakt-pokayanie-vozvrashchenie/",
+   "anchor": "dolgoe-ozhidanie",
+   "tag": "h2",
+   "kind": "section",
+   "defect": false,
+   "occurrences": 4
+  },
+  {
+   "route": "/articles/vzroslyy-rebenok-ushel-kontakt-pokayanie-vozvrashchenie/",
+   "anchor": "esli-vernulsya-bystro",
+   "tag": "h2",
+   "kind": "section",
+   "defect": false,
+   "occurrences": 1
+  },
+  {
+   "route": "/articles/vzroslyy-rebenok-ushel-kontakt-pokayanie-vozvrashchenie/",
+   "anchor": "izrail-analogiya-s-ogranichitelyami",
+   "tag": "h2",
+   "kind": "section",
+   "defect": false,
+   "occurrences": 4
+  },
+  {
+   "route": "/articles/vzroslyy-rebenok-ushel-kontakt-pokayanie-vozvrashchenie/",
+   "anchor": "kontakt-bez-kontrolya",
+   "tag": "h2",
+   "kind": "section",
+   "defect": false,
+   "occurrences": 3
+  },
+  {
+   "route": "/articles/vzroslyy-rebenok-ushel-kontakt-pokayanie-vozvrashchenie/",
+   "anchor": "luka15-o-chem-pritcha",
+   "tag": "h2",
+   "kind": "section",
+   "defect": false,
+   "occurrences": 2
+  },
+  {
+   "route": "/articles/vzroslyy-rebenok-ushel-kontakt-pokayanie-vozvrashchenie/",
+   "anchor": "menyayte-sposob-ne-istinu",
+   "tag": "h2",
+   "kind": "section",
+   "defect": false,
+   "occurrences": 2
+  },
+  {
+   "route": "/articles/vzroslyy-rebenok-ushel-kontakt-pokayanie-vozvrashchenie/",
+   "anchor": "miloserdie-i-doverie",
+   "tag": "h2",
+   "kind": "section",
+   "defect": false,
+   "occurrences": 2
+  },
+  {
+   "route": "/articles/vzroslyy-rebenok-ushel-kontakt-pokayanie-vozvrashchenie/",
+   "anchor": "molchanie-rasskaza-ne-zapoved",
+   "tag": "h2",
+   "kind": "section",
+   "defect": false,
+   "occurrences": 2
+  },
+  {
+   "route": "/articles/vzroslyy-rebenok-ushel-kontakt-pokayanie-vozvrashchenie/",
+   "anchor": "nadezhda-ne-doverchivost",
+   "tag": "h2",
+   "kind": "section",
+   "defect": false,
+   "occurrences": 2
+  },
+  {
+   "route": "/articles/vzroslyy-rebenok-ushel-kontakt-pokayanie-vozvrashchenie/",
+   "anchor": "ne-stat-starshim-bratom",
+   "tag": "h2",
+   "kind": "section",
+   "defect": false,
+   "occurrences": 1
+  },
+  {
+   "route": "/articles/vzroslyy-rebenok-ushel-kontakt-pokayanie-vozvrashchenie/",
+   "anchor": "posledstviya-ne-proizvodstvo-stradaniya",
+   "tag": "h2",
+   "kind": "section",
+   "defect": false,
+   "occurrences": 1
+  },
+  {
+   "route": "/articles/vzroslyy-rebenok-ushel-kontakt-pokayanie-vozvrashchenie/",
+   "anchor": "roditelskoe-pokayanie-ne-kapitulyatsiya",
+   "tag": "h2",
+   "kind": "section",
+   "defect": false,
+   "occurrences": 3
+  },
+  {
+   "route": "/articles/vzroslyy-rebenok-ushel-kontakt-pokayanie-vozvrashchenie/",
+   "anchor": "sovershennoletie-menyaet-yurisdiktsiyu",
+   "tag": "h2",
+   "kind": "section",
+   "defect": false,
+   "occurrences": 2
+  },
+  {
+   "route": "/baptisty-rossii/goneniya-i-sovest/",
+   "anchor": "ogpu-1923",
+   "tag": "h2",
+   "kind": "section",
+   "defect": false,
+   "occurrences": 1
+  },
+  {
+   "route": "/baptisty-rossii/vsehib-1944/",
+   "anchor": "pentecostals",
+   "tag": "h2",
+   "kind": "section",
+   "defect": false,
+   "occurrences": 1
+  },
+  {
+   "route": "/hard-texts/",
+   "anchor": "summary-title-auto",
+   "tag": "h2",
+   "kind": "section",
+   "defect": false,
+   "occurrences": 1
+  },
+  {
+   "route": "/hard-texts/angely-pod-mrakom-iuda-6-7-2-petra-2/",
+   "anchor": "main-content",
+   "tag": "main",
+   "kind": "document-root",
+   "defect": true,
+   "occurrences": 2,
+   "reason": "anchor resolves to the page root, not a section",
+   "suggestion": {
+    "rule": "following-section",
+    "anchor": "gbs2Hero",
+    "tag": "figure"
+   }
+  },
+  {
+   "route": "/hard-texts/blagovestie-mertvym-1-petra-4-5-6/",
+   "anchor": "main-content",
+   "tag": "main",
+   "kind": "document-root",
+   "defect": true,
+   "occurrences": 2,
+   "reason": "anchor resolves to the page root, not a section",
+   "suggestion": {
+    "rule": "following-section",
+    "anchor": "gbs2Hero",
+    "tag": "figure"
+   }
+  },
+  {
+   "route": "/hard-texts/duhi-v-temnice-noi-kreshchenie-pobeda/",
+   "anchor": "main-content",
+   "tag": "main",
+   "kind": "document-root",
+   "defect": true,
+   "occurrences": 2,
+   "reason": "anchor resolves to the page root, not a section",
+   "suggestion": {
+    "rule": "following-section",
+    "anchor": "gbs2Hero",
+    "tag": "figure"
+   }
+  },
+  {
+   "route": "/hard-texts/enoh-prorochestvoval-iuda-14-15-4q204/",
+   "anchor": "main-content",
+   "tag": "main",
+   "kind": "document-root",
+   "defect": true,
+   "occurrences": 2,
+   "reason": "anchor resolves to the page root, not a section",
+   "suggestion": {
+    "rule": "following-section",
+    "anchor": "gbs2Hero",
+    "tag": "figure"
+   }
+  },
+  {
+   "route": "/hard-texts/genesis-6/",
+   "anchor": "genesis6-title",
+   "tag": "h1",
+   "kind": "section",
+   "defect": false,
+   "occurrences": 1
+  },
+  {
+   "route": "/hard-texts/kniga-enoha-kotoroy-ne-bylo-kak-raznye-proizvedeniya-stali-korpusom/",
+   "anchor": "main-content",
+   "tag": "main",
+   "kind": "document-root",
+   "defect": true,
+   "occurrences": 2,
+   "reason": "anchor resolves to the page root, not a section",
+   "suggestion": {
+    "rule": "following-section",
+    "anchor": "gbs2Hero",
+    "tag": "figure"
+   }
+  },
+  {
+   "route": "/hard-texts/mozhno-li-doveryat-1-enohu-kanonicheskiy-audit/",
+   "anchor": "main-content",
+   "tag": "main",
+   "kind": "document-root",
+   "defect": true,
+   "occurrences": 2,
+   "reason": "anchor resolves to the page root, not a section",
+   "suggestion": {
+    "rule": "following-section",
+    "anchor": "gbs2Hero",
+    "tag": "figure"
+   }
+  },
+  {
+   "route": "/hard-texts/otstuplenie-ot-very-iuda-evreyam-6/",
+   "anchor": "1-ioanna",
+   "tag": "h2",
+   "kind": "section",
+   "defect": false,
+   "occurrences": 2
+  },
+  {
+   "route": "/hard-texts/otstuplenie-ot-very-iuda-evreyam-6/",
+   "anchor": "2-petra",
+   "tag": "h2",
+   "kind": "section",
+   "defect": false,
+   "occurrences": 3
+  },
+  {
+   "route": "/hard-texts/otstuplenie-ot-very-iuda-evreyam-6/",
+   "anchor": "evreyam-10",
+   "tag": "h2",
+   "kind": "section",
+   "defect": false,
+   "occurrences": 1
+  },
+  {
+   "route": "/hard-texts/otstuplenie-ot-very-iuda-evreyam-6/",
+   "anchor": "evreyam-12",
+   "tag": "h2",
+   "kind": "section",
+   "defect": false,
+   "occurrences": 3
+  },
+  {
+   "route": "/hard-texts/otstuplenie-ot-very-iuda-evreyam-6/",
+   "anchor": "evreyam-6",
+   "tag": "h2",
+   "kind": "section",
+   "defect": false,
+   "occurrences": 3
+  },
+  {
+   "route": "/hard-texts/otstuplenie-ot-very-iuda-evreyam-6/",
+   "anchor": "evreyam-6-vzglyady",
+   "tag": "h3",
+   "kind": "section",
+   "defect": false,
+   "occurrences": 1
+  },
+  {
+   "route": "/hard-texts/otstuplenie-ot-very-iuda-evreyam-6/",
+   "anchor": "galatam",
+   "tag": "h2",
+   "kind": "section",
+   "defect": false,
+   "occurrences": 2
+  },
+  {
+   "route": "/hard-texts/otstuplenie-ot-very-iuda-evreyam-6/",
+   "anchor": "ioanna-15",
+   "tag": "h2",
+   "kind": "section",
+   "defect": false,
+   "occurrences": 2
+  },
+  {
+   "route": "/hard-texts/otstuplenie-ot-very-iuda-evreyam-6/",
+   "anchor": "istochniki",
+   "tag": "h2",
+   "kind": "section",
+   "defect": false,
+   "occurrences": 11
+  },
+  {
+   "route": "/hard-texts/otstuplenie-ot-very-iuda-evreyam-6/",
+   "anchor": "itog",
+   "tag": "h2",
+   "kind": "section",
+   "defect": false,
+   "occurrences": 6
+  },
+  {
+   "route": "/hard-texts/otstuplenie-ot-very-iuda-evreyam-6/",
+   "anchor": "iuda",
+   "tag": "h2",
+   "kind": "section",
+   "defect": false,
+   "occurrences": 3
+  },
+  {
+   "route": "/hard-texts/otstuplenie-ot-very-iuda-evreyam-6/",
+   "anchor": "iuda-pokayanie",
+   "tag": "h2",
+   "kind": "section",
+   "defect": false,
+   "occurrences": 2
+  },
+  {
+   "route": "/hard-texts/otstuplenie-ot-very-iuda-evreyam-6/",
+   "anchor": "karta-tekstov",
+   "tag": "h2",
+   "kind": "section",
+   "defect": false,
+   "occurrences": 27
+  },
+  {
+   "route": "/hard-texts/otstuplenie-ot-very-iuda-evreyam-6/",
+   "anchor": "kategoriya",
+   "tag": "h2",
+   "kind": "section",
+   "defect": false,
+   "occurrences": 11
+  },
+  {
+   "route": "/hard-texts/otstuplenie-ot-very-iuda-evreyam-6/",
+   "anchor": "lozhnye-ispovedniki",
+   "tag": "h2",
+   "kind": "section",
+   "defect": false,
+   "occurrences": 3
+  },
+  {
+   "route": "/hard-texts/otstuplenie-ot-very-iuda-evreyam-6/",
+   "anchor": "pavlovy-predosterezheniya",
+   "tag": "h2",
+   "kind": "section",
+   "defect": false,
+   "occurrences": 5
+  },
+  {
+   "route": "/hard-texts/otstuplenie-ot-very-iuda-evreyam-6/",
+   "anchor": "petr",
+   "tag": "h2",
+   "kind": "section",
+   "defect": false,
+   "occurrences": 3
+  },
+  {
+   "route": "/hard-texts/otstuplenie-ot-very-iuda-evreyam-6/",
+   "anchor": "pochvy",
+   "tag": "h2",
+   "kind": "section",
+   "defect": false,
+   "occurrences": 4
+  },
+  {
+   "route": "/hard-texts/otstuplenie-ot-very-iuda-evreyam-6/",
+   "anchor": "predosterezheniya-sredstvo",
+   "tag": "h2",
+   "kind": "section",
+   "defect": false,
+   "occurrences": 2
+  },
+  {
+   "route": "/hard-texts/otstuplenie-ot-very-iuda-evreyam-6/",
+   "anchor": "pustynya",
+   "tag": "h2",
+   "kind": "section",
+   "defect": false,
+   "occurrences": 4
+  },
+  {
+   "route": "/hard-texts/otstuplenie-ot-very-iuda-evreyam-6/",
+   "anchor": "simon",
+   "tag": "h2",
+   "kind": "section",
+   "defect": false,
+   "occurrences": 1
+  },
+  {
+   "route": "/hard-texts/otstuplenie-ot-very-iuda-evreyam-6/",
+   "anchor": "slovar",
+   "tag": "h2",
+   "kind": "section",
+   "defect": false,
+   "occurrences": 5
+  },
+  {
+   "route": "/hard-texts/otstuplenie-ot-very-iuda-evreyam-6/",
+   "anchor": "sohranenie",
+   "tag": "h2",
+   "kind": "section",
+   "defect": false,
+   "occurrences": 7
+  },
+  {
+   "route": "/hard-texts/otstuplenie-ot-very-iuda-evreyam-6/",
+   "anchor": "strah",
+   "tag": "h2",
+   "kind": "section",
+   "defect": false,
+   "occurrences": 3
+  },
+  {
+   "route": "/hard-texts/otstuplenie-ot-very-iuda-evreyam-6/",
+   "anchor": "uverennost",
+   "tag": "h2",
+   "kind": "section",
+   "defect": false,
+   "occurrences": 1
+  },
+  {
+   "route": "/hard-texts/otstuplenie-ot-very-iuda-evreyam-6/",
+   "anchor": "vethiy-zavet",
+   "tag": "h2",
+   "kind": "section",
+   "defect": false,
+   "occurrences": 5
+  },
+  {
+   "route": "/journal/dossiers/g3/history/",
+   "anchor": "g3-statement-title",
+   "tag": "h2",
+   "kind": "section",
+   "defect": false,
+   "occurrences": 1
+  },
+  {
+   "route": "/journal/dossiers/g3/history/",
+   "anchor": "g3-year-2019",
+   "tag": "li",
+   "kind": "inline",
+   "defect": true,
+   "occurrences": 1,
+   "reason": "anchor resolves to an inline fragment, not a section",
+   "suggestion": {
+    "rule": "preceding-section",
+    "anchor": "g3-later-title",
+    "tag": "h2"
+   }
+  },
+  {
+   "route": "/karty/",
+   "anchor": "mapsTitle",
+   "tag": "h1",
+   "kind": "section",
+   "defect": false,
+   "occurrences": 1
+  },
+  {
+   "route": "/nagornaya/",
+   "anchor": "nag-study-title",
+   "tag": "h1",
+   "kind": "section",
+   "defect": false,
+   "occurrences": 4
+  },
+  {
+   "route": "/nagornaya/",
+   "anchor": "nagFontInc",
+   "tag": "button",
+   "kind": "control",
+   "defect": true,
+   "occurrences": 2,
+   "reason": "anchor resolves to an interactive control",
+   "suggestion": {
+    "rule": "preceding-section",
+    "anchor": "nag-study-title",
+    "tag": "h1"
+   }
+  },
+  {
+   "route": "/nagornaya/",
+   "anchor": "пять-частей-серии",
+   "tag": "h2",
+   "kind": "section",
+   "defect": false,
+   "occurrences": 2
+  },
+  {
+   "route": "/nagornaya/chast-1/",
+   "anchor": "i-архитектура-матфея-57",
+   "tag": "h2",
+   "kind": "section",
+   "defect": false,
+   "occurrences": 1
+  },
+  {
+   "route": "/nagornaya/chast-1/",
+   "anchor": "iii-мф-51720-богословский-стержень",
+   "tag": "h2",
+   "kind": "section",
+   "defect": false,
+   "occurrences": 1
+  },
+  {
+   "route": "/nagornaya/chast-1/",
+   "anchor": "iv-шесть-антитез-кульминаций-мф-52148",
+   "tag": "h2",
+   "kind": "section",
+   "defect": false,
+   "occurrences": 1
+  },
+  {
+   "route": "/nagornaya/chast-1/",
+   "anchor": "main-content",
+   "tag": "main",
+   "kind": "document-root",
+   "defect": true,
+   "occurrences": 2,
+   "reason": "anchor resolves to the page root, not a section",
+   "suggestion": {
+    "rule": "following-section",
+    "anchor": "summary-title-auto",
+    "tag": "h2"
+   }
+  },
+  {
+   "route": "/nagornaya/chast-1/",
+   "anchor": "v-мф-51316-соль-и-свет-идентичность-в-нынешнем-веке",
+   "tag": "h2",
+   "kind": "section",
+   "defect": false,
+   "occurrences": 1
+  },
+  {
+   "route": "/nagornaya/chast-1/",
+   "anchor": "vi-матфей-6-тайное-благочестие-и-доктрина-провидения",
+   "tag": "h2",
+   "kind": "section",
+   "defect": false,
+   "occurrences": 1
+  },
+  {
+   "route": "/nagornaya/chast-1/",
+   "anchor": "viii-горе-вам-у-луки-лк-62426",
+   "tag": "h2",
+   "kind": "section",
+   "defect": false,
+   "occurrences": 1
+  },
+  {
+   "route": "/nagornaya/chast-2/",
+   "anchor": "ix-спектр-консервативных-позиций",
+   "tag": "h2",
+   "kind": "section",
+   "defect": false,
+   "occurrences": 1
+  },
+  {
+   "route": "/nagornaya/chast-2/",
+   "anchor": "main-content",
+   "tag": "main",
+   "kind": "document-root",
+   "defect": true,
+   "occurrences": 2,
+   "reason": "anchor resolves to the page root, not a section",
+   "suggestion": {
+    "rule": "following-section",
+    "anchor": "summary-title-auto",
+    "tag": "h2"
+   }
+  },
+  {
+   "route": "/nagornaya/chast-2/",
+   "anchor": "summary-title-auto",
+   "tag": "h2",
+   "kind": "section",
+   "defect": false,
+   "occurrences": 1
+  },
+  {
+   "route": "/nagornaya/chast-2/",
+   "anchor": "vii-аргумент-перевода-арамейский-греческий",
+   "tag": "h2",
+   "kind": "section",
+   "defect": false,
+   "occurrences": 2
+  },
+  {
+   "route": "/nagornaya/chast-2/",
+   "anchor": "x-ранние-свидетели-единодушное-высокое-отношение-к-писанию",
+   "tag": "h2",
+   "kind": "section",
+   "defect": false,
+   "occurrences": 1
+  },
+  {
+   "route": "/nagornaya/chast-3/",
+   "anchor": "main-content",
+   "tag": "main",
+   "kind": "document-root",
+   "defect": true,
+   "occurrences": 1,
+   "reason": "anchor resolves to the page root, not a section",
+   "suggestion": {
+    "rule": "following-section",
+    "anchor": "summary-title-auto",
+    "tag": "h2"
+   }
+  },
+  {
+   "route": "/nagornaya/chast-3/",
+   "anchor": "sec-3",
+   "tag": "h2",
+   "kind": "section",
+   "defect": false,
+   "occurrences": 3
+  },
+  {
+   "route": "/nagornaya/chast-3/",
+   "anchor": "sec-4",
+   "tag": "h2",
+   "kind": "section",
+   "defect": false,
+   "occurrences": 2
+  },
+  {
+   "route": "/nagornaya/chast-3/",
+   "anchor": "sec-5",
+   "tag": "h2",
+   "kind": "section",
+   "defect": false,
+   "occurrences": 1
+  },
+  {
+   "route": "/nagornaya/chast-3/",
+   "anchor": "sec-6",
+   "tag": "h2",
+   "kind": "section",
+   "defect": false,
+   "occurrences": 1
+  },
+  {
+   "route": "/nagornaya/chast-3/",
+   "anchor": "sec-7",
+   "tag": "h2",
+   "kind": "section",
+   "defect": false,
+   "occurrences": 2
+  },
+  {
+   "route": "/nagornaya/chast-3/",
+   "anchor": "sec-9",
+   "tag": "h2",
+   "kind": "section",
+   "defect": false,
+   "occurrences": 2
+  },
+  {
+   "route": "/nagornaya/chast-3/",
+   "anchor": "summary-title-auto",
+   "tag": "h2",
+   "kind": "section",
+   "defect": false,
+   "occurrences": 1
+  },
+  {
+   "route": "/nagornaya/chast-4/",
+   "anchor": "i-высокая-библиология-христа-в-нагорной-проповеди",
+   "tag": "h2",
+   "kind": "section",
+   "defect": false,
+   "occurrences": 3
+  },
+  {
+   "route": "/nagornaya/chast-4/",
+   "anchor": "summary-title-auto",
+   "tag": "h2",
+   "kind": "section",
+   "defect": false,
+   "occurrences": 1
+  },
+  {
+   "route": "/nagornaya/chast-5/",
+   "anchor": "i-цель-нагорной-проповеди-крушение-религии-человеческих-дост",
+   "tag": "h2",
+   "kind": "section",
+   "defect": false,
+   "occurrences": 1
+  },
+  {
+   "route": "/nagornaya/chast-5/",
+   "anchor": "ii-блаженства-портрет-возрождённого-человека-а-не-лестница-з",
+   "tag": "h2",
+   "kind": "section",
+   "defect": false,
+   "occurrences": 1
+  },
+  {
+   "route": "/nagornaya/chast-5/",
+   "anchor": "iv-три-использования-закона-божьего-в-нагорной-проповеди",
+   "tag": "h2",
+   "kind": "section",
+   "defect": false,
+   "occurrences": 1
+  },
+  {
+   "route": "/nagornaya/chast-5/",
+   "anchor": "ix-практические-примеры-как-это-работает-в-жизни",
+   "tag": "h2",
+   "kind": "section",
+   "defect": false,
+   "occurrences": 2
+  },
+  {
+   "route": "/nagornaya/chast-5/",
+   "anchor": "summary-title-auto",
+   "tag": "h2",
+   "kind": "section",
+   "defect": false,
+   "occurrences": 1
+  },
+  {
+   "route": "/nagornaya/chast-5/",
+   "anchor": "v-узкие-врата-радикальный-выбор-царства",
+   "tag": "h2",
+   "kind": "section",
+   "defect": false,
+   "occurrences": 4
+  },
+  {
+   "route": "/nagornaya/chast-5/",
+   "anchor": "vi-мф-72123-и-иаков-2-разоблачение-мёртвой-веры-и-самообмана",
+   "tag": "h2",
+   "kind": "section",
+   "defect": false,
+   "occurrences": 2
+  },
+  {
+   "route": "/nagornaya/chast-5/",
+   "anchor": "x-нагорная-проповедь-зеркало-карта-и-дар",
+   "tag": "h2",
+   "kind": "section",
+   "defect": false,
+   "occurrences": 1
+  },
+  {
+   "route": "/nagornaya/istochniki/",
+   "anchor": "sec-1",
+   "tag": "h2",
+   "kind": "section",
+   "defect": false,
+   "occurrences": 1
+  },
+  {
+   "route": "/nagornaya/seriya/",
+   "anchor": "aboutSeriesProseLabel",
+   "tag": "p",
+   "kind": "inline",
+   "defect": true,
+   "occurrences": 2,
+   "reason": "anchor resolves to an inline fragment, not a section",
+   "suggestion": {
+    "rule": "preceding-section",
+    "anchor": "summary-title-auto",
+    "tag": "h2"
+   }
+  },
+  {
+   "route": "/otstupniki/",
+   "anchor": "how-to-use",
+   "tag": "h2",
+   "kind": "section",
+   "defect": false,
+   "occurrences": 1
+  }
+ ]
+}
