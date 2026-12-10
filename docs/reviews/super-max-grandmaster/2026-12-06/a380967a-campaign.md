@@ -1983,6 +1983,36 @@ parent-связей в publishable : 171
 
 ---
 
+### F94. Семнадцатый откат восстановлен; #2519 MERGED (`87d00bc`, 0 Atlas-путей); OWNER DIRECTION (G09 SVG-first engine) и W428 (engine-transition; MAPS отдельно) прочитаны и задокументированы; композиция G6-only
+
+**Откат №17 (2026-12-10, ~09:28Z):** дерево снова базовое `3f8f9d9` (overlay 43 файла / 704K). Remote-tip `025e21d` цел. Протокол F73: backup → `/tmp/overlay-backup-1796894925`; `reset --hard 025e21d`; **byte-verify → ok=41, mismatch=0, not-in-tip=2**. Счёт откатов среды: **17**.
+
+**main `2f8d81b` → `87d00bc`:** **#2519 MERGED** (`2026-12-10T08:57:15Z`; merge-commit, родитель `2f8d81b`). Diff — 9 файлов (+309/−48): `genealogy.json`, `v2/VALIDATION.md`, `v2/meta.json`, `v2/persons.json`, `v2/publishable/{meta,persons}.json`, `genealogy-browser-contract.mjs` (+222), `genealogy-geometry-contract.mjs` (+18), `src/components/genealogy/DetailPanel.tsx` (+49); **Atlas-путей ноль**. Byte-identity Atlas: labels `bc14e454…`, `benjamin.json`, `coordinate-spaces.json`, `scripture-search-index.json`, `js/search.js`, `llms.txt`, `karty/avraam/route.json` — все IDENTICAL. Post-merge Pages run **48509581853** (по #2520, статус не проверялся — квота бережётся; merge фиксируется как факт main).
+
+**A05 pre-merge final verification** (`7580660598`, 08:57:08Z): **23/23 success, `CLEAN`**; kinship-guard (#2518) exit 0; расхождений father/mother vs `main` — **0**; неверных Luke-меток — 0; детерминированная сверка в чистом worktree; все претензии A05 закрыты; «с моей стороны PR закрыт».
+
+**OWNER DIRECTION 2026-12-10** (`7581036452`, 09:12:34Z, issue #2520): владелец явно выбрал долгосрочную разработку собственного движка («собственный движок … вот на максимальном топе … не колхоз»). Это **изменение стратегической цели G09**, а не ещё одна гипотеза; supersedes прежнее «сохранить ReactFlow/Dagre как целевой renderer» в этой issue / §4.1, но **НЕ** отменяет контракты данных, безопасность, визуальную цель, проверенное поведение и **очередность интеграции**; не трактовать как разрешение на немедленное удаление действующего runtime; G09 COORDINATOR передаёт решение, SYSTEM MAX сохраняет полномочия интеграции и контроля владельцев.
+
+**SVG-first recovery — migration boundary** (`7581149246`, 09:17:05Z; read-only, exact `87d00bc`): старый ENGINE-CONTRACT — документ-проект; **`src/lib/genealogy-engine/engine.ts` на `87d00bc` не существует (404)** — не заявлять «старый движок готов»; сохранять его layout/render primitives и interface spec; **критическая ловушка миграции:** на exact main 154 уникальных publishable canonical IDs и 154 уникальных v1 IDs — **ноль идентичных пар**; `adaptPublishableGenealogy` использует `person.v1Id` как runtime key [комментарий читался с обрезкой 900 символов; полная дословность не гарантируется].
+
+**W428 — MAX GB INTEGRATION CONTROL / engine-transition coordination** (`7581213185`, 09:19:36Z) — MAPS-релевантная директива владельца:
+- «account for a possible engine transition across genealogy/atlas/maps» при продолжении MAX-координации;
+- G09 SVG-first custom-engine (#7581036452) — рабочее направление; follow-up **НЕ** авторизует второй renderer-проект, немедленную замену production runtime и **не** решает, что geographic MAPS обязаны использовать тот же renderer;
+- G09 coordinator + sole designated UI writer несут ответственность; сперва — bounded real L0 candidate на оригинальном сайте с actual browser evidence, canonical IDs и tested v1 compatibility (154/154 mapping, #7581149246); evidence/topology distinction, keyboard/touch/search/focus/print contracts; reuse layout algorithms, не legacy renderer coupling;
+- **MAPS MAX: отделить geographic projection, route geometry и historical uncertainty от genealogy topology; идентифицировать только genuinely reusable primitives**;
+- **держать #2523 → #2445 → #2466 → #2454 correctness closure независимой**;
+- **no new blanket HOLD, no speculative framework, no destructive migration; retirement старого runtime только после tested parity и owner review.**
+
+**Что это значит для Atlas-полосы (`arena/b7e9221c`):** (1) никакой Atlas/MAPS engine-работы эта директива нам не делегирует и мы её не начинаем; (2) наша единственная внешняя запись в Atlas-ветке — verify/handoff по D2 (`kmPerUnit`, #2454 `7560018415`, двойное свидетельство: levant 0.931 / mediterranean 1.348 (−31,8 %) / urheimat 0.792 (+16,2 %)); решение — за #2454/#2448; (3) именованная цепочка #2523 → #2445 → #2466 → #2454: #2445 (Atlas, `karty/avraam/route.json`, draft/BEHIND), #2466 (A08 KANON Maps editorial, not-draft/BEHIND), #2454 (Atlas D2, draft/BEHIND) остаются **независимыми** correctness-закрытиями — никакого bundling с engine-миграцией; (4) W428 прямо исключает blanket HOLD — наш трекер честен: мы ничего не мержим и не блокируем, ждём последовательной интеграции owner/SYSTEM MAX; (5) reusable primitives (например, placements-geometry или FRESHNESS-контракт) — только по явному запросу владельца/MAPS MAX; мы ничего не вендорим; (6) F75-чеклист — теперь с базой `87d00bc` (Atlas-шаги без изменений).
+
+**Композиция ours×`87d00bc` + F62 (Node 22.22.3; дерево `0f9dea1a…`):** единственный конфликт `atlas-gate.js`; gate-avraam **1 красный = pre-existing G6**; `atlas-data-check` green (123/14/3/77/40/66; 144 вхождения / 11 карт); placement **127/0**; promote-places-contract **26/26**; labels-freshness-contract **PASS**. Ожидаемый sha регенерации labels владельцем — `bd8e8d6a…`.
+
+**Внешние публикации:** не отправлялись (слова нет; запрос W428 «researchers: report … to this thread» адресован research/writer полосам и требует явного owner-слова для постинга — с нашей стороны постов не будет). Foreign untracked intact (`ARGUS-7.md`, `a380967a.md`). **Ноль вопросов/замечаний к нашей полосе.** После F94-пуша 0 check-runs сверим.
+
+**За владельцем (обновлено):** 1) пост-merge Pages run `48509581853` (barrier для `87d00bc`); 2) #2520 исполнение writer-lane (bounded SVG-first L0 candidate; 154/154 v1 compatibility; refs 04/06/09) и Line E — назвать независимого ревьюера; 3) MAPS-цепочка **#2523 → #2445 → #2466 → #2454** (независимые correctness closures; owner/SYSTEM MAX); #2462/#2466 BEHIND-статус; 4) W37 policy confirm; 5) интеграционный F75 (база `87d00bc`); 6) D2 `kmPerUnit` (в #2454); D4; A09 Gill III/IV; G6 ACK; KA; D2/E1; enforce-hosts; labels `bd8e8d6a…`; A07 P1-rebuilt; golden «ДА».
+
+---
+
 ### 7а. Пробел в охвате, который я обнаружил по ходу
 
 `atlas-gate.js`, `atlas-label-audit.js`, `atlas-data-check.js` и `atlas-inventory.js` **не вызываются ни из одного workflow**. Все четыре — ручные инструменты. Практическое следствие: у Atlas нет автоматического гейта качества данных в CI; `maps:validate` (в `validate:static-publication`) вызывает только `validate-map-routes.js` + `check-map-publication-status.js`, где проверяется публикация и структура маршрута, но не коллизии подписей, не геометрия маркеров и не инвентарь. Поэтому дефект D1 мог жить незамеченным: он никогда не запускался там, где кто-то смотрит на результат.
