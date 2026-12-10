@@ -46,7 +46,10 @@ function validate({ workflow, sharedGuard, diagnostic, contract }) {
   must('trusted diagnostic path is fixed', workflow, /path = 'scripts\/ci-failure-lifecycle\.cjs'/);
   mustNot('triggering branch is checked out or executed', workflow, /actions\/checkout|workflow_run\.head_sha[^\n]*ref:/);
 
-  must('diagnostic lists exact jobs', diagnostic, /listJobsForWorkflowRun/);
+  must('diagnostic lists exact jobs', diagnostic, /listJobsForWorkflowRunAttempt/);
+  must('diagnostic supplies exact attempt', diagnostic, /attempt_number:\s*workflowRun\.run_attempt/);
+  mustNot('latest jobs lookup is forbidden', diagnostic, /filter:\s*['"]latest['"]/);
+  must('artifact attempt explicitly unverified', diagnostic, /attemptProvenance:\s*['"]unverified['"]/);
   must('diagnostic lists exact artifacts', diagnostic, /listWorkflowRunArtifacts/);
   must('diagnostic reports failed steps', diagnostic, /Failed step/);
   must('diagnostic rejects external repository heads', diagnostic, /ignored-external-repository/);
@@ -98,7 +101,17 @@ const mutations = [
   {
     label: 'jobs evidence removal',
     key: 'diagnostic',
-    mutate: (source) => source.replace('listJobsForWorkflowRun', 'listJobs_REMOVED'),
+    mutate: (source) => source.replace('listJobsForWorkflowRunAttempt', 'listJobs_REMOVED'),
+  },
+  {
+    label: 'attempt parameter removal',
+    key: 'diagnostic',
+    mutate: (source) => source.replace('attempt_number: workflowRun.run_attempt', 'attempt_number: 1'),
+  },
+  {
+    label: 'artifact attempt provenance removal',
+    key: 'diagnostic',
+    mutate: (source) => source.replace("attemptProvenance: 'unverified'", "attemptProvenance: 'verified'"),
   },
   {
     label: 'artifact evidence removal',

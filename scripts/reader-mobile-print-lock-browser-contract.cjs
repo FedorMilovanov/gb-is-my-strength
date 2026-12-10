@@ -39,6 +39,18 @@ async function serveDist() {
 function pdfText(buffer) {
  return execFileSync('pdftotext',['-enc','UTF-8','-layout','-','-'],{input:buffer,maxBuffer:16*1024*1024});
 }
+// On the Baptist book landing the app link is screen chrome, not an
+// authored chapter link. Inspect actual PDF annotations, not just text parity.
+function assertBookPaperChrome(pdf,label) {
+ const table=execFileSync('pdfinfo',['-url','-'],{input:pdf,maxBuffer:16*1024*1024,encoding:'utf8'});
+ const paths=table.split('\n').flatMap(line=>{
+  const match=line.match(/^\s*\d+\s+Annotation\s+(\S+)\s*$/);
+  return match?[new URL(match[1]).pathname]:[];
+ });
+ for(const href of ['/baptisty-rossii/noch-na-kure/','/baptisty-rossii/spravochnik/'])
+  assert(paths.includes(href),label+' authored paper link retained: '+href);
+ assert(!paths.includes('/app/'),label+' screen-only floating app control leaked into PDF');
+}
 const ROOTS = [
   {path:'/baptisty-rossii/',open:'#gbs2Bbar',owner:'gbs2-sheet',label:'baptists-book'},
   {path:'/nagornaya/chast-1/',open:'#barSectionBtn',owner:'nagornaya-btoc',label:'nagornaya-toc'},
@@ -148,6 +160,7 @@ async function assertState(page,owner,locked,context) {
       cleanText=pdfText(pdf);
       assert(cleanText.length>1000,item.label+' substantive PDF text');
       if(OUT)fs.writeFileSync(path.join(OUT,item.label+'-closed.pdf'),pdf);
+      if(item.label==='baptists-book')assertBookPaperChrome(pdf,item.label+' closed');
       assert(cleanPages>1,item.label+' clean route must be multi-page');
      }
      await page.locator(item.open+':visible').click();
@@ -158,6 +171,7 @@ async function assertState(page,owner,locked,context) {
       const pdf=await page.pdf({format:'A4',printBackground:true});
       lockedPages=pages(pdf);
       if(OUT)fs.writeFileSync(path.join(OUT,item.label+'-open.pdf'),pdf);
+      if(item.label==='baptists-book')assertBookPaperChrome(pdf,item.label+' open');
       assert(pdfText(pdf).equals(cleanText),item.label+' exact PDF text/layout parity');
       assert.equal(lockedPages,cleanPages,item.label+' PDF page count with overlay open');
      }else{
