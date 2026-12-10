@@ -1893,6 +1893,26 @@ stages: count 8=8, stage ids одинаковы: True
 
 ---
 
+### F90. Свип-волна без отката; main стабилен; WAVE 421-директива прочитана; Atlas-PR без новых коммитов (все BEHIND); действий нет
+
+**Отката №15 не было** — HEAD = `dd9953a` (F89), рабочее дерево чистое, кроме двух foreign untracked. Счёт откатов остаётся **14**.
+
+**main:** `2f8d81b` без движения (fetch чистый). Labels `bc14e454…`. Композиция не перезапускалась: входы (ours×`2f8d81b` + F62) идентичны F89 — результат тот же (G6-единственный красный; data-check green; 127/0; 26/26; freshness PASS).
+
+**Состояние полос (проверено heads, не updatedAt):** #2445 (Atlas Abraham) head `8e5863006`, draft, BEHIND; #2454 (D2) head `38846bdd2`, draft, BEHIND — без новых комментариев (owner-silence); #2462 (A03 Atlas print/export) head `67a2864e2`, draft, BEHIND, 0 Atlas-путей в диффе; #2466 (A08 KANON) head `6c271ab17`, not-draft, BEHIND; #2444 head `13deca395`, draft=true, BEHIND; #2523 (CI locked deps) head `0a95f1df1`, draft, BLOCKED. **Ни одного нового коммита ни в одном Atlas-содержащем PR за окно.**
+
+**#2519:** без изменений после A05 23/23 (draft=false, BEHIND-2; мердж — owner/SYSTEM MAX). **#2479:** updatedAt 07:30:20Z — cross-reference события; содержательных новых комментариев нет (max — correction-note `7563419676`, 19:37Z Dec 9).
+
+**Прочитано — #2520 WAVE 421 (`7578801410`, 07:35:09Z):** SYSTEM MAX подтверждает: **один G09 UI writer — `arena/a380967a-gb-is-my-strength`**; #2519 остаётся только residual data/evidence acceptance (spatial UI в этот PR не добавлять); **после закрытия #2522 Pages + Chromium/WebKit publication barrier** — sync/re-certify #2519 против exact current main и интеграция при зелёных гейтах; далее тот же writer доставляет G09 successor-PR (L0 gold spine → L1 radial Jacob/12-sons → L2 evidence-aware detail) в существующем ReactFlow/Dagre runtime. Для нашей полосы: **ничего** (genealogy ≠ Atlas; мы не добавляем UI и не мержим).
+
+**#2517 (W41):** без изменений; W37-политика UNAPPROVED; Metrika totals `[0,0,0]`; owner-confirm требуется.
+
+**Внешние публикации:** не отправлялись (слова нет). Foreign untracked intact. **0 check-runs** на нашем tip `dd9953a`. **Ноль вопросов/замечаний к нашей полосе.**
+
+**За владельцем (без изменений по сути):** последовательная интеграция (freeze закрыт; #2519 re-certify после #2522 barrier; затем #2519 merge); #2522 Pages barrier; F75 (база `2f8d81b`); W37 policy; #2520 Line E; D2; D4; A09 Gill III/IV; G6 ACK; KA; D2/E1; enforce-hosts; labels `bd8e8d6a…`; A07 `matfeya:2`; golden «ДА».
+
+---
+
 ### 7а. Пробел в охвате, который я обнаружил по ходу
 
 `atlas-gate.js`, `atlas-label-audit.js`, `atlas-data-check.js` и `atlas-inventory.js` **не вызываются ни из одного workflow**. Все четыре — ручные инструменты. Практическое следствие: у Atlas нет автоматического гейта качества данных в CI; `maps:validate` (в `validate:static-publication`) вызывает только `validate-map-routes.js` + `check-map-publication-status.js`, где проверяется публикация и структура маршрута, но не коллизии подписей, не геометрия маркеров и не инвентарь. Поэтому дефект D1 мог жить незамеченным: он никогда не запускался там, где кто-то смотрит на результат.
