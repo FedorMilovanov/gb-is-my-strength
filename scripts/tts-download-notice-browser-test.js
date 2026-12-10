@@ -101,6 +101,7 @@ async function verifyCard(page, expectedWidth) {
     const action = el.querySelector('.gb-tts-download-notice__action');
     return {
       state: el.dataset.state,
+      nativeState: el.dataset.nativeState,
       title: el.querySelector('.gb-tts-download-notice__title').textContent.trim(),
       meta: el.querySelector('.gb-tts-download-notice__meta').textContent.trim(),
       action: action.textContent.trim(),
@@ -113,9 +114,10 @@ async function verifyCard(page, expectedWidth) {
     };
   });
   assert.equal(snapshot.state, 'loading');
+  assert.notEqual(snapshot.nativeState, 'active');
   assert.equal(snapshot.title, 'Улучшенный голос загружается');
-  assert.match(snapshot.meta, /Системный голос уже работает/);
-  assert.match(snapshot.meta, /280 МБ/);
+  assert.doesNotMatch(snapshot.meta, /Системный голос уже работает/);
+  assert.match(snapshot.meta, /Локальная модель · около 280 МБ/);
   assert.equal(snapshot.action, 'Не загружать');
   assert.match(snapshot.actionLabel, /Остановить загрузку/);
   assert.equal(snapshot.ariaLive, 'polite');
@@ -230,6 +232,62 @@ async function runManualDismiss(browser, origin) {
   }
 }
 
+async function runPlaybackTruthControls(browser, origin) {
+  const page = await browser.newPage({ viewport: { width: 1280, height: 760 } });
+  page.__origin = origin;
+  try {
+    await installFixture(page, false);
+    const results = await page.evaluate(() => {
+      let state = {
+        engine: 'webspeech',
+        phase: 'starting',
+        nativePlaybackStarted: false,
+        nativePlaybackError: null,
+        voskPlaybackStarted: false,
+        speechAvailability: 'available',
+      };
+      window.GBReaderTTS = { getState: () => state };
+      const read = () => {
+        const el = document.querySelector('.gb-tts-download-notice');
+        return {
+          state: el && el.dataset.state,
+          nativeState: el && el.dataset.nativeState,
+          title: el && el.querySelector('.gb-tts-download-notice__title').textContent.trim(),
+          meta: el && el.querySelector('.gb-tts-download-notice__meta').textContent.trim(),
+        };
+      };
+      window.VoskTTSEngine.showStatus('loading');
+      const beforeStart = read();
+      state = { ...state, phase: 'playing', nativePlaybackStarted: true };
+      window.dispatchEvent(new CustomEvent('gb:tts-playback-truth', { detail: state }));
+      const afterStart = read();
+      window.VoskTTSEngine.showStatus('selected');
+      const selectedBeforeVosk = read();
+      state = { engine: 'vosk', phase: 'playing', nativePlaybackStarted: false, nativePlaybackError: null, voskPlaybackStarted: true, speechAvailability: 'available' };
+      window.dispatchEvent(new CustomEvent('gb:tts-playback-truth', { detail: state }));
+      window.VoskTTSEngine.showStatus('selected');
+      const selectedAfterVosk = read();
+      state = { engine: 'webspeech', phase: 'idle', nativePlaybackStarted: false, nativePlaybackError: 'not-allowed', voskPlaybackStarted: false, speechAvailability: 'available' };
+      window.dispatchEvent(new CustomEvent('gb:tts-playback-truth', { detail: state }));
+      window.VoskTTSEngine.showStatus('error');
+      const onError = read();
+      return { beforeStart, afterStart, selectedBeforeVosk, selectedAfterVosk, onError };
+    });
+    assert.equal(results.beforeStart.nativeState, 'unstarted');
+    assert.equal(results.beforeStart.meta, 'Локальная модель · около 280 МБ');
+    assert.equal(results.afterStart.nativeState, 'active');
+    assert.equal(results.afterStart.meta, 'Системный голос уже работает · около 280 МБ');
+    assert.equal(results.selectedBeforeVosk.state, 'ready');
+    assert.equal(results.selectedBeforeVosk.title, 'Улучшенный голос выбран');
+    assert.equal(results.selectedAfterVosk.state, 'selected');
+    assert.equal(results.selectedAfterVosk.title, 'Работает улучшенный голос');
+    assert.equal(results.onError.nativeState, 'error');
+    assert.equal(results.onError.meta, 'Системный голос также завершился ошибкой');
+  } finally {
+    await page.close();
+  }
+}
+
 (async () => {
   const { server, origin } = await startServer();
   const browser = await chromium.launch({ headless: true });
@@ -237,7 +295,8 @@ async function runManualDismiss(browser, origin) {
     await runDesktop(browser, origin);
     await runMobileDark(browser, origin);
     await runManualDismiss(browser, origin);
-    console.log('TTS download notice browser contract: PASS (persistent Worker, desktop + mobile dark, pointer + keyboard cancellation).');
+    await runPlaybackTruthControls(browser, origin);
+    console.log('TTS download notice browser contract: PASS (persistent Worker, desktop + mobile dark, pointer + keyboard cancellation, playback truth controls).');
   } finally {
     await browser.close();
     await new Promise((resolve) => server.close(resolve));
