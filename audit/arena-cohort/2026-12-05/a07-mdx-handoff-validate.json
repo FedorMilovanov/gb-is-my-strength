@@ -1,0 +1,199 @@
+{
+  "generatedFrom": [
+    "audit/arena-cohort/2026-12-05/a07-mdx-footnote-gap.json",
+    "data/scripture-search-index.json"
+  ],
+  "expectedAfterApply": {
+    "references": 1406,
+    "occurrences": 3568
+  },
+  "pairs": 18,
+  "applicable": 18,
+  "byAction": {
+    "create-reference-and-occurrence": 17,
+    "extend-existing-reference": 1
+  },
+  "rows": [
+    {
+      "route": "/hard-texts/duhi-v-temnice-noi-kreshchenie-pobeda/",
+      "definitionId": "1",
+      "refId": "1petra:3:13",
+      "label": "1 Петра 3:13",
+      "action": "create-reference-and-occurrence",
+      "existingOccurrences": 0,
+      "problems": [],
+      "applicable": true
+    },
+    {
+      "route": "/hard-texts/duhi-v-temnice-noi-kreshchenie-pobeda/",
+      "definitionId": "14",
+      "refId": "rimlyanam:6:3",
+      "label": "Римлянам 6:3",
+      "action": "create-reference-and-occurrence",
+      "existingOccurrences": 0,
+      "problems": [],
+      "applicable": true
+    },
+    {
+      "route": "/hard-texts/mozhno-li-doveryat-1-enohu-kanonicheskiy-audit/",
+      "definitionId": "2",
+      "refId": "deyaniya:17:28",
+      "label": "Деяния 17:28",
+      "action": "create-reference-and-occurrence",
+      "existingOccurrences": 0,
+      "problems": [],
+      "applicable": true
+    },
+    {
+      "route": "/hard-texts/mozhno-li-doveryat-1-enohu-kanonicheskiy-audit/",
+      "definitionId": "2",
+      "refId": "titu:1:12",
+      "label": "Титу 1:12",
+      "action": "create-reference-and-occurrence",
+      "existingOccurrences": 0,
+      "problems": [],
+      "applicable": true
+    },
+    {
+      "route": "/hard-texts/mozhno-li-doveryat-1-enohu-kanonicheskiy-audit/",
+      "definitionId": "6",
+      "refId": "vtorozakonie:18:9",
+      "label": "Второзаконие 18:9",
+      "action": "create-reference-and-occurrence",
+      "existingOccurrences": 0,
+      "problems": [],
+      "applicable": true
+    },
+    {
+      "route": "/hard-texts/mozhno-li-doveryat-1-enohu-kanonicheskiy-audit/",
+      "definitionId": "6",
+      "refId": "ishod:22:18",
+      "label": "Исход 22:18",
+      "action": "create-reference-and-occurrence",
+      "existingOccurrences": 0,
+      "problems": [],
+      "applicable": true
+    },
+    {
+      "route": "/hard-texts/mozhno-li-doveryat-1-enohu-kanonicheskiy-audit/",
+      "definitionId": "6",
+      "refId": "galatam:5:20",
+      "label": "Галатам 5:20",
+      "action": "create-reference-and-occurrence",
+      "existingOccurrences": 0,
+      "problems": [],
+      "applicable": true
+    },
+    {
+      "route": "/hard-texts/mozhno-li-doveryat-1-enohu-kanonicheskiy-audit/",
+      "definitionId": "6",
+      "refId": "bytie:4:20",
+      "label": "Бытие 4:20",
+      "action": "create-reference-and-occurrence",
+      "existingOccurrences": 0,
+      "problems": [],
+      "applicable": true
+    },
+    {
+      "route": "/hard-texts/mozhno-li-doveryat-1-enohu-kanonicheskiy-audit/",
+      "definitionId": "6",
+      "refId": "ishod:35:30",
+      "label": "Исход 35:30",
+      "action": "create-reference-and-occurrence",
+      "existingOccurrences": 0,
+      "problems": [],
+      "applicable": true
+    },
+    {
+      "route": "/hard-texts/mozhno-li-doveryat-1-enohu-kanonicheskiy-audit/",
+      "definitionId": "8",
+      "refId": "marka:7:20",
+      "label": "Марка 7:20",
+      "action": "create-reference-and-occurrence",
+      "existingOccurrences": 0,
+      "problems": [],
+      "applicable": true
+    },
+    {
+      "route": "/hard-texts/mozhno-li-doveryat-1-enohu-kanonicheskiy-audit/",
+      "definitionId": "8",
+      "refId": "rimlyanam:5:12",
+      "label": "Римлянам 5:12",
+      "action": "create-reference-and-occurrence",
+      "existingOccurrences": 0,
+      "problems": [],
+      "applicable": true
+    },
+    {
+      "route": "/hard-texts/mozhno-li-doveryat-1-enohu-kanonicheskiy-audit/",
+      "definitionId": "8",
+      "refId": "1korinfyanam:15:21",
+      "label": "1 Коринфянам 15:21",
+      "action": "create-reference-and-occurrence",
+      "existingOccurrences": 0,
+      "problems": [],
+      "applicable": true
+    },
+    {
+      "route": "/hard-texts/mozhno-li-doveryat-1-enohu-kanonicheskiy-audit/",
+      "definitionId": "8",
+      "refId": "iakova:1:14",
+      "label": "Иакова 1:14",
+      "action": "extend-existing-reference",
+      "existingOccurrences": 5,
+      "problems": [],
+      "applicable": true
+    },
+    {
+      "route": "/hard-texts/mozhno-li-doveryat-1-enohu-kanonicheskiy-audit/",
+      "definitionId": "12",
+      "refId": "matfeya:25:41",
+      "label": "Матфея 25:41",
+      "action": "create-reference-and-occurrence",
+      "existingOccurrences": 0,
+      "problems": [],
+      "applicable": true
+    },
+    {
+      "route": "/hard-texts/mozhno-li-doveryat-1-enohu-kanonicheskiy-audit/",
+      "definitionId": "12",
+      "refId": "marka:1:23",
+      "label": "Марка 1:23",
+      "action": "create-reference-and-occurrence",
+      "existingOccurrences": 0,
+      "problems": [],
+      "applicable": true
+    },
+    {
+      "route": "/hard-texts/mozhno-li-doveryat-1-enohu-kanonicheskiy-audit/",
+      "definitionId": "12",
+      "refId": "luki:8:27",
+      "label": "Луки 8:27",
+      "action": "create-reference-and-occurrence",
+      "existingOccurrences": 0,
+      "problems": [],
+      "applicable": true
+    },
+    {
+      "route": "/hard-texts/mozhno-li-doveryat-1-enohu-kanonicheskiy-audit/",
+      "definitionId": "12",
+      "refId": "efesyanam:6:12",
+      "label": "Ефесянам 6:12",
+      "action": "create-reference-and-occurrence",
+      "existingOccurrences": 0,
+      "problems": [],
+      "applicable": true
+    },
+    {
+      "route": "/hard-texts/mozhno-li-doveryat-1-enohu-kanonicheskiy-audit/",
+      "definitionId": "12",
+      "refId": "otkrovenie:12:7",
+      "label": "Откровение 12:7",
+      "action": "create-reference-and-occurrence",
+      "existingOccurrences": 0,
+      "problems": [],
+      "applicable": true
+    }
+  ],
+  "verdict": "handoff-applies-cleanly"
+}
