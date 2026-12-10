@@ -1829,6 +1829,24 @@ stages: count 8=8, stage ids одинаковы: True
 
 ---
 
+### F87. Свип-волна без отката: среда сохранилась; main стабилен; утренняя волна writer-полос (#2462/#2444 merge main; #2519 pinned regen); новых мерджей нет; Atlas на main не менялся; батарея не перезапускалась (входы идентичны F86)
+
+**Отката №13 не было** — первый persist за две волны: HEAD = `e4e508e` (F86), только два foreign untracked (`ARGUS-7.md`, `a380967a.md`). Счёт откатов остаётся **12**.
+
+**main:** `5502cfd` без движения (`2026-12-10T03:37Z` — fetch чистый; новых коммитов нет). **Labels:** `bc14e454…` на месте. Композиция не перезапускалась: входы (ours×`5502cfd` + F62) идентичны F86 — результат тот же (gate-avraam 1 красный = G6; data-check green; placement 127/0; promote-places 26/26; labels-freshness-contract PASS).
+
+**Утренняя волна writer-полос (03:16–03:38Z, все по `updatedAt`, без новых комментариев):** #2462 (A03 RISMER, Atlas print/export) — `67269e4e8` «Merge branch 'main' into arena/9f03e404-…» (03:17:40Z), draft, BLOCKED, **дифф против `main` больше не содержит Atlas-путей**; #2444 — `13deca395` merge main (03:31:40Z), not draft, BLOCKED; #2522 — новый PR «fix(editorial): reconcile Baptist published dateline labels» (`a74077f60`, 03:30Z), not draft, BLOCKED; #2466 (A08 KANON) — без новых коммитов (Dec 8), `updatedAt 03:16Z` = label/CI-события (events: referenced/renamed); #2445 (Atlas: Abraham chronology) — head `8e5863006`, draft, BEHIND, **дифф содержит `karty/avraam/route.json`**; #2496 — not draft, BLOCKED; `updatedAt 03:36:59Z` **без нового коммита и без нового комментария** (events: `ready_for_review` 09-дек 03:08Z + `mentioned`); #2519 — head `6d1434ec8` «fix(genealogy): commit the full pinned v2 regeneration for the correc…» (03:19:01Z), попытка закрыть красный `Regenerate pinned v2 corpus`; draft, BEHIND.
+
+**Главное по Atlas:** ни один из активных writer-PR не содержит Atlas-путей, кроме #2445 (`karty/avraam/route.json`) — и он draft+BEHIND; **ни один не merged**; main не менялся; наш verify D2 (#2454) остаётся без ответа; блокирующих/конфликтующих действий от чужих полос на Atlas нет. #2462 формально вышел из зоны Atlas-диффов (print/export scope после merge main).
+
+**#2510:** `updatedAt` ушёл на `03:38:38Z` (cross-referenced-события и др.), новых комментариев нет (последний — `7566055495`, 21:15Z Dec 9: измеренный патч фантома `matfeya:2`, 1388/3549, нужен owner-merged PR). **#2479:** `20:48:37Z`, cross-ref #2519. **#2454/#2517:** без изменений. **#2520** (G09 P1 «Реализовать флагманский пространственный атлас», writer-owned, genealogy) существует с 17:42Z Dec 9 — не наша полоса.
+
+**Внешние публикации:** не отправлялись (нет триггера). **0 check-runs** на нашем tip `e4e508e`. Foreign untracked не тронуты. **Ноль вопросов/замечаний к нашей полосе.**
+
+**За владельцем (без изменений по сути):** #2496 (MAX PDF; BLOCKED; freeze-текст на треде стоит) → последовательная интеграция; интеграционный F75 (база `5502cfd`); #2519 (draft/BEHIND; `Regenerate pinned v2 corpus`); #2517 production ID; #2454/#2448 D2; D4; A09 Gill III/IV; enforce-hosts; G6 ACK; KA; D2/E1; labels `bd8e8d6a…`; A07 патч `matfeya:2` (owner-merged PR); golden set «ДА».
+
+---
+
 ### 7а. Пробел в охвате, который я обнаружил по ходу
 
 `atlas-gate.js`, `atlas-label-audit.js`, `atlas-data-check.js` и `atlas-inventory.js` **не вызываются ни из одного workflow**. Все четыре — ручные инструменты. Практическое следствие: у Atlas нет автоматического гейта качества данных в CI; `maps:validate` (в `validate:static-publication`) вызывает только `validate-map-routes.js` + `check-map-publication-status.js`, где проверяется публикация и структура маршрута, но не коллизии подписей, не геометрия маркеров и не инвентарь. Поэтому дефект D1 мог жить незамеченным: он никогда не запускался там, где кто-то смотрит на результат.
