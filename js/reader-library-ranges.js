@@ -289,10 +289,9 @@ export function createRangeRuntime({normalizeText,quotes,gbHighlightPath,gbHighl
   }
 
 
-  let lastSelection = { text: '', anchor: '', url: '' };
   function rememberSelection() {
     const selected=rememberShareText();
-    if(!selected)return;
+    if(!selected)return null;
     const {selection,text}=selected;
     let anchor = '';
     try {
@@ -304,12 +303,11 @@ export function createRangeRuntime({normalizeText,quotes,gbHighlightPath,gbHighl
     const article = document.querySelector('article.article-body') || document.querySelector('article');
     const positional = article && GBReaderAnchors.capture(article,text);
     const {before,after}=positional?.context || GBReaderAnchors.selectionContext(selection,text);
-    lastSelection = { text, anchor, url: location.href, before, after,
+    return { text, anchor, url: location.href, before, after,
       positionalAnchor: positional && normalizeText(positional.text) === text ? positional.anchor : null };
   }
   function selection() {
-    rememberSelection();
-    return lastSelection.url === location.href ? lastSelection : { text: '', anchor: '', url: '' };
+    return rememberSelection() || { text: '', anchor: '', url: '' };
   }
   function currentTitle() { return normalizeText(document.title.replace(/\s*[·—|].*$/, '')) || 'Статья'; }
   function uid(prefix) { return prefix + Date.now() + Math.random().toString(36).slice(2, 7); }

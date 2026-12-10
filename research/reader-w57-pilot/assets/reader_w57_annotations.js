@@ -27,7 +27,7 @@
     // Only the one selected source ARTICLE owns ranges; catalog MAINs do not.
     if(!article?.matches('article')||!article.closest('main.np-u-reader-main')||!rightScroll)
       return false;
-    let currentColor='amber',lastSelection=null,lastUndo=null;
+    let currentColor='amber',lastUndo=null;
     const section=document.createElement('details');
     section.id='npW57NotesDetails';section.className='np-w57-accordion';
     section.innerHTML='<summary><span class="np-w57-summary-label">✎ Пометы <span class="np-w57-count" id="npW57NotesCount">0</span></span></summary>'+
@@ -355,7 +355,7 @@
     }
     function showToolbar(data){
       if(!data){toolbar.hidden=true;return}
-      lastSelection=data;toolbar.hidden=false;
+      toolbar.hidden=false;
       const r=data.rect;
       const w=toolbar.offsetWidth,h=toolbar.offsetHeight;
       const left=Math.max(9,Math.min(innerWidth-w-9,r.left+r.width/2-w/2));
@@ -367,14 +367,13 @@
       selectionEpoch++;
       if(selectFrame)cancelAnimationFrame(selectFrame);
       clearTimeout(selectionTimer);
-      selectFrame=0;lastSelection=null;toolbar.hidden=true;
+      selectFrame=0;toolbar.hidden=true;
     }
     function selectionChanged(){
       const epoch=++selectionEpoch;
       if(selectFrame)cancelAnimationFrame(selectFrame);
       selectFrame=requestAnimationFrame(()=>{
         selectFrame=0;
-        if(!toolbar.hidden&&toolbar.matches(':hover'))return;
         if(window.GBReaderAnchors){showToolbar(capture(article));return}
         const sel=window.getSelection();
         if(!sel||sel.isCollapsed||!sel.rangeCount){dismissSelection();return}
@@ -400,7 +399,7 @@
     document.addEventListener('selectionchange',()=>{
       clearTimeout(selectionTimer);
       selectionTimer=setTimeout(()=>{
-        if(toolbar.hidden)selectionChanged();
+        selectionChanged();
       },110);
     });
     document.addEventListener('keydown',e=>{
@@ -414,14 +413,23 @@
       if(!toolbar.contains(e.target)&&!article.contains(e.target))dismissSelection();
     },true);
     document.addEventListener('scroll',dismissSelection,{passive:true});
+    // Preserve native mouse selection on toolbar activation, not touch gestures.
+    toolbar.addEventListener('mousedown',e=>{
+      if(e.button===0&&e.target.closest('[data-w57-action]'))e.preventDefault();
+    });
+    let actionGeneration=0;
     toolbar.addEventListener('click',async e=>{
       const b=e.target.closest('[data-w57-action]');if(!b)return;
       const kind=b.dataset.w57Action;
-      const s=lastSelection;
-      toolbar.hidden=true;
+      if(toolbar.hidden)return;
+      const s=capture(article);
+      dismissSelection();
       if(!s)return;
+      const generation=++actionGeneration,url=location.href;
       const record=await save(s,kind==='note'?'quote':kind);
-      if(!record)return;
+      if(!record||generation!==actionGeneration||url!==location.href||!article.isConnected)return;
+      const live=capture(article);
+      if(!live||!window.GBReaderAnchors?.sameRange(s.range,live.range)||s.text!==live.text)return;
       if(kind==='note'&&record){
         openNoteEditor(record);
         requestAnimationFrame(()=>editor.scrollIntoView({block:'nearest'}));
