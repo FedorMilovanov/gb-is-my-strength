@@ -1,0 +1,224 @@
+{
+  "generatedBy": "A03 RISMER — audit/arena-cohort/2026-12-10/a03-l0-geometry-measure.mjs",
+  "source": "data/genealogy/v2/build/{layout-l0,layout-l1-tribes-12}.json, data/genealogy/v2/{groups.json,publishable/persons.json}",
+  "note": "Measurement only. Not admission, not visual acceptance, not a renderer.",
+  "corpus": {
+    "persons": 154,
+    "canonicalIds": 154,
+    "v1Ids": 154,
+    "identicalPairs": 0,
+    "clusteredPersons": 143,
+    "outsideClusters": 11
+  },
+  "l0": {
+    "nodes": 24,
+    "kept": 20,
+    "kinds": {
+      "spine": 10,
+      "mega": 14
+    },
+    "edges": 9,
+    "declaredBbox": {
+      "x": -550,
+      "y": -40,
+      "w": 1360,
+      "h": 1388
+    },
+    "fullContentBbox": {
+      "x": -510,
+      "y": 0,
+      "w": 1280,
+      "h": 1308
+    },
+    "keptContentBbox": {
+      "x": -510,
+      "y": 0,
+      "w": 1020,
+      "h": 1150
+    },
+    "fullStats": {
+      "overlaps": 0,
+      "minGap": 46
+    },
+    "keptStats": {
+      "overlaps": 0,
+      "minGap": 46
+    }
+  },
+  "clusters": {
+    "total": 14,
+    "nonEmpty": [
+      {
+        "id": "abraham-descendants",
+        "admitted": 102
+      },
+      {
+        "id": "luke-3",
+        "admitted": 76
+      },
+      {
+        "id": "house-of-david",
+        "admitted": 70
+      },
+      {
+        "id": "matthew-1",
+        "admitted": 42
+      },
+      {
+        "id": "nations-of-noah",
+        "admitted": 25
+      },
+      {
+        "id": "antediluvian-patriarchs",
+        "admitted": 14
+      },
+      {
+        "id": "tribes-12",
+        "admitted": 12
+      },
+      {
+        "id": "levites",
+        "admitted": 10
+      },
+      {
+        "id": "priests",
+        "admitted": 3
+      },
+      {
+        "id": "esau-edom",
+        "admitted": 1
+      }
+    ],
+    "empty": [
+      "ishmaelites",
+      "return-from-exile",
+      "lords-relatives",
+      "disciples-apostles"
+    ]
+  },
+  "l1": {
+    "center": "israel--gen-25-26",
+    "sons": 12,
+    "stats": {
+      "overlaps": 0,
+      "minGap": 11
+    },
+    "bbox": {
+      "x": -451,
+      "y": -399,
+      "w": 902,
+      "h": 826
+    },
+    "distinctAngles": 12
+  },
+  "fit": [
+    {
+      "viewport": "1440x1000",
+      "scale": 0.744,
+      "spineCardPx": "125x48",
+      "clusterPx": "156x57",
+      "minGapPx": 34
+    },
+    {
+      "viewport": "390x844",
+      "scale": 0.335,
+      "spineCardPx": "56x21",
+      "clusterPx": "70x25",
+      "minGapPx": 15
+    },
+    {
+      "viewport": "844x390",
+      "scale": 0.186,
+      "spineCardPx": "31x12",
+      "clusterPx": "39x14",
+      "minGapPx": 9
+    }
+  ],
+  "criteria": [
+    {
+      "id": "G1",
+      "metric": "content bbox area (kept 20)",
+      "value": 1173000,
+      "threshold": "<= 1_300_000",
+      "ok": true
+    },
+    {
+      "id": "G2",
+      "metric": "aspect w/h (kept 20)",
+      "value": 0.887,
+      "threshold": "0.85..1.05",
+      "ok": true
+    },
+    {
+      "id": "G3",
+      "metric": "overlapping rect pairs (24 / kept 20)",
+      "value": "0 / 0",
+      "threshold": "0 / 0",
+      "ok": true
+    },
+    {
+      "id": "G4",
+      "metric": "min rect gap (kept 20)",
+      "value": 46,
+      "threshold": ">= 32",
+      "ok": true
+    },
+    {
+      "id": "G5",
+      "metric": "desktop fit card height px (kept 20)",
+      "value": 48,
+      "threshold": ">= 46",
+      "ok": true
+    },
+    {
+      "id": "G7",
+      "metric": "spine anchors resolvable in canonical ids",
+      "value": "10/10",
+      "threshold": "10/10",
+      "ok": true
+    },
+    {
+      "id": "G8",
+      "metric": "non-empty clusters",
+      "value": 10,
+      "threshold": "= 10",
+      "ok": true
+    },
+    {
+      "id": "G9",
+      "metric": "admitted cluster occurrences",
+      "value": 355,
+      "threshold": "= 355",
+      "ok": true
+    },
+    {
+      "id": "G10",
+      "metric": "empty clusters still drawn",
+      "value": 4,
+      "threshold": "reported, not drawn",
+      "ok": true
+    },
+    {
+      "id": "G11",
+      "metric": "golden spine edges",
+      "value": 9,
+      "threshold": "= 9",
+      "ok": true
+    },
+    {
+      "id": "G14",
+      "metric": "canonical/v1 bijection",
+      "value": "154/154",
+      "threshold": "154/154, 0 collisions",
+      "ok": true
+    },
+    {
+      "id": "L1",
+      "metric": "sons resolvable / overlaps / min gap",
+      "value": "12/12 0 11",
+      "threshold": "12/12, 0, >= 11 (reported)",
+      "ok": true
+    }
+  ],
+  "verdict": "MEASURED_PASS"
+}
