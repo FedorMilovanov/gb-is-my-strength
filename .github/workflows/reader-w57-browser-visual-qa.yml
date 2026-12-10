@@ -5,6 +5,16 @@ on:
     paths:
       - 'research/reader-w57-pilot/**'
       - 'scripts/reader-w57-browser-visual-qa.mjs'
+      - 'src/components/article-pilots/_shared/MobileChromeShell.astro'
+      - 'src/components/article-pilots/_shared/ReaderMobileActions.astro'
+      - 'src/components/article-pilots/_shared/ReaderMobilePlayGroup.astro'
+      - 'src/components/article-pilots/_shared/ReaderMobileSpeedBadge.astro'
+      - 'src/components/article-pilots/gill-series/GillSeriesMobileBar.astro'
+      - 'src/components/article-pilots/hermenevtika/HermenevtikaMobileBar.astro'
+      - 'src/styles/reader-mobile-canonical.css'
+      - 'src/styles/reader-paper-and-rail.css'
+      - 'css/floating-cluster.css'
+      - 'js/floating-cluster-controller.js'
       - '.github/workflows/reader-w57-browser-visual-qa.yml'
 permissions:
   contents: read
@@ -39,7 +49,7 @@ jobs:
       - name: Screenshot and interact with exact W57 pilot
         env:
           GB_READER_W57_VISUAL_OUT: reports/reader-w57-visual-qa
-          GITHUB_SHA: ${{ github.event.pull_request.head.sha || github.sha }}
+          GB_READER_EXPECTED_SHA: ${{ github.event.pull_request.head.sha || github.sha }}
         run: node scripts/reader-w57-browser-visual-qa.mjs
       - name: Upload screenshots and browser results
         if: always()

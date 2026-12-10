@@ -2,7 +2,7 @@
 // Browser QA of exact W57 opt-in pilot. No live site writes.
 import assert from 'node:assert/strict';
 import {spawn,execFileSync} from 'node:child_process';
-import {mkdir,writeFile} from 'node:fs/promises';
+import {mkdir,writeFile,readdir,readFile} from 'node:fs/promises';
 import {createRequire} from 'node:module';
 import {createHash} from 'node:crypto';
 import {resolve,dirname} from 'node:path';
@@ -15,12 +15,55 @@ const require=createRequire(import.meta.url);
 const OUT=resolve(ROOT,process.env.GB_READER_W57_VISUAL_OUT||'reports/reader-w57-visual-qa');
 const BASE='http://127.0.0.1:19061';
 const TESTED_SHA=execFileSync('git',['rev-parse','HEAD'],{cwd:ROOT,encoding:'utf8'}).trim();
-const REPORT={sha:TESTED_SHA,environmentSha:process.env.GITHUB_SHA||null,scenes:[],findings:[],failures:[]};
+const EXPECTED_CAPTURE_NAMES=[
+ 'desktop-1280.jpg',
+ 'desktop-1280-settings.jpg',
+ 'desktop-1366.jpg',
+ 'desktop-1366-settings.jpg',
+ 'desktop-1440.jpg',
+ 'desktop-1440-settings.jpg',
+ 'desktop-1920.jpg',
+ 'desktop-1920-settings.jpg',
+ 'desktop-annotations.jpg',
+ 'desktop-dark.jpg',
+ 'desktop-folded.jpg',
+ 'desktop-glossary-visible.jpg',
+ 'desktop-lime-highlight.jpg',
+ 'desktop-sage-highlight.jpg',
+ 'desktop-saved-note.jpg',
+ 'desktop-selection.jpg',
+ 'mobile-320.jpg',
+ 'mobile-native-controls.jpg',
+ 'native-1120.jpg',
+ 'other-article.jpg',
+ 'pilot-1121.jpg',
+ 'tablet-768.jpg',
+ 'webkit-mobile.jpg'
+].sort();
+const REPORT={sha:TESTED_SHA,environmentSha:process.env.GB_READER_EXPECTED_SHA||null,
+ githubEventSha:process.env.GITHUB_SHA||null,scenes:[],findings:[],failures:[],screenshots:[]};
 let server,chrome,safari;
 await mkdir(OUT,{recursive:true});
 async function snap(page,name){
- const buf=await page.screenshot({path:resolve(OUT,name+'.jpg'),type:'jpeg',quality:48,animations:'disabled'});
+ const file=name+'.jpg';
+ assert.ok(EXPECTED_CAPTURE_NAMES.includes(file),'unexpected screenshot '+file);
+ assert.ok(!REPORT.screenshots.some(s=>s.file===file),'duplicate screenshot '+file);
+ const buf=await page.screenshot({path:resolve(OUT,file),type:'jpeg',quality:48,animations:'disabled'});
+ REPORT.screenshots.push({file,bytes:buf.length,sha256:createHash('sha256').update(buf).digest('hex')});
  console.log('W57_IMAGE_BEGIN::'+name+'::'+buf.toString('base64')+'::W57_IMAGE_END');
+}
+// A passing run must carry the complete, freshly captured evidence corpus.
+async function verifyCaptureCorpus(){
+ if(process.env.GB_READER_EXPECTED_SHA)assert.equal(TESTED_SHA,process.env.GB_READER_EXPECTED_SHA,'wrong checkout');
+ const actual=(await readdir(OUT)).filter(n=>n.endsWith('.jpg')).sort();
+ assert.deepEqual(actual,EXPECTED_CAPTURE_NAMES,'missing or unexpected screenshot file');
+ assert.deepEqual(REPORT.screenshots.map(s=>s.file).sort(),EXPECTED_CAPTURE_NAMES,'capture list incomplete or duplicated');
+ for(const item of REPORT.screenshots){
+  const buf=await readFile(resolve(OUT,item.file));
+  assert.ok(buf.length>4&&buf[0]===0xff&&buf[1]===0xd8&&buf.at(-2)===0xff&&buf.at(-1)===0xd9,'invalid JPEG '+item.file);
+  assert.equal(buf.length,item.bytes,'screenshot length changed '+item.file);
+  assert.equal(createHash('sha256').update(buf).digest('hex'),item.sha256,'screenshot hash changed '+item.file);
+ }
 }
 // Authored identity; a generated search ordinal is not a stable fixture.
 const SALTERS_PARAGRAPH='article.article-body > h3#sec-trinity + p.reveal';
@@ -217,6 +260,21 @@ async function nativeChecks(sample) {
  assert.ok(state.playWidth>=38&&state.playHeight>=38,'native Play touch geometry shrank');
  assert.ok(state.overflow<=1,'native mobile horizontal overflow');
  item.native=state;
+ // Inspect the painted native dual-progress indicator, not just its DOM presence.
+ const progress=await page.locator('#gbs2DualProgress').evaluate(el=>{
+  const circles=[...el.querySelectorAll('svg circle')].map(c=>{
+   const style=getComputedStyle(c);
+   return {fill:style.fill,stroke:style.stroke,strokeWidth:parseFloat(style.strokeWidth)};
+  });
+  const label=el.querySelector('#gbs2MobPct'),r=label.getBoundingClientRect();
+  return {circles,label:label.textContent,labelSize:[r.width,r.height]};
+ });
+ assert.equal(progress.circles.length,4,'native progress must retain both track/fill pairs');
+ assert.ok(progress.circles.every(c=>c.fill==='none'&&c.stroke!=='none'&&c.strokeWidth>0),'native progress paint missing: '+JSON.stringify(progress));
+ assert.notEqual(progress.circles[1].stroke,progress.circles[3].stroke,'article and series progress colors must differ');
+ assert.match(progress.label,/^\d+%$/,'native progress percentage missing');
+ assert.ok(progress.labelSize[0]>1&&progress.labelSize[1]>1,'native percentage visually hidden');
+ item.native.progressPaint=progress;
  await page.locator('#mobPartTocBtn').click();
  await page.locator('#partTocOverlay[aria-hidden="false"]').waitFor({state:'visible',timeout:5000});
  assert.ok(await page.locator('#gbrTocTab').isVisible(),'native TOC tab hidden');
@@ -999,6 +1057,7 @@ try{
  await snap(w.page,'webkit-mobile');await w.context.close();
 }catch(e){REPORT.failures.push({name:'bootstrap',error:String(e).slice(0,1400)})}
 finally{
+ try{await verifyCaptureCorpus()}catch(error){REPORT.failures.push({name:'capture-corpus',error:String(error).slice(0,2000)})}
  await writeFile(resolve(OUT,'report.json'),JSON.stringify(REPORT,null,2));
  console.log('W57_AUDIT_REPORT '+JSON.stringify(REPORT));
  await Promise.allSettled([chrome?.close(),safari?.close()]);

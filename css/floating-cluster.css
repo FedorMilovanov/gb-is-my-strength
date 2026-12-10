@@ -3196,6 +3196,32 @@ html.dark [data-gill-v16] .mobile-top-bar {
    already-synced static root HTML because JS upgrades the old markup at runtime.
    ========================================================= */
 
+/* Dual-progress paint follows the native Gill bar, not the legacy 960px layout.
+   Keep the inner article color distinct from the outer series color in both themes. */
+@media screen and (max-width: 84.999em) {
+  :root {
+    --gill-ring-series: #7d5a2f;
+    --gill-mobile-track: rgba(125,90,47,.24);
+    --gill-ring-article: #9c3a3a;
+  }
+  html.dark {
+    --gill-ring-series: #eed093;
+    --gill-mobile-track: rgba(238,208,147,.22);
+    --gill-ring-article: #e2735c;
+  }
+  [data-gill-v16] .bar-series-track,
+  [data-gill-v16] .bar-series-fill,
+  [data-gill-v16] .bar-progress-track,
+  [data-gill-v16] .bar-progress-fill {
+    fill: none;
+    transform-origin: center;
+  }
+  [data-gill-v16] .bar-series-track { stroke: var(--gill-mobile-track); stroke-width: 1.7; opacity: .8; }
+  [data-gill-v16] .bar-series-fill { stroke: var(--gill-mobile-bar-gold, var(--gill-ring-series)); stroke-width: 1.9; stroke-linecap: round; transition: stroke-dashoffset .24s linear; }
+  [data-gill-v16] .bar-progress-track { stroke: var(--gill-mobile-track); stroke-width: 2.6; opacity: .85; }
+  [data-gill-v16] .bar-progress-fill { stroke: var(--gill-ring-article); stroke-width: 2.8; stroke-linecap: round; transition: stroke-dashoffset .15s linear; }
+}
+
 @media screen and (max-width: 960px) {
   :root {
     --gill-mobile-bar-h: 56px;
@@ -3205,15 +3231,8 @@ html.dark [data-gill-v16] .mobile-top-bar {
     --gill-mobile-bar-ink: #241b15;
     --gill-mobile-bar-muted: rgba(55, 45, 34, .74);
     --gill-mobile-bar-accent: #742525;
-    --gill-mobile-bar-gold: #7d5a2f;
-    --gill-mobile-track: rgba(125,90,47,.24);
+    --gill-mobile-bar-gold: var(--gill-ring-series);
     --gill-mobile-fill: linear-gradient(90deg, #7d5a2f, #b8936a);
-    /* Кольцо dual-progress: статья (внутр.) и серия (внешн.) должны
-       различаться визуально — --gill-mobile-bar-accent/-gold СОВПАДАЮТ
-       в dark (см. ниже), поэтому для колец нужен отдельный, реально
-       различимый в обеих темах паричик цветов, а не переиспользование
-       этих двух токенов «как есть». */
-    --gill-ring-article: #9c3a3a;
   }
 
   html.dark {
@@ -3223,10 +3242,8 @@ html.dark [data-gill-v16] .mobile-top-bar {
     --gill-mobile-bar-ink: #f5ead7;
     --gill-mobile-bar-muted: rgba(245, 234, 215, .74);
     --gill-mobile-bar-accent: #eed093;
-    --gill-mobile-bar-gold: #eed093;
-    --gill-mobile-track: rgba(238,208,147,.22);
+    --gill-mobile-bar-gold: var(--gill-ring-series);
     --gill-mobile-fill: linear-gradient(90deg, #eed093, #c59b58);
-    --gill-ring-article: #e2735c;
   }
 
   :root { --gill-mobile-topbar-h: 58px; }
@@ -3473,17 +3490,6 @@ html.dark [data-gill-v16] .mobile-top-bar {
     transform: rotate(-90deg);
     overflow: visible;
   }
-  [data-gill-v16] .bar-series-track,
-  [data-gill-v16] .bar-series-fill,
-  [data-gill-v16] .bar-progress-track,
-  [data-gill-v16] .bar-progress-fill {
-    fill: none;
-    transform-origin: center;
-  }
-  [data-gill-v16] .bar-series-track { stroke: var(--gill-mobile-track); stroke-width: 1.7; opacity: .8; }
-  [data-gill-v16] .bar-series-fill { stroke: var(--gill-mobile-bar-gold); stroke-width: 1.9; stroke-linecap: round; transition: stroke-dashoffset .24s linear; }
-  [data-gill-v16] .bar-progress-track { stroke: var(--gill-mobile-track); stroke-width: 2.6; opacity: .85; }
-  [data-gill-v16] .bar-progress-fill { stroke: var(--gill-ring-article); stroke-width: 2.8; stroke-linecap: round; transition: stroke-dashoffset .15s linear; }
   [data-gill-v16] .bar-progress-text {
     /* Preserve accessible progress text without displaying duplicate numerals. */
     position: absolute;

@@ -361,6 +361,10 @@
  // Optional native Product adapter for older hrail/FloatingControls pages.
  // Move the original controls, not copies. Core event owners and TTS state remain
  // unchanged; suppress duplicated visual navigation ONLY after all controls dock.
+ function collectReaderUtilityActions(host){
+  return ['#hMobileMenuBtn','[data-action="print"]','[data-action="share"]']
+   .map(selector=>host.querySelector(':scope > '+selector)).filter(Boolean);
+ }
  function dockLegacyChrome(){
   if(document.body.classList.contains('np-u-legacy-chrome-docked'))return true;
   const legacy=document.querySelector('aside.hrail');
@@ -381,7 +385,7 @@
   actions.append(floater,bottom);
   // The native tools shelf is hidden by ARGON product mode. Keep the actual
   // menu/share/export owners in the permanent left utility row instead.
-  const utilityActions=Array.from(bottom.querySelectorAll(':scope > #hMobileMenuBtn,:scope > [data-action="share"],:scope > [data-action="print"]'));
+  const utilityActions=collectReaderUtilityActions(bottom);
   if(utilityActions.length){
     const utility=document.createElement('div');
     utility.className='np-u-narrow-series-actions np-u-legacy-utility-actions';
@@ -902,7 +906,7 @@
   let slot=outline.querySelector(':scope > .np-u-narrow-series-actions');
   if(!footer)return;
   if(narrow){
-   const actions=Array.from(footer.querySelectorAll(':scope > #hMobileMenuBtn,:scope > [data-action="print"],:scope > [data-action="share"]'));
+   const actions=collectReaderUtilityActions(footer);
    if(!slot&&actions.length>=2){
     slot=document.createElement('div');
     slot.className='np-u-narrow-series-actions';
