@@ -1,0 +1,18 @@
+{
+  "generatedFrom": "data/scripture-search-index.json",
+  "counts": {
+    "occurrences": 3550,
+    "literalMatch": 3483,
+    "matchAfterNormalisation": 34,
+    "metadataOwned": 33,
+    "missingOwnerFile": 0,
+    "notFound": 0
+  },
+  "metadataOwnedKinds": {
+    "manifest-metadata": 32,
+    "karty-publication-metadata": 1
+  },
+  "missingOwnerFile": [],
+  "notFound": [],
+  "verdict": "attribution-traces"
+}

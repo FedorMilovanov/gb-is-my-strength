@@ -23,9 +23,11 @@ const checks = [
     j => `${j.totals.filesWithFootnoteDefinitions} files, ${j.totals.definitions} defs, ${j.totals.canonicalRefs} refs, ${j.totals.coveredPairs} covered, ${j.totals.newPairs} new`],
   ['anchor resolution', 'a07-anchor-resolution.mjs', 'a07-anchor-resolution.json',
     j => `${j.verdict} (${j.counts.distinctRouteAnchorPairs} pairs, unresolved ${j.counts.unresolved})`],
+  ['attribution', 'a07-occurrence-attribution.mjs', 'a07-occurrence-attribution.json',
+    j => `${j.verdict} (literal ${j.counts.literalMatch}, normalised ${j.counts.matchAfterNormalisation}, metadata ${j.counts.metadataOwned}, not found ${j.counts.notFound})`],
 ];
 
-const GOOD = /ok|resolve|clean|unique/i;
+const GOOD = /ok|resolve|clean|unique|trace/i;
 const rows = [];
 let failed = 0;
 for (const [label, script, json, summarise] of checks) {
