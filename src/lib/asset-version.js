@@ -19,7 +19,7 @@ export const ASSET_VERSIONS = {
   'fonts/fonts.css': '14332eea',
   'js/bookmark-engine.js': 'e7d193e0',
   'js/enhancements.js': 'f11e93b2',
-  'js/floating-cluster-controller.js': 'bd9587e5',
+  'js/floating-cluster-controller.js': '1e474a3d',
   'js/glossary.js': '96636792',
   'js/highlights.js': '433e21e0',
   'js/nagornaya-bar-extras.js': '0d09c638',
@@ -45,7 +45,7 @@ export const ASSET_VERSIONS = {
   'js/vosk-stress-lookup.js': '2c33f2e9',
   'js/vosk-stress-marker.bin': '3ae166fc',
   'js/vosk-tts-core.js': '431034cc',
-  'js/vosk-tts-engine.js': '2f4a99f4',
+  'js/vosk-tts-engine.js': '868168e5',
   'js/vosk-tts-worker.js': '4acb3d42',
   'nagornaya/tw.min.css': 'bee34e73',
 };
