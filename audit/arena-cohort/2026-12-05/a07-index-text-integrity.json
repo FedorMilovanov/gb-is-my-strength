@@ -1,0 +1,40 @@
+{
+  "generatedFrom": "data/scripture-search-index.json",
+  "counts": {
+    "occurrences": 3550,
+    "anchored": 1930,
+    "distinctUrls": 86
+  },
+  "urls": {
+    "absentFromOwnership": [],
+    "withoutPageFile": [],
+    "verdict": "all-urls-resolve"
+  },
+  "textLeaks": {
+    "markdown-bold": 0,
+    "footnote-marker": 0,
+    "footnote-definition": 0,
+    "markdown-link": 0,
+    "html-tag": 0,
+    "astro-expression": 0,
+    "replacement-char": 0,
+    "html-entity": 0,
+    "control-char": 0,
+    "double-space": 0,
+    "heading-marker": 1
+  },
+  "textLeakSamples": {
+    "heading-marker": [
+      {
+        "reference": "matfeya:28:20",
+        "url": "/nagornaya/chast-3/",
+        "context": "Кому Бог дал этот текст как Писание? Церкви — через канон НЗ. Мф 28:20 распространяет это на «все народы» # Практический"
+      }
+    ]
+  },
+  "duplicates": {
+    "exactDuplicates": 0,
+    "samples": []
+  },
+  "verdict": "index-text-integrity-ok"
+}
