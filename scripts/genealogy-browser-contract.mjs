@@ -897,6 +897,62 @@ async function closePersonDrawer(page) {
   await page.locator('[data-genealogy-details]').waitFor({ state: 'detached' }).catch(() => {});
 }
 
+async function assertPendingParentDisclosure(page, browserName, viewport) {
+  const label = `${browserName} ${viewport.width}x${viewport.height}`;
+  const search = page.getByRole('combobox', { name: 'Поиск по имени' });
+  const fixtures = [
+    { personId: 'reuben', search: 'Рувим', parentName: 'Иаков', relation: 'Отец', pending: true },
+    { personId: 'jacob', search: 'Иаков', parentName: 'Исаак', relation: 'Отец', pending: false },
+    { personId: 'esau', search: 'Исав', parentName: 'Исаак', relation: 'Отец', pending: true },
+  ];
+
+  for (const fixture of fixtures) {
+    await search.fill(fixture.search);
+    await page.waitForFunction(personId => {
+      const app = document.querySelector('[data-genealogy-app]');
+      return app?.getAttribute('data-genealogy-search-person') === personId
+        || document.getElementById(`genealogy-search-option-${personId}`) !== null;
+    }, fixture.personId);
+    if (await page.locator('[data-genealogy-app]').getAttribute('data-genealogy-search-person') !== fixture.personId) {
+      const option = page.locator(`#genealogy-search-option-${fixture.personId}`);
+      await option.waitFor({ state: 'visible' });
+      await option.click();
+      await page.waitForFunction(personId =>
+        document.querySelector('[data-genealogy-app]')?.getAttribute('data-genealogy-search-person') === personId,
+      fixture.personId);
+    }
+
+    await waitForViewportStable(page);
+    await page.locator(`.react-flow__node[data-id="${fixture.personId}"]`).click();
+    const details = page.locator('[data-genealogy-details]');
+    await details.waitFor({ state: 'visible' });
+    const parents = details.locator('.genealogy-family__group').filter({ hasText: 'Родители' });
+    assert.equal(await parents.count(), 1, `${label}: ${fixture.personId} has no unique parents group`);
+    const parentEntry = parents.locator('.genealogy-family-person').filter({ hasText: fixture.parentName });
+    assert.equal(await parentEntry.count(), 1,
+      `${label}: ${fixture.personId} has no unique ${fixture.relation} entry for ${fixture.parentName}`);
+    const summary = await parentEntry.textContent() ?? '';
+    const accessibleName = await parentEntry.getAttribute('aria-label') ?? '';
+    assert.match(summary, new RegExp(fixture.relation),
+      `${label}: ${fixture.personId}'s parent summary lost its ${fixture.relation} label`);
+    assert.match(accessibleName, new RegExp(fixture.relation),
+      `${label}: ${fixture.personId}'s parent control lost its accessible ${fixture.relation} label`);
+
+    if (fixture.pending) {
+      assert.match(summary, /ссылки проверяются/,
+        `${label}: ${fixture.parentName}→${fixture.personId} pending evidence is missing from the visible parent summary`);
+      assert.match(accessibleName, /ссылки проверяются/,
+        `${label}: ${fixture.parentName}→${fixture.personId} pending evidence is missing from the accessible name`);
+    } else {
+      assert.doesNotMatch(summary, /ссылки проверяются/,
+        `${label}: reviewed ${fixture.parentName}→${fixture.personId} was mislabeled pending`);
+      assert.doesNotMatch(accessibleName, /ссылки проверяются/,
+        `${label}: reviewed ${fixture.parentName}→${fixture.personId} has a false pending accessible label`);
+    }
+    await closePersonDrawer(page);
+  }
+}
+
 async function assertPendingSpouseDisclosure(page, browserName, viewport) {
   const label = `${browserName} ${viewport.width}x${viewport.height}`;
   const search = page.getByRole('combobox', { name: 'Поиск по имени' });
@@ -1704,6 +1760,8 @@ async function runViewport(browserName, browser, baseUrl, viewport, { skipFocus 
       await assertFocusInteractions(page);
       phase = 'legal-relations';
       await assertLegalRelationInteractions(page);
+      phase = 'pending-parent-disclosure';
+      await assertPendingParentDisclosure(page, browserName, viewport);
       phase = 'pending-spouse-disclosure';
       await assertPendingSpouseDisclosure(page, browserName, viewport);
       phase = 'single-gesture-edge-press';

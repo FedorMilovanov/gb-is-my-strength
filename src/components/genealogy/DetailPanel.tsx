@@ -36,6 +36,20 @@ function relationshipEvidenceLabel(relation: RuntimeGenealogyRelation) {
   return 'редакторская связь';
 }
 
+function hasPendingParentEvidence(
+  relations: RuntimeGenealogyRelation[],
+  parentId: string,
+  childId: string,
+  role: 'father' | 'mother',
+) {
+  const relation = relations.find(candidate =>
+    candidate.kind === 'parent' &&
+    candidate.role === role &&
+    candidate.from === parentId &&
+    candidate.to === childId);
+  return relation?.evidence.refsStatus === 'relation-level-review-pending';
+}
+
 function compareText(left: string, right: string) {
   return left < right ? -1 : left > right ? 1 : 0;
 }
@@ -63,9 +77,21 @@ function DetailPanelComponent({ person, relations = [], persons = [], onInspectR
       id: 'parents',
       label: 'Родители',
       members: [
-        person.father ? { id: person.father, relation: 'Отец' } : null,
-        person.mother ? { id: person.mother, relation: 'Мать' } : null,
-      ].filter((member): member is { id: string; relation: string } => Boolean(member)),
+        person.father ? {
+          id: person.father,
+          relation: 'Отец',
+          evidence: hasPendingParentEvidence(personRelations, person.father, person.id, 'father')
+            ? 'ссылки проверяются'
+            : null,
+        } : null,
+        person.mother ? {
+          id: person.mother,
+          relation: 'Мать',
+          evidence: hasPendingParentEvidence(personRelations, person.mother, person.id, 'mother')
+            ? 'ссылки проверяются'
+            : null,
+        } : null,
+      ].filter((member): member is { id: string; relation: string; evidence: string | null } => Boolean(member)),
     },
     {
       id: 'spouses',
