@@ -1,0 +1,71 @@
+{
+  "generatedFrom": [
+    "js/search.js",
+    "data/scripture-search-index.json"
+  ],
+  "aliasesInReaderMap": 75,
+  "references": 1389,
+  "distinctLooseKeys": 1387,
+  "collisions": [
+    {
+      "key": "матфей 5 7",
+      "winner": "matfeya:5–7",
+      "colliding": [
+        {
+          "id": "matfeya:5–7",
+          "label": "Матфея 5–7",
+          "indexPosition": 450,
+          "occurrences": 40,
+          "urls": [
+            "/",
+            "/nagornaya/",
+            "/nagornaya/chast-1/",
+            "/nagornaya/chast-2/"
+          ],
+          "reachable": true,
+          "resolvedByStrictKey": true
+        },
+        {
+          "id": "matfeya:5:7",
+          "label": "Матфея 5:7",
+          "indexPosition": 455,
+          "occurrences": 1,
+          "urls": [
+            "/nagornaya/chast-5/"
+          ],
+          "reachable": false,
+          "resolvedByStrictKey": true
+        }
+      ]
+    },
+    {
+      "key": "2 коринфянам 8 9",
+      "winner": "2korinfyanam:8–9",
+      "colliding": [
+        {
+          "id": "2korinfyanam:8–9",
+          "label": "2 Коринфянам 8–9",
+          "indexPosition": 971,
+          "occurrences": 1,
+          "urls": [
+            "/articles/teksty-pisaniya-kotorymi-manipuliruyut/"
+          ],
+          "reachable": true,
+          "resolvedByStrictKey": true
+        },
+        {
+          "id": "2korinfyanam:8:9",
+          "label": "2 Коринфянам 8:9",
+          "indexPosition": 972,
+          "occurrences": 3,
+          "urls": [
+            "/articles/serdce-i-sokrovishche/"
+          ],
+          "reachable": false,
+          "resolvedByStrictKey": true
+        }
+      ]
+    }
+  ],
+  "verdict": "collisions-found"
+}
