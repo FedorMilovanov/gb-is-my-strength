@@ -709,7 +709,7 @@
         {
           "id": "amos_lk",
           "target": "Amos@Luk.3.25",
-          "method": "source-chapter"
+          "method": "source-verse"
         },
         {
           "id": "mattathias2_lk",
