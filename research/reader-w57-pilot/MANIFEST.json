@@ -58,8 +58,8 @@
     },
     {
       "name": "reader_w57_annotations.js",
-      "sha256": "1a5dac0cf8d7e35788d4946bceb458b91ec7236375188f9a21deaa7f7b82db1f",
-      "bytes": 35346
+      "sha256": "4c2ca4abe20de9d8ea88668663b9700fab376e71238ed83d92e5c2c775938e4c",
+      "bytes": 36091
     }
   ],
   "normalization": "SHA-256 and UTF-8 byte counts from exact pilot sources; W94a W57 note editor concurrency guard and checksum reconciled. Screenshot/browser QA and canonical Product port still release HOLD. W121 removes old Learning UI declarations; no authored content, approved geometry or notes storage changed. W268 reconciles the cumulative candidate preview and lazy annotation owner hashes; not visual acceptance or production approval."

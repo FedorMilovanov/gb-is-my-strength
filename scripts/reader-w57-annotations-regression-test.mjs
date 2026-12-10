@@ -425,6 +425,23 @@ assert.equal(raceResults[0],true);assert.ok(raceResults[1]);assert.equal(qRace.r
 assert.ok(qRace.rows().some(x=>x.text==='First phrase'));assert.ok(qRace.rows().some(x=>x.text==='Second phrase'));
 const oldRaw=qRace.raw();
 assert.ok(await qRace.wapi.save(qb,'marker'));assert.equal(qRace.raw(),oldRaw,'same range is idempotent');
+const linkedQuote={...qRace.rows().find(x=>x.text==='First phrase'),extra:{preserve:true}};
+linkedQuote.annotation={...linkedQuote.annotation,noteId:'linked-note'};
+const conversion=qFixture([linkedQuote]);
+for(const kind of ['marker','underline']){
+ const result=await conversion.wapi.save(qa,kind);
+ assert.equal(result.id,linkedQuote.id);
+ assert.equal(result.annotation.kind,kind);
+ assert.equal(conversion.rows().length,1);
+ assert.equal(conversion.rows()[0].annotation.noteId,'linked-note');
+ assert.deepEqual(conversion.rows()[0].annotation.anchor,linkedQuote.annotation.anchor);
+ assert.deepEqual(conversion.rows()[0].extra,linkedQuote.extra);
+}
+const convertedRaw=conversion.raw();
+assert.ok(await conversion.wapi.save(qa,'underline'));
+assert.ok(await conversion.wapi.save(qa,'quote'));
+assert.equal(conversion.raw(),convertedRaw,'same kind and quote/note preserve existing paint');
+console.log('W57 selection conversion: quote -> marker -> underline, same identity/anchor/note, idempotent PASS');
 const oldMark=qRace.rows().find(x=>x.text==='Second phrase');
 assert.ok(await qRace.wapi.updateRecord(oldMark.id,x=>{x.annotation.color='rose'},JSON.stringify(oldMark)));
 const roseRaw=qRace.raw();

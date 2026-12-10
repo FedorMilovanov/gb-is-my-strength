@@ -215,7 +215,18 @@
         if(!key)return{reason:'conflict'};
         const matches=old.filter(x=>store.highlightKey(x)===key);
         if(matches.length>1)return{reason:'duplicate'};
-        if(matches.length===1)return{changes:{},result:{previous:matches[0]}};
+        if(matches.length===1){
+          const previous=matches[0];
+          if(old.filter(x=>x&&sameId(x.id,previous.id)).length!==1)return{reason:'duplicate'};
+          // Quote and note actions reuse the same source record without removing paint.
+          // An explicit marker/underline action changes the presentation in place.
+          if(kind==='quote'||previous.annotation?.version!==1||
+             (previous.annotation.kind===kind&&previous.annotation.color===record.annotation.color))
+            return{changes:{},result:{previous}};
+          const updated={...previous,kind,color:record.annotation.color,
+            annotation:{...previous.annotation,kind,color:record.annotation.color}};
+          return{changes:{[qKey]:old.map(x=>x===previous?updated:x)},result:{updated}};
+        }
         if(old.length>=200)return{reason:'capacity'};
         if(old.some(x=>x&&sameId(x.id,record.id))||stores[nKey].some(n=>sameId(n?.quoteId,record.id)))return{reason:'id-collision'};
         const next=store.addHighlight(old,record);
@@ -231,7 +242,7 @@
       const canPaint=kind==='quote'||(typeof CSS!=='undefined'&&CSS.highlights&&typeof Highlight!=='undefined');
       say(canPaint?'Помета сохранена в библиотеке.':
         'Помета сохранена, но этот браузер не поддерживает цветное выделение в тексте.');
-      return record;
+      return result.updated||record;
     }
     async function updateRecord(id,updater,expected){
       const owner=window.GBHighlights;
