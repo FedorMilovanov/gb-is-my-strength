@@ -1,0 +1,73 @@
+diff --git a/scripts/lib/atlas-effective-route.js b/scripts/lib/atlas-effective-route.js
+--- a/scripts/lib/atlas-effective-route.js
++++ b/scripts/lib/atlas-effective-route.js
+@@ -21,7 +21,8 @@
+   if (!ok) throw new Error(`Atlas effective route: ${message}`);
+ };
+ const text = value => typeof value === 'string' && value.trim().length > 0;
+-const point = value => Array.isArray(value) && value.length === 2 && value.every(Number.isFinite);
++const point = value => Array.isArray(value) && value.length === 2 &&
++  Number.isFinite(value[0]) && Number.isFinite(value[1]);
+ const PATH_NUMBER = String.raw`-?(?:\d+(?:\.\d*)?|\.\d+)`;
+ const PATH_PAIR = `(${PATH_NUMBER}),(${PATH_NUMBER})`;
+ 
+@@ -221,10 +222,13 @@
+ 
+ function assertRenderInputGeometry(route, uncertainty) {
+   const places = Array.isArray(route?.places) ? route.places : [];
++  const stages = Array.isArray(route?.stages) ? route.stages : [];
+   const stops = places.filter(isRenderableStop);
+   for (const stop of stops) {
+     requireValue(Number.isInteger(stop.stage),
+       `route stop ${stop.id} has a non-integer stage ${JSON.stringify(stop.stage)}; the renderer prints it verbatim`);
++    requireValue(stop.stage >= 0 && stop.stage < stages.length,
++      `route stop ${stop.id} has stage ${stop.stage} outside [0, ${stages.length})`);
+     requireValue(point([stop.x, stop.y]),
+       `route stop ${stop.id} has no finite position (${stop.x}, ${stop.y})`);
+   }
+@@ -231,1 +235,5 @@
+-  const stopIds = new Set(stops.map((stop) => stop.id));
++  const vp = route?.meta?.sheet_viewport || route?.meta?.viewport_init;
++  if (vp) requireValue(Number.isFinite(vp.cx) && Number.isFinite(vp.cy) && Number.isFinite(vp.w) && vp.w > 0,
++    'invalid sheet viewport');
++  else requireValue(places.some(p => Number.isFinite(p.x) && Number.isFinite(p.y)), 'empty fallback viewport');
++  const stopIds = new Set(stops.map((stop) => stop.id));
+@@ -256,6 +268,24 @@
+     requireValue(!!waypoint && Number.isFinite(waypoint.x) && Number.isFinite(waypoint.y),
+       `verified_waypoints[${index}] has no finite position`);
+   });
++  const campaign = route?.campaign;
++  if (campaign != null) {
++    requireValue(campaign && typeof campaign === 'object' && !Array.isArray(campaign),
++      'campaign is not an object');
++    if (campaign.path != null) {
++      requireValue(Array.isArray(campaign.path), 'campaign.path is not an array of points');
++      campaign.path.forEach((pt, index) => requireValue(point(pt),
++        `campaign.path[${index}] is not a finite [x, y]`));
++    }
++    if (campaign.places != null) {
++      requireValue(Array.isArray(campaign.places), 'campaign.places is not an array');
++      campaign.places.forEach((place, index) => requireValue(place &&
++        Number.isFinite(place.x) && Number.isFinite(place.y),
++        `campaign.places[${index}] has no finite position`));
++    }
++    if (campaign.notePos != null) requireValue(point(campaign.notePos),
++      'campaign.notePos is not a finite [x, y]');
++  }
+   if (uncertainty) {
+     const index = stops.findIndex((stop) => stop.id === uncertainty.breakAfter);
+     requireValue(index >= 0, `uncertainty breakAfter ${JSON.stringify(uncertainty.breakAfter)} is not a rendered route stop`);
+diff --git a/scripts/lib/sheet-engine.js b/scripts/lib/sheet-engine.js
+--- a/scripts/lib/sheet-engine.js
++++ b/scripts/lib/sheet-engine.js
+@@ -506,6 +506,10 @@
+     const cx = (Math.min(...xs) + Math.max(...xs)) / 2, cy = (Math.min(...ys) + Math.max(...ys)) / 2;
+     return { cx, cy, w: Math.max(Math.max(...xs) - Math.min(...xs) + 260, (Math.max(...ys) - Math.min(...ys) + 200) * 1.5) };
+   })();
++  if (!Number.isFinite(vp?.cx) || !Number.isFinite(vp?.cy) ||
++      !Number.isFinite(vp?.w) || vp.w <= 0) {
++    throw new Error(`Atlas sheet viewport is invalid for ${slug || route.meta?.id}`);
++  }
+   const W = vp.w, H = W / 1.5;
+   const x0 = vp.cx - W / 2, y0 = vp.cy - H / 2;
+   const k = W / 1200;
