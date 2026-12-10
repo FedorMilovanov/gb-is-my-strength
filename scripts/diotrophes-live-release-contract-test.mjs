@@ -428,6 +428,30 @@ try {
     );
   }
 
+  {
+    const root = fs.mkdtempSync(path.join(os.tmpdir(), 'diotrophes-live-partial-rerun-'));
+    roots.push(root);
+    const generic = genericReport({
+      workflowRunAttempt: 2,
+      producer: { runId: RUN_ID, runAttempt: 1 },
+      transportArtifact: { id: 12345, digest: 'sha256:' + 'd'.repeat(64) },
+    });
+    const witnessDirectory = makeWitnessDirectory(root, generic);
+    const reportPath = path.join(root, 'report.json');
+    await withServer({}, (liveBaseUrl) => verifyDiotrophesLiveRelease({
+      witnessDirectory, liveBaseUrl, reportPath, timeoutMs: 5000,
+    }));
+    const report = JSON.parse(fs.readFileSync(reportPath, 'utf8'));
+    assert.equal(report.workflowRunAttempt, 2);
+    assert.deepEqual(report.producer, generic.producer);
+    assert.equal(report.evidence.pointer.workflowRunAttempt, 1);
+    const wrong = makeWitnessDirectory(path.join(root, 'wrong'), { ...generic,
+      producer: { runId: RUN_ID, runAttempt: 2 } });
+    await assert.rejects(withServer({}, (liveBaseUrl) => verifyDiotrophesLiveRelease({
+      witnessDirectory: wrong, liveBaseUrl, reportPath, timeoutMs: 5000,
+    })), /generic producer candidate ID mismatch/);
+  }
+
   console.log('Diotrophes live release contract tests: PASS');
 } finally {
   for (const root of roots) fs.rmSync(root, { recursive: true, force: true });

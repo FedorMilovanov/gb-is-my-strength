@@ -283,7 +283,9 @@
       "perspective": "general",
       "evidenceUse": "high",
       "identifiers": {
-        "handle": "11585/1050456"
+        "handle": "11585/1050456",
+        "author": "Nicolò Marchetti",
+        "series": "44. Kazı Sonuçları Toplantısı Bildirileri, Cilt 3"
       }
     },
     "mari-official-overview": {
@@ -296,7 +298,11 @@
       "review": "institutional",
       "perspective": "general",
       "evidenceUse": "high",
-      "identifiers": {}
+      "identifiers": {
+        "site": "Tell Hariri",
+        "grant": "ANR-11-LABX-0026-01",
+        "directors": "André Parrot; Jean-Claude Margueron; Pascal Butterlin"
+      }
     },
     "mari-excavation-history": {
       "canonicalUrl": "https://archeologie.culture.gouv.fr/mari/en/excavation-history",
@@ -396,8 +402,8 @@
     },
     "unesco-canaanite-city-states": {
       "canonicalUrl": "https://whc.unesco.org/en/tentativelists/6949/",
-      "accessedAt": "2026-07-24",
-      "publicationYear": null,
+      "accessedAt": "2026-12-06",
+      "publicationYear": 2026,
       "locatorType": "heritage-record",
       "workType": "heritage-synthesis",
       "authority": "secondary",
@@ -405,7 +411,10 @@
       "perspective": "general",
       "evidenceUse": "high",
       "identifiers": {
-        "unesco": "6949"
+        "unesco": "6949",
+        "list": "tentative",
+        "submittedDate": "2026-01-13",
+        "criteria": "(ii)(iii)(iv)"
       }
     },
     "oeaw-tell-balata": {
@@ -418,7 +427,10 @@
       "review": "institutional",
       "perspective": "general",
       "evidenceUse": "supporting",
-      "identifiers": {}
+      "identifiers": {
+        "publishedDate": "2022-04-26",
+        "researchers": "Felix Höflmayer; Katharina Streit; Agnes Woitzuck"
+      }
     },
     "hup-tell-balata-2023": {
       "canonicalUrl": "https://www.hup.fi/en/chapters/e/10.33134/HUP-19-6",
@@ -431,7 +443,10 @@
       "perspective": "general",
       "evidenceUse": "high",
       "identifiers": {
-        "doi": "10.33134/HUP-19-6"
+        "doi": "10.33134/HUP-19-6",
+        "isbn": "9789523690851",
+        "authors": "Hamdan Taha; Gerrit van der Kooij",
+        "pages": "121-151"
       }
     },
     "unesco-hebron": {
@@ -472,11 +487,13 @@
       "review": "institutional",
       "perspective": "general",
       "evidenceUse": "high",
-      "identifiers": {}
+      "identifiers": {
+        "issn": "0334-1607"
+      }
     },
     "iaa-tel-sheva-2025": {
       "canonicalUrl": "https://hadashot.iaa.org.il/Report_Detail_Eng.aspx?id=26636",
-      "accessedAt": "2026-07-24",
+      "accessedAt": "2026-12-06",
       "publicationYear": 2025,
       "locatorType": "field-report",
       "workType": "excavation-report",
@@ -485,12 +502,14 @@
       "perspective": "general",
       "evidenceUse": "high",
       "identifiers": {
-        "iaaReport": "26636"
+        "iaaReport": "26636",
+        "permit": "A-9218",
+        "author": "Anastassia Dobrinin"
       }
     },
     "iaa-tel-sheva-campus-2025": {
       "canonicalUrl": "https://hadashot.iaa.org.il/report_detail_eng.aspx?id=26647&mag_id=139",
-      "accessedAt": "2026-07-24",
+      "accessedAt": "2026-12-06",
       "publicationYear": 2025,
       "locatorType": "field-report",
       "workType": "excavation-report",
@@ -499,12 +518,15 @@
       "perspective": "general",
       "evidenceUse": "high",
       "identifiers": {
-        "iaaReport": "26647"
+        "iaaReport": "26647",
+        "volume": "137",
+        "permit": "A-5631",
+        "authors": "Peter Fabian; Yitzhak Gil‘ad; Svetlana Talis; Emil Aladjem"
       }
     },
     "iaa-beersheba-hadassah-2025": {
       "canonicalUrl": "https://hadashot.iaa.org.il/Report_Detail_Eng.aspx?id=27693",
-      "accessedAt": "2026-07-24",
+      "accessedAt": "2026-12-06",
       "publicationYear": 2025,
       "locatorType": "field-report",
       "workType": "excavation-report",
@@ -513,12 +535,14 @@
       "perspective": "general",
       "evidenceUse": "high",
       "identifiers": {
-        "iaaReport": "27693"
+        "iaaReport": "27693",
+        "permit": "A-9009",
+        "author": "Tal Kayesar"
       }
     },
     "iaa-beersheba-trumpeldor-2024": {
       "canonicalUrl": "https://hadashot.iaa.org.il/Report_Detail_Eng.aspx?id=26486",
-      "accessedAt": "2026-07-24",
+      "accessedAt": "2026-12-06",
       "publicationYear": 2024,
       "locatorType": "field-report",
       "workType": "excavation-report",
@@ -527,13 +551,15 @@
       "perspective": "general",
       "evidenceUse": "high",
       "identifiers": {
-        "iaaReport": "26486"
+        "iaaReport": "26486",
+        "permit": "A-8951",
+        "author": "Tal Kayesar"
       }
     },
     "iaa-tel-sheva-chalcolithic": {
       "canonicalUrl": "https://publications.iaa.org.il/atiqot/vol87/iss1/3/",
-      "accessedAt": "2026-07-24",
-      "publicationYear": 2017,
+      "accessedAt": "2026-12-06",
+      "publicationYear": 2016,
       "locatorType": "journal-article",
       "workType": "journal-article",
       "authority": "secondary",
@@ -541,12 +567,15 @@
       "perspective": "general",
       "evidenceUse": "high",
       "identifiers": {
-        "atiqot": "87.3"
+        "atiqot": "87.3",
+        "doi": "10.70967/2948-040X.1772",
+        "author": "Yael Abadi-Reiss",
+        "pages": "43*-69*; 106"
       }
     },
     "iaa-nahal-beersheba-2013": {
       "canonicalUrl": "https://hadashot.iaa.org.il/Report_Detail_Eng.aspx?id=2233&mag_id=120",
-      "accessedAt": "2026-07-24",
+      "accessedAt": "2026-12-06",
       "publicationYear": 2013,
       "locatorType": "field-report",
       "workType": "excavation-report",
@@ -555,12 +584,15 @@
       "perspective": "general",
       "evidenceUse": "high",
       "identifiers": {
-        "iaaReport": "2233"
+        "iaaReport": "2233",
+        "volume": "125",
+        "permit": "A-6509",
+        "author": "Svetlana Talis"
       }
     },
     "iaa-nahal-beersheba-west-2015": {
       "canonicalUrl": "https://hadashot.iaa.org.il/Report_Detail_Eng.aspx?id=24835&mag_id=122",
-      "accessedAt": "2026-07-24",
+      "accessedAt": "2026-12-06",
       "publicationYear": 2015,
       "locatorType": "field-report",
       "workType": "excavation-report",
@@ -569,7 +601,10 @@
       "perspective": "general",
       "evidenceUse": "high",
       "identifiers": {
-        "iaaReport": "24835"
+        "iaaReport": "24835",
+        "volume": "127",
+        "permit": "A-7111",
+        "author": "Svetlana Talis"
       }
     },
     "scientific-reports-tall-retraction": {
@@ -611,7 +646,13 @@
       "review": "editorial",
       "perspective": "yec",
       "evidenceUse": "interpretation",
-      "identifiers": {}
+      "identifiers": {
+        "author": "Matt McClellan",
+        "journal": "Answers Research Journal",
+        "volume": "5",
+        "pages": "141-150",
+        "originalYear": 2012
+      }
     },
     "arj-volume-5": {
       "canonicalUrl": "https://answersresearchjournal.org/volumes/v5/",
@@ -623,7 +664,10 @@
       "review": "editorial",
       "perspective": "yec",
       "evidenceUse": "none",
-      "identifiers": {}
+      "identifiers": {
+        "issn": "1937-9056",
+        "volume": "5"
+      }
     },
     "aig-have-we-found-sodom": {
       "canonicalUrl": "https://answersingenesis.org/archaeology/have-we-found-sodom/",
@@ -840,7 +884,10 @@
       "perspective": "general",
       "evidenceUse": "interpretation",
       "identifiers": {
-        "wibilexSlug": "bethel-ort"
+        "wibilexSlug": "bethel-ort",
+        "stichwort": "10612",
+        "author": "Klaus Koenen",
+        "updated": "2010-05"
       }
     },
     "wibilex-hebron": {
@@ -854,7 +901,10 @@
       "perspective": "general",
       "evidenceUse": "interpretation",
       "identifiers": {
-        "wibilexSlug": "hebron"
+        "wibilexSlug": "hebron",
+        "stichwort": "20809",
+        "author": "Detlef Jericke",
+        "updated": "2016-05"
       }
     },
     "wibilex-beersheba": {
@@ -868,7 +918,10 @@
       "perspective": "general",
       "evidenceUse": "interpretation",
       "identifiers": {
-        "wibilexSlug": "beerscheba"
+        "wibilexSlug": "beerscheba",
+        "stichwort": "14780",
+        "author": "Detlef Jericke",
+        "updated": "2010-11"
       }
     },
     "lloyd-brice-harran-1951": {
@@ -882,7 +935,12 @@
       "perspective": "general",
       "evidenceUse": "high",
       "identifiers": {
-        "jstor": "3642359"
+        "jstor": "3642359",
+        "cdliPublication": "1787105",
+        "authors": "Seton Lloyd; William Brice",
+        "journal": "Anatolian Studies",
+        "volume": "1",
+        "pages": "77-111"
       }
     },
     "harran-plain-survey-2021": {
@@ -895,7 +953,13 @@
       "review": "peer-reviewed",
       "perspective": "general",
       "evidenceUse": "high",
-      "identifiers": {}
+      "identifiers": {
+        "doi": "10.17498/kdeniz.1015403",
+        "authors": "Mehmet Önal; Süheyla İrem Mutlu; Semih Mutlu",
+        "journal": "Karadeniz Uluslararası Bilimsel Dergi",
+        "issue": "52",
+        "pages": "118-129"
+      }
     },
     "biu-gath-final-report": {
       "canonicalUrl": "https://cris.biu.ac.il/en/publications/tell-es-safigath-i-the-1996-2005-seasons/",
@@ -907,7 +971,11 @@
       "review": "institutional",
       "perspective": "general",
       "evidenceUse": "high",
-      "identifiers": {}
+      "identifiers": {
+        "isbn": "9783447067119",
+        "editor": "Aren M. Maeir",
+        "series": "Ägypten und Altes Testament 69"
+      }
     },
     "biu-gath-overview": {
       "canonicalUrl": "https://cris.biu.ac.il/en/publications/the-tell-e%E1%B9%A3-%E1%B9%A3%C3%A2figath-archaeological-project-overview-overview/",
@@ -951,7 +1019,7 @@
     },
     "bm-babylonian-chronicle-21946": {
       "canonicalUrl": "https://www.britishmuseum.org/collection/object/W_1896-0409-51",
-      "accessedAt": "2026-07-24",
+      "accessedAt": "2026-12-06",
       "publicationYear": null,
       "locatorType": "collection-page",
       "workType": "collection-record",
@@ -960,18 +1028,21 @@
       "perspective": "general",
       "evidenceUse": "high",
       "identifiers": {
-        "museumObject": "W_1896-0409-51"
+        "museumObject": "W_1896-0409-51",
+        "bmNumber": "21946",
+        "registration": "1896,0409.51",
+        "abc": "5"
       },
       "subjectDate": {
-        "label": "late 7th–early 6th century BCE",
-        "startYear": -625,
-        "endYear": -580,
+        "label": "Chronicle span 605–594 BCE (Late Babylonian tablet copy c. 550–400 BCE)",
+        "startYear": -605,
+        "endYear": -594,
         "convention": "conventional-archaeological"
       }
     },
     "bm-cyrus-cylinder-object": {
       "canonicalUrl": "https://www.britishmuseum.org/collection/object/W_1880-0617-1941",
-      "accessedAt": "2026-07-24",
+      "accessedAt": "2026-12-06",
       "publicationYear": null,
       "locatorType": "collection-page",
       "workType": "collection-record",
@@ -980,10 +1051,12 @@
       "perspective": "general",
       "evidenceUse": "high",
       "identifiers": {
-        "museumObject": "W_1880-0617-1941"
+        "museumObject": "W_1880-0617-1941",
+        "bmNumber": "90920",
+        "registration": "1880,0617.1941"
       },
       "subjectDate": {
-        "label": "539 BCE",
+        "label": "539 BCE (after)",
         "startYear": -539,
         "endYear": -539,
         "convention": "conventional-archaeological"
@@ -991,8 +1064,8 @@
     },
     "bm-kenyon-jericho-publication": {
       "canonicalUrl": "https://www.britishmuseum.org/collection/term/BIB11226",
-      "accessedAt": "2026-07-24",
-      "publicationYear": 1981,
+      "accessedAt": "2026-12-06",
+      "publicationYear": 1965,
       "locatorType": "publication-record",
       "workType": "excavation-report",
       "authority": "primary",
@@ -1000,12 +1073,15 @@
       "perspective": "general",
       "evidenceUse": "high",
       "identifiers": {
-        "catalog": "BIB11226"
+        "catalog": "BIB11226",
+        "author": "Kathleen M. Kenyon",
+        "volume": "2",
+        "publisher": "British School of Archaeology in Jerusalem"
       }
     },
     "bm-lachish-relief": {
       "canonicalUrl": "https://www.britishmuseum.org/collection/object/W_1856-0909-14_7",
-      "accessedAt": "2026-07-24",
+      "accessedAt": "2026-12-06",
       "publicationYear": null,
       "locatorType": "collection-page",
       "workType": "collection-record",
@@ -1014,18 +1090,20 @@
       "perspective": "general",
       "evidenceUse": "high",
       "identifiers": {
-        "museumObject": "W_1856-0909-14_7"
+        "museumObject": "W_1856-0909-14_7",
+        "bmNumber": "124911",
+        "registration": "1856,0909.14"
       },
       "subjectDate": {
-        "label": "c. 700 BCE",
-        "startYear": -710,
-        "endYear": -690,
+        "label": "700–692 BCE (BM production date; depicts 701 BCE siege)",
+        "startYear": -700,
+        "endYear": -692,
         "convention": "conventional-archaeological"
       }
     },
     "bm-nebusarsekim-tablet": {
       "canonicalUrl": "https://www.britishmuseum.org/collection/object/W_1920-1213-81",
-      "accessedAt": "2026-07-24",
+      "accessedAt": "2026-12-06",
       "publicationYear": null,
       "locatorType": "collection-page",
       "workType": "collection-record",
@@ -1034,18 +1112,22 @@
       "perspective": "general",
       "evidenceUse": "high",
       "identifiers": {
-        "museumObject": "W_1920-1213-81"
+        "museumObject": "W_1920-1213-81",
+        "bmNumber": "114789",
+        "registration": "1920,1213.81",
+        "dateInText": "18.XI.10 Nebuchadnezzar II",
+        "editioPrinceps": "Jursa, NABU 2008/5"
       },
       "subjectDate": {
-        "label": "Neo-Babylonian, 605–562 BCE",
-        "startYear": -605,
-        "endYear": -562,
+        "label": "595–594 BCE (colophon: 18 Šabāṭu, year 10 of Nebuchadnezzar II; 594 BCE per Jursa 2008; BM header: 605–562 BCE)",
+        "startYear": -595,
+        "endYear": -594,
         "convention": "conventional-archaeological"
       }
     },
     "bm-papyrus-anastasi-v": {
-      "canonicalUrl": "https://www.britishmuseum.org/collection/object/Y_EA10244-2",
-      "accessedAt": "2026-07-24",
+      "canonicalUrl": "https://www.britishmuseum.org/collection/object/Y_EA10244-8",
+      "accessedAt": "2026-12-06",
       "publicationYear": null,
       "locatorType": "collection-page",
       "workType": "collection-record",
@@ -1054,12 +1136,15 @@
       "perspective": "general",
       "evidenceUse": "high",
       "identifiers": {
-        "museumObject": "Y_EA10244-2"
+        "museumObject": "Y_EA10244-8",
+        "sheet": "8",
+        "columns": "19.2-19.8 (continued on Y_EA10244-9, 20.1-20.6)",
+        "trismegistos": "381201"
       },
       "subjectDate": {
-        "label": "New Kingdom, conventional c. 1250 BCE",
-        "startYear": -1275,
-        "endYear": -1225,
+        "label": "Late 19th Dynasty, conventional c. 1200 BCE",
+        "startYear": -1250,
+        "endYear": -1190,
         "convention": "conventional-archaeological"
       }
     },
@@ -1074,7 +1159,9 @@
       "perspective": "general",
       "evidenceUse": "high",
       "identifiers": {
-        "museumObject": "W_1855-1003-1"
+        "museumObject": "W_1855-1003-1",
+        "bmNumber": "91032",
+        "registration": "1855,1003.1"
       },
       "subjectDate": {
         "label": "691 BCE",
@@ -1084,8 +1171,8 @@
       }
     },
     "brooklyn-elephantine-marriage": {
-      "canonicalUrl": "https://www.brooklynmuseum.org/objects/3488.",
-      "accessedAt": "2026-07-24",
+      "canonicalUrl": "https://www.brooklynmuseum.org/objects/3488",
+      "accessedAt": "2026-12-06",
       "publicationYear": null,
       "locatorType": "collection-page",
       "workType": "collection-record",
@@ -1118,7 +1205,7 @@
     },
     "egypt-sinai-fortifications": {
       "canonicalUrl": "https://egymonuments.gov.eg/news/new-archaeological-discoveries-in-sinai/",
-      "accessedAt": "2026-07-24",
+      "accessedAt": "2026-12-06",
       "publicationYear": 2025,
       "locatorType": "news-item",
       "workType": "archaeological-synthesis",
@@ -1126,11 +1213,14 @@
       "review": "institutional",
       "perspective": "general",
       "evidenceUse": "supporting",
-      "identifiers": {}
+      "identifiers": {
+        "site": "Tell Abu Saifi (North Sinai)",
+        "releaseMonth": "2025-05"
+      }
     },
     "elephantine-yaho-tax-list": {
       "canonicalUrl": "https://elephantine.smb.museum/objects/object.php?o=306605",
-      "accessedAt": "2026-07-24",
+      "accessedAt": "2026-12-06",
       "publicationYear": null,
       "locatorType": "collection-page",
       "workType": "collection-record",
@@ -1139,12 +1229,15 @@
       "perspective": "general",
       "evidenceUse": "high",
       "identifiers": {
-        "object": "306605"
+        "object": "306605",
+        "inventory": "Pap. Berlin P. 13488A + 13488B",
+        "tad": "C3.15",
+        "cowley": "22"
       },
       "subjectDate": {
-        "label": "c. 420 BCE",
-        "startYear": -425,
-        "endYear": -415,
+        "label": "400 BCE (SMB/TAD C3.15; alternative 419 BCE)",
+        "startYear": -419,
+        "endYear": -400,
         "convention": "conventional-archaeological"
       }
     },
@@ -1159,7 +1252,10 @@
       "perspective": "general",
       "evidenceUse": "high",
       "identifiers": {
-        "object": "100282"
+        "object": "100282",
+        "inventory": "Pap. Berlin P. 13495",
+        "tad": "A4.7",
+        "dateInText": "25 Nov 407 BCE"
       },
       "subjectDate": {
         "label": "407 BCE",
@@ -1178,7 +1274,10 @@
       "review": "institutional",
       "perspective": "general",
       "evidenceUse": "supporting",
-      "identifiers": {}
+      "identifiers": {
+        "directors": "Yosef Garfinkel; Saar Ganor",
+        "seasons": "2007-2013"
+      }
     },
     "hu-qeiyafa-vol1": {
       "canonicalUrl": "https://cris.huji.ac.il/en/publications/khirbet-qeiyafa-vol-1-excavation-report-2007-2008/",
@@ -1190,7 +1289,10 @@
       "review": "institutional",
       "perspective": "general",
       "evidenceUse": "high",
-      "identifiers": {}
+      "identifiers": {
+        "isbn": "9789652210777",
+        "authors": "Yosef Garfinkel; Saar Ganor"
+      }
     },
     "hu-qeiyafa-vol2": {
       "canonicalUrl": "https://cris.huji.ac.il/en/publications/khirbet-qeiyafa-vol-2-excavation-report-2009-2013-stratigraphy-an/",
@@ -1202,7 +1304,10 @@
       "review": "institutional",
       "perspective": "general",
       "evidenceUse": "high",
-      "identifiers": {}
+      "identifiers": {
+        "isbn": "9789652210968",
+        "authors": "Yosef Garfinkel; Saar Ganor; Michael G. Hasel; Martin Klingbeil"
+      }
     },
     "iaa-dss-digital-library": {
       "canonicalUrl": "https://www.deadseascrolls.org.il/about-the-project/the-digital-library?locale=en_US",
@@ -1239,7 +1344,10 @@
       "perspective": "general",
       "evidenceUse": "high",
       "identifiers": {
-        "iaaReport": "26089"
+        "iaaReport": "26089",
+        "doi": "10.69704/jhaesi.116.2004.26089",
+        "volume": "133",
+        "licenses": "G-71/2017; G-11/2018"
       }
     },
     "iaa-givati-2019-2020": {
@@ -1253,7 +1361,9 @@
       "perspective": "general",
       "evidenceUse": "high",
       "identifiers": {
-        "iaaReport": "26474"
+        "iaaReport": "26474",
+        "volume": "136",
+        "permits": "G-10/2019; G-11/2020"
       }
     },
     "iaa-horbat-ha-gardi": {
@@ -1267,7 +1377,9 @@
       "perspective": "general",
       "evidenceUse": "high",
       "identifiers": {
-        "iaaReport": "26469"
+        "iaaReport": "26469",
+        "volume": "136",
+        "permit": "A-7490"
       }
     },
     "iaa-migdal-2013": {
@@ -1281,7 +1393,9 @@
       "perspective": "general",
       "evidenceUse": "high",
       "identifiers": {
-        "iaaReport": "2304"
+        "iaaReport": "2304",
+        "volume": "125",
+        "permits": "A-5718; A-6022; A-6098; A-6599; A-6683"
       }
     },
     "iaa-migdal-2015": {
@@ -1295,7 +1409,9 @@
       "perspective": "general",
       "evidenceUse": "high",
       "identifiers": {
-        "iaaReport": "25336"
+        "iaaReport": "25336",
+        "volume": "129",
+        "license": "G-9/2015"
       }
     },
     "iaa-siloam-silwan-2014": {
@@ -1309,7 +1425,9 @@
       "perspective": "general",
       "evidenceUse": "high",
       "identifiers": {
-        "iaaReport": "10572"
+        "iaaReport": "10572",
+        "volume": "126",
+        "permit": "A-6709"
       }
     },
     "imj-cradle-christianity": {
@@ -1322,7 +1440,10 @@
       "review": "institutional",
       "perspective": "general",
       "evidenceUse": "supporting",
-      "identifiers": {}
+      "identifiers": {
+        "exhibitionDates": "2000-03-28/2001-01-30",
+        "curators": "David Mevorah; Yael Israeli"
+      }
     },
     "imj-great-isaiah-scroll": {
       "canonicalUrl": "https://dss.collections.imj.org.il/isaiah",
@@ -1334,7 +1455,9 @@
       "review": "institutional",
       "perspective": "general",
       "evidenceUse": "high",
-      "identifiers": {},
+      "identifiers": {
+        "siglum": "1QIsaa"
+      },
       "subjectDate": {
         "label": "conventional late 2nd century BCE",
         "startYear": -150,
@@ -1352,7 +1475,11 @@
       "review": "institutional",
       "perspective": "general",
       "evidenceUse": "high",
-      "identifiers": {},
+      "identifiers": {
+        "exhibitionDates": "2007-04-19/2007-06-24",
+        "curator": "David Mevorah",
+        "inscribedYear": "178 BCE"
+      },
       "subjectDate": {
         "label": "178 BCE",
         "startYear": -178,
@@ -1382,7 +1509,9 @@
       "review": "institutional",
       "perspective": "general",
       "evidenceUse": "high",
-      "identifiers": {},
+      "identifiers": {
+        "siglum": "11Q19"
+      },
       "subjectDate": {
         "label": "Second Temple period",
         "startYear": -150,
@@ -1392,7 +1521,7 @@
     },
     "louvre-mesha-stele": {
       "canonicalUrl": "https://collections.louvre.fr/en/ark%3A/53355/cl010120339",
-      "accessedAt": "2026-07-24",
+      "accessedAt": "2026-12-06",
       "publicationYear": null,
       "locatorType": "collection-page",
       "workType": "collection-record",
@@ -1401,12 +1530,15 @@
       "perspective": "general",
       "evidenceUse": "high",
       "identifiers": {
-        "ark": "53355/cl010120339"
+        "ark": "53355/cl010120339",
+        "inventory": "AO 5066",
+        "secondaryInventory": "MNB 752; MNB 752 BIS",
+        "kai": "181"
       },
       "subjectDate": {
-        "label": "9th century BCE",
-        "startYear": -875,
-        "endYear": -825,
+        "label": "c. 840–805 BCE (Louvre header: 830–805 BCE; text: shortly after 842 BCE)",
+        "startYear": -842,
+        "endYear": -805,
         "convention": "conventional-archaeological"
       }
     },
@@ -1420,7 +1552,10 @@
       "review": "institutional",
       "perspective": "general",
       "evidenceUse": "high",
-      "identifiers": {}
+      "identifiers": {
+        "director": "Martin Steskal",
+        "founded": "1895"
+      }
     },
     "oeai-forschungen-ephesos": {
       "canonicalUrl": "https://www.oeaw.ac.at/en/oeai/publishing/series/forschungen-in-ephesos",
@@ -1432,7 +1567,11 @@
       "review": "institutional",
       "perspective": "general",
       "evidenceUse": "supporting",
-      "identifiers": {}
+      "identifiers": {
+        "seriesAbbrev": "FiE",
+        "editors": "Martin Steskal; Andrea M. Pülz",
+        "openAccessArchive": "https://digi.ub.uni-heidelberg.de/diglit/fie"
+      }
     },
     "pcma-retaba-2011": {
       "canonicalUrl": "https://pcma.uw.edu.pl/en/research/season-by-season/tell-el-retaba-egypt-2011/",
@@ -1444,11 +1583,15 @@
       "review": "institutional",
       "perspective": "general",
       "evidenceUse": "high",
-      "identifiers": {}
+      "identifiers": {
+        "season": "2011",
+        "mission": "Polish-Slovak Archaeological Mission",
+        "directors": "Sławomir Rzepka; Jozef Hudec"
+      }
     },
     "pcma-retaba-pam23": {
       "canonicalUrl": "https://pcma.uw.edu.pl/2018/02/28/pam-23-1/",
-      "accessedAt": "2026-07-24",
+      "accessedAt": "2026-12-06",
       "publicationYear": 2014,
       "locatorType": "journal-article",
       "workType": "excavation-report",
@@ -1456,7 +1599,14 @@
       "review": "peer-reviewed",
       "perspective": "general",
       "evidenceUse": "high",
-      "identifiers": {}
+      "identifiers": {
+        "issn": "1234-5415",
+        "eissn": "2083-537X",
+        "journal": "Polish Archaeology in the Mediterranean",
+        "volume": "23/1",
+        "pages": "87-108",
+        "authors": "Sławomir Rzepka; Jozef Hudec; Łukasz Jarmużek; Malwina Piorun"
+      }
     },
     "sapienza-jericho-2019-2023": {
       "canonicalUrl": "https://iris.uniroma1.it/handle/11573/1729743",
@@ -1469,12 +1619,17 @@
       "perspective": "general",
       "evidenceUse": "high",
       "identifiers": {
-        "handle": "11573/1729743"
+        "handle": "11573/1729743",
+        "doi": "10.53131/VO2724-587X2024-2_4",
+        "authors": "Lorenzo Nigro; Jehad Yasine",
+        "journal": "Vicino Oriente",
+        "volume": "29",
+        "pages": "47-96"
       }
     },
     "sapienza-jericho-project": {
-      "canonicalUrl": "https://www.antichita.uniroma1.it/eng/jericho-tell-es-sultan",
-      "accessedAt": "2026-07-24",
+      "canonicalUrl": "https://dipantichita.web.uniroma1.it/en/tell-es-sultangerico",
+      "accessedAt": "2026-12-06",
       "publicationYear": null,
       "locatorType": "project-page",
       "workType": "research-project",
@@ -1482,12 +1637,15 @@
       "review": "institutional",
       "perspective": "general",
       "evidenceUse": "supporting",
-      "identifiers": {}
+      "identifiers": {
+        "director": "Lorenzo Nigro",
+        "formerUrl": "https://www.antichita.uniroma1.it/eng/jericho-tell-es-sultan"
+      }
     },
     "sapienza-jericho-urban-diversity": {
       "canonicalUrl": "https://iris.uniroma1.it/handle/11573/1680717",
-      "accessedAt": "2026-07-24",
-      "publicationYear": 2022,
+      "accessedAt": "2026-12-06",
+      "publicationYear": 2023,
       "locatorType": "journal-article",
       "workType": "archaeological-synthesis",
       "authority": "secondary",
@@ -1495,7 +1653,10 @@
       "perspective": "general",
       "evidenceUse": "high",
       "identifiers": {
-        "handle": "11573/1680717"
+        "handle": "11573/1680717",
+        "doi": "10.13173/9783447119030.399",
+        "author": "Lorenzo Nigro",
+        "pages": "399-414"
       }
     }
   },

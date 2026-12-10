@@ -583,8 +583,8 @@
     "names": {
       "ru": "Каинан (Лк 3:36)",
       "en": "Cainan",
-      "he": "Καιναν",
-      "greek": null
+      "he": null,
+      "greek": "Καιναν"
     },
     "gender": "m",
     "ref": "Лк 3:36 (LXX); Быт 10:24, 11:12 (MT — отсутствует)",
@@ -899,8 +899,8 @@
       "mt": {
         "ageAtSon": 100,
         "lifespan": 175,
-        "birthAM": 1948,
-        "deathAM": 2123
+        "birthAM": 2008,
+        "deathAM": 2183
       }
     },
     "disputed": null,
@@ -935,8 +935,8 @@
     "chronology": {
       "mt": {
         "lifespan": 127,
-        "birthAM": 1958,
-        "deathAM": 2085
+        "birthAM": 2018,
+        "deathAM": 2145
       }
     },
     "disputed": null,
@@ -971,8 +971,8 @@
       "mt": {
         "ageAtSon": 60,
         "lifespan": 180,
-        "birthAM": 2048,
-        "deathAM": 2228
+        "birthAM": 2108,
+        "deathAM": 2288
       }
     },
     "disputed": null,
@@ -1007,8 +1007,8 @@
     "chronology": {
       "mt": {
         "lifespan": 147,
-        "birthAM": 2108,
-        "deathAM": 2255
+        "birthAM": 2168,
+        "deathAM": 2315
       }
     },
     "disputed": null,
@@ -1152,7 +1152,7 @@
       "greek": null
     },
     "gender": "m",
-    "ref": "2Цар 5:14; Лк 3:31",
+    "ref": "2Цар 5:14; Лк 3:31; 1Пар 3:5",
     "firstRef": {
       "osis": "2Sa.5.14",
       "ru": "2Цар 5:14"
@@ -2044,10 +2044,7 @@
     "lineage": "neutral",
     "role": "patriarch",
     "era": "patriarchs",
-    "significance": {
-      "ru": "Неффалим",
-      "he": "נַפְתָּלִי"
-    },
+    "significance": "«Теревинф рослый, распускающий прекрасные ветви» (Быт 49:21).",
     "chronology": null,
     "disputed": null,
     "identity": {
@@ -2540,7 +2537,7 @@
     "lineage": "messianic",
     "role": "patriarch",
     "era": "patriarchs",
-    "significance": "Женился на Раав (блуднице Иерихонской). Предок Давида.",
+    "significance": "Отец Вооза от Раавы. Предок Давида.",
     "chronology": null,
     "disputed": null,
     "identity": {
@@ -4181,8 +4178,8 @@
     "names": {
       "ru": "Илий",
       "en": "Heli",
-      "he": "Ἠλὶ",
-      "greek": null
+      "he": null,
+      "greek": "Ἠλὶ"
     },
     "gender": "m",
     "ref": "Лк 3:23",
