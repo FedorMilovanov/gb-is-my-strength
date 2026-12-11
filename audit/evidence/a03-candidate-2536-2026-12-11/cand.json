@@ -1,0 +1,72 @@
+{
+  "desktop-light": {
+    "stage": {
+      "w": 920,
+      "h": 938
+    },
+    "stageInsideViewport": true,
+    "stageOverflowsWrapper": false,
+    "cardCount": 20,
+    "minW": 129.4,
+    "minH": 39.3,
+    "cardsBelow36h": 0,
+    "clustersDrawn": 0,
+    "bodyScrollW": 1440,
+    "innerW": 1440,
+    "horizontalScroll": false,
+    "errors": []
+  },
+  "desktop-dark": {
+    "stage": {
+      "w": 920,
+      "h": 938
+    },
+    "stageInsideViewport": true,
+    "stageOverflowsWrapper": false,
+    "cardCount": 20,
+    "minW": 129.4,
+    "minH": 39.3,
+    "cardsBelow36h": 0,
+    "clustersDrawn": 0,
+    "bodyScrollW": 1440,
+    "innerW": 1440,
+    "horizontalScroll": false,
+    "errors": [
+      "pageerror: TypeError: Cannot read properties of null (reading 'classList')"
+    ]
+  },
+  "mobile-light": {
+    "stage": {
+      "w": 390,
+      "h": 643
+    },
+    "stageInsideViewport": true,
+    "stageOverflowsWrapper": false,
+    "cardCount": 20,
+    "minW": 57.1,
+    "minH": 17.4,
+    "cardsBelow36h": 19,
+    "clustersDrawn": 0,
+    "bodyScrollW": 390,
+    "innerW": 390,
+    "horizontalScroll": false,
+    "errors": []
+  },
+  "mobile-land": {
+    "stage": {
+      "w": 844,
+      "h": 651
+    },
+    "stageInsideViewport": true,
+    "stageOverflowsWrapper": false,
+    "cardCount": 20,
+    "minW": 85.7,
+    "minH": 26,
+    "cardsBelow36h": 19,
+    "clustersDrawn": 0,
+    "bodyScrollW": 844,
+    "innerW": 844,
+    "horizontalScroll": false,
+    "errors": []
+  }
+}
