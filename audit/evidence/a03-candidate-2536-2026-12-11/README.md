@@ -62,3 +62,30 @@ state most plausibly belongs to the pull-request merge ref against a newer `main
 
 Measurement only. No aesthetic verdict, no acceptance, no merge recommendation. Print/PDF and
 vector export of the candidate were **not** exercised in this pass.
+
+## Second pass — head `b4ebe32779812a866abbe5952c00bc80559d4278` (2026-12-11T12:02Z)
+
+Re-measured after the candidate added `scripts/genealogy-browser-contract.mjs`, mobile panel
+auto-collapse and L1 label compaction.
+
+Fixed, verified: L1 text collisions **103 px² → 0**; mobile stage 390×643 → **390×699** with
+panels auto-closed below 960×520; production-like build **exit 0** (the two red checks of the
+previous head no longer reproduce locally).
+
+Still open, same numbers: spine remains one `<line>` `strokeWidth 5.5` with no legal marker
+(0 matches for "по закону/legal/Мф 1:16" in the view); 13 clusters drawn of which 3 empty
+(min gap 18 units, bbox 1032×1266); `house-of-david` 69 of 70 (`cosam`); mobile 57×17 px,
+19 of 20 cards under 36 px; landscape 86×26, same ratio.
+
+Print and vector export (new in this pass):
+- scene SVG 57 KB: **50 `<text>`, 208 `<path>`, 33 `<rect>`, 158 `<circle>`, 0 `<image>`,
+  0 `<foreignObject>`, 0 data-URI rasters** — genuinely vector, viewBox `0 0 920 938`;
+- at A4 content width (794 px) the scene scales to exactly 794, `clippedBy = 0`, no overflow;
+- printed height 1019 px against ≈1024 px usable A4 height — fits by ~5 px;
+- PDF 4 pages, 181 636 B, scene visible (`display:block`);
+- **defect:** print media keeps interactive chrome (topbar buttons «Эпохи / Навигатор / Мф / Лк /
+  Тур», «Классический граф», theme and search icons). A `@media print` rule should hide controls
+  and give the atlas its own page.
+
+Frames: `cand-b4ebe327-print-a4.png`, `cand-b4ebe327-mobile.png`; numbers:
+`cand-b4ebe327-measure.json`.
