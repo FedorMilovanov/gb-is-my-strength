@@ -1825,9 +1825,77 @@ async function assertSpatialAtlasBrowserContract(browser, baseUrl) {
             `Desktop L0 overlap: ${desktopL0Boxes[i].id} vs ${desktopL0Boxes[j].id}`);
         }
       }
+      // F-C2 desktop: topbar controls must not collide with each other or #themeToggle, and Jesus must clear .g09-legend
+      const desktopClearance = await page.evaluate(() => {
+        const items = [...document.querySelectorAll('.g09-topbar button, .g09-topbar [data-g09-level-badge]')].map(el => {
+          const r = el.getBoundingClientRect();
+          return { text: (el.textContent || '').trim(), x: r.x, y: r.y, width: r.width, height: r.height };
+        });
+        const theme = document.querySelector('#themeToggle')?.getBoundingClientRect();
+        const legend = document.querySelector('.g09-legend')?.getBoundingClientRect();
+        const jesus = document.querySelector('[data-g09-anchor="jesus"]')?.getBoundingClientRect();
+        return {
+          items,
+          theme: theme ? { x: theme.x, y: theme.y, width: theme.width, height: theme.height } : null,
+          legendTop: legend?.top ?? null,
+          jesusBottom: jesus?.bottom ?? null,
+        };
+      });
+      for (let i = 0; i < desktopClearance.items.length; i++) {
+        if (desktopClearance.theme) {
+          assert.equal(overlap(desktopClearance.items[i], desktopClearance.theme), false,
+            `Desktop header collides with #themeToggle: ${desktopClearance.items[i].text}`);
+        }
+        for (let j = i + 1; j < desktopClearance.items.length; j++) {
+          assert.equal(overlap(desktopClearance.items[i], desktopClearance.items[j]), false,
+            `Desktop header collision: ${desktopClearance.items[i].text} vs ${desktopClearance.items[j].text}`);
+        }
+      }
+      if (desktopClearance.legendTop !== null && desktopClearance.jesusBottom !== null) {
+        assert.ok(desktopClearance.jesusBottom <= desktopClearance.legendTop,
+          `Jesus anchor bottom (${desktopClearance.jesusBottom}) overlaps legend (${desktopClearance.legendTop})`);
+      }
+
       const overflowDesktop = await page.evaluate(() => document.documentElement.scrollWidth > window.innerWidth);
       assert.equal(overflowDesktop, false, 'Spatial L0 desktop horizontal overflow');
       await spatial.screenshot({ path: path.join(REPORT_DIR, 'spatial-l0-1440x1000-light.png'), animations: 'disabled' });
+
+      // Print media check & A4 PDF export verification
+      await page.emulateMedia({ media: 'print' });
+      const printState = await page.evaluate(() => {
+        const hiddenSelectors = [
+          '.g09-topbar__breadcrumbs',
+          '.g09-topbar__actions',
+          '.g09-left-rail',
+          '.g09-right-rail',
+          '.g09-legend',
+          '#themeToggle',
+        ];
+        const hiddenOk = hiddenSelectors.every(sel => {
+          const el = document.querySelector(sel);
+          return !el || getComputedStyle(el).display === 'none';
+        });
+        const svgRect = document.querySelector('[data-g09-stage] .g09-svg')?.getBoundingClientRect();
+        return {
+          hiddenOk,
+          svgW: svgRect?.width ?? 0,
+          svgH: svgRect?.height ?? 0,
+        };
+      });
+      assert.equal(printState.hiddenOk, true, 'Print media must hide spatial interactive controls and theme toggle');
+      assert.ok(printState.svgW >= 500 && printState.svgH >= 400,
+        `Print vector SVG stage unexpectedly small: ${JSON.stringify(printState)}`);
+      const pdfBytes = await page.pdf({ format: 'A4', printBackground: true });
+      assert.ok(pdfBytes.length > 10000, `Spatial print PDF unexpectedly small: ${pdfBytes.length} bytes`);
+      await page.emulateMedia({ media: 'screen' });
+      console.log('[genealogy] spatial-atlas desktop metrics:', JSON.stringify({
+        l0Items: desktopL0Boxes.length,
+        headerControls: desktopClearance.items.length,
+        jesusBottom: Math.round(desktopClearance.jesusBottom ?? 0),
+        legendTop: Math.round(desktopClearance.legendTop ?? 0),
+        printPdfBytes: pdfBytes.length,
+        printSvg: `${Math.round(printState.svgW)}x${Math.round(printState.svgH)}`,
+      }));
 
       // Drill into Jacob 12 Tribes (REF06)
       await page.locator('[data-g09-cluster-node="tribes-12"]').click();
@@ -1882,6 +1950,7 @@ async function assertSpatialAtlasBrowserContract(browser, baseUrl) {
       const spatial = page.locator('[data-g09-spatial]');
       await spatial.waitFor({ state: 'visible' });
       await spatial.scrollIntoViewIfNeeded();
+      await page.waitForTimeout(350);
       assert.equal(await spatial.getAttribute('data-g09-level'), 'l0');
       const mobileL0Boxes = await page.locator('[data-g09-anchor], [data-g09-cluster-node]').evaluateAll(els =>
         els.map(el => {
@@ -1906,6 +1975,62 @@ async function assertSpatialAtlasBrowserContract(browser, baseUrl) {
       }
       const overflowMobile = await page.evaluate(() => document.documentElement.scrollWidth > window.innerWidth);
       assert.equal(overflowMobile, false, 'Spatial L0 mobile horizontal overflow');
+
+      // F-C2 mobile: check topbar clearances vs .mcp-top (if shown) and #themeToggle, and verify Navigator search clears H1 & topbar titles
+      const mobileTopCheck = await page.evaluate(() => {
+        const mcpTop = document.querySelector('.mobile-chrome.is-shown .mcp-top')?.getBoundingClientRect() ?? null;
+        const theme = document.querySelector('#themeToggle')?.getBoundingClientRect() ?? null;
+        const items = [...document.querySelectorAll('.g09-topbar__titles, .g09-topbar button, .g09-topbar [data-g09-level-badge]')].map(el => {
+          const r = el.getBoundingClientRect();
+          return { text: (el.textContent || '').trim().slice(0, 32), x: r.x, y: r.y, width: r.width, height: r.height };
+        });
+        return {
+          mcpTop: mcpTop ? { x: mcpTop.x, y: mcpTop.y, width: mcpTop.width, height: mcpTop.height } : null,
+          theme: theme ? { x: theme.x, y: theme.y, width: theme.width, height: theme.height } : null,
+          items,
+        };
+      });
+      for (const item of mobileTopCheck.items) {
+        if (mobileTopCheck.mcpTop) {
+          assert.equal(overlap(item, mobileTopCheck.mcpTop), false,
+            `Mobile topbar item overlaps .mcp-top: ${item.text}`);
+        }
+        if (mobileTopCheck.theme) {
+          assert.equal(overlap(item, mobileTopCheck.theme), false,
+            `Mobile topbar item overlaps #themeToggle: ${item.text}`);
+        }
+      }
+
+      // Open Navigator on mobile -> verify #g09-spatial-search clears H1 and topbar titles -> close Navigator
+      await page.locator('[data-g09-nav-toggle]').click();
+      await page.locator('#g09-spatial-search').waitFor({ state: 'visible' });
+      const searchClearance = await page.evaluate(() => {
+        const search = document.querySelector('#g09-spatial-search')?.getBoundingClientRect();
+        const h1 = document.querySelector('#genealogy-department-title')?.getBoundingClientRect();
+        const titles = document.querySelector('.g09-topbar__titles')?.getBoundingClientRect();
+        return {
+          search: search ? { x: search.x, y: search.y, width: search.width, height: search.height } : null,
+          h1: h1 ? { x: h1.x, y: h1.y, width: h1.width, height: h1.height } : null,
+          titles: titles ? { x: titles.x, y: titles.y, width: titles.width, height: titles.height } : null,
+        };
+      });
+      assert.ok(searchClearance.search && searchClearance.search.height >= 40, 'Mobile #g09-spatial-search missing or undersized');
+      if (searchClearance.h1) {
+        assert.equal(overlap(searchClearance.search, searchClearance.h1), false,
+          'Mobile #g09-spatial-search overlaps H1');
+      }
+      if (searchClearance.titles) {
+        assert.equal(overlap(searchClearance.search, searchClearance.titles), false,
+          'Mobile #g09-spatial-search overlaps .g09-topbar__titles');
+      }
+      await page.locator('[data-g09-nav-toggle]').click();
+
+      console.log('[genealogy] spatial-atlas mobile metrics:', JSON.stringify({
+        l0Items: mobileL0Boxes.length,
+        minCardHeight: Math.round(Math.min(...mobileL0Boxes.map(b => b.height))),
+        mcpShown: Boolean(mobileTopCheck.mcpTop),
+        topbarItems: mobileTopCheck.items.length,
+      }));
       await spatial.screenshot({ path: path.join(REPORT_DIR, 'spatial-l0-390x844-light.png'), animations: 'disabled' });
 
       // Pan mobile L0 canvas downward to bring Tribes 12 into the visible stage before tapping

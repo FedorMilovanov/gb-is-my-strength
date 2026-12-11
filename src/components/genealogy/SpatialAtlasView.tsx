@@ -560,10 +560,10 @@ export function SpatialAtlasView({
         </nav>
 
         <div className="g09-topbar__actions">
-          <button type="button" className="g09-btn" onClick={() => setLeftOpen(v => !v)} aria-expanded={leftOpen}>
+          <button type="button" className="g09-btn" onClick={() => setLeftOpen(v => !v)} aria-expanded={leftOpen} data-g09-era-toggle>
             Эпохи
           </button>
-          <button type="button" className="g09-btn" onClick={() => setRightOpen(v => !v)} aria-expanded={rightOpen}>
+          <button type="button" className="g09-btn" onClick={() => setRightOpen(v => !v)} aria-expanded={rightOpen} data-g09-nav-toggle>
             Навигатор
           </button>
           <button type="button" className="g09-btn" onClick={onOpenSplit}>
