@@ -23,3 +23,7 @@ These remain remotely embedded from Wikimedia Commons for now; their exact file 
 - Great Isaiah Scroll, Isaiah 53 section: Ardon Bar Hama, Public Domain Mark.
 
 Do not reuse the RINBE Figure 21 excavation photograph of prism EŞ 7834 without separately clearing its museum/archive rights.
+
+## Social preview
+
+The page uses the existing site-owned `images/og-preview-1200x630.webp` as its 1200×630 social preview. This is a general editorial illustration, not a photograph of BM 114789. The authentic Zunkir photograph remains the article's displayed artifact image and the structured-data primary image.
