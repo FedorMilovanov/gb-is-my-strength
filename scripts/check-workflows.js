@@ -700,11 +700,12 @@ function validateAstroTypecheckOwnership({ searchModal, nativeSource, astroBuild
   if (!preservation || !/native-source-contract-astro\.log/.test(preservation[0])) {
     failures.push('Native Source must retain the dedicated Astro diagnostic artifact');
   }
-  if (!preservation || !/astro:check/.test(preservation[0]) || !/astro-cli/.test(preservation[0])) {
-    failures.push('Native Source diagnostic extraction must delimit the embedded Astro check');
+  if (!preservation || !/astro:check/.test(preservation[0])
+      || !/Result/.test(preservation[0]) || !/stripVTControlCharacters/.test(preservation[0])) {
+    failures.push('Native Source diagnostic extraction must delimit the embedded Astro check by its real result summary');
   }
-  if (!/npm run astro:check/.test(astroBuild) || !/node scripts\/astro-cli\.mjs build/.test(astroBuild)) {
-    failures.push('astro:build must retain its embedded Astro check before the Astro build');
+  if (!astroBuild.includes('npm run astro:check && node scripts/astro-cli.mjs build')) {
+    failures.push('astro:build must retain its embedded Astro check immediately before the Astro build');
   }
   return failures;
 }
@@ -743,6 +744,54 @@ function runAstroTypecheckOwnershipMutationSuite(input) {
   return failures;
 }
 
+// Execute the real workflow heredoc against representative npm/Astro logs.
+// The fixture deliberately does not echo the nested astro-cli build command:
+// npm only echoes the outer astro:build script, as shown by hosted artifacts.
+function runNativeAstroDiagnosticFixtures(nativeSource) {
+  const match = nativeSource.match(/^ {10}node --input-type=module <<'NODE'\n([\s\S]*?)^ {10}NODE$/m);
+  if (!match) return ['native Astro diagnostic heredoc is missing'];
+  const source = match[1].replace(/^ {10}/gm, '');
+  const header = '> gb-is-my-strength@1.6.3 astro:check';
+  const summary = ['Result (689 files):', '- 0 errors', '- 0 warnings', '- 6 hints'].join('\n');
+  const tail = '\u001b[34m[build]\u001b[39m output: static\nDIST-POSTBUILD';
+  const failedSummary = ['Result (689 files):', '- 1 error', '- 0 warnings', '- 6 hints'].join('\n');
+  const fixtures = [
+    { name: 'actual npm output ends at Astro summary', input: header + '\n[check] diagnostics\n' + summary + '\n\n' + tail, outcome: 'success', status: 0, include: '- 6 hints', exclude: 'DIST-POSTBUILD' },
+    { name: 'later build failure does not contaminate Astro log', input: header + '\n[check] diagnostics\n' + summary + '\n\n' + tail, outcome: 'failure', status: 0, include: '- 6 hints', exclude: 'DIST-POSTBUILD' },
+    { name: 'failed Astro check retains error summary', input: header + '\n[check] diagnostics\n' + failedSummary, outcome: 'failure', status: 0, include: '- 1 error' },
+    { name: 'failed Astro check without summary retains raw output', input: header + '\n[check] incomplete diagnostic output', outcome: 'failure', status: 0, include: '[check] incomplete diagnostic output' },
+    { name: 'successful build without Astro marker fails closed', input: tail, outcome: 'success', status: 1, include: 'was not reached' },
+    { name: 'successful build without Astro summary fails closed', input: header + '\n[check] incomplete', outcome: 'success', status: 1, include: '[check] incomplete' },
+    { name: 'duplicate Astro marker fails closed', input: header + '\n' + summary + '\n' + header + '\n' + summary, outcome: 'success', status: 1, include: '- 6 hints' },
+    { name: 'pre-check build failure preserves context', input: 'PRECHECK-ERROR', outcome: 'failure', status: 0, include: 'was not reached' },
+  ];
+  const failures = [];
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'gb-astro-diagnostics-'));
+  try {
+    fs.mkdirSync(path.join(dir, 'reports'));
+    for (const fixture of fixtures) {
+      fs.writeFileSync(path.join(dir, 'reports/native-source-contract-build.log'), fixture.input);
+      const run = spawnSync(process.execPath, ['--input-type=module'], {
+        cwd: dir,
+        input: source,
+        encoding: 'utf8',
+        env: { ...process.env, BUILD_OUTCOME: fixture.outcome },
+        timeout: 10000,
+      });
+      const output = fs.existsSync(path.join(dir, 'reports/native-source-contract-astro.log'))
+        ? fs.readFileSync(path.join(dir, 'reports/native-source-contract-astro.log'), 'utf8')
+        : '';
+      if (run.status !== fixture.status || !output.includes(fixture.include)
+          || (fixture.exclude && output.includes(fixture.exclude))) {
+        failures.push(fixture.name + ': diagnostic fixture failed');
+      }
+    }
+  } finally {
+    fs.rmSync(dir, { recursive: true, force: true });
+  }
+  return failures;
+}
+
 function checkAstroTypecheckOwnership(workflowTexts, scripts) {
   const input = {
     searchModal: workflowTexts['.github/workflows/search-modal-contract.yml'] || read('.github/workflows/search-modal-contract.yml'),
@@ -754,6 +803,9 @@ function checkAstroTypecheckOwnership(workflowTexts, scripts) {
   }
   for (const failure of runAstroTypecheckOwnershipMutationSuite(input)) {
     issues.push('Astro typecheck ownership mutation: ' + failure);
+  }
+  for (const failure of runNativeAstroDiagnosticFixtures(input.nativeSource)) {
+    issues.push('Native Astro diagnostic fixture: ' + failure);
   }
 }
 
