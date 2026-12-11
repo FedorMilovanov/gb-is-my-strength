@@ -19,6 +19,8 @@ function validate(source) {
   const freezeCall = source.indexOf('await freezeCaptureAnimations(page);');
   const heroValidate = source.indexOf('await validateHeroCaptureState(page, route, heroBefore);');
   const validateCapture = source.indexOf('await validateRevealCaptureState(page, route, revealsBefore);');
+  const mediaSettle = source.indexOf('const mediaBefore = await settleMediaCaptureState(page, route);');
+  const mediaValidate = source.indexOf('await validateMediaCaptureState(page, route, mediaBefore);');
   const screenshot = source.indexOf('await page.screenshot({ path: outFile');
 
   if (warm === -1) problems.push('warm-scroll marker missing');
@@ -28,6 +30,7 @@ function validate(source) {
   if (validateCapture === -1) problems.push('post-freeze route capture validation missing');
   if (screenshot === -1) problems.push('screenshot call missing');
   if (heroSettle === -1 || freezeCall === -1 || heroValidate === -1) problems.push('hero pre/post capture guard missing');
+  if (!(heroSettle < mediaSettle && mediaSettle < freezeCall && heroValidate < mediaValidate && mediaValidate < screenshot)) problems.push('media readiness must be proven before freeze and revalidated before PNG');
   if (![warm, prime, settle, heroSettle, freeze, freezeCall, validateCapture, heroValidate, screenshot].some((index) => index === -1)
       && !(warm < prime && prime < settle && settle < heroSettle && heroSettle < freeze && freeze < freezeCall && freezeCall < validateCapture && validateCapture < heroValidate && heroValidate < screenshot)) {
     problems.push('required order is warm-scroll → per-section prime → settle → freeze → validate → screenshot');
@@ -53,6 +56,10 @@ function validate(source) {
     'throw new Error(\'capture pair failed: ',
     'Math.abs(item.opacity - original.opacity) > 0.005',
     'const ready = !pending && (decorative || (rendered && opacity >= 0.98))',
+    'media not ready before capture',
+    'media decode failed before capture',
+    'await images[index].decode()',
+    'assertMediaCaptureState(route, before, after)',
   ]) {
     if (!source.includes(marker)) problems.push(`missing fail-closed marker: ${marker}`);
   }
@@ -99,6 +106,9 @@ const mutations = [
   source.replace('Math.abs(item.opacity - original.opacity) > 0.005', 'false'),
   source.replace('|| Math.abs(item.opacity - original.opacity) > 0.005;\n  })) {', '|| false;\n  })) {'),
   source.replace('const ready = !pending && (decorative || (rendered && opacity >= 0.98))', 'const ready = !pending && rendered && opacity >= 0.98'),
+  source.replace('const mediaBefore = await settleMediaCaptureState(page, route);', '// removed media settle'),
+  source.replace('await validateMediaCaptureState(page, route, mediaBefore);', '// removed media revalidation'),
+  source.replace('await images[index].decode()', 'void images[index]'),
 ];
 
 mutations.forEach((mutation, index) => {
@@ -157,7 +167,7 @@ async function testCapturePublication(captureBestPair) {
 // Run the actual production capture functions against browser fixtures, not a
 // separately implemented approximation. The CI step runs after browser install.
 if (process.argv.includes('--browser')) (async () => {
-  const { captureBestPair, primeRevealObservers, settleRevealState, validateRevealCaptureState, settleHeroCaptureState, freezeCaptureAnimations, validateHeroCaptureState } = require('./visual-parity-screenshots.js');
+  const { captureBestPair, primeRevealObservers, settleRevealState, validateRevealCaptureState, settleHeroCaptureState, freezeCaptureAnimations, validateHeroCaptureState, settleMediaCaptureState, validateMediaCaptureState } = require('./visual-parity-screenshots.js');
   await testCapturePublication(captureBestPair);
   const { chromium } = require('playwright');
   const browser = await chromium.launch();
@@ -227,6 +237,33 @@ if (process.argv.includes('--browser')) (async () => {
         assert.equal(await page.locator('[hidden]').evaluate(el => getComputedStyle(el).display), 'none');
         await page.locator('#stats').evaluate(el => el.classList.remove('h-in'));
         await assert.rejects(validateRevealCaptureState(page, '/hard-texts/', revealed), /reveal capture state lost/);
+        // Actual image elements: load/decode failure, hidden cover, optional
+        // closed media and post-freeze source drift must not be a green capture.
+        const image = 'data:image/svg+xml,' + encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" width="32" height="24"><rect width="32" height="24" fill="red"/></svg>');
+        const cover = '<div class="h-featured-img-wrap" style="width:160px;height:120px"><img id="cover" width="160" height="120" src="' + image + '"></div>';
+        await page.setContent(cover + '<div hidden><img src="data:image/png;base64,invalid"></div>');
+        const media = await settleMediaCaptureState(page, '/fixture/', true, 1000);
+        assert.equal(media.images.length, 1);
+        assert.equal(media.images[0].cover, true);
+        await freezeCaptureAnimations(page);
+        await validateMediaCaptureState(page, '/fixture/', media, true);
+        await page.locator('#cover').evaluate(img => img.style.opacity = '0');
+        await assert.rejects(validateMediaCaptureState(page, '/fixture/', media, true), /media capture state changed/);
+        await assert.rejects(settleMediaCaptureState(page, '/fixture/', true, 250), /media not ready/);
+        await page.setContent(cover.replace(image, 'data:image/png;base64,invalid'));
+        await assert.rejects(settleMediaCaptureState(page, '/fixture/', true, 250), /media not ready/);
+        await page.setContent(cover);
+        await page.locator('#cover').evaluate(img => { img.decode = () => Promise.reject(new Error('decode failure fixture')); });
+        await assert.rejects(settleMediaCaptureState(page, '/fixture/', true, 1000), /media decode failed/);
+        await page.setContent(cover);
+        const intact = await settleMediaCaptureState(page, '/fixture/', true, 1000);
+        await page.locator('#cover').evaluate(img => img.src = 'data:image/png;base64,invalid');
+        await assert.rejects(validateMediaCaptureState(page, '/fixture/', intact, true), /media capture state changed/);
+        await page.setContent('<img width="40" height="40" data-broken-ok="1" src="data:image/png;base64,invalid">');
+        assert.equal((await settleMediaCaptureState(page, '/fixture/', true, 1000)).images.length, 1);
+        await page.setContent(cover.replace('id="cover"', 'id="cover" data-broken-ok="1"').replace(image, 'data:image/png;base64,invalid'));
+        await assert.rejects(settleMediaCaptureState(page, '/fixture/', true, 250), /media not ready/);
+        console.log('Media capture contract: PASS at ' + width + 'px (decoded cover, hidden optional, missing/broken cover, decode rejection, post-freeze drift, scoped explicit exemption).');
         // Keep Home's stricter inventory and body contract as a real witness.
         await page.setContent('<section class="h-reveal" style="opacity:1">one</section>');
         await assert.rejects(settleRevealState(page, '/', 300), /home reveal inventory incomplete/);

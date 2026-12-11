@@ -293,32 +293,91 @@ async function validateHeroCaptureState(page, route, before) {
   return after;
 }
 
+// Image readiness belongs to the actual captured surface, not a successful HTTP
+// request or an elapsed sleep. Closed/hidden optional images are not required;
+// an image in a displayed editorial cover must actually be rendered.
+function mediaCaptureProbe({ report, fullPage }) {
+  const covers = '.h-featured-img-wrap, .h-article-thumb:not(.h-article-thumb--planned)';
+  function surface(node) {
+    const rect = node.getBoundingClientRect();
+    let opacity = 1, visible = rect.width > 0 && rect.height > 0;
+    for (let e = node; e; e = e.parentElement) {
+      const css = getComputedStyle(e);
+      opacity *= Number(css.opacity);
+      if (css.display === 'none' || css.visibility !== 'visible' || css.contentVisibility === 'hidden') visible = false;
+    }
+    const inScope = fullPage || (rect.bottom > 0 && rect.right > 0 && rect.top < innerHeight && rect.left < innerWidth);
+    return { visible: visible && opacity > 0.01 && inScope, opacity };
+  }
+  const images = Array.from(document.images).flatMap((img, index) => {
+    const cover = img.closest(covers);
+    const requiredCover = cover && surface(cover).visible;
+    const rendered = surface(img);
+    if (!requiredCover && !rendered.visible) return [];
+    const src = img.currentSrc || img.getAttribute('src') || '';
+    const allowedBroken = !requiredCover && img.dataset.brokenOk === '1';
+    const ready = Boolean(src && img.complete && img.naturalWidth > 0 && img.naturalHeight > 0);
+    return [{ index, src, cover: Boolean(requiredCover), rendered: rendered.visible, opacity: rendered.opacity,
+      complete: img.complete, width: img.naturalWidth, height: img.naturalHeight,
+      allowedBroken, ready: rendered.visible && (ready || allowedBroken), decodedRequired: ready }];
+  });
+  const errors = images.filter(item => !item.ready);
+  return report ? { images, errors } : errors.length === 0;
+}
+
+async function settleMediaCaptureState(page, route, fullPage = FULL_PAGE, timeout = 15000) {
+  try {
+    await page.waitForFunction(mediaCaptureProbe, { report: false, fullPage }, { timeout });
+  } catch (error) {
+    throw new Error('media not ready before capture: ' + route + ' ' + JSON.stringify(await page.evaluate(mediaCaptureProbe, { report: true, fullPage })), { cause: error });
+  }
+  const state = await page.evaluate(mediaCaptureProbe, { report: true, fullPage });
+  if (state.errors.length) throw new Error('media not ready before capture: ' + route + ' ' + JSON.stringify(state.errors));
+  const decoded = await page.evaluate(async ({ indexes, timeout }) => {
+    const images = Array.from(document.images);
+    let timer;
+    try {
+      return await Promise.race([
+        Promise.all(indexes.map(async index => {
+          try { await images[index].decode(); return null; }
+          catch (error) { return { index, error: String(error) }; }
+        })),
+        new Promise(resolve => { timer = setTimeout(() => resolve([{ error: 'image decode timeout' }]), timeout); }),
+      ]);
+    } finally { clearTimeout(timer); }
+  }, { indexes: state.images.filter(item => item.decodedRequired).map(item => item.index), timeout });
+  if (decoded.some(Boolean)) throw new Error('media decode failed before capture: ' + route + ' ' + JSON.stringify(decoded.filter(Boolean)));
+  const after = await page.evaluate(mediaCaptureProbe, { report: true, fullPage });
+  assertMediaCaptureState(route, state, after);
+  return after;
+}
+
+function assertMediaCaptureState(route, before, after) {
+  if (after.errors.length || after.images.length !== before.images.length || after.images.some((item, index) => {
+    const original = before.images[index];
+    return item.index !== original.index || item.src !== original.src || item.width !== original.width ||
+      item.height !== original.height || item.cover !== original.cover || item.decodedRequired !== original.decodedRequired ||
+      (item.cover && Math.abs(item.opacity - original.opacity) > 0.005);
+  })) throw new Error('media capture state changed: ' + route + ' ' + JSON.stringify({ before, after }));
+}
+
+async function validateMediaCaptureState(page, route, before, fullPage = FULL_PAGE) {
+  const after = await page.evaluate(mediaCaptureProbe, { report: true, fullPage });
+  assertMediaCaptureState(route, before, after);
+  return after;
+}
+
 async function screenshot(page, baseUrl, route, viewport, outFile) {
   await page.setViewportSize({ width: viewport.width, height: viewport.height });
   const url = baseUrl.replace(/\/$/, '') + route;
   await page.goto(url, { waitUntil: 'networkidle', timeout: 30_000 }).catch((e) => {
     throw new Error(`goto ${url} failed: ${e.message}`);
   });
-  // Force eager loading for ALL images and decode them before the warm-scroll pass.
-  await page.evaluate(async () => {
-    const imgs = Array.from(document.querySelectorAll('img'));
-    imgs.forEach((img) => { try { img.loading = 'eager'; } catch {} });
-    imgs.forEach((img) => {
-      const ds = img.getAttribute('data-src');
-      if (ds && !img.src) img.src = ds;
-      const dss = img.getAttribute('data-srcset');
-      if (dss && !img.srcset) img.srcset = dss;
-    });
-    await Promise.allSettled(
-      imgs.map((img) => (img.complete && img.naturalWidth > 0)
-        ? img.decode().catch(() => undefined)
-        : new Promise((res) => {
-            img.addEventListener('load', () => res(), { once: true });
-            img.addEventListener('error', () => res(), { once: true });
-            setTimeout(res, 8000);
-          })),
-    );
-  }).catch(() => {});
+  // Eager scheduling is capture setup, not a repair of missing product URLs.
+  // Never synthesize src/srcset from data attributes: the real runtime owns them.
+  await page.evaluate(() => {
+    for (const img of document.images) img.loading = 'eager';
+  });
   await page.evaluate(async () => {
     const h = document.documentElement.scrollHeight;
     // Warm up long pages twice: lazy media/intersection observers and sticky rails
@@ -339,19 +398,17 @@ async function screenshot(page, baseUrl, route, viewport, outFile) {
   // Fail closed if product content has not naturally appeared.
   const revealsBefore = await settleRevealState(page, route);
   const heroBefore = await settleHeroCaptureState(page, route);
+  const mediaBefore = await settleMediaCaptureState(page, route);
 
   // Freeze only after observers, lazy media and reveal animations have reached
   // their final state. Never add reveal classes or force visibility for capture.
   await freezeCaptureAnimations(page);
 
   await page.waitForLoadState('networkidle', { timeout: 10_000 }).catch(() => {});
-  await page.waitForFunction(() => {
-    const imgs = Array.from(document.querySelectorAll('img'));
-    return imgs.every((img) => img.complete && (img.naturalWidth > 0 || img.dataset.brokenOk === '1'));
-  }, { timeout: 15_000 }).catch(() => {});
   await page.waitForTimeout(400);
   await validateRevealCaptureState(page, route, revealsBefore);
   await validateHeroCaptureState(page, route, heroBefore);
+  await validateMediaCaptureState(page, route, mediaBefore);
   // Always ensure outFile dir exists (defensive for retry)
   fs.mkdirSync(path.dirname(outFile), { recursive: true });
   await page.screenshot({ path: outFile, fullPage: FULL_PAGE });
@@ -536,7 +593,7 @@ function writeSummary(OUT_DIR, summary) {
   } catch (_) {}
 }
 
-module.exports = { captureBestPair, primeRevealObservers, settleRevealState, validateRevealCaptureState, settleHeroCaptureState, freezeCaptureAnimations, validateHeroCaptureState };
+module.exports = { captureBestPair, primeRevealObservers, settleRevealState, validateRevealCaptureState, settleHeroCaptureState, freezeCaptureAnimations, validateHeroCaptureState, settleMediaCaptureState, validateMediaCaptureState };
 
 // ---------- main ----------
 if (require.main === module) (async () => {
