@@ -890,30 +890,7 @@ export function SpatialAtlasView({
                     const isJacob = anchor.id === 'jacob';
                     const tribesCluster = sceneData.clusters.find(c => c.id === 'tribes-12');
                     return (
-                      <g
-                        key={anchor.id}
-                        opacity={dimmed ? 0.25 : 1}
-                        className="g09-node g09-node--interactive"
-                        data-spatial-hit="true"
-                        data-g09-anchor={anchor.id}
-                        role="button"
-                        tabIndex={0}
-                        aria-label={`${anchor.label} (${anchor.ref}) — ${isJacob ? 'открыть 12 колен или сведения' : 'открыть сведения'}`}
-                        onClick={() => {
-                          if (isJacob && tribesCluster) {
-                            handleEnterCluster(tribesCluster);
-                          } else if (anchor.person) {
-                            handleOpenPerson(anchor.person);
-                          }
-                        }}
-                        onKeyDown={e => {
-                          if (e.key === 'Enter' || e.key === ' ') {
-                            e.preventDefault();
-                            if (isJacob && tribesCluster) handleEnterCluster(tribesCluster);
-                            else if (anchor.person) handleOpenPerson(anchor.person);
-                          }
-                        }}
-                      >
+                      <g key={anchor.id} opacity={dimmed ? 0.25 : 1}>
                         {anchor.messiah && (
                           <ChristAureole
                             cx={anchor.x + anchor.w / 2}
@@ -923,60 +900,83 @@ export function SpatialAtlasView({
                             dark={dark}
                           />
                         )}
-                        <rect
-                          x={anchor.x}
-                          y={anchor.y}
-                          width={anchor.w}
-                          height={anchor.h}
-                          rx={anchor.h / 2}
-                          fill="url(#g09-card-grad)"
-                          stroke={isSelected ? palette.goldHi : palette.gold}
-                          strokeWidth={anchor.messiah || isSelected ? '2.6' : '2'}
-                          filter="url(#g09-card-shadow)"
-                        />
-                        <circle
-                          cx={anchor.x + 30}
-                          cy={anchor.y + anchor.h / 2}
-                          r="17"
-                          fill={palette.paper0}
-                          stroke={palette.gold}
-                          strokeWidth="1.2"
-                        />
-                        <SpatialIcon
-                          id={anchor.icon}
-                          x={anchor.x + 19}
-                          y={anchor.y + anchor.h / 2 - 11}
-                          size={22}
-                          color={palette.goldLo}
-                        />
-                        <text
-                          x={anchor.x + 56}
-                          y={anchor.y + (anchor.subtitle ? (isCompactStage && !anchor.messiah ? 22 : 27) : (isCompactStage && !anchor.messiah ? 27 : 31))}
-                          fill={palette.ink}
-                          fontSize={anchor.messiah ? '16' : '15'}
-                          fontWeight="700"
+                        <g
+                          className="g09-node g09-node--interactive"
+                          data-spatial-hit="true"
+                          data-g09-anchor={anchor.id}
+                          role="button"
+                          tabIndex={0}
+                          aria-label={`${anchor.label} (${anchor.ref}) — ${isJacob ? 'открыть 12 колен или сведения' : 'открыть сведения'}`}
+                          onClick={() => {
+                            if (isJacob && tribesCluster) {
+                              handleEnterCluster(tribesCluster);
+                            } else if (anchor.person) {
+                              handleOpenPerson(anchor.person);
+                            }
+                          }}
+                          onKeyDown={e => {
+                            if (e.key === 'Enter' || e.key === ' ') {
+                              e.preventDefault();
+                              if (isJacob && tribesCluster) handleEnterCluster(tribesCluster);
+                              else if (anchor.person) handleOpenPerson(anchor.person);
+                            }
+                          }}
                         >
-                          {anchor.label}
-                        </text>
-                        {anchor.subtitle && (
+                          <rect
+                            x={anchor.x}
+                            y={anchor.y}
+                            width={anchor.w}
+                            height={anchor.h}
+                            rx={anchor.h / 2}
+                            fill="url(#g09-card-grad)"
+                            stroke={isSelected ? palette.goldHi : palette.gold}
+                            strokeWidth={anchor.messiah || isSelected ? '2.6' : '2'}
+                            filter="url(#g09-card-shadow)"
+                          />
+                          <circle
+                            cx={anchor.x + 30}
+                            cy={anchor.y + anchor.h / 2}
+                            r="17"
+                            fill={palette.paper0}
+                            stroke={palette.gold}
+                            strokeWidth="1.2"
+                          />
+                          <SpatialIcon
+                            id={anchor.icon}
+                            x={anchor.x + 19}
+                            y={anchor.y + anchor.h / 2 - 11}
+                            size={22}
+                            color={palette.goldLo}
+                          />
                           <text
                             x={anchor.x + 56}
-                            y={anchor.y + (isCompactStage && !anchor.messiah ? 37 : 44)}
-                            fill={palette.goldLo}
-                            fontSize="11.5"
-                            fontStyle="italic"
+                            y={anchor.y + (anchor.subtitle ? (isCompactStage && !anchor.messiah ? 22 : 27) : (isCompactStage && !anchor.messiah ? 27 : 31))}
+                            fill={palette.ink}
+                            fontSize={anchor.messiah ? '16' : '15'}
+                            fontWeight="700"
                           >
-                            {anchor.subtitle}
+                            {anchor.label}
                           </text>
-                        )}
-                        <text
-                          x={anchor.x + 56}
-                          y={anchor.y + (anchor.subtitle ? (isCompactStage && !anchor.messiah ? 50 : 59) : (isCompactStage && !anchor.messiah ? 44 : 49))}
-                          fill={palette.inkSoft}
-                          fontSize="10.5"
-                        >
-                          {anchor.ref}
-                        </text>
+                          {anchor.subtitle && (
+                            <text
+                              x={anchor.x + 56}
+                              y={anchor.y + (isCompactStage && !anchor.messiah ? 37 : 44)}
+                              fill={palette.goldLo}
+                              fontSize="11.5"
+                              fontStyle="italic"
+                            >
+                              {anchor.subtitle}
+                            </text>
+                          )}
+                          <text
+                            x={anchor.x + 56}
+                            y={anchor.y + (anchor.subtitle ? (isCompactStage && !anchor.messiah ? 50 : 59) : (isCompactStage && !anchor.messiah ? 44 : 49))}
+                            fill={palette.inkSoft}
+                            fontSize="10.5"
+                          >
+                            {anchor.ref}
+                          </text>
+                        </g>
                       </g>
                     );
                   })}
