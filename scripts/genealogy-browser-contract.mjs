@@ -1833,7 +1833,7 @@ async function assertSpatialAtlasBrowserContract(browser, baseUrl) {
       await page.locator('[data-g09-tribe-son="judah"]').click();
       await page.waitForFunction(() =>
         document.querySelector('[data-g09-spatial]')?.getAttribute('data-g09-level') === 'l2');
-      await page.locator('[data-genealogy-detail]').waitFor({ state: 'visible' });
+      await page.locator('[data-genealogy-details]').waitFor({ state: 'visible' });
       await app.screenshot({ path: path.join(REPORT_DIR, 'spatial-l2-judah-1440x1000-light.png'), animations: 'disabled' });
 
       await page.locator('[data-g09-back]').click();
