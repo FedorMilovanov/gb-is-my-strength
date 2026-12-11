@@ -416,7 +416,7 @@ export function buildTribes12Scene(
       id: person.id,
       person,
       icon: spec.icon,
-      ref: person.ref || spec.ref,
+      ref: spec.ref,
       scriptureMother: spec.scriptureMother,
       motherRelation,
       messianic: Boolean(spec.messianic),

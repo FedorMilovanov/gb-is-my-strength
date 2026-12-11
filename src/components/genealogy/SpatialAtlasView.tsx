@@ -69,6 +69,11 @@ interface SpatialAtlasViewProps {
 const MIN_CAMERA_ZOOM = 0.28;
 const MAX_CAMERA_ZOOM = 2.6;
 
+function compactSvgLabel(text: string | undefined, maxLen = 24): string {
+  if (!text) return '';
+  return text.length > maxLen ? `${text.slice(0, maxLen - 1)}…` : text;
+}
+
 function toneColor(tone: SpatialLineTone, pal: SpatialPalette): string {
   switch (tone) {
     case 'messianic':
@@ -1238,7 +1243,7 @@ export function SpatialAtlasView({
                           {son.person.name.ru}
                         </text>
                         <text x={son.x + 14} y={son.y + 44} fill={palette.inkSoft} fontSize="10.2">
-                          {son.ref}
+                          {compactSvgLabel(son.ref, 22)}
                         </text>
                         <text
                           x={son.x + 14}
@@ -1340,7 +1345,7 @@ export function SpatialAtlasView({
                         </text>
                       )}
                       <text x={item.x + 14} y={item.y + 63} fill={palette.inkFaint} fontSize="10">
-                        {item.person.ref ?? ''}
+                        {compactSvgLabel(item.person.ref, 24)}
                       </text>
                     </g>
                   ))}
@@ -1403,7 +1408,7 @@ export function SpatialAtlasView({
                         {branchScene.mode === 'gospel' ? `${card.order}. ` : ''}{card.person.name.ru}
                       </text>
                       <text x={card.x + 12} y={card.y + 44} fill={palette.inkSoft} fontSize="10.5">
-                        {card.ref ?? card.person.ref ?? ''}
+                        {compactSvgLabel(card.ref ?? card.person.ref, 26)}
                       </text>
                     </g>
                   ))}
