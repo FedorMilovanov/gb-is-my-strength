@@ -2,7 +2,7 @@
   "route": "/bible-history-archaeology/",
   "profiledAt": "2026-12-11",
   "migrationLane": "history-archaeology-index",
-  "routeType": "landing",
+  "routeType": "bible-history-archaeology-index",
   "surfaceContractVersion": 1,
   "surface": "page",
   "section": "bible-history-archaeology",
