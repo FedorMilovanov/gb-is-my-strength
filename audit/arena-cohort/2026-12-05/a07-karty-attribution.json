@@ -1,0 +1,977 @@
+{
+  "root": "/home/user/gb-is-my-strength",
+  "summary": {
+    "routesOnDisk": 11,
+    "routesWithPage": 10,
+    "pagesMountingProjection": 2,
+    "hubFeatured": 1,
+    "hubWithheld": 10,
+    "claimsRegistered": 23,
+    "claimsArriving": 10,
+    "sourcesRegistered": 94,
+    "sourcesExposed": 44,
+    "sourcesReachable": 44,
+    "holes": 13
+  },
+  "inventory": [
+    {
+      "slug": "avraam",
+      "hub": "featured",
+      "routeJson": true,
+      "page": true,
+      "pageSource": "src/pages/karty/avraam/index.astro",
+      "ownership": "astro",
+      "ownershipStatus": "production-dist",
+      "legacyHtml": true,
+      "mountsProjection": true
+    },
+    {
+      "slug": "early-church",
+      "hub": "withheld",
+      "routeJson": true,
+      "page": true,
+      "pageSource": "src/pages/karty/early-church/index.astro",
+      "ownership": "astro",
+      "ownershipStatus": "production-dist",
+      "legacyHtml": true,
+      "mountsProjection": false
+    },
+    {
+      "slug": "ishod",
+      "hub": "withheld",
+      "routeJson": true,
+      "page": true,
+      "pageSource": "src/pages/karty/ishod/index.astro",
+      "ownership": "astro",
+      "ownershipStatus": "production-dist",
+      "legacyHtml": true,
+      "mountsProjection": true
+    },
+    {
+      "slug": "maccabim",
+      "hub": "withheld",
+      "routeJson": true,
+      "page": true,
+      "pageSource": "src/pages/karty/maccabim/index.astro",
+      "ownership": "astro",
+      "ownershipStatus": "production-dist",
+      "legacyHtml": true,
+      "mountsProjection": false
+    },
+    {
+      "slug": "melachim",
+      "hub": "withheld",
+      "routeJson": true,
+      "page": true,
+      "pageSource": "src/pages/karty/melachim/index.astro",
+      "ownership": "astro",
+      "ownershipStatus": "production-dist",
+      "legacyHtml": true,
+      "mountsProjection": false
+    },
+    {
+      "slug": "nachalo",
+      "hub": "withheld",
+      "routeJson": true,
+      "page": false,
+      "pageSource": null,
+      "ownership": null,
+      "ownershipStatus": null,
+      "legacyHtml": false,
+      "mountsProjection": false
+    },
+    {
+      "slug": "pavel",
+      "hub": "withheld",
+      "routeJson": true,
+      "page": true,
+      "pageSource": "src/pages/karty/pavel/index.astro",
+      "ownership": "astro",
+      "ownershipStatus": "production-dist",
+      "legacyHtml": true,
+      "mountsProjection": false
+    },
+    {
+      "slug": "revelation",
+      "hub": "withheld",
+      "routeJson": true,
+      "page": true,
+      "pageSource": "src/pages/karty/revelation/index.astro",
+      "ownership": "astro",
+      "ownershipStatus": "production-dist",
+      "legacyHtml": true,
+      "mountsProjection": false
+    },
+    {
+      "slug": "shoftim",
+      "hub": "withheld",
+      "routeJson": true,
+      "page": true,
+      "pageSource": "src/pages/karty/shoftim/index.astro",
+      "ownership": "astro",
+      "ownershipStatus": "production-dist",
+      "legacyHtml": true,
+      "mountsProjection": false
+    },
+    {
+      "slug": "shvatim",
+      "hub": "withheld",
+      "routeJson": true,
+      "page": true,
+      "pageSource": "src/pages/karty/shvatim/index.astro",
+      "ownership": "astro",
+      "ownershipStatus": "production-dist",
+      "legacyHtml": true,
+      "mountsProjection": false
+    },
+    {
+      "slug": "yeshua",
+      "hub": "withheld",
+      "routeJson": true,
+      "page": true,
+      "pageSource": "src/pages/karty/yeshua/index.astro",
+      "ownership": "astro",
+      "ownershipStatus": "production-dist",
+      "legacyHtml": true,
+      "mountsProjection": false
+    }
+  ],
+  "arrival": [
+    {
+      "slug": "avraam",
+      "claims": 9,
+      "claimIds": [
+        "avraam-chronology-yec",
+        "beersheba-regional-context",
+        "euphrates-corridor-context",
+        "hebron-tell-rumeida",
+        "mari-amorite-context",
+        "no-personal-abraham-artefact",
+        "shechem-tell-balata",
+        "tall-el-hammam-airburst-rejected",
+        "ur-ancient-city-context"
+      ],
+      "mapCards": 1,
+      "places": 9,
+      "orphanPlaceKeys": [
+        "carchemish"
+      ],
+      "sources": 40,
+      "sourceIds": [
+        "aig-have-we-found-sodom",
+        "arj-abraham-chronology",
+        "bibleplaces-beersheba",
+        "bibleplaces-shechem",
+        "bm-carchemish-ii",
+        "bm-ur-1923-24",
+        "bm-ur-1925-26",
+        "bm-ur-old-babylonian",
+        "bm-ur-royal-cemetery",
+        "creation-chronogenealogies",
+        "creation-times-abraham",
+        "harran-plain-survey-2021",
+        "hup-tell-balata-2023",
+        "iaa-beersheba-hadassah-2025",
+        "iaa-beersheba-trumpeldor-2024",
+        "iaa-esi-series",
+        "iaa-nahal-beersheba-2013",
+        "iaa-nahal-beersheba-west-2015",
+        "iaa-tel-sheva-2025",
+        "iaa-tel-sheva-campus-2025",
+        "iaa-tel-sheva-chalcolithic",
+        "icr-biblical-age",
+        "leiden-tell-balata",
+        "lloyd-brice-harran-1951",
+        "mari-archives",
+        "mari-current-research",
+        "mari-excavation-history",
+        "mari-official-overview",
+        "mari-palace",
+        "oeaw-tell-balata",
+        "penn-ur-overview",
+        "pubmed-tall-retraction",
+        "scientific-reports-tall-retraction",
+        "unesco-biblical-tels",
+        "unesco-canaanite-city-states",
+        "unesco-hebron",
+        "unibo-karkemish-2023-report",
+        "unibo-karkemish-overview",
+        "wibilex-beersheba",
+        "wibilex-hebron"
+      ],
+      "reachableSources": 40,
+      "unreachableSourceIds": [],
+      "runtimeCategories": []
+    },
+    {
+      "slug": "ishod",
+      "claims": 1,
+      "claimIds": [
+        "exodus-route-context"
+      ],
+      "mapCards": 1,
+      "places": 0,
+      "orphanPlaceKeys": [],
+      "sources": 4,
+      "sourceIds": [
+        "bm-papyrus-anastasi-v",
+        "egypt-sinai-fortifications",
+        "pcma-retaba-2011",
+        "pcma-retaba-pam23"
+      ],
+      "reachableSources": 4,
+      "unreachableSourceIds": [],
+      "runtimeCategories": [
+        "exodus_route"
+      ]
+    }
+  ],
+  "scopeMatrix": [
+    {
+      "category": "exodus_route",
+      "claimId": "exodus-route-context",
+      "claimMap": "ishod",
+      "scopes": [
+        "ishod"
+      ],
+      "reachableToday": true,
+      "rows": [
+        {
+          "scope": "ishod",
+          "hasRouteDir": true,
+          "hasPage": true,
+          "mountsProjection": true,
+          "projectedCards": 1
+        }
+      ]
+    },
+    {
+      "category": "jericho_ai",
+      "claimId": "jericho-archaeology-disputed",
+      "claimMap": "ierrihon",
+      "scopes": [
+        "ierrihon"
+      ],
+      "reachableToday": false,
+      "rows": [
+        {
+          "scope": "ierrihon",
+          "hasRouteDir": false,
+          "hasPage": false,
+          "mountsProjection": false,
+          "projectedCards": 1
+        }
+      ]
+    },
+    {
+      "category": "judges_period",
+      "claimId": "gath-philistine-context",
+      "claimMap": "shoftim",
+      "scopes": [
+        "shoftim"
+      ],
+      "reachableToday": false,
+      "rows": [
+        {
+          "scope": "shoftim",
+          "hasRouteDir": true,
+          "hasPage": true,
+          "mountsProjection": false,
+          "projectedCards": 1
+        }
+      ]
+    },
+    {
+      "category": "davidic_kingdom",
+      "claimId": "qeiyafa-davidic-context",
+      "claimMap": "david",
+      "scopes": [
+        "david"
+      ],
+      "reachableToday": false,
+      "rows": [
+        {
+          "scope": "david",
+          "hasRouteDir": false,
+          "hasPage": false,
+          "mountsProjection": false,
+          "projectedCards": 1
+        }
+      ]
+    },
+    {
+      "category": "kings_period",
+      "claimId": "assyrian-kingdoms-context",
+      "claimMap": "tsari",
+      "scopes": [
+        "tsari"
+      ],
+      "reachableToday": false,
+      "rows": [
+        {
+          "scope": "tsari",
+          "hasRouteDir": false,
+          "hasPage": false,
+          "mountsProjection": false,
+          "projectedCards": 1
+        }
+      ]
+    },
+    {
+      "category": "jerusalem_first_temple",
+      "claimId": "jerusalem-first-temple-context",
+      "claimMap": "ierusalim",
+      "scopes": [
+        "ierusalim"
+      ],
+      "reachableToday": false,
+      "rows": [
+        {
+          "scope": "ierusalim",
+          "hasRouteDir": false,
+          "hasPage": false,
+          "mountsProjection": false,
+          "projectedCards": 1
+        }
+      ]
+    },
+    {
+      "category": "babylonian_exile",
+      "claimId": "babylonian-exile-context",
+      "claimMap": "plenenie",
+      "scopes": [
+        "plenenie"
+      ],
+      "reachableToday": false,
+      "rows": [
+        {
+          "scope": "plenenie",
+          "hasRouteDir": false,
+          "hasPage": false,
+          "mountsProjection": false,
+          "projectedCards": 1
+        }
+      ]
+    },
+    {
+      "category": "persian_return",
+      "claimId": "persian-return-context",
+      "claimMap": "vozvrashchenie",
+      "scopes": [
+        "vozvrashchenie"
+      ],
+      "reachableToday": false,
+      "rows": [
+        {
+          "scope": "vozvrashchenie",
+          "hasRouteDir": false,
+          "hasPage": false,
+          "mountsProjection": false,
+          "projectedCards": 1
+        }
+      ]
+    },
+    {
+      "category": "maccabees",
+      "claimId": "maccabean-context",
+      "claimMap": "maccabim",
+      "scopes": [
+        "maccabim"
+      ],
+      "reachableToday": false,
+      "rows": [
+        {
+          "scope": "maccabim",
+          "hasRouteDir": true,
+          "hasPage": true,
+          "mountsProjection": false,
+          "projectedCards": 1
+        }
+      ]
+    },
+    {
+      "category": "jesus_ministry",
+      "claimId": "jesus-ministry-context",
+      "claimMap": "iisus",
+      "scopes": [
+        "iisus"
+      ],
+      "reachableToday": false,
+      "rows": [
+        {
+          "scope": "iisus",
+          "hasRouteDir": false,
+          "hasPage": false,
+          "mountsProjection": false,
+          "projectedCards": 1
+        }
+      ]
+    },
+    {
+      "category": "early_church",
+      "claimId": "early-church-context",
+      "claimMap": "early-church",
+      "scopes": [
+        "early-church",
+        "pavel"
+      ],
+      "reachableToday": false,
+      "rows": [
+        {
+          "scope": "early-church",
+          "hasRouteDir": true,
+          "hasPage": true,
+          "mountsProjection": false,
+          "projectedCards": 1
+        },
+        {
+          "scope": "pavel",
+          "hasRouteDir": true,
+          "hasPage": true,
+          "mountsProjection": false,
+          "projectedCards": 1
+        }
+      ]
+    },
+    {
+      "category": "dead_sea_scrolls",
+      "claimId": "dead-sea-scrolls-context",
+      "claimMap": "qumran",
+      "scopes": [
+        "qumran"
+      ],
+      "reachableToday": false,
+      "rows": [
+        {
+          "scope": "qumran",
+          "hasRouteDir": false,
+          "hasPage": false,
+          "mountsProjection": false,
+          "projectedCards": 1
+        }
+      ]
+    }
+  ],
+  "darkClaims": [
+    {
+      "id": "assyrian-kingdoms-context",
+      "map": "tsari",
+      "status": "accepted-context",
+      "governedEvidence": 3,
+      "reason": "scope id is not a route on disk"
+    },
+    {
+      "id": "babylonian-exile-context",
+      "map": "plenenie",
+      "status": "accepted-context",
+      "governedEvidence": 4,
+      "reason": "scope id is not a route on disk"
+    },
+    {
+      "id": "bethel-beitin-candidate",
+      "map": "avraam",
+      "status": "candidate",
+      "governedEvidence": 0,
+      "reason": "live scope page, but 0 governed evidence sources (0 declared, 2 interpretation-only)"
+    },
+    {
+      "id": "dead-sea-scrolls-context",
+      "map": "qumran",
+      "status": "accepted-context",
+      "governedEvidence": 5,
+      "reason": "scope id is not a route on disk"
+    },
+    {
+      "id": "early-church-context",
+      "map": "early-church",
+      "status": "accepted-context",
+      "governedEvidence": 5,
+      "reason": "scope page is a holding page (hub withheld): no projection mounted"
+    },
+    {
+      "id": "gath-philistine-context",
+      "map": "shoftim",
+      "status": "accepted-context",
+      "governedEvidence": 3,
+      "reason": "scope page is a holding page (hub withheld): no projection mounted"
+    },
+    {
+      "id": "jericho-archaeology-disputed",
+      "map": "ierrihon",
+      "status": "disputed",
+      "governedEvidence": 4,
+      "reason": "scope id is not a route on disk"
+    },
+    {
+      "id": "jerusalem-first-temple-context",
+      "map": "ierusalim",
+      "status": "accepted-context",
+      "governedEvidence": 4,
+      "reason": "scope id is not a route on disk"
+    },
+    {
+      "id": "jesus-ministry-context",
+      "map": "iisus",
+      "status": "accepted-context",
+      "governedEvidence": 3,
+      "reason": "scope id is not a route on disk"
+    },
+    {
+      "id": "maccabean-context",
+      "map": "maccabim",
+      "status": "candidate",
+      "governedEvidence": 4,
+      "reason": "scope page is a holding page (hub withheld): no projection mounted"
+    },
+    {
+      "id": "persian-return-context",
+      "map": "vozvrashchenie",
+      "status": "accepted-context",
+      "governedEvidence": 4,
+      "reason": "scope id is not a route on disk"
+    },
+    {
+      "id": "qeiyafa-davidic-context",
+      "map": "david",
+      "status": "accepted-context",
+      "governedEvidence": 3,
+      "reason": "scope id is not a route on disk"
+    },
+    {
+      "id": "sodom-southern-basin-candidate",
+      "map": "avraam",
+      "status": "candidate",
+      "governedEvidence": 0,
+      "reason": "live scope page, but 0 governed evidence sources (0 declared, 3 interpretation-only)"
+    }
+  ],
+  "darkSources": [
+    {
+      "id": "arj-volume-5",
+      "maps": [
+        "avraam"
+      ],
+      "reason": "declared for a live projection page but not exposed by any governed claim"
+    },
+    {
+      "id": "bibleplaces-bab-edh-dhra",
+      "maps": [
+        "avraam"
+      ],
+      "reason": "declared for a live projection page but not exposed by any governed claim"
+    },
+    {
+      "id": "bibleplaces-bethel",
+      "maps": [
+        "avraam"
+      ],
+      "reason": "declared for a live projection page but not exposed by any governed claim"
+    },
+    {
+      "id": "bibleplaces-dan",
+      "maps": [
+        "avraam"
+      ],
+      "reason": "declared for a live projection page but not exposed by any governed claim"
+    },
+    {
+      "id": "bibleplaces-haran",
+      "maps": [
+        "avraam"
+      ],
+      "reason": "declared for a live projection page but not exposed by any governed claim"
+    },
+    {
+      "id": "bibleplaces-numeira",
+      "maps": [
+        "avraam"
+      ],
+      "reason": "declared for a live projection page but not exposed by any governed claim"
+    },
+    {
+      "id": "biu-gath-final-report",
+      "maps": [
+        "shoftim"
+      ],
+      "reason": "declared only for scopes that render a holding page or no page"
+    },
+    {
+      "id": "biu-gath-overview",
+      "maps": [
+        "shoftim"
+      ],
+      "reason": "declared only for scopes that render a holding page or no page"
+    },
+    {
+      "id": "biu-gath-project",
+      "maps": [
+        "shoftim"
+      ],
+      "reason": "declared only for scopes that render a holding page or no page"
+    },
+    {
+      "id": "biu-hurbat-husham-thamnata",
+      "maps": [
+        "maccabim"
+      ],
+      "reason": "declared only for scopes that render a holding page or no page"
+    },
+    {
+      "id": "bm-babylonian-chronicle-21946",
+      "maps": [
+        "plenenie"
+      ],
+      "reason": "declared only for scopes that render a holding page or no page"
+    },
+    {
+      "id": "bm-carchemish-iii",
+      "maps": [
+        "avraam"
+      ],
+      "reason": "declared for a live projection page but not exposed by any governed claim"
+    },
+    {
+      "id": "bm-cyrus-cylinder-object",
+      "maps": [
+        "vozvrashchenie"
+      ],
+      "reason": "declared only for scopes that render a holding page or no page"
+    },
+    {
+      "id": "bm-kenyon-jericho-publication",
+      "maps": [
+        "ierrihon"
+      ],
+      "reason": "declared only for scopes that render a holding page or no page"
+    },
+    {
+      "id": "bm-lachish-relief",
+      "maps": [
+        "tsari",
+        "ierusalim"
+      ],
+      "reason": "declared only for scopes that render a holding page or no page"
+    },
+    {
+      "id": "bm-nebusarsekim-tablet",
+      "maps": [
+        "plenenie"
+      ],
+      "reason": "declared only for scopes that render a holding page or no page"
+    },
+    {
+      "id": "bm-taylor-prism",
+      "maps": [
+        "tsari",
+        "ierusalim"
+      ],
+      "reason": "declared only for scopes that render a holding page or no page"
+    },
+    {
+      "id": "brooklyn-elephantine-marriage",
+      "maps": [
+        "vozvrashchenie"
+      ],
+      "reason": "declared only for scopes that render a holding page or no page"
+    },
+    {
+      "id": "custodia-capernaum",
+      "maps": [
+        "iisus",
+        "early-church"
+      ],
+      "reason": "declared only for scopes that render a holding page or no page"
+    },
+    {
+      "id": "elephantine-yaho-tax-list",
+      "maps": [
+        "vozvrashchenie"
+      ],
+      "reason": "declared only for scopes that render a holding page or no page"
+    },
+    {
+      "id": "elephantine-yaho-temple-letter",
+      "maps": [
+        "vozvrashchenie"
+      ],
+      "reason": "declared only for scopes that render a holding page or no page"
+    },
+    {
+      "id": "harran-department",
+      "maps": [
+        "avraam"
+      ],
+      "reason": "declared for a live projection page but not exposed by any governed claim"
+    },
+    {
+      "id": "harran-excavations-2025",
+      "maps": [
+        "avraam"
+      ],
+      "reason": "declared for a live projection page but not exposed by any governed claim"
+    },
+    {
+      "id": "harran-fieldwork",
+      "maps": [
+        "avraam"
+      ],
+      "reason": "declared for a live projection page but not exposed by any governed claim"
+    },
+    {
+      "id": "hu-qeiyafa-project",
+      "maps": [
+        "david"
+      ],
+      "reason": "declared only for scopes that render a holding page or no page"
+    },
+    {
+      "id": "hu-qeiyafa-vol1",
+      "maps": [
+        "david"
+      ],
+      "reason": "declared only for scopes that render a holding page or no page"
+    },
+    {
+      "id": "hu-qeiyafa-vol2",
+      "maps": [
+        "david"
+      ],
+      "reason": "declared only for scopes that render a holding page or no page"
+    },
+    {
+      "id": "iaa-dss-digital-library",
+      "maps": [
+        "qumran"
+      ],
+      "reason": "declared only for scopes that render a holding page or no page"
+    },
+    {
+      "id": "iaa-dss-discovery-sites",
+      "maps": [
+        "qumran"
+      ],
+      "reason": "declared only for scopes that render a holding page or no page"
+    },
+    {
+      "id": "iaa-givati-2017-2018",
+      "maps": [
+        "ierusalim",
+        "maccabim",
+        "plenenie"
+      ],
+      "reason": "declared only for scopes that render a holding page or no page"
+    },
+    {
+      "id": "iaa-givati-2019-2020",
+      "maps": [
+        "ierusalim",
+        "maccabim",
+        "plenenie"
+      ],
+      "reason": "declared only for scopes that render a holding page or no page"
+    },
+    {
+      "id": "iaa-horbat-ha-gardi",
+      "maps": [
+        "maccabim"
+      ],
+      "reason": "declared only for scopes that render a holding page or no page"
+    },
+    {
+      "id": "iaa-migdal-2013",
+      "maps": [
+        "iisus"
+      ],
+      "reason": "declared only for scopes that render a holding page or no page"
+    },
+    {
+      "id": "iaa-migdal-2015",
+      "maps": [
+        "iisus"
+      ],
+      "reason": "declared only for scopes that render a holding page or no page"
+    },
+    {
+      "id": "iaa-siloam-silwan-2014",
+      "maps": [
+        "iisus",
+        "ierusalim"
+      ],
+      "reason": "declared only for scopes that render a holding page or no page"
+    },
+    {
+      "id": "imj-cradle-christianity",
+      "maps": [
+        "iisus",
+        "early-church"
+      ],
+      "reason": "declared only for scopes that render a holding page or no page"
+    },
+    {
+      "id": "imj-great-isaiah-scroll",
+      "maps": [
+        "qumran"
+      ],
+      "reason": "declared only for scopes that render a holding page or no page"
+    },
+    {
+      "id": "imj-heliodorus-stele",
+      "maps": [
+        "maccabim"
+      ],
+      "reason": "declared only for scopes that render a holding page or no page"
+    },
+    {
+      "id": "imj-shrine-book",
+      "maps": [
+        "qumran"
+      ],
+      "reason": "declared only for scopes that render a holding page or no page"
+    },
+    {
+      "id": "imj-temple-scroll",
+      "maps": [
+        "qumran"
+      ],
+      "reason": "declared only for scopes that render a holding page or no page"
+    },
+    {
+      "id": "loc-mamre",
+      "maps": [
+        "avraam"
+      ],
+      "reason": "declared for a live projection page but not exposed by any governed claim"
+    },
+    {
+      "id": "loc-shur-el-raha",
+      "maps": [
+        "avraam"
+      ],
+      "reason": "declared for a live projection page but not exposed by any governed claim"
+    },
+    {
+      "id": "louvre-mesha-stele",
+      "maps": [
+        "david",
+        "tsari"
+      ],
+      "reason": "declared only for scopes that render a holding page or no page"
+    },
+    {
+      "id": "oeai-ephesos-branch",
+      "maps": [
+        "pavel"
+      ],
+      "reason": "declared only for scopes that render a holding page or no page"
+    },
+    {
+      "id": "oeai-forschungen-ephesos",
+      "maps": [
+        "pavel"
+      ],
+      "reason": "declared only for scopes that render a holding page or no page"
+    },
+    {
+      "id": "ritmeyer-mamre",
+      "maps": [
+        "avraam"
+      ],
+      "reason": "declared for a live projection page but not exposed by any governed claim"
+    },
+    {
+      "id": "sapienza-jericho-2019-2023",
+      "maps": [
+        "ierrihon"
+      ],
+      "reason": "declared only for scopes that render a holding page or no page"
+    },
+    {
+      "id": "sapienza-jericho-project",
+      "maps": [
+        "ierrihon"
+      ],
+      "reason": "declared only for scopes that render a holding page or no page"
+    },
+    {
+      "id": "sapienza-jericho-urban-diversity",
+      "maps": [
+        "ierrihon"
+      ],
+      "reason": "declared only for scopes that render a holding page or no page"
+    },
+    {
+      "id": "wibilex-bethel",
+      "maps": [
+        "avraam"
+      ],
+      "reason": "declared for a live projection page but not exposed by any governed claim"
+    }
+  ],
+  "holes": [
+    {
+      "code": "claim-place-not-on-map",
+      "slug": "avraam",
+      "detail": "claim place \"carchemish\" (claims: euphrates-corridor-context) is not a place in karty/avraam/route.json — the panel can never render"
+    },
+    {
+      "code": "legacy-shadow",
+      "slug": "avraam",
+      "detail": "karty/avraam/index.html still present next to the Astro page (copied only where not Astro-owned)"
+    },
+    {
+      "code": "legacy-shadow",
+      "slug": "early-church",
+      "detail": "karty/early-church/index.html still present next to the Astro page (copied only where not Astro-owned)"
+    },
+    {
+      "code": "legacy-shadow",
+      "slug": "ishod",
+      "detail": "karty/ishod/index.html still present next to the Astro page (copied only where not Astro-owned)"
+    },
+    {
+      "code": "legacy-shadow",
+      "slug": "maccabim",
+      "detail": "karty/maccabim/index.html still present next to the Astro page (copied only where not Astro-owned)"
+    },
+    {
+      "code": "legacy-shadow",
+      "slug": "melachim",
+      "detail": "karty/melachim/index.html still present next to the Astro page (copied only where not Astro-owned)"
+    },
+    {
+      "code": "route-without-page",
+      "slug": "nachalo",
+      "detail": "karty/nachalo/route.json declares hub=\"withheld\" but src/pages/karty/nachalo/index.astro is absent; /karty/nachalo/ is not in migration/page-ownership.json"
+    },
+    {
+      "code": "declared-hub-unreachable",
+      "slug": "nachalo",
+      "detail": "publication.hub=\"withheld\" expresses a publication decision for a route that does not exist"
+    },
+    {
+      "code": "legacy-shadow",
+      "slug": "pavel",
+      "detail": "karty/pavel/index.html still present next to the Astro page (copied only where not Astro-owned)"
+    },
+    {
+      "code": "legacy-shadow",
+      "slug": "revelation",
+      "detail": "karty/revelation/index.html still present next to the Astro page (copied only where not Astro-owned)"
+    },
+    {
+      "code": "legacy-shadow",
+      "slug": "shoftim",
+      "detail": "karty/shoftim/index.html still present next to the Astro page (copied only where not Astro-owned)"
+    },
+    {
+      "code": "legacy-shadow",
+      "slug": "shvatim",
+      "detail": "karty/shvatim/index.html still present next to the Astro page (copied only where not Astro-owned)"
+    },
+    {
+      "code": "legacy-shadow",
+      "slug": "yeshua",
+      "detail": "karty/yeshua/index.html still present next to the Astro page (copied only where not Astro-owned)"
+    }
+  ]
+}

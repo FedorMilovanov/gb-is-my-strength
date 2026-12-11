@@ -1,0 +1,12 @@
+diff --git a/karty/_data/archaeology-source-registry.json b/karty/_data/archaeology-source-registry.json
+index 0e50fa672..6487b58f9 100644
+--- a/karty/_data/archaeology-source-registry.json
++++ b/karty/_data/archaeology-source-registry.json
+@@ -1969,7 +1969,6 @@
+       "places": [
+         "ur",
+         "mari",
+-        "carchemish",
+         "harran"
+       ],
+       "status": "accepted-context",

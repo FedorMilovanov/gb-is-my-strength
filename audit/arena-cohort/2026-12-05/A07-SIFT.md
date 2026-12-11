@@ -2602,3 +2602,57 @@ node scripts/scripture-occurrence-index-contract.mjs
 **Ограничение среды, которое называю прямо:** сборка отказалась стартовать на системном Node 22.22.3 — `astro requires Node >=22.23.4`. Поставил Node 24.11.0 из npm-пакета `node` (реестр доступен) и собрал на нём; в CI шаг пинует 22.23.4. Так что «сборка прошла» относится к 24.11.0, а не к CI-версии — это единственная часть прогона, которая отличается от CI по окружению.
 
 **Что это меняет для решения.** У владельца больше нет вопроса «а пройдёт ли контракт»: пройдёт, причём в обеих формах (P1 целиком — сразу; P1a — после одного прогона бота). Остаётся только выбор формы и мерж.
+
+## §BU. Раунд 65: карты и родословия — первый учёт «доходит ли источник до читателя»
+
+Поверхность Писания измерена вдоль и поперёк; карты — нет. Начал с того же вопроса, что и в §BQ: не «зарегистрировано ли», а **доходит ли до читателя**. Инструмент: `a07-karty-attribution.mjs` (рядом `.json`), проекция считается **производственным** модулем `src/lib/karty/map-archaeology-projection.mjs`, не переписанным заново.
+
+### Что на диске
+
+11 каталогов `karty/<slug>/route.json`, 10 страниц `src/pages/karty/<slug>/index.astro`, `hub`-статус: `avraam` = `featured`, остальные 10 = `withheld`. Археологическую проекцию монтируют **две** страницы: `avraam` и `ishod` (через `MapRuntimeFallback archaeologyMapId=`). Остальные восемь — `KartyHoldingPage` с `noindex, follow` (проверено, не дефект).
+
+### Учёт доставки
+
+| | зарегистрировано | доходит до страницы |
+| --- | --- | --- |
+| claims | 23 | **10** |
+| sources | 94 | **44** |
+
+`avraam`: 9 claims, 9 place-панелей, 40 источников, 1 карточка уровня карты (`avraam-chronology-yec`). `ishod`: 1 claim (`exodus-route-context`), 4 источника, категория `exodus_route`.
+
+13 «тёмных» claims разложены по причине, а не свалились в один список:
+
+- **8** — scope-id вообще не маршрут: `tsari`, `david`, `ierrihon`, `ierusalim`, `plenenie`, `vozvrashchenie`, `iisus`, `qumran`;
+- **3** — страница существует, но это holding page: `early-church`, `shoftim`, `maccabim`;
+- **2** — живая `avraam`, но ноль управляемых evidence-источников: `bethel-beitin-candidate` (2 interpretation-only) и `sodom-southern-basin-candidate` (3 interpretation-only). Это **не дефект**: `map-archaeology-projection-contract-test.mjs` прямо утверждает `assert.ok(!avraam.byPlace.bethel…)`, а сами места несут собственный `arch` + `dispute` в route.json. Это гигиена данных: два claim'а, которые конвейер всегда отбрасывает.
+
+### Дефект, который гейт увидеть не может: `carchemish`
+
+Claim `euphrates-corridor-context` объявляет `places: [ur, mari, carchemish, harran]`, и его текст называет Кархемиш. Проекция честно кладёт карточку в `byPlace.carchemish`. Но `carchemish` в `karty/avraam/route.json` — **verified_waypoint**, а не place: waypoint рисуется кружком с подписью (строки 2477–2517 `map-engine.js`), обработчика клика у него нет, а `open(id)` (3146) начинается с `const place=(route.places||[]).find(p=>p.id===id); if(!place)return;` (3149–3150). Значит панель по Кархемишу не откроется никогда: текст обещает четыре города, интерфейс даёт три.
+
+Почему гейт молчит: `map-archaeology-source-registry-audit.js` берёт `ROUTE_PATH = karty/avraam/route.json` и проверяет только `provenance.sites[].routeRef` против коллекций роута; `claim.places` не сверяются ни с одной коллекцией, а `declaredMapScopes` — это **объявленный** список (`['avraam', ...mapScopes]`), а не список реально смонтированных страниц.
+
+Патч: `patches/p2-carchemish-phantom-anchor.patch` — одна строка, из `places[]` убран `carchemish` (в тексте и источниках остаётся). Проверено на `origin/main@05c111b2f`: три археологических гейта **exit 0**, `byPlace` 9→8, claims 9 и sources 40 не меняются, `orphanPlaceKeys` исчезает.
+
+### Структурная ловушка: scope-id ≠ slug маршрута
+
+Проекция ключуется **scope-id**, страница — **slug**. Совпадение никто не проверяет. Замер по всем id:
+
+| под slug маршрута | карточек | под объявленным scope | карточек |
+| --- | --- | --- | --- |
+| `avraam` | 17 | `tsari` | 1 |
+| `ishod` | 1 | `iisus` | 1 |
+| `pavel` | 1 | `david`, `ierrihon`, `ierusalim`, `plenenie`, `vozvrashchenie`, `qumran` | по 1 |
+| `melachim` | **0** | | |
+| `yeshua` | **0** | | |
+| `revelation`, `shvatim`, `nachalo` | 0 | | |
+
+`melachim` — это цари, `yeshua` — Иисус: ровно те две страницы, которые при монтировании bootstrap со своим слагом получат **ноль** карточек, потому что их claim'ы лежат под `tsari` и `iisus`. Механизм выравнивания в реестре уже есть — категория `early_church` объявляет сразу `["early-church","pavel"]`, и `pavel` действительно получает 1 карточку. То есть лечение — те же две строки данных.
+
+Патч: `patches/p3-scope-alias-melachim-yeshua.patch` (12 вставок, 3 удаления, один файл) — в `mapScopes` добавлены `melachim` и `yeshua`, в `kings_period.mapScopes` и `jesus_ministry.mapScopes` — их алиасы. Проверено на `origin/main@05c111b2f`: три гейта **exit 0**; `melachim` и `yeshua` дают по 1 карточке / 3 источника; `avraam` не меняется (9 claims, 40 источников). Оба патча применяются чисто и по отдельности, и вместе (`git apply --check` на свежем worktree).
+
+**Честная граница:** патч p3 делает claim'ы *монтируемыми*, а не *доставленными* — сегодня `melachim` и `yeshua` остаются holding-страницами, поэтому счётчик доставленных claims остаётся 10/23. Он снимает будущую ловушку, а не создаёт видимость сделанной работы.
+
+### Что дальше по этой поверхности
+
+`/rodosloviye/` (статический `rodosloviye/index.html` + `src/pages/rodosloviye/index.astro`) — следующая цель того же учёта: какой из двух файлов реально отдаётся, и совпадают ли их родословные цепочки.

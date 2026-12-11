@@ -1,0 +1,46 @@
+diff --git a/karty/_data/archaeology-source-registry.json b/karty/_data/archaeology-source-registry.json
+index 0e50fa672..23aa5d170 100644
+--- a/karty/_data/archaeology-source-registry.json
++++ b/karty/_data/archaeology-source-registry.json
+@@ -2316,6 +2316,10 @@
+       "id": "maccabim",
+       "kind": "runtime-scope"
+     },
++    {
++      "id": "melachim",
++      "kind": "runtime-scope"
++    },
+     {
+       "id": "pavel",
+       "kind": "runtime-scope"
+@@ -2339,6 +2343,10 @@
+     {
+       "id": "vozvrashchenie",
+       "kind": "runtime-scope"
++    },
++    {
++      "id": "yeshua",
++      "kind": "runtime-scope"
+     }
+   ],
+   "topicVocabulary": {
+@@ -2503,7 +2511,8 @@
+       "id": "kings_period",
+       "label": "Kingdoms and Assyrian campaigns",
+       "mapScopes": [
+-        "tsari"
++        "tsari",
++        "melachim"
+       ],
+       "sourceIds": [
+         "bm-lachish-relief",
+@@ -2583,7 +2592,8 @@
+       "id": "jesus_ministry",
+       "label": "Jesus ministry material context",
+       "mapScopes": [
+-        "iisus"
++        "iisus",
++        "yeshua"
+       ],
+       "sourceIds": [
+         "custodia-capernaum",
