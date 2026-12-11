@@ -1,0 +1,172 @@
+{
+  "desktop": {
+    "stage": {
+      "w": 920,
+      "h": 938
+    },
+    "cards": 20,
+    "minCard": {
+      "w": 110.7,
+      "h": 33.6
+    },
+    "below36": 7,
+    "segmentKinds": [
+      "multi-gen",
+      "direct",
+      "multi-gen",
+      "direct",
+      "direct",
+      "direct",
+      "multi-gen",
+      "direct",
+      "legal-final"
+    ],
+    "legalSegment": "solomon-jesus",
+    "noteLabels": [
+      "8 поколений",
+      "8 поколений",
+      "9 поколений",
+      "по закону · Мф 1:16",
+      "12 колен Израиля"
+    ],
+    "hScroll": false,
+    "bodyText": "",
+    "errors": []
+  },
+  "desktop-dark": {
+    "stage": {
+      "w": 920,
+      "h": 938
+    },
+    "cards": 20,
+    "minCard": {
+      "w": 110.7,
+      "h": 33.6
+    },
+    "below36": 7,
+    "segmentKinds": [
+      "multi-gen",
+      "direct",
+      "multi-gen",
+      "direct",
+      "direct",
+      "direct",
+      "multi-gen",
+      "direct",
+      "legal-final"
+    ],
+    "legalSegment": "solomon-jesus",
+    "noteLabels": [
+      "8 поколений",
+      "8 поколений",
+      "9 поколений",
+      "по закону · Мф 1:16",
+      "12 колен Израиля"
+    ],
+    "hScroll": false,
+    "bodyText": "",
+    "errors": []
+  },
+  "mobile": {
+    "stage": {
+      "w": 390,
+      "h": 695
+    },
+    "cards": 20,
+    "minCard": {
+      "w": 265,
+      "h": 59.4
+    },
+    "below36": 0,
+    "segmentKinds": [
+      "multi-gen",
+      "direct",
+      "multi-gen",
+      "direct",
+      "direct",
+      "direct",
+      "multi-gen",
+      "direct",
+      "legal-final"
+    ],
+    "legalSegment": "solomon-jesus",
+    "noteLabels": [
+      "8 поколений",
+      "8 поколений",
+      "9 поколений",
+      "по закону · Мф 1:16",
+      "12 колен Израиля"
+    ],
+    "hScroll": false,
+    "bodyText": "",
+    "errors": []
+  },
+  "landscape": {
+    "stage": {
+      "w": 844,
+      "h": 651
+    },
+    "cards": 20,
+    "minCard": {
+      "w": 72.4,
+      "h": 22
+    },
+    "below36": 20,
+    "segmentKinds": [
+      "multi-gen",
+      "direct",
+      "multi-gen",
+      "direct",
+      "direct",
+      "direct",
+      "multi-gen",
+      "direct",
+      "legal-final"
+    ],
+    "legalSegment": "solomon-jesus",
+    "noteLabels": [
+      "8 поколений",
+      "8 поколений",
+      "9 поколений",
+      "по закону · Мф 1:16",
+      "12 колен Израиля"
+    ],
+    "hScroll": false,
+    "bodyText": "",
+    "errors": []
+  },
+  "vector": {
+    "bytes": 56335,
+    "text": 48,
+    "image": 0,
+    "foreign": 0,
+    "rasters": 0,
+    "paths": 197,
+    "viewBox": "0 0 920 938"
+  },
+  "print": {
+    "buttonsInPrint": 10,
+    "sample": [
+      "Эпохи",
+      "Навигатор",
+      "Мф / Лк",
+      "Тур",
+      "Классический граф",
+      "«",
+      "IСотворениеБытие 1–5",
+      "IIПотопБытие 6–9",
+      "IIIПатриархиБытие 10–5",
+      "IVЦарство1–2 Царств"
+    ],
+    "svgW": 920,
+    "svgH": 938,
+    "pageW": 1440,
+    "pdfBytes": 236877,
+    "pdfPages": 4
+  },
+  "keyboard": {
+    "tabs": 40,
+    "inSvg": 17,
+    "hidden": 0
+  }
+}
