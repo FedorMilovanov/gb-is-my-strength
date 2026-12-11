@@ -29,12 +29,15 @@ import {
 } from './search';
 import {
   ChristAureole,
+  FitViewIcon,
+  SparkStarIcon,
   SpatialIcon,
   getSpatialPalette,
   type SpatialPalette,
 } from './spatialIcons';
 import {
   SPATIAL_ERAS,
+  UNPOPULATED_DRAFT_CLUSTERS,
   buildAbrahamFamilyScene,
   buildClusterBranchScene,
   buildTribes12Scene,
@@ -130,17 +133,29 @@ function fitBoundsToViewport(
   viewportW: number,
   viewportH: number,
   padding = 42,
+  bottomPadding = padding,
+  compactVertical = false,
 ): SpatialCamera {
   const bw = Math.max(100, bounds.maxX - bounds.minX);
   const bh = Math.max(100, bounds.maxY - bounds.minY);
   const availW = Math.max(120, viewportW - padding * 2);
-  const availH = Math.max(120, viewportH - padding * 2);
-  const zoom = Math.max(MIN_CAMERA_ZOOM, Math.min(1.18, Math.min(availW / bw, availH / bh)));
+  const availH = Math.max(120, viewportH - padding - bottomPadding);
   const cx = (bounds.minX + bounds.maxX) / 2;
+
+  if (compactVertical) {
+    const zoom = Math.max(0.82, Math.min(1.06, availW / bw));
+    return {
+      x: viewportW / 2 - cx * zoom,
+      y: padding - bounds.minY * zoom,
+      zoom,
+    };
+  }
+
+  const zoom = Math.max(MIN_CAMERA_ZOOM, Math.min(1.18, Math.min(availW / bw, availH / bh)));
   const cy = (bounds.minY + bounds.maxY) / 2;
   return {
     x: viewportW / 2 - cx * zoom,
-    y: viewportH / 2 - cy * zoom,
+    y: padding + availH / 2 - cy * zoom,
     zoom,
   };
 }
@@ -214,7 +229,14 @@ export function SpatialAtlasView({
   }, []);
 
   const isCompactStage = stageSize.width < 680;
-  const sceneData = useMemo(() => resolveSpatialScene(persons, showLineage), [persons, showLineage]);
+  const sceneData = useMemo(
+    () => resolveSpatialScene(persons, showLineage, isCompactStage),
+    [persons, showLineage, isCompactStage],
+  );
+  const legalFinalRelation = useMemo(
+    () => relations.find(r => r.kind === 'parent' && r.from === 'joseph_nt' && r.to === 'jesus') ?? null,
+    [relations],
+  );
   const activeCluster: ResolvedSpatialCluster | null = useMemo(
     () => (nav.clusterId ? sceneData.clusters.find(c => c.id === nav.clusterId) ?? null : null),
     [nav.clusterId, sceneData.clusters],
@@ -247,7 +269,7 @@ export function SpatialAtlasView({
       if (tribesScene) {
         return isCompactStage
           ? { minX: -200, minY: -490, maxX: 200, maxY: 475 }
-          : { minX: -540, minY: -440, maxX: 760, maxY: 440 };
+          : { minX: -540, minY: -440, maxX: 800, maxY: 440 };
       }
       if (abrahamScene) {
         return { minX: -460, minY: -70, maxX: 540, maxY: 740 };
@@ -260,12 +282,19 @@ export function SpatialAtlasView({
         return { minX, minY, maxX, maxY };
       }
     }
-    return { minX: -640, minY: -50, maxX: 640, maxY: 1290 };
-  }, [nav.level, activeCluster, tribesScene, abrahamScene, branchScene, isCompactStage]);
+    return sceneData.bounds;
+  }, [nav.level, activeCluster, tribesScene, abrahamScene, branchScene, isCompactStage, sceneData.bounds]);
+
+  const computeSceneCamera = useCallback(() => {
+    const isCompactL0 = isCompactStage && nav.level === 'l0';
+    const topPad = isCompactStage ? 18 : 34;
+    const bottomPad = isCompactStage ? 24 : 74;
+    return fitBoundsToViewport(sceneBounds, stageSize.width, stageSize.height, topPad, bottomPad, isCompactL0);
+  }, [sceneBounds, stageSize.width, stageSize.height, isCompactStage, nav.level]);
 
   const fitCurrentScene = useCallback(() => {
-    setCamera(fitBoundsToViewport(sceneBounds, stageSize.width, stageSize.height, isCompactStage ? 22 : 44));
-  }, [sceneBounds, stageSize.width, stageSize.height, isCompactStage]);
+    setCamera(computeSceneCamera());
+  }, [computeSceneCamera]);
 
   // Auto-fit when entering L0 or switching L1 cluster (unless Back restored a saved camera)
   const skipNextAutoFitRef = useRef(false);
@@ -275,9 +304,9 @@ export function SpatialAtlasView({
       return;
     }
     if (nav.level === 'l0' || nav.level === 'l1') {
-      setCamera(fitBoundsToViewport(sceneBounds, stageSize.width, stageSize.height, isCompactStage ? 22 : 44));
+      setCamera(computeSceneCamera());
     }
-  }, [nav.level, nav.clusterId, sceneBounds, stageSize.width, stageSize.height, isCompactStage]);
+  }, [nav.level, nav.clusterId, computeSceneCamera]);
 
   // Actions
   const handleEnterCluster = useCallback(
@@ -319,8 +348,17 @@ export function SpatialAtlasView({
     onSelectPerson(null, null);
     setQuery('');
     setNav(createInitialSpatialState());
-    setCamera(fitBoundsToViewport({ minX: -640, minY: -50, maxX: 640, maxY: 1290 }, stageSize.width, stageSize.height, isCompactStage ? 22 : 44));
-  }, [onSelectPerson, stageSize.width, stageSize.height, isCompactStage]);
+    setCamera(
+      fitBoundsToViewport(
+        sceneData.bounds,
+        stageSize.width,
+        stageSize.height,
+        isCompactStage ? 18 : 34,
+        isCompactStage ? 24 : 74,
+        isCompactStage,
+      ),
+    );
+  }, [onSelectPerson, sceneData.bounds, stageSize.width, stageSize.height, isCompactStage]);
 
   const handleSelectEra = useCallback(
     (anchorId: string) => {
@@ -635,30 +673,78 @@ export function SpatialAtlasView({
               {/* ── LEVEL 0: REF04 PANORAMIC ATLAS ── */}
               {nav.level === 'l0' && (
                 <g data-g09-scene="l0">
-                  {/* Central Golden Spine Ribbon */}
+                  {/* Typed 9-Segment Messianic Spine (direct / multi-gen / legal-final) */}
                   <g opacity={showGolden ? 1 : 0.35}>
-                    <line
-                      x1="0"
-                      y1="32"
-                      x2="0"
-                      y2="1142"
-                      stroke="url(#g09-gold-grad)"
-                      strokeWidth="5.5"
-                      strokeLinecap="round"
-                    />
-                    {sceneData.anchors.slice(0, -1).map((a, idx) => {
-                      const next = sceneData.anchors[idx + 1];
-                      const midY = (a.y + a.h + next.y) / 2;
+                    {sceneData.segments.map(seg => {
+                      const from = sceneData.anchors.find(a => a.id === seg.fromId);
+                      const to = sceneData.anchors.find(a => a.id === seg.toId);
+                      if (!from || !to) return null;
+                      const spineX = isCompactStage ? -128 : 0;
+                      const y1 = from.y + from.h;
+                      const y2 = to.y;
+                      const midY = (y1 + y2) / 2;
+                      const isLegalFinal = seg.kind === 'legal-final';
+                      const isMultiGen = seg.kind === 'multi-gen';
+                      const labelY = isCompactStage ? to.y - 16 : midY;
+                      const labelX = isCompactStage ? -34 : 0;
+
                       return (
-                        <circle
-                          key={`gem-${a.id}`}
-                          cx="0"
-                          cy={midY}
-                          r="4.5"
-                          fill={palette.goldHi}
-                          stroke={palette.goldLo}
-                          strokeWidth="1.4"
-                        />
+                        <g
+                          key={`seg-${seg.fromId}-${seg.toId}`}
+                          data-g09-spine-segment={`${seg.fromId}-${seg.toId}`}
+                          data-g09-spine-kind={seg.kind}
+                          data-g09-legal-spine={isLegalFinal ? `${seg.fromId}-${seg.toId}` : undefined}
+                          className={isLegalFinal && legalFinalRelation ? 'g09-node--interactive' : undefined}
+                          data-spatial-hit={isLegalFinal && legalFinalRelation ? 'true' : undefined}
+                          onClick={() => {
+                            if (isLegalFinal && legalFinalRelation) onInspectRelation(legalFinalRelation);
+                          }}
+                        >
+                          <line
+                            x1={spineX}
+                            y1={y1}
+                            x2={spineX}
+                            y2={y2}
+                            stroke={isLegalFinal ? palette.matthew : 'url(#g09-gold-grad)'}
+                            strokeWidth={isLegalFinal ? '3.4' : isMultiGen ? '4.2' : '5.5'}
+                            strokeDasharray={isLegalFinal ? '5 4' : isMultiGen ? '7 5' : undefined}
+                            strokeLinecap="round"
+                          />
+                          {!isCompactStage && !isLegalFinal && (
+                            <circle
+                              cx={spineX}
+                              cy={midY}
+                              r={isMultiGen ? '3.8' : '4.5'}
+                              fill={palette.goldHi}
+                              stroke={palette.goldLo}
+                              strokeWidth="1.4"
+                            />
+                          )}
+                          {seg.note && (
+                            <g transform={`translate(${labelX}, ${labelY})`}>
+                              <rect
+                                x={isLegalFinal ? -76 : -50}
+                                y="-10"
+                                width={isLegalFinal ? 152 : 100}
+                                height="20"
+                                rx="10"
+                                fill={palette.cardTop}
+                                stroke={isLegalFinal ? palette.matthew : palette.gold}
+                                strokeWidth={isLegalFinal ? '1.3' : '1'}
+                              />
+                              <text
+                                x="0"
+                                y="3.5"
+                                textAnchor="middle"
+                                fill={isLegalFinal ? palette.matthew : palette.inkSoft}
+                                fontSize="9.8"
+                                fontWeight={isLegalFinal ? '700' : '600'}
+                              >
+                                {seg.note}
+                              </text>
+                            </g>
+                          )}
+                        </g>
                       );
                     })}
                   </g>
@@ -669,33 +755,55 @@ export function SpatialAtlasView({
                     if (!anchor) return null;
                     const color = toneColor(cluster.tone, palette);
                     const empty = cluster.admittedCount === 0;
-                    const startX = cluster.side === 'left' ? anchor.x : anchor.x + anchor.w;
-                    const startY = anchor.y + anchor.h / 2;
-                    const endX = cluster.side === 'left' ? cluster.x + cluster.w : cluster.x;
-                    const endY = cluster.y + cluster.h / 2;
-                    const midX = (startX + endX) / 2;
                     const dimmed = focusIds
                       ? !cluster.members.some(m => focusIds.has(m.id))
                       : false;
-                    const fan = clusterFanPaths(
-                      cluster.x + cluster.w / 2,
-                      cluster.y + cluster.h / 2,
-                      cluster.w,
-                      cluster.h,
-                      cluster.side,
-                      cluster.admittedCount,
-                    );
+                    const endY = cluster.y + cluster.h / 2;
+                    const startX = isCompactStage
+                      ? -128
+                      : cluster.side === 'left'
+                        ? anchor.x
+                        : anchor.x + anchor.w;
+                    const startY = isCompactStage ? endY : anchor.y + anchor.h / 2;
+                    const endX = isCompactStage
+                      ? cluster.x
+                      : cluster.side === 'left'
+                        ? cluster.x + cluster.w
+                        : cluster.x;
+                    const midX = (startX + endX) / 2;
+                    const fan = isCompactStage
+                      ? []
+                      : clusterFanPaths(
+                          cluster.x + cluster.w / 2,
+                          cluster.y + cluster.h / 2,
+                          cluster.w,
+                          cluster.h,
+                          cluster.side,
+                          cluster.admittedCount,
+                        );
 
                     return (
                       <g key={cluster.id} opacity={dimmed ? 0.25 : 1}>
-                        <path
-                          d={`M ${startX} ${startY} C ${midX} ${startY}, ${midX} ${endY}, ${endX} ${endY}`}
-                          fill="none"
-                          stroke={empty ? palette.inkFaint : color}
-                          strokeWidth={empty ? '1.3' : '2'}
-                          strokeDasharray={empty ? '5 5' : undefined}
-                          opacity={empty ? 0.55 : 0.85}
-                        />
+                        {isCompactStage ? (
+                          <line
+                            x1={startX}
+                            y1={startY}
+                            x2={endX}
+                            y2={endY}
+                            stroke={color}
+                            strokeWidth="2"
+                            opacity="0.88"
+                          />
+                        ) : (
+                          <path
+                            d={`M ${startX} ${startY} C ${midX} ${startY}, ${midX} ${endY}, ${endX} ${endY}`}
+                            fill="none"
+                            stroke={empty ? palette.inkFaint : color}
+                            strokeWidth={empty ? '1.3' : '2'}
+                            strokeDasharray={empty ? '5 5' : undefined}
+                            opacity={empty ? 0.55 : 0.85}
+                          />
+                        )}
                         <circle cx={startX} cy={startY} r="3.4" fill={empty ? palette.inkFaint : color} />
 
                         {/* Organic Fan-out Curves + Soft Dots */}
@@ -715,7 +823,7 @@ export function SpatialAtlasView({
                           tabIndex={!empty ? 0 : undefined}
                           aria-label={
                             empty
-                              ? `${cluster.label}: вне текущего 154-срезов`
+                              ? `${cluster.label}: вне текущего 154-среза`
                               : `${cluster.label}: раскрыть (${cluster.admittedCount})`
                           }
                           onClick={() => !empty && handleEnterCluster(cluster)}
@@ -731,7 +839,7 @@ export function SpatialAtlasView({
                             y={cluster.y}
                             width={cluster.w}
                             height={cluster.h}
-                            rx="37"
+                            rx={cluster.h / 2}
                             fill="url(#g09-mega-grad)"
                             stroke={empty ? palette.inkFaint : color}
                             strokeWidth={empty ? '1.3' : '1.9'}
@@ -739,34 +847,34 @@ export function SpatialAtlasView({
                             filter={empty ? undefined : 'url(#g09-card-shadow)'}
                           />
                           <circle
-                            cx={cluster.x + 32}
+                            cx={cluster.x + (isCompactStage ? 27 : 32)}
                             cy={cluster.y + cluster.h / 2}
-                            r="18"
+                            r={isCompactStage ? '15' : '18'}
                             fill={palette.paper0}
                             stroke={empty ? palette.inkFaint : color}
                             strokeWidth="1.2"
                           />
                           <SpatialIcon
                             id={cluster.icon}
-                            x={cluster.x + 21}
-                            y={cluster.y + cluster.h / 2 - 11}
-                            size={22}
+                            x={cluster.x + (isCompactStage ? 18 : 21)}
+                            y={cluster.y + cluster.h / 2 - (isCompactStage ? 9 : 11)}
+                            size={isCompactStage ? 18 : 22}
                             color={empty ? palette.inkFaint : color}
                           />
                           <text
-                            x={cluster.x + 60}
-                            y={cluster.y + 30}
+                            x={cluster.x + (isCompactStage ? 50 : 60)}
+                            y={cluster.y + (isCompactStage ? 24 : 30)}
                             fill={palette.ink}
-                            fontSize="13.5"
+                            fontSize={isCompactStage ? '12.5' : '13.5'}
                             fontWeight="700"
                           >
-                            {cluster.label}
+                            {compactSvgLabel(cluster.label, isCompactStage ? 22 : 24)}
                           </text>
                           <text
-                            x={cluster.x + 60}
-                            y={cluster.y + 49}
+                            x={cluster.x + (isCompactStage ? 50 : 60)}
+                            y={cluster.y + (isCompactStage ? 41 : 49)}
                             fill={empty ? palette.inkFaint : palette.inkSoft}
-                            fontSize="10.8"
+                            fontSize={isCompactStage ? '10.2' : '10.8'}
                           >
                             {empty ? 'вне 154-среза' : `• ${cluster.admittedCount} в срезе · открыть`}
                           </text>
@@ -810,7 +918,7 @@ export function SpatialAtlasView({
                           <ChristAureole
                             cx={anchor.x + anchor.w / 2}
                             cy={anchor.y + anchor.h / 2}
-                            radius={136}
+                            radius={isCompactStage ? 84 : 122}
                             palette={palette}
                             dark={dark}
                           />
@@ -843,7 +951,7 @@ export function SpatialAtlasView({
                         />
                         <text
                           x={anchor.x + 56}
-                          y={anchor.y + (anchor.subtitle ? 27 : 31)}
+                          y={anchor.y + (anchor.subtitle ? (isCompactStage && !anchor.messiah ? 22 : 27) : (isCompactStage && !anchor.messiah ? 27 : 31))}
                           fill={palette.ink}
                           fontSize={anchor.messiah ? '16' : '15'}
                           fontWeight="700"
@@ -853,7 +961,7 @@ export function SpatialAtlasView({
                         {anchor.subtitle && (
                           <text
                             x={anchor.x + 56}
-                            y={anchor.y + 44}
+                            y={anchor.y + (isCompactStage && !anchor.messiah ? 37 : 44)}
                             fill={palette.goldLo}
                             fontSize="11.5"
                             fontStyle="italic"
@@ -863,7 +971,7 @@ export function SpatialAtlasView({
                         )}
                         <text
                           x={anchor.x + 56}
-                          y={anchor.y + (anchor.subtitle ? 59 : 49)}
+                          y={anchor.y + (anchor.subtitle ? (isCompactStage && !anchor.messiah ? 50 : 59) : (isCompactStage && !anchor.messiah ? 44 : 49))}
                           fill={palette.inkSoft}
                           fontSize="10.5"
                         >
@@ -1012,16 +1120,16 @@ export function SpatialAtlasView({
                     <>
                       {/* Levi Priestly Branch */}
                       <path
-                        d="M 403 -170 C 445 -170, 455 -170, 488 -170"
+                        d="M 403 -170 C 448 -170, 464 -170, 502 -170"
                         fill="none"
                         stroke={palette.priest}
                         strokeWidth="2.4"
                       />
                       <g>
                         <rect
-                          x="488"
+                          x="502"
                           y="-242"
-                          width="256"
+                          width="266"
                           height="164"
                           rx="14"
                           fill="url(#g09-card-grad)"
@@ -1029,13 +1137,13 @@ export function SpatialAtlasView({
                           strokeWidth="1.8"
                           filter="url(#g09-card-shadow)"
                         />
-                        <text x="506" y="-214" fill={palette.priest} fontSize="13.5" fontWeight="700">
+                        <text x="520" y="-214" fill={palette.priest} fontSize="13.5" fontWeight="700">
                           Священническая линия
                         </text>
-                        <text x="506" y="-196" fill={palette.inkSoft} fontSize="10.8">
+                        <text x="520" y="-196" fill={palette.inkSoft} fontSize="10.8">
                           Левий отделён для служения (Чис 3:5–10)
                         </text>
-                        <line x1="506" y1="-186" x2="726" y2="-186" stroke={palette.megaBorder} strokeWidth="1" />
+                        <line x1="520" y1="-186" x2="750" y2="-186" stroke={palette.megaBorder} strokeWidth="1" />
                         {tribesScene.priestlyChain.slice(0, 6).map((p, idx) => (
                           <g
                             key={p.id}
@@ -1044,7 +1152,7 @@ export function SpatialAtlasView({
                             onClick={() => handleOpenPerson(p)}
                           >
                             <text
-                              x={508 + (idx % 2) * 110}
+                              x={522 + (idx % 2) * 114}
                               y={-162 + Math.floor(idx / 2) * 28}
                               fill={palette.ink}
                               fontSize="12"
@@ -1058,16 +1166,16 @@ export function SpatialAtlasView({
 
                       {/* Judah Messianic Branch */}
                       <path
-                        d="M 452 0 C 468 0, 472 28, 488 28"
+                        d="M 452 0 C 472 0, 480 28, 502 28"
                         fill="none"
                         stroke={palette.messianic}
                         strokeWidth="2.6"
                       />
                       <g>
                         <rect
-                          x="488"
+                          x="502"
                           y="-26"
-                          width="256"
+                          width="266"
                           height="196"
                           rx="14"
                           fill="url(#g09-card-grad)"
@@ -1075,13 +1183,13 @@ export function SpatialAtlasView({
                           strokeWidth="2"
                           filter="url(#g09-card-shadow)"
                         />
-                        <text x="506" y="4" fill={palette.goldLo} fontSize="13.5" fontWeight="700">
+                        <text x="520" y="4" fill={palette.goldLo} fontSize="13.5" fontWeight="700">
                           Мессианская линия
                         </text>
-                        <text x="506" y="22" fill={palette.inkSoft} fontSize="10.8">
+                        <text x="520" y="22" fill={palette.inkSoft} fontSize="10.8">
                           Через Иуду — Царь и Мессия (Быт 49:10)
                         </text>
-                        <line x1="506" y1="32" x2="726" y2="32" stroke={palette.megaBorder} strokeWidth="1" />
+                        <line x1="520" y1="32" x2="750" y2="32" stroke={palette.megaBorder} strokeWidth="1" />
                         {tribesScene.messianicPreview.slice(0, 6).map((p, idx) => (
                           <g
                             key={p.id}
@@ -1090,7 +1198,7 @@ export function SpatialAtlasView({
                             onClick={() => handleOpenPerson(p)}
                           >
                             <text
-                              x={508 + (idx % 2) * 112}
+                              x={522 + (idx % 2) * 114}
                               y={56 + Math.floor(idx / 2) * 28}
                               fill={p.role === 'messiah' ? palette.goldLo : palette.ink}
                               fontSize="12"
@@ -1100,8 +1208,8 @@ export function SpatialAtlasView({
                             </text>
                           </g>
                         ))}
-                        <text x="508" y="150" fill={palette.inkSoft} fontSize="10.5" fontStyle="italic">
-                          Нажмите имя для деталей L2 и свидетельств
+                        <text x="520" y="150" fill={palette.inkSoft} fontSize="10.5" fontStyle="italic">
+                          Нажмите имя для деталей L2
                         </text>
                       </g>
                     </>
@@ -1421,10 +1529,10 @@ export function SpatialAtlasView({
           <div className="g09-legend" aria-label="Легенда линий">
             <span><i style={{ background: palette.messianic }} /> Мессианская линия</span>
             <span><i style={{ background: palette.patriarch }} /> Патриархи</span>
-            <span><i style={{ background: palette.matthew }} /> Матфей 1</span>
+            <span><i style={{ background: palette.matthew }} /> Матфей 1 · по закону</span>
             <span><i style={{ background: palette.luke }} /> Лука 3</span>
             <span><i style={{ background: palette.cainite }} /> Народы / побочные</span>
-            <span><i className="is-dashed" style={{ borderColor: palette.inkFaint }} /> Вне среза / не в связях</span>
+            <span><i className="is-dashed" style={{ borderColor: palette.goldLo }} /> Перерыв поколений / материнская</span>
           </div>
         </div>
 
@@ -1456,10 +1564,10 @@ export function SpatialAtlasView({
                 {nav.level === 'l0' ? (
                   <>
                     <line
-                      x1={minimapTransform.ox}
-                      y1={0 * minimapTransform.s + minimapTransform.oy}
-                      x2={minimapTransform.ox}
-                      y2={1160 * minimapTransform.s + minimapTransform.oy}
+                      x1={(isCompactStage ? -128 : 0) * minimapTransform.s + minimapTransform.ox}
+                      y1={(sceneData.anchors[0]?.y ?? 0) * minimapTransform.s + minimapTransform.oy}
+                      x2={(isCompactStage ? -128 : 0) * minimapTransform.s + minimapTransform.ox}
+                      y2={((sceneData.anchors[sceneData.anchors.length - 1]?.y ?? 1218) + 40) * minimapTransform.s + minimapTransform.oy}
                       stroke={palette.gold}
                       strokeWidth="2"
                     />
@@ -1511,7 +1619,9 @@ export function SpatialAtlasView({
                 <button type="button" className="g09-btn" onClick={() => zoomAtPoint(0.84)} aria-label="Отдалить">−</button>
                 <span>{zoomPercent}%</span>
                 <button type="button" className="g09-btn" onClick={() => zoomAtPoint(1.18)} aria-label="Приблизить">+</button>
-                <button type="button" className="g09-btn" onClick={fitCurrentScene} aria-label="Вместить" title="Вместить">⌖</button>
+                <button type="button" className="g09-btn g09-btn--icon" onClick={fitCurrentScene} aria-label="Вместить" title="Вместить">
+                  <FitViewIcon />
+                </button>
               </div>
             </div>
 
@@ -1571,7 +1681,7 @@ export function SpatialAtlasView({
                   onClick={onToggleGolden}
                   aria-pressed={showGolden}
                 >
-                  ✦ Нить
+                  <SparkStarIcon /> Нить
                 </button>
               </div>
             </div>
@@ -1622,6 +1732,11 @@ export function SpatialAtlasView({
                   </ul>
                 )}
               </div>
+            </div>
+
+            <div className="g09-draft-footnote" data-g09-unpopulated-footnote>
+              <strong>Группы вне текущего 154-среза:</strong>{' '}
+              {UNPOPULATED_DRAFT_CLUSTERS.map(item => `${item.label} (${item.ref})`).join(' · ')}
             </div>
           </aside>
         )}

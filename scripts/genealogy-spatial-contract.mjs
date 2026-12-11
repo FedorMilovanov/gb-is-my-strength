@@ -43,34 +43,44 @@ const relations = adaptPublishableRelationEvidence({
   textualAssertions: publishableAssertions,
 });
 
-// 1. L0 Spine & Clusters
-const l0 = resolveSpatialScene(persons, 'all');
-assert.equal(l0.anchors.length, 10, 'L0 must have 10 spine anchors');
-for (const anchor of l0.anchors) {
-  assert.ok(anchor.person, `Missing publishable person for spine anchor ${anchor.id}`);
+// 1. L0 Spine & Clusters (desktop & compact mobile)
+for (const compact of [false, true]) {
+  const l0 = resolveSpatialScene(persons, 'all', compact);
+  assert.equal(l0.anchors.length, 10, 'L0 must have 10 spine anchors');
+  assert.equal(l0.clusters.length, 10, 'L0 canvas must render all 10 populated clusters (no empty 0-person placeholders)');
+  assert.equal(l0.segments.length, 9, 'L0 spine must have 9 typed segments');
+  const legalFinal = l0.segments.find(s => s.fromId === 'solomon' && s.toId === 'jesus');
+  assert.equal(legalFinal?.kind, 'legal-final', 'Solomon->Jesus segment must be typed legal-final');
+  for (const anchor of l0.anchors) {
+    assert.ok(anchor.person, `Missing publishable person for spine anchor ${anchor.id}`);
+  }
+  for (const cluster of l0.clusters) {
+    assert.ok(cluster.admittedCount > 0, `Cluster ${cluster.id} on L0 canvas must be populated`);
+  }
+
+  // Verify zero L0 card overlaps among anchors and clusters
+  const l0Boxes = [
+    ...l0.anchors.map(a => ({ id: `anchor:${a.id}`, x: a.x, y: a.y, width: a.w, height: a.h })),
+    ...l0.clusters.map(c => ({ id: `cluster:${c.id}`, x: c.x, y: c.y, width: c.w, height: c.h })),
+  ];
+  for (let i = 0; i < l0Boxes.length; i++) {
+    for (let j = i + 1; j < l0Boxes.length; j++) {
+      assert.equal(
+        boxesOverlap(l0Boxes[i], l0Boxes[j]),
+        false,
+        `L0 overlap (compact=${compact}) between ${l0Boxes[i].id} and ${l0Boxes[j].id}`,
+      );
+    }
+  }
 }
 
+const l0 = resolveSpatialScene(persons, 'all', false);
 const clusteredIds = new Set(l0.clusters.flatMap(c => c.members.map(m => m.id)));
 const outsideIds = new Set(l0.outsidePersons.map(p => p.id));
 assert.equal(clusteredIds.size, 143, 'Expected 143 unique persons across thematic clusters');
 assert.equal(outsideIds.size, 11, 'Expected 11 outside-cluster admitted persons');
 for (const id of outsideIds) {
   assert.equal(clusteredIds.has(id), false, `Outside person ${id} must not overlap clusteredIds`);
-}
-
-// Verify zero L0 card overlaps among anchors and clusters
-const l0Boxes = [
-  ...l0.anchors.map(a => ({ id: `anchor:${a.id}`, x: a.x, y: a.y, width: a.w, height: a.h })),
-  ...l0.clusters.map(c => ({ id: `cluster:${c.id}`, x: c.x, y: c.y, width: c.w, height: c.h })),
-];
-for (let i = 0; i < l0Boxes.length; i++) {
-  for (let j = i + 1; j < l0Boxes.length; j++) {
-    assert.equal(
-      boxesOverlap(l0Boxes[i], l0Boxes[j]),
-      false,
-      `L0 overlap between ${l0Boxes[i].id} and ${l0Boxes[j].id}`,
-    );
-  }
 }
 
 // 2. L1 Jacob / 12 Tribes (Desktop & Mobile)
@@ -129,7 +139,8 @@ const lukeCluster = l0.clusters.find(c => c.id === 'luke-3');
 const davidCluster = l0.clusters.find(c => c.id === 'house-of-david');
 assert.equal(buildClusterBranchScene(matthewCluster, persons).cards.length, 42);
 assert.equal(buildClusterBranchScene(lukeCluster, persons).cards.length, 76);
-assert.equal(buildClusterBranchScene(davidCluster, persons).cards.length, davidCluster.admittedCount);
+assert.equal(davidCluster.admittedCount, 70, 'House of David must include all 70 admitted members including Cosam');
+assert.equal(buildClusterBranchScene(davidCluster, persons).cards.length, 70);
 
 // 5. Camera-preserving L0 -> L1 -> L2 -> Back -> Back state machine
 const camL0 = { x: 420, y: 80, zoom: 0.58 };

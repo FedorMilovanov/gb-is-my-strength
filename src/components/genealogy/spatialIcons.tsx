@@ -462,3 +462,22 @@ export function ChristAureole({
     </g>
   );
 }
+
+export function FitViewIcon() {
+  return (
+    <svg viewBox="0 0 16 16" width="14" height="14" aria-hidden="true" style={{ display: 'block' }}>
+      <circle cx="8" cy="8" r="5" fill="none" stroke="currentColor" strokeWidth="1.4" />
+      <circle cx="8" cy="8" r="1.4" fill="currentColor" />
+      <path d="M8 1v2.2M8 12.8V15M1 8h2.2M12.8 8H15" stroke="currentColor" strokeWidth="1.4" strokeLinecap="round" />
+    </svg>
+  );
+}
+
+export function SparkStarIcon() {
+  return (
+    <svg viewBox="0 0 16 16" width="13" height="13" aria-hidden="true" style={{ display: 'inline-block', verticalAlign: '-2px' }}>
+      <path d="M8 1.5l1.65 4.85L14.5 8l-4.85 1.65L8 14.5l-1.65-4.85L1.5 8l4.85-1.65z" fill="currentColor" />
+    </svg>
+  );
+}
+

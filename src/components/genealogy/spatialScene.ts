@@ -44,18 +44,44 @@ export interface SpineAnchorDef {
   messiah?: boolean;
 }
 
+export interface SpineSegmentDef {
+  fromId: string;
+  toId: string;
+  kind: 'direct' | 'multi-gen' | 'legal-final';
+  note?: string;
+}
+
+export const SPINE_SEGMENTS: SpineSegmentDef[] = [
+  { fromId: 'adam', toId: 'noah', kind: 'multi-gen', note: '8 поколений' },
+  { fromId: 'noah', toId: 'shem', kind: 'direct' },
+  { fromId: 'shem', toId: 'abram', kind: 'multi-gen', note: '8 поколений' },
+  { fromId: 'abram', toId: 'isaac', kind: 'direct' },
+  { fromId: 'isaac', toId: 'jacob', kind: 'direct' },
+  { fromId: 'jacob', toId: 'judah', kind: 'direct' },
+  { fromId: 'judah', toId: 'david', kind: 'multi-gen', note: '9 поколений' },
+  { fromId: 'david', toId: 'solomon', kind: 'direct' },
+  { fromId: 'solomon', toId: 'jesus', kind: 'legal-final', note: 'по закону · Мф 1:16' },
+];
+
 export const SPINE_ANCHORS: SpineAnchorDef[] = [
   { id: 'adam', label: 'Адам', ref: 'Быт 2:19', icon: 'person', x: -102, y: 0, w: 204, h: 66 },
-  { id: 'noah', label: 'Ной', ref: 'Быт 5:29', icon: 'ark', x: -102, y: 126, w: 204, h: 66 },
-  { id: 'shem', label: 'Сим', ref: 'Быт 5:32', icon: 'person', x: -102, y: 248, w: 204, h: 62 },
-  { id: 'abram', label: 'Авраам', ref: 'Быт 11:26', icon: 'tent', x: -102, y: 368, w: 204, h: 66 },
-  { id: 'isaac', label: 'Исаак', ref: 'Быт 17:19', icon: 'ram', x: -102, y: 490, w: 204, h: 64 },
-  { id: 'jacob', label: 'Иаков', subtitle: 'Израиль', ref: 'Быт 25:26', icon: 'ladder', x: -106, y: 610, w: 212, h: 72 },
-  { id: 'judah', label: 'Иуда', subtitle: 'Лев от Иуды', ref: 'Быт 29:35', icon: 'lion', x: -102, y: 734, w: 204, h: 66 },
-  { id: 'david', label: 'Давид', subtitle: 'Царь', ref: 'Руф 4:17', icon: 'crown', x: -102, y: 856, w: 204, h: 68 },
-  { id: 'solomon', label: 'Соломон', ref: '2Цар 5:14', icon: 'temple', x: -102, y: 978, w: 204, h: 64 },
-  { id: 'jesus', label: 'Иисус Христос', subtitle: 'Мессия', ref: 'Ис 7:14 · Мф 1', icon: 'cross', x: -124, y: 1106, w: 248, h: 78, messiah: true },
+  { id: 'noah', label: 'Ной', ref: 'Быт 5:29', icon: 'ark', x: -102, y: 134, w: 204, h: 66 },
+  { id: 'shem', label: 'Сим', ref: 'Быт 5:32', icon: 'person', x: -102, y: 268, w: 204, h: 62 },
+  { id: 'abram', label: 'Авраам', ref: 'Быт 11:26', icon: 'tent', x: -102, y: 402, w: 204, h: 66 },
+  { id: 'isaac', label: 'Исаак', ref: 'Быт 17:19', icon: 'ram', x: -102, y: 536, w: 204, h: 64 },
+  { id: 'jacob', label: 'Иаков', subtitle: 'Израиль', ref: 'Быт 25:26', icon: 'ladder', x: -106, y: 670, w: 212, h: 72 },
+  { id: 'judah', label: 'Иуда', subtitle: 'Лев от Иуды', ref: 'Быт 29:35', icon: 'lion', x: -102, y: 812, w: 204, h: 66 },
+  { id: 'david', label: 'Давид', subtitle: 'Царь', ref: 'Руф 4:17', icon: 'crown', x: -102, y: 946, w: 204, h: 68 },
+  { id: 'solomon', label: 'Соломон', ref: '2Цар 5:14', icon: 'temple', x: -102, y: 1080, w: 204, h: 64 },
+  { id: 'jesus', label: 'Иисус Христос', subtitle: 'Мессия', ref: 'Ис 7:14 · Мф 1', icon: 'cross', x: -124, y: 1218, w: 248, h: 78, messiah: true },
 ];
+
+export const UNPOPULATED_DRAFT_CLUSTERS = [
+  { id: 'ishmaelites', label: 'Измаильтяне', ref: 'Быт 25' },
+  { id: 'return-from-exile', label: 'Возвращение из плена', ref: 'Ездр; Неем' },
+  { id: 'lords-relatives', label: 'Родственники Господа', ref: 'Традиция' },
+  { id: 'disciples-apostles', label: 'Ученики и апостолы', ref: 'Мф 10' },
+] as const;
 
 export type SpatialLineTone = 'patriarch' | 'cainite' | 'matthew' | 'luke' | 'relation' | 'messianic';
 
@@ -98,7 +124,7 @@ export const SPATIAL_CLUSTER_DEFS: SpatialClusterDef[] = [
     anchorId: 'noah',
     side: 'right',
     x: 280,
-    y: 122,
+    y: 130,
     w: 236,
     h: 74,
     icon: 'globe',
@@ -113,7 +139,7 @@ export const SPATIAL_CLUSTER_DEFS: SpatialClusterDef[] = [
     anchorId: 'abram',
     side: 'left',
     x: -516,
-    y: 364,
+    y: 398,
     w: 236,
     h: 74,
     icon: 'tent',
@@ -122,28 +148,13 @@ export const SPATIAL_CLUSTER_DEFS: SpatialClusterDef[] = [
     curatedV1Members: ['aaron', 'abijah', 'abihud_mt', 'achim_mt', 'addi', 'ahaz', 'amminadab', 'amon', 'amos_lk', 'amram', 'asa', 'asher', 'azor_mt', 'benjamin', 'boaz', 'cosam', 'dan', 'david', 'eleazar', 'eleazar_mt', 'eliakim_lk', 'eliakim_mt', 'eliezer_lk', 'eliud_mt', 'elmadam', 'er_lk', 'esau', 'esli_lk', 'gad', 'heli_lk', 'hezekiah', 'hezron', 'isaac', 'jacob', 'issachar', 'jacob_mt', 'jannai_lk', 'jeconiah', 'jehoiakim', 'joram', 'jehoshaphat', 'jesse', 'jesus', 'joanan_lk', 'jochebed', 'joda_lk', 'jonam', 'jorim', 'josech_lk', 'joseph', 'joseph_lk2', 'joseph_lk', 'joseph_nt', 'joshua_lk', 'josiah', 'jotham', 'judah', 'judah_lk', 'kohath', 'levi', 'levi_lk2', 'levi_lk', 'maath_lk', 'manasseh', 'mary', 'mattatha', 'mattathias2_lk', 'mattathias_lk', 'matthan_mt', 'matthat_lk2', 'matthat', 'melchi_lk2', 'melki_lk', 'melea', 'menna', 'miriam', 'moses', 'naggesi_lk', 'nahshon', 'naum_lk', 'naphtali', 'nathan_prince', 'neri', 'obed', 'perez', 'phinehas', 'ram', 'rehoboam', 'reuben', 'rhesa_lk', 'salmon', 'semein_lk', 'shealtiel', 'shealtiel_lk', 'simeon', 'simeon_lk', 'solomon', 'uzziah', 'zadok_mt', 'zebulun', 'zerubbabel', 'zerubbabel_lk'],
   },
   {
-    id: 'ishmaelites',
-    label: 'Измаильтяне',
-    subtitle: 'Быт 25 · вне 154-среза',
-    anchorId: 'abram',
-    side: 'right',
-    x: 280,
-    y: 364,
-    w: 236,
-    h: 74,
-    icon: 'camel',
-    tone: 'cainite',
-    l1Kind: 'cluster-branch',
-    curatedV1Members: [],
-  },
-  {
     id: 'esau-edom',
     label: 'Исав / Едом',
     subtitle: 'Быт 25; 36 · брат Иакова',
     anchorId: 'isaac',
     side: 'right',
     x: 280,
-    y: 486,
+    y: 531,
     w: 236,
     h: 74,
     icon: 'mountain',
@@ -158,7 +169,7 @@ export const SPATIAL_CLUSTER_DEFS: SpatialClusterDef[] = [
     anchorId: 'jacob',
     side: 'left',
     x: -516,
-    y: 608,
+    y: 668,
     w: 236,
     h: 76,
     icon: 'tribes',
@@ -173,7 +184,7 @@ export const SPATIAL_CLUSTER_DEFS: SpatialClusterDef[] = [
     anchorId: 'jacob',
     side: 'right',
     x: 280,
-    y: 608,
+    y: 669,
     w: 236,
     h: 74,
     icon: 'menorah',
@@ -188,7 +199,7 @@ export const SPATIAL_CLUSTER_DEFS: SpatialClusterDef[] = [
     anchorId: 'david',
     side: 'left',
     x: -516,
-    y: 852,
+    y: 943,
     w: 236,
     h: 74,
     icon: 'temple',
@@ -203,28 +214,13 @@ export const SPATIAL_CLUSTER_DEFS: SpatialClusterDef[] = [
     anchorId: 'david',
     side: 'right',
     x: 280,
-    y: 852,
+    y: 943,
     w: 236,
     h: 74,
     icon: 'crown',
     tone: 'matthew',
     l1Kind: 'cluster-branch',
-    curatedV1Members: ['abijah', 'abihud_mt', 'achim_mt', 'addi', 'ahaz', 'amon', 'amos_lk', 'asa', 'azor_mt', 'david', 'eleazar_mt', 'eliakim_lk', 'eliakim_mt', 'eliezer_lk', 'eliud_mt', 'elmadam', 'er_lk', 'esli_lk', 'heli_lk', 'hezekiah', 'jacob_mt', 'jannai_lk', 'jeconiah', 'jehoiakim', 'joram', 'jehoshaphat', 'jesus', 'joanan_lk', 'joda_lk', 'jonam', 'jorim', 'josech_lk', 'joseph_lk2', 'joseph_lk', 'joseph_nt', 'joshua_lk', 'josiah', 'jotham', 'judah_lk', 'levi_lk2', 'levi_lk', 'maath_lk', 'manasseh', 'mary', 'mattatha', 'mattathias2_lk', 'mattathias_lk', 'matthan_mt', 'matthat_lk2', 'matthat', 'melchi_lk2', 'melki_lk', 'melea', 'menna', 'naggesi_lk', 'naum_lk', 'nathan_prince', 'neri', 'rehoboam', 'rhesa_lk', 'semein_lk', 'shealtiel', 'shealtiel_lk', 'simeon_lk', 'solomon', 'uzziah', 'zadok_mt', 'zerubbabel', 'zerubbabel_lk'],
-  },
-  {
-    id: 'return-from-exile',
-    label: 'Возвращение из плена',
-    subtitle: 'Ездра, Неемия · вне 154-среза',
-    anchorId: 'solomon',
-    side: 'left',
-    x: -516,
-    y: 974,
-    w: 236,
-    h: 74,
-    icon: 'gate',
-    tone: 'relation',
-    l1Kind: 'cluster-branch',
-    curatedV1Members: [],
+    curatedV1Members: ['abijah', 'abihud_mt', 'achim_mt', 'addi', 'ahaz', 'amon', 'amos_lk', 'asa', 'azor_mt', 'cosam', 'david', 'eleazar_mt', 'eliakim_lk', 'eliakim_mt', 'eliezer_lk', 'eliud_mt', 'elmadam', 'er_lk', 'esli_lk', 'heli_lk', 'hezekiah', 'jacob_mt', 'jannai_lk', 'jeconiah', 'jehoiakim', 'joram', 'jehoshaphat', 'jesus', 'joanan_lk', 'joda_lk', 'jonam', 'jorim', 'josech_lk', 'joseph_lk2', 'joseph_lk', 'joseph_nt', 'joshua_lk', 'josiah', 'jotham', 'judah_lk', 'levi_lk2', 'levi_lk', 'maath_lk', 'manasseh', 'mary', 'mattatha', 'mattathias2_lk', 'mattathias_lk', 'matthan_mt', 'matthat_lk2', 'matthat', 'melchi_lk2', 'melki_lk', 'melea', 'menna', 'naggesi_lk', 'naum_lk', 'nathan_prince', 'neri', 'rehoboam', 'rhesa_lk', 'semein_lk', 'shealtiel', 'shealtiel_lk', 'simeon_lk', 'solomon', 'uzziah', 'zadok_mt', 'zerubbabel', 'zerubbabel_lk'],
   },
   {
     id: 'matthew-1',
@@ -233,7 +229,7 @@ export const SPATIAL_CLUSTER_DEFS: SpatialClusterDef[] = [
     anchorId: 'jesus',
     side: 'left',
     x: -516,
-    y: 1102,
+    y: 1219,
     w: 236,
     h: 76,
     icon: 'book',
@@ -248,28 +244,13 @@ export const SPATIAL_CLUSTER_DEFS: SpatialClusterDef[] = [
     anchorId: 'jesus',
     side: 'right',
     x: 280,
-    y: 1102,
+    y: 1219,
     w: 236,
     h: 76,
     icon: 'scroll',
     tone: 'luke',
     l1Kind: 'gospel-luke',
     curatedV1Members: ['abram', 'adam', 'addi', 'amminadab', 'amos_lk', 'arphaxad', 'boaz', 'cainan_2', 'cosam', 'david', 'eber', 'eliakim_lk', 'eliezer_lk', 'elmadam', 'enoch', 'enosh', 'er_lk', 'esli_lk', 'heli_lk', 'hezron', 'isaac', 'jacob', 'jannai_lk', 'jared', 'jesse', 'jesus', 'joanan_lk', 'joda_lk', 'jonam', 'jorim', 'josech_lk', 'joseph_lk2', 'joseph_lk', 'joseph_nt', 'joshua_lk', 'judah', 'judah_lk', 'kenan_gen5', 'lamech_gen5', 'levi_lk2', 'levi_lk', 'maath_lk', 'mahalalel', 'mattatha', 'mattathias2_lk', 'mattathias_lk', 'matthat_lk2', 'matthat', 'melchi_lk2', 'melki_lk', 'melea', 'menna', 'methuselah', 'naggesi_lk', 'nahor_serug', 'nahshon', 'naum_lk', 'nathan_prince', 'neri', 'noah', 'obed', 'peleg', 'perez', 'ram', 'reu', 'rhesa_lk', 'salmon', 'semein_lk', 'serug', 'seth', 'shealtiel_lk', 'shelah', 'shem', 'simeon_lk', 'terah', 'zerubbabel_lk'],
-  },
-  {
-    id: 'lords-relatives',
-    label: 'Родственники Господа',
-    subtitle: 'Традиция · вне 154-среза',
-    anchorId: 'jesus',
-    side: 'right',
-    x: 280,
-    y: 1196,
-    w: 236,
-    h: 66,
-    icon: 'people',
-    tone: 'relation',
-    l1Kind: 'cluster-branch',
-    curatedV1Members: [],
   },
 ];
 
@@ -281,22 +262,23 @@ export interface ResolvedSpatialCluster extends SpatialClusterDef {
 export interface SpatialSceneData {
   anchors: Array<SpineAnchorDef & { person: Person | null }>;
   clusters: ResolvedSpatialCluster[];
+  segments: SpineSegmentDef[];
   outsidePersons: Person[];
   clusteredIds: Set<string>;
+  bounds: { minX: number; minY: number; maxX: number; maxY: number };
 }
 
-export function resolveSpatialScene(persons: readonly Person[], filter: LineageFilter = 'all'): SpatialSceneData {
+export function resolveSpatialScene(
+  persons: readonly Person[],
+  filter: LineageFilter = 'all',
+  compactLayout = false,
+): SpatialSceneData {
   const byId = new Map(persons.map(p => [p.id, p]));
   const matchesFilter = (p: Person) =>
     filter === 'all' || (filter === 'messianic' ? p.lineage.startsWith('messianic') : p.lineage === filter);
 
-  const anchors = SPINE_ANCHORS.map(def => ({
-    ...def,
-    person: byId.get(def.id) ?? null,
-  }));
-
   const clusteredIds = new Set<string>();
-  const clusters: ResolvedSpatialCluster[] = SPATIAL_CLUSTER_DEFS.map(def => {
+  const baseClusters: ResolvedSpatialCluster[] = SPATIAL_CLUSTER_DEFS.map(def => {
     const members: Person[] = [];
     for (const id of def.curatedV1Members) {
       const p = byId.get(id);
@@ -312,7 +294,68 @@ export function resolveSpatialScene(persons: readonly Person[], filter: LineageF
   });
 
   const outsidePersons = persons.filter(p => !clusteredIds.has(p.id) && matchesFilter(p));
-  return { anchors, clusters, outsidePersons, clusteredIds };
+
+  if (!compactLayout) {
+    const anchors = SPINE_ANCHORS.map(def => ({
+      ...def,
+      person: byId.get(def.id) ?? null,
+    }));
+    return {
+      anchors,
+      clusters: baseClusters,
+      segments: SPINE_SEGMENTS,
+      outsidePersons,
+      clusteredIds,
+      bounds: { minX: -620, minY: -50, maxX: 620, maxY: 1480 },
+    };
+  }
+
+  // Independent compact vertical layout for narrow/mobile viewports (readable >= 54px cards)
+  let cursorY = 0;
+  const anchors: Array<SpineAnchorDef & { person: Person | null }> = [];
+  const clusters: ResolvedSpatialCluster[] = [];
+
+  for (const def of SPINE_ANCHORS) {
+    const ah = def.messiah ? 68 : 58;
+    const aw = 286;
+    anchors.push({
+      ...def,
+      x: -146,
+      y: cursorY,
+      w: aw,
+      h: ah,
+      person: byId.get(def.id) ?? null,
+    });
+    cursorY += ah + 16;
+
+    const attached = baseClusters.filter(c => c.anchorId === def.id);
+    for (const cluster of attached) {
+      const ch = 56;
+      const cw = 250;
+      clusters.push({
+        ...cluster,
+        x: -110,
+        y: cursorY,
+        w: cw,
+        h: ch,
+      });
+      cursorY += ch + 14;
+    }
+    if (def.id === 'solomon') {
+      cursorY += 28;
+    } else {
+      cursorY += 12;
+    }
+  }
+
+  return {
+    anchors,
+    clusters,
+    segments: SPINE_SEGMENTS,
+    outsidePersons,
+    clusteredIds,
+    bounds: { minX: -162, minY: -20, maxX: 156, maxY: Math.max(cursorY + 30, 560) },
+  };
 }
 
 // ── L1: Jacob's 12 Sons (REF06 Radial Composition) ──

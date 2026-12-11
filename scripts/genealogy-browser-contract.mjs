@@ -1804,8 +1804,27 @@ async function assertSpatialAtlasBrowserContract(browser, baseUrl) {
       await spatial.scrollIntoViewIfNeeded();
       assert.equal(await spatial.getAttribute('data-g09-level'), 'l0');
       assert.equal(await page.locator('[data-g09-anchor]').count(), 10, 'Spatial L0 must render 10 spine anchors');
-      assert.equal(await page.locator('[data-g09-cluster-node]').count(), 13, 'Spatial L0 must render 13 cluster nodes');
+      assert.equal(await page.locator('[data-g09-cluster-node]').count(), 10, 'Spatial L0 must render 10 populated cluster nodes');
+      assert.equal(await page.locator('[data-g09-spine-segment]').count(), 9, 'Spatial L0 must render 9 typed spine segments');
+      assert.equal(await page.locator('[data-g09-legal-spine="solomon-jesus"]').count(), 1, 'Spatial L0 must mark Solomon->Jesus legal spine');
       assert.equal(await page.locator('[data-g09-era]').count(), 6, 'Spatial L0 must render 6 eras');
+      const desktopL0Boxes = await page.locator('[data-g09-anchor], [data-g09-cluster-node]').evaluateAll(els =>
+        els.map(el => {
+          const r = el.getBoundingClientRect();
+          return {
+            id: el.getAttribute('data-g09-anchor') || el.getAttribute('data-g09-cluster-node'),
+            x: r.x,
+            y: r.y,
+            width: r.width,
+            height: r.height,
+          };
+        }));
+      for (let i = 0; i < desktopL0Boxes.length; i++) {
+        for (let j = i + 1; j < desktopL0Boxes.length; j++) {
+          assert.equal(overlap(desktopL0Boxes[i], desktopL0Boxes[j]), false,
+            `Desktop L0 overlap: ${desktopL0Boxes[i].id} vs ${desktopL0Boxes[j].id}`);
+        }
+      }
       const overflowDesktop = await page.evaluate(() => document.documentElement.scrollWidth > window.innerWidth);
       assert.equal(overflowDesktop, false, 'Spatial L0 desktop horizontal overflow');
       await spatial.screenshot({ path: path.join(REPORT_DIR, 'spatial-l0-1440x1000-light.png'), animations: 'disabled' });
@@ -1864,9 +1883,39 @@ async function assertSpatialAtlasBrowserContract(browser, baseUrl) {
       await spatial.waitFor({ state: 'visible' });
       await spatial.scrollIntoViewIfNeeded();
       assert.equal(await spatial.getAttribute('data-g09-level'), 'l0');
+      const mobileL0Boxes = await page.locator('[data-g09-anchor], [data-g09-cluster-node]').evaluateAll(els =>
+        els.map(el => {
+          const r = el.getBoundingClientRect();
+          return {
+            id: el.getAttribute('data-g09-anchor') || el.getAttribute('data-g09-cluster-node'),
+            x: r.x,
+            y: r.y,
+            width: r.width,
+            height: r.height,
+          };
+        }));
+      assert.equal(mobileL0Boxes.length, 20, 'Mobile L0 must render 10 anchors + 10 populated clusters');
+      for (const box of mobileL0Boxes) {
+        assert.ok(box.height >= 40, `Mobile L0 card ${box.id} too small: height=${box.height}`);
+      }
+      for (let i = 0; i < mobileL0Boxes.length; i++) {
+        for (let j = i + 1; j < mobileL0Boxes.length; j++) {
+          assert.equal(overlap(mobileL0Boxes[i], mobileL0Boxes[j]), false,
+            `Mobile L0 overlap: ${mobileL0Boxes[i].id} vs ${mobileL0Boxes[j].id}`);
+        }
+      }
       const overflowMobile = await page.evaluate(() => document.documentElement.scrollWidth > window.innerWidth);
       assert.equal(overflowMobile, false, 'Spatial L0 mobile horizontal overflow');
       await spatial.screenshot({ path: path.join(REPORT_DIR, 'spatial-l0-390x844-light.png'), animations: 'disabled' });
+
+      // Pan mobile L0 canvas downward to bring Tribes 12 into the visible stage before tapping
+      const stageBox = await page.locator('[data-g09-stage]').boundingBox();
+      assert.ok(stageBox, 'Missing mobile spatial stage');
+      await page.mouse.move(stageBox.x + 14, stageBox.y + stageBox.height * 0.72);
+      await page.mouse.down();
+      await page.mouse.move(stageBox.x + 14, stageBox.y + stageBox.height * 0.22, { steps: 6 });
+      await page.mouse.up();
+      await page.waitForTimeout(80);
 
       await page.locator('[data-g09-cluster-node="tribes-12"]').click();
       await page.waitForFunction(() =>
