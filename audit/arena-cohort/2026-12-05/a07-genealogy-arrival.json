@@ -1,0 +1,3697 @@
+{
+  "root": "/home/user/gb-is-my-strength",
+  "summary": {
+    "goldenPathEdges": {
+      "total": 74,
+      "reviewed": 15,
+      "pending": 59,
+      "withRefs": 15,
+      "withoutRefs": 59,
+      "missingEdge": 0
+    },
+    "lineageAnomalies": 3,
+    "greekInSource": 125,
+    "greekInPublishable": 3,
+    "nodesWithNoOriginalLanguage": 47,
+    "personsInFullDataset": 3056,
+    "personsPublishable": 154,
+    "relationsPublishable": 181,
+    "relationsReachingTopology": 180,
+    "components": 1,
+    "largestComponent": 154,
+    "roots": 6,
+    "messianicPersons": 45,
+    "goldenPathLength": 75,
+    "messianicOffGoldenPath": 12,
+    "chronologyFindings": 2,
+    "problems": 0
+  },
+  "byKind": {
+    "legal-parent": {
+      "total": 1,
+      "arrives": 0
+    },
+    "parent": {
+      "total": 170,
+      "arrives": 170
+    },
+    "spouse": {
+      "total": 10,
+      "arrives": 10
+    }
+  },
+  "byAuthority": {
+    "explicit-qualified-textual-annotation": {
+      "total": 1,
+      "arrives": 0
+    },
+    "curated-v1-explicit-field": {
+      "total": 158,
+      "arrives": 158
+    },
+    "curated-v1-children-index": {
+      "total": 12,
+      "arrives": 12
+    },
+    "curated-v1-reciprocal-spouse": {
+      "total": 10,
+      "arrives": 10
+    }
+  },
+  "relationAudit": [
+    {
+      "key": "legal-parent:joseph--mat-1-16->jesus--isa-7-14:legal-father",
+      "kind": "legal-parent",
+      "role": "legal-father",
+      "authority": "explicit-qualified-textual-annotation",
+      "arrives": false,
+      "why": "non-topological kind by policy (legal parentage never becomes father)"
+    },
+    {
+      "key": "parent:aaron--exo-4-14->eleazar--exo-6-23:father",
+      "kind": "parent",
+      "role": "father",
+      "authority": "curated-v1-explicit-field",
+      "arrives": true,
+      "why": "materialized parent edge"
+    },
+    {
+      "key": "parent:abijah--1ki-14-31->asa--1ki-15-8:father",
+      "kind": "parent",
+      "role": "father",
+      "authority": "curated-v1-explicit-field",
+      "arrives": true,
+      "why": "materialized parent edge"
+    },
+    {
+      "key": "parent:abiud--mat-1-13->eliakim--mat-1-13:father",
+      "kind": "parent",
+      "role": "father",
+      "authority": "curated-v1-explicit-field",
+      "arrives": true,
+      "why": "materialized parent edge"
+    },
+    {
+      "key": "parent:abraham--gen-11-26->isaac--gen-17-19:father",
+      "kind": "parent",
+      "role": "father",
+      "authority": "curated-v1-explicit-field",
+      "arrives": true,
+      "why": "materialized parent edge"
+    },
+    {
+      "key": "parent:achim--mat-1-14->eliud--mat-1-14:father",
+      "kind": "parent",
+      "role": "father",
+      "authority": "curated-v1-explicit-field",
+      "arrives": true,
+      "why": "materialized parent edge"
+    },
+    {
+      "key": "parent:adam--gen-2-19->abel--gen-4-2:father",
+      "kind": "parent",
+      "role": "father",
+      "authority": "curated-v1-explicit-field",
+      "arrives": true,
+      "why": "materialized parent edge"
+    },
+    {
+      "key": "parent:adam--gen-2-19->cain--gen-4-1:father",
+      "kind": "parent",
+      "role": "father",
+      "authority": "curated-v1-explicit-field",
+      "arrives": true,
+      "why": "materialized parent edge"
+    },
+    {
+      "key": "parent:adam--gen-2-19->seth--gen-4-25:father",
+      "kind": "parent",
+      "role": "father",
+      "authority": "curated-v1-explicit-field",
+      "arrives": true,
+      "why": "materialized parent edge"
+    },
+    {
+      "key": "parent:addi--luk-3-28->melchi--luk-3-28:father",
+      "kind": "parent",
+      "role": "father",
+      "authority": "curated-v1-explicit-field",
+      "arrives": true,
+      "why": "materialized parent edge"
+    },
+    {
+      "key": "parent:ahaz--2ki-15-38->hezekiah--2ki-16-20:father",
+      "kind": "parent",
+      "role": "father",
+      "authority": "curated-v1-explicit-field",
+      "arrives": true,
+      "why": "materialized parent edge"
+    },
+    {
+      "key": "parent:amminadab--exo-6-23->nahshon--exo-6-23:father",
+      "kind": "parent",
+      "role": "father",
+      "authority": "curated-v1-explicit-field",
+      "arrives": true,
+      "why": "materialized parent edge"
+    },
+    {
+      "key": "parent:amon--2ki-21-18->josiah--1ki-13-2:father",
+      "kind": "parent",
+      "role": "father",
+      "authority": "curated-v1-explicit-field",
+      "arrives": true,
+      "why": "materialized parent edge"
+    },
+    {
+      "key": "parent:amos--luk-3-25->mattathias--luk-3-25:father",
+      "kind": "parent",
+      "role": "father",
+      "authority": "curated-v1-explicit-field",
+      "arrives": true,
+      "why": "materialized parent edge"
+    },
+    {
+      "key": "parent:amram--exo-6-18->aaron--exo-4-14:father",
+      "kind": "parent",
+      "role": "father",
+      "authority": "curated-v1-explicit-field",
+      "arrives": true,
+      "why": "materialized parent edge"
+    },
+    {
+      "key": "parent:amram--exo-6-18->miriam--exo-15-20:father",
+      "kind": "parent",
+      "role": "father",
+      "authority": "curated-v1-explicit-field",
+      "arrives": true,
+      "why": "materialized parent edge"
+    },
+    {
+      "key": "parent:amram--exo-6-18->moses--exo-2-10:father",
+      "kind": "parent",
+      "role": "father",
+      "authority": "curated-v1-explicit-field",
+      "arrives": true,
+      "why": "materialized parent edge"
+    },
+    {
+      "key": "parent:arpachshad--gen-10-22->cainan--luk-3-36:father",
+      "kind": "parent",
+      "role": "father",
+      "authority": "curated-v1-explicit-field",
+      "arrives": true,
+      "why": "materialized parent edge"
+    },
+    {
+      "key": "parent:arpachshad--gen-10-22->shelah--gen-10-24:father",
+      "kind": "parent",
+      "role": "father",
+      "authority": "curated-v1-explicit-field",
+      "arrives": true,
+      "why": "materialized parent edge"
+    },
+    {
+      "key": "parent:asa--1ki-15-8->jehoshaphat--1ki-15-24:father",
+      "kind": "parent",
+      "role": "father",
+      "authority": "curated-v1-explicit-field",
+      "arrives": true,
+      "why": "materialized parent edge"
+    },
+    {
+      "key": "parent:azor--mat-1-13->zadok--mat-1-14:father",
+      "kind": "parent",
+      "role": "father",
+      "authority": "curated-v1-explicit-field",
+      "arrives": true,
+      "why": "materialized parent edge"
+    },
+    {
+      "key": "parent:bathsheba--2sa-11-3->nathan--2sa-5-14:mother",
+      "kind": "parent",
+      "role": "mother",
+      "authority": "curated-v1-explicit-field",
+      "arrives": true,
+      "why": "materialized parent edge"
+    },
+    {
+      "key": "parent:bathsheba--2sa-11-3->solomon--2sa-5-14:mother",
+      "kind": "parent",
+      "role": "mother",
+      "authority": "curated-v1-explicit-field",
+      "arrives": true,
+      "why": "materialized parent edge"
+    },
+    {
+      "key": "parent:bethuel--gen-22-22->laban--gen-24-29:father",
+      "kind": "parent",
+      "role": "father",
+      "authority": "curated-v1-explicit-field",
+      "arrives": true,
+      "why": "materialized parent edge"
+    },
+    {
+      "key": "parent:bethuel--gen-22-22->rebekah--gen-22-23:father",
+      "kind": "parent",
+      "role": "father",
+      "authority": "curated-v1-explicit-field",
+      "arrives": true,
+      "why": "materialized parent edge"
+    },
+    {
+      "key": "parent:boaz--rut-2-1->obed--rut-4-17:father",
+      "kind": "parent",
+      "role": "father",
+      "authority": "curated-v1-explicit-field",
+      "arrives": true,
+      "why": "materialized parent edge"
+    },
+    {
+      "key": "parent:cosam--luk-3-28->addi--luk-3-28:father",
+      "kind": "parent",
+      "role": "father",
+      "authority": "curated-v1-explicit-field",
+      "arrives": true,
+      "why": "materialized parent edge"
+    },
+    {
+      "key": "parent:cush--gen-10-6->nimrod--gen-10-8:father",
+      "kind": "parent",
+      "role": "father",
+      "authority": "curated-v1-explicit-field",
+      "arrives": true,
+      "why": "materialized parent edge"
+    },
+    {
+      "key": "parent:david--rut-4-17->nathan--2sa-5-14:father",
+      "kind": "parent",
+      "role": "father",
+      "authority": "curated-v1-explicit-field",
+      "arrives": true,
+      "why": "materialized parent edge"
+    },
+    {
+      "key": "parent:david--rut-4-17->solomon--2sa-5-14:father",
+      "kind": "parent",
+      "role": "father",
+      "authority": "curated-v1-explicit-field",
+      "arrives": true,
+      "why": "materialized parent edge"
+    },
+    {
+      "key": "parent:eber--gen-10-21->peleg--gen-10-25:father",
+      "kind": "parent",
+      "role": "father",
+      "authority": "curated-v1-explicit-field",
+      "arrives": true,
+      "why": "materialized parent edge"
+    },
+    {
+      "key": "parent:eleazar--exo-6-23->phinehas--exo-6-25:father",
+      "kind": "parent",
+      "role": "father",
+      "authority": "curated-v1-explicit-field",
+      "arrives": true,
+      "why": "materialized parent edge"
+    },
+    {
+      "key": "parent:eleazar--mat-1-15->matthan--mat-1-15:father",
+      "kind": "parent",
+      "role": "father",
+      "authority": "curated-v1-explicit-field",
+      "arrives": true,
+      "why": "materialized parent edge"
+    },
+    {
+      "key": "parent:eliakim--luk-3-30->jonam--luk-3-30:father",
+      "kind": "parent",
+      "role": "father",
+      "authority": "curated-v1-explicit-field",
+      "arrives": true,
+      "why": "materialized parent edge"
+    },
+    {
+      "key": "parent:eliakim--mat-1-13->azor--mat-1-13:father",
+      "kind": "parent",
+      "role": "father",
+      "authority": "curated-v1-explicit-field",
+      "arrives": true,
+      "why": "materialized parent edge"
+    },
+    {
+      "key": "parent:eliezer--luk-3-29->joshua--luk-3-29:father",
+      "kind": "parent",
+      "role": "father",
+      "authority": "curated-v1-explicit-field",
+      "arrives": true,
+      "why": "materialized parent edge"
+    },
+    {
+      "key": "parent:eliud--mat-1-14->eleazar--mat-1-15:father",
+      "kind": "parent",
+      "role": "father",
+      "authority": "curated-v1-explicit-field",
+      "arrives": true,
+      "why": "materialized parent edge"
+    },
+    {
+      "key": "parent:elmadam--luk-3-28->cosam--luk-3-28:father",
+      "kind": "parent",
+      "role": "father",
+      "authority": "curated-v1-explicit-field",
+      "arrives": true,
+      "why": "materialized parent edge"
+    },
+    {
+      "key": "parent:enoch--gen-5-18->methuselah--gen-5-21:father",
+      "kind": "parent",
+      "role": "father",
+      "authority": "curated-v1-explicit-field",
+      "arrives": true,
+      "why": "materialized parent edge"
+    },
+    {
+      "key": "parent:enosh--gen-4-26->kenan--gen-5-9:father",
+      "kind": "parent",
+      "role": "father",
+      "authority": "curated-v1-explicit-field",
+      "arrives": true,
+      "why": "materialized parent edge"
+    },
+    {
+      "key": "parent:er--luk-3-28->elmadam--luk-3-28:father",
+      "kind": "parent",
+      "role": "father",
+      "authority": "curated-v1-explicit-field",
+      "arrives": true,
+      "why": "materialized parent edge"
+    },
+    {
+      "key": "parent:esli--luk-3-25->nahum--luk-3-25:father",
+      "kind": "parent",
+      "role": "father",
+      "authority": "curated-v1-explicit-field",
+      "arrives": true,
+      "why": "materialized parent edge"
+    },
+    {
+      "key": "parent:eve--gen-3-20->abel--gen-4-2:mother",
+      "kind": "parent",
+      "role": "mother",
+      "authority": "curated-v1-children-index",
+      "arrives": true,
+      "why": "materialized parent edge"
+    },
+    {
+      "key": "parent:eve--gen-3-20->cain--gen-4-1:mother",
+      "kind": "parent",
+      "role": "mother",
+      "authority": "curated-v1-children-index",
+      "arrives": true,
+      "why": "materialized parent edge"
+    },
+    {
+      "key": "parent:eve--gen-3-20->seth--gen-4-25:mother",
+      "kind": "parent",
+      "role": "mother",
+      "authority": "curated-v1-children-index",
+      "arrives": true,
+      "why": "materialized parent edge"
+    },
+    {
+      "key": "parent:ham--gen-5-32->canaan--gen-9-18:father",
+      "kind": "parent",
+      "role": "father",
+      "authority": "curated-v1-explicit-field",
+      "arrives": true,
+      "why": "materialized parent edge"
+    },
+    {
+      "key": "parent:ham--gen-5-32->cush--gen-10-6:father",
+      "kind": "parent",
+      "role": "father",
+      "authority": "curated-v1-explicit-field",
+      "arrives": true,
+      "why": "materialized parent edge"
+    },
+    {
+      "key": "parent:ham--gen-5-32->egypt--gen-10-6:father",
+      "kind": "parent",
+      "role": "father",
+      "authority": "curated-v1-explicit-field",
+      "arrives": true,
+      "why": "materialized parent edge"
+    },
+    {
+      "key": "parent:ham--gen-5-32->put--gen-10-6:father",
+      "kind": "parent",
+      "role": "father",
+      "authority": "curated-v1-explicit-field",
+      "arrives": true,
+      "why": "materialized parent edge"
+    },
+    {
+      "key": "parent:heli--luk-3-23->mary--mat-1-16:father",
+      "kind": "parent",
+      "role": "father",
+      "authority": "curated-v1-explicit-field",
+      "arrives": true,
+      "why": "materialized parent edge"
+    },
+    {
+      "key": "parent:hezekiah--2ki-16-20->manasseh--2ki-20-21:father",
+      "kind": "parent",
+      "role": "father",
+      "authority": "curated-v1-explicit-field",
+      "arrives": true,
+      "why": "materialized parent edge"
+    },
+    {
+      "key": "parent:hezron--gen-46-12->ram--rut-4-19:father",
+      "kind": "parent",
+      "role": "father",
+      "authority": "curated-v1-explicit-field",
+      "arrives": true,
+      "why": "materialized parent edge"
+    },
+    {
+      "key": "parent:isaac--gen-17-19->esau--gen-25-25:father",
+      "kind": "parent",
+      "role": "father",
+      "authority": "curated-v1-explicit-field",
+      "arrives": true,
+      "why": "materialized parent edge"
+    },
+    {
+      "key": "parent:isaac--gen-17-19->israel--gen-25-26:father",
+      "kind": "parent",
+      "role": "father",
+      "authority": "curated-v1-explicit-field",
+      "arrives": true,
+      "why": "materialized parent edge"
+    },
+    {
+      "key": "parent:israel--gen-25-26->asher--gen-30-13:father",
+      "kind": "parent",
+      "role": "father",
+      "authority": "curated-v1-explicit-field",
+      "arrives": true,
+      "why": "materialized parent edge"
+    },
+    {
+      "key": "parent:israel--gen-25-26->benjamin--gen-35-18:father",
+      "kind": "parent",
+      "role": "father",
+      "authority": "curated-v1-explicit-field",
+      "arrives": true,
+      "why": "materialized parent edge"
+    },
+    {
+      "key": "parent:israel--gen-25-26->dan--gen-30-6:father",
+      "kind": "parent",
+      "role": "father",
+      "authority": "curated-v1-explicit-field",
+      "arrives": true,
+      "why": "materialized parent edge"
+    },
+    {
+      "key": "parent:israel--gen-25-26->gad--gen-30-11:father",
+      "kind": "parent",
+      "role": "father",
+      "authority": "curated-v1-explicit-field",
+      "arrives": true,
+      "why": "materialized parent edge"
+    },
+    {
+      "key": "parent:israel--gen-25-26->issachar--gen-30-18:father",
+      "kind": "parent",
+      "role": "father",
+      "authority": "curated-v1-explicit-field",
+      "arrives": true,
+      "why": "materialized parent edge"
+    },
+    {
+      "key": "parent:israel--gen-25-26->joseph--gen-30-24:father",
+      "kind": "parent",
+      "role": "father",
+      "authority": "curated-v1-explicit-field",
+      "arrives": true,
+      "why": "materialized parent edge"
+    },
+    {
+      "key": "parent:israel--gen-25-26->judah--gen-29-35:father",
+      "kind": "parent",
+      "role": "father",
+      "authority": "curated-v1-explicit-field",
+      "arrives": true,
+      "why": "materialized parent edge"
+    },
+    {
+      "key": "parent:israel--gen-25-26->levi--gen-29-34:father",
+      "kind": "parent",
+      "role": "father",
+      "authority": "curated-v1-explicit-field",
+      "arrives": true,
+      "why": "materialized parent edge"
+    },
+    {
+      "key": "parent:israel--gen-25-26->naphtali--gen-30-8:father",
+      "kind": "parent",
+      "role": "father",
+      "authority": "curated-v1-explicit-field",
+      "arrives": true,
+      "why": "materialized parent edge"
+    },
+    {
+      "key": "parent:israel--gen-25-26->reuben--gen-29-32:father",
+      "kind": "parent",
+      "role": "father",
+      "authority": "curated-v1-explicit-field",
+      "arrives": true,
+      "why": "materialized parent edge"
+    },
+    {
+      "key": "parent:israel--gen-25-26->simeon--gen-29-33:father",
+      "kind": "parent",
+      "role": "father",
+      "authority": "curated-v1-explicit-field",
+      "arrives": true,
+      "why": "materialized parent edge"
+    },
+    {
+      "key": "parent:israel--gen-25-26->zebulun--gen-30-20:father",
+      "kind": "parent",
+      "role": "father",
+      "authority": "curated-v1-explicit-field",
+      "arrives": true,
+      "why": "materialized parent edge"
+    },
+    {
+      "key": "parent:jacob--mat-1-15->joseph--mat-1-16:father",
+      "kind": "parent",
+      "role": "father",
+      "authority": "curated-v1-explicit-field",
+      "arrives": true,
+      "why": "materialized parent edge"
+    },
+    {
+      "key": "parent:jannai--luk-3-24->melchi--luk-3-24:father",
+      "kind": "parent",
+      "role": "father",
+      "authority": "curated-v1-explicit-field",
+      "arrives": true,
+      "why": "materialized parent edge"
+    },
+    {
+      "key": "parent:japheth--gen-5-32->gomer--gen-10-2:father",
+      "kind": "parent",
+      "role": "father",
+      "authority": "curated-v1-explicit-field",
+      "arrives": true,
+      "why": "materialized parent edge"
+    },
+    {
+      "key": "parent:japheth--gen-5-32->javan--gen-10-2:father",
+      "kind": "parent",
+      "role": "father",
+      "authority": "curated-v1-explicit-field",
+      "arrives": true,
+      "why": "materialized parent edge"
+    },
+    {
+      "key": "parent:japheth--gen-5-32->madai--gen-10-2:father",
+      "kind": "parent",
+      "role": "father",
+      "authority": "curated-v1-explicit-field",
+      "arrives": true,
+      "why": "materialized parent edge"
+    },
+    {
+      "key": "parent:japheth--gen-5-32->magog--gen-10-2:father",
+      "kind": "parent",
+      "role": "father",
+      "authority": "curated-v1-explicit-field",
+      "arrives": true,
+      "why": "materialized parent edge"
+    },
+    {
+      "key": "parent:japheth--gen-5-32->meshech--gen-10-2:father",
+      "kind": "parent",
+      "role": "father",
+      "authority": "curated-v1-explicit-field",
+      "arrives": true,
+      "why": "materialized parent edge"
+    },
+    {
+      "key": "parent:japheth--gen-5-32->tiras--gen-10-2:father",
+      "kind": "parent",
+      "role": "father",
+      "authority": "curated-v1-explicit-field",
+      "arrives": true,
+      "why": "materialized parent edge"
+    },
+    {
+      "key": "parent:japheth--gen-5-32->tubal--gen-10-2:father",
+      "kind": "parent",
+      "role": "father",
+      "authority": "curated-v1-explicit-field",
+      "arrives": true,
+      "why": "materialized parent edge"
+    },
+    {
+      "key": "parent:jared--gen-5-15->enoch--gen-5-18:father",
+      "kind": "parent",
+      "role": "father",
+      "authority": "curated-v1-explicit-field",
+      "arrives": true,
+      "why": "materialized parent edge"
+    },
+    {
+      "key": "parent:jehoiachin--2ki-24-6->shealtiel--1ch-3-17:father",
+      "kind": "parent",
+      "role": "father",
+      "authority": "curated-v1-explicit-field",
+      "arrives": true,
+      "why": "materialized parent edge"
+    },
+    {
+      "key": "parent:jehoiakim--2ki-23-34->jehoiachin--2ki-24-6:father",
+      "kind": "parent",
+      "role": "father",
+      "authority": "curated-v1-explicit-field",
+      "arrives": true,
+      "why": "materialized parent edge"
+    },
+    {
+      "key": "parent:jehoram--1ki-22-50->uzziah--2ki-14-21:father",
+      "kind": "parent",
+      "role": "father",
+      "authority": "curated-v1-explicit-field",
+      "arrives": true,
+      "why": "materialized parent edge"
+    },
+    {
+      "key": "parent:jehoshaphat--1ki-15-24->jehoram--1ki-22-50:father",
+      "kind": "parent",
+      "role": "father",
+      "authority": "curated-v1-explicit-field",
+      "arrives": true,
+      "why": "materialized parent edge"
+    },
+    {
+      "key": "parent:jesse--rut-4-17->david--rut-4-17:father",
+      "kind": "parent",
+      "role": "father",
+      "authority": "curated-v1-explicit-field",
+      "arrives": true,
+      "why": "materialized parent edge"
+    },
+    {
+      "key": "parent:joanan--luk-3-27->joda--luk-3-26:father",
+      "kind": "parent",
+      "role": "father",
+      "authority": "curated-v1-explicit-field",
+      "arrives": true,
+      "why": "materialized parent edge"
+    },
+    {
+      "key": "parent:jochebed--exo-6-20->aaron--exo-4-14:mother",
+      "kind": "parent",
+      "role": "mother",
+      "authority": "curated-v1-explicit-field",
+      "arrives": true,
+      "why": "materialized parent edge"
+    },
+    {
+      "key": "parent:jochebed--exo-6-20->miriam--exo-15-20:mother",
+      "kind": "parent",
+      "role": "mother",
+      "authority": "curated-v1-explicit-field",
+      "arrives": true,
+      "why": "materialized parent edge"
+    },
+    {
+      "key": "parent:jochebed--exo-6-20->moses--exo-2-10:mother",
+      "kind": "parent",
+      "role": "mother",
+      "authority": "curated-v1-explicit-field",
+      "arrives": true,
+      "why": "materialized parent edge"
+    },
+    {
+      "key": "parent:joda--luk-3-26->josech--luk-3-26:father",
+      "kind": "parent",
+      "role": "father",
+      "authority": "curated-v1-explicit-field",
+      "arrives": true,
+      "why": "materialized parent edge"
+    },
+    {
+      "key": "parent:jonam--luk-3-30->joseph--luk-3-30:father",
+      "kind": "parent",
+      "role": "father",
+      "authority": "curated-v1-explicit-field",
+      "arrives": true,
+      "why": "materialized parent edge"
+    },
+    {
+      "key": "parent:jorim--luk-3-29->eliezer--luk-3-29:father",
+      "kind": "parent",
+      "role": "father",
+      "authority": "curated-v1-explicit-field",
+      "arrives": true,
+      "why": "materialized parent edge"
+    },
+    {
+      "key": "parent:josech--luk-3-26->semein--luk-3-26:father",
+      "kind": "parent",
+      "role": "father",
+      "authority": "curated-v1-explicit-field",
+      "arrives": true,
+      "why": "materialized parent edge"
+    },
+    {
+      "key": "parent:joseph--luk-3-24->jannai--luk-3-24:father",
+      "kind": "parent",
+      "role": "father",
+      "authority": "curated-v1-explicit-field",
+      "arrives": true,
+      "why": "materialized parent edge"
+    },
+    {
+      "key": "parent:joseph--luk-3-30->judah--luk-3-30:father",
+      "kind": "parent",
+      "role": "father",
+      "authority": "curated-v1-explicit-field",
+      "arrives": true,
+      "why": "materialized parent edge"
+    },
+    {
+      "key": "parent:joshua--luk-3-29->er--luk-3-28:father",
+      "kind": "parent",
+      "role": "father",
+      "authority": "curated-v1-explicit-field",
+      "arrives": true,
+      "why": "materialized parent edge"
+    },
+    {
+      "key": "parent:josiah--1ki-13-2->jehoiakim--2ki-23-34:father",
+      "kind": "parent",
+      "role": "father",
+      "authority": "curated-v1-explicit-field",
+      "arrives": true,
+      "why": "materialized parent edge"
+    },
+    {
+      "key": "parent:jotham--2ki-15-5->ahaz--2ki-15-38:father",
+      "kind": "parent",
+      "role": "father",
+      "authority": "curated-v1-explicit-field",
+      "arrives": true,
+      "why": "materialized parent edge"
+    },
+    {
+      "key": "parent:judah--gen-29-35->perez--gen-38-29:father",
+      "kind": "parent",
+      "role": "father",
+      "authority": "curated-v1-explicit-field",
+      "arrives": true,
+      "why": "materialized parent edge"
+    },
+    {
+      "key": "parent:judah--luk-3-30->simeon--luk-3-30:father",
+      "kind": "parent",
+      "role": "father",
+      "authority": "curated-v1-explicit-field",
+      "arrives": true,
+      "why": "materialized parent edge"
+    },
+    {
+      "key": "parent:kenan--gen-5-9->mahalalel--gen-5-12:father",
+      "kind": "parent",
+      "role": "father",
+      "authority": "curated-v1-explicit-field",
+      "arrives": true,
+      "why": "materialized parent edge"
+    },
+    {
+      "key": "parent:kohath--gen-46-11->amram--exo-6-18:father",
+      "kind": "parent",
+      "role": "father",
+      "authority": "curated-v1-explicit-field",
+      "arrives": true,
+      "why": "materialized parent edge"
+    },
+    {
+      "key": "parent:laban--gen-24-29->leah--gen-29-16:father",
+      "kind": "parent",
+      "role": "father",
+      "authority": "curated-v1-explicit-field",
+      "arrives": true,
+      "why": "materialized parent edge"
+    },
+    {
+      "key": "parent:laban--gen-24-29->rachel--gen-29-6:father",
+      "kind": "parent",
+      "role": "father",
+      "authority": "curated-v1-explicit-field",
+      "arrives": true,
+      "why": "materialized parent edge"
+    },
+    {
+      "key": "parent:lamech--gen-5-25->noah--gen-5-29:father",
+      "kind": "parent",
+      "role": "father",
+      "authority": "curated-v1-explicit-field",
+      "arrives": true,
+      "why": "materialized parent edge"
+    },
+    {
+      "key": "parent:leah--gen-29-16->issachar--gen-30-18:mother",
+      "kind": "parent",
+      "role": "mother",
+      "authority": "curated-v1-children-index",
+      "arrives": true,
+      "why": "materialized parent edge"
+    },
+    {
+      "key": "parent:leah--gen-29-16->judah--gen-29-35:mother",
+      "kind": "parent",
+      "role": "mother",
+      "authority": "curated-v1-explicit-field",
+      "arrives": true,
+      "why": "materialized parent edge"
+    },
+    {
+      "key": "parent:leah--gen-29-16->levi--gen-29-34:mother",
+      "kind": "parent",
+      "role": "mother",
+      "authority": "curated-v1-children-index",
+      "arrives": true,
+      "why": "materialized parent edge"
+    },
+    {
+      "key": "parent:leah--gen-29-16->reuben--gen-29-32:mother",
+      "kind": "parent",
+      "role": "mother",
+      "authority": "curated-v1-children-index",
+      "arrives": true,
+      "why": "materialized parent edge"
+    },
+    {
+      "key": "parent:leah--gen-29-16->simeon--gen-29-33:mother",
+      "kind": "parent",
+      "role": "mother",
+      "authority": "curated-v1-children-index",
+      "arrives": true,
+      "why": "materialized parent edge"
+    },
+    {
+      "key": "parent:leah--gen-29-16->zebulun--gen-30-20:mother",
+      "kind": "parent",
+      "role": "mother",
+      "authority": "curated-v1-children-index",
+      "arrives": true,
+      "why": "materialized parent edge"
+    },
+    {
+      "key": "parent:levi--gen-29-34->jochebed--exo-6-20:father",
+      "kind": "parent",
+      "role": "father",
+      "authority": "curated-v1-explicit-field",
+      "arrives": true,
+      "why": "materialized parent edge"
+    },
+    {
+      "key": "parent:levi--gen-29-34->kohath--gen-46-11:father",
+      "kind": "parent",
+      "role": "father",
+      "authority": "curated-v1-explicit-field",
+      "arrives": true,
+      "why": "materialized parent edge"
+    },
+    {
+      "key": "parent:levi--luk-3-24->matthat--luk-3-24:father",
+      "kind": "parent",
+      "role": "father",
+      "authority": "curated-v1-explicit-field",
+      "arrives": true,
+      "why": "materialized parent edge"
+    },
+    {
+      "key": "parent:levi--luk-3-29->matthat--luk-3-29:father",
+      "kind": "parent",
+      "role": "father",
+      "authority": "curated-v1-explicit-field",
+      "arrives": true,
+      "why": "materialized parent edge"
+    },
+    {
+      "key": "parent:maath--luk-3-26->naggai--luk-3-25:father",
+      "kind": "parent",
+      "role": "father",
+      "authority": "curated-v1-explicit-field",
+      "arrives": true,
+      "why": "materialized parent edge"
+    },
+    {
+      "key": "parent:mahalalel--gen-5-12->jared--gen-5-15:father",
+      "kind": "parent",
+      "role": "father",
+      "authority": "curated-v1-explicit-field",
+      "arrives": true,
+      "why": "materialized parent edge"
+    },
+    {
+      "key": "parent:manasseh--2ki-20-21->amon--2ki-21-18:father",
+      "kind": "parent",
+      "role": "father",
+      "authority": "curated-v1-explicit-field",
+      "arrives": true,
+      "why": "materialized parent edge"
+    },
+    {
+      "key": "parent:mary--mat-1-16->jesus--isa-7-14:mother",
+      "kind": "parent",
+      "role": "mother",
+      "authority": "curated-v1-explicit-field",
+      "arrives": true,
+      "why": "materialized parent edge"
+    },
+    {
+      "key": "parent:mattatha--luk-3-31->menna--luk-3-31:father",
+      "kind": "parent",
+      "role": "father",
+      "authority": "curated-v1-explicit-field",
+      "arrives": true,
+      "why": "materialized parent edge"
+    },
+    {
+      "key": "parent:mattathias--luk-3-25->joseph--luk-3-24:father",
+      "kind": "parent",
+      "role": "father",
+      "authority": "curated-v1-explicit-field",
+      "arrives": true,
+      "why": "materialized parent edge"
+    },
+    {
+      "key": "parent:mattathias--luk-3-26->maath--luk-3-26:father",
+      "kind": "parent",
+      "role": "father",
+      "authority": "curated-v1-explicit-field",
+      "arrives": true,
+      "why": "materialized parent edge"
+    },
+    {
+      "key": "parent:matthan--mat-1-15->jacob--mat-1-15:father",
+      "kind": "parent",
+      "role": "father",
+      "authority": "curated-v1-explicit-field",
+      "arrives": true,
+      "why": "materialized parent edge"
+    },
+    {
+      "key": "parent:matthat--luk-3-24->heli--luk-3-23:father",
+      "kind": "parent",
+      "role": "father",
+      "authority": "curated-v1-explicit-field",
+      "arrives": true,
+      "why": "materialized parent edge"
+    },
+    {
+      "key": "parent:matthat--luk-3-29->jorim--luk-3-29:father",
+      "kind": "parent",
+      "role": "father",
+      "authority": "curated-v1-explicit-field",
+      "arrives": true,
+      "why": "materialized parent edge"
+    },
+    {
+      "key": "parent:melchi--luk-3-24->levi--luk-3-24:father",
+      "kind": "parent",
+      "role": "father",
+      "authority": "curated-v1-explicit-field",
+      "arrives": true,
+      "why": "materialized parent edge"
+    },
+    {
+      "key": "parent:melchi--luk-3-28->neri--luk-3-27:father",
+      "kind": "parent",
+      "role": "father",
+      "authority": "curated-v1-explicit-field",
+      "arrives": true,
+      "why": "materialized parent edge"
+    },
+    {
+      "key": "parent:melea--luk-3-31->eliakim--luk-3-30:father",
+      "kind": "parent",
+      "role": "father",
+      "authority": "curated-v1-explicit-field",
+      "arrives": true,
+      "why": "materialized parent edge"
+    },
+    {
+      "key": "parent:menna--luk-3-31->melea--luk-3-31:father",
+      "kind": "parent",
+      "role": "father",
+      "authority": "curated-v1-explicit-field",
+      "arrives": true,
+      "why": "materialized parent edge"
+    },
+    {
+      "key": "parent:methuselah--gen-5-21->lamech--gen-5-25:father",
+      "kind": "parent",
+      "role": "father",
+      "authority": "curated-v1-explicit-field",
+      "arrives": true,
+      "why": "materialized parent edge"
+    },
+    {
+      "key": "parent:naggai--luk-3-25->esli--luk-3-25:father",
+      "kind": "parent",
+      "role": "father",
+      "authority": "curated-v1-explicit-field",
+      "arrives": true,
+      "why": "materialized parent edge"
+    },
+    {
+      "key": "parent:nahor--gen-11-22->bethuel--gen-22-22:father",
+      "kind": "parent",
+      "role": "father",
+      "authority": "curated-v1-explicit-field",
+      "arrives": true,
+      "why": "materialized parent edge"
+    },
+    {
+      "key": "parent:nahor--gen-11-22->terah--gen-11-24:father",
+      "kind": "parent",
+      "role": "father",
+      "authority": "curated-v1-explicit-field",
+      "arrives": true,
+      "why": "materialized parent edge"
+    },
+    {
+      "key": "parent:nahshon--exo-6-23->salmon--rut-4-20:father",
+      "kind": "parent",
+      "role": "father",
+      "authority": "curated-v1-explicit-field",
+      "arrives": true,
+      "why": "materialized parent edge"
+    },
+    {
+      "key": "parent:nahum--luk-3-25->amos--luk-3-25:father",
+      "kind": "parent",
+      "role": "father",
+      "authority": "curated-v1-explicit-field",
+      "arrives": true,
+      "why": "materialized parent edge"
+    },
+    {
+      "key": "parent:nathan--2sa-5-14->mattatha--luk-3-31:father",
+      "kind": "parent",
+      "role": "father",
+      "authority": "curated-v1-explicit-field",
+      "arrives": true,
+      "why": "materialized parent edge"
+    },
+    {
+      "key": "parent:neri--luk-3-27->shealtiel--luk-3-27:father",
+      "kind": "parent",
+      "role": "father",
+      "authority": "curated-v1-explicit-field",
+      "arrives": true,
+      "why": "materialized parent edge"
+    },
+    {
+      "key": "parent:noah--gen-5-29->ham--gen-5-32:father",
+      "kind": "parent",
+      "role": "father",
+      "authority": "curated-v1-explicit-field",
+      "arrives": true,
+      "why": "materialized parent edge"
+    },
+    {
+      "key": "parent:noah--gen-5-29->japheth--gen-5-32:father",
+      "kind": "parent",
+      "role": "father",
+      "authority": "curated-v1-explicit-field",
+      "arrives": true,
+      "why": "materialized parent edge"
+    },
+    {
+      "key": "parent:noah--gen-5-29->shem--gen-5-32:father",
+      "kind": "parent",
+      "role": "father",
+      "authority": "curated-v1-explicit-field",
+      "arrives": true,
+      "why": "materialized parent edge"
+    },
+    {
+      "key": "parent:obed--rut-4-17->jesse--rut-4-17:father",
+      "kind": "parent",
+      "role": "father",
+      "authority": "curated-v1-explicit-field",
+      "arrives": true,
+      "why": "materialized parent edge"
+    },
+    {
+      "key": "parent:peleg--gen-10-25->reu--gen-11-18:father",
+      "kind": "parent",
+      "role": "father",
+      "authority": "curated-v1-explicit-field",
+      "arrives": true,
+      "why": "materialized parent edge"
+    },
+    {
+      "key": "parent:perez--gen-38-29->hezron--gen-46-12:father",
+      "kind": "parent",
+      "role": "father",
+      "authority": "curated-v1-explicit-field",
+      "arrives": true,
+      "why": "materialized parent edge"
+    },
+    {
+      "key": "parent:rachel--gen-29-6->benjamin--gen-35-18:mother",
+      "kind": "parent",
+      "role": "mother",
+      "authority": "curated-v1-children-index",
+      "arrives": true,
+      "why": "materialized parent edge"
+    },
+    {
+      "key": "parent:rachel--gen-29-6->joseph--gen-30-24:mother",
+      "kind": "parent",
+      "role": "mother",
+      "authority": "curated-v1-children-index",
+      "arrives": true,
+      "why": "materialized parent edge"
+    },
+    {
+      "key": "parent:rahab--jos-2-1->boaz--rut-2-1:mother",
+      "kind": "parent",
+      "role": "mother",
+      "authority": "curated-v1-explicit-field",
+      "arrives": true,
+      "why": "materialized parent edge"
+    },
+    {
+      "key": "parent:ram--rut-4-19->amminadab--exo-6-23:father",
+      "kind": "parent",
+      "role": "father",
+      "authority": "curated-v1-explicit-field",
+      "arrives": true,
+      "why": "materialized parent edge"
+    },
+    {
+      "key": "parent:rebekah--gen-22-23->esau--gen-25-25:mother",
+      "kind": "parent",
+      "role": "mother",
+      "authority": "curated-v1-explicit-field",
+      "arrives": true,
+      "why": "materialized parent edge"
+    },
+    {
+      "key": "parent:rebekah--gen-22-23->israel--gen-25-26:mother",
+      "kind": "parent",
+      "role": "mother",
+      "authority": "curated-v1-children-index",
+      "arrives": true,
+      "why": "materialized parent edge"
+    },
+    {
+      "key": "parent:rehoboam--1ki-11-43->abijah--1ki-14-31:father",
+      "kind": "parent",
+      "role": "father",
+      "authority": "curated-v1-explicit-field",
+      "arrives": true,
+      "why": "materialized parent edge"
+    },
+    {
+      "key": "parent:reu--gen-11-18->serug--gen-11-20:father",
+      "kind": "parent",
+      "role": "father",
+      "authority": "curated-v1-explicit-field",
+      "arrives": true,
+      "why": "materialized parent edge"
+    },
+    {
+      "key": "parent:rhesa--luk-3-27->joanan--luk-3-27:father",
+      "kind": "parent",
+      "role": "father",
+      "authority": "curated-v1-explicit-field",
+      "arrives": true,
+      "why": "materialized parent edge"
+    },
+    {
+      "key": "parent:ruth--rut-1-4->obed--rut-4-17:mother",
+      "kind": "parent",
+      "role": "mother",
+      "authority": "curated-v1-explicit-field",
+      "arrives": true,
+      "why": "materialized parent edge"
+    },
+    {
+      "key": "parent:salmon--rut-4-20->boaz--rut-2-1:father",
+      "kind": "parent",
+      "role": "father",
+      "authority": "curated-v1-explicit-field",
+      "arrives": true,
+      "why": "materialized parent edge"
+    },
+    {
+      "key": "parent:sarah--gen-11-29->isaac--gen-17-19:mother",
+      "kind": "parent",
+      "role": "mother",
+      "authority": "curated-v1-explicit-field",
+      "arrives": true,
+      "why": "materialized parent edge"
+    },
+    {
+      "key": "parent:semein--luk-3-26->mattathias--luk-3-26:father",
+      "kind": "parent",
+      "role": "father",
+      "authority": "curated-v1-explicit-field",
+      "arrives": true,
+      "why": "materialized parent edge"
+    },
+    {
+      "key": "parent:serug--gen-11-20->nahor--gen-11-22:father",
+      "kind": "parent",
+      "role": "father",
+      "authority": "curated-v1-explicit-field",
+      "arrives": true,
+      "why": "materialized parent edge"
+    },
+    {
+      "key": "parent:seth--gen-4-25->enosh--gen-4-26:father",
+      "kind": "parent",
+      "role": "father",
+      "authority": "curated-v1-explicit-field",
+      "arrives": true,
+      "why": "materialized parent edge"
+    },
+    {
+      "key": "parent:shealtiel--1ch-3-17->zerubbabel--1ch-3-19:father",
+      "kind": "parent",
+      "role": "father",
+      "authority": "curated-v1-explicit-field",
+      "arrives": true,
+      "why": "materialized parent edge"
+    },
+    {
+      "key": "parent:shealtiel--luk-3-27->zerubbabel--luk-3-27:father",
+      "kind": "parent",
+      "role": "father",
+      "authority": "curated-v1-explicit-field",
+      "arrives": true,
+      "why": "materialized parent edge"
+    },
+    {
+      "key": "parent:shelah--gen-10-24->eber--gen-10-21:father",
+      "kind": "parent",
+      "role": "father",
+      "authority": "curated-v1-explicit-field",
+      "arrives": true,
+      "why": "materialized parent edge"
+    },
+    {
+      "key": "parent:shem--gen-5-32->aram--gen-10-22:father",
+      "kind": "parent",
+      "role": "father",
+      "authority": "curated-v1-explicit-field",
+      "arrives": true,
+      "why": "materialized parent edge"
+    },
+    {
+      "key": "parent:shem--gen-5-32->arpachshad--gen-10-22:father",
+      "kind": "parent",
+      "role": "father",
+      "authority": "curated-v1-explicit-field",
+      "arrives": true,
+      "why": "materialized parent edge"
+    },
+    {
+      "key": "parent:shem--gen-5-32->asshur--gen-10-22:father",
+      "kind": "parent",
+      "role": "father",
+      "authority": "curated-v1-explicit-field",
+      "arrives": true,
+      "why": "materialized parent edge"
+    },
+    {
+      "key": "parent:shem--gen-5-32->elam--gen-10-22:father",
+      "kind": "parent",
+      "role": "father",
+      "authority": "curated-v1-explicit-field",
+      "arrives": true,
+      "why": "materialized parent edge"
+    },
+    {
+      "key": "parent:shem--gen-5-32->lud--gen-10-22:father",
+      "kind": "parent",
+      "role": "father",
+      "authority": "curated-v1-explicit-field",
+      "arrives": true,
+      "why": "materialized parent edge"
+    },
+    {
+      "key": "parent:simeon--luk-3-30->levi--luk-3-29:father",
+      "kind": "parent",
+      "role": "father",
+      "authority": "curated-v1-explicit-field",
+      "arrives": true,
+      "why": "materialized parent edge"
+    },
+    {
+      "key": "parent:solomon--2sa-5-14->rehoboam--1ki-11-43:father",
+      "kind": "parent",
+      "role": "father",
+      "authority": "curated-v1-explicit-field",
+      "arrives": true,
+      "why": "materialized parent edge"
+    },
+    {
+      "key": "parent:tamar--gen-38-6->perez--gen-38-29:mother",
+      "kind": "parent",
+      "role": "mother",
+      "authority": "curated-v1-children-index",
+      "arrives": true,
+      "why": "materialized parent edge"
+    },
+    {
+      "key": "parent:terah--gen-11-24->abraham--gen-11-26:father",
+      "kind": "parent",
+      "role": "father",
+      "authority": "curated-v1-explicit-field",
+      "arrives": true,
+      "why": "materialized parent edge"
+    },
+    {
+      "key": "parent:terah--gen-11-24->sarah--gen-11-29:father",
+      "kind": "parent",
+      "role": "father",
+      "authority": "curated-v1-explicit-field",
+      "arrives": true,
+      "why": "materialized parent edge"
+    },
+    {
+      "key": "parent:uzziah--2ki-14-21->jotham--2ki-15-5:father",
+      "kind": "parent",
+      "role": "father",
+      "authority": "curated-v1-explicit-field",
+      "arrives": true,
+      "why": "materialized parent edge"
+    },
+    {
+      "key": "parent:zadok--mat-1-14->achim--mat-1-14:father",
+      "kind": "parent",
+      "role": "father",
+      "authority": "curated-v1-explicit-field",
+      "arrives": true,
+      "why": "materialized parent edge"
+    },
+    {
+      "key": "parent:zerubbabel--1ch-3-19->abiud--mat-1-13:father",
+      "kind": "parent",
+      "role": "father",
+      "authority": "curated-v1-explicit-field",
+      "arrives": true,
+      "why": "materialized parent edge"
+    },
+    {
+      "key": "parent:zerubbabel--luk-3-27->rhesa--luk-3-27:father",
+      "kind": "parent",
+      "role": "father",
+      "authority": "curated-v1-explicit-field",
+      "arrives": true,
+      "why": "materialized parent edge"
+    },
+    {
+      "key": "spouse:abraham--gen-11-26->sarah--gen-11-29:",
+      "kind": "spouse",
+      "role": null,
+      "authority": "curated-v1-reciprocal-spouse",
+      "arrives": true,
+      "why": "spouse edge (mirrored both ways)"
+    },
+    {
+      "key": "spouse:adam--gen-2-19->eve--gen-3-20:",
+      "kind": "spouse",
+      "role": null,
+      "authority": "curated-v1-reciprocal-spouse",
+      "arrives": true,
+      "why": "spouse edge (mirrored both ways)"
+    },
+    {
+      "key": "spouse:amram--exo-6-18->jochebed--exo-6-20:",
+      "kind": "spouse",
+      "role": null,
+      "authority": "curated-v1-reciprocal-spouse",
+      "arrives": true,
+      "why": "spouse edge (mirrored both ways)"
+    },
+    {
+      "key": "spouse:bathsheba--2sa-11-3->david--rut-4-17:",
+      "kind": "spouse",
+      "role": null,
+      "authority": "curated-v1-reciprocal-spouse",
+      "arrives": true,
+      "why": "spouse edge (mirrored both ways)"
+    },
+    {
+      "key": "spouse:boaz--rut-2-1->ruth--rut-1-4:",
+      "kind": "spouse",
+      "role": null,
+      "authority": "curated-v1-reciprocal-spouse",
+      "arrives": true,
+      "why": "spouse edge (mirrored both ways)"
+    },
+    {
+      "key": "spouse:isaac--gen-17-19->rebekah--gen-22-23:",
+      "kind": "spouse",
+      "role": null,
+      "authority": "curated-v1-reciprocal-spouse",
+      "arrives": true,
+      "why": "spouse edge (mirrored both ways)"
+    },
+    {
+      "key": "spouse:israel--gen-25-26->leah--gen-29-16:",
+      "kind": "spouse",
+      "role": null,
+      "authority": "curated-v1-reciprocal-spouse",
+      "arrives": true,
+      "why": "spouse edge (mirrored both ways)"
+    },
+    {
+      "key": "spouse:israel--gen-25-26->rachel--gen-29-6:",
+      "kind": "spouse",
+      "role": null,
+      "authority": "curated-v1-reciprocal-spouse",
+      "arrives": true,
+      "why": "spouse edge (mirrored both ways)"
+    },
+    {
+      "key": "spouse:joseph--mat-1-16->mary--mat-1-16:",
+      "kind": "spouse",
+      "role": null,
+      "authority": "curated-v1-reciprocal-spouse",
+      "arrives": true,
+      "why": "spouse edge (mirrored both ways)"
+    },
+    {
+      "key": "spouse:rahab--jos-2-1->salmon--rut-4-20:",
+      "kind": "spouse",
+      "role": null,
+      "authority": "curated-v1-reciprocal-spouse",
+      "arrives": true,
+      "why": "spouse edge (mirrored both ways)"
+    }
+  ],
+  "roots": [
+    {
+      "id": "adam",
+      "name": "Адам",
+      "lineage": "messianic"
+    },
+    {
+      "id": "eve",
+      "name": "Ева",
+      "lineage": "messianic"
+    },
+    {
+      "id": "rahab",
+      "name": "Раав",
+      "lineage": "messianic"
+    },
+    {
+      "id": "ruth",
+      "name": "Руфь",
+      "lineage": "messianic"
+    },
+    {
+      "id": "bathsheba",
+      "name": "Вирсавия",
+      "lineage": "messianic"
+    },
+    {
+      "id": "tamar",
+      "name": "Фамарь",
+      "lineage": "messianic"
+    }
+  ],
+  "components": [
+    {
+      "size": 154,
+      "members": [
+        "aaron",
+        "abel",
+        "abihud_mt",
+        "abijah",
+        "abram",
+        "achim_mt"
+      ]
+    }
+  ],
+  "messianicChain": [
+    {
+      "id": "jesus",
+      "name": "Иисус Христос",
+      "lineage": "messianic-fulfillment"
+    },
+    {
+      "id": "mary",
+      "name": "Мария",
+      "lineage": "messianic-luke"
+    },
+    {
+      "id": "heli_lk",
+      "name": "Илий",
+      "lineage": "messianic-luke"
+    },
+    {
+      "id": "matthat_lk2",
+      "name": "Матфат (Лк 3:24)",
+      "lineage": "messianic-luke"
+    },
+    {
+      "id": "levi_lk2",
+      "name": "Левий (Лк)",
+      "lineage": "messianic-luke"
+    },
+    {
+      "id": "melchi_lk2",
+      "name": "Мелхий (Лк)",
+      "lineage": "messianic-luke"
+    },
+    {
+      "id": "jannai_lk",
+      "name": "Ианнай (Лк)",
+      "lineage": "messianic-luke"
+    },
+    {
+      "id": "joseph_lk2",
+      "name": "Иосиф (Лк)",
+      "lineage": "messianic-luke"
+    },
+    {
+      "id": "mattathias2_lk",
+      "name": "Маттафия (Лк)",
+      "lineage": "messianic-luke"
+    },
+    {
+      "id": "amos_lk",
+      "name": "Амос (Лк)",
+      "lineage": "messianic-luke"
+    },
+    {
+      "id": "naum_lk",
+      "name": "Наум (Лк)",
+      "lineage": "messianic-luke"
+    },
+    {
+      "id": "esli_lk",
+      "name": "Если (Лк)",
+      "lineage": "messianic-luke"
+    },
+    {
+      "id": "naggesi_lk",
+      "name": "Наггесий (Лк)",
+      "lineage": "messianic-luke"
+    },
+    {
+      "id": "maath_lk",
+      "name": "Мааф (Лк)",
+      "lineage": "messianic-luke"
+    },
+    {
+      "id": "mattathias_lk",
+      "name": "Маттафия (Лк)",
+      "lineage": "messianic-luke"
+    },
+    {
+      "id": "semein_lk",
+      "name": "Семеин (Лк)",
+      "lineage": "messianic-luke"
+    },
+    {
+      "id": "josech_lk",
+      "name": "Иосиев (Лк)",
+      "lineage": "messianic-luke"
+    },
+    {
+      "id": "joda_lk",
+      "name": "Иода (Лк)",
+      "lineage": "messianic-luke"
+    },
+    {
+      "id": "joanan_lk",
+      "name": "Иоанан (Лк)",
+      "lineage": "messianic-luke"
+    },
+    {
+      "id": "rhesa_lk",
+      "name": "Риса (Лк)",
+      "lineage": "messianic-luke"
+    },
+    {
+      "id": "zerubbabel_lk",
+      "name": "Зоровавель (Лк)",
+      "lineage": "messianic-luke"
+    },
+    {
+      "id": "shealtiel_lk",
+      "name": "Салафиил (Лк)",
+      "lineage": "messianic-luke"
+    },
+    {
+      "id": "neri",
+      "name": "Нири",
+      "lineage": "messianic-luke"
+    },
+    {
+      "id": "melki_lk",
+      "name": "Мелхий",
+      "lineage": "messianic-luke"
+    },
+    {
+      "id": "addi",
+      "name": "Аддин",
+      "lineage": "messianic-luke"
+    },
+    {
+      "id": "cosam",
+      "name": "Косам",
+      "lineage": "messianic-luke"
+    },
+    {
+      "id": "elmadam",
+      "name": "Елмодам",
+      "lineage": "messianic-luke"
+    },
+    {
+      "id": "er_lk",
+      "name": "Ер (Лк)",
+      "lineage": "messianic-luke"
+    },
+    {
+      "id": "joshua_lk",
+      "name": "Иисус (Лк)",
+      "lineage": "messianic-luke"
+    },
+    {
+      "id": "eliezer_lk",
+      "name": "Елиезер (Лк)",
+      "lineage": "messianic-luke"
+    },
+    {
+      "id": "jorim",
+      "name": "Иорим",
+      "lineage": "messianic-luke"
+    },
+    {
+      "id": "matthat",
+      "name": "Матфат",
+      "lineage": "messianic-luke"
+    },
+    {
+      "id": "levi_lk",
+      "name": "Левий (Лк)",
+      "lineage": "messianic-luke"
+    },
+    {
+      "id": "simeon_lk",
+      "name": "Симеон (Лк)",
+      "lineage": "messianic-luke"
+    },
+    {
+      "id": "judah_lk",
+      "name": "Иуда (Лк)",
+      "lineage": "messianic-luke"
+    },
+    {
+      "id": "joseph_lk",
+      "name": "Иосиф (Лк)",
+      "lineage": "messianic-luke"
+    },
+    {
+      "id": "jonam",
+      "name": "Ионан",
+      "lineage": "messianic-luke"
+    },
+    {
+      "id": "eliakim_lk",
+      "name": "Елиаким",
+      "lineage": "messianic-luke"
+    },
+    {
+      "id": "melea",
+      "name": "Мелеа",
+      "lineage": "messianic-luke"
+    },
+    {
+      "id": "menna",
+      "name": "Менна",
+      "lineage": "messianic-luke"
+    },
+    {
+      "id": "mattatha",
+      "name": "Маттафа",
+      "lineage": "messianic-luke"
+    },
+    {
+      "id": "nathan_prince",
+      "name": "Нафан",
+      "lineage": "messianic-luke"
+    },
+    {
+      "id": "david",
+      "name": "Давид",
+      "lineage": "messianic"
+    },
+    {
+      "id": "jesse",
+      "name": "Иессей",
+      "lineage": "messianic"
+    },
+    {
+      "id": "obed",
+      "name": "Овид",
+      "lineage": "messianic"
+    },
+    {
+      "id": "boaz",
+      "name": "Вооз",
+      "lineage": "messianic"
+    },
+    {
+      "id": "salmon",
+      "name": "Салмон",
+      "lineage": "messianic"
+    },
+    {
+      "id": "nahshon",
+      "name": "Наасон",
+      "lineage": "messianic"
+    },
+    {
+      "id": "amminadab",
+      "name": "Аминадав",
+      "lineage": "messianic"
+    },
+    {
+      "id": "ram",
+      "name": "Арам",
+      "lineage": "messianic"
+    },
+    {
+      "id": "hezron",
+      "name": "Есром",
+      "lineage": "messianic"
+    },
+    {
+      "id": "perez",
+      "name": "Фарес",
+      "lineage": "messianic"
+    },
+    {
+      "id": "judah",
+      "name": "Иуда",
+      "lineage": "messianic"
+    },
+    {
+      "id": "jacob",
+      "name": "Иаков",
+      "lineage": "messianic"
+    },
+    {
+      "id": "isaac",
+      "name": "Исаак",
+      "lineage": "messianic"
+    },
+    {
+      "id": "abram",
+      "name": "Авраам",
+      "lineage": "messianic"
+    },
+    {
+      "id": "terah",
+      "name": "Фарра",
+      "lineage": "messianic"
+    },
+    {
+      "id": "nahor_serug",
+      "name": "Нахор",
+      "lineage": "messianic"
+    },
+    {
+      "id": "serug",
+      "name": "Серуг",
+      "lineage": "messianic"
+    },
+    {
+      "id": "reu",
+      "name": "Рагав",
+      "lineage": "messianic"
+    },
+    {
+      "id": "peleg",
+      "name": "Фалек",
+      "lineage": "messianic"
+    },
+    {
+      "id": "eber",
+      "name": "Евер",
+      "lineage": "messianic"
+    },
+    {
+      "id": "shelah",
+      "name": "Сала",
+      "lineage": "messianic"
+    },
+    {
+      "id": "arphaxad",
+      "name": "Арфаксад",
+      "lineage": "messianic"
+    },
+    {
+      "id": "shem",
+      "name": "Сим",
+      "lineage": "messianic"
+    },
+    {
+      "id": "noah",
+      "name": "Ной",
+      "lineage": "messianic"
+    },
+    {
+      "id": "lamech_gen5",
+      "name": "Ламех",
+      "lineage": "messianic"
+    },
+    {
+      "id": "methuselah",
+      "name": "Мафусал",
+      "lineage": "messianic"
+    },
+    {
+      "id": "enoch",
+      "name": "Енох",
+      "lineage": "messianic"
+    },
+    {
+      "id": "jared",
+      "name": "Иаред",
+      "lineage": "messianic"
+    },
+    {
+      "id": "mahalalel",
+      "name": "Малелеил",
+      "lineage": "messianic"
+    },
+    {
+      "id": "kenan_gen5",
+      "name": "Каинан",
+      "lineage": "messianic"
+    },
+    {
+      "id": "enosh",
+      "name": "Енос",
+      "lineage": "messianic"
+    },
+    {
+      "id": "seth",
+      "name": "Сиф",
+      "lineage": "messianic"
+    },
+    {
+      "id": "adam",
+      "name": "Адам",
+      "lineage": "messianic"
+    }
+  ],
+  "messianicOffChain": [
+    {
+      "id": "eve",
+      "name": "Ева",
+      "father": null,
+      "gender": "f",
+      "twin": null
+    },
+    {
+      "id": "cainan_2",
+      "name": "Каинан (Лк 3:36)",
+      "father": "arphaxad",
+      "gender": "m",
+      "twin": null
+    },
+    {
+      "id": "sarah",
+      "name": "Сарра",
+      "father": "terah",
+      "gender": "f",
+      "twin": null
+    },
+    {
+      "id": "shealtiel",
+      "name": "Салафиил",
+      "father": "jeconiah",
+      "gender": "m",
+      "twin": null
+    },
+    {
+      "id": "zerubbabel",
+      "name": "Зоровавель",
+      "father": "shealtiel",
+      "gender": "m",
+      "twin": null
+    },
+    {
+      "id": "rahab",
+      "name": "Раав",
+      "father": null,
+      "gender": "f",
+      "twin": null
+    },
+    {
+      "id": "ruth",
+      "name": "Руфь",
+      "father": null,
+      "gender": "f",
+      "twin": null
+    },
+    {
+      "id": "rebekah",
+      "name": "Ревекка",
+      "father": "bethuel",
+      "gender": "f",
+      "twin": null
+    },
+    {
+      "id": "leah",
+      "name": "Лия",
+      "father": "laban",
+      "gender": "f",
+      "twin": null
+    },
+    {
+      "id": "rachel",
+      "name": "Рахиль",
+      "father": "laban",
+      "gender": "f",
+      "twin": null
+    },
+    {
+      "id": "bathsheba",
+      "name": "Вирсавия",
+      "father": null,
+      "gender": "f",
+      "twin": null
+    },
+    {
+      "id": "tamar",
+      "name": "Фамарь",
+      "father": null,
+      "gender": "f",
+      "twin": null
+    }
+  ],
+  "goldenEdges": [
+    {
+      "key": "mary--mat-1-16->jesus--isa-7-14",
+      "child": "Иисус Христос",
+      "parent": "Мария",
+      "refs": [
+        "Мф 1:18–25",
+        "Лк 1:26–35"
+      ],
+      "refsStatus": "editorially-reviewed"
+    },
+    {
+      "key": "heli--luk-3-23->mary--mat-1-16",
+      "child": "Мария",
+      "parent": "Илий",
+      "refs": [
+        "Лк 3:23",
+        "Мф 1:16"
+      ],
+      "refsStatus": "editorially-reviewed"
+    },
+    {
+      "key": "matthat--luk-3-24->heli--luk-3-23",
+      "child": "Илий",
+      "parent": "Матфат (Лк 3:24)",
+      "refs": [],
+      "refsStatus": "relation-level-review-pending"
+    },
+    {
+      "key": "levi--luk-3-24->matthat--luk-3-24",
+      "child": "Матфат (Лк 3:24)",
+      "parent": "Левий (Лк)",
+      "refs": [],
+      "refsStatus": "relation-level-review-pending"
+    },
+    {
+      "key": "melchi--luk-3-24->levi--luk-3-24",
+      "child": "Левий (Лк)",
+      "parent": "Мелхий (Лк)",
+      "refs": [],
+      "refsStatus": "relation-level-review-pending"
+    },
+    {
+      "key": "jannai--luk-3-24->melchi--luk-3-24",
+      "child": "Мелхий (Лк)",
+      "parent": "Ианнай (Лк)",
+      "refs": [],
+      "refsStatus": "relation-level-review-pending"
+    },
+    {
+      "key": "joseph--luk-3-24->jannai--luk-3-24",
+      "child": "Ианнай (Лк)",
+      "parent": "Иосиф (Лк)",
+      "refs": [],
+      "refsStatus": "relation-level-review-pending"
+    },
+    {
+      "key": "mattathias--luk-3-25->joseph--luk-3-24",
+      "child": "Иосиф (Лк)",
+      "parent": "Маттафия (Лк)",
+      "refs": [],
+      "refsStatus": "relation-level-review-pending"
+    },
+    {
+      "key": "amos--luk-3-25->mattathias--luk-3-25",
+      "child": "Маттафия (Лк)",
+      "parent": "Амос (Лк)",
+      "refs": [],
+      "refsStatus": "relation-level-review-pending"
+    },
+    {
+      "key": "nahum--luk-3-25->amos--luk-3-25",
+      "child": "Амос (Лк)",
+      "parent": "Наум (Лк)",
+      "refs": [],
+      "refsStatus": "relation-level-review-pending"
+    },
+    {
+      "key": "esli--luk-3-25->nahum--luk-3-25",
+      "child": "Наум (Лк)",
+      "parent": "Если (Лк)",
+      "refs": [],
+      "refsStatus": "relation-level-review-pending"
+    },
+    {
+      "key": "naggai--luk-3-25->esli--luk-3-25",
+      "child": "Если (Лк)",
+      "parent": "Наггесий (Лк)",
+      "refs": [],
+      "refsStatus": "relation-level-review-pending"
+    },
+    {
+      "key": "maath--luk-3-26->naggai--luk-3-25",
+      "child": "Наггесий (Лк)",
+      "parent": "Мааф (Лк)",
+      "refs": [],
+      "refsStatus": "relation-level-review-pending"
+    },
+    {
+      "key": "mattathias--luk-3-26->maath--luk-3-26",
+      "child": "Мааф (Лк)",
+      "parent": "Маттафия (Лк)",
+      "refs": [],
+      "refsStatus": "relation-level-review-pending"
+    },
+    {
+      "key": "semein--luk-3-26->mattathias--luk-3-26",
+      "child": "Маттафия (Лк)",
+      "parent": "Семеин (Лк)",
+      "refs": [],
+      "refsStatus": "relation-level-review-pending"
+    },
+    {
+      "key": "josech--luk-3-26->semein--luk-3-26",
+      "child": "Семеин (Лк)",
+      "parent": "Иосиев (Лк)",
+      "refs": [],
+      "refsStatus": "relation-level-review-pending"
+    },
+    {
+      "key": "joda--luk-3-26->josech--luk-3-26",
+      "child": "Иосиев (Лк)",
+      "parent": "Иода (Лк)",
+      "refs": [],
+      "refsStatus": "relation-level-review-pending"
+    },
+    {
+      "key": "joanan--luk-3-27->joda--luk-3-26",
+      "child": "Иода (Лк)",
+      "parent": "Иоанан (Лк)",
+      "refs": [],
+      "refsStatus": "relation-level-review-pending"
+    },
+    {
+      "key": "rhesa--luk-3-27->joanan--luk-3-27",
+      "child": "Иоанан (Лк)",
+      "parent": "Риса (Лк)",
+      "refs": [],
+      "refsStatus": "relation-level-review-pending"
+    },
+    {
+      "key": "zerubbabel--luk-3-27->rhesa--luk-3-27",
+      "child": "Риса (Лк)",
+      "parent": "Зоровавель (Лк)",
+      "refs": [],
+      "refsStatus": "relation-level-review-pending"
+    },
+    {
+      "key": "shealtiel--luk-3-27->zerubbabel--luk-3-27",
+      "child": "Зоровавель (Лк)",
+      "parent": "Салафиил (Лк)",
+      "refs": [],
+      "refsStatus": "relation-level-review-pending"
+    },
+    {
+      "key": "neri--luk-3-27->shealtiel--luk-3-27",
+      "child": "Салафиил (Лк)",
+      "parent": "Нири",
+      "refs": [],
+      "refsStatus": "relation-level-review-pending"
+    },
+    {
+      "key": "melchi--luk-3-28->neri--luk-3-27",
+      "child": "Нири",
+      "parent": "Мелхий",
+      "refs": [],
+      "refsStatus": "relation-level-review-pending"
+    },
+    {
+      "key": "addi--luk-3-28->melchi--luk-3-28",
+      "child": "Мелхий",
+      "parent": "Аддин",
+      "refs": [],
+      "refsStatus": "relation-level-review-pending"
+    },
+    {
+      "key": "cosam--luk-3-28->addi--luk-3-28",
+      "child": "Аддин",
+      "parent": "Косам",
+      "refs": [],
+      "refsStatus": "relation-level-review-pending"
+    },
+    {
+      "key": "elmadam--luk-3-28->cosam--luk-3-28",
+      "child": "Косам",
+      "parent": "Елмодам",
+      "refs": [],
+      "refsStatus": "relation-level-review-pending"
+    },
+    {
+      "key": "er--luk-3-28->elmadam--luk-3-28",
+      "child": "Елмодам",
+      "parent": "Ер (Лк)",
+      "refs": [],
+      "refsStatus": "relation-level-review-pending"
+    },
+    {
+      "key": "joshua--luk-3-29->er--luk-3-28",
+      "child": "Ер (Лк)",
+      "parent": "Иисус (Лк)",
+      "refs": [],
+      "refsStatus": "relation-level-review-pending"
+    },
+    {
+      "key": "eliezer--luk-3-29->joshua--luk-3-29",
+      "child": "Иисус (Лк)",
+      "parent": "Елиезер (Лк)",
+      "refs": [],
+      "refsStatus": "relation-level-review-pending"
+    },
+    {
+      "key": "jorim--luk-3-29->eliezer--luk-3-29",
+      "child": "Елиезер (Лк)",
+      "parent": "Иорим",
+      "refs": [],
+      "refsStatus": "relation-level-review-pending"
+    },
+    {
+      "key": "matthat--luk-3-29->jorim--luk-3-29",
+      "child": "Иорим",
+      "parent": "Матфат",
+      "refs": [],
+      "refsStatus": "relation-level-review-pending"
+    },
+    {
+      "key": "levi--luk-3-29->matthat--luk-3-29",
+      "child": "Матфат",
+      "parent": "Левий (Лк)",
+      "refs": [],
+      "refsStatus": "relation-level-review-pending"
+    },
+    {
+      "key": "simeon--luk-3-30->levi--luk-3-29",
+      "child": "Левий (Лк)",
+      "parent": "Симеон (Лк)",
+      "refs": [],
+      "refsStatus": "relation-level-review-pending"
+    },
+    {
+      "key": "judah--luk-3-30->simeon--luk-3-30",
+      "child": "Симеон (Лк)",
+      "parent": "Иуда (Лк)",
+      "refs": [],
+      "refsStatus": "relation-level-review-pending"
+    },
+    {
+      "key": "joseph--luk-3-30->judah--luk-3-30",
+      "child": "Иуда (Лк)",
+      "parent": "Иосиф (Лк)",
+      "refs": [],
+      "refsStatus": "relation-level-review-pending"
+    },
+    {
+      "key": "jonam--luk-3-30->joseph--luk-3-30",
+      "child": "Иосиф (Лк)",
+      "parent": "Ионан",
+      "refs": [],
+      "refsStatus": "relation-level-review-pending"
+    },
+    {
+      "key": "eliakim--luk-3-30->jonam--luk-3-30",
+      "child": "Ионан",
+      "parent": "Елиаким",
+      "refs": [],
+      "refsStatus": "relation-level-review-pending"
+    },
+    {
+      "key": "melea--luk-3-31->eliakim--luk-3-30",
+      "child": "Елиаким",
+      "parent": "Мелеа",
+      "refs": [],
+      "refsStatus": "relation-level-review-pending"
+    },
+    {
+      "key": "menna--luk-3-31->melea--luk-3-31",
+      "child": "Мелеа",
+      "parent": "Менна",
+      "refs": [],
+      "refsStatus": "relation-level-review-pending"
+    },
+    {
+      "key": "mattatha--luk-3-31->menna--luk-3-31",
+      "child": "Менна",
+      "parent": "Маттафа",
+      "refs": [],
+      "refsStatus": "relation-level-review-pending"
+    },
+    {
+      "key": "nathan--2sa-5-14->mattatha--luk-3-31",
+      "child": "Маттафа",
+      "parent": "Нафан",
+      "refs": [],
+      "refsStatus": "relation-level-review-pending"
+    },
+    {
+      "key": "david--rut-4-17->nathan--2sa-5-14",
+      "child": "Нафан",
+      "parent": "Давид",
+      "refs": [],
+      "refsStatus": "relation-level-review-pending"
+    },
+    {
+      "key": "jesse--rut-4-17->david--rut-4-17",
+      "child": "Давид",
+      "parent": "Иессей",
+      "refs": [
+        "Мф 1:5",
+        "Мф 1:6"
+      ],
+      "refsStatus": "editorially-reviewed"
+    },
+    {
+      "key": "obed--rut-4-17->jesse--rut-4-17",
+      "child": "Иессей",
+      "parent": "Овид",
+      "refs": [
+        "Мф 1:5"
+      ],
+      "refsStatus": "editorially-reviewed"
+    },
+    {
+      "key": "boaz--rut-2-1->obed--rut-4-17",
+      "child": "Овид",
+      "parent": "Вооз",
+      "refs": [
+        "Мф 1:5"
+      ],
+      "refsStatus": "editorially-reviewed"
+    },
+    {
+      "key": "salmon--rut-4-20->boaz--rut-2-1",
+      "child": "Вооз",
+      "parent": "Салмон",
+      "refs": [
+        "Мф 1:4",
+        "Мф 1:5"
+      ],
+      "refsStatus": "editorially-reviewed"
+    },
+    {
+      "key": "nahshon--exo-6-23->salmon--rut-4-20",
+      "child": "Салмон",
+      "parent": "Наасон",
+      "refs": [
+        "Мф 1:4"
+      ],
+      "refsStatus": "editorially-reviewed"
+    },
+    {
+      "key": "amminadab--exo-6-23->nahshon--exo-6-23",
+      "child": "Наасон",
+      "parent": "Аминадав",
+      "refs": [
+        "Мф 1:4"
+      ],
+      "refsStatus": "editorially-reviewed"
+    },
+    {
+      "key": "ram--rut-4-19->amminadab--exo-6-23",
+      "child": "Аминадав",
+      "parent": "Арам",
+      "refs": [
+        "Мф 1:3",
+        "Мф 1:4"
+      ],
+      "refsStatus": "editorially-reviewed"
+    },
+    {
+      "key": "hezron--gen-46-12->ram--rut-4-19",
+      "child": "Арам",
+      "parent": "Есром",
+      "refs": [
+        "Мф 1:3"
+      ],
+      "refsStatus": "editorially-reviewed"
+    },
+    {
+      "key": "perez--gen-38-29->hezron--gen-46-12",
+      "child": "Есром",
+      "parent": "Фарес",
+      "refs": [
+        "Мф 1:3"
+      ],
+      "refsStatus": "editorially-reviewed"
+    },
+    {
+      "key": "judah--gen-29-35->perez--gen-38-29",
+      "child": "Фарес",
+      "parent": "Иуда",
+      "refs": [
+        "Мф 1:2",
+        "Мф 1:3"
+      ],
+      "refsStatus": "editorially-reviewed"
+    },
+    {
+      "key": "israel--gen-25-26->judah--gen-29-35",
+      "child": "Иуда",
+      "parent": "Иаков",
+      "refs": [
+        "Мф 1:2"
+      ],
+      "refsStatus": "editorially-reviewed"
+    },
+    {
+      "key": "isaac--gen-17-19->israel--gen-25-26",
+      "child": "Иаков",
+      "parent": "Исаак",
+      "refs": [
+        "Мф 1:2"
+      ],
+      "refsStatus": "editorially-reviewed"
+    },
+    {
+      "key": "abraham--gen-11-26->isaac--gen-17-19",
+      "child": "Исаак",
+      "parent": "Авраам",
+      "refs": [
+        "Мф 1:2"
+      ],
+      "refsStatus": "editorially-reviewed"
+    },
+    {
+      "key": "terah--gen-11-24->abraham--gen-11-26",
+      "child": "Авраам",
+      "parent": "Фарра",
+      "refs": [],
+      "refsStatus": "relation-level-review-pending"
+    },
+    {
+      "key": "nahor--gen-11-22->terah--gen-11-24",
+      "child": "Фарра",
+      "parent": "Нахор",
+      "refs": [],
+      "refsStatus": "relation-level-review-pending"
+    },
+    {
+      "key": "serug--gen-11-20->nahor--gen-11-22",
+      "child": "Нахор",
+      "parent": "Серуг",
+      "refs": [],
+      "refsStatus": "relation-level-review-pending"
+    },
+    {
+      "key": "reu--gen-11-18->serug--gen-11-20",
+      "child": "Серуг",
+      "parent": "Рагав",
+      "refs": [],
+      "refsStatus": "relation-level-review-pending"
+    },
+    {
+      "key": "peleg--gen-10-25->reu--gen-11-18",
+      "child": "Рагав",
+      "parent": "Фалек",
+      "refs": [],
+      "refsStatus": "relation-level-review-pending"
+    },
+    {
+      "key": "eber--gen-10-21->peleg--gen-10-25",
+      "child": "Фалек",
+      "parent": "Евер",
+      "refs": [],
+      "refsStatus": "relation-level-review-pending"
+    },
+    {
+      "key": "shelah--gen-10-24->eber--gen-10-21",
+      "child": "Евер",
+      "parent": "Сала",
+      "refs": [],
+      "refsStatus": "relation-level-review-pending"
+    },
+    {
+      "key": "arpachshad--gen-10-22->shelah--gen-10-24",
+      "child": "Сала",
+      "parent": "Арфаксад",
+      "refs": [],
+      "refsStatus": "relation-level-review-pending"
+    },
+    {
+      "key": "shem--gen-5-32->arpachshad--gen-10-22",
+      "child": "Арфаксад",
+      "parent": "Сим",
+      "refs": [],
+      "refsStatus": "relation-level-review-pending"
+    },
+    {
+      "key": "noah--gen-5-29->shem--gen-5-32",
+      "child": "Сим",
+      "parent": "Ной",
+      "refs": [],
+      "refsStatus": "relation-level-review-pending"
+    },
+    {
+      "key": "lamech--gen-5-25->noah--gen-5-29",
+      "child": "Ной",
+      "parent": "Ламех",
+      "refs": [],
+      "refsStatus": "relation-level-review-pending"
+    },
+    {
+      "key": "methuselah--gen-5-21->lamech--gen-5-25",
+      "child": "Ламех",
+      "parent": "Мафусал",
+      "refs": [],
+      "refsStatus": "relation-level-review-pending"
+    },
+    {
+      "key": "enoch--gen-5-18->methuselah--gen-5-21",
+      "child": "Мафусал",
+      "parent": "Енох",
+      "refs": [],
+      "refsStatus": "relation-level-review-pending"
+    },
+    {
+      "key": "jared--gen-5-15->enoch--gen-5-18",
+      "child": "Енох",
+      "parent": "Иаред",
+      "refs": [],
+      "refsStatus": "relation-level-review-pending"
+    },
+    {
+      "key": "mahalalel--gen-5-12->jared--gen-5-15",
+      "child": "Иаред",
+      "parent": "Малелеил",
+      "refs": [],
+      "refsStatus": "relation-level-review-pending"
+    },
+    {
+      "key": "kenan--gen-5-9->mahalalel--gen-5-12",
+      "child": "Малелеил",
+      "parent": "Каинан",
+      "refs": [],
+      "refsStatus": "relation-level-review-pending"
+    },
+    {
+      "key": "enosh--gen-4-26->kenan--gen-5-9",
+      "child": "Каинан",
+      "parent": "Енос",
+      "refs": [],
+      "refsStatus": "relation-level-review-pending"
+    },
+    {
+      "key": "seth--gen-4-25->enosh--gen-4-26",
+      "child": "Енос",
+      "parent": "Сиф",
+      "refs": [],
+      "refsStatus": "relation-level-review-pending"
+    },
+    {
+      "key": "adam--gen-2-19->seth--gen-4-25",
+      "child": "Сиф",
+      "parent": "Адам",
+      "refs": [],
+      "refsStatus": "relation-level-review-pending"
+    }
+  ],
+  "goldenEdgeStats": {
+    "total": 74,
+    "reviewed": 15,
+    "pending": 59,
+    "withRefs": 15,
+    "withoutRefs": 59,
+    "missingEdge": 0
+  },
+  "lineageAnomalies": [
+    {
+      "id": "cainan_2",
+      "name": "Каинан (Лк 3:36)",
+      "gender": "m",
+      "twin": null,
+      "twinLineage": null,
+      "kind": "variant-node-textual"
+    },
+    {
+      "id": "shealtiel",
+      "name": "Салафиил",
+      "gender": "m",
+      "twin": "shealtiel_lk",
+      "twinLineage": "messianic-luke",
+      "kind": "twin-class-mismatch"
+    },
+    {
+      "id": "zerubbabel",
+      "name": "Зоровавель",
+      "gender": "m",
+      "twin": "zerubbabel_lk",
+      "twinLineage": "messianic-luke",
+      "kind": "twin-class-mismatch"
+    }
+  ],
+  "nameProjection": {
+    "hebrewInPublishable": 105,
+    "greekInPublishable": 3,
+    "greekInSource": 125,
+    "lostGreek": [
+      {
+        "id": "adam",
+        "name": "Адам",
+        "greek": [
+          "Ἀδάμ"
+        ]
+      },
+      {
+        "id": "eve",
+        "name": "Ева",
+        "greek": [
+          "Εὖα"
+        ]
+      },
+      {
+        "id": "cain",
+        "name": "Каин",
+        "greek": [
+          "Κάϊν"
+        ]
+      },
+      {
+        "id": "abel",
+        "name": "Авель",
+        "greek": [
+          "Ἄβελ"
+        ]
+      },
+      {
+        "id": "seth",
+        "name": "Сиф",
+        "greek": [
+          "Σήθ"
+        ]
+      },
+      {
+        "id": "enosh",
+        "name": "Енос",
+        "greek": [
+          "Ἐνώς"
+        ]
+      },
+      {
+        "id": "kenan_gen5",
+        "name": "Каинан",
+        "greek": [
+          "Καϊνάν, Καϊνάμ"
+        ]
+      },
+      {
+        "id": "mahalalel",
+        "name": "Малелеил",
+        "greek": [
+          "Μαλελεήλ"
+        ]
+      },
+      {
+        "id": "jared",
+        "name": "Иаред",
+        "greek": [
+          "Ἰάρεδ"
+        ]
+      },
+      {
+        "id": "enoch",
+        "name": "Енох",
+        "greek": [
+          "Ἐνώχ"
+        ]
+      },
+      {
+        "id": "methuselah",
+        "name": "Мафусал",
+        "greek": [
+          "Μαθουσάλα"
+        ]
+      },
+      {
+        "id": "lamech_gen5",
+        "name": "Ламех",
+        "greek": [
+          "Λάμεχ"
+        ]
+      },
+      {
+        "id": "noah",
+        "name": "Ной",
+        "greek": [
+          "Νῶε"
+        ]
+      },
+      {
+        "id": "shem",
+        "name": "Сим",
+        "greek": [
+          "Σήμ"
+        ]
+      },
+      {
+        "id": "arphaxad",
+        "name": "Арфаксад",
+        "greek": [
+          "Ἀρφαξάδ"
+        ]
+      },
+      {
+        "id": "shelah",
+        "name": "Сала",
+        "greek": [
+          "Σαλά"
+        ]
+      },
+      {
+        "id": "eber",
+        "name": "Евер",
+        "greek": [
+          "Ἐβέρ"
+        ]
+      },
+      {
+        "id": "peleg",
+        "name": "Фалек",
+        "greek": [
+          "Φάλεκ"
+        ]
+      },
+      {
+        "id": "reu",
+        "name": "Рагав",
+        "greek": [
+          "Ῥαγαῦ"
+        ]
+      },
+      {
+        "id": "serug",
+        "name": "Серуг",
+        "greek": [
+          "Σαρούχ"
+        ]
+      },
+      {
+        "id": "nahor_serug",
+        "name": "Нахор",
+        "greek": [
+          "Ναχώρ"
+        ]
+      },
+      {
+        "id": "terah",
+        "name": "Фарра",
+        "greek": [
+          "Θάρα"
+        ]
+      },
+      {
+        "id": "abram",
+        "name": "Авраам",
+        "greek": [
+          "Ἀβραάμ"
+        ]
+      },
+      {
+        "id": "sarah",
+        "name": "Сарра",
+        "greek": [
+          "Σάρρα"
+        ]
+      },
+      {
+        "id": "isaac",
+        "name": "Исаак",
+        "greek": [
+          "Ἰσαάκ"
+        ]
+      },
+      {
+        "id": "jacob",
+        "name": "Иаков",
+        "greek": [
+          "Ἰσραήλ",
+          "Ἰακώβ",
+          "Ἰσραηλίτης"
+        ]
+      },
+      {
+        "id": "judah",
+        "name": "Иуда",
+        "greek": [
+          "Ἰουδά",
+          "Ἰούδας",
+          "Ἰουδαῖος"
+        ]
+      },
+      {
+        "id": "perez",
+        "name": "Фарес",
+        "greek": [
+          "Φάρες"
+        ]
+      },
+      {
+        "id": "david",
+        "name": "Давид",
+        "greek": [
+          "Δαυείδ, Δαυίδ, Δαβίδ"
+        ]
+      },
+      {
+        "id": "solomon",
+        "name": "Соломон",
+        "greek": [
+          "Σολομών, Σαλωμών"
+        ]
+      },
+      {
+        "id": "nathan_prince",
+        "name": "Нафан",
+        "greek": [
+          "Ναθάν"
+        ]
+      },
+      {
+        "id": "jeconiah",
+        "name": "Иехония",
+        "greek": [
+          "Ἰεχονίας"
+        ]
+      },
+      {
+        "id": "shealtiel",
+        "name": "Салафиил",
+        "greek": [
+          "Σαλαθιήλ"
+        ]
+      },
+      {
+        "id": "zerubbabel",
+        "name": "Зоровавель",
+        "greek": [
+          "Ζοροβάβελ"
+        ]
+      },
+      {
+        "id": "mary",
+        "name": "Мария",
+        "greek": [
+          "Μαρία"
+        ]
+      },
+      {
+        "id": "joseph_nt",
+        "name": "Иосиф (Обручник)",
+        "greek": [
+          "Ἰωσήφ"
+        ]
+      },
+      {
+        "id": "javan",
+        "name": "Иаван",
+        "greek": [
+          "Ἕλλην=Ἕλλην",
+          "Ἑλληνίς=Ἑλληνίς"
+        ]
+      },
+      {
+        "id": "reuben",
+        "name": "Рувим",
+        "greek": [
+          "Ῥουβήν"
+        ]
+      },
+      {
+        "id": "simeon",
+        "name": "Симеон",
+        "greek": [
+          "Συμεών"
+        ]
+      },
+      {
+        "id": "levi",
+        "name": "Левий",
+        "greek": [
+          "Λευΐ",
+          "Λευΐτης",
+          "Λευϊτικός"
+        ]
+      },
+      {
+        "id": "issachar",
+        "name": "Иссахар",
+        "greek": [
+          "Ἰσαχάρ"
+        ]
+      },
+      {
+        "id": "zebulun",
+        "name": "Завулон",
+        "greek": [
+          "Ζαβουλών"
+        ]
+      },
+      {
+        "id": "naphtali",
+        "name": "Неффалим",
+        "greek": [
+          "Νεφθαλείμ"
+        ]
+      },
+      {
+        "id": "gad",
+        "name": "Гад",
+        "greek": [
+          "Γάδ"
+        ]
+      },
+      {
+        "id": "asher",
+        "name": "Асир",
+        "greek": [
+          "Ἀσήρ"
+        ]
+      },
+      {
+        "id": "joseph",
+        "name": "Иосиф",
+        "greek": [
+          "Ἰωσήφ"
+        ]
+      },
+      {
+        "id": "benjamin",
+        "name": "Вениамин",
+        "greek": [
+          "Βενιαμίν"
+        ]
+      },
+      {
+        "id": "aaron",
+        "name": "Аарон",
+        "greek": [
+          "Ἀαρών"
+        ]
+      },
+      {
+        "id": "moses",
+        "name": "Моисей",
+        "greek": [
+          "Μωϋσῆς, Μωσῆς"
+        ]
+      },
+      {
+        "id": "hezron",
+        "name": "Есром",
+        "greek": [
+          "Ἐσρώμ"
+        ]
+      },
+      {
+        "id": "ram",
+        "name": "Арам",
+        "greek": [
+          "Ἀράμ",
+          "Ἀδμίν",
+          "Ἀρνὶ"
+        ]
+      },
+      {
+        "id": "amminadab",
+        "name": "Аминадав",
+        "greek": [
+          "Ἀμιναδάβ"
+        ]
+      },
+      {
+        "id": "nahshon",
+        "name": "Наасон",
+        "greek": [
+          "Ναασσών"
+        ]
+      },
+      {
+        "id": "salmon",
+        "name": "Салмон",
+        "greek": [
+          "Σαλμών",
+          "Σαλά"
+        ]
+      },
+      {
+        "id": "rahab",
+        "name": "Раав",
+        "greek": [
+          "Ῥαάβ",
+          "Ῥαχάβ"
+        ]
+      },
+      {
+        "id": "boaz",
+        "name": "Вооз",
+        "greek": [
+          "Βοόζ"
+        ]
+      },
+      {
+        "id": "ruth",
+        "name": "Руфь",
+        "greek": [
+          "Ῥούθ"
+        ]
+      },
+      {
+        "id": "obed",
+        "name": "Овид",
+        "greek": [
+          "Ὠβήδ"
+        ]
+      },
+      {
+        "id": "jesse",
+        "name": "Иессей",
+        "greek": [
+          "Ἰεσσαί"
+        ]
+      },
+      {
+        "id": "rehoboam",
+        "name": "Ровоам",
+        "greek": [
+          "Ῥοβοάμ"
+        ]
+      },
+      {
+        "id": "abijah",
+        "name": "Авия",
+        "greek": [
+          "Ἀβιά"
+        ]
+      },
+      {
+        "id": "asa",
+        "name": "Аса",
+        "greek": [
+          "Ἀσά"
+        ]
+      },
+      {
+        "id": "jehoshaphat",
+        "name": "Иосафат",
+        "greek": [
+          "Ἰωσαφάτ"
+        ]
+      },
+      {
+        "id": "joram",
+        "name": "Иорам",
+        "greek": [
+          "Ἰωράμ"
+        ]
+      },
+      {
+        "id": "uzziah",
+        "name": "Озия (Азария)",
+        "greek": [
+          "Ὀζίας"
+        ]
+      },
+      {
+        "id": "jotham",
+        "name": "Иоафам",
+        "greek": [
+          "Ἰωάθαμ"
+        ]
+      },
+      {
+        "id": "ahaz",
+        "name": "Ахаз",
+        "greek": [
+          "Ἀχάζ"
+        ]
+      },
+      {
+        "id": "hezekiah",
+        "name": "Езекия",
+        "greek": [
+          "Ἐζεκίας"
+        ]
+      },
+      {
+        "id": "manasseh",
+        "name": "Манассия",
+        "greek": [
+          "Μανασσῆς"
+        ]
+      },
+      {
+        "id": "amon",
+        "name": "Амон",
+        "greek": [
+          "Ἀμών",
+          "Ἀμώς"
+        ]
+      },
+      {
+        "id": "josiah",
+        "name": "Иосия",
+        "greek": [
+          "Ἰωσίας"
+        ]
+      },
+      {
+        "id": "mattatha",
+        "name": "Маттафа",
+        "greek": [
+          "Ματταθά"
+        ]
+      },
+      {
+        "id": "menna",
+        "name": "Менна",
+        "greek": [
+          "Μαϊνάν"
+        ]
+      },
+      {
+        "id": "melea",
+        "name": "Мелеа",
+        "greek": [
+          "Μελεᾶς"
+        ]
+      },
+      {
+        "id": "eliakim_lk",
+        "name": "Елиаким",
+        "greek": [
+          "Ἐλιακείμ"
+        ]
+      },
+      {
+        "id": "jonam",
+        "name": "Ионан",
+        "greek": [
+          "Ἰωνάν"
+        ]
+      },
+      {
+        "id": "joseph_lk",
+        "name": "Иосиф (Лк)",
+        "greek": [
+          "Ἰωσήφ"
+        ]
+      },
+      {
+        "id": "judah_lk",
+        "name": "Иуда (Лк)",
+        "greek": [
+          "Ἰούδας"
+        ]
+      },
+      {
+        "id": "simeon_lk",
+        "name": "Симеон (Лк)",
+        "greek": [
+          "Συμεών"
+        ]
+      },
+      {
+        "id": "levi_lk",
+        "name": "Левий (Лк)",
+        "greek": [
+          "Λευΐ"
+        ]
+      },
+      {
+        "id": "matthat",
+        "name": "Матфат",
+        "greek": [
+          "Ματθάτ, Μαθθάτ"
+        ]
+      },
+      {
+        "id": "jorim",
+        "name": "Иорим",
+        "greek": [
+          "Ἰωρείμ"
+        ]
+      },
+      {
+        "id": "eliezer_lk",
+        "name": "Елиезер (Лк)",
+        "greek": [
+          "Ἐλιέζερ"
+        ]
+      },
+      {
+        "id": "joshua_lk",
+        "name": "Иисус (Лк)",
+        "greek": [
+          "Ἰησοῦς",
+          "Ἰωσή"
+        ]
+      },
+      {
+        "id": "er_lk",
+        "name": "Ер (Лк)",
+        "greek": [
+          "Ἤρ"
+        ]
+      },
+      {
+        "id": "elmadam",
+        "name": "Елмодам",
+        "greek": [
+          "Ἐλμωδάμ"
+        ]
+      },
+      {
+        "id": "cosam",
+        "name": "Косам",
+        "greek": [
+          "Κωσάμ"
+        ]
+      },
+      {
+        "id": "addi",
+        "name": "Аддин",
+        "greek": [
+          "Ἀδδί"
+        ]
+      },
+      {
+        "id": "melki_lk",
+        "name": "Мелхий",
+        "greek": [
+          "Μελχί"
+        ]
+      },
+      {
+        "id": "neri",
+        "name": "Нири",
+        "greek": [
+          "Νηρί"
+        ]
+      },
+      {
+        "id": "shealtiel_lk",
+        "name": "Салафиил (Лк)",
+        "greek": [
+          "Σαλαθιήλ"
+        ]
+      },
+      {
+        "id": "zerubbabel_lk",
+        "name": "Зоровавель (Лк)",
+        "greek": [
+          "Ζοροβάβελ"
+        ]
+      },
+      {
+        "id": "rhesa_lk",
+        "name": "Риса (Лк)",
+        "greek": [
+          "Ῥησά"
+        ]
+      },
+      {
+        "id": "joanan_lk",
+        "name": "Иоанан (Лк)",
+        "greek": [
+          "Ἰωαννᾶς"
+        ]
+      },
+      {
+        "id": "joda_lk",
+        "name": "Иода (Лк)",
+        "greek": [
+          "Ἰωδά",
+          "Ἰούδα"
+        ]
+      },
+      {
+        "id": "josech_lk",
+        "name": "Иосиев (Лк)",
+        "greek": [
+          "Ἰωσήχ",
+          "Ἰωσήφ"
+        ]
+      },
+      {
+        "id": "semein_lk",
+        "name": "Семеин (Лк)",
+        "greek": [
+          "Σεμεΐ"
+        ]
+      },
+      {
+        "id": "mattathias_lk",
+        "name": "Маттафия (Лк)",
+        "greek": [
+          "Ματταθίας"
+        ]
+      },
+      {
+        "id": "maath_lk",
+        "name": "Мааф (Лк)",
+        "greek": [
+          "Μαάθ"
+        ]
+      },
+      {
+        "id": "naggesi_lk",
+        "name": "Наггесий (Лк)",
+        "greek": [
+          "Ναγγαί"
+        ]
+      },
+      {
+        "id": "esli_lk",
+        "name": "Если (Лк)",
+        "greek": [
+          "Ἐσλί"
+        ]
+      },
+      {
+        "id": "naum_lk",
+        "name": "Наум (Лк)",
+        "greek": [
+          "Ναούμ"
+        ]
+      },
+      {
+        "id": "amos_lk",
+        "name": "Амос (Лк)",
+        "greek": [
+          "Ἀμώς"
+        ]
+      },
+      {
+        "id": "mattathias2_lk",
+        "name": "Маттафия (Лк)",
+        "greek": [
+          "Ματταθίας"
+        ]
+      },
+      {
+        "id": "joseph_lk2",
+        "name": "Иосиф (Лк)",
+        "greek": [
+          "Ἰωσήφ"
+        ]
+      },
+      {
+        "id": "jannai_lk",
+        "name": "Ианнай (Лк)",
+        "greek": [
+          "Ἰαννά"
+        ]
+      },
+      {
+        "id": "melchi_lk2",
+        "name": "Мелхий (Лк)",
+        "greek": [
+          "Μελχί"
+        ]
+      },
+      {
+        "id": "levi_lk2",
+        "name": "Левий (Лк)",
+        "greek": [
+          "Λευΐ"
+        ]
+      },
+      {
+        "id": "matthat_lk2",
+        "name": "Матфат (Лк 3:24)",
+        "greek": [
+          "Ματθάτ, Μαθθάτ"
+        ]
+      },
+      {
+        "id": "abihud_mt",
+        "name": "Авиуд (Мф)",
+        "greek": [
+          "Ἀβιούδ"
+        ]
+      },
+      {
+        "id": "eliakim_mt",
+        "name": "Елиаким (Мф)",
+        "greek": [
+          "Ἐλιακείμ"
+        ]
+      },
+      {
+        "id": "azor_mt",
+        "name": "Азор (Мф)",
+        "greek": [
+          "Ἀζώρ"
+        ]
+      },
+      {
+        "id": "zadok_mt",
+        "name": "Садок (Мф)",
+        "greek": [
+          "Σαδώκ"
+        ]
+      },
+      {
+        "id": "achim_mt",
+        "name": "Ахим (Мф)",
+        "greek": [
+          "Ἀχείμ"
+        ]
+      },
+      {
+        "id": "eliud_mt",
+        "name": "Елиуд (Мф)",
+        "greek": [
+          "Ἐλιούδ"
+        ]
+      },
+      {
+        "id": "eleazar_mt",
+        "name": "Елеазар (Мф)",
+        "greek": [
+          "Ἐλεάζαρ"
+        ]
+      },
+      {
+        "id": "matthan_mt",
+        "name": "Матфан (Мф)",
+        "greek": [
+          "Ματθάν"
+        ]
+      },
+      {
+        "id": "jacob_mt",
+        "name": "Иаков (Мф)",
+        "greek": [
+          "Ἰακώβ"
+        ]
+      },
+      {
+        "id": "rebekah",
+        "name": "Ревекка",
+        "greek": [
+          "Ῥεβέκκα"
+        ]
+      },
+      {
+        "id": "esau",
+        "name": "Исав",
+        "greek": [
+          "Ἠσαῦ",
+          "Ἠσαῦ"
+        ]
+      },
+      {
+        "id": "rachel",
+        "name": "Рахиль",
+        "greek": [
+          "Ῥαχήλ"
+        ]
+      },
+      {
+        "id": "tamar",
+        "name": "Фамарь",
+        "greek": [
+          "Θάμαρ"
+        ]
+      }
+    ],
+    "noOriginalLanguage": [
+      {
+        "id": "mattatha",
+        "name": "Маттафа"
+      },
+      {
+        "id": "menna",
+        "name": "Менна"
+      },
+      {
+        "id": "melea",
+        "name": "Мелеа"
+      },
+      {
+        "id": "eliakim_lk",
+        "name": "Елиаким"
+      },
+      {
+        "id": "jonam",
+        "name": "Ионан"
+      },
+      {
+        "id": "joseph_lk",
+        "name": "Иосиф (Лк)"
+      },
+      {
+        "id": "judah_lk",
+        "name": "Иуда (Лк)"
+      },
+      {
+        "id": "simeon_lk",
+        "name": "Симеон (Лк)"
+      },
+      {
+        "id": "levi_lk",
+        "name": "Левий (Лк)"
+      },
+      {
+        "id": "matthat",
+        "name": "Матфат"
+      },
+      {
+        "id": "jorim",
+        "name": "Иорим"
+      },
+      {
+        "id": "eliezer_lk",
+        "name": "Елиезер (Лк)"
+      },
+      {
+        "id": "joshua_lk",
+        "name": "Иисус (Лк)"
+      },
+      {
+        "id": "er_lk",
+        "name": "Ер (Лк)"
+      },
+      {
+        "id": "elmadam",
+        "name": "Елмодам"
+      },
+      {
+        "id": "cosam",
+        "name": "Косам"
+      },
+      {
+        "id": "addi",
+        "name": "Аддин"
+      },
+      {
+        "id": "melki_lk",
+        "name": "Мелхий"
+      },
+      {
+        "id": "neri",
+        "name": "Нири"
+      },
+      {
+        "id": "shealtiel_lk",
+        "name": "Салафиил (Лк)"
+      },
+      {
+        "id": "zerubbabel_lk",
+        "name": "Зоровавель (Лк)"
+      },
+      {
+        "id": "rhesa_lk",
+        "name": "Риса (Лк)"
+      },
+      {
+        "id": "joanan_lk",
+        "name": "Иоанан (Лк)"
+      },
+      {
+        "id": "joda_lk",
+        "name": "Иода (Лк)"
+      },
+      {
+        "id": "josech_lk",
+        "name": "Иосиев (Лк)"
+      },
+      {
+        "id": "semein_lk",
+        "name": "Семеин (Лк)"
+      },
+      {
+        "id": "mattathias_lk",
+        "name": "Маттафия (Лк)"
+      },
+      {
+        "id": "maath_lk",
+        "name": "Мааф (Лк)"
+      },
+      {
+        "id": "naggesi_lk",
+        "name": "Наггесий (Лк)"
+      },
+      {
+        "id": "esli_lk",
+        "name": "Если (Лк)"
+      },
+      {
+        "id": "naum_lk",
+        "name": "Наум (Лк)"
+      },
+      {
+        "id": "amos_lk",
+        "name": "Амос (Лк)"
+      },
+      {
+        "id": "mattathias2_lk",
+        "name": "Маттафия (Лк)"
+      },
+      {
+        "id": "joseph_lk2",
+        "name": "Иосиф (Лк)"
+      },
+      {
+        "id": "jannai_lk",
+        "name": "Ианнай (Лк)"
+      },
+      {
+        "id": "melchi_lk2",
+        "name": "Мелхий (Лк)"
+      },
+      {
+        "id": "levi_lk2",
+        "name": "Левий (Лк)"
+      },
+      {
+        "id": "matthat_lk2",
+        "name": "Матфат (Лк 3:24)"
+      },
+      {
+        "id": "abihud_mt",
+        "name": "Авиуд (Мф)"
+      },
+      {
+        "id": "eliakim_mt",
+        "name": "Елиаким (Мф)"
+      },
+      {
+        "id": "azor_mt",
+        "name": "Азор (Мф)"
+      },
+      {
+        "id": "zadok_mt",
+        "name": "Садок (Мф)"
+      },
+      {
+        "id": "achim_mt",
+        "name": "Ахим (Мф)"
+      },
+      {
+        "id": "eliud_mt",
+        "name": "Елиуд (Мф)"
+      },
+      {
+        "id": "eleazar_mt",
+        "name": "Елеазар (Мф)"
+      },
+      {
+        "id": "matthan_mt",
+        "name": "Матфан (Мф)"
+      },
+      {
+        "id": "jacob_mt",
+        "name": "Иаков (Мф)"
+      }
+    ],
+    "noOriginalLanguageOnGoldenPath": 38
+  },
+  "chronology": [
+    {
+      "code": "age-at-son-drift",
+      "person": "Ной",
+      "child": "Сим",
+      "detail": "father.birthAM+ageAtSon=1556, child.birthAM=1558, children with chronology=1"
+    },
+    {
+      "code": "age-at-son-scalar",
+      "person": "Фарра",
+      "child": "Сарра",
+      "detail": "father.birthAM+ageAtSon=1948, child.birthAM=1958, children with chronology=2"
+    }
+  ],
+  "problems": [],
+  "served": {
+    "legacyExists": true,
+    "listedInPublicDirs": false,
+    "owner": "astro"
+  }
+}
