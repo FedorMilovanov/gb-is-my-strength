@@ -1,18 +1,8 @@
 {
   "version": 1,
-  "reviewedAt": "2026-11-22",
+  "reviewedAt": "2026-12-11",
   "description": "Explicit search and index policy for every production route. Semantic editing scope is intentionally not consulted.",
   "routes": {
-    "/updates/": {
-      "indexPolicy": "index",
-      "pagefindPolicy": "include",
-      "searchManifestPolicy": "include",
-      "sitemapPolicy": "include",
-      "rssPolicy": "exclude",
-      "contentKind": "landing",
-      "librarySection": "Редакционная хроника",
-      "topicCategory": "Обновления исследований"
-    },
     "/": {
       "indexPolicy": "index",
       "pagefindPolicy": "include",
@@ -63,7 +53,17 @@
       "librarySection": "Служение",
       "topicCategory": "Пасторство"
     },
-    "/articles/diotrefy-nashego-vremeni/": {
+    "/articles/anatomiya-padeniya-pyat-stadiy/": {
+      "indexPolicy": "index",
+      "pagefindPolicy": "include",
+      "searchManifestPolicy": "include",
+      "sitemapPolicy": "include",
+      "rssPolicy": "include",
+      "contentKind": "series-article",
+      "librarySection": "Служение",
+      "topicCategory": "Пасторство"
+    },
+    "/articles/cerkovnaya-disciplina-vlast-granicy-zashchita/": {
       "indexPolicy": "index",
       "pagefindPolicy": "include",
       "searchManifestPolicy": "include",
@@ -82,6 +82,16 @@
       "contentKind": "series-article",
       "librarySection": "Богословие",
       "topicCategory": "Сердце"
+    },
+    "/articles/diotrefy-nashego-vremeni/": {
+      "indexPolicy": "index",
+      "pagefindPolicy": "include",
+      "searchManifestPolicy": "include",
+      "sitemapPolicy": "include",
+      "rssPolicy": "include",
+      "contentKind": "series-article",
+      "librarySection": "Служение",
+      "topicCategory": "Пасторство"
     },
     "/articles/dzhon-gill-chast-1-chelovek/": {
       "indexPolicy": "index",
@@ -183,15 +193,25 @@
       "librarySection": "Апологетика",
       "topicCategory": "Апологетика"
     },
-    "/articles/lot-i-sodom/": {
+    "/articles/kogda-chelovek-uhodit-ot-very/": {
       "indexPolicy": "index",
       "pagefindPolicy": "include",
       "searchManifestPolicy": "include",
       "sitemapPolicy": "include",
       "rssPolicy": "include",
-      "contentKind": "article",
-      "librarySection": "Экзегеза",
-      "topicCategory": "Лот и Содом"
+      "contentKind": "series-article",
+      "librarySection": "Богословие",
+      "topicCategory": "Отступничество и стойкость"
+    },
+    "/articles/kogda-uhodit-kogda-ostavatsya/": {
+      "indexPolicy": "index",
+      "pagefindPolicy": "include",
+      "searchManifestPolicy": "include",
+      "sitemapPolicy": "include",
+      "rssPolicy": "include",
+      "contentKind": "series-article",
+      "librarySection": "Служение",
+      "topicCategory": "Пасторство"
     },
     "/articles/krajne-li-isporcheno-serdce/": {
       "indexPolicy": "index",
@@ -203,6 +223,16 @@
       "librarySection": "Богословие",
       "topicCategory": "Сердце"
     },
+    "/articles/lot-i-sodom/": {
+      "indexPolicy": "index",
+      "pagefindPolicy": "include",
+      "searchManifestPolicy": "include",
+      "sitemapPolicy": "include",
+      "rssPolicy": "include",
+      "contentKind": "article",
+      "librarySection": "Экзегеза",
+      "topicCategory": "Лот и Содом"
+    },
     "/articles/myslennaya-zhizn-serdca/": {
       "indexPolicy": "index",
       "pagefindPolicy": "include",
@@ -212,6 +242,26 @@
       "contentKind": "series-article",
       "librarySection": "Богословие",
       "topicCategory": "Сердце"
+    },
+    "/articles/nebo-sarsekim-jeremiah-39/": {
+      "indexPolicy": "index",
+      "pagefindPolicy": "include",
+      "searchManifestPolicy": "include",
+      "sitemapPolicy": "include",
+      "rssPolicy": "include",
+      "contentKind": "article",
+      "librarySection": "Библия — история и археология",
+      "topicCategory": "Библейская археология"
+    },
+    "/articles/nesovershennyy-chelovek-v-nesovershennoy-cerkvi/": {
+      "indexPolicy": "index",
+      "pagefindPolicy": "include",
+      "searchManifestPolicy": "include",
+      "sitemapPolicy": "include",
+      "rssPolicy": "include",
+      "contentKind": "series-article",
+      "librarySection": "Служение",
+      "topicCategory": "Пасторство"
     },
     "/articles/novoe-serdce/": {
       "indexPolicy": "index",
@@ -233,6 +283,86 @@
       "librarySection": "Богословие",
       "topicCategory": "Сердце"
     },
+    "/articles/otreklis-ot-hrista-istoriya-cerkvi/": {
+      "indexPolicy": "index",
+      "pagefindPolicy": "include",
+      "searchManifestPolicy": "include",
+      "sitemapPolicy": "include",
+      "rssPolicy": "include",
+      "contentKind": "series-article",
+      "librarySection": "Богословие",
+      "topicCategory": "Отступничество и стойкость"
+    },
+    "/articles/otstuplenie-chto-govorit-bibliya/": {
+      "indexPolicy": "index",
+      "pagefindPolicy": "include",
+      "searchManifestPolicy": "include",
+      "sitemapPolicy": "include",
+      "rssPolicy": "include",
+      "contentKind": "series-article",
+      "librarySection": "Богословие",
+      "topicCategory": "Отступничество и стойкость"
+    },
+    "/articles/otstupniki-biblii-iuda-saul-ierovoam-dimas/": {
+      "indexPolicy": "index",
+      "pagefindPolicy": "include",
+      "searchManifestPolicy": "include",
+      "sitemapPolicy": "include",
+      "rssPolicy": "include",
+      "contentKind": "series-article",
+      "librarySection": "Богословие",
+      "topicCategory": "Отступничество и стойкость"
+    },
+    "/articles/petr-i-iuda-padenie-ili-otstuplenie/": {
+      "indexPolicy": "index",
+      "pagefindPolicy": "include",
+      "searchManifestPolicy": "include",
+      "sitemapPolicy": "include",
+      "rssPolicy": "include",
+      "contentKind": "series-article",
+      "librarySection": "Богословие",
+      "topicCategory": "Отступничество и стойкость"
+    },
+    "/articles/podrostok-za-kadrom-chto-delat-tserkvi/": {
+      "indexPolicy": "index",
+      "pagefindPolicy": "include",
+      "searchManifestPolicy": "include",
+      "sitemapPolicy": "include",
+      "rssPolicy": "include",
+      "contentKind": "series-article",
+      "librarySection": "Семья",
+      "topicCategory": "Подростки и взрослые дети"
+    },
+    "/articles/podrostok-za-kadrom-dvoynaya-zhizn/": {
+      "indexPolicy": "index",
+      "pagefindPolicy": "include",
+      "searchManifestPolicy": "include",
+      "sitemapPolicy": "include",
+      "rssPolicy": "include",
+      "contentKind": "series-article",
+      "librarySection": "Семья",
+      "topicCategory": "Подростки и взрослые дети"
+    },
+    "/articles/podrostok-za-kadrom-roditelyam-posle-razoblacheniya/": {
+      "indexPolicy": "index",
+      "pagefindPolicy": "include",
+      "searchManifestPolicy": "include",
+      "sitemapPolicy": "include",
+      "rssPolicy": "include",
+      "contentKind": "series-article",
+      "librarySection": "Семья",
+      "topicCategory": "Подростки и взрослые дети"
+    },
+    "/articles/priznaki-zdorovoy-cerkvi/": {
+      "indexPolicy": "index",
+      "pagefindPolicy": "include",
+      "searchManifestPolicy": "include",
+      "sitemapPolicy": "include",
+      "rssPolicy": "include",
+      "contentKind": "series-article",
+      "librarySection": "Служение",
+      "topicCategory": "Пасторство"
+    },
     "/articles/religioznoe-serdce/": {
       "indexPolicy": "index",
       "pagefindPolicy": "include",
@@ -252,6 +382,16 @@
       "contentKind": "series-article",
       "librarySection": "Богословие",
       "topicCategory": "Сердце"
+    },
+    "/articles/sem-tipov-razlichenie-uchiteley/": {
+      "indexPolicy": "index",
+      "pagefindPolicy": "include",
+      "searchManifestPolicy": "include",
+      "sitemapPolicy": "include",
+      "rssPolicy": "include",
+      "contentKind": "series-article",
+      "librarySection": "Служение",
+      "topicCategory": "Пасторство"
     },
     "/articles/serdce-hrista-k-nemoshchnym/": {
       "indexPolicy": "index",
@@ -353,6 +493,16 @@
       "librarySection": "Богословие",
       "topicCategory": "Сердце"
     },
+    "/articles/sovershennoletie-roditelskaya-vlast-chto-menyaetsya/": {
+      "indexPolicy": "index",
+      "pagefindPolicy": "include",
+      "searchManifestPolicy": "include",
+      "sitemapPolicy": "include",
+      "rssPolicy": "include",
+      "contentKind": "series-article",
+      "librarySection": "Семья",
+      "topicCategory": "Подростки и взрослые дети"
+    },
     "/articles/sovest-vnutrenniy-sud/": {
       "indexPolicy": "index",
       "pagefindPolicy": "include",
@@ -372,6 +522,16 @@
       "contentKind": "series-article",
       "librarySection": "Богословие",
       "topicCategory": "Сердце"
+    },
+    "/articles/steven-lawson-samoobman-i-publichnyy-golos/": {
+      "indexPolicy": "index",
+      "pagefindPolicy": "include",
+      "searchManifestPolicy": "include",
+      "sitemapPolicy": "include",
+      "rssPolicy": "include",
+      "contentKind": "article",
+      "librarySection": "Служение",
+      "topicCategory": "Стивен Лоусон"
     },
     "/articles/strah-bozhij-rabskij-ili-synovnij/": {
       "indexPolicy": "index",
@@ -393,6 +553,16 @@
       "librarySection": "Богословие",
       "topicCategory": "Сердце"
     },
+    "/articles/teksty-pisaniya-kotorymi-manipuliruyut/": {
+      "indexPolicy": "index",
+      "pagefindPolicy": "include",
+      "searchManifestPolicy": "include",
+      "sitemapPolicy": "include",
+      "rssPolicy": "include",
+      "contentKind": "series-article",
+      "librarySection": "Служение",
+      "topicCategory": "Пасторство"
+    },
     "/articles/tma-na-serdce/": {
       "indexPolicy": "index",
       "pagefindPolicy": "include",
@@ -402,6 +572,46 @@
       "contentKind": "series-article",
       "librarySection": "Богословие",
       "topicCategory": "Сердце"
+    },
+    "/articles/vernye-i-neizvestnye-zdorovoe-pastyrstvo/": {
+      "indexPolicy": "index",
+      "pagefindPolicy": "include",
+      "searchManifestPolicy": "include",
+      "sitemapPolicy": "include",
+      "rssPolicy": "include",
+      "contentKind": "series-article",
+      "librarySection": "Служение",
+      "topicCategory": "Пасторство"
+    },
+    "/articles/vzroslaya-doch-otets-brak-soglasie-granitsy-vlasti/": {
+      "indexPolicy": "index",
+      "pagefindPolicy": "include",
+      "searchManifestPolicy": "include",
+      "sitemapPolicy": "include",
+      "rssPolicy": "include",
+      "contentKind": "series-article",
+      "librarySection": "Семья",
+      "topicCategory": "Подростки и взрослые дети"
+    },
+    "/articles/vzroslyy-rebenok-doma-dengi-pomoshch-posledstviya/": {
+      "indexPolicy": "index",
+      "pagefindPolicy": "include",
+      "searchManifestPolicy": "include",
+      "sitemapPolicy": "include",
+      "rssPolicy": "include",
+      "contentKind": "series-article",
+      "librarySection": "Семья",
+      "topicCategory": "Подростки и взрослые дети"
+    },
+    "/articles/vzroslyy-rebenok-ushel-kontakt-pokayanie-vozvrashchenie/": {
+      "indexPolicy": "index",
+      "pagefindPolicy": "include",
+      "searchManifestPolicy": "include",
+      "sitemapPolicy": "include",
+      "rssPolicy": "include",
+      "contentKind": "series-article",
+      "librarySection": "Семья",
+      "topicCategory": "Подростки и взрослые дети"
     },
     "/baptisty-rossii/": {
       "indexPolicy": "index",
@@ -513,6 +723,16 @@
       "librarySection": "Баптисты России",
       "topicCategory": "История русского баптизма"
     },
+    "/bible-history-archaeology/": {
+      "indexPolicy": "index",
+      "pagefindPolicy": "include",
+      "searchManifestPolicy": "exclude",
+      "sitemapPolicy": "include",
+      "rssPolicy": "exclude",
+      "contentKind": "landing",
+      "librarySection": "Библия — история и археология",
+      "topicCategory": "Библейская история и археология"
+    },
     "/biografii/": {
       "indexPolicy": "index",
       "pagefindPolicy": "include",
@@ -542,16 +762,6 @@
       "contentKind": "series-article",
       "librarySection": "Богословие",
       "topicCategory": "Бытие 6"
-    },
-    "/hard-texts/otstuplenie-ot-very-iuda-evreyam-6/": {
-      "indexPolicy": "index",
-      "pagefindPolicy": "include",
-      "searchManifestPolicy": "include",
-      "sitemapPolicy": "include",
-      "rssPolicy": "include",
-      "contentKind": "article",
-      "librarySection": "Богословие",
-      "topicCategory": "Отступление от веры"
     },
     "/hard-texts/blagovestie-mertvym-1-petra-4-5-6/": {
       "indexPolicy": "index",
@@ -613,6 +823,16 @@
       "librarySection": "Богословие",
       "topicCategory": "Бытие 6"
     },
+    "/hard-texts/otstuplenie-ot-very-iuda-evreyam-6/": {
+      "indexPolicy": "index",
+      "pagefindPolicy": "include",
+      "searchManifestPolicy": "include",
+      "sitemapPolicy": "include",
+      "rssPolicy": "include",
+      "contentKind": "article",
+      "librarySection": "Богословие",
+      "topicCategory": "Отступление от веры"
+    },
     "/izbrannoe/": {
       "indexPolicy": "noindex",
       "pagefindPolicy": "exclude",
@@ -642,6 +862,16 @@
       "contentKind": "article",
       "librarySection": "Журнал",
       "topicCategory": "Документальные досье"
+    },
+    "/journal/dossiers/g3/history/": {
+      "indexPolicy": "index",
+      "pagefindPolicy": "include",
+      "searchManifestPolicy": "include",
+      "sitemapPolicy": "include",
+      "rssPolicy": "include",
+      "contentKind": "article",
+      "librarySection": "Журнал",
+      "topicCategory": "История служения"
     },
     "/karty/": {
       "indexPolicy": "index",
@@ -873,6 +1103,16 @@
       "librarySection": "Нагорная проповедь",
       "topicCategory": "Нагорная проповедь"
     },
+    "/otstupniki/": {
+      "indexPolicy": "index",
+      "pagefindPolicy": "include",
+      "searchManifestPolicy": "include",
+      "sitemapPolicy": "include",
+      "rssPolicy": "exclude",
+      "contentKind": "landing",
+      "librarySection": "Богословие",
+      "topicCategory": "Отступничество и стойкость"
+    },
     "/pastor-series/": {
       "indexPolicy": "index",
       "pagefindPolicy": "include",
@@ -880,96 +1120,6 @@
       "sitemapPolicy": "include",
       "rssPolicy": "exclude",
       "contentKind": "landing",
-      "librarySection": "Служение",
-      "topicCategory": "Пасторство"
-    },
-    "/rodosloviye/": {
-      "indexPolicy": "index",
-      "pagefindPolicy": "include",
-      "searchManifestPolicy": "include",
-      "sitemapPolicy": "include",
-      "rssPolicy": "exclude",
-      "contentKind": "tool",
-      "librarySection": "Библейские инструменты",
-      "topicCategory": "Библейские родословия"
-    },
-    "/articles/anatomiya-padeniya-pyat-stadiy/": {
-      "indexPolicy": "index",
-      "pagefindPolicy": "include",
-      "searchManifestPolicy": "include",
-      "sitemapPolicy": "include",
-      "rssPolicy": "include",
-      "contentKind": "series-article",
-      "librarySection": "Служение",
-      "topicCategory": "Пасторство"
-    },
-    "/articles/cerkovnaya-disciplina-vlast-granicy-zashchita/": {
-      "indexPolicy": "index",
-      "pagefindPolicy": "include",
-      "searchManifestPolicy": "include",
-      "sitemapPolicy": "include",
-      "rssPolicy": "include",
-      "contentKind": "series-article",
-      "librarySection": "Служение",
-      "topicCategory": "Пасторство"
-    },
-    "/articles/kogda-uhodit-kogda-ostavatsya/": {
-      "indexPolicy": "index",
-      "pagefindPolicy": "include",
-      "searchManifestPolicy": "include",
-      "sitemapPolicy": "include",
-      "rssPolicy": "include",
-      "contentKind": "series-article",
-      "librarySection": "Служение",
-      "topicCategory": "Пасторство"
-    },
-    "/articles/nesovershennyy-chelovek-v-nesovershennoy-cerkvi/": {
-      "indexPolicy": "index",
-      "pagefindPolicy": "include",
-      "searchManifestPolicy": "include",
-      "sitemapPolicy": "include",
-      "rssPolicy": "include",
-      "contentKind": "series-article",
-      "librarySection": "Служение",
-      "topicCategory": "Пасторство"
-    },
-    "/articles/priznaki-zdorovoy-cerkvi/": {
-      "indexPolicy": "index",
-      "pagefindPolicy": "include",
-      "searchManifestPolicy": "include",
-      "sitemapPolicy": "include",
-      "rssPolicy": "include",
-      "contentKind": "series-article",
-      "librarySection": "Служение",
-      "topicCategory": "Пасторство"
-    },
-    "/articles/sem-tipov-razlichenie-uchiteley/": {
-      "indexPolicy": "index",
-      "pagefindPolicy": "include",
-      "searchManifestPolicy": "include",
-      "sitemapPolicy": "include",
-      "rssPolicy": "include",
-      "contentKind": "series-article",
-      "librarySection": "Служение",
-      "topicCategory": "Пасторство"
-    },
-    "/articles/teksty-pisaniya-kotorymi-manipuliruyut/": {
-      "indexPolicy": "index",
-      "pagefindPolicy": "include",
-      "searchManifestPolicy": "include",
-      "sitemapPolicy": "include",
-      "rssPolicy": "include",
-      "contentKind": "series-article",
-      "librarySection": "Служение",
-      "topicCategory": "Пасторство"
-    },
-    "/articles/vernye-i-neizvestnye-zdorovoe-pastyrstvo/": {
-      "indexPolicy": "index",
-      "pagefindPolicy": "include",
-      "searchManifestPolicy": "include",
-      "sitemapPolicy": "include",
-      "rssPolicy": "include",
-      "contentKind": "series-article",
       "librarySection": "Служение",
       "topicCategory": "Пасторство"
     },
@@ -983,155 +1133,25 @@
       "librarySection": "Семья",
       "topicCategory": "Подростки и взрослые дети"
     },
-    "/articles/podrostok-za-kadrom-chto-delat-tserkvi/": {
+    "/rodosloviye/": {
       "indexPolicy": "index",
       "pagefindPolicy": "include",
       "searchManifestPolicy": "include",
       "sitemapPolicy": "include",
-      "rssPolicy": "include",
-      "contentKind": "series-article",
-      "librarySection": "Семья",
-      "topicCategory": "Подростки и взрослые дети"
+      "rssPolicy": "exclude",
+      "contentKind": "tool",
+      "librarySection": "Библейские инструменты",
+      "topicCategory": "Библейские родословия"
     },
-    "/articles/podrostok-za-kadrom-dvoynaya-zhizn/": {
-      "indexPolicy": "index",
-      "pagefindPolicy": "include",
-      "searchManifestPolicy": "include",
-      "sitemapPolicy": "include",
-      "rssPolicy": "include",
-      "contentKind": "series-article",
-      "librarySection": "Семья",
-      "topicCategory": "Подростки и взрослые дети"
-    },
-    "/articles/podrostok-za-kadrom-roditelyam-posle-razoblacheniya/": {
-      "indexPolicy": "index",
-      "pagefindPolicy": "include",
-      "searchManifestPolicy": "include",
-      "sitemapPolicy": "include",
-      "rssPolicy": "include",
-      "contentKind": "series-article",
-      "librarySection": "Семья",
-      "topicCategory": "Подростки и взрослые дети"
-    },
-    "/articles/sovershennoletie-roditelskaya-vlast-chto-menyaetsya/": {
-      "indexPolicy": "index",
-      "pagefindPolicy": "include",
-      "searchManifestPolicy": "include",
-      "sitemapPolicy": "include",
-      "rssPolicy": "include",
-      "contentKind": "series-article",
-      "librarySection": "Семья",
-      "topicCategory": "Подростки и взрослые дети"
-    },
-    "/articles/vzroslaya-doch-otets-brak-soglasie-granitsy-vlasti/": {
-      "indexPolicy": "index",
-      "pagefindPolicy": "include",
-      "searchManifestPolicy": "include",
-      "sitemapPolicy": "include",
-      "rssPolicy": "include",
-      "contentKind": "series-article",
-      "librarySection": "Семья",
-      "topicCategory": "Подростки и взрослые дети"
-    },
-    "/articles/vzroslyy-rebenok-doma-dengi-pomoshch-posledstviya/": {
-      "indexPolicy": "index",
-      "pagefindPolicy": "include",
-      "searchManifestPolicy": "include",
-      "sitemapPolicy": "include",
-      "rssPolicy": "include",
-      "contentKind": "series-article",
-      "librarySection": "Семья",
-      "topicCategory": "Подростки и взрослые дети"
-    },
-    "/articles/vzroslyy-rebenok-ushel-kontakt-pokayanie-vozvrashchenie/": {
-      "indexPolicy": "index",
-      "pagefindPolicy": "include",
-      "searchManifestPolicy": "include",
-      "sitemapPolicy": "include",
-      "rssPolicy": "include",
-      "contentKind": "series-article",
-      "librarySection": "Семья",
-      "topicCategory": "Подростки и взрослые дети"
-    },
-    "/articles/steven-lawson-samoobman-i-publichnyy-golos/": {
-      "indexPolicy": "index",
-      "pagefindPolicy": "include",
-      "searchManifestPolicy": "include",
-      "sitemapPolicy": "include",
-      "rssPolicy": "include",
-      "contentKind": "article",
-      "librarySection": "Служение",
-      "topicCategory": "Стивен Лоусон"
-    },
-    "/articles/otstuplenie-chto-govorit-bibliya/": {
-      "indexPolicy": "index",
-      "pagefindPolicy": "include",
-      "searchManifestPolicy": "include",
-      "sitemapPolicy": "include",
-      "rssPolicy": "include",
-      "contentKind": "series-article",
-      "librarySection": "Богословие",
-      "topicCategory": "Отступничество и стойкость"
-    },
-    "/articles/otstupniki-biblii-iuda-saul-ierovoam-dimas/": {
-      "indexPolicy": "index",
-      "pagefindPolicy": "include",
-      "searchManifestPolicy": "include",
-      "sitemapPolicy": "include",
-      "rssPolicy": "include",
-      "contentKind": "series-article",
-      "librarySection": "Богословие",
-      "topicCategory": "Отступничество и стойкость"
-    },
-    "/articles/petr-i-iuda-padenie-ili-otstuplenie/": {
-      "indexPolicy": "index",
-      "pagefindPolicy": "include",
-      "searchManifestPolicy": "include",
-      "sitemapPolicy": "include",
-      "rssPolicy": "include",
-      "contentKind": "series-article",
-      "librarySection": "Богословие",
-      "topicCategory": "Отступничество и стойкость"
-    },
-    "/articles/otreklis-ot-hrista-istoriya-cerkvi/": {
-      "indexPolicy": "index",
-      "pagefindPolicy": "include",
-      "searchManifestPolicy": "include",
-      "sitemapPolicy": "include",
-      "rssPolicy": "include",
-      "contentKind": "series-article",
-      "librarySection": "Богословие",
-      "topicCategory": "Отступничество и стойкость"
-    },
-    "/articles/kogda-chelovek-uhodit-ot-very/": {
-      "indexPolicy": "index",
-      "pagefindPolicy": "include",
-      "searchManifestPolicy": "include",
-      "sitemapPolicy": "include",
-      "rssPolicy": "include",
-      "contentKind": "series-article",
-      "librarySection": "Богословие",
-      "topicCategory": "Отступничество и стойкость"
-    },
-    "/otstupniki/": {
+    "/updates/": {
       "indexPolicy": "index",
       "pagefindPolicy": "include",
       "searchManifestPolicy": "include",
       "sitemapPolicy": "include",
       "rssPolicy": "exclude",
       "contentKind": "landing",
-      "librarySection": "Богословие",
-      "topicCategory": "Отступничество и стойкость"
-    },
-    "/journal/dossiers/g3/history/": {
-      "indexPolicy": "index",
-      "pagefindPolicy": "include",
-      "searchManifestPolicy": "include",
-      "sitemapPolicy": "include",
-      "rssPolicy": "include",
-      "contentKind": "article",
-      "librarySection": "Журнал",
-      "topicCategory": "История служения"
+      "librarySection": "Редакционная хроника",
+      "topicCategory": "Обновления исследований"
     }
   }
 }
