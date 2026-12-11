@@ -145,18 +145,48 @@ jobs:
       - name: Install dependencies
         run: npm ci
 
-      - name: Astro type and template check
-        shell: bash
-        run: |
-          set -o pipefail
-          npm run astro:check 2>&1 | tee reports/native-source-contract-astro.log
-
       - name: Build production-like dist
+        id: native_build
         shell: bash
         run: |
           set -o pipefail
           npm run strangler:build:production-like 2>&1 \
             | tee reports/native-source-contract-build.log
+
+      - name: Preserve embedded Astro typecheck diagnostics
+        if: always()
+        env:
+          BUILD_OUTCOME: ${{ steps.native_build.outcome }}
+        run: |
+          node --input-type=module <<'NODE'
+          import fs from 'node:fs';
+          const inputPath = 'reports/native-source-contract-build.log';
+          const outputPath = 'reports/native-source-contract-astro.log';
+          const lines = fs.existsSync(inputPath)
+            ? fs.readFileSync(inputPath, 'utf8').replace(/\r\n/g, '\n').split('\n')
+            : [];
+          const start = lines.findIndex((line) => /^> \S+ astro:check$/.test(line));
+          const end = start < 0 ? -1 : lines.findIndex(
+            (line, index) => index > start && /^> node scripts\/astro-cli\.mjs build$/.test(line),
+          );
+          if (start < 0) {
+            fs.writeFileSync(
+              outputPath,
+              'Astro typecheck was not reached in the production-like build (outcome: '
+                + (process.env.BUILD_OUTCOME || 'unknown') + ').\n',
+            );
+            if (process.env.BUILD_OUTCOME === 'success') {
+              console.error('Production-like build passed without its embedded Astro typecheck marker.');
+              process.exitCode = 1;
+            } else {
+              console.log('Astro typecheck was not reached; the build log preserves the failure context.');
+            }
+          } else {
+            const captured = lines.slice(start, end < 0 ? lines.length : end);
+            fs.writeFileSync(outputPath, captured.join('\n').replace(/\n+$/, '') + '\n');
+            console.log('Preserved ' + captured.length + ' lines of embedded Astro diagnostics.');
+          }
+          NODE
 
       - name: Validate native article and series output
         shell: bash

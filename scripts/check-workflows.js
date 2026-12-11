@@ -672,6 +672,91 @@ function checkActionlintOfflineAuthority(workflowTexts) {
   for (const issue of runActionlintLicenseWhitespaceMutationSuite(attributeFiles)) issues.push(`${attributesPath}: mutation suite: ${issue}`);
 }
 
+function validateAstroTypecheckOwnership({ searchModal, nativeSource, astroBuild }) {
+  const failures = [];
+  if (/\bnpm run astro:check\b/.test(searchModal)) {
+    failures.push('Search Modal must not run a standalone Astro check before its build');
+  }
+  if (!/npm run strangler:build:production-like/.test(searchModal)) {
+    failures.push('Search Modal must retain its production-like build');
+  }
+  if (/\bnpm run astro:check\b/.test(nativeSource)) {
+    failures.push('Native Source must not run a standalone duplicate Astro check');
+  }
+  const nativeBuild = nativeSource.match(/- name: Build production-like dist[\s\S]*?(?=\n      - name: )/);
+  if (!nativeBuild || !/id:\s*native_build/.test(nativeBuild[0])) {
+    failures.push('Native Source build must expose its outcome for diagnostic preservation');
+  }
+  const preservation = nativeSource.match(/- name: Preserve embedded Astro typecheck diagnostics[\s\S]*?(?=\n      - name: )/);
+  if (!preservation || !/if:\s*always\(\)/.test(preservation[0])) {
+    failures.push('Native Source must preserve Astro diagnostics even when the build fails');
+  }
+  if (!preservation || !/steps\.native_build\.outcome/.test(preservation[0])) {
+    failures.push('Native Source diagnostic preservation must distinguish build outcome');
+  }
+  if (!preservation || !/native-source-contract-build\.log/.test(preservation[0])) {
+    failures.push('Native Source diagnostic extraction must read the authoritative build log');
+  }
+  if (!preservation || !/native-source-contract-astro\.log/.test(preservation[0])) {
+    failures.push('Native Source must retain the dedicated Astro diagnostic artifact');
+  }
+  if (!preservation || !/astro:check/.test(preservation[0]) || !/astro-cli/.test(preservation[0])) {
+    failures.push('Native Source diagnostic extraction must delimit the embedded Astro check');
+  }
+  if (!/npm run astro:check/.test(astroBuild) || !/node scripts\/astro-cli\.mjs build/.test(astroBuild)) {
+    failures.push('astro:build must retain its embedded Astro check before the Astro build');
+  }
+  return failures;
+}
+
+function runAstroTypecheckOwnershipMutationSuite(input) {
+  const baseline = validateAstroTypecheckOwnership(input);
+  if (baseline.length) return ['baseline is invalid: ' + baseline.join('; ')];
+  const mutations = [
+    {
+      name: 'Search Modal standalone duplicate',
+      input: { ...input, searchModal: input.searchModal + '\n          npm run astro:check\n' },
+      expected: 'Search Modal must not run a standalone Astro check before its build',
+    },
+    {
+      name: 'Native Source standalone duplicate',
+      input: { ...input, nativeSource: input.nativeSource + '\n          npm run astro:check\n' },
+      expected: 'Native Source must not run a standalone duplicate Astro check',
+    },
+    {
+      name: 'embedded check removed from astro:build',
+      input: { ...input, astroBuild: input.astroBuild.replace('npm run astro:check && ', '') },
+      expected: 'astro:build must retain its embedded Astro check before the Astro build',
+    },
+    {
+      name: 'dedicated Native Source diagnostics removed',
+      input: { ...input, nativeSource: input.nativeSource.replace('native-source-contract-astro.log', 'native-source-contract-build.log') },
+      expected: 'Native Source must retain the dedicated Astro diagnostic artifact',
+    },
+  ];
+  const failures = [];
+  for (const mutation of mutations) {
+    if (!validateAstroTypecheckOwnership(mutation.input).includes(mutation.expected)) {
+      failures.push(mutation.name + ': mutation was not rejected');
+    }
+  }
+  return failures;
+}
+
+function checkAstroTypecheckOwnership(workflowTexts, scripts) {
+  const input = {
+    searchModal: workflowTexts['.github/workflows/search-modal-contract.yml'] || read('.github/workflows/search-modal-contract.yml'),
+    nativeSource: workflowTexts['.github/workflows/native-source-contract.yml'] || read('.github/workflows/native-source-contract.yml'),
+    astroBuild: scripts['astro:build'] || '',
+  };
+  for (const failure of validateAstroTypecheckOwnership(input)) {
+    issues.push('Astro typecheck ownership: ' + failure);
+  }
+  for (const failure of runAstroTypecheckOwnershipMutationSuite(input)) {
+    issues.push('Astro typecheck ownership mutation: ' + failure);
+  }
+}
+
 function checkSupportingWorkflows(workflowTexts) {
   const diagnosticsPath = '.github/workflows/indexnow.yml';
   const diagnostics = workflowTexts[diagnosticsPath] || read(diagnosticsPath);
@@ -734,6 +819,7 @@ try { pkg = JSON.parse(read('package.json')); }
 catch (error) { issues.push(`package.json: invalid JSON: ${error.message}`); }
 const scripts = pkg.scripts || {};
 checkPackageScripts(scripts);
+checkAstroTypecheckOwnership(workflowTexts, scripts);
 
 const deployPath = '.github/workflows/deploy.yml';
 const deploy = workflowTexts[deployPath] || read(deployPath);
