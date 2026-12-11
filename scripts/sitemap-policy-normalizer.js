@@ -5,7 +5,7 @@ const fs = require('fs');
 const path = require('path');
 const { loadRouteRecords } = require('./lib/effective-route-registry');
 const { normalizeRoute } = require('./lib/rss-route-contract');
-const { normalizePolicyRoutes } = require('./lib/search-index-policy-contract');
+const { normalizePolicyRoutes, isValidSitemapLastmod } = require('./lib/search-index-policy-contract');
 
 const ROOT = path.resolve(__dirname, '..');
 const DEFAULT_SITE_URL = 'https://gospod-bog.ru';
@@ -49,17 +49,14 @@ function manifestRouteMap(manifest) {
 }
 
 /**
- * Return only routes that are simultaneously:
- * - explicitly included by sitemap policy;
- * - owned by a production-dist route;
- * - represented by a canonical search-manifest item;
- * - backed by a valid publication/modification timestamp.
+ * Return only routes explicitly included by sitemap policy and owned by a
+ * production-dist route. The date source follows the independent membership
+ * policies: search-manifest metadata for manifest-included routes, or an
+ * explicit ISO-8601 policy.sitemapLastmod for sitemap-only routes.
  *
- * Routes the normalizer cannot own (no manifest item or no valid date) are
- * reported through `skipped` diagnostics, and `--check` now FAILS on them:
- * a sitemap entry nobody owns is a stale-lastmod entry (GBS-SITEMAP-LASTMOD-UNOWNED).
- * Owned routes also get their `<lastmod>` reconciled from the manifest date on
- * every `--write`, so hand-maintained timestamps can no longer fossilize.*/
+ * Missing or invalid canonical dates fail closed. The normalizer never
+ * invents lastmod from build time, the current clock or a route name.
+ */
 function canonicalIncludedRoutes({ policyRegistry, manifest, productionRecords }) {
   const policies = normalizePolicyRoutes(policyRegistry);
   const manifestRoutes = manifestRouteMap(manifest);
@@ -100,6 +97,10 @@ function canonicalIncludedRoutes({ policyRegistry, manifest, productionRecords }
         route,
         reason: manifestOwned ? 'VALID_DATE_MISSING' : 'SITEMAP_LASTMOD_MISSING',
       });
+      continue;
+    }
+    if (!manifestOwned && !isValidSitemapLastmod(dateValue)) {
+      skipped.push({ route, reason: 'INVALID_SITEMAP_LASTMOD', value: dateValue });
       continue;
     }
     const date = new Date(dateValue);
