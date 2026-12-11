@@ -61,7 +61,7 @@ const siteConfig = {version:1,site:{id:'gb-strength',name:SITE.name,baseUrl:SITE
   <meta name="color-scheme" content="light dark" />
   <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline' https://mc.yandex.ru https://*.yandex.ru https://mc.yandex.com https://*.yandex.com https://cdn.jsdelivr.net; img-src 'self' https://mc.yandex.ru https://*.yandex.ru https://mc.yandex.com https://*.yandex.com https://commons.wikimedia.org https://upload.wikimedia.org data: blob:; style-src 'self' 'unsafe-inline'; font-src 'self' data:; connect-src 'self' https://mc.yandex.ru https://*.yandex.ru https://mc.yandex.com https://*.yandex.com wss://mc.yandex.ru wss://*.yandex.ru wss://mc.yandex.com wss://*.yandex.com https://huggingface.co https://*.aws.cdn.hf.co https://cdn.jsdelivr.net; frame-src 'self' https://mc.yandex.ru https://*.yandex.ru https://mc.yandex.com https://*.yandex.com; media-src 'self' blob:; worker-src 'self' blob:; object-src 'none'; base-uri 'self';" />
   <ReaderPreferencesHead />
-  <Seo title={frontmatter.title} description={frontmatter.description} canonical={canonical} robots={robots} ogImage={ogImage} ogImageAlt={ogImageAlt} ogImageWidth="1200" ogImageHeight="630" ogType="article" articlePublishedTime={frontmatter.publishedAt} articleModifiedTime={frontmatter.updatedAt} articleAuthor="Фёдор Милованов" articleTags={frontmatter.tags} jsonLd={jsonLd} />
+  <Seo title={frontmatter.title} description={frontmatter.description} canonical={canonical} robots={robots} ogImage={ogImageUrl} ogImageAlt={ogImageAlt} ogImageWidth="1200" ogImageHeight="630" ogType="article" articlePublishedTime={frontmatter.publishedAt} articleModifiedTime={frontmatter.updatedAt} articleAuthor="Фёдор Милованов" articleTags={frontmatter.tags} jsonLd={jsonLd} />
   <meta name="author" content="Фёдор Милованов" />
   <meta name="editor" content="Фёдор Милованов" />
   <meta property="article:author" content="Фёдор Милованов" />
@@ -111,7 +111,7 @@ const siteConfig = {version:1,site:{id:'gb-strength',name:SITE.name,baseUrl:SITE
               <img src={ARTIFACT_IMAGE} alt="Глиняная вавилонская табличка BM 114789 с несколькими строками клинописи; музейная фотография на зелёном фоне" width="1338" height="955" loading="eager" decoding="async" fetchpriority="high" />
               <span class="nebo-artifact-zoom">Увеличить экспонат <span aria-hidden="true">↗</span></span>
             </button>
-            <figcaption>
+            <figcaption id="nebo-artifact-caption">
               <span><strong>BM 114789</strong> · административная табличка</span>
               <span>Фото: Zunkir, Wikimedia Commons · CC BY-SA 4.0 · <a href={COMMONS_FILE} target="_blank" rel="noopener noreferrer">карточка и лицензия</a> · <a href="#source-10">источник [10]</a></span>
             </figcaption>
