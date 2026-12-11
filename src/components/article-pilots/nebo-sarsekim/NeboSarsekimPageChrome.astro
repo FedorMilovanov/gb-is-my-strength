@@ -1,4 +1,3 @@
-<slot />
 ---
 import FloatingCluster from '@/components/ui/floating-cluster/FloatingCluster.astro';
 import ReaderRail from '@/components/article-pilots/_shared/ReaderRail.astro';
@@ -6,6 +5,7 @@ import ReaderSettings from '@/components/article-pilots/_shared/ReaderSettings.a
 import HermenevtikaMobileBar from '@/components/article-pilots/hermenevtika/HermenevtikaMobileBar.astro';
 import { NEBO_SARSEKIM_TOC } from './neboSarsekimToc';
 ---
+<slot />
 <div class="nebo-single-cluster"><FloatingCluster mode="single" variant="article" audioState="none" settings={true} /></div>
 <style is:global>@media (max-width: 1199px) { .nebo-single-cluster { display: none; } }</style>
 <HermenevtikaMobileBar title="Загадка трёх вавилонских сановников" backHref="/bible-history-archaeology/" readingMinutes={14} toc={NEBO_SARSEKIM_TOC} palette="ink-gold" />
