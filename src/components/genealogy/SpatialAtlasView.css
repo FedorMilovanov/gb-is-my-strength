@@ -523,6 +523,16 @@
   }
 }
 
+@media (max-height: 519px) {
+  #genealogy-tree:has([data-g09-spatial]) {
+    height: 100dvh !important;
+    min-height: 300px !important;
+  }
+  .g09-stage {
+    min-height: 220px;
+  }
+}
+
 @media (max-width: 63.99em) {
   body:has(.mobile-chrome.is-shown) .g09-topbar {
     padding-top: 60px;

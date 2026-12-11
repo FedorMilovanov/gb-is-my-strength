@@ -122,6 +122,7 @@ function GenealogyTreeContent({ persons, eras, relations = [] }: GenealogyTreePr
   const [reducedMotion, setReducedMotion] = useState(false);
   const [activeId, setActiveId] = useState<string | null>(null);
   const [keyboardTarget, setKeyboardTarget] = useState<{ id: string } | null>(null);
+  const spatialReturnFocusRef = useRef<(HTMLElement | SVGElement) | null>(null);
   const [tourIndex, setTourIndex] = useState(-1);
   const [atlasMode, setAtlasMode] = useState<'classic' | 'spatial'>('classic');
 
@@ -315,12 +316,31 @@ function GenealogyTreeContent({ persons, eras, relations = [] }: GenealogyTreePr
   // A new request object also handles navigation to an already active person.
   useLayoutEffect(() => {
     if (!keyboardTarget) return;
+    if (atlasMode === 'spatial') {
+      const saved = spatialReturnFocusRef.current;
+      if (saved && saved.isConnected && treeRoot.current?.contains(saved)) {
+        saved.focus({ preventScroll: true });
+        spatialReturnFocusRef.current = null;
+        setKeyboardTarget(null);
+        return;
+      }
+      const esc = CSS.escape(keyboardTarget.id);
+      const spatialNode = treeRoot.current?.querySelector<HTMLElement | SVGElement>(
+        `[data-g09-anchor="${esc}"], [data-g09-card="${esc}"], [data-g09-fan-person="${esc}"]`,
+      );
+      if (spatialNode && spatialNode.tabIndex >= 0) {
+        spatialNode.focus({ preventScroll: true });
+        spatialReturnFocusRef.current = null;
+        setKeyboardTarget(null);
+      }
+      return;
+    }
     const node = treeRoot.current?.querySelector<HTMLElement>(`.react-flow__node[data-id="${CSS.escape(keyboardTarget.id)}"]`);
     if (node && node.tabIndex >= 0 && getComputedStyle(node).visibility === 'visible') {
       node.focus({ preventScroll: true });
       setKeyboardTarget(null);
     }
-  }, [keyboardTarget, flowNodes]);
+  }, [keyboardTarget, flowNodes, atlasMode]);
 
   // ── Compute display edges with focus highlighting ──
   const displayEdges: Edge[] = useMemo(() => {
@@ -586,12 +606,24 @@ function GenealogyTreeContent({ persons, eras, relations = [] }: GenealogyTreePr
           onChangeLineage={changeLineage}
           onToggleGolden={() => setShowGolden(g => !g)}
           onSelectPerson={(person, focusId) => {
+            if (person) {
+              const activeEl = document.activeElement;
+              spatialReturnFocusRef.current =
+                (activeEl instanceof HTMLElement || activeEl instanceof SVGElement) && treeRoot.current?.contains(activeEl)
+                  ? activeEl
+                  : null;
+            }
             setSelectedRelation(null);
             setRelationReturnFocusId(null);
             setSelected(person);
             setActiveId(focusId !== undefined ? focusId : person?.id ?? null);
           }}
           onInspectRelation={relation => {
+            const activeEl = document.activeElement;
+            spatialReturnFocusRef.current =
+              (activeEl instanceof HTMLElement || activeEl instanceof SVGElement) && treeRoot.current?.contains(activeEl)
+                ? activeEl
+                : null;
             const returnId = selected?.id ?? activeId ?? null;
             setSelected(null);
             setRelationReturnFocusId(returnId);

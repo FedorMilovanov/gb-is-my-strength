@@ -268,11 +268,42 @@ export interface SpatialSceneData {
   bounds: { minX: number; minY: number; maxX: number; maxY: number };
 }
 
+export type SpatialStageMode = 'desktop' | 'portrait' | 'landscape';
+
+export interface SpatialFanSlice {
+  shown: Person[];
+  remainingCount: number;
+  totalAdmitted: number;
+}
+
+export function getClusterFanMembers(
+  cluster: ResolvedSpatialCluster,
+  anchorId: string,
+  maxShown = 4,
+): SpatialFanSlice {
+  const candidates = cluster.members.filter(m => m.id !== anchorId);
+  const pool = candidates.length > 0 ? candidates : cluster.members;
+  const shown = pool.slice(0, maxShown);
+  const remainingCount = Math.max(0, cluster.admittedCount - shown.length);
+  return {
+    shown,
+    remainingCount,
+    totalAdmitted: cluster.admittedCount,
+  };
+}
+
 export function resolveSpatialScene(
   persons: readonly Person[],
   filter: LineageFilter = 'all',
-  compactLayout = false,
+  stageModeOrCompact: SpatialStageMode | boolean = 'desktop',
 ): SpatialSceneData {
+  const stageMode: SpatialStageMode =
+    typeof stageModeOrCompact === 'boolean'
+      ? stageModeOrCompact
+        ? 'portrait'
+        : 'desktop'
+      : stageModeOrCompact;
+
   const byId = new Map(persons.map(p => [p.id, p]));
   const matchesFilter = (p: Person) =>
     filter === 'all' || (filter === 'messianic' ? p.lineage.startsWith('messianic') : p.lineage === filter);
@@ -295,7 +326,7 @@ export function resolveSpatialScene(
 
   const outsidePersons = persons.filter(p => !clusteredIds.has(p.id) && matchesFilter(p));
 
-  if (!compactLayout) {
+  if (stageMode === 'desktop') {
     const anchors = SPINE_ANCHORS.map(def => ({
       ...def,
       person: byId.get(def.id) ?? null,
@@ -306,11 +337,55 @@ export function resolveSpatialScene(
       segments: SPINE_SEGMENTS,
       outsidePersons,
       clusteredIds,
-      bounds: { minX: -620, minY: -50, maxX: 620, maxY: 1480 },
+      bounds: { minX: -720, minY: -50, maxX: 720, maxY: 1480 },
     };
   }
 
-  // Independent compact vertical layout for narrow/mobile viewports (readable >= 54px cards)
+  if (stageMode === 'landscape') {
+    // Dedicated horizontal short-landscape L0 timeline (wide & shallow viewport, >= 52px cards)
+    let cursorX = 0;
+    const anchors: Array<SpineAnchorDef & { person: Person | null }> = [];
+    const clusters: ResolvedSpatialCluster[] = [];
+
+    for (const def of SPINE_ANCHORS) {
+      const aw = def.messiah ? 210 : 186;
+      const ah = def.messiah ? 56 : 54;
+      const ay = def.messiah ? 13 : 14;
+      anchors.push({
+        ...def,
+        x: cursorX,
+        y: ay,
+        w: aw,
+        h: ah,
+        person: byId.get(def.id) ?? null,
+      });
+
+      const attached = baseClusters.filter(c => c.anchorId === def.id);
+      attached.forEach((cluster, idx) => {
+        clusters.push({
+          ...cluster,
+          x: cursorX - 3,
+          y: 90 + idx * 66,
+          w: 192,
+          h: 52,
+        });
+      });
+
+      const gap = def.id === 'solomon' ? 168 : 88;
+      cursorX += aw + gap;
+    }
+
+    return {
+      anchors,
+      clusters,
+      segments: SPINE_SEGMENTS,
+      outsidePersons,
+      clusteredIds,
+      bounds: { minX: -24, minY: -14, maxX: cursorX - 40, maxY: 224 },
+    };
+  }
+
+  // Independent compact vertical layout for narrow portrait viewports (readable >= 54px cards)
   let cursorY = 0;
   const anchors: Array<SpineAnchorDef & { person: Person | null }> = [];
   const clusters: ResolvedSpatialCluster[] = [];

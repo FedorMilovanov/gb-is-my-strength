@@ -20,10 +20,13 @@ import {
   buildClusterBranchScene,
   buildTribes12Scene,
   createInitialSpatialState,
+  getClusterFanMembers,
   popSpatialBack,
   pushClusterNav,
   pushPersonNav,
   resolveSpatialScene,
+  SPATIAL_CLUSTER_DEFS,
+  UNPOPULATED_DRAFT_CLUSTERS,
 } from '../src/components/genealogy/spatialScene.ts';
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
@@ -32,6 +35,7 @@ const loadJson = rel => JSON.parse(fs.readFileSync(path.join(ROOT, rel), 'utf8')
 const publishablePersons = loadJson('data/genealogy/v2/publishable/persons.json');
 const publishableRelations = loadJson('data/genealogy/v2/publishable/relations.json');
 const publishableAssertions = loadJson('data/genealogy/v2/publishable/textual-assertions.json');
+const groupsDoc = loadJson('data/genealogy/v2/groups.json');
 
 const persons = adaptPublishableGenealogy({
   persons: publishablePersons,
@@ -43,19 +47,57 @@ const relations = adaptPublishableRelationEvidence({
   textualAssertions: publishableAssertions,
 });
 
-// 1. L0 Spine & Clusters (desktop & compact mobile)
-for (const compact of [false, true]) {
-  const l0 = resolveSpatialScene(persons, 'all', compact);
-  assert.equal(l0.anchors.length, 10, 'L0 must have 10 spine anchors');
-  assert.equal(l0.clusters.length, 10, 'L0 canvas must render all 10 populated clusters (no empty 0-person placeholders)');
-  assert.equal(l0.segments.length, 9, 'L0 spine must have 9 typed segments');
+// 0. Exact-set parity between SPATIAL_CLUSTER_DEFS / UNPOPULATED_DRAFT_CLUSTERS and groups.json projected via publishable/persons.json
+const pubIdToV1 = new Map(publishablePersons.map(p => [p.id, p.v1Id]));
+const draftClustersById = new Map(
+  (groupsDoc.clusters ?? []).filter(c => c.kind === 'cluster').map(c => [c.id, c]),
+);
+for (const def of SPATIAL_CLUSTER_DEFS) {
+  const draftCluster = draftClustersById.get(def.id);
+  assert.ok(draftCluster, `SPATIAL_CLUSTER_DEFS cluster "${def.id}" must exist in groups.json`);
+  const projected = Array.from(
+    new Set(draftCluster.members.map(id => pubIdToV1.get(id)).filter(Boolean)),
+  ).sort();
+  const curated = Array.from(new Set(def.curatedV1Members)).sort();
+  assert.deepEqual(
+    curated,
+    projected,
+    `Exact-set mismatch between SPATIAL_CLUSTER_DEFS["${def.id}"].curatedV1Members and groups.json projected through publishable/persons.json`,
+  );
+}
+for (const unpub of UNPOPULATED_DRAFT_CLUSTERS) {
+  const draftCluster = draftClustersById.get(unpub.id);
+  assert.ok(draftCluster, `UNPOPULATED_DRAFT_CLUSTERS "${unpub.id}" must exist in groups.json`);
+  const projected = draftCluster.members.map(id => pubIdToV1.get(id)).filter(Boolean);
+  assert.equal(projected.length, 0, `Unpopulated cluster "${unpub.id}" must have 0 projected publishable members`);
+}
+const accountedClusterIds = new Set([
+  ...SPATIAL_CLUSTER_DEFS.map(c => c.id),
+  ...UNPOPULATED_DRAFT_CLUSTERS.map(c => c.id),
+]);
+for (const [id] of draftClustersById) {
+  assert.ok(accountedClusterIds.has(id), `groups.json cluster "${id}" must be accounted for in SPATIAL_CLUSTER_DEFS or UNPOPULATED_DRAFT_CLUSTERS`);
+}
+
+// 1. L0 Spine & Clusters across desktop, portrait, and short landscape stage modes
+for (const stageMode of ['desktop', 'portrait', 'landscape']) {
+  const l0 = resolveSpatialScene(persons, 'all', stageMode);
+  assert.equal(l0.anchors.length, 10, `L0 (${stageMode}) must have 10 spine anchors`);
+  assert.equal(l0.clusters.length, 10, `L0 (${stageMode}) must render all 10 populated clusters (no empty 0-person placeholders)`);
+  assert.equal(l0.segments.length, 9, `L0 (${stageMode}) spine must have 9 typed segments`);
   const legalFinal = l0.segments.find(s => s.fromId === 'solomon' && s.toId === 'jesus');
   assert.equal(legalFinal?.kind, 'legal-final', 'Solomon->Jesus segment must be typed legal-final');
   for (const anchor of l0.anchors) {
     assert.ok(anchor.person, `Missing publishable person for spine anchor ${anchor.id}`);
   }
   for (const cluster of l0.clusters) {
-    assert.ok(cluster.admittedCount > 0, `Cluster ${cluster.id} on L0 canvas must be populated`);
+    assert.ok(cluster.admittedCount > 0, `Cluster ${cluster.id} on L0 (${stageMode}) must be populated`);
+    const fanSlice = getClusterFanMembers(cluster, cluster.anchorId, 3);
+    assert.equal(fanSlice.totalAdmitted, cluster.admittedCount);
+    assert.equal(fanSlice.shown.length + fanSlice.remainingCount, cluster.admittedCount);
+    for (const member of fanSlice.shown) {
+      assert.ok(cluster.members.some(m => m.id === member.id), `Fan member ${member.id} must belong to ${cluster.id}`);
+    }
   }
 
   // Verify zero L0 card overlaps among anchors and clusters
@@ -68,7 +110,7 @@ for (const compact of [false, true]) {
       assert.equal(
         boxesOverlap(l0Boxes[i], l0Boxes[j]),
         false,
-        `L0 overlap (compact=${compact}) between ${l0Boxes[i].id} and ${l0Boxes[j].id}`,
+        `L0 overlap (stageMode=${stageMode}) between ${l0Boxes[i].id} and ${l0Boxes[j].id}`,
       );
     }
   }

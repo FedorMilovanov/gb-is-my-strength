@@ -1808,17 +1808,32 @@ async function assertSpatialAtlasBrowserContract(browser, baseUrl) {
       assert.equal(await page.locator('[data-g09-spine-segment]').count(), 9, 'Spatial L0 must render 9 typed spine segments');
       assert.equal(await page.locator('[data-g09-legal-spine="solomon-jesus"]').count(), 1, 'Spatial L0 must mark Solomon->Jesus legal spine');
       assert.equal(await page.locator('[data-g09-era]').count(), 6, 'Spatial L0 must render 6 eras');
-      const desktopL0Boxes = await page.locator('[data-g09-anchor], [data-g09-cluster-node]').evaluateAll(els =>
+      const desktopL0Boxes = await page.locator('[data-g09-anchor], [data-g09-cluster-node], [data-g09-fan-person], [data-g09-fan-more]').evaluateAll(els =>
         els.map(el => {
           const r = el.getBoundingClientRect();
           return {
-            id: el.getAttribute('data-g09-anchor') || el.getAttribute('data-g09-cluster-node'),
+            id:
+              el.getAttribute('data-g09-anchor') ||
+              el.getAttribute('data-g09-cluster-node') ||
+              `fan-person:${el.getAttribute('data-g09-fan-person')}` ||
+              `fan-more:${el.getAttribute('data-g09-fan-more')}`,
+            kind: el.hasAttribute('data-g09-anchor')
+              ? 'anchor'
+              : el.hasAttribute('data-g09-cluster-node')
+                ? 'cluster'
+                : el.hasAttribute('data-g09-fan-person')
+                  ? 'fan-person'
+                  : 'fan-more',
             x: r.x,
             y: r.y,
             width: r.width,
             height: r.height,
           };
         }));
+      const fanPersonCount = desktopL0Boxes.filter(b => b.kind === 'fan-person').length;
+      const fanMoreCount = desktopL0Boxes.filter(b => b.kind === 'fan-more').length;
+      assert.ok(fanPersonCount >= 10, `Desktop L0 must render real admitted person fan leaves (got ${fanPersonCount})`);
+      assert.ok(fanMoreCount >= 5, `Desktop L0 must render honest +N expand chips (got ${fanMoreCount})`);
       for (let i = 0; i < desktopL0Boxes.length; i++) {
         for (let j = i + 1; j < desktopL0Boxes.length; j++) {
           assert.equal(overlap(desktopL0Boxes[i], desktopL0Boxes[j]), false,
@@ -1860,8 +1875,31 @@ async function assertSpatialAtlasBrowserContract(browser, baseUrl) {
       assert.equal(overflowDesktop, false, 'Spatial L0 desktop horizontal overflow');
       await spatial.screenshot({ path: path.join(REPORT_DIR, 'spatial-l0-1440x1000-light.png'), animations: 'disabled' });
 
+      // Legal spine click witness: Solomon -> Jesus (legal-final) -> RelationshipInspector -> Escape restores focus & level
+      const legalSpine = page.locator('[data-g09-legal-spine="solomon-jesus"]');
+      await legalSpine.click();
+      const legalInspector = page.getByRole('complementary', {
+        name: 'Основание связи: Иосиф (Обручник) — Иисус Христос',
+      });
+      await legalInspector.waitFor({ state: 'visible' });
+      assert.equal(await legalInspector.getByText('Юридическая родительская связь', { exact: true }).isVisible(), true,
+        'Legal spine inspector must state legal parentage');
+      assert.equal(await legalInspector.getByText('Связь квалифицирована как юридическая / небиологическая.', { exact: true }).isVisible(), true,
+        'Legal spine inspector must state non-biological qualification');
+      await page.keyboard.press('Escape');
+      await legalInspector.waitFor({ state: 'detached' });
+      assert.equal(await spatial.getAttribute('data-g09-level'), 'l0',
+        'Closing legal spine inspector with Escape must preserve L0 level');
+      assert.equal(
+        await page.evaluate(() => document.activeElement?.getAttribute('data-g09-legal-spine')),
+        'solomon-jesus',
+        'Escape on legal spine inspector must restore focus to [data-g09-legal-spine="solomon-jesus"]',
+      );
+
       // Print media check & A4 PDF export verification
       await page.emulateMedia({ media: 'print' });
+      await page.evaluate(() => new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve))));
+      await page.waitForTimeout(80);
       const printState = await page.evaluate(() => {
         const hiddenSelectors = [
           '.g09-topbar__breadcrumbs',
@@ -1875,26 +1913,54 @@ async function assertSpatialAtlasBrowserContract(browser, baseUrl) {
           const el = document.querySelector(sel);
           return !el || getComputedStyle(el).display === 'none';
         });
-        const svgRect = document.querySelector('[data-g09-stage] .g09-svg')?.getBoundingClientRect();
+        const svg = document.querySelector('[data-g09-stage] .g09-svg');
+        const svgRect = svg?.getBoundingClientRect();
+        const textCount = svg ? svg.querySelectorAll('text').length : 0;
+        const pathCount = svg ? svg.querySelectorAll('path, line').length : 0;
+        const stage = document.querySelector('[data-g09-stage]')?.getBoundingClientRect();
+        const anchorOutsideStage = [...document.querySelectorAll('[data-g09-anchor]')].some(el => {
+          if (!stage) return true;
+          const r = el.getBoundingClientRect();
+          return r.left < stage.left - 2 || r.right > stage.right + 2 || r.top < stage.top - 2 || r.bottom > stage.bottom + 2;
+        });
         return {
           hiddenOk,
           svgW: svgRect?.width ?? 0,
           svgH: svgRect?.height ?? 0,
+          textCount,
+          pathCount,
+          anchorOutsideStage,
         };
       });
       assert.equal(printState.hiddenOk, true, 'Print media must hide spatial interactive controls and theme toggle');
       assert.ok(printState.svgW >= 500 && printState.svgH >= 400,
         `Print vector SVG stage unexpectedly small: ${JSON.stringify(printState)}`);
-      const pdfBytes = await page.pdf({ format: 'A4', printBackground: true });
+      assert.ok(printState.textCount >= 40 && printState.pathCount >= 20,
+        `Print SVG must retain vector text & path primitives: ${JSON.stringify(printState)}`);
+      assert.equal(printState.anchorOutsideStage, false,
+        `Print stage clipped L0 spine anchor(s): ${JSON.stringify(printState)}`);
+      const pdfPath = path.join(REPORT_DIR, 'spatial-l0-a4-print.pdf');
+      const pdfBytes = await page.pdf({ path: pdfPath, format: 'A4', printBackground: true });
+      const pdfText = pdfBytes.toString('latin1');
+      assert.equal(pdfText.startsWith('%PDF-'), true, 'Generated print artifact is not a valid PDF');
+      const pdfPages = (pdfText.match(/\/Type\s*\/Page(?![A-Za-z])/g) ?? []).length;
+      assert.ok(pdfPages >= 2 && pdfPages <= 4,
+        `Spatial A4 PDF page count (${pdfPages}) out of expected 2..4 range`);
       assert.ok(pdfBytes.length > 10000, `Spatial print PDF unexpectedly small: ${pdfBytes.length} bytes`);
       await page.emulateMedia({ media: 'screen' });
+      await page.evaluate(() => new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve))));
+      await page.waitForTimeout(80);
       console.log('[genealogy] spatial-atlas desktop metrics:', JSON.stringify({
         l0Items: desktopL0Boxes.length,
+        fanPersonCount,
+        fanMoreCount,
         headerControls: desktopClearance.items.length,
         jesusBottom: Math.round(desktopClearance.jesusBottom ?? 0),
         legendTop: Math.round(desktopClearance.legendTop ?? 0),
         printPdfBytes: pdfBytes.length,
+        pdfPages,
         printSvg: `${Math.round(printState.svgW)}x${Math.round(printState.svgH)}`,
+        printPrimitives: { text: printState.textCount, path: printState.pathCount },
       }));
 
       // Drill into Jacob 12 Tribes (REF06)
@@ -2080,10 +2146,42 @@ async function assertSpatialAtlasBrowserContract(browser, baseUrl) {
       const spatial = page.locator('[data-g09-spatial]');
       await spatial.waitFor({ state: 'visible' });
       await spatial.scrollIntoViewIfNeeded();
+      await page.waitForTimeout(250);
+      assert.equal(await spatial.getAttribute('data-g09-stage-mode'), 'landscape',
+        '844x390 viewport must activate dedicated landscape stage mode');
       const stageBox = await page.locator('[data-g09-stage]').boundingBox();
-      assert.ok(stageBox && stageBox.height >= 240, `Short landscape stage too short: ${JSON.stringify(stageBox)}`);
+      assert.ok(stageBox && stageBox.height >= 240 && stageBox.height <= 390,
+        `Short landscape stage height must fit 390px viewport cleanly: ${JSON.stringify(stageBox)}`);
+      const landscapeL0Boxes = await page.locator('[data-g09-anchor], [data-g09-cluster-node]').evaluateAll(els =>
+        els.map(el => {
+          const r = el.getBoundingClientRect();
+          return {
+            id: el.getAttribute('data-g09-anchor') || el.getAttribute('data-g09-cluster-node'),
+            x: r.x,
+            y: r.y,
+            width: r.width,
+            height: r.height,
+          };
+        }));
+      assert.equal(landscapeL0Boxes.length, 20, 'Short landscape L0 must render 10 anchors + 10 populated clusters');
+      for (const box of landscapeL0Boxes) {
+        assert.ok(box.height >= 42 && box.width >= 140,
+          `Short landscape L0 card ${box.id} undersized: ${JSON.stringify(box)}`);
+      }
+      for (let i = 0; i < landscapeL0Boxes.length; i++) {
+        for (let j = i + 1; j < landscapeL0Boxes.length; j++) {
+          assert.equal(overlap(landscapeL0Boxes[i], landscapeL0Boxes[j]), false,
+            `Short landscape L0 overlap: ${landscapeL0Boxes[i].id} vs ${landscapeL0Boxes[j].id}`);
+        }
+      }
       const overflowLand = await page.evaluate(() => document.documentElement.scrollWidth > window.innerWidth);
       assert.equal(overflowLand, false, 'Spatial landscape horizontal overflow');
+      console.log('[genealogy] spatial-atlas landscape metrics:', JSON.stringify({
+        stageHeight: Math.round(stageBox.height),
+        l0Items: landscapeL0Boxes.length,
+        minCardWidth: Math.round(Math.min(...landscapeL0Boxes.map(b => b.width))),
+        minCardHeight: Math.round(Math.min(...landscapeL0Boxes.map(b => b.height))),
+      }));
       await spatial.screenshot({ path: path.join(REPORT_DIR, 'spatial-l0-844x390-light.png'), animations: 'disabled' });
       assert.deepEqual(errors, [], 'Spatial landscape page errors');
     } finally {
