@@ -111,6 +111,22 @@ Final predecessor disposition:
 
 Do not close an actively used predecessor until the successor is real and the owner accepts the replacement boundary. When the lane has an active Writer Lease v1, the same explicit handoff rotates the opaque owner token, increments generation by exactly one and binds the successor acquisition SHA to the exact handoff head; there is no timestamp-based takeover.
 
+### 2026-12-11 — Bible history and archaeology first-release branch replacement
+
+Predecessor PR and head SHA: #2541 / `4aa32f935b8763ba9aa3b8bcdd7881e7c5a00a36` (`system/bible-history-archaeology-first-release-20261211`).
+
+Successor PR and head SHA: #2542 / `4aa32f935b8763ba9aa3b8bcdd7881e7c5a00a36` (`lane/bible-history-archaeology-first-release-20261211`; exact initial handoff head; the lifecycle record itself is a successor commit after this boundary).
+
+Unique predecessor material: the complete first-release implementation across the 14 original paths — the canonical article, department landing page, local BM 114789 original and attribution, route-local presentation, route profiles, page ownership and route-search policy.
+
+Transferred: all 14 original paths and their content at the exact handoff head, without content loss or generated-output edits. The successor adds only this required lifecycle record.
+
+Rejected with reason: no article, evidence, image, route or implementation delta was rejected. The predecessor's `system/` branch namespace was rejected by Shared Files Guard because it is not a canonical product-lane prefix; the route/feature lane is now on the canonical `lane/` namespace.
+
+Preserved as evidence: predecessor PR #2541 and its branch remain intact; its writer lease is retired at the exact predecessor head. No branch ref was deleted or rewritten.
+
+Final predecessor disposition: `SUPERSEDED_VERIFIED`.
+
 ## 8. Decomposition signals
 
 Split a change when it contains independently mergeable or reversible units, unrelated purposes, different owners, or mixed product and governance/workflow changes.
