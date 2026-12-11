@@ -1,0 +1,205 @@
+---
+import Seo from '@/components/seo/Seo.astro';
+import ReaderPreferencesHead from '@/components/reader-platform/ReaderPreferencesHead.astro';
+import StandaloneArticleFooter from '@/components/article-pilots/_shared/StandaloneArticleFooter.astro';
+import NeboSarsekimPageChrome from './NeboSarsekimPageChrome.astro';
+import { SITE } from '@/data/site';
+import { assetUrl } from '@/lib/asset-version';
+
+interface Frontmatter {
+  title: string; h1: string; description: string; slug: string;
+  publishedAt: string; updatedAt: string; readingTime: number;
+  tags?: string[]; draft?: boolean; noindex?: boolean; canonicalOverride?: string;
+  ogImage?: string; ogImageAlt?: string;
+}
+interface Props { frontmatter: unknown; }
+const { frontmatter } = Astro.props as Props;
+function assertFrontmatter(value: unknown): asserts value is Frontmatter {
+  if (!value || typeof value !== 'object') throw new Error('Nebo-Sarsekim frontmatter must be an object');
+  const record = value as Record<string, unknown>;
+  for (const field of ['title','h1','description','slug','publishedAt','updatedAt']) {
+    if (typeof record[field] !== 'string' || !record[field]) throw new Error(`Nebo-Sarsekim frontmatter field "${field}" must be a non-empty string`);
+  }
+  if (typeof record.readingTime !== 'number' || !Number.isFinite(record.readingTime) || record.readingTime <= 0) throw new Error('Nebo-Sarsekim readingTime must be positive');
+}
+assertFrontmatter(frontmatter);
+const ARTIFACT_IMAGE = 'https://upload.wikimedia.org/wikipedia/commons/b/be/Administrative_tablet_Nabu-sharrussu-ukin_BM_114789.jpg';
+const COMMONS_FILE = 'https://commons.wikimedia.org/wiki/File:Administrative_tablet_Nabu-sharrussu-ukin_BM_114789.jpg';
+const canonical = frontmatter.canonicalOverride || `${SITE.url}/articles/${frontmatter.slug}/`;
+const indexable = frontmatter.draft !== true && frontmatter.noindex !== true;
+const robots = indexable ? 'index, follow, max-snippet:-1, max-image-preview:large, max-video-preview:-1' : 'noindex, nofollow, noarchive';
+const ogImage = frontmatter.ogImage || ARTIFACT_IMAGE;
+const ogImageAlt = frontmatter.ogImageAlt || 'Вавилонская клинописная табличка BM 114789';
+const dateRu = (value: string) => new Intl.DateTimeFormat('ru-RU',{day:'numeric',month:'long',year:'numeric',timeZone:'Europe/Moscow'}).format(new Date(value));
+const personId = `${SITE.url}/about/#person`;
+const articleId = `${canonical}#article`;
+const breadcrumbsId = `${canonical}#breadcrumbs`;
+const jsonLd = {
+  '@context':'https://schema.org',
+  '@graph':[
+    {'@type':'Organization','@id':SITE.orgId,name:SITE.name,url:`${SITE.url}/`,logo:{'@type':'ImageObject',url:`${SITE.url}/icons/icon-512.png`,width:512,height:512}},
+    {'@type':'WebSite','@id':SITE.websiteId,name:SITE.name,url:`${SITE.url}/`,inLanguage:SITE.locale,publisher:{'@id':SITE.orgId}},
+    {'@type':'Person','@id':personId,name:SITE.authorName,url:`${SITE.url}/about/`},
+    {'@type':'WebPage','@id':canonical,url:canonical,name:frontmatter.h1,description:frontmatter.description,inLanguage:'ru',isPartOf:{'@id':SITE.websiteId},breadcrumb:{'@id':breadcrumbsId},primaryImageOfPage:{'@type':'ImageObject',url:ogImage,width:1338,height:955}},
+    {'@type':'Article','@id':articleId,headline:frontmatter.h1,description:frontmatter.description,url:canonical,inLanguage:'ru',image:{'@type':'ImageObject',url:ogImage,width:1338,height:955},datePublished:frontmatter.publishedAt,dateModified:frontmatter.updatedAt,author:{'@id':personId},editor:{'@id':personId},publisher:{'@id':SITE.orgId},articleSection:'Библия — история и археология',isPartOf:{'@type':'CreativeWorkSeries',name:'Библия — история и археология',url:`${SITE.url}/bible-history-archaeology/`},mainEntityOfPage:{'@id':canonical}},
+    {'@type':'BreadcrumbList','@id':breadcrumbsId,itemListElement:[
+      {'@type':'ListItem',position:1,name:'Главная',item:`${SITE.url}/`},
+      {'@type':'ListItem',position:2,name:'Все статьи',item:`${SITE.url}/articles/`},
+      {'@type':'ListItem',position:3,name:'Библия — история и археология',item:`${SITE.url}/bible-history-archaeology/`},
+      {'@type':'ListItem',position:4,name:frontmatter.h1,item:canonical}
+    ]}
+  ]
+};
+const siteConfig = {version:1,site:{id:'gb-strength',name:SITE.name,baseUrl:SITE.url,locale:'ru-RU',themeStorageKey:'theme',debug:false},page:{type:'article',id:frontmatter.slug,title:frontmatter.h1},features:{themeToggle:{enabled:true},search:{enabled:true},share:{enabled:true}}};
+---
+<html lang="ru">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, interactive-widget=resizes-content" />
+  <meta name="color-scheme" content="light dark" />
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline' https://mc.yandex.ru https://*.yandex.ru https://mc.yandex.com https://*.yandex.com https://cdn.jsdelivr.net; img-src 'self' https://mc.yandex.ru https://*.yandex.ru https://mc.yandex.com https://*.yandex.com https://commons.wikimedia.org https://upload.wikimedia.org data: blob:; style-src 'self' 'unsafe-inline'; font-src 'self' data:; connect-src 'self' https://mc.yandex.ru https://*.yandex.ru https://mc.yandex.com https://*.yandex.com wss://mc.yandex.ru wss://*.yandex.ru wss://mc.yandex.com wss://*.yandex.com https://huggingface.co https://*.aws.cdn.hf.co https://cdn.jsdelivr.net; frame-src 'self' https://mc.yandex.ru https://*.yandex.ru https://mc.yandex.com https://*.yandex.com; media-src 'self' blob:; worker-src 'self' blob:; object-src 'none'; base-uri 'self';" />
+  <ReaderPreferencesHead />
+  <Seo title={frontmatter.title} description={frontmatter.description} canonical={canonical} robots={robots} ogImage={ogImage} ogImageAlt={ogImageAlt} ogImageWidth="1338" ogImageHeight="955" ogType="article" articlePublishedTime={frontmatter.publishedAt} articleModifiedTime={frontmatter.updatedAt} articleAuthor="Фёдор Милованов" articleTags={frontmatter.tags} jsonLd={jsonLd} />
+  <meta name="author" content="Фёдор Милованов" />
+  <meta name="editor" content="Фёдор Милованов" />
+  <meta property="article:author" content="Фёдор Милованов" />
+  <meta property="article:section" content="Библия — история и археология" />
+  <meta data-pagefind-meta="readTime[content]" content={String(frontmatter.readingTime)} />
+  <link rel="preload" as="font" type="font/woff2" href="/fonts/Lora/lora-cyrillic-400.woff2" crossorigin />
+  <link rel="stylesheet" href={assetUrl('fonts/fonts.css')} />
+  <link rel="stylesheet" href={assetUrl('css/site.css')} />
+  <link rel="stylesheet" href={assetUrl('css/command-palette.css')} />
+  <link rel="stylesheet" href={assetUrl('css/mobile-hotfix.css')} />
+  <link rel="stylesheet" href={assetUrl('css/floating-cluster.css')} />
+  <link rel="stylesheet" href={assetUrl('css/series-manuscript.css')} />
+  <script is:inline define:vars={{ siteConfig }}>window.SITE_CONFIG = siteConfig;</script>
+</head>
+<body class="gbs-paper" data-series-theme="manuscript">
+  <NeboSarsekimPageChrome>
+    <div class="page-wrap" id="content" data-reader-root data-reader-rail-main>
+      <nav aria-label="Хлебные крошки" class="breadcrumb"><ol class="breadcrumb__list">
+        <li class="breadcrumb__item"><a class="breadcrumb__link" href="/">Главная</a></li>
+        <li class="breadcrumb__item"><a class="breadcrumb__link" href="/articles/">Все статьи</a></li>
+        <li class="breadcrumb__item"><a class="breadcrumb__link" href="/bible-history-archaeology/">Библия — история и археология</a></li>
+        <li class="breadcrumb__item" aria-current="page"><span class="breadcrumb__current">Загадка трёх вавилонских сановников</span></li>
+      </ol></nav>
+      <main class="article-main" id="main-content" tabindex="-1">
+        <article data-pagefind-body={indexable ? '' : undefined}>
+          {indexable && <>
+            <span data-pagefind-meta="image" hidden>{ARTIFACT_IMAGE}</span>
+            <span data-pagefind-meta="author" hidden>Фёдор Милованов</span>
+            <span data-pagefind-meta="readTime" hidden>{frontmatter.readingTime}</span>
+            <span data-pagefind-meta="category" hidden>Библия — история и археология</span>
+          </>}
+          <header class="article-header article-header--no-border gbs2-head nebo-article-head">
+            <p class="section-label">Библия — история и археология · Археологическое исследование</p>
+            <h1>{frontmatter.h1}</h1>
+            <p class="article-byline">
+              <span class="article-byline__strong">Автор-редактор: Фёдор Милованов</span>
+              <span aria-hidden="true" class="article-byline__sep">·</span>
+              <time datetime={frontmatter.publishedAt} data-editorial-slot="published">{dateRu(frontmatter.publishedAt)}</time>
+              <span aria-hidden="true" class="article-byline__sep">·</span>
+              <span>⏱ {frontmatter.readingTime} мин</span>
+              {!indexable && <span class="article-byline__badge">Предпубликационная проверка</span>}
+            </p>
+            <p class="article-desc">{frontmatter.description}</p>
+          </header>
+          <figure class="nebo-artifact-hero">
+            <button class="nebo-artifact-trigger" type="button" data-artifact-open aria-haspopup="dialog" aria-controls="nebo-artifact-dialog" aria-label="Увеличить фотографию таблички BM 114789">
+              <img src={ARTIFACT_IMAGE} alt="Глиняная вавилонская табличка BM 114789 с несколькими строками клинописи; музейная фотография на зелёном фоне" width="1338" height="955" loading="eager" decoding="async" fetchpriority="high" />
+              <span class="nebo-artifact-zoom">Увеличить экспонат <span aria-hidden="true">↗</span></span>
+            </button>
+            <figcaption>
+              <span><strong>BM 114789</strong> · административная табличка</span>
+              <span>Фото: Zunkir, Wikimedia Commons · CC BY-SA 4.0 · <a href={COMMONS_FILE} target="_blank" rel="noopener noreferrer">карточка и лицензия</a></span>
+            </figcaption>
+          </figure>
+          <section class="nebo-passport" aria-label="Паспорт экспоната">
+            <div><span>Музейный номер</span><strong>BM 114789</strong></div>
+            <div><span>Материал</span><strong>Глина · клинопись</strong></div>
+            <div><span>Размер</span><strong>54 × 35 мм</strong></div>
+            <div><span>Дата документа</span><strong>18-й день, месяц XI · год 10</strong></div>
+          </section>
+          <div class="genesis6-prose historical-prose" id="article-content"><slot /></div>
+          <section class="author-card nebo-editorial-principle">
+            <div class="author-card-icon" aria-hidden="true">01</div>
+            <div class="author-card-body">
+              <div class="author-card-label">Принцип исторического исследования</div>
+              <div class="author-card-name">Документ, реконструкция и вывод не смешиваются</div>
+              <p class="author-card-desc">Подлинный предмет свидетельствует о том, что на нём записано. Его сопоставление с библейским текстом требует филологии, хронологии и проверки альтернативных объяснений.</p>
+            </div>
+          </section>
+          <nav class="nebo-article-tail" aria-label="Навигация по исследовательскому разделу">
+            <a href="/bible-history-archaeology/"><span>Исследовательский отдел</span><strong>Библия — история и археология</strong></a>
+            <a href="/articles/"><span>Библиотека</span><strong>Все статьи</strong></a>
+          </nav>
+        </article>
+        <div class="article-end-block article-end-sdg-wrap"><div class="article-end-sdg"><span class="sdg">Soli Deo Gloria</span></div></div>
+      </main>
+      <footer class="nebo-page-footer"><a href="/bible-history-archaeology/">← Библия — история и археология</a><span>© Господь Бог — Сила Моя</span></footer>
+    </div>
+  </NeboSarsekimPageChrome>
+  <dialog class="nebo-artifact-dialog" id="nebo-artifact-dialog" aria-labelledby="nebo-artifact-dialog-title">
+    <div class="nebo-dialog-head"><div><p>МУЗЕЙНЫЙ ЭКСПОНАТ · BM 114789</p><h2 id="nebo-artifact-dialog-title">Вавилонская административная табличка</h2></div><button type="button" data-artifact-close aria-label="Закрыть увеличенное изображение">×</button></div>
+    <img src={ARTIFACT_IMAGE} alt="Увеличенное изображение глиняной таблички BM 114789" width="1338" height="955" />
+    <p>Фото: Zunkir, Wikimedia Commons, CC BY-SA 4.0. <a href={COMMONS_FILE} target="_blank" rel="noopener noreferrer">Открыть оригинал и сведения о лицензии</a>.</p>
+  </dialog>
+  <StandaloneArticleFooter />
+  <script is:inline>
+    (function () {
+      var dialog = document.getElementById('nebo-artifact-dialog');
+      var trigger = document.querySelector('[data-artifact-open]');
+      var close = document.querySelector('[data-artifact-close]');
+      if (!dialog || !trigger || !close || dialog.dataset.bound) return;
+      dialog.dataset.bound = '1';
+      trigger.addEventListener('click', function () { if (!dialog.open) dialog.showModal(); });
+      close.addEventListener('click', function () { dialog.close(); });
+      dialog.addEventListener('click', function (event) { if (event.target === dialog) dialog.close(); });
+    })();
+  </script>
+  <style is:global>
+    .nebo-article-head { max-width: 880px; margin-inline: auto; }
+    .nebo-article-head .section-label { color: var(--color-accent-gold, #9a7648); letter-spacing: .16em; }
+    .nebo-article-head h1 { max-width: 18ch; text-wrap: balance; }
+    .nebo-artifact-hero { width: min(100% - 40px, 980px); margin: clamp(28px, 5vw, 56px) auto 22px; }
+    .nebo-artifact-trigger { position: relative; display: block; width: 100%; padding: 0; overflow: hidden; border: 1px solid color-mix(in srgb, var(--color-accent-gold, #b8936a) 36%, var(--color-border, #ddd)); border-radius: 18px; background: #e8e4d9; cursor: zoom-in; }
+    .nebo-artifact-trigger img { display: block; width: 100%; height: auto; max-height: 610px; object-fit: contain; }
+    .nebo-artifact-zoom { position: absolute; right: 14px; bottom: 14px; display: inline-flex; gap: 8px; align-items: center; padding: 9px 13px; border: 1px solid rgba(255,255,255,.3); border-radius: 999px; background: rgba(25,20,14,.82); color: #fff; font: 600 11px/1.2 var(--gb-font-sans, system-ui, sans-serif); letter-spacing: .04em; }
+    .nebo-artifact-hero figcaption { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 6px 18px; padding: 10px 3px 0; color: var(--color-text-muted, #6a6258); font: 500 11px/1.5 var(--gb-font-sans, system-ui, sans-serif); }
+    .nebo-artifact-hero figcaption a { color: inherit; text-decoration: underline; text-decoration-color: color-mix(in srgb, currentColor 32%, transparent); text-underline-offset: 3px; }
+    .nebo-passport { display: grid; grid-template-columns: repeat(4, minmax(0,1fr)); gap: 16px; width: min(100% - 40px, 980px); margin: 0 auto clamp(34px, 6vw, 64px); padding: 16px 0; border-block: 1px solid color-mix(in srgb, var(--color-accent-gold, #b8936a) 35%, var(--color-border, #ddd)); }
+    .nebo-passport div { display: grid; gap: 5px; }
+    .nebo-passport span { color: var(--color-text-muted, #756b60); font: 700 9px/1.3 var(--gb-font-sans, system-ui, sans-serif); letter-spacing: .12em; text-transform: uppercase; }
+    .nebo-passport strong { color: var(--color-text, #241d17); font: 600 13px/1.35 var(--f-serif, Lora, Georgia, serif); }
+    html.dark .nebo-passport strong { color: var(--color-text, #f1e8dc); }
+    .historical-prose { --gbs2-prose-max: 760px; }
+    .historical-prose h2 { scroll-margin-top: 84px; }
+    .historical-prose table { font-size: .92em; }
+    .nebo-editorial-principle { width: min(100% - 40px, 820px); margin: 48px auto 28px; }
+    .nebo-article-tail { display: flex; flex-wrap: wrap; gap: 14px; width: min(100% - 40px, 820px); margin: 30px auto; }
+    .nebo-article-tail a { flex: 1 1 220px; display: grid; gap: 6px; padding: 16px 0; border-top: 1px solid color-mix(in srgb, var(--color-accent-gold, #b8936a) 40%, var(--color-border, #ddd)); color: var(--color-text, #241d17); text-decoration: none; }
+    .nebo-article-tail a span { color: var(--color-text-muted, #756b60); font: 700 9px/1.3 var(--gb-font-sans, system-ui, sans-serif); letter-spacing: .13em; text-transform: uppercase; }
+    .nebo-article-tail a strong { font: 600 17px/1.35 var(--f-serif, Lora, Georgia, serif); }
+    .nebo-page-footer { display: flex; justify-content: space-between; gap: 12px; width: min(100% - 40px, 980px); margin: 34px auto 80px; padding-top: 16px; border-top: 1px solid var(--color-border, #ddd); color: var(--color-text-muted, #756b60); font-size: 12px; }
+    .nebo-page-footer a { color: inherit; }
+    .nebo-artifact-dialog { width: min(1100px, calc(100vw - 28px)); max-width: none; max-height: calc(100dvh - 28px); padding: 18px; overflow: auto; border: 1px solid #b8936a; border-radius: 18px; background: #f7f2e8; color: #241d17; box-shadow: 0 24px 90px rgba(0,0,0,.4); }
+    .nebo-artifact-dialog::backdrop { background: rgba(12,10,8,.78); backdrop-filter: blur(5px); }
+    .nebo-dialog-head { display: flex; justify-content: space-between; align-items: flex-start; gap: 18px; margin-bottom: 12px; }
+    .nebo-dialog-head p { margin: 0 0 5px; color: #92724c; font: 700 9px/1.4 var(--gb-font-sans, system-ui, sans-serif); letter-spacing: .16em; }
+    .nebo-dialog-head h2 { margin: 0; font: 600 20px/1.2 var(--f-serif, Lora, Georgia, serif); }
+    .nebo-dialog-head button { flex: none; width: 40px; height: 40px; border: 1px solid #d5c7ae; border-radius: 50%; background: transparent; color: inherit; font-size: 25px; cursor: pointer; }
+    .nebo-artifact-dialog > img { display: block; width: 100%; height: auto; max-height: calc(100dvh - 180px); object-fit: contain; background: #e8e4d9; }
+    .nebo-artifact-dialog > p { margin: 10px 0 0; font-size: 12px; line-height: 1.5; }
+    .nebo-artifact-dialog a { color: inherit; }
+    @media (max-width: 700px) {
+      .nebo-artifact-hero, .nebo-passport, .nebo-editorial-principle, .nebo-article-tail, .nebo-page-footer { width: min(100% - 28px, 980px); }
+      .nebo-passport { grid-template-columns: repeat(2, minmax(0,1fr)); row-gap: 13px; }
+      .nebo-artifact-hero figcaption { display: grid; }
+      .nebo-page-footer { flex-direction: column; margin-bottom: 90px; }
+      .nebo-artifact-dialog { padding: 12px; }
+      .nebo-dialog-head h2 { font-size: 17px; }
+    }
+    @media (prefers-reduced-motion: reduce) { .nebo-artifact-trigger img { transition: none; } }
+  </style>
+</body>
+</html>
