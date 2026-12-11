@@ -1,0 +1,124 @@
+{
+  "ts": "2026-12-11T20:26:51.805Z",
+  "controlPick": {
+    "found": false,
+    "count": 0
+  },
+  "legalHitMatrix": {
+    "cx": 708,
+    "cy": 926.34,
+    "strokeWidth": "3.4",
+    "pointerEvents": "auto",
+    "rows": [
+      {
+        "dx": -6,
+        "hit": "ellipse"
+      },
+      {
+        "dx": -3,
+        "hit": "ellipse"
+      },
+      {
+        "dx": -1,
+        "hit": "ellipse"
+      },
+      {
+        "dx": 0,
+        "hit": "ellipse"
+      },
+      {
+        "dx": 1,
+        "hit": "ellipse"
+      },
+      {
+        "dx": 3,
+        "hit": "ellipse"
+      },
+      {
+        "dx": 6,
+        "hit": "ellipse"
+      }
+    ]
+  },
+  "legalClickExact": {
+    "relation": null,
+    "dialogs": [
+      "DIV"
+    ],
+    "url": "http://127.0.0.1:8103/rodosloviye/?atlas=svg",
+    "level": "Обзор L0 · ключевые узлы"
+  },
+  "legalRepeat": [
+    {
+      "dx": 0,
+      "dy": 0,
+      "open": false
+    },
+    {
+      "dx": 0,
+      "dy": -3,
+      "open": false
+    },
+    {
+      "dx": 0,
+      "dy": 3,
+      "open": false
+    },
+    {
+      "dx": -1,
+      "dy": 0,
+      "open": false
+    },
+    {
+      "dx": 1,
+      "dy": 0,
+      "open": false
+    }
+  ],
+  "landscapeT0": {
+    "minH": 22,
+    "maxH": 27.7,
+    "n": 20,
+    "svgH": 650.7,
+    "svgW": 844
+  },
+  "landscapeAfterScrollDown": {
+    "minH": 19.9,
+    "maxH": 25,
+    "n": 20,
+    "svgH": 598.7,
+    "svgW": 844
+  },
+  "landscapeAfterCenter": {
+    "minH": 19.9,
+    "maxH": 25,
+    "n": 20,
+    "svgH": 598.7,
+    "svgW": 844
+  },
+  "pill": {
+    "id": "antediluvian-patriarchs",
+    "label": "Допотопные патриархи: раскрыть (14)",
+    "x": 294,
+    "y": -25,
+    "w": 75.7,
+    "h": 23.7
+  },
+  "pillElementFromPoint": "none",
+  "afterTapPill": {
+    "relation": null,
+    "dialogs": [
+      "DIV"
+    ],
+    "url": "http://127.0.0.1:8103/rodosloviye/?atlas=svg",
+    "level": "Обзор L0 · ключевые узлы"
+  },
+  "afterMouseClickPill": {
+    "relation": null,
+    "dialogs": [
+      "DIV"
+    ],
+    "url": "http://127.0.0.1:8103/rodosloviye/?atlas=svg",
+    "level": "Обзор L0 · ключевые узлы"
+  }
+}
