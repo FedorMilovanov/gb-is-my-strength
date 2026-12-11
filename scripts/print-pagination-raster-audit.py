@@ -304,6 +304,8 @@ def audit_pdf(pdf: Path, out: Path) -> dict:
     route_out = out / pdf.stem
     rendered = route_out / "rendered"
     rendered.mkdir(parents=True, exist_ok=True)
+    for stale in rendered.glob("page-*.png"):
+        stale.unlink()
     run(["pdftoppm", "-png", "-r", "120", str(pdf), str(rendered / "page")])
     pages = sorted(rendered.glob("page-*.png"))
     if not pages:
@@ -390,6 +392,13 @@ def paper_format_inventory(pdfs):
         for paper in ("a4", "letter") for mode in ("js", "nojs")
         for width in (390, 1240)
     }
+    return exact_pdf_inventory(pdfs, expected, "paper-formats")
+
+def gill_linked_inventory(pdfs):
+    expected = {f"gill-linked-{mode}-{size}.pdf" for mode in ("js", "nojs") for size in ("normal", "stress")}
+    return exact_pdf_inventory(pdfs, expected, "gill-linked-card-uri")
+
+def exact_pdf_inventory(pdfs, expected, scope):
     names = [p.name for p in pdfs]
     missing = sorted(expected - set(names))
     duplicates = sorted(name for name, count in Counter(names).items() if count > 1)
@@ -406,7 +415,7 @@ def paper_format_inventory(pdfs):
     for label, items in (("missing", missing), ("duplicate", duplicates),
                          ("unexpected", unexpected), ("invalid PDF header", invalid)):
         if items:
-            failures.append(f"paper-formats {label}: {', '.join(items)}")
+            failures.append(f"{scope} {label}: {', '.join(items)}")
     return {"expected": sorted(expected), "observed": sorted(names),
             "failures": failures}
 
@@ -415,11 +424,13 @@ def main() -> int:
     parser = argparse.ArgumentParser()
     parser.add_argument("input", type=Path, help="PDF file or directory containing PDFs")
     parser.add_argument("--out", type=Path, required=True)
-    parser.add_argument("--require-paper-formats", action="store_true")
+    group = parser.add_mutually_exclusive_group()
+    group.add_argument("--require-paper-formats", action="store_true")
+    group.add_argument("--require-gill-linked-card-uri", action="store_true")
     args = parser.parse_args()
     table_witness_contract()
     pdfs = [args.input] if args.input.is_file() else sorted(args.input.glob("*.pdf"))
-    inventory = paper_format_inventory(pdfs) if args.require_paper_formats else None
+    inventory = paper_format_inventory(pdfs) if args.require_paper_formats else (gill_linked_inventory(pdfs) if args.require_gill_linked_card_uri else None)
     if not pdfs and inventory is None:
         raise SystemExit(f"No PDFs found in {args.input}")
     args.out.mkdir(parents=True, exist_ok=True)
