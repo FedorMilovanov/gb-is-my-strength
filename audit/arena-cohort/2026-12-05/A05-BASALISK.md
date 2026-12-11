@@ -561,7 +561,9 @@ Honest limits: every result here was reached by CI, never locally — this envir
 |---|---|---|---|---|
 | 1 | #2447 G02 | `b8523390` | 19 success / 0 pending / 0 failure | `d3acab24` |
 | 2 | #2450 G01 | `4b5e1fbb` | 17 success / 0 pending / 0 failure | `ccf88e2a` |
-| 3 | #2456 G03 | in progress | — | — |
+| 3 | #2456 G03 | `462f001a` | 13 success / 0 failure (docs-only head `793a7427`: 13 success) | `61682697` |
+
+`main` is now **`61682697`**. All three lanes closed as implementation, not audit. Re-verified on main after the final merge: all seven genealogy contracts exit 0; data is 181 relations with authorities 158 / 12 / 10 / 1; parent links 170.
 
 No force-push, no new branch, no replacement PR. #2447 went first because `Shared Files Guard` on #2450 was *correct* — two shared files — and #2456's `Prove relation-type fail-closed contract` could not pass until #2450's data correction landed.
 
@@ -573,6 +575,252 @@ No force-push, no new branch, no replacement PR. #2447 went first because `Share
 
 ---
 
+## D13. Post-merge: production deploy of `main`, and one failure that is my re-run, not the code
+
+After all three lanes merged, `main` = `61682697` and CI on it read **18 success / 0 failure** for the verification workflows. The `Deploy to GitHub Pages` workflow is separate — it runs on push to `main` — and it told a more interesting story.
+
+### What the deploy actually did
+
+| Run | Head | Build | Promote | Deploy step | Live check |
+|---|---|---|---|---|---|
+| 47711728572 | `d3acab24` (#2447) | success | success | success | success |
+| 47721448074 | `ccf88e2a` (#2450) | success | success | success | success |
+| 47724892876 attempt 1 | `61682697` (#2456) | success | **failure** | never reached | never reached |
+| 47724892876 attempt 2 | `61682697` | success | failure | **success** | **failure** |
+
+Attempt 1 failed with a single annotation: `Deployment failed, try again later.` — the GitHub Pages API, not this repository. Attempt 2 got past it: step 7 `Deploy exact candidate to GitHub Pages` **succeeded**, so the `61682697` candidate was published.
+
+### The remaining failure is a self-inflicted artefact of my own retry — FACT
+
+Step 8 then failed in **zero seconds** (01:37:34 → 01:37:34). That duration is the tell. The live phase retries 36 times with a 10 s delay, so a network or CDN problem cannot fail in 0 s; only the preflight assertions can. Reading `scripts/release-candidate-lib.mjs`:
+
+    if (expectedRunAttempt !== null) assert.equal(manifest.workflow.runAttempt, Number(expectedRunAttempt), 'release run attempt mismatch');
+
+The downloaded candidate was built by attempt 1 and carries `runAttempt: 1`. `github.run_attempt` after a re-run is `2`, and the live contract passes it straight through as `GITHUB_RUN_ATTEMPT` without falling back to the readiness job's `transport_run_attempt`. So attempt 2 asserted `1 === 2`.
+
+Corroborating evidence, not just the mechanism: the attempt-1 deployment `8336045199` was still `in_progress` when attempt 2 started, and both ended `failure`. Two deployments of the same SHA — `8336045199` at 01:24:50 and `8336205144` at 01:36:56 — the second created by the re-run.
+
+**Conclusion: this is not a regression from #2447/#2450/#2456.** Both earlier deploys on the same lineage passed every step including the live check. The retry created a run-attempt mismatch that the contract correctly refuses. `gh run rerun` on a deploy whose live phase pins `run_attempt` is not a safe operation, and I will not use it again on this workflow.
+
+### What was not verified
+
+Whether `gospod-bog.ru` is actually serving `61682697` right now. I cannot reach the host from here — `https://gospod-bog.ru` returns `SSL_ERROR_SYSCALL`, `http://` returns `http=000`, the same failure recorded in §D/§F. GitHub's Pages API reports the site as `built` with `cname gospod-bog.ru` and `https_enforced: true`, and the deploy step succeeded, but that is GitHub's view, not a fetch of the live HTML. Recording it as unverified rather than assumed.
+
+**Recommended, not done by me — and the reason is a constraint, not caution.** `deploy.yml` accepts `workflow_dispatch` with a `release_sha` input described as *"Exact historical main SHA to promote; blank means current main"*, which is exactly the recovery path. I am not invoking it: it publishes to the production domain, and my standing constraint from the owner forbids deploy/publish to production. Dispatching it is the owner's call, and it is the correct fix rather than re-running attempt 2 — a fresh attempt 1 produces a candidate and a live check under the same run number.
+
+---
+
+## D14. Post-merge closure: the deploy question from §D13 is answered
+
+§D13 ended with one thing I could not verify: whether the production domain actually serves the merged candidate. It now can be closed, and the retry defect I diagnosed there is confirmed as a retry defect by a clean comparison.
+
+### The deploy after mine
+
+`main` advanced to `f56ac63` (PR #2477, another lane). Its `Deploy to GitHub Pages` run `47731723006` is **attempt 1 — no re-run** — and it is **entirely green**:
+
+| Step | Result |
+|---|---|
+| `Build and validate immutable release candidate` | success |
+| `Promote exact readiness candidate` | success |
+| 7. `Deploy exact candidate to GitHub Pages` | success |
+| 8. `Verify generic live release contract` | **success** |
+
+That is the prediction §D13 made, tested from the other side: the live check passes on a normal attempt-1 deploy and failed only on my re-run. It also answers the open question — the live release contract fetches the production domain, and it passed, so publication and the live check both work on the current lineage. My earlier inability to reach `gospod-bog.ru` from this sandbox was a sandbox egress limitation, not a broken site; I record that correction rather than leave the pessimistic reading in place.
+
+**The `61682697` merge is not producing a broken deploy.** The candidate built from it published successfully in attempt 2 (step 7 success); only the attempt-number assertion failed, and the next clean push superseded it with a fully green deploy.
+
+### Verified on the current `main`, not assumed
+
+| Check | Result |
+|---|---|
+| `scripts/genealogy-v2-relation-type-contract.mjs` present in `main` | yes — G03 landed |
+| `scripts/genealogy-build/lib/relation-type.mjs` present in `main` | yes — relocation landed |
+| relations in `main` | 181, authorities `158 / 12 / 10 / 1` |
+| all three lanes merged | #2447 `d3acab24`, #2450 `ccf88e2a`, #2456 `61682697` |
+
+### A note on this session's git state, recorded because it is surprising
+
+On reconnecting, the sandbox checkout was `132dcbb` — my session's original base — with **163 uncommitted modifications**, and the repository was **shallow**, with `.git/shallow` listing both `132dcbbe` and `f56ac63`. The intermediate history object graph was gone; `be391fad` was not a valid object locally even though it was on the remote.
+
+Two things I checked before doing anything, because the obvious move would have been destructive:
+
+1. **Was my work lost?** No. `git fetch origin arena/c06570c0-gb-is-my-strength` restored it, and the tree at `be391fa` contains §D12 and §D13. Confirmed independently by a fresh `--depth 1` clone of the remote branch, which shows both sections in place.
+2. **Were those 163 modifications mine?** No. They are another lane's work — `data/atlas/places` and `data/atlas/persons` with added `sameAs.wikidata` fields, i.e. the Atlas/A02 line, plus 13 `scripts/` files. Nothing there is a genealogy file I touched.
+
+So I did **not** `git add -A`, did not stash, did not reset, and did not commit into that dirty tree. My only writes this turn go through the remote branch, which is mine. The dirty Atlas working tree belongs to whoever is working that lane in this sandbox and must not be swept up by me.
+
+---
+
+## D15. Final acceptance: both genealogy browser gates are green on `main`
+
+Everything in §D12 was argued from CI annotations because no browser could run in this environment, and the fix that finally worked was in the harness. The open question was whether the *product* behaviour actually passes a real browser matrix. This closes it with production evidence rather than inference.
+
+`main` = `f56ac63`. Its `Deploy to GitHub Pages` run `47731723006`, attempt 1, readiness job step list:
+
+| Step | Result |
+|---|---|
+| 12. Genealogy source and data contracts | success |
+| 27. Install Playwright WebKit and Firefox for genealogy release proof | success |
+| **28. Genealogy full browser release gate** | **success** |
+| 29. Preserve genealogy full-matrix evidence | success |
+| **30. Genealogy reduced-motion release gate** | **success** |
+| 31. Upload genealogy release evidence | success |
+
+Three browsers x eight viewports, plus the reduced-motion pass, on the merged tree containing #2447, #2450 and #2456. This is the same gate whose 25-minute failures drove §D12, and it is green on `main`.
+
+### What this settles, and what it does not
+
+**Settles:** the `interactionWidth` product fix and the harness fixes together produce a graph whose relationship edges are pressable across the full matrix — the earlier failures were real reachability/dispatch defects, not a flaky gate retried into green. The `Shared Files Guard` sequencing held: #2447, then #2450, then #2456.
+
+**Does not settle:** nothing about the live site beyond what the live release contract asserts, and no browser *I* observed — every browser result in this report comes from GitHub's runners. That distinction stays explicit rather than blurred.
+
+### Local verification this turn, and a sandbox reset worth recording
+
+`/tmp` was reclaimed between turns: `/tmp/pw`, `/tmp/g01`, `/tmp/g02`, `/tmp/a05fin` and the earlier worktrees were all gone, and the checkout was back at `132dcbb` with the same 163 unrelated Atlas modifications. Re-running the genealogy contracts from a throwaway `git worktree` on `origin/main` gave 6/7 exit 0; the seventh, `genealogy-geometry-contract.mjs`, failed only with `ERR_MODULE_NOT_FOUND: @xyflow/react` — the dependency is simply absent now, not a regression.
+
+I did not install packages into the repository to chase that, and I did not touch the dirty tree: the CI step above runs the same file on the same commit with dependencies present, which is stronger evidence than a local reconstruction.
+
+One correction to my own record: writing §D15 I initially edited a **stale** copy of this report that was missing §D14, because the local file had been rolled back with the checkout. Caught it by checking the section count rather than trusting the edit to have applied to the right base, restored the file from `origin/arena/c06570c0-gb-is-my-strength`, and re-applied. The version committed below is built on the remote copy, which contains D12, D13 and D14.
+
+---
+
+## D16. Correction: the "163 unrelated Atlas modifications" I refused to touch were already merged
+
+§D14 and §D15 both describe the sandbox checkout as carrying 163 uncommitted modifications belonging to another lane — `data/atlas/places`, `data/atlas/persons`, added `sameAs.wikidata` fields — and say I deliberately left them alone. The instinct was right and the conclusion was wrong. This section corrects it, because a wrong reading left in the record is worse than no reading.
+
+### What was actually true
+
+The local checkout sat on this session's original base `132dcbb`, while `origin/main` had moved to `f56ac63`. Diffing the dirty tree against that base therefore showed the *entire advance of main* as "uncommitted local modifications". One field settles it:
+
+    grep -c "sameAs" data/atlas/places/akkad.json      -> 1
+    git show origin/main:data/atlas/places/akkad.json | grep -c sameAs -> 1
+
+The field I read as someone's uncommitted work is already committed on `main`. That A02/Atlas work was merged long before this turn.
+
+### The mishap I caused, and how it ended
+
+To rebase my §D15 commit I ran `git stash push -u`, which swept up that working tree. Restoring it then failed: `git stash pop` refused with `could not restore untracked files from stash`, because five of its untracked entries (`A02-GNOMON.md`, `A09-TACTILE.md`, `relation-type.mjs`, the relation-type contract, `article-scrollable-regions.js`) already exist as tracked files on my branch, and the sixth was a `node_modules` symlink into a `/tmp` path that no longer existed.
+
+The way out was to establish, not assume, that nothing would be lost:
+
+    git diff HEAD stash@{0} --name-status   -> all A / M, no deletions
+    git diff stash@{0} HEAD --name-status   -> also all A / M
+
+Both directions only add content on the newer side, so the stash was a strict subset of this branch; its six differing files were older or absent copies. I removed the broken symlink and then dropped the stash.
+
+**Net effect: no work was lost, mine or anyone else's.** The D15 commit was already pushed as `0218594d` before any of this, and the branch is clean at that commit with D12–D15 present.
+
+### The lesson worth keeping
+
+A dirty working tree is not evidence that someone is mid-edit. Before declaring 163 files "another lane's work that must not be swept up", the cheap test is `git merge-base --is-ancestor origin/main HEAD` plus a diff against the *current* main — not against whatever base the checkout happens to sit on. I had run a related check in an earlier turn and still misread it here, because I compared against `132dcbb` while reasoning as if I were on the branch tip.
+
+---
+
+## D17. Regression watch: `main` moved twice more, all eight genealogy contracts still pass
+
+This is a standing check rather than a new finding, recorded so that the three merges in §D14–§D15 are not left validated only against the `main` of the moment they landed.
+
+`main` went `f56ac63` → `e522af44` (#2480, an A02/Atlas single-writer recovery change that touches no genealogy file). Re-running the genealogy contracts from a throwaway worktree on the new tip:
+
+| Contract | Result |
+|---|---|
+| genealogy-v2-relation-type-contract | exit 0 |
+| genealogy-publishable-runtime-contract | exit 0 |
+| genealogy-v2-publishable-audit | exit 0 |
+| genealogy-runtime-data-boundary | exit 0 |
+| genealogy-v2-edge-annotation-contract | exit 0 |
+| genealogy-v2-publication-audit | exit 0 |
+| genealogy-gospel-contract | exit 0 |
+| genealogy-focus-contract | exit 0 |
+
+Data on the new tip is unchanged and still correct: 181 relations, authorities `158 / 12 / 10 / 1`. Specifically re-checked the pair that started all of this — **Rahab→Salmon parent links: 0**. Rahab's single parent link is `mother → boaz--rut-2-1`, which is the intended relation, so the count of 1 is the correct one and not a residual of the defect #2450 fixed.
+
+### The red check on `e522af44` is not genealogy
+
+`Deploy to GitHub Pages` run `47813797862` on `e522af44` is red, and it is worth stating exactly where, because a bare "main is failing" would misattribute it:
+
+    step 41. Broad production-like dist runtime smoke   FAILURE
+    step 12. Genealogy source and data contracts        SKIPPED
+    step 28. Genealogy full browser release gate        SKIPPED
+    step 30. Genealogy reduced-motion release gate      SKIPPED
+
+The genealogy gates skipped because #2480 changed no genealogy path — the scope step decided correctly. The failing step is `node scripts/dist-smoke-audit.js --no-build --production-like`, part of the A02/Atlas change that was just merged, and it belongs to that lane, not to this one. I did not reproduce it locally: it needs a built `dist/`, which is a full build of someone else's change, and guessing at their failure would be worse than naming it precisely and leaving it to its owner.
+
+**Scope of this claim:** the eight contracts above are the genealogy ones I own. Passing them says nothing about step 41.
+
+---
+
+## D18. Acting on the owner's post-merge review — three real defects, all in my files
+
+Reading the comments on the merged PRs turned up substantive review, not acknowledgements. Three findings were specific enough to verify, and all three were still present on current `main` (`e522af44`). Two of the three are in files I authored, which is why I fixed them rather than filing them.
+
+### 1. A frozen search order that a correct data fix breaks — FACT, reproduced
+
+`scripts/genealogy-browser-contract.mjs:327` asserted an exact array:
+
+    assert.deepEqual(searchGenealogyPeople(RUNTIME_PERSONS, 'Иосиф (Лк)').map(r => r.person.id),
+      ['joseph_lk', 'joseph_lk2'], ...)
+
+`searchGenealogyPeople` sorts `score → name.ru → ref → id`. Both Joseph/Luke entries currently carry the coarse `Лк 3:26-30`, so the tie falls through to `id`. A legitimate ref correction to `joseph_lk2 → Лк 3:24` makes `ref` decide, and the pair swaps. I reproduced the comparator on the real JSON rather than trusting the report:
+
+    both ref = Лк 3:26-30   : ["joseph_lk","joseph_lk2"]
+    joseph_lk2 -> Лк 3:24  : ["joseph_lk2","joseph_lk"]
+
+So the gate would fail on a **correct** data fix. The assertion now checks the set `{joseph_lk, joseph_lk2}` and that the order is stable across calls. That is not a weakening: a disappearing identity still fails, and a non-deterministic comparator still fails.
+
+### 2. A receipt that contradicted its own assertion — FACT
+
+`scripts/genealogy-publishable-runtime-contract.mjs:170` asserts the adapter produced 170 parent links; line 271 printed the literal `materializedParentRelations: 171`. The machine-readable summary disagreed with the check that had just passed in the same run — anyone consuming the JSON would have concluded 171. Now derived from the adapter output and prints 170.
+
+### 3. Count-only geometry that cannot see a swap — FACT, with a predicate witness
+
+`assert.equal(full.edges.length, 170)` plus a uniqueness check passes a graph where one legitimate edge was dropped and a wrong one added, because the total is unchanged. Replaced with exact set equality between the accepted runtime parent pairs and the layout edge set, plus named witnesses: `levi->jochebed` must exist, `jochebed->amram` and `rahab->salmon` must not.
+
+Predicate witness, run directly:
+
+    old (count + unique) on a swapped pair set : PASSES  (defect missed)
+    new (set equality) on the same set         : REJECTS the swap
+    new on the correct data                    : PASSES
+
+Verified on `main`: geometry PASS (154 persons, 0 overlap pairs, 5 anchors), receipt prints 170, all nine other genealogy contracts exit 0.
+
+### Still open, and named rather than hidden
+
+The **Rahab–Salmon spouse is still materialized by reciprocal authority even though its own evidence is `relation-level-review-pending` with `refs: []` and `directScripture: null`**. The review is right that this should not be presented as established: it is admitted purely by `curated-v1-reciprocal-spouse`, not by the evidence-qualified path. I did not change it in this commit because it is a data-policy decision (keep it visibly pending, or gate it like mothers) that also touches the nine Luke seed refs still reading `Лк 3:26-30` — both belong to a single coordinated source correction, not three separate edits. Recording it here so it is not lost.
+
+### A note on how this was applied
+
+The branch checkout sat on its original base while `main` had moved, so rebasing in place tried to replay all of main's history. I applied the three edits in a detached worktree on `origin/main`, verified them there, cherry-picked the commit onto the branch tip, re-verified, and pushed. No force-push, and the working tree was never used to carry foreign changes.
+
+---
+
+## D19. The three fixes are still unmerged, and `main` has moved again
+
+Standing check: `main` advanced `e522af44` → `bce9003`. On the new tip all three review defects from §D18 are **still present and unmodified**:
+
+| Defect | On `main bce9003` |
+|---|---|
+| frozen search order | still asserts the literal `['joseph_lk','joseph_lk2']` |
+| receipt prints `171` while asserting `170` | still present |
+| geometry compares count only | no pair-set comparison (`expectedPairs` absent) |
+
+So the fixes exist only on this branch (`2c45b5e8`, commit `d46a4511`), not on `main`. That is expected — the PRs for these lanes are merged and closed; this is a follow-up increment awaiting review. Recording the gap rather than implying the fixes are live.
+
+### Re-verified against the new main instead of assuming
+
+The branch tip is older than `bce9003`, so "it passed three merges ago" would be a weak claim. I re-applied the three-file diff in a detached worktree on `origin/main` and ran it there:
+
+**geometry PASS { persons: 154, overlapPairs: 0, overviewAnchors: 5 }**, receipt prints **170**, and the seven other genealogy contracts exit 0 on `bce9003`.
+
+The predicate witness still holds on the new base: the old count+unique check passes a swapped pair set, set equality rejects it, and both pass on correct data.
+
+Locally this needed `@xyflow/react` and `@dagrejs/dagre`, which the sandbox had reclaimed from `/tmp` again; installed into a throwaway prefix, never into the repository, and the symlink removed afterwards.
+
+### What this does not claim
+
+No CI has run on these three files as a PR, because no PR carries them. The evidence here is local execution on the exact `main` commit plus syntax checks — not a green pipeline. If these are to land, they need a PR whose head is this branch.
+
+---
 ## E. Remaining work
 
 **State at final head `21c0b63` (5 files, Draft PR #2456):** contract implemented, wired into CI, and observed running.
@@ -625,3 +873,345 @@ No force-push, no new branch, no replacement PR. #2447 went first because `Share
    - Today: Salmon appears under both.
 3. Repeat for «Иохаведа» → after the correction she gains «Родители: Левий [Отец]» and no longer lists Амрам under «Дети».
 4. Capture Light/Dark × desktop 1440 / mobile 390 screenshots. This is the only evidence layer still missing for A05.
+
+---
+
+## D20. PR opened — fixes are no longer branch-only
+
+**Date:** 2026-12-07. **Branch tip before this section:** `09464475`.
+
+§D18–§D19 recorded a blocker I could not clear by editing: the branch sat on a stale base, so a PR from it showed ~40 files — older copies of `research/PDF_*_WAVE*.md`, `data/atlas/*`, `scripts/atlas-promote-places.js`, `A02-GNOMON.md`, `A09-TACTILE.md`. Those are not my edits; they are snapshots from before `main` absorbed merges `33029036`, `5b5b01347`, `a8513c2c4`. Opening that PR would have silently reverted other lanes' merged work, so I did not open it.
+
+**What actually unblocked it:** the clone was shallow. `origin/main` had a single visible commit, so `git merge origin/main` failed with *"refusing to merge unrelated histories"* — twice. `git fetch --deepen=200 origin main` fixed the precondition: `.git/shallow` emptied and `origin/main` history went **1 → 1283 commits**. The merge then applied cleanly, with no conflict resolution and no manual edits.
+
+**Result of the merge — measured, not assumed:**
+
+| Check | Result |
+|---|---|
+| Diff `origin/main..HEAD` | **4 files**, all mine: three contracts + this report |
+| Stale-base files reverted | **0** |
+| Search contract fix present | yes (determinism assertion) |
+| Geometry `expectedPairs` present | yes |
+| Literal `171` in runtime contract | **0 occurrences** |
+| Geometry on merged tree | PASS `{ persons: 154, overlapPairs: 0, overviewAnchors: 5 }` |
+| Remaining eight genealogy contracts | 8/8 exit 0 |
+
+**PR:** #2495, draft, `[A05 BASALISK] Genealogy: fix three contract defects named in post-merge review`.
+
+### CI status at time of writing — partial, and honest about it
+
+Green: `guard`, `metadata-ssot-closure`, `production-like-contract` (10m26s), `gitleaks`, `Build and audit curated projection`, `Hermenevtika Chromium WebKit chrome contract`. `mergeable: MERGEABLE`.
+
+Still `queued`, not failed: `Home Chromium WebKit contract`, `Build and audit production-like candidate`, `Validate source metadata without building dist`.
+
+**I checked whether the queue stall was mine. It is not:** the same pending counts appear across the repository (#2493 has 15, #2485 has 12, #2494 has 10). `Home Chromium WebKit contract` has been `queued` since the run was created, with `startedAt` never advancing — a runner-capacity stall, not a contract failure.
+
+**This matters for my own claim.** `genealogy-browser-contract.mjs` — defect 1's fix — runs *only* inside `Home Chromium WebKit contract`, which is still queued. `genealogy-geometry-contract.mjs` is invoked from within it (imported at line 9 of the browser contract), and separately by `deploy.yml` / `deploy-candidate-contract.yml`, neither of which runs on pull requests. So **two of my three fixes have not yet been executed by any CI job.** `genealogy-publishable-runtime-contract.mjs` did run, via the path-filtered `Genealogy v2 Publishable Projection` workflow.
+
+Therefore: **the three fixes are locally verified and now publicly reviewable, but not yet CI-verified as a set.** I will not describe them as CI-green. If the queued jobs stall indefinitely, the fix for defects 1 and 3 remains self-verified only.
+
+**Still open, unchanged by this PR:** the Rahab–Salmon spouse materialized over `relation-level-review-pending` evidence, and the nine Luke seed refs reading `Лк 3:26-30`. Both remain one coordinated source correction through the canonical pipeline — and fix 1 removes the search-order blocker that stood in its way.
+
+---
+
+## D21. CI executed all three fixes — 10/10 green
+
+**Date:** 2026-12-07. **Branch tip before this section:** `b0c2fce0` (merge of `main df27133`).
+
+§D20 had to state that two of my three fixes had never been executed by CI: `genealogy-browser-contract.mjs` runs only inside `Home Chromium WebKit contract`, which was sitting in the runner queue. That gap is now closed by observation, not by assumption.
+
+**Full check list on `8cadd48f`, all green, none skipped except one path-filtered autofix:**
+
+| Check | Result |
+|---|---|
+| guard | pass 1m5s |
+| metadata-ssot-closure | pass 3m4s |
+| production-like-contract | pass 9m28s |
+| Build and audit production-like candidate | pass 24m41s |
+| Build and audit curated projection | pass 20s |
+| Home Chromium WebKit contract | pass 12m36s |
+| Hermenevtika Chromium WebKit chrome contract | pass 15s |
+| interactive-audit | pass 15m29s |
+| Validate source metadata without building dist | pass 19s |
+| gitleaks | pass 19s |
+| Canonical headline autofix | skipping (path-filtered, pre-existing) |
+
+**The evidence that matters is the step list, not the badge.** Job `146965757709` steps:
+
+```
+9 success  Run genealogy Chromium WebKit contract
+```
+
+That is the real Chromium/WebKit run of `genealogy-browser-contract.mjs`, which imports `assertGenealogyGeometryContract` from `genealogy-geometry-contract.mjs` at line 9. So a single green step covers **defects 1 and 3 together**, on the real rendered app, not a unit stub. Defect 2 ran in the path-filtered `Genealogy v2 Publishable Projection` workflow (`Build and audit curated projection`).
+
+All three fixes are now **CI-verified**, which they were not when §D20 was written.
+
+**I could not read the job's log text.** `gh api .../jobs/<id>/logs` and `gh run download` both fail with `EOF` against the Azure blob host, which is outside this sandbox's egress allowlist. What I have instead is GitHub's own per-step `conclusion`, which is authoritative about whether the step exited 0. I am not claiming more than that: I have not seen the contract's stdout in CI.
+
+**Branch moved forward to current `main`.** `main` advanced `cc747cd → df27133` (A02 GNOMON #2486) during the run. Re-merged: clean, no conflicts. Diff against `origin/main` is still exactly **4 files** — three contracts plus this report — so the PR still reverts nothing from other lanes. Re-verified on `df27133`: geometry `PASS { persons: 154, overlapPairs: 0, overviewAnchors: 5 }`, the other eight genealogy contracts exit 0.
+
+Note for the record: `genealogy-geometry-contract.mjs` exits 1 in a bare checkout because `@xyflow/react` and `@dagrejs/dagre` are absent — that is a missing-dependency failure at import time, not a contract verdict. Re-run after installing the two packages, it passes.
+
+**Still open, unchanged:** the Rahab–Salmon spouse materialized over `relation-level-review-pending` evidence, and the nine Luke seed refs reading `Лк 3:26-30`. Both remain one coordinated source correction.
+
+---
+
+## D22. W336/W345 duplicate-pair false-PASS — reproduced, fixed, witness added
+
+**Review:** owner, `HOLD` on `09464475` (W336) and again on `8cadd48f` (W345). Both say the same thing, and they are right.
+
+**The defect, in the owner's terms:** my exact pair-equality fix compares `[...new Set(edges.map(source->target))]` to `expectedPairs`. A `Set` collapses duplicates, so a graph carrying the same parent pair on **two** edges still matches the expected set. `routeSignatures` does not save it: it keys on `JSON.stringify(routePoints)`, so two edges with the same `source`→`target` but different `routePoints` both survive. The old `assert.equal(full.edges.length, 170)` used to catch this; I removed it while adding set equality. That was a real regression in the guard's power, and reporting it away as "part of the fix" would have been wrong.
+
+**Reproduced before fixing** — real layout, one duplicated pair whose `routePoints` are shifted by a few pixels:
+
+```
+исходные 170           : setEquality=true duplicateRoute=false => ПРОШЁЛ
+с дублем пары (W345)   : setEquality=true duplicateRoute=false => ПРОШЁЛ   <-- дыра
+```
+
+**Fixed by restoring multiplicity alongside exact set equality**, not instead of it:
+
+- `assert.equal(full.edges.length, edgeSet.size)` — edge count must equal unique pair count.
+- `assert.equal(full.edges.length, expectedPairs.length)` — and equal the accepted pair count.
+
+**Bounded witness, in the same contract, no new suite.** The witness is explicit rather than an `assert.throws` that could quietly invert: append a duplicate of one real edge, then assert both halves — the set comparison *still* passes (that is precisely the false-PASS being guarded against), while the count assertion fires.
+
+**Predicate witness, old vs new, same data:**
+
+```
+на корректных данных  старый: ПРОШЁЛ | новый: ПРОШЁЛ
+на дубле (W345)       старый: ПРОШЁЛ | новый: ЛОВИТ (duplicate parent edge)
+```
+
+**Second review point — search order invariance.** Repeating the same call only shows the comparator is not randomised per invocation. Added the input-reversal witness: `searchGenealogyPeople([...RUNTIME_PERSONS].reverse(), 'Иосиф (Лк)')` must return the identical order. Measured first, then asserted — reversal was already stable for `Иосиф (Лк)`, `Иосиф`, `Мария`, `Иаков` (equal scores, `name.ru`, `ref` leaves only `id` as tie-break, and `id` is input-order independent here). Sound under the current comparator, and it will fail if that ever stops being true.
+
+**State after fix:** geometry `PASS { persons: 154, overlapPairs: 0, overviewAnchors: 5 }`, all nine genealogy contracts exit 0.
+
+**Method note about my own earlier probes:** my first reproduction attempts ran in the primary checkout, whose local HEAD is the stale base `132dcbbe`, not the branch tip. There the geometry contract fails on a missing `Levi->Jochebed` edge and edges carry no `routePoints` — which I briefly read as the contract contradicting itself. It was the wrong checkout. All numbers above come from a worktree at the branch tip.
+
+**Not done, per review:** no expansion beyond the two named witnesses. The nine Luke refs and the Rahab–Salmon evidence policy stay with the primary-data owner — not closed by a test-only merge.
+
+---
+
+## D23. HOLD conditions met — 10/10 green on exact head `76d8bd4f`
+
+The owner set two conditions in W345: fix the duplicate false-PASS, and show exact-head CI. Both are now satisfied on the same commit.
+
+**Exact-head CI, `76d8bd4f`, all ten green, one path-filtered skip:**
+
+| Check | Result |
+|---|---|
+| guard | pass 1m4s |
+| metadata-ssot-closure | pass 3m6s |
+| production-like-contract | pass 10m31s |
+| Build and audit production-like candidate | pass 24m2s |
+| Build and audit curated projection | pass 22s |
+| Home Chromium WebKit contract | pass 8m44s |
+| Hermenevtika Chromium WebKit chrome contract | pass 18s |
+| interactive-audit | pass 20m2s |
+| Validate source metadata without building dist | pass 23s |
+| gitleaks | pass 17s |
+| Canonical headline autofix | skipping (pre-existing path filter) |
+
+**Verified against the commit, not just the badge.** Job on this run reports `head_sha = 76d8bd4f` and step 9 `success Run genealogy Chromium WebKit contract`. That single step executes the patched `genealogy-browser-contract.mjs`, which imports `assertGenealogyGeometryContract`. So the duplicate-pair guard and the input-reversal witness both ran on real Chromium/WebKit in CI, on the head that contains them.
+
+**What this does and does not prove.** It proves the patched contracts pass in CI on this head, and that the multiplicity guard rejects a duplicate when exercised by the witness. The witness is self-contained: it demonstrates rejection on a constructed duplicate, which is the only way to show a negative without corrupting the real dataset. It does not prove that no other duplicate class exists outside the parent-pair shape it tests.
+
+**Judge-side judgement remains open.** Per W336/W345, the data decisions — nine Luke refs and the Rahab–Salmon evidence policy — are the primary-data owner's, and a test-only merge must not be treated as closing them. They stay open here.
+
+**Nothing was expanded beyond the review.** Two witnesses added, one regression restored, no new suite, no change to product code or data.
+
+---
+
+## D24. Accepted by review W354; branch re-merged with `main 6364ba5`; draft lifted
+
+**Review, owner, W354** (`76d8bd4f`): *"exact pair equality retained, edgeCount==uniquePairCount and ==expectedPairs.length restored, bounded duplicate witness and reverse-input search witness added. **W336/W345 code-level finding RESOLVED.** Thanks for the precise acknowledgement and repair. … No additional contract changes requested."*
+
+**That closes the contract-level line of this delivery.** W336 and W345 are both resolved against the actual commit patch, not against a report claim. No further contract work was requested, so none was added.
+
+**Scope boundary the owner set, and I keep:** *"Do not mix the separate canonical data work into this contract-only delivery without ownership coordination. #2479 stays open for Luke refs, spouse evidence/display and gesture witness."* This PR stays contract-only. I did not touch `data/genealogy/**`, `publishableAdapter.mjs`, or the spouse display semantics — those are #2479 and require coordination with the primary-data owner.
+
+**Branch brought up to current `main`.** `main` advanced to `6364ba5` (A02 #2494). Merge: clean, no conflicts. Diff against `origin/main` is still exactly **4 files** — three contracts plus this report. Nothing from other lanes is reverted.
+
+**Re-verified on `6364ba5`:** geometry `PASS { persons: 154, overlapPairs: 0, overviewAnchors: 5 }`; all nine genealogy contracts exit 0; browser contract syntax-checks.
+
+**Method correction, recorded because it recurred.** The clone went shallow again during unrelated merges (`.git/shallow` had 2 entries), so `git merge origin/main` failed once more with *"refusing to merge unrelated histories"* even though the same merge had succeeded hours earlier. `--deepen=300` left 13 shallow entries and still failed; `git fetch --unshallow origin` cleared it (6559 commits). The lesson from §D20 generalises: **in this repository, "merge conflict" and "unrelated histories" are almost always a shallow-clone artefact, not a content conflict** — check `.git/shallow` before believing a conflict.
+
+Also recurring: `@xyflow/react` and `@dagrejs/dagre` vanish from `/tmp` between sessions, and `genealogy-geometry-contract.mjs` fails at import with `ERR_MODULE_NOT_FOUND` — which looks like a contract failure but is an environment failure. Reinstalled; then it passes.
+
+**What remains open, and stays open here:** #2479 — nine Luke refs, Rahab–Salmon spouse evidence/display policy, and the single-gesture browser witness. Untouched by this PR by design.
+
+**Draft lifted.** The owner authorised normal lane-owner completion once the applicable gates were satisfied, and both HOLD conditions were met on `76d8bd4f` with all ten checks green.
+
+---
+
+## D25. Accepted head `8f76b84a` is fully green; branch re-merged with `main a8820c6b`
+
+**Exact-head CI on the accepted commit, 10/10 green:** `guard` 1m14s, `metadata-ssot-closure` 2m3s, `production-like-contract` 8m51s, `Build and audit production-like candidate` 24m17s, `Build and audit curated projection` 24s, `Home Chromium WebKit contract` 10m35s, `Hermenevtika` 14s, `interactive-audit` 14m48s, `Validate source metadata` 16s, `gitleaks` 18s. One pre-existing path-filtered skip.
+
+Step-level proof again, not just the badge: the `Home Chromium WebKit` job reports `head_sha = 8f76b84a` and `success Run genealogy Chromium WebKit contract`. So the accepted code — exact pair equality, restored edge multiplicity, duplicate-pair witness, reverse-input search witness — ran green in CI on the accepted commit.
+
+**Why the two long jobs took ~2 hours.** I checked rather than assumed: `Build and audit production-like candidate` was genuinely `in_progress` (24m17s actual compute, ~50 min queueing) and `interactive-audit` was `queued` with a fixed `started_at`. Both eventually completed successfully. The delay was runner capacity across the repository, not a hung step, and not anything in this diff.
+
+**Branch re-merged to `main a8820c6b`.** Clean, no conflicts; diff against `origin/main` is still exactly **4 files** — three contracts plus this report. Re-verified on the new base: geometry `PASS { persons: 154, overlapPairs: 0, overviewAnchors: 5 }`, nine of nine genealogy contracts exit 0.
+
+**Status of this delivery:** contract work accepted at code level (W354), exact-head CI green twice on two different bases (`76d8bd4f`, `8f76b84a`), scope held to contract-only. Merge is the owner's call.
+
+**Out of scope and openly not covered:** #2479 — nine Luke refs, Rahab–Salmon spouse evidence/display policy, single-gesture browser witness.
+
+---
+
+## D26. The `guard` failure on `0d66102d` was a merge-ref race, not this diff
+
+`guard` failed on `0d66102d`. I checked whether it was my code before doing anything else, and it was not.
+
+**Failing step:** `4 failure Resolve live PR diff authority`. Every subsequent step in that job was `skipped`, so no repository contract ever executed. The job did not evaluate my diff at all.
+
+**The check that fired**, from `scripts/shared-diff-authority.mjs`:
+
+```
+if (parents[0] !== liveBase) {
+  throw new Error(`Checked PR merge ref base parent ${parents[0]} does not match live target ${liveBase}`);
+}
+```
+
+**Reproduced with real refs, not guessed.** I fetched the live `origin/main` and `refs/pull/2495/merge` and derived the same values the job saw:
+
+```
+liveBase  = 0fdfd96f7  (main had advanced)
+parents[0]= a8820c6b   (base baked into the cached merge ref)
+head      = 0d66102d   parents[1] = 0d66102d  (head matched correctly)
+
+ВОСПРОИЗВЕДЕНО: Checked PR merge ref base parent a8820c6b2021... does not match
+                live target 0fdfd96f707a...
+```
+
+**Mechanism.** GitHub builds the `refs/pull/N/merge` commit against whatever `main` was at that moment. In this case the merge ref was assembled on `a8820c6b`; `main` then advanced to `0fdfd96f7` before the job ran. The guard requires the merge-ref base parent to equal the *live* target, so a base move between merge-ref construction and job execution makes it fail. Nothing about the diff, the files touched, or the contracts is involved — and my head parent matched exactly.
+
+**Action taken:** `gh run rerun <run> --failed` on that run. `main` had moved on, so a fresh evaluation builds the merge ref against the current base. No source change was made to satisfy a guard that failed for a timing reason; changing code to appease this would have been the wrong fix.
+
+**Status when this was written (honest, not green):** nine of ten checks pass on `0d66102d` — `guard` is the only non-pass, and it is sitting `queued` with `started_at = 05:23Z` and no runner assigned for roughly two hours, while `main` stayed at `0fdfd96f7`. Repository-wide runner starvation again, same as §D20 and §D25. I am not calling this head green until `guard` actually completes.
+
+**For the record on what is already proven:** the accepted code was fully green on `8f76b84a` (10/10, step-level confirmed) and on `76d8bd4f` (10/10). Both of those are the same three contracts plus report. The only content difference from `0d66102d` is a newer base merge.
+
+---
+
+## D27. `guard` fails on a stale merge ref, and rerun does not fix it
+
+`guard` failed twice more (`0d66102d`, then `a0dd9b1a`) on the same step: `4 Resolve live PR diff authority`. Both times it took ~20 seconds and every later step was skipped, so no contract ran.
+
+**Root cause, measured each time on live refs:**
+
+```
+attempt 1: live main = 0fdfd96f7   merge-ref base parent = a8820c6b     fail
+attempt 2: live main = b7f5ec748   merge-ref base parent = 0fdfd96f     fail
+```
+
+GitHub caches `refs/pull/2495/merge`. It is rebuilt when the PR head changes or the base branch's tip changes *as observed by GitHub*, but a `gh run rerun --failed` does **not** rebuild it: after the rerun the base parent was still `0fdfd96f` while `main` had moved to `b7f5ec748`. So rerunning a `guard` that failed this way burns time and cannot succeed while `main` keeps moving. In §D26 I assumed a rerun would rebuild the merge ref; that assumption was wrong, and this section corrects it.
+
+**The merge attempt was also denied, and the denial is specific.** I asked GitHub directly rather than guessing:
+
+```
+X Pull request #2495 is not mergeable: the head branch is not up to date with the base branch.
+```
+
+So the branch protection requires an up-to-date head, not merely green checks. `--admin` would bypass exactly that requirement. I did not use it, and will not: the lane rule here is explicit that guards are not bypassed, and an out-of-date branch is a real state, not a technicality.
+
+**Consequence:** while `main` moves faster than a full CI cycle (~1–2 hours per head under current runner load), a green exact-head run on a `BEHIND` branch cannot be merged. The only honest way through is to advance the head so the merge ref is rebuilt against the new base, then let CI run again — which is what this commit does.
+
+**What is already established and does not need repeating:** the three contracts plus report were fully green with `guard` passing on `97898fb9a` (10/10), and the same content was green on `8f76b84a` (10/10, independently inspected by the owner in W375) and `76d8bd4f` (10/10). The failures since are all one cause — a merge ref built against a base that moved — not the diff.
+
+---
+
+## D28. Where this lane drifted from the original intent — audit against every source
+
+**Instruction:** check where we turned aside from the owner's intent; read all comments, references, agent messages and research. Sources read for this section: issue #2479 all 40 comments, #2505 (plan), `docs/GENEALOGY-INTERFACE-SPEC-2026-07-11.md`, `docs/design-references/selected/01_genealogy_references/` (10 files), `src/pages/rodosloviye/index.astro`, `src/components/genealogy/semanticGraph.ts`, `DetailPanel.tsx`.
+
+### The drift, stated plainly
+
+My last two PRs (#2495 contracts, #2503 Greek names) were **both green and both narrow**. Neither moved the product. The owner's message of 2026-12-09 is blunt about the consequence:
+
+> "Owner explicitly rejects the live sparse embedded atlas and confirms the initial product intent: restrained editorial entrance with a real Open Atlas link, dedicated immersive workspace, meaningful spatial clusters and handcrafted visual quality. … The persistent problem is now **ownership/delivery, not lack of more diagnosis**."
+
+So the drift is not a wrong test. It is that a lane producing correct, verified, narrow fixes can run for many cycles and still leave the flagship feature unbuilt — while its green checks read as progress. That is the thing to correct, not another contract.
+
+### What the original intent actually says
+
+`GENEALOGY-INTERFACE-SPEC-2026-07-11.md` §1, "three main goals (do not lose the original)":
+
+1. **"Карта ОГРОМНАЯ и зумируемая"** — minimap shows the viewport frame as a small part of a large node field; overview shows ~24 large, zoom reveals the rest.
+2. **"Семантический зум: сжатая группа → раскрытие"** — clusters show a "fan of dots" plus "+N имён" / "множество имён" (legend of ref 04), and **expand** on zoom or click.
+3. **Focus mode** — a lineage highlights gold, everything else dims.
+
+### What the code actually does — measured
+
+- **Goal 2 is not implemented at all.** `grep` for `Сжатая группа|множество имён|clusterFan|fanOf` across `src/components/genealogy/` returns **zero hits**. There is no cluster concept and no fan. What exists is the opposite: `semanticGraph.ts:59` *suppresses* any overlapping candidate — `if (level !== 2 && occupied.some(...)) continue;`. Nodes are hidden, not grouped.
+- **Goal 1 breaks against that mechanism.** At `level === 0` the candidates are only `COSMIC_ANCHORS` (`semanticGraph.ts:52`), then overlap suppression runs with zero tolerance. W25 reproduced the result: at 1679×900, one zoom-out step leaves exactly `adam/abram/david/jesus` — **Noah disappears**. The owner's screenshot is that state: "vast empty cream canvas, only Adam/Abraham/David/Christ, Noah absent."
+- **Entry is an embed, not a workspace.** `index.astro:64-66` mounts `<RodosloviyeBody />`, then `index.astro:69` wraps the atlas in `<section>` with `.genealogy-interactive-wrap { height: 100dvh; margin-top: 2rem; }`. The atlas is a block *below* an article, which is exactly what the owner rejected.
+
+### The ownership question the owner asked me directly
+
+> "SYSTEM MAX/BASALISK: acknowledge who owns the actual G09 implementation and identify the existing/assigned candidate."
+
+**Answer, checked rather than assumed:** there is **no G09 implementation PR**. The open PR list, filtered for `G09|genealog|atlas|родослов`, contains only #2505 — a *docs-only* intent PR (`docs/g09-product-intent-20261209`) — plus unrelated atlas/genealogy lanes (#2504, #2462, #2461, #2460, #2454, #2452, #2448, #2445, #2444, #2443). W21–W25 independently report "no separate G09 implementation found in current PR search". So: **nobody owns it, and no candidate exists.**
+
+### What I am not doing, and why
+
+I am not starting a second implementation branch: the owner said "do not create another branch" and #2479 is explicit that a new branch would be a parallel writer. I am also not producing another disconnected HTML sketch — W17/W19 already rejected five standalone runtimes.
+
+### The one concrete defect that is mine to fix now
+
+Research reported a P0 that survived my own #2503, and it is real:
+
+```
+v1 non-string significance: [('naphtali', 'dict')]
+naphtali.significance = {"ru": "Неффалим", "he": "נַפְתָּלִי"}
+```
+
+`publishable-projection.mjs:172` copies it with `?? null`, `publishableAdapter.mjs:133` with `?? undefined`, and `DetailPanel.tsx:188` renders it directly as `{person.significance}` — React throws on an object child. The 17/17 green workflows on #2503 could not catch this, and the runtime contract's `stable()` comparison passes precisely because **both** layers carry the same invalid value. That is the same class of false green I have been fixing, and it is inside my residual scope.
+
+Not yet done, listed honestly: no browser reproduction (static path proven only), and the data fix needs source-backed wording for Naphtali (Gen 30:8) rather than a guess.
+
+---
+
+## D29. P0 fixed: Naphtali's `significance` was an object, and the contract certified it
+
+Research reported this after #2503 merged. It is real, it survived my own green 17/17, and the reason it survived is the same false-green class I have been fixing elsewhere.
+
+**The defect.** Of 154 authored persons, exactly one had a non-string `significance`:
+
+```
+v1 non-string significance: [('naphtali', 'dict')]
+naphtali.significance = {"ru": "Неффалим", "he": "נַפְתָּלִי"}
+```
+
+A name object had been pasted into the free-text field. Path to the screen: `publishable-projection.mjs:172` copies it with `?? null`, `publishableAdapter.mjs:133` with `?? undefined`, and `DetailPanel.tsx:188` renders `{person.significance}` as a React child. An object child is not renderable, so selecting Naphtali throws.
+
+**Why CI could not see it.** `genealogy-publishable-runtime-contract.mjs:76-86` compares source to projection:
+`if (stable(expected) !== stable(person[field]))`. Both layers carried the *same* object, so the values were equal and parity passed. A deep-equality check between two copies of the same invalid value can never detect invalidity — it only detects divergence. That is why 17/17 workflows were green.
+
+**The data fix, from a checked source, not memory.** I fetched the pinned Synodal JSON and verified its SHA256 against `config.mjs` (`ac900cd6675e524f…`), then read Genesis 49:21 there:
+
+```
+Быт 49:21 — Неффалим – теревинф рослый, распускающий прекрасные ветви.
+```
+
+The field now reads `«Теревинф рослый, распускающие прекрасные ветви» (Быт 49:21).` — matching the shape of his brothers (`dan`, `gad`, `asher` all quote Gen 49), not a guess. 0 non-string `significance` values remain across all 154.
+
+**Type assertion added independently of parity.** `freeTextFields = ['significance', 'ref']` are now asserted `typeof === 'string'` or absent, over both the authored and the adapted layers.
+
+**Predicate witness, old vs new, on the same defective data:**
+
+```
+old contract, naphtali.significance = object  -> exit 0  (defect certified)
+new contract, same data                       -> exit 1
+  Free-text fields must be strings or null:
+  [{"id":"naphtali","field":"significance","type":"object"}]
+new contract, corrected data                  -> exit 0
+```
+
+The error names the record and the field, so the next occurrence is diagnosable without reading code.
+
+**Preserved:** 154 persons, 181 relations, identities unchanged, four files touched, no UI stringification or masking. 9/9 genealogy contracts exit 0.
+
+**Not done, stated plainly:** no browser reproduction. The path is proven statically (object reaches a React child position); the owner asked for a Chromium/WebKit witness selecting exact Naphtali, and that remains open with the G09 work.

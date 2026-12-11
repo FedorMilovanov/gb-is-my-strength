@@ -324,8 +324,26 @@ const EXPECTED_PERSON_NODES = RUNTIME_PERSONS.length;
 
 function assertGenealogySearchContract() {
   const ambiguous = searchGenealogyPeople(RUNTIME_PERSONS, 'Иосиф (Лк)');
-  assert.deepEqual(ambiguous.map(result => result.person.id), ['joseph_lk', 'joseph_lk2'],
-    'Duplicate Joseph/Luke identities must remain deterministic and separately selectable');
+  // Assert the SET of results and the STABILITY of the order, not one frozen
+  // ordering. searchGenealogyPeople() sorts score -> name.ru -> ref -> id, so for
+  // two people sharing a name the `ref` string decides their relative order. Both
+  // Joseph/Luke identities currently carry the coarse 'Лк 3:26-30', which is why
+  // the tie falls through to id - and a legitimate ref correction flips the pair,
+  // turning a correct data fix into a false red gate.
+  assert.deepEqual(ambiguous.map(result => result.person.id).sort(), ['joseph_lk', 'joseph_lk2'],
+    'Duplicate Joseph/Luke identities must both remain separately selectable');
+  assert.deepEqual(ambiguous.map(result => result.person.id),
+    searchGenealogyPeople(RUNTIME_PERSONS, 'Иосиф (Лк)').map(result => result.person.id),
+    'Duplicate identity search order must stay deterministic across calls');
+  // Repeating the same call only proves the comparator is not randomised per
+  // invocation. It does not prove order-independence of the input, which is what
+  // a caller actually relies on: the same corpus in a different array order must
+  // still produce the same ranking. Reverse the input and require an identical
+  // result order.
+  assert.deepEqual(
+    searchGenealogyPeople([...RUNTIME_PERSONS].reverse(), 'Иосиф (Лк)').map(result => result.person.id),
+    ambiguous.map(result => result.person.id),
+    'Search order must not depend on input array order');
   assert.equal(automaticGenealogySearchResult(ambiguous, 'Иосиф (Лк)'), null,
     'Ambiguous exact duplicate name must not auto-select the first dataset row');
 
@@ -810,6 +828,206 @@ async function pressEdgeUntilInspectorOpens(page, edge, panel, label) {
   const open = await page.locator('[role="complementary"]').evaluateAll(nodes =>
     nodes.map(node => node.getAttribute('aria-label')));
   assert.fail(`${label} inspector did not open after verified presses. Open: ` + JSON.stringify(open));
+}
+
+// A single user gesture must be enough. Locator clicks and retry loops can mask
+// a camera that is still moving: a press that misses, followed by a retry that
+// lands, reads as a pass. This witness performs exactly one press and reports
+// what that one gesture actually did. Preparation (scroll, camera settle, point
+// measurement) is not part of the gesture and may repeat; the gesture may not.
+async function measureExposedEdgePoint(page, edge) {
+  await edge.scrollIntoViewIfNeeded();
+  await waitForViewportStable(page);
+  return edge.evaluate(path => {
+    const length = path.getTotalLength();
+    const matrix = path.getScreenCTM();
+    if (!matrix || !length) return null;
+    const fractions = [0.5];
+    for (let i = 1; i < 25; i += 1) fractions.push(0.5 - i / 50, 0.5 + i / 50);
+    for (const fraction of fractions) {
+      const point = path.getPointAtLength(length * fraction).matrixTransform(matrix);
+      if (point.x < 0 || point.y < 0 || point.x >= innerWidth || point.y >= innerHeight) continue;
+      if (document.elementFromPoint(point.x, point.y) === path) return { x: point.x, y: point.y };
+    }
+    return null;
+  });
+}
+
+async function pressEdgeExactlyOnce(page, edge, label) {
+  const point = await measureExposedEdgePoint(page, edge);
+  assert.ok(point, `${label}: no exposed point on the edge after the camera settled`);
+  const edgeTestId = await edge.evaluate(node =>
+    node.closest('[data-testid]')?.getAttribute('data-testid') ?? null);
+
+  await page.evaluate(() => {
+    window.__gbSinglePress = [];
+    if (window.__gbSinglePressCapture) return;
+    window.__gbSinglePressCapture = true;
+    // All three phases matter: a pointerdown without a click means the camera
+    // moved between press and release, which is a different defect from a press
+    // that misses the edge entirely.
+    for (const type of ['pointerdown', 'pointerup', 'click']) {
+      document.addEventListener(type, event => {
+        window.__gbSinglePress.push({
+          type,
+          testid: event.target?.closest?.('[data-testid]')?.getAttribute('data-testid') ?? null,
+        });
+      }, { capture: true });
+    }
+  });
+
+  const stillExposed = await edge.evaluate((path, p) => document.elementFromPoint(p.x, p.y) === path, point);
+  assert.ok(stillExposed, `${label}: the measured point left the edge before the single press`);
+
+  const touch = (page.viewportSize()?.width ?? 999) <= 430;
+  if (touch) await page.touchscreen.tap(point.x, point.y);
+  else await page.mouse.click(point.x, point.y);
+
+  const phases = await page.evaluate(() => window.__gbSinglePress ?? []);
+  const reached = type => phases.some(entry => entry.type === type && entry.testid === edgeTestId);
+  for (const type of ['pointerdown', 'pointerup', 'click']) {
+    assert.ok(reached(type), `${label}: the single ${touch ? 'tap' : 'click'} did not reach this edge (${type}). ` +
+      `Phases: ${JSON.stringify(phases.slice(-6))}`);
+  }
+  return { phases, edgeTestId, touch };
+}
+
+async function closePersonDrawer(page) {
+  await page.keyboard.press('Escape');
+  await page.locator('[data-genealogy-details]').waitFor({ state: 'detached' }).catch(() => {});
+}
+
+async function assertPendingParentDisclosure(page, browserName, viewport) {
+  const label = `${browserName} ${viewport.width}x${viewport.height}`;
+  const search = page.getByRole('combobox', { name: 'Поиск по имени' });
+  const fixtures = [
+    { personId: 'reuben', search: 'Рувим', parentName: 'Иаков', relation: 'Отец', pending: true },
+    { personId: 'jacob', search: 'Иаков', parentName: 'Исаак', relation: 'Отец', pending: false },
+    { personId: 'esau', search: 'Исав', parentName: 'Исаак', relation: 'Отец', pending: true },
+  ];
+
+  for (const fixture of fixtures) {
+    await search.fill(fixture.search);
+    await page.waitForFunction(personId => {
+      const app = document.querySelector('[data-genealogy-app]');
+      return app?.getAttribute('data-genealogy-search-person') === personId
+        || document.getElementById(`genealogy-search-option-${personId}`) !== null;
+    }, fixture.personId);
+    if (await page.locator('[data-genealogy-app]').getAttribute('data-genealogy-search-person') !== fixture.personId) {
+      const option = page.locator(`#genealogy-search-option-${fixture.personId}`);
+      await option.waitFor({ state: 'visible' });
+      await option.click();
+      await page.waitForFunction(personId =>
+        document.querySelector('[data-genealogy-app]')?.getAttribute('data-genealogy-search-person') === personId,
+      fixture.personId);
+    }
+
+    await waitForViewportStable(page);
+    await page.locator(`.react-flow__node[data-id="${fixture.personId}"]`).click();
+    const details = page.locator('[data-genealogy-details]');
+    await details.waitFor({ state: 'visible' });
+    const parents = details.locator('.genealogy-family__group').filter({ hasText: 'Родители' });
+    assert.equal(await parents.count(), 1, `${label}: ${fixture.personId} has no unique parents group`);
+    const parentEntry = parents.locator('.genealogy-family-person').filter({ hasText: fixture.parentName });
+    assert.equal(await parentEntry.count(), 1,
+      `${label}: ${fixture.personId} has no unique ${fixture.relation} entry for ${fixture.parentName}`);
+    const summary = await parentEntry.textContent() ?? '';
+    const accessibleName = await parentEntry.getAttribute('aria-label') ?? '';
+    assert.match(summary, new RegExp(fixture.relation),
+      `${label}: ${fixture.personId}'s parent summary lost its ${fixture.relation} label`);
+    assert.match(accessibleName, new RegExp(fixture.relation),
+      `${label}: ${fixture.personId}'s parent control lost its accessible ${fixture.relation} label`);
+
+    if (fixture.pending) {
+      assert.match(summary, /ссылки проверяются/,
+        `${label}: ${fixture.parentName}→${fixture.personId} pending evidence is missing from the visible parent summary`);
+      assert.match(accessibleName, /ссылки проверяются/,
+        `${label}: ${fixture.parentName}→${fixture.personId} pending evidence is missing from the accessible name`);
+    } else {
+      assert.doesNotMatch(summary, /ссылки проверяются/,
+        `${label}: reviewed ${fixture.parentName}→${fixture.personId} was mislabeled pending`);
+      assert.doesNotMatch(accessibleName, /ссылки проверяются/,
+        `${label}: reviewed ${fixture.parentName}→${fixture.personId} has a false pending accessible label`);
+    }
+    await closePersonDrawer(page);
+  }
+}
+
+async function assertPendingSpouseDisclosure(page, browserName, viewport) {
+  const label = `${browserName} ${viewport.width}x${viewport.height}`;
+  const search = page.getByRole('combobox', { name: 'Поиск по имени' });
+  await search.fill('Салмон');
+  await page.waitForFunction(() =>
+    document.querySelector('[data-genealogy-app]')?.getAttribute('data-genealogy-search-person') === 'salmon');
+  await waitForViewportStable(page);
+  await page.locator('.react-flow__node[data-id="salmon"]').click();
+  const details = page.getByRole('complementary', { name: 'Детали: Салмон' });
+  await details.waitFor({ state: 'visible' });
+
+  const family = await details.locator('.genealogy-family-person').evaluateAll(buttons =>
+    buttons.map(button => ({ text: button.textContent ?? '', label: button.getAttribute('aria-label') ?? '' })));
+  const rahabSpouse = family.find(entry => entry.text.includes('Раав'));
+  assert.ok(rahabSpouse, `${label}: Salmon's family group lost Rahab as a spouse`);
+  assert.match(rahabSpouse.text, /ссылки проверяются/,
+    `${label}: Salmon's family group presents an unreviewed marriage as ordinary: "${rahabSpouse.text}"`);
+  assert.match(rahabSpouse.label, /ссылки проверяются/,
+    `${label}: the pending caveat is missing from the spouse control's accessible name`);
+
+  const relationsSection = details.locator('.genealogy-person-relations');
+  assert.match(await relationsSection.textContent(), /ссылки проверяются/,
+    `${label}: the relations section dropped the pending caveat`);
+
+  await details.locator('.genealogy-family-person', { hasText: 'Вооз' }).click();
+  const boazDetails = page.getByRole('complementary', { name: 'Детали: Вооз' });
+  await boazDetails.waitFor({ state: 'visible' });
+  const boazFamily = await boazDetails.locator('.genealogy-family-person').evaluateAll(buttons =>
+    buttons.map(button => button.textContent ?? ''));
+  assert.ok(boazFamily.some(text => text.includes('Салмон')),
+    `${label}: Boaz lost his father Salmon: ${JSON.stringify(boazFamily)}`);
+  assert.ok(boazFamily.some(text => text.includes('Раав')),
+    `${label}: Boaz lost his mother Rahab: ${JSON.stringify(boazFamily)}`);
+  await closePersonDrawer(page);
+}
+
+async function assertSingleGestureEdgePress(page, browserName, viewport) {
+  const label = `${browserName} ${viewport.width}x${viewport.height}`;
+  const search = page.getByRole('combobox', { name: 'Поиск по имени' });
+
+  await search.fill('Исаак');
+  await page.waitForFunction(() =>
+    document.querySelector('[data-genealogy-app]')?.getAttribute('data-genealogy-search-person') === 'isaac');
+  await page.waitForFunction(() =>
+    document.querySelector('[data-genealogy-app]')?.getAttribute('data-genealogy-level') === '2');
+  await waitForViewportStable(page);
+  const reviewedEdge = page.locator('[data-testid="rf__edge-abram->isaac"] .react-flow__edge-interaction');
+  await reviewedEdge.waitFor({ state: 'visible' });
+  const reviewedPanel = page.getByRole('complementary', { name: 'Основание связи: Авраам — Исаак' });
+  assert.equal(await reviewedPanel.isVisible().catch(() => false), false,
+    `${label}: the relation inspector was already open before the single gesture`);
+  const reviewedPress = await pressEdgeExactlyOnce(page, reviewedEdge, 'Abraham-Isaac single gesture');
+  await reviewedPanel.waitFor({ state: 'visible' });
+  assert.equal(await reviewedPanel.getByText('Редакторски проверено · прямой текст', { exact: true }).isVisible(), true,
+    `${label}: one verified ${reviewedPress.touch ? 'tap' : 'click'} did not open reviewed evidence`);
+  await page.keyboard.press('Escape');
+  await reviewedPanel.waitFor({ state: 'detached' });
+
+  await search.fill('Сиф');
+  await page.waitForFunction(() =>
+    document.querySelector('[data-genealogy-app]')?.getAttribute('data-genealogy-search-person') === 'seth');
+  await waitForViewportStable(page);
+  const pendingEdge = page.locator('[data-testid="rf__edge-adam->seth"] .react-flow__edge-interaction');
+  await pendingEdge.waitFor({ state: 'visible' });
+  const pendingPanel = page.getByRole('complementary', { name: 'Основание связи: Адам — Сиф' });
+  assert.equal(await pendingPanel.isVisible().catch(() => false), false,
+    `${label}: the pending inspector was already open before the single gesture`);
+  const pendingPress = await pressEdgeExactlyOnce(page, pendingEdge, 'Adam-Seth single gesture');
+  await pendingPanel.waitFor({ state: 'visible' });
+  assert.equal(await pendingPanel.getByText('Ссылки к самой связи ещё не проверены', { exact: true }).isVisible(), true,
+    `${label}: one verified ${pendingPress.touch ? 'tap' : 'click'} did not open the pending caveat`);
+  assert.equal(await pendingPanel.getByText('Редакторски проверено · прямой текст', { exact: true }).count(), 0,
+    `${label}: the single gesture on a pending relation produced reviewed evidence`);
+  await page.keyboard.press('Escape');
+  await pendingPanel.waitFor({ state: 'detached' });
 }
 
 async function assertFocusInteractions(page) {
@@ -1484,20 +1702,22 @@ async function runViewport(browserName, browser, baseUrl, viewport, { skipFocus 
       `${browserName} ${viewport.width}x${viewport.height}: ambiguous search did not expose listbox`);
     const ambiguousIds = await ambiguousOptions.evaluateAll(options =>
       options.map(option => option.getAttribute('data-person-id')));
-    assert.deepEqual(ambiguousIds, ['joseph_lk', 'joseph_lk2'],
+    // Corrected Luke references reorder the duplicate Joseph candidates:
+    // joseph_lk2 (Лк 3:24) now sorts before joseph_lk (Лк 3:26-30).
+    assert.deepEqual(ambiguousIds, ['joseph_lk2', 'joseph_lk'],
       `${browserName} ${viewport.width}x${viewport.height}: duplicate Joseph candidates were collapsed or reordered`);
     assert.equal(await page.locator('[data-genealogy-app]').getAttribute('data-genealogy-search-person'), null,
       `${browserName} ${viewport.width}x${viewport.height}: ambiguous search silently selected a person`);
     await search.press('ArrowDown');
-    assert.equal(await search.getAttribute('aria-activedescendant'), 'genealogy-search-option-joseph_lk',
+    assert.equal(await search.getAttribute('aria-activedescendant'), 'genealogy-search-option-joseph_lk2',
       `${browserName} ${viewport.width}x${viewport.height}: ArrowDown did not expose active search option`);
     await search.press('Enter');
     await page.waitForFunction(() =>
-      document.querySelector('[data-genealogy-app]')?.getAttribute('data-genealogy-search-person') === 'joseph_lk');
+      document.querySelector('[data-genealogy-app]')?.getAttribute('data-genealogy-search-person') === 'joseph_lk2');
     assert.equal(await search.getAttribute('aria-expanded'), 'false',
       `${browserName} ${viewport.width}x${viewport.height}: explicit search selection did not close listbox`);
     await waitForViewportStable(page);
-    assert.ok((await measurePersonViewport(page)).visibleIds.includes('joseph_lk'),
+    assert.ok((await measurePersonViewport(page)).visibleIds.includes('joseph_lk2'),
       `${browserName} ${viewport.width}x${viewport.height}: chosen duplicate Joseph was not centered into view`);
 
     await search.fill('');
@@ -1505,7 +1725,7 @@ async function runViewport(browserName, browser, baseUrl, viewport, { skipFocus 
     await searchList.waitFor({ state: 'attached' });
     await searchList.getByRole('option').first().waitFor({ state: 'visible' });
     await search.press('ArrowUp');
-    assert.equal(await search.getAttribute('aria-activedescendant'), 'genealogy-search-option-joseph_lk2',
+    assert.equal(await search.getAttribute('aria-activedescendant'), 'genealogy-search-option-joseph_lk',
       `${browserName} ${viewport.width}x${viewport.height}: ArrowUp did not wrap to the last duplicate candidate`);
     await search.press('Escape');
     assert.equal(await search.inputValue(), '',
@@ -1520,11 +1740,11 @@ async function runViewport(browserName, browser, baseUrl, viewport, { skipFocus 
     if (touch) await secondJoseph.tap();
     else await secondJoseph.click();
     await page.waitForFunction(() =>
-      document.querySelector('[data-genealogy-app]')?.getAttribute('data-genealogy-search-person') === 'joseph_lk2');
+      document.querySelector('[data-genealogy-app]')?.getAttribute('data-genealogy-search-person') === 'joseph_lk');
     assert.equal(await search.getAttribute('aria-expanded'), 'false',
       `${browserName} ${viewport.width}x${viewport.height}: pointer selection left ambiguous listbox open`);
     await waitForViewportStable(page);
-    assert.ok((await measurePersonViewport(page)).visibleIds.includes('joseph_lk2'),
+    assert.ok((await measurePersonViewport(page)).visibleIds.includes('joseph_lk'),
       `${browserName} ${viewport.width}x${viewport.height}: pointer-selected second Joseph was not centered`);
     await search.fill('');
 
@@ -1540,6 +1760,12 @@ async function runViewport(browserName, browser, baseUrl, viewport, { skipFocus 
       await assertFocusInteractions(page);
       phase = 'legal-relations';
       await assertLegalRelationInteractions(page);
+      phase = 'pending-parent-disclosure';
+      await assertPendingParentDisclosure(page, browserName, viewport);
+      phase = 'pending-spouse-disclosure';
+      await assertPendingSpouseDisclosure(page, browserName, viewport);
+      phase = 'single-gesture-edge-press';
+      await assertSingleGestureEdgePress(page, browserName, viewport);
     }
     phase = 'final';
     const browserDiagnostics = pageErrors.filter(error => browserName === 'webkit' && error.includes(KNOWN_WEBKIT_RESIZE_DIAGNOSTIC));

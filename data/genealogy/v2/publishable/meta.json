@@ -37,11 +37,11 @@
     "textualAssertionsReviewedCrosswalks": 55
   },
   "sourceHashes": {
-    "curatedV1": "ddf5957831733e0238e654a42a5de4367fb188f15f2439382e602f71ebaea93f",
-    "v2Persons": "d76b400611a0b88f20a6ea910cd2c7ab308963515f7173d4ad07853391da0652",
+    "curatedV1": "a2f9cbe597d0228f479de5ebc1033442050e54a5b2fc2d3e307088939649eb61",
+    "v2Persons": "5d46d49f51d76b39edfabb244a033cf8d14469e47e8812c72c90ea1b16be575b",
     "v2GospelSequences": "b8b829223018e437f5f57efa8d4962f9d74c53132041fd6a3e66903f57b43a83",
     "v2EdgeAnnotations": "8bdf2631cbb2709a3590537ab0ab12d6ab69eeb3c801ad2e484891e5c7c1922a",
-    "v2Meta": "61b8fb5acde43569496324f0b86fed3ffac5bc1ea3017ba755b245d52149d39d"
+    "v2Meta": "5808edbe29a90d3eb5da3aaa5ce680041c64e062148c64db600ab0bb729ea175"
   },
   "diagnostics": {
     "externalRefs": [

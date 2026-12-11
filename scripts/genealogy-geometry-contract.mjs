@@ -28,14 +28,67 @@ export function assertGenealogyGeometryContract() {
   }
   const withoutChronology = buildLayout(persons.map(person => ({ ...person, chronology: null })), { showGolden: true, showLineage: 'all' });
   assert.deepEqual(withoutChronology.nodes.map(n => n.position), full.nodes.map(n => n.position), 'Unknown birth dates must not move families');
+
+  // Exact pair-set equality. A total and a uniqueness check are not enough: a
+  // wrong pair can hide behind a right count. The layout must draw exactly the
+  // parent relations the runtime admits — no invented edge, no missing one.
+  const admittedParentPairs = new Set();
+  for (const person of persons) {
+    if (person.father) admittedParentPairs.add(`${person.father}->${person.id}`);
+    if (person.mother) admittedParentPairs.add(`${person.mother}->${person.id}`);
+  }
+  const layoutParentPairs = full.edges.map(edge => `${edge.source}->${edge.target}`);
+  assert.equal(new Set(layoutParentPairs).size, layoutParentPairs.length, 'Layout edges must be unique parent pairs');
+  assert.deepEqual([...new Set(layoutParentPairs)].sort(), [...admittedParentPairs].sort(),
+    'Layout edges diverge from the admitted runtime parent pairs');
+  // Named controls so the comparison itself cannot silently go vacuous.
+  assert.ok(admittedParentPairs.has('adam->seth'), 'Positive control: Adam -> Seth must be an admitted parent pair');
+  assert.ok(layoutParentPairs.includes('adam->seth'), 'Positive control: Adam -> Seth must be drawn as an edge');
+  assert.ok(!admittedParentPairs.has('seth->adam'), 'Negative control: reversed Seth -> Adam must not be admitted');
+  assert.ok(!layoutParentPairs.includes('seth->adam'), 'Negative control: reversed Seth -> Adam must not be drawn');
   const edgeSet = new Set(full.edges.map(e => `${e.source}->${e.target}`));
-  // 170, not 171: #2450 removes two false parent links (Jochebed->Amram,
-  // Rahab->Salmon) and adds one (Levi->Jochebed). The invariant this guards is
-  // that every accepted parent link gets a layout edge - the total is pinned so
-  // a silent drop cannot hide, and it is pinned to the value the adapter
-  // actually produces on this lane, which the runtime contract cross-checks.
-  assert.equal(full.edges.length, 170, 'All accepted parent links must have layout edges');
-  assert.equal(edgeSet.size, full.edges.length, 'Duplicate layout parent edges');
+  // Compare the EXACT set of accepted parent pairs to the layout edge set, not
+  // just the count. A count plus a uniqueness check cannot tell a correct graph
+  // from one where a legitimate edge was dropped and a wrong one added in its
+  // place - the total still matches. Expected pairs come from the runtime adapter,
+  // so this stays honest when the data legitimately changes (170 here: 171 at
+  // #2447, minus the two false links Jochebed->Amram and Rahab->Salmon that #2450
+  // removes, plus the one Levi->Jochebed it adds).
+  const expectedPairs = persons.flatMap(person =>
+    [person.father, person.mother]
+      .filter(parentId => parentId && persons.some(candidate => candidate.id === parentId))
+      .map(parentId => `${parentId}->${person.id}`))
+    .sort();
+  assert.deepEqual([...edgeSet].sort(), expectedPairs,
+    'Layout parent edges must equal the accepted runtime parent pairs exactly');
+  // Set equality alone answers "which pairs", not "how many edges carry them".
+  // A duplicated (source,target) edge collapses into the same Set member, so the
+  // graph would still match while rendering two lines between one parent and
+  // child. Real edge multiplicity must be asserted next to exact pair equality:
+  // 170 accepted pairs must be carried by exactly 170 layout edges.
+  assert.equal(full.edges.length, edgeSet.size,
+    'Layout graph must contain no duplicate parent edge (edge count must equal unique pair count)');
+  assert.equal(full.edges.length, expectedPairs.length,
+    'Layout edge count must equal the accepted parent pair count');
+  // Bounded negative witness, so the multiplicity guard is proven live rather
+  // than merely assumed. Take the real graph, append a duplicate of one existing
+  // pair, and show both halves explicitly: the set comparison still passes (that
+  // is exactly the false-PASS this fix exists for), while the count assertion
+  // fires. Without this witness the contract would only be shown to accept good
+  // input, not shown to reject a duplicated pair.
+  const duplicatedEdges = [...full.edges, full.edges[0]];
+  const duplicatedPairs = new Set(duplicatedEdges.map(edge => `${edge.source}->${edge.target}`));
+  assert.deepEqual([...duplicatedPairs].sort(), expectedPairs,
+    'Duplicate-pair witness must still satisfy set equality (that is the defect being guarded)');
+  assert.equal(duplicatedPairs.size, full.edges.length,
+    'Duplicate parent edge must not add a new pair to the set');
+  assert.notEqual(duplicatedEdges.length, duplicatedPairs.size,
+    'Duplicate-pair witness must be rejected by edge count; the multiplicity guard is not live');
+  // Named witnesses, so a future edit that silently restores a false link fails
+  // with the pair's name in the message instead of a bare set diff.
+  assert.ok(edgeSet.has('levi->jochebed'), 'Missing accepted Levi->Jochebed parent edge');
+  assert.ok(!edgeSet.has('jochebed->amram'), 'False Jochebed->Amram parent edge restored');
+  assert.ok(!edgeSet.has('rahab->salmon'), 'False Rahab->Salmon parent edge restored');
   const routeSignatures = new Set();
   for (const edge of full.edges) {
     const points = edge.data?.routePoints;

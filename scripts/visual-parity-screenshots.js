@@ -58,7 +58,7 @@ const LEGACY_DIR = path.resolve(ROOT, arg('--legacy', '.'));
 const DIST_DIR = path.resolve(ROOT, arg('--dist', 'dist'));
 const OUT_DIR = path.resolve(ROOT, arg('--out', 'reports/visual-parity'));
 // Ensure report dir exists before any async work so writeSummary() never fails.
-fs.mkdirSync(OUT_DIR, { recursive: true });
+if (require.main === module) fs.mkdirSync(OUT_DIR, { recursive: true });
 const THRESHOLD_PCT = parseFloat(arg('--threshold', '1.0'));
 const PIXEL_THRESHOLD = parseFloat(arg('--pixel-threshold', '0.1'));
 const WARN_ONLY = flag('--warn-only');
@@ -151,111 +151,220 @@ function routeSlug(route) {
   return route.replace(/^\//, '').replace(/\/$/, '').replace(/[^a-z0-9\-_]+/gi, '_') || 'root';
 }
 
-async function primeHomeRevealObservers(page, route) {
-  if (route !== '/') return null;
-  return page.evaluate(async () => {
+// Prime the actual product observer on every route that has reveal sections.
+async function primeRevealObservers(page, route) {
+  return page.evaluate(async (strictHome) => {
     const reveals = Array.from(document.querySelectorAll('.h-reveal'));
-    const pause = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
     for (const element of reveals) {
-      element.scrollIntoView({ behavior: 'auto', block: 'center', inline: 'nearest' });
-      await new Promise((resolve) => requestAnimationFrame(() => requestAnimationFrame(resolve)));
-      await pause(120);
+      const rect = element.getBoundingClientRect();
+      if (!strictHome && (rect.width <= 0 || rect.height <= 0)) continue;
+      // 'auto' can inherit CSS smooth scrolling and skip observer delivery.
+      element.scrollIntoView({ behavior: 'instant', block: 'center', inline: 'nearest' });
+      await new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve)));
     }
-    window.scrollTo(0, 0);
-    await new Promise((resolve) => requestAnimationFrame(() => requestAnimationFrame(resolve)));
-    // Delayed reveal variants reach roughly 1.2s; retain margin for CI runners.
-    await pause(1500);
-    return { total: reveals.length };
-  });
+    window.scrollTo({ top: 0, left: 0, behavior: 'instant' });
+    await new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve)));
+  }, route === '/');
 }
 
-async function settleHomeRevealState(page, route) {
-  if (route !== '/') return null;
-
-  const state = await page.evaluate(() => {
-    const reveals = Array.from(document.querySelectorAll('.h-reveal'));
-    const snapshots = reveals.map((element) => {
-      const style = getComputedStyle(element);
-      const rect = element.getBoundingClientRect();
-      return {
-        element,
-        id: element.id || element.getAttribute('aria-labelledby') || element.className,
-        opacity: Number.parseFloat(style.opacity || '1'),
-        visibility: style.visibility,
-        display: style.display,
-        contentVisibility: style.contentVisibility,
-        width: rect.width,
-        height: rect.height,
-      };
-    });
-    const hidden = snapshots.filter((item) => (
-      item.opacity < 0.98
-      || item.visibility === 'hidden'
-      || item.display === 'none'
-      || item.contentVisibility === 'hidden'
-      || item.width <= 0
-      || item.height <= 0
-    ));
-    if (!hidden.length) {
-      snapshots.forEach((item) => item.element.setAttribute('data-visual-parity-settled', '1'));
-    }
-    return {
-      total: snapshots.length,
-      settled: hidden.length ? 0 : snapshots.length,
-      hidden: hidden.map(({ id, opacity, visibility, display, contentVisibility, width, height }) => ({
-        id: String(id).slice(0, 120),
-        opacity,
-        visibility,
-        display,
-        contentVisibility,
-        width,
-        height,
-      })),
-      bodyTextLength: document.body.innerText.length,
-      scrollWidth: document.documentElement.scrollWidth,
-      viewportWidth: window.innerWidth,
-    };
+function revealCaptureProbe({ strictHome, report }) {
+  const snapshots = Array.from(document.querySelectorAll('.h-reveal')).flatMap((element, index) => {
+    const style = getComputedStyle(element);
+    const rect = element.getBoundingClientRect();
+    // Outside Home, responsive/closed descendants with no layout are optional.
+    if (!strictHome && (rect.width <= 0 || rect.height <= 0)) return [];
+    return [{
+      index,
+      id: String(element.id || element.getAttribute('aria-labelledby') || element.className).slice(0, 120),
+      opacity: Number.parseFloat(style.opacity || '1'),
+      transform: style.transform,
+      pending: element.getAnimations().some(animation => ['opacity', 'transform'].includes(animation.transitionProperty) && animation.playState !== 'finished'),
+      visibility: style.visibility,
+      display: style.display,
+      contentVisibility: style.contentVisibility,
+      width: rect.width,
+      height: rect.height,
+    }];
   });
+  const hidden = snapshots.filter(item => (
+    item.pending || item.opacity < 0.98 || item.visibility !== 'visible' || item.display === 'none'
+    || item.contentVisibility === 'hidden' || item.width <= 0 || item.height <= 0
+  ));
+  if (!report) return hidden.length === 0;
+  return {
+    total: snapshots.length,
+    snapshots,
+    hidden,
+    bodyTextLength: document.body.innerText.length,
+    scrollWidth: document.documentElement.scrollWidth,
+    viewportWidth: window.innerWidth,
+  };
+}
 
-  if (state.total < 6) {
-    throw new Error(`home reveal inventory incomplete before capture: ${state.total} (expected at least 6)`);
+async function settleRevealState(page, route, timeout = 5000) {
+  const strictHome = route === '/';
+  // Wait for actual observer/transition convergence, not an arbitrary sleep.
+  await page.waitForFunction(revealCaptureProbe, { strictHome, report: false }, { timeout }).catch(() => {});
+  const state = await page.evaluate(revealCaptureProbe, { strictHome, report: true });
+  if (strictHome && state.total < 6) {
+    throw new Error('home reveal inventory incomplete before capture: ' + state.total + ' (expected at least 6)');
   }
   if (state.hidden.length) {
-    throw new Error(`home reveal content hidden before animation freeze: ${JSON.stringify(state.hidden)}`);
+    throw new Error('reveal content hidden before animation freeze: ' + route + ' ' + JSON.stringify(state.hidden));
   }
-  if (state.bodyTextLength < 4000) {
-    throw new Error(`home body text unexpectedly short before capture: ${state.bodyTextLength}`);
+  if (strictHome && state.bodyTextLength < 4000) {
+    throw new Error('home body text unexpectedly short before capture: ' + state.bodyTextLength);
   }
-  if (state.scrollWidth > state.viewportWidth) {
-    throw new Error(`home horizontal overflow before capture: ${state.scrollWidth} > ${state.viewportWidth}`);
+  if (strictHome && state.scrollWidth > state.viewportWidth) {
+    throw new Error('home horizontal overflow before capture: ' + state.scrollWidth + ' > ' + state.viewportWidth);
   }
   return state;
 }
 
-async function validateHomeCaptureState(page, route) {
-  if (route !== '/') return null;
-  const state = await page.evaluate(() => {
-    const reveals = Array.from(document.querySelectorAll('[data-visual-parity-settled="1"]'));
-    const hidden = reveals.filter((element) => {
-      const style = getComputedStyle(element);
-      const rect = element.getBoundingClientRect();
-      return Number.parseFloat(style.opacity || '1') < 0.98
-        || style.visibility === 'hidden'
-        || style.display === 'none'
-        || style.contentVisibility === 'hidden'
-        || rect.width <= 0
-        || rect.height <= 0;
-    });
-    return {
-      total: reveals.length,
-      visible: reveals.length - hidden.length,
-      hidden: hidden.map((element) => element.id || element.getAttribute('aria-labelledby') || element.className),
-    };
-  });
-  if (state.total < 6 || state.visible !== state.total) {
-    throw new Error(`home capture state lost after animation freeze: ${JSON.stringify(state)}`);
+async function validateRevealCaptureState(page, route, before) {
+  const after = await page.evaluate(revealCaptureProbe, { strictHome: route === '/', report: true });
+  if (after.total !== before.total || after.hidden.length || after.snapshots.some((item, index) => {
+    const original = before.snapshots[index];
+    return item.index !== original.index || item.id !== original.id
+      || item.transform !== original.transform || Math.abs(item.opacity - original.opacity) > 0.005;
+  })) {
+    throw new Error('reveal capture state lost after animation freeze: ' + route + ' ' + JSON.stringify({ before, after }));
   }
-  return state;
+  return after;
+}
+
+// Measure real authored entry effects; never manufacture visibility for a hero.
+function heroCaptureProbe(report) {
+  const selector = '.h-hero-title, .h-hero-tagline, .h-sacred-block, .h-hero-desc, .h-hero-search-wrap, .h-rule';
+  const state = Array.from(document.querySelectorAll(selector)).flatMap((element, index) => {
+    const rect = element.getBoundingClientRect();
+    const title = element.matches('.h-hero-title');
+    const decorative = element.matches('.h-rule');
+    // Optional responsive decorations may legitimately have no layout box.
+    if (!title && (rect.width <= 0 || rect.height <= 0)) return [];
+    let opacity = 1;
+    let rendered = rect.width > 0 && rect.height > 0;
+    for (let node = element; node; node = node.parentElement) {
+      const style = getComputedStyle(node);
+      opacity *= Number.parseFloat(style.opacity || '1');
+      if (style.display === 'none' || style.visibility !== 'visible' || style.contentVisibility === 'hidden') rendered = false;
+    }
+    const pending = element.getAnimations().some(animation => {
+      if (!['h-fade-up', 'h-fade-in'].includes(animation.animationName)) return false;
+      const end = animation.effect.getComputedTiming().endTime;
+      return animation.playState !== 'finished' && !(typeof animation.currentTime === 'number' && animation.currentTime >= end - 1);
+    });
+    // Rules can be intentionally translucent (e.g. the biography divider at .3).
+    // Their authored state must survive the capture, not meet a text-opacity rule.
+    const visible = rendered && opacity > 0;
+    const ready = !pending && (decorative || (rendered && opacity >= 0.98));
+    return [{ index, element: element.className, decorative, opacity, rendered, pending, visible, ready }];
+  });
+  return report ? state : state.every(item => item.ready);
+}
+
+async function settleHeroCaptureState(page, route, timeout = 5000) {
+  try {
+    await page.waitForFunction(heroCaptureProbe, false, { timeout });
+  } catch (error) {
+    throw new Error('hero capture content hidden or unsettled before animation freeze: ' + route + ' ' + JSON.stringify(await page.evaluate(heroCaptureProbe, true)));
+  }
+  return page.evaluate(heroCaptureProbe, true);
+}
+
+async function freezeCaptureAnimations(page) {
+  // Pausing preserves forward-filled final keyframes; animation:none cancels them.
+  // Observer-driven reveal classes already reached their natural visible state.
+  await page.addStyleTag({ content: `
+    *, *::before, *::after { animation-play-state: paused !important; transition: none !important; caret-color: transparent !important; }
+  ` });
+}
+
+async function validateHeroCaptureState(page, route, before) {
+  const after = await page.evaluate(heroCaptureProbe, true);
+  if (after.length !== before.length || after.some((item, index) => {
+    const original = before[index];
+    return !item.ready || item.index !== original.index || item.element !== original.element
+      || item.rendered !== original.rendered || item.decorative !== original.decorative
+      || Math.abs(item.opacity - original.opacity) > 0.005;
+  })) {
+    throw new Error('hero capture state lost after animation freeze: ' + route + ' ' + JSON.stringify({ before, after }));
+  }
+  return after;
+}
+
+// Image readiness belongs to the actual captured surface, not a successful HTTP
+// request or an elapsed sleep. Closed/hidden optional images are not required;
+// an image in a displayed editorial cover must actually be rendered.
+function mediaCaptureProbe({ report, fullPage }) {
+  const covers = '.h-featured-img-wrap, .h-article-thumb:not(.h-article-thumb--planned)';
+  function surface(node) {
+    const rect = node.getBoundingClientRect();
+    let opacity = 1, visible = rect.width > 0 && rect.height > 0;
+    for (let e = node; e; e = e.parentElement) {
+      const css = getComputedStyle(e);
+      opacity *= Number(css.opacity);
+      if (css.display === 'none' || css.visibility !== 'visible' || css.contentVisibility === 'hidden') visible = false;
+    }
+    const inScope = fullPage || (rect.bottom > 0 && rect.right > 0 && rect.top < innerHeight && rect.left < innerWidth);
+    return { visible: visible && opacity > 0.01 && inScope, opacity };
+  }
+  const images = Array.from(document.images).flatMap((img, index) => {
+    const cover = img.closest(covers);
+    const requiredCover = cover && surface(cover).visible;
+    const rendered = surface(img);
+    if (!requiredCover && !rendered.visible) return [];
+    const src = img.currentSrc || img.getAttribute('src') || '';
+    const allowedBroken = !requiredCover && img.dataset.brokenOk === '1';
+    const ready = Boolean(src && img.complete && img.naturalWidth > 0 && img.naturalHeight > 0);
+    return [{ index, src, cover: Boolean(requiredCover), rendered: rendered.visible, opacity: rendered.opacity,
+      complete: img.complete, width: img.naturalWidth, height: img.naturalHeight,
+      allowedBroken, ready: rendered.visible && (ready || allowedBroken), decodedRequired: ready }];
+  });
+  const errors = images.filter(item => !item.ready);
+  return report ? { images, errors } : errors.length === 0;
+}
+
+async function settleMediaCaptureState(page, route, fullPage = FULL_PAGE, timeout = 15000) {
+  try {
+    await page.waitForFunction(mediaCaptureProbe, { report: false, fullPage }, { timeout });
+  } catch (error) {
+    throw new Error('media not ready before capture: ' + route + ' ' + JSON.stringify(await page.evaluate(mediaCaptureProbe, { report: true, fullPage })), { cause: error });
+  }
+  const state = await page.evaluate(mediaCaptureProbe, { report: true, fullPage });
+  if (state.errors.length) throw new Error('media not ready before capture: ' + route + ' ' + JSON.stringify(state.errors));
+  const decoded = await page.evaluate(async ({ indexes, timeout }) => {
+    const images = Array.from(document.images);
+    let timer;
+    try {
+      return await Promise.race([
+        Promise.all(indexes.map(async index => {
+          try { await images[index].decode(); return null; }
+          catch (error) { return { index, error: String(error) }; }
+        })),
+        new Promise(resolve => { timer = setTimeout(() => resolve([{ error: 'image decode timeout' }]), timeout); }),
+      ]);
+    } finally { clearTimeout(timer); }
+  }, { indexes: state.images.filter(item => item.decodedRequired).map(item => item.index), timeout });
+  if (decoded.some(Boolean)) throw new Error('media decode failed before capture: ' + route + ' ' + JSON.stringify(decoded.filter(Boolean)));
+  const after = await page.evaluate(mediaCaptureProbe, { report: true, fullPage });
+  assertMediaCaptureState(route, state, after);
+  return after;
+}
+
+function assertMediaCaptureState(route, before, after) {
+  if (after.errors.length || after.images.length !== before.images.length || after.images.some((item, index) => {
+    const original = before.images[index];
+    return item.index !== original.index || item.src !== original.src || item.width !== original.width ||
+      item.height !== original.height || item.cover !== original.cover || item.decodedRequired !== original.decodedRequired ||
+      (item.cover && Math.abs(item.opacity - original.opacity) > 0.005);
+  })) throw new Error('media capture state changed: ' + route + ' ' + JSON.stringify({ before, after }));
+}
+
+async function validateMediaCaptureState(page, route, before, fullPage = FULL_PAGE) {
+  const after = await page.evaluate(mediaCaptureProbe, { report: true, fullPage });
+  assertMediaCaptureState(route, before, after);
+  return after;
 }
 
 async function screenshot(page, baseUrl, route, viewport, outFile) {
@@ -264,26 +373,11 @@ async function screenshot(page, baseUrl, route, viewport, outFile) {
   await page.goto(url, { waitUntil: 'networkidle', timeout: 30_000 }).catch((e) => {
     throw new Error(`goto ${url} failed: ${e.message}`);
   });
-  // Force eager loading for ALL images and decode them before the warm-scroll pass.
-  await page.evaluate(async () => {
-    const imgs = Array.from(document.querySelectorAll('img'));
-    imgs.forEach((img) => { try { img.loading = 'eager'; } catch {} });
-    imgs.forEach((img) => {
-      const ds = img.getAttribute('data-src');
-      if (ds && !img.src) img.src = ds;
-      const dss = img.getAttribute('data-srcset');
-      if (dss && !img.srcset) img.srcset = dss;
-    });
-    await Promise.allSettled(
-      imgs.map((img) => (img.complete && img.naturalWidth > 0)
-        ? img.decode().catch(() => undefined)
-        : new Promise((res) => {
-            img.addEventListener('load', () => res(), { once: true });
-            img.addEventListener('error', () => res(), { once: true });
-            setTimeout(res, 8000);
-          })),
-    );
-  }).catch(() => {});
+  // Eager scheduling is capture setup, not a repair of missing product URLs.
+  // Never synthesize src/srcset from data attributes: the real runtime owns them.
+  await page.evaluate(() => {
+    for (const img of document.images) img.loading = 'eager';
+  });
   await page.evaluate(async () => {
     const h = document.documentElement.scrollHeight;
     // Warm up long pages twice: lazy media/intersection observers and sticky rails
@@ -298,39 +392,70 @@ async function screenshot(page, baseUrl, route, viewport, outFile) {
   }).catch(() => {});
 
   // A coarse scroll can skip IntersectionObserver delivery on long mobile pages.
-  // Visit every home reveal section like a real reader before proving visibility.
-  await primeHomeRevealObservers(page, route);
+  // Visit every applicable reveal section like a real reader before proving visibility.
+  await primeRevealObservers(page, route);
 
-  // Fail closed on a real hidden-home state. Only already-visible reveal sections
-  // receive a capture marker, so the screenshot harness cannot mask a runtime bug.
-  await settleHomeRevealState(page, route);
+  // Fail closed if product content has not naturally appeared.
+  const revealsBefore = await settleRevealState(page, route);
+  const heroBefore = await settleHeroCaptureState(page, route);
+  const mediaBefore = await settleMediaCaptureState(page, route);
 
   // Freeze only after observers, lazy media and reveal animations have reached
-  // their final state. The capture marker preserves that proven state while
-  // removing timing variance from the screenshot itself.
-  await page.addStyleTag({
-    content: `
-      *, *::before, *::after { animation: none !important; transition: none !important; caret-color: transparent !important; }
-      .lazyload, [data-lazy], img[loading="lazy"] { animation: none !important; }
-      [data-visual-parity-settled="1"] {
-        opacity: 1 !important;
-        visibility: visible !important;
-        transform: none !important;
-        content-visibility: visible !important;
-      }
-    `,
-  }).catch(() => {});
+  // their final state. Never add reveal classes or force visibility for capture.
+  await freezeCaptureAnimations(page);
 
   await page.waitForLoadState('networkidle', { timeout: 10_000 }).catch(() => {});
-  await page.waitForFunction(() => {
-    const imgs = Array.from(document.querySelectorAll('img'));
-    return imgs.every((img) => img.complete && (img.naturalWidth > 0 || img.dataset.brokenOk === '1'));
-  }, { timeout: 15_000 }).catch(() => {});
   await page.waitForTimeout(400);
-  await validateHomeCaptureState(page, route);
+  await validateRevealCaptureState(page, route, revealsBefore);
+  await validateHeroCaptureState(page, route, heroBefore);
+  await validateMediaCaptureState(page, route, mediaBefore);
   // Always ensure outFile dir exists (defensive for retry)
   fs.mkdirSync(path.dirname(outFile), { recursive: true });
   await page.screenshot({ path: outFile, fullPage: FULL_PAGE });
+}
+
+// Select first; publish once. A failed publication must never retain a best verdict.
+async function captureBestPair(files, maxAttempts, threshold, captureAttempt, io = fs) {
+  let scratch;
+  try {
+    for (const file of files) io.rmSync(file, { force: true });
+    scratch = io.mkdtempSync(path.join(path.dirname(files[0]), '.capture-'));
+    let best = null;
+    let chosenFiles = null;
+    let lastError = null;
+    for (let attempt = 1; attempt <= maxAttempts; attempt++) {
+      const attemptDir = path.join(scratch, String(attempt));
+      io.mkdirSync(attemptDir);
+      const candidateFiles = files.map(file => path.join(attemptDir, path.basename(file)));
+      try {
+        const d = await captureAttempt(candidateFiles, attempt);
+        if (!Number.isFinite(d.diffPct) || d.diffPct < 0 || d.diffPct > 100) {
+          throw new Error('invalid capture diff percentage');
+        }
+        if (!best || d.diffPct < best.diffPct) {
+          best = { ...d, attempts: attempt };
+          chosenFiles = candidateFiles;
+        }
+        if (d.diffPct <= threshold) break;
+      } catch (error) { lastError = error; }
+    }
+    if (!best) throw lastError || new Error('screenshot failed');
+    for (const [index, file] of files.entries()) io.copyFileSync(chosenFiles[index], file);
+    io.rmSync(scratch, { recursive: true, force: true });
+    return best;
+  } catch (error) {
+    const cleanupErrors = [];
+    for (const file of files) {
+      try { io.rmSync(file, { force: true }); }
+      catch (cleanupError) { cleanupErrors.push(cleanupError.message); }
+    }
+    if (scratch) {
+      try { io.rmSync(scratch, { recursive: true, force: true }); }
+      catch (cleanupError) { cleanupErrors.push(cleanupError.message); }
+    }
+    const detail = cleanupErrors.length ? '; cleanup: ' + cleanupErrors.join('; ') : '';
+    throw new Error('capture pair failed: ' + error.message + detail, { cause: error });
+  }
 }
 
 function diffPng(aFile, bFile, diffFile) {
@@ -468,8 +593,10 @@ function writeSummary(OUT_DIR, summary) {
   } catch (_) {}
 }
 
+module.exports = { captureBestPair, primeRevealObservers, settleRevealState, validateRevealCaptureState, settleHeroCaptureState, freezeCaptureAnimations, validateHeroCaptureState, settleMediaCaptureState, validateMediaCaptureState };
+
 // ---------- main ----------
-(async () => {
+if (require.main === module) (async () => {
   ({ default: pixelmatch } = await import('pixelmatch'));
   console.log(`[visual-parity] Starting at ${new Date().toISOString()}`);
   console.log(`[visual-parity] Node ${process.version}, cwd ${process.cwd()}`);
@@ -519,8 +646,9 @@ function writeSummary(OUT_DIR, summary) {
     console.error('[visual-parity] HINT: Run `npx playwright install --with-deps chromium` first.');
   }
 
-  const summary = { startedAt: new Date().toISOString(), threshold: THRESHOLD_PCT, routes: [] };
+  const summary = { startedAt: new Date().toISOString(), threshold: THRESHOLD_PCT, requestedRoutes: ROUTES, routes: [] };
   let failed = 0;
+  let captureFailed = 0;
 
   if (chromiumFailed) {
     summary.error = `chromium-launch-failed: ${chromiumError}`;
@@ -559,24 +687,25 @@ function writeSummary(OUT_DIR, summary) {
       const legacyFile = path.join(routeDir, `legacy-${vp.name}.png`);
       const distFile = path.join(routeDir, `dist-${vp.name}.png`);
       const diffFile = path.join(routeDir, `diff-${vp.name}.png`);
-      const MAX_ATTEMPTS = 3;
-      let best = null; let lastError = null;
-      for (let attempt = 1; attempt <= MAX_ATTEMPTS; attempt++) {
-        try {
-          const legacyPage = await context.newPage();
-          const distPage = await context.newPage();
-          await screenshot(legacyPage, legacyUrl, route, vp, legacyFile);
-          await screenshot(distPage, distUrl, route, vp, distFile);
-          await legacyPage.close().catch(() => {});
-          await distPage.close().catch(() => {});
-          const d = diffPng(legacyFile, distFile, diffFile);
-          if (!best || d.diffPct < best.diffPct) best = { ...d, attempts: attempt };
-          if (d.diffPct <= THRESHOLD_PCT) break;
-        } catch (e) { lastError = e; }
-      }
-      if (!best) {
+      let best;
+      try {
+        best = await captureBestPair([legacyFile, distFile, diffFile], 3, THRESHOLD_PCT, async candidateFiles => {
+          let legacyPage, distPage;
+          try {
+            legacyPage = await context.newPage();
+            distPage = await context.newPage();
+            await screenshot(legacyPage, legacyUrl, route, vp, candidateFiles[0]);
+            await screenshot(distPage, distUrl, route, vp, candidateFiles[1]);
+            return diffPng(...candidateFiles);
+          } finally {
+            if (legacyPage) await legacyPage.close().catch(() => {});
+            if (distPage) await distPage.close().catch(() => {});
+          }
+        });
+      } catch (error) {
         failed++;
-        const errMsg = lastError ? `ERROR: ${lastError.message}` : 'screenshot failed';
+        captureFailed++;
+        const errMsg = `ERROR: ${error.message}`;
         if (!QUIET) console.log(`❌ ${route} ${vp.name}: ${errMsg}`);
         routeResult.viewports[vp.name] = { pass: false, error: errMsg };
         continue;
@@ -604,6 +733,7 @@ function writeSummary(OUT_DIR, summary) {
 
   summary.finishedAt = new Date().toISOString();
   summary.failed = failed;
+  summary.captureFailed = captureFailed;
   writeSummary(OUT_DIR, summary);
 
   if (!QUIET) {
@@ -612,6 +742,8 @@ function writeSummary(OUT_DIR, summary) {
     else console.log(`❌ visual parity FAILED for ${failed} pair(s) (legacy vs dist). See ${path.relative(ROOT, OUT_DIR)}/`);
   }
 
+  // Diagnostic pixel differences may warn; missing/invalid capture evidence may not.
+  if (captureFailed > 0) process.exit(2);
   if (failed > 0 && !WARN_ONLY) process.exit(1);
 })().catch((e) => {
   console.error('FATAL', e);

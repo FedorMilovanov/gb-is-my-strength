@@ -222,6 +222,7 @@ html[data-reader-motion="reduced"] *::after {
    its existing measured-height budget instead of forcing page breaks. */
 @media print {
   .context-links > a[href],
+  .context-links > .gill-linked-card,
   .series-card {
     break-inside: avoid-page;
   }

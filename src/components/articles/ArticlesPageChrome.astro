@@ -8,6 +8,7 @@
  * asset revisions and SITE_CONFIG are retained. №8 owns the new presentation,
  * not the retired loader recipe or its home.css interaction adapters.
  */
+import { assetUrl } from '@/lib/asset-version.js';
 import ReaderPreferencesHead from '@/components/reader-platform/ReaderPreferencesHead.astro';
 import JournalFontPreloads from '@/components/journal/JournalFontPreloads.astro';
 import ArticlesMasthead from './ArticlesMasthead.astro';
@@ -39,7 +40,7 @@ const mobileChrome = mobileChromeFor('/articles/');
   <meta name="geo.region" content="RU-SPE">
   <meta name="geo.placename" content="Санкт-Петербург">
   <link rel="canonical" href="https://gospod-bog.ru/articles/">
-  <link rel="alternate" type="application/rss+xml" title="Господь Бог — Сила Моя — RSS" href="https://gospod-bog.ru/feed.xml">
+  <link rel="alternate" type="application/rss+xml" title="Господь Бог — Сила Моя — RSS" href="/feed.xml">
 
   <!-- Open Graph -->
   <meta property="og:type" content="website">
@@ -178,10 +179,10 @@ const mobileChrome = mobileChromeFor('/articles/');
   <link rel="icon" type="image/png" sizes="48x48" href="/favicon-48.png">
   <link rel="icon" type="image/png" sizes="120x120" href="/favicon-120.png">
   <link rel="icon" type="image/png" sizes="192x192" href="/icons/icon-192.png">
-  <link rel="manifest" href="https://gospod-bog.ru/manifest.json">
-  <link rel="preload" as="style" href="../fonts/fonts.css?v=14332eea">
+  <link rel="manifest" href="/manifest.json">
+  <link rel="preload" as="style" href={assetUrl('fonts/fonts.css')}>
   <JournalFontPreloads catalogOpening />
-<link rel="stylesheet" href="../fonts/fonts.css?v=14332eea">
+<link rel="stylesheet" href={assetUrl('fonts/fonts.css')}>
 
   <!-- Yandex.Metrika counter -->
   <script type="text/javascript" is:inline>
@@ -198,7 +199,7 @@ const mobileChrome = mobileChromeFor('/articles/');
   <!-- Anti-FOUC -->
 
   <!-- Styles -->
-  <link rel="stylesheet" href="../css/site.css?v=362acb63">
+  <link rel="stylesheet" href={assetUrl('css/site.css')}>
 
   <script is:inline>
 window.SITE_CONFIG = {
@@ -231,8 +232,8 @@ window.SITE_CONFIG = {
   }
 };
 </script>
-  <link rel="stylesheet" href="../css/command-palette.css?v=3b88813f">
-    <link rel="stylesheet" href="../css/mobile-hotfix.css?v=9cfd6aee">
+  <link rel="stylesheet" href={assetUrl('css/command-palette.css')}>
+    <link rel="stylesheet" href={assetUrl('css/mobile-hotfix.css')}>
   <!-- Route-local no-script navigation: keep Astro from hoisting this CSS. -->
   <noscript><style is:inline>html { scroll-behavior: auto; }</style></noscript>
 </head>

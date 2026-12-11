@@ -39,7 +39,8 @@ function validateArtifact(artifact, label, runId, controlPlaneSha) {
   assert.ok(Number.isSafeInteger(artifact.id) && artifact.id > 0, `${label} artifact ID is missing`);
   assert.ok(Number.isSafeInteger(artifact.size_in_bytes) && artifact.size_in_bytes > 0, `${label} artifact is empty`);
   assert.match(normalize(artifact.digest), DIGEST_RE, `${label} artifact digest is missing or invalid`);
-  if (artifact.workflow_run) {
+  assert.ok(artifact.workflow_run, `${label} artifact lacks workflow identity`);
+  {
     assert.equal(artifact.workflow_run.id, runId, `${label} artifact run ID mismatch`);
     assert.equal(normalize(artifact.workflow_run.head_sha).toLowerCase(), controlPlaneSha, `${label} artifact control-plane SHA mismatch`);
   }
@@ -52,12 +53,33 @@ function requireOneArtifact(artifacts, name, label, runId, controlPlaneSha) {
   return matching[0];
 }
 
-function readVerifiedReports({ witnessDirectory, repository, controlPlaneSha, runId, runAttempt, candidateArtifact }) {
-  const genericEntry = readOneReport(witnessDirectory, GENERIC_REPORT_BASENAME);
+
+function assertLegacyTtsEvidence(evidence) {
+  const keys = ['legacy-bibliography', 'legacy-findings', 'legacy-runtime'];
+  assert.ok(evidence && typeof evidence === 'object' && !Array.isArray(evidence), 'modern TTS witness lacks legacy byte evidence');
+  assert.deepEqual(Object.keys(evidence).sort(), [...keys].sort(), 'legacy TTS witness resource set mismatch');
+  for (const key of keys) {
+    const row = evidence[key];
+    assert.ok(row && Number.isSafeInteger(row.bytes) && row.bytes > 0, 'legacy TTS witness invalid byte count: ' + key);
+    assert.match(String(row.sha256 || ''), DIGEST_RE, 'legacy TTS witness invalid digest: ' + key);
+    if (key === 'legacy-runtime') {
+      assert.match(String(row.path || ''), /^\/js\/site\.js\?v=[a-f0-9]{8}$/, 'legacy TTS witness invalid runtime revision');
+    } else {
+      assert.equal(row.path, key === 'legacy-bibliography' ? '/nagornaya/istochniki/' : '/nagornaya/nakhodki/', 'legacy TTS witness wrong route: ' + key);
+    }
+    const expected = new URL(row.path, 'https://gospod-bog.ru');
+    const actual = new URL(row.url);
+    assert.equal(actual.origin, expected.origin, 'legacy TTS witness origin mismatch: ' + key);
+    assert.equal(actual.pathname, expected.pathname, 'legacy TTS witness URL path mismatch: ' + key);
+    assert.deepEqual(actual.searchParams.getAll('v'), expected.searchParams.getAll('v'), 'legacy TTS witness URL revision mismatch: ' + key);
+  }
+}
+
+function readVerifiedReports({ witnessDirectory, repository, controlPlaneSha, runId, runAttempt, producerAttempt, candidateArtifact, genericEntry }) {
   const ttsEntry = readOneReport(witnessDirectory, TTS_REPORT_BASENAME);
   const generic = genericEntry.value;
   const tts = ttsEntry.value;
-  const runIdentity = `${runId}-${runAttempt}`;
+  const runIdentity = `${runId}-${producerAttempt}`;
   const releaseSha = normalize(generic.releaseSha).toLowerCase();
   assert.match(releaseSha, FULL_SHA_RE, 'generic release witness release SHA is missing or invalid');
   const expectedProvenancePath = `/deployments/${releaseSha}/${runIdentity}.json`;
@@ -96,6 +118,13 @@ function readVerifiedReports({ witnessDirectory, repository, controlPlaneSha, ru
   assert.equal(tts.workflowRunAttempt, runAttempt, 'TTS witness workflow run attempt mismatch');
   assert.equal(tts.liveBaseUrl, 'https://gospod-bog.ru', 'TTS witness live base URL mismatch');
   assert.equal(tts.candidateDigest, generic.candidate.digest, 'TTS witness candidate digest mismatch');
+  if (generic.producer) {
+    assert.deepEqual(tts.producer, generic.producer, 'TTS witness producer identity mismatch');
+    assert.deepEqual(tts.transportArtifact, generic.transportArtifact, 'TTS witness transport artifact mismatch');
+    assert.equal(tts.candidateId, generic.candidate.id, 'TTS witness candidate ID mismatch');
+  } else {
+    assert.equal(tts.producer, undefined, 'legacy evidence cannot mix producer formats');
+  }
   assert.equal(tts.expected?.currentPointerPath, '/deployments/current.json', 'TTS witness current pointer path mismatch');
   assert.equal(tts.expected?.provenancePath, expectedProvenancePath, 'TTS witness provenance path mismatch');
   assert.equal(ttsPassAttempts.length, 1, `expected exactly one TTS PASS attempt, found ${ttsPassAttempts.length}`);
@@ -106,17 +135,19 @@ function readVerifiedReports({ witnessDirectory, repository, controlPlaneSha, ru
   assert.equal(ttsEvidence.discovery?.releaseSha, releaseSha, 'TTS discovery release SHA mismatch');
   assert.equal(ttsEvidence.discovery?.controlPlaneSha, controlPlaneSha, 'TTS discovery control-plane SHA mismatch');
   assert.equal(ttsEvidence.discovery?.workflowRunId, runId, 'TTS witness discovery run ID mismatch');
-  assert.equal(ttsEvidence.discovery?.workflowRunAttempt, runAttempt, 'TTS witness discovery run attempt mismatch');
+  assert.equal(ttsEvidence.discovery?.workflowRunAttempt, producerAttempt, 'TTS witness discovery run attempt mismatch');
   assert.equal(ttsEvidence.discovery?.candidateDigest, generic.candidate.digest, 'TTS discovery candidate digest mismatch');
   assert.equal(ttsEvidence.provenance?.path, expectedProvenancePath, 'TTS witness evidence provenance path mismatch');
   assert.equal(ttsEvidence.provenance?.releaseSha, releaseSha, 'TTS provenance release SHA mismatch');
   assert.equal(ttsEvidence.provenance?.controlPlaneSha, controlPlaneSha, 'TTS provenance control-plane SHA mismatch');
   assert.equal(ttsEvidence.provenance?.workflowRunId, runId, 'TTS witness evidence run ID mismatch');
-  assert.equal(ttsEvidence.provenance?.workflowRunAttempt, runAttempt, 'TTS witness evidence run attempt mismatch');
+  assert.equal(ttsEvidence.provenance?.workflowRunAttempt, producerAttempt, 'TTS witness evidence run attempt mismatch');
   assert.equal(ttsEvidence.provenance?.candidateDigest, generic.candidate.digest, 'TTS provenance candidate digest mismatch');
   assert.ok(Array.isArray(ttsEvidence.routeEvidence) && ttsEvidence.routeEvidence.length >= 2, 'TTS witness route evidence is incomplete');
   assert.ok(ttsEvidence.assets?.controller && ttsEvidence.assets?.engine && ttsEvidence.assets?.noticeCss && ttsEvidence.assets?.serviceWorker, 'TTS witness asset evidence is incomplete');
   assert.equal(ttsEvidence.assets.serviceWorker.lazyTtsPrecache, false, 'TTS witness reports lazy TTS precache');
+  // Historical pre-producer reports remain readable without inventing evidence.
+  if (generic.producer) assertLegacyTtsEvidence(ttsEvidence.legacyLiveEvidence);
 
   return {
     releaseSha,
@@ -245,7 +276,7 @@ async function resolvePushIntervalPulls({
   return { mode: 'push-interval', previousReleaseSha: previousSha, pulls };
 }
 
-module.exports = async function recordDeploymentWitness({ github, context, core, workflowRun, witnessDirectory }) {
+module.exports = async function recordDeploymentWitness({ github, context, core, workflowRun, witnessDirectory, evidenceArtifactIds = null }) {
   assert.ok(github?.rest?.actions, 'github actions client is required');
   assert.ok(github?.rest?.issues, 'github issues client is required');
   assert.ok(github?.rest?.repos, 'github repos client is required');
@@ -267,10 +298,23 @@ module.exports = async function recordDeploymentWitness({ github, context, core,
   assert.ok(Number.isSafeInteger(runAttempt) && runAttempt > 0, 'deployment run attempt must be positive');
 
   const artifacts = await github.paginate(github.rest.actions.listWorkflowRunArtifacts, { owner, repo, run_id: runId, per_page: 100 });
-  const candidateArtifact = requireOneArtifact(artifacts, `pages-release-candidate-${runId}-${runAttempt}`, 'release candidate', runId, controlPlaneSha);
-  const genericArtifact = requireOneArtifact(artifacts, `release-live-deployment-${runId}`, 'generic live witness', runId, controlPlaneSha);
-  const ttsArtifact = requireOneArtifact(artifacts, `tts-live-deployment-${runId}`, 'TTS witness', runId, controlPlaneSha);
-  const verified = readVerifiedReports({ witnessDirectory, repository, controlPlaneSha, runId, runAttempt, candidateArtifact });
+  const genericEntry = readOneReport(witnessDirectory, GENERIC_REPORT_BASENAME);
+  const generic = genericEntry.value;
+  const modern = Object.hasOwn(generic, 'producer');
+  const producerAttempt = modern ? generic.producer?.runAttempt : runAttempt;
+  if (modern) assert.equal(generic.producer?.runId, runId, 'generic producer run ID mismatch');
+  assert.ok(Number.isSafeInteger(producerAttempt) && producerAttempt > 0 && producerAttempt <= runAttempt, 'invalid producer attempt');
+  const candidateArtifact = requireOneArtifact(artifacts, `pages-release-candidate-${runId}-${producerAttempt}`, 'release candidate', runId, controlPlaneSha);
+  const genericName = modern ? `release-live-deployment-${runId}-${runAttempt}` : `release-live-deployment-${runId}`;
+  const ttsName = modern ? `tts-live-deployment-${runId}-${runAttempt}` : `tts-live-deployment-${runId}`;
+  if (!modern) assert.ok(!artifacts.some(a => a.name.startsWith(`release-live-deployment-${runId}-`) || a.name.startsWith(`tts-live-deployment-${runId}-`)), 'legacy witness cannot substitute attempt-specific evidence');
+  const genericArtifact = requireOneArtifact(artifacts, genericName, 'generic live witness', runId, controlPlaneSha);
+  const ttsArtifact = requireOneArtifact(artifacts, ttsName, 'TTS witness', runId, controlPlaneSha);
+  if (evidenceArtifactIds) {
+    assert.equal(genericArtifact.id, evidenceArtifactIds.generic, 'resolved generic artifact ID changed');
+    assert.equal(ttsArtifact.id, evidenceArtifactIds.tts, 'resolved TTS artifact ID changed');
+  }
+  const verified = readVerifiedReports({ witnessDirectory, repository, controlPlaneSha, runId, runAttempt, producerAttempt, candidateArtifact, genericEntry });
   const releaseSha = verified.releaseSha;
 
   const runUrl = `https://github.com/${repository}/actions/runs/${runId}`;
@@ -296,6 +340,7 @@ module.exports = async function recordDeploymentWitness({ github, context, core,
     },
     releaseCandidate: {
       releaseSha,
+      producer: { runId, runAttempt: producerAttempt },
       candidateId: verified.generic.candidate.id,
       digest: verified.generic.candidate.digest,
       bytes: verified.generic.candidate.bytes,
@@ -334,6 +379,7 @@ module.exports = async function recordDeploymentWitness({ github, context, core,
         },
         routes: verified.ttsEvidence.routeEvidence.map((entry) => entry.route),
         assets: verified.ttsEvidence.assets,
+        ...(verified.generic.producer ? { legacyLiveEvidence: verified.ttsEvidence.legacyLiveEvidence } : {}),
       },
     },
   };

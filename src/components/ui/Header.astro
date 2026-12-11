@@ -131,8 +131,66 @@ const drawerLinks = [
     toggle.dataset.astroNavBound = '1';
 
     let returnFocusTo = null;
+    let backgroundInertState = [];
+    let chromeObserver = null;
     const focusableSelector = 'a[href], button:not([disabled]), [tabindex]:not([tabindex="-1"])';
     const desktopMedia = window.matchMedia('(min-width: 901px)');
+
+    function stopChromeObserver() {
+      if (chromeObserver) {
+        chromeObserver.disconnect();
+        chromeObserver = null;
+      }
+    }
+
+    function watchAlternateChrome() {
+      stopChromeObserver();
+      const mcp = document.querySelector('.mobile-chrome');
+      if (!(mcp instanceof HTMLElement) || typeof MutationObserver !== 'function') return;
+      chromeObserver = new MutationObserver(() => {
+        if (isOpen() && getComputedStyle(drawer).display === 'none') {
+          closeDrawer(false);
+        }
+      });
+      chromeObserver.observe(mcp, { attributes: true, attributeFilter: ['class'] });
+    }
+
+    function setBackgroundModality(locked) {
+      if (locked) {
+        backgroundInertState = [];
+        const shell = drawer.parentElement;
+        const candidates = [
+          document.querySelector('.astro-skip-link'),
+          ...(shell ? [...shell.children] : []),
+        ].filter((el, idx, list) => (
+          el instanceof HTMLElement
+          && list.indexOf(el) === idx
+          && el !== drawer
+          && el !== backdrop
+          && el.tagName !== 'SCRIPT'
+          && el.tagName !== 'STYLE'
+          && el.tagName !== 'LINK'
+        ));
+        for (const el of candidates) {
+          backgroundInertState.push({
+            el,
+            inert: el.inert,
+            hasInertAttr: el.hasAttribute('inert'),
+            ariaHidden: el.getAttribute('aria-hidden'),
+          });
+          el.inert = true;
+          el.setAttribute('aria-hidden', 'true');
+        }
+        return;
+      }
+      for (const entry of backgroundInertState) {
+        entry.el.inert = entry.inert;
+        if (!entry.hasInertAttr) entry.el.removeAttribute('inert');
+        if (entry.ariaHidden === null) entry.el.removeAttribute('aria-hidden');
+        else entry.el.setAttribute('aria-hidden', entry.ariaHidden);
+      }
+      backgroundInertState = [];
+    }
 
     function isOpen() {
       return !drawer.hidden && drawer.getAttribute('aria-hidden') === 'false';
@@ -141,6 +199,7 @@ const drawerLinks = [
     function openDrawer() {
       if (isOpen()) return;
       returnFocusTo = document.activeElement instanceof HTMLElement ? document.activeElement : toggle;
+      setBackgroundModality(true);
       backdrop.hidden = false;
       backdrop.setAttribute('aria-hidden', 'false');
       backdrop.classList.add('is-open');
@@ -150,6 +209,7 @@ const drawerLinks = [
       drawer.classList.add('is-open');
       toggle.setAttribute('aria-expanded', 'true');
       toggle.setAttribute('aria-label', 'Закрыть меню разделов');
+      watchAlternateChrome();
       requestAnimationFrame(() => {
         const firstLink = drawer.querySelector('.astro-nav-drawer__list a[href]');
         const target = firstLink instanceof HTMLElement ? firstLink : closeBtn;
@@ -159,6 +219,7 @@ const drawerLinks = [
 
     function closeDrawer(restoreFocus = true) {
       if (!isOpen() && drawer.hidden) return;
+      stopChromeObserver();
       drawer.classList.remove('is-open');
       drawer.hidden = true;
       drawer.inert = true;
@@ -168,6 +229,7 @@ const drawerLinks = [
       backdrop.setAttribute('aria-hidden', 'true');
       toggle.setAttribute('aria-expanded', 'false');
       toggle.setAttribute('aria-label', 'Открыть меню разделов');
+      setBackgroundModality(false);
       if (restoreFocus) {
         const target = returnFocusTo && returnFocusTo.isConnected && returnFocusTo.getClientRects().length
           ? returnFocusTo
@@ -469,13 +531,22 @@ const drawerLinks = [
       .astro-header__controls.mobile-controls {
         margin-left: auto;
       }
-      .astro-header__controls.mobile-controls .astro-header__menu-btn {
+      .astro-header__controls.mobile-controls .gb-nav-action-icon {
+        width: 44px;
+        min-width: 44px;
+        height: 44px;
+        min-height: 44px;
+      }
+      .astro-header__controls.mobile-controls .astro-header__menu-btn[data-astro-nav-bound="1"] {
         display: inline-flex;
       }
     }
     @media (max-width: 460px) {
-      .astro-header__controls.mobile-controls .gb-nav-action-icon {
+      .astro-header__controls.mobile-controls:has(.astro-header__menu-btn[data-astro-nav-bound="1"]) .gb-nav-action-icon {
         display: none;
+      }
+      body:has(#hMobileMenuBtn) .astro-header__controls.mobile-controls .gb-nav-action-icon {
+        display: inline-flex;
       }
     }
     /* Mobile article chrome owns the top surface while its alternate reader
