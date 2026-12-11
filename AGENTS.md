@@ -29,6 +29,8 @@
 полный environment inventory или запускать все repository checks. Возможности среды
 проверяются только когда выбранные команды от них зависят.
 
+При выборе инструментов применяй [общий ресурсный протокол AuditRepo](https://github.com/FedorMilovanov/AuditRepo/blob/main/LOCAL_EXECUTION_RESOURCE_PROTOCOL.md): авторизованный прямой API/CLI/SDK для поддерживаемых операций, квотируемые инструменты по конкретной необходимости, без ослабления проверок.
+
 ## 2. Minimum lane record
 
 ```md
