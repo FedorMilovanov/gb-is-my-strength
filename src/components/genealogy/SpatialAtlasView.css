@@ -1,0 +1,498 @@
+.g09-spatial {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  flex: 1;
+  min-height: 0;
+  width: 100%;
+  background: var(--genealogy-bg);
+  color: var(--genealogy-text);
+  font-family: "Lora", Georgia, serif;
+}
+
+.g09-topbar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px 14px;
+  padding: 8px 14px;
+  background: var(--genealogy-panel);
+  border-bottom: 1px solid var(--genealogy-border);
+  z-index: 15;
+}
+
+.g09-topbar__brand {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-width: 0;
+}
+
+.g09-topbar__medallion {
+  width: 38px;
+  height: 38px;
+  border-radius: 50%;
+  display: grid;
+  place-items: center;
+  background: var(--genealogy-active-bg);
+  border: 1.5px solid var(--genealogy-gold);
+  color: var(--genealogy-gold);
+  flex-shrink: 0;
+}
+
+.g09-topbar__titles {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+
+.g09-topbar__titles strong {
+  font-size: 16px;
+  line-height: 1.2;
+  color: var(--genealogy-text);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.g09-topbar__titles span {
+  font-size: 11.5px;
+  color: var(--genealogy-muted);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.g09-topbar__breadcrumbs,
+.g09-topbar__actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+}
+
+.g09-level-badge {
+  display: inline-flex;
+  align-items: center;
+  min-height: 34px;
+  padding: 4px 12px;
+  border-radius: 999px;
+  border: 1px solid var(--genealogy-border);
+  background: var(--genealogy-bg);
+  color: var(--genealogy-muted);
+  font-size: 11.5px;
+}
+
+.g09-btn,
+.g09-icon-btn,
+.g09-chip,
+.g09-quick-btn,
+.g09-era-btn {
+  min-height: 44px;
+  min-width: 44px;
+  font: inherit;
+  cursor: pointer;
+}
+
+.g09-btn {
+  padding: 8px 12px;
+  border-radius: 10px;
+  border: 1px solid var(--genealogy-border);
+  background: var(--genealogy-bg);
+  color: var(--genealogy-text);
+  font-size: 12.5px;
+  line-height: 1.2;
+}
+
+.g09-btn--accent {
+  border-color: var(--genealogy-gold);
+  background: var(--genealogy-active-bg);
+  color: var(--genealogy-active-text);
+  font-weight: 700;
+}
+
+.g09-workspace {
+  position: relative;
+  display: flex;
+  flex: 1;
+  min-height: 0;
+  overflow: hidden;
+}
+
+.g09-left-rail,
+.g09-right-rail {
+  width: 248px;
+  flex: 0 0 248px;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  padding: 10px;
+  background: var(--genealogy-panel);
+  overflow-y: auto;
+  z-index: 12;
+}
+
+.g09-left-rail {
+  border-right: 1px solid var(--genealogy-border);
+}
+
+.g09-right-rail {
+  width: 272px;
+  flex: 0 0 272px;
+  border-left: 1px solid var(--genealogy-border);
+}
+
+.g09-rail-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  font-size: 11.5px;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--genealogy-gold);
+}
+
+.g09-icon-btn {
+  width: 44px;
+  height: 44px;
+  padding: 0;
+  border-radius: 10px;
+  border: 1px solid var(--genealogy-border);
+  background: var(--genealogy-bg);
+  color: var(--genealogy-text);
+  font-size: 16px;
+}
+
+.g09-era-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  gap: 6px;
+}
+
+.g09-era-btn {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 8px 10px;
+  border-radius: 11px;
+  border: 1px solid var(--genealogy-border);
+  background: var(--genealogy-bg);
+  color: var(--genealogy-text);
+  text-align: left;
+}
+
+.g09-era-btn.is-active {
+  border-color: var(--genealogy-gold);
+  background: var(--genealogy-active-bg);
+}
+
+.g09-era-btn__roman {
+  width: 28px;
+  height: 28px;
+  border-radius: 50%;
+  display: grid;
+  place-items: center;
+  border: 1px solid var(--genealogy-gold);
+  color: var(--genealogy-gold);
+  font-size: 11.5px;
+  font-weight: 700;
+  flex-shrink: 0;
+}
+
+.g09-era-btn__text {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+
+.g09-era-btn__text strong {
+  font-size: 12.5px;
+  line-height: 1.25;
+}
+
+.g09-era-btn__text small {
+  font-size: 10.5px;
+  color: var(--genealogy-muted);
+}
+
+.g09-rail-footer {
+  margin-top: auto;
+  padding-top: 8px;
+  border-top: 1px solid var(--genealogy-border);
+  font-size: 11.5px;
+}
+
+.g09-rail-footer a {
+  color: var(--genealogy-gold);
+  text-decoration: underline;
+}
+
+.g09-stage {
+  position: relative;
+  flex: 1;
+  min-width: 0;
+  min-height: 300px;
+  overflow: hidden;
+  touch-action: none;
+}
+
+.g09-svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+  cursor: grab;
+  user-select: none;
+}
+
+.g09-svg:active {
+  cursor: grabbing;
+}
+
+.g09-node--interactive {
+  cursor: pointer;
+}
+
+.g09-node--interactive:focus-visible rect,
+.g09-node--interactive:focus-visible circle {
+  stroke-width: 3.2;
+}
+
+.g09-legend {
+  position: absolute;
+  left: 50%;
+  bottom: 12px;
+  transform: translateX(-50%);
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 8px 14px;
+  max-width: calc(100% - 24px);
+  padding: 7px 14px;
+  border-radius: 999px;
+  border: 1px solid var(--genealogy-border);
+  background: color-mix(in srgb, var(--genealogy-panel) 92%, transparent);
+  backdrop-filter: blur(8px);
+  font-size: 11px;
+  color: var(--genealogy-muted);
+  pointer-events: none;
+}
+
+.g09-legend span {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  white-space: nowrap;
+}
+
+.g09-legend i {
+  display: inline-block;
+  width: 14px;
+  height: 3px;
+  border-radius: 2px;
+}
+
+.g09-legend i.is-dashed {
+  height: 0;
+  border-top: 2px dashed;
+  background: transparent;
+}
+
+.g09-minimap-box {
+  padding: 8px;
+  border-radius: 12px;
+  border: 1px solid var(--genealogy-border);
+  background: var(--genealogy-bg);
+}
+
+.g09-minimap-box__label {
+  font-size: 11px;
+  color: var(--genealogy-muted);
+  margin-bottom: 5px;
+}
+
+.g09-minimap {
+  display: block;
+  width: 100%;
+  height: auto;
+  cursor: pointer;
+  border-radius: 8px;
+  border: 1px solid var(--genealogy-border);
+}
+
+.g09-zoom-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 4px;
+  margin-top: 8px;
+}
+
+.g09-zoom-row span {
+  font-size: 12px;
+  color: var(--genealogy-text);
+  min-width: 42px;
+  text-align: center;
+}
+
+.g09-nav-block {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.g09-nav-label {
+  font-size: 11px;
+  font-weight: 700;
+  color: var(--genealogy-gold);
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+}
+
+.g09-nav-block input {
+  width: 100%;
+  min-height: 44px;
+  padding: 8px 10px;
+  border-radius: 10px;
+  border: 1px solid var(--genealogy-border);
+  background: var(--genealogy-bg);
+  color: var(--genealogy-text);
+  font: inherit;
+  font-size: 13px;
+}
+
+.g09-search-list,
+.g09-outside-list {
+  list-style: none;
+  margin: 0;
+  padding: 4px;
+  border-radius: 10px;
+  border: 1px solid var(--genealogy-border);
+  background: var(--genealogy-bg);
+  display: grid;
+  gap: 4px;
+  max-height: 190px;
+  overflow-y: auto;
+}
+
+.g09-search-list button,
+.g09-outside-list button {
+  width: 100%;
+  min-height: 44px;
+  padding: 6px 8px;
+  border-radius: 8px;
+  border: 1px solid transparent;
+  background: transparent;
+  color: var(--genealogy-text);
+  text-align: left;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  cursor: pointer;
+  font: inherit;
+}
+
+.g09-search-list button:hover,
+.g09-outside-list button:hover {
+  background: var(--genealogy-active-bg);
+  border-color: var(--genealogy-gold);
+}
+
+.g09-search-list strong {
+  font-size: 12.5px;
+}
+
+.g09-search-list small {
+  font-size: 10.5px;
+  color: var(--genealogy-muted);
+}
+
+.g09-search-none {
+  padding: 8px;
+  font-size: 12px;
+  color: var(--genealogy-muted);
+}
+
+.g09-chip-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 5px;
+}
+
+.g09-chip {
+  padding: 6px 10px;
+  border-radius: 999px;
+  border: 1px solid var(--genealogy-border);
+  background: var(--genealogy-bg);
+  color: var(--genealogy-text);
+  font-size: 11.5px;
+}
+
+.g09-chip.is-active {
+  background: var(--genealogy-active-bg);
+  border-color: var(--genealogy-gold);
+  color: var(--genealogy-active-text);
+  font-weight: 700;
+}
+
+.g09-quick-links {
+  display: grid;
+  gap: 5px;
+}
+
+.g09-quick-btn {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 8px 10px;
+  border-radius: 10px;
+  border: 1px solid var(--genealogy-border);
+  background: var(--genealogy-bg);
+  color: var(--genealogy-text);
+  font-size: 12px;
+  text-align: left;
+}
+
+.g09-quick-btn.is-active {
+  border-color: var(--genealogy-gold);
+  background: var(--genealogy-active-bg);
+}
+
+.g09-quick-btn small {
+  color: var(--genealogy-muted);
+  font-size: 11px;
+}
+
+@media (max-width: 959px), (max-height: 519px) {
+  .g09-left-rail,
+  .g09-right-rail {
+    position: absolute;
+    top: 0;
+    bottom: 0;
+    width: min(296px, 86vw);
+    box-shadow: 0 10px 34px rgba(0, 0, 0, 0.35);
+  }
+  .g09-left-rail {
+    left: 0;
+  }
+  .g09-right-rail {
+    right: 0;
+  }
+  .g09-legend {
+    display: none;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .g09-spatial * {
+    transition: none !important;
+    animation: none !important;
+  }
+}
