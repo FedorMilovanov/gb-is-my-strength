@@ -33,6 +33,11 @@ function boolPolicy(value) {
   return value === 'include';
 }
 
+function isValidSitemapLastmod(value) {
+  if (typeof value !== 'string' || !/^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}(?:\.\d{1,3})?(?:Z|[+-]\d{2}:\d{2})$/.test(value)) return false;
+  return Number.isFinite(Date.parse(value));
+}
+
 function validatePolicyShape(route, policy) {
   const problems = [];
   if (!policy || typeof policy !== 'object' || Array.isArray(policy)) {
@@ -61,8 +66,14 @@ function validatePolicyShape(route, policy) {
     }
   }
 
+  if (Object.prototype.hasOwnProperty.call(policy, 'sitemapLastmod')) {
+    if (policy.sitemapPolicy !== 'include') problems.push(route + ': sitemapLastmod requires sitemapPolicy=include');
+    if (policy.searchManifestPolicy !== 'exclude') problems.push(route + ': sitemapLastmod requires searchManifestPolicy=exclude');
+    if (!isValidSitemapLastmod(policy.sitemapLastmod)) problems.push(route + ': sitemapLastmod must be an ISO-8601 timestamp with an explicit timezone');
+  }
+
   if (policy.contentKind === 'personal' && policy.indexPolicy !== 'noindex') {
-    problems.push(`${route}: personal content must be noindex`);
+    problems.push(route + ': personal content must be noindex');
   }
 
   return problems;
@@ -90,6 +101,11 @@ function compareObserved(route, policy, observed) {
     }
   } else if (policy.pagefindPolicy === 'exclude' && observed.dist.pagefindBodyCount !== 0) {
     problems.push(`${route}: pagefindPolicy=exclude but dist has data-pagefind-body`);
+  }
+
+  if (policy.sitemapPolicy === 'include' && policy.searchManifestPolicy === 'exclude'
+      && !observed.membership.searchManifest && !policy.sitemapLastmod) {
+    problems.push(route + ': sitemapPolicy=include with searchManifestPolicy=exclude requires sitemapLastmod');
   }
 
   const membershipChecks = [
@@ -149,6 +165,7 @@ function auditSearchIndexPolicy({ registry, productionRecords, observations }) {
 module.exports = {
   POLICY_FIELDS,
   POLICY_ENUMS,
+  isValidSitemapLastmod,
   normalizePolicyRoutes,
   validatePolicyShape,
   compareObserved,

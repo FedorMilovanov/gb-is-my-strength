@@ -68,3 +68,15 @@ Ordinary validation remains read-only. After any write run, remove the `autofix`
 4. Run `node scripts/rss-feed-normalizer.js --check` and inspect the RSS diagnostic report.
 5. Inspect the complete diff and generated reports.
 6. Require exact-head registry, SEO, browser, route-semantics and shared-file checks before merge.
+
+
+## Sitemap-only routes
+
+Search-manifest membership and sitemap membership are independent. An indexable route may intentionally be excluded from the site's search manifest while remaining included in the XML sitemap.
+
+The deterministic sitemap normalizer therefore has two explicit date sources:
+
+- When `searchManifestPolicy=include`, the route must have a canonical search-manifest item; `lastmod` comes from `modifiedTime` or, if absent, `publishedTime`.
+- When `searchManifestPolicy=exclude` and `sitemapPolicy=include`, the route policy must provide `sitemapLastmod` as an ISO-8601 timestamp with an explicit timezone (for example `2026-12-11T00:00:00+03:00`). This does not create a search-manifest item and does not change Pagefind membership.
+
+`sitemapLastmod` is valid only for the second combination. The normalizer fails closed when it is absent or invalid; it never invents a date from the current clock, build time or route name. Update the value only when the sitemap-only page receives a meaningful editorial/content update. Never hand-edit the generated `sitemap.xml`.

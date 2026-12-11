@@ -106,4 +106,39 @@ const rssDrift = audit(
 );
 assert.ok(rssDrift.problems.some((problem) => problem.includes('rssPolicy=include')));
 
+
+const sitemapOnlyPolicy = {
+  ...policy,
+  searchManifestPolicy: 'exclude',
+  sitemapPolicy: 'include',
+  sitemapLastmod: '2026-12-11T00:00:00+03:00',
+};
+const sitemapOnlyObserved = {
+  ...observed,
+  membership: { searchManifest: false, sitemap: true, rss: false },
+};
+const sitemapOnlyClean = audit(
+  { version: 1, routes: { [route]: sitemapOnlyPolicy } },
+  [sitemapOnlyObserved]
+);
+assert.deepEqual(sitemapOnlyClean.problems, [], sitemapOnlyClean.problems.join('\n'));
+
+const sitemapOnlyMissingDate = audit(
+  { version: 1, routes: { [route]: { ...sitemapOnlyPolicy, sitemapLastmod: undefined } } },
+  [sitemapOnlyObserved]
+);
+assert.ok(sitemapOnlyMissingDate.problems.some((problem) => problem.includes('requires sitemapLastmod')));
+
+const sitemapLastmodBadFormat = validatePolicyShape(route, {
+  ...sitemapOnlyPolicy,
+  sitemapLastmod: 'yesterday',
+});
+assert.ok(sitemapLastmodBadFormat.some((problem) => problem.includes('ISO-8601')));
+
+const sitemapLastmodWrongOwner = validatePolicyShape(route, {
+  ...policy,
+  sitemapLastmod: '2026-12-11T00:00:00+03:00',
+});
+assert.ok(sitemapLastmodWrongOwner.some((problem) => problem.includes('requires searchManifestPolicy=exclude')));
+
 console.log('✅ search/index policy mutation contract');
