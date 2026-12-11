@@ -151,4 +151,3 @@ Now that PR `#2447` has merged (`d3acab2`), previously lane-locked Genealogy WCA
 - **All Merged PRs (`16/16`, `0` open, `0` closed-unmerged):** `#2465` (`2ce728350`), `#2469` (`14cbf5cd5`), `#2471` (`a40c5b747`), `#2473` (`cca848269`), `#2475` (`5b5b01347`), `#2477` (`f56ac63cd`), `#2485` (`a8820c6b2`), `#2498` (`b7f5ec748`), `#2499` (`0ac9f8b5d`), `#2502` (`848c9ec8a`), `#2512` (`ccf3e5626`), `#2515` (`b4725e370`), `#2516` (`be3a0a8b9`), `#2521` (`5502cfdcf`), `#2522` (`2f8d81bcd`), `#2524` (`850a1ca48`)
 - **Local Unpushed Product Work:** `0` files (clean parity with `origin/main`)
 - **Availability Status:** `ACTIVE` (push & GitHub readback verified)
-
