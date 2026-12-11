@@ -11,10 +11,13 @@ on:
       - 'scripts/w121-search-contract.mjs'
       - 'scripts/reader-search-handoff-unit-contract.mjs'
       - 'scripts/home-design-audit-pro.mjs'
+      - 'scripts/lib/browser-runtime-noise.js'
       - 'scripts/home-browser-contract.mjs'
       - 'scripts/home-responsive-evidence-contract.mjs'
       - 'scripts/home-browser-lifecycle-contract.mjs'
       - 'scripts/hermenevtika-mobile-chrome-visual-contract.mjs'
+      - 'scripts/lib/source-identity.mjs'
+      - 'scripts/lib/source-identity.test.mjs'
       - 'scripts/hermenevtika-regression-guard.mjs'
       - 'scripts/genealogy-browser-contract.mjs'
       - 'scripts/genealogy-runtime-fixture.mjs'
@@ -51,10 +54,13 @@ on:
       - 'scripts/w121-search-contract.mjs'
       - 'scripts/reader-search-handoff-unit-contract.mjs'
       - 'scripts/home-design-audit-pro.mjs'
+      - 'scripts/lib/browser-runtime-noise.js'
       - 'scripts/home-browser-contract.mjs'
       - 'scripts/home-responsive-evidence-contract.mjs'
       - 'scripts/home-browser-lifecycle-contract.mjs'
       - 'scripts/hermenevtika-mobile-chrome-visual-contract.mjs'
+      - 'scripts/lib/source-identity.mjs'
+      - 'scripts/lib/source-identity.test.mjs'
       - 'scripts/hermenevtika-regression-guard.mjs'
       - 'scripts/genealogy-browser-contract.mjs'
       - 'scripts/genealogy-runtime-fixture.mjs'
@@ -178,7 +184,7 @@ jobs:
 
           run=false
           reason=unrelated-change
-          herm_pattern='^(\.github/workflows/interactive-audit\.yml|scripts/hermenevtika-mobile-chrome-visual-contract\.mjs|scripts/hermenevtika-regression-guard\.mjs|src/components/ui/floating-cluster/|src/components/article-pilots/hermenevtika/|src/runtime/article-tooltips\.(js|css)|src/components/article-pilots/kod-da-vinchi/|css/floating-cluster\.css|css/highlights-runtime\.css|js/highlights\.js|src/lib/asset-version\.js|package\.json|package-lock\.json)'
+          herm_pattern='^(\.github/workflows/interactive-audit\.yml|scripts/hermenevtika-mobile-chrome-visual-contract\.mjs|scripts/lib/source-identity\.mjs|scripts/lib/source-identity\.test\.mjs|scripts/hermenevtika-regression-guard\.mjs|src/components/ui/floating-cluster/|src/components/article-pilots/hermenevtika/|src/runtime/article-tooltips\.(js|css)|src/components/article-pilots/kod-da-vinchi/|css/floating-cluster\.css|css/highlights-runtime\.css|js/highlights\.js|src/lib/asset-version\.js|package\.json|package-lock\.json|src/components/article-pilots/_shared/MobileChromeShell\.astro$|src/components/article-pilots/_shared/ReaderMobileActions\.astro$|src/components/article-pilots/_shared/ReaderMobilePlayGroup\.astro$|src/components/article-pilots/_shared/ReaderMobileSpeedBadge\.astro$|src/styles/reader-mobile-canonical\.css$|src/styles/reader-paper-and-rail\.css$|src/components/article-pilots/gill-series/GillSeriesMobileBar\.astro$|src/components/article-pilots/_shared/speedSlot\.ts$|src/components/article-pilots/_shared/ReaderMobileMenuTrigger\.astro$)'
 
           case "$EVENT_NAME" in
             schedule|workflow_dispatch)
@@ -222,6 +228,10 @@ jobs:
           node-version: '22.23.4'
           cache: npm
 
+      - name: Test checked-out source identity resolver
+        if: steps.herm-scope.outputs.run == 'true'
+        run: node --test scripts/lib/source-identity.test.mjs
+
       - name: Install exact dependencies
         if: steps.herm-scope.outputs.run == 'true'
         run: npm ci
@@ -241,7 +251,7 @@ jobs:
       - name: Run Hermenevtika mobile chrome visual contract
         if: steps.herm-scope.outputs.run == 'true'
         env:
-          GITHUB_SHA: ${{ github.event.pull_request.head.sha || github.sha }}
+          SOURCE_SHA: ${{ github.event.pull_request.head.sha || github.sha }}
         run: node scripts/hermenevtika-mobile-chrome-visual-contract.mjs
 
       - name: Upload Hermenevtika exact-head evidence
@@ -282,7 +292,7 @@ jobs:
 
           run=false
           reason=unrelated-change
-          runtime_pattern='^(\.github/workflows/interactive-audit\.yml|scripts/interactive-audit\.js|scripts/interactive-audit-runner\.js|scripts/series-quiz-source-handoff-browser-contract\.mjs|scripts/reader-mobile-print-lock-browser-contract\.cjs|scripts/w121-search-contract\.mjs|scripts/reader-search-handoff-unit-contract\.mjs|scripts/home-design-audit-pro\.mjs|scripts/home-browser-contract\.mjs|scripts/home-responsive-evidence-contract\.mjs|scripts/home-browser-lifecycle-contract\.mjs|scripts/hermenevtika-mobile-chrome-visual-contract\.mjs|scripts/hermenevtika-regression-guard\.mjs|scripts/genealogy-browser-contract\.mjs|scripts/a13-mobile-webkit-a11y-browser-test\.mjs|data/a13-mobile-webkit-a11y-scene-matrix\.json|data/genealogy/|research/A13_MOBILE_WEBKIT_A11Y_2026-08-01\.md|src/pages/index\.astro|src/pages/rodosloviye/|src/components/home/|src/components/genealogy/|src/components/rodosloviye/|src/components/article-pilots/|src/components/reader-platform/|src/components/ui/floating-cluster/|src/layouts/|src/runtime/|src/styles/|css/|js/|package\.json|package-lock\.json)'
+          runtime_pattern='^(\.github/workflows/interactive-audit\.yml|scripts/interactive-audit\.js|scripts/interactive-audit-runner\.js|scripts/series-quiz-source-handoff-browser-contract\.mjs|scripts/reader-mobile-print-lock-browser-contract\.cjs|scripts/w121-search-contract\.mjs|scripts/reader-search-handoff-unit-contract\.mjs|scripts/home-design-audit-pro\.mjs|scripts/home-browser-contract\.mjs|scripts/home-responsive-evidence-contract\.mjs|scripts/home-browser-lifecycle-contract\.mjs|scripts/hermenevtika-mobile-chrome-visual-contract\.mjs|scripts/lib/source-identity\.mjs|scripts/lib/source-identity\.test\.mjs|scripts/hermenevtika-regression-guard\.mjs|scripts/genealogy-browser-contract\.mjs|scripts/a13-mobile-webkit-a11y-browser-test\.mjs|data/a13-mobile-webkit-a11y-scene-matrix\.json|data/genealogy/|research/A13_MOBILE_WEBKIT_A11Y_2026-08-01\.md|src/pages/index\.astro|src/pages/rodosloviye/|src/components/home/|src/components/genealogy/|src/components/rodosloviye/|src/components/article-pilots/|src/components/reader-platform/|src/components/ui/floating-cluster/|src/layouts/|src/runtime/|src/styles/|css/|js/|package\.json|package-lock\.json|scripts/lib/browser-runtime-noise\.js$)'
 
           case "$EVENT_NAME" in
             schedule|workflow_dispatch)
