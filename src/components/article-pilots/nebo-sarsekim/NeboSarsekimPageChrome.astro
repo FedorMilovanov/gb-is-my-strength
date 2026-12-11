@@ -1,0 +1,24 @@
+---
+import FloatingCluster from '@/components/ui/floating-cluster/FloatingCluster.astro';
+import ReaderRail from '@/components/article-pilots/_shared/ReaderRail.astro';
+import ReaderSettings from '@/components/article-pilots/_shared/ReaderSettings.astro';
+import HermenevtikaMobileBar from '@/components/article-pilots/hermenevtika/HermenevtikaMobileBar.astro';
+import { NEBO_SARSEKIM_TOC } from './neboSarsekimToc';
+---
+<div class="nebo-single-cluster"><FloatingCluster mode="single" variant="article" audioState="none" settings={true} /></div>
+<style is:global>@media (max-width: 1199px) { .nebo-single-cluster { display: none; } }</style>
+<HermenevtikaMobileBar title="Загадка трёх вавилонских сановников" backHref="/bible-history-archaeology/" readingMinutes={14} toc={NEBO_SARSEKIM_TOC} palette="ink-gold" />
+<ReaderRail eyebrow="Библия — история и археология" title="Загадка трёх вавилонских сановников" backHref="/bible-history-archaeology/" toc={NEBO_SARSEKIM_TOC} palette="ink-gold" settingsTrigger="hm" />
+<ReaderSettings />
+<script is:inline>
+(function () {
+  var button = document.getElementById('gbFcSettings');
+  if (button && !button.dataset.readerBound) {
+    button.dataset.readerBound = '1';
+    button.addEventListener('click', function (event) {
+      event.preventDefault();
+      document.dispatchEvent(new CustomEvent('hm:open-settings'));
+    });
+  }
+})();
+</script>
