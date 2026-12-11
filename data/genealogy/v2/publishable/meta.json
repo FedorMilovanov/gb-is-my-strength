@@ -38,10 +38,10 @@
   },
   "sourceHashes": {
     "curatedV1": "a2f9cbe597d0228f479de5ebc1033442050e54a5b2fc2d3e307088939649eb61",
-    "v2Persons": "e18e0af60179398d01b0be579a5da40d178ee161acb0f5b245137b73cabf0fc2",
+    "v2Persons": "5d46d49f51d76b39edfabb244a033cf8d14469e47e8812c72c90ea1b16be575b",
     "v2GospelSequences": "b8b829223018e437f5f57efa8d4962f9d74c53132041fd6a3e66903f57b43a83",
     "v2EdgeAnnotations": "8bdf2631cbb2709a3590537ab0ab12d6ab69eeb3c801ad2e484891e5c7c1922a",
-    "v2Meta": "750f7213215dce891602ea77a0865f268f411ba6d749f3ea86772b5521c80b99"
+    "v2Meta": "5808edbe29a90d3eb5da3aaa5ce680041c64e062148c64db600ab0bb729ea175"
   },
   "diagnostics": {
     "externalRefs": [
