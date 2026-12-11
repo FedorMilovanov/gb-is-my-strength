@@ -3,6 +3,7 @@
 
 const assert = require('assert/strict');
 const { normalizeSitemap } = require('./sitemap-policy-normalizer');
+const { seriesPolicySeeds } = require('./search-manifest-policy-normalizer');
 
 const siteUrl = 'https://gospod-bog.ru';
 const articleRoute = '/fixture-article/';
@@ -114,5 +115,40 @@ const missingManifest = normalizeSitemap({
   siteUrl,
 });
 assert.equal(missingManifest.skipped[0].reason, 'SEARCH_MANIFEST_ITEM_MISSING');
+
+
+const seededLanding = seriesPolicySeeds({
+  'fixture-sitemap-only': {
+    title: 'Fixture sitemap-only series',
+    baseUrl: '/fixture-series/',
+    parts: [],
+    searchPolicy: {
+      landingRoute: '/fixture-series/',
+      librarySection: 'Research',
+      topicCategory: 'Fixture',
+      landingModifiedTime: '2026-12-11T00:00:00+03:00',
+    },
+  },
+})[0];
+assert.equal(seededLanding.policy.searchManifestPolicy, 'exclude');
+assert.equal(seededLanding.policy.sitemapLastmod, '2026-12-11T00:00:00+03:00');
+
+const optedInLanding = seriesPolicySeeds({
+  'fixture-manifest-landing': {
+    title: 'Fixture manifest landing',
+    baseUrl: '/fixture-manifest-series/',
+    parts: [],
+    searchPolicy: {
+      landingRoute: '/fixture-manifest-series/',
+      librarySection: 'Research',
+      topicCategory: 'Fixture',
+      includeLandingInManifest: true,
+      landingPublishedTime: '2026-12-10T00:00:00+03:00',
+      landingModifiedTime: '2026-12-11T00:00:00+03:00',
+    },
+  },
+})[0];
+assert.equal(optedInLanding.policy.searchManifestPolicy, 'exclude');
+assert.equal(optedInLanding.policy.sitemapLastmod, undefined, 'manifest-owned landing must not carry a second lastmod source');
 
 console.log('✅ sitemap-only route lastmod contract and idempotence');
