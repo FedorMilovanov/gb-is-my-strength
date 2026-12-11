@@ -28,7 +28,8 @@ const COMMONS_FILE = 'https://commons.wikimedia.org/wiki/File:Administrative_tab
 const canonical = frontmatter.canonicalOverride || `${SITE.url}/articles/${frontmatter.slug}/`;
 const indexable = frontmatter.draft !== true && frontmatter.noindex !== true;
 const robots = indexable ? 'index, follow, max-snippet:-1, max-image-preview:large, max-video-preview:-1' : 'noindex, nofollow, noarchive';
-const ogImage = frontmatter.ogImage || ARTIFACT_IMAGE;
+const ogImage = frontmatter.ogImage || `${SITE.url}/images/og-preview-1200x630.webp`;
+const artifactImageUrl = new URL(ARTIFACT_IMAGE, SITE.url).toString();
 const ogImageUrl = new URL(ogImage, SITE.url).toString();
 const ogImageAlt = frontmatter.ogImageAlt || 'Вавилонская клинописная табличка BM 114789';
 const dateRu = (value: string) => new Intl.DateTimeFormat('ru-RU',{day:'numeric',month:'long',year:'numeric',timeZone:'Europe/Moscow'}).format(new Date(value));
@@ -41,8 +42,8 @@ const jsonLd = {
     {'@type':'Organization','@id':SITE.orgId,name:SITE.name,url:`${SITE.url}/`,logo:{'@type':'ImageObject',url:`${SITE.url}/icons/icon-512.png`,width:512,height:512}},
     {'@type':'WebSite','@id':SITE.websiteId,name:SITE.name,url:`${SITE.url}/`,inLanguage:SITE.locale,publisher:{'@id':SITE.orgId}},
     {'@type':'Person','@id':personId,name:SITE.authorName,url:`${SITE.url}/about/`},
-    {'@type':'WebPage','@id':canonical,url:canonical,name:frontmatter.h1,description:frontmatter.description,inLanguage:'ru',isPartOf:{'@id':SITE.websiteId},breadcrumb:{'@id':breadcrumbsId},primaryImageOfPage:{'@type':'ImageObject',url:ogImageUrl,width:1338,height:955}},
-    {'@type':'Article','@id':articleId,headline:frontmatter.h1,description:frontmatter.description,url:canonical,inLanguage:'ru',image:{'@type':'ImageObject',url:ogImageUrl,width:1338,height:955},datePublished:frontmatter.publishedAt,dateModified:frontmatter.updatedAt,author:{'@id':personId},editor:{'@id':personId},publisher:{'@id':SITE.orgId},articleSection:'Библия — история и археология',isPartOf:{'@type':'CreativeWorkSeries',name:'Библия — история и археология',url:`${SITE.url}/bible-history-archaeology/`},mainEntityOfPage:{'@id':canonical}},
+    {'@type':'WebPage','@id':canonical,url:canonical,name:frontmatter.h1,description:frontmatter.description,inLanguage:'ru',isPartOf:{'@id':SITE.websiteId},breadcrumb:{'@id':breadcrumbsId},primaryImageOfPage:{'@type':'ImageObject',url:artifactImageUrl,width:1338,height:955}},
+    {'@type':'Article','@id':articleId,headline:frontmatter.h1,description:frontmatter.description,url:canonical,inLanguage:'ru',image:{'@type':'ImageObject',url:artifactImageUrl,width:1338,height:955},datePublished:frontmatter.publishedAt,dateModified:frontmatter.updatedAt,author:{'@id':personId},editor:{'@id':personId},publisher:{'@id':SITE.orgId},articleSection:'Библия — история и археология',isPartOf:{'@type':'CreativeWorkSeries',name:'Библия — история и археология',url:`${SITE.url}/bible-history-archaeology/`},mainEntityOfPage:{'@id':canonical}},
     {'@type':'BreadcrumbList','@id':breadcrumbsId,itemListElement:[
       {'@type':'ListItem',position:1,name:'Главная',item:`${SITE.url}/`},
       {'@type':'ListItem',position:2,name:'Все статьи',item:`${SITE.url}/articles/`},
@@ -60,7 +61,7 @@ const siteConfig = {version:1,site:{id:'gb-strength',name:SITE.name,baseUrl:SITE
   <meta name="color-scheme" content="light dark" />
   <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline' https://mc.yandex.ru https://*.yandex.ru https://mc.yandex.com https://*.yandex.com https://cdn.jsdelivr.net; img-src 'self' https://mc.yandex.ru https://*.yandex.ru https://mc.yandex.com https://*.yandex.com https://commons.wikimedia.org https://upload.wikimedia.org data: blob:; style-src 'self' 'unsafe-inline'; font-src 'self' data:; connect-src 'self' https://mc.yandex.ru https://*.yandex.ru https://mc.yandex.com https://*.yandex.com wss://mc.yandex.ru wss://*.yandex.ru wss://mc.yandex.com wss://*.yandex.com https://huggingface.co https://*.aws.cdn.hf.co https://cdn.jsdelivr.net; frame-src 'self' https://mc.yandex.ru https://*.yandex.ru https://mc.yandex.com https://*.yandex.com; media-src 'self' blob:; worker-src 'self' blob:; object-src 'none'; base-uri 'self';" />
   <ReaderPreferencesHead />
-  <Seo title={frontmatter.title} description={frontmatter.description} canonical={canonical} robots={robots} ogImage={ogImage} ogImageAlt={ogImageAlt} ogImageWidth="1338" ogImageHeight="955" ogType="article" articlePublishedTime={frontmatter.publishedAt} articleModifiedTime={frontmatter.updatedAt} articleAuthor="Фёдор Милованов" articleTags={frontmatter.tags} jsonLd={jsonLd} />
+  <Seo title={frontmatter.title} description={frontmatter.description} canonical={canonical} robots={robots} ogImage={ogImage} ogImageAlt={ogImageAlt} ogImageWidth="1200" ogImageHeight="630" ogType="article" articlePublishedTime={frontmatter.publishedAt} articleModifiedTime={frontmatter.updatedAt} articleAuthor="Фёдор Милованов" articleTags={frontmatter.tags} jsonLd={jsonLd} />
   <meta name="author" content="Фёдор Милованов" />
   <meta name="editor" content="Фёдор Милованов" />
   <meta property="article:author" content="Фёдор Милованов" />
