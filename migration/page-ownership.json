@@ -1,14 +1,8 @@
 {
   "version": 2,
-  "updated": "2026-11-22",
+  "updated": "2026-12-11",
   "description": "Build-time strangler ownership manifest. Production GitHub Pages serves Astro/strangler dist. owner=astro means output is generated from src/pages and must not be overwritten by legacy copy. status=production-dist means the route is allowed in production after its route and release gates pass.",
   "routes": {
-    "/updates/": {
-      "owner": "astro",
-      "source": "src/pages/updates/index.astro",
-      "risk": 2,
-      "status": "production-dist"
-    },
     "/": {
       "owner": "astro",
       "source": "src/pages/index.astro",
@@ -51,39 +45,9 @@
       "risk": 2,
       "status": "production-dist"
     },
-    "/articles/kogda-uhodit-kogda-ostavatsya/": {
+    "/articles/chto-bibliya-nazyvaet-serdcem/": {
       "owner": "astro",
-      "source": "src/pages/articles/kogda-uhodit-kogda-ostavatsya/index.astro",
-      "risk": 2,
-      "status": "production-dist"
-    },
-    "/articles/nesovershennyy-chelovek-v-nesovershennoy-cerkvi/": {
-      "owner": "astro",
-      "source": "src/pages/articles/nesovershennyy-chelovek-v-nesovershennoy-cerkvi/index.astro",
-      "risk": 2,
-      "status": "production-dist"
-    },
-    "/articles/priznaki-zdorovoy-cerkvi/": {
-      "owner": "astro",
-      "source": "src/pages/articles/priznaki-zdorovoy-cerkvi/index.astro",
-      "risk": 2,
-      "status": "production-dist"
-    },
-    "/articles/sem-tipov-razlichenie-uchiteley/": {
-      "owner": "astro",
-      "source": "src/pages/articles/sem-tipov-razlichenie-uchiteley/index.astro",
-      "risk": 2,
-      "status": "production-dist"
-    },
-    "/articles/teksty-pisaniya-kotorymi-manipuliruyut/": {
-      "owner": "astro",
-      "source": "src/pages/articles/teksty-pisaniya-kotorymi-manipuliruyut/index.astro",
-      "risk": 2,
-      "status": "production-dist"
-    },
-    "/articles/vernye-i-neizvestnye-zdorovoe-pastyrstvo/": {
-      "owner": "astro",
-      "source": "src/pages/articles/vernye-i-neizvestnye-zdorovoe-pastyrstvo/index.astro",
+      "source": "src/pages/articles/chto-bibliya-nazyvaet-serdcem/index.astro",
       "risk": 2,
       "status": "production-dist"
     },
@@ -91,12 +55,6 @@
       "owner": "astro",
       "source": "src/pages/articles/diotrefy-nashego-vremeni/index.astro",
       "risk": 3,
-      "status": "production-dist"
-    },
-    "/articles/chto-bibliya-nazyvaet-serdcem/": {
-      "owner": "astro",
-      "source": "src/pages/articles/chto-bibliya-nazyvaet-serdcem/index.astro",
-      "risk": 2,
       "status": "production-dist"
     },
     "/articles/dzhon-gill-chast-1-chelovek/": {
@@ -159,9 +117,15 @@
       "risk": 2,
       "status": "production-dist"
     },
-    "/articles/lot-i-sodom/": {
+    "/articles/kogda-chelovek-uhodit-ot-very/": {
       "owner": "astro",
-      "source": "src/pages/articles/lot-i-sodom/index.astro",
+      "source": "src/pages/articles/kogda-chelovek-uhodit-ot-very/index.astro",
+      "risk": 2,
+      "status": "production-dist"
+    },
+    "/articles/kogda-uhodit-kogda-ostavatsya/": {
+      "owner": "astro",
+      "source": "src/pages/articles/kogda-uhodit-kogda-ostavatsya/index.astro",
       "risk": 2,
       "status": "production-dist"
     },
@@ -171,9 +135,27 @@
       "risk": 2,
       "status": "production-dist"
     },
+    "/articles/lot-i-sodom/": {
+      "owner": "astro",
+      "source": "src/pages/articles/lot-i-sodom/index.astro",
+      "risk": 2,
+      "status": "production-dist"
+    },
     "/articles/myslennaya-zhizn-serdca/": {
       "owner": "astro",
       "source": "src/pages/articles/myslennaya-zhizn-serdca/index.astro",
+      "risk": 2,
+      "status": "production-dist"
+    },
+    "/articles/nebo-sarsekim-jeremiah-39/": {
+      "owner": "astro",
+      "source": "src/pages/articles/nebo-sarsekim-jeremiah-39/index.astro",
+      "risk": 2,
+      "status": "production-dist"
+    },
+    "/articles/nesovershennyy-chelovek-v-nesovershennoy-cerkvi/": {
+      "owner": "astro",
+      "source": "src/pages/articles/nesovershennyy-chelovek-v-nesovershennoy-cerkvi/index.astro",
       "risk": 2,
       "status": "production-dist"
     },
@@ -189,6 +171,36 @@
       "risk": 2,
       "status": "production-dist"
     },
+    "/articles/otreklis-ot-hrista-istoriya-cerkvi/": {
+      "owner": "astro",
+      "source": "src/pages/articles/otreklis-ot-hrista-istoriya-cerkvi/index.astro",
+      "risk": 2,
+      "status": "production-dist"
+    },
+    "/articles/otstuplenie-chto-govorit-bibliya/": {
+      "owner": "astro",
+      "source": "src/pages/articles/otstuplenie-chto-govorit-bibliya/index.astro",
+      "risk": 2,
+      "status": "production-dist"
+    },
+    "/articles/otstupniki-biblii-iuda-saul-ierovoam-dimas/": {
+      "owner": "astro",
+      "source": "src/pages/articles/otstupniki-biblii-iuda-saul-ierovoam-dimas/index.astro",
+      "risk": 2,
+      "status": "production-dist"
+    },
+    "/articles/petr-i-iuda-padenie-ili-otstuplenie/": {
+      "owner": "astro",
+      "source": "src/pages/articles/petr-i-iuda-padenie-ili-otstuplenie/index.astro",
+      "risk": 2,
+      "status": "production-dist"
+    },
+    "/articles/podrostok-za-kadrom-chto-delat-tserkvi/": {
+      "owner": "astro",
+      "source": "src/pages/articles/podrostok-za-kadrom-chto-delat-tserkvi/index.astro",
+      "risk": 2,
+      "status": "production-dist"
+    },
     "/articles/podrostok-za-kadrom-dvoynaya-zhizn/": {
       "owner": "astro",
       "source": "src/pages/articles/podrostok-za-kadrom-dvoynaya-zhizn/index.astro",
@@ -201,9 +213,9 @@
       "risk": 2,
       "status": "production-dist"
     },
-    "/articles/podrostok-za-kadrom-chto-delat-tserkvi/": {
+    "/articles/priznaki-zdorovoy-cerkvi/": {
       "owner": "astro",
-      "source": "src/pages/articles/podrostok-za-kadrom-chto-delat-tserkvi/index.astro",
+      "source": "src/pages/articles/priznaki-zdorovoy-cerkvi/index.astro",
       "risk": 2,
       "status": "production-dist"
     },
@@ -216,6 +228,12 @@
     "/articles/rimlyanam-7-veruyushchiy-ili-neveruyushchiy/": {
       "owner": "astro",
       "source": "src/pages/articles/rimlyanam-7-veruyushchiy-ili-neveruyushchiy/index.astro",
+      "risk": 2,
+      "status": "production-dist"
+    },
+    "/articles/sem-tipov-razlichenie-uchiteley/": {
+      "owner": "astro",
+      "source": "src/pages/articles/sem-tipov-razlichenie-uchiteley/index.astro",
       "risk": 2,
       "status": "production-dist"
     },
@@ -315,9 +333,21 @@
       "risk": 2,
       "status": "production-dist"
     },
+    "/articles/teksty-pisaniya-kotorymi-manipuliruyut/": {
+      "owner": "astro",
+      "source": "src/pages/articles/teksty-pisaniya-kotorymi-manipuliruyut/index.astro",
+      "risk": 2,
+      "status": "production-dist"
+    },
     "/articles/tma-na-serdce/": {
       "owner": "astro",
       "source": "src/pages/articles/tma-na-serdce/index.astro",
+      "risk": 2,
+      "status": "production-dist"
+    },
+    "/articles/vernye-i-neizvestnye-zdorovoe-pastyrstvo/": {
+      "owner": "astro",
+      "source": "src/pages/articles/vernye-i-neizvestnye-zdorovoe-pastyrstvo/index.astro",
       "risk": 2,
       "status": "production-dist"
     },
@@ -405,6 +435,12 @@
       "risk": 2,
       "status": "production-dist"
     },
+    "/bible-history-archaeology/": {
+      "owner": "astro",
+      "source": "src/pages/bible-history-archaeology/index.astro",
+      "risk": 2,
+      "status": "production-dist"
+    },
     "/biografii/": {
       "owner": "astro",
       "source": "src/pages/biografii/index.astro",
@@ -480,6 +516,12 @@
     "/journal/dossiers/g3/": {
       "owner": "astro",
       "source": "src/pages/journal/dossiers/g3/index.astro",
+      "risk": 3,
+      "status": "production-dist"
+    },
+    "/journal/dossiers/g3/history/": {
+      "owner": "astro",
+      "source": "src/pages/journal/dossiers/g3/history/index.astro",
       "risk": 3,
       "status": "production-dist"
     },
@@ -627,6 +669,12 @@
       "risk": 2,
       "status": "production-dist"
     },
+    "/otstupniki/": {
+      "owner": "astro",
+      "source": "src/pages/otstupniki/index.astro",
+      "risk": 2,
+      "status": "production-dist"
+    },
     "/pastor-series/": {
       "owner": "astro",
       "source": "src/pages/pastor-series/index.astro",
@@ -645,46 +693,10 @@
       "risk": 2,
       "status": "production-dist"
     },
-    "/articles/otstuplenie-chto-govorit-bibliya/": {
+    "/updates/": {
       "owner": "astro",
-      "source": "src/pages/articles/otstuplenie-chto-govorit-bibliya/index.astro",
+      "source": "src/pages/updates/index.astro",
       "risk": 2,
-      "status": "production-dist"
-    },
-    "/articles/otstupniki-biblii-iuda-saul-ierovoam-dimas/": {
-      "owner": "astro",
-      "source": "src/pages/articles/otstupniki-biblii-iuda-saul-ierovoam-dimas/index.astro",
-      "risk": 2,
-      "status": "production-dist"
-    },
-    "/articles/petr-i-iuda-padenie-ili-otstuplenie/": {
-      "owner": "astro",
-      "source": "src/pages/articles/petr-i-iuda-padenie-ili-otstuplenie/index.astro",
-      "risk": 2,
-      "status": "production-dist"
-    },
-    "/articles/otreklis-ot-hrista-istoriya-cerkvi/": {
-      "owner": "astro",
-      "source": "src/pages/articles/otreklis-ot-hrista-istoriya-cerkvi/index.astro",
-      "risk": 2,
-      "status": "production-dist"
-    },
-    "/articles/kogda-chelovek-uhodit-ot-very/": {
-      "owner": "astro",
-      "source": "src/pages/articles/kogda-chelovek-uhodit-ot-very/index.astro",
-      "risk": 2,
-      "status": "production-dist"
-    },
-    "/otstupniki/": {
-      "owner": "astro",
-      "source": "src/pages/otstupniki/index.astro",
-      "risk": 2,
-      "status": "production-dist"
-    },
-    "/journal/dossiers/g3/history/": {
-      "owner": "astro",
-      "source": "src/pages/journal/dossiers/g3/history/index.astro",
-      "risk": 3,
       "status": "production-dist"
     }
   }
