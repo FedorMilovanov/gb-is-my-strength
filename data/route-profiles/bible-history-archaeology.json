@@ -1,0 +1,28 @@
+{
+  "route": "/bible-history-archaeology/",
+  "profiledAt": "2026-12-11",
+  "migrationLane": "history-archaeology-index",
+  "routeType": "landing",
+  "surfaceContractVersion": 1,
+  "surface": "page",
+  "section": "bible-history-archaeology",
+  "slug": null,
+  "currentStatus": "production-dist",
+  "source": "src/pages/bible-history-archaeology/index.astro",
+  "risk": 2,
+  "sourceContractVersion": 1,
+  "contentSourceMode": "astro-native-entry",
+  "renderSource": "src/pages/bible-history-archaeology/index.astro",
+  "metadataSourceMode": "astro-head-import",
+  "hasMDX": false,
+  "mdxStatus": "reference-only",
+  "mdxPath": null,
+  "legacyStatus": "absent",
+  "legacyPath": null,
+  "visualParity": {
+    "desktop": 0,
+    "mobile": 0
+  },
+  "cssPilot": null,
+  "migrationMode": "strict-native"
+}
