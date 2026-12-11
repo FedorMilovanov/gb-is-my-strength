@@ -727,7 +727,7 @@ function runAstroTypecheckOwnershipMutationSuite(input) {
     {
       name: 'embedded check removed from astro:build',
       input: { ...input, astroBuild: input.astroBuild.replace('npm run astro:check && ', '') },
-      expected: 'astro:build must retain its embedded Astro check before the Astro build',
+      expected: 'astro:build must retain its embedded Astro check immediately before the Astro build',
     },
     {
       name: 'dedicated Native Source diagnostics removed',
