@@ -241,7 +241,7 @@ export function SpatialAtlasView({
     if (nav.level !== 'l0' && activeCluster) {
       if (tribesScene) {
         return isCompactStage
-          ? { minX: -195, minY: -490, maxX: 195, maxY: 465 }
+          ? { minX: -200, minY: -490, maxX: 200, maxY: 475 }
           : { minX: -540, minY: -440, maxX: 760, maxY: 440 };
       }
       if (abrahamScene) {
@@ -946,23 +946,23 @@ export function SpatialAtlasView({
                   {isCompactStage ? (
                     <g>
                       <rect
-                        x="-180"
-                        y="206"
-                        width="360"
+                        x="-184"
+                        y="216"
+                        width="368"
                         height="110"
                         rx="12"
                         fill="url(#g09-card-grad)"
                         stroke={palette.priest}
                         strokeWidth="1.6"
                       />
-                      <text x="-164" y="232" fill={palette.priest} fontSize="13" fontWeight="700">
+                      <text x="-168" y="242" fill={palette.priest} fontSize="13" fontWeight="700">
                         Священническая линия (Левий · Чис 3)
                       </text>
                       {tribesScene.priestlyChain.slice(0, 6).map((p, idx) => (
                         <text
                           key={p.id}
-                          x={-164 + (idx % 3) * 112}
-                          y={258 + Math.floor(idx / 3) * 26}
+                          x={-168 + (idx % 3) * 114}
+                          y={268 + Math.floor(idx / 3) * 26}
                           fill={palette.ink}
                           fontSize="12"
                           fontWeight="600"
@@ -975,23 +975,23 @@ export function SpatialAtlasView({
                       ))}
 
                       <rect
-                        x="-180"
-                        y="330"
-                        width="360"
+                        x="-184"
+                        y="340"
+                        width="368"
                         height="114"
                         rx="12"
                         fill="url(#g09-card-grad)"
                         stroke={palette.messianic}
                         strokeWidth="1.8"
                       />
-                      <text x="-164" y="356" fill={palette.goldLo} fontSize="13" fontWeight="700">
+                      <text x="-168" y="366" fill={palette.goldLo} fontSize="13" fontWeight="700">
                         Мессианская линия (Иуда · Быт 49:10)
                       </text>
                       {tribesScene.messianicPreview.slice(0, 6).map((p, idx) => (
                         <text
                           key={p.id}
-                          x={-164 + (idx % 3) * 112}
-                          y={382 + Math.floor(idx / 3) * 26}
+                          x={-168 + (idx % 3) * 114}
+                          y={392 + Math.floor(idx / 3) * 26}
                           fill={p.role === 'messiah' ? palette.goldLo : palette.ink}
                           fontSize="12"
                           fontWeight={p.role === 'messiah' ? '700' : '600'}
@@ -1247,8 +1247,8 @@ export function SpatialAtlasView({
                           fontSize="9.5"
                         >
                           {motherReviewed
-                            ? `● Мать: ${son.scriptureMother} (reviewed)`
-                            : `○ Писание: ${son.scriptureMother} (нет в срезе)`}
+                            ? `● ${son.scriptureMother} · проверено`
+                            : `○ ${son.scriptureMother} · вне среза`}
                         </text>
                       </g>
                     );

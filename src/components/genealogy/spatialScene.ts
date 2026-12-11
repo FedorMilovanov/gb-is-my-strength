@@ -382,7 +382,7 @@ export function buildTribes12Scene(
 
   const radiusX = 368;
   const radiusY = 340;
-  const nodeW = compactLayout ? 172 : 168;
+  const nodeW = compactLayout ? 170 : 168;
   const nodeH = compactLayout ? 70 : 68;
 
   const sons: TribeNode[] = [];
@@ -397,8 +397,8 @@ export function buildTribes12Scene(
     if (compactLayout) {
       const col = i < 6 ? 0 : 1;
       const row = i % 6;
-      const x = col === 0 ? -180 : 8;
-      const y = -295 + row * 82;
+      const x = col === 0 ? -184 : 14;
+      const y = -295 + row * 84;
       cx = x + nodeW / 2;
       cy = y + nodeH / 2;
       angle = Math.atan2(cy - jacobCenter.cy, cx - jacobCenter.cx);
