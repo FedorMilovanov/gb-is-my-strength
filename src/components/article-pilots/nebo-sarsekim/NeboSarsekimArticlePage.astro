@@ -105,7 +105,7 @@ const siteConfig = {version:1,site:{id:'gb-strength',name:SITE.name,baseUrl:SITE
             <p class="article-desc">{frontmatter.description}</p>
           </header>
           <figure class="nebo-artifact-hero">
-            <button class="nebo-artifact-trigger" type="button" data-artifact-open aria-haspopup="dialog" aria-controls="nebo-artifact-dialog" aria-label="Увеличить фотографию таблички BM 114789">
+            <button class="nebo-artifact-trigger" type="button" data-artifact-open aria-haspopup="dialog" aria-controls="nebo-artifact-dialog" aria-describedby="nebo-artifact-caption" aria-label="Увеличить фотографию таблички BM 114789">
               <img src={ARTIFACT_IMAGE} alt="Глиняная вавилонская табличка BM 114789 с несколькими строками клинописи; музейная фотография на зелёном фоне" width="1338" height="955" loading="eager" decoding="async" fetchpriority="high" />
               <span class="nebo-artifact-zoom">Увеличить экспонат <span aria-hidden="true">↗</span></span>
             </button>
@@ -139,10 +139,10 @@ const siteConfig = {version:1,site:{id:'gb-strength',name:SITE.name,baseUrl:SITE
       <footer class="nebo-page-footer"><a href="/bible-history-archaeology/">← Библия — история и археология</a><span>© Господь Бог — Сила Моя</span></footer>
     </div>
   </NeboSarsekimPageChrome>
-  <dialog class="nebo-artifact-dialog" id="nebo-artifact-dialog" aria-labelledby="nebo-artifact-dialog-title">
+  <dialog class="nebo-artifact-dialog" id="nebo-artifact-dialog" aria-labelledby="nebo-artifact-dialog-title" aria-describedby="nebo-artifact-dialog-description">
     <div class="nebo-dialog-head"><div><p>МУЗЕЙНЫЙ ЭКСПОНАТ · BM 114789</p><h2 id="nebo-artifact-dialog-title">Вавилонская административная табличка</h2></div><button type="button" data-artifact-close aria-label="Закрыть увеличенное изображение">×</button></div>
     <img src={ARTIFACT_IMAGE} alt="Увеличенное изображение глиняной таблички BM 114789" width="1338" height="955" />
-    <p>Фото: Zunkir, Wikimedia Commons, CC BY-SA 4.0. <a href={COMMONS_FILE} target="_blank" rel="noopener noreferrer">Открыть оригинал и сведения о лицензии</a>.</p>
+    <p id="nebo-artifact-dialog-description">Фото: Zunkir, Wikimedia Commons, CC BY-SA 4.0. <a href={COMMONS_FILE} target="_blank" rel="noopener noreferrer">Открыть оригинал и сведения о лицензии</a>.</p>
   </dialog>
   <StandaloneArticleFooter />
   <script is:inline>
@@ -164,6 +164,7 @@ const siteConfig = {version:1,site:{id:'gb-strength',name:SITE.name,baseUrl:SITE
     .nebo-artifact-hero { width: min(100% - 40px, 980px); margin: clamp(28px, 5vw, 56px) auto 22px; }
     .nebo-artifact-trigger { position: relative; display: block; width: 100%; padding: 0; overflow: hidden; border: 1px solid color-mix(in srgb, var(--color-accent-gold, #b8936a) 36%, var(--color-border, #ddd)); border-radius: 18px; background: #e8e4d9; cursor: zoom-in; }
     .nebo-artifact-trigger img { display: block; width: 100%; height: auto; max-height: 610px; object-fit: contain; }
+    .nebo-artifact-trigger:focus-visible, .nebo-dialog-head button:focus-visible { outline: 3px solid #a17d4d; outline-offset: 4px; }
     .nebo-artifact-zoom { position: absolute; right: 14px; bottom: 14px; display: inline-flex; gap: 8px; align-items: center; padding: 9px 13px; border: 1px solid rgba(255,255,255,.3); border-radius: 999px; background: rgba(25,20,14,.82); color: #fff; font: 600 11px/1.2 var(--gb-font-sans, system-ui, sans-serif); letter-spacing: .04em; }
     .nebo-artifact-hero figcaption { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 6px 18px; padding: 10px 3px 0; color: var(--color-text-muted, #6a6258); font: 500 11px/1.5 var(--gb-font-sans, system-ui, sans-serif); }
     .nebo-artifact-hero figcaption a { color: inherit; text-decoration: underline; text-decoration-color: color-mix(in srgb, currentColor 32%, transparent); text-underline-offset: 3px; }
