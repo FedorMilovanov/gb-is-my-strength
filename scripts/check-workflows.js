@@ -704,7 +704,16 @@ function validateAstroTypecheckOwnership({ searchModal, nativeSource, astroBuild
       || !/Result/.test(preservation[0]) || !/stripVTControlCharacters/.test(preservation[0])) {
     failures.push('Native Source diagnostic extraction must delimit the embedded Astro check by its real result summary');
   }
-  if (!astroBuild.includes('npm run astro:check && node scripts/astro-cli.mjs build')) {
+  const astroBuildCommands = astroBuild.split('&&').map((command) => command.trim());
+  const astroCheckIndexes = [];
+  const astroBuildIndexes = [];
+  astroBuildCommands.forEach((command, index) => {
+    if (command === 'npm run astro:check') astroCheckIndexes.push(index);
+    if (command === 'node scripts/astro-cli.mjs build') astroBuildIndexes.push(index);
+  });
+  if (astroCheckIndexes.length !== 1
+      || astroBuildIndexes.length !== 1
+      || astroCheckIndexes[0] + 1 !== astroBuildIndexes[0]) {
     failures.push('astro:build must retain its embedded Astro check immediately before the Astro build');
   }
   return failures;
@@ -727,6 +736,30 @@ function runAstroTypecheckOwnershipMutationSuite(input) {
     {
       name: 'embedded check removed from astro:build',
       input: { ...input, astroBuild: input.astroBuild.replace('npm run astro:check && ', '') },
+      expected: 'astro:build must retain its embedded Astro check immediately before the Astro build',
+    },
+    {
+      name: 'embedded check reordered after Astro build',
+      input: { ...input, astroBuild: input.astroBuild.replace(
+        'npm run astro:check && node scripts/astro-cli.mjs build',
+        'node scripts/astro-cli.mjs build && npm run astro:check',
+      ) },
+      expected: 'astro:build must retain its embedded Astro check immediately before the Astro build',
+    },
+    {
+      name: 'embedded check only mentioned in echo',
+      input: { ...input, astroBuild: input.astroBuild.replace(
+        'npm run astro:check && node scripts/astro-cli.mjs build',
+        'echo "npm run astro:check" && node scripts/astro-cli.mjs build',
+      ) },
+      expected: 'astro:build must retain its embedded Astro check immediately before the Astro build',
+    },
+    {
+      name: 'duplicate embedded check',
+      input: { ...input, astroBuild: input.astroBuild.replace(
+        'npm run astro:check && node scripts/astro-cli.mjs build',
+        'npm run astro:check && npm run astro:check && node scripts/astro-cli.mjs build',
+      ) },
       expected: 'astro:build must retain its embedded Astro check immediately before the Astro build',
     },
     {
