@@ -5,15 +5,16 @@ import SiteSectionsMenu from '@/components/article-pilots/_shared/SiteSectionsMe
 import { SITE } from '@/data/site';
 import { assetUrl } from '@/lib/asset-version';
 
-const ARTIFACT_IMAGE = 'https://upload.wikimedia.org/wikipedia/commons/b/be/Administrative_tablet_Nabu-sharrussu-ukin_BM_114789.jpg';
+const ARTIFACT_IMAGE = '/images/archaeology/bm-114789-zunkir.jpg';
 const canonical = `${SITE.url}/bible-history-archaeology/`;
+const ARTIFACT_IMAGE_URL = new URL(ARTIFACT_IMAGE, SITE.url).toString();
 const description = 'Археологические находки, древние рукописи, исторические документы и контекст Священного Писания. Исследования с проверкой первоисточников и границ доказательства.';
 const jsonLd = {
   '@context':'https://schema.org',
   '@graph':[
     {'@type':'Organization','@id':SITE.orgId,name:SITE.name,url:`${SITE.url}/`,logo:{'@type':'ImageObject',url:`${SITE.url}/icons/icon-512.png`,width:512,height:512}},
     {'@type':'WebSite','@id':SITE.websiteId,name:SITE.name,url:`${SITE.url}/`,inLanguage:SITE.locale,publisher:{'@id':SITE.orgId}},
-    {'@type':'CollectionPage','@id':canonical,url:canonical,name:'Библия — история и археология',description,inLanguage:'ru',isPartOf:{'@id':SITE.websiteId},publisher:{'@id':SITE.orgId},image:{'@type':'ImageObject',url:ARTIFACT_IMAGE,width:1338,height:955},hasPart:[{'@type':'Article','@id':`${SITE.url}/articles/nebo-sarsekim-jeremiah-39/#article`,headline:'Загадка трёх вавилонских сановников',url:`${SITE.url}/articles/nebo-sarsekim-jeremiah-39/`}]},
+    {'@type':'CollectionPage','@id':canonical,url:canonical,name:'Библия — история и археология',description,inLanguage:'ru',isPartOf:{'@id':SITE.websiteId},publisher:{'@id':SITE.orgId},image:{'@type':'ImageObject',url:ARTIFACT_IMAGE_URL,width:1338,height:955},hasPart:[{'@type':'Article','@id':`${SITE.url}/articles/nebo-sarsekim-jeremiah-39/#article`,headline:'Загадка трёх вавилонских сановников',url:`${SITE.url}/articles/nebo-sarsekim-jeremiah-39/`}]},
     {'@type':'BreadcrumbList','@id':`${canonical}#breadcrumbs`,itemListElement:[
       {'@type':'ListItem',position:1,name:'Главная',item:`${SITE.url}/`},
       {'@type':'ListItem',position:2,name:'Все статьи',item:`${SITE.url}/articles/`},

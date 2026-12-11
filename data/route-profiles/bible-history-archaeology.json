@@ -15,7 +15,6 @@
   "renderSource": "src/pages/bible-history-archaeology/index.astro",
   "metadataSourceMode": "astro-head-import",
   "hasMDX": false,
-  "mdxStatus": "reference-only",
   "mdxPath": null,
   "legacyStatus": "absent",
   "legacyPath": null,

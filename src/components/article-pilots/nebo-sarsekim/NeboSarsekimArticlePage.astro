@@ -23,12 +23,13 @@ function assertFrontmatter(value: unknown): asserts value is Frontmatter {
   if (typeof record.readingTime !== 'number' || !Number.isFinite(record.readingTime) || record.readingTime <= 0) throw new Error('Nebo-Sarsekim readingTime must be positive');
 }
 assertFrontmatter(frontmatter);
-const ARTIFACT_IMAGE = 'https://upload.wikimedia.org/wikipedia/commons/b/be/Administrative_tablet_Nabu-sharrussu-ukin_BM_114789.jpg';
+const ARTIFACT_IMAGE = '/images/archaeology/bm-114789-zunkir.jpg';
 const COMMONS_FILE = 'https://commons.wikimedia.org/wiki/File:Administrative_tablet_Nabu-sharrussu-ukin_BM_114789.jpg';
 const canonical = frontmatter.canonicalOverride || `${SITE.url}/articles/${frontmatter.slug}/`;
 const indexable = frontmatter.draft !== true && frontmatter.noindex !== true;
 const robots = indexable ? 'index, follow, max-snippet:-1, max-image-preview:large, max-video-preview:-1' : 'noindex, nofollow, noarchive';
 const ogImage = frontmatter.ogImage || ARTIFACT_IMAGE;
+const ogImageUrl = new URL(ogImage, SITE.url).toString();
 const ogImageAlt = frontmatter.ogImageAlt || 'Вавилонская клинописная табличка BM 114789';
 const dateRu = (value: string) => new Intl.DateTimeFormat('ru-RU',{day:'numeric',month:'long',year:'numeric',timeZone:'Europe/Moscow'}).format(new Date(value));
 const personId = `${SITE.url}/about/#person`;
@@ -40,8 +41,8 @@ const jsonLd = {
     {'@type':'Organization','@id':SITE.orgId,name:SITE.name,url:`${SITE.url}/`,logo:{'@type':'ImageObject',url:`${SITE.url}/icons/icon-512.png`,width:512,height:512}},
     {'@type':'WebSite','@id':SITE.websiteId,name:SITE.name,url:`${SITE.url}/`,inLanguage:SITE.locale,publisher:{'@id':SITE.orgId}},
     {'@type':'Person','@id':personId,name:SITE.authorName,url:`${SITE.url}/about/`},
-    {'@type':'WebPage','@id':canonical,url:canonical,name:frontmatter.h1,description:frontmatter.description,inLanguage:'ru',isPartOf:{'@id':SITE.websiteId},breadcrumb:{'@id':breadcrumbsId},primaryImageOfPage:{'@type':'ImageObject',url:ogImage,width:1338,height:955}},
-    {'@type':'Article','@id':articleId,headline:frontmatter.h1,description:frontmatter.description,url:canonical,inLanguage:'ru',image:{'@type':'ImageObject',url:ogImage,width:1338,height:955},datePublished:frontmatter.publishedAt,dateModified:frontmatter.updatedAt,author:{'@id':personId},editor:{'@id':personId},publisher:{'@id':SITE.orgId},articleSection:'Библия — история и археология',isPartOf:{'@type':'CreativeWorkSeries',name:'Библия — история и археология',url:`${SITE.url}/bible-history-archaeology/`},mainEntityOfPage:{'@id':canonical}},
+    {'@type':'WebPage','@id':canonical,url:canonical,name:frontmatter.h1,description:frontmatter.description,inLanguage:'ru',isPartOf:{'@id':SITE.websiteId},breadcrumb:{'@id':breadcrumbsId},primaryImageOfPage:{'@type':'ImageObject',url:ogImageUrl,width:1338,height:955}},
+    {'@type':'Article','@id':articleId,headline:frontmatter.h1,description:frontmatter.description,url:canonical,inLanguage:'ru',image:{'@type':'ImageObject',url:ogImageUrl,width:1338,height:955},datePublished:frontmatter.publishedAt,dateModified:frontmatter.updatedAt,author:{'@id':personId},editor:{'@id':personId},publisher:{'@id':SITE.orgId},articleSection:'Библия — история и археология',isPartOf:{'@type':'CreativeWorkSeries',name:'Библия — история и археология',url:`${SITE.url}/bible-history-archaeology/`},mainEntityOfPage:{'@id':canonical}},
     {'@type':'BreadcrumbList','@id':breadcrumbsId,itemListElement:[
       {'@type':'ListItem',position:1,name:'Главная',item:`${SITE.url}/`},
       {'@type':'ListItem',position:2,name:'Все статьи',item:`${SITE.url}/articles/`},
