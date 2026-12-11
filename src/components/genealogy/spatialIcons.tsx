@@ -480,4 +480,3 @@ export function SparkStarIcon() {
     </svg>
   );
 }
-
