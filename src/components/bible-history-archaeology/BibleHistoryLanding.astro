@@ -8,6 +8,8 @@ import { assetUrl } from '@/lib/asset-version';
 const ARTIFACT_IMAGE = '/images/archaeology/bm-114789-zunkir.jpg';
 const canonical = `${SITE.url}/bible-history-archaeology/`;
 const ARTIFACT_IMAGE_URL = new URL(ARTIFACT_IMAGE, SITE.url).toString();
+const SOCIAL_IMAGE_URL = `${SITE.url}/images/og-preview-1200x630.webp`;
+const SOCIAL_IMAGE_ALT = 'Редакционная иллюстрация: древний свиток на фоне библейского ландшафта';
 const description = 'Археологические находки, древние рукописи, исторические документы и контекст Священного Писания. Исследования с проверкой первоисточников и границ доказательства.';
 const jsonLd = {
   '@context':'https://schema.org',
@@ -31,7 +33,7 @@ const siteConfig={version:1,site:{id:'gb-strength',name:SITE.name,baseUrl:SITE.u
   <meta name="color-scheme" content="light dark" />
   <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline' https://mc.yandex.ru https://*.yandex.ru https://mc.yandex.com https://*.yandex.com https://cdn.jsdelivr.net; img-src 'self' https://mc.yandex.ru https://*.yandex.ru https://mc.yandex.com https://*.yandex.com https://commons.wikimedia.org https://upload.wikimedia.org data: blob:; style-src 'self' 'unsafe-inline'; font-src 'self' data:; connect-src 'self' https://mc.yandex.ru https://*.yandex.ru https://mc.yandex.com https://*.yandex.com wss://mc.yandex.ru wss://*.yandex.ru wss://mc.yandex.com wss://*.yandex.com https://huggingface.co https://*.aws.cdn.hf.co https://cdn.jsdelivr.net; frame-src 'self' https://mc.yandex.ru https://*.yandex.ru https://mc.yandex.com https://*.yandex.com; media-src 'self' blob:; worker-src 'self' blob:; object-src 'none'; base-uri 'self';" />
   <ReaderPreferencesHead />
-  <Seo title="Библия — история и археология | Господь Бог — Сила Моя" description={description} canonical={canonical} robots="index, follow, max-snippet:-1, max-image-preview:large" ogImage={ARTIFACT_IMAGE} ogImageAlt="Вавилонская клинописная табличка BM 114789" ogImageWidth="1338" ogImageHeight="955" ogType="website" jsonLd={jsonLd} />
+  <Seo title="Библия — история и археология | Господь Бог — Сила Моя" description={description} canonical={canonical} robots="index, follow, max-snippet:-1, max-image-preview:large" ogImage={SOCIAL_IMAGE_URL} ogImageAlt={SOCIAL_IMAGE_ALT} ogImageWidth="1200" ogImageHeight="630" ogType="website" jsonLd={jsonLd} />
   <link rel="preload" as="font" type="font/woff2" href="/fonts/Lora/lora-cyrillic-400.woff2" crossorigin />
   <link rel="stylesheet" href={assetUrl('fonts/fonts.css')} />
   <link rel="stylesheet" href={assetUrl('css/site.css')} />
