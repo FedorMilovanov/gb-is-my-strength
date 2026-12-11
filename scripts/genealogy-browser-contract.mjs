@@ -2204,7 +2204,9 @@ async function assertSpatialAtlasBrowserContract(browser, baseUrl) {
       await page.goto(`${baseUrl}/rodosloviye/?atlas=svg`, { waitUntil: 'load' });
       const spatial = page.locator('[data-g09-spatial]');
       await spatial.waitFor({ state: 'visible' });
-      await spatial.scrollIntoViewIfNeeded();
+      await page.evaluate(() => {
+        document.querySelector('[data-g09-spatial]')?.scrollIntoView({ block: 'start', behavior: 'instant' });
+      });
       await page.waitForTimeout(250);
       assert.equal(await spatial.getAttribute('data-g09-stage-mode'), 'landscape',
         '844x390 viewport must activate dedicated landscape stage mode');
@@ -2271,13 +2273,46 @@ async function assertSpatialAtlasBrowserContract(browser, baseUrl) {
 
       // Positive pointer-pan assertion: dragging an empty SVG corridor MUST move camera transform
       const corridor = await page.evaluate(() => {
-        const s = document.querySelector('[data-g09-stage]').getBoundingClientRect();
-        const x = s.left + s.width * 0.5;
-        const y = s.bottom - 14;
-        const hit = document.elementFromPoint(x, y);
-        return { x, y, blocked: Boolean(hit?.closest('[data-spatial-hit]')) };
+        const svg = document.querySelector('[data-g09-stage] .g09-svg');
+        const r = svg.getBoundingClientRect();
+        const minX = Math.max(r.left, 0) + 180;
+        const maxX = Math.min(r.right, window.innerWidth) - 24;
+        const minY = Math.max(r.top, 0) + 20;
+        const maxY = Math.min(r.bottom, window.innerHeight) - 16;
+        const candidateYs = [maxY, (minY + maxY) / 2, minY + 8];
+        const candidateXs = [Math.min(maxX, r.left + r.width * 0.65), Math.min(maxX, r.left + r.width * 0.5), maxX];
+        let picked = null;
+        for (const y of candidateYs) {
+          for (const x of candidateXs) {
+            if (x < minX || y < minY) continue;
+            const hit = document.elementFromPoint(x, y);
+            if (hit && hit.closest('.g09-svg') && !hit.closest('[data-spatial-hit]')) {
+              picked = {
+                x,
+                y,
+                blocked: false,
+                inSvg: true,
+                hitTag: hit.tagName,
+                svgRect: { top: Math.round(r.top), bottom: Math.round(r.bottom), height: Math.round(r.height) },
+                innerHeight: window.innerHeight,
+              };
+              break;
+            }
+          }
+          if (picked) break;
+        }
+        return picked ?? {
+          x: candidateXs[0],
+          y: candidateYs[0],
+          blocked: true,
+          inSvg: false,
+          hitTag: document.elementFromPoint(candidateXs[0], candidateYs[0])?.tagName ?? null,
+          svgRect: { top: Math.round(r.top), bottom: Math.round(r.bottom), height: Math.round(r.height) },
+          innerHeight: window.innerHeight,
+        };
       });
-      assert.equal(corridor.blocked, false, 'Expected empty pan corridor near bottom of landscape stage');
+      assert.equal(corridor.inSvg && !corridor.blocked, true,
+        `Expected visible empty SVG pan corridor in landscape stage: ${JSON.stringify(corridor)}`);
       const transformBefore = await page.locator('[data-g09-stage] .g09-svg > g').getAttribute('transform');
       await page.mouse.move(corridor.x, corridor.y);
       await page.mouse.down();
@@ -2287,7 +2322,7 @@ async function assertSpatialAtlasBrowserContract(browser, baseUrl) {
       const camAfterPan = Number(await svgLocator.getAttribute('data-g09-camera-x'));
       const transformAfter = await page.locator('[data-g09-stage] .g09-svg > g').getAttribute('transform');
       assert.ok(camAfterPan <= camBeforeHitDrag - 100 && transformBefore !== transformAfter,
-        `Empty-corridor pointer pan did not shift camera: before=${camBeforeHitDrag} after=${camAfterPan}`);
+        `Empty-corridor pointer pan did not shift camera: before=${camBeforeHitDrag} after=${camAfterPan} corridor=${JSON.stringify(corridor)}`);
 
       // Jump to final legal anchor -> verify Jesus + legal spine in viewport & activate it
       await page.locator('[data-g09-jump-jesus]').click();

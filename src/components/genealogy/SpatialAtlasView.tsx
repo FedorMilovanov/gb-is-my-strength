@@ -488,15 +488,31 @@ export function SpatialAtlasView({
   }, [selected, nav]);
 
   // Pointer pan & wheel zoom
-  const dragRef = useRef<{ pointerId: number; startX: number; startY: number; camX: number; camY: number; moved: boolean } | null>(null);
+  const dragRef = useRef<{
+    pointerId: number;
+    startX: number;
+    startY: number;
+    camX: number;
+    camY: number;
+    moved: boolean;
+    cleanup?: () => void;
+  } | null>(null);
+
+  useEffect(() => () => {
+    dragRef.current?.cleanup?.();
+  }, []);
+
   const handlePointerDown = useCallback((e: ReactPointerEvent<SVGSVGElement>) => {
+    if (e.pointerType === 'mouse' && e.button !== 0) return;
     if ((e.target as Element | null)?.closest?.('[data-spatial-hit]')) return;
+    dragRef.current?.cleanup?.();
+    const svgEl = e.currentTarget;
     try {
-      e.currentTarget.setPointerCapture(e.pointerId);
+      svgEl.setPointerCapture(e.pointerId);
     } catch {
       // Ignore synthetic pointer events without an active OS pointer
     }
-    dragRef.current = {
+    const dragState: NonNullable<typeof dragRef.current> = {
       pointerId: e.pointerId,
       startX: e.clientX,
       startY: e.clientY,
@@ -504,6 +520,34 @@ export function SpatialAtlasView({
       camY: cameraRef.current.y,
       moved: false,
     };
+    const onWinMove = (ev: PointerEvent) => {
+      if (ev.pointerId !== dragState.pointerId) return;
+      const dx = ev.clientX - dragState.startX;
+      const dy = ev.clientY - dragState.startY;
+      if (Math.abs(dx) > 3 || Math.abs(dy) > 3) dragState.moved = true;
+      setCamera(curr => ({ ...curr, x: dragState.camX + dx, y: dragState.camY + dy }));
+    };
+    const endDrag = (ev: PointerEvent) => {
+      if (ev.pointerId !== dragState.pointerId) return;
+      if (svgEl.hasPointerCapture(dragState.pointerId)) {
+        try {
+          svgEl.releasePointerCapture(dragState.pointerId);
+        } catch {
+          // Ignore if already released
+        }
+      }
+      dragState.cleanup?.();
+      if (dragRef.current === dragState) dragRef.current = null;
+    };
+    window.addEventListener('pointermove', onWinMove);
+    window.addEventListener('pointerup', endDrag);
+    window.addEventListener('pointercancel', endDrag);
+    dragState.cleanup = () => {
+      window.removeEventListener('pointermove', onWinMove);
+      window.removeEventListener('pointerup', endDrag);
+      window.removeEventListener('pointercancel', endDrag);
+    };
+    dragRef.current = dragState;
   }, []);
 
   const handlePointerMove = useCallback((e: ReactPointerEvent<SVGSVGElement>) => {
@@ -519,8 +563,13 @@ export function SpatialAtlasView({
     const d = dragRef.current;
     if (!d || d.pointerId !== e.pointerId) return;
     if (e.currentTarget.hasPointerCapture(e.pointerId)) {
-      e.currentTarget.releasePointerCapture(e.pointerId);
+      try {
+        e.currentTarget.releasePointerCapture(e.pointerId);
+      } catch {
+        // Ignore if already released
+      }
     }
+    d.cleanup?.();
     dragRef.current = null;
   }, []);
 
