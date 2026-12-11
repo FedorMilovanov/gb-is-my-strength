@@ -1,0 +1,107 @@
+{
+  "ts": "2026-12-11T20:39:31.647Z",
+  "attrs": {
+    "id": "solomon-jesus",
+    "hit": "true",
+    "role": "button",
+    "tabindex": "0",
+    "label": "Юридическая связь Иосиф → Иисус (Мф 1:16): открыть основание",
+    "cls": "g09-node--interactive",
+    "strokeW": "3.4",
+    "dash": "5 4"
+  },
+  "coverage": {
+    "x": 708,
+    "lineTop": 728,
+    "lineH": 40,
+    "total": 21,
+    "reach": 0,
+    "byOwner": {
+      "other:path": 13,
+      "other:ellipse": 7,
+      "button": 1
+    }
+  },
+  "pointer": [
+    {
+      "dx": 0,
+      "dy": 0,
+      "open": false,
+      "kind": null,
+      "scene": "l0"
+    },
+    {
+      "dx": 0,
+      "dy": -4,
+      "open": false,
+      "kind": null,
+      "scene": "l0"
+    },
+    {
+      "dx": 0,
+      "dy": 4,
+      "open": false,
+      "kind": null,
+      "scene": "l0"
+    },
+    {
+      "dx": 0,
+      "dy": -10,
+      "open": false,
+      "kind": null,
+      "scene": "l0"
+    },
+    {
+      "dx": 0,
+      "dy": 10,
+      "open": false,
+      "kind": null,
+      "scene": "l0"
+    }
+  ],
+  "keyboardActivate": [
+    {
+      "key": "Enter",
+      "open": true,
+      "kind": "Юридическая родительская связь",
+      "head": "Иосиф (Обручник) → Иисус Христос",
+      "focus": {
+        "tag": "BUTTON",
+        "label": "Закрыть сведения о связи",
+        "cls": "genealogy-relation-close"
+      }
+    }
+  ],
+  "afterEscape": {
+    "open": false,
+    "kind": null,
+    "head": null,
+    "nonBio": false,
+    "focus": {
+      "tag": "g",
+      "label": "Юридическая связь Иосиф → Иисус (Мф 1:16): открыть основание",
+      "cls": "g09-node--interactive"
+    }
+  },
+  "escFocusOnSegment": true,
+  "descendantHit": {
+    "children": [
+      {
+        "tag": "line",
+        "w": 0,
+        "h": 40.1
+      },
+      {
+        "tag": "line",
+        "w": 0,
+        "h": 40.1
+      },
+      {
+        "tag": "g",
+        "w": 82.5,
+        "h": 10.9
+      }
+    ]
+  },
+  "errors": []
+}
