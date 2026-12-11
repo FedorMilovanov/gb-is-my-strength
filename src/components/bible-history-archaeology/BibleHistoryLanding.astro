@@ -72,6 +72,39 @@ const siteConfig={version:1,site:{id:'gb-strength',name:SITE.name,baseUrl:SITE.u
       <div class="bha-feature-copy"><p class="bha-kicker">ПЕРВОЕ ИССЛЕДОВАНИЕ · АРХЕОЛОГИЯ И ТЕКСТОЛОГИЯ</p><h2 id="bha-first-title">Загадка трёх вавилонских сановников</h2><p>Как небольшая хозяйственная табличка из Вавилонии помогает проверить имя Нево-Сарсехима и иначе взглянуть на трудный перечень в Иеремии 39:3. С клинописью, древними переводами и научными возражениями.</p><a href="/articles/nebo-sarsekim-jeremiah-39/">Читать исследование <span aria-hidden="true">↗</span></a></div>
       <aside class="bha-feature-meta"><span>ОБЪЕКТ</span><strong>BM 114789</strong><span>ЭПОХА</span><strong>Навуходоносор II</strong><span>ЧТЕНИЕ</span><strong>14 минут</strong></aside>
     </section>
+    <section class="bha-coming" aria-labelledby="bha-coming-title">
+      <div class="bha-section-heading">
+        <div><p class="bha-kicker">СЛЕДУЮЩИЕ ЭКСПОНАТЫ</p><h2 id="bha-coming-title">Исследования в разработке</h2></div>
+        <p>Три будущих направления уже выбраны. Материалы появятся здесь после проверки первоисточников, датировок и прав на изображения.</p>
+      </div>
+      <div class="bha-coming-grid">
+        <article class="bha-coming-card">
+          <figure>
+            <div class="bha-coming-image"><img src="https://upload.wikimedia.org/wikipedia/commons/8/8e/Taylor_Prism%2C_British_Museum.jpg" alt="Клинописная призма Сеннахирима из Британского музея" width="683" height="1261" loading="lazy" decoding="async" /></div>
+            <figcaption><span>АРХЕОЛОГИЯ · АССИРИЯ</span><strong>Сеннахирим и Езекия</strong></figcaption>
+          </figure>
+          <p>Ассирийская царская надпись и библейский рассказ о походе 701 года до Р. Х.</p>
+          <div class="bha-coming-foot"><span>В разработке</span><a href="https://commons.wikimedia.org/wiki/File:Taylor_Prism,_British_Museum.jpg" target="_blank" rel="noopener noreferrer">Фото: Gary Todd · CC0 1.0</a></div>
+        </article>
+        <article class="bha-coming-card">
+          <figure>
+            <div class="bha-coming-image"><img src="https://upload.wikimedia.org/wikipedia/commons/1/1c/Mesha_Stele_Louvre.JPG" alt="Стела моавитского царя Меши в Лувре" width="1952" height="2608" loading="lazy" decoding="async" /></div>
+            <figcaption><span>ДРЕВНИЕ НАДПИСИ · МОАВ</span><strong>Стела Меши</strong></figcaption>
+          </figure>
+          <p>Что моавитская надпись IX века до Р. Х. сообщает об Израиле и событиях эпохи царей.</p>
+          <div class="bha-coming-foot"><span>В разработке</span><a href="https://commons.wikimedia.org/wiki/File:Mesha_Stele_Louvre.JPG" target="_blank" rel="noopener noreferrer">Фото: Paterm · CC BY-SA 4.0</a></div>
+        </article>
+        <article class="bha-coming-card">
+          <figure>
+            <div class="bha-coming-image"><img src="https://upload.wikimedia.org/wikipedia/commons/7/7e/Great_Isaiah_Scroll_Ch53.jpg" alt="Фрагмент Великого свитка Исаии с текстом главы 53" width="2040" height="2319" loading="lazy" decoding="async" /></div>
+            <figcaption><span>РУКОПИСИ · КУМРАН</span><strong>Великий свиток Исаии</strong></figcaption>
+          </figure>
+          <p>Рукопись из Кумрана, история передачи текста и сравнение с масоретской традицией.</p>
+          <div class="bha-coming-foot"><span>В разработке</span><a href="https://commons.wikimedia.org/wiki/File:Great_Isaiah_Scroll_Ch53.jpg" target="_blank" rel="noopener noreferrer">Фото: Ardon Bar Hama · Public Domain Mark</a></div>
+        </article>
+      </div>
+    </section>
+
     <section class="bha-collections" aria-labelledby="bha-collections-title">
       <div class="bha-section-heading"><div><p class="bha-kicker">КАРТА КОЛЛЕКЦИИ</p><h2 id="bha-collections-title">Направления исследований</h2></div><p>Раздел будет пополняться по мере подготовки и проверки материалов.</p></div>
       <div class="bha-topic-grid">
@@ -149,6 +182,26 @@ const siteConfig={version:1,site:{id:'gb-strength',name:SITE.name,baseUrl:SITE.u
     .bha-feature-meta{display:grid;gap:5px;padding-left:18px;border-left:1px solid color-mix(in srgb,#a88759 35%,var(--color-border,#ddd))}
     .bha-feature-meta span{margin-top:7px;color:#a17d4d;font:800 8px/1.3 var(--gb-font-sans,system-ui,sans-serif);letter-spacing:.14em}
     .bha-feature-meta strong{color:var(--color-text,#251e17);font:500 12px/1.4 var(--f-serif,Lora,Georgia,serif)}
+
+    .bha-coming { padding: clamp(42px,6vw,72px) 0 18px; border-bottom: 1px solid color-mix(in srgb,#a88759 35%,var(--color-border,#ddd)); }
+    .bha-coming-grid { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:clamp(18px,2.8vw,36px); }
+    .bha-coming-card { min-width:0; padding-top:16px; border-top:1px solid color-mix(in srgb,#a88759 38%,var(--color-border,#ddd)); }
+    .bha-coming-card figure { margin:0; }
+    .bha-coming-image { display:grid; place-items:center; height:230px; overflow:hidden; background:color-mix(in srgb,#e9e1d3 45%,var(--color-canvas,#f7f3eb)); border:1px solid color-mix(in srgb,#a88759 20%,var(--color-border,#ddd)); }
+    .bha-coming-image img { display:block; width:100%; height:100%; padding:10px; object-fit:contain; }
+    .bha-coming-card figcaption { display:grid; gap:7px; padding-top:14px; }
+    .bha-coming-card figcaption span { color:#a17d4d; font:800 8px/1.4 var(--gb-font-sans,system-ui,sans-serif); letter-spacing:.15em; }
+    .bha-coming-card figcaption strong { font:600 clamp(18px,1.8vw,23px)/1.2 var(--f-serif,Lora,Georgia,serif); }
+    .bha-coming-card>p { min-height:58px; margin:9px 0 14px; color:var(--color-text-muted,#756b60); font:400 12px/1.65 var(--gb-font-sans,system-ui,sans-serif); }
+    .bha-coming-foot { display:flex; flex-wrap:wrap; justify-content:space-between; align-items:baseline; gap:8px; padding-top:10px; border-top:1px solid color-mix(in srgb,#a88759 22%,var(--color-border,#ddd)); }
+    .bha-coming-foot span { color:#9b835f; font:800 8px/1.4 var(--gb-font-sans,system-ui,sans-serif); letter-spacing:.13em; text-transform:uppercase; }
+    .bha-coming-foot a { color:var(--color-text-muted,#756b60); font:500 9px/1.4 var(--gb-font-sans,system-ui,sans-serif); text-decoration:none; }
+    .bha-coming-foot a:hover { color:#a17d4d; }
+    html.dark .bha-coming { border-color:rgba(201,169,121,.22); }
+    html.dark .bha-coming-card { border-color:rgba(201,169,121,.24); }
+    html.dark .bha-coming-image { background:#211d17; border-color:rgba(201,169,121,.22); }
+    html.dark .bha-coming-foot { border-color:rgba(201,169,121,.18); }
+
     .bha-collections{padding:clamp(50px,7vw,86px) 0}
     .bha-section-heading{display:flex;align-items:end;justify-content:space-between;gap:24px;margin-bottom:26px}
     .bha-section-heading h2,.bha-method h2{margin:7px 0 0;font:500 clamp(27px,3.5vw,42px)/1.1 var(--f-serif,Lora,Georgia,serif);letter-spacing:-.025em}
@@ -178,7 +231,7 @@ const siteConfig={version:1,site:{id:'gb-strength',name:SITE.name,baseUrl:SITE.u
     html.dark .bha-method{background:#211d17;border-color:rgba(201,169,121,.25)}
     html.dark .bha-icon-button{color:#cbb99b}
     @media(max-width:900px){.bha-main{width:min(100% - 40px,720px)}.bha-hero{grid-template-columns:minmax(0,1fr) minmax(280px,.85fr);gap:26px}.bha-featured{grid-template-columns:74px minmax(0,1fr)}.bha-feature-meta{grid-column:2;grid-template-columns:repeat(3,1fr);padding:14px 0 0;border-left:0;border-top:1px solid color-mix(in srgb,#a88759 35%,var(--color-border,#ddd))}.bha-topic-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.bha-method-steps{grid-template-columns:repeat(2,minmax(0,1fr))}}
-    @media(max-width:640px){.bha-masthead{min-height:64px;padding:9px 14px;gap:8px}.bha-brand-mark{width:32px;height:32px}.bha-brand strong{font-size:12px}.bha-brand small{font-size:7px;letter-spacing:.08em}.bha-nav{display:none}.bha-actions{margin-left:auto}.bha-icon-button{width:36px;height:40px}.bha-main{width:calc(100% - 32px)}.bha-breadcrumb{padding-top:15px;font-size:10px}.bha-hero{grid-template-columns:1fr;gap:28px;padding:48px 0 36px}.bha-hero h1{max-width:12ch;font-size:clamp(42px,12vw,60px)}.bha-hero-object{width:min(100%,480px);margin-left:auto}.bha-register{display:grid;grid-template-columns:1fr 1fr;font-size:7px}.bha-featured{grid-template-columns:54px minmax(0,1fr);gap:12px;padding:40px 0}.bha-feature-number{font-size:68px}.bha-feature-copy h2{font-size:28px}.bha-feature-meta{grid-template-columns:1fr;gap:3px}.bha-topic-grid{grid-template-columns:1fr}.bha-section-heading{display:grid;align-items:start}.bha-section-heading>p{max-width:100%}.bha-method{padding:24px 18px;margin-bottom:48px}.bha-method-steps{grid-template-columns:1fr 1fr;gap:18px 14px}.bha-footer{flex-wrap:wrap;padding-inline:16px}}
+    @media(max-width:640px){.bha-masthead{min-height:64px;padding:9px 14px;gap:8px}.bha-brand-mark{width:32px;height:32px}.bha-brand strong{font-size:12px}.bha-brand small{font-size:7px;letter-spacing:.08em}.bha-nav{display:none}.bha-actions{margin-left:auto}.bha-icon-button{width:36px;height:40px}.bha-main{width:calc(100% - 32px)}.bha-breadcrumb{padding-top:15px;font-size:10px}.bha-hero{grid-template-columns:1fr;gap:28px;padding:48px 0 36px}.bha-hero h1{max-width:12ch;font-size:clamp(42px,12vw,60px)}.bha-hero-object{width:min(100%,480px);margin-left:auto}.bha-register{display:grid;grid-template-columns:1fr 1fr;font-size:7px}.bha-featured{grid-template-columns:54px minmax(0,1fr);gap:12px;padding:40px 0}.bha-feature-number{font-size:68px}.bha-feature-copy h2{font-size:28px}.bha-feature-meta{grid-template-columns:1fr;gap:3px}.bha-topic-grid{grid-template-columns:1fr}.bha-coming-grid{grid-template-columns:1fr}.bha-coming-image{height:210px}.bha-coming-card>p{min-height:0}.bha-section-heading{display:grid;align-items:start}.bha-section-heading>p{max-width:100%}.bha-method{padding:24px 18px;margin-bottom:48px}.bha-method-steps{grid-template-columns:1fr 1fr;gap:18px 14px}.bha-footer{flex-wrap:wrap;padding-inline:16px}}
     @media(max-width:360px){.bha-method-steps{grid-template-columns:1fr}.bha-brand-mark{display:none}.bha-brand strong{font-size:11px}}
     @media(prefers-reduced-motion:reduce){.bha-body *{scroll-behavior:auto!important;transition-duration:.01ms!important}}
     @media print{.bha-masthead,.bha-actions,.bha-nav{display:none!important}.bha-hero{padding-top:20px}.bha-method{break-inside:avoid}}
