@@ -1808,20 +1808,32 @@ async function assertSpatialAtlasBrowserContract(browser, baseUrl) {
       assert.equal(await page.locator('[data-g09-spine-segment]').count(), 9, 'Spatial L0 must render 9 typed spine segments');
       assert.equal(await page.locator('[data-g09-legal-spine="solomon-jesus"]').count(), 1, 'Spatial L0 must mark Solomon->Jesus legal spine');
       assert.equal(await page.locator('[data-g09-era]').count(), 6, 'Spatial L0 must render 6 eras');
-      const desktopL0Boxes = await page.locator('[data-g09-anchor], [data-g09-cluster-node], [data-g09-fan-person], [data-g09-fan-more]').evaluateAll(els =>
+
+      // Accessibility semantics: SVG scene must expose interactive buttons (not role="img")
+      assert.equal(await page.locator('[data-g09-stage] .g09-svg').getAttribute('role'), 'group',
+        'Interactive spatial SVG must use grouping semantics (role="group") so child buttons remain in the accessibility tree');
+      const stageLocator = page.locator('[data-g09-stage]');
+      assert.equal(await stageLocator.getByRole('button', { name: /Юридическая связь Иосиф → Иисус/ }).count(), 1,
+        'Legal-final spine control must be exposed as a named button in the accessibility tree');
+      assert.ok(await stageLocator.getByRole('button', { name: /12 колен Израиля/ }).count() >= 1,
+        'Cluster actions must be exposed as named buttons in the accessibility tree');
+      assert.ok(await stageLocator.getByRole('button', { name: /открыть сведения/ }).count() >= 10,
+        'Person leaves and anchors must be exposed as named buttons in the accessibility tree');
+
+      const desktopL0Boxes = await page.locator('[data-g09-anchor], [data-g09-cluster-node], [data-g09-fan-leaf-rect], [data-g09-fan-more-rect]').evaluateAll(els =>
         els.map(el => {
           const r = el.getBoundingClientRect();
           return {
             id:
               el.getAttribute('data-g09-anchor') ||
               el.getAttribute('data-g09-cluster-node') ||
-              `fan-person:${el.getAttribute('data-g09-fan-person')}` ||
-              `fan-more:${el.getAttribute('data-g09-fan-more')}`,
+              `fan-person:${el.getAttribute('data-g09-fan-leaf-rect')}` ||
+              `fan-more:${el.getAttribute('data-g09-fan-more-rect')}`,
             kind: el.hasAttribute('data-g09-anchor')
               ? 'anchor'
               : el.hasAttribute('data-g09-cluster-node')
                 ? 'cluster'
-                : el.hasAttribute('data-g09-fan-person')
+                : el.hasAttribute('data-g09-fan-leaf-rect')
                   ? 'fan-person'
                   : 'fan-more',
             x: r.x,
@@ -1830,10 +1842,15 @@ async function assertSpatialAtlasBrowserContract(browser, baseUrl) {
             height: r.height,
           };
         }));
-      const fanPersonCount = desktopL0Boxes.filter(b => b.kind === 'fan-person').length;
-      const fanMoreCount = desktopL0Boxes.filter(b => b.kind === 'fan-more').length;
+      const fanLeafBoxes = desktopL0Boxes.filter(b => b.kind === 'fan-person');
+      const fanMoreBoxes = desktopL0Boxes.filter(b => b.kind === 'fan-more');
+      const fanPersonCount = fanLeafBoxes.length;
+      const fanMoreCount = fanMoreBoxes.length;
       assert.ok(fanPersonCount >= 10, `Desktop L0 must render real admitted person fan leaves (got ${fanPersonCount})`);
       assert.ok(fanMoreCount >= 5, `Desktop L0 must render honest +N expand chips (got ${fanMoreCount})`);
+      for (const leaf of fanLeafBoxes) {
+        assert.ok(leaf.height >= 17, `Desktop fan leaf rect ${leaf.id} too small: height=${leaf.height}`);
+      }
       for (let i = 0; i < desktopL0Boxes.length; i++) {
         for (let j = i + 1; j < desktopL0Boxes.length; j++) {
           assert.equal(overlap(desktopL0Boxes[i], desktopL0Boxes[j]), false,
@@ -1875,9 +1892,23 @@ async function assertSpatialAtlasBrowserContract(browser, baseUrl) {
       assert.equal(overflowDesktop, false, 'Spatial L0 desktop horizontal overflow');
       await spatial.screenshot({ path: path.join(REPORT_DIR, 'spatial-l0-1440x1000-light.png'), animations: 'disabled' });
 
-      // Legal spine click witness: Solomon -> Jesus (legal-final) -> RelationshipInspector -> Escape restores focus & level
+      // Legal spine coordinate-level hit ownership & click witness: Solomon -> Jesus (legal-final) -> RelationshipInspector -> Escape restores focus & level
       const legalSpine = page.locator('[data-g09-legal-spine="solomon-jesus"]');
-      await legalSpine.click();
+      const legalSpineHit = await legalSpine.evaluate(el => {
+        const rect = el.querySelector('rect')?.getBoundingClientRect() ?? el.getBoundingClientRect();
+        const cx = rect.left + rect.width / 2;
+        const cy = rect.top + rect.height / 2;
+        const hit = document.elementFromPoint(cx, cy);
+        return {
+          cx,
+          cy,
+          ownsHit: Boolean(hit && (hit === el || el.contains(hit))),
+          hitTag: hit?.tagName ?? null,
+        };
+      });
+      assert.equal(legalSpineHit.ownsHit, true,
+        `Legal spine center point must belong to [data-g09-legal-spine="solomon-jesus"], got ${JSON.stringify(legalSpineHit)}`);
+      await page.mouse.click(legalSpineHit.cx, legalSpineHit.cy);
       const legalInspector = page.getByRole('complementary', {
         name: 'Основание связи: Иосиф (Обручник) — Иисус Христос',
       });
@@ -1963,11 +1994,16 @@ async function assertSpatialAtlasBrowserContract(browser, baseUrl) {
         printPrimitives: { text: printState.textCount, path: printState.pathCount },
       }));
 
-      // Drill into Jacob 12 Tribes (REF06)
+      // Drill into Jacob 12 Tribes (REF06) & verify destination receives meaningful focus (not BODY)
       await page.locator('[data-g09-cluster-node="tribes-12"]').click();
       await page.waitForFunction(() =>
         document.querySelector('[data-g09-spatial]')?.getAttribute('data-g09-level') === 'l1' &&
         document.querySelector('[data-g09-spatial]')?.getAttribute('data-g09-cluster') === 'tribes-12');
+      assert.equal(
+        await page.evaluate(() => document.activeElement?.hasAttribute('data-g09-back')),
+        true,
+        'Entering L1 cluster must move focus to [data-g09-back] instead of dropping to BODY',
+      );
       assert.equal(await page.locator('[data-g09-tribe-son]').count(), 12, 'Jacob L1 must render all 12 sons');
       const sonBoxes = await page.locator('[data-g09-tribe-son]').evaluateAll(els =>
         els.map(el => {
@@ -1982,6 +2018,19 @@ async function assertSpatialAtlasBrowserContract(browser, baseUrl) {
       }
       await spatial.screenshot({ path: path.join(REPORT_DIR, 'spatial-l1-tribes-1440x1000-light.png'), animations: 'disabled' });
 
+      // L1 biological relation click -> RelationshipInspector -> Escape restores focus to relation hit (not BODY)
+      const firstTribeRelationHit = page.locator('[data-g09-relation-hit]').first();
+      const relationHitId = await firstTribeRelationHit.getAttribute('data-g09-relation-hit');
+      await firstTribeRelationHit.click();
+      await page.locator('[data-genealogy-relation-details]').waitFor({ state: 'visible' });
+      await page.keyboard.press('Escape');
+      await page.locator('[data-genealogy-relation-details]').waitFor({ state: 'detached' });
+      assert.equal(
+        await page.evaluate(() => document.activeElement?.getAttribute('data-g09-relation-hit')),
+        relationHitId,
+        'Escape on L1 biological relation inspector must restore focus to the relation hit element',
+      );
+
       // Drill into Judah L2 DetailPanel and test Back preserving L1 context
       await page.locator('[data-g09-tribe-son="judah"]').click();
       await page.waitForFunction(() =>
@@ -1993,6 +2042,16 @@ async function assertSpatialAtlasBrowserContract(browser, baseUrl) {
       await page.waitForFunction(() =>
         document.querySelector('[data-g09-spatial]')?.getAttribute('data-g09-level') === 'l1' &&
         document.querySelector('[data-g09-spatial]')?.getAttribute('data-g09-cluster') === 'tribes-12');
+
+      // Return to L0 via Back -> verify focus returns to original opener [data-g09-cluster-node="tribes-12"]
+      await page.locator('[data-g09-back]').click();
+      await page.waitForFunction(() =>
+        document.querySelector('[data-g09-spatial]')?.getAttribute('data-g09-level') === 'l0');
+      assert.equal(
+        await page.evaluate(() => document.activeElement?.getAttribute('data-g09-cluster-node')),
+        'tribes-12',
+        'Back from L1 to L0 must restore focus to the original cluster opener',
+      );
 
       // Open Abraham Family (REF09) via quick cluster
       await page.locator('[data-g09-quick-cluster="abraham-descendants"]').click();
@@ -2135,7 +2194,7 @@ async function assertSpatialAtlasBrowserContract(browser, baseUrl) {
     }
   }
 
-  // 3. Short Landscape 844x390
+  // 3. Short Landscape 844x390: horizontal timeline + pointer-pan + negative hit-node drag + jump-to-Jesus legal spine
   {
     const ctx = await browser.newContext({ viewport: { width: 844, height: 390 } });
     const page = await ctx.newPage();
@@ -2150,20 +2209,35 @@ async function assertSpatialAtlasBrowserContract(browser, baseUrl) {
       assert.equal(await spatial.getAttribute('data-g09-stage-mode'), 'landscape',
         '844x390 viewport must activate dedicated landscape stage mode');
       const stageBox = await page.locator('[data-g09-stage]').boundingBox();
-      assert.ok(stageBox && stageBox.height >= 240 && stageBox.height <= 390,
-        `Short landscape stage height must fit 390px viewport cleanly: ${JSON.stringify(stageBox)}`);
-      const landscapeL0Boxes = await page.locator('[data-g09-anchor], [data-g09-cluster-node]').evaluateAll(els =>
-        els.map(el => {
+      assert.ok(stageBox && stageBox.height >= 260 && stageBox.height <= 390,
+        `Short landscape stage height must fit 390px viewport with compact topbar: ${JSON.stringify(stageBox)}`);
+
+      const landscapeMetrics = await page.evaluate(() => {
+        const stage = document.querySelector('[data-g09-stage]')?.getBoundingClientRect();
+        const items = [...document.querySelectorAll('[data-g09-anchor], [data-g09-cluster-node]')].map(el => {
           const r = el.getBoundingClientRect();
+          const inViewport = Boolean(
+            stage &&
+            r.right > stage.left &&
+            r.left < stage.right &&
+            r.bottom > stage.top &&
+            r.top < stage.bottom,
+          );
           return {
             id: el.getAttribute('data-g09-anchor') || el.getAttribute('data-g09-cluster-node'),
             x: r.x,
             y: r.y,
             width: r.width,
             height: r.height,
+            inViewport,
           };
-        }));
+        });
+        return { items, visibleCount: items.filter(i => i.inViewport).length };
+      });
+      const landscapeL0Boxes = landscapeMetrics.items;
       assert.equal(landscapeL0Boxes.length, 20, 'Short landscape L0 must render 10 anchors + 10 populated clusters');
+      assert.ok(landscapeMetrics.visibleCount >= 4 && landscapeMetrics.visibleCount < landscapeL0Boxes.length,
+        `Short landscape initial viewport must honestly report subset visible (${landscapeMetrics.visibleCount}/${landscapeL0Boxes.length})`);
       for (const box of landscapeL0Boxes) {
         assert.ok(box.height >= 42 && box.width >= 140,
           `Short landscape L0 card ${box.id} undersized: ${JSON.stringify(box)}`);
@@ -2176,13 +2250,78 @@ async function assertSpatialAtlasBrowserContract(browser, baseUrl) {
       }
       const overflowLand = await page.evaluate(() => document.documentElement.scrollWidth > window.innerWidth);
       assert.equal(overflowLand, false, 'Spatial landscape horizontal overflow');
+      await spatial.screenshot({ path: path.join(REPORT_DIR, 'spatial-l0-844x390-light.png'), animations: 'disabled' });
+
+      // Negative pan assertion: dragging a [data-spatial-hit] node must NOT pan the camera
+      const svgLocator = page.locator('[data-g09-stage] .g09-svg');
+      const camBeforeHitDrag = Number(await svgLocator.getAttribute('data-g09-camera-x'));
+      const adamBox = await page.locator('[data-g09-anchor="adam"]').boundingBox();
+      assert.ok(adamBox, 'Missing Adam anchor in short landscape');
+      await page.mouse.move(adamBox.x + adamBox.width / 2, adamBox.y + adamBox.height / 2);
+      await page.mouse.down();
+      await page.mouse.move(adamBox.x + adamBox.width / 2 - 80, adamBox.y + adamBox.height / 2, { steps: 4 });
+      const camDuringHitDrag = Number(await svgLocator.getAttribute('data-g09-camera-x'));
+      await page.mouse.up();
+      assert.equal(camDuringHitDrag, camBeforeHitDrag,
+        'Dragging a [data-spatial-hit] node must not pan the stage camera');
+      if (await page.locator('[data-genealogy-details]').count() > 0) {
+        await page.locator('[data-genealogy-details] .genealogy-close, [data-genealogy-details] button[aria-label*="Закрыть"]').first().click();
+        await page.locator('[data-genealogy-details]').waitFor({ state: 'detached' });
+      }
+
+      // Positive pointer-pan assertion: dragging an empty SVG corridor MUST move camera transform
+      const corridor = await page.evaluate(() => {
+        const s = document.querySelector('[data-g09-stage]').getBoundingClientRect();
+        const x = s.left + s.width * 0.5;
+        const y = s.bottom - 14;
+        const hit = document.elementFromPoint(x, y);
+        return { x, y, blocked: Boolean(hit?.closest('[data-spatial-hit]')) };
+      });
+      assert.equal(corridor.blocked, false, 'Expected empty pan corridor near bottom of landscape stage');
+      const transformBefore = await page.locator('[data-g09-stage] .g09-svg > g').getAttribute('transform');
+      await page.mouse.move(corridor.x, corridor.y);
+      await page.mouse.down();
+      await page.mouse.move(corridor.x - 160, corridor.y, { steps: 6 });
+      await page.mouse.up();
+      await page.waitForTimeout(40);
+      const camAfterPan = Number(await svgLocator.getAttribute('data-g09-camera-x'));
+      const transformAfter = await page.locator('[data-g09-stage] .g09-svg > g').getAttribute('transform');
+      assert.ok(camAfterPan <= camBeforeHitDrag - 100 && transformBefore !== transformAfter,
+        `Empty-corridor pointer pan did not shift camera: before=${camBeforeHitDrag} after=${camAfterPan}`);
+
+      // Jump to final legal anchor -> verify Jesus + legal spine in viewport & activate it
+      await page.locator('[data-g09-jump-jesus]').click();
+      await page.waitForTimeout(80);
+      const jesusInStage = await page.evaluate(() => {
+        const s = document.querySelector('[data-g09-stage]').getBoundingClientRect();
+        const j = document.querySelector('[data-g09-anchor="jesus"]').getBoundingClientRect();
+        const l = document.querySelector('[data-g09-legal-spine="solomon-jesus"]');
+        const lr = l?.querySelector('rect')?.getBoundingClientRect() ?? l?.getBoundingClientRect();
+        const hit = lr ? document.elementFromPoint(lr.left + lr.width / 2, lr.top + lr.height / 2) : null;
+        return {
+          jesusVisible: Boolean(j.right > s.left && j.left < s.right && j.bottom > s.top && j.top < s.bottom),
+          legalCx: lr ? lr.left + lr.width / 2 : 0,
+          legalCy: lr ? lr.top + lr.height / 2 : 0,
+          legalOwnsHit: Boolean(hit && l && (hit === l || l.contains(hit))),
+        };
+      });
+      assert.equal(jesusInStage.jesusVisible, true, 'Jump control did not bring Jesus anchor into landscape viewport');
+      assert.equal(jesusInStage.legalOwnsHit, true, 'Legal spine center point occluded in landscape viewport');
+      await page.mouse.click(jesusInStage.legalCx, jesusInStage.legalCy);
+      const landInspector = page.getByRole('complementary', {
+        name: 'Основание связи: Иосиф (Обручник) — Иисус Христос',
+      });
+      await landInspector.waitFor({ state: 'visible' });
+      await page.keyboard.press('Escape');
+      await landInspector.waitFor({ state: 'detached' });
+
       console.log('[genealogy] spatial-atlas landscape metrics:', JSON.stringify({
         stageHeight: Math.round(stageBox.height),
-        l0Items: landscapeL0Boxes.length,
+        visibleInitial: `${landscapeMetrics.visibleCount}/${landscapeL0Boxes.length}`,
         minCardWidth: Math.round(Math.min(...landscapeL0Boxes.map(b => b.width))),
         minCardHeight: Math.round(Math.min(...landscapeL0Boxes.map(b => b.height))),
+        panDeltaX: camAfterPan - camBeforeHitDrag,
       }));
-      await spatial.screenshot({ path: path.join(REPORT_DIR, 'spatial-l0-844x390-light.png'), animations: 'disabled' });
       assert.deepEqual(errors, [], 'Spatial landscape page errors');
     } finally {
       await ctx.close();
@@ -2192,7 +2331,9 @@ async function assertSpatialAtlasBrowserContract(browser, baseUrl) {
 
 async function main() {
   const { assertGenealogyFocusContract } = await import('./genealogy-focus-contract.mjs');
+  const { assertGenealogySpatialContract } = await import('./genealogy-spatial-contract.mjs');
   assertGenealogyFocusContract();
+  assertGenealogySpatialContract();
   fs.mkdirSync(REPORT_DIR, { recursive: true });
   const server = await startServer();
   const hydrationFallbackResults = [];

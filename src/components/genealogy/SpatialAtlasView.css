@@ -254,6 +254,7 @@
   height: 100%;
   cursor: grab;
   user-select: none;
+  touch-action: none;
 }
 
 .g09-svg:active {
@@ -528,8 +529,26 @@
     height: 100dvh !important;
     min-height: 300px !important;
   }
+  .g09-topbar {
+    padding: 5px 12px;
+    gap: 4px 10px;
+    flex-wrap: nowrap;
+  }
+  .g09-topbar__brand {
+    min-width: 0;
+    flex: 1 1 auto;
+  }
+  .g09-topbar__titles span,
+  .g09-level-badge {
+    display: none;
+  }
+  .g09-topbar__actions {
+    width: auto;
+    flex: 0 1 auto;
+    padding-bottom: 0;
+  }
   .g09-stage {
-    min-height: 220px;
+    min-height: 260px;
   }
 }
 

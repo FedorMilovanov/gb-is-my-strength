@@ -13,6 +13,7 @@
 import {
   useCallback,
   useEffect,
+  useLayoutEffect,
   useMemo,
   useRef,
   useState,
@@ -112,15 +113,15 @@ interface FanLeafItem {
 function layoutClusterFanItems(
   cluster: ResolvedSpatialCluster,
 ): FanLeafItem[] {
-  const slice = getClusterFanMembers(cluster, cluster.anchorId, 3);
+  const slice = getClusterFanMembers(cluster, cluster.anchorId, 2);
   if (slice.shown.length === 0) return [];
   const dir = cluster.side === 'left' ? -1 : 1;
   const edgeX = cluster.side === 'left' ? cluster.x : cluster.x + cluster.w;
   const cy = cluster.y + cluster.h / 2;
   const totalSlots = slice.shown.length + (slice.remainingCount > 0 ? 1 : 0);
-  const leafW = 114;
-  const leafH = 20;
-  const pitch = 24;
+  const leafW = 148;
+  const leafH = 38;
+  const pitch = 42;
   const startTop = cy - ((totalSlots - 1) * pitch) / 2 - leafH / 2;
   const items: FanLeafItem[] = [];
 
@@ -132,7 +133,7 @@ function layoutClusterFanItems(
     const ly = startTop + idx * pitch;
     const anchorX = dir === -1 ? lx + leafW : lx;
     const anchorY = ly + leafH / 2;
-    const startY = cy + (idx - (totalSlots - 1) / 2) * 8;
+    const startY = cy + (idx - (totalSlots - 1) / 2) * 10;
     const midX = (edgeX + anchorX) / 2;
     items.push({
       ...entry,
@@ -339,6 +340,8 @@ export function SpatialAtlasView({
 
   // Auto-fit when entering L0 or switching L1 cluster (unless Back restored a saved camera)
   const skipNextAutoFitRef = useRef(false);
+  const lastClusterOpenerRef = useRef<string | null>(null);
+  const pendingFocusRef = useRef<string | null>(null);
   useEffect(() => {
     if (skipNextAutoFitRef.current) {
       skipNextAutoFitRef.current = false;
@@ -349,10 +352,23 @@ export function SpatialAtlasView({
     }
   }, [nav.level, nav.clusterId, computeSceneCamera]);
 
+  useLayoutEffect(() => {
+    const selector = pendingFocusRef.current;
+    if (!selector) return;
+    const root = stageRef.current?.closest('.g09-spatial');
+    const target = root?.querySelector<HTMLElement | SVGElement>(selector);
+    if (target) {
+      target.focus({ preventScroll: true });
+      pendingFocusRef.current = null;
+    }
+  }, [nav.level, nav.clusterId, camera.x, camera.y]);
+
   // Actions
   const handleEnterCluster = useCallback(
-    (cluster: ResolvedSpatialCluster) => {
+    (cluster: ResolvedSpatialCluster, openerSelector?: string) => {
       if (cluster.admittedCount === 0) return;
+      lastClusterOpenerRef.current = openerSelector ?? `[data-g09-cluster-node="${cluster.id}"]`;
+      pendingFocusRef.current = '[data-g09-back]';
       onSelectPerson(null, null);
       setNav(curr => pushClusterNav(curr, cluster.id, cameraRef.current));
     },
@@ -375,6 +391,10 @@ export function SpatialAtlasView({
     }
     const { next, restoredCamera } = popSpatialBack(nav);
     skipNextAutoFitRef.current = Boolean(restoredCamera);
+    pendingFocusRef.current =
+      next.level === 'l0'
+        ? lastClusterOpenerRef.current ?? '[data-g09-anchor="adam"]'
+        : '[data-g09-back]';
     setNav(next);
     if (restoredCamera) setCamera(restoredCamera);
     if (next.activePersonId) {
@@ -400,6 +420,28 @@ export function SpatialAtlasView({
       ),
     );
   }, [onSelectPerson, sceneData.bounds, stageSize.width, stageSize.height, stageMode]);
+
+  const handleJumpToJesus = useCallback(() => {
+    onSelectPerson(null, null);
+    setNav(createInitialSpatialState());
+    const jesus = sceneData.anchors.find(a => a.id === 'jesus');
+    const solomon = sceneData.anchors.find(a => a.id === 'solomon');
+    if (jesus) {
+      const z = stageMode === 'landscape' ? Math.max(0.84, Math.min(1.06, (stageSize.height - 36) / 238)) : 0.88;
+      const focusX = solomon && stageMode === 'landscape'
+        ? (solomon.x + solomon.w + jesus.x + jesus.w) / 2
+        : jesus.x + jesus.w / 2;
+      const focusY = stageMode === 'landscape'
+        ? (sceneData.bounds.minY + sceneData.bounds.maxY) / 2
+        : jesus.y + jesus.h / 2 - 36;
+      setCamera({
+        x: stageSize.width / 2 - focusX * z,
+        y: stageSize.height / 2 - focusY * z,
+        zoom: z,
+      });
+      pendingFocusRef.current = '[data-g09-legal-spine="solomon-jesus"]';
+    }
+  }, [onSelectPerson, sceneData.anchors, sceneData.bounds, stageMode, stageSize.width, stageSize.height]);
 
   const handleSelectEra = useCallback(
     (anchorId: string) => {
@@ -448,8 +490,12 @@ export function SpatialAtlasView({
   // Pointer pan & wheel zoom
   const dragRef = useRef<{ pointerId: number; startX: number; startY: number; camX: number; camY: number; moved: boolean } | null>(null);
   const handlePointerDown = useCallback((e: ReactPointerEvent<SVGSVGElement>) => {
-    if ((e.target as HTMLElement).closest('[data-spatial-hit]')) return;
-    e.currentTarget.setPointerCapture(e.pointerId);
+    if ((e.target as Element | null)?.closest?.('[data-spatial-hit]')) return;
+    try {
+      e.currentTarget.setPointerCapture(e.pointerId);
+    } catch {
+      // Ignore synthetic pointer events without an active OS pointer
+    }
     dragRef.current = {
       pointerId: e.pointerId,
       startX: e.clientX,
@@ -602,6 +648,11 @@ export function SpatialAtlasView({
         </nav>
 
         <div className="g09-topbar__actions">
+          {nav.level === 'l0' && (
+            <button type="button" className="g09-btn" onClick={handleJumpToJesus} data-g09-jump-jesus>
+              К Христу →
+            </button>
+          )}
           <button type="button" className="g09-btn" onClick={() => setLeftOpen(v => !v)} aria-expanded={leftOpen} data-g09-era-toggle>
             Эпохи
           </button>
@@ -669,11 +720,16 @@ export function SpatialAtlasView({
           <svg
             className="g09-svg"
             viewBox={`0 0 ${stageSize.width} ${stageSize.height}`}
-            role="img"
+            role="group"
+            aria-roledescription="интерактивный атлас"
             aria-label={currentTitle}
+            data-g09-camera-x={Math.round(camera.x)}
+            data-g09-camera-y={Math.round(camera.y)}
+            data-g09-camera-zoom={camera.zoom.toFixed(3)}
             onPointerDown={handlePointerDown}
             onPointerMove={handlePointerMove}
             onPointerUp={handlePointerUp}
+            onPointerCancel={handlePointerUp}
             onWheel={handleWheel}
           >
             <defs>
@@ -715,111 +771,92 @@ export function SpatialAtlasView({
               {/* ── LEVEL 0: REF04 PANORAMIC ATLAS ── */}
               {nav.level === 'l0' && (
                 <g data-g09-scene="l0">
-                  {/* Typed 9-Segment Messianic Spine (direct / multi-gen / legal-final) */}
-                  <g opacity={showGolden ? 1 : 0.35}>
-                    {sceneData.segments.map(seg => {
-                      const from = sceneData.anchors.find(a => a.id === seg.fromId);
-                      const to = sceneData.anchors.find(a => a.id === seg.toId);
-                      if (!from || !to) return null;
-                      const isLegalFinal = seg.kind === 'legal-final';
-                      const isMultiGen = seg.kind === 'multi-gen';
-                      const spineX = isCompactStage ? -128 : 0;
-                      const x1 = isLandscapeStage ? from.x + from.w : spineX;
-                      const y1 = isLandscapeStage ? from.y + from.h / 2 : from.y + from.h;
-                      const x2 = isLandscapeStage ? to.x : spineX;
-                      const y2 = isLandscapeStage ? to.y + to.h / 2 : to.y;
-                      const midX = (x1 + x2) / 2;
-                      const midY = (y1 + y2) / 2;
-                      const labelX = isLandscapeStage ? midX : isCompactStage ? -34 : 0;
-                      const labelY = isLandscapeStage ? midY : isCompactStage ? to.y - 16 : midY;
-                      const interactiveLegal = isLegalFinal && Boolean(legalFinalRelation);
+                  {/* Decorative Messianic Aureole behind all interactive elements (pointer-transparent) */}
+                  {sceneData.anchors
+                    .filter(a => a.messiah)
+                    .map(anchor => (
+                      <ChristAureole
+                        key={`aureole-${anchor.id}`}
+                        cx={anchor.x + anchor.w / 2}
+                        cy={anchor.y + anchor.h / 2}
+                        radius={isCompactStage || isLandscapeStage ? 76 : 122}
+                        palette={palette}
+                        dark={dark}
+                      />
+                    ))}
 
-                      return (
-                        <g
-                          key={`seg-${seg.fromId}-${seg.toId}`}
-                          data-g09-spine-segment={`${seg.fromId}-${seg.toId}`}
-                          data-g09-spine-kind={seg.kind}
-                          data-g09-legal-spine={isLegalFinal ? `${seg.fromId}-${seg.toId}` : undefined}
-                          className={interactiveLegal ? 'g09-node--interactive' : undefined}
-                          data-spatial-hit={interactiveLegal ? 'true' : undefined}
-                          role={interactiveLegal ? 'button' : undefined}
-                          tabIndex={interactiveLegal ? 0 : undefined}
-                          aria-label={
-                            interactiveLegal
-                              ? 'Юридическая связь Иосиф → Иисус (Мф 1:16): открыть основание'
-                              : undefined
-                          }
-                          onClick={e => {
-                            if (interactiveLegal && legalFinalRelation) {
-                              e.currentTarget.focus({ preventScroll: true });
-                              onInspectRelation(legalFinalRelation);
-                            }
-                          }}
-                          onKeyDown={e => {
-                            if (interactiveLegal && legalFinalRelation && (e.key === 'Enter' || e.key === ' ')) {
-                              e.preventDefault();
-                              e.currentTarget.focus({ preventScroll: true });
-                              onInspectRelation(legalFinalRelation);
-                            }
-                          }}
-                        >
-                          <line
-                            x1={x1}
-                            y1={y1}
-                            x2={x2}
-                            y2={y2}
-                            stroke={isLegalFinal ? palette.matthew : 'url(#g09-gold-grad)'}
-                            strokeWidth={isLegalFinal ? '3.4' : isMultiGen ? '4.2' : '5.5'}
-                            strokeDasharray={isLegalFinal ? '5 4' : isMultiGen ? '7 5' : undefined}
-                            strokeLinecap="round"
-                          />
-                          {interactiveLegal && (
+                  {/* Non-legal Messianic Spine Segments (direct / multi-gen) */}
+                  <g opacity={showGolden ? 1 : 0.35}>
+                    {sceneData.segments
+                      .filter(seg => seg.kind !== 'legal-final')
+                      .map(seg => {
+                        const from = sceneData.anchors.find(a => a.id === seg.fromId);
+                        const to = sceneData.anchors.find(a => a.id === seg.toId);
+                        if (!from || !to) return null;
+                        const isMultiGen = seg.kind === 'multi-gen';
+                        const spineX = isCompactStage ? -128 : 0;
+                        const x1 = isLandscapeStage ? from.x + from.w : spineX;
+                        const y1 = isLandscapeStage ? from.y + from.h / 2 : from.y + from.h;
+                        const x2 = isLandscapeStage ? to.x : spineX;
+                        const y2 = isLandscapeStage ? to.y + to.h / 2 : to.y;
+                        const midX = (x1 + x2) / 2;
+                        const midY = (y1 + y2) / 2;
+                        const labelX = isLandscapeStage ? midX : isCompactStage ? -34 : 0;
+                        const labelY = isLandscapeStage ? midY : isCompactStage ? to.y - 16 : midY;
+
+                        return (
+                          <g
+                            key={`seg-${seg.fromId}-${seg.toId}`}
+                            data-g09-spine-segment={`${seg.fromId}-${seg.toId}`}
+                            data-g09-spine-kind={seg.kind}
+                          >
                             <line
                               x1={x1}
                               y1={y1}
                               x2={x2}
                               y2={y2}
-                              stroke="transparent"
-                              strokeWidth="28"
+                              stroke="url(#g09-gold-grad)"
+                              strokeWidth={isMultiGen ? '4.2' : '5.5'}
+                              strokeDasharray={isMultiGen ? '7 5' : undefined}
+                              strokeLinecap="round"
                             />
-                          )}
-                          {!isCompactStage && !isLegalFinal && (
-                            <circle
-                              cx={midX}
-                              cy={midY}
-                              r={isMultiGen ? '3.8' : '4.5'}
-                              fill={palette.goldHi}
-                              stroke={palette.goldLo}
-                              strokeWidth="1.4"
-                            />
-                          )}
-                          {seg.note && (!isLandscapeStage || isLegalFinal) && (
-                            <g transform={`translate(${labelX}, ${labelY})`}>
-                              <rect
-                                x={isLegalFinal ? -76 : -50}
-                                y="-10"
-                                width={isLegalFinal ? 152 : 100}
-                                height="20"
-                                rx="10"
-                                fill={palette.cardTop}
-                                stroke={isLegalFinal ? palette.matthew : palette.gold}
-                                strokeWidth={isLegalFinal ? '1.3' : '1'}
+                            {!isCompactStage && (
+                              <circle
+                                cx={midX}
+                                cy={midY}
+                                r={isMultiGen ? '3.8' : '4.5'}
+                                fill={palette.goldHi}
+                                stroke={palette.goldLo}
+                                strokeWidth="1.4"
                               />
-                              <text
-                                x="0"
-                                y="3.5"
-                                textAnchor="middle"
-                                fill={isLegalFinal ? palette.matthew : palette.inkSoft}
-                                fontSize="9.8"
-                                fontWeight={isLegalFinal ? '700' : '600'}
-                              >
-                                {seg.note}
-                              </text>
-                            </g>
-                          )}
-                        </g>
-                      );
-                    })}
+                            )}
+                            {seg.note && !isLandscapeStage && (
+                              <g transform={`translate(${labelX}, ${labelY})`}>
+                                <rect
+                                  x="-50"
+                                  y="-10"
+                                  width="100"
+                                  height="20"
+                                  rx="10"
+                                  fill={palette.cardTop}
+                                  stroke={palette.gold}
+                                  strokeWidth="1"
+                                />
+                                <text
+                                  x="0"
+                                  y="3.5"
+                                  textAnchor="middle"
+                                  fill={palette.inkSoft}
+                                  fontSize="9.8"
+                                  fontWeight="600"
+                                >
+                                  {seg.note}
+                                </text>
+                              </g>
+                            )}
+                          </g>
+                        );
+                      })}
                   </g>
 
                   {/* Connectors + Admitted Person Leaves (REF04) */}
@@ -901,26 +938,27 @@ export function SpatialAtlasView({
                                   }
                                 }}
                               >
-                                <path d={item.stemPath} fill="none" stroke={color} strokeWidth="1.2" opacity="0.65" />
+                                <path d={item.stemPath} fill="none" stroke={color} strokeWidth="1.2" opacity="0.65" pointerEvents="none" />
                                 <rect
+                                  data-g09-fan-leaf-rect={leafPerson.id}
                                   x={item.x}
                                   y={item.y}
                                   width={item.w}
                                   height={item.h}
-                                  rx="10"
+                                  rx="12"
                                   fill={palette.cardTop}
                                   stroke={color}
-                                  strokeWidth="1.15"
+                                  strokeWidth="1.25"
                                 />
                                 <text
                                   x={item.x + item.w / 2}
-                                  y={item.y + 13.5}
+                                  y={item.y + 23.5}
                                   textAnchor="middle"
                                   fill={palette.ink}
-                                  fontSize="10"
+                                  fontSize="12"
                                   fontWeight="600"
                                 >
-                                  {compactSvgLabel(leafPerson.name.ru, 16)}
+                                  {compactSvgLabel(leafPerson.name.ru, 18)}
                                 </text>
                               </g>
                             );
@@ -942,24 +980,25 @@ export function SpatialAtlasView({
                                 }
                               }}
                             >
-                              <path d={item.stemPath} fill="none" stroke={color} strokeWidth="1.1" strokeDasharray="3 3" opacity="0.55" />
+                              <path d={item.stemPath} fill="none" stroke={color} strokeWidth="1.1" strokeDasharray="3 3" opacity="0.55" pointerEvents="none" />
                               <rect
+                                data-g09-fan-more-rect={cluster.id}
                                 x={item.x}
                                 y={item.y}
                                 width={item.w}
                                 height={item.h}
-                                rx="10"
+                                rx="12"
                                 fill={palette.paper0}
                                 stroke={color}
-                                strokeWidth="1.1"
+                                strokeWidth="1.2"
                                 strokeDasharray="4 3"
                               />
                               <text
                                 x={item.x + item.w / 2}
-                                y={item.y + 13.5}
+                                y={item.y + 23.5}
                                 textAnchor="middle"
                                 fill={color}
-                                fontSize="9.8"
+                                fontSize="11.5"
                                 fontWeight="700"
                               >
                                 +{item.remainingCount} · всего {item.totalAdmitted}
@@ -1046,15 +1085,6 @@ export function SpatialAtlasView({
                     const compactAnchor = isCompactStage || isLandscapeStage;
                     return (
                       <g key={anchor.id} opacity={dimmed ? 0.25 : 1}>
-                        {anchor.messiah && (
-                          <ChristAureole
-                            cx={anchor.x + anchor.w / 2}
-                            cy={anchor.y + anchor.h / 2}
-                            radius={compactAnchor ? 76 : 122}
-                            palette={palette}
-                            dark={dark}
-                          />
-                        )}
                         <g
                           className="g09-node g09-node--interactive"
                           data-spatial-hit="true"
@@ -1064,7 +1094,7 @@ export function SpatialAtlasView({
                           aria-label={`${anchor.label} (${anchor.ref}) — ${isJacob ? 'открыть 12 колен или сведения' : 'открыть сведения'}`}
                           onClick={() => {
                             if (isJacob && tribesCluster) {
-                              handleEnterCluster(tribesCluster);
+                              handleEnterCluster(tribesCluster, '[data-g09-anchor="jacob"]');
                             } else if (anchor.person) {
                               handleOpenPerson(anchor.person);
                             }
@@ -1072,7 +1102,7 @@ export function SpatialAtlasView({
                           onKeyDown={e => {
                             if (e.key === 'Enter' || e.key === ' ') {
                               e.preventDefault();
-                              if (isJacob && tribesCluster) handleEnterCluster(tribesCluster);
+                              if (isJacob && tribesCluster) handleEnterCluster(tribesCluster, '[data-g09-anchor="jacob"]');
                               else if (anchor.person) handleOpenPerson(anchor.person);
                             }
                           }}
@@ -1135,6 +1165,100 @@ export function SpatialAtlasView({
                       </g>
                     );
                   })}
+
+                  {/* Legal-final Solomon -> Jesus spine rendered on top of decorative paint for unoccluded hit testing */}
+                  {sceneData.segments
+                    .filter(seg => seg.kind === 'legal-final')
+                    .map(seg => {
+                      const from = sceneData.anchors.find(a => a.id === seg.fromId);
+                      const to = sceneData.anchors.find(a => a.id === seg.toId);
+                      if (!from || !to) return null;
+                      const spineX = isCompactStage ? -128 : 0;
+                      const x1 = isLandscapeStage ? from.x + from.w : spineX;
+                      const y1 = isLandscapeStage ? from.y + from.h / 2 : from.y + from.h;
+                      const x2 = isLandscapeStage ? to.x : spineX;
+                      const y2 = isLandscapeStage ? to.y + to.h / 2 : to.y;
+                      const labelX = isLandscapeStage ? (x1 + x2) / 2 : isCompactStage ? -34 : 0;
+                      const labelY = isLandscapeStage ? (y1 + y2) / 2 : isCompactStage ? to.y - 16 : (y1 + y2) / 2;
+                      const interactiveLegal = Boolean(legalFinalRelation);
+
+                      return (
+                        <g
+                          key={`seg-${seg.fromId}-${seg.toId}`}
+                          opacity={showGolden ? 1 : 0.35}
+                          data-g09-spine-segment={`${seg.fromId}-${seg.toId}`}
+                          data-g09-spine-kind={seg.kind}
+                          data-g09-legal-spine={`${seg.fromId}-${seg.toId}`}
+                          className={interactiveLegal ? 'g09-node--interactive' : undefined}
+                          data-spatial-hit={interactiveLegal ? 'true' : undefined}
+                          role={interactiveLegal ? 'button' : undefined}
+                          tabIndex={interactiveLegal ? 0 : undefined}
+                          aria-label={
+                            interactiveLegal
+                              ? 'Юридическая связь Иосиф → Иисус (Мф 1:16): открыть основание'
+                              : undefined
+                          }
+                          onClick={e => {
+                            if (interactiveLegal && legalFinalRelation) {
+                              e.currentTarget.focus({ preventScroll: true });
+                              onInspectRelation(legalFinalRelation);
+                            }
+                          }}
+                          onKeyDown={e => {
+                            if (interactiveLegal && legalFinalRelation && (e.key === 'Enter' || e.key === ' ')) {
+                              e.preventDefault();
+                              e.currentTarget.focus({ preventScroll: true });
+                              onInspectRelation(legalFinalRelation);
+                            }
+                          }}
+                        >
+                          <line
+                            x1={x1}
+                            y1={y1}
+                            x2={x2}
+                            y2={y2}
+                            stroke={palette.matthew}
+                            strokeWidth="3.4"
+                            strokeDasharray="5 4"
+                            strokeLinecap="round"
+                          />
+                          {interactiveLegal && (
+                            <line
+                              x1={x1}
+                              y1={y1}
+                              x2={x2}
+                              y2={y2}
+                              stroke="transparent"
+                              strokeWidth="32"
+                            />
+                          )}
+                          {seg.note && (
+                            <g transform={`translate(${labelX}, ${labelY})`}>
+                              <rect
+                                x="-76"
+                                y="-12"
+                                width="152"
+                                height="24"
+                                rx="12"
+                                fill={palette.cardTop}
+                                stroke={palette.matthew}
+                                strokeWidth="1.4"
+                              />
+                              <text
+                                x="0"
+                                y="4"
+                                textAnchor="middle"
+                                fill={palette.matthew}
+                                fontSize="10"
+                                fontWeight="700"
+                              >
+                                {seg.note}
+                              </text>
+                            </g>
+                          )}
+                        </g>
+                      );
+                    })}
                 </g>
               )}
 
@@ -1195,13 +1319,27 @@ export function SpatialAtlasView({
                           <circle
                             cx={midX}
                             cy={midY}
-                            r="7"
+                            r="8"
                             fill={palette.cardTop}
                             stroke={edgeColor}
                             strokeWidth="1.5"
                             className="g09-node--interactive"
                             data-spatial-hit="true"
-                            onClick={() => onInspectRelation(fatherRel)}
+                            data-g09-relation-hit={fatherRel.id}
+                            role="button"
+                            tabIndex={0}
+                            aria-label={`Основание связи: Иаков → ${son.person.name.ru}`}
+                            onClick={e => {
+                              e.currentTarget.focus({ preventScroll: true });
+                              onInspectRelation(fatherRel);
+                            }}
+                            onKeyDown={e => {
+                              if (e.key === 'Enter' || e.key === ' ') {
+                                e.preventDefault();
+                                e.currentTarget.focus({ preventScroll: true });
+                                onInspectRelation(fatherRel);
+                              }
+                            }}
                           >
                             <title>Основание связи: Иаков → {son.person.name.ru}</title>
                           </circle>
@@ -1535,18 +1673,47 @@ export function SpatialAtlasView({
                     const y2 = edge.to.y;
                     const midY = (y1 + y2) / 2;
                     const isMother = edge.role === 'mother';
+                    const rel = edge.relation;
+                    const pathD = `M ${x1} ${y1} C ${x1} ${midY}, ${x2} ${midY}, ${x2} ${y2}`;
                     return (
-                      <path
+                      <g
                         key={`pe-${idx}`}
-                        d={`M ${x1} ${y1} C ${x1} ${midY}, ${x2} ${midY}, ${x2} ${y2}`}
-                        fill="none"
-                        stroke={isMother ? palette.patriarch : palette.gold}
-                        strokeWidth={isMother ? '1.6' : '2.2'}
-                        strokeDasharray={isMother ? '4 4' : undefined}
-                        className={edge.relation ? 'g09-node--interactive' : undefined}
-                        data-spatial-hit={edge.relation ? 'true' : undefined}
-                        onClick={() => edge.relation && onInspectRelation(edge.relation)}
-                      />
+                        className={rel ? 'g09-node--interactive' : undefined}
+                        data-spatial-hit={rel ? 'true' : undefined}
+                        data-g09-relation-hit={rel ? rel.id : undefined}
+                        role={rel ? 'button' : undefined}
+                        tabIndex={rel ? 0 : undefined}
+                        aria-label={rel ? `Основание связи: ${edge.from.person.name.ru} → ${edge.to.person.name.ru}` : undefined}
+                        onClick={e => {
+                          if (rel) {
+                            e.currentTarget.focus({ preventScroll: true });
+                            onInspectRelation(rel);
+                          }
+                        }}
+                        onKeyDown={e => {
+                          if (rel && (e.key === 'Enter' || e.key === ' ')) {
+                            e.preventDefault();
+                            e.currentTarget.focus({ preventScroll: true });
+                            onInspectRelation(rel);
+                          }
+                        }}
+                      >
+                        <path
+                          d={pathD}
+                          fill="none"
+                          stroke={isMother ? palette.patriarch : palette.gold}
+                          strokeWidth={isMother ? '1.6' : '2.2'}
+                          strokeDasharray={isMother ? '4 4' : undefined}
+                        />
+                        {rel && (
+                          <path
+                            d={pathD}
+                            fill="none"
+                            stroke="transparent"
+                            strokeWidth="18"
+                          />
+                        )}
+                      </g>
                     );
                   })}
 
@@ -1558,12 +1725,29 @@ export function SpatialAtlasView({
                     const y2 = pair.to.y + pair.to.h / 2;
                     const mx = (x1 + x2) / 2;
                     const my = (y1 + y2) / 2;
+                    const rel = pair.relation;
                     return (
                       <g
                         key={`sp-${idx}`}
-                        className={pair.relation ? 'g09-node--interactive' : undefined}
-                        data-spatial-hit={pair.relation ? 'true' : undefined}
-                        onClick={() => pair.relation && onInspectRelation(pair.relation)}
+                        className={rel ? 'g09-node--interactive' : undefined}
+                        data-spatial-hit={rel ? 'true' : undefined}
+                        data-g09-relation-hit={rel ? rel.id : undefined}
+                        role={rel ? 'button' : undefined}
+                        tabIndex={rel ? 0 : undefined}
+                        aria-label={rel ? `Супружеская связь: ${pair.from.person.name.ru} — ${pair.to.person.name.ru}` : undefined}
+                        onClick={e => {
+                          if (rel) {
+                            e.currentTarget.focus({ preventScroll: true });
+                            onInspectRelation(rel);
+                          }
+                        }}
+                        onKeyDown={e => {
+                          if (rel && (e.key === 'Enter' || e.key === ' ')) {
+                            e.preventDefault();
+                            e.currentTarget.focus({ preventScroll: true });
+                            onInspectRelation(rel);
+                          }
+                        }}
                       >
                         <line x1={x1} y1={y1} x2={x2} y2={y2} stroke={palette.relation} strokeWidth="2" strokeDasharray="3 3" />
                         <circle cx={mx} cy={my} r="10" fill={palette.cardTop} stroke={palette.relation} strokeWidth="1.4" />

@@ -429,7 +429,7 @@ export function ChristAureole({
   });
 
   return (
-    <g aria-hidden="true">
+    <g aria-hidden="true" pointerEvents="none">
       <ellipse
         cx={cx}
         cy={cy}

@@ -8,7 +8,7 @@
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import path from 'node:path';
-import { fileURLToPath } from 'node:url';
+import { fileURLToPath, pathToFileURL } from 'node:url';
 
 import {
   adaptPublishableGenealogy,
@@ -32,6 +32,7 @@ import {
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const loadJson = rel => JSON.parse(fs.readFileSync(path.join(ROOT, rel), 'utf8'));
 
+export function assertGenealogySpatialContract() {
 const publishablePersons = loadJson('data/genealogy/v2/publishable/persons.json');
 const publishableRelations = loadJson('data/genealogy/v2/publishable/relations.json');
 const publishableAssertions = loadJson('data/genealogy/v2/publishable/textual-assertions.json');
@@ -206,7 +207,7 @@ assert.equal(backToL0.next.level, 'l0');
 assert.equal(backToL0.next.clusterId, null);
 assert.deepEqual(backToL0.restoredCamera, camL0);
 
-console.log(JSON.stringify({
+const summary = {
   status: 'genealogy-spatial-contract-ok',
   anchors: l0.anchors.length,
   clusters: l0.clusters.length,
@@ -214,4 +215,10 @@ console.log(JSON.stringify({
   outsidePersons: outsideIds.size,
   tribes12Sons: 12,
   abrahamPlacements: abraham.placements.length,
-}, null, 2));
+};
+return summary;
+}
+
+if (process.argv[1] && import.meta.url === pathToFileURL(path.resolve(process.argv[1])).href) {
+  console.log(JSON.stringify(assertGenealogySpatialContract(), null, 2));
+}
