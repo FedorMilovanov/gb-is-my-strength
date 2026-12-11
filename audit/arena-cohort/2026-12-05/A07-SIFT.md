@@ -2570,3 +2570,35 @@ node scripts/scripture-occurrence-index-contract.mjs
 2. Разрыв доставки не изменился: на `main` в каталоге полосы **15 файлов** против **48** в ветке, отчёт там по-прежнему 1341 строка без §BH–§BS. Мои решения и доказательства до продукта не дошли.
 
 **Новых распоряжений по A07 в репозитории нет.** Просмотрел все комментарии с 2026-12-10T09:00Z: активность идёт в `#2523`, `#2525`, `#2517`, `#2484`, `#2489`, `#2301`, `#2520` — это GB MAX, SITES ANALYTICS, Living Illustrations и G09; адресованных мне директив нет. Из координации MAX ATLAS ко мне относится только общее правило «не открывать конкурирующих продуктовых веток и не делать самовольных слияний» — соблюдаю.
+
+---
+
+## §BT. Раунд 64: весь CI-гейт этого workflow прогнан по-настоящему на патче — 10 шагов зелёные
+
+До сих пор я утверждал «патч безопасен» по своим чекерам. Теперь прогнал **ту самую работу** `.github/workflows/scripture-occurrence-index-contract.yml` на дереве `main@43fc2d9af` с наложенным патчем — не реконструкцию, а её шаги, с настоящими кодами возврата.
+
+**Подготовка:** отдельный worktree от `origin/main`, `npm ci --ignore-scripts` (сеть к npm доступна), `p1a-generator-only.patch` + `--write` (это ровно то, что делает автописатель; дерево после этого идентично `p1` целиком), затем `npm run strangler:build:production-like`.
+
+**Результат по шагам workflow:**
+
+| шаг workflow | команда | итог |
+| --- | --- | --- |
+| install | `npm ci --ignore-scripts` | ok |
+| deterministic index | `build-… --check` | **exit 0** `current: 1388 references, 3549 occurrences, 104 routes` |
+| source contract | `scripture-occurrence-index-contract.mjs` | **exit 0** `passed: 1388 references, 3549 occurrences, 148 curated text records` |
+| alias parity | `search-scripture-alias-parity-contract.mjs` | **exit 0** `3549/3549 occurrences normalise to their label, 15/15 query fixtures` |
+| occurrence cards | `search-scripture-occurrence-card-contract.mjs` | **exit 0** (негативные контроли 1–4 сработали) |
+| declared coverage | `search-scripture-declared-reference-coverage-contract.mjs` | **exit 0** `32 declared forms (21 distinct), 45 chapter-range records` |
+| loader resilience | `search-scripture-index-resilience-contract.mjs` | **exit 0** |
+| production-like build | `npm run strangler:build:production-like` | **exit 0** (44 записи в `dist`) |
+| dist witness | `scripture-occurrence-index-contract.mjs --dist=dist` | **exit 0** `… dist witnessed 86 routes` |
+| read-only check | `git diff --exit-code` | **exit 0** |
+
+Два важных побочных результата:
+
+1. **Alias parity сам подстроился:** в шапке контракта зашито «774 of 3550», но проверка печатает `3549/3549` — то есть §BK был прав не только про отсутствие жёстких итогов, а про конкретный этот контракт.
+2. **P1a до записи краснеет ровно так, как заявлено:** `--check` → `stale; run with --write` (**exit 1**), контракт → `generated index is stale or nondeterministic` (**exit 1**). После `--write` — всё зелёное. То есть «бот коммитит индекс» — рабочая последовательность, а не гипотеза.
+
+**Ограничение среды, которое называю прямо:** сборка отказалась стартовать на системном Node 22.22.3 — `astro requires Node >=22.23.4`. Поставил Node 24.11.0 из npm-пакета `node` (реестр доступен) и собрал на нём; в CI шаг пинует 22.23.4. Так что «сборка прошла» относится к 24.11.0, а не к CI-версии — это единственная часть прогона, которая отличается от CI по окружению.
+
+**Что это меняет для решения.** У владельца больше нет вопроса «а пройдёт ли контракт»: пройдёт, причём в обеих формах (P1 целиком — сразу; P1a — после одного прогона бота). Остаётся только выбор формы и мерж.
