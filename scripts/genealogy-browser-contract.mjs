@@ -1779,6 +1779,145 @@ async function runViewport(browserName, browser, baseUrl, viewport, { skipFocus 
   }
 }
 
+async function assertSpatialAtlasBrowserContract(browser, baseUrl) {
+  const overlap = (a, b) =>
+    a.x < b.x + b.width - 1 &&
+    a.x + a.width - 1 > b.x &&
+    a.y < b.y + b.height - 1 &&
+    a.y + a.height - 1 > b.y;
+
+  // 1. Desktop 1440x1000: Classic -> Toggle Spatial -> L0 -> L1 Tribes 12 -> L2 DetailPanel -> Back -> Abraham L1
+  {
+    const ctx = await browser.newContext({ viewport: { width: 1440, height: 1000 } });
+    const page = await ctx.newPage();
+    const errors = [];
+    page.on('pageerror', err => errors.push(String(err)));
+    try {
+      await page.goto(`${baseUrl}/rodosloviye/`, { waitUntil: 'load' });
+      const app = page.locator('[data-genealogy-app]');
+      await app.waitFor({ state: 'visible' });
+      assert.equal(await app.getAttribute('data-genealogy-atlas-mode'), 'classic');
+
+      await page.locator('[data-genealogy-atlas-toggle]').click();
+      const spatial = page.locator('[data-g09-spatial]');
+      await spatial.waitFor({ state: 'visible' });
+      await spatial.scrollIntoViewIfNeeded();
+      assert.equal(await spatial.getAttribute('data-g09-level'), 'l0');
+      assert.equal(await page.locator('[data-g09-anchor]').count(), 10, 'Spatial L0 must render 10 spine anchors');
+      assert.equal(await page.locator('[data-g09-cluster-node]').count(), 13, 'Spatial L0 must render 13 cluster nodes');
+      assert.equal(await page.locator('[data-g09-era]').count(), 6, 'Spatial L0 must render 6 eras');
+      const overflowDesktop = await page.evaluate(() => document.documentElement.scrollWidth > window.innerWidth);
+      assert.equal(overflowDesktop, false, 'Spatial L0 desktop horizontal overflow');
+      await spatial.screenshot({ path: path.join(REPORT_DIR, 'spatial-l0-1440x1000-light.png'), animations: 'disabled' });
+
+      // Drill into Jacob 12 Tribes (REF06)
+      await page.locator('[data-g09-cluster-node="tribes-12"]').click();
+      await page.waitForFunction(() =>
+        document.querySelector('[data-g09-spatial]')?.getAttribute('data-g09-level') === 'l1' &&
+        document.querySelector('[data-g09-spatial]')?.getAttribute('data-g09-cluster') === 'tribes-12');
+      assert.equal(await page.locator('[data-g09-tribe-son]').count(), 12, 'Jacob L1 must render all 12 sons');
+      const sonBoxes = await page.locator('[data-g09-tribe-son]').evaluateAll(els =>
+        els.map(el => {
+          const r = el.getBoundingClientRect();
+          return { id: el.getAttribute('data-g09-tribe-son'), x: r.x, y: r.y, width: r.width, height: r.height };
+        }));
+      for (let i = 0; i < sonBoxes.length; i++) {
+        for (let j = i + 1; j < sonBoxes.length; j++) {
+          assert.equal(overlap(sonBoxes[i], sonBoxes[j]), false,
+            `Desktop L1 tribe overlap: ${sonBoxes[i].id} vs ${sonBoxes[j].id}`);
+        }
+      }
+      await spatial.screenshot({ path: path.join(REPORT_DIR, 'spatial-l1-tribes-1440x1000-light.png'), animations: 'disabled' });
+
+      // Drill into Judah L2 DetailPanel and test Back preserving L1 context
+      await page.locator('[data-g09-tribe-son="judah"]').click();
+      await page.waitForFunction(() =>
+        document.querySelector('[data-g09-spatial]')?.getAttribute('data-g09-level') === 'l2');
+      await page.locator('[data-genealogy-detail]').waitFor({ state: 'visible' });
+      await app.screenshot({ path: path.join(REPORT_DIR, 'spatial-l2-judah-1440x1000-light.png'), animations: 'disabled' });
+
+      await page.locator('[data-g09-back]').click();
+      await page.waitForFunction(() =>
+        document.querySelector('[data-g09-spatial]')?.getAttribute('data-g09-level') === 'l1' &&
+        document.querySelector('[data-g09-spatial]')?.getAttribute('data-g09-cluster') === 'tribes-12');
+
+      // Open Abraham Family (REF09) via quick cluster
+      await page.locator('[data-g09-quick-cluster="abraham-descendants"]').click();
+      await page.locator('[data-g09-scene="l1-abraham-family"]').waitFor({ state: 'visible' });
+      await spatial.screenshot({ path: path.join(REPORT_DIR, 'spatial-l1-abraham-1440x1000-light.png'), animations: 'disabled' });
+
+      assert.deepEqual(errors, [], 'Spatial desktop page errors');
+    } finally {
+      await ctx.close();
+    }
+  }
+
+  // 2. Mobile 390x844 (Light & Dark) + 12 Tribes compact layout
+  {
+    const ctx = await browser.newContext({ viewport: { width: 390, height: 844 }, hasTouch: true, isMobile: true });
+    const page = await ctx.newPage();
+    const errors = [];
+    page.on('pageerror', err => errors.push(String(err)));
+    try {
+      await page.goto(`${baseUrl}/rodosloviye/?atlas=svg`, { waitUntil: 'load' });
+      const spatial = page.locator('[data-g09-spatial]');
+      await spatial.waitFor({ state: 'visible' });
+      await spatial.scrollIntoViewIfNeeded();
+      assert.equal(await spatial.getAttribute('data-g09-level'), 'l0');
+      const overflowMobile = await page.evaluate(() => document.documentElement.scrollWidth > window.innerWidth);
+      assert.equal(overflowMobile, false, 'Spatial L0 mobile horizontal overflow');
+      await spatial.screenshot({ path: path.join(REPORT_DIR, 'spatial-l0-390x844-light.png'), animations: 'disabled' });
+
+      await page.locator('[data-g09-cluster-node="tribes-12"]').click();
+      await page.waitForFunction(() =>
+        document.querySelector('[data-g09-spatial]')?.getAttribute('data-g09-cluster') === 'tribes-12');
+      assert.equal(await page.locator('[data-g09-tribe-son]').count(), 12);
+      const mobileBoxes = await page.locator('[data-g09-tribe-son]').evaluateAll(els =>
+        els.map(el => {
+          const r = el.getBoundingClientRect();
+          return { id: el.getAttribute('data-g09-tribe-son'), x: r.x, y: r.y, width: r.width, height: r.height };
+        }));
+      for (let i = 0; i < mobileBoxes.length; i++) {
+        for (let j = i + 1; j < mobileBoxes.length; j++) {
+          assert.equal(overlap(mobileBoxes[i], mobileBoxes[j]), false,
+            `Mobile L1 tribe overlap: ${mobileBoxes[i].id} vs ${mobileBoxes[j].id}`);
+        }
+      }
+      await spatial.screenshot({ path: path.join(REPORT_DIR, 'spatial-l1-tribes-390x844-light.png'), animations: 'disabled' });
+
+      await page.evaluate(() => document.documentElement.classList.add('dark'));
+      await page.waitForTimeout(80);
+      await spatial.screenshot({ path: path.join(REPORT_DIR, 'spatial-l1-tribes-390x844-dark.png'), animations: 'disabled' });
+
+      assert.deepEqual(errors, [], 'Spatial mobile page errors');
+    } finally {
+      await ctx.close();
+    }
+  }
+
+  // 3. Short Landscape 844x390
+  {
+    const ctx = await browser.newContext({ viewport: { width: 844, height: 390 } });
+    const page = await ctx.newPage();
+    const errors = [];
+    page.on('pageerror', err => errors.push(String(err)));
+    try {
+      await page.goto(`${baseUrl}/rodosloviye/?atlas=svg`, { waitUntil: 'load' });
+      const spatial = page.locator('[data-g09-spatial]');
+      await spatial.waitFor({ state: 'visible' });
+      await spatial.scrollIntoViewIfNeeded();
+      const stageBox = await page.locator('[data-g09-stage]').boundingBox();
+      assert.ok(stageBox && stageBox.height >= 240, `Short landscape stage too short: ${JSON.stringify(stageBox)}`);
+      const overflowLand = await page.evaluate(() => document.documentElement.scrollWidth > window.innerWidth);
+      assert.equal(overflowLand, false, 'Spatial landscape horizontal overflow');
+      await spatial.screenshot({ path: path.join(REPORT_DIR, 'spatial-l0-844x390-light.png'), animations: 'disabled' });
+      assert.deepEqual(errors, [], 'Spatial landscape page errors');
+    } finally {
+      await ctx.close();
+    }
+  }
+}
+
 async function main() {
   const { assertGenealogyFocusContract } = await import('./genealogy-focus-contract.mjs');
   assertGenealogyFocusContract();
@@ -1833,6 +1972,10 @@ async function main() {
           );
           results.push(result);
           console.log(`[genealogy] ${browserName} ${viewport.width}x${viewport.height}: expected=${EXPECTED_PERSON_NODES}, initial=${result.initial.visiblePersonCards}, fit=${result.afterFit.visiblePersonCards}, search=${result.afterSearch.visiblePersonCards}`);
+        }
+        if (browserName === 'chromium' && !MATRIX_WORKER) {
+          await assertSpatialAtlasBrowserContract(browser, server.baseUrl);
+          console.log('[genealogy] chromium spatial-atlas vertical slice (1440x1000, 390x844 light/dark, 844x390): PASS');
         }
       } finally {
         await browser.close();

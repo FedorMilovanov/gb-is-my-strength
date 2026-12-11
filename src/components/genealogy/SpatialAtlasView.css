@@ -471,6 +471,20 @@
 }
 
 @media (max-width: 959px), (max-height: 519px) {
+  .g09-topbar {
+    padding: 6px 10px;
+    gap: 6px 10px;
+  }
+  .g09-topbar__actions {
+    width: 100%;
+    flex-wrap: nowrap;
+    overflow-x: auto;
+    padding-bottom: 2px;
+  }
+  .g09-topbar__actions > * {
+    flex-shrink: 0;
+    white-space: nowrap;
+  }
   .g09-left-rail,
   .g09-right-rail {
     position: absolute;

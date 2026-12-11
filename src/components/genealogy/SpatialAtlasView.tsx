@@ -170,8 +170,12 @@ export function SpatialAtlasView({
   const palette = useMemo(() => getSpatialPalette(dark), [dark]);
 
   const [nav, setNav] = useState<SpatialNavState>(createInitialSpatialState);
-  const [leftOpen, setLeftOpen] = useState(true);
-  const [rightOpen, setRightOpen] = useState(true);
+  const [leftOpen, setLeftOpen] = useState(() =>
+    typeof window === 'undefined' ? true : window.innerWidth >= 960 && window.innerHeight >= 520,
+  );
+  const [rightOpen, setRightOpen] = useState(() =>
+    typeof window === 'undefined' ? true : window.innerWidth >= 960 && window.innerHeight >= 520,
+  );
   const [showOutsideList, setShowOutsideList] = useState(false);
 
   // Search state synced neatly inside the navigator
