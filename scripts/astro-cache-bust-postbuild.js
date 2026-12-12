@@ -125,7 +125,7 @@ if (!consentJs.hash) throw new Error('Consent runtime must be present in the gov
 let consentFiles = 0;
 const consentFailures = [];
 const trackerScript = /<script\b[^>]*>(?:(?!<\/script\s*>)[\s\S])*?(?:mc\.yandex\.(?:ru|com)\/metrika\/tag\.js|ym\s*\(\s*108353327\s*,\s*["']init["'])(?:(?!<\/script\s*>)[\s\S])*?<\/script\s*>/gi;
-const trackerPixel = /<noscript\b[^>]*>[\s\S]*?mc\.yandex\.(?:ru|com)\/watch\/108353327[\s\S]*?<\/noscript\s*>/gi;
+const trackerPixel = /<noscript\b[^>]*>(?:(?!<\/?noscript\b)[\s\S])*?<img\b(?=[^>]*\bsrc=["']https:\/\/mc\.yandex\.(?:ru|com)\/watch\/108353327(?:[?#][^"']*)?["'])[^>]*>(?:(?!<\/?noscript\b)[\s\S])*?<\/noscript\s*>/gi;
 for (const file of htmlFiles) {
   const source = fs.readFileSync(file, 'utf8');
   // Search-engine verification tokens are intentional standalone text files,

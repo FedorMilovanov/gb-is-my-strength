@@ -39,6 +39,18 @@ const server = http.createServer((req, res) => {
 
 (async () => {
   assert.ok(fs.existsSync(path.join(DIST, 'index.html')), 'build dist first');
+  const contentRoutes = [
+    ['articles/steven-lawson-samoobman-i-publichnyy-golos/index.html', 'Стивен Лоусон годами предупреждал'],
+    ['hard-texts/otstuplenie-ot-very-iuda-evreyam-6/index.html', 'Отступление — одна из тем'],
+  ];
+  for (const [relative, marker] of contentRoutes) {
+    const html = fs.readFileSync(path.join(DIST, relative), 'utf8');
+    assert.match(html, /<h1\b[^>]*>[\s\S]*?<\/h1>/i, `${relative}: production page must preserve its H1`);
+    assert.match(html, /data-pagefind-body/, `${relative}: production page must remain indexed`);
+    assert.match(html, /data-gb-site-menu-nojs/, `${relative}: unrelated no-JS navigation must survive consent projection`);
+    assert.ok(html.includes(marker), `${relative}: substantive article body must survive consent projection`);
+    assert.doesNotMatch(html, /mc\.yandex\.(?:ru|com)\/watch\/108353327/, `${relative}: tracker pixel must be removed`);
+  }
   const browser = await chromium.launch({ headless: true, args: ['--no-sandbox'] });
   await new Promise(resolve => server.listen(PORT, '127.0.0.1', resolve));
   try {
