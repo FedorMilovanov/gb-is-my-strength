@@ -19,6 +19,15 @@ updates:
     labels:
       - "dependencies"
       - "npm"
+    # The diagnostic trio is intentionally pinned by astro7-satteri-contract.mjs.
+    # Routine version updates need a reviewed migration; security updates stay eligible.
+    ignore:
+      - dependency-name: "@astrojs/check"
+        update-types: ["version-update:semver-patch", "version-update:semver-minor", "version-update:semver-major"]
+      - dependency-name: "@astrojs/language-server"
+        update-types: ["version-update:semver-patch", "version-update:semver-minor", "version-update:semver-major"]
+      - dependency-name: "@astrojs/compiler"
+        update-types: ["version-update:semver-patch", "version-update:semver-minor", "version-update:semver-major"]
     groups:
       npm-non-major:
         update-types:
