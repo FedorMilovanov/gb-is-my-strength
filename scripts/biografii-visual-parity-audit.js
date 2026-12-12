@@ -27,7 +27,7 @@ mustExist('src/components/biografii/BiografiiPageChrome.astro', 'BiografiiPageCh
 mustExist('src/components/biografii/BiografiiPageFooter.astro', 'BiografiiPageFooter.astro component file');
 
 const sectionFiles = [
-  'BiografiiRecentSection.astro','BiografiiFocusSection.astro','BiografiiEraStubSection.astro',
+  'BiografiiRecentSection.astro','BiografiiFocusSection.astro','BiografiiEraSection.astro',
   'BiografiiAwakeningSection.astro','BiografiiEpigraphSection.astro','BiografiiArticleEndBlock.astro'
 ];
 for (const rel of sectionFiles) {
@@ -46,10 +46,36 @@ recentCardHeadings === 6
   ? ok('recent biography shelf keeps six H3 card titles')
   : bad(`recent biography shelf must keep six H3 card titles, found ${recentCardHeadings}`);
 
-const printCaptionRule = /@media\s+print\s*\{\s*\.bio-cover\s+\.bio-cover__caption\s*\{[^}]*\bposition:\s*static\s*;/;
+const printCaptionRule = /@media\s+print\s*\{\s*\.bio-library-cover\s+\.bio-library-cover__caption\s*\{[^}]*\bposition:\s*static\s*;/;
 printCaptionRule.test(page)
   ? ok('biography cover caption returns to normal flow for print')
   : bad('biography cover caption must remain in normal flow for print');
+
+// Protect the recovered native historical archive and its two complete shelves.
+const era = read('src/components/biografii/BiografiiEraSection.astro');
+const awakening = read('src/components/biografii/BiografiiAwakeningSection.astro');
+must(main, 'class="bio-archive-intro"', 'archive introduction is present');
+must(era, 'class="bio-era-entry"', 'historical era is a compact native entry');
+must(era, 'Материалы в подготовке', 'unpublished eras explicitly labelled');
+must(era, 'Материалы опубликованы', 'published eras explicitly labelled');
+must(era, "const published = Astro.slots.has('default')", 'publication status derives from actual content slot');
+must(era, '<slot />', 'published content uses the same era component');
+must(awakening, '<BiografiiEraSection badge="XVIII в." id="era-awakening"', 'published eighteenth century uses common era bookplate');
+mustNot(awakening, 'class="bio-era__head"', 'no second incompatible era header');
+must(era, '.bio-era-entry[data-era-state="pending"]{break-inside:avoid}', 'only pending entries are indivisible in print');
+mustNot(era, 'class="bio-stub"', 'no retired decorative placeholder');
+const eraIds = [...main.matchAll(/<BiografiiEraSection\b[^>]*\bid="([^"]+)"/g)].map(m => m[1]);
+const expectedEraIds = ['era-ancient','era-medieval','era-reformation','era-modern','era-contemporary'];
+JSON.stringify(eraIds) === JSON.stringify(expectedEraIds) ? ok('five canonical unpublished era IDs in historical order') : bad('historical era inventory/order drift');
+for (const [label, shelf, count] of [['recent',recent,6],['awakening',awakening,4]]) {
+  must(shelf, 'class="h-article-list bio-study-list"', label + ' uses archive shelf layout');
+  const cards = [...shelf.matchAll(/<a\s+href="([^"]+)"\s+class="h-article-card"/g)].map(m => m[1]);
+  cards.length === count && new Set(cards).size === count ? ok(label + ' retains ' + count + ' distinct cards') : bad(label + ' card inventory drift');
+}
+for (const selector of ['.bio-study-list .h-article-card','.bio-study-list .h-article-title','.bio-study-list .h-article-abstract']) must(main, selector, 'archive shelf style: '+selector);
+must(page, 'class="bio-library-cover"', 'cover has its own local normal-flow layout');
+must(page, 'class="bio-library-cover__caption"', 'caption belongs to local cover');
+must(page, 'min-height:28px;padding-block:4px;margin-block:-4px;', 'breadcrumb retains touch-target repair');
 
 console.log('\nBIOGRAFII VISUAL PARITY AUDIT');
 if (problems.length) {
