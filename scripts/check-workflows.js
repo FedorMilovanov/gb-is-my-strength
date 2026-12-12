@@ -672,6 +672,176 @@ function checkActionlintOfflineAuthority(workflowTexts) {
   for (const issue of runActionlintLicenseWhitespaceMutationSuite(attributeFiles)) issues.push(`${attributesPath}: mutation suite: ${issue}`);
 }
 
+function validateAstroTypecheckOwnership({ searchModal, nativeSource, astroBuild }) {
+  const failures = [];
+  if (/\bnpm run astro:check\b/.test(searchModal)) {
+    failures.push('Search Modal must not run a standalone Astro check before its build');
+  }
+  if (!/npm run strangler:build:production-like/.test(searchModal)) {
+    failures.push('Search Modal must retain its production-like build');
+  }
+  if (/\bnpm run astro:check\b/.test(nativeSource)) {
+    failures.push('Native Source must not run a standalone duplicate Astro check');
+  }
+  const nativeBuild = nativeSource.match(/- name: Build production-like dist[\s\S]*?(?=\n      - name: )/);
+  if (!nativeBuild || !/id:\s*native_build/.test(nativeBuild[0])) {
+    failures.push('Native Source build must expose its outcome for diagnostic preservation');
+  }
+  const preservation = nativeSource.match(/- name: Preserve embedded Astro typecheck diagnostics[\s\S]*?(?=\n      - name: )/);
+  if (!preservation || !/if:\s*always\(\)/.test(preservation[0])) {
+    failures.push('Native Source must preserve Astro diagnostics even when the build fails');
+  }
+  if (!preservation || !/steps\.native_build\.outcome/.test(preservation[0])) {
+    failures.push('Native Source diagnostic preservation must distinguish build outcome');
+  }
+  if (!preservation || !/native-source-contract-build\.log/.test(preservation[0])) {
+    failures.push('Native Source diagnostic extraction must read the authoritative build log');
+  }
+  if (!preservation || !/native-source-contract-astro\.log/.test(preservation[0])) {
+    failures.push('Native Source must retain the dedicated Astro diagnostic artifact');
+  }
+  if (!preservation || !/astro:check/.test(preservation[0])
+      || !/Result/.test(preservation[0]) || !/stripVTControlCharacters/.test(preservation[0])) {
+    failures.push('Native Source diagnostic extraction must delimit the embedded Astro check by its real result summary');
+  }
+  const astroBuildCommands = astroBuild.split('&&').map((command) => command.trim());
+  const astroCheckIndexes = [];
+  const astroBuildIndexes = [];
+  astroBuildCommands.forEach((command, index) => {
+    if (command === 'npm run astro:check') astroCheckIndexes.push(index);
+    if (command === 'node scripts/astro-cli.mjs build') astroBuildIndexes.push(index);
+  });
+  if (astroCheckIndexes.length !== 1
+      || astroBuildIndexes.length !== 1
+      || astroCheckIndexes[0] + 1 !== astroBuildIndexes[0]) {
+    failures.push('astro:build must retain its embedded Astro check immediately before the Astro build');
+  }
+  return failures;
+}
+
+function runAstroTypecheckOwnershipMutationSuite(input) {
+  const baseline = validateAstroTypecheckOwnership(input);
+  if (baseline.length) return ['baseline is invalid: ' + baseline.join('; ')];
+  const mutations = [
+    {
+      name: 'Search Modal standalone duplicate',
+      input: { ...input, searchModal: input.searchModal + '\n          npm run astro:check\n' },
+      expected: 'Search Modal must not run a standalone Astro check before its build',
+    },
+    {
+      name: 'Native Source standalone duplicate',
+      input: { ...input, nativeSource: input.nativeSource + '\n          npm run astro:check\n' },
+      expected: 'Native Source must not run a standalone duplicate Astro check',
+    },
+    {
+      name: 'embedded check removed from astro:build',
+      input: { ...input, astroBuild: input.astroBuild.replace('npm run astro:check && ', '') },
+      expected: 'astro:build must retain its embedded Astro check immediately before the Astro build',
+    },
+    {
+      name: 'embedded check reordered after Astro build',
+      input: { ...input, astroBuild: input.astroBuild.replace(
+        'npm run astro:check && node scripts/astro-cli.mjs build',
+        'node scripts/astro-cli.mjs build && npm run astro:check',
+      ) },
+      expected: 'astro:build must retain its embedded Astro check immediately before the Astro build',
+    },
+    {
+      name: 'embedded check only mentioned in echo',
+      input: { ...input, astroBuild: input.astroBuild.replace(
+        'npm run astro:check && node scripts/astro-cli.mjs build',
+        'echo "npm run astro:check" && node scripts/astro-cli.mjs build',
+      ) },
+      expected: 'astro:build must retain its embedded Astro check immediately before the Astro build',
+    },
+    {
+      name: 'duplicate embedded check',
+      input: { ...input, astroBuild: input.astroBuild.replace(
+        'npm run astro:check && node scripts/astro-cli.mjs build',
+        'npm run astro:check && npm run astro:check && node scripts/astro-cli.mjs build',
+      ) },
+      expected: 'astro:build must retain its embedded Astro check immediately before the Astro build',
+    },
+    {
+      name: 'dedicated Native Source diagnostics removed',
+      input: { ...input, nativeSource: input.nativeSource.replace('native-source-contract-astro.log', 'native-source-contract-build.log') },
+      expected: 'Native Source must retain the dedicated Astro diagnostic artifact',
+    },
+  ];
+  const failures = [];
+  for (const mutation of mutations) {
+    if (!validateAstroTypecheckOwnership(mutation.input).includes(mutation.expected)) {
+      failures.push(mutation.name + ': mutation was not rejected');
+    }
+  }
+  return failures;
+}
+
+// Execute the real workflow heredoc against representative npm/Astro logs.
+// The fixture deliberately does not echo the nested astro-cli build command:
+// npm only echoes the outer astro:build script, as shown by hosted artifacts.
+function runNativeAstroDiagnosticFixtures(nativeSource) {
+  const match = nativeSource.match(/^ {10}node --input-type=module <<'NODE'\n([\s\S]*?)^ {10}NODE$/m);
+  if (!match) return ['native Astro diagnostic heredoc is missing'];
+  const source = match[1].replace(/^ {10}/gm, '');
+  const header = '> gb-is-my-strength@1.6.3 astro:check';
+  const summary = ['Result (689 files):', '- 0 errors', '- 0 warnings', '- 6 hints'].join('\n');
+  const tail = '\u001b[34m[build]\u001b[39m output: static\nDIST-POSTBUILD';
+  const failedSummary = ['Result (689 files):', '- 1 error', '- 0 warnings', '- 6 hints'].join('\n');
+  const fixtures = [
+    { name: 'actual npm output ends at Astro summary', input: header + '\n[check] diagnostics\n' + summary + '\n\n' + tail, outcome: 'success', status: 0, include: '- 6 hints', exclude: 'DIST-POSTBUILD' },
+    { name: 'later build failure does not contaminate Astro log', input: header + '\n[check] diagnostics\n' + summary + '\n\n' + tail, outcome: 'failure', status: 0, include: '- 6 hints', exclude: 'DIST-POSTBUILD' },
+    { name: 'failed Astro check retains error summary', input: header + '\n[check] diagnostics\n' + failedSummary, outcome: 'failure', status: 0, include: '- 1 error' },
+    { name: 'failed Astro check without summary retains raw output', input: header + '\n[check] incomplete diagnostic output', outcome: 'failure', status: 0, include: '[check] incomplete diagnostic output' },
+    { name: 'successful build without Astro marker fails closed', input: tail, outcome: 'success', status: 1, include: 'was not reached' },
+    { name: 'successful build without Astro summary fails closed', input: header + '\n[check] incomplete', outcome: 'success', status: 1, include: '[check] incomplete' },
+    { name: 'duplicate Astro marker fails closed', input: header + '\n' + summary + '\n' + header + '\n' + summary, outcome: 'success', status: 1, include: '- 6 hints' },
+    { name: 'pre-check build failure preserves context', input: 'PRECHECK-ERROR', outcome: 'failure', status: 0, include: 'was not reached' },
+  ];
+  const failures = [];
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'gb-astro-diagnostics-'));
+  try {
+    fs.mkdirSync(path.join(dir, 'reports'));
+    for (const fixture of fixtures) {
+      fs.writeFileSync(path.join(dir, 'reports/native-source-contract-build.log'), fixture.input);
+      const run = spawnSync(process.execPath, ['--input-type=module'], {
+        cwd: dir,
+        input: source,
+        encoding: 'utf8',
+        env: { ...process.env, BUILD_OUTCOME: fixture.outcome },
+        timeout: 10000,
+      });
+      const output = fs.existsSync(path.join(dir, 'reports/native-source-contract-astro.log'))
+        ? fs.readFileSync(path.join(dir, 'reports/native-source-contract-astro.log'), 'utf8')
+        : '';
+      if (run.status !== fixture.status || !output.includes(fixture.include)
+          || (fixture.exclude && output.includes(fixture.exclude))) {
+        failures.push(fixture.name + ': diagnostic fixture failed');
+      }
+    }
+  } finally {
+    fs.rmSync(dir, { recursive: true, force: true });
+  }
+  return failures;
+}
+
+function checkAstroTypecheckOwnership(workflowTexts, scripts) {
+  const input = {
+    searchModal: workflowTexts['.github/workflows/search-modal-contract.yml'] || read('.github/workflows/search-modal-contract.yml'),
+    nativeSource: workflowTexts['.github/workflows/native-source-contract.yml'] || read('.github/workflows/native-source-contract.yml'),
+    astroBuild: scripts['astro:build'] || '',
+  };
+  for (const failure of validateAstroTypecheckOwnership(input)) {
+    issues.push('Astro typecheck ownership: ' + failure);
+  }
+  for (const failure of runAstroTypecheckOwnershipMutationSuite(input)) {
+    issues.push('Astro typecheck ownership mutation: ' + failure);
+  }
+  for (const failure of runNativeAstroDiagnosticFixtures(input.nativeSource)) {
+    issues.push('Native Astro diagnostic fixture: ' + failure);
+  }
+}
+
 function checkSupportingWorkflows(workflowTexts) {
   const diagnosticsPath = '.github/workflows/indexnow.yml';
   const diagnostics = workflowTexts[diagnosticsPath] || read(diagnosticsPath);
@@ -734,6 +904,7 @@ try { pkg = JSON.parse(read('package.json')); }
 catch (error) { issues.push(`package.json: invalid JSON: ${error.message}`); }
 const scripts = pkg.scripts || {};
 checkPackageScripts(scripts);
+checkAstroTypecheckOwnership(workflowTexts, scripts);
 
 const deployPath = '.github/workflows/deploy.yml';
 const deploy = workflowTexts[deployPath] || read(deployPath);
