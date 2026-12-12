@@ -1511,11 +1511,29 @@ try {
       if(!reloaded?.ok()||privacyHash(await reloaded.body())!==row.sourceHash)throw Error('W57 reload source drift');
       await ready();
       const card=page.locator('#npW57NotesList li[data-id="'+qid+'"]');
-      const savedPreview=card.locator('.np-w57-note-preview-text');
-      await savedPreview.waitFor({state:'visible'});
-      if(await savedPreview.innerText()!==saved)throw Error('W57 saved private note not rendered');
-      await card.locator('[data-action="edit"]').click();
+      await card.waitFor({state:'visible'});
+      const actions=await card.locator('[data-action]').evaluateAll(nodes=>nodes.map(n=>n.dataset.action).sort());
+      if(JSON.stringify(actions)!==JSON.stringify(['delete','goto'])||await card.locator('.np-w57-note-preview-text').count())throw Error('W57 annotation card contract mismatch');
+      // Open the existing private note via its canonical source and real selection toolbar.
+      await page.evaluate(async qid=>{
+        await GBHighlights.ensureRanges();
+        const q=JSON.parse(localStorage.getItem('gb-highlights-v1')).find(x=>x.id===qid);
+        const r=GBReaderAnchors.resolve(GBReaderContract.articleRoot(document),q.annotation.anchor);
+        if(!r)throw Error('W57 saved source unresolved');
+        r.startContainer.parentElement.scrollIntoView({block:'center',behavior:'instant'});
+      },qid);
+      await page.waitForTimeout(300);
+      await page.evaluate(qid=>{
+        const q=JSON.parse(localStorage.getItem('gb-highlights-v1')).find(x=>x.id===qid);
+        const r=GBReaderAnchors.resolve(GBReaderContract.articleRoot(document),q.annotation.anchor);
+        if(!r)throw Error('W57 saved source unresolved after scroll');
+        const selection=getSelection();selection.removeAllRanges();selection.addRange(r);
+        document.dispatchEvent(new Event('selectionchange'));
+      },qid);
+      await page.locator('#npW57SelectionToolbar [data-w57-action="note"]').click();
       const area=page.locator('#npW57NoteText');
+      await area.waitFor({state:'visible'});
+      if(await area.inputValue()!==saved)throw Error('W57 saved private note not restored in editor');
       await area.fill(draft);
       await area.evaluate(el=>{el.focus({preventScroll:true});el.setSelectionRange(2,8,'forward');});
       const state=async()=>{

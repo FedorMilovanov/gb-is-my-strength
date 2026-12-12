@@ -179,6 +179,15 @@ export function createRangeRuntime({normalizeText,quotes,gbHighlightPath,gbHighl
       // Without a stable block ID, cross-block relocation is safe only when
       // the complete original block fingerprint and local context both agree.
       if(!stablePreferred&&!sameBlock)continue;
+      // A complete unchanged block has no surrounding context by definition.
+      // Exact full text and its block hash are sufficient only if this
+      // occurrence is unique across the eligible source blocks.
+      if(sameBlock&&anchor.start===0&&anchor.end===anchor.exact.length&&
+         !anchor.prefix&&!anchor.suffix&&raw===anchor.exact){
+        const range=makeRange(p,0,raw.length);
+        if(range)candidates.push(range);
+        continue;
+      }
       let at=0;
       while((at=raw.indexOf(anchor.exact,at))!==-1){
         if(surroundingMatches(raw,at,at+anchor.exact.length)){
@@ -289,10 +298,9 @@ export function createRangeRuntime({normalizeText,quotes,gbHighlightPath,gbHighl
   }
 
 
-  let lastSelection = { text: '', anchor: '', url: '' };
   function rememberSelection() {
     const selected=rememberShareText();
-    if(!selected)return;
+    if(!selected)return null;
     const {selection,text}=selected;
     let anchor = '';
     try {
@@ -304,12 +312,11 @@ export function createRangeRuntime({normalizeText,quotes,gbHighlightPath,gbHighl
     const article = document.querySelector('article.article-body') || document.querySelector('article');
     const positional = article && GBReaderAnchors.capture(article,text);
     const {before,after}=positional?.context || GBReaderAnchors.selectionContext(selection,text);
-    lastSelection = { text, anchor, url: location.href, before, after,
+    return { text, anchor, url: location.href, before, after,
       positionalAnchor: positional && normalizeText(positional.text) === text ? positional.anchor : null };
   }
   function selection() {
-    rememberSelection();
-    return lastSelection.url === location.href ? lastSelection : { text: '', anchor: '', url: '' };
+    return rememberSelection() || { text: '', anchor: '', url: '' };
   }
   function currentTitle() { return normalizeText(document.title.replace(/\s*[·—|].*$/, '')) || 'Статья'; }
   function uid(prefix) { return prefix + Date.now() + Math.random().toString(36).slice(2, 7); }

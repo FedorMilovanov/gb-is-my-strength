@@ -10,7 +10,7 @@ const { chromium, firefox, webkit } = require('playwright');
 
 const root = path.resolve(__dirname, '..');
 const html = [
-  '<!doctype html><html lang="ru"><head><meta charset="utf-8"><title>Статья для теста · Господь Бог — Сила Моя</title>',
+  '<!doctype html><html lang="ru"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Статья для теста · Господь Бог — Сила Моя</title>',
   '<style>body{margin:0;background:#faf6ef;color:#332a25;font:18px/1.7 Georgia,serif}',
   'main{max-width:640px;margin:60px auto;padding:20px}article p{max-width:100%}',
   '.hmbar{position:fixed;bottom:0;left:0;right:0;background:#24171b;color:#e9cfbd;display:flex;align-items:center;justify-content:end;gap:5px;height:52px;padding:0 12px}',
@@ -34,6 +34,7 @@ const gbsHtml = html.replace('<body>','<body class="gbs-world">').replace('</hea
     '<div class="gbs2-world"><button type="button" id="gbs2Bbar" class="gbs2-bbar"><b>0%</b><span>Оглавление серии</span></button></div><div class="gb-mobile-fallback-controls" data-fc-root role="region" aria-label="Быстрые действия чтения"><button type="button" class="gb-ember" aria-label="Слушать">▶</button><button type="button" class="gb-save" aria-label="Сохранить">☆</button></div><script defer src="/js/highlights.js"></script>');
 
 const w57Html=html.replace('<body>','<body class="np-w57-ready">')
+  .replace('</head>','<link rel="stylesheet" href="/research/reader-w57-pilot/assets/reader_w57.css"></head>')
   .replace('<main>','<main class="np-u-reader-main">')
   .replace('<div id="selection-share-popup" role="toolbar" aria-hidden="false"></div>','')
   .replace('</body>','<aside id="npUResearch"><div class="np-u-right-scroll"></div></aside><script>window.GBReaderContract={articleRoot:()=>document.querySelector("article")};</script><script src="/research/reader-w57-pilot/assets/reader_w57_annotations.js"></script></body>');
@@ -43,7 +44,7 @@ const server = http.createServer((req, res) => {
       url.pathname === '/src/runtime/favorite-store.js' || url.pathname === '/js/reader-library-presenter.js' ||
       url.pathname === '/js/reader-library-storage.js' || url.pathname === '/js/reader-library-v3.js' || url.pathname === '/js/reader-library-research-core.js' || url.pathname === '/js/reader-library-dock.js' || url.pathname === '/js/reader-library-navigation.js' ||
       url.pathname === '/js/reader-library-record-transactions.js' || url.pathname === '/js/reader-library-selection.js' ||
-      url.pathname === '/js/reader-library-ranges.js' || url.pathname === '/research/reader-w57-pilot/assets/reader_w57_annotations.js') {
+      url.pathname === '/js/reader-library-ranges.js' || url.pathname === '/research/reader-w57-pilot/assets/reader_w57_annotations.js' || url.pathname === '/research/reader-w57-pilot/assets/reader_w57.css') {
     const file = path.join(root, url.pathname.replace(/^\//, ''));
     res.setHeader('Content-Type', file.endsWith('.css') ? 'text/css; charset=utf-8' : 'text/javascript; charset=utf-8');
     res.end(fs.readFileSync(file));
@@ -774,6 +775,51 @@ async function checkPrintLock(name,driver,base){
   }finally{await context.close();await browser.close()}
 }
 
+async function checkSelectionLifecycle(name,driver,base){
+ const browser=await driver.launch({headless:true}),key='gb-highlights-v1';
+ try{
+ for(const surface of ['native','fallback','argon']){
+ const context=await browser.newContext({viewport:surface==='argon'?{width:1280,height:900}:{width:390,height:844},hasTouch:surface==='fallback'&&name!=='firefox',isMobile:surface==='fallback'&&name!=='firefox'});
+ const page=await context.newPage();page.setDefaultTimeout(5000);
+ try{
+ await page.goto(base+'/articles/selection-'+surface+'/');await page.locator('#gb-hl-fab').waitFor();
+ const quote=surface==='native'?'#ss-save':surface==='fallback'?'#gb-hl-selbar-quote':'#npW57SelectionToolbar [data-w57-action=quote]';
+ const note=surface==='native'?'#ss-note':surface==='fallback'?'#gb-hl-selbar-note':'#npW57SelectionToolbar [data-w57-action=note]';
+ const choose=async(id,end)=>{let expected=await page.evaluate(({id,end})=>{const el=document.getElementById(id),r=document.createRange();r.setStart(el.firstChild,0);r.setEnd(el.firstChild,end??el.firstChild.length);const sel=getSelection();sel.removeAllRanges();sel.addRange(r);const p=document.querySelector('#selection-share-popup');if(p){p.classList.add('ss-visible');p.setAttribute('aria-hidden','false')}document.dispatchEvent(new Event('selectionchange'));document.dispatchEvent(new MouseEvent('mouseup',{bubbles:true}));return r.toString()},{id,end});await page.locator(quote).waitFor({state:'visible'});return expected;};
+ const count=()=>page.evaluate(k=>JSON.parse(localStorage.getItem(k)||'[]').length,key);
+ await choose('demo',15);
+ await page.evaluate(sel=>{getSelection().removeAllRanges();document.querySelector(sel).click()},quote);
+ await page.waitForTimeout(300);assert.equal(await count(),0,'collapsed selection must not save');console.log('PASS',name,surface,'collapsed quote blocked');
+ await choose('demo',15);
+ await page.evaluate(sel=>{getSelection().removeAllRanges();document.querySelector(sel).click()},note);
+ await page.waitForTimeout(300);assert.equal(await count(),0);assert.equal(await page.locator('#gb-hl-note-text:visible,#npW57NoteEditor:visible').count(),0,'no editor without range');console.log('PASS',name,surface,'collapsed note blocked');
+ await choose('demo',15);const expected=await choose('demo',35);
+ if(surface==='fallback'&&name!=='firefox'){await page.locator(quote).tap();}else{await page.locator(quote).click();}
+ await page.waitForFunction(k=>JSON.parse(localStorage.getItem(k)||'[]').length===1,key,{timeout:5000});
+ const saved=await page.evaluate(k=>JSON.parse(localStorage.getItem(k))[0],key);assert.equal(saved.text,expected);assert.equal(saved.annotation?.anchor?.exact,expected);console.log('PASS',name,surface,'expanded range committed with exact anchor');
+ if(surface==='argon'){
+   const held='gb-library:'+key;
+   await page.evaluate(lock=>{window.qaHeld=false;window.qaLock=navigator.locks.request(lock,()=>new Promise(resolve=>{window.qaRelease=resolve;window.qaHeld=true}));},held);
+   try{
+     await page.waitForFunction(()=>window.qaHeld===true);
+     const old=await choose('more',20);
+     await page.locator(quote).click();
+     await page.waitForFunction(async lock=>(await navigator.locks.query()).pending.some(row=>row.name===lock),held);
+     const next=await choose('demo',25);
+     await page.evaluate(()=>window.qaRelease());
+     await page.waitForFunction(k=>JSON.parse(localStorage.getItem(k)||'[]').length===2,key);
+     await page.waitForTimeout(200);
+     const state=await page.evaluate(k=>({selected:getSelection().toString(),saved:JSON.parse(localStorage.getItem(k)||'[]')}),key);
+     assert.equal(state.selected,next,'older write must not collapse newer selection');
+     assert.ok(state.saved.some(row=>row.text===old&&row.annotation?.anchor?.exact===old),'old intent commits its own exact range');
+     console.log('PASS',name,surface,'pending write preserves newer range');
+   }finally{await page.evaluate(()=>window.qaRelease?.());}
+ }
+ }finally{await context.close()}
+ }
+ }finally{await browser.close()}
+}
+
 (async () => {
   server.listen(0, '127.0.0.1');
   await once(server, 'listening');
@@ -789,6 +835,7 @@ async function checkPrintLock(name,driver,base){
       await run(name+' storage and selection races',()=>checkStorageAndSelectionRaces(name,browser,new URL(url).origin));
       await run(name+' legacy visible projection',()=>checkVisibleLegacy(name,browser,new URL(url).origin));
       await run(name+' cold range readiness',()=>checkColdRanges(name,browser,new URL(url).origin));
+      await run(name+' selection lifecycle',()=>checkSelectionLifecycle(name,browser,new URL(url).origin));
       await run(name+' print lock ownership',()=>checkPrintLock(name,browser,new URL(url).origin));
     }
     console.log('Reader Library browser groups: '+passed+'/'+total);

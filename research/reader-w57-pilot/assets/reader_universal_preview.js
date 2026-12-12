@@ -121,7 +121,7 @@
   '<div class="np-u-argon-right-heading"><strong>Аналитика</strong><span>Работа с текстом</span></div>'+
   '<div class="np-u-right-actions" role="group" aria-label="Инструменты панели">'+
   '<button type="button" id="npUHistoryButton" aria-label="История чтения" title="История чтения" aria-expanded="false" aria-controls="npUHistoryDrawer"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 12a9 9 0 1 0 3-6.7M3 3v5h5M12 7v5l3 2"/></svg></button>'+
-  '<button type="button" id="npULibraryButton" aria-label="Закладки и библиотека" title="Закладки и библиотека"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round" aria-hidden="true"><path d="M6 4h12v17l-6-4-6 4z"/></svg></button>'+
+  '<button type="button" id="npULibraryButton" aria-label="Моя библиотека" title="Моя библиотека"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="4.5" height="15" rx="1"/><rect x="8" y="3" width="4.5" height="16" rx="1"/><path d="m14 5 4-1 4 14-4 1zM3 22h19M4.5 8H6m3.5-1H11"/></svg></button>'+
   '<button type="button" id="npUCloseRight" aria-label="Свернуть панель «Аналитика»" title="Свернуть панель «Аналитика»">'+argonSvg('panel-right-close')+'</button></div>';
  root.querySelector('#npUResearch').setAttribute('aria-label','Аналитика');
  const historyDrawer=document.createElement('div');
@@ -160,13 +160,27 @@
  // window below has its own collapse and maximise controls.
  const follow=document.createElement('div');
  follow.className='np-u-research-follow';
- follow.innerHTML='<button type="button" id="npUFollowToggle" aria-pressed="true" title="Переключить автоматическое следование"><i aria-hidden="true"></i> Следует за чтением</button><span id="npUFollowChapter">Раздел I</span>';
+ follow.innerHTML='<button type="button" id="npUFollowToggle" aria-pressed="true" aria-describedby="npUFollowHint"><i aria-hidden="true"></i> Следует за чтением</button><span id="npUFollowHint" class="np-u-follow-hint" role="tooltip">Контекст обновляется при чтении. Нажмите, чтобы закрепить текущий раздел.</span><span id="npUFollowChapter">Раздел I</span>';
  root.querySelector('.np-u-right-scroll').before(follow);
+ // Escape dismisses the hint without changing the follow state or stealing
+ // focus. A fresh pointer entry or focus starts a new hint interaction.
+ const followToggle=follow.querySelector('#npUFollowToggle');
+ const followHint=follow.querySelector('#npUFollowHint');
+ const resetFollowHint=()=>follow.removeAttribute('data-hint-dismissed');
+ followToggle.addEventListener('pointerenter',resetFollowHint);
+ followToggle.addEventListener('focus',resetFollowHint);
+ document.addEventListener('keydown',event=>{
+  if(event.key!=='Escape'||(!follow.matches(':hover')&&!followToggle.matches(':focus-visible'))||
+     getComputedStyle(followHint).visibility!=='visible')return;
+  follow.setAttribute('data-hint-dismissed','');
+  event.preventDefault();event.stopPropagation();
+ },true);
  let followEnabled=true;
- follow.querySelector('#npUFollowToggle').addEventListener('click',event=>{
+ followToggle.addEventListener('click',event=>{
   followEnabled=!followEnabled;
   event.currentTarget.setAttribute('aria-pressed',String(followEnabled));
   event.currentTarget.lastChild.textContent=followEnabled?' Следует за чтением':' Ручной выбор';
+  follow.querySelector('#npUFollowHint').textContent=followEnabled?'Контекст обновляется при чтении. Нажмите, чтобы закрепить текущий раздел.':'Контекст закреплён. Нажмите, чтобы снова следовать за чтением.';
   if(followEnabled)show(currentGroupIndex());
  });
 
@@ -1020,13 +1034,29 @@
  positionSeriesAudio();
  // Accordion: one top-level right research card at a time; nested verse/lexicon
  // disclosures retain their own states and no global "expand everything" action.
- root.addEventListener('toggle',event=>{
-  const opened=event.target;
-  if(!opened?.open||!opened.matches?.('#npW57NotesDetails,.np-u-research-module > details.np-u-window'))return;
-  for(const card of root.querySelectorAll('#npW57NotesDetails[open],.np-u-research-module > details.np-u-window[open]')){
-   if(card!==opened)card.open=false;
+ // Native details toggle is asynchronous and may arrive out of order.
+ // Arbitrate actual open-attribute mutations, not delayed toggle delivery.
+ const researchCardSelector='#npW57NotesDetails,.np-u-research-module > details.np-u-window';
+ let activeResearchCard=null;
+ function reconcileResearchCards(records=[]){
+  let latest=null;
+  for(const record of records){
+   const card=record.target;
+   if(record.type==='attributes'&&record.attributeName==='open'&&record.oldValue===null&&
+      card.open&&root.contains(card)&&card.matches(researchCardSelector))latest=card;
   }
- },true);
+  const opened=[...root.querySelectorAll(researchCardSelector)].filter(card=>card.open);
+  if(!opened.length){activeResearchCard=null;return}
+  // Keep the connected active card across passive insertion/reprojection.
+  const winner=latest||(opened.includes(activeResearchCard)?activeResearchCard:opened[0]);
+  activeResearchCard=winner;
+  for(const card of opened)if(card!==winner)card.open=false;
+ }
+ const researchAccordionObserver=new MutationObserver(reconcileResearchCards);
+ researchAccordionObserver.observe(root.querySelector('#npUResearch'),{
+  subtree:true,childList:true,attributes:true,attributeFilter:['open'],attributeOldValue:true
+ });
+ reconcileResearchCards();
  root.addEventListener('toggle',event=>{
   const details=event.target;
   if(!details?.matches?.('.np-u-window--figures[open]'))return;
@@ -1495,7 +1525,7 @@
    '<div class="np-u-lexicon-entry" data-np-u-lex-entry="'+term.index+'" data-np-u-lex-key="'+escape(term.key)+'"'+(i?' hidden':'')+'>'+
      '<div class="np-u-lexicon-kicker">'+escape(term.category)+'</div>'+
      '<h4>'+escape(term.title)+'</h4><p>'+escape(term.brief)+'</p>'+
-     (term.detail?'<details open class="np-u-lex-definition"><summary>Определение и границы понятия</summary><p>'+escape(term.detail)+'</p></details>':'')+
+     (term.detail?'<details class="np-u-lex-definition"><summary>Определение и границы понятия</summary><p>'+escape(term.detail)+'</p></details>':'')+
      '<button type="button" data-np-u-term-index="'+term.index+'" data-np-u-term-key="'+escape(term.key)+'">Найти в тексте ↗</button></div>').join('');
   const lexContent=studyTerms.length?
    '<p class="np-u-research-data-caption">'+lexiconScope+'</p>'+
@@ -1584,6 +1614,7 @@
    el.nodeType===1&&(el.matches('.gterm')||el.querySelector('.gterm')));
  }
  function makeSection(index,preserveStudyFocus=false){
+  const keepAnnotationsOpen=!!root.querySelector('#npW57NotesDetails[open]');
   const group=sections[index],data=getGroupMaterial(index);
   const excerpt=t=>'<blockquote class="np-u-quotation">'+escape(t.length>450?t.slice(0,447).trimEnd()+'…':t)+'</blockquote>';
   const snippets=data.extracts.length?excerpt(data.extracts[0]):'';
@@ -1767,6 +1798,11 @@
     const fresh=sectionHost.querySelector('.np-u-research-module[data-np-u-module="'+kind+'"]');
     if(fresh)fresh.outerHTML=markup;
    }
+   // A passive section change must not replace the user's open annotation
+   // list with a newly auto-opened research window. Explicit clicks still
+   // follow the single-open-card accordion policy.
+   if(keepAnnotationsOpen)
+    for(const card of sectionHost.querySelectorAll('.np-u-research-module > details.np-u-window[open]'))card.open=false;
    root.querySelector('#npUFollowChapter').textContent='Раздел '+group.numeral;
    const peek=tocPeek.querySelector('[data-np-u-toc-peek]');
    peek.textContent=group.numeral+'. '+group.title;

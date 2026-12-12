@@ -150,8 +150,64 @@ body.np-u-preview.np-w57-ready[data-np-u-width="narrow"]{--np-u-reading-measure:
  outline:2px solid var(--np-u-red,#855045);outline-offset:3px;
 }
 #npUniversalDemo .np-w57-palette button:focus-visible{outline:2px solid currentColor;outline-offset:3px;}
-#npUniversalDemo .np-w57-annotation-list{list-style:none;margin:0;padding:0;display:grid;gap:12px;}
-#npUniversalDemo .np-w57-annotation-list > li{padding:11px 0;border-top:1px solid var(--np-u-rule,#ddd5cd);}
+#npUniversalDemo .np-w57-annotation-list{list-style:none;margin:0;padding:0;display:grid;gap:7px;}
+#npUniversalDemo .np-w57-annotation-list > .np-w57-annotation-card{
+ box-sizing:border-box;min-width:0;padding:8px 10px 5px;
+ border:1px solid var(--np-u-rule);border-radius:7px;
+ background:var(--np-u-white);color:var(--np-u-ink);
+}
+#npUniversalDemo .np-w57-annotation-heading{
+ display:flex;align-items:center;justify-content:space-between;gap:5px;flex-wrap:wrap;
+ margin:0 0 5px;font:500 10.5px/1.35 'Source Sans 3',system-ui,sans-serif;
+}
+#npUniversalDemo .np-w57-annotation-type{display:inline-flex;align-items:center;gap:6px;color:var(--np-u-ink);font-weight:550}
+#npUniversalDemo .np-w57-annotation-type::before{
+ content:'';width:8px;height:8px;flex:0 0 8px;border:1px solid var(--np-u-rule);
+ border-radius:2px;background:var(--np-w57-mark);
+}
+#npUniversalDemo [data-kind=quote] .np-w57-annotation-type::before{
+ content:'“';background:transparent;border:0;color:var(--np-u-red);
+ font:600 16px/10px Georgia,serif;
+}
+#npUniversalDemo [data-kind=underline] .np-w57-annotation-type::before{height:3px;border:0;border-radius:2px}
+#npUniversalDemo .np-w57-annotation-color{color:var(--np-u-muted);font-size:10px}
+#npUniversalDemo .np-w57-annotation-card .np-w57-annotation-quote{
+ font-size:13px;line-height:1.55;margin:0 0 2px;white-space:pre-wrap;
+}
+#npUniversalDemo .np-w57-annotation-card .np-w57-annotation-quote.np-w57-preview-collapsed{
+ display:-webkit-box;-webkit-box-orient:vertical;overflow:hidden;-webkit-line-clamp:3;
+}
+#npUniversalDemo .np-w57-annotation-card .np-w57-annotation-meta{
+ display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;
+ min-height:28px;gap:0 6px;padding:0;margin:3px 0 0;border:0;background:transparent;
+}
+#npUniversalDemo .np-w57-annotation-card .np-w57-text-disclosure,
+#npUniversalDemo .np-w57-annotation-card .np-w57-annotation-meta button{
+ box-sizing:border-box;width:auto;min-width:0;min-height:28px;
+ display:inline-flex;align-items:center;justify-content:flex-start;
+ margin:0;padding:3px 3px;border:0;border-radius:3px;background:transparent;
+ color:var(--np-u-red);font:500 11px/1.3 'Source Sans 3',system-ui,sans-serif;
+ text-align:left;white-space:normal;overflow-wrap:anywhere;box-shadow:none;cursor:pointer;
+}
+#npUniversalDemo .np-w57-annotation-card .np-w57-annotation-meta button[data-action=goto]{
+ margin-inline-start:auto;justify-content:flex-end;
+}
+#npUniversalDemo .np-w57-annotation-card .np-w57-annotation-meta button[data-action=delete]{color:var(--np-u-muted)}
+#npUniversalDemo .np-w57-annotation-card .np-w57-annotation-meta button:disabled{opacity:.55;cursor:default}
+#npUniversalDemo .np-w57-annotation-card .np-w57-anchor-warning{flex:1 0 100%;color:var(--np-u-muted);font-size:11px;padding:3px 0}
+#npUniversalDemo .np-w57-annotation-card :is(.np-w57-text-disclosure,.np-w57-annotation-meta button:not(:disabled)):hover{
+ background:transparent;text-decoration:underline;text-underline-offset:2px;
+}
+#npUniversalDemo .np-w57-annotation-card :is(.np-w57-text-disclosure,.np-w57-annotation-meta button):focus-visible{
+ outline:2px solid var(--np-u-red);outline-offset:1px;
+}
+@media(min-width:1121px){
+ body.np-u-preview.np-w57-ready #npUniversalDemo .np-w57-annotation-card .np-w57-annotation-meta button{min-height:28px}
+}
+@media(max-width:1120px){
+ #npUniversalDemo .np-w57-annotation-card .np-w57-annotation-meta{min-height:44px}
+ #npUniversalDemo .np-w57-annotation-card :is(.np-w57-text-disclosure,.np-w57-annotation-meta button){min-height:44px}
+}
 #npUniversalDemo .np-w57-annotation-quote{
  display:block;font:400 14px/1.6 'Lora',Georgia,serif;
  color:var(--np-u-ink,#292522);margin:3px 0 7px;overflow-wrap:anywhere;
