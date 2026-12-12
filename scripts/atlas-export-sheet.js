@@ -19,6 +19,10 @@
  * Запуск: node scripts/atlas-export-sheet.js [slug ...]  (по умолчанию — все)
  * Требует поднятый http://localhost:8090 для относительных ресурсов (шрифты)
  * и playwright-core. HTML-ответ перехватывается локально в браузере.
+ * Экспорт защищён локальной блокировкой по slug. После принудительного
+ * завершения процесса удалите только .lock-<slug>, убедившись, что все
+ * экспортёры этой карты остановлены; сохраните .stage-<slug> и журнал.
+ * Следующий запуск восстановит поколение до создания новых файлов.
  * браузер — из образа (GB_PLAYWRIGHT_CHROMIUM) либо из установки Playwright.
  */
 'use strict';
@@ -26,6 +30,7 @@
 const fs = require('fs');
 const path = require('path');
 const { renderCurrentSheet } = require('./lib/atlas-sheet-inputs');
+const { beginExport } = require('./lib/atlas-export-transaction');
 
 const ROOT = path.resolve(__dirname, '..');
 const OUTDIR = path.join(ROOT, 'images', 'atlas-export');
@@ -34,8 +39,130 @@ const BASE_URL = process.env.AUDIT_BASE || 'http://127.0.0.1:8090';
 // if the image pins one (GB_PLAYWRIGHT_CHROMIUM), else Playwright's own install.
 const PINNED_CHROMIUM = process.env.GB_PLAYWRIGHT_CHROMIUM || '/opt/pw-browsers/chromium';
 
-const UI_CLASSES = ['.spine', '.dive-btn', '.home-btn', '.g9', '.dossier', '.place-card', '.stage-strip'];
-const FORBIDDEN_CLASSES = ['zoomed', 'z2', 'z3', 'z4'];
+// Stage, promote and recover under the canonical per-slug transaction lock.
+function pngDimensions(file) {
+  const { width, height } = PNG.sync.read(fs.readFileSync(file));
+  return { width, height };
+}
+
+function assertStagedArtifacts(stageDir, slug) {
+  const svg = path.join(stageDir, `${slug}.svg`);
+  if (!fs.existsSync(svg) || fs.statSync(svg).size === 0) throw new Error('staged SVG is missing or empty');
+  for (const [file, width, height] of [
+    [path.join(stageDir, `${slug}-preview.png`), 1536, 960],
+    [path.join(stageDir, `${slug}-hires.png`), 6144, 3840]
+  ]) {
+    if (!fs.existsSync(file)) throw new Error(`staged raster is missing: ${path.basename(file)}`);
+    const size = pngDimensions(file);
+    if (!size || size.width !== width || size.height !== height) {
+      throw new Error(`staged raster has unexpected dimensions: ${path.basename(file)}`);
+    }
+  }
+}
+
+// A03 visibility witness: bbox∩viewBox is necessary but not sufficient — the cartouche
+// plate, frame clipping or any later opaque layer can hide the outline. The check is a
+// pixel delta on the published standalone SVG: capture the element region, hide exactly
+// that element, capture again, and require at least one pixel that moved by more than the
+// measured anti-aliasing noise. AA_NOISE is calibrated in A03-export-visibility-verify.cjs
+// (same-page repeat capture differs by 0 pixels; cross-run raster noise stays <= 3).
+const { PNG } = require('pngjs');
+const AA_NOISE = 24;
+
+function pngDelta(aBuf, bBuf) {
+  const a = PNG.sync.read(aBuf);
+  const b = PNG.sync.read(bBuf);
+  if (a.width !== b.width || a.height !== b.height) return -1;
+  let changed = 0;
+  for (let i = 0; i < a.data.length; i += 4) {
+    if (Math.abs(a.data[i] - b.data[i]) > AA_NOISE ||
+        Math.abs(a.data[i + 1] - b.data[i + 1]) > AA_NOISE ||
+        Math.abs(a.data[i + 2] - b.data[i + 2]) > AA_NOISE) changed++;
+  }
+  return changed;
+}
+
+async function assertCorridorVisibility(page, expected) {
+  const viewport = page.viewportSize();
+  const snapshot = await page.evaluate(() => {
+    const root = document.getElementById('sheet-svg') || document.documentElement;
+    const vb = root.viewBox && root.viewBox.baseVal ? root.viewBox.baseVal : { x: 0, y: 0, width: 0, height: 0 };
+    const groups = [];
+    root.querySelectorAll('g[data-uncertainty-corridor]').forEach((g, gi) => {
+      const paths = [...g.querySelectorAll('path')];
+      const texts = [...g.querySelectorAll('text')];
+      const entry = {
+        id: g.getAttribute('data-uncertainty-corridor'),
+        pathCount: paths.length,
+        textCount: texts.length,
+        labels: texts.map((t) => (t.textContent || '').trim()),
+        items: []
+      };
+      for (const [kind, el] of [['path', paths[0]], ['label', texts[0]]]) {
+        if (!el) continue;
+        const r = el.getBoundingClientRect();
+        const b = el.getBBox();
+        el.setAttribute('data-a03-vis', `${gi}-${kind}`);
+        entry.items.push({
+          kind, tag: `${gi}-${kind}`,
+          client: [r.left, r.top, r.right, r.bottom],
+          bbox: [b.x, b.y, b.x + b.width, b.y + b.height]
+        });
+      }
+      groups.push(entry);
+    });
+    return { vb: [vb.x, vb.y, vb.x + vb.width, vb.y + vb.height], groups };
+  });
+
+  const issues = [];
+  const overlaps = (b, v) => b[0] <= v[2] && b[2] >= v[0] && b[1] <= v[3] && b[3] >= v[1];
+  const inside = (b, v) => b[0] >= v[0] && b[1] >= v[1] && b[2] <= v[2] && b[3] <= v[3];
+
+  // 1. Structural contract: the published SVG must carry exactly the governed corridors —
+  // one group per authority featureId, one path and one non-empty label inside it. Without
+  // this an absent or renamed layer would pass the pixel check vacuously.
+  const known = new Set(expected.map((item) => item.featureId));
+  const found = new Map();
+  for (const group of snapshot.groups) found.set(group.id, [...(found.get(group.id) || []), group]);
+  for (const id of found.keys()) {
+    if (!known.has(id)) issues.push(`${id}: corridor group is not in the governed authority`);
+  }
+  const checked = [];
+  for (const item of expected) {
+    const groups = found.get(item.featureId) || [];
+    if (groups.length !== 1) { issues.push(`${item.featureId}: expected exactly one corridor group, found ${groups.length}`); continue; }
+    const group = groups[0];
+    if (group.pathCount !== 1) issues.push(`${item.featureId}: expected exactly one path, found ${group.pathCount}`);
+    if (group.textCount !== 1) issues.push(`${item.featureId}: expected exactly one label, found ${group.textCount}`);
+    const label = group.labels[0] || '';
+    if (group.textCount === 1 && !label) issues.push(`${item.featureId}: empty label`);
+    else if (group.textCount === 1 && item.label && label !== item.label) issues.push(`${item.featureId}: label "${label}" does not match authority "${item.label}"`);
+    if (group.pathCount === 1 && group.textCount === 1 && label && (!item.label || label === item.label)) checked.push({ id: item.featureId, group });
+  }
+
+  // 2. Pixel witness on the published bytes for the elements that survived step 1.
+  for (const { id, group } of checked) {
+    for (const item of group.items) {
+      if (!overlaps(item.bbox, snapshot.vb)) { issues.push(`${id} ${item.kind}: outside sheet viewBox`); continue; }
+      if (item.kind === 'label' && !inside(item.bbox, snapshot.vb)) { issues.push(`${id} label: clipped by sheet viewBox`); continue; }
+      const x = Math.max(0, Math.floor(item.client[0]) - 1);
+      const y = Math.max(0, Math.floor(item.client[1]) - 1);
+      const clip = {
+        x, y,
+        width: Math.min(viewport.width, Math.ceil(item.client[2]) + 1) - x,
+        height: Math.min(viewport.height, Math.ceil(item.client[3]) + 1) - y
+      };
+      if (clip.width < 1 || clip.height < 1) { issues.push(`${id} ${item.kind}: no visible viewport area`); continue; }
+      const shown = await page.screenshot({ clip });
+      await page.evaluate((tag) => { document.querySelector(`[data-a03-vis="${tag}"]`).style.visibility = 'hidden'; }, item.tag);
+      const hidden = await page.screenshot({ clip });
+      await page.evaluate((tag) => { document.querySelector(`[data-a03-vis="${tag}"]`).style.visibility = 'visible'; }, item.tag);
+      const delta = pngDelta(shown, hidden);
+      if (delta <= 0) issues.push(`${id} ${item.kind}: not painted in published SVG (delta ${delta})`);
+    }
+  }
+  return issues;
+}
 
 // Intercept only the requested document. Both raster sizes consume the same
 // generated HTML; old files on the HTTP server cannot supply sheet geometry.
@@ -61,9 +188,12 @@ const slugs = args.length ? args :
   let failed = 0;
 
   for (const slug of slugs) {
-    let pg, pgHi, pgSvg;
+    let pg, pgHi, pgSvg, transaction = null;
+    let mapFailed = false;
     try {
-      const { html, space } = renderCurrentSheet(slug, { root: ROOT });
+      transaction = beginExport(OUTDIR, slug);
+      const stage = transaction.stage;
+      const { html, space, uncertainty } = renderCurrentSheet(slug, { root: ROOT });
       const url = `${BASE_URL.replace(/\/$/, '')}/audit/atlas-preview/sheet-${slug}.html`;
       pg = await br.newPage({ viewport: { width: 1536, height: 960 }, deviceScaleFactor: 1, javaScriptEnabled: false });
       await openCurrentSheet(pg, url, html);
@@ -83,6 +213,46 @@ const slugs = args.length ? args :
         const ids = {};
         svg.querySelectorAll('[id]').forEach((el) => { ids[el.id] = (ids[el.id] || 0) + 1; });
         Object.entries(ids).filter(([, n]) => n > 1).forEach(([id, n]) => issues.push(`дубль id "${id}" ×${n}`));
+        // Scale furniture must not lie about its own calibration. An uncalibrated sheet
+        // carries exactly the conventional plate and no distance text at all (a bar
+        // captioned "120 км" without the ≈ mark is a lie too); a calibrated sheet carries
+        // the authored 0 / 100 / ≈200 км labels and two segments whose length is the
+        // resolved 100 km in SVG units (100 / kmPerUnit). The ≈200 км caption stays
+        // nominal; the segment geometry is what proves the calibration is real.
+        const furniture = svg.querySelector('.scale-furniture');
+        if (!furniture) issues.push('Шкала масштаба отсутствует');
+        else {
+          const scaleTexts = [...furniture.querySelectorAll('text')].map((t) => (t.textContent || '').trim());
+          const conventional = scaleTexts.filter((t) => t === 'Масштаб условный');
+          if (kmPerUnit === null) {
+            if (conventional.length !== 1) issues.push(`Условный масштаб без ровно одной подписи «Масштаб условный» (${conventional.length})`);
+            const stray = scaleTexts.filter((t) => t !== 'Масштаб условный');
+            if (stray.length) issues.push(`Условный масштаб содержит числовые значения: ${stray.join(', ')}`);
+          } else {
+            if (conventional.length) issues.push('Калиброванный масштаб помечен как условный');
+            const expected = ['0', '100', '≈200 км'];
+            const missing = expected.filter((t) => !scaleTexts.includes(t));
+            const extra = scaleTexts.filter((t) => !expected.includes(t));
+            if (missing.length) issues.push(`Калиброванный масштаб без подписей: ${missing.join(', ')}`);
+            if (extra.length) issues.push(`Калиброванный масштаб содержит лишние подписи: ${extra.join(', ')}`);
+            const km100 = 100 / kmPerUnit;
+            const bars = [...furniture.querySelectorAll('rect.sb-d, rect.sb-l')];
+            if (bars.length !== 2) issues.push(`Калиброванный масштаб без ровно двух сегментов (${bars.length})`);
+            else {
+              bars.forEach((bar, i) => {
+                const width = Number(bar.getAttribute('width'));
+                if (!Number.isFinite(width) || Math.abs(width - km100) > 0.01) {
+                  issues.push(`Сегмент шкалы ${i}: ширина ${bar.getAttribute('width')}, ожидалось ${km100.toFixed(2)} (100 км / ${kmPerUnit})`);
+                }
+              });
+              const joined = Number(bars[0].getAttribute('x')) + Number(bars[0].getAttribute('width'));
+              if (!Number.isFinite(joined) || Math.abs(joined - Number(bars[1].getAttribute('x'))) > 0.01) {
+                issues.push('Сегменты шкалы не стыкуются');
+              }
+            }
+          }
+        }
+
         const bad = [...svg.querySelectorAll('*')].filter((el) =>
           ['d', 'x', 'y', 'cx', 'cy', 'r', 'transform', 'viewBox'].some((a) => /NaN|Infinity/.test(el.getAttribute(a) || '')));
         if (bad.length) issues.push(`NaN/Infinity в атрибутах: ${bad.length} элементов`);
@@ -104,14 +274,25 @@ const slugs = args.length ? args :
         style.setAttribute('data-atlas-sheet-style', '');
         style.textContent = styles[0].textContent;
         clone.insertBefore(style, clone.firstChild);
-        const vb = (svg.getAttribute('data-vb') || svg.getAttribute('viewBox') || '').split(/\s+/).map(Number);
+        const liveVb = (svg.getAttribute('viewBox') || '').trim().split(/[\s,]+/).filter(Boolean).map(Number);
+        const dataVb = (svg.getAttribute('data-vb') || '').trim().split(/[\s,]+/).filter(Boolean).map(Number);
+        if (liveVb.length !== 4 || !liveVb.every(Number.isFinite)) {
+          issues.push('Живой viewBox не из четырёх конечных чисел');
+        } else if (liveVb[2] <= 0 || liveVb[3] <= 0) {
+          issues.push('viewBox без положительной ширины/высоты');
+        } else if (dataVb.length !== 4 || !dataVb.every(Number.isFinite)) {
+          issues.push('data-vb не из четырёх конечных чисел');
+        } else if (liveVb.some((v, i) => Math.abs(v - dataVb[i]) > 1e-6)) {
+          issues.push(`Живой viewBox ${liveVb.join(' ')} не совпадает с data-vb ${dataVb.join(' ')}`);
+        }
+        const vb = liveVb.length === 4 ? liveVb : dataVb;
         return { ok: issues.length === 0, issues, vb, paint, outerHTML: new XMLSerializer().serializeToString(clone) };
       }, { uiSelectors: UI_CLASSES, forbiddenClasses: FORBIDDEN_CLASSES, scaleStatus: space.scaleStatus, kmPerUnit: space.kmPerUnit });
 
       if (!check.ok) {
         console.error(`[export] ${slug} FAILED:`);
         check.issues.forEach((i) => console.error(`   - ${i}`));
-        failed++;
+        mapFailed = true;
         continue;
       }
 
@@ -145,9 +326,12 @@ const slugs = args.length ? args :
         return failures;
       }, check.paint);
       if (standalone.length) throw new Error('Standalone SVG: ' + standalone.join('; '));
+      const governed = uncertainty ? uncertainty.corridors.map((c) => ({ featureId: c.featureId, label: c.shortLabel || c.label || null })) : [];
+      const invisible = await assertCorridorVisibility(pgSvg, governed);
+      if (invisible.length) throw new Error('Visibility: ' + invisible.join('; '));
       await pgSvg.close();
       pgSvg = null;
-      fs.writeFileSync(path.join(OUTDIR, `${slug}.svg`), svgDoc);
+      fs.writeFileSync(path.join(stage, `${slug}.svg`), svgDoc);
 
       // Лист сам по себе 3:2 (1800×1200), а требуемый формат экспорта — 16:10.
       // Растягивать SVG нельзя (исказит карту) — вписываем "meet" в канвас
@@ -158,7 +342,10 @@ const slugs = args.length ? args :
           const svg = document.getElementById('sheet-svg');
           const bg = getComputedStyle(document.querySelector('svg.sheet') || svg).backgroundColor;
           document.body.innerHTML = '';
-          document.body.style.margin = '0';
+          // The sheet CSS carries `body{display:grid;place-items:center;padding:12px}`;
+          // inheriting it shifts and clips the raster by the 12px inset, so the canvas
+          // resets the layout it inherits before the wrapper is appended.
+          document.body.style.cssText = 'margin:0;padding:0;display:block;height:100%;overflow:hidden';
           document.documentElement.style.background = '#f5edd8';
           document.body.style.background = '#f5edd8';
           const wrap = document.createElement('div');
@@ -170,28 +357,58 @@ const slugs = args.length ? args :
           wrap.appendChild(svg);
           document.body.appendChild(wrap);
         }, { width: w, height: h });
+        const bounds = await page.evaluate(() => {
+          const wrap = document.body.firstElementChild;
+          const r = wrap ? wrap.getBoundingClientRect() : null;
+          return {
+            wrap: r ? [r.x, r.y, r.width, r.height] : null,
+            scroll: [document.body.scrollWidth, document.body.scrollHeight]
+          };
+        });
+        const expectedBounds = [0, 0, w, h];
+        if (!bounds.wrap || bounds.wrap.some((v, i) => Math.abs(v - expectedBounds[i]) > 0.5)) {
+          throw new Error(`Canvas ${w}×${h}: wrapper bounds ${JSON.stringify(bounds.wrap)} != ${JSON.stringify(expectedBounds)}`);
+        }
+        if (bounds.scroll[0] !== w || bounds.scroll[1] !== h) {
+          throw new Error(`Canvas ${w}×${h}: body scroll ${JSON.stringify(bounds.scroll)} != ${w}×${h}`);
+        }
         await page.waitForTimeout(150);
         await page.screenshot({ path: outPath });
       };
 
-      const previewPath = path.join(OUTDIR, `${slug}-preview.png`);
+      const previewPath = path.join(stage, `${slug}-preview.png`);
       await renderCanvas(pg, 1536, 960, previewPath);
 
       pgHi = await br.newPage({ viewport: { width: 6144, height: 3840 }, javaScriptEnabled: false });
       await openCurrentSheet(pgHi, url, html);
-      const hiresPath = path.join(OUTDIR, `${slug}-hires.png`);
+      const hiresPath = path.join(stage, `${slug}-hires.png`);
       await renderCanvas(pgHi, 6144, 3840, hiresPath);
 
-      const prevSize = fs.statSync(previewPath).size;
-      const hiSize = fs.statSync(hiresPath).size;
+      assertStagedArtifacts(stage, slug);
+      transaction.promote();
+
+      const prevSize = fs.statSync(path.join(OUTDIR, `${slug}-preview.png`)).size;
+      const hiSize = fs.statSync(path.join(OUTDIR, `${slug}-hires.png`)).size;
       console.log(`[export] ${slug}: ${slug}.svg (${(svgDoc.length / 1024).toFixed(0)}КБ), preview.png (${(prevSize / 1024).toFixed(0)}КБ), hires.png (${(hiSize / 1024 / 1024).toFixed(1)}МБ)`);
     } catch (e) {
       console.error(`[export] ${slug} FAILED: ${e.message}`);
-      failed++;
+      mapFailed = true;
     } finally {
-      if (pgSvg) await pgSvg.close();
-      if (pgHi) await pgHi.close();
-      if (pg) await pg.close();
+      try {
+        if (transaction) transaction.close();
+      } catch (error) {
+        console.error(`[export] ${slug} recovery FAILED: ${error.message}`);
+        mapFailed = true;
+      }
+      for (const page of [pgSvg, pgHi, pg]) {
+        if (!page) continue;
+        try { await page.close(); }
+        catch (error) {
+          console.error(`[export] ${slug} browser cleanup FAILED: ${error.message}`);
+          mapFailed = true;
+        }
+      }
+      if (mapFailed) failed++;
     }
   }
 
