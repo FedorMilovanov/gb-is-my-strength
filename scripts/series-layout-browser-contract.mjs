@@ -85,7 +85,14 @@ const failures = [];
 try {
   for (const engine of selectedEngines) {
     const driver = drivers[engine];
-    const browser = await driver.launch({ headless: true });
+    const localChromium = engine === 'chromium' && process.env.GB_CHROMIUM_EXECUTABLE_PATH;
+    const browser = await driver.launch({
+      headless: true,
+      ...(localChromium ? {
+        executablePath: process.env.GB_CHROMIUM_EXECUTABLE_PATH,
+        args: ['--no-sandbox', '--no-zygote'],
+      } : {}),
+    });
     try {
       for (const width of widths) {
         const context = await browser.newContext({
@@ -367,7 +374,7 @@ try {
           const darkCover = await cards.locator('.gbs2-next-cover').first().evaluate((el) => getComputedStyle(el).backgroundImage);
           assert.ok(darkCover && darkCover !== 'none', 'dark theme must retain neighbour cover: ' + route);
           await page.emulateMedia({ media: 'print' });
-          assert.equal(await nav.evaluate((el) => getComputedStyle(el).display), 'none', 'neighbour navigation must remain excluded from print');
+          assert.equal(await page.locator('nav.gbs2-next[aria-label="Соседние части серии"]').evaluate((el) => getComputedStyle(el).display), 'none', 'neighbour navigation must remain excluded from print');
           await page.emulateMedia({ media: 'screen' });
           await page.evaluate(() => document.documentElement.classList.remove('dark'));
           const first = cards.first(), targetPath = new URL(await first.getAttribute('href'), page.url()).pathname;
