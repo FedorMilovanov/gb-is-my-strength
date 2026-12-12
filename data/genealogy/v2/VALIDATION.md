@@ -81,9 +81,9 @@
 ## v1-скелет: методы принятых mappings
 
 - exact-name: 81
-- source-verse: 26
+- source-verse: 27
 - explicit-exception: 29
-- source-chapter: 4
+- source-chapter: 3
 - source-book: 14
 
 ## v1-скелет: коллизии мэппинга (два v1-id → один TIPNR-ключ) — 0

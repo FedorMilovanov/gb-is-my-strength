@@ -175,6 +175,7 @@
     '.fact-card',
     '.source-card',
     '.context-links > a[href]',
+    '.context-links > .gill-linked-card',
     '.series-card',
     '.author-card',
     '.original-author-card',

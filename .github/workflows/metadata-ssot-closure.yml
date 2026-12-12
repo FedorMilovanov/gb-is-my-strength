@@ -10,6 +10,7 @@ on:
       - 'data/**'
       - 'migration/**'
       - 'scripts/**'
+      - '!scripts/check-workflows.js'
       - '**/*.html'
       - 'feed.xml'
       - 'sitemap*.xml'
@@ -24,6 +25,7 @@ on:
       - 'data/**'
       - 'migration/**'
       - 'scripts/**'
+      - '!scripts/check-workflows.js'
       - '**/*.html'
       - 'feed.xml'
       - 'sitemap*.xml'
@@ -76,6 +78,7 @@ jobs:
         run: |
           node scripts/rss-feed-normalizer-test.js
           node scripts/metadata-ssot-closure-contract.js
+          node scripts/faq-jsonld-text-contract-test.js
           node scripts/rss-feed-normalizer.js --check
 
       - name: Build production-like metadata surface

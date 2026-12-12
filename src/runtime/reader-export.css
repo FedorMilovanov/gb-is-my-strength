@@ -26,7 +26,10 @@
  /* Use the already displayed breadcrumb face in print. A cold 500 face
     triggered Chromium 158 repagination and dropped the final paper sheet. */
  .breadcrumb__current{font-weight:400}
- .reader-export-menu,html body [data-print-policy="exclude"],html body.np-u-preview > #npUniversalDemo,
+ /* The mobile fallback is a body-level clone of hidden rail controls.
+    It must not be repeated on every physical sheet. */
+ .reader-export-menu,html body .gb-mobile-fallback-controls,
+ html body [data-print-policy="exclude"],html body.np-u-preview > #npUniversalDemo,
  html body.np-u-preview #npW57SelectionToolbar,html body.np-u-preview #npW57EdgeLayer,
  html body.np-u-preview .np-u-central-overview[data-np-u-central-overview=true],
  html body.np-u-preview .np-u-central-contents,
@@ -77,5 +80,44 @@
   [data-hm-reader] .article-header > .original-author-card {
     break-after: avoid;
     page-break-after: avoid;
+  }
+}
+
+/* Series cover captions are publication metadata, including on image covers.
+   Only text-only covers lose their decorative aspect-ratio box on paper. */
+@media print {
+  html body figure.gbs2-hero.gbs2-noimg {
+    aspect-ratio: auto;
+    height: auto;
+    min-height: 0;
+    margin-block: 0 12px;
+    padding: 0;
+    border: 0;
+    overflow: visible;
+  }
+  html body figure.gbs2-hero.gbs2-noimg::before,
+  html body figure.gbs2-hero.gbs2-noimg::after {
+    content: none;
+  }
+  html body figure.gbs2-hero .gbs2-hero-cap {
+    display: block;
+    position: static;
+    padding: 0;
+    color: #111;
+    text-shadow: none;
+    letter-spacing: normal;
+    text-transform: none;
+  }
+  html body figure.gbs2-hero .gbs2-hero-cap i { display: none; }
+}
+
+/* This authored bilingual hymn spans two sheets. Native mobile print after a
+   screen flip can split the short English face despite break-inside: avoid.
+   Start the translation's original on its own sheet; leave other cards alone. */
+@media print {
+  html body .gill-hymn-card > .flip-card-inner > .flip-card-back,
+  html body .gill-hymn-card.flipped > .flip-card-inner > .flip-card-back {
+    break-before: page !important;
+    page-break-before: always !important;
   }
 }

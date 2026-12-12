@@ -54,7 +54,7 @@ const paletteCss = assetUrl('css/command-palette.css');
 
   <!-- Клик обрабатывает скрипт адаптера, а не класс/атрибут-хук конкретного
        лоадера: так один поиск работает на page и series landing. -->
-  <button class="mcp-search" type="button" aria-label="Открыть поиск по сайту" data-search-src={searchSrc} data-palette-css={paletteCss} slot="top-primary">
+  <button class="mcp-search" type="button" title="Поиск по сайту (Ctrl+K)" data-search-src={searchSrc} data-palette-css={paletteCss} slot="top-primary">
     <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7" /><path d="M21 21l-4.3-4.3" /></svg>
     <span>{searchLabel}</span>
     <kbd aria-hidden="true">Ctrl K</kbd>
