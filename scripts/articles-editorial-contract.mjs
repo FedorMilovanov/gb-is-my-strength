@@ -10,6 +10,7 @@ import { fileURLToPath } from 'node:url';
 import { execFileSync } from 'node:child_process';
 import { createHash } from 'node:crypto';
 import { createRequire } from 'node:module';
+import { assetUrl } from '../src/lib/asset-version.js';
 const { isExternalTelemetryNetworkNoise } = createRequire(import.meta.url)('./lib/browser-runtime-noise.js');
 
 const root = fileURLToPath(new URL('../', import.meta.url));
@@ -207,7 +208,10 @@ export function assertCatalogSource() {
   assert.ok(!main.includes('<SiteSectionsMenu'), 'Second navigation owner returned');
   const footer = read('src/components/articles/ArticlesPageFooter.astro');
   assert.ok(!/js\/(?:site|site-utils|scroll-perf)\.js/.test(footer), 'Legacy catalog interaction owner returned');
-  assert.match(footer, /js\/sw-register\.js\?v=/, 'Keep existing SW registration revision');
+  assert.equal((footer.match(/src=\{assetUrl\('js\/sw-register\.js'\)\}/g) || []).length, 1, 'Keep one registry-owned SW registration revision');
+  assert.match(chrome, /href="\/feed\.xml"/, 'Feed must resolve on the actual deployment origin');
+  assert.match(chrome, /href="\/manifest\.json"/, 'Manifest must resolve on the actual deployment origin');
+  assert.doesNotMatch(chrome + footer, /\?v=[a-f0-9]{8}/, 'No route-owned revision literal');
   const css = read('src/components/articles/articlesEditorial.css');
   assert.match(css, /\.articles-edition/, 'Catalog CSS consumes its own wrapper');
   assert.doesNotMatch(css, /journal-edition--articles/, 'Catalog presentation must not depend on a NEWS kind');
@@ -218,6 +222,23 @@ export function assertCatalogSource() {
   assert.ok(!/<(?:img|picture|source)\b/.test(library), 'Do not return OG images to the exhaustive index');
   assert.ok(!/\b80\s*(?:опубликованных|материалов)/u.test(library), 'Hardcoded current inventory count');
   return { independentCatalogChrome: true, registryMobile: true, oneFontHintOwner: true, oldCatalogRuntimeRetired: true, noClampOrImportant: true, textFirstIndex: true };
+}
+// Validate the real rendered route using the same revision owner as Astro.
+function assertCatalogAssetProjection(html) {
+  const nodes = descendants(parse(html, { scriptingEnabled: false }));
+  const links = nodes.filter(n => n.tagName === 'link');
+  const assertLink = (rel, href) => assert.equal(
+    links.filter(n => attribute(n, 'rel') === rel && attribute(n, 'href') === href).length,
+    1, 'Expected one catalog ' + rel + ' ' + href);
+  assertLink('preload', assetUrl('fonts/fonts.css'));
+  for (const asset of ['fonts/fonts.css', 'css/site.css', 'css/command-palette.css', 'css/mobile-hotfix.css']) {
+    assertLink('stylesheet', assetUrl(asset));
+  }
+  assertLink('alternate', '/feed.xml');
+  assertLink('manifest', '/manifest.json');
+  assert.equal(nodes.filter(n => n.tagName === 'script' && attribute(n, 'src') === assetUrl('js/sw-register.js')).length, 1, 'Expected one registry-owned SW script');
+  assert.equal(nodes.filter(n => n.tagName === 'script' && /(?:^|\/)js\/sw-register\.js(?:\?|$)/.test(attribute(n, 'src') || '')).length, 1, 'No competing SW registration');
+  return { versionedLinks: 5, localHeadResources: 2, versionedScripts: 1 };
 }
 export function catalogProvenance(transferPath) {
   if (transferPath) {
@@ -243,6 +264,7 @@ function main() {
   if (!args['source-only']) {
     const html = fs.readFileSync(path.join(root, args.dist || 'dist', 'articles/index.html'), 'utf8');
     report.catalog = inspectCatalogHtml(html, { manifest: JSON.parse(fs.readFileSync(path.join(root, 'data/search-manifest.json'))), ownership: JSON.parse(fs.readFileSync(path.join(root, 'migration/page-ownership.json'))), baselineHtml: args.baseline ? fs.readFileSync(args.baseline, 'utf8') : undefined });
+    report.assetProjection = assertCatalogAssetProjection(html);
     report.htmlSha256 = createHash('sha256').update(html).digest('hex');
   }
   if (args.output) { const out = path.resolve(root, args.output); fs.mkdirSync(out, { recursive: true }); fs.writeFileSync(path.join(out, 'contract.json'), JSON.stringify(report, null, 2) + '\n'); }

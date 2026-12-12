@@ -91,7 +91,7 @@ mustNot(main, '../../../data/series.json', 'second catalog projection through se
 must(footer, 'gb-accuracy-block', 'ArticlesPageFooter preserves feedback block');
 must(footer, 'href="#main-content"', 'ArticlesPageFooter preserves a no-JS native return to top');
 mustNot(footer, 'js/site.js', 'retired legacy catalog interaction owner');
-must(footer, 'js/sw-register.js?v=', 'ArticlesPageFooter preserves versioned SW registration');
+must(footer, "src={assetUrl('js/sw-register.js')} defer is:inline", 'ArticlesPageFooter preserves registry-owned deferred SW registration');
 
 for (const [content, marker, label] of [
   [hero, 'h-hero-title', 'ArticlesHeroSection marker: h-hero-title'],

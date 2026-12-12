@@ -80,13 +80,37 @@ function walk(directory, output = []) {
   return output;
 }
 
-function dictionaryIndex(dictionary) {
+function validateDictionaryEntries(dictionary, reportError) {
   const aliases = new Map();
+  const conceptIds = new Map();
+  const displayTitles = new Map();
 
   for (const [canonical, raw] of Object.entries(dictionary || {})) {
     const entry = raw || {};
+    if (typeof entry.conceptId !== "string" || !/^[a-z0-9]+(?:-[a-z0-9]+)*$/.test(entry.conceptId)) {
+      reportError(`data/glossary.json: "${canonical}" must declare a kebab-case conceptId`);
+    } else {
+      const priorConcept = conceptIds.get(entry.conceptId);
+      if (priorConcept) {
+        reportError(`data/glossary.json: conceptId "${entry.conceptId}" is claimed by both "${priorConcept}" and "${canonical}"`);
+      } else {
+        conceptIds.set(entry.conceptId, canonical);
+      }
+    }
+
     if (typeof entry.displayTitle !== "string" || !entry.displayTitle.trim() || entry.displayTitle !== entry.displayTitle.trim()) {
-      fail(`data/glossary.json: "${canonical}" has no trimmed nonempty displayTitle`);
+      reportError(`data/glossary.json: "${canonical}" has no trimmed nonempty displayTitle`);
+    } else {
+      const normTitle = normalize(entry.displayTitle);
+      if (normalize(canonical) !== normTitle) {
+        reportError(`data/glossary.json: canonical key "${canonical}" must match its nominative displayTitle "${entry.displayTitle}"`);
+      }
+      const priorTitle = displayTitles.get(normTitle);
+      if (priorTitle) {
+        reportError(`data/glossary.json: displayTitle "${entry.displayTitle}" is duplicated by "${priorTitle}" and "${canonical}"`);
+      } else {
+        displayTitles.set(normTitle, canonical);
+      }
     }
     const nested =
       entry.definition && typeof entry.definition === "object"
@@ -103,7 +127,7 @@ function dictionaryIndex(dictionary) {
             : "";
 
     if (!definition.trim()) {
-      fail(`data/glossary.json: "${canonical}" has no brief definition`);
+      reportError(`data/glossary.json: "${canonical}" has no brief definition`);
     }
     reportLineageClaim(`data/glossary.json: "${canonical}".definition`, definition);
     if (typeof entry.detail === "string") {
@@ -131,10 +155,10 @@ function dictionaryIndex(dictionary) {
               : "";
 
     if (!category.trim()) {
-      fail(`data/glossary.json: "${canonical}" has no category`);
+      reportError(`data/glossary.json: "${canonical}" has no category`);
     }
     if (!categorySlug.trim()) {
-      fail(`data/glossary.json: "${canonical}" has no categorySlug`);
+      reportError(`data/glossary.json: "${canonical}" has no categorySlug`);
     }
 
     const forms = Array.isArray(entry.aliases)
@@ -144,16 +168,18 @@ function dictionaryIndex(dictionary) {
         : [];
     forms.unshift(canonical);
 
+    const normalizedForms = new Set();
     for (const form of forms) {
       const key = normalize(form);
       if (!key) {
-        fail(`data/glossary.json: "${canonical}" contains an empty alias`);
+        reportError(`data/glossary.json: "${canonical}" contains an empty alias`);
         continue;
       }
+      normalizedForms.add(key);
 
       const previous = aliases.get(key);
       if (previous && previous !== canonical) {
-        fail(
+        reportError(
           `data/glossary.json: alias "${form}" maps to both "${previous}" and "${canonical}"`
         );
       } else {
@@ -161,10 +187,130 @@ function dictionaryIndex(dictionary) {
       }
     }
 
+    if (entry.formerKeys !== undefined) {
+      if (!Array.isArray(entry.formerKeys) || entry.formerKeys.length === 0) {
+        reportError(`data/glossary.json: "${canonical}.formerKeys" must be a non-empty array`);
+      } else {
+        for (const former of entry.formerKeys) {
+          const fk = normalize(former);
+          if (!fk) {
+            reportError(`data/glossary.json: "${canonical}.formerKeys" contains an empty key`);
+          } else {
+            if (Object.hasOwn(dictionary, former)) {
+              reportError(`data/glossary.json: former key "${former}" must not remain as a separate canonical record`);
+            }
+            if (!normalizedForms.has(fk)) {
+              reportError(`data/glossary.json: former key "${former}" must remain resolvable in "${canonical}.aliases"`);
+            }
+          }
+        }
+      }
+    }
+
     for (const field of ["minWordGap", "minBlockGap", "maxPerArticle"]) {
       if (entry[field] !== undefined && !Number.isFinite(Number(entry[field]))) {
-        fail(`data/glossary.json: "${canonical}.${field}" must be numeric`);
+        reportError(`data/glossary.json: "${canonical}.${field}" must be numeric`);
       }
+    }
+  }
+
+  return { aliases, conceptIds, displayTitles };
+}
+
+function dictionaryIndex(dictionary) {
+  const { aliases } = validateDictionaryEntries(dictionary, fail);
+
+  // Verify the six consolidated concept pairs and three normalized lemmas
+  // share one canonical owner and conceptId without merging distinct terms.
+  const consolidatedGroups = [
+    ["regula fidei", "правило веры"],
+    ["pactum salutis", "завет искупления"],
+    ["antinomianism", "антиномианизм"],
+    ["well-meant offer", "искреннее предложение"],
+    ["free offer", "свободное предложение"],
+    ["особые баптисты", "партикулярные баптисты", "particular baptists"],
+    ["Кархемише", "Кархемиш", "битва при Кархемише"],
+    ["козьего двора", "козий двор"],
+    ["христотелический", "христотелический подход"]
+  ];
+  for (const group of consolidatedGroups) {
+    const owners = new Set(group.map((form) => aliases.get(normalize(form))).filter(Boolean));
+    if (owners.size !== 1) {
+      fail(`data/glossary.json: concept group [${group.join(", ")}] must resolve to one canonical owner`);
+    }
+  }
+
+  const distinctPairs = [
+    ["искреннее предложение", "свободное предложение"],
+    ["солтерс-холл", "солтерс-холльский синод"],
+    ["остаточный грех", "остаточная порча"]
+  ];
+  for (const [left, right] of distinctPairs) {
+    const a = aliases.get(normalize(left));
+    const b = aliases.get(normalize(right));
+    if (!a || !b || a === b) {
+      fail(`data/glossary.json: distinct concepts "${left}" and "${right}" must not be merged`);
+    }
+  }
+
+  // Negative self-controls for concept identity & lemma checks
+  const baseValid = {
+    "пример": {
+      conceptId: "example-concept",
+      displayTitle: "Пример",
+      definition: "Краткое определение.",
+      aliases: ["пример"],
+      category: "Богословие",
+      categorySlug: "doctrine"
+    }
+  };
+  const probes = [
+    {
+      name: "duplicate conceptId",
+      dict: {
+        ...baseValid,
+        "второй пример": { ...baseValid["пример"], displayTitle: "Второй пример", aliases: ["второй пример"] }
+      }
+    },
+    {
+      name: "inflected canonical key",
+      dict: {
+        "Кархемише": {
+          conceptId: "battle-of-carchemish",
+          displayTitle: "Битва при Кархемише",
+          definition: "Событие 605 г.",
+          aliases: ["Кархемише", "Кархемиш"],
+          category: "История",
+          categorySlug: "history"
+        }
+      }
+    },
+    {
+      name: "duplicate displayTitle",
+      dict: {
+        ...baseValid,
+        "пример копия": {
+          conceptId: "example-copy",
+          displayTitle: "Пример",
+          definition: "Другое определение.",
+          aliases: ["пример копия"],
+          category: "Богословие",
+          categorySlug: "doctrine"
+        }
+      }
+    },
+    {
+      name: "unresolvable formerKey",
+      dict: {
+        "пример": { ...baseValid["пример"], formerKeys: ["утраченный ключ"] }
+      }
+    }
+  ];
+  for (const probe of probes) {
+    const probeErrors = [];
+    validateDictionaryEntries(probe.dict, (msg) => probeErrors.push(msg));
+    if (probeErrors.length === 0) {
+      fail(`glossary-contract-audit self-test failed to reject: ${probe.name}`);
     }
   }
 
@@ -328,6 +474,7 @@ function validateRuntime(policy) {
 
   for (const token of [
     "/data/glossary-policy.json",
+    "conceptId",
     "hydrationForbiddenSelectors",
     "placementForbiddenSelectors",
     "minWordGap",

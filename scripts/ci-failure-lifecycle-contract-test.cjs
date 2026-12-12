@@ -22,6 +22,7 @@ function makeRun(overrides = {}) {
 function createHarness() {
   const state = {
     jobsByRun: new Map(),
+    jobsParameters: [],
     artifactsByRun: new Map(),
     infos: [],
     warnings: [],
@@ -42,8 +43,9 @@ function createHarness() {
     },
     rest: {
       actions: {
-        listJobsForWorkflowRun: async ({ run_id }) => {
+        listJobsForWorkflowRunAttempt: async ({ run_id, attempt_number }) => {
           state.jobsCalls += 1;
+          state.jobsParameters.push({ run_id, attempt_number });
           return { data: state.jobsByRun.get(run_id) || [] };
         },
         listWorkflowRunArtifacts: async ({ run_id }) => {
@@ -128,7 +130,7 @@ function failedJob(stepName) {
 
   // Evidence API failure is non-fatal and remains read-only.
   const degraded = createHarness();
-  degraded.github.rest.actions.listJobsForWorkflowRun = async () => {
+  degraded.github.rest.actions.listJobsForWorkflowRunAttempt = async () => {
     degraded.state.jobsCalls += 1;
     throw new Error('jobs unavailable');
   };
@@ -146,6 +148,58 @@ function failedJob(stepName) {
   assert.equal(degraded.state.issueWrites, 0);
   assert.ok(degraded.state.warnings.some((line) => /Jobs API: jobs unavailable/.test(line)));
   assert.ok(degraded.state.warnings.some((line) => /Artifacts API: artifacts unavailable/.test(line)));
+
+  // Attempt identity, degraded evidence and artifact provenance are semantic contracts.
+  assert.deepEqual(state.jobsParameters, [{ run_id: 100, attempt_number: 1 }]);
+  assert.equal(recorded.evidence.artifacts[0].attemptProvenance, 'unverified');
+  assert.ok(degraded.state.warnings.some((line) => /root cause remains unknown/.test(line)));
+
+  const exact = createHarness();
+  const rerun = makeRun({ id: 104, run_attempt: 2 });
+  exact.state.jobsByRun.set(104, [
+    { ...failedJob('correct')[0], run_id: 104, run_attempt: 2, head_sha: rerun.head_sha },
+    { ...failedJob('wrong attempt')[0], run_attempt: 1 },
+    { ...failedJob('wrong run')[0], run_id: 999 },
+    { ...failedJob('wrong SHA')[0], head_sha: 'b'.repeat(40) },
+    { ...failedJob('invalid ID')[0], id: 0 },
+  ]);
+  exact.state.artifactsByRun.set(104, [
+    { id: 1, name: 'previous attempt', expired: false },
+    { id: 2, name: 'expired', expired: true },
+    { id: 3, name: 'wrong run', workflow_run: { id: 999 } },
+    { id: 4, name: 'wrong SHA', workflow_run: { head_sha: 'b'.repeat(40) } },
+  ]);
+  const rerunResult = await runDiagnostics({ ...exact, workflowRun: rerun });
+  assert.deepEqual(exact.state.jobsParameters, [{ run_id: 104, attempt_number: 2 }]);
+  assert.equal(rerunResult.evidence.failedJobs.length, 1);
+  assert.equal(rerunResult.evidence.failedJobs[0].failedSteps[0].name, 'correct');
+  assert.deepEqual(rerunResult.evidence.artifacts.map((item) => item.id), [1]);
+  assert.equal(rerunResult.evidence.artifacts[0].attemptProvenance, 'unverified');
+  assert.equal(rerunResult.evidence.errors.length, 6);
+  assert.equal(exact.state.issueWrites, 0);
+
+  const invalid = createHarness();
+  for (const change of [
+    { id: 0 }, { run_attempt: undefined }, { run_attempt: 0 },
+    { run_attempt: '2' }, { head_sha: 'abc' }, { head_repository: null },
+  ]) {
+    const result = await runDiagnostics({ ...invalid, workflowRun: { ...rerun, ...change } });
+    assert.equal(result.action, 'invalid-run-identity');
+  }
+  assert.equal(invalid.state.jobsCalls + invalid.state.artifactCalls, 0);
+
+  const wrapped = createHarness();
+  delete wrapped.github.paginate;
+  wrapped.github.rest.actions.listJobsForWorkflowRunAttempt = async () => ({
+    data: { total_count: 1, jobs: failedJob('wrapped') },
+  });
+  wrapped.github.rest.actions.listWorkflowRunArtifacts = async () => ({
+    data: { total_count: 2, artifacts: [{ id: 1, name: 'incomplete' }] },
+  });
+  const partial = await runDiagnostics({ ...wrapped, workflowRun: rerun });
+  assert.equal(partial.evidence.failedJobs.length, 1);
+  assert.equal(partial.evidence.artifacts.length, 0);
+  assert.ok(partial.evidence.errors.some((line) => /Incomplete unpaginated evidence/.test(line)));
 
   // Issue API is a forbidden regression: the harness would throw if touched.
   assert.equal(state.issueWrites + degraded.state.issueWrites, 0);

@@ -13,10 +13,10 @@
  * mutation proves semantic completeness fails independently of the pagination/
  * raster geometry gates. Legacy pagination markers remain owned by BASE_ROUTES.
  */
-import { createServer } from 'node:http';
-import { readFile, stat, mkdir, writeFile } from 'node:fs/promises';
+import { servePrintDist } from './lib/print-dist-http.mjs';
+import { readFile, mkdir, writeFile } from 'node:fs/promises';
 import { existsSync } from 'node:fs';
-import { join, extname, dirname } from 'node:path';
+import { join, dirname } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { execFileSync } from 'node:child_process';
 import { chromium } from 'playwright';
@@ -28,7 +28,6 @@ const MARKERS = join(OUT, 'markers');
 const NOTE_MARKERS = join(OUT, 'note-markers');
 const MUTATION = join(OUT, 'mutation');
 const NOTE_REGISTRY_PATH = join(DIST, 'data', 'note-registry.json');
-const MIME = { '.html':'text/html', '.css':'text/css', '.js':'text/javascript', '.svg':'image/svg+xml', '.webp':'image/webp', '.png':'image/png', '.json':'application/json', '.woff2':'font/woff2' };
 const BASE_ROUTES = [
   ['gill-part1', '/articles/dzhon-gill-chast-1-chelovek/'],
   ['gill-part2', '/articles/dzhon-gill-chast-2-uchenyi/'],
@@ -106,6 +105,44 @@ function paperFormatWitness(file, format) {
     if (!actual || rotation !== 0 || actual.some((value, i) => !Number.isFinite(value) || Math.abs(value - expected[i]) > 2)) failures.push({ page, actual: actual || null, rotation: rotation ?? null });
   }
   return { format, total, first: sizes.get(1) || null, failures };
+}
+
+function g3FinanceLeadWitness(text, physicalPages) {
+  const anchors = ['Доходы, расходы и активы',
+    'Финансовые годы, заканчивающиеся в декабре · USD', 'Доходы и расходы'];
+  const compact = value => String(value).normalize('NFKC').replace(/[\s\u00ad]+/g,'');
+  const pages = String(text).split('\f');
+  // Poppler emits one terminal form feed. Keep any actual blank sheets.
+  if(pages.at(-1)==='')pages.pop();
+  const matches = anchors.map(anchor => pages.flatMap((page,index) =>
+    page.split(/\r?\n/).flatMap((line,y)=>compact(line)===compact(anchor)?[{page:index+1,y}]:[])));
+  const failures = [];
+  if(pages.length!==physicalPages)failures.push('extracted sheet count differs from pdfinfo');
+  if(matches.some(locations=>locations.length!==1))failures.push('finance lead missing or ambiguous');
+  else {
+    const [head,meta,chart] = matches.map(locations=>locations[0]);
+    if(head.page!==meta.page||meta.page!==chart.page||!(head.y<meta.y&&meta.y<chart.y))
+      failures.push('finance heading, metadata and primary chart split or reversed');
+  }
+  return {physicalPages, locations:matches, failures};
+}
+
+function verifyG3FinanceLeadWitness() {
+  const head='Доходы, расходы и активы',meta='Финансовые годы, заканчивающиеся в декабре · USD',chart='Доходы и расходы';
+  const clean=[head,meta,chart].join('\n')+'\f';
+  const cases=[
+    [clean,1,true],
+    [head+'\n'+meta+'\f'+chart+'\f',2,false],
+    [head+'\n'+chart+'\n'+meta+'\f',1,false],
+    [head+'\n'+meta+'\f',1,false],
+    [clean+clean,2,false],
+    [clean,2,false],
+  ];
+  for(const [text,pages,expected] of cases){
+    if((g3FinanceLeadWitness(text,pages).failures.length===0)!==expected)
+      throw Error('G3 finance physical witness fixture did not fail closed');
+  }
+  console.log('G3 finance physical lead witness: 6/6 controls');
 }
 
 function gillAtlasTextWitness(text, route){
@@ -223,21 +260,6 @@ for (const url of LINKED_CARD_ROUTES) {
 }
 const ROUTES = [...routeMap.values()];
 
-async function serve() {
-  const server = createServer(async (req, res) => {
-    try {
-      let pathname = decodeURIComponent(req.url.split('?')[0]);
-      let file = join(DIST, pathname);
-      try { if ((await stat(file)).isDirectory()) file = join(file, 'index.html'); }
-      catch { file = join(ROOT, pathname); }
-      const body = await readFile(file);
-      res.writeHead(200, { 'content-type': MIME[extname(file)] || 'application/octet-stream' });
-      res.end(body);
-    } catch { res.writeHead(404); res.end('not found'); }
-  });
-  await new Promise((resolve) => server.listen(0, '127.0.0.1', resolve));
-  return { server, base: `http://127.0.0.1:${server.address().port}` };
-}
 
 function pageMap(text) {
   const map = new Map();
@@ -251,7 +273,7 @@ await mkdir(OUT, { recursive: true });
 await mkdir(MARKERS, { recursive: true });
 await mkdir(NOTE_MARKERS, { recursive: true });
 await mkdir(MUTATION, { recursive: true });
-const { server, base } = await serve();
+const { server, base, witness: distHttpWitness } = await servePrintDist({ ROOT, DIST });
 const pinned = process.env.GB_PLAYWRIGHT_CHROMIUM || '/opt/pw-browsers/chromium';
 const browser = await chromium.launch(existsSync(pinned) ? { executablePath: pinned } : {});
 const report = {
@@ -481,7 +503,7 @@ try {
           className: typeof node.className === 'string' ? node.className.slice(0, 120) : '',
           text: String(node.textContent || '').replace(/\s+/g, ' ').trim().replace(/GBP_R\d+_[AK]\d+_[SE]/g, '').slice(0, 120),
           height: Math.round(rect.height),
-          linkedCard: node.matches('.context-links > a[href],.series-card'),
+          linkedCard: node.matches('.context-links > a[href],.context-links > .gill-linked-card,.series-card'),
           breakInside: getComputedStyle(node).breakInside
         };
       });
@@ -874,6 +896,13 @@ try {
         const url = BASE_ROUTES.find(([id]) => id === 'single-article')[1];
         const response = await page.goto(base + url, { waitUntil: 'load' });
         if (response?.status() !== 200) throw new Error('Herm route not served');
+        const fallbackMenu = page.locator('[data-gb-site-menu-nojs]');
+        const fallbackLinks = ['/#publikacii', '/#razbor', '/biografii/', '/articles/', '/app/', '/about/'];
+        if (!javaScriptEnabled) {
+          const actual = await fallbackMenu.locator('a').evaluateAll(links => links.map(a => a.getAttribute('href')));
+          if (!(await fallbackMenu.isVisible()) || JSON.stringify(actual) !== JSON.stringify(fallbackLinks))
+            throw new Error('No-JS screen navigation must retain all six canonical links');
+        }
         await page.evaluate(async () => { await document.fonts?.ready; });
         if (javaScriptEnabled) {
           await page.waitForFunction(() => window.GBPrintPagination?.geometryVersion === 3);
@@ -894,6 +923,18 @@ try {
         const paper = paperFormatWitness(pdf, format);
         const pdfText = await readFile(txt, 'utf8');
         const header = hermHeaderWitness(pdfText, HERM_HEADER_EXPECTED);
+        // The publications fragment is also a legitimate breadcrumb; do not ban it.
+        // Inspect physical first-page annotations, not just computed print CSS.
+        const menuOnlyLinks = new Set(fallbackLinks.slice(1));
+        const uriTable = execFileSync('pdfinfo', ['-url', pdf], { encoding: 'utf8', env: { ...process.env, LC_ALL: 'C' }, maxBuffer: 8 * 1024 * 1024 });
+        const leakedMenuLinks = uriTable.split('\n').flatMap(line => {
+          const match = line.match(/^\s*1\s+Annotation\s+(\S+)\s*$/);
+          if (!match) return [];
+          const uri = new URL(match[1]);
+          const target = uri.pathname + uri.hash;
+          return uri.origin === new URL(base).origin && menuOnlyLinks.has(target) ? [target] : [];
+        });
+        if (leakedMenuLinks.length) report.failures.push(`${name}: screen-only navigation leaked into physical PDF: ${leakedMenuLinks.join(', ')}`);
         const pdfPages = pdfText.split('\f');
         while (pdfPages.length && !pdfPages[pdfPages.length - 1].trim()) pdfPages.pop();
         const finalPageText = pdfPages.at(-1) || '';
@@ -929,7 +970,7 @@ try {
           && !document.querySelector('[data-gb-print-monolith]')
           && !document.documentElement.hasAttribute('data-gb-print-geometry-ready'));
         report.paperFormats.push({
-          name, paper, header, runtime, runtimeOk, terminalGroupTogether,
+          name, paper, header, runtime, runtimeOk, terminalGroupTogether, leakedMenuLinks,
           missingTerminalLabels, finalPage: pdfPages.length,
           pdf: 'paper-formats/' + name + '.pdf'
         });
@@ -1077,6 +1118,191 @@ try {
   }
   if (report.nagornayaFormats.length !== 8) report.failures.push('Nagornaya physical matrix incomplete');
   if (report.nagornayaOverlayPrint.length !== 2) report.failures.push('Nagornaya overlay physical matrix incomplete');
+
+  // Existing Print Paper owner: the real Gill route, normal and deliberately
+  // oversized linked card. Inspect actual PDF URI rectangles, not CSS alone.
+  const gillUriDir=join(OUT,'gill-linked-card-uri');
+  await mkdir(gillUriDir,{recursive:true});
+  report.gillLinkedCardUri=[];
+  const uriPython=process.env.GB_PRINT_URI_PYTHON||'python3';
+  const uriScript=join(ROOT,'scripts/lib/print-uri-geometry.py');
+  execFileSync(uriPython,[uriScript,'--self-test'],{stdio:'inherit'});
+  const gillTargets=['dzhon-gill-istoricheskiy-kontekst','dzhon-gill-chast-1-chelovek',
+    'dzhon-gill-chast-2-uchenyi','dzhon-gill-chast-4-ekzeget','dzhon-gill-chast-3-nasledie']
+    .map(slug=>base+'/articles/'+slug+'/');
+  const gillMarkers=Array.from({length:60},(_,i)=>'GILLSTRESS'+String(i+1).padStart(3,'0'));
+  const gillSentence='A plain numbered paper witness preserves the exact inserted paragraph.';
+  const gillRoute=base+'/articles/dzhon-gill-spravochnik/';
+  const openGillPage=async(context,errors,expectDesktop)=>{
+    const page=await context.newPage();
+    page.on('pageerror',error=>errors.push(String(error)));
+    await page.route('**/*',r=>r.request().url().startsWith(base+'/')?r.continue():r.abort());
+    const response=await page.goto(gillRoute,{waitUntil:'load'});
+    if(response?.status()!==200)throw Error('Gill route not served');
+    if(expectDesktop)await page.waitForFunction(()=>document.body.classList.contains('np-w57-ready')&&
+      window.__NP_UNIVERSAL_PREVIEW__?.ready&&window.__NP_W57_ANNOTATIONS__?.ready);
+    await page.evaluate(async()=>{await document.fonts?.ready;});
+    if(page.url()!==gillRoute||
+      await page.evaluate(()=>document.body.classList.contains('np-w57-ready'))!==expectDesktop)
+      throw Error('Gill unexpected reader route or presentation');
+    return page;
+  };
+  const requireGillCards=async page=>{
+    const cards=page.locator('article.article-body .context-links');
+    if(await cards.count()!==1)throw Error('Gill linked-card source missing or ambiguous');
+    const actual=await cards.locator('a[href]').evaluateAll(links=>links.map(link=>link.href));
+    if(JSON.stringify(actual)!==JSON.stringify(gillTargets))throw Error('Gill authored target inventory changed');
+    return cards;
+  };
+  for(const javaScriptEnabled of [true,false]){
+    let normalTargets=null;
+    for(const stress of [false,true]){
+      const name='gill-linked-'+(javaScriptEnabled?'js':'nojs')+'-'+(stress?'stress':'normal');
+      const context=await browser.newContext({viewport:{width:1240,height:900},javaScriptEnabled,serviceWorkers:'block'});
+      try {
+        const errors=[];
+        const page=await openGillPage(context,errors,javaScriptEnabled);
+        const cards=await requireGillCards(page);
+        // Full names must retain the authored description although only the
+        // short title is a physical link annotation. Screen hit area remains
+        // the entire card at both common responsive widths.
+        if(!stress){
+          const expectedNames=[
+            'Исторический контекст Диссентеры, Саутварк, Козий двор (Goat’s Yard), Картер-Лейн и книги.',
+            'Часть I: Человек Детство, обращение, семья и Декларация.',
+            'Часть II: Учёный Экзегеза, раввинистика, Троица и Свод богословия.',
+            'Часть III: Экзегет Экзегеза семи спорных текстов, полемика с Уитби, провозглашение против предложения, отвержение и долг веры.',
+            'Часть IV: Наследие Уэсли, гиперкальвинизм, Америка, ислам, Рим и Сперджен.'
+          ];
+          // Cold entry per width: the Reader intentionally reloads when
+          // crossing its desktop threshold. Do not race a discarded document
+          // or disable the desktop pilot to make the screen witness pass.
+          for(const width of [390,1280]){
+            const screenContext=await browser.newContext({viewport:{width,height:900},javaScriptEnabled,serviceWorkers:'block'});
+            try{
+              const screenPage=await openGillPage(screenContext,errors,javaScriptEnabled&&width===1280);
+              const screenCards=await requireGillCards(screenPage);
+              for(let i=0;i<expectedNames.length;i++){
+                const link=screenCards.getByRole('link',{name:expectedNames[i],exact:true});
+                if(await link.count()!==1)throw Error('Gill card accessible name changed: '+i);
+                await link.evaluate(a=>a.closest('.gill-linked-card')?.scrollIntoView({block:'center',inline:'nearest',behavior:'instant'}));
+                // Use the physical card, not the link box, to sample margins
+                // and description. No injected CSS or event simulation.
+                const witness=await link.evaluate(a=>{
+                  const host=a.closest('.gill-linked-card');
+                  if(!host)return {ok:false,reason:'semantic host missing'};
+                  const r=host.getBoundingClientRect();
+                  const points=[[r.left+5,r.top+5],[r.right-5,r.top+5],[r.left+r.width/2,r.bottom-5]];
+                  const hits=points.map(([x,y])=>document.elementFromPoint(x,y)?.closest('a')===a);
+                  return {ok:hits.every(Boolean)&&getComputedStyle(host).hyphens==='none',hits};
+                });
+                if(!witness.ok)throw Error('Gill card screen hit-area witness: '+width+'/'+i+' '+JSON.stringify(witness));
+              }
+              await screenCards.getByRole('link',{name:expectedNames[0],exact:true}).focus();
+              for(let i=1;i<expectedNames.length;i++){
+                await screenPage.keyboard.press('Tab');
+                const link=screenCards.getByRole('link',{name:expectedNames[i],exact:true});
+                if(!await link.evaluate(a=>document.activeElement===a&&a.matches(':focus-visible')))
+                  throw Error('Gill card keyboard order/focus-visible drift: '+width+'/'+i);
+              }
+              if(screenPage.url()!==gillRoute)throw Error('Gill screen route changed');
+            }finally{await screenContext.close();}
+          }
+        }
+        if(stress) {
+          await cards.evaluate((grid,{markers,sentence})=>{
+            const first=grid.firstElementChild;
+            if(!first)throw Error('Gill stress host missing');
+            for(const marker of markers){
+              const p=document.createElement('p');
+              p.textContent=marker+' '+Array(12).fill(sentence).join(' ');
+              first.appendChild(p);
+            }
+          },{markers:gillMarkers,sentence:gillSentence});
+        }
+        const pdf=join(gillUriDir,name+'.pdf');
+        await page.pdf({path:pdf,format:'A4',printBackground:true,preferCSSPageSize:true,tagged:true});
+        const paper=paperFormatWitness(pdf,'A4');
+        const text=execFileSync('pdftotext',['-enc','UTF-8','-layout',pdf,'-'],{encoding:'utf8',maxBuffer:32*1024*1024});
+        await writeFile(join(gillUriDir,name+'.txt'),text);
+        const row={name,paper,errors,pdf:'gill-linked-card-uri/'+name+'.pdf'};
+        report.gillLinkedCardUri.push(row);
+        const counts=new Map();
+        for(const marker of text.match(/\bGILLSTRESS\d{3}\b/g)||[])counts.set(marker,(counts.get(marker)||0)+1);
+        row.markerCount=[...counts.values()].reduce((a,b)=>a+b,0);
+        const expectedCount=stress?gillMarkers.length:0;
+        if(row.markerCount!==expectedCount||counts.size!==expectedCount||
+          (stress&&gillMarkers.some(marker=>counts.get(marker)!==1)))
+          report.failures.push(name+': physical stress marker conservation failed');
+        const compact=normalizePdfText(text),sentence=normalizePdfText(gillSentence);
+        row.sentenceCount=compact.split(sentence).length-1;
+        const quizNotice=normalizePdfText('Интерактивный тест доступен в электронной версии статьи.');
+        const quizLoading=normalizePdfText('Тест загружается');
+        row.quizNoticeCount=compact.split(quizNotice).length-1;
+        row.quizLoadingCount=compact.split(quizLoading).length-1;
+        if(row.quizNoticeCount!==1||row.quizLoadingCount!==0)
+          report.failures.push(name+': physical quiz notice must be independent of JS');
+        if(row.sentenceCount!==expectedCount*12)report.failures.push(name+': physical stress text conservation failed');
+        // Compare both parsers on exactly the bytes produced above. A nonzero
+        // witness status is a real contract failure, but retain its JSON.
+        let raw;
+        try {
+          raw=execFileSync(uriPython,[uriScript,'--pdf',pdf,'--required-json',JSON.stringify(gillTargets)],
+            {encoding:'utf8',maxBuffer:8*1024*1024});
+        } catch(error) {
+          raw=String(error.stdout||'');
+          report.failures.push(name+': physical URI geometry rejected PDF');
+          if(!raw)throw error;
+        }
+        row.geometry=JSON.parse(raw);
+        if(!Array.isArray(row.geometry.targets)||row.geometry.failureCount!==0||row.geometry.pages!==paper.total)
+          report.failures.push(name+': invalid physical URI geometry or page inventory');
+        if(!stress)normalTargets=row.geometry.targets;
+        else if(!normalTargets||JSON.stringify(normalTargets)!==JSON.stringify(row.geometry.targets))
+          report.failures.push(name+': stress changed the distinct URI target inventory');
+        if(paper.failures.length||errors.length)report.failures.push(name+': '+JSON.stringify({paper:paper.failures,errors}));
+      }catch(error){report.failures.push(name+': '+String(error));}
+      finally{await context.close();}
+    }
+  }
+  if(report.gillLinkedCardUri.length!==4)report.failures.push('Gill physical URI profile matrix incomplete');
+
+  // G3 finance lead: native paper, authored route, separate artifacts to
+  // preserve the existing fixed paper-format matrix and independent raster gate.
+  // A4 was the real split counterexample; Letter is the positive control.
+  verifyG3FinanceLeadWitness();
+  report.g3FinanceLead=[];
+  const financeDir=join(OUT,'g3-finance-lead');
+  await mkdir(financeDir,{recursive:true});
+  for(const format of ['A4','Letter']){
+    for(const javaScriptEnabled of [true,false]){
+      for(const colorScheme of ['light','dark']){
+        const name=`g3-finance-${format.toLowerCase()}-${javaScriptEnabled?'js':'nojs'}-${colorScheme}`;
+        const context=await browser.newContext({viewport:{width:1240,height:900},javaScriptEnabled,colorScheme,serviceWorkers:'block'});
+        try {
+          const page=await context.newPage();
+          const errors=[];
+          page.on('pageerror',error=>errors.push(String(error)));
+          await page.route('**/*',r=>r.request().url().startsWith(base+'/')?r.continue():r.abort());
+          const response=await page.goto(base+'/journal/dossiers/g3/',{waitUntil:'load'});
+          if(response?.status()!==200)throw Error('G3 dossier route not served');
+          if(await page.locator('.g3-annual-finance > .gaf-meta').count()!==1)throw Error('finance source missing or ambiguous');
+          await page.evaluate(async()=>{await document.fonts?.ready;});
+          const pdf=join(financeDir,name+'.pdf');
+          await page.pdf({path:pdf,format,printBackground:true,preferCSSPageSize:true,tagged:true});
+          const paper=paperFormatWitness(pdf,format);
+          const text=execFileSync('pdftotext',['-enc','UTF-8','-layout',pdf,'-'],{encoding:'utf8',maxBuffer:16*1024*1024});
+          const lead=g3FinanceLeadWitness(text,paper.total);
+          await writeFile(join(financeDir,name+'.txt'),text);
+          report.g3FinanceLead.push({name,paper,lead,errors,pdf:'g3-finance-lead/'+name+'.pdf'});
+          if(paper.failures.length||lead.failures.length||errors.length)
+            report.failures.push(name+': '+JSON.stringify({paper:paper.failures,lead:lead.failures,errors}));
+        }catch(error){report.failures.push(name+': '+String(error));}
+        finally{await context.close();}
+      }
+    }
+  }
+  if(report.g3FinanceLead.length!==8)report.failures.push('G3 finance physical profile matrix incomplete');
 
   // W42 privacy: real Product Library, fresh contexts, synthetic private
   // data only. Physical PDFs must match a clean same-route baseline.
@@ -1344,6 +1570,9 @@ for (const url of GILL_ATLAS_ROUTE_URLS) {
   }
 }
 if (!mutationWitnessDone) report.failures.push('NoteRegistry mutation witness did not run');
+report.distHttp = distHttpWitness;
+if (!distHttpWitness.requests || distHttpWitness.missing.length)
+  report.failures.push('Print Paper dist HTTP authority: missing resources '+JSON.stringify([...new Set(distHttpWitness.missing)]));
 await writeFile(join(OUT, 'report.json'), JSON.stringify(report, null, 2));
 console.log(JSON.stringify(report, null, 2));
 if (report.failures.length) process.exitCode = 1;
