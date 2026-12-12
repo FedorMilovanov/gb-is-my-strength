@@ -9,6 +9,7 @@
   var queued = [];
   var lastPageview = '';
   var menu;
+  var manageButton;
 
   function read() {
     try {
@@ -109,9 +110,9 @@
   function render() {
     if (!menu) {
       var style = el('style');
-      style.textContent = '.gb-consent[hidden]{display:none}.gb-consent{position:fixed;inset:0;z-index:2147483000;display:grid;place-items:end center;background:rgba(12,14,18,.42);padding:clamp(12px,4vw,32px);box-sizing:border-box}.gb-consent__card{width:min(100%,620px);box-sizing:border-box;padding:clamp(20px,4vw,30px);border:1px solid var(--color-border,#d9d5ce);border-radius:18px;background:var(--color-surface,#fff);color:var(--color-text,#1a1a1a);box-shadow:0 18px 60px rgba(0,0,0,.24);font:16px/1.55 system-ui,sans-serif}.gb-consent__card h2{margin:0 0 8px;font-size:1.35rem}.gb-consent__card p{margin:0 0 16px}.gb-consent__option{display:flex;align-items:center;gap:10px;min-height:44px}.gb-consent__option input{width:20px;height:20px;accent-color:var(--color-accent,#7a2e2e)}.gb-consent__actions{display:flex;flex-wrap:wrap;gap:10px;margin-top:18px}.gb-consent__actions button,.gb-consent__manage{font:600 15px/1.2 system-ui,sans-serif;border:1px solid var(--color-border-strong,#bbb);border-radius:9px;padding:12px 16px;min-height:44px;background:var(--color-surface,#fff);color:var(--color-text,#1a1a1a);cursor:pointer}.gb-consent__actions button:focus-visible,.gb-consent__manage:focus-visible{outline:3px solid #a66b2b;outline-offset:2px}.gb-consent__manage{position:fixed;z-index:2147482000;right:12px;bottom:12px;box-shadow:0 2px 10px rgba(0,0,0,.12)}@media(max-width:520px){.gb-consent{align-items:end;padding:10px}.gb-consent__actions{display:grid;grid-template-columns:1fr}.gb-consent__actions button{width:100%}}';
+      style.textContent = '.gb-consent[hidden]{display:none}.gb-consent{position:fixed;z-index:2147483000;left:50%;bottom:max(12px,env(safe-area-inset-bottom));transform:translateX(-50%);width:min(620px,calc(100vw - 24px));max-height:calc(100vh - 24px);overflow:auto;box-sizing:border-box}.gb-consent__card{width:100%;box-sizing:border-box;padding:clamp(16px,3vw,24px);border:1px solid var(--color-border,#d9d5ce);border-radius:16px;background:var(--color-surface,#fff);color:var(--color-text,#1a1a1a);box-shadow:0 8px 32px rgba(0,0,0,.18);font:16px/1.5 system-ui,sans-serif}.gb-consent__card h2{margin:0 0 6px;font-size:1.2rem}.gb-consent__card p{margin:0 0 10px}.gb-consent__option{display:flex;align-items:center;gap:10px;min-height:42px}.gb-consent__option input{width:20px;height:20px;accent-color:var(--color-accent,#7a2e2e)}.gb-consent__actions{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}.gb-consent__actions button,.gb-consent__manage{font:600 15px/1.2 system-ui,sans-serif;border:1px solid var(--color-border-strong,#bbb);border-radius:8px;padding:11px 14px;min-height:44px;background:var(--color-surface,#fff);color:var(--color-text,#1a1a1a);cursor:pointer}.gb-consent__actions button:focus-visible,.gb-consent__manage:focus-visible{outline:3px solid #a66b2b;outline-offset:2px}.gb-consent__manage{position:fixed;z-index:2147482000;right:12px;bottom:12px;box-shadow:0 2px 10px rgba(0,0,0,.12)}@media(max-width:520px){.gb-consent{width:calc(100vw - 20px);bottom:max(10px,env(safe-area-inset-bottom))}.gb-consent__actions{display:grid;grid-template-columns:1fr}.gb-consent__actions button{width:100%}}';
       document.head.appendChild(style);
-      menu = el('section', { class: 'gb-consent', role: 'dialog', 'aria-modal': 'true', 'aria-labelledby': 'gb-consent-title', 'aria-describedby': 'gb-consent-description', hidden: '' });
+      menu = el('section', { class: 'gb-consent', role: 'region', 'aria-labelledby': 'gb-consent-title', 'aria-describedby': 'gb-consent-description', hidden: '' });
       var card = el('div', { class: 'gb-consent__card' });
       card.appendChild(el('h2', { id: 'gb-consent-title' }, 'Настройки аналитики'));
       card.appendChild(el('p', { id: 'gb-consent-description' }, 'Аналитика отключена, пока вы сами её не разрешите. Отказ доступен так же просто, как согласие.'));
@@ -127,29 +128,23 @@
       var reject = el('button', { type: 'button' }, 'Отклонить');
       var save = el('button', { type: 'button' }, 'Сохранить выбор');
       var accept = el('button', { type: 'button' }, 'Разрешить аналитику');
-      reject.addEventListener('click', function () { setConsent(false, false); menu.hidden = true; });
-      save.addEventListener('click', function () { setConsent(analytics.checked, webvisor.checked); menu.hidden = true; });
-      accept.addEventListener('click', function () { analytics.checked = true; setConsent(true, webvisor.checked); menu.hidden = true; });
+      reject.addEventListener('click', function () { setConsent(false, false); close(); });
+      save.addEventListener('click', function () { setConsent(analytics.checked, webvisor.checked); close(); });
+      accept.addEventListener('click', function () { analytics.checked = true; setConsent(true, webvisor.checked); close(); });
       buttons.append(reject, save, accept); card.appendChild(buttons);
       menu.appendChild(card); document.body.appendChild(menu);
       menu.hidden = hasDecision;
-      var manage = el('button', { type: 'button', class: 'gb-consent__manage' }, 'Настройки приватности');
-      manage.addEventListener('click', open); document.body.appendChild(manage);
-      if (!hasDecision) reject.focus();
+      manageButton = el('button', { type: 'button', class: 'gb-consent__manage' }, 'Настройки приватности');
+      manageButton.addEventListener('click', open); document.body.appendChild(manageButton);
       document.addEventListener('keydown', function (event) {
-        if (!menu || menu.hidden) return;
-        if (event.key === 'Escape') { menu.hidden = true; manage.focus(); return; }
-        if (event.key !== 'Tab') return;
-        var focusable = Array.prototype.slice.call(menu.querySelectorAll('button,input')).filter(function (node) { return !node.disabled; });
-        var first = focusable[0], last = focusable[focusable.length - 1];
-        if (event.shiftKey && document.activeElement === first) { event.preventDefault(); last.focus(); }
-        else if (!event.shiftKey && document.activeElement === last) { event.preventDefault(); first.focus(); }
+        if (event.key === 'Escape' && menu && !menu.hidden) close();
       });
     }
     menu.querySelector('#gb-consent-analytics').checked = state.analytics;
     menu.querySelector('#gb-consent-webvisor').checked = state.webvisor;
   }
   function open() { render(); menu.hidden = false; menu.querySelector('#gb-consent-analytics').focus(); }
+  function close() { if (menu) menu.hidden = true; if (manageButton) manageButton.focus(); }
   window.addEventListener('storage', function (event) { if (event.key === KEY) { var wasEnabled = state.analytics; read(); if (state.analytics) load(); else if (wasEnabled) stopAnalytics(); render(); } });
   installShim();
   read();

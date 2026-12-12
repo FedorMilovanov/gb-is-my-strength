@@ -47,6 +47,7 @@ const server = http.createServer((req, res) => {
     const page = await context.newPage();
     await page.goto(BASE + '/', { waitUntil: 'domcontentloaded' });
     await page.locator('.gb-consent__card').waitFor({ state: 'visible' });
+    assert.equal(await page.locator('.gb-consent').getAttribute('aria-modal'), null, 'consent is a non-blocking banner, not a forced modal');
     await page.waitForTimeout(150);
     assert.equal(hits.length, 0, 'no tracker request before a choice');
     await page.getByRole('button', { name: 'Отклонить' }).click();
