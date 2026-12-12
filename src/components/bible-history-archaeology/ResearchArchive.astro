@@ -1,0 +1,46 @@
+---
+import type { buildResearchCatalog } from './researchCatalog';
+import { BATCH_SIZE } from './researchCatalog';
+type Props = { catalog: ReturnType<typeof buildResearchCatalog> };
+const {catalog} = Astro.props;
+const groups = catalog.groups.filter(group => group.rows.length);
+---
+<section class="bha-archive" id="research-archive" aria-labelledby="bha-archive-title" data-catalog-source="search-manifest+page-ownership+route-search-policy">
+  <div class="bha-archive-head">
+    <div><p class="bha-kicker">НАУЧНАЯ БИБЛИОТЕКА</p><h2 id="bha-archive-title">Архив исследований</h2></div>
+    <p>Материалов: <strong data-bha-archive-count>{catalog.published.length}</strong></p>
+  </div>
+  {groups.length === 0 ? <p class="bha-archive-empty">Опубликованные исследования появятся здесь после редакционной проверки.</p> :
+    groups.map(group => <section id={`research-${group.id}`} aria-labelledby={`research-title-${group.id}`} class="bha-archive-group">
+      <h3 id={`research-title-${group.id}`}>{group.title}<small>{group.rows.length}</small></h3>
+      {group.batches.map((batch,i) => {
+        const paged=group.batches.length>1;
+        const Batch=paged?'details':'div';
+        return <Batch class="bha-archive-batch" {...(paged?{open:i===0}:{})}>
+        {paged && <summary>Материалы {i*BATCH_SIZE+1}–{i*BATCH_SIZE+batch.length} из {group.rows.length}</summary>}
+        <ol start={i*BATCH_SIZE+1}>
+          {batch.map(item => <li data-bha-research-row><div><h4><a href={item.url}>{item.title}</a></h4>{item.description && <p>{item.description}</p>}</div>{typeof item.readTime==='number' && item.readTime>0 && <span class="bha-archive-time">{item.readTime} мин.</span>}</li>)}
+        </ol>
+      </Batch>})}
+    </section>)}
+</section>
+<style>
+  .bha-archive{margin:0 0 clamp(56px,8vw,100px);padding-top:32px;border-top:1px solid var(--color-border,#b7aa97);scroll-margin-top:24px}
+  .bha-archive-head{display:flex;align-items:end;justify-content:space-between;gap:20px;margin-bottom:26px}
+  .bha-archive-head h2{margin:5px 0 0;font:500 clamp(28px,4vw,44px)/1.13 var(--f-serif,Lora,Georgia,serif)}
+  .bha-archive-head>p{margin:0;color:var(--color-text-muted,#756b60);font-size:14px}
+  .bha-archive-empty{padding:24px;border:1px solid var(--color-border,#b7aa97);font:400 16px/1.7 var(--f-serif,Lora,Georgia,serif)}
+  .bha-archive-group{margin:26px 0;scroll-margin-top:24px}
+  .bha-archive-group h3{display:flex;align-items:baseline;gap:16px;margin:0 0 14px;font:600 24px/1.3 var(--f-serif,Lora,Georgia,serif)}
+  .bha-archive-group h3 small{color:var(--bha-label-color);font:600 13px/1.4 var(--gb-font-sans,system-ui,sans-serif)}
+  .bha-archive-batch{border-bottom:1px solid var(--color-border,#b7aa97)}
+  .bha-archive-batch summary{cursor:pointer;padding:13px 6px;min-height:44px;color:var(--bha-label-color);font:600 13px/1.5 var(--gb-font-sans,system-ui,sans-serif)}
+  .bha-archive-batch ol{margin:0;padding:0 0 0 24px}
+  .bha-archive-batch li{padding:16px 8px 18px 4px;position:relative;border-top:1px solid var(--color-border,#b7aa97)}
+  .bha-archive-batch li::marker{font-size:12px;color:var(--bha-label-color)}
+  .bha-archive-batch h4{margin:0;font:600 19px/1.4 var(--f-serif,Lora,Georgia,serif)}
+  .bha-archive-batch a{color:inherit;text-underline-offset:4px;overflow-wrap:anywhere}
+  .bha-archive-batch p{max-width:76ch;margin:6px 0;font:400 14px/1.65 var(--gb-font-sans,system-ui,sans-serif);color:var(--color-text-muted,#756b60)}
+  .bha-archive-time{font-size:12px;color:var(--bha-label-color)}
+  @media(max-width:640px){.bha-archive-head{display:grid;gap:8px}.bha-archive-batch h4{font-size:18px}}
+</style>
