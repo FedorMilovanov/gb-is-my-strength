@@ -17,8 +17,7 @@ const VIEWPORTS = [
 ].map(([id,width,height])=>({id,width,height}));
 const KEY_PLACES = ['ur','harran','shechem','bethel','egypt','hebron','sodom','dan','beersheba','salem'];
 
-const SOURCE_ROUTE_PATH=path.resolve('karty/avraam/route.json');
-const SOURCE_ROUTE=JSON.parse(fs.readFileSync(SOURCE_ROUTE_PATH,'utf8'));
+import { published, source as SOURCE_ROUTE, regions } from './avraam-edition-source.mjs';
 function sourceDataAudit(route){
   const places=Array.isArray(route.places)?route.places:[],stages=Array.isArray(route.stages)?route.stages:[],stories=Array.isArray(route.stories)?route.stories:[],ctx=Array.isArray(route.ctx)?route.ctx:[];
   const routePlaces=places.filter(place=>Number.isInteger(place.stage));
@@ -188,6 +187,17 @@ async function runViewport(browser,viewport){
     result.introDismissed=await dismissIntro(page);
     if(!result.introDismissed)result.verificationFailures.push('intro did not dismiss');
     await closePanel(page);
+    if (viewport.width <= 560) {
+      // The starting composition is Canaan. Exercise the actual overview control.
+      const regional = await collectGeometry(page,'canaan');
+      const [x,y,w,h]=regional.map.viewBox.split(/\s+/).map(Number);
+      const shechem=published.places.find(p=>p.id==='shechem');
+      if (!(w>0 && w<950 && shechem.x>x && shechem.x<x+w && shechem.y>y && shechem.y<y+h) || await page.inputValue('#area') !== 'Ханаан')
+        result.verificationFailures.push('incorrect initial mobile region');
+      await screenshot(page,dir,'00-canaan.png');
+      await page.selectOption('#area',{index:0});
+      await page.waitForTimeout(800);
+    }
     await screenshot(page,dir,'01-overview.png');
     result.overview=await collectGeometry(page,`${viewport.id}:overview`);
     if(result.overview.map.zoomBucket!=='overview')result.verificationFailures.push(`unexpected overview zoom bucket: ${result.overview.map.zoomBucket}`);
@@ -198,7 +208,7 @@ async function runViewport(browser,viewport){
       }else{
         const [x,y,w,h]=values;
         const margin=24;
-        const authoredRoutePlaces=(SOURCE_ROUTE.places||[]).filter(place=>Number.isInteger(place.stage));
+        const authoredRoutePlaces=published.places.filter(place=>Number.isInteger(place.stage)&&!regions.has(place.id));
         const outside=authoredRoutePlaces.filter(place=>(
           !Number.isFinite(place.x)||!Number.isFinite(place.y)||
           place.x<x+margin||place.x>x+w-margin||
@@ -213,14 +223,17 @@ async function runViewport(browser,viewport){
 
     const themeButton=page.locator('.me-theme-btn').first();
     if(await themeButton.isVisible().catch(()=>false)){
-      await themeButton.evaluate(el=>el.click());await page.waitForTimeout(1350);
+      const theme=()=>page.locator('.me-map').first().getAttribute('data-map-theme');
+      if(await theme()!=='light')result.verificationFailures.push('initial control theme incorrect');
+      await themeButton.click();await page.waitForTimeout(1350);
       await screenshot(page,dir,'02-theme-alt.png');
       result.surfaces.themeAlternative=await collectGeometry(page,`${viewport.id}:theme-alt`);
       result.surfaces.themeAlternative.theme=await page.locator('.me-map').first().getAttribute('data-map-theme');
-      if(result.surfaces.themeAlternative.theme!=='light')result.verificationFailures.push(`theme toggle did not reach light palette: ${result.surfaces.themeAlternative.theme}`);
+      if(result.surfaces.themeAlternative.theme!=='dark')result.verificationFailures.push(`theme toggle did not reach dark palette: ${result.surfaces.themeAlternative.theme}`);
       if(result.surfaces.themeAlternative.counts.offscreenControls>0)result.verificationFailures.push(`theme-alt offscreen controls: ${result.surfaces.themeAlternative.counts.offscreenControls}`);
       if(result.surfaces.themeAlternative.counts.undersizedControls>0)result.verificationFailures.push(`theme-alt controls <44px: ${result.surfaces.themeAlternative.counts.undersizedControls}`);
-      await themeButton.evaluate(el=>el.click());await page.waitForTimeout(1350);
+      await themeButton.click();await page.waitForTimeout(1350);
+      if(await theme()!=='light')result.verificationFailures.push('theme did not return to light');
     }else result.verificationFailures.push('theme toggle missing');
 
     const layerSummary=page.locator('.me-layers__summary').first();
@@ -241,21 +254,33 @@ async function runViewport(browser,viewport){
         const selection=await selectStory(page,story),file=`story-${String(i+1).padStart(2,'0')}-${id}.png`;
         await screenshot(page,dir,file);
         const geometry=await collectGeometry(page,`${viewport.id}:story:${story.id}`);
-        const visualMass=routeVisualMass(geometry);
+        const authored=published.stories.find(s=>s.id===story.id);
+        const pending=authored.stages.length>0&&authored.stages.every(i=>published.stages[i].geometryPending===true&&!published.stages[i].paths.length);
+        const focus=geometry.markers.filter(m=>m.storyRole==='focus');
+        // In the absence of an evidenced line, measure the spatial span of the narrative stops.
+        const visualMass=routeVisualMass(pending ? {viewport:geometry.viewport,routes:focus.map(m=>({screenBox:m.box}))} : geometry);
+        if(story.id!=='main'&&pending&&(geometry.counts.routes||focus.length<2||!visualMass))
+          result.verificationFailures.push('invalid pending route or missing story stops: '+story.id);
         result.stories.push({...story,...selection,file,geometry,visualMass});
         if(!selection.active||geometry.activeStory!==story.id)result.verificationFailures.push(`story activation failed: ${story.id}; active=${geometry.activeStory}`);
         if(selection.rail?.present&&!selection.rail.fullyVisible)result.verificationFailures.push(`active story clipped in rail: ${story.id}`);
-        if(story.id!=='main'&&geometry.counts.routes===0)result.verificationFailures.push(`story route missing: ${story.id}`);
+        if(story.id!=='main'&&!pending&&geometry.counts.routes===0)result.verificationFailures.push(`story route missing: ${story.id}`);
         const irrelevantMarkers=story.id==='main'?[]:geometry.markers.filter(marker=>marker.storyActive==='0');
         if(irrelevantMarkers.length)result.verificationFailures.push(`story irrelevant markers ${story.id}: ${irrelevantMarkers.map(marker=>marker.placeId||marker.text||marker.id).join(', ')}`);
-        const sourceStory=(SOURCE_ROUTE.stories||[]).find(item=>item.id===story.id);
-        const sourcePlaces=new Map((SOURCE_ROUTE.places||[]).map(place=>[place.id,place]));
+        const sourceStory=authored;
+        const original=SOURCE_ROUTE.stories.find(s=>s.id===story.id);
+        if(!original||(original.places||[]).some(id=>!(authored.places||[]).includes(id)))result.verificationFailures.push('lost story place: '+story.id);
+        for(const id of (authored.places||[]).filter(id=>regions.has(id))){
+          if(await page.locator('[data-place-id="'+id+'"]').count() || await page.locator('#sites option[value="'+id+'"]').count()!==1)
+            result.verificationFailures.push('invalid regional destination: '+id);
+        }
+        const sourcePlaces=new Map((published.places||[]).map(place=>[place.id,place]));
         const requiredStoryPlaces=(sourceStory?.places||sourceStory?.place_ids||[]).filter(id=>sourcePlaces.get(id)?.type!=='cand');
         const visibleStoryPlaces=new Set(geometry.markers.map(marker=>marker.placeId).filter(Boolean));
-        const missingStoryPlaces=story.id==='main'?[]:requiredStoryPlaces.filter(id=>!visibleStoryPlaces.has(id));
+        const missingStoryPlaces=story.id==='main'?[]:requiredStoryPlaces.filter(id=>!regions.has(id)&&!visibleStoryPlaces.has(id));
         if(missingStoryPlaces.length)result.verificationFailures.push(`story required markers missing ${story.id}: ${missingStoryPlaces.join(', ')}`);
         const markerById=new Map(geometry.markers.map(marker=>[marker.placeId,marker]));
-        const focusIds=sourceStory?.focus_places||sourceStory?.focusPlaceIds||requiredStoryPlaces;
+        const focusIds=(sourceStory?.focus_places||sourceStory?.focusPlaceIds||requiredStoryPlaces).filter(id=>!regions.has(id));
         const contextIds=sourceStory?.context_places||sourceStory?.contextPlaceIds||[];
         const focusRoleMismatch=story.id==='main'?[]:focusIds.filter(id=>markerById.get(id)?.storyRole!=='focus');
         if(focusRoleMismatch.length)result.verificationFailures.push(`story focus role mismatch ${story.id}: ${focusRoleMismatch.join(', ')}`);
@@ -284,9 +309,10 @@ async function runViewport(browser,viewport){
 
     for(const placeId of KEY_PLACES){
       const marker=page.locator(`[data-place-id="${placeId}"]`).first();
-      if(!(await marker.count())){result.places.push({id:placeId,present:false});result.verificationFailures.push(`missing place marker: ${placeId}`);continue}
+      if(!regions.has(placeId)&&!(await marker.count())){result.places.push({id:placeId,present:false});result.verificationFailures.push(`missing place marker: ${placeId}`);continue}
       try{
-        await marker.evaluate(el=>el.dispatchEvent(new MouseEvent('click',{bubbles:true,cancelable:true})));
+        if(regions.has(placeId))await page.selectOption("#sites",placeId);
+        else await marker.evaluate(el=>el.dispatchEvent(new MouseEvent('click',{bubbles:true,cancelable:true})));
         await page.waitForTimeout(260);
         const panel=page.locator(panelSelector).first(),panelVisible=Boolean(await panel.count());
         let heading='';
@@ -297,7 +323,7 @@ async function runViewport(browser,viewport){
         const tabs=await page.locator('.me-tab[data-tab]:visible').evaluateAll(nodes=>nodes.map(node=>node.getAttribute('data-tab')));
         const file=`place-${placeId}.png`;await screenshot(page,dir,file);
         result.places.push({id:placeId,present:true,panelVisible,heading,tabs,file});
-        if(!panelVisible)result.verificationFailures.push(`place panel did not open: ${placeId}`);
+        if(!panelVisible||heading!==published.places.find(p=>p.id===placeId).name)result.verificationFailures.push(`place panel did not open: ${placeId}`);
       }catch(error){result.places.push({id:placeId,present:true,error:error.message});result.verificationFailures.push(`place error ${placeId}: ${error.message}`)}
     }
 
