@@ -77,6 +77,7 @@ const siteConfig = {version:1,site:{id:'gb-strength',name:SITE.name,baseUrl:SITE
   <script is:inline define:vars={{ siteConfig }}>window.SITE_CONFIG = siteConfig;</script>
 </head>
 <body class="gbs-paper" data-series-theme="manuscript">
+  <a class="skip-link" href="#main-content">Перейти к содержимому</a>
   <NeboSarsekimPageChrome>
     <div class="page-wrap" id="content" data-reader-root data-reader-rail-main>
       <nav aria-label="Хлебные крошки" class="breadcrumb"><ol class="breadcrumb__list">
@@ -201,6 +202,25 @@ const siteConfig = {version:1,site:{id:'gb-strength',name:SITE.name,baseUrl:SITE
       .nebo-page-footer { flex-direction: column; margin-bottom: 90px; }
       .nebo-artifact-dialog { padding: 12px; }
       .nebo-dialog-head h2 { font-size: 17px; }
+    }
+    @media screen and (max-width: 1199px) {
+      body:has(.nebo-article-head) .page-wrap {
+        padding-top: calc(64px + env(safe-area-inset-top, 0px)) !important;
+      }
+      body:has(.nebo-article-head) #main-content,
+      body:has(.nebo-article-head) .historical-prose h2 {
+        scroll-margin-top: calc(64px + env(safe-area-inset-top, 0px)) !important;
+      }
+    }
+    @media screen and (max-width: 960px) {
+      body:has(.nebo-article-head) .page-wrap > main.article-main {
+        margin-inline: calc((100% - min(820px, var(--gb-mobile-measure))) / 2) !important;
+      }
+    }
+    @media screen and (max-width: 360px) {
+      body:has(.nebo-article-head) .page-wrap > main.article-main {
+        padding-inline: 24px !important;
+      }
     }
     @media (prefers-reduced-motion: reduce) { .nebo-artifact-trigger img { transition: none; } }
   </style>

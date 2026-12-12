@@ -31,7 +31,7 @@
   .nebo-witness-column { min-width:0; padding: 10px clamp(12px,2.4vw,25px) 18px; }
   .nebo-witness-column:first-child { padding-left:0; }
   .nebo-witness-column + .nebo-witness-column { border-left:1px solid color-mix(in srgb,#a88759 30%,var(--color-border,#ddd)); }
-  .nebo-witness-label { margin:0 0 8px; color:#a17d4d; font:800 8px/1.5 var(--gb-font-sans,system-ui,sans-serif); letter-spacing:.16em; }
+  .nebo-witness-label { margin:0 0 8px; color:#76562f; font:800 8px/1.5 var(--gb-font-sans,system-ui,sans-serif); letter-spacing:.16em; }
   .nebo-witness-kind { margin:0 0 16px; color:var(--color-text-muted,#756b60); font:500 10px/1.5 var(--gb-font-sans,system-ui,sans-serif); }
   .nebo-witness-name { margin:0 0 9px; color:var(--color-text,#251e17); font:500 clamp(18px,2.2vw,25px)/1.35 var(--f-serif,Lora,Georgia,serif); overflow-wrap:anywhere; }
   .nebo-witness-title { margin:0; color:var(--color-text-muted,#756b60); font:italic 500 15px/1.5 var(--f-serif,Lora,Georgia,serif); }
@@ -43,6 +43,7 @@
   .nebo-witness-parts i { color:#a17d4d; font:500 12px/1 var(--gb-font-sans,system-ui,sans-serif); }
   .nebo-witness-interpretation { margin:10px 0 0; color:var(--color-text-muted,#756b60); font:400 11px/1.65 var(--gb-font-sans,system-ui,sans-serif); }
   .nebo-text-witness figcaption { margin-top:14px; color:var(--color-text-muted,#756b60); font:italic 11px/1.6 var(--f-serif,Lora,Georgia,serif); }
+   :global(html.dark) .nebo-witness-label { color:#d8b27a; }
    :global(html.dark) .nebo-witness-name, :global(html.dark) .nebo-witness-hebrew, :global(html.dark) .nebo-witness-parts { color:var(--color-text,#eee5d7); }
    :global(html.dark) .nebo-witness-proposal { background:#211d17; border-left-color:#c5a06c; }
   @media(max-width:640px) { .nebo-witness-grid { grid-template-columns:1fr; } .nebo-witness-column { padding:12px 0 18px; } .nebo-witness-column + .nebo-witness-column { border-left:0; border-top:1px solid color-mix(in srgb,#a88759 30%,var(--color-border,#ddd)); padding-top:18px; } .nebo-witness-proposal { margin-top:6px; } }

@@ -4,6 +4,15 @@ import ReaderPreferencesHead from '@/components/reader-platform/ReaderPreference
 import SiteSectionsMenu from '@/components/article-pilots/_shared/SiteSectionsMenu.astro';
 import { SITE } from '@/data/site';
 import { assetUrl } from '@/lib/asset-version';
+import ResearchArchive from './ResearchArchive.astro';
+import { buildResearchCatalog } from './researchCatalog';
+import searchManifest from '../../../data/search-manifest.json';
+import pageOwnership from '../../../migration/page-ownership.json';
+import routeSearchPolicy from '../../../data/route-search-policy.json';
+
+const catalog = buildResearchCatalog(searchManifest.items, pageOwnership.routes, routeSearchPolicy.routes);
+const feature = catalog.published.find(item => item.url === '/articles/nebo-sarsekim-jeremiah-39/');
+
 
 const ARTIFACT_IMAGE = '/images/archaeology/bm-114789-zunkir.jpg';
 const canonical = `${SITE.url}/bible-history-archaeology/`;
@@ -16,7 +25,7 @@ const jsonLd = {
   '@graph':[
     {'@type':'Organization','@id':SITE.orgId,name:SITE.name,url:`${SITE.url}/`,logo:{'@type':'ImageObject',url:`${SITE.url}/icons/icon-512.png`,width:512,height:512}},
     {'@type':'WebSite','@id':SITE.websiteId,name:SITE.name,url:`${SITE.url}/`,inLanguage:SITE.locale,publisher:{'@id':SITE.orgId}},
-    {'@type':'CollectionPage','@id':canonical,url:canonical,name:'Библия — история и археология',description,inLanguage:'ru',isPartOf:{'@id':SITE.websiteId},publisher:{'@id':SITE.orgId},image:{'@type':'ImageObject',url:ARTIFACT_IMAGE_URL,width:1338,height:955},hasPart:[{'@type':'Article','@id':`${SITE.url}/articles/nebo-sarsekim-jeremiah-39/#article`,headline:'Загадка трёх вавилонских сановников',url:`${SITE.url}/articles/nebo-sarsekim-jeremiah-39/`}]},
+    {'@type':'CollectionPage','@id':canonical,url:canonical,name:'Библия — история и археология',description,inLanguage:'ru',isPartOf:{'@id':SITE.websiteId},publisher:{'@id':SITE.orgId},image:{'@type':'ImageObject',url:ARTIFACT_IMAGE_URL,width:1338,height:955},...(feature ? {hasPart:[{'@type':'Article','@id':`${SITE.url}${feature.url}#article`,headline:feature.title,url:`${SITE.url}${feature.url}`}]} : {})},
     {'@type':'BreadcrumbList','@id':`${canonical}#breadcrumbs`,itemListElement:[
       {'@type':'ListItem',position:1,name:'Главная',item:`${SITE.url}/`},
       {'@type':'ListItem',position:2,name:'Все статьи',item:`${SITE.url}/articles/`},
@@ -33,6 +42,7 @@ const siteConfig={version:1,site:{id:'gb-strength',name:SITE.name,baseUrl:SITE.u
   <meta name="color-scheme" content="light dark" />
   <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline' https://mc.yandex.ru https://*.yandex.ru https://mc.yandex.com https://*.yandex.com https://cdn.jsdelivr.net; img-src 'self' https://mc.yandex.ru https://*.yandex.ru https://mc.yandex.com https://*.yandex.com https://commons.wikimedia.org https://upload.wikimedia.org data: blob:; style-src 'self' 'unsafe-inline'; font-src 'self' data:; connect-src 'self' https://mc.yandex.ru https://*.yandex.ru https://mc.yandex.com https://*.yandex.com wss://mc.yandex.ru wss://*.yandex.ru wss://mc.yandex.com wss://*.yandex.com https://huggingface.co https://*.aws.cdn.hf.co https://cdn.jsdelivr.net; frame-src 'self' https://mc.yandex.ru https://*.yandex.ru https://mc.yandex.com https://*.yandex.com; media-src 'self' blob:; worker-src 'self' blob:; object-src 'none'; base-uri 'self';" />
   <ReaderPreferencesHead />
+  <script is:inline defer src={assetUrl('js/site-utils.js')}></script>
   <Seo title="Библия — история и археология | Господь Бог — Сила Моя" description={description} canonical={canonical} robots="index, follow, max-snippet:-1, max-image-preview:large" ogImage={SOCIAL_IMAGE_URL} ogImageAlt={SOCIAL_IMAGE_ALT} ogImageWidth="1200" ogImageHeight="630" ogType="website" jsonLd={jsonLd} />
   <link rel="preload" as="font" type="font/woff2" href="/fonts/Lora/lora-cyrillic-400.woff2" crossorigin />
   <link rel="stylesheet" href={assetUrl('fonts/fonts.css')} />
@@ -41,8 +51,9 @@ const siteConfig={version:1,site:{id:'gb-strength',name:SITE.name,baseUrl:SITE.u
   <script is:inline define:vars={{ siteConfig }}>window.SITE_CONFIG = siteConfig;</script>
 </head>
 <body class="bha-body">
-  <SiteSectionsMenu variant="plain" />
+  <SiteSectionsMenu variant="rich" />
   <header class="bha-masthead">
+    <a class="skip-link" href="#main-content">Перейти к содержимому</a>
     <a class="bha-brand" href="/" aria-label="Господь Бог — Сила Моя, на главную">
       <svg class="bha-brand-mark" viewBox="0 0 48 48" aria-hidden="true"><path d="M11 5h23l4 4v30l-4 4H11l-4-4V9z" fill="none" stroke="currentColor" stroke-width="1.5"/><path d="M14 15h18M14 21h16M14 27h18M14 33h12" fill="none" stroke="currentColor" stroke-width="1.25" stroke-linecap="round"/><path d="m29 15 3-2m-5 8 3-2m-1 8 3-2" fill="none" stroke="currentColor" stroke-width="1.2"/></svg>
       <span><strong>Господь Бог — Сила Моя</strong><small>Библиотека исторических исследований</small></span>
@@ -54,7 +65,7 @@ const siteConfig={version:1,site:{id:'gb-strength',name:SITE.name,baseUrl:SITE.u
       <button class="bha-icon-button bha-theme-button" type="button" data-bha-theme aria-label="Переключить тему" aria-pressed="false" hidden><svg class="bha-moon" viewBox="0 0 24 24" aria-hidden="true"><path d="M21 12.8A9 9 0 1111.2 3 7 7 0 0021 12.8z"/></svg><svg class="bha-sun" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="5"/><path d="M12 1v2m0 18v2M4.2 4.2l1.4 1.4m12.8 12.8 1.4 1.4M1 12h2m18 0h2M4.2 19.8l1.4-1.4M18.4 5.6l1.4-1.4"/></svg></button>
     </div>
   </header>
-  <main id="main-content" class="bha-main" data-pagefind-body>
+  <main id="main-content" class="bha-main" tabindex="-1" data-pagefind-body>
     <nav class="bha-breadcrumb" aria-label="Хлебные крошки"><a href="/">Главная</a><span>/</span><a href="/articles/">Все статьи</a><span>/</span><span aria-current="page">Библия — история и археология</span></nav>
     <section class="bha-hero">
       <div class="bha-hero-copy">
@@ -62,19 +73,19 @@ const siteConfig={version:1,site:{id:'gb-strength',name:SITE.name,baseUrl:SITE.u
         <h1>Библия <em>— история и археология</em></h1>
         <p class="bha-intro">Древние документы, археологические открытия и рукописные свидетельства, помогающие внимательнее читать Священное Писание и понимать мир, в котором оно было дано.</p>
         <p class="bha-method-line">ПЕРВОИСТОЧНИКИ <i>·</i> ИСТОРИЧЕСКИЙ КОНТЕКСТ <i>·</i> ФИЛОЛОГИЯ</p>
-        <a class="bha-primary-link" href="#first-study">Открыть первое исследование <span aria-hidden="true">↓</span></a>
+        <a class="bha-primary-link" href={feature ? "#first-study" : "#research-archive"}>{feature ? "Открыть первое исследование" : "Перейти к архиву"} <span aria-hidden="true">↓</span></a>
       </div>
       <figure class="bha-hero-object">
-        <a href="/articles/nebo-sarsekim-jeremiah-39/" aria-label="Открыть исследование о табличке BM 114789"><img src={ARTIFACT_IMAGE} alt="Вавилонская клинописная табличка BM 114789 из собрания Британского музея" width="1338" height="955" loading="eager" decoding="async" fetchpriority="high" /></a>
-        <figcaption><span>ПЕРВЫЙ ЭКСПОНАТ</span><strong>BM 114789</strong><small>Вавилон · X год Навуходоносора II</small><a href="https://commons.wikimedia.org/wiki/File:Administrative_tablet_Nabu-sharrussu-ukin_BM_114789.jpg" target="_blank" rel="noopener noreferrer">Фотография и лицензия</a></figcaption>
+        <a href={feature?.url || "#research-archive"} aria-label={feature ? "Открыть исследование о табличке BM 114789" : "Перейти к архиву исследований"}><img src={ARTIFACT_IMAGE} alt="Вавилонская клинописная табличка BM 114789 из собрания Британского музея" width="1338" height="955" loading="eager" decoding="async" fetchpriority="high" /></a>
+        <figcaption><span>ПЕРВЫЙ ЭКСПОНАТ</span><strong>BM 114789</strong><small>Вавилон · X год Навуходоносора II</small><a href="https://commons.wikimedia.org/wiki/File:Administrative_tablet_Nabu-sharrussu-ukin_BM_114789.jpg" target="_blank" rel="noopener noreferrer">Фото: Zunkir · CC BY-SA 4.0</a></figcaption>
       </figure>
     </section>
     <div class="bha-register"><span>01 <b>АРХЕОЛОГИЯ</b></span><span>СИППАР <b>·</b> ВАВИЛОН</span><span>КЛИНОПИСЬ <b>·</b> VI ВЕК ДО Р. Х.</span><span>МУЗЕЙНЫЙ НОМЕР <b>BM 114789</b></span></div>
-    <section class="bha-featured" id="first-study" aria-labelledby="bha-first-title">
+    {feature && <section class="bha-featured" id="first-study" aria-labelledby="bha-first-title">
       <div class="bha-feature-number" aria-hidden="true">01</div>
       <div class="bha-feature-copy"><p class="bha-kicker">ПЕРВОЕ ИССЛЕДОВАНИЕ · АРХЕОЛОГИЯ И ТЕКСТОЛОГИЯ</p><h2 id="bha-first-title">Загадка трёх вавилонских сановников</h2><p>Как небольшая хозяйственная табличка из Вавилонии помогает проверить имя Нево-Сарсехима и иначе взглянуть на трудный перечень в Иеремии 39:3. С клинописью, древними переводами и научными возражениями.</p><a href="/articles/nebo-sarsekim-jeremiah-39/">Читать исследование <span aria-hidden="true">↗</span></a></div>
-      <aside class="bha-feature-meta"><span>ОБЪЕКТ</span><strong>BM 114789</strong><span>ЭПОХА</span><strong>Навуходоносор II</strong><span>ЧТЕНИЕ</span><strong>14 минут</strong></aside>
-    </section>
+      <dl class="bha-feature-meta"><div><dt>Объект</dt><dd>BM 114789</dd></div><div><dt>Эпоха</dt><dd>Навуходоносор II</dd></div><div><dt>Чтение</dt><dd>14 минут</dd></div></dl>
+    </section>}
     <section class="bha-coming" aria-labelledby="bha-coming-title">
       <div class="bha-section-heading">
         <div><p class="bha-kicker">СЛЕДУЮЩИЕ ЭКСПОНАТЫ</p><h2 id="bha-coming-title">Исследования в разработке</h2></div>
@@ -83,27 +94,27 @@ const siteConfig={version:1,site:{id:'gb-strength',name:SITE.name,baseUrl:SITE.u
       <div class="bha-coming-grid">
         <article class="bha-coming-card">
           <figure>
-            <div class="bha-coming-image"><img src="https://upload.wikimedia.org/wikipedia/commons/8/8e/Taylor_Prism%2C_British_Museum.jpg" alt="Клинописная призма Сеннахирима из Британского музея" width="683" height="1261" loading="lazy" decoding="async" /></div>
+            <div class="bha-coming-image"><img src="/images/archaeology/taylor-prism-gary-todd.webp" alt="Клинописная призма Сеннахирима из Британского музея" width="650" height="1200" loading="lazy" decoding="async" /></div>
             <figcaption><span>АРХЕОЛОГИЯ · АССИРИЯ</span><strong>Сеннахирим и Езекия</strong></figcaption>
           </figure>
           <p>Ассирийская царская надпись и библейский рассказ о походе 701 года до Р. Х.</p>
-          <div class="bha-coming-foot"><span>В разработке</span><a href="https://commons.wikimedia.org/wiki/File:Taylor_Prism,_British_Museum.jpg" target="_blank" rel="noopener noreferrer">Фото: Gary Todd · CC0 1.0</a></div>
+          <div class="bha-coming-foot"><span>В разработке</span><a href="https://commons.wikimedia.org/wiki/File:Taylor_Prism,_British_Museum.jpg" target="_blank" rel="noopener noreferrer">Фото: Gary Todd · CC0 1.0 · WebP, уменьшено</a></div>
         </article>
         <article class="bha-coming-card">
           <figure>
-            <div class="bha-coming-image"><img src="https://upload.wikimedia.org/wikipedia/commons/1/1c/Mesha_Stele_Louvre.JPG" alt="Стела моавитского царя Меши в Лувре" width="1952" height="2608" loading="lazy" decoding="async" /></div>
+            <div class="bha-coming-image"><img src="/images/archaeology/mesha-stele-paterm.webp" alt="Стела моавитского царя Меши в Лувре" width="898" height="1200" loading="lazy" decoding="async" /></div>
             <figcaption><span>ДРЕВНИЕ НАДПИСИ · МОАВ</span><strong>Стела Меши</strong></figcaption>
           </figure>
           <p>Что моавитская надпись IX века до Р. Х. сообщает об Израиле и событиях эпохи царей.</p>
-          <div class="bha-coming-foot"><span>В разработке</span><a href="https://commons.wikimedia.org/wiki/File:Mesha_Stele_Louvre.JPG" target="_blank" rel="noopener noreferrer">Фото: Paterm · CC BY-SA 4.0</a></div>
+          <div class="bha-coming-foot"><span>В разработке</span><a href="https://commons.wikimedia.org/wiki/File:Mesha_Stele_Louvre.JPG" target="_blank" rel="noopener noreferrer">Фото: Paterm · CC BY-SA 4.0 · WebP, уменьшено</a></div>
         </article>
         <article class="bha-coming-card">
           <figure>
-            <div class="bha-coming-image"><img src="https://upload.wikimedia.org/wikipedia/commons/7/7e/Great_Isaiah_Scroll_Ch53.jpg" alt="Фрагмент Великого свитка Исаии с текстом главы 53" width="2040" height="2319" loading="lazy" decoding="async" /></div>
-            <figcaption><span>РУКОПИСИ · КУМРАН</span><strong>Великий свиток Исаии</strong></figcaption>
+            <div class="bha-coming-image"><img src="/images/archaeology/isaiah-53-ardon-bar-hama.webp" alt="Фрагмент Великого свитка Исаии с текстом главы 53" width="960" height="1091" loading="lazy" decoding="async" /></div>
+            <figcaption><span>РУКОПИСИ · КУМРАН</span><strong>Фрагмент Великого свитка Исаии: Ис. 53</strong></figcaption>
           </figure>
           <p>Рукопись из Кумрана, история передачи текста и сравнение с масоретской традицией.</p>
-          <div class="bha-coming-foot"><span>В разработке</span><a href="https://commons.wikimedia.org/wiki/File:Great_Isaiah_Scroll_Ch53.jpg" target="_blank" rel="noopener noreferrer">Фото: Ardon Bar Hama · Public Domain Mark</a></div>
+          <div class="bha-coming-foot"><span>В разработке</span><a href="https://commons.wikimedia.org/wiki/File:Great_Isaiah_Scroll_Ch53.jpg" target="_blank" rel="noopener noreferrer">Фото: Ardon Bar Hama · Public Domain Mark · WebP, уменьшено</a></div>
         </article>
       </div>
     </section>
@@ -111,14 +122,14 @@ const siteConfig={version:1,site:{id:'gb-strength',name:SITE.name,baseUrl:SITE.u
     <section class="bha-collections" aria-labelledby="bha-collections-title">
       <div class="bha-section-heading"><div><p class="bha-kicker">КАРТА КОЛЛЕКЦИИ</p><h2 id="bha-collections-title">Направления исследований</h2></div><p>Раздел будет пополняться по мере подготовки и проверки материалов.</p></div>
       <div class="bha-topic-grid">
-        <article class="bha-topic bha-topic--active"><span class="bha-topic-number">01</span><div><h3>Археология</h3><p>Таблички, надписи, печати, города и материальные свидетельства библейской эпохи.</p></div><span class="bha-status">Первое исследование</span></article>
-        <article class="bha-topic"><span class="bha-topic-number">02</span><div><h3>Древние рукописи</h3><p>Свитки, кодексы, текстовые традиции и история передачи библейского текста.</p></div><span class="bha-status">В разработке</span></article>
-        <article class="bha-topic"><span class="bha-topic-number">03</span><div><h3>Исторические документы</h3><p>Царские хроники, архивы, административные записи и свидетельства соседних народов.</p></div><span class="bha-status">В разработке</span></article>
-        <article class="bha-topic"><span class="bha-topic-number">04</span><div><h3>Историческая география</h3><p>Древние города, маршруты, границы царств и география библейских событий.</p></div><span class="bha-status">В разработке</span></article>
-        <article class="bha-topic"><span class="bha-topic-number">05</span><div><h3>Языки и культура</h3><p>Аккадский, арамейский, древнееврейский, титулы, обычаи и повседневность древнего мира.</p></div><span class="bha-status">В разработке</span></article>
-        <article class="bha-topic"><span class="bha-topic-number">06</span><div><h3>История библейского мира</h3><p>Народы, империи, правители и исторические обстоятельства, в которых разворачивалась библейская история.</p></div><span class="bha-status">В разработке</span></article>
+        {catalog.groups.filter(group => group.id !== 'other').map((group,i) => <article class:list={['bha-topic',group.rows.length && 'bha-topic--active']}>
+          <span class="bha-topic-number" aria-hidden="true">{String(i+1).padStart(2,'0')}</span>
+          <div><h3>{group.rows.length ? <a href={`#research-${group.id}`}>{group.title}</a> : group.title}</h3><p>{group.description}</p></div>
+          <span class="bha-status">{group.rows.length ? `Материалов: ${group.rows.length}` : 'В разработке'}</span>
+        </article>)}
       </div>
     </section>
+    <ResearchArchive {catalog} />
     <section class="bha-method" aria-labelledby="bha-method-title">
       <p class="bha-kicker">РЕДАКЦИОННЫЙ ПРИНЦИП</p><h2 id="bha-method-title">Свидетельство прежде вывода</h2>
       <div class="bha-method-steps"><div><span>01</span><strong>Предмет или документ</strong><p>Что действительно сохранилось?</p></div><div><span>02</span><strong>Первоисточник</strong><p>Что написано и как это читается?</p></div><div><span>03</span><strong>Научная дискуссия</strong><p>Какие есть чтения и возражения?</p></div><div><span>04</span><strong>Библейский контекст</strong><p>Что свидетельство подтверждает — и чего не доказывает?</p></div></div>
@@ -127,15 +138,14 @@ const siteConfig={version:1,site:{id:'gb-strength',name:SITE.name,baseUrl:SITE.u
   <footer class="bha-footer"><a href="/articles/">← Все статьи</a><span>Господь Бог — Сила Моя</span><a href="/about/">О проекте</a></footer>
   <script is:inline>
     (function () {
-      var w=window, themeButton=document.querySelector('[data-bha-theme]'), searchButton=document.querySelector('[data-action="open-search"]');
+      var w=window, themeButton=document.querySelector('[data-bha-theme]');
       function bindTheme(){var p=w.GBReaderPreferences;if(!p||!themeButton||themeButton.dataset.bound)return;themeButton.dataset.bound='1';var sync=function(){themeButton.setAttribute('aria-pressed',String(p.get().theme==='dark'));};themeButton.addEventListener('click',function(){p.setTheme(p.get().theme==='dark'?'light':'dark',{source:'bible-history-masthead'});});p.subscribe(sync);themeButton.hidden=false;sync();}
-      function bindSearch(){var b=w.GBSearchBootstrap;if(!b||!searchButton||searchButton.dataset.bound)return;searchButton.dataset.bound='1';searchButton.addEventListener('click',function(){void b.open(searchButton.dataset.searchSrc,searchButton);});}
-      if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',function(){bindTheme();bindSearch();},{once:true});else{bindTheme();bindSearch();}
+      if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',bindTheme,{once:true});else{bindTheme();}
     })();
   </script>
   <style is:global>
-    .bha-body{margin:0;background:var(--color-canvas,#f7f3eb);color:var(--color-text,#251e17)}
-    .bha-masthead{display:flex;align-items:center;gap:24px;min-height:78px;padding:12px clamp(18px,4vw,56px);border-bottom:1px solid color-mix(in srgb,#a88759 35%,var(--color-border,#ddd));background:var(--color-canvas,#f7f3eb)}
+    .bha-body{--bha-label-color:#76562f;--bha-number-color:#6e522e;--bha-active-color:#56724e;margin:0;background:var(--color-canvas,#f7f3eb);color:var(--color-text,#251e17)}
+    .bha-masthead{position:relative;display:flex;align-items:center;gap:24px;min-height:78px;padding:12px clamp(18px,4vw,56px);border-bottom:1px solid color-mix(in srgb,#a88759 35%,var(--color-border,#ddd));background:var(--color-canvas,#f7f3eb)}
     .bha-brand{display:flex;align-items:center;gap:12px;min-width:0;color:inherit;text-decoration:none}
     .bha-brand-mark{width:42px;height:42px;flex:none;color:#a88759}
     .bha-brand>span{display:grid;gap:3px}
@@ -145,7 +155,7 @@ const siteConfig={version:1,site:{id:'gb-strength',name:SITE.name,baseUrl:SITE.u
     .bha-nav a{color:var(--color-text-muted,#756b60);font:600 11px/1.4 var(--gb-font-sans,system-ui,sans-serif);text-decoration:none}
     .bha-nav a[aria-current=page]{color:var(--color-text,#251e17)}
     .bha-actions{display:flex;align-items:center;gap:2px}
-    .bha-icon-button{display:inline-grid;place-items:center;width:42px;height:42px;border:0;background:transparent;color:var(--color-text-muted,#756b60);cursor:pointer}
+    .bha-icon-button{display:inline-grid;place-items:center;width:44px;height:44px;min-width:44px;min-height:44px;flex:none;padding:0;border:0;background:transparent;color:var(--color-text-muted,#756b60);cursor:pointer}
     .bha-icon-button svg{width:19px;height:19px;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
     .bha-icon-button:hover{color:#a88759}
     .bha-theme-button .bha-sun{display:none}
@@ -155,11 +165,11 @@ const siteConfig={version:1,site:{id:'gb-strength',name:SITE.name,baseUrl:SITE.u
     .bha-breadcrumb{display:flex;flex-wrap:wrap;gap:9px;padding-top:22px;color:var(--color-text-muted,#756b60);font:500 11px/1.5 var(--gb-font-sans,system-ui,sans-serif)}
     .bha-breadcrumb a{color:inherit;text-decoration:none}
     .bha-hero{display:grid;grid-template-columns:minmax(0,1fr) minmax(360px,.92fr);align-items:center;gap:clamp(38px,7vw,100px);padding:clamp(56px,8vw,112px) 0 clamp(42px,6vw,76px)}
-    .bha-eyebrow,.bha-kicker{color:#a17d4d;font:800 9px/1.5 var(--gb-font-sans,system-ui,sans-serif);letter-spacing:.19em;text-transform:uppercase}
+    .bha-eyebrow,.bha-kicker{color:var(--bha-label-color);font:800 9px/1.5 var(--gb-font-sans,system-ui,sans-serif);letter-spacing:.19em;text-transform:uppercase}
     .bha-eyebrow{display:flex;align-items:center;gap:10px}
     .bha-eyebrow span{width:24px;height:1px;background:#a17d4d}
-    .bha-hero h1{max-width:11ch;margin:18px 0 20px;font:500 clamp(44px,6.4vw,82px)/.99 var(--f-serif,Lora,Georgia,serif);letter-spacing:-.045em;text-wrap:balance}
-    .bha-hero h1 em{display:block;margin-top:7px;color:#9c7848;font-weight:400}
+    .bha-hero h1{max-width:100%;hyphens:none;overflow-wrap:normal;word-break:normal;margin:18px 0 20px;font:500 clamp(44px,6.4vw,82px)/.99 var(--f-serif,Lora,Georgia,serif);letter-spacing:-.045em;text-wrap:balance}
+    .bha-hero h1 em{display:block;margin-top:7px;color:var(--bha-label-color);font-size:.77em;font-weight:400;line-height:1.13}
     .bha-intro{max-width:520px;margin:0;color:var(--color-text-muted,#756b60);font:400 clamp(15px,1.35vw,18px)/1.75 var(--f-serif,Lora,Georgia,serif)}
     .bha-method-line{margin:28px 0 30px;color:var(--color-text-muted,#8b8072);font:700 9px/1.5 var(--gb-font-sans,system-ui,sans-serif);letter-spacing:.11em}
     .bha-method-line i{padding:0 6px;color:#b8936a;font-style:normal}
@@ -170,21 +180,21 @@ const siteConfig={version:1,site:{id:'gb-strength',name:SITE.name,baseUrl:SITE.u
     .bha-hero-object>a{display:block}
     .bha-hero-object img{display:block;width:100%;height:auto;max-height:480px;object-fit:contain}
     .bha-hero-object figcaption{display:grid;grid-template-columns:auto 1fr;gap:4px 12px;align-items:baseline;padding:13px 4px 3px}
-    .bha-hero-object figcaption span{grid-column:1/-1;color:#a17d4d;font:800 8px/1.4 var(--gb-font-sans,system-ui,sans-serif);letter-spacing:.17em}
+    .bha-hero-object figcaption span{grid-column:1/-1;color:var(--bha-label-color);font:800 8px/1.4 var(--gb-font-sans,system-ui,sans-serif);letter-spacing:.17em}
     .bha-hero-object figcaption strong{font:600 18px/1.2 var(--f-serif,Lora,Georgia,serif)}
     .bha-hero-object figcaption small{color:var(--color-text-muted,#756b60);font:500 10px/1.4 var(--gb-font-sans,system-ui,sans-serif)}
     .bha-hero-object figcaption a{grid-column:1/-1;margin-top:4px;color:var(--color-text-muted,#756b60);font:500 10px/1.4 var(--gb-font-sans,system-ui,sans-serif)}
     .bha-register{display:flex;flex-wrap:wrap;justify-content:space-between;gap:12px 20px;padding:14px 0;border-block:1px solid color-mix(in srgb,#a88759 35%,var(--color-border,#ddd));color:var(--color-text-muted,#756b60);font:700 8px/1.5 var(--gb-font-sans,system-ui,sans-serif);letter-spacing:.12em}
     .bha-register b{color:var(--color-text,#251e17);font-weight:800}
     .bha-featured{display:grid;grid-template-columns:110px minmax(0,1fr) 180px;gap:26px;align-items:center;padding:clamp(44px,6vw,72px) 0;border-bottom:1px solid color-mix(in srgb,#a88759 35%,var(--color-border,#ddd))}
-    .bha-feature-number{color:color-mix(in srgb,#a88759 38%,transparent);font:400 clamp(72px,9vw,118px)/.85 var(--f-serif,Lora,Georgia,serif);letter-spacing:-.08em}
+    .bha-feature-number{color:var(--bha-number-color);font:400 clamp(72px,9vw,118px)/.85 var(--f-serif,Lora,Georgia,serif);letter-spacing:-.08em}
     .bha-feature-copy .bha-kicker{margin:0 0 13px}
     .bha-feature-copy h2{max-width:22ch;margin:0 0 12px;font:500 clamp(26px,3.1vw,40px)/1.12 var(--f-serif,Lora,Georgia,serif);letter-spacing:-.025em}
     .bha-feature-copy p:not(.bha-kicker){max-width:720px;margin:0;color:var(--color-text-muted,#756b60);font:400 14px/1.7 var(--f-serif,Lora,Georgia,serif)}
     .bha-feature-copy a{display:inline-flex;gap:12px;align-items:center;margin-top:18px;color:var(--color-text,#251e17);font:700 11px/1.4 var(--gb-font-sans,system-ui,sans-serif);text-decoration:none;border-bottom:1px solid #a17d4d;padding-bottom:7px}
-    .bha-feature-meta{display:grid;gap:5px;padding-left:18px;border-left:1px solid color-mix(in srgb,#a88759 35%,var(--color-border,#ddd))}
-    .bha-feature-meta span{margin-top:7px;color:#a17d4d;font:800 8px/1.3 var(--gb-font-sans,system-ui,sans-serif);letter-spacing:.14em}
-    .bha-feature-meta strong{color:var(--color-text,#251e17);font:500 12px/1.4 var(--f-serif,Lora,Georgia,serif)}
+    .bha-feature-meta{margin:0;display:grid;gap:5px;padding-left:18px;border-left:1px solid color-mix(in srgb,#a88759 35%,var(--color-border,#ddd))}
+    .bha-feature-meta dt{margin-top:7px;color:var(--bha-label-color);font:800 8px/1.3 var(--gb-font-sans,system-ui,sans-serif);letter-spacing:.14em}
+    .bha-feature-meta dd{margin:4px 0 0;color:var(--color-text,#251e17);font:500 12px/1.4 var(--f-serif,Lora,Georgia,serif)}
 
     .bha-coming { padding: clamp(42px,6vw,72px) 0 18px; border-bottom: 1px solid color-mix(in srgb,#a88759 35%,var(--color-border,#ddd)); }
     .bha-coming-grid { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:clamp(18px,2.8vw,36px); }
@@ -193,11 +203,11 @@ const siteConfig={version:1,site:{id:'gb-strength',name:SITE.name,baseUrl:SITE.u
     .bha-coming-image { display:grid; place-items:center; height:230px; overflow:hidden; background:color-mix(in srgb,#e9e1d3 45%,var(--color-canvas,#f7f3eb)); border:1px solid color-mix(in srgb,#a88759 20%,var(--color-border,#ddd)); }
     .bha-coming-image img { display:block; width:100%; height:100%; padding:10px; object-fit:contain; }
     .bha-coming-card figcaption { display:grid; gap:7px; padding-top:14px; }
-    .bha-coming-card figcaption span { color:#a17d4d; font:800 8px/1.4 var(--gb-font-sans,system-ui,sans-serif); letter-spacing:.15em; }
+    .bha-coming-card figcaption span { color:var(--bha-label-color); font:800 8px/1.4 var(--gb-font-sans,system-ui,sans-serif); letter-spacing:.15em; }
     .bha-coming-card figcaption strong { font:600 clamp(18px,1.8vw,23px)/1.2 var(--f-serif,Lora,Georgia,serif); }
     .bha-coming-card>p { min-height:58px; margin:9px 0 14px; color:var(--color-text-muted,#756b60); font:400 12px/1.65 var(--gb-font-sans,system-ui,sans-serif); }
     .bha-coming-foot { display:flex; flex-wrap:wrap; justify-content:space-between; align-items:baseline; gap:8px; padding-top:10px; border-top:1px solid color-mix(in srgb,#a88759 22%,var(--color-border,#ddd)); }
-    .bha-coming-foot span { color:#9b835f; font:800 8px/1.4 var(--gb-font-sans,system-ui,sans-serif); letter-spacing:.13em; text-transform:uppercase; }
+    .bha-coming-foot span { color:var(--bha-label-color); font:800 8px/1.4 var(--gb-font-sans,system-ui,sans-serif); letter-spacing:.13em; text-transform:uppercase; }
     .bha-coming-foot a { color:var(--color-text-muted,#756b60); font:500 9px/1.4 var(--gb-font-sans,system-ui,sans-serif); text-decoration:none; }
     .bha-coming-foot a:hover { color:#a17d4d; }
     html.dark .bha-coming { border-color:rgba(201,169,121,.22); }
@@ -211,31 +221,47 @@ const siteConfig={version:1,site:{id:'gb-strength',name:SITE.name,baseUrl:SITE.u
     .bha-section-heading>p{max-width:310px;margin:0;color:var(--color-text-muted,#756b60);font:400 12px/1.6 var(--gb-font-sans,system-ui,sans-serif)}
     .bha-topic-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));column-gap:34px;row-gap:0;border-top:1px solid color-mix(in srgb,#a88759 35%,var(--color-border,#ddd))}
     .bha-topic{display:grid;grid-template-columns:34px minmax(0,1fr);gap:10px;align-content:start;padding:22px 0 24px;border-bottom:1px solid color-mix(in srgb,#a88759 24%,var(--color-border,#ddd))}
-    .bha-topic-number{color:#a17d4d;font:600 11px/1.5 var(--gb-font-sans,system-ui,sans-serif)}
+    .bha-topic-number{color:var(--bha-label-color);font:600 11px/1.5 var(--gb-font-sans,system-ui,sans-serif)}
     .bha-topic h3{margin:0 0 7px;font:600 19px/1.2 var(--f-serif,Lora,Georgia,serif)}
+    .bha-topic h3 a{color:inherit;text-underline-offset:4px}
     .bha-topic p{margin:0;color:var(--color-text-muted,#756b60);font:400 12px/1.6 var(--gb-font-sans,system-ui,sans-serif)}
-    .bha-status{grid-column:2;justify-self:start;margin-top:12px;color:#9b835f;font:800 8px/1.4 var(--gb-font-sans,system-ui,sans-serif);letter-spacing:.12em;text-transform:uppercase}
-    .bha-topic--active .bha-status{color:#56724e}
+    .bha-status{grid-column:2;justify-self:start;margin-top:12px;color:var(--bha-label-color);font:800 8px/1.4 var(--gb-font-sans,system-ui,sans-serif);letter-spacing:.12em;text-transform:uppercase}
+    .bha-topic--active .bha-status{color:var(--bha-active-color)}
     .bha-method{margin:0 0 72px;padding:clamp(28px,4vw,48px);border:1px solid color-mix(in srgb,#a88759 35%,var(--color-border,#ddd));background:color-mix(in srgb,#e9e0d1 30%,var(--color-canvas,#f7f3eb))}
     .bha-method h2{margin-bottom:28px}
     .bha-method-steps{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:22px}
     .bha-method-steps>div{display:grid;gap:7px;align-content:start}
-    .bha-method-steps span{color:#a17d4d;font:800 9px/1.4 var(--gb-font-sans,system-ui,sans-serif);letter-spacing:.13em}
+    .bha-method-steps span{color:var(--bha-label-color);font:800 9px/1.4 var(--gb-font-sans,system-ui,sans-serif);letter-spacing:.13em}
     .bha-method-steps strong{font:600 15px/1.3 var(--f-serif,Lora,Georgia,serif)}
     .bha-method-steps p{margin:0;color:var(--color-text-muted,#756b60);font:400 11px/1.5 var(--gb-font-sans,system-ui,sans-serif)}
     .bha-footer{display:flex;justify-content:space-between;gap:20px;padding:22px clamp(18px,4vw,56px);border-top:1px solid color-mix(in srgb,#a88759 35%,var(--color-border,#ddd));color:var(--color-text-muted,#756b60);font:500 11px/1.4 var(--gb-font-sans,system-ui,sans-serif)}
     .bha-footer a{color:inherit;text-decoration:none}
-    html.dark .bha-body{background:#171411;color:#eee5d7}
+    html.dark .bha-body{--bha-label-color:#d8b27a;--bha-number-color:#d8b27a;--bha-active-color:#83a879;background:#171411;color:#eee5d7}
     html.dark .bha-masthead{background:#171411;border-color:rgba(201,169,121,.25)}
     html.dark .bha-brand strong,html.dark .bha-nav a[aria-current=page],html.dark .bha-primary-link,html.dark .bha-feature-copy a{color:#eee5d7}
     html.dark .bha-hero-object{background:#24201a;border-color:rgba(201,169,121,.28)}
     html.dark .bha-register,html.dark .bha-featured,html.dark .bha-topic-grid,html.dark .bha-topic,html.dark .bha-footer{border-color:rgba(201,169,121,.22)}
-    html.dark .bha-register b,html.dark .bha-feature-meta strong{color:#eee5d7}
+    html.dark .bha-register b,html.dark .bha-feature-meta dd{color:#eee5d7}
     html.dark .bha-method{background:#211d17;border-color:rgba(201,169,121,.25)}
     html.dark .bha-icon-button{color:#cbb99b}
     @media(max-width:900px){.bha-main{width:min(100% - 40px,720px)}.bha-hero{grid-template-columns:minmax(0,1fr) minmax(280px,.85fr);gap:26px}.bha-featured{grid-template-columns:74px minmax(0,1fr)}.bha-feature-meta{grid-column:2;grid-template-columns:repeat(3,1fr);padding:14px 0 0;border-left:0;border-top:1px solid color-mix(in srgb,#a88759 35%,var(--color-border,#ddd))}.bha-topic-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.bha-method-steps{grid-template-columns:repeat(2,minmax(0,1fr))}}
-    @media(max-width:640px){.bha-masthead{min-height:64px;padding:9px 14px;gap:8px}.bha-brand-mark{width:32px;height:32px}.bha-brand strong{font-size:12px}.bha-brand small{font-size:7px;letter-spacing:.08em}.bha-nav{display:none}.bha-actions{margin-left:auto}.bha-icon-button{width:36px;height:40px}.bha-main{width:calc(100% - 32px)}.bha-breadcrumb{padding-top:15px;font-size:10px}.bha-hero{grid-template-columns:1fr;gap:28px;padding:48px 0 36px}.bha-hero h1{max-width:12ch;font-size:clamp(42px,12vw,60px)}.bha-hero-object{width:min(100%,480px);margin-left:auto}.bha-register{display:grid;grid-template-columns:1fr 1fr;font-size:7px}.bha-featured{grid-template-columns:54px minmax(0,1fr);gap:12px;padding:40px 0}.bha-feature-number{font-size:68px}.bha-feature-copy h2{font-size:28px}.bha-feature-meta{grid-template-columns:1fr;gap:3px}.bha-topic-grid{grid-template-columns:1fr}.bha-coming-grid{grid-template-columns:1fr}.bha-coming-image{height:210px}.bha-coming-card>p{min-height:0}.bha-section-heading{display:grid;align-items:start}.bha-section-heading>p{max-width:100%}.bha-method{padding:24px 18px;margin-bottom:48px}.bha-method-steps{grid-template-columns:1fr 1fr;gap:18px 14px}.bha-footer{flex-wrap:wrap;padding-inline:16px}}
+    @media(max-width:640px){.bha-masthead{min-height:64px;padding:9px 14px;gap:8px}.bha-brand-mark{width:32px;height:32px}.bha-brand strong{font-size:12px}.bha-brand small{font-size:7px;letter-spacing:.08em}.bha-nav{display:none}.bha-actions{margin-left:auto}.bha-main{width:calc(100% - 32px)}.bha-breadcrumb{padding-top:15px;font-size:10px}.bha-hero{grid-template-columns:1fr;gap:28px;padding:48px 0 36px}.bha-hero h1{font-size:clamp(42px,12vw,60px)}.bha-hero-object{width:min(100%,480px);margin-left:auto}.bha-register{display:grid;grid-template-columns:1fr 1fr;font-size:7px}.bha-featured{grid-template-columns:54px minmax(0,1fr);gap:12px;padding:40px 0}.bha-feature-number{font-size:68px}.bha-feature-copy h2{font-size:28px}.bha-feature-meta{grid-template-columns:1fr;gap:12px}.bha-topic-grid{grid-template-columns:1fr}.bha-coming-grid{grid-template-columns:1fr}.bha-coming-image{height:210px}.bha-coming-card>p{min-height:0}.bha-section-heading{display:grid;align-items:start}.bha-section-heading>p{max-width:100%}.bha-method{padding:24px 18px;margin-bottom:48px}.bha-method-steps{grid-template-columns:1fr 1fr;gap:18px 14px}.bha-footer{flex-wrap:wrap;padding-inline:16px}}
     @media(max-width:360px){.bha-method-steps{grid-template-columns:1fr}.bha-brand-mark{display:none}.bha-brand strong{font-size:11px}}
+    /* The canonical rich menu normally opens from the bottom-left reader rail.
+       This department has its trigger in the top-right masthead instead. */
+    @media screen and (min-width:64em){
+      .bha-body #hMobileNav.gb-site-menu--rich{top:78px;bottom:auto;left:auto;right:clamp(18px,4vw,56px);max-height:min(520px,calc(100dvh - 94px));overflow:auto;transform-origin:top right}
+      .bha-body #hMobileNav.gb-site-menu--rich::after{content:none}
+    }
+    @media screen {
+      .bha-eyebrow,.bha-kicker,.bha-register,.bha-status,.bha-coming-card figcaption span,.bha-coming-foot span,.bha-method-steps span,.bha-hero-object figcaption span,.bha-feature-meta dt{font-size:11px;letter-spacing:.08em}
+      .bha-coming-card>p,.bha-topic p,.bha-section-heading>p,.bha-method-steps p{font-size:14px;line-height:1.65}
+      .bha-feature-meta dd{font-size:14px}
+      .bha-coming-foot a,.bha-hero-object figcaption a,.bha-hero-object figcaption small{font-size:12px;line-height:1.5}
+      .bha-coming-foot a:hover,.bha-coming-foot a:focus-visible{color:var(--bha-label-color);text-decoration:underline}
+      .bha-coming-card>p{min-height:0}
+      .bha-feature-meta dt{text-transform:uppercase}
+    }
     @media(prefers-reduced-motion:reduce){.bha-body *{scroll-behavior:auto!important;transition-duration:.01ms!important}}
     @media print{.bha-masthead,.bha-actions,.bha-nav{display:none!important}.bha-hero{padding-top:20px}.bha-method{break-inside:avoid}}
   </style>
