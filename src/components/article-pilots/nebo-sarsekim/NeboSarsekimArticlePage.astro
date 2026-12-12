@@ -242,6 +242,12 @@ const siteConfig = {version:1,site:{id:'gb-strength',name:SITE.name,baseUrl:SITE
         padding-inline: 24px !important;
       }
     }
+    @media print {
+      .nebo-editorial-principle { margin-block: 4mm 2mm; }
+      .nebo-article-tail { margin-block: 2mm; gap: 2mm 6mm; break-inside: avoid; }
+      .nebo-article-tail a { padding-block: 1mm 0; }
+      .nebo-page-footer { margin-block: 2mm 0; padding-block-start: 1mm; }
+    }
     @media (prefers-reduced-motion: reduce) { .nebo-artifact-trigger img { transition: none; } }
   </style>
 </body>
