@@ -132,6 +132,40 @@ try {
   const certified = resolvePullRequestDiffAuthority(options);
   assert.equal(certified.checkoutSha, freshMerge);
   assert.equal(certified.mergeRefSha, freshMerge);
+  assert.equal(certified.checkoutEquivalence, 'exact-commit');
+
+  // A regenerated synthetic merge can differ only in commit metadata.
+  // Build actual Git objects, not mocked SHA strings.
+  const freshTree = git(['rev-parse', freshMerge + '^{tree}'], fixture);
+  const synthetic = (tree, parents, message) => git([
+    'commit-tree', tree, ...parents.flatMap(parent => ['-p', parent]), '-m', message,
+  ], fixture);
+  const regenerated = synthetic(freshTree, [liveBaseAfterMove, headBeforeRefresh], 'regenerated merge metadata');
+  assert.notEqual(regenerated, freshMerge);
+  git(['switch', '--detach', regenerated], fixture);
+  const equivalent = resolvePullRequestDiffAuthority(options);
+  assert.equal(equivalent.checkoutSha, regenerated);
+  assert.equal(equivalent.mergeRefSha, freshMerge);
+  assert.equal(equivalent.checkoutTreeSha, freshTree);
+  assert.equal(equivalent.mergeRefTreeSha, freshTree);
+  assert.equal(equivalent.checkoutEquivalence, 'same-parents-and-tree');
+  assert.deepEqual(equivalent.changedFiles, certified.changedFiles);
+
+  // A matching tree alone is not sufficient; ordered parentage is mandatory.
+  // Conversely, identical parents cannot authorize a different tree.
+  const invalidCheckouts = [
+    synthetic(freshTree, [originalPayloadBase, headBeforeRefresh], 'stale base, same tree'),
+    synthetic(freshTree, [liveBaseAfterMove, originalPayloadBase], 'stale head, same tree'),
+    synthetic(freshTree, [headBeforeRefresh, liveBaseAfterMove], 'reversed parents, same tree'),
+    synthetic(git(['rev-parse', headBeforeRefresh + '^{tree}'], fixture),
+      [liveBaseAfterMove, headBeforeRefresh], 'different tree, same parents'),
+    synthetic(freshTree, [liveBaseAfterMove], 'single parent, same tree'),
+    synthetic(freshTree, [liveBaseAfterMove, headBeforeRefresh, originalPayloadBase], 'third parent, same tree'),
+  ];
+  for (const invalid of invalidCheckouts) {
+    git(['switch', '--detach', invalid], fixture);
+    assert.throws(() => resolvePullRequestDiffAuthority(options), /Actual checkout .* ordered parents or tree differ/);
+  }
   git(['switch', 'feature'], fixture);
 
   // The earlier and later head are independently usable immutable evidence.
@@ -258,4 +292,4 @@ assert.equal(
   'Current PR ownership must not come from an independently based PR-files payload',
 );
 
-console.log('Shared PR diff authority contract: PASS (open/closed lifecycle applicability, base move, absorbed main, stale payload, merged protected-file retirement + fail-closed merge-parent proof)');
+console.log('Shared PR diff authority contract: PASS (open/closed lifecycle applicability, base move, absorbed main, stale payload, merged protected-file retirement + synthetic merge tree/ordered-parent equivalence + fail-closed merge-parent proof)');
