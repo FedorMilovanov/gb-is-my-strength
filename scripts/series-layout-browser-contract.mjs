@@ -320,6 +320,7 @@ try {
         await page.route('**/*', (r) =>
           r.request().url().startsWith(origin) ? r.continue() : r.abort());
         for (const { route, cardCount } of heartRoutes) {
+          try {
           const response = await page.goto(new URL(route, origin).href, {
             waitUntil: 'domcontentloaded', timeout: 13000,
           });
@@ -373,6 +374,11 @@ try {
           await Promise.all([page.waitForURL((url) => url.pathname === targetPath), first.click()]);
           assert.equal(new URL(page.url()).pathname, targetPath, 'neighbour-card navigation must reach its linked Heart part');
           passed++;
+          } catch (error) {
+            const detail = String(error?.stack || error).replace(/\s+/g, ' ').slice(0, 900);
+            console.error(`::error title=Heart neighbour browser contract::${engine} ${width}px ${route}: ${detail}`);
+            throw error;
+          }
         }
         await context.close();
       }
