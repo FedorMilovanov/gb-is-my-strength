@@ -8,7 +8,7 @@
     <link>https://gospod-bog.ru/</link>
     <description><![CDATA[Богословские разборы, переводы и исследования Писания на русском языке.]]></description>
     <language>ru</language>
-    <lastBuildDate>Mon, 23 Nov 2026 21:01:57 GMT</lastBuildDate>
+    <lastBuildDate>Thu, 10 Dec 2026 21:00:00 GMT</lastBuildDate>
     <ttl>1440</ttl>
     <image>
       <url>https://gospod-bog.ru/images/og-preview-1200x630.webp</url>
@@ -16,6 +16,16 @@
       <link>https://gospod-bog.ru/</link>
     </image>
     <atom:link href="https://gospod-bog.ru/feed.xml" rel="self" type="application/rss+xml"/>
+
+    <item>
+      <title>Загадка трёх вавилонских сановников: Нево-Сарсехим и табличка BM 114789</title>
+      <link>https://gospod-bog.ru/articles/nebo-sarsekim-jeremiah-39/</link>
+      <guid isPermaLink="true">https://gospod-bog.ru/articles/nebo-sarsekim-jeremiah-39/</guid>
+      <pubDate>Thu, 10 Dec 2026 21:00:00 GMT</pubDate>
+      <dc:creator>Фёдор Милованов</dc:creator>
+      <category>Библия — история и археология</category>
+      <description><![CDATA[Что записал вавилонский писец на табличке BM 114789 и как имя Нево-Сарсехима связано с трудным перечнем сановников в Иеремии 39:3. Клинопись, титулы и научная дискуссия.]]></description>
+    </item>
 
     <item>
       <title>G3 Ministries: от конференции к служению (2011–2024)</title>
