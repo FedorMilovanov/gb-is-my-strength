@@ -8,6 +8,18 @@ on:
       - 'karty/_shared/uncertainty-area.schema.json'
       - 'scripts/map-uncertainty-area-contract.js'
       - 'scripts/map-uncertainty-area-contract-test.js'
+      - 'karty/**/*-authority.json'
+      - 'karty/_engine/base-geo.svg'
+      - 'data/atlas/**'
+      - 'src/lib/karty-hub-inventory.cjs'
+      - 'scripts/atlas-data-check.js'
+      - 'scripts/atlas-export-sheet.js'
+      - 'scripts/atlas-export-transaction-contract-test.js'
+      - 'scripts/lib/atlas-coordinate-spaces.js'
+      - 'scripts/lib/atlas-effective-route.js'
+      - 'scripts/lib/atlas-sheet-inputs.js'
+      - 'scripts/lib/atlas-export-transaction.js'
+      - 'scripts/lib/sheet-engine.js'
       - '.github/workflows/map-uncertainty-area-contract.yml'
   push:
     branches: [main]
@@ -16,6 +28,18 @@ on:
       - 'karty/_shared/uncertainty-area.schema.json'
       - 'scripts/map-uncertainty-area-contract.js'
       - 'scripts/map-uncertainty-area-contract-test.js'
+      - 'karty/**/*-authority.json'
+      - 'karty/_engine/base-geo.svg'
+      - 'data/atlas/**'
+      - 'src/lib/karty-hub-inventory.cjs'
+      - 'scripts/atlas-data-check.js'
+      - 'scripts/atlas-export-sheet.js'
+      - 'scripts/atlas-export-transaction-contract-test.js'
+      - 'scripts/lib/atlas-coordinate-spaces.js'
+      - 'scripts/lib/atlas-effective-route.js'
+      - 'scripts/lib/atlas-sheet-inputs.js'
+      - 'scripts/lib/atlas-export-transaction.js'
+      - 'scripts/lib/sheet-engine.js'
       - '.github/workflows/map-uncertainty-area-contract.yml'
 
 permissions:
@@ -43,10 +67,15 @@ jobs:
         run: node scripts/map-uncertainty-area-contract.js
       - name: Verify fail-closed mutations
         run: node scripts/map-uncertainty-area-contract-test.js
+      - name: Validate Atlas registry and effective sheet geometry
+        run: node scripts/atlas-data-check.js
+      - name: Verify Atlas export transaction and restart recovery
+        run: node scripts/atlas-export-transaction-contract-test.js
       - name: Verify source syntax
         run: |
           node --check scripts/map-uncertainty-area-contract.js
           node --check scripts/map-uncertainty-area-contract-test.js
+          node --check scripts/atlas-export-sheet.js
       - name: Lint workflow
         run: node scripts/run-actionlint.mjs -no-color .github/workflows/map-uncertainty-area-contract.yml
       - name: Ensure validation is read-only
