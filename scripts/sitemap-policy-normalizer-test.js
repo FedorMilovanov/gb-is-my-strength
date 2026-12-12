@@ -103,6 +103,51 @@ const invalidDate = normalizeSitemap({
 });
 assert.equal(invalidDate.skipped[0].reason, 'INVALID_SITEMAP_LASTMOD');
 
+for (const sitemapLastmod of [
+  '0001-01-01T00:00:00+01:00',
+  '9999-12-31T23:59:59-01:00',
+  '2026-02-30T00:00:00Z',
+  '2026-12-11T24:00:00Z',
+]) {
+  const result = normalizeSitemap({
+    current,
+    policyRegistry: { routes: { [landingRoute]: {
+      ...policyRegistry.routes[landingRoute], sitemapLastmod,
+    } } },
+    manifest: { project: { url: siteUrl }, items: [] },
+    productionRecords: [productionRecords[1]],
+    siteUrl,
+  });
+  assert.equal(result.xml, current, sitemapLastmod);
+  assert.deepEqual(result.missing, [], sitemapLastmod);
+  assert.equal(result.skipped[0]?.reason, 'INVALID_SITEMAP_LASTMOD', sitemapLastmod);
+}
+
+for (const [sitemapLastmod, expected] of [
+  ['0001-01-01T01:00:00+01:00', '0001-01-01T00:00:00.000Z'],
+  ['9999-12-31T22:59:59-01:00', '9999-12-31T23:59:59.000Z'],
+  ['2026-12-11T00:00:00+03:00', '2026-12-10T21:00:00.000Z'],
+]) {
+  const input = {
+    current,
+    policyRegistry: { routes: { [landingRoute]: {
+      ...policyRegistry.routes[landingRoute], sitemapLastmod,
+    } } },
+    manifest: { project: { url: siteUrl }, items: [] },
+    productionRecords: [productionRecords[1]],
+    siteUrl,
+  };
+  const result = normalizeSitemap(input);
+  assert.deepEqual(result.skipped, []);
+  assert.deepEqual(result.missing, [landingRoute]);
+  assert.ok(result.xml.includes(`<lastmod>${expected}</lastmod>`));
+  const rerun = normalizeSitemap({ ...input, current: result.xml });
+  assert.equal(rerun.xml, result.xml);
+  assert.deepEqual(rerun.missing, []);
+  assert.deepEqual(rerun.stale, []);
+  assert.deepEqual(rerun.skipped, []);
+}
+
 const missingManifest = normalizeSitemap({
   current,
   policyRegistry: {

@@ -34,8 +34,25 @@ function boolPolicy(value) {
 }
 
 function isValidSitemapLastmod(value) {
-  if (typeof value !== 'string' || !/^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}(?:\.\d{1,3})?(?:Z|[+-]\d{2}:\d{2})$/.test(value)) return false;
-  return Number.isFinite(Date.parse(value));
+  if (typeof value !== 'string') return false;
+  const match = /^(\d{4})-(\d{2})-(\d{2})T(\d{2}):\d{2}:\d{2}(?:\.\d{1,3})?(?:Z|[+-]\d{2}:\d{2})$/.exec(value);
+  if (!match) return false;
+  const [, yearText, monthText, dayText, hourText] = match;
+  const year = Number(yearText);
+  const month = Number(monthText);
+  const day = Number(dayText);
+  // Date.parse normalizes some impossible dates and 24:00. Validate the
+  // written calendar fields before applying the timezone offset.
+  if (year < 1 || Number(hourText) > 23) return false;
+  const calendar = new Date(0);
+  calendar.setUTCFullYear(year, month - 1, day);
+  if (calendar.getUTCFullYear() !== year || calendar.getUTCMonth() !== month - 1 || calendar.getUTCDate() !== day) return false;
+  const timestamp = Date.parse(value);
+  if (!Number.isFinite(timestamp)) return false;
+  // The normalizer serializes in UTC; offsets must not produce year 0
+  // or an expanded year outside the canonical four-digit output.
+  const utcYear = new Date(timestamp).getUTCFullYear();
+  return utcYear >= 1 && utcYear <= 9999;
 }
 
 function validatePolicyShape(route, policy) {
