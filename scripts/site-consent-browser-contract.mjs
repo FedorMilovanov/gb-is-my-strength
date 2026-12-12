@@ -1,0 +1,106 @@
+#!/usr/bin/env node
+'use strict';
+// Isolated Playwright network contract for the generated production-like dist.
+// Provider requests are observed then aborted locally; no data reaches Yandex.
+import assert from 'node:assert/strict';
+import fs from 'node:fs';
+import path from 'node:path';
+import http from 'node:http';
+import { fileURLToPath } from 'node:url';
+import { chromium } from 'playwright';
+
+const __dirname = path.dirname(fileURLToPath(import.meta.url));
+const DIST = path.resolve(__dirname, '..', 'dist');
+const PORT = Number(process.env.CONSENT_TEST_PORT || 8158);
+const BASE = `http://127.0.0.1:${PORT}`;
+const hits = [];
+const YANDEX_ROUTES = ['https://mc.yandex.ru/**', 'https://mc.yandex.com/**', 'https://mc.webvisor.com/**', 'https://mc.webvisor.org/**'];
+async function interceptProvider(context) {
+  for (const pattern of YANDEX_ROUTES) await context.route(pattern, async route => {
+    hits.push(route.request().url());
+    if (route.request().url().startsWith('https://mc.yandex.ru/metrika/tag.js?id=108779157')) {
+      await route.fulfill({ status: 200, contentType: 'application/javascript', body: "window.__gbMetrikaInit=(window.ym&&window.ym.a||[]).find(function(args){return args[0]===108779157&&args[1]==='init'})?.[2]||null;" });
+    } else await route.abort('blockedbyclient');
+  });
+}
+function mime(file) {
+  return ({ '.html': 'text/html; charset=utf-8', '.js': 'text/javascript; charset=utf-8', '.css': 'text/css; charset=utf-8', '.svg': 'image/svg+xml', '.woff2': 'font/woff2' })[path.extname(file)] || 'application/octet-stream';
+}
+const server = http.createServer((req, res) => {
+  let route = decodeURIComponent((req.url || '/').split('?')[0]);
+  if (route.endsWith('/')) route += 'index.html';
+  const file = path.resolve(DIST, '.' + route);
+  if (!file.startsWith(DIST + path.sep) && file !== path.join(DIST, 'index.html')) { res.writeHead(403).end(); return; }
+  fs.readFile(file, (error, data) => {
+    if (error) { res.writeHead(404).end(); return; }
+    res.writeHead(200, { 'content-type': mime(file) }); res.end(data);
+  });
+});
+
+(async () => {
+  assert.ok(fs.existsSync(path.join(DIST, 'index.html')), 'build dist first');
+  const browser = await chromium.launch({ headless: true, args: ['--no-sandbox'] });
+  await new Promise(resolve => server.listen(PORT, '127.0.0.1', resolve));
+  try {
+    const context = await browser.newContext();
+    await interceptProvider(context);
+    const page = await context.newPage();
+    await page.goto(BASE + '/', { waitUntil: 'domcontentloaded' });
+    await page.locator('.gb-consent__card').waitFor({ state: 'visible' });
+    await page.waitForTimeout(150);
+    assert.equal(hits.length, 0, 'no tracker request before a choice');
+    await page.getByRole('button', { name: 'Отклонить' }).click();
+    assert.deepEqual(await page.evaluate(() => window.GBConsent.get()), { analytics: false, webvisor: false });
+    assert.equal(await page.evaluate(() => localStorage.getItem('gb.analytics-consent.v1')), '{"version":1,"analytics":false,"webvisor":false}');
+    await page.reload({ waitUntil: 'domcontentloaded' });
+    await page.waitForTimeout(100);
+    assert.equal(await page.locator('.gb-consent').isVisible(), false, 'refusal persists');
+    assert.equal(hits.length, 0, 'refusal blocks requests across reload');
+
+    await page.getByRole('button', { name: 'Настройки приватности' }).click();
+    await page.locator('#gb-consent-analytics').check();
+    assert.equal(await page.locator('#gb-consent-webvisor').isChecked(), false, 'Webvisor is off by default');
+    await page.getByRole('button', { name: 'Сохранить выбор' }).click();
+    await page.waitForTimeout(250);
+    assert.equal(hits.length, 1, 'grant loads exactly one Metrika SDK');
+    assert.match(hits[0], /^https:\/\/mc\.yandex\.ru\/metrika\/tag\.js\?id=108779157$/);
+    assert.equal(await page.evaluate(() => window.__gbMetrikaInit?.webvisor), false, 'Webvisor disabled in the Metrika init queue');
+    assert.equal((await page.locator('script[data-gb-metrika]').count()), 1);
+
+    const secondTab = await context.newPage();
+    await secondTab.goto(BASE + '/about/', { waitUntil: 'domcontentloaded' });
+    await secondTab.waitForTimeout(100);
+    assert.equal(await secondTab.evaluate(() => window.GBConsent.get().analytics), true, 'consent shared between tabs');
+    assert.equal(hits.length, 2, 'a consented second tab loads one page-local SDK');
+    await secondTab.getByRole('button', { name: 'Настройки приватности' }).click();
+    await secondTab.getByRole('button', { name: 'Отклонить' }).click();
+    await page.waitForFunction(() => window.GBConsent.get().analytics === false);
+    assert.equal((await page.locator('script[data-gb-metrika]').count()), 0, 'revocation unloads tag element');
+    assert.deepEqual(await page.evaluate(() => window.GBConsent.get()), { analytics: false, webvisor: false });
+    assert.equal(hits.length, 2, 'revocation does not start another provider request');
+
+    await page.getByRole('button', { name: 'Настройки приватности' }).click();
+    await page.locator('#gb-consent-analytics').check();
+    await page.locator('#gb-consent-webvisor').check();
+    await page.getByRole('button', { name: 'Сохранить выбор' }).click();
+    await page.waitForFunction(() => window.__gbMetrikaInit?.webvisor === true);
+    assert.equal(hits.length, 3, 'Webvisor opt-in loads only after separate affirmative choice');
+    await page.getByRole('button', { name: 'Настройки приватности' }).click();
+    await page.getByRole('button', { name: 'Отклонить' }).click();
+
+    const blockedStorage = await browser.newContext();
+    await blockedStorage.addInitScript(() => Object.defineProperty(window, 'localStorage', { configurable: true, get() { throw new Error('storage blocked'); } }));
+    await interceptProvider(blockedStorage);
+    const privatePage = await blockedStorage.newPage();
+    await privatePage.goto(BASE + '/articles/kod-da-vinchi/', { waitUntil: 'domcontentloaded' });
+    await privatePage.locator('.gb-consent__card').waitFor({ state: 'visible' });
+    assert.equal(await privatePage.evaluate(() => window.GBConsent.get().analytics), false, 'storage failure defaults closed');
+    assert.equal((await privatePage.locator('script[data-gb-metrika]').count()), 0);
+    assert.equal(hits.length, 3, 'storage failure causes no provider request');
+    console.log('SITE CONSENT BROWSER CONTRACT: PASS (pre-consent, refusal persistence, exact counter, Webvisor off/separately opted in, cross-tab revocation, storage failure; provider requests intercepted)');
+    await context.close(); await blockedStorage.close();
+  } finally {
+    await browser.close();
+    await new Promise(resolve => server.close(resolve));
+  }
+})().catch(error => { console.error(error); process.exitCode = 1; });
