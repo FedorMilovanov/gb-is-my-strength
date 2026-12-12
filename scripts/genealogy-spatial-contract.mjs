@@ -161,18 +161,63 @@ for (const compact of [false, true]) {
   }
 }
 
-// 3. L1 Abraham Family (REF09)
-const abraham = buildAbrahamFamilyScene(persons, relations);
-assert.ok(abraham, 'Abraham family scene must build');
-assert.ok(abraham.placements.length >= 10, 'Abraham family must place core generations');
-const abrahamBoxes = abraham.placements.map(p => ({ id: p.person.id, x: p.x, y: p.y, width: p.w, height: p.h }));
-for (let i = 0; i < abrahamBoxes.length; i++) {
-  for (let j = i + 1; j < abrahamBoxes.length; j++) {
-    assert.equal(
-      boxesOverlap(abrahamBoxes[i], abrahamBoxes[j]),
-      false,
-      `Abraham family overlap between ${abrahamBoxes[i].id} and ${abrahamBoxes[j].id}`,
-    );
+// 3. L1 Abraham Family (REF09) — Desktop & Mobile
+let abrahamDesktopCount = 0;
+for (const compact of [false, true]) {
+  const abraham = buildAbrahamFamilyScene(persons, relations, compact);
+  assert.ok(abraham, `Abraham family scene must build (compact=${compact})`);
+  assert.ok(abraham.placements.length >= 10, `Abraham family must place core generations (compact=${compact})`);
+  if (!compact) abrahamDesktopCount = abraham.placements.length;
+  if (compact) {
+    assert.ok(abraham.bounds.maxX - abraham.bounds.minX <= 400, 'Compact Abraham family must fit narrow mobile width');
+  }
+  const abrahamBoxes = abraham.placements.map(p => ({ id: p.person.id, x: p.x, y: p.y, width: p.w, height: p.h }));
+  for (let i = 0; i < abrahamBoxes.length; i++) {
+    for (let j = i + 1; j < abrahamBoxes.length; j++) {
+      assert.equal(
+        boxesOverlap(abrahamBoxes[i], abrahamBoxes[j]),
+        false,
+        `Abraham family overlap between ${abrahamBoxes[i].id} and ${abrahamBoxes[j].id} (compact=${compact})`,
+      );
+    }
+  }
+}
+
+// 3b. L0 Desktop Fan Leaf Non-Overlap Geometry Check (matches layoutClusterFanItems)
+{
+  const fanBoxes = [];
+  for (const c of l0.clusters) {
+    const slice = getClusterFanMembers(c, c.anchorId, 2);
+    if (slice.shown.length === 0) continue;
+    const dir = c.side === 'left' ? -1 : 1;
+    const edgeX = c.side === 'left' ? c.x : c.x + c.w;
+    const cy = c.y + c.h / 2;
+    const totalSlots = slice.shown.length + (slice.remainingCount > 0 ? 1 : 0);
+    const leafW = 164;
+    const leafH = 66;
+    const pitch = 72;
+    const startTop = cy - ((totalSlots - 1) * pitch) / 2 - leafH / 2;
+    for (let idx = 0; idx < totalSlots; idx++) {
+      const lx = dir === -1 ? edgeX - 22 - leafW : edgeX + 22;
+      const ly = startTop + idx * pitch;
+      assert.ok(lx >= l0.bounds.minX && lx + leafW <= l0.bounds.maxX, `Fan box ${c.id}[${idx}] exceeds X bounds`);
+      assert.ok(ly >= l0.bounds.minY && ly + leafH <= l0.bounds.maxY, `Fan box ${c.id}[${idx}] exceeds Y bounds`);
+      fanBoxes.push({ id: `fan:${c.id}:${idx}`, x: lx, y: ly, width: leafW, height: leafH });
+    }
+  }
+  const allDesktopBoxes = [
+    ...l0.anchors.map(a => ({ id: `anchor:${a.id}`, x: a.x, y: a.y, width: a.w, height: a.h })),
+    ...l0.clusters.map(c => ({ id: `cluster:${c.id}`, x: c.x, y: c.y, width: c.w, height: c.h })),
+    ...fanBoxes,
+  ];
+  for (let i = 0; i < allDesktopBoxes.length; i++) {
+    for (let j = i + 1; j < allDesktopBoxes.length; j++) {
+      assert.equal(
+        boxesOverlap(allDesktopBoxes[i], allDesktopBoxes[j]),
+        false,
+        `L0 desktop fan/card overlap between ${allDesktopBoxes[i].id} and ${allDesktopBoxes[j].id}`,
+      );
+    }
   }
 }
 
@@ -214,7 +259,7 @@ const summary = {
   clusteredPersons: clusteredIds.size,
   outsidePersons: outsideIds.size,
   tribes12Sons: 12,
-  abrahamPlacements: abraham.placements.length,
+  abrahamPlacements: abrahamDesktopCount,
 };
 return summary;
 }

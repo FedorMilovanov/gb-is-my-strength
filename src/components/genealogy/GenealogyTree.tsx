@@ -600,6 +600,7 @@ function GenealogyTreeContent({ persons, eras, relations = [] }: GenealogyTreePr
           persons={persons}
           relations={relations}
           selected={selected}
+          hasActiveDrawer={Boolean(selected || selectedRelation)}
           activeId={activeId}
           showLineage={showLineage}
           showGolden={showGolden}

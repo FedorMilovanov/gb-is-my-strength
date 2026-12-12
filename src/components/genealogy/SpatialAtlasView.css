@@ -16,10 +16,27 @@
   align-items: center;
   justify-content: space-between;
   gap: 8px 14px;
-  padding: 8px 120px 8px 14px;
+  padding: 8px 128px 8px 14px;
   background: var(--genealogy-panel);
   border-bottom: 1px solid var(--genealogy-border);
   z-index: 15;
+}
+
+/* Align shared floating theme/search cluster cleanly inside the reserved top-right
+   corridor on /rodosloviye/ when the spatial atlas is mounted (F-C2 zero-overlap). */
+body:has([data-g09-spatial]) #gbFloatingControls {
+  top: 8px;
+  right: 14px;
+  flex-direction: row;
+  gap: 4px;
+}
+
+@media (min-width: 640px) {
+  .genealogy-app[data-genealogy-atlas-mode="spatial"] .genealogy-details,
+  .genealogy-app[data-genealogy-atlas-mode="spatial"] .genealogy-relation-details {
+    top: var(--g09-topbar-h, 60px);
+    z-index: 52;
+  }
 }
 
 .g09-topbar__brand {
@@ -491,8 +508,14 @@
 }
 
 @media (max-width: 959px), (max-height: 519px) {
+  body:has([data-g09-spatial]) #gbFloatingControls {
+    top: 4px;
+    right: 8px;
+    flex-direction: row;
+    gap: 4px;
+  }
   .g09-topbar {
-    padding: 8px 16px;
+    padding: 8px 116px 8px 14px;
     gap: 6px 10px;
   }
   .g09-topbar__actions {
@@ -524,13 +547,33 @@
   }
 }
 
+.g09-landscape-nav {
+  position: absolute;
+  left: 10px;
+  bottom: 8px;
+  z-index: 10;
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 4px;
+  border-radius: 12px;
+  border: 1px solid var(--genealogy-border);
+  background: color-mix(in srgb, var(--genealogy-panel) 94%, transparent);
+  backdrop-filter: blur(8px);
+}
+
+.g09-landscape-nav .g09-btn {
+  padding: 6px 10px;
+  font-size: 12px;
+}
+
 @media (max-height: 519px) {
   #genealogy-tree:has([data-g09-spatial]) {
     height: 100dvh !important;
     min-height: 300px !important;
   }
   .g09-topbar {
-    padding: 5px 12px;
+    padding: 5px 116px 5px 12px;
     gap: 4px 10px;
     flex-wrap: nowrap;
   }
@@ -553,6 +596,9 @@
 }
 
 @media (max-width: 63.99em) {
+  body:has([data-g09-spatial]) .mobile-chrome.is-shown .mcp-top {
+    padding-right: 112px;
+  }
   body:has(.mobile-chrome.is-shown) .g09-topbar {
     padding-top: 60px;
   }
@@ -570,6 +616,7 @@
   .g09-topbar__actions,
   .g09-left-rail,
   .g09-right-rail,
+  .g09-landscape-nav,
   .g09-legend {
     display: none !important;
   }
