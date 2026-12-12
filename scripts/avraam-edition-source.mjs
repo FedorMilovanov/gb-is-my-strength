@@ -1,0 +1,11 @@
+import fs from 'node:fs';
+import { createHash } from 'node:crypto';
+export const source = JSON.parse(fs.readFileSync('karty/avraam/route.json', 'utf8'));
+const folder = 'public/karty/avraam/atlas-w13/';
+const hashes = JSON.parse(fs.readFileSync(folder + 'integrity.json'));
+const routes = Object.keys(hashes).filter(file => /^route-[a-f0-9]+\.json$/.test(file));
+if (routes.length !== 1) throw Error('Expected one published route');
+const bytes = fs.readFileSync(folder + routes[0]);
+if (createHash('sha256').update(bytes).digest('hex') !== hashes[routes[0]]) throw Error('Wrong route digest');
+export const published = JSON.parse(bytes);
+export const regions = new Set(['egypt', 'hovah', 'shur', 'paran-region']);

@@ -10,6 +10,10 @@ const DIST = path.join(ROOT, 'dist');
 const REPORT_DIR = path.join(ROOT, 'reports', 'search-modal-contract', 'scope-semantics');
 const SCOPE_ROUTE = '/articles/';
 const OVERLAY_ROUTE = '/karty/avraam/';
+const overlayCases = [
+  {route: '/karty/ishod/', owner: ':intro', selector: '.me-intro'},
+  {route: OVERLAY_ROUTE + '?place=ur', owner: ':panel', selector: '.me-panel--open'},
+];
 const SEARCH_OVERLAY_OWNER = 'search:command-palette';
 const EXPECTED_SCOPES = ['all', 'articles', 'scripture', 'authors'];
 const EXPECTED_LABELS = ['Все', 'Статьи', 'Ссылки', 'Авторы'];
@@ -205,18 +209,18 @@ async function triggerState(trigger) {
   });
 }
 
-async function runOverlayCase(name, browserType, viewport, baseUrl) {
+async function runOverlayCase(name, browserType, viewport, baseUrl, { route, owner, selector }) {
   const browser = await browserType.launch({ headless: true });
   const context = await browser.newContext({ viewport });
   const page = await context.newPage();
   try {
-    const response = await page.goto(`${baseUrl}${OVERLAY_ROUTE}`, { waitUntil: 'domcontentloaded' });
-    assert.ok(response?.ok(), `${name}: ${OVERLAY_ROUTE} failed to load`);
-    await page.waitForFunction(() => Boolean(window.OverlayRuntime?.topLayer?.()?.ownerId?.endsWith(':intro')), null, { timeout: 15000 });
-    await page.locator('.me-intro').waitFor({ state: 'visible', timeout: 15000 });
+    const response = await page.goto(`${baseUrl}${route}`, { waitUntil: 'domcontentloaded' });
+    assert.ok(response?.ok(), `${name}: ${route} failed to load`);
+    await page.waitForFunction(suffix => Boolean(window.OverlayRuntime?.topLayer?.()?.ownerId?.endsWith(suffix)), owner, { timeout: 15000 });
+    await page.locator(selector).waitFor({ state: 'visible', timeout: 15000 });
 
     const beforeSearch = await overlaySnapshot(page);
-    assert.ok(beforeSearch.top?.endsWith(':intro'), `${name}: MapEngine intro is not the initial top overlay`);
+    assert.ok(beforeSearch.top?.endsWith(owner), `${name}: MapEngine overlay is not the initial top overlay`);
     assert.equal(beforeSearch.htmlTop, beforeSearch.top, `${name}: overlay diagnostics disagree before Search`);
     assert.equal(beforeSearch.size, 1, `${name}: expected one initial MapEngine overlay owner`);
     assert.equal(beforeSearch.htmlCount, '1', `${name}: initial overlay diagnostic count drifted`);
@@ -235,35 +239,35 @@ async function runOverlayCase(name, browserType, viewport, baseUrl) {
     const searchOpen = await overlaySnapshot(page);
     assert.equal(searchOpen.top, SEARCH_OVERLAY_OWNER, `${name}: Search did not become the shared top overlay owner`);
     assert.equal(searchOpen.htmlTop, SEARCH_OVERLAY_OWNER, `${name}: Search overlay diagnostics drifted`);
-    assert.equal(searchOpen.size, 2, `${name}: Search did not stack over MapEngine intro`);
+    assert.equal(searchOpen.size, 2, `${name}: Search did not stack over MapEngine overlay`);
     assert.equal(searchOpen.htmlCount, '2', `${name}: stacked overlay diagnostic count drifted`);
     assert.equal(await page.locator('.cp-backdrop').getAttribute('data-overlay-owner'), SEARCH_OVERLAY_OWNER, `${name}: Search dialog is not bound to its shared overlay owner`);
     assert.deepEqual(await triggerState(trigger), { inert: true, ariaHidden: 'true' }, `${name}: Search did not inert its opener while modal`);
 
     await page.keyboard.press('Escape');
     await dialog.waitFor({ state: 'hidden', timeout: 10000 });
-    await page.waitForFunction(() => Boolean(window.OverlayRuntime?.topLayer?.()?.ownerId?.endsWith(':intro')), null, { timeout: 10000 });
+    await page.waitForFunction(suffix => Boolean(window.OverlayRuntime?.topLayer?.()?.ownerId?.endsWith(suffix)), owner, { timeout: 10000 });
 
     const afterSearchEscape = await overlaySnapshot(page);
-    assert.ok(afterSearchEscape.top?.endsWith(':intro'), `${name}: first Escape consumed the underlying MapEngine intro`);
+    assert.ok(afterSearchEscape.top?.endsWith(owner), `${name}: first Escape consumed the underlying MapEngine overlay`);
     assert.equal(afterSearchEscape.size, 1, `${name}: first Escape did not remove exactly the Search layer`);
     assert.equal(afterSearchEscape.htmlCount, '1', `${name}: overlay count after Search Escape drifted`);
-    assert.equal(await page.locator('.me-intro').count(), 1, `${name}: MapEngine intro disappeared with Search`);
-    assert.equal(await page.locator('.me-intro').getAttribute('data-overlay-open'), '1', `${name}: underlying intro is no longer live after Search Escape`);
+    assert.equal(await page.locator(selector).count(), 1, `${name}: MapEngine overlay disappeared with Search`);
+    assert.equal(await page.locator(selector).getAttribute('data-overlay-open'), '1', `${name}: underlying overlay is no longer live after Search Escape`);
     assert.deepEqual(await triggerState(trigger), { inert: false, ariaHidden: null }, `${name}: Search opener inert state was not restored`);
     assert.equal(await page.evaluate(() => document.activeElement?.hasAttribute('data-app-search-trigger')), true, `${name}: Search focus was not restored to its opener`);
 
     await page.keyboard.press('Escape');
     await page.waitForFunction(() => (window.OverlayRuntime?.size?.() ?? -1) === 0, null, { timeout: 10000 });
-    await page.locator('.me-intro').waitFor({ state: 'detached', timeout: 10000 });
+    await page.locator(selector).waitFor({ state: 'detached', timeout: 10000 });
 
-    const afterIntroEscape = await overlaySnapshot(page);
-    assert.equal(afterIntroEscape.top, null, `${name}: second Escape left a stale overlay owner`);
-    assert.equal(afterIntroEscape.size, 0, `${name}: second Escape did not close the underlying MapEngine intro`);
-    assert.equal(afterIntroEscape.htmlTop, null, `${name}: stale data-overlay-top remained after stack drained`);
-    assert.equal(afterIntroEscape.htmlCount, '0', `${name}: final overlay diagnostic count drifted`);
+    const afterMapEscape = await overlaySnapshot(page);
+    assert.equal(afterMapEscape.top, null, `${name}: second Escape left a stale overlay owner`);
+    assert.equal(afterMapEscape.size, 0, `${name}: second Escape did not close the underlying MapEngine overlay`);
+    assert.equal(afterMapEscape.htmlTop, null, `${name}: stale data-overlay-top remained after stack drained`);
+    assert.equal(afterMapEscape.htmlCount, '0', `${name}: final overlay diagnostic count drifted`);
 
-    return { name, kind: 'overlay-order', route: OVERLAY_ROUTE, viewport, conclusion: 'success' };
+    return { name, kind: 'overlay-order', route, viewport, conclusion: 'success' };
   } finally {
     await context.close();
     await browser.close();
@@ -282,8 +286,10 @@ async function main() {
       scopeResults.push(await runScopeCase(name, browserType, viewport, server.baseUrl));
     }
     for (const [name, browserType, viewport] of CASES) {
-      currentCase = `${name}: stacked overlay composition`;
-      overlayResults.push(await runOverlayCase(name, browserType, viewport, server.baseUrl));
+      for (const spec of overlayCases) {
+        currentCase = `${name}: stacked overlay composition ${spec.route}`;
+        overlayResults.push(await runOverlayCase(name, browserType, viewport, server.baseUrl, spec));
+      }
     }
   } finally {
     await server.close();

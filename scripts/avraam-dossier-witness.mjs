@@ -10,7 +10,8 @@ const ROUTE_URL = `${BASE_URL}/karty/avraam/`;
 const OUT_ROOT = path.resolve(process.env.AVRAAM_DOSSIER_OUT || 'reports/atlas/avraam-dossier-witness');
 const HEAD_SHA = process.env.HEAD_SHA || process.env.GITHUB_SHA || 'local';
 const RUN_ID = process.env.GITHUB_RUN_ID || 'local';
-const SOURCE_ROUTE = JSON.parse(fs.readFileSync(path.resolve('karty/avraam/route.json'), 'utf8'));
+import { published as SOURCE_ROUTE, source, regions } from './avraam-edition-source.mjs';
+const contextTabs = { babylon: 4, mari: 4, 'paran-region': 3 };
 const VARIANTS = SOURCE_ROUTE.scientific_variants || SOURCE_ROUTE.variants || {};
 const VIEWPORTS = [
   { id: 'desktop-1440x900', width: 1440, height: 900 },
@@ -19,7 +20,7 @@ const VIEWPORTS = [
 const TAB_SPEC = [
   ['story', place => Boolean(place.story)],
   ['bible', place => Boolean(place.bible)],
-  ['arch', place => Boolean(place.arch)],
+  ['arch', place => Boolean(place.arch || contextTabs[place.id])],
   ['he', place => Boolean(place.he_deep)],
   ['dispute', place => Boolean(place.dispute)],
   ['sci', place => Boolean(VARIANTS[place.id])],
@@ -48,17 +49,25 @@ function sourceAudit() {
   if (CONTEXT_PLACES.length !== 3) issues.push(`context places ${CONTEXT_PLACES.length} != 3`);
   for (const place of ROUTE_PLACES) {
     const tabs = expectedTabs(place);
-    if (tabs.length !== 8) issues.push(`${place.id}: expected 8 tabs, found ${tabs.length} (${tabs.join(',')})`);
+    if (tabs.length !== (place.id === 'shechem' ? 7 : 8)) issues.push(`${place.id}: unexpected tab count, found ${tabs.length} (${tabs.join(',')})`);
   }
   for (const place of CONTEXT_PLACES) {
-    if (expectedTabs(place).length) issues.push(`${place.id}: context point unexpectedly has dossier tabs`);
+    if (expectedTabs(place).length !== contextTabs[place.id]) issues.push(`${place.id}: invalid context dossier`);
+  }
+  for (const old of source.places) {
+    const place = SOURCE_ROUTE.places.find(p => p.id === old.id);
+    if (!place || place.stage !== old.stage) issues.push('Missing or reclassified place ' + old.id);
+    if (place && regions.has(place.id) !== (place.x == null && place.y == null)) issues.push('Incorrect geographic precision ' + old.id);
+  }
+  if (SOURCE_ROUTE.places.flatMap(p => p.photos || []).length !== 38) {
+    issues.push('Expected 38 published photo references');
   }
   return {
     counts: {
       routePlaces: ROUTE_PLACES.length,
       contextPlaces: CONTEXT_PLACES.length,
       tabsPerRoutePlace: [...new Set(ROUTE_PLACES.map(place => expectedTabs(place).length))],
-      expectedStatesPerViewport: ROUTE_PLACES.reduce((sum, place) => sum + expectedTabs(place).length, 0),
+      expectedStatesPerViewport: SOURCE_ROUTE.places.reduce((sum, place) => sum + expectedTabs(place).length, 0),
     },
     issues,
   };
@@ -307,7 +316,10 @@ async function inspectPanel(page) {
       images,
       archMetadata,
       variantRows: content?.querySelectorAll('.me-sci-item').length || 0,
-      photoLabels: content?.querySelectorAll('.me-photo-label').length || 0,
+      photoCards: [...(content?.querySelectorAll('article') || [])].map(card => ({
+        title: card.querySelector('b')?.textContent, link: card.querySelector('a')?.href,
+        button: card.querySelector('button')?.textContent, credit: card.querySelector('p')?.textContent
+      })),
       documentActive: {
         tag: document.activeElement?.tagName?.toLowerCase() || null,
         id: document.activeElement?.id || null,
@@ -339,9 +351,12 @@ function validatePanel(scope, state, place, tabId, expected, viewport) {
   if (state.content && state.content.scrollWidth > state.content.clientWidth + 2) fail(scope, `content horizontal overflow ${state.content.scrollWidth}/${state.content.clientWidth}`);
   if (tabId === 'photos') {
     const expectedPhotos = place.photos?.length || 0;
-    if (state.images.length !== expectedPhotos) fail(scope, `photo count ${state.images.length} != ${expectedPhotos}`);
-    if (state.images.some(image => !image.alt?.trim())) fail(scope, 'photo without alt text');
-    if (state.photoLabels !== expectedPhotos) fail(scope, `photo labels ${state.photoLabels} != ${expectedPhotos}`);
+    if (state.images.length || state.photoCards.length !== expectedPhotos) fail(scope, 'invalid on-demand photo inventory');
+    place.photos.forEach((photo, i) => {
+      const card = state.photoCards[i];
+      if (!card || !card.title || card.title !== (photo.alt || photo.label) || card.button !== 'Загрузить фото' ||
+          card.link !== new URL(photo.src).href || card.credit !== (photo.credit || '')) fail(scope, 'photo card mismatch ' + i);
+    });
   } else if (tabId === 'sci') {
     const expectedRows = Array.isArray(VARIANTS[place.id]) ? VARIANTS[place.id].length : 0;
     if (state.variantRows !== expectedRows) fail(scope, `scientific rows ${state.variantRows} != ${expectedRows}`);
@@ -407,26 +422,38 @@ async function runViewport(browser, viewport) {
   const warningStart = warnings.length;
   try {
     result.staticNavigation = await waitForMap(page, viewport.id);
-    for (const place of ROUTE_PLACES) {
+    // Exercise opt-in image decoding without contacting third parties or putting
+    // synthetic images in the evidence. Capture the real cards before activation.
+    await page.route('https://**/*', route => {
+      if (route.request().resourceType() !== 'image') return route.continue();
+      return route.fulfill({ contentType: 'image/svg+xml', body: '<svg xmlns="http://www.w3.org/2000/svg" width="1" height="1"/>' });
+    });
+    for (const place of SOURCE_ROUTE.places) {
       const placeScope = `${viewport.id}/${place.id}`;
       const placeDir = path.join(viewportDir, safeName(place.id));
       fs.mkdirSync(placeDir, { recursive: true });
       await closePanel(page);
       const marker = page.locator(`[data-place-id="${place.id}"]`).first();
-      if (!(await marker.count())) { fail(placeScope, 'marker missing'); continue; }
-      await marker.focus();
-      const markerEntry = await marker.evaluate(node => ({
-        focused: document.activeElement === node,
-        role: node.getAttribute('role'),
-        tabIndex: node.tabIndex,
-        ariaHidden: node.getAttribute('aria-hidden'),
-        layerHidden: node.getAttribute('data-me-layer-hidden'),
-      }));
-      if (!markerEntry.focused || markerEntry.role !== 'button' || markerEntry.tabIndex !== 0 || markerEntry.ariaHidden === 'true' || markerEntry.layerHidden === '1') {
-        fail(placeScope, `marker is not keyboard-reachable ${JSON.stringify(markerEntry)}`);
-        continue;
+      if (regions.has(place.id)) {
+        if (await marker.count()) fail(placeScope, 'unlocated place has a false marker');
+        await page.focus('#sites');
+        await page.selectOption('#sites', place.id);
+      } else {
+        if (!(await marker.count())) { fail(placeScope, 'marker missing'); continue; }
+        await marker.focus();
+        const markerEntry = await marker.evaluate(node => ({
+          focused: document.activeElement === node,
+          role: node.getAttribute('role'),
+          tabIndex: node.tabIndex,
+          ariaHidden: node.getAttribute('aria-hidden'),
+          layerHidden: node.getAttribute('data-me-layer-hidden'),
+        }));
+        if (!markerEntry.focused || markerEntry.role !== 'button' || markerEntry.tabIndex !== 0 || markerEntry.ariaHidden === 'true' || markerEntry.layerHidden === '1') {
+          fail(placeScope, `marker is not keyboard-reachable ${JSON.stringify(markerEntry)}`);
+          continue;
+        }
+        await page.keyboard.press('Enter');
       }
-      await page.keyboard.press('Enter');
       await page.locator('.me-panel--open').waitFor({ state: 'visible', timeout: 5000 });
       await page.waitForTimeout(70);
       const expected = expectedTabs(place);
@@ -464,6 +491,17 @@ async function runViewport(browser, viewport) {
         const contentMaxScroll = await verifyContentScroll(page, scope);
         const screenshot = path.join(placeDir, `${safeName(tabId)}.jpg`);
         await page.locator('.me-panel--open').screenshot({ path: screenshot, type: 'jpeg', quality: 82, animations: 'disabled' });
+        if (tabId === 'photos') {
+          for (const [i, ph] of place.photos.entries()) {
+            const card = page.locator('.me-content article').nth(i);
+            await card.locator('button').click();
+            const image = card.locator('img');
+            await image.waitFor({state:'attached', timeout:3000});
+            if (!await image.evaluate((img, expected) => img.complete && img.naturalWidth > 0 &&
+              img.alt === expected.alt && img.src === new URL(expected.thumb || expected.src).href &&
+              img.dataset.src === new URL(expected.src).href, ph)) fail(scope, 'incorrect loaded photo ' + i);
+          }
+        }
         states.push({ tab: tabId, screenshot: path.relative(OUT_ROOT, screenshot), state, contentMaxScroll });
         result.stateCount += 1;
       }
@@ -472,32 +510,11 @@ async function runViewport(browser, viewport) {
       const closed = !(await page.locator('.me-panel--open').count());
       if (!closed) fail(placeScope, 'Escape did not close panel');
       const focusedPlace = await page.evaluate(() => document.activeElement?.getAttribute?.('data-place-id') || null);
-      if (focusedPlace !== place.id) fail(placeScope, `focus was not restored to marker (${focusedPlace})`);
+      if (regions.has(place.id)) {
+        if (!await page.locator('#sites:focus').count()) fail(placeScope, 'focus lost from dossier list');
+      } else if (focusedPlace !== place.id) fail(placeScope, 'marker focus lost');
+      if (!Number.isInteger(place.stage)) result.contextPoints.push({id: place.id, tabs: actual});
       result.places.push({ id: place.id, name: place.name, expectedTabs: expected, states, closed, focusedPlace });
-    }
-
-    for (const place of CONTEXT_PLACES) {
-      const scope = `${viewport.id}/context/${place.id}`;
-      await closePanel(page);
-      const marker = page.locator(`[data-place-id="${place.id}"]`).first();
-      const present = Boolean(await marker.count());
-      let panelOpened = false;
-      let markerState = null;
-      if (present) {
-        markerState = await marker.evaluate(node => ({
-          role: node.getAttribute('role'),
-          tabIndex: node.getAttribute('tabindex'),
-          ariaHidden: node.getAttribute('aria-hidden'),
-        }));
-        if (markerState.role || markerState.tabIndex !== null || markerState.ariaHidden !== 'true') {
-          fail(scope, `context point is unexpectedly interactive ${JSON.stringify(markerState)}`);
-        }
-        await marker.evaluate(node => node.dispatchEvent(new MouseEvent('click', { bubbles: true, cancelable: true })));
-        await page.waitForTimeout(100);
-        panelOpened = Boolean(await page.locator('.me-panel--open').count());
-      }
-      if (panelOpened) fail(scope, 'context point opened a route dossier');
-      result.contextPoints.push({ id: place.id, present, panelOpened, markerState });
     }
   } catch (error) {
     fail(viewport.id, `fatal: ${error.message}`);

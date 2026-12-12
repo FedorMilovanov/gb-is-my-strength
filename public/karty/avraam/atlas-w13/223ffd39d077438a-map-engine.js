@@ -5204,8 +5204,8 @@ function mountCollection({main,camera,items,places,openPlace,fly,menu,map,tray,a
    const retained=glyphs[i].slotOffset
    if(retained)dirs.unshift(retained)
    let found=false
-   for(const width of [Math.round(sizeAt(m.a,small)*(focus?1.12:1)),Math.round(Math.min(small?54:64,sizeAt(m.a,small)*.85))]){
-    const height=width*.70
+   for(const candidateWidth of [Math.round(sizeAt(m.a,small)*(focus?1.12:1)),Math.round(Math.min(small?54:64,sizeAt(m.a,small)*.85))]){
+    const width=Math.max(44,candidateWidth),height=Math.max(44,width*.70)
     for(const [dx,dy] of dirs){
      const cx=x+dx*(width*.52+11),cy=y+dy*(height*.49+10)
      const a={l:cx-width/2,r:cx+width/2,t:cy-height/2,b:cy+height/2}

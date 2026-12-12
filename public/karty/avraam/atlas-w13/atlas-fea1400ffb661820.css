@@ -1012,3 +1012,6 @@ body.has-app-search-map .map-search-rail :is(.gb-app-shortcut,.gb-app-search){po
 }
 @media(max-width:365px){#atlasNav button,#atlasNav select{font-size:11px}}
 @media print{body.has-app-search-map .map-search-rail{display:none}}
+/* Keep secondary captions distinct while retaining the dark-map halo. */
+#stage [data-story-role="candidate"] .me-place-label,
+#stage [data-story-role="context"] .me-place-label{opacity:.86!important}
