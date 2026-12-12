@@ -108,10 +108,10 @@ const siteConfig = {version:1,site:{id:'gb-strength',name:SITE.name,baseUrl:SITE
             <p class="article-desc">{frontmatter.description}</p>
           </header>
           <figure class="nebo-artifact-hero">
-            <button class="nebo-artifact-trigger" type="button" data-artifact-open aria-haspopup="dialog" aria-controls="nebo-artifact-dialog" aria-describedby="nebo-artifact-caption" aria-label="Увеличить фотографию таблички BM 114789">
+            <a class="nebo-artifact-trigger" href={ARTIFACT_IMAGE} data-artifact-open aria-describedby="nebo-artifact-caption" aria-label="Увеличить фотографию таблички BM 114789">
               <img src={ARTIFACT_IMAGE} alt="Глиняная вавилонская табличка BM 114789 с несколькими строками клинописи; музейная фотография на зелёном фоне" width="1338" height="955" loading="eager" decoding="async" fetchpriority="high" />
               <span class="nebo-artifact-zoom" data-print-policy="exclude">Увеличить экспонат <span aria-hidden="true">↗</span></span>
-            </button>
+            </a>
             <figcaption id="nebo-artifact-caption">
               <span><strong>BM 114789</strong> · административная табличка</span>
               <span>Фото: Zunkir, Wikimedia Commons · CC BY-SA 4.0 · <a href={COMMONS_FILE} target="_blank" rel="noopener noreferrer">карточка и лицензия</a> · <a href="#source-10">источник [10]</a></span>
@@ -153,9 +153,18 @@ const siteConfig = {version:1,site:{id:'gb-strength',name:SITE.name,baseUrl:SITE
       var dialog = document.getElementById('nebo-artifact-dialog');
       var trigger = document.querySelector('[data-artifact-open]');
       var close = document.querySelector('[data-artifact-close]');
-      if (!dialog || !trigger || !close || dialog.dataset.bound) return;
+      if (!dialog || typeof dialog.showModal !== 'function' || !trigger || !close || dialog.dataset.bound) return;
       dialog.dataset.bound = '1';
-      trigger.addEventListener('click', function () { if (!dialog.open) { trigger.focus({ preventScroll: true }); dialog.showModal(); } });
+      trigger.setAttribute('aria-haspopup', 'dialog');
+      trigger.setAttribute('aria-controls', dialog.id);
+      trigger.addEventListener('click', function (event) {
+        if (event.defaultPrevented || event.button !== 0 || event.altKey || event.ctrlKey || event.metaKey || event.shiftKey) return;
+        if (!dialog.open) {
+          trigger.focus({ preventScroll: true });
+          dialog.showModal();
+        }
+        event.preventDefault();
+      });
       close.addEventListener('click', function () { dialog.close(); });
       dialog.addEventListener('click', function (event) { if (event.target === dialog) dialog.close(); });
     })();
@@ -165,7 +174,7 @@ const siteConfig = {version:1,site:{id:'gb-strength',name:SITE.name,baseUrl:SITE
     .nebo-article-head .section-label { color: var(--color-accent-gold, #9a7648); letter-spacing: .16em; }
     .nebo-article-head h1 { max-width: 18ch; text-wrap: balance; }
     .nebo-artifact-hero { width: min(100% - 40px, 980px); margin: clamp(28px, 5vw, 56px) auto 22px; }
-    .nebo-artifact-trigger { position: relative; display: block; width: 100%; padding: 0; overflow: hidden; border: 1px solid color-mix(in srgb, var(--color-accent-gold, #b8936a) 36%, var(--color-border, #ddd)); border-radius: 18px; background: #e8e4d9; cursor: zoom-in; }
+    .nebo-artifact-trigger { position: relative; display: block; width: 100%; padding: 0; overflow: hidden; border: 1px solid color-mix(in srgb, var(--color-accent-gold, #b8936a) 36%, var(--color-border, #ddd)); border-radius: 18px; background: #e8e4d9; text-decoration: none; cursor: zoom-in; }
     .nebo-artifact-trigger img { display: block; width: 100%; height: auto; max-height: 610px; object-fit: contain; }
     .nebo-artifact-trigger:focus-visible, .nebo-dialog-head button:focus-visible { outline: 3px solid #a17d4d; outline-offset: 4px; }
     .nebo-artifact-zoom { position: absolute; right: 14px; bottom: 14px; display: inline-flex; gap: 8px; align-items: center; padding: 9px 13px; border: 1px solid rgba(255,255,255,.3); border-radius: 999px; background: rgba(25,20,14,.82); color: #fff; font: 600 11px/1.2 var(--gb-font-sans, system-ui, sans-serif); letter-spacing: .04em; }
