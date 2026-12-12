@@ -152,28 +152,41 @@ try {
       const line = stage?.querySelector('#me-scale-line');
       const label = stage?.querySelector('#me-scale-label');
       const viewBox = svg?.viewBox?.baseVal;
-      const km = Number.parseFloat(label?.textContent || '');
-      const kmPerUnit = window.MapEngine?.distanceKm?.({ x: 0, y: 0 }, { x: 1, y: 0 });
+      const labelText=label?.textContent||'';
+      const km = Number.parseFloat(labelText.replace(/^≈\s*/,''));
+      const kmPerUnit = Number(stage?.dataset?.mapKmPerUnit);
       const renderedWidth = canvas?.getBoundingClientRect().width || 0;
+      const renderedHeight = canvas?.getBoundingClientRect().height || 0;
       const lineWidth = line?.getBoundingClientRect().width || 0;
       return {
-        renderedWidth,
+        renderedWidth,renderedHeight,
         viewWidth: viewBox?.width || 0,
+        viewHeight: viewBox?.height || 0,
+        centerX: viewBox ? viewBox.x+viewBox.width/2 : null,
+        centerY: viewBox ? viewBox.y+viewBox.height/2 : null,
         lineWidth,
         km,
-        kmPerUnit,
-        expectedWidth: km && kmPerUnit && viewBox?.width
-          ? km * (renderedWidth / viewBox.width) * (1 / kmPerUnit)
+        kmPerUnit,labelText,
+        coordinateFamily:stage?.dataset?.mapCoordinateFamily||null,
+        scaleStatus:stage?.dataset?.mapScaleStatus||label?.closest('.me-scale')?.getAttribute('data-scale-status')||null,
+        expectedWidth: km && kmPerUnit && viewBox?.width && viewBox?.height
+          ? km * Math.min(renderedWidth / viewBox.width,renderedHeight / viewBox.height) * (1 / kmPerUnit)
           : 0,
       };
     });
     const before = await scaleFacts();
+    check('Artistic map scale exposes approximate status and localized unit',
+      before.coordinateFamily==='levant' && before.scaleStatus==='approximate' && /^≈\s+[\d.]+\s+км$/.test(before.labelText),
+      JSON.stringify(before));
     check('Scale bar matches rendered canvas geometry before resize', before.renderedWidth > 0 && before.expectedWidth > 0 && expectedScaleDelta(before) <= 2.5, JSON.stringify(before));
 
     await page.setViewportSize({ width: 760, height: 820 });
     const after = await waitForScaleConvergence(page, scaleFacts, before);
     check('Canvas really resized without a route reload', after.renderedWidth < before.renderedWidth - 100, JSON.stringify({ before, after }));
     check('Scale bar recomputes after rendered-width resize', after.expectedWidth > 0 && expectedScaleDelta(after) <= 2.5, JSON.stringify(after));
+    check('Resized camera matches canvas aspect ratio and preserves the horizontal centre',
+      Math.abs(after.viewHeight/after.viewWidth-after.renderedHeight/after.renderedWidth)<0.001 &&
+      Math.abs(after.centerX-before.centerX)<0.1, JSON.stringify({before,after}));
 
     const originalScaleLineStyle = await page.evaluate((staleWidth) => {
       const line = document.querySelector('#me-scale-line');
@@ -242,6 +255,54 @@ try {
     }, akedaStory.id);
     check('Reduced-motion story selection changes the camera synchronously', motionFacts.story === 'akeda' && motionFacts.after && motionFacts.after !== motionFacts.before, JSON.stringify(motionFacts));
     check('Reduced-motion scenario has no page errors', pageErrors.length === 0, pageErrors.join(' | '));
+    await context.close();
+  }
+
+  // Story tabs must preserve their DOM owner, keyboard focus and the selected
+  // story without leaking Space to the document-level tour shortcut.
+  {
+    const context = await createContext(browser, base, { reducedMotion: 'reduce' });
+    const { page, pageErrors } = await openReadyPage(context, base);
+    const intro = page.locator('.me-intro__btn');
+    if (await intro.isVisible()) {
+      await intro.click();
+      await page.locator('.me-intro').waitFor({ state: 'detached' });
+    }
+    const tabs = page.locator('.me-story-chip');
+    const order = await tabs.evaluateAll(nodes => nodes.map(node => node.dataset.story));
+    await page.evaluate(() => { window.__storyTabsBefore = [...document.querySelectorAll('.me-story-chip')]; });
+    const state = () => page.evaluate(() => {
+      const nodes = [...document.querySelectorAll('.me-story-chip')];
+      return {
+        stable: nodes.every((node, i) => node === window.__storyTabsBefore[i]),
+        active: document.querySelector('#stage')?.getAttribute('data-active-story'),
+        focused: document.activeElement?.dataset.story,
+        selected: nodes.filter(node => node.getAttribute('aria-selected') === 'true').map(node => node.dataset.story),
+        tabStops: nodes.filter(node => node.tabIndex === 0).map(node => node.dataset.story),
+        panel: Boolean(document.querySelector('.me-panel.me-panel--open')),
+        tour: Boolean(document.querySelector('#me-tour-bar') && getComputedStyle(document.querySelector('#me-tour-bar')).display !== 'none'),
+      };
+    });
+    const expected = (facts, id) => facts.stable && facts.active === id && facts.focused === id &&
+      JSON.stringify(facts.selected) === JSON.stringify([id]) &&
+      JSON.stringify(facts.tabStops) === JSON.stringify([id]) && !facts.panel && !facts.tour;
+    await tabs.first().focus();
+    await page.keyboard.press('Home');
+    let facts = await state();
+    check('Story Home retains focus and one selected tab stop', expected(facts, order[0]), JSON.stringify(facts));
+    await page.keyboard.press('ArrowRight');
+    facts = await state();
+    check('Story ArrowRight changes selection without replacing its DOM owner', expected(facts, order[1]), JSON.stringify(facts));
+    await page.keyboard.press('Space');
+    facts = await state();
+    check('Story Space activates the focused story without starting the tour', expected(facts, order[1]), JSON.stringify(facts));
+    await page.keyboard.press('End');
+    facts = await state();
+    check('Story End reaches the final authored story', expected(facts, order.at(-1)), JSON.stringify(facts));
+    await page.keyboard.press('ArrowRight');
+    facts = await state();
+    check('Story navigation wraps to the first authored story', expected(facts, order[0]), JSON.stringify(facts));
+    check('Story keyboard scenario has no page errors', pageErrors.length === 0, pageErrors.join(' | '));
     await context.close();
   }
 

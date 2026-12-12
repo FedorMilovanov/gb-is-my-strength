@@ -50,6 +50,7 @@ import IshodStaticProjection from '@/components/karty/ishod/IshodStaticProjectio
 <MapRuntimeFallback
   title="Карта Исхода доступна в текстовом режиме"
   description="Для интерактивного маршрута нужен JavaScript. Основные сведения о карте доступны в заголовке страницы; можно вернуться к разделу карт и выбрать другой материал."
+  mapId="ishod"
   archaeologyMapId="ishod"
 />
 <section
@@ -152,6 +153,9 @@ import IshodStaticProjection from '@/components/karty/ishod/IshodStaticProjectio
     place.arch = panel.arch;
     place.dispute = panel.dispute;
     place.stage = null;
+    place.renderSinglePoint = false;
+    delete place.x;
+    delete place.y;
     place.photos = [];
     place.he_deep = '<div class="he-block"><div class="he-word"><span class="hw" lang="he">פִּי הַחִירֹת · יַם סוּף</span><span class="he-tr">Пи ха-Хирот · Ям Суф</span></div><div class="he-etym">Названия задают текстовые отношения, но не выбирают одну современную координату без независимого доказательства.</div><div class="he-refs">Исх 13:20–14:31 · 15:22 · Числ 33:6–8</div></div>';
     place.bible_extra = '<p class="bib-note"><b>Граница карты:</b> событие перехода исповедуется как реальное Божье избавление; точная современная координата в этой публикации не утверждается.</p>';
