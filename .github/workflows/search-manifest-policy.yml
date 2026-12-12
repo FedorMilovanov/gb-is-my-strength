@@ -19,6 +19,7 @@ on:
       - "scripts/rss-feed-normalizer.js"
       - "scripts/rss-feed-normalizer-test.js"
       - "scripts/sitemap-policy-normalizer.js"
+      - "scripts/sitemap-policy-normalizer-test.js"
       - "scripts/search-manifest-policy-normalizer.js"
       - "scripts/search-manifest-policy-normalizer-core.js"
       - "scripts/series-landing-discovery-seed.mjs"
@@ -47,6 +48,7 @@ on:
       - "scripts/rss-feed-normalizer.js"
       - "scripts/rss-feed-normalizer-test.js"
       - "scripts/sitemap-policy-normalizer.js"
+      - "scripts/sitemap-policy-normalizer-test.js"
       - "scripts/search-manifest-policy-normalizer.js"
       - "scripts/search-manifest-policy-normalizer-core.js"
       - "scripts/series-landing-discovery-seed.mjs"
@@ -95,6 +97,7 @@ jobs:
           node --check scripts/rss-feed-normalizer.js
           node --check scripts/rss-feed-normalizer-test.js
           node --check scripts/sitemap-policy-normalizer.js
+          node --check scripts/sitemap-policy-normalizer-test.js
           node --check scripts/discovery-followups-browser-test.mjs
 
       - name: Test normalizer mutations and idempotence
@@ -103,6 +106,7 @@ jobs:
           node scripts/search-manifest-policy-normalizer-test.js
           node scripts/search-manifest-new-row-role-authority-test.js
           node scripts/rss-feed-normalizer-test.js
+          node scripts/sitemap-policy-normalizer-test.js
 
       - name: Require deterministic canonical discovery projection
         run: |
@@ -246,6 +250,7 @@ jobs:
           node scripts/search-manifest-policy-normalizer-test.js
           node scripts/search-manifest-new-row-role-authority-test.js
           node scripts/rss-feed-normalizer-test.js
+          node scripts/sitemap-policy-normalizer-test.js
 
       - name: Normalize explicit RSS article membership
         if: steps.pr-branch.outputs.exists == 'true'

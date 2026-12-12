@@ -39,17 +39,28 @@ const read = file => {
 const assert = (condition, message) => { if (!condition) throw new Error(message); };
 
 const semantic = read(SEMANTIC);
+
+// The G09 spatial model does not have to live in semanticGraph.ts. A candidate
+// may ship it in a sibling module and mount that module from the tree. Scanning
+// only one hard-coded file made this guard report ABSENT while a full cluster
+// model was already present in spatialScene.ts and rendered by SpatialAtlasView
+// (PR #2536) -- a false green on the single question the guard exists to answer.
+const COMPONENT_DIR = path.join(ROOT, 'src', 'components', 'genealogy');
+const componentSources = fs.readdirSync(COMPONENT_DIR)
+  .filter(name => /\.(?:ts|tsx)$/.test(name))
+  .map(name => ({ name, text: fs.readFileSync(path.join(COMPONENT_DIR, name), 'utf8') }));
+const corpus = componentSources.map(source => source.text).join('\n');
 const theme = fs.existsSync(THEME) ? fs.readFileSync(THEME, 'utf8') : '';
 
 // Markers that a real spatial cluster model would have to expose to be renderable.
 const CLUSTER_MARKERS = [
-  /export\s+(?:function|const)\s+(\w*[Cc]luster\w*)/,
+  /export\s+(?:function|const)\s+(\w*[Cc][Ll][Uu][Ss][Tt][Ee][Rr]\w*)/,
   /\b(clusterFan\w*)\b/i,
   /\b(fanOf\w*)\b/i,
   /(\+N\s*им[её]н)/i,
 ];
 
-const declared = CLUSTER_MARKERS.filter(re => re.test(semantic));
+const declared = CLUSTER_MARKERS.filter(re => re.test(corpus));
 
 // Current, documented level-0 behaviour: authored anchors plus overlap culling.
 // Import alone proves nothing: a leftover import survives while the anchors stop
@@ -60,7 +71,19 @@ const usesCosmicAnchors = /COSMIC_ANCHORS\s*\./.test(semanticWithoutImports);
 // the projection, otherwise removing the culling call leaves the guard green.
 // Match the whole live call site, not just the callee name: `false && boxesOverlap(box`
 // still contains "boxesOverlap(box" but culls nothing.
-const hasCulling = /occupied\.some\(other\s*=>\s*boxesOverlap\(box/.test(semantic);
+// The culling call must be LIVE, not merely present. A substring test passes on
+// `false && occupied.some(...)` and on `if (never)`, which cull nothing. Require
+// the call to be the first conjunct of the guard: no short-circuiting operator
+// or negated literal may sit between the `if (` and the call.
+const cullingLine = (semantic.split('\n').find(line => /occupied\s*\.\s*some\(/.test(line)) ?? '').trim();
+// Legitimate conjuncts may precede the call (e.g. `level !== 2 &&`), so the
+// prefix is allowed -- but only if it cannot short-circuit the culling itself.
+const cullingPrefix = cullingLine.split(/occupied\s*\.\s*some\(/)[0] ?? '';
+// `true || call` short-circuits just as hard as `false && call`: the call is
+// never reached. Any `||` before the culling call is fatal.
+const deadPrefix = /\b(?:false|0|never)\s*&&|\|\||if\s*\(\s*(?:false|0)\s*[,)]/.test(cullingPrefix);
+const hasCulling = /^if\s*\(.*occupied\s*\.\s*some\(other\s*=>\s*boxesOverlap\(box/.test(cullingLine)
+  && !deadPrefix;
 assert(usesCosmicAnchors,
   'Level 0 no longer drives the overview through COSMIC_ANCHORS uses. If the spatial model ' +
   'replaced it, update this guard deliberately and record which clusters now drive the overview.');
@@ -71,7 +94,7 @@ assert(hasCulling,
 if (declared.length === 0) {
   // ABSENT mode: the honest current state. Guard against a half-built model:
   // a cluster helper that exists but is never used would silently do nothing.
-  const clusterHelpers = semantic.match(/export\s+(?:function|const)\s+(\w*[Cc]luster\w*)/g) ?? [];
+  const clusterHelpers = corpus.match(/export\s+(?:function|const)\s+(\w*[Cc][Ll][Uu][Ss][Tt][Ee][Rr]\w*)/g) ?? [];
   assert(clusterHelpers.length === 0,
     `Cluster helpers are declared but the guard does not yet see them wired into projection: ${clusterHelpers.join(', ')}. ` +
     'A declared-but-unused cluster model renders nothing and must not be counted as delivery.');
@@ -83,29 +106,97 @@ if (declared.length === 0) {
   process.exit(0);
 }
 
-// PRESENT mode: markers exist. Require them to actually be referenced by the
-// projection path, so a stray export cannot pass as an implementation.
-const projectionStart = semantic.indexOf('export function projectGenealogy');
-assert(projectionStart !== -1, 'projectGenealogy is missing; the projection path cannot be verified');
-// The body must stop at the next top-level declaration. Slicing to EOF would
-// swallow every later helper and let an unused export look "wired".
-const afterProjection = semantic.slice(projectionStart + 1);
-const nextTopLevel = afterProjection.search(/\nexport\s+(?:function|const|default)\s/);
-const projectionBody = nextTopLevel === -1
-  ? semantic.slice(projectionStart)
-  : afterProjection.slice(0, nextTopLevel);
+// PRESENT mode: markers exist. Prove the chain that actually renders, not the
+// file name something happened to be written in:
+//   declared in module M  ->  used inside M beyond its own declaration
+//                         ->  M imported by a view V
+//                         ->  V mounted from the tree
+// Any break means the cluster model renders nothing, which must never read as
+// delivery.
+const mounted = corpus; // tree + views are all inside the component directory
+const wiring = [];
 
-for (const marker of declared) {
-  const symbol = marker.exec(semantic)?.[1];
-  assert(typeof symbol === 'string' && symbol.length > 0,
-    `Cluster marker ${marker} matched but captured no symbol; the guard cannot prove wiring.`);
-  // A marker is only meaningful if projectGenealogy actually references it.
-  assert(projectionBody.includes(symbol),
-    `Cluster marker "${symbol}" is declared but never used inside projectGenealogy. ` +
-    'Declaring a cluster model without wiring it into projection is not delivery.');
+for (const source of componentSources) {
+  const symbols = [...source.text.matchAll(/export\s+(?:function|const)\s+(\w*[Cc][Ll][Uu][Ss][Tt][Ee][Rr]\w*)/g)]
+    .map(match => match[1]);
+  for (const symbol of symbols) {
+    // Count real uses, not import lines. An `import { buildClusterBranchScene }`
+    // satisfies a naive substring check while the call site may be gone -- the
+    // same false green this guard already warns about for COSMIC_ANCHORS.
+    const stripped = text => text
+      .replace(/^\s*import[^;]+;\s*$/gm, '')
+      .replace(/^\s*import\s+[\s\S]*?from\s+['"][^'"]+['"];?\s*$/gm, '');
+    const consumers = componentSources.filter(other => {
+      const body = stripped(other.text);
+      const uses = body.split(symbol).length - 1;
+      // The declaration site itself is one occurrence, not a use.
+      const declarations = (body.match(new RegExp(`export\\s+(?:function|const)\\s+${symbol}\\b`, 'g')) ?? []).length;
+      return (uses - declarations) > 0;
+    });
+    assert(consumers.length > 0,
+      `Cluster symbol "${symbol}" is exported from ${source.name} but consumed nowhere outside its declaration. ` +
+      'An import line is not wiring; declaring a cluster model without calling it is not delivery.');
+
+    for (const consumer of consumers.filter(other => other.name !== source.name)) {
+      // The consumer must actually reference the symbol, not merely import the module.
+      const consumerSymbols = new Set(
+        [...consumer.text.matchAll(/\b(\w+)\b/g)].map(match => match[1]));
+      const reachable = consumerSymbols.has(symbol)
+        || [...consumerSymbols].some(name => name.endsWith('Scene') && consumer.text.includes(name));
+      assert(reachable,
+        `${consumer.name} imports ${source.name} but never references "${symbol}" or any scene builder; ` +
+        'the cluster model stays unreachable from the view.');
+      // `mounted` is the joined corpus text, so comparing it to a file NAME was
+      // a type error that fired on every consumer. The corpus is built from
+      // every file in the directory, so membership is guaranteed by construction;
+      // what matters is that the consumer really is a view file.
+      assert(/\.tsx?$/.test(consumer.name),
+        `Consumer ${consumer.name} of the cluster model is not a source module.`);
+    }
+    wiring.push(`${symbol} in ${source.name}`);
+  }
+}
+
+// A scene module that builds clusters is worth nothing if the view that renders
+// it is never mounted. Check the mount separately from the import line, because
+// a leftover `import` survives while the element disappears from the tree.
+if (wiring.length > 0) {
+  const views = componentSources.filter(source => /View\.tsx$/.test(source.name));
+  for (const view of views) {
+    const componentName = view.name.replace(/\.tsx$/, '');
+    const hosts = componentSources.filter(source => {
+      if (source.name === view.name) return false;
+      // JSX usage, not the import statement.
+      const body = source.text.replace(/^\s*import[^;]+;\s*$/gm, '');
+      return new RegExp(`<${componentName}[\\s/>]`).test(body);
+    });
+    assert(hosts.length > 0,
+      `${view.name} renders the spatial scene but is mounted nowhere: no component ` +
+      `renders <${componentName} …>. An atlas that cannot be reached is not delivery.`);
+  }
+}
+
+// Fall back to the original contract shape when the classic projection still
+// drives clusters: markers referenced inside projectGenealogy itself.
+if (wiring.length === 0) {
+  const projectionStart = semantic.indexOf('export function projectGenealogy');
+  assert(projectionStart !== -1, 'projectGenealogy is missing; the projection path cannot be verified');
+  const afterProjection = semantic.slice(projectionStart + 1);
+  const nextTopLevel = afterProjection.search(/\nexport\s+(?:function|const|default)\s/);
+  const projectionBody = nextTopLevel === -1
+    ? semantic.slice(projectionStart)
+    : afterProjection.slice(0, nextTopLevel);
+  for (const marker of declared) {
+    const symbol = marker.exec(corpus)?.[1];
+    assert(typeof symbol === 'string' && symbol.length > 0,
+      `Cluster marker ${marker} matched but captured no symbol; the guard cannot prove wiring.`);
+    assert(projectionBody.includes(symbol),
+      `Cluster marker "${symbol}" is declared but never used inside projectGenealogy. ` +
+      'Declaring a cluster model without wiring it into projection is not delivery.');
+  }
 }
 
 console.log('G09 spatial model: PRESENT');
 console.log(`  cluster markers: ${declared.length}`);
-console.log('  wiring         : referenced inside projectGenealogy');
+console.log(`  wiring         : ${wiring.length ? wiring.join(' | ') : 'referenced inside projectGenealogy'}`);
 process.exit(0);

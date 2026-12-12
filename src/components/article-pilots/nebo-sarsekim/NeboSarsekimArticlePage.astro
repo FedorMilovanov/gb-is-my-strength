@@ -110,7 +110,7 @@ const siteConfig = {version:1,site:{id:'gb-strength',name:SITE.name,baseUrl:SITE
           <figure class="nebo-artifact-hero">
             <button class="nebo-artifact-trigger" type="button" data-artifact-open aria-haspopup="dialog" aria-controls="nebo-artifact-dialog" aria-describedby="nebo-artifact-caption" aria-label="Увеличить фотографию таблички BM 114789">
               <img src={ARTIFACT_IMAGE} alt="Глиняная вавилонская табличка BM 114789 с несколькими строками клинописи; музейная фотография на зелёном фоне" width="1338" height="955" loading="eager" decoding="async" fetchpriority="high" />
-              <span class="nebo-artifact-zoom">Увеличить экспонат <span aria-hidden="true">↗</span></span>
+              <span class="nebo-artifact-zoom" data-print-policy="exclude">Увеличить экспонат <span aria-hidden="true">↗</span></span>
             </button>
             <figcaption id="nebo-artifact-caption">
               <span><strong>BM 114789</strong> · административная табличка</span>
@@ -179,6 +179,15 @@ const siteConfig = {version:1,site:{id:'gb-strength',name:SITE.name,baseUrl:SITE
     .historical-prose { --gbs2-prose-max: 760px; }
     .historical-prose h2 { scroll-margin-top: 84px; }
     .historical-prose table { font-size: .92em; }
+    @media print {
+      .historical-prose :is(th, td) {
+        padding: 1.25mm 1.75mm;
+        vertical-align: top;
+      }
+      #article-content.historical-prose > ol {
+        padding-inline-start: 9mm;
+      }
+    }
     .nebo-editorial-principle { width: min(100% - 40px, 820px); margin: 48px auto 28px; }
     .nebo-article-tail { display: flex; flex-wrap: wrap; gap: 14px; width: min(100% - 40px, 820px); margin: 30px auto; }
     .nebo-article-tail a { flex: 1 1 220px; display: grid; gap: 6px; padding: 16px 0; border-top: 1px solid color-mix(in srgb, var(--color-accent-gold, #b8936a) 40%, var(--color-border, #ddd)); color: var(--color-text, #241d17); text-decoration: none; }
