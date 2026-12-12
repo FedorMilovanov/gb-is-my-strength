@@ -21,7 +21,66 @@ const requireValue = (ok, message) => {
   if (!ok) throw new Error(`Atlas effective route: ${message}`);
 };
 const text = value => typeof value === 'string' && value.trim().length > 0;
-const point = value => Array.isArray(value) && value.length === 2 && value.every(Number.isFinite);
+// Both tuple slots are read explicitly: Array#every skips holes, so a sparse [x, , ]
+// passed a `every(Number.isFinite)` check and later printed NaN into the SVG.
+const point = value => Array.isArray(value) && value.length === 2 &&
+  Number.isFinite(value[0]) && Number.isFinite(value[1]);
+const PATH_NUMBER = String.raw`-?(?:\d+(?:\.\d*)?|\.\d+)`;
+const PATH_PAIR = `(${PATH_NUMBER}),(${PATH_NUMBER})`;
+
+/** Bounded signed area of one explicitly authored closed M/L/C/Z corridor.
+ * Returns null outside the supported grammar, for an unclosed or zero-extent
+ * outline, and for a zero signed area (degenerate or cancelling winding).
+ * A non-null area is a conservative geometry witness, not proof of painted
+ * area, viewport visibility or raster appearance.
+ */
+function corridorArea(d) {
+  if (typeof d !== 'string') return null;
+  const start = new RegExp(`^M\\s*${PATH_PAIR}`).exec(d);
+  if (!start) return null;
+  let p = [Number(start[1]), Number(start[2])];
+  const first = p.slice();
+  const segments = [];
+  const line = new RegExp(`^\\s*L\\s*${PATH_PAIR}`);
+  const cubic = new RegExp(`^\\s*C\\s*${PATH_PAIR}\\s+${PATH_PAIR}\\s+${PATH_PAIR}`);
+  let closed = false;
+  let i = start[0].length;
+  while (i < d.length) {
+    const rest = d.slice(i);
+    if (/^\s*Z\s*$/.test(rest)) {
+      segments.push([p, first]);
+      closed = true;
+      break;
+    }
+    const match = line.exec(rest) || cubic.exec(rest);
+    if (!match) return null;
+    const points = [];
+    for (let j = 1; j < match.length; j += 2) points.push([Number(match[j]), Number(match[j + 1])]);
+    segments.push([p, ...points]);
+    p = points[points.length - 1];
+    i += match[0].length;
+  }
+  if (!closed || segments.length < 2) return null;
+  const vertices = segments.flat();
+  if (!vertices.every(pt => pt.every(Number.isFinite))) return null;
+  const extent = Math.max(...vertices.flatMap(pt => pt.map((v, j) => Math.abs(v - first[j]))));
+  if (!Number.isFinite(extent) || extent === 0) return null;
+  const poly = q => q.length === 2 ? [q[0], q[1] - q[0]] :
+    [q[0], 3 * (q[1] - q[0]), 3 * (q[2] - 2 * q[1] + q[0]), q[3] - 3 * q[2] + 3 * q[1] - q[0]];
+  let twice = 0;
+  for (const segment of segments) {
+    const q = segment.map(pt => pt.map((v, j) => (v - first[j]) / extent));
+    const x = poly(q.map(pt => pt[0]));
+    const y = poly(q.map(pt => pt[1]));
+    for (let j = 0; j < x.length; j++) {
+      for (let k = 1; k < y.length; k++) twice += (x[j] * k * y[k] - y[j] * k * x[k]) / (j + k);
+    }
+  }
+  if (!Number.isFinite(twice) || Math.abs(twice) <= 1e-10) return null;
+  const area = Math.abs(twice) / 2 * extent * extent;
+  return Number.isFinite(area) && area > 0 ? area : null;
+}
+
 const projections = new WeakMap();
 
 function resolveEffectiveRoute(slug, raw, authority = null) {
@@ -56,7 +115,7 @@ function resolveEffectiveRoute(slug, raw, authority = null) {
       ['ALTERNATIVE','CANDIDATE'].includes(c.status) &&
       ['LOW','MODERATE_LOW','MODERATE'].includes(c.confidence) &&
       text(c.evidenceClass) && text(c.label) && text(c.shortLabel) &&
-      typeof c.d === 'string' && /^M[0-9., ML CZ-]+Z$/.test(c.d) &&
+      corridorArea(c.d) !== null &&
       point(c.labelPos) && point(c.centroid) &&
       /^#[0-9a-f]{6}$/i.test(c.fill) &&
       Array.isArray(c.sourceIds) && c.sourceIds.length >= 5 &&
@@ -77,10 +136,39 @@ function resolveEffectiveRoute(slug, raw, authority = null) {
     bible_extra: '<p class="bib-note"><b>Граница карты:</b> событие перехода исповедуется как реальное Божье избавление; точная современная координата в этой публикации не утверждается.</p>'
   };
   route.places = route.places.map(p => p.id === place.id ? place : p);
+  // The gap used to be pinned to `stop.stage === historical.stage`, which encoded the
+  // pre-KANON reading of the Ishod stages and throws as soon as that reading is
+  // corrected (etham 0, pihahiroth 1, Ex 13:20 -> 14:2). The boundary is now the
+  // authored stop order, not an equality of stages: the uncertainty sits in the gap
+  // between the last known rendered stop (Etham) and the next renderable stop, with
+  // the stop itself renderable, finite and interior. The corrected KANON bytes put
+  // Pihahiroth immediately after Etham with `historical.stage === stop.stage + 1`.
+  // The documented legacy bytes (product HEAD before the KANON order fix) put it
+  // immediately before Etham with equal stages; that version is accepted only when
+  // both the adjacency and the stage relation match it exactly. Any other adjacency
+  // is rejected, so a stray reorder cannot ride along as "close enough".
+  const isRenderableStop = (p) => typeof p.stage === 'number' && Number.isInteger(p.stage) &&
+    p.type !== 'region' && p.type !== 'cand' && p.type !== 'lot' && !p.noRoute && !p.asRegion;
+  const stops = route.places.filter(isRenderableStop);
   const stop = route.places.find(p => p.id === contract.breakAfter);
-  requireValue(stop && Number.isInteger(stop.stage) && stop.stage === historical.stage &&
+  const stopAt = stops.findIndex(p => p.id === contract.breakAfter);
+  const stopAtPlaces = route.places.findIndex(p => p.id === contract.breakAfter);
+  const placeAt = route.places.findIndex(p => p.id === contract.placeId);
+  const stopStage = Number.isInteger(stop?.stage) ? stop.stage : NaN;
+  const historicalStage = Number.isInteger(historical.stage) ? historical.stage : NaN;
+  const correctedOrder = placeAt === stopAtPlaces + 1 && historicalStage === stopStage + 1;
+  const legacyOrder = placeAt === stopAtPlaces - 1 && historicalStage === stopStage;
+  requireValue(stop &&
+    route.places.filter(p => p.id === contract.breakAfter).length === 1 &&
+    route.places.filter(p => p.id === contract.placeId).length === 1 &&
+    !isRenderableStop(place) &&
+    placeAt >= 0 &&
+    stopAt > 0 && stopAt < stops.length - 1 &&
     Number.isFinite(stop.x) && Number.isFinite(stop.y) &&
-    route.places.some(p => Number.isInteger(p.stage) && p.stage > stop.stage),
+    Number.isInteger(stops[stopAt - 1].stage) && Number.isInteger(stops[stopAt + 1].stage) &&
+    stops[stopAt + 1].stage > stop.stage &&
+    stops.every((p, i) => i === 0 || p.stage >= stops[i - 1].stage) &&
+    (correctedOrder || legacyOrder),
     'route gap boundary is no longer valid');
   route.verified_waypoints = (route.verified_waypoints || []).filter(w => !contract.omitWaypoints.includes(w.id));
   delete route.signature;
@@ -120,7 +208,103 @@ function resolveEffectiveRoute(slug, raw, authority = null) {
   return { route, uncertainty };
 }
 
+/** Renderer input boundary shared with the sheet renderer.
+ *
+ * `sheet-engine.js` builds the hero route from every place with a numeric stage and then
+ * interpolates its coordinates through catmullRom. A fractional stage is printed verbatim,
+ * and a missing coordinate becomes `NaN` inside the published SVG (W391); an orphan,
+ * duplicated or terminal `via.after` silently changes the drawn route (W392). Neither is
+ * visible to the resolver, which only inspects the governed uncertainty boundary, so the
+ * check runs here — once, for every sheet, before any coordinate is interpolated.
+ * Malformed input fails closed: nothing is dropped silently to make the render succeed.
+ */
+const RENDER_STOP_SKIPPED_TYPES = new Set(['region', 'cand', 'lot']);
+const isRenderableStop = (place) => !!place && typeof place.stage === 'number' &&
+  !RENDER_STOP_SKIPPED_TYPES.has(place.type) && !place.noRoute && !place.asRegion;
+
+function assertRenderInputGeometry(route, uncertainty) {
+  const places = Array.isArray(route?.places) ? route.places : [];
+  // W401: the frame is validated here, before the renderer derives anything from it.
+  // A declared viewport that is not a positive finite frame, or a fallback that has no
+  // located place to derive one from, otherwise reaches the SVG as NaN/Infinity.
+  const declaredViewport = route?.meta?.sheet_viewport ?? route?.meta?.viewport_init ?? null;
+  if (declaredViewport != null) {
+    requireValue(typeof declaredViewport === 'object' && !Array.isArray(declaredViewport),
+      `sheet viewport is not an object (${JSON.stringify(declaredViewport)})`);
+    requireValue(Number.isFinite(declaredViewport.cx) && Number.isFinite(declaredViewport.cy),
+      `sheet viewport has no finite center (${declaredViewport.cx}, ${declaredViewport.cy})`);
+    requireValue(Number.isFinite(declaredViewport.w) && declaredViewport.w > 0,
+      `sheet viewport width ${JSON.stringify(declaredViewport.w)} is not a positive finite number`);
+  } else {
+    const located = places.filter(p => Number.isFinite(p?.x) && Number.isFinite(p?.y));
+    requireValue(located.length > 0,
+      'route declares no sheet viewport and has no located place to derive a frame from');
+  }
+  const stages = Array.isArray(route?.stages) ? route.stages : [];
+  const stops = places.filter(isRenderableStop);
+  for (const stop of stops) {
+    requireValue(Number.isInteger(stop.stage),
+      `route stop ${stop.id} has a non-integer stage ${JSON.stringify(stop.stage)}; the renderer prints it verbatim`);
+    requireValue(stop.stage >= 0 && stop.stage < stages.length,
+      `route stop ${stop.id} has stage ${stop.stage} outside [0, ${stages.length})`);
+    requireValue(point([stop.x, stop.y]),
+      `route stop ${stop.id} has no finite position (${stop.x}, ${stop.y})`);
+  }
+  const stopIds = new Set(stops.map((stop) => stop.id));
+  const lastStopId = stops.length ? stops[stops.length - 1].id : null;
+  const bent = new Set();
+  const routeVia = Array.isArray(route?.route_via) ? route.route_via : [];
+  routeVia.forEach((via, index) => {
+    const label = `route_via[${index}]`;
+    requireValue(via && text(via.after), `${label} has no 'after' stop`);
+    requireValue(stopIds.has(via.after), `${label} refers to ${via.after}, which is not a rendered route stop`);
+    requireValue(via.after !== lastStopId, `${label} bends after the last stop ${via.after}; there is no segment left`);
+    requireValue(!bent.has(via.after), `${label} repeats 'after' ${via.after}; a duplicated entry silently wins`);
+    requireValue(Array.isArray(via.pts) && via.pts.length > 0, `${label} has no support points`);
+    via.pts.forEach((pt, j) => requireValue(point(pt), `${label}.pts[${j}] is not a finite [x, y]`));
+    bent.add(via.after);
+  });
+  const overlays = Array.isArray(route?.overlays) ? route.overlays : [];
+  overlays.forEach((overlay, index) => {
+    requireValue(!!overlay && typeof overlay === 'object', `overlays[${index}] is not an object`);
+    if (overlay.path != null) {
+      requireValue(Array.isArray(overlay.path), `overlays[${index}].path is not an array of points`);
+      overlay.path.forEach((pt, j) => requireValue(point(pt), `overlays[${index}].path[${j}] is not a finite [x, y]`));
+    }
+    if (overlay.labelPos != null) requireValue(point(overlay.labelPos), `overlays[${index}].labelPos is not a finite [x, y]`);
+  });
+  const waypoints = Array.isArray(route?.verified_waypoints) ? route.verified_waypoints : [];
+  waypoints.forEach((waypoint, index) => {
+    requireValue(!!waypoint && Number.isFinite(waypoint.x) && Number.isFinite(waypoint.y),
+      `verified_waypoints[${index}] has no finite position`);
+  });
+  const campaign = route?.campaign;
+  if (campaign != null) {
+    requireValue(campaign && typeof campaign === 'object' && !Array.isArray(campaign),
+      'campaign is not an object');
+    if (campaign.path != null) {
+      requireValue(Array.isArray(campaign.path), 'campaign.path is not an array of points');
+      campaign.path.forEach((pt, index) => requireValue(point(pt),
+        `campaign.path[${index}] is not a finite [x, y]`));
+    }
+    if (campaign.places != null) {
+      requireValue(Array.isArray(campaign.places), 'campaign.places is not an array');
+      campaign.places.forEach((place, index) => requireValue(place &&
+        Number.isFinite(place.x) && Number.isFinite(place.y),
+        `campaign.places[${index}] has no finite position`));
+    }
+    if (campaign.notePos != null) requireValue(point(campaign.notePos),
+      'campaign.notePos is not a finite [x, y]');
+  }
+  if (uncertainty) {
+    const index = stops.findIndex((stop) => stop.id === uncertainty.breakAfter);
+    requireValue(index >= 0, `uncertainty breakAfter ${JSON.stringify(uncertainty.breakAfter)} is not a rendered route stop`);
+    requireValue(index < stops.length - 1, 'uncertainty breakAfter is the last stop; nothing is left to break');
+  }
+}
+
 function assertEffectiveRoute(slug, route, uncertainty) {
+  assertRenderInputGeometry(route, uncertainty);
   if (!authorityFileForMap(slug)) {
     requireValue(!uncertainty, `unexpected uncertainty projection for ${slug}`);
     return;
@@ -129,4 +313,4 @@ function assertEffectiveRoute(slug, route, uncertainty) {
     `governed route ${slug} must be resolved before rendering`);
 }
 
-module.exports = { authorityFileForMap, resolveEffectiveRoute, assertEffectiveRoute };
+module.exports = { authorityFileForMap, resolveEffectiveRoute, assertEffectiveRoute, assertRenderInputGeometry, isRenderableStop };

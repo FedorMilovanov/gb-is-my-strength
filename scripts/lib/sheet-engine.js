@@ -19,7 +19,7 @@
 'use strict';
 
 const { coordinateSpaces } = require('./atlas-coordinate-spaces');
-const { assertEffectiveRoute } = require('./atlas-effective-route');
+const { assertEffectiveRoute, isRenderableStop } = require('./atlas-effective-route');
 const KM_PER_UNIT = Object.freeze(Object.fromEntries(coordinateSpaces.families.map(family =>
   [family, coordinateSpaces.forFamily(family).kmPerUnit])));
 const ROMAN = ['I', 'II', 'III', 'IV', 'V', 'VI', 'VII', 'VIII', 'IX', 'X'];
@@ -506,6 +506,12 @@ function renderSheet(route, opts) {
     const cx = (Math.min(...xs) + Math.max(...xs)) / 2, cy = (Math.min(...ys) + Math.max(...ys)) / 2;
     return { cx, cy, w: Math.max(Math.max(...xs) - Math.min(...xs) + 260, (Math.max(...ys) - Math.min(...ys) + 200) * 1.5) };
   })();
+  // The viewport is the only framing contract of the sheet: a zero/negative/NaN frame
+  // silently produces an empty or mirrored drawing, so it fails closed here instead.
+  if (!Number.isFinite(vp?.cx) || !Number.isFinite(vp?.cy) ||
+      !Number.isFinite(vp?.w) || vp.w <= 0) {
+    throw new Error(`Atlas sheet viewport is invalid for ${slug || route.meta?.id}`);
+  }
   const W = vp.w, H = W / 1.5;
   const x0 = vp.cx - W / 2, y0 = vp.cy - H / 2;
   const k = W / 1200;
@@ -523,8 +529,9 @@ function renderSheet(route, opts) {
 
   // Маршрут героя — только основные станы: кандидаты (cand) и линии спутников
   // (lot и т.п.) в главную нить не входят
-  const routeStops = places.filter(p => typeof p.stage === 'number' &&
-    p.type !== 'region' && p.type !== 'cand' && p.type !== 'lot' && !p.noRoute && !p.asRegion);
+  // Один предикат с резолвером (isRenderableStop): guard входных данных и рендерер
+  // обязаны отбирать одни и те же станы, иначе проверка и отрисовка расходятся.
+  const routeStops = places.filter(isRenderableStop);
   // route_via: невидимые формирующие точки между станами — гнут нить вокруг
   // воды/гор там, где прямая интерполяция между городами шла бы по озеру
   // (сами станы — данные, кривая между ними — интерполяция, ей нужны опоры)
