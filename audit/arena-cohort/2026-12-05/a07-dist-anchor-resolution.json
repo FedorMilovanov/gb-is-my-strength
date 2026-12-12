@@ -1,0 +1,15 @@
+{
+  "generatedFrom": "data/scripture-search-index.json",
+  "dist": "dist",
+  "counts": {
+    "distinctRouteAnchorPairs": 622,
+    "resolvedInDistHtml": 622,
+    "runtimeOnly": 0,
+    "missingPage": 0,
+    "broken": 0
+  },
+  "runtimeOnly": [],
+  "missingPage": [],
+  "broken": [],
+  "verdict": "all-anchors-arrive"
+}
