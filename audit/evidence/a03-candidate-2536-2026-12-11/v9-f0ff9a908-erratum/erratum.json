@@ -1,0 +1,371 @@
+{
+  "ts": "2026-12-12T02:56:43.217Z",
+  "url": "http://127.0.0.1:8106/rodosloviye/?atlas=svg",
+  "desktop": {
+    "nodes": 49,
+    "fullAction": 48,
+    "partiallyIntercepted": 1,
+    "interceptedByDifferentAction": 0,
+    "list": [
+      {
+        "label": "Юридическая связь Иосиф → Иисус (Мф 1:16): открыть основание",
+        "person": "solomon-jesus",
+        "total": 9,
+        "same": 5,
+        "actionUsable": 0.56,
+        "differentAction": {
+          "none": 4
+        },
+        "rect": {
+          "w": 82,
+          "h": 40
+        }
+      }
+    ],
+    "floating": {
+      "floatingRoot": {
+        "id": "gbFloatingControls",
+        "cls": "gb-floating-controls",
+        "w": 38,
+        "h": 78,
+        "l": 1280,
+        "t": 42,
+        "display": "flex",
+        "position": "fixed",
+        "visible": true,
+        "children": [
+          {
+            "tag": "BUTTON",
+            "cls": "gb-fc-btn gb-fc-theme",
+            "label": "Переключить тему",
+            "w": 38,
+            "h": 38,
+            "l": 1280,
+            "t": 42,
+            "display": "flex",
+            "position": "static",
+            "visible": true
+          },
+          {
+            "tag": "BUTTON",
+            "cls": "gb-fc-btn gb-fc-search",
+            "label": "Открыть поиск",
+            "w": 38,
+            "h": 38,
+            "l": 1280,
+            "t": 82,
+            "display": "flex",
+            "position": "static",
+            "visible": true
+          }
+        ]
+      },
+      "g09Search": [
+        {
+          "label": "Открыть поиск",
+          "w": 38,
+          "h": 38,
+          "l": 1280,
+          "t": 82,
+          "display": "flex",
+          "position": "static",
+          "visible": true
+        }
+      ],
+      "siteSearch": [],
+      "themeVisible": [
+        {
+          "id": "themeToggle",
+          "cls": "theme-toggle",
+          "w": 0,
+          "h": 0,
+          "l": 0,
+          "t": 0,
+          "display": "none",
+          "position": "absolute",
+          "visible": false
+        },
+        {
+          "id": "",
+          "cls": "gb-fc-btn gb-fc-theme",
+          "w": 38,
+          "h": 38,
+          "l": 1280,
+          "t": 42,
+          "display": "flex",
+          "position": "static",
+          "visible": true
+        }
+      ]
+    }
+  },
+  "mobile": {
+    "nodes": 21,
+    "fullAction": 7,
+    "partiallyIntercepted": 1,
+    "interceptedByDifferentAction": 0,
+    "list": [
+      {
+        "label": "Исаак (Быт 17:19) — открыть сведения",
+        "person": null,
+        "total": 6,
+        "same": 3,
+        "actionUsable": 0.5,
+        "differentAction": {
+          "none": 3
+        },
+        "rect": {
+          "w": 303,
+          "h": 61
+        }
+      }
+    ],
+    "floating": {
+      "floatingRoot": {
+        "id": "gbFloatingControls",
+        "cls": "gb-floating-controls",
+        "w": 44,
+        "h": 90,
+        "l": 328,
+        "t": 22,
+        "display": "flex",
+        "position": "fixed",
+        "visible": true,
+        "children": [
+          {
+            "tag": "BUTTON",
+            "cls": "gb-fc-btn gb-fc-theme",
+            "label": "Переключить тему",
+            "w": 44,
+            "h": 44,
+            "l": 328,
+            "t": 22,
+            "display": "flex",
+            "position": "static",
+            "visible": true
+          },
+          {
+            "tag": "BUTTON",
+            "cls": "gb-fc-btn gb-fc-search",
+            "label": "Открыть поиск",
+            "w": 44,
+            "h": 44,
+            "l": 328,
+            "t": 68,
+            "display": "flex",
+            "position": "static",
+            "visible": true
+          }
+        ]
+      },
+      "g09Search": [
+        {
+          "label": "Открыть поиск",
+          "w": 44,
+          "h": 44,
+          "l": 328,
+          "t": 68,
+          "display": "flex",
+          "position": "static",
+          "visible": true
+        }
+      ],
+      "siteSearch": [],
+      "themeVisible": [
+        {
+          "id": "themeToggle",
+          "cls": "theme-toggle",
+          "w": 0,
+          "h": 0,
+          "l": 0,
+          "t": 0,
+          "display": "none",
+          "position": "absolute",
+          "visible": false
+        },
+        {
+          "id": "",
+          "cls": "gb-fc-btn gb-fc-theme",
+          "w": 44,
+          "h": 44,
+          "l": 328,
+          "t": 22,
+          "display": "flex",
+          "position": "static",
+          "visible": true
+        }
+      ]
+    }
+  },
+  "landscape": {
+    "nodes": 21,
+    "fullAction": 5,
+    "partiallyIntercepted": 0,
+    "interceptedByDifferentAction": 0,
+    "list": [],
+    "floating": {
+      "floatingRoot": {
+        "id": "gbFloatingControls",
+        "cls": "gb-floating-controls",
+        "w": 44,
+        "h": 90,
+        "l": 762,
+        "t": 28,
+        "display": "flex",
+        "position": "fixed",
+        "visible": true,
+        "children": [
+          {
+            "tag": "BUTTON",
+            "cls": "gb-fc-btn gb-fc-theme",
+            "label": "Переключить тему",
+            "w": 44,
+            "h": 44,
+            "l": 762,
+            "t": 28,
+            "display": "flex",
+            "position": "static",
+            "visible": true
+          },
+          {
+            "tag": "BUTTON",
+            "cls": "gb-fc-btn gb-fc-search",
+            "label": "Открыть поиск",
+            "w": 44,
+            "h": 44,
+            "l": 762,
+            "t": 74,
+            "display": "flex",
+            "position": "static",
+            "visible": true
+          }
+        ]
+      },
+      "g09Search": [
+        {
+          "label": "Открыть поиск",
+          "w": 44,
+          "h": 44,
+          "l": 762,
+          "t": 74,
+          "display": "flex",
+          "position": "static",
+          "visible": true
+        }
+      ],
+      "siteSearch": [],
+      "themeVisible": [
+        {
+          "id": "themeToggle",
+          "cls": "theme-toggle",
+          "w": 0,
+          "h": 0,
+          "l": 0,
+          "t": 0,
+          "display": "none",
+          "position": "absolute",
+          "visible": false
+        },
+        {
+          "id": "",
+          "cls": "gb-fc-btn gb-fc-theme",
+          "w": 44,
+          "h": 44,
+          "l": 762,
+          "t": 28,
+          "display": "flex",
+          "position": "static",
+          "visible": true
+        }
+      ]
+    }
+  },
+  "printChrome": {
+    "visibleCount": 59,
+    "visible": [
+      {
+        "label": "Перейти к содержанию",
+        "w": 190,
+        "h": 34,
+        "chain": "a.skip-link"
+      },
+      {
+        "label": "Главная",
+        "w": 47,
+        "h": 29,
+        "chain": "nav.breadcrumb > ol.breadcrumb__list > li.breadcrumb__item > a.breadcrumb__link"
+      },
+      {
+        "label": "Исследовать атлас",
+        "w": 140,
+        "h": 25,
+        "chain": "section.genealogy-hero > div.genealogy-hero__copy > div.genealogy-hero__actions > a.btn.btn-primary"
+      },
+      {
+        "label": "Как читать связи",
+        "w": 126,
+        "h": 25,
+        "chain": "section.genealogy-hero > div.genealogy-hero__copy > div.genealogy-hero__actions > a.btn"
+      },
+      {
+        "label": "Открыть приложение",
+        "w": 162,
+        "h": 25,
+        "chain": "section.genealogy-hero > div.genealogy-hero__copy > div.genealogy-hero__actions > a.btn"
+      },
+      {
+        "label": "Открыть древо →",
+        "w": 133,
+        "h": 19,
+        "chain": "section.genealogy-entry > div.genealogy-entry__grid > article.genealogy-entry-card > a"
+      },
+      {
+        "label": "К сравнению →",
+        "w": 117,
+        "h": 19,
+        "chain": "section.genealogy-entry > div.genealogy-entry__grid > article.genealogy-entry-card > a"
+      },
+      {
+        "label": "Понять статусы →",
+        "w": 138,
+        "h": 19,
+        "chain": "section.genealogy-entry > div.genealogy-entry__grid > article.genealogy-entry-card > a"
+      },
+      {
+        "label": "Авель (Допотопные патриархи): откр",
+        "w": 86,
+        "h": 25,
+        "chain": "g > g > g > g"
+      },
+      {
+        "label": "Каин (Допотопные патриархи): откры",
+        "w": 86,
+        "h": 19,
+        "chain": "g > g > g > g"
+      },
+      {
+        "label": "Допотопные патриархи: ещё 12 персо",
+        "w": 86,
+        "h": 25,
+        "chain": "g > g > g > g"
+      },
+      {
+        "label": "Допотопные патриархи: раскрыть (14",
+        "w": 117,
+        "h": 37,
+        "chain": "g > g > g > g"
+      }
+    ],
+    "floatingPrint": {
+      "display": "flex",
+      "visibility": "visible",
+      "w": 38,
+      "h": 78,
+      "chain": "div#gbFloatingControls.gb-floating-controls"
+    },
+    "themeToggleInPrint": {
+      "display": "none",
+      "w": 0
+    }
+  }
+}
