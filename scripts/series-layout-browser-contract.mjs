@@ -297,6 +297,86 @@ try {
         }
         await context.close();
       }
+      // #2554: verify the actual Heart neighbour-card projection, not merely
+      // source strings or the hero artwork, in Chromium and WebKit.
+      const heartRoutes = [
+        { route: '/articles/krajne-li-isporcheno-serdce/', cardCount: 1 },
+        { route: '/articles/rimlyanam-7-veruyushchiy-ili-neveruyushchiy/', cardCount: 2 },
+        { route: '/articles/novoe-serdce/', cardCount: 2 },
+        { route: '/articles/serdce-i-duh/', cardCount: 1 },
+      ];
+      const expectedCoverBySlug = new Map([
+        ['krajne-li-isporcheno-serdce', 'og-krajne-isporcheno-600w.webp'],
+        ['rimlyanam-7-veruyushchiy-ili-neveruyushchiy', 'og-rimlyanam-7-600w.webp'],
+        ['novoe-serdce', 'III'],
+        ['serdce-i-duh', 'IV'],
+      ]);
+      for (const width of [320, 1440]) {
+        const context = await browser.newContext({
+          viewport: { width, height: 880 }, isMobile: width <= 768,
+          hasTouch: width <= 768, serviceWorkers: 'block',
+        });
+        const page = await context.newPage();
+        await page.route('**/*', (r) =>
+          r.request().url().startsWith(origin) ? r.continue() : r.abort());
+        for (const { route, cardCount } of heartRoutes) {
+          const response = await page.goto(new URL(route, origin).href, {
+            waitUntil: 'domcontentloaded', timeout: 13000,
+          });
+          assert.equal(response?.status(), 200, 'Heart route HTTP status: ' + route);
+          const nav = page.getByRole('navigation', { name: 'Соседние части серии' });
+          await nav.waitFor({ state: 'visible' });
+          const cards = nav.locator('a.gbs2-next-card');
+          assert.equal(await cards.count(), cardCount, 'Heart page neighbour-card count: ' + route);
+          for (let i = 0; i < await cards.count(); i++) {
+            const card = cards.nth(i), href = await card.getAttribute('href');
+            const target = new URL(href, page.url());
+            const slug = target.pathname.split('/').filter(Boolean).at(-1);
+            const expected = expectedCoverBySlug.get(slug);
+            assert.ok(expected, 'unexpected Heart neighbour target: ' + target.pathname);
+            const cover = card.locator('.gbs2-next-cover');
+            const actual = await cover.evaluate(async (el) => {
+              const background = getComputedStyle(el).backgroundImage;
+              const match = /^url\((.*)\)$/.exec(background);
+              const url = match?.[1].replace(/^['"]|['"]$/g, '');
+              if (!url) return { background, loaded: false, label: el.textContent.trim() };
+              const image = new Image();
+              image.src = url;
+              try { await image.decode(); } catch {}
+              return { background, loaded: image.naturalWidth > 0, label: el.textContent.trim() };
+            });
+            if (expected === 'III' || expected === 'IV') {
+              assert.equal(actual.loaded, false, 'unapproved Heart cover must remain a numeral fallback');
+              assert.equal(actual.label, expected, 'Roman fallback must be visible: ' + slug);
+            } else {
+              assert.ok(actual.background.includes(expected), 'wrong neighbour-card cover for ' + slug + ': ' + actual.background);
+              assert.equal(actual.loaded, true, 'neighbour-card cover failed to decode: ' + expected);
+              assert.equal(actual.label, '', 'image-backed card must not show fallback text');
+            }
+            await card.scrollIntoViewIfNeeded();
+            const hit = await card.evaluate((el) => {
+              const r = el.getBoundingClientRect();
+              const x = r.left + r.width / 2, y = r.top + r.height / 2;
+              return r.width > 0 && r.height > 0 && x >= 0 && x <= innerWidth &&
+                y >= 0 && y <= innerHeight && (el === document.elementFromPoint(x, y) || el.contains(document.elementFromPoint(x, y)));
+            });
+            assert.equal(hit, true, 'neighbour card must be visible and center-hit-testable at ' + width + 'px');
+          }
+          await page.evaluate(() => document.documentElement.classList.add('dark'));
+          const darkCover = await cards.locator('.gbs2-next-cover').first().evaluate((el) => getComputedStyle(el).backgroundImage);
+          assert.ok(darkCover && darkCover !== 'none', 'dark theme must retain neighbour cover: ' + route);
+          await page.emulateMedia({ media: 'print' });
+          assert.equal(await nav.evaluate((el) => getComputedStyle(el).display), 'none', 'neighbour navigation must remain excluded from print');
+          await page.emulateMedia({ media: 'screen' });
+          await page.evaluate(() => document.documentElement.classList.remove('dark'));
+          const first = cards.first(), targetPath = new URL(await first.getAttribute('href'), page.url()).pathname;
+          await Promise.all([page.waitForURL((url) => url.pathname === targetPath), first.click()]);
+          assert.equal(new URL(page.url()).pathname, targetPath, 'neighbour-card navigation must reach its linked Heart part');
+          passed++;
+        }
+        await context.close();
+      }
+      console.log(engine + ': 8 Heart neighbour-card route/profile cases complete');
     } finally { await browser.close(); }
     console.log(engine + ': ' + routes.length * widths.length + ' native/landing cases complete');
   }
