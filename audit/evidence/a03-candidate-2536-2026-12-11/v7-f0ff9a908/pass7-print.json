@@ -1,0 +1,56 @@
+{
+  "ts": "2026-12-12T02:31:40.337Z",
+  "printDom": {
+    "svg": {
+      "w": 1440,
+      "h": 869
+    },
+    "pageW": 1440,
+    "pageH": 1000,
+    "clippedElements": 0,
+    "clipSamples": [],
+    "textCount": 76,
+    "pathCount": 122,
+    "imageCount": 0,
+    "interactiveNodesInPrint": 49,
+    "printedButtons": 2,
+    "buttonLabels": [
+      "Переключить тему",
+      "Открыть поиск"
+    ]
+  },
+  "pdf": {
+    "bytes": 355994,
+    "pages": 4,
+    "fonts": [
+      "/BaseFont /AAAAAA+DejaVuSans-Bold",
+      "/BaseFont /AAAAAA+DejaVuSans-Bold",
+      "/BaseFont /BAAAAA+SourceSans3ExtraLight-Regular",
+      "/BaseFont /BAAAAA+SourceSans3ExtraLight-Regular",
+      "/BaseFont /CAAAAA+SourceSans3ExtraLight-Medium",
+      "/BaseFont /CAAAAA+SourceSans3ExtraLight-Medium",
+      "/BaseFont /DAAAAA+SourceSans3ExtraLight-SemiBold",
+      "/BaseFont /DAAAAA+SourceSans3ExtraLight-SemiBold",
+      "/BaseFont /EAAAAA+DejaVuSans-Bold",
+      "/BaseFont /EAAAAA+DejaVuSans-Bold",
+      "/BaseFont /FAAAAA+Lora-SemiBold",
+      "/BaseFont /FAAAAA+Lora-SemiBold",
+      "/BaseFont /GAAAAA+Lora-SemiBold",
+      "/BaseFont /GAAAAA+Lora-SemiBold",
+      "/BaseFont /HAAAAA+Lora-Regular",
+      "/BaseFont /HAAAAA+Lora-Regular",
+      "/BaseFont /IAAAAA+Lora-Regular",
+      "/BaseFont /IAAAAA+Lora-Regular",
+      "/BaseFont /JAAAAA+DejaVuSerif",
+      "/BaseFont /JAAAAA+DejaVuSerif"
+    ],
+    "fontCount": 14,
+    "fontFiles": 14,
+    "images": 41,
+    "mediaBox": [
+      "/MediaBox [0 0 595.91998 842.88]",
+      "/MediaBox [0 0 595.91998 842.88]",
+      "/MediaBox [0 0 595.91998 842.88]"
+    ]
+  }
+}
