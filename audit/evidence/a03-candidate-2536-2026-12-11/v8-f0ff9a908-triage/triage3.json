@@ -1,0 +1,1027 @@
+{
+  "ts": "2026-12-12T02:39:02.263Z",
+  "desktop": {
+    "sceneNodes": 49,
+    "paintedOk": 20,
+    "paintedBlocked": 29,
+    "envBlockedOnly": 0,
+    "worstPainted": [
+      {
+        "id": "hit:Каин (Допотопные патриархи",
+        "kind": "node",
+        "usable": 0.08,
+        "blockers": {
+          "fanleaf:cain": 23
+        },
+        "painted": {
+          "w": 80,
+          "h": 21
+        }
+      },
+      {
+        "id": "hit:Авраам (Народы от Ноя): от",
+        "kind": "node",
+        "usable": 0.08,
+        "blockers": {
+          "fanleaf:abram": 23
+        },
+        "painted": {
+          "w": 80,
+          "h": 21
+        }
+      },
+      {
+        "id": "hit:Аарон (Священники): открыт",
+        "kind": "node",
+        "usable": 0.08,
+        "blockers": {
+          "fanleaf:aaron": 23
+        },
+        "painted": {
+          "w": 80,
+          "h": 21
+        }
+      },
+      {
+        "id": "hit:Авия (Дом Давида): открыть",
+        "kind": "node",
+        "usable": 0.08,
+        "blockers": {
+          "fanleaf:abijah": 23
+        },
+        "painted": {
+          "w": 80,
+          "h": 21
+        }
+      },
+      {
+        "id": "hit:Авель (Допотопные патриарх",
+        "kind": "node",
+        "usable": 0.12,
+        "blockers": {
+          "fanleaf:abel": 22
+        },
+        "painted": {
+          "w": 80,
+          "h": 21
+        }
+      },
+      {
+        "id": "hit:Арам (Народы от Ноя): откр",
+        "kind": "node",
+        "usable": 0.12,
+        "blockers": {
+          "fanleaf:aram": 22
+        },
+        "painted": {
+          "w": 80,
+          "h": 21
+        }
+      },
+      {
+        "id": "hit:Аарон (Семья Авраама): отк",
+        "kind": "node",
+        "usable": 0.12,
+        "blockers": {
+          "fanleaf:aaron": 22
+        },
+        "painted": {
+          "w": 80,
+          "h": 21
+        }
+      },
+      {
+        "id": "hit:Авия (Семья Авраама): откр",
+        "kind": "node",
+        "usable": 0.12,
+        "blockers": {
+          "fanleaf:abijah": 22
+        },
+        "painted": {
+          "w": 80,
+          "h": 21
+        }
+      }
+    ],
+    "chrome": [
+      {
+        "id": "button:К Христу →",
+        "kind": "chrome:static",
+        "rect": {
+          "l": 727,
+          "t": -2,
+          "w": 103,
+          "h": 44
+        },
+        "usable": 1,
+        "blockers": {}
+      },
+      {
+        "id": "button:Эпохи",
+        "kind": "chrome:static",
+        "rect": {
+          "l": 836,
+          "t": -2,
+          "w": 69,
+          "h": 44
+        },
+        "usable": 1,
+        "blockers": {}
+      },
+      {
+        "id": "button:Навигатор",
+        "kind": "chrome:static",
+        "rect": {
+          "l": 911,
+          "t": -2,
+          "w": 96,
+          "h": 44
+        },
+        "usable": 1,
+        "blockers": {}
+      },
+      {
+        "id": "button:Мф / Лк",
+        "kind": "chrome:static",
+        "rect": {
+          "l": 1013,
+          "t": -2,
+          "w": 86,
+          "h": 44
+        },
+        "usable": 1,
+        "blockers": {}
+      },
+      {
+        "id": "button:Тур",
+        "kind": "chrome:static",
+        "rect": {
+          "l": 1105,
+          "t": -2,
+          "w": 50,
+          "h": 44
+        },
+        "usable": 1,
+        "blockers": {}
+      },
+      {
+        "id": "button:Классический граф",
+        "kind": "chrome:static",
+        "rect": {
+          "l": 1161,
+          "t": -2,
+          "w": 159,
+          "h": 44
+        },
+        "usable": 1,
+        "blockers": {}
+      },
+      {
+        "id": "button:Свернуть панель эпох",
+        "kind": "chrome:static",
+        "rect": {
+          "l": 193,
+          "t": 61,
+          "w": 44,
+          "h": 44
+        },
+        "usable": 1,
+        "blockers": {}
+      },
+      {
+        "id": "button:IСотворениеБытие 1–5",
+        "kind": "chrome:static",
+        "rect": {
+          "l": 10,
+          "t": 115,
+          "w": 227,
+          "h": 47
+        },
+        "usable": 1,
+        "blockers": {}
+      },
+      {
+        "id": "button:IIПотопБытие 6–9",
+        "kind": "chrome:static",
+        "rect": {
+          "l": 10,
+          "t": 168,
+          "w": 227,
+          "h": 47
+        },
+        "usable": 1,
+        "blockers": {}
+      },
+      {
+        "id": "button:IIIПатриархиБытие 10–50",
+        "kind": "chrome:static",
+        "rect": {
+          "l": 10,
+          "t": 221,
+          "w": 227,
+          "h": 47
+        },
+        "usable": 1,
+        "blockers": {}
+      },
+      {
+        "id": "button:IVЦарство1–2 Царств",
+        "kind": "chrome:static",
+        "rect": {
+          "l": 10,
+          "t": 274,
+          "w": 227,
+          "h": 47
+        },
+        "usable": 1,
+        "blockers": {}
+      },
+      {
+        "id": "button:VПленИеремия, Даниил",
+        "kind": "chrome:static",
+        "rect": {
+          "l": 10,
+          "t": 328,
+          "w": 227,
+          "h": 47
+        },
+        "usable": 1,
+        "blockers": {}
+      },
+      {
+        "id": "button:VIИсполнениеЕвангелия",
+        "kind": "chrome:static",
+        "rect": {
+          "l": 10,
+          "t": 381,
+          "w": 227,
+          "h": 47
+        },
+        "usable": 1,
+        "blockers": {}
+      },
+      {
+        "id": "button:Свернуть навигатор",
+        "kind": "chrome:static",
+        "rect": {
+          "l": 1386,
+          "t": 61,
+          "w": 44,
+          "h": 44
+        },
+        "usable": 1,
+        "blockers": {}
+      },
+      {
+        "id": "button:Отдалить",
+        "kind": "chrome:static",
+        "rect": {
+          "l": 1188,
+          "t": 309,
+          "w": 44,
+          "h": 44
+        },
+        "usable": 1,
+        "blockers": {}
+      },
+      {
+        "id": "button:Приблизить",
+        "kind": "chrome:static",
+        "rect": {
+          "l": 1313,
+          "t": 309,
+          "w": 44,
+          "h": 44
+        },
+        "usable": 1,
+        "blockers": {}
+      },
+      {
+        "id": "button:Вместить",
+        "kind": "chrome:static",
+        "rect": {
+          "l": 1377,
+          "t": 309,
+          "w": 44,
+          "h": 44
+        },
+        "usable": 1,
+        "blockers": {}
+      },
+      {
+        "id": "button:Все",
+        "kind": "chrome:static",
+        "rect": {
+          "l": 1179,
+          "t": 476,
+          "w": 50,
+          "h": 44
+        },
+        "usable": 1,
+        "blockers": {}
+      },
+      {
+        "id": "button:Мессианская",
+        "kind": "chrome:static",
+        "rect": {
+          "l": 1234,
+          "t": 476,
+          "w": 116,
+          "h": 44
+        },
+        "usable": 1,
+        "blockers": {}
+      },
+      {
+        "id": "button:Каинова",
+        "kind": "chrome:static",
+        "rect": {
+          "l": 1179,
+          "t": 525,
+          "w": 83,
+          "h": 44
+        },
+        "usable": 1,
+        "blockers": {}
+      },
+      {
+        "id": "button:Прочие",
+        "kind": "chrome:static",
+        "rect": {
+          "l": 1267,
+          "t": 525,
+          "w": 78,
+          "h": 44
+        },
+        "usable": 1,
+        "blockers": {}
+      },
+      {
+        "id": "button:Нить",
+        "kind": "chrome:static",
+        "rect": {
+          "l": 1350,
+          "t": 525,
+          "w": 78,
+          "h": 44
+        },
+        "usable": 1,
+        "blockers": {}
+      },
+      {
+        "id": "button:От Адама до Христа (L0)→",
+        "kind": "chrome:static",
+        "rect": {
+          "l": 1179,
+          "t": 604,
+          "w": 251,
+          "h": 44
+        },
+        "usable": 1,
+        "blockers": {}
+      },
+      {
+        "id": "button:12 колен Израиля12",
+        "kind": "chrome:static",
+        "rect": {
+          "l": 1179,
+          "t": 653,
+          "w": 251,
+          "h": 44
+        },
+        "usable": 1,
+        "blockers": {}
+      },
+      {
+        "id": "button:Семья Авраама102",
+        "kind": "chrome:static",
+        "rect": {
+          "l": 1179,
+          "t": 702,
+          "w": 251,
+          "h": 44
+        },
+        "usable": 1,
+        "blockers": {}
+      },
+      {
+        "id": "button:Дом Давида70",
+        "kind": "chrome:static",
+        "rect": {
+          "l": 1179,
+          "t": 751,
+          "w": 251,
+          "h": 44
+        },
+        "usable": 1,
+        "blockers": {}
+      },
+      {
+        "id": "button:Матфей 142",
+        "kind": "chrome:static",
+        "rect": {
+          "l": 1179,
+          "t": 800,
+          "w": 251,
+          "h": 44
+        },
+        "usable": 1,
+        "blockers": {}
+      },
+      {
+        "id": "button:Лука 376",
+        "kind": "chrome:static",
+        "rect": {
+          "l": 1179,
+          "t": 849,
+          "w": 251,
+          "h": 44
+        },
+        "usable": 1,
+        "blockers": {}
+      },
+      {
+        "id": "button:Вне тематических групп11",
+        "kind": "chrome:static",
+        "rect": {
+          "l": 1179,
+          "t": 898,
+          "w": 251,
+          "h": 44
+        },
+        "usable": 1,
+        "blockers": {}
+      },
+      {
+        "id": "button:Скопировать цитату",
+        "kind": "chrome:relative",
+        "rect": {
+          "l": 7,
+          "t": 1000,
+          "w": 36,
+          "h": 36
+        },
+        "usable": null,
+        "blockers": {}
+      },
+      {
+        "id": "button:Переключить тему",
+        "kind": "chrome:static",
+        "rect": {
+          "l": 1280,
+          "t": 42,
+          "w": 38,
+          "h": 38
+        },
+        "usable": 1,
+        "blockers": {}
+      },
+      {
+        "id": "button:Открыть поиск",
+        "kind": "chrome:static",
+        "rect": {
+          "l": 1280,
+          "t": 82,
+          "w": 38,
+          "h": 38
+        },
+        "usable": 1,
+        "blockers": {}
+      }
+    ],
+    "clickTests": [
+      {
+        "control": "button:Скопировать цитату",
+        "cx": 25,
+        "cy": 1018,
+        "changed": true,
+        "before": {
+          "theme": "light",
+          "search": false
+        },
+        "after": {
+          "theme": "light",
+          "search": false,
+          "dialog": true
+        }
+      }
+    ]
+  },
+  "mobile": {
+    "sceneNodes": 21,
+    "paintedOk": 7,
+    "paintedBlocked": 1,
+    "envBlockedOnly": 0,
+    "worstPainted": [
+      {
+        "id": "cluster:esau-edom",
+        "kind": "cluster",
+        "usable": null,
+        "blockers": {},
+        "painted": {
+          "w": 265,
+          "h": 59
+        }
+      },
+      {
+        "id": "cluster:tribes-12",
+        "kind": "cluster",
+        "usable": null,
+        "blockers": {},
+        "painted": {
+          "w": 265,
+          "h": 59
+        }
+      },
+      {
+        "id": "cluster:levites",
+        "kind": "cluster",
+        "usable": null,
+        "blockers": {},
+        "painted": {
+          "w": 265,
+          "h": 59
+        }
+      },
+      {
+        "id": "cluster:priests",
+        "kind": "cluster",
+        "usable": null,
+        "blockers": {},
+        "painted": {
+          "w": 265,
+          "h": 59
+        }
+      },
+      {
+        "id": "cluster:house-of-david",
+        "kind": "cluster",
+        "usable": null,
+        "blockers": {},
+        "painted": {
+          "w": 265,
+          "h": 59
+        }
+      },
+      {
+        "id": "cluster:matthew-1",
+        "kind": "cluster",
+        "usable": null,
+        "blockers": {},
+        "painted": {
+          "w": 265,
+          "h": 59
+        }
+      },
+      {
+        "id": "cluster:luke-3",
+        "kind": "cluster",
+        "usable": null,
+        "blockers": {},
+        "painted": {
+          "w": 265,
+          "h": 59
+        }
+      },
+      {
+        "id": "hit:Иаков (Быт 25:26) — открыт",
+        "kind": "node",
+        "usable": null,
+        "blockers": {},
+        "painted": {
+          "w": 303,
+          "h": 61
+        }
+      }
+    ],
+    "chrome": [
+      {
+        "id": "button:Назад",
+        "kind": "chrome:static",
+        "rect": {
+          "l": 10,
+          "t": 7,
+          "w": 38,
+          "h": 38
+        },
+        "usable": 1,
+        "blockers": {}
+      },
+      {
+        "id": "button:Поиск по сайту…Ctrl K",
+        "kind": "chrome:static",
+        "rect": {
+          "l": 98,
+          "t": 7,
+          "w": 282,
+          "h": 38
+        },
+        "usable": 0.78,
+        "blockers": {
+          "button:Переключить тему": 2
+        }
+      },
+      {
+        "id": "button:К Христу →",
+        "kind": "chrome:static",
+        "rect": {
+          "l": 16,
+          "t": 113,
+          "w": 103,
+          "h": 44
+        },
+        "usable": 1,
+        "blockers": {}
+      },
+      {
+        "id": "button:Эпохи",
+        "kind": "chrome:static",
+        "rect": {
+          "l": 125,
+          "t": 113,
+          "w": 69,
+          "h": 44
+        },
+        "usable": 1,
+        "blockers": {}
+      },
+      {
+        "id": "button:Навигатор",
+        "kind": "chrome:static",
+        "rect": {
+          "l": 200,
+          "t": 113,
+          "w": 96,
+          "h": 44
+        },
+        "usable": 1,
+        "blockers": {}
+      },
+      {
+        "id": "button:Мф / Лк",
+        "kind": "chrome:static",
+        "rect": {
+          "l": 302,
+          "t": 113,
+          "w": 86,
+          "h": 44
+        },
+        "usable": 0.67,
+        "blockers": {
+          "other:HEADER": 3
+        }
+      },
+      {
+        "id": "button:Тур",
+        "kind": "chrome:static",
+        "rect": {
+          "l": 394,
+          "t": 113,
+          "w": 50,
+          "h": 44
+        },
+        "usable": null,
+        "blockers": {}
+      },
+      {
+        "id": "button:Классический граф",
+        "kind": "chrome:static",
+        "rect": {
+          "l": 450,
+          "t": 113,
+          "w": 159,
+          "h": 44
+        },
+        "usable": null,
+        "blockers": {}
+      },
+      {
+        "id": "button:Скопировать цитату",
+        "kind": "chrome:relative",
+        "rect": {
+          "l": 7,
+          "t": 821,
+          "w": 36,
+          "h": 36
+        },
+        "usable": 0,
+        "blockers": {
+          "other:HTML": 6
+        }
+      },
+      {
+        "id": "button:Переключить тему",
+        "kind": "chrome:static",
+        "rect": {
+          "l": 328,
+          "t": 22,
+          "w": 44,
+          "h": 44
+        },
+        "usable": 1,
+        "blockers": {}
+      },
+      {
+        "id": "button:Открыть поиск",
+        "kind": "chrome:static",
+        "rect": {
+          "l": 328,
+          "t": 68,
+          "w": 44,
+          "h": 44
+        },
+        "usable": 1,
+        "blockers": {}
+      }
+    ],
+    "clickTests": [
+      {
+        "control": "button:Поиск по сайту…Ctrl K",
+        "cx": 239,
+        "cy": 26,
+        "changed": true,
+        "before": {
+          "theme": "light",
+          "search": false
+        },
+        "after": {
+          "theme": "light",
+          "search": false,
+          "dialog": true
+        }
+      },
+      {
+        "control": "button:Мф / Лк",
+        "cx": 345,
+        "cy": 135,
+        "changed": true,
+        "before": {
+          "theme": "light",
+          "search": false
+        },
+        "after": {
+          "theme": "light",
+          "search": false,
+          "dialog": true
+        }
+      }
+    ]
+  },
+  "landscape": {
+    "sceneNodes": 21,
+    "paintedOk": 5,
+    "paintedBlocked": 0,
+    "envBlockedOnly": 0,
+    "worstPainted": [
+      {
+        "id": "cluster:abraham-descendants",
+        "kind": "cluster",
+        "usable": null,
+        "blockers": {},
+        "painted": {
+          "w": 196,
+          "h": 53
+        }
+      },
+      {
+        "id": "cluster:esau-edom",
+        "kind": "cluster",
+        "usable": null,
+        "blockers": {},
+        "painted": {
+          "w": 196,
+          "h": 53
+        }
+      },
+      {
+        "id": "cluster:tribes-12",
+        "kind": "cluster",
+        "usable": null,
+        "blockers": {},
+        "painted": {
+          "w": 196,
+          "h": 53
+        }
+      },
+      {
+        "id": "cluster:levites",
+        "kind": "cluster",
+        "usable": null,
+        "blockers": {},
+        "painted": {
+          "w": 196,
+          "h": 53
+        }
+      },
+      {
+        "id": "cluster:priests",
+        "kind": "cluster",
+        "usable": null,
+        "blockers": {},
+        "painted": {
+          "w": 196,
+          "h": 53
+        }
+      },
+      {
+        "id": "cluster:house-of-david",
+        "kind": "cluster",
+        "usable": null,
+        "blockers": {},
+        "painted": {
+          "w": 196,
+          "h": 53
+        }
+      },
+      {
+        "id": "cluster:matthew-1",
+        "kind": "cluster",
+        "usable": null,
+        "blockers": {},
+        "painted": {
+          "w": 196,
+          "h": 53
+        }
+      },
+      {
+        "id": "cluster:luke-3",
+        "kind": "cluster",
+        "usable": null,
+        "blockers": {},
+        "painted": {
+          "w": 196,
+          "h": 53
+        }
+      }
+    ],
+    "chrome": [
+      {
+        "id": "button:Назад",
+        "kind": "chrome:static",
+        "rect": {
+          "l": 10,
+          "t": 7,
+          "w": 38,
+          "h": 38
+        },
+        "usable": 1,
+        "blockers": {}
+      },
+      {
+        "id": "button:Поиск по сайту…Ctrl K",
+        "kind": "chrome:static",
+        "rect": {
+          "l": 98,
+          "t": 7,
+          "w": 736,
+          "h": 38
+        },
+        "usable": 1,
+        "blockers": {}
+      },
+      {
+        "id": "button:К Христу →",
+        "kind": "chrome:static",
+        "rect": {
+          "l": 277,
+          "t": 65,
+          "w": 103,
+          "h": 44
+        },
+        "usable": 1,
+        "blockers": {}
+      },
+      {
+        "id": "button:Эпохи",
+        "kind": "chrome:static",
+        "rect": {
+          "l": 386,
+          "t": 65,
+          "w": 69,
+          "h": 44
+        },
+        "usable": 1,
+        "blockers": {}
+      },
+      {
+        "id": "button:Навигатор",
+        "kind": "chrome:static",
+        "rect": {
+          "l": 461,
+          "t": 65,
+          "w": 96,
+          "h": 44
+        },
+        "usable": 1,
+        "blockers": {}
+      },
+      {
+        "id": "button:Мф / Лк",
+        "kind": "chrome:static",
+        "rect": {
+          "l": 563,
+          "t": 65,
+          "w": 86,
+          "h": 44
+        },
+        "usable": 1,
+        "blockers": {}
+      },
+      {
+        "id": "button:Тур",
+        "kind": "chrome:static",
+        "rect": {
+          "l": 655,
+          "t": 65,
+          "w": 50,
+          "h": 44
+        },
+        "usable": 1,
+        "blockers": {}
+      },
+      {
+        "id": "button:Классический граф",
+        "kind": "chrome:static",
+        "rect": {
+          "l": 711,
+          "t": 65,
+          "w": 159,
+          "h": 44
+        },
+        "usable": 0.5,
+        "blockers": {
+          "button:Переключить тему": 1,
+          "button:Открыть поиск": 2
+        }
+      },
+      {
+        "id": "button:Скопировать цитату",
+        "kind": "chrome:relative",
+        "rect": {
+          "l": 7,
+          "t": 405,
+          "w": 36,
+          "h": 36
+        },
+        "usable": null,
+        "blockers": {}
+      },
+      {
+        "id": "button:Переключить тему",
+        "kind": "chrome:static",
+        "rect": {
+          "l": 762,
+          "t": 28,
+          "w": 44,
+          "h": 44
+        },
+        "usable": 1,
+        "blockers": {}
+      },
+      {
+        "id": "button:Открыть поиск",
+        "kind": "chrome:static",
+        "rect": {
+          "l": 762,
+          "t": 74,
+          "w": 44,
+          "h": 44
+        },
+        "usable": 1,
+        "blockers": {}
+      }
+    ],
+    "clickTests": [
+      {
+        "control": "button:Классический граф",
+        "cx": 791,
+        "cy": 87,
+        "changed": true,
+        "before": {
+          "theme": "light",
+          "search": false
+        },
+        "after": {
+          "theme": "light",
+          "search": false,
+          "dialog": true
+        }
+      },
+      {
+        "control": "button:Скопировать цитату",
+        "cx": 25,
+        "cy": 423,
+        "changed": true,
+        "before": {
+          "theme": "light",
+          "search": false
+        },
+        "after": {
+          "theme": "light",
+          "search": false,
+          "dialog": true
+        }
+      }
+    ]
+  }
+}
