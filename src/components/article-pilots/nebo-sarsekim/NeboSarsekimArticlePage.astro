@@ -155,7 +155,7 @@ const siteConfig = {version:1,site:{id:'gb-strength',name:SITE.name,baseUrl:SITE
       var close = document.querySelector('[data-artifact-close]');
       if (!dialog || !trigger || !close || dialog.dataset.bound) return;
       dialog.dataset.bound = '1';
-      trigger.addEventListener('click', function () { if (!dialog.open) dialog.showModal(); });
+      trigger.addEventListener('click', function () { if (!dialog.open) { trigger.focus({ preventScroll: true }); dialog.showModal(); } });
       close.addEventListener('click', function () { dialog.close(); });
       dialog.addEventListener('click', function (event) { if (event.target === dialog) dialog.close(); });
     })();
