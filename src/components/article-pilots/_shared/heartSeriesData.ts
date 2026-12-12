@@ -43,6 +43,9 @@ export interface HeartSeriesItem {
   /** Rail/sheet thumbnail image (…-600w.webp basename) or null → the roman
    *  placeholder tile (labels ignore this — they render a ribbon). */
   thumbImg: string | null;
+  /** Dedicated neighbour-card cover. Kept separate from rail/sheet imagery so
+   *  those surfaces can intentionally omit thumbnails without blanking cards. */
+  cardCoverImage?: string | null;
   /** Leather ribbon bookmark for label entries. */
   ribbon?: { word: string; ornament: 'lily' | 'book'; variant?: 'default' | 'reference' };
   /** Short mark shown in the rail .gbs2-pn prefix for labels («Пролог», «Справ.»). */
@@ -86,6 +89,7 @@ export const HEART_SERIES_ITEMS: HeartSeriesItem[] = [
     sheetTitle: 'Испорчено ли сердце верующего?',
     sheetSub: 'Иеремия 17',
     thumbImg: null,
+    cardCoverImage: 'og-krajne-isporcheno-600w.webp',
     cardTitle: 'Крайне ли испорчено сердце верующего?',
     cardDesc: 'Иеремия 17: исторический фон, два образа доверия и диагноз сердца, который нельзя выносить за скобки Евангелия.',
   },
@@ -99,6 +103,7 @@ export const HEART_SERIES_ITEMS: HeartSeriesItem[] = [
     sheetTitle: 'Римлянам 7',
     sheetSub: 'Верующий или неверующий?',
     thumbImg: null,
+    cardCoverImage: 'og-rimlyanam-7-600w.webp',
     cardTitle: 'Римлянам 7: верующий, неверующий или человек под законом?',
     cardDesc: 'Три главные позиции, Ллойд-Джонс, TMSJ и пастырский вывод о войне внутри христианина.',
   },

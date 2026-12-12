@@ -9,6 +9,7 @@ import { existsSync } from 'node:fs';
 import { join, extname, dirname } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { createRequire } from 'node:module';
+import { spawnSync } from 'node:child_process';
 
 const require = createRequire(import.meta.url);
 const { chromium, webkit } = require('playwright');
@@ -524,6 +525,18 @@ try {
 } finally {
   await browser?.close().catch(() => {});
   await new Promise((resolve) => server.close(resolve));
+}
+
+// The WebKit job also exercises the bounded Heart neighbour-card visual
+// contract against its production-like dist, independent of generic route
+// touch/scroll coverage.
+if (ENGINE === 'webkit') {
+  const layout = spawnSync(process.execPath, [join(ROOT, 'scripts/series-layout-browser-contract.mjs')], {
+    cwd: ROOT, stdio: 'inherit', windowsHide: true,
+    env: { ...process.env, GB_LAYOUT_ENGINES: 'webkit' },
+  });
+  if (layout.error) throw layout.error;
+  if (layout.status !== 0) process.exitCode = layout.status || 1;
 }
 
 if (scheduledCases < 1 || completedCases !== scheduledCases) {

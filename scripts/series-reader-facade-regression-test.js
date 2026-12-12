@@ -10,6 +10,7 @@ const ROOT = path.resolve(__dirname, '..');
 const FACADE = path.join(ROOT, 'src/components/article-pilots/_shared/series/SeriesReaderChrome.astro');
 const SERIES_LAYOUT = path.join(ROOT, 'src/layouts/SeriesArticleLayout.astro');
 const HEART_SERIES_DATA = path.join(ROOT, 'src/components/article-pilots/_shared/heartSeriesData.ts');
+const HEART_SERIES_NEXT = path.join(ROOT, 'src/components/article-pilots/_shared/HeartSeriesNext.astro');
 const MOBILE_BAR = path.join(ROOT, 'src/components/article-pilots/gill-series/GillSeriesMobileBar.astro');
 const ANALYTICS_STUDY = path.join(ROOT, 'src/components/article-pilots/gill-series/GillAnalyticsStudy.astro');
 const SERIES_CONFIG = path.join(ROOT, 'src/components/article-pilots/_shared/series/seriesConfig.ts');
@@ -61,6 +62,24 @@ assert.ok(heartProgress, 'heartProgress implementation must remain present');
 assert.match(heartProgress[0], /const item = heartItem\(pageId\);/, 'heartProgress must fail closed through heartItem');
 assert.match(heartProgress[0], /partMin:\s*item\.minutes/, 'heartProgress must use the validated item');
 assert.doesNotMatch(heartProgress[0], /HEART_SERIES_ITEMS\[idx\]\.minutes/, 'heartProgress must not dereference an unchecked index');
+
+// Neighbour cards own a separate cover field from the rail/sheet thumbnails.
+// The two confirmed original covers must remain available to those cards,
+// while missing later covers render an intentional Roman-numeral fallback.
+const heartSeriesNext = fs.readFileSync(HEART_SERIES_NEXT, 'utf8');
+assert.match(heartSeriesData, /thumbImg: null,\s+cardCoverImage: 'og-krajne-isporcheno-600w\.webp'/,
+  'Krajne neighbour card must retain its confirmed original cover without restoring rail imagery');
+assert.match(heartSeriesData, /thumbImg: null,\s+cardCoverImage: 'og-rimlyanam-7-600w\.webp'/,
+  'Romans 7 neighbour card must retain its confirmed original cover without restoring rail imagery');
+for (const image of ['og-krajne-isporcheno-600w.webp', 'og-rimlyanam-7-600w.webp']) {
+  assert.ok(fs.existsSync(path.join(ROOT, 'images', image)), `neighbour-card cover must exist: ${image}`);
+}
+assert.match(heartSeriesNext, /coverStyle\(n\.item\.cardCoverImage\)/,
+  'neighbour cards must read their dedicated cover field, not rail/sheet thumbnails');
+assert.doesNotMatch(heartSeriesNext, /coverStyle\(n\.item\.thumbImg\)/,
+  'rail/sheet thumbnail policy must not erase neighbour-card covers');
+assert.match(heartSeriesNext, /!n\.item\.cardCoverImage && heartRoman\(n\.item\.id\)/,
+  'a card without an approved image must render an intentional Roman-numeral fallback');
 
 const mobileBar = fs.readFileSync(MOBILE_BAR, 'utf8');
 const analyticsStudy = fs.readFileSync(ANALYTICS_STUDY, 'utf8');
