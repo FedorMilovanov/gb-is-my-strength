@@ -1,0 +1,53 @@
+{
+  "page": {
+    "path": "/tmp/dist70/dist/rodosloviye/index.html",
+    "bytes": 333892
+  },
+  "island": {
+    "client": "only",
+    "componentUrl": "/_astro/GenealogyTree.BhGVMHNs.js",
+    "propsBytes": 194368,
+    "shareOfPagePercent": 89.1
+  },
+  "graph": {
+    "persons": 154,
+    "relations": 181,
+    "fatherEdges": 147,
+    "motherEdges": 23,
+    "spouseLinks": 20,
+    "missingParentTargets": 0,
+    "childMirrorMismatches": 0,
+    "components": 1,
+    "componentSizes": [
+      154
+    ],
+    "goldenPathLength": 75,
+    "messiah": "jesus"
+  },
+  "names": {
+    "withHebrew": 105,
+    "withGreek": 3,
+    "withNeither": 47,
+    "hebrewSlotNotHebrew": [],
+    "greekSlotNotGreek": []
+  },
+  "parity": {
+    "persons": true,
+    "evidence": true
+  },
+  "visible": {
+    "personNamesOutsideIsland": 1,
+    "personNamesInBody": 1,
+    "sampleNames": [
+      "Адам"
+    ],
+    "jsonLdTypes": [
+      "Organization",
+      "WebSite",
+      "WebPage",
+      "BreadcrumbList"
+    ],
+    "jsonLdPersonNodes": 0,
+    "fallbackHeading": true
+  }
+}
