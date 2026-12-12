@@ -164,6 +164,7 @@ for (const slug of GILL_ORDER) {
 // publication boundary instead of recreating per-card bindings.
 const catalogMain = read('src/components/articles/ArticlesMain.astro');
 const catalogLibrary = read('src/components/articles/ArticlesLibrarySection.astro');
+const publicationAdmission = read('src/lib/editorial-update-admission.mjs');
 const retiredCatalogRel = 'src/components/articles/ArticlesPublicationsSection.astro';
 if (catalogMain.includes("import ArticlesLibrarySection from './ArticlesLibrarySection.astro';")
     && catalogMain.includes('<ArticlesLibrarySection />')) {
@@ -179,7 +180,10 @@ if (catalogLibrary.includes("import searchManifest from '../../../data/search-ma
     && catalogLibrary.includes("item.type === 'article' && routeIsPublished(item)")
     && catalogLibrary.includes("item.type === 'series' && routeIsPublished(item)")
     && catalogLibrary.includes("const owner = productionRoutes[String(item.url || '').split('#')[0]];")
-    && catalogLibrary.includes("return owner?.status === 'production-dist' && !held(owner) && !held(item);")
+    && catalogLibrary.includes("return isPublishedRoute(item, owner);")
+    && catalogLibrary.includes("import { hasExplicitUpdateDate, isPublishedRoute } from '../../lib/editorial-update-admission.mjs';")
+    && publicationAdmission.includes("return owner?.status === 'production-dist' && !held(owner) && !held(item);")
+    && publicationAdmission.includes("'PUBLICATION_HOLD'")
     && catalogLibrary.includes("const manifestItems = searchManifest.items as CatalogItem[];")
     && catalogLibrary.includes("const productionRoutes = pageOwnership.routes as Record<string, PublicationRecord>;")) {
   ok('articles catalog derives membership/readTime from current publication authorities');

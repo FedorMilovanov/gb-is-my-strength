@@ -4,9 +4,23 @@ import { createServer } from 'node:http';
 import { readFile, mkdir } from 'node:fs/promises';
 import { resolve, extname, join, sep } from 'node:path';
 import { chromium } from 'playwright';
+import { isPublishedRoute } from '../src/lib/editorial-update-admission.mjs';
 
 const root = process.cwd();
 const dist = resolve(root, 'dist');
+const ledger = JSON.parse(await readFile(resolve(root, 'data/editorial-updates.json'), 'utf8'));
+const manifest = JSON.parse(await readFile(resolve(root, 'data/search-manifest.json'), 'utf8'));
+const ownership = JSON.parse(await readFile(resolve(root, 'migration/page-ownership.json'), 'utf8'));
+const published = ledger.entries.filter(e => e.status === 'published').sort((a, b) => Date.parse(b.date) - Date.parse(a.date));
+const expectedCatalog = manifest.items.filter(i => i.type === 'article' && isPublishedRoute(i, ownership.routes[String(i.url || '').split('#')[0]])).map(i => i.url).sort();
+const latestByRoute = new Map();
+for (const e of published) if (!latestByRoute.has(e.articleUrl)) latestByRoute.set(e.articleUrl, e);
+const publicationDates = manifest.items.filter(i => expectedCatalog.includes(i.url) && !latestByRoute.has(i.url) && Number.isFinite(Date.parse(i.publishedTime)))
+  .map(i => ({ url: i.url, date: i.publishedTime, stamp: Date.parse(i.publishedTime) }));
+const stamps = publicationDates.map(i => i.stamp).sort((a, b) => b - a);
+const cutoff = stamps[Math.min(4, stamps.length - 1)] ?? Infinity;
+const expectedNew = publicationDates.filter(i => i.stamp >= cutoff).map(i => i.url).sort();
+const expectedUpdated = [...latestByRoute.keys()].sort();
 const report = resolve(root, 'reports', 'editorial-updates-browser');
 const mime = {
   '.html': 'text/html; charset=utf-8',
@@ -198,12 +212,96 @@ try {
       await page.goto(base + route, { waitUntil: 'domcontentloaded' });
       const root = route === '/' ? '[data-editorial-carousel]' : '[data-update-archive]';
       const item = route === '/' ? '[data-ed-entry]' : '[data-update-entry]';
-      const first = page.locator(root + ' ' + item).first();
-      const filter = page.locator(root + ' [data-ed-filter], ' + root + ' [data-update-filter]').first();
-      check(await first.isVisible(), route + ' no-JS content remains visible');
-      check(!(await filter.isVisible()), route + ' no-JS inactive filters are hidden');
+      const expected = route === '/' ? published.slice(0, 5) : published;
+      const cards = page.locator(root + ' ' + item);
+      check(await cards.count() === expected.length, route + ' no-JS complete event inventory');
+      const controls = page.locator(root + ' [data-ed-filter], ' + root + ' [data-update-filter], ' + root + ' [data-ed-prev], ' + root + ' [data-ed-next], ' + root + ' [data-update-prev], ' + root + ' [data-update-next]');
+      for (const control of await controls.all()) check(!(await control.isVisible()), route + ' no-JS inactive control hidden');
+      for (const event of expected) {
+        const href = event.articleUrl + '#' + event.anchor;
+        const matches = cards.locator('a[href="' + href + '"]');
+        check(await matches.count() > 0, route + ' has event link ' + event.id);
+        const target = matches.last();
+        check(await target.isVisible(), route + ' no-JS event link visible ' + event.id);
+        await target.scrollIntoViewIfNeeded();
+        await target.click();
+        check(new URL(page.url()).pathname + new URL(page.url()).hash === href, route + ' no-JS event navigation ' + event.id);
+        check(await page.locator('[id="' + event.anchor + '"]').count() === 1, 'unique target ' + event.id);
+        await page.goto(base + route, { waitUntil: 'domcontentloaded' });
+      }
     } finally {
       await context.close();
+    }
+  }
+
+  if (process.env.GB_TOUCH_ONLY !== '1') {
+    for (const width of [320, 1440]) {
+      const context = await browser.newContext({ viewport: { width, height: 900 }, javaScriptEnabled: false });
+      try {
+        const page = await context.newPage();
+        const response = await page.goto(base + '/articles/', { waitUntil: 'domcontentloaded' });
+        check(response?.ok(), 'catalog HTTP ' + width);
+        const actual = await page.locator('[data-catalog-route]').evaluateAll(nodes => nodes.map(n => n.getAttribute('data-catalog-route')).sort());
+        check(JSON.stringify(actual) === JSON.stringify(expectedCatalog), 'catalog complete unique route inventory ' + width);
+        check(!(await page.locator('[data-catalog-filters]').isVisible()), 'catalog no-JS inactive filter hidden ' + width);
+        check(await page.locator('[data-catalog-new-publication]').count() === expectedNew.length, 'catalog initial publication markers ' + width);
+        const markers = page.locator('[data-catalog-editorial-update]');
+        check(await markers.count() === latestByRoute.size, 'catalog one marker per updated route ' + width);
+        for (const [route, update] of latestByRoute) {
+          const card = page.locator('[data-catalog-route="' + route + '"]');
+          check(await card.count() === 1 && await card.getAttribute('href') === route, 'catalog canonical link ' + route);
+          const marker = card.locator('[data-catalog-editorial-update]');
+          check(await marker.count() === 1 && await marker.getAttribute('data-catalog-editorial-update') === update.id, 'latest event ' + route);
+          check(await marker.locator('time').getAttribute('datetime') === update.date && await marker.isVisible(), 'catalog update date ' + route);
+        }
+        check(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth + 1), 'catalog no horizontal overflow ' + width);
+        await page.screenshot({ path: resolve(report, 'catalog-' + width + '.png'), fullPage: true });
+      } finally { await context.close(); }
+    }
+  }
+
+  if (process.env.GB_TOUCH_ONLY !== '1') {
+    for (const width of [320, 390, 768, 1440]) {
+      for (const colorScheme of ['light', 'dark']) {
+        const context = await browser.newContext({ viewport: { width, height: 900 }, colorScheme, hasTouch: width <= 768, reducedMotion: 'reduce' });
+        try {
+          const page = await context.newPage();
+          await page.goto(base + '/articles/', { waitUntil: 'domcontentloaded' });
+          const filter = page.locator('[data-catalog-filters]');
+          await filter.waitFor({ state: 'visible' });
+          const visibleRoutes = () => page.locator('[data-catalog-route]:visible').evaluateAll(nodes => nodes.map(n => n.getAttribute('data-catalog-route')).sort());
+          const assertMode = async (mode, expected) => {
+            check(JSON.stringify(await visibleRoutes()) === JSON.stringify(expected), 'catalog filter ' + mode + ' ' + width + ' ' + colorScheme);
+            check(await filter.locator('[aria-pressed="true"]').count() === 1 && await filter.locator('[data-catalog-filter="' + mode + '"]').getAttribute('aria-pressed') === 'true', 'catalog selected filter ' + mode);
+            check((await filter.locator('[data-catalog-filter-status]').innerText()).endsWith(': ' + expected.length), 'catalog filter count ' + mode);
+            for (const topic of await page.locator('[data-catalog-topic]').all()) {
+              const id = await topic.getAttribute('data-catalog-topic');
+              const nav = page.locator('[data-catalog-topic-nav="' + id + '"]');
+              const count = await topic.locator('[data-catalog-route]:visible').count();
+              check(await topic.isVisible() === (count > 0) && await nav.isVisible() === (count > 0), 'catalog topic/nav parity ' + id);
+              check(await nav.locator('[data-catalog-topic-count]').textContent() === String(count), 'catalog topic count ' + id);
+            }
+            check(await page.locator('[data-catalog-filter-empty]').isVisible() === (expected.length === 0), 'catalog empty state ' + mode);
+            check(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth + 1), 'catalog no filter overflow ' + mode);
+          };
+          await assertMode('all', expectedCatalog);
+          await filter.locator('[data-catalog-filter="new"]').focus();
+          await page.keyboard.press('Enter');
+          await assertMode('new', expectedNew);
+          const updated = filter.locator('[data-catalog-filter="updated"]');
+          if (width <= 768) await updated.tap(); else await updated.click();
+          await assertMode('updated', expectedUpdated);
+          await filter.scrollIntoViewIfNeeded();
+          await page.screenshot({ path: resolve(report, 'catalog-filter-' + width + '-' + colorScheme + '.png') });
+          // Print lifecycle is intentionally checked separately from screen mode.
+          await page.evaluate(() => window.dispatchEvent(new Event('beforeprint')));
+          await assertMode('all', expectedCatalog);
+          await page.evaluate(() => window.dispatchEvent(new Event('afterprint')));
+          await assertMode('updated', expectedUpdated);
+          await filter.locator('[data-catalog-filter="all"]').click();
+          await assertMode('all', expectedCatalog);
+        } finally { await context.close(); }
+      }
     }
   }
 
