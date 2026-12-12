@@ -2,13 +2,12 @@
 /**
  * AvraamMap — native body for /karty/avraam/.
  *
- * Self-contained full-screen interactive Abraham map. Loads the shared
- * map-engine.js and delegates route loading/render lifecycle to the shared MapEngine bootstrap.
- * Replaces the old cinematic-only avraam-app.js with free exploration engine.
+ * W13 is the selected Atlas edition. See AGENTS.md here before replacing its mount.
  *
  * The complete editorial text remains the no-JS fallback; initialization
  * failures receive the same shared visible recovery surface as Ishod.
  */
+import AtlasRelease from './AtlasRelease.astro';
 import MapRuntimeFallback from '@/components/karty/_shared/MapRuntimeFallback.astro';
 ---
 <a class="map-skip-link" data-map-skip-link href="#stage">Перейти к интерактивной карте</a>
@@ -118,34 +117,5 @@ import MapRuntimeFallback from '@/components/karty/_shared/MapRuntimeFallback.as
   description="Для свободного исследования карты нужен JavaScript. Полная текстовая версия маршрута, этапов и источников раскрыта на этой странице."
   archaeologyMapId="avraam"
 />
-<section
-  id="stage"
-  data-map-stage
-  data-map-state="loading"
-  aria-busy="true"
-  aria-label="Интерактивная карта пути Авраама"
-  tabindex="-1"
-  style="position:fixed;inset:0;background:#070a10"
-></section>
+<AtlasRelease />
 </main>
-<script is:inline src="../_engine/map-engine.js"></script>
-<script is:inline>
-(function(){
-  // Avraam-specific presentation stays route-owned; lifecycle is shared by MapEngine.
-  var style = document.createElement('style');
-  style.textContent = `
-    .me-sig-light-node { fill: rgba(232,200,121,0.2) }
-  `;
-  document.head.appendChild(style);
-
-  if (window.GBMapRuntime && typeof window.GBMapRuntime.bootEngineRoute === 'function') {
-    window.GBMapRuntime.bootEngineRoute({
-      container: '#stage',
-      routeUrl: 'route.json',
-      baseGeoUrl: 'base.svg',
-      errorTitle: 'Карта пути Авраама временно недоступна',
-      logLabel: 'avraam'
-    });
-  }
-})();
-</script>
