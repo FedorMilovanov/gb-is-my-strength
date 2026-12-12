@@ -164,6 +164,9 @@ async function assertCorridorVisibility(page, expected) {
   return issues;
 }
 
+const UI_CLASSES = ['.spine', '.dive-btn', '.home-btn', '.g9', '.dossier', '.place-card', '.stage-strip'];
+const FORBIDDEN_CLASSES = ['zoomed', 'z2', 'z3', 'z4'];
+
 // Intercept only the requested document. Both raster sizes consume the same
 // generated HTML; old files on the HTTP server cannot supply sheet geometry.
 async function openCurrentSheet(page, url, html) {
