@@ -1,0 +1,65 @@
+{
+  "ts": "2026-12-12T02:39:50.534Z",
+  "steps": [
+    {
+      "name": "Семья Авраама",
+      "click": {
+        "x": 214,
+        "y": 714,
+        "w": 265,
+        "h": 59,
+        "topTag": "text",
+        "topOwner": "abraham-descendants"
+      },
+      "sceneAfter": "l1-abraham-family"
+    },
+    {
+      "name": "Дом Давида",
+      "click": {
+        "x": 214,
+        "y": 1449,
+        "w": 265,
+        "h": 59,
+        "topOwner": null
+      },
+      "sceneAfter": "l0"
+    },
+    {
+      "name": "12 колен Израиля",
+      "click": {
+        "x": 214,
+        "y": 1044,
+        "w": 265,
+        "h": 59,
+        "topOwner": null
+      },
+      "sceneAfter": "l0"
+    }
+  ],
+  "Семья Авраама": {
+    "scene": "l1-abraham-family",
+    "nodes": 31,
+    "graph": {
+      "w": 320,
+      "h": 246,
+      "x": 43,
+      "y": 352
+    },
+    "svg": {
+      "w": 390,
+      "h": 633,
+      "top": 155
+    },
+    "viewport": {
+      "w": 390,
+      "h": 844
+    },
+    "areaShare": 0.24,
+    "gapAbove": 352,
+    "gapBelow": 245,
+    "fontMin": 10,
+    "fontMedian": 11,
+    "visibleNodes": 31,
+    "nodesBelow36": 25
+  }
+}

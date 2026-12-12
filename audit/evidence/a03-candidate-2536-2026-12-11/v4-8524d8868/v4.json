@@ -1,0 +1,64 @@
+{
+  "desktop": {
+    "cards": 20,
+    "minCard": {
+      "w": 110.7,
+      "h": 33.6
+    },
+    "below36": 7,
+    "fanDots": 0,
+    "errors": []
+  },
+  "mobile": {
+    "cards": 20,
+    "minCard": {
+      "w": 265,
+      "h": 59.4
+    },
+    "below36": 0,
+    "fanDots": 0,
+    "errors": []
+  },
+  "landscape": {
+    "cards": 20,
+    "minCard": {
+      "w": 72.4,
+      "h": 22
+    },
+    "below36": 20,
+    "fanDots": 0,
+    "errors": []
+  },
+  "landscape-alt": {
+    "cards": 20,
+    "minCard": {
+      "w": 72.4,
+      "h": 22
+    },
+    "below36": 20,
+    "fanDots": 0,
+    "errors": []
+  },
+  "legal": {
+    "hit": null,
+    "cls": null,
+    "x": 708,
+    "y": 751
+  },
+  "legalAfterClick": {
+    "legalText": false,
+    "nonBio": false,
+    "insp": true
+  },
+  "print": {
+    "buttons": 2,
+    "sample": [
+      "",
+      ""
+    ],
+    "svgW": 1440,
+    "pageW": 1440,
+    "pdfBytes": 415574,
+    "pdfPages": 4
+  }
+}

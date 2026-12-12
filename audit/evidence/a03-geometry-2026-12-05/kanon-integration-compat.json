@@ -1,0 +1,132 @@
+{
+  "generatedAt": "2026-12-09T13:26:09.019Z",
+  "base": "PR #2448 head 71b2d960 (unpatched)",
+  "patched": "same tree + four A03 patches",
+  "routes": "PR #2466 KANON route bytes 6c271ab17",
+  "rows": [
+    {
+      "slug": "avraam",
+      "baseError": null,
+      "patchedError": null,
+      "baseSha256": "1f0fe91ab2e7608a93e20823e95d89505b04b325901957e5ff98404fce06b40c",
+      "patchedSha256": "1f0fe91ab2e7608a93e20823e95d89505b04b325901957e5ff98404fce06b40c",
+      "baseBytes": 92378,
+      "patchedBytes": 92378,
+      "parity": "byte-identical",
+      "pass": true
+    },
+    {
+      "slug": "early-church",
+      "baseError": null,
+      "patchedError": null,
+      "baseSha256": "643f1bd4361f41fda5e210422ad301c59ec965793f6c69080b698ed7cbecb5b9",
+      "patchedSha256": "643f1bd4361f41fda5e210422ad301c59ec965793f6c69080b698ed7cbecb5b9",
+      "baseBytes": 71889,
+      "patchedBytes": 71889,
+      "parity": "byte-identical",
+      "pass": true
+    },
+    {
+      "slug": "ishod",
+      "baseError": "Atlas effective route: route gap boundary is no longer valid",
+      "patchedError": null,
+      "baseSha256": null,
+      "patchedSha256": "1417e5ca2aa29242ced5726a41bc547516bf54984f8e597970fafe2e4ef29c58",
+      "baseBytes": null,
+      "patchedBytes": 76652,
+      "parity": "unpatched rejects, patched renders",
+      "pass": true
+    },
+    {
+      "slug": "maccabim",
+      "baseError": null,
+      "patchedError": null,
+      "baseSha256": "aed619062249e39113d3a72842fee15f8eb0d6636d91d8381135eb7a966c2470",
+      "patchedSha256": "aed619062249e39113d3a72842fee15f8eb0d6636d91d8381135eb7a966c2470",
+      "baseBytes": 74271,
+      "patchedBytes": 74271,
+      "parity": "byte-identical",
+      "pass": true
+    },
+    {
+      "slug": "melachim",
+      "baseError": null,
+      "patchedError": null,
+      "baseSha256": "f9da4d45e4ff6f868062c3b06b4d11ee571a8f224497a03b3150a75498967b3d",
+      "patchedSha256": "f9da4d45e4ff6f868062c3b06b4d11ee571a8f224497a03b3150a75498967b3d",
+      "baseBytes": 74699,
+      "patchedBytes": 74699,
+      "parity": "byte-identical",
+      "pass": true
+    },
+    {
+      "slug": "nachalo",
+      "baseError": null,
+      "patchedError": null,
+      "baseSha256": "29621c5882462a30b2654e1bc22650b95023161e6f4915c4fb40e42b0ddcb7d5",
+      "patchedSha256": "29621c5882462a30b2654e1bc22650b95023161e6f4915c4fb40e42b0ddcb7d5",
+      "baseBytes": 33493,
+      "patchedBytes": 33493,
+      "parity": "byte-identical",
+      "pass": true
+    },
+    {
+      "slug": "pavel",
+      "baseError": null,
+      "patchedError": null,
+      "baseSha256": "ecd7924e3eb1f0660ee23012d06b90a5f2992420d7131b4dd772e0e69b5dd097",
+      "patchedSha256": "ecd7924e3eb1f0660ee23012d06b90a5f2992420d7131b4dd772e0e69b5dd097",
+      "baseBytes": 35726,
+      "patchedBytes": 35726,
+      "parity": "byte-identical",
+      "pass": true
+    },
+    {
+      "slug": "revelation",
+      "baseError": null,
+      "patchedError": null,
+      "baseSha256": "ad0cd3711b363c3df5d09f0c0f5cc6bc4fe8ff3b8cd9d777e2d9623ae80a0116",
+      "patchedSha256": "ad0cd3711b363c3df5d09f0c0f5cc6bc4fe8ff3b8cd9d777e2d9623ae80a0116",
+      "baseBytes": 28812,
+      "patchedBytes": 28812,
+      "parity": "byte-identical",
+      "pass": true
+    },
+    {
+      "slug": "shoftim",
+      "baseError": null,
+      "patchedError": null,
+      "baseSha256": "bfe443831374c8a4dfdb57d3b21560ff03ebff7eefd45a0b38ab08b63e500d16",
+      "patchedSha256": "bfe443831374c8a4dfdb57d3b21560ff03ebff7eefd45a0b38ab08b63e500d16",
+      "baseBytes": 73415,
+      "patchedBytes": 73415,
+      "parity": "byte-identical",
+      "pass": true
+    },
+    {
+      "slug": "shvatim",
+      "baseError": null,
+      "patchedError": null,
+      "baseSha256": "d4558e47063e47a96e4993a876d2a49a659ea2bf132d3d00ebea9d8e8f8d5439",
+      "patchedSha256": "d4558e47063e47a96e4993a876d2a49a659ea2bf132d3d00ebea9d8e8f8d5439",
+      "baseBytes": 74455,
+      "patchedBytes": 74455,
+      "parity": "byte-identical",
+      "pass": true
+    },
+    {
+      "slug": "yeshua",
+      "baseError": null,
+      "patchedError": null,
+      "baseSha256": "f128ece50ad24a39b1674e487ff53dd65b5eed10e4ca9dff4418abdffe4288e3",
+      "patchedSha256": "f128ece50ad24a39b1674e487ff53dd65b5eed10e4ca9dff4418abdffe4288e3",
+      "baseBytes": 71580,
+      "patchedBytes": 71580,
+      "parity": "byte-identical",
+      "pass": true
+    }
+  ],
+  "identical": 10,
+  "comparable": 10,
+  "pass": true
+}

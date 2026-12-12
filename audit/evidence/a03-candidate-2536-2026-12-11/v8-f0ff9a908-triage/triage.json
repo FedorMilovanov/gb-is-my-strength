@@ -1,0 +1,666 @@
+{
+  "ts": "2026-12-12T02:38:02.037Z",
+  "url": "http://127.0.0.1:8105/rodosloviye/?atlas=svg",
+  "desktop": {
+    "items": 81,
+    "sceneItems": 49,
+    "chromeItems": 32,
+    "pairs": 20,
+    "agg": {
+      "A-under-B": 2,
+      "third-party": 18
+    },
+    "top": [
+      {
+        "a": "button:Классический граф",
+        "b": "button:Открыть поиск",
+        "aKind": "chrome",
+        "bKind": "chrome",
+        "area": 1046,
+        "painted": true,
+        "paintedArea": 1046,
+        "verdict": "A-under-B",
+        "winner": "button:Открыть поиск",
+        "samples": [
+          {
+            "x": 1299,
+            "y": 96,
+            "top": "button:Открыть поиск"
+          },
+          {
+            "x": 1289,
+            "y": 96,
+            "top": "button:Открыть поиск"
+          },
+          {
+            "x": 1308,
+            "y": 96,
+            "top": "button:Открыть поиск"
+          },
+          {
+            "x": 1299,
+            "y": 89,
+            "top": "button:Открыть поиск"
+          },
+          {
+            "x": 1299,
+            "y": 103,
+            "top": "button:Открыть поиск"
+          }
+        ]
+      },
+      {
+        "a": "button:Классический граф",
+        "b": "button:Переключить тему",
+        "aKind": "chrome",
+        "bKind": "chrome",
+        "area": 550,
+        "painted": true,
+        "paintedArea": 550,
+        "verdict": "A-under-B",
+        "winner": "button:Переключить тему",
+        "samples": [
+          {
+            "x": 1299,
+            "y": 73,
+            "top": "button:Переключить тему"
+          },
+          {
+            "x": 1289,
+            "y": 73,
+            "top": "button:Переключить тему"
+          },
+          {
+            "x": 1308,
+            "y": 73,
+            "top": "button:Переключить тему"
+          },
+          {
+            "x": 1299,
+            "y": 69,
+            "top": "button:Переключить тему"
+          },
+          {
+            "x": 1299,
+            "y": 76,
+            "top": "button:Переключить тему"
+          }
+        ]
+      },
+      {
+        "a": "hit:Авель (Допотопные патриархи)",
+        "b": "hit:Каин (Допотопные патриархи):",
+        "aKind": "scene",
+        "bKind": "scene",
+        "area": 456,
+        "painted": false,
+        "paintedArea": 0,
+        "verdict": "third-party:fanmore:antediluvian-patriarchs",
+        "winner": "fanmore:antediluvian-patriarchs",
+        "samples": [
+          {
+            "x": 381,
+            "y": 190,
+            "top": "fanmore:antediluvian-patriarchs"
+          },
+          {
+            "x": 358,
+            "y": 190,
+            "top": "fanmore:antediluvian-patriarchs"
+          },
+          {
+            "x": 405,
+            "y": 190,
+            "top": "fanmore:antediluvian-patriarchs"
+          },
+          {
+            "x": 381,
+            "y": 188,
+            "top": "fanmore:antediluvian-patriarchs"
+          },
+          {
+            "x": 381,
+            "y": 191,
+            "top": "fanmore:antediluvian-patriarchs"
+          }
+        ]
+      },
+      {
+        "a": "hit:Каин (Допотопные патриархи):",
+        "b": "hit:Допотопные патриархи: ещё 12",
+        "aKind": "scene",
+        "bKind": "scene",
+        "area": 456,
+        "painted": false,
+        "paintedArea": 0,
+        "verdict": "third-party:fanmore:antediluvian-patriarchs",
+        "winner": "fanmore:antediluvian-patriarchs",
+        "samples": [
+          {
+            "x": 381,
+            "y": 205,
+            "top": "fanmore:antediluvian-patriarchs"
+          },
+          {
+            "x": 358,
+            "y": 205,
+            "top": "fanmore:antediluvian-patriarchs"
+          },
+          {
+            "x": 405,
+            "y": 205,
+            "top": "fanmore:antediluvian-patriarchs"
+          },
+          {
+            "x": 381,
+            "y": 204,
+            "top": "fanmore:antediluvian-patriarchs"
+          },
+          {
+            "x": 381,
+            "y": 207,
+            "top": "fanmore:antediluvian-patriarchs"
+          }
+        ]
+      },
+      {
+        "a": "hit:Авраам (Народы от Ноя): откр",
+        "b": "hit:Арам (Народы от Ноя): открыт",
+        "aKind": "scene",
+        "bKind": "scene",
+        "area": 456,
+        "painted": false,
+        "paintedArea": 0,
+        "verdict": "third-party:fanmore:nations-of-noah",
+        "winner": "fanmore:nations-of-noah",
+        "samples": [
+          {
+            "x": 1035,
+            "y": 262,
+            "top": "fanmore:nations-of-noah"
+          },
+          {
+            "x": 1011,
+            "y": 262,
+            "top": "fanmore:nations-of-noah"
+          },
+          {
+            "x": 1058,
+            "y": 262,
+            "top": "fanmore:nations-of-noah"
+          },
+          {
+            "x": 1035,
+            "y": 261,
+            "top": "fanmore:nations-of-noah"
+          },
+          {
+            "x": 1035,
+            "y": 264,
+            "top": "fanmore:nations-of-noah"
+          }
+        ]
+      },
+      {
+        "a": "hit:Арам (Народы от Ноя): открыт",
+        "b": "hit:Народы от Ноя: ещё 23 персон",
+        "aKind": "scene",
+        "bKind": "scene",
+        "area": 456,
+        "painted": false,
+        "paintedArea": 0,
+        "verdict": "third-party:fanmore:nations-of-noah",
+        "winner": "fanmore:nations-of-noah",
+        "samples": [
+          {
+            "x": 1035,
+            "y": 278,
+            "top": "fanmore:nations-of-noah"
+          },
+          {
+            "x": 1011,
+            "y": 278,
+            "top": "fanmore:nations-of-noah"
+          },
+          {
+            "x": 1058,
+            "y": 278,
+            "top": "fanmore:nations-of-noah"
+          },
+          {
+            "x": 1035,
+            "y": 277,
+            "top": "fanmore:nations-of-noah"
+          },
+          {
+            "x": 1035,
+            "y": 279,
+            "top": "fanmore:nations-of-noah"
+          }
+        ]
+      },
+      {
+        "a": "hit:Аарон (Семья Авраама): откры",
+        "b": "hit:Авия (Семья Авраама): открыт",
+        "aKind": "scene",
+        "bKind": "scene",
+        "area": 456,
+        "painted": false,
+        "paintedArea": 0,
+        "verdict": "third-party:fanmore:abraham-descendants",
+        "winner": "fanmore:abraham-descendants",
+        "samples": [
+          {
+            "x": 381,
+            "y": 408,
+            "top": "fanmore:abraham-descendants"
+          },
+          {
+            "x": 358,
+            "y": 408,
+            "top": "fanmore:abraham-descendants"
+          },
+          {
+            "x": 405,
+            "y": 408,
+            "top": "fanmore:abraham-descendants"
+          },
+          {
+            "x": 381,
+            "y": 407,
+            "top": "fanmore:abraham-descendants"
+          },
+          {
+            "x": 381,
+            "y": 409,
+            "top": "fanmore:abraham-descendants"
+          }
+        ]
+      },
+      {
+        "a": "hit:Авия (Семья Авраама): открыт",
+        "b": "hit:Семья Авраама: ещё 100 персо",
+        "aKind": "scene",
+        "bKind": "scene",
+        "area": 456,
+        "painted": false,
+        "paintedArea": 0,
+        "verdict": "third-party:fanmore:abraham-descendants",
+        "winner": "fanmore:abraham-descendants",
+        "samples": [
+          {
+            "x": 381,
+            "y": 424,
+            "top": "fanmore:abraham-descendants"
+          },
+          {
+            "x": 358,
+            "y": 424,
+            "top": "fanmore:abraham-descendants"
+          },
+          {
+            "x": 405,
+            "y": 424,
+            "top": "fanmore:abraham-descendants"
+          },
+          {
+            "x": 381,
+            "y": 422,
+            "top": "fanmore:abraham-descendants"
+          },
+          {
+            "x": 381,
+            "y": 425,
+            "top": "fanmore:abraham-descendants"
+          }
+        ]
+      },
+      {
+        "a": "hit:Рувим (12 колен Израиля): от",
+        "b": "hit:Симеон (12 колен Израиля): о",
+        "aKind": "scene",
+        "bKind": "scene",
+        "area": 456,
+        "painted": false,
+        "paintedArea": 0,
+        "verdict": "third-party:fanmore:tribes-12",
+        "winner": "fanmore:tribes-12",
+        "samples": [
+          {
+            "x": 381,
+            "y": 555,
+            "top": "fanmore:tribes-12"
+          },
+          {
+            "x": 358,
+            "y": 555,
+            "top": "fanmore:tribes-12"
+          },
+          {
+            "x": 405,
+            "y": 555,
+            "top": "fanmore:tribes-12"
+          },
+          {
+            "x": 381,
+            "y": 554,
+            "top": "fanmore:tribes-12"
+          },
+          {
+            "x": 381,
+            "y": 556,
+            "top": "fanmore:tribes-12"
+          }
+        ]
+      },
+      {
+        "a": "hit:Симеон (12 колен Израиля): о",
+        "b": "hit:12 колен Израиля: ещё 10 пер",
+        "aKind": "scene",
+        "bKind": "scene",
+        "area": 456,
+        "painted": false,
+        "paintedArea": 0,
+        "verdict": "third-party:fanmore:tribes-12",
+        "winner": "fanmore:tribes-12",
+        "samples": [
+          {
+            "x": 381,
+            "y": 571,
+            "top": "fanmore:tribes-12"
+          },
+          {
+            "x": 358,
+            "y": 571,
+            "top": "fanmore:tribes-12"
+          },
+          {
+            "x": 405,
+            "y": 571,
+            "top": "fanmore:tribes-12"
+          },
+          {
+            "x": 381,
+            "y": 569,
+            "top": "fanmore:tribes-12"
+          },
+          {
+            "x": 381,
+            "y": 572,
+            "top": "fanmore:tribes-12"
+          }
+        ]
+      },
+      {
+        "a": "hit:Аарон (Левиты): открыть свед",
+        "b": "hit:Амрам (Левиты): открыть свед",
+        "aKind": "scene",
+        "bKind": "scene",
+        "area": 456,
+        "painted": false,
+        "paintedArea": 0,
+        "verdict": "third-party:fanmore:levites",
+        "winner": "fanmore:levites",
+        "samples": [
+          {
+            "x": 1035,
+            "y": 555,
+            "top": "fanmore:levites"
+          },
+          {
+            "x": 1011,
+            "y": 555,
+            "top": "fanmore:levites"
+          },
+          {
+            "x": 1058,
+            "y": 555,
+            "top": "fanmore:levites"
+          },
+          {
+            "x": 1035,
+            "y": 554,
+            "top": "fanmore:levites"
+          },
+          {
+            "x": 1035,
+            "y": 556,
+            "top": "fanmore:levites"
+          }
+        ]
+      },
+      {
+        "a": "hit:Амрам (Левиты): открыть свед",
+        "b": "hit:Левиты: ещё 8 персон",
+        "aKind": "scene",
+        "bKind": "scene",
+        "area": 456,
+        "painted": false,
+        "paintedArea": 0,
+        "verdict": "third-party:fanmore:levites",
+        "winner": "fanmore:levites",
+        "samples": [
+          {
+            "x": 1035,
+            "y": 571,
+            "top": "fanmore:levites"
+          },
+          {
+            "x": 1011,
+            "y": 571,
+            "top": "fanmore:levites"
+          },
+          {
+            "x": 1058,
+            "y": 571,
+            "top": "fanmore:levites"
+          },
+          {
+            "x": 1035,
+            "y": 569,
+            "top": "fanmore:levites"
+          },
+          {
+            "x": 1035,
+            "y": 572,
+            "top": "fanmore:levites"
+          }
+        ]
+      }
+    ]
+  },
+  "mobile": {
+    "items": 32,
+    "sceneItems": 21,
+    "chromeItems": 11,
+    "pairs": 1,
+    "agg": {
+      "A-under-B": 1
+    },
+    "top": [
+      {
+        "a": "button:Поиск по сайту…Ctrl K",
+        "b": "button:Переключить тему",
+        "aKind": "chrome",
+        "bKind": "chrome",
+        "area": 1012,
+        "painted": true,
+        "paintedArea": 1012,
+        "verdict": "A-under-B",
+        "winner": "button:Переключить тему",
+        "samples": [
+          {
+            "x": 350,
+            "y": 34,
+            "top": "button:Переключить тему"
+          },
+          {
+            "x": 339,
+            "y": 34,
+            "top": "button:Переключить тему"
+          },
+          {
+            "x": 361,
+            "y": 34,
+            "top": "button:Переключить тему"
+          },
+          {
+            "x": 350,
+            "y": 28,
+            "top": "button:Переключить тему"
+          },
+          {
+            "x": 350,
+            "y": 39,
+            "top": "button:Переключить тему"
+          }
+        ]
+      }
+    ]
+  },
+  "landscape": {
+    "items": 32,
+    "sceneItems": 21,
+    "chromeItems": 11,
+    "pairs": 1,
+    "agg": {
+      "A-under-B": 1
+    },
+    "top": [
+      {
+        "a": "button:Поиск по сайту…Ctrl K",
+        "b": "button:Переключить тему",
+        "aKind": "chrome",
+        "bKind": "chrome",
+        "area": 769,
+        "painted": true,
+        "paintedArea": 769,
+        "verdict": "A-under-B",
+        "winner": "button:Переключить тему",
+        "samples": [
+          {
+            "x": 784,
+            "y": 36,
+            "top": "button:Переключить тему"
+          },
+          {
+            "x": 773,
+            "y": 36,
+            "top": "button:Переключить тему"
+          },
+          {
+            "x": 795,
+            "y": 36,
+            "top": "button:Переключить тему"
+          },
+          {
+            "x": 784,
+            "y": 32,
+            "top": "button:Переключить тему"
+          },
+          {
+            "x": 784,
+            "y": 41,
+            "top": "button:Переключить тему"
+          }
+        ]
+      }
+    ]
+  },
+  "theme_desktop_top": {
+    "toggle": {
+      "l": 0,
+      "t": 0,
+      "w": 0,
+      "h": 0,
+      "display": "none",
+      "visibility": "visible",
+      "opacity": "1",
+      "pe": "auto",
+      "inViewport": false,
+      "label": "Переключить тему"
+    },
+    "controlsInHeader": 4,
+    "overlaps": []
+  },
+  "theme_desktop_scrolled": {
+    "toggle": {
+      "l": 0,
+      "t": 0,
+      "w": 0,
+      "h": 0,
+      "display": "none",
+      "visibility": "visible",
+      "opacity": "1",
+      "pe": "auto",
+      "inViewport": false,
+      "label": "Переключить тему"
+    },
+    "controlsInHeader": 23,
+    "overlaps": []
+  },
+  "theme_mobile_top": {
+    "toggle": {
+      "l": 0,
+      "t": 0,
+      "w": 0,
+      "h": 0,
+      "display": "none",
+      "visibility": "visible",
+      "opacity": "1",
+      "pe": "auto",
+      "inViewport": false,
+      "label": "Переключить тему"
+    },
+    "controlsInHeader": 4,
+    "overlaps": []
+  },
+  "theme_mobile_scrolled": {
+    "toggle": {
+      "l": 0,
+      "t": 0,
+      "w": 0,
+      "h": 0,
+      "display": "none",
+      "visibility": "visible",
+      "opacity": "1",
+      "pe": "auto",
+      "inViewport": false,
+      "label": "Переключить тему"
+    },
+    "controlsInHeader": 21,
+    "overlaps": []
+  },
+  "theme_landscape_top": {
+    "toggle": {
+      "l": 0,
+      "t": 0,
+      "w": 0,
+      "h": 0,
+      "display": "none",
+      "visibility": "visible",
+      "opacity": "1",
+      "pe": "auto",
+      "inViewport": false,
+      "label": "Переключить тему"
+    },
+    "controlsInHeader": 4,
+    "overlaps": []
+  },
+  "theme_landscape_scrolled": {
+    "toggle": {
+      "l": 0,
+      "t": 0,
+      "w": 0,
+      "h": 0,
+      "display": "none",
+      "visibility": "visible",
+      "opacity": "1",
+      "pe": "auto",
+      "inViewport": false,
+      "label": "Переключить тему"
+    },
+    "controlsInHeader": 21,
+    "overlaps": []
+  }
+}

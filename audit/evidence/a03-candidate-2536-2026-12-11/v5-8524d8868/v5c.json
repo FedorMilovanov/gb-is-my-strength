@@ -1,0 +1,149 @@
+{
+  "ts": "2026-12-11T20:27:13.319Z",
+  "legalOccluder": {
+    "cx": 708,
+    "cy": 763,
+    "gTag": "g",
+    "gCls": "",
+    "gPE": "auto",
+    "linePE": "auto",
+    "lineStroke": "3.4",
+    "lineStrokeW": "3.4px",
+    "stack": [
+      {
+        "tag": "ellipse",
+        "cls": "",
+        "label": "",
+        "pe": "auto",
+        "inLegal": false
+      },
+      {
+        "tag": "path",
+        "cls": "",
+        "label": "",
+        "pe": "auto",
+        "inLegal": false
+      },
+      {
+        "tag": "path",
+        "cls": "",
+        "label": "",
+        "pe": "auto",
+        "inLegal": false
+      },
+      {
+        "tag": "ellipse",
+        "cls": "",
+        "label": "",
+        "pe": "auto",
+        "inLegal": false
+      },
+      {
+        "tag": "text",
+        "cls": "",
+        "label": "",
+        "pe": "auto",
+        "inLegal": true
+      },
+      {
+        "tag": "rect",
+        "cls": "",
+        "label": "",
+        "pe": "auto",
+        "inLegal": true
+      }
+    ]
+  },
+  "enterPill": {
+    "label": "Дом Давида: раскрыть (70)",
+    "x": 924,
+    "y": 659,
+    "w": 128,
+    "h": 40.1
+  },
+  "afterEnter": {
+    "relation": null,
+    "level": "← НазадВетвь L1 · раскрытая группа",
+    "scene": "l1-house-of-david",
+    "focus": {
+      "tag": "BODY",
+      "label": ""
+    },
+    "hitCount": 70
+  },
+  "bioEdge": {
+    "found": false
+  },
+  "landscapePills": {
+    "total": 10,
+    "inView": 6,
+    "sample": [
+      {
+        "id": "antediluvian-patriarchs",
+        "x": 294,
+        "y": 136,
+        "w": 75.7,
+        "h": 23.7,
+        "inView": true
+      },
+      {
+        "id": "nations-of-noah",
+        "x": 550,
+        "y": 179,
+        "w": 75.7,
+        "h": 23.7,
+        "inView": true
+      },
+      {
+        "id": "abraham-descendants",
+        "x": 294,
+        "y": 265,
+        "w": 75.7,
+        "h": 23.7,
+        "inView": true
+      },
+      {
+        "id": "esau-edom",
+        "x": 550,
+        "y": 308,
+        "w": 75.7,
+        "h": 23.7,
+        "inView": true
+      },
+      {
+        "id": "tribes-12",
+        "x": 294,
+        "y": 352,
+        "w": 75.7,
+        "h": 24.4,
+        "inView": true
+      },
+      {
+        "id": "levites",
+        "x": 550,
+        "y": 352,
+        "w": 75.7,
+        "h": 23.7,
+        "inView": true
+      }
+    ]
+  },
+  "landscapeTapTarget": {
+    "id": "antediluvian-patriarchs",
+    "x": 294,
+    "y": 136,
+    "w": 75.7,
+    "h": 23.7,
+    "inView": true
+  },
+  "landscapeAfterTap": {
+    "relation": null,
+    "level": "← НазадВетвь L1 · раскрытая группа",
+    "scene": "l1-antediluvian-patriarchs",
+    "focus": {
+      "tag": "BODY",
+      "label": ""
+    },
+    "hitCount": 14
+  }
+}

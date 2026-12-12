@@ -1,0 +1,410 @@
+{
+ "generatedAt": "2026-12-07T20:28:02.314Z",
+ "node": "v22.23.4",
+ "base": "/tmp/a03-repo-sim",
+ "work": "/tmp/a03-visibility-z91QpM/snapshot",
+ "copied": {
+  "skipped": [
+   ".git",
+   "node_modules",
+   "dist",
+   ".astro",
+   ".cache",
+   "coverage"
+  ],
+  "nodeModulesLinked": true
+ },
+ "patches": {
+  "apply-a03-corridor-gate.sh": {
+   "exit": 0,
+   "stdout": "applied A03 corridor-geometry gate to /tmp/a03-visibility-z91QpM/snapshot/scripts/lib/atlas-effective-route.js\nnow run: node scripts/atlas-data-check.js && node scripts/atlas-build-sheet.js\nand the exporter for ishod with valid + negative authority fixtures",
+   "stderr": ""
+  },
+  "apply-a03-export-transaction.sh": {
+   "exit": 0,
+   "stdout": "applied A03 transactional export promotion to /tmp/a03-visibility-z91QpM/snapshot/scripts/atlas-export-sheet.js\nrequires the corridor-geometry gate patch as well (patches/apply-a03-corridor-gate.sh)\nthen run the exporter with valid and negative authority fixtures and inject raster failures",
+   "stderr": ""
+  },
+  "apply-a03-export-visibility.sh": {
+   "exit": 0,
+   "stdout": "applied A03 published-geometry visibility witness to /tmp/a03-visibility-z91QpM/snapshot/scripts/atlas-export-sheet.js\nnow run: node scripts/atlas-export-sheet.js ishod  (valid authority must pass, hidden geometry must fail)",
+   "stderr": ""
+  },
+  "apply-a03-export-visibility.sh (repeat)": {
+   "exit": 1,
+   "stderr": "refusing: /tmp/a03-visibility-z91QpM/snapshot/scripts/atlas-export-sheet.js is not the A03 transaction-patched version\n  expected aad38990de1cb7d3dc49f79caabdfc9cd6a78e85\n  actual   15de28bc2ec4c4c7385e2e10aa98d1d52a07610c\n  apply patches/apply-a03-export-transaction.sh first"
+  }
+ },
+ "noise": {
+  "repeatCaptureDelta": 0,
+  "aaNoiseThreshold": 24
+ },
+ "positiveControls": [
+  {
+   "slug": "ishod",
+   "exit": 0,
+   "stderr": "",
+   "trio": {
+    "ishod.svg": {
+     "bytes": 112953,
+     "sha256": "93283ead494988eb04942ca17241ce1f147503915abb3cec866224d02577b5d6"
+    },
+    "ishod-preview.png": {
+     "bytes": 1620677,
+     "sha256": "a5f73c64ba4f065b15e691f558da3e071e1b5a4ba353ef8818b762376f35918b"
+    },
+    "ishod-hires.png": {
+     "bytes": 19331526,
+     "sha256": "615cc58c918f5a6fe549ee5eef542a1da40c3aa8013df4b0ad31ad7424f5fc1e"
+    }
+   },
+   "leftovers": []
+  },
+  {
+   "slug": "pavel",
+   "exit": 0,
+   "stderr": "",
+   "trio": {
+    "pavel.svg": {
+     "bytes": 65942,
+     "sha256": "15ff9604b33cc30734a107c176601ca7e046763db9c8a2c96c3d6acbb6481a8a"
+    },
+    "pavel-preview.png": {
+     "bytes": 1531915,
+     "sha256": "b7c46541158d63db5f69672ac4e3486b7642cb28d77b366aa9c2784c0a786416"
+    },
+    "pavel-hires.png": {
+     "bytes": 16609888,
+     "sha256": "e718f2a10a7c17e083c7ec7acdc95af84af8993f77d4ceb9ad73e96f90331e7a"
+    }
+   },
+   "leftovers": []
+  },
+  {
+   "slug": "avraam",
+   "exit": 0,
+   "stderr": "",
+   "trio": {
+    "avraam.svg": {
+     "bytes": 128212,
+     "sha256": "41c71b321aa8ce103aedce4d03a1893e34ce6c55f151f6ccf7e80e4c94315986"
+    },
+    "avraam-preview.png": {
+     "bytes": 1769680,
+     "sha256": "17cf182f202adffcbee846a9d62fb08c03d7358299497a534726f81f892754fa"
+    },
+    "avraam-hires.png": {
+     "bytes": 22722983,
+     "sha256": "20a6a23945cd61c2184646deeabb24149df07f00b5e32cc0e91d8331ef45592e"
+    }
+   },
+   "leftovers": []
+  }
+ ],
+ "fixtures": [
+  {
+   "name": "renderer-drops-uncertainty-layer",
+   "kind": "renderer",
+   "slug": "ishod",
+   "spec": {
+    "A03_FIXTURE": "drop-uncertainty-layer"
+   },
+   "exit": 1,
+   "diagnostic": "[export] ishod FAILED: Visibility: PH-CAND-NORTH: expected exactly one corridor group, found 0; PH-CAND-BALLAH: expected exactly one corridor group, found 0; PH-CAND-BITTER: expected exactly one corridor group, found 0",
+   "expectedDiagnostic": "PH-CAND-NORTH: expected exactly one corridor group, found 0",
+   "diagnosticMatches": true,
+   "trioPreservedByteForByte": true,
+   "leftovers": [],
+   "pass": true
+  },
+  {
+   "name": "renderer-drops-one-group",
+   "kind": "renderer",
+   "slug": "ishod",
+   "spec": {
+    "A03_FIXTURE": "drop-one-group"
+   },
+   "exit": 1,
+   "diagnostic": "[export] ishod FAILED: Visibility: PH-CAND-BITTER: expected exactly one corridor group, found 0",
+   "expectedDiagnostic": "PH-CAND-BITTER: expected exactly one corridor group, found 0",
+   "diagnosticMatches": true,
+   "trioPreservedByteForByte": true,
+   "leftovers": [],
+   "pass": true
+  },
+  {
+   "name": "renderer-drops-path",
+   "kind": "renderer",
+   "slug": "ishod",
+   "spec": {
+    "A03_FIXTURE": "drop-path"
+   },
+   "exit": 1,
+   "diagnostic": "[export] ishod FAILED: Visibility: PH-CAND-NORTH: expected exactly one path, found 0; PH-CAND-BALLAH: expected exactly one path, found 0; PH-CAND-BITTER: expected exactly one path, found 0",
+   "expectedDiagnostic": "PH-CAND-NORTH: expected exactly one path, found 0",
+   "diagnosticMatches": true,
+   "trioPreservedByteForByte": true,
+   "leftovers": [],
+   "pass": true
+  },
+  {
+   "name": "renderer-drops-label",
+   "kind": "renderer",
+   "slug": "ishod",
+   "spec": {
+    "A03_FIXTURE": "drop-label"
+   },
+   "exit": 1,
+   "diagnostic": "[export] ishod FAILED: Visibility: PH-CAND-NORTH: expected exactly one label, found 0; PH-CAND-BALLAH: expected exactly one label, found 0; PH-CAND-BITTER: expected exactly one label, found 0",
+   "expectedDiagnostic": "PH-CAND-NORTH: expected exactly one label, found 0",
+   "diagnosticMatches": true,
+   "trioPreservedByteForByte": true,
+   "leftovers": [],
+   "pass": true
+  },
+  {
+   "name": "renderer-empties-label",
+   "kind": "renderer",
+   "slug": "ishod",
+   "spec": {
+    "A03_FIXTURE": "empty-label"
+   },
+   "exit": 1,
+   "diagnostic": "[export] ishod FAILED: Visibility: PH-CAND-NORTH: empty label; PH-CAND-BALLAH: empty label; PH-CAND-BITTER: empty label",
+   "expectedDiagnostic": "PH-CAND-NORTH: empty label",
+   "diagnosticMatches": true,
+   "trioPreservedByteForByte": true,
+   "leftovers": [],
+   "pass": true
+  },
+  {
+   "name": "renderer-duplicates-feature-id",
+   "kind": "renderer",
+   "slug": "ishod",
+   "spec": {
+    "A03_FIXTURE": "duplicate-id"
+   },
+   "exit": 1,
+   "diagnostic": "[export] ishod FAILED: Visibility: PH-CAND-NORTH: expected exactly one corridor group, found 2; PH-CAND-BALLAH: expected exactly one corridor group, found 0",
+   "expectedDiagnostic": "PH-CAND-NORTH: expected exactly one corridor group, found 2",
+   "diagnosticMatches": true,
+   "trioPreservedByteForByte": true,
+   "leftovers": [],
+   "pass": true
+  },
+  {
+   "name": "geometry-outside-sheet",
+   "kind": "geometry",
+   "slug": "ishod",
+   "spec": {
+    "d": "M5000,5000 L5100,5000 L5100,5100 Z"
+   },
+   "exit": 1,
+   "diagnostic": "[export] ishod FAILED: Visibility: PH-CAND-NORTH path: outside sheet viewBox",
+   "expectedDiagnostic": "PH-CAND-NORTH path: outside sheet viewBox",
+   "diagnosticMatches": true,
+   "trioPreservedByteForByte": true,
+   "leftovers": [],
+   "pass": true
+  },
+  {
+   "name": "geometry-behind-cartouche-bbox-only",
+   "kind": "geometry",
+   "slug": "ishod",
+   "spec": {
+    "d": "M100,560 L300,560 L300,640 L100,640 Z"
+   },
+   "exit": 1,
+   "diagnostic": "[export] ishod FAILED: Visibility: PH-CAND-NORTH path: not painted in published SVG (delta 0)",
+   "expectedDiagnostic": "PH-CAND-NORTH path: not painted in published SVG",
+   "diagnosticMatches": true,
+   "trioPreservedByteForByte": true,
+   "leftovers": [],
+   "pass": true
+  },
+  {
+   "name": "label-clipped-by-sheet-edge",
+   "kind": "geometry",
+   "slug": "ishod",
+   "spec": {
+    "labelPos": [
+     20,
+     900
+    ]
+   },
+   "exit": 1,
+   "diagnostic": "[export] ishod FAILED: Visibility: PH-CAND-NORTH label: clipped by sheet viewBox",
+   "expectedDiagnostic": "PH-CAND-NORTH label: clipped by sheet viewBox",
+   "diagnosticMatches": true,
+   "trioPreservedByteForByte": true,
+   "leftovers": [],
+   "pass": true
+  },
+  {
+   "name": "label-behind-cartouche",
+   "kind": "geometry",
+   "slug": "ishod",
+   "spec": {
+    "labelPos": [
+     200,
+     600
+    ]
+   },
+   "exit": 1,
+   "diagnostic": "[export] ishod FAILED: Visibility: PH-CAND-NORTH label: not painted in published SVG (delta 0)",
+   "expectedDiagnostic": "PH-CAND-NORTH label: not painted in published SVG",
+   "diagnosticMatches": true,
+   "trioPreservedByteForByte": true,
+   "leftovers": [],
+   "pass": true
+  },
+  {
+   "name": "label-outside-sheet",
+   "kind": "geometry",
+   "slug": "ishod",
+   "spec": {
+    "labelPos": [
+     2000,
+     900
+    ]
+   },
+   "exit": 1,
+   "diagnostic": "[export] ishod FAILED: Visibility: PH-CAND-NORTH label: outside sheet viewBox",
+   "expectedDiagnostic": "PH-CAND-NORTH label: outside sheet viewBox",
+   "diagnosticMatches": true,
+   "trioPreservedByteForByte": true,
+   "leftovers": [],
+   "pass": true
+  },
+  {
+   "name": "uncalibrated-label-dropped",
+   "kind": "renderer",
+   "slug": "pavel",
+   "spec": {
+    "A03_FIXTURE": "scale-label-dropped"
+   },
+   "exit": 1,
+   "diagnostic": "- Условный масштаб без ровно одной подписи «Масштаб условный» (0)",
+   "expectedDiagnostic": "Условный масштаб без ровно одной подписи",
+   "diagnosticMatches": true,
+   "trioPreservedByteForByte": true,
+   "leftovers": [],
+   "pass": true
+  },
+  {
+   "name": "uncalibrated-numeric-leak",
+   "kind": "renderer",
+   "slug": "pavel",
+   "spec": {
+    "A03_FIXTURE": "scale-numeric-leak"
+   },
+   "exit": 1,
+   "diagnostic": "- Условный масштаб содержит числовые значения: Масштаб условный ≈120 км",
+   "expectedDiagnostic": "Условный масштаб содержит числовые значения",
+   "diagnosticMatches": true,
+   "trioPreservedByteForByte": true,
+   "leftovers": [],
+   "pass": true
+  },
+  {
+   "name": "calibrated-marked-conditional",
+   "kind": "renderer",
+   "slug": "avraam",
+   "spec": {
+    "A03_FIXTURE": "calibrated-marked-conditional"
+   },
+   "exit": 1,
+   "diagnostic": "- Калиброванный масштаб помечен как условный",
+   "expectedDiagnostic": "Калиброванный масштаб помечен как условный",
+   "diagnosticMatches": true,
+   "trioPreservedByteForByte": true,
+   "leftovers": [],
+   "pass": true
+  },
+  {
+   "name": "uncalibrated-numeric-without-approx",
+   "kind": "renderer",
+   "slug": "pavel",
+   "spec": {
+    "A03_FIXTURE": "scale-numeric-no-approx"
+   },
+   "exit": 1,
+   "diagnostic": "- Условный масштаб содержит числовые значения: 120 км",
+   "expectedDiagnostic": "Условный масштаб содержит числовые значения",
+   "diagnosticMatches": true,
+   "trioPreservedByteForByte": true,
+   "leftovers": [],
+   "pass": true
+  },
+  {
+   "name": "calibrated-wrong-segment-width",
+   "kind": "renderer",
+   "slug": "avraam",
+   "spec": {
+    "A03_FIXTURE": "calibrated-wrong-segment"
+   },
+   "exit": 1,
+   "diagnostic": "- Сегмент шкалы 0: ширина 163.04, ожидалось 108.70 (100 км / 0.92)",
+   "expectedDiagnostic": "Сегмент шкалы 0: ширина",
+   "diagnosticMatches": true,
+   "trioPreservedByteForByte": true,
+   "leftovers": [],
+   "pass": true
+  },
+  {
+   "name": "shifted-initial-viewbox",
+   "kind": "renderer",
+   "slug": "pavel",
+   "spec": {
+    "A03_FIXTURE": "shifted-viewbox"
+   },
+   "exit": 1,
+   "diagnostic": "- Живой viewBox 130 26.7 1780 1186.7 не совпадает с data-vb 80 26.7 1780 1186.7",
+   "expectedDiagnostic": "Живой viewBox",
+   "diagnosticMatches": true,
+   "trioPreservedByteForByte": true,
+   "leftovers": [],
+   "pass": true
+  },
+  {
+   "name": "canvas-body-padding",
+   "kind": "renderer",
+   "slug": "pavel",
+   "spec": {
+    "A03_FIXTURE": "body-padding"
+   },
+   "exit": 1,
+   "diagnostic": "[export] pavel FAILED: Canvas 1536×960: wrapper bounds [12,12,1536,960] != [0,0,1536,960]",
+   "expectedDiagnostic": "Canvas 1536×960",
+   "diagnosticMatches": true,
+   "trioPreservedByteForByte": true,
+   "leftovers": [],
+   "pass": true
+  }
+ ],
+ "pass": true,
+ "patchedFiles": {
+  "scripts/lib/atlas-effective-route.js": "b3ed6767b964aa557fae32f853c2af313748d849dbc7ae316b19a482c2cc7bb7",
+  "scripts/atlas-export-sheet.js": "b8c1c41a47b0228e9dd65907588e941da90c06b63e51acdb80d3c18b2a9c819b"
+ },
+ "rendererFixturesInstalled": true,
+ "finalExport": {
+  "exit": 0,
+  "trio": {
+   "ishod.svg": {
+    "bytes": 112953,
+    "sha256": "93283ead494988eb04942ca17241ce1f147503915abb3cec866224d02577b5d6"
+   },
+   "ishod-preview.png": {
+    "bytes": 1620447,
+    "sha256": "c876794a8a748015c19b5cf0acf75a303035a72bb42f1494ecd069a17cd4bb15"
+   },
+   "ishod-hires.png": {
+    "bytes": 19331412,
+    "sha256": "09c144968f5a888d18a2eb30743bdc0925d59c37f666df59e973c23b522e3e32"
+   }
+  },
+  "leftovers": [],
+  "svgStable": true
+ }
+}

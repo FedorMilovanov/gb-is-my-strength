@@ -1,0 +1,24 @@
+{
+  "ts": "2026-12-12T02:32:29.836Z",
+  "controls": {
+    "eraButtons": 0,
+    "fit": false,
+    "zoomIn": false,
+    "minimap": false
+  },
+  "eraJump": [],
+  "legalApproach": {
+    "x": 2470,
+    "y": 172,
+    "w": 171.5,
+    "h": 24.5
+  },
+  "legalInside": true,
+  "legalRectAfterPan": {
+    "l": 160,
+    "t": 172,
+    "w": 171.5,
+    "h": 24.5
+  },
+  "legalAfterClick": "Юридическая родительская связь"
+}

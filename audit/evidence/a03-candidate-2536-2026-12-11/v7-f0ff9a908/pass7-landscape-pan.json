@@ -1,0 +1,45 @@
+{
+  "ts": "2026-12-12T02:31:10.865Z",
+  "initial": {
+    "cam": "43,32 x1.021",
+    "transform": "translate(42.50, 32.29) scale(1.0210)",
+    "inside": 5,
+    "total": 21,
+    "maxRight": 2903
+  },
+  "afterDrag": {
+    "cam": "-257,32 x1.021",
+    "transform": "translate(-257.50, 32.29) scale(1.0210)",
+    "inside": 5,
+    "total": 21,
+    "maxRight": 2603
+  },
+  "afterDrag2": {
+    "cam": "-557,32 x1.021",
+    "transform": "translate(-557.50, 32.29) scale(1.0210)",
+    "inside": 5,
+    "total": 21,
+    "maxRight": 2303
+  },
+  "afterSwipe": {
+    "cam": "-907,32 x1.021",
+    "transform": "translate(-907.50, 32.29) scale(1.0210)",
+    "inside": 5,
+    "total": 21,
+    "maxRight": 1953
+  },
+  "afterFarPan": {
+    "cam": "-4387,32 x1.021",
+    "transform": "translate(-4387.50, 32.29) scale(1.0210)",
+    "inside": 0,
+    "total": 21,
+    "maxRight": 0
+  },
+  "legalRect": {
+    "x": -1960,
+    "y": 172,
+    "w": 171.5,
+    "h": 24.5,
+    "inside": false
+  }
+}

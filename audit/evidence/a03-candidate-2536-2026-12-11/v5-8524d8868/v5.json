@@ -1,0 +1,299 @@
+{
+  "url": "http://127.0.0.1:8103/rodosloviye/?atlas=svg",
+  "ts": "2026-12-11T20:26:24.683Z",
+  "desktop": {
+    "cards": 20,
+    "minCard": {
+      "w": 110.7,
+      "h": 33.6
+    },
+    "below36": 7,
+    "below44": 20,
+    "circles": 149,
+    "nonRound": 0,
+    "circleSample": [
+      {
+        "w": 4.12,
+        "h": 4.12
+      },
+      {
+        "w": 4.88,
+        "h": 4.88
+      },
+      {
+        "w": 4.12,
+        "h": 4.12
+      }
+    ],
+    "textOutside": 0,
+    "outsideSamples": [],
+    "cardTexts": [
+      {
+        "w": 128,
+        "h": 40.1,
+        "top": 283.5,
+        "bottom": 323.6,
+        "left": 428.1,
+        "right": 556.1,
+        "label": "Допотопные патриархи: раскрыть (14)",
+        "texts": [
+          {
+            "t": "Допотопные патриархи",
+            "top": 292.8,
+            "bottom": 301.8,
+            "left": 460.6,
+            "right": 547.6,
+            "fs": "13.5"
+          },
+          {
+            "t": "• 14 в срезе · открыть",
+            "top": 304.1,
+            "bottom": 312.1,
+            "left": 460.6,
+            "right": 518.6,
+            "fs": "10.8"
+          }
+        ],
+        "hasRect": true
+      },
+      {
+        "w": 128,
+        "h": 40.1,
+        "top": 356.2,
+        "bottom": 396.3,
+        "left": 859.9,
+        "right": 987.9,
+        "label": "Народы от Ноя: раскрыть (25)",
+        "texts": [
+          {
+            "t": "Народы от Ноя",
+            "top": 365.5,
+            "bottom": 374.5,
+            "left": 892.5,
+            "right": 947.5,
+            "fs": "13.5"
+          },
+          {
+            "t": "• 25 в срезе · открыть",
+            "top": 376.8,
+            "bottom": 384.8,
+            "left": 892.5,
+            "right": 951.5,
+            "fs": "10.8"
+          }
+        ],
+        "hasRect": true
+      },
+      {
+        "w": 128,
+        "h": 40.1,
+        "top": 501.6,
+        "bottom": 541.7,
+        "left": 428.1,
+        "right": 556.1,
+        "label": "Семья Авраама: раскрыть (102)",
+        "texts": [
+          {
+            "t": "Семья Авраама",
+            "top": 510.8,
+            "bottom": 519.8,
+            "left": 460.6,
+            "right": 516.6,
+            "fs": "13.5"
+          },
+          {
+            "t": "• 102 в срезе · открыть",
+            "top": 522.1,
+            "bottom": 530.1,
+            "left": 460.6,
+            "right": 522.6,
+            "fs": "10.8"
+          }
+        ],
+        "hasRect": true
+      }
+    ],
+    "legalHasHit": false,
+    "legalTabIndex": null,
+    "legalRole": null,
+    "svgCss": {
+      "w": 920,
+      "h": 938
+    },
+    "svgViewBox": "0 0 920 938",
+    "svgPR": null,
+    "focusables": 20,
+    "errors": []
+  },
+  "legalProbe": {
+    "open": false
+  },
+  "control": {
+    "found": false
+  },
+  "legalGeom": {
+    "x": 708,
+    "y": 752,
+    "w": 0,
+    "h": 40.1
+  },
+  "legalProbeAfterClick": {
+    "open": false
+  },
+  "legalKeyboard": {
+    "active": true,
+    "tag": "g",
+    "hasTabIndexNatively": true
+  },
+  "tab": {
+    "total": 45,
+    "inScene": 20,
+    "labels": [
+      "Допотопные патриархи: раскрыть (14)",
+      "Народы от Ноя: раскрыть (25)",
+      "Семья Авраама: раскрыть (102)",
+      "Исав / Едом: раскрыть (1)",
+      "12 колен Израиля: раскрыть (12)",
+      "Левиты: раскрыть (10)",
+      "Священники: раскрыть (3)",
+      "Дом Давида: раскрыть (70)"
+    ]
+  },
+  "landscape": {
+    "cards": 20,
+    "minCard": {
+      "w": 65.4,
+      "h": 19.9
+    },
+    "below36": 20,
+    "below44": 20,
+    "circles": 149,
+    "nonRound": 0,
+    "circleSample": [
+      {
+        "w": 2.44,
+        "h": 2.44
+      },
+      {
+        "w": 2.89,
+        "h": 2.89
+      },
+      {
+        "w": 2.44,
+        "h": 2.44
+      }
+    ],
+    "textOutside": 0,
+    "outsideSamples": [],
+    "cardTexts": [
+      {
+        "w": 75.7,
+        "h": 23.7,
+        "top": 512.6,
+        "bottom": 536.3,
+        "left": 256.5,
+        "right": 332.2,
+        "label": "Допотопные патриархи: раскрыть (14)",
+        "texts": [
+          {
+            "t": "Допотопные патриархи",
+            "top": 518.2,
+            "bottom": 524.2,
+            "left": 275.8,
+            "right": 325.8,
+            "fs": "13.5"
+          },
+          {
+            "t": "• 14 в срезе · открыть",
+            "top": 525.3,
+            "bottom": 529.3,
+            "left": 275.8,
+            "right": 312.8,
+            "fs": "10.8"
+          }
+        ],
+        "hasRect": true
+      },
+      {
+        "w": 75.7,
+        "h": 23.7,
+        "top": 555.6,
+        "bottom": 579.3,
+        "left": 511.8,
+        "right": 587.5,
+        "label": "Народы от Ноя: раскрыть (25)",
+        "texts": [
+          {
+            "t": "Народы от Ноя",
+            "top": 561.2,
+            "bottom": 567.2,
+            "left": 531,
+            "right": 562,
+            "fs": "13.5"
+          },
+          {
+            "t": "• 25 в срезе · открыть",
+            "top": 568.3,
+            "bottom": 572.3,
+            "left": 531,
+            "right": 569,
+            "fs": "10.8"
+          }
+        ],
+        "hasRect": true
+      },
+      {
+        "w": 75.7,
+        "h": 23.7,
+        "top": 641.5,
+        "bottom": 665.3,
+        "left": 256.5,
+        "right": 332.2,
+        "label": "Семья Авраама: раскрыть (102)",
+        "texts": [
+          {
+            "t": "Семья Авраама",
+            "top": 647.2,
+            "bottom": 653.2,
+            "left": 275.8,
+            "right": 306.8,
+            "fs": "13.5"
+          },
+          {
+            "t": "• 102 в срезе · открыть",
+            "top": 654.3,
+            "bottom": 658.3,
+            "left": 275.8,
+            "right": 314.8,
+            "fs": "10.8"
+          }
+        ],
+        "hasRect": true
+      }
+    ],
+    "legalHasHit": false,
+    "legalTabIndex": null,
+    "legalRole": null,
+    "svgCss": {
+      "w": 844,
+      "h": 598.7
+    },
+    "svgViewBox": "0 0 844 598.6875",
+    "svgPR": null,
+    "focusables": 20,
+    "errors": []
+  },
+  "tapTarget": {
+    "label": "Сим (Быт 5:32) — открыть сведения",
+    "x": 422,
+    "y": 514,
+    "w": 65.4,
+    "h": 19.9
+  },
+  "tapAfter": {
+    "relation": "none",
+    "sceneLevel": 1,
+    "heading": "Обзор L0 · ключевые узлы",
+    "bodyChanged": false
+  }
+}

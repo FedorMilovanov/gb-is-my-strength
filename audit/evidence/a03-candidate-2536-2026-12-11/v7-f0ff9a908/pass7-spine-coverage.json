@@ -1,0 +1,118 @@
+{
+  "ts": "2026-12-12T02:31:50.537Z",
+  "spineCoverage": [
+    {
+      "seg": "adam-noah",
+      "kind": "multi-gen",
+      "len": 37,
+      "total": 21,
+      "covered": 3,
+      "byOwner": {
+        "other:rect": 3,
+        "spine:adam-noah": 18
+      }
+    },
+    {
+      "seg": "noah-shem",
+      "kind": "direct",
+      "len": 37,
+      "total": 21,
+      "covered": 2,
+      "byOwner": {
+        "other:rect": 2,
+        "spine:noah-shem": 19
+      }
+    },
+    {
+      "seg": "shem-abram",
+      "kind": "multi-gen",
+      "len": 39,
+      "total": 21,
+      "covered": 3,
+      "byOwner": {
+        "other:rect": 3,
+        "spine:shem-abram": 18
+      }
+    },
+    {
+      "seg": "abram-isaac",
+      "kind": "direct",
+      "len": 37,
+      "total": 21,
+      "covered": 2,
+      "byOwner": {
+        "other:rect": 2,
+        "spine:abram-isaac": 19
+      }
+    },
+    {
+      "seg": "isaac-jacob",
+      "kind": "direct",
+      "len": 38,
+      "total": 21,
+      "covered": 2,
+      "byOwner": {
+        "other:rect": 2,
+        "spine:isaac-jacob": 19
+      }
+    },
+    {
+      "seg": "jacob-judah",
+      "kind": "direct",
+      "len": 38,
+      "total": 21,
+      "covered": 2,
+      "byOwner": {
+        "other:rect": 2,
+        "spine:jacob-judah": 19
+      }
+    },
+    {
+      "seg": "judah-david",
+      "kind": "multi-gen",
+      "len": 37,
+      "total": 21,
+      "covered": 4,
+      "byOwner": {
+        "other:rect": 4,
+        "spine:judah-david": 17
+      }
+    },
+    {
+      "seg": "david-solomon",
+      "kind": "direct",
+      "len": 36,
+      "total": 21,
+      "covered": 2,
+      "byOwner": {
+        "other:rect": 2,
+        "spine:david-solomon": 19
+      }
+    },
+    {
+      "seg": "solomon-jesus",
+      "kind": "legal-final",
+      "len": 40,
+      "total": 21,
+      "covered": 0,
+      "byOwner": {
+        "spine:solomon-jesus": 21
+      }
+    }
+  ],
+  "keyboardEnter": {
+    "pillCount": 10,
+    "id": "antediluvian-patriarchs",
+    "after": {
+      "scene": "l1-antediluvian-patriarchs",
+      "focusTag": "BUTTON",
+      "focusLabel": "",
+      "backVisible": true
+    }
+  },
+  "keyboardEscape": {
+    "scene": "l1-antediluvian-patriarchs",
+    "focusTag": "BUTTON",
+    "focusCluster": null
+  }
+}

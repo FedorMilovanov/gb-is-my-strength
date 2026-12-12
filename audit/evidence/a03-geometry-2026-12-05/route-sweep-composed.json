@@ -1,0 +1,192 @@
+{
+  "generatedAt": "2026-12-08T02:39:32Z",
+  "composedTree": "e697337948516a8033a6aa26180d741979e3c2df",
+  "productHead": "71b2d960",
+  "kanonHead": "460557bbd",
+  "originalPatchSet": "none",
+  "patchedFiles": {
+    "scripts/lib/atlas-effective-route.js": "b3ed6767b964aa557fae32f853c2af313748d849dbc7ae316b19a482c2cc7bb7"
+  },
+  "summary": {
+    "slugs": 11,
+    "diffs": 1
+  },
+  "expectation": "only ishod (authority present, KANON corrected stages) changes verdict; every authority-less route must keep exit state and corridors 0",
+  "pass": true,
+  "rows": [
+    {
+      "slug": "avraam",
+      "authority": false,
+      "original": {
+        "ok": true,
+        "corridors": 0,
+        "bounded": false,
+        "places": 22
+      },
+      "patched": {
+        "ok": true,
+        "corridors": 0,
+        "bounded": false,
+        "places": 22
+      }
+    },
+    {
+      "slug": "early-church",
+      "authority": false,
+      "original": {
+        "ok": true,
+        "corridors": 0,
+        "bounded": false,
+        "places": 11
+      },
+      "patched": {
+        "ok": true,
+        "corridors": 0,
+        "bounded": false,
+        "places": 11
+      }
+    },
+    {
+      "slug": "ishod",
+      "authority": true,
+      "original": {
+        "ok": false,
+        "error": "Atlas effective route: route gap boundary is no longer valid"
+      },
+      "patched": {
+        "ok": true,
+        "corridors": 3,
+        "bounded": true,
+        "places": 11
+      }
+    },
+    {
+      "slug": "maccabim",
+      "authority": false,
+      "original": {
+        "ok": true,
+        "corridors": 0,
+        "bounded": false,
+        "places": 12
+      },
+      "patched": {
+        "ok": true,
+        "corridors": 0,
+        "bounded": false,
+        "places": 12
+      }
+    },
+    {
+      "slug": "melachim",
+      "authority": false,
+      "original": {
+        "ok": true,
+        "corridors": 0,
+        "bounded": false,
+        "places": 17
+      },
+      "patched": {
+        "ok": true,
+        "corridors": 0,
+        "bounded": false,
+        "places": 17
+      }
+    },
+    {
+      "slug": "nachalo",
+      "authority": false,
+      "original": {
+        "ok": true,
+        "corridors": 0,
+        "bounded": false,
+        "places": 9
+      },
+      "patched": {
+        "ok": true,
+        "corridors": 0,
+        "bounded": false,
+        "places": 9
+      }
+    },
+    {
+      "slug": "pavel",
+      "authority": false,
+      "original": {
+        "ok": true,
+        "corridors": 0,
+        "bounded": false,
+        "places": 10
+      },
+      "patched": {
+        "ok": true,
+        "corridors": 0,
+        "bounded": false,
+        "places": 10
+      }
+    },
+    {
+      "slug": "revelation",
+      "authority": false,
+      "original": {
+        "ok": true,
+        "corridors": 0,
+        "bounded": false,
+        "places": 7
+      },
+      "patched": {
+        "ok": true,
+        "corridors": 0,
+        "bounded": false,
+        "places": 7
+      }
+    },
+    {
+      "slug": "shoftim",
+      "authority": false,
+      "original": {
+        "ok": true,
+        "corridors": 0,
+        "bounded": false,
+        "places": 12
+      },
+      "patched": {
+        "ok": true,
+        "corridors": 0,
+        "bounded": false,
+        "places": 12
+      }
+    },
+    {
+      "slug": "shvatim",
+      "authority": false,
+      "original": {
+        "ok": true,
+        "corridors": 0,
+        "bounded": false,
+        "places": 18
+      },
+      "patched": {
+        "ok": true,
+        "corridors": 0,
+        "bounded": false,
+        "places": 18
+      }
+    },
+    {
+      "slug": "yeshua",
+      "authority": false,
+      "original": {
+        "ok": true,
+        "corridors": 0,
+        "bounded": false,
+        "places": 15
+      },
+      "patched": {
+        "ok": true,
+        "corridors": 0,
+        "bounded": false,
+        "places": 15
+      }
+    }
+  ]
+}
