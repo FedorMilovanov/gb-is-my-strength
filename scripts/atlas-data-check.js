@@ -29,6 +29,8 @@ const ROOT = path.resolve(__dirname, '..');
 const PLACES_DIR = path.join(ROOT, 'data', 'atlas', 'places');
 const SCHEMA = path.join(ROOT, 'data', 'atlas', 'schemas', 'place.schema.json');
 const { coordinateSpaces } = require('./lib/atlas-coordinate-spaces');
+const { loadSheetInputs } = require('./lib/atlas-sheet-inputs');
+const { assertEffectiveRoute } = require('./lib/atlas-effective-route');
 const KARTY = path.join(ROOT, 'karty');
 
 const errors = [];
@@ -63,6 +65,14 @@ function main() {
     if (!Object.hasOwn(mapFamily, slug)) fail(`map missing coordinate family: ${slug}`);
     const route = JSON.parse(fs.readFileSync(path.join(KARTY, slug, 'route.json'), 'utf8'));
     for (const p of route.places || []) routeOcc.add(`${slug}:${p.id}`);
+    // Registry coverage uses raw place identities; geometry uses the same
+    // governed input as the sheet renderer (including no-point authority).
+    try {
+      const effective = loadSheetInputs(slug, ROOT);
+      assertEffectiveRoute(slug, effective.route, effective.uncertainty);
+    } catch (error) {
+      fail(`sheet geometry ${slug}: ${error.message}`);
+    }
   }
 
   const files = fs.readdirSync(PLACES_DIR).filter((f) => f.endsWith('.json') && f !== '_index.json');
