@@ -15,6 +15,7 @@ import { PersonCardContent, CompactPersonCard } from './PersonNode';
 import { DetailPanel } from './DetailPanel';
 import { SplitView } from './SplitView';
 import { RelationshipInspector } from './RelationshipInspector';
+import { SpatialAtlasView } from './SpatialAtlasView';
 import {
   automaticGenealogySearchResult,
   genealogySearchOptionContext,
@@ -121,7 +122,27 @@ function GenealogyTreeContent({ persons, eras, relations = [] }: GenealogyTreePr
   const [reducedMotion, setReducedMotion] = useState(false);
   const [activeId, setActiveId] = useState<string | null>(null);
   const [keyboardTarget, setKeyboardTarget] = useState<{ id: string } | null>(null);
+  const spatialReturnFocusRef = useRef<(HTMLElement | SVGElement) | null>(null);
   const [tourIndex, setTourIndex] = useState(-1);
+  const [atlasMode, setAtlasMode] = useState<'classic' | 'spatial'>('classic');
+
+  useEffect(() => {
+    if (typeof window === 'undefined') return;
+    const params = new URLSearchParams(window.location.search);
+    if (params.get('atlas') === 'svg') {
+      setAtlasMode('spatial');
+    }
+  }, []);
+
+  const switchAtlasMode = useCallback((nextMode: 'classic' | 'spatial') => {
+    setAtlasMode(nextMode);
+    if (typeof window !== 'undefined') {
+      const url = new URL(window.location.href);
+      if (nextMode === 'spatial') url.searchParams.set('atlas', 'svg');
+      else url.searchParams.delete('atlas');
+      window.history.replaceState({}, '', url.toString());
+    }
+  }, []);
 
   // ── Layout (source of truth) ──
   const { nodes: laidNodes, edges: laidEdges, goldenPath, bounds } = useMemo(
@@ -295,12 +316,31 @@ function GenealogyTreeContent({ persons, eras, relations = [] }: GenealogyTreePr
   // A new request object also handles navigation to an already active person.
   useLayoutEffect(() => {
     if (!keyboardTarget) return;
+    if (atlasMode === 'spatial') {
+      const saved = spatialReturnFocusRef.current;
+      if (saved && saved.isConnected && treeRoot.current?.contains(saved)) {
+        saved.focus({ preventScroll: true });
+        spatialReturnFocusRef.current = null;
+        setKeyboardTarget(null);
+        return;
+      }
+      const esc = CSS.escape(keyboardTarget.id);
+      const spatialNode = treeRoot.current?.querySelector<HTMLElement | SVGElement>(
+        `[data-g09-anchor="${esc}"], [data-g09-card="${esc}"], [data-g09-fan-person="${esc}"]`,
+      );
+      if (spatialNode && spatialNode.tabIndex >= 0) {
+        spatialNode.focus({ preventScroll: true });
+        spatialReturnFocusRef.current = null;
+        setKeyboardTarget(null);
+      }
+      return;
+    }
     const node = treeRoot.current?.querySelector<HTMLElement>(`.react-flow__node[data-id="${CSS.escape(keyboardTarget.id)}"]`);
     if (node && node.tabIndex >= 0 && getComputedStyle(node).visibility === 'visible') {
       node.focus({ preventScroll: true });
       setKeyboardTarget(null);
     }
-  }, [keyboardTarget, flowNodes]);
+  }, [keyboardTarget, flowNodes, atlasMode]);
 
   // ── Compute display edges with focus highlighting ──
   const displayEdges: Edge[] = useMemo(() => {
@@ -547,6 +587,7 @@ function GenealogyTreeContent({ persons, eras, relations = [] }: GenealogyTreePr
 
   return (
     <div ref={treeRoot} className="genealogy-app" data-genealogy-app data-genealogy-level={detailLevel} data-minimap-open={showMiniMap}
+      data-genealogy-atlas-mode={atlasMode}
       data-genealogy-active-person={activeId ?? undefined}
       data-genealogy-search-query={search || undefined}
       data-genealogy-search-result-count={searchResults.length}
@@ -554,6 +595,47 @@ function GenealogyTreeContent({ persons, eras, relations = [] }: GenealogyTreePr
       data-genealogy-search-selection={searchSelectionId ?? undefined}
       data-genealogy-search-person={searchMatch?.id ?? undefined}
       onKeyDownCapture={handleGraphKeyDown}>
+      {atlasMode === 'spatial' ? (
+        <SpatialAtlasView
+          persons={persons}
+          relations={relations}
+          selected={selected}
+          hasActiveDrawer={Boolean(selected || selectedRelation)}
+          activeId={activeId}
+          showLineage={showLineage}
+          showGolden={showGolden}
+          onChangeLineage={changeLineage}
+          onToggleGolden={() => setShowGolden(g => !g)}
+          onSelectPerson={(person, focusId) => {
+            if (person) {
+              const activeEl = document.activeElement;
+              spatialReturnFocusRef.current =
+                (activeEl instanceof HTMLElement || activeEl instanceof SVGElement) && treeRoot.current?.contains(activeEl)
+                  ? activeEl
+                  : null;
+            }
+            setSelectedRelation(null);
+            setRelationReturnFocusId(null);
+            setSelected(person);
+            setActiveId(focusId !== undefined ? focusId : person?.id ?? null);
+          }}
+          onInspectRelation={relation => {
+            const activeEl = document.activeElement;
+            spatialReturnFocusRef.current =
+              (activeEl instanceof HTMLElement || activeEl instanceof SVGElement) && treeRoot.current?.contains(activeEl)
+                ? activeEl
+                : null;
+            const returnId = selected?.id ?? activeId ?? null;
+            setSelected(null);
+            setRelationReturnFocusId(returnId);
+            setSelectedRelation(relation);
+          }}
+          onOpenSplit={() => setShowSplit(true)}
+          onStartTour={startTour}
+          onExitSpatial={() => switchAtlasMode('classic')}
+        />
+      ) : (
+        <>
       <div className="genealogy-toolbar" role="toolbar" aria-label="Управление древом">
         <div className="genealogy-heading"><h2>Библейские родословия</h2></div>
         <div className="genealogy-primary-tools">
@@ -620,7 +702,8 @@ function GenealogyTreeContent({ persons, eras, relations = [] }: GenealogyTreePr
             aria-pressed={showLineage === l.id}>{l.label}</button>)}
           <button type="button" onClick={() => setShowGolden(g => !g)} aria-pressed={showGolden}
             title="Золотая мессианская нить">✦ Нить</button>
-
+          <button type="button" data-genealogy-atlas-toggle onClick={() => switchAtlasMode('spatial')}
+            aria-pressed={false} title="Пространственный атлас (L0–L2)">❖ Атлас</button>
         </div>
       </div>
       <div ref={canvasRoot} className="genealogy-canvas">
@@ -667,6 +750,8 @@ function GenealogyTreeContent({ persons, eras, relations = [] }: GenealogyTreePr
           Фокус: {visibleFocusCount} из {focusLineageIds?.size ?? 0} · Сбросить
         </button>}
       </div>
+        </>
+      )}
       <DetailPanel
         person={selected}
         persons={persons}

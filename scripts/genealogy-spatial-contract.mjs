@@ -1,0 +1,269 @@
+#!/usr/bin/env node
+/**
+ * Contract check for G09 SVG-first Spatial Atlas scene graph & seam bridge.
+ * Verifies canonical v1Id resolution against publishable runtime data,
+ * zero card overlaps in L0 and L1 (desktop & mobile), truthful maternal
+ * status on Jacob's 12 sons, and camera-preserving L0->L1->L2->Back transitions.
+ */
+import assert from 'node:assert/strict';
+import fs from 'node:fs';
+import path from 'node:path';
+import { fileURLToPath, pathToFileURL } from 'node:url';
+
+import {
+  adaptPublishableGenealogy,
+  adaptPublishableRelationEvidence,
+} from '../src/components/genealogy/publishableAdapter.mjs';
+import { boxesOverlap } from '../src/components/genealogy/semanticGraph.ts';
+import {
+  buildAbrahamFamilyScene,
+  buildClusterBranchScene,
+  buildTribes12Scene,
+  createInitialSpatialState,
+  getClusterFanMembers,
+  popSpatialBack,
+  pushClusterNav,
+  pushPersonNav,
+  resolveSpatialScene,
+  SPATIAL_CLUSTER_DEFS,
+  UNPOPULATED_DRAFT_CLUSTERS,
+} from '../src/components/genealogy/spatialScene.ts';
+
+const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
+const loadJson = rel => JSON.parse(fs.readFileSync(path.join(ROOT, rel), 'utf8'));
+
+export function assertGenealogySpatialContract() {
+const publishablePersons = loadJson('data/genealogy/v2/publishable/persons.json');
+const publishableRelations = loadJson('data/genealogy/v2/publishable/relations.json');
+const publishableAssertions = loadJson('data/genealogy/v2/publishable/textual-assertions.json');
+const groupsDoc = loadJson('data/genealogy/v2/groups.json');
+
+const persons = adaptPublishableGenealogy({
+  persons: publishablePersons,
+  relations: publishableRelations,
+});
+const relations = adaptPublishableRelationEvidence({
+  persons: publishablePersons,
+  relations: publishableRelations,
+  textualAssertions: publishableAssertions,
+});
+
+// 0. Exact-set parity between SPATIAL_CLUSTER_DEFS / UNPOPULATED_DRAFT_CLUSTERS and groups.json projected via publishable/persons.json
+const pubIdToV1 = new Map(publishablePersons.map(p => [p.id, p.v1Id]));
+const draftClustersById = new Map(
+  (groupsDoc.clusters ?? []).filter(c => c.kind === 'cluster').map(c => [c.id, c]),
+);
+for (const def of SPATIAL_CLUSTER_DEFS) {
+  const draftCluster = draftClustersById.get(def.id);
+  assert.ok(draftCluster, `SPATIAL_CLUSTER_DEFS cluster "${def.id}" must exist in groups.json`);
+  const projected = Array.from(
+    new Set(draftCluster.members.map(id => pubIdToV1.get(id)).filter(Boolean)),
+  ).sort();
+  const curated = Array.from(new Set(def.curatedV1Members)).sort();
+  assert.deepEqual(
+    curated,
+    projected,
+    `Exact-set mismatch between SPATIAL_CLUSTER_DEFS["${def.id}"].curatedV1Members and groups.json projected through publishable/persons.json`,
+  );
+}
+for (const unpub of UNPOPULATED_DRAFT_CLUSTERS) {
+  const draftCluster = draftClustersById.get(unpub.id);
+  assert.ok(draftCluster, `UNPOPULATED_DRAFT_CLUSTERS "${unpub.id}" must exist in groups.json`);
+  const projected = draftCluster.members.map(id => pubIdToV1.get(id)).filter(Boolean);
+  assert.equal(projected.length, 0, `Unpopulated cluster "${unpub.id}" must have 0 projected publishable members`);
+}
+const accountedClusterIds = new Set([
+  ...SPATIAL_CLUSTER_DEFS.map(c => c.id),
+  ...UNPOPULATED_DRAFT_CLUSTERS.map(c => c.id),
+]);
+for (const [id] of draftClustersById) {
+  assert.ok(accountedClusterIds.has(id), `groups.json cluster "${id}" must be accounted for in SPATIAL_CLUSTER_DEFS or UNPOPULATED_DRAFT_CLUSTERS`);
+}
+
+// 1. L0 Spine & Clusters across desktop, portrait, and short landscape stage modes
+for (const stageMode of ['desktop', 'portrait', 'landscape']) {
+  const l0 = resolveSpatialScene(persons, 'all', stageMode);
+  assert.equal(l0.anchors.length, 10, `L0 (${stageMode}) must have 10 spine anchors`);
+  assert.equal(l0.clusters.length, 10, `L0 (${stageMode}) must render all 10 populated clusters (no empty 0-person placeholders)`);
+  assert.equal(l0.segments.length, 9, `L0 (${stageMode}) spine must have 9 typed segments`);
+  const legalFinal = l0.segments.find(s => s.fromId === 'solomon' && s.toId === 'jesus');
+  assert.equal(legalFinal?.kind, 'legal-final', 'Solomon->Jesus segment must be typed legal-final');
+  for (const anchor of l0.anchors) {
+    assert.ok(anchor.person, `Missing publishable person for spine anchor ${anchor.id}`);
+  }
+  for (const cluster of l0.clusters) {
+    assert.ok(cluster.admittedCount > 0, `Cluster ${cluster.id} on L0 (${stageMode}) must be populated`);
+    const fanSlice = getClusterFanMembers(cluster, cluster.anchorId, 3);
+    assert.equal(fanSlice.totalAdmitted, cluster.admittedCount);
+    assert.equal(fanSlice.shown.length + fanSlice.remainingCount, cluster.admittedCount);
+    for (const member of fanSlice.shown) {
+      assert.ok(cluster.members.some(m => m.id === member.id), `Fan member ${member.id} must belong to ${cluster.id}`);
+    }
+  }
+
+  // Verify zero L0 card overlaps among anchors and clusters
+  const l0Boxes = [
+    ...l0.anchors.map(a => ({ id: `anchor:${a.id}`, x: a.x, y: a.y, width: a.w, height: a.h })),
+    ...l0.clusters.map(c => ({ id: `cluster:${c.id}`, x: c.x, y: c.y, width: c.w, height: c.h })),
+  ];
+  for (let i = 0; i < l0Boxes.length; i++) {
+    for (let j = i + 1; j < l0Boxes.length; j++) {
+      assert.equal(
+        boxesOverlap(l0Boxes[i], l0Boxes[j]),
+        false,
+        `L0 overlap (stageMode=${stageMode}) between ${l0Boxes[i].id} and ${l0Boxes[j].id}`,
+      );
+    }
+  }
+}
+
+const l0 = resolveSpatialScene(persons, 'all', false);
+const clusteredIds = new Set(l0.clusters.flatMap(c => c.members.map(m => m.id)));
+const outsideIds = new Set(l0.outsidePersons.map(p => p.id));
+assert.equal(clusteredIds.size, 143, 'Expected 143 unique persons across thematic clusters');
+assert.equal(outsideIds.size, 11, 'Expected 11 outside-cluster admitted persons');
+for (const id of outsideIds) {
+  assert.equal(clusteredIds.has(id), false, `Outside person ${id} must not overlap clusteredIds`);
+}
+
+// 2. L1 Jacob / 12 Tribes (Desktop & Mobile)
+for (const compact of [false, true]) {
+  const tribes = buildTribes12Scene(persons, relations, compact);
+  assert.ok(tribes, 'Jacob tribes scene must build');
+  assert.equal(tribes.sons.length, 12, 'All 12 sons of Jacob must resolve');
+
+  // Check zero overlaps between son cards and between each son card and Jacob medallion
+  const jc = tribes.jacobCenter;
+  const jacobBox = { x: jc.cx - jc.r, y: jc.cy - jc.r, width: jc.r * 2, height: jc.r * 2 };
+  const sonBoxes = tribes.sons.map(s => ({ id: s.id, x: s.x, y: s.y, width: s.w, height: s.h }));
+  for (let i = 0; i < sonBoxes.length; i++) {
+    assert.equal(
+      boxesOverlap(jacobBox, sonBoxes[i]),
+      false,
+      `Tribe card ${sonBoxes[i].id} overlaps Jacob medallion (compact=${compact})`,
+    );
+    for (let j = i + 1; j < sonBoxes.length; j++) {
+      assert.equal(
+        boxesOverlap(sonBoxes[i], sonBoxes[j]),
+        false,
+        `Tribe card overlap between ${sonBoxes[i].id} and ${sonBoxes[j].id} (compact=${compact})`,
+      );
+    }
+  }
+
+  // Truthful maternal edge guard: Bilhah & Zilpah sons must NOT have a fabricated motherRelation
+  for (const son of tribes.sons) {
+    if (son.scriptureMother === 'Валла' || son.scriptureMother === 'Зелфа') {
+      assert.equal(son.motherRelation, null, `${son.id} must not invent a motherRelation for ${son.scriptureMother}`);
+    } else {
+      assert.ok(son.motherRelation, `${son.id} should retain its reviewed motherRelation for ${son.scriptureMother}`);
+    }
+  }
+}
+
+// 3. L1 Abraham Family (REF09) — Desktop & Mobile
+let abrahamDesktopCount = 0;
+for (const compact of [false, true]) {
+  const abraham = buildAbrahamFamilyScene(persons, relations, compact);
+  assert.ok(abraham, `Abraham family scene must build (compact=${compact})`);
+  assert.ok(abraham.placements.length >= 10, `Abraham family must place core generations (compact=${compact})`);
+  if (!compact) abrahamDesktopCount = abraham.placements.length;
+  if (compact) {
+    assert.ok(abraham.bounds.maxX - abraham.bounds.minX <= 400, 'Compact Abraham family must fit narrow mobile width');
+  }
+  const abrahamBoxes = abraham.placements.map(p => ({ id: p.person.id, x: p.x, y: p.y, width: p.w, height: p.h }));
+  for (let i = 0; i < abrahamBoxes.length; i++) {
+    for (let j = i + 1; j < abrahamBoxes.length; j++) {
+      assert.equal(
+        boxesOverlap(abrahamBoxes[i], abrahamBoxes[j]),
+        false,
+        `Abraham family overlap between ${abrahamBoxes[i].id} and ${abrahamBoxes[j].id} (compact=${compact})`,
+      );
+    }
+  }
+}
+
+// 3b. L0 Desktop Fan Leaf Non-Overlap Geometry Check (matches layoutClusterFanItems)
+{
+  const fanBoxes = [];
+  for (const c of l0.clusters) {
+    const slice = getClusterFanMembers(c, c.anchorId, 2);
+    if (slice.shown.length === 0) continue;
+    const dir = c.side === 'left' ? -1 : 1;
+    const edgeX = c.side === 'left' ? c.x : c.x + c.w;
+    const cy = c.y + c.h / 2;
+    const totalSlots = slice.shown.length + (slice.remainingCount > 0 ? 1 : 0);
+    const leafW = 164;
+    const leafH = 66;
+    const pitch = 72;
+    const startTop = cy - ((totalSlots - 1) * pitch) / 2 - leafH / 2;
+    for (let idx = 0; idx < totalSlots; idx++) {
+      const lx = dir === -1 ? edgeX - 22 - leafW : edgeX + 22;
+      const ly = startTop + idx * pitch;
+      assert.ok(lx >= l0.bounds.minX && lx + leafW <= l0.bounds.maxX, `Fan box ${c.id}[${idx}] exceeds X bounds`);
+      assert.ok(ly >= l0.bounds.minY && ly + leafH <= l0.bounds.maxY, `Fan box ${c.id}[${idx}] exceeds Y bounds`);
+      fanBoxes.push({ id: `fan:${c.id}:${idx}`, x: lx, y: ly, width: leafW, height: leafH });
+    }
+  }
+  const allDesktopBoxes = [
+    ...l0.anchors.map(a => ({ id: `anchor:${a.id}`, x: a.x, y: a.y, width: a.w, height: a.h })),
+    ...l0.clusters.map(c => ({ id: `cluster:${c.id}`, x: c.x, y: c.y, width: c.w, height: c.h })),
+    ...fanBoxes,
+  ];
+  for (let i = 0; i < allDesktopBoxes.length; i++) {
+    for (let j = i + 1; j < allDesktopBoxes.length; j++) {
+      assert.equal(
+        boxesOverlap(allDesktopBoxes[i], allDesktopBoxes[j]),
+        false,
+        `L0 desktop fan/card overlap between ${allDesktopBoxes[i].id} and ${allDesktopBoxes[j].id}`,
+      );
+    }
+  }
+}
+
+// 4. L1 Gospel & Branch scenes
+const matthewCluster = l0.clusters.find(c => c.id === 'matthew-1');
+const lukeCluster = l0.clusters.find(c => c.id === 'luke-3');
+const davidCluster = l0.clusters.find(c => c.id === 'house-of-david');
+assert.equal(buildClusterBranchScene(matthewCluster, persons).cards.length, 42);
+assert.equal(buildClusterBranchScene(lukeCluster, persons).cards.length, 76);
+assert.equal(davidCluster.admittedCount, 70, 'House of David must include all 70 admitted members including Cosam');
+assert.equal(buildClusterBranchScene(davidCluster, persons).cards.length, 70);
+
+// 5. Camera-preserving L0 -> L1 -> L2 -> Back -> Back state machine
+const camL0 = { x: 420, y: 80, zoom: 0.58 };
+const camL1 = { x: 510, y: 340, zoom: 0.78 };
+let state = createInitialSpatialState();
+state = pushClusterNav(state, 'tribes-12', camL0);
+assert.equal(state.level, 'l1');
+assert.equal(state.clusterId, 'tribes-12');
+state = pushPersonNav(state, 'judah', camL1);
+assert.equal(state.level, 'l2');
+assert.equal(state.activePersonId, 'judah');
+assert.equal(state.clusterId, 'tribes-12');
+
+const backToL1 = popSpatialBack(state);
+assert.equal(backToL1.next.level, 'l1');
+assert.equal(backToL1.next.clusterId, 'tribes-12');
+assert.deepEqual(backToL1.restoredCamera, camL1);
+
+const backToL0 = popSpatialBack(backToL1.next);
+assert.equal(backToL0.next.level, 'l0');
+assert.equal(backToL0.next.clusterId, null);
+assert.deepEqual(backToL0.restoredCamera, camL0);
+
+const summary = {
+  status: 'genealogy-spatial-contract-ok',
+  anchors: l0.anchors.length,
+  clusters: l0.clusters.length,
+  clusteredPersons: clusteredIds.size,
+  outsidePersons: outsideIds.size,
+  tribes12Sons: 12,
+  abrahamPlacements: abrahamDesktopCount,
+};
+return summary;
+}
+
+if (process.argv[1] && import.meta.url === pathToFileURL(path.resolve(process.argv[1])).href) {
+  console.log(JSON.stringify(assertGenealogySpatialContract(), null, 2));
+}
