@@ -77,7 +77,7 @@ const siteConfig = {version:1,site:{id:'gb-strength',name:SITE.name,baseUrl:SITE
   <script is:inline define:vars={{ siteConfig }}>window.SITE_CONFIG = siteConfig;</script>
 </head>
 <body class="gbs-paper" data-series-theme="manuscript">
-  <a class="skip-link" href="#main-content">Перейти к содержимому</a>
+  <a class="skip-link" href="#main-content" tabindex="0">Перейти к содержимому</a>
   <NeboSarsekimPageChrome>
     <div class="page-wrap" id="content" data-reader-root data-reader-rail-main>
       <nav aria-label="Хлебные крошки" class="breadcrumb"><ol class="breadcrumb__list">
@@ -142,7 +142,7 @@ const siteConfig = {version:1,site:{id:'gb-strength',name:SITE.name,baseUrl:SITE
       <footer class="nebo-page-footer"><a href="/bible-history-archaeology/">← Библия — история и археология</a><span>© Господь Бог — Сила Моя</span></footer>
     </div>
   </NeboSarsekimPageChrome>
-  <dialog class="nebo-artifact-dialog" id="nebo-artifact-dialog" aria-labelledby="nebo-artifact-dialog-title" aria-describedby="nebo-artifact-dialog-description">
+  <dialog class="nebo-artifact-dialog" id="nebo-artifact-dialog" aria-labelledby="nebo-artifact-dialog-title" aria-describedby="nebo-artifact-dialog-description" data-gb-no-heading-anchor>
     <div class="nebo-dialog-head"><div><p>МУЗЕЙНЫЙ ЭКСПОНАТ · BM 114789</p><h2 id="nebo-artifact-dialog-title">Вавилонская административная табличка</h2></div><button type="button" data-artifact-close aria-label="Закрыть увеличенное изображение">×</button></div>
     <img src={ARTIFACT_IMAGE} alt="Увеличенное изображение глиняной таблички BM 114789" width="1338" height="955" />
     <p id="nebo-artifact-dialog-description">Фото: Zunkir, Wikimedia Commons, CC BY-SA 4.0. <a href={COMMONS_FILE} target="_blank" rel="noopener noreferrer">Открыть оригинал и сведения о лицензии</a>.</p>
@@ -205,11 +205,13 @@ const siteConfig = {version:1,site:{id:'gb-strength',name:SITE.name,baseUrl:SITE
     .nebo-page-footer { display: flex; justify-content: space-between; gap: 12px; width: min(100% - 40px, 980px); margin: 34px auto 80px; padding-top: 16px; border-top: 1px solid var(--color-border, #ddd); color: var(--color-text-muted, #756b60); font-size: 12px; }
     .nebo-page-footer a { color: inherit; }
     .nebo-artifact-dialog { width: min(1100px, calc(100vw - 28px)); max-width: none; max-height: calc(100dvh - 28px); padding: 18px; overflow: auto; border: 1px solid #b8936a; border-radius: 18px; background: #f7f2e8; color: #241d17; box-shadow: 0 24px 90px rgba(0,0,0,.4); }
+    html.dark .nebo-artifact-dialog { background: var(--manuscript-paper, #19140f); color: var(--manuscript-ink, #eadcc5); border-color: var(--manuscript-gold-ink, #d0a45f); }
+    html.dark .nebo-dialog-head button { border-color: var(--manuscript-gold-ink, #d0a45f); }
     .nebo-artifact-dialog::backdrop { background: rgba(12,10,8,.78); backdrop-filter: blur(5px); }
     .nebo-dialog-head { display: flex; justify-content: space-between; align-items: flex-start; gap: 18px; margin-bottom: 12px; }
-    .nebo-dialog-head p { margin: 0 0 5px; color: #92724c; font: 700 9px/1.4 var(--gb-font-sans, system-ui, sans-serif); letter-spacing: .16em; }
+    .nebo-dialog-head p { margin: 0 0 5px; color: var(--gb-accent-gold-ink, #7d5220); font: 700 11px/1.4 var(--gb-font-sans, system-ui, sans-serif); letter-spacing: .16em; }
     .nebo-dialog-head h2 { margin: 0; font: 600 20px/1.2 var(--f-serif, Lora, Georgia, serif); }
-    .nebo-dialog-head button { flex: none; width: 40px; height: 40px; border: 1px solid #d5c7ae; border-radius: 50%; background: transparent; color: inherit; font-size: 25px; cursor: pointer; }
+    .nebo-dialog-head button { flex: none; width: 44px; height: 44px; border: 1px solid #d5c7ae; border-radius: 50%; background: transparent; color: inherit; font-size: 25px; cursor: pointer; }
     .nebo-artifact-dialog > img { display: block; width: 100%; height: auto; max-height: calc(100dvh - 180px); object-fit: contain; background: #e8e4d9; }
     .nebo-artifact-dialog > p { margin: 10px 0 0; font-size: 12px; line-height: 1.5; }
     .nebo-artifact-dialog a { color: inherit; }
