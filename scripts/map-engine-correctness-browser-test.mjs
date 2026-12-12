@@ -258,6 +258,54 @@ try {
     await context.close();
   }
 
+  // Story tabs must preserve their DOM owner, keyboard focus and the selected
+  // story without leaking Space to the document-level tour shortcut.
+  {
+    const context = await createContext(browser, base, { reducedMotion: 'reduce' });
+    const { page, pageErrors } = await openReadyPage(context, base);
+    const intro = page.locator('.me-intro__btn');
+    if (await intro.isVisible()) {
+      await intro.click();
+      await page.locator('.me-intro').waitFor({ state: 'detached' });
+    }
+    const tabs = page.locator('.me-story-chip');
+    const order = await tabs.evaluateAll(nodes => nodes.map(node => node.dataset.story));
+    await page.evaluate(() => { window.__storyTabsBefore = [...document.querySelectorAll('.me-story-chip')]; });
+    const state = () => page.evaluate(() => {
+      const nodes = [...document.querySelectorAll('.me-story-chip')];
+      return {
+        stable: nodes.every((node, i) => node === window.__storyTabsBefore[i]),
+        active: document.querySelector('#stage')?.getAttribute('data-active-story'),
+        focused: document.activeElement?.dataset.story,
+        selected: nodes.filter(node => node.getAttribute('aria-selected') === 'true').map(node => node.dataset.story),
+        tabStops: nodes.filter(node => node.tabIndex === 0).map(node => node.dataset.story),
+        panel: Boolean(document.querySelector('.me-panel.me-panel--open')),
+        tour: Boolean(document.querySelector('#me-tour-bar') && getComputedStyle(document.querySelector('#me-tour-bar')).display !== 'none'),
+      };
+    });
+    const expected = (facts, id) => facts.stable && facts.active === id && facts.focused === id &&
+      JSON.stringify(facts.selected) === JSON.stringify([id]) &&
+      JSON.stringify(facts.tabStops) === JSON.stringify([id]) && !facts.panel && !facts.tour;
+    await tabs.first().focus();
+    await page.keyboard.press('Home');
+    let facts = await state();
+    check('Story Home retains focus and one selected tab stop', expected(facts, order[0]), JSON.stringify(facts));
+    await page.keyboard.press('ArrowRight');
+    facts = await state();
+    check('Story ArrowRight changes selection without replacing its DOM owner', expected(facts, order[1]), JSON.stringify(facts));
+    await page.keyboard.press('Space');
+    facts = await state();
+    check('Story Space activates the focused story without starting the tour', expected(facts, order[1]), JSON.stringify(facts));
+    await page.keyboard.press('End');
+    facts = await state();
+    check('Story End reaches the final authored story', expected(facts, order.at(-1)), JSON.stringify(facts));
+    await page.keyboard.press('ArrowRight');
+    facts = await state();
+    check('Story navigation wraps to the first authored story', expected(facts, order[0]), JSON.stringify(facts));
+    check('Story keyboard scenario has no page errors', pageErrors.length === 0, pageErrors.join(' | '));
+    await context.close();
+  }
+
   // Noncontiguous story tour must preserve authored stage identity without crossing story ownership.
   {
     const context = await createContext(browser, base);

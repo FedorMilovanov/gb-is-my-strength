@@ -867,6 +867,7 @@ const MapEngine = (function() {
 .me-stories{position:absolute;top:10px;right:286px;max-width:calc(100% - 690px);display:flex;gap:6px;flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;overscroll-behavior-x:contain;padding-bottom:3px}.me-stories::-webkit-scrollbar{display:none}
 .me-story-chip{padding:10px 14px;min-height:44px;border-radius:999px;border:1px solid rgba(255,255,255,.1);background:rgba(0,0,0,.5);color:#9aa2ae;font-size:11px;cursor:pointer;backdrop-filter:blur(8px);transition:all .2s;font-family:inherit;white-space:nowrap;display:inline-flex;align-items:center;justify-content:center}
 .me-story-chip:hover{border-color:rgba(255,255,255,.3);color:#e9e4d6}
+.me-story-chip:focus-visible{outline:2px solid currentColor;outline-offset:-3px}
 .me-story-chip--active{background:rgba(232,200,121,.2);color:#e8c879;border-color:rgba(232,200,121,.4)}
 
 /* Stage dots */
@@ -3409,11 +3410,42 @@ container.appendChild(panel);
     }
 
     function renderStories(){
-      storiesBar.innerHTML=(route.stories||[]).map(s=>`
-        <button class="me-story-chip${s.id===activeStoryId?' me-story-chip--active':''}" data-story="${s.id}" role="tab" aria-selected="${s.id===activeStoryId?'true':'false'}">${esc(s.label)}</button>
-      `).join('');
+      // Story membership is immutable for one mounted route. Update selection
+      // in place, so keyboard focus and the DOM opener survive story changes.
+      if(!storiesBar.childElementCount){
+        (route.stories||[]).forEach(story=>{
+          const chip=document.createElement('button');
+          chip.type='button';
+          chip.className='me-story-chip';
+          chip.dataset.story=story.id;
+          chip.setAttribute('role','tab');
+          chip.textContent=story.label;
+          storiesBar.appendChild(chip);
+          chip.addEventListener('click',()=>setStory(story.id));
+          chip.addEventListener('keydown',event=>{
+            if(event.altKey||event.ctrlKey||event.metaKey||event.isComposing)return;
+            const chips=[...storiesBar.querySelectorAll('.me-story-chip')];
+            const index=chips.indexOf(chip);
+            let nextIndex=null;
+            if(event.key==='ArrowRight')nextIndex=(index+1)%chips.length;
+            else if(event.key==='ArrowLeft')nextIndex=(index-1+chips.length)%chips.length;
+            else if(event.key==='Home')nextIndex=0;
+            else if(event.key==='End')nextIndex=chips.length-1;
+            else if(event.key==='Enter'||event.key===' '||event.key==='Spacebar')nextIndex=index;
+            if(nextIndex===null||nextIndex<0)return;
+            // Do not let the document-level Space shortcut start a tour.
+            event.preventDefault();event.stopPropagation();
+            const next=chips[nextIndex];
+            setStory(next.dataset.story);
+            next.focus({preventScroll:true});
+          });
+        });
+      }
       storiesBar.querySelectorAll('.me-story-chip').forEach(chip=>{
-        chip.addEventListener('click',()=>setStory(chip.dataset.story||'main'));
+        const selected=chip.dataset.story===activeStoryId;
+        chip.classList.toggle('me-story-chip--active',selected);
+        chip.setAttribute('aria-selected',selected?'true':'false');
+        chip.tabIndex=selected?0:-1;
       });
       requestAnimationFrame(()=>storiesBar.querySelector('.me-story-chip--active')?.scrollIntoView({block:'nearest',inline:'nearest'}));
     }
