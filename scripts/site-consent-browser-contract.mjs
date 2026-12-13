@@ -154,7 +154,30 @@ const server = http.createServer((req, res) => {
     assert.equal(await privatePage.evaluate(() => window.GBConsent.get().analytics), false, 'storage failure defaults closed');
     assert.equal((await privatePage.locator('script[data-gb-metrika]').count()), 0);
     assert.equal(hits.length, 4, 'storage failure causes no provider request');
-    console.log('SITE CONSENT BROWSER CONTRACT: PASS (pre-consent, refusal persistence, reload/navigation, exact SDK/pageview deduplication, Webvisor opt-in, cross-tab revocation, storage failure; provider requests intercepted)');
+
+    const mobileHitBaseline = hits.length;
+    for (const viewport of [{ width: 320, height: 568 }, { width: 390, height: 844 }]) {
+      const mobileContext = await browser.newContext({ viewport, isMobile: true, hasTouch: true });
+      await interceptProvider(mobileContext);
+      const mobilePage = await mobileContext.newPage();
+      await mobilePage.goto(BASE + '/', { waitUntil: 'domcontentloaded' });
+      await mobilePage.locator('.gb-consent__card').waitFor({ state: 'visible' });
+      const geometry = await mobilePage.evaluate(() => {
+        const card = document.querySelector('.gb-consent__card').getBoundingClientRect();
+        const decline = [...document.querySelectorAll('.gb-consent__actions button')].find(button => button.textContent.trim() === 'Отклонить').getBoundingClientRect();
+        return { cardLeft: card.left, cardRight: card.right, cardWidth: card.width, declineHeight: decline.height, innerWidth, scrollWidth: document.documentElement.scrollWidth };
+      });
+      assert.ok(geometry.cardWidth > 0 && geometry.cardLeft >= 0 && geometry.cardRight <= viewport.width, 'consent banner fits mobile viewport: ' + viewport.width);
+      assert.ok(geometry.declineHeight >= 44, 'decline target remains at least 44px high: ' + viewport.width);
+      assert.equal(geometry.scrollWidth, geometry.innerWidth, 'consent UI introduces no horizontal overflow: ' + viewport.width);
+      assert.equal(hits.length, mobileHitBaseline, 'no provider transport before mobile choice: ' + viewport.width);
+      await mobilePage.getByRole('button', { name: 'Отклонить' }).click();
+      await mobilePage.reload({ waitUntil: 'domcontentloaded' });
+      assert.equal(await mobilePage.evaluate(() => window.GBConsent.get().analytics), false, 'mobile refusal persists: ' + viewport.width);
+      assert.equal(hits.length, mobileHitBaseline, 'mobile refusal and reload stay network-silent: ' + viewport.width);
+      await mobileContext.close();
+    }
+    console.log('SITE CONSENT BROWSER CONTRACT: PASS (desktop + 320/390px mobile; pre-consent, refusal persistence, reload/navigation, exact SDK/pageview deduplication, Webvisor opt-in, cross-tab revocation, storage failure; provider requests intercepted)');
     await context.close(); await blockedStorage.close();
   } finally {
     await browser.close();
