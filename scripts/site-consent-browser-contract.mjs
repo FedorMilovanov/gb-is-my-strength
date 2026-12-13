@@ -86,6 +86,14 @@ const server = http.createServer((req, res) => {
     assert.equal((await page.locator('script[data-gb-metrika]').count()), 1, 'repeat consent init must not insert a duplicate SDK');
     assert.equal(await page.evaluate(() => window.__gbMetrikaQueue.filter(args => args[0] === 108779157 && args[1] === 'init').length), 1, 'repeat consent init must not duplicate provider initialization');
     assert.equal(await pageviewCount(), 1, 'repeat consent init must not duplicate pageviews');
+    await page.evaluate(() => {
+      document.dispatchEvent(new Event('astro:page-load'));
+      document.dispatchEvent(new Event('astro:page-load'));
+      history.pushState({}, '', '/about/');
+      document.dispatchEvent(new Event('astro:page-load'));
+      document.dispatchEvent(new Event('astro:page-load'));
+    });
+    assert.equal(await pageviewCount(), 2, 'same-document navigation emits one pageview and duplicate lifecycle events are deduplicated');
 
     await page.reload({ waitUntil: 'domcontentloaded' });
     await page.waitForFunction(() => window.__gbMetrikaQueue && window.__gbMetrikaQueue.some(args => args[0] === 108779157 && args[1] === 'hit'));
