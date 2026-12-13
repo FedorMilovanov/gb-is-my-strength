@@ -6,12 +6,14 @@
   var state = { analytics: false, webvisor: false };
   var hasDecision = false;
   var sdkReady = false;
+  var activeProvider = null;
   var queued = [];
   var lastPageview = '';
   var loadGeneration = 0;
   var revokeChannel = null;
   var menu;
   var manageButton;
+  var settingsOpener = null;
 
   function read() {
     hasDecision = false;
@@ -76,6 +78,7 @@
     script.onload = function () {
       if (!state.analytics || generation !== loadGeneration || !script.isConnected) { script.remove(); return; }
       var provider = window.ym;
+      activeProvider = typeof provider === 'function' ? provider : null;
       sdkReady = true;
       window.ym = function () {
         var args = Array.prototype.slice.call(arguments);
@@ -108,7 +111,9 @@
   }
   function stopAnalytics() {
     loadGeneration += 1;
-    try { if (sdkReady && window.ym) window.ym(COUNTER, 'destruct'); } catch (_) {}
+    var provider = activeProvider;
+    activeProvider = null;
+    try { if (sdkReady && provider) provider(COUNTER, 'destruct'); } catch (_) {}
     state.analytics = false;
     state.webvisor = false;
     queued.length = 0;
@@ -119,7 +124,9 @@
   }
   function restartAnalytics() {
     loadGeneration += 1;
-    try { if (sdkReady && window.ym) window.ym(COUNTER, 'destruct'); } catch (_) {}
+    var provider = activeProvider;
+    activeProvider = null;
+    try { if (sdkReady && provider) provider(COUNTER, 'destruct'); } catch (_) {}
     document.querySelectorAll('script[data-gb-metrika]').forEach(function (node) { node.remove(); });
     sdkReady = false;
     queued.length = 0;
@@ -249,7 +256,9 @@
       if (main && main.parentNode) host.insertBefore(manageButton, main);
       else host.appendChild(manageButton);
       document.addEventListener('keydown', function (event) {
-        if (event.key === 'Escape' && menu && !menu.hidden) close();
+        if (event.key !== 'Escape' || event.defaultPrevented || !menu || menu.hidden) return;
+        if (!menu.contains(event.target)) return;
+        close();
       });
     }
     menu.hidden = hasDecision;
@@ -257,8 +266,21 @@
     menu.querySelector('#gb-consent-analytics').checked = state.analytics;
     menu.querySelector('#gb-consent-webvisor').checked = state.webvisor;
   }
-  function open() { render(); menu.hidden = false; manageButton.hidden = true; menu.querySelector('#gb-consent-analytics').focus(); }
-  function close() { if (menu) menu.hidden = true; if (manageButton) { manageButton.hidden = false; manageButton.focus(); } }
+  function open() {
+    render();
+    settingsOpener = document.activeElement;
+    menu.hidden = false;
+    manageButton.hidden = true;
+    menu.querySelector('#gb-consent-analytics').focus();
+  }
+  function close() {
+    if (menu) menu.hidden = true;
+    if (manageButton) manageButton.hidden = false;
+    var target = settingsOpener && settingsOpener.isConnected && settingsOpener.getClientRects().length
+      ? settingsOpener : (manageButton && manageButton.isConnected && manageButton.getClientRects().length ? manageButton : null);
+    settingsOpener = null;
+    if (target) target.focus();
+  }
   window.addEventListener('storage', function (event) {
     if (event.key !== KEY && event.key !== null) return;
     if (event.key === null || event.newValue === null) { denyLocally(); return; }

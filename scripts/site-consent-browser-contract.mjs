@@ -88,6 +88,10 @@ const server = http.createServer((req, res) => {
     assert.equal(await page.evaluate(() => document.activeElement.id), 'gb-consent-webvisor', 'keyboard Tab traverses the consent choices in order');
     await page.keyboard.press('Tab');
     assert.equal((await page.locator('.gb-consent__actions button').first().evaluate(node => node === document.activeElement)), true, 'keyboard focus proceeds to refusal before acceptance');
+    await page.getByRole('button', { name: 'Underlying page control' }).focus();
+    await page.keyboard.press('Escape');
+    assert.equal(await page.locator('.gb-consent').isVisible(), true, 'Escape owned by an independent page control leaves first-visit consent visible');
+    assert.equal(await page.evaluate(() => document.activeElement.id), 'consent-underlay-probe', 'independent Escape does not steal page-control focus');
 
     const printPage = await context.newPage();
     await printPage.goto(BASE + '/articles/kod-da-vinchi/', { waitUntil: 'domcontentloaded' });
@@ -131,7 +135,12 @@ const server = http.createServer((req, res) => {
       return { x, y, hit: hit && hit.outerHTML.slice(0, 240), rect: { top: rect.top, bottom: rect.bottom, left: rect.left, right: rect.right } };
     });
     assert.match(privacyButtonHit.hit || '', /gb-consent__manage/, 'privacy settings control is not occluded: ' + JSON.stringify(privacyButtonHit));
-    await page.getByRole('button', { name: 'Настройки приватности' }).click();
+    const privacyOpener = page.getByRole('button', { name: 'Настройки приватности' });
+    await privacyOpener.click();
+    await page.keyboard.press('Escape');
+    assert.equal(await page.locator('.gb-consent').isVisible(), false, 'Escape closes settings when focus is inside the consent panel');
+    assert.equal(await privacyOpener.evaluate(node => node === document.activeElement), true, 'closing settings restores focus to the exact opener');
+    await privacyOpener.click();
     await page.locator('#gb-consent-analytics').check();
     assert.equal(await page.locator('#gb-consent-webvisor').isChecked(), false, 'Webvisor is off by default');
     await page.getByRole('button', { name: 'Сохранить выбор' }).click();
