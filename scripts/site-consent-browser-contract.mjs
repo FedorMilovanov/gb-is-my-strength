@@ -118,6 +118,25 @@ const server = http.createServer((req, res) => {
       assert.equal(pdfPageCount(pdf), printCounts[format], format + ' page count is unchanged without consent UI');
     }
     await printPage.close();
+
+    const appShellContext = await browser.newContext({ viewport: { width: 390, height: 844 }, isMobile: true, hasTouch: true });
+    await interceptProvider(appShellContext);
+    const appShellPage = await appShellContext.newPage();
+    const appShellHitBaseline = hits.length;
+    await appShellPage.goto(BASE + '/konfessii/russkij-baptizm/', { waitUntil: 'domcontentloaded' });
+    await appShellPage.locator('#appframe').waitFor({ state: 'attached' });
+    await appShellPage.locator('.gb-consent__card').waitFor({ state: 'visible' });
+    await appShellPage.frameLocator('#appframe').locator('body').waitFor({ state: 'attached' });
+    const appShellBefore = await appShellPage.evaluate(() => ({ stageHeight: document.querySelector('.stage').getBoundingClientRect().height, uiPosition: getComputedStyle(document.querySelector('.gb-consent')).position, viewportHeight: innerHeight }));
+    assert.equal(appShellBefore.uiPosition, 'fixed', 'consent stays out of flex sizing in the full-viewport map shell');
+    assert.ok(appShellBefore.stageHeight >= appShellBefore.viewportHeight - 100, 'interactive map stage retains almost the full viewport with fresh consent visible: ' + JSON.stringify(appShellBefore));
+    assert.deepEqual(await appShellPage.frameLocator('#appframe').locator('body').evaluate(node => ({ consent: typeof window.GBConsent, panelCount: document.querySelectorAll('.gb-consent').length, trackerScripts: document.querySelectorAll('script[data-gb-metrika]').length })), { consent: 'undefined', panelCount: 0, trackerScripts: 0 }, 'nested app frame defers global consent ownership to its top-level shell');
+    await appShellPage.getByRole('button', { name: 'Отклонить' }).click();
+    const appShellAfter = await appShellPage.evaluate(() => document.querySelector('.stage').getBoundingClientRect().height);
+    assert.ok(Math.abs(appShellAfter - appShellBefore.stageHeight) < 1, 'accept/refusal changes cannot resize the 3D map stage');
+    assert.equal(hits.length, appShellHitBaseline, 'first-visit app-shell refusal sends no tracker request from parent or frame');
+    await appShellContext.close();
+
     await page.waitForTimeout(150);
     assert.equal(hits.length, 0, 'no tracker request before a choice');
     await page.getByRole('button', { name: 'Отклонить' }).click();
