@@ -19,7 +19,7 @@ async function interceptProvider(context) {
   for (const pattern of YANDEX_ROUTES) await context.route(pattern, async route => {
     hits.push(route.request().url());
     if (route.request().url().startsWith('https://mc.yandex.ru/metrika/tag.js?id=108779157')) {
-      await route.fulfill({ status: 200, contentType: 'application/javascript', body: "(function(){var queue=window.ym&&window.ym.a||[];window.__gbMetrikaQueue=queue;window.__gbMetrikaInit=queue.find(function(args){return args[0]===108779157&&args[1]==='init'})?.[2]||null;var lifecycle=window.__gbProviderLifecycle={active:false,initCount:0,destructCount:0,autonomousEvents:0};queue.forEach(function(args){if(args[0]===108779157&&args[1]==='init'){lifecycle.active=true;lifecycle.initCount++;}});function provider(id,command){var args=Array.prototype.slice.call(arguments);if(id!==108779157)return;if(command==='destruct'){queue.push(args);if(lifecycle.active){lifecycle.destructCount++;lifecycle.active=false;}return;}if(lifecycle.active)queue.push(args);}window.ym=provider;window.__gbProviderEmit=function(){if(lifecycle.active){lifecycle.autonomousEvents++;return true;}return false;};})();" });
+      await route.fulfill({ status: 200, contentType: 'application/javascript', body: "(function(){var queue=window.ym&&window.ym.a||[];window.__gbMetrikaQueue=queue;window.__gbMetrikaInit=queue.find(function(args){return args[0]===108779157&&args[1]==='init'})?.[2]||null;var lifecycle=window.__gbProviderLifecycle={active:false,initCount:0,destructCount:0,autonomousEvents:0};queue.forEach(function(args){if(args[0]===108779157&&args[1]==='init'){lifecycle.active=true;lifecycle.initCount++;}});function provider(id,command){var args=Array.prototype.slice.call(arguments);if(id!==108779157)return;if(command==='destruct'){queue.push(args);if(lifecycle.active){lifecycle.destructCount++;if(typeof window.ym==='function')window.ym(108779157,'hit','during-destruct',{});lifecycle.active=false;}return;}if(lifecycle.active)queue.push(args);}window.ym=provider;window.__gbProviderEmit=function(){if(lifecycle.active){lifecycle.autonomousEvents++;return true;}return false;};})();" });
     } else await route.abort('blockedbyclient');
   });
 }
@@ -399,9 +399,11 @@ const server = http.createServer((req, res) => {
     const revokePage = await silentRevokeContext.newPage();
     await revokePage.goto(BASE + '/', { waitUntil: 'domcontentloaded' });
     await revokePage.waitForFunction(() => window.__gbMetrikaInit?.webvisor === false);
+    await revokePage.waitForFunction(() => (window.__gbMetrikaQueue || []).some(args => args[1] === 'hit'));
     const revokePeer = await silentRevokeContext.newPage();
     await revokePeer.goto(BASE + '/about/', { waitUntil: 'domcontentloaded' });
     await revokePeer.waitForFunction(() => window.__gbMetrikaInit?.webvisor === false);
+    await revokePeer.waitForFunction(() => (window.__gbMetrikaQueue || []).some(args => args[1] === 'hit'));
     assert.equal(await revokePage.evaluate(() => window.__gbProviderLifecycle?.active), true, 'provider double models an active initialized SDK before revocation');
     assert.equal(await revokePeer.evaluate(() => window.__gbProviderLifecycle?.active), true, 'peer tab has an active provider before revocation');
     const silentRevokeBaseline = hits.length;
@@ -413,6 +415,8 @@ const server = http.createServer((req, res) => {
     assert.deepEqual(await revokePeer.evaluate(() => ({ active: window.__gbProviderLifecycle.active, destructCount: window.__gbProviderLifecycle.destructCount })), { active: false, destructCount: 1 }, 'peer tab directly destructs its active provider exactly once on revoke');
     assert.equal(await revokePage.evaluate(() => window.__gbProviderEmit()), false, 'revoked provider emits no autonomous activity');
     assert.equal(await revokePeer.evaluate(() => window.__gbProviderEmit()), false, 'peer revoked provider emits no autonomous activity');
+    assert.equal(await revokePage.evaluate(() => window.__gbMetrikaQueue.filter(args => args[1] === 'hit').length), 1, 'provider teardown cannot forward an event through the still-open facade');
+    assert.equal(await revokePeer.evaluate(() => window.__gbMetrikaQueue.filter(args => args[1] === 'hit').length), 1, 'peer provider teardown cannot forward an event through its facade');
     assert.match(await revokePage.locator('.gb-consent__status').textContent(), /отказ действует в этой вкладке, но не сохранён/i, 'silent write/remove failure is disclosed as non-durable');
     await revokePage.evaluate(() => { history.pushState({}, '', '/articles/kod-da-vinchi/'); document.dispatchEvent(new Event('astro:page-load')); });
     await revokePeer.evaluate(() => { history.pushState({}, '', '/articles/kod-da-vinchi/'); document.dispatchEvent(new Event('astro:page-load')); });

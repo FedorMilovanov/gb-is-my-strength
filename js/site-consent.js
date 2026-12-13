@@ -114,11 +114,11 @@
   }
   function stopAnalytics() {
     loadGeneration += 1;
+    state.analytics = false;
+    state.webvisor = false;
     var provider = activeProvider;
     activeProvider = null;
     try { if (sdkReady && provider) provider.call(window, COUNTER, 'destruct'); } catch (_) {}
-    state.analytics = false;
-    state.webvisor = false;
     queued.length = 0;
     lastPageview = '';
     document.querySelectorAll('script[data-gb-metrika]').forEach(function (node) { node.remove(); });
@@ -127,12 +127,15 @@
   }
   function restartAnalytics() {
     loadGeneration += 1;
+    var wasEnabled = state.analytics;
+    state.analytics = false;
     var provider = activeProvider;
     activeProvider = null;
     try { if (sdkReady && provider) provider.call(window, COUNTER, 'destruct'); } catch (_) {}
     document.querySelectorAll('script[data-gb-metrika]').forEach(function (node) { node.remove(); });
     sdkReady = false;
     queued.length = 0;
+    state.analytics = wasEnabled;
     load();
   }
   function denyLocally() {
