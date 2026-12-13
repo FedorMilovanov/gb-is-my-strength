@@ -19,7 +19,7 @@ async function interceptProvider(context) {
   for (const pattern of YANDEX_ROUTES) await context.route(pattern, async route => {
     hits.push(route.request().url());
     if (route.request().url().startsWith('https://mc.yandex.ru/metrika/tag.js?id=108779157')) {
-      await route.fulfill({ status: 200, contentType: 'application/javascript', body: "window.__gbMetrikaQueue=window.ym&&window.ym.a||[];window.__gbMetrikaInit=window.__gbMetrikaQueue.find(function(args){return args[0]===108779157&&args[1]==='init'})?.[2]||null;" });
+      await route.fulfill({ status: 200, contentType: 'application/javascript', body: "(function(){var queue=window.ym&&window.ym.a||[];window.__gbMetrikaQueue=queue;window.__gbMetrikaInit=queue.find(function(args){return args[0]===108779157&&args[1]==='init'})?.[2]||null;var lifecycle=window.__gbProviderLifecycle={active:false,initCount:0,destructCount:0,autonomousEvents:0};queue.forEach(function(args){if(args[0]===108779157&&args[1]==='init'){lifecycle.active=true;lifecycle.initCount++;}});function provider(id,command){var args=Array.prototype.slice.call(arguments);if(id!==108779157)return;if(command==='destruct'){queue.push(args);if(lifecycle.active){lifecycle.destructCount++;lifecycle.active=false;}return;}if(lifecycle.active)queue.push(args);}window.ym=provider;window.__gbProviderEmit=function(){if(lifecycle.active){lifecycle.autonomousEvents++;return true;}return false;};})();" });
     } else await route.abort('blockedbyclient');
   });
 }
@@ -179,6 +179,8 @@ const server = http.createServer((req, res) => {
     await secondTab.getByRole('button', { name: 'Настройки приватности' }).click();
     await secondTab.getByRole('button', { name: 'Отклонить' }).click();
     await page.waitForFunction(() => window.GBConsent.get().analytics === false);
+    assert.deepEqual(await page.evaluate(() => ({ active: window.__gbProviderLifecycle.active, destructCount: window.__gbProviderLifecycle.destructCount })), { active: false, destructCount: 1 }, 'cross-tab revoke directly destructs the already-running provider once');
+    assert.equal(await page.evaluate(() => window.__gbProviderEmit()), false, 'an already-running provider cannot emit autonomous activity after cross-tab revoke');
     assert.equal((await page.locator('script[data-gb-metrika]').count()), 0, 'revocation unloads tag element');
     assert.deepEqual(await page.evaluate(() => window.GBConsent.get()), { analytics: false, webvisor: false });
     assert.equal(hits.length, 3, 'revocation does not start another provider request');
@@ -244,8 +246,10 @@ const server = http.createServer((req, res) => {
     await page.evaluate(() => window.GBConsent.set(true, false));
     await page.waitForFunction(() => window.__gbMetrikaInit?.webvisor === false);
     assert.equal(await page.evaluate(() => window.__gbMetrikaQueue.filter(args => args[0] === 108779157 && args[1] === 'hit').length), 1, 'regrant on the same URL sends exactly one fresh pageview');
+    assert.equal(await page.evaluate(() => window.__gbProviderLifecycle.active && window.__gbProviderLifecycle.initCount), 1, 'regrant creates one fresh active provider generation');
     assert.equal(hits.length, regrantBaseline + 2, 'regrant loads one SDK in each of two already-open tabs');
     await page.evaluate(() => window.GBConsent.set(false, false));
+    assert.deepEqual(await page.evaluate(() => ({ active: window.__gbProviderLifecycle.active, destructCount: window.__gbProviderLifecycle.destructCount })), { active: false, destructCount: 1 }, 'same-tab refusal destructs the fresh provider generation exactly once');
 
     await page.evaluate(() => window.GBConsent.set(true, false));
     await page.waitForFunction(() => window.__gbMetrikaInit?.webvisor === false);
@@ -379,11 +383,17 @@ const server = http.createServer((req, res) => {
     const revokePeer = await silentRevokeContext.newPage();
     await revokePeer.goto(BASE + '/about/', { waitUntil: 'domcontentloaded' });
     await revokePeer.waitForFunction(() => window.__gbMetrikaInit?.webvisor === false);
+    assert.equal(await revokePage.evaluate(() => window.__gbProviderLifecycle?.active), true, 'provider double models an active initialized SDK before revocation');
+    assert.equal(await revokePeer.evaluate(() => window.__gbProviderLifecycle?.active), true, 'peer tab has an active provider before revocation');
     const silentRevokeBaseline = hits.length;
     await revokePage.getByRole('button', { name: 'Настройки приватности' }).click();
     await revokePage.getByRole('button', { name: 'Отклонить' }).click();
     await revokePage.waitForFunction(() => window.GBConsent.get().analytics === false);
     await revokePeer.waitForFunction(() => window.GBConsent.get().analytics === false);
+    assert.deepEqual(await revokePage.evaluate(() => ({ active: window.__gbProviderLifecycle.active, destructCount: window.__gbProviderLifecycle.destructCount })), { active: false, destructCount: 1 }, 'writer tab directly destructs its active provider exactly once on revoke');
+    assert.deepEqual(await revokePeer.evaluate(() => ({ active: window.__gbProviderLifecycle.active, destructCount: window.__gbProviderLifecycle.destructCount })), { active: false, destructCount: 1 }, 'peer tab directly destructs its active provider exactly once on revoke');
+    assert.equal(await revokePage.evaluate(() => window.__gbProviderEmit()), false, 'revoked provider emits no autonomous activity');
+    assert.equal(await revokePeer.evaluate(() => window.__gbProviderEmit()), false, 'peer revoked provider emits no autonomous activity');
     assert.match(await revokePage.locator('.gb-consent__status').textContent(), /отказ действует в этой вкладке, но не сохранён/i, 'silent write/remove failure is disclosed as non-durable');
     await revokePage.evaluate(() => { history.pushState({}, '', '/articles/kod-da-vinchi/'); document.dispatchEvent(new Event('astro:page-load')); });
     await revokePeer.evaluate(() => { history.pushState({}, '', '/articles/kod-da-vinchi/'); document.dispatchEvent(new Event('astro:page-load')); });

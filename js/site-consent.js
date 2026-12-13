@@ -113,7 +113,7 @@
     loadGeneration += 1;
     var provider = activeProvider;
     activeProvider = null;
-    try { if (sdkReady && provider) provider(COUNTER, 'destruct'); } catch (_) {}
+    try { if (sdkReady && provider) provider.call(window, COUNTER, 'destruct'); } catch (_) {}
     state.analytics = false;
     state.webvisor = false;
     queued.length = 0;
@@ -126,7 +126,7 @@
     loadGeneration += 1;
     var provider = activeProvider;
     activeProvider = null;
-    try { if (sdkReady && provider) provider(COUNTER, 'destruct'); } catch (_) {}
+    try { if (sdkReady && provider) provider.call(window, COUNTER, 'destruct'); } catch (_) {}
     document.querySelectorAll('script[data-gb-metrika]').forEach(function (node) { node.remove(); });
     sdkReady = false;
     queued.length = 0;
