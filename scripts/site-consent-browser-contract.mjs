@@ -403,7 +403,44 @@ const server = http.createServer((req, res) => {
       assert.equal(hits.length, mobileHitBaseline, 'mobile refusal and reload stay network-silent: ' + viewport.width);
       await mobileContext.close();
     }
-    console.log('SITE CONSENT BROWSER CONTRACT: PASS (desktop + 320/390px mobile; non-blocking hit-test + keyboard order, A4/Letter print exclusion, pre-consent/refusal, exact pageview dedup + same-URL regrant, bidirectional Webvisor reinit, same-/cross-tab removeItem/clear/malformed-record revocation, throwing/silent-no-op storage and denial broadcast; provider requests intercepted)');
+    const routeCases = [
+      { path: '/hard-texts/kniga-enoha-kotoroy-ne-bylo-kak-raznye-proizvedeniya-stali-korpusom/', width: 360, height: 800, touch: true },
+      { path: '/hard-texts/mozhno-li-doveryat-1-enohu-kanonicheskiy-audit/', width: 430, height: 932, touch: true },
+      { path: '/articles/dzhon-gill-spravochnik/', width: 1120, height: 800, touch: false },
+    ];
+    for (const routeCase of routeCases) {
+      const routeContext = await browser.newContext({ viewport: { width: routeCase.width, height: routeCase.height }, isMobile: routeCase.touch, hasTouch: routeCase.touch });
+      await interceptProvider(routeContext);
+      const routePage = await routeContext.newPage();
+      await routePage.goto(BASE + routeCase.path, { waitUntil: 'domcontentloaded' });
+      await routePage.locator('.gb-consent__card').waitFor({ state: 'visible' });
+      const tocButton = routePage.locator('#mobPartTocBtn');
+      await tocButton.waitFor({ state: 'visible' });
+      const hit = await tocButton.evaluate(button => {
+        const rect = button.getBoundingClientRect();
+        const target = document.elementFromPoint(rect.left + rect.width / 2, rect.top + rect.height / 2);
+        return { button: button.outerHTML.slice(0, 180), hit: target && target.outerHTML.slice(0, 220), isTarget: !!target && button.contains(target), rect: { top: rect.top, bottom: rect.bottom, left: rect.left, right: rect.right } };
+      });
+      assert.equal(hit.isTarget, true, 'fresh-profile consent does not occlude mobile TOC on ' + routeCase.path + ': ' + JSON.stringify(hit));
+      if (routeCase.touch) await tocButton.tap(); else await tocButton.click();
+      await routePage.waitForFunction(() => document.querySelector('#partTocOverlay')?.getAttribute('aria-hidden') === 'false');
+      await routePage.keyboard.press('Escape');
+      await routePage.waitForFunction(() => document.querySelector('#partTocOverlay')?.getAttribute('aria-hidden') !== 'false');
+      await routePage.getByRole('button', { name: 'Отклонить' }).click();
+      await routePage.reload({ waitUntil: 'domcontentloaded' });
+      await routePage.locator('.gb-consent__manage').waitFor({ state: 'visible' });
+      const savedHit = await tocButton.evaluate(button => {
+        const rect = button.getBoundingClientRect();
+        const target = document.elementFromPoint(rect.left + rect.width / 2, rect.top + rect.height / 2);
+        return { isTarget: !!target && button.contains(target), hit: target && target.outerHTML.slice(0, 220), rect: { top: rect.top, bottom: rect.bottom, left: rect.left, right: rect.right } };
+      });
+      assert.equal(savedHit.isTarget, true, 'saved refusal settings control does not occlude mobile TOC on ' + routeCase.path + ': ' + JSON.stringify(savedHit));
+      if (routeCase.touch) await tocButton.tap(); else await tocButton.click();
+      await routePage.waitForFunction(() => document.querySelector('#partTocOverlay')?.getAttribute('aria-hidden') === 'false');
+      assert.equal(hits.length, mobileHitBaseline, 'TOC interaction remains provider-silent on ' + routeCase.path);
+      await routeContext.close();
+    }
+    console.log('SITE CONSENT BROWSER CONTRACT: PASS (desktop + 320/390px mobile + Enoch/Gill TOC routes; non-blocking hit-test + keyboard order, A4/Letter print exclusion, pre-consent/refusal, exact pageview dedup + same-URL regrant, bidirectional Webvisor reinit, same-/cross-tab removeItem/clear/malformed-record revocation, throwing/silent-no-op storage and denial broadcast; provider requests intercepted)');
     await context.close(); await blockedStorage.close();
   } finally {
     await browser.close();
