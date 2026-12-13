@@ -70,6 +70,7 @@ const server = http.createServer((req, res) => {
     const page = await context.newPage();
     await page.goto(BASE + '/', { waitUntil: 'domcontentloaded' });
     await page.locator('.gb-consent__card').waitFor({ state: 'visible' });
+    assert.equal(await page.locator('.gb-consent__manage').isVisible(), false, 'saved-choice management control is truly hidden before an initial decision');
     assert.equal(await page.locator('.gb-consent').getAttribute('aria-modal'), null, 'consent is a non-blocking banner, not a forced modal');
     assert.equal(await page.locator('.gb-consent').evaluate(node => getComputedStyle(node).position), 'relative', 'first-visit consent stays in document flow instead of covering page controls');
     await page.evaluate(() => {
