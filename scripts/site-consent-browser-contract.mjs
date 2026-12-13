@@ -23,6 +23,9 @@ async function interceptProvider(context) {
     } else await route.abort('blockedbyclient');
   });
 }
+function pdfPageCount(pdf) {
+  return (pdf.toString('latin1').match(/\/Type\s+\/Page\b/g) || []).length;
+}
 function mime(file) {
   return ({ '.html': 'text/html; charset=utf-8', '.js': 'text/javascript; charset=utf-8', '.css': 'text/css; charset=utf-8', '.svg': 'image/svg+xml', '.woff2': 'font/woff2' })[path.extname(file)] || 'application/octet-stream';
 }
@@ -51,15 +54,66 @@ const server = http.createServer((req, res) => {
     assert.ok(html.includes(marker), `${relative}: substantive article body must survive consent projection`);
     assert.doesNotMatch(html, /mc\.yandex\.(?:ru|com)\/watch\/108353327/, `${relative}: tracker pixel must be removed`);
   }
-  const browser = await chromium.launch({ headless: true, args: ['--no-sandbox'] });
+  const browser = await chromium.launch({
+    headless: true,
+    ...(process.env.CONSENT_CHROMIUM_EXECUTABLE ? { executablePath: process.env.CONSENT_CHROMIUM_EXECUTABLE } : {}),
+    args: ['--no-sandbox', '--disable-dev-shm-usage'],
+  });
   await new Promise(resolve => server.listen(PORT, '127.0.0.1', resolve));
   try {
     const context = await browser.newContext();
+    await context.addInitScript(() => {
+      const setItem = Storage.prototype.setItem;
+      window.__gbNativeConsentSetItem = (key, value) => setItem.call(localStorage, key, value);
+    });
     await interceptProvider(context);
     const page = await context.newPage();
     await page.goto(BASE + '/', { waitUntil: 'domcontentloaded' });
     await page.locator('.gb-consent__card').waitFor({ state: 'visible' });
     assert.equal(await page.locator('.gb-consent').getAttribute('aria-modal'), null, 'consent is a non-blocking banner, not a forced modal');
+    assert.equal(await page.locator('.gb-consent').evaluate(node => getComputedStyle(node).position), 'relative', 'first-visit consent stays in document flow instead of covering page controls');
+    await page.evaluate(() => {
+      const probe = document.createElement('button');
+      probe.id = 'consent-underlay-probe';
+      probe.textContent = 'Underlying page control';
+      probe.style.cssText = 'position:fixed;left:50%;bottom:16px;z-index:10;min-height:44px;transform:translateX(-50%)';
+      probe.addEventListener('click', () => { window.__consentUnderlayClicked = true; });
+      document.body.appendChild(probe);
+    });
+    await page.getByRole('button', { name: 'Underlying page control' }).click();
+    assert.equal(await page.evaluate(() => window.__consentUnderlayClicked), true, 'page control at the former fixed-banner hit area remains clickable while consent is visible');
+    await page.locator('#consent-underlay-probe').evaluate(node => node.remove());
+    await page.locator('#gb-consent-analytics').focus();
+    await page.keyboard.press('Tab');
+    assert.equal(await page.evaluate(() => document.activeElement.id), 'gb-consent-webvisor', 'keyboard Tab traverses the consent choices in order');
+    await page.keyboard.press('Tab');
+    assert.equal((await page.locator('.gb-consent__actions button').first().evaluate(node => node === document.activeElement)), true, 'keyboard focus proceeds to refusal before acceptance');
+
+    const printPage = await context.newPage();
+    await printPage.goto(BASE + '/articles/kod-da-vinchi/', { waitUntil: 'domcontentloaded' });
+    await printPage.locator('.gb-consent__card').waitFor({ state: 'visible' });
+    await printPage.emulateMedia({ media: 'print' });
+    const printControls = await printPage.evaluate(() => ['.gb-consent', '.gb-consent__manage'].map(selector => {
+      const node = document.querySelector(selector);
+      return { selector, display: getComputedStyle(node).display, rects: node.getClientRects().length };
+    }));
+    assert.deepEqual(printControls.map(item => item.display), ['none', 'none'], 'fresh-profile consent UI is excluded from print media');
+    assert.deepEqual(printControls.map(item => item.rects), [0, 0], 'fresh-profile consent UI has no printed layout boxes');
+    const textWithConsent = await printPage.locator('body').innerText();
+    assert.doesNotMatch(textWithConsent, /Настройки аналитики|Разрешить Яндекс Метрику|Настройки приватности/, 'consent labels are absent from print-visible text');
+    const printCounts = {};
+    for (const format of ['A4', 'Letter']) {
+      const pdf = await printPage.pdf({ format, printBackground: true });
+      printCounts[format] = pdfPageCount(pdf);
+      assert.ok(printCounts[format] > 0, format + ' fresh-profile print produced no pages');
+    }
+    await printPage.locator('.gb-consent, .gb-consent__manage').evaluateAll(nodes => nodes.forEach(node => node.remove()));
+    assert.equal(await printPage.locator('body').innerText(), textWithConsent, 'print-visible text is unchanged when consent UI is absent');
+    for (const format of ['A4', 'Letter']) {
+      const pdf = await printPage.pdf({ format, printBackground: true });
+      assert.equal(pdfPageCount(pdf), printCounts[format], format + ' page count is unchanged without consent UI');
+    }
+    await printPage.close();
     await page.waitForTimeout(150);
     assert.equal(hits.length, 0, 'no tracker request before a choice');
     await page.getByRole('button', { name: 'Отклонить' }).click();
@@ -68,8 +122,15 @@ const server = http.createServer((req, res) => {
     await page.reload({ waitUntil: 'domcontentloaded' });
     await page.waitForTimeout(100);
     assert.equal(await page.locator('.gb-consent').isVisible(), false, 'refusal persists');
+    assert.equal(await page.locator('.gb-consent__manage').evaluate(node => getComputedStyle(node).position), 'static', 'privacy settings stay in page flow and cannot occlude fixed route controls');
     assert.equal(hits.length, 0, 'refusal blocks requests across reload');
 
+    const privacyButtonHit = await page.getByRole('button', { name: 'Настройки приватности' }).evaluate(node => {
+      const rect = node.getBoundingClientRect(); const x = rect.left + rect.width / 2; const y = rect.top + rect.height / 2;
+      const hit = document.elementFromPoint(x, y);
+      return { x, y, hit: hit && hit.outerHTML.slice(0, 240), rect: { top: rect.top, bottom: rect.bottom, left: rect.left, right: rect.right } };
+    });
+    assert.match(privacyButtonHit.hit || '', /gb-consent__manage/, 'privacy settings control is not occluded: ' + JSON.stringify(privacyButtonHit));
     await page.getByRole('button', { name: 'Настройки приватности' }).click();
     await page.locator('#gb-consent-analytics').check();
     assert.equal(await page.locator('#gb-consent-webvisor').isChecked(), false, 'Webvisor is off by default');
@@ -127,13 +188,38 @@ const server = http.createServer((req, res) => {
     assert.equal(await page.locator('script[data-gb-metrika]').count(), 0, 'revocation remains effective after reload');
     assert.equal(hits.length, 3, 'refusal on reload sends no analytics request');
 
+    const webvisorBaseline = hits.length;
     await page.getByRole('button', { name: 'Настройки приватности' }).click();
     await page.locator('#gb-consent-analytics').check();
     await page.locator('#gb-consent-webvisor').check();
     await page.getByRole('button', { name: 'Сохранить выбор' }).click();
+    try {
+      await page.waitForFunction(() => window.__gbMetrikaInit?.webvisor === true, { timeout: 5000 });
+    } catch (error) {
+      const state = await page.evaluate(() => ({ consent: window.GBConsent.get(), stored: localStorage.getItem('gb.analytics-consent.v1'), init: window.__gbMetrikaInit, queue: window.__gbMetrikaQueue, scriptCount: document.querySelectorAll('script[data-gb-metrika]').length }));
+      throw new Error('Webvisor opt-in did not initialize: ' + JSON.stringify({ state, hits: hits.slice(webvisorBaseline) }) + '; ' + error.message);
+    }
+    await secondTab.waitForFunction(() => window.__gbMetrikaInit?.webvisor === true);
+    assert.equal(hits.length, webvisorBaseline + 2, 'Webvisor opt-in loads only after separate affirmative choice in each active tab');
+    assert.equal(await page.evaluate(() => window.__gbMetrikaQueue.filter(args => args[0] === 108779157 && args[1] === 'hit').length), 1, 'first affirmative choice sends one pageview');
+    assert.equal(await secondTab.evaluate(() => window.__gbMetrikaQueue.filter(args => args[0] === 108779157 && args[1] === 'hit').length), 1, 'second tab sends one pageview after grant');
+    await page.getByRole('button', { name: 'Настройки приватности' }).click();
+    await page.locator('#gb-consent-webvisor').uncheck();
+    await page.getByRole('button', { name: 'Сохранить выбор' }).click();
+    await page.waitForFunction(() => window.__gbMetrikaInit?.webvisor === false);
+    await secondTab.waitForFunction(() => window.__gbMetrikaInit?.webvisor === false);
+    assert.equal(hits.length, webvisorBaseline + 4, 'Webvisor opt-out after SDK readiness reloads effective config in both tabs');
+    assert.deepEqual(await page.evaluate(() => window.GBConsent.get()), { analytics: true, webvisor: false });
+    assert.equal(await page.evaluate(() => window.__gbMetrikaQueue.filter(args => args[0] === 108779157 && args[1] === 'hit').length), 0, 'Webvisor reconfiguration does not duplicate pageviews');
+    assert.equal(await secondTab.evaluate(() => window.__gbMetrikaQueue.filter(args => args[0] === 108779157 && args[1] === 'hit').length), 0, 'cross-tab Webvisor update does not duplicate pageviews');
+    await page.getByRole('button', { name: 'Настройки приватности' }).click();
+    await page.locator('#gb-consent-webvisor').check();
+    await page.getByRole('button', { name: 'Сохранить выбор' }).click();
     await page.waitForFunction(() => window.__gbMetrikaInit?.webvisor === true);
-    assert.equal(hits.length, 4, 'Webvisor opt-in loads only after separate affirmative choice');
-    assert.equal(await page.evaluate(() => window.__gbMetrikaQueue.filter(args => args[0] === 108779157 && args[1] === 'hit').length), 1, 'Webvisor opt-in document sends one pageview');
+    await secondTab.waitForFunction(() => window.__gbMetrikaInit?.webvisor === true);
+    assert.equal(hits.length, webvisorBaseline + 6, 'Webvisor opt-in after SDK readiness reloads effective config in both tabs');
+    assert.equal(await page.evaluate(() => window.__gbMetrikaQueue.filter(args => args[0] === 108779157 && args[1] === 'hit').length), 0, 'second Webvisor reconfiguration remains pageview-deduplicated');
+    assert.equal(await secondTab.evaluate(() => window.__gbMetrikaQueue.filter(args => args[0] === 108779157 && args[1] === 'hit').length), 0, 'cross-tab Webvisor reconfiguration remains pageview-deduplicated');
     await page.getByRole('button', { name: 'Настройки приватности' }).click();
     await page.getByRole('button', { name: 'Отклонить' }).click();
     await page.evaluate(() => {
@@ -142,9 +228,71 @@ const server = http.createServer((req, res) => {
       document.dispatchEvent(new Event('astro:page-load'));
       window.ym(108779157, 'hit', location.href, { title: document.title });
     });
-    assert.equal(await page.evaluate(() => window.__gbMetrikaQueue.filter(args => args[0] === 108779157 && args[1] === 'hit').length), 1, 'no pageview commands after explicit revocation');
-    assert.equal(hits.length, 4, 'no provider requests after explicit revocation');
+    assert.equal(await page.evaluate(() => window.__gbMetrikaQueue.filter(args => args[0] === 108779157 && args[1] === 'hit').length), 0, 'no pageview commands after explicit revocation');
+    assert.equal(hits.length, webvisorBaseline + 6, 'no provider requests after explicit revocation');
 
+    const regrantBaseline = hits.length;
+    await page.evaluate(() => window.GBConsent.set(true, false));
+    await page.waitForFunction(() => window.__gbMetrikaInit?.webvisor === false);
+    assert.equal(await page.evaluate(() => window.__gbMetrikaQueue.filter(args => args[0] === 108779157 && args[1] === 'hit').length), 1, 'regrant on the same URL sends exactly one fresh pageview');
+    assert.equal(hits.length, regrantBaseline + 2, 'regrant loads one SDK in each of two already-open tabs');
+    await page.evaluate(() => window.GBConsent.set(false, false));
+
+    await page.evaluate(() => window.GBConsent.set(true, false));
+    await page.waitForFunction(() => window.__gbMetrikaInit?.webvisor === false);
+    await secondTab.waitForFunction(() => window.GBConsent.get().analytics === true);
+    const removeGrantedHits = hits.length;
+    await secondTab.evaluate(() => localStorage.removeItem('gb.analytics-consent.v1'));
+    await page.waitForFunction(() => window.GBConsent.get().analytics === false);
+    assert.equal(await secondTab.evaluate(() => window.GBConsent.get().analytics), false, 'removeItem revokes every live tab');
+    await page.evaluate(() => { history.pushState({}, '', '/about/'); document.dispatchEvent(new Event('astro:page-load')); });
+    await secondTab.reload({ waitUntil: 'domcontentloaded' });
+    assert.equal(await secondTab.evaluate(() => window.GBConsent.get().analytics), false, 'removeItem remains denied after reload');
+    assert.equal(hits.length, removeGrantedHits, 'removeItem, SPA navigation and reload send no additional provider requests');
+
+    await page.evaluate(() => window.GBConsent.set(true, false));
+    await page.waitForFunction(() => window.__gbMetrikaInit?.webvisor === false);
+    await secondTab.waitForFunction(() => window.GBConsent.get().analytics === true);
+    const clearGrantedHits = hits.length;
+    await secondTab.evaluate(() => localStorage.clear());
+    await page.waitForFunction(() => window.GBConsent.get().analytics === false);
+    assert.equal(await secondTab.evaluate(() => window.GBConsent.get().analytics), false, 'clear revokes every live tab');
+    await page.evaluate(() => { history.pushState({}, '', '/articles/kod-da-vinchi/'); document.dispatchEvent(new Event('astro:page-load')); });
+    await page.reload({ waitUntil: 'domcontentloaded' });
+    assert.equal(await page.evaluate(() => window.GBConsent.get().analytics), false, 'clear remains denied after reload');
+    assert.equal(hits.length, clearGrantedHits, 'clear, SPA navigation and reload send no additional provider requests');
+
+    for (const malformed of ['{}', JSON.stringify({ version: 2, analytics: true }), JSON.stringify({ version: 1, analytics: 'true' })]) {
+      await page.evaluate(() => window.GBConsent.set(true, false));
+      await page.waitForFunction(() => window.GBConsent.get().analytics === true);
+      await secondTab.waitForFunction(() => window.GBConsent.get().analytics === true);
+      const malformedBaseline = hits.length;
+      await secondTab.evaluate(serialized => {
+        window.__gbNativeConsentSetItem('gb.analytics-consent.v1', serialized);
+        window.dispatchEvent(new StorageEvent('storage', { key: 'gb.analytics-consent.v1', newValue: serialized }));
+      }, malformed);
+      await page.waitForFunction(() => window.GBConsent.get().analytics === false);
+      assert.equal(await secondTab.evaluate(() => window.GBConsent.get().analytics), false, 'malformed consent schema fails closed in writer tab');
+      await page.evaluate(() => { history.pushState({}, '', '/about/'); document.dispatchEvent(new Event('astro:page-load')); });
+      await secondTab.reload({ waitUntil: 'domcontentloaded' });
+      assert.equal(await secondTab.evaluate(() => window.GBConsent.get().analytics), false, 'invalid stored schema remains denied after reload');
+      assert.equal(hits.length, malformedBaseline, 'malformed consent record and later navigation cause no provider request');
+    }
+
+    const acceptHitBaseline = hits.length;
+    const acceptContext = await browser.newContext();
+    await interceptProvider(acceptContext);
+    const acceptPage = await acceptContext.newPage();
+    await acceptPage.goto(BASE + '/', { waitUntil: 'domcontentloaded' });
+    await acceptPage.locator('.gb-consent__card').waitFor({ state: 'visible' });
+    await acceptPage.locator('#gb-consent-webvisor').check();
+    await acceptPage.getByRole('button', { name: 'Разрешить аналитику' }).click();
+    await acceptPage.waitForFunction(() => window.__gbMetrikaInit?.webvisor === true);
+    assert.deepEqual(await acceptPage.evaluate(() => window.GBConsent.get()), { analytics: true, webvisor: true }, 'Accept preserves the independent Webvisor checkbox choice');
+    assert.equal(hits.length, acceptHitBaseline + 1, 'accept opt-in makes one provider request');
+    await acceptContext.close();
+
+    const storageFailureBaseline = hits.length;
     const blockedStorage = await browser.newContext();
     await blockedStorage.addInitScript(() => Object.defineProperty(window, 'localStorage', { configurable: true, get() { throw new Error('storage blocked'); } }));
     await interceptProvider(blockedStorage);
@@ -153,7 +301,85 @@ const server = http.createServer((req, res) => {
     await privatePage.locator('.gb-consent__card').waitFor({ state: 'visible' });
     assert.equal(await privatePage.evaluate(() => window.GBConsent.get().analytics), false, 'storage failure defaults closed');
     assert.equal((await privatePage.locator('script[data-gb-metrika]').count()), 0);
-    assert.equal(hits.length, 4, 'storage failure causes no provider request');
+    await privatePage.getByRole('button', { name: 'Разрешить аналитику' }).click();
+    assert.equal(await privatePage.locator('.gb-consent').isVisible(), true, 'failed durable save does not dismiss the decision UI');
+    assert.match(await privatePage.locator('.gb-consent__status').textContent(), /не удалось надёжно сохранить|не сохранён/i, 'user is told the consent choice was not persisted');
+    assert.equal(await privatePage.evaluate(() => window.GBConsent.get().analytics), false, 'failed storage write remains denied in memory');
+    assert.equal(hits.length, storageFailureBaseline, 'storage failure causes no provider request');
+
+    const throwingStorage = await browser.newContext();
+    await throwingStorage.addInitScript(() => {
+      const setItem = Storage.prototype.setItem;
+      const removeItem = Storage.prototype.removeItem;
+      Storage.prototype.setItem = function (key, value) {
+        if (key === 'gb.analytics-consent.v1') throw new Error('storage write blocked');
+        return setItem.call(this, key, value);
+      };
+      Storage.prototype.removeItem = function (key) {
+        if (key === 'gb.analytics-consent.v1') throw new Error('storage remove blocked');
+        return removeItem.call(this, key);
+      };
+    });
+    await interceptProvider(throwingStorage);
+    const throwingPage = await throwingStorage.newPage();
+    await throwingPage.goto(BASE + '/', { waitUntil: 'domcontentloaded' });
+    const throwingResult = await throwingPage.evaluate(() => ({ saved: window.GBConsent.set(true, false), consent: window.GBConsent.get(), sdk: document.querySelectorAll('script[data-gb-metrika]').length }));
+    assert.equal(throwingResult.saved, false, 'storage exception is reported as non-durable');
+    assert.deepEqual(throwingResult.consent, { analytics: false, webvisor: false }, 'storage exception keeps current tab denied');
+    assert.equal(throwingResult.sdk, 0, 'storage exception cannot start analytics');
+    await throwingPage.getByRole('button', { name: 'Отклонить' }).click();
+    assert.equal(await throwingPage.locator('.gb-consent').isVisible(), true, 'failed durable refusal does not dismiss the consent UI');
+    assert.match(await throwingPage.locator('.gb-consent__status').textContent(), /отказ действует в этой вкладке, но не сохранён/i, 'user is told that refusal is not durable');
+
+    const noOpStorage = await browser.newContext();
+    await noOpStorage.addInitScript(() => {
+      const setItem = Storage.prototype.setItem;
+      Storage.prototype.setItem = function (key, value) {
+        if (key === 'gb.analytics-consent.v1') return;
+        return setItem.call(this, key, value);
+      };
+    });
+    await interceptProvider(noOpStorage);
+    const noOpPage = await noOpStorage.newPage();
+    await noOpPage.goto(BASE + '/', { waitUntil: 'domcontentloaded' });
+    const noOpResult = await noOpPage.evaluate(() => ({ saved: window.GBConsent.set(true, false), consent: window.GBConsent.get(), sdk: document.querySelectorAll('script[data-gb-metrika]').length }));
+    assert.equal(noOpResult.saved, false, 'silent storage no-op is detected by read-back');
+    assert.deepEqual(noOpResult.consent, { analytics: false, webvisor: false }, 'silent storage no-op keeps current tab denied');
+    assert.equal(noOpResult.sdk, 0, 'silent storage no-op cannot start analytics');
+    assert.equal(hits.length, storageFailureBaseline, 'storage write failures cause no provider request');
+
+    const silentRevokeContext = await browser.newContext();
+    await silentRevokeContext.addInitScript(() => {
+      const key = 'gb.analytics-consent.v1';
+      const nativeSetItem = Storage.prototype.setItem;
+      const nativeRemoveItem = Storage.prototype.removeItem;
+      nativeSetItem.call(localStorage, key, JSON.stringify({ version: 1, analytics: true, webvisor: false }));
+      Storage.prototype.setItem = function (name, value) {
+        if (name === key) return;
+        return nativeSetItem.call(this, name, value);
+      };
+      Storage.prototype.removeItem = function (name) {
+        if (name === key) return;
+        return nativeRemoveItem.call(this, name);
+      };
+    });
+    await interceptProvider(silentRevokeContext);
+    const revokePage = await silentRevokeContext.newPage();
+    await revokePage.goto(BASE + '/', { waitUntil: 'domcontentloaded' });
+    await revokePage.waitForFunction(() => window.__gbMetrikaInit?.webvisor === false);
+    const revokePeer = await silentRevokeContext.newPage();
+    await revokePeer.goto(BASE + '/about/', { waitUntil: 'domcontentloaded' });
+    await revokePeer.waitForFunction(() => window.__gbMetrikaInit?.webvisor === false);
+    const silentRevokeBaseline = hits.length;
+    await revokePage.getByRole('button', { name: 'Настройки приватности' }).click();
+    await revokePage.getByRole('button', { name: 'Отклонить' }).click();
+    await revokePage.waitForFunction(() => window.GBConsent.get().analytics === false);
+    await revokePeer.waitForFunction(() => window.GBConsent.get().analytics === false);
+    assert.match(await revokePage.locator('.gb-consent__status').textContent(), /отказ действует в этой вкладке, но не сохранён/i, 'silent write/remove failure is disclosed as non-durable');
+    await revokePage.evaluate(() => { history.pushState({}, '', '/articles/kod-da-vinchi/'); document.dispatchEvent(new Event('astro:page-load')); });
+    await revokePeer.evaluate(() => { history.pushState({}, '', '/articles/kod-da-vinchi/'); document.dispatchEvent(new Event('astro:page-load')); });
+    assert.equal(hits.length, silentRevokeBaseline, 'best-effort channel revocation silences both tabs despite silent storage failure');
+    await silentRevokeContext.close();
 
     const mobileHitBaseline = hits.length;
     for (const viewport of [{ width: 320, height: 568 }, { width: 390, height: 844 }]) {
@@ -177,7 +403,7 @@ const server = http.createServer((req, res) => {
       assert.equal(hits.length, mobileHitBaseline, 'mobile refusal and reload stay network-silent: ' + viewport.width);
       await mobileContext.close();
     }
-    console.log('SITE CONSENT BROWSER CONTRACT: PASS (desktop + 320/390px mobile; pre-consent, refusal persistence, reload/navigation, exact SDK/pageview deduplication, Webvisor opt-in, cross-tab revocation, storage failure; provider requests intercepted)');
+    console.log('SITE CONSENT BROWSER CONTRACT: PASS (desktop + 320/390px mobile; non-blocking hit-test + keyboard order, A4/Letter print exclusion, pre-consent/refusal, exact pageview dedup + same-URL regrant, bidirectional Webvisor reinit, same-/cross-tab removeItem/clear/malformed-record revocation, throwing/silent-no-op storage and denial broadcast; provider requests intercepted)');
     await context.close(); await blockedStorage.close();
   } finally {
     await browser.close();

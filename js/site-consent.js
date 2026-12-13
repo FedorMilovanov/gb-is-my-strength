@@ -8,10 +8,15 @@
   var sdkReady = false;
   var queued = [];
   var lastPageview = '';
+  var loadGeneration = 0;
+  var revokeChannel = null;
   var menu;
   var manageButton;
 
   function read() {
+    hasDecision = false;
+    state.analytics = false;
+    state.webvisor = false;
     try {
       var value = JSON.parse(localStorage.getItem(KEY) || 'null');
       if (value && value.version === 1 && typeof value.analytics === 'boolean') {
@@ -19,14 +24,31 @@
         state.analytics = value.analytics;
         state.webvisor = value.analytics && value.webvisor === true;
       }
-    } catch (_) { state.analytics = false; state.webvisor = false; }
+    } catch (_) { /* Storage is unavailable: remain fail-closed. */ }
+  }
+  function clearStoredDecision() {
+    try {
+      localStorage.removeItem(KEY);
+      if (localStorage.getItem(KEY) === null) { hasDecision = false; return true; }
+    } catch (_) {}
+    hasDecision = false;
+    return false;
   }
   function persist() {
+    var expected = { version: 1, analytics: state.analytics, webvisor: state.analytics && state.webvisor };
     try {
-      localStorage.setItem(KEY, JSON.stringify({ version: 1, analytics: state.analytics, webvisor: state.analytics && state.webvisor }));
+      localStorage.setItem(KEY, JSON.stringify(expected));
+      var actual = JSON.parse(localStorage.getItem(KEY) || 'null');
+      if (!actual || actual.version !== expected.version || actual.analytics !== expected.analytics || actual.webvisor !== expected.webvisor) {
+        if (!state.analytics) clearStoredDecision();
+        return false;
+      }
       hasDecision = true;
       return true;
-    } catch (_) { return false; }
+    } catch (_) {
+      if (!state.analytics) clearStoredDecision();
+      return false;
+    }
   }
   function installShim() {
     var prior = window.ym;
@@ -46,12 +68,13 @@
     window.ym = bootstrap;
     bootstrap(COUNTER, 'init', { ssr: false, defer: true, webvisor: state.webvisor, clickmap: true, accurateTrackBounce: true, trackLinks: true });
     queued.splice(0).forEach(function (args) { if (state.analytics && args[0] === COUNTER) bootstrap.apply(window, args); });
+    var generation = ++loadGeneration;
     var script = document.createElement('script');
     script.async = true;
     script.dataset.gbMetrika = 'true';
     script.src = 'https://mc.yandex.ru/metrika/tag.js?id=' + COUNTER;
     script.onload = function () {
-      if (!state.analytics) { script.remove(); return; }
+      if (!state.analytics || generation !== loadGeneration || !script.isConnected) { script.remove(); return; }
       var provider = window.ym;
       sdkReady = true;
       window.ym = function () {
@@ -62,7 +85,7 @@
       };
       trackPageview();
     };
-    script.onerror = function () { sdkReady = false; script.remove(); };
+    script.onerror = function () { if (generation === loadGeneration) sdkReady = false; script.remove(); };
     document.head.appendChild(script);
   }
   function trackPageview() {
@@ -84,22 +107,92 @@
     } catch (_) {}
   }
   function stopAnalytics() {
+    loadGeneration += 1;
     try { if (sdkReady && window.ym) window.ym(COUNTER, 'destruct'); } catch (_) {}
     state.analytics = false;
     state.webvisor = false;
     queued.length = 0;
+    lastPageview = '';
     document.querySelectorAll('script[data-gb-metrika]').forEach(function (node) { node.remove(); });
     sdkReady = false;
     clearProviderCookies();
   }
+  function restartAnalytics() {
+    loadGeneration += 1;
+    try { if (sdkReady && window.ym) window.ym(COUNTER, 'destruct'); } catch (_) {}
+    document.querySelectorAll('script[data-gb-metrika]').forEach(function (node) { node.remove(); });
+    sdkReady = false;
+    queued.length = 0;
+    load();
+  }
+  function denyLocally() {
+    stopAnalytics();
+    state.analytics = false;
+    state.webvisor = false;
+    hasDecision = false;
+    render();
+  }
+  function denyAndBroadcast() {
+    denyLocally();
+    try { revokeChannel && revokeChannel.postMessage({ type: 'revoke' }); } catch (_) {}
+  }
   function setConsent(analytics, webvisor) {
-    if (!analytics) stopAnalytics();
-    state.analytics = !!analytics;
-    state.webvisor = state.analytics && !!webvisor;
+    var nextAnalytics = !!analytics;
+    var nextWebvisor = nextAnalytics && !!webvisor;
+    var webvisorChanged = state.analytics && nextAnalytics && state.webvisor !== nextWebvisor;
+    if (!nextAnalytics) stopAnalytics();
+    state.analytics = nextAnalytics;
+    state.webvisor = nextWebvisor;
     var saved = persist();
-    if (state.analytics) load();
+    if (!saved && nextAnalytics) {
+      stopAnalytics();
+      state.analytics = false;
+      state.webvisor = false;
+      hasDecision = false;
+    }
+    if (state.analytics) {
+      if (webvisorChanged) restartAnalytics();
+      else load();
+    } else if (!saved) {
+      hasDecision = false;
+      try { localStorage.removeItem(KEY); } catch (_) {}
+      try { revokeChannel && revokeChannel.postMessage({ type: 'revoke' }); } catch (_) {}
+    }
     render();
     return saved;
+  }
+  function isLocalStorage(storage) {
+    try { return storage === window.localStorage; } catch (_) { return false; }
+  }
+  function observeSameTabRevocation() {
+    try {
+      var prototype = Storage.prototype;
+      if (prototype.__gbConsentRevocationObserved) return;
+      var remove = prototype.removeItem;
+      var clear = prototype.clear;
+      Object.defineProperty(prototype, '__gbConsentRevocationObserved', { value: true });
+      prototype.removeItem = function (key) {
+        var local = isLocalStorage(this);
+        var result = remove.apply(this, arguments);
+        if (local && String(key) === KEY) denyAndBroadcast();
+        return result;
+      };
+      prototype.clear = function () {
+        var local = isLocalStorage(this);
+        var result = clear.apply(this, arguments);
+        if (local) denyAndBroadcast();
+        return result;
+      };
+    } catch (_) { /* Cross-origin or restricted Storage prototype: storage events still fail closed in peer tabs. */ }
+  }
+  function connectRevokeChannel() {
+    if (revokeChannel || typeof BroadcastChannel !== 'function') return;
+    try {
+      revokeChannel = new BroadcastChannel('gb.analytics-consent.v1');
+      revokeChannel.addEventListener('message', function (event) {
+        if (event.data && event.data.type === 'revoke') denyLocally();
+      });
+    } catch (_) { revokeChannel = null; }
   }
   function el(tag, attrs, text) {
     var node = document.createElement(tag);
@@ -110,7 +203,7 @@
   function render() {
     if (!menu) {
       var style = el('style');
-      style.textContent = '.gb-consent[hidden]{display:none}.gb-consent{position:fixed;z-index:2147483000;left:50%;bottom:max(12px,env(safe-area-inset-bottom));transform:translateX(-50%);width:min(620px,calc(100vw - 24px));max-height:calc(100vh - 24px);overflow:auto;box-sizing:border-box}.gb-consent__card{width:100%;box-sizing:border-box;padding:clamp(16px,3vw,24px);border:1px solid var(--color-border,#d9d5ce);border-radius:16px;background:var(--color-surface,#fff);color:var(--color-text,#1a1a1a);box-shadow:0 8px 32px rgba(0,0,0,.18);font:16px/1.5 system-ui,sans-serif}.gb-consent__card h2{margin:0 0 6px;font-size:1.2rem}.gb-consent__card p{margin:0 0 10px}.gb-consent__option{display:flex;align-items:center;gap:10px;min-height:42px}.gb-consent__option input{width:20px;height:20px;accent-color:var(--color-accent,#7a2e2e)}.gb-consent__actions{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}.gb-consent__actions button,.gb-consent__manage{font:600 15px/1.2 system-ui,sans-serif;border:1px solid var(--color-border-strong,#bbb);border-radius:8px;padding:11px 14px;min-height:44px;background:var(--color-surface,#fff);color:var(--color-text,#1a1a1a);cursor:pointer}.gb-consent__actions button:focus-visible,.gb-consent__manage:focus-visible{outline:3px solid #a66b2b;outline-offset:2px}.gb-consent__manage{position:fixed;z-index:2147482000;right:12px;bottom:12px;box-shadow:0 2px 10px rgba(0,0,0,.12)}@media(max-width:520px){.gb-consent{width:calc(100vw - 20px);bottom:max(10px,env(safe-area-inset-bottom))}.gb-consent__actions{display:grid;grid-template-columns:1fr}.gb-consent__actions button{width:100%}}';
+      style.textContent = '.gb-consent[hidden]{display:none}.gb-consent{position:relative;z-index:auto;width:min(620px,calc(100% - 24px));max-height:none;overflow:visible;box-sizing:border-box;margin:72px auto 12px}.gb-consent__card{width:100%;box-sizing:border-box;padding:clamp(16px,3vw,24px);border:1px solid var(--color-border,#d9d5ce);border-radius:16px;background:var(--color-surface,#fff);color:var(--color-text,#1a1a1a);box-shadow:0 8px 32px rgba(0,0,0,.18);font:16px/1.5 system-ui,sans-serif}.gb-consent__card h2{margin:0 0 6px;font-size:1.2rem}.gb-consent__card p{margin:0 0 10px}.gb-consent__status{min-height:1.4em;margin:8px 0 0!important;color:var(--color-text-muted,#5b554e);font-size:.9em}.gb-consent__option{display:flex;align-items:center;gap:10px;min-height:42px}.gb-consent__option input{width:20px;height:20px;accent-color:var(--color-accent,#7a2e2e)}.gb-consent__actions{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}.gb-consent__actions button,.gb-consent__manage{font:600 15px/1.2 system-ui,sans-serif;border:1px solid var(--color-border-strong,#bbb);border-radius:8px;padding:11px 14px;min-height:44px;background:var(--color-surface,#fff);color:var(--color-text,#1a1a1a);cursor:pointer}.gb-consent__actions button:focus-visible,.gb-consent__manage:focus-visible{outline:3px solid #a66b2b;outline-offset:2px}.gb-consent__manage{display:block;position:static;margin:72px auto 12px;box-shadow:0 2px 10px rgba(0,0,0,.12)}@media(max-width:520px){.gb-consent{width:calc(100% - 20px)}.gb-consent__actions{display:grid;grid-template-columns:1fr}.gb-consent__actions button{width:100%}}@media print{.gb-consent,.gb-consent__manage{display:none!important}}';
       document.head.appendChild(style);
       menu = el('section', { class: 'gb-consent', role: 'region', 'aria-labelledby': 'gb-consent-title', 'aria-describedby': 'gb-consent-description', hidden: '' });
       var card = el('div', { class: 'gb-consent__card' });
@@ -128,24 +221,62 @@
       var reject = el('button', { type: 'button' }, 'Отклонить');
       var save = el('button', { type: 'button' }, 'Сохранить выбор');
       var accept = el('button', { type: 'button' }, 'Разрешить аналитику');
-      reject.addEventListener('click', function () { setConsent(false, false); close(); });
-      save.addEventListener('click', function () { setConsent(analytics.checked, webvisor.checked); close(); });
-      accept.addEventListener('click', function () { analytics.checked = true; setConsent(true, webvisor.checked); close(); });
-      buttons.append(reject, save, accept); card.appendChild(buttons);
-      menu.appendChild(card); document.body.appendChild(menu);
+      var consentStatus = el('p', { class: 'gb-consent__status', role: 'status', 'aria-live': 'polite' });
+      function commitChoice(analyticsAllowed, webvisorAllowed) {
+        consentStatus.textContent = '';
+        if (setConsent(analyticsAllowed, webvisorAllowed)) close();
+        else {
+          analytics.checked = state.analytics;
+          recording.checked = state.webvisor;
+          consentStatus.textContent = analyticsAllowed
+            ? 'Не удалось надёжно сохранить согласие. Аналитика выключена.'
+            : 'Отказ действует в этой вкладке, но не сохранён; другие вкладки могут оставаться активны. Повторите попытку или закройте страницу.';
+        }
+      }
+      reject.addEventListener('click', function () { commitChoice(false, false); });
+      save.addEventListener('click', function () { commitChoice(analytics.checked, recording.checked); });
+      accept.addEventListener('click', function () { analytics.checked = true; commitChoice(true, recording.checked); });
+      buttons.append(reject, save, accept); card.appendChild(buttons); card.appendChild(consentStatus);
+      menu.appendChild(card);
+      var main = document.querySelector('main, article') || document.body.firstElementChild;
+      var host = main && main.parentNode ? main.parentNode : document.body;
+      if (main && main.parentNode) host.insertBefore(menu, main);
+      else host.appendChild(menu);
       menu.hidden = hasDecision;
       manageButton = el('button', { type: 'button', class: 'gb-consent__manage' }, 'Настройки приватности');
-      manageButton.addEventListener('click', open); document.body.appendChild(manageButton);
+      manageButton.hidden = !hasDecision;
+      manageButton.addEventListener('click', open);
+      if (main && main.parentNode) host.insertBefore(manageButton, main);
+      else host.appendChild(manageButton);
       document.addEventListener('keydown', function (event) {
         if (event.key === 'Escape' && menu && !menu.hidden) close();
       });
     }
+    menu.hidden = hasDecision;
+    manageButton.hidden = !hasDecision;
     menu.querySelector('#gb-consent-analytics').checked = state.analytics;
     menu.querySelector('#gb-consent-webvisor').checked = state.webvisor;
   }
-  function open() { render(); menu.hidden = false; menu.querySelector('#gb-consent-analytics').focus(); }
-  function close() { if (menu) menu.hidden = true; if (manageButton) manageButton.focus(); }
-  window.addEventListener('storage', function (event) { if (event.key === KEY) { var wasEnabled = state.analytics; read(); if (state.analytics) load(); else if (wasEnabled) stopAnalytics(); render(); } });
+  function open() { render(); menu.hidden = false; manageButton.hidden = true; menu.querySelector('#gb-consent-analytics').focus(); }
+  function close() { if (menu) menu.hidden = true; if (manageButton) { manageButton.hidden = false; manageButton.focus(); } }
+  window.addEventListener('storage', function (event) {
+    if (event.key !== KEY && event.key !== null) return;
+    if (event.key === null || event.newValue === null) { denyLocally(); return; }
+    var wasEnabled = state.analytics;
+    var previousWebvisor = state.webvisor;
+    read();
+    if (state.analytics) {
+      if (wasEnabled && previousWebvisor !== state.webvisor) restartAnalytics();
+      else load();
+    } else if (wasEnabled) stopAnalytics();
+    render();
+  });
+  connectRevokeChannel();
+  window.addEventListener('pagehide', function () {
+    if (revokeChannel) { revokeChannel.close(); revokeChannel = null; }
+  });
+  window.addEventListener('pageshow', connectRevokeChannel);
+  observeSameTabRevocation();
   installShim();
   read();
   if (state.analytics) load();
