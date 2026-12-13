@@ -440,7 +440,113 @@ const server = http.createServer((req, res) => {
       assert.equal(hits.length, mobileHitBaseline, 'TOC interaction remains provider-silent on ' + routeCase.path);
       await routeContext.close();
     }
-    console.log('SITE CONSENT BROWSER CONTRACT: PASS (desktop + 320/390px mobile + Enoch/Gill TOC routes; non-blocking hit-test + keyboard order, A4/Letter print exclusion, pre-consent/refusal, exact pageview dedup + same-URL regrant, bidirectional Webvisor reinit, same-/cross-tab removeItem/clear/malformed-record revocation, throwing/silent-no-op storage and denial broadcast; provider requests intercepted)');
+
+    // Keep the Reader's real pointer-leave policy honest across the consent
+    // banner's fresh-profile flow and a stored refusal. Delay each late layout
+    // switch independently, click the actual illustration, and do not move the
+    // pointer while Reader geometry settles.
+    for (const consentState of ['fresh', 'refusal']) {
+      for (const delayedScript of ['reader_universal_preview.js', 'reader_w57.js']) {
+        const coldContext = await browser.newContext({ viewport: { width: 1365, height: 900 } });
+        if (consentState === 'refusal') await coldContext.addInitScript(() => {
+          localStorage.setItem('gb.analytics-consent.v1', JSON.stringify({ version: 1, analytics: false, webvisor: false }));
+        });
+        await interceptProvider(coldContext);
+        const coldPage = await coldContext.newPage();
+        await coldPage.addInitScript(() => {
+          window.__gbReaderColdStartPointerLeaves = [];
+          document.addEventListener('pointerleave', event => {
+            if (event.target?.closest?.('#gb-figure-v13 .if13-term')) {
+              window.__gbReaderColdStartPointerLeaves.push({ pointerType: event.pointerType, x: event.clientX, y: event.clientY });
+            }
+          }, true);
+        });
+        let releaseDelayedScript;
+        let releaseGate;
+        const delayedScriptRequested = new Promise(resolve => { releaseGate = resolve; });
+        await coldPage.route(`**/${delayedScript}*`, async route => {
+          releaseGate();
+          await new Promise(resolve => { releaseDelayedScript = async () => { await route.continue(); resolve(); }; });
+        });
+        await coldPage.goto(BASE + '/articles/novoe-serdce/', { waitUntil: 'domcontentloaded' });
+        await delayedScriptRequested;
+        if (consentState === 'fresh') await coldPage.locator('.gb-consent__card').waitFor({ state: 'visible' });
+        const illustrationButton = coldPage.locator('#gb-figure-v13 .if13-toggle').first();
+        await illustrationButton.waitFor({ state: 'visible' });
+        await illustrationButton.scrollIntoViewIfNeeded();
+        const start = await illustrationButton.evaluate(button => {
+          const rect = button.getBoundingClientRect();
+          return { x: rect.left + rect.width / 2, y: rect.top + rect.height / 2, rect: { x: rect.x, y: rect.y, width: rect.width, height: rect.height }, scrollY, ready: document.body.classList.contains('np-w57-ready') };
+        });
+        await coldPage.mouse.move(start.x, start.y);
+        await coldPage.mouse.down();
+        await coldPage.mouse.up();
+        assert.equal(await illustrationButton.getAttribute('aria-pressed'), 'true', `${consentState}/${delayedScript}: real click activates illustration before delayed layout`);
+        await releaseDelayedScript();
+        await coldPage.waitForFunction(() => document.body.classList.contains('np-w57-ready'));
+        await coldPage.waitForTimeout(1100);
+        const settled = await coldPage.evaluate(({ x, y }) => {
+          const button = document.querySelector('#gb-figure-v13 .if13-toggle');
+          const rect = button?.getBoundingClientRect();
+          const hit = document.elementFromPoint(x, y);
+          return {
+            pressed: button?.getAttribute('aria-pressed'),
+            rect: rect && { x: rect.x, y: rect.y, width: rect.width, height: rect.height },
+            scrollY,
+            hit: hit?.className || hit?.tagName || null,
+            pointerLeaves: window.__gbReaderColdStartPointerLeaves,
+          };
+        }, start);
+        assert.equal(settled.pressed, 'true', `${consentState}/${delayedScript}: geometry-only pointerleave must not reset active illustration: ${JSON.stringify({ start, settled })}`);
+        await coldPage.mouse.move(5, 5);
+        await coldPage.waitForFunction(() => document.querySelector('#gb-figure-v13 .if13-toggle')?.getAttribute('aria-pressed') === 'false');
+        await coldContext.close();
+      }
+    }
+
+    // Classic, keyboard, and touch remain independent controls: only actual
+    // mouse movement outside the active term resets the mouse interaction.
+    const classicContext = await browser.newContext({ viewport: { width: 1365, height: 900 } });
+    await classicContext.addInitScript(() => localStorage.setItem('gb.analytics-consent.v1', JSON.stringify({ version: 1, analytics: false, webvisor: false })));
+    const classicPage = await classicContext.newPage();
+    await classicPage.goto(BASE + '/articles/novoe-serdce/?reader-pilot=0', { waitUntil: 'domcontentloaded' });
+    const classicButton = classicPage.locator('#gb-figure-v13 .if13-toggle').first();
+    await classicButton.waitFor({ state: 'visible' });
+    await classicButton.scrollIntoViewIfNeeded();
+    const classicBox = await classicButton.boundingBox();
+    await classicPage.mouse.click(classicBox.x + classicBox.width / 2, classicBox.y + classicBox.height / 2);
+    await classicPage.waitForTimeout(1100);
+    assert.equal(await classicButton.getAttribute('aria-pressed'), 'true', 'Classic illustration remains active while the mouse is stationary');
+    await classicPage.mouse.move(5, 5);
+    await classicPage.waitForFunction(() => document.querySelector('#gb-figure-v13 .if13-toggle')?.getAttribute('aria-pressed') === 'false');
+    await classicContext.close();
+
+    const keyboardContext = await browser.newContext({ viewport: { width: 1365, height: 900 } });
+    await keyboardContext.addInitScript(() => localStorage.setItem('gb.analytics-consent.v1', JSON.stringify({ version: 1, analytics: false, webvisor: false })));
+    const keyboardPage = await keyboardContext.newPage();
+    await keyboardPage.goto(BASE + '/articles/novoe-serdce/', { waitUntil: 'domcontentloaded' });
+    const keyboardButton = keyboardPage.locator('#gb-figure-v13 .if13-toggle').first();
+    await keyboardButton.waitFor({ state: 'visible' });
+    await keyboardButton.focus();
+    await keyboardPage.keyboard.press('Enter');
+    assert.equal(await keyboardButton.getAttribute('aria-pressed'), 'true', 'keyboard Enter activates illustration');
+    await keyboardPage.keyboard.press('Escape');
+    assert.equal(await keyboardButton.getAttribute('aria-pressed'), 'false', 'keyboard Escape resets illustration');
+    await keyboardContext.close();
+
+    const touchContext = await browser.newContext({ viewport: { width: 390, height: 844 }, isMobile: true, hasTouch: true });
+    await touchContext.addInitScript(() => localStorage.setItem('gb.analytics-consent.v1', JSON.stringify({ version: 1, analytics: false, webvisor: false })));
+    const touchPage = await touchContext.newPage();
+    await touchPage.goto(BASE + '/articles/novoe-serdce/', { waitUntil: 'domcontentloaded' });
+    const touchButton = touchPage.locator('#gb-figure-v13 .if13-toggle').first();
+    await touchButton.waitFor({ state: 'visible' });
+    await touchButton.scrollIntoViewIfNeeded();
+    await touchButton.tap();
+    await touchPage.waitForTimeout(1100);
+    assert.equal(await touchButton.getAttribute('aria-pressed'), 'true', 'touch activation remains active after the mouse-leave interval');
+    await touchContext.close();
+
+    console.log('SITE CONSENT BROWSER CONTRACT: PASS (desktop + 320/390px mobile + Enoch/Gill TOC routes; non-blocking hit-test + keyboard order, Reader cold-start held-pointer matrix across fresh/refused consent and W40/W57 delays, Classic/mouse-exit/keyboard/touch controls, A4/Letter print exclusion, consent lifecycle/storage/revocation/Webvisor/pageview contracts; provider requests intercepted)');
     await context.close(); await blockedStorage.close();
   } finally {
     await browser.close();
