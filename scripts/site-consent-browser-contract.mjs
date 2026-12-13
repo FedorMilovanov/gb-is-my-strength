@@ -19,7 +19,7 @@ async function interceptProvider(context) {
   for (const pattern of YANDEX_ROUTES) await context.route(pattern, async route => {
     hits.push(route.request().url());
     if (route.request().url().startsWith('https://mc.yandex.ru/metrika/tag.js?id=108779157')) {
-      await route.fulfill({ status: 200, contentType: 'application/javascript', body: "window.__gbMetrikaInit=(window.ym&&window.ym.a||[]).find(function(args){return args[0]===108779157&&args[1]==='init'})?.[2]||null;" });
+      await route.fulfill({ status: 200, contentType: 'application/javascript', body: "window.__gbMetrikaQueue=window.ym&&window.ym.a||[];window.__gbMetrikaInit=window.__gbMetrikaQueue.find(function(args){return args[0]===108779157&&args[1]==='init'})?.[2]||null;" });
     } else await route.abort('blockedbyclient');
   });
 }
@@ -79,27 +79,63 @@ const server = http.createServer((req, res) => {
     assert.match(hits[0], /^https:\/\/mc\.yandex\.ru\/metrika\/tag\.js\?id=108779157$/);
     assert.equal(await page.evaluate(() => window.__gbMetrikaInit?.webvisor), false, 'Webvisor disabled in the Metrika init queue');
     assert.equal((await page.locator('script[data-gb-metrika]').count()), 1);
+    const pageviewCount = () => page.evaluate(() => (window.__gbMetrikaQueue || []).filter(args => args[0] === 108779157 && args[1] === 'hit').length);
+    await page.waitForFunction(() => (window.__gbMetrikaQueue || []).some(args => args[0] === 108779157 && args[1] === 'hit'));
+    assert.equal(await pageviewCount(), 1, 'initial grant sends one pageview');
+    for (let i = 0; i < 3; i++) await page.evaluate(() => window.GBConsent.set(true, false));
+    assert.equal((await page.locator('script[data-gb-metrika]').count()), 1, 'repeat consent init must not insert a duplicate SDK');
+    assert.equal(await page.evaluate(() => window.__gbMetrikaQueue.filter(args => args[0] === 108779157 && args[1] === 'init').length), 1, 'repeat consent init must not duplicate provider initialization');
+    assert.equal(await pageviewCount(), 1, 'repeat consent init must not duplicate pageviews');
+
+    await page.reload({ waitUntil: 'domcontentloaded' });
+    await page.waitForFunction(() => window.__gbMetrikaQueue && window.__gbMetrikaQueue.some(args => args[0] === 108779157 && args[1] === 'hit'));
+    assert.equal(hits.length, 2, 'granted consent reload loads one SDK for the new document');
+    assert.equal(await page.evaluate(() => window.__gbMetrikaQueue.filter(args => args[0] === 108779157 && args[1] === 'hit').length), 1, 'reload sends exactly one pageview in the new document');
 
     const secondTab = await context.newPage();
     await secondTab.goto(BASE + '/about/', { waitUntil: 'domcontentloaded' });
     await secondTab.waitForTimeout(100);
     assert.equal(await secondTab.evaluate(() => window.GBConsent.get().analytics), true, 'consent shared between tabs');
-    assert.equal(hits.length, 2, 'a consented second tab loads one page-local SDK');
+    assert.equal(hits.length, 3, 'a consented second tab loads one page-local SDK');
+    assert.equal(await secondTab.evaluate(() => window.__gbMetrikaQueue.filter(args => args[0] === 108779157 && args[1] === 'hit').length), 1, 'new tab receives exactly one initial pageview');
     await secondTab.getByRole('button', { name: 'Настройки приватности' }).click();
     await secondTab.getByRole('button', { name: 'Отклонить' }).click();
     await page.waitForFunction(() => window.GBConsent.get().analytics === false);
     assert.equal((await page.locator('script[data-gb-metrika]').count()), 0, 'revocation unloads tag element');
     assert.deepEqual(await page.evaluate(() => window.GBConsent.get()), { analytics: false, webvisor: false });
-    assert.equal(hits.length, 2, 'revocation does not start another provider request');
+    assert.equal(hits.length, 3, 'revocation does not start another provider request');
+    await page.evaluate(() => {
+      history.pushState({}, '', location.pathname + '#revoked');
+      dispatchEvent(new PopStateEvent('popstate'));
+      dispatchEvent(new HashChangeEvent('hashchange'));
+      document.dispatchEvent(new Event('astro:page-load'));
+      window.ym(108779157, 'hit', location.href, { title: document.title });
+    });
+    await page.waitForTimeout(80);
+    assert.equal(hits.length, 3, 'navigation lifecycle and explicit calls after cross-tab revocation create no requests');
+    assert.equal(await page.evaluate(() => (window.__gbMetrikaQueue || []).filter(args => args[0] === 108779157 && args[1] === 'hit').length), 1, 'no extra pageview command is queued after cross-tab revocation');
+    await page.reload({ waitUntil: 'domcontentloaded' });
+    await page.waitForTimeout(120);
+    assert.equal(await page.locator('script[data-gb-metrika]').count(), 0, 'revocation remains effective after reload');
+    assert.equal(hits.length, 3, 'refusal on reload sends no analytics request');
 
     await page.getByRole('button', { name: 'Настройки приватности' }).click();
     await page.locator('#gb-consent-analytics').check();
     await page.locator('#gb-consent-webvisor').check();
     await page.getByRole('button', { name: 'Сохранить выбор' }).click();
     await page.waitForFunction(() => window.__gbMetrikaInit?.webvisor === true);
-    assert.equal(hits.length, 3, 'Webvisor opt-in loads only after separate affirmative choice');
+    assert.equal(hits.length, 4, 'Webvisor opt-in loads only after separate affirmative choice');
+    assert.equal(await page.evaluate(() => window.__gbMetrikaQueue.filter(args => args[0] === 108779157 && args[1] === 'hit').length), 1, 'Webvisor opt-in document sends one pageview');
     await page.getByRole('button', { name: 'Настройки приватности' }).click();
     await page.getByRole('button', { name: 'Отклонить' }).click();
+    await page.evaluate(() => {
+      dispatchEvent(new PopStateEvent('popstate'));
+      dispatchEvent(new HashChangeEvent('hashchange'));
+      document.dispatchEvent(new Event('astro:page-load'));
+      window.ym(108779157, 'hit', location.href, { title: document.title });
+    });
+    assert.equal(await page.evaluate(() => window.__gbMetrikaQueue.filter(args => args[0] === 108779157 && args[1] === 'hit').length), 1, 'no pageview commands after explicit revocation');
+    assert.equal(hits.length, 4, 'no provider requests after explicit revocation');
 
     const blockedStorage = await browser.newContext();
     await blockedStorage.addInitScript(() => Object.defineProperty(window, 'localStorage', { configurable: true, get() { throw new Error('storage blocked'); } }));
@@ -109,8 +145,8 @@ const server = http.createServer((req, res) => {
     await privatePage.locator('.gb-consent__card').waitFor({ state: 'visible' });
     assert.equal(await privatePage.evaluate(() => window.GBConsent.get().analytics), false, 'storage failure defaults closed');
     assert.equal((await privatePage.locator('script[data-gb-metrika]').count()), 0);
-    assert.equal(hits.length, 3, 'storage failure causes no provider request');
-    console.log('SITE CONSENT BROWSER CONTRACT: PASS (pre-consent, refusal persistence, exact counter, Webvisor off/separately opted in, cross-tab revocation, storage failure; provider requests intercepted)');
+    assert.equal(hits.length, 4, 'storage failure causes no provider request');
+    console.log('SITE CONSENT BROWSER CONTRACT: PASS (pre-consent, refusal persistence, reload/navigation, exact SDK/pageview deduplication, Webvisor opt-in, cross-tab revocation, storage failure; provider requests intercepted)');
     await context.close(); await blockedStorage.close();
   } finally {
     await browser.close();
