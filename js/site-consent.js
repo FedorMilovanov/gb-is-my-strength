@@ -16,6 +16,8 @@
   var revokeChannel = null;
   var menu;
   var manageButton;
+  var pageRoot;
+  var atlasViewportSyncBound = false;
   var settingsOpener = null;
 
   function read() {
@@ -213,10 +215,27 @@
     if (text) node.textContent = text;
     return node;
   }
+  function syncAtlasViewport() {
+    var atlas = document.querySelector('.atlas-app');
+    if (!atlas || pageRoot !== atlas || pageRoot.parentNode !== document.body) return;
+    // The consent region is in normal flow before the full-viewport Atlas.
+    // Reserve that exact prelude out of the workspace height so controls near
+    // the bottom remain inside the visual viewport instead of below the fold.
+    var pageInset = Math.max(0, pageRoot.getBoundingClientRect().top + window.scrollY);
+    atlas.style.setProperty('--gb-consent-page-inset', pageInset + 'px');
+    if (!atlasViewportSyncBound) {
+      window.addEventListener('resize', syncAtlasViewport);
+      atlasViewportSyncBound = true;
+    }
+  }
   function render() {
     if (!menu) {
       var style = el('style');
       style.textContent = '.gb-consent[hidden],.gb-consent__manage[hidden]{display:none!important}.gb-consent{position:relative;z-index:auto;width:min(620px,calc(100% - 24px));max-height:none;overflow:visible;box-sizing:border-box;margin:72px auto 12px}.gb-consent__card{width:100%;box-sizing:border-box;padding:clamp(16px,3vw,24px);border:1px solid var(--color-border,#d9d5ce);border-radius:16px;background:var(--color-surface,#fff);color:var(--color-text,#1a1a1a);box-shadow:0 8px 32px rgba(0,0,0,.18);font:16px/1.5 system-ui,sans-serif}.gb-consent__card h2{margin:0 0 6px;font-size:1.2rem}.gb-consent__card p{margin:0 0 10px}.gb-consent__status{min-height:1.4em;margin:8px 0 0!important;color:var(--color-text-muted,#5b554e);font-size:.9em}.gb-consent__option{display:flex;align-items:center;gap:10px;min-height:42px}.gb-consent__option input{width:20px;height:20px;accent-color:var(--color-accent,#7a2e2e)}.gb-consent__actions{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}.gb-consent__actions button,.gb-consent__manage{font:600 15px/1.2 system-ui,sans-serif;border:1px solid var(--color-border-strong,#bbb);border-radius:8px;padding:11px 14px;min-height:44px;background:var(--color-surface,#fff);color:var(--color-text,#1a1a1a);cursor:pointer}.gb-consent__actions button:focus-visible,.gb-consent__manage:focus-visible{outline:3px solid #a66b2b;outline-offset:2px}.gb-consent__manage{display:block;position:static;margin:72px auto 12px;box-shadow:0 2px 10px rgba(0,0,0,.12)}@media(max-width:520px){.gb-consent{width:calc(100% - 20px)}.gb-consent__actions{display:grid;grid-template-columns:1fr}.gb-consent__actions button{width:100%}}@media print{.gb-consent,.gb-consent__manage{display:none!important}}';
+      if (document.querySelector('.atlas-app')) {
+        document.body.classList.add('gb-consent-atlas-shell');
+        style.textContent += 'body.gb-consent-atlas-shell .atlas-workspace{height:max(0px,calc(100dvh - var(--atlas-topbar) - var(--gb-consent-page-inset,0px)))}@media(max-width:520px){body.gb-consent-atlas-shell .gb-consent{margin:8px auto}body.gb-consent-atlas-shell .gb-consent__card{padding:10px}body.gb-consent-atlas-shell .gb-consent__card h2{font-size:1rem;margin-bottom:2px}body.gb-consent-atlas-shell .gb-consent__card>p:not(.gb-consent__status){font-size:13px;line-height:1.35;margin-bottom:5px}body.gb-consent-atlas-shell .gb-consent__option{min-height:34px;font-size:14px}body.gb-consent-atlas-shell .gb-consent__actions{gap:4px;margin-top:6px}body.gb-consent-atlas-shell .gb-consent__actions button{min-height:44px;padding:8px 10px}body.gb-consent-atlas-shell .gb-consent__status{min-height:1.2em;margin:4px 0 0!important}}';
+      }
       if (document.querySelector('#appframe')) {
         document.body.classList.add('gb-consent-app-shell');
         style.textContent += 'body.gb-consent-app-shell .gb-consent{position:fixed;z-index:40;left:50%;bottom:max(6px,env(safe-area-inset-bottom,0px));transform:translateX(-50%);width:min(620px,calc(100% - 12px));max-height:calc(100dvh - 12px);overflow:auto;margin:0}body.gb-consent-app-shell .gb-consent__manage{position:fixed;z-index:40;left:50%;bottom:max(6px,env(safe-area-inset-bottom,0px));transform:translateX(-50%);margin:0}body.gb-consent-app-shell .gb-consent__card{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));column-gap:8px;row-gap:2px;padding:8px;box-shadow:none}body.gb-consent-app-shell .gb-consent__card h2,body.gb-consent-app-shell .gb-consent__card>p:not(.gb-consent__status),body.gb-consent-app-shell .gb-consent__actions,body.gb-consent-app-shell .gb-consent__status{grid-column:1/-1}body.gb-consent-app-shell .gb-consent__card h2{font-size:1rem;margin:0}body.gb-consent-app-shell .gb-consent__card>p:not(.gb-consent__status){font-size:12px;line-height:1.3;margin:0 0 2px}body.gb-consent-app-shell .gb-consent__option{gap:4px;min-height:34px;font-size:12px;line-height:1.2}body.gb-consent-app-shell .gb-consent__option input{width:16px;height:16px;flex:none}body.gb-consent-app-shell .gb-consent__actions{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:4px;margin-top:4px}body.gb-consent-app-shell .gb-consent__actions button{font-size:12px;line-height:1.15;padding:5px 3px;min-height:38px}body.gb-consent-app-shell .gb-consent__status{min-height:0;margin:2px 0 0!important;font-size:11px}';
@@ -260,7 +279,7 @@
       // content element's layout container. A route such as /map/ places main
       // inside a CSS Grid workspace; inserting beside it would create an
       // implicit grid track and collapse the actual application canvas.
-      var pageRoot = main;
+      pageRoot = main;
       while (pageRoot && pageRoot.parentNode && pageRoot.parentNode !== document.body) {
         pageRoot = pageRoot.parentNode;
       }
@@ -283,12 +302,14 @@
     manageButton.hidden = !hasDecision;
     menu.querySelector('#gb-consent-analytics').checked = state.analytics;
     menu.querySelector('#gb-consent-webvisor').checked = state.webvisor;
+    syncAtlasViewport();
   }
   function open() {
     render();
     settingsOpener = document.activeElement;
     menu.hidden = false;
     manageButton.hidden = true;
+    syncAtlasViewport();
     menu.querySelector('#gb-consent-analytics').focus();
   }
   function close() {
@@ -297,6 +318,7 @@
     var target = settingsOpener && settingsOpener.isConnected && settingsOpener.getClientRects().length
       ? settingsOpener : (manageButton && manageButton.isConnected && manageButton.getClientRects().length ? manageButton : null);
     settingsOpener = null;
+    syncAtlasViewport();
     if (target) target.focus();
   }
   window.addEventListener('storage', function (event) {
