@@ -665,13 +665,31 @@ const server = http.createServer((req, res) => {
         });
         let releaseDelayedScript;
         let releaseGate;
+        let delayedScriptIntercepted = false;
         const delayedScriptRequested = new Promise(resolve => { releaseGate = resolve; });
         await coldPage.route(`**/${delayedScript}*`, async route => {
+          delayedScriptIntercepted = true;
           releaseGate();
           await new Promise(resolve => { releaseDelayedScript = async () => { await route.continue(); resolve(); }; });
         });
         await coldPage.goto(BASE + '/articles/novoe-serdce/', { waitUntil: 'domcontentloaded' });
-        await delayedScriptRequested;
+        // A missing dynamic request must fail this scenario with actionable
+        // context instead of hanging the entire hosted workflow. This bounds
+        // only the harness gate; the real intercepted request and delayed
+        // geometry lifecycle assertions below remain unchanged.
+        let requestGateTimer;
+        try {
+          await Promise.race([
+            delayedScriptRequested,
+            new Promise((_, reject) => {
+              requestGateTimer = setTimeout(() => reject(new Error(
+                `Reader cold-start request was not intercepted within 20000ms: route=/articles/novoe-serdce/ consent=${consentState} delayedScript=${delayedScript} page=${coldPage.url()} intercepted=${delayedScriptIntercepted}`
+              )), 20000);
+            }),
+          ]);
+        } finally {
+          clearTimeout(requestGateTimer);
+        }
         if (consentState === 'fresh') await coldPage.locator('.gb-consent__card').waitFor({ state: 'visible' });
         const illustrationButton = coldPage.locator('#gb-figure-v13 .if13-toggle').first();
         await illustrationButton.waitFor({ state: 'visible' });
