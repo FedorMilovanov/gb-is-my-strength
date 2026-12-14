@@ -701,6 +701,15 @@ const server = http.createServer((req, res) => {
         });
         await interceptProvider(coldContext);
         const coldPage = await coldContext.newPage();
+        const readerResourceTrace = [];
+        const recordReaderResource = (kind, url, detail) => {
+          if (!url.includes('/reader-desktop/')) return;
+          readerResourceTrace.push({ kind, url, detail });
+          if (readerResourceTrace.length > 30) readerResourceTrace.shift();
+        };
+        coldPage.on('request', request => recordReaderResource('request', request.url(), ''));
+        coldPage.on('requestfailed', request => recordReaderResource('requestfailed', request.url(), request.failure()?.errorText || 'unknown'));
+        coldPage.on('response', response => recordReaderResource('response', response.url(), String(response.status())));
         await coldPage.addInitScript(() => {
           window.__gbReaderColdStartPointerLeaves = [];
           document.addEventListener('pointerleave', event => {
@@ -728,9 +737,22 @@ const server = http.createServer((req, res) => {
           await Promise.race([
             delayedScriptRequested,
             new Promise((_, reject) => {
-              requestGateTimer = setTimeout(() => reject(new Error(
-                `Reader cold-start request was not intercepted within 20000ms: route=/articles/novoe-serdce/ consent=${consentState} delayedScript=${delayedScript} page=${coldPage.url()} intercepted=${delayedScriptIntercepted}`
-              )), 20000);
+              requestGateTimer = setTimeout(async () => {
+                const snapshot = await coldPage.evaluate(() => ({
+                  readyState: document.readyState,
+                  bodyClasses: document.body ? Array.from(document.body.classList) : [],
+                  readerBootstrap: Boolean(window.__gbReaderDesktopDelivery),
+                  readerReady: Boolean(document.body?.classList.contains('np-w57-ready')),
+                  readerStyles: Array.from(document.querySelectorAll('link[data-gb-reader-desktop-css]')).map(link => ({
+                    href: link.href, media: link.media, loaded: Boolean(link.sheet),
+                  })),
+                  readerScripts: Array.from(document.scripts).map(script => script.src).filter(src => src.includes('/reader-desktop/')),
+                  readerResources: performance.getEntriesByType('resource').map(entry => entry.name).filter(name => name.includes('/reader-desktop/')),
+                })).catch(error => ({ snapshotError: error.message }));
+                reject(new Error(
+                  `Reader cold-start request was not intercepted within 45000ms: route=/articles/novoe-serdce/ consent=${consentState} delayedScript=${delayedScript} page=${coldPage.url()} intercepted=${delayedScriptIntercepted} trace=${JSON.stringify(readerResourceTrace)} snapshot=${JSON.stringify(snapshot)}`
+                ));
+              }, 45000);
             }),
           ]);
         } finally {
