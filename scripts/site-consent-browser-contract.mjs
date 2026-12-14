@@ -425,6 +425,27 @@ const server = http.createServer((req, res) => {
     assert.equal(await page.evaluate(() => window.__gbMetrikaQueue.filter(args => args[0] === 108779157 && args[1] === 'hit').length), 1, 'regrant on the same URL sends exactly one fresh pageview');
     assert.equal(await page.evaluate(() => window.__gbProviderLifecycle.active && window.__gbProviderLifecycle.initCount), 1, 'regrant creates one fresh active provider generation');
     assert.equal(hits.length, regrantBaseline + 2, 'regrant loads one SDK in each of two already-open tabs');
+    const sessionStorageBaseline = hits.length;
+    await page.evaluate(async () => {
+      window.__gbSessionStorageEvents = [];
+      window.addEventListener('storage', event => {
+        if (event.storageArea === sessionStorage) window.__gbSessionStorageEvents.push({ key: event.key, newValue: event.newValue });
+      });
+      const frame = document.createElement('iframe');
+      frame.src = '/about/';
+      document.body.appendChild(frame);
+      await new Promise((resolve, reject) => {
+        frame.addEventListener('load', resolve, { once: true });
+        frame.addEventListener('error', reject, { once: true });
+      });
+      frame.contentWindow.sessionStorage.setItem('consent-negative-control', 'present');
+      frame.contentWindow.sessionStorage.clear();
+      frame.remove();
+    });
+    await page.waitForFunction(() => window.__gbSessionStorageEvents.length > 0);
+    assert.deepEqual(await page.evaluate(() => window.GBConsent.get()), { analytics: true, webvisor: false }, 'same-origin iframe sessionStorage.clear does not revoke localStorage consent');
+    assert.equal(await page.evaluate(() => window.__gbProviderLifecycle.active), true, 'sessionStorage.clear leaves the granted analytics provider active');
+    assert.equal(hits.length, sessionStorageBaseline, 'sessionStorage.clear causes no provider reload or request');
     await page.evaluate(() => window.GBConsent.set(false, false));
     assert.deepEqual(await page.evaluate(() => ({ active: window.__gbProviderLifecycle.active, destructCount: window.__gbProviderLifecycle.destructCount })), { active: false, destructCount: 1 }, 'same-tab refusal destructs the fresh provider generation exactly once');
 

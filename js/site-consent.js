@@ -322,6 +322,7 @@
     if (target) target.focus();
   }
   window.addEventListener('storage', function (event) {
+    if (!isLocalStorage(event.storageArea)) return;
     if (event.key !== KEY && event.key !== null) return;
     if (event.key === null || event.newValue === null) { denyLocally(); return; }
     var wasEnabled = state.analytics;
