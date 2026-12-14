@@ -256,14 +256,22 @@
       buttons.append(reject, save, accept); card.appendChild(buttons); card.appendChild(consentStatus);
       menu.appendChild(card);
       var main = document.querySelector('main, article') || document.body.firstElementChild;
-      var host = main && main.parentNode ? main.parentNode : document.body;
-      if (main && main.parentNode) host.insertBefore(menu, main);
+      // Consent is a normal-flow page-level region, never a child of the
+      // content element's layout container. A route such as /map/ places main
+      // inside a CSS Grid workspace; inserting beside it would create an
+      // implicit grid track and collapse the actual application canvas.
+      var pageRoot = main;
+      while (pageRoot && pageRoot.parentNode && pageRoot.parentNode !== document.body) {
+        pageRoot = pageRoot.parentNode;
+      }
+      var host = document.body;
+      if (pageRoot && pageRoot.parentNode === host) host.insertBefore(menu, pageRoot);
       else host.appendChild(menu);
       menu.hidden = hasDecision;
       manageButton = el('button', { type: 'button', class: 'gb-consent__manage' }, 'Настройки приватности');
       manageButton.hidden = !hasDecision;
       manageButton.addEventListener('click', open);
-      if (main && main.parentNode) host.insertBefore(manageButton, main);
+      if (pageRoot && pageRoot.parentNode === host) host.insertBefore(manageButton, pageRoot);
       else host.appendChild(manageButton);
       document.addEventListener('keydown', function (event) {
         if (event.key !== 'Escape' || event.defaultPrevented || !menu || menu.hidden) return;

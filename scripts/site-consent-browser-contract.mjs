@@ -82,6 +82,61 @@ const server = http.createServer((req, res) => {
     assert.equal(hits.length, 0, 'standalone and embedded app remain provider-silent before consent');
     await appContext.close();
 
+    // Atlas regression: the first-visit consent region must stay at the page
+    // level, not become an implicit child track inside its CSS Grid workspace.
+    const atlasContext = await browser.newContext({ viewport: { width: 1440, height: 950 } });
+    await interceptProvider(atlasContext);
+    const atlasPage = await atlasContext.newPage();
+    await atlasPage.goto(BASE + '/map/', { waitUntil: 'domcontentloaded' });
+    await atlasPage.waitForSelector('#atlasApp[data-runtime-ready="1"][data-layout-profile="desktop"]', { timeout: 20_000 });
+    await atlasPage.locator('.gb-consent__card').waitFor({ state: 'visible' });
+    const atlasBefore = await atlasPage.evaluate(() => {
+      const workspace = document.querySelector('.atlas-workspace');
+      const main = document.querySelector('.atlas-main');
+      const zoom = document.querySelector('#atlasZoomIn');
+      const rect = zoom.getBoundingClientRect();
+      const hit = document.elementFromPoint(rect.left + rect.width / 2, rect.top + rect.height / 2);
+      return {
+        consentInsideWorkspace: Boolean(workspace?.contains(document.querySelector('.gb-consent'))),
+        mainWidth: main?.getBoundingClientRect().width || 0,
+        zoomHit: Boolean(hit && (hit === zoom || zoom.contains(hit))),
+        viewBox: document.querySelector('#atlasCanvas')?.getAttribute('viewBox') || '',
+      };
+    });
+    assert.equal(atlasBefore.consentInsideWorkspace, false, 'page-level consent must not create an Atlas workspace grid item');
+    assert.ok(atlasBefore.mainWidth > 1100, 'Atlas desktop main retains its real grid width with undecided consent');
+    assert.equal(atlasBefore.zoomHit, true, 'Atlas zoom target remains hit-testable with undecided consent');
+    await atlasPage.locator('#atlasZoomIn').click();
+    await atlasPage.waitForFunction(before => document.querySelector('#atlasCanvas')?.getAttribute('viewBox') !== before, atlasBefore.viewBox);
+    const atlasNode = atlasPage.locator('.atlas-node:not(.is-filtered-out)').first();
+    await atlasNode.click();
+    await atlasPage.waitForSelector('#atlasApp.has-detail #atlasDetail.is-open .atlas-detail__content:not([hidden])', { timeout: 10_000 });
+    await atlasContext.close();
+
+    // The runtime's fail-closed SSR recovery must also retain usable geometry
+    // when the page-level banner is present on a compact viewport.
+    const atlasRecoveryContext = await browser.newContext({ viewport: { width: 390, height: 844 }, isMobile: true, hasTouch: true });
+    await interceptProvider(atlasRecoveryContext);
+    const atlasRecoveryPage = await atlasRecoveryContext.newPage();
+    await atlasRecoveryPage.route('**/data/relations.compiled.json', route => route.fulfill({ status: 503, contentType: 'application/json', body: '{"error":"forced compiled relation failure"}' }));
+    await atlasRecoveryPage.goto(BASE + '/map/', { waitUntil: 'domcontentloaded' });
+    await atlasRecoveryPage.waitForSelector('#atlasApp[data-runtime-error="1"][data-view="list"]', { timeout: 20_000 });
+    const atlasRecovery = await atlasRecoveryPage.evaluate(() => {
+      const list = document.querySelector('#atlasListView');
+      const rect = list?.getBoundingClientRect();
+      return {
+        consentOutsideWorkspace: !document.querySelector('.atlas-workspace')?.contains(document.querySelector('.gb-consent')),
+        listVisible: Boolean(list && !list.hidden && getComputedStyle(list).display !== 'none'),
+        listHeight: rect?.height || 0,
+        listLinks: list?.querySelectorAll('[data-list-node] a[href]').length || 0,
+      };
+    });
+    assert.equal(atlasRecovery.consentOutsideWorkspace, true, 'mobile recovery consent remains outside the Atlas grid');
+    assert.equal(atlasRecovery.listVisible, true, 'Atlas recovery list remains rendered with undecided consent');
+    assert.ok(atlasRecovery.listHeight > 300, 'Atlas mobile recovery list retains its usable rendered height');
+    assert.ok(atlasRecovery.listLinks > 0, 'Atlas recovery keeps compiled-content links');
+    await atlasRecoveryContext.close();
+
     const context = await browser.newContext();
     await context.addInitScript(() => {
       const setItem = Storage.prototype.setItem;
