@@ -49,9 +49,15 @@ jobs:
 
       - name: Run consent browser contract
         run: |
-          set -o pipefail
           mkdir -p reports
+          set +e
           node scripts/site-consent-browser-contract.mjs 2>&1 | tee reports/site-consent-browser-contract.log
+          result=${PIPESTATUS[0]}
+          if [ "$result" -ne 0 ]; then
+            detail=$(tail -n 35 reports/site-consent-browser-contract.log | tr '\n' ' ' | sed 's/%/%25/g; s/\r/%0D/g')
+            echo "::error title=Site consent browser failure details::${detail}"
+          fi
+          exit "$result"
 
       - name: Upload consent browser evidence
         if: always()
