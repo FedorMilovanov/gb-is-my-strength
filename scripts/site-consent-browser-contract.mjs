@@ -180,6 +180,9 @@ const server = http.createServer((req, res) => {
     await quizPage.locator('.gb-study-feedback').waitFor({ state: 'visible' });
     assert.equal(hits.length, revokedProviderBaseline, 'quiz mouse/keyboard interactions after revoke issue no provider requests');
     await quizContext.close();
+    // Isolate the following fresh-profile consent lifecycle assertions from the
+    // intentional SDK load measured in the quiz grant/revoke scenario above.
+    hits.splice(0, hits.length);
     await page.locator('#gb-consent-analytics').focus();
     await page.keyboard.press('Tab');
     assert.equal(await page.evaluate(() => document.activeElement.id), 'gb-consent-webvisor', 'keyboard Tab traverses the consent choices in order');
