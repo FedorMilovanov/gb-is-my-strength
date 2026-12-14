@@ -172,6 +172,7 @@ const server = http.createServer((req, res) => {
     await quizPage.waitForFunction(() => window.GBConsent.get().analytics === false);
     const revokedProviderBaseline = hits.length;
     await quizPage.locator('.gb-study-next').first().click();
+    await quizPage.getByRole('button', { name: 'Пройти по статье ещё раз' }).click();
     await quizPage.locator('.gb-study-options button').first().waitFor({ state: 'visible' });
     const revokedAnswer = quizPage.locator('.gb-study-options button').first();
     await revokedAnswer.focus();
