@@ -432,7 +432,7 @@ const server = http.createServer((req, res) => {
         if (event.storageArea === sessionStorage) window.__gbSessionStorageEvents.push({ key: event.key, newValue: event.newValue });
       });
       const frame = document.createElement('iframe');
-      frame.src = '/about/';
+      frame.src = 'about:blank';
       document.body.appendChild(frame);
       await new Promise((resolve, reject) => {
         frame.addEventListener('load', resolve, { once: true });
