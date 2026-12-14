@@ -1209,3 +1209,61 @@ body::before {
   .read-progress { transition: none; }
   #toneContour { stroke-dasharray: none !important; stroke-dashoffset: 0 !important; transition: none !important; }
 }
+
+
+/* ============================= v2: лайтбокс ============================= */
+.lb {
+  position: fixed;
+  inset: 0;
+  z-index: 500;
+  display: none;
+  align-items: center;
+  justify-content: center;
+  padding: 4vmin;
+  background: rgba(8, 7, 5, 0.88);
+}
+.lb.is-open { display: flex; }
+.lb figure {
+  margin: 0;
+  max-width: min(1120px, 94vw);
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+.lb img {
+  max-width: 100%;
+  max-height: 78vh;
+  width: auto;
+  border-radius: 8px;
+  box-shadow: 0 34px 90px rgba(0, 0, 0, 0.55);
+}
+.lb figcaption {
+  text-align: center;
+  font-size: 14px;
+  color: rgba(246, 239, 223, 0.85);
+  font-family: var(--text, Georgia, serif);
+}
+.lb-close {
+  position: absolute;
+  top: 18px;
+  right: 22px;
+  width: 46px;
+  height: 46px;
+  border-radius: 50%;
+  border: 1px solid rgba(255, 255, 255, 0.25);
+  background: rgba(0, 0, 0, 0.35);
+  color: #fff;
+  font-size: 22px;
+  line-height: 1;
+  cursor: pointer;
+}
+.lb-close:hover, .lb-close:focus-visible {
+  background: var(--red, #bd2b1a);
+  border-color: var(--red, #bd2b1a);
+  outline: none;
+}
+.plate img, .song-card img, .medallion img { cursor: zoom-in; }
+
+@media (prefers-reduced-motion: reduce) {
+  .lb { transition: none; }
+}

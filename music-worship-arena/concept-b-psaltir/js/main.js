@@ -190,4 +190,53 @@
     }, { passive: true });
     update();
   }
+  // --- Лайтбокс изображений ---
+  var lbImgs = document.querySelectorAll('.plate img, .song-card img, .medallion img');
+  if (lbImgs.length && 'querySelector' in document) {
+    var lb = document.createElement('div');
+    lb.className = 'lb';
+    lb.setAttribute('role', 'dialog');
+    lb.setAttribute('aria-modal', 'true');
+    lb.setAttribute('aria-label', 'Просмотр изображения');
+    lb.innerHTML = '<button class="lb-close" type="button" aria-label="\u0417\u0430\u043a\u0440\u044b\u0442\u044c">\u00d7</button><figure><img alt=""><figcaption></figcaption></figure>';
+    document.body.appendChild(lb);
+    var lbImg = lb.querySelector('img');
+    var lbCap = lb.querySelector('figcaption');
+    var lbClose = lb.querySelector('.lb-close');
+    var lbLast = null;
+
+    function lbOpen(img) {
+      lbLast = document.activeElement;
+      lbImg.src = img.currentSrc || img.src;
+      lbImg.alt = img.alt || '';
+      var fig = img.closest('figure');
+      var cap = (fig && fig.querySelector('figcaption') ? fig.querySelector('figcaption').textContent : '') || img.alt || '';
+      lbCap.textContent = cap;
+      lb.classList.add('is-open');
+      document.body.style.overflow = 'hidden';
+      lbClose.focus();
+    }
+    function lbShut() {
+      lb.classList.remove('is-open');
+      document.body.style.overflow = '';
+      if (lbLast && lbLast.focus) lbLast.focus();
+    }
+
+    lbImgs.forEach(function (img) {
+      img.setAttribute('tabindex', '0');
+      img.setAttribute('role', 'button');
+      img.setAttribute('aria-label', (img.alt || 'Изображение') + ' — увеличить');
+      img.style.cursor = 'zoom-in';
+      img.addEventListener('click', function () { lbOpen(img); });
+      img.addEventListener('keydown', function (e) {
+        if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); lbOpen(img); }
+      });
+    });
+    lbClose.addEventListener('click', lbShut);
+    lb.addEventListener('click', function (e) { if (e.target === lb || e.target.tagName === 'FIGURE') lbShut(); });
+    document.addEventListener('keydown', function (e) {
+      if (e.key === 'Escape' && lb.classList.contains('is-open')) lbShut();
+    });
+  }
+
 })();
