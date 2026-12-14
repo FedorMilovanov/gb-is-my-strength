@@ -118,7 +118,20 @@ const server = http.createServer((req, res) => {
     await quizPage.waitForFunction(() => document.querySelector('#gbAnalyticsStudy')?.dataset.gbStudyReady === '1');
     await quizSurface.locator(':scope > summary').click();
     assert.equal(await quizSurface.evaluate(node => node.open), true, 'quiz disclosure opens through its native summary control');
-    await quizPage.locator('.gb-study-options button').first().waitFor({ state: 'visible' });
+    await quizPage.waitForTimeout(100);
+    const quizInitialState = await quizPage.evaluate(() => {
+      const root = document.querySelector('#gbAnalyticsStudy');
+      const screen = root?.querySelector('#gbAnalyticsQuiz');
+      const answer = screen?.querySelector('.gb-study-options button');
+      const rect = answer?.getBoundingClientRect();
+      return {
+        open: root?.open, hidden: root?.hidden, ready: root?.dataset.gbStudyReady,
+        parent: root?.parentElement?.id || root?.parentElement?.className || root?.parentElement?.tagName,
+        screenHtml: screen?.innerHTML.slice(0, 700),
+        answerVisible: Boolean(answer && rect?.width && rect?.height && getComputedStyle(answer).visibility !== 'hidden'),
+      };
+    });
+    assert.equal(quizInitialState.answerVisible, true, `quiz answer controls did not render visibly: ${JSON.stringify(quizInitialState)}`);
     const quizProviderBaseline = hits.length;
     const chooseQuizAnswer = async (method, index) => {
       const answer = quizPage.locator('.gb-study-options button').first();
