@@ -426,6 +426,7 @@ const server = http.createServer((req, res) => {
     assert.equal(await page.evaluate(() => window.__gbProviderLifecycle.active && window.__gbProviderLifecycle.initCount), 1, 'regrant creates one fresh active provider generation');
     assert.equal(hits.length, regrantBaseline + 2, 'regrant loads one SDK in each of two already-open tabs');
     const sessionStorageBaseline = hits.length;
+    console.log('CONSENT_PHASE: sessionStorage iframe clear setup');
     await page.evaluate(async () => {
       window.__gbSessionStorageEvents = [];
       window.__gbSessionStorageClearCompleted = false;
@@ -439,12 +440,18 @@ const server = http.createServer((req, res) => {
         }
       });
       const frame = document.createElement('iframe');
+      const frameReady = new Promise((resolve, reject) => {
+        const timer = setTimeout(() => reject(new Error(
+          `sessionStorage negative-control iframe failed to load: readyState=${frame.contentDocument?.readyState || 'unavailable'}`
+        )), 3000);
+        frame.addEventListener('load', () => { clearTimeout(timer); resolve(); }, { once: true });
+        frame.addEventListener('error', () => { clearTimeout(timer); reject(new Error('sessionStorage negative-control iframe emitted error')); }, { once: true });
+      });
+      // Arm the one-shot listener before src assignment and insertion: about:blank
+      // may already be complete by the time an after-append listener is added.
       frame.src = 'about:blank';
       document.body.appendChild(frame);
-      await new Promise((resolve, reject) => {
-        frame.addEventListener('load', resolve, { once: true });
-        frame.addEventListener('error', reject, { once: true });
-      });
+      await frameReady;
       frame.contentWindow.sessionStorage.setItem('consent-negative-control', 'present');
       frame.contentWindow.sessionStorage.clear();
       frame.contentWindow.parent.postMessage({
@@ -453,6 +460,7 @@ const server = http.createServer((req, res) => {
       }, location.origin);
       frame.remove();
     });
+    console.log('CONSENT_PHASE: sessionStorage iframe clear observed');
     // Chromium does not necessarily dispatch sessionStorage events from a
     // nested browsing context to its parent. The postMessage handshake proves
     // the real clear ran; if a browser does deliver a storage event, the grant
