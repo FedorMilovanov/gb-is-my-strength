@@ -596,9 +596,55 @@ async function assertEditableShortcutIsolation(page) {
   await assertSearchClosed(page, 'IME Ctrl+K');
   await page.evaluate(() => document.getElementById('home-contract-editable-host')?.remove());
 }
+async function assertGeometryBlockerSemantics(page) {
+  const evidence = await page.evaluate(() => {
+    const initial = window.__captureHomeScrollTopDiagnostic();
+    const rect = initial.button.rect;
+    const solid = document.createElement('button');
+    solid.id = 'home-contract-solid-negative-control';
+    solid.textContent = 'overlap control';
+    solid.style.cssText = `position:fixed;z-index:2147483647;left:${rect.x}px;top:${rect.y}px;width:${Math.max(44, rect.width)}px;height:${Math.max(44, rect.height)}px`;
+    document.body.appendChild(solid);
+    const read = (id) => window.__captureHomeScrollTopDiagnostic().candidates.find(candidate => candidate.path === '#' + id);
+    const active = read(solid.id)?.blocksClearPosition;
+    solid.setAttribute('inert', '');
+    const inert = read(solid.id)?.blocksClearPosition;
+    solid.removeAttribute('inert');
+    solid.setAttribute('aria-hidden', 'true');
+    const ariaHidden = read(solid.id)?.blocksClearPosition;
+    solid.removeAttribute('aria-hidden');
+    solid.disabled = true;
+    const disabled = read(solid.id)?.blocksClearPosition;
+    solid.disabled = false;
+    solid.style.pointerEvents = 'none';
+    const pointerDisabled = read(solid.id)?.blocksClearPosition;
+    solid.remove();
+
+    const text = document.createElement('p');
+    text.id = 'home-contract-text-negative-control';
+    text.textContent = 'Visible prose still occupies this tested position.';
+    text.setAttribute('aria-hidden', 'true');
+    text.style.cssText = `position:fixed;z-index:2147483647;left:${rect.x}px;top:${rect.y}px;width:${Math.max(100, rect.width)}px;min-height:${Math.max(44, rect.height)}px;margin:0;background:white;color:black`;
+    document.body.appendChild(text);
+    const textCandidate = read(text.id);
+    const visibleText = Boolean(textCandidate?.blocksClearPosition && textCandidate.textRects.length > 0);
+    text.remove();
+    return { active, inert, ariaHidden, disabled, pointerDisabled, visibleText };
+  });
+  assert.deepEqual(evidence, {
+    active: true,
+    inert: false,
+    ariaHidden: false,
+    disabled: false,
+    pointerDisabled: false,
+    visibleText: true,
+  }, 'geometry oracle must reject inoperative controls but preserve text-fragment and deliberate-overlap negative controls');
+}
+
 async function assertBackToTopThreshold(page) {
   const control = page.locator('#hScrollTop');
   await page.evaluate(homeScrollTopDiagnostic.installHomeScrollTopDiagnostic);
+  await assertGeometryBlockerSemantics(page);
   const inactive = () => page.evaluate(() => {
     const element = document.getElementById('hScrollTop');
     if (!element) return true;
@@ -628,11 +674,7 @@ async function assertBackToTopThreshold(page) {
         window.scrollTo(0, y);
         for (let i = 0; i < 4; i++) await frame();
         const evidence = window.__captureHomeScrollTopDiagnostic();
-        const blockers = evidence.candidates.filter(candidate => {
-          const rendered = candidate.visibility === 'visible' && candidate.display !== 'none'
-            && Number(candidate.opacity) > 0 && candidate.checkVisibility !== false;
-          return rendered && (candidate.solidTarget || candidate.textRects.length > 0);
-        });
+        const blockers = evidence.candidates.filter(candidate => candidate.blocksClearPosition);
         const style = getComputedStyle(button);
         const rect = button.getBoundingClientRect();
         const hit = document.elementFromPoint(rect.left + rect.width / 2, rect.top + rect.height / 2);

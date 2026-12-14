@@ -51,13 +51,25 @@ function installHomeScrollTopDiagnostic() {
           }
         }
       }
+      const visiblyRendered = style.display !== 'none' && style.visibility !== 'hidden'
+        && style.visibility !== 'collapse' && Number(style.opacity) > 0 && checkVisibility !== false;
+      const solidTarget = node.matches(solid);
+      const inert = Boolean(node.closest('[inert]'));
+      const ariaHidden = Boolean(node.closest('[aria-hidden="true"]'));
+      const disabled = node.matches(':disabled');
+      const pointerEvents = style.pointerEvents;
+      // Inactive controls are not operative hit blockers. Text fragments remain
+      // blockers independently: a visually rendered sentence is still occupied
+      // geometry even inside an aria-hidden or inert subtree.
+      const blocksClearPosition = visiblyRendered
+        && ((solidTarget && !inert && !ariaHidden && !disabled && pointerEvents !== 'none')
+          || textRects.length > 0);
       candidates.push({
         path: compactPath(node), tag: node.tagName, className: String(node.className || '').slice(0, 120),
         text: (node.textContent || '').trim().replace(/\s+/g, ' ').slice(0, 100),
         rect: { x: node.getBoundingClientRect().x, y: node.getBoundingClientRect().y, width: node.getBoundingClientRect().width, height: node.getBoundingClientRect().height },
-        solidTarget: node.matches(solid), ariaHidden: node.getAttribute('aria-hidden'), inert: node.hasAttribute('inert'),
-        disabled: Boolean(node.disabled), pointerEvents: style.pointerEvents, visibility: style.visibility,
-        display: style.display, opacity: style.opacity, checkVisibility, textRects,
+        solidTarget, ariaHidden, inert, disabled, pointerEvents, visibility: style.visibility,
+        display: style.display, opacity: style.opacity, checkVisibility, textRects, blocksClearPosition,
       });
     }
     const points = [
