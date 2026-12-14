@@ -5,6 +5,7 @@ import fs from 'node:fs';
 import http from 'node:http';
 import path from 'node:path';
 import { chromium, webkit } from 'playwright';
+import homeScrollTopDiagnostic from './lib/home-scroll-top-diagnostic.js';
 
 const ROOT = path.resolve(process.cwd());
 const DIST = path.join(ROOT, 'dist');
@@ -597,6 +598,7 @@ async function assertEditableShortcutIsolation(page) {
 }
 async function assertBackToTopThreshold(page) {
   const control = page.locator('#hScrollTop');
+  await page.evaluate(homeScrollTopDiagnostic.installHomeScrollTopDiagnostic);
   const inactive = () => page.evaluate(() => {
     const element = document.getElementById('hScrollTop');
     if (!element) return true;
@@ -608,35 +610,68 @@ async function assertBackToTopThreshold(page) {
       || Number.parseFloat(style.opacity || '1') < 0.5
       || style.pointerEvents === 'none';
   });
+  const traces = [];
 
-  await page.evaluate(() => window.scrollTo(0, Math.min(900, document.documentElement.scrollHeight - innerHeight)));
-  await page.waitForFunction(() => {
-    const element = document.getElementById('hScrollTop');
-    if (!element) return false;
-    const style = getComputedStyle(element);
-    return !element.hidden
-      && element.getAttribute('aria-hidden') !== 'true'
-      && style.display !== 'none'
-      && style.visibility !== 'hidden'
-      && Number.parseFloat(style.opacity || '1') >= 0.5
-      && style.pointerEvents !== 'none';
-  });
-  assert.equal(await inactive(), false, 'back-to-top did not become active above its threshold');
+  async function findGeometryClearPosition(cycle) {
+    return page.evaluate(async ({ cycleNumber }) => {
+      const button = document.getElementById('hScrollTop');
+      if (!button) return { found: false, reason: 'button-missing', cycle: cycleNumber };
+      const frame = () => new Promise(resolve => requestAnimationFrame(resolve));
+      const rootBehavior = document.documentElement.style.scrollBehavior;
+      const bodyBehavior = document.body.style.scrollBehavior;
+      document.documentElement.style.scrollBehavior = 'auto';
+      document.body.style.scrollBehavior = 'auto';
+      const maxScroll = Math.max(0, document.documentElement.scrollHeight - innerHeight);
+      let latest = null;
+      let found = false;
+      for (let y = Math.min(900, maxScroll); y <= maxScroll; y += 48) {
+        window.scrollTo(0, y);
+        for (let i = 0; i < 4; i++) await frame();
+        const evidence = window.__captureHomeScrollTopDiagnostic();
+        const blockers = evidence.candidates.filter(candidate => {
+          const rendered = candidate.visibility === 'visible' && candidate.display !== 'none'
+            && Number(candidate.opacity) > 0 && candidate.checkVisibility !== false;
+          return rendered && (candidate.solidTarget || candidate.textRects.length > 0);
+        });
+        const style = getComputedStyle(button);
+        const rect = button.getBoundingClientRect();
+        const hit = document.elementFromPoint(rect.left + rect.width / 2, rect.top + rect.height / 2);
+        latest = { cycle: cycleNumber, scrollY: Math.round(window.scrollY), evidence, blockerCount: blockers.length,
+          blockers, buttonVisible: !button.hidden && button.classList.contains('visible')
+            && style.visibility === 'visible' && Number(style.opacity) >= 0.5,
+          centerHitTargetsButton: hit?.closest('#hScrollTop') === button };
+        if (!blockers.length) { found = true; break; }
+      }
+      document.documentElement.style.scrollBehavior = rootBehavior;
+      document.body.style.scrollBehavior = bodyBehavior;
+      return { ...(latest || {}), found, reason: found ? undefined : 'no-geometry-clear-position', cycle: cycleNumber };
+    }, { cycleNumber: cycle });
+  }
 
-  await control.click();
-  await page.waitForFunction(() => Math.round(window.scrollY) === 0);
-  await page.waitForFunction(() => {
-    const element = document.getElementById('hScrollTop');
-    if (!element) return false;
-    const style = getComputedStyle(element);
-    return element.hidden
-      || element.getAttribute('aria-hidden') === 'true'
-      || style.display === 'none'
-      || style.visibility === 'hidden'
-      || Number.parseFloat(style.opacity || '1') < 0.5
-      || style.pointerEvents === 'none';
-  });
-  assert.equal(await inactive(), true, 'back-to-top remained active below its threshold');
+  for (let cycle = 1; cycle <= 2; cycle++) {
+    const clear = await findGeometryClearPosition(cycle);
+    traces.push(clear);
+    assert.equal(clear.found, true,
+      `back-to-top cycle ${cycle}: no geometry-proven clear position; trace=${JSON.stringify(clear)}`);
+    assert.equal(clear.buttonVisible, true,
+      `back-to-top cycle ${cycle}: real control remained hidden at geometry-clear position; trace=${JSON.stringify(clear)}`);
+    assert.equal(clear.centerHitTargetsButton, true,
+      `back-to-top cycle ${cycle}: center hit test missed the control; trace=${JSON.stringify(clear)}`);
+    assert.equal(await inactive(), false, `back-to-top cycle ${cycle}: control is inactive at clear position`);
+
+    await control.click();
+    await page.waitForFunction(() => Math.round(window.scrollY) === 0);
+    await page.waitForFunction(() => {
+      const element = document.getElementById('hScrollTop');
+      if (!element) return false;
+      const style = getComputedStyle(element);
+      return element.hidden || element.getAttribute('aria-hidden') === 'true'
+        || style.display === 'none' || style.visibility === 'hidden'
+        || Number.parseFloat(style.opacity || '1') < 0.5 || style.pointerEvents === 'none';
+    });
+    assert.equal(await inactive(), true, `back-to-top cycle ${cycle}: control remained active at scroll top`);
+  }
+  return traces;
 }
 
 async function runBrowser(browserName, browserType, baseUrl) {
@@ -737,7 +772,7 @@ async function runBrowser(browserName, browserType, baseUrl) {
       page.on('requestfailed', observeRuntimeFailure);
     }
     await assertEditableShortcutIsolation(page);
-    await assertBackToTopThreshold(page);
+    const backToTopCycles = await assertBackToTopThreshold(page);
 
     assert.equal(pagefindState.headResponseCount, 1, 'Pagefind bootstrap did not receive exactly one successful HEAD response');
     assert.equal(pagefindState.moduleLoadCount, 1, 'Pagefind bootstrap did not finish exactly one module GET');
@@ -758,6 +793,7 @@ async function runBrowser(browserName, browserType, baseUrl) {
       browser: browserName,
       result: 'PASS',
       lifecycle,
+      backToTopCycles,
       pagefind: {
         headAborts: pagefindState.headAbortCount,
         headResponses: pagefindState.headResponseCount,
