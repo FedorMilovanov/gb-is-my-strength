@@ -239,4 +239,53 @@
     });
   }
 
+  // --- Раскрывающиеся карточки (фрагменты/персоны) ---
+  document.addEventListener('click', function (e) {
+    var btn = e.target.closest('.x-more');
+    if (!btn) return;
+    var box = btn.nextElementSibling;
+    if (!box || !box.classList.contains('x-extra')) return;
+    var open = box.hasAttribute('hidden');
+    if (open) box.removeAttribute('hidden'); else box.setAttribute('hidden', '');
+    btn.setAttribute('aria-expanded', open ? 'true' : 'false');
+  });
+
+  // --- Демо-плеер: волна и прогресс без звука (честная визуальная демонстрация) ---
+  document.querySelectorAll('.play--demo').forEach(function (btn) {
+    var card = btn.closest('.stub') || btn.closest('.pl');
+    if (!card) return;
+    btn.addEventListener('click', function () {
+      var playing = card.classList.toggle('is-playing');
+      btn.setAttribute('aria-pressed', playing ? 'true' : 'false');
+      btn.setAttribute('aria-label', playing ? 'Остановить демо-визуализацию' : 'Демо-визуализация без звука');
+    });
+    var bar = card.querySelector('.demo-bar');
+    if (bar) bar.addEventListener('animationend', function () {
+      card.classList.remove('is-playing');
+      btn.setAttribute('aria-pressed', 'false');
+      btn.setAttribute('aria-label', 'Демо-визуализация без звука');
+    });
+  });
+
+  // --- Кнопка «наверх» ---
+  var toTop = document.createElement('button');
+  toTop.className = 'to-top';
+  toTop.type = 'button';
+  toTop.setAttribute('aria-label', 'Наверх');
+  toTop.innerHTML = '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="18 15 12 9 6 15"/></svg>';
+  document.body.appendChild(toTop);
+  var topTick = false;
+  var topSync = function () {
+    toTop.classList.toggle('is-shown', window.scrollY > 640);
+    topTick = false;
+  };
+  window.addEventListener('scroll', function () {
+    if (!topTick) { topTick = true; requestAnimationFrame(topSync); }
+  }, { passive: true });
+  topSync();
+  toTop.addEventListener('click', function () {
+    var rm = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    window.scrollTo({ top: 0, behavior: rm ? 'auto' : 'smooth' });
+  });
+
 })();

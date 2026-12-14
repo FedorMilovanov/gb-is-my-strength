@@ -1267,3 +1267,104 @@ body::before {
 @media (prefers-reduced-motion: reduce) {
   .lb { transition: none; }
 }
+
+
+/* ============================= v3: раскрытия, демо-плеер, «наверх» ============================= */
+.x-more {
+  margin-top: 12px;
+  padding: 7px 0 2px;
+  background: none;
+  border: 0;
+  border-top: 1px solid rgba(189, 43, 26, 0.25);
+  color: var(--red, #bd2b1a);
+  font: 600 12.5px/1.4 var(--ui, sans-serif);
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  cursor: pointer;
+  width: 100%;
+  text-align: left;
+}
+.x-more:hover, .x-more:focus-visible { color: var(--red, #bd2b1a); outline: none; }
+.x-more[aria-expanded="true"] { color: var(--red, #bd2b1a); }
+.x-extra { padding: 10px 0 2px; }
+.x-extra .frag {
+  margin: 0 0 10px;
+  padding: 12px 14px;
+  border-left: 3px solid var(--red, #bd2b1a);
+  background: rgba(189, 43, 26, 0.06);
+  font-style: italic;
+  font-size: 15px;
+  line-height: 1.55;
+}
+.x-extra .x-note { margin: 0 0 8px; font-size: 14.5px; line-height: 1.55; color: var(--muted, #6b5c46); }
+.x-extra .src { font-size: 12px; letter-spacing: 0.04em; color: var(--muted, #6b5c46)2; margin: 0; }
+
+/* Демо-плеер (визуализация без звука) */
+.play--demo {
+  cursor: pointer;
+  transition: background 0.15s ease, color 0.15s ease, border-color 0.15s ease, transform 0.15s ease;
+}
+.play--demo:hover, .play--demo:focus-visible {
+  background: var(--red, #bd2b1a);
+  color: #f6efdf;
+  transform: scale(1.06);
+}
+.is-playing .play--demo {
+  background: var(--red, #bd2b1a);
+  color: #f6efdf;
+}
+.is-playing .play--demo svg { display: none; }
+.is-playing .play--demo::after {
+  content: "II";
+  font: 700 13px/1 var(--ui, sans-serif);
+  letter-spacing: 1px;
+}
+.demo-row { display: flex; align-items: center; gap: 12px; margin-top: 12px; }
+.demo-bar {
+  flex: 1;
+  height: 4px;
+  min-width: 80px;
+  border-radius: 3px;
+  background: rgba(189, 43, 26, 0.16);
+  overflow: hidden;
+  position: relative;
+}
+.demo-bar::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  width: 0;
+  background: var(--red, #bd2b1a);
+}
+.is-playing .demo-bar::before { animation: demoFill 18s linear forwards; }
+@keyframes demoFill { from { width: 0; } to { width: 100%; } }
+
+/* Кнопка «наверх» */
+.to-top {
+  position: fixed;
+  right: 22px;
+  bottom: 22px;
+  width: 48px;
+  height: 48px;
+  border-radius: 50%;
+  border: 1px solid var(--red, #bd2b1a);
+  background: rgba(246, 239, 223, 0.9);
+  color: var(--red, #bd2b1a);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  opacity: 0;
+  transform: translateY(12px);
+  pointer-events: none;
+  transition: opacity 0.25s ease, transform 0.25s ease, background 0.15s ease, color 0.15s ease;
+  z-index: 90;
+}
+.to-top.is-shown { opacity: 1; transform: none; pointer-events: auto; }
+.to-top:hover, .to-top:focus-visible { background: var(--red, #bd2b1a); color: #f6efdf; outline: none; }
+
+@media (prefers-reduced-motion: reduce) {
+  .to-top { transition: none; transform: none; }
+  .is-playing .demo-bar::before { animation: none; width: 100%; }
+  .play--demo { transition: none; }
+}
