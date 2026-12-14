@@ -392,11 +392,10 @@ async function runScrollTopOcclusion(browser, origin, report) {
         const blockOverlap = intersects(buttonRect, headingRect);
         const textOverlap = textRects.some((fragment) => intersects(buttonRect, fragment));
         const diagnostic = window.__captureHomeScrollTopDiagnostic();
-        const blockingTargets = diagnostic.candidates.filter((candidate) => {
-          const visible = candidate.visibility === 'visible' && candidate.display !== 'none'
-            && Number(candidate.opacity) > 0 && candidate.checkVisibility !== false;
-          return visible && (candidate.solidTarget || candidate.textRects.length > 0);
-        });
+        // The same geometry oracle is shared with the Home lifecycle contract:
+        // solid controls that are mid-reveal remain blockers until their layout
+        // settles, while inert/hidden/disabled targets are classified separately.
+        const blockingTargets = diagnostic.candidates.filter((candidate) => candidate.blocksClearPosition);
         evidence = {
           scrollY: Math.round(window.scrollY), blockOverlap, textOverlap,
           buttonRect: { x: buttonRect.x, y: buttonRect.y, width: buttonRect.width, height: buttonRect.height },

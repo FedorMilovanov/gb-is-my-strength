@@ -51,17 +51,19 @@ function installHomeScrollTopDiagnostic() {
           }
         }
       }
-      const visiblyRendered = style.display !== 'none' && style.visibility !== 'hidden'
-        && style.visibility !== 'collapse' && Number(style.opacity) > 0 && checkVisibility !== false;
+      const layoutVisible = style.display !== 'none' && style.visibility !== 'hidden'
+        && style.visibility !== 'collapse';
+      const visiblyRendered = layoutVisible && Number(style.opacity) > 0 && checkVisibility !== false;
       const solidTarget = node.matches(solid);
       const inert = Boolean(node.closest('[inert]'));
       const ariaHidden = Boolean(node.closest('[aria-hidden="true"]'));
       const disabled = node.matches(':disabled');
       const pointerEvents = style.pointerEvents;
-      // Inactive controls are not operative hit blockers. Text fragments remain
-      // blockers independently: a visually rendered sentence is still occupied
-      // geometry even inside an aria-hidden or inert subtree.
-      const blocksClearPosition = visiblyRendered
+      // A box fading in is not a stable clear position: its opacity can change
+      // after the scan, so active solid targets block based on layout/visibility
+      // rather than current opacity. Inactive controls do not block; readable
+      // text fragments remain protected independently of accessibility state.
+      const blocksClearPosition = layoutVisible
         && ((solidTarget && !inert && !ariaHidden && !disabled && pointerEvents !== 'none')
           || textRects.length > 0);
       candidates.push({
@@ -69,7 +71,7 @@ function installHomeScrollTopDiagnostic() {
         text: (node.textContent || '').trim().replace(/\s+/g, ' ').slice(0, 100),
         rect: { x: node.getBoundingClientRect().x, y: node.getBoundingClientRect().y, width: node.getBoundingClientRect().width, height: node.getBoundingClientRect().height },
         solidTarget, ariaHidden, inert, disabled, pointerEvents, visibility: style.visibility,
-        display: style.display, opacity: style.opacity, checkVisibility, textRects, blocksClearPosition,
+        display: style.display, opacity: style.opacity, checkVisibility, layoutVisible, visiblyRendered, textRects, blocksClearPosition,
       });
     }
     const points = [

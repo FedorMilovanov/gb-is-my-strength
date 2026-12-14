@@ -607,6 +607,12 @@ async function assertGeometryBlockerSemantics(page) {
     document.body.appendChild(solid);
     const read = (id) => window.__captureHomeScrollTopDiagnostic().candidates.find(candidate => candidate.path === '#' + id);
     const active = read(solid.id)?.blocksClearPosition;
+    solid.style.opacity = '0';
+    const fadingIn = read(solid.id)?.blocksClearPosition;
+    solid.style.opacity = '1';
+    solid.style.visibility = 'hidden';
+    const visibilityHidden = read(solid.id)?.blocksClearPosition;
+    solid.style.visibility = 'visible';
     solid.setAttribute('inert', '');
     const inert = read(solid.id)?.blocksClearPosition;
     solid.removeAttribute('inert');
@@ -629,10 +635,12 @@ async function assertGeometryBlockerSemantics(page) {
     const textCandidate = read(text.id);
     const visibleText = Boolean(textCandidate?.blocksClearPosition && textCandidate.textRects.length > 0);
     text.remove();
-    return { active, inert, ariaHidden, disabled, pointerDisabled, visibleText };
+    return { active, fadingIn, visibilityHidden, inert, ariaHidden, disabled, pointerDisabled, visibleText };
   });
   assert.deepEqual(evidence, {
     active: true,
+    fadingIn: true,
+    visibilityHidden: false,
     inert: false,
     ariaHidden: false,
     disabled: false,
