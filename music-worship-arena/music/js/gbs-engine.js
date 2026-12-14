@@ -199,6 +199,28 @@
     }
   }
 
+  /* ---------- ЖИВОЙ УГОЛ: правая кромка (W57 #npURightEdgeRail) ---------- */
+  var edge = document.getElementById('gbsEdge');
+  var edgeToggle = document.getElementById('gbsEdgeToggle');
+  function setEdgeFolded(folded, persist) {
+    document.body.classList.toggle('gbs-edge-folded', folded);
+    if (edgeToggle) {
+      edgeToggle.setAttribute('aria-expanded', String(!folded));
+      edgeToggle.setAttribute('aria-label', folded ? 'Развернуть панель «Живой угол»' : 'Свернуть панель «Живой угол»');
+    }
+    if (persist) { try { sessionStorage.setItem('gb:edge:folded', folded ? '1' : '0'); } catch (e) { /* noop */ } }
+  }
+  if (edge || edgeToggle) {
+    var edgeFolded = false;
+    try { edgeFolded = sessionStorage.getItem('gb:edge:folded') === '1'; } catch (e) { /* noop */ }
+    setEdgeFolded(edgeFolded, false);
+    if (edgeToggle) edgeToggle.addEventListener('click', function () {
+      setEdgeFolded(!document.body.classList.contains('gbs-edge-folded'), true);
+    });
+    var edgeClose = edge && edge.querySelector('.gbs-edge__close');
+    if (edgeClose) edgeClose.addEventListener('click', function () { setEdgeFolded(true, true); });
+  }
+
   var tocToggle = document.getElementById('gbsTocToggle');
   var current = document.querySelector('.gbs2-current');
   if (tocToggle && current) {
