@@ -116,6 +116,7 @@ const server = http.createServer((req, res) => {
     const quizSurface = quizPage.locator('#gbAnalyticsStudy');
     await quizSurface.waitFor({ state: 'visible' });
     await quizSurface.locator(':scope > summary').click();
+    assert.equal(await quizSurface.evaluate(node => node.open), true, 'quiz disclosure opens through its native summary control');
     await quizPage.locator('.gb-study-options button').first().waitFor({ state: 'visible' });
     const quizProviderBaseline = hits.length;
     const chooseQuizAnswer = async (method, index) => {
