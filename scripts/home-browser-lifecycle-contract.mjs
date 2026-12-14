@@ -687,6 +687,11 @@ async function runBrowser(browserName, browserType, baseUrl) {
   });
   const externalServiceFixtures = [];
   await installExternalServiceFixtures(context, externalServiceFixtures);
+  // This contract verifies homepage lifecycle, not consent UX. Seed an explicit
+  // grant so the consent-gated tag is exercised against the local provider fixture.
+  await context.addInitScript(() => {
+    localStorage.setItem('gb.analytics-consent.v1', JSON.stringify({ version: 1, analytics: true, webvisor: true }));
+  });
   await installLifecycleProbe(context);
   const page = await context.newPage();
   const runtimeErrors = [];
