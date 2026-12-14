@@ -1,0 +1,152 @@
+/* PSALMVS — рантайл издания: тема, меню, псалмовые тоны, появление блоков. */
+(function () {
+  'use strict';
+
+  document.documentElement.classList.add('js');
+
+  // --- Тема: «бумага» / «ночная служба» ---
+  var themeBtn = document.getElementById('themeBtn');
+  var themeLabel = document.getElementById('themeLabel');
+  var stored = null;
+  try { stored = localStorage.getItem('psalmvs-theme'); } catch (e) { /* noop */ }
+  var prefersDark = window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches;
+  var theme = stored || (prefersDark ? 'dark' : 'light');
+
+  function applyTheme(t) {
+    document.documentElement.setAttribute('data-theme', t);
+    if (themeLabel) themeLabel.textContent = t === 'dark' ? 'Бумага' : 'Ночная служба';
+    if (themeBtn) themeBtn.setAttribute('aria-label', t === 'dark' ? 'Переключить на светлую тему (бумага)' : 'Переключить на тёмную тему (ночная служба)');
+  }
+  applyTheme(theme);
+  if (themeBtn) {
+    themeBtn.addEventListener('click', function () {
+      theme = theme === 'dark' ? 'light' : 'dark';
+      applyTheme(theme);
+      try { localStorage.setItem('psalmvs-theme', theme); } catch (e) { /* noop */ }
+    });
+  }
+
+  // --- Мобильное меню ---
+  var burger = document.getElementById('burger');
+  var panel = document.getElementById('mobilePanel');
+  if (burger && panel) {
+    burger.addEventListener('click', function () {
+      var open = panel.classList.toggle('is-open');
+      burger.setAttribute('aria-expanded', open ? 'true' : 'false');
+      burger.setAttribute('aria-label', open ? 'Закрыть меню' : 'Открыть меню');
+    });
+    panel.addEventListener('click', function (e) {
+      if (e.target.closest('a')) {
+        panel.classList.remove('is-open');
+        burger.setAttribute('aria-expanded', 'false');
+      }
+    });
+  }
+
+  // --- Псалмовые тоны ---
+  var TONES = {
+    1: {
+      title: 'Тон I — «Первый»',
+      text: 'Один из самых употребительных тонов западного псалмопения: спокойная речитация и светлый каденс. Формула служила «мелодией фона» — текст псалма оставался главным.',
+      formula: 'tenor: ре · mediatio: ре → фа · terminatio: ля ↓ ре',
+      tenor: 70, mediant: 50, term: 70,
+    },
+    2: {
+      title: 'Тон II — «Второй»',
+      text: 'Низкий, созерцательный тон: каденс опускается вниз. В средневековых уставах им часто пели псалмы вечерних часов.',
+      formula: 'tenor: до · mediatio: до → ми · terminatio: ре ↓ до',
+      tenor: 90, mediant: 70, term: 90,
+    },
+    3: {
+      title: 'Тон III — «Третий»',
+      text: 'Тон с напряжённым подъёмом: в каденсе мелодия вздымается, а затем возвращается к тону речитации. Традиционно — тон покаянных песнопений.',
+      formula: 'tenor: ми♭ · mediatio: ми♭ → ля · terminatio: соль ↓ ми♭',
+      tenor: 70, mediant: 30, term: 70,
+    },
+    4: {
+      title: 'Тон IV — «Четвёртый»',
+      text: 'Самый низкий по тенору тон, с мягким нисходящим каденсом. В схеме осмогласия ему соответствует «тетартос».',
+      formula: 'tenor: фа · mediatio: фа → соль · terminatio: ми ↓ фа',
+      tenor: 90, mediant: 70, term: 90,
+    },
+    5: {
+      title: 'Тон V — «Пятый»',
+      text: 'Светлый, «триумфальный» тон: простая речитация и каденс вверх. Им часто пели псалмы хвалы.',
+      formula: 'tenor: соль · mediatio: соль → си♭ · terminatio: до ↓ соль',
+      tenor: 50, mediant: 30, term: 50,
+    },
+    6: {
+      title: 'Тон VI — «Шестой»',
+      text: 'Гибкий тон со средним регистром; в трактатах о музыке его называют тоном «сладкого звучания».',
+      formula: 'tenor: фа · mediatio: фа → ля · terminatio: соль ↓ фа',
+      tenor: 70, mediant: 50, term: 70,
+    },
+    7: {
+      title: 'Тон VII — «Седьмой»',
+      text: 'Тон с длинным восходящим каденсом — «близнец» восьмого в схеме осмогласия. Известен как тон торжественных антифонов.',
+      formula: 'tenor: соль · mediatio: соль → до · terminatio: си♭ ↓ соль',
+      tenor: 50, mediant: 30, term: 50,
+    },
+    8: {
+      title: 'Тон VIII — «Восьмой»',
+      text: 'Завершающий тон системы: устойчивый, с ясным каденсом вниз. Восьмой тон «закрывает» цикл и возвращает к началу.',
+      formula: 'tenor: соль · mediatio: соль → си♭ · terminatio: ля ↓ соль',
+      tenor: 50, mediant: 70, term: 50,
+    },
+  };
+
+  var toneBtns = document.querySelectorAll('.tone-btn');
+  var toneTitle = document.getElementById('toneTitle');
+  var toneText = document.getElementById('toneText');
+  var toneFormula = document.getElementById('toneFormula');
+  var mediantDot = document.getElementById('mediantDot');
+  var termDot = document.getElementById('termDot');
+  var tenorDots = document.getElementById('tenorDots');
+
+  function drawTenor(y) {
+    if (!tenorDots) return;
+    var s = '';
+    for (var x = 40; x <= 170; x += 26) {
+      s += '<circle cx="' + x + '" cy="' + y + '" r="3.2"/>';
+    }
+    tenorDots.innerHTML = s;
+  }
+
+  function selectTone(n) {
+    var t = TONES[n];
+    if (!t) return;
+    toneBtns.forEach(function (b) {
+      b.setAttribute('aria-pressed', b.dataset.tone === String(n) ? 'true' : 'false');
+    });
+    if (toneTitle) toneTitle.textContent = t.title;
+    if (toneText) toneText.textContent = t.text;
+    if (toneFormula) toneFormula.textContent = t.formula;
+    drawTenor(t.tenor);
+    if (mediantDot) mediantDot.setAttribute('cy', String(t.mediant));
+    if (termDot) termDot.setAttribute('cy', String(t.term));
+  }
+
+  toneBtns.forEach(function (b) {
+    b.addEventListener('click', function () {
+      selectTone(Number(b.dataset.tone));
+    });
+  });
+  if (toneBtns.length) selectTone(1);
+
+  // --- Появление блоков ---
+  var reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  var reveals = document.querySelectorAll('.reveal');
+  if (!reduceMotion && 'IntersectionObserver' in window) {
+    var io = new IntersectionObserver(function (entries) {
+      entries.forEach(function (en) {
+        if (en.isIntersecting) {
+          en.target.classList.add('is-in');
+          io.unobserve(en.target);
+        }
+      });
+    }, { threshold: 0.1, rootMargin: '0px 0px -40px 0px' });
+    reveals.forEach(function (el) { io.observe(el); });
+  } else {
+    reveals.forEach(function (el) { el.classList.add('is-in'); });
+  }
+})();
