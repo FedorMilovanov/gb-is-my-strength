@@ -100,6 +100,7 @@ assert.equal(
   false,
   'heading-anchor must not regress to per-node click binding',
 );
+assert.match(headingAnchorOwner, /\.summary-card, \.author-card, \.gb-consent, \[data-gb-no-heading-anchor\]/, 'runtime consent UI titles must not receive editorial heading permalinks');
 
 const legacyEnhancements = read('js/enhancements.js');
 const legacySite = read('js/site.js');

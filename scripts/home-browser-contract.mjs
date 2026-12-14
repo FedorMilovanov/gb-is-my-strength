@@ -109,6 +109,37 @@ async function assertScrollUnlocked(page, label) {
   assert.equal(state.lockCount, 0, `${label}: SiteUtils lock count remained non-zero`);
 }
 
+async function scrollToUnoccludedBackToTop(page, startY = 900) {
+  return page.evaluate(async (start) => {
+    const button = document.getElementById('hScrollTop');
+    if (!button) return null;
+    const frame = () => new Promise((resolve) => requestAnimationFrame(resolve));
+    const rootBehavior = document.documentElement.style.scrollBehavior;
+    const bodyBehavior = document.body.style.scrollBehavior;
+    document.documentElement.style.scrollBehavior = 'auto';
+    document.body.style.scrollBehavior = 'auto';
+    const maxScroll = Math.max(0, document.documentElement.scrollHeight - innerHeight);
+    for (let y = Math.min(start, maxScroll); y <= maxScroll; y += 64) {
+      window.scrollTo(0, y);
+      await frame(); await frame(); await frame(); await frame();
+      const style = getComputedStyle(button);
+      if (!button.hidden && button.classList.contains('visible')
+        && style.visibility === 'visible' && Number(style.opacity) > 0.95) {
+        const rect = button.getBoundingClientRect();
+        await frame();
+        if (!button.hidden && button.classList.contains('visible')) {
+          document.documentElement.style.scrollBehavior = rootBehavior;
+          document.body.style.scrollBehavior = bodyBehavior;
+          return { y: Math.round(window.scrollY), x: rect.x, top: rect.y, width: rect.width, height: rect.height };
+        }
+      }
+    }
+    document.documentElement.style.scrollBehavior = rootBehavior;
+    document.body.style.scrollBehavior = bodyBehavior;
+    return null;
+  }, startY);
+}
+
 async function assertSearchClosed(page, label) {
   const visible = await page.locator('.cp-backdrop').isVisible().catch(() => false);
   assert.equal(visible, false, `${label}: search overlay opened unexpectedly`);
@@ -302,17 +333,23 @@ async function runInteractiveBrowser(browserName, browserType, baseUrl) {
     assert.equal(await hebrew.getAttribute('aria-pressed'), 'true', 'Space did not toggle Hebrew word');
     assert.equal(await page.locator('.h-sacred-block--hero button.h-sacred-word').count(), hebrewCountBefore, 'Hebrew interaction cloned controls');
 
-    await page.evaluate(() => window.scrollTo(0, Math.min(900, document.documentElement.scrollHeight - innerHeight)));
-    await page.waitForTimeout(100);
     const scrollTop = page.locator('#hScrollTop');
-    await scrollTop.waitFor({ state: 'visible' });
+    const clearControl = await scrollToUnoccludedBackToTop(page);
+    assert.ok(clearControl, `${browserName}: could not find an unoccluded back-to-top hit target`);
+    await page.waitForFunction((expected) => {
+      const button = document.getElementById('hScrollTop');
+      return button && !button.hidden && button.classList.contains('visible')
+        && Math.round(window.scrollY) === expected.y;
+    }, clearControl);
     const progress = await page.locator('#hProgressCircle').evaluate((element) => {
       const raw = element.style.strokeDashoffset || getComputedStyle(element).strokeDashoffset;
       return { raw, value: Number.parseFloat(raw) };
     });
     assert.ok(Number.isFinite(progress.value), `progress offset is not numeric: ${progress.raw}`);
     assert.ok(progress.value < 138.23, `reading progress did not advance (${progress.raw})`);
-    await scrollTop.click();
+    const clearHitBox = await scrollTop.boundingBox();
+    assert.ok(clearHitBox, `${browserName}: back-to-top hit target disappeared before pointer activation`);
+    await page.mouse.click(clearHitBox.x + clearHitBox.width / 2, clearHitBox.y + clearHitBox.height / 2);
     await page.waitForFunction(() => Math.round(window.scrollY) === 0);
 
     if (clientAborts.length) console.log(`ℹ ${browserName}: отменено клиентом ${clientAborts.length} запрос(ов): ${clientAborts.join(' | ')}`);

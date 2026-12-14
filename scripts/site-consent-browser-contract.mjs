@@ -54,6 +54,12 @@ const server = http.createServer((req, res) => {
     assert.ok(html.includes(marker), `${relative}: substantive article body must survive consent projection`);
     assert.doesNotMatch(html, /mc\.yandex\.(?:ru|com)\/watch\/108353327/, `${relative}: tracker pixel must be removed`);
   }
+  const standaloneAppPath = path.join(DIST, 'konfessii/russkij-baptizm/_app/index.html');
+  const standaloneAppHtml = fs.readFileSync(standaloneAppPath, 'utf8');
+  const embeddedHostHtml = fs.readFileSync(path.join(DIST, 'konfessii/russkij-baptizm/index.html'), 'utf8');
+  assert.match(standaloneAppHtml, /Content-Security-Policy/i, 'standalone 3D app keeps its restrictive CSP');
+  assert.doesNotMatch(standaloneAppHtml, /data-gb-consent-runtime|108353327|108779157|mc\.yandex\.(?:ru|com)/i, 'standalone app has neither an unusable consent prompt nor a tracker');
+  assert.match(embeddedHostHtml, /data-gb-consent-runtime/, 'the site-owned embedding page retains the normal consent runtime');
   const browser = await chromium.launch({
     headless: true,
     ...(process.env.CONSENT_CHROMIUM_EXECUTABLE ? { executablePath: process.env.CONSENT_CHROMIUM_EXECUTABLE } : {}),
@@ -61,6 +67,21 @@ const server = http.createServer((req, res) => {
   });
   await new Promise(resolve => server.listen(PORT, '127.0.0.1', resolve));
   try {
+    const appContext = await browser.newContext();
+    await interceptProvider(appContext);
+    const appPage = await appContext.newPage();
+    await appPage.goto(BASE + '/konfessii/russkij-baptizm/_app/', { waitUntil: 'domcontentloaded' });
+    assert.equal(await appPage.locator('.gb-consent, .gb-consent__manage').count(), 0, 'standalone CSP-restricted 3D app does not promise unavailable analytics consent');
+    assert.equal(hits.length, 0, 'standalone app makes no provider request');
+    await appPage.goto(BASE + '/konfessii/russkij-baptizm/', { waitUntil: 'domcontentloaded' });
+    await appPage.locator('.gb-consent__card').waitFor({ state: 'visible' });
+    const embeddedApp = appPage.frameLocator('#appframe');
+    await embeddedApp.locator('body').waitFor({ state: 'visible' });
+    assert.equal(await embeddedApp.locator('.gb-consent, .gb-consent__manage').count(), 0, 'embedded 3D app does not duplicate the parent consent UI');
+    assert.equal(await appPage.locator('.gb-consent').isVisible(), true, 'embedding host retains its own site consent UI');
+    assert.equal(hits.length, 0, 'standalone and embedded app remain provider-silent before consent');
+    await appContext.close();
+
     const context = await browser.newContext();
     await context.addInitScript(() => {
       const setItem = Storage.prototype.setItem;
@@ -70,6 +91,10 @@ const server = http.createServer((req, res) => {
     const page = await context.newPage();
     await page.goto(BASE + '/', { waitUntil: 'domcontentloaded' });
     await page.locator('.gb-consent__card').waitFor({ state: 'visible' });
+    const consentTitle = page.locator('#gb-consent-title');
+    assert.equal(await consentTitle.evaluate(node => node.tagName), 'H2', 'consent title retains its semantic heading level');
+    assert.equal(await page.locator('.gb-consent').getAttribute('aria-labelledby'), 'gb-consent-title', 'consent region is programmatically named by its title');
+    assert.equal(await consentTitle.locator('.heading-anchor').count(), 0, 'consent runtime heading is not given an editorial permalink');
     assert.equal(await page.locator('.gb-consent__manage').isVisible(), false, 'saved-choice management control is truly hidden before an initial decision');
     assert.equal(await page.locator('.gb-consent').getAttribute('aria-modal'), null, 'consent is a non-blocking banner, not a forced modal');
     assert.equal(await page.locator('.gb-consent').evaluate(node => getComputedStyle(node).position), 'relative', 'first-visit consent stays in document flow instead of covering page controls');
@@ -83,7 +108,62 @@ const server = http.createServer((req, res) => {
     });
     await page.getByRole('button', { name: 'Underlying page control' }).click();
     assert.equal(await page.evaluate(() => window.__consentUnderlayClicked), true, 'page control at the former fixed-banner hit area remains clickable while consent is visible');
-    await page.locator('#consent-underlay-probe').evaluate(node => node.remove());
+
+    const quizContext = await browser.newContext();
+    await interceptProvider(quizContext);
+    const quizPage = await quizContext.newPage();
+    await quizPage.goto(BASE + '/articles/hermenevticheskaya-otsenka-hristotsentrichnoy-germenevtiki/', { waitUntil: 'domcontentloaded' });
+    const quizLauncher = quizPage.locator('.gb-study-inline-launch');
+    await quizLauncher.waitFor({ state: 'visible' });
+    await quizLauncher.click();
+    await quizPage.locator('.gb-study-options button').first().waitFor({ state: 'visible' });
+    const quizProviderBaseline = hits.length;
+    const chooseQuizAnswer = async (method, index) => {
+      const answer = quizPage.locator('.gb-study-options button').first();
+      await answer.waitFor({ state: 'visible' });
+      if (method === 'mouse') await answer.click();
+      else {
+        await answer.focus();
+        await quizPage.keyboard.press(method);
+      }
+      await quizPage.locator('.gb-study-feedback').waitFor({ state: 'visible' });
+      assert.equal(hits.length, quizProviderBaseline, `quiz ${method} answer ${index} before grant makes no provider request`);
+      if (index < 3) {
+        await quizPage.locator('.gb-study-next').first().click();
+        await quizPage.locator('.gb-study-options button').first().waitFor({ state: 'visible' });
+      }
+    };
+    await chooseQuizAnswer('mouse', 1);
+    await chooseQuizAnswer('Enter', 2);
+    await chooseQuizAnswer('Space', 3);
+
+    await quizPage.locator('.gb-consent__card').waitFor({ state: 'visible' });
+    await quizPage.getByRole('button', { name: 'Разрешить аналитику' }).click();
+    await quizPage.waitForFunction(() => window.GBConsent.get().analytics === true
+      && document.querySelector('script[data-gb-metrika]')
+      && window.__gbProviderLifecycle?.active === true);
+    assert.ok(hits.length > quizProviderBaseline, 'explicit grant loads the consent-gated provider fixture');
+    const grantedProviderBaseline = hits.length;
+    await quizPage.locator('.gb-study-next').first().click();
+    await quizPage.locator('.gb-study-options button').first().waitFor({ state: 'visible' });
+    const grantedAnswer = quizPage.locator('.gb-study-options button').first();
+    await grantedAnswer.focus();
+    await quizPage.keyboard.press('Enter');
+    await quizPage.locator('.gb-study-feedback').waitFor({ state: 'visible' });
+    assert.equal(hits.length, grantedProviderBaseline, 'quiz interaction after grant emits no event-specific duplicate provider request');
+
+    await quizPage.locator('.gb-consent__manage').click();
+    await quizPage.getByRole('button', { name: 'Отклонить' }).click();
+    await quizPage.waitForFunction(() => window.GBConsent.get().analytics === false);
+    const revokedProviderBaseline = hits.length;
+    await quizPage.locator('.gb-study-next').first().click();
+    await quizPage.locator('.gb-study-options button').first().waitFor({ state: 'visible' });
+    const revokedAnswer = quizPage.locator('.gb-study-options button').first();
+    await revokedAnswer.focus();
+    await quizPage.keyboard.press('Space');
+    await quizPage.locator('.gb-study-feedback').waitFor({ state: 'visible' });
+    assert.equal(hits.length, revokedProviderBaseline, 'quiz mouse/keyboard interactions after revoke issue no provider requests');
+    await quizContext.close();
     await page.locator('#gb-consent-analytics').focus();
     await page.keyboard.press('Tab');
     assert.equal(await page.evaluate(() => document.activeElement.id), 'gb-consent-webvisor', 'keyboard Tab traverses the consent choices in order');
@@ -93,6 +173,7 @@ const server = http.createServer((req, res) => {
     await page.keyboard.press('Escape');
     assert.equal(await page.locator('.gb-consent').isVisible(), true, 'Escape owned by an independent page control leaves first-visit consent visible');
     assert.equal(await page.evaluate(() => document.activeElement.id), 'consent-underlay-probe', 'independent Escape does not steal page-control focus');
+    await page.locator('#consent-underlay-probe').evaluate(node => node.remove());
 
     const printPage = await context.newPage();
     await printPage.goto(BASE + '/articles/kod-da-vinchi/', { waitUntil: 'domcontentloaded' });
@@ -129,8 +210,8 @@ const server = http.createServer((req, res) => {
     await appShellPage.locator('.gb-consent__card').waitFor({ state: 'visible' });
     await appShellPage.frameLocator('#appframe').locator('body').waitFor({ state: 'attached' });
     const appShellBefore = await appShellPage.evaluate(() => ({ stageHeight: document.querySelector('.stage').getBoundingClientRect().height, uiPosition: getComputedStyle(document.querySelector('.gb-consent')).position, viewportHeight: innerHeight }));
-    assert.equal(appShellBefore.uiPosition, 'fixed', 'consent stays out of flex sizing in the full-viewport map shell');
-    assert.ok(appShellBefore.stageHeight >= appShellBefore.viewportHeight - 100, 'interactive map stage retains almost the full viewport with fresh consent visible: ' + JSON.stringify(appShellBefore));
+    assert.equal(appShellBefore.uiPosition, 'fixed', 'compact consent controls stay out of flex sizing in the full-viewport map shell');
+    assert.ok(appShellBefore.stageHeight >= appShellBefore.viewportHeight - 100, 'interactive map stage retains almost the full viewport: ' + JSON.stringify(appShellBefore));
     assert.deepEqual(await appShellPage.frameLocator('#appframe').locator('body').evaluate(node => ({ consent: typeof window.GBConsent, panelCount: document.querySelectorAll('.gb-consent').length, trackerScripts: document.querySelectorAll('script[data-gb-metrika]').length })), { consent: 'undefined', panelCount: 0, trackerScripts: 0 }, 'nested app frame defers global consent ownership to its top-level shell');
     await appShellPage.getByRole('button', { name: 'Отклонить' }).click();
     const appShellAfter = await appShellPage.evaluate(() => document.querySelector('.stage').getBoundingClientRect().height);
@@ -301,14 +382,16 @@ const server = http.createServer((req, res) => {
       await secondTab.waitForFunction(() => window.GBConsent.get().analytics === true);
       const malformedBaseline = hits.length;
       await secondTab.evaluate(serialized => {
+        // A real localStorage write in this tab must notify the other document
+        // through the browser-generated cross-document StorageEvent. Never
+        // fabricate a same-document event: browsers do not do that in reality.
         window.__gbNativeConsentSetItem('gb.analytics-consent.v1', serialized);
-        window.dispatchEvent(new StorageEvent('storage', { key: 'gb.analytics-consent.v1', newValue: serialized }));
       }, malformed);
       await page.waitForFunction(() => window.GBConsent.get().analytics === false);
-      assert.equal(await secondTab.evaluate(() => window.GBConsent.get().analytics), false, 'malformed consent schema fails closed in writer tab');
+      assert.equal(await secondTab.evaluate(() => window.GBConsent.get().analytics), true, 'writer tab keeps its in-memory decision until reload; the other tab fails closed on the real storage event');
       await page.evaluate(() => { history.pushState({}, '', '/about/'); document.dispatchEvent(new Event('astro:page-load')); });
       await secondTab.reload({ waitUntil: 'domcontentloaded' });
-      assert.equal(await secondTab.evaluate(() => window.GBConsent.get().analytics), false, 'invalid stored schema remains denied after reload');
+      assert.equal(await secondTab.evaluate(() => window.GBConsent.get().analytics), false, 'invalid stored schema denies the writer tab after a document reload');
       assert.equal(hits.length, malformedBaseline, 'malformed consent record and later navigation cause no provider request');
     }
 

@@ -245,7 +245,11 @@ async function assertVisualRegressionContracts(page, width, height) {
 
 async function assertResponsiveLayout(page, width, height) {
   await page.setViewportSize({ width, height });
-  await page.evaluate(() => window.scrollTo(0, 0));
+  await page.evaluate(async () => {
+    window.scrollTo(0, 0);
+    await document.fonts.ready;
+    await new Promise((resolve) => requestAnimationFrame(() => requestAnimationFrame(resolve)));
+  });
   await page.waitForTimeout(100);
 
   const state = await page.evaluate(() => {
