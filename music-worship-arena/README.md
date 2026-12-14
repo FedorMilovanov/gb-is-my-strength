@@ -32,11 +32,19 @@
 
 ## 3. Как открыть (локальные preview)
 
-Запущены три статических сервера (корень — репозиторий):
+Запущены три сервера (корень — репозиторий); корень каждого порта перенаправляет
+сразу на свой концепт:
 
-- **Концепт A:** `http://localhost:4311/music-worship-arena/concept-a-codex/index.html`
-- **Концепт B:** `http://localhost:4312/music-worship-arena/concept-b-psaltir/index.html`
-- **Концепт C:** `http://localhost:4313/music-worship-arena/concept-c-golosa/index.html`
+- **Концепт A:** `http://localhost:4311/` → `…/concept-a-codex/index.html`
+- **Концепт B:** `http://localhost:4312/` → `…/concept-b-psaltir/index.html`
+- **Концепт C:** `http://localhost:4313/` → `…/concept-c-golosa/index.html`
+
+**В интерфейсе Arena:** переключите выпадающее меню Preview («Preview · Концепт A/B/C») —
+каждый процесс сразу открывает свой концепт. Чтобы открыть конкретную страницу
+(например, статью), впишите путь в поле рядом с меню Preview:
+`/music-worship-arena/concept-a-codex/iustin.html` (аналогично для
+`concept-b-psaltir`, `concept-c-golosa`). Ссылки `localhost` из чата в браузере
+не работают — окно Preview и есть единственный способ смотреть.
 
 В Arena-превью порты проксируются как `https://4311-<sandbox>.e2b.app/...` и т.д.
 Ссылки навигации каждого концепта ведут в реальные разделы GB
