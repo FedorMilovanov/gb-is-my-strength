@@ -65,7 +65,10 @@ if(p.size!=null)document.documentElement.style.setProperty('--read-scale',[0.88,
         <svg viewBox="0 0 24 24"><path d="M3 11l9-8 9 8"/><path d="M5 10v10h4v-6h6v6h4V10"/></svg>
       </a>
       <button class="gbs-rail-fold" type="button" aria-label="Свернуть панель" aria-expanded="true" data-tip="Свернуть">
-        <svg viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="16" rx="3"/><path d="M9 4v16M15.5 9.5 12 13l3.5 3.5"/></svg>
+        <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+          <g class="reader-rail-fold-collapse"><path d="M7.75 6v12"/><path d="m16.1 7.7-4.3 4.3 4.3 4.3"/></g>
+          <g class="reader-rail-fold-expand" opacity="0"><path d="M16.25 6v12"/><path d="m7.9 7.7 4.3 4.3-4.3 4.3"/></g>
+        </svg>
       </button>
     </div>
 
@@ -142,7 +145,7 @@ if(p.size!=null)document.documentElement.style.setProperty('--read-scale',[0.88,
 
     <div class="gbs-rail-foot">
       <button class="gbs-rail-foot__btn gbs-rail-menu-btn" type="button" data-open-menu aria-label="Меню сайта" data-tip="Меню сайта">
-        <svg viewBox="0 0 24 24"><path d="M4 7h16M4 12h16M4 17h16"/></svg>
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"><line class="burger-top" x1="4" y1="7" x2="20" y2="7"/><line class="burger-mid" x1="4" y1="12" x2="20" y2="12"/><line class="burger-bottom" x1="4" y1="17" x2="20" y2="17"/></svg>
       </button>
       <button class="gbs-rail-foot__btn" type="button" data-open-settings aria-label="Настройки чтения" data-tip="Настройки">
         <svg viewBox="0 0 24 24"><path d="M4 7h10M18 7h2M4 17h2M10 17h10"/><circle cx="16" cy="7" r="2"/><circle cx="8" cy="17" r="2"/></svg>
@@ -418,13 +421,13 @@ if(p.size!=null)document.documentElement.style.setProperty('--read-scale',[0.88,
       <svg viewBox="0 0 24 24"><path d="M4 7h16M4 12h16M4 17h16"/></svg>
     </button>
     <button type="button" id="mToc" aria-label="Оглавление статьи">
-      <svg viewBox="0 0 24 24"><path d="M8 6h12M8 12h12M8 18h12M4 6h.01M4 12h.01M4 18h.01"/></svg>
+      <svg viewBox="0 0 24 24"><path d="M8 6h13M8 12h13M8 18h13M3 6h.01M3 12h.01M3 18h.01"/></svg>
     </button>
     <button type="button" id="mAa" aria-label="Настройки текста">
       <svg viewBox="0 0 24 24"><path d="M5 18 10 6l5 12M6.5 14h7M15 18l2-6 2 6M15.7 16h2.6"/></svg>
     </button>
     <button type="button" id="mTop" aria-label="Наверх">
-      <svg viewBox="0 0 24 24"><path d="M12 19V5M5 12l7-7 7 7"/></svg>
+      <svg viewBox="0 0 24 24"><path d="M12 19V5"/><polyline points="5 12 12 5 19 12"/></svg>
     </button>
   </div>
 </div><!-- /gbs2-world -->
@@ -432,27 +435,35 @@ if(p.size!=null)document.documentElement.style.setProperty('--read-scale',[0.88,
 <!-- ========== ПРАВЫЙ КЛАСТЕР (канон gbs-theme-corner) ========== -->
 <div class="gbs-theme-corner" role="complementary" aria-label="Быстрые действия">
   <button class="gbs-corner-fold" type="button" aria-label="Свернуть панель оглавления" aria-expanded="true">
-    <svg viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="16" rx="3"/><path d="M9 4v16M15.5 9.5 12 13l3.5 3.5"/></svg>
+    <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+      <g class="gbs-fold-g gbs-fold-a"><rect x="3" y="3" width="18" height="18" rx="2"/><path d="M15 3v18m-4-9-3 3 3 3"/></g>
+      <g class="gbs-fold-g gbs-fold-b"><rect x="3" y="3" width="18" height="18" rx="2"/><path d="M15 3v18m-7-12 3 3-3 3"/></g>
+    </svg>
   </button>
   <div class="gbs-corner-sep" aria-hidden="true"></div>
   <button class="gb-icon gb-theme-toggle" type="button" aria-label="Тема" aria-pressed="false" data-tip="Тема">
-    <span class="icon-moon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/></svg></span>
-    <span class="icon-sun" aria-hidden="true"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="4.5"/><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M4.93 19.07l1.41-1.41M17.66 6.34l1.41-1.41"/></svg></span>
+    <span class="theme-icon-sun" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="4.5"/><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M4.93 19.07l1.41-1.41M17.66 6.34l1.41-1.41"/></svg></span>
+    <span class="theme-icon-moon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/></svg></span>
   </button>
   <button class="gb-icon" type="button" data-fc-action="search" aria-label="Поиск" data-tip="Поиск">
-    <svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="M21 21l-4.3-4.3"/></svg>
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="7"/><path d="M21 21l-4.3-4.3"/></svg>
   </button>
   <span class="gbs-rail-playwrap">
-    <button class="gbs-rail-play" id="gbsPlay" type="button" aria-label="Озвучка" data-tip="Озвучка">
-      <svg viewBox="0 0 24 24"><path d="M8 5.5v13l11-6.5z"/></svg>
+    <button class="gb-ember" id="gbsPlay" type="button" data-state="idle" style="--p:0" aria-label="Озвучка" data-tip="Озвучка">
+      <svg class="gb-ember__ring-svg" viewBox="0 0 100 100" aria-hidden="true">
+        <circle class="gb-ember__ring-track" cx="50" cy="50" r="45"/>
+        <circle class="gb-ember__ring-progress" cx="50" cy="50" r="45"/>
+      </svg>
+      <svg class="gb-ember__glyph" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 4.8v14.4L18.5 12 7 4.8z"/></svg>
+      <svg class="gb-ember__pause" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6v12M15 6v12"/></svg>
     </button>
     <span class="gbs-rail-spdbadge" aria-hidden="true">1×</span>
   </span>
-  <button class="gb-icon" id="gbsSave" type="button" aria-label="Сохранить" aria-pressed="false" data-tip="Сохранить">
-    <svg viewBox="0 0 24 24"><path d="M7 4h10a1 1 0 0 1 1 1v15l-6-4-6 4V5a1 1 0 0 1 1-1z"/></svg>
+  <button class="gb-save" id="gbsSave" type="button" aria-label="Сохранить" aria-pressed="false" data-tip="Сохранить">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19 21l-7-5-7 5V5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2z"/></svg>
   </button>
   <button class="gb-icon gbs-corner-top" type="button" data-fc-action="scroll-top" data-shown="false" aria-label="Наверх" data-tip="Наверх">
-    <svg viewBox="0 0 24 24"><path d="M12 19V5"/><polyline points="5 12 12 5 19 12"/></svg>
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M12 19V5"/><polyline points="5 12 12 5 19 12"/></svg>
   </button>
 </div>
 

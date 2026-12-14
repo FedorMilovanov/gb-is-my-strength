@@ -179,6 +179,7 @@
   function toggleFold() {
     if (!rail) return;
     var folded = rail.classList.toggle('is-folded');
+    document.documentElement.classList.toggle('is-rail-folded', folded);
     try { localStorage.setItem('gb:rail:folded', folded ? '1' : '0'); } catch (e) { /* noop */ }
     document.querySelectorAll('.gbs-rail-fold, .gbs-corner-fold').forEach(function (b) {
       b.setAttribute('aria-expanded', String(!folded));
@@ -190,7 +191,10 @@
   if (rail) {
     var folded = false;
     try { folded = localStorage.getItem('gb:rail:folded') === '1'; } catch (e) { /* noop */ }
-    if (folded) rail.classList.add('is-folded');
+    if (folded) {
+      rail.classList.add('is-folded');
+      document.documentElement.classList.add('is-rail-folded');
+    }
   }
 
   var tocToggle = document.getElementById('gbsTocToggle');
@@ -216,7 +220,9 @@
 
   var playBtn = document.getElementById('gbsPlay');
   if (playBtn) playBtn.addEventListener('click', function () {
-    var on = playBtn.classList.toggle('is-playing');
+    var on = playBtn.getAttribute('data-state') !== 'playing';
+    playBtn.setAttribute('data-state', on ? 'playing' : 'idle');
+    playBtn.setAttribute('aria-label', on ? 'Пауза' : 'Озвучка');
     toast(on ? 'Озвучка · демонстрационная заглушка (1×)' : 'Озвучка остановлена');
   });
 
