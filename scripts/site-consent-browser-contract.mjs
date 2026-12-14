@@ -109,7 +109,7 @@ const server = http.createServer((req, res) => {
     await page.getByRole('button', { name: 'Underlying page control' }).click();
     assert.equal(await page.evaluate(() => window.__consentUnderlayClicked), true, 'page control at the former fixed-banner hit area remains clickable while consent is visible');
 
-    const quizContext = await browser.newContext();
+    const quizContext = await browser.newContext({ viewport: { width: 390, height: 844 }, isMobile: true, hasTouch: true });
     await interceptProvider(quizContext);
     const quizPage = await quizContext.newPage();
     await quizPage.goto(BASE + '/articles/dzhon-gill-chast-1-chelovek/', { waitUntil: 'domcontentloaded' });
