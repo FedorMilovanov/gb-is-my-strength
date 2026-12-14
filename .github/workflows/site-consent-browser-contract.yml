@@ -4,6 +4,7 @@ on:
   pull_request:
     paths:
       - 'js/site-consent.js'
+      - 'js/site.js'
       - 'scripts/site-consent-browser-contract.mjs'
       - 'scripts/astro-cache-bust-postbuild.js'
       - 'scripts/cache-bust-assets.js'

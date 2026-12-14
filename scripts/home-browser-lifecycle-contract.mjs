@@ -15,7 +15,7 @@ const PRODUCTION_MANIFEST_URL = 'https://gospod-bog.ru/manifest.json';
 const PRODUCTION_YANDEX_METRIKA_PIXEL_URL = 'https://mc.yandex.ru/watch/108353327';
 const PRODUCTION_YANDEX_METRIKA_PIXEL_FALLBACK_URL = 'https://mc.yandex.com/watch/108353327';
 const LOCAL_YANDEX_METRIKA_PIXEL_PATH = '/__fixtures/yandex-metrika-pixel.gif';
-const YANDEX_METRIKA_TAG = /^https:\/\/mc\.yandex\.ru\/metrika\/tag\.js\?id=108353327(?:&|$)/;
+const YANDEX_METRIKA_TAG = /^https:\/\/mc\.yandex\.(?:ru|com)\/metrika\/tag\.js(?:\?.*)?$/;
 const YANDEX_METRIKA_PIXEL = /^https:\/\/mc\.yandex\.(?:ru|com)\/watch\/108353327(?:\?|$)/;
 const TRANSPARENT_GIF = Buffer.from('R0lGODlhAQABAIAAAAAAAP///ywAAAAAAQABAAACAUwAOw==', 'base64');
 const BROWSERS = { chromium, webkit };
