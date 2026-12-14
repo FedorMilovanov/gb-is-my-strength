@@ -296,6 +296,7 @@ const server = http.createServer((req, res) => {
     await page.waitForTimeout(150);
     assert.equal(hits.length, 0, 'no tracker request before a choice');
     await page.getByRole('button', { name: 'Отклонить' }).click();
+    assert.equal(await page.locator('.gb-consent__manage').evaluate(node => node === document.activeElement), true, 'successful first-visit refusal restores focus to the visible privacy control');
     assert.deepEqual(await page.evaluate(() => window.GBConsent.get()), { analytics: false, webvisor: false });
     assert.equal(await page.evaluate(() => localStorage.getItem('gb.analytics-consent.v1')), '{"version":1,"analytics":false,"webvisor":false}');
     await page.reload({ waitUntil: 'domcontentloaded' });
@@ -320,6 +321,7 @@ const server = http.createServer((req, res) => {
     assert.equal(await page.locator('#gb-consent-webvisor').isChecked(), false, 'Webvisor is off by default');
     await page.getByRole('button', { name: 'Сохранить выбор' }).click();
     await page.waitForTimeout(250);
+    assert.equal(await privacyOpener.evaluate(node => node === document.activeElement), true, 'successful settings save restores focus to the exact opener');
     assert.equal(hits.length, 1, 'grant loads exactly one Metrika SDK');
     assert.match(hits[0], /^https:\/\/mc\.yandex\.ru\/metrika\/tag\.js\?id=108779157$/);
     assert.equal(await page.evaluate(() => window.__gbMetrikaInit?.webvisor), false, 'Webvisor disabled in the Metrika init queue');
