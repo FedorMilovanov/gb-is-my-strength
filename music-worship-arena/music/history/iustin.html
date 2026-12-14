@@ -1,26 +1,29 @@
 <!doctype html>
-<html lang="ru" data-theme="day">
+<html lang="ru">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Иустин Мученик: как пела Церковь II века · Музыка и богослужение</title>
-<meta name="description" content="Иустин Мученик и воскресное собрание II века: «Первая Апология» 65–67, пение и гимны ранней Церкви, разбор ложной атрибуции «qui cantat bis orat». Статья отдела «Музыка и богослужение», читатель GB.">
+<meta name="description" content="Иустин Мученик и воскресное собрание II века: «Первая Апология» 65–67, пение и гимны ранней Церкви, разбор ложной атрибуции «qui cantat bis orat». Статья отдела «Музыка и богослужение» в движке чтения GB.">
 <meta property="og:title" content="Иустин Мученик: как пела Церковь II века">
 <meta property="og:description" content="Историческая статья: свидетельство Иустина о воскресном богослужении II века и проверка атрибуции.">
-<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' fill='%23f6efdf'/%3E%3Ctext x='32' y='44' font-size='38' text-anchor='middle' fill='%23bd2b1a' font-family='Georgia'%3EP%3C/text%3E%3C/svg%3E">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' fill='%2316130f'/%3E%3Ctext x='32' y='44' font-size='38' text-anchor='middle' fill='%23c9a86a' font-family='Georgia'%3EP%3C/text%3E%3C/svg%3E">
 <link rel="stylesheet" href="/fonts/fonts.css">
 <link rel="stylesheet" href="../css/dept.css">
-<link rel="stylesheet" href="../css/reader.css">
-<style>.d-bar{position:sticky;top:0;z-index:500}</style>
+<link rel="stylesheet" href="../css/gbs-engine.css">
+<style>
+  .d-bar{position:sticky;top:0;z-index:1100}
+  .gbs-rail{top:58px;height:calc(100dvh - 58px)}
+  @media (max-width:1359.98px){.gbs-rail{display:none}}
+</style>
 <script>
-/* предпочтения чтения — до первой отрисовки (без мигания темы) */
+/* предпочтения читателя — до первой отрисовки */
 try{var p=JSON.parse(localStorage.getItem('gb-reader-prefs')||'{}');
-if(p.theme)document.documentElement.setAttribute('data-theme',p.theme);
+if(p.theme==='dark')document.documentElement.classList.add('dark');
 if(p.size!=null)document.documentElement.style.setProperty('--read-scale',[0.88,1,1.12,1.25][p.size]||1);}catch(e){}
 </script>
 </head>
 <body>
-<div class="read-progress" id="readProgress" role="presentation"></div>
 <a class="skip-link" href="#main">Перейти к содержанию</a>
 
 <nav class="d-bar" aria-label="Навигация отдела">
@@ -50,305 +53,410 @@ if(p.size!=null)document.documentElement.style.setProperty('--read-scale',[0.88,
   </div>
 </nav>
 
-<main class="rd-wrap" id="main">
+<div class="gbs2-world" data-reader-engine="series" data-reader-shape="flat">
 
-  <!-- ========== ЛЕВЫЙ РЕЙЛ РИДЕРА: оглавление + прогресс + действия ========== -->
-  <aside class="hrail" id="hrail" aria-label="Иустин Мученик: как пела Церковь II века">
-    <div class="hrail-top">
-      <button class="hrail-back" id="hrailBack" type="button" aria-label="Назад" data-home-href="../index.html">
-        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M19 12H5M12 19l-7-7 7-7"/></svg>
+  <!-- ========== ЛЕВЫЙ РЕЙЛ: канон серийного ридера GB ========== -->
+  <aside class="gbs-rail" id="gbsRail" aria-label="Серия «Музыка и богослужение»">
+    <div class="gbs-rail-topbar">
+      <button class="gbs-rail-back" id="gbsBack" type="button" aria-label="Назад" data-home-href="../index.html">
+        <svg viewBox="0 0 24 24"><path d="M19 12H5M12 19l-7-7 7-7"/></svg>
+      </button>
+      <a class="gbs-rail-home" href="/" aria-label="На главную">
+        <svg viewBox="0 0 24 24"><path d="M3 11l9-8 9 8"/><path d="M5 10v10h4v-6h6v6h4V10"/></svg>
+      </a>
+      <button class="gbs-rail-fold" type="button" aria-label="Свернуть панель" aria-expanded="true" data-tip="Свернуть">
+        <svg viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="16" rx="3"/><path d="M9 4v16M15.5 9.5 12 13l3.5 3.5"/></svg>
       </button>
     </div>
-    <div class="hrail-meta">
-      <div class="hrail-meta__eyebrow">Ранняя Церковь · статья</div>
-      <p class="hrail-meta__title">Иустин Мученик: как пела Церковь II века</p>
+
+    <div class="gbs2-rprogress">
+      <div class="gbs2-ring" aria-hidden="true">
+        <svg width="44" height="44" viewBox="0 0 44 44">
+          <circle class="t" cx="22" cy="22" r="18"/>
+          <circle class="f" id="gbs2Ring" cx="22" cy="22" r="18" stroke-dasharray="113" stroke-dashoffset="113"/>
+        </svg>
+        <b id="gbs2Pct">0%</b>
+      </div>
+      <div><small>Прогресс чтения</small><span id="gbs2Meta">Статья · Ранняя Церковь</span></div>
     </div>
-    <div class="hrail-toch">Оглавление статьи <b>8</b></div>
-    <div class="hrail-scroll">
-      <ul class="hrail-toc" id="hrailToc">
-        <li class="hrail-track-slot" role="presentation" aria-hidden="true" style="display:contents"><span class="hrail-track"><i></i></span></li>
-        <li><a href="#philosoph"><span class="hrail-dot" aria-hidden="true"></span>I. Философ из Флавии Неаполиса</a></li>
-        <li><a href="#apology"><span class="hrail-dot" aria-hidden="true"></span>II. Зачем философ писал императору</a></li>
-        <li><a href="#sunday"><span class="hrail-dot" aria-hidden="true"></span>III. Воскресное утро, II век</a></li>
-        <li><a href="#singing"><span class="hrail-dot" aria-hidden="true"></span>IV. Пение, гимны и псалмы</a></li>
-        <li><a href="#twice"><span class="hrail-dot" aria-hidden="true"></span>V. Проверка атрибуции</a></li>
-        <li class="hrail-sub"><a href="#augustin">«Эту фразу не писал Августин»</a></li>
-        <li><a href="#today"><span class="hrail-dot" aria-hidden="true"></span>VI. Что мы слышим сегодня</a></li>
-        <li><a href="#sources"><span class="hrail-dot" aria-hidden="true"></span>Источники</a></li>
-      </ul>
+
+    <div class="gbs2-rmid">
+      <nav class="gbs-rail-list" aria-label="Предыдущие материалы отдела">
+        <a class="gbs-rail-card" href="../psalms/index.html">
+          <span class="gbs-rail-card__num">I</span>
+          <span class="gbs-rail-card__info"><small>24 мин</small><b>Псалмы · PSALMVS</b></span>
+          <span class="gbs-rail-card__chevron" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M9 18l6-6-6-6"/></svg></span>
+        </a>
+        <a class="gbs-rail-card" href="../ot/index.html">
+          <span class="gbs-rail-card__num">II</span>
+          <span class="gbs-rail-card__info"><small>12 мин</small><b>Музыка Ветхого Завета</b></span>
+          <span class="gbs-rail-card__chevron" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M9 18l6-6-6-6"/></svg></span>
+        </a>
+      </nav>
+
+      <section class="gbs2-current" aria-label="Текущий материал" aria-current="page" style="--gbs2-cover:url('../img/cover-iustin.jpg')">
+        <div class="gbs2-current-cover" aria-hidden="true"></div>
+        <div class="gbs2-current-body">
+          <div class="gbs2-current-label">Сейчас читаете</div>
+          <h2 class="gbs2-current-title">Иустин Мученик</h2>
+          <div class="gbs2-curbar"><i id="gbs2Curbar"></i></div>
+        </div>
+        <div class="gbs2-toch">
+          <span>Оглавление статьи</span>
+          <b class="gbs2-count">1 / 8</b>
+          <button class="gbs2-toch-toggle" id="gbsTocToggle" type="button" aria-expanded="true" aria-label="Свернуть оглавление">
+            <svg viewBox="0 0 24 24"><path d="M6 9l6 6 6-6"/></svg>
+          </button>
+        </div>
+        <div class="gbs2-tocscroll">
+          <ul class="gbs2-toc" id="gbs2Toc">
+            <li class="gbs2-track-slot" role="presentation" aria-hidden="true" style="display:contents"><span class="gbs2-track"><i></i></span></li>
+            <li><a href="#philosoph" class="gbs2-active"><span class="gbs2-dot" aria-hidden="true"></span>I. Философ из Флавии Неаполиса</a></li>
+            <li><a href="#apology"><span class="gbs2-dot" aria-hidden="true"></span>II. Зачем философ писал императору</a></li>
+            <li><a href="#sunday"><span class="gbs2-dot" aria-hidden="true"></span>III. Воскресное утро, II век</a></li>
+            <li><a href="#singing"><span class="gbs2-dot" aria-hidden="true"></span>IV. Пение, гимны и псалмы</a></li>
+            <li><a href="#twice"><span class="gbs2-dot" aria-hidden="true"></span>V. Проверка атрибуции</a></li>
+            <li class="gbs2-sub"><a href="#augustin"><span class="gbs2-dot" aria-hidden="true"></span>«Эту фразу не писал Августин»</a></li>
+            <li><a href="#today"><span class="gbs2-dot" aria-hidden="true"></span>VI. Что мы слышим сегодня</a></li>
+            <li><a href="#sources"><span class="gbs2-dot" aria-hidden="true"></span>Источники</a></li>
+          </ul>
+        </div>
+      </section>
+
+      <nav class="gbs-rail-list gbs-rail-list--after" aria-label="Следующие материалы отдела">
+        <a class="gbs-rail-card" href="../index.html">
+          <span class="gbs-rail-card__num">IV</span>
+          <span class="gbs-rail-card__info"><small>10 мин</small><b>Главное отдела</b></span>
+          <span class="gbs-rail-card__chevron" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M9 18l6-6-6-6"/></svg></span>
+        </a>
+        <a class="gbs-rail-card gbs-rail-card--ribbon" href="../psalms/index.html#istochniki">
+          <span class="gbs-rail-card__num gblr-ribbon" aria-hidden="true">
+            <svg viewBox="0 0 46 58"><path d="M2 2h42v50l-21-9-21 9z" fill="#4a3524" stroke="#7a5c3a" stroke-width="2"/><path d="M6 6h34v42l-17-7-17 7z" fill="none" stroke="#a08256" stroke-width="1" stroke-dasharray="3 3"/><path d="M23 14l2.4 4.8 5.3.8-3.8 3.7.9 5.3-4.8-2.5-4.8 2.5.9-5.3-3.8-3.7 5.3-.8z" fill="#c9a86a"/></svg>
+            <span class="gblr-word">Справочник</span>
+          </span>
+          <span class="gbs-rail-card__info"><small>15 мин</small><b>Каталог источников</b></span>
+          <span class="gbs-rail-card__chevron" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M9 18l6-6-6-6"/></svg></span>
+        </a>
+      </nav>
     </div>
-    <div class="hrail-bottom">
-      <button class="hrail-bottom-btn" type="button" data-open-menu aria-label="Меню сайта" data-tip="Меню сайта">
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg>
+
+    <div class="gbs-rail-foot">
+      <button class="gbs-rail-foot__btn gbs-rail-menu-btn" type="button" data-open-menu aria-label="Меню сайта" data-tip="Меню сайта">
+        <svg viewBox="0 0 24 24"><path d="M4 7h16M4 12h16M4 17h16"/></svg>
       </button>
-      <button class="hrail-bottom-btn" type="button" data-open-settings aria-label="Настройки чтения" aria-haspopup="dialog" data-tip="Настройки">
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" aria-hidden="true"><path d="M4 7h10M18 7h2M4 17h2M10 17h10"/><circle cx="16" cy="7" r="2"/><circle cx="8" cy="17" r="2"/></svg>
+      <button class="gbs-rail-foot__btn" type="button" data-open-settings aria-label="Настройки чтения" data-tip="Настройки">
+        <svg viewBox="0 0 24 24"><path d="M4 7h10M18 7h2M4 17h2M10 17h10"/><circle cx="16" cy="7" r="2"/><circle cx="8" cy="17" r="2"/></svg>
       </button>
-      <button class="hrail-bottom-btn" id="hrailShare" type="button" data-tip="Поделиться" aria-label="Поделиться">
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="18" cy="5" r="2.6"/><circle cx="6" cy="12" r="2.6"/><circle cx="18" cy="19" r="2.6"/><path d="M8.3 10.7l7.4-4.2M8.3 13.3l7.4 4.2"/></svg>
+      <button class="gbs-rail-foot__btn" type="button" data-action="print" aria-label="Скачать страницу" data-tip="Скачать">
+        <svg viewBox="0 0 24 24"><path d="M12 3v12"/><polyline points="7 10 12 15 17 10"/><path d="M5 21h14"/></svg>
       </button>
-      <button class="hrail-bottom-btn" type="button" data-action="print" aria-label="Скачать PDF / печать" data-tip="Печать">
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9V4h12v5M6 18H5a2 2 0 01-2-2v-4a2 2 0 012-2h14a2 2 0 012 2v4a2 2 0 01-2 2h-1"/><path d="M6 14h12v6H6z"/></svg>
+      <button class="gbs-rail-foot__btn" type="button" data-action="share" aria-label="Поделиться" data-tip="Поделиться">
+        <svg viewBox="0 0 24 24"><circle cx="18" cy="5" r="2.6"/><circle cx="6" cy="12" r="2.6"/><circle cx="18" cy="19" r="2.6"/><path d="M8.3 10.7l7.4-4.2M8.3 13.3l7.4 4.2"/></svg>
       </button>
     </div>
   </aside>
 
-  <!-- =================== СТАТЬЯ =================== -->
-  <article class="rd-article">
-    <div class="rd-sheet">
-      <div class="folio-line">
-        <span><a href="../index.html">Музыка и богослужение</a> / Ранняя Церковь / Статья</span>
-        <span>лист 45</span>
+  <!-- =================== КОЛОНКА СТАТЬИ =================== -->
+  <div class="page-wrap" id="main">
+    <nav aria-label="Хлебные крошки" class="breadcrumb">
+      <ol class="breadcrumb__list">
+        <li class="breadcrumb__item"><a class="breadcrumb__link" href="/"><span aria-hidden="true" class="breadcrumb__home">⌂</span> Главная</a></li>
+        <li class="breadcrumb__item"><a class="breadcrumb__link" href="../index.html">Музыка и богослужение</a></li>
+        <li aria-current="page" class="breadcrumb__item"><span class="breadcrumb__current">Иустин Мученик: как пела Церковь II века</span></li>
+      </ol>
+    </nav>
+
+    <figure class="gbs2-hero" id="gbs2Hero">
+      <img src="../img/cover-iustin.jpg" alt="Свечи, открытый кодекс и бронзовая лампада — мир христианского пения II века" width="1200" height="630" loading="eager" decoding="async" fetchpriority="high">
+      <div class="gbs2-hero-plate" aria-hidden="true">
+        <div class="gbs2-plate-top">
+          <span class="orn"><svg viewBox="0 0 40 40"><path d="M20 2c1.5 6 5 9 10 10-5 1-8.5 4-10 10-1.5-6-5-9-10-10 5-1 8.5-4 10-10z"/></svg></span>
+          <p class="gbs2-plate-brand">Господь Бог — Сила Моя</p>
+        </div>
+        <div class="gbs2-plate-bottom">
+          <p class="gbs2-plate-kicker">Иустин Мученик (ок. 100 — ок. 165)</p>
+          <p class="gbs2-plate-title">Как пела<br>Церковь II века</p>
+          <div class="gbs2-plate-rule"></div>
+          <p class="gbs2-plate-sub">Философ • Апология • Псалмы • Рим II века</p>
+          <div class="gbs2-plate-sign">
+            <svg viewBox="0 0 24 24"><path d="M4 20c4-1 7-3 9-6 2-3 3-7 7-11-1 5-1 8-3 11-2 3-5 5-8 6"/><path d="M4 20h5"/></svg>
+            Фёдором Миловановым
+          </div>
+        </div>
       </div>
-      <h1>Иустин Мученик: <em>как пела Церковь II века</em></h1>
-      <p class="deck">
+      <figcaption class="gbs2-hero-cap"><i aria-hidden="true"></i>Серия «Музыка и богослужение» · Ранняя Церковь</figcaption>
+    </figure>
+
+    <header class="article-header gbs2-head">
+      <div class="gbs2-kinetic" aria-hidden="true">III</div>
+      <p class="section-label">Ранняя Церковь · Пение II века</p>
+      <h1>Иустин Мученик: как пела Церковь II века</h1>
+      <p class="article-desc">
         Философ, ставший христианином, оставил для императора самое раннее
         подробное описание воскресного собрания: чтение Писания, слово, молитва,
         трапеза и милостыня — и в этом строе уже слышна песня.
       </p>
-      <div class="a-byline">
-        <strong>Редактор: Фёдор Милованов</strong>
-        <span>12 мин чтения</span>
+      <p class="article-byline">
+        <span class="article-byline__strong">Автор-редактор: Фёдор Милованов</span>
+        <span class="article-byline__sep">·</span><span>12 мин чтения</span>
+        <span class="article-byline__sep">·</span><time datetime="2026-12-14">14 декабря 2026</time>
         <span class="badge-demo">Демонстрационный материал</span>
+      </p>
+    </header>
+
+    <div class="gbs2-vignette" aria-hidden="true">
+      <svg viewBox="0 0 120 12"><path d="M0 6h44M76 6h44M54 6h12M60 1l2 4 4 1-4 1-2 4-2-4-4-1 4-1z"/></svg>
+    </div>
+
+    <article class="rd-body">
+      <p class="dropcap">
+        Среди защитников христиан II века нет фигуры ярче Иустина: философ,
+        прошедший через стоическую, перипатетическую и платоновскую школы и
+        обратившийся к вере, которую пытался опровергнуть. Он не писал трактатов
+        о музыке — но случайно, мимоходом, оставил первое подробное свидетельство
+        о том, <em>как</em> звучало христианское богослужение, когда Церкви было
+        меньше двухсот лет.
+      </p>
+
+      <h2 id="philosoph"><span class="n">Часть первая</span>Философ из Флавии Неаполиса</h2>
+      <p>
+        Иустин родился около 100 года в Флавии Неаполисе — римской колонии на
+        месте древнего Сихема в Самарии. По его собственным словам в «Диалоге с
+        Трифоном», он искал истину у стоиков, перипатетиков, пифагорейцев и
+        платоников — и остался неудовлетворён, пока не встретил у моря старца,
+        указавшего ему на пророков, древнее всех греческих учителей.
+      </p>
+      <div class="sidenote">
+        <b>На полях</b>
+        Принятие христианства обычно датируют началом 130-х годов. Иустин
+        сохранил философское платье: он стал странствующим учителем и вёл
+        открытые споры в Риме.
+      </div>
+      <p>
+        Около 165 года Иустин принял мученическую смерть вместе с учениками —
+        по приговору городского префекта Квинта Юния Рустика, как рассказывают
+        «Мученические акты Иустина». Допрос в актах показывает того же человека,
+        что и Апология: христианин, для которого вера — не привычка, а добытая
+        истина.
+      </p>
+
+      <h2 id="apology"><span class="n">Часть вторая</span>Зачем философ писал императору</h2>
+      <p>
+        Около 155 года Иустин адресовал «Первую Апологию» императору Антонину
+        Пию, его сыновьям и римскому сенату. Это не богословский трактат, а
+        судебная речь: христиан обвиняют в безбожии и тяжких преступлениях, и
+        Иустин требует судить по делам, а не по слухам. Чтобы рассеять
+        подозрения, он делает необычную вещь — просто рассказывает, чем
+        занимаются христиане в воскресенье.
+      </p>
+
+      <h2 id="sunday"><span class="n">Часть третья</span>Воскресное утро, II век</h2>
+      <p>
+        Собрание происходит в «день, называемый днём Солнца» — потому что в
+        этот день Бог сотворил мир, а Христос воскрес. В города и сёла сходятся
+        «в одно место», и дальше — шесть движений богослужения, которые узнает
+        любой христианин сегодня.
+      </p>
+
+      <blockquote>
+        «…в день, называемый днём Солнца, все живущие по городам и сёлам
+        собираются в одно место, и читаются воспоминания апостолов или писания
+        пророков, сколько позволяет время; когда чтец оканчивает, предстоящий
+        наставляет словом и увещевает подражать этим прекрасным примерам.
+        Затем мы все вместе встаём и возносим молитвы; когда молитва окончена,
+        приносятся хлеб, вино и вода, и предстоящий, по мере сил, возносит
+        молитвы и благодарения, а народ присоединяется, говоря „Аминь“…».
+        <cite>Иустин Мученик. Первая Апология, 67 · пер. по ANF, т. 1 (A. Roberts, J. Donaldson)</cite>
+      </blockquote>
+
+      <p>
+        Дальше — участие каждого в трапезе, которую несут отсутствующим через
+        диаконов, и добровольные приношения: их отдаёт предстоятелю, а он
+        заботится о сиротах, вдовах, больных, узниках и пришельцах. Богослужение
+        и милосердие у Иустина неразделимы: пение, слово и касса вдов — части
+        одного утра.
+      </p>
+      <div class="sidenote">
+        <b>На полях</b>
+        В главе 65 — целование мира перед трапезой; в главе 66 — объяснение,
+        почему хлеб и вино для христиан не «обычная пища»: благодарственная
+        память о воплощении, установленная самим Христом.
       </div>
 
-      <div class="rd-body">
-        <p class="dropcap">
-          Среди защитников христиан II века нет фигуры ярче Иустина: философ,
-          прошедший через стоическую, перипатетическую и платоновскую школы и
-          обратившийся к вере, которую пытался опровергнуть. Он не писал трактатов
-          о музыке — но случайно, мимоходом, оставил первое подробное свидетельство
-          о том, <em>как</em> звучало христианское богослужение, когда Церкви было
-          меньше двухсот лет.
-        </p>
+      <h2 id="singing"><span class="n">Часть четвёртая</span>Пение, гимны и псалмы</h2>
+      <p>
+        В главе 13 Иустин отвечает обвинителям: христиане не приносят богам
+        крови и воскурений, но «по мере сил» возносят Богу «молитвы и гимны»
+        за сотворение, за здоровье и смену времён года. Это одно из ранних
+        засвидетельствованных описаний христианского гимна — не текст песни, а
+        богословие пения: хвала вместо жертвы.
+      </p>
+      <p>
+        Псалмы для Иустина — пророческая книга: он цитирует Псалтирь Давида как
+        свидетельство о Христе. Пение христиан II века питается Псалтирью —
+        той самой, которую столетия спустя Лютер и Кальвин вернут конгрегации
+        на родном языке. Цепь непрерывна.
+      </p>
 
-        <h2 id="philosoph"><span class="n">Часть первая</span>Философ из Флавии Неаполиса</h2>
+      <h2 id="twice"><span class="n">Проверка атрибуции</span>«Кто поёт — дважды молится»</h2>
+      <div class="check-box">
+        <h3 id="augustin">Эту фразу не писал Августин</h3>
         <p>
-          Иустин родился около 100 года в Флавии Неаполисе — римской колонии на
-          месте древнего Сихема в Самарии. По его собственным словам в «Диалоге с
-          Трифоном», он искал истину у стоиков, перипатетиков, пифагорейцев и
-          платоников — и остался неудовлетворён, пока не встретил у моря старца,
-          указавшего ему на пророков, древнее всех греческих учителей.
-        </p>
-        <div class="sidenote">
-          <b>На полях</b>
-          Принятие христианства обычно датируют началом 130-х годов. Иустин
-          сохранил философское платье: он стал странствующим учителем и вёл
-          открытые споры в Риме.
-        </div>
-        <p>
-          Около 165 года Иустин принял мученическую смерть вместе с учениками —
-          по приговору городского префекта Квинта Юния Рустика, как рассказывают
-          «Мученические акты Иустина». Допрос в актах показывает того же человека,
-          что и Апология: христианин, для которого вера — не привычка, а добытая
-          истина.
-        </p>
-
-        <h2 id="apology"><span class="n">Часть вторая</span>Зачем философ писал императору</h2>
-        <p>
-          Около 155 года Иустин адресовал «Первую Апологию» императору Антонину
-          Пию, его сыновьям и римскому сенату. Это не богословский трактат, а
-          судебная речь: христиан обвиняют в безбожии и тяжких преступлениях, и
-          Иустин требует судить по делам, а не по слухам. Чтобы рассеять
-          подозрения, он делает необычную вещь — просто рассказывает, чем
-          занимаются христиане в воскресенье.
-        </p>
-
-        <h2 id="sunday"><span class="n">Часть третья</span>Воскресное утро, II век</h2>
-        <p>
-          Собрание происходит в «день, называемый днём Солнца» — потому что в
-          этот день Бог сотворил мир, а Христос воскрес. В города и сёла сходятся
-          «в одно место», и дальше — шесть движений богослужения, которые узнает
-          любой христианин сегодня.
-        </p>
-
-        <blockquote>
-          «…в день, называемый днём Солнца, все живущие по городам и сёлам
-          собираются в одно место, и читаются воспоминания апостолов или писания
-          пророков, сколько позволяет время; когда чтец оканчивает, предстоящий
-          наставляет словом и увещевает подражать этим прекрасным примерам.
-          Затем мы все вместе встаём и возносим молитвы; когда молитва окончена,
-          приносятся хлеб, вино и вода, и предстоящий, по мере сил, возносит
-          молитвы и благодарения, а народ присоединяется, говоря „Аминь“…».
-          <cite>Иустин Мученик. Первая Апология, 67 · пер. по ANF, т. 1 (A. Roberts, J. Donaldson)</cite>
-        </blockquote>
-
-        <p>
-          Дальше — участие каждого в трапезе, которую несут отсутствующим через
-          диаконов, и добровольные приношения: их отдаёт предстоятелю, а он
-          заботится о сиротах, вдовах, больных, узниках и пришельцах. Богослужение
-          и милосердие у Иустина неразделимы: пение, слово и касса вдов — части
-          одного утра.
-        </p>
-        <div class="sidenote">
-          <b>На полях</b>
-          В главе 65 — целование мира перед трапезой; в главе 66 — объяснение,
-          почему хлеб и вино для христиан не «обычная пища»: благодарственная
-          память о воплощении, установленная самим Христом.
-        </div>
-
-        <h2 id="singing"><span class="n">Часть четвёртая</span>Пение, гимны и псалмы</h2>
-        <p>
-          В главе 13 Иустин отвечает обвинителям: христиане не приносят богам
-          крови и воскурений, но «по мере сил» возносят Богу «молитвы и гимны»
-          за сотворение, за здоровье и смену времён года. Это одно из ранних
-          засвидетельствованных описаний христианского гимна — не текст песни, а
-          богословие пения: хвала вместо жертвы.
+          «Кто поёт, молится дважды» (лат. <em>qui cantat, bis orat</em>) веками
+          приписывали Августину. Современная текстология не находит её в его
+          корпусе: самое раннее известное латинское свидетельство фразы —
+          XVI век.
         </p>
         <p>
-          Псалмы для Иустина — пророческая книга: он цитирует Псалтирь Давида как
-          свидетельство о Христе. Пение христиан II века питается Псалтирью —
-          той самой, которую столетия спустя Лютер и Кальвин вернут конгрегации
-          на родном языке. Цепь непрерывна.
+          Зато в «Изъяснении псалмов» (пс. 72,1) есть реплика, из которой
+          формула выросла: «Кто поёт хвалу, тот не только хвалит, но и радостно
+          хвалит; кто поёт хвалу, тот не только поёт, но и любит Того, о Ком
+          поёт». А в проповеди 336 — ещё короче: «петь — дело любящего»
+          (<em>cantare amantis est</em>).
         </p>
+        <p>
+          Цитату можно любить — но называть её именем Августина нельзя.
+          Подлинные слова красивее подделки.
+        </p>
+      </div>
 
-        <h2 id="twice"><span class="n">Проверка атрибуции</span>«Кто поёт — дважды молится»</h2>
-        <div class="check-box">
-          <h3 id="augustin">Эту фразу не писал Августин</h3>
+      <h2 id="today"><span class="n">Часть пятая</span>Что мы слышим сегодня</h2>
+      <p>
+        Рассказ Иустина ценен узнаваемостью. Воскресное собрание II века — это
+        Слово, проповедь, общая молитва, трапеза благодарения, целование мира и
+        помощь слабым. Песня здесь не концертный номер: она встроена в
+        благодарение, в псалмы, в «Аминь» всего народа.
+      </p>
+      <p>
+        Когда мы поём старинный гимн — «Тебе, Бога, хвалим», хорал Лютера, стих
+        из «Гуслей», — мы входим не в музей звуков, а в ту же очередь
+        свидетельств, которую открыл для нас философ в мантии, писавший
+        императору обычное воскресное утро своей Церкви.
+      </p>
+
+      <h2 id="sources"><span class="n">Источники</span>Первоисточники и литература</h2>
+      <ol class="a-sources">
+        <li><b>Иустин Мученик. Первая Апология</b> — гл. 13, 65–67. Греч. текст: Patrologia Graeca, VI (Migne). Англ. пер.: ANF, vol. 1 (A. Roberts, J. Donaldson).</li>
+        <li><b>Иустин Мученик. Диалог с Трифоном</b> — об обращении и споре с иудаизмом; гл. 2–8, цитаты Псалтири.</li>
+        <li><b>Мученические акты Иустина</b> (Acta Justini, BHG 912) — допрос перед префектом Рустиком, ок. 165 г.</li>
+        <li><b>Августин. Изъяснение псалмов</b> — Enarrationes in Psalmos, пс. 72,1 (CCL 39, 986).</li>
+        <li><b>Августин. Проповедь 336</b>, 1 (PL 38, 1472) — «петь — дело любящего».</li>
+      </ol>
+
+      <p class="demo-note">
+        Демонстрационный материал: текст написан для оценки дизайна отдела
+        «Музыка и богослужение» и ожидает редакционной приёмки и научной
+        вычитки в рамках стандарта S1–S54 проекта. Цитаты приведены в переводе
+        по указанным изданиям; итоговая версия требует сверки с критическим
+        текстом.
+      </p>
+
+      <aside class="imprint-card">
+        <div class="icon" aria-hidden="true">ФМ</div>
+        <div>
+          <span class="label">Редактор</span>
+          <div class="name">Фёдор Милованов</div>
           <p>
-            «Кто поёт, молится дважды» (лат. <em>qui cantat, bis orat</em>) веками
-            приписывали Августину. Современная текстология не находит её в его
-            корпусе: самое раннее известное латинское свидетельство фразы —
-            XVI век.
-          </p>
-          <p>
-            Зато в «Изъяснении псалмов» (пс. 72,1) есть реплика, из которой
-            формула выросла: «Кто поёт хвалу, тот не только хвалит, но и радостно
-            хвалит; кто поёт хвалу, тот не только поёт, но и любит Того, о Ком
-            поёт». А в проповеди 336 — ещё короче: «петь — дело любящего»
-            (<em>cantare amantis est</em>).
-          </p>
-          <p>
-            Цитату можно любить — но называть её именем Августина нельзя.
-            Подлинные слова красивее подделки.
+            Основатель и редактор проекта «Господь Бог — Сила Моя», Санкт-Петербург.
+            <a href="/about/">Об авторе →</a>
           </p>
         </div>
+      </aside>
+    </article>
 
-        <h2 id="today"><span class="n">Часть пятая</span>Что мы слышим сегодня</h2>
-        <p>
-          Рассказ Иустина ценен узнаваемостью. Воскресное собрание II века — это
-          Слово, проповедь, общая молитва, трапеза благодарения, целование мира и
-          помощь слабым. Песня здесь не концертный номер: она встроена в
-          благодарение, в псалмы, в «Аминь» всего народа.
-        </p>
-        <p>
-          Когда мы поём старинный гимн — «Тебе, Бога, хвалим», хорал Лютера, стих
-          из «Гуслей», — мы входим не в музей звуков, а в ту же очередь
-          свидетельств, которую открыл для нас философ в мантии, писавший
-          императору обычное воскресное утро своей Церкви.
-        </p>
+    <div class="gbs2-vignette" aria-hidden="true">
+      <svg viewBox="0 0 120 12"><path d="M0 6h44M76 6h44M54 6h12M60 1l2 4 4 1-4 1-2 4-2-4-4-1 4-1z"/></svg>
+    </div>
+  </div>
 
-        <h2 id="sources"><span class="n">Источники</span>Первоисточники и литература</h2>
-        <ol class="a-sources">
-          <li><b>Иустин Мученик. Первая Апология</b> — гл. 13, 65–67. Греч. текст: Patrologia Graeca, VI (Migne). Англ. пер.: ANF, vol. 1 (A. Roberts, J. Donaldson).</li>
-          <li><b>Иустин Мученик. Диалог с Трифоном</b> — об обращении и споре с иудаизмом; гл. 2–8, цитаты Псалтири.</li>
-          <li><b>Мученические акты Иустина</b> (Acta Justini, BHG 912) — допрос перед префектом Рустиком, ок. 165 г.</li>
-          <li><b>Августин. Изъяснение псалмов</b> — Enarrationes in Psalmos, пс. 72,1 (CCL 39, 986).</li>
-          <li><b>Августин. Проповедь 336</b>, 1 (PL 38, 1472) — «петь — дело любящего».</li>
-        </ol>
-
-        <p class="demo-note">
-          Демонстрационный материал: текст написан для оценки дизайна отдела
-          «Музыка и богослужение» и ожидает редакционной приёмки и научной
-          вычитки в рамках стандарта S1–S54 проекта. Цитаты приведены в переводе
-          по указанным изданиям; итоговая версия требует сверки с критическим
-          текстом.
-        </p>
-
-        <aside class="imprint-card">
-          <div class="icon" aria-hidden="true">ФМ</div>
-          <div>
-            <span class="label">Редактор</span>
-            <div class="name">Фёдор Милованов</div>
-            <p>
-              Основатель и редактор проекта «Господь Бог — Сила Моя», Санкт-Петербург.
-              <a href="/about/">Об авторе →</a>
-            </p>
-          </div>
-        </aside>
+  <footer class="colophon">
+    <div class="cols">
+      <div>
+        <h4>Господь Бог — Сила Моя</h4>
+        <p>Богословский проект Фёдора Милованова. Отдел «Музыка и богослужение» — демонстрационное издание, локальный preview.</p>
+      </div>
+      <div>
+        <h4>Разделы проекта</h4>
+        <ul>
+          <li><a href="/articles/">Все статьи</a></li>
+          <li><a href="/biografii/">Биографии</a></li>
+          <li><a href="/about/">О проекте</a></li>
+        </ul>
+      </div>
+      <div>
+        <h4>Отдел</h4>
+        <ul>
+          <li><a href="../index.html">Главное отдела</a></li>
+          <li><a href="../psalms/index.html">Псалмы · PSALMVS</a></li>
+          <li><a href="../ot/index.html">Ветхий Завет</a></li>
+        </ul>
+      </div>
+      <div>
+        <h4>Статья</h4>
+        <ul>
+          <li><a href="#main">К началу</a></li>
+          <li><a href="#sources">Источники</a></li>
+        </ul>
       </div>
     </div>
-  </article>
+    <div class="end">
+      <span>Soli Deo Gloria</span>
+      <span>Читатель GB · отдел «Музыка и богослужение»</span>
+      <span>Редактор: Фёдор Милованов</span>
+    </div>
+  </footer>
 
-  <!-- ========== ПРАВАЯ ПАНЕЛЬ РИДЕРА: ОКНО ИСТОЧНИКА ========== -->
-  <aside class="rpanel" id="rpanel" aria-label="Окно источника">
-    <div class="rp-head">Окно источника</div>
-    <div class="rp-strip" role="tablist" aria-label="Отрывки первоисточников">
-      <button class="rp-chip is-on" type="button" data-passage="apol67" role="tab" aria-selected="true">1 Апол. 67</button>
-      <button class="rp-chip" type="button" data-passage="apol13" role="tab" aria-selected="false">1 Апол. 13</button>
-      <button class="rp-chip" type="button" data-passage="enarr72" role="tab" aria-selected="false">Enarr. 72,1</button>
-      <button class="rp-chip" type="button" data-passage="serm336" role="tab" aria-selected="false">Sermo 336</button>
-    </div>
-
-    <div class="rp-passage is-on" data-passage="apol67" role="tabpanel">
-      <blockquote>«…в день, называемый днём Солнца, все живущие по городам и сёлам собираются в одно место, и читаются воспоминания апостолов или писания пророков… Затем мы все вместе встаём и возносим молитвы…»</blockquote>
-      <cite>Первая Апология, 67 · пер. по ANF, т. 1</cite>
-    </div>
-    <div class="rp-passage" data-passage="apol13" role="tabpanel">
-      <blockquote>«…не приносят богам крови и воскурений, но „по мере сил“ возносят Богу „молитвы и гимны“ — за сотворение всего мира, за здоровье и смену времён года.»</blockquote>
-      <cite>Первая Апология, 13 · пер. по ANF, т. 1 · сокращённо</cite>
-    </div>
-    <div class="rp-passage" data-passage="enarr72" role="tabpanel">
-      <blockquote>«Кто поёт хвалу, тот не только хвалит, но и радостно хвалит; кто поёт хвалу, тот не только поёт, но и любит Того, о Ком поёт».</blockquote>
-      <cite>Августин. Изъяснение псалмов, пс. 72,1 · CCL 39, 986</cite>
-    </div>
-    <div class="rp-passage" data-passage="serm336" role="tabpanel">
-      <blockquote>«Петь — дело любящего» <em>(cantare amantis est)</em>.</blockquote>
-      <cite>Августин. Проповедь 336, 1 · PL 38, 1472</cite>
-    </div>
-
-    <div class="rp-note">
-      <b>Сверка.</b> Атрибуция «qui cantat, bis orat» Августину не подтверждается:
-      самое раннее известное латинское свидетельство фразы — XVI век.
-      «Мученические акты Иустина» (BHG 912): допрос перед префектом
-      Квинтом Юнием Рустиком, ок. 165 г.
-    </div>
-    <div class="rp-links">
-      <a href="../psalms/index.html"><span>Псалмы · PSALMVS</span><span>→</span></a>
-      <a href="../ot/index.html"><span>Музыка Ветхого Завета</span><span>→</span></a>
-      <a href="../index.html"><span>Главное отдела</span><span>→</span></a>
-    </div>
-  </aside>
-</main>
-
-<footer class="colophon">
-  <div class="cols">
-    <div>
-      <h4>Господь Бог — Сила Моя</h4>
-      <p>Богословский проект Фёдора Милованова. Отдел «Музыка и богослужение» — демонстрационное издание, локальный preview.</p>
-    </div>
-    <div>
-      <h4>Разделы проекта</h4>
-      <ul>
-        <li><a href="/articles/">Все статьи</a></li>
-        <li><a href="/biografii/">Биографии</a></li>
-        <li><a href="/about/">О проекте</a></li>
-      </ul>
-    </div>
-    <div>
-      <h4>Отдел</h4>
-      <ul>
-        <li><a href="../index.html">Главное отдела</a></li>
-        <li><a href="../psalms/index.html">Псалмы · PSALMVS</a></li>
-        <li><a href="../ot/index.html">Ветхий Завет</a></li>
-      </ul>
-    </div>
-    <div>
-      <h4>Статья</h4>
-      <ul>
-        <li><a href="#main">К началу</a></li>
-        <li><a href="#sources">Источники</a></li>
-      </ul>
-    </div>
+  <!-- мобильная шапка + нижняя панель (канон GillSeriesMobileBar) -->
+  <div class="gbs2-mobile-head">
+    <img src="../img/cover-iustin.jpg" alt="" width="42" height="32">
+    <div><b>Иустин Мученик: как пела Церковь II века</b><span>Ранняя Церковь · Статья</span></div>
   </div>
-  <div class="end">
-    <span>Soli Deo Gloria</span>
-    <span>Читатель GB · отдел «Музыка и богослужение»</span>
-    <span>Редактор: Фёдор Милованов</span>
+  <div class="gbs2-bbar" aria-label="Панель чтения">
+    <b aria-hidden="true">III</b>
+    <span>Иустин Мученик</span>
+    <button type="button" id="mMenu" aria-label="Разделы сайта">
+      <svg viewBox="0 0 24 24"><path d="M4 7h16M4 12h16M4 17h16"/></svg>
+    </button>
+    <button type="button" id="mToc" aria-label="Оглавление статьи">
+      <svg viewBox="0 0 24 24"><path d="M8 6h12M8 12h12M8 18h12M4 6h.01M4 12h.01M4 18h.01"/></svg>
+    </button>
+    <button type="button" id="mAa" aria-label="Настройки текста">
+      <svg viewBox="0 0 24 24"><path d="M5 18 10 6l5 12M6.5 14h7M15 18l2-6 2 6M15.7 16h2.6"/></svg>
+    </button>
+    <button type="button" id="mTop" aria-label="Наверх">
+      <svg viewBox="0 0 24 24"><path d="M12 19V5M5 12l7-7 7 7"/></svg>
+    </button>
   </div>
-</footer>
+</div><!-- /gbs2-world -->
 
-<!-- ========== МЕНЮ РАЗДЕЛОВ САЙТА (единый движок GB) ========== -->
+<!-- ========== ПРАВЫЙ КЛАСТЕР (канон gbs-theme-corner) ========== -->
+<div class="gbs-theme-corner" role="complementary" aria-label="Быстрые действия">
+  <button class="gbs-corner-fold" type="button" aria-label="Свернуть панель оглавления" aria-expanded="true">
+    <svg viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="16" rx="3"/><path d="M9 4v16M15.5 9.5 12 13l3.5 3.5"/></svg>
+  </button>
+  <div class="gbs-corner-sep" aria-hidden="true"></div>
+  <button class="gb-icon gb-theme-toggle" type="button" aria-label="Тема" aria-pressed="false" data-tip="Тема">
+    <span class="icon-moon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/></svg></span>
+    <span class="icon-sun" aria-hidden="true"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="4.5"/><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M4.93 19.07l1.41-1.41M17.66 6.34l1.41-1.41"/></svg></span>
+  </button>
+  <button class="gb-icon" type="button" data-fc-action="search" aria-label="Поиск" data-tip="Поиск">
+    <svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="M21 21l-4.3-4.3"/></svg>
+  </button>
+  <span class="gbs-rail-playwrap">
+    <button class="gbs-rail-play" id="gbsPlay" type="button" aria-label="Озвучка" data-tip="Озвучка">
+      <svg viewBox="0 0 24 24"><path d="M8 5.5v13l11-6.5z"/></svg>
+    </button>
+    <span class="gbs-rail-spdbadge" aria-hidden="true">1×</span>
+  </span>
+  <button class="gb-icon" id="gbsSave" type="button" aria-label="Сохранить" aria-pressed="false" data-tip="Сохранить">
+    <svg viewBox="0 0 24 24"><path d="M7 4h10a1 1 0 0 1 1 1v15l-6-4-6 4V5a1 1 0 0 1 1-1z"/></svg>
+  </button>
+  <button class="gb-icon gbs-corner-top" type="button" data-fc-action="scroll-top" data-shown="false" aria-label="Наверх" data-tip="Наверх">
+    <svg viewBox="0 0 24 24"><path d="M12 19V5"/><polyline points="5 12 12 5 19 12"/></svg>
+  </button>
+</div>
+
+<!-- ========== МЕНЮ РАЗДЕЛОВ (единый движок GB) ========== -->
 <div class="h-mobile-backdrop" id="hMobileBackdrop" aria-hidden="true" hidden></div>
 <div class="h-mobile-nav" id="hMobileNav" role="dialog" aria-modal="true" aria-label="Разделы сайта" aria-hidden="true" hidden inert>
   <span class="gbs-menu-label" aria-hidden="true">Разделы сайта</span>
@@ -358,8 +466,25 @@ if(p.size!=null)document.documentElement.style.setProperty('--read-scale',[0.88,
       <input id="gbSiteMenuFilter" type="search" autocomplete="off" spellcheck="false" placeholder="Например, биографии" aria-describedby="gbSiteMenuFilterStatus">
       <button type="button" data-gb-menu-clear aria-label="Очистить фильтр разделов" hidden>×</button>
     </div>
-    <p id="gbSiteMenuFilterStatus" role="status" aria-live="polite" aria-atomic="true">Всего разделов: 6</p>
+    <p id="gbSiteMenuFilterStatus" role="status" aria-live="polite" aria-atomic="true">Всего разделов: 10</p>
   </div>
+  <span class="gbs-menu-group-heading" data-gb-menu-group-title="dept" aria-hidden="true">Музыка и богослужение</span>
+  <a href="../index.html" data-gb-menu-section data-gb-menu-group="dept">
+    <span class="gbs-menu-entry-copy"><span>Главное отдела</span><small class="gbs-menu-description">Большая партитура: 11 направлений</small></span>
+    <svg class="gbs-menu-chevron" viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="m9 6 6 6-6 6"/></svg>
+  </a>
+  <a href="../psalms/index.html" data-gb-menu-section data-gb-menu-group="dept">
+    <span class="gbs-menu-entry-copy"><span>Псалмы · PSALMVS</span><small class="gbs-menu-description">Псалтирь и псалмопение</small></span>
+    <svg class="gbs-menu-chevron" viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="m9 6 6 6-6 6"/></svg>
+  </a>
+  <a href="../ot/index.html" data-gb-menu-section data-gb-menu-group="dept">
+    <span class="gbs-menu-entry-copy"><span>Ветхий Завет</span><small class="gbs-menu-description">Песни, псалмы, левиты</small></span>
+    <svg class="gbs-menu-chevron" viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="m9 6 6 6-6 6"/></svg>
+  </a>
+  <a href="iustin.html" data-gb-menu-section data-gb-menu-group="dept" aria-current="page">
+    <span class="gbs-menu-entry-copy"><span>Ранняя Церковь</span><small class="gbs-menu-description">Как пела Церковь II века</small></span>
+    <svg class="gbs-menu-chevron" viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="m9 6 6 6-6 6"/></svg>
+  </a>
   <span class="gbs-menu-group-heading" data-gb-menu-group-title="reading" aria-hidden="true">Читать и исследовать</span>
   <a href="/#publikacii" data-gb-menu-section data-gb-menu-group="reading">
     <span class="gbs-menu-entry-copy"><span>Публикации</span><small class="gbs-menu-description">Книги, циклы и исследования</small></span>
@@ -388,48 +513,54 @@ if(p.size!=null)document.documentElement.style.setProperty('--read-scale',[0.88,
   </a>
 </div>
 
-<!-- ========== НАСТРОЙКИ ЧТЕНИЯ ========== -->
-<div class="rds-sheet" id="rdsSheet" role="dialog" aria-modal="true" aria-label="Настройки чтения" aria-hidden="true" hidden inert>
-  <button class="rds-close" type="button" aria-label="Закрыть настройки">×</button>
-  <h2>Настройки чтения</h2>
-  <p class="rds-sub">Единые предпочтения читателя GB: тема и кегль текста сохраняются для этой страницы.</p>
-  <div class="rds-group">
-    <div class="rds-label">Тема</div>
-    <div class="rds-seg" id="rdsTheme">
-      <button type="button" data-theme-set="day" aria-pressed="true">Бумага</button>
-      <button type="button" data-theme-set="sepia" aria-pressed="false">Сепия</button>
-      <button type="button" data-theme-set="night" aria-pressed="false">Ночная служба</button>
-    </div>
+<!-- ========== BOTTOM-SHEET: ОГЛАВЛЕНИЕ (моб.) ========== -->
+<div class="gbs2-sheet-panel" id="gbsSheet" role="dialog" aria-modal="true" aria-label="Оглавление статьи" aria-hidden="true" hidden inert>
+  <div class="gbs2-sheet-grab" aria-hidden="true"></div>
+  <div class="gbs2-sheet-head">
+    <div><span>Сейчас читаете</span><b>Оглавление статьи</b></div>
+    <button class="gbs2-sheet-close" type="button" aria-label="Закрыть">×</button>
   </div>
-  <div class="rds-group">
-    <div class="rds-label">Кегль текста</div>
-    <div class="rds-size">
-      <button type="button" data-size-set="-" aria-label="Уменьшить текст">A−</button>
-      <output id="rdsSizeOut">100%</output>
-      <button type="button" data-size-set="+" aria-label="Увеличить текст">A+</button>
+  <div class="gbs2-sheet-body">
+    <a class="gbs2-sheet-toclink gbs2-active" href="#philosoph"><span>01</span>I. Философ из Флавии Неаполиса</a>
+    <a class="gbs2-sheet-toclink" href="#apology"><span>02</span>II. Зачем философ писал императору</a>
+    <a class="gbs2-sheet-toclink" href="#sunday"><span>03</span>III. Воскресное утро, II век</a>
+    <a class="gbs2-sheet-toclink" href="#singing"><span>04</span>IV. Пение, гимны и псалмы</a>
+    <a class="gbs2-sheet-toclink" href="#twice"><span>05</span>V. Проверка атрибуции</a>
+    <a class="gbs2-sheet-toclink gbs2-sheet-sub" href="#augustin"><span>5.1</span>«Эту фразу не писал Августин»</a>
+    <a class="gbs2-sheet-toclink" href="#today"><span>06</span>VI. Что мы слышим сегодня</a>
+    <a class="gbs2-sheet-toclink" href="#sources"><span>07</span>Источники</a>
+  </div>
+</div>
+
+<!-- ========== BOTTOM-SHEET: НАСТРОЙКИ ========== -->
+<div class="gbs2-sheet-panel" id="rdsSheet" role="dialog" aria-modal="true" aria-label="Настройки чтения" aria-hidden="true" hidden inert>
+  <div class="gbs2-sheet-grab" aria-hidden="true"></div>
+  <div class="gbs2-sheet-head">
+    <div><span>Читатель GB</span><b>Настройки чтения</b></div>
+    <button class="gbs2-sheet-close" type="button" aria-label="Закрыть">×</button>
+  </div>
+  <div class="gbs2-sheet-body">
+    <div class="rds-group">
+      <div class="rds-label">Тема</div>
+      <div class="rds-seg">
+        <button type="button" data-theme-set="light" aria-pressed="true">День</button>
+        <button type="button" data-theme-set="dark" aria-pressed="false">Ночь</button>
+      </div>
+    </div>
+    <div class="rds-group">
+      <div class="rds-label">Кегль текста</div>
+      <div class="rds-size">
+        <button type="button" data-size-set="-" aria-label="Уменьшить текст">A−</button>
+        <output id="rdsSizeOut">100%</output>
+        <button type="button" data-size-set="+" aria-label="Увеличить текст">A+</button>
+      </div>
     </div>
   </div>
 </div>
 
-<!-- ========== ПЛАВАЮЩАЯ ПАНЕЛЬ (планшет/мобильный) ========== -->
-<div class="m-bar" id="mBar" aria-label="Панель чтения">
-  <button type="button" id="mMenu" aria-label="Разделы сайта">
-    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg><span class="lbl">Разделы</span>
-  </button>
-  <button type="button" id="mToc" aria-label="Оглавление статьи">
-    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 6h12M8 12h12M8 18h12M4 6h.01M4 12h.01M4 18h.01"/></svg><span class="lbl">Оглавление</span>
-  </button>
-  <button type="button" id="mAa" aria-label="Настройки чтения">
-    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 18 10 6l5 12M6.5 14h7M15 18l2-6 2 6M15.7 16h2.6"/></svg><span class="lbl">Текст</span>
-  </button>
-  <button type="button" id="mTop" aria-label="Наверх">
-    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 19V5M5 12l7-7 7 7"/></svg><span class="lbl">Наверх</span>
-  </button>
-</div>
-<button class="to-top" id="toTop" type="button" aria-label="Наверх">↑</button>
 <div class="rd-toast" id="rdToast" role="status" aria-live="polite"></div>
 
 <script src="../js/deptbar.js"></script>
-<script src="../js/reader.js"></script>
+<script src="../js/gbs-engine.js"></script>
 </body>
 </html>
