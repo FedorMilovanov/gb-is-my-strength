@@ -1150,3 +1150,62 @@ a:hover { color: var(--red); }
   .js .reveal { opacity: 1; transform: none; transition: none; }
   .btn, .tone-btn, .toc-row { transition: none; }
 }
+
+/* ============================= v2: polish ============================= */
+
+/* Едва заметная фактура бумаги (статичная, безопасна для reduce-motion) */
+body::before {
+  content: "";
+  position: fixed;
+  inset: 0;
+  z-index: 3;
+  pointer-events: none;
+  opacity: 0.5;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='2'/%3E%3CfeColorMatrix type='matrix' values='0 0 0 0 0.13 0 0 0 0 0.1 0 0 0 0 0.05 0 0 0 0.05 0'/%3E%3C/filter%3E%3Crect width='160' height='160' filter='url(%23n)'/%3E%3C/svg%3E");
+}
+
+/* Letterpress: карточки «вдавливаются» в бумагу, при наведении приподнимаются */
+.stamp-card, .catalog-card, .song-card, .medallion, .tone-display,
+.toc-row, .chronicle, .plate, .side-card, .fact-card {
+  transition: transform 0.18s ease, box-shadow 0.18s ease, border-color 0.18s ease;
+}
+.stamp-card:hover, .catalog-card:hover, .song-card:hover, .medallion:hover,
+.toc-row:hover, .plate:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 10px 26px rgba(29, 24, 16, 0.14);
+}
+.catalog-card:hover, .song-card:hover, .medallion:hover {
+  border-color: var(--red);
+}
+
+/* Мелодический контур в схеме тонов */
+#toneContour { pointer-events: none; }
+
+/* Прогресс чтения статьи */
+.read-progress {
+  position: fixed;
+  top: 0;
+  left: 0;
+  height: 3px;
+  width: 0;
+  background: var(--red);
+  z-index: 60;
+  transition: width 0.08s linear;
+}
+
+/* Печатный «штамп» ссылок в футере: подчёркивание «вдавливается» при наведении */
+.colophon a, .m-links a, .m-links2 a {
+  transition: color 0.15s ease;
+}
+.colophon a:hover, .m-links a:hover, .m-links2 a:hover {
+  color: var(--red);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .stamp-card, .catalog-card, .song-card, .medallion, .tone-display,
+  .toc-row, .chronicle, .plate, .side-card, .fact-card {
+    transition: none;
+  }
+  .read-progress { transition: none; }
+  #toneContour { stroke-dasharray: none !important; stroke-dashoffset: 0 !important; transition: none !important; }
+}

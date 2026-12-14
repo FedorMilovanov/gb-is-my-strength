@@ -102,6 +102,8 @@
   var mediantDot = document.getElementById('mediantDot');
   var termDot = document.getElementById('termDot');
   var tenorDots = document.getElementById('tenorDots');
+  var contour = document.getElementById('toneContour');
+  var toneMotion = !(window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches);
 
   function drawTenor(y) {
     if (!tenorDots) return;
@@ -110,6 +112,29 @@
       s += '<circle cx="' + x + '" cy="' + y + '" r="3.2"/>';
     }
     tenorDots.innerHTML = s;
+  }
+
+  function drawContour(t) {
+    if (!contour) return;
+    var pts = [
+      [40, t.tenor], [170, t.tenor], [196, t.mediant], [230, t.tenor],
+      [392, t.term], [432, t.term]
+    ].map(function (p) { return p[0] + ',' + p[1]; }).join(' ');
+    contour.setAttribute('points', pts);
+    if (toneMotion) {
+      contour.style.transition = 'none';
+      contour.style.strokeDasharray = '900';
+      contour.style.strokeDashoffset = '900';
+      requestAnimationFrame(function () {
+        requestAnimationFrame(function () {
+          contour.style.transition = 'stroke-dashoffset .8s ease';
+          contour.style.strokeDashoffset = '0';
+        });
+      });
+    } else {
+      contour.style.strokeDasharray = 'none';
+      contour.style.strokeDashoffset = '0';
+    }
   }
 
   function selectTone(n) {
@@ -124,6 +149,7 @@
     drawTenor(t.tenor);
     if (mediantDot) mediantDot.setAttribute('cy', String(t.mediant));
     if (termDot) termDot.setAttribute('cy', String(t.term));
+    drawContour(t);
   }
 
   toneBtns.forEach(function (b) {
@@ -148,5 +174,20 @@
     reveals.forEach(function (el) { io.observe(el); });
   } else {
     reveals.forEach(function (el) { el.classList.add('is-in'); });
+  }
+
+  // --- Прогресс чтения (статья) ---
+  var bar = document.getElementById('readProgress');
+  if (bar) {
+    var tick = false;
+    var update = function () {
+      var h = document.documentElement.scrollHeight - window.innerHeight;
+      bar.style.width = (h > 0 ? (window.scrollY / h) * 100 : 0) + '%';
+      tick = false;
+    };
+    window.addEventListener('scroll', function () {
+      if (!tick) { tick = true; requestAnimationFrame(update); }
+    }, { passive: true });
+    update();
   }
 })();

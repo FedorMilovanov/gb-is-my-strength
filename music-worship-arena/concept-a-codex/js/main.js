@@ -39,6 +39,32 @@
     reveals.forEach(function (el) { el.classList.add('is-in'); });
   }
 
+  // Каскадное появление: лёгкий сдвиг задержки внутри групп
+  if (!reduceMotion) {
+    document.querySelectorAll('.halls, .vitrines, .audio-stubs, .cards-4').forEach(function (group) {
+      Array.prototype.forEach.call(group.children, function (child, i) {
+        if (child.classList.contains('reveal')) {
+          child.style.transitionDelay = Math.min(i * 70, 350) + 'ms';
+        }
+      });
+    });
+  }
+
+  // Прогресс чтения (статья)
+  var bar = document.getElementById('readProgress');
+  if (bar) {
+    var tick = false;
+    var update = function () {
+      var h = document.documentElement.scrollHeight - window.innerHeight;
+      bar.style.width = (h > 0 ? (window.scrollY / h) * 100 : 0) + '%';
+      tick = false;
+    };
+    window.addEventListener('scroll', function () {
+      if (!tick) { tick = true; requestAnimationFrame(update); }
+    }, { passive: true });
+    update();
+  }
+
   // Прогресс ленты веков
   var timeline = document.getElementById('timeline');
   var progress = document.getElementById('tlProgress');

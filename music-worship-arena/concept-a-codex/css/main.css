@@ -1348,3 +1348,72 @@ a:hover { text-decoration: underline; text-underline-offset: 3px; }
   .reveal { opacity: 1; transform: none; transition: none; }
   .btn, .hall, .vitrine .frame img { transition: none; }
 }
+
+/* ============================= v2: polish ============================= */
+
+/* Дыхание свечи: мягкое пульсирующее свечение поверх hero */
+.hero__veil::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: radial-gradient(ellipse 60% 45% at 50% 62%,
+    rgba(232, 207, 122, 0.16), transparent 70%);
+  animation: candleBreath 5.2s ease-in-out infinite alternate;
+}
+@keyframes candleBreath {
+  0%   { opacity: 0.55; }
+  100% { opacity: 1; }
+}
+
+/* Стеклянный блик витрины при наведении */
+.vitrine { position: relative; overflow: hidden; }
+.vitrine::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(115deg,
+    transparent 30%, rgba(232, 207, 122, 0.12) 46%, transparent 62%);
+  transform: translateX(-120%);
+  transition: transform 0.7s ease;
+  pointer-events: none;
+}
+.vitrine:hover::after { transform: translateX(120%); }
+
+/* Золотой орнамент-ромб в разделителях секций */
+.section-head .rule {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+.section-head .rule::before {
+  content: "";
+  width: 7px;
+  height: 7px;
+  transform: rotate(45deg);
+  background: var(--gold);
+  flex: none;
+}
+.section-head .rule::after {
+  content: "";
+  height: 1px;
+  flex: 1;
+  background: linear-gradient(90deg, var(--gold-dim), transparent);
+}
+
+/* Прогресс чтения */
+.read-progress {
+  position: fixed;
+  top: 0;
+  left: 0;
+  height: 3px;
+  width: 0;
+  background: linear-gradient(90deg, var(--gold), var(--gold-bright));
+  z-index: 60;
+  transition: width 0.08s linear;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .hero__veil::after { animation: none; }
+  .vitrine::after { display: none; }
+  .read-progress { transition: none; }
+}

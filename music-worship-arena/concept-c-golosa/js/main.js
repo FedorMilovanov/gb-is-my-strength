@@ -65,6 +65,84 @@
     });
   });
 
+  // --- Лента эпох: панель управления, прогресс, клавиатура ---
+  document.querySelectorAll('.epochs-rail').forEach(function (rail) {
+    var panel = document.createElement('div');
+    panel.className = 'rail-panel';
+    panel.innerHTML =
+      '<button class="rail-btn" type="button" data-dir="-1" aria-label="Предыдущие эпохи">' +
+      '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><polyline points="15 18 9 12 15 6"/></svg></button>' +
+      '<div class="rail-track" aria-hidden="true"><div class="rail-bar"></div></div>' +
+      '<button class="rail-btn" type="button" data-dir="1" aria-label="Следующие эпохи">' +
+      '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><polyline points="9 18 15 12 9 6"/></svg></button>';
+    rail.parentNode.insertBefore(panel, rail.nextSibling);
+    var bar = panel.querySelector('.rail-bar');
+
+    var sync = function () {
+      var max = rail.scrollWidth - rail.clientWidth;
+      var frac = max > 0 ? rail.scrollLeft / max : 1;
+      bar.style.width = (10 + frac * 90) + '%';
+    };
+    rail.addEventListener('scroll', sync, { passive: true });
+    window.addEventListener('resize', sync);
+    sync();
+
+    panel.querySelectorAll('.rail-btn').forEach(function (btn) {
+      btn.addEventListener('click', function () {
+        var dir = Number(btn.dataset.dir);
+        rail.scrollBy({ left: dir * Math.min(rail.clientWidth * 0.8, 640),
+                        behavior: reduceMotion ? 'auto' : 'smooth' });
+      });
+    });
+
+    rail.addEventListener('keydown', function (e) {
+      if (e.key === 'ArrowRight') { e.preventDefault(); rail.scrollBy({ left: 320, behavior: reduceMotion ? 'auto' : 'smooth' }); }
+      if (e.key === 'ArrowLeft')  { e.preventDefault(); rail.scrollBy({ left: -320, behavior: reduceMotion ? 'auto' : 'smooth' }); }
+      if (e.key === 'Home') { e.preventDefault(); rail.scrollTo({ left: 0, behavior: reduceMotion ? 'auto' : 'smooth' }); }
+      if (e.key === 'End')  { e.preventDefault(); rail.scrollTo({ left: rail.scrollWidth, behavior: reduceMotion ? 'auto' : 'smooth' }); }
+    });
+  });
+
+  // --- Счётчики фактов (по появлению) ---
+  var counters = document.querySelectorAll('.n[data-count]');
+  if (counters.length && !reduceMotion && 'IntersectionObserver' in window) {
+    var cio = new IntersectionObserver(function (entries) {
+      entries.forEach(function (en) {
+        if (!en.isIntersecting) return;
+        cio.unobserve(en.target);
+        var el = en.target;
+        var target = Number(el.dataset.count);
+        var t0 = null;
+        var dur = 900;
+        var step = function (ts) {
+          if (!t0) t0 = ts;
+          var k = Math.min((ts - t0) / dur, 1);
+          var eased = 1 - Math.pow(1 - k, 3);
+          el.textContent = String(Math.round(target * eased));
+          if (k < 1) requestAnimationFrame(step);
+          else el.textContent = String(target);
+        };
+        requestAnimationFrame(step);
+      });
+    }, { threshold: 0.4 });
+    counters.forEach(function (el) { cio.observe(el); });
+  }
+
+  // --- Прогресс чтения (статья) ---
+  var bar2 = document.getElementById('readProgress');
+  if (bar2) {
+    var tick2 = false;
+    var update2 = function () {
+      var h = document.documentElement.scrollHeight - window.innerHeight;
+      bar2.style.width = (h > 0 ? (window.scrollY / h) * 100 : 0) + '%';
+      tick2 = false;
+    };
+    window.addEventListener('scroll', function () {
+      if (!tick2) { tick2 = true; requestAnimationFrame(update2); }
+    }, { passive: true });
+    update2();
+  }
+
   // --- Появление блоков ---
   var reveals = document.querySelectorAll('.reveal');
   if (!reduceMotion && 'IntersectionObserver' in window) {
