@@ -135,6 +135,10 @@ html.dark ::selection { background: #d4a574; color: #0e1116; }
 .gbs-rail.is-folded .gbs-rail-foot {
   flex-direction: column; align-items: center; gap: 6px; padding: 10px 0;
   border-top: 1px solid rgba(255, 255, 255, .08); border-right: 0;
+  margin-top: auto;
+}
+.gbs-rail.is-folded .gbs-rail-menu-btn {
+  margin-right: 0; padding-right: 0; border-right: 0; border-radius: 50%; width: 36px;
 }
 
 /* прогресс серии: кольцо 44px, r=18, dasharray 113 (канон) */

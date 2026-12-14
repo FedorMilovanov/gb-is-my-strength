@@ -176,11 +176,13 @@
   });
 
   var rail = document.getElementById('gbsRail');
+  // канон: компактность рейла живёт в sessionStorage (gb:reader-integrated-rail:compact)
+  try { localStorage.removeItem('gb:rail:folded'); localStorage.removeItem('gb:rail:toc-collapsed'); } catch (e) { /* noop */ }
   function toggleFold() {
     if (!rail) return;
     var folded = rail.classList.toggle('is-folded');
     document.documentElement.classList.toggle('is-rail-folded', folded);
-    try { localStorage.setItem('gb:rail:folded', folded ? '1' : '0'); } catch (e) { /* noop */ }
+    try { sessionStorage.setItem('gb:rail:folded', folded ? '1' : '0'); } catch (e) { /* noop */ }
     document.querySelectorAll('.gbs-rail-fold, .gbs-corner-fold').forEach(function (b) {
       b.setAttribute('aria-expanded', String(!folded));
     });
@@ -190,7 +192,7 @@
   });
   if (rail) {
     var folded = false;
-    try { folded = localStorage.getItem('gb:rail:folded') === '1'; } catch (e) { /* noop */ }
+    try { folded = sessionStorage.getItem('gb:rail:folded') === '1'; } catch (e) { /* noop */ }
     if (folded) {
       rail.classList.add('is-folded');
       document.documentElement.classList.add('is-rail-folded');
@@ -201,12 +203,12 @@
   var current = document.querySelector('.gbs2-current');
   if (tocToggle && current) {
     var collapsed = false;
-    try { collapsed = localStorage.getItem('gb:rail:toc-collapsed') === '1'; } catch (e) { /* noop */ }
+    try { collapsed = sessionStorage.getItem('gb:rail:toc-collapsed') === '1'; } catch (e) { /* noop */ }
     if (collapsed) { current.classList.add('toc-collapsed'); tocToggle.setAttribute('aria-expanded', 'false'); }
     tocToggle.addEventListener('click', function () {
       var c = current.classList.toggle('toc-collapsed');
       tocToggle.setAttribute('aria-expanded', String(!c));
-      try { localStorage.setItem('gb:rail:toc-collapsed', c ? '1' : '0'); } catch (e) { /* noop */ }
+      try { sessionStorage.setItem('gb:rail:toc-collapsed', c ? '1' : '0'); } catch (e) { /* noop */ }
     });
   }
 
