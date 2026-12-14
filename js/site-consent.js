@@ -224,7 +224,7 @@
       document.head.appendChild(style);
       menu = el('section', { class: 'gb-consent', role: 'region', 'aria-labelledby': 'gb-consent-title', 'aria-describedby': 'gb-consent-description', hidden: '' });
       var card = el('div', { class: 'gb-consent__card' });
-      card.appendChild(el('h2', { id: 'gb-consent-title' }, 'Настройки аналитики'));
+      card.appendChild(el('h2', { id: 'gb-consent-title', 'data-gb-no-heading-anchor': '' }, 'Настройки аналитики'));
       card.appendChild(el('p', { id: 'gb-consent-description' }, 'Аналитика отключена, пока вы сами её не разрешите. Отказ доступен так же просто, как согласие.'));
       var options = el('label', { class: 'gb-consent__option' });
       var analytics = el('input', { type: 'checkbox', id: 'gb-consent-analytics' });

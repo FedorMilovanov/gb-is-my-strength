@@ -49,7 +49,7 @@ jobs:
         run: |
           mkdir -p reports
           set +e
-          node scripts/home-browser-lifecycle-contract.mjs 2>&1 | tee reports/home-browser-lifecycle-contract.log
+          xvfb-run -a node scripts/home-browser-lifecycle-contract.mjs 2>&1 | tee reports/home-browser-lifecycle-contract.log
           result=${PIPESTATUS[0]}
           if [ "$result" -ne 0 ]; then
             detail=$(tail -n 35 reports/home-browser-lifecycle-contract.log | tr '\n' ' ' | sed 's/%/%25/g; s/\r/%0D/g')
