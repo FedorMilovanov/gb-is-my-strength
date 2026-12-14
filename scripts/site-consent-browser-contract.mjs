@@ -115,6 +115,7 @@ const server = http.createServer((req, res) => {
     await quizPage.goto(BASE + '/articles/dzhon-gill-chast-1-chelovek/', { waitUntil: 'domcontentloaded' });
     const quizSurface = quizPage.locator('#gbAnalyticsStudy');
     await quizSurface.waitFor({ state: 'visible' });
+    await quizPage.waitForFunction(() => document.querySelector('#gbAnalyticsStudy')?.dataset.gbStudyReady === '1');
     await quizSurface.locator(':scope > summary').click();
     assert.equal(await quizSurface.evaluate(node => node.open), true, 'quiz disclosure opens through its native summary control');
     await quizPage.locator('.gb-study-options button').first().waitFor({ state: 'visible' });
