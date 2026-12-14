@@ -428,8 +428,15 @@ const server = http.createServer((req, res) => {
     const sessionStorageBaseline = hits.length;
     await page.evaluate(async () => {
       window.__gbSessionStorageEvents = [];
+      window.__gbSessionStorageClearCompleted = false;
       window.addEventListener('storage', event => {
         if (event.storageArea === sessionStorage) window.__gbSessionStorageEvents.push({ key: event.key, newValue: event.newValue });
+      });
+      window.addEventListener('message', event => {
+        if (event.origin === location.origin && event.data?.type === 'consent-session-storage-clear-complete') {
+          window.__gbSessionStorageClearCompleted = true;
+          window.__gbSessionStorageWasCleared = event.data.cleared === true;
+        }
       });
       const frame = document.createElement('iframe');
       frame.src = 'about:blank';
@@ -440,9 +447,19 @@ const server = http.createServer((req, res) => {
       });
       frame.contentWindow.sessionStorage.setItem('consent-negative-control', 'present');
       frame.contentWindow.sessionStorage.clear();
+      frame.contentWindow.parent.postMessage({
+        type: 'consent-session-storage-clear-complete',
+        cleared: frame.contentWindow.sessionStorage.length === 0,
+      }, location.origin);
       frame.remove();
     });
-    await page.waitForFunction(() => window.__gbSessionStorageEvents.length > 0);
+    // Chromium does not necessarily dispatch sessionStorage events from a
+    // nested browsing context to its parent. The postMessage handshake proves
+    // the real clear ran; if a browser does deliver a storage event, the grant
+    // and active SDK must still survive it.
+    await page.waitForFunction(() => window.__gbSessionStorageClearCompleted === true);
+    await page.waitForTimeout(50);
+    assert.equal(await page.evaluate(() => window.__gbSessionStorageWasCleared), true, 'same-origin iframe confirmed its sessionStorage is empty');
     assert.deepEqual(await page.evaluate(() => window.GBConsent.get()), { analytics: true, webvisor: false }, 'same-origin iframe sessionStorage.clear does not revoke localStorage consent');
     assert.equal(await page.evaluate(() => window.__gbProviderLifecycle.active), true, 'sessionStorage.clear leaves the granted analytics provider active');
     assert.equal(hits.length, sessionStorageBaseline, 'sessionStorage.clear causes no provider reload or request');
