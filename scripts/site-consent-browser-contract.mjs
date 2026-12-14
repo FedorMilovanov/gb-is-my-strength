@@ -112,7 +112,7 @@ const server = http.createServer((req, res) => {
     const quizContext = await browser.newContext();
     await interceptProvider(quizContext);
     const quizPage = await quizContext.newPage();
-    await quizPage.goto(BASE + '/articles/hermenevticheskaya-otsenka-hristotsentrichnoy-germenevtiki/', { waitUntil: 'domcontentloaded' });
+    await quizPage.goto(BASE + '/articles/dzhon-gill-chast-1-chelovek/', { waitUntil: 'domcontentloaded' });
     const quizLauncher = quizPage.locator('.gb-study-inline-launch');
     await quizLauncher.waitFor({ state: 'visible' });
     await quizLauncher.click();

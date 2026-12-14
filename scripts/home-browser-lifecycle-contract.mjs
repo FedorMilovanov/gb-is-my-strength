@@ -693,6 +693,7 @@ async function runBrowser(browserName, browserType, baseUrl) {
   const ignoredDiagnostics = [];
   const navigationState = { allowPagefindAbort: false };
   const expectedNavigationAborts = new WeakSet();
+  const yandexTagRequests = [];
   const pagefindState = {
     bootstrapActive: false,
     headAbortCount: 0,
@@ -711,6 +712,9 @@ async function runBrowser(browserName, browserType, baseUrl) {
     if (response.status() >= 400) runtimeErrors.push(`HTTP ${response.status()} ${response.url()}`);
   });
   page.on('request', (request) => {
+    if (/\/metrika\/tag\.js(?:\?|$)/i.test(request.url())) yandexTagRequests.push({
+      url: request.url(), method: request.method(), resourceType: request.resourceType(),
+    });
     if (navigationState.allowPagefindAbort && isExpectedPagefindRequest(request, baseUrl)) {
       expectedNavigationAborts.add(request);
     }
@@ -779,7 +783,7 @@ async function runBrowser(browserName, browserType, baseUrl) {
     assert.ok(pagefindState.headAbortCount <= 1, 'Pagefind bootstrap emitted duplicate successful HEAD aborts');
     assert.ok(
       externalServiceFixtures.some((fixture) => fixture.service === 'yandex-metrika-tag' && fixture.resourceType === 'script'),
-      'Yandex Metrika test fixture did not intercept the exact third-party tag script',
+      `Yandex Metrika test fixture did not intercept the tag script; observed=${JSON.stringify(yandexTagRequests)} fixtures=${JSON.stringify(externalServiceFixtures.filter((fixture) => fixture.service === 'yandex-metrika-tag'))}`,
     );
     const cancelledCounterPixels = externalServiceFixtures.filter(
       (fixture) => fixture.service === 'yandex-metrika-counter-pixel-cancelled',
