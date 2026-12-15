@@ -433,49 +433,6 @@ a:hover { color: var(--red); }
 
 /* ---------- Psalm tones widget ---------- */
 
-.tones-wrap {
-  display: grid;
-  grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr);
-  gap: clamp(26px, 4vw, 60px);
-  align-items: center;
-}
-
-.tone-grid {
-  display: grid;
-  grid-template-columns: repeat(4, 1fr);
-  gap: 12px;
-}
-
-.tone-btn {
-  border: 1.5px solid var(--rule);
-  background: var(--paper);
-  color: var(--ink);
-  padding: 16px 12px 14px;
-  cursor: pointer;
-  font-family: var(--serif);
-  text-align: center;
-  transition: border-color 0.15s ease, background 0.15s ease;
-}
-
-.tone-btn .n { display: block; font-size: 30px; font-weight: 700; line-height: 1; }
-.tone-btn .t {
-  display: block;
-  margin-top: 7px;
-  font-family: var(--mono);
-  font-size: 9.5px;
-  letter-spacing: 0.16em;
-  text-transform: uppercase;
-  color: var(--muted);
-}
-
-.tone-btn:hover { border-color: var(--red); }
-.tone-btn[aria-pressed='true'] {
-  background: var(--red);
-  border-color: var(--red);
-  color: var(--paper);
-}
-.tone-btn[aria-pressed='true'] .t { color: var(--paper); }
-
 .tone-display {
   border: 1.5px solid var(--ink);
   background: var(--paper);
@@ -692,63 +649,6 @@ a:hover { color: var(--red); }
 }
 
 .medallion p { color: var(--muted); font-size: 13.5px; margin: 12px 0 0; text-align: left; }
-
-/* ---------- Audio stamps ---------- */
-
-.stamps {
-  display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
-  gap: 20px;
-}
-
-.stamp-card {
-  border: 1.5px dashed var(--rule);
-  background: var(--paper);
-  padding: 26px 24px;
-  position: relative;
-}
-
-.stamp {
-  position: absolute;
-  top: 18px;
-  right: 14px;
-  border: 2.5px solid var(--red);
-  color: var(--red);
-  font-family: var(--mono);
-  font-size: 10px;
-  letter-spacing: 0.22em;
-  text-transform: uppercase;
-  padding: 7px 12px;
-  transform: rotate(-8deg);
-  opacity: 0.85;
-  border-radius: 3px;
-}
-
-.stamp-card h3 {
-  font-family: var(--serif);
-  font-size: 21px;
-  margin: 34px 0 6px;
-  max-width: 12ch;
-}
-
-.stamp-card .meta {
-  font-family: var(--mono);
-  font-size: 11px;
-  color: var(--faint);
-  letter-spacing: 0.08em;
-}
-
-.staff {
-  margin-top: 18px;
-  width: 100%;
-  height: 74px;
-}
-
-.stamp-card .note {
-  margin: 12px 0 0;
-  color: var(--muted);
-  font-size: 13.5px;
-}
 
 /* ---------- Article teaser ---------- */
 
@@ -1093,8 +993,7 @@ a:hover { color: var(--red); }
 
 @media (max-width: 1024px) {
   .intro-grid { grid-template-columns: 1fr; }
-  .tones-wrap { grid-template-columns: 1fr; }
-  .catalog, .stamps { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .catalog { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .medallions { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .teaser .cols { grid-template-columns: 1fr; }
   .a-layout { grid-template-columns: 1fr; }
@@ -1110,22 +1009,19 @@ a:hover { color: var(--red); }
   .m-links { display: none; }
   .burger { display: inline-flex; align-items: center; justify-content: center; }
   .masthead__frame { padding: 26px 20px; outline-offset: 3px; }
-  .catalog, .stamps, .songbook, .medallions { grid-template-columns: 1fr; }
-  .tone-grid { grid-template-columns: repeat(2, 1fr); }
+  .catalog, .songbook, .medallions { grid-template-columns: 1fr; }
   .toc-row { grid-template-columns: 48px minmax(0, 1fr); }
   .toc-row p { grid-column: 1 / -1; }
   .a-head { padding: 40px 18px 30px; }
   .a-layout { padding: 38px 18px 28px; }
   .a-body { font-size: 17.5px; }
   .colophon .cols { grid-template-columns: 1fr; }
-  .stamp { position: static; display: inline-block; margin-bottom: 12px; transform: rotate(-4deg); }
-  .stamp-card h3 { margin-top: 6px; }
 }
 
 @media (prefers-reduced-motion: reduce) {
   html { scroll-behavior: auto; }
   .js .reveal { opacity: 1; transform: none; transition: none; }
-  .btn, .tone-btn, .toc-row { transition: none; }
+  .btn, .toc-row { transition: none; }
 }
 
 /* ============================= v2: polish ============================= */
@@ -1142,11 +1038,11 @@ body::before {
 }
 
 /* Letterpress: карточки «вдавливаются» в бумагу, при наведении приподнимаются */
-.stamp-card, .catalog-card, .song-card, .medallion, .tone-display,
+.catalog-card, .song-card, .medallion, .tone-display,
 .toc-row, .chronicle, .plate, .side-card, .fact-card {
   transition: transform 0.18s ease, box-shadow 0.18s ease, border-color 0.18s ease;
 }
-.stamp-card:hover, .catalog-card:hover, .song-card:hover, .medallion:hover,
+.catalog-card:hover, .song-card:hover, .medallion:hover,
 .toc-row:hover, .plate:hover {
   transform: translateY(-2px);
   box-shadow: 0 10px 26px rgba(29, 24, 16, 0.14);
@@ -1154,9 +1050,6 @@ body::before {
 .catalog-card:hover, .song-card:hover, .medallion:hover {
   border-color: var(--red);
 }
-
-/* Мелодический контур в схеме тонов */
-#toneContour { pointer-events: none; }
 
 /* Прогресс чтения статьи */
 .read-progress {
@@ -1179,12 +1072,11 @@ body::before {
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .stamp-card, .catalog-card, .song-card, .medallion, .tone-display,
+  .catalog-card, .song-card, .medallion, .tone-display,
   .toc-row, .chronicle, .plate, .side-card, .fact-card {
     transition: none;
   }
   .read-progress { transition: none; }
-  #toneContour { stroke-dasharray: none !important; stroke-dashoffset: 0 !important; transition: none !important; }
 }
 
 
@@ -1277,46 +1169,6 @@ body::before {
 .x-extra .x-note { margin: 0 0 8px; font-size: 14.5px; line-height: 1.55; color: var(--muted, #6b5c46); }
 .x-extra .src { font-size: 12px; letter-spacing: 0.04em; color: var(--muted, #6b5c46); margin: 0; }
 
-/* Демо-плеер (визуализация без звука) */
-.play--demo {
-  cursor: pointer;
-  transition: background 0.15s ease, color 0.15s ease, border-color 0.15s ease, transform 0.15s ease;
-}
-.play--demo:hover, .play--demo:focus-visible {
-  background: var(--red, #bd2b1a);
-  color: #f6efdf;
-  transform: scale(1.06);
-}
-.is-playing .play--demo {
-  background: var(--red, #bd2b1a);
-  color: #f6efdf;
-}
-.is-playing .play--demo svg { display: none; }
-.is-playing .play--demo::after {
-  content: "II";
-  font: 700 13px/1 var(--ui, sans-serif);
-  letter-spacing: 1px;
-}
-.demo-row { display: flex; align-items: center; gap: 12px; margin-top: 12px; }
-.demo-bar {
-  flex: 1;
-  height: 4px;
-  min-width: 80px;
-  border-radius: 3px;
-  background: rgba(189, 43, 26, 0.16);
-  overflow: hidden;
-  position: relative;
-}
-.demo-bar::before {
-  content: "";
-  position: absolute;
-  inset: 0;
-  width: 0;
-  background: var(--red, #bd2b1a);
-}
-.is-playing .demo-bar::before { animation: demoFill 18s linear forwards; }
-@keyframes demoFill { from { width: 0; } to { width: 100%; } }
-
 /* Кнопка «наверх» */
 .to-top {
   position: fixed;
@@ -1343,8 +1195,6 @@ body::before {
 
 @media (prefers-reduced-motion: reduce) {
   .to-top { transition: none; transform: none; }
-  .is-playing .demo-bar::before { animation: none; width: 100%; }
-  .play--demo { transition: none; }
 }
 
 /* Еврейский текст */
@@ -1474,3 +1324,42 @@ html[data-theme="sepia"] .d-bar { background: color-mix(in srgb,var(--paper) 94%
 .archive-reference a, .x-extra .src a { overflow-wrap: anywhere; }
 .x-extra .frag [lang] { font-style: normal; font-size: 1.08em; color: var(--ink); }
 @media (max-width:720px) { .archive-reference { padding: 16px; } }
+
+/* CANTUS W06 — sourced melodic register; no decorative pseudo-score. */
+.tone-study { display: grid; gap: 24px; }
+.tone-intro { max-width: 76ch; margin: 0; color: var(--ink-2); }
+.tone-structure { display: grid; grid-template-columns: repeat(5,minmax(0,1fr)); border-block: 1px solid var(--rule); }
+.tone-structure > div { min-width: 0; padding: 18px 12px; border-inline-end: 1px solid var(--rule-soft); }
+.tone-structure > div:last-child { border-inline-end: 0; }
+.tone-structure b,.tone-structure > div > span:last-child { display: block; }
+.tone-structure b { font: 600 18px/1.3 var(--serif); margin: 8px 0; }
+.tone-structure > div > span:last-child { font-size: 13px; color: var(--muted); line-height: 1.5; }
+.tone-structure .rubric { letter-spacing: .06em; font-size: 10px; overflow-wrap: anywhere; }
+.tone-register { display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); gap: 10px 24px; align-items: start; }
+.tone-entry { background: var(--paper); border-block-end: 1px solid var(--rule); }
+.tone-entry summary { display: grid; grid-template-columns: 42px minmax(0,1fr) 24px; align-items: center; gap: 10px; padding: 12px; min-height: 54px; cursor: pointer; list-style: none; }
+.tone-entry summary::-webkit-details-marker { display: none; }
+.tone-entry summary::after { content: "+"; color: var(--red); text-align: center; }
+.tone-entry[open] summary::after { content: "−"; }
+.tone-entry[open] summary { background: var(--paper-2); }
+.tone-number { font: 600 25px/1 var(--serif); color: var(--red); }
+.tone-recitation { font-size: 15px; }
+.tone-entry-body { padding: 16px 14px; color: var(--ink-2); font-size: 14px; }
+.tone-entry-body p { margin: 6px 0; }
+.tone-notes { font: 600 20px/1.5 var(--serif); color: var(--ink); }
+.tone-source { padding: 18px 20px; border-inline-start: 2px solid var(--red); background: var(--paper-2); color: var(--muted); font-size: 14px; }
+.tone-source p { margin: 0 0 12px; max-width: 82ch; }
+.tone-source a { display: block; overflow-wrap: anywhere; }
+.audio-plan { display: grid; grid-template-columns: repeat(3,minmax(0,1fr)); gap: 20px; }
+.audio-topic { display: flex; flex-direction: column; border-block-start: 2px solid var(--rule); padding: 20px 8px; }
+.audio-topic h3 { font: 600 23px/1.25 var(--serif); margin: 10px 0; }
+.audio-topic p { color: var(--ink-2); font-size: 15px; margin: 0 0 16px; }
+.audio-topic a { margin-top: auto; font-size: 14px; }
+@media (max-width: 720px) {
+  .tone-structure { grid-template-columns: 1fr; }
+  .tone-structure > div { padding: 10px 4px; display: grid; grid-template-columns: minmax(0,1fr) minmax(0,1fr); gap: 4px 10px; border-inline-end: 0; border-block-end: 1px solid var(--rule-soft); }
+  .tone-structure > div:last-child { border-block-end: 0; }
+  .tone-structure b { margin: 0; font-size: 17px; }
+  .tone-structure > div > span:last-child { grid-column: 2; }
+  .tone-register,.audio-plan { grid-template-columns: 1fr; }
+}

@@ -1,4 +1,4 @@
-/* PSALMVS — рантайл издания: тема, меню, псалмовые тоны, появление блоков. */
+/* PSALMVS — рантайл издания: меню, появление блоков и просмотр изображений. */
 (function () {
   'use strict';
 
@@ -6,122 +6,6 @@
 
   // --- Общие предпочтения изолированного preview ---
   var ui = window.GBMusicPreview;
-  // --- Псалмовые тоны ---
-  var TONES = {
-    1: {
-      title: 'Тон I — «Первый»',
-      text: 'Один из самых употребительных тонов западного псалмопения: спокойная речитация и светлый каденс. Формула служила «мелодией фона» — текст псалма оставался главным.',
-      formula: 'tenor: ре · mediatio: ре → фа · terminatio: ля ↓ ре',
-      tenor: 70, mediant: 50, term: 70,
-    },
-    2: {
-      title: 'Тон II — «Второй»',
-      text: 'Низкий, созерцательный тон: каденс опускается вниз. В средневековых уставах им часто пели псалмы вечерних часов.',
-      formula: 'tenor: до · mediatio: до → ми · terminatio: ре ↓ до',
-      tenor: 90, mediant: 70, term: 90,
-    },
-    3: {
-      title: 'Тон III — «Третий»',
-      text: 'Тон с напряжённым подъёмом: в каденсе мелодия вздымается, а затем возвращается к тону речитации. Традиционно — тон покаянных песнопений.',
-      formula: 'tenor: ми♭ · mediatio: ми♭ → ля · terminatio: соль ↓ ми♭',
-      tenor: 70, mediant: 30, term: 70,
-    },
-    4: {
-      title: 'Тон IV — «Четвёртый»',
-      text: 'Самый низкий по тенору тон, с мягким нисходящим каденсом. В схеме осмогласия ему соответствует «тетартос».',
-      formula: 'tenor: фа · mediatio: фа → соль · terminatio: ми ↓ фа',
-      tenor: 90, mediant: 70, term: 90,
-    },
-    5: {
-      title: 'Тон V — «Пятый»',
-      text: 'Светлый, «триумфальный» тон: простая речитация и каденс вверх. Им часто пели псалмы хвалы.',
-      formula: 'tenor: соль · mediatio: соль → си♭ · terminatio: до ↓ соль',
-      tenor: 50, mediant: 30, term: 50,
-    },
-    6: {
-      title: 'Тон VI — «Шестой»',
-      text: 'Гибкий тон со средним регистром; в трактатах о музыке его называют тоном «сладкого звучания».',
-      formula: 'tenor: фа · mediatio: фа → ля · terminatio: соль ↓ фа',
-      tenor: 70, mediant: 50, term: 70,
-    },
-    7: {
-      title: 'Тон VII — «Седьмой»',
-      text: 'Тон с длинным восходящим каденсом — «близнец» восьмого в схеме осмогласия. Известен как тон торжественных антифонов.',
-      formula: 'tenor: соль · mediatio: соль → до · terminatio: си♭ ↓ соль',
-      tenor: 50, mediant: 30, term: 50,
-    },
-    8: {
-      title: 'Тон VIII — «Восьмой»',
-      text: 'Завершающий тон системы: устойчивый, с ясным каденсом вниз. Восьмой тон «закрывает» цикл и возвращает к началу.',
-      formula: 'tenor: соль · mediatio: соль → си♭ · terminatio: ля ↓ соль',
-      tenor: 50, mediant: 70, term: 50,
-    },
-  };
-
-  var toneBtns = document.querySelectorAll('.tone-btn');
-  var toneTitle = document.getElementById('toneTitle');
-  var toneText = document.getElementById('toneText');
-  var toneFormula = document.getElementById('toneFormula');
-  var mediantDot = document.getElementById('mediantDot');
-  var termDot = document.getElementById('termDot');
-  var tenorDots = document.getElementById('tenorDots');
-  var contour = document.getElementById('toneContour');
-  var toneMotion = !(window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches);
-
-  function drawTenor(y) {
-    if (!tenorDots) return;
-    var s = '';
-    for (var x = 40; x <= 170; x += 26) {
-      s += '<circle cx="' + x + '" cy="' + y + '" r="3.2"/>';
-    }
-    tenorDots.innerHTML = s;
-  }
-
-  function drawContour(t) {
-    if (!contour) return;
-    var pts = [
-      [40, t.tenor], [170, t.tenor], [196, t.mediant], [230, t.tenor],
-      [392, t.term], [432, t.term]
-    ].map(function (p) { return p[0] + ',' + p[1]; }).join(' ');
-    contour.setAttribute('points', pts);
-    if (toneMotion) {
-      contour.style.transition = 'none';
-      contour.style.strokeDasharray = '900';
-      contour.style.strokeDashoffset = '900';
-      requestAnimationFrame(function () {
-        requestAnimationFrame(function () {
-          contour.style.transition = 'stroke-dashoffset .8s ease';
-          contour.style.strokeDashoffset = '0';
-        });
-      });
-    } else {
-      contour.style.strokeDasharray = 'none';
-      contour.style.strokeDashoffset = '0';
-    }
-  }
-
-  function selectTone(n) {
-    var t = TONES[n];
-    if (!t) return;
-    toneBtns.forEach(function (b) {
-      b.setAttribute('aria-pressed', b.dataset.tone === String(n) ? 'true' : 'false');
-    });
-    if (toneTitle) toneTitle.textContent = t.title;
-    if (toneText) toneText.textContent = t.text;
-    if (toneFormula) toneFormula.textContent = t.formula;
-    drawTenor(t.tenor);
-    if (mediantDot) mediantDot.setAttribute('cy', String(t.mediant));
-    if (termDot) termDot.setAttribute('cy', String(t.term));
-    drawContour(t);
-  }
-
-  toneBtns.forEach(function (b) {
-    b.addEventListener('click', function () {
-      selectTone(Number(b.dataset.tone));
-    });
-  });
-  if (toneBtns.length) selectTone(1);
-
   // --- Появление блоков ---
   var reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
   var reveals = document.querySelectorAll('.reveal');
@@ -196,23 +80,6 @@
     lb.addEventListener('click', function (e) { if (e.target === lb || e.target.tagName === 'FIGURE') lbShut(); });
 
   }
-
-  // --- Демо-плеер: волна и прогресс без звука (честная визуальная демонстрация) ---
-  document.querySelectorAll('.play--demo').forEach(function (btn) {
-    var card = btn.closest('.stub') || btn.closest('.pl');
-    if (!card) return;
-    btn.addEventListener('click', function () {
-      var playing = card.classList.toggle('is-playing');
-      btn.setAttribute('aria-pressed', playing ? 'true' : 'false');
-      btn.setAttribute('aria-label', playing ? 'Остановить демо-визуализацию' : 'Демо-визуализация без звука');
-    });
-    var bar = card.querySelector('.demo-bar');
-    if (bar) bar.addEventListener('animationend', function () {
-      card.classList.remove('is-playing');
-      btn.setAttribute('aria-pressed', 'false');
-      btn.setAttribute('aria-label', 'Демо-визуализация без звука');
-    });
-  });
 
   // --- Кнопка «наверх» ---
   var toTop = document.createElement('button');

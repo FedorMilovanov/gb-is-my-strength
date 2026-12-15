@@ -12,7 +12,7 @@
 <meta name="description" content="Историко-редакционный отдел о христианском пении: раннее богослужение, псалмопение, гимнографы, Реформация, первоисточники. Демонстрационный концепт «Псалтирь» (PSALMVS).">
 <link rel="stylesheet" href="/fonts/fonts.css">
 <link rel="stylesheet" href="../css/dept.css?v=20261215-cantus-w02">
-<link rel="stylesheet" href="css/main.css?v=20261215-cantus-w05">
+<link rel="stylesheet" href="css/main.css?v=20261215-cantus-w06">
 <script>
 try {
   var a=JSON.parse(localStorage.getItem('gb:arena:music:preferences:v1')||'{}')||{};
@@ -114,7 +114,7 @@ try {
 
       <div class="masthead__meta">
         <span>Основано на первоисточниках</span>
-        <span>8 тонов · учебные схемы</span>
+        <span>8 тонов · интонации</span>
         <span>150 псалмов · 5 книг</span>
       </div>
     </div>
@@ -177,7 +177,7 @@ try {
       <nav class="toc-table reveal" aria-label="Содержание издания">
         <a class="toc-row" href="#tony">
           <span class="no" aria-hidden="true">I</span>
-          <div><h3>Псалмовые тоны</h3><div class="mini">8 учебных схем</div></div>
+          <div><h3>Псалмовые тоны</h3><div class="mini">8 интонаций</div></div>
           <p>Речитация, медианта и терминатив в западной традиции.</p>
           <span class="folio" aria-hidden="true">→</span>
         </a>
@@ -214,7 +214,7 @@ try {
         <a class="toc-row" href="#audio">
           <span class="no" aria-hidden="true">VII</span>
           <div><h3>Аудиоархив</h3><div class="mini">В подготовке</div></div>
-          <p>Макеты будущих записей; без воспроизведения звука.</p>
+          <p>Программа будущих исследований и записей; аудио пока нет.</p>
           <span class="folio" aria-hidden="true">→</span>
         </a>
         <a class="toc-row" href="#statya">
@@ -233,52 +233,56 @@ try {
       <div class="head-row">
         <h2>Восемь тонов псалмопения</h2>
         <div class="fill" aria-hidden="true"></div>
-        <span class="rubric rubric--muted">Нажмите на тон</span>
+        <span class="rubric rubric--muted">Интонации и источники</span>
       </div>
 
-      <div class="tones-wrap reveal">
-        <div>
-          <p style="max-width:58ch;color:var(--muted);margin-top:0">
-            Латинская традиция распевала псалмы по простым формулам — «тонам»:
-            речитация на одном тоне, два каденса (медианта и терминатив) и
-            своя окраска для каждого из восьми ладов. Ниже — рабочая схема:
-            выберите тон, чтобы увидеть его строение.
-          </p>
-          <div class="tone-grid" role="group" aria-label="Псалмовые тоны">
-            <button class="tone-btn" type="button" data-tone="1" aria-pressed="true"><span class="n">I</span><span class="t">Первый</span></button>
-            <button class="tone-btn" type="button" data-tone="2" aria-pressed="false"><span class="n">II</span><span class="t">Второй</span></button>
-            <button class="tone-btn" type="button" data-tone="3" aria-pressed="false"><span class="n">III</span><span class="t">Третий</span></button>
-            <button class="tone-btn" type="button" data-tone="4" aria-pressed="false"><span class="n">IV</span><span class="t">Четвёртый</span></button>
-            <button class="tone-btn" type="button" data-tone="5" aria-pressed="false"><span class="n">V</span><span class="t">Пятый</span></button>
-            <button class="tone-btn" type="button" data-tone="6" aria-pressed="false"><span class="n">VI</span><span class="t">Шестой</span></button>
-            <button class="tone-btn" type="button" data-tone="7" aria-pressed="false"><span class="n">VII</span><span class="t">Седьмой</span></button>
-            <button class="tone-btn" type="button" data-tone="8" aria-pressed="false"><span class="n">VIII</span><span class="t">Восьмой</span></button>
-          </div>
+      <div class="tone-study reveal">
+        <p class="tone-intro">В западной традиции псалмовый тон — мелодическая формула для пения стихов. Интонация вводит речитацию; в середине и конце стиха звучат каденции. Ниже — строение формулы и восемь начальных интонаций по историческому справочнику, а не реконструкция древнего напева.</p>
+        <div class="tone-structure" aria-label="Строение псалмового тона">
+          <div><span class="rubric">01 · Initium</span><b>Интонация</b><span>Вход в речитацию</span></div>
+          <div><span class="rubric">02 · Tenor</span><b>Речитация</b><span>Первое полустишие</span></div>
+          <div><span class="rubric">03 · Mediatio</span><b>Средняя каденция</b><span>Разделение стиха</span></div>
+          <div><span class="rubric">04 · Tenor</span><b>Речитация</b><span>Второе полустишие</span></div>
+          <div><span class="rubric">05 · Terminatio</span><b>Конечная каденция</b><span>Завершение</span></div>
         </div>
-
-        <div class="tone-display" id="toneDisplay" aria-live="polite">
-          <span class="rubric">Схема тона</span>
-          <h3 id="toneTitle">Тон I — «Первый»</h3>
-          <p id="toneText">Один из самых употребительных тонов западного псалмопения: спокойная речитация и светлый каденс. Формула служила «мелодией фона» — текст псалма оставался главным.</p>
-          <svg viewBox="0 0 460 130" role="img" aria-label="Схема распева: речитация на одном тоне, медианта и терминатив">
-            <g stroke="currentColor" stroke-opacity="0.35" stroke-width="1.4">
-              <line x1="20" y1="30" x2="440" y2="30"/><line x1="20" y1="50" x2="440" y2="50"/>
-              <line x1="20" y1="70" x2="440" y2="70"/><line x1="20" y1="90" x2="440" y2="90"/>
-            </g>
-            <text x="20" y="122" font-family="monospace" font-size="11" fill="currentColor" fill-opacity="0.55">1-е полустишие</text>
-            <text x="330" y="122" font-family="monospace" font-size="11" fill="currentColor" fill-opacity="0.55">2-е полустишие</text>
-            <line x1="230" y1="18" x2="230" y2="102" stroke="currentColor" stroke-opacity="0.4" stroke-dasharray="4 4"/>
-            <!-- мелодический контур -->
-            <polyline id="toneContour" points="" fill="none" stroke="var(--red)" stroke-opacity="0.45" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"/>
-            <!-- речитация -->
-            <g id="tenorDots" fill="var(--red)"></g>
-            <!-- медианта -->
-            <circle id="mediantDot" cx="196" cy="70" r="6" fill="none" stroke="var(--red)" stroke-width="2.4"/>
-            <!-- терминатив -->
-            <circle id="termDot" cx="392" cy="50" r="6" fill="var(--red)"/>
-            <text x="20" y="18" font-family="monospace" font-size="10" fill="currentColor" fill-opacity="0.6">TENOR (речитация)</text>
-          </svg>
-          <div class="tone-formula" id="toneFormula">tenor: ре · mediatio: ♩–ти · terminatio: соль ↓ ре</div>
+        <div class="tone-register" aria-label="Восемь псалмовых тонов">
+          <details class="tone-entry">
+            <summary><span class="tone-number">I</span><span class="tone-recitation">Речитация: <b>ля</b></span></summary>
+            <div class="tone-entry-body"><span class="rubric">Начальная интонация</span><p class="tone-notes">фа — соль — ля</p><p>Далее — речитация на ноте <b>ля</b>. Полные формулы и варианты каденций см. в источниках ниже.</p></div>
+          </details>
+          <details class="tone-entry">
+            <summary><span class="tone-number">II</span><span class="tone-recitation">Речитация: <b>фа</b></span></summary>
+            <div class="tone-entry-body"><span class="rubric">Начальная интонация</span><p class="tone-notes">до — ре — фа</p><p>Далее — речитация на ноте <b>фа</b>. Полные формулы и варианты каденций см. в источниках ниже.</p></div>
+          </details>
+          <details class="tone-entry">
+            <summary><span class="tone-number">III</span><span class="tone-recitation">Речитация: <b>до</b></span></summary>
+            <div class="tone-entry-body"><span class="rubric">Начальная интонация</span><p class="tone-notes">соль — ля — до</p><p>Далее — речитация на ноте <b>до</b>. Полные формулы и варианты каденций см. в источниках ниже.</p></div>
+          </details>
+          <details class="tone-entry">
+            <summary><span class="tone-number">IV</span><span class="tone-recitation">Речитация: <b>ля</b></span></summary>
+            <div class="tone-entry-body"><span class="rubric">Начальная интонация</span><p class="tone-notes">ля — соль — ля</p><p>Далее — речитация на ноте <b>ля</b>. Полные формулы и варианты каденций см. в источниках ниже.</p></div>
+          </details>
+          <details class="tone-entry">
+            <summary><span class="tone-number">V</span><span class="tone-recitation">Речитация: <b>до</b></span></summary>
+            <div class="tone-entry-body"><span class="rubric">Начальная интонация</span><p class="tone-notes">фа — ля — до</p><p>Далее — речитация на ноте <b>до</b>. Полные формулы и варианты каденций см. в источниках ниже.</p></div>
+          </details>
+          <details class="tone-entry">
+            <summary><span class="tone-number">VI</span><span class="tone-recitation">Речитация: <b>ля</b></span></summary>
+            <div class="tone-entry-body"><span class="rubric">Начальная интонация</span><p class="tone-notes">фа — соль — ля</p><p>Далее — речитация на ноте <b>ля</b>. Полные формулы и варианты каденций см. в источниках ниже.</p></div>
+          </details>
+          <details class="tone-entry">
+            <summary><span class="tone-number">VII</span><span class="tone-recitation">Речитация: <b>ре</b></span></summary>
+            <div class="tone-entry-body"><span class="rubric">Начальная интонация</span><p class="tone-notes">до — си — до — ре</p><p>Далее — речитация на ноте <b>ре</b>. Полные формулы и варианты каденций см. в источниках ниже.</p></div>
+          </details>
+          <details class="tone-entry">
+            <summary><span class="tone-number">VIII</span><span class="tone-recitation">Речитация: <b>до</b></span></summary>
+            <div class="tone-entry-body"><span class="rubric">Начальная интонация</span><p class="tone-notes">соль — ля — до</p><p>Далее — речитация на ноте <b>до</b>. Полные формулы и варианты каденций см. в источниках ниже.</p></div>
+          </details>
+        </div>
+        <div class="tone-source">
+          <p>Высоты переданы по примерам для псалмов в статье «Intonation» словаря Джорджа Гроува (издания Регенсбурга). Здесь не воспроизведены октавы, ритмические знаки, группировка нот и полные каденции. В других традициях и редакциях возможны варианты.</p>
+          <a href="https://en.wikisource.org/wiki/A_Dictionary_of_Music_and_Musicians/Intonation">Гроув · восемь интонаций ↗</a>
+          <a href="https://archive.osb.org/gen/topics/psalmtones.html">Полные формулы · Liber Usualis, 1962, с. 112–117 ↗</a>
         </div>
       </div>
     </div>
@@ -715,61 +719,33 @@ try {
   <section class="section" id="audio">
     <div class="inner">
       <div class="head-row">
-        <h2>Аудиоархив: макеты записей</h2>
+        <h2>Аудиоархив: программа</h2>
         <div class="fill" aria-hidden="true"></div>
         <span class="rubric rubric--muted">Готовится</span>
       </div>
 
       <p style="max-width:62ch;color:var(--muted);margin-top:0">
-        Звуковой фонд отдела в подготовке: аудиохранилище и медиабаза не входят
-        в текущий этап. Ниже — печатные макеты будущих записей; плееры
-        неактивны намеренно.
+        Звуковой фонд пока не создан. Ниже — предполагаемые направления исследования и записи, а не готовые аудиоматериалы. Воспроизведение в текущем издании недоступно.
       </p>
 
-      <div class="stamps">
-        <article class="stamp-card reveal">
-          <div class="stamp">готовится</div>
+      <div class="audio-plan">
+        <article class="audio-topic reveal">
+          <span class="rubric">01 · Ранняя Церковь</span>
           <h3>Воскресное собрание II века</h3>
-          <div class="meta">реконструкция по 1 Апол. 65–67 · ≈12 мин</div>
-          <svg class="staff" viewBox="0 0 300 74" role="img" aria-label="Нотный заголовок: мелодическая линия">
-            <g stroke="currentColor" stroke-opacity="0.35" stroke-width="1.3">
-              <line x1="10" y1="16" x2="290" y2="16"/><line x1="10" y1="30" x2="290" y2="30"/>
-              <line x1="10" y1="44" x2="290" y2="44"/><line x1="10" y1="58" x2="290" y2="58"/>
-            </g>
-            <path d="M10 44 h40 l14 -14 h34 l14 14 h44 l14 -14 h40 l14 14 h66" fill="none" stroke="var(--red)" stroke-width="2"/>
-            <circle cx="64" cy="30" r="3.4" fill="var(--red)"/><circle cx="156" cy="30" r="3.4" fill="var(--red)"/><circle cx="224" cy="30" r="3.4" fill="var(--red)"/>
-          </svg>
-          <p class="note">Чтение, наставление, молитва — в звуковой реконструкции по свидетельству Иустина.</p>
+          <p>Чтение и исторический комментарий к Первой Апологии Иустина, 65–67. Источник не передаёт мелодию собрания.</p>
+          <a href="../history/iustin.html#sources">Источники исследования →</a>
         </article>
-
-        <article class="stamp-card reveal">
-          <div class="stamp">готовится</div>
-          <h3>Хорал 1530 года</h3>
-          <div class="meta">«Крепка твердыня» в редакции Вальтера · ≈6 мин</div>
-          <svg class="staff" viewBox="0 0 300 74" role="img" aria-label="Нотный заголовок: хоральная мелодия">
-            <g stroke="currentColor" stroke-opacity="0.35" stroke-width="1.3">
-              <line x1="10" y1="16" x2="290" y2="16"/><line x1="10" y1="30" x2="290" y2="30"/>
-              <line x1="10" y1="44" x2="290" y2="44"/><line x1="10" y1="58" x2="290" y2="58"/>
-            </g>
-            <path d="M10 30 h30 l12 14 h36 l12 -14 h40 l12 -14 h36 l12 14 h40 l12 14 h48" fill="none" stroke="var(--red)" stroke-width="2"/>
-            <circle cx="52" cy="44" r="3.4" fill="var(--red)"/><circle cx="140" cy="16" r="3.4" fill="var(--red)"/><circle cx="238" cy="58" r="3.4" fill="var(--red)"/>
-          </svg>
-          <p class="note">Бар-форма (AAB) в обработке для смешанного хора — макет будущей записи.</p>
+        <article class="audio-topic reveal">
+          <span class="rubric">02 · Реформация</span>
+          <h3>Немецкий хорал XVI века</h3>
+          <p>«Крепка твердыня»: изучение ранних печатных текстов и музыкальных версий перед выбором исполнения.</p>
+          <a href="#gimny">Песенник и исследования →</a>
         </article>
-
-        <article class="stamp-card reveal">
-          <div class="stamp">готовится</div>
-          <h3>Русский духовный стих</h3>
-          <div class="meta">по сборнику «Гусли» (1883) · ≈8 мин</div>
-          <svg class="staff" viewBox="0 0 300 74" role="img" aria-label="Нотный заголовок: распев духовного стиха">
-            <g stroke="currentColor" stroke-opacity="0.35" stroke-width="1.3">
-              <line x1="10" y1="16" x2="290" y2="16"/><line x1="10" y1="30" x2="290" y2="30"/>
-              <line x1="10" y1="44" x2="290" y2="44"/><line x1="10" y1="58" x2="290" y2="58"/>
-            </g>
-            <path d="M10 44 h24 q12 -22 24 0 t24 0 h40 q12 -14 24 0 t24 0 h36 q10 -18 22 0 t22 0 h44" fill="none" stroke="var(--red)" stroke-width="2"/>
-            <circle cx="70" cy="44" r="3.4" fill="var(--red)"/><circle cx="170" cy="44" r="3.4" fill="var(--red)"/>
-          </svg>
-          <p class="note">Протяжный распев по переводным текстам петербургского сборника — макет записи.</p>
+        <article class="audio-topic reveal">
+          <span class="rubric">03 · Русская традиция</span>
+          <h3>Русское духовное пение</h3>
+          <p>Подбор и проверка текстов и напевов русских духовных песен. Запись и её длительность ещё не определены.</p>
+          <a href="#hronika">Исторический контекст →</a>
         </article>
       </div>
     </div>
@@ -852,6 +828,6 @@ try {
 
 <style>.d-bar{position:static}</style>
 <script src="../js/preview-ui.js?v=20261215-cantus-w02"></script>
-<script src="js/main.js?v=20261215-cantus-w03"></script>
+<script src="js/main.js?v=20261215-cantus-w06"></script>
 </body>
 </html>

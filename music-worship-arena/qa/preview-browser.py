@@ -235,6 +235,37 @@ try:
                         page.screenshot(path=str(OUT/f"w05-{w}-{mode}-archive.png"),animations="disabled")
                 except Exception as e:record(f"{engine}/{w}/{mode}/{js}/w05",False,str(e))
                 context.close()
+        # W06: sourced tone register and honest audio research programme.
+        for mode,js in [("light",True),("sepia",True),("dark",True),("light",False)]:
+            for w in [320,390,1440,1920]:
+                context,page,errors,bad=page_context(browser,w,js=js)
+                try:
+                    goto(page,BASE+"psalms/index.html")
+                    if js:page.locator("#editionTheme").select_option(mode)
+                    register=page.locator(".tone-register .tone-entry")
+                    record(f"{engine}/{w}/{mode}/{js}/tone-register",register.count()==8 and page.locator(".tone-structure > div").count()==5 and page.locator("#tony svg").count()==0)
+                    expected=["фа — соль — ля","до — ре — фа","соль — ля — до","ля — соль — ля","фа — ля — до","фа — соль — ля","до — си — до — ре","соль — ля — до"]
+                    for i,notes in enumerate(expected):
+                        d=register.nth(i);summary=d.locator("summary")
+                        summary.scroll_into_view_if_needed();summary.focus();page.keyboard.press("Enter")
+                        record(f"{engine}/{w}/{mode}/{js}/tone-{i+1}",d.evaluate("(el)=>el.open") and d.locator(".tone-notes").inner_text()==notes and d.locator(".tone-entry-body").is_visible())
+                        page.keyboard.press("Space")
+                        record(f"{engine}/{w}/{mode}/{js}/tone-{i+1}-close",not d.evaluate("(el)=>el.open") and not d.locator(".tone-entry-body").is_visible())
+                    record(f"{engine}/{w}/{mode}/{js}/tone-sources",page.locator(".tone-source a").count()==2)
+                    topics=page.locator(".audio-plan .audio-topic")
+                    record(f"{engine}/{w}/{mode}/{js}/audio-honesty",topics.count()==3 and page.locator("#audio :is(audio,video,button,svg)").count()==0 and topics.locator("a[href]").count()==3)
+                    g=geometry(page)
+                    record(f"{engine}/{w}/{mode}/{js}/tone-audio-layout",g["doc"]<=w+1 and g["body"]<=w+1 and not g["images"] and not errors and not bad,g)
+                    if engine=="chromium" and js and w in [390,1440]:
+                        register.first.locator("summary").click()
+                        page.locator("#tony").evaluate("(e)=>window.scrollTo(0,e.getBoundingClientRect().top+scrollY-80)")
+                        page.screenshot(path=str(OUT/f"w06-{w}-{mode}-tones.png"),animations="disabled")
+                        page.locator(".tone-register").evaluate("(e)=>window.scrollTo(0,e.getBoundingClientRect().top+scrollY-80)")
+                        page.screenshot(path=str(OUT/f"w06-{w}-{mode}-register.png"),animations="disabled")
+                        page.locator("#audio").evaluate("(e)=>window.scrollTo(0,e.getBoundingClientRect().top+scrollY-80)")
+                        page.screenshot(path=str(OUT/f"w06-{w}-{mode}-audio.png"),animations="disabled")
+                except Exception as e:record(f"{engine}/{w}/{mode}/{js}/w06",False,str(e))
+                context.close()
         for theme in ["dark","light"]:
             context,page,errors,bad=page_context(browser,390,theme=theme)
             try:
