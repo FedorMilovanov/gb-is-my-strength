@@ -695,7 +695,7 @@ const server = http.createServer((req, res) => {
     // pointer while Reader geometry settles.
     for (const consentState of ['fresh', 'refusal']) {
       for (const delayedScript of ['reader_universal_preview.js', 'reader_w57.js']) {
-        const coldContext = await browser.newContext({ viewport: { width: 1365, height: 900 } });
+        const coldContext = await browser.newContext({ viewport: { width: 1365, height: 900 }, serviceWorkers: 'block' });
         if (consentState === 'refusal') await coldContext.addInitScript(() => {
           localStorage.setItem('gb.analytics-consent.v1', JSON.stringify({ version: 1, analytics: false, webvisor: false }));
         });
