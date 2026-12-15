@@ -163,3 +163,35 @@ music-worship-arena/
   subsystem and PR #2525 are outside CANTUS mutation scope. Theme parity across
   home/OT and PSALMVS, expanded rail/settings witnesses and production integration
   are separate remaining work; no claim of completion.
+
+
+## 12. CANTUS W02 — cadence, edition themes and live reader chrome
+
+- Owner feedback: replace the eye-like PSALMVS ornament. Replaced with a
+  double typographic rule and three short cadence strokes; no purported notation.
+- One theme preference owner (\`preview-ui.js\`): Home, OT and PSALMVS use a
+  labeled native Day / Sepia / Night selector; article retains its reader controls.
+  All use the existing preview storage key and canonical initial fallback.
+  Distinct overview palettes, sepia paper/ink, day blue-green rail, sepia leather
+  rail and dark blue rail; no production CSS or state owner changed.
+- Rail uses its own theme tokens instead of a hardcoded gradient. Improved TOC
+  typography and removed edge masking; active count follows existing scrollspy.
+  Live corner displays the real current section and percent from the same
+  progress owner; hidden panel is inert and outside accessibility tree.
+  Width is constrained to available desktop gutter, not over article content.
+- Source: \`be6fa678573f1e643452c75f7924f4656ed7b036\`, base W01
+  \`9434941d57b27167bd10e10ccc10031112ea6e6a\`.
+  MAX MUSIC's concurrent native preview (Arena \`949f44397f1bb303675e9849dd668bbd13ea0979\`)
+  is a separate, untouched surface. Do not copy the prototype runtime to native GB.
+- Browser QA exact source: 530/530 PASS; two engines,
+  all seven viewport widths, all three palettes, actual cross-page theme selections,
+  160% font-scale, rail and TOC folding, live progress, 1360/1440 edge clearance.
+  Existing tests preserved. Node contract and diff check passed.
+- Evidence: [three palettes](_screenshots/cantus-w02-themes.jpg),
+  [ornament and reader](_screenshots/cantus-w02-ornament-and-reader.jpg).
+  Original viewport captures and report.json in \`GBMusic_be6fa678_evidence\`.
+- Integration: transfer the design and confirmed defect evidence to the native
+  experiment, not the isolated reader runtime. In particular validate actual
+  canonical rail counter and right-corner clearance on native before deciding
+  whether shared fixes are needed. Authentic historical media and full native
+  certification remain outside this preview wave.
