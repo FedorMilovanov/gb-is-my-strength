@@ -21,3 +21,9 @@ The temporary astro.music-preview.config.mjs retains MDX/React but excludes the 
 ## Remaining production work
 
 Native route selection, registry ownership, series registry, editorial metadata, authenticated historical media, normal typed editorial content, engine contracts, engine guard, full interaction/visual and release certification. Keep noindex until editorial approval. Do not copy preview scripts to production. Coordinate with the separate Reader system PR #2525 before touching shared files.
+
+## W07 — musical paper / CANTUS EDITION
+
+Compared five local CSS directions: ghost score, manuscript margins, codex watermark, book fibre, and combined edition. Selected the combination of quiet paper grain and peripheral decorative staff silhouettes; these are original decorative abstractions, not historical notation or playable music. Mobile (<900px) retains only grain; prose has an opaque paper surface with no staff images at any width. Print removes all decorative paper layers. Scoped theme selectors preserve the design through canonical sepia/dark transitions. No shared geometry or Reader runtime changes.
+
+Final native dev verification: 40/40 across Chromium/WebKit, 320/390/834/1440/1920, all three themes, nominal ink/paper contrast, no overflow, no preview controller, and print background removal. Reproduce after staging: python music-worship-arena/native-preview/verify-paper.py PATH_TO_DISPOSABLE_MAIN EVIDENCE_DIR PATH_TO_NODE_EXE. The report binds the tested CSS SHA-256. Native production build is still not certified. Full browser evidence stays in the external temporary directory; see evidence/w07-paper-desktop.jpg and evidence/w07-paper-mobile.jpg for selected real renders. No claim that motif is historical or that physical PDF export was tested; print media emulation only.

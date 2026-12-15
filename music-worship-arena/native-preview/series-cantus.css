@@ -53,3 +53,48 @@ body[data-series-theme="cantus"] .gbs2-world[data-reader-engine="series"] > .gbs
 body[data-series-theme="cantus"] .gbs2-world[data-reader-engine="series"] > .page-wrap {
   background:var(--color-canvas);
 }
+
+
+/* W07: CANTUS paper. Original decorative staff silhouettes, not source facsimiles.
+   The center reading lane is shielded. No runtime, layout, or shared Reader changes. */
+body[data-series-theme="cantus"] {
+  --cantus-staff: url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20width%3D%22172%22%20height%3D%22148%22%20viewBox%3D%220%200%20172%20148%22%3E%3Cg%20stroke%3D%22%238b6538%22%20stroke-width%3D%22.7%22%20fill%3D%22none%22%20opacity%3D%220.15%22%3E%3Cpath%20d%3D%22M0%2025H172M0%2031H172M0%2037H172M0%2043H172M0%2049H172M0%20100H172M0%20106H172M0%20112H172M0%20118H172M0%20124H172%22%2F%3E%3Cpath%20d%3D%22M22%2043V17M65%2037V11M104%2049V23M145%2031V6M31%20118V92M81%20106V80M133%20124V98%22%2F%3E%3C%2Fg%3E%3Cg%20fill%3D%22%238b6538%22%20opacity%3D%220.15%22%3E%3Cellipse%20cx%3D%2218%22%20cy%3D%2243%22%20rx%3D%224.3%22%20ry%3D%223%22%20transform%3D%22rotate%28-20%2018%2043%29%22%2F%3E%3Cellipse%20cx%3D%2261%22%20cy%3D%2237%22%20rx%3D%224.3%22%20ry%3D%223%22%2F%3E%3Cellipse%20cx%3D%22100%22%20cy%3D%2249%22%20rx%3D%224.3%22%20ry%3D%223%22%2F%3E%3Cellipse%20cx%3D%22141%22%20cy%3D%2231%22%20rx%3D%224.3%22%20ry%3D%223%22%2F%3E%3Cellipse%20cx%3D%2227%22%20cy%3D%22118%22%20rx%3D%224.3%22%20ry%3D%223%22%2F%3E%3Cellipse%20cx%3D%2277%22%20cy%3D%22106%22%20rx%3D%224.3%22%20ry%3D%223%22%2F%3E%3Cellipse%20cx%3D%22129%22%20cy%3D%22124%22%20rx%3D%224.3%22%20ry%3D%223%22%2F%3E%3C%2Fg%3E%3C%2Fsvg%3E");
+  --cantus-fibre: rgba(116,84,47,.043);
+  --cantus-grain: rgba(116,84,47,.035);
+}
+html[data-reader-theme="sepia"] body[data-series-theme="cantus"] {
+  --cantus-staff: url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20width%3D%22172%22%20height%3D%22148%22%20viewBox%3D%220%200%20172%20148%22%3E%3Cg%20stroke%3D%22%2386623a%22%20stroke-width%3D%22.7%22%20fill%3D%22none%22%20opacity%3D%220.19%22%3E%3Cpath%20d%3D%22M0%2025H172M0%2031H172M0%2037H172M0%2043H172M0%2049H172M0%20100H172M0%20106H172M0%20112H172M0%20118H172M0%20124H172%22%2F%3E%3Cpath%20d%3D%22M22%2043V17M65%2037V11M104%2049V23M145%2031V6M31%20118V92M81%20106V80M133%20124V98%22%2F%3E%3C%2Fg%3E%3Cg%20fill%3D%22%2386623a%22%20opacity%3D%220.19%22%3E%3Cellipse%20cx%3D%2218%22%20cy%3D%2243%22%20rx%3D%224.3%22%20ry%3D%223%22%20transform%3D%22rotate%28-20%2018%2043%29%22%2F%3E%3Cellipse%20cx%3D%2261%22%20cy%3D%2237%22%20rx%3D%224.3%22%20ry%3D%223%22%2F%3E%3Cellipse%20cx%3D%22100%22%20cy%3D%2249%22%20rx%3D%224.3%22%20ry%3D%223%22%2F%3E%3Cellipse%20cx%3D%22141%22%20cy%3D%2231%22%20rx%3D%224.3%22%20ry%3D%223%22%2F%3E%3Cellipse%20cx%3D%2227%22%20cy%3D%22118%22%20rx%3D%224.3%22%20ry%3D%223%22%2F%3E%3Cellipse%20cx%3D%2277%22%20cy%3D%22106%22%20rx%3D%224.3%22%20ry%3D%223%22%2F%3E%3Cellipse%20cx%3D%22129%22%20cy%3D%22124%22%20rx%3D%224.3%22%20ry%3D%223%22%2F%3E%3C%2Fg%3E%3C%2Fsvg%3E");
+  --cantus-fibre: rgba(108,77,37,.055);
+  --cantus-grain: rgba(108,77,37,.045);
+}
+html.dark body[data-series-theme="cantus"] {
+  --cantus-staff: url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20width%3D%22172%22%20height%3D%22148%22%20viewBox%3D%220%200%20172%20148%22%3E%3Cg%20stroke%3D%22%23dcb169%22%20stroke-width%3D%22.7%22%20fill%3D%22none%22%20opacity%3D%220.16%22%3E%3Cpath%20d%3D%22M0%2025H172M0%2031H172M0%2037H172M0%2043H172M0%2049H172M0%20100H172M0%20106H172M0%20112H172M0%20118H172M0%20124H172%22%2F%3E%3Cpath%20d%3D%22M22%2043V17M65%2037V11M104%2049V23M145%2031V6M31%20118V92M81%20106V80M133%20124V98%22%2F%3E%3C%2Fg%3E%3Cg%20fill%3D%22%23dcb169%22%20opacity%3D%220.16%22%3E%3Cellipse%20cx%3D%2218%22%20cy%3D%2243%22%20rx%3D%224.3%22%20ry%3D%223%22%20transform%3D%22rotate%28-20%2018%2043%29%22%2F%3E%3Cellipse%20cx%3D%2261%22%20cy%3D%2237%22%20rx%3D%224.3%22%20ry%3D%223%22%2F%3E%3Cellipse%20cx%3D%22100%22%20cy%3D%2249%22%20rx%3D%224.3%22%20ry%3D%223%22%2F%3E%3Cellipse%20cx%3D%22141%22%20cy%3D%2231%22%20rx%3D%224.3%22%20ry%3D%223%22%2F%3E%3Cellipse%20cx%3D%2227%22%20cy%3D%22118%22%20rx%3D%224.3%22%20ry%3D%223%22%2F%3E%3Cellipse%20cx%3D%2277%22%20cy%3D%22106%22%20rx%3D%224.3%22%20ry%3D%223%22%2F%3E%3Cellipse%20cx%3D%22129%22%20cy%3D%22124%22%20rx%3D%224.3%22%20ry%3D%223%22%2F%3E%3C%2Fg%3E%3C%2Fsvg%3E");
+  --cantus-fibre: rgba(220,177,105,.035);
+  --cantus-grain: rgba(220,177,105,.03);
+}
+
+html[data-reader-theme] body[data-series-theme="cantus"] .gbs2-world[data-reader-engine="series"] > .page-wrap{background-color:var(--color-canvas);background-image:radial-gradient(circle at 17% 23%,var(--cantus-grain) 0 .45px,transparent .8px),repeating-linear-gradient(104deg,transparent 0 23px,var(--cantus-fibre) 24px,transparent 25px 48px),linear-gradient(90deg,transparent 0,var(--color-canvas) 9%,var(--color-canvas) 91%,transparent 100%),var(--cantus-staff);background-size:7px 9px,auto,100% 100%,172px 148px;background-repeat:repeat,repeat,no-repeat,repeat;}
+
+/* On narrow screens retain only the paper fibre; music never crosses prose. */
+@media(max-width:899px) {
+  html[data-reader-theme] body[data-series-theme="cantus"] .gbs2-world[data-reader-engine="series"] > .page-wrap {background-image:radial-gradient(circle at 17% 23%,var(--cantus-grain) 0 .45px,transparent .8px),repeating-linear-gradient(104deg,transparent 0 23px,var(--cantus-fibre) 24px,transparent 25px 48px);background-size:7px 9px,auto;}
+}
+@media print {
+  html[data-reader-theme] body[data-series-theme="cantus"] .gbs2-world[data-reader-engine="series"] > .page-wrap {background-image:none!important;}
+}
+
+
+/* Opaque reading surface: no musical symbols can overlap actual prose,
+   including a user-expanded text measure. The same paper grain is retained. */
+html[data-reader-theme] body[data-series-theme="cantus"] .cantus-prose {
+  background-color:var(--color-canvas);
+  background-image:radial-gradient(circle at 17% 23%,var(--cantus-grain) 0 .45px,transparent .8px),repeating-linear-gradient(104deg,transparent 0 23px,var(--cantus-fibre) 24px,transparent 25px 48px);
+  background-size:7px 9px,auto;
+}
+@media print {
+  html[data-reader-theme] body[data-series-theme="cantus"] .cantus-prose,
+  html[data-reader-theme] body[data-series-theme="cantus"] .gbs2-world[data-reader-engine="series"] > .page-wrap {
+    background-color:transparent!important;
+    background-image:none!important;
+  }
+}
