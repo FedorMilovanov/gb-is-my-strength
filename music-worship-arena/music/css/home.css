@@ -356,3 +356,18 @@ a.h-row__link:focus-visible { outline: 2px solid var(--red); outline-offset: -2p
 @media (prefers-reduced-motion: reduce) {
   .h-row__link, .h-preview__frame img { transition: none; }
 }
+
+/* W04: narrow layouts must reflow content, not mask horizontal overflow. */
+@media (max-width: 640px) {
+  .h-sec-head { display: grid; grid-template-columns: minmax(0,1fr); align-items: start; gap: 12px; }
+  .h-sec-note { max-width: 55ch; }
+  .h-hero h1 .l2 { white-space: normal; }
+}
+@media (max-width: 480px) {
+  .h-wrap { padding-inline: 16px; }
+  .h-hero__grid { padding: 38px 16px 30px; gap: 28px; }
+  .h-hero h1 { font-size: clamp(32px, 10.1vw, 46px); line-height: 1.08; }
+  .h-hero__lead { font-size: 17px; }
+  .h-hero__caption { flex-wrap: wrap; gap: 6px 12px; }
+  .h-facts { padding-inline: 16px; }
+}

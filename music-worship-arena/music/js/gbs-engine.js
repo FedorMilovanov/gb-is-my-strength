@@ -49,18 +49,18 @@
   }
 
   /* ---------- оверлеи (меню разделов / bottom-sheet) ---------- */
-  function openLayer(el, backdrop, initial) {
-    ui.openDialog(el, {backdrop:backdrop,initial:initial});
+  function openLayer(el, backdrop, initial, trigger) {
+    ui.openDialog(el, {backdrop:backdrop,initial:initial,trigger:trigger});
   }
   function closeLayer(el, backdrop) { ui.closeDialog(el); }
 
   var menu = document.getElementById('hMobileNav');
   var backdrop = document.getElementById('hMobileBackdrop');
   document.querySelectorAll('[data-open-menu]').forEach(function (b) {
-    b.addEventListener('click', function () { openMenu(false); });
+    b.addEventListener('click', function () { openMenu(false, b); });
   });
-  function openMenu(focusFilter) {
-    openLayer(menu, backdrop, focusFilter ? '#gbSiteMenuFilter' : '[data-menu-close]');
+  function openMenu(focusFilter, trigger) {
+    openLayer(menu, backdrop, focusFilter ? '#gbSiteMenuFilter' : '[data-menu-close]', trigger);
   }
   if (menu) {
     menu.addEventListener('click', function (e) {
@@ -106,15 +106,23 @@
   var sheet = document.getElementById('gbsSheet');
   var rdsSheet = document.getElementById('rdsSheet');
   document.querySelectorAll('[data-open-sheet]').forEach(function (b) {
-    b.addEventListener('click', function () { openLayer(sheet, backdrop); });
+    b.addEventListener('click', function () { openLayer(sheet, backdrop, '.gbs2-sheet-close', b); });
   });
   document.querySelectorAll('[data-open-settings]').forEach(function (b) {
-    b.addEventListener('click', function () { openLayer(rdsSheet, backdrop); });
+    b.addEventListener('click', function () { openLayer(rdsSheet, backdrop, '.gbs2-sheet-close', b); });
   });
   [sheet, rdsSheet].forEach(function (sh) {
     if (!sh) return;
     sh.addEventListener('click', function (e) {
-      if (e.target.closest('.gbs2-sheet-close') || e.target.closest('a[href^="#"]')) closeLayer(sh, backdrop);
+      if (e.target.closest('.gbs2-sheet-close')) closeLayer(sh, backdrop);
+      else {
+        var link = e.target.closest('a[href^="#"]');
+        if (link) {
+          var target = document.getElementById(link.getAttribute('href').slice(1));
+          ui.closeDialog(sh, false);
+          if (target) { target.setAttribute('tabindex','-1'); target.focus({preventScroll:true}); }
+        }
+      }
     });
     if (sh === rdsSheet) {
       sh.querySelectorAll('[data-theme-set]').forEach(function (b) {
@@ -203,7 +211,7 @@
     applyTheme(prefs.theme === 'dark' ? 'light' : 'dark', true);
   });
   var searchBtn = document.querySelector('[data-fc-action="search"]');
-  if (searchBtn) searchBtn.addEventListener('click', function () { openMenu(true); });
+  if (searchBtn) searchBtn.addEventListener('click', function () { openMenu(true, searchBtn); });
 
   var playBtn = document.getElementById('gbsPlay');
   if (playBtn) playBtn.addEventListener('click', function () {
@@ -356,11 +364,11 @@
 
   /* ---------- мобильная нижняя панель ---------- */
   var mToc = document.getElementById('mToc');
-  if (mToc) mToc.addEventListener('click', function () { openLayer(sheet, backdrop); });
+  if (mToc) mToc.addEventListener('click', function () { openLayer(sheet, backdrop, '.gbs2-sheet-close', mToc); });
   var mAa = document.getElementById('mAa');
-  if (mAa) mAa.addEventListener('click', function () { openLayer(rdsSheet, backdrop); });
+  if (mAa) mAa.addEventListener('click', function () { openLayer(rdsSheet, backdrop, '.gbs2-sheet-close', mAa); });
   var mMenu = document.getElementById('mMenu');
-  if (mMenu) mMenu.addEventListener('click', function () { openMenu(false); });
+  if (mMenu) mMenu.addEventListener('click', function () { openMenu(false, mMenu); });
   var mTop = document.getElementById('mTop');
   if (mTop) mTop.addEventListener('click', function () {
     scrollTo({ top: 0, behavior: reduce ? 'auto' : 'smooth' });

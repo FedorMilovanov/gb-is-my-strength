@@ -117,3 +117,9 @@ music-worship-arena/
 - Все прототипные страницы noindex; маршруты не публикуются автоматически. Не добавлять каталог Arena в public/dist.
 - Каноническая интеграция: native Astro routes, defineSeriesConfig, SeriesReaderChrome, route-profiles, migration/page-ownership.json и редакционное утверждение материала. Прототипные контроллеры в production не переносить.
 - Регрессионный тест: `node music-worship-arena/qa/preview-contract.cjs`. Ранее сохранённые скриншоты — история, не доказательство W03. Нужен свежий Chromium/WebKit, mobile/no-JS, screenshot matrix.
+
+## 9. W04 — браузерная коррекция
+
+- Реальный прогон W03 выявил overflow на 320 px и WebKit focus-return. Исправлены причины: узкие заголовки, flex-разметка, explicit dialog trigger. Таблица хроники сохраняет источник на всех ширинах.
+- В PSALMVS один глобальный бренд в шапке; второй бар — контекстная идентичность Псалтири. Ночной хром согласован с палитрой издания.
+- Для повторного прогона: `python music-worship-arena/qa/preview-browser.py` (Python Playwright + установленные Chromium/WebKit). Запуск поднимает только локальный временный HTTP-сервер и сохраняет отчёт/скриншоты во внешнюю временную папку. Закрытое изображение лайтбокса без src не считается битым ресурсом; открытое проверяется отдельно.

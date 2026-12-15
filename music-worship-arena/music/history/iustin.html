@@ -10,8 +10,8 @@
 <meta property="og:description" content="Историческая статья: свидетельство Иустина о воскресном богослужении II века и проверка атрибуции.">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' fill='%2316130f'/%3E%3Ctext x='32' y='44' font-size='38' text-anchor='middle' fill='%23c9a86a' font-family='Georgia'%3EP%3C/text%3E%3C/svg%3E">
 <link rel="stylesheet" href="/fonts/fonts.css">
-<link rel="stylesheet" href="../css/dept.css?v=20261215-w03">
-<link rel="stylesheet" href="../css/gbs-engine.css?v=20261215-w03">
+<link rel="stylesheet" href="../css/dept.css?v=20261215-w04">
+<link rel="stylesheet" href="../css/gbs-engine.css?v=20261215-w04">
 <style>
   .d-bar{position:sticky;top:0;z-index:1100}
   .gbs-rail{top:58px;height:calc(100dvh - 58px)}
@@ -151,10 +151,10 @@ try {
     </div>
 
     <div class="gbs-rail-foot">
-      <button class="gbs-rail-foot__btn gbs-rail-menu-btn" type="button" data-open-menu aria-label="Меню сайта" data-tip="Меню сайта">
+      <button class="gbs-rail-foot__btn gbs-rail-menu-btn" type="button" data-open-menu aria-haspopup="dialog" aria-controls="hMobileNav" aria-expanded="false" aria-label="Меню сайта" data-tip="Меню сайта">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"><line class="burger-top" x1="4" y1="7" x2="20" y2="7"/><line class="burger-mid" x1="4" y1="12" x2="20" y2="12"/><line class="burger-bottom" x1="4" y1="17" x2="20" y2="17"/></svg>
       </button>
-      <button class="gbs-rail-foot__btn" type="button" data-open-settings aria-label="Настройки чтения" data-tip="Настройки">
+      <button class="gbs-rail-foot__btn" type="button" data-open-settings aria-haspopup="dialog" aria-controls="rdsSheet" aria-expanded="false" aria-label="Настройки чтения" data-tip="Настройки">
         <svg viewBox="0 0 24 24"><path d="M4 7h10M18 7h2M4 17h2M10 17h10"/><circle cx="16" cy="7" r="2"/><circle cx="8" cy="17" r="2"/></svg>
       </button>
       <button class="gbs-rail-foot__btn" type="button" data-action="print" aria-label="Скачать страницу" data-tip="Скачать">
@@ -417,13 +417,13 @@ try {
   <div class="gbs2-bbar" aria-label="Панель чтения">
     <b aria-hidden="true">III</b>
     <span>Иустин Мученик</span>
-    <button type="button" id="mMenu" aria-label="Разделы сайта">
+    <button type="button" id="mMenu" aria-haspopup="dialog" aria-controls="hMobileNav" aria-expanded="false" aria-label="Разделы сайта">
       <svg viewBox="0 0 24 24"><path d="M4 7h16M4 12h16M4 17h16"/></svg>
     </button>
-    <button type="button" id="mToc" aria-label="Оглавление статьи">
+    <button type="button" id="mToc" aria-haspopup="dialog" aria-controls="gbsSheet" aria-expanded="false" aria-label="Оглавление статьи">
       <svg viewBox="0 0 24 24"><path d="M8 6h13M8 12h13M8 18h13M3 6h.01M3 12h.01M3 18h.01"/></svg>
     </button>
-    <button type="button" id="mAa" aria-label="Настройки текста">
+    <button type="button" id="mAa" aria-haspopup="dialog" aria-controls="rdsSheet" aria-expanded="false" aria-label="Настройки текста">
       <svg viewBox="0 0 24 24"><path d="M5 18 10 6l5 12M6.5 14h7M15 18l2-6 2 6M15.7 16h2.6"/></svg>
     </button>
     <button type="button" id="mTop" aria-label="Наверх">
@@ -445,7 +445,7 @@ try {
     <span class="theme-icon-sun" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="4.5"/><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M4.93 19.07l1.41-1.41M17.66 6.34l1.41-1.41"/></svg></span>
     <span class="theme-icon-moon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/></svg></span>
   </button>
-  <button class="gb-icon" type="button" data-fc-action="search" aria-label="Найти раздел" data-tip="Найти раздел">
+  <button class="gb-icon" type="button" data-fc-action="search" aria-haspopup="dialog" aria-controls="hMobileNav" aria-expanded="false" aria-label="Найти раздел" data-tip="Найти раздел">
     <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="7"/><path d="M21 21l-4.3-4.3"/></svg>
   </button>
   <span class="gbs-rail-playwrap">
@@ -586,7 +586,7 @@ try {
 
 <div class="rd-toast" id="rdToast" role="status" aria-live="polite"></div>
 
-<script src="../js/preview-ui.js?v=20261215-w03"></script>
-<script src="../js/gbs-engine.js?v=20261215-w03"></script>
+<script src="../js/preview-ui.js?v=20261215-w04"></script>
+<script src="../js/gbs-engine.js?v=20261215-w04"></script>
 </body>
 </html>

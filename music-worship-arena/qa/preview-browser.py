@@ -1,0 +1,120 @@
+"""Independent, repeatable Arena browser QA; no production writes."""
+from pathlib import Path
+from functools import partial
+from http.server import ThreadingHTTPServer, SimpleHTTPRequestHandler
+from threading import Thread
+from playwright.sync_api import sync_playwright
+import json, sys, os, tempfile, subprocess
+
+ROOT = Path(__file__).resolve().parents[2]
+SHA = subprocess.check_output(["git","rev-parse","HEAD"], cwd=ROOT, text=True).strip()
+OUT = Path(os.environ.get("GB_MUSIC_EVIDENCE", str(Path(tempfile.gettempdir())/("GBMusic_"+SHA[:8]+"_evidence"))))
+OUT.mkdir(parents=True, exist_ok=True)
+class Quiet(SimpleHTTPRequestHandler):
+    def log_message(self,*a): pass
+server = ThreadingHTTPServer(("127.0.0.1",0),partial(Quiet,directory=str(ROOT)))
+Thread(target=server.serve_forever,daemon=True).start()
+BASE=f"http://127.0.0.1:{server.server_port}/music-worship-arena/music/"
+PAGES={"home":"index.html","psalms":"psalms/index.html","ot":"ot/index.html","iustin":"history/iustin.html"}
+results=[]
+def record(name,passed,detail=None):
+    item={"test":name,"pass":bool(passed)}
+    if detail is not None:item["detail"]=detail
+    results.append(item)
+    if not passed: print(json.dumps(item,ensure_ascii=True),flush=True)
+def page_context(browser,w,h=900,js=True,theme="light",motion="reduce"):
+    context=browser.new_context(viewport={"width":w,"height":h},java_script_enabled=js,color_scheme=theme,reduced_motion=motion)
+    page=context.new_page()
+    errs=[];bad=[]
+    page.on("pageerror",lambda e:errs.append(str(e)))
+    page.on("console",lambda msg:errs.append("console: "+msg.text) if msg.type=="error" else None)
+    page.on("response",lambda r:bad.append([r.status,r.url]) if r.status>=400 else None)
+    return context,page,errs,bad
+def goto(page,url):
+    page.goto(url,wait_until="load",timeout=20000)
+    if page.evaluate("!!document.fonts"): page.evaluate("document.fonts.ready")
+def geometry(page):
+    return page.evaluate("""() => ({vw:innerWidth, doc:document.documentElement.scrollWidth, body:document.body.scrollWidth, h1:document.querySelectorAll('h1').length, images:[...document.images].filter(i=>i.getAttribute('src')&&i.complete&&i.naturalWidth===0).map(i=>i.src)})""")
+try:
+ with sync_playwright() as pw:
+    for engine in ["chromium","webkit"]:
+        try: browser=getattr(pw,engine).launch(headless=True)
+        except Exception as e:
+            record(engine+"/launch",False,str(e));continue
+        for w in [320,390,768,834,1024,1440,1920]:
+            context,page,errors,bad=page_context(browser,w)
+            for name,route in PAGES.items():
+                errors.clear();bad.clear()
+                try:
+                    goto(page,BASE+route);g=geometry(page)
+                    record(f"{engine}/{w}/{name}/layout",g["doc"]<=w+1 and g["body"]<=w+1 and g["h1"]==1 and not g["images"] and not errors and not bad,{"geometry":g,"errors":errors[:],"bad":bad[:]})
+                    if engine=="chromium" and w in [320,390,1440]:
+                        page.screenshot(path=str(OUT/f"{engine}-{w}-{name}-light.png"),animations="disabled")
+                except Exception as e: record(f"{engine}/{w}/{name}/layout",False,str(e))
+            context.close()
+        for theme in ["dark","light"]:
+            context,page,errors,bad=page_context(browser,390,theme=theme)
+            try:
+                goto(page,BASE+"history/iustin.html")
+                record(f"{engine}/{theme}/initial-theme",page.locator("html").get_attribute("data-music-theme")==theme)
+                trigger=page.locator("#mToc"); trigger.click();dlg=page.locator("#gbsSheet")
+                record(f"{engine}/{theme}/toc-open",dlg.is_visible() and dlg.get_attribute("aria-hidden")=="false" and trigger.get_attribute("aria-expanded")=="true")
+                record(f"{engine}/{theme}/focus-in-modal",dlg.evaluate("(el)=>el.contains(document.activeElement)"))
+                page.keyboard.press("Shift+Tab")
+                record(f"{engine}/{theme}/trap-tab",dlg.evaluate("(el)=>el.contains(document.activeElement)"))
+                page.keyboard.press("Escape")
+                record(f"{engine}/{theme}/close-focus",not dlg.is_visible() and trigger.evaluate("(el)=>el===document.activeElement") and trigger.get_attribute("aria-expanded")=="false")
+                page.locator("#mAa").click()
+                page.locator('[data-theme-set="sepia"]').click();page.locator('[data-size-set="+"]').click();page.keyboard.press("Escape")
+                record(f"{engine}/{theme}/sepia-scale",page.locator("html").get_attribute("data-music-theme")=="sepia" and page.locator("#rdsSizeOut").text_content()=="110%")
+                goto(page,BASE+"psalms/index.html")
+                record(f"{engine}/{theme}/cross-page-theme",page.locator("html").get_attribute("data-theme")=="sepia")
+                im=page.locator(".plate img").first;im.scroll_into_view_if_needed();im.click()
+                lb=page.locator(".lb")
+                record(f"{engine}/{theme}/lightbox-open",lb.is_visible() and lb.evaluate("(el)=>el.contains(document.activeElement)"))
+                record(f"{engine}/{theme}/lightbox-resource",lb.locator("img").evaluate("(el)=>el.complete&&el.naturalWidth>0"))
+                page.keyboard.press("Tab")
+                record(f"{engine}/{theme}/lightbox-trap",lb.evaluate("(el)=>el.contains(document.activeElement)"))
+                page.keyboard.press("Escape")
+                record(f"{engine}/{theme}/lightbox-close",not lb.is_visible() and im.evaluate("(el)=>el===document.activeElement"))
+                record(f"{engine}/{theme}/mobile-source-visible",page.locator(".chronicle .src").first.is_visible())
+                record(f"{engine}/{theme}/interaction-errors",not errors and not bad,{"errors":errors,"bad":bad})
+            except Exception as e: record(f"{engine}/{theme}/interaction",False,str(e))
+            context.close()
+        for w in [320,390,768,834]:
+            context,page,errors,bad=page_context(browser,w,js=False)
+            try:
+                for name,route in PAGES.items():
+                    goto(page,BASE+route);g=geometry(page)
+                    v=page.locator(".d-links").is_visible() or page.locator("#dPanel").is_visible()
+                    record(f"{engine}/{w}/{name}/no-js-nav",v and g["doc"]<=w+1 and g["body"]<=w+1,g)
+                    if name=="iustin":record(f"{engine}/{w}/iustin/no-js-toc",page.locator(".music-fallback-toc").is_visible())
+                    if name=="psalms":record(f"{engine}/{w}/psalms/no-js-site-nav",page.locator(".m-links").is_visible() or page.locator("#mobilePanel").is_visible())
+            except Exception as e:record(f"{engine}/{w}/no-js",False,str(e))
+            context.close()
+        context,page,errors,bad=page_context(browser,1440,motion="no-preference")
+        try:
+            goto(page,BASE+"index.html")
+            rows=page.locator('a.h-row__link[data-img="img/ot-instruments.jpg"]')
+            rows.nth(0).dispatch_event("mouseenter");rows.nth(1).dispatch_event("mouseenter")
+            page.wait_for_timeout(250)
+            expected=rows.nth(1).evaluate("(e)=>e.querySelector('.h-row__n').textContent+' · '+e.querySelector('.h-row__t').textContent")
+            record(f"{engine}/motion/hover-race",page.locator("#hPreviewCap").text_content()==expected)
+            record(f"{engine}/motion/errors",not errors and not bad,{"errors":errors,"bad":bad})
+        except Exception as e:record(f"{engine}/motion",False,str(e))
+        context.close()
+        if engine=="chromium":
+            for w in [320,390,1440]:
+                context,page,errors,bad=page_context(browser,w,theme="dark")
+                for name in ["iustin","psalms"]:
+                    goto(page,BASE+PAGES[name])
+                    page.screenshot(path=str(OUT/f"{engine}-{w}-{name}-dark.png"),animations="disabled")
+                context.close()
+        browser.close()
+finally:
+ server.shutdown()
+report={"sha":SHA,"total":len(results),"passed":sum(x["pass"] for x in results),"failed":sum(not x["pass"] for x in results),"results":results}
+(OUT/"report.json").write_text(json.dumps(report,ensure_ascii=False,indent=2),encoding="utf-8")
+print("REPORT "+json.dumps({k:v for k,v in report.items() if k!="results"}),flush=True)
+print("EVIDENCE "+str(OUT),flush=True)
+sys.exit(1 if report["failed"] else 0)

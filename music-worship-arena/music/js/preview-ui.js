@@ -63,7 +63,7 @@
     root.setAttribute(ready, '');
   }
   disclosure('dBurger','dPanel','data-music-nav-ready',901);
-  disclosure('burger','mobilePanel','data-psalm-nav-ready',761);
+  disclosure('burger','mobilePanel','data-psalm-nav-ready',721);
 
   // One modal at a time; all other body branches are inert while it is open.
   var active = null;
@@ -76,14 +76,17 @@
   function closeDialog(el, restore) {
     if (!active || (el && active.el !== el)) return false;
     var state = active; active = null;
-    state.el.classList.remove('is-open');
-    state.el.setAttribute('aria-hidden','true');
-    state.el.setAttribute('inert','');
-    state.el.hidden = true;
-    if (state.backdrop) { state.backdrop.classList.remove('is-open'); state.backdrop.hidden = true; }
     state.inerted.forEach(function (n) { n.removeAttribute('inert'); });
     document.body.style.overflow = state.overflow;
+    if (state.trigger && state.trigger.hasAttribute('aria-controls')) state.trigger.setAttribute('aria-expanded','false');
+    // Release focus before hiding an aria-modal subtree (including WebKit).
     if (restore !== false) focus(state.trigger);
+    if (state.el.contains(document.activeElement) && document.activeElement.blur) document.activeElement.blur();
+    state.el.classList.remove('is-open');
+    state.el.setAttribute('inert','');
+    state.el.setAttribute('aria-hidden','true');
+    state.el.hidden = true;
+    if (state.backdrop) { state.backdrop.classList.remove('is-open'); state.backdrop.hidden = true; }
     return true;
   }
   function openDialog(el, opts) {
@@ -94,6 +97,7 @@
     if (active) { trigger = active.trigger; closeDialog(null, false); }
     var state = { el:el, backdrop:opts.backdrop || null, trigger:trigger, inerted:[], overflow:document.body.style.overflow };
     active = state;
+    if (trigger && trigger.hasAttribute('aria-controls')) trigger.setAttribute('aria-expanded','true');
     var node = el;
     while (node && node !== document.body) {
       var parent = node.parentElement;
