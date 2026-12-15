@@ -1,0 +1,55 @@
+/* Scope: local native music proof. No shared Reader geometry or runtime. */
+body[data-series-theme="cantus"] {
+  --color-canvas:#f5eedd;--bg:#f5eedd;--color-surface:#fcf7ea;
+  --color-surface-muted:#eee3ca;--color-surface-quote:#f3ead4;
+  --color-text:#26201a;--color-text-muted:#5b5140;
+  --gbs2-accent:#2c4470;--gbs2-accent2:#946723;--gbs2-soft:#e7ecf5;
+  --gbs2-rail:#131b2e;--gbs2-rail2:#1c2740;
+  --gbs2-rtext:#e9dfc9;--gbs2-rmuted:#b7b0a1;--gbs2-rline:rgba(233,223,199,.16);
+  --gb-accent-gold:#c9a86a;--gb-accent-gold-bright:#e6c283;--gb-accent-gold-deep:#946723;
+  --gill-mobile-bar-bg:rgba(245,238,221,.96);--gill-mobile-speed-bg:#f5eedd;
+  --gill-mobile-bar-ink:#26201a;--gill-mobile-bar-muted:#5b5140;
+  --gill-mobile-bar-gold:#785520;--gill-mobile-bar-accent:#2c4470;
+  --gill-mobile-bar-border:rgba(44,68,112,.22);--gill-mobile-fill:#2c4470;
+  --gill-mobile-track:rgba(44,68,112,.16);--gill-mobile-hairline:rgba(38,32,26,.14);
+}
+html[data-reader-theme="sepia"] body[data-series-theme="cantus"] {
+  --color-canvas:#ede0c6;--bg:#ede0c6;--color-surface:#f7ecd5;
+  --color-surface-muted:#e6d5b5;--color-surface-quote:#e9d8b8;
+  --gill-mobile-bar-bg:rgba(237,224,198,.96);--gill-mobile-speed-bg:#ede0c6;
+}
+html.dark body[data-series-theme="cantus"] {
+  --color-canvas:#121828;--bg:#121828;--color-surface:#1a2338;
+  --color-surface-muted:#1c2740;--color-surface-quote:#1c2740;
+  --color-text:#ece2cb;--color-text-muted:#b8ad96;
+  --gbs2-accent:#dcb169;--gbs2-accent2:#e6c283;--gbs2-soft:rgba(220,177,105,.14);
+  --gbs2-rail:#0a101d;--gbs2-rail2:#121c30;
+  --gbs2-rtext:#ece2cb;--gbs2-rmuted:#b8ad96;
+  --gill-mobile-bar-bg:rgba(18,24,40,.96);--gill-mobile-speed-bg:#121828;
+  --gill-mobile-bar-ink:#ece2cb;--gill-mobile-bar-muted:#b8ad96;
+  --gill-mobile-bar-gold:#dcb169;--gill-mobile-bar-accent:#dcb169;
+  --gill-mobile-bar-border:rgba(220,177,105,.22);--gill-mobile-fill:#dcb169;
+  --gill-mobile-track:rgba(220,177,105,.16);--gill-mobile-hairline:rgba(236,226,203,.14);
+}
+body[data-series-theme="cantus"] .cantus-cover {position:relative;overflow:hidden;background:#17130f;}
+body[data-series-theme="cantus"] .cantus-cover img {display:block;width:100%;height:auto;}
+body[data-series-theme="cantus"] .cantus-cover-plate {position:absolute;inset:0;display:flex;flex-direction:column;justify-content:flex-end;align-items:flex-start;padding:clamp(12px,4vw,36px);color:#fff4d7;background:linear-gradient(90deg,rgba(0,0,0,.70),transparent 82%);}
+body[data-series-theme="cantus"] .cantus-cover-plate span {font:600 clamp(10px,1vw,13px)/1.4 system-ui,sans-serif;letter-spacing:.07em;margin-bottom:.6em;text-wrap:balance;}
+body[data-series-theme="cantus"] .cantus-cover-plate b {font:600 clamp(20px,4vw,44px)/1.08 Georgia,serif;text-wrap:balance;}
+body[data-series-theme="cantus"] .cantus-origin {color:var(--color-text-muted);font:400 12px/1.5 system-ui,sans-serif;margin:8px 0 0;}
+body[data-series-theme="cantus"] .gbs2-head .section-label {color:var(--gbs2-accent);}
+body[data-series-theme="cantus"] .cantus-prose .sidenote,
+body[data-series-theme="cantus"] .cantus-prose .check-box,
+body[data-series-theme="cantus"] .cantus-prose .demo-note {border-inline-start:3px solid var(--gbs2-accent);background:var(--color-surface-quote);padding:1em 1.15em;margin-block:1.5em;border-radius:4px;}
+body[data-series-theme="cantus"] .cantus-prose h2 .n {display:block;color:var(--gbs2-accent);font:600 12px/1.4 system-ui,sans-serif;letter-spacing:.1em;text-transform:uppercase;margin-bottom:.55em;}
+body[data-series-theme="cantus"] .cantus-prose .imprint-card {border-top:1px solid var(--gbs2-accent);padding-block:1.5em;}
+
+/* Canonical floating-cluster.css currently has a literal Gill rail gradient.
+   Override the paint only in the musical theme; geometry and controls remain canonical. */
+body[data-series-theme="cantus"] .gbs2-world[data-reader-engine="series"] > .gbs-rail {
+  background:linear-gradient(180deg,var(--gbs2-rail2),var(--gbs2-rail));
+  border-color:var(--gbs2-rline);
+}
+body[data-series-theme="cantus"] .gbs2-world[data-reader-engine="series"] > .page-wrap {
+  background:var(--color-canvas);
+}

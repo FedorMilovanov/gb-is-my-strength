@@ -1,0 +1,105 @@
+---
+import ReaderPreferencesHead from '@/components/reader-platform/ReaderPreferencesHead.astro';
+import SeriesReaderChrome from '@/components/article-pilots/_shared/series/SeriesReaderChrome.astro';
+import { defineSeriesConfig } from '@/components/article-pilots/_shared/series/seriesConfig';
+import { SITE } from '@/data/site';
+import { assetUrl } from '@/lib/asset-version';
+import demo from './iustin-demo.html?raw';
+import './series-cantus.css';
+const hub = '/music-worship-arena/music/';
+const title = 'Иустин Мученик: как пела Церковь II века';
+const cover = hub + 'img/cover-iustin.jpg';
+const pageId = 'iustin';
+const localRoute = '/music-native-preview/iustin/';
+const MUSIC = defineSeriesConfig({
+  seriesId: 'music-preview',
+  seriesTitle: 'Музыка и богослужение',
+  seriesTitleFull: 'Музыка и богослужение',
+  railBackHref: hub + 'index.html',
+  theme: 'cantus',
+  quiz: [],
+  breadcrumbParent: {label:'Музыка и богослужение',href:hub+'index.html'},
+  items: [
+    {id:'psalms',mark:{kind:'label',value:'Псалмы'},title:'Псалмы · PSALMVS',shortTitle:'Псалтирь',href:hub+'psalms/index.html',readingTime:'Раздел'},
+    {id:'ot',mark:{kind:'label',value:'Ветхий Завет'},title:'Музыка Ветхого Завета',shortTitle:'Ветхий Завет',href:hub+'ot/index.html',readingTime:'Раздел'},
+    {id:pageId,mark:{kind:'roman',value:'I'},title,shortTitle:'Иустин Мученик',href:localRoute,readingTime:'12 мин'},
+    {id:'sources',mark:{kind:'label',value:'Источники'},title:'Каталог источников',shortTitle:'Источники',href:hub+'psalms/index.html#istochniki',readingTime:'Справочник'},
+  ],
+  pages: {
+    [pageId]: {
+      id:pageId,label:title,title,mobileSection:'Ранняя Церковь',
+      partLabel:'Содержание статьи',readingProgressDoneMin:0,readingProgressPartMin:12,readingProgressTotalMin:12,
+      railNowTitle:'Иустин Мученик',railCover:cover,partDialogLabel:title,
+      partToc:[
+        {href:'#philosoph',label:'Философ из Флавии Неаполиса',level:2,current:true},
+        {href:'#apology',label:'Зачем философ писал императору',level:2},
+        {href:'#sunday',label:'Воскресное утро, II век',level:2},
+        {href:'#singing',label:'Пение, гимны и псалмы',level:2},
+        {href:'#twice',label:'Кто поёт — дважды молится',level:2},
+        {href:'#augustin',label:'Эту фразу не писал Августин',level:3},
+        {href:'#today',label:'Что мы слышим сегодня',level:2},
+        {href:'#sources',label:'Первоисточники и литература',level:2},
+      ]
+    }
+  }
+});
+const page=MUSIC.pages[pageId];
+const siteConfig = {
+  version:1,
+  site:{id:'gb-strength',name:SITE.name,baseUrl:SITE.url,locale:'ru-RU',themeStorageKey:'theme',debug:false},
+  page:{type:'article',id:'music-preview-iustin',title},
+  features:{themeToggle:{enabled:true},search:{enabled:true},share:{enabled:true}}
+};
+---
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, interactive-widget=resizes-content"/>
+  <meta name="robots" content="noindex, nofollow, noarchive"/>
+  <title>{title} — локальная проверка Reader</title>
+  <ReaderPreferencesHead/>
+  <link rel="stylesheet" href={assetUrl('fonts/fonts.css')}/>
+  <link rel="stylesheet" href={assetUrl('css/site.css')}/>
+  <link rel="stylesheet" href={assetUrl('css/command-palette.css')}/>
+  <link rel="stylesheet" href={assetUrl('css/mobile-hotfix.css')}/>
+  <link rel="stylesheet" href={assetUrl('css/floating-cluster.css')}/>
+  <script is:inline define:vars={{siteConfig}}>window.SITE_CONFIG=siteConfig;</script>
+</head>
+<body class="gbs-world" data-series-theme="cantus" data-gbs2-series="music-preview"
+  data-gbs2-done-min={page.readingProgressDoneMin}
+  data-gbs2-part-min={page.readingProgressPartMin}
+  data-gbs2-total-min={page.readingProgressTotalMin}>
+  <SeriesReaderChrome pageId={pageId} config={MUSIC}>
+    <main class="article-main" id="main-content">
+      <article>
+        <figure class="gbs2-hero cantus-cover">
+          <img src={cover} alt="Художественная иллюстрация: кодекс и лампада" width="1200" height="630" fetchpriority="high"/>
+          <div class="cantus-cover-plate" aria-hidden="true">
+            <span>Иустин Мученик (ок. 100 — ок. 165)</span>
+            <b>Как пела<br/>Церковь II века</b>
+          </div>
+        </figure>
+        <p class="cantus-origin">Обложка — художественная иллюстрация, не исторический артефакт.</p>
+        <header class="article-header gbs2-head">
+          <p class="section-label">Ранняя Церковь · Пение II века</p>
+          <h1>{title}</h1>
+          <p class="article-desc">Свидетельство Иустина о воскресном собрании и христианских гимнах.</p>
+          <p class="article-byline">
+            <span class="article-byline__strong">Автор-редактор: Фёдор Милованов</span>
+            <span aria-hidden="true" class="article-byline__sep">·</span>
+            <span>12 мин чтения</span>
+            <span aria-hidden="true" class="article-byline__sep">·</span>
+            <time datetime="2026-12-14">14 декабря 2026</time>
+            <span class="article-byline__badge">Демонстрационный материал</span>
+          </p>
+        </header>
+        <div class="genesis6-prose article-body cantus-prose" id="article-content">
+          <Fragment set:html={demo}/>
+        </div>
+        <div class="article-end-block article-end-sdg-wrap"><div class="article-end-sdg"><span class="sdg">Soli Deo Gloria</span></div></div>
+      </article>
+    </main>
+  </SeriesReaderChrome>
+</body>
+</html>
