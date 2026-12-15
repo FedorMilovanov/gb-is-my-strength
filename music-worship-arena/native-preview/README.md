@@ -49,3 +49,7 @@ Reproduce on exact MAIN after staging this candidate: `python music-worship-aren
 ### W10.2 — faithful test surface
 
 Fresh W10.1 browser run reproduced mobile click interception by Astro's development-only toolbar in both engines and all three themes at 390px. Desktop settings and rail checks proceeded. The isolated dev configuration disables the toolbar (not a production UI change). Do not use forced clicks, DOM removal, or waive resource failures. Rerun the same browser contract on the exact candidate before integration.
+
+### W10.2 certification — native preview only
+
+Exact candidate fee5bb6106a12056335db780266ac8e161368d8c on MAIN 7de3dfafc06a7b47a8902dd52b565997db2fbcff: 114/114 real panel lifecycle, palette, fold, flat-plane and page-observed resource checks across 18 engine/viewport/theme cases; unchanged W09 paper regression 98/98. Compared real mobile settings, mobile article TOC and desktop settings screenshots. No forced clicks or waived browser errors. The isolated dev toolbar was the cause of the six earlier click interception failures. The Astro dev server log still contains requests returning 404 for production-only resources (Pagefind, legacy CSS and /404); these did not appear as failures in the browser contract, and production resource availability and search remain uncertified. Evidence is bound to the exact CSS/config/QA hashes in evidence/w10-chrome-report.json. No shared Reader files changed; no production route or deploy. W10 candidate can now be integrated into the Arena preview branch.
