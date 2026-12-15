@@ -156,3 +156,57 @@ body[data-series-theme="cantus"] .cantus-cadence span {
     font-size:calc(16px * var(--gb-reader-font-scale,1));
   }
 }
+
+/* W10 candidate: harmonize native Reader chrome without changing geometry,
+   interaction owners, or the flat reading plane established in W09. */
+body[data-series-theme="cantus"] {
+  --color-accent:var(--gbs2-accent);
+  --cantus-panel-tint:#e1e5eb;
+  --cantus-panel-edge:#52678d;
+  --cantus-rail-active:#344b70;
+}
+html[data-reader-theme="sepia"] body[data-series-theme="cantus"] {
+  --cantus-panel-tint:#e4d3b3;
+  --cantus-panel-edge:#88612d;
+}
+html.dark body[data-series-theme="cantus"] {
+  --cantus-panel-tint:#2b3a56;
+  --cantus-panel-edge:#dcb169;
+  --cantus-rail-active:#3c4355;
+}
+body[data-series-theme="cantus"] .gbs2-world[data-reader-engine="series"] > .gbs-rail {
+  box-shadow:none;
+}
+body[data-series-theme="cantus"] [data-gill-v16] .gbs2-toc a.gbs2-active {
+  background:var(--cantus-rail-active);
+  color:var(--gbs2-rtext);
+  box-shadow:none;
+}
+html[data-reader-theme] body[data-series-theme="cantus"] #gillSettingsOverlay {
+  --surface:var(--color-surface);
+  --ink:var(--color-text);
+  --tint:var(--cantus-panel-tint);
+  --edge:var(--cantus-panel-edge);
+  --frame:color-mix(in srgb,var(--cantus-panel-edge) 24%,transparent);
+  --selected-frame:color-mix(in srgb,var(--cantus-panel-edge) 64%,transparent);
+}
+html[data-reader-theme] body[data-series-theme="cantus"] #gillSettingsOverlay .toc-sheet,
+html[data-reader-theme] body[data-series-theme="cantus"] #partTocOverlay .toc-sheet,
+html[data-reader-theme] body[data-series-theme="cantus"] #seriesTocOverlay .toc-sheet {
+  background:var(--color-surface)!important;
+  color:var(--color-text)!important;
+}
+html[data-reader-theme] body[data-series-theme="cantus"] #gillSettingsOverlay .setting-segment button {
+  color:var(--color-text)!important;
+}
+html[data-reader-theme] body[data-series-theme="cantus"] #gillSettingsOverlay .setting-segment button[aria-pressed="true"] {
+  background:var(--cantus-panel-tint)!important;
+}
+html[data-reader-theme] body[data-series-theme="cantus"] .gbs-theme-corner {
+  color:var(--color-text);
+}
+html[data-reader-theme] body[data-series-theme="cantus"] [data-gill-v16] .mobile-bottom-bar {
+  background:var(--gill-mobile-bar-bg);
+  color:var(--gill-mobile-bar-ink);
+  border-color:var(--gill-mobile-bar-border);
+}
