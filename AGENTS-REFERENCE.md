@@ -122,6 +122,8 @@ Maps and genealogy contain valuable historical design documents, but design inte
 
 ### Maps
 
+For continuation of the department, read the [living Atlas development entrypoint](docs/atlas/README.md). It links the current map/data owners, Research, AuditRepo and the next meaningful work without duplicating their authority.
+
 Use current route profiles, current map engine/source, current data registries and current guards for implementation truth. A dated map architecture/design document may provide owner intent or UX rationale only after its assumptions are checked against current `main`. Old version numbers, audit counts or statements about which map is “next” are snapshots, not current authority.
 
 ### Genealogy

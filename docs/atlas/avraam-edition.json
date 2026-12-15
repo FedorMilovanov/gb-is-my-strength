@@ -1,0 +1,34 @@
+{
+  "route": "/karty/avraam/",
+  "selected": "W13",
+  "package": "atlas-w13",
+  "ownerDecision": "2026-12-12",
+  "production": "verify-live-separately",
+  "source": "cf112e05c9540b740de8c0f9484746fd721fa773",
+  "inputs": {
+    "karty/avraam/route.json": {
+      "pr": 2445,
+      "commit": "e107b649be8ac3e372aa68838eb6630024fe67ee",
+      "blob": "5f1abddb90f5781188eb0bfd6d30ac260f50fc23"
+    },
+    "karty/_engine/map-engine.js": {
+      "pr": 2454,
+      "commit": "088942f2620866cf095d3e98a1d21af7b32e5699",
+      "blob": "328ff380d622e9617250365fa817911069a5b6cc"
+    }
+  },
+  "legacy": {
+    "disposition": "reference-only",
+    "commit": "d68ceb4afc6e2a8d88049b0953e0c0b4c895e049",
+    "objects": {
+      "src/pages/karty/avraam/index.astro": "77f36344209d3a2c3c2c25a59ae199f28cf8e150",
+      "src/components/karty/avraam/AvraamMap.astro": "6292ccead33f944e7c7b75789afda1cdb06500cd",
+      "src/components/karty/avraam/AvraamPageHead.astro": "3ae415d3005f3bab552f3a334fbe5e27ab27dcc3",
+      "karty/avraam/index.html": "64a744d6163b59ae323ea05ca1c2bf952a6926f4",
+      "karty/avraam/avraam-app.js": "7c9e65b98e0a26b26d629a7f1f57b4a827fec89f",
+      "karty/avraam/route.json": "87c94acfbb75a525dd1d5e9c805978df08dfb4c8",
+      "karty/avraam/base.svg": "9b02b022c54ea0f7e1a8b65e9b64265de35fa364",
+      "karty/_engine/map-engine.js": "213fe2b7d521e0b8df3ed5d3f4c8933be69b3a19"
+    }
+  }
+}
