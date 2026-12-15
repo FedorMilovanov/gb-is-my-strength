@@ -195,3 +195,28 @@ music-worship-arena/
   canonical rail counter and right-corner clearance on native before deciding
   whether shared fixes are needed. Authentic historical media and full native
   certification remain outside this preview wave.
+
+
+## 13. CANTUS W03 — usable edition index and source cards
+
+- Replaced six partly inert rows with eight real, ordered section anchors.
+  Removed fictional folio numbers. Mobile catalog now exposes four available
+  and seven forthcoming directions; no status is encoded by opacity alone.
+- Eight hymn/author disclosure blocks use native details/summary; the redundant
+  delegated script listener was removed. All existing prose retained. Source
+  cards identify illustrations, stylizations or diagrams individually and link
+  the Justin exhibit to the actual article source section.
+- Source: \`8d5516d3eb265689bb1bcff23d4717b0f527f2fa\`, base
+  \`6c5210f8976b282047000d6fd8885acc73ef5fa4\`.
+- Exact source browser matrix 734/734 PASS (204 additional checks). First
+  candidate had one mobile WebKit navigation assertion failure; targeted
+  reproduction completed 8/8. The assertion now waits for the destination URL
+  before checking the original hash and target. No prior tests relaxed.
+  Node preview contract PASS; git diff --check PASS.
+- [Comparison board](_screenshots/cantus-w03-edition-navigation.jpg) from real
+  Chromium captures before and after the source edits; full screenshots in
+  external temporary folders \`GBMusic_W03_before\` and \`GBMusic_W03_after\`.
+  Exact source QA report in \`GBMusic_8d5516d3_evidence\`.
+- MAX MUSIC native W07 (\`12720fb7425376a6fb557aa776ae0d47bfb12172\`) remains
+  separate and untouched. Production remains uncertified. No authentic artifacts
+  added in W03; provenance and primary source verification remain research work.
