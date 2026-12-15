@@ -713,7 +713,14 @@ const server = http.createServer((req, res) => {
     // pointer while Reader geometry settles.
     for (const consentState of ['fresh', 'refusal']) {
       for (const delayedScript of ['reader_universal_preview.js', 'reader_w57.js']) {
-        const coldContext = await browser.newContext({ viewport: { width: 1365, height: 900 } });
+        // The cold-start gate observes the delayed reader request at the
+        // network layer (page.route). The production service worker installs
+        // and clients.claims during this same first load; once claimed it
+        // serves the delayed same-origin script itself and the route never
+        // fires (intercepted=false while the script loads 200). This contract
+        // asserts no service-worker behavior, so block SW registration here
+        // and keep the gate deterministic.
+        const coldContext = await browser.newContext({ viewport: { width: 1365, height: 900 }, serviceWorkers: 'block' });
         if (consentState === 'refusal') await coldContext.addInitScript(() => {
           localStorage.setItem('gb.analytics-consent.v1', JSON.stringify({ version: 1, analytics: false, webvisor: false }));
         });
