@@ -210,6 +210,31 @@ try:
                         page.screenshot(path=str(OUT/f"w04-{w}-{mode}-hymns.png"),animations="disabled")
                 except Exception as e:record(f"{engine}/{w}/{mode}/{js}/w04",False,str(e))
                 context.close()
+        # W05: sourced hymn cards and honest author/archival presentation.
+        for mode,js in [("light",True),("sepia",True),("dark",True),("light",False)]:
+            for w in [320,390,1440,1920]:
+                context,page,errors,bad=page_context(browser,w,js=js)
+                try:
+                    goto(page,BASE+"psalms/index.html")
+                    if js:page.locator("#editionTheme").select_option(mode)
+                    songs=page.locator(".song")
+                    record(f"{engine}/{w}/{mode}/{js}/hymn-language",songs.count()==4 and songs.locator(".frag [lang]").evaluate_all("(els)=>els.map(e=>e.lang)")==["la","de","en","en"])
+                    for i in [1,2,3]:
+                        d=songs.nth(i).locator("details");d.locator("summary").click()
+                        record(f"{engine}/{w}/{mode}/{js}/hymn-reference-{i}",d.evaluate("(el)=>el.open") and d.locator(".src a").count()>0 and d.locator(".src a").first.is_visible())
+                    record(f"{engine}/{w}/{mode}/{js}/author-signs",page.locator(".medallion .author-sign[aria-hidden=true]").count()==4 and page.locator(".medallion svg[role=img]").count()==0 and page.locator(".author-role").count()==4)
+                    record(f"{engine}/{w}/{mode}/{js}/archive-link",page.locator('.archive-reference a[href="https://www.e-codices.unifr.ch/en/list/one/csg/0359"]').is_visible() and page.locator(".archive-reference img").count()==0)
+                    g=geometry(page)
+                    record(f"{engine}/{w}/{mode}/{js}/hymn-layout",g["doc"]<=w+1 and g["body"]<=w+1 and not g["images"] and not errors and not bad,g)
+                    if engine=="chromium" and js and w in [390,1440]:
+                        page.locator("#gimny").evaluate("(e)=>window.scrollTo(0,e.getBoundingClientRect().top+scrollY-80)")
+                        page.screenshot(path=str(OUT/f"w05-{w}-{mode}-hymns.png"),animations="disabled")
+                        page.locator(".medallions").evaluate("(e)=>window.scrollTo(0,e.getBoundingClientRect().top+scrollY-80)")
+                        page.screenshot(path=str(OUT/f"w05-{w}-{mode}-authors.png"),animations="disabled")
+                        page.locator(".archive-reference").evaluate("(e)=>window.scrollTo(0,e.getBoundingClientRect().top+scrollY-80)")
+                        page.screenshot(path=str(OUT/f"w05-{w}-{mode}-archive.png"),animations="disabled")
+                except Exception as e:record(f"{engine}/{w}/{mode}/{js}/w05",False,str(e))
+                context.close()
         for theme in ["dark","light"]:
             context,page,errors,bad=page_context(browser,390,theme=theme)
             try:
