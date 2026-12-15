@@ -235,6 +235,12 @@
       if (document.querySelector('.atlas-app')) {
         document.body.classList.add('gb-consent-atlas-shell');
         style.textContent += 'body.gb-consent-atlas-shell .atlas-workspace{height:max(0px,calc(100dvh - var(--atlas-topbar) - var(--gb-consent-page-inset,0px)))}@media(max-width:520px){body.gb-consent-atlas-shell .gb-consent{margin:8px auto}body.gb-consent-atlas-shell .gb-consent__card{padding:10px}body.gb-consent-atlas-shell .gb-consent__card h2{font-size:1rem;margin-bottom:2px}body.gb-consent-atlas-shell .gb-consent__card>p:not(.gb-consent__status){font-size:13px;line-height:1.35;margin-bottom:5px}body.gb-consent-atlas-shell .gb-consent__option{min-height:34px;font-size:14px}body.gb-consent-atlas-shell .gb-consent__actions{gap:4px;margin-top:6px}body.gb-consent-atlas-shell .gb-consent__actions button{min-height:44px;padding:8px 10px}body.gb-consent-atlas-shell .gb-consent__status{min-height:1.2em;margin:4px 0 0!important}}';
+        // The compact Atlas drawer anchors itself under the topbar at the
+        // viewport top (position:fixed; top:var(--atlas-topbar)) while the
+        // topbar stays in normal flow. An in-flow manage chip would push that
+        // topbar down over the drawer's close target, so on the compact shell
+        // the chip floats instead of stacking document flow above the app.
+        style.textContent += '@media(max-width:680px){body.gb-consent-atlas-shell .gb-consent__manage{position:fixed;z-index:41;left:50%;bottom:max(6px,env(safe-area-inset-bottom,0px));transform:translateX(-50%);margin:0}}';
       }
       if (document.querySelector('#appframe')) {
         document.body.classList.add('gb-consent-app-shell');
@@ -292,6 +298,17 @@
       manageButton.addEventListener('click', open);
       if (pageRoot && pageRoot.parentNode === host) host.insertBefore(manageButton, pageRoot);
       else host.appendChild(manageButton);
+      // The postbuild head tag reserved this chip's exact flow block from the
+      // first painted frame (decided visitors only). Release it in the same
+      // task the chip enters the flow so the layout the browser paints next
+      // is identical to the previous frame — no painted box moves, no shift.
+      // gb-consent-flow (margin containment for the body box) stays for the
+      // life of the document; it also keeps the body still for a visitor who
+      // decides mid-page and gets the chip inserted without a reservation.
+      if (hasDecision) {
+        document.documentElement.classList.add('gb-consent-flow');
+        document.documentElement.classList.remove('gb-consent-decided');
+      }
       document.addEventListener('keydown', function (event) {
         if (event.key !== 'Escape' || event.defaultPrevented || !menu || menu.hidden) return;
         if (!menu.contains(event.target)) return;

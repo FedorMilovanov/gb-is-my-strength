@@ -152,8 +152,25 @@ for (const file of htmlFiles) {
   html = html.replace(/<link\b(?=[^>]*rel=["']preconnect["'])(?=[^>]*href=["']https:\/\/mc\.yandex\.(?:ru|com)["'])[^>]*>/gi, '');
   const exempt = consentRuntimeExemptHtml.has(relative);
   const tag = `<script defer src="${runtimeUrl(consentJs)}" data-gb-consent-runtime></script>`;
+  // Pre-paint consent-flow reservation. An already-decided visitor gets the
+  // in-flow privacy chip only when the deferred runtime renders, long after
+  // first paint; its insertion would otherwise push the whole painted page
+  // down (layout shift). This tiny head tag reads the stored decision before
+  // any body content exists and reserves the chip's exact flow block
+  // (72px margin + 44px button + 12px margin = 128px) on the content root, so
+  // the chip later fills the gap without moving a single painted box. The
+  // runtime
+  // releases the reservation in the same task the chip enters the flow.
+  // Atlas and app shells render the chip as an overlay instead of in flow,
+  // and standalone CSP pages are exempt from consent entirely.
+  const shellPage = /class="[^"]*\batlas-app\b/.test(html) || /\bid=["']appframe["']/.test(html);
+  // gb-consent-flow is permanent for the whole document: it keeps the chip's
+  // top margin contained inside the body box so the body itself never moves
+  // when the reservation is released. gb-consent-decided is released by the
+  // runtime in the same task the chip enters the flow.
+  const reserveTag = exempt || shellPage ? '' : '<script>try{if(localStorage.getItem(\'gb.analytics-consent.v1\')){document.documentElement.classList.add(\'gb-consent-flow\');document.documentElement.classList.add(\'gb-consent-decided\');setTimeout(function(){document.documentElement.classList.remove(\'gb-consent-decided\')},5000)}}catch(e){}</script>\n<style>html.gb-consent-flow body{display:flow-root}html.gb-consent-decided body > main,html.gb-consent-decided body > article,html.gb-consent-decided body > :has(main, article){margin-top:128px}</style>';
   if (exempt) html = html.replace(/<script\b[^>]*data-gb-consent-runtime[^>]*>[\s\S]*?<\/script\s*>/gi, '');
-  else if (!/data-gb-consent-runtime/.test(html)) html = html.replace(/<head\b[^>]*>/i, (head) => `${head}\n${tag}`);
+  else if (!/data-gb-consent-runtime/.test(html)) html = html.replace(/<head\b[^>]*>/i, (head) => `${head}\n${reserveTag ? reserveTag + '\n' : ''}${tag}`);
   if (/(?:mc\.yandex\.(?:ru|com)\/(?:metrika\/tag\.js|watch\/)|108353327|108779157)/i.test(html)) consentFailures.push(relative + ' (legacy tracker residue)');
   if (exempt ? /data-gb-consent-runtime/.test(html) : !/data-gb-consent-runtime/.test(html)) consentFailures.push(relative + (exempt ? ' (runtime must remain excluded by standalone CSP policy)' : ' (runtime missing)'));
   if (html !== source) {

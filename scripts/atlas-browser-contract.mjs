@@ -183,6 +183,14 @@ async function desktopScene(browser, base, compiled) {
 
 async function mobileScene(browser, base, compiled) {
   const context = await browser.newContext({ viewport: { width: 390, height: 844 }, hasTouch: true, isMobile: true });
+  // This contract verifies Atlas composition, not consent UX. The first-visit
+  // consent region sits in normal flow above the Atlas and reserves itself
+  // out of the workspace height by design, which would shrink the compact
+  // label spans below their composition thresholds. Seed an explicit refusal
+  // so the banner never renders and the measured canvas is the settled one.
+  await context.addInitScript(() => {
+    localStorage.setItem('gb.analytics-consent.v1', JSON.stringify({ version: 1, analytics: false, webvisor: false }));
+  });
   const page = await context.newPage();
   const errors = [];
   const dataRequests = observeDataRequests(page);
