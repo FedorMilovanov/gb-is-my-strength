@@ -141,7 +141,16 @@ const trackerPixel = /<noscript\b[^>]*>(?:(?!<\/?noscript\b)[\s\S])*?<img\b(?=[^
 // has no analytics provider after legacy cleanup, so do not inject an
 // opt-in control that its policy cannot honor. Its embedding parent retains
 // the normal site-wide consent experience.
-const consentRuntimeExemptHtml = new Set(['konfessii/russkij-baptizm/_app/index.html']);
+// The Avraam dossier is a full-viewport interactive stage (body
+// has-app-search-map > main.map-document): an in-flow consent card or a
+// decided-visitor reservation displaces the stage geometry and the dossier
+// witness rejects it (undersized controls, topbar intercepting the layers
+// toggle). Tracker stripping still applies, so the page stays fail-closed
+// analytics-off without a flow-breaking opt-in control.
+const consentRuntimeExemptHtml = new Set([
+  'konfessii/russkij-baptizm/_app/index.html',
+  'karty/avraam/index.html',
+]);
 for (const file of htmlFiles) {
   const source = fs.readFileSync(file, 'utf8');
   // Search-engine verification tokens are intentional standalone text files,
