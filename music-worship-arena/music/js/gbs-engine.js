@@ -211,8 +211,8 @@
     if (persist) { try { sessionStorage.setItem('gb:edge:folded', folded ? '1' : '0'); } catch (e) { /* noop */ } }
   }
   if (edge || edgeToggle) {
-    var edgeFolded = false;
-    try { edgeFolded = sessionStorage.getItem('gb:edge:folded') === '1'; } catch (e) { /* noop */ }
+    var edgeFolded = true;
+    try { edgeFolded = sessionStorage.getItem('gb:edge:folded') !== '0'; } catch (e) { /* noop */ }
     setEdgeFolded(edgeFolded, false);
     if (edgeToggle) edgeToggle.addEventListener('click', function () {
       setEdgeFolded(!document.body.classList.contains('gbs-edge-folded'), true);

@@ -984,63 +984,23 @@ html.dark .rds-seg button[aria-pressed="true"] { color: #121828; }
   .page-wrap { width: auto; padding: 0; }
 }
 
-/* =================== ЖИВОЙ УГОЛ — правая кромка (реплика W57) ===================
-   Источник: образец движка (image-3) + reader_universal_preview.js
-   #npURightEdgeRail / #npUResearch (панель разделов портала). */
+/* =================== ЖИВОЙ УГОЛ — компактная карточка + книжка (образец image-3) ===================
+   По эталону production: кластер иконок справа-сверху и значок раскрытой книги
+   внизу справа; без широкой кромки и без меню разделов. */
 [hidden] { display: none !important; }
 
-:root { --gbs-edge-w: clamp(128px, 9vw, 185px); }
-
 .gbs-edge {
-  position: fixed; top: 0; right: 0; bottom: 0; z-index: 1250;
-  width: var(--gbs-edge-w);
-  display: flex; flex-direction: column;
-  background: var(--color-canvas);
-  border-left: 1px solid rgba(26, 26, 26, .16);
-  padding: 14px 0 26px;
-  transition: transform .32s cubic-bezier(.32, .72, 0, 1);
+  position: fixed; right: 18px; bottom: 70px; z-index: 1250;
+  width: 238px; box-sizing: border-box;
+  background: var(--color-surface);
+  border: 1px solid rgba(26, 26, 26, .14);
+  border-radius: 12px; padding: 14px 16px 13px;
+  box-shadow: 0 14px 34px -18px rgba(20, 16, 10, .35);
+  transition: opacity .22s ease, transform .22s ease;
 }
-html.dark .gbs-edge { border-left-color: rgba(255, 255, 255, .14); }
-body.gbs-edge-folded .gbs-edge { transform: translateX(101%); }
+html.dark .gbs-edge { border-color: rgba(255, 255, 255, .13); box-shadow: 0 16px 38px -18px rgba(0, 0, 0, .55); }
+body.gbs-edge-folded .gbs-edge { opacity: 0; transform: translateY(8px); pointer-events: none; }
 
-.gbs-edge__row {
-  display: flex; align-items: center; justify-content: space-between;
-  gap: 10px; width: 100%; padding: 15px 18px;
-  font: 600 13px/1.2 var(--f-ui, "Inter", "Source Sans 3", system-ui, sans-serif);
-  letter-spacing: .18em; text-transform: uppercase;
-  color: var(--color-text); text-decoration: none;
-  background: none; border: 0; text-align: left; cursor: pointer;
-  transition: color .18s;
-}
-.gbs-edge__tab { color: var(--color-text); text-decoration: none; }
-a.gbs-edge__tab:hover { color: var(--color-accent); }
-.gbs-edge__row .is-active, .gbs-edge__row .is-active:hover,
-.gbs-edge__row--head .is-active { color: var(--color-accent); }
-.gbs-edge__tab[aria-disabled="true"] { cursor: default; }
-.gbs-edge__tab[aria-disabled="true"]:hover { color: var(--color-text); }
-
-.gbs-edge__close {
-  width: 30px; height: 30px; min-width: 30px; display: grid; place-items: center;
-  padding: 0; border: 0; background: transparent; cursor: pointer;
-  color: var(--color-text); border-radius: 8px;
-  transition: color .18s, background-color .18s;
-}
-.gbs-edge__close:hover { color: var(--color-accent); background: rgba(44, 68, 112, .07); }
-html.dark .gbs-edge__close:hover { background: rgba(212, 165, 116, .1); }
-.gbs-edge__close svg, .gbs-edge__row svg {
-  width: 16px; height: 16px; display: block;
-  fill: none; stroke: currentColor; stroke-width: 1.7;
-  stroke-linecap: round; stroke-linejoin: round;
-}
-
-.gbs-edge__nav { display: flex; flex-direction: column; }
-.gbs-edge__nav .gbs-edge__tab { padding: 15px 18px; display: block; }
-
-.gbs-edge__foot {
-  margin-top: auto; padding: 16px 18px 0;
-  border-top: 1px solid rgba(26, 26, 26, .12);
-}
-html.dark .gbs-edge__foot { border-top-color: rgba(255, 255, 255, .12); }
 .gbs-edge__foot strong {
   display: block;
   font: 600 12px/1.35 var(--f-ui, "Inter", "Source Sans 3", system-ui, sans-serif);
@@ -1053,32 +1013,23 @@ html.dark .gbs-edge__foot { border-top-color: rgba(255, 255, 255, .12); }
 }
 
 .gbs-edge-toggle {
-  position: fixed; top: 300px; right: calc(var(--gbs-edge-w) + 16px); z-index: 1250;
-  width: 36px; height: 36px; display: grid; place-items: center;
+  position: fixed; right: 18px; bottom: 18px; z-index: 1250;
+  width: 38px; height: 38px; display: grid; place-items: center;
   padding: 0; border: 0; background: transparent; cursor: pointer;
-  color: var(--color-text); border-radius: 8px;
-  transition: right .32s cubic-bezier(.32, .72, 0, 1), color .18s, background-color .18s;
+  color: var(--color-text-secondary); border-radius: 10px;
+  transition: color .18s, background-color .18s;
 }
-body.gbs-edge-folded .gbs-edge-toggle { right: 14px; }
 .gbs-edge-toggle:hover { color: var(--color-accent); background: rgba(44, 68, 112, .07); }
-html.dark .gbs-edge-toggle:hover { background: rgba(212, 165, 116, .1); }
+html.dark .gbs-edge-toggle:hover { background: rgba(220, 177, 105, .1); }
 .gbs-edge-toggle svg {
-  width: 20px; height: 20px; display: block;
+  width: 21px; height: 21px; display: block;
   fill: none; stroke: currentColor; stroke-width: 1.65;
   stroke-linecap: round; stroke-linejoin: round;
 }
-.gbs-edge-toggle .gbs-fold-g { transition: opacity .2s cubic-bezier(.32, .72, 0, 1); }
-.gbs-edge-toggle .gbs-edge-g-a { opacity: 1; }
-.gbs-edge-toggle .gbs-edge-g-b { opacity: 0; }
-body.gbs-edge-folded .gbs-edge-toggle .gbs-edge-g-a { opacity: 0; }
-body.gbs-edge-folded .gbs-edge-toggle .gbs-edge-g-b { opacity: 1; }
-
-@media (min-width: 85em) {
-  .gbs2-world { transition: padding-right .32s cubic-bezier(.32, .72, 0, 1); }
-  .d-bar__inner { transition: padding-right .32s cubic-bezier(.32, .72, 0, 1); }
-  body:not(.gbs-edge-folded) .gbs2-world { padding-right: var(--gbs-edge-w); }
-  body:not(.gbs-edge-folded) .d-bar__inner { padding-right: calc(24px + var(--gbs-edge-w)); }
-  body:not(.gbs-edge-folded) .gbs-theme-corner { right: calc(var(--gbs-edge-w) + 68px); }
+/* на мобильной раскладке (<1360) действия живут в нижней панели —
+   книжка «Живого угла» не нужна и перекрывалась бы ею */
+@media (max-width: 1359.98px) {
+  .gbs-edge, .gbs-edge-toggle { display: none; }
 }
 @media (max-width: 84.999em) {
   .gbs-edge, .gbs-edge-toggle { display: none; }
