@@ -254,3 +254,31 @@ music-worship-arena/
 - [Visual witness](_screenshots/cantus-w04-chronicle-museum.jpg).
   Original viewport captures: \`GBMusic_W04_visual\`; QA report:
   \`GBMusic_06201f51_evidence\`. Native Reader remains separate, unmodified.
+
+
+## 15. CANTUS W05 — HYMNARIUM & MUSEUM
+
+- Source SHA \`950d7d30402c2835f8c214a0f1bb24c50de1d03e\`.
+  Corrected chronology of Luther's hymn, OLD 100TH / Genevan 134,
+  Thomas Ken's doxology and Newton's first publication. Removed unsourced
+  quasi-quotation in Luther's author card. Language tags distinguish the
+  original excerpts from Russian translations.
+- Research references: https://www.hymnologyarchive.com/ein-feste-burg ;
+  https://www.hymnologyarchive.com/all-people-that-on-earth ;
+  https://www.hymnologyarchive.com/hymns-by-thomas-ken ;
+  https://www.loc.gov/collections/amazing-grace/articles-and-essays/timeline/ ;
+  https://cowperandnewtonmuseum.org.uk/amazing-grace-/ .
+- Replaced four invented profile icons with typographic initials and
+  explicit historical roles. These are not portraits. Added a link-only
+  Cantatorium reference (St. Gallen, Stiftsbibliothek, Cod. Sang. 359,
+  c. 922–925, https://www.e-codices.unifr.ch/en/list/one/csg/0359).
+  No manuscript image copied; verify image-level rights and permission
+  before republishing (https://www.e-codices.unifr.ch/en/about/terms).
+- Browser matrix on exact source: 1262/1262 PASS,
+  prior checks retained; new tests cover original-language markup, source
+  disclosure links, author signs, archival link-only state and geometry
+  under three themes and no-JS. Node contract and diff check PASS.
+- [Visual witness](_screenshots/cantus-w05-hymnarium.jpg) from exact source
+  captures, full report and screenshots in external \`GBMusic_950d7d30_evidence\`.
+- MAX MUSIC native W09 at \`3aca2461fc218e6c2048588c1eeade5d0fc6b36d\`
+  is separate and untouched; native production remains uncertified.
