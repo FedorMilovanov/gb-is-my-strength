@@ -220,3 +220,37 @@ music-worship-arena/
 - MAX MUSIC native W07 (\`12720fb7425376a6fb557aa776ae0d47bfb12172\`) remains
   separate and untouched. Production remains uncertified. No authentic artifacts
   added in W03; provenance and primary source verification remain research work.
+
+
+## 14. CANTUS W04 — CHRONICA & MUSEUM
+
+- Source commit: \`06201f51ab60f6de1973c30fe5298eb911cbebab\`.
+  Single semantic chronology table; mobile reflows date/event/source in one
+  column, with no horizontal scrolling. All nine records retained. Improved
+  small-type contrast and replaced generic song note ornament with a rule mark.
+- First candidate exposed 42 contrast-only failures; palette corrected, with
+  the same 4.5:1 threshold. Final source browser report: 1038/1038 PASS,
+  Chromium/WebKit, all seven widths, all three themes, no-JS fallback,
+  source semantics, reflow, computed foreground/background contrast, local
+  image integrity, lightbox open/close/focus. Previous checks retained.
+- First authenticated facsimile: Les Pseaumes / mis en rime francoise par
+  Clement Marot et Theodore de Besze. Genève: Thomas Courteau pour Antoine
+  Vincent, 1562. Bibliothèque de Genève, BGE Cth 2188 BGE Bb 1940.
+  Public Domain Mark. DOI: https://doi.org/10.3931/e-rara-5796.
+  Manifest: https://www.e-rara.ch/i3f/v20/1751546/manifest.
+  Canvas [37]: https://www.e-rara.ch/i3f/v20/1751546/canvas/13832128.
+  Source bytes: https://www.e-rara.ch/download/webcache/1000/13832128.
+  Retrieved 2026-12-15; 1000x1563 JPEG, 187304 bytes,
+  SHA256 c849eb9a0a53f3ab89a2c37608849c5f648891ff6b5affeac8f0b4adf0f3438c.
+  Original delivered JPEG unchanged; visually checked against neighboring
+  canvases. No crop or recoloring; local lightbox shows the full scan.
+- Rights/production handoff: the institution asks for attribution and a
+  voucher copy or notification of the online offering when reproducing the
+  document. Credit is in the preview; MAX MUSIC must handle notification
+  before/at public publication. This is not a production release.
+- Further research candidate: St. Gallen, Stiftsbibliothek, Cod. Sang. 359,
+  Cantatorium, c. 922–925, https://www.e-codices.unifr.ch/en/list/one/csg/0359.
+  No image imported: rights/leaf selection still to be verified.
+- [Visual witness](_screenshots/cantus-w04-chronicle-museum.jpg).
+  Original viewport captures: \`GBMusic_W04_visual\`; QA report:
+  \`GBMusic_06201f51_evidence\`. Native Reader remains separate, unmodified.
