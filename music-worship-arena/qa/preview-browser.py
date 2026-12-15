@@ -50,6 +50,19 @@ try:
                     record(f"{engine}/{w}/{name}/layout",g["doc"]<=w+1 and g["body"]<=w+1 and g["h1"]==1 and not g["images"] and not errors and not bad,{"geometry":g,"errors":errors[:],"bad":bad[:]})
                     if engine=="chromium" and w in [320,390,1440]:
                         page.screenshot(path=str(OUT/f"{engine}-{w}-{name}-light.png"),animations="disabled")
+                    if name=="iustin":
+                        record(f"{engine}/{w}/{name}/editorial-cover",page.locator(".gbs2-hero figcaption").count()==1 and page.locator(".gbs2-hero-plate").count()==0 and page.locator("h1").evaluate("(el)=>el.getBoundingClientRect().top < document.querySelector('.gbs2-hero').getBoundingClientRect().top"))
+                    if name=="psalms":
+                        record(f"{engine}/{w}/{name}/edition-identity"," ".join(page.locator("h1").inner_text().split())=="Псалтирь и псалмопение")
+                    if name=="ot":
+                        record(f"{engine}/{w}/{name}/art-ratio",page.locator(".o-hero__art img").evaluate("(el)=>{const r=el.getBoundingClientRect(); return Math.abs(r.width/r.height-4/3)<0.02}"))
+                    skip=page.locator(".skip-link")
+                    hidden=skip.evaluate("(el)=>el.getBoundingClientRect().bottom<=0")
+                    page.keyboard.press("Tab")
+                    shown=skip.evaluate("(el)=>{const r=el.getBoundingClientRect();return el===document.activeElement && r.top>=0 && r.bottom<=innerHeight}")
+                    page.keyboard.press("Enter")
+                    reached=page.locator("#main").evaluate("(el)=>el===document.activeElement && location.hash==='#main'")
+                    record(f"{engine}/{w}/{name}/keyboard-bypass",hidden and shown and reached,{"hidden":hidden,"shown":shown,"reached":reached})
                 except Exception as e: record(f"{engine}/{w}/{name}/layout",False,str(e))
             context.close()
         for theme in ["dark","light"]:
