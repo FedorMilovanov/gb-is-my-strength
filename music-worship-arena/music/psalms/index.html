@@ -12,7 +12,7 @@
 <meta name="description" content="Историко-редакционный отдел о христианском пении: раннее богослужение, псалмопение, гимнографы, Реформация, первоисточники. Демонстрационный концепт «Псалтирь» (PSALMVS).">
 <link rel="stylesheet" href="/fonts/fonts.css">
 <link rel="stylesheet" href="../css/dept.css?v=20261215-cantus-w02">
-<link rel="stylesheet" href="css/main.css?v=20261215-cantus-w03">
+<link rel="stylesheet" href="css/main.css?v=20261215-cantus-w04">
 <script>
 try {
   var a=JSON.parse(localStorage.getItem('gb:arena:music:preferences:v1')||'{}')||{};
@@ -397,57 +397,57 @@ try {
         <span class="rubric rubric--muted">II–XIX вв.</span>
       </div>
 
-      <p class="chronicle-hint" id="chronicle-hint">Прокрутите таблицу вправо, чтобы увидеть первоисточники.</p>
-      <div class="reveal chronicle-scroll" role="region" aria-label="Хронология пения и источники" tabindex="0">
-        <table class="chronicle">
-          <thead>
-            <tr><th style="width:120px">Год</th><th>Событие</th><th style="width:230px">Источник</th></tr>
+      <p class="chronicle-intro">Девять исторических вех: событие и указание на источник для дальнейшего чтения.</p>
+      <div class="reveal chronicle-wrap">
+        <table class="chronicle" role="table" aria-label="Хронология пения и источники">
+          <thead role="rowgroup">
+            <tr role="row"><th id="chron-year" scope="col" role="columnheader" style="width:120px">Год</th><th id="chron-event" scope="col" role="columnheader">Событие</th><th id="chron-source" scope="col" role="columnheader" style="width:230px">Источник</th></tr>
           </thead>
-          <tbody>
-            <tr>
-              <td class="year">ок. 155</td>
-              <td class="what"><b>Воскресное собрание у Иустина</b><span>Чтение Писания, слово, молитва, трапеза, милостыня — первое подробное описание богослужения.</span></td>
-              <td class="src">Iust. Martyr. 1 Apol. 65–67</td>
+          <tbody role="rowgroup">
+            <tr role="row">
+              <td class="year" role="cell" headers="chron-year">ок. 155</td>
+              <td class="what" role="cell" headers="chron-event"><b>Воскресное собрание у Иустина</b><span>Чтение Писания, слово, молитва, трапеза, милостыня — первое подробное описание богослужения.</span></td>
+              <td class="src" role="cell" headers="chron-source">Iust. Martyr. 1 Apol. 65–67</td>
             </tr>
-            <tr>
-              <td class="year">II–III</td>
-              <td class="what"><b>Гимны ранней Церкви</b><span>«Оды Соломона» (сир.), гимн Климента Александрийского в конце «Педагога».</span></td>
-              <td class="src">Odes of Solomon · Clem. Alex. Paed. III</td>
+            <tr role="row">
+              <td class="year" role="cell" headers="chron-year">II–III</td>
+              <td class="what" role="cell" headers="chron-event"><b>Гимны ранней Церкви</b><span>«Оды Соломона» (сир.), гимн Климента Александрийского в конце «Педагога».</span></td>
+              <td class="src" role="cell" headers="chron-source">Odes of Solomon · Clem. Alex. Paed. III</td>
             </tr>
-            <tr>
-              <td class="year">380-е</td>
-              <td class="what"><b>Антифон в Милане</b><span>Амвросий вводит чередование хоров; предание связывает с ним гимн Te Deum.</span></td>
-              <td class="src">August. Confess. IX · традиция Te Deum</td>
+            <tr role="row">
+              <td class="year" role="cell" headers="chron-year">380-е</td>
+              <td class="what" role="cell" headers="chron-event"><b>Антифон в Милане</b><span>Амвросий вводит чередование хоров; предание связывает с ним гимн Te Deum.</span></td>
+              <td class="src" role="cell" headers="chron-source">August. Confess. IX · традиция Te Deum</td>
             </tr>
-            <tr>
-              <td class="year">VI в.</td>
-              <td class="what"><b>Роман Сладкопевец</b><span>Кондаки — догмат, рассказанный песней; на Западе — становление григорианской традиции.</span></td>
-              <td class="src">кондаки, византийская гимнография</td>
+            <tr role="row">
+              <td class="year" role="cell" headers="chron-year">VI в.</td>
+              <td class="what" role="cell" headers="chron-event"><b>Роман Сладкопевец</b><span>Кондаки — догмат, рассказанный песней; на Западе — становление григорианской традиции.</span></td>
+              <td class="src" role="cell" headers="chron-source">кондаки, византийская гимнография</td>
             </tr>
-            <tr>
-              <td class="year">VIII в.</td>
-              <td class="what"><b>Восьмогласие</b><span>Иоанн Дамаскин закрепляет систему восьми голосов — музыкальную грамматику Востока.</span></td>
-              <td class="src">Октослов · византийская традиция</td>
+            <tr role="row">
+              <td class="year" role="cell" headers="chron-year">VIII в.</td>
+              <td class="what" role="cell" headers="chron-event"><b>Восьмогласие</b><span>Иоанн Дамаскин закрепляет систему восьми голосов — музыкальную грамматику Востока.</span></td>
+              <td class="src" role="cell" headers="chron-source">Октослов · византийская традиция</td>
             </tr>
-            <tr>
-              <td class="year">1529</td>
-              <td class="what"><b>«Крепка твердыня»</b><span>Лютер, переложение Пс. 46; мелодия в редакции Вальтера, 1530.</span></td>
-              <td class="src">E. M. 1529 · Wittenbergisch geistlich Gesangbuch, 1530</td>
+            <tr role="row">
+              <td class="year" role="cell" headers="chron-year">1529</td>
+              <td class="what" role="cell" headers="chron-event"><b>«Крепка твердыня»</b><span>Лютер, переложение Пс. 46; мелодия в редакции Вальтера, 1530.</span></td>
+              <td class="src" role="cell" headers="chron-source">E. M. 1529 · Wittenbergisch geistlich Gesangbuch, 1530</td>
             </tr>
-            <tr>
-              <td class="year">1539–1562</td>
-              <td class="what"><b>Женевская Псалтирь</b><span>От 22 псалмов Страсбурга до 150 псалмов Женевы: Маро, Беза, Буржуа.</span></td>
-              <td class="src">La Forme des prières… / Psaumes, 1562</td>
+            <tr role="row">
+              <td class="year" role="cell" headers="chron-year">1539–1562</td>
+              <td class="what" role="cell" headers="chron-event"><b>Женевская Псалтирь</b><span>От 22 псалмов Страсбурга до 150 псалмов Женевы: Маро, Беза, Буржуа.</span></td>
+              <td class="src" role="cell" headers="chron-source">La Forme des prières… / <a href="https://doi.org/10.3931/e-rara-5796">Psaumes, 1562 ↗</a></td>
             </tr>
-            <tr>
-              <td class="year">1707–1779</td>
-              <td class="what"><b>Век гимнов</b><span>Уоттс выводит гимн за пределы псалмов; Ньютон печатает «Amazing Grace» (1779).</span></td>
-              <td class="src">Hymns and Spiritual Songs, 1707 · Olney Hymns, 1779</td>
+            <tr role="row">
+              <td class="year" role="cell" headers="chron-year">1707–1779</td>
+              <td class="what" role="cell" headers="chron-event"><b>Век гимнов</b><span>Уоттс выводит гимн за пределы псалмов; Ньютон печатает «Amazing Grace» (1779).</span></td>
+              <td class="src" role="cell" headers="chron-source">Hymns and Spiritual Songs, 1707 · Olney Hymns, 1779</td>
             </tr>
-            <tr>
-              <td class="year">1883</td>
-              <td class="what"><b>«Гусли»</b><span>Петербургский сборник: переводы немецких и английских гимнов в русской евангельской среде.</span></td>
-              <td class="src">Гусли: сб. духовных песен. — СПб., 1883</td>
+            <tr role="row">
+              <td class="year" role="cell" headers="chron-year">1883</td>
+              <td class="what" role="cell" headers="chron-event"><b>«Гусли»</b><span>Петербургский сборник: переводы немецких и английских гимнов в русской евангельской среде.</span></td>
+              <td class="src" role="cell" headers="chron-source">Гусли: сб. духовных песен. — СПб., 1883</td>
             </tr>
           </tbody>
         </table>
@@ -463,7 +463,7 @@ try {
         <div class="fill" aria-hidden="true"></div>
         <span class="rubric rubric--muted">Витрины 1–6</span>
       </div>
-      <p class="note">Витрины содержат художественные иллюстрации и условные схемы, а не фотографии подлинных экспонатов или факсимиле. Исторические тексты и издания указаны отдельно в подписях.</p>
+      <p class="note">Витрины 1–5 содержат художественные иллюстрации и условные схемы. Витрина 6 — цифровая копия подлинного издания с указанием библиотеки, шифра и архивной записи.</p>
 
       <div class="catalog">
         <article class="entry reveal">
@@ -537,22 +537,18 @@ try {
         </article>
 
         <article class="entry reveal">
-          <div class="plate plate--type">
-            <svg viewBox="0 0 300 150" role="img" aria-label="Условная графическая схема печатного разворота, не факсимиле Женевской Псалтири">
-              <rect x="10" y="10" width="280" height="130" fill="none" stroke="currentColor" stroke-opacity="0.5"/>
-              <line x1="150" y1="20" x2="150" y2="130" stroke="currentColor" stroke-opacity="0.4" stroke-dasharray="5 5"/>
-              <g stroke="currentColor" stroke-opacity="0.55" stroke-width="2" stroke-linecap="round">
-                <path d="M28 42 h96"/><path d="M28 56 h96"/><path d="M28 70 h82"/><path d="M28 92 h96"/><path d="M28 106 h70"/>
-                <path d="M168 42 h102"/><path d="M168 56 h88"/><path d="M168 78 h102"/><path d="M168 92 h102"/><path d="M168 106 h64"/>
-              </g>
-              <text x="28" y="128" font-family="serif" font-size="11" fill="var(--red)">MDLXII</text>
-            </svg>
+          <div class="plate plate--facsimile">
+            <img src="img/genevan-psalter-1562-psalm-1.jpg" alt="Подлинная страница первого псалма с нотами. Женевская Псалтирь, 1562. Bibliothèque de Genève, BGE Cth 2188 BGE Bb 1940, кадр 37" loading="lazy" width="1000" height="1563">
           </div>
           <div class="body">
-            <span class="callno">Витрина 6 · схема издания</span>
+            <span class="callno">Витрина 6 · подлинный скан</span>
             <h3>Женевская Псалтирь, 1562</h3>
-            <p>Полный цикл: 150 псалмов на 125 мелодий, Десятословие и песнь Симеона. Монодия: народ поёт в унисон.</p>
-            <div class="imprint">Psaumes, Genève, 1562 · мелодии приписываются Л. Буржуа</div>
+            <p>Первый псалом в стихотворном французском переложении. На странице видны печатный нотный стан и текст для пения.</p>
+            <div class="imprint" lang="fr">Les Pseaumes / mis en rime francoise par Clement Marot et Theodore de Besze. Genève : Thomas Courteau pour Antoine Vincent, 1562. Bibliothèque de Genève, BGE Cth 2188 BGE Bb 1940. Public Domain Mark. Кадр 37.</div>
+            <div class="archive-links">
+              <a href="https://doi.org/10.3931/e-rara-5796">Полное цифровое издание ↗</a>
+              <a href="https://www.e-rara.ch/gep_g/content/zoom/13832096">Титульный лист ↗</a>
+            </div>
           </div>
         </article>
       </div>

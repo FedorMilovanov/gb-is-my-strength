@@ -166,6 +166,50 @@ try:
                     record(f"{engine}/{w}/{js}/w03-errors",not errors and not bad,{"errors":errors,"bad":bad})
                 except Exception as e: record(f"{engine}/{w}/{js}/w03",False,str(e))
                 context.close()
+        # W04: chronology is one semantic table, visually reflowed at narrow widths.
+        for mode,js in [("light",True),("sepia",True),("dark",True),("light",False)]:
+            for w in [320,390,768,834,1024,1440,1920]:
+                context,page,errors,bad=page_context(browser,w,js=js)
+                try:
+                    goto(page,BASE+"psalms/index.html")
+                    if js:page.locator("#editionTheme").select_option(mode)
+                    data=page.locator(".chronicle").evaluate("""(table)=>{
+                        const r=table.getBoundingClientRect();
+                        const rows=[...table.querySelectorAll('tbody tr')];
+                        const cells=[...table.querySelectorAll('tbody td')];
+                        const box=e=>e.getBoundingClientRect();
+                        const within=cells.every(e=>box(e).left>=r.left-1&&box(e).right<=r.right+1&&box(e).width>0);
+                        const headers=cells.every(e=>document.getElementById(e.getAttribute('headers'))?.getAttribute('scope')==='col');
+                        const mobile=rows.every(row=>{const [a,b,c]=[...row.cells].map(box);return a.bottom<=b.top+1&&b.bottom<=c.top+1});
+                        const desktop=rows.every(row=>{const [a,b,c]=[...row.cells].map(box);return a.right<=b.left+1&&b.right<=c.left+1});
+                        return {rows:rows.length,cells:cells.length,within,headers,mobile,desktop,role:table.getAttribute('role'),width:table.scrollWidth,client:table.clientWidth};
+                    }""")
+                    record(f"{engine}/{w}/{mode}/{js}/chronicle-semantics",data["rows"]==9 and data["cells"]==27 and data["headers"] and data["role"]=="table",data)
+                    record(f"{engine}/{w}/{mode}/{js}/chronicle-reflow",data["within"] and data["width"]<=data["client"]+1 and (data["mobile"] if w<=720 else data["desktop"]),data)
+                    contrast=page.evaluate("""()=>{
+                        const lum=s=>{const c=s.match(/[0-9.]+/g).slice(0,3).map(Number).map(v=>{v/=255;return v<=.04045?v/12.92:((v+.055)/1.055)**2.4});return .2126*c[0]+.7152*c[1]+.0722*c[2]};
+                        const ratio=(fg,bg)=>{const a=lum(fg),b=lum(bg);return (Math.max(a,b)+.05)/(Math.min(a,b)+.05)};
+                        const check=(sel,back)=>{const el=document.querySelector(sel);let b=back?document.querySelector(back):el;while(b&&getComputedStyle(b).backgroundColor==='rgba(0, 0, 0, 0)')b=b.parentElement;return ratio(getComputedStyle(el).color,getComputedStyle(b).backgroundColor)};
+                        return {source:check('.chronicle .src'),event:check('.chronicle .what span'),date:check('.chronicle .year'),hymn:check('.song .era'),meter:check('.song .meter')};
+                    }""")
+                    record(f"{engine}/{w}/{mode}/{js}/editorial-contrast",min(contrast.values())>=4.5,contrast)
+                    scan=page.locator(".plate--facsimile img")
+                    scan.scroll_into_view_if_needed()
+                    scan.evaluate("(img)=>img.decode()")
+                    record(f"{engine}/{w}/{mode}/{js}/archive-scan",scan.evaluate("(im)=>im.naturalWidth===1000&&im.naturalHeight===1563&&getComputedStyle(im).objectFit==='contain'") and page.locator('.archive-links a[href="https://doi.org/10.3931/e-rara-5796"]').count()==1)
+                    if js and w in [390,1440]:
+                        scan.click()
+                        record(f"{engine}/{w}/{mode}/archive-lightbox",page.locator(".lb").is_visible() and page.locator(".lb img").evaluate("(im)=>im.decode().then(()=>im.naturalWidth===1000&&im.naturalHeight===1563)") and "BGE Cth 2188" in page.locator(".lb figcaption").inner_text())
+                        page.keyboard.press("Escape")
+                        record(f"{engine}/{w}/{mode}/archive-close",not page.locator(".lb").is_visible() and scan.evaluate("(im)=>im===document.activeElement"))
+                    record(f"{engine}/{w}/{mode}/{js}/chronicle-errors",not errors and not bad,{"errors":errors,"bad":bad})
+                    if engine=="chromium" and js and w in [390,1440]:
+                        page.locator("#hronika").evaluate("(e)=>window.scrollTo(0,e.getBoundingClientRect().top+scrollY-80)")
+                        page.screenshot(path=str(OUT/f"w04-{w}-{mode}-chronicle.png"),animations="disabled")
+                        page.locator("#gimny").evaluate("(e)=>window.scrollTo(0,e.getBoundingClientRect().top+scrollY-80)")
+                        page.screenshot(path=str(OUT/f"w04-{w}-{mode}-hymns.png"),animations="disabled")
+                except Exception as e:record(f"{engine}/{w}/{mode}/{js}/w04",False,str(e))
+                context.close()
         for theme in ["dark","light"]:
             context,page,errors,bad=page_context(browser,390,theme=theme)
             try:
