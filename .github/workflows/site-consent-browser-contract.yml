@@ -57,6 +57,10 @@ jobs:
           if [ "$result" -ne 0 ]; then
             detail=$(tail -n 35 reports/site-consent-browser-contract.log | tr '\n' ' ' | sed 's/%/%25/g; s/\r/%0D/g')
             echo "::error title=Site consent browser failure details::${detail}"
+            while IFS= read -r diag; do
+              diag_clean=$(printf '%s' "$diag" | sed 's/%/%25/g' | cut -c1-4000)
+              echo "::error title=Reader gate diagnostics::${diag_clean}"
+            done < <(grep 'READER_GATE_DIAG: ' reports/site-consent-browser-contract.log || true)
           fi
           exit "$result"
 

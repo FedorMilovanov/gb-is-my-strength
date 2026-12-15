@@ -728,6 +728,25 @@ const server = http.createServer((req, res) => {
         coldPage.on('request', request => recordReaderResource('request', request.url(), ''));
         coldPage.on('requestfailed', request => recordReaderResource('requestfailed', request.url(), request.failure()?.errorText || 'unknown'));
         coldPage.on('response', response => recordReaderResource('response', response.url(), String(response.status())));
+        // Harness-only observers: they must explain a gate timeout with the
+        // page's own state (crash, fallback navigation, runtime errors) instead
+        // of leaving the hosted workflow a truncated resource trace.
+        const gateConsole = [];
+        const gatePageErrors = [];
+        const gateNavigations = [];
+        let gateCrashed = false;
+        const pushCapped = (list, value) => {
+          list.push(String(value).slice(0, 240));
+          if (list.length > 6) list.shift();
+        };
+        coldPage.on('console', message => {
+          if (message.type() === 'error') pushCapped(gateConsole, message.text());
+        });
+        coldPage.on('pageerror', error => pushCapped(gatePageErrors, error));
+        coldPage.on('crash', () => { gateCrashed = true; });
+        coldPage.on('framenavigated', frame => {
+          if (frame === coldPage.mainFrame()) pushCapped(gateNavigations, frame.url());
+        });
         await coldPage.addInitScript(() => {
           window.__gbReaderColdStartPointerLeaves = [];
           document.addEventListener('pointerleave', event => {
@@ -767,8 +786,35 @@ const server = http.createServer((req, res) => {
                   readerScripts: Array.from(document.scripts).map(script => script.src).filter(src => src.includes('/reader-desktop/')),
                   readerResources: performance.getEntriesByType('resource').map(entry => entry.name).filter(name => name.includes('/reader-desktop/')),
                 })).catch(error => ({ snapshotError: error.message }));
+                // The hosted workflow annotation truncates long messages, so
+                // emit the decisive state first (page/crash/navigation/snapshot)
+                // and print standalone diagnostic lines the workflow can ship
+                // as separate annotations.
+                const compactSnapshot = {
+                  ...snapshot,
+                  ...(snapshot.readerStyles ? { readerStylesLoaded: snapshot.readerStyles.filter(link => link.loaded).length + '/' + snapshot.readerStyles.length } : {}),
+                };
+                delete compactSnapshot.readerStyles;
+                if (compactSnapshot.readerResources) {
+                  compactSnapshot.readerResources = compactSnapshot.readerResources.slice(-8);
+                }
+                const diagnostics = {
+                  page: coldPage.url(),
+                  intercepted: delayedScriptIntercepted,
+                  crashed: gateCrashed,
+                  navigations: gateNavigations,
+                  snapshot: compactSnapshot,
+                  consoleErrors: gateConsole,
+                  pageErrors: gatePageErrors,
+                };
+                const scriptTrace = readerResourceTrace.filter(entry => entry.url.includes('.js'));
+                console.log('READER_GATE_DIAG: ' + JSON.stringify(diagnostics));
+                console.log('READER_GATE_DIAG: scripttrace=' + JSON.stringify(scriptTrace));
                 reject(new Error(
-                  `Reader cold-start request was not intercepted within 45000ms: route=/articles/novoe-serdce/ consent=${consentState} delayedScript=${delayedScript} page=${coldPage.url()} intercepted=${delayedScriptIntercepted} trace=${JSON.stringify(readerResourceTrace)} snapshot=${JSON.stringify(snapshot)}`
+                  `Reader cold-start request was not intercepted within 45000ms: route=/articles/novoe-serdce/ consent=${consentState} delayedScript=${delayedScript} ` +
+                  `page=${diagnostics.page} intercepted=${delayedScriptIntercepted} crashed=${gateCrashed} navigations=${JSON.stringify(gateNavigations)} ` +
+                  `snapshot=${JSON.stringify(compactSnapshot)} console=${JSON.stringify(gateConsole)} pageerrors=${JSON.stringify(gatePageErrors)} ` +
+                  `trace=${JSON.stringify(readerResourceTrace)}`
                 ));
               }, 45000);
             }),
