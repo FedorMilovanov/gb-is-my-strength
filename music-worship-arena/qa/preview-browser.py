@@ -137,6 +137,35 @@ try:
             record(f"{engine}/desktop/errors",not errors and not bad,{"errors":errors,"bad":bad})
         except Exception as e:record(f"{engine}/desktop/reader",False,str(e))
         context.close()
+        # W03 — real edition navigation and native disclosure (including no JS).
+        for w in [320,390,1440]:
+            for js in [True,False]:
+                context,page,errors,bad=page_context(browser,w,js=js)
+                try:
+                    goto(page,BASE+"psalms/index.html")
+                    rows=page.locator(".toc-table a.toc-row")
+                    targets=rows.evaluate_all("(els)=>els.map(e=>e.getAttribute('href'))")
+                    record(f"{engine}/{w}/{js}/edition-index",targets==["#tony","#knigi","#anatomiya","#hronika","#istochniki","#gimny","#audio","#statya"])
+                    for i,target in enumerate(targets):
+                        rows.nth(i).click()
+                        record(f"{engine}/{w}/{js}/index-{target}",page.evaluate("location.hash")==target and page.locator(target).evaluate("(el)=>{const r=el.getBoundingClientRect();return r.top>=-1 && r.top<innerHeight}"))
+                    details=page.locator(".x-disclosure")
+                    record(f"{engine}/{w}/{js}/disclosure-count",details.count()==8)
+                    for i in [0,4]:
+                        d=details.nth(i);summary=d.locator("summary")
+                        summary.scroll_into_view_if_needed();summary.focus();page.keyboard.press("Enter")
+                        record(f"{engine}/{w}/{js}/disclosure-{i}-open",d.evaluate("(el)=>el.open") and d.locator(".x-extra").is_visible())
+                        page.keyboard.press("Space")
+                        record(f"{engine}/{w}/{js}/disclosure-{i}-close",not d.evaluate("(el)=>el.open") and not d.locator(".x-extra").is_visible())
+                    page.locator(".entry-link").click()
+                    page.wait_for_url("**/history/iustin.html#sources",timeout=8000)
+                    record(f"{engine}/{w}/{js}/source-link",page.evaluate("location.hash")=="#sources" and page.locator("#sources").count()==1)
+                    goto(page,BASE+"index.html")
+                    statuses=page.locator(".h-row__go")
+                    record(f"{engine}/{w}/{js}/catalog-status",statuses.count()==11 and all(statuses.nth(i).is_visible() for i in range(11)) and page.locator("a.h-row__link").count()==4)
+                    record(f"{engine}/{w}/{js}/w03-errors",not errors and not bad,{"errors":errors,"bad":bad})
+                except Exception as e: record(f"{engine}/{w}/{js}/w03",False,str(e))
+                context.close()
         for theme in ["dark","light"]:
             context,page,errors,bad=page_context(browser,390,theme=theme)
             try:

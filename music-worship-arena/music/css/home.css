@@ -136,7 +136,7 @@ a.h-row__link:hover, a.h-row__link:focus-visible {
   background: var(--red-soft);
   box-shadow: inset 3px 0 0 var(--red);
 }
-.h-row--soon .h-row__link { cursor: default; opacity: 0.72; }
+.h-row--soon .h-row__link { cursor: default; }
 .h-row__n { font: 500 13px/1 var(--mono); color: var(--red); letter-spacing: 0.08em; }
 .h-row__t { display: block; font: 600 21px/1.25 var(--display); }
 .h-row__d { display: block; font-size: 14px; color: var(--muted); margin-top: 3px; }
@@ -332,7 +332,8 @@ a.h-row__link:hover, a.h-row__link:focus-visible {
 @media (max-width: 640px) {
   .h-facts { grid-template-columns: 1fr; }
   .h-row__link { grid-template-columns: 40px minmax(0, 1fr); }
-  .h-row__go { display: none; }
+  .h-row__go { display: inline-flex; grid-column: 2; justify-self: start; letter-spacing: .07em; }
+  .h-row__go--wait { padding: 4px 8px; }
   .h-epoch-strip { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .h-article__k { padding: 26px 22px; }
 }

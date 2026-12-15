@@ -197,17 +197,6 @@
 
   }
 
-  // --- Раскрывающиеся карточки (фрагменты/персоны) ---
-  document.addEventListener('click', function (e) {
-    var btn = e.target.closest('.x-more');
-    if (!btn) return;
-    var box = btn.nextElementSibling;
-    if (!box || !box.classList.contains('x-extra')) return;
-    var open = box.hasAttribute('hidden');
-    if (open) box.removeAttribute('hidden'); else box.setAttribute('hidden', '');
-    btn.setAttribute('aria-expanded', open ? 'true' : 'false');
-  });
-
   // --- Демо-плеер: волна и прогресс без звука (честная визуальная демонстрация) ---
   document.querySelectorAll('.play--demo').forEach(function (btn) {
     var card = btn.closest('.stub') || btn.closest('.pl');
