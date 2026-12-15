@@ -12,36 +12,29 @@
   var doc = document.documentElement;
   var reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
 
-  /* ---------- предпочтения (единый ключ канона) ---------- */
-  var PREFS = 'gb-reader-prefs';
-  var steps = [0.88, 1, 1.12, 1.25];
-  var prefs = { theme: 'light', size: 1, saved: false };
-  try {
-    var s = JSON.parse(localStorage.getItem(PREFS) || '{}');
-    if (s && typeof s === 'object') {
-      if (s.theme === 'dark' || s.theme === 'light') prefs.theme = s.theme;
-      if ([0, 1, 2, 3].indexOf(s.size) >= 0) prefs.size = s.size;
-      prefs.saved = !!s.saved;
-    }
-  } catch (e) { /* noop */ }
-  function save() { try { localStorage.setItem(PREFS, JSON.stringify(prefs)); } catch (e) { /* noop */ } }
-
-  function applyTheme(theme) {
+  /* ---------- isolated preview settings; production uses GBReaderPreferences ---------- */
+  var ui = window.GBMusicPreview;
+  var prefs = ui.preferences();
+  var articleId = 'music/history/iustin';
+  var saved = ui.getBookmark(articleId);
+  function applyTheme(theme, persist) {
     prefs.theme = theme;
     doc.classList.toggle('dark', theme === 'dark');
+    doc.setAttribute('data-music-theme', theme);
     document.querySelectorAll('[data-theme-set]').forEach(function (b) {
       b.setAttribute('aria-pressed', String(b.getAttribute('data-theme-set') === theme));
     });
     var t = document.querySelector('.gb-theme-toggle');
     if (t) t.setAttribute('aria-pressed', String(theme === 'dark'));
-    save();
+    if (persist) ui.setPreferences({theme:theme});
   }
-  function applySize(i) {
-    prefs.size = i;
-    doc.style.setProperty('--read-scale', String(steps[i]));
+  function applySize(scale, persist) {
+    prefs.fontScale = scale;
+    doc.style.setProperty('--read-scale', String(scale));
     var out = document.getElementById('rdsSizeOut');
-    if (out) out.textContent = Math.round(steps[i] * 100) + '%';
-    save();
+    if (out) out.textContent = Math.round(scale * 100) + '%';
+    if (persist) ui.setPreferences({fontScale:scale});
+    measureTrack(); onScroll();
   }
 
   /* ---------- toast ---------- */
@@ -56,31 +49,10 @@
   }
 
   /* ---------- оверлеи (меню разделов / bottom-sheet) ---------- */
-  var lastFocus = null;
-  function openLayer(el, backdrop) {
-    if (!el) return;
-    lastFocus = document.activeElement;
-    el.hidden = false;
-    if (backdrop) backdrop.hidden = false;
-    requestAnimationFrame(function () {
-      el.classList.add('is-open');
-      if (backdrop) backdrop.classList.add('is-open');
-      el.setAttribute('aria-hidden', 'false');
-      el.removeAttribute('inert');
-    });
+  function openLayer(el, backdrop, initial) {
+    ui.openDialog(el, {backdrop:backdrop,initial:initial});
   }
-  function closeLayer(el, backdrop) {
-    if (!el || el.hidden) return;
-    el.classList.remove('is-open');
-    el.setAttribute('aria-hidden', 'true');
-    el.setAttribute('inert', '');
-    if (backdrop) backdrop.classList.remove('is-open');
-    setTimeout(function () {
-      if (!el.classList.contains('is-open')) el.hidden = true;
-      if (backdrop && !document.querySelector('.h-mobile-nav.is-open, .gbs2-sheet-panel.is-open')) backdrop.hidden = true;
-    }, reduce ? 0 : 300);
-    if (lastFocus && lastFocus.focus) lastFocus.focus();
-  }
+  function closeLayer(el, backdrop) { ui.closeDialog(el); }
 
   var menu = document.getElementById('hMobileNav');
   var backdrop = document.getElementById('hMobileBackdrop');
@@ -88,15 +60,11 @@
     b.addEventListener('click', function () { openMenu(false); });
   });
   function openMenu(focusFilter) {
-    openLayer(menu, backdrop);
-    if (focusFilter) {
-      var f = document.getElementById('gbSiteMenuFilter');
-      if (f) setTimeout(function () { f.focus(); }, 60);
-    }
+    openLayer(menu, backdrop, focusFilter ? '#gbSiteMenuFilter' : '[data-menu-close]');
   }
   if (menu) {
     menu.addEventListener('click', function (e) {
-      if (e.target.closest('a')) closeLayer(menu, backdrop);
+      if (e.target.closest('a, [data-menu-close]')) closeLayer(menu, backdrop);
     });
     var filter = document.getElementById('gbSiteMenuFilter');
     var status = document.getElementById('gbSiteMenuFilterStatus');
@@ -150,23 +118,18 @@
     });
     if (sh === rdsSheet) {
       sh.querySelectorAll('[data-theme-set]').forEach(function (b) {
-        b.addEventListener('click', function () { applyTheme(b.getAttribute('data-theme-set')); });
+        b.addEventListener('click', function () { applyTheme(b.getAttribute('data-theme-set'), true); });
       });
       sh.querySelectorAll('[data-size-set]').forEach(function (b) {
         b.addEventListener('click', function () {
           var d = b.getAttribute('data-size-set') === '+' ? 1 : -1;
-          applySize(Math.max(0, Math.min(steps.length - 1, prefs.size + d)));
+          applySize(Math.max(.8, Math.min(1.6, Math.round((prefs.fontScale + d * .1) * 100) / 100)), true);
         });
       });
     }
   });
 
-  document.addEventListener('keydown', function (e) {
-    if (e.key !== 'Escape') return;
-    closeLayer(menu, backdrop);
-    closeLayer(sheet, backdrop);
-    closeLayer(rdsSheet, backdrop);
-  });
+  // Escape, focus and scroll lock are owned by the shared preview UI.
 
   /* ---------- рейл: назад / свернуть / оглавление части ---------- */
   var back = document.getElementById('gbsBack');
@@ -176,27 +139,25 @@
   });
 
   var rail = document.getElementById('gbsRail');
-  // канон: компактность рейла живёт в sessionStorage (gb:reader-integrated-rail:compact)
-  try { localStorage.removeItem('gb:rail:folded'); localStorage.removeItem('gb:rail:toc-collapsed'); } catch (e) { /* noop */ }
-  function toggleFold() {
+  // Preview state never mutates production Reader keys.
+  function setFolded(folded, persist) {
     if (!rail) return;
-    var folded = rail.classList.toggle('is-folded');
-    document.documentElement.classList.toggle('is-rail-folded', folded);
-    try { sessionStorage.setItem('gb:rail:folded', folded ? '1' : '0'); } catch (e) { /* noop */ }
+    rail.classList.toggle('is-folded', folded);
+    doc.classList.toggle('is-rail-folded', folded);
+    if (persist) { try { sessionStorage.setItem('gb:arena:music:rail:folded', folded ? '1' : '0'); } catch (_) {} }
     document.querySelectorAll('.gbs-rail-fold, .gbs-corner-fold').forEach(function (b) {
       b.setAttribute('aria-expanded', String(!folded));
+      b.setAttribute('aria-label', folded ? 'Развернуть панель оглавления' : 'Свернуть панель оглавления');
     });
+    if (persist) { measureTrack(); onScroll(); }
   }
   document.querySelectorAll('.gbs-rail-fold, .gbs-corner-fold').forEach(function (b) {
-    b.addEventListener('click', toggleFold);
+    b.addEventListener('click', function () { if (rail) setFolded(!rail.classList.contains('is-folded'), true); });
   });
   if (rail) {
     var folded = false;
-    try { folded = sessionStorage.getItem('gb:rail:folded') === '1'; } catch (e) { /* noop */ }
-    if (folded) {
-      rail.classList.add('is-folded');
-      document.documentElement.classList.add('is-rail-folded');
-    }
+    try { folded = sessionStorage.getItem('gb:arena:music:rail:folded') === '1'; } catch (_) {}
+    setFolded(folded, false);
   }
 
   /* ---------- ЖИВОЙ УГОЛ: правая кромка (W57 #npURightEdgeRail) ---------- */
@@ -208,11 +169,11 @@
       edgeToggle.setAttribute('aria-expanded', String(!folded));
       edgeToggle.setAttribute('aria-label', folded ? 'Развернуть панель «Живой угол»' : 'Свернуть панель «Живой угол»');
     }
-    if (persist) { try { sessionStorage.setItem('gb:edge:folded', folded ? '1' : '0'); } catch (e) { /* noop */ } }
+    if (persist) { try { sessionStorage.setItem('gb:arena:music:edge:folded', folded ? '1' : '0'); } catch (e) { /* noop */ } }
   }
   if (edge || edgeToggle) {
     var edgeFolded = true;
-    try { edgeFolded = sessionStorage.getItem('gb:edge:folded') !== '0'; } catch (e) { /* noop */ }
+    try { edgeFolded = sessionStorage.getItem('gb:arena:music:edge:folded') !== '0'; } catch (e) { /* noop */ }
     setEdgeFolded(edgeFolded, false);
     if (edgeToggle) edgeToggle.addEventListener('click', function () {
       setEdgeFolded(!document.body.classList.contains('gbs-edge-folded'), true);
@@ -225,19 +186,21 @@
   var current = document.querySelector('.gbs2-current');
   if (tocToggle && current) {
     var collapsed = false;
-    try { collapsed = sessionStorage.getItem('gb:rail:toc-collapsed') === '1'; } catch (e) { /* noop */ }
-    if (collapsed) { current.classList.add('toc-collapsed'); tocToggle.setAttribute('aria-expanded', 'false'); }
+    try { collapsed = sessionStorage.getItem('gb:arena:music:toc:collapsed') === '1'; } catch (e) { /* noop */ }
+    if (collapsed) { current.classList.add('toc-collapsed'); tocToggle.setAttribute('aria-expanded', 'false'); tocToggle.setAttribute('aria-label','Развернуть оглавление'); }
     tocToggle.addEventListener('click', function () {
       var c = current.classList.toggle('toc-collapsed');
       tocToggle.setAttribute('aria-expanded', String(!c));
-      try { sessionStorage.setItem('gb:rail:toc-collapsed', c ? '1' : '0'); } catch (e) { /* noop */ }
+      tocToggle.setAttribute('aria-label', c ? 'Развернуть оглавление' : 'Свернуть оглавление');
+      measureTrack(); onScroll();
+      try { sessionStorage.setItem('gb:arena:music:toc:collapsed', c ? '1' : '0'); } catch (e) { /* noop */ }
     });
   }
 
   /* ---------- кластер: тема / поиск / PLAY / закладка / наверх ---------- */
   var themeBtn = document.querySelector('.gb-theme-toggle');
   if (themeBtn) themeBtn.addEventListener('click', function () {
-    applyTheme(prefs.theme === 'dark' ? 'light' : 'dark');
+    applyTheme(prefs.theme === 'dark' ? 'light' : 'dark', true);
   });
   var searchBtn = document.querySelector('[data-fc-action="search"]');
   if (searchBtn) searchBtn.addEventListener('click', function () { openMenu(true); });
@@ -246,15 +209,16 @@
   if (playBtn) playBtn.addEventListener('click', function () {
     var on = playBtn.getAttribute('data-state') !== 'playing';
     playBtn.setAttribute('data-state', on ? 'playing' : 'idle');
-    playBtn.setAttribute('aria-label', on ? 'Пауза' : 'Озвучка');
+    playBtn.setAttribute('aria-label', on ? 'Остановить демо озвучки' : 'Демо озвучки без звука');
+    playBtn.setAttribute('aria-pressed', String(on));
     toast(on ? 'Озвучка · демонстрационная заглушка (1×)' : 'Озвучка остановлена');
   });
 
   var saveBtn = document.getElementById('gbsSave');
   function paintSaved(bump) {
     if (!saveBtn) return;
-    saveBtn.classList.toggle('is-saved', prefs.saved);
-    saveBtn.setAttribute('aria-pressed', String(prefs.saved));
+    saveBtn.classList.toggle('is-saved', saved);
+    saveBtn.setAttribute('aria-pressed', String(saved));
     if (bump) {
       saveBtn.classList.remove('is-bump');
       void saveBtn.offsetWidth;
@@ -264,10 +228,10 @@
   if (saveBtn) {
     paintSaved(false);
     saveBtn.addEventListener('click', function () {
-      prefs.saved = !prefs.saved;
-      save();
+      saved = !saved;
+      ui.setBookmark(articleId, saved);
       paintSaved(true);
-      toast(prefs.saved ? 'Сохранено в закладки' : 'Убрано из закладок');
+      toast(saved ? 'Сохранено в закладки' : 'Убрано из закладок');
     });
   }
 
@@ -283,9 +247,12 @@
   document.querySelectorAll('[data-action="share"]').forEach(function (b) {
     b.addEventListener('click', function () {
       var d = { title: document.title, url: location.href };
-      if (navigator.share) navigator.share(d).catch(function () { /* отменено */ });
-      else if (navigator.clipboard) navigator.clipboard.writeText(location.href).then(function () { toast('Ссылка скопирована'); });
-      else toast(location.href);
+      function copy() {
+        if (navigator.clipboard && navigator.clipboard.writeText) return navigator.clipboard.writeText(location.href).then(function () { toast('Ссылка скопирована'); }).catch(function () { toast('Не удалось скопировать ссылку'); });
+        toast('Скопируйте адрес из строки браузера');
+      }
+      if (navigator.share) navigator.share(d).catch(function (err) { if (!err || err.name !== 'AbortError') return copy(); });
+      else copy();
     });
   });
 
@@ -305,7 +272,7 @@
   var ticking = false;
 
   function measureTrack() {
-    if (!track || !mainToc.length) return;
+    if (!track || !mainToc.length || !track.getClientRects().length) return;
     var ul = track.closest('ul'); // .gbs2-toc (слот — display:contents, у него нет бокса)
     var first = mainToc[0].querySelector('.gbs2-dot');
     var lastLi = mainToc[mainToc.length - 1];
@@ -336,7 +303,9 @@
       if (on) a.setAttribute('aria-current', 'location'); else a.removeAttribute('aria-current');
     });
     document.querySelectorAll('.gbs2-sheet-toclink[href^="#"]').forEach(function (a) {
-      a.classList.toggle('gbs2-active', mainToc[active] && a.getAttribute('href') === mainToc[active].getAttribute('href'));
+      var on = !!mainToc[active] && a.getAttribute('href') === mainToc[active].getAttribute('href');
+      a.classList.toggle('gbs2-active', on);
+      if (on) a.setAttribute('aria-current','location'); else a.removeAttribute('aria-current');
     });
     // трек: заполнение до активной точки
     if (track && trackFill && mainToc.length) {
@@ -356,8 +325,13 @@
       }
     }
     // прогресс чтения
-    var span = Math.max(1, document.documentElement.scrollHeight - window.innerHeight);
-    var p = Math.max(0, Math.min(1, (window.scrollY || 0) / span));
+    var scroll = window.scrollY || 0, p = 0;
+    if (article) {
+      var bounds = article.getBoundingClientRect();
+      var start = scroll + bounds.top - 150;
+      var end = scroll + bounds.bottom - window.innerHeight;
+      p = Math.max(0, Math.min(1, (scroll - start) / Math.max(1, end - start)));
+    }
     if (ringF) ringF.style.strokeDashoffset = String(113 * (1 - p));
     if (ringPct) ringPct.textContent = Math.round(p * 100) + '%';
     if (curbar) curbar.style.width = (p * 100).toFixed(1) + '%';
@@ -393,6 +367,7 @@
   });
 
   /* ---------- инициализация ---------- */
-  applyTheme(prefs.theme);
-  applySize(prefs.size);
+  applyTheme(prefs.theme, false);
+  applySize(prefs.fontScale, false);
+  doc.setAttribute('data-music-reader-ready','');
 })();

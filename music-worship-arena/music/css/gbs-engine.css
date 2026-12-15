@@ -1047,3 +1047,24 @@ html.dark .d-panel { border-top-color: rgba(233, 222, 198, .12); }
 html.dark .d-panel a { color: #e9dfc9; border-bottom-color: rgba(233, 222, 198, .08); }
 html.dark .d-panel a[aria-current="page"] { color: #e0654f; }
 html.dark .d-links a:focus-visible { outline-color: #e0654f; }
+
+/* Preview W03 — scoped sepia and accessible controls; retain Arena day/night identity. */
+html[data-music-theme="sepia"] {
+  --color-canvas: #ede0c6; --color-surface: #f7ecd5; --color-surface-muted: #e6d5b5;
+  --color-surface-quote: #e9d8b8; --color-border: #d3bf99; --color-border-strong: #b6a17b;
+}
+.gbs-menu-top { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-bottom: 12px; }
+.gbs-menu-top .gbs-menu-label { margin-bottom: 0; }
+.h-mobile-nav a:focus-visible, .gbs2-sheet-toclink:focus-visible { outline: 2px solid var(--color-accent); outline-offset: -2px; }
+.rds-seg button { min-height: 44px; }
+.rds-size button { min-width: 44px; min-height: 44px; }
+.music-fallback-toc { border: 1px solid var(--color-border); background: var(--color-surface); border-radius: 12px; padding: 16px; margin-block: 16px; }
+.music-fallback-toc a { text-decoration: underline; }
+html:not([data-music-reader-ready]) .gbs-theme-corner,
+html:not([data-music-reader-ready]) .gbs2-bbar,
+html:not([data-music-reader-ready]) .gbs-edge-toggle,
+html:not([data-music-reader-ready]) .gbs-edge,
+html:not([data-music-reader-ready]) .gbs-rail button { display: none; }
+@media (max-width: 900px) {
+  html:not([data-music-nav-ready]) .d-bar { position: static; }
+}

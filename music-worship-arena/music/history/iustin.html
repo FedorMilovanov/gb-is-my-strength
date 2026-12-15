@@ -2,6 +2,7 @@
 <html lang="ru">
 <head>
 <meta charset="utf-8">
+<meta name="robots" content="noindex, nofollow">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Иустин Мученик: как пела Церковь II века · Музыка и богослужение</title>
 <meta name="description" content="Иустин Мученик и воскресное собрание II века: «Первая Апология» 65–67, пение и гимны ранней Церкви, разбор ложной атрибуции «qui cantat bis orat». Статья отдела «Музыка и богослужение» в движке чтения GB.">
@@ -9,18 +10,25 @@
 <meta property="og:description" content="Историческая статья: свидетельство Иустина о воскресном богослужении II века и проверка атрибуции.">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' fill='%2316130f'/%3E%3Ctext x='32' y='44' font-size='38' text-anchor='middle' fill='%23c9a86a' font-family='Georgia'%3EP%3C/text%3E%3C/svg%3E">
 <link rel="stylesheet" href="/fonts/fonts.css">
-<link rel="stylesheet" href="../css/dept.css">
-<link rel="stylesheet" href="../css/gbs-engine.css?v=20261214c">
+<link rel="stylesheet" href="../css/dept.css?v=20261215-w03">
+<link rel="stylesheet" href="../css/gbs-engine.css?v=20261215-w03">
 <style>
   .d-bar{position:sticky;top:0;z-index:1100}
   .gbs-rail{top:58px;height:calc(100dvh - 58px)}
   @media (max-width:1359.98px){.gbs-rail{display:none}}
 </style>
 <script>
-/* предпочтения читателя — до первой отрисовки */
-try{var p=JSON.parse(localStorage.getItem('gb-reader-prefs')||'{}');
-if(p.theme==='dark')document.documentElement.classList.add('dark');
-if(p.size!=null)document.documentElement.style.setProperty('--read-scale',[0.88,1,1.12,1.25][p.size]||1);}catch(e){}
+/* Read-only first paint for isolated preview; no production writes. */
+try {
+  var a=JSON.parse(localStorage.getItem('gb:arena:music:preferences:v1')||'{}')||{};
+  var c=JSON.parse(localStorage.getItem('gb:reader-preferences:v1')||'{}')||{};
+  var valid=function(t){return ['light','sepia','dark'].indexOf(t)!==-1;};
+  var theme=valid(a.theme)?a.theme:valid(c.theme)?c.theme:matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light';
+  var scale=typeof a.fontScale==='number'&&a.fontScale>=.8&&a.fontScale<=1.6?a.fontScale:typeof c.fontScale==='number'&&c.fontScale>=.8&&c.fontScale<=1.6?c.fontScale:1;
+  document.documentElement.classList.toggle('dark',theme==='dark');
+  document.documentElement.setAttribute('data-music-theme',theme);
+  document.documentElement.style.setProperty('--read-scale',String(scale));
+} catch (_) {}
 </script>
 </head>
 <body>
@@ -202,6 +210,7 @@ if(p.size!=null)document.documentElement.style.setProperty('--read-scale',[0.88,
       <svg viewBox="0 0 224 34" fill="none"><g stroke="currentColor" stroke-width="1.5" opacity=".6"><path d="M2 7h220M2 13h220M2 19h220M2 25h220M2 31h220"/></g><g fill="#c99a4a"><ellipse cx="52" cy="25" rx="6" ry="4.4" transform="rotate(-24 52 25)"/><ellipse cx="90" cy="19" rx="6" ry="4.4" transform="rotate(-24 90 19)"/><ellipse cx="128" cy="13" rx="6" ry="4.4" transform="rotate(-24 128 13)"/><ellipse cx="166" cy="19" rx="6" ry="4.4" transform="rotate(-24 166 19)"/></g><g stroke="#c99a4a" stroke-width="2" stroke-linecap="round"><path d="M56.2 23.6V13"/><path d="M94.2 17.6V7"/><path d="M132.2 11.6V2"/><path d="M170.2 17.6V7"/></g></svg>
     </div>
 
+    <noscript><nav class="music-fallback-toc" aria-label="Оглавление статьи"><strong>Оглавление</strong><ul><li><a href="#philosoph">Философ из Флавии Неаполиса</a></li><li><a href="#apology">Зачем философ писал императору</a></li><li><a href="#sunday">Воскресное утро, II век</a></li><li><a href="#singing">Пение, гимны и псалмы</a></li><li><a href="#twice">Проверка атрибуции</a></li><li><a href="#today">Что мы слышим сегодня</a></li><li><a href="#sources">Источники</a></li></ul></nav></noscript>
     <article class="rd-body">
       <p class="dropcap">
         Среди защитников христиан II века нет фигуры ярче Иустина: философ,
@@ -436,11 +445,11 @@ if(p.size!=null)document.documentElement.style.setProperty('--read-scale',[0.88,
     <span class="theme-icon-sun" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="4.5"/><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M4.93 19.07l1.41-1.41M17.66 6.34l1.41-1.41"/></svg></span>
     <span class="theme-icon-moon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/></svg></span>
   </button>
-  <button class="gb-icon" type="button" data-fc-action="search" aria-label="Поиск" data-tip="Поиск">
+  <button class="gb-icon" type="button" data-fc-action="search" aria-label="Найти раздел" data-tip="Найти раздел">
     <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="7"/><path d="M21 21l-4.3-4.3"/></svg>
   </button>
   <span class="gbs-rail-playwrap">
-    <button class="gb-ember" id="gbsPlay" type="button" data-state="idle" style="--p:0" aria-label="Озвучка" data-tip="Озвучка">
+    <button class="gb-ember" id="gbsPlay" type="button" data-state="idle" style="--p:0" aria-label="Демо озвучки без звука" aria-pressed="false" data-tip="Демо озвучки">
       <svg class="gb-ember__ring-svg" viewBox="0 0 100 100" aria-hidden="true">
         <circle class="gb-ember__ring-track" cx="50" cy="50" r="45"/>
         <circle class="gb-ember__ring-progress" cx="50" cy="50" r="45"/>
@@ -462,7 +471,7 @@ if(p.size!=null)document.documentElement.style.setProperty('--read-scale',[0.88,
 <aside class="gbs-edge" id="gbsEdge" aria-label="Живой угол">
   <div class="gbs-edge__foot">
     <strong>Живой угол</strong>
-    <span class="gbs-edge__stat">1912 материалов</span>
+    <span class="gbs-edge__stat">Демонстрационная панель</span>
   </div>
 </aside>
 <button class="gbs-edge-toggle" type="button" id="gbsEdgeToggle" aria-expanded="false" aria-controls="gbsEdge" aria-label="Панель «Живой угол»" data-tip="Живой угол">
@@ -475,7 +484,7 @@ if(p.size!=null)document.documentElement.style.setProperty('--read-scale',[0.88,
 <!-- ========== МЕНЮ РАЗДЕЛОВ (единый движок GB) ========== -->
 <div class="h-mobile-backdrop" id="hMobileBackdrop" aria-hidden="true" hidden></div>
 <div class="h-mobile-nav" id="hMobileNav" role="dialog" aria-modal="true" aria-label="Разделы сайта" aria-hidden="true" hidden inert>
-  <span class="gbs-menu-label" aria-hidden="true">Разделы сайта</span>
+  <div class="gbs-menu-top"><span class="gbs-menu-label" aria-hidden="true">Разделы сайта</span><button class="gbs2-sheet-close" type="button" data-menu-close aria-label="Закрыть меню">×</button></div>
   <div class="gbs-menu-desktop-filter">
     <label for="gbSiteMenuFilter">Быстро найти раздел</label>
     <div class="gbs-menu-filter-field">
@@ -560,6 +569,7 @@ if(p.size!=null)document.documentElement.style.setProperty('--read-scale',[0.88,
       <div class="rds-label">Тема</div>
       <div class="rds-seg">
         <button type="button" data-theme-set="light" aria-pressed="true">День</button>
+        <button type="button" data-theme-set="sepia" aria-pressed="false">Сепия</button>
         <button type="button" data-theme-set="dark" aria-pressed="false">Ночь</button>
       </div>
     </div>
@@ -576,7 +586,7 @@ if(p.size!=null)document.documentElement.style.setProperty('--read-scale',[0.88,
 
 <div class="rd-toast" id="rdToast" role="status" aria-live="polite"></div>
 
-<script src="../js/deptbar.js"></script>
-<script src="../js/gbs-engine.js?v=20261214c"></script>
+<script src="../js/preview-ui.js?v=20261215-w03"></script>
+<script src="../js/gbs-engine.js?v=20261215-w03"></script>
 </body>
 </html>

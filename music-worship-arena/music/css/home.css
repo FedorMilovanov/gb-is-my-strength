@@ -148,8 +148,7 @@
 }
 a.h-row__link:hover, a.h-row__link:focus-visible {
   background: var(--red-soft);
-  padding-left: 14px;
-  outline: none;
+  box-shadow: inset 3px 0 0 var(--red);
 }
 .h-row--soon .h-row__link { cursor: default; opacity: 0.72; }
 .h-row__n { font: 500 13px/1 var(--mono); color: var(--red); letter-spacing: 0.08em; }
@@ -350,4 +349,10 @@ a.h-row__link:hover, a.h-row__link:focus-visible {
   .h-row__go { display: none; }
   .h-epoch-strip { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .h-article__k { padding: 26px 22px; }
+}
+
+a.h-row__link:focus-visible { outline: 2px solid var(--red); outline-offset: -2px; }
+.h-preview__cap { min-height: 2.8em; line-height: 1.5; text-wrap: pretty; }
+@media (prefers-reduced-motion: reduce) {
+  .h-row__link, .h-preview__frame img { transition: none; }
 }

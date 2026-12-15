@@ -260,3 +260,20 @@ html.js .d-reveal.is-in { opacity: 1; transform: none; }
   html.js .d-reveal { opacity: 1; transform: none; transition: none; }
   .to-top { transition: none; transform: none; }
 }
+
+/* Preview W03 — progressive disclosure, keyboard and small-screen polish. */
+.d-burger { min-width: 44px; min-height: 44px; }
+.d-panel a { min-height: 44px; }
+.to-top:not(.is-shown) { visibility: hidden; }
+@media (max-width: 900px) {
+  html:not([data-music-nav-ready]) .d-bar { position: static; }
+  html:not([data-music-nav-ready]) .d-burger { display: none; }
+  html:not([data-music-nav-ready]) .d-panel { display: flex; }
+  html[data-music-nav-ready] .d-panel.is-open { max-height: 56dvh; overflow-y: auto; overscroll-behavior: contain; }
+}
+@media (max-width: 480px) {
+  .d-bar__inner { gap: 12px; padding: 10px 14px; }
+  .d-logo { min-width: 0; white-space: normal; font-size: 15px; }
+  .d-bar__end { flex-shrink: 0; }
+}
+@media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } }

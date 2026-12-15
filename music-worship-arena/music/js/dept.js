@@ -5,22 +5,7 @@
 
   var reduceMotion = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
-  // Меню
-  var burger = document.getElementById('dBurger');
-  var panel = document.getElementById('dPanel');
-  if (burger && panel) {
-    burger.addEventListener('click', function () {
-      var open = panel.classList.toggle('is-open');
-      burger.setAttribute('aria-expanded', open ? 'true' : 'false');
-      burger.setAttribute('aria-label', open ? 'Закрыть меню' : 'Открыть меню');
-    });
-    panel.addEventListener('click', function (e) {
-      if (e.target.closest('a')) {
-        panel.classList.remove('is-open');
-        burger.setAttribute('aria-expanded', 'false');
-      }
-    });
-  }
+  // Навигацией владеет preview-ui.js.
 
   // Появление блоков
   var reveals = document.querySelectorAll('.d-reveal');
@@ -47,7 +32,10 @@
   document.body.appendChild(toTop);
   var tick = false;
   var sync = function () {
-    toTop.classList.toggle('is-shown', window.scrollY > 640);
+    var shown = window.scrollY > 640;
+    toTop.classList.toggle('is-shown', shown);
+    toTop.tabIndex = shown ? 0 : -1;
+    toTop.setAttribute('aria-hidden', String(!shown));
     tick = false;
   };
   window.addEventListener('scroll', function () {

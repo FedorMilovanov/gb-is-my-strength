@@ -4,44 +4,22 @@
 
   document.documentElement.classList.add('js');
 
-  // --- Тема: «бумага» / «ночная служба» ---
+  // --- Общие предпочтения изолированного preview ---
+  var ui = window.GBMusicPreview;
   var themeBtn = document.getElementById('themeBtn');
   var themeLabel = document.getElementById('themeLabel');
-  var stored = null;
-  try { stored = localStorage.getItem('psalmvs-theme'); } catch (e) { /* noop */ }
-  var prefersDark = window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches;
-  var theme = stored || (prefersDark ? 'dark' : 'light');
-
+  var theme = ui.preferences().theme;
   function applyTheme(t) {
+    theme = t;
     document.documentElement.setAttribute('data-theme', t);
     if (themeLabel) themeLabel.textContent = t === 'dark' ? 'Бумага' : 'Ночная служба';
     if (themeBtn) themeBtn.setAttribute('aria-label', t === 'dark' ? 'Переключить на светлую тему (бумага)' : 'Переключить на тёмную тему (ночная служба)');
   }
   applyTheme(theme);
-  if (themeBtn) {
-    themeBtn.addEventListener('click', function () {
-      theme = theme === 'dark' ? 'light' : 'dark';
-      applyTheme(theme);
-      try { localStorage.setItem('psalmvs-theme', theme); } catch (e) { /* noop */ }
-    });
-  }
-
-  // --- Мобильное меню ---
-  var burger = document.getElementById('burger');
-  var panel = document.getElementById('mobilePanel');
-  if (burger && panel) {
-    burger.addEventListener('click', function () {
-      var open = panel.classList.toggle('is-open');
-      burger.setAttribute('aria-expanded', open ? 'true' : 'false');
-      burger.setAttribute('aria-label', open ? 'Закрыть меню' : 'Открыть меню');
-    });
-    panel.addEventListener('click', function (e) {
-      if (e.target.closest('a')) {
-        panel.classList.remove('is-open');
-        burger.setAttribute('aria-expanded', 'false');
-      }
-    });
-  }
+  if (themeBtn) themeBtn.addEventListener('click', function () {
+    var next = theme === 'dark' ? 'light' : 'dark';
+    ui.setPreferences({theme:next}); applyTheme(next);
+  });
 
   // --- Псалмовые тоны ---
   var TONES = {
@@ -195,6 +173,9 @@
   if (lbImgs.length && 'querySelector' in document) {
     var lb = document.createElement('div');
     lb.className = 'lb';
+    lb.hidden = true;
+    lb.setAttribute('inert','');
+    lb.setAttribute('aria-hidden','true');
     lb.setAttribute('role', 'dialog');
     lb.setAttribute('aria-modal', 'true');
     lb.setAttribute('aria-label', 'Просмотр изображения');
@@ -203,23 +184,17 @@
     var lbImg = lb.querySelector('img');
     var lbCap = lb.querySelector('figcaption');
     var lbClose = lb.querySelector('.lb-close');
-    var lbLast = null;
 
     function lbOpen(img) {
-      lbLast = document.activeElement;
       lbImg.src = img.currentSrc || img.src;
       lbImg.alt = img.alt || '';
       var fig = img.closest('figure');
       var cap = (fig && fig.querySelector('figcaption') ? fig.querySelector('figcaption').textContent : '') || img.alt || '';
       lbCap.textContent = cap;
-      lb.classList.add('is-open');
-      document.body.style.overflow = 'hidden';
-      lbClose.focus();
+      ui.openDialog(lb, {trigger:img,initial:'.lb-close'});
     }
     function lbShut() {
-      lb.classList.remove('is-open');
-      document.body.style.overflow = '';
-      if (lbLast && lbLast.focus) lbLast.focus();
+      ui.closeDialog(lb);
     }
 
     lbImgs.forEach(function (img) {
@@ -234,9 +209,7 @@
     });
     lbClose.addEventListener('click', lbShut);
     lb.addEventListener('click', function (e) { if (e.target === lb || e.target.tagName === 'FIGURE') lbShut(); });
-    document.addEventListener('keydown', function (e) {
-      if (e.key === 'Escape' && lb.classList.contains('is-open')) lbShut();
-    });
+
   }
 
   // --- Раскрывающиеся карточки (фрагменты/персоны) ---
@@ -276,7 +249,10 @@
   document.body.appendChild(toTop);
   var topTick = false;
   var topSync = function () {
-    toTop.classList.toggle('is-shown', window.scrollY > 640);
+    var shown = window.scrollY > 640;
+    toTop.classList.toggle('is-shown', shown);
+    toTop.tabIndex = shown ? 0 : -1;
+    toTop.setAttribute('aria-hidden', String(!shown));
     topTick = false;
   };
   window.addEventListener('scroll', function () {

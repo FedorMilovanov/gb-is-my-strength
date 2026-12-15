@@ -1376,3 +1376,15 @@ body::before {
   line-height: 1.7;
   color: var(--ink);
 }
+
+/* Preview W03 — no-JS navigation and modal semantics. */
+html[data-theme="sepia"] { --paper: #ede0c6; --paper-2: #e6d5b5; --paper-3: #deccaa; }
+.lb[hidden] { display: none; }
+.to-top:not(.is-shown) { visibility: hidden; }
+@media (max-width: 760px) {
+  html:not([data-psalm-nav-ready]) .burger { display: none; }
+  html:not([data-psalm-nav-ready]) .mobile-panel { display: block; }
+  html[data-psalm-nav-ready] .mobile-panel.is-open { max-height: 56dvh; overflow-y: auto; overscroll-behavior: contain; }
+}
+html:not([data-music-preview-ready]) .theme-btn { display: none; }
+@media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } }

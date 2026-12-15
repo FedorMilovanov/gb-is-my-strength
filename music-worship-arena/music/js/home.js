@@ -7,23 +7,27 @@
 
   var reduceMotion = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
   var current = img.getAttribute('src');
-
+  var timer = null, generation = 0;
   function swap(src, text) {
-    if (!src || src === current) {
+    if (!src) return;
+    generation += 1;
+    var token = generation;
+    if (timer !== null) { window.clearTimeout(timer); timer = null; }
+    if (reduceMotion || src === current) {
+      if (src !== current) img.setAttribute('src', src);
+      current = src;
       cap.textContent = text;
-      return;
-    }
-    current = src;
-    if (reduceMotion) {
-      img.setAttribute('src', src);
-      cap.textContent = text;
+      img.classList.remove('is-swap');
       return;
     }
     img.classList.add('is-swap');
-    window.setTimeout(function () {
+    timer = window.setTimeout(function () {
+      if (token !== generation) return;
+      current = src;
       img.setAttribute('src', src);
       cap.textContent = text;
       img.classList.remove('is-swap');
+      timer = null;
     }, 180);
   }
 

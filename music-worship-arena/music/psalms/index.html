@@ -2,17 +2,25 @@
 <html lang="ru">
 <head>
 <meta charset="utf-8">
+<meta name="robots" content="noindex, nofollow">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Музыка и богослужение · PSALMVS — отдел проекта «Господь Бог — Сила Моя»</title>
-<meta name="description" content="Концепт PSALMVS: отдел «Музыка и богослужение» как печатное издание — псалмовые тоны, хроника пения, каталог гимнов и первоисточников. Дизайн-конкурс GB Design Arena.">
 <meta property="og:title" content="PSALMVS · Музыка и богослужение">
 <meta property="og:description" content="Печатное издание об истории христианского пения: 8 псалмовых тонов, хроника, первоисточники.">
-<meta property="og:image" content="/music-worship-arena/_screenshots/b-desktop-hero.png">
+<meta property="og:image" content="/music-worship-arena/music/psalms/img/printed-psalter.jpg">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' fill='%23f6efdf'/%3E%3Ctext x='32' y='44' font-size='38' text-anchor='middle' fill='%23bd2b1a' font-family='Georgia'%3EP%3C/text%3E%3C/svg%3E">
 <meta name="description" content="Историко-редакционный отдел о христианском пении: раннее богослужение, псалмопение, гимнографы, Реформация, первоисточники. Демонстрационный концепт «Псалтирь» (PSALMVS).">
 <link rel="stylesheet" href="/fonts/fonts.css">
-<link rel="stylesheet" href="../css/dept.css">
-<link rel="stylesheet" href="css/main.css">
+<link rel="stylesheet" href="../css/dept.css?v=20261215-w03">
+<link rel="stylesheet" href="css/main.css?v=20261215-w03">
+<script>
+try {
+  var a=JSON.parse(localStorage.getItem('gb:arena:music:preferences:v1')||'{}')||{};
+  var c=JSON.parse(localStorage.getItem('gb:reader-preferences:v1')||'{}')||{};
+  var ok=function(t){return ['light','sepia','dark'].indexOf(t)!==-1;};
+  document.documentElement.setAttribute('data-theme',ok(a.theme)?a.theme:ok(c.theme)?c.theme:matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light');
+} catch (_) {}
+</script>
 </head>
 <body>
 <a class="skip-link" href="#main">Перейти к содержанию</a>
@@ -854,7 +862,7 @@
 </footer>
 
 <style>.d-bar{position:static}</style>
-<script src="js/main.js"></script>
-<script src="../js/deptbar.js"></script>
+<script src="../js/preview-ui.js?v=20261215-w03"></script>
+<script src="js/main.js?v=20261215-w03"></script>
 </body>
 </html>
