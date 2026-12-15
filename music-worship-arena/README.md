@@ -127,3 +127,39 @@ music-worship-arena/
 ## 10. W05 — происхождение изображений и редакционная точность
 
 По журналу Arena растровые образы отдела — сгенерированные иллюстрации, SVG-витрины — условные схемы. Не выдавать их за фотографии подлинных экспонатов или факсимиле. Уточнены подписи, alt и разница между описанием воскресного собрания в 1 Apol. 67 и упоминанием гимнов в 1 Apol. 13. Для публикации настоящих музейных экспонатов отдельно проверять происхождение, права и ссылки на оригиналы. Исторические локаторы сохраняются.
+
+
+## 11. CANTUS W01 — editorial hierarchy and keyboard bypass
+
+- Mode: LANE; owner: CANTUS, integration: MAX MUSIC. Base/rollback:
+  \`ea46bf228aea79e6e9c2264b8e0d4b11f8bfdea3\` (Arena W05);
+  MAIN observed \`7de3dfafc06a7b47a8902dd52b565997db2fbcff\`.
+  Only \`music-worship-arena/**\` preview source and its existing QA were changed;
+  no shared production Reader/runtime, route registry, or other agent ref was changed.
+- Source commit: \`3a8faf4f2e14b90b7393c6dbdbb6acf4de54305f\`.
+  Branch: \`lane/music-cantus-visual-2026-12-15\`. No PR/production publication.
+- Baseline exact-head browser matrix: 160/160. New regression probes:
+  title precedes article artwork, provenance is a figcaption, PSALMVS has its own H1,
+  OT artwork retains 4:3, and keyboard bypass is hidden until focus and reaches
+  the content via Tab/Enter. The first candidate exposed WebKit skipping links
+  without an explicit tab stop (28 failures); fixed with tabindex=0 on the skip link
+  and tabindex=-1 on the destination. No original checks removed or relaxed.
+- Final source exact-head result: 258/258 (Chromium/WebKit, 320/390/768/834/1024/1440/1920,
+  dark/light, sepia transition, reduced motion, no JS, interaction checks);
+  Node preview contract PASS; git diff --check PASS.
+- Visual changes: removed duplicated title/ornament overlay and image parallax;
+  preserved the original artwork, corrected intrinsic dimensions and attribution;
+  restored the PSALMVS edition masthead; repaired OT artwork sizing; unified the
+  preview skip-link CSS. This is a bounded visual wave, not owner visual approval.
+- Fresh comparison boards: [desktop](_screenshots/cantus-w01-desktop-before-after.jpg),
+  [mobile](_screenshots/cantus-w01-mobile-before-after.jpg). Both use real Chromium
+  captures of the exact source commits. Full images and report.json remain in
+  the local temp evidence folders \`GBMusic_ea46bf22_evidence\` and
+  \`GBMusic_3a8faf4f_evidence\`; reproduce with the existing QA commands.
+- Integration guidance: use native SeriesReaderChrome, its config-driven rail and
+  mobile overlays, ReaderPreferencesHead / GBReaderPreferences, ReaderState,
+  ReaderFloatingControlsRuntime, ReaderActionsRuntime and existing guards.
+  Do not copy preview JS into production; the owner-sensitive Gill/PremiumControls
+  subsystem and PR #2525 are outside CANTUS mutation scope. Theme parity across
+  home/OT and PSALMVS, expanded rail/settings witnesses and production integration
+  are separate remaining work; no claim of completion.
