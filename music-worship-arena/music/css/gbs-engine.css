@@ -48,6 +48,8 @@ html.dark {
   --shadow-lg: 0 8px 24px rgba(0, 0, 0, .55);
   --shadow-xl: 0 24px 60px rgba(0, 0, 0, .6);
   --gbs2-accent: #dcb169; --gbs2-accent2: #e6c283; --gbs2-soft: rgba(220, 177, 105, .12);
+  /* рейл «Ночной хоры» — глубже дневного индиго, чтобы темы различались */
+  --gbs2-rail: #0a101d; --gbs2-rail2: #121c30;
   color-scheme: dark;
 }
 
