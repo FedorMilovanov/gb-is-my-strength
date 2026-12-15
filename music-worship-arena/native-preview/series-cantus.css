@@ -47,9 +47,6 @@ body[data-series-theme="cantus"] .gbs2-world[data-reader-engine="series"] > .gbs
   background:linear-gradient(180deg,var(--gbs2-rail2),var(--gbs2-rail));
   border-color:var(--gbs2-rline);
 }
-body[data-series-theme="cantus"] .gbs2-world[data-reader-engine="series"] > .page-wrap {
-  background:var(--color-canvas);
-}
 
 
 /* W07: CANTUS paper. Original decorative staff silhouettes, not source facsimiles.
@@ -70,29 +67,41 @@ html.dark body[data-series-theme="cantus"] {
   --cantus-grain: rgba(220,177,105,.03);
 }
 
-html[data-reader-theme] body[data-series-theme="cantus"] .gbs2-world[data-reader-engine="series"] > .page-wrap{background-color:var(--color-canvas);background-image:radial-gradient(ellipse at 19% 23%,var(--cantus-grain) 0 .45px,transparent .9px),radial-gradient(ellipse at 71% 67%,var(--cantus-fibre) 0 .35px,transparent .8px),linear-gradient(90deg,transparent 0,var(--color-canvas) 9%,var(--color-canvas) 91%,transparent 100%),var(--cantus-staff);background-size:11px 13px,17px 19px,100% 100%,214px 312px;background-repeat:repeat,repeat,no-repeat,repeat;}
-
-/* On narrow screens retain only the paper fibre; music never crosses prose. */
-@media(max-width:899px) {
-  html[data-reader-theme] body[data-series-theme="cantus"] .gbs2-world[data-reader-engine="series"] > .page-wrap {background-image:radial-gradient(ellipse at 19% 23%,var(--cantus-grain) 0 .45px,transparent .9px),radial-gradient(ellipse at 71% 67%,var(--cantus-fibre) 0 .35px,transparent .8px);background-size:11px 13px,17px 19px;}
-}
-@media print {
-  html[data-reader-theme] body[data-series-theme="cantus"] .gbs2-world[data-reader-engine="series"] > .page-wrap {background-image:none!important;}
-}
-
-
-/* Opaque reading surface: no musical symbols can overlap actual prose,
-   including a user-expanded text measure. The same paper grain is retained. */
-html[data-reader-theme] body[data-series-theme="cantus"] .cantus-prose {
+/* W09: one continuous reading plane, not a floating page/card.
+   Keep the canonical measure, rail and right-edge layout intact. */
+html body.gbs-world[data-series-theme="cantus"],
+html[data-reader-theme] body.gbs-world[data-series-theme="cantus"] {
   background-color:var(--color-canvas);
   background-image:radial-gradient(ellipse at 19% 23%,var(--cantus-grain) 0 .45px,transparent .9px),radial-gradient(ellipse at 71% 67%,var(--cantus-fibre) 0 .35px,transparent .8px);
   background-size:11px 13px,17px 19px;
+  background-repeat:repeat;
+}
+html body.gbs-world[data-series-theme="cantus"] .gbs2-world[data-reader-engine="series"],
+html[data-reader-theme] body.gbs-world[data-series-theme="cantus"] .gbs2-world[data-reader-engine="series"],
+html body.gbs-world[data-series-theme="cantus"] .gbs2-world[data-reader-engine="series"] > .page-wrap,
+html[data-reader-theme] body.gbs-world[data-series-theme="cantus"] .gbs2-world[data-reader-engine="series"] > .page-wrap,
+html[data-reader-theme] body.gbs-world[data-series-theme="cantus"] .article-main,
+html[data-reader-theme] body.gbs-world[data-series-theme="cantus"] .cantus-prose,
+html[data-reader-theme] body.gbs-world[data-series-theme="cantus"] .gbs2-head {
+  background:transparent;
+  box-shadow:none;
+  border-color:transparent;
+  border-radius:0;
+}
+@media(min-width:1360px) {
+  html body.gbs-world[data-series-theme="cantus"],
+  html[data-reader-theme] body.gbs-world[data-series-theme="cantus"] {
+    /* The shield is the SAME canvas colour. Only the faint musical ink fades,
+       never the paper colour. The full central 1000px remains free of notation. */
+    background-image:radial-gradient(ellipse at 19% 23%,var(--cantus-grain) 0 .45px,transparent .9px),radial-gradient(ellipse at 71% 67%,var(--cantus-fibre) 0 .35px,transparent .8px),linear-gradient(90deg,transparent 0,var(--color-canvas) calc(50% - 500px),var(--color-canvas) calc(50% + 500px),transparent 100%),var(--cantus-staff);
+    background-size:11px 13px,17px 19px,100% 100%,214px 312px;
+    background-repeat:repeat,repeat,no-repeat,repeat;
+  }
 }
 @media print {
-  html[data-reader-theme] body[data-series-theme="cantus"] .cantus-prose,
-  html[data-reader-theme] body[data-series-theme="cantus"] .gbs2-world[data-reader-engine="series"] > .page-wrap {
-    background-color:transparent!important;
-    background-image:none!important;
+  html body.gbs-world[data-series-theme="cantus"],
+  html[data-reader-theme] body.gbs-world[data-series-theme="cantus"] {
+    background:transparent!important;
   }
 }
 
@@ -134,9 +143,6 @@ body[data-series-theme="cantus"] .cantus-cadence span {
   height:10px;
   background:linear-gradient(90deg,currentColor 0 2px,transparent 2px 7px,currentColor 7px 9px,transparent 9px 14px,currentColor 14px 16px);
   opacity:.65;
-}
-html[data-reader-theme] body[data-series-theme="cantus"] .gbs2-head {
-  background-color:var(--color-canvas);
 }
 @media print {
   body[data-series-theme="cantus"] .cantus-cadence {display:none;}

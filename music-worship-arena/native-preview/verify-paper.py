@@ -40,8 +40,8 @@ with (OUT/"astro.log").open("w",encoding="utf-8") as f:
                     if not order:print("FAIL editorial order/intrinsic dimensions",engine,w,flush=True)
                     for theme_name in ["light","sepia","dark"]:
                         p.evaluate("(t)=>window.GBReaderPreferences.setTheme(t,{source:'paper-qa'})",theme_name)
-                        p.wait_for_timeout(80)
-                        s=p.evaluate("""() => {let e=document.querySelector('.gbs2-world > .page-wrap'), p=document.querySelector('#article-content p'), cs=getComputedStyle(e), pc=getComputedStyle(p), prose=getComputedStyle(document.querySelector('.cantus-prose'));return {scrollWidth:document.documentElement.scrollWidth,theme:document.documentElement.getAttribute('data-reader-theme'),paper:prose.backgroundColor,ink:pc.color,image:cs.backgroundImage,proseImage:prose.backgroundImage,engine:document.querySelector('[data-reader-engine]').getAttribute('data-reader-engine'),preview:!!window.GBMusicPreview}}""")
+                        p.wait_for_timeout(450)
+                        s=p.evaluate("""() => {let e=document.querySelector('.gbs2-world > .page-wrap'), p=document.querySelector('#article-content p'), cs=getComputedStyle(e), pc=getComputedStyle(p), prose=document.querySelector('.cantus-prose'), b=getComputedStyle(document.body), world=e.parentElement, rect=prose.getBoundingClientRect();const flat=[world,e,document.querySelector('.article-main'),prose,document.querySelector('.gbs2-head')].every(x=>{let c=getComputedStyle(x);return c.boxShadow==='none'&&c.backgroundImage==='none'&&c.backgroundColor==='rgba(0, 0, 0, 0)'&&c.borderLeftColor==='rgba(0, 0, 0, 0)'&&c.borderRightColor==='rgba(0, 0, 0, 0)'});return {scrollWidth:document.documentElement.scrollWidth,theme:document.documentElement.getAttribute('data-reader-theme'),paper:b.backgroundColor,ink:pc.color,image:b.backgroundImage,proseImage:getComputedStyle(prose).backgroundImage,flat,shield:rect.left>=innerWidth/2-500&&rect.right<=innerWidth/2+500,engine:document.querySelector('[data-reader-engine]').getAttribute('data-reader-engine'),preview:!!window.GBMusicPreview}}""")
                         def lum(color):
                             import re
                             vals=[float(x)/255 for x in re.findall(r"[\d.]+",color)[:3]]
@@ -51,8 +51,8 @@ with (OUT/"astro.log").open("w",encoding="utf-8") as f:
                         a,d=sorted([lum(s["ink"]),lum(s["paper"])])
                         contrast=(d+.05)/(a+.05)
                         staff="data:image/svg+xml" in s["image"]
-                        ok=s["scrollWidth"]<=w+1 and s["theme"]==theme_name and contrast>=4.5 and staff==(w>=900) and "data:image/svg+xml" not in s["proseImage"] and s["proseImage"]!="none" and s["engine"]=="series" and not s["preview"] and not err and not bad
-                        item={"engine":engine,"width":w,"theme":theme_name,"contrast":round(contrast,2),"staff":staff,"overflow":s["scrollWidth"]-w,"errors":err[:],"bad":bad[:],"pass":ok}
+                        ok=s["scrollWidth"]<=w+1 and s["theme"]==theme_name and contrast>=4.5 and staff==(w>=1360) and s["flat"] and (not staff or s["shield"]) and s["proseImage"]=="none" and s["engine"]=="series" and not s["preview"] and not err and not bad
+                        item={"engine":engine,"width":w,"theme":theme_name,"contrast":round(contrast,2),"staff":staff,"flat":s["flat"],"shield":s["shield"],"overflow":s["scrollWidth"]-w,"errors":err[:],"bad":bad[:],"pass":ok}
                         results.append(item)
                         if not ok:print("FAIL",json.dumps(item,ensure_ascii=True),s["image"][:250],flush=True)
                         if engine=="chromium" and w in [390,1440]:
@@ -73,7 +73,7 @@ with (OUT/"astro.log").open("w",encoding="utf-8") as f:
                     results.append({"engine":engine,"width":w,"textStress160":stress,"pass":stress["pass"]})
                     if not stress["pass"]:print("FAIL text stress",engine,w,stress,flush=True)
                     p.emulate_media(media="print")
-                    ok=p.locator(".gbs2-world > .page-wrap").evaluate("(e)=>getComputedStyle(e).backgroundImage")=="none" and p.locator(".cantus-prose").evaluate("(e)=>getComputedStyle(e).backgroundImage")=="none"
+                    ok=p.locator("body").evaluate("(e)=>getComputedStyle(e).backgroundImage")=="none" and p.locator(".gbs2-world > .page-wrap").evaluate("(e)=>getComputedStyle(e).backgroundImage")=="none" and p.locator(".cantus-prose").evaluate("(e)=>getComputedStyle(e).backgroundImage")=="none"
                     results.append({"engine":engine,"width":w,"print":True,"pass":ok})
                     c.close()
                 b.close()
