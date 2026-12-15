@@ -885,8 +885,9 @@ html.dark .rds-seg button[aria-pressed="true"] { color: #0e1116; }
   .gbs-rail { display: none; }
   .gbs2-head { padding-right: 0; }
   .gbs2-kinetic { display: none; }
-  .gbs-theme-corner { top: auto; bottom: calc(84px + env(safe-area-inset-bottom, 0px)); right: 14px; gap: 10px; }
-  .gbs-corner-fold, .gbs-corner-sep { display: none; }
+  /* канон (floating-cluster.css): .gbs-theme-corner существует только ≥85em;
+     на мобильном действия живут в нижней панели + шитах */
+  .gbs-theme-corner { display: none; }
   .gbs2-mobile-head {
     display: flex; position: sticky; top: 0; z-index: var(--z-sticky);
     align-items: center; gap: 10px; padding: 9px 14px;
@@ -1060,7 +1061,9 @@ body.gbs-edge-folded .gbs-edge-toggle .gbs-edge-g-b { opacity: 1; }
 
 @media (min-width: 85em) {
   .gbs2-world { transition: padding-right .32s cubic-bezier(.32, .72, 0, 1); }
+  .d-bar__inner { transition: padding-right .32s cubic-bezier(.32, .72, 0, 1); }
   body:not(.gbs-edge-folded) .gbs2-world { padding-right: var(--gbs-edge-w); }
+  body:not(.gbs-edge-folded) .d-bar__inner { padding-right: calc(24px + var(--gbs-edge-w)); }
   body:not(.gbs-edge-folded) .gbs-theme-corner { right: calc(var(--gbs-edge-w) + 68px); }
 }
 @media (max-width: 84.999em) {
