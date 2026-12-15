@@ -8,15 +8,16 @@ const registry = JSON.parse(readFileSync('docs/atlas/avraam-edition.json'));
 const folder = join(process.argv[2] || 'dist', registry.route);
 const nodes = [];
 function visit(node) {
-  if (node.tagName) nodes.push({tag:node.tagName, attrs:Object.fromEntries(node.attrs.map(a => [a.name,a.value]))});
+  if (node.tagName) nodes.push({element:node, tag:node.tagName, attrs:Object.fromEntries(node.attrs.map(a => [a.name,a.value]))});
   for (const child of node.childNodes || []) visit(child);
 }
-const html = readFileSync(join(folder, 'index.html'), 'utf8');
-visit(parse(html));
+const text = node => node.nodeName === '#text' ? node.value : (node.childNodes || []).map(text).join('');
+visit(parse(readFileSync(join(folder, 'index.html'), 'utf8')));
 const stages = nodes.filter(n=>n.attrs.id==='stage');
 assert.equal(stages.length,1);
 assert.equal(stages[0].attrs['data-atlas-edition'], registry.selected, 'Unexpected atlas edition, see docs/atlas/avraam-release.md');
-assert.equal(nodes.filter(n=>'data-map-static-projection' in n.attrs).length,1);
+const projections = nodes.filter(n=>'data-map-static-projection' in n.attrs);
+assert.equal(projections.length,1);
 assert.equal(nodes.find(n=>n.tag==='link' && n.attrs.rel==='canonical')?.attrs.href, 'https://gospod-bog.ru'+registry.route);
 const base = registry.route + registry.package + '/';
 const entries = JSON.parse(readFileSync(join('public',base,'integrity.json')));
@@ -34,9 +35,13 @@ for (const [file, hash] of Object.entries(entries)) {
 const routeFiles = Object.keys(entries).filter(file => /^route-[a-f0-9]+\.json$/.test(file));
 assert.equal(routeFiles.length, 1, 'Expected one W13 route asset');
 const [routeFile] = routeFiles;
-assert(html.includes(base + routeFile), 'W13 bootstrap must reference the verified route asset');
+const bootScripts = nodes.filter(n => n.tag === 'script' && !n.attrs.src && /window\.GBMapRuntime\.bootEngineRoute\s*\(/.test(text(n.element)));
+assert.equal(bootScripts.length, 1, 'Expected one inline Atlas bootstrap');
+const routeOptions = [...text(bootScripts[0].element).matchAll(/\brouteUrl\s*:\s*(['"])([^'"]+)\1/g)];
+assert.deepEqual(routeOptions.map(match => match[2]), [base + routeFile], 'W13 bootstrap must reference the verified route asset');
 const route = JSON.parse(readFileSync(join(folder,registry.package,routeFile), 'utf8'));
 const photoCount = route.places.reduce((total, place) => total + (place.photos?.length ?? 0), 0);
 assert.equal(route.meta.stats.photos, photoCount, 'W13 metadata must agree with its place-photo inventory');
-assert(html.includes(`${photoCount} фотографий.`), 'Static projection must agree with the W13 photo inventory');
+const claims = [...text(projections[0].element).matchAll(/(\d+)\s+фотографий\./g)].map(match => Number(match[1]));
+assert.deepEqual(claims, [photoCount], 'Static projection must agree with the W13 photo inventory');
 console.log(registry.route,registry.selected,Object.keys(entries).length,'assets OK');
