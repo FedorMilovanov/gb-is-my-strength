@@ -282,3 +282,23 @@ music-worship-arena/
   captures, full report and screenshots in external \`GBMusic_950d7d30_evidence\`.
 - MAX MUSIC native W09 at \`3aca2461fc218e6c2048588c1eeade5d0fc6b36d\`
   is separate and untouched; native production remains uncertified.
+
+
+## 16. CANTUS W06 — MUSICA VERA
+
+- Source SHA \`217577d74d7981b7951fb6d6d6fc5f16b346f5b8\`.
+  Replaced unsupported pitch contours with a sourced register of eight
+  initial intonations and a separate structural explanation. Native
+  details/summary works without JS. No full cadence or rhythmic notation
+  is claimed. Sources: https://en.wikisource.org/wiki/A_Dictionary_of_Music_and_Musicians/Intonation
+  and https://archive.osb.org/gen/topics/psalmtones.html .
+- Replaced audio placeholders, fabricated durations and decorative scores
+  with three clearly planned research directions and links to existing
+  materials. Removed unused demo playback runtime and styles.
+- Exact source matrix 1902/1902 PASS, 640 additional checks; Node contract
+  PASS and diff check PASS. Keyboard disclosures, three palettes, no-JS
+  and geometry exercised. All previous tests retained.
+- [Rendered evidence](_screenshots/cantus-w06-musica-vera.jpg); original
+  images and report.json in external \`GBMusic_217577d7_evidence\`.
+  Remote image transfer was unreliable; full personal visual review is
+  not claimed. Native production remains outside this preview certificate.
