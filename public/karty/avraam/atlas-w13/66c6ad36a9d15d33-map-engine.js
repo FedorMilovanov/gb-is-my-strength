@@ -3129,7 +3129,7 @@ container.appendChild(panel);
         const photos = place.photos;
         if(opts.photoLoading==='on-demand'){
           content.replaceChildren();
-          for(const ph of photos){
+          for(const [index,ph] of photos.entries()){
             const card=document.createElement('article');
             const title=document.createElement('b'),credit=document.createElement('p'),a=document.createElement('a'),btn=document.createElement('button');
             title.textContent=ph.alt||ph.label;
@@ -3138,7 +3138,7 @@ container.appendChild(panel);
             btn.textContent='Загрузить фото';
             btn.onclick=()=>{
               const im=document.createElement('img');im.alt=ph.alt||ph.label;im.referrerPolicy='no-referrer';
-              im.className='me-clickable-photo';im.dataset.src=a.href;im.dataset.label=ph.label||'';im.dataset.credit=ph.credit||'';
+              im.className='me-clickable-photo';im.dataset.photoIndex=String(index);im.dataset.src=a.href;im.dataset.label=ph.label||'';im.dataset.credit=ph.credit||'';
               im.style.width='100%';btn.disabled=true;btn.textContent='Загрузка…';
               im.onload=()=>{credit.textContent=ph.credit||'';btn.replaceWith(im)};
               im.onerror=()=>{btn.textContent='Повторить загрузку';btn.disabled=false;credit.textContent=(ph.credit||'')+' · Фото недоступно. Проверьте ссылку на оригинал.'};

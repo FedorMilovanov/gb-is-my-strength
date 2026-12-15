@@ -17,6 +17,7 @@ import { existsSync } from 'node:fs';
 import { join, extname, dirname } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { chromium } from 'playwright';
+import { avraamRouteUrl, avraamEngineUrl } from './avraam-edition-source.mjs';
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..');
 const DIST = join(ROOT, 'dist');
@@ -34,20 +35,7 @@ const ROUTES = [
   { slug: 'ishod', title: 'Исход', textFallback: false },
   { slug: 'avraam', title: 'Авраам', textFallback: true },
 ];
-// W13 serves versioned assets; resolve exact test targets from the release
-// registry, not from the browser request we intend to fault.
-const edition = JSON.parse(await readFile(join(ROOT, 'docs/atlas/avraam-edition.json'), 'utf8'));
-const assetBase = `${edition.route}${edition.package}/`;
-const assets = Object.keys(JSON.parse(await readFile(join(ROOT, 'public', assetBase, 'integrity.json'), 'utf8')));
-function releaseAsset(pattern) {
-  const matches = assets.filter(name => pattern.test(name));
-  if (matches.length !== 1) throw new Error(`Expected one W13 asset for ${pattern}, got ${matches.length}`);
-  return assetBase + matches[0];
-}
-const avraamAssets = {
-  route: releaseAsset(/^route-[a-f0-9]+\.json$/),
-  engine: releaseAsset(/^[a-f0-9]+-map-engine\.js$/),
-};
+const avraamAssets = { route: avraamRouteUrl, engine: avraamEngineUrl };
 const results = [];
 
 function record(route, scene, ok, detail = '') {

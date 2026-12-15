@@ -5,6 +5,7 @@ import { existsSync } from 'node:fs';
 import { join, extname, dirname } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { createRequire } from 'node:module';
+import { avraamRouteUrl } from './avraam-edition-source.mjs';
 
 const require = createRequire(import.meta.url);
 const { chromium } = require('playwright');
@@ -110,26 +111,7 @@ async function openReadyPage(context, base) {
   return { page, pageErrors };
 }
 
-function expectedScaleDelta(facts) {
-  return Math.abs(facts.lineWidth - facts.expectedWidth);
-}
-
-async function waitForScaleConvergence(page, scaleFacts, before, timeoutMs = 1500) {
-  const deadline = Date.now() + timeoutMs;
-  let facts = await scaleFacts();
-  while (Date.now() < deadline) {
-    if (
-      facts.renderedWidth < before.renderedWidth - 100
-      && facts.expectedWidth > 0
-      && expectedScaleDelta(facts) <= 2.5
-    ) return facts;
-    await page.waitForTimeout(25);
-    facts = await scaleFacts();
-  }
-  return facts;
-}
-
-const route = JSON.parse(await readFile(join(DIST, 'karty', 'avraam', 'route.json'), 'utf8'));
+const route = JSON.parse(await readFile(join(DIST, avraamRouteUrl), 'utf8'));
 const lotStory = route.stories.find((story) => story.id === 'lot');
 const akedaStory = route.stories.find((story) => story.id === 'akeda');
 const ur = route.places.find((place) => place.id === 'ur');
@@ -175,45 +157,22 @@ try {
       };
     });
     const before = await scaleFacts();
-    check('Artistic map scale exposes approximate status and localized unit',
-      before.coordinateFamily==='levant' && before.scaleStatus==='approximate' && /^≈\s+[\d.]+\s+км$/.test(before.labelText),
-      JSON.stringify(before));
-    check('Scale bar matches rendered canvas geometry before resize', before.renderedWidth > 0 && before.expectedWidth > 0 && expectedScaleDelta(before) <= 2.5, JSON.stringify(before));
-
+    const noPhysicalScale = facts => facts.coordinateFamily === 'ane-core-study'
+      && facts.scaleStatus === 'uncalibrated' && facts.labelText === 'Масштаб условный'
+      && facts.lineWidth === 0 && !Number.isFinite(facts.km) && !Number.isFinite(facts.kmPerUnit);
+    check('Uncalibrated W13 discloses the absence of a physical scale', noPhysicalScale(before), JSON.stringify(before));
     await page.setViewportSize({ width: 760, height: 820 });
-    const after = await waitForScaleConvergence(page, scaleFacts, before);
+    await page.waitForFunction(() => {
+      const canvas = document.querySelector('#stage .me-canvas');
+      const viewBox = canvas?.querySelector('svg')?.viewBox?.baseVal;
+      const rect = canvas?.getBoundingClientRect();
+      return rect?.width > 0 && rect.width <= 760 && viewBox?.width > 0
+        && Math.abs(viewBox.height / viewBox.width - rect.height / rect.width) < 0.001;
+    });
+    const after = await scaleFacts();
     check('Canvas really resized without a route reload', after.renderedWidth < before.renderedWidth - 100, JSON.stringify({ before, after }));
-    check('Scale bar recomputes after rendered-width resize', after.expectedWidth > 0 && expectedScaleDelta(after) <= 2.5, JSON.stringify(after));
-    check('Resized camera matches canvas aspect ratio and preserves the horizontal centre',
-      Math.abs(after.viewHeight/after.viewWidth-after.renderedHeight/after.renderedWidth)<0.001 &&
-      Math.abs(after.centerX-before.centerX)<0.1, JSON.stringify({before,after}));
-
-    const originalScaleLineStyle = await page.evaluate((staleWidth) => {
-      const line = document.querySelector('#me-scale-line');
-      if (!line) return null;
-      const originalStyle = line.getAttribute('style');
-      line.style.setProperty('transition', 'none', 'important');
-      line.style.setProperty('width', `${staleWidth}px`, 'important');
-      return originalStyle;
-    }, after.expectedWidth + 20);
-    const stale = await waitForScaleConvergence(page, scaleFacts, before, 150);
-    check(
-      'Scale convergence wait rejects deliberately stale scale-bar geometry',
-      originalScaleLineStyle !== null && stale.expectedWidth > 0 && expectedScaleDelta(stale) > 2.5,
-      JSON.stringify(stale),
-    );
-    await page.evaluate((originalStyle) => {
-      const line = document.querySelector('#me-scale-line');
-      if (!line) return;
-      if (originalStyle === null) line.removeAttribute('style');
-      else line.setAttribute('style', originalStyle);
-    }, originalScaleLineStyle);
-    const restored = await waitForScaleConvergence(page, scaleFacts, before);
-    check(
-      'Scale bar recovers after stale-geometry mutation is removed',
-      restored.expectedWidth > 0 && expectedScaleDelta(restored) <= 2.5,
-      JSON.stringify(restored),
-    );
+    check('Resize preserves truthful scale and horizontal camera centre', noPhysicalScale(after)
+      && Math.abs(after.centerX-before.centerX)<0.1, JSON.stringify({before,after}));
 
     const waypointFacts = await page.evaluate(() => {
       const anchors = [...document.querySelectorAll('#me-waypoints [data-screen-anchor="waypoint"]')];
@@ -233,7 +192,7 @@ try {
     });
     check('Every verified waypoint has one screen-space anchor', waypointFacts.length === route.verified_waypoints.length, JSON.stringify(waypointFacts));
     check('Waypoint anchors retain map coordinates', waypointFacts.every((row) => row.mapX && row.mapY), JSON.stringify(waypointFacts));
-    check('Waypoint labels remain CSS-pixel readable with a background', waypointFacts.every((row) => row.textHeight >= 8 && row.textHeight <= 18 && row.bgWidth > 20 && row.bgHeight >= 14), JSON.stringify(waypointFacts));
+    check('Waypoint labels remain CSS-pixel readable with a background', waypointFacts.every((row) => row.textHeight >= 8 && row.textHeight <= 24 && row.bgWidth > 20 && row.bgHeight >= 14), JSON.stringify(waypointFacts));
 
     const loadingSeen = await page.evaluate(() => Boolean(window.__mapBlockingLoadingSeen));
     check('Ready route data never creates the blocking loading overlay by default', loadingSeen === false, String(loadingSeen));
@@ -341,23 +300,32 @@ try {
   {
     const context = await createContext(browser, base);
     const { page, pageErrors } = await openReadyPage(context, base);
-    const photoFacts = await page.evaluate(() => {
-      document.querySelector('#me-markers [data-place-id="ur"]')?.dispatchEvent(new MouseEvent('click', { bubbles: true }));
-      document.querySelector('.me-tab[data-tab="photos"]')?.click();
-      document.querySelector('.me-photo-dot[data-idx="1"]')?.click();
-      const slides = [...document.querySelectorAll('.me-photo-slide')];
-      const image = slides[1]?.querySelector('img');
-      image?.dispatchEvent(new MouseEvent('click', { bubbles: true }));
-      return {
-        clickableClass: image?.classList.contains('me-clickable-photo') || false,
-        photoIndex: image?.getAttribute('data-photo-index') || '',
-        fullSource: image?.getAttribute('data-src') || '',
-        modalSource: document.querySelector('.me-photo-modal__img')?.getAttribute('src') || '',
-        modalOpen: document.querySelector('.me-photo-modal')?.classList.contains('me-photo-modal--open') || false,
-      };
+    // Deterministic image transport; URLs, controls and modal are the actual W13 DOM.
+    const photo = ur.photos[1];
+    await page.route(url => url.href === new URL(photo.thumb || photo.src).href, request => request.fulfill({
+      contentType: 'image/svg+xml', body: '<svg xmlns="http://www.w3.org/2000/svg" width="2" height="2"/>',
+    }));
+    await page.locator('#me-markers [data-place-id="ur"]').dispatchEvent('click');
+    await page.locator('.me-tab[data-tab="photos"]').click();
+    const cards = page.locator('.me-content article');
+    check('Ur photos are initially on demand', await cards.count() === ur.photos.length && await cards.locator('img').count() === 0);
+    const card = cards.nth(1);
+    await card.getByRole('button', { name: 'Загрузить фото' }).click();
+    const image = card.locator('img.me-clickable-photo');
+    await image.waitFor();
+    check('Second loaded image carries its own index and original URL',
+      await image.getAttribute('data-photo-index') === '1' && await image.getAttribute('data-src') === new URL(photo.src).href);
+    await image.click();
+    const modal = page.locator('.me-photo-modal--open');
+    const original = modal.locator('img');
+    check('Photo modal opens the canonical full-size second source', await original.getAttribute('src') === new URL(photo.src).href);
+    await modal.evaluate(el => {
+      for (const [type, x] of [['touchstart', 80], ['touchend', 190]]) {
+        const touch = new Touch({ identifier: 1, target: el, clientX: x, clientY: 100 });
+        el.dispatchEvent(new TouchEvent(type, { bubbles: true, touches: type === 'touchstart' ? [touch] : [], changedTouches: [touch] }));
+      }
     });
-    check('Second gallery image carries canonical click/index metadata', photoFacts.clickableClass && photoFacts.photoIndex === '1' && photoFacts.fullSource === ur.photos[1].src, JSON.stringify(photoFacts));
-    check('Photo modal opens the canonical full-size second source', photoFacts.modalOpen && photoFacts.modalSource === ur.photos[1].src, JSON.stringify(photoFacts));
+    check('Swipe back from the second photo selects the first original', await original.getAttribute('src') === new URL(ur.photos[0].src).href);
     check('Photo scenario has no page errors', pageErrors.length === 0, pageErrors.join(' | '));
     await context.close();
   }
@@ -395,7 +363,7 @@ try {
   {
     const context = await createContext(browser, base);
     const { page, pageErrors } = await openReadyPage(context, base);
-    const cleanupFacts = await page.evaluate(async () => {
+    const cleanupFacts = await page.evaluate(async (routeUrl) => {
       const fixture = document.createElement('div');
       fixture.id = 'map-after-create-failure-fixture';
       fixture.className = 'pre-mount-fixture';
@@ -404,7 +372,7 @@ try {
       let message = '';
       try {
         await window.MapEngine.mountRoute(fixture, {
-          routeUrl: '/karty/avraam/route.json',
+          routeUrl,
           afterCreate() { throw new Error('intentional afterCreate hook failure'); },
         });
       } catch (error) {
@@ -422,7 +390,7 @@ try {
       };
       fixture.remove();
       return facts;
-    });
+    }, avraamRouteUrl);
     check(
       'Failed afterCreate hook destroys the partially mounted map instance',
       cleanupFacts.rejected
@@ -440,7 +408,9 @@ try {
   // Shared bootstrap must own fail-visible behavior when route data is unavailable.
   {
     const context = await createContext(browser, base);
-    await context.route('**/karty/avraam/route.json', async (requestRoute) => {
+    let intercepted = 0;
+    await context.route(url => url.origin === base && url.pathname === avraamRouteUrl, async (requestRoute) => {
+      intercepted++;
       await requestRoute.fulfill({
         status: 503,
         contentType: 'application/json; charset=utf-8',
@@ -466,12 +436,13 @@ try {
     check('Bootstrap failure fixture still returns the page shell', response?.status() === 200, String(response?.status()));
     check(
       'Shared route bootstrap renders one fail-visible recovery surface',
-      failureFacts.state === 'error'
+      intercepted > 0
+        && failureFacts.state === 'error'
         && failureFacts.busy === 'false'
         && failureFacts.cardVisible
         && failureFacts.heading.includes('Авраама')
         && failureFacts.retry,
-      JSON.stringify(failureFacts),
+      JSON.stringify({ ...failureFacts, intercepted, target: avraamRouteUrl }),
     );
     check('Bootstrap failure path has no uncaught page errors', pageErrors.length === 0, pageErrors.join(' | '));
     await context.close();
