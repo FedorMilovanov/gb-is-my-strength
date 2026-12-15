@@ -298,19 +298,12 @@ html.dark ::selection { background: #dcb169; color: #121828; }
 }
 .gbs2-toc li.gbs2-sub a { padding-left: 24px; font-size: 10.8px; color: rgba(255, 255, 255, .54); }
 .gbs2-dot {
-  /* нотная головка со штилем — мелодия оглавления */
-  position: absolute; left: -18px; top: 50%; width: 8.5px; height: 6.6px; margin-top: -2.6px;
-  border-radius: 50%; border: 1.5px solid rgba(233, 223, 199, .38);
-  background: var(--gbs2-rail2); box-shadow: 0 0 0 4px var(--gbs2-rail);
-  transform: rotate(-24deg);
+  /* маркер оглавления — чистый кружок движка, гамма только в цвете */
+  position: absolute; left: -17px; top: 50%; width: 9px; height: 9px; margin-top: -4.5px;
+  border-radius: 50%; border: 2px solid rgba(233, 223, 199, .34);
+  background: var(--gbs2-rail); box-shadow: 0 0 0 4px var(--gbs2-rail);
 }
-.gbs2-dot::after {
-  content: ''; position: absolute; right: -1.4px; bottom: 42%; width: 1.3px; height: 11px;
-  background: rgba(233, 223, 199, .38); border-radius: 1px;
-  transform: rotate(24deg); transform-origin: bottom center;
-}
-.gbs2-toc li.gbs2-sub .gbs2-dot { width: 7px; height: 5.4px; margin-top: -2px; left: -17px; border-width: 1.2px; }
-.gbs2-toc li.gbs2-sub .gbs2-dot::after { height: 9px; right: -1.2px; }
+.gbs2-toc li.gbs2-sub .gbs2-dot { width: 7px; height: 7px; margin-top: -3.5px; left: -16px; border-width: 1.5px; }
 .gbs2-toc a.gbs2-active {
   background: rgba(220, 177, 105, .16); color: #fff; font-weight: 700;
   box-shadow: 0 3px 12px -6px rgba(0, 0, 0, .55);
@@ -319,9 +312,7 @@ html.dark ::selection { background: #dcb169; color: #121828; }
   background: #e6c283; border-color: #e6c283;
   box-shadow: 0 0 0 4px var(--gbs2-rail), 0 0 9px 1px rgba(230, 194, 131, .5);
 }
-.gbs2-toc a.gbs2-active .gbs2-dot::after { background: #e6c283; }
 .gbs2-toc a.gbs2-passed .gbs2-dot { background: #c99a4a; border-color: #c99a4a; }
-.gbs2-toc a.gbs2-passed .gbs2-dot::after { background: #c99a4a; }
 .gbs2-toc li.gbs2-sub a.gbs2-active { color: #fff; }
 
 /* футер рейла: меню · настройки · скачать · поделиться */
@@ -767,6 +758,7 @@ blockquote cite {
   margin: 0 0 12px; font: 600 10.5px/1.5 var(--f-ui); letter-spacing: .22em;
   text-transform: uppercase; color: var(--color-accent);
 }
+.colophon h4 .nb { white-space: nowrap; }
 .colophon p { margin: 0; font-size: 13.5px; color: var(--color-text-muted); }
 .colophon ul { list-style: none; margin: 0; padding: 0; display: grid; gap: 8px; }
 .colophon a { color: var(--color-text-secondary); font-size: 13.5px; }
