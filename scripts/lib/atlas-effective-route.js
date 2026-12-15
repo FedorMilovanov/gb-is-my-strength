@@ -81,9 +81,77 @@ function corridorArea(d) {
   return Number.isFinite(area) && area > 0 ? area : null;
 }
 
+// ═══ E1: палитра территорий (уделы колен + царства), пастель по эталону 05/07.
+// Заливка идёт на opacity ~.4 (см. CSS .region-fill), потому тона насыщенные.
+const REGION_TINTS = Object.freeze({
+  judah: '#c0603f', benjamin: '#d9a441', ephraim: '#6f9a52', manasseh: '#4fa39a',
+  dan: '#d98b6a', simeon: '#9a6fa8', gad: '#d98a45', reuben: '#6a86b8',
+  asher: '#8f9a52', naphtali: '#d7c24a', zebulun: '#a86fa0', issachar: '#c9b877',
+  levi: '#9a7fb0',
+  // царства (M4/M3)
+  israel: '#6a86b8', judah_k: '#d9a441', other: '#b0a486', edom: '#b07a55',
+});
+
+const regionTint = value => value === undefined ? '#b0a486' :
+  typeof value === 'string' && Object.hasOwn(REGION_TINTS, value) ? REGION_TINTS[value] : null;
+const plainRecord = value => value !== null && typeof value === 'object' &&
+  (Object.getPrototypeOf(value) === Object.prototype || Object.getPrototypeOf(value) === null);
+
+function assertRouteCollections(route) {
+  requireValue(plainRecord(route), 'sheet route is not an object');
+  for (const key of ['places', 'stages', 'route_via', 'overlays', 'verified_waypoints', 'regions']) {
+    const required = key === 'places' || key === 'stages';
+    if (!required && !Object.hasOwn(route, key)) continue;
+    const list = route[key];
+    requireValue(Array.isArray(list), `${key} must be an array`);
+    requireValue(!required || list.length > 0, `${key} must not be empty`);
+    for (let index = 0; index < list.length; index++) {
+      requireValue(plainRecord(list[index]), `${key}[${index}] must be an object`);
+    }
+  }
+}
+
+// The public sheet accepts authored polygon commands only. This is distinct
+// from the separately governed uncertainty corridor grammar (which allows C).
+const regionPath = new RegExp(`^M\\s*${PATH_PAIR}(?:\\s+L\\s*${PATH_PAIR}){2,}\\s+Z\\s*$`);
+const regionVertex = new RegExp(`[ML]\\s*${PATH_PAIR}`, 'g');
+function validRegionOutline(d) {
+  if (typeof d !== 'string' || d.length > 65536 || !regionPath.test(d)) return false;
+  const vertices = Array.from(d.matchAll(regionVertex), match => [Number(match[1]), Number(match[2])]);
+  if (!vertices.every(point)) return false;
+  const [ox, oy] = vertices[0];
+  const extent = vertices.reduce((max, [x, y]) => Math.max(max, Math.abs(x - ox), Math.abs(y - oy)), 0);
+  if (!Number.isFinite(extent) || extent === 0) return false;
+  const scaled = vertices.map(([x, y]) => [(x - ox) / extent, (y - oy) / extent]);
+  const twice = scaled.reduce((area, [x, y], i) => {
+    const [nx, ny] = scaled[(i + 1) % scaled.length];
+    return area + x * ny - y * nx;
+  }, 0);
+  return Number.isFinite(twice) && Math.abs(twice) > 1e-10;
+}
+
+function assertRegions(regions) {
+  const ids = new Set();
+  for (const [index, region] of regions.entries()) {
+    const label = `regions[${index}]`;
+    requireValue(text(region.id) && !ids.has(region.id), `${label} must have a unique non-empty id`);
+    ids.add(region.id);
+    requireValue(validRegionOutline(region.d), `${label}.d must be a non-degenerate closed M/L polygon`);
+    requireValue(regionTint(region.tint) !== null, `${label}.tint must name an own palette entry`);
+    requireValue(!Object.hasOwn(region, 'labelPos') || point(region.labelPos), `${label}.labelPos must be a finite [x, y]`);
+    requireValue(!Object.hasOwn(region, 'labelSize') ||
+      (Number.isFinite(region.labelSize) && region.labelSize > 0 && region.labelSize <= 64), `${label}.labelSize must be in (0, 64]`);
+    requireValue(!Object.hasOwn(region, 'badge') ||
+      (Number.isInteger(region.badge) && region.badge >= 1 && region.badge <= 12), `${label}.badge must be in [1, 12]`);
+    requireValue(!Object.hasOwn(region, 'border') || ['kingdom', 'tribe'].includes(region.border), `${label}.border is unsupported`);
+    requireValue(!Object.hasOwn(region, 'era') || ['united', 'divided'].includes(region.era), `${label}.era is unsupported`);
+  }
+}
+
 const projections = new WeakMap();
 
 function resolveEffectiveRoute(slug, raw, authority = null) {
+  assertRouteCollections(raw);
   const contract = CONTRACTS[slug];
   if (!contract) {
     requireValue(!authority, `unsupported authority for ${slug}`);
@@ -223,7 +291,9 @@ const isRenderableStop = (place) => !!place && typeof place.stage === 'number' &
   !RENDER_STOP_SKIPPED_TYPES.has(place.type) && !place.noRoute && !place.asRegion;
 
 function assertRenderInputGeometry(route, uncertainty) {
-  const places = Array.isArray(route?.places) ? route.places : [];
+  assertRouteCollections(route);
+  assertRegions(route.regions ?? []);
+  const places = route.places;
   // W401: the frame is validated here, before the renderer derives anything from it.
   // A declared viewport that is not a positive finite frame, or a fallback that has no
   // located place to derive one from, otherwise reaches the SVG as NaN/Infinity.
@@ -240,7 +310,7 @@ function assertRenderInputGeometry(route, uncertainty) {
     requireValue(located.length > 0,
       'route declares no sheet viewport and has no located place to derive a frame from');
   }
-  const stages = Array.isArray(route?.stages) ? route.stages : [];
+  const stages = route.stages;
   const stops = places.filter(isRenderableStop);
   for (const stop of stops) {
     requireValue(Number.isInteger(stop.stage),
@@ -253,7 +323,7 @@ function assertRenderInputGeometry(route, uncertainty) {
   const stopIds = new Set(stops.map((stop) => stop.id));
   const lastStopId = stops.length ? stops[stops.length - 1].id : null;
   const bent = new Set();
-  const routeVia = Array.isArray(route?.route_via) ? route.route_via : [];
+  const routeVia = route.route_via ?? [];
   routeVia.forEach((via, index) => {
     const label = `route_via[${index}]`;
     requireValue(via && text(via.after), `${label} has no 'after' stop`);
@@ -264,7 +334,7 @@ function assertRenderInputGeometry(route, uncertainty) {
     via.pts.forEach((pt, j) => requireValue(point(pt), `${label}.pts[${j}] is not a finite [x, y]`));
     bent.add(via.after);
   });
-  const overlays = Array.isArray(route?.overlays) ? route.overlays : [];
+  const overlays = route.overlays ?? [];
   overlays.forEach((overlay, index) => {
     requireValue(!!overlay && typeof overlay === 'object', `overlays[${index}] is not an object`);
     if (overlay.path != null) {
@@ -273,7 +343,7 @@ function assertRenderInputGeometry(route, uncertainty) {
     }
     if (overlay.labelPos != null) requireValue(point(overlay.labelPos), `overlays[${index}].labelPos is not a finite [x, y]`);
   });
-  const waypoints = Array.isArray(route?.verified_waypoints) ? route.verified_waypoints : [];
+  const waypoints = route.verified_waypoints ?? [];
   waypoints.forEach((waypoint, index) => {
     requireValue(!!waypoint && Number.isFinite(waypoint.x) && Number.isFinite(waypoint.y),
       `verified_waypoints[${index}] has no finite position`);
@@ -313,4 +383,4 @@ function assertEffectiveRoute(slug, route, uncertainty) {
     `governed route ${slug} must be resolved before rendering`);
 }
 
-module.exports = { authorityFileForMap, resolveEffectiveRoute, assertEffectiveRoute, assertRenderInputGeometry, isRenderableStop };
+module.exports = { authorityFileForMap, resolveEffectiveRoute, assertEffectiveRoute, assertRenderInputGeometry, isRenderableStop, regionTint };

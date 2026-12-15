@@ -19,22 +19,11 @@
 'use strict';
 
 const { coordinateSpaces } = require('./atlas-coordinate-spaces');
-const { assertEffectiveRoute, isRenderableStop } = require('./atlas-effective-route');
+const { assertEffectiveRoute, isRenderableStop, regionTint } = require('./atlas-effective-route');
 const KM_PER_UNIT = Object.freeze(Object.fromEntries(coordinateSpaces.families.map(family =>
   [family, coordinateSpaces.forFamily(family).kmPerUnit])));
 const ROMAN = ['I', 'II', 'III', 'IV', 'V', 'VI', 'VII', 'VIII', 'IX', 'X'];
 const STAGE_TINT = ['#8a6a1f', '#a25d33', '#4a7a52', '#8f4a56', '#6b5a43', '#3f6a8a', '#7a5a8a', '#4a6a6a'];
-// ═══ E1: палитра территорий (уделы колен + царства), пастель по эталону 05/07.
-// Заливка идёт на opacity ~.4 (см. CSS .region-fill), потому тона насыщенные.
-const REGION_TINTS = {
-  judah: '#c0603f', benjamin: '#d9a441', ephraim: '#6f9a52', manasseh: '#4fa39a',
-  dan: '#d98b6a', simeon: '#9a6fa8', gad: '#d98a45', reuben: '#6a86b8',
-  asher: '#8f9a52', naphtali: '#d7c24a', zebulun: '#a86fa0', issachar: '#c9b877',
-  levi: '#9a7fb0',
-  // царства (M4/M3)
-  israel: '#6a86b8', judah_k: '#d9a441', other: '#b0a486', edom: '#b07a55',
-};
-
 const esc = (s) => String(s ?? '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/"/g, '&quot;');
 
 const GEO_DEFS = `<defs>
@@ -830,7 +819,7 @@ function renderSheet(route, opts) {
   // Кликабельны (data-rid) как глифы; лежат ПОД городами/маршрутами. ═══
   const regions = route.regions || [];
   const regionsSvg = regions.map((r) => {
-    const tint = REGION_TINTS[r.tint] || r.tint || '#b0a486';
+    const tint = regionTint(r.tint);
     const eraCls = r.era ? ` era-el era--${esc(r.era)}` : '';
     const bcls = r.border === 'kingdom' ? 'region-border-k' : 'region-border';
     const lp = r.labelPos || [];

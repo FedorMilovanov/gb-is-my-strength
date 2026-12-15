@@ -13,6 +13,7 @@ on:
       - 'data/atlas/**'
       - 'src/lib/karty-hub-inventory.cjs'
       - 'scripts/atlas-data-check.js'
+      - 'scripts/atlas-sheet-input-contract-test.js'
       - 'scripts/atlas-export-sheet.js'
       - 'scripts/atlas-export-transaction-contract-test.js'
       - 'scripts/lib/atlas-coordinate-spaces.js'
@@ -33,6 +34,7 @@ on:
       - 'data/atlas/**'
       - 'src/lib/karty-hub-inventory.cjs'
       - 'scripts/atlas-data-check.js'
+      - 'scripts/atlas-sheet-input-contract-test.js'
       - 'scripts/atlas-export-sheet.js'
       - 'scripts/atlas-export-transaction-contract-test.js'
       - 'scripts/lib/atlas-coordinate-spaces.js'
@@ -69,6 +71,8 @@ jobs:
         run: node scripts/map-uncertainty-area-contract-test.js
       - name: Validate Atlas registry and effective sheet geometry
         run: node scripts/atlas-data-check.js
+      - name: Verify Atlas sheet input boundary at both render entrypoints
+        run: node scripts/atlas-sheet-input-contract-test.js
       - name: Verify Atlas export transaction and restart recovery
         run: node scripts/atlas-export-transaction-contract-test.js
       - name: Verify source syntax
