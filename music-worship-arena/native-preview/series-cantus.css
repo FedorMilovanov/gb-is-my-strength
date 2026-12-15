@@ -33,9 +33,6 @@ html.dark body[data-series-theme="cantus"] {
 }
 body[data-series-theme="cantus"] .cantus-cover {position:relative;overflow:hidden;background:#17130f;}
 body[data-series-theme="cantus"] .cantus-cover img {display:block;width:100%;height:auto;}
-body[data-series-theme="cantus"] .cantus-cover-plate {position:absolute;inset:0;display:flex;flex-direction:column;justify-content:flex-end;align-items:flex-start;padding:clamp(12px,4vw,36px);color:#fff4d7;background:linear-gradient(90deg,rgba(0,0,0,.70),transparent 82%);}
-body[data-series-theme="cantus"] .cantus-cover-plate span {font:600 clamp(10px,1vw,13px)/1.4 system-ui,sans-serif;letter-spacing:.07em;margin-bottom:.6em;text-wrap:balance;}
-body[data-series-theme="cantus"] .cantus-cover-plate b {font:600 clamp(20px,4vw,44px)/1.08 Georgia,serif;text-wrap:balance;}
 body[data-series-theme="cantus"] .cantus-origin {color:var(--color-text-muted);font:400 12px/1.5 system-ui,sans-serif;margin:8px 0 0;}
 body[data-series-theme="cantus"] .gbs2-head .section-label {color:var(--gbs2-accent);}
 body[data-series-theme="cantus"] .cantus-prose .sidenote,
@@ -58,26 +55,26 @@ body[data-series-theme="cantus"] .gbs2-world[data-reader-engine="series"] > .pag
 /* W07: CANTUS paper. Original decorative staff silhouettes, not source facsimiles.
    The center reading lane is shielded. No runtime, layout, or shared Reader changes. */
 body[data-series-theme="cantus"] {
-  --cantus-staff: url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20width%3D%22172%22%20height%3D%22148%22%20viewBox%3D%220%200%20172%20148%22%3E%3Cg%20stroke%3D%22%238b6538%22%20stroke-width%3D%22.7%22%20fill%3D%22none%22%20opacity%3D%220.15%22%3E%3Cpath%20d%3D%22M0%2025H172M0%2031H172M0%2037H172M0%2043H172M0%2049H172M0%20100H172M0%20106H172M0%20112H172M0%20118H172M0%20124H172%22%2F%3E%3Cpath%20d%3D%22M22%2043V17M65%2037V11M104%2049V23M145%2031V6M31%20118V92M81%20106V80M133%20124V98%22%2F%3E%3C%2Fg%3E%3Cg%20fill%3D%22%238b6538%22%20opacity%3D%220.15%22%3E%3Cellipse%20cx%3D%2218%22%20cy%3D%2243%22%20rx%3D%224.3%22%20ry%3D%223%22%20transform%3D%22rotate%28-20%2018%2043%29%22%2F%3E%3Cellipse%20cx%3D%2261%22%20cy%3D%2237%22%20rx%3D%224.3%22%20ry%3D%223%22%2F%3E%3Cellipse%20cx%3D%22100%22%20cy%3D%2249%22%20rx%3D%224.3%22%20ry%3D%223%22%2F%3E%3Cellipse%20cx%3D%22141%22%20cy%3D%2231%22%20rx%3D%224.3%22%20ry%3D%223%22%2F%3E%3Cellipse%20cx%3D%2227%22%20cy%3D%22118%22%20rx%3D%224.3%22%20ry%3D%223%22%2F%3E%3Cellipse%20cx%3D%2277%22%20cy%3D%22106%22%20rx%3D%224.3%22%20ry%3D%223%22%2F%3E%3Cellipse%20cx%3D%22129%22%20cy%3D%22124%22%20rx%3D%224.3%22%20ry%3D%223%22%2F%3E%3C%2Fg%3E%3C%2Fsvg%3E");
+  --cantus-staff: url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20width%3D%22214%22%20height%3D%22312%22%20viewBox%3D%220%200%20214%20312%22%3E%3Cg%20fill%3D%22none%22%20stroke%3D%22%238b6538%22%20opacity%3D%220.19%22%20stroke-linecap%3D%22round%22%3E%3Cpath%20stroke-width%3D%22.58%22%20d%3D%22M-28%2022h165%22%2F%3E%3Cpath%20stroke-width%3D%22.58%22%20d%3D%22M-28%2027h165%22%2F%3E%3Cpath%20stroke-width%3D%22.58%22%20d%3D%22M-28%2032h165%22%2F%3E%3Cpath%20stroke-width%3D%22.58%22%20d%3D%22M-28%2037h165%22%2F%3E%3Cpath%20stroke-width%3D%22.58%22%20d%3D%22M-28%2042h165%22%2F%3E%3Cpath%20stroke-width%3D%22.58%22%20d%3D%22M51%20113h190%22%2F%3E%3Cpath%20stroke-width%3D%22.58%22%20d%3D%22M51%20118h190%22%2F%3E%3Cpath%20stroke-width%3D%22.58%22%20d%3D%22M51%20123h190%22%2F%3E%3Cpath%20stroke-width%3D%22.58%22%20d%3D%22M51%20128h190%22%2F%3E%3Cpath%20stroke-width%3D%22.58%22%20d%3D%22M51%20133h190%22%2F%3E%3Cpath%20stroke-width%3D%22.58%22%20d%3D%22M-12%20230h158%22%2F%3E%3Cpath%20stroke-width%3D%22.58%22%20d%3D%22M-12%20235h158%22%2F%3E%3Cpath%20stroke-width%3D%22.58%22%20d%3D%22M-12%20240h158%22%2F%3E%3Cpath%20stroke-width%3D%22.58%22%20d%3D%22M-12%20245h158%22%2F%3E%3Cpath%20stroke-width%3D%22.58%22%20d%3D%22M-12%20250h158%22%2F%3E%3Cpath%20stroke-width%3D%22.9%22%20d%3D%22M17%2037v-19M44%2032v-22M86%2042v-22M118%2027v-19M82%20128v-22M121%20133v-24M161%20118v-20M196%20128v-22M10%20250v-21M46%20240v-22M95%20245v-22M130%20235v-19%22%2F%3E%3C%2Fg%3E%3Cg%20fill%3D%22%238b6538%22%20opacity%3D%220.19%22%3E%3Cellipse%20cx%3D%2214%22%20cy%3D%2237%22%20rx%3D%223.6%22%20ry%3D%222.6%22%20transform%3D%22rotate%28-24%2014%2037%29%22%2F%3E%3Cellipse%20cx%3D%2241%22%20cy%3D%2232%22%20rx%3D%223.6%22%20ry%3D%222.6%22%20transform%3D%22rotate%28-24%2041%2032%29%22%2F%3E%3Cellipse%20cx%3D%2283%22%20cy%3D%2242%22%20rx%3D%223.6%22%20ry%3D%222.6%22%20transform%3D%22rotate%28-24%2083%2042%29%22%2F%3E%3Cellipse%20cx%3D%22115%22%20cy%3D%2227%22%20rx%3D%223.6%22%20ry%3D%222.6%22%20transform%3D%22rotate%28-24%20115%2027%29%22%2F%3E%3Cellipse%20cx%3D%2279%22%20cy%3D%22128%22%20rx%3D%223.6%22%20ry%3D%222.6%22%20transform%3D%22rotate%28-24%2079%20128%29%22%2F%3E%3Cellipse%20cx%3D%22118%22%20cy%3D%22133%22%20rx%3D%223.6%22%20ry%3D%222.6%22%20transform%3D%22rotate%28-24%20118%20133%29%22%2F%3E%3Cellipse%20cx%3D%22158%22%20cy%3D%22118%22%20rx%3D%223.6%22%20ry%3D%222.6%22%20transform%3D%22rotate%28-24%20158%20118%29%22%2F%3E%3Cellipse%20cx%3D%22193%22%20cy%3D%22128%22%20rx%3D%223.6%22%20ry%3D%222.6%22%20transform%3D%22rotate%28-24%20193%20128%29%22%2F%3E%3Cellipse%20cx%3D%227%22%20cy%3D%22250%22%20rx%3D%223.6%22%20ry%3D%222.6%22%20transform%3D%22rotate%28-24%207%20250%29%22%2F%3E%3Cellipse%20cx%3D%2243%22%20cy%3D%22240%22%20rx%3D%223.6%22%20ry%3D%222.6%22%20transform%3D%22rotate%28-24%2043%20240%29%22%2F%3E%3Cellipse%20cx%3D%2292%22%20cy%3D%22245%22%20rx%3D%223.6%22%20ry%3D%222.6%22%20transform%3D%22rotate%28-24%2092%20245%29%22%2F%3E%3Cellipse%20cx%3D%22127%22%20cy%3D%22235%22%20rx%3D%223.6%22%20ry%3D%222.6%22%20transform%3D%22rotate%28-24%20127%20235%29%22%2F%3E%3C%2Fg%3E%3C%2Fsvg%3E");
   --cantus-fibre: rgba(116,84,47,.043);
   --cantus-grain: rgba(116,84,47,.035);
 }
 html[data-reader-theme="sepia"] body[data-series-theme="cantus"] {
-  --cantus-staff: url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20width%3D%22172%22%20height%3D%22148%22%20viewBox%3D%220%200%20172%20148%22%3E%3Cg%20stroke%3D%22%2386623a%22%20stroke-width%3D%22.7%22%20fill%3D%22none%22%20opacity%3D%220.19%22%3E%3Cpath%20d%3D%22M0%2025H172M0%2031H172M0%2037H172M0%2043H172M0%2049H172M0%20100H172M0%20106H172M0%20112H172M0%20118H172M0%20124H172%22%2F%3E%3Cpath%20d%3D%22M22%2043V17M65%2037V11M104%2049V23M145%2031V6M31%20118V92M81%20106V80M133%20124V98%22%2F%3E%3C%2Fg%3E%3Cg%20fill%3D%22%2386623a%22%20opacity%3D%220.19%22%3E%3Cellipse%20cx%3D%2218%22%20cy%3D%2243%22%20rx%3D%224.3%22%20ry%3D%223%22%20transform%3D%22rotate%28-20%2018%2043%29%22%2F%3E%3Cellipse%20cx%3D%2261%22%20cy%3D%2237%22%20rx%3D%224.3%22%20ry%3D%223%22%2F%3E%3Cellipse%20cx%3D%22100%22%20cy%3D%2249%22%20rx%3D%224.3%22%20ry%3D%223%22%2F%3E%3Cellipse%20cx%3D%22141%22%20cy%3D%2231%22%20rx%3D%224.3%22%20ry%3D%223%22%2F%3E%3Cellipse%20cx%3D%2227%22%20cy%3D%22118%22%20rx%3D%224.3%22%20ry%3D%223%22%2F%3E%3Cellipse%20cx%3D%2277%22%20cy%3D%22106%22%20rx%3D%224.3%22%20ry%3D%223%22%2F%3E%3Cellipse%20cx%3D%22129%22%20cy%3D%22124%22%20rx%3D%224.3%22%20ry%3D%223%22%2F%3E%3C%2Fg%3E%3C%2Fsvg%3E");
+  --cantus-staff: url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20width%3D%22214%22%20height%3D%22312%22%20viewBox%3D%220%200%20214%20312%22%3E%3Cg%20fill%3D%22none%22%20stroke%3D%22%2386623a%22%20opacity%3D%220.23%22%20stroke-linecap%3D%22round%22%3E%3Cpath%20stroke-width%3D%22.58%22%20d%3D%22M-28%2022h165%22%2F%3E%3Cpath%20stroke-width%3D%22.58%22%20d%3D%22M-28%2027h165%22%2F%3E%3Cpath%20stroke-width%3D%22.58%22%20d%3D%22M-28%2032h165%22%2F%3E%3Cpath%20stroke-width%3D%22.58%22%20d%3D%22M-28%2037h165%22%2F%3E%3Cpath%20stroke-width%3D%22.58%22%20d%3D%22M-28%2042h165%22%2F%3E%3Cpath%20stroke-width%3D%22.58%22%20d%3D%22M51%20113h190%22%2F%3E%3Cpath%20stroke-width%3D%22.58%22%20d%3D%22M51%20118h190%22%2F%3E%3Cpath%20stroke-width%3D%22.58%22%20d%3D%22M51%20123h190%22%2F%3E%3Cpath%20stroke-width%3D%22.58%22%20d%3D%22M51%20128h190%22%2F%3E%3Cpath%20stroke-width%3D%22.58%22%20d%3D%22M51%20133h190%22%2F%3E%3Cpath%20stroke-width%3D%22.58%22%20d%3D%22M-12%20230h158%22%2F%3E%3Cpath%20stroke-width%3D%22.58%22%20d%3D%22M-12%20235h158%22%2F%3E%3Cpath%20stroke-width%3D%22.58%22%20d%3D%22M-12%20240h158%22%2F%3E%3Cpath%20stroke-width%3D%22.58%22%20d%3D%22M-12%20245h158%22%2F%3E%3Cpath%20stroke-width%3D%22.58%22%20d%3D%22M-12%20250h158%22%2F%3E%3Cpath%20stroke-width%3D%22.9%22%20d%3D%22M17%2037v-19M44%2032v-22M86%2042v-22M118%2027v-19M82%20128v-22M121%20133v-24M161%20118v-20M196%20128v-22M10%20250v-21M46%20240v-22M95%20245v-22M130%20235v-19%22%2F%3E%3C%2Fg%3E%3Cg%20fill%3D%22%2386623a%22%20opacity%3D%220.23%22%3E%3Cellipse%20cx%3D%2214%22%20cy%3D%2237%22%20rx%3D%223.6%22%20ry%3D%222.6%22%20transform%3D%22rotate%28-24%2014%2037%29%22%2F%3E%3Cellipse%20cx%3D%2241%22%20cy%3D%2232%22%20rx%3D%223.6%22%20ry%3D%222.6%22%20transform%3D%22rotate%28-24%2041%2032%29%22%2F%3E%3Cellipse%20cx%3D%2283%22%20cy%3D%2242%22%20rx%3D%223.6%22%20ry%3D%222.6%22%20transform%3D%22rotate%28-24%2083%2042%29%22%2F%3E%3Cellipse%20cx%3D%22115%22%20cy%3D%2227%22%20rx%3D%223.6%22%20ry%3D%222.6%22%20transform%3D%22rotate%28-24%20115%2027%29%22%2F%3E%3Cellipse%20cx%3D%2279%22%20cy%3D%22128%22%20rx%3D%223.6%22%20ry%3D%222.6%22%20transform%3D%22rotate%28-24%2079%20128%29%22%2F%3E%3Cellipse%20cx%3D%22118%22%20cy%3D%22133%22%20rx%3D%223.6%22%20ry%3D%222.6%22%20transform%3D%22rotate%28-24%20118%20133%29%22%2F%3E%3Cellipse%20cx%3D%22158%22%20cy%3D%22118%22%20rx%3D%223.6%22%20ry%3D%222.6%22%20transform%3D%22rotate%28-24%20158%20118%29%22%2F%3E%3Cellipse%20cx%3D%22193%22%20cy%3D%22128%22%20rx%3D%223.6%22%20ry%3D%222.6%22%20transform%3D%22rotate%28-24%20193%20128%29%22%2F%3E%3Cellipse%20cx%3D%227%22%20cy%3D%22250%22%20rx%3D%223.6%22%20ry%3D%222.6%22%20transform%3D%22rotate%28-24%207%20250%29%22%2F%3E%3Cellipse%20cx%3D%2243%22%20cy%3D%22240%22%20rx%3D%223.6%22%20ry%3D%222.6%22%20transform%3D%22rotate%28-24%2043%20240%29%22%2F%3E%3Cellipse%20cx%3D%2292%22%20cy%3D%22245%22%20rx%3D%223.6%22%20ry%3D%222.6%22%20transform%3D%22rotate%28-24%2092%20245%29%22%2F%3E%3Cellipse%20cx%3D%22127%22%20cy%3D%22235%22%20rx%3D%223.6%22%20ry%3D%222.6%22%20transform%3D%22rotate%28-24%20127%20235%29%22%2F%3E%3C%2Fg%3E%3C%2Fsvg%3E");
   --cantus-fibre: rgba(108,77,37,.055);
   --cantus-grain: rgba(108,77,37,.045);
 }
 html.dark body[data-series-theme="cantus"] {
-  --cantus-staff: url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20width%3D%22172%22%20height%3D%22148%22%20viewBox%3D%220%200%20172%20148%22%3E%3Cg%20stroke%3D%22%23dcb169%22%20stroke-width%3D%22.7%22%20fill%3D%22none%22%20opacity%3D%220.16%22%3E%3Cpath%20d%3D%22M0%2025H172M0%2031H172M0%2037H172M0%2043H172M0%2049H172M0%20100H172M0%20106H172M0%20112H172M0%20118H172M0%20124H172%22%2F%3E%3Cpath%20d%3D%22M22%2043V17M65%2037V11M104%2049V23M145%2031V6M31%20118V92M81%20106V80M133%20124V98%22%2F%3E%3C%2Fg%3E%3Cg%20fill%3D%22%23dcb169%22%20opacity%3D%220.16%22%3E%3Cellipse%20cx%3D%2218%22%20cy%3D%2243%22%20rx%3D%224.3%22%20ry%3D%223%22%20transform%3D%22rotate%28-20%2018%2043%29%22%2F%3E%3Cellipse%20cx%3D%2261%22%20cy%3D%2237%22%20rx%3D%224.3%22%20ry%3D%223%22%2F%3E%3Cellipse%20cx%3D%22100%22%20cy%3D%2249%22%20rx%3D%224.3%22%20ry%3D%223%22%2F%3E%3Cellipse%20cx%3D%22141%22%20cy%3D%2231%22%20rx%3D%224.3%22%20ry%3D%223%22%2F%3E%3Cellipse%20cx%3D%2227%22%20cy%3D%22118%22%20rx%3D%224.3%22%20ry%3D%223%22%2F%3E%3Cellipse%20cx%3D%2277%22%20cy%3D%22106%22%20rx%3D%224.3%22%20ry%3D%223%22%2F%3E%3Cellipse%20cx%3D%22129%22%20cy%3D%22124%22%20rx%3D%224.3%22%20ry%3D%223%22%2F%3E%3C%2Fg%3E%3C%2Fsvg%3E");
+  --cantus-staff: url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20width%3D%22214%22%20height%3D%22312%22%20viewBox%3D%220%200%20214%20312%22%3E%3Cg%20fill%3D%22none%22%20stroke%3D%22%23dcb169%22%20opacity%3D%220.2%22%20stroke-linecap%3D%22round%22%3E%3Cpath%20stroke-width%3D%22.58%22%20d%3D%22M-28%2022h165%22%2F%3E%3Cpath%20stroke-width%3D%22.58%22%20d%3D%22M-28%2027h165%22%2F%3E%3Cpath%20stroke-width%3D%22.58%22%20d%3D%22M-28%2032h165%22%2F%3E%3Cpath%20stroke-width%3D%22.58%22%20d%3D%22M-28%2037h165%22%2F%3E%3Cpath%20stroke-width%3D%22.58%22%20d%3D%22M-28%2042h165%22%2F%3E%3Cpath%20stroke-width%3D%22.58%22%20d%3D%22M51%20113h190%22%2F%3E%3Cpath%20stroke-width%3D%22.58%22%20d%3D%22M51%20118h190%22%2F%3E%3Cpath%20stroke-width%3D%22.58%22%20d%3D%22M51%20123h190%22%2F%3E%3Cpath%20stroke-width%3D%22.58%22%20d%3D%22M51%20128h190%22%2F%3E%3Cpath%20stroke-width%3D%22.58%22%20d%3D%22M51%20133h190%22%2F%3E%3Cpath%20stroke-width%3D%22.58%22%20d%3D%22M-12%20230h158%22%2F%3E%3Cpath%20stroke-width%3D%22.58%22%20d%3D%22M-12%20235h158%22%2F%3E%3Cpath%20stroke-width%3D%22.58%22%20d%3D%22M-12%20240h158%22%2F%3E%3Cpath%20stroke-width%3D%22.58%22%20d%3D%22M-12%20245h158%22%2F%3E%3Cpath%20stroke-width%3D%22.58%22%20d%3D%22M-12%20250h158%22%2F%3E%3Cpath%20stroke-width%3D%22.9%22%20d%3D%22M17%2037v-19M44%2032v-22M86%2042v-22M118%2027v-19M82%20128v-22M121%20133v-24M161%20118v-20M196%20128v-22M10%20250v-21M46%20240v-22M95%20245v-22M130%20235v-19%22%2F%3E%3C%2Fg%3E%3Cg%20fill%3D%22%23dcb169%22%20opacity%3D%220.2%22%3E%3Cellipse%20cx%3D%2214%22%20cy%3D%2237%22%20rx%3D%223.6%22%20ry%3D%222.6%22%20transform%3D%22rotate%28-24%2014%2037%29%22%2F%3E%3Cellipse%20cx%3D%2241%22%20cy%3D%2232%22%20rx%3D%223.6%22%20ry%3D%222.6%22%20transform%3D%22rotate%28-24%2041%2032%29%22%2F%3E%3Cellipse%20cx%3D%2283%22%20cy%3D%2242%22%20rx%3D%223.6%22%20ry%3D%222.6%22%20transform%3D%22rotate%28-24%2083%2042%29%22%2F%3E%3Cellipse%20cx%3D%22115%22%20cy%3D%2227%22%20rx%3D%223.6%22%20ry%3D%222.6%22%20transform%3D%22rotate%28-24%20115%2027%29%22%2F%3E%3Cellipse%20cx%3D%2279%22%20cy%3D%22128%22%20rx%3D%223.6%22%20ry%3D%222.6%22%20transform%3D%22rotate%28-24%2079%20128%29%22%2F%3E%3Cellipse%20cx%3D%22118%22%20cy%3D%22133%22%20rx%3D%223.6%22%20ry%3D%222.6%22%20transform%3D%22rotate%28-24%20118%20133%29%22%2F%3E%3Cellipse%20cx%3D%22158%22%20cy%3D%22118%22%20rx%3D%223.6%22%20ry%3D%222.6%22%20transform%3D%22rotate%28-24%20158%20118%29%22%2F%3E%3Cellipse%20cx%3D%22193%22%20cy%3D%22128%22%20rx%3D%223.6%22%20ry%3D%222.6%22%20transform%3D%22rotate%28-24%20193%20128%29%22%2F%3E%3Cellipse%20cx%3D%227%22%20cy%3D%22250%22%20rx%3D%223.6%22%20ry%3D%222.6%22%20transform%3D%22rotate%28-24%207%20250%29%22%2F%3E%3Cellipse%20cx%3D%2243%22%20cy%3D%22240%22%20rx%3D%223.6%22%20ry%3D%222.6%22%20transform%3D%22rotate%28-24%2043%20240%29%22%2F%3E%3Cellipse%20cx%3D%2292%22%20cy%3D%22245%22%20rx%3D%223.6%22%20ry%3D%222.6%22%20transform%3D%22rotate%28-24%2092%20245%29%22%2F%3E%3Cellipse%20cx%3D%22127%22%20cy%3D%22235%22%20rx%3D%223.6%22%20ry%3D%222.6%22%20transform%3D%22rotate%28-24%20127%20235%29%22%2F%3E%3C%2Fg%3E%3C%2Fsvg%3E");
   --cantus-fibre: rgba(220,177,105,.035);
   --cantus-grain: rgba(220,177,105,.03);
 }
 
-html[data-reader-theme] body[data-series-theme="cantus"] .gbs2-world[data-reader-engine="series"] > .page-wrap{background-color:var(--color-canvas);background-image:radial-gradient(circle at 17% 23%,var(--cantus-grain) 0 .45px,transparent .8px),repeating-linear-gradient(104deg,transparent 0 23px,var(--cantus-fibre) 24px,transparent 25px 48px),linear-gradient(90deg,transparent 0,var(--color-canvas) 9%,var(--color-canvas) 91%,transparent 100%),var(--cantus-staff);background-size:7px 9px,auto,100% 100%,172px 148px;background-repeat:repeat,repeat,no-repeat,repeat;}
+html[data-reader-theme] body[data-series-theme="cantus"] .gbs2-world[data-reader-engine="series"] > .page-wrap{background-color:var(--color-canvas);background-image:radial-gradient(ellipse at 19% 23%,var(--cantus-grain) 0 .45px,transparent .9px),radial-gradient(ellipse at 71% 67%,var(--cantus-fibre) 0 .35px,transparent .8px),linear-gradient(90deg,transparent 0,var(--color-canvas) 9%,var(--color-canvas) 91%,transparent 100%),var(--cantus-staff);background-size:11px 13px,17px 19px,100% 100%,214px 312px;background-repeat:repeat,repeat,no-repeat,repeat;}
 
 /* On narrow screens retain only the paper fibre; music never crosses prose. */
 @media(max-width:899px) {
-  html[data-reader-theme] body[data-series-theme="cantus"] .gbs2-world[data-reader-engine="series"] > .page-wrap {background-image:radial-gradient(circle at 17% 23%,var(--cantus-grain) 0 .45px,transparent .8px),repeating-linear-gradient(104deg,transparent 0 23px,var(--cantus-fibre) 24px,transparent 25px 48px);background-size:7px 9px,auto;}
+  html[data-reader-theme] body[data-series-theme="cantus"] .gbs2-world[data-reader-engine="series"] > .page-wrap {background-image:radial-gradient(ellipse at 19% 23%,var(--cantus-grain) 0 .45px,transparent .9px),radial-gradient(ellipse at 71% 67%,var(--cantus-fibre) 0 .35px,transparent .8px);background-size:11px 13px,17px 19px;}
 }
 @media print {
   html[data-reader-theme] body[data-series-theme="cantus"] .gbs2-world[data-reader-engine="series"] > .page-wrap {background-image:none!important;}
@@ -88,13 +85,68 @@ html[data-reader-theme] body[data-series-theme="cantus"] .gbs2-world[data-reader
    including a user-expanded text measure. The same paper grain is retained. */
 html[data-reader-theme] body[data-series-theme="cantus"] .cantus-prose {
   background-color:var(--color-canvas);
-  background-image:radial-gradient(circle at 17% 23%,var(--cantus-grain) 0 .45px,transparent .8px),repeating-linear-gradient(104deg,transparent 0 23px,var(--cantus-fibre) 24px,transparent 25px 48px);
-  background-size:7px 9px,auto;
+  background-image:radial-gradient(ellipse at 19% 23%,var(--cantus-grain) 0 .45px,transparent .9px),radial-gradient(ellipse at 71% 67%,var(--cantus-fibre) 0 .35px,transparent .8px);
+  background-size:11px 13px,17px 19px;
 }
 @media print {
   html[data-reader-theme] body[data-series-theme="cantus"] .cantus-prose,
   html[data-reader-theme] body[data-series-theme="cantus"] .gbs2-world[data-reader-engine="series"] > .page-wrap {
     background-color:transparent!important;
     background-image:none!important;
+  }
+}
+
+/* W08 — CANTUS editorial hierarchy and quiet imprint.
+   Keep the title, artwork and prose separate; no faux historical notation. */
+body[data-series-theme="cantus"] .cantus-cover {
+  background:transparent;
+  margin-block:clamp(18px,3vw,32px) 12px;
+}
+body[data-series-theme="cantus"] .cantus-cover img {
+  border-radius:8px;
+  border:1px solid var(--gbs2-rline);
+  box-sizing:border-box;
+}
+body[data-series-theme="cantus"] .cantus-cover .cantus-origin {
+  display:block;
+  padding:0;
+  text-align:start;
+}
+body[data-series-theme="cantus"] .cantus-cadence {
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  gap:12px;
+  width:min(180px,55%);
+  margin:24px auto 28px;
+  color:var(--gbs2-accent2);
+}
+body[data-series-theme="cantus"] .cantus-cadence::before,
+body[data-series-theme="cantus"] .cantus-cadence::after {
+  content:"";
+  flex:1;
+  height:5px;
+  border-block:1px solid currentColor;
+  opacity:.45;
+}
+body[data-series-theme="cantus"] .cantus-cadence span {
+  width:16px;
+  height:10px;
+  background:linear-gradient(90deg,currentColor 0 2px,transparent 2px 7px,currentColor 7px 9px,transparent 9px 14px,currentColor 14px 16px);
+  opacity:.65;
+}
+html[data-reader-theme] body[data-series-theme="cantus"] .gbs2-head {
+  background-color:var(--color-canvas);
+}
+@media print {
+  body[data-series-theme="cantus"] .cantus-cadence {display:none;}
+  html[data-reader-theme] body[data-series-theme="cantus"] .gbs2-head {background-color:transparent!important;}
+}
+
+/* At <=360px legacy site.css hardcodes paragraph size. Restore the canonical
+   preference multiplier on this theme only; shared Reader owner notified. */
+@media(max-width:360px) {
+  body[data-series-theme="cantus"] .cantus-prose p {
+    font-size:calc(16px * var(--gb-reader-font-scale,1));
   }
 }

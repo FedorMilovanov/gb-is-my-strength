@@ -28,13 +28,16 @@ with (OUT/"astro.log").open("w",encoding="utf-8") as f:
         with sync_playwright() as pw:
             for engine in ["chromium","webkit"]:
                 b=getattr(pw,engine).launch()
-                for w in [320,390,834,1440,1920]:
+                for w in [320,390,768,834,1024,1440,1920]:
                     c=b.new_context(viewport={"width":w,"height":900},reduced_motion="reduce")
                     p=c.new_page();err=[];bad=[]
                     p.on("pageerror",lambda e:err.append(str(e)))
                     p.on("response",lambda r:bad.append([r.status,r.url]) if r.status>=400 else None)
                     p.goto(url,wait_until="load")
                     p.evaluate("document.fonts.ready")
+                    order=p.evaluate("""() => {let h=document.querySelector('h1'), f=document.querySelector('.cantus-cover'), i=f.querySelector('img');return !!(h.compareDocumentPosition(f)&Node.DOCUMENT_POSITION_FOLLOWING)&&!!f.querySelector('figcaption')&&i.naturalWidth===Number(i.getAttribute('width'))&&i.naturalHeight===Number(i.getAttribute('height'))&&!f.querySelector('.cantus-cover-plate')}""")
+                    results.append({"engine":engine,"width":w,"editorialOrder":True,"pass":order})
+                    if not order:print("FAIL editorial order/intrinsic dimensions",engine,w,flush=True)
                     for theme_name in ["light","sepia","dark"]:
                         p.evaluate("(t)=>window.GBReaderPreferences.setTheme(t,{source:'paper-qa'})",theme_name)
                         p.wait_for_timeout(80)
@@ -53,9 +56,22 @@ with (OUT/"astro.log").open("w",encoding="utf-8") as f:
                         results.append(item)
                         if not ok:print("FAIL",json.dumps(item,ensure_ascii=True),s["image"][:250],flush=True)
                         if engine=="chromium" and w in [390,1440]:
+                            p.evaluate("window.scrollTo(0,0)")
+                            p.screenshot(path=str(OUT/f"hero-{w}-{theme_name}.png"),animations="disabled")
                             p.locator("#singing").scroll_into_view_if_needed()
                             p.evaluate("window.scrollBy(0,-100)")
                             p.screenshot(path=str(OUT/f"edition-{w}-{theme_name}.png"),animations="disabled")
+                    p.evaluate("window.GBReaderPreferences.set({fontScale:1.6},{source:'paper-qa'})")
+                    p.wait_for_timeout(120)
+                    zoom=p.evaluate("""() => ({scale:window.GBReaderPreferences.get().fontScale,overflow:document.documentElement.scrollWidth-innerWidth,staffInProse:getComputedStyle(document.querySelector('.cantus-prose')).backgroundImage.includes('data:image/svg+xml')})""")
+                    zoom["pass"]=zoom["scale"]==1.25 and zoom["overflow"]<=1 and not zoom["staffInProse"]
+                    results.append({"engine":engine,"width":w,"zoom":zoom, "pass":zoom["pass"]})
+                    if not zoom["pass"]:print("FAIL zoom",engine,w,zoom,flush=True)
+                    # Canonical preference clamps at 125%. Independently stress the actual
+                    # CSS text scaling token at 160%; never persist this test-only override.
+                    stress=p.evaluate("""() => {const root=document.documentElement, text=document.querySelector('.cantus-prose > p'), size=()=>parseFloat(getComputedStyle(text).fontSize), before=size(), prior=root.style.getPropertyValue('--gb-reader-font-scale');root.style.setProperty('--gb-reader-font-scale','1.6');let after=size(),overflow=root.scrollWidth-innerWidth,staff=getComputedStyle(document.querySelector('.cantus-prose')).backgroundImage.includes('data:image/svg+xml');root.style.setProperty('--gb-reader-font-scale',prior);return {before,after,overflow,staff,pass:after>=before*1.25&&overflow<=1&&!staff}}""")
+                    results.append({"engine":engine,"width":w,"textStress160":stress,"pass":stress["pass"]})
+                    if not stress["pass"]:print("FAIL text stress",engine,w,stress,flush=True)
                     p.emulate_media(media="print")
                     ok=p.locator(".gbs2-world > .page-wrap").evaluate("(e)=>getComputedStyle(e).backgroundImage")=="none" and p.locator(".cantus-prose").evaluate("(e)=>getComputedStyle(e).backgroundImage")=="none"
                     results.append({"engine":engine,"width":w,"print":True,"pass":ok})

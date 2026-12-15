@@ -73,14 +73,6 @@ const siteConfig = {
   <SeriesReaderChrome pageId={pageId} config={MUSIC}>
     <main class="article-main" id="main-content">
       <article>
-        <figure class="gbs2-hero cantus-cover">
-          <img src={cover} alt="Художественная иллюстрация: кодекс и лампада" width="1200" height="630" fetchpriority="high"/>
-          <div class="cantus-cover-plate" aria-hidden="true">
-            <span>Иустин Мученик (ок. 100 — ок. 165)</span>
-            <b>Как пела<br/>Церковь II века</b>
-          </div>
-        </figure>
-        <p class="cantus-origin">Обложка — художественная иллюстрация, не исторический артефакт.</p>
         <header class="article-header gbs2-head">
           <p class="section-label">Ранняя Церковь · Пение II века</p>
           <h1>{title}</h1>
@@ -94,6 +86,11 @@ const siteConfig = {
             <span class="article-byline__badge">Демонстрационный материал</span>
           </p>
         </header>
+        <figure class="gbs2-hero cantus-cover" id="gbs2Hero">
+          <img src={cover} alt="Художественная иллюстрация: раскрытый кодекс и горящая лампада" width="1376" height="768" loading="eager" decoding="async" fetchpriority="high"/>
+          <figcaption class="cantus-origin">Обложка — художественная иллюстрация, не исторический артефакт.</figcaption>
+        </figure>
+        <div class="cantus-cadence" aria-hidden="true"><span></span></div>
         <div class="genesis6-prose article-body cantus-prose" id="article-content">
           <Fragment set:html={demo}/>
         </div>
