@@ -34,6 +34,20 @@ const ROUTES = [
   { slug: 'ishod', title: 'Исход', textFallback: false },
   { slug: 'avraam', title: 'Авраам', textFallback: true },
 ];
+// W13 serves versioned assets; resolve exact test targets from the release
+// registry, not from the browser request we intend to fault.
+const edition = JSON.parse(await readFile(join(ROOT, 'docs/atlas/avraam-edition.json'), 'utf8'));
+const assetBase = `${edition.route}${edition.package}/`;
+const assets = Object.keys(JSON.parse(await readFile(join(ROOT, 'public', assetBase, 'integrity.json'), 'utf8')));
+function releaseAsset(pattern) {
+  const matches = assets.filter(name => pattern.test(name));
+  if (matches.length !== 1) throw new Error(`Expected one W13 asset for ${pattern}, got ${matches.length}`);
+  return assetBase + matches[0];
+}
+const avraamAssets = {
+  route: releaseAsset(/^route-[a-f0-9]+\.json$/),
+  engine: releaseAsset(/^[a-f0-9]+-map-engine\.js$/),
+};
 const results = [];
 
 function record(route, scene, ok, detail = '') {
@@ -133,15 +147,18 @@ async function failureScene(browser, base, route, kind) {
   const pageErrors = [];
   page.on('pageerror', (error) => pageErrors.push(String(error)));
 
-  if (kind === 'route') {
-    await page.route(`**/karty/${route.slug}/route.json`, (request) => request.fulfill({
+  const target = route.slug === 'avraam' ? avraamAssets[kind] :
+    kind === 'route' ? `/karty/${route.slug}/route.json` : '/karty/_engine/map-engine.js';
+  let intercepted = 0;
+  await page.route(url => url.origin === base && url.pathname === target, request => {
+    intercepted++;
+    if (kind === 'engine') return request.abort('failed');
+    return request.fulfill({
       status: 503,
       contentType: 'application/json',
       body: '{"error":"forced route failure"}',
-    }));
-  } else {
-    await page.route('**/karty/_engine/map-engine.js', (request) => request.abort('failed'));
-  }
+    });
+  });
 
   try {
     await page.goto(`${base}/karty/${route.slug}/`, { waitUntil: 'networkidle', timeout: 30_000 });
@@ -167,10 +184,10 @@ async function failureScene(browser, base, route, kind) {
     const retryOk = state.retry && state.retry.width >= 44 && state.retry.height >= 44;
     const backOk = state.back && state.back.width >= 44 && state.back.height >= 44 && state.back.href === '/karty/';
     record(route.slug, kind === 'route' ? 'route.json failure recovery' : 'engine asset failure recovery',
-      state.state === 'error' && state.busy === 'false' && state.alertVisible && retryOk && backOk && !state.canvas && state.overflow <= 2 && pageErrors.length === 0,
-      JSON.stringify({ ...state, pageErrors }));
+      intercepted > 0 && state.state === 'error' && state.busy === 'false' && state.alertVisible && retryOk && backOk && !state.canvas && state.overflow <= 2 && pageErrors.length === 0,
+      JSON.stringify({ ...state, target, intercepted, pageErrors }));
   } catch (error) {
-    record(route.slug, kind === 'route' ? 'route.json failure recovery' : 'engine asset failure recovery', false, String(error).slice(0, 240));
+    record(route.slug, kind === 'route' ? 'route.json failure recovery' : 'engine asset failure recovery', false, `${target} intercepted=${intercepted}: ${String(error).slice(0, 240)}`);
   } finally {
     await context.close();
   }
