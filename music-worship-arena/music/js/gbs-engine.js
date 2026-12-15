@@ -173,6 +173,10 @@
   var edgeToggle = document.getElementById('gbsEdgeToggle');
   function setEdgeFolded(folded, persist) {
     document.body.classList.toggle('gbs-edge-folded', folded);
+    if (edge) {
+      edge.setAttribute('aria-hidden', String(folded));
+      if (folded) edge.setAttribute('inert',''); else edge.removeAttribute('inert');
+    }
     if (edgeToggle) {
       edgeToggle.setAttribute('aria-expanded', String(!folded));
       edgeToggle.setAttribute('aria-label', folded ? 'Развернуть панель «Живой угол»' : 'Свернуть панель «Живой угол»');
@@ -267,6 +271,9 @@
   /* ---------- прогресс: кольцо + кривая части + трек оглавления ---------- */
   var ringF = document.getElementById('gbs2Ring');
   var ringPct = document.getElementById('gbs2Pct');
+  var tocCount = document.querySelector('.gbs2-count');
+  var edgeSection = document.getElementById('gbsEdgeSection');
+  var edgeProgress = document.getElementById('gbsEdgeProgress');
   var curbar = document.getElementById('gbs2Curbar');
   var article = document.querySelector('.rd-body');
   var tocLinks = [].slice.call(document.querySelectorAll('.gbs2-toc a[href^="#"], .gbs2-sheet-toclink[href^="#"]'));
@@ -341,6 +348,9 @@
     }
     if (ringF) ringF.style.strokeDashoffset = String(113 * (1 - p));
     if (ringPct) ringPct.textContent = Math.round(p * 100) + '%';
+    if (tocCount) tocCount.textContent = Math.max(0, active + 1) + ' / ' + mainToc.length;
+    if (edgeSection && mainToc[active]) edgeSection.textContent = mainToc[active].textContent.trim();
+    if (edgeProgress) edgeProgress.textContent = 'Прочитано ' + Math.round(p * 100) + '%';
     if (curbar) curbar.style.width = (p * 100).toFixed(1) + '%';
     if (topClusterBtn) topClusterBtn.setAttribute('data-shown', String((window.scrollY || 0) > 600));
     // Кинетическая метка; статичная иллюстрация не участвует в scroll loop.

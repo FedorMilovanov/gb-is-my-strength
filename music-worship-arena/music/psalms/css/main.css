@@ -26,6 +26,7 @@
 }
 
 html[data-theme='dark'] {
+  color-scheme: dark;
   --paper: #15161c;
   --paper-2: #1b1d25;
   --paper-3: #22242e;
@@ -171,21 +172,6 @@ a:hover { color: var(--red); }
 
 .m-nav__end { margin-left: auto; display: flex; align-items: center; gap: 10px; }
 
-.theme-btn {
-  display: inline-flex;
-  align-items: center;
-  gap: 8px;
-  border: 1px solid var(--rule);
-  background: transparent;
-  color: var(--ink);
-  font-family: var(--mono);
-  font-size: 10.5px;
-  letter-spacing: 0.14em;
-  text-transform: uppercase;
-  padding: 8px 12px;
-  cursor: pointer;
-}
-.theme-btn:hover { border-color: var(--red); color: var(--red); }
 
 .burger {
   display: none;
@@ -289,17 +275,20 @@ a:hover { color: var(--red); }
 }
 
 .ornament-row {
-  display: flex;
-  align-items: center;
-  gap: 16px;
-  margin: 30px 0;
+  display: flex; align-items: center; gap: 14px;
+  margin: clamp(24px, 3vw, 36px) 0;
   color: var(--red);
 }
 .ornament-row::before, .ornament-row::after {
-  content: '';
-  flex: 1;
-  height: 1px;
-  background: var(--rule);
+  content: ""; flex: 1; height: 3px;
+  border-block: 1px solid var(--rule);
+}
+.ornament-cadence {
+  display: block; flex: 0 0 32px; height: 13px;
+  background: linear-gradient(currentColor,currentColor) center/2px 13px no-repeat,
+              linear-gradient(currentColor,currentColor) left 9px center/1px 9px no-repeat,
+              linear-gradient(currentColor,currentColor) right 9px center/1px 9px no-repeat;
+  opacity: .8;
 }
 
 .masthead__actions {
@@ -1121,7 +1110,6 @@ a:hover { color: var(--red); }
   .section { padding: 60px 18px; }
   .m-links { display: none; }
   .burger { display: inline-flex; align-items: center; justify-content: center; }
-  .theme-btn span { display: none; }
   .masthead__frame { padding: 26px 20px; outline-offset: 3px; }
   .catalog, .stamps, .songbook, .medallions { grid-template-columns: 1fr; }
   .tone-grid { grid-template-columns: repeat(2, 1fr); }
@@ -1369,7 +1357,12 @@ body::before {
 }
 
 /* Preview W03 — no-JS navigation and modal semantics. */
-html[data-theme="sepia"] { --paper: #ede0c6; --paper-2: #e6d5b5; --paper-3: #deccaa; }
+html[data-theme="sepia"] {
+  --paper: #ede0c6; --paper-2: #e6d5b5; --paper-3: #deccaa;
+  --ink: #34251b; --ink-2: #56402d; --muted: #6b5039;
+  --red: #943d2a; --red-2: #79301e; --red-soft: rgba(148,61,42,.12);
+  --rule: rgba(91,58,33,.35); --rule-soft: rgba(91,58,33,.19);
+}
 .lb[hidden] { display: none; }
 .to-top:not(.is-shown) { visibility: hidden; }
 @media (max-width: 720px) {
@@ -1377,13 +1370,12 @@ html[data-theme="sepia"] { --paper: #ede0c6; --paper-2: #e6d5b5; --paper-3: #dec
   html:not([data-psalm-nav-ready]) .mobile-panel { display: block; }
   html[data-psalm-nav-ready] .mobile-panel.is-open { max-height: 56dvh; overflow-y: auto; overscroll-behavior: contain; }
 }
-html:not([data-music-preview-ready]) .theme-btn { display: none; }
 @media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } }
 
 /* W04: PSALMVS keeps its own identity without repeating the global brand. */
 .m-logo { min-width: 0; }
 .m-nav__end { flex-shrink: 0; }
-.theme-btn, .burger { min-height: 44px; min-width: 44px; justify-content: center; }
+.burger { min-height: 44px; min-width: 44px; justify-content: center; }
 .chronicle-scroll { max-width: 100%; overflow-x: auto; overscroll-behavior-inline: contain; }
 .chronicle-scroll:focus-visible { outline: 2px solid var(--red); outline-offset: 3px; }
 .chronicle-hint { display: none; color: var(--muted); font: 400 12px/1.5 var(--mono); margin: 0 0 10px; }

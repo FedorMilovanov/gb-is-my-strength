@@ -47,9 +47,9 @@
 
 .o-card {
   padding: 26px 28px;
-  border: 1.5px solid rgba(29, 24, 16, 0.18);
+  border: 1.5px solid var(--edition-line);
   border-radius: 14px;
-  background: rgba(255, 255, 255, 0.35);
+  background: var(--edition-card);
 }
 .o-card h3 { font-size: 22px; margin-bottom: 10px; }
 .o-card p { margin: 0; color: var(--ink-soft); font-size: 15.5px; }
@@ -67,10 +67,10 @@
   background:
     radial-gradient(900px 400px at 85% 10%, rgba(185, 138, 47, 0.18), transparent 60%),
     var(--deep);
-  color: var(--paper-2);
+  color: var(--deep-muted);
   padding: 84px 0;
 }
-.o-hram h2 { color: var(--paper); }
+.o-hram h2 { color: var(--deep-text); }
 .o-hram .d-over { color: var(--brass); }
 .o-hram .d-over::before { background: var(--brass); }
 .o-hram__grid {
@@ -112,7 +112,7 @@
   grid-template-columns: 220px 120px minmax(0, 1fr);
   gap: 20px;
   padding: 18px 6px;
-  border-bottom: 1px solid rgba(29, 24, 16, 0.16);
+  border-bottom: 1px solid var(--edition-line);
   align-items: baseline;
 }
 .o-gl b { font: 600 20px/1.2 var(--display); }

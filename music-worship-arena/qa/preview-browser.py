@@ -54,6 +54,7 @@ try:
                         record(f"{engine}/{w}/{name}/editorial-cover",page.locator(".gbs2-hero figcaption").count()==1 and page.locator(".gbs2-hero-plate").count()==0 and page.locator("h1").evaluate("(el)=>el.getBoundingClientRect().top < document.querySelector('.gbs2-hero').getBoundingClientRect().top"))
                     if name=="psalms":
                         record(f"{engine}/{w}/{name}/edition-identity"," ".join(page.locator("h1").inner_text().split())=="Псалтирь и псалмопение")
+                        record(f"{engine}/{w}/{name}/cadence",page.locator(".ornament-row .ornament-cadence").is_visible() and page.locator(".ornament-row svg").count()==0)
                     if name=="ot":
                         record(f"{engine}/{w}/{name}/art-ratio",page.locator(".o-hero__art img").evaluate("(el)=>{const r=el.getBoundingClientRect(); return Math.abs(r.width/r.height-4/3)<0.02}"))
                     skip=page.locator(".skip-link")
@@ -65,6 +66,77 @@ try:
                     record(f"{engine}/{w}/{name}/keyboard-bypass",hidden and shown and reached,{"hidden":hidden,"shown":shown,"reached":reached})
                 except Exception as e: record(f"{engine}/{w}/{name}/layout",False,str(e))
             context.close()
+        # W02: full dark/sepia geometry plus actual shared selector navigation.
+        for mode in ["dark","sepia"]:
+            for w in [320,390,768,834,1024,1440,1920]:
+                context,page,errors,bad=page_context(browser,w)
+                try:
+                    goto(page,BASE+"index.html")
+                    page.locator("#editionTheme").select_option(mode)
+                    for name,route in PAGES.items():
+                        errors.clear();bad.clear()
+                        goto(page,BASE+route);g=geometry(page)
+                        attr="data-music-theme" if name=="iustin" else "data-theme"
+                        active=page.locator("html").get_attribute(attr)
+                        record(f"{engine}/{mode}/{w}/{name}/theme-layout",active==mode and g["doc"]<=w+1 and g["body"]<=w+1 and not g["images"] and not errors and not bad,{"active":active,"geometry":g,"errors":errors[:],"bad":bad[:]})
+                        if name!="iustin":
+                            record(f"{engine}/{mode}/{w}/{name}/theme-selector",page.locator("#editionTheme").is_visible() and page.locator("#editionTheme").input_value()==mode)
+                        if engine=="chromium" and w in [390,1440]:
+                            page.screenshot(path=str(OUT/f"w02-{w}-{name}-{mode}.png"),animations="disabled")
+                    goto(page,BASE+"psalms/index.html")
+                    page.locator("#editionTheme").select_option("light")
+                    goto(page,BASE+"ot/index.html")
+                    record(f"{engine}/{mode}/{w}/psalms-to-ot-day",page.locator("html").get_attribute("data-theme")=="light")
+                except Exception as e:record(f"{engine}/{mode}/{w}/theme-layout",False,str(e))
+                context.close()
+        for w in [320,390,1440]:
+            context,page,errors,bad=page_context(browser,w)
+            try:
+                goto(page,BASE+"history/iustin.html")
+                if w<1360:
+                    page.locator("#mAa").click()
+                else:
+                    page.locator('.gbs-rail [data-open-settings]').click()
+                for _ in range(6):page.locator('[data-size-set="+"]').click()
+                record(f"{engine}/{w}/scale-160",page.locator("#rdsSizeOut").text_content()=="160%")
+                page.keyboard.press("Escape")
+                g=geometry(page)
+                record(f"{engine}/{w}/scale-layout",g["doc"]<=w+1 and g["body"]<=w+1,g)
+                if engine=="chromium":page.screenshot(path=str(OUT/f"w02-{w}-iustin-scale.png"),animations="disabled")
+            except Exception as e:record(f"{engine}/{w}/scale",False,str(e))
+            context.close()
+        context,page,errors,bad=page_context(browser,1440)
+        try:
+            goto(page,BASE+"history/iustin.html")
+            rail=page.locator("#gbsRail");fold=page.locator(".gbs-rail-fold");toc=page.locator("#gbsTocToggle")
+            fold.click()
+            record(f"{engine}/desktop/rail-fold",fold.get_attribute("aria-expanded")=="false" and "is-folded" in rail.get_attribute("class"))
+            if engine=="chromium":page.screenshot(path=str(OUT/"w02-rail-folded.png"),animations="disabled")
+            fold.click()
+            record(f"{engine}/desktop/rail-unfold",fold.get_attribute("aria-expanded")=="true" and "is-folded" not in rail.get_attribute("class"))
+            toc.click()
+            record(f"{engine}/desktop/toc-fold",toc.get_attribute("aria-expanded")=="false" and not page.locator(".gbs2-tocscroll").is_visible())
+            toc.click()
+            record(f"{engine}/desktop/toc-unfold",toc.get_attribute("aria-expanded")=="true" and page.locator(".gbs2-tocscroll").is_visible())
+            edge=page.locator("#gbsEdge");toggle=page.locator("#gbsEdgeToggle")
+            record(f"{engine}/desktop/edge-initial",edge.get_attribute("aria-hidden")=="true" and not edge.is_visible())
+            toggle.click()
+            page.locator("#sunday").scroll_into_view_if_needed()
+            page.wait_for_timeout(200)
+            active=page.locator(".gbs2-toc a[aria-current=location]").inner_text().strip()
+            record(f"{engine}/desktop/toc-counter",page.locator(".gbs2-count").inner_text().replace(" ","")==page.locator(".gbs2-toc").evaluate("(el)=>{const a=[...el.querySelectorAll('a[href^=\"#\"]')];return (a.findIndex(x=>x.getAttribute('aria-current')==='location')+1)+'/'+a.length}"))
+            record(f"{engine}/desktop/edge-clearance",edge.evaluate("(el)=>el.getBoundingClientRect().left>=document.querySelector('.gbs2-hero').getBoundingClientRect().right+4"))
+            record(f"{engine}/desktop/edge-progress",edge.is_visible() and edge.get_attribute("aria-hidden")=="false" and page.locator("#gbsEdgeSection").inner_text().strip()==active and page.locator("#gbsEdgeProgress").inner_text()=="Прочитано "+page.locator("#gbs2Pct").inner_text() and page.locator("#gbs2Pct").inner_text()!="0%")
+            if engine=="chromium":page.screenshot(path=str(OUT/"w02-edge-open.png"),animations="disabled")
+            toggle.click()
+            record(f"{engine}/desktop/edge-close",not edge.is_visible() and edge.get_attribute("aria-hidden")=="true")
+            page.set_viewport_size({"width":1360,"height":900})
+            toggle.click()
+            record(f"{engine}/desktop/edge-1360-clearance",edge.evaluate("(el)=>el.getBoundingClientRect().left>=document.querySelector('.gbs2-hero').getBoundingClientRect().right+4"))
+            toggle.click()
+            record(f"{engine}/desktop/errors",not errors and not bad,{"errors":errors,"bad":bad})
+        except Exception as e:record(f"{engine}/desktop/reader",False,str(e))
+        context.close()
         for theme in ["dark","light"]:
             context,page,errors,bad=page_context(browser,390,theme=theme)
             try:

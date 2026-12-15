@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="ru">
+<html lang="ru" data-music-edition="overview">
 <head>
 <meta charset="utf-8">
 <meta name="robots" content="noindex, nofollow">
@@ -11,8 +11,16 @@
 <meta property="og:image" content="/music-worship-arena/music/img/ot-instruments.jpg">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' fill='%23f6efdf'/%3E%3Ccircle cx='26' cy='42' r='9' fill='%23bd2b1a'/%3E%3Crect x='33' y='12' width='3.5' height='31' fill='%23bd2b1a'/%3E%3C/svg%3E">
 <link rel="stylesheet" href="/fonts/fonts.css">
-<link rel="stylesheet" href="../css/dept.css?v=20261215-cantus-w01">
-<link rel="stylesheet" href="../css/ot.css?v=20261215-cantus-w01">
+<link rel="stylesheet" href="../css/dept.css?v=20261215-cantus-w02">
+<link rel="stylesheet" href="../css/ot.css?v=20261215-cantus-w02">
+<script>
+try {
+  var a=JSON.parse(localStorage.getItem('gb:arena:music:preferences:v1')||'{}')||{};
+  var c=JSON.parse(localStorage.getItem('gb:reader-preferences:v1')||'{}')||{};
+  var ok=function(t){return ['light','sepia','dark'].indexOf(t)!==-1;};
+  document.documentElement.setAttribute('data-theme',ok(a.theme)?a.theme:ok(c.theme)?c.theme:matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light');
+} catch (_) {}
+</script>
 </head>
 <body>
 <a class="skip-link" href="#main" tabindex="0">Перейти к содержанию</a>
@@ -29,7 +37,11 @@
       <li><a href="/#publikacii">GB</a></li>
     </ul>
     <div class="d-bar__end">
-      <span class="d-tag">музыка · отдел</span>
+      <select class="edition-theme" id="editionTheme" aria-label="Цветовая тема">
+        <option value="light">День</option>
+        <option value="sepia">Сепия</option>
+        <option value="dark">Ночь</option>
+      </select>
       <button class="d-burger" id="dBurger" type="button" aria-label="Открыть меню" aria-expanded="false" aria-controls="dPanel">
         <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><line x1="3" y1="6" x2="21" y2="6"/><line x1="3" y1="12" x2="21" y2="12"/><line x1="3" y1="18" x2="21" y2="18"/></svg>
       </button>
@@ -265,7 +277,7 @@
   </div>
 </footer>
 
-<script src="../js/preview-ui.js?v=20261215-w04"></script>
+<script src="../js/preview-ui.js?v=20261215-cantus-w02"></script>
 <script src="../js/dept.js?v=20261215-w04"></script>
 </body>
 </html>

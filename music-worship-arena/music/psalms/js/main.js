@@ -6,21 +6,6 @@
 
   // --- Общие предпочтения изолированного preview ---
   var ui = window.GBMusicPreview;
-  var themeBtn = document.getElementById('themeBtn');
-  var themeLabel = document.getElementById('themeLabel');
-  var theme = ui.preferences().theme;
-  function applyTheme(t) {
-    theme = t;
-    document.documentElement.setAttribute('data-theme', t);
-    if (themeLabel) themeLabel.textContent = t === 'dark' ? 'Бумага' : 'Ночная служба';
-    if (themeBtn) themeBtn.setAttribute('aria-label', t === 'dark' ? 'Переключить на светлую тему (бумага)' : 'Переключить на тёмную тему (ночная служба)');
-  }
-  applyTheme(theme);
-  if (themeBtn) themeBtn.addEventListener('click', function () {
-    var next = theme === 'dark' ? 'light' : 'dark';
-    ui.setPreferences({theme:next}); applyTheme(next);
-  });
-
   // --- Псалмовые тоны ---
   var TONES = {
     1: {

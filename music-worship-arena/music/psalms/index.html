@@ -11,8 +11,8 @@
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' fill='%23f6efdf'/%3E%3Ctext x='32' y='44' font-size='38' text-anchor='middle' fill='%23bd2b1a' font-family='Georgia'%3EP%3C/text%3E%3C/svg%3E">
 <meta name="description" content="Историко-редакционный отдел о христианском пении: раннее богослужение, псалмопение, гимнографы, Реформация, первоисточники. Демонстрационный концепт «Псалтирь» (PSALMVS).">
 <link rel="stylesheet" href="/fonts/fonts.css">
-<link rel="stylesheet" href="../css/dept.css?v=20261215-cantus-w01">
-<link rel="stylesheet" href="css/main.css?v=20261215-cantus-w01">
+<link rel="stylesheet" href="../css/dept.css?v=20261215-cantus-w02">
+<link rel="stylesheet" href="css/main.css?v=20261215-cantus-w02">
 <script>
 try {
   var a=JSON.parse(localStorage.getItem('gb:arena:music:preferences:v1')||'{}')||{};
@@ -64,10 +64,11 @@ try {
       <li><a href="../index.html">Музыка и богослужение</a></li>
     </ul>
     <div class="m-nav__end">
-      <button class="theme-btn" id="themeBtn" type="button" aria-label="Переключить тему: бумага или ночная служба">
-        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M21 12.8A9 9 0 1111.2 3 7 7 0 0021 12.8z"/></svg>
-        <span id="themeLabel">Ночная служба</span>
-      </button>
+      <select class="edition-theme" id="editionTheme" aria-label="Цветовая тема">
+        <option value="light">День</option>
+        <option value="sepia">Сепия</option>
+        <option value="dark">Ночь</option>
+      </select>
       <button class="burger" id="burger" type="button" aria-label="Открыть меню" aria-expanded="false" aria-controls="mobilePanel">
         <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><line x1="3" y1="6" x2="21" y2="6"/><line x1="3" y1="12" x2="21" y2="12"/><line x1="3" y1="18" x2="21" y2="18"/></svg>
       </button>
@@ -98,13 +99,7 @@ try {
 
       <h1>Псалтирь <span class="masthead__subtitle red">и псалмопение</span></h1>
 
-      <div class="ornament-row" aria-hidden="true">
-        <svg width="120" height="16" viewBox="0 0 120 16" fill="none" stroke="currentColor" stroke-width="1.6">
-          <path d="M2 8 h30 M88 8 h30"/>
-          <path d="M60 2 c-8 0 -14 6 -14 6 s6 6 14 6 s14 -6 14 -6 s-6 -6 -14 -6 z"/>
-          <circle cx="60" cy="8" r="2.4" fill="currentColor" stroke="none"/>
-        </svg>
-      </div>
+      <div class="ornament-row" aria-hidden="true"><span class="ornament-cadence"></span></div>
 
       <p class="deck">
         Псалтирь — певческая книга Церкви. Пять книг, восемь псалмовых тонов,
@@ -863,7 +858,7 @@ try {
 </footer>
 
 <style>.d-bar{position:static}</style>
-<script src="../js/preview-ui.js?v=20261215-w04"></script>
-<script src="js/main.js?v=20261215-w04"></script>
+<script src="../js/preview-ui.js?v=20261215-cantus-w02"></script>
+<script src="js/main.js?v=20261215-cantus-w02"></script>
 </body>
 </html>
