@@ -266,6 +266,33 @@ try:
                         page.screenshot(path=str(OUT/f"w06-{w}-{mode}-audio.png"),animations="disabled")
                 except Exception as e:record(f"{engine}/{w}/{mode}/{js}/w06",False,str(e))
                 context.close()
+        # W07: bibliography and real navigation, without changing the route registry.
+        for mode,js in [("light",True),("sepia",True),("dark",True),("light",False)]:
+            for w in [320,390,1440,1920]:
+                context,page,errors,bad=page_context(browser,w,js=js)
+                try:
+                    goto(page,BASE+"index.html")
+                    if js:page.locator("#editionTheme").select_option(mode)
+                    record(f"{engine}/{w}/{mode}/{js}/gusli-home-date","«Гусли» (1902)" in page.locator("body").inner_text() and "«Гусли» (1883)" not in page.locator("body").inner_text())
+                    page.locator(".h-research-note a").click()
+                    page.wait_for_url("**/psalms/index.html#russian-hymnody",timeout=8000)
+                    section=page.locator("#russian-hymnody")
+                    record(f"{engine}/{w}/{mode}/{js}/russian-entry",section.is_visible() and page.evaluate("location.hash")=="#russian-hymnody")
+                    records=section.locator(".russian-record")
+                    record(f"{engine}/{w}/{mode}/{js}/russian-dates",records.count()==3 and records.locator(".russian-year").all_inner_texts()==["1902","1923","1928"])
+                    record(f"{engine}/{w}/{mode}/{js}/russian-sources",records.locator("a[href]").evaluate_all("(a)=>a.map(e=>e.getAttribute('href'))")==["https://azbyka.org/otechnik/pravoslavnye-zhurnaly/missionerskoe-obozrenie-1903-g-1-polugodie/9_8","https://search.rsl.ru/ru/record/01009808197","https://search.rsl.ru/ru/record/01008995379"])
+                    record(f"{engine}/{w}/{mode}/{js}/russian-honesty",section.locator("img,svg,button,audio,video").count()==0 and "не полный каталог" in section.inner_text())
+                    record(f"{engine}/{w}/{mode}/{js}/russian-reflow",records.evaluate_all("(els)=>els.every(e=>{const r=e.getBoundingClientRect();return r.left>=0 && r.right<=innerWidth+1 && e.scrollWidth<=e.clientWidth+1})"))
+                    record(f"{engine}/{w}/{mode}/{js}/gusli-chronology",page.locator(".chronicle tbody tr").last.locator(".year").inner_text()=="1902" and page.locator("#hronika .head-row").inner_text().find("II–XX")>=0 and page.locator("#hronika a[href='#russian-hymnody']").count()==1)
+                    page.locator("#audio a[href='#russian-hymnody']").click()
+                    record(f"{engine}/{w}/{mode}/{js}/russian-audio-link",page.evaluate("location.hash")=="#russian-hymnody" and section.is_visible())
+                    g=geometry(page)
+                    record(f"{engine}/{w}/{mode}/{js}/russian-layout",g["doc"]<=w+1 and g["body"]<=w+1 and not g["images"] and not errors and not bad,g)
+                    if engine=="chromium" and js and w in [390,1440]:
+                        section.evaluate("(e)=>window.scrollTo(0,e.getBoundingClientRect().top+scrollY-80)")
+                        page.screenshot(path=str(OUT/f"w07-{w}-{mode}-russian.png"),animations="disabled")
+                except Exception as e:record(f"{engine}/{w}/{mode}/{js}/w07",False,str(e))
+                context.close()
         for theme in ["dark","light"]:
             context,page,errors,bad=page_context(browser,390,theme=theme)
             try:

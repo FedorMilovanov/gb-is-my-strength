@@ -358,3 +358,6 @@ a.h-row__link:focus-visible { outline: 2px solid var(--red); outline-offset: -2p
   .h-hero__caption { flex-wrap: wrap; gap: 6px 12px; }
   .h-facts { padding-inline: 16px; }
 }
+
+.h-research-note { margin: 24px 0 0; padding-block-start: 16px; border-block-start: 1px solid var(--edition-line); font-size: 15px; color: var(--ink-soft); }
+.h-research-note a { color: var(--red); text-underline-offset: 3px; overflow-wrap: anywhere; }
