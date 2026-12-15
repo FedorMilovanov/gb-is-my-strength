@@ -427,9 +427,15 @@ const server = http.createServer((req, res) => {
     assert.equal(hits.length, regrantBaseline + 2, 'regrant loads one SDK in each of two already-open tabs');
     const sessionStorageBaseline = hits.length;
     console.log('CONSENT_PHASE: sessionStorage iframe clear setup');
-    await page.evaluate(async () => {
+    // Stage 1 — install listeners and flags synchronously, with no iframe yet.
+    // Keeping this evaluate free of `await` avoids closing the page execution
+    // context (an async evaluate that awaits a promise inside the browser
+    // tears down the context and yields "Target page, context or browser has
+    // been closed").
+    await page.evaluate(() => {
       window.__gbSessionStorageEvents = [];
       window.__gbSessionStorageClearCompleted = false;
+      window.__gbSessionStorageWasCleared = false;
       window.addEventListener('storage', event => {
         if (event.storageArea === sessionStorage) window.__gbSessionStorageEvents.push({ key: event.key, newValue: event.newValue });
       });
@@ -439,24 +445,36 @@ const server = http.createServer((req, res) => {
           window.__gbSessionStorageWasCleared = event.data.cleared === true;
         }
       });
+    });
+    // Stage 2 — create the same-origin about:blank iframe synchronously.
+    // about:blank inherits the parent origin, so the parent may read its
+    // sessionStorage without a SecurityError. No await here: awaiting a load
+    // promise inside page.evaluate is what closed the execution context.
+    await page.evaluate(() => {
       const frame = document.createElement('iframe');
-      const frameReady = new Promise((resolve, reject) => {
-        const timer = setTimeout(() => reject(new Error(
-          `sessionStorage negative-control iframe failed to load: readyState=${frame.contentDocument?.readyState || 'unavailable'}`
-        )), 3000);
-        frame.addEventListener('load', () => { clearTimeout(timer); resolve(); }, { once: true });
-        frame.addEventListener('error', () => { clearTimeout(timer); reject(new Error('sessionStorage negative-control iframe emitted error')); }, { once: true });
-      });
-      // Arm the one-shot listener before src assignment and insertion: about:blank
-      // may already be complete by the time an after-append listener is added.
+      frame.id = 'gb-session-storage-negative-control';
+      frame.style.position = 'fixed';
+      frame.style.width = '0';
+      frame.style.height = '0';
+      frame.style.border = '0';
       frame.src = 'about:blank';
       document.body.appendChild(frame);
-      await frameReady;
-      frame.contentWindow.sessionStorage.setItem('consent-negative-control', 'present');
-      frame.contentWindow.sessionStorage.clear();
-      frame.contentWindow.parent.postMessage({
+    });
+    // Stage 3 — wait (from Node) for the frame storage to be reachable, then run
+    // the clear inside a separate synchronous evaluate. Splitting the wait out
+    // of the evaluate is the whole fix.
+    await page.waitForFunction(() => {
+      const frame = document.getElementById('gb-session-storage-negative-control');
+      return !!(frame && frame.contentWindow && frame.contentWindow.sessionStorage);
+    }, { timeout: 5000 }).catch(error => { throw new Error(`sessionStorage negative-control iframe never exposed storage: ${error.message}`); });
+    await page.evaluate(() => {
+      const frame = document.getElementById('gb-session-storage-negative-control');
+      const win = frame.contentWindow;
+      win.sessionStorage.setItem('consent-negative-control', 'present');
+      win.sessionStorage.clear();
+      win.parent.postMessage({
         type: 'consent-session-storage-clear-complete',
-        cleared: frame.contentWindow.sessionStorage.length === 0,
+        cleared: win.sessionStorage.length === 0,
       }, location.origin);
       frame.remove();
     });
