@@ -13,7 +13,7 @@ if len(sys.argv) != 5:
     raise SystemExit("Usage: verify-navigation.py MAIN_CHECKOUT EVIDENCE_DIR NODE_EXE PAGEFIND_CLI")
 R, OUT, NODE, CLI = map(lambda x: Path(x).resolve(), sys.argv[1:])
 OUT.mkdir(parents=True, exist_ok=True)
-MAIN = "7d98a58c11479c8e4a1f8c440b31a2ebb5bcc47f"
+MAIN = "d892738bc5a727612502dfc8fc5a1684da46c1bc"
 CANTUS_SOURCE = "da38b290e749009699cc117535306bd75e1204ee"
 HUB = "/music-worship-arena/music/"
 ARTICLE = "/music-native-preview/iustin/"
@@ -44,7 +44,9 @@ assert subprocess.check_output(["git", "rev-parse", "HEAD"], cwd=R, text=True).s
 for path in [
     "src/pages/music-native-preview/iustin/index.astro",
     "src/pages/music-native-preview/iustin/series-cantus.css",
-    "src/components/music-native-preview/iustin-demo.html",
+    "src/components/music-native-preview/IustinArticleBody.astro",
+    "src/components/music-native-preview/series/musicSeriesConfig.ts",
+    "data/route-profiles/music-native-preview-iustin.json",
     "astro.music-preview.config.mjs",
     "public/js/reader-preferences-head.js",
     "public/js/reader-preferences.js",
@@ -61,7 +63,7 @@ record("native route registered as noindex build-only",
        route_meta.get("owner") == "astro-noindex"
        and route_meta.get("status") == "build-only"
        and route_meta.get("source") == "src/pages/music-native-preview/iustin/index.astro")
-record("no raw body route", not (R / "src/pages/music-native-preview/iustin/iustin-demo.html").exists())
+record("no raw body route", not any((R / "src/pages/music-native-preview/iustin" / name).exists() for name in ["iustin-demo.html", "IustinArticleBody.astro"]))
 record("legacy article omitted", not (R / "public" / (HUB + "history/iustin.html").lstrip("/")).exists())
 record("legacy engine omitted", all(
     not (R / "public" / (HUB + x).lstrip("/")).exists()

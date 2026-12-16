@@ -91,7 +91,7 @@ class RoutingContract(unittest.TestCase):
         with TemporaryDirectory() as tmp:
             root = Path(tmp)
             source, static = root / 'source', root / 'public' / 'music'
-            body_file = root / 'src' / 'components' / 'music-native-preview' / 'iustin-demo.html'
+            body_file = root / 'src' / 'components' / 'music-native-preview' / 'IustinArticleBody.astro'
             payload = '<h2 id="sources">Источники</h2><p>Текст</p><a href="/about/">О проекте</a>'
             for rel in OVERVIEWS:
                 p = source / rel
@@ -110,7 +110,7 @@ class RoutingContract(unittest.TestCase):
             js.parent.mkdir(parents=True, exist_ok=True)
             js.write_text(PREVIEW_JS, encoding='utf-8')
 
-            tracked_body = root / 'tracked' / 'iustin-demo.html'
+            tracked_body = root / 'tracked' / 'IustinArticleBody.astro'
             tracked_body.parent.mkdir(parents=True, exist_ok=True)
             tracked_body.write_text(payload, encoding='utf-8')
             counts = stage_music(source, static, body_file, tracked_body)
