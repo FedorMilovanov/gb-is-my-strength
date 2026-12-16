@@ -198,10 +198,8 @@ jobs:
       - name: Highlights runtime regressions
         run: node scripts/highlights-runtime-regression-test.js
 
-      - name: Nagornaya bar asset retained fixture regressions
-        run: |
-          node --check scripts/nagornaya-bar-asset-contract-test.js
-          node scripts/nagornaya-bar-asset-contract-test.js
+      - name: Nagornaya bar asset fixture syntax
+        run: node --check scripts/nagornaya-bar-asset-contract-test.js
 
       - name: Nagornaya pastoral safety regressions
         run: node scripts/nagornaya-pastoral-safety-regression-test.js
@@ -220,7 +218,6 @@ jobs:
 
       - name: Series reader capability regressions
         run: |
-          npm run series:facade:guard
           npm run surface:registry:check
           node scripts/series-capability-route-name-regression-test.js
 

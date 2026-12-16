@@ -2,6 +2,7 @@
 // W57 annotation data-integrity tests: run against actual pilot source.
 // No browser storage, published article or user record is modified.
 import assert from 'node:assert/strict';
+import {authorityFixture,FENCE_MARKER} from './lib/reader-library-authority-fixture.mjs';
 import {createRecordTransactions} from '../js/reader-library-record-transactions.js';
 import {readFileSync} from 'node:fs';
 import {dirname,resolve} from 'node:path';
@@ -30,15 +31,18 @@ const makeFixture=(options={})=>{
   url:'/articles/one/',annotation:{version:1,noteId:null}};
  const nKey='gb-reader-notes-v1',qKey='gb-highlights-v1';
  const writes=[];
- let corrupt=options.corrupt;
+ let corrupt=options.corrupt,marker=null;
+ const authority=authorityFixture();
  const read=key=>key===nKey?JSON.parse(JSON.stringify(notes)):[JSON.parse(JSON.stringify(record))];
  const localStorageFixture={
   getItem:key=>{
+   if(key===FENCE_MARKER)return marker;
    if(corrupt===key)return '{broken';
    if(options.failRead===key)throw new Error('read failed');
    return JSON.stringify(read(key));
   },
   setItem:(key,value)=>{
+   if(key===FENCE_MARKER){marker=String(value);return;}
    if((key===nKey&&options.failNote)||(key===qKey&&options.failQuote))
     throw new Error('QuotaExceededError');
    if(key===nKey){notes=JSON.parse(value);writes.push('note')}
@@ -46,15 +50,18 @@ const makeFixture=(options={})=>{
   },
   removeItem:()=>{throw new Error('unexpected missing fixture key')}
  };
+ // Match the real exclusive Web Lock: a queued callback starts only after
+ // the earlier async transaction has completely settled.
+ let ownerQueue=Promise.resolve();
  const navigatorFixture=options.lock==='absent'?{}:{locks:{request:(name,opts,task)=>{
   assert.equal(name,'gb-library:'+nKey,'one shared lock name');
   assert.equal(opts.mode,'exclusive');
   if(options.lock==='rejected')return Promise.reject(new Error('lock rejected'));
   if(options.lock==='null')return Promise.resolve(task(null));
   if(options.lock==='held')return new Promise((_,reject)=>opts.signal.addEventListener('abort',()=>reject(new Error('aborted'))));
-  return Promise.resolve().then(()=>task({name}));
+  const run=ownerQueue.then(()=>task({name}));ownerQueue=run.catch(()=>{});return run;
  }}};
- const windowFixture={addEventListener(){},dispatchEvent:()=>{if(options.failNotify)throw new Error('notify failed');return true}};
+ const windowFixture={indexedDB:authority.indexedDB,crypto:globalThis.crypto,addEventListener(){},dispatchEvent:()=>{if(options.failNotify)throw new Error('notify failed');return true}};
  const CustomEventFixture=class{constructor(type,init){this.type=type;this.detail=init&&init.detail}};
  // Deterministic abort timer, not a claim of native browser-lock acceptance.
  const AbortControllerFixture=class{
@@ -346,9 +353,12 @@ assert.equal(undoFixture.record.annotation.noteId,'A');
 const undoConflict=makeFixture({notes:[rawA],record:rawQ()});
 const oldReceipt=await removeProduct(undoConflict,itemA);
 const newNoteB={id:'B',text:'newer',quoteId:'quote-1'};
-undoConflict.replaceNotes([newNoteB]);
-undoConflict.record.annotation.noteId='B';
-undoConflict.record.annotation.color='rose';
+// Model an actual cooperating peer commit through the same authority, not
+// an unannounced legacy writer bypassing the durable receipt.
+assert.equal((await undoConflict.owner.mutateLibrary([nKey,qKey],stores=>({changes:{
+ [nKey]:[newNoteB],
+ [qKey]:stores[qKey].map(q=>({...q,annotation:{...q.annotation,noteId:'B',color:'rose'}}))
+}}))).ok,true);
 const newState=JSON.stringify([undoConflict.notes(),undoConflict.record]);
 assert.equal((await undoConflict.owner.restoreDeleted(oldReceipt)).ok,false,'cannot steal newer link');
 assert.equal(JSON.stringify([undoConflict.notes(),undoConflict.record]),newState);
@@ -385,13 +395,14 @@ const wQuoteSource=excerpt('    async function save(selection,kind){','    // Th
 const qFixture=(initial=[],mode='ok')=>{
  let raw=JSON.stringify(initial),count=0,queue=Promise.resolve(),messages=[],id=0;
  const n='gb-reader-notes-v1',q='gb-highlights-v1',loc={origin:'https://example.test',pathname:'/a'};
- const ls={getItem:k=>k===q?raw:'[]',setItem:(k,v)=>{if(mode==='quota')throw Error('quota');assert.equal(k,q);raw=v;count++},removeItem:()=>{throw Error('unexpected remove')}};
+ let marker=null;const authority=authorityFixture();
+ const ls={getItem:k=>k===FENCE_MARKER?marker:k===q?raw:'[]',setItem:(k,v)=>{if(k===FENCE_MARKER){marker=String(v);return;}if(mode==='quota')throw Error('quota');assert.equal(k,q);raw=v;count++},removeItem:()=>{throw Error('unexpected remove')}};
  const nav=mode==='absent'?{}:{locks:{request:(name,opts,fn)=>{
   assert.equal(name,'gb-library:'+n);
   if(mode==='rejected')return Promise.reject(Error('lock refused'));
   const run=queue.then(()=>fn({name}));queue=run.catch(()=>{});return run;
  }}};
- const windowFixture={addEventListener(){},dispatchEvent:()=>true};
+ const windowFixture={indexedDB:authority.indexedDB,crypto:globalThis.crypto,addEventListener(){},dispatchEvent:()=>true};
  const keys=new Function('location','normalizeText','LIMIT_QUOTES',keySource+'return {gbHighlightKey,gbAddHighlight,gbHighlightPath,gbHighlightText,gbContextKey};')(loc,v=>String(v??'').replace(/\s+/g,' ').trim(),200);
  const owner=new Function('NOTES_KEY','QUOTES_KEY','LIMIT_NOTES','LIMIT_QUOTES','localStorage','navigator','window','CustomEvent','AbortController','setTimeout','clearTimeout','gbHighlightKey',ownerSource+'return {mutateLibrary};')(n,q,500,200,ls,nav,windowFixture,class{},AbortController,()=>1,()=>{},keys.gbHighlightKey);
  windowFixture.GBHighlights={...owner,highlightKey:keys.gbHighlightKey,addHighlight:keys.gbAddHighlight};

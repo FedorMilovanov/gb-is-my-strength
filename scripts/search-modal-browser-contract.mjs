@@ -214,6 +214,42 @@ async function runCase(browserType, browserName, viewport, port, ordinal) {
     assert.notEqual(aria.activeTag, 'BUTTON');
     assert.equal(aria.focusedInput, true);
 
+    // A07/C4: the listbox must expose listbox -> group -> option, and every group needs a name.
+    const grouping = await page.evaluate(() => {
+      const list = document.getElementById('cp-listbox');
+      const groups = [...(list?.querySelectorAll('[role="group"]') || [])];
+      const options = [...(list?.querySelectorAll('[role="option"]') || [])];
+      const accessibleName = (element) => {
+        const labelledby = element.getAttribute('aria-labelledby');
+        if (labelledby) {
+          return labelledby
+            .split(/\s+/)
+            .map((id) => document.getElementById(id)?.textContent?.trim() || '')
+            .join(' ')
+            .trim();
+        }
+        return (element.getAttribute('aria-label') || '').trim();
+      };
+      return {
+        groupCount: groups.length,
+        unnamedGroups: groups.filter((group) => !accessibleName(group)).length,
+        groupNames: groups.map(accessibleName),
+        headerTexts: groups.map((group) => (group.querySelector('.cp-group-hd')?.textContent || '').trim()),
+        optionsTotal: options.length,
+        optionsOutsideGroups: options.filter((option) => !option.closest('[role="group"]')).length,
+        nestedListboxes: (list?.querySelectorAll('[role="listbox"]') || []).length,
+      };
+    });
+    assert.ok(grouping.groupCount > 0, 'search results must be grouped');
+    assert.equal(grouping.unnamedGroups, 0, 'every result group must expose an accessible name');
+    assert.equal(grouping.optionsOutsideGroups, 0, 'every option must sit inside a role="group"');
+    assert.equal(grouping.optionsTotal, aria.optionCount, 'grouping must not drop options');
+    assert.equal(grouping.nestedListboxes, 0, 'result groups must not nest another listbox');
+    for (const [index, name] of grouping.groupNames.entries()) {
+      const header = grouping.headerTexts[index] || '';
+      assert.ok(header.startsWith(name), `group ${index} name "${name}" must come from its visible header "${header}"`);
+    }
+
     const focusableCount = await page.locator(focusableSelector).evaluateAll((nodes) =>
       nodes.filter((node) => node.getClientRects().length > 0).length,
     );
@@ -624,7 +660,7 @@ async function runContinuationContract(browserType, browserName, port, viewport)
           label: 'Иер 17:9',
           occurrences: Array.from({ length: 25 }, (_, index) => ({
             url: '/fixture/scripture-' + index + '/',
-            anchor: 'fixture-' + index,
+            anchor: index % 2 === 0 ? null : 'fixture-' + index,
             title: 'Fixture Scripture ' + index,
             context: 'Fixture context ' + index,
             topics: ['fixture'],
@@ -661,7 +697,12 @@ async function runContinuationContract(browserType, browserName, port, viewport)
       await page.locator('[data-scope="scripture"]').click();
       assert.equal(await page.locator('#cp-more-wrap > .cp-more').count(), 0, 'exact Scripture must clear stale continuation before index response');
       await input.fill('Иер 17:9');
-      summary.scripture = await assertPaged(page, 25, 'вх.');
+      summary.scripture = await assertPaged(page, 25, 'рез.');
+      assert.deepEqual(await page.locator('.cp-group-hd > span:first-child').allTextContents(),
+        ['Вхождения с переходом к разделу', 'Упоминания в материалах'],
+        'continued Scripture results must retain both destination groups in order');
+      assert.equal(await page.locator('.cp-group').first().locator('.cp-item[aria-label*="Переход к разделу"]').count(), 12);
+      assert.equal(await page.locator('.cp-group').last().locator('.cp-item[aria-label*="Упоминание в материале"]').count(), 13);
       await context.close();
     }
 

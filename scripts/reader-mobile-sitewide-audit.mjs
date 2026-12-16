@@ -4,6 +4,52 @@ const ROOT=path.resolve(path.dirname(fileURLToPath(import.meta.url)),'..'),DIST=
 const OUT=path.join(ROOT,'reports','reader-mobile-sitewide-audit');fs.mkdirSync(OUT,{recursive:true});
 const ROUTES=[['grok','/articles/hermenevticheskaya-otsenka-hristotsentrichnoy-germenevtiki/'],['gill','/articles/dzhon-gill-chast-1-chelovek/'],['sermon','/nagornaya/chast-1/'],['heart','/articles/krajne-li-isporcheno-serdce/'],['pastor','/articles/20-antisovetov-pastoru/'],['baptist-chapter','/baptisty-rossii/goneniya-i-sovest/'],['baptists','/baptisty-rossii/']];
 const MIME={'.html':'text/html;charset=utf-8','.css':'text/css;charset=utf-8','.js':'application/javascript;charset=utf-8','.woff2':'font/woff2','.svg':'image/svg+xml','.png':'image/png','.webp':'image/webp','.jpg':'image/jpeg'};
+
+// Precondition oracle for fixed mobile top bars: a control inside a bar that
+// is translated off-screen or marked pointer-events:none (the Hermenevtika
+// auto-hide state) is not a measurable tap target. Playwright ships this
+// function's source into the page, so it must stay self-contained.
+const topBarSettled=()=>{
+  const bar=document.querySelector('.hmtop');
+  if(!bar)return true;
+  if(bar.classList.contains('is-hidden'))return false;
+  const r=bar.getBoundingClientRect();
+  const t=getComputedStyle(bar).transform;
+  // WebKit/Firefox may serialize the settled transform as an identity matrix
+  // instead of 'none'; accept both settled forms and reject mid-transition.
+  const settled=t==='none'||/^matrix\(1,\s*0,\s*0,\s*1,\s*0(?:,\s*0)?\)$/.test(t);
+  return r.top>=-1&&r.bottom>0&&settled;
+};
+
+// Fail closed on the oracle itself before any browser case runs: a regression
+// that accepted a hidden, off-screen or mid-transition bar would silently
+// turn the Play/speed hit-target assertions below into false positives.
+function assertTopBarPreconditionContract(){
+  const originalDocument=globalThis.document,originalStyle=globalThis.getComputedStyle;
+  const withBar=(bar)=>{
+    globalThis.document={querySelector:(sel)=>sel==='.hmtop'?bar:null};
+    globalThis.getComputedStyle=()=>({transform:bar.__transform});
+    return topBarSettled();
+  };
+  try{
+    if(withBar(null)!==true)throw new Error('precondition oracle: missing bar must be vacuously settled');
+    const mk=(hidden,top,bottom,transform)=>({__transform:transform,classList:{contains:(c)=>hidden&&c==='is-hidden'},getBoundingClientRect:()=>({top,bottom})});
+    const verdicts=[
+      ['hidden bar must be rejected',mk(true,6,50,'none'),false],
+      ['off-screen bar must be rejected',mk(false,-67,-23,'none'),false],
+      ['mid-transition bar must be rejected',mk(false,6,50,'matrix(1, 0, 0, 1, 0, -0.0593914)'),false],
+      ['settled none transform must pass',mk(false,6,50,'none'),true],
+      ['settled identity matrix must pass',mk(false,6,50,'matrix(1, 0, 0, 1, 0, 0)'),true],
+    ];
+    for(const [label,bar,expected] of verdicts){
+      if(withBar(bar)!==expected)throw new Error('precondition oracle mutation survived: '+label);
+    }
+  }finally{
+    globalThis.document=originalDocument;
+    globalThis.getComputedStyle=originalStyle;
+  }
+}
+assertTopBarPreconditionContract();
 const srv=http.createServer((req,res)=>{
  const url=decodeURIComponent((req.url||'/').split('?')[0]),file=path.resolve(DIST,'.'+(url.endsWith('/')?url+'index.html':url)),rel=path.relative(DIST,file);
  if(rel.startsWith('..')||path.isAbsolute(rel)||!fs.existsSync(file)||!fs.statSync(file).isFile()){res.writeHead(404);res.end();return;}
@@ -217,6 +263,16 @@ for(const [engine,driver] of Object.entries({chromium,webkit,firefox})){
         if(!(await page.locator('.notice__details-content').innerText()).includes('fedormilovanov@yandex.ru'))
           row.fail.push('editorial contact vanished from native disclosure');
         await summary.tap();
+        // The disclosure taps can scroll the article far enough for the fixed
+        // mobile top bar to auto-hide by design (its 80px sentinel leaves the
+        // viewport). Probing a translated pointer-events:none bar is not a
+        // valid hit-test of the visible control, so re-establish the reading
+        // top and wait for the reveal transition to settle before measuring
+        // the Play/speed tap targets below. This is a precondition, not a
+        // relaxation: hit-testing, overlap and 44px size assertions stay
+        // unchanged.
+        await page.evaluate(()=>window.scrollTo({top:0,behavior:'instant'}));
+        await page.waitForFunction(topBarSettled,null,{timeout:3000});
       }
       const badge=page.locator('#hmSpdBadge');
       if(await badge.isVisible()){

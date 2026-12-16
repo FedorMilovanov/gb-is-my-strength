@@ -66,6 +66,23 @@
             "type": "string",
             "description": "Узел вне реестра (пока)"
           },
+          "xy": {
+            "type": "object",
+            "description": "Приблизительная точка узла вне реестра в координатном семействе маршрута (используется atlas-labels.js)",
+            "required": [
+              "x",
+              "y"
+            ],
+            "additionalProperties": false,
+            "properties": {
+              "x": {
+                "type": "number"
+              },
+              "y": {
+                "type": "number"
+              }
+            }
+          },
           "note": {
             "type": "string"
           }

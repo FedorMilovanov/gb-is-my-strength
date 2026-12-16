@@ -85,7 +85,7 @@ const updateKinds = [...new Set(publishedEditorialUpdates.map((update) => update
     text-align: left;
   }
   .editorial-updates-page nav { font: 600 13px/1.5 var(--f-ui,system-ui,sans-serif); margin: 0 0 clamp(44px, 5vw, 72px); color:var(--ed-muted); }
-  .editorial-updates-page nav a { color:var(--ed-accent); }
+  .editorial-updates-page nav a { display:inline-flex; align-items:center; min-height:32px; padding:4px 2px; margin:-4px -2px; color:var(--ed-accent); }
   .editorial-updates-page__eyebrow { margin:0; font: 700 12px/1.5 var(--f-ui,system-ui,sans-serif); text-transform:uppercase; letter-spacing:.16em; color:var(--ed-accent); }
   .editorial-updates-page h1 { margin:15px 0 20px; font-size:clamp(34px,5vw,60px); line-height:1.1; color:var(--ed-ink); text-wrap:balance; }
   .editorial-updates-page header>p:last-child {

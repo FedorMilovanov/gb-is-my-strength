@@ -44,7 +44,9 @@
     "nonBlockingDistDependencies": [
       "scripts/dist-publication-audit.js",
       "scripts/gill-pre-v16-submenu-regression-audit.js",
-      "scripts/nagornaya-bar-asset-browser-test.js"
+      "scripts/nagornaya-bar-asset-browser-test.js",
+      "scripts/deployment-provenance-contract-test.mjs",
+      "scripts/release-candidate-lib.mjs"
     ]
   },
   "summary": {
@@ -52,7 +54,7 @@
     "migrationReferenceOnly": 23,
     "productionRequired": 0,
     "unknownBlockers": 30,
-    "dependencies": 30,
+    "dependencies": 32,
     "dependencyUnknownBlockers": 0,
     "obsoleteWriters": 0
   },
@@ -109,6 +111,14 @@
       "classification": "migration-reference-only",
       "quarantineImpact": "none-fixture-policy-or-comment-only",
       "evidenceToken": "legacyStatus",
+      "owner": "legacy-reference-quarantine"
+    },
+    {
+      "path": "scripts/deployment-provenance-contract-test.mjs",
+      "access": "fixture-or-contract",
+      "classification": "production-required",
+      "quarantineImpact": "none-fixture-policy-or-comment-only",
+      "evidenceToken": "nagornaya/istochniki/index.html",
       "owner": "legacy-reference-quarantine"
     },
     {
@@ -277,6 +287,14 @@
       "classification": "production-required",
       "quarantineImpact": "none-fixture-policy-or-comment-only",
       "evidenceToken": "legacyPath",
+      "owner": "legacy-reference-quarantine"
+    },
+    {
+      "path": "scripts/release-candidate-lib.mjs",
+      "access": "reader",
+      "classification": "production-required",
+      "quarantineImpact": "none-fixture-policy-or-comment-only",
+      "evidenceToken": "nagornaya/istochniki/index.html",
       "owner": "legacy-reference-quarantine"
     },
     {

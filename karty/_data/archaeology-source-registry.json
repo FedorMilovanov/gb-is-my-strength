@@ -65,7 +65,7 @@
         "ur",
         "harran"
       ],
-      "note": "Interpretive chronology layer; not an excavation report.",
+      "note": "Interpretive YEC chronology paper by Matt McClellan (ARJ 5:141–150); argues for an Early Dynastic / pre-Sargonic placement (Egypt 2nd–6th Dyn., Ebla Palace G), rejects Ur III / Middle Kingdom alignment, and does not discuss Urfa, Woolley's Ur excavations, or Acts 7:2. Not an excavation report.",
       "accessedAt": "2026-07-24"
     },
     {
@@ -295,12 +295,13 @@
       "tier": "official-collection",
       "status": "active",
       "verification": "verified",
-      "verifiedAt": "2026-07-24",
+      "verifiedAt": "2026-12-06",
       "maps": [
         "plenenie"
       ],
       "places": [],
-      "accessedAt": "2026-07-24",
+      "note": "ABC 5 (Jerusalem Chronicle): covers 605–594 BCE (21st year of Nabopolassar through 11th year of Nebuchadnezzar II, including the 597 BCE campaign against Jerusalem). Clay tablet copy dated by the British Museum to 550–400 BCE.",
+      "accessedAt": "2026-12-06",
       "topics": [
         "babylon",
         "jerusalem"
@@ -351,12 +352,13 @@
       "tier": "official-collection",
       "status": "active",
       "verification": "verified",
-      "verifiedAt": "2026-07-24",
+      "verifiedAt": "2026-12-06",
       "maps": [
         "vozvrashchenie"
       ],
       "places": [],
-      "accessedAt": "2026-07-24",
+      "note": "BM 90920 (1880,0617.1941), Babylon, after 539 BCE: records Cyrus’s restoration of Mesopotamian sanctuaries and return of deported cult statues and peoples (e.g., Ashur, Susa, Akkad, Eshnunna, Der); it does not mention Judah or Jerusalem directly.",
+      "accessedAt": "2026-12-06",
       "topics": [
         "babylon",
         "persia"
@@ -366,17 +368,18 @@
       "id": "bm-kenyon-jericho-publication",
       "title": "Excavations at Jericho — Kenyon publication record",
       "organization": "British Museum",
-      "year": 1981,
+      "year": 1965,
       "url": "https://www.britishmuseum.org/collection/term/BIB11226",
       "tier": "primary-excavation",
       "status": "active",
       "verification": "verified",
-      "verifiedAt": "2026-07-24",
+      "verifiedAt": "2026-12-06",
       "maps": [
         "ierrihon"
       ],
       "places": [],
-      "accessedAt": "2026-07-24",
+      "note": "British Museum bibliography term BIB11226 records K. M. Kenyon, Excavations at Jericho, Vol. II: The Tombs Excavated in 1955–8 (British School of Archaeology in Jerusalem, London, 1965); corrects prior year 1981 (which belongs to Kenyon & Holland, Vol. III: The Architecture and Stratigraphy of the Tell).",
+      "accessedAt": "2026-12-06",
       "topics": [
         "jericho"
       ]
@@ -390,13 +393,14 @@
       "tier": "official-collection",
       "status": "active",
       "verification": "verified",
-      "verifiedAt": "2026-07-24",
+      "verifiedAt": "2026-12-06",
       "maps": [
         "tsari",
         "ierusalim"
       ],
       "places": [],
-      "accessedAt": "2026-07-24",
+      "note": "BM 124911 (Reg. 1856,0909.14), South West Palace at Nineveh, Room XXXVI, Panel 12. Production dated by the British Museum to 700–692 BCE (following Sennacherib’s 701 BCE Siege of Lachish).",
+      "accessedAt": "2026-12-06",
       "topics": [
         "lachish"
       ]
@@ -410,12 +414,13 @@
       "tier": "official-collection",
       "status": "active",
       "verification": "verified",
-      "verifiedAt": "2026-07-24",
+      "verifiedAt": "2026-12-06",
       "maps": [
         "plenenie"
       ],
       "places": [],
-      "accessedAt": "2026-07-24",
+      "note": "BM 114789 (1920,1213.81): Neo-Babylonian gold receipt for Nabû-šarrūssu-ukīn, rab ša-rēši (linked to Nebo-Sarsekim rab-saris in Jer 39:3). BM catalog header lists generic reign 605–562 BCE, while the tablet’s colophon dates explicitly to Month XI (Šabāṭu), day 18, year 10 of Nebuchadnezzar II (regnal year 595/594 BCE; early 594 BCE per Jursa, NABU 2008/5).",
+      "accessedAt": "2026-12-06",
       "topics": [
         "babylon",
         "jerusalem"
@@ -423,20 +428,20 @@
     },
     {
       "id": "bm-papyrus-anastasi-v",
-      "title": "Papyrus Anastasi V",
+      "title": "Papyrus Anastasi V (sheet 8, cols. 19.2–19.8)",
       "organization": "British Museum",
       "year": null,
-      "url": "https://www.britishmuseum.org/collection/object/Y_EA10244-2",
+      "url": "https://www.britishmuseum.org/collection/object/Y_EA10244-8",
       "tier": "official-collection",
       "status": "active",
       "verification": "verified",
-      "verifiedAt": "2026-07-24",
+      "verifiedAt": "2026-12-06",
       "maps": [
         "ishod"
       ],
       "places": [],
-      "note": "New Kingdom scribal papyrus; historical context, not direct proof of the biblical Exodus.",
-      "accessedAt": "2026-07-24",
+      "note": "Late 19th Dynasty hieratic miscellany (EA 10244, sheet 8): begins the report on pursuing two runaway slaves across the eastern frontier past Tjeku and Migdol of Seti-Merneptah (cols. 19.2–19.8; continued on sheet 9, Y_EA10244-9, cols. 20.1–20.6). Replaces prior link to sheet 2 (Y_EA10244-2, scribal reproaches). Historical context, not direct proof of the biblical Exodus.",
+      "accessedAt": "2026-12-06",
       "topics": [
         "egypt"
       ]
@@ -539,20 +544,20 @@
       "title": "Aramaic Marriage Document from Elephantine",
       "organization": "Brooklyn Museum",
       "year": null,
-      "url": "https://www.brooklynmuseum.org/objects/3488.",
+      "url": "https://www.brooklynmuseum.org/objects/3488",
       "tier": "official-collection",
       "status": "active",
       "verification": "verified",
-      "verifiedAt": "2026-07-24",
+      "verifiedAt": "2026-12-06",
       "maps": [
         "vozvrashchenie"
       ],
       "places": [],
-      "accessedAt": "2026-07-24",
+      "accessedAt": "2026-12-06",
       "topics": [
         "elephantine"
       ],
-      "note": "Official object identity verified by accession 47.218.89; the public route may reject automated clients."
+      "note": "Official object identity verified by accession 47.218.89 (Marriage Document of Ananiah and Tamut, 3 July 449 BCE; trailing period removed from URL)."
     },
     {
       "id": "creation-chronogenealogies",
@@ -620,12 +625,13 @@
       "tier": "institutional-synthesis",
       "status": "active",
       "verification": "verified",
-      "verifiedAt": "2026-07-24",
+      "verifiedAt": "2026-12-06",
       "maps": [
         "ishod"
       ],
       "places": [],
-      "accessedAt": "2026-07-24",
+      "note": "Ministry press release (May 2025) on Tell Abu Saifi, North Sinai: documents Ptolemaic and Roman fortress gates, paved roads, barracks, and late-Roman quicklime kilns, plus an undated trench of an earlier third fortress; not Bronze Age Exodus-period fortifications.",
+      "accessedAt": "2026-12-06",
       "topics": [
         "sinai"
       ]
@@ -639,12 +645,13 @@
       "tier": "official-collection",
       "status": "active",
       "verification": "verified",
-      "verifiedAt": "2026-07-24",
+      "verifiedAt": "2026-12-06",
       "maps": [
         "vozvrashchenie"
       ],
       "places": [],
-      "accessedAt": "2026-07-24",
+      "note": "Pap. Berlin P. 13488A + 13488B (TAD C3.15; Cowley 22): two-shekel collection account listing contributions allocated to Yhw alongside Eshembethel and Anathbethel. SMB Elephantine database and Porten & Yardeni date it to 1 June 400 BCE (Year 5 of Amyrtaeus); earlier scholarship proposed 419 BCE (Year 5 of Darius II).",
+      "accessedAt": "2026-12-06",
       "topics": [
         "elephantine"
       ]
@@ -825,14 +832,15 @@
       "tier": "primary-excavation",
       "status": "active",
       "verification": "verified",
-      "verifiedAt": "2026-07-24",
+      "verifiedAt": "2026-12-06",
       "maps": [
         "avraam"
       ],
       "places": [
         "beersheba"
       ],
-      "accessedAt": "2026-07-24"
+      "note": "Urban salvage report (HA-ESI 137, Kayesar 2025, Permit A-9009): post-1918 British Mandate residential compound with mixed stray Roman/Byzantine sherds; reflects modern Be’er Sheva‘ stratigraphy, not Bronze Age patriarchal layers.",
+      "accessedAt": "2026-12-06"
     },
     {
       "id": "iaa-beersheba-trumpeldor-2024",
@@ -843,14 +851,15 @@
       "tier": "primary-excavation",
       "status": "active",
       "verification": "verified",
-      "verifiedAt": "2026-07-24",
+      "verifiedAt": "2026-12-06",
       "maps": [
         "avraam"
       ],
       "places": [
         "beersheba"
       ],
-      "accessedAt": "2026-07-24"
+      "note": "Urban salvage report (HA-ESI 136, Kayesar 2024, Permit A-8951): Late Roman/early Byzantine wall (4th–5th c. CE) and Ottoman/British Mandate remains; much later than the patriarchal narrative.",
+      "accessedAt": "2026-12-06"
     },
     {
       "id": "iaa-dss-digital-library",
@@ -1021,14 +1030,15 @@
       "tier": "primary-excavation",
       "status": "active",
       "verification": "verified",
-      "verifiedAt": "2026-07-24",
+      "verifiedAt": "2026-12-06",
       "maps": [
         "avraam"
       ],
       "places": [
         "beersheba"
       ],
-      "accessedAt": "2026-07-24"
+      "note": "Final report (HA-ESI 125, Talis 2013, Permit A-6509): Iron Age IIB (8th c. BCE) three-phase extra-mural seasonal buildings c. 130 m SW of Tel Be’er Sheva‘; regional Iron Age II context, not Middle Bronze Age strata.",
+      "accessedAt": "2026-12-06"
     },
     {
       "id": "iaa-nahal-beersheba-west-2015",
@@ -1039,14 +1049,15 @@
       "tier": "primary-excavation",
       "status": "active",
       "verification": "verified",
-      "verifiedAt": "2026-07-24",
+      "verifiedAt": "2026-12-06",
       "maps": [
         "avraam"
       ],
       "places": [
         "beersheba"
       ],
-      "accessedAt": "2026-07-24"
+      "note": "Final report (HA-ESI 127, Talis 2015, Permit A-7111): Iron Age IIA single-stratum hazer settlement (Area A) and Byzantine field walls (Area B), c. 10 km SW of Tel Be’er Sheva‘; not Middle Bronze Age strata.",
+      "accessedAt": "2026-12-06"
     },
     {
       "id": "iaa-siloam-silwan-2014",
@@ -1077,14 +1088,15 @@
       "tier": "primary-excavation",
       "status": "active",
       "verification": "verified",
-      "verifiedAt": "2026-07-24",
+      "verifiedAt": "2026-12-06",
       "maps": [
         "avraam"
       ],
       "places": [
         "beersheba"
       ],
-      "accessedAt": "2026-07-24"
+      "note": "Regional salvage report (HA-ESI 137, Dobrinin 2025, Permit A-9218): late Byzantine (6th–7th c. CE) seasonal one-room dwelling and modern clearance heaps, c. 4 km east of ancient Tel Be’er Sheva‘; not the Bronze/Iron Age tell.",
+      "accessedAt": "2026-12-06"
     },
     {
       "id": "iaa-tel-sheva-campus-2025",
@@ -1095,32 +1107,34 @@
       "tier": "primary-excavation",
       "status": "active",
       "verification": "verified",
-      "verifiedAt": "2026-07-24",
+      "verifiedAt": "2026-12-06",
       "maps": [
         "avraam"
       ],
       "places": [
         "beersheba"
       ],
-      "accessedAt": "2026-07-24"
+      "note": "Preliminary report (HA-ESI 137, Fabian, Gil‘ad, Talis & Aladjem 2025, Permit A-5631): mainly Late Chalcolithic Ghassulian Culture (4500–4000 BCE) underground rooms and pits with sparse Byzantine/modern finds; not Middle Bronze Age strata.",
+      "accessedAt": "2026-12-06"
     },
     {
       "id": "iaa-tel-sheva-chalcolithic",
       "title": "A Chalcolithic Settlement at Tel Sheva‘",
       "organization": "Israel Antiquities Authority",
-      "year": 2017,
+      "year": 2016,
       "url": "https://publications.iaa.org.il/atiqot/vol87/iss1/3/",
       "tier": "peer-reviewed",
       "status": "active",
       "verification": "verified",
-      "verifiedAt": "2026-07-24",
+      "verifiedAt": "2026-12-06",
       "maps": [
         "avraam"
       ],
       "places": [
         "beersheba"
       ],
-      "accessedAt": "2026-07-24"
+      "note": "Y. Abadi-Reiss, ‘Atiqot 87 (2016), pp. 43*–69* (Hebrew) and p. 106 (English summary), DOI 10.70967/2948-040X.1772; corrects prior year 2017.",
+      "accessedAt": "2026-12-06"
     },
     {
       "id": "icr-biblical-age",
@@ -1322,14 +1336,14 @@
       "tier": "official-collection",
       "status": "active",
       "verification": "verified",
-      "verifiedAt": "2026-07-24",
+      "verifiedAt": "2026-12-06",
       "maps": [
         "david",
         "tsari"
       ],
       "places": [],
-      "note": "Official object record preserves the inscription and bibliography; disputed line readings remain disputed.",
-      "accessedAt": "2026-07-24",
+      "note": "Louvre AO 5066 (MNB 752 / MNB 752 BIS; KAI 181), from Diban: Louvre catalog header dates the stele to 830–805 BCE and inscription description notes engraving shortly after 842 BCE. Official object record preserves the inscription and bibliography; disputed line readings remain disputed.",
+      "accessedAt": "2026-12-06",
       "topics": [
         "moab"
       ]
@@ -1509,12 +1523,13 @@
       "tier": "peer-reviewed",
       "status": "active",
       "verification": "verified",
-      "verifiedAt": "2026-07-24",
+      "verifiedAt": "2026-12-06",
       "maps": [
         "ishod"
       ],
       "places": [],
-      "accessedAt": "2026-07-24",
+      "note": "Rzepka, Hudec, Jarmużek & Piorun 2014, PAM 23/1 (Research 2011), pp. 87–108 (ISSN 1234-5415): reports Second Intermediate Period/Hyksos cemetery, early 18th Dynasty settlement, Ramesses III fortress, and Third Intermediate Period remains in Wadi Tumilat; does not establish an Exodus date or event.",
+      "accessedAt": "2026-12-06",
       "topics": [
         "retaba"
       ]
@@ -1600,16 +1615,17 @@
       "title": "Jericho — Tell es-Sultan excavation project",
       "organization": "Sapienza University of Rome / Palestinian MOTA-DACH",
       "year": null,
-      "url": "https://www.antichita.uniroma1.it/eng/jericho-tell-es-sultan",
+      "url": "https://dipantichita.web.uniroma1.it/en/tell-es-sultangerico",
       "tier": "institutional-synthesis",
       "status": "active",
       "verification": "verified",
-      "verifiedAt": "2026-07-24",
+      "verifiedAt": "2026-12-06",
       "maps": [
         "ierrihon"
       ],
       "places": [],
-      "accessedAt": "2026-07-24",
+      "note": "Official Sapienza Dipartimento di Scienze dell’antichità project page (Director: Lorenzo Nigro); replaces migrated/unreachable legacy host www.antichita.uniroma1.it/eng/jericho-tell-es-sultan.",
+      "accessedAt": "2026-12-06",
       "topics": [
         "jericho"
       ]
@@ -1618,17 +1634,18 @@
       "id": "sapienza-jericho-urban-diversity",
       "title": "Jericho from the Neolithic to the Bronze and Iron Ages",
       "organization": "Sapienza University of Rome",
-      "year": 2022,
+      "year": 2023,
       "url": "https://iris.uniroma1.it/handle/11573/1680717",
       "tier": "peer-reviewed",
       "status": "active",
       "verification": "verified",
-      "verifiedAt": "2026-07-24",
+      "verifiedAt": "2026-12-06",
       "maps": [
         "ierrihon"
       ],
       "places": [],
-      "accessedAt": "2026-07-24",
+      "note": "L. Nigro, Proceedings of the 12th ICAANE (Bologna 2021), Vol. 2, Harrassowitz Verlag, Wiesbaden 2023, pp. 399–414, DOI 10.13173/9783447119030.399; corrects prior year 2022 (from IRIS PDF filename).",
+      "accessedAt": "2026-12-06",
       "topics": [
         "jericho"
       ]
@@ -1674,12 +1691,12 @@
       "id": "unesco-canaanite-city-states",
       "title": "Canaanite city-states tentative nomination",
       "organization": "UNESCO World Heritage Centre",
-      "year": null,
+      "year": 2026,
       "url": "https://whc.unesco.org/en/tentativelists/6949/",
       "tier": "institutional-synthesis",
       "status": "active",
       "verification": "verified",
-      "verifiedAt": "2026-07-24",
+      "verifiedAt": "2026-12-06",
       "maps": [
         "avraam"
       ],
@@ -1687,7 +1704,8 @@
         "shechem",
         "hebron"
       ],
-      "accessedAt": "2026-07-24"
+      "note": "UNESCO Tentative List submission Ref. 6949 (submitted 13 January 2026, criteria ii/iii/iv; includes Tell Balata, Tell al-Jib, and Tell el-Rumeida). Per UNESCO disclaimer, Tentative List text is the responsibility of the submitting State Party and is not an inscribed World Heritage listing.",
+      "accessedAt": "2026-12-06"
     },
     {
       "id": "unesco-hebron",
@@ -1829,7 +1847,7 @@
       "map": "avraam",
       "places": [],
       "status": "project-interpretation",
-      "statement": "В проекте жизнь Авраама датируется приблизительно 2166 годом до Р. Х. по традиционной хронологии Ашера (младоземельный подход). При описании находок сохраняются общепринятые археологические обозначения периодов.",
+      "statement": "В проекте рождение Авраама датируется приблизительно 2166 годом до Р. Х. по принятой в Атласе консервативной модели раннего Исхода (Исход ~1446 г. до н. э. по 3 Цар 6:1 и масоретское чтение 430 лет пребывания в Египте по Исх 12:40), а не по хронологии Дж. Ашшера (Annals of the World, 1650/1658; § 64 по изд. Pierce, 2003: рождение Аврама ~1996 г. до н. э., Исход ~1491 г. до н. э., 430 лет в Ханаане и Египте). При описании находок сохраняются общепринятые археологические обозначения периодов.",
       "evidenceSources": [],
       "interpretationSources": [
         "arj-abraham-chronology",
@@ -1837,7 +1855,7 @@
         "creation-chronogenealogies",
         "icr-biblical-age"
       ],
-      "limitations": "Эта дата отражает принятую проектом богословско-хронологическую модель; раскопки не установили абсолютной даты жизни Авраама."
+      "limitations": "Эта дата отражает принятую проектом богословско-хронологическую модель (в Синодальном переводе, LXX и СП Исх 12:40 включает пребывание в Ханаане и Египте, что при Исходе 1446 г. даёт ~1951 г. до н. э., а при Исходе Ашшера 1491 г. — ~1996 г. до н. э.); раскопки не установили абсолютной даты жизни Авраама."
     },
     {
       "id": "babylonian-exile-context",

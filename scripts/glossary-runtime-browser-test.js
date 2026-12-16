@@ -132,6 +132,36 @@ function contentType(filePath) {
   return "text/plain; charset=utf-8";
 }
 
+function conceptFixtureHtml() {
+  return `<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <title>Glossary concept identity consolidation fixture</title>
+  <style>.gtip { display: none; }</style>
+</head>
+<body>
+  <article data-pagefind-body>
+    <p class="reveal" id="concept-krajne">После битвы при <span class="gterm" tabindex="0">Кархемише<span class="gtip">Битва при Кархемише (605 г. до н.э.).</span></span> изменился весь регион.</p>
+    <p class="reveal" id="concept-pactum">Учение о <span class="gterm" tabindex="0" data-term="pactum salutis">вечном совете искупления<span class="gtip">Локальное определение завета искупления.</span></span> и завет искупления раскрываются вместе.</p>
+    <p class="reveal" id="concept-goats-yard">В истории общины козьего двора встречается выражение козий двор.</p>
+    <p class="reveal" id="concept-baptists">Традиция Particular Baptists и партикулярные баптисты разделяют одну историю, а особые баптисты — её калька.</p>
+    <p class="reveal" id="concept-pairs">В богословии обсуждаются regula fidei, antinomianism, well-meant offer и free offer.</p>
+  </article>
+  <script>
+    window.SiteUtils = {
+      initGlossaryTooltips(root) {
+        root.querySelectorAll('.gterm').forEach((term) => {
+          term.dataset.tooltipReady = '1';
+        });
+      }
+    };
+  </script>
+  <script src="/js/glossary.js"></script>
+</body>
+</html>`;
+}
+
 function startServer() {
   const server = http.createServer((request, response) => {
     const url = new URL(request.url, "http://127.0.0.1");
@@ -157,6 +187,15 @@ function startServer() {
         "cache-control": "no-store"
       });
       response.end(gillFixtureHtml());
+      return;
+    }
+
+    if (url.pathname === "/concept-fixture/") {
+      response.writeHead(200, {
+        "content-type": "text/html; charset=utf-8",
+        "cache-control": "no-store"
+      });
+      response.end(conceptFixtureHtml());
       return;
     }
 
@@ -473,6 +512,132 @@ async function portalAssertions(browser, origin, modern, mobile) {
       gill.readyCount,
       gill.totalTerms,
       "all Gill residual terms must enter the shared tooltip initializer"
+    );
+
+    await page.goto(`${origin}/concept-fixture/`, { waitUntil: "networkidle" });
+    await page.waitForFunction(() => {
+      const first = document.querySelector("#concept-krajne .gterm");
+      const last = document.querySelector("#concept-pairs .gterm");
+      return Boolean(
+        first && last &&
+        first.dataset.tooltipReady === "1" &&
+        last.dataset.tooltipReady === "1"
+      );
+    });
+
+    const concept = await page.evaluate(() => {
+      const surface = (node) => Array.from(node.childNodes)
+        .filter((child) => child.nodeType === Node.TEXT_NODE)
+        .map((child) => child.textContent || "")
+        .join("")
+        .trim();
+      const terms = Array.from(document.querySelectorAll("article .gterm"));
+      const dedupedHeadings = [];
+      const seen = new Set();
+      for (const node of terms) {
+        const key = (node.dataset.term || "").trim();
+        if (!key || seen.has(key)) continue;
+        seen.add(key);
+        dedupedHeadings.push((node.dataset.termTitle || "").trim() || key);
+      }
+      const goatsYard = document.querySelector("#concept-goats-yard .gterm");
+      const krajne = document.querySelector("#concept-krajne .gterm");
+      const pactumTerms = Array.from(document.querySelectorAll("#concept-pactum .gterm"));
+      const baptistTerms = Array.from(document.querySelectorAll("#concept-baptists .gterm"));
+      const pairTerms = Array.from(document.querySelectorAll("#concept-pairs .gterm"));
+      return {
+        krajne: krajne ? {
+          surface: surface(krajne),
+          term: krajne.dataset.term,
+          title: krajne.dataset.termTitle,
+          conceptId: krajne.dataset.conceptId,
+        } : null,
+        goatsYard: goatsYard ? {
+          surface: surface(goatsYard),
+          term: goatsYard.dataset.term,
+          title: goatsYard.dataset.termTitle,
+          conceptId: goatsYard.dataset.conceptId,
+        } : null,
+        pactumTerms: pactumTerms.map((n) => ({
+          surface: surface(n),
+          term: n.dataset.term,
+          title: n.dataset.termTitle,
+          conceptId: n.dataset.conceptId,
+        })),
+        baptistTerms: baptistTerms.map((n) => ({
+          surface: surface(n),
+          term: n.dataset.term,
+          title: n.dataset.termTitle,
+          conceptId: n.dataset.conceptId,
+        })),
+        pairTerms: pairTerms.map((n) => ({
+          surface: surface(n),
+          term: n.dataset.term,
+          title: n.dataset.termTitle,
+          conceptId: n.dataset.conceptId,
+        })),
+        dedupedHeadings,
+      };
+    });
+
+    assert.deepEqual(
+      concept.krajne,
+      {
+        surface: "Кархемише",
+        term: "битва при Кархемише",
+        title: "Битва при Кархемише",
+        conceptId: "battle-of-carchemish",
+      },
+      "inflected manual Krajne trigger must retain surface text while resolving to nominative lemma"
+    );
+    assert.deepEqual(
+      concept.goatsYard,
+      {
+        surface: "козьего двора",
+        term: "козий двор",
+        title: "Козий двор",
+        conceptId: "goats-yard",
+      },
+      "inflected Goat's Yard occurrence must retain sentence surface text while normalizing identity and heading"
+    );
+    assert.ok(
+      concept.pactumTerms.length >= 1 &&
+      concept.pactumTerms.every((item) => item.term === "завет искупления" && item.title === "Завет искупления" && item.conceptId === "pactum-salutis"),
+      `legacy data-term="pactum salutis" and Cyrillic synonym must resolve to the same canonical concept: ${JSON.stringify(concept.pactumTerms)}`
+    );
+    assert.deepEqual(
+      concept.baptistTerms,
+      [{
+        surface: "Particular Baptists",
+        term: "партикулярные баптисты",
+        title: "Партикулярные баптисты",
+        conceptId: "particular-baptists",
+      }],
+      "consolidated Particular Baptists synonyms must share one canonical identity and cadence"
+    );
+    assert.deepEqual(
+      concept.pairTerms.map((item) => [item.term, item.conceptId]),
+      [
+        ["правило веры", "regula-fidei"],
+        ["антиномианизм", "antinomianism"],
+        ["искреннее предложение", "well-meant-offer"],
+        ["свободное предложение", "free-offer"],
+      ],
+      "consolidated Latin/English synonyms must resolve to their canonical Russian concepts without merging distinct offers"
+    );
+    assert.deepEqual(
+      concept.dedupedHeadings,
+      [
+        "Битва при Кархемише",
+        "Завет искупления",
+        "Козий двор",
+        "Партикулярные баптисты",
+        "Правило веры",
+        "Антиномианизм",
+        "Искреннее предложение",
+        "Свободное предложение",
+      ],
+      "deduplicated sheet headings must expose only nominative display lemmas"
     );
     assert.deepEqual(pageErrors, [], `page errors: ${pageErrors.join("; ")}`);
 

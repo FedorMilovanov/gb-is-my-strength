@@ -87,6 +87,14 @@ try {
       await page.locator('#gb-hl-topics [data-research-action="topic"][data-value="Исчезнет"]').click();
       assert.equal(await page.locator('.gb-hl-item').count(),1,key+' selected topic displays note');
       await page.locator('.gb-hl-item [data-library-action="delete"]').click();
+      // The click starts an asynchronous serialized storage mutation. Wait
+      // for its real success receipt AND the persisted deletion, not an
+      // arbitrary sleep or a UI projection from an unfinished operation.
+      await page.locator('#gb-hl-panel [data-library-action="undo"]').waitFor({state:'visible',timeout:10000});
+      await page.waitForFunction(()=>{
+        const rows=JSON.parse(localStorage.getItem('gb-reader-notes-v1')||'[]');
+        return !rows.some(row=>row?.id==='qa-note-1');
+      },null,{timeout:10000});
       await page.locator('[data-library-tab="all"]').click();
       assert.equal(await page.locator('.gb-hl-item[data-type="quote"]').count(),1,
         key+' deleting last owner of selected topic must reveal remaining quote');

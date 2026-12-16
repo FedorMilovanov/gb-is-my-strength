@@ -16,6 +16,11 @@ assert.equal(
   'function',
   'article-quiz must export normalizeQuizExplanation() as the single explanation semantic owner',
 );
+assert.equal(
+  runtimeSource.includes("behavior: 'smooth'"),
+  false,
+  'article-quiz launch must scroll synchronously without async smooth-scroll drift under immediate answer clicks',
+);
 
 const thresholdConfig = {
   scores: [

@@ -215,17 +215,35 @@ function validateBackup(payload) {
       hiddenDate: cap(revisit.hiddenDate, 10) },
   };
 }
-function validateRecovery(payload) {
-  const raw=payload?.raw,keys=Object.values(KEYS);
-  if(payload?.format!==RECOVERY_FORMAT||payload.version!==1||!raw||typeof raw!=='object'||Array.isArray(raw)||
-    Object.keys(raw).length!==keys.length||keys.some(k=>!Object.hasOwn(raw,k)||(raw[k]!==null&&typeof raw[k]!=='string')))
-    throw new Error('Некорректная аварийная копия.');
-  return {...raw};
+function validRecoveryRaw(raw) {
+  const keys=Object.values(KEYS);
+  return raw&&typeof raw==='object'&&!Array.isArray(raw)&&Object.keys(raw).length===keys.length&&
+    keys.every(k=>Object.hasOwn(raw,k)&&(raw[k]===null||typeof raw[k]==='string'));
+}
+function validateRecovery(payload,choice) {
+  if(payload?.format!==RECOVERY_FORMAT)throw new Error('Некорректная аварийная копия.');
+  if(payload.version===1&&validRecoveryRaw(payload.raw)&&!Object.hasOwn(payload,'variants'))
+    return {...payload.raw};
+  if(payload.version===2) {
+    const variants=payload.variants;
+    if(variants&&typeof variants==='object'&&!Array.isArray(variants)&&Object.hasOwn(variants,'projection')&&
+       Object.keys(variants).length>=2&&Object.keys(variants).every(k=>
+         ['projection','authority','pending'].includes(k)&&validRecoveryRaw(variants[k]))) {
+      if(!Object.hasOwn(variants,choice))throw new Error('Выберите одну из сохранённых версий данных.');
+      return {...variants[choice]};
+    }
+  }
+  throw new Error('Некорректная аварийная копия.');
 }
 async function serializeRecovery() {
   const result=await window.GBHighlights?.snapshotRaw?.();
   if(!result?.ok)throw new Error('Не удалось прочитать исходные данные. Аварийная копия не создана.');
-  return {format:RECOVERY_FORMAT,version:1,exportedAt:new Date().toISOString(),raw:result.raw};
+  const exportedAt=new Date().toISOString();
+  if(result.authorityRaw||result.pendingRaw)return {format:RECOVERY_FORMAT,version:2,exportedAt,variants:{
+    projection:result.raw,...(result.authorityRaw?{authority:result.authorityRaw}:{}),
+    ...(result.pendingRaw?{pending:result.pendingRaw}:{})
+  }};
+  return {format:RECOVERY_FORMAT,version:1,exportedAt,raw:result.raw};
 }
 async function atomicRecovery(raw,shouldContinue=()=>true) {
   const result=await window.GBHighlights?.restoreRaw?.(raw,shouldContinue);
@@ -390,9 +408,12 @@ export function createLibraryResearch({ overlay, getItems, notify, refresh, isOp
   confirmation.setAttribute('role', 'group');
   confirmation.setAttribute('aria-label', 'Подтверждение импорта');
   const prompt = node('p');
+  const recoveryChoice=document.createElement('select');
+  recoveryChoice.setAttribute('aria-label','Версия данных для восстановления');
+  recoveryChoice.hidden=true;
   const cancel = btn('Отмена', 'cancel-import');
   const confirm = btn('Добавить без замены', 'confirm-import');
-  confirmation.append(prompt, cancel, confirm);
+  confirmation.append(prompt, recoveryChoice, cancel, confirm);
   menu.append(confirmation);
 
   const searchTools = h('#gb-hl-tools');
@@ -637,17 +658,19 @@ export function createLibraryResearch({ overlay, getItems, notify, refresh, isOp
       const url = URL.createObjectURL(blob), a = document.createElement('a');
       a.href = url; a.download = raw?'gb-library-recovery.json':'gb-library-backup.json'; document.body.append(a); a.click(); a.remove();
       setTimeout(() => URL.revokeObjectURL(url), 4000);
-      notify(raw?'Точная аварийная копия сохранена.':'Копия для объединения сохранена.'); return;
+      notify(raw?(payload.version===2?'Сохранены разные версии данных. При восстановлении выберите нужную версию.':'Точная аварийная копия сохранена.'):'Копия для объединения сохранена.'); return;
     }
     if (action === 'import-json') { file.click(); return; }
     if (action === 'cancel-import') { invalidateImport(); return; }
     if (action === 'confirm-import') {
       if (!pendingImport || importInFlight) return;
       const generation=importGeneration, next=pendingImport;
+      const chosen=next.variants?next.variants[recoveryChoice.value]:next.raw;
+      if(next.variants&&!chosen){notify('Выберите версию данных для восстановления.',true);return;}
       importInFlight=true; confirm.disabled=true;
       try {
         const current=()=>generation===importGeneration && pendingImport===next;
-        if(next.recovery) await atomicRecovery(next.raw,current);
+        if(next.recovery) await atomicRecovery(chosen,current);
         else await atomicImport(next.data,current);
         // A commit receipt describes its own transaction, not the current
         // storage after another tab clears or changes it before completion.
@@ -723,9 +746,21 @@ export function createLibraryResearch({ overlay, getItems, notify, refresh, isOp
       const contents = await input.text();
       if (generation !== importGeneration) return;
       const json = JSON.parse(contents);
+      recoveryChoice.hidden=true;recoveryChoice.replaceChildren();
       if(json?.format===RECOVERY_FORMAT) {
-        pendingImport={recovery:true,raw:validateRecovery(json)};
-        prompt.textContent='Точная копия: будут восстановлены только отсутствующие разделы. Если хотя бы один существующий раздел отличается, операция будет отменена. Повреждённый JSON автоматически не восстанавливается.';
+        if(json.version===2) {
+          validateRecovery(json,'projection');
+          const labels={projection:'Данные в локальном хранилище',authority:'Подтверждённая транзакционная версия',pending:'Незавершённая транзакция'};
+          const variants=Object.fromEntries(Object.keys(json.variants).map(key=>[key,validateRecovery(json,key)]));
+          pendingImport={recovery:true,variants};
+          recoveryChoice.append(new Option('Выберите версию',''));
+          for(const key of Object.keys(variants))recoveryChoice.append(new Option(labels[key],key));
+          recoveryChoice.value='';recoveryChoice.hidden=false;
+          prompt.textContent='В копии несколько различающихся версий. Выберите одну явно. Восстановление не заменяет существующие отличающиеся данные.';
+        } else {
+          pendingImport={recovery:true,raw:validateRecovery(json)};
+          prompt.textContent='Точная копия: будут восстановлены только отсутствующие разделы. Если хотя бы один существующий раздел отличается, операция будет отменена. Повреждённый JSON автоматически не восстанавливается.';
+        }
       } else {
         if(input.size>BACKUP_MAX_BYTES)throw new Error('Обычная копия больше 4 МБ.');
         const data=validateBackup(json);

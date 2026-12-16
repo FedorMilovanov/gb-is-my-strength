@@ -28,8 +28,16 @@ on:
       - 'src/lib/asset-version.js'
       - 'scripts/check-print-geometry-contract.js'
       - 'scripts/engine-sweep.mjs'
+      - 'scripts/lib/reader-pdf-*.mjs'
+      - 'scripts/lib/print-uri-geometry.py'
+      - 'scripts/reader-pdf-bundle-contract.mjs'
+      - 'scripts/reader-pdf-projection-contract.mjs'
       - 'scripts/print-paper-pdf-audit.py'
       - 'scripts/print-pagination-contract.mjs'
+      - 'scripts/lib/print-dist-http.mjs'
+      - 'src/runtime/article-quiz.js'
+      - 'scripts/build-pagefind.js'
+      - 'src/runtime/article-interactions.css'
       - 'scripts/print-pagination-raster-audit.py'
       - 'scripts/print-reversible-card-contract.mjs'
       - 'scripts/reader-mobile-print-lock-browser-contract.cjs'
@@ -73,10 +81,25 @@ jobs:
       - run: npx playwright install --with-deps chromium webkit
       - run: |
           sudo apt-get update
-          sudo apt-get install -y poppler-utils python3-pil
+          sudo apt-get install -y poppler-utils python3-pil python3-venv
+      - name: Install exact physical URI parser
+        shell: bash
+        run: |
+          python3 -m venv --system-site-packages "$RUNNER_TEMP/gb-print-uri-venv"
+          "$RUNNER_TEMP/gb-print-uri-venv/bin/python" -m pip install --disable-pip-version-check --no-deps PyMuPDF==1.26.7
+          printf 'GB_PRINT_URI_PYTHON=%s\n' "$RUNNER_TEMP/gb-print-uri-venv/bin/python" >> "$GITHUB_ENV"
+      - name: Prove private PDF publication and byte-to-review parity
+        shell: bash
+        run: |
+          set -o pipefail
+          {
+            node scripts/lib/reader-pdf-manifest-contract.mjs &&
+            node scripts/reader-pdf-bundle-contract.mjs &&
+            node scripts/reader-pdf-projection-contract.mjs
+          } 2>&1 | tee reports/print-paper/pdf-publication-contract.log
       - name: Build exact production-like dist
         id: print_build
-        run: npm run strangler:build:production-like
+        run: npm run strangler:build:production-like && npm run pagefind:build:dist
       - name: Prove Nagornaya adaptive screen controls and print visibility
         if: ${{ !cancelled() && steps.print_build.outcome == 'success' }}
         shell: bash
@@ -124,6 +147,9 @@ jobs:
       - name: Raster-audit the complete physical paper-format matrix
         if: ${{ !cancelled() && (steps.print_matrix.outcome == 'success' || steps.print_matrix.outcome == 'failure') }}
         run: python3 scripts/print-pagination-raster-audit.py reports/print-paper/matrix/paper-formats --out reports/print-paper/paper-formats-raster --require-paper-formats
+      - name: Raster-audit all four Gill linked-card profiles
+        if: ${{ !cancelled() && (steps.print_matrix.outcome == 'success' || steps.print_matrix.outcome == 'failure') }}
+        run: python3 scripts/print-pagination-raster-audit.py reports/print-paper/matrix/gill-linked-card-uri --out reports/print-paper/gill-linked-card-uri-raster --require-gill-linked-card-uri
       - name: Raster-audit reversible-card PDFs
         if: ${{ !cancelled() && (steps.reversible_card.outcome == 'success' || steps.reversible_card.outcome == 'failure') }}
         run: python3 scripts/print-pagination-raster-audit.py reports/print-paper/reversible-card --out reports/print-paper/reversible-card-raster

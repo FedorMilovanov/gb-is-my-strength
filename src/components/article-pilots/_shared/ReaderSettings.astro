@@ -41,10 +41,10 @@
     <div class="hmset-group">
       <span class="hmset-label" id="hmFontLabel">Размер текста <output id="hmFontPercent" aria-live="polite">100%</output></span>
       <div class="hmset-fonttrack" role="group" aria-labelledby="hmFontLabel">
-        <button type="button" class="hmset-font hmset-font--sm" data-fc-action="font-down" aria-label="Уменьшить текст">А−</button>
+        <button type="button" class="hmset-font hmset-font--sm" data-fc-action="font-down" aria-label="А− Уменьшить текст">А−</button>
         <div class="hmset-font-preview"><span>ПРЕДПРОСМОТР</span><strong>Aa — Слово истины</strong></div>
         <div class="hmset-dots" id="hmFontDots" aria-hidden="true" hidden><span class="hmset-dot"></span><span class="hmset-dot"></span><span class="hmset-dot"></span><span class="hmset-dot"></span><span class="hmset-dot"></span></div>
-        <button type="button" class="hmset-font hmset-font--lg" data-fc-action="font-up" aria-label="Увеличить текст">А+</button>
+        <button type="button" class="hmset-font hmset-font--lg" data-fc-action="font-up" aria-label="А+ Увеличить текст">А+</button>
       </div>
     </div>
 
@@ -194,6 +194,8 @@
     .hmset-footer button{flex:1;min-height:44px;border-radius:10px;border:1px solid var(--color-border,#e5e2dc);font:700 12px "Source Sans 3",system-ui,sans-serif;cursor:pointer}
     .hmset-reset{background:var(--color-surface-muted,#f4f2ed);color:var(--color-text-muted,#6a6a6a)}
     .hmset-done{background:var(--color-accent,#7a2e2e);color:white;border-color:transparent}
+    :global(html.dark) .hmset-done,
+    :global(html[data-reader-theme="dark"]) .hmset-done{color:#1c0e14}
     .hmset-advanced{padding:9px 0}
     @media(min-width:1200px){.hmsettings .hmsheet-panel{max-height:75dvh;border-radius:18px}.hmsettings .hmsheet-head{padding:12px}.hmset-scroll{padding:4px 14px}.hmset-footer{padding:10px 14px}}
     @media(prefers-reduced-motion:reduce){.hmset-btn,.hmsettings .hmsheet-panel,.hmsettings .hmsheet-backdrop{transition:none}}

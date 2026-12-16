@@ -40,6 +40,8 @@ const NON_BLOCKING_DIST_DEPENDENCIES = new Map([
   ['scripts/dist-publication-audit.js', { evidenceToken: 'nagornaya/chast-1/index.html', access: 'reader' }],
   ['scripts/gill-pre-v16-submenu-regression-audit.js', { evidenceToken: 'articles/dzhon-gill-istoricheskiy-kontekst/index.html', access: 'fixture-or-contract' }],
   ['scripts/nagornaya-bar-asset-browser-test.js', { evidenceToken: 'nagornaya/chast-1/index.html', access: 'fixture-or-contract' }],
+  ['scripts/deployment-provenance-contract-test.mjs', { evidenceToken: 'nagornaya/istochniki/index.html', access: 'fixture-or-contract' }],
+  ['scripts/release-candidate-lib.mjs', { evidenceToken: 'nagornaya/istochniki/index.html', access: 'reader' }],
 ]);
 
 function read(relativePath) {
@@ -320,6 +322,14 @@ const mutations = [
     target.classification = 'unknown-blocker';
     target.quarantineImpact = 'owner-decision-required';
     copy.summary.dependencyUnknownBlockers++;
+  }],
+  ['release dist reader reclassified as legacy writer', (copy) => {
+    const target = copy.dependencies.find((item) => item.path === 'scripts/release-candidate-lib.mjs');
+    target.access = 'writer';
+  }],
+  ['release fixture classified as quarantine dependency', (copy) => {
+    const target = copy.dependencies.find((item) => item.path === 'scripts/deployment-provenance-contract-test.mjs');
+    target.classification = 'migration-reference-only';
   }],
   ['obsolete writer reintroduction', (copy) => {
     copy.dependencies.push({

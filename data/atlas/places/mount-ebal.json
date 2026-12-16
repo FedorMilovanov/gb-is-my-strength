@@ -5,8 +5,7 @@
     "he": "הַר עֵיבָל"
   },
   "type": "mountain",
-  "parentId": "mount-ebal",
-  "notes": "SUB-LOCATION: проверить parentId",
+  "notes": "SUB-LOCATION: проверить parentId | self-parent removed (место самостоятельное); rank 2→3 для G2 atlas-labels (7u от shechem)",
   "placements": {
     "levant": {
       "x": 628,
@@ -52,5 +51,5 @@
     "Josh 8:30",
     "Josh 8:33"
   ],
-  "rank": 2
+  "rank": 3
 }

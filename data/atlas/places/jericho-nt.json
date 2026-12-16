@@ -1,7 +1,8 @@
 {
   "id": "jericho-nt",
   "names": {
-    "ru": "Иерихон новозаветный"
+    "ru": "Иерихон новозаветный",
+    "gr": "Ἰεριχώ"
   },
   "type": "city",
   "placements": {
@@ -20,7 +21,7 @@
   "needsReview": false,
   "sameAs": {
     "openbible": "jericho-2",
-    "wikidata": "Q5687"
+    "wikidata": "Q2460244"
   },
   "identifications": [
     {

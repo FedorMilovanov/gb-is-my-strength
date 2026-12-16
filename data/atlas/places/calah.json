@@ -18,5 +18,33 @@
       "localId": "calah"
     }
   ],
-  "needsReview": true
+  "needsReview": false,
+  "sameAs": {
+    "wikidata": "Q237614",
+    "pleiades": "https://pleiades.stoa.org/places/894019"
+  },
+  "identifications": [
+    {
+      "status": "consensus",
+      "label": "Nimrud (Kalhu)",
+      "lat": 36.098056,
+      "lng": 43.328889,
+      "score": 1000,
+      "sources": [
+        {
+          "ref": "Wikidata Q237614; Pleiades 894019 (UNESCO Tentative List, 2000)",
+          "level": "B"
+        }
+      ]
+    }
+  ],
+  "geo": {
+    "lat": 36.098056,
+    "lng": 43.328889
+  },
+  "bibleRefs": [
+    "Gen 10:11",
+    "Gen 10:12"
+  ],
+  "notes": "Ассирийский Калху (Нимруд), столица Ассирии; разрушен в 612 до н.э. Место находки Чёрного обелиска Салманасара III (BM 118885)."
 }

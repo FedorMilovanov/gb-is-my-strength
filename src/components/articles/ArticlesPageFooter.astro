@@ -5,6 +5,7 @@
  * Contains the accuracy feedback block, copyright footer, native top anchor and
  * the existing SW registration tag as first-class Astro markup. No raw HTML imports.
  */
+import { assetUrl } from '@/lib/asset-version.js';
 ---
 <!-- FOOTER -->
 
@@ -50,4 +51,4 @@
       <a href="/about/">Об авторе</a>
       <a href="#main-content">К началу каталога ↑</a>
     </footer>
-<script src="../js/sw-register.js?v=921dd6a2" defer is:inline></script>
+<script src={assetUrl('js/sw-register.js')} defer is:inline></script>
