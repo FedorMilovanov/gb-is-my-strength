@@ -244,6 +244,7 @@ try:
                     if js:page.locator("#editionTheme").select_option(mode)
                     register=page.locator(".tone-register .tone-entry")
                     record(f"{engine}/{w}/{mode}/{js}/tone-register",register.count()==8 and page.locator(".tone-structure > div").count()==5 and page.locator("#tony svg").count()==0)
+                    record(f"{engine}/{w}/{mode}/{js}/tone-number-clearance",register.evaluate_all("""els=>els.every(e=>{const r=document.createRange(),n=e.querySelector('.tone-number'),t=e.querySelector('.tone-recitation');r.selectNodeContents(n);const a=r.getBoundingClientRect();r.selectNodeContents(t);const b=r.getBoundingClientRect();return b.left-a.right>=8})"""))
                     expected=["фа — соль — ля","до — ре — фа","соль — ля — до","ля — соль — ля","фа — ля — до","фа — соль — ля","до — си — до — ре","соль — ля — до"]
                     for i,notes in enumerate(expected):
                         d=register.nth(i);summary=d.locator("summary")
@@ -280,7 +281,8 @@ try:
                     record(f"{engine}/{w}/{mode}/{js}/russian-entry",section.is_visible() and page.evaluate("location.hash")=="#russian-hymnody")
                     records=section.locator(".russian-record")
                     record(f"{engine}/{w}/{mode}/{js}/russian-dates",records.count()==3 and records.locator(".russian-year").all_inner_texts()==["1902","1923","1928"])
-                    record(f"{engine}/{w}/{mode}/{js}/russian-sources",records.locator("a[href]").evaluate_all("(a)=>a.map(e=>e.getAttribute('href'))")==["https://azbyka.org/otechnik/pravoslavnye-zhurnaly/missionerskoe-obozrenie-1903-g-1-polugodie/9_8","https://search.rsl.ru/ru/record/01009808197","https://search.rsl.ru/ru/record/01008995379"])
+                    record(f"{engine}/{w}/{mode}/{js}/russian-sources",records.locator("a[href]").evaluate_all("(a)=>a.map(e=>e.getAttribute('href'))")==["https://azbyka.org/otechnik/pravoslavnye-zhurnaly/missionerskoe-obozrenie-1903-g-1-polugodie/9_18","https://search.rsl.ru/ru/record/01009808197","https://search.rsl.ru/ru/record/01008995379"])
+                    record(f"{engine}/{w}/{mode}/{js}/russian-shelfmarks",section.locator(".russian-shelfmark").all_inner_texts()==["Шифр РГБ: RZ С/А-4100","Шифр РГБ: MZ МЗ 189/1345"])
                     record(f"{engine}/{w}/{mode}/{js}/russian-honesty",section.locator("img,svg,button,audio,video").count()==0 and "не полный каталог" in section.inner_text())
                     record(f"{engine}/{w}/{mode}/{js}/russian-reflow",records.evaluate_all("(els)=>els.every(e=>{const r=e.getBoundingClientRect();return r.left>=0 && r.right<=innerWidth+1 && e.scrollWidth<=e.clientWidth+1})"))
                     record(f"{engine}/{w}/{mode}/{js}/gusli-chronology",page.locator(".chronicle tbody tr").last.locator(".year").inner_text()=="1902" and page.locator("#hronika .head-row").inner_text().find("II–XX")>=0 and page.locator("#hronika a[href='#russian-hymnody']").count()==1)
