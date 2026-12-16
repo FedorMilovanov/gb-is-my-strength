@@ -1,8 +1,47 @@
-"""Exercise the W11 staging transformation without Astro or network access."""
+"""Test the W13 single-route and canonical preference-owner staging contract."""
 from pathlib import Path
 from tempfile import TemporaryDirectory
 import unittest
-from stage_music import ARTICLE, LEGACY_READER, NATIVE_ROUTE, OVERVIEWS, preview_html, stage_music
+from stage_music import (
+    ARTICLE, LEGACY_READER, NATIVE_ROUTE, OVERVIEWS, PREFERENCE_KEY,
+    bind_canonical_preview_js, bind_canonical_theme_css,
+    bind_canonical_theme_html, preview_html, stage_music,
+)
+
+BOOTSTRAP = """<script>
+try {
+  var a=JSON.parse(localStorage.getItem('gb:arena:music:preferences:v1')||'{}')||{};
+  var c=JSON.parse(localStorage.getItem('gb:reader-preferences:v1')||'{}')||{};
+  document.documentElement.setAttribute('data-theme',a.theme||c.theme||'light');
+} catch (_) {}
+</script>"""
+
+PREVIEW_JS = """(function () {
+  'use strict';
+  var root = document.documentElement;
+  var PREFS = 'gb:arena:music:preferences:v1';
+  function preferences() { return {}; }
+  function setPreferences(patch) { return {}; }
+  function getBookmark(id) { return false; }
+  function setBookmark(id, value) {}
+  // The same disclosure controller owns both navigation bars, without competing listeners.
+  var disclosures = [];
+  function openDialog() {}
+  function closeDialog() {}
+  window.GBMusicPreview = {preferences:preferences,setPreferences:setPreferences,getBookmark:getBookmark,setBookmark:setBookmark,openDialog:openDialog,closeDialog:closeDialog};
+})();"""
+
+def overview_fixture(rel, href):
+    return f'''<!doctype html>
+<html lang="ru"><head>
+<meta name="robots" content="noindex, nofollow">
+{BOOTSTRAP}
+<link rel="stylesheet" href="/fonts/fonts.css">
+</head><body>
+<a href="{href}">Article</a>
+<select id="editionTheme"></select>
+<script src="../js/preview-ui.js?v=test"></script>
+</body></html>'''
 
 
 class RoutingContract(unittest.TestCase):
@@ -22,22 +61,59 @@ class RoutingContract(unittest.TestCase):
         with self.assertRaises(ValueError):
             preview_html('<meta name="robots" content="noindex"><body data-pagefind-body><a href="history/iustin.html">A</a></body>', 'index.html')
 
-    def test_staged_topology_and_body_preservation(self):
+    def test_canonical_theme_html_order_and_legacy_removal(self):
+        html = overview_fixture('index.html', 'history/iustin.html')
+        result = bind_canonical_theme_html(html, 'index.html')
+        self.assertNotIn(PREFERENCE_KEY, result)
+        self.assertNotIn('data-theme=', result)
+        self.assertLess(result.index('reader-preferences-head.js'), result.index('/fonts/fonts.css'))
+        self.assertLess(result.index('reader-preferences.js'), result.index('preview-ui.js'))
+        self.assertIn('data-pagefind-ignore="all"', preview_html(html, 'index.html')[0])
+
+    def test_canonical_css_uses_only_reader_theme(self):
+        css = 'html[data-theme="dark"] .a{color:red}[data-theme-set]{display:block}'
+        result, count = bind_canonical_theme_css(css, 'dept.css')
+        self.assertEqual(count, 1)
+        self.assertIn('html[data-reader-theme="dark"]', result)
+        self.assertIn('[data-theme-set]', result)
+        self.assertNotIn('html[data-theme=', result)
+
+    def test_canonical_preview_runtime_keeps_dialog_only(self):
+        result = bind_canonical_preview_js(PREVIEW_JS)
+        self.assertNotIn(PREFERENCE_KEY, result)
+        self.assertNotIn('function preferences(', result)
+        self.assertNotIn('function setPreferences(', result)
+        self.assertIn('window.GBMusicPreview = {openDialog:openDialog,closeDialog:closeDialog};', result)
+        self.assertIn('owner.setTheme(editionTheme.value', result)
+        self.assertIn('owner.subscribe(sync)', result)
+
+    def test_staged_w07_topology_body_and_canonical_owner(self):
         with TemporaryDirectory() as tmp:
             root = Path(tmp)
             source, static = root / 'source', root / 'public' / 'music'
             body_file = root / 'src' / 'components' / 'music-native-preview' / 'iustin-demo.html'
-            payload = '<h2 id="sources">Источники</h2><p>Текст</p>'
+            payload = '<h2 id="sources">Источники</h2><p>Текст</p><a href="/about/">О проекте</a>'
             for rel in OVERVIEWS:
                 p = source / rel
                 p.parent.mkdir(parents=True, exist_ok=True)
                 href = ARTICLE if rel == 'index.html' else '../' + ARTICLE
-                p.write_text(f'<meta name="robots" content="noindex"><body><a href="{href}">A</a></body>', encoding='utf-8')
+                p.write_text(overview_fixture(rel, href), encoding='utf-8')
             for rel in LEGACY_READER | {ARTICLE, 'img/cover.jpg'}:
                 p = source / rel
                 p.parent.mkdir(parents=True, exist_ok=True)
                 p.write_text(f'<article class="rd-body">{payload}</article>' if rel == ARTICLE else 'asset', encoding='utf-8')
-            counts = stage_music(source, static, body_file)
+            for rel in ('css/dept.css', 'psalms/css/main.css'):
+                p = source / rel
+                p.parent.mkdir(parents=True, exist_ok=True)
+                p.write_text('html[data-theme="dark"] .a{color:red}', encoding='utf-8')
+            js = source / 'js/preview-ui.js'
+            js.parent.mkdir(parents=True, exist_ok=True)
+            js.write_text(PREVIEW_JS, encoding='utf-8')
+
+            tracked_body = root / 'tracked' / 'iustin-demo.html'
+            tracked_body.parent.mkdir(parents=True, exist_ok=True)
+            tracked_body.write_text(payload, encoding='utf-8')
+            counts = stage_music(source, static, body_file, tracked_body)
             self.assertEqual(counts, {rel: 1 for rel in OVERVIEWS})
             self.assertEqual({p.relative_to(static).as_posix() for p in static.rglob('*.html')}, OVERVIEWS)
             self.assertEqual(body_file.read_text(encoding='utf-8'), payload)
@@ -45,6 +121,11 @@ class RoutingContract(unittest.TestCase):
             self.assertFalse(any((static / rel).exists() for rel in LEGACY_READER))
             self.assertTrue((static / 'img/cover.jpg').is_file())
             self.assertTrue(all(NATIVE_ROUTE in (static / rel).read_text(encoding='utf-8') for rel in OVERVIEWS))
+            self.assertTrue(all('reader-preferences-head.js' in (static / rel).read_text(encoding='utf-8') for rel in OVERVIEWS))
+            self.assertTrue(all('reader-preferences.js' in (static / rel).read_text(encoding='utf-8') for rel in OVERVIEWS))
+            self.assertNotIn(PREFERENCE_KEY, (static / 'js/preview-ui.js').read_text(encoding='utf-8'))
+            self.assertIn('data-reader-theme=', (static / 'css/dept.css').read_text(encoding='utf-8'))
+            self.assertIn('data-reader-theme=', (static / 'psalms/css/main.css').read_text(encoding='utf-8'))
 
     def test_reject_unknown_html(self):
         with TemporaryDirectory() as tmp:

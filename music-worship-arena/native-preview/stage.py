@@ -1,46 +1,96 @@
-"""Stage native Reader proof into an explicitly disposable, clean MAIN checkout.
+"""Stage the CANTUS article into a disposable checkout of exact current MAIN.
 
-Never run this against the production checkout or another agent's workspace.
-The ordinary GB build and registry are not modified by the committed proof.
+Never run against the production checkout or another agent's workspace.
+No production route registry, shared Reader runtime, or deployment is changed.
 """
 from pathlib import Path
-import argparse, shutil, subprocess, json
+import argparse
+import json
+import shutil
+import subprocess
 from stage_music import stage_music
 
-P=Path(__file__).resolve().parent
-ARENA=P.parents[1]
-MAIN_SHA="7de3dfafc06a7b47a8902dd52b565997db2fbcff"
-parser=argparse.ArgumentParser(description=__doc__)
-parser.add_argument("--disposable-checkout",required=True,type=Path)
-args=parser.parse_args()
-target=args.disposable_checkout.resolve()
-def git(root,*cmd):
-    return subprocess.check_output(["git",*cmd],cwd=root,text=True).strip()
-if target==ARENA or not (target/".git").exists():
+P = Path(__file__).resolve().parent
+ARENA = P.parent
+REPO = ARENA.parent
+MAIN_SHA = "7d98a58c11479c8e4a1f8c440b31a2ebb5bcc47f"
+CANTUS_SOURCE_SHA = "9f4c5cf4ef9ddca8ea40f1dace96657eba67e99c"
+ROUTE = "/music-native-preview/iustin/"
+ROUTE_SOURCE = "src/pages/music-native-preview/iustin/index.astro"
+
+parser = argparse.ArgumentParser(description=__doc__)
+parser.add_argument("--disposable-checkout", required=True, type=Path)
+args = parser.parse_args()
+target = args.disposable_checkout.resolve()
+
+
+def git(root, *cmd):
+    return subprocess.check_output(["git", *cmd], cwd=root, text=True).strip()
+
+
+if target == REPO or not (target / ".git").exists():
     raise SystemExit("A separate disposable Git checkout is required")
-if git(target,"rev-parse","HEAD")!=MAIN_SHA:
+if git(target, "rev-parse", "HEAD") != MAIN_SHA:
     raise SystemExit("MAIN SHA mismatch; update the proof deliberately before running on a new base")
-if git(target,"status","--porcelain"):
+if git(target, "status", "--porcelain"):
     raise SystemExit("Target checkout must be clean")
-route=target/"src/pages/music-native-preview/iustin"
-static=target/"public/music-worship-arena/music"
-body_file=target/"src/components/music-native-preview/iustin-demo.html"
-config=target/"astro.music-preview.config.mjs"
+source_check = subprocess.run(
+    ["git", "diff", "--quiet", CANTUS_SOURCE_SHA, "HEAD", "--", "music-worship-arena/music"],
+    cwd=REPO,
+)
+if source_check.returncode == 1:
+    raise SystemExit("CANTUS source tree differs from the pinned W07.2 source")
+if source_check.returncode != 0:
+    raise SystemExit("Could not verify the pinned CANTUS source tree")
+
+route_source = REPO / "src/pages/music-native-preview/iustin"
+component_source = REPO / "src/components/music-native-preview/iustin-demo.html"
+manifest_source = REPO / "migration/page-ownership.json"
+route = target / "src/pages/music-native-preview/iustin"
+static = target / "public/music-worship-arena/music"
+body_file = target / "src/components/music-native-preview/iustin-demo.html"
+config = target / "astro.music-preview.config.mjs"
+manifest_target = target / "migration/page-ownership.json"
 if route.exists() or static.exists() or config.exists() or body_file.parent.exists():
     raise SystemExit("Preview paths already exist")
-source=P.parent/"music"
-for name in ["css","js","data","images","fonts","icons"]:
-    if not (target/name).is_dir(): raise SystemExit("Checkout missing "+name)
-if not (target/"node_modules/astro/bin/astro.mjs").is_file():
+if not route_source.is_dir() or not (route_source / "index.astro").is_file():
+    raise SystemExit("Canonical native Astro route source is missing")
+if not component_source.is_file():
+    raise SystemExit("Canonical native article body component is missing")
+if not manifest_source.is_file() or not manifest_target.parent.is_dir():
+    raise SystemExit("Page ownership manifest is missing from branch or disposable checkout")
+ownership = json.loads(manifest_source.read_text(encoding="utf-8"))
+meta = ownership.get("routes", {}).get(ROUTE, {})
+if meta.get("owner") != "astro-noindex" or meta.get("status") != "build-only" or meta.get("source") != ROUTE_SOURCE:
+    raise SystemExit("Native preview route must be registered as astro-noindex/build-only")
+
+for name in ["css", "js", "data", "fonts", "icons"]:
+    if not (target / name).is_dir():
+        raise SystemExit("Checkout missing " + name)
+for name in ["reader-preferences-head.js", "reader-preferences.js"]:
+    if not (target / "js" / name).is_file():
+        raise SystemExit("Checkout missing canonical preference owner: " + name)
+if not (target / "node_modules/astro/bin/astro.mjs").is_file():
     raise SystemExit("Install exact package-lock dependencies first")
-counts=stage_music(source,static,body_file)
-route.mkdir(parents=True)
-for name in ["index.astro","series-cantus.css"]:
-    shutil.copy2(P/name,route/name)
-for name in ["css","js","data","images","fonts","icons"]:
-    shutil.copytree(target/name,target/"public"/name,dirs_exist_ok=True)
-for name in ["favicon.ico","favicon-48.png","favicon-120.png","apple-touch-icon.png","manifest.json"]:
-    f=target/name
-    if f.exists():shutil.copy2(f,target/"public"/name)
-shutil.copy2(P/config.name,config)
-print(json.dumps({"main":MAIN_SHA,"arena":git(ARENA,"rev-parse","HEAD"),"route":str(route),"rewrittenLinks":counts},ensure_ascii=False))
+
+counts = stage_music(ARENA / "music", static, body_file, component_source)
+shutil.copytree(route_source, route)
+shutil.copy2(manifest_source, manifest_target)
+for name in ["css", "js", "data", "fonts", "icons"]:
+    shutil.copytree(target / name, target / "public" / name, dirs_exist_ok=True)
+for name in ["favicon.ico", "favicon-48.png", "favicon-120.png", "apple-touch-icon.png", "manifest.json"]:
+    f = target / name
+    if f.exists():
+        shutil.copy2(f, target / "public" / name)
+shutil.copy2(P / "astro.music-preview.config.mjs", config)
+
+print(json.dumps({
+    "main": MAIN_SHA,
+    "cantusSource": CANTUS_SOURCE_SHA,
+    "arena": git(REPO, "rev-parse", "HEAD"),
+    "route": str(route),
+    "routeOwnership": {"owner": meta["owner"], "status": meta["status"]},
+    "rewrittenLinks": counts,
+    "canonicalThemeOwner": True,
+    "legacyReaderRuntimeExcluded": True,
+}, ensure_ascii=False))

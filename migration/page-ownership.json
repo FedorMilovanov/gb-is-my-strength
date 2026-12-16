@@ -1,6 +1,6 @@
 {
   "version": 2,
-  "updated": "2026-11-22",
+  "updated": "2026-12-16",
   "description": "Build-time strangler ownership manifest. Production GitHub Pages serves Astro/strangler dist. owner=astro means output is generated from src/pages and must not be overwritten by legacy copy. status=production-dist means the route is allowed in production after its route and release gates pass.",
   "routes": {
     "/updates/": {
@@ -698,6 +698,12 @@
       "source": "src/pages/bible-history-archaeology/index.astro",
       "risk": 2,
       "status": "production-dist"
+    },
+    "/music-native-preview/iustin/": {
+      "owner": "astro-noindex",
+      "source": "src/pages/music-native-preview/iustin/index.astro",
+      "risk": 2,
+      "status": "build-only"
     }
   }
 }

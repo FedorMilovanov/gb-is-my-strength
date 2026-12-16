@@ -9,14 +9,14 @@ R=Path(sys.argv[1]).resolve()
 OUT=Path(sys.argv[2]).resolve()
 NODE=Path(sys.argv[3]).resolve()
 OUT.mkdir(parents=True,exist_ok=True)
-assert subprocess.check_output(["git","rev-parse","HEAD"],cwd=R,text=True).strip()=="7de3dfafc06a7b47a8902dd52b565997db2fbcff"
+assert subprocess.check_output(["git","rev-parse","HEAD"],cwd=R,text=True).strip()=="7d98a58c11479c8e4a1f8c440b31a2ebb5bcc47f"
 assert (R/"src/pages/music-native-preview/iustin/series-cantus.css").is_file()
 with socket.socket() as sock:sock.bind(("127.0.0.1",0));port=sock.getsockname()[1]
 url=f"http://127.0.0.1:{port}/music-native-preview/iustin/"
 env=os.environ.copy();env["ASTRO_TELEMETRY_DISABLED"]="1";env["PATH"]=str(NODE.parent)+os.pathsep+env["PATH"]
 results=[]
 with (OUT/"astro.log").open("w",encoding="utf-8") as f:
-    server=subprocess.Popen([str(NODE),"node_modules/astro/bin/astro.mjs","dev","--config","astro.music-preview.config.mjs","--host","127.0.0.1","--port",str(port)],cwd=R,env=env,stdout=f,stderr=subprocess.STDOUT)
+    server=subprocess.Popen([str(NODE),"node_modules/astro/bin/astro.mjs","dev","--config","astro.music-preview.config.mjs","--force","--host","127.0.0.1","--port",str(port)],cwd=R,env=env,stdout=f,stderr=subprocess.STDOUT)
     try:
         for i in range(45):
             if server.poll() is not None:raise RuntimeError("Astro exited")

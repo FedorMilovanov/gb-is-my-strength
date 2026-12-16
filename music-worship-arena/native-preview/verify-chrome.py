@@ -9,10 +9,11 @@ if len(sys.argv) != 4:
     raise SystemExit("Usage: python verify-chrome.py DISPOSABLE_MAIN_CHECKOUT EVIDENCE_DIR NODE_EXECUTABLE")
 R, OUT, NODE = map(lambda x: Path(x).resolve(), sys.argv[1:])
 OUT.mkdir(parents=True, exist_ok=True)
-MAIN = "7de3dfafc06a7b47a8902dd52b565997db2fbcff"
+MAIN = "7d98a58c11479c8e4a1f8c440b31a2ebb5bcc47f"
 assert subprocess.check_output(["git","rev-parse","HEAD"], cwd=R, text=True).strip() == MAIN
 css = R/"src/pages/music-native-preview/iustin/series-cantus.css"
-assert css.read_bytes() == Path(__file__).with_name("series-cantus.css").read_bytes(), "Staged CSS differs from candidate"
+repo_root = Path(__file__).resolve().parents[2]
+assert css.read_bytes() == (repo_root/"src/pages/music-native-preview/iustin/series-cantus.css").read_bytes(), "Staged CSS differs from canonical branch source"
 report = {"main":MAIN,"css_sha256":hashlib.sha256(css.read_bytes()).hexdigest(),"results":[]}
 def save():
     report["total"] = len(report["results"])
@@ -39,6 +40,22 @@ def close_panel(p, overlay, selector):
     overlay.locator(selector).click(timeout=5000)
     expect(overlay).to_have_attribute("aria-hidden","true",timeout=5000)
     p.wait_for_timeout(250)
+
+def wait_mobile_part_toc_ready(p):
+    """Wait for the real Gill/WebKit activation boundary, never force a click."""
+    p.wait_for_function("""() => {
+      const trigger = document.getElementById('mobPartTocBtn');
+      const overlay = document.getElementById('partTocOverlay');
+      return trigger && overlay && trigger.isConnected && overlay.isConnected &&
+        trigger.dataset.gbActivationBoundary === '1' &&
+        trigger.getAttribute('aria-controls') === overlay.id &&
+        trigger.getAttribute('aria-expanded') === 'false' &&
+        overlay.getAttribute('aria-hidden') === 'true' &&
+        !overlay.classList.contains('is-open') && !trigger.disabled &&
+        trigger.getClientRects().length > 0 &&
+        !trigger.closest('[inert],[hidden],[aria-hidden="true"]') &&
+        getComputedStyle(trigger).visibility === 'visible';
+    }""", timeout=5000)
 with socket.socket() as sock:
     sock.bind(("127.0.0.1",0))
     port=sock.getsockname()[1]
@@ -47,7 +64,7 @@ env=os.environ.copy()
 env["ASTRO_TELEMETRY_DISABLED"]="1"
 env["PATH"]=str(NODE.parent)+os.pathsep+env["PATH"]
 with (OUT/"astro.log").open("w",encoding="utf-8") as log:
-    server=subprocess.Popen([str(NODE),"node_modules/astro/bin/astro.mjs","dev","--config","astro.music-preview.config.mjs","--host","127.0.0.1","--port",str(port)],cwd=R,env=env,stdout=log,stderr=subprocess.STDOUT)
+    server=subprocess.Popen([str(NODE),"node_modules/astro/bin/astro.mjs","dev","--config","astro.music-preview.config.mjs","--force","--host","127.0.0.1","--port",str(port)],cwd=R,env=env,stdout=log,stderr=subprocess.STDOUT)
     try:
         for i in range(45):
             if server.poll() is not None: raise RuntimeError("Astro exited")
@@ -86,8 +103,11 @@ with (OUT/"astro.log").open("w",encoding="utf-8") as log:
                                 close_panel(p,overlay,".toc-sheet__head [data-overlay-close]")
                                 record(case,"settingsClose",True)
                                 if w<1440:
+                                    wait_mobile_part_toc_ready(p)
                                     overlay=p.locator("#partTocOverlay")
-                                    open_panel(p,p.locator("#mobPartTocBtn"),overlay)
+                                    trigger=p.locator("#mobPartTocBtn")
+                                    open_panel(p,trigger,overlay)
+                                    expect(trigger).to_have_attribute("aria-expanded","true",timeout=5000)
                                     paint=panel_paint(overlay.locator(".toc-sheet"))
                                     record(case,"partTocPaint",same(paint),paint)
                                     if engine=="chromium":
@@ -99,6 +119,7 @@ with (OUT/"astro.log").open("w",encoding="utf-8") as log:
                                     paint=panel_paint(series.locator(".toc-sheet"))
                                     record(case,"seriesTocPaint",same(paint),paint)
                                     close_panel(p,series,".toc-sheet__handle")
+                                    expect(trigger).to_have_attribute("aria-expanded","false",timeout=5000)
                                     record(case,"seriesTocClose",True)
                                 else:
                                     rail=p.locator(".gbs-rail")
