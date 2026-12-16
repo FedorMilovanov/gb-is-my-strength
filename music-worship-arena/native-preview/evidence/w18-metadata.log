@@ -1,0 +1,102 @@
+
+> gb-is-my-strength@1.6.3 migration:metadata:check:strict
+> npm run route:profiles:check -- --strict && npm run migration:matrix:check -- --strict && npm run content:sources:check -- --strict && npm run surface:registry:check
+
+
+> gb-is-my-strength@1.6.3 route:profiles:check
+> node scripts/check-route-profiles.js --strict
+
+Ôä╣´©Å route:profiles:check uses the effective registry-driven route profile contract.
+Legacy authority shape contract: 12/12 mutation cases passed
+=== Route Profile Contract Audit ===
+Mode: STRICT
+Policy: every owned route is validated from registry data; route names never create exemptions.
+
+Routes checked: 115
+Production Astro routes: 115
+Explicit semantic edit protections: 56
+
+Ô£à Route profiles agree with ownership, matrix, explicit legacy authority and actual source contracts
+
+> gb-is-my-strength@1.6.3 migration:matrix:check
+> node scripts/check-route-migration-matrix.js --strict
+
+Ôä╣´©Å migration:matrix:check uses the effective registry-driven runtime matrix contract.
+=== Route Migration Matrix Contract Audit ===
+Mode: STRICT
+Policy: semantic edit protection never exempts a production route from runtime registration.
+
+=== Route Migration Matrix Contract ===
+Mode: CHECK EFFECTIVE
+Production Astro routes: 115
+Explicit raw overrides: 54
+Effective runtime contracts: 115
+Contracts derived in memory: 61
+Additional owned overrides: 0
+Source-only markers normalized in memory: 0
+Ôä╣´©Å Raw matrix intentionally stores overrides; missing production contracts are derived from ownership + profiles.
+  + /updates/
+  + /articles/anatomiya-padeniya-pyat-stadiy/
+  + /articles/cerkovnaya-disciplina-vlast-granicy-zashchita/
+  + /articles/kogda-uhodit-kogda-ostavatsya/
+  + /articles/nesovershennyy-chelovek-v-nesovershennoy-cerkvi/
+  + /articles/priznaki-zdorovoy-cerkvi/
+  + /articles/sem-tipov-razlichenie-uchiteley/
+  + /articles/teksty-pisaniya-kotorymi-manipuliruyut/
+  + /articles/vernye-i-neizvestnye-zdorovoe-pastyrstvo/
+  + /articles/chto-bibliya-nazyvaet-serdcem/
+  + /articles/dzhon-gill-chast-4-ekzeget/
+  + /articles/kak-hranit-serdce/
+  + /articles/kak-menyaetsya-serdce/
+  + /articles/lot-i-sodom/
+  + /articles/myslennaya-zhizn-serdca/
+  + /articles/novoe-serdce/
+  + /articles/osvobozhdennoe-serdce/
+  + /articles/podrostok-za-kadrom-dvoynaya-zhizn/
+  + /articles/podrostok-za-kadrom-roditelyam-posle-razoblacheniya/
+  + /articles/podrostok-za-kadrom-chto-delat-tserkvi/
+  + /articles/religioznoe-serdce/
+  + /articles/serdce-hrista-k-nemoshchnym/
+  + /articles/serdce-i-duh/
+  + /articles/serdce-i-iskushenie/
+  + /articles/serdce-i-sokrovishche/
+  + /articles/serdce-i-telo/
+  + /articles/serdce-i-yazyk/
+  + /articles/serdce-ne-v-odinochku/
+  + /articles/serdce-pod-skorbyu/
+  + /articles/serdce-spravochnik/
+  ÔÇªand 31 more
+Ô£à Effective route migration registry covers every production Astro route
+Production Astro routes: 115
+Matrix route contracts: 115
+Explicit semantic edit protections: 56
+
+Ô£à Migration matrix covers every production Astro route without name-based exemptions
+
+> gb-is-my-strength@1.6.3 content:sources:check
+> node scripts/check-content-source-coverage.js --strict
+
+Ôä╣´©Å content:sources:check uses effective source provenance; search policy is separate.
+=== Content Source Provenance Audit ===
+Mode: STRICT
+Policy: this audit proves ownership and provenance only; search/index membership is a separate contract.
+
+Published series parts: 54
+Route profiles: 121
+MDX files: 71
+Canonical MDX declarations: 29
+Reference-only MDX declarations: 42
+Explicit draft MDX files: 0
+Legacy reference/runtime paths: 53
+
+Ô£à Every published part and source representation has explicit provenance
+
+> gb-is-my-strength@1.6.3 surface:registry:check
+> node scripts/public-surface-registry-audit.js
+
+Public surfaces: 121
+Counts: {"page":14,"special":15,"series":86,"article":6}
+Series shapes: {"flat":50,"book":36}
+Governed reading-series routes: 74
+Explicit native exceptions: 5
+Ô£à public-surface-registry: ownership, shared reader capabilities and generic series configs verified

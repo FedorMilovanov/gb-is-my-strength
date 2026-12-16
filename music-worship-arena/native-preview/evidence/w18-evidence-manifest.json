@@ -1,0 +1,41 @@
+{
+  "source": "ca16ff81f40860f0a70897d9091d1e2d58b48deb",
+  "arena": "c4813b9c44e01c501ec2d3e1d36485fab7720d80",
+  "main": "d892738bc5a727612502dfc8fc5a1684da46c1bc",
+  "checks": {
+    "resource": 15,
+    "navigation": 167,
+    "isolation": 6,
+    "routing": 10
+  },
+  "total": 198,
+  "canonical_gates": {
+    "metadata_strict": "pass",
+    "production_like_build": "pass",
+    "astro_check_errors": 0,
+    "astro_check_warnings": 0,
+    "astro_check_hints": 7,
+    "astro_pages_built": 116,
+    "final_html_files": 120,
+    "pagefind_pages": 106,
+    "pagefind_words": 29349,
+    "dist_ownership": "pass",
+    "dist_publication_audit": "pass",
+    "precache_assets": 40
+  },
+  "production_deployed": false,
+  "hashBasis": "LF-normalized evidence bytes, verified against committed Git blobs",
+  "files": {
+    "w18-build-retry.log": "1010ad02347e2419a20b614ea43030145cceaea1501d80a01570717831784d1c",
+    "w18-build.log": "477fd5d8cb33617852a0745e09c06c1b084f9de63750e968e99a8d086e25ba20",
+    "w18-dist-audit.log": "c831b975cbec0336b3cc16a7a2e5d971ccd5fff5fffb66550aacdb081fd3650c",
+    "w18-dist-ownership.log": "e8f2bf58e124fe3f05da996ee3fef31732cd3065db60d7b5200c61e1a1ba2073",
+    "w18-isolation-report.json": "3f86e81bc2b85cb34607200a0d3e43520744fcf561809d4d0874f45ae6cc7770",
+    "w18-metadata.log": "bbbfc98699a2e46a875869ac4a13d2cef71e1b66ac7f5ba4a52b407e39fe8f0d",
+    "w18-navigation-report.json": "4d22671c1d0291c0ae826eb62e8ea6a1a07100bc9b099c2d6861591137a471b7",
+    "w18-npm-ci.log": "61658cc1213ddd4149d4ea6159342444ec479b7a541fea76a67a4278360bff7c",
+    "w18-pagefind.log": "899f5c0389e71145ecb184b5eed75c838ee88b4eb55fb547fb613500cb63c291",
+    "w18-resource-report.json": "d8baef0971f932156e9fbcc8c23ccef1f6fad13a261a2b472304d8f1c4f58398",
+    "w18-routing.log": "6f5eae2a5b8add6dc26a1ab5d546519a8758f6a3adad3b3fd1aa122374542f58"
+  }
+}

@@ -1,0 +1,39 @@
+
+> gb-is-my-strength@1.6.3 pagefind:build:dist
+> node scripts/build-pagefind.js --site dist --output-path dist/pagefind
+
+
+Running Pagefind v1.5.2 (Extended)
+Running from: "C:\\Users\\Fedor\\AppData\\Local\\Temp\\GBMusic_CANTUS_W13_ad162"
+Source:       "dist"
+Output:       "dist/pagefind"
+
+[Walking source directory]
+Found 120 files matching **/*.{html}
+
+[Parsing files]
+Found a data-pagefind-body element on the site.
+Ôå│ Ignoring pages without this tag.
+
+[Reading languages]
+npm.cmd : 1 page found without an <html> element.
+At line:1 char:554
++ ... p failed'}; npm.cmd run pagefind:build:dist *> 'C:\Users\Fedor\AppDat ...
++                 ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+    + CategoryInfo          : NotSpecified: (1 page found without an <html> element. :String) [], RemoteException
+    + FullyQualifiedErrorId : NativeCommandError
+
+Pages without an outer <html> element will not be processed by default.
+If adding this element is not possible, use the root selector config to target a different root element.
+  * "/google7e02f9855e02b89a.html" has no <html> element
+Discovered 1 language: ru
+
+[Building search indexes]
+Total:
+  Indexed 1 language
+  Indexed 106 pages
+  Indexed 29349 words
+  Indexed 0 filters
+  Indexed 0 sorts
+
+Finished in 0.760 seconds

@@ -1,0 +1,2091 @@
+{
+  "main": "d892738bc5a727612502dfc8fc5a1684da46c1bc",
+  "cantusSource": "f1e1ca2ebc21bf8a76cc1e529fb0a5980fd32ee1",
+  "source_sha256": {
+    "src/pages/music-native-preview/iustin/index.astro": "f5c1b56af9df2f2e7a8eee048cb86e5ad022b445e90f23bfaf8d5d2921287513",
+    "src/pages/music-native-preview/iustin/series-cantus.css": "615ce32507605bb99ca783ca6c98e3e679c7c6bb22d5053cef40690027697225",
+    "src/components/music-native-preview/IustinArticleBody.astro": "617efcbabc538392bb447b62a4da244b3e7922ecce54a1c845278ace8b8f31ff",
+    "src/components/music-native-preview/series/musicSeriesConfig.ts": "fb68fa1ca86435ff793adc2b154ba30dbc311620c280ad3b38c8a08b74b4b0f6",
+    "data/route-profiles/music-native-preview-iustin.json": "161c28c1f12e2b60028f047b95119649c16f727a8a6213050c9389292462b5ef",
+    "astro.music-preview.config.mjs": "71ba401129481e1ecfc4435ff4903dfdbca49bc2a37f98e8cc0656e4c7909bc2",
+    "public/js/reader-preferences-head.js": "a84e38efbfb23d88974bfdaa4bae881e29f901a1e638a208c67d13835fa46dab",
+    "public/js/reader-preferences.js": "58066bff374ea315f328a35b535984615d4b967a71364fe3bc39037c90495d52",
+    "migration/page-ownership.json": "9276b5276ea8337198dbb5ce6055b88a70db4f1bb30d039e0700bd98a48f53f2",
+    "public/music-worship-arena/music/css/dept.css": "52e10f61d83ba59cbb8197195c853a82a23fda0b90d82006877dc0a11ada4833",
+    "public/music-worship-arena/music/psalms/css/main.css": "e79d7d8d9b0d134f2fb0a2387a62cfdcc697ec447de7299abed69a68dd83842c",
+    "public/music-worship-arena/music/js/preview-ui.js": "d75769a7a80a36e41f4661349ddc7980e8157609076333427d8ae2656d430ffe",
+    "public/music-worship-arena/music/index.html": "b19182bec3ca7f47933060abea94fdaea0c236e3369f2674645ce1d811c88805",
+    "public/music-worship-arena/music/psalms/index.html": "808bb7f18c8db6e8d017c502fc662faaf59763a00c3c1d5306bbff47910445f9",
+    "public/music-worship-arena/music/ot/index.html": "469211ca3a55eb62c28d2d2a3d2ad6d668ac7b896da80e80375d760e0f34de67"
+  },
+  "results": [
+    {
+      "check": "native route registered as noindex build-only",
+      "pass": true
+    },
+    {
+      "check": "no raw body route",
+      "pass": true
+    },
+    {
+      "check": "legacy article omitted",
+      "pass": true
+    },
+    {
+      "check": "legacy engine omitted",
+      "pass": true
+    },
+    {
+      "check": "preview runtime has no parallel preference owner",
+      "pass": true
+    },
+    {
+      "check": "canonical CSS selector public/music-worship-arena/music/css/dept.css",
+      "pass": true
+    },
+    {
+      "check": "canonical CSS selector public/music-worship-arena/music/psalms/css/main.css",
+      "pass": true
+    },
+    {
+      "check": "overview routing",
+      "engine": "chromium",
+      "width": 390,
+      "javascript": true,
+      "route": "/music-worship-arena/music/index.html",
+      "links": 5,
+      "markers": {
+        "noindex": true,
+        "ignore": "all",
+        "old": 0,
+        "h1": 1
+      },
+      "pass": true
+    },
+    {
+      "check": "canonical first paint and isolated legacy key",
+      "engine": "chromium",
+      "width": 390,
+      "javascript": true,
+      "route": "/music-worship-arena/music/index.html",
+      "state": {
+        "owner": true,
+        "dialogOnly": true,
+        "theme": "light",
+        "oldTheme": null,
+        "selected": "light",
+        "oldKey": "{\"theme\":\"dark\",\"fontScale\":1.6,\"w13\":\"must-not-change\"}",
+        "canonical": "light"
+      },
+      "pass": true
+    },
+    {
+      "check": "overview selector writes canonical owner",
+      "engine": "chromium",
+      "width": 390,
+      "javascript": true,
+      "route": "/music-worship-arena/music/index.html",
+      "state": {
+        "theme": "sepia",
+        "selected": "sepia",
+        "canonical": "sepia",
+        "oldKey": "{\"theme\":\"dark\",\"fontScale\":1.6,\"w13\":\"must-not-change\"}"
+      },
+      "pass": true
+    },
+    {
+      "check": "canonical owner updates overview selector",
+      "engine": "chromium",
+      "width": 390,
+      "javascript": true,
+      "route": "/music-worship-arena/music/index.html",
+      "state": {
+        "theme": "dark",
+        "selected": "dark",
+        "canonical": "dark",
+        "oldKey": "{\"theme\":\"dark\",\"fontScale\":1.6,\"w13\":\"must-not-change\"}"
+      },
+      "pass": true
+    },
+    {
+      "check": "cross-tab canonical sync",
+      "engine": "chromium",
+      "width": 390,
+      "javascript": true,
+      "route": "/music-worship-arena/music/index.html",
+      "pass": true
+    },
+    {
+      "check": "canonical theme survives reload",
+      "engine": "chromium",
+      "width": 390,
+      "javascript": true,
+      "route": "/music-worship-arena/music/index.html",
+      "pass": true
+    },
+    {
+      "check": "native article reached",
+      "engine": "chromium",
+      "width": 390,
+      "javascript": true,
+      "route": "/music-worship-arena/music/index.html",
+      "state": {
+        "title": 1,
+        "engine": "series",
+        "noindex": true,
+        "ignore": "all",
+        "sources": true,
+        "reader": true,
+        "preview": false,
+        "oldRuntime": false,
+        "theme": "light"
+      },
+      "pass": true
+    },
+    {
+      "check": "back to overview and theme continuity",
+      "engine": "chromium",
+      "width": 390,
+      "javascript": true,
+      "route": "/music-worship-arena/music/index.html",
+      "actual": "http://127.0.0.1:50766/music-worship-arena/music/index.html",
+      "pass": true
+    },
+    {
+      "check": "overview runtime resources",
+      "engine": "chromium",
+      "width": 390,
+      "javascript": true,
+      "route": "/music-worship-arena/music/index.html",
+      "errors": [],
+      "bad": [],
+      "pass": true
+    },
+    {
+      "check": "overview routing",
+      "engine": "chromium",
+      "width": 390,
+      "javascript": true,
+      "route": "/music-worship-arena/music/psalms/index.html",
+      "links": 5,
+      "markers": {
+        "noindex": true,
+        "ignore": "all",
+        "old": 0,
+        "h1": 1
+      },
+      "pass": true
+    },
+    {
+      "check": "canonical first paint and isolated legacy key",
+      "engine": "chromium",
+      "width": 390,
+      "javascript": true,
+      "route": "/music-worship-arena/music/psalms/index.html",
+      "state": {
+        "owner": true,
+        "dialogOnly": true,
+        "theme": "light",
+        "oldTheme": null,
+        "selected": "light",
+        "oldKey": "{\"theme\":\"dark\",\"fontScale\":1.6,\"w13\":\"must-not-change\"}",
+        "canonical": "light"
+      },
+      "pass": true
+    },
+    {
+      "check": "overview selector writes canonical owner",
+      "engine": "chromium",
+      "width": 390,
+      "javascript": true,
+      "route": "/music-worship-arena/music/psalms/index.html",
+      "state": {
+        "theme": "sepia",
+        "selected": "sepia",
+        "canonical": "sepia",
+        "oldKey": "{\"theme\":\"dark\",\"fontScale\":1.6,\"w13\":\"must-not-change\"}"
+      },
+      "pass": true
+    },
+    {
+      "check": "canonical owner updates overview selector",
+      "engine": "chromium",
+      "width": 390,
+      "javascript": true,
+      "route": "/music-worship-arena/music/psalms/index.html",
+      "state": {
+        "theme": "dark",
+        "selected": "dark",
+        "canonical": "dark",
+        "oldKey": "{\"theme\":\"dark\",\"fontScale\":1.6,\"w13\":\"must-not-change\"}"
+      },
+      "pass": true
+    },
+    {
+      "check": "cross-tab canonical sync",
+      "engine": "chromium",
+      "width": 390,
+      "javascript": true,
+      "route": "/music-worship-arena/music/psalms/index.html",
+      "pass": true
+    },
+    {
+      "check": "canonical theme survives reload",
+      "engine": "chromium",
+      "width": 390,
+      "javascript": true,
+      "route": "/music-worship-arena/music/psalms/index.html",
+      "pass": true
+    },
+    {
+      "check": "native article reached",
+      "engine": "chromium",
+      "width": 390,
+      "javascript": true,
+      "route": "/music-worship-arena/music/psalms/index.html",
+      "state": {
+        "title": 1,
+        "engine": "series",
+        "noindex": true,
+        "ignore": "all",
+        "sources": true,
+        "reader": true,
+        "preview": false,
+        "oldRuntime": false,
+        "theme": "light"
+      },
+      "pass": true
+    },
+    {
+      "check": "back to overview and theme continuity",
+      "engine": "chromium",
+      "width": 390,
+      "javascript": true,
+      "route": "/music-worship-arena/music/psalms/index.html",
+      "actual": "http://127.0.0.1:50766/music-worship-arena/music/psalms/index.html",
+      "pass": true
+    },
+    {
+      "check": "overview runtime resources",
+      "engine": "chromium",
+      "width": 390,
+      "javascript": true,
+      "route": "/music-worship-arena/music/psalms/index.html",
+      "errors": [],
+      "bad": [],
+      "pass": true
+    },
+    {
+      "check": "overview routing",
+      "engine": "chromium",
+      "width": 390,
+      "javascript": true,
+      "route": "/music-worship-arena/music/ot/index.html",
+      "links": 3,
+      "markers": {
+        "noindex": true,
+        "ignore": "all",
+        "old": 0,
+        "h1": 1
+      },
+      "pass": true
+    },
+    {
+      "check": "canonical first paint and isolated legacy key",
+      "engine": "chromium",
+      "width": 390,
+      "javascript": true,
+      "route": "/music-worship-arena/music/ot/index.html",
+      "state": {
+        "owner": true,
+        "dialogOnly": true,
+        "theme": "light",
+        "oldTheme": null,
+        "selected": "light",
+        "oldKey": "{\"theme\":\"dark\",\"fontScale\":1.6,\"w13\":\"must-not-change\"}",
+        "canonical": "light"
+      },
+      "pass": true
+    },
+    {
+      "check": "overview selector writes canonical owner",
+      "engine": "chromium",
+      "width": 390,
+      "javascript": true,
+      "route": "/music-worship-arena/music/ot/index.html",
+      "state": {
+        "theme": "sepia",
+        "selected": "sepia",
+        "canonical": "sepia",
+        "oldKey": "{\"theme\":\"dark\",\"fontScale\":1.6,\"w13\":\"must-not-change\"}"
+      },
+      "pass": true
+    },
+    {
+      "check": "canonical owner updates overview selector",
+      "engine": "chromium",
+      "width": 390,
+      "javascript": true,
+      "route": "/music-worship-arena/music/ot/index.html",
+      "state": {
+        "theme": "dark",
+        "selected": "dark",
+        "canonical": "dark",
+        "oldKey": "{\"theme\":\"dark\",\"fontScale\":1.6,\"w13\":\"must-not-change\"}"
+      },
+      "pass": true
+    },
+    {
+      "check": "cross-tab canonical sync",
+      "engine": "chromium",
+      "width": 390,
+      "javascript": true,
+      "route": "/music-worship-arena/music/ot/index.html",
+      "pass": true
+    },
+    {
+      "check": "canonical theme survives reload",
+      "engine": "chromium",
+      "width": 390,
+      "javascript": true,
+      "route": "/music-worship-arena/music/ot/index.html",
+      "pass": true
+    },
+    {
+      "check": "native article reached",
+      "engine": "chromium",
+      "width": 390,
+      "javascript": true,
+      "route": "/music-worship-arena/music/ot/index.html",
+      "state": {
+        "title": 1,
+        "engine": "series",
+        "noindex": true,
+        "ignore": "all",
+        "sources": true,
+        "reader": true,
+        "preview": false,
+        "oldRuntime": false,
+        "theme": "light"
+      },
+      "pass": true
+    },
+    {
+      "check": "back to overview and theme continuity",
+      "engine": "chromium",
+      "width": 390,
+      "javascript": true,
+      "route": "/music-worship-arena/music/ot/index.html",
+      "actual": "http://127.0.0.1:50766/music-worship-arena/music/ot/index.html",
+      "pass": true
+    },
+    {
+      "check": "overview runtime resources",
+      "engine": "chromium",
+      "width": 390,
+      "javascript": true,
+      "route": "/music-worship-arena/music/ot/index.html",
+      "errors": [],
+      "bad": [],
+      "pass": true
+    },
+    {
+      "check": "overview routing",
+      "engine": "chromium",
+      "width": 390,
+      "javascript": false,
+      "route": "/music-worship-arena/music/index.html",
+      "links": 5,
+      "markers": {
+        "noindex": true,
+        "ignore": "all",
+        "old": 0,
+        "h1": 1
+      },
+      "pass": true
+    },
+    {
+      "check": "native article reached",
+      "engine": "chromium",
+      "width": 390,
+      "javascript": false,
+      "route": "/music-worship-arena/music/index.html",
+      "state": {
+        "title": 1,
+        "engine": "series",
+        "noindex": true,
+        "ignore": "all",
+        "sources": true,
+        "reader": false,
+        "preview": false,
+        "oldRuntime": false,
+        "theme": null
+      },
+      "pass": true
+    },
+    {
+      "check": "back to overview and theme continuity",
+      "engine": "chromium",
+      "width": 390,
+      "javascript": false,
+      "route": "/music-worship-arena/music/index.html",
+      "actual": "http://127.0.0.1:50766/music-worship-arena/music/index.html",
+      "pass": true
+    },
+    {
+      "check": "overview runtime resources",
+      "engine": "chromium",
+      "width": 390,
+      "javascript": false,
+      "route": "/music-worship-arena/music/index.html",
+      "errors": [],
+      "bad": [],
+      "pass": true
+    },
+    {
+      "check": "overview routing",
+      "engine": "chromium",
+      "width": 390,
+      "javascript": false,
+      "route": "/music-worship-arena/music/psalms/index.html",
+      "links": 5,
+      "markers": {
+        "noindex": true,
+        "ignore": "all",
+        "old": 0,
+        "h1": 1
+      },
+      "pass": true
+    },
+    {
+      "check": "native article reached",
+      "engine": "chromium",
+      "width": 390,
+      "javascript": false,
+      "route": "/music-worship-arena/music/psalms/index.html",
+      "state": {
+        "title": 1,
+        "engine": "series",
+        "noindex": true,
+        "ignore": "all",
+        "sources": true,
+        "reader": false,
+        "preview": false,
+        "oldRuntime": false,
+        "theme": null
+      },
+      "pass": true
+    },
+    {
+      "check": "back to overview and theme continuity",
+      "engine": "chromium",
+      "width": 390,
+      "javascript": false,
+      "route": "/music-worship-arena/music/psalms/index.html",
+      "actual": "http://127.0.0.1:50766/music-worship-arena/music/psalms/index.html",
+      "pass": true
+    },
+    {
+      "check": "overview runtime resources",
+      "engine": "chromium",
+      "width": 390,
+      "javascript": false,
+      "route": "/music-worship-arena/music/psalms/index.html",
+      "errors": [],
+      "bad": [],
+      "pass": true
+    },
+    {
+      "check": "overview routing",
+      "engine": "chromium",
+      "width": 390,
+      "javascript": false,
+      "route": "/music-worship-arena/music/ot/index.html",
+      "links": 3,
+      "markers": {
+        "noindex": true,
+        "ignore": "all",
+        "old": 0,
+        "h1": 1
+      },
+      "pass": true
+    },
+    {
+      "check": "native article reached",
+      "engine": "chromium",
+      "width": 390,
+      "javascript": false,
+      "route": "/music-worship-arena/music/ot/index.html",
+      "state": {
+        "title": 1,
+        "engine": "series",
+        "noindex": true,
+        "ignore": "all",
+        "sources": true,
+        "reader": false,
+        "preview": false,
+        "oldRuntime": false,
+        "theme": null
+      },
+      "pass": true
+    },
+    {
+      "check": "back to overview and theme continuity",
+      "engine": "chromium",
+      "width": 390,
+      "javascript": false,
+      "route": "/music-worship-arena/music/ot/index.html",
+      "actual": "http://127.0.0.1:50766/music-worship-arena/music/ot/index.html",
+      "pass": true
+    },
+    {
+      "check": "overview runtime resources",
+      "engine": "chromium",
+      "width": 390,
+      "javascript": false,
+      "route": "/music-worship-arena/music/ot/index.html",
+      "errors": [],
+      "bad": [],
+      "pass": true
+    },
+    {
+      "check": "overview routing",
+      "engine": "chromium",
+      "width": 1440,
+      "javascript": true,
+      "route": "/music-worship-arena/music/index.html",
+      "links": 5,
+      "markers": {
+        "noindex": true,
+        "ignore": "all",
+        "old": 0,
+        "h1": 1
+      },
+      "pass": true
+    },
+    {
+      "check": "canonical first paint and isolated legacy key",
+      "engine": "chromium",
+      "width": 1440,
+      "javascript": true,
+      "route": "/music-worship-arena/music/index.html",
+      "state": {
+        "owner": true,
+        "dialogOnly": true,
+        "theme": "light",
+        "oldTheme": null,
+        "selected": "light",
+        "oldKey": "{\"theme\":\"dark\",\"fontScale\":1.6,\"w13\":\"must-not-change\"}",
+        "canonical": "light"
+      },
+      "pass": true
+    },
+    {
+      "check": "overview selector writes canonical owner",
+      "engine": "chromium",
+      "width": 1440,
+      "javascript": true,
+      "route": "/music-worship-arena/music/index.html",
+      "state": {
+        "theme": "sepia",
+        "selected": "sepia",
+        "canonical": "sepia",
+        "oldKey": "{\"theme\":\"dark\",\"fontScale\":1.6,\"w13\":\"must-not-change\"}"
+      },
+      "pass": true
+    },
+    {
+      "check": "canonical owner updates overview selector",
+      "engine": "chromium",
+      "width": 1440,
+      "javascript": true,
+      "route": "/music-worship-arena/music/index.html",
+      "state": {
+        "theme": "dark",
+        "selected": "dark",
+        "canonical": "dark",
+        "oldKey": "{\"theme\":\"dark\",\"fontScale\":1.6,\"w13\":\"must-not-change\"}"
+      },
+      "pass": true
+    },
+    {
+      "check": "cross-tab canonical sync",
+      "engine": "chromium",
+      "width": 1440,
+      "javascript": true,
+      "route": "/music-worship-arena/music/index.html",
+      "pass": true
+    },
+    {
+      "check": "canonical theme survives reload",
+      "engine": "chromium",
+      "width": 1440,
+      "javascript": true,
+      "route": "/music-worship-arena/music/index.html",
+      "pass": true
+    },
+    {
+      "check": "native article reached",
+      "engine": "chromium",
+      "width": 1440,
+      "javascript": true,
+      "route": "/music-worship-arena/music/index.html",
+      "state": {
+        "title": 1,
+        "engine": "series",
+        "noindex": true,
+        "ignore": "all",
+        "sources": true,
+        "reader": true,
+        "preview": false,
+        "oldRuntime": false,
+        "theme": "light"
+      },
+      "pass": true
+    },
+    {
+      "check": "back to overview and theme continuity",
+      "engine": "chromium",
+      "width": 1440,
+      "javascript": true,
+      "route": "/music-worship-arena/music/index.html",
+      "actual": "http://127.0.0.1:50766/music-worship-arena/music/index.html",
+      "pass": true
+    },
+    {
+      "check": "overview runtime resources",
+      "engine": "chromium",
+      "width": 1440,
+      "javascript": true,
+      "route": "/music-worship-arena/music/index.html",
+      "errors": [],
+      "bad": [],
+      "pass": true
+    },
+    {
+      "check": "overview routing",
+      "engine": "chromium",
+      "width": 1440,
+      "javascript": true,
+      "route": "/music-worship-arena/music/psalms/index.html",
+      "links": 5,
+      "markers": {
+        "noindex": true,
+        "ignore": "all",
+        "old": 0,
+        "h1": 1
+      },
+      "pass": true
+    },
+    {
+      "check": "canonical first paint and isolated legacy key",
+      "engine": "chromium",
+      "width": 1440,
+      "javascript": true,
+      "route": "/music-worship-arena/music/psalms/index.html",
+      "state": {
+        "owner": true,
+        "dialogOnly": true,
+        "theme": "light",
+        "oldTheme": null,
+        "selected": "light",
+        "oldKey": "{\"theme\":\"dark\",\"fontScale\":1.6,\"w13\":\"must-not-change\"}",
+        "canonical": "light"
+      },
+      "pass": true
+    },
+    {
+      "check": "overview selector writes canonical owner",
+      "engine": "chromium",
+      "width": 1440,
+      "javascript": true,
+      "route": "/music-worship-arena/music/psalms/index.html",
+      "state": {
+        "theme": "sepia",
+        "selected": "sepia",
+        "canonical": "sepia",
+        "oldKey": "{\"theme\":\"dark\",\"fontScale\":1.6,\"w13\":\"must-not-change\"}"
+      },
+      "pass": true
+    },
+    {
+      "check": "canonical owner updates overview selector",
+      "engine": "chromium",
+      "width": 1440,
+      "javascript": true,
+      "route": "/music-worship-arena/music/psalms/index.html",
+      "state": {
+        "theme": "dark",
+        "selected": "dark",
+        "canonical": "dark",
+        "oldKey": "{\"theme\":\"dark\",\"fontScale\":1.6,\"w13\":\"must-not-change\"}"
+      },
+      "pass": true
+    },
+    {
+      "check": "cross-tab canonical sync",
+      "engine": "chromium",
+      "width": 1440,
+      "javascript": true,
+      "route": "/music-worship-arena/music/psalms/index.html",
+      "pass": true
+    },
+    {
+      "check": "canonical theme survives reload",
+      "engine": "chromium",
+      "width": 1440,
+      "javascript": true,
+      "route": "/music-worship-arena/music/psalms/index.html",
+      "pass": true
+    },
+    {
+      "check": "native article reached",
+      "engine": "chromium",
+      "width": 1440,
+      "javascript": true,
+      "route": "/music-worship-arena/music/psalms/index.html",
+      "state": {
+        "title": 1,
+        "engine": "series",
+        "noindex": true,
+        "ignore": "all",
+        "sources": true,
+        "reader": true,
+        "preview": false,
+        "oldRuntime": false,
+        "theme": "light"
+      },
+      "pass": true
+    },
+    {
+      "check": "back to overview and theme continuity",
+      "engine": "chromium",
+      "width": 1440,
+      "javascript": true,
+      "route": "/music-worship-arena/music/psalms/index.html",
+      "actual": "http://127.0.0.1:50766/music-worship-arena/music/psalms/index.html",
+      "pass": true
+    },
+    {
+      "check": "overview runtime resources",
+      "engine": "chromium",
+      "width": 1440,
+      "javascript": true,
+      "route": "/music-worship-arena/music/psalms/index.html",
+      "errors": [],
+      "bad": [],
+      "pass": true
+    },
+    {
+      "check": "overview routing",
+      "engine": "chromium",
+      "width": 1440,
+      "javascript": true,
+      "route": "/music-worship-arena/music/ot/index.html",
+      "links": 3,
+      "markers": {
+        "noindex": true,
+        "ignore": "all",
+        "old": 0,
+        "h1": 1
+      },
+      "pass": true
+    },
+    {
+      "check": "canonical first paint and isolated legacy key",
+      "engine": "chromium",
+      "width": 1440,
+      "javascript": true,
+      "route": "/music-worship-arena/music/ot/index.html",
+      "state": {
+        "owner": true,
+        "dialogOnly": true,
+        "theme": "light",
+        "oldTheme": null,
+        "selected": "light",
+        "oldKey": "{\"theme\":\"dark\",\"fontScale\":1.6,\"w13\":\"must-not-change\"}",
+        "canonical": "light"
+      },
+      "pass": true
+    },
+    {
+      "check": "overview selector writes canonical owner",
+      "engine": "chromium",
+      "width": 1440,
+      "javascript": true,
+      "route": "/music-worship-arena/music/ot/index.html",
+      "state": {
+        "theme": "sepia",
+        "selected": "sepia",
+        "canonical": "sepia",
+        "oldKey": "{\"theme\":\"dark\",\"fontScale\":1.6,\"w13\":\"must-not-change\"}"
+      },
+      "pass": true
+    },
+    {
+      "check": "canonical owner updates overview selector",
+      "engine": "chromium",
+      "width": 1440,
+      "javascript": true,
+      "route": "/music-worship-arena/music/ot/index.html",
+      "state": {
+        "theme": "dark",
+        "selected": "dark",
+        "canonical": "dark",
+        "oldKey": "{\"theme\":\"dark\",\"fontScale\":1.6,\"w13\":\"must-not-change\"}"
+      },
+      "pass": true
+    },
+    {
+      "check": "cross-tab canonical sync",
+      "engine": "chromium",
+      "width": 1440,
+      "javascript": true,
+      "route": "/music-worship-arena/music/ot/index.html",
+      "pass": true
+    },
+    {
+      "check": "canonical theme survives reload",
+      "engine": "chromium",
+      "width": 1440,
+      "javascript": true,
+      "route": "/music-worship-arena/music/ot/index.html",
+      "pass": true
+    },
+    {
+      "check": "native article reached",
+      "engine": "chromium",
+      "width": 1440,
+      "javascript": true,
+      "route": "/music-worship-arena/music/ot/index.html",
+      "state": {
+        "title": 1,
+        "engine": "series",
+        "noindex": true,
+        "ignore": "all",
+        "sources": true,
+        "reader": true,
+        "preview": false,
+        "oldRuntime": false,
+        "theme": "light"
+      },
+      "pass": true
+    },
+    {
+      "check": "back to overview and theme continuity",
+      "engine": "chromium",
+      "width": 1440,
+      "javascript": true,
+      "route": "/music-worship-arena/music/ot/index.html",
+      "actual": "http://127.0.0.1:50766/music-worship-arena/music/ot/index.html",
+      "pass": true
+    },
+    {
+      "check": "overview runtime resources",
+      "engine": "chromium",
+      "width": 1440,
+      "javascript": true,
+      "route": "/music-worship-arena/music/ot/index.html",
+      "errors": [],
+      "bad": [],
+      "pass": true
+    },
+    {
+      "check": "overview routing",
+      "engine": "chromium",
+      "width": 1440,
+      "javascript": false,
+      "route": "/music-worship-arena/music/index.html",
+      "links": 5,
+      "markers": {
+        "noindex": true,
+        "ignore": "all",
+        "old": 0,
+        "h1": 1
+      },
+      "pass": true
+    },
+    {
+      "check": "native article reached",
+      "engine": "chromium",
+      "width": 1440,
+      "javascript": false,
+      "route": "/music-worship-arena/music/index.html",
+      "state": {
+        "title": 1,
+        "engine": "series",
+        "noindex": true,
+        "ignore": "all",
+        "sources": true,
+        "reader": false,
+        "preview": false,
+        "oldRuntime": false,
+        "theme": null
+      },
+      "pass": true
+    },
+    {
+      "check": "back to overview and theme continuity",
+      "engine": "chromium",
+      "width": 1440,
+      "javascript": false,
+      "route": "/music-worship-arena/music/index.html",
+      "actual": "http://127.0.0.1:50766/music-worship-arena/music/index.html",
+      "pass": true
+    },
+    {
+      "check": "overview runtime resources",
+      "engine": "chromium",
+      "width": 1440,
+      "javascript": false,
+      "route": "/music-worship-arena/music/index.html",
+      "errors": [],
+      "bad": [],
+      "pass": true
+    },
+    {
+      "check": "overview routing",
+      "engine": "chromium",
+      "width": 1440,
+      "javascript": false,
+      "route": "/music-worship-arena/music/psalms/index.html",
+      "links": 5,
+      "markers": {
+        "noindex": true,
+        "ignore": "all",
+        "old": 0,
+        "h1": 1
+      },
+      "pass": true
+    },
+    {
+      "check": "native article reached",
+      "engine": "chromium",
+      "width": 1440,
+      "javascript": false,
+      "route": "/music-worship-arena/music/psalms/index.html",
+      "state": {
+        "title": 1,
+        "engine": "series",
+        "noindex": true,
+        "ignore": "all",
+        "sources": true,
+        "reader": false,
+        "preview": false,
+        "oldRuntime": false,
+        "theme": null
+      },
+      "pass": true
+    },
+    {
+      "check": "back to overview and theme continuity",
+      "engine": "chromium",
+      "width": 1440,
+      "javascript": false,
+      "route": "/music-worship-arena/music/psalms/index.html",
+      "actual": "http://127.0.0.1:50766/music-worship-arena/music/psalms/index.html",
+      "pass": true
+    },
+    {
+      "check": "overview runtime resources",
+      "engine": "chromium",
+      "width": 1440,
+      "javascript": false,
+      "route": "/music-worship-arena/music/psalms/index.html",
+      "errors": [],
+      "bad": [],
+      "pass": true
+    },
+    {
+      "check": "overview routing",
+      "engine": "chromium",
+      "width": 1440,
+      "javascript": false,
+      "route": "/music-worship-arena/music/ot/index.html",
+      "links": 3,
+      "markers": {
+        "noindex": true,
+        "ignore": "all",
+        "old": 0,
+        "h1": 1
+      },
+      "pass": true
+    },
+    {
+      "check": "native article reached",
+      "engine": "chromium",
+      "width": 1440,
+      "javascript": false,
+      "route": "/music-worship-arena/music/ot/index.html",
+      "state": {
+        "title": 1,
+        "engine": "series",
+        "noindex": true,
+        "ignore": "all",
+        "sources": true,
+        "reader": false,
+        "preview": false,
+        "oldRuntime": false,
+        "theme": null
+      },
+      "pass": true
+    },
+    {
+      "check": "back to overview and theme continuity",
+      "engine": "chromium",
+      "width": 1440,
+      "javascript": false,
+      "route": "/music-worship-arena/music/ot/index.html",
+      "actual": "http://127.0.0.1:50766/music-worship-arena/music/ot/index.html",
+      "pass": true
+    },
+    {
+      "check": "overview runtime resources",
+      "engine": "chromium",
+      "width": 1440,
+      "javascript": false,
+      "route": "/music-worship-arena/music/ot/index.html",
+      "errors": [],
+      "bad": [],
+      "pass": true
+    },
+    {
+      "check": "overview routing",
+      "engine": "webkit",
+      "width": 390,
+      "javascript": true,
+      "route": "/music-worship-arena/music/index.html",
+      "links": 5,
+      "markers": {
+        "noindex": true,
+        "ignore": "all",
+        "old": 0,
+        "h1": 1
+      },
+      "pass": true
+    },
+    {
+      "check": "canonical first paint and isolated legacy key",
+      "engine": "webkit",
+      "width": 390,
+      "javascript": true,
+      "route": "/music-worship-arena/music/index.html",
+      "state": {
+        "owner": true,
+        "dialogOnly": true,
+        "theme": "light",
+        "oldTheme": null,
+        "selected": "light",
+        "oldKey": "{\"theme\":\"dark\",\"fontScale\":1.6,\"w13\":\"must-not-change\"}",
+        "canonical": "light"
+      },
+      "pass": true
+    },
+    {
+      "check": "overview selector writes canonical owner",
+      "engine": "webkit",
+      "width": 390,
+      "javascript": true,
+      "route": "/music-worship-arena/music/index.html",
+      "state": {
+        "theme": "sepia",
+        "selected": "sepia",
+        "canonical": "sepia",
+        "oldKey": "{\"theme\":\"dark\",\"fontScale\":1.6,\"w13\":\"must-not-change\"}"
+      },
+      "pass": true
+    },
+    {
+      "check": "canonical owner updates overview selector",
+      "engine": "webkit",
+      "width": 390,
+      "javascript": true,
+      "route": "/music-worship-arena/music/index.html",
+      "state": {
+        "theme": "dark",
+        "selected": "dark",
+        "canonical": "dark",
+        "oldKey": "{\"theme\":\"dark\",\"fontScale\":1.6,\"w13\":\"must-not-change\"}"
+      },
+      "pass": true
+    },
+    {
+      "check": "cross-tab canonical sync",
+      "engine": "webkit",
+      "width": 390,
+      "javascript": true,
+      "route": "/music-worship-arena/music/index.html",
+      "pass": true
+    },
+    {
+      "check": "canonical theme survives reload",
+      "engine": "webkit",
+      "width": 390,
+      "javascript": true,
+      "route": "/music-worship-arena/music/index.html",
+      "pass": true
+    },
+    {
+      "check": "native article reached",
+      "engine": "webkit",
+      "width": 390,
+      "javascript": true,
+      "route": "/music-worship-arena/music/index.html",
+      "state": {
+        "title": 1,
+        "engine": "series",
+        "noindex": true,
+        "ignore": "all",
+        "sources": true,
+        "reader": true,
+        "preview": false,
+        "oldRuntime": false,
+        "theme": "light"
+      },
+      "pass": true
+    },
+    {
+      "check": "back to overview and theme continuity",
+      "engine": "webkit",
+      "width": 390,
+      "javascript": true,
+      "route": "/music-worship-arena/music/index.html",
+      "actual": "http://127.0.0.1:50766/music-worship-arena/music/index.html",
+      "pass": true
+    },
+    {
+      "check": "overview runtime resources",
+      "engine": "webkit",
+      "width": 390,
+      "javascript": true,
+      "route": "/music-worship-arena/music/index.html",
+      "errors": [],
+      "bad": [],
+      "pass": true
+    },
+    {
+      "check": "overview routing",
+      "engine": "webkit",
+      "width": 390,
+      "javascript": true,
+      "route": "/music-worship-arena/music/psalms/index.html",
+      "links": 5,
+      "markers": {
+        "noindex": true,
+        "ignore": "all",
+        "old": 0,
+        "h1": 1
+      },
+      "pass": true
+    },
+    {
+      "check": "canonical first paint and isolated legacy key",
+      "engine": "webkit",
+      "width": 390,
+      "javascript": true,
+      "route": "/music-worship-arena/music/psalms/index.html",
+      "state": {
+        "owner": true,
+        "dialogOnly": true,
+        "theme": "light",
+        "oldTheme": null,
+        "selected": "light",
+        "oldKey": "{\"theme\":\"dark\",\"fontScale\":1.6,\"w13\":\"must-not-change\"}",
+        "canonical": "light"
+      },
+      "pass": true
+    },
+    {
+      "check": "overview selector writes canonical owner",
+      "engine": "webkit",
+      "width": 390,
+      "javascript": true,
+      "route": "/music-worship-arena/music/psalms/index.html",
+      "state": {
+        "theme": "sepia",
+        "selected": "sepia",
+        "canonical": "sepia",
+        "oldKey": "{\"theme\":\"dark\",\"fontScale\":1.6,\"w13\":\"must-not-change\"}"
+      },
+      "pass": true
+    },
+    {
+      "check": "canonical owner updates overview selector",
+      "engine": "webkit",
+      "width": 390,
+      "javascript": true,
+      "route": "/music-worship-arena/music/psalms/index.html",
+      "state": {
+        "theme": "dark",
+        "selected": "dark",
+        "canonical": "dark",
+        "oldKey": "{\"theme\":\"dark\",\"fontScale\":1.6,\"w13\":\"must-not-change\"}"
+      },
+      "pass": true
+    },
+    {
+      "check": "cross-tab canonical sync",
+      "engine": "webkit",
+      "width": 390,
+      "javascript": true,
+      "route": "/music-worship-arena/music/psalms/index.html",
+      "pass": true
+    },
+    {
+      "check": "canonical theme survives reload",
+      "engine": "webkit",
+      "width": 390,
+      "javascript": true,
+      "route": "/music-worship-arena/music/psalms/index.html",
+      "pass": true
+    },
+    {
+      "check": "native article reached",
+      "engine": "webkit",
+      "width": 390,
+      "javascript": true,
+      "route": "/music-worship-arena/music/psalms/index.html",
+      "state": {
+        "title": 1,
+        "engine": "series",
+        "noindex": true,
+        "ignore": "all",
+        "sources": true,
+        "reader": true,
+        "preview": false,
+        "oldRuntime": false,
+        "theme": "light"
+      },
+      "pass": true
+    },
+    {
+      "check": "back to overview and theme continuity",
+      "engine": "webkit",
+      "width": 390,
+      "javascript": true,
+      "route": "/music-worship-arena/music/psalms/index.html",
+      "actual": "http://127.0.0.1:50766/music-worship-arena/music/psalms/index.html",
+      "pass": true
+    },
+    {
+      "check": "overview runtime resources",
+      "engine": "webkit",
+      "width": 390,
+      "javascript": true,
+      "route": "/music-worship-arena/music/psalms/index.html",
+      "errors": [],
+      "bad": [],
+      "pass": true
+    },
+    {
+      "check": "overview routing",
+      "engine": "webkit",
+      "width": 390,
+      "javascript": true,
+      "route": "/music-worship-arena/music/ot/index.html",
+      "links": 3,
+      "markers": {
+        "noindex": true,
+        "ignore": "all",
+        "old": 0,
+        "h1": 1
+      },
+      "pass": true
+    },
+    {
+      "check": "canonical first paint and isolated legacy key",
+      "engine": "webkit",
+      "width": 390,
+      "javascript": true,
+      "route": "/music-worship-arena/music/ot/index.html",
+      "state": {
+        "owner": true,
+        "dialogOnly": true,
+        "theme": "light",
+        "oldTheme": null,
+        "selected": "light",
+        "oldKey": "{\"theme\":\"dark\",\"fontScale\":1.6,\"w13\":\"must-not-change\"}",
+        "canonical": "light"
+      },
+      "pass": true
+    },
+    {
+      "check": "overview selector writes canonical owner",
+      "engine": "webkit",
+      "width": 390,
+      "javascript": true,
+      "route": "/music-worship-arena/music/ot/index.html",
+      "state": {
+        "theme": "sepia",
+        "selected": "sepia",
+        "canonical": "sepia",
+        "oldKey": "{\"theme\":\"dark\",\"fontScale\":1.6,\"w13\":\"must-not-change\"}"
+      },
+      "pass": true
+    },
+    {
+      "check": "canonical owner updates overview selector",
+      "engine": "webkit",
+      "width": 390,
+      "javascript": true,
+      "route": "/music-worship-arena/music/ot/index.html",
+      "state": {
+        "theme": "dark",
+        "selected": "dark",
+        "canonical": "dark",
+        "oldKey": "{\"theme\":\"dark\",\"fontScale\":1.6,\"w13\":\"must-not-change\"}"
+      },
+      "pass": true
+    },
+    {
+      "check": "cross-tab canonical sync",
+      "engine": "webkit",
+      "width": 390,
+      "javascript": true,
+      "route": "/music-worship-arena/music/ot/index.html",
+      "pass": true
+    },
+    {
+      "check": "canonical theme survives reload",
+      "engine": "webkit",
+      "width": 390,
+      "javascript": true,
+      "route": "/music-worship-arena/music/ot/index.html",
+      "pass": true
+    },
+    {
+      "check": "native article reached",
+      "engine": "webkit",
+      "width": 390,
+      "javascript": true,
+      "route": "/music-worship-arena/music/ot/index.html",
+      "state": {
+        "title": 1,
+        "engine": "series",
+        "noindex": true,
+        "ignore": "all",
+        "sources": true,
+        "reader": true,
+        "preview": false,
+        "oldRuntime": false,
+        "theme": "light"
+      },
+      "pass": true
+    },
+    {
+      "check": "back to overview and theme continuity",
+      "engine": "webkit",
+      "width": 390,
+      "javascript": true,
+      "route": "/music-worship-arena/music/ot/index.html",
+      "actual": "http://127.0.0.1:50766/music-worship-arena/music/ot/index.html",
+      "pass": true
+    },
+    {
+      "check": "overview runtime resources",
+      "engine": "webkit",
+      "width": 390,
+      "javascript": true,
+      "route": "/music-worship-arena/music/ot/index.html",
+      "errors": [],
+      "bad": [],
+      "pass": true
+    },
+    {
+      "check": "overview routing",
+      "engine": "webkit",
+      "width": 390,
+      "javascript": false,
+      "route": "/music-worship-arena/music/index.html",
+      "links": 5,
+      "markers": {
+        "noindex": true,
+        "ignore": "all",
+        "old": 0,
+        "h1": 1
+      },
+      "pass": true
+    },
+    {
+      "check": "native article reached",
+      "engine": "webkit",
+      "width": 390,
+      "javascript": false,
+      "route": "/music-worship-arena/music/index.html",
+      "state": {
+        "title": 1,
+        "engine": "series",
+        "noindex": true,
+        "ignore": "all",
+        "sources": true,
+        "reader": false,
+        "preview": false,
+        "oldRuntime": false,
+        "theme": null
+      },
+      "pass": true
+    },
+    {
+      "check": "back to overview and theme continuity",
+      "engine": "webkit",
+      "width": 390,
+      "javascript": false,
+      "route": "/music-worship-arena/music/index.html",
+      "actual": "http://127.0.0.1:50766/music-worship-arena/music/index.html",
+      "pass": true
+    },
+    {
+      "check": "overview runtime resources",
+      "engine": "webkit",
+      "width": 390,
+      "javascript": false,
+      "route": "/music-worship-arena/music/index.html",
+      "errors": [],
+      "bad": [],
+      "pass": true
+    },
+    {
+      "check": "overview routing",
+      "engine": "webkit",
+      "width": 390,
+      "javascript": false,
+      "route": "/music-worship-arena/music/psalms/index.html",
+      "links": 5,
+      "markers": {
+        "noindex": true,
+        "ignore": "all",
+        "old": 0,
+        "h1": 1
+      },
+      "pass": true
+    },
+    {
+      "check": "native article reached",
+      "engine": "webkit",
+      "width": 390,
+      "javascript": false,
+      "route": "/music-worship-arena/music/psalms/index.html",
+      "state": {
+        "title": 1,
+        "engine": "series",
+        "noindex": true,
+        "ignore": "all",
+        "sources": true,
+        "reader": false,
+        "preview": false,
+        "oldRuntime": false,
+        "theme": null
+      },
+      "pass": true
+    },
+    {
+      "check": "back to overview and theme continuity",
+      "engine": "webkit",
+      "width": 390,
+      "javascript": false,
+      "route": "/music-worship-arena/music/psalms/index.html",
+      "actual": "http://127.0.0.1:50766/music-worship-arena/music/psalms/index.html",
+      "pass": true
+    },
+    {
+      "check": "overview runtime resources",
+      "engine": "webkit",
+      "width": 390,
+      "javascript": false,
+      "route": "/music-worship-arena/music/psalms/index.html",
+      "errors": [],
+      "bad": [],
+      "pass": true
+    },
+    {
+      "check": "overview routing",
+      "engine": "webkit",
+      "width": 390,
+      "javascript": false,
+      "route": "/music-worship-arena/music/ot/index.html",
+      "links": 3,
+      "markers": {
+        "noindex": true,
+        "ignore": "all",
+        "old": 0,
+        "h1": 1
+      },
+      "pass": true
+    },
+    {
+      "check": "native article reached",
+      "engine": "webkit",
+      "width": 390,
+      "javascript": false,
+      "route": "/music-worship-arena/music/ot/index.html",
+      "state": {
+        "title": 1,
+        "engine": "series",
+        "noindex": true,
+        "ignore": "all",
+        "sources": true,
+        "reader": false,
+        "preview": false,
+        "oldRuntime": false,
+        "theme": null
+      },
+      "pass": true
+    },
+    {
+      "check": "back to overview and theme continuity",
+      "engine": "webkit",
+      "width": 390,
+      "javascript": false,
+      "route": "/music-worship-arena/music/ot/index.html",
+      "actual": "http://127.0.0.1:50766/music-worship-arena/music/ot/index.html",
+      "pass": true
+    },
+    {
+      "check": "overview runtime resources",
+      "engine": "webkit",
+      "width": 390,
+      "javascript": false,
+      "route": "/music-worship-arena/music/ot/index.html",
+      "errors": [],
+      "bad": [],
+      "pass": true
+    },
+    {
+      "check": "overview routing",
+      "engine": "webkit",
+      "width": 1440,
+      "javascript": true,
+      "route": "/music-worship-arena/music/index.html",
+      "links": 5,
+      "markers": {
+        "noindex": true,
+        "ignore": "all",
+        "old": 0,
+        "h1": 1
+      },
+      "pass": true
+    },
+    {
+      "check": "canonical first paint and isolated legacy key",
+      "engine": "webkit",
+      "width": 1440,
+      "javascript": true,
+      "route": "/music-worship-arena/music/index.html",
+      "state": {
+        "owner": true,
+        "dialogOnly": true,
+        "theme": "light",
+        "oldTheme": null,
+        "selected": "light",
+        "oldKey": "{\"theme\":\"dark\",\"fontScale\":1.6,\"w13\":\"must-not-change\"}",
+        "canonical": "light"
+      },
+      "pass": true
+    },
+    {
+      "check": "overview selector writes canonical owner",
+      "engine": "webkit",
+      "width": 1440,
+      "javascript": true,
+      "route": "/music-worship-arena/music/index.html",
+      "state": {
+        "theme": "sepia",
+        "selected": "sepia",
+        "canonical": "sepia",
+        "oldKey": "{\"theme\":\"dark\",\"fontScale\":1.6,\"w13\":\"must-not-change\"}"
+      },
+      "pass": true
+    },
+    {
+      "check": "canonical owner updates overview selector",
+      "engine": "webkit",
+      "width": 1440,
+      "javascript": true,
+      "route": "/music-worship-arena/music/index.html",
+      "state": {
+        "theme": "dark",
+        "selected": "dark",
+        "canonical": "dark",
+        "oldKey": "{\"theme\":\"dark\",\"fontScale\":1.6,\"w13\":\"must-not-change\"}"
+      },
+      "pass": true
+    },
+    {
+      "check": "cross-tab canonical sync",
+      "engine": "webkit",
+      "width": 1440,
+      "javascript": true,
+      "route": "/music-worship-arena/music/index.html",
+      "pass": true
+    },
+    {
+      "check": "canonical theme survives reload",
+      "engine": "webkit",
+      "width": 1440,
+      "javascript": true,
+      "route": "/music-worship-arena/music/index.html",
+      "pass": true
+    },
+    {
+      "check": "native article reached",
+      "engine": "webkit",
+      "width": 1440,
+      "javascript": true,
+      "route": "/music-worship-arena/music/index.html",
+      "state": {
+        "title": 1,
+        "engine": "series",
+        "noindex": true,
+        "ignore": "all",
+        "sources": true,
+        "reader": true,
+        "preview": false,
+        "oldRuntime": false,
+        "theme": "light"
+      },
+      "pass": true
+    },
+    {
+      "check": "back to overview and theme continuity",
+      "engine": "webkit",
+      "width": 1440,
+      "javascript": true,
+      "route": "/music-worship-arena/music/index.html",
+      "actual": "http://127.0.0.1:50766/music-worship-arena/music/index.html",
+      "pass": true
+    },
+    {
+      "check": "overview runtime resources",
+      "engine": "webkit",
+      "width": 1440,
+      "javascript": true,
+      "route": "/music-worship-arena/music/index.html",
+      "errors": [],
+      "bad": [],
+      "pass": true
+    },
+    {
+      "check": "overview routing",
+      "engine": "webkit",
+      "width": 1440,
+      "javascript": true,
+      "route": "/music-worship-arena/music/psalms/index.html",
+      "links": 5,
+      "markers": {
+        "noindex": true,
+        "ignore": "all",
+        "old": 0,
+        "h1": 1
+      },
+      "pass": true
+    },
+    {
+      "check": "canonical first paint and isolated legacy key",
+      "engine": "webkit",
+      "width": 1440,
+      "javascript": true,
+      "route": "/music-worship-arena/music/psalms/index.html",
+      "state": {
+        "owner": true,
+        "dialogOnly": true,
+        "theme": "light",
+        "oldTheme": null,
+        "selected": "light",
+        "oldKey": "{\"theme\":\"dark\",\"fontScale\":1.6,\"w13\":\"must-not-change\"}",
+        "canonical": "light"
+      },
+      "pass": true
+    },
+    {
+      "check": "overview selector writes canonical owner",
+      "engine": "webkit",
+      "width": 1440,
+      "javascript": true,
+      "route": "/music-worship-arena/music/psalms/index.html",
+      "state": {
+        "theme": "sepia",
+        "selected": "sepia",
+        "canonical": "sepia",
+        "oldKey": "{\"theme\":\"dark\",\"fontScale\":1.6,\"w13\":\"must-not-change\"}"
+      },
+      "pass": true
+    },
+    {
+      "check": "canonical owner updates overview selector",
+      "engine": "webkit",
+      "width": 1440,
+      "javascript": true,
+      "route": "/music-worship-arena/music/psalms/index.html",
+      "state": {
+        "theme": "dark",
+        "selected": "dark",
+        "canonical": "dark",
+        "oldKey": "{\"theme\":\"dark\",\"fontScale\":1.6,\"w13\":\"must-not-change\"}"
+      },
+      "pass": true
+    },
+    {
+      "check": "cross-tab canonical sync",
+      "engine": "webkit",
+      "width": 1440,
+      "javascript": true,
+      "route": "/music-worship-arena/music/psalms/index.html",
+      "pass": true
+    },
+    {
+      "check": "canonical theme survives reload",
+      "engine": "webkit",
+      "width": 1440,
+      "javascript": true,
+      "route": "/music-worship-arena/music/psalms/index.html",
+      "pass": true
+    },
+    {
+      "check": "native article reached",
+      "engine": "webkit",
+      "width": 1440,
+      "javascript": true,
+      "route": "/music-worship-arena/music/psalms/index.html",
+      "state": {
+        "title": 1,
+        "engine": "series",
+        "noindex": true,
+        "ignore": "all",
+        "sources": true,
+        "reader": true,
+        "preview": false,
+        "oldRuntime": false,
+        "theme": "light"
+      },
+      "pass": true
+    },
+    {
+      "check": "back to overview and theme continuity",
+      "engine": "webkit",
+      "width": 1440,
+      "javascript": true,
+      "route": "/music-worship-arena/music/psalms/index.html",
+      "actual": "http://127.0.0.1:50766/music-worship-arena/music/psalms/index.html",
+      "pass": true
+    },
+    {
+      "check": "overview runtime resources",
+      "engine": "webkit",
+      "width": 1440,
+      "javascript": true,
+      "route": "/music-worship-arena/music/psalms/index.html",
+      "errors": [],
+      "bad": [],
+      "pass": true
+    },
+    {
+      "check": "overview routing",
+      "engine": "webkit",
+      "width": 1440,
+      "javascript": true,
+      "route": "/music-worship-arena/music/ot/index.html",
+      "links": 3,
+      "markers": {
+        "noindex": true,
+        "ignore": "all",
+        "old": 0,
+        "h1": 1
+      },
+      "pass": true
+    },
+    {
+      "check": "canonical first paint and isolated legacy key",
+      "engine": "webkit",
+      "width": 1440,
+      "javascript": true,
+      "route": "/music-worship-arena/music/ot/index.html",
+      "state": {
+        "owner": true,
+        "dialogOnly": true,
+        "theme": "light",
+        "oldTheme": null,
+        "selected": "light",
+        "oldKey": "{\"theme\":\"dark\",\"fontScale\":1.6,\"w13\":\"must-not-change\"}",
+        "canonical": "light"
+      },
+      "pass": true
+    },
+    {
+      "check": "overview selector writes canonical owner",
+      "engine": "webkit",
+      "width": 1440,
+      "javascript": true,
+      "route": "/music-worship-arena/music/ot/index.html",
+      "state": {
+        "theme": "sepia",
+        "selected": "sepia",
+        "canonical": "sepia",
+        "oldKey": "{\"theme\":\"dark\",\"fontScale\":1.6,\"w13\":\"must-not-change\"}"
+      },
+      "pass": true
+    },
+    {
+      "check": "canonical owner updates overview selector",
+      "engine": "webkit",
+      "width": 1440,
+      "javascript": true,
+      "route": "/music-worship-arena/music/ot/index.html",
+      "state": {
+        "theme": "dark",
+        "selected": "dark",
+        "canonical": "dark",
+        "oldKey": "{\"theme\":\"dark\",\"fontScale\":1.6,\"w13\":\"must-not-change\"}"
+      },
+      "pass": true
+    },
+    {
+      "check": "cross-tab canonical sync",
+      "engine": "webkit",
+      "width": 1440,
+      "javascript": true,
+      "route": "/music-worship-arena/music/ot/index.html",
+      "pass": true
+    },
+    {
+      "check": "canonical theme survives reload",
+      "engine": "webkit",
+      "width": 1440,
+      "javascript": true,
+      "route": "/music-worship-arena/music/ot/index.html",
+      "pass": true
+    },
+    {
+      "check": "native article reached",
+      "engine": "webkit",
+      "width": 1440,
+      "javascript": true,
+      "route": "/music-worship-arena/music/ot/index.html",
+      "state": {
+        "title": 1,
+        "engine": "series",
+        "noindex": true,
+        "ignore": "all",
+        "sources": true,
+        "reader": true,
+        "preview": false,
+        "oldRuntime": false,
+        "theme": "light"
+      },
+      "pass": true
+    },
+    {
+      "check": "back to overview and theme continuity",
+      "engine": "webkit",
+      "width": 1440,
+      "javascript": true,
+      "route": "/music-worship-arena/music/ot/index.html",
+      "actual": "http://127.0.0.1:50766/music-worship-arena/music/ot/index.html",
+      "pass": true
+    },
+    {
+      "check": "overview runtime resources",
+      "engine": "webkit",
+      "width": 1440,
+      "javascript": true,
+      "route": "/music-worship-arena/music/ot/index.html",
+      "errors": [],
+      "bad": [],
+      "pass": true
+    },
+    {
+      "check": "overview routing",
+      "engine": "webkit",
+      "width": 1440,
+      "javascript": false,
+      "route": "/music-worship-arena/music/index.html",
+      "links": 5,
+      "markers": {
+        "noindex": true,
+        "ignore": "all",
+        "old": 0,
+        "h1": 1
+      },
+      "pass": true
+    },
+    {
+      "check": "native article reached",
+      "engine": "webkit",
+      "width": 1440,
+      "javascript": false,
+      "route": "/music-worship-arena/music/index.html",
+      "state": {
+        "title": 1,
+        "engine": "series",
+        "noindex": true,
+        "ignore": "all",
+        "sources": true,
+        "reader": false,
+        "preview": false,
+        "oldRuntime": false,
+        "theme": null
+      },
+      "pass": true
+    },
+    {
+      "check": "back to overview and theme continuity",
+      "engine": "webkit",
+      "width": 1440,
+      "javascript": false,
+      "route": "/music-worship-arena/music/index.html",
+      "actual": "http://127.0.0.1:50766/music-worship-arena/music/index.html",
+      "pass": true
+    },
+    {
+      "check": "overview runtime resources",
+      "engine": "webkit",
+      "width": 1440,
+      "javascript": false,
+      "route": "/music-worship-arena/music/index.html",
+      "errors": [],
+      "bad": [],
+      "pass": true
+    },
+    {
+      "check": "overview routing",
+      "engine": "webkit",
+      "width": 1440,
+      "javascript": false,
+      "route": "/music-worship-arena/music/psalms/index.html",
+      "links": 5,
+      "markers": {
+        "noindex": true,
+        "ignore": "all",
+        "old": 0,
+        "h1": 1
+      },
+      "pass": true
+    },
+    {
+      "check": "native article reached",
+      "engine": "webkit",
+      "width": 1440,
+      "javascript": false,
+      "route": "/music-worship-arena/music/psalms/index.html",
+      "state": {
+        "title": 1,
+        "engine": "series",
+        "noindex": true,
+        "ignore": "all",
+        "sources": true,
+        "reader": false,
+        "preview": false,
+        "oldRuntime": false,
+        "theme": null
+      },
+      "pass": true
+    },
+    {
+      "check": "back to overview and theme continuity",
+      "engine": "webkit",
+      "width": 1440,
+      "javascript": false,
+      "route": "/music-worship-arena/music/psalms/index.html",
+      "actual": "http://127.0.0.1:50766/music-worship-arena/music/psalms/index.html",
+      "pass": true
+    },
+    {
+      "check": "overview runtime resources",
+      "engine": "webkit",
+      "width": 1440,
+      "javascript": false,
+      "route": "/music-worship-arena/music/psalms/index.html",
+      "errors": [],
+      "bad": [],
+      "pass": true
+    },
+    {
+      "check": "overview routing",
+      "engine": "webkit",
+      "width": 1440,
+      "javascript": false,
+      "route": "/music-worship-arena/music/ot/index.html",
+      "links": 3,
+      "markers": {
+        "noindex": true,
+        "ignore": "all",
+        "old": 0,
+        "h1": 1
+      },
+      "pass": true
+    },
+    {
+      "check": "native article reached",
+      "engine": "webkit",
+      "width": 1440,
+      "javascript": false,
+      "route": "/music-worship-arena/music/ot/index.html",
+      "state": {
+        "title": 1,
+        "engine": "series",
+        "noindex": true,
+        "ignore": "all",
+        "sources": true,
+        "reader": false,
+        "preview": false,
+        "oldRuntime": false,
+        "theme": null
+      },
+      "pass": true
+    },
+    {
+      "check": "back to overview and theme continuity",
+      "engine": "webkit",
+      "width": 1440,
+      "javascript": false,
+      "route": "/music-worship-arena/music/ot/index.html",
+      "actual": "http://127.0.0.1:50766/music-worship-arena/music/ot/index.html",
+      "pass": true
+    },
+    {
+      "check": "overview runtime resources",
+      "engine": "webkit",
+      "width": 1440,
+      "javascript": false,
+      "route": "/music-worship-arena/music/ot/index.html",
+      "errors": [],
+      "bad": [],
+      "pass": true
+    },
+    {
+      "check": "pinned Pagefind CLI",
+      "version": "pagefind 1.5.2",
+      "pass": true
+    },
+    {
+      "check": "real index build",
+      "exit": 0,
+      "pass": true
+    },
+    {
+      "check": "positive control indexed",
+      "results": {
+        "квазипсалмоконтроль": [
+          "/control/"
+        ],
+        "Иустин": [],
+        "Псалтирь": [],
+        "богослужение": []
+      },
+      "pass": true
+    },
+    {
+      "check": "preview search exclusion",
+      "results": {
+        "квазипсалмоконтроль": [
+          "/control/"
+        ],
+        "Иустин": [],
+        "Псалтирь": [],
+        "богослужение": []
+      },
+      "pass": true
+    }
+  ],
+  "total": 167,
+  "passed": 167
+}

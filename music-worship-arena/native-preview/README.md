@@ -232,3 +232,51 @@ and cleans it afterward. The ordinary stage alone does not generate that
 index; W17 zero-404 claim applies to the instrumented resource run.
 Full route-profile/metadata checks on a complete checkout, release rights,
 and deployed SW proof remain open.
+
+
+## W18 — full-checkout production-like isolation proof
+
+Exact source ca16ff81f40860f0a70897d9091d1e2d58b48deb, merging
+MAX MUSIC Arena c4813b9c44e01c501ec2d3e1d36485fab7720d80 with
+CANTUS W17. The two conflicts in stage.py and this README were
+resolved retaining the new archived-body route topology and all
+resource fixes/evidence. No shared engine changes relative to Arena.
+
+Complete (non-sparse) checkout, Node 22.23.4, npm 10.9.8.
+The initial standard build failed because an installed Astro module
+was missing. npm ci restored 371 packages from the existing lock;
+the subsequent unmodified npm run strangler:build:production-like
+passed (0 errors, 0 warnings, 7 hints; 116 Astro pages generated).
+Strict migration metadata checks passed all four gates, including
+121 route profiles and 115 production Astro routes. The standard
+postbuild removed the native build-only route; all five preview
+routes are absent from final dist. Ownership and all 43 public
+baseline URLs pass. The full Pagefind index contains 106 pages,
+29349 words. Canonical dist-publication-audit --require-pagefind
+--forbid-dev passed, including 40 precache assets.
+
+Fresh staged resource 15/15, navigation 167/167, routing 10/10.
+New full-dist isolation verifier 6/6: five explicit build-only
+routes, no preview/archived fixture files, no public HTML links
+across 120 HTML files, no discovery metadata references in the
+six public metadata files, actual Pagefind positive-control and
+preview-URL exclusion in Chromium and WebKit. Total 198 targeted
+checks, plus the canonical gates above. The full build does not
+use the disposable preview config or partial Pagefind index.
+
+Reproduce on a complete, isolated checkout after npm ci:
+npm run migration:metadata:check:strict
+npm run strangler:build:production-like
+npm run page-ownership:dist:production-like
+npm run pagefind:build:dist
+python -B scripts/music-worship-arena/verify-production-isolation.py CHECKOUT NEW_EXTERNAL_EVIDENCE_DIRECTORY
+node scripts/dist-publication-audit.js --require-pagefind --forbid-dev
+
+[Evidence manifest](evidence/w18-evidence-manifest.json)
+[Isolation report](evidence/w18-isolation-report.json).
+This certifies the production-like build and preview exclusion,
+not a public release of music or the entire deploy-readiness suite.
+A new production route and index inclusion require explicit editorial
+and rights approval, including the Geneva Psalter reproduction conditions.
+The deployed service worker lifecycle and remaining sitewide deployment
+checks are not claimed. No MAIN/Arena change or deployment by CANTUS.

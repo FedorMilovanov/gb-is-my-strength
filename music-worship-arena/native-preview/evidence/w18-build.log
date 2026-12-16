@@ -1,0 +1,47 @@
+
+> gb-is-my-strength@1.6.3 strangler:build:production-like
+> npm run astro:build && node scripts/copy-legacy-to-dist.js --omit-build-only && node scripts/astro-cache-bust-postbuild.js && node scripts/pastor-series-heading-id-hygiene.js && node scripts/heading-name-hygiene.js && node scripts/pastor-series-guards-dist.js
+
+
+> gb-is-my-strength@1.6.3 astro:build
+> npm run dist:clean && npm run astro:check && node scripts/astro-cli.mjs build
+
+
+> gb-is-my-strength@1.6.3 dist:clean
+> node -e "require('fs').rmSync('dist',{recursive:true,force:true})"
+
+
+> gb-is-my-strength@1.6.3 astro:check
+> npm run astro:7:satteri:contract && node scripts/astro-cli.mjs check
+
+
+> gb-is-my-strength@1.6.3 astro:7:satteri:contract
+> node scripts/astro7-satteri-contract.mjs
+
+npm.cmd : node:internal/modules/cjs/loader:1466
+At line:1 char:384
++ ... SABLED='1'; npm.cmd run strangler:build:production-like *> 'C:\Users\ ...
++                 ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+    + CategoryInfo          : NotSpecified: (node:internal/modules/cjs/loader:1466:String) [], RemoteException
+    + FullyQualifiedErrorId : NativeCommandError
+
+  const err = new Error(`Cannot find module '${request}'`);
+              ^
+
+Error: Cannot find module 'C:\Users\Fedor\AppData\Local\Temp\GBMusic_CANTUS_W13_ad162\node_modules\astro\dist\index.js'
+    at createEsmNotFoundErr (node:internal/modules/cjs/loader:1466:15)
+    at finalizeEsmResolution (node:internal/modules/cjs/loader:1455:15)
+    at resolveExports (node:internal/modules/cjs/loader:664:14)
+    at Function._findPath (node:internal/modules/cjs/loader:731:31)
+    at Function._resolveFilename (node:internal/modules/cjs/loader:1415:27)
+    at Function.resolve (node:internal/modules/helpers:157:19)
+    at findInstalledPackage
+(file:///C:/Users/Fedor/AppData/Local/Temp/GBMusic_CANTUS_W13_ad162/scripts/astro7-satteri-contract.mjs:14:38)
+    at file:///C:/Users/Fedor/AppData/Local/Temp/GBMusic_CANTUS_W13_ad162/scripts/astro7-satteri-contract.mjs:72:21
+    at ModuleJob.run (node:internal/modules/esm/module_job:343:25)
+    at async onImport.tracePromise.__proto__ (node:internal/modules/esm/loader:681:26) {
+  code: 'MODULE_NOT_FOUND',
+  path: 'C:\\Users\\Fedor\\AppData\\Local\\Temp\\GBMusic_CANTUS_W13_ad162\\node_modules\\astro'
+}
+
+Node.js v22.23.4

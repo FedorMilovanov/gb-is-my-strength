@@ -1,0 +1,137 @@
+
+> gb-is-my-strength@1.6.3 page-ownership:dist:production-like
+> node scripts/check-page-ownership.js --dist --production-like
+
+PAGE OWNERSHIP CHECK (manifest + dist, production-like)
+Ô£à Astro src/pages ownership declared (116 route file(s))
+Ô£à ownership manifest parsed (121 explicit route(s))
+Ô£à dist/ exists
+Ô£à dist system files present (8)
+Ô£à /updates/: Astro-owned route exists in dist
+Ô£à /: Astro-owned route exists in dist
+Ô£à /about/: Astro-owned route exists in dist
+Ô£à /app/: Astro-owned route exists in dist
+Ô£à /articles/: Astro-owned route exists in dist
+Ô£à /articles/20-antisovetov-pastoru/: Astro-owned route exists in dist
+Ô£à /articles/anatomiya-padeniya-pyat-stadiy/: Astro-owned route exists in dist
+Ô£à /articles/cerkovnaya-disciplina-vlast-granicy-zashchita/: Astro-owned route exists in dist
+Ô£à /articles/kogda-uhodit-kogda-ostavatsya/: Astro-owned route exists in dist
+Ô£à /articles/nesovershennyy-chelovek-v-nesovershennoy-cerkvi/: Astro-owned route exists in dist
+Ô£à /articles/priznaki-zdorovoy-cerkvi/: Astro-owned route exists in dist
+Ô£à /articles/sem-tipov-razlichenie-uchiteley/: Astro-owned route exists in dist
+Ô£à /articles/teksty-pisaniya-kotorymi-manipuliruyut/: Astro-owned route exists in dist
+Ô£à /articles/vernye-i-neizvestnye-zdorovoe-pastyrstvo/: Astro-owned route exists in dist
+Ô£à /articles/diotrefy-nashego-vremeni/: Astro-owned route exists in dist
+Ô£à /articles/chto-bibliya-nazyvaet-serdcem/: Astro-owned route exists in dist
+Ô£à /articles/dzhon-gill-chast-1-chelovek/: Astro-owned route exists in dist
+Ô£à /articles/dzhon-gill-chast-2-uchenyi/: Astro-owned route exists in dist
+Ô£à /articles/dzhon-gill-chast-3-nasledie/: Astro-owned route exists in dist
+Ô£à /articles/dzhon-gill-chast-4-ekzeget/: Astro-owned route exists in dist
+Ô£à /articles/dzhon-gill-istoricheskiy-kontekst/: Astro-owned route exists in dist
+Ô£à /articles/dzhon-gill-spravochnik/: Astro-owned route exists in dist
+Ô£à /articles/hermenevticheskaya-otsenka-hristotsentrichnoy-germenevtiki/: Astro-owned route exists in dist
+Ô£à /articles/kak-hranit-serdce/: Astro-owned route exists in dist
+Ô£à /articles/kak-menyaetsya-serdce/: Astro-owned route exists in dist
+Ô£à /articles/kod-da-vinchi/: Astro-owned route exists in dist
+Ô£à /articles/lot-i-sodom/: Astro-owned route exists in dist
+Ô£à /articles/krajne-li-isporcheno-serdce/: Astro-owned route exists in dist
+Ô£à /articles/myslennaya-zhizn-serdca/: Astro-owned route exists in dist
+Ô£à /articles/novoe-serdce/: Astro-owned route exists in dist
+Ô£à /articles/osvobozhdennoe-serdce/: Astro-owned route exists in dist
+Ô£à /articles/podrostok-za-kadrom-dvoynaya-zhizn/: Astro-owned route exists in dist
+Ô£à /articles/podrostok-za-kadrom-roditelyam-posle-razoblacheniya/: Astro-owned route exists in dist
+Ô£à /articles/podrostok-za-kadrom-chto-delat-tserkvi/: Astro-owned route exists in dist
+Ô£à /articles/religioznoe-serdce/: Astro-owned route exists in dist
+Ô£à /articles/rimlyanam-7-veruyushchiy-ili-neveruyushchiy/: Astro-owned route exists in dist
+Ô£à /articles/serdce-hrista-k-nemoshchnym/: Astro-owned route exists in dist
+Ô£à /articles/serdce-i-duh/: Astro-owned route exists in dist
+Ô£à /articles/serdce-i-iskushenie/: Astro-owned route exists in dist
+Ô£à /articles/serdce-i-sokrovishche/: Astro-owned route exists in dist
+Ô£à /articles/serdce-i-telo/: Astro-owned route exists in dist
+Ô£à /articles/serdce-i-yazyk/: Astro-owned route exists in dist
+Ô£à /articles/serdce-ne-v-odinochku/: Astro-owned route exists in dist
+Ô£à /articles/serdce-pod-skorbyu/: Astro-owned route exists in dist
+Ô£à /articles/serdce-spravochnik/: Astro-owned route exists in dist
+Ô£à /articles/skrytye-idoly-serdca/: Astro-owned route exists in dist
+Ô£à /articles/sovershennoletie-roditelskaya-vlast-chto-menyaetsya/: Astro-owned route exists in dist
+Ô£à /articles/sovest-vnutrenniy-sud/: Astro-owned route exists in dist
+Ô£à /articles/starye-dorozhki-serdca/: Astro-owned route exists in dist
+Ô£à /articles/steven-lawson-samoobman-i-publichnyy-golos/: Astro-owned route exists in dist
+Ô£à /articles/strah-bozhij-rabskij-ili-synovnij/: Astro-owned route exists in dist
+Ô£à /articles/svoboda-vo-hriste/: Astro-owned route exists in dist
+Ô£à /articles/tma-na-serdce/: Astro-owned route exists in dist
+Ô£à /articles/vzroslaya-doch-otets-brak-soglasie-granitsy-vlasti/: Astro-owned route exists in dist
+Ô£à /articles/vzroslyy-rebenok-doma-dengi-pomoshch-posledstviya/: Astro-owned route exists in dist
+Ô£à /articles/vzroslyy-rebenok-ushel-kontakt-pokayanie-vozvrashchenie/: Astro-owned route exists in dist
+Ô£à /baptisty-rossii/: Astro-owned route exists in dist
+Ô£à /baptisty-rossii/dva-sezda-1884/: Astro-owned route exists in dist
+Ô£à /baptisty-rossii/goneniya-i-sovest/: Astro-owned route exists in dist
+Ô£à /baptisty-rossii/iniciativnaya-gruppa/: Astro-owned route exists in dist
+Ô£à /baptisty-rossii/noch-na-kure/: Astro-owned route exists in dist
+Ô£à /baptisty-rossii/peterburgskaya-liniya/: Astro-owned route exists in dist
+Ô£à /baptisty-rossii/podpolnaya-pechat/: Astro-owned route exists in dist
+Ô£à /baptisty-rossii/sovetskaya-noch/: Astro-owned route exists in dist
+Ô£à /baptisty-rossii/spravochnik/: Astro-owned route exists in dist
+Ô£à /baptisty-rossii/vsehib-1944/: Astro-owned route exists in dist
+Ô£à /baptisty-rossii/yuzhnaya-shtunda/: Astro-owned route exists in dist
+Ô£à /biografii/: Astro-owned route exists in dist
+Ô£à /hard-texts/: Astro-owned route exists in dist
+Ô£à /hard-texts/angely-pod-mrakom-iuda-6-7-2-petra-2/: Astro-owned route exists in dist
+Ô£à /hard-texts/blagovestie-mertvym-1-petra-4-5-6/: Astro-owned route exists in dist
+Ô£à /hard-texts/duhi-v-temnice-noi-kreshchenie-pobeda/: Astro-owned route exists in dist
+Ô£à /hard-texts/enoh-prorochestvoval-iuda-14-15-4q204/: Astro-owned route exists in dist
+Ô£à /hard-texts/genesis-6/: Astro-owned route exists in dist
+Ô£à /hard-texts/kniga-enoha-kotoroy-ne-bylo-kak-raznye-proizvedeniya-stali-korpusom/: Astro-owned route exists in dist
+Ô£à /hard-texts/mozhno-li-doveryat-1-enohu-kanonicheskiy-audit/: Astro-owned route exists in dist
+Ô£à /hard-texts/otstuplenie-ot-very-iuda-evreyam-6/: Astro-owned route exists in dist
+Ô£à /izbrannoe/: Astro-owned route exists in dist
+Ô£à /journal/: Astro-owned route exists in dist
+Ô£à /journal/dossiers/g3/: Astro-owned route exists in dist
+Ô£à /karty/: Astro-owned route exists in dist
+Ô£à /karty/avraam/: Astro-owned route exists in dist
+Ô£à /karty/early-church/: Astro-owned route exists in dist
+Ô£à /karty/ishod/: Astro-owned route exists in dist
+Ô£à /karty/maccabim/: Astro-owned route exists in dist
+Ô£à /karty/melachim/: Astro-owned route exists in dist
+Ô£à /karty/pavel/: Astro-owned route exists in dist
+Ô£à /karty/revelation/: Astro-owned route exists in dist
+Ô£à /karty/shoftim/: Astro-owned route exists in dist
+Ô£à /karty/shvatim/: Astro-owned route exists in dist
+Ô£à /karty/yeshua/: Astro-owned route exists in dist
+Ô£à /konfessii/: Astro-owned route exists in dist
+Ô£à /konfessii/russkij-baptizm/: Astro-owned route exists in dist
+Ô£à /konfessii/russkij-baptizm/_app/: built-app entry copied to dist
+Ô£à /konfessii/russkij-baptizm/_app/: built-app remains noindex
+Ô£à /map/: Astro-owned route exists in dist
+Ô£à /nagornaya/: Astro-owned route exists in dist
+Ô£à /nagornaya/chast-1/: Astro-owned route exists in dist
+Ô£à /nagornaya/chast-2/: Astro-owned route exists in dist
+Ô£à /nagornaya/chast-3/: Astro-owned route exists in dist
+Ô£à /nagornaya/chast-4/: Astro-owned route exists in dist
+Ô£à /nagornaya/chast-5/: Astro-owned route exists in dist
+Ô£à /nagornaya/istochniki/: Astro-owned route exists in dist
+Ô£à /nagornaya/nakhodki/: Astro-owned route exists in dist
+Ô£à /nagornaya/seriya/: Astro-owned route exists in dist
+Ô£à /pastor-series/: Astro-owned route exists in dist
+Ô£à /podrostok-za-kadrom/: Astro-owned route exists in dist
+Ô£à /rodosloviye/: Astro-owned route exists in dist
+Ô£à /articles/otstuplenie-chto-govorit-bibliya/: Astro-owned route exists in dist
+Ô£à /articles/otstupniki-biblii-iuda-saul-ierovoam-dimas/: Astro-owned route exists in dist
+Ô£à /articles/petr-i-iuda-padenie-ili-otstuplenie/: Astro-owned route exists in dist
+Ô£à /articles/otreklis-ot-hrista-istoriya-cerkvi/: Astro-owned route exists in dist
+Ô£à /articles/kogda-chelovek-uhodit-ot-very/: Astro-owned route exists in dist
+Ô£à /otstupniki/: Astro-owned route exists in dist
+Ô£à /journal/dossiers/g3/history/: Astro-owned route exists in dist
+Ô£à /articles/nebo-sarsekim-jeremiah-39/: Astro-owned route exists in dist
+Ô£à /bible-history-archaeology/: Astro-owned route exists in dist
+Ô£à /music-native-preview/iustin/: build-only route absent from production-like dist
+Ô£à /music-worship-arena/: build-only route absent from production-like dist
+Ô£à /music-worship-arena/music/: build-only route absent from production-like dist
+Ô£à /music-worship-arena/music/ot/: build-only route absent from production-like dist
+Ô£à /music-worship-arena/music/psalms/: build-only route absent from production-like dist
+Ô£à baseline public URLs resolve in dist (43)
+Ô£à explicit Astro baseline route(s): /, /about/, /articles/, /articles/20-antisovetov-pastoru/, /articles/dzhon-gill-chast-1-chelovek/, /articles/dzhon-gill-chast-2-uchenyi/, /articles/dzhon-gill-chast-3-nasledie/, /articles/dzhon-gill-istoricheskiy-kontekst/, /articles/dzhon-gill-spravochnik/, /articles/hermenevticheskaya-otsenka-hristotsentrichnoy-germenevtiki/, /articles/kod-da-vinchi/, /articles/krajne-li-isporcheno-serdce/, /articles/rimlyanam-7-veruyushchiy-ili-neveruyushchiy/, /baptisty-rossii/, /baptisty-rossii/dva-sezda-1884/, /baptisty-rossii/goneniya-i-sovest/, /baptisty-rossii/iniciativnaya-gruppa/, /baptisty-rossii/noch-na-kure/, /baptisty-rossii/peterburgskaya-liniya/, /baptisty-rossii/podpolnaya-pechat/, /baptisty-rossii/sovetskaya-noch/, /baptisty-rossii/spravochnik/, /baptisty-rossii/vsehib-1944/, /baptisty-rossii/yuzhnaya-shtunda/, /biografii/, /hard-texts/, /karty/, /karty/avraam/, /karty/ishod/, /konfessii/, /konfessii/russkij-baptizm/, /map/, /nagornaya/, /nagornaya/chast-1/, /nagornaya/chast-2/, /nagornaya/chast-3/, /nagornaya/chast-4/, /nagornaya/chast-5/, /nagornaya/istochniki/, /nagornaya/nakhodki/, /nagornaya/seriya/, /pastor-series/, /rodosloviye/
+Ôä╣´©Å implicit legacy baseline route(s): 0; these remain copied legacy pages until individually promoted
+
+Ô£à page ownership check passed
+Ôä╣´©Å Ownership notes are expected while some baseline pages are still copied from legacy root into dist.
