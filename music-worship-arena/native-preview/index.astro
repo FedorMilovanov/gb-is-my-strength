@@ -4,7 +4,7 @@ import SeriesReaderChrome from '@/components/article-pilots/_shared/series/Serie
 import { defineSeriesConfig } from '@/components/article-pilots/_shared/series/seriesConfig';
 import { SITE } from '@/data/site';
 import { assetUrl } from '@/lib/asset-version';
-import demo from './iustin-demo.html?raw';
+import demo from '@/components/music-native-preview/iustin-demo.html?raw';
 import './series-cantus.css';
 const hub = '/music-worship-arena/music/';
 const title = 'Иустин Мученик: как пела Церковь II века';
@@ -66,7 +66,7 @@ const siteConfig = {
   <link rel="stylesheet" href={assetUrl('css/floating-cluster.css')}/>
   <script is:inline define:vars={{siteConfig}}>window.SITE_CONFIG=siteConfig;</script>
 </head>
-<body class="gbs-world" data-series-theme="cantus" data-gbs2-series="music-preview"
+<body data-pagefind-ignore="all" class="gbs-world" data-series-theme="cantus" data-gbs2-series="music-preview"
   data-gbs2-done-min={page.readingProgressDoneMin}
   data-gbs2-part-min={page.readingProgressPartMin}
   data-gbs2-total-min={page.readingProgressTotalMin}>
