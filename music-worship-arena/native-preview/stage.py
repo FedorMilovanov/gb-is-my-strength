@@ -8,13 +8,13 @@ import argparse
 import json
 import shutil
 import subprocess
-from stage_music import stage_music
+from stage_music import LEGACY_REFERENCE, stage_music
 
 P = Path(__file__).resolve().parent
 ARENA = P.parent
 REPO = ARENA.parent
 MAIN_SHA = "d892738bc5a727612502dfc8fc5a1684da46c1bc"
-CANTUS_SOURCE_SHA = "da38b290e749009699cc117535306bd75e1204ee"
+CANTUS_SOURCE_SHA = "f1e1ca2ebc21bf8a76cc1e529fb0a5980fd32ee1"
 ROUTE = "/music-native-preview/iustin/"
 ROUTE_SOURCE = "src/pages/music-native-preview/iustin/index.astro"
 
@@ -35,11 +35,11 @@ if git(target, "rev-parse", "HEAD") != MAIN_SHA:
 if git(target, "status", "--porcelain"):
     raise SystemExit("Target checkout must be clean")
 source_check = subprocess.run(
-    ["git", "diff", "--quiet", CANTUS_SOURCE_SHA, "HEAD", "--", "music-worship-arena/music"],
+    ["git", "diff", "--quiet", CANTUS_SOURCE_SHA, "HEAD", "--", "music-worship-arena/music", "music-worship-arena/index.html", LEGACY_REFERENCE],
     cwd=REPO,
 )
 if source_check.returncode == 1:
-    raise SystemExit("CANTUS source tree differs from the pinned W07.2 source")
+    raise SystemExit("CANTUS source tree differs from the pinned CANTUS source")
 if source_check.returncode != 0:
     raise SystemExit("Could not verify the pinned CANTUS source tree")
 
@@ -88,9 +88,15 @@ for rel in ("404.html", "nagornaya/tw.min.css"):
         ["git", "show", "HEAD:" + rel], cwd=target
     )
 
-counts = stage_music(ARENA / "music", static, body_file, component_source)
+counts = stage_music(ARENA / "music", static, body_file, component_source, REPO / LEGACY_REFERENCE)
 shutil.copytree(route_source, route)
-shutil.copy2(manifest_source, manifest_target)
+# The disposable MAIN checkout receives only the staged native route. The
+# five design-source registrations belong to the full Arena, not this checkout.
+target_ownership = json.loads(manifest_target.read_text(encoding="utf-8"))
+if ROUTE in target_ownership["routes"]:
+    raise SystemExit("Preview route already registered in disposable MAIN")
+target_ownership["routes"][ROUTE] = meta
+manifest_target.write_text(json.dumps(target_ownership, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
 shutil.copy2(REPO / profile_rel, target / profile_rel)
 (target / series_rel).parent.mkdir(parents=True, exist_ok=True)
 shutil.copy2(REPO / series_rel, target / series_rel)

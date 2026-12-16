@@ -374,7 +374,7 @@ The staged selector CSS and screenshots are proof of feasibility only.
 
 Reproduce from a checkout containing the pinned commits and complete
 preview/font source (Python Playwright Chromium/WebKit installed):
-\`python music-worship-arena/qa/verify-native-theme-integration.py NEW_EVIDENCE_DIRECTORY\`.
+\`python scripts/music-worship-arena/verify-native-theme-integration.py NEW_EVIDENCE_DIRECTORY\`.
 The proof checks source equivalence, retrieves exact Git blobs, operates on
 a temporary copy and writes report.json, inputs.json and screenshots to the
 explicit evidence directory. No source or remote refs modified by the test.

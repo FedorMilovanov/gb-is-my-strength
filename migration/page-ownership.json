@@ -704,6 +704,30 @@
       "source": "src/pages/music-native-preview/iustin/index.astro",
       "risk": 2,
       "status": "build-only"
+    },
+    "/music-worship-arena/": {
+      "owner": "legacy",
+      "source": "music-worship-arena/index.html",
+      "risk": 1,
+      "status": "build-only"
+    },
+    "/music-worship-arena/music/": {
+      "owner": "legacy",
+      "source": "music-worship-arena/music/index.html",
+      "risk": 1,
+      "status": "build-only"
+    },
+    "/music-worship-arena/music/ot/": {
+      "owner": "legacy",
+      "source": "music-worship-arena/music/ot/index.html",
+      "risk": 1,
+      "status": "build-only"
+    },
+    "/music-worship-arena/music/psalms/": {
+      "owner": "legacy",
+      "source": "music-worship-arena/music/psalms/index.html",
+      "risk": 1,
+      "status": "build-only"
     }
   }
 }

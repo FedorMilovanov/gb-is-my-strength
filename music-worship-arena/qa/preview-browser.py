@@ -7,6 +7,8 @@ from playwright.sync_api import sync_playwright
 import json, sys, os, tempfile, subprocess
 
 ROOT = Path(__file__).resolve().parents[2]
+if not (ROOT / "music-worship-arena/music/history/iustin.html").is_file():
+    raise SystemExit("Historical legacy-only proof retired in W17; reproduce at W16 0a0a0627, or use native-preview/verify.py and verify-navigation.py on current source.")
 SHA = subprocess.check_output(["git","rev-parse","HEAD"], cwd=ROOT, text=True).strip()
 OUT = Path(os.environ.get("GB_MUSIC_EVIDENCE", str(Path(tempfile.gettempdir())/("GBMusic_"+SHA[:8]+"_evidence"))))
 OUT.mkdir(parents=True, exist_ok=True)
