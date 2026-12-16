@@ -44,7 +44,9 @@ assert subprocess.check_output(["git", "rev-parse", "HEAD"], cwd=R, text=True).s
 for path in [
     "src/pages/music-native-preview/iustin/index.astro",
     "src/pages/music-native-preview/iustin/series-cantus.css",
-    "src/components/music-native-preview/iustin-demo.html",
+    "src/components/music-native-preview/IustinArticleBody.astro",
+    "src/components/music-native-preview/series/musicSeriesConfig.ts",
+    "data/route-profiles/music-native-preview-iustin.json",
     "astro.music-preview.config.mjs",
     "public/js/reader-preferences-head.js",
     "public/js/reader-preferences.js",
@@ -61,7 +63,7 @@ record("native route registered as noindex build-only",
        route_meta.get("owner") == "astro-noindex"
        and route_meta.get("status") == "build-only"
        and route_meta.get("source") == "src/pages/music-native-preview/iustin/index.astro")
-record("no raw body route", not (R / "src/pages/music-native-preview/iustin/iustin-demo.html").exists())
+record("no raw body route", not any((R / "src/pages/music-native-preview/iustin" / name).exists() for name in ["iustin-demo.html", "IustinArticleBody.astro"]))
 record("legacy article omitted", not (R / "public" / (HUB + "history/iustin.html").lstrip("/")).exists())
 record("legacy engine omitted", all(
     not (R / "public" / (HUB + x).lstrip("/")).exists()

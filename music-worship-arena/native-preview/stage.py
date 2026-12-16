@@ -44,11 +44,15 @@ if source_check.returncode != 0:
     raise SystemExit("Could not verify the pinned CANTUS source tree")
 
 route_source = REPO / "src/pages/music-native-preview/iustin"
-component_source = REPO / "src/components/music-native-preview/iustin-demo.html"
+component_source = REPO / "src/components/music-native-preview/IustinArticleBody.astro"
 manifest_source = REPO / "migration/page-ownership.json"
+profile_rel = Path("data/route-profiles/music-native-preview-iustin.json")
+series_rel = Path("src/components/music-native-preview/series/musicSeriesConfig.ts")
+if not (REPO / profile_rel).is_file() or not (REPO / series_rel).is_file():
+    raise SystemExit("Native route profile or series config missing")
 route = target / "src/pages/music-native-preview/iustin"
 static = target / "public/music-worship-arena/music"
-body_file = target / "src/components/music-native-preview/iustin-demo.html"
+body_file = target / "src/components/music-native-preview/IustinArticleBody.astro"
 config = target / "astro.music-preview.config.mjs"
 manifest_target = target / "migration/page-ownership.json"
 if route.exists() or static.exists() or config.exists() or body_file.parent.exists():
@@ -76,6 +80,9 @@ if not (target / "node_modules/astro/bin/astro.mjs").is_file():
 counts = stage_music(ARENA / "music", static, body_file, component_source)
 shutil.copytree(route_source, route)
 shutil.copy2(manifest_source, manifest_target)
+shutil.copy2(REPO / profile_rel, target / profile_rel)
+(target / series_rel).parent.mkdir(parents=True, exist_ok=True)
+shutil.copy2(REPO / series_rel, target / series_rel)
 for name in ["css", "js", "data", "fonts", "icons"]:
     shutil.copytree(target / name, target / "public" / name, dirs_exist_ok=True)
 for name in ["favicon.ico", "favicon-48.png", "favicon-120.png", "apple-touch-icon.png", "manifest.json"]:

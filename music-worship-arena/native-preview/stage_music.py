@@ -144,7 +144,7 @@ def stage_music(source, static, body_file, canonical_body=None):
 
     if canonical_body is None:
         repo_root = Path(__file__).resolve().parents[2]
-        canonical_body = repo_root / "src/components/music-native-preview/iustin-demo.html"
+        canonical_body = repo_root / "src/components/music-native-preview/IustinArticleBody.astro"
     canonical_body = Path(canonical_body)
     if not canonical_body.is_file() or canonical_body.read_text(encoding="utf-8") != body:
         raise ValueError("Tracked native article body differs from the CANTUS source article")
