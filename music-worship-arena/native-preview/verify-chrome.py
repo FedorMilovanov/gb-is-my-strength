@@ -9,7 +9,7 @@ if len(sys.argv) != 4:
     raise SystemExit("Usage: python verify-chrome.py DISPOSABLE_MAIN_CHECKOUT EVIDENCE_DIR NODE_EXECUTABLE")
 R, OUT, NODE = map(lambda x: Path(x).resolve(), sys.argv[1:])
 OUT.mkdir(parents=True, exist_ok=True)
-MAIN = "7de3dfafc06a7b47a8902dd52b565997db2fbcff"
+MAIN = "7d98a58c11479c8e4a1f8c440b31a2ebb5bcc47f"
 assert subprocess.check_output(["git","rev-parse","HEAD"], cwd=R, text=True).strip() == MAIN
 css = R/"src/pages/music-native-preview/iustin/series-cantus.css"
 assert css.read_bytes() == Path(__file__).with_name("series-cantus.css").read_bytes(), "Staged CSS differs from candidate"

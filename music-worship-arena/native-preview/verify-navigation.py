@@ -9,12 +9,13 @@ sys.stdout.reconfigure(encoding="utf-8")
 if len(sys.argv)!=5:raise SystemExit("Usage: verify-navigation.py MAIN_CHECKOUT EVIDENCE_DIR NODE_EXE PAGEFIND_CLI")
 R,OUT,NODE,CLI=map(lambda x:Path(x).resolve(),sys.argv[1:])
 OUT.mkdir(parents=True,exist_ok=True)
-MAIN="7de3dfafc06a7b47a8902dd52b565997db2fbcff"
+MAIN="7d98a58c11479c8e4a1f8c440b31a2ebb5bcc47f"
 assert subprocess.check_output(["git","rev-parse","HEAD"],cwd=R,text=True).strip()==MAIN
 HUB="/music-worship-arena/music/"
 ARTICLE="/music-native-preview/iustin/"
 paths=[HUB+"index.html",HUB+"psalms/index.html",HUB+"ot/index.html"]
 old=HUB+"history/iustin.html"
+LEGACY_KEY="gb:arena:music:preferences:v1"
 report={"main":MAIN,"source_sha256":{},"results":[]}
 def save():
     report["total"]=len(report["results"]);report["passed"]=sum(x["pass"] for x in report["results"])
@@ -66,6 +67,49 @@ with (OUT/"astro.log").open("w",encoding="utf-8") as log:
                             except Exception as exc:record("navigation exception",False,**case,error=str(exc))
                             finally:p.close()
                         c.close()
+                # Actual SeriesReaderChrome, not the CANTUS minimal fixture.
+                for w in [390,1440]:
+                    for initial in ["light","sepia","dark"]:
+                        c=b.new_context(viewport={"width":w,"height":900},reduced_motion="reduce")
+                        p=c.new_page();other=None;case={"engine":engine,"width":w,"initial":initial}
+                        try:
+                            p.goto(base+paths[0],wait_until="load")
+                            p.evaluate("""()=>{localStorage.setItem('gb:arena:music:preferences:v1',JSON.stringify({theme:'dark',fontScale:1.6}));GBReaderPreferences.set({fontScale:1.15,lineHeight:'relaxed'});}""")
+                            p.locator("#editionTheme").select_option(initial)
+                            def state():
+                                return p.evaluate("""()=>({theme:GBReaderPreferences.get().theme,attr:document.documentElement.dataset.readerTheme,legacy:JSON.parse(localStorage.getItem('gb:arena:music:preferences:v1')),scale:GBReaderPreferences.get().fontScale,line:GBReaderPreferences.get().lineHeight,oldAttr:document.documentElement.hasAttribute('data-theme'),selector:document.querySelector('#editionTheme')?.value})""")
+                            def matches(s,t,overview=True):
+                                return s["theme"]==t and s["attr"]==t and s["scale"]==1.15 and s["line"]=="relaxed" and s["legacy"]=={"theme":"dark","fontScale":1.6} and (not overview or (not s["oldAttr"] and s["selector"]==t))
+                            for route in paths:
+                                p.goto(base+route,wait_until="load")
+                                s=state()
+                                record("overview canonical theme",matches(s,initial),**case,route=route,state=s)
+                            p.locator('a[href="'+ARTICLE+'"]:visible').first.click()
+                            p.wait_for_url(base+ARTICLE)
+                            s=state()
+                            record("overview to real Reader",matches(s,initial,False),**case,state=s)
+                            target="sepia" if initial!="sepia" else "light"
+                            p.evaluate("(t)=>GBReaderPreferences.setTheme(t,{source:'w13-qa'})",target)
+                            p.go_back(wait_until="load")
+                            p.wait_for_function("(t)=>document.querySelector('#editionTheme')?.value===t",arg=target,timeout=5000)
+                            s=state();record("real Reader to overview back",matches(s,target),**case,state=s)
+                            p.reload(wait_until="load");s=state();record("overview reload",matches(s,target),**case,state=s)
+                            other=c.new_page();other.goto(base+ARTICLE,wait_until="load")
+                            other.evaluate("GBReaderPreferences.setTheme('dark',{source:'w13-qa'})")
+                            p.wait_for_function("document.querySelector('#editionTheme')?.value==='dark'",timeout=5000)
+                            s=state();record("cross-tab real Reader to overview",matches(s,"dark"),**case,state=s)
+                            p.locator("#editionTheme").select_option("light")
+                            other.wait_for_function("GBReaderPreferences.get().theme==='light'",timeout=5000)
+                            record("cross-tab overview to real Reader",other.evaluate("document.documentElement.dataset.readerTheme==='light'"),**case)
+                            p.goto(base+paths[1],wait_until="load")
+                            links=p.locator('a[href="'+ARTICLE+'#sources"]')
+                            record("preserve source fragments",links.count()==2,**case,links=links.count())
+                            p.locator('a[href="'+ARTICLE+'#sources"]:visible').first.click(timeout=7000)
+                            p.wait_for_url(base+ARTICLE+"#sources")
+                            record("native source anchor reached",p.locator("#sources").count()==1,**case)
+                        except Exception as exc:
+                            record("preference interaction exception",False,**case,error=str(exc))
+                        finally:c.close()
                 b.close()
     finally:
         server.terminate()

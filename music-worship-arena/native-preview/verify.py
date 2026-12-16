@@ -10,7 +10,7 @@ OUT.mkdir(parents=True,exist_ok=True)
 NODE=Path(sys.argv[3]).resolve()
 assert (ROOT/"src/pages/music-native-preview/iustin/index.astro").is_file()
 assert (ROOT/"astro.music-preview.config.mjs").is_file()
-assert subprocess.check_output(["git","rev-parse","HEAD"],cwd=ROOT,text=True).strip()=="7de3dfafc06a7b47a8902dd52b565997db2fbcff"
+assert subprocess.check_output(["git","rev-parse","HEAD"],cwd=ROOT,text=True).strip()=="7d98a58c11479c8e4a1f8c440b31a2ebb5bcc47f"
 with socket.socket() as s:
     s.bind(("127.0.0.1",0));port=s.getsockname()[1]
 url=f"http://127.0.0.1:{port}/music-native-preview/iustin/"
