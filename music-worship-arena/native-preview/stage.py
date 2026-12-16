@@ -73,6 +73,17 @@ for name in ["reader-preferences-head.js", "reader-preferences.js"]:
 if not (target / "node_modules/astro/bin/astro.mjs").is_file():
     raise SystemExit("Install exact package-lock dependencies first")
 
+# The canonical Service Worker precaches these exact legacy assets.
+# Read pinned Git blobs because a sparse checkout may omit their files.
+precache_legacy = {}
+for rel in ("404.html", "nagornaya/tw.min.css"):
+    dest = target / "public" / rel
+    if dest.exists():
+        raise SystemExit("Unexpected pre-existing preview asset: " + rel)
+    precache_legacy[rel] = subprocess.check_output(
+        ["git", "show", "HEAD:" + rel], cwd=target
+    )
+
 counts = stage_music(ARENA / "music", static, body_file, component_source)
 shutil.copytree(route_source, route)
 shutil.copy2(manifest_source, manifest_target)
@@ -82,6 +93,10 @@ for name in ["favicon.ico", "favicon-48.png", "favicon-120.png", "apple-touch-ic
     f = target / name
     if f.exists():
         shutil.copy2(f, target / "public" / name)
+for rel, content in precache_legacy.items():
+    dest = target / "public" / rel
+    dest.parent.mkdir(parents=True, exist_ok=True)
+    dest.write_bytes(content)
 shutil.copy2(P / "astro.music-preview.config.mjs", config)
 
 print(json.dumps({

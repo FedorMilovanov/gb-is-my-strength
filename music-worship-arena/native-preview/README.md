@@ -146,3 +146,53 @@ The W14 navigation certificate is prior evidence, not a fresh W15
 navigation run. The Astro dev log still shows requests returning 404
 for /404/, /nagornaya/tw.min.css/ and /pagefind/pagefind.js/; these
 require separate resource/production diagnosis. No public deployment.
+
+
+## W16 — Service Worker precache and resource completeness
+
+Source baseline 46768e379948b3c763335c30c0a4bdf7ab0cc5eb,
+disposable MAIN 7d98a58c11479c8e4a1f8c440b31a2ebb5bcc47f.
+Current MAIN d892738bc5a727612502dfc8fc5a1684da46c1bc differs by
+one governance-only commit (AGENTS.md, data/document-authority.json,
+docs/MAX-GB-MISSION.md); no Reader or dependency changes. The test
+still explicitly pins the earlier technical baseline, not the new SHA.
+
+Initial network witness: Pagefind returned 404 when opening real search
+in both engines. Server middleware identified sw.js as the initiator
+of the background requests for /404.html, /nagornaya/tw.min.css and
+/pagefind/pagefind.js. Astro logged the missing resources as slash
+routes. Because canonical sw.js uses cache.addAll, these gaps can
+prevent the entire precache transaction from completing.
+
+Stage now supplies the original 404.html and nagornaya/tw.min.css from
+exact pinned Git blobs, even in a sparse checkout. The separate
+verify-resource-diagnostics.py builds a real Pagefind 1.5.2 index from
+the rendered Gill part 1 positive control and the four noindex musical
+pages, only for the lifetime of the test; it removes that partial index
+and temporary diagnostic config afterwards. Do not deploy the partial
+index. No shared runtime, SW or production source changed.
+
+Final test of fresh stage: 15/15 PASS (two exact-resource checks,
+four cold-search UI checks, four real-index exclusions, four active
+SW/cache checks, one server resource-error check). All three precache
+resources return 200 from CacheStorage in both engines at 390/1440.
+All four music pages are excluded from the test index; the positive
+control is a real article, not invented content. Astro log contains
+zero 404. The first cold diagnostic without the offline fallback
+stopped early; the final run uses the real fallback, verifies actual
+SW activation and cache status, and does not rely on page Resource
+Timing for worker-initiated network requests.
+
+Reproduce on fresh disposable stage:
+python -B music-worship-arena/native-preview/verify-resource-diagnostics.py DISPOSABLE_MAIN NEW_EXTERNAL_EVIDENCE_DIR NODE_EXE PAGEFIND_CLI
+
+Evidence:
+- [Final resource report](evidence/w16-resource-report.json)
+- [Initial browser network trace](evidence/w16-initial-network-trace.json)
+- [Service Worker initiators](evidence/w16-sw-initiators.json)
+- [Search viewport witness](evidence/w16-global-search-viewport.jpg)
+
+This closes the three resource gaps in the instrumented staged proof.
+The ordinary stage alone does not generate a site-wide Pagefind index;
+full production build, complete production index, real deployed SW
+lifecycle and rights clearance remain separate gates.

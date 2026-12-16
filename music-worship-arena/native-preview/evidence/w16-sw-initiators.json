@@ -1,0 +1,17 @@
+[
+  {
+    "url": "/nagornaya/tw.min.css?v=bee34e73",
+    "method": "GET",
+    "referer": "http://127.0.0.1:64728/sw.js"
+  },
+  {
+    "url": "/pagefind/pagefind.js",
+    "method": "GET",
+    "referer": "http://127.0.0.1:64728/sw.js"
+  },
+  {
+    "url": "/404.html",
+    "method": "GET",
+    "referer": "http://127.0.0.1:64728/sw.js"
+  }
+]

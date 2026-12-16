@@ -1,0 +1,86 @@
+[
+  {
+    "engine": "chromium",
+    "phase": "search",
+    "kind": "CDP",
+    "url": "http://127.0.0.1:57779/pagefind/pagefind.js",
+    "initiator": {
+      "type": "script",
+      "stack": {
+        "callFrames": [
+          {
+            "functionName": "",
+            "scriptId": "83",
+            "url": "http://127.0.0.1:57779/js/search.js?v=8804703d",
+            "lineNumber": 0,
+            "columnNumber": 13533
+          },
+          {
+            "functionName": "ie",
+            "scriptId": "83",
+            "url": "http://127.0.0.1:57779/js/search.js?v=8804703d",
+            "lineNumber": 0,
+            "columnNumber": 13682
+          },
+          {
+            "functionName": "ne",
+            "scriptId": "83",
+            "url": "http://127.0.0.1:57779/js/search.js?v=8804703d",
+            "lineNumber": 0,
+            "columnNumber": 14749
+          },
+          {
+            "functionName": "openReady",
+            "scriptId": "5",
+            "url": "http://127.0.0.1:57779/music-native-preview/iustin/",
+            "lineNumber": 117,
+            "columnNumber": 20
+          },
+          {
+            "functionName": "",
+            "scriptId": "5",
+            "url": "http://127.0.0.1:57779/music-native-preview/iustin/",
+            "lineNumber": 143,
+            "columnNumber": 64
+          }
+        ]
+      }
+    }
+  },
+  {
+    "engine": "chromium",
+    "phase": "search",
+    "kind": "response",
+    "status": 404,
+    "url": "http://127.0.0.1:57779/pagefind/pagefind.js",
+    "type": "fetch"
+  },
+  {
+    "engine": "chromium",
+    "kind": "inputs",
+    "items": [
+      {
+        "id": "",
+        "placeholder": "\u041f\u043e\u0438\u0441\u043a \u043f\u043e \u0441\u0442\u0430\u0442\u044c\u044f\u043c \u0438 \u0441\u0441\u044b\u043b\u043a\u0430\u043c\u2026"
+      }
+    ]
+  },
+  {
+    "engine": "webkit",
+    "phase": "search",
+    "kind": "response",
+    "status": 404,
+    "url": "http://127.0.0.1:57779/pagefind/pagefind.js",
+    "type": "fetch"
+  },
+  {
+    "engine": "webkit",
+    "kind": "inputs",
+    "items": [
+      {
+        "id": "",
+        "placeholder": "\u041f\u043e\u0438\u0441\u043a \u043f\u043e \u0441\u0442\u0430\u0442\u044c\u044f\u043c \u0438 \u0441\u0441\u044b\u043b\u043a\u0430\u043c\u2026"
+      }
+    ]
+  }
+]
