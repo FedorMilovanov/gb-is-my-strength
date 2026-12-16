@@ -121,3 +121,28 @@ metadata still needs verification against the revised text and the
 site's canonical reading-time policy. Production build, SEO,
 resource availability and public-release rights/notification remain
 open. No production deployment.
+
+
+## W15 — reading metadata and fresh native visual certification
+
+Editorial source da38b290e749009699cc117535306bd75e1204ee,
+disposable MAIN 7d98a58c11479c8e4a1f8c440b31a2ebb5bcc47f.
+The article contains 809 words including headings and bibliography,
+excluding the demonstration note, counted by Unicode letter sequences.
+The estimate is 180 words/minute, rounded up to 5 minutes. This is a
+documented local editorial estimate, not a claimed site-wide speed rule.
+The native Reader uses one readingMinutes constant for the article
+card, caption and both progress totals. Static preview caption matches;
+unmeasured overview durations were replaced with section-type labels.
+
+Fresh verification: paper 98/98; Reader chrome 114/114; native
+matrix 8/8 (all eight explicitly check caption, part and total
+minutes); routing contracts 8/8. Total 228/228 checks.
+[Paper](evidence/w15-paper-report.json),
+[chrome](evidence/w15-chrome-report.json),
+[native metadata](evidence/w15-native-report.json),
+[reviewed viewport renders](evidence/w15-reading-time-viewport.jpg).
+The W14 navigation certificate is prior evidence, not a fresh W15
+navigation run. The Astro dev log still shows requests returning 404
+for /404/, /nagornaya/tw.min.css/ and /pagefind/pagefind.js/; these
+require separate resource/production diagnosis. No public deployment.

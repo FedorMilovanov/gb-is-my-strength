@@ -43,6 +43,9 @@ with log.open("w",encoding="utf-8") as f:
                     p.wait_for_timeout(600)
                     state=p.evaluate("""() => ({
                       width:innerWidth, scrollWidth:document.documentElement.scrollWidth,
+                      readingMinutes:document.body.dataset.gbs2PartMin,
+                      totalMinutes:document.body.dataset.gbs2TotalMin,
+                      readingCaption:document.querySelector('.article-byline')?.textContent.includes('5 мин чтения'),
                       h1:document.querySelectorAll('h1').length, engine:document.querySelector('[data-reader-engine]')?.getAttribute('data-reader-engine'),
                       theme:document.documentElement.getAttribute('data-reader-theme'),
                       prefs:!!window.GBReaderPreferences,state:!!window.GBReaderState,favorite:!!window.GBFavoriteStore,
@@ -55,7 +58,7 @@ with log.open("w",encoding="utf-8") as f:
                     })""")
                     p.screenshot(path=str(OUT/f"{engine}-{w}-light.png"),animations="disabled")
                     item={"engine":engine,"width":w,"state":state,"errors":err[:],"bad":bad[:]}
-                    item["pass"]=state["engine"]=="series" and state["h1"]==1 and state["scrollWidth"]<=w+1 and state["prefs"] and state["state"] and state["favorite"] and not state["preview"] and len(state["heads"])==8 and state["rail"] and "rgb(19, 27, 46)" in state["railPaint"] and all(x[1] for x in state["toc"]) and not err and not bad and not state["brokenImages"]
+                    item["pass"]=state["engine"]=="series" and state["h1"]==1 and state["scrollWidth"]<=w+1 and state["prefs"] and state["state"] and state["favorite"] and not state["preview"] and len(state["heads"])==8 and state["rail"] and "rgb(19, 27, 46)" in state["railPaint"] and all(x[1] for x in state["toc"]) and not err and not bad and not state["brokenImages"] and state["readingMinutes"]=="5" and state["totalMinutes"]=="5" and state["readingCaption"]
                     print(json.dumps(item,ensure_ascii=True),flush=True);results.append(item)
                     if state["prefs"]:
                         p.evaluate("window.GBReaderPreferences.setTheme('dark',{source:'native-music-qa'})")
