@@ -9,7 +9,7 @@ if len(sys.argv) != 4:
     raise SystemExit("Usage: python verify-chrome.py DISPOSABLE_MAIN_CHECKOUT EVIDENCE_DIR NODE_EXECUTABLE")
 R, OUT, NODE = map(lambda x: Path(x).resolve(), sys.argv[1:])
 OUT.mkdir(parents=True, exist_ok=True)
-MAIN = "7d98a58c11479c8e4a1f8c440b31a2ebb5bcc47f"
+MAIN = "d892738bc5a727612502dfc8fc5a1684da46c1bc"
 assert subprocess.check_output(["git","rev-parse","HEAD"], cwd=R, text=True).strip() == MAIN
 css = R/"src/pages/music-native-preview/iustin/series-cantus.css"
 repo_root = Path(__file__).resolve().parents[2]
