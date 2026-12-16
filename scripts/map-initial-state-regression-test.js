@@ -77,6 +77,17 @@ assert.strictEqual(defaultState.source, 'default');
 assert.strictEqual(defaultState.story, 'main');
 assert.deepStrictEqual(defaultState.viewport, [500, 400, 1200], 'viewport_init must be the default camera');
 
+const derivedViewportRoute = {
+  ...route,
+  stories: [route.stories[0], { id: 'sinai', label: 'Sinai', places: ['b'] }],
+};
+const bounded = MapEngine.resolveInitialMapState(
+  derivedViewportRoute, locationFixture({ search: '?story=sinai' }),
+  { story: 'main', place: 'a' }, { W0: 1900, H0: 1400, minW: 960, maxW: 1200 }
+);
+assert.strictEqual(bounded.source, 'query', 'viewport options must not alter URL precedence');
+assert.deepStrictEqual(bounded.viewport, [700, 620, 960], 'derived camera must honor the configured minimum width');
+
 const built = MapEngine.buildMapStateUrl(
   locationFixture({ search: '?utm_source=test&story=main', hash: '#story=main&place=a' }),
   { story: 'sinai', place: 'c' }
@@ -100,7 +111,8 @@ for (const rel of ['karty/ishod/route.json', 'karty/pavel/route.json']) {
 }
 
 const source = fs.readFileSync(path.join(root, 'karty/_engine/map-engine.js'), 'utf8');
-assert(source.includes('const initialState = resolveInitialMapState(route, location, savedInitialState);'));
+assert.match(source, /const initialState\s*=\s*resolveInitialMapState\(route,\s*location,\s*savedInitialState,\s*viewportOptions\);/,
+  'initial mount must pass its viewport bounds to the canonical URL/saved-state resolver');
 assert(source.includes('let activeStoryId = initialState.story;'));
 assert(!source.includes('function loadFromHash()'), 'split hash-only initialization must be removed');
 assert(!source.includes('setTimeout(loadSavedState, 1000)'), 'saved state must not race explicit URL state');
