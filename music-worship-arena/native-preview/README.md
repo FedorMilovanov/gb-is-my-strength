@@ -196,3 +196,36 @@ This closes the three resource gaps in the instrumented staged proof.
 The ordinary stage alone does not generate a site-wide Pagefind index;
 full production build, complete production index, real deployed SW
 lifecycle and rights clearance remain separate gates.
+
+
+## W17 — integrated CANTUS / MAX MUSIC handoff
+
+MAX MUSIC Arena 0a0a0627da50c95514ad2fd79bb4c6f66d22f138 and
+CANTUS W16 aa2a9fc397c2a48f4e19d55ee12e1c654bf183b4 merged
+without conflicts in the CANTUS lane, merge f0666a2ac9ea6b53430c64b8df28fe855cdc153d.
+The diagnostic pin was updated to exact MAIN d892738bc5a727612502dfc8fc5a1684da46c1bc;
+tested source a5a450da677c2584e067e0421c6a0d0b4421769f.
+The stage was reproduced in a disposable checkout of that exact MAIN.
+The new native Astro component, extracted series config and route profile
+are retained byte-for-byte from MAX MUSIC. No shared Reader or SW source
+modified relative to Arena.
+
+Fresh results: resource 15/15 (active SW, real cache, cold search, zero
+404 in the instrumented run); navigation 167/167; paper 98/98; chrome
+114/114; native 8/8; routing 8/8. Total 410/410. Page ownership manifest
+check separately passed (116 Astro pages, 117 entries).
+Desktop and mobile hero witnesses reviewed; reading metadata remains 5 min.
+
+[Evidence manifest](evidence/w17-evidence-manifest.json) binds the tested
+source, both parent checkpoints, report counts and SHA256 hashes.
+[Viewport witness](evidence/w17-native-viewport.jpg).
+
+Integration is ready for MAX MUSIC review, not a production release.
+Only the CANTUS branch is advanced. Arena is not overwritten; its owner
+can integrate the narrow diff relative to 0a0a0627, after checking the
+current tip. No full production build or complete production index is
+claimed. The resource test generates a partial disposable Pagefind index
+and cleans it afterward. The ordinary stage alone does not generate that
+index; W17 zero-404 claim applies to the instrumented resource run.
+Full route-profile/metadata checks on a complete checkout, release rights,
+and deployed SW proof remain open.

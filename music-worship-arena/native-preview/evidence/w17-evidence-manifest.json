@@ -1,0 +1,26 @@
+{
+  "main": "d892738bc5a727612502dfc8fc5a1684da46c1bc",
+  "arena": "0a0a0627da50c95514ad2fd79bb4c6f66d22f138",
+  "w16": "aa2a9fc397c2a48f4e19d55ee12e1c654bf183b4",
+  "candidate": "a5a450da677c2584e067e0421c6a0d0b4421769f",
+  "stageMerge": "f0666a2ac9ea6b53430c64b8df28fe855cdc153d",
+  "counts": {
+    "resource": 15,
+    "navigation": 167,
+    "paper": 98,
+    "chrome": 114,
+    "native": 8,
+    "routing": 8
+  },
+  "total": 410,
+  "production": false,
+  "files": {
+    "w17-chrome-report.json": "2a774932875264e9341eff95f32a49a327d39b503aaf9d1a12192417fe4afcb3",
+    "w17-native-report.json": "d550477696a779adb5bb36b618cf240b0d925bd24ba3fb20542198ed3627693e",
+    "w17-native-viewport.jpg": "900585ba6148bfb515df2038ea39ea36d9f8ba9123e212347765e658f96e9809",
+    "w17-navigation-report.json": "0b75f53e0f663ac545a942a2535c2cbb116acc8e2e742957afa97c326447780e",
+    "w17-paper-report.json": "dc960663a29a36ca0f9e0dff489e0df8d3fe2b78252350746bd7168a88ba42ba",
+    "w17-resource-report.json": "4de0274b9bedea88595b281c64dc77ae84e3f2d74cfbfc9bc434b529bcfc20e2",
+    "w17-routing.log": "08952bd794a8493ef402f852de21936cdd745f5f7b993841f160437de2318325"
+  }
+}
