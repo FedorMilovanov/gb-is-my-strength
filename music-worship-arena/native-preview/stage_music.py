@@ -8,6 +8,7 @@ import posixpath
 NATIVE_ROUTE = "/music-native-preview/iustin/"
 STATIC_ROOT = "/music-worship-arena/music/"
 ARTICLE = "history/iustin.html"
+LEGACY_REFERENCE = "scripts/music-worship-arena/fixtures/iustin-legacy.html"
 LEGACY_READER = {"css/gbs-engine.css", "js/gbs-engine.js"}
 OVERVIEWS = {"index.html", "psalms/index.html", "ot/index.html"}
 PREFERENCE_KEY = "gb:arena:music:preferences:v1"
@@ -27,6 +28,9 @@ def preview_html(text, relative):
         q, href = match.groups()
         u = urlsplit(href)
         if u.scheme or u.netloc or not u.path:
+            return match.group(0)
+        if u.path == NATIVE_ROUTE:
+            count += 1
             return match.group(0)
         if u.path.startswith(STATIC_ROOT):
             target = u.path[len(STATIC_ROOT):]
@@ -59,10 +63,10 @@ def bind_canonical_theme_html(text, relative):
     if removed != 1:
         raise ValueError(f"Expected one isolated preview theme bootstrap: {relative}")
 
-    fonts = '<link rel="stylesheet" href="/fonts/fonts.css">'
-    if text.count(fonts) != 1:
+    font_entry = re.compile(r'<link rel="stylesheet" href="/fonts/fonts\.css(?:\?v=[0-9a-f]{8})?">')
+    if len(list(font_entry.finditer(text))) != 1:
         raise ValueError(f"Expected one canonical font entrypoint: {relative}")
-    text = text.replace(fonts, '<script src="/js/reader-preferences-head.js"></script>\n' + fonts, 1)
+    text = font_entry.sub(lambda m: '<script src="/js/reader-preferences-head.js"></script>\n' + m.group(0), text, count=1)
 
     preview_script = re.compile(r'<script src="[^"]*preview-ui\.js[^"]*"></script>')
     matches = list(preview_script.finditer(text))
@@ -124,13 +128,15 @@ def bind_canonical_preview_js(text):
     return text
 
 
-def stage_music(source, static, body_file, canonical_body=None):
+def stage_music(source, static, body_file, canonical_body=None, legacy_article=None):
     source, static, body_file = map(Path, (source, static, body_file))
     actual = {p.relative_to(source).as_posix() for p in source.rglob('*.html')}
-    if actual != (OVERVIEWS | {ARTICLE}):
+    if actual != OVERVIEWS:
         raise ValueError(f"Unexpected HTML topology: {sorted(actual)}")
 
-    article = (source / ARTICLE).read_text(encoding='utf-8')
+    if legacy_article is None:
+        legacy_article = Path(__file__).resolve().parents[2] / LEGACY_REFERENCE
+    article = Path(legacy_article).read_text(encoding="utf-8")
     match = re.search(r'<article class="rd-body">([\s\S]*?)</article>', article)
     if not match:
         raise ValueError('Demo article body boundary changed')

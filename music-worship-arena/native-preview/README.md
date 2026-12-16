@@ -40,7 +40,7 @@ No elevated central article sheet, side shadows, framing or separate central pap
 
 ## W10 candidate — canonical chrome palette (NOT CERTIFIED)
 
-Scoped presentation-only delta on W09 `3aca246`: rail highlight and shadow, settings surface and selection tint, both canonical TOC sheets, right-corner ink and mobile bottom bar. Uses the real IDs `partTocOverlay` and `seriesTocOverlay`; the latter replaces the invalid experimental `seriesOverlay` selector. No changes to the common Reader or the flat central reading plane. 
+Scoped presentation-only delta on W09 `3aca246`: rail highlight and shadow, settings surface and selection tint, both canonical TOC sheets, right-corner ink and mobile bottom bar. Uses the real IDs `partTocOverlay` and `seriesTocOverlay`; the latter replaces the invalid experimental `seriesOverlay` selector. No changes to the common Reader or the flat central reading plane.
 
 The initial local W10 run stopped after one mobile settings screenshot, without a complete report. Device communication timed out; the local dev log also contained 404s for /nagornaya/tw.min.css/, /404/ and /pagefind/pagefind.js/. The first QA version tried a nonexistent data-overlay-close control in the article TOC. The revised verify-chrome.py checks real controls, records each result immediately, uses isolated contexts, preserves all HTTP and runtime errors and continues after interaction exceptions. Those missing resources are **not waived**. The production-only dev configuration limitation from W06 still applies.
 
@@ -146,3 +146,7 @@ The W14 navigation certificate is prior evidence, not a fresh W15
 navigation run. The Astro dev log still shows requests returning 404
 for /404/, /nagornaya/tw.min.css/ and /pagefind/pagefind.js/; these
 require separate resource/production diagnosis. No public deployment.
+
+### W17: retired legacy Reader route and explicit design ownership
+
+The full legacy article is preserved as a non-route historical reference at `scripts/music-worship-arena/fixtures/iustin-legacy.html` (SHA-256 `48186eab52c5ed3c32fc628e69968e06d51ef0f513460a5df1f6bf2b8292ecea`). No second reading surface or capability exception is introduced. All 16 former article links in the four design pages now target the canonical native preview, retaining anchors. Four static design pages are explicitly legacy/build-only in page ownership and profiles; no public publication is authorized. The native stage verifies the archived body byte-for-byte, and stages only the native route into disposable MAIN. Historical W15/W16 reports and raw legacy QA retain their original revision provenance; run old QA against its original source, not the current native topology.
