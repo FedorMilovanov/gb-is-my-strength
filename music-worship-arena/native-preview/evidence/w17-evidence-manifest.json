@@ -15,12 +15,13 @@
   "total": 410,
   "production": false,
   "files": {
-    "w17-chrome-report.json": "2a774932875264e9341eff95f32a49a327d39b503aaf9d1a12192417fe4afcb3",
-    "w17-native-report.json": "d550477696a779adb5bb36b618cf240b0d925bd24ba3fb20542198ed3627693e",
+    "w17-chrome-report.json": "d59c477224a57e637694d7d78fdb3bb5e7ffce79fb2e9354f124c636f65bd4cf",
+    "w17-native-report.json": "171012e253c7f4ff07eab9c4d79dda7597eb56bd8d88a15ff1c5944be2096910",
     "w17-native-viewport.jpg": "900585ba6148bfb515df2038ea39ea36d9f8ba9123e212347765e658f96e9809",
-    "w17-navigation-report.json": "0b75f53e0f663ac545a942a2535c2cbb116acc8e2e742957afa97c326447780e",
-    "w17-paper-report.json": "dc960663a29a36ca0f9e0dff489e0df8d3fe2b78252350746bd7168a88ba42ba",
-    "w17-resource-report.json": "4de0274b9bedea88595b281c64dc77ae84e3f2d74cfbfc9bc434b529bcfc20e2",
-    "w17-routing.log": "08952bd794a8493ef402f852de21936cdd745f5f7b993841f160437de2318325"
-  }
+    "w17-navigation-report.json": "eded4f804fcc668cf11802582c4a0f41bbb2963b344c6508d1563a2abb14034c",
+    "w17-paper-report.json": "a22175c18c8737dd7a746f6798e6aa60b6f4b89f7680f3e995f5a1641898023a",
+    "w17-resource-report.json": "aa2a00491feb7090171f5a0089409b86bf0a97ceb808f824c16b8e0c81ee9925",
+    "w17-routing.log": "68383ba0bb20cebe655182de084f73cc3f5d7b5aa7696d56b8e369c573d50db0"
+  },
+  "hashBasis": "Committed Git blob bytes (LF-normalized text)"
 }
