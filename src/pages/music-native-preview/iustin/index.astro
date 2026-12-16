@@ -9,6 +9,8 @@ import './series-cantus.css';
 const hub = '/music-worship-arena/music/';
 const title = 'Иустин Мученик: богослужение и гимны II века';
 const cover = hub + 'img/cover-iustin.jpg';
+// Editorial estimate: 809 words incl. bibliography, 180 wpm, rounded up.
+const readingMinutes = 5;
 const pageId = 'iustin';
 const localRoute = '/music-native-preview/iustin/';
 const MUSIC = defineSeriesConfig({
@@ -22,13 +24,13 @@ const MUSIC = defineSeriesConfig({
   items: [
     {id:'psalms',mark:{kind:'label',value:'Псалмы'},title:'Псалмы · PSALMVS',shortTitle:'Псалтирь',href:hub+'psalms/index.html',readingTime:'Раздел'},
     {id:'ot',mark:{kind:'label',value:'Ветхий Завет'},title:'Музыка Ветхого Завета',shortTitle:'Ветхий Завет',href:hub+'ot/index.html',readingTime:'Раздел'},
-    {id:pageId,mark:{kind:'roman',value:'I'},title,shortTitle:'Иустин Мученик',href:localRoute,readingTime:'12 мин'},
+    {id:pageId,mark:{kind:'roman',value:'I'},title,shortTitle:'Иустин Мученик',href:localRoute,readingTime:`${readingMinutes} мин`},
     {id:'sources',mark:{kind:'label',value:'Источники'},title:'Каталог источников',shortTitle:'Источники',href:hub+'psalms/index.html#istochniki',readingTime:'Справочник'},
   ],
   pages: {
     [pageId]: {
       id:pageId,label:title,title,mobileSection:'Ранняя Церковь',
-      partLabel:'Содержание статьи',readingProgressDoneMin:0,readingProgressPartMin:12,readingProgressTotalMin:12,
+      partLabel:'Содержание статьи',readingProgressDoneMin:0,readingProgressPartMin:readingMinutes,readingProgressTotalMin:readingMinutes,
       railNowTitle:'Иустин Мученик',railCover:cover,partDialogLabel:title,
       partToc:[
         {href:'#philosoph',label:'Философ из Флавии Неаполиса',level:2,current:true},
@@ -80,7 +82,7 @@ const siteConfig = {
           <p class="article-byline">
             <span class="article-byline__strong">Редактор: Фёдор Милованов</span>
             <span aria-hidden="true" class="article-byline__sep">·</span>
-            <span>12 мин чтения</span>
+            <span>{readingMinutes} мин чтения</span>
             <span aria-hidden="true" class="article-byline__sep">·</span>
             <time datetime="2026-12-14">14 декабря 2026</time>
             <span class="article-byline__badge">Демонстрационный материал</span>
