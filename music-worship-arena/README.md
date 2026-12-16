@@ -343,3 +343,42 @@ music-worship-arena/
   Verify both directions, reload/back, all three overview pages and themes.
   This is a preference-owner fixture, not a full native route browser run.
   No shared runtime changed; MAX MUSIC owns this integration decision.
+
+
+## 18. CANTUS W08 — canonical preference owner integration proof
+
+Scope: read-only experiment on a temporary staged copy, not a native Astro
+article certification and not a production implementation. Source overview
+SHA \`93e94456c6bd8e5e6df9ee414b51060f183b52d9\`; exact MAX MUSIC stage helper
+from \`0f55c15f736209ce23dd3ab6e1f162fe3b4d1e1d\`; exact canonical head/runtime
+blobs from MAIN \`7de3dfafc06a7b47a8902dd52b565997db2fbcff\`.
+
+Candidate transformation on the disposable mirror only:
+- Remove the overview inline preview storage bootstrap; load the canonical
+  first-paint script before styles, canonical runtime before preview UI.
+- Replace overview theme CSS selectors with the existing data-reader-theme
+  attribute (no duplicate theme state or new storage key).
+- Bind the existing selector to GBReaderPreferences.get/setTheme/subscribe.
+  Remove preview preference/bookmark functions from the staged overview UI;
+  retain the existing navigation and modal behavior. No shared source modified.
+
+Exact-source proof 84/84, Chromium/WebKit, 390/1440, light/sepia/dark, three
+actual staged overview pages. Checks include stale preview-key isolation,
+preservation of font scale and line-height settings, canonical-to-overview
+navigation/back and reload, cross-tab updates and overview-to-canonical
+updates. Canonical counterpart is a minimal fixture executing the exact
+GB preference owner, not the full SeriesReaderChrome. No claim about actual
+native Reader back/forward cache, full responsive matrix, disabled JS,
+resource loading in the production build or real native route interactions.
+The staged selector CSS and screenshots are proof of feasibility only.
+
+Reproduce from a checkout containing the pinned commits and complete
+preview/font source (Python Playwright Chromium/WebKit installed):
+\`python music-worship-arena/qa/verify-native-theme-integration.py NEW_EVIDENCE_DIRECTORY\`.
+The proof checks source equivalence, retrieves exact Git blobs, operates on
+a temporary copy and writes report.json, inputs.json and screenshots to the
+explicit evidence directory. No source or remote refs modified by the test.
+[Visual evidence](_screenshots/cantus-w08-canonical-theme-proof.jpg).
+MAX MUSIC owns integration: use this narrowly scoped proof, then rerun the
+real native navigation/Reader/paper/chrome and resource/search contracts on
+the combined source. Do not copy the prototype storage owner into production.
