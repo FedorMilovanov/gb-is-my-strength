@@ -4,15 +4,15 @@
 <meta charset="utf-8">
 <meta name="robots" content="noindex, nofollow">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Музыка и богослужение · PSALMVS — отдел проекта «Господь Бог — Сила Моя»</title>
-<meta property="og:title" content="PSALMVS · Музыка и богослужение">
+<title>PSALMVS · Псалтирь и псалмопение — Музыка и богослужение · GB</title>
+<meta property="og:title" content="PSALMVS · Псалтирь и псалмопение">
 <meta property="og:description" content="Печатное издание об истории христианского пения: 8 псалмовых тонов, хроника, первоисточники.">
 <meta property="og:image" content="/music-worship-arena/music/psalms/img/printed-psalter.jpg">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' fill='%23f6efdf'/%3E%3Ctext x='32' y='44' font-size='38' text-anchor='middle' fill='%23bd2b1a' font-family='Georgia'%3EP%3C/text%3E%3C/svg%3E">
 <meta name="description" content="Историко-редакционный отдел о христианском пении: раннее богослужение, псалмопение, гимнографы, Реформация, первоисточники. Демонстрационный концепт «Псалтирь» (PSALMVS).">
 <link rel="stylesheet" href="/fonts/fonts.css">
-<link rel="stylesheet" href="../css/dept.css?v=20261215-w04">
-<link rel="stylesheet" href="css/main.css?v=20261215-w04">
+<link rel="stylesheet" href="../css/dept.css?v=20261215-cantus-w02">
+<link rel="stylesheet" href="css/main.css?v=20261216-cantus-w07r">
 <script>
 try {
   var a=JSON.parse(localStorage.getItem('gb:arena:music:preferences:v1')||'{}')||{};
@@ -23,7 +23,7 @@ try {
 </script>
 </head>
 <body>
-<a class="skip-link" href="#main">Перейти к содержанию</a>
+<a class="skip-link" href="#main" tabindex="0">Перейти к содержанию</a>
 
 <nav class="d-bar" aria-label="Навигация отдела">
   <div class="d-bar__inner">
@@ -64,10 +64,11 @@ try {
       <li><a href="../index.html">Музыка и богослужение</a></li>
     </ul>
     <div class="m-nav__end">
-      <button class="theme-btn" id="themeBtn" type="button" aria-label="Переключить тему: бумага или ночная служба">
-        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M21 12.8A9 9 0 1111.2 3 7 7 0 0021 12.8z"/></svg>
-        <span id="themeLabel">Ночная служба</span>
-      </button>
+      <select class="edition-theme" id="editionTheme" aria-label="Цветовая тема">
+        <option value="light">День</option>
+        <option value="sepia">Сепия</option>
+        <option value="dark">Ночь</option>
+      </select>
       <button class="burger" id="burger" type="button" aria-label="Открыть меню" aria-expanded="false" aria-controls="mobilePanel">
         <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><line x1="3" y1="6" x2="21" y2="6"/><line x1="3" y1="12" x2="21" y2="12"/><line x1="3" y1="18" x2="21" y2="18"/></svg>
       </button>
@@ -84,7 +85,7 @@ try {
   <a href="/about/">О проекте</a>
 </div>
 
-<main id="main">
+<main id="main" tabindex="-1">
 
   <!-- ══════════ ЗАГОЛОВОЧНЫЙ ЛИСТ ══════════ -->
   <header class="masthead" id="top">
@@ -92,25 +93,18 @@ try {
       <div class="masthead__watermark" aria-hidden="true">150</div>
 
       <div class="kicker">
-        <span class="rubric">Отдел проекта «Господь Бог — Сила Моя»</span>
-        <span class="rubric rubric--muted">Издание демонстрационное · local preview</span>
+        <span class="rubric">PSALMVS · Направление 01</span>
+        <span class="rubric rubric--muted">Демонстрационное издание</span>
       </div>
 
-      <h1>Музыка<br>и бого<span class="red">служение</span></h1>
+      <h1>Псалтирь <span class="masthead__subtitle red">и псалмопение</span></h1>
 
-      <div class="ornament-row" aria-hidden="true">
-        <svg width="120" height="16" viewBox="0 0 120 16" fill="none" stroke="currentColor" stroke-width="1.6">
-          <path d="M2 8 h30 M88 8 h30"/>
-          <path d="M60 2 c-8 0 -14 6 -14 6 s6 6 14 6 s14 -6 14 -6 s-6 -6 -14 -6 z"/>
-          <circle cx="60" cy="8" r="2.4" fill="currentColor" stroke="none"/>
-        </svg>
-      </div>
+      <div class="ornament-row" aria-hidden="true"><span class="ornament-cadence"></span></div>
 
       <p class="deck">
-        Псалтирь — певческая книга Церкви. Этот отдел собран как печатное издание
-        о христианском пении: воскресное собрание II века, восемь тонов псалмопения,
-        хорал Реформации, русские гимны — и первоисточники, которые можно держать
-        в руках.
+        Псалтирь — певческая книга Церкви. Пять книг, восемь псалмовых тонов,
+        поэтика библейского стиха и история пения: от храмовой молитвы
+        до Женевской Псалтири и гимнов христианской традиции.
       </p>
 
       <div class="masthead__actions">
@@ -120,8 +114,8 @@ try {
 
       <div class="masthead__meta">
         <span>Основано на первоисточниках</span>
-        <span>6 направлений · 12 тонов и гимнов</span>
-        <span>Псалмы 1–150 · гимны IV–XIX вв.</span>
+        <span>8 тонов · интонации</span>
+        <span>150 псалмов · 5 книг</span>
       </div>
     </div>
   </header>
@@ -175,72 +169,61 @@ try {
   <section class="section section--tint" id="soderzhanie">
     <div class="inner">
       <div class="head-row">
-        <h2>Содержание отдела</h2>
+        <h2>Содержание издания</h2>
         <div class="fill" aria-hidden="true"></div>
-        <span class="rubric rubric--muted">6 направлений</span>
+        <span class="rubric rubric--muted">8 разделов</span>
       </div>
 
-      <div class="toc-table reveal">
-        <a class="toc-row" href="#hronika" style="text-decoration:none;color:inherit">
-          <span class="no">I</span>
-          <div>
-            <h3>Раннее богослужение</h3>
-            <div class="mini">Иустин · Плиний · Ипполит</div>
-          </div>
-          <p>Как собиралась Церковь II–IV веков: чтение Писания, наставление, общая молитва, трапеза благодарения и милостыня.</p>
-          <span class="folio">лист 1–6</span>
+      <nav class="toc-table reveal" aria-label="Содержание издания">
+        <a class="toc-row" href="#tony">
+          <span class="no" aria-hidden="true">I</span>
+          <div><h3>Псалмовые тоны</h3><div class="mini">8 интонаций</div></div>
+          <p>Речитация, медианта и терминатив в западной традиции.</p>
+          <span class="folio" aria-hidden="true">→</span>
         </a>
-
-        <div class="toc-row">
-          <span class="no">II</span>
-          <div>
-            <h3>Псалмопение</h3>
-            <div class="mini">8 тонов · антифон · устав</div>
-          </div>
-          <p>Псалтирь как певческая книга: от еврейского мизмора до латинских тонов, монашеского часа и метрических псалмов Кальвина.</p>
-          <span class="folio">лист 7–14</span>
-        </div>
-
-        <div class="toc-row">
-          <span class="no">III</span>
-          <div>
-            <h3>Гимны и гимнографы</h3>
-            <div class="mini">Te Deum · кондаки · хоралы</div>
-          </div>
-          <p>Авторы, чьи песни пережили века: Амвросий, Роман Сладкопевец, Иоанн Дамаскин, Лютер, Уоттс, Ньютон.</p>
-          <span class="folio">лист 15–22</span>
-        </div>
-
-        <div class="toc-row">
-          <span class="no">IV</span>
-          <div>
-            <h3>Реформация и хорал</h3>
-            <div class="mini">1529 · 1539–1562</div>
-          </div>
-          <p>Народный хорал Лютера, Страсбург и Женева Кальвина, английские псалтири — и рождение протестантского пения.</p>
-          <span class="folio">лист 23–31</span>
-        </div>
-
-        <div class="toc-row">
-          <span class="no">V</span>
-          <div>
-            <h3>Русская традиция</h3>
-            <div class="mini">кюки · «Гусли», 1883</div>
-          </div>
-          <p>Знаменный распев, духовный стих, кант и петербургский сборник «Гусли» — как гимны Европы обретали русский язык.</p>
-          <span class="folio">лист 32–38</span>
-        </div>
-
-        <div class="toc-row">
-          <span class="no">VI</span>
-          <div>
-            <h3>Голоса современности</h3>
-            <div class="mini">аудиоархив · заготовки</div>
-          </div>
-          <p>Реконструкции, чтения первоисточников, разговоры с историками церковной музыки. Фонд в подготовке — макеты ниже.</p>
-          <span class="folio">лист 39–44</span>
-        </div>
-      </div>
+        <a class="toc-row" href="#knigi">
+          <span class="no" aria-hidden="true">II</span>
+          <div><h3>Пять книг Псалтири</h3><div class="mini">150 псалмов</div></div>
+          <p>Структура Псалтири и границы её пяти книг.</p>
+          <span class="folio" aria-hidden="true">→</span>
+        </a>
+        <a class="toc-row" href="#anatomiya">
+          <span class="no" aria-hidden="true">III</span>
+          <div><h3>Как устроен псалом</h3><div class="mini">Поэтика · язык</div></div>
+          <p>Параллелизм, надписания и язык оригинала.</p>
+          <span class="folio" aria-hidden="true">→</span>
+        </a>
+        <a class="toc-row" href="#hronika">
+          <span class="no" aria-hidden="true">IV</span>
+          <div><h3>Хроника пения</h3><div class="mini">II–XX вв.</div></div>
+          <p>История христианского пения и указания на источники.</p>
+          <span class="folio" aria-hidden="true">→</span>
+        </a>
+        <a class="toc-row" href="#istochniki">
+          <span class="no" aria-hidden="true">V</span>
+          <div><h3>Витрины и источники</h3><div class="mini">6 витрин</div></div>
+          <p>Исторические издания, художественные иллюстрации и условные схемы.</p>
+          <span class="folio" aria-hidden="true">→</span>
+        </a>
+        <a class="toc-row" href="#gimny">
+          <span class="no" aria-hidden="true">VI</span>
+          <div><h3>Гимны и авторы</h3><div class="mini">Песенник</div></div>
+          <p>Фрагменты гимнов и сведения об авторах.</p>
+          <span class="folio" aria-hidden="true">→</span>
+        </a>
+        <a class="toc-row" href="#audio">
+          <span class="no" aria-hidden="true">VII</span>
+          <div><h3>Аудиоархив</h3><div class="mini">В подготовке</div></div>
+          <p>Программа будущих исследований и записей; аудио пока нет.</p>
+          <span class="folio" aria-hidden="true">→</span>
+        </a>
+        <a class="toc-row" href="#statya">
+          <span class="no" aria-hidden="true">VIII</span>
+          <div><h3>Ранняя Церковь</h3><div class="mini">Статья</div></div>
+          <p>Введение в исследование свидетельства Иустина Мученика.</p>
+          <span class="folio" aria-hidden="true">→</span>
+        </a>
+      </nav>
     </div>
   </section>
 
@@ -250,52 +233,56 @@ try {
       <div class="head-row">
         <h2>Восемь тонов псалмопения</h2>
         <div class="fill" aria-hidden="true"></div>
-        <span class="rubric rubric--muted">Нажмите на тон</span>
+        <span class="rubric rubric--muted">Интонации и источники</span>
       </div>
 
-      <div class="tones-wrap reveal">
-        <div>
-          <p style="max-width:58ch;color:var(--muted);margin-top:0">
-            Латинская традиция распевала псалмы по простым формулам — «тонам»:
-            речитация на одном тоне, два каденса (медианта и терминатив) и
-            своя окраска для каждого из восьми ладов. Ниже — рабочая схема:
-            выберите тон, чтобы увидеть его строение.
-          </p>
-          <div class="tone-grid" role="group" aria-label="Псалмовые тоны">
-            <button class="tone-btn" type="button" data-tone="1" aria-pressed="true"><span class="n">I</span><span class="t">Первый</span></button>
-            <button class="tone-btn" type="button" data-tone="2" aria-pressed="false"><span class="n">II</span><span class="t">Второй</span></button>
-            <button class="tone-btn" type="button" data-tone="3" aria-pressed="false"><span class="n">III</span><span class="t">Третий</span></button>
-            <button class="tone-btn" type="button" data-tone="4" aria-pressed="false"><span class="n">IV</span><span class="t">Четвёртый</span></button>
-            <button class="tone-btn" type="button" data-tone="5" aria-pressed="false"><span class="n">V</span><span class="t">Пятый</span></button>
-            <button class="tone-btn" type="button" data-tone="6" aria-pressed="false"><span class="n">VI</span><span class="t">Шестой</span></button>
-            <button class="tone-btn" type="button" data-tone="7" aria-pressed="false"><span class="n">VII</span><span class="t">Седьмой</span></button>
-            <button class="tone-btn" type="button" data-tone="8" aria-pressed="false"><span class="n">VIII</span><span class="t">Восьмой</span></button>
-          </div>
+      <div class="tone-study reveal">
+        <p class="tone-intro">В западной традиции псалмовый тон — мелодическая формула для пения стихов. Интонация вводит речитацию; в середине и конце стиха звучат каденции. Ниже — строение формулы и восемь начальных интонаций по историческому справочнику, а не реконструкция древнего напева.</p>
+        <div class="tone-structure" aria-label="Строение псалмового тона">
+          <div><span class="rubric">01 · Initium</span><b>Интонация</b><span>Вход в речитацию</span></div>
+          <div><span class="rubric">02 · Tenor</span><b>Речитация</b><span>Первое полустишие</span></div>
+          <div><span class="rubric">03 · Mediatio</span><b>Средняя каденция</b><span>Разделение стиха</span></div>
+          <div><span class="rubric">04 · Tenor</span><b>Речитация</b><span>Второе полустишие</span></div>
+          <div><span class="rubric">05 · Terminatio</span><b>Конечная каденция</b><span>Завершение</span></div>
         </div>
-
-        <div class="tone-display" id="toneDisplay" aria-live="polite">
-          <span class="rubric">Схема тона</span>
-          <h3 id="toneTitle">Тон I — «Первый»</h3>
-          <p id="toneText">Один из самых употребительных тонов западного псалмопения: спокойная речитация и светлый каденс. Формула служила «мелодией фона» — текст псалма оставался главным.</p>
-          <svg viewBox="0 0 460 130" role="img" aria-label="Схема распева: речитация на одном тоне, медианта и терминатив">
-            <g stroke="currentColor" stroke-opacity="0.35" stroke-width="1.4">
-              <line x1="20" y1="30" x2="440" y2="30"/><line x1="20" y1="50" x2="440" y2="50"/>
-              <line x1="20" y1="70" x2="440" y2="70"/><line x1="20" y1="90" x2="440" y2="90"/>
-            </g>
-            <text x="20" y="122" font-family="monospace" font-size="11" fill="currentColor" fill-opacity="0.55">1-е полустишие</text>
-            <text x="330" y="122" font-family="monospace" font-size="11" fill="currentColor" fill-opacity="0.55">2-е полустишие</text>
-            <line x1="230" y1="18" x2="230" y2="102" stroke="currentColor" stroke-opacity="0.4" stroke-dasharray="4 4"/>
-            <!-- мелодический контур -->
-            <polyline id="toneContour" points="" fill="none" stroke="var(--red)" stroke-opacity="0.45" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"/>
-            <!-- речитация -->
-            <g id="tenorDots" fill="var(--red)"></g>
-            <!-- медианта -->
-            <circle id="mediantDot" cx="196" cy="70" r="6" fill="none" stroke="var(--red)" stroke-width="2.4"/>
-            <!-- терминатив -->
-            <circle id="termDot" cx="392" cy="50" r="6" fill="var(--red)"/>
-            <text x="20" y="18" font-family="monospace" font-size="10" fill="currentColor" fill-opacity="0.6">TENOR (речитация)</text>
-          </svg>
-          <div class="tone-formula" id="toneFormula">tenor: ре · mediatio: ♩–ти · terminatio: соль ↓ ре</div>
+        <div class="tone-register" aria-label="Восемь псалмовых тонов">
+          <details class="tone-entry">
+            <summary><span class="tone-number">I</span><span class="tone-recitation">Речитация: <b>ля</b></span></summary>
+            <div class="tone-entry-body"><span class="rubric">Начальная интонация</span><p class="tone-notes">фа — соль — ля</p><p>Далее — речитация на ноте <b>ля</b>. Полные формулы и варианты каденций см. в источниках ниже.</p></div>
+          </details>
+          <details class="tone-entry">
+            <summary><span class="tone-number">II</span><span class="tone-recitation">Речитация: <b>фа</b></span></summary>
+            <div class="tone-entry-body"><span class="rubric">Начальная интонация</span><p class="tone-notes">до — ре — фа</p><p>Далее — речитация на ноте <b>фа</b>. Полные формулы и варианты каденций см. в источниках ниже.</p></div>
+          </details>
+          <details class="tone-entry">
+            <summary><span class="tone-number">III</span><span class="tone-recitation">Речитация: <b>до</b></span></summary>
+            <div class="tone-entry-body"><span class="rubric">Начальная интонация</span><p class="tone-notes">соль — ля — до</p><p>Далее — речитация на ноте <b>до</b>. Полные формулы и варианты каденций см. в источниках ниже.</p></div>
+          </details>
+          <details class="tone-entry">
+            <summary><span class="tone-number">IV</span><span class="tone-recitation">Речитация: <b>ля</b></span></summary>
+            <div class="tone-entry-body"><span class="rubric">Начальная интонация</span><p class="tone-notes">ля — соль — ля</p><p>Далее — речитация на ноте <b>ля</b>. Полные формулы и варианты каденций см. в источниках ниже.</p></div>
+          </details>
+          <details class="tone-entry">
+            <summary><span class="tone-number">V</span><span class="tone-recitation">Речитация: <b>до</b></span></summary>
+            <div class="tone-entry-body"><span class="rubric">Начальная интонация</span><p class="tone-notes">фа — ля — до</p><p>Далее — речитация на ноте <b>до</b>. Полные формулы и варианты каденций см. в источниках ниже.</p></div>
+          </details>
+          <details class="tone-entry">
+            <summary><span class="tone-number">VI</span><span class="tone-recitation">Речитация: <b>ля</b></span></summary>
+            <div class="tone-entry-body"><span class="rubric">Начальная интонация</span><p class="tone-notes">фа — соль — ля</p><p>Далее — речитация на ноте <b>ля</b>. Полные формулы и варианты каденций см. в источниках ниже.</p></div>
+          </details>
+          <details class="tone-entry">
+            <summary><span class="tone-number">VII</span><span class="tone-recitation">Речитация: <b>ре</b></span></summary>
+            <div class="tone-entry-body"><span class="rubric">Начальная интонация</span><p class="tone-notes">до — си — до — ре</p><p>Далее — речитация на ноте <b>ре</b>. Полные формулы и варианты каденций см. в источниках ниже.</p></div>
+          </details>
+          <details class="tone-entry">
+            <summary><span class="tone-number">VIII</span><span class="tone-recitation">Речитация: <b>до</b></span></summary>
+            <div class="tone-entry-body"><span class="rubric">Начальная интонация</span><p class="tone-notes">соль — ля — до</p><p>Далее — речитация на ноте <b>до</b>. Полные формулы и варианты каденций см. в источниках ниже.</p></div>
+          </details>
+        </div>
+        <div class="tone-source">
+          <p>Высоты переданы по примерам для псалмов в статье «Intonation» словаря Джорджа Гроува (издания Регенсбурга). Здесь не воспроизведены октавы, ритмические знаки, группировка нот и полные каденции. В других традициях и редакциях возможны варианты.</p>
+          <a href="https://en.wikisource.org/wiki/A_Dictionary_of_Music_and_Musicians/Intonation">Гроув · восемь интонаций ↗</a>
+          <a href="https://archive.osb.org/gen/topics/psalmtones.html">Полные формулы · Liber Usualis, 1962, с. 112–117 ↗</a>
         </div>
       </div>
     </div>
@@ -411,60 +398,60 @@ try {
       <div class="head-row">
         <h2>Хроника пения</h2>
         <div class="fill" aria-hidden="true"></div>
-        <span class="rubric rubric--muted">II–XIX вв.</span>
+        <span class="rubric rubric--muted">II–XX вв.</span>
       </div>
 
-      <p class="chronicle-hint" id="chronicle-hint">Прокрутите таблицу вправо, чтобы увидеть первоисточники.</p>
-      <div class="reveal chronicle-scroll" role="region" aria-label="Хронология пения и источники" tabindex="0">
-        <table class="chronicle">
-          <thead>
-            <tr><th style="width:120px">Год</th><th>Событие</th><th style="width:230px">Источник</th></tr>
+      <p class="chronicle-intro">Девять исторических вех: событие и указание на источник для дальнейшего чтения.</p>
+      <div class="reveal chronicle-wrap">
+        <table class="chronicle" role="table" aria-label="Хронология пения и источники">
+          <thead role="rowgroup">
+            <tr role="row"><th id="chron-year" scope="col" role="columnheader" style="width:120px">Год</th><th id="chron-event" scope="col" role="columnheader">Событие</th><th id="chron-source" scope="col" role="columnheader" style="width:230px">Источник</th></tr>
           </thead>
-          <tbody>
-            <tr>
-              <td class="year">ок. 155</td>
-              <td class="what"><b>Воскресное собрание у Иустина</b><span>Чтение Писания, слово, молитва, трапеза, милостыня — первое подробное описание богослужения.</span></td>
-              <td class="src">Iust. Martyr. 1 Apol. 65–67</td>
+          <tbody role="rowgroup">
+            <tr role="row">
+              <td class="year" role="cell" headers="chron-year">ок. 155</td>
+              <td class="what" role="cell" headers="chron-event"><b>Воскресное собрание у Иустина</b><span>Чтение Писания, слово, молитва, трапеза, милостыня — первое подробное описание богослужения.</span></td>
+              <td class="src" role="cell" headers="chron-source">Iust. Martyr. 1 Apol. 65–67</td>
             </tr>
-            <tr>
-              <td class="year">II–III</td>
-              <td class="what"><b>Гимны ранней Церкви</b><span>«Оды Соломона» (сир.), гимн Климента Александрийского в конце «Педагога».</span></td>
-              <td class="src">Odes of Solomon · Clem. Alex. Paed. III</td>
+            <tr role="row">
+              <td class="year" role="cell" headers="chron-year">II–III</td>
+              <td class="what" role="cell" headers="chron-event"><b>Гимны ранней Церкви</b><span>«Оды Соломона» (сир.), гимн Климента Александрийского в конце «Педагога».</span></td>
+              <td class="src" role="cell" headers="chron-source">Odes of Solomon · Clem. Alex. Paed. III</td>
             </tr>
-            <tr>
-              <td class="year">380-е</td>
-              <td class="what"><b>Антифон в Милане</b><span>Амвросий вводит чередование хоров; предание связывает с ним гимн Te Deum.</span></td>
-              <td class="src">August. Confess. IX · традиция Te Deum</td>
+            <tr role="row">
+              <td class="year" role="cell" headers="chron-year">380-е</td>
+              <td class="what" role="cell" headers="chron-event"><b>Антифон в Милане</b><span>Амвросий вводит чередование хоров; предание связывает с ним гимн Te Deum.</span></td>
+              <td class="src" role="cell" headers="chron-source">August. Confess. IX · традиция Te Deum</td>
             </tr>
-            <tr>
-              <td class="year">VI в.</td>
-              <td class="what"><b>Роман Сладкопевец</b><span>Кондаки — догмат, рассказанный песней; на Западе — становление григорианской традиции.</span></td>
-              <td class="src">кондаки, византийская гимнография</td>
+            <tr role="row">
+              <td class="year" role="cell" headers="chron-year">VI в.</td>
+              <td class="what" role="cell" headers="chron-event"><b>Роман Сладкопевец</b><span>Кондаки — догмат, рассказанный песней; на Западе — становление григорианской традиции.</span></td>
+              <td class="src" role="cell" headers="chron-source">кондаки, византийская гимнография</td>
             </tr>
-            <tr>
-              <td class="year">VIII в.</td>
-              <td class="what"><b>Восьмогласие</b><span>Иоанн Дамаскин закрепляет систему восьми голосов — музыкальную грамматику Востока.</span></td>
-              <td class="src">Октослов · византийская традиция</td>
+            <tr role="row">
+              <td class="year" role="cell" headers="chron-year">VIII в.</td>
+              <td class="what" role="cell" headers="chron-event"><b>Восьмогласие</b><span>Иоанн Дамаскин закрепляет систему восьми голосов — музыкальную грамматику Востока.</span></td>
+              <td class="src" role="cell" headers="chron-source">Октослов · византийская традиция</td>
             </tr>
-            <tr>
-              <td class="year">1529</td>
-              <td class="what"><b>«Крепка твердыня»</b><span>Лютер, переложение Пс. 46; мелодия в редакции Вальтера, 1530.</span></td>
-              <td class="src">E. M. 1529 · Wittenbergisch geistlich Gesangbuch, 1530</td>
+            <tr role="row">
+              <td class="year" role="cell" headers="chron-year">1529</td>
+              <td class="what" role="cell" headers="chron-event"><b>«Крепка твердыня»</b><span>Лютер, свободное переложение Пс. 46; ранние печатные свидетельства 1529 года.</span></td>
+              <td class="src" role="cell" headers="chron-source"><a href="https://www.hymnologyarchive.com/ein-feste-burg">Ранние издания, 1529–1533</a></td>
             </tr>
-            <tr>
-              <td class="year">1539–1562</td>
-              <td class="what"><b>Женевская Псалтирь</b><span>От 22 псалмов Страсбурга до 150 псалмов Женевы: Маро, Беза, Буржуа.</span></td>
-              <td class="src">La Forme des prières… / Psaumes, 1562</td>
+            <tr role="row">
+              <td class="year" role="cell" headers="chron-year">1539–1562</td>
+              <td class="what" role="cell" headers="chron-event"><b>Женевская Псалтирь</b><span>От 22 псалмов Страсбурга до 150 псалмов Женевы: Маро, Беза, Буржуа.</span></td>
+              <td class="src" role="cell" headers="chron-source">La Forme des prières… / <a href="https://doi.org/10.3931/e-rara-5796">Psaumes, 1562 ↗</a></td>
             </tr>
-            <tr>
-              <td class="year">1707–1779</td>
-              <td class="what"><b>Век гимнов</b><span>Уоттс выводит гимн за пределы псалмов; Ньютон печатает «Amazing Grace» (1779).</span></td>
-              <td class="src">Hymns and Spiritual Songs, 1707 · Olney Hymns, 1779</td>
+            <tr role="row">
+              <td class="year" role="cell" headers="chron-year">1707–1779</td>
+              <td class="what" role="cell" headers="chron-event"><b>Век гимнов</b><span>Уоттс выводит гимн за пределы псалмов; Ньютон печатает «Amazing Grace» (1779).</span></td>
+              <td class="src" role="cell" headers="chron-source">Hymns and Spiritual Songs, 1707 · Olney Hymns, 1779</td>
             </tr>
-            <tr>
-              <td class="year">1883</td>
-              <td class="what"><b>«Гусли»</b><span>Петербургский сборник: переводы немецких и английских гимнов в русской евангельской среде.</span></td>
-              <td class="src">Гусли: сб. духовных песен. — СПб., 1883</td>
+            <tr role="row">
+              <td class="year" role="cell" headers="chron-year">1902</td>
+              <td class="what" role="cell" headers="chron-event"><b>«Гусли»</b><span>Сборник духовных песен, составленный И. С. Прохановым; важная веха русской евангельской гимнографии.</span></td>
+              <td class="src" role="cell" headers="chron-source"><a href="#russian-hymnody">Издания 1902–1928 · библиография →</a></td>
             </tr>
           </tbody>
         </table>
@@ -476,17 +463,24 @@ try {
   <section class="section" id="istochniki">
     <div class="inner">
       <div class="head-row">
-        <h2>Каталог первоисточников</h2>
+        <h2>Витрины и первоисточники</h2>
         <div class="fill" aria-hidden="true"></div>
         <span class="rubric rubric--muted">Витрины 1–6</span>
       </div>
-      <p class="note">Витрины содержат художественные иллюстрации и условные схемы, а не фотографии подлинных экспонатов или факсимиле. Исторические тексты и издания указаны отдельно в подписях.</p>
+      <p class="note">Витрины 1–5 содержат художественные иллюстрации и условные схемы. Витрина 6 — цифровая копия подлинного издания с указанием библиотеки, шифра и архивной записи.</p>
+
+      <aside class="archive-reference" aria-label="Внешняя цифровая коллекция">
+        <span class="rubric">Цифровой оригинал · X век</span>
+        <h3>Cantatorium Санкт-Галлена</h3>
+        <p>Рукопись около 922–925 гг. с безлинейной невменной нотацией. Санкт-Галлен, Stiftsbibliothek, Cod. Sang. 359. Скан доступен в библиотеке; здесь не воспроизводится.</p>
+        <a href="https://www.e-codices.unifr.ch/en/list/one/csg/0359">Открыть рукопись в e-codices ↗</a>
+      </aside>
 
       <div class="catalog">
         <article class="entry reveal">
           <div class="plate"><img src="img/printed-psalter.jpg" alt="Художественная иллюстрация старопечатной Псалтири с красным инициалом на кремовой бумаге" loading="lazy" width="1200" height="750"></div>
           <div class="body">
-            <span class="callno">Витрина 1 · издание</span>
+            <span class="callno">Витрина 1 · иллюстрация</span>
             <h3>Псалтирь в ранней печати</h3>
             <p>Наборные псалтири XVI века закрепили то, что рукописи несли веками: текст, рубрики и мелодию — на одной странице.</p>
             <div class="imprint">Иллюстрация · тема: латинские и французские издания XVI века</div>
@@ -496,7 +490,7 @@ try {
         <article class="entry reveal">
           <div class="plate"><img src="img/woodcut-singers.jpg" alt="Гравюра в стиле ксилографии: певцы с нотными книгами у аналоя" loading="lazy" width="1200" height="750"></div>
           <div class="body">
-            <span class="callno">Витрина 2 · гравюра</span>
+            <span class="callno">Витрина 2 · стилизация</span>
             <h3>Певцы Реформации</h3>
             <p>Книга в руках поющих — один из ключевых образов протестантской гимнографии. Иллюстрация стилизована под печатную графику эпохи.</p>
             <div class="imprint">Современная стилизация под гравюру XVI века</div>
@@ -506,7 +500,7 @@ try {
         <article class="entry reveal">
           <div class="plate"><img src="img/press-type.jpg" alt="Художественная иллюстрация: наборные литеры и валик печатного станка" loading="lazy" width="1200" height="750"></div>
           <div class="body">
-            <span class="callno">Витрина 3 · печатный станок</span>
+            <span class="callno">Витрина 3 · иллюстрация</span>
             <h3>Типография и хорал</h3>
             <p>Музыкальная нотация в наборе сделала мелодии тиражируемыми: один и тот же хорал пели в Виттенберге, Женеве и Лондоне.</p>
             <div class="imprint">Иллюстрация · музыкальная типографика XVI–XVII вв.</div>
@@ -529,6 +523,7 @@ try {
             <h3>«Первая Апология» Иустина</h3>
             <p>Обращение к Антонину Пию (ок. 155 г.). Главы 65–67 — ключевое свидетельство о воскресном богослужении II века.</p>
             <div class="imprint">Iust. Martyr. 1 Apol. 65–67 · греч.; ANF, т. 1 (Roberts–Donaldson)</div>
+            <a class="entry-link" href="../history/iustin.html#sources">Источники статьи об Иустине →</a>
           </div>
         </article>
 
@@ -553,22 +548,18 @@ try {
         </article>
 
         <article class="entry reveal">
-          <div class="plate plate--type">
-            <svg viewBox="0 0 300 150" role="img" aria-label="Условная графическая схема печатного разворота, не факсимиле Женевской Псалтири">
-              <rect x="10" y="10" width="280" height="130" fill="none" stroke="currentColor" stroke-opacity="0.5"/>
-              <line x1="150" y1="20" x2="150" y2="130" stroke="currentColor" stroke-opacity="0.4" stroke-dasharray="5 5"/>
-              <g stroke="currentColor" stroke-opacity="0.55" stroke-width="2" stroke-linecap="round">
-                <path d="M28 42 h96"/><path d="M28 56 h96"/><path d="M28 70 h82"/><path d="M28 92 h96"/><path d="M28 106 h70"/>
-                <path d="M168 42 h102"/><path d="M168 56 h88"/><path d="M168 78 h102"/><path d="M168 92 h102"/><path d="M168 106 h64"/>
-              </g>
-              <text x="28" y="128" font-family="serif" font-size="11" fill="var(--red)">MDLXII</text>
-            </svg>
+          <div class="plate plate--facsimile">
+            <img src="img/genevan-psalter-1562-psalm-1.jpg" alt="Подлинная страница первого псалма с нотами. Женевская Псалтирь, 1562. Bibliothèque de Genève, BGE Cth 2188 BGE Bb 1940, кадр 37" loading="lazy" width="1000" height="1563">
           </div>
           <div class="body">
-            <span class="callno">Витрина 6 · схема издания</span>
+            <span class="callno">Витрина 6 · подлинный скан</span>
             <h3>Женевская Псалтирь, 1562</h3>
-            <p>Полный цикл: 150 псалмов на 125 мелодий, Десятословие и песнь Симеона. Монодия: народ поёт в унисон.</p>
-            <div class="imprint">Psaumes, Genève, 1562 · мелодии приписываются Л. Буржуа</div>
+            <p>Первый псалом в стихотворном французском переложении. На странице видны печатный нотный стан и текст для пения.</p>
+            <div class="imprint" lang="fr">Les Pseaumes / mis en rime francoise par Clement Marot et Theodore de Besze. Genève : Thomas Courteau pour Antoine Vincent, 1562. Bibliothèque de Genève, BGE Cth 2188 BGE Bb 1940. Public Domain Mark. Кадр 37.</div>
+            <div class="archive-links">
+              <a href="https://doi.org/10.3931/e-rara-5796">Полное цифровое издание ↗</a>
+              <a href="https://www.e-rara.ch/gep_g/content/zoom/13832096">Титульный лист ↗</a>
+            </div>
           </div>
         </article>
       </div>
@@ -592,42 +583,48 @@ try {
           <p>Великий гимн хвалы Западной Церкви. Предание связывает его появление с крещением Августина; сами тексты датируют IV–V веками.</p>
           <div class="meter"><span>прозаический гимн</span><span>утреннее богослужение</span></div>
         
-          <button class="x-more" type="button" aria-expanded="false">Фрагмент и источник</button>
-          <div class="x-extra" hidden>
-            <p class="frag">Te Deum laudamus<br>«Тебя, Бога, прославляем».</p>
-            <p class="x-note">Латинский гимн IV–V веков. Позднейшее предание (житие Амвросия, V в.) относит его появление к крещению Августина в Медиолане (387); Августин в «Исповеди» (IX) описывает пение гимнов в медиоланской церкви.</p>
+          <details class="x-disclosure">
+            <summary class="x-more">Фрагмент и источник</summary>
+            <div class="x-extra">
+            <p class="frag"><span lang="la">Te Deum laudamus</span><br>«Тебя, Бога, прославляем».</p>
+            <p class="x-note">Латинский гимн IV–V веков. Позднейшее предание относит его появление к крещению Августина в Медиолане (387); Августин в «Исповеди» (IX) описывает пение гимнов в медиоланской церкви.</p>
             <p class="src">Traditio Te Deum · August. Confess. IX</p>
           </div>
+          </details>
         </article>
 
         <article class="song reveal">
           <span class="era">ок. 1529 · немецкий</span>
           <h3>Крепка твердыня — Бог наш</h3>
           <div class="tune">Ein feste Burg ist unser Gott · бар-форма (AAB)</div>
-          <p>Мартин Лютер, переложение Псалма 46. Первое печатное издание — 1529; мелодия в редакции Иоганна Вальтера, 1530.</p>
+          <p>Мартин Лютер, переложение Псалма 46. Гимн засвидетельствован в печати в 1529 году; ранние музыкальные версии сохранились в источниках XVI века.</p>
           <div class="meter"><span>хорал</span><span>«военный гимн Реформации»</span></div>
         
-          <button class="x-more" type="button" aria-expanded="false">Фрагмент и источник</button>
-          <div class="x-extra" hidden>
-            <p class="frag">Ein feste Burg ist unser Gott<br>«Крепка твердыня — Бог наш» (1-я строка).</p>
-            <p class="x-note">Переложение Псалма 46. Текст напечатан в 1529 году; мелодия — в редакции Иоганна Вальтера (1530), бар-форма (AAB).</p>
-            <p class="src">Eyn geystlich Gesangk Buchleyn, 1529 · Wittenbergisch geistlich Gesangbuch, 1530</p>
+          <details class="x-disclosure">
+            <summary class="x-more">Фрагмент и источник</summary>
+            <div class="x-extra">
+            <p class="frag"><span lang="de">Ein feste Burg ist unser Gott</span><br>«Крепка твердыня — Бог наш» (1-я строка).</p>
+            <p class="x-note">Переложение Псалма 46. Текст известен по печатным свидетельствам 1529 года. Виттенбергский сборник Иозефа Клуга 1529 года утрачен; переиздание 1533 года сохранило текст и мелодию.</p>
+            <p class="src">Geistliche Lieder auffs new gebessert, 1533 · <a href="https://www.hymnologyarchive.com/ein-feste-burg">История ранних изданий</a></p>
           </div>
+          </details>
         </article>
 
         <article class="song reveal">
           <span class="era">1551 · французский</span>
           <h3>Старая сотая</h3>
           <div class="tune">Old Hundredth · длинный метр (LM)</div>
-          <p>Мелодия Женевского Псалтиря, приписываемая Луи Буржуа. В английских псалтирях закрепилась за Псалмом 100; на неё поют доксологию.</p>
+          <p>Мелодия Женевской Псалтири, обычно приписываемая Луи Буржуа. В издании 1551 года она сопровождала Псалом 134; в английской традиции — Псалом 100.</p>
           <div class="meter"><span>псалом 100</span><span>монодия</span></div>
         
-          <button class="x-more" type="button" aria-expanded="false">Фрагмент и источник</button>
-          <div class="x-extra" hidden>
-            <p class="frag">Praise God, from whom all blessings flow<br>«Хвала Богу, Источнику благ» (доксология).</p>
-            <p class="x-note">Доксологию Томаса Кена («Утренний гимн», 1674) поют на мелодию «Старой сотой» из Женевского Псалтиря, приписываемую Луи Буржуа.</p>
-            <p class="src">T. Ken, A Morning Hymn, 1674 · Psaumes, Genève, 1551</p>
+          <details class="x-disclosure">
+            <summary class="x-more">Фрагмент и источник</summary>
+            <div class="x-extra">
+            <p class="frag"><span lang="en">Praise God, from whom all blessings flow</span><br>«Хвала Богу, Источнику благ» (доксология).</p>
+            <p class="x-note">Английское переложение Псалма 100 Уильяма Кета опубликовано в 1560/61 году. Доксология Томаса Кена засвидетельствована в печатных гимнах 1690-х годов; известная редакция — 1709 года. Позднее её стали часто петь на эту мелодию.</p>
+            <p class="src"><a href="https://www.hymnologyarchive.com/all-people-that-on-earth">История мелодии</a> · <a href="https://www.hymnologyarchive.com/hymns-by-thomas-ken">Печатные гимны Кена</a></p>
           </div>
+          </details>
         </article>
 
         <article class="song reveal">
@@ -637,14 +634,57 @@ try {
           <p>Джон Ньютон, бывший работорговец, ставший пастором. Напечатан в «Олни-гимнс» (1779) — одна из самых узнаваемых песен христианства.</p>
           <div class="meter"><span>покаяние и благодать</span></div>
         
-          <button class="x-more" type="button" aria-expanded="false">Фрагмент и источник</button>
-          <div class="x-extra" hidden>
-            <p class="frag">Amazing grace! how sweet the sound,<br>That saved a wretch like me!<br>«Благодать чудная! Как сладок звук…» (условный пер.).</p>
-            <p class="x-note">Текст Джона Ньютона, бывшего работорговца, ставшего пастором; напечатан в сборнике «Олни-гимнс» (1779).</p>
-            <p class="src">Olney Hymns, 1779</p>
+          <details class="x-disclosure">
+            <summary class="x-more">Фрагмент и источник</summary>
+            <div class="x-extra">
+            <p class="frag"><span lang="en">Amazing grace! how sweet the sound,<br>That saved a wretch like me!</span><br>«Благодать чудная! Как сладок звук…» (условный пер.).</p>
+            <p class="x-note">Гимн связан с проповедью Ньютона на 1 января 1773 года по 1 Пар. 17:16–17. Первое издание: Olney Hymns, 1779, книга I, гимн XLI, начало на с. 53.</p>
+            <p class="src"><a href="https://www.loc.gov/collections/amazing-grace/articles-and-essays/timeline/">Library of Congress · история публикации</a> · <a href="https://cowperandnewtonmuseum.org.uk/amazing-grace-/">Cowper &amp; Newton Museum</a></p>
           </div>
+          </details>
         </article>
       </div>
+
+      <section class="russian-collection" id="russian-hymnody" aria-labelledby="russian-title">
+        <header class="russian-heading">
+          <span class="rubric">HYMNARIUM RUSSICUM · Библиография</span>
+          <h3 id="russian-title">Русская евангельская гимнография</h3>
+          <p>«Гусли» — сборник духовных песен, составленный Иваном Степановичем Прохановым (1869–1935). Первое издание появилось в 1902 году. В его истории следует различать ранний песенник и последующие нотные издания.</p>
+        </header>
+        <div class="russian-records">
+          <article class="russian-record">
+            <span class="russian-year">1902</span>
+            <div class="russian-record-text">
+              <span class="rubric">Первое издание · свидетельство</span>
+              <h4>«Гусли»</h4>
+              <p>Петербург. Современное изданию свидетельство о книге и разрешении цензуры от 11 января 1902 года.</p>
+              <a href="https://azbyka.org/otechnik/pravoslavnye-zhurnaly/missionerskoe-obozrenie-1903-g-1-polugodie/9_18">Миссионерское обозрение, июнь 1903 · источник ↗</a>
+              <small>Полемический текст эпохи используется как библиографическое свидетельство, а не как богословская оценка.</small>
+            </div>
+          </article>
+          <article class="russian-record">
+            <span class="russian-year">1923</span>
+            <div class="russian-record-text">
+              <span class="rubric">Нотное издание · РГБ</span>
+              <h4>Сборник духовных песен с нотами</h4>
+              <p>Сост. И. С. Проханов. Лодзь: Компас. 868 с., ноты, 18 см.</p>
+              <p class="russian-shelfmark">Шифр РГБ: RZ С/А-4100</p>
+              <a href="https://search.rsl.ru/ru/record/01009808197">Каталожная запись 01009808197 ↗</a>
+            </div>
+          </article>
+          <article class="russian-record">
+            <span class="russian-year">1928</span>
+            <div class="russian-record-text">
+              <span class="rubric">Нотное издание · РГБ</span>
+              <h4>Для общего пения и хорового исполнения</h4>
+              <p>2-е переработанное и расширенное издание. Ленинград: изд. С. Проханова и Я. Жидкова. 548 с., 27 см.</p>
+              <p class="russian-shelfmark">Шифр РГБ: MZ МЗ 189/1345</p>
+              <a href="https://search.rsl.ru/ru/record/01008995379">Каталожная запись 01008995379 ↗</a>
+            </div>
+          </article>
+        </div>
+        <p class="russian-note">Это начальная библиографическая коллекция, а не полный каталог русских гимнов. Ноты, тексты и обложки будут включаться только после сверки конкретных изданий и прав на цифровые копии.</p>
+      </section>
 
       <div class="head-row" style="margin-top:72px">
         <h2>Голоса авторов</h2>
@@ -654,71 +694,63 @@ try {
 
       <div class="medallions">
         <article class="medallion reveal">
-          <svg viewBox="0 0 96 96" role="img" aria-label="Медальон: профиль Иустина Мученика">
-            <circle cx="48" cy="48" r="46" fill="none" stroke="var(--red)" stroke-width="1.6"/>
-            <circle cx="48" cy="48" r="38" fill="var(--red-soft)"/>
-            <path d="M38 66 c0 -10 4 -16 10 -18 c-6 -2 -10 -8 -10 -14 c0 -8 6 -14 14 -14 c8 0 13 6 13 13 c0 7 -4 12 -9 14 c6 2 10 8 10 18" fill="none" stroke="var(--ink)" stroke-width="2.2" stroke-linecap="round"/>
-            <path d="M30 72 q18 8 36 0" fill="none" stroke="var(--red)" stroke-width="1.8"/>
-          </svg>
+          <div class="author-sign" aria-hidden="true">Ι</div>
+          <span class="author-role">Свидетельство · II век</span>
           <h3>Иустин Мученик</h3>
           <div class="dates">ок. 100 — 165</div>
           <p>Философ, ставший христианином. «Первая Апология» — ключевое свидетельство о богослужении II века.</p>
         
-          <button class="x-more" type="button" aria-expanded="false">Коротко о персоне</button>
-          <div class="x-extra" hidden>
+          <details class="x-disclosure">
+            <summary class="x-more">Коротко о персоне</summary>
+            <div class="x-extra">
             <p class="x-note">Философ, обратившийся в христианство. В «Первой Апологии» (ок. 155) — самое раннее подробное описание воскресного собрания Церкви II века. Принял мученическую смерть в Риме ок. 165 года.</p>
           </div>
+          </details>
         </article>
 
         <article class="medallion reveal">
-          <svg viewBox="0 0 96 96" role="img" aria-label="Медальон: профиль Амвросия Медиоланского">
-            <circle cx="48" cy="48" r="46" fill="none" stroke="var(--red)" stroke-width="1.6"/>
-            <circle cx="48" cy="48" r="38" fill="var(--red-soft)"/>
-            <path d="M36 68 c2 -12 6 -17 12 -19 c-6 -3 -9 -8 -9 -14 c0 -9 7 -15 15 -15 c7 0 12 5 12 12 c0 6 -3 11 -8 13 c6 2 10 8 11 19" fill="none" stroke="var(--ink)" stroke-width="2.2" stroke-linecap="round"/>
-            <path d="M28 74 q20 9 40 0" fill="none" stroke="var(--red)" stroke-width="1.8"/>
-          </svg>
+          <div class="author-sign" aria-hidden="true">A</div>
+          <span class="author-role">Гимнография · IV век</span>
           <h3>Амвросий Медиоланский</h3>
           <div class="dates">ок. 340 — 397</div>
           <p>Епископ Милана: антифонное пение и, по преданию, гимн Te Deum.</p>
         
-          <button class="x-more" type="button" aria-expanded="false">Коротко о персоне</button>
-          <div class="x-extra" hidden>
+          <details class="x-disclosure">
+            <summary class="x-more">Коротко о персоне</summary>
+            <div class="x-extra">
             <p class="x-note">Епископ Медиолана с 374 года. Ввёл антифонное чередование хоров по восточному образцу; медиоланское пение гимнов описано Августином в «Исповеди» (IX).</p>
           </div>
+          </details>
         </article>
 
         <article class="medallion reveal">
-          <svg viewBox="0 0 96 96" role="img" aria-label="Медальон: профиль Мартина Лютера">
-            <circle cx="48" cy="48" r="46" fill="none" stroke="var(--red)" stroke-width="1.6"/>
-            <circle cx="48" cy="48" r="38" fill="var(--red-soft)"/>
-            <path d="M36 70 c0 -14 5 -19 11 -21 c-6 -2 -10 -8 -10 -15 c0 -9 7 -15 15 -15 c8 0 14 6 14 14 c0 8 -5 13 -11 15 c6 2 11 8 11 21" fill="none" stroke="var(--ink)" stroke-width="2.2" stroke-linecap="round"/>
-            <path d="M26 76 q22 10 44 0" fill="none" stroke="var(--red)" stroke-width="1.8"/>
-          </svg>
+          <div class="author-sign" aria-hidden="true">L</div>
+          <span class="author-role">Реформация · XVI век</span>
           <h3>Мартин Лютер</h3>
           <div class="dates">1483 — 1546</div>
-          <p>Реформатор, вернувший конгрегации народное пение: гимн как «проповедь, которую помнят».</p>
+          <p>Реформатор, вернувший конгрегации народное пение: гимн как средство передачи богословского содержания.</p>
         
-          <button class="x-more" type="button" aria-expanded="false">Коротко о персоне</button>
-          <div class="x-extra" hidden>
-            <p class="x-note">Автор более 30 церковных песен. «Крепка твердыня» (1529) вернула конгрегации пение на родном языке — богословие, которое поют.</p>
+          <details class="x-disclosure">
+            <summary class="x-more">Коротко о персоне</summary>
+            <div class="x-extra">
+            <p class="x-note">Автор более 30 церковных песен. «Крепка твердыня», известная с 1529 года, стала одним из образцов немецкого общинного хорала.</p>
           </div>
+          </details>
         </article>
 
         <article class="medallion reveal">
-          <svg viewBox="0 0 96 96" role="img" aria-label="Медальон: профиль Кэтрин Уинкворт">
-            <circle cx="48" cy="48" r="46" fill="none" stroke="var(--red)" stroke-width="1.6"/>
-            <circle cx="48" cy="48" r="38" fill="var(--red-soft)"/>
-            <path d="M38 68 c0 -12 4 -18 10 -20 c-5 -2 -8 -7 -8 -13 c0 -8 6 -14 13 -14 c7 0 12 5 12 12 c0 6 -3 11 -8 13 c5 2 9 8 9 20" fill="none" stroke="var(--ink)" stroke-width="2.2" stroke-linecap="round"/>
-            <path d="M30 74 q18 8 36 0" fill="none" stroke="var(--red)" stroke-width="1.8"/>
-          </svg>
+          <div class="author-sign" aria-hidden="true">W</div>
+          <span class="author-role">Перевод · XIX век</span>
           <h3>Кэтрин Уинкворт</h3>
           <div class="dates">1827 — 1878</div>
           <p>Переводчица немецких хоралов («Lyra Germanica», 1855): Лютеровы гимны стали песнями англоязычной Церкви.</p>
         
-          <button class="x-more" type="button" aria-expanded="false">Коротко о персоне</button>
-          <div class="x-extra" hidden>
+          <details class="x-disclosure">
+            <summary class="x-more">Коротко о персоне</summary>
+            <div class="x-extra">
             <p class="x-note">Переводчица немецких гимнов на английский язык. Сборник «Lyra Germanica» (1855) познакомил англоязычный мир с лютеранским хоралом.</p>
           </div>
+          </details>
         </article>
       </div>
     </div>
@@ -728,61 +760,33 @@ try {
   <section class="section" id="audio">
     <div class="inner">
       <div class="head-row">
-        <h2>Аудиоархив: макеты записей</h2>
+        <h2>Аудиоархив: программа</h2>
         <div class="fill" aria-hidden="true"></div>
         <span class="rubric rubric--muted">Готовится</span>
       </div>
 
       <p style="max-width:62ch;color:var(--muted);margin-top:0">
-        Звуковой фонд отдела в подготовке: аудиохранилище и медиабаза не входят
-        в текущий этап. Ниже — печатные макеты будущих записей; плееры
-        неактивны намеренно.
+        Звуковой фонд пока не создан. Ниже — предполагаемые направления исследования и записи, а не готовые аудиоматериалы. Воспроизведение в текущем издании недоступно.
       </p>
 
-      <div class="stamps">
-        <article class="stamp-card reveal">
-          <div class="stamp">готовится</div>
+      <div class="audio-plan">
+        <article class="audio-topic reveal">
+          <span class="rubric">01 · Ранняя Церковь</span>
           <h3>Воскресное собрание II века</h3>
-          <div class="meta">реконструкция по 1 Апол. 65–67 · ≈12 мин</div>
-          <svg class="staff" viewBox="0 0 300 74" role="img" aria-label="Нотный заголовок: мелодическая линия">
-            <g stroke="currentColor" stroke-opacity="0.35" stroke-width="1.3">
-              <line x1="10" y1="16" x2="290" y2="16"/><line x1="10" y1="30" x2="290" y2="30"/>
-              <line x1="10" y1="44" x2="290" y2="44"/><line x1="10" y1="58" x2="290" y2="58"/>
-            </g>
-            <path d="M10 44 h40 l14 -14 h34 l14 14 h44 l14 -14 h40 l14 14 h66" fill="none" stroke="var(--red)" stroke-width="2"/>
-            <circle cx="64" cy="30" r="3.4" fill="var(--red)"/><circle cx="156" cy="30" r="3.4" fill="var(--red)"/><circle cx="224" cy="30" r="3.4" fill="var(--red)"/>
-          </svg>
-          <p class="note">Чтение, наставление, молитва — в звуковой реконструкции по свидетельству Иустина.</p>
+          <p>Чтение и исторический комментарий к Первой Апологии Иустина, 65–67. Источник не передаёт мелодию собрания.</p>
+          <a href="../history/iustin.html#sources">Источники исследования →</a>
         </article>
-
-        <article class="stamp-card reveal">
-          <div class="stamp">готовится</div>
-          <h3>Хорал 1530 года</h3>
-          <div class="meta">«Крепка твердыня» в редакции Вальтера · ≈6 мин</div>
-          <svg class="staff" viewBox="0 0 300 74" role="img" aria-label="Нотный заголовок: хоральная мелодия">
-            <g stroke="currentColor" stroke-opacity="0.35" stroke-width="1.3">
-              <line x1="10" y1="16" x2="290" y2="16"/><line x1="10" y1="30" x2="290" y2="30"/>
-              <line x1="10" y1="44" x2="290" y2="44"/><line x1="10" y1="58" x2="290" y2="58"/>
-            </g>
-            <path d="M10 30 h30 l12 14 h36 l12 -14 h40 l12 -14 h36 l12 14 h40 l12 14 h48" fill="none" stroke="var(--red)" stroke-width="2"/>
-            <circle cx="52" cy="44" r="3.4" fill="var(--red)"/><circle cx="140" cy="16" r="3.4" fill="var(--red)"/><circle cx="238" cy="58" r="3.4" fill="var(--red)"/>
-          </svg>
-          <p class="note">Бар-форма (AAB) в обработке для смешанного хора — макет будущей записи.</p>
+        <article class="audio-topic reveal">
+          <span class="rubric">02 · Реформация</span>
+          <h3>Немецкий хорал XVI века</h3>
+          <p>«Крепка твердыня»: изучение ранних печатных текстов и музыкальных версий перед выбором исполнения.</p>
+          <a href="#gimny">Песенник и исследования →</a>
         </article>
-
-        <article class="stamp-card reveal">
-          <div class="stamp">готовится</div>
-          <h3>Русский духовный стих</h3>
-          <div class="meta">по сборнику «Гусли» (1883) · ≈8 мин</div>
-          <svg class="staff" viewBox="0 0 300 74" role="img" aria-label="Нотный заголовок: распев духовного стиха">
-            <g stroke="currentColor" stroke-opacity="0.35" stroke-width="1.3">
-              <line x1="10" y1="16" x2="290" y2="16"/><line x1="10" y1="30" x2="290" y2="30"/>
-              <line x1="10" y1="44" x2="290" y2="44"/><line x1="10" y1="58" x2="290" y2="58"/>
-            </g>
-            <path d="M10 44 h24 q12 -22 24 0 t24 0 h40 q12 -14 24 0 t24 0 h36 q10 -18 22 0 t22 0 h44" fill="none" stroke="var(--red)" stroke-width="2"/>
-            <circle cx="70" cy="44" r="3.4" fill="var(--red)"/><circle cx="170" cy="44" r="3.4" fill="var(--red)"/>
-          </svg>
-          <p class="note">Протяжный распев по переводным текстам петербургского сборника — макет записи.</p>
+        <article class="audio-topic reveal">
+          <span class="rubric">03 · Русская традиция</span>
+          <h3>Русское духовное пение</h3>
+          <p>Подбор и проверка текстов и напевов русских духовных песен. Запись и её длительность ещё не определены.</p>
+          <a href="#russian-hymnody">Издания русских духовных песен →</a>
         </article>
       </div>
     </div>
@@ -864,7 +868,7 @@ try {
 </footer>
 
 <style>.d-bar{position:static}</style>
-<script src="../js/preview-ui.js?v=20261215-w04"></script>
-<script src="js/main.js?v=20261215-w04"></script>
+<script src="../js/preview-ui.js?v=20261215-cantus-w02"></script>
+<script src="js/main.js?v=20261215-cantus-w06"></script>
 </body>
 </html>

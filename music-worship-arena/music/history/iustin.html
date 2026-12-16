@@ -10,12 +10,11 @@
 <meta property="og:description" content="Историческая статья: свидетельство Иустина о воскресном богослужении II века и проверка атрибуции.">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' fill='%2316130f'/%3E%3Ctext x='32' y='44' font-size='38' text-anchor='middle' fill='%23c9a86a' font-family='Georgia'%3EP%3C/text%3E%3C/svg%3E">
 <link rel="stylesheet" href="/fonts/fonts.css">
-<link rel="stylesheet" href="../css/dept.css?v=20261215-w04">
-<link rel="stylesheet" href="../css/gbs-engine.css?v=20261215-w04">
+<link rel="stylesheet" href="../css/dept.css?v=20261215-cantus-w02">
+<link rel="stylesheet" href="../css/gbs-engine.css?v=20261215-cantus-w02">
 <style>
   .d-bar{position:sticky;top:0;z-index:1100}
   .gbs-rail{top:58px;height:calc(100dvh - 58px)}
-  .media-origin-note{color:var(--color-text-muted);font:400 12px/1.5 var(--f-ui);margin:8px 0 0}
   @media (max-width:1359.98px){.gbs-rail{display:none}}
 </style>
 <script>
@@ -33,7 +32,7 @@ try {
 </script>
 </head>
 <body>
-<a class="skip-link" href="#main">Перейти к содержанию</a>
+<a class="skip-link" href="#main" tabindex="0">Перейти к содержанию</a>
 
 <nav class="d-bar" aria-label="Навигация отдела">
   <div class="d-bar__inner">
@@ -168,7 +167,7 @@ try {
   </aside>
 
   <!-- =================== КОЛОНКА СТАТЬИ =================== -->
-  <div class="page-wrap" id="main">
+  <div class="page-wrap" id="main" role="main" tabindex="-1">
     <nav aria-label="Хлебные крошки" class="breadcrumb">
       <ol class="breadcrumb__list">
         <li class="breadcrumb__item"><a class="breadcrumb__link" href="/"><span aria-hidden="true" class="breadcrumb__home">⌂</span> Главная</a></li>
@@ -176,20 +175,6 @@ try {
         <li aria-current="page" class="breadcrumb__item"><span class="breadcrumb__current">Иустин Мученик: как пела Церковь II века</span></li>
       </ol>
     </nav>
-
-    <figure class="gbs2-hero" id="gbs2Hero">
-      <img src="../img/cover-iustin.jpg" alt="Художественная иллюстрация: свечи, открытый кодекс и бронзовая лампада" width="1200" height="630" loading="eager" decoding="async" fetchpriority="high">
-      <div class="gbs2-hero-plate" aria-hidden="true">
-        <div class="gbs2-plate-top">
-          <span class="orn"><svg viewBox="0 0 40 40" fill="none"><ellipse cx="12" cy="28" rx="5" ry="3.8" transform="rotate(-24 12 28)" fill="currentColor"/><ellipse cx="28" cy="18" rx="5" ry="3.8" transform="rotate(-24 28 18)" fill="currentColor"/><path d="M15.8 25.9 24.9 16.4" stroke="currentColor" stroke-width="2.1" stroke-linecap="round"/><path d="M32 16V8.6" stroke="currentColor" stroke-width="2.3" stroke-linecap="round"/></svg></span>
-        </div>
-        <div class="gbs2-plate-bottom">
-          <p class="gbs2-plate-kicker">Иустин Мученик (ок. 100 — ок. 165)</p>
-          <p class="gbs2-plate-title">Как пела<br>Церковь II века</p>
-        </div>
-      </div>
-    </figure>
-    <p class="media-origin-note">Обложка — художественная иллюстрация, не изображение исторического артефакта.</p>
 
     <header class="article-header gbs2-head">
       <div class="gbs2-kinetic" aria-hidden="true">III</div>
@@ -207,6 +192,11 @@ try {
         <span class="badge-demo">Демонстрационный материал</span>
       </p>
     </header>
+
+    <figure class="gbs2-hero" id="gbs2Hero">
+      <img src="../img/cover-iustin.jpg" alt="Художественная иллюстрация: раскрытый кодекс и горящая лампада" width="1376" height="768" loading="eager" decoding="async" fetchpriority="high">
+      <figcaption class="media-origin-note">Обложка — художественная иллюстрация, не изображение исторического артефакта.</figcaption>
+    </figure>
 
     <div class="gbs2-vignette" aria-hidden="true">
       <svg viewBox="0 0 224 34" fill="none"><g stroke="currentColor" stroke-width="1.5" opacity=".6"><path d="M2 7h220M2 13h220M2 19h220M2 25h220M2 31h220"/></g><g fill="#c99a4a"><ellipse cx="52" cy="25" rx="6" ry="4.4" transform="rotate(-24 52 25)"/><ellipse cx="90" cy="19" rx="6" ry="4.4" transform="rotate(-24 90 19)"/><ellipse cx="128" cy="13" rx="6" ry="4.4" transform="rotate(-24 128 13)"/><ellipse cx="166" cy="19" rx="6" ry="4.4" transform="rotate(-24 166 19)"/></g><g stroke="#c99a4a" stroke-width="2" stroke-linecap="round"><path d="M56.2 23.6V13"/><path d="M94.2 17.6V7"/><path d="M132.2 11.6V2"/><path d="M170.2 17.6V7"/></g></svg>
@@ -471,10 +461,11 @@ try {
 </div>
 
 <!-- ========== ЖИВОЙ УГОЛ — правая кромка (реплика W57 #npUResearch) ========== -->
-<aside class="gbs-edge" id="gbsEdge" aria-label="Живой угол">
+<aside class="gbs-edge" id="gbsEdge" aria-label="Живой угол" aria-hidden="true" inert>
   <div class="gbs-edge__foot">
     <strong>Живой угол</strong>
-    <span class="gbs-edge__stat">Демонстрационная панель</span>
+    <span class="gbs-edge__section" id="gbsEdgeSection">Иустин Мученик</span>
+    <span class="gbs-edge__stat" id="gbsEdgeProgress">Прочитано 0%</span>
   </div>
 </aside>
 <button class="gbs-edge-toggle" type="button" id="gbsEdgeToggle" aria-expanded="false" aria-controls="gbsEdge" aria-label="Панель «Живой угол»" data-tip="Живой угол">
@@ -589,7 +580,7 @@ try {
 
 <div class="rd-toast" id="rdToast" role="status" aria-live="polite"></div>
 
-<script src="../js/preview-ui.js?v=20261215-w04"></script>
-<script src="../js/gbs-engine.js?v=20261215-w04"></script>
+<script src="../js/preview-ui.js?v=20261215-cantus-w02"></script>
+<script src="../js/gbs-engine.js?v=20261215-cantus-w02"></script>
 </body>
 </html>

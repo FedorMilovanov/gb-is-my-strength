@@ -10,9 +10,9 @@
   --paper-3: #e9dcc0;
   --ink: #1d1810;
   --ink-2: #403828;
-  --muted: #6d6250;
-  --faint: #93866c;
-  --red: #bd2b1a;
+  --muted: #625745;
+  --faint: #74664d;
+  --red: #ac291b;
   --red-2: #9c1f10;
   --red-soft: rgba(189, 43, 26, 0.09);
   --blue: #2b4a63;
@@ -26,15 +26,16 @@
 }
 
 html[data-theme='dark'] {
+  color-scheme: dark;
   --paper: #15161c;
   --paper-2: #1b1d25;
   --paper-3: #22242e;
   --ink: #ece4d2;
   --ink-2: #c9c0aa;
   --muted: #9c927c;
-  --faint: #776e5c;
-  --red: #e05a41;
-  --red-2: #f07a5e;
+  --faint: #b0a58e;
+  --red: #ee9479;
+  --red-2: #f4a68f;
   --red-soft: rgba(224, 90, 65, 0.13);
   --blue: #8fb2c9;
   --rule: rgba(236, 228, 210, 0.3);
@@ -72,19 +73,6 @@ a { color: var(--red-2); text-decoration: underline; text-underline-offset: 3px;
 a:hover { color: var(--red); }
 
 :focus-visible { outline: 2px solid var(--red); outline-offset: 3px; }
-
-.skip-link {
-  position: absolute;
-  left: 12px;
-  top: 0;
-  transform: translateY(-140%);
-  background: var(--red);
-  color: var(--paper);
-  padding: 10px 16px;
-  z-index: 300;
-  font-family: var(--mono);
-}
-.skip-link:focus { transform: none; }
 
 /* ---------- Rubric helpers ---------- */
 
@@ -184,21 +172,6 @@ a:hover { color: var(--red); }
 
 .m-nav__end { margin-left: auto; display: flex; align-items: center; gap: 10px; }
 
-.theme-btn {
-  display: inline-flex;
-  align-items: center;
-  gap: 8px;
-  border: 1px solid var(--rule);
-  background: transparent;
-  color: var(--ink);
-  font-family: var(--mono);
-  font-size: 10.5px;
-  letter-spacing: 0.14em;
-  text-transform: uppercase;
-  padding: 8px 12px;
-  cursor: pointer;
-}
-.theme-btn:hover { border-color: var(--red); color: var(--red); }
 
 .burger {
   display: none;
@@ -274,7 +247,11 @@ a:hover { color: var(--red); }
   line-height: 0.95;
   letter-spacing: -0.02em;
   margin: 0;
-  max-width: 11ch;
+  max-width: 100%;
+}
+.masthead__subtitle {
+  display: block; font-size: .62em; line-height: 1.15;
+  font-weight: 400; font-style: italic; margin-top: .12em;
 }
 
 .masthead h1 .red { color: var(--red); }
@@ -298,17 +275,20 @@ a:hover { color: var(--red); }
 }
 
 .ornament-row {
-  display: flex;
-  align-items: center;
-  gap: 16px;
-  margin: 30px 0;
+  display: flex; align-items: center; gap: 14px;
+  margin: clamp(24px, 3vw, 36px) 0;
   color: var(--red);
 }
 .ornament-row::before, .ornament-row::after {
-  content: '';
-  flex: 1;
-  height: 1px;
-  background: var(--rule);
+  content: ""; flex: 1; height: 3px;
+  border-block: 1px solid var(--rule);
+}
+.ornament-cadence {
+  display: block; flex: 0 0 32px; height: 13px;
+  background: linear-gradient(currentColor,currentColor) center/2px 13px no-repeat,
+              linear-gradient(currentColor,currentColor) left 9px center/1px 9px no-repeat,
+              linear-gradient(currentColor,currentColor) right 9px center/1px 9px no-repeat;
+  opacity: .8;
 }
 
 .masthead__actions {
@@ -415,7 +395,7 @@ a:hover { color: var(--red); }
   transition: background 0.18s ease;
 }
 
-.toc-row:hover { background: var(--red-soft); }
+.toc-row:hover, .toc-row:focus-visible { background: var(--red-soft); }
 
 .toc-row .no {
   font-family: var(--serif);
@@ -452,49 +432,6 @@ a:hover { color: var(--red); }
 }
 
 /* ---------- Psalm tones widget ---------- */
-
-.tones-wrap {
-  display: grid;
-  grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr);
-  gap: clamp(26px, 4vw, 60px);
-  align-items: center;
-}
-
-.tone-grid {
-  display: grid;
-  grid-template-columns: repeat(4, 1fr);
-  gap: 12px;
-}
-
-.tone-btn {
-  border: 1.5px solid var(--rule);
-  background: var(--paper);
-  color: var(--ink);
-  padding: 16px 12px 14px;
-  cursor: pointer;
-  font-family: var(--serif);
-  text-align: center;
-  transition: border-color 0.15s ease, background 0.15s ease;
-}
-
-.tone-btn .n { display: block; font-size: 30px; font-weight: 700; line-height: 1; }
-.tone-btn .t {
-  display: block;
-  margin-top: 7px;
-  font-family: var(--mono);
-  font-size: 9.5px;
-  letter-spacing: 0.16em;
-  text-transform: uppercase;
-  color: var(--muted);
-}
-
-.tone-btn:hover { border-color: var(--red); }
-.tone-btn[aria-pressed='true'] {
-  background: var(--red);
-  border-color: var(--red);
-  color: var(--paper);
-}
-.tone-btn[aria-pressed='true'] .t { color: var(--paper); }
 
 .tone-display {
   border: 1.5px solid var(--ink);
@@ -555,12 +492,13 @@ a:hover { color: var(--red); }
 }
 
 .chronicle .what b { display: block; font-family: var(--serif); font-size: 18px; font-weight: 700; }
-.chronicle .what span { color: var(--muted); font-size: 14px; }
+.chronicle .what span { color: var(--ink-2); font-size: 15px; }
 
 .chronicle .src {
   font-family: var(--mono);
-  font-size: 11px;
-  color: var(--faint);
+  font-size: 12px;
+  color: var(--muted);
+  overflow-wrap: anywhere;
   letter-spacing: 0.05em;
   line-height: 1.7;
 }
@@ -637,23 +575,21 @@ a:hover { color: var(--red); }
 }
 
 .song::after {
-  content: '♪';
+  content: "";
   position: absolute;
-  right: 18px;
-  top: 6px;
-  font-family: var(--serif);
-  font-size: 84px;
-  color: var(--red);
-  opacity: 0.12;
-  line-height: 1;
+  right: 24px; top: 24px; width: 22px; height: 13px;
+  border-block: 1px solid var(--rule);
+  background: linear-gradient(var(--red),var(--red)) center/1px 13px no-repeat;
+  pointer-events: none;
 }
 
 .song .era {
   font-family: var(--mono);
-  font-size: 10.5px;
-  letter-spacing: 0.2em;
+  font-size: 11px;
+  letter-spacing: 0.12em;
   text-transform: uppercase;
   color: var(--red);
+  display: block; padding-inline-end: 30px;
 }
 
 .song h3 {
@@ -713,63 +649,6 @@ a:hover { color: var(--red); }
 }
 
 .medallion p { color: var(--muted); font-size: 13.5px; margin: 12px 0 0; text-align: left; }
-
-/* ---------- Audio stamps ---------- */
-
-.stamps {
-  display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
-  gap: 20px;
-}
-
-.stamp-card {
-  border: 1.5px dashed var(--rule);
-  background: var(--paper);
-  padding: 26px 24px;
-  position: relative;
-}
-
-.stamp {
-  position: absolute;
-  top: 18px;
-  right: 14px;
-  border: 2.5px solid var(--red);
-  color: var(--red);
-  font-family: var(--mono);
-  font-size: 10px;
-  letter-spacing: 0.22em;
-  text-transform: uppercase;
-  padding: 7px 12px;
-  transform: rotate(-8deg);
-  opacity: 0.85;
-  border-radius: 3px;
-}
-
-.stamp-card h3 {
-  font-family: var(--serif);
-  font-size: 21px;
-  margin: 34px 0 6px;
-  max-width: 12ch;
-}
-
-.stamp-card .meta {
-  font-family: var(--mono);
-  font-size: 11px;
-  color: var(--faint);
-  letter-spacing: 0.08em;
-}
-
-.staff {
-  margin-top: 18px;
-  width: 100%;
-  height: 74px;
-}
-
-.stamp-card .note {
-  margin: 12px 0 0;
-  color: var(--muted);
-  font-size: 13.5px;
-}
 
 /* ---------- Article teaser ---------- */
 
@@ -1114,8 +993,7 @@ a:hover { color: var(--red); }
 
 @media (max-width: 1024px) {
   .intro-grid { grid-template-columns: 1fr; }
-  .tones-wrap { grid-template-columns: 1fr; }
-  .catalog, .stamps { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .catalog { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .medallions { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .teaser .cols { grid-template-columns: 1fr; }
   .a-layout { grid-template-columns: 1fr; }
@@ -1130,25 +1008,20 @@ a:hover { color: var(--red); }
   .section { padding: 60px 18px; }
   .m-links { display: none; }
   .burger { display: inline-flex; align-items: center; justify-content: center; }
-  .theme-btn span { display: none; }
   .masthead__frame { padding: 26px 20px; outline-offset: 3px; }
-  .catalog, .stamps, .songbook, .medallions { grid-template-columns: 1fr; }
-  .tone-grid { grid-template-columns: repeat(2, 1fr); }
+  .catalog, .songbook, .medallions { grid-template-columns: 1fr; }
   .toc-row { grid-template-columns: 48px minmax(0, 1fr); }
   .toc-row p { grid-column: 1 / -1; }
-  .chronicle { min-width: 560px; }
   .a-head { padding: 40px 18px 30px; }
   .a-layout { padding: 38px 18px 28px; }
   .a-body { font-size: 17.5px; }
   .colophon .cols { grid-template-columns: 1fr; }
-  .stamp { position: static; display: inline-block; margin-bottom: 12px; transform: rotate(-4deg); }
-  .stamp-card h3 { margin-top: 6px; }
 }
 
 @media (prefers-reduced-motion: reduce) {
   html { scroll-behavior: auto; }
   .js .reveal { opacity: 1; transform: none; transition: none; }
-  .btn, .tone-btn, .toc-row { transition: none; }
+  .btn, .toc-row { transition: none; }
 }
 
 /* ============================= v2: polish ============================= */
@@ -1165,11 +1038,11 @@ body::before {
 }
 
 /* Letterpress: карточки «вдавливаются» в бумагу, при наведении приподнимаются */
-.stamp-card, .catalog-card, .song-card, .medallion, .tone-display,
+.catalog-card, .song-card, .medallion, .tone-display,
 .toc-row, .chronicle, .plate, .side-card, .fact-card {
   transition: transform 0.18s ease, box-shadow 0.18s ease, border-color 0.18s ease;
 }
-.stamp-card:hover, .catalog-card:hover, .song-card:hover, .medallion:hover,
+.catalog-card:hover, .song-card:hover, .medallion:hover,
 .toc-row:hover, .plate:hover {
   transform: translateY(-2px);
   box-shadow: 0 10px 26px rgba(29, 24, 16, 0.14);
@@ -1177,9 +1050,6 @@ body::before {
 .catalog-card:hover, .song-card:hover, .medallion:hover {
   border-color: var(--red);
 }
-
-/* Мелодический контур в схеме тонов */
-#toneContour { pointer-events: none; }
 
 /* Прогресс чтения статьи */
 .read-progress {
@@ -1202,12 +1072,11 @@ body::before {
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .stamp-card, .catalog-card, .song-card, .medallion, .tone-display,
+  .catalog-card, .song-card, .medallion, .tone-display,
   .toc-row, .chronicle, .plate, .side-card, .fact-card {
     transition: none;
   }
   .read-progress { transition: none; }
-  #toneContour { stroke-dasharray: none !important; stroke-dashoffset: 0 !important; transition: none !important; }
 }
 
 
@@ -1284,8 +1153,9 @@ body::before {
   width: 100%;
   text-align: left;
 }
-.x-more:hover, .x-more:focus-visible { color: var(--red, #bd2b1a); outline: none; }
-.x-more[aria-expanded="true"] { color: var(--red, #bd2b1a); }
+.x-more:hover { color: var(--red-2); }
+.x-more:focus-visible { outline: 2px solid var(--red); outline-offset: 3px; }
+.x-disclosure[open] .x-more { color: var(--red-2); }
 .x-extra { padding: 10px 0 2px; }
 .x-extra .frag {
   margin: 0 0 10px;
@@ -1297,47 +1167,7 @@ body::before {
   line-height: 1.55;
 }
 .x-extra .x-note { margin: 0 0 8px; font-size: 14.5px; line-height: 1.55; color: var(--muted, #6b5c46); }
-.x-extra .src { font-size: 12px; letter-spacing: 0.04em; color: var(--muted, #6b5c46)2; margin: 0; }
-
-/* Демо-плеер (визуализация без звука) */
-.play--demo {
-  cursor: pointer;
-  transition: background 0.15s ease, color 0.15s ease, border-color 0.15s ease, transform 0.15s ease;
-}
-.play--demo:hover, .play--demo:focus-visible {
-  background: var(--red, #bd2b1a);
-  color: #f6efdf;
-  transform: scale(1.06);
-}
-.is-playing .play--demo {
-  background: var(--red, #bd2b1a);
-  color: #f6efdf;
-}
-.is-playing .play--demo svg { display: none; }
-.is-playing .play--demo::after {
-  content: "II";
-  font: 700 13px/1 var(--ui, sans-serif);
-  letter-spacing: 1px;
-}
-.demo-row { display: flex; align-items: center; gap: 12px; margin-top: 12px; }
-.demo-bar {
-  flex: 1;
-  height: 4px;
-  min-width: 80px;
-  border-radius: 3px;
-  background: rgba(189, 43, 26, 0.16);
-  overflow: hidden;
-  position: relative;
-}
-.demo-bar::before {
-  content: "";
-  position: absolute;
-  inset: 0;
-  width: 0;
-  background: var(--red, #bd2b1a);
-}
-.is-playing .demo-bar::before { animation: demoFill 18s linear forwards; }
-@keyframes demoFill { from { width: 0; } to { width: 100%; } }
+.x-extra .src { font-size: 12px; letter-spacing: 0.04em; color: var(--muted, #6b5c46); margin: 0; }
 
 /* Кнопка «наверх» */
 .to-top {
@@ -1365,8 +1195,6 @@ body::before {
 
 @media (prefers-reduced-motion: reduce) {
   .to-top { transition: none; transform: none; }
-  .is-playing .demo-bar::before { animation: none; width: 100%; }
-  .play--demo { transition: none; }
 }
 
 /* Еврейский текст */
@@ -1378,7 +1206,12 @@ body::before {
 }
 
 /* Preview W03 — no-JS navigation and modal semantics. */
-html[data-theme="sepia"] { --paper: #ede0c6; --paper-2: #e6d5b5; --paper-3: #deccaa; }
+html[data-theme="sepia"] {
+  --paper: #ede0c6; --paper-2: #e6d5b5; --paper-3: #deccaa;
+  --ink: #34251b; --ink-2: #56402d; --muted: #6b5039;
+  --red: #893722; --red-2: #79301e; --faint: #654f3a; --red-soft: rgba(148,61,42,.12);
+  --rule: rgba(91,58,33,.35); --rule-soft: rgba(91,58,33,.19);
+}
 .lb[hidden] { display: none; }
 .to-top:not(.is-shown) { visibility: hidden; }
 @media (max-width: 720px) {
@@ -1386,16 +1219,14 @@ html[data-theme="sepia"] { --paper: #ede0c6; --paper-2: #e6d5b5; --paper-3: #dec
   html:not([data-psalm-nav-ready]) .mobile-panel { display: block; }
   html[data-psalm-nav-ready] .mobile-panel.is-open { max-height: 56dvh; overflow-y: auto; overscroll-behavior: contain; }
 }
-html:not([data-music-preview-ready]) .theme-btn { display: none; }
 @media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } }
 
 /* W04: PSALMVS keeps its own identity without repeating the global brand. */
 .m-logo { min-width: 0; }
 .m-nav__end { flex-shrink: 0; }
-.theme-btn, .burger { min-height: 44px; min-width: 44px; justify-content: center; }
-.chronicle-scroll { max-width: 100%; overflow-x: auto; overscroll-behavior-inline: contain; }
-.chronicle-scroll:focus-visible { outline: 2px solid var(--red); outline-offset: 3px; }
-.chronicle-hint { display: none; color: var(--muted); font: 400 12px/1.5 var(--mono); margin: 0 0 10px; }
+.burger { min-height: 44px; min-width: 44px; justify-content: center; }
+.chronicle-wrap { max-width: 100%; }
+.chronicle-intro { color: var(--muted); max-width: 64ch; margin: 0 0 22px; }
 html[data-theme="dark"] .d-bar { background: color-mix(in srgb,var(--paper) 94%,transparent); border-color: var(--rule-soft); color: var(--ink); }
 html[data-theme="dark"] .d-logo, html[data-theme="dark"] .d-panel a { color: var(--ink); }
 html[data-theme="dark"] .d-logo em, html[data-theme="dark"] .d-panel a[aria-current="page"] { color: var(--red); }
@@ -1407,7 +1238,6 @@ html[data-theme="dark"] .d-panel, html[data-theme="dark"] .d-panel a { border-co
 html[data-theme="dark"] .d-tag { color: var(--muted); }
 html[data-theme="sepia"] .d-bar { background: color-mix(in srgb,var(--paper) 94%,transparent); }
 @media (max-width: 720px) {
-  .chronicle-hint { display: block; }
   .head-row { flex-wrap: wrap; gap: 6px 12px; align-items: baseline; }
   .head-row h2 { min-width: 0; flex: 1 1 100%; }
   .head-row .fill { display: none; }
@@ -1422,3 +1252,132 @@ html[data-theme="sepia"] .d-bar { background: color-mix(in srgb,var(--paper) 94%
   .masthead__watermark { font-size: clamp(150px, 52vw, 220px); top: 0; right: 0; }
   .masthead .kicker { gap: 8px; }
 }
+
+/* CANTUS W03: a real edition index and honest exhibit labels. */
+.toc-table .toc-row { text-decoration: none; color: var(--ink); }
+.toc-table .folio { color: var(--red); font-size: 20px; letter-spacing: 0; }
+.toc-table .toc-row:focus-visible { outline-offset: -2px; }
+.section[id] { scroll-margin-top: 85px; }
+.entry .callno { line-height: 1.5; letter-spacing: .11em; }
+.entry .imprint { overflow-wrap: anywhere; }
+.entry-link { font: 600 13px/1.5 var(--mono); margin-top: auto; }
+.x-disclosure .x-more { min-height: 44px; list-style: none; display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+.x-disclosure .x-more::-webkit-details-marker { display: none; }
+.x-disclosure .x-more::after { content: "+"; font: 600 22px/1 var(--mono); flex: none; }
+.x-disclosure[open] .x-more::after { content: "−"; }
+@media (max-width: 720px) {
+  .toc-table .toc-row { grid-template-columns: 38px minmax(0,1fr) 24px; gap: 6px 12px; align-items: start; padding: 18px 4px; }
+  .toc-table .toc-row .no { font-size: 24px; grid-column: 1; grid-row: 1 / span 2; }
+  .toc-table .toc-row > div { grid-column: 2; }
+  .toc-table .toc-row h3 { font-size: 21px; }
+  .toc-table .toc-row p { grid-column: 2; }
+  .toc-table .toc-row .folio { display: block; grid-column: 3; grid-row: 1; }
+  .entry .body { padding: 18px; }
+}
+
+/* CANTUS W04 — one semantic chronology, two editorial compositions. */
+@media (max-width: 720px) {
+  .chronicle, .chronicle tbody { display: block; }
+  .chronicle thead {
+    position: absolute; width: 1px; height: 1px;
+    clip-path: inset(50%); white-space: nowrap;
+  }
+  .chronicle tbody tr {
+    display: grid; grid-template-columns: minmax(0,1fr);
+    padding: 22px 0; gap: 7px;
+    border-bottom: 1px solid var(--rule);
+  }
+  .chronicle tbody tr:first-child { border-top: 2px solid var(--rule); }
+  .chronicle tbody td { border: 0; padding: 0; min-width: 0; }
+  .chronicle .year { font-size: 22px; line-height: 1.25; }
+  .chronicle .what b { font-size: 21px; line-height: 1.3; margin-bottom: 5px; }
+  .chronicle .what span { font-size: 15.5px; line-height: 1.65; }
+  .chronicle .src { margin-top: 6px; padding: 8px 10px; border-left: 2px solid var(--red); background: var(--paper-2); }
+  .song { padding: 22px 20px; }
+  .song::after { right: 18px; top: 21px; }
+}
+
+/* The archive scan is never cropped, recolored or represented as a reconstruction. */
+.entry .plate--facsimile {
+  background: #e6ddc9;
+  padding: 10px;
+}
+.entry .plate--facsimile img { object-fit: contain; }
+.archive-links { display: grid; gap: 7px; margin-top: 6px; font: 600 13px/1.5 var(--mono); }
+.archive-links a { overflow-wrap: anywhere; }
+
+/* CANTUS W05 — editorial author index, not invented portraiture. */
+.author-sign {
+  display: grid; place-items: center; width: 76px; height: 76px;
+  margin: 0 auto 16px; border: 1px solid var(--rule);
+  outline: 1px solid var(--rule-soft); outline-offset: -6px;
+  color: var(--red); background: var(--paper-2);
+  font: 500 42px/1 var(--serif);
+}
+.author-role { display: block; color: var(--muted); font: 500 11px/1.5 var(--mono); letter-spacing: .06em; margin-bottom: 8px; }
+.archive-reference {
+  margin: 0 0 26px; padding: 20px 24px;
+  border-inline-start: 3px solid var(--red); background: var(--paper-2);
+}
+.archive-reference h3 { font: 600 clamp(21px,2.4vw,27px)/1.2 var(--serif); margin: 8px 0; }
+.archive-reference p { max-width: 76ch; font-size: 15px; color: var(--ink-2); margin: 0 0 10px; }
+.archive-reference a, .x-extra .src a { overflow-wrap: anywhere; }
+.x-extra .frag [lang] { font-style: normal; font-size: 1.08em; color: var(--ink); }
+@media (max-width:720px) { .archive-reference { padding: 16px; } }
+
+/* CANTUS W06 — sourced melodic register; no decorative pseudo-score. */
+.tone-study { display: grid; gap: 24px; }
+.tone-intro { max-width: 76ch; margin: 0; color: var(--ink-2); }
+.tone-structure { display: grid; grid-template-columns: repeat(5,minmax(0,1fr)); border-block: 1px solid var(--rule); }
+.tone-structure > div { min-width: 0; padding: 18px 12px; border-inline-end: 1px solid var(--rule-soft); }
+.tone-structure > div:last-child { border-inline-end: 0; }
+.tone-structure b,.tone-structure > div > span:last-child { display: block; }
+.tone-structure b { font: 600 18px/1.3 var(--serif); margin: 8px 0; }
+.tone-structure > div > span:last-child { font-size: 13px; color: var(--muted); line-height: 1.5; }
+.tone-structure .rubric { letter-spacing: .06em; font-size: 10px; overflow-wrap: anywhere; }
+.tone-register { display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); gap: 10px 24px; align-items: start; }
+.tone-entry { background: var(--paper); border-block-end: 1px solid var(--rule); }
+.tone-entry summary { display: grid; grid-template-columns: 64px minmax(0,1fr) 24px; align-items: center; gap: 12px; padding: 12px; min-height: 54px; cursor: pointer; list-style: none; }
+.tone-entry summary::-webkit-details-marker { display: none; }
+.tone-entry summary::after { content: "+"; color: var(--red); text-align: center; }
+.tone-entry[open] summary::after { content: "−"; }
+.tone-entry[open] summary { background: var(--paper-2); }
+.tone-number { font: 600 25px/1 var(--serif); color: var(--red); }
+.tone-recitation { font-size: 15px; }
+.tone-entry-body { padding: 16px 14px; color: var(--ink-2); font-size: 14px; }
+.tone-entry-body p { margin: 6px 0; }
+.tone-notes { font: 600 20px/1.5 var(--serif); color: var(--ink); }
+.tone-source { padding: 18px 20px; border-inline-start: 2px solid var(--red); background: var(--paper-2); color: var(--muted); font-size: 14px; }
+.tone-source p { margin: 0 0 12px; max-width: 82ch; }
+.tone-source a { display: block; overflow-wrap: anywhere; }
+.audio-plan { display: grid; grid-template-columns: repeat(3,minmax(0,1fr)); gap: 20px; }
+.audio-topic { display: flex; flex-direction: column; border-block-start: 2px solid var(--rule); padding: 20px 8px; }
+.audio-topic h3 { font: 600 23px/1.25 var(--serif); margin: 10px 0; }
+.audio-topic p { color: var(--ink-2); font-size: 15px; margin: 0 0 16px; }
+.audio-topic a { margin-top: auto; font-size: 14px; }
+@media (max-width: 720px) {
+  .tone-structure { grid-template-columns: 1fr; }
+  .tone-structure > div { padding: 10px 4px; display: grid; grid-template-columns: minmax(0,1fr) minmax(0,1fr); gap: 4px 10px; border-inline-end: 0; border-block-end: 1px solid var(--rule-soft); }
+  .tone-structure > div:last-child { border-block-end: 0; }
+  .tone-structure b { margin: 0; font-size: 17px; }
+  .tone-structure > div > span:last-child { grid-column: 2; }
+  .tone-register,.audio-plan { grid-template-columns: 1fr; }
+}
+
+/* CANTUS W07 — dated bibliographic records, not simulated book covers. */
+.russian-collection { margin-block: 64px 0; scroll-margin-top: 85px; border-block-start: 2px solid var(--rule); padding-block-start: 26px; }
+.russian-heading h3 { font: 600 clamp(25px,3vw,36px)/1.2 var(--serif); margin: 10px 0 14px; }
+.russian-heading p { max-width: 75ch; color: var(--ink-2); margin: 0 0 24px; }
+.russian-records { display: grid; grid-template-columns: repeat(3,minmax(0,1fr)); gap: 18px; }
+.russian-record { display: flex; flex-direction: column; min-width: 0; border: 1px solid var(--rule); padding: 22px 18px; background: var(--paper); }
+.russian-year { font: 600 42px/1 var(--serif); color: var(--red); padding-block-end: 15px; margin-block-end: 18px; border-block-end: 1px solid var(--rule); }
+.russian-record-text { min-width: 0; display: flex; flex-direction: column; flex: 1; }
+.russian-record-text .rubric { font-size: 10px; letter-spacing: .08em; }
+.russian-record h4 { font: 600 22px/1.25 var(--serif); margin: 10px 0; }
+.russian-record p { color: var(--ink-2); font-size: 15px; margin: 0 0 14px; }
+.russian-record .russian-shelfmark { color: var(--muted); font: 500 12px/1.5 var(--mono); overflow-wrap: anywhere; }
+.russian-record a { margin-top: auto; font-size: 14px; overflow-wrap: anywhere; }
+.russian-record small { display: block; font-size: 12px; color: var(--muted); line-height: 1.6; margin-top: 12px; }
+.russian-note { max-width: 78ch; color: var(--muted); font-size: 13px; margin: 20px 0 0; }
+@media (max-width: 900px) { .russian-records { grid-template-columns: 1fr; } .russian-record { display: grid; grid-template-columns: 100px minmax(0,1fr); gap: 16px; } .russian-year { font-size: 30px; border-block-end: 0; margin: 0; padding: 0; } }
+@media (max-width: 480px) { .russian-collection { margin-block-start: 42px; } .russian-record { grid-template-columns: 1fr; gap: 12px; padding: 18px; } .russian-year { padding-block-end: 10px; border-block-end: 1px solid var(--rule); } }

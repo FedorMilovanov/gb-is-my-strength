@@ -32,6 +32,22 @@
     try { localStorage.setItem(bookmarkKey(id), value ? '1' : '0'); } catch (_) {}
   }
 
+  // Editorial pages share the same preference store as the article reader.
+  var editionTheme = document.getElementById('editionTheme');
+  if (editionTheme) {
+    function applyEditionTheme(theme) {
+      root.setAttribute('data-theme', theme);
+      editionTheme.value = theme;
+    }
+    applyEditionTheme(preferences().theme);
+    editionTheme.addEventListener('change', function () {
+      if (!validTheme(editionTheme.value)) return;
+      var theme = editionTheme.value;
+      setPreferences({theme:theme});
+      applyEditionTheme(theme);
+    });
+  }
+
   // The same disclosure controller owns both navigation bars, without competing listeners.
   var disclosures = [];
   function disclosure(buttonId, panelId, ready, breakpoint) {
