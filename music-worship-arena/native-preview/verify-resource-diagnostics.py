@@ -5,7 +5,7 @@ from playwright.sync_api import sync_playwright
 if len(sys.argv)!=5:raise SystemExit("Usage: verify-resource-diagnostics.py DISPOSABLE_MAIN EVIDENCE NODE PAGEFIND_CLI")
 R,OUT,NODE,CLI=map(lambda x:Path(x).resolve(),sys.argv[1:])
 assert R!=(Path(__file__).resolve().parents[2])
-assert subprocess.check_output(['git','rev-parse','HEAD'],cwd=R,text=True).strip()=='7d98a58c11479c8e4a1f8c440b31a2ebb5bcc47f'
+assert subprocess.check_output(['git','rev-parse','HEAD'],cwd=R,text=True).strip()=='d892738bc5a727612502dfc8fc5a1684da46c1bc'
 assert (R/'src/pages/music-native-preview/iustin/index.astro').is_file()
 assert (R/'astro.music-preview.config.mjs').is_file()
 assert not (OUT==R or R in OUT.parents), 'Evidence must be outside the staged checkout'
