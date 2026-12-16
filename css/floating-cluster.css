@@ -1541,6 +1541,13 @@ html.dark [data-gill-v16] .toc-sheet{background:var(--gb-surface);border-color:v
 }
 
 [data-gill-v16] .toc-sheet__handle{width:40px;height:4px;border-radius:99px;background:var(--gb-border-strong);margin:8px auto 4px;opacity:.5}
+/* Лист настроек — тот же flex-column sheet, что и у оглавления, поэтому
+   4-5px пилюля сжимается по высоте до ~3.8px (замер 2026-12-16). Держим
+   28px как у #partTocOverlay .toc-sheet__handle и рисуем видимую пилюлю
+   через ::before. !important нужен только для перекрытия !important из
+   @media screen and (max-width:960px) ниже (height/background/margin). */
+[data-gill-v16] .gill-settings-overlay .toc-sheet__handle{flex:0 0 28px;height:28px !important;margin:0 auto !important;background:transparent !important}
+[data-gill-v16] .gill-settings-overlay .toc-sheet__handle::before{content:'';display:block;width:40px;height:4px;margin:auto;border-radius:4px;background:var(--gill-mobile-bar-gold, #a78252)}
 [data-gill-v16] .toc-sheet__head{padding:14px 22px 12px;border-bottom:1px solid var(--gb-border);position:relative}
 [data-gill-v16] .toc-sheet__head .lab{font-family:var(--gb-font-sans);font-size:11px;font-weight:900;letter-spacing:.18em;text-transform:uppercase;color:var(--gb-accent);margin-bottom:4px}
 [data-gill-v16] .toc-sheet__head h3{font-family:var(--gb-font-serif);font-size:18px;margin:0;line-height:1.25;color:var(--gb-text);font-weight:600}
@@ -4217,7 +4224,7 @@ html.dark [data-gill-v16] .mobile-top-bar {
      buttons either side of a detached dot row. */
   [data-gill-v16] .font-track {
     display: flex; align-items: center; justify-content: space-between;
-    gap: 8px; height: 40px; padding: 0 14px;
+    gap: 8px; height: 48px; padding: 0 14px;
     border: 1px solid var(--gb-border); border-radius: 9px;
     background: transparent;
   }
@@ -4225,6 +4232,9 @@ html.dark [data-gill-v16] .mobile-top-bar {
     flex: 0 0 auto; border: 0; background: transparent; padding: 0;
     color: var(--gb-text); font-family: var(--gb-font-serif); font-weight: 700; cursor: pointer;
     line-height: 1;
+    /* 44x44 минимальная область нажатия: замер 2026-12-16 дал 21x13 и 33.9x21. */
+    min-width: 44px; min-height: 44px;
+    display: inline-flex; align-items: center; justify-content: center;
   }
   [data-gill-v16] .font-step--sm { font-size: 13px; color: var(--gb-text-muted); }
   [data-gill-v16] .font-step--lg { font-size: 21px; }
@@ -4689,7 +4699,7 @@ html.dark [data-gill-v16] .mobile-top-bar {
   }
   [data-gill-v16] .gill-settings-overlay .font-track {
     display: flex; align-items: center; justify-content: space-between;
-    gap: 8px; height: 40px; padding: 0 14px;
+    gap: 8px; height: 48px; padding: 0 14px;
     border: 1px solid var(--gb-border); border-radius: 9px;
     background: transparent;
   }
@@ -4697,6 +4707,9 @@ html.dark [data-gill-v16] .mobile-top-bar {
     flex: 0 0 auto; border: 0; background: transparent; padding: 0;
     color: var(--gb-text); font-family: var(--gb-font-serif); font-weight: 700; cursor: pointer;
     line-height: 1;
+    /* 44x44 минимальная область нажатия: замер 2026-12-16 дал 21x13 и 33.9x21. */
+    min-width: 44px; min-height: 44px;
+    display: inline-flex; align-items: center; justify-content: center;
   }
   [data-gill-v16] .gill-settings-overlay .font-step--sm { font-size: 13px; color: var(--gb-text-muted); }
   [data-gill-v16] .gill-settings-overlay .font-step--lg { font-size: 21px; }
