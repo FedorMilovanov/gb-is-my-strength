@@ -302,3 +302,44 @@ music-worship-arena/
   images and report.json in external \`GBMusic_217577d7_evidence\`.
   Remote image transfer was unreliable; full personal visual review is
   not claimed. Native production remains outside this preview certificate.
+
+
+## 17. CANTUS W07 — HYMNARIUM RUSSICUM and W07.2 refinement
+
+- Exact initial source \`c0d005a88d283e2c503bf3f8b5144e96ce0b8e66\`,
+  browser matrix 2190/2190. Corrected erroneous 1883 dating to 1902;
+  chronological range now includes XX century. Added a bibliography
+  with dated records for 1902, 1923 and 1928, reached from Home,
+  chronology and audio programme. No fictitious covers, scores or recordings.
+- Refined source \`f2aeedb90fbb2cb4cd6a9d9a0f1468e89356f340\`.
+  Correct historical witness: Missionerskoe obozrenie, June 1903,
+  https://azbyka.org/otechnik/pravoslavnye-zhurnaly/missionerskoe-obozrenie-1903-g-1-polugodie/9_18 .
+  Shelfmarks confirmed by RSL: 1923 RZ С/А-4100
+  https://search.rsl.ru/ru/record/01009808197 ; 1928 MZ МЗ 189/1345
+  https://search.rsl.ru/ru/record/01008995379 .
+  Increased tone number column to 64px after visual review of VIII.
+- Exact refined browser matrix 2254/2254; independent targeted geometry
+  and bibliography check 42/42 (two engines, seven widths, three themes),
+  minimum actual glyph-to-text clearance 23.5px. Node contract and diff check PASS.
+  [Visual evidence](_screenshots/cantus-w07-russian-hymnody.jpg).
+  Full reports and screenshots remain in external \`GBMusic_f2aeedb9_evidence\`
+  and \`GBMusic_W07r_target\`.
+- Integration witness: executed exact MAX MUSIC stage_music.py from
+  Arena \`0f55c15f736209ce23dd3ab6e1f162fe3b4d1e1d\` against refined
+  source in a temporary directory. Rewrites: Home 5, PSALMVS 7, OT 3.
+  Both #sources fragments preserved, legacy HTML/CSS/JS excluded,
+  three overview HTML files marked data-pagefind-ignore.
+  MAX W12 actual Pagefind witness is separate; rerun native navigation
+  and search contracts on the combined source, using 15 rewrites.
+- Open integration defect reproduced in Chromium and WebKit:
+  select dark on preview overview, execute the exact MAIN canonical
+  preference bootstrap/runtime in the same isolated page context,
+  call GBReaderPreferences.setTheme('sepia'), reload overview.
+  Canonical owner returns sepia; overview selector still returns dark.
+  Root cause: preview-ui.js prioritizes gb:arena:music:preferences:v1
+  over gb:reader-preferences:v1. Native integration should use the existing
+  GBReaderPreferences.setTheme/get/subscribe API as sole owner, including
+  first paint, with no writes to the preview key on native surfaces.
+  Verify both directions, reload/back, all three overview pages and themes.
+  This is a preference-owner fixture, not a full native route browser run.
+  No shared runtime changed; MAX MUSIC owns this integration decision.
