@@ -86,3 +86,38 @@ Reports are retained in `evidence/w13-navigation-report.json`, `w13-paper-report
 
 **Release boundary:** this is a disposable native-preview integration, not a production release. The staged `public/music-worship-arena/` mirror must never be copied into the production build. The standard production build, public route, production search inclusion, and deployment are not certified. The article remains a demo pending historical/editorial revision; the 1562 Geneva Psalter facsimile also requires the Bibliothèque de Genève attribution and voucher/notification before public reproduction. The Astro dev log still records legacy-resource 404 requests; these were not observed as failed responses in the page-level browser matrix, so production resource availability remains an explicit gate.
 Ownership validation: `node scripts/check-page-ownership.js` passed on the source branch (116 Astro `src/pages` files declared; 117 explicit ownership entries, including the new build-only route). `route:profiles:check` is **inconclusive in this sparse checkout**: the checkout omits legacy `about/`, `articles/`, `baptisty-rossii/`, `nagornaya/`, and other reference trees, producing 72 missing-ledger/legacy-reference errors unrelated to `/music-native-preview/`. Rerun route-profile/metadata checks from a full checkout before any production promotion; do not treat this sparse-checkout failure as a music-route failure or as a pass.
+
+## W14.1 — source-accurate Justin article
+
+Exact editorial source 019c9308082b68d44111078f9be9c48ccca4a62c,
+disposable MAIN 7d98a58c11479c8e4a1f8c440b31a2ebb5bcc47f.
+W14 first separated Apology 13 (hymns) from 65–67 (worship),
+revised the uncertain Augustine attribution and synchronized source
+and native article. W14.1 linked Dialogue 98–106 and Acta Justini,
+added PL 36, 914 / CCSL 39, 986 and a Latin-text witness for
+Enarratio in Psalmum 72.1, and aligned the overview and article copy.
+The English-default Glossa Catholica link was replaced because its
+numbering presented the previous psalm. No new historical image,
+melody or claim about an exact second-century musical order.
+
+- Initial W14 navigation: 165/166, one WebKit 1440 no-JS OT click
+  actionability timeout (retained report).
+- Isolated repeated scenario on the initial W14: 8/8, ordinary
+  clicks, no forced interactions. Flakiness suspected, not proved.
+- Fresh staging of exact W14.1: 15 rewritten links (5/7/3),
+  canonical preference owner, legacy article/runtime excluded.
+  Navigation and actual Pagefind exclusion with positive control
+  167/167; native article/theme/anchor matrix 8/8; routing fixtures
+  8/8. No test threshold weakened.
+- [Navigation](evidence/w14-navigation-report.json),
+  [native matrix](evidence/w14-native-report.json),
+  [initial failure](evidence/w14-initial-navigation-report.json),
+  [isolated probe](evidence/w14-ot-webkit-probe.json),
+  [reviewed viewport renders](evidence/w14-editorial-viewport.jpg).
+
+W13 paper/chrome and standalone visual matrix remain historical
+evidence, not fresh W14.1 certificates. The 12-minute reading-time
+metadata still needs verification against the revised text and the
+site's canonical reading-time policy. Production build, SEO,
+resource availability and public-release rights/notification remain
+open. No production deployment.
