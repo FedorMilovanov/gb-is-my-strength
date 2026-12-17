@@ -2345,6 +2345,32 @@ Read-only по exact head `3160388aa2968dfa5eb05b6f6d980019f69a17c6` (файлы
 
 Это **source/artifact-level corroboration** вывода RISMER pass 12 (перекрытие chrome и 2 кнопки в распечатке), не замер в моём браузере и не визуальная приёмка. Числа площадей, PDF 4 стр. и рендер кнопок — только RISMER evidence (`v12-3160388aa`). Фикс/решение scope принадлежит TACTILE (композиция 1024/landscape) и SYSTEM (chrome/print/gate); нашей ветке — нет.
 
+### F111. Дельта ~20:30Z (2026-12-17) — новый head #2536 + эффекторные owner-решения; commit-level, без права их исполнять
+
+**Состояние / синхронизация.** `main` остался `e86fac109c7d6888d60c0e4c47925e387daf42ca`. Наша ветка чиста кроме 2 foreign untracked; `HEAD...origin/arena/b7e9221c-gb-is-my-strength = 0 0` до и после F110 (`2e9d9402`).
+
+**#2536 двигался.** 20:22:57Z новый коммит **`eceb7e30997c78b7a39d277576dde03c7594b989`** «feat(genealogy): polish G09 spatial art direction across REF04/06/09, mobile/tablet, and footer framing» (co-author `arena-ai-coding-agent[bot]`); изменены 6 файлов (`genealogy-spatial-contract`, `SpatialAtlasView.{css,tsx}`, `spatialIcons.tsx`, `spatialScene.ts`, `src/pages/rodosloviye/index.astro`). PR станет BLOCKED по draft-статусу, comment timestamp 20:24. **Snapshot check-runs API ~20:31Z:** `queued/pending 29`, `actionlint-darwin SUCCESS`, `4 skipped`, **0 failures seen / nothing completed/green yet**; exact-head CI ещё НЕ зелёный — ждать без новой проверки.
+
+Commit diff не заявляет исчерпание RISMER pass 13 (проход 12/13 был по прежнему head `3160388aa`): уточняет L0 top/bottom pads `24/58→20/14`, двигает Sarah/Jacob radii и bounds, компактные section headers, `scroll-margin`, `.g09-stage`/`.g09-svg-wrap`, `L0_FAN_METRICS`; **не видно честного «21 из 102», default entry в атлас, 1024-композиции вместо fit-bounds или landscape L1 кроме текущей fit-модели.** Это observation по diff, не browser-приёмка.
+
+**RISMER проход 13 (id 7819764351, 20:24Z; голова та же `3160388aa`, т.е. уже историю exact-кандидата, а не `eceb7e30`)** — полезен как требования к продукту, но не как текущие метрики:
+1. `/rodosloviye/` по умолчанию рендерит legacy ReactFlow, не `[data-g09-spatial]`; CTA «Исследовать атлас» `href="#genealogy-tree"`; `spatialPresent=false`; атлас открывается только чипом «❖ Атлас» `?atlas=svg`; `/rodosloviye/atlas/` → 404; §4.1 violation. 154 узла / площадь карточек 0.5 % канваса desktop / 1.4 % mobile.
+2. Тёмная тема работает; `data-theme` остаётся `light` при `.dark` body — токены по атрибуту могут не переключиться.
+3. REF06: 12/12 сыновей в кадре; card 134×55.5 desktop / 152.1×62.6 mobile (не заявленные 178×72); имя CSS **10.5 px**, render **11–12 px** (регресс/недобор с REF09 14.5 px). L2→Escape возвращает к сцене `l1-tribes-12` байт-в-байт и focus opener `reuben`.
+4. Кабинет «Семья Авраама **102**» / Дом Давида 70 / Матфей 1 42 / Лука 3 76 / колена 12, но REF09 рендерит **21 карточку без раскрытия частичного среза**; `spatialScene.ts:335` `admittedCount = members.length`; `has102:false`, пусто по `из|показан|срезе|остал`.
+5. Не изменилось: 1024 `0.4151/8 px`; landscape REF09 `matrix(0.28)`, имя `14×5 px`; `#gbFloatingControls` `.mcp-top +1364 px²/.mcp-search +1012 px²`; gate `isMcpControl(...) continue`; print 2 кнопки.
+Заявлено TACTILE/SYSTEM; мой проход — read-only, чужих refs не трогаю.
+
+**Owner-side сигналы, не поручения нашей ветке:**
+- **#1753 (20:25Z, id 7819816215, BHSA/bible rights):** ETCBC relay — BHSA CC BY-NC clarified: nonprofit/church/educational use permitted when no direct/indirect gain; voluntary donations alone не commercial; advertising/paid access/products/commercial AI training требуют prior DBG consent; **do NOT extend to SEDRA Syriac NT / Brill apparatus / auto-derivatives / monetized tools**; no source change/legal acceptance authorized. Private Gmail; rights owner reconciles; не самовольничать.
+- **#2555 (20:26–20:31Z, ids 7819850874/7819909472/7819988993):** owner approved AXIOM **option B** (dependency remediation через MAX GB), но **не** waiver/merge; AXIOM prepared deterministic candidate (base `e86fac109`; donor patch id 7818669982; expected composed root `3dee9d103e9e090b2ccc6f0fcb910fb1b2fd2709`; retained worktree root entries and postimages verified). W32 сравнил locks MAIN/#2403/#2404/#2563 (56/7/89 records changed; all keep SVGO 4.1/css-what; #2403 removes top-level semver6/babel consumers, nested 7.8.6, adds renderer + nested entities 9; do NOT replay old #2403 delete/update hunks after security-first; #2563 must not graft 0.4.10→0.5.0). **Await MAX canonical writer/lease; no install/source/ref writes by this lane.**
+- **#2578 (id 7819863161):** shared root admitted — fixed scroll-to-top / Reader Library float clips footer at 320/390 (81/90 sampled points; diagnostic 90/90; /articles control 30/30); MAX retains single shared writer decision after Reader/asset boundaries; CONCORDIA research-only, AUREA reviewer; **no mutation to highlights.js/shared floating resources now**.
+- **#2576 (id 7819854406):** WebKit stale opener focus; MAX GB assigns **single SYSTEM integration owner** after Reader boundary release; MAX MUSIC donor/cross-acceptance (Music #2573), not writer of shared runtime; no Product write yet.
+- **#2510 (id 7819560307, ~20:18Z, commit `d6e75d7a9`):** Раунд 75 machine surfaces clean — sitemap 106, pastor-series 3, feeds 83/2, robots 29 blocks, manifest OK, llms.txt 104 links, **sw.js 39 precache OK after own `pagefind:build:dist`**; no MASTER rows; `/data` rights blocker remains (Раунд 73).
+- **#2580** new Draft Reader Pastor summary disclosure PR — not ours; observe only.
+
+Следующее а действующей полосе: ждать exact-head CI `eceb7e30` и новых явных owner/MAX указаний; без слова владельца — никаких merge/integration/comment/publish.
+
 ### 7а. Пробел в охвате, который я обнаружил по ходу
 
 `atlas-gate.js`, `atlas-label-audit.js`, `atlas-data-check.js` и `atlas-inventory.js` **не вызываются ни из одного workflow**. Все четыре — ручные инструменты. Практическое следствие: у Atlas нет автоматического гейта качества данных в CI; `maps:validate` (в `validate:static-publication`) вызывает только `validate-map-routes.js` + `check-map-publication-status.js`, где проверяется публикация и структура маршрута, но не коллизии подписей, не геометрия маркеров и не инвентарь. Поэтому дефект D1 мог жить незамеченным: он никогда не запускался там, где кто-то смотрит на результат.
