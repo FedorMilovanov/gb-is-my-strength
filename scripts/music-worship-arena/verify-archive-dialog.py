@@ -28,12 +28,12 @@ with ThreadingHTTPServer(('127.0.0.1',0),partial(Quiet,directory=str(root/'publi
                         try:
                             p.locator('#editionTheme').select_option(theme)
                             expect(p.locator('html')).to_have_attribute('data-reader-theme',theme,timeout=5000)
-                            img=p.locator('.plate--facsimile img');img.scroll_into_view_if_needed();img.focus()
+                            img=p.locator('#archive-geneva-1562 .plate--facsimile img');img.scroll_into_view_if_needed();img.focus()
                             img.press('Enter')
                             lb=p.locator('.lb');expect(lb).to_be_visible(timeout=5000)
                             p.wait_for_function("document.querySelector('.lb img').naturalWidth===1000")
                             expect(p.locator('.lb-close')).to_be_focused(timeout=5000)
-                            state=p.evaluate("""()=>{let q=s=>document.querySelector(s),box=e=>{let r=e.getBoundingClientRect();return {x:r.x,y:r.y,right:r.right,bottom:r.bottom,width:r.width,height:r.height}};let i=q('.lb img'),c=q('.lb figcaption'),a=q('.lb-source'),b=q('.lb-close'),credit=q('.entry:has(.plate--facsimile) .imprint').textContent;return {credit:q('.lb-credit').textContent,expected:credit,source:a.href,sourceVisible:!a.hidden,theme:document.documentElement.dataset.readerTheme,image:box(i),caption:box(c),button:box(b),link:box(a),natural:[i.naturalWidth,i.naturalHeight],viewport:[innerWidth,innerHeight],focus:document.activeElement.className}}""")
+                            state=p.evaluate("""()=>{let q=s=>document.querySelector(s),box=e=>{let r=e.getBoundingClientRect();return {x:r.x,y:r.y,right:r.right,bottom:r.bottom,width:r.width,height:r.height}};let i=q('.lb img'),c=q('.lb figcaption'),a=q('.lb-source'),b=q('.lb-close'),credit=q('#archive-geneva-1562 .imprint').textContent;return {credit:q('.lb-credit').textContent,expected:credit,source:a.href,sourceVisible:!a.hidden,theme:document.documentElement.dataset.readerTheme,image:box(i),caption:box(c),button:box(b),link:box(a),natural:[i.naturalWidth,i.naturalHeight],viewport:[innerWidth,innerHeight],focus:document.activeElement.className}}""")
                             record(engine,w,theme,'complete institutional credit and canonical DOI',state['expected'].strip() == state['credit'] and state['credit'].count('BGE Cth 2188 BGE Bb 1940') == 1 and 'Public Domain Mark' in state['credit'] and 'BGE Cth 2188 BGE Bb 1940' in state['credit'] and state['source']=='https://doi.org/10.3931/e-rara-5796' and state['sourceVisible'],state=state)
                             W,H=state['viewport'];inside=lambda r:r['x']>=-1 and r['y']>=-1 and r['right']<=W+1 and r['bottom']<=H+1 and r['width']>0 and r['height']>0
                             record(engine,w,theme,'image credit source and close button fit viewport',all(inside(state[k]) for k in ('image','caption','button','link')) and state['image']['bottom']<=state['caption']['y']+1 and state['natural']==[1000,1563] and state['image']['height'] > state['caption']['height'] and (w != 320 or state['image']['height'] >= 260),state=state)
@@ -42,7 +42,7 @@ with ThreadingHTTPServer(('127.0.0.1',0),partial(Quiet,directory=str(root/'publi
                             p.screenshot(path=str(out/f'{engine}-{w}-{theme}-archive.png'))
                             p.keyboard.press('Escape');expect(lb).to_be_hidden()
                             expect(img).to_be_focused(timeout=5000)
-                            record(engine,w,theme,'focus restored to real facsimile',p.evaluate("document.activeElement===document.querySelector('.plate--facsimile img') && OverlayRuntime.size()===0"))
+                            record(engine,w,theme,'focus restored to real facsimile',p.evaluate("document.activeElement===document.querySelector('#archive-geneva-1562 .plate--facsimile img') && OverlayRuntime.size()===0"))
                             illustrative=p.locator('.plate img').first;illustrative.scroll_into_view_if_needed();illustrative.focus();illustrative.press('Enter');expect(lb).to_be_visible()
                             record(engine,w,theme,'no stale institutional credit on illustration',p.evaluate("document.querySelector('.lb-source').hidden && !document.querySelector('.lb-source').hasAttribute('href') && !document.querySelector('.lb-credit').textContent.includes('BGE Cth 2188')"))
                             p.keyboard.press('Escape');expect(lb).to_be_hidden()
