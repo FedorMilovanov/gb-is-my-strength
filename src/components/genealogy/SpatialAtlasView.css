@@ -1,3 +1,7 @@
+html:has([data-g09-spatial]) {
+  scroll-padding-top: 0;
+}
+
 .g09-spatial {
   position: relative;
   display: flex;
@@ -5,6 +9,7 @@
   flex: 1;
   min-height: 0;
   width: 100%;
+  scroll-margin-top: 0;
   background: var(--genealogy-bg);
   color: var(--genealogy-text);
   font-family: "Lora", Georgia, serif;
@@ -136,8 +141,8 @@
 
 .g09-left-rail,
 .g09-right-rail {
-  width: 204px;
-  flex: 0 0 204px;
+  width: 184px;
+  flex: 0 0 184px;
   display: flex;
   flex-direction: column;
   gap: 8px;
@@ -152,8 +157,8 @@
 }
 
 .g09-right-rail {
-  width: 242px;
-  flex: 0 0 242px;
+  width: 218px;
+  flex: 0 0 218px;
   border-left: 1px solid var(--genealogy-border);
 }
 
@@ -249,10 +254,19 @@
 
 .g09-stage {
   position: relative;
+  display: flex;
+  flex-direction: column;
   flex: 1;
   min-width: 0;
   min-height: 300px;
   overflow: hidden;
+  touch-action: none;
+}
+
+.g09-svg-wrap {
+  position: relative;
+  flex: 1 1 auto;
+  min-height: 0;
   touch-action: none;
 }
 
@@ -278,24 +292,37 @@
   stroke-width: 3.2;
 }
 
+.g09-stage-footer {
+  flex: 0 0 auto;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: 4px 14px;
+  padding: 5px 12px;
+  border-top: 1px solid var(--genealogy-border);
+  background: color-mix(in srgb, var(--genealogy-panel) 96%, transparent);
+  z-index: 8;
+}
+
 .g09-legend {
-  position: absolute;
-  left: 50%;
-  bottom: 10px;
-  transform: translateX(-50%);
   display: flex;
   flex-wrap: wrap;
   justify-content: center;
-  gap: 5px 12px;
-  max-width: calc(100% - 24px);
-  padding: 5px 12px;
-  border-radius: 999px;
-  border: 1px solid var(--genealogy-border);
-  background: color-mix(in srgb, var(--genealogy-panel) 92%, transparent);
-  backdrop-filter: blur(8px);
-  font-size: 10.8px;
+  gap: 4px 12px;
+  font-size: 10.6px;
   color: var(--genealogy-muted);
-  pointer-events: none;
+}
+
+.g09-stage-footnote {
+  font-size: 10.4px;
+  line-height: 1.3;
+  color: var(--genealogy-muted);
+  text-align: center;
+}
+
+.g09-stage-footnote strong {
+  color: var(--genealogy-text);
 }
 
 .g09-legend span {
@@ -540,6 +567,31 @@
   .g09-legend {
     display: none;
   }
+  .g09-stage-footer:not(:has(.g09-stage-footnote)) {
+    display: none;
+  }
+  .g09-stage-footer {
+    padding: 4px 8px;
+  }
+  .g09-stage-footnote {
+    font-size: 10px;
+  }
+}
+
+@media (max-width: 519px) {
+  .g09-topbar__medallion {
+    display: none;
+  }
+  .g09-topbar__brand {
+    flex: 1 1 auto;
+  }
+  .g09-topbar__titles strong {
+    font-size: 14px;
+  }
+  .g09-topbar .g09-btn {
+    padding: 5px 8px;
+    font-size: 11.4px;
+  }
 }
 
 .g09-landscape-nav {
@@ -622,6 +674,7 @@
   .g09-left-rail,
   .g09-right-rail,
   .g09-landscape-nav,
+  .g09-stage-footer,
   .g09-legend {
     display: none !important;
   }

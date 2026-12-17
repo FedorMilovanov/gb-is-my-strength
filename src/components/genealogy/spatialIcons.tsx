@@ -509,3 +509,101 @@ export function EditorialOrnament({
     </g>
   );
 }
+
+/** Delicate golden crown & covenant scroll crest above L0 Atlas title (REF04). */
+export function EditorialCrownCrest({
+  cx,
+  y,
+  color,
+  hiColor,
+}: {
+  cx: number;
+  y: number;
+  color: string;
+  hiColor: string;
+}) {
+  return (
+    <g transform={`translate(${cx}, ${y})`} aria-hidden="true" pointerEvents="none">
+      <path
+        d="M-18 6 L-15 -7 L-7 0 L0 -12 L7 0 L15 -7 L18 6 Z"
+        fill={hiColor}
+        fillOpacity="0.28"
+        stroke={color}
+        strokeWidth="1.4"
+        strokeLinejoin="round"
+      />
+      <rect x="-19" y="6" width="38" height="4" rx="2" fill={color} fillOpacity="0.35" stroke={color} strokeWidth="1.1" />
+      <circle cx="0" cy="-14" r="2" fill={hiColor} stroke={color} strokeWidth="0.9" />
+      <circle cx="-15" cy="-9" r="1.4" fill={hiColor} />
+      <circle cx="15" cy="-9" r="1.4" fill={hiColor} />
+    </g>
+  );
+}
+
+/** Warm engraving-style patriarch portrait inside Jacob's central medallion (REF06). */
+export function JacobPatriarchPortrait({
+  palette,
+  compact = false,
+}: {
+  palette: SpatialPalette;
+  compact?: boolean;
+}) {
+  const s = compact ? 0.72 : 1;
+  const ty = compact ? -48 : -54;
+  return (
+    <g transform={`translate(0, ${ty}) scale(${s})`} aria-hidden="true" pointerEvents="none">
+      <circle cx="0" cy="0" r="32" fill={palette.paper0} stroke={palette.gold} strokeWidth="1.2" opacity="0.92" />
+      <circle cx="0" cy="0" r="28" fill={palette.goldGlow} opacity="0.16" />
+      {/* Patriarch headcloth & mantle */}
+      <path
+        d="M-19 23 C-19 10, -14 2, 0 2 C14 2, 19 10, 19 23"
+        fill={palette.gold}
+        fillOpacity="0.18"
+        stroke={palette.goldLo}
+        strokeWidth="1.35"
+        strokeLinecap="round"
+      />
+      <path
+        d="M-13 -4 C-14 -16, -8 -23, 0 -23 C8 -23, 14 -16, 13 -4 L15 8 C12 5, 10 3, 9 1 C7 -5, 5 -10, 0 -10 C-5 -10, -7 -5, -9 1 C-10 3, -12 5, -15 8 Z"
+        fill={palette.paper1}
+        stroke={palette.goldLo}
+        strokeWidth="1.3"
+        strokeLinejoin="round"
+      />
+      {/* Headband */}
+      <path d="M-12 -12 Q0 -15 12 -12" fill="none" stroke={palette.gold} strokeWidth="1.6" strokeLinecap="round" />
+      {/* Face & beard engraving */}
+      <circle cx="0" cy="-4" r="7.5" fill={palette.cardTop} stroke={palette.inkSoft} strokeWidth="1.15" />
+      <path d="M-3 -5.5 h1.6 M1.4 -5.5 h1.6" stroke={palette.ink} strokeWidth="1.15" strokeLinecap="round" />
+      <path
+        d="M-7 -1 C-7 8, -3.5 16, 0 18 C3.5 16, 7 8, 7 -1 C4.5 1.5, -4.5 1.5, -7 -1 Z"
+        fill={palette.paper0}
+        stroke={palette.inkSoft}
+        strokeWidth="1.2"
+        strokeLinejoin="round"
+      />
+      <path d="M-3 4 v7 M0 3 v10 M3 4 v7" stroke={palette.inkFaint} strokeWidth="0.8" strokeLinecap="round" />
+    </g>
+  );
+}
+
+/** Small covenant tent & stars vignette for REF09 editorial side panel. */
+export function AbrahamCovenantVignette({ palette }: { palette: SpatialPalette }) {
+  return (
+    <g aria-hidden="true" pointerEvents="none">
+      <circle cx="-12" cy="-12" r="1.4" fill={palette.goldHi} />
+      <circle cx="4" cy="-16" r="1.7" fill={palette.gold} />
+      <circle cx="17" cy="-10" r="1.3" fill={palette.goldHi} />
+      <path
+        d="M-20 14 L0 -6 L20 14 Z"
+        fill={palette.gold}
+        fillOpacity="0.16"
+        stroke={palette.goldLo}
+        strokeWidth="1.3"
+        strokeLinejoin="round"
+      />
+      <path d="M0 -6 L-4 14 M0 -6 L4 14" stroke={palette.gold} strokeWidth="1" opacity="0.7" />
+      <line x1="-24" y1="14" x2="24" y2="14" stroke={palette.inkFaint} strokeWidth="1" />
+    </g>
+  );
+}

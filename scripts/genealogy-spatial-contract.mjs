@@ -21,6 +21,7 @@ import {
   buildTribes12Scene,
   createInitialSpatialState,
   getClusterFanMembers,
+  L0_FAN_METRICS,
   popSpatialBack,
   pushClusterNav,
   pushPersonNav,
@@ -214,10 +215,7 @@ for (const compact of [false, true]) {
     const edgeX = c.side === 'left' ? c.x : c.x + c.w;
     const cy = c.y + c.h / 2;
     const totalSlots = slice.shown.length + (slice.remainingCount > 0 ? 1 : 0);
-    const leafW = 148;
-    const leafH = 66;
-    const pitch = 71;
-    const gap = 18;
+    const { leafW, leafH, pitch, gap } = L0_FAN_METRICS;
     const startTop = cy - ((totalSlots - 1) * pitch) / 2 - leafH / 2;
     for (let idx = 0; idx < totalSlots; idx++) {
       const lx = dir === -1 ? edgeX - gap - leafW : edgeX + gap;
