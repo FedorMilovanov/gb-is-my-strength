@@ -1,0 +1,328 @@
+{
+  "dist": "/tmp/dist71/dist",
+  "totals": {
+    "files": 561,
+    "bytes": 8822347
+  },
+  "bySignal": {
+    "none": {
+      "files": 548,
+      "bytes": 4481155
+    },
+    "basename": {
+      "files": 5,
+      "bytes": 226605
+    },
+    "path": {
+      "files": 8,
+      "bytes": 4114587
+    }
+  },
+  "bySignalBytesPct": {
+    "none": 50.8,
+    "basename": 2.6,
+    "path": 46.6
+  },
+  "byTopDir": {
+    "scripture-search-index.json": {
+      "files": 1,
+      "bytes": 3537815
+    },
+    "genealogy": {
+      "files": 21,
+      "bytes": 3189008
+    },
+    "atlas": {
+      "files": 339,
+      "bytes": 513138
+    },
+    "note-registry.json": {
+      "files": 1,
+      "bytes": 307441
+    },
+    "glossary.json": {
+      "files": 1,
+      "bytes": 229832
+    },
+    "relations.compiled.json": {
+      "files": 1,
+      "bytes": 176372
+    },
+    "route-profiles": {
+      "files": 117,
+      "bytes": 107992
+    },
+    "search-manifest.json": {
+      "files": 1,
+      "bytes": 105999
+    },
+    "editorial-metadata.json": {
+      "files": 1,
+      "bytes": 54877
+    },
+    "legacy-reference-ledger": {
+      "files": 5,
+      "bytes": 53729
+    },
+    "route-search-policy.json": {
+      "files": 1,
+      "bytes": 41805
+    },
+    "editorial-metadata-supplements": {
+      "files": 10,
+      "bytes": 41343
+    },
+    "editorial-metadata-review-decisions": {
+      "files": 9,
+      "bytes": 31903
+    },
+    "strategic-map-antisovetov.json": {
+      "files": 1,
+      "bytes": 29962
+    },
+    "original-words.json": {
+      "files": 1,
+      "bytes": 26834
+    }
+  },
+  "internalNames": {
+    "files": 31,
+    "bytes": 390880
+  },
+  "orphanTop": [
+    {
+      "rel": "data/genealogy/v2/persons.json",
+      "kb": 1738.3,
+      "internal": false
+    },
+    {
+      "rel": "data/note-registry.json",
+      "kb": 300.2,
+      "internal": false
+    },
+    {
+      "rel": "data/genealogy/v2/edges.json",
+      "kb": 223.1,
+      "internal": false
+    },
+    {
+      "rel": "data/genealogy/v2/name-etymology.json",
+      "kb": 194.2,
+      "internal": false
+    },
+    {
+      "rel": "data/atlas/places-draft.json",
+      "kb": 175.9,
+      "internal": true
+    },
+    {
+      "rel": "data/genealogy/v2/publishable/persons.json",
+      "kb": 114.4,
+      "internal": false
+    },
+    {
+      "rel": "data/genealogy/v2/publishable/relations.json",
+      "kb": 109.7,
+      "internal": false
+    },
+    {
+      "rel": "data/genealogy/v2/publishable/textual-assertions.json",
+      "kb": 98.8,
+      "internal": false
+    },
+    {
+      "rel": "data/genealogy/genealogy.json",
+      "kb": 86.1,
+      "internal": false
+    },
+    {
+      "rel": "data/genealogy/v2/table-of-nations.json",
+      "kb": 85.3,
+      "internal": false
+    },
+    {
+      "rel": "data/genealogy/v2/groups.json",
+      "kb": 72.2,
+      "internal": false
+    },
+    {
+      "rel": "data/editorial-metadata.json",
+      "kb": 53.6,
+      "internal": false
+    },
+    {
+      "rel": "data/genealogy/v2/edge-annotations.json",
+      "kb": 47.8,
+      "internal": false
+    },
+    {
+      "rel": "data/route-search-policy.json",
+      "kb": 40.8,
+      "internal": false
+    },
+    {
+      "rel": "data/genealogy/v2/publishable/gospel-sequences.json",
+      "kb": 35.9,
+      "internal": false
+    }
+  ],
+  "internalOrphanTop": [
+    {
+      "rel": "data/atlas/places-draft.json",
+      "kb": 175.9
+    },
+    {
+      "rel": "data/diotrophes-wave11-faithful-witness-cases.json",
+      "kb": 20.4
+    },
+    {
+      "rel": "data/baptisty-rossii-expansion-roadmap.json",
+      "kb": 18.4
+    },
+    {
+      "rel": "data/diotrophes-wave11-faithful-witness-responses.json",
+      "kb": 16.7
+    },
+    {
+      "rel": "data/public-content-baseline.json",
+      "kb": 14.8
+    },
+    {
+      "rel": "data/legacy-reference-ledger/references-1.json",
+      "kb": 11.2
+    },
+    {
+      "rel": "data/genesis6-research-provenance.json",
+      "kb": 10.3
+    },
+    {
+      "rel": "data/reference-transfer-contracts.json",
+      "kb": 10.2
+    },
+    {
+      "rel": "data/legacy-reference-ledger/references-2.json",
+      "kb": 9.9
+    },
+    {
+      "rel": "data/atlas-inventory-baseline.json",
+      "kb": 9.4
+    },
+    {
+      "rel": "data/legacy-reference-ledger/references-4.json",
+      "kb": 9.4
+    },
+    {
+      "rel": "data/legacy-reference-ledger/references-3.json",
+      "kb": 9.2
+    },
+    {
+      "rel": "data/visual-parity-baseline.json",
+      "kb": 8.9
+    },
+    {
+      "rel": "data/diotrophes-wave11-faithful-witness-sources.json",
+      "kb": 7.5
+    },
+    {
+      "rel": "data/home-component-lab-inventory-2026-08-01.json",
+      "kb": 4.9
+    },
+    {
+      "rel": "data/website-map-force-reset-provenance.json",
+      "kb": 3.9
+    },
+    {
+      "rel": "data/editorial-metadata-migration-inventory.json",
+      "kb": 3.5
+    },
+    {
+      "rel": "data/offline-route-matrix.json",
+      "kb": 3.4
+    },
+    {
+      "rel": "data/diotrophes-wave12-release-manifest.json",
+      "kb": 3.1
+    },
+    {
+      "rel": "data/diotrophes-wave10-product-draft.json",
+      "kb": 3.1
+    }
+  ],
+  "absolutePathFiles": {
+    "files": 2,
+    "sample": [
+      {
+        "file": "data/home-component-lab-inventory-2026-08-01.json",
+        "hit": "/home/HomeSections/Directions.astro"
+      },
+      {
+        "file": "data/reference-transfer-contracts.json",
+        "hit": "/home/HomeSections/Favorites.astro"
+      }
+    ]
+  },
+  "orphans": {
+    "total": {
+      "files": 548,
+      "bytes": 4481155
+    },
+    "namedByBuild": {
+      "files": 101,
+      "bytes": 3807582
+    },
+    "unknownToEverything": {
+      "files": 447,
+      "bytes": 673573,
+      "top": [
+        {
+          "rel": "data/genealogy/v2/name-etymology.json",
+          "kb": 194.2
+        },
+        {
+          "rel": "data/strategic-map-antisovetov.json",
+          "kb": 29.3
+        },
+        {
+          "rel": "data/atlas/commons-photo-registry.json",
+          "kb": 13.9
+        },
+        {
+          "rel": "data/term-links.json",
+          "kb": 11.8
+        },
+        {
+          "rel": "data/legacy-reference-ledger/references-1.json",
+          "kb": 11.2
+        },
+        {
+          "rel": "data/editorial-metadata-review-decisions/heart-satellites-reconciliation-20260908.json",
+          "kb": 10.6
+        },
+        {
+          "rel": "data/editorial-metadata-supplements/pastor-series-ii-ix-20260908.json",
+          "kb": 10.4
+        },
+        {
+          "rel": "data/legacy-reference-ledger/references-2.json",
+          "kb": 9.9
+        },
+        {
+          "rel": "data/legacy-reference-ledger/references-4.json",
+          "kb": 9.4
+        },
+        {
+          "rel": "data/genealogy/v2/ru-overrides.json",
+          "kb": 8.4
+        },
+        {
+          "rel": "data/editorial-metadata-review-decisions/baptisty-reconciliation-20260908.json",
+          "kb": 6.1
+        },
+        {
+          "rel": "data/editorial-metadata-supplements/nagornaya-native-chapters.json",
+          "kb": 6
+        }
+      ]
+    }
+  }
+}
