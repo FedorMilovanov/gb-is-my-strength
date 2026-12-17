@@ -388,6 +388,7 @@ jobs:
             write-deployment-provenance.mjs \
             verify-release-candidate.mjs \
             live-release-contract.mjs \
+            sw-release-generation-preflight.mjs \
             tts-live-deployment-contract.mjs
           do
             git show "${CONTROL_PLANE_SHA}:scripts/${file}" > "release-tools/${file}"
@@ -396,6 +397,7 @@ jobs:
           node --check release-tools/write-deployment-provenance.mjs
           node --check release-tools/verify-release-candidate.mjs
           node --check release-tools/live-release-contract.mjs
+          node --check release-tools/sw-release-generation-preflight.mjs
           node --check release-tools/tts-live-deployment-contract.mjs
 
       - name: Write generic immutable release provenance
@@ -558,6 +560,17 @@ jobs:
           done
           echo "::error::Exact Pages artifact remained unavailable: ${PAGES_ARTIFACT_NAME}"
           exit 1
+
+      - name: Verify live service worker generation transition
+        shell: bash
+        env:
+          EXPECTED_REPOSITORY: ${{ github.repository }}
+          EXPECTED_RELEASE_SHA: ${{ needs.readiness.outputs.release_sha }}
+          EXPECTED_CONTROL_PLANE_SHA: ${{ needs.readiness.outputs.control_plane_sha }}
+          EXPECTED_RUN_ID: ${{ github.run_id }}
+          EXPECTED_RUN_ATTEMPT: ${{ needs.readiness.outputs.producer_attempt }}
+          EXPECTED_CANDIDATE_DIGEST: ${{ needs.readiness.outputs.candidate_digest }}
+        run: node release-tools/sw-release-generation-preflight.mjs
 
       - name: Revalidate authorized main immediately before Pages
         shell: bash

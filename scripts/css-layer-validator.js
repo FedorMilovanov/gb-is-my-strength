@@ -14,7 +14,7 @@
  *
  * Project coverage:
  *   Invoking this guard for a top-level css/*.css file validates every governed
- *   @layer root and auto-discovers any additional css/*.css file using @layer.
+ *   @layer root and rejects any newly discovered root without a registered baseline.
  *
  * Usage:
  *   node scripts/css-layer-validator.js css/site.css
@@ -28,9 +28,10 @@ const { spawnSync } = require('child_process');
 
 const LAYERED_TARGET_PCT = 80;
 const LAYER_NAME_PATTERN = '[A-Za-z_][\\w-]*(?:\\.[A-Za-z_][\\w-]*)*';
+// Immutable genesis caps; active thresholds live in the JSON registry.
 const PROJECT_LAYER_ROOTS = new Map([
   ['css/site.css', 200],
-  ['css/home.css', null],
+  ['css/home.css', 52],
   ['css/floating-cluster.css', 524],
 ]);
 const CASCADE_BASELINES_PATH = path.join('data', 'css-cascade-baselines.json');
@@ -61,9 +62,13 @@ function loadCascadeBaselines(projectRoot) {
       console.error(`CSS cascade baselines: ${repoPath}: layeredFloorPct must be a number in [0, 100]`);
       process.exit(2);
     }
+    if (!Number.isSafeInteger(entry.importantCeiling) || entry.importantCeiling < 0) {
+      console.error(`CSS cascade baselines: ${repoPath}: importantCeiling must be a non-negative safe integer`);
+      process.exit(2);
+    }
     floors.set(repoPath, {
       layeredFloorPct: entry.layeredFloorPct,
-      importantCeiling: entry.importantCeiling ?? null,
+      importantCeiling: entry.importantCeiling,
     });
   }
   for (const [repoPath, ceiling] of PROJECT_LAYER_ROOTS) {
@@ -72,10 +77,10 @@ function loadCascadeBaselines(projectRoot) {
       console.error(`CSS cascade baselines: governed root ${repoPath} is missing from ${CASCADE_BASELINES_PATH}`);
       process.exit(2);
     }
-    if (ceiling !== null && baseline.importantCeiling !== null && baseline.importantCeiling !== ceiling) {
+    if (baseline.importantCeiling > ceiling) {
       console.error(
         `CSS cascade baselines: ${repoPath}: importantCeiling ${baseline.importantCeiling} ` +
-        `drifted from the governed ceiling ${ceiling}`
+        `exceeds the immutable genesis ceiling ${ceiling}`
       );
       process.exit(2);
     }
@@ -203,7 +208,7 @@ function runInternalContractChecks() {
   if (
     PROJECT_LAYER_ROOTS.size !== 3 ||
     PROJECT_LAYER_ROOTS.get('css/site.css') !== 200 ||
-    PROJECT_LAYER_ROOTS.get('css/home.css') !== null ||
+    PROJECT_LAYER_ROOTS.get('css/home.css') !== 52 ||
     PROJECT_LAYER_ROOTS.get('css/floating-cluster.css') !== 524
   ) {
     throw new Error('internal contract: governed project roots or !important ratchets drifted');
@@ -249,7 +254,11 @@ const cssFile = args.find(a => !a.startsWith('--'));
 const ceilingArg = args.find(a => a.startsWith('--ceiling='));
 const floorArg = args.find(a => a.startsWith('--floor='));
 const singleFileMode = args.includes('--single');
-let ceiling = ceilingArg ? parseInt(ceilingArg.split('=')[1], 10) : null;
+let ceiling = ceilingArg ? Number(ceilingArg.slice('--ceiling='.length)) : null;
+if (ceilingArg && (!/^\d+$/.test(ceilingArg.slice('--ceiling='.length)) || !Number.isSafeInteger(ceiling))) {
+  console.error(`Invalid --ceiling value: ${ceilingArg}`);
+  process.exit(2);
+}
 let layeredFloor = floorArg ? parseFloat(floorArg.split('=')[1]) : null;
 if (floorArg && (!Number.isFinite(layeredFloor) || layeredFloor < 0 || layeredFloor > 100)) {
   console.error(`Invalid --floor value: ${floorArg}`);
@@ -274,33 +283,31 @@ const inProjectCss =
   path.extname(cssPath) === '.css';
 
 const cascadeBaselines = loadCascadeBaselines(projectRoot);
-const requestedRepoPathForFloor = path.relative(projectRoot, cssPath).split(path.sep).join('/');
-const governedFloorEntry = cascadeBaselines ? cascadeBaselines.get(requestedRepoPathForFloor) : undefined;
+const requestedRepoPath = path.relative(projectRoot, cssPath).split(path.sep).join('/');
+const governedFloorEntry = cascadeBaselines?.get(requestedRepoPath);
+if (PROJECT_LAYER_ROOTS.has(requestedRepoPath) && !governedFloorEntry) {
+  console.error(`CSS cascade baselines: governed root ${requestedRepoPath} lacks a baseline`);
+  process.exit(2);
+}
+if (path.dirname(cssPath) === projectCssDir && hasLayerSyntax(fs.readFileSync(cssPath, 'utf8')) && !governedFloorEntry) {
+  console.error(`Discovered @layer root lacks a cascade baseline: ${requestedRepoPath}`);
+  process.exit(2);
+}
 if (governedFloorEntry) {
   if (layeredFloor !== null && layeredFloor !== governedFloorEntry.layeredFloorPct) {
     console.error(
-      `Governed layered floor mismatch for ${requestedRepoPathForFloor}: ` +
+      `Governed layered floor mismatch for ${requestedRepoPath}: ` +
       `expected ${governedFloorEntry.layeredFloorPct}, got ${layeredFloor}`
     );
     process.exit(2);
   }
   layeredFloor = governedFloorEntry.layeredFloorPct;
+  // --single is a coverage selector, not a way to bypass governance.
+  // An explicit CLI limit may only make the canonical limit stricter.
+  ceiling = ceiling === null ? governedFloorEntry.importantCeiling : Math.min(ceiling, governedFloorEntry.importantCeiling);
 }
 
 if (!singleFileMode && inProjectCss) {
-  const requestedRepoPath = path.relative(projectRoot, cssPath).split(path.sep).join('/');
-  const governedCeiling = PROJECT_LAYER_ROOTS.get(requestedRepoPath);
-  if (governedCeiling !== undefined) {
-    if (ceiling !== null && governedCeiling !== null && ceiling !== governedCeiling) {
-      console.error(
-        `Governed !important ceiling mismatch for ${requestedRepoPath}: ` +
-        `expected ${governedCeiling}, got ${ceiling}`
-      );
-      process.exit(2);
-    }
-    if (ceiling === null) ceiling = governedCeiling;
-  }
-
   const discovered = fs.readdirSync(projectCssDir, { withFileTypes: true })
     .filter(entry => entry.isFile() && entry.name.endsWith('.css'))
     .map(entry => `css/${entry.name}`)
@@ -314,6 +321,12 @@ if (!singleFileMode && inProjectCss) {
       coverageErrors.push(`Governed @layer root is missing: ${repoPath}`);
     } else if (!hasLayerSyntax(fs.readFileSync(absolute, 'utf8'))) {
       coverageErrors.push(`Governed @layer root lost all @layer syntax: ${repoPath}`);
+    }
+  }
+
+  for (const repoPath of discovered) {
+    if (!cascadeBaselines?.has(repoPath)) {
+      coverageErrors.push(`Discovered @layer root lacks a cascade baseline: ${repoPath}`);
     }
   }
 
@@ -334,15 +347,7 @@ if (!singleFileMode && inProjectCss) {
 
   for (const repoPath of targets) {
     if (repoPath === requestedRepoPath) continue;
-    const targetCeiling = PROJECT_LAYER_ROOTS.get(repoPath);
-    const childArgs = [
-      __filename,
-      repoPath,
-      '--single',
-      ...(targetCeiling === null || targetCeiling === undefined
-        ? []
-        : [`--ceiling=${targetCeiling}`]),
-    ];
+    const childArgs = [__filename, repoPath, '--single'];
     const child = spawnSync(process.execPath, childArgs, {
       cwd: projectRoot,
       stdio: 'inherit',
