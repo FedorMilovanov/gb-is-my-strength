@@ -14,7 +14,7 @@ if len(sys.argv) != 5:
 R, OUT, NODE, CLI = map(lambda x: Path(x).resolve(), sys.argv[1:])
 OUT.mkdir(parents=True, exist_ok=True)
 MAIN = "e86fac109c7d6888d60c0e4c47925e387daf42ca"
-CANTUS_SOURCE = "3895e59d6967584f881e8304d7babe4e256ea15a"
+CANTUS_SOURCE = "f7fc730fad5bcc09cb655f5fcb380b9a5e807a9c"
 HUB = "/music-worship-arena/music/"
 ARTICLE = "/music-native-preview/iustin/"
 OLD_KEY = "gb:arena:music:preferences:v1"
