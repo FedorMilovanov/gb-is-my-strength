@@ -1,0 +1,247 @@
+From 95e6b9c8f980dc599c2d0909f3f8fa1b62fe3467 Mon Sep 17 00:00:00 2001
+From: A07 SIFT <a07@arena.local>
+Date: Thu, 17 Dec 2026 19:53:20 +0000
+Subject: [PATCH] audit(gb): admit public /data dead-and-draft surface,
+ disposition three earlier A07 findings
+
+---
+ ...26-12-17-a07-public-data-surface-census.md | 143 ++++++++++++++++++
+ .../2026-12-17-a07-data-surface.jsonl         |  11 ++
+ .../verified/CLOSURE_LEDGER.md                |  12 ++
+ .../verified/MASTER_BUG_MATRIX.md             |  10 +-
+ 4 files changed, 173 insertions(+), 3 deletions(-)
+ create mode 100644 projects/gb-is-my-strength/reverify/2026-12-17-a07-public-data-surface-census.md
+ create mode 100644 projects/gb-is-my-strength/reverify/evidence/2026-12-17-a07-data-surface.jsonl
+
+diff --git a/projects/gb-is-my-strength/reverify/2026-12-17-a07-public-data-surface-census.md b/projects/gb-is-my-strength/reverify/2026-12-17-a07-public-data-surface-census.md
+new file mode 100644
+index 0000000..48f2526
+--- /dev/null
++++ b/projects/gb-is-my-strength/reverify/2026-12-17-a07-public-data-surface-census.md
+@@ -0,0 +1,143 @@
++# A07 — public `/data` surface census, and three dispositions of earlier A07 findings
++
++**Date:** 2026-12-17
++**Product anchor:** `e86fac109c7d6888d60c0e4c47925e387daf42ca` (`main` == `origin/main`, `fix(release): verify live service worker generation before promotion (#2577)`)
++**Build:** production-like `dist` from that exact SHA — `npm ci --ignore-scripts` + `npm run strangler:build:production-like`, Node `v24.24.0`, exit 0
++**AuditRepo branch:** `arena/d381e0c7-auditrepo`
++**Product lane:** `arena/d381e0c7-gb-is-my-strength` (A07 SIFT), record `audit/arena-cohort/2026-12-05/A07-SIFT.md` §CA–§CC
++
++No Product mutation. No live/production claim: the sandbox has no network route to `gospod-bog.ru`
++(`SSL_ERROR_SYSCALL` on connect), so every number below is a local exact-SHA build witness, not live bytes.
++
++## 1. Admission: `GBS-DATA-SURFACE-DEAD-AND-DRAFT-PUBLICATION`
++
++### Mechanism
++
++`scripts/copy-legacy-to-dist.js` keeps `data` inside `PUBLIC_DIRS` and copies the directory wholesale.
++The only exclusions are `data/bible` (the single entry of `INTERNAL_SOURCE_DIRS`) and the `**/build/`
++and `**/research/` subtrees. There is no "does anything consume this file" test anywhere in the
++publication step. `robots.txt` then states `Allow: /data/*.json` explicitly, so the whole copy is
++crawl-permitted by policy rather than by accident.
++
++Repository `data/`: 655 files / 17 677 792 B. Shipped `dist/data`: **561 files / 8 822 347 B**
++(`data/bible` 47 files / 6 505 296 B excluded; 49 genealogy `build/`+`research/` files excluded;
++`scripture-search-index.json` transformed 4 504 100 → 3 537 815 B by `public-scripture-index.js`).
++Two files exist only in `dist`: `relations.compiled.json` (an Astro endpoint, consumed) and
++`note-registry.json` (307 441 B, produced for `print-pagination-contract.mjs`, consumed by no page).
++
++### Census of the 561 shipped files at this anchor
++
++Consumer signal searched in the shipped HTML/JS/JSON/txt/xml corpus (`dist/data` itself excluded):
++literal `/data/<file>`; parent-directory path for nested files; bare file name; nothing at all.
++Cross-checked against every `fetch(...)` in `js/` and `_astro/`, `sw.js`, `llms.txt`, `sitemap.xml`
++and `<link rel=preload>`; then against every mention in the build code (`scripts/`, `src/`, `tests/`, `config/`).
++
++| Signal | Files | Bytes | Share of `/data` bytes |
++|---|---:|---:|---:|
++| fetched by the built site (`/data/<file>` literal) | **8** | 4 114 587 | 46.6 % |
++| file name only | 5 | 226 605 | 2.6 % |
++| no consumer signal | **548** | 4 481 155 | **50.8 %** |
++
++The eight consumed files are exhaustive and all live in `js/*.js`:
++`scripture-search-index.json` (3 537 815), `glossary.json` (229 832), `relations.compiled.json` (176 372),
++`search-manifest.json` (105 999), `original-words.json` (26 834), `links-graph.json` (21 247),
++`series.json` (14 611), `glossary-policy.json` (1 877).
++
++Inside the 548 unread files:
++
++- **101 files / 3 807 582 B** are at least named by build code — almost all of it the genealogy pipeline;
++- **447 files / 673 573 B** are named nowhere at all, in runtime or in build.
++
++Largest unread groups: `data/genealogy/**` — **21 files / 3 189 008 B (100 % unread)**, including
++`v2/persons.json` (1 780 010 B, 3 056 persons, each with `description`) and `v2/edges.json`
++(228 501 B, 2 053 edges); `data/atlas/**` — 339 files / 513 138 B, including `places-draft.json`
++(175 931 B, self-named draft); `route-profiles/**` — 117 files / 107 992 B.
++**31 files / 390 880 B** carry internal-artifact names (baseline / inventory / roadmap / matrix /
++wave / draft / migration / provenance).
++
++### Why this is necessary rather than cosmetic
++
++`data/genealogy/v2/meta.json` states `status: "phase1-draft — НЕ подключать в рантайм до
++exit-критериев Phase 1"` and `counts: {persons: 3056, isolatedPersons: 982}`.
++The Product deliberately gates publication through a closed curated projection:
++`v2/publishable/` holds **154 of 3 056 persons (5.0 %)**, and `/rodosloviye/` renders exactly that
++154-person projection (verified by decoding the shipped island props at this anchor: 154 persons,
++181 relations, 170 parent edges, one connected component, zero dangling parents, byte-identical to
++the adapter output). The reader-facing gate therefore exists and works. The file layer has no gate at
++all: `/data/genealogy/v2/persons.json` publishes the whole 3 056-person corpus, and `robots.txt`
++invites crawlers to it. The same asymmetry ships an unused draft atlas file and 31 internal artifacts.
++Secondary cost: 4.48 MB — over half of `/data` — is dead weight in every deployment.
++
++### Closure boundary
++
++Decide and enforce the public `/data` boundary: either an explicit allowlist/projection for what ships
++(keeping the eight consumed files plus whatever is deliberately public) or a recorded owner decision
++that the raw corpus is intentionally published. Closure needs a build-time gate that fails when a
++shipped `data/**` file has neither a consumer nor an allowlist entry, plus `robots.txt` agreement with
++that decision. Acceptable smaller closures are allowed per MASTER practice, but the raw-corpus question
++must be answered rather than silently inherited.
++
++## 2. Dispositions of earlier A07 findings at the same anchor
++
++These are recorded so they are not re-filed. None of them is admitted.
++
++### 2.1 `karty/avraam` `byPlace.carchemish` — **FALSE-POSITIVE as a reader defect**
++
++Rounds 65/69 of the A07 lane reported a "phantom anchor that ships to readers" and implied the
++`euphrates-corridor-context` card never displays. That implication is wrong and is retracted here.
++
++At this anchor the shipped projection carries `byPlace.carchemish = ['euphrates-corridor-context']`
++while `karty/avraam/route.json` has 22 places and none is `carchemish`. But the registry claim is
++`places: ["ur","mari","carchemish","harran"]`, and `ur`, `mari` and `harran` **are** on the route:
++`byPlace.ur`, `byPlace.mari` and `byPlace.harran` each contain the same claim, and
++`map-engine.js:3227 _archProjectionCards(placeId)` renders `mapCards` + `byPlace[placeId]` when the
++reader opens one of those places. The card is reachable three times over.
++
++`open(id)` returns early for ids absent from `route.places` and `byPlace` has exactly one consumer,
++so the `carchemish` bucket is unreachable — but it is **dead payload, not a lost card**: 916 B out of
++a 32 422 B projection. The correct disposition is a cosmetic payload redundancy (and one stale
++registry place reference), not a reader-facing defect, and no repair is admitted. What remains valid
++from the earlier report is only "an unreachable key ships in the payload".
++
++### 2.2 `/karty/nachalo/` metadata without a page — **by design**
++
++`dist/karty/nachalo/` contains `route.json` and no `index.html`. Its `publication` block is
++`{status: "draft", indexable: false, sitemap: false, llms: false, pagefind: false, hub: "withheld",
++note: "Лист-пролог; ждёт G9 владельца"}` — every discovery surface is closed by the route's own
++registry entry, and the built site contains **no inbound reference** to `/karty/nachalo/` among
++22 086 internal references across 120 pages. The route is not reachable by a reader and is not
++advertised to crawlers; the 404 is deliberate. Not a defect.
++
++### 2.3 PR #2445 index drift — **STALE-ON-CURRENT-HEAD**
++
++The earlier finding was that merging #2445 would redden the scripture-occurrence index gate
++(+5 references / +6 occurrences). The PR was **closed unmerged on 2026-12-15** (MAX ATLAS handoff,
++`closedAt 2026-12-15T14:56:12Z`, no merge commit), so the drift is not reachable from any open PR.
++At this anchor `data/scripture-search-index.json` is unchanged and the build's `--check` is clean.
++The finding is closed with the PR, not fixed.
++
++## 3. Boundaries of this evidence
++
++- One exact-SHA local build, one census pass, plus the source mechanism quoted above. No browser, no
++  live host, no crawl of production. The `/data` exposure of the live site is **not** verified here;
++  only the `dist` that this SHA produces is.
++- The census counts a file as consumed only when the shipped code contains a literal path, a parent
++  directory (nested files only) or the bare name. A consumer that builds a `/data/...` URL from a
++  variable without any literal would be missed; none was found in `js/` or `_astro/`, and the eight
++  identified files account for every `fetch()` of a `/data/` URL in the built site.
++- Adjacent active work: Product PR #2536 (G09 SVG-first spatial atlas) rewrites the genealogy view and
++  would change the reader-side half of this picture if merged. This evidence is bounded to
++  `e86fac109` and does not predict that candidate.
++
++## 4. Reproduction
++
++Product lane `arena/d381e0c7-gb-is-my-strength`, `audit/arena-cohort/2026-12-05/`:
++
++```text
++a07-data-surface-census.mjs   --dist=<dist> --repo=<build tree> [--json]
++a07-link-integrity.mjs        --dist=<dist> [--check-hash] [--json]
++a07-seo-surface.mjs           --dist=<dist> [--json]
++a07-rodosloviye-arrival.mjs   --dist=<dist> --root=<build tree> [--json]
++```
++
++Receipt: `../reverify/evidence/2026-12-17-a07-data-surface.jsonl`.
+diff --git a/projects/gb-is-my-strength/reverify/evidence/2026-12-17-a07-data-surface.jsonl b/projects/gb-is-my-strength/reverify/evidence/2026-12-17-a07-data-surface.jsonl
+new file mode 100644
+index 0000000..26dee81
+--- /dev/null
++++ b/projects/gb-is-my-strength/reverify/evidence/2026-12-17-a07-data-surface.jsonl
+@@ -0,0 +1,11 @@
++{"kind": "summary", "productAnchor": "e86fac109c7d6888d60c0e4c47925e387daf42ca", "build": "production-like dist, Node v24.24.0, exit 0", "auditRepoBranch": "arena/d381e0c7-auditrepo", "admission": "GBS-DATA-SURFACE-DEAD-AND-DRAFT-PUBLICATION", "files": 561, "bytes": 8822347}
++{"kind": "signal_totals", "fetched": {"files": 8, "bytes": 4114587}, "nameOnly": {"files": 5, "bytes": 226605}, "none": {"files": 548, "bytes": 4481155}}
++{"kind": "consumed", "files": ["data/scripture-search-index.json", "data/glossary.json", "data/relations.compiled.json", "data/search-manifest.json", "data/original-words.json", "data/links-graph.json", "data/series.json", "data/glossary-policy.json"], "source": "js/search.js, js/glossary.js, js/site.js, js/atlas-runtime.js"}
++{"kind": "unread_groups", "genealogy": {"files": 21, "bytes": 3189008}, "atlas": {"files": 339, "bytes": 513138}, "routeProfiles": {"files": 117, "bytes": 107992}, "internalNamed": {"files": 31, "bytes": 390880}}
++{"kind": "unread_split", "namedByBuild": {"files": 101, "bytes": 3807582}, "namedNowhere": {"files": 447, "bytes": 673573}}
++{"kind": "copy_rule", "publicDirsIncludes": "data", "excluded": ["data/bible (47 files, 6505296 B)", "genealogy/v2/build/**", "genealogy/v2/research/**"], "consumerCheck": "absent", "robots": "Allow: /data/*.json"}
++{"kind": "raw_corpus", "path": "dist/data/genealogy/v2/persons.json", "bytes": 1780010, "persons": 3056, "metaStatus": "phase1-draft — НЕ подключать в рантайм до exit-критериев Phase 1", "publishablePersons": 154, "publishableSharePercent": 5.0}
++{"kind": "disposition", "id": "karty-avraam-byPlace-carchemish", "verdict": "FALSE-POSITIVE as reader defect", "mechanism": "registry claim places=[ur,mari,carchemish,harran]; ur/mari/harran exist on route and render the card via map-engine.js:3227", "residual": "unreachable bucket 916 B of 32422 B projection"}
++{"kind": "disposition", "id": "karty-nachalo-metadata-without-page", "verdict": "BY DESIGN", "publication": {"status": "draft", "indexable": false, "sitemap": false, "llms": false, "pagefind": false, "hub": "withheld"}, "inboundRefs": 0, "builtRefsTotal": 22086}
++{"kind": "disposition", "id": "pr-2445-index-drift", "verdict": "STALE-ON-CURRENT-HEAD", "closedAt": "2026-12-15T14:56:12Z", "merged": false}
++{"kind": "boundaries", "liveVerified": false, "browser": false, "note": "no network route to gospod-bog.ru from sandbox; all numbers are local exact-SHA build witnesses"}
+diff --git a/projects/gb-is-my-strength/verified/CLOSURE_LEDGER.md b/projects/gb-is-my-strength/verified/CLOSURE_LEDGER.md
+index 741a00a..d9167b8 100644
+--- a/projects/gb-is-my-strength/verified/CLOSURE_LEDGER.md
++++ b/projects/gb-is-my-strength/verified/CLOSURE_LEDGER.md
+@@ -981,3 +981,15 @@ The old finding asserts an offscreen `.dossier-nav` after a `#finance` jump and
+ - Regression witness: the receipt records the harness recipe (server, Chromium fixture, speech-fixture variants, viewport profile, per-selector geometry) so the pass is reproducible from public sources only. No Product test or guard is added by this transaction.
+ - Live evidence: not claimed — no network route to the live host from the sandbox; all readings are exact-SHA local-build browser witnesses.
+ - Detailed evidence: `../reverify/2026-12-16-mobile-touch-target-and-speed-rail-audit.md`; receipt `../reverify/evidence/2026-12-16-mobile-touch-targets.jsonl`.
++
++## 2026-12-17 — A07 public data surface: one improvement admitted, three earlier findings dispositioned
++
++- Scope: one admission from a census of the public `/data` surface, plus exact-anchor dispositions of three earlier A07 findings. No Product mutation; no live claim.
++- Result: **one admission** — `GBS-DATA-SURFACE-DEAD-AND-DRAFT-PUBLICATION`. Active arithmetic **9 direct + 3 improvements + 1 residual + 21 systems = 34 → 9 + 4 + 1 + 21 = 35**. No row retired, so nothing leaves MASTER in this wave.
++- Product anchor: `main` == `origin/main` == `e86fac109c7d6888d60c0e4c47925e387daf42ca` (`fix(release): verify live service worker generation before promotion (#2577)`). Production-like `dist` rebuilt from that SHA with Node `v24.24.0`, exit 0. AuditRepo branch `arena/d381e0c7-auditrepo`.
++- Admission evidence: 561 shipped `dist/data` files / 8 822 347 B against the shipped HTML/JS/JSON/txt/xml corpus (excluding `dist/data`), cross-checked against every `fetch()` of a `/data/` URL, `sw.js`, `llms.txt`, `sitemap.xml`, `<link rel=preload>` and every mention in build code. **8** files are consumed (4 114 587 B, 46.6 %); **548** (4 481 155 B, 50.8 %) are consumed by nothing; **447** of those (673 573 B) are named nowhere at all. The raw genealogy corpus (21 files / 3 189 008 B; `v2/persons.json` 3 056 persons) ships under `Allow: /data/*.json` while `meta.json` reads `phase1-draft — НЕ подключать в рантайм` and the reader shows the curated 154-person projection.
++- Disposition 1 — `karty/avraam` `byPlace.carchemish`: **FALSE-POSITIVE as a reader defect**, retracted from the A07 rounds 65/69 wording. The registry claim `euphrates-corridor-context` is `places: ["ur","mari","carchemish","harran"]`; `ur`, `mari` and `harran` exist on the 22-place route and each renders the card through `map-engine.js:3227 _archProjectionCards`. `open(id)` early-returns for unknown ids and `byPlace` has one consumer, so the `carchemish` bucket is unreachable — dead payload of 916 B inside a 32 422 B projection, not a lost card. No repair admitted.
++- Disposition 2 — `/karty/nachalo/` metadata without a page: **BY DESIGN**. `publication {status: draft, indexable: false, sitemap: false, llms: false, pagefind: false, hub: withheld}`; zero inbound references among 22 086 internal references across 120 built pages; the 404 is deliberate.
++- Disposition 3 — PR #2445 scripture-index drift: **STALE-ON-CURRENT-HEAD**. The PR was closed unmerged on 2026-12-15 (`closedAt 2026-12-15T14:56:12Z`, no merge commit); the drift is not reachable from any open PR and the current index is clean. Closed with the PR, not fixed.
++- Boundaries: one exact-SHA local build plus the quoted source mechanism; no browser, no live host, no production crawl. Adjacent active candidate PR #2536 (G09 SVG-first spatial atlas) would change the reader-side half of the genealogy picture if merged; this evidence is bounded to `e86fac109`.
++- Detailed evidence: `../reverify/2026-12-17-a07-public-data-surface-census.md`; receipt `../reverify/evidence/2026-12-17-a07-data-surface.jsonl`.
+diff --git a/projects/gb-is-my-strength/verified/MASTER_BUG_MATRIX.md b/projects/gb-is-my-strength/verified/MASTER_BUG_MATRIX.md
+index 9e78135..2e5ecce 100644
+--- a/projects/gb-is-my-strength/verified/MASTER_BUG_MATRIX.md
++++ b/projects/gb-is-my-strength/verified/MASTER_BUG_MATRIX.md
+@@ -6,6 +6,8 @@
+ 
+ ## Current state
+ 
++> **2026-12-17 A07 public-surface admission and three dispositions.** Admit `GBS-DATA-SURFACE-DEAD-AND-DRAFT-PUBLICATION` from a census of the production-like build of Product `e86fac109c7d6888d60c0e4c47925e387daf42ca`: only **8** of the 561 shipped `/data` files are fetched by the site, **548 (4 481 155 B, 50.8 %)** have no consumer, and the raw 3 056-person genealogy corpus ships under `Allow: /data/*.json` while its own `meta.json` forbids runtime use and the reader UI shows the curated 154-person projection (5.0 %). Improvements 3→4; active arithmetic **9 + 4 + 1 + 21 = 35**. Three earlier A07 findings are dispositioned at the same anchor and none is admitted: `karty/avraam` `byPlace.carchemish` is a **false positive as a reader defect** (claim `euphrates-corridor-context` also hangs on `ur`/`mari`/`harran`, which exist on the route and render it; the extra bucket is 916 B of 32 422 B dead payload), `/karty/nachalo/` metadata-without-page is **by design** (`draft`, `indexable/sitemap/llms/pagefind:false`, zero inbound references among 22 086 built ones), and the PR #2445 index drift is **stale** (closed unmerged 2026-12-15). Evidence `../reverify/2026-12-17-a07-public-data-surface-census.md`.
++
+ > **2026-12-16 mobile touch-target audit.** Admit `GBS-GILL-READER-SETTINGS-TOUCH-TARGETS-SUBMINIMUM` — the Gill mobile reader settings sheet ships A− 21×13, A+ 33.9×21 and a 48×3.77 grabber, all below the 24×24 floor the repository already applied to the retired Hermenevtika badge — on Product `7d98a58c11479c8e4a1f8c440b31a2ebb5bcc47f`. Three earlier session hypotheses were disproved by fresh measurement at the same anchor: the Hermenevtika speed badge is still 44×44 after its 2026-10-28 closure, the Gill speed rail ends exactly at Play's left edge (`rail.right == play.x`, contract `-27`), and Nagornaya Play plus its speed panel respond to a real touch tap. Active arithmetic **9 direct + 3 improvements + 1 residual + 21 systems = 34**. Evidence `../reverify/2026-12-16-mobile-touch-target-and-speed-rail-audit.md`. See [closure ledger](CLOSURE_LEDGER.md).
+ 
+ > **2026-12-11 native browser closure — chronology and glossary.** Retire `GBS-GENEALOGY-PATRIARCH-CHRONOLOGY-SHIFT` and `GBS-GLOSSARY-CONCEPT-IDENTITY-CONSOLIDATION` after live browser acceptance of the repaired native graph/detail and mobile concept panel. Product live `027a0d5b1a3527d0e590507fe85e89b925f00220`. Active arithmetic **8 direct + 3 improvements + 1 residual + 21 systems = 33**. See [closure ledger](CLOSURE_LEDGER.md).
+@@ -20,9 +22,9 @@
+ 
+ | State | Value |
+ |---|---|
+-| Active work units | **34** |
++| Active work units | **35** |
+ | Direct current defects | **9** |
+-| Verified necessary improvements | **3** |
++| Verified necessary improvements | **4** |
+ | Narrowed residuals | **1** |
+ | System verification lanes | **21** |
+ | Owner decisions | **0** |
+@@ -191,7 +193,7 @@
+ 
+ 
+ 
+-## VERIFIED NECESSARY IMPROVEMENTS — 3
++## VERIFIED NECESSARY IMPROVEMENTS — 4
+ 
+ | ID | Required improvement | Closure boundary |
+ |---|---|---|
+@@ -199,6 +201,8 @@
+ | `GBS-SUMMARY-MICROHEADING-READABILITY` | The semantic summary heading `h2.summary-card__head` is consistently microscopic rather than responsively subordinate: current final corpus has 34 routes rendering «КОРОТКО» at 9px with 9.9px line-height and 1.8px tracking; 16 more use 10px/13px/2.8px. The values are unchanged at 390px mobile. Four-profile screenshot/browser controls verify painted output, zero Axe violations and no clipping, so font size alone is not misreported as a WCAG failure; the improvement is a measurable readability and cross-series hierarchy floor. | Establish one shared semantic summary-heading token with owner-approved minimum size, line-height and tracking, allowing route/theme colour and display-font art direction. Compare all 50 current routes at 390/1280 in Light/Dark and prove readable hierarchy without wrap, clipping or contrast regressions. Do not normalize unrelated 11px kickers merely because they are below 12px. `../reverify/2026-10-26-reader-material-glossary-tooltip-audit.md` §18; current expansion 39→50 routes: `../reverify/2026-10-28-publication-typography-language-resulting-main.md` §7. **Exact `1a67c65c…` refresh:** all 50 routes remain 9px (34) or 10px (16) at both 390/1280, with no clipping. `../reverify/2026-10-28-visual-typography-wide-refresh.md` §6. |
+ | `SYS-NOTE-NUMBER-AUTHORITY-CONTRADICTION` | Product #2183 / main `c18cd962` устранил visible/accessibility/endnote mismatch канонизацией цифр, но current normative `docs/REFERENCE-TOOLTIP-CONTRACT.md` всё ещё требует numbered academic/Bible notes **preserve their visible number**. Generator/test прямо требуют manuscript 27/36→published2/3 и сохраняют authored digits только как metadata. Два current owners задают противоположное reader-facing правило; merge доказывает executable result, не silently revised policy. | Выбрать owner-approved authority: либо обновить нормативный контракт на canonical published sequence с authored provenance, либо сохранить authored labels и согласовать AX/endnote mapping без drift. Затем синхронизировать doc+generator+tests+print/reader semantics и добавить contradiction guard; не возвращать старый mismatch и не считать merge сам по себе текстовым approval. `../reverify/2026-10-23-resulting-main-c18-reconciliation.md`; `../reverify/evidence/2026-10-23-resulting-main-c18.json` (policy-conflict). |
+ 
++| `GBS-DATA-SURFACE-DEAD-AND-DRAFT-PUBLICATION` | **OPEN — Product `e86fac109…`.** `dist/data` is copied from `data/` wholesale (`copy-legacy-to-dist.js` keeps `data` in `PUBLIC_DIRS`; only `data/bible`, `**/build/` and `**/research/` are excluded) and `robots.txt` says `Allow: /data/*.json`. Of 561 shipped files, **8** are fetched by the built site (all from `js/*.js`, 4 114 587 B) and **548 (4 481 155 B, 50.8 %)** have no consumer; **447 of those (673 573 B)** are named nowhere, not even by build code. Unread includes the whole raw genealogy corpus — 21 files / 3 189 008 B, `v2/persons.json` 1 780 010 B with 3 056 persons — whose own `meta.json` reads `phase1-draft — НЕ подключать в рантайм`, plus `atlas/places-draft.json` (175 931 B) and 31 internal-named artifacts (390 880 B). The reader gate (154 of 3 056 persons, 5.0 %) works; the file layer has no gate. | Decide and enforce the public `/data` boundary: an explicit allowlist/projection for what ships (the eight consumed files plus anything deliberately public) or a recorded owner decision that the raw corpus is intentionally published. Closure needs a build-time gate that fails when a shipped `data/**` file has neither a consumer nor an allowlist entry, plus `robots.txt` agreement with that decision. Evidence: `../reverify/2026-12-17-a07-public-data-surface-census.md`; receipt `../reverify/evidence/2026-12-17-a07-data-surface.jsonl`. |
++
+ ## NARROWED RESIDUALS — 1
+ 
+ | ID | Current residual | Closure boundary |
+-- 
+2.39.5
+
