@@ -1,0 +1,13 @@
+(node:4122) [MODULE_TYPELESS_PACKAGE_JSON] Warning: Module type of file:///tmp/cand11/src/components/genealogy/gospelSequences.ts is not specified and it doesn't parse as CommonJS.
+Reparsing as ES module because module syntax was detected. This incurs a performance overhead.
+To eliminate this warning, add "type": "module" to /tmp/cand11/package.json.
+(Use `node --trace-warnings ...` to show where the warning was created)
+[genealogy] chromium 390x844: expected=154, initial=5, fit=5, search=3
+[genealogy] chromium 1440x1000: expected=154, initial=5, fit=5, search=5
+[genealogy] spatial-atlas desktop metrics: {"l0Items":48,"fanPersonCount":19,"fanMoreCount":9,"headerControls":7,"jesusBottom":971,"legendTop":1006,"printPdfBytes":417286,"pdfPages":4,"printSvg":"1440x869","printPrimitives":{"text":111,"path":136}}
+[genealogy] spatial-atlas mobile metrics: {"l0Items":20,"minCardHeight":59,"mcpShown":true,"topbarItems":8}
+[genealogy] spatial-atlas landscape metrics: {"stageHeight":280,"visibleInitial":"5/20","minCardWidth":201,"minCardHeight":56,"panDeltaX":-160}
+[genealogy] chromium spatial-atlas vertical slice (1440x1000, 390x844 light/dark, 844x390): PASS
+[genealogy] chromium: legal-relation touch-target mutation rejected
+Genealogy browser contract: PASS
+GATE_EXIT=0

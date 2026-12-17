@@ -1,0 +1,5 @@
+bytes 417130
+pages 4
+baseFont entries 26
+fontFile entries 13
+images 41
