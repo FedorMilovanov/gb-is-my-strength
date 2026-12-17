@@ -139,6 +139,7 @@
         typeof (x.path||x.url)==='string' && Boolean(x.path||x.url) && Boolean(localUrl(x.path||x.url)));
   }
   function localUrl(value) {
+    if (typeof value !== 'string' || !value.trim()) return '';
     try {
       const url = new URL(value || '', location.origin);
       if (url.origin === location.origin && /^https?:$/.test(url.protocol)) return url.pathname + url.search + url.hash;
@@ -180,7 +181,7 @@
     if (!presenterPromise) {
       presenterPromise = Promise.all([
         import('/js/reader-library-presenter.js?v=3df72e8a'),
-        import('/js/reader-library-v3.js?v=2b3482fd'),
+        import('/js/reader-library-v3.js?v=37f4304d'),
         ensureRanges(),
       ]).then(([module,researchModule,{currentTitle,uid}]) => {
           if (!view) {
@@ -410,7 +411,7 @@
   function warmReading() {
     if (warmReadingPromise || !shouldWarmReading?.()) return;
     watchEarly(true);
-    warmReadingPromise = import('/js/reader-library-research-core.js?v=cf9c70ad')
+    warmReadingPromise = import('/js/reader-library-research-core.js?v=1ab03704')
       .then(research=>{const early=earlyReading;watchEarly(false);return research.warmReadingProgress({isOpen,earlyReading:early,exitForResume:resume=>{close();requestAnimationFrame(()=>requestAnimationFrame(resume));}});})
       .catch(()=>{warmReadingPromise=null;leaveEarly();watchEarly(false);});
   }
