@@ -14,7 +14,7 @@ P = Path(__file__).resolve().parent
 ARENA = P.parent
 REPO = ARENA.parent
 MAIN_SHA = "d892738bc5a727612502dfc8fc5a1684da46c1bc"
-CANTUS_SOURCE_SHA = "f1e1ca2ebc21bf8a76cc1e529fb0a5980fd32ee1"
+CANTUS_SOURCE_SHA = "3895e59d6967584f881e8304d7babe4e256ea15a"
 ROUTE = "/music-native-preview/iustin/"
 ROUTE_SOURCE = "src/pages/music-native-preview/iustin/index.astro"
 
@@ -91,7 +91,7 @@ for rel in ("404.html", "nagornaya/tw.min.css"):
 counts = stage_music(ARENA / "music", static, body_file, component_source, REPO / LEGACY_REFERENCE)
 shutil.copytree(route_source, route)
 # The disposable MAIN checkout receives only the staged native route. The
-# five design-source registrations belong to the full Arena, not this checkout.
+# four design-source registrations belong to the full Arena, not this checkout.
 target_ownership = json.loads(manifest_target.read_text(encoding="utf-8"))
 if ROUTE in target_ownership["routes"]:
     raise SystemExit("Preview route already registered in disposable MAIN")
@@ -120,5 +120,6 @@ print(json.dumps({
     "routeOwnership": {"owner": meta["owner"], "status": meta["status"]},
     "rewrittenLinks": counts,
     "canonicalThemeOwner": True,
+    "sourceMirroredWithoutThemeRewrite": True,
     "legacyReaderRuntimeExcluded": True,
 }, ensure_ascii=False))

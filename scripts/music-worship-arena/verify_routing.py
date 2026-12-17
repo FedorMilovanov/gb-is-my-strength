@@ -10,38 +10,31 @@ from stage_music import (
     bind_canonical_theme_html, preview_html, stage_music,
 )
 
-BOOTSTRAP = """<script>
-try {
-  var a=JSON.parse(localStorage.getItem('gb:arena:music:preferences:v1')||'{}')||{};
-  var c=JSON.parse(localStorage.getItem('gb:reader-preferences:v1')||'{}')||{};
-  document.documentElement.setAttribute('data-theme',a.theme||c.theme||'light');
-} catch (_) {}
-</script>"""
-
+CANONICAL_HEAD = '<script src="/js/reader-preferences-head.js?v=12345678"></script>\n<link rel="stylesheet" href="/css/reader-preferences.css?v=12345678">'
 PREVIEW_JS = """(function () {
-  'use strict';
-  var root = document.documentElement;
-  var PREFS = 'gb:arena:music:preferences:v1';
-  function preferences() { return {}; }
-  function setPreferences(patch) { return {}; }
-  function getBookmark(id) { return false; }
-  function setBookmark(id, value) {}
-  // The same disclosure controller owns both navigation bars, without competing listeners.
-  var disclosures = [];
+  var owner = window.GBReaderPreferences;
+  var editionTheme = document.getElementById('editionTheme');
+  function sync(prefs) { editionTheme.value = prefs.theme; }
+  owner.subscribe(sync);
+  owner.setTheme(editionTheme.value, {source:'music-edition'});
+  var runtime = window.OverlayRuntime;
   function openDialog() {}
   function closeDialog() {}
-  window.GBMusicPreview = {preferences:preferences,setPreferences:setPreferences,getBookmark:getBookmark,setBookmark:setBookmark,openDialog:openDialog,closeDialog:closeDialog};
+  window.GBMusicPreview = {openDialog:openDialog,closeDialog:closeDialog};
 })();"""
 
 def overview_fixture(rel, href):
     return f'''<!doctype html>
 <html lang="ru"><head>
+<meta charset="utf-8">
+{CANONICAL_HEAD}
 <meta name="robots" content="noindex, nofollow">
-{BOOTSTRAP}
-<link rel="stylesheet" href="/fonts/fonts.css">
-</head><body>
+<link rel="stylesheet" href="/fonts/fonts.css?v=14332eea">
+</head><body data-pagefind-ignore="all">
 <a href="{href}">Article</a>
 <select id="editionTheme"></select>
+<script src="/js/site-utils.js?v=12345678"></script>
+<script src="/js/reader-preferences.js?v=12345678"></script>
 <script src="../js/preview-ui.js?v=test"></script>
 </body></html>'''
 
@@ -69,39 +62,48 @@ class RoutingContract(unittest.TestCase):
         with self.assertRaises(ValueError):
             preview_html('<meta name="robots" content="noindex"><body data-pagefind-body><a href="history/iustin.html">A</a></body>', 'index.html')
 
-    def test_canonical_theme_html_order_and_legacy_removal(self):
-        html = overview_fixture('index.html', 'history/iustin.html')
+    def test_canonical_theme_html_no_rewrite(self):
+        html = overview_fixture('index.html', NATIVE_ROUTE)
         result = bind_canonical_theme_html(html, 'index.html')
+        self.assertEqual(html, result)
         self.assertNotIn(PREFERENCE_KEY, result)
-        self.assertNotIn('data-theme=', result)
         self.assertLess(result.index('reader-preferences-head.js'), result.index('/fonts/fonts.css'))
         self.assertLess(result.index('reader-preferences.js'), result.index('preview-ui.js'))
-        self.assertIn('data-pagefind-ignore="all"', preview_html(html, 'index.html')[0])
+        self.assertEqual(preview_html(html, 'index.html'), (html, 1))
 
-    def test_canonical_theme_preserves_generated_font_revision(self):
-        html = overview_fixture('index.html', 'history/iustin.html').replace('/fonts/fonts.css"', '/fonts/fonts.css?v=14332eea"')
-        result = bind_canonical_theme_html(html, 'index.html')
-        self.assertIn('/fonts/fonts.css?v=14332eea"', result)
-        self.assertLess(result.index('reader-preferences-head.js'), result.index('/fonts/fonts.css'))
+    def test_canonical_theme_rejects_bad_asset_revision(self):
+        html = overview_fixture('index.html', NATIVE_ROUTE)
+        for invalid in ('invalid', '123456789', ''):
+            with self.subTest(invalid=invalid):
+                with self.assertRaises(ValueError):
+                    bind_canonical_theme_html(html.replace('14332eea', invalid), 'index.html')
         with self.assertRaises(ValueError):
-            bind_canonical_theme_html(html.replace('14332eea', 'invalid'), 'index.html')
+            bind_canonical_theme_html(html.replace(CANONICAL_HEAD, CANONICAL_HEAD + CANONICAL_HEAD), 'index.html')
 
     def test_canonical_css_uses_only_reader_theme(self):
-        css = 'html[data-theme="dark"] .a{color:red}[data-theme-set]{display:block}'
+        css = 'html[data-reader-theme="dark"] .a{color:red}[data-theme-set]{display:block}'
         result, count = bind_canonical_theme_css(css, 'dept.css')
         self.assertEqual(count, 1)
-        self.assertIn('html[data-reader-theme="dark"]', result)
-        self.assertIn('[data-theme-set]', result)
-        self.assertNotIn('html[data-theme=', result)
+        self.assertEqual(result, css)
+        with self.assertRaises(ValueError):
+            bind_canonical_theme_css(css.replace('data-reader-theme=', 'data-theme='), 'dept.css')
 
     def test_canonical_preview_runtime_keeps_dialog_only(self):
         result = bind_canonical_preview_js(PREVIEW_JS)
+        self.assertEqual(result, PREVIEW_JS)
         self.assertNotIn(PREFERENCE_KEY, result)
-        self.assertNotIn('function preferences(', result)
-        self.assertNotIn('function setPreferences(', result)
         self.assertIn('window.GBMusicPreview = {openDialog:openDialog,closeDialog:closeDialog};', result)
-        self.assertIn('owner.setTheme(editionTheme.value', result)
-        self.assertIn('owner.subscribe(sync)', result)
+        with self.assertRaises(ValueError):
+            bind_canonical_preview_js(PREVIEW_JS + 'localStorage.setItem("other", "x");')
+        with self.assertRaises(ValueError):
+            bind_canonical_preview_js(PREVIEW_JS.replace('window.OverlayRuntime','window.IndependentRuntime'))
+
+    def test_legacy_html_theme_bootstrap_rejected(self):
+        html = overview_fixture('index.html', NATIVE_ROUTE)
+        with self.assertRaises(ValueError):
+            bind_canonical_theme_html(html.replace('</head>', '<script>localStorage.getItem("theme");</script></head>'), 'index.html')
+        with self.assertRaises(ValueError):
+            bind_canonical_theme_html(html.replace('data-pagefind-ignore="all"', 'data-theme="dark"'), 'index.html')
 
     def test_staged_w07_topology_body_and_canonical_owner(self):
         with TemporaryDirectory() as tmp:
@@ -112,7 +114,7 @@ class RoutingContract(unittest.TestCase):
             for rel in OVERVIEWS:
                 p = source / rel
                 p.parent.mkdir(parents=True, exist_ok=True)
-                href = ARTICLE if rel == 'index.html' else '../' + ARTICLE
+                href = NATIVE_ROUTE
                 p.write_text(overview_fixture(rel, href), encoding='utf-8')
             for rel in LEGACY_READER | {'img/cover.jpg'}:
                 p = source / rel
@@ -121,7 +123,7 @@ class RoutingContract(unittest.TestCase):
             for rel in ('css/dept.css', 'psalms/css/main.css'):
                 p = source / rel
                 p.parent.mkdir(parents=True, exist_ok=True)
-                p.write_text('html[data-theme="dark"] .a{color:red}', encoding='utf-8')
+                p.write_text('html[data-reader-theme="dark"] .a{color:red}', encoding='utf-8')
             js = source / 'js/preview-ui.js'
             js.parent.mkdir(parents=True, exist_ok=True)
             js.write_text(PREVIEW_JS, encoding='utf-8')
@@ -140,11 +142,27 @@ class RoutingContract(unittest.TestCase):
             self.assertFalse(any((static / rel).exists() for rel in LEGACY_READER))
             self.assertTrue((static / 'img/cover.jpg').is_file())
             self.assertTrue(all(NATIVE_ROUTE in (static / rel).read_text(encoding='utf-8') for rel in OVERVIEWS))
+            self.assertTrue(all((source / rel).read_bytes() == (static / rel).read_bytes() for rel in OVERVIEWS | {'css/dept.css', 'psalms/css/main.css', 'js/preview-ui.js'}))
             self.assertTrue(all('reader-preferences-head.js' in (static / rel).read_text(encoding='utf-8') for rel in OVERVIEWS))
             self.assertTrue(all('reader-preferences.js' in (static / rel).read_text(encoding='utf-8') for rel in OVERVIEWS))
             self.assertNotIn(PREFERENCE_KEY, (static / 'js/preview-ui.js').read_text(encoding='utf-8'))
             self.assertIn('data-reader-theme=', (static / 'css/dept.css').read_text(encoding='utf-8'))
             self.assertIn('data-reader-theme=', (static / 'psalms/css/main.css').read_text(encoding='utf-8'))
+
+    def test_reject_noncanonical_source_before_copy(self):
+        with TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            source, static = root / 'source', root / 'public'
+            for rel in OVERVIEWS:
+                p = source / rel
+                p.parent.mkdir(parents=True, exist_ok=True)
+                p.write_text(overview_fixture(rel, NATIVE_ROUTE).replace(' data-pagefind-ignore="all"', ''), encoding='utf-8')
+            legacy, canonical = root / 'legacy.html', root / 'body.astro'
+            legacy.write_text('<article class="rd-body"><p>Body</p></article>', encoding='utf-8')
+            canonical.write_text('<p>Body</p>', encoding='utf-8')
+            with self.assertRaisesRegex(ValueError, 'implicit staging rewrite'):
+                stage_music(source, static, root / 'out/body.astro', canonical, legacy)
+            self.assertFalse(static.exists())
 
     def test_reject_unknown_html(self):
         with TemporaryDirectory() as tmp:

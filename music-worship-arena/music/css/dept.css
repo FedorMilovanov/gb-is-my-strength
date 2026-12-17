@@ -294,14 +294,14 @@ html.js .d-reveal.is-in { opacity: 1; transform: none; }
 @media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } }
 
 /* CANTUS W02 — the overview editions share one theme preference with PSALMVS/Reader. */
-html[data-music-edition="overview"][data-theme="sepia"] {
+html[data-music-edition="overview"][data-reader-theme="sepia"] {
   --paper: #ede0c6; --paper-2: #e5d5b5; --paper-3: #dac5a0;
   --ink: #34251b; --ink-soft: #56402d; --muted: #6b5039; --faint: #755d44;
   --red: #943d2a; --red-soft: rgba(148,61,42,.11);
   --brass: #c5a35b; --edition-line: rgba(91,58,33,.25);
   --edition-card: rgba(255,248,227,.38);
 }
-html[data-music-edition="overview"][data-theme="dark"] {
+html[data-music-edition="overview"][data-reader-theme="dark"] {
   color-scheme: dark;
   --paper: #151f27; --paper-2: #1d2b34; --paper-3: #263640;
   --ink: #f1e7d2; --ink-soft: #d3c6b0; --muted: #b7ad9a; --faint: #ac9f8c;
@@ -337,10 +337,13 @@ html[data-music-edition="overview"] :is(.d-panel,.d-panel a,.d-burger,.d-btn--li
 html[data-music-edition="overview"] .d-foot { background: var(--deep); color: var(--deep-text); }
 html[data-music-edition="overview"] .d-foot a { color: var(--deep-text); }
 html[data-music-edition="overview"] .to-top { background: var(--paper); }
-html[data-music-edition="overview"][data-theme="dark"] body::before { opacity: .16; }
-html[data-music-edition="overview"][data-theme="dark"] .h-hero__staff,
-html[data-music-edition="overview"][data-theme="dark"] .d-staff { filter: invert(.8) sepia(.35) saturate(.8); }
+html[data-music-edition="overview"][data-reader-theme="dark"] body::before { opacity: .16; }
+html[data-music-edition="overview"][data-reader-theme="dark"] .h-hero__staff,
+html[data-music-edition="overview"][data-reader-theme="dark"] .d-staff { filter: invert(.8) sepia(.35) saturate(.8); }
 @media (max-width:480px) {
   .edition-theme { width: 78px; }
   html[data-music-edition="overview"] .d-bar__end { gap: 6px; }
 }
+
+/* Keep the editorial paper and ink in charge of this overview after shared sepia tokens. */
+html[data-music-edition="overview"][data-reader-theme="sepia"] body { background: var(--paper); color: var(--ink); }

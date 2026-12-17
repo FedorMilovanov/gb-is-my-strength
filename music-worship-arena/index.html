@@ -2,31 +2,39 @@
 <html lang="ru">
 <head>
 <meta charset="utf-8">
+<script src="/js/reader-preferences-head.js?v=dd2cf999"></script>
+<link rel="stylesheet" href="/css/reader-preferences.css?v=731a0689">
 <meta name="robots" content="noindex, nofollow">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Галерея · Отдел «Музыка и богослужение» · GB Design Arena</title>
 <style>
+  :root { --gallery-bg:#12100c; --gallery-ink:#f3efe6; --gallery-card:#1c1813; --gallery-border:#33291d;
+    --gallery-muted:#b8ab98; --gallery-sub:#c9bfae; --gallery-label:#a89a86; --gallery-accent:#e8a24c; --gallery-link:#cbb187; }
+  html[data-reader-theme="light"] { --gallery-bg:#f6efdf; --gallery-ink:#1d1810; --gallery-card:#fffaf0; --gallery-border:#d8cbb1;
+    --gallery-muted:#65553d; --gallery-sub:#51432f; --gallery-label:#75654d; --gallery-accent:#8c451b; --gallery-link:#78501e; }
+  html[data-reader-theme="sepia"] { --gallery-bg:#eee3c8; --gallery-ink:#493720; --gallery-card:#f6ecd6; --gallery-border:#d5c39f;
+    --gallery-muted:#68543a; --gallery-sub:#68543a; --gallery-label:#6b583f; --gallery-accent:#7b3f2b; --gallery-link:#654b80; }
   * { box-sizing: border-box; }
-  body { background: #12100c; color: #f3efe6; margin: 0; min-height: 100vh;
+  html[data-reader-theme] body, body { background: var(--gallery-bg); color: var(--gallery-ink); margin: 0; min-height: 100vh;
          font: 16px/1.65 "Segoe UI", system-ui, sans-serif; }
   .wrap { max-width: 1080px; margin: 0 auto; padding: 48px 24px 64px; }
-  .t { font-size: 12px; letter-spacing: .22em; text-transform: uppercase; color: #a89a86; }
+  .t { font-size: 12px; letter-spacing: .22em; text-transform: uppercase; color: var(--gallery-label); }
   h1 { font: 600 clamp(26px, 4vw, 40px)/1.15 Georgia, serif; margin: 12px 0 8px; }
-  .sub { color: #c9bfae; max-width: 62ch; margin: 0 0 36px; }
+  .sub { color: var(--gallery-sub); max-width: 62ch; margin: 0 0 36px; }
   .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 20px; }
   a.card { display: block; text-decoration: none; color: inherit; border-radius: 14px; overflow: hidden;
-           background: #1c1813; border: 1px solid #33291d; transition: transform .15s ease, border-color .15s ease; }
-  a.card:hover, a.card:focus-visible { transform: translateY(-3px); border-color: #e8a24c; outline: none; }
+           background: var(--gallery-card); border: 1px solid var(--gallery-border); transition: transform .15s ease, border-color .15s ease; }
+  a.card:hover, a.card:focus-visible { transform: translateY(-3px); border-color: var(--gallery-accent); outline: none; }
   .card img { width: 100%; aspect-ratio: 16/9; object-fit: cover; display: block; }
   .card .body { padding: 18px 20px 22px; }
-  .card .k { font-size: 11px; letter-spacing: .2em; text-transform: uppercase; color: #e8a24c; }
+  .card .k { font-size: 11px; letter-spacing: .2em; text-transform: uppercase; color: var(--gallery-accent); }
   .card h2 { font: 600 22px/1.25 Georgia, serif; margin: 8px 0 6px; }
-  .card p { color: #b8ab98; font-size: 14px; margin: 0; }
-  .meta { margin-top: 36px; color: #7d7263; font-size: 13px; }
-  .meta a { color: #cbb187; }
+  .card p { color: var(--gallery-muted); font-size: 14px; margin: 0; }
+  .meta { margin-top: 36px; color: var(--gallery-label); font-size: 13px; }
+  .meta a { color: var(--gallery-link); }
 </style>
 </head>
-<body>
+<body data-pagefind-ignore="all">
   <div class="wrap">
     <div class="t">GB Design Arena · отдел «Музыка и богослужение»</div>
     <h1>Галерея отдела</h1>
@@ -74,5 +82,6 @@
       &nbsp;|&nbsp; Предыдущие концепты A и C сняты с галереи по решению владельца.
     </div>
   </div>
+<script src="/js/reader-preferences.js?v=f7880f37"></script>
 </body>
 </html>
