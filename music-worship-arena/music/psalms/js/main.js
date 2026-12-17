@@ -48,7 +48,7 @@
     lb.setAttribute('role', 'dialog');
     lb.setAttribute('aria-modal', 'true');
     lb.setAttribute('aria-label', 'Просмотр изображения');
-    lb.innerHTML = '<button class="lb-close" type="button" aria-label="\u0417\u0430\u043a\u0440\u044b\u0442\u044c">\u00d7</button><figure><img alt=""><figcaption><span class="lb-credit"></span> <a class="lb-source" hidden></a></figcaption></figure>';
+    lb.innerHTML = '<button class="lb-close" type="button" aria-label="\u0417\u0430\u043a\u0440\u044b\u0442\u044c">\u00d7</button><figure><img alt=""><figcaption><span class="lb-credit"></span> <a class="lb-source" tabindex="0" hidden></a></figcaption></figure>';
     document.body.appendChild(lb);
     var lbImg = lb.querySelector('img');
     var lbCap = lb.querySelector('.lb-credit');
