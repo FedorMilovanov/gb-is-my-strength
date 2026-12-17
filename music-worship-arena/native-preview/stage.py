@@ -14,7 +14,7 @@ P = Path(__file__).resolve().parent
 ARENA = P.parent
 REPO = ARENA.parent
 MAIN_SHA = "b17c05666f3c4479781d4f6b7f8e73eab228b5f7"
-CANTUS_SOURCE_SHA = "6a895c3bd78ec672f23745eff7b65439c25871f3"
+CANTUS_SOURCE_SHA = "a453774639b9f5981a63b0e56f0001aceae522bd"
 ROUTE = "/music-native-preview/iustin/"
 ROUTE_SOURCE = "src/pages/music-native-preview/iustin/index.astro"
 

@@ -334,3 +334,32 @@ This is a staged preview certificate, not a new full production
 build or deployment. W18 remains historical evidence; current MAIN
 full production-like build and actual publication are still open.
 Geneva notification remains unsent, St Gallen remains link-only.
+
+## W22.1 - mobile facsimile composition, targeted proof
+
+Source: a453774639b9f5981a63b0e56f0001aceae522bd. Rollback: d1fcfd49ee253b62465a4b85f910e24925010fe7.
+Mode LANE, CANTUS; Psalms lightbox and targeted regression only.
+MAX MUSIC integration remains in PR #2573; no changes to its branch,
+shared OverlayRuntime, publication routes or MAIN.
+
+The full institutional imprint is now displayed once; DOI retains its
+canonical href and keyboard focusability with a concise visible label.
+The scan alt description remains unchanged. Illustration credit resets.
+Strengthened the archive browser contract: exact nonduplicated imprint,
+scan larger than caption, minimum 260 CSS px scan height at 320 width.
+
+Targeted A/B on the existing disposable staged preview at MAIN
+b17c05666f3c4479781d4f6b7f8e73eab228b5f7, with the changed JS copied
+byte-for-byte; not a fresh stage/build on latest MAIN e86fac109c7d6888d60c0e4c47925e387daf42ca.
+Chromium and WebKit, 3 widths x 3 themes: 96/96 PASS twice, including
+the strengthened contract on the final run. All 18 credits occur once.
+320: image 198.0 -> 293.2 px; caption 238.0 -> 142.8 px.
+390: image 521.6 -> 560.8 px; caption 190.4 -> 119.0 px.
+1440: image 649.0 -> 696.6 px; caption 119.0 -> 71.4 px.
+[Report](evidence/w22-archive-final-report.json) and screenshot captures
+[320](evidence/w22-archive-320-light.png),
+[390](evidence/w22-archive-390-dark.png),
+[1440](evidence/w22-archive-1440-sepia.png).
+No production build, fresh latest-MAIN staging or live publication claimed.
+Next: fresh exact-current-MAIN stage and full applicable certification;
+historical collection expansion remains open.
