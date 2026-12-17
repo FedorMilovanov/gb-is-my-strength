@@ -65,13 +65,13 @@
       var entry = img.closest('.plate--facsimile') && img.closest('.entry');
       var credit = entry && entry.querySelector('.imprint');
       var source = entry && entry.querySelector('.archive-links a[href^="https://doi.org/"]');
-      lbCap.textContent = credit ? cap + ' — ' + credit.textContent : cap;
+      lbCap.textContent = credit ? credit.textContent.trim() : cap;
       lbSource.hidden = !source;
       lbSource.removeAttribute('href');
       lbSource.textContent = '';
       if (source) {
         lbSource.href = source.href;
-        lbSource.textContent = source.href;
+        lbSource.textContent = '\u041e\u0440\u0438\u0433\u0438\u043d\u0430\u043b (DOI)';
       }
       ui.openDialog(lb, {trigger:img,initial:'.lb-close'});
     }
