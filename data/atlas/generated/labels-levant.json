@@ -734,6 +734,7 @@
     }
   ],
   "report": {
+    "cardsTotal": 123,
     "placed": 49,
     "perBucket": {
       "far": 15,
@@ -763,6 +764,60 @@
       "plains-moab",
       "timnah"
     ],
-    "unresolved": []
+    "unresolved": [],
+    "excludedCount": 45,
+    "excluded": {
+      "noLevant": [
+        "akkad",
+        "ararat",
+        "athens-areopagus",
+        "calah",
+        "corinth",
+        "eden",
+        "ephesus",
+        "iconium",
+        "laodicea",
+        "nineveh",
+        "pergamon",
+        "philadelphia",
+        "philippi",
+        "resen",
+        "rome",
+        "salamis",
+        "sardis",
+        "smyrna",
+        "thessalonica",
+        "thyatira",
+        "uruk-city"
+      ],
+      "hasParent": [
+        "jerusalem-temple",
+        "jerusalem-upper-room",
+        "mamre",
+        "resurrection-tomb",
+        "solomons-porch",
+        "temple-beautiful-gate"
+      ],
+      "region": [
+        "asher",
+        "benjamin",
+        "bethany-beyond-jordan",
+        "egypt",
+        "ephraim",
+        "gad",
+        "hovah",
+        "issachar",
+        "judah",
+        "manasseh-e",
+        "manasseh-n",
+        "naphtali",
+        "paran",
+        "reuben",
+        "shur",
+        "simeon",
+        "syria-aram",
+        "zebulun"
+      ]
+    }
   }
 }

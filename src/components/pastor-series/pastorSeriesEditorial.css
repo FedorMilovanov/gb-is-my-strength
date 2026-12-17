@@ -18,7 +18,7 @@
   .pastor-series-landing #main-content .h-section[aria-labelledby="seriesLabel"] .h-article-thumb picture,
   .pastor-series-landing #main-content .h-section[aria-labelledby="seriesLabel"] .h-article-thumb img { display: block; width: 100%; height: 100%; }
   .pastor-series-landing #main-content .h-section[aria-labelledby="seriesLabel"] .h-article-thumb img { object-fit: cover; }
-  .pastor-series-landing #main-content .h-section[aria-labelledby="seriesLabel"] .h-article-title { font-size: clamp(1.1rem, 1.8vw, 1.5rem); line-height: 1.25; }
+  .pastor-series-landing #main-content .h-section[aria-labelledby="seriesLabel"] .h-article-title { font-size: clamp(1.1rem, 1.8vw, 1.5rem); line-height: 1.25; display: block; -webkit-line-clamp: unset; max-height: none; overflow: visible; white-space: normal; overflow-wrap: anywhere; }
   .pastor-series-landing #main-content .h-section[aria-labelledby="seriesLabel"] .h-article-abstract { color: var(--h-muted, var(--text-main)); font-family: Lora, Georgia, serif; font-size: .875rem; line-height: 1.7; display: block; -webkit-line-clamp: unset; max-height: none; overflow: visible; }
   @media (min-width: 760px) {
     .pastor-series-landing .h-hero { display: grid; grid-template-columns: minmax(0, 1.2fr) minmax(0, .8fr); column-gap: 40px; align-items: start; }

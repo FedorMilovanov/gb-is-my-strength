@@ -5,6 +5,7 @@
     "he": "אַמַּאוּס"
   },
   "type": "city",
+  "notes": "review-hold: спорная локализация: на карте maccabim (1 Макк 3:40; 4:3; 9:50) точка (600,793) соответствует Эммаус-Никополю (Имвас, Pleiades 687891), тогда как OpenBible/Лк 24:13 смешивает его с Калуньей/Моцей (Pleiades 687979) и эль-Кубейбе (досье Research #666/#667)",
   "placements": {
     "levant": {
       "x": 600,
@@ -17,7 +18,7 @@
       "localId": "emmaus"
     }
   ],
-  "needsReview": false,
+  "needsReview": true,
   "sameAs": {
     "openbible": "emmaus",
     "wikidata": "Q165887"
@@ -25,26 +26,36 @@
   "identifications": [
     {
       "status": "candidate",
-      "label": "Qalunya",
-      "lat": 31.79289,
-      "lng": 35.16419,
-      "score": 338,
+      "label": "Emmaus Nicopolis",
+      "lat": 31.8393,
+      "lng": 34.989458,
+      "score": 240,
+      "argument": "Маккавейский Эммаус (Имвас): проекция (600,793) на карте maccabim соответствует этой точке (остаток 0.8 ед.); 1 Макк 3:40; 4:3; 9:50; Иосиф Флавий, Древности 12.7.3; Pleiades 687891.",
       "sources": [
         {
-          "ref": "OpenBible.info geo: emmaus → qalunya",
+          "ref": "OpenBible.info geo: emmaus → emmaus-nicopolis",
           "level": "B"
+        },
+        {
+          "ref": "Pleiades 687891 (Emmaus/Nicopolis); 1 Макк 3:40; 4:3; 9:50",
+          "level": "A"
         }
       ]
     },
     {
       "status": "alternative",
-      "label": "Emmaus Nicopolis",
-      "lat": 31.8393,
-      "lng": 34.989458,
-      "score": 240,
+      "label": "Qalunya",
+      "lat": 31.79289,
+      "lng": 35.16419,
+      "score": 338,
+      "argument": "Кандидат для евангельского/иосифова Аммауса (Лк 24:13; Иосиф, Война 7.217 — 30 стадий; Pleiades 687979); точка (600,793) карты maccabim отстоит от Калуньи на 19.4 ед. (~18 км).",
       "sources": [
         {
-          "ref": "OpenBible.info geo: emmaus → emmaus-nicopolis",
+          "ref": "OpenBible.info geo: emmaus → qalunya",
+          "level": "B"
+        },
+        {
+          "ref": "Pleiades 687979 (Moza/Ammaous/Kolonia); Иосиф, Война 7.217",
           "level": "B"
         }
       ]
@@ -103,13 +114,16 @@
     }
   ],
   "geo": {
-    "lat": 31.79289,
-    "lng": 35.16419
+    "lat": 31.8393,
+    "lng": 34.989458
   },
   "bibleRefs": [
-    "Luke 24:13",
-    "Luke 24:28",
-    "Luke 24:35"
+    "1Макк 3:40",
+    "1Макк 4:3",
+    "1Макк 9:50",
+    "Лк 24:13",
+    "Лк 24:28",
+    "Лк 24:35"
   ],
   "rank": 3
 }

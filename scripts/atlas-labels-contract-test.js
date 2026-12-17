@@ -21,8 +21,43 @@ const {
   DEFAULT_RANK,
   effectiveRank,
   markerR,
+  classifyPlaceExclusion,
   buildLabelsPayload,
 } = require(LABELS_SCRIPT);
+
+function assertFullPartition(placesAll, payload) {
+  const { labels, clusters, report } = payload;
+  const clusterIds = clusters.flatMap((c) => c.memberIds);
+  const buckets = [
+    ...labels.map((l) => l.id),
+    ...clusterIds,
+    ...report.hiddenAtStatic,
+    ...report.unresolved,
+    ...report.excluded.noLevant,
+    ...report.excluded.hasParent,
+    ...report.excluded.region,
+  ];
+  assert.strictEqual(report.cardsTotal, placesAll.length, 'report.cardsTotal must equal input place count');
+  assert.strictEqual(
+    report.excludedCount,
+    report.excluded.noLevant.length + report.excluded.hasParent.length + report.excluded.region.length,
+    'report.excludedCount must equal sum of excluded buckets'
+  );
+  assert.strictEqual(
+    report.placed + report.hiddenAtStatic.length + report.unresolved.length + report.clustered + report.excludedCount,
+    report.cardsTotal,
+    'coverage sum must equal report.cardsTotal'
+  );
+  assert.strictEqual(buckets.length, placesAll.length, 'partition must contain exact input count without omissions or duplicates');
+  assert.strictEqual(new Set(buckets).size, placesAll.length, 'partition buckets must be pairwise disjoint');
+  const expectedIds = placesAll.map((p) => p.id).sort((a, b) => a.localeCompare(b));
+  const actualIds = [...buckets].sort((a, b) => a.localeCompare(b));
+  assert.deepStrictEqual(actualIds, expectedIds, 'partition IDs must match input place IDs exactly');
+  for (const key of ['noLevant', 'hasParent', 'region']) {
+    const arr = report.excluded[key];
+    assert.deepStrictEqual(arr, [...arr].sort((a, b) => a.localeCompare(b)), `excluded.${key} must be sorted`);
+  }
+}
 
 function makePlace(id, x, y, extra = {}) {
   return {
@@ -205,7 +240,82 @@ fs.renameSync = function (s, d, ...rest) {
     assert.strictEqual(fs.readdirSync(path.dirname(sbB.outPath)).filter((n) => n.includes('.tmp-')).length, 0);
   });
 
-  test('committed labels-levant.json matches live data byte-for-byte with valid monotonic rank and no fabricated card rank', () => {
+  test('classifyPlaceExclusion applies strict disjoint precedence (noLevant > hasParent > region) without double-counting', () => {
+    const noLevantAll = { id: 'p-all', names: { ru: 'A' }, type: 'region', parentId: 'root', placements: {} };
+    const noLevantOnly = { id: 'p-nol', names: { ru: 'B' }, type: 'city', placements: { med: { x: 1, y: 2 } } };
+    const parentAndRegion = { ...makePlace('p-pr', 400, 400, { type: 'region' }), parentId: 'root' };
+    const parentOnly = { ...makePlace('p-par', 450, 400), parentId: 'root' };
+    const regionOnly = makePlace('p-reg', 500, 400, { type: 'region' });
+    const eligible = makePlace('p-ok', 550, 400, { rank: 2 });
+
+    assert.strictEqual(classifyPlaceExclusion(noLevantAll), 'noLevant');
+    assert.strictEqual(classifyPlaceExclusion(noLevantOnly), 'noLevant');
+    assert.strictEqual(classifyPlaceExclusion(parentAndRegion), 'hasParent');
+    assert.strictEqual(classifyPlaceExclusion(parentOnly), 'hasParent');
+    assert.strictEqual(classifyPlaceExclusion(regionOnly), 'region');
+    assert.strictEqual(classifyPlaceExclusion(eligible), null);
+
+    const all = [regionOnly, eligible, noLevantAll, parentOnly, noLevantOnly, parentAndRegion];
+    const { payload } = buildLabelsPayload(all, []);
+    assert.deepStrictEqual(payload.report.excluded, {
+      noLevant: ['p-all', 'p-nol'],
+      hasParent: ['p-par', 'p-pr'],
+      region: ['p-reg'],
+    });
+    assert.strictEqual(payload.report.excludedCount, 5);
+    assert.strictEqual(payload.report.placed, 1);
+    assert.strictEqual(payload.report.cardsTotal, 6);
+    assertFullPartition(all, payload);
+  });
+
+  test('buildLabelsPayload accounts for excluded unranked cards and rejects missing or duplicate ids fail-closed', () => {
+    const resenLike = { id: 'resen-like', names: { ru: 'Ресен' }, type: 'city', placements: { mesopotamia: { x: 100, y: 100 } } };
+    const paranLike = makePlace('paran-like', 600, 900, { type: 'region', nameRu: 'Фаран' });
+    const jerusalem = makePlace('jerusalem', 650, 800, { rank: 1, nameRu: 'Иерусалим' });
+    const clustered = makePlace('near-site', 660, 805, { nameRu: 'Рядом' });
+    const hidden = makePlace('too-wide', 950, 700, { nameRu: 'Д'.repeat(200) });
+    const inputs = [resenLike, paranLike, jerusalem, clustered, hidden];
+
+    const { payload } = buildLabelsPayload(inputs, []);
+    assert.deepStrictEqual(payload.report.excluded.noLevant, ['resen-like']);
+    assert.deepStrictEqual(payload.report.excluded.region, ['paran-like']);
+    assert.strictEqual(payload.report.clustered, 1);
+    assert.deepStrictEqual(payload.report.hiddenAtStatic, ['too-wide']);
+    assert.strictEqual(payload.report.placed, 1);
+    assertFullPartition(inputs, payload);
+
+    assert.throws(() => buildLabelsPayload([jerusalem, { ...jerusalem }], []), /duplicate place id "jerusalem"/);
+    assert.throws(() => buildLabelsPayload([{ names: { ru: 'NoId' } }], []), /missing valid non-empty string id/);
+    assert.throws(() => buildLabelsPayload([{ id: '', names: { ru: 'EmptyId' } }], []), /missing valid non-empty string id/);
+  });
+
+  test('CLI prints full cardsTotal/excluded summary and fails closed on duplicate place id without mutating output', (tmp) => {
+    const okSb = makeSandbox(path.join(tmp, 'ok'), {
+      places: [
+        makePlace('ur', 500, 500, { rank: 1, nameRu: 'Ур' }),
+        { id: 'ext', names: { ru: 'Вне' }, type: 'city', placements: {} },
+      ],
+    });
+    const okRes = spawnSync(process.execPath, [okSb.script, '--gate'], { encoding: 'utf8' });
+    assert.strictEqual(okRes.status, 0);
+    assert.match(okRes.stdout, /карточек: 2 · исключено: 1 \(noLevant 1 \/ hasParent 0 \/ region 0\)/);
+
+    const prev = '{"sentinel":"dup-keep"}\n';
+    const dupSb = makeSandbox(path.join(tmp, 'dup'), {
+      places: [makePlace('dup-a', 500, 500, { nameRu: 'А' })],
+      existingOut: prev,
+    });
+    fs.writeFileSync(
+      path.join(tmp, 'dup', 'data', 'atlas', 'places', 'dup-b.json'),
+      JSON.stringify(makePlace('dup-a', 700, 700, { nameRu: 'Б' }), null, 2) + '\n'
+    );
+    const dupRes = spawnSync(process.execPath, [dupSb.script, '--gate'], { encoding: 'utf8' });
+    assert.strictEqual(dupRes.status, 1);
+    assert.match(dupRes.stderr, /duplicate place id "dup-a"/);
+    assert.strictEqual(fs.readFileSync(dupSb.outPath, 'utf8'), prev);
+  });
+
+  test('committed labels-levant.json matches live data byte-for-byte with full 1:1 card coverage and valid monotonic rank', () => {
     const placesDir = path.join(ROOT, 'data', 'atlas', 'places');
     const routesDir = path.join(ROOT, 'data', 'atlas', 'routes');
     const load = (dir) => fs.readdirSync(dir)
@@ -213,12 +323,16 @@ fs.renameSync = function (s, d, ...rest) {
       .sort((a, b) => a.localeCompare(b))
       .map((f) => JSON.parse(fs.readFileSync(path.join(dir, f), 'utf8')));
 
-    const expected = JSON.stringify(buildLabelsPayload(load(placesDir), load(routesDir)).payload, null, 2) + '\n';
+    const livePlaces = load(placesDir);
+    const expected = JSON.stringify(buildLabelsPayload(livePlaces, load(routesDir)).payload, null, 2) + '\n';
     const actual = fs.readFileSync(COMMITTED_OUT, 'utf8');
     assert.strictEqual(actual, expected, 'data/atlas/generated/labels-levant.json is stale; run node scripts/atlas-labels.js --gate');
 
     const parsed = JSON.parse(actual);
     assert.strictEqual(parsed.report.unresolved.length, 0);
+    assertFullPartition(livePlaces, parsed);
+    assert.ok(parsed.report.excluded.noLevant.includes('resen'), 'resen (no levant placement) must be accounted in excluded.noLevant');
+    assert.ok(parsed.report.excluded.region.includes('paran'), 'paran (type=region) must be accounted in excluded.region');
     for (let i = 0; i < parsed.labels.length; i++) {
       const l = parsed.labels[i];
       assert.ok([1, 2, 3].includes(l.rank), `label "${l.id}" must have integer rank 1|2|3, got ${JSON.stringify(l.rank)}`);

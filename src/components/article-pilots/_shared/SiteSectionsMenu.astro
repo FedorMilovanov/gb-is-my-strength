@@ -104,6 +104,8 @@ const links = [
 <SiteSectionsMenuRuntime />
 
 <style is:global>
+  /* The no-JS navigation is an on-screen fallback, not authored paper content. */
+  @media print { [data-gb-site-menu-nojs] { display: none !important; } }
   /* Rich menu is a shared reader primitive. Before this ownership boundary,
      the same markup was styled only under body:has([data-gill-v16]), leaving
      standalone ReaderRail routes with an unpositioned panel and 300px SVGs.

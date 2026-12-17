@@ -243,6 +243,29 @@ jobs:
       - name: Install Playwright Chromium
         run: npx playwright install --with-deps chromium
 
+      - name: Editorial updates and catalog browser contract
+        shell: bash
+        env:
+          EVENT_NAME: ${{ github.event_name }}
+          PR_BASE_SHA: ${{ github.event.pull_request.base.sha }}
+          SOURCE_SHA: ${{ github.event.pull_request.head.sha || github.sha }}
+        run: |
+          set -euo pipefail
+          # Reuse the exact candidate dist and installed Chromium. Skip only a
+          # proven unrelated PR; manual/uncertain baselines require the witness.
+          test "$(git rev-parse HEAD)" = "$SOURCE_SHA"
+          if [[ "$EVENT_NAME" == pull_request && "$PR_BASE_SHA" =~ ^[a-f0-9]{40}$ ]] &&
+             git merge-base --is-ancestor "$PR_BASE_SHA" "$SOURCE_SHA" &&
+             git diff --quiet "$PR_BASE_SHA" "$SOURCE_SHA" -- \
+               data migration src public css js scripts sw.js astro.config.mjs \
+               package.json package-lock.json tsconfig.json \
+               .github/workflows/deploy-candidate-contract.yml; then
+            echo 'Editorial browser contract: proven unrelated PR'
+            exit 0
+          fi
+          mkdir -p reports
+          node scripts/editorial-updates-browser-smoke.mjs 2>&1 | tee reports/editorial-updates-browser.log
+
       - name: Install Playwright WebKit and Firefox for genealogy release proof
         if: steps.genealogy-scope.outputs.run == 'true'
         run: npx playwright install --with-deps webkit firefox
@@ -317,6 +340,8 @@ jobs:
             reports/url-contract-dist.json
             reports/url-contract-dist.md
             reports/editorial-metadata-freeze.log
+            reports/editorial-updates-browser.log
+            reports/editorial-updates-browser/**
           if-no-files-found: error
           retention-days: 14
 

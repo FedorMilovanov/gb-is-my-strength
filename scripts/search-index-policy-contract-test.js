@@ -106,4 +106,76 @@ const rssDrift = audit(
 );
 assert.ok(rssDrift.problems.some((problem) => problem.includes('rssPolicy=include')));
 
+
+const sitemapOnlyPolicy = {
+  ...policy,
+  searchManifestPolicy: 'exclude',
+  sitemapPolicy: 'include',
+  sitemapLastmod: '2026-12-11T00:00:00+03:00',
+};
+const sitemapOnlyObserved = {
+  ...observed,
+  membership: { searchManifest: false, sitemap: true, rss: false },
+};
+const sitemapOnlyClean = audit(
+  { version: 1, routes: { [route]: sitemapOnlyPolicy } },
+  [sitemapOnlyObserved]
+);
+assert.deepEqual(sitemapOnlyClean.problems, [], sitemapOnlyClean.problems.join('\n'));
+
+const sitemapOnlyMissingDate = audit(
+  { version: 1, routes: { [route]: { ...sitemapOnlyPolicy, sitemapLastmod: undefined } } },
+  [sitemapOnlyObserved]
+);
+assert.ok(sitemapOnlyMissingDate.problems.some((problem) => problem.includes('requires sitemapLastmod')));
+
+const sitemapLastmodBadFormat = validatePolicyShape(route, {
+  ...sitemapOnlyPolicy,
+  sitemapLastmod: 'yesterday',
+});
+assert.ok(sitemapLastmodBadFormat.some((problem) => problem.includes('ISO-8601')));
+
+const invalidSitemapLastmods = [
+  '0000-02-29T00:00:00Z',
+  '1900-02-29T00:00:00Z',
+  '2025-02-29T00:00:00Z',
+  '2026-02-30T00:00:00Z',
+  '2026-04-31T00:00:00+03:00',
+  '2026-00-01T00:00:00Z',
+  '2026-13-01T00:00:00Z',
+  '2026-01-00T00:00:00Z',
+  '2026-12-11T24:00:00Z',
+  '2026-12-11T23:60:00Z',
+  '2026-12-11T23:59:60Z',
+  '2026-12-11T00:00:00+24:00',
+  '2026-12-11T00:00:00+03:60',
+  '2026-12-11T00:00:00',
+  '0001-01-01T00:00:00+01:00',
+  '9999-12-31T23:59:59-01:00',
+];
+const validSitemapLastmods = [
+  '0001-01-01T00:00:00Z',
+  '0001-01-01T01:00:00+01:00',
+  '9999-12-31T22:59:59-01:00',
+  '0096-02-29T00:00:00Z',
+  '2000-02-29T00:00:00Z',
+  '2024-02-29T00:00:00Z',
+  '2026-12-11T00:00:00+03:00',
+  '2026-12-31T23:59:59.999-05:00',
+  '2026-01-01T00:00:00.1+14:00',
+];
+for (const sitemapLastmod of invalidSitemapLastmods) {
+  const problems = validatePolicyShape(route, { ...sitemapOnlyPolicy, sitemapLastmod });
+  assert.ok(problems.some((problem) => problem.includes('ISO-8601')), `Accepted invalid lastmod: ${sitemapLastmod}`);
+}
+for (const sitemapLastmod of validSitemapLastmods) {
+  assert.deepEqual(validatePolicyShape(route, { ...sitemapOnlyPolicy, sitemapLastmod }), [], sitemapLastmod);
+}
+
+const sitemapLastmodWrongOwner = validatePolicyShape(route, {
+  ...policy,
+  sitemapLastmod: '2026-12-11T00:00:00+03:00',
+});
+assert.ok(sitemapLastmodWrongOwner.some((problem) => problem.includes('requires searchManifestPolicy=exclude')));
+
 console.log('✅ search/index policy mutation contract');
