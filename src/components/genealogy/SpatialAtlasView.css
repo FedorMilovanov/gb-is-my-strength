@@ -498,6 +498,23 @@
   color: var(--genealogy-text);
 }
 
+@media (max-width: 1199px), (max-height: 519px) {
+  .g09-left-rail,
+  .g09-right-rail {
+    position: absolute;
+    top: 0;
+    bottom: 0;
+    width: min(286px, 84vw);
+    box-shadow: 0 10px 34px rgba(0, 0, 0, 0.35);
+  }
+  .g09-left-rail {
+    left: 0;
+  }
+  .g09-right-rail {
+    right: 0;
+  }
+}
+
 @media (max-width: 959px), (max-height: 519px) {
   .g09-topbar {
     padding: 6px 72px 6px 10px;
@@ -519,20 +536,6 @@
   .g09-topbar .g09-btn {
     padding: 6px 9px;
     font-size: 11.8px;
-  }
-  .g09-left-rail,
-  .g09-right-rail {
-    position: absolute;
-    top: 0;
-    bottom: 0;
-    width: min(286px, 84vw);
-    box-shadow: 0 10px 34px rgba(0, 0, 0, 0.35);
-  }
-  .g09-left-rail {
-    left: 0;
-  }
-  .g09-right-rail {
-    right: 0;
   }
   .g09-legend {
     display: none;
@@ -605,9 +608,11 @@
 }
 
 @media (prefers-reduced-motion: reduce) {
+  .g09-spatial,
   .g09-spatial * {
     transition: none !important;
     animation: none !important;
+    scroll-behavior: auto !important;
   }
 }
 

@@ -234,10 +234,10 @@ export function SpatialAtlasView({
   const sceneLevel: 'l0' | 'l1' = nav.clusterId ? 'l1' : 'l0';
 
   const [leftOpen, setLeftOpen] = useState(() =>
-    typeof window === 'undefined' ? true : window.innerWidth >= 960 && window.innerHeight >= 520,
+    typeof window === 'undefined' ? true : window.innerWidth >= 1200 && window.innerHeight >= 520,
   );
   const [rightOpen, setRightOpen] = useState(() =>
-    typeof window === 'undefined' ? true : window.innerWidth >= 960 && window.innerHeight >= 520,
+    typeof window === 'undefined' ? true : window.innerWidth >= 1200 && window.innerHeight >= 520,
   );
   const [showOutsideList, setShowOutsideList] = useState(false);
 
@@ -270,7 +270,7 @@ export function SpatialAtlasView({
           appRoot.style.setProperty('--g09-topbar-h', `${Math.ceil(tb.getBoundingClientRect().height)}px`);
         }
       }
-      if (typeof window !== 'undefined' && (window.innerWidth < 960 || window.innerHeight < 520)) {
+      if (typeof window !== 'undefined' && (window.innerWidth < 1200 || window.innerHeight < 520)) {
         setLeftOpen(false);
         setRightOpen(false);
       }

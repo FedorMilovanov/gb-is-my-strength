@@ -1905,9 +1905,11 @@ async function assertSpatialAtlasBrowserContract(browser, baseUrl) {
     return audit;
   };
 
+  const reducedMotionMode = process.env.GENEALOGY_REDUCED_MOTION === '1' ? 'reduce' : 'no-preference';
+
   // 1. Desktop 1440x1000: Classic -> Toggle Spatial -> L0 -> L1 Tribes 12 -> L2 DetailPanel -> Back -> Abraham L1
   {
-    const ctx = await browser.newContext({ viewport: { width: 1440, height: 1000 } });
+    const ctx = await browser.newContext({ viewport: { width: 1440, height: 1000 }, reducedMotion: reducedMotionMode });
     const page = await ctx.newPage();
     const errors = [];
     page.on('pageerror', err => errors.push(String(err)));
@@ -1920,7 +1922,10 @@ async function assertSpatialAtlasBrowserContract(browser, baseUrl) {
       await page.locator('[data-genealogy-atlas-toggle]').click();
       const spatial = page.locator('[data-g09-spatial]');
       await spatial.waitFor({ state: 'visible' });
-      await spatial.scrollIntoViewIfNeeded();
+      await page.evaluate(() => {
+        document.querySelector('[data-g09-spatial]')?.scrollIntoView({ block: 'start', behavior: 'instant' });
+      });
+      await page.evaluate(() => new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve))));
       assert.equal(await spatial.getAttribute('data-g09-level'), 'l0');
       assert.equal(await page.locator('[data-g09-anchor]').count(), 10, 'Spatial L0 must render 10 spine anchors');
       assert.equal(await page.locator('[data-g09-cluster-node]').count(), 10, 'Spatial L0 must render 10 populated cluster nodes');
@@ -2055,6 +2060,11 @@ async function assertSpatialAtlasBrowserContract(browser, baseUrl) {
 
       // Legal spine coordinate-level hit ownership & click witness: Solomon -> Jesus (legal-final) -> RelationshipInspector -> Escape restores focus & level
       const legalSpine = page.locator('[data-g09-legal-spine="solomon-jesus"]');
+      await page.evaluate(() => {
+        document.querySelector('[data-g09-spatial]')?.scrollIntoView({ block: 'start', behavior: 'instant' });
+      });
+      await legalSpine.scrollIntoViewIfNeeded();
+      await page.evaluate(() => new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve))));
       const legalSpineHit = await legalSpine.evaluate(el => {
         const rect = el.querySelector('rect')?.getBoundingClientRect() ?? el.getBoundingClientRect();
         const cx = rect.left + rect.width / 2;
@@ -2063,6 +2073,8 @@ async function assertSpatialAtlasBrowserContract(browser, baseUrl) {
         return {
           cx,
           cy,
+          innerHeight: window.innerHeight,
+          spatialTop: document.querySelector('[data-g09-spatial]')?.getBoundingClientRect().top ?? null,
           ownsHit: Boolean(hit && (hit === el || el.contains(hit))),
           hitTag: hit?.tagName ?? null,
         };
@@ -2258,7 +2270,7 @@ async function assertSpatialAtlasBrowserContract(browser, baseUrl) {
 
   // 2. Mobile 390x844 (Light & Dark) + 12 Tribes compact layout
   {
-    const ctx = await browser.newContext({ viewport: { width: 390, height: 844 }, hasTouch: true, isMobile: true });
+    const ctx = await browser.newContext({ viewport: { width: 390, height: 844 }, hasTouch: true, isMobile: true, reducedMotion: reducedMotionMode });
     const page = await ctx.newPage();
     const errors = [];
     page.on('pageerror', err => errors.push(String(err)));
@@ -2266,7 +2278,10 @@ async function assertSpatialAtlasBrowserContract(browser, baseUrl) {
       await page.goto(`${baseUrl}/rodosloviye/?atlas=svg`, { waitUntil: 'load' });
       const spatial = page.locator('[data-g09-spatial]');
       await spatial.waitFor({ state: 'visible' });
-      await spatial.scrollIntoViewIfNeeded();
+      await page.evaluate(() => {
+        document.querySelector('[data-g09-spatial]')?.scrollIntoView({ block: 'start', behavior: 'instant' });
+      });
+      await page.evaluate(() => new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve))));
       await page.waitForTimeout(350);
       assert.equal(await spatial.getAttribute('data-g09-level'), 'l0');
       const mobileL0Boxes = await page.locator('[data-g09-anchor], [data-g09-cluster-node]').evaluateAll(els =>
@@ -2430,7 +2445,7 @@ async function assertSpatialAtlasBrowserContract(browser, baseUrl) {
 
   // 3. Short Landscape 844x390: horizontal timeline + pointer-pan + negative hit-node drag + jump-to-Jesus legal spine
   {
-    const ctx = await browser.newContext({ viewport: { width: 844, height: 390 } });
+    const ctx = await browser.newContext({ viewport: { width: 844, height: 390 }, reducedMotion: reducedMotionMode });
     const page = await ctx.newPage();
     const errors = [];
     page.on('pageerror', err => errors.push(String(err)));
