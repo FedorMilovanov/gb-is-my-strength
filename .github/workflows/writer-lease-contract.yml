@@ -5,7 +5,6 @@ on:
     paths:
       - "scripts/writer-lease.mjs"
       - "scripts/writer-lease-contract-test.mjs"
-      - "scripts/check-workflows.js"
       - "data/workflow-permission-policy.json"
       - "docs/LANE_LOCK_POLICY.md"
       - "docs/BRANCH_LIFECYCLE_V4.md"
@@ -19,7 +18,6 @@ on:
     paths:
       - "scripts/writer-lease.mjs"
       - "scripts/writer-lease-contract-test.mjs"
-      - "scripts/check-workflows.js"
       - "data/workflow-permission-policy.json"
       - "docs/LANE_LOCK_POLICY.md"
       - "docs/BRANCH_LIFECYCLE_V4.md"

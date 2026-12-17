@@ -1,0 +1,17 @@
+import fs from 'node:fs';
+import { createHash } from 'node:crypto';
+export const source = JSON.parse(fs.readFileSync('karty/avraam/route.json', 'utf8'));
+const edition = JSON.parse(fs.readFileSync('docs/atlas/avraam-edition.json', 'utf8'));
+export const avraamAssetBase = `${edition.route}${edition.package}/`;
+const folder = 'public' + avraamAssetBase;
+const hashes = JSON.parse(fs.readFileSync(folder + 'integrity.json'));
+const routes = Object.keys(hashes).filter(file => /^route-[a-f0-9]+\.json$/.test(file));
+if (routes.length !== 1) throw Error('Expected one published route');
+const engines = Object.keys(hashes).filter(file => /^[a-f0-9]+-map-engine\.js$/.test(file));
+if (engines.length !== 1) throw Error('Expected one published engine');
+export const avraamRouteUrl = avraamAssetBase + routes[0];
+export const avraamEngineUrl = avraamAssetBase + engines[0];
+const bytes = fs.readFileSync(folder + routes[0]);
+if (createHash('sha256').update(bytes).digest('hex') !== hashes[routes[0]]) throw Error('Wrong route digest');
+export const published = JSON.parse(bytes);
+export const regions = new Set(['egypt', 'hovah', 'shur', 'paran-region']);
