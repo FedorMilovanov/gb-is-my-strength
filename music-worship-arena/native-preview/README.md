@@ -290,3 +290,8 @@ and rights approval, including the Geneva Psalter reproduction conditions.
 The deployed service worker lifecycle and remaining sitewide deployment
 checks are not claimed. No MAIN/Arena change or deployment by CANTUS.
 
+## W20 — integrated source witness (static only)
+
+Exact merge `c4c1e1b87f9484f723e883c02bc4f5ee83dd7152`; parent CANTUS `e7e2b7422bb4e0a94b627afb4955db96d5b8150c`, Arena `d562bf515d2eedd6c88f58660cefea2bad4da367`. Full merged Git tree verified against both parent changes: 4314 file entries, zero mismatches; two overlapping files resolved retaining both stage precache and MAX MUSIC canonical source changes.
+
+Static source witness 16/16 PASS: canonical theme assets, no old preference storage owner, noindex, all 16 article links with two source anchors, three tracked OG images and declared metadata, canonical overlay API markers, pinned source identity (31 files), stage precache and five build-only registrations. [Report](evidence/w20-static-report.json). Actual OG pixel dimensions and visual quality were not independently checked; GitHub text-only blob fetch refused binary data. Browser/dialog tests and standard build are NOT run on this merge. Workstation request timed out. The stage still pins d892738bc5a727612502dfc8fc5a1684da46c1bc; current MAIN b17c05666f3c4479781d4f6b7f8e73eab228b5f7 contains subsequent changes and must be certified separately. Do not promote or cite W18 as fresh W20 runtime proof. No deployment.

@@ -1,0 +1,131 @@
+{
+  "source": "c4c1e1b87f9484f723e883c02bc4f5ee83dd7152",
+  "currentMain": "b17c05666f3c4479781d4f6b7f8e73eab228b5f7",
+  "stagedMainPin": "d892738bc5a727612502dfc8fc5a1684da46c1bc",
+  "scope": "Static repository audit only; OG dimensions declared but not decoded; no browser/build",
+  "total": 16,
+  "passed": 16,
+  "results": [
+    {
+      "check": "canonical preference assets and no local storage owner",
+      "pass": true,
+      "path": "music-worship-arena/index.html"
+    },
+    {
+      "check": "noindex and nofollow",
+      "pass": true,
+      "path": "music-worship-arena/index.html"
+    },
+    {
+      "check": "canonical preference assets and no local storage owner",
+      "pass": true,
+      "path": "music-worship-arena/music/index.html"
+    },
+    {
+      "check": "noindex and nofollow",
+      "pass": true,
+      "path": "music-worship-arena/music/index.html"
+    },
+    {
+      "check": "OG declared metadata and tracked image object",
+      "pass": true,
+      "path": "music-worship-arena/music/img/hero-organ-og-1200x675.jpg",
+      "sha": "9fdc2b67ddcc24a00da9e19a958647641e2cc51e",
+      "bytes": 268330,
+      "declaredWidth": 1200,
+      "declaredHeight": 675,
+      "actualDimensionsVerified": false
+    },
+    {
+      "check": "canonical preference assets and no local storage owner",
+      "pass": true,
+      "path": "music-worship-arena/music/ot/index.html"
+    },
+    {
+      "check": "noindex and nofollow",
+      "pass": true,
+      "path": "music-worship-arena/music/ot/index.html"
+    },
+    {
+      "check": "OG declared metadata and tracked image object",
+      "pass": true,
+      "path": "music-worship-arena/music/img/ot-instruments-og-1200x675.jpg",
+      "sha": "3db98f4f5cba46a89d9ce2289fe0f7c376c70e62",
+      "bytes": 268384,
+      "declaredWidth": 1200,
+      "declaredHeight": 675,
+      "actualDimensionsVerified": false
+    },
+    {
+      "check": "canonical preference assets and no local storage owner",
+      "pass": true,
+      "path": "music-worship-arena/music/psalms/index.html"
+    },
+    {
+      "check": "noindex and nofollow",
+      "pass": true,
+      "path": "music-worship-arena/music/psalms/index.html"
+    },
+    {
+      "check": "OG declared metadata and tracked image object",
+      "pass": true,
+      "path": "music-worship-arena/music/psalms/img/printed-psalter-og-1200x675.jpg",
+      "sha": "c4545e6e747fdf2822f7c22e888c07227f3e4925",
+      "bytes": 422171,
+      "declaredWidth": 1200,
+      "declaredHeight": 675,
+      "actualDimensionsVerified": false
+    },
+    {
+      "check": "all 16 canonical article links including two source anchors",
+      "pass": true,
+      "links": 16,
+      "anchors": 2
+    },
+    {
+      "check": "canonical runtime contract in source",
+      "pass": true
+    },
+    {
+      "check": "pinned active source and retired fixture identity",
+      "pass": true,
+      "pin": "3895e59d6967584f881e8304d7babe4e256ea15a",
+      "files": 31
+    },
+    {
+      "check": "stage preserves both exact legacy precache assets and source mirror contract",
+      "pass": true
+    },
+    {
+      "check": "five preview routes remain build-only",
+      "pass": true,
+      "routes": [
+        {
+          "path": "/music-native-preview/iustin/",
+          "owner": "astro-noindex",
+          "status": "build-only"
+        },
+        {
+          "path": "/music-worship-arena/",
+          "owner": "legacy",
+          "status": "build-only"
+        },
+        {
+          "path": "/music-worship-arena/music/",
+          "owner": "legacy",
+          "status": "build-only"
+        },
+        {
+          "path": "/music-worship-arena/music/ot/",
+          "owner": "legacy",
+          "status": "build-only"
+        },
+        {
+          "path": "/music-worship-arena/music/psalms/",
+          "owner": "legacy",
+          "status": "build-only"
+        }
+      ]
+    }
+  ]
+}

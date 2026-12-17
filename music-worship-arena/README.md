@@ -490,3 +490,7 @@ W19 closes the identified item-level rights research and documents the
 remaining external release obligations. It does not mark publication,
 notification, permission, all-asset provenance, or latest-Arena
 integration as completed.
+
+## 20. CANTUS W20 — Bay Psalm Book original-copy identity
+
+Library of Congress online exhibition, object 002.00.00: https://www.loc.gov/exhibits/bay-psalm-book-and-american-printing/online-exhibition.html#obj002 . The 1640 Library copy retains its original binding but lacks its original title leaf. The exhibited open spread is Psalm 23. The separately exhibited complete copy, object 001.00.00, is on loan from David M. Rubenstein, and includes the original title page. Never identify an image of the latter as the original LOC copy. Digital resource candidate https://www.loc.gov/resource/rbc.2008amimp02405/ ; specific image rights/leaf and possible supplied facsimile title require individual verification. No scan imported. LOC music guide confirms printed music was first added in the ninth edition (1698): https://guides.loc.gov/early-american-sacred-music .
