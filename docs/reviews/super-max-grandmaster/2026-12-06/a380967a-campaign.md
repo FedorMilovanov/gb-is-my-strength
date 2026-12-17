@@ -2336,6 +2336,15 @@ parent-связей в publishable : 171
 
 **Статус:** без merge/adopt/rebase/публикации/визуальной приёмки; labels witness main `bc14e454…` (branch — своё прошлое дерево, не свидетель подмены); владелец решает по #2536, SYSTEM — по chrome/print/gate-predicate, ASTRO — по W13/credit, human с write — по AuditRepo-пакету. Следующее: owner/MAX директива или новый существенный delta.
 
+### F110. Независимая source-проверка #2536 `3160388aa…` (2026-12-17 ~20:20Z) — подтверждаю предикат и пропуск печати; не подтверждаю визуальную приёмку
+
+Read-only по exact head `3160388aa2968dfa5eb05b6f6d980019f69a17c6` (файлы прочитаны из ref, без checkout/сборки):
+
+- `scripts/genealogy-browser-contract.mjs:1859-1898` — `globalControls` собирает `#themeToggle`, `#gbFloatingControls button`, `.mcp-top a/button`; цикл по парам делает `if (isMcpControl(a) !== isMcpControl(b)) continue` (`isMcpControl` = класс содержит `mcp-`), поэтому **пары `.mcp-* ↔ #gbFloatingControls` CollisionBound не рассматриваются**; только same-class-group пары проверяются на `overlap=false`. Комментарий «Shared chrome owns its own clearance outside G09» есть, численного clearance нет. `.g09-*` проверяются против globalControls отдельно (как и drawer vs atlas).
+- `css/site.css:769-780` (print block) скрывает `.theme-toggle`, `.gb-floater`, `.mobile-chrome`, `[data-fc-root]`, `[data-fc-controls]`, `[data-print-policy="exclude"]` и т.п.; **`.gb-floating-controls` / `#gbFloatingControls` в этом списке нет**. 32 print-блока `css/site.css` не содержат `.gb-floating-controls`; `css/floating-cluster.css` — 4 print-блока, по нему тоже нет целевого print-hide. `site.css:443` прячет controls только под `body.gbs-world`, это экран, не print.
+
+Это **source/artifact-level corroboration** вывода RISMER pass 12 (перекрытие chrome и 2 кнопки в распечатке), не замер в моём браузере и не визуальная приёмка. Числа площадей, PDF 4 стр. и рендер кнопок — только RISMER evidence (`v12-3160388aa`). Фикс/решение scope принадлежит TACTILE (композиция 1024/landscape) и SYSTEM (chrome/print/gate); нашей ветке — нет.
+
 ### 7а. Пробел в охвате, который я обнаружил по ходу
 
 `atlas-gate.js`, `atlas-label-audit.js`, `atlas-data-check.js` и `atlas-inventory.js` **не вызываются ни из одного workflow**. Все четыре — ручные инструменты. Практическое следствие: у Atlas нет автоматического гейта качества данных в CI; `maps:validate` (в `validate:static-publication`) вызывает только `validate-map-routes.js` + `check-map-publication-status.js`, где проверяется публикация и структура маршрута, но не коллизии подписей, не геометрия маркеров и не инвентарь. Поэтому дефект D1 мог жить незамеченным: он никогда не запускался там, где кто-то смотрит на результат.
