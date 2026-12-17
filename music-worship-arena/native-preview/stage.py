@@ -13,7 +13,7 @@ from stage_music import LEGACY_REFERENCE, stage_music
 P = Path(__file__).resolve().parent
 ARENA = P.parent
 REPO = ARENA.parent
-MAIN_SHA = "b17c05666f3c4479781d4f6b7f8e73eab228b5f7"
+MAIN_SHA = "e86fac109c7d6888d60c0e4c47925e387daf42ca"
 CANTUS_SOURCE_SHA = "3895e59d6967584f881e8304d7babe4e256ea15a"
 ROUTE = "/music-native-preview/iustin/"
 ROUTE_SOURCE = "src/pages/music-native-preview/iustin/index.astro"
