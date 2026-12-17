@@ -865,4 +865,22 @@
       <image:title>G3 Ministries: от конференции к служению (2011–2024)</image:title>
     </image:image>
   </url>
+
+  <!-- Canonical policy-generated additions -->
+  <url>
+    <loc>https://gospod-bog.ru/articles/nebo-sarsekim-jeremiah-39/</loc>
+    <lastmod>2026-12-10T21:00:00.000Z</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.85</priority>
+    <image:image>
+      <image:loc>https://gospod-bog.ru/images/og-preview-1200x630.webp</image:loc>
+      <image:title>Загадка трёх вавилонских сановников: Нево-Сарсехим и табличка BM 114789</image:title>
+    </image:image>
+  </url>
+  <url>
+    <loc>https://gospod-bog.ru/bible-history-archaeology/</loc>
+    <lastmod>2026-12-10T21:00:00.000Z</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.7</priority>
+  </url>
 </urlset>
