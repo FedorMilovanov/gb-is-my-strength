@@ -1,0 +1,83 @@
+{
+  "sitemaps": [
+    {
+      "file": "sitemap.xml",
+      "urls": 106,
+      "duplicates": 0,
+      "missing": [],
+      "offOrigin": 0,
+      "lastmods": 106,
+      "badDates": 0
+    },
+    {
+      "file": "sitemap-pastor-series.xml",
+      "urls": 3,
+      "duplicates": 0,
+      "missing": [],
+      "offOrigin": 0,
+      "lastmods": 3,
+      "badDates": 0
+    }
+  ],
+  "feeds": [
+    {
+      "file": "feed.xml",
+      "items": 83,
+      "links": 83,
+      "missing": [],
+      "badDates": 0,
+      "duplicateGuids": 0
+    },
+    {
+      "file": "feed-pastor-series.xml",
+      "items": 2,
+      "links": 2,
+      "missing": [],
+      "badDates": 0,
+      "duplicateGuids": 0
+    }
+  ],
+  "robots": {
+    "userAgents": 29,
+    "sitemaps": [
+      "/sitemap.xml",
+      "/sitemap-pastor-series.xml"
+    ],
+    "missingSitemaps": [],
+    "disallowBareSlash": true
+  },
+  "manifest": {
+    "startUrl": "/",
+    "startUrlOk": true,
+    "icons": 4,
+    "missingIcons": [],
+    "missingFields": []
+  },
+  "llms": {
+    "links": 104,
+    "unique": 104,
+    "missing": []
+  },
+  "serviceWorker": {
+    "cacheVersion": "gb-v263-reader-w419-candidate-20261127",
+    "precacheEntries": 39,
+    "duplicateEntries": 0,
+    "missingFiles": [],
+    "hashMismatch": [],
+    "hashAbsentInHtml": [
+      "/css/enhancements-runtime.css?v=d195a91d",
+      "/css/highlights-runtime.css?v=99e2937d",
+      "/css/sw-toast.css?v=2e540077",
+      "/js/reader-library-ranges.js?v=d086b4de",
+      "/js/reader-library-storage.js?v=c5ca73c9",
+      "/js/reader-library-record-transactions.js?v=ecb28bb6",
+      "/js/reader-library-presenter.js?v=3df72e8a",
+      "/js/reader-library-selection.js?v=b301d44f",
+      "/js/reader-library-v3.js?v=2b3482fd",
+      "/js/reader-library-research-core.js?v=cf9c70ad",
+      "/js/reader-library-navigation.js?v=a60b5452",
+      "/js/reader-library-dock.js?v=215fecef"
+    ],
+    "htmlPagesScanned": 120
+  }
+}
