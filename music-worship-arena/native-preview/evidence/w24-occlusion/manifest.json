@@ -1,0 +1,24 @@
+{
+  "source": "b2980e28d7ab6a85d596efeca172b085af610836",
+  "main": "e86fac109c7d6888d60c0e4c47925e387daf42ca",
+  "previousSource": "f2bad7d3bfc4cb83768f10c0cfc8af6c200a51d4",
+  "scope": "targeted A/B on prior disposable stage; HTML and CSS replaced byte-for-byte; not a new build",
+  "before": {
+    "passed": 26,
+    "total": 72
+  },
+  "after": {
+    "passed": 72,
+    "total": 72
+  },
+  "regressions": "pending separate catalog/dialog/routing run",
+  "files": {
+    "after-320-light-archive-bay-1640.png": "f25e641b62f45f16fbc543c71df5b7e22c535b3c72c4058076fa9f8d3d8c6f1f",
+    "after-390-dark-archive-olney-1779.png": "b71e7b55437e465228e494302d6ceb384522fb64e5d8ef7c3960e175303962fd",
+    "after.json": "cd86bb3d7c3e522bdf6c15a2f2f3f589d410c394698dfbc36fd2062a2f0c1915",
+    "before-320-light-archive-bay-1640.png": "aece409282876d7e80dbb9ea0dc1d0b4f43972618525135fd3d59e615a710f83",
+    "before-390-dark-archive-olney-1779.png": "c391dd93e364a70c6f754375026f23bad1ed5da53dfdd6a32f569685f59030b3",
+    "before.json": "7826d2e35dc232c04cbfd0c4a961088310bf4ecfe06700b679bb4ad5ab9391bf",
+    "walter-1524-rights-candidate.json": "a095c259d3c82d3ab44c960cec01f4fe03be6860cb1f283a3d44f2763c0d8e4c"
+  }
+}

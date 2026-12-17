@@ -1,0 +1,25 @@
+{
+  "title": "Geystliche gesangk Buchleyn",
+  "date": 1524,
+  "compiler": "Johann Walter",
+  "foreword": "Martin Luther",
+  "place": "Wittenberg",
+  "printer": "[Josef Klug] according to MDZ catalog",
+  "holdingInstitution": "Bayerische Staatsbibliothek, Munich",
+  "shelfmark": "Rar. 6 g",
+  "urn": "urn:nbn:de:bvb:12-bsb00027050-6",
+  "digitalObject": "bsb00027050",
+  "VD16": "L 4776",
+  "parts": "Tenor and Bassus",
+  "scans": 206,
+  "rights": "Public Domain Mark 1.0; metadata CC0 1.0",
+  "record": "https://www.digitale-sammlungen.de/de/details/bsb00027050",
+  "policy": "https://www.digitale-sammlungen.de/en/faq",
+  "status": "CANDIDATE ONLY: bibliographic and rights metadata verified via indexed institutional record; direct viewer returned access denied; exact folio/frame and image bytes not inspected or downloaded; do not embed until verified",
+  "requiredCredit": [
+    "holding library",
+    "shelfmark",
+    "page or folio number",
+    "URN"
+  ]
+}
