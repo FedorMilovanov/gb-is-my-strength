@@ -1334,6 +1334,13 @@ html[data-reader-theme="sepia"] .d-bar { background: color-mix(in srgb,var(--pap
 .archive-reference h3 { font: 600 clamp(21px,2.4vw,27px)/1.2 var(--serif); margin: 8px 0; }
 .archive-reference p { max-width: 76ch; font-size: 15px; color: var(--ink-2); margin: 0 0 10px; }
 .archive-reference a, .x-extra .src a { overflow-wrap: anywhere; }
+/* Keep archive anchors below sticky navigation and source links above the fixed return control. */
+.archive-reference { scroll-margin-block-start: calc(var(--nav-h) + 18px); }
+.archive-reference a {
+  display: inline-block;
+  max-width: 100%;
+  scroll-margin-block: calc(var(--nav-h) + 18px) 84px;
+}
 .x-extra .frag [lang] { font-style: normal; font-size: 1.08em; color: var(--ink); }
 @media (max-width:720px) { .archive-reference { padding: 16px; } }
 
