@@ -1,0 +1,316 @@
+[
+  {
+    "check": "exact legacy css",
+    "pass": true,
+    "sha256": "4d6e335092559a8cf31c2b4338633a2dc734ed503442d1343a011f554fb0c136"
+  },
+  {
+    "check": "exact offline fallback",
+    "pass": true,
+    "sha256": "42898ae8b9d499374375610b9a232c70099f073bf4f40aee3768c63689c5ea54"
+  },
+  {
+    "check": "service worker activated and precache complete",
+    "pass": true,
+    "engine": "chromium",
+    "w": 390,
+    "cached": {
+      "/404.html": 200,
+      "/nagornaya/tw.min.css?v=bee34e73": 200,
+      "/pagefind/pagefind.js": 200
+    }
+  },
+  {
+    "check": "cold global search UI",
+    "pass": true,
+    "engine": "chromium",
+    "w": 390,
+    "bad": [],
+    "errors": [],
+    "requests": [
+      [
+        200,
+        "http://127.0.0.1:56318/pagefind/pagefind.js"
+      ],
+      [
+        200,
+        "http://127.0.0.1:56318/pagefind/pagefind.js"
+      ],
+      [
+        200,
+        "http://127.0.0.1:56318/pagefind/pagefind-worker.js"
+      ],
+      [
+        200,
+        "http://127.0.0.1:56318/pagefind/pagefind-entry.json?ts=1797510219939"
+      ],
+      [
+        200,
+        "http://127.0.0.1:56318/pagefind/pagefind.ru_675c851078.pf_meta"
+      ],
+      [
+        200,
+        "http://127.0.0.1:56318/pagefind/wasm.ru.pagefind"
+      ],
+      [
+        200,
+        "http://127.0.0.1:56318/pagefind/index/ru_da3e7cb.pf_index"
+      ],
+      [
+        200,
+        "http://127.0.0.1:56318/pagefind/fragment/ru_ac302c8.pf_fragment"
+      ]
+    ]
+  },
+  {
+    "check": "real index exclusion",
+    "pass": true,
+    "engine": "chromium",
+    "w": 390,
+    "results": {
+      "Гилл": [
+        "/articles/dzhon-gill-chast-1-chelovek/"
+      ],
+      "Иустин": [
+        "/articles/dzhon-gill-chast-1-chelovek/"
+      ],
+      "PSALMVS": []
+    }
+  },
+  {
+    "check": "service worker activated and precache complete",
+    "pass": true,
+    "engine": "chromium",
+    "w": 1440,
+    "cached": {
+      "/404.html": 200,
+      "/nagornaya/tw.min.css?v=bee34e73": 200,
+      "/pagefind/pagefind.js": 200
+    }
+  },
+  {
+    "check": "cold global search UI",
+    "pass": true,
+    "engine": "chromium",
+    "w": 1440,
+    "bad": [],
+    "errors": [],
+    "requests": [
+      [
+        200,
+        "http://127.0.0.1:56318/pagefind/pagefind.js"
+      ],
+      [
+        200,
+        "http://127.0.0.1:56318/pagefind/pagefind.js"
+      ],
+      [
+        200,
+        "http://127.0.0.1:56318/pagefind/pagefind-worker.js"
+      ],
+      [
+        200,
+        "http://127.0.0.1:56318/pagefind/pagefind-entry.json?ts=1797510220618"
+      ],
+      [
+        200,
+        "http://127.0.0.1:56318/pagefind/pagefind.ru_675c851078.pf_meta"
+      ],
+      [
+        200,
+        "http://127.0.0.1:56318/pagefind/wasm.ru.pagefind"
+      ],
+      [
+        200,
+        "http://127.0.0.1:56318/pagefind/index/ru_da3e7cb.pf_index"
+      ],
+      [
+        200,
+        "http://127.0.0.1:56318/pagefind/fragment/ru_ac302c8.pf_fragment"
+      ]
+    ]
+  },
+  {
+    "check": "real index exclusion",
+    "pass": true,
+    "engine": "chromium",
+    "w": 1440,
+    "results": {
+      "Гилл": [
+        "/articles/dzhon-gill-chast-1-chelovek/"
+      ],
+      "Иустин": [
+        "/articles/dzhon-gill-chast-1-chelovek/"
+      ],
+      "PSALMVS": []
+    }
+  },
+  {
+    "check": "service worker activated and precache complete",
+    "pass": true,
+    "engine": "webkit",
+    "w": 390,
+    "cached": {
+      "/404.html": 200,
+      "/nagornaya/tw.min.css?v=bee34e73": 200,
+      "/pagefind/pagefind.js": 200
+    }
+  },
+  {
+    "check": "cold global search UI",
+    "pass": true,
+    "engine": "webkit",
+    "w": 390,
+    "bad": [],
+    "errors": [],
+    "requests": [
+      [
+        200,
+        "http://127.0.0.1:56318/pagefind/pagefind.js"
+      ],
+      [
+        200,
+        "http://127.0.0.1:56318/pagefind/pagefind.js"
+      ],
+      [
+        200,
+        "http://127.0.0.1:56318/pagefind/pagefind-worker.js"
+      ],
+      [
+        200,
+        "http://127.0.0.1:56318/pagefind/pagefind-entry.json?ts=1797510221832"
+      ],
+      [
+        200,
+        "http://127.0.0.1:56318/pagefind/pagefind.ru_675c851078.pf_meta"
+      ],
+      [
+        200,
+        "http://127.0.0.1:56318/pagefind/wasm.ru.pagefind"
+      ],
+      [
+        200,
+        "http://127.0.0.1:56318/pagefind/index/ru_da3e7cb.pf_index"
+      ],
+      [
+        200,
+        "http://127.0.0.1:56318/pagefind/fragment/ru_ac302c8.pf_fragment"
+      ]
+    ]
+  },
+  {
+    "check": "real index exclusion",
+    "pass": true,
+    "engine": "webkit",
+    "w": 390,
+    "results": {
+      "Гилл": [
+        "/articles/dzhon-gill-chast-1-chelovek/"
+      ],
+      "Иустин": [
+        "/articles/dzhon-gill-chast-1-chelovek/"
+      ],
+      "PSALMVS": []
+    }
+  },
+  {
+    "check": "service worker activated and precache complete",
+    "pass": true,
+    "engine": "webkit",
+    "w": 1440,
+    "cached": {
+      "/404.html": 200,
+      "/nagornaya/tw.min.css?v=bee34e73": 200,
+      "/pagefind/pagefind.js": 200
+    }
+  },
+  {
+    "check": "cold global search UI",
+    "pass": true,
+    "engine": "webkit",
+    "w": 1440,
+    "bad": [],
+    "errors": [],
+    "requests": [
+      [
+        200,
+        "http://127.0.0.1:56318/pagefind/pagefind.js"
+      ],
+      [
+        200,
+        "http://127.0.0.1:56318/pagefind/pagefind.js"
+      ],
+      [
+        200,
+        "http://127.0.0.1:56318/pagefind/pagefind-worker.js"
+      ],
+      [
+        200,
+        "http://127.0.0.1:56318/pagefind/pagefind-entry.json?ts=1797510222890"
+      ],
+      [
+        200,
+        "http://127.0.0.1:56318/pagefind/pagefind.ru_675c851078.pf_meta"
+      ],
+      [
+        200,
+        "http://127.0.0.1:56318/pagefind/wasm.ru.pagefind"
+      ],
+      [
+        200,
+        "http://127.0.0.1:56318/pagefind/index/ru_da3e7cb.pf_index"
+      ],
+      [
+        200,
+        "http://127.0.0.1:56318/pagefind/fragment/ru_ac302c8.pf_fragment"
+      ]
+    ]
+  },
+  {
+    "check": "real index exclusion",
+    "pass": true,
+    "engine": "webkit",
+    "w": 1440,
+    "results": {
+      "Гилл": [
+        "/articles/dzhon-gill-chast-1-chelovek/"
+      ],
+      "Иустин": [
+        "/articles/dzhon-gill-chast-1-chelovek/"
+      ],
+      "PSALMVS": []
+    }
+  },
+  {
+    "check": "server resource errors absent",
+    "pass": true,
+    "incoming404": [
+      {
+        "url": "/404.html",
+        "method": "GET",
+        "referer": null
+      },
+      {
+        "url": "/404.html",
+        "method": "GET",
+        "referer": "http://127.0.0.1:56318/sw.js"
+      },
+      {
+        "url": "/404.html",
+        "method": "GET",
+        "referer": "http://127.0.0.1:56318/sw.js"
+      },
+      {
+        "url": "/404.html",
+        "method": "GET",
+        "referer": "http://127.0.0.1:56318/sw.js"
+      },
+      {
+        "url": "/404.html",
+        "method": "GET",
+        "referer": "http://127.0.0.1:56318/sw.js"
+      }
+    ],
+    "server404Count": 0
+  }
+]

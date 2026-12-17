@@ -295,3 +295,42 @@ checks are not claimed. No MAIN/Arena change or deployment by CANTUS.
 Exact merge `c4c1e1b87f9484f723e883c02bc4f5ee83dd7152`; parent CANTUS `e7e2b7422bb4e0a94b627afb4955db96d5b8150c`, Arena `d562bf515d2eedd6c88f58660cefea2bad4da367`. Full merged Git tree verified against both parent changes: 4314 file entries, zero mismatches; two overlapping files resolved retaining both stage precache and MAX MUSIC canonical source changes.
 
 Static source witness 16/16 PASS: canonical theme assets, no old preference storage owner, noindex, all 16 article links with two source anchors, three tracked OG images and declared metadata, canonical overlay API markers, pinned source identity (31 files), stage precache and five build-only registrations. [Report](evidence/w20-static-report.json). Actual OG pixel dimensions and visual quality were not independently checked; GitHub text-only blob fetch refused binary data. Browser/dialog tests and standard build are NOT run on this merge. Workstation request timed out. The stage still pins d892738bc5a727612502dfc8fc5a1684da46c1bc; current MAIN b17c05666f3c4479781d4f6b7f8e73eab228b5f7 contains subsequent changes and must be certified separately. Do not promote or cite W18 as fresh W20 runtime proof. No deployment.
+
+
+## W21.1 — archive dialog keyboard proof on current MAIN
+
+Source 6a895c3bd78ec672f23745eff7b65439c25871f3; MAIN
+b17c05666f3c4479781d4f6b7f8e73eab228b5f7; integrated Arena
+0c511b3c8f295e146178671cd826386ff7c0a148.
+The prior W20 remote blocker is resolved. Fresh disposable staging
+was performed on that MAIN. Stage now checks the actual ownership
+manifest exists before any copying (a sparse-checkout failure
+previously left partially copied files; they were cleaned and staged
+again). Exact source pins updated.
+
+The facsimile lightbox retains the full institutional imprint, PDM
+and a real DOI link. The credit and link reset before displaying
+an illustration. The caption and image fit 320/390/1440 viewports.
+Original matrix 77/96; a diagnostic run awaiting canonical initial
+and restored focus reached 87/96 (10 premature observations
+removed). The remaining nine WebKit failures were reproducible
+with ordinary Tab: the browser skipped the anchor and focused body.
+Explicit tabindex=0 on the DOI link fixed them; no shared overlay
+runtime modified. Final fresh archive matrix 96/96, two browsers,
+three themes and three widths, actual Tab/Escape, no forced click.
+Ordinary dialog 24/24, routing 12/12, cold resources 15/15 with zero
+server 404, navigation 167/167. All three OG JPEGs decoded at
+1200x675 and their bytes remain identical to the inspected staged
+objects. Total 317 targeted checks.
+
+Both failure/diagnostic reports are retained alongside final results.
+[Archive viewport](evidence/w21-archive-viewport.jpg);
+[OG viewport](evidence/w21-og-viewport.jpg).
+Visual follow-up: the narrow facsimile caption repeats some of the
+institutional wording from alt text and imprint; consolidate the
+display copy without weakening credit, then recheck geometry.
+
+This is a staged preview certificate, not a new full production
+build or deployment. W18 remains historical evidence; current MAIN
+full production-like build and actual publication are still open.
+Geneva notification remains unsent, St Gallen remains link-only.

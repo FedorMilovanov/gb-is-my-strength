@@ -1,0 +1,2414 @@
+[
+  {
+    "engine": "chromium",
+    "width": 320,
+    "theme": "light",
+    "check": "complete institutional credit and canonical DOI",
+    "passed": true,
+    "state": {
+      "credit": "Подлинная страница первого псалма с нотами. Женевская Псалтирь, 1562. Bibliothèque de Genève, BGE Cth 2188 BGE Bb 1940, кадр 37 — Les Pseaumes / mis en rime francoise par Clement Marot et Theodore de Besze. Genève : Thomas Courteau pour Antoine Vincent, 1562. Bibliothèque de Genève, BGE Cth 2188 BGE Bb 1940. Public Domain Mark. Кадр 37.",
+      "expected": "Les Pseaumes / mis en rime francoise par Clement Marot et Theodore de Besze. Genève : Thomas Courteau pour Antoine Vincent, 1562. Bibliothèque de Genève, BGE Cth 2188 BGE Bb 1940. Public Domain Mark. Кадр 37.",
+      "source": "https://doi.org/10.3931/e-rara-5796",
+      "sourceVisible": true,
+      "theme": "light",
+      "image": {
+        "x": 96.65625,
+        "y": 60,
+        "right": 223.34375,
+        "bottom": 258.03125,
+        "width": 126.6875,
+        "height": 198.03125
+      },
+      "caption": {
+        "x": 16,
+        "y": 270.03125,
+        "right": 304,
+        "bottom": 508,
+        "width": 288,
+        "height": 237.96875
+      },
+      "button": {
+        "x": 252,
+        "y": 18,
+        "right": 298,
+        "bottom": 64,
+        "width": 46,
+        "height": 46
+      },
+      "link": {
+        "x": 46.375,
+        "y": 487.203125,
+        "right": 273.609375,
+        "bottom": 503.203125,
+        "width": 227.234375,
+        "height": 16
+      },
+      "natural": [
+        1000,
+        1563
+      ],
+      "viewport": [
+        320,
+        568
+      ],
+      "focus": "lb-close"
+    }
+  },
+  {
+    "engine": "chromium",
+    "width": 320,
+    "theme": "light",
+    "check": "image credit source and close button fit viewport",
+    "passed": true,
+    "state": {
+      "credit": "Подлинная страница первого псалма с нотами. Женевская Псалтирь, 1562. Bibliothèque de Genève, BGE Cth 2188 BGE Bb 1940, кадр 37 — Les Pseaumes / mis en rime francoise par Clement Marot et Theodore de Besze. Genève : Thomas Courteau pour Antoine Vincent, 1562. Bibliothèque de Genève, BGE Cth 2188 BGE Bb 1940. Public Domain Mark. Кадр 37.",
+      "expected": "Les Pseaumes / mis en rime francoise par Clement Marot et Theodore de Besze. Genève : Thomas Courteau pour Antoine Vincent, 1562. Bibliothèque de Genève, BGE Cth 2188 BGE Bb 1940. Public Domain Mark. Кадр 37.",
+      "source": "https://doi.org/10.3931/e-rara-5796",
+      "sourceVisible": true,
+      "theme": "light",
+      "image": {
+        "x": 96.65625,
+        "y": 60,
+        "right": 223.34375,
+        "bottom": 258.03125,
+        "width": 126.6875,
+        "height": 198.03125
+      },
+      "caption": {
+        "x": 16,
+        "y": 270.03125,
+        "right": 304,
+        "bottom": 508,
+        "width": 288,
+        "height": 237.96875
+      },
+      "button": {
+        "x": 252,
+        "y": 18,
+        "right": 298,
+        "bottom": 64,
+        "width": 46,
+        "height": 46
+      },
+      "link": {
+        "x": 46.375,
+        "y": 487.203125,
+        "right": 273.609375,
+        "bottom": 503.203125,
+        "width": 227.234375,
+        "height": 16
+      },
+      "natural": [
+        1000,
+        1563
+      ],
+      "viewport": [
+        320,
+        568
+      ],
+      "focus": "lb-close"
+    }
+  },
+  {
+    "engine": "chromium",
+    "width": 320,
+    "theme": "light",
+    "check": "source link reachable and focus trapped",
+    "passed": true
+  },
+  {
+    "engine": "chromium",
+    "width": 320,
+    "theme": "light",
+    "check": "focus restored to real facsimile",
+    "passed": true
+  },
+  {
+    "engine": "chromium",
+    "width": 320,
+    "theme": "light",
+    "check": "no stale institutional credit on illustration",
+    "passed": true
+  },
+  {
+    "engine": "chromium",
+    "width": 320,
+    "theme": "dark",
+    "check": "complete institutional credit and canonical DOI",
+    "passed": true,
+    "state": {
+      "credit": "Подлинная страница первого псалма с нотами. Женевская Псалтирь, 1562. Bibliothèque de Genève, BGE Cth 2188 BGE Bb 1940, кадр 37 — Les Pseaumes / mis en rime francoise par Clement Marot et Theodore de Besze. Genève : Thomas Courteau pour Antoine Vincent, 1562. Bibliothèque de Genève, BGE Cth 2188 BGE Bb 1940. Public Domain Mark. Кадр 37.",
+      "expected": "Les Pseaumes / mis en rime francoise par Clement Marot et Theodore de Besze. Genève : Thomas Courteau pour Antoine Vincent, 1562. Bibliothèque de Genève, BGE Cth 2188 BGE Bb 1940. Public Domain Mark. Кадр 37.",
+      "source": "https://doi.org/10.3931/e-rara-5796",
+      "sourceVisible": true,
+      "theme": "dark",
+      "image": {
+        "x": 96.65625,
+        "y": 60,
+        "right": 223.34375,
+        "bottom": 258.03125,
+        "width": 126.6875,
+        "height": 198.03125
+      },
+      "caption": {
+        "x": 16,
+        "y": 270.03125,
+        "right": 304,
+        "bottom": 508,
+        "width": 288,
+        "height": 237.96875
+      },
+      "button": {
+        "x": 252,
+        "y": 18,
+        "right": 298,
+        "bottom": 64,
+        "width": 46,
+        "height": 46
+      },
+      "link": {
+        "x": 46.375,
+        "y": 487.203125,
+        "right": 273.609375,
+        "bottom": 503.203125,
+        "width": 227.234375,
+        "height": 16
+      },
+      "natural": [
+        1000,
+        1563
+      ],
+      "viewport": [
+        320,
+        568
+      ],
+      "focus": ""
+    }
+  },
+  {
+    "engine": "chromium",
+    "width": 320,
+    "theme": "dark",
+    "check": "image credit source and close button fit viewport",
+    "passed": true,
+    "state": {
+      "credit": "Подлинная страница первого псалма с нотами. Женевская Псалтирь, 1562. Bibliothèque de Genève, BGE Cth 2188 BGE Bb 1940, кадр 37 — Les Pseaumes / mis en rime francoise par Clement Marot et Theodore de Besze. Genève : Thomas Courteau pour Antoine Vincent, 1562. Bibliothèque de Genève, BGE Cth 2188 BGE Bb 1940. Public Domain Mark. Кадр 37.",
+      "expected": "Les Pseaumes / mis en rime francoise par Clement Marot et Theodore de Besze. Genève : Thomas Courteau pour Antoine Vincent, 1562. Bibliothèque de Genève, BGE Cth 2188 BGE Bb 1940. Public Domain Mark. Кадр 37.",
+      "source": "https://doi.org/10.3931/e-rara-5796",
+      "sourceVisible": true,
+      "theme": "dark",
+      "image": {
+        "x": 96.65625,
+        "y": 60,
+        "right": 223.34375,
+        "bottom": 258.03125,
+        "width": 126.6875,
+        "height": 198.03125
+      },
+      "caption": {
+        "x": 16,
+        "y": 270.03125,
+        "right": 304,
+        "bottom": 508,
+        "width": 288,
+        "height": 237.96875
+      },
+      "button": {
+        "x": 252,
+        "y": 18,
+        "right": 298,
+        "bottom": 64,
+        "width": 46,
+        "height": 46
+      },
+      "link": {
+        "x": 46.375,
+        "y": 487.203125,
+        "right": 273.609375,
+        "bottom": 503.203125,
+        "width": 227.234375,
+        "height": 16
+      },
+      "natural": [
+        1000,
+        1563
+      ],
+      "viewport": [
+        320,
+        568
+      ],
+      "focus": ""
+    }
+  },
+  {
+    "engine": "chromium",
+    "width": 320,
+    "theme": "dark",
+    "check": "source link reachable and focus trapped",
+    "passed": false
+  },
+  {
+    "engine": "chromium",
+    "width": 320,
+    "theme": "dark",
+    "check": "focus restored to real facsimile",
+    "passed": false
+  },
+  {
+    "engine": "chromium",
+    "width": 320,
+    "theme": "dark",
+    "check": "no stale institutional credit on illustration",
+    "passed": true
+  },
+  {
+    "engine": "chromium",
+    "width": 320,
+    "theme": "sepia",
+    "check": "complete institutional credit and canonical DOI",
+    "passed": true,
+    "state": {
+      "credit": "Подлинная страница первого псалма с нотами. Женевская Псалтирь, 1562. Bibliothèque de Genève, BGE Cth 2188 BGE Bb 1940, кадр 37 — Les Pseaumes / mis en rime francoise par Clement Marot et Theodore de Besze. Genève : Thomas Courteau pour Antoine Vincent, 1562. Bibliothèque de Genève, BGE Cth 2188 BGE Bb 1940. Public Domain Mark. Кадр 37.",
+      "expected": "Les Pseaumes / mis en rime francoise par Clement Marot et Theodore de Besze. Genève : Thomas Courteau pour Antoine Vincent, 1562. Bibliothèque de Genève, BGE Cth 2188 BGE Bb 1940. Public Domain Mark. Кадр 37.",
+      "source": "https://doi.org/10.3931/e-rara-5796",
+      "sourceVisible": true,
+      "theme": "sepia",
+      "image": {
+        "x": 96.65625,
+        "y": 60,
+        "right": 223.34375,
+        "bottom": 258.03125,
+        "width": 126.6875,
+        "height": 198.03125
+      },
+      "caption": {
+        "x": 16,
+        "y": 270.03125,
+        "right": 304,
+        "bottom": 508,
+        "width": 288,
+        "height": 237.96875
+      },
+      "button": {
+        "x": 252,
+        "y": 18,
+        "right": 298,
+        "bottom": 64,
+        "width": 46,
+        "height": 46
+      },
+      "link": {
+        "x": 46.125,
+        "y": 485.203125,
+        "right": 273.875,
+        "bottom": 505.203125,
+        "width": 227.75,
+        "height": 20
+      },
+      "natural": [
+        1000,
+        1563
+      ],
+      "viewport": [
+        320,
+        568
+      ],
+      "focus": "lb-close"
+    }
+  },
+  {
+    "engine": "chromium",
+    "width": 320,
+    "theme": "sepia",
+    "check": "image credit source and close button fit viewport",
+    "passed": true,
+    "state": {
+      "credit": "Подлинная страница первого псалма с нотами. Женевская Псалтирь, 1562. Bibliothèque de Genève, BGE Cth 2188 BGE Bb 1940, кадр 37 — Les Pseaumes / mis en rime francoise par Clement Marot et Theodore de Besze. Genève : Thomas Courteau pour Antoine Vincent, 1562. Bibliothèque de Genève, BGE Cth 2188 BGE Bb 1940. Public Domain Mark. Кадр 37.",
+      "expected": "Les Pseaumes / mis en rime francoise par Clement Marot et Theodore de Besze. Genève : Thomas Courteau pour Antoine Vincent, 1562. Bibliothèque de Genève, BGE Cth 2188 BGE Bb 1940. Public Domain Mark. Кадр 37.",
+      "source": "https://doi.org/10.3931/e-rara-5796",
+      "sourceVisible": true,
+      "theme": "sepia",
+      "image": {
+        "x": 96.65625,
+        "y": 60,
+        "right": 223.34375,
+        "bottom": 258.03125,
+        "width": 126.6875,
+        "height": 198.03125
+      },
+      "caption": {
+        "x": 16,
+        "y": 270.03125,
+        "right": 304,
+        "bottom": 508,
+        "width": 288,
+        "height": 237.96875
+      },
+      "button": {
+        "x": 252,
+        "y": 18,
+        "right": 298,
+        "bottom": 64,
+        "width": 46,
+        "height": 46
+      },
+      "link": {
+        "x": 46.125,
+        "y": 485.203125,
+        "right": 273.875,
+        "bottom": 505.203125,
+        "width": 227.75,
+        "height": 20
+      },
+      "natural": [
+        1000,
+        1563
+      ],
+      "viewport": [
+        320,
+        568
+      ],
+      "focus": "lb-close"
+    }
+  },
+  {
+    "engine": "chromium",
+    "width": 320,
+    "theme": "sepia",
+    "check": "source link reachable and focus trapped",
+    "passed": true
+  },
+  {
+    "engine": "chromium",
+    "width": 320,
+    "theme": "sepia",
+    "check": "focus restored to real facsimile",
+    "passed": false
+  },
+  {
+    "engine": "chromium",
+    "width": 320,
+    "theme": "sepia",
+    "check": "no stale institutional credit on illustration",
+    "passed": true
+  },
+  {
+    "engine": "chromium",
+    "width": 320,
+    "theme": "all",
+    "check": "runtime resources",
+    "passed": true,
+    "errors": [],
+    "bad": []
+  },
+  {
+    "engine": "chromium",
+    "width": 390,
+    "theme": "light",
+    "check": "complete institutional credit and canonical DOI",
+    "passed": true,
+    "state": {
+      "credit": "Подлинная страница первого псалма с нотами. Женевская Псалтирь, 1562. Bibliothèque de Genève, BGE Cth 2188 BGE Bb 1940, кадр 37 — Les Pseaumes / mis en rime francoise par Clement Marot et Theodore de Besze. Genève : Thomas Courteau pour Antoine Vincent, 1562. Bibliothèque de Genève, BGE Cth 2188 BGE Bb 1940. Public Domain Mark. Кадр 37.",
+      "expected": "Les Pseaumes / mis en rime francoise par Clement Marot et Theodore de Besze. Genève : Thomas Courteau pour Antoine Vincent, 1562. Bibliothèque de Genève, BGE Cth 2188 BGE Bb 1940. Public Domain Mark. Кадр 37.",
+      "source": "https://doi.org/10.3931/e-rara-5796",
+      "sourceVisible": true,
+      "theme": "light",
+      "image": {
+        "x": 28.140625,
+        "y": 60,
+        "right": 361.859375,
+        "bottom": 581.625,
+        "width": 333.71875,
+        "height": 521.625
+      },
+      "caption": {
+        "x": 19.5,
+        "y": 593.625,
+        "right": 370.5,
+        "bottom": 784,
+        "width": 351,
+        "height": 190.375
+      },
+      "button": {
+        "x": 322,
+        "y": 18,
+        "right": 368,
+        "bottom": 64,
+        "width": 46,
+        "height": 46
+      },
+      "link": {
+        "x": 81.375,
+        "y": 763.203125,
+        "right": 308.609375,
+        "bottom": 779.203125,
+        "width": 227.234375,
+        "height": 16
+      },
+      "natural": [
+        1000,
+        1563
+      ],
+      "viewport": [
+        390,
+        844
+      ],
+      "focus": "lb-close"
+    }
+  },
+  {
+    "engine": "chromium",
+    "width": 390,
+    "theme": "light",
+    "check": "image credit source and close button fit viewport",
+    "passed": true,
+    "state": {
+      "credit": "Подлинная страница первого псалма с нотами. Женевская Псалтирь, 1562. Bibliothèque de Genève, BGE Cth 2188 BGE Bb 1940, кадр 37 — Les Pseaumes / mis en rime francoise par Clement Marot et Theodore de Besze. Genève : Thomas Courteau pour Antoine Vincent, 1562. Bibliothèque de Genève, BGE Cth 2188 BGE Bb 1940. Public Domain Mark. Кадр 37.",
+      "expected": "Les Pseaumes / mis en rime francoise par Clement Marot et Theodore de Besze. Genève : Thomas Courteau pour Antoine Vincent, 1562. Bibliothèque de Genève, BGE Cth 2188 BGE Bb 1940. Public Domain Mark. Кадр 37.",
+      "source": "https://doi.org/10.3931/e-rara-5796",
+      "sourceVisible": true,
+      "theme": "light",
+      "image": {
+        "x": 28.140625,
+        "y": 60,
+        "right": 361.859375,
+        "bottom": 581.625,
+        "width": 333.71875,
+        "height": 521.625
+      },
+      "caption": {
+        "x": 19.5,
+        "y": 593.625,
+        "right": 370.5,
+        "bottom": 784,
+        "width": 351,
+        "height": 190.375
+      },
+      "button": {
+        "x": 322,
+        "y": 18,
+        "right": 368,
+        "bottom": 64,
+        "width": 46,
+        "height": 46
+      },
+      "link": {
+        "x": 81.375,
+        "y": 763.203125,
+        "right": 308.609375,
+        "bottom": 779.203125,
+        "width": 227.234375,
+        "height": 16
+      },
+      "natural": [
+        1000,
+        1563
+      ],
+      "viewport": [
+        390,
+        844
+      ],
+      "focus": "lb-close"
+    }
+  },
+  {
+    "engine": "chromium",
+    "width": 390,
+    "theme": "light",
+    "check": "source link reachable and focus trapped",
+    "passed": true
+  },
+  {
+    "engine": "chromium",
+    "width": 390,
+    "theme": "light",
+    "check": "focus restored to real facsimile",
+    "passed": true
+  },
+  {
+    "engine": "chromium",
+    "width": 390,
+    "theme": "light",
+    "check": "no stale institutional credit on illustration",
+    "passed": true
+  },
+  {
+    "engine": "chromium",
+    "width": 390,
+    "theme": "dark",
+    "check": "complete institutional credit and canonical DOI",
+    "passed": true,
+    "state": {
+      "credit": "Подлинная страница первого псалма с нотами. Женевская Псалтирь, 1562. Bibliothèque de Genève, BGE Cth 2188 BGE Bb 1940, кадр 37 — Les Pseaumes / mis en rime francoise par Clement Marot et Theodore de Besze. Genève : Thomas Courteau pour Antoine Vincent, 1562. Bibliothèque de Genève, BGE Cth 2188 BGE Bb 1940. Public Domain Mark. Кадр 37.",
+      "expected": "Les Pseaumes / mis en rime francoise par Clement Marot et Theodore de Besze. Genève : Thomas Courteau pour Antoine Vincent, 1562. Bibliothèque de Genève, BGE Cth 2188 BGE Bb 1940. Public Domain Mark. Кадр 37.",
+      "source": "https://doi.org/10.3931/e-rara-5796",
+      "sourceVisible": true,
+      "theme": "dark",
+      "image": {
+        "x": 28.140625,
+        "y": 60,
+        "right": 361.859375,
+        "bottom": 581.625,
+        "width": 333.71875,
+        "height": 521.625
+      },
+      "caption": {
+        "x": 19.5,
+        "y": 593.625,
+        "right": 370.5,
+        "bottom": 784,
+        "width": 351,
+        "height": 190.375
+      },
+      "button": {
+        "x": 322,
+        "y": 18,
+        "right": 368,
+        "bottom": 64,
+        "width": 46,
+        "height": 46
+      },
+      "link": {
+        "x": 81.375,
+        "y": 763.203125,
+        "right": 308.609375,
+        "bottom": 779.203125,
+        "width": 227.234375,
+        "height": 16
+      },
+      "natural": [
+        1000,
+        1563
+      ],
+      "viewport": [
+        390,
+        844
+      ],
+      "focus": ""
+    }
+  },
+  {
+    "engine": "chromium",
+    "width": 390,
+    "theme": "dark",
+    "check": "image credit source and close button fit viewport",
+    "passed": true,
+    "state": {
+      "credit": "Подлинная страница первого псалма с нотами. Женевская Псалтирь, 1562. Bibliothèque de Genève, BGE Cth 2188 BGE Bb 1940, кадр 37 — Les Pseaumes / mis en rime francoise par Clement Marot et Theodore de Besze. Genève : Thomas Courteau pour Antoine Vincent, 1562. Bibliothèque de Genève, BGE Cth 2188 BGE Bb 1940. Public Domain Mark. Кадр 37.",
+      "expected": "Les Pseaumes / mis en rime francoise par Clement Marot et Theodore de Besze. Genève : Thomas Courteau pour Antoine Vincent, 1562. Bibliothèque de Genève, BGE Cth 2188 BGE Bb 1940. Public Domain Mark. Кадр 37.",
+      "source": "https://doi.org/10.3931/e-rara-5796",
+      "sourceVisible": true,
+      "theme": "dark",
+      "image": {
+        "x": 28.140625,
+        "y": 60,
+        "right": 361.859375,
+        "bottom": 581.625,
+        "width": 333.71875,
+        "height": 521.625
+      },
+      "caption": {
+        "x": 19.5,
+        "y": 593.625,
+        "right": 370.5,
+        "bottom": 784,
+        "width": 351,
+        "height": 190.375
+      },
+      "button": {
+        "x": 322,
+        "y": 18,
+        "right": 368,
+        "bottom": 64,
+        "width": 46,
+        "height": 46
+      },
+      "link": {
+        "x": 81.375,
+        "y": 763.203125,
+        "right": 308.609375,
+        "bottom": 779.203125,
+        "width": 227.234375,
+        "height": 16
+      },
+      "natural": [
+        1000,
+        1563
+      ],
+      "viewport": [
+        390,
+        844
+      ],
+      "focus": ""
+    }
+  },
+  {
+    "engine": "chromium",
+    "width": 390,
+    "theme": "dark",
+    "check": "source link reachable and focus trapped",
+    "passed": false
+  },
+  {
+    "engine": "chromium",
+    "width": 390,
+    "theme": "dark",
+    "check": "focus restored to real facsimile",
+    "passed": false
+  },
+  {
+    "engine": "chromium",
+    "width": 390,
+    "theme": "dark",
+    "check": "no stale institutional credit on illustration",
+    "passed": true
+  },
+  {
+    "engine": "chromium",
+    "width": 390,
+    "theme": "sepia",
+    "check": "complete institutional credit and canonical DOI",
+    "passed": true,
+    "state": {
+      "credit": "Подлинная страница первого псалма с нотами. Женевская Псалтирь, 1562. Bibliothèque de Genève, BGE Cth 2188 BGE Bb 1940, кадр 37 — Les Pseaumes / mis en rime francoise par Clement Marot et Theodore de Besze. Genève : Thomas Courteau pour Antoine Vincent, 1562. Bibliothèque de Genève, BGE Cth 2188 BGE Bb 1940. Public Domain Mark. Кадр 37.",
+      "expected": "Les Pseaumes / mis en rime francoise par Clement Marot et Theodore de Besze. Genève : Thomas Courteau pour Antoine Vincent, 1562. Bibliothèque de Genève, BGE Cth 2188 BGE Bb 1940. Public Domain Mark. Кадр 37.",
+      "source": "https://doi.org/10.3931/e-rara-5796",
+      "sourceVisible": true,
+      "theme": "sepia",
+      "image": {
+        "x": 28.140625,
+        "y": 60,
+        "right": 361.859375,
+        "bottom": 581.625,
+        "width": 333.71875,
+        "height": 521.625
+      },
+      "caption": {
+        "x": 19.5,
+        "y": 593.625,
+        "right": 370.5,
+        "bottom": 784,
+        "width": 351,
+        "height": 190.375
+      },
+      "button": {
+        "x": 322,
+        "y": 18,
+        "right": 368,
+        "bottom": 64,
+        "width": 46,
+        "height": 46
+      },
+      "link": {
+        "x": 110.078125,
+        "y": 761.203125,
+        "right": 337.828125,
+        "bottom": 781.203125,
+        "width": 227.75,
+        "height": 20
+      },
+      "natural": [
+        1000,
+        1563
+      ],
+      "viewport": [
+        390,
+        844
+      ],
+      "focus": "lb-close"
+    }
+  },
+  {
+    "engine": "chromium",
+    "width": 390,
+    "theme": "sepia",
+    "check": "image credit source and close button fit viewport",
+    "passed": true,
+    "state": {
+      "credit": "Подлинная страница первого псалма с нотами. Женевская Псалтирь, 1562. Bibliothèque de Genève, BGE Cth 2188 BGE Bb 1940, кадр 37 — Les Pseaumes / mis en rime francoise par Clement Marot et Theodore de Besze. Genève : Thomas Courteau pour Antoine Vincent, 1562. Bibliothèque de Genève, BGE Cth 2188 BGE Bb 1940. Public Domain Mark. Кадр 37.",
+      "expected": "Les Pseaumes / mis en rime francoise par Clement Marot et Theodore de Besze. Genève : Thomas Courteau pour Antoine Vincent, 1562. Bibliothèque de Genève, BGE Cth 2188 BGE Bb 1940. Public Domain Mark. Кадр 37.",
+      "source": "https://doi.org/10.3931/e-rara-5796",
+      "sourceVisible": true,
+      "theme": "sepia",
+      "image": {
+        "x": 28.140625,
+        "y": 60,
+        "right": 361.859375,
+        "bottom": 581.625,
+        "width": 333.71875,
+        "height": 521.625
+      },
+      "caption": {
+        "x": 19.5,
+        "y": 593.625,
+        "right": 370.5,
+        "bottom": 784,
+        "width": 351,
+        "height": 190.375
+      },
+      "button": {
+        "x": 322,
+        "y": 18,
+        "right": 368,
+        "bottom": 64,
+        "width": 46,
+        "height": 46
+      },
+      "link": {
+        "x": 110.078125,
+        "y": 761.203125,
+        "right": 337.828125,
+        "bottom": 781.203125,
+        "width": 227.75,
+        "height": 20
+      },
+      "natural": [
+        1000,
+        1563
+      ],
+      "viewport": [
+        390,
+        844
+      ],
+      "focus": "lb-close"
+    }
+  },
+  {
+    "engine": "chromium",
+    "width": 390,
+    "theme": "sepia",
+    "check": "source link reachable and focus trapped",
+    "passed": true
+  },
+  {
+    "engine": "chromium",
+    "width": 390,
+    "theme": "sepia",
+    "check": "focus restored to real facsimile",
+    "passed": false
+  },
+  {
+    "engine": "chromium",
+    "width": 390,
+    "theme": "sepia",
+    "check": "no stale institutional credit on illustration",
+    "passed": true
+  },
+  {
+    "engine": "chromium",
+    "width": 390,
+    "theme": "all",
+    "check": "runtime resources",
+    "passed": true,
+    "errors": [],
+    "bad": []
+  },
+  {
+    "engine": "chromium",
+    "width": 1440,
+    "theme": "light",
+    "check": "complete institutional credit and canonical DOI",
+    "passed": true,
+    "state": {
+      "credit": "Подлинная страница первого псалма с нотами. Женевская Псалтирь, 1562. Bibliothèque de Genève, BGE Cth 2188 BGE Bb 1940, кадр 37 — Les Pseaumes / mis en rime francoise par Clement Marot et Theodore de Besze. Genève : Thomas Courteau pour Antoine Vincent, 1562. Bibliothèque de Genève, BGE Cth 2188 BGE Bb 1940. Public Domain Mark. Кадр 37.",
+      "expected": "Les Pseaumes / mis en rime francoise par Clement Marot et Theodore de Besze. Genève : Thomas Courteau pour Antoine Vincent, 1562. Bibliothèque de Genève, BGE Cth 2188 BGE Bb 1940. Public Domain Mark. Кадр 37.",
+      "source": "https://doi.org/10.3931/e-rara-5796",
+      "sourceVisible": true,
+      "theme": "light",
+      "image": {
+        "x": 512.375,
+        "y": 60,
+        "right": 927.609375,
+        "bottom": 709.015625,
+        "width": 415.234375,
+        "height": 649.015625
+      },
+      "caption": {
+        "x": 402.0625,
+        "y": 721.015625,
+        "right": 1037.921875,
+        "bottom": 840,
+        "width": 635.859375,
+        "height": 118.984375
+      },
+      "button": {
+        "x": 1372,
+        "y": 18,
+        "right": 1418,
+        "bottom": 64,
+        "width": 46,
+        "height": 46
+      },
+      "link": {
+        "x": 704.84375,
+        "y": 795.40625,
+        "right": 1032.203125,
+        "bottom": 835.203125,
+        "width": 327.359375,
+        "height": 39.796875
+      },
+      "natural": [
+        1000,
+        1563
+      ],
+      "viewport": [
+        1440,
+        900
+      ],
+      "focus": "lb-close"
+    }
+  },
+  {
+    "engine": "chromium",
+    "width": 1440,
+    "theme": "light",
+    "check": "image credit source and close button fit viewport",
+    "passed": true,
+    "state": {
+      "credit": "Подлинная страница первого псалма с нотами. Женевская Псалтирь, 1562. Bibliothèque de Genève, BGE Cth 2188 BGE Bb 1940, кадр 37 — Les Pseaumes / mis en rime francoise par Clement Marot et Theodore de Besze. Genève : Thomas Courteau pour Antoine Vincent, 1562. Bibliothèque de Genève, BGE Cth 2188 BGE Bb 1940. Public Domain Mark. Кадр 37.",
+      "expected": "Les Pseaumes / mis en rime francoise par Clement Marot et Theodore de Besze. Genève : Thomas Courteau pour Antoine Vincent, 1562. Bibliothèque de Genève, BGE Cth 2188 BGE Bb 1940. Public Domain Mark. Кадр 37.",
+      "source": "https://doi.org/10.3931/e-rara-5796",
+      "sourceVisible": true,
+      "theme": "light",
+      "image": {
+        "x": 512.375,
+        "y": 60,
+        "right": 927.609375,
+        "bottom": 709.015625,
+        "width": 415.234375,
+        "height": 649.015625
+      },
+      "caption": {
+        "x": 402.0625,
+        "y": 721.015625,
+        "right": 1037.921875,
+        "bottom": 840,
+        "width": 635.859375,
+        "height": 118.984375
+      },
+      "button": {
+        "x": 1372,
+        "y": 18,
+        "right": 1418,
+        "bottom": 64,
+        "width": 46,
+        "height": 46
+      },
+      "link": {
+        "x": 704.84375,
+        "y": 795.40625,
+        "right": 1032.203125,
+        "bottom": 835.203125,
+        "width": 327.359375,
+        "height": 39.796875
+      },
+      "natural": [
+        1000,
+        1563
+      ],
+      "viewport": [
+        1440,
+        900
+      ],
+      "focus": "lb-close"
+    }
+  },
+  {
+    "engine": "chromium",
+    "width": 1440,
+    "theme": "light",
+    "check": "source link reachable and focus trapped",
+    "passed": true
+  },
+  {
+    "engine": "chromium",
+    "width": 1440,
+    "theme": "light",
+    "check": "focus restored to real facsimile",
+    "passed": true
+  },
+  {
+    "engine": "chromium",
+    "width": 1440,
+    "theme": "light",
+    "check": "no stale institutional credit on illustration",
+    "passed": true
+  },
+  {
+    "engine": "chromium",
+    "width": 1440,
+    "theme": "dark",
+    "check": "complete institutional credit and canonical DOI",
+    "passed": true,
+    "state": {
+      "credit": "Подлинная страница первого псалма с нотами. Женевская Псалтирь, 1562. Bibliothèque de Genève, BGE Cth 2188 BGE Bb 1940, кадр 37 — Les Pseaumes / mis en rime francoise par Clement Marot et Theodore de Besze. Genève : Thomas Courteau pour Antoine Vincent, 1562. Bibliothèque de Genève, BGE Cth 2188 BGE Bb 1940. Public Domain Mark. Кадр 37.",
+      "expected": "Les Pseaumes / mis en rime francoise par Clement Marot et Theodore de Besze. Genève : Thomas Courteau pour Antoine Vincent, 1562. Bibliothèque de Genève, BGE Cth 2188 BGE Bb 1940. Public Domain Mark. Кадр 37.",
+      "source": "https://doi.org/10.3931/e-rara-5796",
+      "sourceVisible": true,
+      "theme": "dark",
+      "image": {
+        "x": 512.375,
+        "y": 60,
+        "right": 927.609375,
+        "bottom": 709.015625,
+        "width": 415.234375,
+        "height": 649.015625
+      },
+      "caption": {
+        "x": 402.0625,
+        "y": 721.015625,
+        "right": 1037.921875,
+        "bottom": 840,
+        "width": 635.859375,
+        "height": 118.984375
+      },
+      "button": {
+        "x": 1372,
+        "y": 18,
+        "right": 1418,
+        "bottom": 64,
+        "width": 46,
+        "height": 46
+      },
+      "link": {
+        "x": 704.84375,
+        "y": 795.40625,
+        "right": 1032.203125,
+        "bottom": 835.203125,
+        "width": 327.359375,
+        "height": 39.796875
+      },
+      "natural": [
+        1000,
+        1563
+      ],
+      "viewport": [
+        1440,
+        900
+      ],
+      "focus": ""
+    }
+  },
+  {
+    "engine": "chromium",
+    "width": 1440,
+    "theme": "dark",
+    "check": "image credit source and close button fit viewport",
+    "passed": true,
+    "state": {
+      "credit": "Подлинная страница первого псалма с нотами. Женевская Псалтирь, 1562. Bibliothèque de Genève, BGE Cth 2188 BGE Bb 1940, кадр 37 — Les Pseaumes / mis en rime francoise par Clement Marot et Theodore de Besze. Genève : Thomas Courteau pour Antoine Vincent, 1562. Bibliothèque de Genève, BGE Cth 2188 BGE Bb 1940. Public Domain Mark. Кадр 37.",
+      "expected": "Les Pseaumes / mis en rime francoise par Clement Marot et Theodore de Besze. Genève : Thomas Courteau pour Antoine Vincent, 1562. Bibliothèque de Genève, BGE Cth 2188 BGE Bb 1940. Public Domain Mark. Кадр 37.",
+      "source": "https://doi.org/10.3931/e-rara-5796",
+      "sourceVisible": true,
+      "theme": "dark",
+      "image": {
+        "x": 512.375,
+        "y": 60,
+        "right": 927.609375,
+        "bottom": 709.015625,
+        "width": 415.234375,
+        "height": 649.015625
+      },
+      "caption": {
+        "x": 402.0625,
+        "y": 721.015625,
+        "right": 1037.921875,
+        "bottom": 840,
+        "width": 635.859375,
+        "height": 118.984375
+      },
+      "button": {
+        "x": 1372,
+        "y": 18,
+        "right": 1418,
+        "bottom": 64,
+        "width": 46,
+        "height": 46
+      },
+      "link": {
+        "x": 704.84375,
+        "y": 795.40625,
+        "right": 1032.203125,
+        "bottom": 835.203125,
+        "width": 327.359375,
+        "height": 39.796875
+      },
+      "natural": [
+        1000,
+        1563
+      ],
+      "viewport": [
+        1440,
+        900
+      ],
+      "focus": ""
+    }
+  },
+  {
+    "engine": "chromium",
+    "width": 1440,
+    "theme": "dark",
+    "check": "source link reachable and focus trapped",
+    "passed": true
+  },
+  {
+    "engine": "chromium",
+    "width": 1440,
+    "theme": "dark",
+    "check": "focus restored to real facsimile",
+    "passed": false
+  },
+  {
+    "engine": "chromium",
+    "width": 1440,
+    "theme": "dark",
+    "check": "no stale institutional credit on illustration",
+    "passed": true
+  },
+  {
+    "engine": "chromium",
+    "width": 1440,
+    "theme": "sepia",
+    "check": "complete institutional credit and canonical DOI",
+    "passed": true,
+    "state": {
+      "credit": "Подлинная страница первого псалма с нотами. Женевская Псалтирь, 1562. Bibliothèque de Genève, BGE Cth 2188 BGE Bb 1940, кадр 37 — Les Pseaumes / mis en rime francoise par Clement Marot et Theodore de Besze. Genève : Thomas Courteau pour Antoine Vincent, 1562. Bibliothèque de Genève, BGE Cth 2188 BGE Bb 1940. Public Domain Mark. Кадр 37.",
+      "expected": "Les Pseaumes / mis en rime francoise par Clement Marot et Theodore de Besze. Genève : Thomas Courteau pour Antoine Vincent, 1562. Bibliothèque de Genève, BGE Cth 2188 BGE Bb 1940. Public Domain Mark. Кадр 37.",
+      "source": "https://doi.org/10.3931/e-rara-5796",
+      "sourceVisible": true,
+      "theme": "sepia",
+      "image": {
+        "x": 512.375,
+        "y": 60,
+        "right": 927.609375,
+        "bottom": 709.015625,
+        "width": 415.234375,
+        "height": 649.015625
+      },
+      "caption": {
+        "x": 420.078125,
+        "y": 721.015625,
+        "right": 1019.921875,
+        "bottom": 840,
+        "width": 599.84375,
+        "height": 118.984375
+      },
+      "button": {
+        "x": 1372,
+        "y": 18,
+        "right": 1418,
+        "bottom": 64,
+        "width": 46,
+        "height": 46
+      },
+      "link": {
+        "x": 656.8125,
+        "y": 817.203125,
+        "right": 884.5625,
+        "bottom": 837.203125,
+        "width": 227.75,
+        "height": 20
+      },
+      "natural": [
+        1000,
+        1563
+      ],
+      "viewport": [
+        1440,
+        900
+      ],
+      "focus": ""
+    }
+  },
+  {
+    "engine": "chromium",
+    "width": 1440,
+    "theme": "sepia",
+    "check": "image credit source and close button fit viewport",
+    "passed": true,
+    "state": {
+      "credit": "Подлинная страница первого псалма с нотами. Женевская Псалтирь, 1562. Bibliothèque de Genève, BGE Cth 2188 BGE Bb 1940, кадр 37 — Les Pseaumes / mis en rime francoise par Clement Marot et Theodore de Besze. Genève : Thomas Courteau pour Antoine Vincent, 1562. Bibliothèque de Genève, BGE Cth 2188 BGE Bb 1940. Public Domain Mark. Кадр 37.",
+      "expected": "Les Pseaumes / mis en rime francoise par Clement Marot et Theodore de Besze. Genève : Thomas Courteau pour Antoine Vincent, 1562. Bibliothèque de Genève, BGE Cth 2188 BGE Bb 1940. Public Domain Mark. Кадр 37.",
+      "source": "https://doi.org/10.3931/e-rara-5796",
+      "sourceVisible": true,
+      "theme": "sepia",
+      "image": {
+        "x": 512.375,
+        "y": 60,
+        "right": 927.609375,
+        "bottom": 709.015625,
+        "width": 415.234375,
+        "height": 649.015625
+      },
+      "caption": {
+        "x": 420.078125,
+        "y": 721.015625,
+        "right": 1019.921875,
+        "bottom": 840,
+        "width": 599.84375,
+        "height": 118.984375
+      },
+      "button": {
+        "x": 1372,
+        "y": 18,
+        "right": 1418,
+        "bottom": 64,
+        "width": 46,
+        "height": 46
+      },
+      "link": {
+        "x": 656.8125,
+        "y": 817.203125,
+        "right": 884.5625,
+        "bottom": 837.203125,
+        "width": 227.75,
+        "height": 20
+      },
+      "natural": [
+        1000,
+        1563
+      ],
+      "viewport": [
+        1440,
+        900
+      ],
+      "focus": ""
+    }
+  },
+  {
+    "engine": "chromium",
+    "width": 1440,
+    "theme": "sepia",
+    "check": "source link reachable and focus trapped",
+    "passed": false
+  },
+  {
+    "engine": "chromium",
+    "width": 1440,
+    "theme": "sepia",
+    "check": "focus restored to real facsimile",
+    "passed": false
+  },
+  {
+    "engine": "chromium",
+    "width": 1440,
+    "theme": "sepia",
+    "check": "no stale institutional credit on illustration",
+    "passed": true
+  },
+  {
+    "engine": "chromium",
+    "width": 1440,
+    "theme": "all",
+    "check": "runtime resources",
+    "passed": true,
+    "errors": [],
+    "bad": []
+  },
+  {
+    "engine": "webkit",
+    "width": 320,
+    "theme": "light",
+    "check": "complete institutional credit and canonical DOI",
+    "passed": true,
+    "state": {
+      "credit": "Подлинная страница первого псалма с нотами. Женевская Псалтирь, 1562. Bibliothèque de Genève, BGE Cth 2188 BGE Bb 1940, кадр 37 — Les Pseaumes / mis en rime francoise par Clement Marot et Theodore de Besze. Genève : Thomas Courteau pour Antoine Vincent, 1562. Bibliothèque de Genève, BGE Cth 2188 BGE Bb 1940. Public Domain Mark. Кадр 37.",
+      "expected": "Les Pseaumes / mis en rime francoise par Clement Marot et Theodore de Besze. Genève : Thomas Courteau pour Antoine Vincent, 1562. Bibliothèque de Genève, BGE Cth 2188 BGE Bb 1940. Public Domain Mark. Кадр 37.",
+      "source": "https://doi.org/10.3931/e-rara-5796",
+      "sourceVisible": true,
+      "theme": "light",
+      "image": {
+        "x": 96.65625,
+        "y": 60,
+        "right": 223.34375,
+        "bottom": 258.015625,
+        "width": 126.6875,
+        "height": 198.015625
+      },
+      "caption": {
+        "x": 16,
+        "y": 270.015625,
+        "right": 304,
+        "bottom": 507.984375,
+        "width": 288,
+        "height": 237.96875
+      },
+      "button": {
+        "x": 252,
+        "y": 18,
+        "right": 298,
+        "bottom": 64,
+        "width": 46,
+        "height": 46
+      },
+      "link": {
+        "x": 46.38671875,
+        "y": 488.0859375,
+        "right": 273.61328125,
+        "bottom": 504.0859375,
+        "width": 227.2265625,
+        "height": 16
+      },
+      "natural": [
+        1000,
+        1563
+      ],
+      "viewport": [
+        320,
+        568
+      ],
+      "focus": "lb-close"
+    }
+  },
+  {
+    "engine": "webkit",
+    "width": 320,
+    "theme": "light",
+    "check": "image credit source and close button fit viewport",
+    "passed": true,
+    "state": {
+      "credit": "Подлинная страница первого псалма с нотами. Женевская Псалтирь, 1562. Bibliothèque de Genève, BGE Cth 2188 BGE Bb 1940, кадр 37 — Les Pseaumes / mis en rime francoise par Clement Marot et Theodore de Besze. Genève : Thomas Courteau pour Antoine Vincent, 1562. Bibliothèque de Genève, BGE Cth 2188 BGE Bb 1940. Public Domain Mark. Кадр 37.",
+      "expected": "Les Pseaumes / mis en rime francoise par Clement Marot et Theodore de Besze. Genève : Thomas Courteau pour Antoine Vincent, 1562. Bibliothèque de Genève, BGE Cth 2188 BGE Bb 1940. Public Domain Mark. Кадр 37.",
+      "source": "https://doi.org/10.3931/e-rara-5796",
+      "sourceVisible": true,
+      "theme": "light",
+      "image": {
+        "x": 96.65625,
+        "y": 60,
+        "right": 223.34375,
+        "bottom": 258.015625,
+        "width": 126.6875,
+        "height": 198.015625
+      },
+      "caption": {
+        "x": 16,
+        "y": 270.015625,
+        "right": 304,
+        "bottom": 507.984375,
+        "width": 288,
+        "height": 237.96875
+      },
+      "button": {
+        "x": 252,
+        "y": 18,
+        "right": 298,
+        "bottom": 64,
+        "width": 46,
+        "height": 46
+      },
+      "link": {
+        "x": 46.38671875,
+        "y": 488.0859375,
+        "right": 273.61328125,
+        "bottom": 504.0859375,
+        "width": 227.2265625,
+        "height": 16
+      },
+      "natural": [
+        1000,
+        1563
+      ],
+      "viewport": [
+        320,
+        568
+      ],
+      "focus": "lb-close"
+    }
+  },
+  {
+    "engine": "webkit",
+    "width": 320,
+    "theme": "light",
+    "check": "source link reachable and focus trapped",
+    "passed": false
+  },
+  {
+    "engine": "webkit",
+    "width": 320,
+    "theme": "light",
+    "check": "focus restored to real facsimile",
+    "passed": true
+  },
+  {
+    "engine": "webkit",
+    "width": 320,
+    "theme": "light",
+    "check": "no stale institutional credit on illustration",
+    "passed": true
+  },
+  {
+    "engine": "webkit",
+    "width": 320,
+    "theme": "dark",
+    "check": "complete institutional credit and canonical DOI",
+    "passed": true,
+    "state": {
+      "credit": "Подлинная страница первого псалма с нотами. Женевская Псалтирь, 1562. Bibliothèque de Genève, BGE Cth 2188 BGE Bb 1940, кадр 37 — Les Pseaumes / mis en rime francoise par Clement Marot et Theodore de Besze. Genève : Thomas Courteau pour Antoine Vincent, 1562. Bibliothèque de Genève, BGE Cth 2188 BGE Bb 1940. Public Domain Mark. Кадр 37.",
+      "expected": "Les Pseaumes / mis en rime francoise par Clement Marot et Theodore de Besze. Genève : Thomas Courteau pour Antoine Vincent, 1562. Bibliothèque de Genève, BGE Cth 2188 BGE Bb 1940. Public Domain Mark. Кадр 37.",
+      "source": "https://doi.org/10.3931/e-rara-5796",
+      "sourceVisible": true,
+      "theme": "dark",
+      "image": {
+        "x": 96.65625,
+        "y": 60,
+        "right": 223.34375,
+        "bottom": 258.015625,
+        "width": 126.6875,
+        "height": 198.015625
+      },
+      "caption": {
+        "x": 16,
+        "y": 270.015625,
+        "right": 304,
+        "bottom": 507.984375,
+        "width": 288,
+        "height": 237.96875
+      },
+      "button": {
+        "x": 252,
+        "y": 18,
+        "right": 298,
+        "bottom": 64,
+        "width": 46,
+        "height": 46
+      },
+      "link": {
+        "x": 46.38671875,
+        "y": 488.0859375,
+        "right": 273.61328125,
+        "bottom": 504.0859375,
+        "width": 227.2265625,
+        "height": 16
+      },
+      "natural": [
+        1000,
+        1563
+      ],
+      "viewport": [
+        320,
+        568
+      ],
+      "focus": "lb-close"
+    }
+  },
+  {
+    "engine": "webkit",
+    "width": 320,
+    "theme": "dark",
+    "check": "image credit source and close button fit viewport",
+    "passed": true,
+    "state": {
+      "credit": "Подлинная страница первого псалма с нотами. Женевская Псалтирь, 1562. Bibliothèque de Genève, BGE Cth 2188 BGE Bb 1940, кадр 37 — Les Pseaumes / mis en rime francoise par Clement Marot et Theodore de Besze. Genève : Thomas Courteau pour Antoine Vincent, 1562. Bibliothèque de Genève, BGE Cth 2188 BGE Bb 1940. Public Domain Mark. Кадр 37.",
+      "expected": "Les Pseaumes / mis en rime francoise par Clement Marot et Theodore de Besze. Genève : Thomas Courteau pour Antoine Vincent, 1562. Bibliothèque de Genève, BGE Cth 2188 BGE Bb 1940. Public Domain Mark. Кадр 37.",
+      "source": "https://doi.org/10.3931/e-rara-5796",
+      "sourceVisible": true,
+      "theme": "dark",
+      "image": {
+        "x": 96.65625,
+        "y": 60,
+        "right": 223.34375,
+        "bottom": 258.015625,
+        "width": 126.6875,
+        "height": 198.015625
+      },
+      "caption": {
+        "x": 16,
+        "y": 270.015625,
+        "right": 304,
+        "bottom": 507.984375,
+        "width": 288,
+        "height": 237.96875
+      },
+      "button": {
+        "x": 252,
+        "y": 18,
+        "right": 298,
+        "bottom": 64,
+        "width": 46,
+        "height": 46
+      },
+      "link": {
+        "x": 46.38671875,
+        "y": 488.0859375,
+        "right": 273.61328125,
+        "bottom": 504.0859375,
+        "width": 227.2265625,
+        "height": 16
+      },
+      "natural": [
+        1000,
+        1563
+      ],
+      "viewport": [
+        320,
+        568
+      ],
+      "focus": "lb-close"
+    }
+  },
+  {
+    "engine": "webkit",
+    "width": 320,
+    "theme": "dark",
+    "check": "source link reachable and focus trapped",
+    "passed": false
+  },
+  {
+    "engine": "webkit",
+    "width": 320,
+    "theme": "dark",
+    "check": "focus restored to real facsimile",
+    "passed": true
+  },
+  {
+    "engine": "webkit",
+    "width": 320,
+    "theme": "dark",
+    "check": "no stale institutional credit on illustration",
+    "passed": true
+  },
+  {
+    "engine": "webkit",
+    "width": 320,
+    "theme": "sepia",
+    "check": "complete institutional credit and canonical DOI",
+    "passed": true,
+    "state": {
+      "credit": "Подлинная страница первого псалма с нотами. Женевская Псалтирь, 1562. Bibliothèque de Genève, BGE Cth 2188 BGE Bb 1940, кадр 37 — Les Pseaumes / mis en rime francoise par Clement Marot et Theodore de Besze. Genève : Thomas Courteau pour Antoine Vincent, 1562. Bibliothèque de Genève, BGE Cth 2188 BGE Bb 1940. Public Domain Mark. Кадр 37.",
+      "expected": "Les Pseaumes / mis en rime francoise par Clement Marot et Theodore de Besze. Genève : Thomas Courteau pour Antoine Vincent, 1562. Bibliothèque de Genève, BGE Cth 2188 BGE Bb 1940. Public Domain Mark. Кадр 37.",
+      "source": "https://doi.org/10.3931/e-rara-5796",
+      "sourceVisible": true,
+      "theme": "sepia",
+      "image": {
+        "x": 96.65625,
+        "y": 60,
+        "right": 223.34375,
+        "bottom": 258.015625,
+        "width": 126.6875,
+        "height": 198.015625
+      },
+      "caption": {
+        "x": 16,
+        "y": 270.015625,
+        "right": 304,
+        "bottom": 507.984375,
+        "width": 288,
+        "height": 237.96875
+      },
+      "button": {
+        "x": 252,
+        "y": 18,
+        "right": 298,
+        "bottom": 64,
+        "width": 46,
+        "height": 46
+      },
+      "link": {
+        "x": 46.124107360839844,
+        "y": 486.0859375,
+        "right": 273.8758773803711,
+        "bottom": 506.0859375,
+        "width": 227.75177001953125,
+        "height": 20
+      },
+      "natural": [
+        1000,
+        1563
+      ],
+      "viewport": [
+        320,
+        568
+      ],
+      "focus": "lb-close"
+    }
+  },
+  {
+    "engine": "webkit",
+    "width": 320,
+    "theme": "sepia",
+    "check": "image credit source and close button fit viewport",
+    "passed": true,
+    "state": {
+      "credit": "Подлинная страница первого псалма с нотами. Женевская Псалтирь, 1562. Bibliothèque de Genève, BGE Cth 2188 BGE Bb 1940, кадр 37 — Les Pseaumes / mis en rime francoise par Clement Marot et Theodore de Besze. Genève : Thomas Courteau pour Antoine Vincent, 1562. Bibliothèque de Genève, BGE Cth 2188 BGE Bb 1940. Public Domain Mark. Кадр 37.",
+      "expected": "Les Pseaumes / mis en rime francoise par Clement Marot et Theodore de Besze. Genève : Thomas Courteau pour Antoine Vincent, 1562. Bibliothèque de Genève, BGE Cth 2188 BGE Bb 1940. Public Domain Mark. Кадр 37.",
+      "source": "https://doi.org/10.3931/e-rara-5796",
+      "sourceVisible": true,
+      "theme": "sepia",
+      "image": {
+        "x": 96.65625,
+        "y": 60,
+        "right": 223.34375,
+        "bottom": 258.015625,
+        "width": 126.6875,
+        "height": 198.015625
+      },
+      "caption": {
+        "x": 16,
+        "y": 270.015625,
+        "right": 304,
+        "bottom": 507.984375,
+        "width": 288,
+        "height": 237.96875
+      },
+      "button": {
+        "x": 252,
+        "y": 18,
+        "right": 298,
+        "bottom": 64,
+        "width": 46,
+        "height": 46
+      },
+      "link": {
+        "x": 46.124107360839844,
+        "y": 486.0859375,
+        "right": 273.8758773803711,
+        "bottom": 506.0859375,
+        "width": 227.75177001953125,
+        "height": 20
+      },
+      "natural": [
+        1000,
+        1563
+      ],
+      "viewport": [
+        320,
+        568
+      ],
+      "focus": "lb-close"
+    }
+  },
+  {
+    "engine": "webkit",
+    "width": 320,
+    "theme": "sepia",
+    "check": "source link reachable and focus trapped",
+    "passed": false
+  },
+  {
+    "engine": "webkit",
+    "width": 320,
+    "theme": "sepia",
+    "check": "focus restored to real facsimile",
+    "passed": false
+  },
+  {
+    "engine": "webkit",
+    "width": 320,
+    "theme": "sepia",
+    "check": "no stale institutional credit on illustration",
+    "passed": true
+  },
+  {
+    "engine": "webkit",
+    "width": 320,
+    "theme": "all",
+    "check": "runtime resources",
+    "passed": true,
+    "errors": [],
+    "bad": []
+  },
+  {
+    "engine": "webkit",
+    "width": 390,
+    "theme": "light",
+    "check": "complete institutional credit and canonical DOI",
+    "passed": true,
+    "state": {
+      "credit": "Подлинная страница первого псалма с нотами. Женевская Псалтирь, 1562. Bibliothèque de Genève, BGE Cth 2188 BGE Bb 1940, кадр 37 — Les Pseaumes / mis en rime francoise par Clement Marot et Theodore de Besze. Genève : Thomas Courteau pour Antoine Vincent, 1562. Bibliothèque de Genève, BGE Cth 2188 BGE Bb 1940. Public Domain Mark. Кадр 37.",
+      "expected": "Les Pseaumes / mis en rime francoise par Clement Marot et Theodore de Besze. Genève : Thomas Courteau pour Antoine Vincent, 1562. Bibliothèque de Genève, BGE Cth 2188 BGE Bb 1940. Public Domain Mark. Кадр 37.",
+      "source": "https://doi.org/10.3931/e-rara-5796",
+      "sourceVisible": true,
+      "theme": "light",
+      "image": {
+        "x": 28.140625,
+        "y": 60,
+        "right": 361.859375,
+        "bottom": 581.609375,
+        "width": 333.71875,
+        "height": 521.609375
+      },
+      "caption": {
+        "x": 19.5,
+        "y": 593.609375,
+        "right": 370.5,
+        "bottom": 783.984375,
+        "width": 351,
+        "height": 190.375
+      },
+      "button": {
+        "x": 322,
+        "y": 18,
+        "right": 368,
+        "bottom": 64,
+        "width": 46,
+        "height": 46
+      },
+      "link": {
+        "x": 81.38671875,
+        "y": 764.0859375,
+        "right": 308.61328125,
+        "bottom": 780.0859375,
+        "width": 227.2265625,
+        "height": 16
+      },
+      "natural": [
+        1000,
+        1563
+      ],
+      "viewport": [
+        390,
+        844
+      ],
+      "focus": "lb-close"
+    }
+  },
+  {
+    "engine": "webkit",
+    "width": 390,
+    "theme": "light",
+    "check": "image credit source and close button fit viewport",
+    "passed": true,
+    "state": {
+      "credit": "Подлинная страница первого псалма с нотами. Женевская Псалтирь, 1562. Bibliothèque de Genève, BGE Cth 2188 BGE Bb 1940, кадр 37 — Les Pseaumes / mis en rime francoise par Clement Marot et Theodore de Besze. Genève : Thomas Courteau pour Antoine Vincent, 1562. Bibliothèque de Genève, BGE Cth 2188 BGE Bb 1940. Public Domain Mark. Кадр 37.",
+      "expected": "Les Pseaumes / mis en rime francoise par Clement Marot et Theodore de Besze. Genève : Thomas Courteau pour Antoine Vincent, 1562. Bibliothèque de Genève, BGE Cth 2188 BGE Bb 1940. Public Domain Mark. Кадр 37.",
+      "source": "https://doi.org/10.3931/e-rara-5796",
+      "sourceVisible": true,
+      "theme": "light",
+      "image": {
+        "x": 28.140625,
+        "y": 60,
+        "right": 361.859375,
+        "bottom": 581.609375,
+        "width": 333.71875,
+        "height": 521.609375
+      },
+      "caption": {
+        "x": 19.5,
+        "y": 593.609375,
+        "right": 370.5,
+        "bottom": 783.984375,
+        "width": 351,
+        "height": 190.375
+      },
+      "button": {
+        "x": 322,
+        "y": 18,
+        "right": 368,
+        "bottom": 64,
+        "width": 46,
+        "height": 46
+      },
+      "link": {
+        "x": 81.38671875,
+        "y": 764.0859375,
+        "right": 308.61328125,
+        "bottom": 780.0859375,
+        "width": 227.2265625,
+        "height": 16
+      },
+      "natural": [
+        1000,
+        1563
+      ],
+      "viewport": [
+        390,
+        844
+      ],
+      "focus": "lb-close"
+    }
+  },
+  {
+    "engine": "webkit",
+    "width": 390,
+    "theme": "light",
+    "check": "source link reachable and focus trapped",
+    "passed": false
+  },
+  {
+    "engine": "webkit",
+    "width": 390,
+    "theme": "light",
+    "check": "focus restored to real facsimile",
+    "passed": true
+  },
+  {
+    "engine": "webkit",
+    "width": 390,
+    "theme": "light",
+    "check": "no stale institutional credit on illustration",
+    "passed": true
+  },
+  {
+    "engine": "webkit",
+    "width": 390,
+    "theme": "dark",
+    "check": "complete institutional credit and canonical DOI",
+    "passed": true,
+    "state": {
+      "credit": "Подлинная страница первого псалма с нотами. Женевская Псалтирь, 1562. Bibliothèque de Genève, BGE Cth 2188 BGE Bb 1940, кадр 37 — Les Pseaumes / mis en rime francoise par Clement Marot et Theodore de Besze. Genève : Thomas Courteau pour Antoine Vincent, 1562. Bibliothèque de Genève, BGE Cth 2188 BGE Bb 1940. Public Domain Mark. Кадр 37.",
+      "expected": "Les Pseaumes / mis en rime francoise par Clement Marot et Theodore de Besze. Genève : Thomas Courteau pour Antoine Vincent, 1562. Bibliothèque de Genève, BGE Cth 2188 BGE Bb 1940. Public Domain Mark. Кадр 37.",
+      "source": "https://doi.org/10.3931/e-rara-5796",
+      "sourceVisible": true,
+      "theme": "dark",
+      "image": {
+        "x": 28.140625,
+        "y": 60,
+        "right": 361.859375,
+        "bottom": 581.609375,
+        "width": 333.71875,
+        "height": 521.609375
+      },
+      "caption": {
+        "x": 19.5,
+        "y": 593.609375,
+        "right": 370.5,
+        "bottom": 783.984375,
+        "width": 351,
+        "height": 190.375
+      },
+      "button": {
+        "x": 322,
+        "y": 18,
+        "right": 368,
+        "bottom": 64,
+        "width": 46,
+        "height": 46
+      },
+      "link": {
+        "x": 81.38671875,
+        "y": 764.0859375,
+        "right": 308.61328125,
+        "bottom": 780.0859375,
+        "width": 227.2265625,
+        "height": 16
+      },
+      "natural": [
+        1000,
+        1563
+      ],
+      "viewport": [
+        390,
+        844
+      ],
+      "focus": "lb-close"
+    }
+  },
+  {
+    "engine": "webkit",
+    "width": 390,
+    "theme": "dark",
+    "check": "image credit source and close button fit viewport",
+    "passed": true,
+    "state": {
+      "credit": "Подлинная страница первого псалма с нотами. Женевская Псалтирь, 1562. Bibliothèque de Genève, BGE Cth 2188 BGE Bb 1940, кадр 37 — Les Pseaumes / mis en rime francoise par Clement Marot et Theodore de Besze. Genève : Thomas Courteau pour Antoine Vincent, 1562. Bibliothèque de Genève, BGE Cth 2188 BGE Bb 1940. Public Domain Mark. Кадр 37.",
+      "expected": "Les Pseaumes / mis en rime francoise par Clement Marot et Theodore de Besze. Genève : Thomas Courteau pour Antoine Vincent, 1562. Bibliothèque de Genève, BGE Cth 2188 BGE Bb 1940. Public Domain Mark. Кадр 37.",
+      "source": "https://doi.org/10.3931/e-rara-5796",
+      "sourceVisible": true,
+      "theme": "dark",
+      "image": {
+        "x": 28.140625,
+        "y": 60,
+        "right": 361.859375,
+        "bottom": 581.609375,
+        "width": 333.71875,
+        "height": 521.609375
+      },
+      "caption": {
+        "x": 19.5,
+        "y": 593.609375,
+        "right": 370.5,
+        "bottom": 783.984375,
+        "width": 351,
+        "height": 190.375
+      },
+      "button": {
+        "x": 322,
+        "y": 18,
+        "right": 368,
+        "bottom": 64,
+        "width": 46,
+        "height": 46
+      },
+      "link": {
+        "x": 81.38671875,
+        "y": 764.0859375,
+        "right": 308.61328125,
+        "bottom": 780.0859375,
+        "width": 227.2265625,
+        "height": 16
+      },
+      "natural": [
+        1000,
+        1563
+      ],
+      "viewport": [
+        390,
+        844
+      ],
+      "focus": "lb-close"
+    }
+  },
+  {
+    "engine": "webkit",
+    "width": 390,
+    "theme": "dark",
+    "check": "source link reachable and focus trapped",
+    "passed": false
+  },
+  {
+    "engine": "webkit",
+    "width": 390,
+    "theme": "dark",
+    "check": "focus restored to real facsimile",
+    "passed": true
+  },
+  {
+    "engine": "webkit",
+    "width": 390,
+    "theme": "dark",
+    "check": "no stale institutional credit on illustration",
+    "passed": true
+  },
+  {
+    "engine": "webkit",
+    "width": 390,
+    "theme": "sepia",
+    "check": "complete institutional credit and canonical DOI",
+    "passed": true,
+    "state": {
+      "credit": "Подлинная страница первого псалма с нотами. Женевская Псалтирь, 1562. Bibliothèque de Genève, BGE Cth 2188 BGE Bb 1940, кадр 37 — Les Pseaumes / mis en rime francoise par Clement Marot et Theodore de Besze. Genève : Thomas Courteau pour Antoine Vincent, 1562. Bibliothèque de Genève, BGE Cth 2188 BGE Bb 1940. Public Domain Mark. Кадр 37.",
+      "expected": "Les Pseaumes / mis en rime francoise par Clement Marot et Theodore de Besze. Genève : Thomas Courteau pour Antoine Vincent, 1562. Bibliothèque de Genève, BGE Cth 2188 BGE Bb 1940. Public Domain Mark. Кадр 37.",
+      "source": "https://doi.org/10.3931/e-rara-5796",
+      "sourceVisible": true,
+      "theme": "sepia",
+      "image": {
+        "x": 28.140625,
+        "y": 60,
+        "right": 361.859375,
+        "bottom": 581.609375,
+        "width": 333.71875,
+        "height": 521.609375
+      },
+      "caption": {
+        "x": 19.5,
+        "y": 593.609375,
+        "right": 370.5,
+        "bottom": 783.984375,
+        "width": 351,
+        "height": 190.375
+      },
+      "button": {
+        "x": 322,
+        "y": 18,
+        "right": 368,
+        "bottom": 64,
+        "width": 46,
+        "height": 46
+      },
+      "link": {
+        "x": 110.0690689086914,
+        "y": 762.0859375,
+        "right": 337.8208694458008,
+        "bottom": 782.0859375,
+        "width": 227.75180053710938,
+        "height": 20
+      },
+      "natural": [
+        1000,
+        1563
+      ],
+      "viewport": [
+        390,
+        844
+      ],
+      "focus": "lb-close"
+    }
+  },
+  {
+    "engine": "webkit",
+    "width": 390,
+    "theme": "sepia",
+    "check": "image credit source and close button fit viewport",
+    "passed": true,
+    "state": {
+      "credit": "Подлинная страница первого псалма с нотами. Женевская Псалтирь, 1562. Bibliothèque de Genève, BGE Cth 2188 BGE Bb 1940, кадр 37 — Les Pseaumes / mis en rime francoise par Clement Marot et Theodore de Besze. Genève : Thomas Courteau pour Antoine Vincent, 1562. Bibliothèque de Genève, BGE Cth 2188 BGE Bb 1940. Public Domain Mark. Кадр 37.",
+      "expected": "Les Pseaumes / mis en rime francoise par Clement Marot et Theodore de Besze. Genève : Thomas Courteau pour Antoine Vincent, 1562. Bibliothèque de Genève, BGE Cth 2188 BGE Bb 1940. Public Domain Mark. Кадр 37.",
+      "source": "https://doi.org/10.3931/e-rara-5796",
+      "sourceVisible": true,
+      "theme": "sepia",
+      "image": {
+        "x": 28.140625,
+        "y": 60,
+        "right": 361.859375,
+        "bottom": 581.609375,
+        "width": 333.71875,
+        "height": 521.609375
+      },
+      "caption": {
+        "x": 19.5,
+        "y": 593.609375,
+        "right": 370.5,
+        "bottom": 783.984375,
+        "width": 351,
+        "height": 190.375
+      },
+      "button": {
+        "x": 322,
+        "y": 18,
+        "right": 368,
+        "bottom": 64,
+        "width": 46,
+        "height": 46
+      },
+      "link": {
+        "x": 110.0690689086914,
+        "y": 762.0859375,
+        "right": 337.8208694458008,
+        "bottom": 782.0859375,
+        "width": 227.75180053710938,
+        "height": 20
+      },
+      "natural": [
+        1000,
+        1563
+      ],
+      "viewport": [
+        390,
+        844
+      ],
+      "focus": "lb-close"
+    }
+  },
+  {
+    "engine": "webkit",
+    "width": 390,
+    "theme": "sepia",
+    "check": "source link reachable and focus trapped",
+    "passed": false
+  },
+  {
+    "engine": "webkit",
+    "width": 390,
+    "theme": "sepia",
+    "check": "focus restored to real facsimile",
+    "passed": true
+  },
+  {
+    "engine": "webkit",
+    "width": 390,
+    "theme": "sepia",
+    "check": "no stale institutional credit on illustration",
+    "passed": true
+  },
+  {
+    "engine": "webkit",
+    "width": 390,
+    "theme": "all",
+    "check": "runtime resources",
+    "passed": true,
+    "errors": [],
+    "bad": []
+  },
+  {
+    "engine": "webkit",
+    "width": 1440,
+    "theme": "light",
+    "check": "complete institutional credit and canonical DOI",
+    "passed": true,
+    "state": {
+      "credit": "Подлинная страница первого псалма с нотами. Женевская Псалтирь, 1562. Bibliothèque de Genève, BGE Cth 2188 BGE Bb 1940, кадр 37 — Les Pseaumes / mis en rime francoise par Clement Marot et Theodore de Besze. Genève : Thomas Courteau pour Antoine Vincent, 1562. Bibliothèque de Genève, BGE Cth 2188 BGE Bb 1940. Public Domain Mark. Кадр 37.",
+      "expected": "Les Pseaumes / mis en rime francoise par Clement Marot et Theodore de Besze. Genève : Thomas Courteau pour Antoine Vincent, 1562. Bibliothèque de Genève, BGE Cth 2188 BGE Bb 1940. Public Domain Mark. Кадр 37.",
+      "source": "https://doi.org/10.3931/e-rara-5796",
+      "sourceVisible": true,
+      "theme": "light",
+      "image": {
+        "x": 512.375,
+        "y": 60,
+        "right": 927.609375,
+        "bottom": 709.015625,
+        "width": 415.234375,
+        "height": 649.015625
+      },
+      "caption": {
+        "x": 402.0625,
+        "y": 721.015625,
+        "right": 1037.921875,
+        "bottom": 840,
+        "width": 635.859375,
+        "height": 118.984375
+      },
+      "button": {
+        "x": 1372,
+        "y": 18,
+        "right": 1418,
+        "bottom": 64,
+        "width": 46,
+        "height": 46
+      },
+      "link": {
+        "x": 704.85400390625,
+        "y": 796.3046875,
+        "right": 1032.19970703125,
+        "bottom": 836.1015625,
+        "width": 327.345703125,
+        "height": 39.796875
+      },
+      "natural": [
+        1000,
+        1563
+      ],
+      "viewport": [
+        1440,
+        900
+      ],
+      "focus": "lb-close"
+    }
+  },
+  {
+    "engine": "webkit",
+    "width": 1440,
+    "theme": "light",
+    "check": "image credit source and close button fit viewport",
+    "passed": true,
+    "state": {
+      "credit": "Подлинная страница первого псалма с нотами. Женевская Псалтирь, 1562. Bibliothèque de Genève, BGE Cth 2188 BGE Bb 1940, кадр 37 — Les Pseaumes / mis en rime francoise par Clement Marot et Theodore de Besze. Genève : Thomas Courteau pour Antoine Vincent, 1562. Bibliothèque de Genève, BGE Cth 2188 BGE Bb 1940. Public Domain Mark. Кадр 37.",
+      "expected": "Les Pseaumes / mis en rime francoise par Clement Marot et Theodore de Besze. Genève : Thomas Courteau pour Antoine Vincent, 1562. Bibliothèque de Genève, BGE Cth 2188 BGE Bb 1940. Public Domain Mark. Кадр 37.",
+      "source": "https://doi.org/10.3931/e-rara-5796",
+      "sourceVisible": true,
+      "theme": "light",
+      "image": {
+        "x": 512.375,
+        "y": 60,
+        "right": 927.609375,
+        "bottom": 709.015625,
+        "width": 415.234375,
+        "height": 649.015625
+      },
+      "caption": {
+        "x": 402.0625,
+        "y": 721.015625,
+        "right": 1037.921875,
+        "bottom": 840,
+        "width": 635.859375,
+        "height": 118.984375
+      },
+      "button": {
+        "x": 1372,
+        "y": 18,
+        "right": 1418,
+        "bottom": 64,
+        "width": 46,
+        "height": 46
+      },
+      "link": {
+        "x": 704.85400390625,
+        "y": 796.3046875,
+        "right": 1032.19970703125,
+        "bottom": 836.1015625,
+        "width": 327.345703125,
+        "height": 39.796875
+      },
+      "natural": [
+        1000,
+        1563
+      ],
+      "viewport": [
+        1440,
+        900
+      ],
+      "focus": "lb-close"
+    }
+  },
+  {
+    "engine": "webkit",
+    "width": 1440,
+    "theme": "light",
+    "check": "source link reachable and focus trapped",
+    "passed": false
+  },
+  {
+    "engine": "webkit",
+    "width": 1440,
+    "theme": "light",
+    "check": "focus restored to real facsimile",
+    "passed": true
+  },
+  {
+    "engine": "webkit",
+    "width": 1440,
+    "theme": "light",
+    "check": "no stale institutional credit on illustration",
+    "passed": true
+  },
+  {
+    "engine": "webkit",
+    "width": 1440,
+    "theme": "dark",
+    "check": "complete institutional credit and canonical DOI",
+    "passed": true,
+    "state": {
+      "credit": "Подлинная страница первого псалма с нотами. Женевская Псалтирь, 1562. Bibliothèque de Genève, BGE Cth 2188 BGE Bb 1940, кадр 37 — Les Pseaumes / mis en rime francoise par Clement Marot et Theodore de Besze. Genève : Thomas Courteau pour Antoine Vincent, 1562. Bibliothèque de Genève, BGE Cth 2188 BGE Bb 1940. Public Domain Mark. Кадр 37.",
+      "expected": "Les Pseaumes / mis en rime francoise par Clement Marot et Theodore de Besze. Genève : Thomas Courteau pour Antoine Vincent, 1562. Bibliothèque de Genève, BGE Cth 2188 BGE Bb 1940. Public Domain Mark. Кадр 37.",
+      "source": "https://doi.org/10.3931/e-rara-5796",
+      "sourceVisible": true,
+      "theme": "dark",
+      "image": {
+        "x": 512.375,
+        "y": 60,
+        "right": 927.609375,
+        "bottom": 709.015625,
+        "width": 415.234375,
+        "height": 649.015625
+      },
+      "caption": {
+        "x": 402.0625,
+        "y": 721.015625,
+        "right": 1037.921875,
+        "bottom": 840,
+        "width": 635.859375,
+        "height": 118.984375
+      },
+      "button": {
+        "x": 1372,
+        "y": 18,
+        "right": 1418,
+        "bottom": 64,
+        "width": 46,
+        "height": 46
+      },
+      "link": {
+        "x": 704.85400390625,
+        "y": 796.3046875,
+        "right": 1032.19970703125,
+        "bottom": 836.1015625,
+        "width": 327.345703125,
+        "height": 39.796875
+      },
+      "natural": [
+        1000,
+        1563
+      ],
+      "viewport": [
+        1440,
+        900
+      ],
+      "focus": "lb-close"
+    }
+  },
+  {
+    "engine": "webkit",
+    "width": 1440,
+    "theme": "dark",
+    "check": "image credit source and close button fit viewport",
+    "passed": true,
+    "state": {
+      "credit": "Подлинная страница первого псалма с нотами. Женевская Псалтирь, 1562. Bibliothèque de Genève, BGE Cth 2188 BGE Bb 1940, кадр 37 — Les Pseaumes / mis en rime francoise par Clement Marot et Theodore de Besze. Genève : Thomas Courteau pour Antoine Vincent, 1562. Bibliothèque de Genève, BGE Cth 2188 BGE Bb 1940. Public Domain Mark. Кадр 37.",
+      "expected": "Les Pseaumes / mis en rime francoise par Clement Marot et Theodore de Besze. Genève : Thomas Courteau pour Antoine Vincent, 1562. Bibliothèque de Genève, BGE Cth 2188 BGE Bb 1940. Public Domain Mark. Кадр 37.",
+      "source": "https://doi.org/10.3931/e-rara-5796",
+      "sourceVisible": true,
+      "theme": "dark",
+      "image": {
+        "x": 512.375,
+        "y": 60,
+        "right": 927.609375,
+        "bottom": 709.015625,
+        "width": 415.234375,
+        "height": 649.015625
+      },
+      "caption": {
+        "x": 402.0625,
+        "y": 721.015625,
+        "right": 1037.921875,
+        "bottom": 840,
+        "width": 635.859375,
+        "height": 118.984375
+      },
+      "button": {
+        "x": 1372,
+        "y": 18,
+        "right": 1418,
+        "bottom": 64,
+        "width": 46,
+        "height": 46
+      },
+      "link": {
+        "x": 704.85400390625,
+        "y": 796.3046875,
+        "right": 1032.19970703125,
+        "bottom": 836.1015625,
+        "width": 327.345703125,
+        "height": 39.796875
+      },
+      "natural": [
+        1000,
+        1563
+      ],
+      "viewport": [
+        1440,
+        900
+      ],
+      "focus": "lb-close"
+    }
+  },
+  {
+    "engine": "webkit",
+    "width": 1440,
+    "theme": "dark",
+    "check": "source link reachable and focus trapped",
+    "passed": false
+  },
+  {
+    "engine": "webkit",
+    "width": 1440,
+    "theme": "dark",
+    "check": "focus restored to real facsimile",
+    "passed": true
+  },
+  {
+    "engine": "webkit",
+    "width": 1440,
+    "theme": "dark",
+    "check": "no stale institutional credit on illustration",
+    "passed": true
+  },
+  {
+    "engine": "webkit",
+    "width": 1440,
+    "theme": "sepia",
+    "check": "complete institutional credit and canonical DOI",
+    "passed": true,
+    "state": {
+      "credit": "Подлинная страница первого псалма с нотами. Женевская Псалтирь, 1562. Bibliothèque de Genève, BGE Cth 2188 BGE Bb 1940, кадр 37 — Les Pseaumes / mis en rime francoise par Clement Marot et Theodore de Besze. Genève : Thomas Courteau pour Antoine Vincent, 1562. Bibliothèque de Genève, BGE Cth 2188 BGE Bb 1940. Public Domain Mark. Кадр 37.",
+      "expected": "Les Pseaumes / mis en rime francoise par Clement Marot et Theodore de Besze. Genève : Thomas Courteau pour Antoine Vincent, 1562. Bibliothèque de Genève, BGE Cth 2188 BGE Bb 1940. Public Domain Mark. Кадр 37.",
+      "source": "https://doi.org/10.3931/e-rara-5796",
+      "sourceVisible": true,
+      "theme": "sepia",
+      "image": {
+        "x": 512.375,
+        "y": 60,
+        "right": 927.609375,
+        "bottom": 709.015625,
+        "width": 415.234375,
+        "height": 649.015625
+      },
+      "caption": {
+        "x": 420.078125,
+        "y": 721.015625,
+        "right": 1019.921875,
+        "bottom": 840,
+        "width": 599.84375,
+        "height": 118.984375
+      },
+      "button": {
+        "x": 1372,
+        "y": 18,
+        "right": 1418,
+        "bottom": 64,
+        "width": 46,
+        "height": 46
+      },
+      "link": {
+        "x": 656.8040771484375,
+        "y": 818.1015625,
+        "right": 884.5558471679688,
+        "bottom": 838.1015625,
+        "width": 227.75177001953125,
+        "height": 20
+      },
+      "natural": [
+        1000,
+        1563
+      ],
+      "viewport": [
+        1440,
+        900
+      ],
+      "focus": "lb-close"
+    }
+  },
+  {
+    "engine": "webkit",
+    "width": 1440,
+    "theme": "sepia",
+    "check": "image credit source and close button fit viewport",
+    "passed": true,
+    "state": {
+      "credit": "Подлинная страница первого псалма с нотами. Женевская Псалтирь, 1562. Bibliothèque de Genève, BGE Cth 2188 BGE Bb 1940, кадр 37 — Les Pseaumes / mis en rime francoise par Clement Marot et Theodore de Besze. Genève : Thomas Courteau pour Antoine Vincent, 1562. Bibliothèque de Genève, BGE Cth 2188 BGE Bb 1940. Public Domain Mark. Кадр 37.",
+      "expected": "Les Pseaumes / mis en rime francoise par Clement Marot et Theodore de Besze. Genève : Thomas Courteau pour Antoine Vincent, 1562. Bibliothèque de Genève, BGE Cth 2188 BGE Bb 1940. Public Domain Mark. Кадр 37.",
+      "source": "https://doi.org/10.3931/e-rara-5796",
+      "sourceVisible": true,
+      "theme": "sepia",
+      "image": {
+        "x": 512.375,
+        "y": 60,
+        "right": 927.609375,
+        "bottom": 709.015625,
+        "width": 415.234375,
+        "height": 649.015625
+      },
+      "caption": {
+        "x": 420.078125,
+        "y": 721.015625,
+        "right": 1019.921875,
+        "bottom": 840,
+        "width": 599.84375,
+        "height": 118.984375
+      },
+      "button": {
+        "x": 1372,
+        "y": 18,
+        "right": 1418,
+        "bottom": 64,
+        "width": 46,
+        "height": 46
+      },
+      "link": {
+        "x": 656.8040771484375,
+        "y": 818.1015625,
+        "right": 884.5558471679688,
+        "bottom": 838.1015625,
+        "width": 227.75177001953125,
+        "height": 20
+      },
+      "natural": [
+        1000,
+        1563
+      ],
+      "viewport": [
+        1440,
+        900
+      ],
+      "focus": "lb-close"
+    }
+  },
+  {
+    "engine": "webkit",
+    "width": 1440,
+    "theme": "sepia",
+    "check": "source link reachable and focus trapped",
+    "passed": false
+  },
+  {
+    "engine": "webkit",
+    "width": 1440,
+    "theme": "sepia",
+    "check": "focus restored to real facsimile",
+    "passed": true
+  },
+  {
+    "engine": "webkit",
+    "width": 1440,
+    "theme": "sepia",
+    "check": "no stale institutional credit on illustration",
+    "passed": true
+  },
+  {
+    "engine": "webkit",
+    "width": 1440,
+    "theme": "all",
+    "check": "runtime resources",
+    "passed": true,
+    "errors": [],
+    "bad": []
+  }
+]

@@ -1,0 +1,28 @@
+{
+  "source": "6a895c3bd78ec672f23745eff7b65439c25871f3",
+  "main": "b17c05666f3c4479781d4f6b7f8e73eab228b5f7",
+  "arena": "0c511b3c8f295e146178671cd826386ff7c0a148",
+  "counts": {
+    "archive-final": 96,
+    "dialog-final": 24,
+    "resource-final": 15,
+    "navigation-final": 167,
+    "og": 3,
+    "routing": 12
+  },
+  "total": 317,
+  "production": false,
+  "hashBasis": "Staged Git blob bytes",
+  "files": {
+    "w21-archive-final-report.json": "1193c54120967447409bc81ea53ee38da5426a487a88338a3285ebc7b3b642f7",
+    "w21-archive-initial-report.json": "7075f839a354a6bedc87588c6ba7f7103246b827d0a114b238e612c7470c3545",
+    "w21-archive-viewport.jpg": "36bf739f25d4873164ecd8115b4ee754e0c1eb9a9f73257e2fd0c155d2f35090",
+    "w21-dialog-final-report.json": "e2c58cbd509d519a723ef3f39b17339cf6d0a8b4229fed8ef462888da8cec131",
+    "w21-focus-probe-report.json": "7b6553837205e031de3a216e8c60fb4b300012545b8edcd8d4694ab624e9b5bf",
+    "w21-navigation-final-report.json": "627743869066cbd5295ce89e0e4af2c49faa5d61fa9bbc6b9033d6d7cc0c0298",
+    "w21-og-report.json": "a7582159f1f0ff62ff53d21fde0998a00393f27c6111e3333d7cfda738cda08f",
+    "w21-og-viewport.jpg": "8cbf2bd9a94e1ad18561aa6715228ac6139f39159dbfc46cf8e78c2b7a6e0b48",
+    "w21-resource-final-report.json": "7254a651d25511cb8500f7f5ecf18f8ff0788a30e7a5e03d6c86647829a455b9",
+    "w21-routing.log": "64791f97d74a9faba2b9c1e0929da3e95d996fa0982f7805b151a97cb73abcf9"
+  }
+}

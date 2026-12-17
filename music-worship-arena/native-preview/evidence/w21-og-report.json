@@ -1,0 +1,32 @@
+[
+  {
+    "path": "music-worship-arena/music/img/hero-organ-og-1200x675.jpg",
+    "format": "JPEG",
+    "width": 1200,
+    "height": 675,
+    "bytes": 268330,
+    "sha256": "5430ddf6fbd4a37617d3ce86465af32ddf767c5b612bc74b41bbbce44972e56e",
+    "stagedEqual": true,
+    "pass": true
+  },
+  {
+    "path": "music-worship-arena/music/img/ot-instruments-og-1200x675.jpg",
+    "format": "JPEG",
+    "width": 1200,
+    "height": 675,
+    "bytes": 268384,
+    "sha256": "660f410ca5f728028e9531f3e4cc0dc5f5ed19dc98db6564e25b43c3dc1e443d",
+    "stagedEqual": true,
+    "pass": true
+  },
+  {
+    "path": "music-worship-arena/music/psalms/img/printed-psalter-og-1200x675.jpg",
+    "format": "JPEG",
+    "width": 1200,
+    "height": 675,
+    "bytes": 422171,
+    "sha256": "3b642985379556f3243cd4911fe0e6e53dbbc4695ea9a486e5063202eb927948",
+    "stagedEqual": true,
+    "pass": true
+  }
+]
