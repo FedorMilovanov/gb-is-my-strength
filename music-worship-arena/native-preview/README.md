@@ -163,3 +163,5 @@ W19 source gates: Reader Preferences foundation (80 Astro heads, 58 legacy docum
 ### W28 ? explicit editorial draft identity
 
 W27 reversible editorial review has been adopted into the local preview candidate only. The historical fixture remains byte-identical. The versioned iustin-editorial-contract.json now binds the archived fixture, extracted original body, exact active draft, eight anchors and deterministic reading estimate independently. The source copy remains byte-for-byte; the old equality-only path is retained for historical fixtures. The revised article counts 858 words by Unicode letter sequences (including bibliography and imprint, excluding demo note), at 180 wpm rounded up to 5 minutes. The draft marker remains. This is not owner/editorial approval, full critical-edition collation, Russian translation rights clearance or public release. #2576 remains a separate SYSTEM gate.
+
+W27 editorial review receipt: [PR #2573, comment 7817537882](https://github.com/FedorMilovanov/gb-is-my-strength/pull/2573#issuecomment-7817537882). The active JSON records numeric identifiers only; editorial draft status remains unchanged.

@@ -17,5 +17,5 @@
   "wordCount": 858,
   "wordsPerMinute": 180,
   "readingMinutes": 5,
-  "reviewReceipt": "https://github.com/FedorMilovanov/gb-is-my-strength/pull/2573#issuecomment-7817537882"
+  "reviewReceipt": { "pullRequest": 2573, "commentId": 7817537882 }
 }
