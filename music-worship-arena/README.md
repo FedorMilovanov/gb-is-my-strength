@@ -382,3 +382,111 @@ explicit evidence directory. No source or remote refs modified by the test.
 MAX MUSIC owns integration: use this narrowly scoped proof, then rerun the
 real native navigation/Reader/paper/chrome and resource/search contracts on
 the combined source. Do not copy the prototype storage owner into production.
+
+
+## 19. CANTUS W19 — archival rights and release handoff
+
+Rights and institutional records rechecked 2026-12-17. This is a
+documented rights decision for the specific archival items, not a
+general legal clearance of the department. No image, route, runtime,
+production configuration or index was modified in this wave.
+
+### GENEVA-1562-PS1 — PDM / institutional notification outstanding
+
+- Object: Les Pseaumes, French verse by Clément Marot and Théodore
+  de Bèze, Genève: Thomas Courteau for Antoine Vincent, 1562.
+  Bibliothèque de Genève, BGE Cth 2188 BGE Bb 1940, canvas 37.
+- Authoritative catalogue: https://www.e-rara.ch/gep_g/content/titleinfo/1751546
+  ; DOI https://doi.org/10.3931/e-rara-5796 .
+- The item explicitly carries Public Domain Mark. The general portal
+  terms permit unrestricted reuse of PDM documents, including commercial
+  use: https://www.e-rara.ch/wiki/termsOfUse?lang=en .
+  The specific holding institution additionally asks to be informed,
+  to receive a full source citation, and to receive a voucher copy
+  and/or the address of the online publication. Treat this as a
+  release-handling obligation, not a paid copyright licence.
+- Current local asset: music/psalms/img/genevan-psalter-1562-psalm-1.jpg .
+  GitHub content metadata independently checked on CANTUS 03af92d0
+  and Arena 7790c5b0: identical Git blob
+  2f91ab14d491431e06f86dfa0fc233a996f837ef, 187304 bytes.
+  Original W04 SHA-256 c849eb9a0a53f3ab89a2c37608849c5f648891ff6b5affeac8f0b4adf0f3438c
+  is historical evidence; not newly recomputed in W19.
+- The visible PSALMVS credit retains authors, imprint, institution,
+  shelfmark, persistent DOI, PDM, and canvas number. Preserve these in
+  the final native implementation, including the expanded image view.
+- Official institutional contact for voucher copies/notification:
+  https://www.e-rara.ch/gep_g ; Ressources numériques, Bibliothèque de
+  Genève, Promenade des Bastions 1, CH-1205 Genève;
+  alexis.rivier@ville-ge.ch (as listed on that institutional record).
+- Release owner: MAX MUSIC. Status: attribution present in design
+  source; notification NOT SENT / final public URL not yet assigned.
+  Do not substitute a build-only URL or claim notification completed.
+  Before/at publication, provide the real public URL and retain a
+  dated sent-message or other notification witness in the handoff.
+  Keep the existing five build-only routes excluded until promotion.
+
+Suggested notification text (not sent; insert the actual URL and
+sender at publication):
+
+> Objet : Signalement de réutilisation — Les Pseaumes, Genève, 1562
+>
+> Bonjour, Nous souhaitons vous signaler la reproduction d'une page
+> de votre exemplaire des Pseaumes (1562), BGE Cth 2188 BGE Bb 1940,
+> DOI 10.3931/e-rara-5796, vue 37, dans notre dossier sur l'histoire
+> du chant des psaumes. La légende indique la Bibliothèque de Genève,
+> la cote et le DOI. Adresse de la publication : [URL publique réelle].
+> Nous vous remercions pour la mise à disposition de ce document.
+> Cordialement, [nom du responsable].
+
+### STGALL-0359 — CC BY-NC / link-only
+
+- St. Gallen, Stiftsbibliothek, Cod. Sang. 359, Cantatorium, parchment,
+  178 pages, around 922–925 (catalogue description also gives 922–926).
+  Solo chants of the Mass, staffless neumes; the witness is not a
+  recording or evidence of an exact second-century melody.
+- Item https://www.e-codices.unifr.ch/en/list/one/csg/0359 ;
+  DOI https://doi.org/10.5076/e-codices-csg-0359 .
+  The item rights icon resolves to
+  https://www.e-codices.unifr.ch/img/frontend/CC-BY-NC.png .
+  The general terms distinguish individual noncommercial image use
+  from republication; prior written permission is specified for the
+  latter: https://www.e-codices.unifr.ch/en/about/terms .
+  Do not infer the version of the CC licence from the icon alone.
+- Owner library contact for reproduction:
+  repro@stibi.ch, listed at
+  https://e-codices.unifr.ch/en/about/collections .
+- Release status: link-only, no scan imported. If an exact leaf is
+  selected for public reproduction, retain its page reference and
+  image-level rights, obtain written confirmation for the intended
+  online use, and use the required source credit and link. No request
+  or permission is claimed to have been sent/received in W19.
+
+### Further historical research candidate: Bay Psalm Book (1640)
+
+Library of Congress exhibition:
+https://www.loc.gov/exhibits/bay-psalm-book-and-american-printing/
+; music research guide:
+https://guides.loc.gov/early-american-sacred-music .
+The Cambridge, Massachusetts, 1640 metrical psalter represents the
+Puritan practice of congregational Scripture psalm singing. Distinguish
+it from later editions: the Library of Congress guide dates the addition
+of printed music to the ninth edition (1698). Do not label the 1640
+edition as a printed musical score. Link-only research candidate;
+exact original-copy digital item, leaf and reproduction rights still
+require verification before a scan is imported. Do not substitute a
+later facsimile for an original without clear labelling.
+
+### Checkpoint
+
+Current CANTUS source 03af92d0e9fcde6ab5adc23b9b3e1291175397dc;
+Arena 7790c5b03530eae40cacfe03efc5fa84ffd9853a; MAIN
+d892738bc5a727612502dfc8fc5a1684da46c1bc. The Arena changes since
+c4813b9c include three OG crops and overview dialog/runtime changes;
+W18 technical certificates do not cover those changes.
+Remote workstation result storage failed during W19 inventory; rights
+and exact Git object metadata were verified through GitHub and the
+institutions instead. No new browser or build result is claimed.
+W19 closes the identified item-level rights research and documents the
+remaining external release obligations. It does not mark publication,
+notification, permission, all-asset provenance, or latest-Arena
+integration as completed.
