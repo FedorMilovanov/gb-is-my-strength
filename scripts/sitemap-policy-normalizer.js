@@ -5,12 +5,12 @@ const fs = require('fs');
 const path = require('path');
 const { loadRouteRecords } = require('./lib/effective-route-registry');
 const { normalizeRoute } = require('./lib/rss-route-contract');
-const { normalizePolicyRoutes } = require('./lib/search-index-policy-contract');
+const { normalizePolicyRoutes, isValidSitemapLastmod } = require('./lib/search-index-policy-contract');
 
 const ROOT = path.resolve(__dirname, '..');
 const DEFAULT_SITE_URL = 'https://gospod-bog.ru';
-const NORMALIZER_VERSION = 3;
-const CANONICAL_ELIGIBILITY_RULE = 'POLICY_INCLUDE_AND_PRODUCTION_AND_MANIFEST_AND_VALID_DATE';
+const NORMALIZER_VERSION = 4;
+const CANONICAL_ELIGIBILITY_RULE = 'POLICY_INCLUDE_AND_PRODUCTION_AND_CANONICAL_DATE_SOURCE';
 
 function parseArgs(argv = process.argv.slice(2)) {
   const options = { write: false, check: false };
@@ -49,17 +49,14 @@ function manifestRouteMap(manifest) {
 }
 
 /**
- * Return only routes that are simultaneously:
- * - explicitly included by sitemap policy;
- * - owned by a production-dist route;
- * - represented by a canonical search-manifest item;
- * - backed by a valid publication/modification timestamp.
+ * Return only routes explicitly included by sitemap policy and owned by a
+ * production-dist route. The date source follows the independent membership
+ * policies: search-manifest metadata for manifest-included routes, or an
+ * explicit ISO-8601 policy.sitemapLastmod for sitemap-only routes.
  *
- * Routes the normalizer cannot own (no manifest item or no valid date) are
- * reported through `skipped` diagnostics, and `--check` now FAILS on them:
- * a sitemap entry nobody owns is a stale-lastmod entry (GBS-SITEMAP-LASTMOD-UNOWNED).
- * Owned routes also get their `<lastmod>` reconciled from the manifest date on
- * every `--write`, so hand-maintained timestamps can no longer fossilize.*/
+ * Missing or invalid canonical dates fail closed. The normalizer never
+ * invents lastmod from build time, the current clock or a route name.
+ */
 function canonicalIncludedRoutes({ policyRegistry, manifest, productionRecords }) {
   const policies = normalizePolicyRoutes(policyRegistry);
   const manifestRoutes = manifestRouteMap(manifest);
@@ -77,18 +74,45 @@ function canonicalIncludedRoutes({ policyRegistry, manifest, productionRecords }
       skipped.push({ route, reason: 'NON_PRODUCTION_ROUTE' });
       continue;
     }
-    const item = manifestRoutes.get(route);
-    if (!item) {
+
+    // Sitemap and search-manifest membership are independent policies.
+    // Manifest-owned routes take their timestamp from the canonical manifest.
+    // Sitemap-only routes require an explicit route-policy timestamp instead.
+    const manifestOwned = policy.searchManifestPolicy === 'include';
+    if (!manifestOwned && policy.searchManifestPolicy !== 'exclude') {
+      skipped.push({ route, reason: 'INVALID_SEARCH_MANIFEST_POLICY' });
+      continue;
+    }
+    const item = manifestOwned ? manifestRoutes.get(route) : null;
+    if (manifestOwned && !item) {
       skipped.push({ route, reason: 'SEARCH_MANIFEST_ITEM_MISSING' });
       continue;
     }
-    const dateValue = item.modifiedTime || item.publishedTime;
-    const date = new Date(dateValue);
-    if (!dateValue || Number.isNaN(date.getTime())) {
-      skipped.push({ route, reason: 'VALID_DATE_MISSING', value: dateValue ?? null });
+
+    const dateValue = manifestOwned
+      ? (item.modifiedTime || item.publishedTime)
+      : policy.sitemapLastmod;
+    if (!dateValue) {
+      skipped.push({
+        route,
+        reason: manifestOwned ? 'VALID_DATE_MISSING' : 'SITEMAP_LASTMOD_MISSING',
+      });
       continue;
     }
-    entries.push({ route, item, date });
+    if (!manifestOwned && !isValidSitemapLastmod(dateValue)) {
+      skipped.push({ route, reason: 'INVALID_SITEMAP_LASTMOD', value: dateValue });
+      continue;
+    }
+    const date = new Date(dateValue);
+    if (Number.isNaN(date.getTime())) {
+      skipped.push({
+        route,
+        reason: manifestOwned ? 'VALID_DATE_MISSING' : 'INVALID_SITEMAP_LASTMOD',
+        value: dateValue,
+      });
+      continue;
+    }
+    entries.push({ route, item, policy, date });
   }
   entries.sort((left, right) => left.route.localeCompare(right.route, 'ru'));
   skipped.sort((left, right) => left.route.localeCompare(right.route, 'ru'));
@@ -121,10 +145,11 @@ function decodeXml(value) {
     .replace(/&apos;/g, "'");
 }
 
-function priorityFor(item = {}) {
+function priorityFor(item = {}, policy = {}) {
   if (item.featured) return '0.9';
-  if (item.type === 'series') return '0.9';
-  if (item.type === 'article') return '0.85';
+  const type = item.type || policy.contentKind;
+  if (type === 'series' || type === 'series-article') return '0.9';
+  if (type === 'article' || type === 'translation') return '0.85';
   return '0.7';
 }
 
@@ -136,7 +161,7 @@ function renderUrlBlock(entry, siteUrl = DEFAULT_SITE_URL) {
     `    <loc>${xmlEscape(base + entry.route)}</loc>`,
     `    <lastmod>${entry.date.toISOString()}</lastmod>`,
     '    <changefreq>monthly</changefreq>',
-    `    <priority>${priorityFor(item)}</priority>`,
+    `    <priority>${priorityFor(item, entry.policy)}</priority>`,
   ];
   if (item.image && String(item.image).startsWith('/')) {
     lines.push('    <image:image>');
@@ -242,7 +267,7 @@ function main() {
   if (result.skipped.length) {
     console.error(`❌ sitemap normalizer refuses to own policy routes: ${skippedSummary(result.skipped)}`);
     console.error(`Eligibility rule: ${CANONICAL_ELIGIBILITY_RULE}`);
-    console.error('Every included production route must have a manifest item with a valid date; fix the manifest or the policy.');
+    console.error('Every included production route must have a canonical date source: manifest metadata when searchManifestPolicy=include, or sitemapLastmod when searchManifestPolicy=exclude.');
     process.exit(1);
   }
   console.log(`✅ Sitemap normalizer v${NORMALIZER_VERSION}: sitemap.xml contains every canonically eligible policy route with canonical lastmod`);

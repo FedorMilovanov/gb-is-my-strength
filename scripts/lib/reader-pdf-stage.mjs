@@ -6,6 +6,7 @@ import { join, resolve } from 'node:path';
 import { tmpdir } from 'node:os';
 import { execFileSync } from 'node:child_process';
 import { createRequire } from 'node:module';
+import { physicalPdfPageCount } from './reader-pdf-inspection.mjs';
 
 const hash = bytes => createHash('sha256').update(bytes).digest('hex');
 const normalize = text => text.normalize('NFKC').replace(/[\s\u00ad]+/g, '');
@@ -63,8 +64,8 @@ export async function stageReaderPdf({ root, origin, route, revision, expectedTe
         const normalized = normalize(text);
         assert.equal(hash(normalized), expectedTextHash, 'PDF text diverged from reviewed content');
         assert.deepEqual(errors, [], 'browser page errors');
-        const pages = text.split('\f').filter(p => p.trim()).length;
-        assert(pages > 0);
+        assert(text.trim().length > 0, 'PDF text required');
+        const pages = physicalPdfPageCount(bytes);
         results.push({ width, file, pages, bytes: bytes.length, sha256: hash(bytes), textHash: hash(normalized) });
       } finally { await context.close(); }
     }

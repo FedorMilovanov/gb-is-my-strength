@@ -40,14 +40,61 @@ function loadJson(file, fallback) {
   return JSON.parse(fs.readFileSync(file, 'utf8'));
 }
 
-function flatten(summary) {
-  const out = {};
-  for (const routeResult of summary.routes || []) {
+// The capture inventory is evidence, not a consequence of successfully measured pairs.
+// Historical summaries without a manifest require an explicit --routes argument.
+function parseRequestedRoutes(value) {
+  return value.split(/[,\s]+/).map(route => route.trim()).filter(Boolean).map(route => {
+    if (!route.startsWith('/')) route = '/' + route;
+    if (!route.endsWith('/') && !/\.[a-z0-9]+$/i.test(route)) route += '/';
+    return route;
+  });
+}
+
+function routeInventory(routes, label) {
+  if (!Array.isArray(routes) || routes.length === 0) throw new Error(label + ': missing route inventory');
+  if (routes.some(route => typeof route !== 'string' || !route.startsWith('/') || /[\s?#]/.test(route))) {
+    throw new Error(label + ': invalid route');
+  }
+  if (new Set(routes).size !== routes.length) throw new Error(label + ': duplicate route');
+  return new Set(routes);
+}
+
+function flatten(summary, requestedRoutes = null) {
+  if (!summary || typeof summary !== 'object' || Array.isArray(summary)) throw new Error('invalid screenshot summary');
+  if (summary.liveHomeOnly) throw new Error('live Home matrix is not a legacy-vs-dist comparison');
+  if (summary.error || (summary.captureFailed !== undefined && summary.captureFailed !== 0)
+      || (summary.failed !== undefined && (!Number.isInteger(summary.failed) || summary.failed < 0))) {
+    throw new Error('capture reported failure');
+  }
+  const manifest = summary.requestedRoutes === undefined ? null : routeInventory(summary.requestedRoutes, 'summary requestedRoutes');
+  const explicit = requestedRoutes === null ? null : routeInventory(parseRequestedRoutes(requestedRoutes), '--routes');
+  if (!manifest && !explicit) throw new Error('missing requestedRoutes; specify --routes for a historical summary');
+  if (manifest && explicit && (manifest.size !== explicit.size || [...manifest].some(route => !explicit.has(route)))) {
+    throw new Error('summary route manifest disagrees with --routes');
+  }
+  const expected = explicit || manifest;
+  if (!Array.isArray(summary.routes) || summary.routes.length === 0) throw new Error('missing capture results');
+  const out = Object.create(null);
+  for (const routeResult of summary.routes) {
+    if (!routeResult || !expected.has(routeResult.route)) throw new Error('unexpected capture route: ' + routeResult?.route);
+    if (Object.hasOwn(out, routeResult.route)) throw new Error('duplicate capture route: ' + routeResult.route);
+    const measurements = routeResult.viewports;
+    if (!measurements || typeof measurements !== 'object' || Array.isArray(measurements)
+        || Object.keys(measurements).sort().join(',') !== 'desktop,mobile') {
+      throw new Error(routeResult.route + ': missing or unexpected viewport; desktop and mobile required');
+    }
     const viewports = {};
-    for (const [viewport, result] of Object.entries(routeResult.viewports || {})) {
-      if (typeof result.diffPct === 'number') viewports[viewport] = +result.diffPct.toFixed(4);
+    for (const viewport of ['desktop', 'mobile']) {
+      const result = measurements[viewport];
+      if (!result || result.error || !Number.isFinite(result.diffPct) || result.diffPct < 0 || result.diffPct > 100) {
+        throw new Error(routeResult.route + ' ' + viewport + ': missing or invalid diffPct / capture error');
+      }
+      viewports[viewport] = +result.diffPct.toFixed(4);
     }
     out[routeResult.route] = viewports;
+  }
+  for (const route of expected) {
+    if (!Object.hasOwn(out, route)) throw new Error('missing capture route: ' + route);
   }
   return out;
 }
@@ -103,8 +150,14 @@ if (!fs.existsSync(SUMMARY)) {
   process.exit(2);
 }
 
-const current = flatten(loadJson(SUMMARY, { routes: [] }));
-const existing = loadJson(BASELINE, null);
+let current, existing;
+try {
+  current = flatten(loadJson(SUMMARY, null), valueArg('--routes', null));
+  existing = loadJson(BASELINE, null);
+} catch (error) {
+  console.error('❌ invalid visual evidence: ' + error.message);
+  process.exit(2);
+}
 
 if (MODE === 'update') {
   if (process.env.OWNER_APPROVED !== 'true') {

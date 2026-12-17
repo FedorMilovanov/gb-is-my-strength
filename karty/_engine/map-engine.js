@@ -1,5 +1,5 @@
 /**
- * map-engine.js v0.60 — reusable biblical map rendering engine. Provenance projection + authored route geometry + viewport-bound panels.
+ * map-engine.js v0.61.0 — reusable biblical map rendering engine. Provenance projection + authored route geometry + viewport-bound panels.
  * v0.53 (§11 P-8/P-9): label-модель v2 — 8 якорей place.labelAnchor + выноски place.leader{dx,dy};
  * labelBg следует за сдвигом текста (фикс разорванных плашек). Legacy side 'l'/'r' полностью совместим.
  *
@@ -31,7 +31,7 @@
 'use strict';
 
 const MapEngine = (function() {
-  const DEFAULTS = { W0: 1900, H0: 1430, minW: 300, maxW: 2600, padX: 450, padY: 380, tourDelay: 2500, kmPerUnit: 0.92, kmPerDay: 30 };
+  const DEFAULTS = { W0: 1900, H0: 1430, minW: 300, maxW: 2600, padX: 450, padY: 380, tourDelay: 2500, kmPerUnit: null, scaleStatus: 'uncalibrated', kmPerDay: 30 };
   const EASE = { outCubic: p => 1 - Math.pow(1 - p, 3) };
   let mapOverlaySequence = 0;
 
@@ -47,11 +47,22 @@ const MapEngine = (function() {
     return `hsl(${(38+normalized*47)%360} 48% 58%)`;
   }
 
+  // Match SVG preserveAspectRatio="xMidYMid meet" in every spatial consumer.
+  function getViewScale(rect,view){
+    const width=Number(rect?.width),height=Number(rect?.height),w=Number(view?.w),h=Number(view?.h);
+    return width>0&&height>0&&w>0&&h>0?Math.min(width/w,height/h):0;
+  }
+  // An oversized viewport can enclose the entire map. The two valid bounds
+  // then swap order; clamping against an inverted interval causes a jump.
+  function clampViewAxis(start,extent,worldExtent,padding){
+    const a=-padding,b=worldExtent+padding-extent;
+    return clamp(start,Math.min(a,b),Math.max(a,b));
+  }
   function clientPointToView(rect,view,clientX,clientY){
     const width=Number(rect?.width),height=Number(rect?.height);
     const viewW=Number(view?.w),viewH=Number(view?.h);
     if(!(width>0&&height>0&&viewW>0&&viewH>0))return {x:Number(view?.x)||0,y:Number(view?.y)||0};
-    const scale=Math.min(width/viewW,height/viewH);
+    const scale=getViewScale(rect,view);
     const offsetX=(width-viewW*scale)/2;
     const offsetY=(height-viewH*scale)/2;
     const localX=Number(clientX)-(Number(rect.left)||0)-offsetX;
@@ -62,10 +73,56 @@ const MapEngine = (function() {
     };
   }
 
+  function hasDistanceScale(kmPerUnit,scaleStatus='approximate'){
+    return scaleStatus==='approximate'&&Number.isFinite(kmPerUnit)&&kmPerUnit>0;
+  }
   function distanceKm(p1,p2,kmPerUnit=DEFAULTS.kmPerUnit){
-    const dx=Number(p2?.x)-Number(p1?.x),dy=Number(p2?.y)-Number(p1?.y);
-    const unit=Number(kmPerUnit);
-    return Math.sqrt(dx*dx+dy*dy)*(Number.isFinite(unit)&&unit>0?unit:DEFAULTS.kmPerUnit);
+    // The historical coefficient is only the default when omitted. An
+    // explicitly unavailable scale must never become a number silently.
+    if(!hasDistanceScale(kmPerUnit)||![p1?.x,p1?.y,p2?.x,p2?.y].every(Number.isFinite))return NaN;
+    return Math.hypot(p2.x-p1.x,p2.y-p1.y)*kmPerUnit;
+  }
+  function formatApproximateDistance(km){
+    return Number.isFinite(km)&&km>=0?'≈ '+Number(km.toPrecision(2))+' км':'Масштаб условный';
+  }
+  function normalizeCoordinateSpace(input,mapId){
+    if(!input||typeof input!=='object')throw new Error('MapEngine: coordinate-space manifest missing');
+    if(input.status!=='active')throw new Error('MapEngine: coordinate-space family is not active');
+    if(typeof mapId!=='string'||!mapId||input.mapId!==mapId)throw new Error('MapEngine: coordinate-space map identity mismatch');
+    if(typeof input.family!=='string'||!input.family.trim())throw new Error('MapEngine: coordinate-space family id missing');
+    if(!Array.isArray(input.maps)||input.maps.filter(item=>item===mapId).length!==1)throw new Error('MapEngine: map membership must be unique within its coordinate family');
+    const box=String(input.viewBox||'').trim().split(/\s+/).map(Number);
+    if(box.length!==4||!box.every(Number.isFinite)||box[0]!==0||box[1]!==0||box[2]<=0||box[3]<=0)throw new Error('MapEngine: unsupported coordinate-space viewBox');
+    const W0=Number(input.W0),H0=Number(input.H0),padX=Number(input.pad?.x),padY=Number(input.pad?.y);
+    const minW=Number(input.zoom?.minW),maxW=Number(input.zoom?.maxW);
+    if(W0!==box[2]||H0!==box[3]||![padX,padY,minW,maxW].every(Number.isFinite)||padX<0||padY<0||minW<=0||maxW<minW)throw new Error('MapEngine: invalid coordinate-space camera contract');
+    const kmPerUnit=input.kmPerUnit;
+    const scaleStatus=input.scaleStatus??(kmPerUnit==null?'uncalibrated':'approximate');
+    if(scaleStatus==='approximate'){
+      if(typeof kmPerUnit!=='number'||!Number.isFinite(kmPerUnit)||kmPerUnit<=0)throw new Error('MapEngine: invalid approximate coordinate-space scale');
+    }else if(scaleStatus!=='uncalibrated'||kmPerUnit!==null&&kmPerUnit!==undefined){
+      throw new Error('MapEngine: invalid or ambiguous coordinate-space scale status');
+    }
+    return Object.freeze({mapId,family:input.family,viewBox:input.viewBox,W0,H0,padX,padY,minW,maxW,kmPerUnit:scaleStatus==='approximate'?kmPerUnit:null,scaleStatus});
+  }
+  function resolveCoordinateSpace(registry,mapId){
+    if(!registry||!registry.spaces||typeof registry.spaces!=='object')throw new Error('MapEngine: coordinate-space registry missing');
+    const matches=Object.entries(registry.spaces).filter(([,space])=>space?.status==='active'&&Array.isArray(space.maps)&&space.maps.includes(mapId));
+    if(matches.length!==1)throw new Error('MapEngine: expected exactly one active coordinate family for '+mapId+'; found '+matches.length);
+    const [family,space]=matches[0];
+    return normalizeCoordinateSpace({...space,mapId,family},mapId);
+  }
+  function readCoordinateSpacePayload(config={},mapId){
+    if(config.coordinateSpace)return normalizeCoordinateSpace(config.coordinateSpace,mapId);
+    if(typeof document==='undefined')throw new Error('MapEngine: coordinate-space manifest unavailable outside browser runtime');
+    const payload=document.getElementById(config.coordinateSpacePayloadId||'map-coordinate-space');
+    if(!payload)throw new Error('MapEngine: coordinate-space manifest missing');
+    if(payload.dataset?.mapId!==mapId)throw new Error('MapEngine: coordinate-space payload map identity mismatch');
+    const raw=payload.dataset?.coordinateSpaces;
+    if(!raw)throw new Error('MapEngine: coordinate-space registry payload is empty');
+    let registry;
+    try{registry=JSON.parse(raw)}catch(error){throw new Error('MapEngine: invalid coordinate-space registry JSON: '+error.message)}
+    return resolveCoordinateSpace(registry,mapId);
   }
   const TAB_LABELS = {story:'Сюжет',bible:'Писание',arch:'Археология',he:'Иврит',dispute:'Дискуссия',sci:'Наука',photos:'Фото',extra:'Библ.контекст'};
   const TAB_KEYS = ['story','bible','arch','he','dispute','sci','photos','extra'];
@@ -221,6 +278,15 @@ const MapEngine = (function() {
       ? await config.mapOptions(route,resources)
       : {...(config.mapOptions||{})};
     if(!mapOptions||typeof mapOptions!=='object')mapOptions={};
+    const coordinateSpace=readCoordinateSpacePayload(config,route?.meta?.id);
+    mapOptions={
+      ...mapOptions,
+      W0:coordinateSpace.W0,H0:coordinateSpace.H0,
+      padX:coordinateSpace.padX,padY:coordinateSpace.padY,
+      minW:coordinateSpace.minW,maxW:coordinateSpace.maxW,
+      kmPerUnit:coordinateSpace.kmPerUnit,scaleStatus:coordinateSpace.scaleStatus,
+      coordinateSpace
+    };
 
     if(mapOptions.baseGeoUrl==null){
       const baseGeoUrl=config.baseGeoUrl??route?.meta?.base_geo_url;
@@ -294,7 +360,9 @@ const MapEngine = (function() {
     route.places.forEach((p,i)=>{
       if(!p||!p.id)errors.push(`places[${i}] has no id`);
       if(p&&p.id){if(ids.has(p.id))errors.push(`duplicate place id: ${p.id}`);ids.add(p.id);}
-      if(typeof p?.x!=='number'||typeof p?.y!=='number')warnings.push(`place ${p?.id||i}: x/y should be numbers`);
+      if(p?.renderSinglePoint===false){
+        if(p.x!==undefined||p.y!==undefined)errors.push(`place ${p.id||i}: non-point dossier must not own x/y`);
+      }else if(!hasRenderablePoint(p))warnings.push(`place ${p?.id||i}: x/y should be finite numbers`);
     });
     route.stories.forEach(st=>{
       (st.places||st.place_ids||[]).forEach(pid=>{if(!ids.has(pid))errors.push(`story ${st.id}: unknown place ${pid}`);});
@@ -328,6 +396,9 @@ const MapEngine = (function() {
   }
 
   // Panel model helpers
+  // A dossier can describe an area without owning a point. Spatial consumers
+  // must use the same predicate; a hidden SVG marker is not a geometry contract.
+  function hasRenderablePoint(place){return place?.renderSinglePoint!==false&&Number.isFinite(place?.x)&&Number.isFinite(place?.y)}
   function getPlaceIndex(route,placeId){return (route.places||[]).findIndex(p=>p.id===placeId)}
   function getPlaceById(route,placeId){return (route.places||[]).find(p=>p.id===placeId)}
   function getStageForPlace(route,place){const st=route.stages||[];return place&&typeof place.stage==='number'?st[place.stage]||null:null}
@@ -355,6 +426,7 @@ const MapEngine = (function() {
 
   function getStoryViewport(data = {}, storyId = 'main', opts = {}) {
     const route = normalizeRouteData(data);
+    const worldW=Number(opts.W0)||DEFAULTS.W0,worldH=Number(opts.H0)||DEFAULTS.H0;
     const story = (route.stories || []).find(s => s.id === storyId) || (route.stories || [])[0] || null;
     const explicit = story && (story.viewport || story.cam);
     if (Array.isArray(explicit) && explicit.length >= 3) return explicit;
@@ -364,12 +436,12 @@ const MapEngine = (function() {
     }
     const state = getStoryState(route, storyId);
     const ids = new Set(state?.placeIds || []);
-    const places = (route.places || []).filter(p => ids.has(p.id) && typeof p.x === 'number' && typeof p.y === 'number');
+    const places = (route.places || []).filter(p => ids.has(p.id) && hasRenderablePoint(p));
     if (!places.length && route.meta?.viewport_init) {
       const v = route.meta.viewport_init;
       return [v.cx, v.cy, v.w];
     }
-    if (!places.length) return [DEFAULTS.W0 / 2, DEFAULTS.H0 / 2, DEFAULTS.W0];
+    if (!places.length) return [worldW / 2, worldH / 2, worldW];
     let minX = Infinity, minY = Infinity, maxX = -Infinity, maxY = -Infinity;
     places.forEach(p => {
       minX = Math.min(minX, p.x); maxX = Math.max(maxX, p.x);
@@ -377,9 +449,9 @@ const MapEngine = (function() {
     });
     const pad = opts.padding ?? 1.75;
     const minW = opts.minW ?? 420;
-    const maxW = opts.maxW ?? (route.meta?.viewport_init?.w || DEFAULTS.W0);
+    const maxW = opts.maxW ?? (route.meta?.viewport_init?.w || worldW);
     const widthByX = Math.max(minW, (maxX - minX) * pad + 160);
-    const widthByY = Math.max(minW, (maxY - minY) * pad * DEFAULTS.W0 / DEFAULTS.H0 + 160);
+    const widthByY = Math.max(minW, (maxY - minY) * pad * worldW / worldH + 160);
     const w = clamp(Math.max(widthByX, widthByY), minW, maxW);
     return [(minX + maxX) / 2, (minY + maxY) / 2, w];
   }
@@ -431,19 +503,19 @@ const MapEngine = (function() {
     return {...normalized,hasExplicit:queryHas||hashHas,source:queryHas?'query':(hashHas?'hash':'default')};
   }
 
-  function resolveInitialMapState(data={},locationLike={},savedState=null){
+  function resolveInitialMapState(data={},locationLike={},savedState=null,viewportOptions={}){
     const route=normalizeRouteData(data);
     const explicit=parseMapStateFromLocation(route,locationLike);
-    if(explicit.hasExplicit)return {...explicit,viewport:getStoryViewport(route,explicit.story)};
+    if(explicit.hasExplicit)return {...explicit,viewport:getStoryViewport(route,explicit.story,viewportOptions)};
     const saved=savedState&&typeof savedState==='object'?savedState:{};
     const savedStoryValid=typeof saved.story==='string'&&(route.stories||[]).some(s=>s.id===saved.story);
     const savedPlaceValid=typeof saved.place==='string'&&(route.places||[]).some(p=>p.id===saved.place);
     if(savedStoryValid||savedPlaceValid){
       const normalized=_normalizeMapStateCandidate(route,saved,_defaultStoryId(route));
-      return {...normalized,hasExplicit:false,source:'saved',viewport:getStoryViewport(route,normalized.story)};
+      return {...normalized,hasExplicit:false,source:'saved',viewport:getStoryViewport(route,normalized.story,viewportOptions)};
     }
     const normalized=_normalizeMapStateCandidate(route,{},_defaultStoryId(route));
-    return {...normalized,hasExplicit:false,source:'default',viewport:getStoryViewport(route,normalized.story)};
+    return {...normalized,hasExplicit:false,source:'default',viewport:getStoryViewport(route,normalized.story,viewportOptions)};
   }
 
   function buildMapStateUrl(locationLike={},state={}){
@@ -683,7 +755,8 @@ const MapEngine = (function() {
       const raw=localStorage.getItem(stateStorageKey);
       if(raw)savedInitialState=JSON.parse(raw);
     }catch(e){}
-    const initialState = resolveInitialMapState(route, location, savedInitialState);
+    const viewportOptions={W0:cfg.W0,H0:cfg.H0,minW:cfg.minW,maxW:cfg.maxW};
+    const initialState = resolveInitialMapState(route, location, savedInitialState,viewportOptions);
     const initialPlaceId = initialState.place;
     let activePlaceId = null;
     let activeStoryId = initialState.story;
@@ -794,6 +867,7 @@ const MapEngine = (function() {
 .me-stories{position:absolute;top:10px;right:286px;max-width:calc(100% - 690px);display:flex;gap:6px;flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;overscroll-behavior-x:contain;padding-bottom:3px}.me-stories::-webkit-scrollbar{display:none}
 .me-story-chip{padding:10px 14px;min-height:44px;border-radius:999px;border:1px solid rgba(255,255,255,.1);background:rgba(0,0,0,.5);color:#9aa2ae;font-size:11px;cursor:pointer;backdrop-filter:blur(8px);transition:all .2s;font-family:inherit;white-space:nowrap;display:inline-flex;align-items:center;justify-content:center}
 .me-story-chip:hover{border-color:rgba(255,255,255,.3);color:#e9e4d6}
+.me-story-chip:focus-visible{outline:2px solid currentColor;outline-offset:-3px}
 .me-story-chip--active{background:rgba(232,200,121,.2);color:#e8c879;border-color:rgba(232,200,121,.4)}
 
 /* Stage dots */
@@ -891,6 +965,9 @@ const MapEngine = (function() {
 .me-zoom{position:absolute;top:50%;right:8px;transform:translateY(-50%);z-index:10;display:flex;flex-direction:column;gap:4px}
 .me-zoom-btn{width:44px;height:44px;min-width:44px;min-height:44px;border-radius:8px;border:1px solid rgba(255,255,255,.1);background:rgba(0,0,0,.6);color:#9aa2ae;font-size:16px;cursor:pointer;display:flex;align-items:center;justify-content:center;backdrop-filter:blur(8px);transition:all .15s;font-family:inherit;line-height:1;user-select:none;-webkit-user-select:none}.me-zoom-btn:active{background:rgba(232,200,121,.2);border-color:rgba(232,200,121,.5);color:#e8c879;transform:scale(.92)}
 .me-zoom-btn:hover{color:#e8c879;border-color:rgba(232,200,121,.4);background:rgba(0,0,0,.8)}
+.me-scale{right:60px;bottom:22px}
+.me-scale #me-scale-label{color:var(--me-muted,#9aa2ae)!important}
+.me-map[data-map-theme="light"] #me-scale-line{background:rgba(72,51,27,.56)!important}
 
 /* Tour */
 .me-tour-progress{position:absolute;top:0;left:0;right:0;height:2px;z-index:30;display:none}
@@ -1020,6 +1097,10 @@ const MapEngine = (function() {
   .me-search:focus{right:112px;width:calc(100% - 128px);max-width:none;background:var(--me-control-bg,rgba(0,0,0,.82));z-index:18}
   .me-theme-btn{top:8px;right:60px}
   .me-share-btn{top:8px;right:8px}
+  /* Mobile footer: keep the centre of the route free of the four-button
+     rail. Separate the zoom targets from the responsive distance legend. */
+  .me-zoom{top:auto;bottom:8px;left:8px;right:auto;transform:none;flex-direction:row}
+  .me-scale{right:8px;bottom:22px;max-width:calc(100% - 212px)}
   .me-layers{bottom:64px;right:8px;max-width:min(210px,calc(100% - 16px));opacity:.96}
   .me-layers__name{white-space:normal;line-height:1.15}
   .me-layers--expanded{max-height:calc(100% - 136px);overflow:auto}
@@ -1145,6 +1226,13 @@ span.map-arch-source__link{color:var(--me-text,#e9e4d6)}
 .me-map .me-story-chip,.me-map .me-back,.me-map .me-search,.me-map .me-theme-btn,.me-map .me-share-btn,.me-map .me-zoom,.me-map .me-layers,.me-map .me-legend{background:var(--me-control-bg,rgba(0,0,0,.55));border-color:var(--me-border,rgba(255,255,255,.12));color:var(--me-muted,#9aa2ae)}
 
 
+/* Cartographic text is a separate semantic layer: unstyled SVG text
+   defaults to black, which is not an acceptable dark-map palette. */
+.me-map[data-map-theme="dark"] #me-base-geo .region-label{fill:#c6b797!important;opacity:.82}
+.me-map[data-map-theme="dark"] #me-base-geo .sea-label{fill:#9ac2d7!important;opacity:.86}
+.me-map[data-map-theme="dark"] #me-base-geo .region-he{fill:#b2a689!important;opacity:.70}
+.me-map[data-map-theme="dark"] #me-base-geo .lbl-overview.region-label,
+.me-map[data-map-theme="dark"] #me-base-geo .lbl-overview.sea-label{opacity:.94}
 /* Premium cartographic light palette: independent land, water, labels and chrome. */
 .me-map[data-map-theme="light"] .me-canvas svg{filter:var(--me-svg-filter)}
 .me-map[data-map-theme="light"] #me-base-geo [fill="url(#landG)"]{fill:#d7c29d!important}
@@ -1311,6 +1399,10 @@ span.map-arch-source__link{color:var(--me-text,#e9e4d6)}
     if(routeArchetype)container.setAttribute('data-map-archetype',routeArchetype);
     else container.removeAttribute('data-map-archetype');
     container.setAttribute('data-map-capabilities',routeCapabilities.join(' '));
+    container.setAttribute('data-map-coordinate-family',cfg.coordinateSpace?.family||'unassigned');
+    container.setAttribute('data-map-scale-status',cfg.scaleStatus||'uncalibrated');
+    if(hasDistanceScale(cfg.kmPerUnit,cfg.scaleStatus))container.setAttribute('data-map-km-per-unit',String(cfg.kmPerUnit));
+    else container.removeAttribute('data-map-km-per-unit');
     
     const canvas=document.createElement('div');canvas.className='me-canvas';
     function viewportAspect(){
@@ -1325,9 +1417,7 @@ span.map-arch-source__link{color:var(--me-text,#e9e4d6)}
       // inverted interval throws the frame to one of its bounds and pushes the
       // route to the edge of the screen; an authored frame that large is kept
       // centred instead.
-      const yLo=-cfg.padY,yHi=cfg.H0+cfg.padY-h;
-      const y=yLo>yHi?cy-h/2:clamp(cy-h/2,yLo,yHi);
-      return{x:clamp(cx-w/2,-cfg.padX,cfg.W0+cfg.padX-w),y,w,h};
+      return{x:clampViewAxis(cx-w/2,w,cfg.W0,cfg.padX),y:clampViewAxis(cy-h/2,h,cfg.H0,cfg.padY),w,h};
     }
     const authoredMobileInit=route.meta?.mobile_viewport_init;
     if(matchMedia('(max-width:560px)').matches&&authoredMobileInit){
@@ -1742,25 +1832,56 @@ header.appendChild(shareBtn);
 
     // Scale bar
     const scaleBar2 = document.createElement('div');
-    scaleBar2.style.cssText = 'position:absolute;bottom:22px;right:60px;z-index:10;display:flex;align-items:center;gap:6px;pointer-events:none';
-    scaleBar2.innerHTML = '<div id="me-scale-line" style="height:4px;background:rgba(255,255,255,.3);border-radius:2px;transition:width .3s ease;min-width:40px"></div><span id="me-scale-label" style="font-size:9px;color:rgba(255,255,255,.4);white-space:nowrap"></span>';
+    scaleBar2.className = 'me-scale';
+    scaleBar2.setAttribute('role','img');
+    scaleBar2.setAttribute('data-scale-status',hasDistanceScale(cfg.kmPerUnit,cfg.scaleStatus)?'approximate':'uncalibrated');
+    scaleBar2.style.cssText = 'position:absolute;z-index:10;display:flex;align-items:center;gap:6px;pointer-events:none';
+    scaleBar2.innerHTML = '<div id="me-scale-line" style="height:4px;background:rgba(255,255,255,.3);border-radius:2px;transition:width .3s ease;min-width:0;flex:0 0 auto"></div><span id="me-scale-label" style="font-size:9px;color:rgba(255,255,255,.4);white-space:nowrap"></span>';
     container.appendChild(scaleBar2);
     function updateScaleBar() {
+      const lineEl=scaleBar2.querySelector('#me-scale-line');
+      const labelEl=scaleBar2.querySelector('#me-scale-label');
+      if(!hasDistanceScale(cfg.kmPerUnit,cfg.scaleStatus)){
+        lineEl.style.display='none';
+        labelEl.textContent='Масштаб условный';
+        scaleBar2.setAttribute('aria-label','Масштаб условный; числовая оценка расстояний недоступна');
+        return;
+      }
       const pxPerKm = 1 / cfg.kmPerUnit;
-      const renderedWidth = canvas.getBoundingClientRect().width;
-      if (!(renderedWidth > 0 && view.w > 0)) return;
-      const screenPxPerKm = (renderedWidth / view.w) * pxPerKm;
+      const viewScale = getViewScale(canvas.getBoundingClientRect(),view);
+      if (!(viewScale > 0)) return;
+      const screenPxPerKm = viewScale * pxPerKm;
+      // The footer reserves its own width; fit the distance bar rather
+      // than letting a long scale cover a touch target.
+      const horizontalDock = getComputedStyle(zoomControls).flexDirection === 'row';
+      const dockGap = horizontalDock
+        ? scaleBar2.getBoundingClientRect().right - zoomControls.getBoundingClientRect().right - 16
+        : Infinity;
+      const maxBarPx = Math.max(40, Math.min(180, dockGap - 54));
       let km = 200;
-      while (km * screenPxPerKm > 180 && km > 3) { km /= 2; }
-      while (km * screenPxPerKm < 40 && km < 3200) { km *= 2; }
+      while (km * screenPxPerKm > maxBarPx && km > 0.1) { km /= 2; }
+      while (km * screenPxPerKm < 40 && km < 3200 && km * screenPxPerKm * 2 <= maxBarPx) { km *= 2; }
       const barW = Math.round(km * screenPxPerKm);
-      const lineEl = document.getElementById('me-scale-line');
-      const labelEl = document.getElementById('me-scale-label');
-      if (lineEl) lineEl.style.width = barW + 'px';
-      if (labelEl) labelEl.textContent = km + ' km';
+      // Keep the scale tick value exact to the rendered length; unlike
+      // measured distances this is a reference interval, not a result.
+      const displayKm=Number(km.toFixed(4));
+      lineEl.style.width = barW + 'px';
+      labelEl.textContent = '≈ ' + displayKm + ' км';
+      scaleBar2.setAttribute('aria-label','Приблизительный масштаб: '+displayKm+' км');
     }
     if (typeof ResizeObserver === 'function') {
-      scaleResizeObserver = new ResizeObserver(() => applyViewBox());
+      scaleResizeObserver = new ResizeObserver(() => {
+        const rect=canvas.getBoundingClientRect();
+        if(!(rect.width>1&&rect.height>1))return;
+        const nextHeight=view.w*rect.height/rect.width;
+        if(Math.abs(nextHeight-view.h)>0.01){
+          // Keep the map centre and zoom on resize; an old animation target
+          // belongs to the previous aspect ratio and must not overwrite it.
+          cancelAnimationFrame(rafId);
+          view=clampViewAround(view.x+view.w/2,view.y+view.h/2,view.w);
+        }
+        applyViewBox();
+      });
       scaleResizeObserver.observe(canvas);
     }
 
@@ -1854,7 +1975,7 @@ container.appendChild(panel);
       mm.innerHTML = '<svg viewBox="0 0 1900 1430" preserveAspectRatio="xMidYMid meet"><rect x="0" y="0" width="1900" height="1430" fill="rgba(7,10,16,.6)" stroke="rgba(255,255,255,.15)" stroke-width="2"/><g id="me-mm-dots"></g><rect id="me-mm-rect" fill="rgba(232,200,121,.08)" stroke="rgba(232,200,121,.4)" stroke-width="1" rx="4" style="transition: all .2s ease"/></svg>';
       // Add place dots to minimap
       const mmDots = mm.querySelector('#me-mm-dots');
-      (route.places||[]).forEach(place => {
+      (route.places||[]).filter(hasRenderablePoint).forEach(place => {
         const dot = document.createElementNS('http://www.w3.org/2000/svg','circle');
         dot.setAttribute('cx', place.x);
         dot.setAttribute('cy', place.y);
@@ -2010,9 +2131,8 @@ container.appendChild(panel);
       svg.setAttribute('viewBox',`${view.x} ${view.y} ${view.w} ${view.h}`);
       applySemanticZoom();
       const canvasRect=canvas.getBoundingClientRect();
-      const renderedWidth=Math.max(1,canvasRect.width);
-      const renderedHeight=Math.max(1,canvasRect.height);
-      const viewScale=Math.min(renderedWidth/Math.max(1,view.w),renderedHeight/Math.max(1,view.h));
+      const viewScale=getViewScale(canvasRect,view);
+      if(!(viewScale>0))return;
       const unitsPerPixel=1/Math.max(viewScale,Number.EPSILON);
       svg.querySelectorAll('[data-screen-anchor][data-map-x][data-map-y]').forEach(anchor=>{
         const x=Number(anchor.getAttribute('data-map-x')),y=Number(anchor.getAttribute('data-map-y'));
@@ -2442,7 +2562,7 @@ container.appendChild(panel);
 
       const stagePaths=Array.from({length:(route.stages||[]).length},()=>[]);
       allPlaces.forEach(p=>{
-        if(!Number.isInteger(p.stage)||p.stage<0||p.stage>=stagePaths.length)return;
+        if(!hasRenderablePoint(p)||!Number.isInteger(p.stage)||p.stage<0||p.stage>=stagePaths.length)return;
         stagePaths[p.stage].push(p);
       });
       stagePaths.forEach((places,i)=>{
@@ -2526,9 +2646,11 @@ container.appendChild(panel);
         signatureG.setAttribute('data-signature-kind', sig.type);
         signatureG.setAttribute('aria-label', sig.label || sig.type);
         const placesById = new Map((route.places || []).map(p => [p.id, p]));
+        const declaredIds = [...(sig.place_ids || []), ...(sig.north_ids || []), ...(sig.south_ids || []), sig.origin, sig.origin_id].filter(Boolean);
+        if (declaredIds.some(id => placesById.has(id) && !hasRenderablePoint(placesById.get(id)))) return;
         if (sig.type === 'lampstands') {
           const ids = sig.place_ids || (route.places || []).map(p => p.id);
-          ids.map(id => placesById.get(id)).filter(Boolean).forEach((place) => {
+          ids.map(id => placesById.get(id)).filter(hasRenderablePoint).forEach((place) => {
             const g = document.createElementNS('http://www.w3.org/2000/svg','g');
             g.setAttribute('class','me-signature me-sig-lamp');
             g.setAttribute('transform',`translate(${place.x},${place.y - 18})`);
@@ -2552,7 +2674,7 @@ container.appendChild(panel);
           });
         } else if (sig.type === 'water-split') {
           const origin = placesById.get(sig.origin || sig.origin_id || 'pihahiroth') || (route.places || [])[0];
-          if (!origin) return;
+          if (!hasRenderablePoint(origin)) return;
           const g = document.createElementNS('http://www.w3.org/2000/svg','g');
           g.setAttribute('class','me-signature'); g.setAttribute('data-signature','water-split');
           const left = document.createElementNS('http://www.w3.org/2000/svg','path');
@@ -2567,7 +2689,7 @@ container.appendChild(panel);
           signatureG.appendChild(g);
         } else if (sig.type === 'sea-voyage') {
           const ids = sig.place_ids || [];
-          const pts = ids.map(id => placesById.get(id)).filter(Boolean);
+          const pts = ids.map(id => placesById.get(id)).filter(hasRenderablePoint);
           pts.slice(0,-1).forEach((a,idx) => {
             const b = pts[idx+1];
             const x = (a.x + b.x) / 2, y = (a.y + b.y) / 2;
@@ -2581,15 +2703,15 @@ container.appendChild(panel);
           });
         } else if (sig.type === 'hanukkah-lights') {
           const origin = placesById.get(sig.origin || sig.origin_id || 'jerusalem_meet') || (route.places || [])[0];
-          if (!origin) return;
+          if (!hasRenderablePoint(origin)) return;
           const g = document.createElementNS('http://www.w3.org/2000/svg','g');
           g.setAttribute('class','me-signature me-sig-menorah'); g.setAttribute('transform',`translate(${origin.x},${origin.y-38})`); g.setAttribute('data-signature','hanukkah-lights');
           const base = document.createElementNS('http://www.w3.org/2000/svg','path'); base.setAttribute('class','stem'); base.setAttribute('d','M-30,32 H30 M-18,38 H18 M0,32 V2'); g.appendChild(base);
           [-28,-21,-14,-7,0,7,14,21,28].forEach((x,i)=>{ const arm=document.createElementNS('http://www.w3.org/2000/svg','path'); arm.setAttribute('class','stem'); const top=i===4?-12:0; arm.setAttribute('d',`M0,12 C${x/2},12 ${x},${top+8} ${x},${top}`); g.appendChild(arm); const fl=document.createElementNS('http://www.w3.org/2000/svg','path'); fl.setAttribute('class','flame'); fl.setAttribute('d',`M${x},${top-12} C${x+5},${top-6} ${x+3},${top-2} ${x},${top} C${x-3},${top-2} ${x-5},${top-6} ${x},${top-12} Z`); fl.style.animationDelay=(i*.18)+'s'; g.appendChild(fl); });
           signatureG.appendChild(g);
         } else if (sig.type === 'split-kingdom') {
-          const north = (sig.north_ids || []).map(id => placesById.get(id)).filter(Boolean);
-          const south = (sig.south_ids || []).map(id => placesById.get(id)).filter(Boolean);
+          const north = (sig.north_ids || []).map(id => placesById.get(id)).filter(hasRenderablePoint);
+          const south = (sig.south_ids || []).map(id => placesById.get(id)).filter(hasRenderablePoint);
           const hull = (pts, cls) => {
             if (!pts.length) return;
             let minX=Math.min(...pts.map(p=>p.x))-38, maxX=Math.max(...pts.map(p=>p.x))+38, minY=Math.min(...pts.map(p=>p.y))-34, maxY=Math.max(...pts.map(p=>p.y))+34;
@@ -2603,7 +2725,7 @@ container.appendChild(panel);
           signatureG=oldSig;
         } else if (sig.type === 'judge-cycles') {
           const ids = sig.place_ids || [];
-          ids.map(id => placesById.get(id)).filter(Boolean).forEach((place,idx)=>{
+          ids.map(id => placesById.get(id)).filter(hasRenderablePoint).forEach((place,idx)=>{
             const g=document.createElementNS('http://www.w3.org/2000/svg','g'); g.setAttribute('class','me-signature'); g.setAttribute('transform',`translate(${place.x},${place.y})`); g.setAttribute('data-signature','judge-cycles');
             const r=document.createElementNS('http://www.w3.org/2000/svg','circle'); r.setAttribute('class','me-sig-cycle-ring'); r.setAttribute('r','24'); r.style.animationDelay=(idx*.35)+'s'; g.appendChild(r);
             const d=document.createElementNS('http://www.w3.org/2000/svg','circle'); d.setAttribute('class','me-sig-cycle-dot'); d.setAttribute('cx','0'); d.setAttribute('cy','-24'); d.setAttribute('r','3'); d.style.animationDelay=(idx*.2)+'s'; g.appendChild(d);
@@ -2611,19 +2733,19 @@ container.appendChild(panel);
           });
         } else if (sig.type === 'tribe-stars') {
           const ids = sig.place_ids || (route.places||[]).map(p=>p.id);
-          const pts = ids.map(id => placesById.get(id)).filter(Boolean);
+          const pts = ids.map(id => placesById.get(id)).filter(hasRenderablePoint);
           if (pts.length>1) {
             const line=document.createElementNS('http://www.w3.org/2000/svg','path'); line.setAttribute('class','me-sig-tribe-line'); line.setAttribute('fill','none'); line.setAttribute('d',pts.map((p,i)=>`${i?'L':'M'}${p.x},${p.y}`).join(' ')); signatureG.appendChild(line);
           }
           pts.forEach((p,idx)=>{ const star=document.createElementNS('http://www.w3.org/2000/svg','path'); star.setAttribute('class','me-signature me-sig-tribe-star'); star.setAttribute('data-signature','tribe-stars'); star.setAttribute('d',`M${p.x},${p.y-8} L${p.x+2.2},${p.y-2.2} L${p.x+8},${p.y} L${p.x+2.2},${p.y+2.2} L${p.x},${p.y+8} L${p.x-2.2},${p.y+2.2} L${p.x-8},${p.y} L${p.x-2.2},${p.y-2.2} Z`); star.style.animationDelay=(idx*.12)+'s'; signatureG.appendChild(star); });
         } else if (sig.type === 'ministry-light') {
           const ids = sig.place_ids || [];
-          const pts = ids.map(id => placesById.get(id)).filter(Boolean);
+          const pts = ids.map(id => placesById.get(id)).filter(hasRenderablePoint);
           if (pts.length>1) { const line=document.createElementNS('http://www.w3.org/2000/svg','path'); line.setAttribute('class','me-signature me-sig-light-trail'); line.setAttribute('data-signature','ministry-light'); line.setAttribute('d',pts.map((p,i)=>`${i?'L':'M'}${p.x},${p.y}`).join(' ')); signatureG.appendChild(line); }
           pts.forEach((p,idx)=>{ const node=document.createElementNS('http://www.w3.org/2000/svg','circle'); node.setAttribute('class','me-signature me-sig-light-node'); node.setAttribute('data-signature','ministry-light'); node.setAttribute('cx',p.x); node.setAttribute('cy',p.y); node.setAttribute('r',idx===0||idx===pts.length-1?'16':'11'); node.style.animationDelay=(idx*.22)+'s'; signatureG.appendChild(node); });
         } else if (sig.type === 'gospel-waves') {
           const origin = placesById.get(sig.origin || sig.origin_id || 'jerusalem_upper') || (route.places || [])[0];
-          if (!origin) return;
+          if (!hasRenderablePoint(origin)) return;
           const g = document.createElementNS('http://www.w3.org/2000/svg','g');
           g.setAttribute('class','me-signature'); g.setAttribute('transform',`translate(${origin.x},${origin.y})`); g.setAttribute('data-signature','gospel-waves');
           [38,76,114].forEach(r => { const c=document.createElementNS('http://www.w3.org/2000/svg','circle'); c.setAttribute('class','me-sig-wave'); c.setAttribute('r',String(r)); g.appendChild(c); });
@@ -2634,7 +2756,7 @@ container.appendChild(panel);
       function renderStoryFocus() {
         const story = (route.stories || []).find(s => s.id === activeStoryId);
         if (!story || story.id === 'main') return;
-        const pts = visiblePlaces().filter(p => isFinite(p.x) && isFinite(p.y));
+        const pts = visiblePlaces().filter(hasRenderablePoint);
         if (!pts.length) return;
         const pad = pts.length > 1 ? 54 : 72;
         const minX = Math.min(...pts.map(p => p.x)) - pad;
@@ -2675,6 +2797,7 @@ container.appendChild(panel);
 
       // Place markers
       allPlaces.forEach(place=>{
+        if(!hasRenderablePoint(place))return;
         const inStory=visIds.has(place.id);
         const isRoutePlace=Number.isInteger(place.stage);
         const markerInteractive=inStory&&isRoutePlace;
@@ -2726,9 +2849,9 @@ container.appendChild(panel);
           tooltip.innerHTML = '<div style="font-weight:700;color:#e8c879;margin-bottom:3px">'+esc(place.name)+'</div><div style="font-size:10px;color:#9aa2ae">'+esc(place.id1||'')+'</div>'+(stage?'<div style="font-size:10px;color:#9aa2ae">'+esc(stage.n||'')+' · '+esc(stage.t||'')+'</div>':'');
           container.appendChild(tooltip);
           const r = canvas.getBoundingClientRect();
-          const sc = r.width / view.w;
-          const sx = r.left + (place.x - view.x) * sc;
-          const sy = r.top + (place.y - view.y) * sc;
+          const sc = getViewScale(r,view);
+          const sx = r.left + (r.width-view.w*sc)/2 + (place.x - view.x) * sc;
+          const sy = r.top + (r.height-view.h*sc)/2 + (place.y - view.y) * sc;
           tooltip.style.left = Math.min(sx + 24, r.right - 180) + 'px';
           tooltip.style.top = Math.max(sy - 60, 10) + 'px';
           requestAnimationFrame(() => { tooltip.style.opacity = '1'; });
@@ -2795,7 +2918,7 @@ container.appendChild(panel);
         if (!place.labelAnchor) {
           // legacy-коллизия: сосед на той же стороне → сдвиг вниз
           const nearbyLabels = allPlaces.filter(op =>
-            op.id !== place.id && !op.labelAnchor &&
+            hasRenderablePoint(op) && op.id !== place.id && !op.labelAnchor &&
             Math.abs(op.x - place.x) < 100 &&
             Math.abs(op.y - place.y) < 16 &&
             (op.side||'r') === side
@@ -3179,7 +3302,7 @@ container.appendChild(panel);
           content.style.transform = 'translateY(0)';
         });
       }
-      if(place.x!==undefined&&place.y!==undefined)flyTo(place.x,place.y,Math.min(view.w,800));
+      if(hasRenderablePoint(place))flyTo(place.x,place.y,Math.min(view.w,800));
       // Auto-scroll timeline to active stage
       const timelineTrack = document.querySelector('.me-timeline__track');
       if (timelineTrack && typeof place.stage === 'number') {
@@ -3280,18 +3403,49 @@ container.appendChild(panel);
       scheduleLabelDeclutter();
       showStoryToast(story);
       const mobileViewport=matchMedia('(max-width:560px)').matches?route.meta?.mobile_story_viewports?.[storyId]:null;
-      const storyViewport = Array.isArray(mobileViewport)?mobileViewport:getStoryViewport(route, storyId);
+      const storyViewport = Array.isArray(mobileViewport)?mobileViewport:getStoryViewport(route, storyId,viewportOptions);
       if(Array.isArray(storyViewport)) flyTo(storyViewport[0], storyViewport[1], storyViewport[2]);
       // Story selection focuses the narrative region without forcing a place panel.
       // The reader chooses a place explicitly, preserving a clean map-first state.
     }
 
     function renderStories(){
-      storiesBar.innerHTML=(route.stories||[]).map(s=>`
-        <button class="me-story-chip${s.id===activeStoryId?' me-story-chip--active':''}" data-story="${s.id}" role="tab" aria-selected="${s.id===activeStoryId?'true':'false'}">${esc(s.label)}</button>
-      `).join('');
+      // Story membership is immutable for one mounted route. Update selection
+      // in place, so keyboard focus and the DOM opener survive story changes.
+      if(!storiesBar.childElementCount){
+        (route.stories||[]).forEach(story=>{
+          const chip=document.createElement('button');
+          chip.type='button';
+          chip.className='me-story-chip';
+          chip.dataset.story=story.id;
+          chip.setAttribute('role','tab');
+          chip.textContent=story.label;
+          storiesBar.appendChild(chip);
+          chip.addEventListener('click',()=>setStory(story.id));
+          chip.addEventListener('keydown',event=>{
+            if(event.altKey||event.ctrlKey||event.metaKey||event.isComposing)return;
+            const chips=[...storiesBar.querySelectorAll('.me-story-chip')];
+            const index=chips.indexOf(chip);
+            let nextIndex=null;
+            if(event.key==='ArrowRight')nextIndex=(index+1)%chips.length;
+            else if(event.key==='ArrowLeft')nextIndex=(index-1+chips.length)%chips.length;
+            else if(event.key==='Home')nextIndex=0;
+            else if(event.key==='End')nextIndex=chips.length-1;
+            else if(event.key==='Enter'||event.key===' '||event.key==='Spacebar')nextIndex=index;
+            if(nextIndex===null||nextIndex<0)return;
+            // Do not let the document-level Space shortcut start a tour.
+            event.preventDefault();event.stopPropagation();
+            const next=chips[nextIndex];
+            setStory(next.dataset.story);
+            next.focus({preventScroll:true});
+          });
+        });
+      }
       storiesBar.querySelectorAll('.me-story-chip').forEach(chip=>{
-        chip.addEventListener('click',()=>setStory(chip.dataset.story||'main'));
+        const selected=chip.dataset.story===activeStoryId;
+        chip.classList.toggle('me-story-chip--active',selected);
+        chip.setAttribute('aria-selected',selected?'true':'false');
+        chip.tabIndex=selected?0:-1;
       });
       requestAnimationFrame(()=>storiesBar.querySelector('.me-story-chip--active')?.scrollIntoView({block:'nearest',inline:'nearest'}));
     }
@@ -3317,8 +3471,7 @@ container.appendChild(panel);
       if (typeof w === 'number' && w > 0 && w <= 10) w = cfg.W0 / w;
       w = clamp(w || cfg.W0, activeMinViewWidth(), cfg.maxW);
       const from={...view};
-      const h=viewHeightForWidth(w);
-      const to={x:clamp(cx-w/2,-cfg.padX,cfg.W0+cfg.padX-w),y:clamp(cy-h/2,-cfg.padY,cfg.H0+cfg.padY-h),w,h};
+      const to=clampViewAround(cx,cy,w);
       cancelAnimationFrame(rafId);
       const reduceMotion=typeof matchMedia==='function'&&matchMedia('(prefers-reduced-motion: reduce)').matches;
       if(reduceMotion||duration<=0){
@@ -3359,9 +3512,10 @@ container.appendChild(panel);
         try{canvas.setPointerCapture(dragState.pointerId)}catch(err){}
       }
       const r=canvas.getBoundingClientRect();
-      const sc=r.width/view.w;
-      view.x=clamp(dragState.vx-(e.clientX-dragState.sx)/sc,-cfg.padX,cfg.W0+cfg.padX-view.w);
-      view.y=clamp(dragState.vy-(e.clientY-dragState.sy)/sc,-cfg.padY,cfg.H0+cfg.padY-view.h);
+      const sc=getViewScale(r,view);
+      if(!(sc>0))return;
+      view.x=clampViewAxis(dragState.vx-(e.clientX-dragState.sx)/sc,view.w,cfg.W0,cfg.padX);
+      view.y=clampViewAxis(dragState.vy-(e.clientY-dragState.sy)/sc,view.h,cfg.H0,cfg.padY);
       applyViewBox();
     });
     // Pinch-to-zoom on mobile
@@ -3389,10 +3543,7 @@ container.appendChild(panel);
         const nw = clamp(pinchView0.w * scale, activeMinViewWidth(), cfg.maxW);
         const cx = pinchView0.x + pinchView0.w / 2;
         const cy = pinchView0.y + pinchView0.h / 2;
-        view.w = nw;
-        view.h = viewHeightForWidth(nw);
-        view.x = clamp(cx - view.w / 2, -cfg.padX, cfg.W0 + cfg.padX - view.w);
-        view.y = clamp(cy - view.h / 2, -cfg.padY, cfg.H0 + cfg.padY - view.h);
+        view=clampViewAround(cx,cy,nw);
         applyViewBox();
       }
     }, { passive: false });
@@ -3420,15 +3571,14 @@ container.appendChild(panel);
     canvas.addEventListener('wheel',e=>{
       e.preventDefault();
       const r=canvas.getBoundingClientRect();
-      const sc=r.width/view.w;
-      const mx=view.x+(e.clientX-r.left)/sc;
-      const my=view.y+(e.clientY-r.top)/sc;
+      const sc=getViewScale(r,view);
+      if(!(sc>0))return;
+      const point=clientPointToView(r,view,e.clientX,e.clientY);
       const nw=clamp(view.w*Math.exp(e.deltaY*.0014),activeMinViewWidth(),cfg.maxW);
-      const k=nw/view.w;
-      view.x=clamp(mx-(mx-view.x)*k,-cfg.padX,cfg.W0+cfg.padX-nw);
       const nh=viewHeightForWidth(nw);
-      view.y=clamp(my-(my-view.y)*k,-cfg.padY,cfg.H0+cfg.padY-nh);
-      view.w=nw;view.h=nh;
+      const fx=(point.x-view.x)/view.w,fy=(point.y-view.y)/view.h;
+      view={x:clampViewAxis(point.x-fx*nw,nw,cfg.W0,cfg.padX),
+        y:clampViewAxis(point.y-fy*nh,nh,cfg.H0,cfg.padY),w:nw,h:nh};
       applyViewBox();
       },{passive:false});
 
@@ -3491,7 +3641,7 @@ container.appendChild(panel);
       // Pre-fly to next stage's first place for smoother transition
       const nextSid=stageIds[tourStepIdx];
       const nextPlace=(route.places||[]).find(p=>p.stage===nextSid&&visiblePlaces().some(v=>v.id===p.id));
-      if(nextPlace)flyTo(nextPlace.x,nextPlace.y,Math.min(view.w,800),1200);
+      if(hasRenderablePoint(nextPlace))flyTo(nextPlace.x,nextPlace.y,Math.min(view.w,800),1200);
     }
 
     
@@ -3624,6 +3774,7 @@ container.appendChild(panel);
     svg.appendChild(measureLabel);
     
     function toggleMeasure() {
+      if(!hasDistanceScale(cfg.kmPerUnit,cfg.scaleStatus))return;
       measuring = !measuring;
       canvas.style.cursor = measuring ? 'crosshair' : '';
       measureBtn?.setAttribute('aria-pressed',measuring?'true':'false');
@@ -3639,7 +3790,7 @@ container.appendChild(panel);
     }
     
     function kmBetween(p1,p2) {
-      return distanceKm(p1,p2,cfg.kmPerUnit).toFixed(0);
+      return distanceKm(p1,p2,cfg.kmPerUnit);
     }
     
     canvas.addEventListener('click', e => {
@@ -3657,7 +3808,7 @@ container.appendChild(panel);
         const km = kmBetween(measureStart, pt);
         measureLabel.setAttribute('x', (measureStart.x + pt.x) / 2);
         measureLabel.setAttribute('y', (measureStart.y + pt.y) / 2 - 8);
-        measureLabel.textContent = km + ' км';
+        measureLabel.textContent = formatApproximateDistance(km);
         measureLabel.setAttribute('display','');
         measureStart = null;
       }
@@ -3671,7 +3822,13 @@ container.appendChild(panel);
     });
     
     const measureBtn=zoomControls.querySelector('[data-measure]');
-    if(measureBtn)_on(measureBtn,'click',toggleMeasure);
+    if(measureBtn){
+      const available=hasDistanceScale(cfg.kmPerUnit,cfg.scaleStatus);
+      measureBtn.disabled=!available;
+      measureBtn.title=available?'Приблизительное расстояние по схематической карте, не длина пути':'Числовая оценка расстояния недоступна: масштаб условный';
+      measureBtn.setAttribute('aria-label',measureBtn.title);
+      _on(measureBtn,'click',toggleMeasure);
+    }
 
     // ── Keyboard ──
     // v0.53 (D-3): рудимент me-hint удалён — дублировал me-shortcuts слово в слово,
@@ -4015,7 +4172,7 @@ container.appendChild(panel);
         destroySpecialOverlay(introOverlayOwner);
         _cleanupAll();
         container.innerHTML='';container.className='';
-        container.removeAttribute('data-map-archetype');container.removeAttribute('data-map-capabilities');
+        container.removeAttribute('data-map-archetype');container.removeAttribute('data-map-capabilities');container.removeAttribute('data-map-coordinate-family');container.removeAttribute('data-map-scale-status');container.removeAttribute('data-map-km-per-unit');
       }
     };
     return instance;
@@ -4026,14 +4183,14 @@ container.appendChild(panel);
     // v0.2 data layer
     loadRoute,loadJsonResource,mountRoute,bootRoute,readArchaeologyProjection,validateRoute,compareRouteData,normalizeRouteData,collectPhotoHosts,
     ROUTE_CAPABILITY_VALUES,ROUTE_ARCHETYPE_VALUES,normalizeRouteCapabilities,hasRouteCapability,normalizeRouteArchetype,projectRouteCapabilities,
-    getPlaceIndex,getPlaceById,getStageForPlace,getRelatedPlaceIds,getTabContentKey,
+    hasRenderablePoint,getPlaceIndex,getPlaceById,getStageForPlace,getRelatedPlaceIds,getTabContentKey,
     getPanelModel,getPanelSections,getStoryViewport,getStoryState,getPlaceOrder,auditStoryDefinitions,
     parseMapStateFromLocation,resolveInitialMapState,buildMapStateUrl,
     normalizeLayerTokens,getPlaceLayerMembership,getStageLayerMembership,getMapThemePalette,
-    getStageColor,clientPointToView,distanceKm,
+    getStageColor,getViewScale,clampViewAxis,clientPointToView,hasDistanceScale,distanceKm,formatApproximateDistance,normalizeCoordinateSpace,resolveCoordinateSpace,readCoordinateSpacePayload,
     // v0.3 rendering
     createMap,
-    version:'0.60.0',buildDate:'2026-09-15'
+    version:'0.61.0',buildDate:'2026-12-05'
   };
 })();
 

@@ -9,12 +9,12 @@ import { createServer } from 'node:http';
 import { readFile, stat, mkdir, writeFile } from 'node:fs/promises';
 import { dirname, extname, resolve, join, sep } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { execFileSync } from 'node:child_process';
+import { resolveSourceSha } from './lib/source-identity.mjs';
 import { chromium, firefox, webkit } from 'playwright';
 
 const ROOT=resolve(dirname(fileURLToPath(import.meta.url)),'..');
 const DIST=join(ROOT,'dist'),OUT=join(ROOT,'reports','baptisty-archival-media');
-const sha=process.env.GITHUB_SHA||execFileSync('git',['rev-parse','HEAD'],{cwd:ROOT,encoding:'utf8'}).trim();
+const sha=resolveSourceSha();
 const paths=['noch-na-kure','yuzhnaya-shtunda','dva-sezda-1884','peterburgskaya-liniya',
  'goneniya-i-sovest','sovetskaya-noch','vsehib-1944','iniciativnaya-gruppa','podpolnaya-pechat','spravochnik'];
 const widths=[320,390,768,1440],themes=['light','dark','sepia'];

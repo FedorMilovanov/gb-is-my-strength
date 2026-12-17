@@ -1,0 +1,30 @@
+{
+  "version": 1,
+  "sourceCommit": "298b9db7dc99d2ce8508726386b9d6ce5122c152",
+  "records": {
+    "/articles/nebo-sarsekim-jeremiah-39/": {
+      "route": "/articles/nebo-sarsekim-jeremiah-39/",
+      "canonical": "https://gospod-bog.ru/articles/nebo-sarsekim-jeremiah-39/",
+      "title": "Загадка трёх вавилонских сановников: Нево-Сарсехим и табличка BM 114789 | Господь Бог — Сила Моя",
+      "metadataSource": "src/content/articles/nebo-sarsekim-jeremiah-39.mdx",
+      "contentType": "article",
+      "editorialPublishedAt": "2026-12-10T21:00:00.000Z",
+      "editorialModifiedAt": "2026-12-10T21:00:00.000Z",
+      "originalWorkPublishedAt": null,
+      "reviewStatus": "migration-freeze-unverified",
+      "provenance": "production-like-dist-migration-freeze",
+      "observations": {
+        "visiblePublishedAt": "2026-12-10T21:00:00.000Z",
+        "visibleModifiedAt": null,
+        "metaPublishedAt": "2026-12-10T21:00:00.000Z",
+        "metaModifiedAt": "2026-12-10T21:00:00.000Z",
+        "jsonLdPublishedAt": "2026-12-10T21:00:00.000Z",
+        "jsonLdModifiedAt": "2026-12-10T21:00:00.000Z",
+        "searchPublishedAt": "2026-12-10T21:00:00.000Z",
+        "searchModifiedAt": "2026-12-10T21:00:00.000Z",
+        "sitemapLastmod": "2026-12-10T21:00:00.000Z",
+        "rssPublishedAt": "2026-12-10T21:00:00.000Z"
+      }
+    }
+  }
+}
