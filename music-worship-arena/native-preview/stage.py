@@ -77,7 +77,8 @@ for name in ["reader-preferences-head.js", "reader-preferences.js"]:
 if not (target / "node_modules/astro/bin/astro.mjs").is_file():
     raise SystemExit("Install exact package-lock dependencies first")
 
-counts = stage_music(ARENA / "music", static, body_file, component_source, REPO / LEGACY_REFERENCE)
+editorial_contract = P / "iustin-editorial-contract.json"
+counts = stage_music(ARENA / "music", static, body_file, component_source, REPO / LEGACY_REFERENCE, editorial_contract)
 shutil.copytree(route_source, route)
 # The disposable MAIN checkout receives only the staged native route. The
 # four design-source registrations belong to the full Arena, not this checkout.
@@ -107,4 +108,5 @@ print(json.dumps({
     "canonicalThemeOwner": True,
     "sourceMirroredWithoutThemeRewrite": True,
     "legacyReaderRuntimeExcluded": True,
+    "editorialContract": json.loads(editorial_contract.read_text(encoding="utf-8")),
 }, ensure_ascii=False))

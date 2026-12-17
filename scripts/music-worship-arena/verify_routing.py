@@ -2,12 +2,14 @@
 from pathlib import Path
 from tempfile import TemporaryDirectory
 import unittest
+import hashlib
+import json
 import sys
 sys.path.insert(0, str(Path(__file__).resolve().parents[2] / "music-worship-arena/native-preview"))
 from stage_music import (
     ARTICLE, LEGACY_READER, NATIVE_ROUTE, OVERVIEWS, PREFERENCE_KEY,
     bind_canonical_preview_js, bind_canonical_theme_css,
-    bind_canonical_theme_html, preview_html, stage_music,
+    bind_canonical_theme_html, preview_html, stage_music, verify_editorial_body,
 )
 
 CANONICAL_HEAD = '<script src="/js/reader-preferences-head.js?v=12345678"></script>\n<link rel="stylesheet" href="/css/reader-preferences.css?v=12345678">'
@@ -163,6 +165,45 @@ class RoutingContract(unittest.TestCase):
             with self.assertRaisesRegex(ValueError, 'implicit staging rewrite'):
                 stage_music(source, static, root / 'out/body.astro', canonical, legacy)
             self.assertFalse(static.exists())
+
+    def test_versioned_editorial_body_and_immutable_history(self):
+        repo = Path(__file__).resolve().parents[2]
+        legacy = repo / "scripts/music-worship-arena/fixtures/iustin-legacy.html"
+        canonical = repo / "src/components/music-native-preview/IustinArticleBody.astro"
+        contract = repo / "music-worship-arena/native-preview/iustin-editorial-contract.json"
+        current = canonical.read_text(encoding="utf-8")
+        self.assertEqual(verify_editorial_body(legacy, canonical, contract), current)
+        with self.assertRaisesRegex(ValueError, "differs from"):
+            verify_editorial_body(legacy, canonical)
+        spec = json.loads(contract.read_text(encoding="utf-8"))
+        self.assertEqual(spec["readingMinutes"], 5)
+        with TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            archive, body, pin = root / "legacy.html", root / "body.astro", root / "pin.json"
+            archive.write_bytes(legacy.read_bytes())
+            body.write_bytes(canonical.read_bytes())
+            def check(specification, expected):
+                pin.write_text(json.dumps(specification), encoding="utf-8")
+                with self.assertRaisesRegex(ValueError, expected):
+                    verify_editorial_body(archive, body, pin)
+            body.write_bytes(canonical.read_bytes() + b" ")
+            check(spec, "activeBodySha256")
+            body.write_bytes(canonical.read_bytes())
+            archive.write_bytes(legacy.read_bytes() + b" ")
+            check(spec, "historicalFixtureSha256")
+            archive.write_bytes(legacy.read_bytes())
+            check(dict(spec, historicalBodySha256="0"*64), "historicalBodySha256")
+            check(dict(spec, state="approved"), "Unsupported")
+            check(dict(spec, anchors=spec["anchors"][::-1]), "anchor identity")
+            check(dict(spec, readingMinutes=6), "reading estimate")
+            check(dict(spec, wordCount=spec["wordCount"]+1), "reading estimate")
+            changed = current.replace('class="demo-note"', 'class="other"')
+            self.assertNotEqual(changed, current)
+            body.write_text(changed, encoding="utf-8", newline="\n")
+            check(dict(spec, activeBodySha256=hashlib.sha256(body.read_bytes()).hexdigest()), "draft marker")
+            changed = current + '<a href="missing.html">x</a>'
+            body.write_text(changed, encoding="utf-8", newline="\n")
+            check(dict(spec, activeBodySha256=hashlib.sha256(body.read_bytes()).hexdigest(), wordCount=spec["wordCount"]+1), "relative assets")
 
     def test_reject_unknown_html(self):
         with TemporaryDirectory() as tmp:

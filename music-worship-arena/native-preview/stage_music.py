@@ -2,6 +2,10 @@
 from pathlib import Path
 import re
 import shutil
+import hashlib
+import json
+import html
+import math
 from urllib.parse import urlsplit
 import posixpath
 
@@ -99,7 +103,48 @@ def bind_canonical_preview_js(text):
     return text
 
 
-def stage_music(source, static, body_file, canonical_body=None, legacy_article=None):
+def verify_editorial_body(legacy_article, canonical_body, contract_path=None):
+    """Preserve the historical witness; admit only explicitly pinned draft bytes."""
+    legacy_article, canonical_body = map(Path, (legacy_article, canonical_body))
+    archive_bytes = legacy_article.read_bytes()
+    archived = archive_bytes.decode("utf-8")
+    match = re.search(r'<article class="rd-body">([\s\S]*?)</article>', archived)
+    if not match:
+        raise ValueError("Demo article body boundary changed")
+    historical = match.group(1)
+    active_bytes = canonical_body.read_bytes()
+    active = active_bytes.decode("utf-8")
+    if contract_path is None:
+        if active != historical:
+            raise ValueError("Tracked native article body differs from the CANTUS source article")
+    else:
+        contract = json.loads(Path(contract_path).read_text(encoding="utf-8"))
+        digest = lambda b: hashlib.sha256(b).hexdigest()
+        if contract.get("schemaVersion") != 1 or contract.get("state") != "editorial-draft-not-approved":
+            raise ValueError("Unsupported or approved editorial contract")
+        for field, raw in (("historicalFixtureSha256", archive_bytes),
+                           ("historicalBodySha256", historical.encode("utf-8")),
+                           ("activeBodySha256", active_bytes)):
+            if contract.get(field) != digest(raw):
+                raise ValueError("Editorial identity mismatch: " + field)
+        anchors = lambda text: re.findall(r'\bid="([^"]+)"', text)
+        if anchors(active) != contract.get("anchors") or anchors(historical) != contract.get("anchors"):
+            raise ValueError("Editorial anchor identity mismatch")
+        text, removed = re.subn(r'<p class="demo-note">[\s\S]*?</p>', "", active)
+        if removed != 1:
+            raise ValueError("Editorial draft marker missing or duplicated")
+        plain = html.unescape(re.sub(r'<[^>]+>', ' ', text))
+        words = len(re.findall(r'[^\W\d_]+', plain))
+        if contract.get("wordCount") != words or contract.get("wordsPerMinute") != 180 or contract.get("readingMinutes") != math.ceil(words / 180):
+            raise ValueError("Editorial reading estimate mismatch")
+    for body in (historical, active):
+        links = re.findall(r"""(?i)\b(?:href|src)\s*=\s*["']([^"']+)""", body)
+        if any(not value.startswith(('#', '/', 'http:', 'https:', 'mailto:', 'tel:', 'data:')) for value in links):
+            raise ValueError("Article body has unresolved relative assets")
+    return active
+
+
+def stage_music(source, static, body_file, canonical_body=None, legacy_article=None, editorial_contract=None):
     source, static, body_file = map(Path, (source, static, body_file))
     actual = {p.relative_to(source).as_posix() for p in source.rglob('*.html')}
     if actual != OVERVIEWS:
@@ -107,24 +152,11 @@ def stage_music(source, static, body_file, canonical_body=None, legacy_article=N
 
     if legacy_article is None:
         legacy_article = Path(__file__).resolve().parents[2] / LEGACY_REFERENCE
-    article = Path(legacy_article).read_text(encoding="utf-8")
-    match = re.search(r'<article class="rd-body">([\s\S]*?)</article>', article)
-    if not match:
-        raise ValueError('Demo article body boundary changed')
-    body = match.group(1)
-    relative_body_links = [
-        value for value in re.findall(r'''(?i)\b(?:href|src)\s*=\s*["']([^"']+)''', body)
-        if not value.startswith(('#', '/', 'http:', 'https:', 'mailto:', 'tel:', 'data:'))
-    ]
-    if relative_body_links:
-        raise ValueError(f"Article body has unresolved relative assets: {relative_body_links}")
-
     if canonical_body is None:
         repo_root = Path(__file__).resolve().parents[2]
         canonical_body = repo_root / "src/components/music-native-preview/IustinArticleBody.astro"
     canonical_body = Path(canonical_body)
-    if not canonical_body.is_file() or canonical_body.read_text(encoding="utf-8") != body:
-        raise ValueError("Tracked native article body differs from the CANTUS source article")
+    verify_editorial_body(legacy_article, canonical_body, editorial_contract)
 
     transformed = {}
     for rel in sorted(OVERVIEWS):

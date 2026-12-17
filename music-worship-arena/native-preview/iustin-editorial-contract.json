@@ -1,0 +1,21 @@
+{
+  "schemaVersion": 1,
+  "state": "editorial-draft-not-approved",
+  "historicalFixtureSha256": "48186eab52c5ed3c32fc628e69968e06d51ef0f513460a5df1f6bf2b8292ecea",
+  "historicalBodySha256": "617efcbabc538392bb447b62a4da244b3e7922ecce54a1c845278ace8b8f31ff",
+  "activeBodySha256": "d259d5e2e3c09f8a3756e09b2b0943f99e07f0e276feabc24473d6ce127453ba",
+  "anchors": [
+    "philosoph",
+    "apology",
+    "sunday",
+    "singing",
+    "twice",
+    "augustin",
+    "today",
+    "sources"
+  ],
+  "wordCount": 858,
+  "wordsPerMinute": 180,
+  "readingMinutes": 5,
+  "reviewReceipt": "https://github.com/FedorMilovanov/gb-is-my-strength/pull/2573#issuecomment-7817537882"
+}
