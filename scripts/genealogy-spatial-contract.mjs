@@ -162,13 +162,14 @@ for (const compact of [false, true]) {
   }
 }
 
-// 3. L1 Abraham Family (REF09) — Desktop & Mobile
+// 3. L1 Abraham Family (REF09) — Desktop, Mobile Portrait & Landscape
 let abrahamDesktopCount = 0;
-for (const compact of [false, true]) {
-  const abraham = buildAbrahamFamilyScene(persons, relations, compact);
-  assert.ok(abraham, `Abraham family scene must build (compact=${compact})`);
-  assert.equal(abraham.placements.length, 21, `Abraham family must place all 9 core figures + 12 sons (compact=${compact})`);
-  if (!compact) abrahamDesktopCount = abraham.placements.length;
+for (const layoutMode of ['desktop', 'compact', 'landscape']) {
+  const compact = layoutMode === 'compact';
+  const abraham = buildAbrahamFamilyScene(persons, relations, layoutMode);
+  assert.ok(abraham, `Abraham family scene must build (mode=${layoutMode})`);
+  assert.equal(abraham.placements.length, 21, `Abraham family must place all 9 core figures + 12 sons (mode=${layoutMode})`);
+  if (layoutMode === 'desktop') abrahamDesktopCount = abraham.placements.length;
   if (compact) {
     assert.ok(abraham.bounds.maxX - abraham.bounds.minX <= 400, 'Compact Abraham family must fit narrow mobile width');
   }
@@ -178,7 +179,7 @@ for (const compact of [false, true]) {
       assert.equal(
         boxesOverlap(abrahamBoxes[i], abrahamBoxes[j]),
         false,
-        `Abraham family overlap between ${abrahamBoxes[i].id} and ${abrahamBoxes[j].id} (compact=${compact})`,
+        `Abraham family overlap between ${abrahamBoxes[i].id} and ${abrahamBoxes[j].id} (mode=${layoutMode})`,
       );
     }
   }
@@ -192,14 +193,14 @@ for (const compact of [false, true]) {
       assert.equal(
         boxesOverlap(badgeBoxes[i], badgeBoxes[j]),
         false,
-        `Abraham relation hit badge overlap between ${badgeBoxes[i].id} and ${badgeBoxes[j].id} (compact=${compact})`,
+        `Abraham relation hit badge overlap between ${badgeBoxes[i].id} and ${badgeBoxes[j].id} (mode=${layoutMode})`,
       );
     }
     for (const box of abrahamBoxes) {
       assert.equal(
         boxesOverlap(badgeBoxes[i], box),
         false,
-        `Abraham relation hit badge ${badgeBoxes[i].id} overlaps person card ${box.id} (compact=${compact})`,
+        `Abraham relation hit badge ${badgeBoxes[i].id} overlaps person card ${box.id} (mode=${layoutMode})`,
       );
     }
   }

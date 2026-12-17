@@ -515,12 +515,12 @@ export function buildTribes12Scene(
   if (!jacob) return null;
 
   const jacobCenter = compactLayout
-    ? { cx: 0, cy: -395, r: 74 }
-    : { cx: -52, cy: 10, r: 106 };
-  const radiusX = 330;
-  const radiusY = 284;
-  const nodeW = compactLayout ? 170 : 156;
-  const nodeH = compactLayout ? 70 : 68;
+    ? { cx: 0, cy: -410, r: 74 }
+    : { cx: -56, cy: 10, r: 106 };
+  const radiusX = 338;
+  const radiusY = 294;
+  const nodeW = compactLayout ? 174 : 168;
+  const nodeH = compactLayout ? 76 : 74;
 
   const sons: TribeNode[] = [];
   for (let i = 0; i < TRIBES_SPEC.length; i++) {
@@ -534,8 +534,8 @@ export function buildTribes12Scene(
     if (compactLayout) {
       const col = i < 6 ? 0 : 1;
       const row = i % 6;
-      const x = col === 0 ? -184 : 14;
-      const y = -295 + row * 84;
+      const x = col === 0 ? -186 : 12;
+      const y = -308 + row * 90;
       cx = x + nodeW / 2;
       cy = y + nodeH / 2;
       angle = Math.atan2(cy - jacobCenter.cy, cx - jacobCenter.cx);
@@ -585,8 +585,8 @@ export function buildTribes12Scene(
     priestlyChain,
     messianicPreview,
     bounds: compactLayout
-      ? { minX: -200, minY: -500, maxX: 200, maxY: 486 }
-      : { minX: -474, minY: -440, maxX: 656, maxY: 446 },
+      ? { minX: -202, minY: -512, maxX: 202, maxY: 526 }
+      : { minX: -486, minY: -452, maxX: 662, maxY: 458 },
   };
 }
 
@@ -646,14 +646,19 @@ export interface AbrahamFamilyScene {
   parentEdges: FamilyEdgeRouted[];
   pendingNotes: string[];
   compactLayout: boolean;
+  landscapeLayout: boolean;
   bounds: { minX: number; minY: number; maxX: number; maxY: number };
 }
 
 export function buildAbrahamFamilyScene(
   persons: readonly Person[],
   relations: readonly RuntimeGenealogyRelation[],
-  compactLayout = false,
+  layoutArg: boolean | 'desktop' | 'compact' | 'landscape' = 'desktop',
 ): AbrahamFamilyScene {
+  const layoutMode: 'desktop' | 'compact' | 'landscape' =
+    typeof layoutArg === 'boolean' ? (layoutArg ? 'compact' : 'desktop') : layoutArg;
+  const compactLayout = layoutMode === 'compact';
+  const landscapeLayout = layoutMode === 'landscape';
   const byId = new Map(persons.map(p => [p.id, p]));
   const placements: FamilyPlacement[] = [];
   const placedById = new Map<string, FamilyPlacement>();
@@ -684,6 +689,44 @@ export function buildAbrahamFamilyScene(
     ];
     const cardW = 164;
     const cardH = 88;
+    for (const c of coords) {
+      const person = byId.get(c.id);
+      if (!person) continue;
+      const item: FamilyPlacement = { person, x: c.x, y: c.y, w: cardW, h: cardH, tier: c.tier, icon: c.icon, note: c.note };
+      placements.push(item);
+      placedById.set(c.id, item);
+    }
+  } else if (landscapeLayout) {
+    // Readable horizontal generational band for short landscape viewports (<=480px height)
+    const cardW = 162;
+    const cardH = 68;
+    const coords: Array<{ id: string; x: number; y: number; tier: number; icon: SpatialIconId; note?: string }> = [
+      { id: 'abram', x: 0, y: 6, tier: 0, icon: 'tent', note: 'Отец верующих' },
+      { id: 'sarah', x: 0, y: 102, tier: 0, icon: 'person', note: 'Жена Авраама' },
+      { id: 'bethuel', x: 310, y: 196, tier: 1, icon: 'person', note: 'Отец Ревекки' },
+      { id: 'isaac', x: 214, y: 6, tier: 1, icon: 'ram', note: 'Сын обетования' },
+      { id: 'rebekah', x: 214, y: 102, tier: 1, icon: 'person', note: 'Жена Исаака' },
+      { id: 'jacob', x: 428, y: 6, tier: 2, icon: 'ladder', note: 'Израиль · 12 колен' },
+      { id: 'esau', x: 428, y: 102, tier: 2, icon: 'mountain', note: 'Брат Иакова · Едом' },
+      { id: 'leah', x: 642, y: 6, tier: 3, icon: 'person', note: 'Жена Иакова · 6 сыновей' },
+      { id: 'rachel', x: 642, y: 102, tier: 3, icon: 'person', note: 'Жена Иакова · 2 сына' },
+      // Leah (6)
+      { id: 'reuben', x: 868, y: 6, tier: 4, icon: 'tribe-reuben', note: 'Лия · Быт 29:32' },
+      { id: 'simeon', x: 1044, y: 6, tier: 4, icon: 'tribe-simeon', note: 'Лия · Быт 29:33' },
+      { id: 'levi', x: 1220, y: 6, tier: 4, icon: 'temple', note: 'Лия · Священство' },
+      { id: 'judah', x: 868, y: 102, tier: 4, icon: 'lion', note: 'Лия · Мессианская' },
+      { id: 'issachar', x: 1044, y: 102, tier: 4, icon: 'tribe-issachar', note: 'Лия · Быт 30:18' },
+      { id: 'zebulun', x: 1220, y: 102, tier: 4, icon: 'tribe-zebulun', note: 'Лия · Быт 30:20' },
+      // Rachel (2)
+      { id: 'joseph', x: 1416, y: 6, tier: 4, icon: 'tribe-joseph', note: 'Рахиль · Быт 30:24' },
+      { id: 'benjamin', x: 1416, y: 102, tier: 4, icon: 'tribe-benjamin', note: 'Рахиль · Быт 35:18' },
+      // Bilhah (2)
+      { id: 'dan', x: 1612, y: 6, tier: 4, icon: 'tribe-dan', note: 'Валла (v2-draft)' },
+      { id: 'naphtali', x: 1612, y: 102, tier: 4, icon: 'tribe-naphtali', note: 'Валла (v2-draft)' },
+      // Zilpah (2)
+      { id: 'gad', x: 1808, y: 6, tier: 4, icon: 'tribe-gad', note: 'Зелфа (v2-draft)' },
+      { id: 'asher', x: 1808, y: 102, tier: 4, icon: 'tribe-asher', note: 'Зелфа (v2-draft)' },
+    ];
     for (const c of coords) {
       const person = byId.get(c.id);
       if (!person) continue;
@@ -751,57 +794,108 @@ export function buildAbrahamFamilyScene(
 
   const maternalGroups: FamilyMaternalGroup[] = compactLayout
     ? []
-    : [
-        {
-          id: 'leah',
-          title: 'Сыны Лии (6)',
-          subtitle: 'Первая жена · Быт 29:32–30:20',
-          draft: false,
-          x: -494,
-          y: 540,
-          w: 300,
-          h: 242,
-          toneColorKey: 'patriarch',
-          extraNote: 'Дина (Быт 34) · вне 154-среза',
-          sonIds: ['reuben', 'simeon', 'levi', 'judah', 'issachar', 'zebulun'],
-        },
-        {
-          id: 'rachel',
-          title: 'Сыны Рахили (2)',
-          subtitle: 'Быт 30:24; 35:18',
-          draft: false,
-          x: -174,
-          y: 540,
-          w: 176,
-          h: 172,
-          toneColorKey: 'messianic',
-          sonIds: ['joseph', 'benjamin'],
-        },
-        {
-          id: 'bilhah',
-          title: 'Валла (v2-draft) → 2 сына',
-          subtitle: 'Служанка Рахили · Быт 30:3',
-          draft: true,
-          x: 22,
-          y: 540,
-          w: 226,
-          h: 172,
-          toneColorKey: 'luke',
-          sonIds: ['dan', 'naphtali'],
-        },
-        {
-          id: 'zilpah',
-          title: 'Зелфа (v2-draft) → 2 сына',
-          subtitle: 'Служанка Лии · Быт 30:9',
-          draft: true,
-          x: 268,
-          y: 540,
-          w: 226,
-          h: 172,
-          toneColorKey: 'matthew',
-          sonIds: ['gad', 'asher'],
-        },
-      ];
+    : landscapeLayout
+      ? [
+          {
+            id: 'leah',
+            title: 'Сыны Лии (6)',
+            subtitle: 'Быт 29:32–30:20',
+            draft: false,
+            x: 856,
+            y: -32,
+            w: 538,
+            h: 214,
+            toneColorKey: 'patriarch',
+            sonIds: ['reuben', 'simeon', 'levi', 'judah', 'issachar', 'zebulun'],
+          },
+          {
+            id: 'rachel',
+            title: 'Сыны Рахили (2)',
+            subtitle: 'Быт 30:24; 35:18',
+            draft: false,
+            x: 1404,
+            y: -32,
+            w: 186,
+            h: 214,
+            toneColorKey: 'messianic',
+            sonIds: ['joseph', 'benjamin'],
+          },
+          {
+            id: 'bilhah',
+            title: 'Валла (v2-draft)',
+            subtitle: 'Быт 30:3',
+            draft: true,
+            x: 1600,
+            y: -32,
+            w: 186,
+            h: 214,
+            toneColorKey: 'luke',
+            sonIds: ['dan', 'naphtali'],
+          },
+          {
+            id: 'zilpah',
+            title: 'Зелфа (v2-draft)',
+            subtitle: 'Быт 30:9',
+            draft: true,
+            x: 1796,
+            y: -32,
+            w: 186,
+            h: 214,
+            toneColorKey: 'matthew',
+            sonIds: ['gad', 'asher'],
+          },
+        ]
+      : [
+          {
+            id: 'leah',
+            title: 'Сыны Лии (6)',
+            subtitle: 'Первая жена · Быт 29:32–30:20',
+            draft: false,
+            x: -494,
+            y: 540,
+            w: 300,
+            h: 242,
+            toneColorKey: 'patriarch',
+            extraNote: 'Дина (Быт 34) · вне 154-среза',
+            sonIds: ['reuben', 'simeon', 'levi', 'judah', 'issachar', 'zebulun'],
+          },
+          {
+            id: 'rachel',
+            title: 'Сыны Рахили (2)',
+            subtitle: 'Быт 30:24; 35:18',
+            draft: false,
+            x: -174,
+            y: 540,
+            w: 176,
+            h: 172,
+            toneColorKey: 'messianic',
+            sonIds: ['joseph', 'benjamin'],
+          },
+          {
+            id: 'bilhah',
+            title: 'Валла (v2-draft) → 2 сына',
+            subtitle: 'Служанка Рахили · Быт 30:3',
+            draft: true,
+            x: 22,
+            y: 540,
+            w: 226,
+            h: 172,
+            toneColorKey: 'luke',
+            sonIds: ['dan', 'naphtali'],
+          },
+          {
+            id: 'zilpah',
+            title: 'Зелфа (v2-draft) → 2 сына',
+            subtitle: 'Служанка Лии · Быт 30:9',
+            draft: true,
+            x: 268,
+            y: 540,
+            w: 226,
+            h: 172,
+            toneColorKey: 'matthew',
+            sonIds: ['gad', 'asher'],
+          },
+        ];
 
   const compactSectionHeaders: CompactSectionHeader[] = compactLayout
     ? [
@@ -824,7 +918,11 @@ export function buildAbrahamFamilyScene(
         pt => Math.abs(pt.x - bx) < 26 && Math.abs(pt.y - by) < 26,
       );
       if (!collides) break;
-      bx = idealX + (step % 2 === 0 ? 1 : -1) * Math.ceil((step + 1) / 2) * 28;
+      if (landscapeLayout) {
+        by = idealY + (step % 2 === 0 ? 1 : -1) * Math.ceil((step + 1) / 2) * 24;
+      } else {
+        bx = idealX + (step % 2 === 0 ? 1 : -1) * Math.ceil((step + 1) / 2) * 28;
+      }
     }
     usedBadgeCenters.push({ x: bx, y: by });
     return { x: bx, y: by };
@@ -840,10 +938,20 @@ export function buildAbrahamFamilyScene(
     seenSpouse.add(key);
 
     const sameRow = Math.abs(a.y - b.y) < 20;
+    const sameCol = Math.abs(a.x - b.x) < 20;
     let path: string;
     let idealX: number;
     let idealY: number;
-    if (sameRow) {
+    if (sameCol) {
+      const upper = a.y < b.y ? a : b;
+      const lower = a.y < b.y ? b : a;
+      const x = upper.x + upper.w / 2;
+      const y1 = upper.y + upper.h;
+      const y2 = lower.y;
+      path = `M ${x} ${y1} L ${x} ${y2}`;
+      idealX = x;
+      idealY = (y1 + y2) / 2;
+    } else if (sameRow) {
       const left = a.x < b.x ? a : b;
       const right = a.x < b.x ? b : a;
       const x1 = left.x + left.w;
@@ -852,6 +960,17 @@ export function buildAbrahamFamilyScene(
       path = `M ${x1} ${y} L ${x2} ${y}`;
       idealX = (x1 + x2) / 2;
       idealY = y;
+    } else if (landscapeLayout) {
+      const left = a.x < b.x ? a : b;
+      const right = a.x < b.x ? b : a;
+      const x1 = left.x + left.w;
+      const y1 = left.y + left.h / 2;
+      const x2 = right.x;
+      const y2 = right.y + right.h / 2;
+      const midX = Math.round((x1 + x2) / 2);
+      path = `M ${x1} ${y1} L ${midX} ${y1} L ${midX} ${y2} L ${x2} ${y2}`;
+      idealX = midX;
+      idealY = y2;
     } else {
       const upper = a.y < b.y ? a : b;
       const lower = a.y < b.y ? b : a;
@@ -887,32 +1006,60 @@ export function buildAbrahamFamilyScene(
       if (!parent) continue;
       const rel = relations.find(r => r.kind === 'parent' && r.from === parentId && r.to === p.person.id && r.role === role) ?? null;
 
-      const x1 = parent.x + parent.w / 2;
-      const y1 = parent.y + parent.h;
-      const x2 = p.x + p.w / 2;
-      const y2 = p.y;
-      const busOffset = role === 'father' ? -18 : -8;
-      const busY = Math.round((y1 + y2) / 2) + (p.tier >= 4 ? -12 : busOffset);
-
       let path: string;
       let idealX: number;
       let idealY: number;
 
-      if (!compactLayout && p.tier >= 4) {
-        // Terminate cleanly at the top edge of the maternal group frame so lines never slice group labels
+      if (landscapeLayout && p.tier >= 4) {
         const groupBox = maternalGroups.find(g => g.sonIds.includes(p.person.id));
-        const channelY = role === 'mother' ? 524 : 514;
-        const entryX = groupBox
-          ? groupBox.x + groupBox.w * (role === 'mother' ? 0.36 : 0.66)
-          : x2;
-        const targetY = groupBox ? groupBox.y : y2;
-        path = `M ${x1} ${y1} L ${x1} ${channelY} L ${entryX.toFixed(1)} ${channelY} L ${entryX.toFixed(1)} ${targetY}`;
+        const px = parent.x + parent.w;
+        const py = parent.y + parent.h / 2;
+        const channelY = role === 'mother' ? 198 : 212;
+        const entryX = groupBox ? groupBox.x + 28 : p.x + p.w / 2;
+        const targetY = groupBox ? groupBox.y + groupBox.h : p.y + p.h;
+        path = `M ${px} ${py} L ${px + 14} ${py} L ${px + 14} ${channelY} L ${entryX.toFixed(1)} ${channelY} L ${entryX.toFixed(1)} ${targetY}`;
         idealX = entryX;
-        idealY = 524;
+        idealY = channelY;
+      } else if (landscapeLayout && parent.y > p.y + p.h) {
+        const vx = Math.round((Math.max(parent.x, p.x) + Math.min(parent.x + parent.w, p.x + p.w)) / 2);
+        const vy1 = parent.y;
+        const vy2 = p.y + p.h;
+        path = `M ${vx} ${vy1} L ${vx} ${vy2}`;
+        idealX = vx;
+        idealY = Math.round((vy1 + vy2) / 2);
+      } else if (landscapeLayout) {
+        const x1 = parent.x + parent.w;
+        const y1 = parent.y + parent.h / 2 + (role === 'father' ? -6 : 6);
+        const x2 = p.x;
+        const y2 = p.y + p.h / 2 + (role === 'father' ? -6 : 6);
+        const midX = Math.round((x1 + x2) / 2) + (role === 'father' ? -4 : 4);
+        path = `M ${x1} ${y1} L ${midX} ${y1} L ${midX} ${y2} L ${x2} ${y2}`;
+        idealX = Math.round((x1 + x2) / 2);
+        idealY = Math.round((y1 + y2) / 2);
       } else {
-        path = `M ${x1} ${y1} L ${x1} ${busY} L ${x2} ${busY} L ${x2} ${y2}`;
-        idealX = x2 + (role === 'father' ? -15 : 15);
-        idealY = y2 - 15;
+        const x1 = parent.x + parent.w / 2;
+        const y1 = parent.y + parent.h;
+        const x2 = p.x + p.w / 2;
+        const y2 = p.y;
+        const busOffset = role === 'father' ? -18 : -8;
+        const busY = Math.round((y1 + y2) / 2) + (p.tier >= 4 ? -12 : busOffset);
+
+        if (!compactLayout && p.tier >= 4) {
+          // Terminate cleanly at the top edge of the maternal group frame so lines never slice group labels
+          const groupBox = maternalGroups.find(g => g.sonIds.includes(p.person.id));
+          const channelY = role === 'mother' ? 524 : 514;
+          const entryX = groupBox
+            ? groupBox.x + groupBox.w * (role === 'mother' ? 0.36 : 0.66)
+            : x2;
+          const targetY = groupBox ? groupBox.y : y2;
+          path = `M ${x1} ${y1} L ${x1} ${channelY} L ${entryX.toFixed(1)} ${channelY} L ${entryX.toFixed(1)} ${targetY}`;
+          idealX = entryX;
+          idealY = 524;
+        } else {
+          path = `M ${x1} ${y1} L ${x1} ${busY} L ${x2} ${busY} L ${x2} ${y2}`;
+          idealX = x2 + (role === 'father' ? -15 : 15);
+          idealY = y2 - 15;
+        }
       }
 
       const pos = rel ? placeBadge(idealX, idealY) : { x: idealX, y: idealY };
@@ -940,9 +1087,12 @@ export function buildAbrahamFamilyScene(
       'Агарь → Измаил, Хеттура, Дина, а также материнские связи Валлы и Зелфы (реф. №09) честно отмечены как v2-draft вне 154-среза.',
     ],
     compactLayout,
+    landscapeLayout,
     bounds: compactLayout
       ? { minX: -190, minY: -62, maxX: 190, maxY: 1544 }
-      : { minX: -514, minY: -108, maxX: 514, maxY: 846 },
+      : landscapeLayout
+        ? { minX: -20, minY: -56, maxX: 2004, maxY: 282 }
+        : { minX: -514, minY: -108, maxX: 514, maxY: 846 },
   };
 }
 

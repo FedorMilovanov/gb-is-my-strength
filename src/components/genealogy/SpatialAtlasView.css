@@ -440,6 +440,7 @@ html:has([data-g09-spatial]) {
 }
 
 .g09-search-list button:hover,
+.g09-search-list li[aria-selected="true"] > button,
 .g09-outside-list button:hover {
   background: var(--genealogy-active-bg);
   border-color: var(--genealogy-gold);

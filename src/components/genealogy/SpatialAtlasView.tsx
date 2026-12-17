@@ -191,6 +191,18 @@ function fitBoundsToViewport(
     };
   }
 
+  if (l0FitMode === 'desktop') {
+    const rawZoom = Math.min(availW / bw, availH / bh);
+    const minReadable = availW / bw >= 0.625 ? 0.625 : rawZoom;
+    const zoom = Math.max(MIN_CAMERA_ZOOM, Math.min(1.18, Math.max(rawZoom, minReadable)));
+    const fitsHeight = bh * zoom <= availH;
+    return {
+      x: viewportW / 2 - cx * zoom,
+      y: fitsHeight ? padding + availH / 2 - cy * zoom : padding - bounds.minY * zoom,
+      zoom,
+    };
+  }
+
   const zoom = Math.max(MIN_CAMERA_ZOOM, Math.min(1.18, Math.min(availW / bw, availH / bh)));
   return {
     x: viewportW / 2 - cx * zoom,
@@ -244,7 +256,14 @@ export function SpatialAtlasView({
 
   // Search state synced neatly inside the navigator
   const [query, setQuery] = useState('');
+  const [searchCursor, setSearchCursor] = useState(-1);
   const searchResults = useMemo(() => searchGenealogyPeople(persons, query), [persons, query]);
+  const visibleSearchResults = useMemo(() => searchResults.slice(0, 6), [searchResults]);
+  const searchListId = 'g09-spatial-search-results';
+  const activeSearchOptionId =
+    query.trim() && searchCursor >= 0 && visibleSearchResults[searchCursor]
+      ? `g09-search-opt-${visibleSearchResults[searchCursor].person.id}`
+      : undefined;
 
   const stageRef = useRef<HTMLDivElement | null>(null);
   const topbarRef = useRef<HTMLElement | null>(null);
@@ -271,16 +290,26 @@ export function SpatialAtlasView({
           appRoot.style.setProperty('--g09-topbar-h', `${Math.ceil(tb.getBoundingClientRect().height)}px`);
         }
       }
-      if (typeof window !== 'undefined' && (window.innerWidth < 1200 || window.innerHeight < 520)) {
+    };
+    let prevNarrow =
+      typeof window !== 'undefined' ? window.innerWidth < 1200 || window.innerHeight < 520 : false;
+    const handleWindowResize = () => {
+      const nextNarrow = window.innerWidth < 1200 || window.innerHeight < 520;
+      if (nextNarrow && !prevNarrow) {
         setLeftOpen(false);
         setRightOpen(false);
       }
+      prevNarrow = nextNarrow;
     };
     updateSize();
     const ro = new ResizeObserver(updateSize);
     ro.observe(el);
     if (tb) ro.observe(tb);
-    return () => ro.disconnect();
+    window.addEventListener('resize', handleWindowResize);
+    return () => {
+      ro.disconnect();
+      window.removeEventListener('resize', handleWindowResize);
+    };
   }, []);
 
   const stageMode: SpatialStageMode =
@@ -309,9 +338,14 @@ export function SpatialAtlasView({
     () => (activeCluster?.l1Kind === 'tribes-12' ? buildTribes12Scene(persons, relations, isCompactStage) : null),
     [activeCluster, persons, relations, isCompactStage],
   );
+  const abrahamLayoutMode: 'desktop' | 'compact' | 'landscape' = isLandscapeStage
+    ? 'landscape'
+    : isCompactStage
+      ? 'compact'
+      : 'desktop';
   const abrahamScene = useMemo(
-    () => (activeCluster?.l1Kind === 'abraham-family' ? buildAbrahamFamilyScene(persons, relations, isCompactStage) : null),
-    [activeCluster, persons, relations, isCompactStage],
+    () => (activeCluster?.l1Kind === 'abraham-family' ? buildAbrahamFamilyScene(persons, relations, abrahamLayoutMode) : null),
+    [activeCluster, persons, relations, abrahamLayoutMode],
   );
   const branchScene = useMemo(
     () =>
@@ -350,9 +384,11 @@ export function SpatialAtlasView({
     const l0FitMode: SpatialStageMode | 'fit' =
       sceneLevel === 'l0'
         ? stageMode
-        : isCompactStage && (tribesScene || abrahamScene)
-          ? 'portrait'
-          : 'fit';
+        : abrahamScene?.landscapeLayout
+          ? 'landscape'
+          : isCompactStage && (tribesScene || abrahamScene)
+            ? 'portrait'
+            : 'fit';
     const topPad = stageMode === 'desktop' ? 20 : 14;
     const bottomPad = stageMode === 'desktop' ? 20 : 14;
     return fitBoundsToViewport(sceneBounds, stageSize.width, stageSize.height, topPad, bottomPad, l0FitMode);
@@ -373,7 +409,10 @@ export function SpatialAtlasView({
   useEffect(() => {
     if (!stageMeasured) return;
     const fitKey = `${sceneLevel}:${nav.clusterId ?? ''}:${stageMode}`;
-    if (lastFitKeyRef.current === fitKey) return;
+    if (lastFitKeyRef.current === fitKey) {
+      skipNextAutoFitRef.current = false;
+      return;
+    }
     lastFitKeyRef.current = fitKey;
     if (skipNextAutoFitRef.current) {
       skipNextAutoFitRef.current = false;
@@ -397,6 +436,7 @@ export function SpatialAtlasView({
   const handleEnterCluster = useCallback(
     (cluster: ResolvedSpatialCluster, openerSelector?: string) => {
       if (cluster.admittedCount === 0) return;
+      skipNextAutoFitRef.current = false;
       lastClusterOpenerRef.current = openerSelector ?? `[data-g09-cluster-node="${cluster.id}"]`;
       pendingFocusRef.current = '[data-g09-back]';
       onSelectPerson(null, null);
@@ -525,6 +565,7 @@ export function SpatialAtlasView({
   const handleChooseSearchPerson = useCallback(
     (person: Person) => {
       setQuery('');
+      setSearchCursor(-1);
       if (stageMode !== 'desktop') {
         setLeftOpen(false);
         setRightOpen(false);
@@ -1949,21 +1990,21 @@ export function SpatialAtlasView({
                         />
                         <text
                           x={son.x + 32}
-                          y={son.y + 23}
+                          y={son.y + 24}
                           fill={palette.ink}
-                          fontSize="13.2"
+                          fontSize="15.2"
                           fontWeight="700"
                         >
                           {son.person.name.ru}
                         </text>
-                        <text x={son.x + 13} y={son.y + 43} fill={palette.inkSoft} fontSize="10">
+                        <text x={son.x + 13} y={son.y + 45} fill={palette.inkSoft} fontSize="10.8">
                           {compactSvgLabel(son.ref, 22)}
                         </text>
                         <text
                           x={son.x + 13}
-                          y={son.y + 57}
+                          y={son.y + 62}
                           fill={motherReviewed ? palette.patriarch : palette.inkFaint}
-                          fontSize="9.4"
+                          fontSize="10.2"
                         >
                           {motherReviewed
                             ? `Мать: ${son.scriptureMother}`
@@ -1985,7 +2026,16 @@ export function SpatialAtlasView({
                         Авраам и его семья
                       </text>
                       <text x="0" y="-17" textAnchor="middle" fill={palette.goldLo} fontSize="11.2" fontStyle="italic">
-                        Бытие 12–36 · 12 сыновей Иакова
+                        Бытие 12–36 · 21 из {activeCluster?.admittedCount ?? 102} персон
+                      </text>
+                    </g>
+                  ) : abrahamScene.landscapeLayout ? (
+                    <g aria-hidden="true" pointerEvents="none">
+                      <text x="0" y="-26" textAnchor="start" fill={palette.ink} fontSize="18" fontWeight="700">
+                        Авраам и его семья
+                      </text>
+                      <text x="206" y="-26" textAnchor="start" fill={palette.goldLo} fontSize="11.2" fontStyle="italic">
+                        Бытие 12–36 · 21 из {activeCluster?.admittedCount ?? 102} (Авраам → 12 сыновей)
                       </text>
                     </g>
                   ) : (
@@ -1994,7 +2044,7 @@ export function SpatialAtlasView({
                         Авраам и его семья
                       </text>
                       <text x="0" y="-63" textAnchor="middle" fill={palette.goldLo} fontSize="12" fontStyle="italic">
-                        Бытие 12–36 · полные 12 сыновей Иакова с реальной доказательностью
+                        Бытие 12–36 · фокусная сцена 21 из {activeCluster?.admittedCount ?? 102} персон (12 сыновей Иакова с реальной доказательностью)
                       </text>
                       <EditorialOrnament cx={0} y={-44} span={175} color={palette.gold} />
 
@@ -2081,7 +2131,7 @@ export function SpatialAtlasView({
                     </g>
                   )}
 
-                  {/* Maternal Group Frames (Desktop REF09 — houses all 12 real sons cleanly) */}
+                  {/* Maternal Group Frames (Desktop & Landscape REF09 — houses all 12 real sons cleanly) */}
                   {abrahamScene.maternalGroups.map(grp => {
                     const grpCol = toneColor(grp.toneColorKey, palette);
                     return (
@@ -2099,22 +2149,24 @@ export function SpatialAtlasView({
                           strokeDasharray={grp.draft ? '5 4' : undefined}
                         />
                         <text
-                          x={grp.x + 14}
-                          y={grp.y + 22}
+                          x={grp.x + 12}
+                          y={grp.y + (abrahamScene.landscapeLayout ? 22 : 22)}
                           fill={grp.draft ? palette.inkSoft : grpCol}
-                          fontSize="12.5"
+                          fontSize={abrahamScene.landscapeLayout ? '11.5' : '12.5'}
                           fontWeight="700"
                         >
-                          {grp.title}
+                          {abrahamScene.landscapeLayout ? `${grp.title} · ${grp.subtitle}` : grp.title}
                         </text>
-                        <text
-                          x={grp.x + 14}
-                          y={grp.y + 39}
-                          fill={palette.inkFaint}
-                          fontSize="9.8"
-                        >
-                          {grp.subtitle}
-                        </text>
+                        {!abrahamScene.landscapeLayout && (
+                          <text
+                            x={grp.x + 14}
+                            y={grp.y + 39}
+                            fill={palette.inkFaint}
+                            fontSize="9.8"
+                          >
+                            {grp.subtitle}
+                          </text>
+                        )}
                         {grp.extraNote && (
                           <text
                             x={grp.x + 14}
@@ -2365,32 +2417,34 @@ export function SpatialAtlasView({
                         />
                         <text
                           x={item.x + (abrahamScene.compactLayout ? 10 : 12)}
-                          y={item.y + (abrahamScene.compactLayout ? 29 : 26)}
+                          y={item.y + (abrahamScene.compactLayout ? 29 : abrahamScene.landscapeLayout ? 25 : 26)}
                           fill={palette.ink}
-                          fontSize={abrahamScene.compactLayout ? '15.8' : '14.5'}
+                          fontSize={abrahamScene.compactLayout ? '15.8' : abrahamScene.landscapeLayout ? '14.2' : '14.5'}
                           fontWeight="700"
                         >
-                          {abrahamScene.compactLayout ? compactSvgLabel(item.person.name.ru, 13) : item.person.name.ru}
+                          {abrahamScene.compactLayout || abrahamScene.landscapeLayout
+                            ? compactSvgLabel(item.person.name.ru, 13)
+                            : item.person.name.ru}
                         </text>
                         {item.note && (
                           <text
                             x={item.x + (abrahamScene.compactLayout ? 10 : 12)}
-                            y={item.y + (abrahamScene.compactLayout ? 51 : 46)}
+                            y={item.y + (abrahamScene.compactLayout ? 51 : abrahamScene.landscapeLayout ? 43 : 46)}
                             fill={palette.inkSoft}
-                            fontSize={abrahamScene.compactLayout ? '11.8' : '10.5'}
+                            fontSize={abrahamScene.compactLayout ? '11.8' : abrahamScene.landscapeLayout ? '10.6' : '10.5'}
                           >
-                            {compactSvgLabel(item.note, abrahamScene.compactLayout ? 20 : 24)}
+                            {compactSvgLabel(item.note, abrahamScene.compactLayout || abrahamScene.landscapeLayout ? 19 : 24)}
                           </text>
                         )}
                         <text
                           x={item.x + (abrahamScene.compactLayout ? 10 : 12)}
-                          y={item.y + (abrahamScene.compactLayout ? 72 : 66)}
+                          y={item.y + (abrahamScene.compactLayout ? 72 : abrahamScene.landscapeLayout ? 58 : 66)}
                           fill={palette.inkFaint}
-                          fontSize={abrahamScene.compactLayout ? '10.8' : '9.8'}
+                          fontSize={abrahamScene.compactLayout ? '10.8' : abrahamScene.landscapeLayout ? '9.6' : '9.8'}
                         >
-                          {compactSvgLabel(`${item.person.ref}${years}`, abrahamScene.compactLayout ? 21 : 16)}
+                          {compactSvgLabel(`${item.person.ref}${years}`, abrahamScene.compactLayout || abrahamScene.landscapeLayout ? 20 : 16)}
                         </text>
-                        {!abrahamScene.compactLayout && item.person.name.he && (
+                        {!abrahamScene.compactLayout && !abrahamScene.landscapeLayout && item.person.name.he && (
                           <text
                             x={item.x + item.w - 12}
                             y={item.y + 66}
@@ -2416,6 +2470,10 @@ export function SpatialAtlasView({
                         сертифицированного 154-среза и здесь не домысливаются.
                       </text>
                     </g>
+                  ) : abrahamScene.landscapeLayout ? (
+                    <text x="494" y="252" textAnchor="start" fill={palette.inkSoft} fontSize="10.5" fontStyle="italic" data-g09-family-footnote>
+                      {abrahamScene.pendingNotes[0]}
+                    </text>
                   ) : (
                     <text x="0" y="814" textAnchor="middle" fill={palette.inkSoft} fontSize="11" fontStyle="italic" data-g09-family-footnote>
                       {abrahamScene.pendingNotes[0]}
@@ -2735,22 +2793,52 @@ export function SpatialAtlasView({
               <input
                 id="g09-spatial-search"
                 type="text"
+                role="combobox"
+                aria-autocomplete="list"
+                aria-expanded={Boolean(query.trim())}
+                aria-controls={query.trim() ? searchListId : undefined}
+                aria-activedescendant={activeSearchOptionId}
                 value={query}
-                onChange={e => setQuery(e.target.value)}
+                onChange={e => {
+                  setQuery(e.target.value);
+                  setSearchCursor(-1);
+                }}
                 onKeyDown={e => {
-                  if (e.key === 'Enter' && autoMatch) {
+                  if (e.key === 'ArrowDown' && visibleSearchResults.length > 0) {
                     e.preventDefault();
-                    handleChooseSearchPerson(autoMatch);
+                    setSearchCursor(curr => (curr + 1) % visibleSearchResults.length);
+                  } else if (e.key === 'ArrowUp' && visibleSearchResults.length > 0) {
+                    e.preventDefault();
+                    setSearchCursor(curr => (curr <= 0 ? visibleSearchResults.length - 1 : curr - 1));
+                  } else if (e.key === 'Escape' && query.trim()) {
+                    e.preventDefault();
+                    setQuery('');
+                    setSearchCursor(-1);
+                  } else if (e.key === 'Enter') {
+                    const chosen =
+                      searchCursor >= 0 && visibleSearchResults[searchCursor]
+                        ? visibleSearchResults[searchCursor].person
+                        : autoMatch;
+                    if (chosen) {
+                      e.preventDefault();
+                      handleChooseSearchPerson(chosen);
+                    }
                   }
                 }}
                 placeholder="Авраам, Иуда, Давид…"
               />
               {query.trim() && (
-                <ul className="g09-search-list" role="listbox" aria-label="Результаты поиска">
-                  {searchResults.slice(0, 6).map(r => (
-                    <li key={r.person.id}>
+                <ul id={searchListId} className="g09-search-list" role="listbox" aria-label="Результаты поиска">
+                  {visibleSearchResults.map((r, idx) => (
+                    <li
+                      key={r.person.id}
+                      id={`g09-search-opt-${r.person.id}`}
+                      role="option"
+                      aria-selected={idx === searchCursor}
+                    >
                       <button
                         type="button"
+                        tabIndex={-1}
                         onClick={() => handleChooseSearchPerson(r.person)}
                         aria-label={genealogySearchOptionLabel(r.person)}
                       >
@@ -2759,7 +2847,7 @@ export function SpatialAtlasView({
                       </button>
                     </li>
                   ))}
-                  {searchResults.length === 0 && <li className="g09-search-none">Ничего не найдено</li>}
+                  {visibleSearchResults.length === 0 && <li className="g09-search-none">Ничего не найдено</li>}
                 </ul>
               )}
             </div>
