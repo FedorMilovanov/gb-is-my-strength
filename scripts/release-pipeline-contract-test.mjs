@@ -214,12 +214,14 @@ export function validate({ workflow, candidateWorkflow, genealogyScope, diagnost
   has('SW preflight run bound', swGate, "EXPECTED_RUN_ID: ${{ github.run_id }}");
   has('SW preflight producer bound', swGate, "EXPECTED_RUN_ATTEMPT: ${{ needs.readiness.outputs.producer_attempt }}");
   has('SW preflight digest bound', swGate, "EXPECTED_CANDIDATE_DIGEST: ${{ needs.readiness.outputs.candidate_digest }}");
-  has('SW preflight invocation bound', swGate, "run: node release-tools/sw-release-generation-preflight.mjs");
+  matches('SW preflight invocation bound', swGate, /^ {8}run: node release-tools\/sw-release-generation-preflight\.mjs$/m);
+  matches('SW preflight shell bound', swGate, /^ {8}shell: bash$/m);
+  if (count(swGate, /^ {8}run[ \t]*:/gm) !== 1 || count(swGate, /^ {8}shell[ \t]*:/gm) !== 1) p.push('SW preflight requires one canonical run and explicit Bash shell');
   if (!before(j.deploy, 'Verify Pages archive matches certified tree', 'Verify live service worker generation transition') ||
       !before(j.deploy, 'Wait for exact Pages artifact API visibility', 'Verify live service worker generation transition') ||
       !before(j.deploy, 'Verify live service worker generation transition', 'Revalidate authorized main immediately before Pages') ||
       /\n\s+(?:if:|continue-on-error:)/.test(swGate)) p.push('SW generation gate missing, waivable or out of order');
-  if (count(j.deploy, /run: node release-tools\/sw-release-generation-preflight\.mjs/g) !== 1) p.push('SW preflight must have exactly one invocation');
+  if (count(j.deploy, /^ {8}run: node release-tools\/sw-release-generation-preflight\.mjs$/gm) !== 1) p.push('SW preflight must have exactly one invocation');
 
   const authorization = step(j.deploy, 'Revalidate authorized main immediately before Pages');
   has('publication checks live main', authorization, 'git ls-remote --exit-code --refs');
@@ -924,6 +926,15 @@ const mutations = [
   ['Pages deploy bypasses failed SW gate', { ...sources, workflow: mutateStep(sources.workflow, 'Deploy exact candidate to GitHub Pages', '        id: deploy_pages', '        if: always()\n        id: deploy_pages') }],
   ['Pages authorization waivable', { ...sources, workflow: mutateStep(sources.workflow, 'Revalidate authorized main immediately before Pages', '        shell: bash', '        continue-on-error: true\n        shell: bash') }],
   ['SW gate invocation removed', { ...sources, workflow: mutateStep(sources.workflow, 'Verify live service worker generation transition', 'run: node release-tools/sw-release-generation-preflight.mjs', 'run: echo bypass') }],
+  ["SW gate shell failure masked", { ...sources, workflow: mutateStep(sources.workflow, 'Verify live service worker generation transition', "run: node release-tools/sw-release-generation-preflight.mjs", "run: node release-tools/sw-release-generation-preflight.mjs || true") }],
+  ["SW gate backgrounded", { ...sources, workflow: mutateStep(sources.workflow, 'Verify live service worker generation transition', "run: node release-tools/sw-release-generation-preflight.mjs", "run: node release-tools/sw-release-generation-preflight.mjs &") }],
+  ["SW gate exit status overwritten", { ...sources, workflow: mutateStep(sources.workflow, 'Verify live service worker generation transition', "run: node release-tools/sw-release-generation-preflight.mjs", "run: node release-tools/sw-release-generation-preflight.mjs; exit 0") }],
+  ["SW gate invocation only in comment", { ...sources, workflow: mutateStep(sources.workflow, 'Verify live service worker generation transition', "run: node release-tools/sw-release-generation-preflight.mjs", "run: echo skipped # run: node release-tools/sw-release-generation-preflight.mjs") }],
+  ["SW gate duplicate run key", { ...sources, workflow: mutateStep(sources.workflow, 'Verify live service worker generation transition', "run: node release-tools/sw-release-generation-preflight.mjs", "run: node release-tools/sw-release-generation-preflight.mjs\n        run: echo skipped") }],
+  ["SW gate custom shell override", { ...sources, workflow: mutateStep(sources.workflow, 'Verify live service worker generation transition', "        shell: bash", "        shell: bash -c 'exit 0' {0}") }],
+  ["SW gate explicit shell removed", { ...sources, workflow: mutateStep(sources.workflow, 'Verify live service worker generation transition', "        shell: bash\n", "") }],
+  ["SW gate duplicate shell key", { ...sources, workflow: mutateStep(sources.workflow, 'Verify live service worker generation transition', "        shell: bash", "        shell: bash\n        shell: echo {0}") }],
+  ['SW gate inherits custom job shell', { ...sources, workflow: mutateStep(sources.workflow, 'Verify live service worker generation transition', '        shell: bash\n', '').replace('\n  deploy:\n', '\n  deploy:\n    defaults:\n      run:\n        shell: echo {0}\n') }],
   ['SW gate waivable', { ...sources, workflow: mutateStep(sources.workflow, 'Verify live service worker generation transition', '        env:', '        continue-on-error: true\n        env:') }],
   ['SW gate before archive', { ...sources, workflow: sources.workflow.replace('Verify live service worker generation transition', '__SW__').replace('Verify Pages archive matches certified tree', 'Verify live service worker generation transition').replace('__SW__', 'Verify Pages archive matches certified tree') }],
   ['SW gate producer rebound', { ...sources, workflow: mutateStep(sources.workflow, 'Verify live service worker generation transition', "EXPECTED_RUN_ATTEMPT: ${{ needs.readiness.outputs.producer_attempt }}", "EXPECTED_RUN_ATTEMPT: ${{ github.run_attempt }}") }],

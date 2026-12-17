@@ -562,6 +562,7 @@ jobs:
           exit 1
 
       - name: Verify live service worker generation transition
+        shell: bash
         env:
           EXPECTED_REPOSITORY: ${{ github.repository }}
           EXPECTED_RELEASE_SHA: ${{ needs.readiness.outputs.release_sha }}
