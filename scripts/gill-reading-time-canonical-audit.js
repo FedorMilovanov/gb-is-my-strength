@@ -116,6 +116,19 @@ const scanFiles = [
   'data/search-manifest.json',
   'data/links-graph.json',
 ];
+// The guide's three hand-owned reader surfaces must agree with the MDX value.
+const guideSlug = 'dzhon-gill-spravochnik';
+const guideSurfaces = [
+  ['src/components/article-pilots/gill-spravochnik/GillSpravochnikHeaderHero.astro', /⏱\s*(\d+)\s*мин/],
+  ['src/components/article-pilots/gill-spravochnik/GillSpravochnikPageHead.astro', /readingTime:\s*(\d+)\s*,/],
+  ['src/components/article-pilots/gill-part3/GillPart3ArticleBody.astro', /Дальше по серии · 6 из 6 · ~(\d+) мин/],
+];
+for (const [rel, pattern] of guideSurfaces) {
+  const match = read(rel).match(pattern);
+  if (match && Number(match[1]) === canonical[guideSlug]) ok(`${rel}: guide reading time matches MDX`);
+  else bad(`${rel}: expected guide reading time ${canonical[guideSlug]}, got ${match?.[1] ?? 'missing'}`);
+}
+
 const staleLiterals = [
   '133 мин серии',
   'data-gbs2-total-min="133"',
@@ -164,6 +177,7 @@ for (const slug of GILL_ORDER) {
 // publication boundary instead of recreating per-card bindings.
 const catalogMain = read('src/components/articles/ArticlesMain.astro');
 const catalogLibrary = read('src/components/articles/ArticlesLibrarySection.astro');
+const publicationAdmission = read('src/lib/editorial-update-admission.mjs');
 const retiredCatalogRel = 'src/components/articles/ArticlesPublicationsSection.astro';
 if (catalogMain.includes("import ArticlesLibrarySection from './ArticlesLibrarySection.astro';")
     && catalogMain.includes('<ArticlesLibrarySection />')) {
@@ -179,7 +193,10 @@ if (catalogLibrary.includes("import searchManifest from '../../../data/search-ma
     && catalogLibrary.includes("item.type === 'article' && routeIsPublished(item)")
     && catalogLibrary.includes("item.type === 'series' && routeIsPublished(item)")
     && catalogLibrary.includes("const owner = productionRoutes[String(item.url || '').split('#')[0]];")
-    && catalogLibrary.includes("return owner?.status === 'production-dist' && !held(owner) && !held(item);")
+    && catalogLibrary.includes("return isPublishedRoute(item, owner);")
+    && catalogLibrary.includes("import { hasExplicitUpdateDate, isPublishedRoute } from '../../lib/editorial-update-admission.mjs';")
+    && publicationAdmission.includes("return owner?.status === 'production-dist' && !held(owner) && !held(item);")
+    && publicationAdmission.includes("'PUBLICATION_HOLD'")
     && catalogLibrary.includes("const manifestItems = searchManifest.items as CatalogItem[];")
     && catalogLibrary.includes("const productionRoutes = pageOwnership.routes as Record<string, PublicationRecord>;")) {
   ok('articles catalog derives membership/readTime from current publication authorities');
