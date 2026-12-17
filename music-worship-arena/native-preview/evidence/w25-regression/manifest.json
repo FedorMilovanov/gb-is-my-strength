@@ -1,0 +1,30 @@
+{
+  "source": "579cafe890567e81488b51a18b53027fbdc9cecb",
+  "checkpoint": "d733a6eb26940a6e418df0b8e3a538dd6f6dccd0",
+  "main": "e86fac109c7d6888d60c0e4c47925e387daf42ca",
+  "scope": "existing disposable exact-MAIN stage, all 28 non-omitted music source files byte-identical; not a new clean stage or production build",
+  "node": "22.23.4",
+  "pagefind": "1.5.2",
+  "checks": {
+    "catalog": 156,
+    "occlusion": 72,
+    "routing": 12,
+    "navigation": 167,
+    "resource": 15
+  },
+  "total": 422,
+  "passed": 422,
+  "previousSameSourceFacsimileProof": 228,
+  "combinedTargetedChecks": 650,
+  "mirrorFiles": 28,
+  "files": {
+    "catalog.json": "d666c6e35c6cdaf98e47e9499ba2c11933c8f0ddc782d8cdb2cb951d070ed1a7",
+    "gates.txt": "c5c02625b34aadcecc87bf9dcde6381423bee63b5ff2217e07c2f8aa46b700d4",
+    "mirror.json": "0964a2735727e7bb3702b9e89ea216b7a478b71fcf310ea2005f5277234619ee",
+    "navigation.json": "671eacda7db2e534560185980c951b970c52c4d8d015495d20673185f424f6a1",
+    "occlusion.json": "bdb8ee66797bffed506de4a018a5893d8013f9883de6bd434c97335ae329e8e9",
+    "resource-pagefind.log": "a501d66bcc6c622a0b6a64a6f59c3a524f8f40de083126adf36fda28ec2a7fff",
+    "resource.json": "3c26970c8971df13f977db8222771eff08d32020cab841c2dfe32d9740ac1926",
+    "routing.log": "338a633147e7e5f75828d407266d3776d2c0f8291e5faef0add075e1d1530fa4"
+  }
+}

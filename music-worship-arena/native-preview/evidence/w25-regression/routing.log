@@ -1,0 +1,17 @@
+test_canonical_css_uses_only_reader_theme (__main__.RoutingContract.test_canonical_css_uses_only_reader_theme) ... ok
+test_canonical_preview_runtime_keeps_dialog_only (__main__.RoutingContract.test_canonical_preview_runtime_keeps_dialog_only) ... ok
+test_canonical_theme_html_no_rewrite (__main__.RoutingContract.test_canonical_theme_html_no_rewrite) ... ok
+test_canonical_theme_rejects_bad_asset_revision (__main__.RoutingContract.test_canonical_theme_rejects_bad_asset_revision) ... ok
+test_existing_native_target_retains_query_anchor (__main__.RoutingContract.test_existing_native_target_retains_query_anchor) ... ok
+test_fail_closed_indexable_body (__main__.RoutingContract.test_fail_closed_indexable_body) ... ok
+test_fail_closed_missing_noindex (__main__.RoutingContract.test_fail_closed_missing_noindex) ... ok
+test_legacy_html_theme_bootstrap_rejected (__main__.RoutingContract.test_legacy_html_theme_bootstrap_rejected) ... ok
+test_links_preserve_suffix_and_external_target (__main__.RoutingContract.test_links_preserve_suffix_and_external_target) ... ok
+test_reject_noncanonical_source_before_copy (__main__.RoutingContract.test_reject_noncanonical_source_before_copy) ... ok
+test_reject_unknown_html (__main__.RoutingContract.test_reject_unknown_html) ... ok
+test_staged_w07_topology_body_and_canonical_owner (__main__.RoutingContract.test_staged_w07_topology_body_and_canonical_owner) ... ok
+
+----------------------------------------------------------------------
+Ran 12 tests in 0.058s
+
+OK

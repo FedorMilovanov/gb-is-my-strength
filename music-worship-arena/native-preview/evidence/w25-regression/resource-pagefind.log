@@ -1,0 +1,25 @@
+
+Running Pagefind v1.5.2 (Extended)
+Running from: "C:\\Users\\Fedor\\AppData\\Local\\Temp\\GBMusic_CANTUS_W13_ad162"
+Source:       "C:\\Users\\Fedor\\AppData\\Local\\Temp\\GBMusic_W25_full_regression\\resource\\snapshot"
+Output:       "C:\\Users\\Fedor\\AppData\\Local\\Temp\\GBMusic_W22_2_MAIN_e86fac10_fresh\\public\\pagefind"
+
+[Walking source directory]
+Found 5 files matching **/*.{html}
+
+[Parsing files]
+Found a data-pagefind-body element on the site.
+↳ Ignoring pages without this tag.
+
+[Reading languages]
+Discovered 1 language: ru
+
+[Building search indexes]
+Total:
+  Indexed 1 language
+  Indexed 1 page
+  Indexed 2030 words
+  Indexed 0 filters
+  Indexed 0 sorts
+
+Finished in 0.245 seconds
