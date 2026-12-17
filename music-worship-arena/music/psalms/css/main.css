@@ -1096,6 +1096,9 @@ body::before {
 .lb figure {
   margin: 0;
   max-width: min(1120px, 94vw);
+  max-height: calc(100vh - 120px);
+  max-height: calc(100dvh - 120px);
+  align-items: center;
   display: flex;
   flex-direction: column;
   gap: 12px;
@@ -1103,6 +1106,9 @@ body::before {
 .lb img {
   max-width: 100%;
   max-height: 78vh;
+  min-height: 0;
+  flex: 0 1 auto;
+  object-fit: contain;
   width: auto;
   border-radius: 8px;
   box-shadow: 0 34px 90px rgba(0, 0, 0, 0.55);
@@ -1112,7 +1118,12 @@ body::before {
   font-size: 14px;
   color: rgba(246, 239, 223, 0.85);
   font-family: var(--text, Georgia, serif);
+  flex: 0 0 auto;
+  max-width: min(74ch, 90vw);
+  overflow-wrap: anywhere;
 }
+.lb-source { color: inherit; text-decoration: underline; text-underline-offset: .15em; }
+.lb-source[hidden] { display: none; }
 .lb-close {
   position: absolute;
   top: 18px;

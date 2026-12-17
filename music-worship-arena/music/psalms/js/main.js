@@ -48,10 +48,11 @@
     lb.setAttribute('role', 'dialog');
     lb.setAttribute('aria-modal', 'true');
     lb.setAttribute('aria-label', 'Просмотр изображения');
-    lb.innerHTML = '<button class="lb-close" type="button" aria-label="\u0417\u0430\u043a\u0440\u044b\u0442\u044c">\u00d7</button><figure><img alt=""><figcaption></figcaption></figure>';
+    lb.innerHTML = '<button class="lb-close" type="button" aria-label="\u0417\u0430\u043a\u0440\u044b\u0442\u044c">\u00d7</button><figure><img alt=""><figcaption><span class="lb-credit"></span> <a class="lb-source" hidden></a></figcaption></figure>';
     document.body.appendChild(lb);
     var lbImg = lb.querySelector('img');
-    var lbCap = lb.querySelector('figcaption');
+    var lbCap = lb.querySelector('.lb-credit');
+    var lbSource = lb.querySelector('.lb-source');
     var lbClose = lb.querySelector('.lb-close');
 
     function lbOpen(img) {
@@ -59,7 +60,19 @@
       lbImg.alt = img.alt || '';
       var fig = img.closest('figure');
       var cap = (fig && fig.querySelector('figcaption') ? fig.querySelector('figcaption').textContent : '') || img.alt || '';
-      lbCap.textContent = cap;
+      // Preserve the institutional credit and canonical source of a real scan.
+      // Illustrations must not inherit the previous scan's attribution.
+      var entry = img.closest('.plate--facsimile') && img.closest('.entry');
+      var credit = entry && entry.querySelector('.imprint');
+      var source = entry && entry.querySelector('.archive-links a[href^="https://doi.org/"]');
+      lbCap.textContent = credit ? cap + ' — ' + credit.textContent : cap;
+      lbSource.hidden = !source;
+      lbSource.removeAttribute('href');
+      lbSource.textContent = '';
+      if (source) {
+        lbSource.href = source.href;
+        lbSource.textContent = source.href;
+      }
       ui.openDialog(lb, {trigger:img,initial:'.lb-close'});
     }
     function lbShut() {
