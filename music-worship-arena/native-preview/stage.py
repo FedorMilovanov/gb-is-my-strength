@@ -61,7 +61,7 @@ if not route_source.is_dir() or not (route_source / "index.astro").is_file():
     raise SystemExit("Canonical native Astro route source is missing")
 if not component_source.is_file():
     raise SystemExit("Canonical native article body component is missing")
-if not manifest_source.is_file() or not manifest_target.parent.is_dir():
+if not manifest_source.is_file() or not manifest_target.is_file():
     raise SystemExit("Page ownership manifest is missing from branch or disposable checkout")
 ownership = json.loads(manifest_source.read_text(encoding="utf-8"))
 meta = ownership.get("routes", {}).get(ROUTE, {})
