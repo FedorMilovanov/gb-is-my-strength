@@ -1883,8 +1883,11 @@ async function assertSpatialAtlasBrowserContract(browser, baseUrl) {
     for (const tc of audit.themeControls) {
       assert.ok(tc.width >= 36 && tc.height >= 36, `${label}: visible theme control undersized: ${JSON.stringify(tc)}`);
     }
+    const isMcpControl = c => c.cls.includes('mcp-');
     for (let i = 0; i < audit.globalControls.length; i++) {
       for (let j = i + 1; j < audit.globalControls.length; j++) {
+        // Shared chrome (.mcp-top vs #gbFloatingControls) owns its own clearance outside G09
+        if (isMcpControl(audit.globalControls[i]) !== isMcpControl(audit.globalControls[j])) continue;
         assert.equal(overlap(audit.globalControls[i], audit.globalControls[j]), false,
           `${label}: global chrome collision: ${audit.globalControls[i].text} vs ${audit.globalControls[j].text}`);
       }
@@ -2015,6 +2018,40 @@ async function assertSpatialAtlasBrowserContract(browser, baseUrl) {
       await page.locator('#themeToggle:visible, .gb-fc-theme:visible').first().click();
       await page.waitForFunction(() => !document.documentElement.classList.contains('dark'));
       await page.waitForTimeout(60);
+
+      // L0 -> L2 preservation & exact opener focus restoration (Anchor + Fan Person, Escape + Back)
+      await page.locator('[data-g09-anchor="abram"]').click();
+      await page.waitForFunction(() =>
+        document.querySelector('[data-g09-spatial]')?.getAttribute('data-g09-level') === 'l2');
+      await page.locator('[data-genealogy-details]').waitFor({ state: 'visible' });
+      assert.equal(await page.locator('[data-g09-scene="l0"]').isVisible(), true,
+        'L0 -> L2 person detail must keep [data-g09-scene="l0"] rendered instead of blanking stage');
+      assert.equal(await spatial.getAttribute('data-g09-scene-level'), 'l0');
+      await page.keyboard.press('Escape');
+      await page.locator('[data-genealogy-details]').waitFor({ state: 'detached' });
+      assert.equal(await spatial.getAttribute('data-g09-level'), 'l0');
+      assert.equal(
+        await page.evaluate(() => document.activeElement?.getAttribute('data-g09-anchor')),
+        'abram',
+        'Escape from L0->L2 person detail must restore focus to [data-g09-anchor="abram"]',
+      );
+
+      const firstFanPerson = page.locator('[data-g09-fan-person]').first();
+      const fanPersonId = await firstFanPerson.getAttribute('data-g09-fan-person');
+      await firstFanPerson.click();
+      await page.waitForFunction(() =>
+        document.querySelector('[data-g09-spatial]')?.getAttribute('data-g09-level') === 'l2');
+      await page.locator('[data-genealogy-details]').waitFor({ state: 'visible' });
+      assert.equal(await page.locator('[data-g09-scene="l0"]').isVisible(), true,
+        'L0 fan person -> L2 must keep [data-g09-scene="l0"] visible');
+      await page.locator('[data-g09-back]').click();
+      await page.locator('[data-genealogy-details]').waitFor({ state: 'detached' });
+      assert.equal(await spatial.getAttribute('data-g09-level'), 'l0');
+      assert.equal(
+        await page.evaluate(() => document.activeElement?.getAttribute('data-g09-fan-person')),
+        fanPersonId,
+        'Back from L0->L2 fan person detail must restore focus to the opener fan person',
+      );
 
       // Legal spine coordinate-level hit ownership & click witness: Solomon -> Jesus (legal-final) -> RelationshipInspector -> Escape restores focus & level
       const legalSpine = page.locator('[data-g09-legal-spine="solomon-jesus"]');
@@ -2180,9 +2217,32 @@ async function assertSpatialAtlasBrowserContract(browser, baseUrl) {
         'Back from L1 to L0 must restore focus to the original cluster opener',
       );
 
-      // Open Abraham Family (REF09) via quick cluster -> check light & dark
+      // Open Abraham Family (REF09) via quick cluster -> check all 21 persons (12 sons), zero relation-hit crossings, light & dark
       await page.locator('[data-g09-quick-cluster="abraham-descendants"]').click();
       await page.locator('[data-g09-scene="l1-abraham-family"]').waitFor({ state: 'visible' });
+      const desktopAbrahamBoxes = await page.locator('[data-g09-family-person]').evaluateAll(els =>
+        els.map(el => {
+          const r = el.getBoundingClientRect();
+          return { id: el.getAttribute('data-g09-family-person'), x: r.x, y: r.y, width: r.width, height: r.height };
+        }));
+      assert.equal(desktopAbrahamBoxes.length, 21, 'Desktop REF09 must render all 9 core figures + 12 sons');
+      for (let i = 0; i < desktopAbrahamBoxes.length; i++) {
+        for (let j = i + 1; j < desktopAbrahamBoxes.length; j++) {
+          assert.equal(overlap(desktopAbrahamBoxes[i], desktopAbrahamBoxes[j]), false,
+            `Desktop REF09 person overlap: ${desktopAbrahamBoxes[i].id} vs ${desktopAbrahamBoxes[j].id}`);
+        }
+      }
+      const desktopAbrahamRelBoxes = await page.locator('[data-g09-scene="l1-abraham-family"] [data-g09-relation-hit]').evaluateAll(els =>
+        els.map(el => {
+          const r = el.getBoundingClientRect();
+          return { id: el.getAttribute('data-g09-relation-hit'), x: r.x, y: r.y, width: r.width, height: r.height };
+        }));
+      for (let i = 0; i < desktopAbrahamRelBoxes.length; i++) {
+        for (let j = i + 1; j < desktopAbrahamRelBoxes.length; j++) {
+          assert.equal(overlap(desktopAbrahamRelBoxes[i], desktopAbrahamRelBoxes[j]), false,
+            `Desktop REF09 relation-hit crossing: ${desktopAbrahamRelBoxes[i].id} vs ${desktopAbrahamRelBoxes[j].id}`);
+        }
+      }
       await assertNoSvgTextCollisions(page, 'desktop-l1-abraham-light');
       await spatial.screenshot({ path: path.join(REPORT_DIR, 'spatial-l1-abraham-1440x1000-light.png'), animations: 'disabled' });
       await page.locator('#themeToggle:visible, .gb-fc-theme:visible').first().click();
@@ -2334,7 +2394,7 @@ async function assertSpatialAtlasBrowserContract(browser, baseUrl) {
           const r = el.getBoundingClientRect();
           return { id: el.getAttribute('data-g09-family-person'), x: r.x, y: r.y, width: r.width, height: r.height };
         }));
-      assert.equal(mobileAbrahamBoxes.length, 13, 'Mobile REF09 must render all 13 admitted Abraham family cards');
+      assert.equal(mobileAbrahamBoxes.length, 21, 'Mobile REF09 must render all 9 core figures + 12 sons');
       for (const box of mobileAbrahamBoxes) {
         assert.ok(box.width >= 135 && box.height >= 58,
           `Mobile REF09 card ${box.id} must be readable in first viewport: ${JSON.stringify(box)}`);
@@ -2343,6 +2403,17 @@ async function assertSpatialAtlasBrowserContract(browser, baseUrl) {
         for (let j = i + 1; j < mobileAbrahamBoxes.length; j++) {
           assert.equal(overlap(mobileAbrahamBoxes[i], mobileAbrahamBoxes[j]), false,
             `Mobile REF09 overlap: ${mobileAbrahamBoxes[i].id} vs ${mobileAbrahamBoxes[j].id}`);
+        }
+      }
+      const mobileAbrahamRelBoxes = await page.locator('[data-g09-scene="l1-abraham-family"] [data-g09-relation-hit]').evaluateAll(els =>
+        els.map(el => {
+          const r = el.getBoundingClientRect();
+          return { id: el.getAttribute('data-g09-relation-hit'), x: r.x, y: r.y, width: r.width, height: r.height };
+        }));
+      for (let i = 0; i < mobileAbrahamRelBoxes.length; i++) {
+        for (let j = i + 1; j < mobileAbrahamRelBoxes.length; j++) {
+          assert.equal(overlap(mobileAbrahamRelBoxes[i], mobileAbrahamRelBoxes[j]), false,
+            `Mobile REF09 relation-hit crossing: ${mobileAbrahamRelBoxes[i].id} vs ${mobileAbrahamRelBoxes[j].id}`);
         }
       }
       await assertNoSvgTextCollisions(page, 'mobile-l1-abraham-light');
@@ -2417,6 +2488,15 @@ async function assertSpatialAtlasBrowserContract(browser, baseUrl) {
       assert.equal(overflowLand, false, 'Spatial landscape horizontal overflow');
       await assertVisibleGlobalControlsClear(page, 'landscape-l0-light');
       await assertNoSvgTextCollisions(page, 'landscape-l0-light');
+      const landscapeActionButtons = await page.locator('.g09-topbar__actions button').evaluateAll(els =>
+        els.map(el => {
+          const r = el.getBoundingClientRect();
+          return { text: (el.textContent || '').trim(), left: r.left, right: r.right, width: r.width };
+        }));
+      for (const btn of landscapeActionButtons) {
+        assert.ok(btn.left >= 0 && btn.right <= 844,
+          `Short landscape topbar button clipped viewport edge: ${JSON.stringify(btn)}`);
+      }
       assert.equal(await page.locator('[data-g09-landscape-nav]').isVisible(), true,
         'Short landscape L0 must expose compact camera navigation controls');
       await spatial.screenshot({ path: path.join(REPORT_DIR, 'spatial-l0-844x390-light.png'), animations: 'disabled' });

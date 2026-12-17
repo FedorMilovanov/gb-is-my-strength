@@ -31,6 +31,18 @@ export const SPATIAL_ERAS: SpatialEraItem[] = [
   { id: 'incarnation', roman: 'VI', label: 'Исполнение', books: 'Евангелия', anchorId: 'jesus', eraIds: ['incarnation'] },
 ];
 
+export const SPATIAL_L0_ERA_BANDS: ReadonlyArray<{
+  id: string;
+  label: string;
+  y: number;
+  h: number;
+}> = [
+  { id: 'creation-flood', label: 'I–II · СОТВОРЕНИЕ И ПОТОП', y: -22, h: 356 },
+  { id: 'patriarchs', label: 'III · ПАТРИАРХИ ЗАВЕТА', y: 348, h: 480 },
+  { id: 'kings', label: 'IV–V · ЦАРСТВО ДАВИДОВО', y: 842, h: 244 },
+  { id: 'incarnation', label: 'VI · ВОПЛОЩЕНИЕ И ЕВАНГЕЛИЯ', y: 1100, h: 168 },
+];
+
 export interface SpineAnchorDef {
   id: string; // canonical runtime v1Id
   label: string;
@@ -64,16 +76,16 @@ export const SPINE_SEGMENTS: SpineSegmentDef[] = [
 ];
 
 export const SPINE_ANCHORS: SpineAnchorDef[] = [
-  { id: 'adam', label: 'Адам', ref: 'Быт 2:19', icon: 'person', x: -102, y: 0, w: 204, h: 66 },
-  { id: 'noah', label: 'Ной', ref: 'Быт 5:29', icon: 'ark', x: -102, y: 134, w: 204, h: 66 },
-  { id: 'shem', label: 'Сим', ref: 'Быт 5:32', icon: 'person', x: -102, y: 268, w: 204, h: 64 },
-  { id: 'abram', label: 'Авраам', ref: 'Быт 11:26', icon: 'tent', x: -102, y: 402, w: 204, h: 66 },
-  { id: 'isaac', label: 'Исаак', ref: 'Быт 17:19', icon: 'ram', x: -102, y: 536, w: 204, h: 64 },
-  { id: 'jacob', label: 'Иаков', subtitle: 'Израиль', ref: 'Быт 25:26', icon: 'ladder', x: -106, y: 668, w: 212, h: 78 },
-  { id: 'judah', label: 'Иуда', subtitle: 'Лев от Иуды', ref: 'Быт 29:35', icon: 'lion', x: -102, y: 810, w: 204, h: 76 },
-  { id: 'david', label: 'Давид', subtitle: 'Царь', ref: 'Руф 4:17', icon: 'crown', x: -102, y: 944, w: 204, h: 76 },
-  { id: 'solomon', label: 'Соломон', ref: '2Цар 5:14', icon: 'temple', x: -102, y: 1080, w: 204, h: 64 },
-  { id: 'jesus', label: 'Иисус Христос', subtitle: 'Мессия', ref: 'Ис 7:14 · Мф 1', icon: 'cross', x: -124, y: 1216, w: 248, h: 82, messiah: true },
+  { id: 'adam', label: 'Адам', ref: 'Быт 2:19', icon: 'person', x: -106, y: 0, w: 212, h: 66 },
+  { id: 'noah', label: 'Ной', ref: 'Быт 5:29', icon: 'ark', x: -106, y: 124, w: 212, h: 66 },
+  { id: 'shem', label: 'Сим', ref: 'Быт 5:32', icon: 'person', x: -106, y: 248, w: 212, h: 64 },
+  { id: 'abram', label: 'Авраам', ref: 'Быт 11:26', icon: 'tent', x: -106, y: 372, w: 212, h: 66 },
+  { id: 'isaac', label: 'Исаак', ref: 'Быт 17:19', icon: 'ram', x: -106, y: 496, w: 212, h: 64 },
+  { id: 'jacob', label: 'Иаков', subtitle: 'Израиль', ref: 'Быт 25:26', icon: 'ladder', x: -110, y: 620, w: 220, h: 74 },
+  { id: 'judah', label: 'Иуда', subtitle: 'Лев от Иуды', ref: 'Быт 29:35', icon: 'lion', x: -106, y: 748, w: 212, h: 72 },
+  { id: 'david', label: 'Давид', subtitle: 'Царь', ref: 'Руф 4:17', icon: 'crown', x: -106, y: 874, w: 212, h: 72 },
+  { id: 'solomon', label: 'Соломон', ref: '2Цар 5:14', icon: 'temple', x: -106, y: 1000, w: 212, h: 64 },
+  { id: 'jesus', label: 'Иисус Христос', subtitle: 'Мессия', ref: 'Ис 7:14 · Мф 1', icon: 'cross', x: -124, y: 1130, w: 248, h: 82, messiah: true },
 ];
 
 export const UNPOPULATED_DRAFT_CLUSTERS = [
@@ -108,10 +120,10 @@ export const SPATIAL_CLUSTER_DEFS: SpatialClusterDef[] = [
     subtitle: 'Быт 4–5 · от Адама до Ноя',
     anchorId: 'adam',
     side: 'left',
-    x: -516,
-    y: -4,
-    w: 236,
-    h: 74,
+    x: -464,
+    y: -2,
+    w: 224,
+    h: 70,
     icon: 'scroll',
     tone: 'patriarch',
     l1Kind: 'cluster-branch',
@@ -123,10 +135,10 @@ export const SPATIAL_CLUSTER_DEFS: SpatialClusterDef[] = [
     subtitle: 'Быт 10–11 · контекст расселения',
     anchorId: 'noah',
     side: 'right',
-    x: 280,
-    y: 130,
-    w: 236,
-    h: 74,
+    x: 240,
+    y: 122,
+    w: 224,
+    h: 70,
     icon: 'globe',
     tone: 'cainite',
     l1Kind: 'cluster-branch',
@@ -138,10 +150,10 @@ export const SPATIAL_CLUSTER_DEFS: SpatialClusterDef[] = [
     subtitle: 'Быт 12–36 · род обетования',
     anchorId: 'abram',
     side: 'left',
-    x: -516,
-    y: 398,
-    w: 236,
-    h: 74,
+    x: -464,
+    y: 370,
+    w: 224,
+    h: 70,
     icon: 'tent',
     tone: 'patriarch',
     l1Kind: 'abraham-family',
@@ -153,10 +165,10 @@ export const SPATIAL_CLUSTER_DEFS: SpatialClusterDef[] = [
     subtitle: 'Быт 25; 36 · брат Иакова',
     anchorId: 'isaac',
     side: 'right',
-    x: 280,
-    y: 531,
-    w: 236,
-    h: 74,
+    x: 240,
+    y: 464,
+    w: 224,
+    h: 70,
     icon: 'mountain',
     tone: 'cainite',
     l1Kind: 'cluster-branch',
@@ -168,10 +180,10 @@ export const SPATIAL_CLUSTER_DEFS: SpatialClusterDef[] = [
     subtitle: 'Радиальное раскрытие · Быт 29–49',
     anchorId: 'jacob',
     side: 'left',
-    x: -516,
-    y: 668,
-    w: 236,
-    h: 76,
+    x: -464,
+    y: 622,
+    w: 224,
+    h: 70,
     icon: 'tribes',
     tone: 'patriarch',
     l1Kind: 'tribes-12',
@@ -183,10 +195,10 @@ export const SPATIAL_CLUSTER_DEFS: SpatialClusterDef[] = [
     subtitle: 'Исх 6; Чис 3 · колено служения',
     anchorId: 'jacob',
     side: 'right',
-    x: 280,
-    y: 669,
-    w: 236,
-    h: 74,
+    x: 240,
+    y: 622,
+    w: 224,
+    h: 70,
     icon: 'menorah',
     tone: 'patriarch',
     l1Kind: 'cluster-branch',
@@ -198,10 +210,10 @@ export const SPATIAL_CLUSTER_DEFS: SpatialClusterDef[] = [
     subtitle: 'Линия Аарона и Финееса',
     anchorId: 'david',
     side: 'left',
-    x: -516,
-    y: 943,
-    w: 236,
-    h: 74,
+    x: -464,
+    y: 874,
+    w: 224,
+    h: 70,
     icon: 'temple',
     tone: 'patriarch',
     l1Kind: 'cluster-branch',
@@ -213,10 +225,10 @@ export const SPATIAL_CLUSTER_DEFS: SpatialClusterDef[] = [
     subtitle: '2Цар 7 · царский завет',
     anchorId: 'david',
     side: 'right',
-    x: 280,
-    y: 943,
-    w: 236,
-    h: 74,
+    x: 240,
+    y: 874,
+    w: 224,
+    h: 70,
     icon: 'crown',
     tone: 'matthew',
     l1Kind: 'cluster-branch',
@@ -228,10 +240,10 @@ export const SPATIAL_CLUSTER_DEFS: SpatialClusterDef[] = [
     subtitle: 'Царская линия Иисуса Христа',
     anchorId: 'jesus',
     side: 'left',
-    x: -516,
-    y: 1219,
-    w: 236,
-    h: 76,
+    x: -464,
+    y: 1134,
+    w: 224,
+    h: 72,
     icon: 'book',
     tone: 'matthew',
     l1Kind: 'gospel-matthew',
@@ -243,10 +255,10 @@ export const SPATIAL_CLUSTER_DEFS: SpatialClusterDef[] = [
     subtitle: 'Восходящая линия до Адама',
     anchorId: 'jesus',
     side: 'right',
-    x: 280,
-    y: 1219,
-    w: 236,
-    h: 76,
+    x: 240,
+    y: 1134,
+    w: 224,
+    h: 72,
     icon: 'scroll',
     tone: 'luke',
     l1Kind: 'gospel-luke',
@@ -337,7 +349,7 @@ export function resolveSpatialScene(
       segments: SPINE_SEGMENTS,
       outsidePersons,
       clusteredIds,
-      bounds: { minX: -720, minY: -92, maxX: 720, maxY: 1404 },
+      bounds: { minX: -648, minY: -124, maxX: 648, maxY: 1280 },
     };
   }
 
@@ -480,9 +492,12 @@ const TRIBES_SPEC: ReadonlyArray<{
 export interface Tribes12Scene {
   jacob: Person;
   jacobCenter: { cx: number; cy: number; r: number };
+  radiusX: number;
+  radiusY: number;
   sons: TribeNode[];
   priestlyChain: Person[];
   messianicPreview: Person[];
+  bounds: { minX: number; minY: number; maxX: number; maxY: number };
 }
 
 export function buildTribes12Scene(
@@ -496,11 +511,10 @@ export function buildTribes12Scene(
 
   const jacobCenter = compactLayout
     ? { cx: 0, cy: -395, r: 74 }
-    : { cx: 0, cy: 0, r: 102 };
-
-  const radiusX = 368;
-  const radiusY = 340;
-  const nodeW = compactLayout ? 170 : 168;
+    : { cx: -60, cy: 6, r: 102 };
+  const radiusX = 330;
+  const radiusY = 286;
+  const nodeW = compactLayout ? 170 : 164;
   const nodeH = compactLayout ? 70 : 68;
 
   const sons: TribeNode[] = [];
@@ -522,8 +536,8 @@ export function buildTribes12Scene(
       angle = Math.atan2(cy - jacobCenter.cy, cx - jacobCenter.cx);
     } else {
       angle = -Math.PI / 2 + (i / 12) * Math.PI * 2;
-      cx = Math.cos(angle) * radiusX;
-      cy = Math.sin(angle) * radiusY;
+      cx = jacobCenter.cx + Math.cos(angle) * radiusX;
+      cy = jacobCenter.cy + Math.sin(angle) * radiusY;
     }
 
     const motherRelation =
@@ -557,7 +571,18 @@ export function buildTribes12Scene(
     .map(id => byId.get(id))
     .filter((p): p is Person => Boolean(p));
 
-  return { jacob, jacobCenter, sons, priestlyChain, messianicPreview };
+  return {
+    jacob,
+    jacobCenter,
+    radiusX,
+    radiusY,
+    sons,
+    priestlyChain,
+    messianicPreview,
+    bounds: compactLayout
+      ? { minX: -200, minY: -500, maxX: 200, maxY: 486 }
+      : { minX: -486, minY: -446, maxX: 672, maxY: 446 },
+  };
 }
 
 // ── L1: Abraham's Family (REF09 Paired Generational Composition) ──
@@ -571,12 +596,40 @@ export interface FamilyPlacement {
   tier: number;
   icon: SpatialIconId;
   note?: string;
+  compactChip?: boolean;
+}
+
+export interface FamilyMaternalGroup {
+  id: 'leah' | 'rachel' | 'bilhah' | 'zilpah';
+  title: string;
+  subtitle: string;
+  draft: boolean;
+  x: number;
+  y: number;
+  w: number;
+  h: number;
+  toneColorKey: 'patriarch' | 'messianic' | 'matthew' | 'luke';
+  extraNote?: string;
+  sonIds: string[];
+}
+
+export interface FamilyEdgeRouted {
+  id: string;
+  from: FamilyPlacement;
+  to: FamilyPlacement;
+  kind: 'parent' | 'spouse';
+  role: 'father' | 'mother' | 'spouse';
+  relation: RuntimeGenealogyRelation | null;
+  path: string;
+  badgeX: number;
+  badgeY: number;
 }
 
 export interface AbrahamFamilyScene {
   placements: FamilyPlacement[];
-  spousePairs: Array<{ from: FamilyPlacement; to: FamilyPlacement; relation: RuntimeGenealogyRelation | null }>;
-  parentEdges: Array<{ from: FamilyPlacement; to: FamilyPlacement; role: 'father' | 'mother'; relation: RuntimeGenealogyRelation | null }>;
+  maternalGroups: FamilyMaternalGroup[];
+  spousePairs: FamilyEdgeRouted[];
+  parentEdges: FamilyEdgeRouted[];
   pendingNotes: string[];
   compactLayout: boolean;
   bounds: { minX: number; minY: number; maxX: number; maxY: number };
@@ -588,52 +641,172 @@ export function buildAbrahamFamilyScene(
   compactLayout = false,
 ): AbrahamFamilyScene {
   const byId = new Map(persons.map(p => [p.id, p]));
-  const coords: Array<{ id: string; x: number; y: number; tier: number; icon: SpatialIconId; note?: string }> = compactLayout
-    ? [
-        { id: 'abram', x: -182, y: 0, tier: 0, icon: 'tent', note: 'Отец верующих' },
-        { id: 'sarah', x: 10, y: 0, tier: 0, icon: 'person', note: 'Жена Авраама' },
-        { id: 'bethuel', x: 10, y: 112, tier: 1, icon: 'person', note: 'Отец Ревекки' },
-        { id: 'isaac', x: -182, y: 224, tier: 2, icon: 'ram', note: 'Сын обетования' },
-        { id: 'rebekah', x: 10, y: 224, tier: 2, icon: 'person', note: 'Жена Исаака' },
-        { id: 'jacob', x: -182, y: 336, tier: 3, icon: 'ladder', note: 'Израиль · 12 колен' },
-        { id: 'esau', x: 10, y: 336, tier: 3, icon: 'mountain', note: 'Брат Иакова · Едом' },
-        { id: 'leah', x: -182, y: 448, tier: 4, icon: 'person', note: 'Жена Иакова' },
-        { id: 'rachel', x: 10, y: 448, tier: 4, icon: 'person', note: 'Жена Иакова' },
-        { id: 'judah', x: -182, y: 560, tier: 5, icon: 'lion', note: 'Лия · Мессианская' },
-        { id: 'levi', x: 10, y: 560, tier: 5, icon: 'temple', note: 'Лия · Священство' },
-        { id: 'joseph', x: -182, y: 666, tier: 6, icon: 'tribe-joseph', note: 'Через Рахиль' },
-        { id: 'benjamin', x: 10, y: 666, tier: 6, icon: 'tribe-benjamin', note: 'Через Рахиль' },
-      ]
-    : [
-        { id: 'abram', x: -210, y: 0, tier: 0, icon: 'tent', note: 'Отец верующих' },
-        { id: 'sarah', x: 30, y: 0, tier: 0, icon: 'person', note: 'Жена Авраама' },
-        { id: 'isaac', x: -120, y: 156, tier: 1, icon: 'ram', note: 'Сын обетования' },
-        { id: 'rebekah', x: 110, y: 156, tier: 1, icon: 'person', note: 'Жена Исаака' },
-        { id: 'bethuel', x: 340, y: 156, tier: 1, icon: 'person', note: 'Отец Ревекки' },
-        { id: 'jacob', x: -160, y: 312, tier: 2, icon: 'ladder', note: 'Израиль · 12 колен' },
-        { id: 'esau', x: 150, y: 312, tier: 2, icon: 'mountain', note: 'Брат Иакова · Едом' },
-        { id: 'leah', x: -400, y: 468, tier: 3, icon: 'person', note: 'Жена Иакова' },
-        { id: 'rachel', x: -140, y: 468, tier: 3, icon: 'person', note: 'Жена Иакова' },
-        { id: 'judah', x: -410, y: 618, tier: 4, icon: 'lion', note: 'Через Лию · Мессианская' },
-        { id: 'levi', x: -200, y: 618, tier: 4, icon: 'temple', note: 'Через Лию · Священство' },
-        { id: 'joseph', x: 10, y: 618, tier: 4, icon: 'tribe-joseph', note: 'Через Рахиль' },
-        { id: 'benjamin', x: 220, y: 618, tier: 4, icon: 'tribe-benjamin', note: 'Через Рахиль' },
-      ];
-
-  const cardW = compactLayout ? 172 : 190;
-  const cardH = 86;
   const placements: FamilyPlacement[] = [];
   const placedById = new Map<string, FamilyPlacement>();
-  for (const c of coords) {
-    const person = byId.get(c.id);
-    if (!person) continue;
-    const item: FamilyPlacement = { person, x: c.x, y: c.y, w: cardW, h: cardH, tier: c.tier, icon: c.icon, note: c.note };
-    placements.push(item);
-    placedById.set(c.id, item);
+
+  if (compactLayout) {
+    const coords: Array<{ id: string; x: number; y: number; tier: number; icon: SpatialIconId; note?: string }> = [
+      { id: 'abram', x: -182, y: 0, tier: 0, icon: 'tent', note: 'Отец верующих' },
+      { id: 'sarah', x: 10, y: 0, tier: 0, icon: 'person', note: 'Жена Авраама' },
+      { id: 'bethuel', x: 10, y: 114, tier: 1, icon: 'person', note: 'Отец Ревекки' },
+      { id: 'isaac', x: -182, y: 228, tier: 2, icon: 'ram', note: 'Сын обетования' },
+      { id: 'rebekah', x: 10, y: 228, tier: 2, icon: 'person', note: 'Жена Исаака' },
+      { id: 'jacob', x: -182, y: 342, tier: 3, icon: 'ladder', note: 'Израиль · 12 колен' },
+      { id: 'esau', x: 10, y: 342, tier: 3, icon: 'mountain', note: 'Брат Иакова · Едом' },
+      { id: 'leah', x: -182, y: 456, tier: 4, icon: 'person', note: 'Жена Иакова' },
+      { id: 'rachel', x: 10, y: 456, tier: 4, icon: 'person', note: 'Жена Иакова' },
+      { id: 'reuben', x: -182, y: 570, tier: 5, icon: 'tribe-reuben', note: 'Лия · первенец' },
+      { id: 'simeon', x: 10, y: 570, tier: 5, icon: 'tribe-simeon', note: 'Лия · 2-й сын' },
+      { id: 'levi', x: -182, y: 680, tier: 6, icon: 'temple', note: 'Лия · Священство' },
+      { id: 'judah', x: 10, y: 680, tier: 6, icon: 'lion', note: 'Лия · Мессианская' },
+      { id: 'issachar', x: -182, y: 790, tier: 7, icon: 'tribe-issachar', note: 'Лия · 9-й сын' },
+      { id: 'zebulun', x: 10, y: 790, tier: 7, icon: 'tribe-zebulun', note: 'Лия · 10-й сын' },
+      { id: 'joseph', x: -182, y: 900, tier: 8, icon: 'tribe-joseph', note: 'Рахиль · 11-й сын' },
+      { id: 'benjamin', x: 10, y: 900, tier: 8, icon: 'tribe-benjamin', note: 'Рахиль · 12-й сын' },
+      { id: 'dan', x: -182, y: 1010, tier: 9, icon: 'tribe-dan', note: 'Валла (v2-draft)' },
+      { id: 'naphtali', x: 10, y: 1010, tier: 9, icon: 'tribe-naphtali', note: 'Валла (v2-draft)' },
+      { id: 'gad', x: -182, y: 1120, tier: 10, icon: 'tribe-gad', note: 'Зелфа (v2-draft)' },
+      { id: 'asher', x: 10, y: 1120, tier: 10, icon: 'tribe-asher', note: 'Зелфа (v2-draft)' },
+    ];
+    const cardW = 172;
+    const cardH = 80;
+    for (const c of coords) {
+      const person = byId.get(c.id);
+      if (!person) continue;
+      const item: FamilyPlacement = { person, x: c.x, y: c.y, w: cardW, h: cardH, tier: c.tier, icon: c.icon, note: c.note };
+      placements.push(item);
+      placedById.set(c.id, item);
+    }
+  } else {
+    // Desktop REF09 centered composition + 4 maternal groups with all 12 real sons
+    const mainCoords: Array<{ id: string; x: number; y: number; tier: number; icon: SpatialIconId; note?: string }> = [
+      { id: 'abram', x: -214, y: -24, tier: 0, icon: 'tent', note: 'Отец верующих' },
+      { id: 'sarah', x: 28, y: -24, tier: 0, icon: 'person', note: 'Жена Авраама' },
+      { id: 'isaac', x: -214, y: 124, tier: 1, icon: 'ram', note: 'Сын обетования' },
+      { id: 'rebekah', x: 28, y: 124, tier: 1, icon: 'person', note: 'Жена Исаака' },
+      { id: 'bethuel', x: 274, y: 124, tier: 1, icon: 'person', note: 'Отец Ревекки' },
+      { id: 'jacob', x: -214, y: 272, tier: 2, icon: 'ladder', note: 'Израиль · 12 колен' },
+      { id: 'esau', x: 116, y: 272, tier: 2, icon: 'mountain', note: 'Брат Иакова · Едом' },
+      { id: 'leah', x: -344, y: 416, tier: 3, icon: 'person', note: 'Жена Иакова · 6 сыновей' },
+      { id: 'rachel', x: -78, y: 416, tier: 3, icon: 'person', note: 'Жена Иакова · 2 сына' },
+    ];
+    for (const c of mainCoords) {
+      const person = byId.get(c.id);
+      if (!person) continue;
+      const item: FamilyPlacement = { person, x: c.x, y: c.y, w: 186, h: 84, tier: c.tier, icon: c.icon, note: c.note };
+      placements.push(item);
+      placedById.set(c.id, item);
+    }
+
+    const sonCoords: Array<{ id: string; x: number; y: number; icon: SpatialIconId; note: string }> = [
+      // Leah (6) in 2x3 grid inside group box x=-494..=-194
+      { id: 'reuben', x: -482, y: 590, icon: 'tribe-reuben', note: 'Быт 29:32' },
+      { id: 'simeon', x: -340, y: 590, icon: 'tribe-simeon', note: 'Быт 29:33' },
+      { id: 'levi', x: -482, y: 646, icon: 'temple', note: 'Священство' },
+      { id: 'judah', x: -340, y: 646, icon: 'lion', note: 'Мессианская' },
+      { id: 'issachar', x: -482, y: 702, icon: 'tribe-issachar', note: 'Быт 30:18' },
+      { id: 'zebulun', x: -340, y: 702, icon: 'tribe-zebulun', note: 'Быт 30:20' },
+      // Rachel (2) inside x=-174..=2
+      { id: 'joseph', x: -152, y: 590, icon: 'tribe-joseph', note: 'Быт 30:24' },
+      { id: 'benjamin', x: -152, y: 646, icon: 'tribe-benjamin', note: 'Быт 35:18' },
+      // Bilhah (2) inside x=22..=248
+      { id: 'dan', x: 68, y: 590, icon: 'tribe-dan', note: 'Быт 30:6' },
+      { id: 'naphtali', x: 68, y: 646, icon: 'tribe-naphtali', note: 'Быт 30:8' },
+      // Zilpah (2) inside x=268..=494
+      { id: 'gad', x: 314, y: 590, icon: 'tribe-gad', note: 'Быт 30:11' },
+      { id: 'asher', x: 314, y: 646, icon: 'tribe-asher', note: 'Быт 30:13' },
+    ];
+    for (const sc of sonCoords) {
+      const person = byId.get(sc.id);
+      if (!person) continue;
+      const item: FamilyPlacement = {
+        person,
+        x: sc.x,
+        y: sc.y,
+        w: 132,
+        h: 48,
+        tier: 4,
+        icon: sc.icon,
+        note: sc.note,
+        compactChip: true,
+      };
+      placements.push(item);
+      placedById.set(sc.id, item);
+    }
   }
 
-  const spousePairs: AbrahamFamilyScene['spousePairs'] = [];
+  const maternalGroups: FamilyMaternalGroup[] = compactLayout
+    ? []
+    : [
+        {
+          id: 'leah',
+          title: 'Сыны Лии (6)',
+          subtitle: 'Первая жена · Быт 29:32–30:20',
+          draft: false,
+          x: -494,
+          y: 540,
+          w: 300,
+          h: 242,
+          toneColorKey: 'patriarch',
+          extraNote: 'Дина (Быт 34) · вне 154-среза',
+          sonIds: ['reuben', 'simeon', 'levi', 'judah', 'issachar', 'zebulun'],
+        },
+        {
+          id: 'rachel',
+          title: 'Сыны Рахили (2)',
+          subtitle: 'Быт 30:24; 35:18',
+          draft: false,
+          x: -174,
+          y: 540,
+          w: 176,
+          h: 172,
+          toneColorKey: 'messianic',
+          sonIds: ['joseph', 'benjamin'],
+        },
+        {
+          id: 'bilhah',
+          title: 'Валла (v2-draft) → 2 сына',
+          subtitle: 'Служанка Рахили · Быт 30:3',
+          draft: true,
+          x: 22,
+          y: 540,
+          w: 226,
+          h: 172,
+          toneColorKey: 'luke',
+          sonIds: ['dan', 'naphtali'],
+        },
+        {
+          id: 'zilpah',
+          title: 'Зелфа (v2-draft) → 2 сына',
+          subtitle: 'Служанка Лии · Быт 30:9',
+          draft: true,
+          x: 268,
+          y: 540,
+          w: 226,
+          h: 172,
+          toneColorKey: 'matthew',
+          sonIds: ['gad', 'asher'],
+        },
+      ];
+
+  // Orthogonal stepped edges + guaranteed non-overlapping compact midpoint hit badges
+  const spousePairs: FamilyEdgeRouted[] = [];
   const seenSpouse = new Set<string>();
+  const usedBadgeCenters: Array<{ x: number; y: number }> = [];
+  const placeBadge = (idealX: number, idealY: number): { x: number; y: number } => {
+    let bx = idealX;
+    let by = idealY;
+    for (let step = 0; step < 12; step++) {
+      const collides = usedBadgeCenters.some(
+        pt => Math.abs(pt.x - bx) < 26 && Math.abs(pt.y - by) < 26,
+      );
+      if (!collides) break;
+      bx = idealX + (step % 2 === 0 ? 1 : -1) * Math.ceil((step + 1) / 2) * 28;
+    }
+    usedBadgeCenters.push({ x: bx, y: by });
+    return { x: bx, y: by };
+  };
+
   for (const r of relations) {
     if (r.kind !== 'spouse') continue;
     const a = placedById.get(r.from);
@@ -642,10 +815,47 @@ export function buildAbrahamFamilyScene(
     const key = [a.person.id, b.person.id].sort().join(':');
     if (seenSpouse.has(key)) continue;
     seenSpouse.add(key);
-    spousePairs.push({ from: a, to: b, relation: r });
+
+    const sameRow = Math.abs(a.y - b.y) < 20;
+    let path: string;
+    let idealX: number;
+    let idealY: number;
+    if (sameRow) {
+      const left = a.x < b.x ? a : b;
+      const right = a.x < b.x ? b : a;
+      const x1 = left.x + left.w;
+      const x2 = right.x;
+      const y = left.y + left.h / 2;
+      path = `M ${x1} ${y} L ${x2} ${y}`;
+      idealX = (x1 + x2) / 2;
+      idealY = y;
+    } else {
+      const upper = a.y < b.y ? a : b;
+      const lower = a.y < b.y ? b : a;
+      const x1 = upper.x + upper.w / 2;
+      const y1 = upper.y + upper.h;
+      const x2 = lower.x + lower.w / 2;
+      const y2 = lower.y;
+      const midY = Math.round((y1 + y2) / 2);
+      path = `M ${x1} ${y1} L ${x1} ${midY} L ${x2} ${midY} L ${x2} ${y2}`;
+      idealX = x2;
+      idealY = midY;
+    }
+    const pos = placeBadge(idealX, idealY);
+    spousePairs.push({
+      id: r.id,
+      from: a,
+      to: b,
+      kind: 'spouse',
+      role: 'spouse',
+      relation: r,
+      path,
+      badgeX: pos.x,
+      badgeY: pos.y,
+    });
   }
 
-  const parentEdges: AbrahamFamilyScene['parentEdges'] = [];
+  const parentEdges: FamilyEdgeRouted[] = [];
   for (const p of placements) {
     for (const role of ['father', 'mother'] as const) {
       const parentId = p.person[role];
@@ -653,21 +863,58 @@ export function buildAbrahamFamilyScene(
       const parent = placedById.get(parentId);
       if (!parent) continue;
       const rel = relations.find(r => r.kind === 'parent' && r.from === parentId && r.to === p.person.id && r.role === role) ?? null;
-      parentEdges.push({ from: parent, to: p, role, relation: rel });
+
+      const x1 = parent.x + parent.w / 2;
+      const y1 = parent.y + parent.h;
+      const x2 = p.x + p.w / 2;
+      const y2 = p.y;
+      const busOffset = role === 'father' ? -18 : -8;
+      const busY = Math.round((y1 + y2) / 2) + (p.tier >= 4 ? -12 : busOffset);
+
+      let path: string;
+      let idealX: number;
+      let idealY: number;
+
+      if (!compactLayout && p.tier >= 4) {
+        // Clean overhead channel into each maternal group card without crossing sibling boxes
+        const channelY = role === 'mother' ? 516 : 526;
+        const entryX = p.x + (role === 'father' ? p.w * 0.35 : p.w * 0.65);
+        path = `M ${x1} ${y1} L ${x1} ${channelY} L ${entryX.toFixed(1)} ${channelY} L ${entryX.toFixed(1)} ${y2}`;
+        idealX = x2;
+        idealY = 524;
+      } else {
+        path = `M ${x1} ${y1} L ${x1} ${busY} L ${x2} ${busY} L ${x2} ${y2}`;
+        idealX = x2 + (role === 'father' ? -15 : 15);
+        idealY = y2 - 15;
+      }
+
+      const pos = rel ? placeBadge(idealX, idealY) : { x: idealX, y: idealY };
+      parentEdges.push({
+        id: rel?.id ?? `${role}:${parentId}->${p.person.id}`,
+        from: parent,
+        to: p,
+        kind: 'parent',
+        role,
+        relation: rel,
+        path,
+        badgeX: pos.x,
+        badgeY: pos.y,
+      });
     }
   }
 
   return {
     placements,
+    maternalGroups,
     spousePairs,
     parentEdges,
     pendingNotes: [
-      'Агарь, Измаил, Валла, Зелфа и Дина (упомянуты в реф. №09) пока отсутствуют в сертифицированном срезе 154 персон и здесь не домысливаются.',
+      'Агарь → Измаил, Хеттура, Дина, а также материнские связи Валлы и Зелфы (реф. №09) честно отмечены как v2-draft вне 154-среза.',
     ],
     compactLayout,
     bounds: compactLayout
-      ? { minX: -196, minY: -22, maxX: 196, maxY: 820 }
-      : { minX: -460, minY: -60, maxX: 560, maxY: 752 },
+      ? { minX: -196, minY: -22, maxX: 196, maxY: 1280 }
+      : { minX: -514, minY: -108, maxX: 514, maxY: 816 },
   };
 }
 

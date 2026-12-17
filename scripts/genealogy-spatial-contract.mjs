@@ -166,7 +166,7 @@ let abrahamDesktopCount = 0;
 for (const compact of [false, true]) {
   const abraham = buildAbrahamFamilyScene(persons, relations, compact);
   assert.ok(abraham, `Abraham family scene must build (compact=${compact})`);
-  assert.ok(abraham.placements.length >= 10, `Abraham family must place core generations (compact=${compact})`);
+  assert.equal(abraham.placements.length, 21, `Abraham family must place all 9 core figures + 12 sons (compact=${compact})`);
   if (!compact) abrahamDesktopCount = abraham.placements.length;
   if (compact) {
     assert.ok(abraham.bounds.maxX - abraham.bounds.minX <= 400, 'Compact Abraham family must fit narrow mobile width');
@@ -178,6 +178,27 @@ for (const compact of [false, true]) {
         boxesOverlap(abrahamBoxes[i], abrahamBoxes[j]),
         false,
         `Abraham family overlap between ${abrahamBoxes[i].id} and ${abrahamBoxes[j].id} (compact=${compact})`,
+      );
+    }
+  }
+  // Verify zero crossing overlaps among interactive relation hit badges
+  const badgeBoxes = [
+    ...abraham.spousePairs.filter(p => p.relation).map(p => ({ id: `spouse:${p.id}`, x: p.badgeX - 10, y: p.badgeY - 10, width: 20, height: 20 })),
+    ...abraham.parentEdges.filter(e => e.relation && (e.to.tier < 4 || compact)).map(e => ({ id: `parent:${e.id}`, x: e.badgeX - 9, y: e.badgeY - 9, width: 18, height: 18 })),
+  ];
+  for (let i = 0; i < badgeBoxes.length; i++) {
+    for (let j = i + 1; j < badgeBoxes.length; j++) {
+      assert.equal(
+        boxesOverlap(badgeBoxes[i], badgeBoxes[j]),
+        false,
+        `Abraham relation hit badge overlap between ${badgeBoxes[i].id} and ${badgeBoxes[j].id} (compact=${compact})`,
+      );
+    }
+    for (const box of abrahamBoxes) {
+      assert.equal(
+        boxesOverlap(badgeBoxes[i], box),
+        false,
+        `Abraham relation hit badge ${badgeBoxes[i].id} overlaps person card ${box.id} (compact=${compact})`,
       );
     }
   }
@@ -193,12 +214,13 @@ for (const compact of [false, true]) {
     const edgeX = c.side === 'left' ? c.x : c.x + c.w;
     const cy = c.y + c.h / 2;
     const totalSlots = slice.shown.length + (slice.remainingCount > 0 ? 1 : 0);
-    const leafW = 164;
+    const leafW = 148;
     const leafH = 66;
-    const pitch = 72;
+    const pitch = 71;
+    const gap = 18;
     const startTop = cy - ((totalSlots - 1) * pitch) / 2 - leafH / 2;
     for (let idx = 0; idx < totalSlots; idx++) {
-      const lx = dir === -1 ? edgeX - 22 - leafW : edgeX + 22;
+      const lx = dir === -1 ? edgeX - gap - leafW : edgeX + gap;
       const ly = startTop + idx * pitch;
       assert.ok(lx >= l0.bounds.minX && lx + leafW <= l0.bounds.maxX, `Fan box ${c.id}[${idx}] exceeds X bounds`);
       assert.ok(ly >= l0.bounds.minY && ly + leafH <= l0.bounds.maxY, `Fan box ${c.id}[${idx}] exceeds Y bounds`);

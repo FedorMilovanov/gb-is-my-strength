@@ -15,26 +15,17 @@
   flex-wrap: wrap;
   align-items: center;
   justify-content: space-between;
-  gap: 8px 14px;
-  padding: 8px 128px 8px 14px;
+  gap: 6px 12px;
+  padding: 7px max(172px, calc(8.5vw + 52px)) 7px 14px;
   background: var(--genealogy-panel);
   border-bottom: 1px solid var(--genealogy-border);
   z-index: 15;
 }
 
-/* Align shared floating theme/search cluster cleanly inside the reserved top-right
-   corridor on /rodosloviye/ when the spatial atlas is mounted (F-C2 zero-overlap). */
-body:has([data-g09-spatial]) #gbFloatingControls {
-  top: 8px;
-  right: 14px;
-  flex-direction: row;
-  gap: 4px;
-}
-
 @media (min-width: 640px) {
   .genealogy-app[data-genealogy-atlas-mode="spatial"] .genealogy-details,
   .genealogy-app[data-genealogy-atlas-mode="spatial"] .genealogy-relation-details {
-    top: var(--g09-topbar-h, 60px);
+    top: var(--g09-topbar-h, 58px);
     z-index: 52;
   }
 }
@@ -47,8 +38,8 @@ body:has([data-g09-spatial]) #gbFloatingControls {
 }
 
 .g09-topbar__medallion {
-  width: 38px;
-  height: 38px;
+  width: 34px;
+  height: 34px;
   border-radius: 50%;
   display: grid;
   place-items: center;
@@ -65,7 +56,7 @@ body:has([data-g09-spatial]) #gbFloatingControls {
 }
 
 .g09-topbar__titles strong {
-  font-size: 16px;
+  font-size: 15px;
   line-height: 1.2;
   color: var(--genealogy-text);
   white-space: nowrap;
@@ -74,7 +65,7 @@ body:has([data-g09-spatial]) #gbFloatingControls {
 }
 
 .g09-topbar__titles span {
-  font-size: 11.5px;
+  font-size: 11px;
   color: var(--genealogy-muted);
   white-space: nowrap;
   overflow: hidden;
@@ -86,19 +77,19 @@ body:has([data-g09-spatial]) #gbFloatingControls {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
-  gap: 6px;
+  gap: 5px;
 }
 
 .g09-level-badge {
   display: inline-flex;
   align-items: center;
   min-height: 34px;
-  padding: 4px 12px;
+  padding: 4px 11px;
   border-radius: 999px;
   border: 1px solid var(--genealogy-border);
   background: var(--genealogy-bg);
   color: var(--genealogy-muted);
-  font-size: 11.5px;
+  font-size: 11px;
 }
 
 .g09-btn,
@@ -113,12 +104,12 @@ body:has([data-g09-spatial]) #gbFloatingControls {
 }
 
 .g09-btn {
-  padding: 8px 12px;
+  padding: 7px 11px;
   border-radius: 10px;
   border: 1px solid var(--genealogy-border);
   background: var(--genealogy-bg);
   color: var(--genealogy-text);
-  font-size: 12.5px;
+  font-size: 12px;
   line-height: 1.2;
 }
 
@@ -145,12 +136,12 @@ body:has([data-g09-spatial]) #gbFloatingControls {
 
 .g09-left-rail,
 .g09-right-rail {
-  width: 248px;
-  flex: 0 0 248px;
+  width: 204px;
+  flex: 0 0 204px;
   display: flex;
   flex-direction: column;
-  gap: 10px;
-  padding: 10px;
+  gap: 8px;
+  padding: 8px;
   background: var(--genealogy-panel);
   overflow-y: auto;
   z-index: 12;
@@ -161,8 +152,8 @@ body:has([data-g09-spatial]) #gbFloatingControls {
 }
 
 .g09-right-rail {
-  width: 272px;
-  flex: 0 0 272px;
+  width: 242px;
+  flex: 0 0 242px;
   border-left: 1px solid var(--genealogy-border);
 }
 
@@ -171,7 +162,7 @@ body:has([data-g09-spatial]) #gbFloatingControls {
   align-items: center;
   justify-content: space-between;
   gap: 8px;
-  font-size: 11.5px;
+  font-size: 11px;
   font-weight: 700;
   letter-spacing: 0.06em;
   text-transform: uppercase;
@@ -194,16 +185,16 @@ body:has([data-g09-spatial]) #gbFloatingControls {
   margin: 0;
   padding: 0;
   display: grid;
-  gap: 6px;
+  gap: 5px;
 }
 
 .g09-era-btn {
   width: 100%;
   display: flex;
   align-items: center;
-  gap: 10px;
-  padding: 8px 10px;
-  border-radius: 11px;
+  gap: 8px;
+  padding: 7px 8px;
+  border-radius: 10px;
   border: 1px solid var(--genealogy-border);
   background: var(--genealogy-bg);
   color: var(--genealogy-text);
@@ -216,14 +207,14 @@ body:has([data-g09-spatial]) #gbFloatingControls {
 }
 
 .g09-era-btn__roman {
-  width: 28px;
-  height: 28px;
+  width: 25px;
+  height: 25px;
   border-radius: 50%;
   display: grid;
   place-items: center;
   border: 1px solid var(--genealogy-gold);
   color: var(--genealogy-gold);
-  font-size: 11.5px;
+  font-size: 11px;
   font-weight: 700;
   flex-shrink: 0;
 }
@@ -235,12 +226,12 @@ body:has([data-g09-spatial]) #gbFloatingControls {
 }
 
 .g09-era-btn__text strong {
-  font-size: 12.5px;
+  font-size: 12px;
   line-height: 1.25;
 }
 
 .g09-era-btn__text small {
-  font-size: 10.5px;
+  font-size: 10px;
   color: var(--genealogy-muted);
 }
 
@@ -248,7 +239,7 @@ body:has([data-g09-spatial]) #gbFloatingControls {
   margin-top: auto;
   padding-top: 8px;
   border-top: 1px solid var(--genealogy-border);
-  font-size: 11.5px;
+  font-size: 11px;
 }
 
 .g09-rail-footer a {
@@ -295,14 +286,14 @@ body:has([data-g09-spatial]) #gbFloatingControls {
   display: flex;
   flex-wrap: wrap;
   justify-content: center;
-  gap: 6px 12px;
+  gap: 5px 12px;
   max-width: calc(100% - 24px);
   padding: 5px 12px;
   border-radius: 999px;
   border: 1px solid var(--genealogy-border);
   background: color-mix(in srgb, var(--genealogy-panel) 92%, transparent);
   backdrop-filter: blur(8px);
-  font-size: 11px;
+  font-size: 10.8px;
   color: var(--genealogy-muted);
   pointer-events: none;
 }
@@ -328,16 +319,16 @@ body:has([data-g09-spatial]) #gbFloatingControls {
 }
 
 .g09-minimap-box {
-  padding: 8px;
+  padding: 7px;
   border-radius: 12px;
   border: 1px solid var(--genealogy-border);
   background: var(--genealogy-bg);
 }
 
 .g09-minimap-box__label {
-  font-size: 11px;
+  font-size: 10.5px;
   color: var(--genealogy-muted);
-  margin-bottom: 5px;
+  margin-bottom: 4px;
 }
 
 .g09-minimap {
@@ -354,24 +345,24 @@ body:has([data-g09-spatial]) #gbFloatingControls {
   align-items: center;
   justify-content: space-between;
   gap: 4px;
-  margin-top: 8px;
+  margin-top: 6px;
 }
 
 .g09-zoom-row span {
-  font-size: 12px;
+  font-size: 11.5px;
   color: var(--genealogy-text);
-  min-width: 42px;
+  min-width: 38px;
   text-align: center;
 }
 
 .g09-nav-block {
   display: flex;
   flex-direction: column;
-  gap: 6px;
+  gap: 5px;
 }
 
 .g09-nav-label {
-  font-size: 11px;
+  font-size: 10.5px;
   font-weight: 700;
   color: var(--genealogy-gold);
   text-transform: uppercase;
@@ -381,13 +372,13 @@ body:has([data-g09-spatial]) #gbFloatingControls {
 .g09-nav-block input {
   width: 100%;
   min-height: 44px;
-  padding: 8px 10px;
+  padding: 7px 9px;
   border-radius: 10px;
   border: 1px solid var(--genealogy-border);
   background: var(--genealogy-bg);
   color: var(--genealogy-text);
   font: inherit;
-  font-size: 13px;
+  font-size: 12.5px;
 }
 
 .g09-search-list,
@@ -400,7 +391,7 @@ body:has([data-g09-spatial]) #gbFloatingControls {
   background: var(--genealogy-bg);
   display: grid;
   gap: 4px;
-  max-height: 190px;
+  max-height: 180px;
   overflow-y: auto;
 }
 
@@ -428,11 +419,11 @@ body:has([data-g09-spatial]) #gbFloatingControls {
 }
 
 .g09-search-list strong {
-  font-size: 12.5px;
+  font-size: 12px;
 }
 
 .g09-search-list small {
-  font-size: 10.5px;
+  font-size: 10px;
   color: var(--genealogy-muted);
 }
 
@@ -445,16 +436,16 @@ body:has([data-g09-spatial]) #gbFloatingControls {
 .g09-chip-row {
   display: flex;
   flex-wrap: wrap;
-  gap: 5px;
+  gap: 4px;
 }
 
 .g09-chip {
-  padding: 6px 10px;
+  padding: 6px 9px;
   border-radius: 999px;
   border: 1px solid var(--genealogy-border);
   background: var(--genealogy-bg);
   color: var(--genealogy-text);
-  font-size: 11.5px;
+  font-size: 11px;
 }
 
 .g09-chip.is-active {
@@ -466,7 +457,7 @@ body:has([data-g09-spatial]) #gbFloatingControls {
 
 .g09-quick-links {
   display: grid;
-  gap: 5px;
+  gap: 4px;
 }
 
 .g09-quick-btn {
@@ -474,13 +465,13 @@ body:has([data-g09-spatial]) #gbFloatingControls {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  gap: 8px;
-  padding: 8px 10px;
+  gap: 6px;
+  padding: 7px 9px;
   border-radius: 10px;
   border: 1px solid var(--genealogy-border);
   background: var(--genealogy-bg);
   color: var(--genealogy-text);
-  font-size: 12px;
+  font-size: 11.5px;
   text-align: left;
 }
 
@@ -491,15 +482,15 @@ body:has([data-g09-spatial]) #gbFloatingControls {
 
 .g09-quick-btn small {
   color: var(--genealogy-muted);
-  font-size: 11px;
+  font-size: 10.5px;
 }
 
 .g09-draft-footnote {
   margin-top: auto;
   padding-top: 8px;
   border-top: 1px solid var(--genealogy-border);
-  font-size: 11px;
-  line-height: 1.45;
+  font-size: 10.5px;
+  line-height: 1.4;
   color: var(--genealogy-muted);
 }
 
@@ -508,32 +499,33 @@ body:has([data-g09-spatial]) #gbFloatingControls {
 }
 
 @media (max-width: 959px), (max-height: 519px) {
-  body:has([data-g09-spatial]) #gbFloatingControls {
-    top: 4px;
-    right: 8px;
-    flex-direction: row;
-    gap: 4px;
-  }
   .g09-topbar {
-    padding: 8px 116px 8px 14px;
-    gap: 6px 10px;
+    padding: 6px 72px 6px 10px;
+    gap: 5px 8px;
+  }
+  .g09-topbar__titles span,
+  .g09-level-badge {
+    display: none;
   }
   .g09-topbar__actions {
     width: 100%;
-    flex-wrap: nowrap;
-    overflow-x: auto;
-    padding-bottom: 2px;
+    flex-wrap: wrap;
+    overflow: visible;
   }
   .g09-topbar__actions > * {
     flex-shrink: 0;
     white-space: nowrap;
+  }
+  .g09-topbar .g09-btn {
+    padding: 6px 9px;
+    font-size: 11.8px;
   }
   .g09-left-rail,
   .g09-right-rail {
     position: absolute;
     top: 0;
     bottom: 0;
-    width: min(296px, 86vw);
+    width: min(286px, 84vw);
     box-shadow: 0 10px 34px rgba(0, 0, 0, 0.35);
   }
   .g09-left-rail {
@@ -573,22 +565,33 @@ body:has([data-g09-spatial]) #gbFloatingControls {
     min-height: 300px !important;
   }
   .g09-topbar {
-    padding: 5px 116px 5px 12px;
-    gap: 4px 10px;
+    padding: 4px 96px 4px 10px;
+    gap: 4px 8px;
     flex-wrap: nowrap;
+  }
+  .g09-topbar__medallion {
+    display: none;
   }
   .g09-topbar__brand {
     min-width: 0;
     flex: 1 1 auto;
   }
-  .g09-topbar__titles span,
-  .g09-level-badge {
-    display: none;
+  .g09-topbar__titles strong {
+    font-size: 13.5px;
   }
   .g09-topbar__actions {
     width: auto;
-    flex: 0 1 auto;
+    flex: 0 0 auto;
     padding-bottom: 0;
+    flex-wrap: nowrap;
+    overflow: visible;
+  }
+  .g09-topbar .g09-btn {
+    padding: 5px 8px;
+    font-size: 11.2px;
+  }
+  .g09-right-rail {
+    padding-top: 56px;
   }
   .g09-stage {
     min-height: 260px;
@@ -596,9 +599,6 @@ body:has([data-g09-spatial]) #gbFloatingControls {
 }
 
 @media (max-width: 63.99em) {
-  body:has([data-g09-spatial]) .mobile-chrome.is-shown .mcp-top {
-    padding-right: 112px;
-  }
   body:has(.mobile-chrome.is-shown) .g09-topbar {
     padding-top: 60px;
   }

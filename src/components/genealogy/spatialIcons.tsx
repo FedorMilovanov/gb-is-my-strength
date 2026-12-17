@@ -480,3 +480,32 @@ export function SparkStarIcon() {
     </svg>
   );
 }
+
+/** Centered editorial stage crest divider rendered inside SVG scene headers. */
+export function EditorialOrnament({
+  cx,
+  y,
+  span = 160,
+  color,
+}: {
+  cx: number;
+  y: number;
+  span?: number;
+  color: string;
+}) {
+  return (
+    <g aria-hidden="true" pointerEvents="none" opacity="0.82">
+      <line x1={cx - span} y1={y} x2={cx - 18} y2={y} stroke={color} strokeWidth="1" strokeOpacity="0.45" />
+      <line x1={cx + 18} y1={y} x2={cx + span} y2={y} stroke={color} strokeWidth="1" strokeOpacity="0.45" />
+      <path
+        d={`M${cx} ${y - 6} L${cx + 5} ${y} L${cx} ${y + 6} L${cx - 5} ${y} Z`}
+        fill={color}
+        fillOpacity="0.22"
+        stroke={color}
+        strokeWidth="1.2"
+      />
+      <circle cx={cx - 12} cy={y} r="1.8" fill={color} />
+      <circle cx={cx + 12} cy={y} r="1.8" fill={color} />
+    </g>
+  );
+}

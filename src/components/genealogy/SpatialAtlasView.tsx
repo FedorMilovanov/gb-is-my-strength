@@ -30,6 +30,7 @@ import {
 } from './search';
 import {
   ChristAureole,
+  EditorialOrnament,
   FitViewIcon,
   SparkStarIcon,
   SpatialIcon,
@@ -38,6 +39,7 @@ import {
 } from './spatialIcons';
 import {
   SPATIAL_ERAS,
+  SPATIAL_L0_ERA_BANDS,
   UNPOPULATED_DRAFT_CLUSTERS,
   buildAbrahamFamilyScene,
   buildClusterBranchScene,
@@ -120,9 +122,10 @@ function layoutClusterFanItems(
   const edgeX = cluster.side === 'left' ? cluster.x : cluster.x + cluster.w;
   const cy = cluster.y + cluster.h / 2;
   const totalSlots = slice.shown.length + (slice.remainingCount > 0 ? 1 : 0);
-  const leafW = 164;
+  const leafW = 148;
   const leafH = 66;
-  const pitch = 72;
+  const pitch = 71;
+  const gap = 18;
   const startTop = cy - ((totalSlots - 1) * pitch) / 2 - leafH / 2;
   const items: FanLeafItem[] = [];
 
@@ -130,11 +133,11 @@ function layoutClusterFanItems(
     idx: number,
     entry: { kind: 'person' | 'more'; person?: Person; remainingCount?: number },
   ) => {
-    const lx = dir === -1 ? edgeX - 22 - leafW : edgeX + 22;
+    const lx = dir === -1 ? edgeX - gap - leafW : edgeX + gap;
     const ly = startTop + idx * pitch;
     const anchorX = dir === -1 ? lx + leafW : lx;
     const anchorY = ly + leafH / 2;
-    const startY = cy + (idx - (totalSlots - 1) / 2) * 12;
+    const startY = cy + (idx - (totalSlots - 1) / 2) * 11;
     const midX = (edgeX + anchorX) / 2;
     items.push({
       ...entry,
@@ -226,6 +229,10 @@ export function SpatialAtlasView({
   const palette = useMemo(() => getSpatialPalette(dark), [dark]);
 
   const [nav, setNav] = useState<SpatialNavState>(createInitialSpatialState);
+  // Render L0 whenever no cluster is active (including L0 -> L2 person details),
+  // and keep L1 rendered when L2 is opened from inside a cluster.
+  const sceneLevel: 'l0' | 'l1' = nav.clusterId ? 'l1' : 'l0';
+
   const [leftOpen, setLeftOpen] = useState(() =>
     typeof window === 'undefined' ? true : window.innerWidth >= 960 && window.innerHeight >= 520,
   );
@@ -241,7 +248,8 @@ export function SpatialAtlasView({
   const stageRef = useRef<HTMLDivElement | null>(null);
   const topbarRef = useRef<HTMLElement | null>(null);
   const [stageSize, setStageSize] = useState({ width: 920, height: 680 });
-  const [camera, setCamera] = useState<SpatialCamera>({ x: 460, y: 60, zoom: 0.56 });
+  const [stageMeasured, setStageMeasured] = useState(false);
+  const [camera, setCamera] = useState<SpatialCamera>({ x: 460, y: 60, zoom: 0.64 });
   const cameraRef = useRef(camera);
   cameraRef.current = camera;
 
@@ -254,6 +262,7 @@ export function SpatialAtlasView({
       const rect = el.getBoundingClientRect();
       if (rect.width > 0 && rect.height > 0) {
         setStageSize({ width: rect.width, height: rect.height });
+        setStageMeasured(true);
       }
       if (tb) {
         const appRoot = el.closest<HTMLElement>('.genealogy-app');
@@ -318,11 +327,9 @@ export function SpatialAtlasView({
 
   // Compute scene world bounding box for Fit & Minimap
   const sceneBounds = useMemo(() => {
-    if (nav.level !== 'l0' && activeCluster) {
+    if (sceneLevel === 'l1' && activeCluster) {
       if (tribesScene) {
-        return isCompactStage
-          ? { minX: -200, minY: -490, maxX: 200, maxY: 475 }
-          : { minX: -540, minY: -440, maxX: 800, maxY: 440 };
+        return tribesScene.bounds;
       }
       if (abrahamScene) {
         return abrahamScene.bounds;
@@ -330,43 +337,49 @@ export function SpatialAtlasView({
       if (branchScene && branchScene.cards.length > 0) {
         const minX = Math.min(...branchScene.cards.map(c => c.x)) - 60;
         const maxX = Math.max(...branchScene.cards.map(c => c.x + c.w)) + 60;
-        const minY = Math.min(...branchScene.cards.map(c => c.y)) - 80;
+        const minY = Math.min(...branchScene.cards.map(c => c.y)) - 96;
         const maxY = Math.max(...branchScene.cards.map(c => c.y + c.h)) + 60;
         return { minX, minY, maxX, maxY };
       }
     }
     return sceneData.bounds;
-  }, [nav.level, activeCluster, tribesScene, abrahamScene, branchScene, isCompactStage, sceneData.bounds]);
+  }, [sceneLevel, activeCluster, tribesScene, abrahamScene, branchScene, sceneData.bounds]);
 
   const computeSceneCamera = useCallback(() => {
     const l0FitMode: SpatialStageMode | 'fit' =
-      nav.level === 'l0'
+      sceneLevel === 'l0'
         ? stageMode
         : isCompactStage && (tribesScene || abrahamScene)
           ? 'portrait'
           : 'fit';
-    const topPad = stageMode === 'desktop' ? 34 : 18;
-    const bottomPad = stageMode === 'desktop' ? 74 : 18;
+    const topPad = stageMode === 'desktop' ? 24 : 16;
+    const bottomPad = stageMode === 'desktop' ? 58 : 16;
     return fitBoundsToViewport(sceneBounds, stageSize.width, stageSize.height, topPad, bottomPad, l0FitMode);
-  }, [sceneBounds, stageSize.width, stageSize.height, stageMode, nav.level, isCompactStage, tribesScene, abrahamScene]);
+  }, [sceneBounds, stageSize.width, stageSize.height, stageMode, sceneLevel, isCompactStage, tribesScene, abrahamScene]);
 
   const fitCurrentScene = useCallback(() => {
     setCamera(computeSceneCamera());
   }, [computeSceneCamera]);
 
-  // Auto-fit when entering L0 or switching L1 cluster (unless Back restored a saved camera)
+  // Auto-fit ONLY on first measured stage, or when sceneLevel / clusterId / stageMode switches
+  // (and skip when Back restored a saved camera), so rail toggles or L2 drawer never overwrite pan/zoom.
   const skipNextAutoFitRef = useRef(false);
+  const lastFitKeyRef = useRef<string | null>(null);
   const lastClusterOpenerRef = useRef<string | null>(null);
+  const lastPersonOpenerRef = useRef<string | null>(null);
   const pendingFocusRef = useRef<string | null>(null);
+
   useEffect(() => {
+    if (!stageMeasured) return;
+    const fitKey = `${sceneLevel}:${nav.clusterId ?? ''}:${stageMode}`;
+    if (lastFitKeyRef.current === fitKey) return;
+    lastFitKeyRef.current = fitKey;
     if (skipNextAutoFitRef.current) {
       skipNextAutoFitRef.current = false;
       return;
     }
-    if (nav.level === 'l0' || nav.level === 'l1') {
-      setCamera(computeSceneCamera());
-    }
-  }, [nav.level, nav.clusterId, computeSceneCamera]);
+    setCamera(computeSceneCamera());
+  }, [stageMeasured, sceneLevel, nav.clusterId, stageMode, computeSceneCamera]);
 
   useLayoutEffect(() => {
     const selector = pendingFocusRef.current;
@@ -377,7 +390,7 @@ export function SpatialAtlasView({
       target.focus({ preventScroll: true });
       pendingFocusRef.current = null;
     }
-  }, [nav.level, nav.clusterId, camera.x, camera.y]);
+  }, [nav.level, sceneLevel, nav.clusterId, camera.x, camera.y]);
 
   // Actions
   const handleEnterCluster = useCallback(
@@ -396,7 +409,15 @@ export function SpatialAtlasView({
   );
 
   const handleOpenPerson = useCallback(
-    (person: Person) => {
+    (person: Person, openerSelector?: string, openerEl?: HTMLElement | SVGElement | null) => {
+      if (openerEl) {
+        try {
+          openerEl.focus({ preventScroll: true });
+        } catch {
+          // Ignore focus errors on detached nodes
+        }
+      }
+      lastPersonOpenerRef.current = openerSelector ?? null;
       setNav(curr => pushPersonNav(curr, person.id, cameraRef.current));
       onSelectPerson(person, person.id);
     },
@@ -411,10 +432,17 @@ export function SpatialAtlasView({
     }
     const { next, restoredCamera } = popSpatialBack(nav);
     skipNextAutoFitRef.current = Boolean(restoredCamera);
-    pendingFocusRef.current =
-      next.level === 'l0'
-        ? lastClusterOpenerRef.current ?? '[data-g09-anchor="adam"]'
-        : '[data-g09-back]';
+    if (nav.level === 'l2') {
+      pendingFocusRef.current =
+        lastPersonOpenerRef.current ??
+        (next.level === 'l0' ? '[data-g09-anchor="adam"]' : '[data-g09-back]');
+      lastPersonOpenerRef.current = null;
+    } else {
+      pendingFocusRef.current =
+        next.level === 'l0'
+          ? lastClusterOpenerRef.current ?? '[data-g09-anchor="adam"]'
+          : '[data-g09-back]';
+    }
     setNav(next);
     if (restoredCamera) setCamera(restoredCamera);
     if (next.activePersonId) {
@@ -432,14 +460,15 @@ export function SpatialAtlasView({
       setLeftOpen(false);
       setRightOpen(false);
     }
+    lastFitKeyRef.current = `l0::${stageMode}`;
     setNav(createInitialSpatialState());
     setCamera(
       fitBoundsToViewport(
         sceneData.bounds,
         stageSize.width,
         stageSize.height,
-        stageMode === 'desktop' ? 34 : 18,
-        stageMode === 'desktop' ? 74 : 18,
+        stageMode === 'desktop' ? 24 : 16,
+        stageMode === 'desktop' ? 58 : 16,
         stageMode,
       ),
     );
@@ -471,6 +500,7 @@ export function SpatialAtlasView({
     (anchorId: string) => {
       const anchor = sceneData.anchors.find(a => a.id === anchorId);
       if (!anchor) return;
+      lastPersonOpenerRef.current = `[data-g09-anchor="${anchorId}"]`;
       onSelectPerson(anchor.person, anchor.id);
       if (stageMode !== 'desktop') {
         setLeftOpen(false);
@@ -494,10 +524,12 @@ export function SpatialAtlasView({
         setLeftOpen(false);
         setRightOpen(false);
       }
-      // If person belongs to tribes-12 and we are on L0, focus them cleanly
-      handleOpenPerson(person);
       const anchor = sceneData.anchors.find(a => a.id === person.id);
-      if (nav.level === 'l0' && anchor) {
+      const openerSelector = anchor
+        ? `[data-g09-anchor="${person.id}"]`
+        : '[data-g09-nav-toggle]';
+      handleOpenPerson(person, openerSelector);
+      if (sceneLevel === 'l0' && anchor) {
         const z = 0.88;
         setCamera({
           x: stageSize.width / 2 - (anchor.x + anchor.w / 2) * z,
@@ -506,18 +538,27 @@ export function SpatialAtlasView({
         });
       }
     },
-    [handleOpenPerson, sceneData.anchors, nav.level, stageSize.width, stageSize.height, stageMode],
+    [handleOpenPerson, sceneData.anchors, sceneLevel, stageSize.width, stageSize.height, stageMode],
   );
 
-  // Sync external close of DetailPanel with our nav stack when in L2
+  // Sync external close of DetailPanel / RelationshipInspector with our nav stack when in L2
   useEffect(() => {
-    if (!selected && nav.level === 'l2') {
+    if (!hasActiveDrawer && nav.level === 'l2') {
       const { next, restoredCamera } = popSpatialBack(nav);
       skipNextAutoFitRef.current = Boolean(restoredCamera);
+      if (
+        typeof document !== 'undefined' &&
+        (document.activeElement === document.body || !document.activeElement)
+      ) {
+        pendingFocusRef.current =
+          lastPersonOpenerRef.current ??
+          (next.level === 'l0' ? '[data-g09-anchor="adam"]' : '[data-g09-back]');
+      }
+      lastPersonOpenerRef.current = null;
       setNav(next);
       if (restoredCamera) setCamera(restoredCamera);
     }
-  }, [selected, nav]);
+  }, [hasActiveDrawer, nav]);
 
   // Pointer pan & wheel zoom
   const dragRef = useRef<{
@@ -632,7 +673,7 @@ export function SpatialAtlasView({
   // Minimap viewport box calculation
   const minimapTransform = useMemo(() => {
     const mw = 196;
-    const mh = 128;
+    const mh = 122;
     const bw = Math.max(1, sceneBounds.maxX - sceneBounds.minX);
     const bh = Math.max(1, sceneBounds.maxY - sceneBounds.minY);
     const s = Math.min((mw - 16) / bw, (mh - 16) / bh);
@@ -672,18 +713,17 @@ export function SpatialAtlasView({
     [minimapTransform, stageSize.width, stageSize.height],
   );
 
-  // Check if auto-search matches
   const autoMatch = useMemo(() => automaticGenealogySearchResult(searchResults, query), [searchResults, query]);
 
   const zoomPercent = Math.round(camera.zoom * 100);
   const currentTitle =
-    nav.level === 'l0'
+    sceneLevel === 'l0'
       ? 'От Адама до Иисуса Христа'
       : activeCluster
         ? activeCluster.label
         : 'Библейский атлас родословий';
   const currentSubtitle =
-    nav.level === 'l0'
+    sceneLevel === 'l0'
       ? 'Библейский атлас родословий · Обзорный масштаб L0'
       : activeCluster
         ? `${activeCluster.subtitle} · ${activeCluster.admittedCount} в срезе`
@@ -694,6 +734,7 @@ export function SpatialAtlasView({
       className="g09-spatial"
       data-g09-spatial
       data-g09-level={nav.level}
+      data-g09-scene-level={sceneLevel}
       data-g09-stage-mode={stageMode}
       data-g09-cluster={nav.clusterId ?? undefined}
     >
@@ -701,7 +742,7 @@ export function SpatialAtlasView({
       <header ref={topbarRef} className="g09-topbar" aria-label="Навигация пространственного атласа">
         <div className="g09-topbar__brand">
           <div className="g09-topbar__medallion" aria-hidden="true">
-            <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" strokeWidth="1.6">
+            <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" strokeWidth="1.6">
               <path d="M12 21v-6.4" />
               <path d="M9.2 15c-2.3 0-4-1.6-4-3.7 0-1.4.8-2.6 2-3.2-.1-.3-.1-.5-.1-.8 0-1.9 1.5-3.4 3.4-3.4 1.2 0 2.3.6 2.9 1.6.5-.3 1.1-.5 1.7-.5 1.9 0 3.4 1.5 3.4 3.4 0 .3 0 .5-.1.8 1.1.5 1.9 1.7 1.9 3.1 0 2.1-1.7 3.7-4 3.7z" />
             </svg>
@@ -729,16 +770,16 @@ export function SpatialAtlasView({
         </nav>
 
         <div className="g09-topbar__actions">
-          {nav.level === 'l0' && (
+          {sceneLevel === 'l0' && (
             <button type="button" className="g09-btn" onClick={handleJumpToJesus} data-g09-jump-jesus>
-              К Христу →
+              {isLandscapeStage ? 'К Христу' : 'К Христу →'}
             </button>
           )}
           <button type="button" className="g09-btn" onClick={() => setLeftOpen(v => !v)} aria-expanded={leftOpen} data-g09-era-toggle>
             Эпохи
           </button>
           <button type="button" className="g09-btn" onClick={() => setRightOpen(v => !v)} aria-expanded={rightOpen} data-g09-nav-toggle>
-            Навигатор
+            {isLandscapeStage ? 'Поиск' : 'Навигатор'}
           </button>
           <button type="button" className="g09-btn" onClick={onOpenSplit}>
             Мф / Лк
@@ -747,7 +788,7 @@ export function SpatialAtlasView({
             Тур
           </button>
           <button type="button" className="g09-btn" onClick={onExitSpatial} data-g09-exit-spatial>
-            Классический граф
+            {isLandscapeStage || isCompactStage ? 'Граф' : 'Классический граф'}
           </button>
         </div>
       </header>
@@ -833,8 +874,8 @@ export function SpatialAtlasView({
                 <stop offset="100%" stopColor={palette.megaBot} />
               </linearGradient>
               <radialGradient id="g09-christ-bloom" cx="50%" cy="50%" r="50%">
-                <stop offset="0%" stopColor={palette.goldGlow} stopOpacity="0.55" />
-                <stop offset="40%" stopColor={palette.goldHi} stopOpacity="0.22" />
+                <stop offset="0%" stopColor={palette.goldGlow} stopOpacity="0.58" />
+                <stop offset="40%" stopColor={palette.goldHi} stopOpacity="0.24" />
                 <stop offset="100%" stopColor={palette.goldHi} stopOpacity="0" />
               </radialGradient>
               <linearGradient id="g09-christ-ray" x1="0" y1="0" x2="0" y2="1">
@@ -849,9 +890,64 @@ export function SpatialAtlasView({
             <rect x="0" y="0" width={stageSize.width} height={stageSize.height} fill="url(#g09-paper-grad)" />
 
             <g transform={`translate(${camera.x.toFixed(2)}, ${camera.y.toFixed(2)}) scale(${camera.zoom.toFixed(4)})`}>
-              {/* ── LEVEL 0: REF04 PANORAMIC ATLAS ── */}
-              {nav.level === 'l0' && (
+              {/* ── LEVEL 0: REF04 PANORAMIC ATLAS (kept mounted on L0 -> L2 person inspection) ── */}
+              {sceneLevel === 'l0' && (
                 <g data-g09-scene="l0">
+                  {/* Editorial Stage Hero + Subtle Era Bands (Desktop) */}
+                  {stageMode === 'desktop' && (
+                    <g aria-hidden="true" pointerEvents="none">
+                      <text
+                        x="0"
+                        y="-88"
+                        textAnchor="middle"
+                        fill={palette.ink}
+                        fontSize="26"
+                        fontWeight="700"
+                        letterSpacing="0.4"
+                      >
+                        От Адама до Иисуса Христа
+                      </text>
+                      <text
+                        x="0"
+                        y="-64"
+                        textAnchor="middle"
+                        fill={palette.goldLo}
+                        fontSize="12.5"
+                        fontStyle="italic"
+                      >
+                        Библейский атлас родословий · обзорный масштаб L0 · 154 персоны в срезе
+                      </text>
+                      <EditorialOrnament cx={0} y={-44} span={190} color={palette.gold} />
+
+                      {SPATIAL_L0_ERA_BANDS.map(band => (
+                        <g key={band.id} opacity={dark ? 0.36 : 0.44}>
+                          <rect
+                            x="-638"
+                            y={band.y}
+                            width="1276"
+                            height={band.h}
+                            rx="16"
+                            fill={palette.paper0}
+                            fillOpacity={dark ? 0.25 : 0.38}
+                            stroke={palette.megaBorder}
+                            strokeWidth="0.8"
+                            strokeDasharray="4 6"
+                          />
+                          <text
+                            x="-622"
+                            y={band.y + 18}
+                            fill={palette.inkFaint}
+                            fontSize="9.5"
+                            fontWeight="700"
+                            letterSpacing="1.1"
+                          >
+                            {band.label}
+                          </text>
+                        </g>
+                      ))}
+                    </g>
+                  )}
+
                   {/* Decorative Messianic Aureole behind all interactive elements (pointer-transparent) */}
                   {sceneData.anchors
                     .filter(a => a.messiah)
@@ -860,11 +956,26 @@ export function SpatialAtlasView({
                         key={`aureole-${anchor.id}`}
                         cx={anchor.x + anchor.w / 2}
                         cy={anchor.y + anchor.h / 2}
-                        radius={isCompactStage || isLandscapeStage ? 76 : 122}
+                        radius={isCompactStage || isLandscapeStage ? 76 : 118}
                         palette={palette}
                         dark={dark}
                       />
                     ))}
+
+                  {/* Luminous Spine Halo (Desktop) */}
+                  {stageMode === 'desktop' && showGolden && (
+                    <line
+                      x1="0"
+                      y1="30"
+                      x2="0"
+                      y2="1150"
+                      stroke={palette.goldGlow}
+                      strokeWidth="12"
+                      strokeLinecap="round"
+                      opacity={dark ? 0.12 : 0.24}
+                      pointerEvents="none"
+                    />
+                  )}
 
                   {/* Non-legal Messianic Spine Segments (direct / multi-gen) */}
                   <g opacity={showGolden ? 1 : 0.35}>
@@ -1048,34 +1159,34 @@ export function SpatialAtlasView({
                             filter={empty ? undefined : 'url(#g09-card-shadow)'}
                           />
                           <circle
-                            cx={cluster.x + (compactLabel ? 25 : 32)}
+                            cx={cluster.x + (compactLabel ? 25 : 30)}
                             cy={cluster.y + cluster.h / 2}
-                            r={compactLabel ? '14' : '18'}
+                            r={compactLabel ? '14' : '17'}
                             fill={palette.paper0}
                             stroke={empty ? palette.inkFaint : color}
                             strokeWidth="1.2"
                           />
                           <SpatialIcon
                             id={cluster.icon}
-                            x={cluster.x + (compactLabel ? 16 : 21)}
-                            y={cluster.y + cluster.h / 2 - (compactLabel ? 9 : 11)}
-                            size={compactLabel ? 18 : 22}
+                            x={cluster.x + (compactLabel ? 16 : 20)}
+                            y={cluster.y + cluster.h / 2 - (compactLabel ? 9 : 10)}
+                            size={compactLabel ? 18 : 20}
                             color={empty ? palette.inkFaint : color}
                           />
                           <text
-                            x={cluster.x + (compactLabel ? 46 : 60)}
-                            y={cluster.y + (compactLabel ? 22 : 30)}
+                            x={cluster.x + (compactLabel ? 46 : 55)}
+                            y={cluster.y + (compactLabel ? 22 : 29)}
                             fill={palette.ink}
-                            fontSize={compactLabel ? '11.5' : '13.5'}
+                            fontSize={compactLabel ? '11.5' : '13'}
                             fontWeight="700"
                           >
-                            {compactSvgLabel(cluster.label, isLandscapeStage ? 18 : isCompactStage ? 22 : 24)}
+                            {compactSvgLabel(cluster.label, isLandscapeStage ? 18 : isCompactStage ? 22 : 22)}
                           </text>
                           <text
-                            x={cluster.x + (compactLabel ? 46 : 60)}
-                            y={cluster.y + (compactLabel ? 38 : 49)}
+                            x={cluster.x + (compactLabel ? 46 : 55)}
+                            y={cluster.y + (compactLabel ? 38 : 47)}
                             fill={empty ? palette.inkFaint : palette.inkSoft}
-                            fontSize={compactLabel ? '9.8' : '10.8'}
+                            fontSize={compactLabel ? '9.8' : '10.5'}
                           >
                             {empty ? 'вне 154-среза' : `• ${cluster.admittedCount} в срезе · открыть`}
                           </text>
@@ -1094,11 +1205,13 @@ export function SpatialAtlasView({
                                 role="button"
                                 tabIndex={0}
                                 aria-label={`${leafPerson.name.ru}: открыть сведения (${cluster.label})`}
-                                onClick={() => handleOpenPerson(leafPerson)}
+                                onClick={e =>
+                                  handleOpenPerson(leafPerson, `[data-g09-fan-person="${leafPerson.id}"]`, e.currentTarget)
+                                }
                                 onKeyDown={e => {
                                   if (e.key === 'Enter' || e.key === ' ') {
                                     e.preventDefault();
-                                    handleOpenPerson(leafPerson);
+                                    handleOpenPerson(leafPerson, `[data-g09-fan-person="${leafPerson.id}"]`, e.currentTarget);
                                   }
                                 }}
                               >
@@ -1108,30 +1221,30 @@ export function SpatialAtlasView({
                                   y={item.y}
                                   width={item.w}
                                   height={item.h}
-                                  rx="14"
+                                  rx="12"
                                   fill={palette.cardTop}
                                   stroke={color}
                                   strokeWidth="1.35"
                                 />
                                 <text
                                   x={item.x + item.w / 2}
-                                  y={item.y + 30}
+                                  y={item.y + 29}
                                   textAnchor="middle"
                                   fill={palette.ink}
-                                  fontSize="13.5"
+                                  fontSize="12.8"
                                   fontWeight="700"
                                 >
-                                  {compactSvgLabel(leafPerson.name.ru, 18)}
+                                  {compactSvgLabel(leafPerson.name.ru, 16)}
                                 </text>
                                 {leafPerson.ref && (
                                   <text
                                     x={item.x + item.w / 2}
-                                    y={item.y + 50}
+                                    y={item.y + 48}
                                     textAnchor="middle"
                                     fill={palette.inkSoft}
-                                    fontSize="10.5"
+                                    fontSize="10"
                                   >
-                                    {compactSvgLabel(leafPerson.ref, 20)}
+                                    {compactSvgLabel(leafPerson.ref, 18)}
                                   </text>
                                 )}
                               </g>
@@ -1146,11 +1259,11 @@ export function SpatialAtlasView({
                               role="button"
                               tabIndex={0}
                               aria-label={`${cluster.label}: ещё ${item.remainingCount} персон`}
-                              onClick={() => handleEnterCluster(cluster)}
+                              onClick={() => handleEnterCluster(cluster, `[data-g09-fan-more="${cluster.id}"]`)}
                               onKeyDown={e => {
                                 if (e.key === 'Enter' || e.key === ' ') {
                                   e.preventDefault();
-                                  handleEnterCluster(cluster);
+                                  handleEnterCluster(cluster, `[data-g09-fan-more="${cluster.id}"]`);
                                 }
                               }}
                             >
@@ -1160,7 +1273,7 @@ export function SpatialAtlasView({
                                 y={item.y}
                                 width={item.w}
                                 height={item.h}
-                                rx="14"
+                                rx="12"
                                 fill={palette.paper0}
                                 stroke={color}
                                 strokeWidth="1.25"
@@ -1168,10 +1281,10 @@ export function SpatialAtlasView({
                               />
                               <text
                                 x={item.x + item.w / 2}
-                                y={item.y + 38}
+                                y={item.y + 37}
                                 textAnchor="middle"
                                 fill={color}
-                                fontSize="12.5"
+                                fontSize="11.8"
                                 fontWeight="700"
                               >
                                 +{item.remainingCount} · всего {item.totalAdmitted}
@@ -1190,6 +1303,9 @@ export function SpatialAtlasView({
                     const isJacob = anchor.id === 'jacob';
                     const tribesCluster = sceneData.clusters.find(c => c.id === 'tribes-12');
                     const compactAnchor = isCompactStage || isLandscapeStage;
+                    const hebrewName = !compactAnchor && anchor.person?.name.he
+                      ? anchor.person.name.he.split(/\s+/)[0]
+                      : null;
                     return (
                       <g key={anchor.id} opacity={dimmed ? 0.25 : 1}>
                         <g
@@ -1199,18 +1315,18 @@ export function SpatialAtlasView({
                           role="button"
                           tabIndex={0}
                           aria-label={`${anchor.label} (${anchor.ref}) — ${isJacob ? 'открыть 12 колен или сведения' : 'открыть сведения'}`}
-                          onClick={() => {
+                          onClick={e => {
                             if (isJacob && tribesCluster) {
                               handleEnterCluster(tribesCluster, '[data-g09-anchor="jacob"]');
                             } else if (anchor.person) {
-                              handleOpenPerson(anchor.person);
+                              handleOpenPerson(anchor.person, `[data-g09-anchor="${anchor.id}"]`, e.currentTarget);
                             }
                           }}
                           onKeyDown={e => {
                             if (e.key === 'Enter' || e.key === ' ') {
                               e.preventDefault();
                               if (isJacob && tribesCluster) handleEnterCluster(tribesCluster, '[data-g09-anchor="jacob"]');
-                              else if (anchor.person) handleOpenPerson(anchor.person);
+                              else if (anchor.person) handleOpenPerson(anchor.person, `[data-g09-anchor="${anchor.id}"]`, e.currentTarget);
                             }
                           }}
                         >
@@ -1242,7 +1358,7 @@ export function SpatialAtlasView({
                           />
                           <text
                             x={anchor.x + (compactAnchor ? 46 : 56)}
-                            y={anchor.y + (anchor.subtitle ? (compactAnchor && !anchor.messiah ? 20 : 23) : (compactAnchor && !anchor.messiah ? 24 : 29))}
+                            y={anchor.y + (anchor.subtitle ? (compactAnchor && !anchor.messiah ? 20 : 23) : (compactAnchor && !anchor.messiah ? 24 : 28))}
                             fill={palette.ink}
                             fontSize={anchor.messiah ? (compactAnchor ? '14' : '16') : (compactAnchor ? '13.5' : '15')}
                             fontWeight="700"
@@ -1252,9 +1368,9 @@ export function SpatialAtlasView({
                           {anchor.subtitle && (
                             <text
                               x={anchor.x + (compactAnchor ? 46 : 56)}
-                              y={anchor.y + (compactAnchor && !anchor.messiah ? 37 : 42)}
+                              y={anchor.y + (compactAnchor && !anchor.messiah ? 37 : 41)}
                               fill={palette.goldLo}
-                              fontSize={compactAnchor ? '10.5' : '11.5'}
+                              fontSize={compactAnchor ? '10.5' : '11.2'}
                               fontStyle="italic"
                             >
                               {anchor.subtitle}
@@ -1262,12 +1378,24 @@ export function SpatialAtlasView({
                           )}
                           <text
                             x={anchor.x + (compactAnchor ? 46 : 56)}
-                            y={anchor.y + (anchor.subtitle ? (compactAnchor && !anchor.messiah ? 53 : 61) : (compactAnchor && !anchor.messiah ? 43 : 49))}
+                            y={anchor.y + (anchor.subtitle ? (compactAnchor && !anchor.messiah ? 53 : 59) : (compactAnchor && !anchor.messiah ? 43 : 48))}
                             fill={palette.inkSoft}
-                            fontSize={compactAnchor ? '9.8' : '10.5'}
+                            fontSize={compactAnchor ? '9.8' : '10.2'}
                           >
                             {anchor.ref}
                           </text>
+                          {hebrewName && (
+                            <text
+                              x={anchor.x + anchor.w - 16}
+                              y={anchor.y + (anchor.subtitle ? 59 : 48)}
+                              textAnchor="end"
+                              fill={palette.goldLo}
+                              fontSize="11"
+                              opacity="0.86"
+                            >
+                              {hebrewName}
+                            </text>
+                          )}
                         </g>
                       </g>
                     );
@@ -1370,21 +1498,71 @@ export function SpatialAtlasView({
               )}
 
               {/* ── LEVEL 1: JACOB / 12 TRIBES RADIAL (REF06) ── */}
-              {nav.level !== 'l0' && tribesScene && (
+              {sceneLevel === 'l1' && tribesScene && (
                 <g data-g09-scene="l1-tribes-12">
-                  {/* Subtle orbital ring on desktop */}
+                  {/* Editorial Header + Top/Bottom Scripture Note Banners (REF06 Desktop) */}
                   {!isCompactStage && (
-                    <ellipse
-                      cx="0"
-                      cy="0"
-                      rx={368}
-                      ry={340}
-                      fill="none"
-                      stroke={palette.gold}
-                      strokeWidth="1.2"
-                      strokeDasharray="4 6"
-                      opacity="0.35"
-                    />
+                    <g aria-hidden="true" pointerEvents="none">
+                      <text x="-60" y="-420" textAnchor="middle" fill={palette.ink} fontSize="24" fontWeight="700">
+                        12 Колен Израиля — РАСШИРЕННЫЙ ВИД
+                      </text>
+                      <text x="-60" y="-396" textAnchor="middle" fill={palette.goldLo} fontSize="12" fontStyle="italic">
+                        Потомки Иакова (Израиля) — родоначальники народа завета
+                      </text>
+                      <rect
+                        x="-335"
+                        y="-382"
+                        width="550"
+                        height="26"
+                        rx="13"
+                        fill={palette.cardTop}
+                        stroke={palette.gold}
+                        strokeWidth="1"
+                        opacity="0.92"
+                      />
+                      <text x="-60" y="-365" textAnchor="middle" fill={palette.inkSoft} fontSize="10.8">
+                        Двенадцать сыновей от Лии, Рахили, Валлы и Зелфы · Бытие 35:22–26
+                      </text>
+
+                      {/* Orbital Rings */}
+                      <ellipse
+                        cx={tribesScene.jacobCenter.cx}
+                        cy={tribesScene.jacobCenter.cy}
+                        rx={tribesScene.radiusX}
+                        ry={tribesScene.radiusY}
+                        fill="none"
+                        stroke={palette.gold}
+                        strokeWidth="1.3"
+                        strokeDasharray="4 6"
+                        opacity="0.4"
+                      />
+                      <ellipse
+                        cx={tribesScene.jacobCenter.cx}
+                        cy={tribesScene.jacobCenter.cy}
+                        rx={tribesScene.radiusX * 0.56}
+                        ry={tribesScene.radiusY * 0.56}
+                        fill="none"
+                        stroke={palette.megaBorder}
+                        strokeWidth="1"
+                        opacity="0.45"
+                      />
+
+                      {/* Bottom Joseph Double-Portion Note */}
+                      <rect
+                        x="-358"
+                        y="394"
+                        width="596"
+                        height="30"
+                        rx="12"
+                        fill={palette.cardTop}
+                        stroke={palette.patriarch}
+                        strokeWidth="1"
+                        opacity="0.92"
+                      />
+                      <text x="-60" y="413" textAnchor="middle" fill={palette.inkSoft} fontSize="10.8">
+                        Иосиф получил двойную долю через сыновей Ефрема и Манассию · Бытие 48:5–6
+                      </text>
+                    </g>
                   )}
 
                   {/* Radial Spokes from Jacob Medallion */}
@@ -1426,7 +1604,7 @@ export function SpatialAtlasView({
                           <circle
                             cx={midX}
                             cy={midY}
-                            r="8"
+                            r="8.5"
                             fill={palette.cardTop}
                             stroke={edgeColor}
                             strokeWidth="1.5"
@@ -1481,7 +1659,7 @@ export function SpatialAtlasView({
                           fontWeight="600"
                           className="g09-node--interactive"
                           data-spatial-hit="true"
-                          onClick={() => handleOpenPerson(p)}
+                          onClick={e => handleOpenPerson(p, undefined, e.currentTarget)}
                         >
                           • {p.name.ru}
                         </text>
@@ -1510,7 +1688,7 @@ export function SpatialAtlasView({
                           fontWeight={p.role === 'messiah' ? '700' : '600'}
                           className="g09-node--interactive"
                           data-spatial-hit="true"
-                          onClick={() => handleOpenPerson(p)}
+                          onClick={e => handleOpenPerson(p, undefined, e.currentTarget)}
                         >
                           {idx > 0 ? '→ ' : ''}{p.name.ru}
                         </text>
@@ -1520,40 +1698,42 @@ export function SpatialAtlasView({
                     <>
                       {/* Levi Priestly Branch */}
                       <path
-                        d="M 403 -170 C 448 -170, 464 -170, 502 -170"
+                        d="M 332 -140 C 362 -140, 368 -148, 396 -148"
                         fill="none"
                         stroke={palette.priest}
                         strokeWidth="2.4"
                       />
                       <g>
                         <rect
-                          x="502"
-                          y="-242"
-                          width="266"
-                          height="164"
+                          x="396"
+                          y="-240"
+                          width="260"
+                          height="184"
                           rx="14"
                           fill="url(#g09-card-grad)"
                           stroke={palette.priest}
                           strokeWidth="1.8"
                           filter="url(#g09-card-shadow)"
                         />
-                        <text x="520" y="-214" fill={palette.priest} fontSize="13.5" fontWeight="700">
+                        <circle cx="422" cy="-212" r="14" fill={palette.paper0} stroke={palette.priest} strokeWidth="1.2" />
+                        <SpatialIcon id="menorah" x={413} y={-221} size={18} color={palette.priest} />
+                        <text x="444" y="-212" fill={palette.priest} fontSize="13.5" fontWeight="700">
                           Священническая линия
                         </text>
-                        <text x="520" y="-196" fill={palette.inkSoft} fontSize="10.8">
-                          Левий отделён для служения (Чис 3:5–10)
+                        <text x="444" y="-195" fill={palette.inkSoft} fontSize="10.2">
+                          Чис 3:5–10 · Левий отделён
                         </text>
-                        <line x1="520" y1="-186" x2="750" y2="-186" stroke={palette.megaBorder} strokeWidth="1" />
+                        <line x1="412" y1="-182" x2="640" y2="-182" stroke={palette.megaBorder} strokeWidth="1" />
                         {tribesScene.priestlyChain.slice(0, 6).map((p, idx) => (
                           <g
                             key={p.id}
                             className="g09-node--interactive"
                             data-spatial-hit="true"
-                            onClick={() => handleOpenPerson(p)}
+                            onClick={e => handleOpenPerson(p, undefined, e.currentTarget)}
                           >
                             <text
-                              x={522 + (idx % 2) * 114}
-                              y={-162 + Math.floor(idx / 2) * 28}
+                              x={414 + (idx % 2) * 116}
+                              y={-158 + Math.floor(idx / 2) * 26}
                               fill={palette.ink}
                               fontSize="12"
                               fontWeight="600"
@@ -1562,20 +1742,23 @@ export function SpatialAtlasView({
                             </text>
                           </g>
                         ))}
+                        <text x="414" y="-70" fill={palette.inkFaint} fontSize="9.8">
+                          Роды: Гирсониты · Каафиты · Мерариты
+                        </text>
                       </g>
 
                       {/* Judah Messianic Branch */}
                       <path
-                        d="M 452 0 C 472 0, 480 28, 502 28"
+                        d="M 352 6 C 374 6, 376 52, 396 52"
                         fill="none"
                         stroke={palette.messianic}
                         strokeWidth="2.6"
                       />
                       <g>
                         <rect
-                          x="502"
+                          x="396"
                           y="-26"
-                          width="266"
+                          width="260"
                           height="196"
                           rx="14"
                           fill="url(#g09-card-grad)"
@@ -1583,23 +1766,25 @@ export function SpatialAtlasView({
                           strokeWidth="2"
                           filter="url(#g09-card-shadow)"
                         />
-                        <text x="520" y="4" fill={palette.goldLo} fontSize="13.5" fontWeight="700">
+                        <circle cx="422" cy="2" r="14" fill={palette.paper0} stroke={palette.messianic} strokeWidth="1.2" />
+                        <SpatialIcon id="crown" x={413} y={-7} size={18} color={palette.goldLo} />
+                        <text x="444" y="2" fill={palette.goldLo} fontSize="13.5" fontWeight="700">
                           Мессианская линия
                         </text>
-                        <text x="520" y="22" fill={palette.inkSoft} fontSize="10.8">
-                          Через Иуду — Царь и Мессия (Быт 49:10)
+                        <text x="444" y="19" fill={palette.inkSoft} fontSize="10.2">
+                          Быт 49:10 · Царь от Иуды
                         </text>
-                        <line x1="520" y1="32" x2="750" y2="32" stroke={palette.megaBorder} strokeWidth="1" />
+                        <line x1="412" y1="32" x2="640" y2="32" stroke={palette.megaBorder} strokeWidth="1" />
                         {tribesScene.messianicPreview.slice(0, 6).map((p, idx) => (
                           <g
                             key={p.id}
                             className="g09-node--interactive"
                             data-spatial-hit="true"
-                            onClick={() => handleOpenPerson(p)}
+                            onClick={e => handleOpenPerson(p, undefined, e.currentTarget)}
                           >
                             <text
-                              x={522 + (idx % 2) * 114}
-                              y={56 + Math.floor(idx / 2) * 28}
+                              x={414 + (idx % 2) * 116}
+                              y={56 + Math.floor(idx / 2) * 26}
                               fill={p.role === 'messiah' ? palette.goldLo : palette.ink}
                               fontSize="12"
                               fontWeight={p.role === 'messiah' ? '700' : '600'}
@@ -1608,8 +1793,8 @@ export function SpatialAtlasView({
                             </text>
                           </g>
                         ))}
-                        <text x="520" y="150" fill={palette.inkSoft} fontSize="10.5" fontStyle="italic">
-                          Нажмите имя для деталей L2
+                        <text x="414" y="148" fill={palette.inkSoft} fontSize="10" fontStyle="italic">
+                          Нажмите имя для карточки L2
                         </text>
                       </g>
                     </>
@@ -1624,11 +1809,11 @@ export function SpatialAtlasView({
                     role="button"
                     tabIndex={0}
                     aria-label="Иаков (Израиль) — открыть карточку патриарха"
-                    onClick={() => handleOpenPerson(tribesScene.jacob)}
+                    onClick={e => handleOpenPerson(tribesScene.jacob, '[data-g09-jacob-center]', e.currentTarget)}
                     onKeyDown={e => {
                       if (e.key === 'Enter' || e.key === ' ') {
                         e.preventDefault();
-                        handleOpenPerson(tribesScene.jacob);
+                        handleOpenPerson(tribesScene.jacob, '[data-g09-jacob-center]', e.currentTarget);
                       }
                     }}
                   >
@@ -1652,18 +1837,23 @@ export function SpatialAtlasView({
                       strokeDasharray="3 4"
                       opacity="0.75"
                     />
-                    <SpatialIcon id="ladder" x={-14} y={isCompactStage ? -54 : -68} size={isCompactStage ? 26 : 32} color={palette.goldLo} />
-                    <text x="0" y={isCompactStage ? -8 : -12} textAnchor="middle" fill={palette.ink} fontSize={isCompactStage ? '19' : '22'} fontWeight="700">
+                    <SpatialIcon id="ladder" x={-14} y={isCompactStage ? -54 : -72} size={isCompactStage ? 26 : 30} color={palette.goldLo} />
+                    <text x="0" y={isCompactStage ? -8 : -16} textAnchor="middle" fill={palette.ink} fontSize={isCompactStage ? '19' : '22'} fontWeight="700">
                       Иаков
                     </text>
-                    <text x="0" y={isCompactStage ? 12 : 10} textAnchor="middle" fill={palette.goldLo} fontSize="13" fontStyle="italic">
+                    <text x="0" y={isCompactStage ? 12 : 6} textAnchor="middle" fill={palette.goldLo} fontSize="13" fontStyle="italic">
                       (Израиль)
                     </text>
-                    <text x="0" y={isCompactStage ? 33 : 34} textAnchor="middle" fill={palette.inkSoft} fontSize="10.5">
+                    {!isCompactStage && tribesScene.jacob.name.he && (
+                      <text x="0" y="27" textAnchor="middle" fill={palette.goldLo} fontSize="11.5" opacity="0.88">
+                        {tribesScene.jacob.name.he}
+                      </text>
+                    )}
+                    <text x="0" y={isCompactStage ? 33 : 46} textAnchor="middle" fill={palette.inkSoft} fontSize="10.5">
                       12 сыновей · Быт 35
                     </text>
                     {!isCompactStage && (
-                      <text x="0" y="54" textAnchor="middle" fill={palette.inkFaint} fontSize="10">
+                      <text x="0" y="65" textAnchor="middle" fill={palette.inkFaint} fontSize="9.8">
                         {tribesScene.jacob.chronology?.mt?.birthAM
                           ? `AM ${tribesScene.jacob.chronology.mt.birthAM}–${tribesScene.jacob.chronology.mt.deathAM ?? '?'}`
                           : 'Патриарх'}
@@ -1689,11 +1879,13 @@ export function SpatialAtlasView({
                         role="button"
                         tabIndex={0}
                         aria-label={`${son.order}. ${son.person.name.ru} (${son.ref}) — открыть L2`}
-                        onClick={() => handleOpenPerson(son.person)}
+                        onClick={e =>
+                          handleOpenPerson(son.person, `[data-g09-tribe-son="${son.id}"]`, e.currentTarget)
+                        }
                         onKeyDown={e => {
                           if (e.key === 'Enter' || e.key === ' ') {
                             e.preventDefault();
-                            handleOpenPerson(son.person);
+                            handleOpenPerson(son.person, `[data-g09-tribe-son="${son.id}"]`, e.currentTarget);
                           }
                         }}
                       >
@@ -1770,55 +1962,170 @@ export function SpatialAtlasView({
               )}
 
               {/* ── LEVEL 1: ABRAHAM'S FAMILY (REF09) ── */}
-              {nav.level !== 'l0' && abrahamScene && (
+              {sceneLevel === 'l1' && abrahamScene && (
                 <g data-g09-scene="l1-abraham-family">
-                  {/* Parent Edges */}
-                  {abrahamScene.parentEdges.map((edge, idx) => {
-                    const x1 = edge.from.x + edge.from.w / 2;
-                    const y1 = edge.from.y + edge.from.h;
-                    const x2 = edge.to.x + edge.to.w / 2;
-                    const y2 = edge.to.y;
-                    const midY = (y1 + y2) / 2;
-                    const isMother = edge.role === 'mother';
-                    const rel = edge.relation;
-                    const pathD = `M ${x1} ${y1} C ${x1} ${midY}, ${x2} ${midY}, ${x2} ${y2}`;
+                  {/* Editorial Stage Title + Draft Branch Callouts (Desktop) */}
+                  {!abrahamScene.compactLayout && (
+                    <g aria-hidden="true" pointerEvents="none">
+                      <text x="0" y="-86" textAnchor="middle" fill={palette.ink} fontSize="24" fontWeight="700">
+                        Авраам и его семья
+                      </text>
+                      <text x="0" y="-63" textAnchor="middle" fill={palette.goldLo} fontSize="12" fontStyle="italic">
+                        Бытие 12–36 · полные 12 сыновей Иакова с реальной доказательностью
+                      </text>
+                      <EditorialOrnament cx={0} y={-44} span={175} color={palette.gold} />
+
+                      {/* Honest v2-draft peripheral lineage markers */}
+                      <path
+                        d="M -214 18 C -300 18, -345 48, -345 92"
+                        fill="none"
+                        stroke={palette.cainite}
+                        strokeWidth="1.4"
+                        strokeDasharray="4 4"
+                        opacity="0.7"
+                      />
+                      <rect
+                        x="-474"
+                        y="92"
+                        width="216"
+                        height="58"
+                        rx="12"
+                        fill={palette.paper0}
+                        stroke={palette.cainite}
+                        strokeWidth="1.3"
+                        strokeDasharray="4 3"
+                      />
+                      <text x="-458" y="114" fill={palette.cainite} fontSize="12" fontWeight="700">
+                        Агарь → Измаил
+                      </text>
+                      <text x="-458" y="134" fill={palette.inkFaint} fontSize="10">
+                        Быт 16:1–16 · v2-draft
+                      </text>
+
+                      <path
+                        d="M 214 18 C 300 18, 345 48, 345 92"
+                        fill="none"
+                        stroke={palette.inkFaint}
+                        strokeWidth="1.4"
+                        strokeDasharray="4 4"
+                        opacity="0.7"
+                      />
+                      <rect
+                        x="258"
+                        y="42"
+                        width="216"
+                        height="56"
+                        rx="12"
+                        fill={palette.paper0}
+                        stroke={palette.inkFaint}
+                        strokeWidth="1.2"
+                        strokeDasharray="4 3"
+                      />
+                      <text x="274" y="64" fill={palette.inkSoft} fontSize="12" fontWeight="700">
+                        Хеттура → Мадиам
+                      </text>
+                      <text x="274" y="83" fill={palette.inkFaint} fontSize="10">
+                        Быт 25:1–4 · v2-draft
+                      </text>
+                    </g>
+                  )}
+
+                  {/* Maternal Group Frames (Desktop REF09 — houses all 12 real sons cleanly) */}
+                  {abrahamScene.maternalGroups.map(grp => {
+                    const grpCol = toneColor(grp.toneColorKey, palette);
                     return (
-                      <g
-                        key={`pe-${idx}`}
-                        className={rel ? 'g09-node--interactive' : undefined}
-                        data-spatial-hit={rel ? 'true' : undefined}
-                        data-g09-relation-hit={rel ? rel.id : undefined}
-                        role={rel ? 'button' : undefined}
-                        tabIndex={rel ? 0 : undefined}
-                        aria-label={rel ? `Основание связи: ${edge.from.person.name.ru} → ${edge.to.person.name.ru}` : undefined}
-                        onClick={e => {
-                          if (rel) {
-                            e.currentTarget.focus({ preventScroll: true });
-                            onInspectRelation(rel);
-                          }
-                        }}
-                        onKeyDown={e => {
-                          if (rel && (e.key === 'Enter' || e.key === ' ')) {
-                            e.preventDefault();
-                            e.currentTarget.focus({ preventScroll: true });
-                            onInspectRelation(rel);
-                          }
-                        }}
-                      >
-                        <path
-                          d={pathD}
-                          fill="none"
-                          stroke={isMother ? palette.patriarch : palette.gold}
-                          strokeWidth={isMother ? '1.6' : '2.2'}
-                          strokeDasharray={isMother ? '4 4' : undefined}
+                      <g key={`mgrp-${grp.id}`} aria-hidden="true" pointerEvents="none">
+                        <rect
+                          x={grp.x}
+                          y={grp.y}
+                          width={grp.w}
+                          height={grp.h}
+                          rx="14"
+                          fill={palette.paper0}
+                          fillOpacity={dark ? 0.55 : 0.72}
+                          stroke={grpCol}
+                          strokeWidth={grp.draft ? '1.4' : '1.9'}
+                          strokeDasharray={grp.draft ? '5 4' : undefined}
                         />
-                        {rel && (
-                          <path
-                            d={pathD}
-                            fill="none"
-                            stroke="transparent"
-                            strokeWidth="18"
-                          />
+                        <text
+                          x={grp.x + 14}
+                          y={grp.y + 22}
+                          fill={grp.draft ? palette.inkSoft : grpCol}
+                          fontSize="12.5"
+                          fontWeight="700"
+                        >
+                          {grp.title}
+                        </text>
+                        <text
+                          x={grp.x + 14}
+                          y={grp.y + 39}
+                          fill={palette.inkFaint}
+                          fontSize="9.8"
+                        >
+                          {grp.subtitle}
+                        </text>
+                        {grp.extraNote && (
+                          <text
+                            x={grp.x + 14}
+                            y={grp.y + grp.h - 12}
+                            fill={palette.inkFaint}
+                            fontSize="9.6"
+                            fontStyle="italic"
+                          >
+                            {grp.extraNote}
+                          </text>
+                        )}
+                      </g>
+                    );
+                  })}
+
+                  {/* Parent Edges (non-overlapping orthogonal geometry; compact 20x20 hit badges) */}
+                  {abrahamScene.parentEdges.map((edge, idx) => {
+                    const isMother = edge.role === 'mother';
+                    const edgeColor = isMother ? palette.patriarch : palette.gold;
+                    const rel = edge.relation;
+                    return (
+                      <g key={`pe-${idx}`}>
+                        <path
+                          d={edge.path}
+                          fill="none"
+                          stroke={edgeColor}
+                          strokeWidth={isMother ? '1.5' : '2.1'}
+                          strokeDasharray={isMother ? '4 4' : undefined}
+                          opacity={edge.to.tier >= 4 ? 0.65 : 0.9}
+                          pointerEvents="none"
+                        />
+                        {rel && (edge.to.tier < 4 || abrahamScene.compactLayout) && (
+                          <g
+                            className="g09-node--interactive"
+                            data-spatial-hit="true"
+                            data-g09-relation-hit={rel.id}
+                            role="button"
+                            tabIndex={0}
+                            aria-label={`Основание связи: ${edge.from.person.name.ru} → ${edge.to.person.name.ru}`}
+                            onClick={e => {
+                              e.currentTarget.focus({ preventScroll: true });
+                              onInspectRelation(rel);
+                            }}
+                            onKeyDown={e => {
+                              if (e.key === 'Enter' || e.key === ' ') {
+                                e.preventDefault();
+                                e.currentTarget.focus({ preventScroll: true });
+                                onInspectRelation(rel);
+                              }
+                            }}
+                          >
+                            <circle
+                              cx={edge.badgeX}
+                              cy={edge.badgeY}
+                              r="9"
+                              fill={palette.cardTop}
+                              stroke={edgeColor}
+                              strokeWidth="1.5"
+                            />
+                            <circle cx={edge.badgeX} cy={edge.badgeY} r="2.6" fill={edgeColor} />
+                            <title>Основание связи: {edge.from.person.name.ru} → {edge.to.person.name.ru}</title>
+                          </g>
                         )}
                       </g>
                     );
@@ -1826,49 +2133,106 @@ export function SpatialAtlasView({
 
                   {/* Spouse Pair Connectors */}
                   {abrahamScene.spousePairs.map((pair, idx) => {
-                    const x1 = pair.from.x + pair.from.w;
-                    const y1 = pair.from.y + pair.from.h / 2;
-                    const x2 = pair.to.x;
-                    const y2 = pair.to.y + pair.to.h / 2;
-                    const mx = (x1 + x2) / 2;
-                    const my = (y1 + y2) / 2;
                     const rel = pair.relation;
                     return (
-                      <g
-                        key={`sp-${idx}`}
-                        className={rel ? 'g09-node--interactive' : undefined}
-                        data-spatial-hit={rel ? 'true' : undefined}
-                        data-g09-relation-hit={rel ? rel.id : undefined}
-                        role={rel ? 'button' : undefined}
-                        tabIndex={rel ? 0 : undefined}
-                        aria-label={rel ? `Супружеская связь: ${pair.from.person.name.ru} — ${pair.to.person.name.ru}` : undefined}
-                        onClick={e => {
-                          if (rel) {
-                            e.currentTarget.focus({ preventScroll: true });
-                            onInspectRelation(rel);
-                          }
-                        }}
-                        onKeyDown={e => {
-                          if (rel && (e.key === 'Enter' || e.key === ' ')) {
-                            e.preventDefault();
-                            e.currentTarget.focus({ preventScroll: true });
-                            onInspectRelation(rel);
-                          }
-                        }}
-                      >
-                        <line x1={x1} y1={y1} x2={x2} y2={y2} stroke={palette.relation} strokeWidth="2" strokeDasharray="3 3" />
-                        <circle cx={mx} cy={my} r="10" fill={palette.cardTop} stroke={palette.relation} strokeWidth="1.4" />
-                        <text x={mx} y={my + 4} textAnchor="middle" fill={palette.inkSoft} fontSize="11">⚭</text>
+                      <g key={`sp-${idx}`}>
+                        <path
+                          d={pair.path}
+                          fill="none"
+                          stroke={palette.relation}
+                          strokeWidth="2"
+                          strokeDasharray="3 3"
+                          pointerEvents="none"
+                        />
+                        <g
+                          className={rel ? 'g09-node--interactive' : undefined}
+                          data-spatial-hit={rel ? 'true' : undefined}
+                          data-g09-relation-hit={rel ? rel.id : undefined}
+                          role={rel ? 'button' : undefined}
+                          tabIndex={rel ? 0 : undefined}
+                          aria-label={rel ? `Супружеская связь: ${pair.from.person.name.ru} — ${pair.to.person.name.ru}` : undefined}
+                          onClick={e => {
+                            if (rel) {
+                              e.currentTarget.focus({ preventScroll: true });
+                              onInspectRelation(rel);
+                            }
+                          }}
+                          onKeyDown={e => {
+                            if (rel && (e.key === 'Enter' || e.key === ' ')) {
+                              e.preventDefault();
+                              e.currentTarget.focus({ preventScroll: true });
+                              onInspectRelation(rel);
+                            }
+                          }}
+                        >
+                          <circle cx={pair.badgeX} cy={pair.badgeY} r="10" fill={palette.cardTop} stroke={palette.relation} strokeWidth="1.4" />
+                          <text x={pair.badgeX} y={pair.badgeY + 4} textAnchor="middle" fill={palette.inkSoft} fontSize="11">⚭</text>
+                        </g>
                       </g>
                     );
                   })}
 
-                  {/* Person Cards */}
+                  {/* Person Cards (including all 12 sons) */}
                   {abrahamScene.placements.map(item => {
                     const accent = item.person.gender === 'f' ? palette.cainite : palette.gold;
                     const years = item.person.chronology?.mt?.lifespan
                       ? ` · ${item.person.chronology.mt.lifespan} л.`
                       : '';
+                    if (item.compactChip) {
+                      return (
+                        <g
+                          key={item.person.id}
+                          className="g09-node g09-node--interactive"
+                          data-spatial-hit="true"
+                          data-g09-family-person={item.person.id}
+                          role="button"
+                          tabIndex={0}
+                          aria-label={`${item.person.name.ru}${item.note ? ` (${item.note})` : ''}`}
+                          onClick={e =>
+                            handleOpenPerson(item.person, `[data-g09-family-person="${item.person.id}"]`, e.currentTarget)
+                          }
+                          onKeyDown={e => {
+                            if (e.key === 'Enter' || e.key === ' ') {
+                              e.preventDefault();
+                              handleOpenPerson(item.person, `[data-g09-family-person="${item.person.id}"]`, e.currentTarget);
+                            }
+                          }}
+                        >
+                          <rect
+                            x={item.x}
+                            y={item.y}
+                            width={item.w}
+                            height={item.h}
+                            rx="10"
+                            fill="url(#g09-card-grad)"
+                            stroke={activeId === item.person.id ? palette.goldHi : accent}
+                            strokeWidth={activeId === item.person.id ? '2.4' : '1.4'}
+                          />
+                          <circle
+                            cx={item.x + item.w - 17}
+                            cy={item.y + item.h / 2}
+                            r="11"
+                            fill={palette.paper0}
+                            stroke={accent}
+                            strokeWidth="1"
+                          />
+                          <SpatialIcon
+                            id={item.icon}
+                            x={item.x + item.w - 24}
+                            y={item.y + item.h / 2 - 7}
+                            size={14}
+                            color={accent}
+                          />
+                          <text x={item.x + 10} y={item.y + 21} fill={palette.ink} fontSize="12.2" fontWeight="700">
+                            {compactSvgLabel(item.person.name.ru, 12)}
+                          </text>
+                          <text x={item.x + 10} y={item.y + 38} fill={palette.inkSoft} fontSize="9.4">
+                            {compactSvgLabel(item.note ?? item.person.ref, 14)}
+                          </text>
+                        </g>
+                      );
+                    }
+
                     return (
                       <g
                         key={item.person.id}
@@ -1878,11 +2242,13 @@ export function SpatialAtlasView({
                         role="button"
                         tabIndex={0}
                         aria-label={`${item.person.name.ru}${item.note ? ` (${item.note})` : ''}`}
-                        onClick={() => handleOpenPerson(item.person)}
+                        onClick={e =>
+                          handleOpenPerson(item.person, `[data-g09-family-person="${item.person.id}"]`, e.currentTarget)
+                        }
                         onKeyDown={e => {
                           if (e.key === 'Enter' || e.key === ' ') {
                             e.preventDefault();
-                            handleOpenPerson(item.person);
+                            handleOpenPerson(item.person, `[data-g09-family-person="${item.person.id}"]`, e.currentTarget);
                           }
                         }}
                       >
@@ -1912,17 +2278,29 @@ export function SpatialAtlasView({
                           size={16}
                           color={accent}
                         />
-                        <text x={item.x + 12} y={item.y + 27} fill={palette.ink} fontSize="14.5" fontWeight="700">
+                        <text x={item.x + 12} y={item.y + 26} fill={palette.ink} fontSize="14.5" fontWeight="700">
                           {item.person.name.ru}
                         </text>
                         {item.note && (
-                          <text x={item.x + 12} y={item.y + 47} fill={palette.inkSoft} fontSize="10.8">
-                            {compactSvgLabel(item.note, abrahamScene.compactLayout ? 22 : 25)}
+                          <text x={item.x + 12} y={item.y + 46} fill={palette.inkSoft} fontSize="10.5">
+                            {compactSvgLabel(item.note, abrahamScene.compactLayout ? 22 : 24)}
                           </text>
                         )}
-                        <text x={item.x + 12} y={item.y + 67} fill={palette.inkFaint} fontSize="10">
-                          {compactSvgLabel(`${item.person.ref}${years}`, 24)}
+                        <text x={item.x + 12} y={item.y + 66} fill={palette.inkFaint} fontSize="9.8">
+                          {compactSvgLabel(`${item.person.ref}${years}`, abrahamScene.compactLayout ? 20 : 16)}
                         </text>
+                        {!abrahamScene.compactLayout && item.person.name.he && (
+                          <text
+                            x={item.x + item.w - 12}
+                            y={item.y + 66}
+                            textAnchor="end"
+                            fill={palette.goldLo}
+                            fontSize="10.5"
+                            opacity="0.85"
+                          >
+                            {item.person.name.he.split(/\s+/)[0]}
+                          </text>
+                        )}
                       </g>
                     );
                   })}
@@ -1930,15 +2308,15 @@ export function SpatialAtlasView({
                   {/* Honest editorial note */}
                   {abrahamScene.compactLayout ? (
                     <g data-g09-family-footnote>
-                      <text x="0" y="778" textAnchor="middle" fill={palette.inkSoft} fontSize="10.5" fontStyle="italic">
+                      <text x="0" y="1236" textAnchor="middle" fill={palette.inkSoft} fontSize="10.5" fontStyle="italic">
                         Агарь, Измаил, Валла, Зелфа и Дина (реф. №09) пока вне
                       </text>
-                      <text x="0" y="795" textAnchor="middle" fill={palette.inkSoft} fontSize="10.5" fontStyle="italic">
+                      <text x="0" y="1253" textAnchor="middle" fill={palette.inkSoft} fontSize="10.5" fontStyle="italic">
                         сертифицированного 154-среза и здесь не домысливаются.
                       </text>
                     </g>
                   ) : (
-                    <text x="-410" y="732" fill={palette.inkSoft} fontSize="11.5" fontStyle="italic" data-g09-family-footnote>
+                    <text x="0" y="804" textAnchor="middle" fill={palette.inkSoft} fontSize="11" fontStyle="italic" data-g09-family-footnote>
                       {abrahamScene.pendingNotes[0]}
                     </text>
                   )}
@@ -1946,8 +2324,16 @@ export function SpatialAtlasView({
               )}
 
               {/* ── LEVEL 1: GENERAL / GOSPEL CLUSTER BRANCH ── */}
-              {nav.level !== 'l0' && branchScene && (
+              {sceneLevel === 'l1' && branchScene && (
                 <g data-g09-scene={`l1-${branchScene.cluster.id}`}>
+                  <g aria-hidden="true" pointerEvents="none">
+                    <text x="0" y="-58" textAnchor="middle" fill={palette.ink} fontSize="22" fontWeight="700">
+                      {branchScene.cluster.label}
+                    </text>
+                    <text x="0" y="-36" textAnchor="middle" fill={palette.goldLo} fontSize="11.5" fontStyle="italic">
+                      {branchScene.cluster.subtitle} · {branchScene.cards.length} в срезе
+                    </text>
+                  </g>
                   {branchScene.edges.map((edge, idx) => {
                     const from = branchScene.cards.find(c => c.person.id === edge.fromId);
                     const to = branchScene.cards.find(c => c.person.id === edge.toId);
@@ -1971,13 +2357,16 @@ export function SpatialAtlasView({
                       key={`${card.person.id}-${card.order}`}
                       className="g09-node g09-node--interactive"
                       data-spatial-hit="true"
+                      data-g09-card={card.person.id}
                       role="button"
                       tabIndex={0}
-                      onClick={() => handleOpenPerson(card.person)}
+                      onClick={e =>
+                        handleOpenPerson(card.person, `[data-g09-card="${card.person.id}"]`, e.currentTarget)
+                      }
                       onKeyDown={e => {
                         if (e.key === 'Enter' || e.key === ' ') {
                           e.preventDefault();
-                          handleOpenPerson(card.person);
+                          handleOpenPerson(card.person, `[data-g09-card="${card.person.id}"]`, e.currentTarget);
                         }
                       }}
                     >
@@ -2071,7 +2460,7 @@ export function SpatialAtlasView({
               </button>
             </div>
 
-            {/* Live Minimap */}
+            {/* Live Minimap (faithful geometry for both L0 & L1 scenes) */}
             <div className="g09-minimap-box">
               <div className="g09-minimap-box__label">Мини-карта</div>
               <svg
@@ -2081,21 +2470,21 @@ export function SpatialAtlasView({
                 aria-label="Мини-карта положения"
               >
                 <rect x="0" y="0" width={minimapTransform.mw} height={minimapTransform.mh} rx="8" fill={palette.paper1} />
-                {nav.level === 'l0' ? (
+                {sceneLevel === 'l0' ? (
                   <>
                     <line
                       x1={(isLandscapeStage ? (sceneData.anchors[0]?.x ?? 0) : isCompactStage ? -128 : 0) * minimapTransform.s + minimapTransform.ox}
                       y1={(isLandscapeStage ? ((sceneData.anchors[0]?.y ?? 14) + (sceneData.anchors[0]?.h ?? 54) / 2) : (sceneData.anchors[0]?.y ?? 0)) * minimapTransform.s + minimapTransform.oy}
                       x2={(isLandscapeStage ? ((sceneData.anchors[sceneData.anchors.length - 1]?.x ?? 1800) + (sceneData.anchors[sceneData.anchors.length - 1]?.w ?? 210)) : isCompactStage ? -128 : 0) * minimapTransform.s + minimapTransform.ox}
-                      y2={(isLandscapeStage ? ((sceneData.anchors[0]?.y ?? 14) + (sceneData.anchors[0]?.h ?? 54) / 2) : ((sceneData.anchors[sceneData.anchors.length - 1]?.y ?? 1218) + 40)) * minimapTransform.s + minimapTransform.oy}
+                      y2={(isLandscapeStage ? ((sceneData.anchors[0]?.y ?? 14) + (sceneData.anchors[0]?.h ?? 54) / 2) : ((sceneData.anchors[sceneData.anchors.length - 1]?.y ?? 1130) + 40)) * minimapTransform.s + minimapTransform.oy}
                       stroke={palette.gold}
                       strokeWidth="2"
                     />
                     {sceneData.anchors.map(a => (
                       <rect
                         key={`mm-${a.id}`}
-                        x={(a.x * minimapTransform.s + minimapTransform.ox)}
-                        y={(a.y * minimapTransform.s + minimapTransform.oy)}
+                        x={a.x * minimapTransform.s + minimapTransform.ox}
+                        y={a.y * minimapTransform.s + minimapTransform.oy}
                         width={Math.max(4, a.w * minimapTransform.s)}
                         height={Math.max(2, a.h * minimapTransform.s)}
                         rx="2"
@@ -2105,8 +2494,8 @@ export function SpatialAtlasView({
                     {sceneData.clusters.map(c => (
                       <rect
                         key={`mmc-${c.id}`}
-                        x={(c.x * minimapTransform.s + minimapTransform.ox)}
-                        y={(c.y * minimapTransform.s + minimapTransform.oy)}
+                        x={c.x * minimapTransform.s + minimapTransform.ox}
+                        y={c.y * minimapTransform.s + minimapTransform.oy}
                         width={Math.max(4, c.w * minimapTransform.s)}
                         height={Math.max(2, c.h * minimapTransform.s)}
                         rx="2"
@@ -2115,16 +2504,99 @@ export function SpatialAtlasView({
                       />
                     ))}
                   </>
-                ) : (
-                  <circle
-                    cx={0 * minimapTransform.s + minimapTransform.ox}
-                    cy={0 * minimapTransform.s + minimapTransform.oy}
-                    r="16"
-                    fill="none"
-                    stroke={palette.gold}
-                    strokeWidth="2"
-                  />
-                )}
+                ) : tribesScene ? (
+                  <>
+                    <ellipse
+                      cx={tribesScene.jacobCenter.cx * minimapTransform.s + minimapTransform.ox}
+                      cy={tribesScene.jacobCenter.cy * minimapTransform.s + minimapTransform.oy}
+                      rx={tribesScene.radiusX * minimapTransform.s}
+                      ry={tribesScene.radiusY * minimapTransform.s}
+                      fill="none"
+                      stroke={palette.gold}
+                      strokeWidth="1"
+                      opacity="0.55"
+                    />
+                    <circle
+                      cx={tribesScene.jacobCenter.cx * minimapTransform.s + minimapTransform.ox}
+                      cy={tribesScene.jacobCenter.cy * minimapTransform.s + minimapTransform.oy}
+                      r={Math.max(5, tribesScene.jacobCenter.r * minimapTransform.s)}
+                      fill={palette.gold}
+                    />
+                    {tribesScene.sons.map(son => (
+                      <rect
+                        key={`mmt-${son.id}`}
+                        x={son.x * minimapTransform.s + minimapTransform.ox}
+                        y={son.y * minimapTransform.s + minimapTransform.oy}
+                        width={Math.max(4, son.w * minimapTransform.s)}
+                        height={Math.max(3, son.h * minimapTransform.s)}
+                        rx="1.5"
+                        fill={son.messianic ? palette.messianic : son.priestly ? palette.priest : palette.patriarch}
+                      />
+                    ))}
+                    {!isCompactStage && (
+                      <>
+                        <rect
+                          x={396 * minimapTransform.s + minimapTransform.ox}
+                          y={-240 * minimapTransform.s + minimapTransform.oy}
+                          width={260 * minimapTransform.s}
+                          height={184 * minimapTransform.s}
+                          rx="2"
+                          fill={palette.priest}
+                          opacity="0.45"
+                        />
+                        <rect
+                          x={396 * minimapTransform.s + minimapTransform.ox}
+                          y={-26 * minimapTransform.s + minimapTransform.oy}
+                          width={260 * minimapTransform.s}
+                          height={196 * minimapTransform.s}
+                          rx="2"
+                          fill={palette.messianic}
+                          opacity="0.45"
+                        />
+                      </>
+                    )}
+                  </>
+                ) : abrahamScene ? (
+                  <>
+                    {abrahamScene.maternalGroups.map(grp => (
+                      <rect
+                        key={`mmg-${grp.id}`}
+                        x={grp.x * minimapTransform.s + minimapTransform.ox}
+                        y={grp.y * minimapTransform.s + minimapTransform.oy}
+                        width={Math.max(4, grp.w * minimapTransform.s)}
+                        height={Math.max(3, grp.h * minimapTransform.s)}
+                        rx="2"
+                        fill={toneColor(grp.toneColorKey, palette)}
+                        opacity="0.24"
+                      />
+                    ))}
+                    {abrahamScene.placements.map(item => (
+                      <rect
+                        key={`mma-${item.person.id}`}
+                        x={item.x * minimapTransform.s + minimapTransform.ox}
+                        y={item.y * minimapTransform.s + minimapTransform.oy}
+                        width={Math.max(3, item.w * minimapTransform.s)}
+                        height={Math.max(2, item.h * minimapTransform.s)}
+                        rx="1.5"
+                        fill={item.person.gender === 'f' ? palette.cainite : palette.gold}
+                      />
+                    ))}
+                  </>
+                ) : branchScene ? (
+                  <>
+                    {branchScene.cards.map((c, idx) => (
+                      <rect
+                        key={`mmb-${c.person.id}-${idx}`}
+                        x={c.x * minimapTransform.s + minimapTransform.ox}
+                        y={c.y * minimapTransform.s + minimapTransform.oy}
+                        width={Math.max(3, c.w * minimapTransform.s)}
+                        height={Math.max(2, c.h * minimapTransform.s)}
+                        rx="1.5"
+                        fill={toneColor(branchScene.cluster.tone, palette)}
+                      />
+                    ))}
+                  </>
+                ) : null}
                 <rect
                   x={minimapTransform.vx}
                   y={minimapTransform.vy}

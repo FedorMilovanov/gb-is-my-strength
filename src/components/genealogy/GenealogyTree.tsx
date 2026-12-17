@@ -326,10 +326,13 @@ function GenealogyTreeContent({ persons, eras, relations = [] }: GenealogyTreePr
       }
       const esc = CSS.escape(keyboardTarget.id);
       const spatialNode = treeRoot.current?.querySelector<HTMLElement | SVGElement>(
-        `[data-g09-anchor="${esc}"], [data-g09-card="${esc}"], [data-g09-fan-person="${esc}"]`,
+        `[data-g09-anchor="${esc}"], [data-g09-card="${esc}"], [data-g09-fan-person="${esc}"], [data-g09-tribe-son="${esc}"], [data-g09-family-person="${esc}"]`,
       );
       if (spatialNode && spatialNode.tabIndex >= 0) {
         spatialNode.focus({ preventScroll: true });
+        spatialReturnFocusRef.current = null;
+        setKeyboardTarget(null);
+      } else {
         spatialReturnFocusRef.current = null;
         setKeyboardTarget(null);
       }
