@@ -1,0 +1,22 @@
+npm warn cleanup Failed to remove some directories [
+npm warn cleanup   [
+npm warn cleanup     'C:\\Users\\Fedor\\AppData\\Local\\Temp\\GBMusic_W26_integrated_26f9efcc\\node_modules\\@bruits\\satteri-wasm32-wasi\\node_modules\\@emnapi\\core',
+npm warn cleanup     [Error: EPERM: operation not permitted, rmdir 'C:\Users\Fedor\AppData\Local\Temp\GBMusic_W26_integrated_26f9efcc\node_modules\@bruits\satteri-wasm32-wasi\node_modules\@emnapi\core'] {
+npm warn cleanup       errno: -4048,
+npm warn cleanup       code: 'EPERM',
+npm warn cleanup       syscall: 'rmdir',
+npm warn cleanup       path: 'C:\\Users\\Fedor\\AppData\\Local\\Temp\\GBMusic_W26_integrated_26f9efcc\\node_modules\\@bruits\\satteri-wasm32-wasi\\node_modules\\@emnapi\\core'
+npm warn cleanup     }
+npm warn cleanup   ],
+npm warn cleanup   [
+npm warn cleanup     'C:\\Users\\Fedor\\AppData\\Local\\Temp\\GBMusic_W26_integrated_26f9efcc\\node_modules\\@bruits\\satteri-wasm32-wasi\\node_modules\\@emnapi\\wasi-threads',
+npm warn cleanup     [Error: EPERM: operation not permitted, rmdir 'C:\Users\Fedor\AppData\Local\Temp\GBMusic_W26_integrated_26f9efcc\node_modules\@bruits\satteri-wasm32-wasi\node_modules\@emnapi\wasi-threads'] {
+npm warn cleanup       errno: -4048,
+npm warn cleanup       code: 'EPERM',
+npm warn cleanup       syscall: 'rmdir',
+npm warn cleanup       path: 'C:\\Users\\Fedor\\AppData\\Local\\Temp\\GBMusic_W26_integrated_26f9efcc\\node_modules\\@bruits\\satteri-wasm32-wasi\\node_modules\\@emnapi\\wasi-threads'
+npm warn cleanup     }
+npm warn cleanup   ]
+npm warn cleanup ]
+
+added 371 packages in 1m

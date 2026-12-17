@@ -1,0 +1,9 @@
+install 0
+metadata 0
+build 0
+ownership 0
+pagefind 0
+publication 0
+isolation 2
+isolation-retry 0
+asset-isolation 0

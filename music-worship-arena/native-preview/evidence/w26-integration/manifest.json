@@ -1,0 +1,45 @@
+{
+  "candidate": "52140c72de7ccb61aa92caaafc814c06a56b36cf",
+  "tree": "dce4869604f5ec3c87a4bba8bef816a163cd91a5",
+  "arenaParent": "26f9efccfba23de0539696c36677a6123dcd78ce",
+  "cantusSource": "35d3925706d0718e2beb75bb96f8a697c6cb6620",
+  "main": "e86fac109c7d6888d60c0e4c47925e387daf42ca",
+  "transferGitBlobs": {
+    "music-worship-arena/music/psalms/index.html": "4a4a13f5adc0e737781e56302d7f67f1075bfe9c",
+    "music-worship-arena/music/psalms/css/main.css": "6495085df7b608157284c88eb772253c3e5cd859",
+    "music-worship-arena/music/psalms/js/main.js": "2bb765ef6a3d6507d00b7b708393681db7237014",
+    "music-worship-arena/music/psalms/img/walter-1524-frame-0013.jpg": "0c8973675c5d3b556123fb35796e40eca7ed3c11",
+    "scripts/music-worship-arena/verify-archive-catalog.py": "d445d02d4145fdac7a83d237d9c641628a67b8dd",
+    "scripts/music-worship-arena/verify-archive-dialog.py": "98d6c5a41062e581a9ba431f354876bffed39f78",
+    "scripts/music-worship-arena/verify-archive-occlusion.py": "0864cbf0770905fb9a10a45a1103df161d77e435",
+    "scripts/music-worship-arena/verify-walter-archive.py": "b06dce5d9c57ad9abd6f24dc52dfb6f7045bc131"
+  },
+  "externalTest": {
+    "path": "scripts/music-worship-arena/verify-production-isolation.py",
+    "ref": "35d3925706d0718e2beb75bb96f8a697c6cb6620",
+    "gitBlob": "03d215bdd31654080fa683f2a150d102ee0cbb69"
+  },
+  "gates": 8,
+  "passed": 8,
+  "initialIsolationExit": 2,
+  "reason": "external test script absent in Arena; rerun from exact CANTUS source against unchanged candidate dist passed",
+  "isolationChecks": 6,
+  "distFiles": 1566,
+  "scope": "local detached selective integration witness; no Arena write, no hosted CI or production deployment",
+  "logNormalization": "UTF-8 LF, trailing whitespace and ANSI color codes removed",
+  "files": {
+    "asset-isolation.json": "8fe3f607945e65f86d586a9f193fb4408fd8df055308eaee9712714925bfdd27",
+    "build.log": "da14cd51d0712c74df94b79daf3a23050772332f1c146158d9ed7d14cb210fd0",
+    "candidate.txt": "3ded4b421286947d77e30fb83344bf5f5fa60f4f570e783d536ad873d996a88c",
+    "check-asset.py": "1e2ae6b6325d48f6debfee3ea2548326372cc8c6aa0726f8a9513f1678f7ae2e",
+    "gates.txt": "612790fea51efccd22684cd5f64a5ca624336162a0a72cb6f2f4bfb488fda027",
+    "install.log": "9e41e49f5e7a856b84b9ec4737ae60707a520bbff7ea5770f3084535a6c6f3ac",
+    "isolation-report.json": "176eaf0463ea77f92563a81d2c6fe8568c3b15d8253e387c61e8d90746940176",
+    "isolation-retry.log": "f8bd6f599bf9e12efb1df0a64e404339f4e493d7736b4d5cc4bb178ede201fc0",
+    "isolation.log": "ab0ceff2c7e13696654bac9c0e7b5f8bf3139135f5119b17211a91bbecdcc7cb",
+    "metadata.log": "d87d5b3f8c5238737086e3b6803b58da05828c707309e9dfe85887e34813cc3d",
+    "ownership.log": "dfb627a28e0c18fbf7f9485f9c27007d5b03b4d88c486e4b464fc6562008605a",
+    "pagefind.log": "c5eda234ac91b423a3fc613cf0e66723849f36a6b17506724d9d59c1e7087022",
+    "publication.log": "b6546cfe627dd8ceb6a626b7b0fba4ded1a20a8b1fa922470e28da8774d01026"
+  }
+}
