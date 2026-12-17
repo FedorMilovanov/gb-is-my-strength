@@ -1,0 +1,19 @@
+{
+    "main":  "e86fac109c7d6888d60c0e4c47925e387daf42ca",
+    "cantusHead":  "91cf7c05b7d1b4314ee13e9fd6f3a50d3ed04327",
+    "source":  "a453774639b9f5981a63b0e56f0001aceae522bd",
+    "node":  "22.23.4",
+    "pagefind":  "1.5.2",
+    "total":  314,
+    "passed":  314,
+    "scope":  "fresh disposable staged preview; not production build or deploy",
+    "files":  {
+                  "w22-current-archive.json":  "9d78335c1f4707f71998079d05d5362e3be55aed022fb4428670d9e7c49837b4",
+                  "w22-current-astro.log":  "aaf653fd4b2e5ac5078faa6d56e671af18245e379f23e870749280d57f48c841",
+                  "w22-current-dialog.json":  "7e2455e30a103304a5fc6dd59a262aa6710eeabd4a21397ae4b27c381e55c128",
+                  "w22-current-navigation.json":  "4aa612ac94291c8173bf4f7f127c9484a76196681de099db0564c5d184eded14",
+                  "w22-current-pagefind.log":  "563871b7d88e9a00187e7f52760664cc784ddba4ca287a76d5eef5fbc28d0257",
+                  "w22-current-resource.json":  "a63be759d5124028b6340b751b62979305fc93265077ce54c8f8c9f814f61ad5",
+                  "w22-current-routing.log":  "665aa2880b8581f1cbabc8bd9310fe3642b6ec8057b6ab2b312ed800ed6bce66"
+              }
+}

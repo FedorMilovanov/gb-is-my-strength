@@ -1,0 +1,65 @@
+[2m22:22:48[22m [34m[vite][39m connected.
+[2m22:22:48[22m [34m[types][39m Generated [2m2ms[22m
+[2m22:22:52[22m [34m[vite][39m connected.
+[2m22:22:52[22m [34m[content][39m Syncing content
+[2m22:22:52[22m [34m[content][39m Astro config changed
+[2m22:22:52[22m [34m[content][39m Clearing content store
+[2m22:22:52[22m [34m[content][39m Synced content
+[42m[1m astro [22m[49m [32mv7.4.12[39m [2mready in[22m 4540 [2mms[22m
+[2m┃[22m Local    [36mhttp://127.0.0.1:57688/[39m
+[2m22:22:52[22m [32mwatching for file changes...[39m
+[2m22:22:58[22m [34m[200][39m /music-native-preview/iustin/ [2m255ms[22m
+[2m22:22:58[22m [34m[200][39m /music-native-preview/iustin/ [2m239ms[22m
+[2m22:22:58[22m [34m[200][39m /music-native-preview/iustin/ [2m11ms[22m
+[2m22:22:58[22m [34m[200][39m /music-native-preview/iustin/ [2m8ms[22m
+[2m22:22:59[22m [34m[200][39m /articles/dzhon-gill-chast-1-chelovek/ [2m69ms[22m
+W16_INCOMING {"url":"/nagornaya/tw.min.css","method":"GET","referer":null}
+W16_INCOMING {"url":"/404.html","method":"GET","referer":null}
+[2m22:23:01[22m [34m[200][39m /music-native-preview/iustin/ [2m9ms[22m
+W16_INCOMING {"url":"/nagornaya/tw.min.css?v=bee34e73","method":"GET","referer":"http://127.0.0.1:57688/sw.js"}
+W16_INCOMING {"url":"/pagefind/pagefind.js","method":"GET","referer":"http://127.0.0.1:57688/sw.js"}
+W16_INCOMING {"url":"/404.html","method":"GET","referer":"http://127.0.0.1:57688/sw.js"}
+W16_INCOMING {"url":"/pagefind/pagefind.js","method":"HEAD","referer":"http://127.0.0.1:57688/music-native-preview/iustin/"}
+W16_INCOMING {"url":"/pagefind/pagefind.js","method":"GET","referer":"http://127.0.0.1:57688/music-native-preview/iustin/"}
+W16_INCOMING {"url":"/pagefind/pagefind-worker.js","method":"GET","referer":"http://127.0.0.1:57688/music-native-preview/iustin/"}
+W16_INCOMING {"url":"/pagefind/pagefind-entry.json?ts=1797535382699","method":"GET","referer":"http://127.0.0.1:57688/pagefind/pagefind-worker.js"}
+W16_INCOMING {"url":"/pagefind/pagefind.ru_675c851078.pf_meta","method":"GET","referer":"http://127.0.0.1:57688/pagefind/pagefind-worker.js"}
+W16_INCOMING {"url":"/pagefind/wasm.ru.pagefind","method":"GET","referer":"http://127.0.0.1:57688/pagefind/pagefind-worker.js"}
+W16_INCOMING {"url":"/pagefind/index/ru_da3e7cb.pf_index","method":"GET","referer":"http://127.0.0.1:57688/pagefind/pagefind-worker.js"}
+W16_INCOMING {"url":"/pagefind/fragment/ru_ac302c8.pf_fragment","method":"GET","referer":"http://127.0.0.1:57688/pagefind/pagefind-worker.js"}
+[2m22:23:02[22m [34m[200][39m /music-native-preview/iustin/ [2m10ms[22m
+W16_INCOMING {"url":"/nagornaya/tw.min.css?v=bee34e73","method":"GET","referer":"http://127.0.0.1:57688/sw.js"}
+W16_INCOMING {"url":"/pagefind/pagefind.js","method":"GET","referer":"http://127.0.0.1:57688/sw.js"}
+W16_INCOMING {"url":"/404.html","method":"GET","referer":"http://127.0.0.1:57688/sw.js"}
+W16_INCOMING {"url":"/pagefind/pagefind.js","method":"HEAD","referer":"http://127.0.0.1:57688/music-native-preview/iustin/"}
+W16_INCOMING {"url":"/pagefind/pagefind.js","method":"GET","referer":"http://127.0.0.1:57688/music-native-preview/iustin/"}
+W16_INCOMING {"url":"/pagefind/pagefind-worker.js","method":"GET","referer":"http://127.0.0.1:57688/music-native-preview/iustin/"}
+W16_INCOMING {"url":"/pagefind/pagefind-entry.json?ts=1797535383430","method":"GET","referer":"http://127.0.0.1:57688/pagefind/pagefind-worker.js"}
+W16_INCOMING {"url":"/pagefind/pagefind.ru_675c851078.pf_meta","method":"GET","referer":"http://127.0.0.1:57688/pagefind/pagefind-worker.js"}
+W16_INCOMING {"url":"/pagefind/wasm.ru.pagefind","method":"GET","referer":"http://127.0.0.1:57688/pagefind/pagefind-worker.js"}
+W16_INCOMING {"url":"/pagefind/index/ru_da3e7cb.pf_index","method":"GET","referer":"http://127.0.0.1:57688/pagefind/pagefind-worker.js"}
+W16_INCOMING {"url":"/pagefind/fragment/ru_ac302c8.pf_fragment","method":"GET","referer":"http://127.0.0.1:57688/pagefind/pagefind-worker.js"}
+[2m22:23:04[22m [34m[200][39m /music-native-preview/iustin/ [2m8ms[22m
+W16_INCOMING {"url":"/pagefind/pagefind.js","method":"HEAD","referer":"http://127.0.0.1:57688/music-native-preview/iustin/"}
+W16_INCOMING {"url":"/nagornaya/tw.min.css?v=bee34e73","method":"GET","referer":"http://127.0.0.1:57688/sw.js"}
+W16_INCOMING {"url":"/pagefind/pagefind.js","method":"GET","referer":"http://127.0.0.1:57688/sw.js"}
+W16_INCOMING {"url":"/404.html","method":"GET","referer":"http://127.0.0.1:57688/sw.js"}
+W16_INCOMING {"url":"/pagefind/pagefind.js","method":"GET","referer":"http://127.0.0.1:57688/music-native-preview/iustin/"}
+W16_INCOMING {"url":"/pagefind/pagefind-worker.js","method":"GET","referer":"http://127.0.0.1:57688/music-native-preview/iustin/"}
+W16_INCOMING {"url":"/pagefind/pagefind-entry.json?ts=1797535384805","method":"GET","referer":"http://127.0.0.1:57688/pagefind/pagefind-worker.js"}
+W16_INCOMING {"url":"/pagefind/pagefind.ru_675c851078.pf_meta","method":"GET","referer":"http://127.0.0.1:57688/pagefind/pagefind-worker.js"}
+W16_INCOMING {"url":"/pagefind/wasm.ru.pagefind","method":"GET","referer":"http://127.0.0.1:57688/pagefind/pagefind-worker.js"}
+W16_INCOMING {"url":"/pagefind/index/ru_da3e7cb.pf_index","method":"GET","referer":"http://127.0.0.1:57688/pagefind/pagefind-worker.js"}
+W16_INCOMING {"url":"/pagefind/fragment/ru_ac302c8.pf_fragment","method":"GET","referer":"http://127.0.0.1:57688/pagefind/pagefind-worker.js"}
+[2m22:23:05[22m [34m[200][39m /music-native-preview/iustin/ [2m9ms[22m
+W16_INCOMING {"url":"/pagefind/pagefind.js","method":"HEAD","referer":"http://127.0.0.1:57688/music-native-preview/iustin/"}
+W16_INCOMING {"url":"/nagornaya/tw.min.css?v=bee34e73","method":"GET","referer":"http://127.0.0.1:57688/sw.js"}
+W16_INCOMING {"url":"/pagefind/pagefind.js","method":"GET","referer":"http://127.0.0.1:57688/sw.js"}
+W16_INCOMING {"url":"/404.html","method":"GET","referer":"http://127.0.0.1:57688/sw.js"}
+W16_INCOMING {"url":"/pagefind/pagefind.js","method":"GET","referer":"http://127.0.0.1:57688/music-native-preview/iustin/"}
+W16_INCOMING {"url":"/pagefind/pagefind-worker.js","method":"GET","referer":"http://127.0.0.1:57688/music-native-preview/iustin/"}
+W16_INCOMING {"url":"/pagefind/pagefind-entry.json?ts=1797535385836","method":"GET","referer":"http://127.0.0.1:57688/pagefind/pagefind-worker.js"}
+W16_INCOMING {"url":"/pagefind/pagefind.ru_675c851078.pf_meta","method":"GET","referer":"http://127.0.0.1:57688/pagefind/pagefind-worker.js"}
+W16_INCOMING {"url":"/pagefind/wasm.ru.pagefind","method":"GET","referer":"http://127.0.0.1:57688/pagefind/pagefind-worker.js"}
+W16_INCOMING {"url":"/pagefind/index/ru_da3e7cb.pf_index","method":"GET","referer":"http://127.0.0.1:57688/pagefind/pagefind-worker.js"}
+W16_INCOMING {"url":"/pagefind/fragment/ru_ac302c8.pf_fragment","method":"GET","referer":"http://127.0.0.1:57688/pagefind/pagefind-worker.js"}

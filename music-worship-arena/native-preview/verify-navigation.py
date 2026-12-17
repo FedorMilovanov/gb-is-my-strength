@@ -13,8 +13,8 @@ if len(sys.argv) != 5:
     raise SystemExit("Usage: verify-navigation.py MAIN_CHECKOUT EVIDENCE_DIR NODE_EXE PAGEFIND_CLI")
 R, OUT, NODE, CLI = map(lambda x: Path(x).resolve(), sys.argv[1:])
 OUT.mkdir(parents=True, exist_ok=True)
-MAIN = "b17c05666f3c4479781d4f6b7f8e73eab228b5f7"
-CANTUS_SOURCE = "6a895c3bd78ec672f23745eff7b65439c25871f3"
+MAIN = "e86fac109c7d6888d60c0e4c47925e387daf42ca"
+CANTUS_SOURCE = "a453774639b9f5981a63b0e56f0001aceae522bd"
 HUB = "/music-worship-arena/music/"
 ARTICLE = "/music-native-preview/iustin/"
 OLD_KEY = "gb:arena:music:preferences:v1"

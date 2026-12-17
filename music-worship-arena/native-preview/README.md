@@ -363,3 +363,11 @@ the strengthened contract on the final run. All 18 credits occur once.
 No production build, fresh latest-MAIN staging or live publication claimed.
 Next: fresh exact-current-MAIN stage and full applicable certification;
 historical collection expansion remains open.
+
+## W22.4 - fresh current-MAIN staged certification
+
+MAIN e86fac109c7d6888d60c0e4c47925e387daf42ca, CANTUS source a453774639b9f5981a63b0e56f0001aceae522bd, starting head 91cf7c05b7d1b4314ee13e9fd6f3a50d3ed04327.
+Fresh isolated checkout, npm ci 371 packages (default Node 22.23.1 emitted engine warnings); actual Astro/Pagefind tests ran with explicit Node 22.23.4 and Pagefind 1.5.2.
+Stage 16 link rewrites, canonical Reader ownership, build-only/noindex. Archive 96/96, dialog 24/24, routing 12/12, navigation 167/167, resource diagnostics 15/15. Total 314/314. The first resource run hung after four screenshot captures without final JSON; own process tree was stopped, its temporary artifacts preserved externally, and the diagnostic now checkpoints every observation. Fresh rerun exit 0; temporary index and diagnostic config removed.
+[Evidence manifest](evidence/w22-current-manifest.json).
+Preview only: full production-like build, editorial/rights approval, Geneva notification and deployed release remain open. No MAIN or MAX MUSIC Arena mutation.

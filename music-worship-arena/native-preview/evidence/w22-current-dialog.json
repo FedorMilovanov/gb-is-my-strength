@@ -1,0 +1,222 @@
+[
+  {
+    "engine": "chromium",
+    "width": 390,
+    "check": "single canonical owner and focus",
+    "state": {
+      "open": true,
+      "size": 1,
+      "focus": "lb-close",
+      "inert": 12,
+      "locked": true
+    },
+    "passed": true
+  },
+  {
+    "engine": "chromium",
+    "width": 390,
+    "check": "tab remains in dialog",
+    "passed": true
+  },
+  {
+    "engine": "chromium",
+    "width": 390,
+    "check": "escape releases owner and restores opener",
+    "state": {
+      "size": 0,
+      "hidden": true,
+      "focus": "IMG",
+      "scroll": 10534,
+      "inert": [
+        "lb"
+      ],
+      "locked": false
+    },
+    "passed": true
+  },
+  {
+    "engine": "chromium",
+    "width": 390,
+    "check": "close button releases owner",
+    "passed": true
+  },
+  {
+    "engine": "chromium",
+    "width": 390,
+    "check": "recovery clears visual state",
+    "passed": true
+  },
+  {
+    "engine": "chromium",
+    "width": 390,
+    "check": "runtime resources",
+    "errors": [],
+    "bad": [],
+    "passed": true
+  },
+  {
+    "engine": "chromium",
+    "width": 1440,
+    "check": "single canonical owner and focus",
+    "state": {
+      "open": true,
+      "size": 1,
+      "focus": "lb-close",
+      "inert": 12,
+      "locked": true
+    },
+    "passed": true
+  },
+  {
+    "engine": "chromium",
+    "width": 1440,
+    "check": "tab remains in dialog",
+    "passed": true
+  },
+  {
+    "engine": "chromium",
+    "width": 1440,
+    "check": "escape releases owner and restores opener",
+    "state": {
+      "size": 0,
+      "hidden": true,
+      "focus": "IMG",
+      "scroll": 6870,
+      "inert": [
+        "lb"
+      ],
+      "locked": false
+    },
+    "passed": true
+  },
+  {
+    "engine": "chromium",
+    "width": 1440,
+    "check": "close button releases owner",
+    "passed": true
+  },
+  {
+    "engine": "chromium",
+    "width": 1440,
+    "check": "recovery clears visual state",
+    "passed": true
+  },
+  {
+    "engine": "chromium",
+    "width": 1440,
+    "check": "runtime resources",
+    "errors": [],
+    "bad": [],
+    "passed": true
+  },
+  {
+    "engine": "webkit",
+    "width": 390,
+    "check": "single canonical owner and focus",
+    "state": {
+      "open": true,
+      "size": 1,
+      "focus": "lb-close",
+      "inert": 12,
+      "locked": true
+    },
+    "passed": true
+  },
+  {
+    "engine": "webkit",
+    "width": 390,
+    "check": "tab remains in dialog",
+    "passed": true
+  },
+  {
+    "engine": "webkit",
+    "width": 390,
+    "check": "escape releases owner and restores opener",
+    "state": {
+      "size": 0,
+      "hidden": true,
+      "focus": "IMG",
+      "scroll": 10534,
+      "inert": [
+        "lb"
+      ],
+      "locked": false
+    },
+    "passed": true
+  },
+  {
+    "engine": "webkit",
+    "width": 390,
+    "check": "close button releases owner",
+    "passed": true
+  },
+  {
+    "engine": "webkit",
+    "width": 390,
+    "check": "recovery clears visual state",
+    "passed": true
+  },
+  {
+    "engine": "webkit",
+    "width": 390,
+    "check": "runtime resources",
+    "errors": [],
+    "bad": [],
+    "passed": true
+  },
+  {
+    "engine": "webkit",
+    "width": 1440,
+    "check": "single canonical owner and focus",
+    "state": {
+      "open": true,
+      "size": 1,
+      "focus": "lb-close",
+      "inert": 12,
+      "locked": true
+    },
+    "passed": true
+  },
+  {
+    "engine": "webkit",
+    "width": 1440,
+    "check": "tab remains in dialog",
+    "passed": true
+  },
+  {
+    "engine": "webkit",
+    "width": 1440,
+    "check": "escape releases owner and restores opener",
+    "state": {
+      "size": 0,
+      "hidden": true,
+      "focus": "IMG",
+      "scroll": 6867,
+      "inert": [
+        "lb"
+      ],
+      "locked": false
+    },
+    "passed": true
+  },
+  {
+    "engine": "webkit",
+    "width": 1440,
+    "check": "close button releases owner",
+    "passed": true
+  },
+  {
+    "engine": "webkit",
+    "width": 1440,
+    "check": "recovery clears visual state",
+    "passed": true
+  },
+  {
+    "engine": "webkit",
+    "width": 1440,
+    "check": "runtime resources",
+    "errors": [],
+    "bad": [],
+    "passed": true
+  }
+]

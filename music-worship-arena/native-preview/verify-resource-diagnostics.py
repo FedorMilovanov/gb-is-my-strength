@@ -5,7 +5,7 @@ from playwright.sync_api import sync_playwright
 if len(sys.argv)!=5:raise SystemExit("Usage: verify-resource-diagnostics.py DISPOSABLE_MAIN EVIDENCE NODE PAGEFIND_CLI")
 R,OUT,NODE,CLI=map(lambda x:Path(x).resolve(),sys.argv[1:])
 assert R!=(Path(__file__).resolve().parents[2])
-assert subprocess.check_output(['git','rev-parse','HEAD'],cwd=R,text=True).strip()=='b17c05666f3c4479781d4f6b7f8e73eab228b5f7'
+assert subprocess.check_output(['git','rev-parse','HEAD'],cwd=R,text=True).strip()=='e86fac109c7d6888d60c0e4c47925e387daf42ca'
 assert (R/'src/pages/music-native-preview/iustin/index.astro').is_file()
 assert (R/'astro.music-preview.config.mjs').is_file()
 assert not (OUT==R or R in OUT.parents), 'Evidence must be outside the staged checkout'
@@ -28,7 +28,11 @@ url=f'http://127.0.0.1:{port}';route='/music-native-preview/iustin/'
 control='/articles/dzhon-gill-chast-1-chelovek/'
 env=os.environ.copy();env['ASTRO_TELEMETRY_DISABLED']='1';env['PATH']=str(NODE.parent)+os.pathsep+env['PATH']
 results=[]
-def record(check,ok,**kw):results.append({'check':check,'pass':bool(ok),**kw})
+def record(check,ok,**kw):
+ results.append({'check':check,'pass':bool(ok),**kw})
+ # Persist each observation before browser shutdown; partial evidence is not a PASS certificate.
+ (OUT/'partial-report.json').write_text(json.dumps(results,indent=2,ensure_ascii=True),encoding='utf-8')
+ print('CHECK',len(results),check,ok,flush=True)
 with open(OUT/'astro.log','w',encoding='utf-8') as log:
  server=subprocess.Popen([str(NODE),'node_modules/astro/bin/astro.mjs','dev','--config',config.name,'--host','127.0.0.1','--port',str(port)],cwd=R,env=env,stdout=log,stderr=subprocess.STDOUT)
  try:
