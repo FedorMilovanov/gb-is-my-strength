@@ -9,7 +9,7 @@ R=Path(sys.argv[1]).resolve()
 OUT=Path(sys.argv[2]).resolve()
 NODE=Path(sys.argv[3]).resolve()
 OUT.mkdir(parents=True,exist_ok=True)
-assert subprocess.check_output(["git","rev-parse","HEAD"],cwd=R,text=True).strip()=="d892738bc5a727612502dfc8fc5a1684da46c1bc"
+assert subprocess.check_output(["git","rev-parse","HEAD"],cwd=R,text=True).strip()=="b17c05666f3c4479781d4f6b7f8e73eab228b5f7"
 assert (R/"src/pages/music-native-preview/iustin/series-cantus.css").is_file()
 with socket.socket() as sock:sock.bind(("127.0.0.1",0));port=sock.getsockname()[1]
 url=f"http://127.0.0.1:{port}/music-native-preview/iustin/"
