@@ -1,0 +1,25 @@
+{
+ "start": "l0",
+ "afterType": {
+  "lb": true,
+  "active": "g09-spatial-search"
+ },
+ "afterArrow": {
+  "active": "INPUT#g09-spatial-search",
+  "expanded": null
+ },
+ "afterEnter": {
+  "level": "l2",
+  "details": true,
+  "focus": "BUTTON#"
+ },
+ "afterEscape": {
+  "level": "l0",
+  "lb": false
+ },
+ "tabAfterSearch": {
+  "tag": "BUTTON",
+  "id": "",
+  "cls": "g09-chip is-active"
+ }
+}

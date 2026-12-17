@@ -1,0 +1,21 @@
+{
+ "typeToResultMs": 199,
+ "struct": {
+  "lbRole": "listbox",
+  "kids": [
+   {
+    "tag": "LI",
+    "role": null,
+    "cls": "",
+    "text": "АвраамБыт 11:26–25:11; Мф 1:2; Рим 4; Га"
+   }
+  ],
+  "rolesInside": [],
+  "inputExpanded": null,
+  "inputControls": null,
+  "inputActiveDesc": null,
+  "inputRole": null,
+  "inputLabel": null,
+  "lbId": ""
+ }
+}

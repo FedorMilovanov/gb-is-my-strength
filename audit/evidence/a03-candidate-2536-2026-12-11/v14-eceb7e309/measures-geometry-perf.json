@@ -1,0 +1,236 @@
+{
+  "base": "http://127.0.0.1:8113",
+  "source": "",
+  "l0-1440x1000": {
+    "pageErrors": [],
+    "readyMs": 1013,
+    "scene": {
+      "scale": 0.6309,
+      "anchor": {
+        "w": 131.2,
+        "h": 40.4
+      },
+      "nameFont": "15px",
+      "nameRendered": {
+        "w": 24.5,
+        "h": 13
+      },
+      "level": "l0",
+      "stage": {
+        "w": 1440,
+        "h": 999
+      }
+    },
+    "fan": {
+      "leaves": 19,
+      "chips": 9,
+      "minW": 85.8,
+      "minH": 39.1,
+      "below36": 0
+    }
+  },
+  "l0-1024x768": {
+    "pageErrors": [],
+    "readyMs": 989,
+    "scene": {
+      "scale": 0.4273,
+      "anchor": {
+        "w": 88.9,
+        "h": 27.3
+      },
+      "nameFont": "15px",
+      "nameRendered": {
+        "w": 16.6,
+        "h": 8
+      },
+      "level": "l0",
+      "stage": {
+        "w": 1024,
+        "h": 767
+      }
+    },
+    "fan": {
+      "leaves": 19,
+      "chips": 9,
+      "minW": 58.1,
+      "minH": 26.5,
+      "below36": 28
+    }
+  },
+  "l0-768x1024": {
+    "pageErrors": [],
+    "readyMs": 1022,
+    "scene": {
+      "scale": 0.6087,
+      "anchor": {
+        "w": 126.6,
+        "h": 39
+      },
+      "nameFont": "15px",
+      "nameRendered": {
+        "w": 23.7,
+        "h": 12
+      },
+      "level": "l0",
+      "stage": {
+        "w": 768,
+        "h": 1023
+      }
+    },
+    "fan": {
+      "leaves": 19,
+      "chips": 9,
+      "minW": 82.8,
+      "minH": 37.7,
+      "below36": 0
+    }
+  },
+  "portrait": {
+    "pageErrors": [],
+    "readyMs": 989,
+    "ref09": {
+      "cards": 21,
+      "inScreen": 9,
+      "minW": 156.2,
+      "minH": 83.8,
+      "fonts": [
+        15.8
+      ],
+      "below36": 0,
+      "floating": {
+        "x": 328.5,
+        "y": 22,
+        "w": 44,
+        "h": 90,
+        "collisions": [
+          {
+            "cls": "mcp-top",
+            "area": 1364
+          },
+          {
+            "cls": "mcp-search",
+            "area": 1012
+          }
+        ]
+      }
+    }
+  },
+  "landscape": {
+    "pageErrors": [],
+    "readyMs": 1002,
+    "sceneL0": {
+      "scale": 1.08,
+      "anchor": {
+        "w": 200.9,
+        "h": 58.3
+      },
+      "nameFont": "13.5px",
+      "nameRendered": {
+        "w": 37.9,
+        "h": 19
+      },
+      "level": "l0",
+      "stage": {
+        "w": 844,
+        "h": 389
+      }
+    },
+    "ref09": {
+      "cards": 21,
+      "minW": 37,
+      "minH": 13.4,
+      "textH": [
+        5,
+        4
+      ],
+      "scale": 0.28,
+      "below36": 21
+    }
+  },
+  "ref06-1440x1000": {
+    "pageErrors": [],
+    "tribes": {
+      "count": 12,
+      "minW": 137.8,
+      "minH": 60.1,
+      "fonts": [
+        "10px"
+      ],
+      "textHeights": [
+        11
+      ],
+      "below36": 0
+    }
+  },
+  "ref06-390x844": {
+    "pageErrors": [],
+    "tribes": {
+      "count": 12,
+      "minW": 153.9,
+      "minH": 63.3,
+      "fonts": [
+        "10px"
+      ],
+      "textHeights": [
+        11
+      ],
+      "below36": 0
+    }
+  },
+  "entry": {
+    "pageErrors": [],
+    "default": {
+      "spatial": false,
+      "classicNodes": 154,
+      "cardsAreaShare": 0.54,
+      "url": "/rodosloviye/"
+    }
+  },
+  "perf": {
+    "pageErrors": [],
+    "loadMs": 1019,
+    "readyMs": 1047,
+    "payload": {
+      "jsFiles": 4,
+      "jsKb": 596,
+      "cssKb": 52,
+      "topJs": [
+        {
+          "f": "GenealogyTree.CUmMcswD.js",
+          "kb": 375
+        },
+        {
+          "f": "client.DPlJosq6.js",
+          "kb": 204
+        },
+        {
+          "f": "react-dom.BUV3Pspu.js",
+          "kb": 12
+        },
+        {
+          "f": "ReaderPreferencesHead.astro_astro_type_script_in",
+          "kb": 5
+        }
+      ],
+      "paint": 152
+    },
+    "clusterOpen": 59,
+    "search": {
+      "ms": 6006,
+      "options": 0
+    },
+    "pan": {
+      "frames": 18,
+      "avgMs": 16.7,
+      "maxMs": 16.8
+    }
+  },
+  "print": {
+    "visibleButtons": 51,
+    "byGroup": {
+      "[data-g09-spatial]": 49,
+      "#gbFloatingControls": 2
+    },
+    "fcDisplay": "flex"
+  }
+}
