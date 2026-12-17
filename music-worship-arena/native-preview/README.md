@@ -371,3 +371,11 @@ Fresh isolated checkout, npm ci 371 packages (default Node 22.23.1 emitted engin
 Stage 16 link rewrites, canonical Reader ownership, build-only/noindex. Archive 96/96, dialog 24/24, routing 12/12, navigation 167/167, resource diagnostics 15/15. Total 314/314. The first resource run hung after four screenshot captures without final JSON; own process tree was stopped, its temporary artifacts preserved externally, and the diagnostic now checkpoints every observation. Fresh rerun exit 0; temporary index and diagnostic config removed.
 [Evidence manifest](evidence/w22-current-manifest.json).
 Preview only: full production-like build, editorial/rights approval, Geneva notification and deployed release remain open. No MAIN or MAX MUSIC Arena mutation.
+
+## W23 - full-checkout production-like integrated witness
+
+Detached local merge 225c9e7be3f26e7a666e891ad5e3ea3f2c362d16, tree f24e4c3ec545fe62579c54fc5675f6eee457c405, parents 3f31bd3c5bd11576547026a8e4c251bc1a1380b0 and e86fac109c7d6888d60c0e4c47925e387daf42ca. No conflicts; only four current-MAIN release-control files differ from CANTUS parent. Reconstruct the tree by merging the recorded parents; the detached merge itself is not a published ref. Source checkout and MAX MUSIC Arena remain unchanged.
+
+Seven gates exit 0: exact npm ci (371 packages; one Windows optional-package cleanup EPERM warning), strict migration metadata, standard production-like build, dist ownership, full Pagefind, publication audit, Chromium/WebKit production isolation. Astro diagnostics 0 errors/0 warnings/7 hints; 116 generated pages; all postbuild G1-G8 pass. Final 120 HTML files; 106 indexed pages, 29349 words; 40 precache assets resolve. Pagefind reports one expected non-HTML Google verification file. All five build-only routes and archived fixture excluded from dist, public HTML, discovery metadata and full search; isolation 6/6. No staged preview assets in production build.
+
+[Evidence manifest](evidence/w23-production/manifest.json). Logs normalized for Git whitespace and terminal colors only. This is a local integrated-tree certificate, not full sitewide CI or deployment. Editorial/rights and Geneva notification remain open. Next: MAX MUSIC handoff with exact source delta; no new PR or MAIN promotion.

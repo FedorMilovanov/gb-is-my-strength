@@ -1,0 +1,279 @@
+DIST PUBLICATION AUDIT (pagefind required, dev forbidden)
+✅ required dist files present (46)
+✅ no private/build directories copied to dist
+✅ no partial Astro sitemap-index/sitemap-N files in dist
+✅ sitemap.xml locs resolve in dist (106)
+PASS {"sourceBad":false,"distBad":true,"args":[]}
+PASS {"sourceBad":false,"distBad":true,"args":["--dist"]}
+PASS {"sourceBad":false,"distBad":true,"args":["--root","dist"]}
+PASS {"sourceBad":true,"distBad":false,"args":[]}
+PASS {"sourceBad":true,"distBad":false,"args":["--dist"]}
+PASS {"sourceBad":true,"distBad":false,"args":["--root","dist"]}
+PASS withheld draft accepted
+PASS draft HTML publication rejected
+PASS draft HTML without route metadata rejected
+PASS missing published HTML rejected
+PASS draft-only tree rejected
+PASS missing route and HTML rejected despite nonempty dist
+PASS publication status projection drift rejected
+PASS omitted source draft data allowed
+PASS missing discovery projection rejected
+PASS dist-only route metadata rejected
+PASS dist-only HTML rejected
+Map publication status regression: 17/17 PASS
+✅ map publication regression controls
+[map-publication-status] mode: dist, root=dist
+
+GB MAP PUBLICATION STATUS AUDIT
+routes=11 checked=10 withheld=1 (nachalo)
+✅ Map publication statuses are consistent
+✅ map publication status of built dist
+✅ robots.txt points to canonical sitemap.xml
+✅ /about/ in dist is Astro-owned via full-document visual parity
+✅ /about/ dist keeps legacy marker: about-page
+✅ /about/ dist keeps legacy marker: about-resources
+✅ /about/ dist keeps legacy marker: about-contact-card
+✅ /about/ dist keeps legacy marker: gb-accuracy-block
+✅ /about/ has no old generic/shadow-wrapper Astro about markers
+✅ /about/ has no technical scaffold copy
+✅ /articles/ in dist is full-document visual-parity catalog output
+✅ /articles/ has no generic Astro catalog markers
+✅ /articles/ is indexable in dist
+✅ /articles/ canonical is public URL
+✅ /biografii/ in dist is Astro-owned landing/full-document shadow output
+✅ /biografii/ is indexable in dist
+✅ /biografii/ canonical is public URL
+✅ /hard-texts/ in dist is Astro-owned landing/full-document shadow output
+✅ /hard-texts/ is indexable in dist
+✅ /hard-texts/ canonical is public URL
+✅ /pastor-series/ in dist is Astro-owned landing/full-document shadow output
+✅ /pastor-series/ is indexable in dist
+✅ /pastor-series/ canonical is public URL
+✅ /nagornaya/ in dist is Astro-owned landing/full-document shadow output
+✅ /nagornaya/ is indexable in dist
+✅ /nagornaya/ canonical is public URL
+✅ /nagornaya/chast-1/ in dist is Astro-owned landing/full-document shadow output
+✅ /nagornaya/chast-1/ is indexable in dist
+✅ /nagornaya/chast-1/ canonical is public URL
+✅ /nagornaya/chast-2/ in dist is Astro-owned landing/full-document shadow output
+✅ /nagornaya/chast-2/ is indexable in dist
+✅ /nagornaya/chast-2/ canonical is public URL
+✅ /nagornaya/chast-3/ in dist is Astro-owned landing/full-document shadow output
+✅ /nagornaya/chast-3/ is indexable in dist
+✅ /nagornaya/chast-3/ canonical is public URL
+✅ /nagornaya/chast-4/ in dist is Astro-owned landing/full-document shadow output
+✅ /nagornaya/chast-4/ is indexable in dist
+✅ /nagornaya/chast-4/ canonical is public URL
+✅ /nagornaya/chast-5/ in dist is Astro-owned landing/full-document shadow output
+✅ /nagornaya/chast-5/ is indexable in dist
+✅ /nagornaya/chast-5/ canonical is public URL
+✅ /nagornaya/seriya/ in dist is Astro-owned landing/full-document shadow output
+✅ /nagornaya/seriya/ is indexable in dist
+✅ /nagornaya/seriya/ canonical is public URL
+✅ /nagornaya/istochniki/ in dist is Astro-owned landing/full-document shadow output
+✅ /nagornaya/istochniki/ is indexable in dist
+✅ /nagornaya/istochniki/ canonical is public URL
+✅ /nagornaya/nakhodki/ in dist is Astro-owned landing/full-document shadow output
+✅ /nagornaya/nakhodki/ is indexable in dist
+✅ /nagornaya/nakhodki/ canonical is public URL
+✅ /karty/ in dist is Astro-owned landing/full-document shadow output
+✅ /karty/ is indexable in dist
+✅ /karty/ canonical is public URL
+✅ /karty/avraam/ in dist is Astro-owned landing/full-document shadow output
+✅ /karty/avraam/ is indexable in dist
+✅ /karty/avraam/ canonical is public URL
+✅ /karty/ishod/ in dist is Astro-owned landing/full-document shadow output
+✅ /karty/ishod/ is indexable in dist
+✅ /karty/ishod/ canonical is public URL
+✅ /konfessii/ in dist is Astro-owned landing/full-document shadow output
+✅ /konfessii/ is indexable in dist
+✅ /konfessii/ canonical is public URL
+✅ /konfessii/russkij-baptizm/ in dist is Astro-owned landing/full-document shadow output
+✅ /konfessii/russkij-baptizm/ is indexable in dist
+✅ /konfessii/russkij-baptizm/ canonical is public URL
+✅ /map/ in dist is Astro-owned landing/full-document shadow output
+✅ /map/ is indexable in dist
+✅ /map/ canonical is public URL
+✅ /articles/dzhon-gill-spravochnik/ in dist is full-document/shadow-breakout visual output
+✅ /articles/dzhon-gill-spravochnik/ has no generic Astro article markers
+✅ /articles/dzhon-gill-spravochnik/ has no pilot copy
+✅ /articles/dzhon-gill-spravochnik/ is indexable in dist
+✅ /articles/dzhon-gill-spravochnik/ canonical is public URL
+✅ /articles/dzhon-gill-istoricheskiy-kontekst/ in dist is full-document/shadow-breakout visual output
+✅ /articles/dzhon-gill-istoricheskiy-kontekst/ has no generic Astro article markers
+✅ /articles/dzhon-gill-istoricheskiy-kontekst/ has no pilot copy
+✅ /articles/dzhon-gill-istoricheskiy-kontekst/ is indexable in dist
+✅ /articles/dzhon-gill-istoricheskiy-kontekst/ canonical is public URL
+✅ /articles/rimlyanam-7-veruyushchiy-ili-neveruyushchiy/ in dist is full-document/shadow-breakout visual output
+✅ /articles/rimlyanam-7-veruyushchiy-ili-neveruyushchiy/ has no generic Astro article markers
+✅ /articles/rimlyanam-7-veruyushchiy-ili-neveruyushchiy/ has no pilot copy
+✅ /articles/rimlyanam-7-veruyushchiy-ili-neveruyushchiy/ is indexable in dist
+✅ /articles/rimlyanam-7-veruyushchiy-ili-neveruyushchiy/ canonical is public URL
+✅ /articles/kod-da-vinchi/ in dist is full-document/shadow-breakout visual output
+✅ /articles/kod-da-vinchi/ has no generic Astro article markers
+✅ /articles/kod-da-vinchi/ has no pilot copy
+✅ /articles/kod-da-vinchi/ is indexable in dist
+✅ /articles/kod-da-vinchi/ canonical is public URL
+✅ /articles/dzhon-gill-chast-1-chelovek/ in dist is full-document/shadow-breakout visual output
+✅ /articles/dzhon-gill-chast-1-chelovek/ has no generic Astro article markers
+✅ /articles/dzhon-gill-chast-1-chelovek/ has no pilot copy
+✅ /articles/dzhon-gill-chast-1-chelovek/ is indexable in dist
+✅ /articles/dzhon-gill-chast-1-chelovek/ canonical is public URL
+✅ /articles/dzhon-gill-chast-2-uchenyi/ in dist is full-document/shadow-breakout visual output
+✅ /articles/dzhon-gill-chast-2-uchenyi/ has no generic Astro article markers
+✅ /articles/dzhon-gill-chast-2-uchenyi/ has no pilot copy
+✅ /articles/dzhon-gill-chast-2-uchenyi/ is indexable in dist
+✅ /articles/dzhon-gill-chast-2-uchenyi/ canonical is public URL
+✅ /articles/dzhon-gill-chast-3-nasledie/ in dist is full-document/shadow-breakout visual output
+✅ /articles/dzhon-gill-chast-3-nasledie/ has no generic Astro article markers
+✅ /articles/dzhon-gill-chast-3-nasledie/ has no pilot copy
+✅ /articles/dzhon-gill-chast-3-nasledie/ is indexable in dist
+✅ /articles/dzhon-gill-chast-3-nasledie/ canonical is public URL
+✅ /articles/dzhon-gill-chast-4-ekzeget/ in dist is full-document/shadow-breakout visual output
+✅ /articles/dzhon-gill-chast-4-ekzeget/ has no generic Astro article markers
+✅ /articles/dzhon-gill-chast-4-ekzeget/ has no pilot copy
+✅ /articles/dzhon-gill-chast-4-ekzeget/ is indexable in dist
+✅ /articles/dzhon-gill-chast-4-ekzeget/ canonical is public URL
+✅ /articles/krajne-li-isporcheno-serdce/ in dist is full-document/shadow-breakout visual output
+✅ /articles/krajne-li-isporcheno-serdce/ has no generic Astro article markers
+✅ /articles/krajne-li-isporcheno-serdce/ has no pilot copy
+✅ /articles/krajne-li-isporcheno-serdce/ is indexable in dist
+✅ /articles/krajne-li-isporcheno-serdce/ canonical is public URL
+✅ /articles/hermenevticheskaya-otsenka-hristotsentrichnoy-germenevtiki/ in dist is full-document/shadow-breakout visual output
+✅ /articles/hermenevticheskaya-otsenka-hristotsentrichnoy-germenevtiki/ has no generic Astro article markers
+✅ /articles/hermenevticheskaya-otsenka-hristotsentrichnoy-germenevtiki/ has no pilot copy
+✅ /articles/hermenevticheskaya-otsenka-hristotsentrichnoy-germenevtiki/ is indexable in dist
+✅ /articles/hermenevticheskaya-otsenka-hristotsentrichnoy-germenevtiki/ canonical is public URL
+✅ /articles/20-antisovetov-pastoru/ in dist is full-document/shadow-breakout visual output
+✅ /articles/20-antisovetov-pastoru/ has no generic Astro article markers
+✅ /articles/20-antisovetov-pastoru/ has no pilot copy
+✅ /articles/20-antisovetov-pastoru/ is indexable in dist
+✅ /articles/20-antisovetov-pastoru/ canonical is public URL
+✅ Diotrophes route binds all progress carriers to PASTOR_SERIES
+✅ Diotrophes canonical series owner is 35/35 minutes
+✅ Diotrophes native head metadata remains 35 minutes
+✅ Diotrophes native Pagefind and visible byline remain 35 minutes
+✅ Diotrophes published search manifest remains 35 minutes
+✅ Diotrophes built data-gbs2-series=pastor-series
+✅ Diotrophes built data-gbs2-done-min=0
+✅ Diotrophes built data-gbs2-part-min=35
+✅ Diotrophes built data-gbs2-total-min=35
+✅ Diotrophes built Pagefind readTime is 35
+✅ Diotrophes built visible article byline is 35 minutes
+✅ Astro /hard-texts/ imports HardTextsPageChrome
+✅ Astro /hard-texts/ imports HardTextsMain
+✅ Astro /hard-texts/ imports HardTextsPageFooter
+✅ landing imports active book config
+✅ JSON-LD inventory derives from book config
+✅ no no loadLegacyFullDocument (no shadow-wrap)
+✅ no no _legacy fragment import
+✅ no no raw HTML ?raw import
+✅ route profile declares series surface
+✅ route profile declares book shape
+✅ route profile declares series landing
+✅ HardTextsPageChrome.astro
+✅ HardTextsPageFooter.astro
+✅ HardTextsMain.astro
+✅ HardTextsCardsSection.astro
+✅ HardTextsStatsSection.astro
+✅ HardTextsSeriesMapSection.astro
+✅ HardTextsArticleEndBlock.astro
+✅ no _legacy/main.html removed
+✅ no _legacy/body-segment-0.html removed
+✅ no _legacy/body-segment-1.html removed
+✅ page carries native <title>
+✅ page carries native meta description
+✅ page carries native canonical link
+✅ page carries native JSON-LD
+✅ page carries native SITE_CONFIG
+✅ cache-busted assets use shared assetUrl contract
+✅ HardTextsMain preserves semantic main wrapper
+✅ HardTextsMain uses cards component
+✅ HardTextsMain uses stats component
+✅ HardTextsMain uses book timeline component
+✅ HardTextsMain uses terminal SDG block component
+✅ no raw monolithic main import removed
+✅ HardTextsPageChrome preserves navbar chrome
+✅ HardTextsPageChrome owns home-v20 shell
+✅ HardTextsPageChrome owns home-content shell
+✅ HardTextsPageChrome preserves hero section
+✅ HardTextsPageChrome preserves hero title
+✅ hero states four-chapter architecture
+✅ HardTextsPageChrome exposes default slot for Main+Footer
+✅ HardTextsPageChrome preserves scroll-top button
+✅ HardTextsPageChrome keeps runtime scripts is:inline
+✅ HardTextsPageFooter preserves footer
+✅ HardTextsPageFooter preserves accuracy aside
+✅ content marker (cards): Основа книги
+✅ content marker (cards): Крайне ли испорчено моё сердце — если я уже верующий?
+✅ content marker (cards): Римлянам 7: верующий, неверующий или человек под законом?
+✅ content marker (cards): Новое сердце: как Бог меняет то, что мы не смогли исправить
+✅ content marker (cards): Сердце и Дух: как Бог живёт в том, что Сам оживил
+✅ stats derive from active series config
+✅ content marker (series map): Карта книги
+✅ book map includes fourth chapter
+✅ content marker (article end): Soli Deo Gloria
+✅ no retired pilot marker: 3 части
+✅ no retired pilot marker: 2 опубликованы
+✅ no retired pilot marker: 53 минуты
+✅ no retired pilot marker: Карта серии
+✅ tma shared TOC matches the exact 12-section article order
+✅ tma TOC has exactly one current row on #pered-bogom
+✅ tma body H2 anchors and labels match the shared TOC
+✅ tma canonical series time is 34 minutes
+✅ reference-only Tma MDX mirrors the canonical 34-minute duration
+✅ no retired Tma MDX duration
+✅ tma Pagefind time is 34 minutes
+✅ tma visible article time is 34 minutes
+✅ tma SITE_CONFIG time is 34 minutes
+✅ tma route reads progress from canonical series page data
+✅ tma native Astro route remains the sole publication owner; reference MDX is non-publishing
+✅ tma published search manifest uses the native 34-minute owner
+✅ no no chapter-lead progress reused for extra articles
+✅ no no core-only total for extra articles
+✅ extra articles use their own cumulative progress
+✅ all 24 heart-book pages have canonical integer minutes
+✅ book sequence contains 24 unique pages and no chapter headings
+✅ book progress is strictly cumulative across every article
+✅ full heart-book reading total is exactly 727 minutes
+✅ last page completes progress exactly at 727 minutes
+✅ all 24 book wrappers use the canonical progress owner
+✅ all 24 built book progress carriers match the cumulative sequence
+✅ tma visible modified date is 30 July 2026
+✅ no retired visible modified date
+✅ tma Open Graph and JSON-LD modified timestamps agree on 30 July 2026
+✅ tma SITE_CONFIG modified date is 30 July 2026
+✅ no retired machine modified timestamp
+✅ no retired SITE_CONFIG modified date
+✅ Rogers Pleurisie is translated as плеврит
+✅ no retired mistranslation of Pleurisie
+✅ Rogers 1691 Google Books scan is primary provenance
+✅ Rogers advice 1 has printed and PDF locator
+✅ Rogers advice 5 has printed and PDF locator
+✅ Rogers advice 6 has printed and PDF locator
+✅ Michigan EEBO-TCP is classified as a transcription aid
+✅ Michigan transcription does not replace scan provenance
+✅ durable Rogers scan provenance record
+✅ no forbidden page marker: import BaseLayout
+✅ no forbidden main marker: import BaseLayout
+✅ no forbidden page marker: <BaseLayout
+✅ no forbidden main marker: <BaseLayout
+✅ no forbidden page marker: astro-card-grid
+✅ no forbidden main marker: astro-card-grid
+
+HARD-TEXTS VISUAL PARITY AUDIT
+✅ /hard-texts/ is a strict-native book landing with no legacy transport or retired three-part markers
+✅ heart-book source and built progress parity
+✅ /dev/astro-test/ absent from production-like dist
+✅ /dev/article-mdx-pilot/ absent from production-like dist
+✅ dist HTML CSP meta present on every HTML document
+✅ dist CSP includes form-action 'self' on every CSP meta
+✅ sw.js precache assets resolve in dist (40, pagefind required)
+✅ sw.js PRECACHE_ASSETS is synchronized with cache-bust-assets.js (lazy set excluded by design)
+✅ Pagefind index present in dist
+✅ Pagefind page_count matches data-pagefind-body pages (106)
+✅ Pagefind source pages include required Astro public routes (44)
+✅ Pagefind source pages exclude dev routes
+
+ℹ️ durable report: reports/dist-publication-audit.json
+✅ dist publication audit passed
