@@ -28,8 +28,10 @@ python3 scripts/check_matrix_coverage.py --project projects/gb-is-my-strength
 python3 scripts/check_auditrepo_structure.py
 ```
 
-The coverage check passes locally on the patched tree: `matrix: 35 active ids … OK: compact active
-matrix coverage checks passed`; the structure check prints `PASS`.
+Verified on a fresh `--depth 1` clone of the current AuditRepo `main` (`221c7d9`, unchanged on
+2026-12-17): `git am` applies with no conflicts, `check_matrix_coverage.py --project
+projects/gb-is-my-strength` prints `matrix: 35 active ids … OK: compact active matrix coverage checks
+passed`, and `check_auditrepo_structure.py` prints `PASS`.
 
 ## What the change does
 

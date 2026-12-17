@@ -1,0 +1,163 @@
+{
+  "dist": "/tmp/dist73/dist",
+  "totals": {
+    "routes": 14,
+    "withPage": 10,
+    "withPayload": 2,
+    "pagesWithoutPayload": [
+      "/karty/early-church/",
+      "/karty/maccabim/",
+      "/karty/melachim/",
+      "/karty/pavel/",
+      "/karty/revelation/",
+      "/karty/shoftim/",
+      "/karty/shvatim/",
+      "/karty/yeshua/"
+    ],
+    "payloadWithoutPage": [],
+    "routeJsonWithoutPage": [
+      "/karty/nachalo/"
+    ],
+    "claims": 18,
+    "orphanBuckets": [
+      "/karty/avraam/ carchemish"
+    ],
+    "missingSources": [],
+    "cardsWithoutSources": [],
+    "duplicates": [],
+    "unusedSources": 0,
+    "droppedClaims": [
+      "/karty/avraam/ bethel-beitin-candidate (candidate)",
+      "/karty/avraam/ sodom-southern-basin-candidate (candidate)"
+    ]
+  },
+  "rows": [
+    {
+      "route": "/karty/_data/",
+      "page": false,
+      "routeJson": false
+    },
+    {
+      "route": "/karty/_engine/",
+      "page": false,
+      "routeJson": false
+    },
+    {
+      "route": "/karty/_shared/",
+      "page": false,
+      "routeJson": false
+    },
+    {
+      "route": "/karty/avraam/",
+      "page": true,
+      "routeJson": true,
+      "payload": true,
+      "schema": "1.1.0",
+      "counts": {
+        "places": 22,
+        "mapCards": 1,
+        "byPlaceKeys": 9,
+        "claims": 17,
+        "sources": 40,
+        "placesWithCards": 8
+      },
+      "integrity": {
+        "orphanBuckets": [
+          "carchemish"
+        ],
+        "duplicateClaims": [],
+        "missingSources": [],
+        "unusedSources": [],
+        "cardsWithoutSources": [],
+        "registryClaimsForMap": 11,
+        "droppedClaims": [
+          {
+            "id": "bethel-beitin-candidate",
+            "status": "candidate"
+          },
+          {
+            "id": "sodom-southern-basin-candidate",
+            "status": "candidate"
+          }
+        ]
+      }
+    },
+    {
+      "route": "/karty/early-church/",
+      "page": true,
+      "routeJson": true,
+      "payload": false
+    },
+    {
+      "route": "/karty/ishod/",
+      "page": true,
+      "routeJson": true,
+      "payload": true,
+      "schema": "1.1.0",
+      "counts": {
+        "places": 11,
+        "mapCards": 1,
+        "byPlaceKeys": 0,
+        "claims": 1,
+        "sources": 4,
+        "placesWithCards": 0
+      },
+      "integrity": {
+        "orphanBuckets": [],
+        "duplicateClaims": [],
+        "missingSources": [],
+        "unusedSources": [],
+        "cardsWithoutSources": [],
+        "registryClaimsForMap": 1,
+        "droppedClaims": []
+      }
+    },
+    {
+      "route": "/karty/maccabim/",
+      "page": true,
+      "routeJson": true,
+      "payload": false
+    },
+    {
+      "route": "/karty/melachim/",
+      "page": true,
+      "routeJson": true,
+      "payload": false
+    },
+    {
+      "route": "/karty/nachalo/",
+      "page": false,
+      "routeJson": true
+    },
+    {
+      "route": "/karty/pavel/",
+      "page": true,
+      "routeJson": true,
+      "payload": false
+    },
+    {
+      "route": "/karty/revelation/",
+      "page": true,
+      "routeJson": true,
+      "payload": false
+    },
+    {
+      "route": "/karty/shoftim/",
+      "page": true,
+      "routeJson": true,
+      "payload": false
+    },
+    {
+      "route": "/karty/shvatim/",
+      "page": true,
+      "routeJson": true,
+      "payload": false
+    },
+    {
+      "route": "/karty/yeshua/",
+      "page": true,
+      "routeJson": true,
+      "payload": false
+    }
+  ]
+}
