@@ -651,6 +651,33 @@ async function checkVisibleLegacy(name, driver, base) {
       parent.style.display='none';data.displayAncestor=positional();parent.style.display='';
       parent.inert=true;data.inertAncestor=positional();parent.inert=false;
       data.restoredPositional=positional();
+      const phrase='Start of the quotation. The word is trustworthy and worthy of acceptance. End of the quotation.';
+      const cases=[
+        ['standalone', '<p>'+phrase+'</p>'],
+        ['compact quote', '<blockquote><p>'+phrase+'</p></blockquote>'],
+        ['whitespace quote', '<blockquote>\n<p>'+phrase+'</p>\n</blockquote>'],
+        ['nested list', '<ul><li><p>'+phrase+'</p></li></ul>'],
+      ];
+      const nested=document.createElement('article');article.after(nested);
+      try{
+        for(const [label,markup] of cases){
+          for(const [start,end] of [[0,phrase.length],[12,37]]){
+            nested.innerHTML=markup;
+            const node=nested.querySelector('p').firstChild;
+            const r=document.createRange();r.setStart(node,start);r.setEnd(node,end);
+            sel.removeAllRanges();sel.addRange(r);
+            const captured=window.GBReaderAnchors.capture(nested);
+            sel.removeAllRanges();
+            if(!captured)throw Error('nested capture failed: '+label);
+            const resolved=window.GBReaderAnchors.resolve(nested,captured.anchor);
+            if(!resolved||resolved.startContainer!==node||resolved.endContainer!==node||resolved.startOffset!==start||resolved.endOffset!==end)throw Error('nested exact resolution failed: '+label+' '+start);
+            if(label==='standalone'){
+              nested.insertAdjacentHTML('beforeend','<p>'+phrase+'</p>');
+              if(window.GBReaderAnchors.resolve(nested,captured.anchor))throw Error('distinct duplicate must remain ambiguous');
+            }
+          }
+        }
+      }finally{sel.removeAllRanges();nested.remove();}
       const details=article.querySelector('#native-details');
       details.open=true;data.openDetails=!!resolve('Закрытое содержание');details.open=false;
       article.querySelector('details').open=true;

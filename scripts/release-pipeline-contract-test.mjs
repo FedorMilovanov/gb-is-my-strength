@@ -5,6 +5,9 @@ import path from 'node:path';
 import os from 'node:os';
 import { spawnSync } from 'node:child_process';
 import { fileURLToPath } from 'node:url';
+import { createHash } from 'node:crypto';
+import { inspectTransition, createLiveReader, runPreflight } from './sw-release-generation-preflight.mjs';
+import { prepareReleaseCandidate } from './release-candidate-lib.mjs';
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const read = (p) => fs.readFileSync(path.join(ROOT, p), 'utf8');
@@ -201,6 +204,25 @@ export function validate({ workflow, candidateWorkflow, genealogyScope, diagnost
   has('candidate checks public hidden inventory', candidateWorkflow, "assertPublicPagesTree('dist')");
   has('candidate compares complete packed tree', step(buildJob, 'Verify Pages packing on production-like candidate'), 'assert.deepEqual(actual, expected);');
   has('release checks public hidden inventory before sealing', library, "console.log('Public hidden entries:', assertPublicPagesTree(dist));");
+  const swStage = step(j.readiness, 'Stage immutable verification tools from trusted control plane');
+  matches('SW preflight tool staged from control plane', swStage, /^\s+sw-release-generation-preflight\.mjs \\$/m);
+  has('SW preflight syntax checked', swStage, 'node --check release-tools/sw-release-generation-preflight.mjs');
+  const swGate = step(j.deploy, 'Verify live service worker generation transition');
+  has('SW preflight repository bound', swGate, "EXPECTED_REPOSITORY: ${{ github.repository }}");
+  has('SW preflight release bound', swGate, "EXPECTED_RELEASE_SHA: ${{ needs.readiness.outputs.release_sha }}");
+  has('SW preflight control bound', swGate, "EXPECTED_CONTROL_PLANE_SHA: ${{ needs.readiness.outputs.control_plane_sha }}");
+  has('SW preflight run bound', swGate, "EXPECTED_RUN_ID: ${{ github.run_id }}");
+  has('SW preflight producer bound', swGate, "EXPECTED_RUN_ATTEMPT: ${{ needs.readiness.outputs.producer_attempt }}");
+  has('SW preflight digest bound', swGate, "EXPECTED_CANDIDATE_DIGEST: ${{ needs.readiness.outputs.candidate_digest }}");
+  matches('SW preflight invocation bound', swGate, /^ {8}run: node release-tools\/sw-release-generation-preflight\.mjs$/m);
+  matches('SW preflight shell bound', swGate, /^ {8}shell: bash$/m);
+  if (count(swGate, /^ {8}run[ \t]*:/gm) !== 1 || count(swGate, /^ {8}shell[ \t]*:/gm) !== 1) p.push('SW preflight requires one canonical run and explicit Bash shell');
+  if (!before(j.deploy, 'Verify Pages archive matches certified tree', 'Verify live service worker generation transition') ||
+      !before(j.deploy, 'Wait for exact Pages artifact API visibility', 'Verify live service worker generation transition') ||
+      !before(j.deploy, 'Verify live service worker generation transition', 'Revalidate authorized main immediately before Pages') ||
+      /\n\s+(?:if:|continue-on-error:)/.test(swGate)) p.push('SW generation gate missing, waivable or out of order');
+  if (count(j.deploy, /^ {8}run: node release-tools\/sw-release-generation-preflight\.mjs$/gm) !== 1) p.push('SW preflight must have exactly one invocation');
+
   const authorization = step(j.deploy, 'Revalidate authorized main immediately before Pages');
   has('publication checks live main', authorization, 'git ls-remote --exit-code --refs');
   has('publication binds exact ref response', authorization, 'refs/heads/main');
@@ -208,6 +230,7 @@ export function validate({ workflow, candidateWorkflow, genealogyScope, diagnost
   has('publication binds readiness control', authorization, 'EXPECTED_CONTROL_PLANE_SHA');
   if (!before(j.deploy, 'Revalidate authorized main immediately before Pages', 'Deploy exact candidate to GitHub Pages')) p.push('publication freshness proof missing or too late');
   const pagesDeploy = step(j.deploy, 'Deploy exact candidate to GitHub Pages');
+  if (/\n\s+(?:if:|continue-on-error:)/.test(authorization) || /\n\s+(?:if:|continue-on-error:)/.test(pagesDeploy)) p.push('Pages authorization/deploy may bypass failed SW gate');
   has('Pages deploy consumes exact artifact', pagesDeploy, 'artifact_name: ${{ env.PAGES_ARTIFACT_NAME }}');
 
   if (/CLOUDFLARE_(?:API_TOKEN|ZONE_ID)|cloudflare-release-purge|Purge Cloudflare release cache/.test(workflow)) {
@@ -365,6 +388,135 @@ const sources = {
   indexNow: read('scripts/build-indexnow-urls.js'),
 };
 assert.deepEqual(validate(sources), []);
+
+// Execute the actual preflight implementation, including its certified-tree binding.
+const swHash = (b) => 'sha256:' + createHash('sha256').update(b).digest('hex');
+const swRecord = (b) => ({ path: '/sw.js', bytes: b.length, sha256: swHash(b) });
+const swSource = (v, suffix = '') => Buffer.from("'use strict';\n\nconst CACHE_VERSION = 'gb-v" + v + "-test-20261217';\n" + suffix);
+const swOld = swSource(263);
+const swForward = swSource(264);
+const swPointer = {
+  schemaVersion: 3, repository: 'FedorMilovanov/gb-is-my-strength',
+  releaseSha: 'a'.repeat(40), controlPlaneSha: 'a'.repeat(40),
+  immutablePath: '/deployments/' + 'a'.repeat(40) + '/11-1.json',
+  workflow: { name: 'Deploy to GitHub Pages', stage: 'readiness', controlPlaneSha: 'a'.repeat(40), runId: 11, runAttempt: 1, eventName: 'push' },
+  artifact: { candidateId: 'a'.repeat(40) + ':11-1', digest: 'sha256:' + 'c'.repeat(64) },
+};
+const swManifest = { ...swPointer, schemaVersion: 4, artifact: { ...swPointer.artifact, algorithm: 'sha256-canonical-pages-tree-v1', bytes: 100, files: 4 }, criticalAssets: { serviceWorker: swRecord(swOld) } };
+const jsonBytes = (x) => Buffer.from(JSON.stringify(x));
+const alter = (x, fn) => { const y = structuredClone(x); fn(y); return jsonBytes(y); };
+const swFixture = (patch = {}) => {
+  let count = 0;
+  return async (url) => {
+    if (url === '/deployments/current.json') return (++count === 2 ? patch.second : undefined) ?? patch.pointer ?? jsonBytes(swPointer);
+    if (url === swPointer.immutablePath) return patch.manifest ?? jsonBytes(swManifest);
+    if (url === '/sw.js') return patch.worker ?? swOld;
+    throw new Error('unexpected path ' + url);
+  };
+};
+const swCandidate = (b, historic = false, record = swRecord(b)) => ({
+  repository: swPointer.repository, releaseSha: 'd'.repeat(40),
+  controlPlaneSha: (historic ? 'e' : 'd').repeat(40), criticalAssets: { serviceWorker: record },
+});
+const swCases = [
+  ['identical worker', true, {}, swOld],
+  ['forward worker', true, {}, swForward],
+  ['identical historical worker', true, {}, swOld, true],
+  ['changed historical worker', false, {}, swForward, true],
+  ['same generation changed bytes', false, {}, swSource(263, '// change')],
+  ['same ordinal renamed', false, {}, Buffer.from(swOld.toString().replace('-test-', '-renamed-'))],
+  ['lower ordinal', false, {}, swSource(262)],
+  ['huge ordinal', false, {}, swSource('9999999999999999999')],
+  ['missing pointer', false, { pointer: Buffer.alloc(0) }, swOld],
+  ['malformed pointer', false, { pointer: Buffer.from('<html>') }, swOld],
+  ['wrong workflow event', false, { pointer: alter(swPointer, x => x.workflow.eventName = 'schedule') }, swOld],
+  ['automatic two-SHA mismatch', false, { pointer: alter(swPointer, x => { x.controlPlaneSha = 'b'.repeat(40); x.workflow.controlPlaneSha = x.controlPlaneSha; }) }, swOld],
+  ['wrong pointer schema', false, { pointer: alter(swPointer, x => x.schemaVersion = 2) }, swOld],
+  ['wrong repository', false, { pointer: alter(swPointer, x => x.repository = 'other/repo') }, swOld],
+  ['invalid SHA', false, { pointer: alter(swPointer, x => x.releaseSha = 'main') }, swOld],
+  ['foreign manifest path', false, { pointer: alter(swPointer, x => x.immutablePath = 'https://other.invalid/file') }, swOld],
+  ['bad pointer run', false, { pointer: alter(swPointer, x => x.workflow.runId = 0) }, swOld],
+  ['bad pointer digest', false, { pointer: alter(swPointer, x => x.artifact.digest = 'bad') }, swOld],
+  ['mixed manifest SHA', false, { manifest: alter(swManifest, x => x.releaseSha = 'f'.repeat(40)) }, swOld],
+  ['mixed manifest workflow', false, { manifest: alter(swManifest, x => x.workflow.runAttempt = 2) }, swOld],
+  ['mixed manifest digest', false, { manifest: alter(swManifest, x => x.artifact.digest = 'sha256:' + 'f'.repeat(64)) }, swOld],
+  ['missing live worker record', false, { manifest: alter(swManifest, x => delete x.criticalAssets.serviceWorker) }, swOld],
+  ['foreign live worker path', false, { manifest: alter(swManifest, x => x.criticalAssets.serviceWorker.path = '/other.js') }, swOld],
+  ['live byte mismatch', false, { worker: Buffer.concat([swOld, Buffer.from('//extra')]) }, swOld],
+  ['live hash mismatch', false, { worker: swForward }, swOld],
+  ['moving live pointer', false, { second: alter(swPointer, x => x.artifact.digest = 'sha256:' + 'f'.repeat(64)) }, swOld],
+  ['missing generation', false, {}, Buffer.from("'use strict';\n")],
+  ['comment-only fake generation', false, {}, Buffer.concat([Buffer.from('/*\n'), swForward, Buffer.from('*/')])],
+  ['string-only fake generation', false, {}, Buffer.from('const dummy = ' + JSON.stringify(swForward.toString()))],
+  ['duplicate generation', false, {}, Buffer.concat([swForward, Buffer.from("{const CACHE_VERSION = 'gb-v265-test-20261217';}")])],
+  ['invalid JS', false, {}, swSource(264, '{')],
+  ['candidate wrong digest', false, {}, swForward, false, swRecord(swOld)],
+  ['candidate wrong path', false, {}, swForward, false, { ...swRecord(swForward), path: '/other.js' }],
+];
+for (const [name, pass, patch, b, historic, record] of swCases) {
+  const operation = inspectTransition({ read: swFixture(patch), candidateBytes: b, candidateManifest: swCandidate(b, historic, record) });
+  if (pass) assert.equal((await operation).result, 'PASS', name);
+  else await assert.rejects(operation, undefined, name);
+}
+await assert.rejects(inspectTransition({ read: async () => { throw new Error('HTTP unavailable'); }, candidateBytes: swOld, candidateManifest: swCandidate(swOld) }), /HTTP unavailable/);
+let requests = [];
+const httpRead = createLiveReader(async (url, opts) => {
+  requests.push(url.href);
+  assert.equal(url.origin, 'https://gospod-bog.ru');
+  assert.equal(opts.redirect, 'error');
+  assert.equal(opts.cache, 'no-store');
+  assert.ok(opts.signal instanceof AbortSignal);
+  return { status: 200, url: url.href, body: [Buffer.from('ok')] };
+});
+assert.equal((await httpRead('/sw.js')).toString(), 'ok');
+await httpRead('/sw.js');
+assert.notEqual(requests[0], requests[1]);
+await assert.rejects(httpRead('https://other.invalid/sw.js'));
+for (const [name, factory] of [
+  ['non-200', url => ({ status: 503, url: url.href, body: [Buffer.from('x')] })],
+  ['redirect', url => ({ status: 200, url: 'https://other.invalid/sw.js', body: [Buffer.from('x')] })],
+  ['empty', url => ({ status: 200, url: url.href, body: [] })],
+  ['oversize', url => ({ status: 200, url: url.href, body: [Buffer.alloc(2 * 1024 * 1024 + 1)] })],
+]) await assert.rejects(createLiveReader(async url => factory(url))('/sw.js'), undefined, name);
+await assert.rejects(runPreflight({ dist: 'does-not-exist', env: {}, read: swFixture() }), /expected repository/);
+console.log('SW release generation: PASS (' + swCases.length + ' transition fixtures, HTTP controls and missing identity control).');
+
+const swTreeRoot = fs.mkdtempSync(path.join(os.tmpdir(), 'gb-sw-preflight-tree-'));
+try {
+  const dist = path.join(swTreeRoot, 'dist');
+  const writeFixture = (rel, bytes) => {
+    const target = path.join(swTreeRoot, rel);
+    fs.mkdirSync(path.dirname(target), { recursive: true });
+    fs.writeFileSync(target, bytes);
+  };
+  writeFixture('data/release-toolchain.json', sources.toolchain);
+  writeFixture('data/route-profiles/test.json', '{}');
+  writeFixture('package-lock.json', '{}');
+  for (const rel of ['.nojekyll', 'index.html', 'sitemap.xml', 'feed.xml', 'pagefind/pagefind.js', 'js/floating-cluster-controller.js', 'js/vosk-tts-engine.js', 'js/vosk-tts-worker.js', 'css/tts-download-notice.css']) writeFixture('dist/' + rel, 'test');
+  writeFixture('dist/sw.js', swForward);
+  const sealed = prepareReleaseCandidate({
+    root: swTreeRoot, dist, repository: swPointer.repository,
+    releaseSha: 'd'.repeat(40), controlPlaneSha: 'd'.repeat(40),
+    runId: 20, runAttempt: 2, eventName: 'push',
+    actualNodeVersion: 'v22.23.4', actualNpmVersion: '10.9.9',
+  });
+  const env = {
+    EXPECTED_REPOSITORY: swPointer.repository, EXPECTED_RELEASE_SHA: 'd'.repeat(40),
+    EXPECTED_CONTROL_PLANE_SHA: 'd'.repeat(40), EXPECTED_RUN_ID: '20', EXPECTED_RUN_ATTEMPT: '2',
+    EXPECTED_CANDIDATE_DIGEST: sealed.manifest.artifact.digest,
+  };
+  assert.equal((await runPreflight({ dist, env, read: swFixture() })).transition, 'forward');
+  await assert.rejects(runPreflight({ dist, env: { ...env, EXPECTED_RUN_ATTEMPT: '3' }, read: swFixture() }), /attempt/i);
+  await assert.rejects(runPreflight({ dist, env: { ...env, EXPECTED_CANDIDATE_DIGEST: 'sha256:' + '0'.repeat(64) }, read: swFixture() }), /candidate digest mismatch/);
+  writeFixture('dist/sw.js', swOld);
+  await assert.rejects(runPreflight({ dist, env, read: swFixture() }), /tree digest mismatch/);
+  writeFixture('dist/sw.js', swForward);
+  writeFixture('dist/feed.xml', 'tampered elsewhere');
+  await assert.rejects(runPreflight({ dist, env, read: swFixture() }), /tree digest mismatch/);
+  console.log('SW preflight certified tree binding: 5/5 PASS (fixture provenance, producer, digest and tampering).');
+} finally { fs.rmSync(swTreeRoot, { recursive: true, force: true }); }
+
+
 
 // Execute the actual report consumer from the workflow, without a browser/build.
 const crawlStep = step(candidateJob(sources.ttsWorkflow, 'browser-contract'), 'Crawl every production-like TTS route');
@@ -771,6 +923,22 @@ const mutations = [
   ['genealogy rename detection enabled', { ...sources, genealogyScope: sources.genealogyScope.replace('--no-renames', '--find-renames') }],
   ['genealogy PR merge-base lost', { ...sources, genealogyScope: sources.genealogyScope.replace('git merge-base --all', 'git rev-parse') }],
 
+  ['Pages deploy bypasses failed SW gate', { ...sources, workflow: mutateStep(sources.workflow, 'Deploy exact candidate to GitHub Pages', '        id: deploy_pages', '        if: always()\n        id: deploy_pages') }],
+  ['Pages authorization waivable', { ...sources, workflow: mutateStep(sources.workflow, 'Revalidate authorized main immediately before Pages', '        shell: bash', '        continue-on-error: true\n        shell: bash') }],
+  ['SW gate invocation removed', { ...sources, workflow: mutateStep(sources.workflow, 'Verify live service worker generation transition', 'run: node release-tools/sw-release-generation-preflight.mjs', 'run: echo bypass') }],
+  ["SW gate shell failure masked", { ...sources, workflow: mutateStep(sources.workflow, 'Verify live service worker generation transition', "run: node release-tools/sw-release-generation-preflight.mjs", "run: node release-tools/sw-release-generation-preflight.mjs || true") }],
+  ["SW gate backgrounded", { ...sources, workflow: mutateStep(sources.workflow, 'Verify live service worker generation transition', "run: node release-tools/sw-release-generation-preflight.mjs", "run: node release-tools/sw-release-generation-preflight.mjs &") }],
+  ["SW gate exit status overwritten", { ...sources, workflow: mutateStep(sources.workflow, 'Verify live service worker generation transition', "run: node release-tools/sw-release-generation-preflight.mjs", "run: node release-tools/sw-release-generation-preflight.mjs; exit 0") }],
+  ["SW gate invocation only in comment", { ...sources, workflow: mutateStep(sources.workflow, 'Verify live service worker generation transition', "run: node release-tools/sw-release-generation-preflight.mjs", "run: echo skipped # run: node release-tools/sw-release-generation-preflight.mjs") }],
+  ["SW gate duplicate run key", { ...sources, workflow: mutateStep(sources.workflow, 'Verify live service worker generation transition', "run: node release-tools/sw-release-generation-preflight.mjs", "run: node release-tools/sw-release-generation-preflight.mjs\n        run: echo skipped") }],
+  ["SW gate custom shell override", { ...sources, workflow: mutateStep(sources.workflow, 'Verify live service worker generation transition', "        shell: bash", "        shell: bash -c 'exit 0' {0}") }],
+  ["SW gate explicit shell removed", { ...sources, workflow: mutateStep(sources.workflow, 'Verify live service worker generation transition', "        shell: bash\n", "") }],
+  ["SW gate duplicate shell key", { ...sources, workflow: mutateStep(sources.workflow, 'Verify live service worker generation transition', "        shell: bash", "        shell: bash\n        shell: echo {0}") }],
+  ['SW gate inherits custom job shell', { ...sources, workflow: mutateStep(sources.workflow, 'Verify live service worker generation transition', '        shell: bash\n', '').replace('\n  deploy:\n', '\n  deploy:\n    defaults:\n      run:\n        shell: echo {0}\n') }],
+  ['SW gate waivable', { ...sources, workflow: mutateStep(sources.workflow, 'Verify live service worker generation transition', '        env:', '        continue-on-error: true\n        env:') }],
+  ['SW gate before archive', { ...sources, workflow: sources.workflow.replace('Verify live service worker generation transition', '__SW__').replace('Verify Pages archive matches certified tree', 'Verify live service worker generation transition').replace('__SW__', 'Verify Pages archive matches certified tree') }],
+  ['SW gate producer rebound', { ...sources, workflow: mutateStep(sources.workflow, 'Verify live service worker generation transition', "EXPECTED_RUN_ATTEMPT: ${{ needs.readiness.outputs.producer_attempt }}", "EXPECTED_RUN_ATTEMPT: ${{ github.run_attempt }}") }],
+  ['SW gate staged tool omitted', { ...sources, workflow: sources.workflow.replace(/^\s+sw-release-generation-preflight\.mjs \\$/m, '') }],
   ['push ownership removed', { ...sources, workflow: sources.workflow.replace('  push:\n', '  push-disabled:\n') }],
   ['running release cancellation reintroduced', { ...sources, workflow: sources.workflow.replace('cancel-in-progress: false', 'cancel-in-progress: true') }],
   ['IndexNow regresses to adjacent commit', { ...sources, workflow: sources.workflow.replace('git diff --name-only "$LIVE_SHA" "$AFTER_SHA"', 'git diff --name-only HEAD~1 HEAD') }],

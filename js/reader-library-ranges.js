@@ -197,7 +197,8 @@ export function createRangeRuntime({normalizeText,quotes,gbHighlightPath,gbHighl
         at++;
       }
     }
-    return candidates.length===1?candidates[0]:null;
+    const distinct=candidates.filter((r,i)=>!candidates.slice(0,i).some(other=>sameRange(r,other)));
+    return distinct.length===1?distinct[0]:null;
     };
   }
   function resolve(article,anchor){return resolution(article)(anchor)}
