@@ -4,7 +4,6 @@ import { createServer } from 'node:http';
 import { readFile, mkdir } from 'node:fs/promises';
 import { resolve, extname, join, sep } from 'node:path';
 import { chromium } from 'playwright';
-import { isPublishedRoute } from '../src/lib/editorial-update-admission.mjs';
 
 const root = process.cwd();
 const dist = resolve(root, 'dist');
@@ -12,7 +11,15 @@ const ledger = JSON.parse(await readFile(resolve(root, 'data/editorial-updates.j
 const manifest = JSON.parse(await readFile(resolve(root, 'data/search-manifest.json'), 'utf8'));
 const ownership = JSON.parse(await readFile(resolve(root, 'migration/page-ownership.json'), 'utf8'));
 const published = ledger.entries.filter(e => e.status === 'published').sort((a, b) => Date.parse(b.date) - Date.parse(a.date));
-const expectedCatalog = manifest.items.filter(i => i.type === 'article' && isPublishedRoute(i, ownership.routes[String(i.url || '').split('#')[0]])).map(i => i.url).sort();
+const eventsFor = route => route === '/' ? published.slice(0, 5) : published;
+const kindCounts = events => new Map([...new Set(events.map(e => e.kind))].map(kind => [kind, events.filter(e => e.kind === kind).length]));
+const counterText = (index, count) => `${index + 1} / ${count}`;
+// Independent browser oracle: do not import the Product admission function.
+const expectedCatalog = manifest.items.filter(item => {
+  const owner = ownership.routes[String(item.url || '').split('#')[0]];
+  return item.type === 'article' && owner?.status === 'production-dist' &&
+    ![item, owner].some(record => ['status', 'publicationStatus', 'publicationGate'].some(field => record?.[field] === 'PUBLICATION_HOLD'));
+}).map(i => i.url).sort();
 const latestByRoute = new Map();
 for (const e of published) if (!latestByRoute.has(e.articleUrl)) latestByRoute.set(e.articleUrl, e);
 const publicationDates = manifest.items.filter(i => expectedCatalog.includes(i.url) && !latestByRoute.has(i.url) && Number.isFinite(Date.parse(i.publishedTime)))
@@ -57,6 +64,7 @@ await new Promise((ok, fail) => server.once('error', fail).listen(0, '127.0.0.1'
 const base = 'http://127.0.0.1:' + server.address().port;
 const browser = await chromium.launch({ headless: true });
 let assertions = 0;
+const profiles = { viewportRoute: 0, breakpoint: 0, noJsArchive: 0, noJsCatalog: 0, catalogFilter: 0, touch: 0 };
 function check(condition, message) { assertions++; assert(condition, message); }
 
 try {
@@ -79,9 +87,15 @@ try {
       const counterSelector = isHome ? '[data-ed-counter]' : '[data-update-counter]';
       const nextSelector = isHome ? '[data-ed-next]' : '[data-update-next]';
       const allSelector = isHome ? '[data-ed-filter="all"]' : '[data-update-filter="all"]';
-      const correctionSelector = isHome ? '[data-ed-filter="correction"]' : '[data-update-filter="correction"]';
+      const events = eventsFor(route);
       const container = page.locator(rootSelector);
-      check(await container.count() === 1, width + ' ' + route + ' archive exists');
+      profiles.viewportRoute++;
+      check(await container.count() === (isHome && !events.length ? 0 : 1), width + ' ' + route + ' archive presence');
+      if (!events.length) {
+        if (!isHome) check(await container.getByText('Пока нет опубликованных содержательных обновлений.', { exact: true }).isVisible(), width + ' empty archive');
+        await page.close();
+        continue;
+      }
       if (!isHome) {
         const bounds = await page.locator('main.astro-main--editorial-updates').boundingBox();
         check(Boolean(bounds) && bounds.x >= -1 && bounds.x + bounds.width <= width + 1,
@@ -120,20 +134,20 @@ try {
       }
       await page.locator(rootSelector + ' img').evaluateAll(images =>
         images.forEach(image => { image.loading = 'eager'; }));
-      await page.waitForTimeout(320);
-      check((await page.locator(rootSelector + ' img').count()) === 2, width + ' ' + route + ' exactly two archive images');
+      check((await page.locator(rootSelector + ' img').count()) === events.length, width + ' ' + route + ' one image per event');
+      await page.waitForFunction(selector => Array.from(document.querySelectorAll(selector + ' img')).every(image => image.complete && image.naturalWidth > 0), rootSelector, { timeout: 10000 });
       const okImages = await page.locator(rootSelector + ' img').evaluateAll(imgs =>
         imgs.every(image => image.complete && image.naturalWidth > 0));
       check(okImages, width + ' ' + route + ' archive images load');
       if (!isHome) check(await page.locator('[data-pagefind-body]').count() === 1,
         width + ' archive Pagefind content marker');
       const counter = page.locator(rootSelector + ' ' + counterSelector);
-      check((await counter.textContent())?.trim() === '1 / 2',
+      check((await counter.textContent())?.trim() === counterText(0, events.length),
         width + ' ' + route + ' initial index');
-      if (mobile) {
+      if (mobile && events.length > 1) {
         await page.locator(rootSelector + ' ' + nextSelector).click();
         await page.waitForTimeout(560);
-        check((await counter.textContent())?.trim() === '2 / 2',
+        check((await counter.textContent())?.trim() === counterText(1, events.length),
           width + ' ' + route + ' next button navigates to second');
         const atSecond = await page.locator(rootSelector + ' ' + viewportSelector).evaluate(el =>
           el.scrollLeft > Math.max(30, el.clientWidth / 2));
@@ -147,15 +161,20 @@ try {
           fullPage: false,
         });
       }
-      const evidenceSelector = isHome ? '[data-ed-filter="new-evidence"]' : '[data-update-filter="new-evidence"]';
-      await page.locator(rootSelector + ' ' + evidenceSelector).click();
-      check((await counter.textContent())?.trim() === '1 / 1',
-        width + ' ' + route + ' new evidence filter');
-      await page.locator(rootSelector + ' ' + correctionSelector).click();
-      check((await counter.textContent())?.trim() === '1 / 1',
-        width + ' ' + route + ' filter correction');
+      const filterAttr = isHome ? 'data-ed-filter' : 'data-update-filter';
+      const entrySelector = isHome ? '[data-ed-entry]' : '[data-update-entry]';
+      for (const [kind, count] of kindCounts(events)) {
+        const filter = container.locator('[' + filterAttr + '="' + kind + '"]');
+        await filter.click();
+        check(await filter.getAttribute('aria-pressed') === 'true', width + ' ' + route + ' selected filter ' + kind);
+        const kindAttr = isHome ? 'data-ed-kind' : 'data-update-kind';
+        const visibleKinds = await container.locator(entrySelector + ':not([hidden])').evaluateAll((nodes, attr) => nodes.map(node => node.getAttribute(attr)), kindAttr);
+        check(visibleKinds.length === count && visibleKinds.every(value => value === kind), width + ' ' + route + ' exact filter membership ' + kind);
+        check((await counter.textContent())?.trim() === counterText(0, count), width + ' ' + route + ' filter counter ' + kind);
+      }
       await page.locator(rootSelector + ' ' + allSelector).click();
-      check((await counter.textContent())?.trim() === '1 / 2',
+      check(await container.locator(entrySelector + ':not([hidden])').count() === events.length, width + ' ' + route + ' filter reset membership');
+      check((await counter.textContent())?.trim() === counterText(0, events.length),
         width + ' ' + route + ' filter reset');
       if (width === 390) {
         await page.evaluate(() => document.documentElement.classList.add('dark'));
@@ -173,6 +192,8 @@ try {
   // Regression: crossing the mobile/desktop breakpoint must not leave the
   // counter on the first record while the scroll track displays the second.
   for (const route of ['/', '/updates/']) {
+    const events = eventsFor(route);
+    if (events.length < 2) continue; // No second slide exists to exercise the resize transition.
     const isHome = route === '/';
     const root = isHome ? '[data-editorial-carousel]' : '[data-update-archive]';
     const viewportSelector = isHome ? '[data-ed-viewport]' : '[data-update-list]';
@@ -184,7 +205,8 @@ try {
       await page.locator(root).scrollIntoViewIfNeeded();
       await page.locator(root + ' ' + nextSelector).click();
       await page.waitForTimeout(160);
-      check((await page.locator(root + ' ' + counterSelector).innerText()).trim() === '2 / 2',
+      profiles.breakpoint++;
+      check((await page.locator(root + ' ' + counterSelector).innerText()).trim() === counterText(1, events.length),
         route + ' selected second card before resize');
       await page.setViewportSize({ width: 1000, height: 844 });
       await page.waitForTimeout(170);
@@ -194,7 +216,7 @@ try {
         left: Math.round(el.scrollLeft),
         counter: document.querySelector(ctr)?.textContent.trim(),
       }), root + ' ' + counterSelector);
-      check(result.counter === '1 / 2' && result.left <= 3,
+      check(result.counter === counterText(0, events.length) && result.left <= 3,
         route + ' breakpoint round-trip keeps counter and slide synchronized: ' + JSON.stringify(result));
     } finally {
       await page.close();
@@ -209,10 +231,13 @@ try {
     });
     try {
       const page = await context.newPage();
-      await page.goto(base + route, { waitUntil: 'domcontentloaded' });
+      const response = await page.goto(base + route, { waitUntil: 'domcontentloaded' });
+      check(response?.ok(), route + ' no-JS archive HTTP');
       const root = route === '/' ? '[data-editorial-carousel]' : '[data-update-archive]';
       const item = route === '/' ? '[data-ed-entry]' : '[data-update-entry]';
-      const expected = route === '/' ? published.slice(0, 5) : published;
+      const expected = eventsFor(route);
+      profiles.noJsArchive++;
+      check(await page.locator(root).count() === (route === '/' && !expected.length ? 0 : 1), route + ' no-JS archive presence');
       const cards = page.locator(root + ' ' + item);
       check(await cards.count() === expected.length, route + ' no-JS complete event inventory');
       const controls = page.locator(root + ' [data-ed-filter], ' + root + ' [data-update-filter], ' + root + ' [data-ed-prev], ' + root + ' [data-ed-next], ' + root + ' [data-update-prev], ' + root + ' [data-update-next]');
@@ -240,6 +265,7 @@ try {
       try {
         const page = await context.newPage();
         const response = await page.goto(base + '/articles/', { waitUntil: 'domcontentloaded' });
+        profiles.noJsCatalog++;
         check(response?.ok(), 'catalog HTTP ' + width);
         const actual = await page.locator('[data-catalog-route]').evaluateAll(nodes => nodes.map(n => n.getAttribute('data-catalog-route')).sort());
         check(JSON.stringify(actual) === JSON.stringify(expectedCatalog), 'catalog complete unique route inventory ' + width);
@@ -269,6 +295,7 @@ try {
           await page.goto(base + '/articles/', { waitUntil: 'domcontentloaded' });
           const filter = page.locator('[data-catalog-filters]');
           await filter.waitFor({ state: 'visible' });
+          profiles.catalogFilter++;
           const visibleRoutes = () => page.locator('[data-catalog-route]:visible').evaluateAll(nodes => nodes.map(n => n.getAttribute('data-catalog-route')).sort());
           const assertMode = async (mode, expected) => {
             check(JSON.stringify(await visibleRoutes()) === JSON.stringify(expected), 'catalog filter ' + mode + ' ' + width + ' ' + colorScheme);
@@ -322,6 +349,7 @@ try {
       const counter = home ? '[data-ed-counter]' : '[data-update-counter]';
       const filter = home ? '[data-ed-filter]' : '[data-update-filter]';
       const name = (home ? 'home' : 'archive') + '-' + width;
+      const events = eventsFor(route);
 
       async function swipe(element, direction) {
         const rect = await element.boundingBox();
@@ -346,26 +374,31 @@ try {
       }
 
       try {
-        await page.goto(base + route, { waitUntil: 'domcontentloaded' });
+        const response = await page.goto(base + route, { waitUntil: 'domcontentloaded' });
+        profiles.touch++;
+        check(response?.ok(), name + ' touch route HTTP');
+        check(await page.locator(root).count() === (home && !events.length ? 0 : 1), name + ' touch archive presence');
+        if (!events.length) continue;
         await page.locator(root).scrollIntoViewIfNeeded();
         const viewport = page.locator(root + ' ' + viewportSelector);
         await page.evaluate(() => document.activeElement?.blur());
-        for (const [direction, expected] of [
-          ['next', '2 / 2'], ['previous', '1 / 2'], ['next', '2 / 2'],
-        ]) {
+        for (const [direction, index] of (events.length > 1 ? [
+          ['next', 1], ['previous', 0], ['next', 1],
+        ] : [])) {
+          const expected = counterText(index, events.length);
           await swipe(viewport, direction);
           await page.waitForTimeout(520);
           const geometry = await viewport.evaluate((el, params) => {
             const visible = Array.from(document.querySelectorAll(
               params.root + ' ' + params.entry + ':not([hidden])'
             ));
-            const pos = params.expected === '2 / 2' ? 1 : 0;
+            const pos = params.index;
             return {
               offset: Math.round(el.scrollLeft),
               desired: Math.round(visible[pos].offsetLeft - visible[0].offsetLeft),
               documentExcess: document.documentElement.scrollWidth - innerWidth,
             };
-          }, { root, entry, expected });
+          }, { root, entry, index });
           check((await page.locator(root + ' ' + counter).textContent())?.trim() === expected,
             name + ' physical ' + direction + ' counter ' + expected);
           check(Math.abs(geometry.offset - geometry.desired) <= 3,
@@ -387,23 +420,25 @@ try {
           const shift = await strip.evaluate(el => el.scrollLeft);
           check(shift >= 10, name + ' finger scrolls the filter strip');
         }
-        const correction = page.locator(root + ' ' + filter.replace(/]$/, '="correction"]'));
-        await correction.scrollIntoViewIfNeeded();
+        const kinds = kindCounts(events);
+        const kind = kinds.has('correction') ? 'correction' : kinds.keys().next().value;
+        const kindButton = page.locator(root + ' ' + filter.replace(/]$/, '="' + kind + '"]'));
+        await kindButton.scrollIntoViewIfNeeded();
         await page.waitForTimeout(100);
-        const rect = await correction.boundingBox();
-        check(Boolean(rect), name + ' correction filter hit target exists');
+        const rect = await kindButton.boundingBox();
+        check(Boolean(rect), name + ' kind filter hit target exists');
         await page.touchscreen.tap(rect.x + rect.width / 2, rect.y + rect.height / 2);
         await page.waitForTimeout(200);
-        check(await correction.getAttribute('aria-pressed') === 'true',
-          name + ' correction filter activated by first touch');
-        check((await page.locator(root + ' ' + counter).textContent())?.trim() === '1 / 1',
-          name + ' touch filter shows only correction');
+        check(await kindButton.getAttribute('aria-pressed') === 'true',
+          name + ' kind filter activated by first touch');
+        check((await page.locator(root + ' ' + counter).textContent())?.trim() === counterText(0, kinds.get(kind)),
+          name + ' touch filter count for ' + kind);
         await page.screenshot({ path: join(report, name + '-touch-filtered.png') });
         await allButton.scrollIntoViewIfNeeded();
         const a = await allButton.boundingBox();
         await page.touchscreen.tap(a.x + a.width / 2, a.y + a.height / 2);
         await page.waitForTimeout(200);
-        check((await page.locator(root + ' ' + counter).textContent())?.trim() === '1 / 2',
+        check((await page.locator(root + ' ' + counter).textContent())?.trim() === counterText(0, events.length),
           name + ' touch resets filter');
 
         const firstEntry = page.locator(root + ' ' + entry + ':not([hidden])').first();
@@ -419,18 +454,17 @@ try {
         }
         await page.touchscreen.tap(linkRect.x + linkRect.width / 2, linkRect.y + linkRect.height / 2);
         // Real page navigation can take longer than a fixed 400ms sleep.
-        await page.waitForURL(url => url.pathname.startsWith('/articles/') && Boolean(url.hash), {
-          timeout: 6000,
-        });
-        check(page.url().includes('/articles/') && page.url().includes('#'),
-          name + ' first touch follows article deep link');
+        const expectedHref = events[0].articleUrl + '#' + events[0].anchor;
+        await page.waitForURL(url => url.pathname + url.hash === expectedHref, { timeout: 6000 });
+        check(new URL(page.url()).pathname + new URL(page.url()).hash === expectedHref,
+          name + ' first touch follows exact article deep link');
       } finally {
         await context.close();
       }
       console.log('PASS touch ' + width + ' ' + route);
     }
   }
-  console.log('EDITORIAL ARCHIVE BROWSER: PASS (' + assertions + ' assertions; 12 viewport-route, 4 native touch, 2 breakpoint, 2 no-JS cases)');
+  console.log('EDITORIAL ARCHIVE BROWSER: PASS (' + assertions + ' assertions; profiles=' + JSON.stringify(profiles) + ')');
 } finally {
   await browser.close();
   await new Promise(resolve => server.close(resolve));
