@@ -7,6 +7,46 @@
 
 ---
 
+## Current operating instructions (W25, 2026-12-17)
+
+This section supersedes older routing, storage, Preview-port, and publication instructions below. The numbered sections are preserved as historical development records; they must not be used as current execution instructions.
+
+**Status:** isolated preview only. Existing draft [PR #2573](https://github.com/FedorMilovanov/gb-is-my-strength/pull/2573). Certified remote head `0c511b3c8f295e146178671cd826386ff7c0a148` on MAIN `b17c05666f3c4479781d4f6b7f8e73eab228b5f7`: 27/27 hosted jobs, 411/411 native browser checks. MAIN later advanced to `e86fac109c7d6888d60c0e4c47925e387daf42ca`. W24 locally aligned candidate `252b8f83cd0b033b04f3c1a94492a68a08497395` passed new release/source contracts; it is not independently full-build/browser/hosted certified. Do not equate historical green CI with a new candidate or publication.
+
+### Active routes and canonical owners
+
+| Route (preview only) | Actual source |
+| --- | --- |
+| `/music-native-preview/iustin/` | `src/pages/music-native-preview/iustin/index.astro` |
+| `/music-worship-arena/` | `music-worship-arena/index.html` |
+| `/music-worship-arena/music/` | `music-worship-arena/music/index.html` |
+| `/music-worship-arena/music/ot/` | `music-worship-arena/music/ot/index.html` |
+| `/music-worship-arena/music/psalms/` | `music-worship-arena/music/psalms/index.html` |
+
+All five profiles are build-only with empty publication participation. The four HTML design sources use shared GBReaderPreferences bootstrap/tokens/runtime; their editorial palettes consume data-reader-theme. The preview dialog delegates focus, inert, Escape and scroll ownership to OverlayRuntime. The native article uses SeriesReaderChrome, ReaderPreferencesHead and defineSeriesConfig; the article body is src/components/music-native-preview/IustinArticleBody.astro. The historical legacy article is only a comparison fixture in scripts/music-worship-arena/fixtures/iustin-legacy.html, not an active route. Do not restore it or its Reader replica. Historical fixed localhost ports below are not current URLs.
+
+### How to reproduce
+
+From the exact candidate, install pinned dependencies in a separate clean disposable checkout of the MAIN SHA required by native-preview/stage.py. Run `python music-worship-arena/native-preview/stage.py --disposable-checkout <separate-checkout>` and the existing native-preview verification scripts; consult their argument parsers. Never stage into production or another writer's checkout. Staging validates and copies canonical source bytes; it does not rewrite theme ownership. Production-like build deliberately excludes both music preview prefixes. Browser diagnostics are not production release evidence.
+
+### Release acceptance ledger (not an authorization to publish)
+
+| Gate | State / required evidence |
+| --- | --- |
+| Shared platform | OPEN: intermittent focus/TOC race [#2576](https://github.com/FedorMilovanov/gb-is-my-strength/issues/2576); diagnostic fix independently reproducible, not yet integrated. |
+| Integration | OPEN: authorized SYSTEM owner and exact integrated source; full current-head CI and browser witnesses, no competing Reader implementation. |
+| Editorial | OPEN: remove demonstration status only after editorial acceptance; confirm Justin sources, claims and translation/quotation rights. Overview text and educational eight-tone diagrams need publication review. |
+| Design | OPEN: owner visual acceptance of the integrated surfaces, not just automated geometry or historical screenshots. Preserve PSALMVS visual direction. |
+| Asset rights | OPEN: publication inventory, documented attribution/licence for the Geneva Psalter 1562 digital copy (DOI 10.3931/e-rara-5796), generated illustrations labelled as illustrations, no claim of authentic artifact. Confirm provider attribution/reuse requirements and notification if requested. No archive notification has been sent in this lane. |
+| Scope and routes | OPEN: approve public URL map, series config, ownership/profiles and canonical metadata; replace preview prefixes; add only accepted real pages to publication/index/navigation. Internal gallery and QA fixture must stay excluded. |
+| Content readiness | OPEN: distinguish seven planned directions and audio placeholders from published content. Do not invent destinations or audio, and do not silently relabel demonstration material as finished. |
+| Publication | OPEN: separate approval, real production-like artifact and live verification. Current preview is noindex, Pagefind-excluded, and not deployed. |
+
+Current technical dependency: [#2576](https://github.com/FedorMilovanov/gb-is-my-strength/issues/2576) and [portable reproduction](https://github.com/FedorMilovanov/gb-is-my-strength/issues/2576#issuecomment-7805271862). Keep the existing PR; no parallel SYSTEM writer and no promotion by removing noindex alone.
+
+---
+
+
 ## 1. Решение владельца (раунд 2)
 
 - **PSALMVS сохранён** как визуальное направление отдела и перенесён в архитектуру

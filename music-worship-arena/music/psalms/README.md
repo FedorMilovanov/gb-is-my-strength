@@ -1,5 +1,8 @@
 # Концепт B — «PSALMVS» (Псалтирь)
 
+> Current W25 note: this is the historical PSALMVS concept description, not the current runtime contract. The active overview is the build-only `/music-worship-arena/music/psalms/`. Light/sepia/dark use shared GBReaderPreferences; the preview has no independent localStorage writer. The lightbox delegates to OverlayRuntime. The active Justin article is the native `/music-native-preview/iustin/`, not a legacy HTML Reader. All current routes, acceptance gates, and reproduction instructions are in [the department README](../../README.md). Historical checks below remain historical; the demonstration status and no-publication restrictions remain in force.
+
+
 **Идея.** Отдел как печатное издание о пении: страница-титул, «содержание» с
 рубрикацией киноварью, полевые заметки на маргиналиях, каталог с инвентарными
 номерами, песенник и колофон. Главный интерактив — рабочая схема восьми
