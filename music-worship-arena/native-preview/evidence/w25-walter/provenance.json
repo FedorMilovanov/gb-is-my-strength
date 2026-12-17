@@ -1,0 +1,34 @@
+{
+  "manifest": "https://api.digitale-sammlungen.de/iiif/presentation/v2/bsb00027050/manifest",
+  "manifest_sha256": "ef62847a32bbb0823f3c37600a8b37133d21ffa2c1ebd883e82acc4b7004c9ae",
+  "object": "bsb00027050",
+  "frame": 13,
+  "label": "(0013)",
+  "canvas": "https://api.digitale-sammlungen.de/iiif/presentation/v2/bsb00027050/canvas/13",
+  "service": "https://api.digitale-sammlungen.de/iiif/image/v2/bsb00027050_00013",
+  "url": "https://api.digitale-sammlungen.de/iiif/image/v2/bsb00027050_00013/full/1400,/0/default.jpg",
+  "license": "https://creativecommons.org/publicdomain/mark/1.0/",
+  "image_sha256": "9236546bd4af1dc3581cc334ca609b1e54282187df20a3b415abc7f535de4e97",
+  "dimensions": [
+    1400,
+    1177
+  ],
+  "bytes": 228908,
+  "institution": "Bayerische Staatsbibliothek, Munich",
+  "shelfmark": "Rar. 6 g",
+  "urn": "urn:nbn:de:bvb:12-bsb00027050-6",
+  "publication": "Wittenberg, 1524 [Josef Klug]",
+  "part": "Tenor",
+  "leaf": "A iiij (visible printed signature; handwritten 4)",
+  "hymn": "Komm, Heiliger Geist, Herre Gott, stanzas 2 and 3",
+  "visualReview": "Frame 13 visually inspected at 1400x1177: staff notation, printed stanzas and signature. Frame 7 title visibly identifies Tenor and erroneous M.D.iiij; institution explains correct publication year 1524.",
+  "policy": "https://www.digitale-sammlungen.de/en/faq",
+  "apiDocumentation": "https://www.digitale-sammlungen.de/en/interfaces",
+  "hymnSources": [
+    "https://lg.concordiabuch.de/lieder/148/komm-heiliger-geist-herre-gott",
+    "https://hymnary.org/hymn/EGAF2014/125",
+    "https://www.lutheranchoralebook.com/texts/come-holy-ghost-god-and-lord/"
+  ],
+  "status": "source and rights witness verified; build-only local reproduction, not public release",
+  "transformations": "none: exact JPEG delivered by institutional IIIF API at requested width 1400, full frame, rotation 0"
+}

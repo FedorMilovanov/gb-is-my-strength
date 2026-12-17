@@ -1,0 +1,30 @@
+{
+  "source": "579cafe890567e81488b51a18b53027fbdc9cecb",
+  "main": "e86fac109c7d6888d60c0e4c47925e387daf42ca",
+  "previousSource": "0116a3bdf0a48771191f7b3d0113f149e6d19be3",
+  "scope": "targeted static browser proof on existing disposable exact-MAIN stage; HTML and JS replaced byte-for-byte, new image copied unmodified; not a new full stage/build",
+  "walter": {
+    "passed": 132,
+    "total": 132
+  },
+  "geneva": {
+    "passed": 96,
+    "total": 96
+  },
+  "total": 228,
+  "passed": 228,
+  "asset": {
+    "path": "music-worship-arena/music/psalms/img/walter-1524-frame-0013.jpg",
+    "sha256": "9236546bd4af1dc3581cc334ca609b1e54282187df20a3b415abc7f535de4e97"
+  },
+  "files": {
+    "1440-sepia-walter.png": "b71bea7b493f666052b83a4c1638f587c3aadf33e00bfc0919520b88560b9313",
+    "320-light-walter.png": "4a055f43db29e0dd9263112971d4d580790542d674a04392ddf22fd3ec1b4f67",
+    "390-dark-walter.png": "2a77d444b2358424ab5a089301ff8fb8805b865e3438cba3e602a5a50bff54df",
+    "bsb00027050-iiif-manifest.json": "ef62847a32bbb0823f3c37600a8b37133d21ffa2c1ebd883e82acc4b7004c9ae",
+    "geneva-regression.json": "9d78335c1f4707f71998079d05d5362e3be55aed022fb4428670d9e7c49837b4",
+    "provenance.json": "1a1cf799b7956ad271cbe098afaa2f836ce8a4c46dd5baabe84c565af6565dd1",
+    "title-tenor-frame-0007.jpg": "cd4b5014cfd2945e66dd64ed36a884edf898375f5cc33a4fa41df485043aa6df",
+    "walter-dialog-report.json": "e0f18fcc031589894113c04ab7a8fff5ca4b9981f6a7ef5c73e8df229e750b9c"
+  }
+}

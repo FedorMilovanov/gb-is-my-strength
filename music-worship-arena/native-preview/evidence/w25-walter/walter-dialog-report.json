@@ -1,0 +1,1707 @@
+{
+  "html_sha256": "aa73aa7614a2202e6981ea3bab7efd9d5132bee604e90e9c53eb88e443944e94",
+  "js_sha256": "6482a2c9efb440760b7b5c0835f1c9a058177f814e6322404e3b6cd0c5ff7941",
+  "image_sha256": "9236546bd4af1dc3581cc334ca609b1e54282187df20a3b415abc7f535de4e97",
+  "total": 132,
+  "passed": 132,
+  "results": [
+    {
+      "engine": "chromium",
+      "width": 320,
+      "theme": "light",
+      "check": "exact original and attribution",
+      "passed": true
+    },
+    {
+      "engine": "chromium",
+      "width": 320,
+      "theme": "light",
+      "check": "IIIF source and nonduplicated institutional credit",
+      "passed": true
+    },
+    {
+      "engine": "chromium",
+      "width": 320,
+      "theme": "light",
+      "check": "landscape scan and complete credit fit viewport",
+      "passed": true,
+      "geometry": {
+        "image": {
+          "x": 12.796875,
+          "y": 82.859375,
+          "right": 307.1875,
+          "bottom": 330.359375,
+          "width": 294.390625,
+          "height": 247.5
+        },
+        "caption": {
+          "x": 16,
+          "y": 342.359375,
+          "right": 304,
+          "bottom": 485.140625,
+          "width": 288,
+          "height": 142.78125
+        },
+        "button": {
+          "x": 252,
+          "y": 18,
+          "right": 298,
+          "bottom": 64,
+          "width": 46,
+          "height": 46
+        },
+        "source": {
+          "x": 107.953125,
+          "y": 464.34375,
+          "right": 212.03125,
+          "bottom": 480.34375,
+          "width": 104.078125,
+          "height": 16
+        },
+        "natural": [
+          1400,
+          1177
+        ],
+        "viewport": [
+          320,
+          568
+        ]
+      }
+    },
+    {
+      "engine": "chromium",
+      "width": 320,
+      "theme": "light",
+      "check": "keyboard source and focus restoration",
+      "passed": true
+    },
+    {
+      "engine": "chromium",
+      "width": 320,
+      "theme": "light",
+      "check": "switch to Geneva DOI without stale Walter credit",
+      "passed": true
+    },
+    {
+      "engine": "chromium",
+      "width": 320,
+      "theme": "light",
+      "check": "switch back to Walter without stale Geneva DOI",
+      "passed": true
+    },
+    {
+      "engine": "chromium",
+      "width": 320,
+      "theme": "light",
+      "check": "illustration does not inherit rights or archive link",
+      "passed": true
+    },
+    {
+      "engine": "chromium",
+      "width": 320,
+      "theme": "dark",
+      "check": "exact original and attribution",
+      "passed": true
+    },
+    {
+      "engine": "chromium",
+      "width": 320,
+      "theme": "dark",
+      "check": "IIIF source and nonduplicated institutional credit",
+      "passed": true
+    },
+    {
+      "engine": "chromium",
+      "width": 320,
+      "theme": "dark",
+      "check": "landscape scan and complete credit fit viewport",
+      "passed": true,
+      "geometry": {
+        "image": {
+          "x": 12.796875,
+          "y": 82.859375,
+          "right": 307.1875,
+          "bottom": 330.359375,
+          "width": 294.390625,
+          "height": 247.5
+        },
+        "caption": {
+          "x": 16,
+          "y": 342.359375,
+          "right": 304,
+          "bottom": 485.140625,
+          "width": 288,
+          "height": 142.78125
+        },
+        "button": {
+          "x": 252,
+          "y": 18,
+          "right": 298,
+          "bottom": 64,
+          "width": 46,
+          "height": 46
+        },
+        "source": {
+          "x": 107.953125,
+          "y": 464.34375,
+          "right": 212.03125,
+          "bottom": 480.34375,
+          "width": 104.078125,
+          "height": 16
+        },
+        "natural": [
+          1400,
+          1177
+        ],
+        "viewport": [
+          320,
+          568
+        ]
+      }
+    },
+    {
+      "engine": "chromium",
+      "width": 320,
+      "theme": "dark",
+      "check": "keyboard source and focus restoration",
+      "passed": true
+    },
+    {
+      "engine": "chromium",
+      "width": 320,
+      "theme": "dark",
+      "check": "switch to Geneva DOI without stale Walter credit",
+      "passed": true
+    },
+    {
+      "engine": "chromium",
+      "width": 320,
+      "theme": "dark",
+      "check": "switch back to Walter without stale Geneva DOI",
+      "passed": true
+    },
+    {
+      "engine": "chromium",
+      "width": 320,
+      "theme": "dark",
+      "check": "illustration does not inherit rights or archive link",
+      "passed": true
+    },
+    {
+      "engine": "chromium",
+      "width": 320,
+      "theme": "sepia",
+      "check": "exact original and attribution",
+      "passed": true
+    },
+    {
+      "engine": "chromium",
+      "width": 320,
+      "theme": "sepia",
+      "check": "IIIF source and nonduplicated institutional credit",
+      "passed": true
+    },
+    {
+      "engine": "chromium",
+      "width": 320,
+      "theme": "sepia",
+      "check": "landscape scan and complete credit fit viewport",
+      "passed": true,
+      "geometry": {
+        "image": {
+          "x": 12.796875,
+          "y": 82.859375,
+          "right": 307.1875,
+          "bottom": 330.359375,
+          "width": 294.390625,
+          "height": 247.5
+        },
+        "caption": {
+          "x": 16,
+          "y": 342.359375,
+          "right": 304,
+          "bottom": 485.140625,
+          "width": 288,
+          "height": 142.78125
+        },
+        "button": {
+          "x": 252,
+          "y": 18,
+          "right": 298,
+          "bottom": 64,
+          "width": 46,
+          "height": 46
+        },
+        "source": {
+          "x": 105.40625,
+          "y": 462.34375,
+          "right": 214.59375,
+          "bottom": 482.34375,
+          "width": 109.1875,
+          "height": 20
+        },
+        "natural": [
+          1400,
+          1177
+        ],
+        "viewport": [
+          320,
+          568
+        ]
+      }
+    },
+    {
+      "engine": "chromium",
+      "width": 320,
+      "theme": "sepia",
+      "check": "keyboard source and focus restoration",
+      "passed": true
+    },
+    {
+      "engine": "chromium",
+      "width": 320,
+      "theme": "sepia",
+      "check": "switch to Geneva DOI without stale Walter credit",
+      "passed": true
+    },
+    {
+      "engine": "chromium",
+      "width": 320,
+      "theme": "sepia",
+      "check": "switch back to Walter without stale Geneva DOI",
+      "passed": true
+    },
+    {
+      "engine": "chromium",
+      "width": 320,
+      "theme": "sepia",
+      "check": "illustration does not inherit rights or archive link",
+      "passed": true
+    },
+    {
+      "engine": "chromium",
+      "width": 320,
+      "theme": "all",
+      "check": "no resource errors or external scan requests",
+      "passed": true,
+      "bad": [],
+      "errors": [],
+      "remote": []
+    },
+    {
+      "engine": "chromium",
+      "width": 390,
+      "theme": "light",
+      "check": "exact original and attribution",
+      "passed": true
+    },
+    {
+      "engine": "chromium",
+      "width": 390,
+      "theme": "light",
+      "check": "IIIF source and nonduplicated institutional credit",
+      "passed": true
+    },
+    {
+      "engine": "chromium",
+      "width": 390,
+      "theme": "light",
+      "check": "landscape scan and complete credit fit viewport",
+      "passed": true,
+      "geometry": {
+        "image": {
+          "x": 15.59375,
+          "y": 217.578125,
+          "right": 374.390625,
+          "bottom": 519.234375,
+          "width": 358.796875,
+          "height": 301.65625
+        },
+        "caption": {
+          "x": 19.5,
+          "y": 531.234375,
+          "right": 370.5,
+          "bottom": 626.421875,
+          "width": 351,
+          "height": 95.1875
+        },
+        "button": {
+          "x": 322,
+          "y": 18,
+          "right": 368,
+          "bottom": 64,
+          "width": 46,
+          "height": 46
+        },
+        "source": {
+          "x": 256.828125,
+          "y": 605.625,
+          "right": 360.90625,
+          "bottom": 621.625,
+          "width": 104.078125,
+          "height": 16
+        },
+        "natural": [
+          1400,
+          1177
+        ],
+        "viewport": [
+          390,
+          844
+        ]
+      }
+    },
+    {
+      "engine": "chromium",
+      "width": 390,
+      "theme": "light",
+      "check": "keyboard source and focus restoration",
+      "passed": true
+    },
+    {
+      "engine": "chromium",
+      "width": 390,
+      "theme": "light",
+      "check": "switch to Geneva DOI without stale Walter credit",
+      "passed": true
+    },
+    {
+      "engine": "chromium",
+      "width": 390,
+      "theme": "light",
+      "check": "switch back to Walter without stale Geneva DOI",
+      "passed": true
+    },
+    {
+      "engine": "chromium",
+      "width": 390,
+      "theme": "light",
+      "check": "illustration does not inherit rights or archive link",
+      "passed": true
+    },
+    {
+      "engine": "chromium",
+      "width": 390,
+      "theme": "dark",
+      "check": "exact original and attribution",
+      "passed": true
+    },
+    {
+      "engine": "chromium",
+      "width": 390,
+      "theme": "dark",
+      "check": "IIIF source and nonduplicated institutional credit",
+      "passed": true
+    },
+    {
+      "engine": "chromium",
+      "width": 390,
+      "theme": "dark",
+      "check": "landscape scan and complete credit fit viewport",
+      "passed": true,
+      "geometry": {
+        "image": {
+          "x": 15.59375,
+          "y": 217.578125,
+          "right": 374.390625,
+          "bottom": 519.234375,
+          "width": 358.796875,
+          "height": 301.65625
+        },
+        "caption": {
+          "x": 19.5,
+          "y": 531.234375,
+          "right": 370.5,
+          "bottom": 626.421875,
+          "width": 351,
+          "height": 95.1875
+        },
+        "button": {
+          "x": 322,
+          "y": 18,
+          "right": 368,
+          "bottom": 64,
+          "width": 46,
+          "height": 46
+        },
+        "source": {
+          "x": 256.828125,
+          "y": 605.625,
+          "right": 360.90625,
+          "bottom": 621.625,
+          "width": 104.078125,
+          "height": 16
+        },
+        "natural": [
+          1400,
+          1177
+        ],
+        "viewport": [
+          390,
+          844
+        ]
+      }
+    },
+    {
+      "engine": "chromium",
+      "width": 390,
+      "theme": "dark",
+      "check": "keyboard source and focus restoration",
+      "passed": true
+    },
+    {
+      "engine": "chromium",
+      "width": 390,
+      "theme": "dark",
+      "check": "switch to Geneva DOI without stale Walter credit",
+      "passed": true
+    },
+    {
+      "engine": "chromium",
+      "width": 390,
+      "theme": "dark",
+      "check": "switch back to Walter without stale Geneva DOI",
+      "passed": true
+    },
+    {
+      "engine": "chromium",
+      "width": 390,
+      "theme": "dark",
+      "check": "illustration does not inherit rights or archive link",
+      "passed": true
+    },
+    {
+      "engine": "chromium",
+      "width": 390,
+      "theme": "sepia",
+      "check": "exact original and attribution",
+      "passed": true
+    },
+    {
+      "engine": "chromium",
+      "width": 390,
+      "theme": "sepia",
+      "check": "IIIF source and nonduplicated institutional credit",
+      "passed": true
+    },
+    {
+      "engine": "chromium",
+      "width": 390,
+      "theme": "sepia",
+      "check": "landscape scan and complete credit fit viewport",
+      "passed": true,
+      "geometry": {
+        "image": {
+          "x": 15.59375,
+          "y": 205.671875,
+          "right": 374.390625,
+          "bottom": 507.328125,
+          "width": 358.796875,
+          "height": 301.65625
+        },
+        "caption": {
+          "x": 19.5,
+          "y": 519.328125,
+          "right": 370.5,
+          "bottom": 638.3125,
+          "width": 351,
+          "height": 118.984375
+        },
+        "button": {
+          "x": 322,
+          "y": 18,
+          "right": 368,
+          "bottom": 64,
+          "width": 46,
+          "height": 46
+        },
+        "source": {
+          "x": 192.578125,
+          "y": 615.515625,
+          "right": 301.765625,
+          "bottom": 635.515625,
+          "width": 109.1875,
+          "height": 20
+        },
+        "natural": [
+          1400,
+          1177
+        ],
+        "viewport": [
+          390,
+          844
+        ]
+      }
+    },
+    {
+      "engine": "chromium",
+      "width": 390,
+      "theme": "sepia",
+      "check": "keyboard source and focus restoration",
+      "passed": true
+    },
+    {
+      "engine": "chromium",
+      "width": 390,
+      "theme": "sepia",
+      "check": "switch to Geneva DOI without stale Walter credit",
+      "passed": true
+    },
+    {
+      "engine": "chromium",
+      "width": 390,
+      "theme": "sepia",
+      "check": "switch back to Walter without stale Geneva DOI",
+      "passed": true
+    },
+    {
+      "engine": "chromium",
+      "width": 390,
+      "theme": "sepia",
+      "check": "illustration does not inherit rights or archive link",
+      "passed": true
+    },
+    {
+      "engine": "chromium",
+      "width": 390,
+      "theme": "all",
+      "check": "no resource errors or external scan requests",
+      "passed": true,
+      "bad": [],
+      "errors": [],
+      "remote": []
+    },
+    {
+      "engine": "chromium",
+      "width": 1440,
+      "theme": "light",
+      "check": "exact original and attribution",
+      "passed": true
+    },
+    {
+      "engine": "chromium",
+      "width": 1440,
+      "theme": "light",
+      "check": "IIIF source and nonduplicated institutional credit",
+      "passed": true
+    },
+    {
+      "engine": "chromium",
+      "width": 1440,
+      "theme": "light",
+      "check": "landscape scan and complete credit fit viewport",
+      "passed": true,
+      "geometry": {
+        "image": {
+          "x": 305.703125,
+          "y": 60,
+          "right": 1134.28125,
+          "bottom": 756.609375,
+          "width": 828.578125,
+          "height": 696.609375
+        },
+        "caption": {
+          "x": 402.0625,
+          "y": 768.609375,
+          "right": 1037.921875,
+          "bottom": 840,
+          "width": 635.859375,
+          "height": 71.390625
+        },
+        "button": {
+          "x": 1372,
+          "y": 18,
+          "right": 1418,
+          "bottom": 64,
+          "width": 46,
+          "height": 46
+        },
+        "source": {
+          "x": 721.59375,
+          "y": 819.203125,
+          "right": 825.671875,
+          "bottom": 835.203125,
+          "width": 104.078125,
+          "height": 16
+        },
+        "natural": [
+          1400,
+          1177
+        ],
+        "viewport": [
+          1440,
+          900
+        ]
+      }
+    },
+    {
+      "engine": "chromium",
+      "width": 1440,
+      "theme": "light",
+      "check": "keyboard source and focus restoration",
+      "passed": true
+    },
+    {
+      "engine": "chromium",
+      "width": 1440,
+      "theme": "light",
+      "check": "switch to Geneva DOI without stale Walter credit",
+      "passed": true
+    },
+    {
+      "engine": "chromium",
+      "width": 1440,
+      "theme": "light",
+      "check": "switch back to Walter without stale Geneva DOI",
+      "passed": true
+    },
+    {
+      "engine": "chromium",
+      "width": 1440,
+      "theme": "light",
+      "check": "illustration does not inherit rights or archive link",
+      "passed": true
+    },
+    {
+      "engine": "chromium",
+      "width": 1440,
+      "theme": "dark",
+      "check": "exact original and attribution",
+      "passed": true
+    },
+    {
+      "engine": "chromium",
+      "width": 1440,
+      "theme": "dark",
+      "check": "IIIF source and nonduplicated institutional credit",
+      "passed": true
+    },
+    {
+      "engine": "chromium",
+      "width": 1440,
+      "theme": "dark",
+      "check": "landscape scan and complete credit fit viewport",
+      "passed": true,
+      "geometry": {
+        "image": {
+          "x": 305.703125,
+          "y": 60,
+          "right": 1134.28125,
+          "bottom": 756.609375,
+          "width": 828.578125,
+          "height": 696.609375
+        },
+        "caption": {
+          "x": 402.0625,
+          "y": 768.609375,
+          "right": 1037.921875,
+          "bottom": 840,
+          "width": 635.859375,
+          "height": 71.390625
+        },
+        "button": {
+          "x": 1372,
+          "y": 18,
+          "right": 1418,
+          "bottom": 64,
+          "width": 46,
+          "height": 46
+        },
+        "source": {
+          "x": 721.59375,
+          "y": 819.203125,
+          "right": 825.671875,
+          "bottom": 835.203125,
+          "width": 104.078125,
+          "height": 16
+        },
+        "natural": [
+          1400,
+          1177
+        ],
+        "viewport": [
+          1440,
+          900
+        ]
+      }
+    },
+    {
+      "engine": "chromium",
+      "width": 1440,
+      "theme": "dark",
+      "check": "keyboard source and focus restoration",
+      "passed": true
+    },
+    {
+      "engine": "chromium",
+      "width": 1440,
+      "theme": "dark",
+      "check": "switch to Geneva DOI without stale Walter credit",
+      "passed": true
+    },
+    {
+      "engine": "chromium",
+      "width": 1440,
+      "theme": "dark",
+      "check": "switch back to Walter without stale Geneva DOI",
+      "passed": true
+    },
+    {
+      "engine": "chromium",
+      "width": 1440,
+      "theme": "dark",
+      "check": "illustration does not inherit rights or archive link",
+      "passed": true
+    },
+    {
+      "engine": "chromium",
+      "width": 1440,
+      "theme": "sepia",
+      "check": "exact original and attribution",
+      "passed": true
+    },
+    {
+      "engine": "chromium",
+      "width": 1440,
+      "theme": "sepia",
+      "check": "IIIF source and nonduplicated institutional credit",
+      "passed": true
+    },
+    {
+      "engine": "chromium",
+      "width": 1440,
+      "theme": "sepia",
+      "check": "landscape scan and complete credit fit viewport",
+      "passed": true,
+      "geometry": {
+        "image": {
+          "x": 305.703125,
+          "y": 60,
+          "right": 1134.28125,
+          "bottom": 756.609375,
+          "width": 828.578125,
+          "height": 696.609375
+        },
+        "caption": {
+          "x": 420.078125,
+          "y": 768.609375,
+          "right": 1019.921875,
+          "bottom": 840,
+          "width": 599.84375,
+          "height": 71.390625
+        },
+        "button": {
+          "x": 1372,
+          "y": 18,
+          "right": 1418,
+          "bottom": 64,
+          "width": 46,
+          "height": 46
+        },
+        "source": {
+          "x": 781.625,
+          "y": 817.203125,
+          "right": 890.8125,
+          "bottom": 837.203125,
+          "width": 109.1875,
+          "height": 20
+        },
+        "natural": [
+          1400,
+          1177
+        ],
+        "viewport": [
+          1440,
+          900
+        ]
+      }
+    },
+    {
+      "engine": "chromium",
+      "width": 1440,
+      "theme": "sepia",
+      "check": "keyboard source and focus restoration",
+      "passed": true
+    },
+    {
+      "engine": "chromium",
+      "width": 1440,
+      "theme": "sepia",
+      "check": "switch to Geneva DOI without stale Walter credit",
+      "passed": true
+    },
+    {
+      "engine": "chromium",
+      "width": 1440,
+      "theme": "sepia",
+      "check": "switch back to Walter without stale Geneva DOI",
+      "passed": true
+    },
+    {
+      "engine": "chromium",
+      "width": 1440,
+      "theme": "sepia",
+      "check": "illustration does not inherit rights or archive link",
+      "passed": true
+    },
+    {
+      "engine": "chromium",
+      "width": 1440,
+      "theme": "all",
+      "check": "no resource errors or external scan requests",
+      "passed": true,
+      "bad": [],
+      "errors": [],
+      "remote": []
+    },
+    {
+      "engine": "webkit",
+      "width": 320,
+      "theme": "light",
+      "check": "exact original and attribution",
+      "passed": true
+    },
+    {
+      "engine": "webkit",
+      "width": 320,
+      "theme": "light",
+      "check": "IIIF source and nonduplicated institutional credit",
+      "passed": true
+    },
+    {
+      "engine": "webkit",
+      "width": 320,
+      "theme": "light",
+      "check": "landscape scan and complete credit fit viewport",
+      "passed": true,
+      "geometry": {
+        "image": {
+          "x": 12.796875,
+          "y": 82.859375,
+          "right": 307.203125,
+          "bottom": 330.359375,
+          "width": 294.40625,
+          "height": 247.5
+        },
+        "caption": {
+          "x": 16,
+          "y": 342.359375,
+          "right": 304,
+          "bottom": 485.140625,
+          "width": 288,
+          "height": 142.78125
+        },
+        "button": {
+          "x": 252,
+          "y": 18,
+          "right": 298,
+          "bottom": 64,
+          "width": 46,
+          "height": 46
+        },
+        "source": {
+          "x": 107.96826171875,
+          "y": 465.2421875,
+          "right": 212.03173828125,
+          "bottom": 481.2421875,
+          "width": 104.0634765625,
+          "height": 16
+        },
+        "natural": [
+          1400,
+          1177
+        ],
+        "viewport": [
+          320,
+          568
+        ]
+      }
+    },
+    {
+      "engine": "webkit",
+      "width": 320,
+      "theme": "light",
+      "check": "keyboard source and focus restoration",
+      "passed": true
+    },
+    {
+      "engine": "webkit",
+      "width": 320,
+      "theme": "light",
+      "check": "switch to Geneva DOI without stale Walter credit",
+      "passed": true
+    },
+    {
+      "engine": "webkit",
+      "width": 320,
+      "theme": "light",
+      "check": "switch back to Walter without stale Geneva DOI",
+      "passed": true
+    },
+    {
+      "engine": "webkit",
+      "width": 320,
+      "theme": "light",
+      "check": "illustration does not inherit rights or archive link",
+      "passed": true
+    },
+    {
+      "engine": "webkit",
+      "width": 320,
+      "theme": "dark",
+      "check": "exact original and attribution",
+      "passed": true
+    },
+    {
+      "engine": "webkit",
+      "width": 320,
+      "theme": "dark",
+      "check": "IIIF source and nonduplicated institutional credit",
+      "passed": true
+    },
+    {
+      "engine": "webkit",
+      "width": 320,
+      "theme": "dark",
+      "check": "landscape scan and complete credit fit viewport",
+      "passed": true,
+      "geometry": {
+        "image": {
+          "x": 12.796875,
+          "y": 82.859375,
+          "right": 307.203125,
+          "bottom": 330.359375,
+          "width": 294.40625,
+          "height": 247.5
+        },
+        "caption": {
+          "x": 16,
+          "y": 342.359375,
+          "right": 304,
+          "bottom": 485.140625,
+          "width": 288,
+          "height": 142.78125
+        },
+        "button": {
+          "x": 252,
+          "y": 18,
+          "right": 298,
+          "bottom": 64,
+          "width": 46,
+          "height": 46
+        },
+        "source": {
+          "x": 107.96826171875,
+          "y": 465.2421875,
+          "right": 212.03173828125,
+          "bottom": 481.2421875,
+          "width": 104.0634765625,
+          "height": 16
+        },
+        "natural": [
+          1400,
+          1177
+        ],
+        "viewport": [
+          320,
+          568
+        ]
+      }
+    },
+    {
+      "engine": "webkit",
+      "width": 320,
+      "theme": "dark",
+      "check": "keyboard source and focus restoration",
+      "passed": true
+    },
+    {
+      "engine": "webkit",
+      "width": 320,
+      "theme": "dark",
+      "check": "switch to Geneva DOI without stale Walter credit",
+      "passed": true
+    },
+    {
+      "engine": "webkit",
+      "width": 320,
+      "theme": "dark",
+      "check": "switch back to Walter without stale Geneva DOI",
+      "passed": true
+    },
+    {
+      "engine": "webkit",
+      "width": 320,
+      "theme": "dark",
+      "check": "illustration does not inherit rights or archive link",
+      "passed": true
+    },
+    {
+      "engine": "webkit",
+      "width": 320,
+      "theme": "sepia",
+      "check": "exact original and attribution",
+      "passed": true
+    },
+    {
+      "engine": "webkit",
+      "width": 320,
+      "theme": "sepia",
+      "check": "IIIF source and nonduplicated institutional credit",
+      "passed": true
+    },
+    {
+      "engine": "webkit",
+      "width": 320,
+      "theme": "sepia",
+      "check": "landscape scan and complete credit fit viewport",
+      "passed": true,
+      "geometry": {
+        "image": {
+          "x": 12.796875,
+          "y": 82.859375,
+          "right": 307.203125,
+          "bottom": 330.359375,
+          "width": 294.40625,
+          "height": 247.5
+        },
+        "caption": {
+          "x": 16,
+          "y": 342.359375,
+          "right": 304,
+          "bottom": 485.140625,
+          "width": 288,
+          "height": 142.78125
+        },
+        "button": {
+          "x": 252,
+          "y": 18,
+          "right": 298,
+          "bottom": 64,
+          "width": 46,
+          "height": 46
+        },
+        "source": {
+          "x": 105.40704345703125,
+          "y": 463.2421875,
+          "right": 214.59295654296875,
+          "bottom": 483.2421875,
+          "width": 109.1859130859375,
+          "height": 20
+        },
+        "natural": [
+          1400,
+          1177
+        ],
+        "viewport": [
+          320,
+          568
+        ]
+      }
+    },
+    {
+      "engine": "webkit",
+      "width": 320,
+      "theme": "sepia",
+      "check": "keyboard source and focus restoration",
+      "passed": true
+    },
+    {
+      "engine": "webkit",
+      "width": 320,
+      "theme": "sepia",
+      "check": "switch to Geneva DOI without stale Walter credit",
+      "passed": true
+    },
+    {
+      "engine": "webkit",
+      "width": 320,
+      "theme": "sepia",
+      "check": "switch back to Walter without stale Geneva DOI",
+      "passed": true
+    },
+    {
+      "engine": "webkit",
+      "width": 320,
+      "theme": "sepia",
+      "check": "illustration does not inherit rights or archive link",
+      "passed": true
+    },
+    {
+      "engine": "webkit",
+      "width": 320,
+      "theme": "all",
+      "check": "no resource errors or external scan requests",
+      "passed": true,
+      "bad": [],
+      "errors": [],
+      "remote": []
+    },
+    {
+      "engine": "webkit",
+      "width": 390,
+      "theme": "light",
+      "check": "exact original and attribution",
+      "passed": true
+    },
+    {
+      "engine": "webkit",
+      "width": 390,
+      "theme": "light",
+      "check": "IIIF source and nonduplicated institutional credit",
+      "passed": true
+    },
+    {
+      "engine": "webkit",
+      "width": 390,
+      "theme": "light",
+      "check": "landscape scan and complete credit fit viewport",
+      "passed": true,
+      "geometry": {
+        "image": {
+          "x": 15.59375,
+          "y": 217.578125,
+          "right": 374.40625,
+          "bottom": 519.234375,
+          "width": 358.8125,
+          "height": 301.65625
+        },
+        "caption": {
+          "x": 19.5,
+          "y": 531.234375,
+          "right": 370.5,
+          "bottom": 626.421875,
+          "width": 351,
+          "height": 95.1875
+        },
+        "button": {
+          "x": 322,
+          "y": 18,
+          "right": 368,
+          "bottom": 64,
+          "width": 46,
+          "height": 46
+        },
+        "source": {
+          "x": 256.82421875,
+          "y": 606.5234375,
+          "right": 360.8876953125,
+          "bottom": 622.5234375,
+          "width": 104.0634765625,
+          "height": 16
+        },
+        "natural": [
+          1400,
+          1177
+        ],
+        "viewport": [
+          390,
+          844
+        ]
+      }
+    },
+    {
+      "engine": "webkit",
+      "width": 390,
+      "theme": "light",
+      "check": "keyboard source and focus restoration",
+      "passed": true
+    },
+    {
+      "engine": "webkit",
+      "width": 390,
+      "theme": "light",
+      "check": "switch to Geneva DOI without stale Walter credit",
+      "passed": true
+    },
+    {
+      "engine": "webkit",
+      "width": 390,
+      "theme": "light",
+      "check": "switch back to Walter without stale Geneva DOI",
+      "passed": true
+    },
+    {
+      "engine": "webkit",
+      "width": 390,
+      "theme": "light",
+      "check": "illustration does not inherit rights or archive link",
+      "passed": true
+    },
+    {
+      "engine": "webkit",
+      "width": 390,
+      "theme": "dark",
+      "check": "exact original and attribution",
+      "passed": true
+    },
+    {
+      "engine": "webkit",
+      "width": 390,
+      "theme": "dark",
+      "check": "IIIF source and nonduplicated institutional credit",
+      "passed": true
+    },
+    {
+      "engine": "webkit",
+      "width": 390,
+      "theme": "dark",
+      "check": "landscape scan and complete credit fit viewport",
+      "passed": true,
+      "geometry": {
+        "image": {
+          "x": 15.59375,
+          "y": 217.578125,
+          "right": 374.40625,
+          "bottom": 519.234375,
+          "width": 358.8125,
+          "height": 301.65625
+        },
+        "caption": {
+          "x": 19.5,
+          "y": 531.234375,
+          "right": 370.5,
+          "bottom": 626.421875,
+          "width": 351,
+          "height": 95.1875
+        },
+        "button": {
+          "x": 322,
+          "y": 18,
+          "right": 368,
+          "bottom": 64,
+          "width": 46,
+          "height": 46
+        },
+        "source": {
+          "x": 256.82421875,
+          "y": 606.5234375,
+          "right": 360.8876953125,
+          "bottom": 622.5234375,
+          "width": 104.0634765625,
+          "height": 16
+        },
+        "natural": [
+          1400,
+          1177
+        ],
+        "viewport": [
+          390,
+          844
+        ]
+      }
+    },
+    {
+      "engine": "webkit",
+      "width": 390,
+      "theme": "dark",
+      "check": "keyboard source and focus restoration",
+      "passed": true
+    },
+    {
+      "engine": "webkit",
+      "width": 390,
+      "theme": "dark",
+      "check": "switch to Geneva DOI without stale Walter credit",
+      "passed": true
+    },
+    {
+      "engine": "webkit",
+      "width": 390,
+      "theme": "dark",
+      "check": "switch back to Walter without stale Geneva DOI",
+      "passed": true
+    },
+    {
+      "engine": "webkit",
+      "width": 390,
+      "theme": "dark",
+      "check": "illustration does not inherit rights or archive link",
+      "passed": true
+    },
+    {
+      "engine": "webkit",
+      "width": 390,
+      "theme": "sepia",
+      "check": "exact original and attribution",
+      "passed": true
+    },
+    {
+      "engine": "webkit",
+      "width": 390,
+      "theme": "sepia",
+      "check": "IIIF source and nonduplicated institutional credit",
+      "passed": true
+    },
+    {
+      "engine": "webkit",
+      "width": 390,
+      "theme": "sepia",
+      "check": "landscape scan and complete credit fit viewport",
+      "passed": true,
+      "geometry": {
+        "image": {
+          "x": 15.59375,
+          "y": 205.671875,
+          "right": 374.40625,
+          "bottom": 507.328125,
+          "width": 358.8125,
+          "height": 301.65625
+        },
+        "caption": {
+          "x": 19.5,
+          "y": 519.328125,
+          "right": 370.5,
+          "bottom": 638.3125,
+          "width": 351,
+          "height": 118.984375
+        },
+        "button": {
+          "x": 322,
+          "y": 18,
+          "right": 368,
+          "bottom": 64,
+          "width": 46,
+          "height": 46
+        },
+        "source": {
+          "x": 192.57797241210938,
+          "y": 616.4140625,
+          "right": 301.7638854980469,
+          "bottom": 636.4140625,
+          "width": 109.1859130859375,
+          "height": 20
+        },
+        "natural": [
+          1400,
+          1177
+        ],
+        "viewport": [
+          390,
+          844
+        ]
+      }
+    },
+    {
+      "engine": "webkit",
+      "width": 390,
+      "theme": "sepia",
+      "check": "keyboard source and focus restoration",
+      "passed": true
+    },
+    {
+      "engine": "webkit",
+      "width": 390,
+      "theme": "sepia",
+      "check": "switch to Geneva DOI without stale Walter credit",
+      "passed": true
+    },
+    {
+      "engine": "webkit",
+      "width": 390,
+      "theme": "sepia",
+      "check": "switch back to Walter without stale Geneva DOI",
+      "passed": true
+    },
+    {
+      "engine": "webkit",
+      "width": 390,
+      "theme": "sepia",
+      "check": "illustration does not inherit rights or archive link",
+      "passed": true
+    },
+    {
+      "engine": "webkit",
+      "width": 390,
+      "theme": "all",
+      "check": "no resource errors or external scan requests",
+      "passed": true,
+      "bad": [],
+      "errors": [],
+      "remote": []
+    },
+    {
+      "engine": "webkit",
+      "width": 1440,
+      "theme": "light",
+      "check": "exact original and attribution",
+      "passed": true
+    },
+    {
+      "engine": "webkit",
+      "width": 1440,
+      "theme": "light",
+      "check": "IIIF source and nonduplicated institutional credit",
+      "passed": true
+    },
+    {
+      "engine": "webkit",
+      "width": 1440,
+      "theme": "light",
+      "check": "landscape scan and complete credit fit viewport",
+      "passed": true,
+      "geometry": {
+        "image": {
+          "x": 305.703125,
+          "y": 60,
+          "right": 1134.28125,
+          "bottom": 756.609375,
+          "width": 828.578125,
+          "height": 696.609375
+        },
+        "caption": {
+          "x": 402.0625,
+          "y": 768.609375,
+          "right": 1037.921875,
+          "bottom": 840,
+          "width": 635.859375,
+          "height": 71.390625
+        },
+        "button": {
+          "x": 1372,
+          "y": 18,
+          "right": 1418,
+          "bottom": 64,
+          "width": 46,
+          "height": 46
+        },
+        "source": {
+          "x": 721.58837890625,
+          "y": 820.1015625,
+          "right": 825.65185546875,
+          "bottom": 836.1015625,
+          "width": 104.0634765625,
+          "height": 16
+        },
+        "natural": [
+          1400,
+          1177
+        ],
+        "viewport": [
+          1440,
+          900
+        ]
+      }
+    },
+    {
+      "engine": "webkit",
+      "width": 1440,
+      "theme": "light",
+      "check": "keyboard source and focus restoration",
+      "passed": true
+    },
+    {
+      "engine": "webkit",
+      "width": 1440,
+      "theme": "light",
+      "check": "switch to Geneva DOI without stale Walter credit",
+      "passed": true
+    },
+    {
+      "engine": "webkit",
+      "width": 1440,
+      "theme": "light",
+      "check": "switch back to Walter without stale Geneva DOI",
+      "passed": true
+    },
+    {
+      "engine": "webkit",
+      "width": 1440,
+      "theme": "light",
+      "check": "illustration does not inherit rights or archive link",
+      "passed": true
+    },
+    {
+      "engine": "webkit",
+      "width": 1440,
+      "theme": "dark",
+      "check": "exact original and attribution",
+      "passed": true
+    },
+    {
+      "engine": "webkit",
+      "width": 1440,
+      "theme": "dark",
+      "check": "IIIF source and nonduplicated institutional credit",
+      "passed": true
+    },
+    {
+      "engine": "webkit",
+      "width": 1440,
+      "theme": "dark",
+      "check": "landscape scan and complete credit fit viewport",
+      "passed": true,
+      "geometry": {
+        "image": {
+          "x": 305.703125,
+          "y": 60,
+          "right": 1134.28125,
+          "bottom": 756.609375,
+          "width": 828.578125,
+          "height": 696.609375
+        },
+        "caption": {
+          "x": 402.0625,
+          "y": 768.609375,
+          "right": 1037.921875,
+          "bottom": 840,
+          "width": 635.859375,
+          "height": 71.390625
+        },
+        "button": {
+          "x": 1372,
+          "y": 18,
+          "right": 1418,
+          "bottom": 64,
+          "width": 46,
+          "height": 46
+        },
+        "source": {
+          "x": 721.58837890625,
+          "y": 820.1015625,
+          "right": 825.65185546875,
+          "bottom": 836.1015625,
+          "width": 104.0634765625,
+          "height": 16
+        },
+        "natural": [
+          1400,
+          1177
+        ],
+        "viewport": [
+          1440,
+          900
+        ]
+      }
+    },
+    {
+      "engine": "webkit",
+      "width": 1440,
+      "theme": "dark",
+      "check": "keyboard source and focus restoration",
+      "passed": true
+    },
+    {
+      "engine": "webkit",
+      "width": 1440,
+      "theme": "dark",
+      "check": "switch to Geneva DOI without stale Walter credit",
+      "passed": true
+    },
+    {
+      "engine": "webkit",
+      "width": 1440,
+      "theme": "dark",
+      "check": "switch back to Walter without stale Geneva DOI",
+      "passed": true
+    },
+    {
+      "engine": "webkit",
+      "width": 1440,
+      "theme": "dark",
+      "check": "illustration does not inherit rights or archive link",
+      "passed": true
+    },
+    {
+      "engine": "webkit",
+      "width": 1440,
+      "theme": "sepia",
+      "check": "exact original and attribution",
+      "passed": true
+    },
+    {
+      "engine": "webkit",
+      "width": 1440,
+      "theme": "sepia",
+      "check": "IIIF source and nonduplicated institutional credit",
+      "passed": true
+    },
+    {
+      "engine": "webkit",
+      "width": 1440,
+      "theme": "sepia",
+      "check": "landscape scan and complete credit fit viewport",
+      "passed": true,
+      "geometry": {
+        "image": {
+          "x": 305.703125,
+          "y": 60,
+          "right": 1134.28125,
+          "bottom": 756.609375,
+          "width": 828.578125,
+          "height": 696.609375
+        },
+        "caption": {
+          "x": 420.078125,
+          "y": 768.609375,
+          "right": 1019.921875,
+          "bottom": 840,
+          "width": 599.84375,
+          "height": 71.390625
+        },
+        "button": {
+          "x": 1372,
+          "y": 18,
+          "right": 1418,
+          "bottom": 64,
+          "width": 46,
+          "height": 46
+        },
+        "source": {
+          "x": 781.6138916015625,
+          "y": 818.1015625,
+          "right": 890.7998046875,
+          "bottom": 838.1015625,
+          "width": 109.1859130859375,
+          "height": 20
+        },
+        "natural": [
+          1400,
+          1177
+        ],
+        "viewport": [
+          1440,
+          900
+        ]
+      }
+    },
+    {
+      "engine": "webkit",
+      "width": 1440,
+      "theme": "sepia",
+      "check": "keyboard source and focus restoration",
+      "passed": true
+    },
+    {
+      "engine": "webkit",
+      "width": 1440,
+      "theme": "sepia",
+      "check": "switch to Geneva DOI without stale Walter credit",
+      "passed": true
+    },
+    {
+      "engine": "webkit",
+      "width": 1440,
+      "theme": "sepia",
+      "check": "switch back to Walter without stale Geneva DOI",
+      "passed": true
+    },
+    {
+      "engine": "webkit",
+      "width": 1440,
+      "theme": "sepia",
+      "check": "illustration does not inherit rights or archive link",
+      "passed": true
+    },
+    {
+      "engine": "webkit",
+      "width": 1440,
+      "theme": "all",
+      "check": "no resource errors or external scan requests",
+      "passed": true,
+      "bad": [],
+      "errors": [],
+      "remote": []
+    }
+  ]
+}
