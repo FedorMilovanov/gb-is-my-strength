@@ -16,6 +16,7 @@ Both patches apply to that base, **in order**.
 |---|---|
 | `auditrepo-a07-95e6b9c.patch` | round 73 — `git format-patch`, 4 files: `/data` surface admission, three dispositions, matrix note + row, closure-ledger entry |
 | `auditrepo-a07-round76-ce79723.patch` | round 76 — `git format-patch` on top of the first, 3 files: matrix note, `CURRENT DEFECTS` 9 → 11, two new rows, evidence doc + 12-line receipt |
+| `auditrepo-a07-round77-2ae34cf.patch` | round 77 — evidence addendum only: extends the admitted public-surface gate from `data/**` to every wholesale-copied directory (88 files / 33 987 996 B), no new ID, no arithmetic change |
 | `reverify/2026-12-17-a07-public-data-surface-census.md` | evidence: census of the public `/data` surface + three dispositions |
 | `reverify/evidence/2026-12-17-a07-data-surface.jsonl` | 11-line machine receipt |
 | `reverify/2026-12-17-a07-dateline-projection-and-build-timezone.md` | evidence: approved-instant ⇄ visible dateline, build-host timezone (also carried by patch 2) |
@@ -28,6 +29,7 @@ git clone https://github.com/FedorMilovanov/AuditRepo.git && cd AuditRepo
 git checkout -b arena/d381e0c7-auditrepo 221c7d9
 git am /path/to/auditrepo-a07-95e6b9c.patch
 git am /path/to/auditrepo-a07-round76-ce79723.patch
+git am /path/to/auditrepo-a07-round77-2ae34cf.patch
 python3 scripts/check_matrix_coverage.py --project projects/gb-is-my-strength
 python3 scripts/check_auditrepo_structure.py
 ```
@@ -35,7 +37,8 @@ python3 scripts/check_auditrepo_structure.py
 Verified on a fresh `--depth 1` clone of the current AuditRepo `main` (`221c7d9`, unchanged on
 2026-12-17): both `git am` applications succeed with no conflicts,
 `check_matrix_coverage.py --project projects/gb-is-my-strength` prints
-`matrix: 37 active ids, 0 closed rows, 37 open rows … OK: compact active matrix coverage checks passed`,
+`matrix: 37 active ids, 0 closed rows, 37 open rows … OK: compact active matrix coverage checks passed`
+(after all three patches),
 and `check_auditrepo_structure.py` prints `PASS`. The evidence JSONL parses line by line (12 lines).
 
 ## What the change does
@@ -49,6 +52,16 @@ and `check_auditrepo_structure.py` prints `PASS`. The evidence JSONL parses line
   `karty/avraam byPlace.carchemish` → **false positive as a reader defect** (retracted wording);
   `/karty/nachalo/` metadata without a page → **by design**;
   PR #2445 index drift → **stale** (closed unmerged 2026-12-15).
+
+**Patch 3 (round 77).**
+
+- No new row and no arithmetic change. Extends the existing
+  `GBS-DATA-SURFACE-DEAD-AND-DRAFT-PUBLICATION` closure boundary from `data/**` to every directory
+  `scripts/copy-legacy-to-dist.js` copies wholesale, with the round-77 census: 88 non-`data` files /
+  33 987 996 B (23.2 % of a 146 678 061 B build) named in no built file, 6 of them /
+  27 771 576 B being `images/atlas-export` outputs.
+- The patch also records the clean cache-identity measurement (23 500 references, 626 paths,
+  37 tokenised, 0 stale tokens, 0 skew) in the same evidence document.
 
 **Patch 2 (round 76).**
 
@@ -66,5 +79,5 @@ and `check_auditrepo_structure.py` prints `PASS`. The evidence JSONL parses line
 
 ## Product-side record
 
-`../A07-SIFT.md` §CC (round 73) and §CF (round 76); lane `arena/d381e0c7-gb-is-my-strength`;
+`../A07-SIFT.md` §CC (round 73), §CF (round 76), §CG (round 77); lane `arena/d381e0c7-gb-is-my-strength`;
 Product anchor `e86fac109c7d6888d60c0e4c47925e387daf42ca`.
