@@ -379,3 +379,16 @@ Detached local merge 225c9e7be3f26e7a666e891ad5e3ea3f2c362d16, tree f24e4c3ec545
 Seven gates exit 0: exact npm ci (371 packages; one Windows optional-package cleanup EPERM warning), strict migration metadata, standard production-like build, dist ownership, full Pagefind, publication audit, Chromium/WebKit production isolation. Astro diagnostics 0 errors/0 warnings/7 hints; 116 generated pages; all postbuild G1-G8 pass. Final 120 HTML files; 106 indexed pages, 29349 words; 40 precache assets resolve. Pagefind reports one expected non-HTML Google verification file. All five build-only routes and archived fixture excluded from dist, public HTML, discovery metadata and full search; isolation 6/6. No staged preview assets in production build.
 
 [Evidence manifest](evidence/w23-production/manifest.json). Logs normalized for Git whitespace and terminal colors only. This is a local integrated-tree certificate, not full sitewide CI or deployment. Editorial/rights and Geneva notification remain open. Next: MAX MUSIC handoff with exact source delta; no new PR or MAIN promotion.
+
+## W24.1 - two library records, link-only
+
+Source a38e6c6852b7c85d12b9bb482676f2205d6524f6; starting checkpoint 81b57c9405ac456c53b4be269c8fc9071b402752; exact staged base e86fac109c7d6888d60c0e4c47925e387daf42ca.
+Two new link-only archival records in existing PSALMVS markup; no shared CSS/JS, engine, public routes or image assets changed. Bay Psalm Book (1640), LOC BS1440 .B4 1640, LCCN 71002405, incomplete copy; first printed notation ninth edition (1698). Olney Hymns (1779), LOC BV370 .N4 1779, LCCN 2006700069, Book I hymn XLI starts p. 53; first printing contains no music. Historical verification:
+- https://www.loc.gov/resource/rbc.2008amimp02405/?st=gallery
+- https://guides.loc.gov/early-american-sacred-music
+- https://wwws.loc.gov/preservation/conservators/bachbase/bbcbooks/index.html
+- https://www.loc.gov/item/2006700069/
+- https://www.loc.gov/collections/amazing-grace/articles-and-essays/timeline/
+Institutional Rights & Access notes require independent assessment for reproduction; neither external image nor permission claim added. Geneva notification still unsent.
+Targeted HTML replacement byte-for-byte in existing disposable W22 exact-MAIN stage, not a new full stage/build. Chromium/WebKit, 320/390/1440, light/dark/sepia with JS and default without JS: 156/156 catalog (including focus target, horizontal fit, no external image requests); archive 96/96; routing 12/12. Total 264/264. First catalog invocation failed on incorrect Playwright argument spelling; corrected rerun exit 0.
+[Evidence](evidence/w24-catalog/manifest.json). Screenshot witnesses captured; full visual editorial review and fresh integrated proof remain open. No publication or Arena mutation.

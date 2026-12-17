@@ -1,0 +1,29 @@
+{
+  "source": "a38e6c6852b7c85d12b9bb482676f2205d6524f6",
+  "main": "e86fac109c7d6888d60c0e4c47925e387daf42ca",
+  "previousSource": "81b57c9405ac456c53b4be269c8fc9071b402752",
+  "scope": "targeted static browser proof on existing disposable exact-MAIN stage; HTML replaced byte-for-byte; not a new full stage/build",
+  "catalog": {
+    "passed": 156,
+    "total": 156
+  },
+  "archive": {
+    "passed": 96,
+    "total": 96
+  },
+  "routing": {
+    "passed": 12,
+    "total": 12
+  },
+  "total": 264,
+  "passed": 264,
+  "rights": "LINK-ONLY; no external scans copied or requested",
+  "files": {
+    "1440-sepia-bay.png": "3dad9165c110bbb0010dc40b31197175611945b045126ecbfd5de20b15f3067b",
+    "320-light-bay.png": "519dc561322034b9bc6fda9c528d9f42543a78b90669127025912a7c5af8236d",
+    "390-dark-olney.png": "a6ece83cc70138a252af2c62a9daf6ac963991ab7e1df01cff513b7ad15cd265",
+    "archive-regression.json": "9d78335c1f4707f71998079d05d5362e3be55aed022fb4428670d9e7c49837b4",
+    "catalog-report.json": "c7284e7965b9b16f9ecff8c0e65e5c0770a93fbacd89d7fc93695c4361e755c9",
+    "routing.log": "77ec7f3e3efa0e1b0cf100dbcb96a166d28f13ddaf205e36826d40f17d449189"
+  }
+}
