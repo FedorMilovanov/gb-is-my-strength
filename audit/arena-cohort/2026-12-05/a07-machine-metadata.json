@@ -1,0 +1,315 @@
+{
+ "generatedAt": "2026-12-17T20:35:41.345Z",
+ "origin": "https://gospod-bog.ru",
+ "pages": 120,
+ "jsonld": {
+  "externalUrls": [
+   "www.masters.edu"
+  ],
+  "blocks": 123,
+  "nodes": 534,
+  "parseErrors": [],
+  "missingContext": [],
+  "nodesWithoutType": [],
+  "duplicateIds": [],
+  "danglingRefs": [],
+  "urlProblems": [],
+  "dateOrderErrors": [],
+  "dateUnparsable": [],
+  "types": {
+   "Organization": 108,
+   "WebSite": 108,
+   "Person": 43,
+   "ProfilePage": 1,
+   "BreadcrumbList": 99,
+   "WebPage": 44,
+   "Article": 80,
+   "FAQPage": 4,
+   "ImageObject": 20,
+   "ScholarlyArticle": 1,
+   "CollectionPage": 15,
+   "SpeakableSpecification": 11,
+   "CreativeWorkSeries": 1
+  }
+ },
+ "carriers": {
+  "canonicalMismatch": [],
+  "ogUrlMismatch": [],
+  "articleUrlMismatch": [],
+  "dateCarrierDisagreement": [],
+  "descriptionDisagreement": [
+   {
+    "page": "articles/20-antisovetov-pastoru/index.html",
+    "meta": "Пастор редко разрушает служение одним днём. Библейский разбор искажений пастырской власти: страх, отсутствие подотчётности и путь к здоровой церковной культуре.",
+    "jsonld": "Системный библейский анализ искажений пастырской власти и путь к здоровой церковной культуре."
+   },
+   {
+    "page": "articles/krajne-li-isporcheno-serdce/index.html",
+    "meta": "Разбор Иеремии 17:9–10. Что значит «сердце обманчиво более всего» — и относится ли это к верующему? Экзегеза, богословский синтез, пастырское применение.",
+    "jsonld": "Разбор Иеремии 17:9–10: что пророк говорит о грехе, самообмане сердца и надежде Нового завета — и как это применить к верующему."
+   },
+   {
+    "page": "baptisty-rossii/sovetskaya-noch/index.html",
+    "meta": "Закон 1929 года, Инструкция НКВД, закрытия молитвенных домов, репрессии и путь к послевоенному Временному совету.",
+    "jsonld": "Закон 1929, Инструкция НКВД, закрытия и репрессии"
+   },
+   {
+    "page": "baptisty-rossii/vsehib-1944/index.html",
+    "meta": "Как евангельские христиане и баптисты вошли в ВСЕХБ после разрушения прежних структур — единство, компромисс и советский надзор.",
+    "jsonld": "ВСЕХиБ, Братский Вестник, ХВЕ и Прибалтика"
+   },
+   {
+    "page": "nagornaya/chast-1/index.html",
+    "meta": "Чем отличается Нагорная проповедь у Матфея и Луки? Сравниваем структуру Мф 5–7 и Лк 6: блаженства, антитезы, молитва Господня и богословский стержень.",
+    "jsonld": "Содержание Матфея 5–7 и Луки 6:17–49: архитектура, inclusio, антитезы, блаженства."
+   },
+   {
+    "page": "nagornaya/chast-2/index.html",
+    "meta": "Почему Матфей и Лука записали одну проповедь по-разному? Синоптическая проблема, Q-гипотеза и учение о богодухновенности Евангелий — подробный разбор.",
+    "jsonld": "Синоптическая проблема, Q-гипотеза, Independence View (TMS), ipsissima verba/vox, Chicago Statement."
+   },
+   {
+    "page": "nagornaya/chast-3/index.html",
+    "meta": "Нагорная проповедь — для Церкви сегодня или только для Израиля I века? Разбираем 4 богословские позиции, от классического диспенсационализма до МакАртура.",
+    "jsonld": "Адресат Нагорной проповеди: четыре позиции, Мф 28:20, биографический перелом МакАртура."
+   },
+   {
+    "page": "nagornaya/chast-4/index.html",
+    "meta": "Иисус Сам свидетельствовал о безошибочности Писания в Мф 5:18. Разбираем богодухновенность Евангелий, принцип Уорфилда и Чикагское заявление.",
+    "jsonld": "Богодухновенность, concursus Warfield, Chicago Statement Art. XIII, Иисус Семинар."
+   },
+   {
+    "page": "nagornaya/chast-5/index.html",
+    "meta": "Как применять Нагорную проповедь, не впадая в законничество? Три функции Закона, спасение с признанием Господства и путь между фарисейством и антиномианством — по МакАртуру.",
+    "jsonld": "спасение с признанием Господства, три usus Закона, Мф 7:21–23, зеркало/карта/дар, итог всей серии."
+   }
+  ]
+ },
+ "dateline": {
+  "timeElements": 136,
+  "agreed": 81,
+  "coarsePrecision": 31,
+  "disagreements": [
+   {
+    "page": "articles/hermenevticheskaya-otsenka-hristotsentrichnoy-germenevtiki/index.html",
+    "datetime": "2026-09-06T16:26:46.000Z",
+    "text": "9 мая 2026",
+    "kind": "day",
+    "expectedText": "6 сентября 2026",
+    "slot": "modified"
+   },
+   {
+    "page": "articles/kod-da-vinchi/index.html",
+    "datetime": "2026-07-05T09:14:15.000Z",
+    "text": "9 мая 2026",
+    "kind": "day",
+    "expectedText": "5 июля 2026",
+    "slot": "modified"
+   },
+   {
+    "page": "articles/krajne-li-isporcheno-serdce/index.html",
+    "datetime": "2026-07-05T13:45:56.000Z",
+    "text": "4 июня 2026",
+    "kind": "day",
+    "expectedText": "5 июля 2026",
+    "slot": "modified"
+   },
+   {
+    "page": "articles/steven-lawson-samoobman-i-publichnyy-golos/index.html",
+    "datetime": "2026-09-29T21:00:00.000Z",
+    "text": "29.09.2026",
+    "kind": "day",
+    "expectedText": "30 сентября 2026",
+    "slot": null
+   },
+   {
+    "page": "articles/steven-lawson-samoobman-i-publichnyy-golos/index.html",
+    "datetime": "2026-11-13T09:30:00.000Z",
+    "text": "13.11.2026",
+    "kind": "day",
+    "expectedText": "13 ноября 2026",
+    "slot": null
+   },
+   {
+    "page": "articles/steven-lawson-samoobman-i-publichnyy-golos/index.html",
+    "datetime": "2020-07",
+    "text": "июль 2020",
+    "kind": "month-precision"
+   },
+   {
+    "page": "articles/steven-lawson-samoobman-i-publichnyy-golos/index.html",
+    "datetime": "2024-05",
+    "text": "май 2024",
+    "kind": "month-precision"
+   },
+   {
+    "page": "articles/steven-lawson-samoobman-i-publichnyy-golos/index.html",
+    "datetime": "2024-09",
+    "text": "сентябрь 2024",
+    "kind": "month-precision"
+   },
+   {
+    "page": "articles/steven-lawson-samoobman-i-publichnyy-golos/index.html",
+    "datetime": "2025-03",
+    "text": "март 2025",
+    "kind": "month-precision"
+   },
+   {
+    "page": "articles/steven-lawson-samoobman-i-publichnyy-golos/index.html",
+    "datetime": "2025-11",
+    "text": "ноябрь 2025",
+    "kind": "month-precision"
+   },
+   {
+    "page": "articles/steven-lawson-samoobman-i-publichnyy-golos/index.html",
+    "datetime": "2026-09",
+    "text": "сентябрь 2026",
+    "kind": "month-precision"
+   },
+   {
+    "page": "articles/steven-lawson-samoobman-i-publichnyy-golos/index.html",
+    "datetime": "2026-11",
+    "text": "ноябрь 2026",
+    "kind": "month-precision"
+   },
+   {
+    "page": "baptisty-rossii/dva-sezda-1884/index.html",
+    "datetime": "2026-08-22T12:01:29.000Z",
+    "text": "13 июня 2026",
+    "kind": "day",
+    "expectedText": "22 августа 2026",
+    "slot": null
+   },
+   {
+    "page": "baptisty-rossii/goneniya-i-sovest/index.html",
+    "datetime": "2026-08-22T13:32:07.000Z",
+    "text": "13 июня 2026",
+    "kind": "day",
+    "expectedText": "22 августа 2026",
+    "slot": null
+   },
+   {
+    "page": "baptisty-rossii/noch-na-kure/index.html",
+    "datetime": "2026-08-22T10:21:51.000Z",
+    "text": "13 июня 2026",
+    "kind": "day",
+    "expectedText": "22 августа 2026",
+    "slot": null
+   },
+   {
+    "page": "baptisty-rossii/yuzhnaya-shtunda/index.html",
+    "datetime": "2026-08-22T11:01:22.000Z",
+    "text": "13 июня 2026",
+    "kind": "day",
+    "expectedText": "22 августа 2026",
+    "slot": null
+   },
+   {
+    "page": "hard-texts/otstuplenie-ot-very-iuda-evreyam-6/index.html",
+    "datetime": "2026-10-27T21:00:00.000Z",
+    "text": "27.10.2026",
+    "kind": "day",
+    "expectedText": "28 октября 2026",
+    "slot": null
+   },
+   {
+    "page": "hard-texts/otstuplenie-ot-very-iuda-evreyam-6/index.html",
+    "datetime": "2026-10-27T21:00:00.000Z",
+    "text": "27.10.2026",
+    "kind": "day",
+    "expectedText": "28 октября 2026",
+    "slot": null
+   },
+   {
+    "page": "journal/dossiers/g3/history/index.html",
+    "datetime": "2018-09",
+    "text": "Сентябрь 2018",
+    "kind": "month-precision"
+   },
+   {
+    "page": "journal/dossiers/g3/index.html",
+    "datetime": "2025-05-08",
+    "text": "8–12 мая 2025",
+    "kind": "day",
+    "expectedText": "8 мая 2025",
+    "slot": null
+   },
+   {
+    "page": "journal/dossiers/g3/index.html",
+    "datetime": "2026-08",
+    "text": "август 2026",
+    "kind": "month-precision"
+   },
+   {
+    "page": "journal/dossiers/g3/index.html",
+    "datetime": "2026-08",
+    "text": "конец августа 2026",
+    "kind": "month-precision"
+   },
+   {
+    "page": "journal/dossiers/g3/index.html",
+    "datetime": "2019-06-06",
+    "text": "2019",
+    "kind": "day",
+    "expectedText": "6 июня 2019",
+    "slot": null
+   },
+   {
+    "page": "journal/dossiers/g3/index.html",
+    "datetime": "2021-09-01",
+    "text": "2021",
+    "kind": "day",
+    "expectedText": "1 сентября 2021",
+    "slot": null
+   }
+  ]
+ },
+ "identity": {
+  "duplicateIdPages": [],
+  "duplicateIds": 0,
+  "imgTotal": 396,
+  "imgNoAlt": [],
+  "htmlWithoutLang": [
+   "google7e02f9855e02b89a.html",
+   "yandex_42bc0d54a1ca4952.html",
+   "yandex_d8876d66da1b4592.html"
+  ]
+ },
+ "pagesWithoutJsonLd": [
+  "404.html",
+  "google7e02f9855e02b89a.html",
+  "konfessii/russkij-baptizm/_app/index.html",
+  "nagornaya/istochniki/index.html",
+  "nagornaya/nakhodki/index.html",
+  "updates/index.html",
+  "yandex_42bc0d54a1ca4952.html",
+  "yandex_d8876d66da1b4592.html"
+ ],
+ "summary": {
+  "pages": 120,
+  "jsonldBlocks": 123,
+  "jsonldNodes": 534,
+  "jsonldParseErrors": 0,
+  "jsonldMissingContext": 0,
+  "jsonldNodesWithoutType": 0,
+  "jsonldDuplicateIds": 0,
+  "jsonldDanglingRefs": 0,
+  "jsonldUrlProblems": 0,
+  "jsonldDateOrderErrors": 0,
+  "jsonldDateUnparsable": 0,
+  "canonicalVsOgUrl": 0,
+  "canonicalVsJsonLdUrl": 0,
+  "descriptionDisagreement": 9,
+  "dateCarrierDisagreement": 0,
+  "timeElements": 136,
+  "timeAgreed": 81,
+  "timeCoarse": 31,
+  "timeDisagreements": 24,
+  "timeDayDisagreements": 14,
+  "duplicateIdPages": 0,
+  "imgTotal": 396,
+  "imgNoAlt": 0,
+  "htmlWithoutLang": 3,
+  "pagesWithoutJsonLd": 8
+ }
+}

@@ -1,0 +1,1127 @@
+{
+ "generatedAt": "2026-12-17T20:34:02.272Z",
+ "inputs": {
+  "decisionsDir": "data/editorial-metadata-review-decisions",
+  "decisionFiles": 9,
+  "changeRecords": 48,
+  "approvedRoutes": 48
+ },
+ "published": {
+  "agree": 21,
+  "no-carrier": 27
+ },
+ "modified": {
+  "no-carrier": 40,
+  "agree": 1,
+  "disagree": 7
+ },
+ "disagreements": [
+  {
+   "route": "/articles/hermenevticheskaya-otsenka-hristotsentrichnoy-germenevtiki/",
+   "slot": "modified",
+   "visibleText": "9 мая 2026",
+   "approvedInstant": "2026-09-06T16:26:46.000Z",
+   "expectedText": "6 сентября 2026",
+   "supersededText": "12 июня 2026",
+   "visibleTextIsSuperseded": false,
+   "decision": "standalone-three-exact-instant-reconciliation-20260908.json"
+  },
+  {
+   "route": "/articles/kod-da-vinchi/",
+   "slot": "modified",
+   "visibleText": "9 мая 2026",
+   "approvedInstant": "2026-07-05T09:14:15.000Z",
+   "expectedText": "5 июля 2026",
+   "supersededText": "12 июня 2026",
+   "visibleTextIsSuperseded": false,
+   "decision": "standalone-three-exact-instant-reconciliation-20260908.json"
+  },
+  {
+   "route": "/articles/krajne-li-isporcheno-serdce/",
+   "slot": "modified",
+   "visibleText": "4 июня 2026",
+   "approvedInstant": "2026-07-05T13:45:56.000Z",
+   "expectedText": "5 июля 2026",
+   "supersededText": "12 июня 2026",
+   "visibleTextIsSuperseded": false,
+   "decision": "standalone-three-exact-instant-reconciliation-20260908.json"
+  },
+  {
+   "route": "/baptisty-rossii/dva-sezda-1884/",
+   "slot": "modified",
+   "visibleText": "13 июня 2026",
+   "approvedInstant": "2026-08-22T12:01:29.000Z",
+   "expectedText": "22 августа 2026",
+   "supersededText": "13 июня 2026",
+   "visibleTextIsSuperseded": true,
+   "decision": "baptisty-reconciliation-20260908.json"
+  },
+  {
+   "route": "/baptisty-rossii/goneniya-i-sovest/",
+   "slot": "modified",
+   "visibleText": "13 июня 2026",
+   "approvedInstant": "2026-08-22T13:32:07.000Z",
+   "expectedText": "22 августа 2026",
+   "supersededText": "13 июня 2026",
+   "visibleTextIsSuperseded": true,
+   "decision": "baptisty-reconciliation-20260908.json"
+  },
+  {
+   "route": "/baptisty-rossii/noch-na-kure/",
+   "slot": "modified",
+   "visibleText": "13 июня 2026",
+   "approvedInstant": "2026-08-22T10:21:51.000Z",
+   "expectedText": "22 августа 2026",
+   "supersededText": "13 июня 2026",
+   "visibleTextIsSuperseded": true,
+   "decision": "baptisty-reconciliation-20260908.json"
+  },
+  {
+   "route": "/baptisty-rossii/yuzhnaya-shtunda/",
+   "slot": "modified",
+   "visibleText": "13 июня 2026",
+   "approvedInstant": "2026-08-22T11:01:22.000Z",
+   "expectedText": "22 августа 2026",
+   "supersededText": "13 июня 2026",
+   "visibleTextIsSuperseded": true,
+   "decision": "baptisty-reconciliation-20260908.json"
+  }
+ ],
+ "missingCarriers": [
+  {
+   "route": "/articles/20-antisovetov-pastoru/",
+   "slot": "modified"
+  },
+  {
+   "route": "/articles/chto-bibliya-nazyvaet-serdcem/",
+   "slot": "published"
+  },
+  {
+   "route": "/articles/dzhon-gill-chast-1-chelovek/",
+   "slot": "published"
+  },
+  {
+   "route": "/articles/dzhon-gill-chast-2-uchenyi/",
+   "slot": "published"
+  },
+  {
+   "route": "/articles/dzhon-gill-chast-3-nasledie/",
+   "slot": "published"
+  },
+  {
+   "route": "/articles/dzhon-gill-chast-4-ekzeget/",
+   "slot": "published"
+  },
+  {
+   "route": "/articles/dzhon-gill-istoricheskiy-kontekst/",
+   "slot": "modified"
+  },
+  {
+   "route": "/articles/dzhon-gill-spravochnik/",
+   "slot": "modified"
+  },
+  {
+   "route": "/articles/kak-hranit-serdce/",
+   "slot": "published"
+  },
+  {
+   "route": "/articles/kak-menyaetsya-serdce/",
+   "slot": "published"
+  },
+  {
+   "route": "/articles/myslennaya-zhizn-serdca/",
+   "slot": "published"
+  },
+  {
+   "route": "/articles/novoe-serdce/",
+   "slot": "published"
+  },
+  {
+   "route": "/articles/osvobozhdennoe-serdce/",
+   "slot": "published"
+  },
+  {
+   "route": "/articles/religioznoe-serdce/",
+   "slot": "published"
+  },
+  {
+   "route": "/articles/rimlyanam-7-veruyushchiy-ili-neveruyushchiy/",
+   "slot": "published"
+  },
+  {
+   "route": "/articles/serdce-hrista-k-nemoshchnym/",
+   "slot": "published"
+  },
+  {
+   "route": "/articles/serdce-i-duh/",
+   "slot": "published"
+  },
+  {
+   "route": "/articles/serdce-i-iskushenie/",
+   "slot": "published"
+  },
+  {
+   "route": "/articles/serdce-i-sokrovishche/",
+   "slot": "published"
+  },
+  {
+   "route": "/articles/serdce-i-telo/",
+   "slot": "published"
+  },
+  {
+   "route": "/articles/serdce-i-yazyk/",
+   "slot": "published"
+  },
+  {
+   "route": "/articles/serdce-ne-v-odinochku/",
+   "slot": "published"
+  },
+  {
+   "route": "/articles/serdce-pod-skorbyu/",
+   "slot": "published"
+  },
+  {
+   "route": "/articles/serdce-spravochnik/",
+   "slot": "published"
+  },
+  {
+   "route": "/articles/skrytye-idoly-serdca/",
+   "slot": "published"
+  },
+  {
+   "route": "/articles/sovest-vnutrenniy-sud/",
+   "slot": "published"
+  },
+  {
+   "route": "/articles/starye-dorozhki-serdca/",
+   "slot": "published"
+  },
+  {
+   "route": "/articles/strah-bozhij-rabskij-ili-synovnij/",
+   "slot": "published"
+  },
+  {
+   "route": "/articles/svoboda-vo-hriste/",
+   "slot": "published"
+  },
+  {
+   "route": "/articles/tma-na-serdce/",
+   "slot": "published"
+  },
+  {
+   "route": "/baptisty-rossii/iniciativnaya-gruppa/",
+   "slot": "modified"
+  },
+  {
+   "route": "/baptisty-rossii/podpolnaya-pechat/",
+   "slot": "modified"
+  },
+  {
+   "route": "/baptisty-rossii/sovetskaya-noch/",
+   "slot": "modified"
+  },
+  {
+   "route": "/baptisty-rossii/spravochnik/",
+   "slot": "modified"
+  },
+  {
+   "route": "/baptisty-rossii/vsehib-1944/",
+   "slot": "modified"
+  },
+  {
+   "route": "/nagornaya/chast-1/",
+   "slot": "modified"
+  },
+  {
+   "route": "/nagornaya/chast-2/",
+   "slot": "modified"
+  },
+  {
+   "route": "/nagornaya/chast-3/",
+   "slot": "modified"
+  },
+  {
+   "route": "/nagornaya/chast-4/",
+   "slot": "modified"
+  },
+  {
+   "route": "/nagornaya/chast-5/",
+   "slot": "modified"
+  }
+ ],
+ "rows": [
+  {
+   "route": "/articles/20-antisovetov-pastoru/",
+   "decision": "antisovetov-reconciliation-20260908.json",
+   "file": "articles/20-antisovetov-pastoru/index.html",
+   "published": {
+    "state": "agree",
+    "instant": "2026-05-12T21:00:00.000Z",
+    "text": "13 мая 2026",
+    "carriers": 1,
+    "carrierMatch": "exact"
+   },
+   "modified": {
+    "state": "no-carrier",
+    "instant": "2026-08-04T23:29:43.000Z",
+    "expectedText": "5 августа 2026",
+    "timesOnPage": 1
+   }
+  },
+  {
+   "route": "/articles/chto-bibliya-nazyvaet-serdcem/",
+   "decision": "heart-reconciliation-20260908.json",
+   "file": "articles/chto-bibliya-nazyvaet-serdcem/index.html",
+   "published": {
+    "state": "no-carrier",
+    "instant": "2026-07-10T21:00:00.000Z",
+    "expectedText": "11 июля 2026",
+    "timesOnPage": 0
+   },
+   "modified": {
+    "state": "no-carrier",
+    "instant": "2026-07-10T21:00:00.000Z",
+    "expectedText": "11 июля 2026",
+    "timesOnPage": 0
+   }
+  },
+  {
+   "route": "/articles/diotrefy-nashego-vremeni/",
+   "decision": "diotrophes-reconciliation-20260908.json",
+   "file": "articles/diotrefy-nashego-vremeni/index.html",
+   "published": {
+    "state": "agree",
+    "instant": "2026-08-01T21:00:00.000Z",
+    "text": "2 августа 2026",
+    "carriers": 1,
+    "carrierMatch": "exact"
+   },
+   "modified": {
+    "state": "agree",
+    "instant": "2026-08-01T21:00:00.000Z",
+    "text": "2 августа 2026",
+    "carriers": 1,
+    "carrierMatch": "exact"
+   }
+  },
+  {
+   "route": "/articles/dzhon-gill-chast-1-chelovek/",
+   "decision": "gill-reconciliation-20260908.json",
+   "file": "articles/dzhon-gill-chast-1-chelovek/index.html",
+   "published": {
+    "state": "no-carrier",
+    "instant": "2026-05-30T22:05:00.000Z",
+    "expectedText": "31 мая 2026",
+    "timesOnPage": 0
+   },
+   "modified": {
+    "state": "no-carrier",
+    "instant": "2026-07-24T13:38:56.000Z",
+    "expectedText": "24 июля 2026",
+    "timesOnPage": 0
+   }
+  },
+  {
+   "route": "/articles/dzhon-gill-chast-2-uchenyi/",
+   "decision": "gill-reconciliation-20260908.json",
+   "file": "articles/dzhon-gill-chast-2-uchenyi/index.html",
+   "published": {
+    "state": "no-carrier",
+    "instant": "2026-05-30T22:05:00.000Z",
+    "expectedText": "31 мая 2026",
+    "timesOnPage": 0
+   },
+   "modified": {
+    "state": "no-carrier",
+    "instant": "2026-07-31T21:47:21.000Z",
+    "expectedText": "1 августа 2026",
+    "timesOnPage": 0
+   }
+  },
+  {
+   "route": "/articles/dzhon-gill-chast-3-nasledie/",
+   "decision": "gill-reconciliation-20260908.json",
+   "file": "articles/dzhon-gill-chast-3-nasledie/index.html",
+   "published": {
+    "state": "no-carrier",
+    "instant": "2026-05-30T22:05:00.000Z",
+    "expectedText": "31 мая 2026",
+    "timesOnPage": 0
+   },
+   "modified": {
+    "state": "no-carrier",
+    "instant": "2026-07-24T13:38:56.000Z",
+    "expectedText": "24 июля 2026",
+    "timesOnPage": 0
+   }
+  },
+  {
+   "route": "/articles/dzhon-gill-chast-4-ekzeget/",
+   "decision": "gill-reconciliation-20260908.json",
+   "file": "articles/dzhon-gill-chast-4-ekzeget/index.html",
+   "published": {
+    "state": "no-carrier",
+    "instant": "2026-07-09T09:00:00.000Z",
+    "expectedText": "9 июля 2026",
+    "timesOnPage": 0
+   },
+   "modified": {
+    "state": "no-carrier",
+    "instant": "2026-07-24T13:38:56.000Z",
+    "expectedText": "24 июля 2026",
+    "timesOnPage": 0
+   }
+  },
+  {
+   "route": "/articles/dzhon-gill-istoricheskiy-kontekst/",
+   "decision": "gill-reconciliation-20260908.json",
+   "file": "articles/dzhon-gill-istoricheskiy-kontekst/index.html",
+   "published": {
+    "state": "agree",
+    "instant": "2026-06-01T17:17:32.000Z",
+    "text": "1 июня 2026",
+    "carriers": 1,
+    "carrierMatch": "exact"
+   },
+   "modified": {
+    "state": "no-carrier",
+    "instant": "2026-07-31T21:47:21.000Z",
+    "expectedText": "1 августа 2026",
+    "timesOnPage": 1
+   }
+  },
+  {
+   "route": "/articles/dzhon-gill-spravochnik/",
+   "decision": "gill-reconciliation-20260908.json",
+   "file": "articles/dzhon-gill-spravochnik/index.html",
+   "published": {
+    "state": "agree",
+    "instant": "2026-06-01T17:17:32.000Z",
+    "text": "1 июня 2026",
+    "carriers": 1,
+    "carrierMatch": "exact"
+   },
+   "modified": {
+    "state": "no-carrier",
+    "instant": "2026-07-31T21:47:21.000Z",
+    "expectedText": "1 августа 2026",
+    "timesOnPage": 1
+   }
+  },
+  {
+   "route": "/articles/hermenevticheskaya-otsenka-hristotsentrichnoy-germenevtiki/",
+   "decision": "standalone-three-exact-instant-reconciliation-20260908.json",
+   "file": "articles/hermenevticheskaya-otsenka-hristotsentrichnoy-germenevtiki/index.html",
+   "published": {
+    "state": "agree",
+    "instant": "2026-04-12T21:00:00.000Z",
+    "text": "13 апреля 2026",
+    "carriers": 1,
+    "carrierMatch": "exact"
+   },
+   "modified": {
+    "state": "disagree",
+    "instant": "2026-09-06T16:26:46.000Z",
+    "expectedText": "6 сентября 2026",
+    "visibleText": "9 мая 2026",
+    "supersededValue": "2026-06-12T15:14:46+03:00",
+    "supersededText": "12 июня 2026",
+    "visibleTextIsSuperseded": false,
+    "carriers": 1,
+    "carrierMatch": "exact"
+   }
+  },
+  {
+   "route": "/articles/kak-hranit-serdce/",
+   "decision": "heart-satellites-reconciliation-20260908.json",
+   "file": "articles/kak-hranit-serdce/index.html",
+   "published": {
+    "state": "no-carrier",
+    "instant": "2026-07-11T21:00:00.000Z",
+    "expectedText": "12 июля 2026",
+    "timesOnPage": 0
+   },
+   "modified": {
+    "state": "no-carrier",
+    "instant": "2026-07-11T21:00:00.000Z",
+    "expectedText": "12 июля 2026",
+    "timesOnPage": 0
+   }
+  },
+  {
+   "route": "/articles/kak-menyaetsya-serdce/",
+   "decision": "heart-satellites-reconciliation-20260908.json",
+   "file": "articles/kak-menyaetsya-serdce/index.html",
+   "published": {
+    "state": "no-carrier",
+    "instant": "2026-07-10T21:00:00.000Z",
+    "expectedText": "11 июля 2026",
+    "timesOnPage": 0
+   },
+   "modified": {
+    "state": "no-carrier",
+    "instant": "2026-07-10T21:00:00.000Z",
+    "expectedText": "11 июля 2026",
+    "timesOnPage": 0
+   }
+  },
+  {
+   "route": "/articles/kod-da-vinchi/",
+   "decision": "standalone-three-exact-instant-reconciliation-20260908.json",
+   "file": "articles/kod-da-vinchi/index.html",
+   "published": {
+    "state": "agree",
+    "instant": "2026-03-31T21:00:00.000Z",
+    "text": "1 апреля 2026",
+    "carriers": 1,
+    "carrierMatch": "exact"
+   },
+   "modified": {
+    "state": "disagree",
+    "instant": "2026-07-05T09:14:15.000Z",
+    "expectedText": "5 июля 2026",
+    "visibleText": "9 мая 2026",
+    "supersededValue": "2026-06-12T15:14:46+03:00",
+    "supersededText": "12 июня 2026",
+    "visibleTextIsSuperseded": false,
+    "carriers": 1,
+    "carrierMatch": "exact"
+   }
+  },
+  {
+   "route": "/articles/krajne-li-isporcheno-serdce/",
+   "decision": "standalone-three-exact-instant-reconciliation-20260908.json",
+   "file": "articles/krajne-li-isporcheno-serdce/index.html",
+   "published": {
+    "state": "agree",
+    "instant": "2026-03-31T21:00:00.000Z",
+    "text": "1 апреля 2026",
+    "carriers": 1,
+    "carrierMatch": "exact"
+   },
+   "modified": {
+    "state": "disagree",
+    "instant": "2026-07-05T13:45:56.000Z",
+    "expectedText": "5 июля 2026",
+    "visibleText": "4 июня 2026",
+    "supersededValue": "2026-06-12T15:14:46+03:00",
+    "supersededText": "12 июня 2026",
+    "visibleTextIsSuperseded": false,
+    "carriers": 1,
+    "carrierMatch": "exact"
+   }
+  },
+  {
+   "route": "/articles/myslennaya-zhizn-serdca/",
+   "decision": "heart-satellites-reconciliation-20260908.json",
+   "file": "articles/myslennaya-zhizn-serdca/index.html",
+   "published": {
+    "state": "no-carrier",
+    "instant": "2026-07-11T21:00:00.000Z",
+    "expectedText": "12 июля 2026",
+    "timesOnPage": 0
+   },
+   "modified": {
+    "state": "no-carrier",
+    "instant": "2026-07-11T21:00:00.000Z",
+    "expectedText": "12 июля 2026",
+    "timesOnPage": 0
+   }
+  },
+  {
+   "route": "/articles/novoe-serdce/",
+   "decision": "heart-reconciliation-20260908.json",
+   "file": "articles/novoe-serdce/index.html",
+   "published": {
+    "state": "no-carrier",
+    "instant": "2026-07-10T21:00:00.000Z",
+    "expectedText": "11 июля 2026",
+    "timesOnPage": 0
+   },
+   "modified": {
+    "state": "no-carrier",
+    "instant": "2026-07-11T21:00:00.000Z",
+    "expectedText": "12 июля 2026",
+    "timesOnPage": 0
+   }
+  },
+  {
+   "route": "/articles/osvobozhdennoe-serdce/",
+   "decision": "heart-satellites-reconciliation-20260908.json",
+   "file": "articles/osvobozhdennoe-serdce/index.html",
+   "published": {
+    "state": "no-carrier",
+    "instant": "2026-07-10T21:00:00.000Z",
+    "expectedText": "11 июля 2026",
+    "timesOnPage": 0
+   },
+   "modified": {
+    "state": "no-carrier",
+    "instant": "2026-07-10T21:00:00.000Z",
+    "expectedText": "11 июля 2026",
+    "timesOnPage": 0
+   }
+  },
+  {
+   "route": "/articles/religioznoe-serdce/",
+   "decision": "heart-satellites-reconciliation-20260908.json",
+   "file": "articles/religioznoe-serdce/index.html",
+   "published": {
+    "state": "no-carrier",
+    "instant": "2026-07-10T21:00:00.000Z",
+    "expectedText": "11 июля 2026",
+    "timesOnPage": 0
+   },
+   "modified": {
+    "state": "no-carrier",
+    "instant": "2026-07-10T21:00:00.000Z",
+    "expectedText": "11 июля 2026",
+    "timesOnPage": 0
+   }
+  },
+  {
+   "route": "/articles/rimlyanam-7-veruyushchiy-ili-neveruyushchiy/",
+   "decision": "romans7-reconciliation-20260908.json",
+   "file": "articles/rimlyanam-7-veruyushchiy-ili-neveruyushchiy/index.html",
+   "published": {
+    "state": "no-carrier",
+    "instant": "2026-06-01T21:00:00.000Z",
+    "expectedText": "2 июня 2026",
+    "timesOnPage": 0
+   },
+   "modified": {
+    "state": "no-carrier",
+    "instant": "2026-07-11T21:00:00.000Z",
+    "expectedText": "12 июля 2026",
+    "timesOnPage": 0
+   }
+  },
+  {
+   "route": "/articles/serdce-hrista-k-nemoshchnym/",
+   "decision": "heart-satellites-reconciliation-20260908.json",
+   "file": "articles/serdce-hrista-k-nemoshchnym/index.html",
+   "published": {
+    "state": "no-carrier",
+    "instant": "2026-07-10T21:00:00.000Z",
+    "expectedText": "11 июля 2026",
+    "timesOnPage": 0
+   },
+   "modified": {
+    "state": "no-carrier",
+    "instant": "2026-07-11T21:00:00.000Z",
+    "expectedText": "12 июля 2026",
+    "timesOnPage": 0
+   }
+  },
+  {
+   "route": "/articles/serdce-i-duh/",
+   "decision": "heart-reconciliation-20260908.json",
+   "file": "articles/serdce-i-duh/index.html",
+   "published": {
+    "state": "no-carrier",
+    "instant": "2026-07-10T21:00:00.000Z",
+    "expectedText": "11 июля 2026",
+    "timesOnPage": 0
+   },
+   "modified": {
+    "state": "no-carrier",
+    "instant": "2026-07-11T21:00:00.000Z",
+    "expectedText": "12 июля 2026",
+    "timesOnPage": 0
+   }
+  },
+  {
+   "route": "/articles/serdce-i-iskushenie/",
+   "decision": "heart-satellites-reconciliation-20260908.json",
+   "file": "articles/serdce-i-iskushenie/index.html",
+   "published": {
+    "state": "no-carrier",
+    "instant": "2026-07-10T21:00:00.000Z",
+    "expectedText": "11 июля 2026",
+    "timesOnPage": 0
+   },
+   "modified": {
+    "state": "no-carrier",
+    "instant": "2026-07-10T21:00:00.000Z",
+    "expectedText": "11 июля 2026",
+    "timesOnPage": 0
+   }
+  },
+  {
+   "route": "/articles/serdce-i-sokrovishche/",
+   "decision": "heart-satellites-reconciliation-20260908.json",
+   "file": "articles/serdce-i-sokrovishche/index.html",
+   "published": {
+    "state": "no-carrier",
+    "instant": "2026-07-11T21:00:00.000Z",
+    "expectedText": "12 июля 2026",
+    "timesOnPage": 0
+   },
+   "modified": {
+    "state": "no-carrier",
+    "instant": "2026-07-11T21:00:00.000Z",
+    "expectedText": "12 июля 2026",
+    "timesOnPage": 0
+   }
+  },
+  {
+   "route": "/articles/serdce-i-telo/",
+   "decision": "heart-satellites-reconciliation-20260908.json",
+   "file": "articles/serdce-i-telo/index.html",
+   "published": {
+    "state": "no-carrier",
+    "instant": "2026-07-11T21:00:00.000Z",
+    "expectedText": "12 июля 2026",
+    "timesOnPage": 0
+   },
+   "modified": {
+    "state": "no-carrier",
+    "instant": "2026-07-11T21:00:00.000Z",
+    "expectedText": "12 июля 2026",
+    "timesOnPage": 0
+   }
+  },
+  {
+   "route": "/articles/serdce-i-yazyk/",
+   "decision": "heart-satellites-reconciliation-20260908.json",
+   "file": "articles/serdce-i-yazyk/index.html",
+   "published": {
+    "state": "no-carrier",
+    "instant": "2026-07-11T21:00:00.000Z",
+    "expectedText": "12 июля 2026",
+    "timesOnPage": 0
+   },
+   "modified": {
+    "state": "no-carrier",
+    "instant": "2026-07-11T21:00:00.000Z",
+    "expectedText": "12 июля 2026",
+    "timesOnPage": 0
+   }
+  },
+  {
+   "route": "/articles/serdce-ne-v-odinochku/",
+   "decision": "heart-satellites-reconciliation-20260908.json",
+   "file": "articles/serdce-ne-v-odinochku/index.html",
+   "published": {
+    "state": "no-carrier",
+    "instant": "2026-07-11T21:00:00.000Z",
+    "expectedText": "12 июля 2026",
+    "timesOnPage": 0
+   },
+   "modified": {
+    "state": "no-carrier",
+    "instant": "2026-07-11T21:00:00.000Z",
+    "expectedText": "12 июля 2026",
+    "timesOnPage": 0
+   }
+  },
+  {
+   "route": "/articles/serdce-pod-skorbyu/",
+   "decision": "heart-satellites-reconciliation-20260908.json",
+   "file": "articles/serdce-pod-skorbyu/index.html",
+   "published": {
+    "state": "no-carrier",
+    "instant": "2026-07-11T21:00:00.000Z",
+    "expectedText": "12 июля 2026",
+    "timesOnPage": 0
+   },
+   "modified": {
+    "state": "no-carrier",
+    "instant": "2026-07-11T21:00:00.000Z",
+    "expectedText": "12 июля 2026",
+    "timesOnPage": 0
+   }
+  },
+  {
+   "route": "/articles/serdce-spravochnik/",
+   "decision": "heart-reconciliation-20260908.json",
+   "file": "articles/serdce-spravochnik/index.html",
+   "published": {
+    "state": "no-carrier",
+    "instant": "2026-07-11T21:00:00.000Z",
+    "expectedText": "12 июля 2026",
+    "timesOnPage": 0
+   },
+   "modified": {
+    "state": "no-carrier",
+    "instant": "2026-07-11T21:00:00.000Z",
+    "expectedText": "12 июля 2026",
+    "timesOnPage": 0
+   }
+  },
+  {
+   "route": "/articles/skrytye-idoly-serdca/",
+   "decision": "heart-satellites-reconciliation-20260908.json",
+   "file": "articles/skrytye-idoly-serdca/index.html",
+   "published": {
+    "state": "no-carrier",
+    "instant": "2026-07-10T21:00:00.000Z",
+    "expectedText": "11 июля 2026",
+    "timesOnPage": 0
+   },
+   "modified": {
+    "state": "no-carrier",
+    "instant": "2026-07-10T21:00:00.000Z",
+    "expectedText": "11 июля 2026",
+    "timesOnPage": 0
+   }
+  },
+  {
+   "route": "/articles/sovest-vnutrenniy-sud/",
+   "decision": "heart-satellites-reconciliation-20260908.json",
+   "file": "articles/sovest-vnutrenniy-sud/index.html",
+   "published": {
+    "state": "no-carrier",
+    "instant": "2026-07-11T21:00:00.000Z",
+    "expectedText": "12 июля 2026",
+    "timesOnPage": 0
+   },
+   "modified": {
+    "state": "no-carrier",
+    "instant": "2026-07-11T21:00:00.000Z",
+    "expectedText": "12 июля 2026",
+    "timesOnPage": 0
+   }
+  },
+  {
+   "route": "/articles/starye-dorozhki-serdca/",
+   "decision": "heart-satellites-reconciliation-20260908.json",
+   "file": "articles/starye-dorozhki-serdca/index.html",
+   "published": {
+    "state": "no-carrier",
+    "instant": "2026-07-11T21:00:00.000Z",
+    "expectedText": "12 июля 2026",
+    "timesOnPage": 0
+   },
+   "modified": {
+    "state": "no-carrier",
+    "instant": "2026-07-11T21:00:00.000Z",
+    "expectedText": "12 июля 2026",
+    "timesOnPage": 0
+   }
+  },
+  {
+   "route": "/articles/strah-bozhij-rabskij-ili-synovnij/",
+   "decision": "heart-satellites-reconciliation-20260908.json",
+   "file": "articles/strah-bozhij-rabskij-ili-synovnij/index.html",
+   "published": {
+    "state": "no-carrier",
+    "instant": "2026-07-10T21:00:00.000Z",
+    "expectedText": "11 июля 2026",
+    "timesOnPage": 0
+   },
+   "modified": {
+    "state": "no-carrier",
+    "instant": "2026-07-10T21:00:00.000Z",
+    "expectedText": "11 июля 2026",
+    "timesOnPage": 0
+   }
+  },
+  {
+   "route": "/articles/svoboda-vo-hriste/",
+   "decision": "heart-satellites-reconciliation-20260908.json",
+   "file": "articles/svoboda-vo-hriste/index.html",
+   "published": {
+    "state": "no-carrier",
+    "instant": "2026-07-10T21:00:00.000Z",
+    "expectedText": "11 июля 2026",
+    "timesOnPage": 0
+   },
+   "modified": {
+    "state": "no-carrier",
+    "instant": "2026-07-10T21:00:00.000Z",
+    "expectedText": "11 июля 2026",
+    "timesOnPage": 0
+   }
+  },
+  {
+   "route": "/articles/tma-na-serdce/",
+   "decision": "heart-reconciliation-20260908.json",
+   "file": "articles/tma-na-serdce/index.html",
+   "published": {
+    "state": "no-carrier",
+    "instant": "2026-07-10T21:00:00.000Z",
+    "expectedText": "11 июля 2026",
+    "timesOnPage": 0
+   },
+   "modified": {
+    "state": "no-carrier",
+    "instant": "2026-07-29T21:00:00.000Z",
+    "expectedText": "30 июля 2026",
+    "timesOnPage": 0
+   }
+  },
+  {
+   "route": "/baptisty-rossii/dva-sezda-1884/",
+   "decision": "baptisty-reconciliation-20260908.json",
+   "file": "baptisty-rossii/dva-sezda-1884/index.html",
+   "published": {
+    "state": "agree",
+    "instant": "2026-06-03T00:00:00+03:00",
+    "text": "3 июня 2026",
+    "carriers": 1,
+    "carrierMatch": "exact"
+   },
+   "modified": {
+    "state": "disagree",
+    "instant": "2026-08-22T12:01:29.000Z",
+    "expectedText": "22 августа 2026",
+    "visibleText": "13 июня 2026",
+    "supersededValue": "2026-06-13T12:00:00+03:00",
+    "supersededText": "13 июня 2026",
+    "visibleTextIsSuperseded": true,
+    "carriers": 1,
+    "carrierMatch": "exact"
+   }
+  },
+  {
+   "route": "/baptisty-rossii/goneniya-i-sovest/",
+   "decision": "baptisty-reconciliation-20260908.json",
+   "file": "baptisty-rossii/goneniya-i-sovest/index.html",
+   "published": {
+    "state": "agree",
+    "instant": "2026-06-05T00:00:00+03:00",
+    "text": "5 июня 2026",
+    "carriers": 1,
+    "carrierMatch": "exact"
+   },
+   "modified": {
+    "state": "disagree",
+    "instant": "2026-08-22T13:32:07.000Z",
+    "expectedText": "22 августа 2026",
+    "visibleText": "13 июня 2026",
+    "supersededValue": "2026-06-13T12:00:00+03:00",
+    "supersededText": "13 июня 2026",
+    "visibleTextIsSuperseded": true,
+    "carriers": 1,
+    "carrierMatch": "exact"
+   }
+  },
+  {
+   "route": "/baptisty-rossii/iniciativnaya-gruppa/",
+   "decision": "baptisty-reconciliation-20260908.json",
+   "file": "baptisty-rossii/iniciativnaya-gruppa/index.html",
+   "published": {
+    "state": "agree",
+    "instant": "2026-06-08T00:00:00+03:00",
+    "text": "8 июня 2026",
+    "carriers": 1,
+    "carrierMatch": "exact"
+   },
+   "modified": {
+    "state": "no-carrier",
+    "instant": "2026-07-11T15:21:36.000Z",
+    "expectedText": "11 июля 2026",
+    "timesOnPage": 1
+   }
+  },
+  {
+   "route": "/baptisty-rossii/noch-na-kure/",
+   "decision": "baptisty-reconciliation-20260908.json",
+   "file": "baptisty-rossii/noch-na-kure/index.html",
+   "published": {
+    "state": "agree",
+    "instant": "2026-06-01T00:00:00+03:00",
+    "text": "1 июня 2026",
+    "carriers": 1,
+    "carrierMatch": "exact"
+   },
+   "modified": {
+    "state": "disagree",
+    "instant": "2026-08-22T10:21:51.000Z",
+    "expectedText": "22 августа 2026",
+    "visibleText": "13 июня 2026",
+    "supersededValue": "2026-06-13T12:00:00+03:00",
+    "supersededText": "13 июня 2026",
+    "visibleTextIsSuperseded": true,
+    "carriers": 1,
+    "carrierMatch": "exact"
+   }
+  },
+  {
+   "route": "/baptisty-rossii/podpolnaya-pechat/",
+   "decision": "baptisty-reconciliation-20260908.json",
+   "file": "baptisty-rossii/podpolnaya-pechat/index.html",
+   "published": {
+    "state": "agree",
+    "instant": "2026-06-09T00:00:00+03:00",
+    "text": "9 июня 2026",
+    "carriers": 1,
+    "carrierMatch": "exact"
+   },
+   "modified": {
+    "state": "no-carrier",
+    "instant": "2026-08-08T04:02:02.000Z",
+    "expectedText": "8 августа 2026",
+    "timesOnPage": 1
+   }
+  },
+  {
+   "route": "/baptisty-rossii/sovetskaya-noch/",
+   "decision": "baptisty-reconciliation-20260908.json",
+   "file": "baptisty-rossii/sovetskaya-noch/index.html",
+   "published": {
+    "state": "agree",
+    "instant": "2026-06-06T00:00:00+03:00",
+    "text": "6 июня 2026",
+    "carriers": 1,
+    "carrierMatch": "exact"
+   },
+   "modified": {
+    "state": "no-carrier",
+    "instant": "2026-08-25T02:05:05.000Z",
+    "expectedText": "25 августа 2026",
+    "timesOnPage": 1
+   }
+  },
+  {
+   "route": "/baptisty-rossii/spravochnik/",
+   "decision": "baptisty-reconciliation-20260908.json",
+   "file": "baptisty-rossii/spravochnik/index.html",
+   "published": {
+    "state": "agree",
+    "instant": "2026-06-14T00:00:00+03:00",
+    "text": "14 июня 2026",
+    "carriers": 1,
+    "carrierMatch": "exact"
+   },
+   "modified": {
+    "state": "no-carrier",
+    "instant": "2026-08-20T11:04:03.000Z",
+    "expectedText": "20 августа 2026",
+    "timesOnPage": 1
+   }
+  },
+  {
+   "route": "/baptisty-rossii/vsehib-1944/",
+   "decision": "baptisty-reconciliation-20260908.json",
+   "file": "baptisty-rossii/vsehib-1944/index.html",
+   "published": {
+    "state": "agree",
+    "instant": "2026-06-07T00:00:00+03:00",
+    "text": "7 июня 2026",
+    "carriers": 1,
+    "carrierMatch": "exact"
+   },
+   "modified": {
+    "state": "no-carrier",
+    "instant": "2026-07-11T15:12:16.000Z",
+    "expectedText": "11 июля 2026",
+    "timesOnPage": 1
+   }
+  },
+  {
+   "route": "/baptisty-rossii/yuzhnaya-shtunda/",
+   "decision": "baptisty-reconciliation-20260908.json",
+   "file": "baptisty-rossii/yuzhnaya-shtunda/index.html",
+   "published": {
+    "state": "agree",
+    "instant": "2026-06-02T00:00:00+03:00",
+    "text": "2 июня 2026",
+    "carriers": 1,
+    "carrierMatch": "exact"
+   },
+   "modified": {
+    "state": "disagree",
+    "instant": "2026-08-22T11:01:22.000Z",
+    "expectedText": "22 августа 2026",
+    "visibleText": "13 июня 2026",
+    "supersededValue": "2026-06-13T12:00:00+03:00",
+    "supersededText": "13 июня 2026",
+    "visibleTextIsSuperseded": true,
+    "carriers": 1,
+    "carrierMatch": "exact"
+   }
+  },
+  {
+   "route": "/nagornaya/chast-1/",
+   "decision": "nagornaya-reconciliation-20260908.json",
+   "file": "nagornaya/chast-1/index.html",
+   "published": {
+    "state": "agree",
+    "instant": "2026-04-30T21:00:00.000Z",
+    "text": "1 мая 2026",
+    "carriers": 1,
+    "carrierMatch": "exact"
+   },
+   "modified": {
+    "state": "no-carrier",
+    "instant": "2026-07-22T21:48:34.000Z",
+    "expectedText": "23 июля 2026",
+    "timesOnPage": 1
+   }
+  },
+  {
+   "route": "/nagornaya/chast-2/",
+   "decision": "nagornaya-reconciliation-20260908.json",
+   "file": "nagornaya/chast-2/index.html",
+   "published": {
+    "state": "agree",
+    "instant": "2026-04-30T21:00:00.000Z",
+    "text": "1 мая 2026",
+    "carriers": 1,
+    "carrierMatch": "exact"
+   },
+   "modified": {
+    "state": "no-carrier",
+    "instant": "2026-07-22T21:48:34.000Z",
+    "expectedText": "23 июля 2026",
+    "timesOnPage": 1
+   }
+  },
+  {
+   "route": "/nagornaya/chast-3/",
+   "decision": "nagornaya-reconciliation-20260908.json",
+   "file": "nagornaya/chast-3/index.html",
+   "published": {
+    "state": "agree",
+    "instant": "2026-04-30T21:00:00.000Z",
+    "text": "1 мая 2026",
+    "carriers": 1,
+    "carrierMatch": "exact"
+   },
+   "modified": {
+    "state": "no-carrier",
+    "instant": "2026-07-05T18:09:08.000Z",
+    "expectedText": "5 июля 2026",
+    "timesOnPage": 1
+   }
+  },
+  {
+   "route": "/nagornaya/chast-4/",
+   "decision": "nagornaya-reconciliation-20260908.json",
+   "file": "nagornaya/chast-4/index.html",
+   "published": {
+    "state": "agree",
+    "instant": "2026-04-30T21:00:00.000Z",
+    "text": "1 мая 2026",
+    "carriers": 1,
+    "carrierMatch": "exact"
+   },
+   "modified": {
+    "state": "no-carrier",
+    "instant": "2026-07-22T21:48:34.000Z",
+    "expectedText": "23 июля 2026",
+    "timesOnPage": 1
+   }
+  },
+  {
+   "route": "/nagornaya/chast-5/",
+   "decision": "nagornaya-reconciliation-20260908.json",
+   "file": "nagornaya/chast-5/index.html",
+   "published": {
+    "state": "agree",
+    "instant": "2026-04-30T21:00:00.000Z",
+    "text": "1 мая 2026",
+    "carriers": 1,
+    "carrierMatch": "exact"
+   },
+   "modified": {
+    "state": "no-carrier",
+    "instant": "2026-07-22T11:13:44.000Z",
+    "expectedText": "22 июля 2026",
+    "timesOnPage": 1
+   }
+  }
+ ]
+}
