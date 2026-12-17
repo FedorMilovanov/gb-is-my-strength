@@ -1,0 +1,24 @@
+{
+  "dist": "/tmp/dist72/dist",
+  "stats": {
+    "pages": 120,
+    "refs": 22086,
+    "external": 1577,
+    "internal": 22086,
+    "resolved": 18574,
+    "broken": 0,
+    "fragments": 13863
+  },
+  "brokenByKind": {},
+  "distinctBrokenTargets": [],
+  "dataUrls": {
+    "refs": 3904,
+    "broken": 0
+  },
+  "dataBroken": [],
+  "hash": {
+    "checked": 13863,
+    "misses": 0,
+    "sample": []
+  }
+}
