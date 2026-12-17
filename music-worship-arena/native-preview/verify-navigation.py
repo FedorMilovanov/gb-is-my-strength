@@ -50,6 +50,8 @@ for path in [
     "astro.music-preview.config.mjs",
     "public/js/reader-preferences-head.js",
     "public/js/reader-preferences.js",
+    "public/css/reader-preferences.css",
+    "public/js/site-utils.js",
     "migration/page-ownership.json",
     "public/music-worship-arena/music/css/dept.css",
     "public/music-worship-arena/music/psalms/css/main.css",

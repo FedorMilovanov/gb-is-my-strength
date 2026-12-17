@@ -45,86 +45,57 @@ def preview_html(text, relative):
         return f'href={q}{NATIVE_ROUTE}{suffix}{q}'
 
     text = HREF.sub(rewrite, text)
-    text, bodies = re.subn(r'<body(?=[\s>])', '<body data-pagefind-ignore="all"', text, count=1, flags=re.I)
+    body_pattern = re.compile(r'<body(?=[\s>])[^>]*>', re.I)
+    body_matches = list(body_pattern.finditer(text))
+    bodies = len(body_matches)
+    if bodies == 1:
+        tag = body_matches[0].group(0)
+        if 'data-pagefind-ignore' in tag and 'data-pagefind-ignore="all"' not in tag:
+            raise ValueError(f"Invalid Pagefind ignore contract: {relative}")
+        if 'data-pagefind-ignore="all"' not in tag:
+            text = body_pattern.sub(lambda m: m.group(0).replace('<body', '<body data-pagefind-ignore="all"', 1), text, count=1)
     if bodies != 1 or not count:
         raise ValueError(f"Missing body or native article links: {relative}")
     return text, count
 
 
 def bind_canonical_theme_html(text, relative):
-    """Replace the preview's parallel preference bootstrap with GB's canonical owner."""
-    text, removed = re.subn(
-        r'<script>\s*try\s*\{\s*var a=JSON\.parse\(localStorage\.getItem\(.*?</script>',
-        '',
-        text,
-        count=1,
-        flags=re.S,
-    )
-    if removed != 1:
-        raise ValueError(f"Expected one isolated preview theme bootstrap: {relative}")
+    """Validate canonical source assets without rewriting the preview."""
+    def position(asset):
+        matches = list(re.finditer(re.escape(asset) + r'\?v=[0-9a-f]{8}["\']', text))
+        if len(matches) != 1:
+            raise ValueError(f"Expected one versioned canonical asset {asset}: {relative}")
+        return matches[0].start()
 
-    font_entry = re.compile(r'<link rel="stylesheet" href="/fonts/fonts\.css(?:\?v=[0-9a-f]{8})?">')
-    if len(list(font_entry.finditer(text))) != 1:
-        raise ValueError(f"Expected one canonical font entrypoint: {relative}")
-    text = font_entry.sub(lambda m: '<script src="/js/reader-preferences-head.js"></script>\n' + m.group(0), text, count=1)
-
-    preview_script = re.compile(r'<script src="[^"]*preview-ui\.js[^"]*"></script>')
-    matches = list(preview_script.finditer(text))
-    if len(matches) != 1:
-        raise ValueError(f"Expected one preview UI runtime: {relative}")
-    text = preview_script.sub(
-        lambda m: '<script src="/js/reader-preferences.js"></script>\n' + m.group(0),
-        text,
-        count=1,
-    )
-    if PREFERENCE_KEY in text or 'data-theme=' in text:
+    head = position('/js/reader-preferences-head.js')
+    tokens = position('/css/reader-preferences.css')
+    font = position('/fonts/fonts.css')
+    runtime = position('/js/reader-preferences.js')
+    overlay = position('/js/site-utils.js')
+    preview = re.search(r'<script src="[^"]*preview-ui\.js[^"]*"></script>', text)
+    if not preview or not head < tokens < font < runtime < preview.start() or overlay >= preview.start():
+        raise ValueError(f"Canonical asset order changed: {relative}")
+    if PREFERENCE_KEY in text or 'data-theme=' in text or re.search(r'localStorage\.(?:getItem|setItem)', text):
         raise ValueError(f"Parallel theme owner remains in overview: {relative}")
-    if text.index('/js/reader-preferences-head.js') > text.index('/fonts/fonts.css'):
-        raise ValueError(f"Canonical first-paint script is too late: {relative}")
-    if text.index('/js/reader-preferences.js') > text.index('preview-ui.js'):
-        raise ValueError(f"Canonical runtime must precede preview UI: {relative}")
     return text
 
 
 def bind_canonical_theme_css(text, relative):
-    """Move only theme attribute selectors to the canonical data-reader-theme root."""
-    count = text.count('data-theme=')
-    if not count:
-        raise ValueError(f"No legacy theme selectors found: {relative}")
-    text = text.replace('data-theme=', 'data-reader-theme=')
-    if 'data-theme=' in text:
-        raise ValueError(f"Legacy theme selector remains: {relative}")
+    """Validate that editorial selectors consume the shared theme attribute."""
+    count = text.count('data-reader-theme=')
+    if not count or 'data-theme=' in text:
+        raise ValueError(f"Noncanonical theme selectors: {relative}")
     return text, count
 
 
 def bind_canonical_preview_js(text):
-    """Keep shared dialog mechanics, remove preview-owned prefs/bookmarks."""
-    start = text.find("  var PREFS =")
-    end = text.find("  // The same disclosure controller", start)
-    if start < 0 or end <= start:
-        raise ValueError("Preview preference block boundary changed")
-    owner = """  // One canonical owner for theme and reading preferences.
-  var editionTheme = document.getElementById('editionTheme');
-  var owner = window.GBReaderPreferences;
-  if (editionTheme && owner) {
-    function sync(prefs) { editionTheme.value = prefs.theme; }
-    sync(owner.get());
-    owner.subscribe(sync);
-    editionTheme.addEventListener('change', function () {
-      owner.setTheme(editionTheme.value, {source:'music-edition'});
-    });
-    window.addEventListener('pageshow', function () { sync(owner.get()); });
-  }
-
-"""
-    text = text[:start] + owner + text[end:]
-    old_api = "  window.GBMusicPreview = {preferences:preferences,setPreferences:setPreferences,getBookmark:getBookmark,setBookmark:setBookmark,openDialog:openDialog,closeDialog:closeDialog};"
-    new_api = "  window.GBMusicPreview = {openDialog:openDialog,closeDialog:closeDialog};"
-    if text.count(old_api) != 1:
-        raise ValueError("Preview API boundary changed")
-    text = text.replace(old_api, new_api, 1)
-    if PREFERENCE_KEY in text or "function preferences(" in text or "function setPreferences(" in text:
-        raise ValueError("Preview preference storage survived canonicalization")
+    """Validate that active runtime has no independent reader preference owner."""
+    if any(token in text for token in (PREFERENCE_KEY, 'localStorage', 'function preferences(', 'function setPreferences(', 'data-theme')):
+        raise ValueError("Parallel preview preference storage")
+    for marker in ('window.GBReaderPreferences', 'owner.setTheme(editionTheme.value', 'owner.subscribe(sync)',
+                   'window.OverlayRuntime', 'window.GBMusicPreview = {openDialog:openDialog,closeDialog:closeDialog};'):
+        if marker not in text:
+            raise ValueError("Missing canonical runtime contract: " + marker)
     return text
 
 
@@ -157,32 +128,25 @@ def stage_music(source, static, body_file, canonical_body=None, legacy_article=N
 
     transformed = {}
     for rel in sorted(OVERVIEWS):
-        html, count = preview_html((source / rel).read_text(encoding='utf-8'), rel)
-        html = bind_canonical_theme_html(html, rel)
-        transformed[rel] = (html, count)
+        original = (source / rel).read_text(encoding='utf-8')
+        html, count = preview_html(original, rel)
+        if html != original:
+            raise ValueError(f"Source overview requires an implicit staging rewrite: {rel}")
+        bind_canonical_theme_html(original, rel)
+        transformed[rel] = count
+    for rel in ("css/dept.css", "psalms/css/main.css"):
+        bind_canonical_theme_css((source / rel).read_text(encoding='utf-8'), rel)
+    bind_canonical_preview_js((source / "js/preview-ui.js").read_text(encoding='utf-8'))
 
     def omit(directory, names):
         base = Path(directory).relative_to(source)
         return {name for name in names if (base / name).as_posix() in LEGACY_READER | {ARTICLE}}
 
     shutil.copytree(source, static, ignore=omit)
-    for rel, (html, _) in transformed.items():
-        (static / rel).write_text(html, encoding='utf-8')
-
-    for rel in ("css/dept.css", "psalms/css/main.css"):
-        path = static / rel
-        text, _ = bind_canonical_theme_css(path.read_text(encoding='utf-8'), rel)
-        path.write_text(text, encoding='utf-8')
-
-    preview_runtime = static / "js/preview-ui.js"
-    preview_runtime.write_text(
-        bind_canonical_preview_js(preview_runtime.read_text(encoding='utf-8')),
-        encoding='utf-8',
-    )
-
+    # The current source files are canonical; copytree preserves their bytes.
     body_file.parent.mkdir(parents=True, exist_ok=False)
     shutil.copy2(canonical_body, body_file)
-    return {rel: count for rel, (_, count) in transformed.items()}
+    return transformed
 
 
 if __name__ == "__main__":

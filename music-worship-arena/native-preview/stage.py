@@ -80,7 +80,7 @@ if not (target / "node_modules/astro/bin/astro.mjs").is_file():
 counts = stage_music(ARENA / "music", static, body_file, component_source, REPO / LEGACY_REFERENCE)
 shutil.copytree(route_source, route)
 # The disposable MAIN checkout receives only the staged native route. The
-# five design-source registrations belong to the full Arena, not this checkout.
+# four design-source registrations belong to the full Arena, not this checkout.
 target_ownership = json.loads(manifest_target.read_text(encoding="utf-8"))
 if ROUTE in target_ownership["routes"]:
     raise SystemExit("Preview route already registered in disposable MAIN")
@@ -105,5 +105,6 @@ print(json.dumps({
     "routeOwnership": {"owner": meta["owner"], "status": meta["status"]},
     "rewrittenLinks": counts,
     "canonicalThemeOwner": True,
+    "sourceMirroredWithoutThemeRewrite": True,
     "legacyReaderRuntimeExcluded": True,
 }, ensure_ascii=False))

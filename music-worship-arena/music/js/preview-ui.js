@@ -2,50 +2,17 @@
 (function () {
   'use strict';
   var root = document.documentElement;
-  var PREFS = 'gb:arena:music:preferences:v1';
-  function read(key) {
-    try { var v = JSON.parse(localStorage.getItem(key) || '{}'); return v && typeof v === 'object' && !Array.isArray(v) ? v : {}; }
-    catch (_) { return {}; }
-  }
-  function validTheme(v) { return ['light','sepia','dark'].indexOf(v) !== -1; }
-  function validScale(v) { return typeof v === 'number' && Number.isFinite(v) && v >= .8 && v <= 1.6; }
-  function preferences() {
-    var local = read(PREFS), canonical = read('gb:reader-preferences:v1');
-    var dark = window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches;
-    return {
-      theme: validTheme(local.theme) ? local.theme : validTheme(canonical.theme) ? canonical.theme : dark ? 'dark' : 'light',
-      fontScale: validScale(local.fontScale) ? local.fontScale : validScale(canonical.fontScale) ? canonical.fontScale : 1
-    };
-  }
-  function setPreferences(patch) {
-    var next = read(PREFS);
-    if (validTheme(patch.theme)) next.theme = patch.theme;
-    if (validScale(patch.fontScale)) next.fontScale = patch.fontScale;
-    try { localStorage.setItem(PREFS, JSON.stringify(next)); } catch (_) {}
-    return preferences();
-  }
-  function bookmarkKey(id) { return 'gb:arena:music:bookmark:v1:' + encodeURIComponent(id); }
-  function getBookmark(id) {
-    try { return localStorage.getItem(bookmarkKey(id)) === '1'; } catch (_) { return false; }
-  }
-  function setBookmark(id, value) {
-    try { localStorage.setItem(bookmarkKey(id), value ? '1' : '0'); } catch (_) {}
-  }
-
-  // Editorial pages share the same preference store as the article reader.
+  // One canonical owner for theme and reading preferences.
   var editionTheme = document.getElementById('editionTheme');
-  if (editionTheme) {
-    function applyEditionTheme(theme) {
-      root.setAttribute('data-theme', theme);
-      editionTheme.value = theme;
-    }
-    applyEditionTheme(preferences().theme);
+  var owner = window.GBReaderPreferences;
+  if (editionTheme && owner) {
+    function sync(prefs) { editionTheme.value = prefs.theme; }
+    sync(owner.get());
+    owner.subscribe(sync);
     editionTheme.addEventListener('change', function () {
-      if (!validTheme(editionTheme.value)) return;
-      var theme = editionTheme.value;
-      setPreferences({theme:theme});
-      applyEditionTheme(theme);
+      owner.setTheme(editionTheme.value, {source:'music-edition'});
     });
+    window.addEventListener('pageshow', function () { sync(owner.get()); });
   }
 
   // The same disclosure controller owns both navigation bars, without competing listeners.
@@ -131,6 +98,6 @@
   document.addEventListener('gb:overlay-close', function () {
     if (active && !runtime.isOpen(ownerId)) finishDialog(active);
   });
-  window.GBMusicPreview = {preferences:preferences,setPreferences:setPreferences,getBookmark:getBookmark,setBookmark:setBookmark,openDialog:openDialog,closeDialog:closeDialog};
+  window.GBMusicPreview = {openDialog:openDialog,closeDialog:closeDialog};
   root.setAttribute('data-music-preview-ready','');
 })();
