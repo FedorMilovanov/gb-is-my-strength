@@ -1,0 +1,56 @@
+{
+  "desktop": {
+    "camL0": [
+      "g:translate(0, 95)",
+      "g:translate(0, 342)",
+      "g:translate(0, 847)"
+    ],
+    "camL1": [
+      "g:translate(-60, 6)"
+    ],
+    "sonsSummary": {
+      "count": 12,
+      "minW": 134,
+      "minH": 55.5,
+      "fonts": [
+        "10.5px"
+      ],
+      "textH": [
+        11
+      ],
+      "inView": 12,
+      "below36": 0
+    },
+    "camAfterBack": [
+      "g:translate(-60, 6)"
+    ],
+    "backPreserved": true
+  },
+  "mobile": {
+    "camL0": [
+      "g:translate(-34, 140)",
+      "g:translate(-34, 382)",
+      "g:translate(-34, 1026)"
+    ],
+    "camL1": [
+      "g:translate(0, -395)"
+    ],
+    "sonsSummary": {
+      "count": 12,
+      "minW": 152.1,
+      "minH": 62.6,
+      "fonts": [
+        "10.5px"
+      ],
+      "textH": [
+        12
+      ],
+      "inView": 12,
+      "below36": 0
+    },
+    "camAfterBack": [
+      "g:translate(0, -395)"
+    ],
+    "backPreserved": true
+  }
+}

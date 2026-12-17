@@ -1,0 +1,148 @@
+{
+  "base": "http://127.0.0.1:8112",
+  "default-desktop": {
+    "pageErrors": [],
+    "before": {
+      "spatialPresent": false,
+      "spatialVisible": false,
+      "classicNodes": 154,
+      "classicCanvas": {
+        "w": 1440,
+        "h": 695
+      },
+      "cardsAreaShare": 0.5,
+      "atlasToggle": true,
+      "url": "/rodosloviye/",
+      "scrollY": 0,
+      "docHeight": 2859
+    },
+    "afterCta": {
+      "spatialPresent": false,
+      "spatialVisible": false,
+      "classicNodes": 154,
+      "classicCanvas": {
+        "w": 1440,
+        "h": 695
+      },
+      "cardsAreaShare": 0.5,
+      "atlasToggle": true,
+      "url": "/rodosloviye/",
+      "scrollY": 1658,
+      "docHeight": 2859
+    },
+    "toggleFound": 1,
+    "afterToggle": {
+      "spatialPresent": true,
+      "spatialVisible": true,
+      "classicNodes": 0,
+      "classicCanvas": null,
+      "cardsAreaShare": null,
+      "atlasToggle": false,
+      "url": "/rodosloviye/?atlas=svg",
+      "scrollY": 1658,
+      "docHeight": 2859
+    },
+    "toggleAria": null
+  },
+  "default-mobile": {
+    "pageErrors": [],
+    "before": {
+      "spatialPresent": false,
+      "spatialVisible": false,
+      "classicNodes": 154,
+      "classicCanvas": {
+        "w": 390,
+        "h": 522
+      },
+      "cardsAreaShare": 1.4,
+      "atlasToggle": true,
+      "url": "/rodosloviye/",
+      "scrollY": 0,
+      "docHeight": 3989
+    },
+    "afterCta": {
+      "spatialPresent": false,
+      "spatialVisible": false,
+      "classicNodes": 154,
+      "classicCanvas": {
+        "w": 390,
+        "h": 522
+      },
+      "cardsAreaShare": 1.4,
+      "atlasToggle": true,
+      "url": "/rodosloviye/",
+      "scrollY": 2944,
+      "docHeight": 3989
+    },
+    "toggleFound": 1,
+    "afterToggle": {
+      "spatialPresent": true,
+      "spatialVisible": true,
+      "classicNodes": 0,
+      "classicCanvas": null,
+      "cardsAreaShare": null,
+      "atlasToggle": false,
+      "url": "/rodosloviye/?atlas=svg",
+      "scrollY": 2944,
+      "docHeight": 3989
+    },
+    "toggleAria": null
+  },
+  "dark": {
+    "pageErrors": [],
+    "light": {
+      "dark": false,
+      "dataTheme": "light",
+      "htmlBg": "rgba(0, 0, 0, 0)",
+      "bodyBg": "rgb(253, 252, 249)",
+      "cardBg": "rgb(244, 239, 229)",
+      "nameColor": "rgb(48, 39, 29)",
+      "sceneBg": "rgb(244, 239, 229)"
+    },
+    "toggleClicked": "themeToggle",
+    "dark": {
+      "dark": true,
+      "dataTheme": "light",
+      "htmlBg": "rgba(0, 0, 0, 0)",
+      "bodyBg": "rgb(14, 17, 22)",
+      "cardBg": "rgb(23, 24, 22)",
+      "nameColor": "rgb(237, 230, 213)",
+      "sceneBg": "rgb(23, 24, 22)"
+    },
+    "lightContrast": 12.78,
+    "darkContrast": 14.32
+  },
+  "tribes": {
+    "pageErrors": [],
+    "cameraL0": null,
+    "clusterNode": 1,
+    "level": "l1",
+    "tribes": {
+      "sons": 12,
+      "minW": 134,
+      "minH": 55.5,
+      "fonts": [
+        "10.5px"
+      ],
+      "renderedTextHeights": [
+        11
+      ],
+      "below36": 0
+    },
+    "cameraL1": null,
+    "l2": {
+      "level": "l2",
+      "sceneLevel": "l1",
+      "scenes": [
+        "l1-tribes-12"
+      ],
+      "detailsOpen": true
+    },
+    "afterEscape": {
+      "level": "l1",
+      "camera": null,
+      "focus": "reuben"
+    },
+    "cameraRestored": true
+  }
+}
