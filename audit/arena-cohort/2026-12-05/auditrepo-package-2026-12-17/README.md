@@ -8,15 +8,18 @@ this sandbox token has no write access to `FedorMilovanov/AuditRepo`
 ## Base
 
 `FedorMilovanov/AuditRepo` `main` at **`221c7d9`** (`Merge PR #762: Arena accumulated tooling and verified dependency closure`).
-The patch applies to that base only.
+Both patches apply to that base, **in order**.
 
 ## Contents
 
 | File | What it is |
 |---|---|
-| `auditrepo-a07-95e6b9c.patch` | `git format-patch` of the whole change set (4 files) |
+| `auditrepo-a07-95e6b9c.patch` | round 73 — `git format-patch`, 4 files: `/data` surface admission, three dispositions, matrix note + row, closure-ledger entry |
+| `auditrepo-a07-round76-ce79723.patch` | round 76 — `git format-patch` on top of the first, 3 files: matrix note, `CURRENT DEFECTS` 9 → 11, two new rows, evidence doc + 12-line receipt |
 | `reverify/2026-12-17-a07-public-data-surface-census.md` | evidence: census of the public `/data` surface + three dispositions |
 | `reverify/evidence/2026-12-17-a07-data-surface.jsonl` | 11-line machine receipt |
+| `reverify/2026-12-17-a07-dateline-projection-and-build-timezone.md` | evidence: approved-instant ⇄ visible dateline, build-host timezone (also carried by patch 2) |
+| `reverify/evidence/2026-12-17-a07-dateline.jsonl` | 12-line machine receipt (also carried by patch 2) |
 
 ## Apply
 
@@ -24,16 +27,20 @@ The patch applies to that base only.
 git clone https://github.com/FedorMilovanov/AuditRepo.git && cd AuditRepo
 git checkout -b arena/d381e0c7-auditrepo 221c7d9
 git am /path/to/auditrepo-a07-95e6b9c.patch
+git am /path/to/auditrepo-a07-round76-ce79723.patch
 python3 scripts/check_matrix_coverage.py --project projects/gb-is-my-strength
 python3 scripts/check_auditrepo_structure.py
 ```
 
 Verified on a fresh `--depth 1` clone of the current AuditRepo `main` (`221c7d9`, unchanged on
-2026-12-17): `git am` applies with no conflicts, `check_matrix_coverage.py --project
-projects/gb-is-my-strength` prints `matrix: 35 active ids … OK: compact active matrix coverage checks
-passed`, and `check_auditrepo_structure.py` prints `PASS`.
+2026-12-17): both `git am` applications succeed with no conflicts,
+`check_matrix_coverage.py --project projects/gb-is-my-strength` prints
+`matrix: 37 active ids, 0 closed rows, 37 open rows … OK: compact active matrix coverage checks passed`,
+and `check_auditrepo_structure.py` prints `PASS`. The evidence JSONL parses line by line (12 lines).
 
 ## What the change does
+
+**Patch 1 (round 73).**
 
 - Admit **`GBS-DATA-SURFACE-DEAD-AND-DRAFT-PUBLICATION`** in `VERIFIED NECESSARY IMPROVEMENTS`
   (3 → 4), with a `Current state` paragraph at the top of the matrix and a `CLOSURE_LEDGER` entry.
@@ -43,7 +50,21 @@ passed`, and `check_auditrepo_structure.py` prints `PASS`.
   `/karty/nachalo/` metadata without a page → **by design**;
   PR #2445 index drift → **stale** (closed unmerged 2026-12-15).
 
+**Patch 2 (round 76).**
+
+- Admit **`GBS-VISIBLE-DATELINE-STALE-AFTER-INSTANT-PROJECTION`**: on 7 routes the text inside
+  `<time>` is not the instant its own `datetime` denotes, while six machine carriers
+  (`article:modified_time`, JSON-LD `dateModified`, `datetime`, Pagefind `modifiedTime`,
+  `sitemap.xml` `lastmod`, `search-manifest.json`) all carry the owner-approved instant.
+  On the four Baptist routes the visible text is byte-identical to the `from` value the same
+  decision record retired.
+- Admit **`GBS-ARTICLE-LAYOUT-DATE-BUILD-TIMEZONE`**: `ArticleLayout.astro:221,226` formats dates
+  with `toLocaleDateString('ru-RU')` and no `timeZone`, so the reader-visible day depends on the
+  build host; `2026-09-30T00:00:00+03:00` prints `29.09.2026` here and would print `30.09.2026`
+  on a Moscow host, and no workflow pins `TZ`.
+- Arithmetic: `9 direct + 4 + 1 + 21 = 35` → **`11 + 4 + 1 + 21 = 37`**.
+
 ## Product-side record
 
-`../A07-SIFT.md` §CC; lane `arena/d381e0c7-gb-is-my-strength`; Product anchor
-`e86fac109c7d6888d60c0e4c47925e387daf42ca`.
+`../A07-SIFT.md` §CC (round 73) and §CF (round 76); lane `arena/d381e0c7-gb-is-my-strength`;
+Product anchor `e86fac109c7d6888d60c0e4c47925e387daf42ca`.

@@ -1,0 +1,187 @@
+From ce79723b1986ca7e68000316d5226ba1059709f1 Mon Sep 17 00:00:00 2001
+From: "A07 SIFT (Arena cohort)" <audit@arena.local>
+Date: Thu, 17 Dec 2026 20:37:24 +0000
+Subject: [PATCH] audit(gb): admit visible-dateline/approved-instant divergence
+ and build-timezone date rendering; close the machine-metadata surface with
+ controls
+
+---
+ ...-dateline-projection-and-build-timezone.md | 107 ++++++++++++++++++
+ .../evidence/2026-12-17-a07-dateline.jsonl    |  12 ++
+ .../verified/MASTER_BUG_MATRIX.md             |  10 +-
+ 3 files changed, 126 insertions(+), 3 deletions(-)
+ create mode 100644 projects/gb-is-my-strength/reverify/2026-12-17-a07-dateline-projection-and-build-timezone.md
+ create mode 100644 projects/gb-is-my-strength/reverify/evidence/2026-12-17-a07-dateline.jsonl
+
+diff --git a/projects/gb-is-my-strength/reverify/2026-12-17-a07-dateline-projection-and-build-timezone.md b/projects/gb-is-my-strength/reverify/2026-12-17-a07-dateline-projection-and-build-timezone.md
+new file mode 100644
+index 0000000..5dc24bc
+--- /dev/null
++++ b/projects/gb-is-my-strength/reverify/2026-12-17-a07-dateline-projection-and-build-timezone.md
+@@ -0,0 +1,107 @@
++# A07 — approved editorial instant vs visible dateline, and build-host timezone in the date layer
++
++**Date:** 2026-12-17
++**Product anchor:** `e86fac109c7d6888d60c0e4c47925e387daf42ca` (`main` == `origin/main`)
++**Build:** production-like `dist` from that exact SHA — `npm run strangler:build:production-like`, exit 0 (same artifact as the 2026-12-17 `/data` census)
++**AuditRepo branch:** `arena/d381e0c7-auditrepo`
++**Product lane:** `arena/d381e0c7-gb-is-my-strength` (A07 SIFT), record `audit/arena-cohort/2026-12-05/A07-SIFT.md` §CF
++**Checkers:** `audit/arena-cohort/2026-12-05/a07-machine-metadata.mjs`, `a07-dateline-projection.mjs` (+ `.json`)
++
++No Product mutation. No live claim: every number is a local exact-SHA build witness.
++
++## 0. Clean surface measured before the admissions
++
++120 built HTML pages, 123 JSON-LD blocks, 534 nodes.
++
++| check | result |
++|---|---|
++| JSON parse errors / missing `@context` / node without `@type` | 0 / 0 / 0 |
++| duplicate `@id` inside one document | 0 |
++| dangling `{"@id": …}` references | 0 — the 52 references to `https://gospod-bog.ru/about/#person` all resolve to the `Person` node declared on `/about/` (permitted cross-document reference); removing that declaration is caught by the checker |
++| internal URLs inside JSON-LD | 0 unresolvable; the only external host is `www.masters.edu` (source citation) |
++| `dateModified < datePublished`, unparsable dates | 0 / 0 |
++| `canonical` ⇄ `og:url`; `canonical` ⇄ `Article.url` | 0 / 0 mismatches |
++| `meta article:*_time` ⇄ JSON-LD dates | 0 mismatches |
++| duplicate DOM `id` | 0 pages, 0 ids |
++| `<img>` without `alt` | 0 of 396 |
++| missing `<html lang>` | 3 — only the Google/Yandex verification files |
++
++Controls on a hardlink copy of `dist` (files rewritten through `rename`, so the original inode is untouched): broken JSON-LD syntax, duplicate `@id` in one document, reference to a non-existent `@id`, `canonical`/`og:url` divergence, `meta`/JSON-LD date divergence, duplicate DOM id, image without `alt`, non-existent internal image URL inside JSON-LD → **8 injections, 8 detections**.
++
++## 1. Admission: `GBS-VISIBLE-DATELINE-STALE-AFTER-INSTANT-PROJECTION`
++
++### Method
++
++`data/editorial-metadata-review-decisions/*.json` holds 9 decision files / 48 change records, all `reviewStatus: approved`. For every approved route and slot the checker locates the `<time>` element that carries the approved instant in its `datetime` (date-only values are matched by the same Moscow day), renders the instant as the site renders Russian dates (Europe/Moscow calendar day) and compares that with the element's own text.
++
++Result: published slots 21 agree / 27 no carrier; modified slots 1 agree / 40 no carrier / **7 disagree**.
++
++### The seven current divergences
++
++| route | slot | reader sees | approved instant | Moscow text | superseded `from` |
++|---|---|---|---|---|---|
++| `/articles/hermenevticheskaya-otsenka-hristotsentrichnoy-germenevtiki/` | modified | 9 мая 2026 | 2026-09-06T16:26:46.000Z | 6 сентября 2026 | 12 июня 2026 |
++| `/articles/kod-da-vinchi/` | modified | 9 мая 2026 | 2026-07-05T09:14:15.000Z | 5 июля 2026 | 12 июня 2026 |
++| `/articles/krajne-li-isporcheno-serdce/` | modified | 4 июня 2026 | 2026-07-05T13:45:56.000Z | 5 июля 2026 | 12 июня 2026 |
++| `/baptisty-rossii/dva-sezda-1884/` | modified | 13 июня 2026 | 2026-08-22T12:01:29.000Z | 22 августа 2026 | **13 июня 2026** |
++| `/baptisty-rossii/goneniya-i-sovest/` | modified | 13 июня 2026 | 2026-08-22T13:32:07.000Z | 22 августа 2026 | **13 июня 2026** |
++| `/baptisty-rossii/noch-na-kure/` | modified | 13 июня 2026 | 2026-08-22T10:21:51.000Z | 22 августа 2026 | **13 июня 2026** |
++| `/baptisty-rossii/yuzhnaya-shtunda/` | modified | 13 июня 2026 | 2026-08-22T11:01:22.000Z | 22 августа 2026 | **13 июня 2026** |
++
++On the same seven pages six machine carriers agree with the approved instant to the character: `article:modified_time`, JSON-LD `dateModified`, the `<time>` element's own `datetime`, the hidden `data-pagefind-meta="modifiedTime"` span, `<lastmod>` in `sitemap.xml` and `modifiedTime` in `data/search-manifest.json`. The only divergent carrier is the text of that element — the one a human reads.
++
++### Mechanism and why no gate catches it
++
++`scripts/lib/editorial-metadata-v3.js`: `projectVisibleDateline()` calls `projectTimeTag()`, which replaces the `datetime` attribute only. The element's text remains whatever the Astro component authored.
++
++- `scripts/editorial-metadata-v3-approval-gate-test.js:102` and `:170` assert this exact output as expected (`datetime="2026-07-05T09:14:15.000Z">9 мая 2026`), so the suite pins the divergence.
++- The only date-parity guard is `scripts/hard-texts-visual-parity-audit.js:277-286` — a hardcoded literal for `tma-na-serdce` at 30 July 2026.
++- `docs/HEART-BOOK-SOURCE-TRUTH-CONTRACT.md` states the general rule: "A machine-readable date must not be advanced without a corresponding reader-visible update, and a substantive reader-facing correction must not retain an earlier machine or visible dateline." `krajne-li-isporcheno-serdce` is one of the six heart core wrappers and violates it.
++
++The closed `SYS-EDITORIAL-DATELINE-SLOT-SEMANTICS` acceptance (closure ledger 2026-12-11) covered the **published** slot of four Baptist routes and recorded "no owner-approved modified slot rewritten". This finding sits exactly in the slot that acceptance excluded.
++
++### Control
++
++Five injections on an isolated copy, all five detected in the expected direction: correcting the visible text on `dva-sezda-1884` turned `disagree → agree`; a foreign instant on `krajne` and a deleted `<time>` on `yuzhnaya-shtunda` produced `no-carrier`; an unrelated date on `goneniya-i-sovest` stayed `disagree` but lost the "equals superseded value" marker; an added visible dateline on `gill-chast-1` moved `published` from `no-carrier` to `agree`.
++
++## 2. Admission: `GBS-ARTICLE-LAYOUT-DATE-BUILD-TIMEZONE`
++
++`src/layouts/ArticleLayout.astro:221,226`:
++
++```
++<time datetime={published.toISOString()}>{published.toLocaleDateString('ru-RU')}</time>
++```
++
++`toLocaleDateString('ru-RU')` without `timeZone` uses the build host's zone.
++
++| `TZ` | text for `2026-09-30T00:00:00+03:00` | `toISOString()` |
++|---|---|---|
++| `UTC` (this build) | `29.09.2026` | 2026-09-29T21:00:00.000Z |
++| `Europe/Moscow` | `30.09.2026` | 2026-09-29T21:00:00.000Z |
++| `America/New_York` | `29.09.2026` | 2026-09-29T21:00:00.000Z |
++
++Shipped artifact: `/articles/steven-lawson-samoobman-i-publichnyy-golos/` shows `29.09.2026` (frontmatter `publishedAt: "2026-09-30T00:00:00+03:00"`) and `/hard-texts/otstuplenie-ot-very-iuda-evreyam-6/` shows `27.10.2026` twice (frontmatter `2026-10-28T00:00:00+03:00`, instant 28 October Moscow). These are the only two consumers of the layout.
++
++Context that makes it a defect rather than a style choice:
++
++- every other dated component passes the zone explicitly — `ApostasySeriesArticlePage.astro:71`, `Genesis6ArticlePage.astro:73`, `PastorSeriesArticlePage.astro:83`, `TeenSeriesArticlePage.astro:74`, `JournalArticleHeader.astro:26`, `G3Dossier.astro:547` all `timeZone: 'Europe/Moscow'`;
++- four MDX articles with identical `T00:00:00+03:00` encoding split 2/2: `otstuplenie-chto-govorit-bibliya` and `petr-i-iuda-padenie-ili-otstuplenie` print «29 октября 2026 г.» through `ApostasySeriesArticlePage`, while `steven-lawson` and `otstuplenie-ot-very` print the previous day through `ArticleLayout`;
++- `SeriesArticleLayout.astro:188` carries the same unguarded call (currently 0 consumers);
++- no workflow pins `TZ` (`.github/workflows/*.yml` has no `TZ:`), so the same revision built on a Moscow host produces a different reader-visible date — the artifact is not reproducible;
++- inventory: 41 `<time>` elements carry a `…T21:00:00.000Z` instant (Moscow midnight); 38 render the Moscow day, 3 render the UTC day, and those 3 are exactly the `ArticleLayout` consumers.
++
++## 3. Measured but not admitted
++
++- **9 pages** where `meta description` and JSON-LD `description` carry different text (e.g. `/articles/20-antisovetov-pastoru/`). Both are valid and serve different roles (search snippet vs entity description); recorded as an observation, not a defect.
++- **28 pages** publish `article:published_time` with no `<time>` element at all (27 registry-approved; the 28th is `/app/`). The reader cannot see the date. This is an editorial-policy question ("is a visible dateline mandatory?"), not a measurable defect; raised as an observation for the owner.
++- **8 pages without JSON-LD**: `404.html`, two verification files and `/konfessii/russkij-baptizm/_app/` (`noindex`) are expected; the three indexable pages `/nagornaya/istochniki/`, `/nagornaya/nakhodki/`, `/updates/` have no structured data — possible improvement, not admitted.
++
++## 4. Disproofs recorded
++
++- 52 `{"@id": "…/about/#person"}` references are **not** dangling: the `Person` node is declared on `/about/` and schema.org permits cross-document references.
++- Of 24 `<time>` elements flagged by a naive text-vs-datetime scan, only 10 belong to the two admissions (7 + 3). The other 14 are precision/format differences: year-only (`2014`) and month-only (`2020-07`) `datetime` values, a date range («8–12 мая 2025»), a year label against a day-precision `datetime`, and the numeric `13.11.2026` format for the same day.
++- `htmlWithoutLang` = 3 concerns only the search-engine verification files; `404.html` carries `lang="ru"`.
++
++## 5. Arithmetic
++
++Direct current defects **9 → 11**; active work units **35 → 37** (11 + 4 improvements + 1 residual + 21 systems). No improvement, residual or system row changes.
+diff --git a/projects/gb-is-my-strength/reverify/evidence/2026-12-17-a07-dateline.jsonl b/projects/gb-is-my-strength/reverify/evidence/2026-12-17-a07-dateline.jsonl
+new file mode 100644
+index 0000000..e07617e
+--- /dev/null
++++ b/projects/gb-is-my-strength/reverify/evidence/2026-12-17-a07-dateline.jsonl
+@@ -0,0 +1,12 @@
++{"type": "surface-summary", "anchor": "e86fac109c7d6888d60c0e4c47925e387daf42ca", "pages": 120, "jsonld": {"blocks": 123, "nodes": 534, "parseErrors": 0, "duplicateIds": 0, "danglingRefs": 0, "urlProblems": 0, "dateOrderErrors": 0}, "carriers": {"canonicalVsOgUrl": 0, "canonicalVsJsonLdUrl": 0, "dateCarrierDisagreement": 0}, "identity": {"duplicateIdPages": 0, "imgTotal": 396, "imgNoAlt": 0}, "controls": {"injections": 8, "detections": 8}}
++{"type": "approved-instant-vs-visible-text", "route": "/articles/hermenevticheskaya-otsenka-hristotsentrichnoy-germenevtiki/", "slot": "modified", "visibleText": "9 мая 2026", "approvedInstant": "2026-09-06T16:26:46.000Z", "moscowText": "6 сентября 2026", "supersededValue": "12 июня 2026", "visibleTextEqualsSuperseded": false, "decisionFile": "standalone-three-exact-instant-reconciliation-20260908.json", "carriersAgreeing": ["article:modified_time", "jsonld dateModified", "time datetime", "pagefind modifiedTime", "sitemap lastmod", "search-manifest modifiedTime"]}
++{"type": "approved-instant-vs-visible-text", "route": "/articles/kod-da-vinchi/", "slot": "modified", "visibleText": "9 мая 2026", "approvedInstant": "2026-07-05T09:14:15.000Z", "moscowText": "5 июля 2026", "supersededValue": "12 июня 2026", "visibleTextEqualsSuperseded": false, "decisionFile": "standalone-three-exact-instant-reconciliation-20260908.json", "carriersAgreeing": ["article:modified_time", "jsonld dateModified", "time datetime", "pagefind modifiedTime", "sitemap lastmod", "search-manifest modifiedTime"]}
++{"type": "approved-instant-vs-visible-text", "route": "/articles/krajne-li-isporcheno-serdce/", "slot": "modified", "visibleText": "4 июня 2026", "approvedInstant": "2026-07-05T13:45:56.000Z", "moscowText": "5 июля 2026", "supersededValue": "12 июня 2026", "visibleTextEqualsSuperseded": false, "decisionFile": "standalone-three-exact-instant-reconciliation-20260908.json", "carriersAgreeing": ["article:modified_time", "jsonld dateModified", "time datetime", "pagefind modifiedTime", "sitemap lastmod", "search-manifest modifiedTime"]}
++{"type": "approved-instant-vs-visible-text", "route": "/baptisty-rossii/dva-sezda-1884/", "slot": "modified", "visibleText": "13 июня 2026", "approvedInstant": "2026-08-22T12:01:29.000Z", "moscowText": "22 августа 2026", "supersededValue": "13 июня 2026", "visibleTextEqualsSuperseded": true, "decisionFile": "baptisty-reconciliation-20260908.json", "carriersAgreeing": ["article:modified_time", "jsonld dateModified", "time datetime", "pagefind modifiedTime", "sitemap lastmod", "search-manifest modifiedTime"]}
++{"type": "approved-instant-vs-visible-text", "route": "/baptisty-rossii/goneniya-i-sovest/", "slot": "modified", "visibleText": "13 июня 2026", "approvedInstant": "2026-08-22T13:32:07.000Z", "moscowText": "22 августа 2026", "supersededValue": "13 июня 2026", "visibleTextEqualsSuperseded": true, "decisionFile": "baptisty-reconciliation-20260908.json", "carriersAgreeing": ["article:modified_time", "jsonld dateModified", "time datetime", "pagefind modifiedTime", "sitemap lastmod", "search-manifest modifiedTime"]}
++{"type": "approved-instant-vs-visible-text", "route": "/baptisty-rossii/noch-na-kure/", "slot": "modified", "visibleText": "13 июня 2026", "approvedInstant": "2026-08-22T10:21:51.000Z", "moscowText": "22 августа 2026", "supersededValue": "13 июня 2026", "visibleTextEqualsSuperseded": true, "decisionFile": "baptisty-reconciliation-20260908.json", "carriersAgreeing": ["article:modified_time", "jsonld dateModified", "time datetime", "pagefind modifiedTime", "sitemap lastmod", "search-manifest modifiedTime"]}
++{"type": "approved-instant-vs-visible-text", "route": "/baptisty-rossii/yuzhnaya-shtunda/", "slot": "modified", "visibleText": "13 июня 2026", "approvedInstant": "2026-08-22T11:01:22.000Z", "moscowText": "22 августа 2026", "supersededValue": "13 июня 2026", "visibleTextEqualsSuperseded": true, "decisionFile": "baptisty-reconciliation-20260908.json", "carriersAgreeing": ["article:modified_time", "jsonld dateModified", "time datetime", "pagefind modifiedTime", "sitemap lastmod", "search-manifest modifiedTime"]}
++{"type": "build-timezone-day-shift", "layout": "src/layouts/ArticleLayout.astro:221,226", "route": "/articles/steven-lawson-samoobman-i-publichnyy-golos/", "datetime": "2026-09-29T21:00:00.000Z", "frontmatter": "2026-09-30T00:00:00+03:00", "visibleText": "29.09.2026", "utcDay": "29.09.2026", "moscowDay": "30.09.2026"}
++{"type": "build-timezone-day-shift", "layout": "src/layouts/ArticleLayout.astro:221,226", "route": "/hard-texts/otstuplenie-ot-very-iuda-evreyam-6/", "datetime": "2026-10-27T21:00:00.000Z", "frontmatter": "2026-10-28T00:00:00+03:00", "visibleText": "27.10.2026", "utcDay": "27.10.2026", "moscowDay": "28.10.2026", "occurrences": 2}
++{"type": "build-timezone-control", "tz": "UTC", "rendered": "29.09.2026", "tz2": "Europe/Moscow", "rendered2": "30.09.2026", "tz3": "America/New_York", "rendered3": "29.09.2026", "input": "2026-09-30T00:00:00+03:00"}
++{"type": "tz-inventory", "timesWithMoscowMidnightInstant": 41, "renderMoscowDay": 38, "renderUtcDay": 3}
+diff --git a/projects/gb-is-my-strength/verified/MASTER_BUG_MATRIX.md b/projects/gb-is-my-strength/verified/MASTER_BUG_MATRIX.md
+index 2e5ecce..574f42c 100644
+--- a/projects/gb-is-my-strength/verified/MASTER_BUG_MATRIX.md
++++ b/projects/gb-is-my-strength/verified/MASTER_BUG_MATRIX.md
+@@ -6,6 +6,8 @@
+ 
+ ## Current state
+ 
++> **2026-12-17 A07 dateline admission.** Two independent metadata defects admitted from the production-like build of Product `e86fac109c7d6888d60c0e4c47925e387daf42ca`. (1) The owner-approved editorial instant reaches six machine carriers on 7 routes — `article:modified_time`, JSON-LD `dateModified`, the `<time datetime>` attribute itself, the hidden Pagefind `modifiedTime` span, `sitemap.xml` `<lastmod>` and `data/search-manifest.json` — while the text inside that same `<time>` stays at the superseded value: the reader is shown 9 мая/4 июня/13 июня 2026 where the registry approves 5 июля/6 сентября/22 августа 2026. `projectVisibleDateline()` projects the attribute only, and `scripts/editorial-metadata-v3-approval-gate-test.js` pins the divergence as expected output. (2) `ArticleLayout.astro` renders dates with `toLocaleDateString('ru-RU')` without `timeZone`, so `2026-09-30T00:00:00+03:00` prints `29.09.2026` on this UTC host and would print `30.09.2026` on a Moscow host; every other dated component passes `Europe/Moscow` and no workflow pins `TZ`, so the artifact is not reproducible. The round also closed the machine-metadata clean surface: 123 JSON-LD blocks / 534 nodes, 0 parse errors, 0 duplicate `@id`, 0 dangling references (52 cross-document references to `/about/#person` resolve to the Person declared there), 0 unresolvable internal URLs, 0 date-order violations, canonical ⇄ `og:url` and canonical ⇄ `Article.url` identical, 0 duplicate DOM ids, 0 of 396 images without `alt`. Direct defects **9 → 11**; active arithmetic **11 + 4 + 1 + 21 = 37**. Evidence `../reverify/2026-12-17-a07-dateline-projection-and-build-timezone.md`; `A07-SIFT.md` §CF.
++
+ > **2026-12-17 A07 public-surface admission and three dispositions.** Admit `GBS-DATA-SURFACE-DEAD-AND-DRAFT-PUBLICATION` from a census of the production-like build of Product `e86fac109c7d6888d60c0e4c47925e387daf42ca`: only **8** of the 561 shipped `/data` files are fetched by the site, **548 (4 481 155 B, 50.8 %)** have no consumer, and the raw 3 056-person genealogy corpus ships under `Allow: /data/*.json` while its own `meta.json` forbids runtime use and the reader UI shows the curated 154-person projection (5.0 %). Improvements 3→4; active arithmetic **9 + 4 + 1 + 21 = 35**. Three earlier A07 findings are dispositioned at the same anchor and none is admitted: `karty/avraam` `byPlace.carchemish` is a **false positive as a reader defect** (claim `euphrates-corridor-context` also hangs on `ur`/`mari`/`harran`, which exist on the route and render it; the extra bucket is 916 B of 32 422 B dead payload), `/karty/nachalo/` metadata-without-page is **by design** (`draft`, `indexable/sitemap/llms/pagefind:false`, zero inbound references among 22 086 built ones), and the PR #2445 index drift is **stale** (closed unmerged 2026-12-15). Evidence `../reverify/2026-12-17-a07-public-data-surface-census.md`.
+ 
+ > **2026-12-16 mobile touch-target audit.** Admit `GBS-GILL-READER-SETTINGS-TOUCH-TARGETS-SUBMINIMUM` — the Gill mobile reader settings sheet ships A− 21×13, A+ 33.9×21 and a 48×3.77 grabber, all below the 24×24 floor the repository already applied to the retired Hermenevtika badge — on Product `7d98a58c11479c8e4a1f8c440b31a2ebb5bcc47f`. Three earlier session hypotheses were disproved by fresh measurement at the same anchor: the Hermenevtika speed badge is still 44×44 after its 2026-10-28 closure, the Gill speed rail ends exactly at Play's left edge (`rail.right == play.x`, contract `-27`), and Nagornaya Play plus its speed panel respond to a real touch tap. Active arithmetic **9 direct + 3 improvements + 1 residual + 21 systems = 34**. Evidence `../reverify/2026-12-16-mobile-touch-target-and-speed-rail-audit.md`. See [closure ledger](CLOSURE_LEDGER.md).
+@@ -22,8 +24,8 @@
+ 
+ | State | Value |
+ |---|---|
+-| Active work units | **35** |
+-| Direct current defects | **9** |
++| Active work units | **37** |
++| Direct current defects | **11** |
+ | Verified necessary improvements | **4** |
+ | Narrowed residuals | **1** |
+ | System verification lanes | **21** |
+@@ -170,10 +172,12 @@
+ >
+ > **Resulting-main owner state (refreshed 2026-10-29, broad wave 41).** Product owner merged PR #2217 as `f63aac01…`; PR head `ff860d39…` is its ancestor and both commits have identical tree `8a121d90…`. Exact PR-head admission finished at 39 success / 4 intentional skipped / 0 failure / 0 pending. Fresh resulting-main index and glossary contracts pass; the final main check suite is 32 success / 13 skipped / 1 failure, with `interactive-audit` the only red check. Exact deployment `7420006801` succeeded. Artifact/stage reconciliation cannot name the internal runtime assertion, so no new root is invented and resulting-main CI remains explicitly not fully green. The publication lane is no longer an open-PR collision, but any Product repair still requires a fresh owner/open-PR check and a separate declared lane.
+ 
+-## CURRENT DEFECTS — 9
++## CURRENT DEFECTS — 11
+ 
+ | ID | Current problem | Closure boundary |
+ |---|---|---|
++| `GBS-VISIBLE-DATELINE-STALE-AFTER-INSTANT-PROJECTION` | **OPEN — current on Product `e86fac109c7d6888d60c0e4c47925e387daf42ca` (2026-12-17).** On 7 routes the date inside the visible `<time>` is not the date the same element's `datetime` denotes, nor the date every machine surface publishes. `datetime`, `article:modified_time`, JSON-LD `dateModified`, the hidden Pagefind `modifiedTime` span, `sitemap.xml` `<lastmod>` and `data/search-manifest.json` all carry the owner-approved instant from `data/editorial-metadata-review-decisions/*.json`; the text the reader sees does not. `/articles/hermenevticheskaya-otsenka-hristotsentrichnoy-germenevtiki/` 9 мая vs 6 сентября, `/articles/kod-da-vinchi/` 9 мая vs 5 июля, `/articles/krajne-li-isporcheno-serdce/` 4 июня vs 5 июля, and all four Baptist routes (dva-sezda-1884, goneniya-i-sovest, noch-na-kure, yuzhnaya-shtunda) 13 июня vs 22 августа — gaps of 31 to 120 days. On the four Baptist routes the visible text is byte-identical to the `from` value the same decision record retired (`2026-06-13T12:00:00+03:00`), so the reader is shown a date the registry itself marks superseded; on the three standalone routes it matches no record at all. Mechanism: `projectVisibleDateline()` → `projectTimeTag()` in `scripts/lib/editorial-metadata-v3.js` rewrites only the `datetime` attribute. No gate can catch it: `scripts/editorial-metadata-v3-approval-gate-test.js:102,170` asserts exactly this output as expected, and the only date-parity guard in the repository is the hardcoded `tma-na-serdce` literal in `scripts/hard-texts-visual-parity-audit.js:277-286`. This is not a repeat of the closed `SYS-EDITORIAL-DATELINE-SLOT-SEMANTICS`, whose acceptance covered the published slot of four Baptist routes and explicitly recorded that no owner-approved modified slot was rewritten. | Make the visible text agree with the approved instant — project the instant into the rendered Russian text (Europe/Moscow), or record an owner decision that the visible string is authoritative and derive the machine carriers from it — then require a build gate that reads every `<time>` on every approved route, renders its `datetime` in Moscow time and fails when the text denotes a different day. Resulting-main proof must list all 48 approved routes by slot with the rendered text, not only the 7 current offenders, and must keep `tma-na-serdce` green. `../reverify/2026-12-17-a07-dateline-projection-and-build-timezone.md`; `../reverify/evidence/2026-12-17-a07-dateline.jsonl`; `A07-SIFT.md` §CF. |
++| `GBS-ARTICLE-LAYOUT-DATE-BUILD-TIMEZONE` | **OPEN — current on Product `e86fac109c7d6888d60c0e4c47925e387daf42ca` (2026-12-17).** `src/layouts/ArticleLayout.astro:221,226` renders `<time datetime={published.toISOString()}>{published.toLocaleDateString('ru-RU')}</time>`. `toLocaleDateString` without `timeZone` uses the build host's zone, so the reader-visible day depends on where the build ran: frontmatter `publishedAt: "2026-09-30T00:00:00+03:00"` becomes `2026-09-29T21:00:00.000Z` and prints `29.09.2026` under `TZ=UTC` or `America/New_York` but `30.09.2026` under `TZ=Europe/Moscow`. The shipped artifact (built on a UTC host) shows `29.09.2026` on `/articles/steven-lawson-samoobman-i-publichnyy-golos/` and `27.10.2026` twice on `/hard-texts/otstuplenie-ot-very-iuda-evreyam-6/` (instant 28 October Moscow). Of 41 `<time>` elements carrying a `…T21:00:00.000Z` instant, 38 render the Moscow day and these 3 render the UTC day — and both are the only consumers of this layout. The rest of the site already fixes the zone (`ApostasySeriesArticlePage.astro:71`, `Genesis6ArticlePage.astro:73`, `PastorSeriesArticlePage.astro:83`, `TeenSeriesArticlePage.astro:74`, `JournalArticleHeader.astro:26`, `G3Dossier.astro:547` all pass `timeZone: 'Europe/Moscow'`), so four MDX articles with identical `T00:00:00+03:00` encoding split 2/2: `otstuplenie-chto-govorit-bibliya` and `petr-i-iuda-padenie-ili-otstuplenie` print «29 октября 2026 г.» while `steven-lawson` and `otstuplenie-ot-very` print the previous day. `SeriesArticleLayout.astro:188` carries the same unguarded call with no current consumer, and no workflow pins `TZ`. | Give both layouts an explicit `timeZone: 'Europe/Moscow'` date formatter (one shared helper, not a per-page patch), pin `TZ` for the build so the artifact is reproducible, and add a contract that renders every built `<time datetime>` in Moscow time and compares it with its own text. Resulting-main proof: the same source built under at least two host zones produces byte-identical date text; the 3 current elements show the Moscow day; `SeriesArticleLayout` is covered although unused; no other date surface changes. `../reverify/2026-12-17-a07-dateline-projection-and-build-timezone.md`; `A07-SIFT.md` §CF. |
+ | `GBS-GILL-READER-SETTINGS-TOUCH-TARGETS-SUBMINIMUM` | **OPEN — current-local on Product `7d98a58c11479c8e4a1f8c440b31a2ebb5bcc47f` (2026-12-16).** The Gill mobile reader settings sheet (`#gillSettingsOverlay`, opened from `#mobSettingsBtn`) ships three active controls below the 24×24 CSS-px touch-target floor the repository already applies to reader chrome: `.font-step--sm` (A− «Уменьшить текст») **21×13**, `.font-step--lg` (A+ «Увеличить текст») **33.9×21**, and the sheet grabber `.toc-sheet__handle` (aria-label «Закрыть настройки») **48×3.77**. All three hit-test to themselves, so they are real hittable targets, and both font buttons work — a centre tap on A+ moves `#gillFontScaleValue` 100%→105% and A− moves it back. Geometry is identical on `/articles/dzhon-gill-chast-1-chelovek/` and `/articles/dzhon-gill-chast-2-uchenyi/` and at 320/360/390/430 px, in Light and dark, with 0 page errors. Mechanism: `.font-step` carries only `font-size` declarations (`[data-gill-v16] .font-step--sm{font-size:13px}`, `.font-step--lg{font-size:21px}`) and no `width`/`height`/`min-*`/`padding`, so the target is the text box; the grabber is a 4–5 px pill (`[data-gill-v16] .toc-sheet__handle`, 40×4 base, 48×5 at ≤960 px) that the settings sheet's flex column shrinks to 3.77 px because — unlike `#partTocOverlay` — it has no `flex:0 0 28px;height:28px` rule. Same defect class as the closed `GBS-HERMENEUTIKA-MOBILE-SPEED-BADGE-UNDERSIZED`. Exclusions: `.reader-setting-btn` 116.7×36 / 175.5×65 / 177×36, reset/done 190×44, `.gb-icon` close 40×40, part-TOC grabber 48×28. | Give all three a target of at least **24×24 CSS px** (44×44 preferred, to match the sheet's other controls and the repository's 44 px coarse-pointer convention). Resulting-main proof at 320/390/430 on at least two Gill parts: computed boxes ≥24×24; centre taps still move `#gillFontScaleValue` by one step each; the grabber reaches ≥24×24 or is removed in favour of the existing 40×40 close button; keyboard focus stays visible; `Escape` and outside tap still close the sheet; Light and dark both keep the targets legible and hittable. `../reverify/2026-12-16-mobile-touch-target-and-speed-rail-audit.md`; `../reverify/evidence/2026-12-16-mobile-touch-targets.jsonl`. |
+ | `GBS-CUSTOM-FONT-MATRIX-MIXED-FAMILY-RENDERING` | The local font registry does not cover scripts/weights actually requested by reader tokens: Playfair Display has no Latin face; Inter has no Latin face and no weight 700; Source Sans 3 has Latin only at 400 although series labels request 600; Noto Serif Hebrew's declared 400/500 assets are byte-identical and both report OS/2 weight 400 although the homepage requests 500. Lora declares only normal 400/500/600, while 95/105 final routes contain 3,558 direct-text elements requesting Lora ≥700; both 600 assets report OS/2 weight 600 and `Lora SemiBold`. CDP proves requested 700 body emphasis and a requested 900 Lawson label are both painted entirely by that same SemiBold face (25/27 glyphs). CDP proves real mixed rendering rather than a computed-stack concern. High-signal sampled groups are 9 Playfair h1 routes with digits/Latin, 14 Inter-700 labels with Roman numerals/digits, and 8 Source-Sans-600 labels with Roman/Latin/digits. On the Hard Texts Enoch route, one h1 uses 26 custom Playfair glyphs plus 23–24 platform DejaVu Serif glyphs across desktop/mobile Light/Dark; a separate production-like census resolved fallback as Open Sans, demonstrating environment-dependent output. **2026-10-27 impact extension:** isolated cold runs give Hermenevtika CLS 0.282×3 and Nagornaya part 3 CLS 0.155–0.397; blocking font responses makes both 0×3. Antisovetov remains 0.152×3 with fonts and Home has an additional route-owned non-font shift. **Boundary correction from the 105-route 1023 pass:** normal/no-font CLS ≥0.1 is 63/59 routes; blocking fonts improves CLS by >0.05 on only 10 routes and >0.1 on 9. Route-specific font impact remains proven, but broad compact CLS belongs to the measure/capacity owners. **Home font-state boundary:** across 36 runs per state at 1480/1600/1920 in both schemes and motion modes, cold/warm/failed median CLS is 0.715086/0.765374/0.259143. Normal and warm shifts add hero search/title/sacred-word sources that mostly disappear with failed fonts; the remaining all-profile marginalia residual belongs to the Home ambient owner. Cache warming therefore does not close the font-metric component. | Complete each declared family at the scripts/styles/weights its tokens use, or select one explicit metrically compatible fallback for the whole token. Add a font-matrix contract that combines CSS face declarations, `unicode-range`, cmap/OS/2 and requested family/weight/style against representative reader strings; reject unsupported requested weights, including Lora 700–900 silently resolving to 600. Resulting-main CDP proof on mixed Cyrillic/Latin/numeral fixtures must show the owner-approved family without platform-dependent splits, while preserving distinct series art direction; cold/warm/failed-font controls on the measured routes must avoid material font-swap CLS. `../reverify/2026-10-26-reader-material-glossary-tooltip-audit.md` §17; `../reverify/2026-10-27-premium-cross-route-census.md` §5; `../reverify/2026-10-27-cold-first-paint-reader-cls.md` §5; `../reverify/2026-10-27-home-ambient-first-paint-matrix.md` §5. **2026-10-28 CDP refresh:** Playfair 600 mixes custom 26 + DejaVu 24 glyphs; Inter-700 digits paint only DejaVu; requested Lora 700 paints Lora SemiBold. `../reverify/2026-10-28-publication-typography-language-resulting-main.md` §5. **Exact `1a67c65c…` refresh:** CDP still splits Playfair and Inter between custom/platform glyphs and resolves requested Lora 700 to SemiBold. `../reverify/2026-10-28-visual-typography-wide-refresh.md` §5. **Exact `89bab745…`, waves 43–46:** inventory is 28 WOFF2 / 488,980 bytes plus a normally unused 444,064-byte Greek TTF. A full 115-route computed-token census captures 28,410 visible direct-text custom-stack nodes; 7,663 have no exact physical family/weight/style/script match. Five routes preload fonts without any registry; `/karty/` transfers 21,964 dead-preload bytes, exposes zero `FontFace` records and paints declared Playfair/Hebrew/Cormorant samples only with DejaVu. Home cold reaches 19 files / 259,592 bytes, warm transfer is zero, and blocked fonts remain readable. No metric overrides, synthesis policy, font license ledger or repository cache-header owner exists; binary URLs are unversioned. Keep one owner: route delivery, requested→physical→painted matrix, preload, license/source custody and safe cache identity are one closure system. Prefer declaration normalization and demand-proven Lora/Source Sans/Inter 700 plus Playfair Latin/punctuation candidates over indiscriminate downloads; review the byte-identical 18,412-byte Hebrew duplicate and 444,064-byte TTF cargo. `../reverify/2026-10-30-font-system-decision-wave46.md`. |
+ | `GBS-PUBLICATION-RESEARCH-SCAFFOLD-READER-LEAK` | **OPEN — final live acceptance only for repaired source scope; exact Product main `3ce78622de90705a11c37648cdef98021ff64b83`, 2026-11-28.** Earlier 14-route/six-family finding is historical, not a current exposure census. Lawson #2313 and Russian Baptist 3D #2332 have accepted live evidence. Merged #2308 preserves the corrected Hard Texts manuscript limitation; #2309 removes historical Baptist scaffolding, translates 42 genealogy notes and 23 archaeology statements/limitations, and retains internal provenance outside reader copy. W14 recheck: 42/42 canonical genealogy notes match public relation records, no Latin runs, typed Russian label dictionaries and safe fallback; nine Baptist Body files have zero matches for the historical marker set. W15 independently replayed the map projection rules: 14 map IDs, 21 admitted claims, 80 unique admitted sources, zero unmapped displayed enum values; two candidates excluded by evidence policy. Exact #2309 head `01762d23` map lifecycle CI [43636111096](https://github.com/FedorMilovanov/gb-is-my-strength/actions/runs/43636111096) passed contract + Chromium/Firefox/WebKit with controlled fixtures; all five related source/test blobs match current main. Raw map fallback remains a potential regression path, not a reproduced current leak. Generic Pages witness exists for #2309, but fresh family-specific live interactive evidence remains unavailable. | Do not repeat already merged repairs or remove meaningful research limitations and bibliography. Complete bounded current live recheck of Baptist, Hard Texts, genealogy and archaeology reader surfaces; test actual native marker/tab/inspector flows and visible text on desktop/mobile, both palettes, against released identity. No new implementation unless a contrary witness exists. Historical provenance: [pre-reconciliation matrix](https://github.com/FedorMilovanov/AuditRepo/blob/e6ca4eadfaf993fae54ab7c48c8297f2e7b4193a/projects/gb-is-my-strength/verified/MASTER_BUG_MATRIX.md), [W14](https://github.com/FedorMilovanov/AuditRepo/pull/556#issuecomment-7231644606), [W15](https://github.com/FedorMilovanov/AuditRepo/pull/556#issuecomment-7231795307), Product #2308/#2309/#2313/#2332. Keep root open until remaining live boundary is accepted. |
+-- 
+2.39.5
+
