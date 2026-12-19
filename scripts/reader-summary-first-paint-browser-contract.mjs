@@ -152,26 +152,43 @@ try{
      finally{await mobile.close();}
     }
    }
-   // Negative control: serve the same compiled document with just the required class removed.
-   const negative=await browser.newPage(desktop);
+   // W57 desktop deliberately repairs unmarked headings. Exercise the native
+   // disclosure owner with the pilot off, before and after JS, on identical bytes.
+   const route=PASTOR[0];
+   const nativeUrl=origin+route+'?reader-pilot=0';
+   const html=fs.readFileSync(path.join(DIST,route,'index.html'),'utf8');
+   const before=/<h2\b(?=[^>]*\bid="kortko")(?=[^>]*\bclass="[^"]*\bsummary-card__head\b[^"]*")[^>]*>/g;
+   const body=html.replace(before,tag=>tag.replace(/\bclass="([^"]*)"/,(_,classes)=>
+    'class="'+classes.split(/\s+/).filter(c=>c!=='summary-card__head').join(' ')+'"'));
+   const positive=await browser.newPage(desktop);
+   let reference=null;
    try{
-    let intercepted=false;
-    await negative.route(origin+PASTOR[0],async r=>{
-     const response=await r.fetch();const html=await response.text();
-     const before=/<h2\b(?=[^>]*\bid="kortko")(?=[^>]*\bclass="[^"]*\bsummary-card__head\b[^"]*")[^>]*>/g;
-     const found=html.match(before)||[];
-     if(found.length!==1){await r.abort('failed');return;}
-     const body=html.replace(before,tag=>tag.replace(/\bclass="([^"]*)"/,(_,classes)=>'class="'+classes.split(/\s+/).filter(c=>c!=='summary-card__head').join(' ')+'"'));
-     intercepted=body!==html;
-     await r.fulfill({response,body});
-    });
-    await negative.goto(origin+PASTOR[0],{waitUntil:'domcontentloaded'});
-    await negative.waitForFunction(()=>window.GBSummaryDisclosure?.version===1);
-    const bad=await negative.evaluate(snapshot);
-    check(engine,PASTOR[0],'negative control: semantic card remains but missing marker is rejected',
-     intercepted&&!!bad&&bad.semanticCount===1&&!admitted(bad)&&bad.owner===null&&bad.theses.length===5&&bad.interactive===0,bad);
-   }catch(e){check(engine,PASTOR[0],'missing marker negative control exception',false,String(e));}
-   finally{await negative.close();}
+    await positive.goto(nativeUrl,{waitUntil:'domcontentloaded'});
+    await ready(positive);
+    reference=await settled(positive);
+    check(engine,route,'native control: marked summary is owned',closed(reference)&&reference.theses.length===5,reference);
+   }catch(e){check(engine,route,'native positive exception',false,String(e));}
+   finally{await positive.close();}
+   for(const javaScriptEnabled of [false,true]){
+    const negative=await browser.newPage({...desktop,javaScriptEnabled});
+    let hits=0;
+    try{
+     await negative.route(nativeUrl,r=>{
+      hits++;
+      return r.fulfill({status:200,contentType:'text/html; charset=utf-8',body});
+     });
+     const response=await negative.goto(nativeUrl,{waitUntil:'domcontentloaded'});
+     const exact=response?.status()===200&&(await response.body()).equals(Buffer.from(body));
+     if(javaScriptEnabled)await negative.waitForFunction(()=>window.GBSummaryDisclosure?.version===1,null,{timeout:5000});
+     const bad=await negative.evaluate(snapshot);
+     check(engine,route,'negative control: semantic card remains but missing marker is rejected'+(javaScriptEnabled?'':' (parser)'),
+      (html.match(before)||[]).length===1&&body!==html&&hits===1&&exact&&same(bad,reference)&&
+      bad.semanticCount===1&&!admitted(bad)&&bad.owner===null&&bad.theses.length===5&&bad.interactive===0&&
+      bad.toggleCount===0&&bad.structure==='original'&&bad.pending===null&&bad.paintedItems===5,
+      {...bad,hits,exact,javaScriptEnabled});
+    }catch(e){check(engine,route,'missing marker negative control exception',false,String(e));}
+    finally{await negative.close();}
+   }
   }finally{await browser.close();}
  }
 }finally{await new Promise(resolve=>server.close(resolve));}
