@@ -153,6 +153,55 @@ async function scene(browser,name,path,width,height){
  }
  return{context,page,item};
 }
+// Summary ownership is independent of the runtime's slot resolver: fixed
+// real article fixtures and their no-JS authored DOM are the oracle.
+async function summaryOwnershipChecks(browser,engine){
+ const fixtures=[
+  ['novoe-serdce',7,'HEADER'],['kak-menyaetsya-serdce',5,'HEADER'],
+  ['dzhon-gill-chast-2-uchenyi',0,null],['20-antisovetov-pastoru',5,'ARTICLE']
+ ];
+ const readAuthored=()=>[...document.querySelectorAll('main .summary-card')].map(e=>({
+  parent:e.parentElement.tagName,id:e.id,
+  items:[...e.querySelectorAll('li')].map(x=>x.textContent.trim()),
+  links:[...e.querySelectorAll('a')].map(a=>[a.textContent.trim(),a.getAttribute('href')])
+ }));
+ REPORT.summaryOwnership??=[];
+ for(const [slug,count,parent] of fixtures){
+  await safe(engine+'-summary-'+slug,async()=>{
+   const path='/articles/'+slug+'/?reader-pilot=1&paper=space';
+   const native=await browser.newContext({javaScriptEnabled:false,viewport:{width:1440,height:900},serviceWorkers:'block'});
+   let expected;
+   try{const p=await native.newPage();assert.equal((await p.goto(BASE+path)).status(),200);
+    expected=await p.evaluate(readAuthored);
+    assert.equal(expected.length,count?1:0,'authored fixture drift');
+    if(count){assert.equal(expected[0].parent,parent);assert.equal(expected[0].items.length,count);}
+   }finally{await native.close();}
+   const context=await browser.newContext({viewport:{width:1440,height:900},serviceWorkers:'block',reducedMotion:'reduce'});
+   try{const p=await context.newPage(),errors=[];p.on('pageerror',e=>errors.push(String(e)));
+    assert.equal((await p.goto(BASE+path,{waitUntil:'domcontentloaded'})).status(),200);
+    await p.waitForFunction(()=>window.__NP_UNIVERSAL_PREVIEW__?.ready===true,null,{timeout:15000});
+    const actual=await p.evaluate(readAuthored);
+    assert.deepEqual(actual,expected,'authored summary parent, ID, theses and links must survive');
+    const state=await p.evaluate(()=>{
+     const cards=[...document.querySelectorAll('main .summary-card')],generated=[...document.querySelectorAll('details.np-u-central-overview')],toc=[...document.querySelectorAll('nav.np-u-central-contents')],r=e=>e?.getBoundingClientRect();
+     return {generated:generated.length,fragments:generated[0]?.querySelectorAll('li').length||0,tocs:toc.length,
+      tocParent:toc[0]?.parentElement.tagName,targets:toc[0]?[...toc[0].querySelectorAll('a[href^="#"]')].map(a=>({href:a.getAttribute('href'),exists:!!document.getElementById(a.getAttribute('href').slice(1))})):[],
+      markers:cards.map(c=>c.dataset.npUCentralOverview),visible:cards.every(c=>r(c).width>0&&r(c).height>0),
+      dx:cards.length&&toc.length?Math.abs(r(cards[0]).x-r(toc[0]).x):null,
+      dw:cards.length&&toc.length?Math.abs(r(cards[0]).width-r(toc[0]).width):null,overflow:document.documentElement.scrollWidth>innerWidth+1};
+    });
+    REPORT.summaryOwnership.push({engine,slug,expected:count,...state,errors});
+    assert.equal(state.generated,count?0:1,'fallback only in absence of authored canonical summary');
+    assert.equal(state.fragments,count?0:6);
+    assert.equal(state.tocs,1);assert.notEqual(state.tocParent,'HEADER');
+    assert.ok(state.targets.length>0&&state.targets.every(t=>t.exists),'TOC links must resolve');
+    if(count){assert.deepEqual(state.markers,['authored']);assert.equal(state.visible,true);assert.ok(state.dx<1&&state.dw<1,'summary/TOC alignment');}
+    assert.equal(state.overflow,false);assert.deepEqual(errors,[]);
+   }finally{await context.close();}
+  });
+ }
+}
+
 // Canonical ReaderState drives the W57 visual section in both real engines.
 // Probe the leading edge of actual interior article sections, then reverse
 // direction; at the old 30% viewport threshold these assertions were red.
@@ -1050,6 +1099,8 @@ try{
    });
   }
  }
+ await safe('chromium-summary-ownership',()=>summaryOwnershipChecks(chrome,'chromium'));
+ await safe('webkit-summary-ownership',()=>summaryOwnershipChecks(safari,'webkit'));
  await safe('chromium-section-follow',()=>sectionFollowChecks(chrome,'chromium-section-follow'));
  await safe('webkit-section-follow',()=>sectionFollowChecks(safari,'webkit-section-follow'));
  const w=await scene(safari,'webkit-mobile','/articles/dzhon-gill-chast-2-uchenyi/?reader-pilot=1&paper=space',390,844);

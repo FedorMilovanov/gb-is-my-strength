@@ -1209,9 +1209,12 @@
  // An authored summary remains the canonical DOM and disclosure owner; only
  // articles without an authored summary may receive source-derived extracts.
  function installArgonCentralOverview(){
-  if(document.querySelector('[data-np-u-central-overview]'))return;
+  if(document.querySelector('[data-np-u-central-overview],.np-u-central-contents'))return;
   const host=article;
-  const source=host.querySelector(':scope > .summary-card');
+  const authoredCards=[...host.querySelectorAll(':scope > .summary-card, :scope > header.article-header > .summary-card')];
+  const source=authoredCards.length===1?authoredCards[0]:null;
+  const hasAuthored=authoredCards.length>0;
+  if(authoredCards.length>1)console.warn('[Reader W57] ambiguous authored summary slots');
   if(source){
    // Never hide or copy the authored summary. Its IDs, Speakable selectors,
    // rich text, links, print content and canonical disclosure stay intact.
@@ -1252,7 +1255,7 @@
   };
   const points=[];
   // Only a page without authored summary content gets verbatim extracts.
-  if(!source){
+  if(!hasAuthored){
    for(let depth=0;depth<6&&points.length<6;depth++){
     for(let i=0;i<sections.length&&points.length<6;i++){
      const line=extractOne(i,depth);
@@ -1263,7 +1266,7 @@
   // Editorial coverage for Gill II: six literal source sentences from
   // six *different* named sections. These are extracted from the page DOM,
   // not newly composed claims, and remain attached to authentic paragraphs.
-  if(!source&&/\/articles\/dzhon-gill-chast-2-uchenyi\/?$/.test(location.pathname)){
+  if(!hasAuthored&&/\/articles\/dzhon-gill-chast-2-uchenyi\/?$/.test(location.pathname)){
    const sectionIds=[
     'sec-hebrew','sec-canticles','sec-commentary',
     'sec-covenant','sec-hebrew-diss','sec-lectures'
@@ -1283,7 +1286,7 @@
    if(selected.length===6)points.splice(0,points.length,...selected);
   }
   // A thin 1-3 item list is not a useful synopsis. Keep the full TOC.
-  const hasOverview=!source&&points.length>=4;
+  const hasOverview=!hasAuthored&&points.length>=4;
   const count=points.length;
   // The fallback is verbatim source fragments, not authored editorial theses.
   const countNoun='фрагмент';
@@ -1333,7 +1336,7 @@
   // Article layouts differ: some keep their masthead inside article,
   // others have hero/header siblings above it.
   const inArticleHeader=host.querySelector(':scope > header.article-header');
-  if(source){
+  if(source&&source.parentElement===host){
    // Keep the authored card exactly where its author placed it, inside the
    // projection root. Place the adjacent TOC after that same original node.
    source.after(full);
@@ -1344,7 +1347,7 @@
    const companion=inArticleHeader.nextElementSibling;
    const rights=inArticleHeader.querySelector(':scope > .notice');
    const insertion=companion?.matches('[data-bible-app-chapter][data-bible-app-variant="compact"]')
-    ?companion:(rights||inArticleHeader);
+    ?companion:(hasAuthored?inArticleHeader:(rights||inArticleHeader));
    insertion.after(...(hasOverview?[short,full]:[full]));
   }else{host.before(...(hasOverview?[short,full]:[full]));}
  }
