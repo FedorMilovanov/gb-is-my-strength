@@ -1,0 +1,242 @@
+{
+  "url": "http://127.0.0.1:8110/rodosloviye/?atlas=svg",
+  "d1440": {
+    "pageErrors": [],
+    "stage": {
+      "stage": {
+        "x": 0,
+        "y": 71.5,
+        "w": 1440,
+        "h": 999
+      },
+      "rails": {
+        "left": null,
+        "right": null,
+        "topbar": {
+          "w": 1440,
+          "h": 59,
+          "disp": "flex",
+          "op": "1",
+          "pos": "static"
+        }
+      }
+    },
+    "fan": {
+      "leaves": 19,
+      "chips": 9,
+      "minW": 90.4,
+      "minH": 40.3,
+      "below36": 0
+    },
+    "legal": {
+      "found": true,
+      "label": "1440x1000",
+      "box": {
+        "x": 654.1,
+        "y": 742.7,
+        "w": 93.7,
+        "h": 59.9
+      },
+      "hitTest": {
+        "tag": "text",
+        "owner": "solomon-jesus"
+      },
+      "opened": true,
+      "kind": "Юридическая родительская связь",
+      "closed": true,
+      "focusAfterEscape": "solomon-jesus"
+    }
+  },
+  "d1024": {
+    "pageErrors": [],
+    "stage": {
+      "stage": {
+        "x": 0,
+        "y": 71.9,
+        "w": 1024,
+        "h": 767
+      },
+      "rails": {
+        "left": null,
+        "right": null,
+        "topbar": {
+          "w": 1024,
+          "h": 102,
+          "disp": "flex",
+          "op": "1",
+          "pos": "static"
+        }
+      }
+    },
+    "l0": {
+      "anchors": 10,
+      "inView": 10,
+      "minW": 88,
+      "minH": 26.6
+    },
+    "fan": {
+      "leaves": 19,
+      "chips": 9,
+      "minW": 61.4,
+      "minH": 27.4,
+      "below36": 28
+    },
+    "legal": {
+      "found": true,
+      "label": "1024x768",
+      "box": {
+        "x": 480.2,
+        "y": 556.6,
+        "w": 63.7,
+        "h": 40.7
+      },
+      "hitTest": {
+        "tag": "text",
+        "owner": "solomon-jesus"
+      },
+      "opened": true,
+      "kind": "Юридическая родительская связь",
+      "closed": true,
+      "focusAfterEscape": "solomon-jesus"
+    }
+  },
+  "t768": {
+    "pageErrors": [],
+    "stage": {
+      "stage": {
+        "x": 0,
+        "y": 71.5,
+        "w": 768,
+        "h": 1023
+      },
+      "rails": {
+        "left": null,
+        "right": null,
+        "topbar": {
+          "w": 768,
+          "h": 150,
+          "disp": "flex",
+          "op": "1",
+          "pos": "static"
+        }
+      }
+    },
+    "fan": {
+      "leaves": 19,
+      "chips": 9,
+      "minW": 82.2,
+      "minH": 36.7,
+      "below36": 0
+    },
+    "legal": {
+      "found": true,
+      "label": "768x1024",
+      "box": {
+        "x": 341.4,
+        "y": 801.2,
+        "w": 85.2,
+        "h": 54.4
+      },
+      "hitTest": {
+        "tag": "text",
+        "owner": "solomon-jesus"
+      },
+      "opened": true,
+      "kind": "Юридическая родительская связь",
+      "closed": true,
+      "focusAfterEscape": "solomon-jesus"
+    }
+  },
+  "m390": {
+    "pageErrors": [],
+    "stage": {
+      "x": 0,
+      "y": 71.7,
+      "w": 390,
+      "h": 843
+    },
+    "stageShare": 99.9,
+    "ref09": {
+      "cards": 21,
+      "inScreen": 13,
+      "minW": 157.1,
+      "minH": 73.1,
+      "fonts": [
+        14.5
+      ],
+      "below36": 0
+    },
+    "floating": {
+      "box": {
+        "x": 328.5,
+        "y": 22,
+        "w": 44,
+        "h": 90
+      },
+      "collisions": [
+        {
+          "area": 1364,
+          "cls": "mcp-top"
+        },
+        {
+          "area": 1012,
+          "cls": "mcp-search"
+        }
+      ]
+    }
+  },
+  "l844": {
+    "pageErrors": [],
+    "stage": {
+      "x": 0,
+      "y": 71.7,
+      "w": 844,
+      "h": 389
+    },
+    "l0": {
+      "anchors": 10,
+      "inView": 3,
+      "minW": 200.9,
+      "minH": 58.3
+    },
+    "ref09": {
+      "cards": 21,
+      "inView": 19,
+      "minW": 37,
+      "minH": 13.4,
+      "fonts": [
+        12.2,
+        14.5
+      ],
+      "below36": 21
+    },
+    "sceneScroll": {
+      "h": 0,
+      "sh": 0,
+      "ow": "visible"
+    }
+  },
+  "reduced": {
+    "pageErrors": [],
+    "running": 0,
+    "matchMedia": true,
+    "scrollBehavior": "auto"
+  },
+  "print": {
+    "floatingControls": {
+      "display": "flex",
+      "w": 38,
+      "h": 78
+    },
+    "themeToggle": {
+      "display": "none",
+      "w": 0,
+      "h": 0
+    },
+    "visibleButtons": 51,
+    "byGroup": {
+      "[data-g09-spatial]": 49,
+      "#gbFloatingControls": 2
+    }
+  }
+}

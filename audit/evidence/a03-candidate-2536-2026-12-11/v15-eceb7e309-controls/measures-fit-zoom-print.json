@@ -1,0 +1,108 @@
+{
+  "base": "http://127.0.0.1:8114",
+  "fit1440": {
+    "pageErrors": [],
+    "fit": {
+      "viewportH": 1000,
+      "jesus": {
+        "top": 831,
+        "bottom": 881,
+        "h": 50
+      },
+      "legend": {
+        "top": 951,
+        "bottom": 999,
+        "h": 47
+      },
+      "footer": {
+        "top": 951,
+        "bottom": 999,
+        "h": 47
+      },
+      "svgWrap": {
+        "top": 59,
+        "bottom": 951,
+        "h": 893
+      },
+      "scrollY": 1803,
+      "footnote": true
+    },
+    "l0Text": {
+      "textNodes": 110,
+      "overlaps": 0,
+      "sample": []
+    },
+    "l0": {
+      "scale": 0.6309,
+      "nameFont": "15px",
+      "nameRenderedH": 13,
+      "anchor": {
+        "w": 131.2,
+        "h": 40.4
+      }
+    }
+  },
+  "zoom1024": {
+    "pageErrors": [],
+    "before": {
+      "scale": 0.4273,
+      "nameFont": "15px",
+      "nameRenderedH": 8,
+      "anchor": {
+        "w": 88.9,
+        "h": 27.3
+      }
+    },
+    "zoomButton": 0
+  },
+  "ref06-1440": {
+    "pageErrors": [],
+    "text": {
+      "textNodes": 75,
+      "overlaps": 0,
+      "sample": []
+    },
+    "cards": {
+      "sel": "[data-g09-tribe-son]",
+      "count": 12,
+      "minW": 137.8,
+      "minH": 60.1,
+      "fonts": [
+        "10px"
+      ],
+      "textH": [
+        11
+      ]
+    }
+  },
+  "ref09-1440": {
+    "pageErrors": [],
+    "text": {
+      "textNodes": 84,
+      "overlaps": 0,
+      "sample": []
+    },
+    "cards": {
+      "sel": "[data-g09-family-person]",
+      "count": 21,
+      "minW": 118,
+      "minH": 42.9,
+      "fonts": [
+        "14.5px",
+        "12.2px"
+      ],
+      "textH": [
+        17,
+        14
+      ]
+    }
+  },
+  "print": {
+    "svgWrapW": 1440,
+    "sceneScale": 0.631,
+    "nameRenderedH": 13,
+    "visibleButtons": 51,
+    "footerDisplay": "none",
+    "topbarDisplay": "flex"
+  }
+}

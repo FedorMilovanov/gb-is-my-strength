@@ -1,0 +1,47 @@
+{
+  "ts": "2026-12-17T12:21:20.028Z",
+  "camL0": {
+    "cam": "translate(460.00, 85.04) scale(0.5548)",
+    "scene": "l0"
+  },
+  "camL1": {
+    "cam": "translate(460.00, -216.84) scale(0.2800)",
+    "scene": "l1-house-of-david"
+  },
+  "camL1Dragged": {
+    "cam": "translate(520.00, -171.84) scale(0.2800)",
+    "scene": "l1-house-of-david"
+  },
+  "camBack": {
+    "cam": "translate(460.00, 85.04) scale(0.5548)",
+    "scene": "l0"
+  },
+  "afterBack": {
+    "focusTag": "g",
+    "focusCluster": "house-of-david"
+  },
+  "relationControl": [
+    {
+      "cluster": "12 колен Израиля",
+      "hit": {
+        "found": false,
+        "scene": "l0"
+      }
+    },
+    {
+      "cluster": "Левиты",
+      "hit": {
+        "found": false,
+        "scene": "l0"
+      }
+    },
+    {
+      "cluster": "Священники",
+      "hit": {
+        "found": false,
+        "scene": "l0"
+      }
+    }
+  ],
+  "errors": []
+}

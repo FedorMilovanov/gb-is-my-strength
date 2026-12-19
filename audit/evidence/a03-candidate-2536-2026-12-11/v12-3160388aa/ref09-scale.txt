@@ -1,0 +1,2 @@
+landscape {"cardBox":{"w":52.1,"h":23.5},"fontCss":"14.5px","textRect":{"w":14,"h":5},"transforms":[{"tag":"g","cls":"[object SVGAnimatedString]","transform":"matrix(0.28, 0, 0, 0.28, 422, 40.88)"}],"svg":{"vb":"0 0 24 24","w":3,"h":3}}
+portrait {"cardBox":{"w":157.1,"h":73.1},"fontCss":"14.5px","textRect":{"w":48,"h":17},"transforms":[{"tag":"g","cls":"[object SVGAnimatedString]","transform":"matrix(0.9133, 0, 0, 0.9133, 195, 36.09)"}],"svg":{"vb":"0 0 24 24","w":11,"h":9}}

@@ -1,0 +1,5 @@
+bytes 402237
+pages 4
+baseFont 30
+fontFile 15
+images 41

@@ -1,0 +1,51 @@
+{
+  "generatedAt": "2026-12-08T22:54:27Z",
+  "purpose": "diagnose the red 'Candidate Merge Gate' on the evidence branch without changing product code",
+  "ci": {
+    "branch": "arena/9f03e404-gb-is-my-strength",
+    "head": "c8fa0dd3e",
+    "workflow": "deploy-candidate-contract.yml",
+    "run": 48167275706,
+    "attempts": 2,
+    "failingStep": "Match production no-Jekyll candidate state",
+    "symptom": "test -f dist/pagefind/pagefind.js fails although the previous step 'Build Pagefind index in candidate dist' reports success"
+  },
+  "unrelatedBranchSameWindow": {
+    "branch": "arena/c06570c0-gb-is-my-strength",
+    "head": "ee12f9dc0cd0b1268f68f8fc7f5505ed72415a2a",
+    "failingStep": "Match production no-Jekyll candidate state",
+    "createdAt": "2026-12-08T21:39:59Z"
+  },
+  "localReproductionOnSameBranch": {
+    "node": "v22.23.4",
+    "npm": "10.9.8",
+    "commands": [
+      "npm ci",
+      "npm run strangler:build:production-like",
+      "npm run pagefind:build:dist"
+    ],
+    "pagefindResult": {
+      "languages": 1,
+      "pages": 104,
+      "words": 29000,
+      "exitCode": 0
+    },
+    "artifactCheck": "test -f dist/pagefind/pagefind.js -> present",
+    "auditFilesInsideDist": "none"
+  },
+  "conclusion": "candidate workflow failure is not caused by the audit-only diff; local run of the same steps on the same branch publishes dist/pagefind/pagefind.js, and an unrelated branch failed at the identical step in the same window",
+  "pass": true,
+  "correction": {
+    "source": "pull/2448#issuecomment-7534054180 and pull/2462#issuecomment-7534053758 (A02 GNOMON peer check)",
+    "whatWasWrong": "the first reading said 'pagefind / runner window'; the actual cause is that the branch was 73 commits behind main@bf6e40b3",
+    "mechanism": [
+      "main@bf6e40b3 (2026-12-08T21:33:15Z) added `assertPublicPagesTree` to scripts/release-candidate-lib.mjs",
+      "the same commit extended step 'Match production no-Jekyll candidate state' with a node --input-type=module import of that export",
+      "the job checks out the unmerged pull_request.head.sha, so the import resolved against the old lib and threw",
+      "an unrelated branch ee12f9dc was also behind_by 70 and failed at the same step; clean control c16b4ae5 merged main and passed"
+    ],
+    "fixApplied": "git merge --no-edit origin/main -> 7ffe59b68, merge ref rebuilt on live main, every check green including Candidate Merge Gate",
+    "localReproductionValue": "it still proves the audit-only diff does not break the dist build; it does not explain step 19",
+    "conclusion": "superseded: stale branch vs main, not an infrastructure window"
+  }
+}

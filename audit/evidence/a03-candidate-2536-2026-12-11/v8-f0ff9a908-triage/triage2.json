@@ -1,0 +1,316 @@
+{
+  "ts": "2026-12-12T02:38:33.628Z",
+  "desktop": {
+    "total": 103,
+    "visible": 102,
+    "fullyUsable": 50,
+    "partiallyBlocked": 52,
+    "byKind": {
+      "scene:blocked": 29,
+      "scene:ok": 20,
+      "leaf:blocked": 22,
+      "chrome:ok": 30,
+      "chrome:blocked": 1
+    },
+    "worst": [
+      {
+        "id": "hit:Каин (Допотопные патриархи",
+        "kind": "scene",
+        "usable": 0.11,
+        "w": 93.3,
+        "h": 20.6,
+        "blockers": {
+          "fanleaf:cain": 8
+        }
+      },
+      {
+        "id": "hit:Допотопные патриархи: ещё ",
+        "kind": "scene",
+        "usable": 0.11,
+        "w": 93.3,
+        "h": 27.7,
+        "blockers": {
+          "other:rect": 3,
+          "fanmore:antediluvian-patriarchs": 5
+        }
+      },
+      {
+        "id": "hit:Арам (Народы от Ноя): откр",
+        "kind": "scene",
+        "usable": 0.11,
+        "w": 93.3,
+        "h": 20.6,
+        "blockers": {
+          "fanleaf:aram": 8
+        }
+      },
+      {
+        "id": "hit:Народы от Ноя: ещё 23 перс",
+        "kind": "scene",
+        "usable": 0.11,
+        "w": 93.3,
+        "h": 27.7,
+        "blockers": {
+          "other:rect": 3,
+          "fanmore:nations-of-noah": 5
+        }
+      },
+      {
+        "id": "hit:Авия (Семья Авраама): откр",
+        "kind": "scene",
+        "usable": 0.11,
+        "w": 93.3,
+        "h": 20.6,
+        "blockers": {
+          "fanleaf:abijah": 8
+        }
+      },
+      {
+        "id": "hit:Семья Авраама: ещё 100 пер",
+        "kind": "scene",
+        "usable": 0.11,
+        "w": 93.3,
+        "h": 27.7,
+        "blockers": {
+          "other:rect": 3,
+          "fanmore:abraham-descendants": 5
+        }
+      },
+      {
+        "id": "hit:Исав (Исав / Едом): открыт",
+        "kind": "scene",
+        "usable": 0.11,
+        "w": 93.3,
+        "h": 20.6,
+        "blockers": {
+          "fanleaf:esau": 8
+        }
+      },
+      {
+        "id": "hit:Симеон (12 колен Израиля):",
+        "kind": "scene",
+        "usable": 0.11,
+        "w": 93.3,
+        "h": 20.6,
+        "blockers": {
+          "fanleaf:simeon": 8
+        }
+      },
+      {
+        "id": "hit:12 колен Израиля: ещё 10 п",
+        "kind": "scene",
+        "usable": 0.11,
+        "w": 93.3,
+        "h": 27.7,
+        "blockers": {
+          "other:rect": 3,
+          "fanmore:tribes-12": 5
+        }
+      },
+      {
+        "id": "hit:Амрам (Левиты): открыть св",
+        "kind": "scene",
+        "usable": 0.11,
+        "w": 93.3,
+        "h": 20.6,
+        "blockers": {
+          "fanleaf:amram": 8
+        }
+      }
+    ],
+    "clickWorst": {
+      "target": "hit:Каин (Допотопные патриархи",
+      "before": {
+        "scene": "l0",
+        "panel": false,
+        "h": "Обзор L0 · ключевые узлы"
+      },
+      "after": {
+        "panel": false,
+        "h": "← НазадПерсона L2 · детали",
+        "detail": false,
+        "body": ""
+      },
+      "changed": true
+    }
+  },
+  "mobile": {
+    "total": 32,
+    "visible": 14,
+    "fullyUsable": 12,
+    "partiallyBlocked": 2,
+    "byKind": {
+      "scene:ok": 6,
+      "chrome:ok": 6,
+      "chrome:blocked": 2
+    },
+    "worst": [
+      {
+        "id": "button:Мф / Лк",
+        "kind": "chrome",
+        "usable": 0.67,
+        "w": 86,
+        "h": 44,
+        "blockers": {
+          "other:HEADER": 3
+        }
+      },
+      {
+        "id": "button:Поиск по сайту…Ctrl K",
+        "kind": "chrome",
+        "usable": 0.78,
+        "w": 282,
+        "h": 38,
+        "blockers": {
+          "button:Переключить тему": 2
+        }
+      }
+    ]
+  },
+  "landscape": {
+    "total": 32,
+    "visible": 15,
+    "fullyUsable": 15,
+    "partiallyBlocked": 0,
+    "byKind": {
+      "scene:ok": 5,
+      "chrome:ok": 10
+    },
+    "worst": []
+  },
+  "desktop_l1_tribes": {
+    "total": 103,
+    "visible": 102,
+    "fullyUsable": 50,
+    "partiallyBlocked": 52,
+    "byKind": {
+      "scene:blocked": 29,
+      "scene:ok": 20,
+      "leaf:blocked": 22,
+      "chrome:ok": 30,
+      "chrome:blocked": 1
+    },
+    "worst": [
+      {
+        "id": "hit:Каин (Допотопные патриархи",
+        "kind": "scene",
+        "usable": 0.11,
+        "w": 93.3,
+        "h": 20.6,
+        "blockers": {
+          "fanleaf:cain": 8
+        }
+      },
+      {
+        "id": "hit:Допотопные патриархи: ещё ",
+        "kind": "scene",
+        "usable": 0.11,
+        "w": 93.3,
+        "h": 27.7,
+        "blockers": {
+          "other:rect": 3,
+          "fanmore:antediluvian-patriarchs": 5
+        }
+      },
+      {
+        "id": "hit:Арам (Народы от Ноя): откр",
+        "kind": "scene",
+        "usable": 0.11,
+        "w": 93.3,
+        "h": 20.6,
+        "blockers": {
+          "fanleaf:aram": 8
+        }
+      },
+      {
+        "id": "hit:Народы от Ноя: ещё 23 перс",
+        "kind": "scene",
+        "usable": 0.11,
+        "w": 93.3,
+        "h": 27.7,
+        "blockers": {
+          "other:rect": 3,
+          "fanmore:nations-of-noah": 5
+        }
+      },
+      {
+        "id": "hit:Авия (Семья Авраама): откр",
+        "kind": "scene",
+        "usable": 0.11,
+        "w": 93.3,
+        "h": 20.6,
+        "blockers": {
+          "fanleaf:abijah": 8
+        }
+      },
+      {
+        "id": "hit:Семья Авраама: ещё 100 пер",
+        "kind": "scene",
+        "usable": 0.11,
+        "w": 93.3,
+        "h": 27.7,
+        "blockers": {
+          "other:rect": 3,
+          "fanmore:abraham-descendants": 5
+        }
+      },
+      {
+        "id": "hit:Исав (Исав / Едом): открыт",
+        "kind": "scene",
+        "usable": 0.11,
+        "w": 93.3,
+        "h": 20.6,
+        "blockers": {
+          "fanleaf:esau": 8
+        }
+      },
+      {
+        "id": "hit:Симеон (12 колен Израиля):",
+        "kind": "scene",
+        "usable": 0.11,
+        "w": 93.3,
+        "h": 20.6,
+        "blockers": {
+          "fanleaf:simeon": 8
+        }
+      },
+      {
+        "id": "hit:12 колен Израиля: ещё 10 п",
+        "kind": "scene",
+        "usable": 0.11,
+        "w": 93.3,
+        "h": 27.7,
+        "blockers": {
+          "other:rect": 3,
+          "fanmore:tribes-12": 5
+        }
+      },
+      {
+        "id": "hit:Амрам (Левиты): открыть св",
+        "kind": "scene",
+        "usable": 0.11,
+        "w": 93.3,
+        "h": 20.6,
+        "blockers": {
+          "fanleaf:amram": 8
+        }
+      }
+    ],
+    "clickWorst": {
+      "target": "hit:Каин (Допотопные патриархи",
+      "before": {
+        "scene": "l0",
+        "panel": false,
+        "h": "Обзор L0 · ключевые узлы"
+      },
+      "after": {
+        "scene": "l1-antediluvian-patriarchs",
+        "panel": false,
+        "h": "← НазадВетвь L1 · раскрытая группа",
+        "detail": false,
+        "body": ""
+      },
+      "changed": true
+    }
+  }
+}

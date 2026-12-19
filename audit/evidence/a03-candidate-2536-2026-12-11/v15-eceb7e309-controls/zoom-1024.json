@@ -1,0 +1,11 @@
+{
+ "dom": {
+  "zoomButtons": [],
+  "total": 20,
+  "railState": []
+ },
+ "before": 0.4273,
+ "afterWheel": 0.4786,
+ "afterCtrlWheel": 0.4786,
+ "nameH": 9
+}

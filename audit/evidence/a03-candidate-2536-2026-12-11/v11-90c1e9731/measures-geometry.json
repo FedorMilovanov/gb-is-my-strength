@@ -1,0 +1,136 @@
+{
+  "source": "",
+  "url": "http://127.0.0.1:8109/rodosloviye/?atlas=svg",
+  "desktop-1440x1000": {
+    "pageErrors": [],
+    "fan": {
+      "leaves": 19,
+      "moreChips": 9,
+      "minW": 90.4,
+      "minH": 40.3,
+      "below36": 0
+    },
+    "legal": {
+      "found": true,
+      "clickedAt": {
+        "x": 654.1,
+        "y": 799.7,
+        "w": 93.7,
+        "h": 59.9
+      },
+      "opened": true,
+      "kind": "Юридическая родительская связь",
+      "closed": true,
+      "focusAfterEscape": "solomon-jesus"
+    }
+  },
+  "tablet-768x1024": {
+    "pageErrors": [],
+    "fan": {
+      "leaves": 19,
+      "moreChips": 9,
+      "minW": 82.2,
+      "minH": 36.7,
+      "below36": 0
+    },
+    "legal": {
+      "found": true,
+      "clickedAt": {
+        "x": 341.4,
+        "y": 858.2,
+        "w": 85.2,
+        "h": 54.4
+      },
+      "opened": true,
+      "kind": "Юридическая родительская связь",
+      "closed": true,
+      "focusAfterEscape": "solomon-jesus"
+    }
+  },
+  "portrait": {
+    "pageErrors": [],
+    "stage": {
+      "x": 0,
+      "y": 0.7,
+      "w": 390,
+      "h": 843
+    },
+    "stageSharePct": 99.9,
+    "ref09": {
+      "cards": 21,
+      "inScreen": 13,
+      "minW": 157.1,
+      "minH": 73.1,
+      "nameFonts": [
+        14.5
+      ],
+      "cardsBelow12px": 0,
+      "below36": 0,
+      "relationHits": 31,
+      "relationHitCrossings": 0
+    },
+    "sharedChrome": {
+      "floatingControls": {
+        "x": 328.5,
+        "y": 22,
+        "w": 44,
+        "h": 90
+      },
+      "collisions": [
+        {
+          "area": 1364,
+          "cls": "mcp-top",
+          "rect": {
+            "x": 0,
+            "y": 0,
+            "w": 390,
+            "h": 53
+          }
+        },
+        {
+          "area": 1012,
+          "cls": "mcp-search",
+          "rect": {
+            "x": 98,
+            "y": 7,
+            "w": 282,
+            "h": 38
+          }
+        }
+      ]
+    }
+  },
+  "landscape": {
+    "pageErrors": [],
+    "stage": {
+      "x": 0,
+      "y": -55.3,
+      "w": 844,
+      "h": 389
+    },
+    "portraitTimeline": {
+      "anchors": 10,
+      "inView": 3,
+      "minW": 200.9,
+      "minH": 58.3
+    },
+    "error": "Error: locator.evaluateAll: ReferenceError: r1 is not defined\n    at eval (eval at evaluate (:370:30), <anonymous>:3:66)\n    at Array.map (<anonymous>)\n    at eval (eval at evaluate (:370:30), <anonymous>:1:12)\n    at UtilityScript.evaluate (<anonymous>:372:16)\n    at UtilityScript.<anonymous> (<anonymous>:1:44)"
+  },
+  "print": {
+    "floatingControls": {
+      "display": "flex",
+      "w": 38,
+      "h": 78
+    },
+    "themeToggle": {
+      "display": "none",
+      "w": 0,
+      "h": 0
+    },
+    "visibleButtons": 51,
+    "byGroup": {
+      "[data-g09-spatial]": 49,
+      "#gbFloatingControls": 2
+    }
+  }
+}

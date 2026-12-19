@@ -1,0 +1,3 @@
+1440x1000 {"stage":{"w":1440,"h":999},"anchorBox":{"w":129.6,"h":40.3},"anchorFont":"15px","anchorTextRendered":{"w":24,"h":12},"leafSample":[{"w":90.4,"h":40.3},{"w":90.4,"h":40.3}],"leafCount":19,"transform":"matrix(0.6111, 0, 0, 0.6111, 497, 99.78)"}
+1024x768 {"stage":{"w":1024,"h":767},"anchorBox":{"w":88,"h":27.4},"anchorFont":"15px","anchorTextRendered":{"w":16,"h":8},"leafSample":[{"w":61.4,"h":27.4},{"w":61.4,"h":27.4}],"leafCount":19,"transform":"matrix(0.4151, 0, 0, 0.4151, 512, 75.47)"}
+844x390 {"stage":{"w":844,"h":389},"anchorBox":{"w":200.9,"h":58.3},"anchorFont":"13.5px","anchorTextRendered":{"w":38,"h":19},"leafSample":[],"leafCount":0,"transform":"matrix(1.08, 0, 0, 1.08, 41.92, 53.52)"}

@@ -1,0 +1,45 @@
+1	success	Set up job
+2	success	Checkout exact head
+3	success	Initialize Home Refutations evidence
+4	success	Prove exact candidate source
+5	success	Determine genealogy release proof scope
+6	success	Set up pinned Node toolchain
+7	success	Pin release npm
+8	success	Assert pinned npm toolchain
+9	success	Install dependencies once
+10	success	Verify deterministic local fonts
+11	success	Validate registry structure
+12	success	Check source asset revisions without writing
+13	success	Static publication source gates
+14	success	Genealogy source and data contracts
+15	success	Build production-like dist once
+16	success	Verify frozen editorial projections
+17	success	Verify page ownership in candidate dist
+18	success	Build Pagefind index in candidate dist
+19	success	Match production no-Jekyll candidate state
+20	success	Verify Pages packing on production-like candidate
+21	success	Route-specific visual parity contract
+22	success	Production-like dist publication audit
+23	success	Public URL contract compare on candidate dist
+24	success	Dist JSON-LD parse audit
+25	success	Semantic rich-results schema audit
+26	success	PremiumControls rollout contract
+27	success	Gill v16 dist strict audits
+28	success	Install Playwright Chromium
+29	success	Editorial updates and catalog browser contract
+30	success	Install Playwright WebKit and Firefox for genealogy release proof
+31	success	Genealogy full browser release gate
+32	success	Preserve genealogy full-matrix evidence
+33	failure	Genealogy reduced-motion release gate
+34	skipped	Teen series browser release gate
+35	skipped	A07 offline/PWA Chromium witness
+36	skipped	SW root generation authority Chromium witness
+37	skipped	Verify Home Refutations computed box model
+38	skipped	Gill pre-v16 submenu regression audit
+39	skipped	Gill mobile TOC and PlayEmber smoke
+40	skipped	Gill mobile reference layout audit
+41	skipped	Broad production-like dist runtime smoke
+42	success	Upload deploy-candidate diagnostics
+83	skipped	Post Set up pinned Node toolchain
+84	success	Post Checkout exact head
+85	success	Complete job

@@ -1,0 +1,296 @@
+{
+  "generatedAt": "2026-12-08T17:06:32.001Z",
+  "tree": "/tmp/a03-full",
+  "patchedFiles": {
+    "scripts/lib/atlas-effective-route.js": "b3ed6767b964aa557fae32f853c2af313748d849dbc7ae316b19a482c2cc7bb7",
+    "scripts/atlas-export-sheet.js": "4f911d756775e51ea59d1a610deaa9a7e96a738ddbc6fadb53bbbb6b0bd6c6dc"
+  },
+  "routeSha256": "14d2fb78a047b6c1cb3c877304087befa351dd2ce1b1f666454b2478e2772ab0",
+  "slugs": [
+    "avraam",
+    "early-church",
+    "ishod",
+    "maccabim",
+    "melachim",
+    "nachalo",
+    "pavel",
+    "revelation",
+    "shoftim",
+    "shvatim",
+    "yeshua"
+  ],
+  "exitCode": 0,
+  "signal": null,
+  "durationMs": 240315,
+  "stdout": "[export] avraam: avraam.svg (116КБ), preview.png (1724КБ), hires.png (21.5МБ)\n[export] early-church: early-church.svg (96КБ), preview.png (1533КБ), hires.png (17.4МБ)\n[export] ishod: ishod.svg (100КБ), preview.png (1584КБ), hires.png (18.5МБ)\n[export] maccabim: maccabim.svg (98КБ), preview.png (1594КБ), hires.png (19.4МБ)\n[export] melachim: melachim.svg (98КБ), preview.png (1435КБ), hires.png (14.9МБ)\n[export] nachalo: nachalo.svg (58КБ), preview.png (1545КБ), hires.png (16.6МБ)\n[export] pavel: pavel.svg (61КБ), preview.png (1497КБ), hires.png (15.9МБ)\n[export] revelation: revelation.svg (54КБ), preview.png (1350КБ), hires.png (9.5МБ)\n[export] shoftim: shoftim.svg (96КБ), preview.png (1499КБ), hires.png (20.4МБ)\n[export] shvatim: shvatim.svg (98КБ), preview.png (1395КБ), hires.png (13.1МБ)\n[export] yeshua: yeshua.svg (95КБ), preview.png (1411КБ), hires.png (15.7МБ)\n\n✅ EXPORT: 11 карт(ы) экспортированы в images/atlas-export/",
+  "stderr": "",
+  "leftovers": [],
+  "artifactsInDir": 33,
+  "perSlug": [
+    {
+      "slug": "avraam",
+      "ok": true,
+      "svg": {
+        "bytes": 128212,
+        "sha256": "41c71b321aa8ce103aedce4d03a1893e34ce6c55f151f6ccf7e80e4c94315986"
+      },
+      "preview": {
+        "bytes": 1764976,
+        "sha256": "8bf76f67a49bc251e57ee1051e8c5edef33f61be9f913842d9eda77171d5fa6f",
+        "png": [
+          1536,
+          960
+        ]
+      },
+      "hires": {
+        "bytes": 22536146,
+        "sha256": "3a20c126d2a528235a6cad27f3e6aa56ea885c1fb2033fefd7b39f02e3e23a02",
+        "png": [
+          6144,
+          3840
+        ]
+      }
+    },
+    {
+      "slug": "early-church",
+      "ok": true,
+      "svg": {
+        "bytes": 107434,
+        "sha256": "5fce5039ead840a5c2b1d51bdc57515ad35e917615ad178f090585367746fdd7"
+      },
+      "preview": {
+        "bytes": 1569429,
+        "sha256": "5e2bc4461ae19341872552efe4478d7348b9e3d60f55fa135817fabcd395ae46",
+        "png": [
+          1536,
+          960
+        ]
+      },
+      "hires": {
+        "bytes": 18200425,
+        "sha256": "83779d9cfd4a4c313ff8e6d5ec7bf1135dc006a7af0e019e87f8daa15ad4f689",
+        "png": [
+          6144,
+          3840
+        ]
+      }
+    },
+    {
+      "slug": "ishod",
+      "ok": true,
+      "svg": {
+        "bytes": 112953,
+        "sha256": "93283ead494988eb04942ca17241ce1f147503915abb3cec866224d02577b5d6"
+      },
+      "preview": {
+        "bytes": 1622062,
+        "sha256": "56133345f2bcd8df72fc9b80eb3fcb54bb5d6db0d1c4aefda0d8ceee7a9c94ed",
+        "png": [
+          1536,
+          960
+        ]
+      },
+      "hires": {
+        "bytes": 19362560,
+        "sha256": "dc9b6e1e4c28d2cfda2145d3219ca6bd9410ff4186ca39cf7e90f1894aeb56ab",
+        "png": [
+          6144,
+          3840
+        ]
+      }
+    },
+    {
+      "slug": "maccabim",
+      "ok": true,
+      "svg": {
+        "bytes": 109795,
+        "sha256": "22936a809fe1f71240f6560fdc1ed259e60b25b6df86ee30007cf95e98a9d954"
+      },
+      "preview": {
+        "bytes": 1632763,
+        "sha256": "c6a3e66035c8b39d7bebf2b6257a437fc34922770fca429590a2bfa0a194ebb8",
+        "png": [
+          1536,
+          960
+        ]
+      },
+      "hires": {
+        "bytes": 20317941,
+        "sha256": "3acf355238e41d5890dee4f6744caf4468dc9fd74379d3f0142b2ec7a6d4568d",
+        "png": [
+          6144,
+          3840
+        ]
+      }
+    },
+    {
+      "slug": "melachim",
+      "ok": true,
+      "svg": {
+        "bytes": 110306,
+        "sha256": "92525dd15382c08958833c65b15864ce47f5572a03a0192c813db9f46b2096d9"
+      },
+      "preview": {
+        "bytes": 1469194,
+        "sha256": "1c0f28d22bce568620b91e092e4eba853739b30eb283741f8892d7e992d8518b",
+        "png": [
+          1536,
+          960
+        ]
+      },
+      "hires": {
+        "bytes": 15576814,
+        "sha256": "1b0cde76a084d592966fde9231c555ae2c8dc6dd0ab459810a274aad9e10aabb",
+        "png": [
+          6144,
+          3840
+        ]
+      }
+    },
+    {
+      "slug": "nachalo",
+      "ok": true,
+      "svg": {
+        "bytes": 63733,
+        "sha256": "ca04f8dcacc4f209f7848f49db05d6f5b3e6ecb748cc679d638d8bd8455526a5"
+      },
+      "preview": {
+        "bytes": 1582332,
+        "sha256": "a9a7e1872eb3224eb55453e0214f9fe657aa7055a80b34937441324cb191e5cb",
+        "png": [
+          1536,
+          960
+        ]
+      },
+      "hires": {
+        "bytes": 17417194,
+        "sha256": "604d3d04adc965822ff2a4ea928c306968671ce92cc82ba4c987170cd6fa8ef4",
+        "png": [
+          6144,
+          3840
+        ]
+      }
+    },
+    {
+      "slug": "pavel",
+      "ok": true,
+      "svg": {
+        "bytes": 65942,
+        "sha256": "15ff9604b33cc30734a107c176601ca7e046763db9c8a2c96c3d6acbb6481a8a"
+      },
+      "preview": {
+        "bytes": 1532676,
+        "sha256": "4cd067b20a49cad0247636a7f0a8aa98243aa0da3e1cf5383043119c8b97948e",
+        "png": [
+          1536,
+          960
+        ]
+      },
+      "hires": {
+        "bytes": 16640762,
+        "sha256": "4b49af0870a55db97c7200c898e01ece19080c501e469456f609f13a8ccc8809",
+        "png": [
+          6144,
+          3840
+        ]
+      }
+    },
+    {
+      "slug": "revelation",
+      "ok": true,
+      "svg": {
+        "bytes": 58939,
+        "sha256": "1d279b2b4190dc55209d32b6f5df41f79ac7b4f45491aa96d7e58c7db3f9a291"
+      },
+      "preview": {
+        "bytes": 1382786,
+        "sha256": "6f215754cd7107ab3b0c6dabe8a171363d9ca966df43c69baefe06d821f56b23",
+        "png": [
+          1536,
+          960
+        ]
+      },
+      "hires": {
+        "bytes": 9981554,
+        "sha256": "0db04214a18d72753d41582e46faebb69b2b92536750a28ac66f72789b661b52",
+        "png": [
+          6144,
+          3840
+        ]
+      }
+    },
+    {
+      "slug": "shoftim",
+      "ok": true,
+      "svg": {
+        "bytes": 108118,
+        "sha256": "4b67140030e765416493c63919cc6d575a1b8227bf5886cdd2bf31a73ab3f34a"
+      },
+      "preview": {
+        "bytes": 1535070,
+        "sha256": "b57e028232d494c5dc1ec61235777dbe1533683b1c25dba767cb2e7b0abdd104",
+        "png": [
+          1536,
+          960
+        ]
+      },
+      "hires": {
+        "bytes": 21427965,
+        "sha256": "671a1d2c0e7b780505f8f8abf22068c869fdf3ff994eb19ac5312d86ee0931a2",
+        "png": [
+          6144,
+          3840
+        ]
+      }
+    },
+    {
+      "slug": "shvatim",
+      "ok": true,
+      "svg": {
+        "bytes": 109935,
+        "sha256": "e953a1983e1454db0b8a012a60f8132c7aec4482f3fdc3c11fcfb373daca0c80"
+      },
+      "preview": {
+        "bytes": 1428988,
+        "sha256": "ccfc0e068b53b35e992024ca0acf978363b37c117bc58386515d1bc32b0be3e7",
+        "png": [
+          1536,
+          960
+        ]
+      },
+      "hires": {
+        "bytes": 13759718,
+        "sha256": "1c59a167a8d855b84d9121b012b38d7ffa91bf75545d7e067ea8aca9663020ce",
+        "png": [
+          6144,
+          3840
+        ]
+      }
+    },
+    {
+      "slug": "yeshua",
+      "ok": true,
+      "svg": {
+        "bytes": 107121,
+        "sha256": "920cdc5b596d27dc43a7c59e573ce7a512072f5481ab421776dc6d51bf0ed017"
+      },
+      "preview": {
+        "bytes": 1444450,
+        "sha256": "e953a91d3c24a8d75e695a602ca4e6574b9d71a02172d883930491d24251b047",
+        "png": [
+          1536,
+          960
+        ]
+      },
+      "hires": {
+        "bytes": 16468776,
+        "sha256": "e52f1f18480e01337562e7fea8f29f0f26f9bb4839d6797a610fadb4043c75f6",
+        "png": [
+          6144,
+          3840
+        ]
+      }
+    }
+  ],
+  "pass": true
+}

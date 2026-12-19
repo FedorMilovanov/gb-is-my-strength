@@ -1,0 +1,84 @@
+{
+  "desktop-light": {
+    "stage": {
+      "w": 920,
+      "h": 938
+    },
+    "cards": 20,
+    "minCard": {
+      "w": 129.4,
+      "h": 39.3
+    },
+    "below36": 0,
+    "hScroll": false,
+    "overflowStage": false,
+    "errors": []
+  },
+  "desktop-dark": {
+    "stage": {
+      "w": 920,
+      "h": 938
+    },
+    "cards": 20,
+    "minCard": {
+      "w": 129.4,
+      "h": 39.3
+    },
+    "below36": 0,
+    "hScroll": false,
+    "overflowStage": false,
+    "errors": []
+  },
+  "mobile": {
+    "stage": {
+      "w": 390,
+      "h": 699
+    },
+    "cards": 20,
+    "minCard": {
+      "w": 57.1,
+      "h": 17.4
+    },
+    "below36": 19,
+    "hScroll": false,
+    "overflowStage": false,
+    "errors": []
+  },
+  "landscape": {
+    "stage": {
+      "w": 844,
+      "h": 655
+    },
+    "cards": 20,
+    "minCard": {
+      "w": 86.3,
+      "h": 26.2
+    },
+    "below36": 19,
+    "hScroll": false,
+    "overflowStage": false,
+    "errors": []
+  },
+  "l1": {
+    "cards": 13,
+    "minCard": {
+      "w": 108,
+      "h": 44
+    },
+    "collisions": []
+  },
+  "vector": {
+    "svgBytes": 72,
+    "textNodes": 0,
+    "images": 0,
+    "foreignObjects": 0,
+    "base64Rasters": 0,
+    "paths": 1,
+    "hasViewBox": true,
+    "viewBox": "0 0 24 24"
+  },
+  "print": {
+    "pdfBytes": 181636,
+    "pages": 4
+  }
+}

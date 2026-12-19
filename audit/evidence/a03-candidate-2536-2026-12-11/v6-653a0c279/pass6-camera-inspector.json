@@ -1,0 +1,68 @@
+{
+  "ts": "2026-12-11T20:40:14.123Z",
+  "camL0": {
+    "cam": "translate(460.00, 61.12) scale(0.5425)",
+    "scene": "l0"
+  },
+  "camL1": {
+    "cam": "translate(460.00, -216.84) scale(0.2800)",
+    "scene": "l1-house-of-david"
+  },
+  "camL1Dragged": {
+    "cam": "translate(460.00, -216.84) scale(0.2800)",
+    "scene": "l1-house-of-david"
+  },
+  "camBack": {
+    "cam": "translate(460.00, 61.12) scale(0.5425)",
+    "scene": "l0"
+  },
+  "afterBack": {
+    "focusTag": "BODY",
+    "focusCluster": null
+  },
+  "relationControl": [
+    {
+      "cluster": "12 колен Израиля",
+      "hit": {
+        "found": true,
+        "tag": "circle",
+        "x": 625,
+        "y": 871,
+        "w": 8.9,
+        "h": 8.9,
+        "scene": "l1-tribes-12"
+      }
+    }
+  ],
+  "inspectorOpen": {
+    "open": true,
+    "kind": "Отец → ребёнок",
+    "head": "Иаков → Рувим",
+    "nonBio": false,
+    "focus": {
+      "tag": "BUTTON",
+      "label": "Закрыть сведения о связи",
+      "cls": "genealogy-relation-close"
+    }
+  },
+  "inspectorAfterEscape": {
+    "open": false,
+    "kind": null,
+    "head": null,
+    "nonBio": false,
+    "focus": {
+      "tag": "BODY",
+      "label": "",
+      "cls": "site-page gb-fc-active"
+    }
+  },
+  "camAfterEscape": {
+    "cam": "translate(377.34, 449.00) scale(0.6358)",
+    "scene": "l1-tribes-12"
+  },
+  "camBeforeInspector": {
+    "cam": "translate(377.34, 449.00) scale(0.6358)",
+    "scene": "l1-tribes-12"
+  },
+  "errors": []
+}

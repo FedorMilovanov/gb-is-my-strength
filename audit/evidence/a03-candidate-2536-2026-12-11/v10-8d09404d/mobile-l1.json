@@ -1,0 +1,55 @@
+{
+  "ts": "2026-12-17T12:23:11.863Z",
+  "entered": true,
+  "l1": {
+    "scene": "l1-abraham-family",
+    "cards": 32,
+    "inViewport": 30,
+    "heights": {
+      "min": 18,
+      "median": 78
+    },
+    "below36": 9,
+    "nameFont": {
+      "n": 39,
+      "min": 10,
+      "median": 10.8,
+      "max": 14.5
+    },
+    "caveats": {
+      "mother": false,
+      "notRecorded": false,
+      "outside": false
+    },
+    "sampleCards": [
+      {
+        "label": "Основание связи: Авраам → Исаак",
+        "w": 0,
+        "h": 125,
+        "inViewport": true,
+        "texts": []
+      },
+      {
+        "label": "Основание связи: Сарра → Исаак",
+        "w": 173,
+        "h": 125,
+        "inViewport": true,
+        "texts": []
+      },
+      {
+        "label": "Основание связи: Вафуил → Ревекка",
+        "w": 0,
+        "h": 23,
+        "inViewport": true,
+        "texts": []
+      },
+      {
+        "label": "Основание связи: Исаак → Иаков",
+        "w": 0,
+        "h": 23,
+        "inViewport": true,
+        "texts": []
+      }
+    ]
+  }
+}

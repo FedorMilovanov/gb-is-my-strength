@@ -1,0 +1,275 @@
+{
+  "url": "http://127.0.0.1:8103/rodosloviye/?atlas=svg",
+  "ts": "2026-12-11T20:39:07.699Z",
+  "desktop": {
+    "cards": 57,
+    "minCard": {
+      "w": 74.9,
+      "h": 10.8
+    },
+    "below36": 43,
+    "below44": 57,
+    "circles": 46,
+    "nonRound": 0,
+    "circleSample": [
+      {
+        "w": 4.12,
+        "h": 4.12
+      },
+      {
+        "w": 4.88,
+        "h": 4.88
+      },
+      {
+        "w": 4.12,
+        "h": 4.12
+      }
+    ],
+    "textOutside": 0,
+    "outsideSamples": [],
+    "cardTexts": [
+      {
+        "w": 82.5,
+        "h": 40.1,
+        "top": 903.3,
+        "bottom": 943.4,
+        "left": 666.8,
+        "right": 749.2,
+        "label": "Юридическая связь Иосиф → Иисус (Мф 1:16",
+        "texts": [
+          {
+            "t": "по закону · Мф 1:16",
+            "top": 920.2,
+            "bottom": 927.2,
+            "left": 685,
+            "right": 731,
+            "fs": "9.8"
+          }
+        ],
+        "hasRect": true
+      },
+      {
+        "w": 74.9,
+        "h": 18.4,
+        "top": 275.6,
+        "bottom": 294,
+        "left": 353.2,
+        "right": 428.1,
+        "label": "Авель (Допотопные патриархи): открыть св",
+        "texts": [
+          {
+            "t": "Авель",
+            "top": 277.9,
+            "bottom": 283.9,
+            "left": 376.1,
+            "right": 392.1,
+            "fs": "10"
+          }
+        ],
+        "hasRect": true
+      },
+      {
+        "w": 74.9,
+        "h": 10.9,
+        "top": 288.6,
+        "bottom": 299.5,
+        "left": 353.2,
+        "right": 428.1,
+        "label": "Каин (Допотопные патриархи): открыть све",
+        "texts": [
+          {
+            "t": "Каин",
+            "top": 290.9,
+            "bottom": 296.9,
+            "left": 376.6,
+            "right": 391.6,
+            "fs": "10"
+          }
+        ],
+        "hasRect": true
+      }
+    ],
+    "legalHasHit": true,
+    "legalTabIndex": "0",
+    "legalRole": "button",
+    "svgCss": {
+      "w": 920,
+      "h": 938
+    },
+    "svgViewBox": "0 0 920 938",
+    "svgPR": null,
+    "focusables": 57,
+    "errors": []
+  },
+  "legalProbe": {
+    "open": false
+  },
+  "control": {
+    "found": true,
+    "x": 708,
+    "y": 749
+  },
+  "controlProbe": {
+    "open": false
+  },
+  "controlAfterEscape": {
+    "open": false
+  },
+  "legalGeom": {
+    "x": 708,
+    "y": 748,
+    "w": 0,
+    "h": 40.1
+  },
+  "legalProbeAfterClick": {
+    "open": false
+  },
+  "legalKeyboard": {
+    "active": true,
+    "tag": "g",
+    "hasTabIndexNatively": true
+  },
+  "tab": {
+    "total": 45,
+    "inScene": 22,
+    "labels": [
+      "Юридическая связь Иосиф → Иисус (Мф 1:16):",
+      "Авель (Допотопные патриархи): открыть свед",
+      "Каин (Допотопные патриархи): открыть сведе",
+      "Енох (Допотопные патриархи): открыть сведе",
+      "Допотопные патриархи: ещё 11 персон",
+      "Допотопные патриархи: раскрыть (14)",
+      "Авраам (Народы от Ноя): открыть сведения",
+      "Арам (Народы от Ноя): открыть сведения"
+    ]
+  },
+  "landscape": {
+    "cards": 21,
+    "minCard": {
+      "w": 141.1,
+      "h": 16.8
+    },
+    "below36": 1,
+    "below44": 11,
+    "circles": 46,
+    "nonRound": 0,
+    "circleSample": [
+      {
+        "w": 6.38,
+        "h": 6.38
+      },
+      {
+        "w": 7.56,
+        "h": 7.56
+      },
+      {
+        "w": 6.38,
+        "h": 6.38
+      }
+    ],
+    "textOutside": 0,
+    "outsideSamples": [],
+    "cardTexts": [
+      {
+        "w": 141.1,
+        "h": 16.8,
+        "top": 581,
+        "bottom": 597.8,
+        "left": 2035.7,
+        "right": 2176.8,
+        "label": "Юридическая связь Иосиф → Иисус (Мф 1:16",
+        "texts": [
+          {
+            "t": "по закону · Мф 1:16",
+            "top": 584.4,
+            "bottom": 595.4,
+            "left": 2068.7,
+            "right": 2143.7,
+            "fs": "9.8"
+          }
+        ],
+        "hasRect": true
+      },
+      {
+        "w": 161.3,
+        "h": 43.7,
+        "top": 630.6,
+        "bottom": 674.3,
+        "left": 35.6,
+        "right": 196.9,
+        "label": "Допотопные патриархи: раскрыть (14)",
+        "texts": [
+          {
+            "t": "Допотопные патриа…",
+            "top": 639.1,
+            "bottom": 652.1,
+            "left": 74.3,
+            "right": 179.3,
+            "fs": "11.5"
+          },
+          {
+            "t": "• 14 в срезе · открыть",
+            "top": 654.5,
+            "bottom": 665.5,
+            "left": 74.3,
+            "right": 153.3,
+            "fs": "9.8"
+          }
+        ],
+        "hasRect": true
+      },
+      {
+        "w": 161.3,
+        "h": 43.7,
+        "top": 630.6,
+        "bottom": 674.3,
+        "left": 265.8,
+        "right": 427.1,
+        "label": "Народы от Ноя: раскрыть (25)",
+        "texts": [
+          {
+            "t": "Народы от Ноя",
+            "top": 639.1,
+            "bottom": 652.1,
+            "left": 304.4,
+            "right": 380.4,
+            "fs": "11.5"
+          },
+          {
+            "t": "• 25 в срезе · открыть",
+            "top": 654.5,
+            "bottom": 665.5,
+            "left": 304.4,
+            "right": 384.4,
+            "fs": "9.8"
+          }
+        ],
+        "hasRect": true
+      }
+    ],
+    "legalHasHit": true,
+    "legalTabIndex": "0",
+    "legalRole": "button",
+    "svgCss": {
+      "w": 844,
+      "h": 228.7
+    },
+    "svgViewBox": "0 0 844 228.6875",
+    "svgPR": null,
+    "focusables": 21,
+    "errors": []
+  },
+  "tapTarget": {
+    "label": "Юридическая связь Иосиф → Иисус (Мф 1:16): открыть основание",
+    "x": 2106,
+    "y": 548,
+    "w": 141.1,
+    "h": 16.8
+  },
+  "tapAfter": {
+    "relation": "none",
+    "sceneLevel": 1,
+    "heading": "Обзор L0 · ключевые узлы",
+    "bodyChanged": false
+  }
+}
