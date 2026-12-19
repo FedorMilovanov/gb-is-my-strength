@@ -42,18 +42,18 @@ const SPINE = [
 // ── Семейства: раскрываются ПО РЕАЛЬНЫМ детям якоря (edges.json) ───────────
 // pick: как выбрать корни из детей якоря — {only:[...]} | {except:[...]} | 'all'
 const FAMILIES = [
-  { id: 'sethites',       ru: 'До потопа (линия Сифа)',   shortRu: 'Линия Сифа', anchor: 'Adam@Gen.2.19',     side: -1, color: '#6f8a4c', icon: 'tree',     cap: 13, pick: 'all' },
+  { id: 'sethites',       ru: 'Потомки Адама до потопа',   shortRu: 'До потопа', anchor: 'Adam@Gen.2.19',     side: -1, color: '#6f8a4c', icon: 'tree',     cap: 13, pick: 'all' },
   { id: 'japheth',        ru: 'Народы от Иафета',         shortRu: 'От Иафета',  anchor: 'Noah@Gen.5.29',     side: +1, color: '#b5643f', icon: 'globe',    cap: 15, pick: { only: ['Иафет'] } },
   { id: 'ham',            ru: 'Народы от Хама',           shortRu: 'От Хама',    anchor: 'Noah@Gen.5.29',     side: -1, color: '#a86b46', icon: 'globe',    cap: 15, pick: { only: ['Хам'] } },
   { id: 'shem-fathers',   ru: 'Праотцы после потопа',     shortRu: 'Праотцы',    anchor: 'Shem@Gen.5.32',     side: +1, color: '#9a8b3c', icon: 'scroll',   cap: 13, pick: 'all' },
-  { id: 'keturah',        ru: 'Сыны Авраама и Хеттуры',   shortRu: 'Сыны Хеттуры', anchor: 'Abraham@Gen.11.26', side: -1, color: '#8f7a3a', icon: 'tent',   cap: 11, pick: { except: ['Исаак', 'Измаил'] } },
-  { id: 'ishmaelites',    ru: 'Измаильтяне (12 князей)',  shortRu: 'Измаильтяне', anchor: 'Abraham@Gen.11.26', side: +1, color: '#c08a3e', icon: 'camel',   cap: 14, pick: { only: ['Измаил'] } },
+  { id: 'keturah',        ru: 'Потомки Авраама от Хеттуры',   shortRu: 'От Хеттуры', anchor: 'Abraham@Gen.11.26', side: -1, color: '#8f7a3a', icon: 'tent',   cap: 11, pick: { except: ['Исаак', 'Измаил'] } },
+  { id: 'ishmaelites',    ru: 'Измаил и его потомки',  shortRu: 'Дом Измаила', anchor: 'Abraham@Gen.11.26', side: +1, color: '#c08a3e', icon: 'camel',   cap: 14, pick: { only: ['Измаил'] } },
   { id: 'esau-edom',      ru: 'Исав · Едом',              shortRu: 'Исав · Едом', anchor: 'Isaac@Gen.17.19',  side: +1, color: '#a0453a', icon: 'mountain', cap: 14, pick: { only: ['Исав'] } },
-  { id: 'tribes',         ru: '12 колен Израиля',         shortRu: '12 колен',   anchor: 'Israel@Gen.25.26',  side: -1, color: '#4f7a4a', icon: 'tribes',   cap: 13, pick: { except: ['Иуда', 'Левий'] } },
+  { id: 'tribes',         ru: 'Потомки Иакова',         shortRu: 'Дом Иакова',   anchor: 'Israel@Gen.25.26',  side: -1, color: '#4f7a4a', icon: 'tribes',   cap: 13, pick: { except: ['Иуда', 'Левий'] } },
   { id: 'levites',        ru: 'Левиты и священство',      shortRu: 'Левиты',     anchor: 'Israel@Gen.25.26',  side: +1, color: '#8a6db0', icon: 'menorah',  cap: 18, pick: { only: ['Левий'] } },
-  { id: 'judah-sons',     ru: 'Сыны Иуды (линия Фареса)', shortRu: 'Сыны Иуды',  anchor: 'Judah@Gen.29.35',   side: -1, color: '#7d6ba0', icon: 'scroll',   cap: 12, pick: 'all' },
+  { id: 'judah-sons',     ru: 'Потомки Иуды', shortRu: 'Род Иуды',  anchor: 'Judah@Gen.29.35',   side: -1, color: '#7d6ba0', icon: 'scroll',   cap: 12, pick: 'all' },
   { id: 'house-of-david', ru: 'Дом Давида',               shortRu: 'Дом Давида', anchor: 'David@Rut.4.17',    side: +1, color: '#6d4b9a', icon: 'crown',    cap: 12, pick: { except: ['Соломон'] } },
-  { id: 'kings-of-judah', ru: 'Цари Иудеи',               shortRu: 'Цари Иудеи', anchor: 'Solomon@2Sa.5.14',  side: -1, color: '#9a5ba6', icon: 'crown',    cap: 16, pick: { only: ['Ровоам'] } },
+  { id: 'kings-of-judah', ru: 'Ровоам и его потомки',               shortRu: 'Дом Ровоама', anchor: 'Solomon@2Sa.5.14',  side: -1, color: '#9a5ba6', icon: 'crown',    cap: 16, pick: { only: ['Ровоам'] } },
 ];
 
 const SPINE_GOLD = '#c9a227';
