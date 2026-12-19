@@ -5,6 +5,16 @@ on:
     paths:
       - 'research/reader-w57-pilot/**'
       - 'scripts/reader-w57-browser-visual-qa.mjs'
+      - 'src/components/article-pilots/_shared/MobileChromeShell.astro'
+      - 'src/components/article-pilots/_shared/ReaderMobileActions.astro'
+      - 'src/components/article-pilots/_shared/ReaderMobilePlayGroup.astro'
+      - 'src/components/article-pilots/_shared/ReaderMobileSpeedBadge.astro'
+      - 'src/components/article-pilots/gill-series/GillSeriesMobileBar.astro'
+      - 'src/components/article-pilots/hermenevtika/HermenevtikaMobileBar.astro'
+      - 'src/styles/reader-mobile-canonical.css'
+      - 'src/styles/reader-paper-and-rail.css'
+      - 'css/floating-cluster.css'
+      - 'js/floating-cluster-controller.js'
       - '.github/workflows/reader-w57-browser-visual-qa.yml'
 permissions:
   contents: read
@@ -38,13 +48,14 @@ jobs:
         run: npm run strangler:build:production-like
       - name: Screenshot and interact with exact W57 pilot
         env:
-          GITHUB_SHA: ${{ github.event.pull_request.head.sha || github.sha }}
+          GB_READER_W57_VISUAL_OUT: reports/reader-w57-visual-qa
+          GB_READER_EXPECTED_SHA: ${{ github.event.pull_request.head.sha || github.sha }}
         run: node scripts/reader-w57-browser-visual-qa.mjs
       - name: Upload screenshots and browser results
         if: always()
         uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a # v7.0.1
         with:
           name: reader-w57-browser-visual-${{ github.run_id }}
-          path: reports/reader-w57-visual/
-          if-no-files-found: warn
+          path: reports/reader-w57-visual-qa/
+          if-no-files-found: error
           retention-days: 14
