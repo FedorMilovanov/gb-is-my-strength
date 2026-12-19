@@ -55,6 +55,10 @@ printCaptionRule.test(page)
 const era = read('src/components/biografii/BiografiiEraSection.astro');
 const awakening = read('src/components/biografii/BiografiiAwakeningSection.astro');
 must(main, 'class="bio-archive-intro"', 'archive introduction is present');
+const introPrint = /@media\s+print\s*\{\s*\.bio-archive-intro\s*\{([^}]*)\}/.exec(main)?.[1] || '';
+/(?:^|;)\s*break-inside\s*:\s*avoid\s*(?:;|$)/.test(introPrint)
+  ? ok('archive introduction stays together on paper')
+  : bad('archive introduction can split across printed pages');
 must(era, 'class="bio-era-entry"', 'historical era is a compact native entry');
 must(era, 'Материалы в подготовке', 'unpublished eras explicitly labelled');
 must(era, 'Материалы опубликованы', 'published eras explicitly labelled');
