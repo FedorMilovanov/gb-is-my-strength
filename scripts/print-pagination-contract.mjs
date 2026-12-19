@@ -1429,7 +1429,9 @@ try {
       const names=['gb-hl-','np-w57-marker-','np-w57-underline-'].flatMap(prefix=>
         ['amber','sage','blue','lime','rose'].map(color=>prefix+color));
       await page.setContent('<!doctype html><html'+(dark?' class="dark"':'')+'><body style="font:16px/24px monospace">'+
-        names.map(name=>'<p>Личная помета '+name+'</p>').join('')+'</body></html>');
+        // On Linux the first glyph Л overhangs its run by one pixel. Keep it
+        // inside a numbered run so print reflow cannot clip its left edge.
+        names.map((name,i)=>'<p>'+String(i+1).padStart(2,'0')+'. Личная помета '+name+'</p>').join('')+'</body></html>');
       for(const path of ['css/highlights-runtime.css','reader-desktop/reader_w57.css'])
         await page.addStyleTag({path:join(DIST,path)});
       const id='ink-'+(dark?'dark':'light');
