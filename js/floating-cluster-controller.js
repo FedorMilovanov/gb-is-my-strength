@@ -337,8 +337,9 @@
   // (this one + reportTtsOutcome below); live sessions are reported by
   // v2's mirror in reader-tts.js (same counter/goal names).
   function reportTtsIssue(reason) {
+    var category = /warmup/i.test(String(reason)) ? 'warmup' : /chunk_playback/i.test(String(reason)) ? 'playback' : /synth_stall/i.test(String(reason)) ? 'stall' : 'other';
     try {
-      window.ym && window.ym(108353327, 'reachGoal', 'vosk_tts_failed', { reason: reason });
+      window.ym && window.ym(108779157, 'reachGoal', 'vosk_tts_failed', { category: category });
     } catch (_) {}
   }
 
@@ -349,7 +350,7 @@
   // nothing was logged). See AuditRepo TTS-OUTCOME-TELEMETRY. Fire-and-forget.
   function reportTtsOutcome(engine) {
     try {
-      window.ym && window.ym(108353327, 'reachGoal', 'tts_engine_selected', { engine: engine });
+      window.ym && window.ym(108779157, 'reachGoal', 'tts_engine_selected', { engine: engine });
     } catch (_) {}
   }
 

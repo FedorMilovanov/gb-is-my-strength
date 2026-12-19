@@ -113,8 +113,6 @@
     }).filter((button): button is HTMLButtonElement => button !== null);
     let active = -1;
     let mode = 'keyboard';
-    let timer: ReturnType<typeof setTimeout> | null = null;
-    const cancel = () => { if (timer !== null) { clearTimeout(timer); timer = null; } };
     const render = () => buttons.forEach((button, index) => {
       const selected = index === active;
       button.setAttribute('aria-pressed', String(selected));
@@ -124,32 +122,30 @@
         else delete term.dataset.active;
       }
     });
-    const reset = () => { cancel(); active = -1; render(); };
+    const reset = () => { active = -1; render(); };
     buttons.forEach((button, index) => {
-      const term = button.closest<HTMLElement>('.if13-term');
       let pointer = '';
       button.addEventListener('pointerdown', event => { pointer = event.pointerType; });
       button.addEventListener('pointercancel', () => { pointer = ''; });
       button.addEventListener('click', event => {
-        cancel();
         mode = event.detail === 0 ? 'keyboard' : ((event instanceof PointerEvent ? event.pointerType : '') || pointer || 'mouse');
         pointer = '';
         active = active === index ? -1 : index;
         render();
-      });
-      term?.addEventListener('pointerenter', event => {
-        if (event.pointerType === 'mouse' && active === index) cancel();
-      });
-      term?.addEventListener('pointerleave', event => {
-        if (event.pointerType !== 'mouse' || mode !== 'mouse' || active !== index) return;
-        cancel();
-        timer = setTimeout(() => { timer = null; if (active === index && mode === 'mouse') reset(); }, 1000);
       });
       button.addEventListener('keydown', event => {
         if (event.key === 'Escape' && active === index) { event.preventDefault(); reset(); }
       });
       button.addEventListener('blur', () => { if (mode === 'keyboard' && active === index) reset(); });
     });
+    // CSS layout transitions can dispatch pointerleave with an unchanged pointer
+    // position. Reset only after a real mouse move puts the pointer outside the term.
+    document.addEventListener('pointermove', event => {
+      if (event.pointerType !== 'mouse' || mode !== 'mouse' || active < 0) return;
+      const term = buttons[active]?.closest<HTMLElement>('.if13-term');
+      const hit = document.elementFromPoint(event.clientX, event.clientY);
+      if (!term || !hit || !term.contains(hit)) reset();
+    }, { passive: true });
     document.addEventListener('visibilitychange', () => { if (document.hidden && mode === 'mouse') reset(); });
     figure.dataset.enhanced = 'true';
     render();
