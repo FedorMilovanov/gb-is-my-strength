@@ -20,6 +20,7 @@ import { join, dirname } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { execFileSync } from 'node:child_process';
 import { chromium } from 'playwright';
+import { PNG } from 'pngjs';
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..');
 const DIST = join(ROOT, 'dist');
@@ -1432,8 +1433,28 @@ try {
       for(const path of ['css/highlights-runtime.css','reader-desktop/reader_w57.css'])
         await page.addStyleTag({path:join(DIST,path)});
       const id='ink-'+(dark?'dark':'light');
-      const screen=()=>page.screenshot({animations:'disabled'});
-      const plain=await screen();
+      // The registry can update before the compositor paints it. Compare decoded
+      // pixels from settled screen frames, never PNG encoder output or print media.
+      const screen=async phase=>{
+        await page.waitForFunction(()=>matchMedia('screen').matches&&!matchMedia('print').matches);
+        await page.evaluate(async()=>{
+          await document.fonts.ready;
+          await new Promise(done=>requestAnimationFrame(()=>requestAnimationFrame(()=>done())));
+        });
+        let previous;
+        for(let i=0;i<6;i++){
+          const bytes=await page.screenshot({animations:'disabled'});
+          const {width,height,data}=PNG.sync.read(bytes);
+          if(width!==900||height!==900)throw Error(id+' unexpected screen dimensions');
+          if(previous?.equals(data)){
+            await writeFile(join(privacyDir,id+'-'+phase+'.png'),bytes);
+            return data;
+          }
+          previous=data;
+        }
+        throw Error(id+' unstable screen: '+phase);
+      };
+      const plain=await screen('plain');
       const baseline=await privacyPdf(page,id+'-clean');
       await page.evaluate(keys=>{
         const lines=document.querySelectorAll('p');
@@ -1443,9 +1464,21 @@ try {
           CSS.highlights.set(name,new Highlight(range));
         });
       },names);
-      const marked=await screen();
+      const marked=await screen('marked');
       const printed=await privacyPdf(page,id+'-registered');
-      const row={id,screenPaint:!plain.equals(marked),screenRestored:marked.equals(await screen()),
+      const restored=await screen('restored');
+      // A single painted line must not mask a missing color or underline.
+      const rows=await page.locator('p').evaluateAll(lines=>lines.map(line=>{
+        const {top,bottom}=line.getBoundingClientRect();
+        return [Math.floor(top),Math.ceil(bottom)];
+      }));
+      const missingPaint=names.filter((name,i)=>{
+        const [top,bottom]=rows[i]||[];
+        if(!(top>=0&&bottom>top&&bottom<=900))return true;
+        const line=image=>image.subarray(top*900*4,bottom*900*4);
+        return line(plain).equals(line(marked));
+      });
+      const row={id,missingPaint,screenPaint:missingPaint.length===0,screenRestored:marked.equals(restored),
         registered:await page.evaluate(keys=>keys.every(k=>CSS.highlights.get(k)?.size===1),names),
         textEqual:baseline.text===printed.text&&names.every(k=>printed.text.includes(k)),
         rasterEqual:JSON.stringify(baseline.raster)===JSON.stringify(printed.raster)};
