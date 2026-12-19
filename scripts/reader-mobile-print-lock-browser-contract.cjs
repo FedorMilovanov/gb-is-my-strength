@@ -79,6 +79,18 @@ async function verifyColdPrint(browser,base,mode) {
   assert.equal(await breadcrumb.evaluate(e=>getComputedStyle(e).fontWeight),'500',label+' screen emphasis');
   const visibleSource=normalize(await page.locator('body').innerText());
   assert(markers.every(m=>visibleSource.includes(normalize(m))),label+' source contains end blocks');
+  // The screen summary toggle uses Cyrillic Source Sans 3 at 500. Only
+  // attribute a pre-print request to it when the real control is visible.
+  const medium=url=>url.includes('sourcesans3-cyrillic-500.woff2');
+  const screenToggle=await page.evaluate(()=>{
+   const el=document.querySelector('#kortko .gb-summary-toggle');
+   if(!el||!el.getBoundingClientRect().height||!/[а-яё]/i.test(el.innerText))return false;
+   const style=getComputedStyle(el);
+   return style.visibility==='visible'&&style.fontWeight==='500'&&/^["']?Source Sans 3["']?,/i.test(style.fontFamily);
+  });
+  const screenRequests=requested.length;
+  assert(screenToggle||!requested.some(medium),label+' unexpected medium font before print');
+
   const texts=[],counts=[];
   for(let i=0;i<2;i++){
    if(mode==='menu'){
@@ -100,11 +112,11 @@ async function verifyColdPrint(browser,base,mode) {
   }
   assert.equal(counts[0],counts[1],label+' first/repeat page count');
   assert(counts[0]>1&&texts[0].equals(texts[1]),label+' exact first/repeat text/layout parity');
-  assert(!requested.some(u=>u.includes('sourcesans3-cyrillic-500.woff2')),label+' no new print-only breadcrumb font');
   await page.emulateMedia({media:'print'});
   assert.equal(await breadcrumb.evaluate(e=>getComputedStyle(e).fontWeight),'400',label+' stable print face');
   await page.emulateMedia({media:'screen'});
   assert.equal(await breadcrumb.evaluate(e=>getComputedStyle(e).fontWeight),'500',label+' screen style restored');
+  assert(!requested.slice(screenRequests).some(medium),label+' no new print-only breadcrumb font');
   console.log('PASS chromium/'+label+' '+counts.join('/')+' pages; all final markers');
   return {browser:'chromium',version:browser.version(),route:label,pass:true,cleanPages:counts[0],lockedPages:counts[1]};
  }finally{await page.close()}
