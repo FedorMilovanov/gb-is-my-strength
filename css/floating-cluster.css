@@ -748,6 +748,34 @@ body.nagornaya-page #themeToggle {
 
 } /* @layer components */
 
+/* Settings touch target geometry, separate from the visible handle pill.
+   Preserve existing shared-handle fallback values for all other overlays. */
+@layer components {
+  [data-gill-v16] .gill-settings-overlay .toc-sheet__handle {
+    --gill-sheet-handle-height: 28px;
+    --gill-sheet-handle-margin: 0 auto;
+    --gill-sheet-handle-bg: transparent;
+    flex: 0 0 28px;
+  }
+  [data-gill-v16] .gill-settings-overlay .toc-sheet__handle::before {
+    content: '';
+    display: block;
+    width: 40px;
+    height: 4px;
+    margin: auto;
+    border-radius: 4px;
+    background: var(--gill-mobile-bar-gold, #a78252);
+  }
+  [data-gill-v16] .font-step {
+    min-width: 44px;
+    min-height: 44px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+  }
+}
+
+
 /* Escape hatch for pages that load Tailwind Preflight (Nagornaya): Preflight's
    svg{display:block} reset is UNLAYERED, so it beats the .gb-ember__pause/
    .gb-ember__check{display:none} rules above (those live inside @layer
@@ -1540,7 +1568,7 @@ html.dark [data-gill-v16] .toc-sheet{background:var(--gb-surface);border-color:v
   [data-gill-v16] .toc-overlay:not(.gill-settings-overlay) .toc-sheet__handle{display:none}
 }
 
-[data-gill-v16] .toc-sheet__handle{width:40px;height:4px;border-radius:99px;background:var(--gb-border-strong);margin:8px auto 4px;opacity:.5}
+[data-gill-v16] .toc-sheet__handle{width:40px;height:var(--gill-sheet-handle-height,4px);border-radius:99px;background:var(--gill-sheet-handle-bg,var(--gb-border-strong));margin:var(--gill-sheet-handle-margin,8px auto 4px);opacity:.5}
 [data-gill-v16] .toc-sheet__head{padding:14px 22px 12px;border-bottom:1px solid var(--gb-border);position:relative}
 [data-gill-v16] .toc-sheet__head .lab{font-family:var(--gb-font-sans);font-size:11px;font-weight:900;letter-spacing:.18em;text-transform:uppercase;color:var(--gb-accent);margin-bottom:4px}
 [data-gill-v16] .toc-sheet__head h3{font-family:var(--gb-font-serif);font-size:18px;margin:0;line-height:1.25;color:var(--gb-text);font-weight:600}
@@ -3615,11 +3643,11 @@ html.dark [data-gill-v16] .mobile-top-bar {
     display: block !important;
     border: 0 !important;
     width: 48px !important;
-    height: 5px !important;
+    height: var(--gill-sheet-handle-height, 5px) !important;
     border-radius: 999px !important;
-    margin: 10px auto 0 !important;
+    margin: var(--gill-sheet-handle-margin, 10px auto 0) !important;
     padding: 0 !important;
-    background: color-mix(in srgb, var(--gill-mobile-bar-gold) 38%, transparent) !important;
+    background: var(--gill-sheet-handle-bg, color-mix(in srgb, var(--gill-mobile-bar-gold) 38%, transparent)) !important;
     cursor: pointer !important;
   }
   [data-gill-v16] .toc-item__info b,
@@ -4217,7 +4245,7 @@ html.dark [data-gill-v16] .mobile-top-bar {
      buttons either side of a detached dot row. */
   [data-gill-v16] .font-track {
     display: flex; align-items: center; justify-content: space-between;
-    gap: 8px; height: 40px; padding: 0 14px;
+    gap: 8px; height: 48px; padding: 0 14px;
     border: 1px solid var(--gb-border); border-radius: 9px;
     background: transparent;
   }
@@ -4689,7 +4717,7 @@ html.dark [data-gill-v16] .mobile-top-bar {
   }
   [data-gill-v16] .gill-settings-overlay .font-track {
     display: flex; align-items: center; justify-content: space-between;
-    gap: 8px; height: 40px; padding: 0 14px;
+    gap: 8px; height: 48px; padding: 0 14px;
     border: 1px solid var(--gb-border); border-radius: 9px;
     background: transparent;
   }
