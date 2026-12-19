@@ -704,6 +704,10 @@ try{
   };
   await selectSaved();
   await d.page.locator('#npW57SelectionToolbar [data-w57-action="note"]').click();
+  // The click starts an asynchronous library transaction. A hidden editor
+  // still contains the cleared value from the previous save.
+  await d.page.locator('#npW57NoteEditor').waitFor({state:'visible',timeout:8000});
+  assert.equal(prev[0].quoteId,first[0].id,'note must belong to the selected marker');
   assert.equal(await d.page.locator('#npW57NoteText').inputValue(),prev[0].text);
   await d.page.locator('#npW57NoteText').fill('Исправленная заметка W57');
   await d.page.locator('#npW57SaveNote').click();
