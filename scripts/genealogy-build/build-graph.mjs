@@ -18,6 +18,7 @@ import { readFile, writeFile } from 'node:fs/promises';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { iconSymbolDefs } from './lib/icons.mjs';
+import { indexNameLexicon } from './lib/name-lexicon.mjs';
 
 const HERE = path.dirname(fileURLToPath(import.meta.url));
 const OUT = path.resolve(HERE, '..', '..', 'data', 'genealogy', 'v2');
@@ -41,18 +42,18 @@ const SPINE = [
 // ── Семейства: раскрываются ПО РЕАЛЬНЫМ детям якоря (edges.json) ───────────
 // pick: как выбрать корни из детей якоря — {only:[...]} | {except:[...]} | 'all'
 const FAMILIES = [
-  { id: 'sethites',       ru: 'До потопа (линия Сифа)',   shortRu: 'Линия Сифа', anchor: 'Adam@Gen.2.19',     side: -1, color: '#6f8a4c', icon: 'tree',     cap: 13, pick: 'all' },
+  { id: 'sethites',       ru: 'Потомки Адама до потопа',   shortRu: 'До потопа', anchor: 'Adam@Gen.2.19',     side: -1, color: '#6f8a4c', icon: 'tree',     cap: 13, pick: 'all' },
   { id: 'japheth',        ru: 'Народы от Иафета',         shortRu: 'От Иафета',  anchor: 'Noah@Gen.5.29',     side: +1, color: '#b5643f', icon: 'globe',    cap: 15, pick: { only: ['Иафет'] } },
   { id: 'ham',            ru: 'Народы от Хама',           shortRu: 'От Хама',    anchor: 'Noah@Gen.5.29',     side: -1, color: '#a86b46', icon: 'globe',    cap: 15, pick: { only: ['Хам'] } },
   { id: 'shem-fathers',   ru: 'Праотцы после потопа',     shortRu: 'Праотцы',    anchor: 'Shem@Gen.5.32',     side: +1, color: '#9a8b3c', icon: 'scroll',   cap: 13, pick: 'all' },
-  { id: 'keturah',        ru: 'Сыны Авраама и Хеттуры',   shortRu: 'Сыны Хеттуры', anchor: 'Abraham@Gen.11.26', side: -1, color: '#8f7a3a', icon: 'tent',   cap: 11, pick: { except: ['Исаак', 'Измаил'] } },
-  { id: 'ishmaelites',    ru: 'Измаильтяне (12 князей)',  shortRu: 'Измаильтяне', anchor: 'Abraham@Gen.11.26', side: +1, color: '#c08a3e', icon: 'camel',   cap: 14, pick: { only: ['Измаил'] } },
+  { id: 'keturah',        ru: 'Потомки Авраама от Хеттуры',   shortRu: 'От Хеттуры', anchor: 'Abraham@Gen.11.26', side: -1, color: '#8f7a3a', icon: 'tent',   cap: 11, pick: { except: ['Исаак', 'Измаил'] } },
+  { id: 'ishmaelites',    ru: 'Измаил и его потомки',  shortRu: 'Дом Измаила', anchor: 'Abraham@Gen.11.26', side: +1, color: '#c08a3e', icon: 'camel',   cap: 14, pick: { only: ['Измаил'] } },
   { id: 'esau-edom',      ru: 'Исав · Едом',              shortRu: 'Исав · Едом', anchor: 'Isaac@Gen.17.19',  side: +1, color: '#a0453a', icon: 'mountain', cap: 14, pick: { only: ['Исав'] } },
-  { id: 'tribes',         ru: '12 колен Израиля',         shortRu: '12 колен',   anchor: 'Israel@Gen.25.26',  side: -1, color: '#4f7a4a', icon: 'tribes',   cap: 13, pick: { except: ['Иуда', 'Левий'] } },
+  { id: 'tribes',         ru: 'Потомки Иакова',         shortRu: 'Дом Иакова',   anchor: 'Israel@Gen.25.26',  side: -1, color: '#4f7a4a', icon: 'tribes',   cap: 13, pick: { except: ['Иуда', 'Левий'] } },
   { id: 'levites',        ru: 'Левиты и священство',      shortRu: 'Левиты',     anchor: 'Israel@Gen.25.26',  side: +1, color: '#8a6db0', icon: 'menorah',  cap: 18, pick: { only: ['Левий'] } },
-  { id: 'judah-sons',     ru: 'Сыны Иуды (линия Фареса)', shortRu: 'Сыны Иуды',  anchor: 'Judah@Gen.29.35',   side: -1, color: '#7d6ba0', icon: 'scroll',   cap: 12, pick: 'all' },
+  { id: 'judah-sons',     ru: 'Потомки Иуды', shortRu: 'Род Иуды',  anchor: 'Judah@Gen.29.35',   side: -1, color: '#7d6ba0', icon: 'scroll',   cap: 12, pick: 'all' },
   { id: 'house-of-david', ru: 'Дом Давида',               shortRu: 'Дом Давида', anchor: 'David@Rut.4.17',    side: +1, color: '#6d4b9a', icon: 'crown',    cap: 12, pick: { except: ['Соломон'] } },
-  { id: 'kings-of-judah', ru: 'Цари Иудеи',               shortRu: 'Цари Иудеи', anchor: 'Solomon@2Sa.5.14',  side: -1, color: '#9a5ba6', icon: 'crown',    cap: 16, pick: { only: ['Ровоам'] } },
+  { id: 'kings-of-judah', ru: 'Ровоам и его потомки',               shortRu: 'Дом Ровоама', anchor: 'Solomon@2Sa.5.14',  side: -1, color: '#9a5ba6', icon: 'crown',    cap: 16, pick: { only: ['Ровоам'] } },
 ];
 
 const SPINE_GOLD = '#c9a227';
@@ -77,30 +78,31 @@ async function main() {
   const childrenOf = pid => (kids.get(pid) ?? []).map(id => byId.get(id)).filter(Boolean);
   const named = p => p && p.ru?.name && !/без имени/i.test(p.ru.name);
 
-  // словари понятных значений (ключи этимологии и таблицы народов привязаны к
-  // ИНЫМ стихам, чем firstRef персоны — поэтому мэтчим ещё по англ.-имени и Синодальному)
-  const etymByKey = new Map();
-  const etymByEn = new Map();
-  for (const e of etymDoc.entries ?? []) {
-    if (!e.key) continue;
-    etymByKey.set(e.key, e);
-    const en = e.key.split('@')[0];
-    if (en && !etymByEn.has(en)) etymByEn.set(en, e);   // exact-key имеет приоритет
-  }
-  const nationByKey = new Map();
-  const nationByRu = new Map();
-  (function walk(list) {
-    for (const n of list ?? []) {
-      if (n.tipnrKey) nationByKey.set(n.tipnrKey, n);
-      if (n.ru && !nationByRu.has(n.ru)) nationByRu.set(n.ru, n);
-      walk(n.children);
+  const nameLexicon = indexNameLexicon(etymDoc, persons);
+  function indexNationPersons(branches, byKey) {
+    const matches = new Map(), unresolvedExplicit = [];
+    function walk(list) {
+      for (const n of list ?? []) {
+        // A person key is either editorially declared, or an exact name+verse identity.
+        // Russian labels and bare English names are never authority.
+        const k = n.tipnrKey ?? `${n.en}@${n.ref}`;
+        if (byKey.has(k)) {
+          if (matches.has(k)) throw new Error(`Ambiguous nation/person identity: ${k}`);
+          matches.set(k, n);
+        } else if (n.tipnrKey) unresolvedExplicit.push(n.tipnrKey);
+        walk(n.children);
+      }
     }
-  })(nationsDoc.branches);
+    walk(branches);
+    return { matches, unresolvedExplicit };
+  }
+  const { matches: nationByKey, unresolvedExplicit } = indexNationPersons(nationsDoc.branches, byKey);
+  if (unresolvedExplicit.length) console.warn('[build-graph] unresolved explicit nation identities (no fallback):', unresolvedExplicit.join(', '));
 
   // Понятная карточка узла для обычного читателя (не для учёных).
   function enrich(p) {
-    const et = etymByKey.get(p.key) ?? etymByEn.get(p.en);
-    const na = nationByKey.get(p.key) ?? nationByRu.get(p.ru?.name);
+    const et = nameLexicon.resolve(p)?.entry;
+    const na = nationByKey.get(p.key);
     const heb = et?.heb ?? na?.heb ?? p.names?.find(n => n.lang === 'H')?.original ?? null;
     const meaning = stripMeaning(et?.meaningRu) ?? stripMeaning(na?.gloss) ?? null;
     return {
