@@ -5,14 +5,15 @@ import { join } from 'node:path';
 import { tmpdir } from 'node:os';
 import { prepareReaderPdfProjection, injectReaderPdfMetadata } from './lib/reader-pdf-projection.mjs';
 
+import { makePdf } from './lib/reader-pdf-test-fixture.mjs';
 const hash = b => createHash('sha256').update(b).digest('hex');
 const root = mkdtempSync(join(tmpdir(), 'gb-pdf-projection-test-'));
 const route = '/articles/synthetic/';
 const other = '/articles/other/';
 const revision = 'a'.repeat(40);
-const textHash = hash('synthetic reviewed text');
+const textHash = hash('syntheticreviewedtext');
 const html = '<!doctype html><html><head><title>Fixture</title></head><body><article>synthetic</article></body></html>';
-const pdf = Buffer.from('%PDF-1.4 synthetic contract fixture only');
+const pdf = makePdf('synthetic reviewed text');
 const sourceDist = join(root, 'dist');
 const stage = join(root, 'stage');
 const source = join(sourceDist, route, 'index.html');
@@ -23,7 +24,7 @@ mkdirSync(stage);
 writeFileSync(source, html);
 writeFileSync(otherSource, html);
 for (const w of [390,1440]) writeFileSync(join(stage,w+'.pdf'),pdf);
-const receipt = { scope:'private-qa-only', revision, route, rendererProfile:'reader-native-a4-v1', sourceHash:hash(html), results:[390,1440].map(width=>({width,pages:2,bytes:pdf.length,sha256:hash(pdf),textHash})) };
+const receipt = { scope:'private-qa-only', revision, route, rendererProfile:'reader-native-a4-v1', sourceHash:hash(html), results:[390,1440].map(width=>({width,pages:1,bytes:pdf.length,sha256:hash(pdf),textHash})) };
 const writeReceipt = r => writeFileSync(join(stage,'receipt.json'),JSON.stringify(r));
 writeReceipt(receipt);
 const args = { stages:[stage], revision, sourceDist, registry:{errors:[],entries:[route,other].map(route=>({route,routeRole:'reading',owner:'astro',status:'production-dist'}))}, approvals:[{route,scope:'standalone-pdf-distribution',status:'approved',evidence:'synthetic only'}], reviews:[{route,textHash,evidence:'synthetic only'}] };
@@ -59,5 +60,15 @@ try {
  fail(()=>injectReaderPdfMetadata(html.replace('</head>',''),entry,revision),/closing head/);
  fail(()=>injectReaderPdfMetadata(html.replace('</head>','</head></head>'),entry,revision),/closing head/);
  fail(()=>injectReaderPdfMetadata(html.replace('</head>','<meta name="gb-reader-pdf"></head>'),entry,revision),/duplicate PDF metadata/);
- console.log('Reader PDF projection contract: '+passed+'/14 PASS (synthetic only)');
+ check(()=>{
+ const replacement=makePdf('unreviewed replacement');
+ const altered=structuredClone(receipt);
+ altered.results[1].bytes=replacement.length;altered.results[1].sha256=hash(replacement);
+ writeFileSync(join(stage,'1440.pdf'),replacement);writeReceipt(altered);
+ try {assert.throws(()=>{const out=prepareReaderPdfProjection(args);rmSync(out.dir,{recursive:true,force:true});},/actual PDF text differs from independent review/);}
+ finally{writeFileSync(join(stage,'1440.pdf'),pdf);writeReceipt(receipt);}
+ assert.equal(readFileSync(source,'utf8'),html);assert(!existsSync(join(sourceDist,'reader-pdf')));
+ });
+ console.log('Reader PDF projection contract: '+passed+'/15 PASS (valid synthetic PDFs)');
+
 } finally {rmSync(root,{recursive:true,force:true});}

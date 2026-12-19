@@ -5,6 +5,9 @@ import http from 'node:http';
 import path from 'node:path';
 import { createRequire } from 'node:module';
 import { fileURLToPath } from 'node:url';
+import { resolveSourceSha } from './lib/source-identity.mjs';
+
+const SOURCE_SHA = resolveSourceSha();
 import { chromium, webkit } from 'playwright';
 
 const require = createRequire(import.meta.url);
@@ -787,7 +790,7 @@ try {
 }
 
 const report = {
-  sha: process.env.GITHUB_SHA || null,
+  sha: SOURCE_SHA,
   routeAuthority: 'scripts/lib/public-surface-registry.js#buildPublicSurfaceRegistry',
   browsers: BROWSER_MATRIX,
   articleRoutes,
