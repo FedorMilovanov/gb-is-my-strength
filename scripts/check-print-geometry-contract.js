@@ -83,11 +83,11 @@ requireContract('native print media changes cannot mutate pagination after befor
   && semantic.includes("window.addEventListener('beforeprint'")
   && semantic.includes('prepare(event)'));
 const readerPaper = fs.readFileSync(path.join(ROOT, 'css/reader-preferences.css'), 'utf8');
-const linkedCardSelectors = ['.context-links > a[href]', '.series-card'];
+const linkedCardSelectors = ['.context-links > a[href]', '.context-links > .gill-linked-card', '.series-card'];
 requireContract('related-card families share the measured semantic print owner',
   linkedCardSelectors.every(selector => semantic.includes("'" + selector + "'"))
   && semantic.includes('rect.height <= atomicLimit || node.hasAttribute'));
-const linkedCardPrintRule = /@media\s+print\s*\{\s*\.context-links\s*>\s*a\[href\]\s*,\s*\.series-card\s*\{\s*break-inside:\s*avoid-page\s*;\s*\}\s*\}/;
+const linkedCardPrintRule = /@media\s+print\s*\{\s*\.context-links\s*>\s*a\[href\]\s*,\s*\.context-links\s*>\s*\.gill-linked-card\s*,\s*\.series-card\s*\{\s*break-inside:\s*avoid-page\s*;\s*\}\s*\}/;
 requireContract('related-card pagination is also protected without JavaScript',
   linkedCardPrintRule.test(readerPaper)
   && !linkedCardPrintRule.test(readerPaper.replace(linkedCardPrintRule, '')));

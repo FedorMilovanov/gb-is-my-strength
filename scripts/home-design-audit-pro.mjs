@@ -4,6 +4,8 @@ import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import http from 'node:http';
 import path from 'node:path';
+import { createRequire } from 'node:module';
+const { monitorRuntime, isTelemetryUrl } = createRequire(import.meta.url)('./lib/browser-runtime-noise.js');
 import { chromium, webkit } from 'playwright';
 
 const ROOT = path.resolve(process.cwd());
@@ -671,27 +673,22 @@ let browser;
 let context;
 const runtimeErrors = [];
 const badResponses = [];
+const networkDiagnostics = [];
 
 try {
   server = await startServer();
   browser = await browserType.launch({ headless: true });
   context = await browser.newContext({ locale: 'ru-RU', colorScheme: 'light', reducedMotion: 'reduce', viewport: { width: 390, height: 844 } });
   const page = await context.newPage();
-  page.on('pageerror', (error) => runtimeErrors.push(`pageerror: ${error.message}`));
-  page.on('console', (message) => {
-    if (message.type() !== 'error') return;
-    const text = message.text();
-    // Third-party analytics (Yandex Metrika) reachability is not product
-    // behaviour; Playwright reports its load failures with the resource URL
-    // only in location(), never in text(). Exempt exactly that origin and
-    // keep every first-party console error failing.
-    const locationUrl = (message.location() || {}).url || '';
-    if (/^https?:\/\/mc\.yandex\.(?:ru|com)\//i.test(locationUrl)) return;
-    if (ENGINE === 'webkit' && text === 'Viewport argument key "interactive-widget" not recognized and ignored.') return;
-    runtimeErrors.push(`console: ${text}`);
+  monitorRuntime(page, runtimeErrors, {
+    isIgnoredConsole: (text, message) => message.type() !== 'error'
+      || (ENGINE === 'webkit' && text === 'Viewport argument key "interactive-widget" not recognized and ignored.'),
+    networkDiagnostics,
   });
   page.on('response', (response) => {
-    if (response.status() >= 400) badResponses.push({ status: response.status(), url: response.url() });
+    if (response.status() >= 400 && !isTelemetryUrl(response.url())) {
+      badResponses.push({ status: response.status(), url: response.url() });
+    }
   });
 
   const response = await page.goto(`${server.url}/`, { waitUntil: 'networkidle', timeout: 60000 });
@@ -733,6 +730,7 @@ const result = {
   generatedAt: new Date().toISOString(),
   engine: ENGINE,
   fatalError,
+  networkDiagnostics,
   summary: {
     total: checks.length,
     passed: checks.filter((item) => item.ok).length,

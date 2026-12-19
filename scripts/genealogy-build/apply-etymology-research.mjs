@@ -13,7 +13,8 @@
  *
  * Pure Node, без зависимостей.
  */
-import { readFile, writeFile, readdir } from 'node:fs/promises';
+import { readFile, readdir, open, rename, unlink } from 'node:fs/promises';
+import { randomUUID } from 'node:crypto';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 
@@ -21,38 +22,37 @@ const HERE = path.dirname(fileURLToPath(import.meta.url));
 const V2 = path.resolve(HERE, '..', '..', 'data', 'genealogy', 'v2');
 const RES = path.join(V2, 'research', 'etymology');
 
-// en в батче → key в persons (когда автоматика не находит)
-const KEY_OVERRIDES = {
-  Arphaxad: 'Arpachshad@Gen.10.22',
-  Jeconiah: 'Jehoiachin@2Ki.24.6',
-  Abijah: 'Abijah@1Ki.14.31',
-  'Jehoram': 'Jehoram@1Ki.22.50',
-  'Uzziah': 'Uzziah@2Ki.14.21',
-  Jehoash: 'Joash@2Ki.13.9',        // Иоас, царь Израиля (4Цар 13:9)
-  'James son of Alphaeus': 'James@Mat.10.3',
-  'Thaddaeus': 'Judas@Mat.10.3',    // Иуда Иаковлев = Фаддей (Лк 6:16)
-  'Judas Iscariot': 'Judas@Mat.10.4',
-  'Simon the Zealot': 'Simon@Mat.10.4',
-  Jonathan: 'Jonathan@1Sa.13.2',    // сын Саула (первый — левит Суд 18:30)
-  Nathan: 'Nathan@2Sa.7.2',         // пророк (первый — сын Давида)
-  Jeremiah: 'Jeremiah@2Ch.35.25',   // пророк (первый — дед Иоахаза)
-  Hilkiah: 'Hilkiah@2Ki.22.4',      // первосвященник при Иосии
-  Baruch: 'Baruch@Jer.32.12',       // писец Иеремии (первый — строитель Неем 3:20)
-  Daniel: 'Daniel@Ezk.14.14',       // пророк (второй Даниил — Езд 8:2)
-  Hananiah: 'Hananiah@Dan.1.6',     // Анания-Седрах (тёзок 15)
-  Mishael: 'Mishael@Dan.1.6',       // Мисаил-Мисах (первый — дядя Моисея)
-  Azariah: 'Azariah@Dan.1.6',       // Азария-Авденаго (тёзок 19)
-  'Mary Magdalene': 'Mary_Magdalene@Mat.27.56',
-  Naaman: 'Naaman@2Ki.5.1',          // сириец-прокажённый (первый — сын Вениамина)
-  'Ben-Hadad': 'Ben-hadad@1Ki.15.18',
-  Jair: 'Jair@Jdg.10.3',             // судья (первый — сын Манассии)
-  Tola: 'Tola@Jdg.10.1',             // судья (первый — сын Иссахара)
-  Zerah: 'Zerah@Gen.38.30',          // близнец Фареса (первый — эдомитянин Быт 36:13)
-  // народ / город / божество — не персоны TIPNR; синтетич. ключи (несут ru из батча)
-  Edom: 'Edom@Gen.25.30',
-  Bozrah: 'Bozrah@Gen.36.33',
-  Molech: 'Molech@Lev.18.21',
-};
+// Inherited, explicitly batch-scoped mappings; no global alias or non-person fallback.
+const BATCH_LEGACY_OVERRIDES = new Map([
+  ["postdiluvian.json:Arphaxad", {"key":"Arpachshad@Gen.10.22","expectedEn":"Arpachshad"}],
+  ["kings-of-judah.json:Jeconiah", {"key":"Jehoiachin@2Ki.24.6","expectedEn":"Jehoiachin"}],
+  ["kings-of-judah.json:Abijah", {"key":"Abijah@1Ki.14.31","expectedEn":"Abijah"}],
+  ["kings-of-judah.json:Jehoram", {"key":"Jehoram@1Ki.22.50","expectedEn":"Jehoram"}],
+  ["kings-of-judah.json:Uzziah", {"key":"Uzziah@2Ki.14.21","expectedEn":"Uzziah"}],
+  ["northern-kings.json:Jehoash", {"key":"Joash@2Ki.13.9","expectedEn":"Joash"}],
+  ["apostles-12.json:James son of Alphaeus", {"key":"James@Mat.10.3","expectedEn":"James"}],
+  ["apostles-12.json:Thaddaeus", {"key":"Judas@Mat.10.3","expectedEn":"Judas"}],
+  ["apostles-12.json:Judas Iscariot", {"key":"Judas@Mat.10.4","expectedEn":"Judas"}],
+  ["apostles-12.json:Simon the Zealot", {"key":"Simon@Mat.10.4","expectedEn":"Simon"}],
+  ["david-court.json:Jonathan", {"key":"Jonathan@1Sa.13.2","expectedEn":"Jonathan"}],
+  ["david-court.json:Nathan", {"key":"Nathan@2Sa.7.2","expectedEn":"Nathan"}],
+  ["major-prophets.json:Jeremiah", {"key":"Jeremiah@2Ch.35.25","expectedEn":"Jeremiah"}],
+  ["major-prophets.json:Hilkiah", {"key":"Hilkiah@2Ki.22.4","expectedEn":"Hilkiah"}],
+  ["major-prophets.json:Baruch", {"key":"Baruch@Jer.32.12","expectedEn":"Baruch"}],
+  ["major-prophets.json:Daniel", {"key":"Daniel@Ezk.14.14","expectedEn":"Daniel"}],
+  ["major-prophets.json:Hananiah", {"key":"Hananiah@Dan.1.6","expectedEn":"Hananiah"}],
+  ["major-prophets.json:Mishael", {"key":"Mishael@Dan.1.6","expectedEn":"Mishael"}],
+  ["major-prophets.json:Azariah", {"key":"Azariah@Dan.1.6","expectedEn":"Azariah"}],
+  ["nt-circle.json:Mary Magdalene", {"key":"Mary_Magdalene@Mat.27.56","expectedEn":"Mary_Magdalene"}],
+  ["bosheth-elisha.json:Naaman", {"key":"Naaman@2Ki.5.1","expectedEn":"Naaman"}],
+  ["bosheth-elisha.json:Ben-Hadad", {"key":"Ben-hadad@1Ki.15.18","expectedEn":"Ben-hadad"}],
+  ["bosheth-elisha.json:Jair", {"key":"Jair@Jdg.10.3","expectedEn":"Jair"}],
+  ["bosheth-elisha.json:Tola", {"key":"Tola@Jdg.10.1","expectedEn":"Tola"}],
+  ["ruth-circle.json:Zerah", {"key":"Zerah@Gen.38.30","expectedEn":"Zerah"}],
+  ["edom-nations.json:Edom", {"key":"Edom@Gen.25.30","expectedEn":null,"reason":"Existing curated research-only entity, not a TIPNR person"}],
+  ["edom-nations.json:Bozrah", {"key":"Bozrah@Gen.36.33","expectedEn":null,"reason":"Existing curated research-only entity, not a TIPNR person"}],
+  ["edom-nations.json:Molech", {"key":"Molech@Lev.18.21","expectedEn":null,"reason":"Existing curated research-only entity, not a TIPNR person"}],
+]);
 
 // Source-qualified homonyms: never apply these outside the original batch.
 const BATCH_OVERRIDES = new Map([
@@ -137,18 +137,21 @@ function strongRoot(value) {
 // Explicit research-only entities; never silently treat them as TIPNR persons.
 const NON_PERSON_KEYS = new Set(['Edom@Gen.25.30', 'Bozrah@Gen.36.33', 'Molech@Lev.18.21']);
 
-function resolveResearchKey(en, enToKeys, personKeys, overrides, nonPersonKeys, batchFile) {
+function resolveResearchKey(en, enToKeys, personKeys, personByKey, nonPersonKeys, batchFile) {
   const scoped = BATCH_OVERRIDES.get(`${batchFile}:${en}`);
   if (scoped !== undefined) {
     return personKeys.has(scoped) && enToKeys.get(en)?.has(scoped)
       ? { key: scoped }
       : { reason: `invalid scoped override ${scoped}` };
   }
-  if (Object.hasOwn(overrides, en)) {
-    const key = overrides[en];
-    return personKeys.has(key) || nonPersonKeys.has(key)
-      ? { key }
-      : { reason: `invalid override ${key}` };
+  const inherited = BATCH_LEGACY_OVERRIDES.get(batchFile + ":" + en);
+  if (inherited !== undefined) {
+    const { key, expectedEn, reason } = inherited;
+    const valid = expectedEn === null
+      ? nonPersonKeys.has(key) && typeof reason === "string" && reason.length > 0
+      : personKeys.has(key) && personByKey.get(key)?.en === expectedEn
+        && (expectedEn !== en || enToKeys.get(en)?.has(key));
+    return valid ? { key } : { reason: "invalid source-qualified override " + key };
   }
   const candidates = [...(enToKeys.get(en) ?? [])].sort();
   if (candidates.length === 1) return { key: candidates[0] };
@@ -158,7 +161,9 @@ function resolveResearchKey(en, enToKeys, personKeys, overrides, nonPersonKeys, 
 }
 
 async function main() {
-  const main = JSON.parse(await readFile(path.join(V2, 'name-etymology.json'), 'utf8'));
+  const outputPath = path.join(V2, 'name-etymology.json');
+  const original = await readFile(outputPath, 'utf8');
+  const main = JSON.parse(original);
   const persons = JSON.parse(await readFile(path.join(V2, 'persons.json'), 'utf8'));
   const parr = Array.isArray(persons) ? persons : (persons.persons || Object.values(persons));
   const enToKeys = new Map();
@@ -180,6 +185,10 @@ async function main() {
     if (!Array.isArray(batch.entries)) throw new Error(`Invalid entries array: ${f}`);
     for (const e of batch.entries) {
       if (!e || typeof e.en !== 'string' || !e.en.trim()) throw new Error(`Invalid research entry: ${f}`);
+      if (!Array.isArray(e.sources) || e.sources.length === 0 ||
+          e.sources.some(source => typeof source !== 'string' || !source.trim())) {
+        throw new Error(`Invalid research sources: ${f}: ${e.en}`);
+      }
       const lexicalId = BATCH_LEXEMES.get(`${f}:${e.en}`);
       if (lexicalId !== undefined) {
         const records = (main.lexemes ?? []).filter(record => record.id === lexicalId);
@@ -194,7 +203,7 @@ async function main() {
             })) throw new Error(`Invalid lexical subject: ${f}: ${e.en} → ${lexicalId}`);
         lexical++; continue;
       }
-      const { key, reason } = resolveResearchKey(e.en, enToKeys, personKeys, KEY_OVERRIDES, NON_PERSON_KEYS, f);
+      const { key, reason } = resolveResearchKey(e.en, enToKeys, personKeys, personByKey, NON_PERSON_KEYS, f);
       if (!key) { noKey.push(`${f}: ${e.en} — ${reason}`); continue; }
       if (haveKey.has(key)) {
         // существующую запись не перезатираем (ядро побеждает), но
@@ -205,15 +214,29 @@ async function main() {
       }
       const rec = { key, heb: e.heb ?? null, translit: e.translit ?? null,
         meaningRu: e.meaningRu ?? null, note: e.note ?? null,
-        sources: e.sources ?? [], confidence: e.confidence ?? 'probable', elements: [] };
+        sources: e.sources, confidence: e.confidence ?? 'probable', elements: [] };
       if (e.ru) rec.ru = e.ru;
       main.entries.push(rec);
       byKey.set(key, rec); haveKey.add(key); added++;
     }
   }
-  await writeFile(path.join(V2, 'name-etymology.json'), JSON.stringify(main, null, 1) + '\n');
+  if (noKey.length) throw new Error('Unresolved research inputs: ' + noKey.join('; '));
+  const serialized = JSON.stringify(main, null, 1) + '\n';
+  if (serialized !== original) {
+    const temp = path.join(V2, '.name-etymology.json.' + randomUUID() + '.tmp');
+    let owned = false;
+    try {
+      const file = await open(temp, 'wx');
+      owned = true;
+      try { await file.writeFile(serialized, 'utf8'); }
+      finally { await file.close(); }
+      await rename(temp, outputPath);
+      owned = false;
+    } finally {
+      if (owned) await unlink(temp).catch(error => { if (error.code !== 'ENOENT') throw error; });
+    }
+  }
   console.log(`[apply-etymology] батчей ${files.length} · добавлено ${added} · уже были ${skipped} · дозаполнено ru ${enriched} · лексических ${lexical} · всего ${main.entries.length}`);
-  if (noKey.length) console.log('  без key (проверить вручную):', noKey.join('; '));
 }
 
 main().catch(e => { console.error(e); process.exit(1); });

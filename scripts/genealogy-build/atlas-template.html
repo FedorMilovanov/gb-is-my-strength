@@ -780,7 +780,9 @@ function openLex(i){
   if(e.tr)h+=`<div class="ntr">${esc(e.tr)}</div>`;
   if(e.mean)h+=`<div class="nmean"><span class="k">Что значит имя</span><b>«${esc(e.mean)}»</b></div>`;
   if(e.note)h+=`<div class="nnote">${esc(e.note)}</div>`;
-  const meta=[];if(e.ref)meta.push('Первое упоминание: '+e.ref);
+  const meta=[];if(e.scope==='lexeme')meta.push('Значение имени · не карточка человека');
+  if(e.scope==='non-person')meta.push('Неперсональная исследовательская запись');
+  if(e.ref)meta.push('Первое упоминание: '+e.ref);
   if(meta.length)h+=`<div class="nmeta">${meta.map(m=>`<span>${esc(m)}</span>`).join('')}</div>`;
   if(e.conf&&CONF_RU[e.conf])h+=`<span class="nconf c-${esc(e.conf)}">${CONF_RU[e.conf]}</span>`;
   if(e.src&&e.src.length)h+=`<div class="nsrc">Источники: ${e.src.map(esc).join(' · ')}</div>`;

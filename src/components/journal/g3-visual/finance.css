@@ -44,6 +44,7 @@ html.dark .g3-annual-finance{--gaf-revenue:#8fd4bd;--gaf-negative:#f1a38d}
   .journal-edition .prose .g3-annual-finance h2, .g3-annual-finance h2 {font-size:18pt;margin:0 0 5pt;break-after:avoid}
   .journal-edition .prose .g3-annual-finance h3, .g3-annual-finance h3 {font-size:13pt;margin:0 0 4pt;break-after:avoid}
   .g3-annual-finance .gaf-meta {margin:0 0 5pt;font-size:9.6pt}
+  .g3-annual-finance > .gaf-meta {break-after:avoid-page;page-break-after:avoid}
   .g3-annual-finance figure {padding:5pt 0}
   .g3-annual-finance .gaf-primary .gaf-plot {--gaf-height:112px}
   .g3-annual-finance .gaf-plot {--gaf-height:96px;padding-block:3pt 0;grid-template-columns:25.8pt minmax(0,1fr);gap:3pt}

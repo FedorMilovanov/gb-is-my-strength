@@ -77,6 +77,15 @@ for (const person of [...legacy.persons, ...adapted]) {
   for (const field of freeTextFields) {
     const value = person[field];
     if (value === undefined || value === null) continue;
+    if (typeof value === 'string' && value.trim() === '') {
+      // An empty string is a declared-but-unwritten value. It is NOT "absent":
+      // the renderer guards with `person.significance && ...`, so a blank string
+      // silently drops the section while the field still looks populated in the
+      // data. rhesa_lk carried `""` because build.mjs uses `seed.significance ?? null`,
+      // and `??` does not catch `""`.
+      typeViolations.push({ id: person.id, field, type: 'empty-string' });
+      continue;
+    }
     if (typeof value !== 'string') {
       typeViolations.push({ id: person.id, field, type: Array.isArray(value) ? 'array' : typeof value });
     }

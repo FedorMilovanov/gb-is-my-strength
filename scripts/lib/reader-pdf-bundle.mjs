@@ -5,7 +5,9 @@ import { createHash } from 'node:crypto';
 import { readFileSync, writeFileSync, mkdirSync, mkdtempSync, rmSync, lstatSync } from 'node:fs';
 import { join } from 'node:path';
 import { tmpdir } from 'node:os';
+import { execFileSync } from 'node:child_process';
 import { validateReaderPdfManifest } from './reader-pdf-manifest.mjs';
+import { physicalPdfPageCount } from './reader-pdf-inspection.mjs';
 
 const hash = bytes => createHash('sha256').update(bytes).digest('hex');
 const sha = /^[a-f0-9]{64}$/;
@@ -43,6 +45,13 @@ export function prepareReaderPdfBundle({ stages, registry, approvals, reviews, r
         assert.equal(bytes.subarray(0, 5).toString(), '%PDF-');
         assert.equal(bytes.length, result.bytes, 'staged byte mismatch');
         assert.equal(hash(bytes), result.sha256, 'staged digest mismatch');
+        // Recompute the review from the exact PDF bytes, not a mutable stage receipt.
+        const text = execFileSync('pdftotext', ['-enc', 'UTF-8', '-layout', '-', '-'], {
+          input: bytes, encoding: 'utf8', maxBuffer: 32 * 1024 * 1024,
+        });
+        const actualTextHash = hash(text.normalize('NFKC').replace(/[\s\u00ad]+/g, ''));
+        assert.equal(actualTextHash, review[0].textHash, 'actual PDF text differs from independent review');
+        assert.equal(physicalPdfPageCount(bytes), result.pages, 'actual PDF physical page count differs from receipt');
         if (result.width === 1440) selected = bytes;
       }
       const sha256 = hash(selected);
