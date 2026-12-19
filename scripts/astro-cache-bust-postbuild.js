@@ -14,6 +14,7 @@ const path = require('path');
 const crypto = require('crypto');
 const { spawnSync } = require('child_process');
 const { projectSitemapImages } = require('./lib/sitemap-image-projection');
+const { findRetiredCodeResidue } = require('./lib/emitted-retired-code-guard.cjs');
 
 const ROOT = path.resolve(__dirname, '..');
 const DIST = path.join(ROOT, 'dist');
@@ -76,6 +77,16 @@ function walk(dir, output = []) {
   return output;
 }
 
+function walkEmittedCode(dir, output = []) {
+  for (const entry of fs.readdirSync(dir, { withFileTypes: true })) {
+    if (entry.name.startsWith('.')) continue;
+    const file = path.join(dir, entry.name);
+    if (entry.isDirectory()) walkEmittedCode(file, output);
+    else if (/\.(?:js|html?)$/i.test(entry.name)) output.push(file);
+  }
+  return output;
+}
+
 function runtimeUrl(asset) {
   return `/${asset.publicPath}?v=${asset.hash}`;
 }
@@ -116,6 +127,51 @@ for (const file of htmlFiles) {
 }
 if (atlasFailures.length) throw new Error(`Atlas runtime normalization failed in ${atlasFailures.join(', ')}`);
 if (!DRY_RUN && !fs.existsSync(path.join(DIST, atlasJs.publicPath))) throw new Error(`dist is missing governed runtime asset: ${atlasJs.publicPath}`);
+
+// One final-artifact boundary covers Astro, legacy copies, article pilots and
+// independent shells alike. Consent code is first in the head so all later
+// deferred/page lifecycle producers observe the fail-closed ym facade.
+const consentJs = { publicPath: 'js/site-consent.js', hash: currentHashes['js/site-consent.js'] };
+if (!consentJs.hash) throw new Error('Consent runtime must be present in the governed ASSETS registry: js/site-consent.js');
+let consentFiles = 0;
+const consentFailures = [];
+const trackerScript = /<script\b[^>]*>(?:(?!<\/script\s*>)[\s\S])*?(?:mc\.yandex\.(?:ru|com)\/metrika\/tag\.js|ym\s*\(\s*108353327\s*,\s*["']init["'])(?:(?!<\/script\s*>)[\s\S])*?<\/script\s*>/gi;
+const trackerPixel = /<noscript\b[^>]*>(?:(?!<\/?noscript\b)[\s\S])*?<img\b(?=[^>]*\bsrc=["']https:\/\/mc\.yandex\.(?:ru|com)\/watch\/108353327(?:[?#][^"']*)?["'])[^>]*>(?:(?!<\/?noscript\b)[\s\S])*?<\/noscript\s*>/gi;
+// The standalone 3D app has an intentionally restrictive self-only CSP. It
+// has no analytics provider after legacy cleanup, so do not inject an
+// opt-in control that its policy cannot honor. Its embedding parent retains
+// the normal site-wide consent experience.
+const consentRuntimeExemptHtml = new Set(['konfessii/russkij-baptizm/_app/index.html']);
+for (const file of htmlFiles) {
+  const source = fs.readFileSync(file, 'utf8');
+  // Search-engine verification tokens are intentional standalone text files,
+  // not page shells, and must remain byte-for-byte untouched.
+  if (!/<html\b/i.test(source) || !/<head\b/i.test(source)) continue;
+  const relative = path.relative(DIST, file).replace(/\\/g, '/');
+  let html = source.replace(trackerScript, '').replace(trackerPixel, '');
+  html = html.replace(/<link\b(?=[^>]*rel=["']preconnect["'])(?=[^>]*href=["']https:\/\/mc\.yandex\.(?:ru|com)["'])[^>]*>/gi, '');
+  const exempt = consentRuntimeExemptHtml.has(relative);
+  const tag = `<script defer src="${runtimeUrl(consentJs)}" data-gb-consent-runtime></script>`;
+  if (exempt) html = html.replace(/<script\b[^>]*data-gb-consent-runtime[^>]*>[\s\S]*?<\/script\s*>/gi, '');
+  else if (!/data-gb-consent-runtime/.test(html)) html = html.replace(/<head\b[^>]*>/i, (head) => `${head}\n${tag}`);
+  if (/(?:mc\.yandex\.(?:ru|com)\/(?:metrika\/tag\.js|watch\/)|108353327|108779157)/i.test(html)) consentFailures.push(relative + ' (legacy tracker residue)');
+  if (exempt ? /data-gb-consent-runtime/.test(html) : !/data-gb-consent-runtime/.test(html)) consentFailures.push(relative + (exempt ? ' (runtime must remain excluded by standalone CSP policy)' : ' (runtime missing)'));
+  if (html !== source) {
+    consentFiles += 1;
+    if (!DRY_RUN) fs.writeFileSync(file, html, 'utf8');
+  }
+}
+if (consentFailures.length) throw new Error(`Site consent projection failed: ${consentFailures.join(', ')}`);
+
+// Guard only the emitted executable/page boundary. Source, tests, reports and
+// documentation may mention retired identifiers as evidence; they are not
+// shipped code. The consent-gated current counter 108779157 is intentionally
+// not part of the retired-identifier deny list.
+const retiredCodeFailures = findRetiredCodeResidue(walkEmittedCode(DIST).map((file) => ({
+  path: path.relative(DIST, file).replace(/\\/g, '/'),
+  content: fs.readFileSync(file, 'utf8'),
+})));
+if (retiredCodeFailures.length) throw new Error(`Retired emitted code residue: ${retiredCodeFailures.join(', ')}`);
 
 const WASM_EVAL_SOURCE = "'wasm-unsafe-eval'";
 const DEFAULT_DIST_CSP = "default-src 'self'; script-src 'self' 'unsafe-inline' 'wasm-unsafe-eval' https://mc.yandex.ru https://*.yandex.ru https://mc.yandex.com https://*.yandex.com https://cdn.jsdelivr.net; img-src 'self' https://gospod-bog.ru https://mc.yandex.ru https://*.yandex.ru https://mc.yandex.com https://*.yandex.com https://commons.wikimedia.org https://upload.wikimedia.org https://thumb.wikimedia.org https://cdn.loc.gov https://tile.loc.gov https://www.ritmeyer.com https://*.nasa.gov https://bibleplaces.photoshelter.com data: blob:; style-src 'self' 'unsafe-inline'; font-src 'self' data:; connect-src 'self' https://mc.yandex.ru https://*.yandex.ru https://mc.yandex.com https://*.yandex.com wss://mc.yandex.ru wss://*.yandex.ru wss://mc.yandex.com wss://*.yandex.com https://huggingface.co https://*.aws.cdn.hf.co https://cdn.jsdelivr.net; frame-src 'self' https://mc.yandex.ru https://*.yandex.ru https://mc.yandex.com https://*.yandex.com; media-src 'self' blob:; worker-src 'self' blob:; object-src 'none'; base-uri 'self'; form-action 'self';";
@@ -206,6 +262,7 @@ console.log(`  HTML files scanned:       ${htmlFiles.length}`);
 console.log(`  Files touched:            ${filesTouched}`);
 console.log(`  Hash replacements:        ${replacements}`);
 console.log(`  Governed runtime assets:  ${RUNTIME_ASSETS.length}`);
+console.log(`  Consent-gated HTML pages transformed: ${consentFiles}`);
 console.log(`  CSP files touched:        ${cspFilesTouched} (injected: ${cspInjected}, form-action fixed: ${cspFormFixed}, wasm fixed: ${cspWasmFixed})`);
 console.log(`  CSP WASM verified:        ${cspWasmVerified}`);
 console.log(`  Sitemap images:           ${sitemapImages.inserted} inserted, ${sitemapImages.replaced} synchronized, ${sitemapImages.unchanged} unchanged`);
