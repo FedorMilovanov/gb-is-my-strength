@@ -1,0 +1,219 @@
+"""Test the W13 single-route and canonical preference-owner staging contract."""
+from pathlib import Path
+from tempfile import TemporaryDirectory
+import unittest
+import hashlib
+import json
+import sys
+sys.path.insert(0, str(Path(__file__).resolve().parents[2] / "music-worship-arena/native-preview"))
+from stage_music import (
+    ARTICLE, LEGACY_READER, NATIVE_ROUTE, OVERVIEWS, PREFERENCE_KEY,
+    bind_canonical_preview_js, bind_canonical_theme_css,
+    bind_canonical_theme_html, preview_html, stage_music, verify_editorial_body,
+)
+
+CANONICAL_HEAD = '<script src="/js/reader-preferences-head.js?v=12345678"></script>\n<link rel="stylesheet" href="/css/reader-preferences.css?v=12345678">'
+PREVIEW_JS = """(function () {
+  var owner = window.GBReaderPreferences;
+  var editionTheme = document.getElementById('editionTheme');
+  function sync(prefs) { editionTheme.value = prefs.theme; }
+  owner.subscribe(sync);
+  owner.setTheme(editionTheme.value, {source:'music-edition'});
+  var runtime = window.OverlayRuntime;
+  function openDialog() {}
+  function closeDialog() {}
+  window.GBMusicPreview = {openDialog:openDialog,closeDialog:closeDialog};
+})();"""
+
+def overview_fixture(rel, href):
+    return f'''<!doctype html>
+<html lang="ru"><head>
+<meta charset="utf-8">
+{CANONICAL_HEAD}
+<meta name="robots" content="noindex, nofollow">
+<link rel="stylesheet" href="/fonts/fonts.css?v=14332eea">
+</head><body data-pagefind-ignore="all">
+<a href="{href}">Article</a>
+<select id="editionTheme"></select>
+<script src="/js/site-utils.js?v=12345678"></script>
+<script src="/js/reader-preferences.js?v=12345678"></script>
+<script src="../js/preview-ui.js?v=test"></script>
+</body></html>'''
+
+
+class RoutingContract(unittest.TestCase):
+    def test_links_preserve_suffix_and_external_target(self):
+        html = '<meta name="robots" content="noindex, nofollow"><body><a href="../history/iustin.html?q=1#sources">A</a><a href="https://example.com/history/iustin.html">B</a></body>'
+        result, count = preview_html(html, 'psalms/index.html')
+        self.assertEqual(count, 1)
+        self.assertIn(f'href="{NATIVE_ROUTE}?q=1#sources"', result)
+        self.assertIn('href="https://example.com/history/iustin.html"', result)
+        self.assertIn('<body data-pagefind-ignore="all">', result)
+
+    def test_existing_native_target_retains_query_anchor(self):
+        html = overview_fixture('index.html', NATIVE_ROUTE + '?q=1#sources')
+        result, count = preview_html(html, 'index.html')
+        self.assertEqual(count, 1)
+        self.assertIn(NATIVE_ROUTE + '?q=1#sources', result)
+
+    def test_fail_closed_missing_noindex(self):
+        with self.assertRaises(ValueError):
+            preview_html('<body><a href="history/iustin.html">A</a></body>', 'index.html')
+
+    def test_fail_closed_indexable_body(self):
+        with self.assertRaises(ValueError):
+            preview_html('<meta name="robots" content="noindex"><body data-pagefind-body><a href="history/iustin.html">A</a></body>', 'index.html')
+
+    def test_canonical_theme_html_no_rewrite(self):
+        html = overview_fixture('index.html', NATIVE_ROUTE)
+        result = bind_canonical_theme_html(html, 'index.html')
+        self.assertEqual(html, result)
+        self.assertNotIn(PREFERENCE_KEY, result)
+        self.assertLess(result.index('reader-preferences-head.js'), result.index('/fonts/fonts.css'))
+        self.assertLess(result.index('reader-preferences.js'), result.index('preview-ui.js'))
+        self.assertEqual(preview_html(html, 'index.html'), (html, 1))
+
+    def test_canonical_theme_rejects_bad_asset_revision(self):
+        html = overview_fixture('index.html', NATIVE_ROUTE)
+        for invalid in ('invalid', '123456789', ''):
+            with self.subTest(invalid=invalid):
+                with self.assertRaises(ValueError):
+                    bind_canonical_theme_html(html.replace('14332eea', invalid), 'index.html')
+        with self.assertRaises(ValueError):
+            bind_canonical_theme_html(html.replace(CANONICAL_HEAD, CANONICAL_HEAD + CANONICAL_HEAD), 'index.html')
+
+    def test_canonical_css_uses_only_reader_theme(self):
+        css = 'html[data-reader-theme="dark"] .a{color:red}[data-theme-set]{display:block}'
+        result, count = bind_canonical_theme_css(css, 'dept.css')
+        self.assertEqual(count, 1)
+        self.assertEqual(result, css)
+        with self.assertRaises(ValueError):
+            bind_canonical_theme_css(css.replace('data-reader-theme=', 'data-theme='), 'dept.css')
+
+    def test_canonical_preview_runtime_keeps_dialog_only(self):
+        result = bind_canonical_preview_js(PREVIEW_JS)
+        self.assertEqual(result, PREVIEW_JS)
+        self.assertNotIn(PREFERENCE_KEY, result)
+        self.assertIn('window.GBMusicPreview = {openDialog:openDialog,closeDialog:closeDialog};', result)
+        with self.assertRaises(ValueError):
+            bind_canonical_preview_js(PREVIEW_JS + 'localStorage.setItem("other", "x");')
+        with self.assertRaises(ValueError):
+            bind_canonical_preview_js(PREVIEW_JS.replace('window.OverlayRuntime','window.IndependentRuntime'))
+
+    def test_legacy_html_theme_bootstrap_rejected(self):
+        html = overview_fixture('index.html', NATIVE_ROUTE)
+        with self.assertRaises(ValueError):
+            bind_canonical_theme_html(html.replace('</head>', '<script>localStorage.getItem("theme");</script></head>'), 'index.html')
+        with self.assertRaises(ValueError):
+            bind_canonical_theme_html(html.replace('data-pagefind-ignore="all"', 'data-theme="dark"'), 'index.html')
+
+    def test_staged_w07_topology_body_and_canonical_owner(self):
+        with TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            source, static = root / 'source', root / 'public' / 'music'
+            body_file = root / 'src' / 'components' / 'music-native-preview' / 'IustinArticleBody.astro'
+            payload = '<h2 id="sources">Источники</h2><p>Текст</p><a href="/about/">О проекте</a>'
+            for rel in OVERVIEWS:
+                p = source / rel
+                p.parent.mkdir(parents=True, exist_ok=True)
+                href = NATIVE_ROUTE
+                p.write_text(overview_fixture(rel, href), encoding='utf-8')
+            for rel in LEGACY_READER | {'img/cover.jpg'}:
+                p = source / rel
+                p.parent.mkdir(parents=True, exist_ok=True)
+                p.write_text('asset', encoding='utf-8')
+            for rel in ('css/dept.css', 'psalms/css/main.css'):
+                p = source / rel
+                p.parent.mkdir(parents=True, exist_ok=True)
+                p.write_text('html[data-reader-theme="dark"] .a{color:red}', encoding='utf-8')
+            js = source / 'js/preview-ui.js'
+            js.parent.mkdir(parents=True, exist_ok=True)
+            js.write_text(PREVIEW_JS, encoding='utf-8')
+
+            tracked_body = root / 'tracked' / 'IustinArticleBody.astro'
+            tracked_body.parent.mkdir(parents=True, exist_ok=True)
+            tracked_body.write_text(payload, encoding='utf-8')
+            legacy = root / "archived-article.html"
+            legacy.write_text(f'<article class="rd-body">{payload}</article>', encoding="utf-8")
+            counts = stage_music(source, static, body_file, tracked_body, legacy)
+            self.assertEqual(counts, {rel: 1 for rel in OVERVIEWS})
+            self.assertEqual({p.relative_to(static).as_posix() for p in static.rglob('*.html')}, OVERVIEWS)
+            self.assertEqual(body_file.read_text(encoding='utf-8'), payload)
+            self.assertFalse((source / ARTICLE).exists())
+            self.assertTrue(legacy.is_file())
+            self.assertFalse(any((static / rel).exists() for rel in LEGACY_READER))
+            self.assertTrue((static / 'img/cover.jpg').is_file())
+            self.assertTrue(all(NATIVE_ROUTE in (static / rel).read_text(encoding='utf-8') for rel in OVERVIEWS))
+            self.assertTrue(all((source / rel).read_bytes() == (static / rel).read_bytes() for rel in OVERVIEWS | {'css/dept.css', 'psalms/css/main.css', 'js/preview-ui.js'}))
+            self.assertTrue(all('reader-preferences-head.js' in (static / rel).read_text(encoding='utf-8') for rel in OVERVIEWS))
+            self.assertTrue(all('reader-preferences.js' in (static / rel).read_text(encoding='utf-8') for rel in OVERVIEWS))
+            self.assertNotIn(PREFERENCE_KEY, (static / 'js/preview-ui.js').read_text(encoding='utf-8'))
+            self.assertIn('data-reader-theme=', (static / 'css/dept.css').read_text(encoding='utf-8'))
+            self.assertIn('data-reader-theme=', (static / 'psalms/css/main.css').read_text(encoding='utf-8'))
+
+    def test_reject_noncanonical_source_before_copy(self):
+        with TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            source, static = root / 'source', root / 'public'
+            for rel in OVERVIEWS:
+                p = source / rel
+                p.parent.mkdir(parents=True, exist_ok=True)
+                p.write_text(overview_fixture(rel, NATIVE_ROUTE).replace(' data-pagefind-ignore="all"', ''), encoding='utf-8')
+            legacy, canonical = root / 'legacy.html', root / 'body.astro'
+            legacy.write_text('<article class="rd-body"><p>Body</p></article>', encoding='utf-8')
+            canonical.write_text('<p>Body</p>', encoding='utf-8')
+            with self.assertRaisesRegex(ValueError, 'implicit staging rewrite'):
+                stage_music(source, static, root / 'out/body.astro', canonical, legacy)
+            self.assertFalse(static.exists())
+
+    def test_versioned_editorial_body_and_immutable_history(self):
+        repo = Path(__file__).resolve().parents[2]
+        legacy = repo / "scripts/music-worship-arena/fixtures/iustin-legacy.html"
+        canonical = repo / "src/components/music-native-preview/IustinArticleBody.astro"
+        contract = repo / "music-worship-arena/native-preview/iustin-editorial-contract.json"
+        current = canonical.read_text(encoding="utf-8")
+        self.assertEqual(verify_editorial_body(legacy, canonical, contract), current)
+        with self.assertRaisesRegex(ValueError, "differs from"):
+            verify_editorial_body(legacy, canonical)
+        spec = json.loads(contract.read_text(encoding="utf-8"))
+        self.assertEqual(spec["readingMinutes"], 5)
+        with TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            archive, body, pin = root / "legacy.html", root / "body.astro", root / "pin.json"
+            archive.write_bytes(legacy.read_bytes())
+            body.write_bytes(canonical.read_bytes())
+            def check(specification, expected):
+                pin.write_text(json.dumps(specification), encoding="utf-8")
+                with self.assertRaisesRegex(ValueError, expected):
+                    verify_editorial_body(archive, body, pin)
+            body.write_bytes(canonical.read_bytes() + b" ")
+            check(spec, "activeBodySha256")
+            body.write_bytes(canonical.read_bytes())
+            archive.write_bytes(legacy.read_bytes() + b" ")
+            check(spec, "historicalFixtureSha256")
+            archive.write_bytes(legacy.read_bytes())
+            check(dict(spec, historicalBodySha256="0"*64), "historicalBodySha256")
+            check(dict(spec, state="approved"), "Unsupported")
+            check(dict(spec, anchors=spec["anchors"][::-1]), "anchor identity")
+            check(dict(spec, readingMinutes=6), "reading estimate")
+            check(dict(spec, wordCount=spec["wordCount"]+1), "reading estimate")
+            changed = current.replace('class="demo-note"', 'class="other"')
+            self.assertNotEqual(changed, current)
+            body.write_text(changed, encoding="utf-8", newline="\n")
+            check(dict(spec, activeBodySha256=hashlib.sha256(body.read_bytes()).hexdigest()), "draft marker")
+            changed = current + '<a href="missing.html">x</a>'
+            body.write_text(changed, encoding="utf-8", newline="\n")
+            check(dict(spec, activeBodySha256=hashlib.sha256(body.read_bytes()).hexdigest(), wordCount=spec["wordCount"]+1), "relative assets")
+
+    def test_reject_unknown_html(self):
+        with TemporaryDirectory() as tmp:
+            source = Path(tmp) / 'source'
+            source.mkdir()
+            (source / 'unexpected.html').write_text('unexpected', encoding='utf-8')
+            with self.assertRaises(ValueError):
+                stage_music(source, Path(tmp) / 'public', Path(tmp) / 'body.html')
+            self.assertFalse((Path(tmp) / 'public').exists())
+
+
+if __name__ == '__main__':
+    unittest.main(verbosity=2)

@@ -1,0 +1,682 @@
+[
+  {
+    "engine": "chromium",
+    "width": 320,
+    "state": {
+      "width": 320,
+      "scrollWidth": 320,
+      "readingMinutes": "5",
+      "totalMinutes": "5",
+      "readingCaption": true,
+      "h1": 1,
+      "engine": "series",
+      "theme": "light",
+      "prefs": true,
+      "state": true,
+      "favorite": true,
+      "preview": false,
+      "heads": [
+        "philosoph",
+        "apology",
+        "sunday",
+        "singing",
+        "twice",
+        "augustin",
+        "today",
+        "sources"
+      ],
+      "railPaint": "linear-gradient(rgb(28, 39, 64), rgb(19, 27, 46))",
+      "rail": true,
+      "toc": [
+        [
+          "#philosoph",
+          true
+        ],
+        [
+          "#apology",
+          true
+        ],
+        [
+          "#sunday",
+          true
+        ],
+        [
+          "#singing",
+          true
+        ],
+        [
+          "#twice",
+          true
+        ],
+        [
+          "#augustin",
+          true
+        ],
+        [
+          "#today",
+          true
+        ],
+        [
+          "#sources",
+          true
+        ]
+      ],
+      "brokenImages": [],
+      "controls": [
+        "Настройки чтения",
+        "Тема",
+        "Поиск",
+        "Озвучка",
+        "Остановить озвучку",
+        "Добавить в Избранное",
+        "Наверх",
+        "Озвучка",
+        "Поиск по сайту",
+        "Добавить в Избранное",
+        "A− Уменьшить текст",
+        "A+ Увеличить текст"
+      ]
+    },
+    "errors": [],
+    "bad": [],
+    "pass": true,
+    "darkTheme": "dark",
+    "darkRailPaint": "linear-gradient(rgb(18, 28, 48), rgb(10, 16, 29))",
+    "sepiaTheme": "sepia"
+  },
+  {
+    "engine": "chromium",
+    "width": 390,
+    "state": {
+      "width": 390,
+      "scrollWidth": 390,
+      "readingMinutes": "5",
+      "totalMinutes": "5",
+      "readingCaption": true,
+      "h1": 1,
+      "engine": "series",
+      "theme": "light",
+      "prefs": true,
+      "state": true,
+      "favorite": true,
+      "preview": false,
+      "heads": [
+        "philosoph",
+        "apology",
+        "sunday",
+        "singing",
+        "twice",
+        "augustin",
+        "today",
+        "sources"
+      ],
+      "railPaint": "linear-gradient(rgb(28, 39, 64), rgb(19, 27, 46))",
+      "rail": true,
+      "toc": [
+        [
+          "#philosoph",
+          true
+        ],
+        [
+          "#apology",
+          true
+        ],
+        [
+          "#sunday",
+          true
+        ],
+        [
+          "#singing",
+          true
+        ],
+        [
+          "#twice",
+          true
+        ],
+        [
+          "#augustin",
+          true
+        ],
+        [
+          "#today",
+          true
+        ],
+        [
+          "#sources",
+          true
+        ]
+      ],
+      "brokenImages": [],
+      "controls": [
+        "Настройки чтения",
+        "Тема",
+        "Поиск",
+        "Озвучка",
+        "Остановить озвучку",
+        "Добавить в Избранное",
+        "Наверх",
+        "Озвучка",
+        "Поиск по сайту",
+        "Добавить в Избранное",
+        "A− Уменьшить текст",
+        "A+ Увеличить текст"
+      ]
+    },
+    "errors": [],
+    "bad": [],
+    "pass": true,
+    "darkTheme": "dark",
+    "darkRailPaint": "linear-gradient(rgb(18, 28, 48), rgb(10, 16, 29))",
+    "sepiaTheme": "sepia"
+  },
+  {
+    "engine": "chromium",
+    "width": 834,
+    "state": {
+      "width": 834,
+      "scrollWidth": 834,
+      "readingMinutes": "5",
+      "totalMinutes": "5",
+      "readingCaption": true,
+      "h1": 1,
+      "engine": "series",
+      "theme": "light",
+      "prefs": true,
+      "state": true,
+      "favorite": true,
+      "preview": false,
+      "heads": [
+        "philosoph",
+        "apology",
+        "sunday",
+        "singing",
+        "twice",
+        "augustin",
+        "today",
+        "sources"
+      ],
+      "railPaint": "linear-gradient(rgb(28, 39, 64), rgb(19, 27, 46))",
+      "rail": true,
+      "toc": [
+        [
+          "#philosoph",
+          true
+        ],
+        [
+          "#apology",
+          true
+        ],
+        [
+          "#sunday",
+          true
+        ],
+        [
+          "#singing",
+          true
+        ],
+        [
+          "#twice",
+          true
+        ],
+        [
+          "#augustin",
+          true
+        ],
+        [
+          "#today",
+          true
+        ],
+        [
+          "#sources",
+          true
+        ]
+      ],
+      "brokenImages": [],
+      "controls": [
+        "Настройки чтения",
+        "Тема",
+        "Поиск",
+        "Озвучка",
+        "Остановить озвучку",
+        "Добавить в Избранное",
+        "Наверх",
+        "Озвучка",
+        "Поиск по сайту",
+        "Добавить в Избранное",
+        "A− Уменьшить текст",
+        "A+ Увеличить текст"
+      ]
+    },
+    "errors": [],
+    "bad": [],
+    "pass": true,
+    "darkTheme": "dark",
+    "darkRailPaint": "linear-gradient(rgb(18, 28, 48), rgb(10, 16, 29))",
+    "sepiaTheme": "sepia"
+  },
+  {
+    "engine": "chromium",
+    "width": 1440,
+    "state": {
+      "width": 1440,
+      "scrollWidth": 1440,
+      "readingMinutes": "5",
+      "totalMinutes": "5",
+      "readingCaption": true,
+      "h1": 1,
+      "engine": "series",
+      "theme": "light",
+      "prefs": true,
+      "state": true,
+      "favorite": true,
+      "preview": false,
+      "heads": [
+        "philosoph",
+        "apology",
+        "sunday",
+        "singing",
+        "twice",
+        "augustin",
+        "today",
+        "sources"
+      ],
+      "railPaint": "linear-gradient(rgb(28, 39, 64), rgb(19, 27, 46))",
+      "rail": true,
+      "toc": [
+        [
+          "#philosoph",
+          true
+        ],
+        [
+          "#apology",
+          true
+        ],
+        [
+          "#sunday",
+          true
+        ],
+        [
+          "#singing",
+          true
+        ],
+        [
+          "#twice",
+          true
+        ],
+        [
+          "#augustin",
+          true
+        ],
+        [
+          "#today",
+          true
+        ],
+        [
+          "#sources",
+          true
+        ]
+      ],
+      "brokenImages": [],
+      "controls": [
+        "Настройки чтения",
+        "Тема",
+        "Поиск",
+        "Озвучка",
+        "Остановить озвучку",
+        "Добавить в Избранное",
+        "Наверх",
+        "Озвучка",
+        "Поиск по сайту",
+        "Добавить в Избранное",
+        "A− Уменьшить текст",
+        "A+ Увеличить текст"
+      ]
+    },
+    "errors": [],
+    "bad": [],
+    "pass": true,
+    "darkTheme": "dark",
+    "darkRailPaint": "linear-gradient(rgb(18, 28, 48), rgb(10, 16, 29))",
+    "sepiaTheme": "sepia"
+  },
+  {
+    "engine": "webkit",
+    "width": 320,
+    "state": {
+      "width": 320,
+      "scrollWidth": 320,
+      "readingMinutes": "5",
+      "totalMinutes": "5",
+      "readingCaption": true,
+      "h1": 1,
+      "engine": "series",
+      "theme": "light",
+      "prefs": true,
+      "state": true,
+      "favorite": true,
+      "preview": false,
+      "heads": [
+        "philosoph",
+        "apology",
+        "sunday",
+        "singing",
+        "twice",
+        "augustin",
+        "today",
+        "sources"
+      ],
+      "railPaint": "linear-gradient(rgb(28, 39, 64), rgb(19, 27, 46))",
+      "rail": true,
+      "toc": [
+        [
+          "#philosoph",
+          true
+        ],
+        [
+          "#apology",
+          true
+        ],
+        [
+          "#sunday",
+          true
+        ],
+        [
+          "#singing",
+          true
+        ],
+        [
+          "#twice",
+          true
+        ],
+        [
+          "#augustin",
+          true
+        ],
+        [
+          "#today",
+          true
+        ],
+        [
+          "#sources",
+          true
+        ]
+      ],
+      "brokenImages": [],
+      "controls": [
+        "Настройки чтения",
+        "Тема",
+        "Поиск",
+        "Озвучка",
+        "Остановить озвучку",
+        "Добавить в Избранное",
+        "Наверх",
+        "Озвучка",
+        "Поиск по сайту",
+        "Добавить в Избранное",
+        "A− Уменьшить текст",
+        "A+ Увеличить текст"
+      ]
+    },
+    "errors": [],
+    "bad": [],
+    "pass": true,
+    "darkTheme": "dark",
+    "darkRailPaint": "linear-gradient(rgb(18, 28, 48), rgb(10, 16, 29))",
+    "sepiaTheme": "sepia"
+  },
+  {
+    "engine": "webkit",
+    "width": 390,
+    "state": {
+      "width": 390,
+      "scrollWidth": 390,
+      "readingMinutes": "5",
+      "totalMinutes": "5",
+      "readingCaption": true,
+      "h1": 1,
+      "engine": "series",
+      "theme": "light",
+      "prefs": true,
+      "state": true,
+      "favorite": true,
+      "preview": false,
+      "heads": [
+        "philosoph",
+        "apology",
+        "sunday",
+        "singing",
+        "twice",
+        "augustin",
+        "today",
+        "sources"
+      ],
+      "railPaint": "linear-gradient(rgb(28, 39, 64), rgb(19, 27, 46))",
+      "rail": true,
+      "toc": [
+        [
+          "#philosoph",
+          true
+        ],
+        [
+          "#apology",
+          true
+        ],
+        [
+          "#sunday",
+          true
+        ],
+        [
+          "#singing",
+          true
+        ],
+        [
+          "#twice",
+          true
+        ],
+        [
+          "#augustin",
+          true
+        ],
+        [
+          "#today",
+          true
+        ],
+        [
+          "#sources",
+          true
+        ]
+      ],
+      "brokenImages": [],
+      "controls": [
+        "Настройки чтения",
+        "Тема",
+        "Поиск",
+        "Озвучка",
+        "Остановить озвучку",
+        "Добавить в Избранное",
+        "Наверх",
+        "Озвучка",
+        "Поиск по сайту",
+        "Добавить в Избранное",
+        "A− Уменьшить текст",
+        "A+ Увеличить текст"
+      ]
+    },
+    "errors": [],
+    "bad": [],
+    "pass": true,
+    "darkTheme": "dark",
+    "darkRailPaint": "linear-gradient(rgb(18, 28, 48), rgb(10, 16, 29))",
+    "sepiaTheme": "sepia"
+  },
+  {
+    "engine": "webkit",
+    "width": 834,
+    "state": {
+      "width": 834,
+      "scrollWidth": 834,
+      "readingMinutes": "5",
+      "totalMinutes": "5",
+      "readingCaption": true,
+      "h1": 1,
+      "engine": "series",
+      "theme": "light",
+      "prefs": true,
+      "state": true,
+      "favorite": true,
+      "preview": false,
+      "heads": [
+        "philosoph",
+        "apology",
+        "sunday",
+        "singing",
+        "twice",
+        "augustin",
+        "today",
+        "sources"
+      ],
+      "railPaint": "linear-gradient(rgb(28, 39, 64), rgb(19, 27, 46))",
+      "rail": true,
+      "toc": [
+        [
+          "#philosoph",
+          true
+        ],
+        [
+          "#apology",
+          true
+        ],
+        [
+          "#sunday",
+          true
+        ],
+        [
+          "#singing",
+          true
+        ],
+        [
+          "#twice",
+          true
+        ],
+        [
+          "#augustin",
+          true
+        ],
+        [
+          "#today",
+          true
+        ],
+        [
+          "#sources",
+          true
+        ]
+      ],
+      "brokenImages": [],
+      "controls": [
+        "Настройки чтения",
+        "Тема",
+        "Поиск",
+        "Озвучка",
+        "Остановить озвучку",
+        "Добавить в Избранное",
+        "Наверх",
+        "Озвучка",
+        "Поиск по сайту",
+        "Добавить в Избранное",
+        "A− Уменьшить текст",
+        "A+ Увеличить текст"
+      ]
+    },
+    "errors": [],
+    "bad": [],
+    "pass": true,
+    "darkTheme": "dark",
+    "darkRailPaint": "linear-gradient(rgb(18, 28, 48), rgb(10, 16, 29))",
+    "sepiaTheme": "sepia"
+  },
+  {
+    "engine": "webkit",
+    "width": 1440,
+    "state": {
+      "width": 1440,
+      "scrollWidth": 1440,
+      "readingMinutes": "5",
+      "totalMinutes": "5",
+      "readingCaption": true,
+      "h1": 1,
+      "engine": "series",
+      "theme": "light",
+      "prefs": true,
+      "state": true,
+      "favorite": true,
+      "preview": false,
+      "heads": [
+        "philosoph",
+        "apology",
+        "sunday",
+        "singing",
+        "twice",
+        "augustin",
+        "today",
+        "sources"
+      ],
+      "railPaint": "linear-gradient(rgb(28, 39, 64), rgb(19, 27, 46))",
+      "rail": true,
+      "toc": [
+        [
+          "#philosoph",
+          true
+        ],
+        [
+          "#apology",
+          true
+        ],
+        [
+          "#sunday",
+          true
+        ],
+        [
+          "#singing",
+          true
+        ],
+        [
+          "#twice",
+          true
+        ],
+        [
+          "#augustin",
+          true
+        ],
+        [
+          "#today",
+          true
+        ],
+        [
+          "#sources",
+          true
+        ]
+      ],
+      "brokenImages": [],
+      "controls": [
+        "Настройки чтения",
+        "Тема",
+        "Поиск",
+        "Озвучка",
+        "Остановить озвучку",
+        "Добавить в Избранное",
+        "Наверх",
+        "Озвучка",
+        "Поиск по сайту",
+        "Добавить в Избранное",
+        "A− Уменьшить текст",
+        "A+ Увеличить текст"
+      ]
+    },
+    "errors": [],
+    "bad": [],
+    "pass": true,
+    "darkTheme": "dark",
+    "darkRailPaint": "linear-gradient(rgb(18, 28, 48), rgb(10, 16, 29))",
+    "sepiaTheme": "sepia"
+  }
+]

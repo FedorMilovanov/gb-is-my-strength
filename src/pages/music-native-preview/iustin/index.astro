@@ -1,0 +1,65 @@
+---
+import ReaderPreferencesHead from '@/components/reader-platform/ReaderPreferencesHead.astro';
+import SeriesReaderChrome from '@/components/article-pilots/_shared/series/SeriesReaderChrome.astro';
+import { SITE } from '@/data/site';
+import { assetUrl } from '@/lib/asset-version';
+import IustinArticleBody from '@/components/music-native-preview/IustinArticleBody.astro';
+import { MUSIC, title, cover, pageId, readingMinutes } from '@/components/music-native-preview/series/musicSeriesConfig';
+import './series-cantus.css';
+const page=MUSIC.pages[pageId];
+const siteConfig = {
+  version:1,
+  site:{id:'gb-strength',name:SITE.name,baseUrl:SITE.url,locale:'ru-RU',themeStorageKey:'theme',debug:false},
+  page:{type:'article',id:'music-preview-iustin',title},
+  features:{themeToggle:{enabled:true},search:{enabled:true},share:{enabled:true}}
+};
+---
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, interactive-widget=resizes-content"/>
+  <meta name="robots" content="noindex, nofollow, noarchive"/>
+  <title>{title} — локальная проверка Reader</title>
+  <ReaderPreferencesHead />
+  <link rel="stylesheet" href={assetUrl('fonts/fonts.css')}/>
+  <link rel="stylesheet" href={assetUrl('css/site.css')}/>
+  <link rel="stylesheet" href={assetUrl('css/command-palette.css')}/>
+  <link rel="stylesheet" href={assetUrl('css/mobile-hotfix.css')}/>
+  <link rel="stylesheet" href={assetUrl('css/floating-cluster.css')}/>
+  <script is:inline define:vars={{siteConfig}}>window.SITE_CONFIG=siteConfig;</script>
+</head>
+<body data-pagefind-ignore="all" class="gbs-world" data-series-theme="cantus" data-gbs2-series="music-preview"
+  data-gbs2-done-min={page.readingProgressDoneMin}
+  data-gbs2-part-min={page.readingProgressPartMin}
+  data-gbs2-total-min={page.readingProgressTotalMin}>
+  <SeriesReaderChrome pageId={pageId} config={MUSIC}>
+    <main class="article-main" id="main-content">
+      <article>
+        <header class="article-header gbs2-head">
+          <p class="section-label">Ранняя Церковь · Богослужение II века</p>
+          <h1>{title}</h1>
+          <p class="article-desc">Гимны в «Первой Апологии» 13, воскресное собрание в 65–67 и пределы исторического свидетельства.</p>
+          <p class="article-byline">
+            <span class="article-byline__strong">Редактор: Фёдор Милованов</span>
+            <span aria-hidden="true" class="article-byline__sep">·</span>
+            <span>{readingMinutes} мин чтения</span>
+            <span aria-hidden="true" class="article-byline__sep">·</span>
+            <time datetime="2026-12-14">14 декабря 2026</time>
+            <span class="article-byline__badge">Демонстрационный материал</span>
+          </p>
+        </header>
+        <figure class="gbs2-hero cantus-cover" id="gbs2Hero">
+          <img src={cover} alt="Художественная иллюстрация: раскрытый кодекс и горящая лампада" width="1376" height="768" loading="eager" decoding="async" fetchpriority="high"/>
+          <figcaption class="cantus-origin">Обложка — художественная иллюстрация, не исторический артефакт.</figcaption>
+        </figure>
+        <div class="cantus-cadence" aria-hidden="true"><span></span></div>
+        <div class="genesis6-prose article-body cantus-prose" id="article-content">
+          <IustinArticleBody/>
+        </div>
+        <div class="article-end-block article-end-sdg-wrap"><div class="article-end-sdg"><span class="sdg">Soli Deo Gloria</span></div></div>
+      </article>
+    </main>
+  </SeriesReaderChrome>
+</body>
+</html>
