@@ -199,7 +199,7 @@
   const stylesheet = document.createElement('link');
   stylesheet.id = 'gbHlRuntimeCss';
   stylesheet.rel = 'stylesheet';
-  stylesheet.href = '/css/highlights-runtime.css?v=99e2937d';
+  stylesheet.href = '/css/highlights-runtime.css?v=57a53df0';
   if (!document.getElementById(stylesheet.id)) document.head.appendChild(stylesheet);
 
   function element(tag, cls, value) {

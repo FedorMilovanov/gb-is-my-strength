@@ -267,6 +267,7 @@ html[data-reader-theme="dark"] #npW57SelectionToolbar,html.dark #npW57SelectionT
 }
 html[data-reader-theme="dark"] #npW57SelectionToolbar button:hover,
 html.dark #npW57SelectionToolbar button:hover{background:rgba(215,177,121,.13)}
+@media screen {
 ::highlight(np-w57-marker-amber){background:rgba(231,180,74,.32)}
 ::highlight(np-w57-marker-sage){background:rgba(148,180,115,.31)}
 ::highlight(np-w57-marker-lime){background:rgba(183,190,91,.35)}
@@ -277,6 +278,7 @@ html.dark #npW57SelectionToolbar button:hover{background:rgba(215,177,121,.13)}
 ::highlight(np-w57-underline-lime){text-decoration:underline 1.7px rgba(127,138,47,.90);text-underline-offset:4px}
 ::highlight(np-w57-underline-rose){text-decoration:underline 1.7px rgba(167,89,106,.88);text-underline-offset:4px}
 ::highlight(np-w57-underline-blue){text-decoration:underline 1.7px rgba(76,119,156,.88);text-underline-offset:4px}
+}
 @media(max-width:1120px){
  #npUniversalDemo .np-w57-palette button{flex:0 0 44px;width:44px;height:44px;}
  #npUniversalDemo .np-w57-annotation-meta button,
@@ -576,8 +578,10 @@ html.dark body.np-u-preview.np-w57-ready #npUniversalDemo .np-w57-note-preview,
 html[data-reader-theme="dark"] body.np-u-preview.np-w57-ready #npUniversalDemo .np-w57-note-preview{
  background:rgba(216,181,138,.09);
 }
+@media screen {
 html.dark ::highlight(np-w57-marker-lime),
 html[data-reader-theme="dark"] ::highlight(np-w57-marker-lime){background:rgba(198,207,108,.42)}
+}
 @media(max-width:1120px){
  body.np-u-preview.np-w57-ready #npUniversalDemo .np-w57-annotation-meta button{min-height:44px}
  body.np-u-preview.np-w57-ready #npUniversalDemo .np-w57-note-preview-text{font-size:13px}
