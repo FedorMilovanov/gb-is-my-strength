@@ -382,7 +382,7 @@ const server = http.createServer((req, res) => {
     await page.locator('#gb-consent-webvisor').check();
     await page.getByRole('button', { name: 'Сохранить выбор' }).click();
     try {
-      await page.waitForFunction(() => window.__gbMetrikaInit?.webvisor === true, { timeout: 5000 });
+      await page.waitForFunction(() => window.__gbMetrikaInit?.webvisor === true, undefined, { timeout: 5000 });
     } catch (error) {
       const state = await page.evaluate(() => ({ consent: window.GBConsent.get(), stored: localStorage.getItem('gb.analytics-consent.v1'), init: window.__gbMetrikaInit, queue: window.__gbMetrikaQueue, scriptCount: document.querySelectorAll('script[data-gb-metrika]').length }));
       throw new Error('Webvisor opt-in did not initialize: ' + JSON.stringify({ state, hits: hits.slice(webvisorBaseline) }) + '; ' + error.message);
@@ -466,7 +466,7 @@ const server = http.createServer((req, res) => {
     await page.waitForFunction(() => {
       const frame = document.getElementById('gb-session-storage-negative-control');
       return !!(frame && frame.contentWindow && frame.contentWindow.sessionStorage);
-    }, { timeout: 5000 }).catch(error => { throw new Error(`sessionStorage negative-control iframe never exposed storage: ${error.message}`); });
+    }, undefined, { timeout: 5000 }).catch(error => { throw new Error(`sessionStorage negative-control iframe never exposed storage: ${error.message}`); });
     await page.evaluate(() => {
       const frame = document.getElementById('gb-session-storage-negative-control');
       const win = frame.contentWindow;
