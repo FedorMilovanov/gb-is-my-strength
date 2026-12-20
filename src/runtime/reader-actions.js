@@ -229,6 +229,8 @@
   const initialPdfArtifact = readPdfArtifact();
   let exportMenu = null;
   let exportOpener = null;
+  let exportLayer = null;
+  let exportParentOwner = null;
   const exportIcons = {
     download: '<path d="M12 3v12m-5-5 5 5 5-5M4 17v4h16v-4"/>',
     print: '<path d="M6 9V3h12v6M6 17H4a2 2 0 0 1-2-2v-4a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v4a2 2 0 0 1-2 2h-2M6 14h12v7H6zM17 12h2"/>',
@@ -240,9 +242,14 @@
   function closeExport(restoreFocus = false) {
     if (!exportMenu || exportMenu.hidden) return;
     const opener = exportOpener;
+    exportOpener = null;
+    exportParentOwner = null;
+    if (exportLayer?.isOpen()) exportLayer.close("export-close", { restoreFocus: false });
+    exportLayer?.destroy();
+    exportLayer = null;
     exportMenu.hidden = true;
     exportMenu.remove();
-    exportOpener = null;
+    exportMenu = null;
     opener?.setAttribute('aria-expanded', 'false');
     opener?.removeAttribute('aria-controls');
     if (restoreFocus && opener?.isConnected && opener.getClientRects().length) opener.focus({ preventScroll: true });
@@ -338,8 +345,8 @@
         } else if (event.key === 'Tab') { closeExport(true); }
       });
     }
-    // A native sheet may trap focus: keep its inline commands inside the
-    // existing owner rather than registering a competing overlay.
+    // Keep inline commands inside the parent sheet. A nested owner handles
+    // dismissal priority without taking another scroll lock or focus trap.
     const sheet = trigger.closest('[role="dialog"],[aria-modal="true"]');
     exportMenu.classList.toggle('reader-export-menu--inline', Boolean(sheet));
     (sheet || document.body).append(exportMenu);
@@ -347,8 +354,23 @@
     trigger.setAttribute('aria-controls', exportMenu.id);
     trigger.setAttribute('aria-expanded', 'true');
     if (!sheet) positionExport();
+    const parent = window.OverlayRuntime?.topLayer?.();
+    if (sheet && parent?.element?.contains(exportMenu)) {
+      exportParentOwner = parent.ownerId;
+      exportLayer = window.OverlayRuntime.register('reader-export-menu', {
+        element: exportMenu, opener: trigger, closeOnEscape: true,
+        trapFocus: false, restoreFocus: false, lockScroll: false, tabExitToParent: true,
+        onRequestClose: () => { closeExport(true); return true; },
+      });
+      exportLayer.open({ reason: 'reader-export-open' });
+    }
     exportMenu.querySelector('[data-reader-export-command="print"]')?.focus({ preventScroll: false });
   }
+  document.addEventListener('gb:overlay-close', event => {
+    if (!exportOpener || !exportLayer) return;
+    const owner = event.detail?.ownerId;
+    if (owner === 'reader-export-menu' || owner === exportParentOwner) closeExport(false);
+  });
   const exportApi = Object.freeze({ commands: exportCommands, invoke: invokeExport, makeOption: makeExportOption, close: closeExport });
   document.addEventListener('pointerdown', event => {
     if (exportOpener && !exportOpener.contains(event.target) && !exportMenu?.contains(event.target)) closeExport();
@@ -356,10 +378,11 @@
   document.addEventListener('focusin', event => {
     if (exportOpener && !exportOpener.contains(event.target) && !exportMenu?.contains(event.target)) closeExport();
   });
-  window.addEventListener('resize', () => closeExport());
+  const closeExportOnResize = () => closeExport(Boolean(exportMenu?.contains(document.activeElement)));
+  window.addEventListener('resize', closeExportOnResize);
   window.addEventListener('pagehide', () => closeExport());
-  window.addEventListener('beforeprint', () => closeExport());
-  window.visualViewport?.addEventListener('resize', () => closeExport());
+  window.addEventListener('beforeprint', closeExportOnResize);
+  window.visualViewport?.addEventListener('resize', closeExportOnResize);
 
   function onClick(event) {
     const trigger = event.target instanceof Element

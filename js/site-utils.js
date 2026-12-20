@@ -380,6 +380,8 @@
         onRequestClose: null,
         closeOnEscape: true,
         trapFocus: true,
+        tabExitToParent: false,
+        explicitTabCycle: false,
         restoreFocus: true,
         lockScroll: true,
         open: false,
@@ -395,6 +397,8 @@
     ['closeOnEscape', 'trapFocus', 'restoreFocus', 'lockScroll'].forEach(function (key) {
       if (Object.prototype.hasOwnProperty.call(options, key)) record[key] = options[key] !== false;
     });
+    if (Object.prototype.hasOwnProperty.call(options, 'tabExitToParent')) record.tabExitToParent = options.tabExitToParent === true;
+    if (Object.prototype.hasOwnProperty.call(options, 'explicitTabCycle')) record.explicitTabCycle = options.explicitTabCycle === true;
     record.element = overlayElement(record.element);
     record.opener = overlayElement(record.opener);
     return record;
@@ -672,9 +676,44 @@
     });
   }
 
-  function trapTopOverlayFocus(event, record) {
+  function explicitOverlayTabCycle(event, record) {
+    var focusable = Array.prototype.slice.call(record.element.querySelectorAll(overlayFocusableSelector + ',details > summary:first-of-type')).filter(function (element) {
+      if (!canOverlayFocus(element) || element.tabIndex < 0 || element.matches(':disabled,input[type="hidden"]') || element.closest('[inert],[hidden],[aria-hidden="true"]')) return false;
+      if (!element.getClientRects().length || getComputedStyle(element).visibility !== 'visible') return false;
+      for (var ancestor = element.parentElement; ancestor; ancestor = ancestor.parentElement) {
+        if (ancestor.matches('details:not([open])')) {
+          var summary = Array.prototype.find.call(ancestor.children, function (child) { return child.localName === 'summary'; });
+          if (!summary || !summary.contains(element)) return false;
+        }
+        if (ancestor === record.element) break;
+      }
+      return true;
+    });
+    focusable.sort(function (a,b) {
+      var rankA = a.tabIndex > 0 ? a.tabIndex : Infinity;
+      var rankB = b.tabIndex > 0 ? b.tabIndex : Infinity;
+      return rankA === rankB ? 0 : rankA < rankB ? -1 : 1;
+    });
+    var length = focusable.length;
+    if (!length) return false;
+    var index = focusable.indexOf(document.activeElement);
+    var step = event.shiftKey ? -1 : 1;
+    var next = index < 0 ? (event.shiftKey ? length - 1 : 0) : (index + step + length) % length;
+    for (var attempts = 0; attempts < length; attempts += 1) {
+      var target = focusable[next];
+      if (overlayFocus(target) && document.activeElement === target) {
+        event.preventDefault();
+        return true;
+      }
+      next = (next + step + length) % length;
+    }
+    return false;
+  }
+
+  function trapTopOverlayFocus(event, record, explicitCycle) {
     if (!record || !record.trapFocus || !record.element || !record.element.querySelectorAll) return false;
     var focusable = Array.prototype.slice.call(record.element.querySelectorAll(overlayFocusableSelector)).filter(canOverlayFocus);
+    if (explicitCycle || record.explicitTabCycle) return explicitOverlayTabCycle(event, record);
     if (!focusable.length) return false;
     var first = focusable[0];
     var last = focusable[focusable.length - 1];
@@ -698,7 +737,22 @@
       }
       return;
     }
-    if (event.key === 'Tab') trapTopOverlayFocus(event, top);
+    if (event.key === 'Tab') {
+      if (top.tabExitToParent) {
+        var parent = overlayStack.slice(0, -1).reverse().map(function (id) {
+          return overlayRecords.get(id);
+        }).find(function (record) {
+          return record && record.open && record.trapFocus && record.element && record.element.contains(top.element);
+        });
+        if (parent && requestOverlayClose(top.ownerId, 'tab')) {
+          event.preventDefault();
+          if (event.stopImmediatePropagation) event.stopImmediatePropagation();
+          if (topOverlayRecord() === parent) trapTopOverlayFocus(event, parent, true);
+          return;
+        }
+      }
+      trapTopOverlayFocus(event, top);
+    }
   }, true);
 
   window.addEventListener('pagehide', function () { recoverOverlayOwners('pagehide'); });
