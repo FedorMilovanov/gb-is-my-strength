@@ -15,8 +15,8 @@ const PRODUCTION_MANIFEST_URL = 'https://gospod-bog.ru/manifest.json';
 const PRODUCTION_YANDEX_METRIKA_PIXEL_URL = 'https://mc.yandex.ru/watch/108353327';
 const PRODUCTION_YANDEX_METRIKA_PIXEL_FALLBACK_URL = 'https://mc.yandex.com/watch/108353327';
 const LOCAL_YANDEX_METRIKA_PIXEL_PATH = '/__fixtures/yandex-metrika-pixel.gif';
-const YANDEX_METRIKA_TAG = /^https:\/\/mc\.yandex\.(?:ru|com)\/metrika\/tag\.js(?:\?.*)?$/;
-const YANDEX_METRIKA_PIXEL = /^https:\/\/mc\.yandex\.(?:ru|com)\/watch\/(?:108353327|108779157)(?:\?|$)/;
+const YANDEX_METRIKA_TAG = 'https://mc.yandex.ru/metrika/tag.js?id=108779157';
+const YANDEX_METRIKA_PIXEL = /^https:\/\/mc\.yandex\.(?:ru|com)\/watch\/108779157(?:\?|$)/;
 const TRANSPARENT_GIF = Buffer.from('R0lGODlhAQABAIAAAAAAAP///ywAAAAAAQABAAACAUwAOw==', 'base64');
 const BROWSERS = { chromium, webkit };
 const browserNames = String(process.env.HOME_BROWSERS || 'chromium,webkit')
@@ -115,8 +115,9 @@ function isExpectedYandexCounterPixelCancellation(request) {
   return YANDEX_METRIKA_PIXEL.test(request.url());
 }
 
-async function installExternalServiceFixtures(context, fixtures) {
-  await context.route(YANDEX_METRIKA_TAG, async (route) => {
+async function installExternalServiceFixtures(context, fixtures, interceptedTags) {
+  await context.route(url => url.href === YANDEX_METRIKA_TAG, async (route) => {
+    interceptedTags.add(route.request());
     const request = route.request();
     fixtures.push({
       service: 'yandex-metrika-tag',
@@ -731,12 +732,16 @@ async function runBrowser(browserName, browserType, baseUrl) {
   }
   const browser = await browserType.launch(launchOptions);
   const context = await browser.newContext({
+    // Keep routing active on /about/ and history restore. An installed worker
+    // can otherwise bypass the provider fixture after the first navigation.
+    serviceWorkers: 'block',
     viewport: { width: 390, height: 844 },
     reducedMotion: 'reduce',
     locale: 'ru-RU',
   });
   const externalServiceFixtures = [];
-  await installExternalServiceFixtures(context, externalServiceFixtures);
+  const interceptedTags = new WeakSet();
+  await installExternalServiceFixtures(context, externalServiceFixtures, interceptedTags);
   // This contract verifies homepage lifecycle, not consent UX. Seed an explicit
   // grant so the consent-gated tag is exercised against the local provider fixture.
   await context.addInitScript(() => {
@@ -767,9 +772,7 @@ async function runBrowser(browserName, browserType, baseUrl) {
     if (response.status() >= 400) runtimeErrors.push(`HTTP ${response.status()} ${response.url()}`);
   });
   page.on('request', (request) => {
-    if (/\/metrika\/tag\.js(?:\?|$)/i.test(request.url())) yandexTagRequests.push({
-      url: request.url(), method: request.method(), resourceType: request.resourceType(),
-    });
+    if (/\/metrika\/tag\.js(?:\?|$)/i.test(request.url())) yandexTagRequests.push(request);
     if (navigationState.allowPagefindAbort && isExpectedPagefindRequest(request, baseUrl)) {
       expectedNavigationAborts.add(request);
     }
@@ -836,10 +839,13 @@ async function runBrowser(browserName, browserType, baseUrl) {
     assert.equal(pagefindState.headResponseCount, 1, 'Pagefind bootstrap did not receive exactly one successful HEAD response');
     assert.equal(pagefindState.moduleLoadCount, 1, 'Pagefind bootstrap did not finish exactly one module GET');
     assert.ok(pagefindState.headAbortCount <= 1, 'Pagefind bootstrap emitted duplicate successful HEAD aborts');
-    assert.ok(
-      externalServiceFixtures.some((fixture) => fixture.service === 'yandex-metrika-tag' && fixture.resourceType === 'script'),
-      `Yandex Metrika test fixture did not intercept the tag script; observed=${JSON.stringify(yandexTagRequests)} fixtures=${JSON.stringify(externalServiceFixtures.filter((fixture) => fixture.service === 'yandex-metrika-tag'))}`,
-    );
+    assert.ok(yandexTagRequests.length > 0, 'Expected a Metrika script request after consent');
+    for (const request of yandexTagRequests) {
+      assert.equal(request.url(), YANDEX_METRIKA_TAG, 'Unexpected Metrika tag URL');
+      assert.equal(request.method(), 'GET');
+      assert.equal(request.resourceType(), 'script');
+      assert.ok(interceptedTags.has(request), 'Metrika tag bypassed the lifecycle fixture');
+    }
     const cancelledCounterPixels = externalServiceFixtures.filter(
       (fixture) => fixture.service === 'yandex-metrika-counter-pixel-cancelled',
     );
