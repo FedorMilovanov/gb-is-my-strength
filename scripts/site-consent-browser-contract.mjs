@@ -427,9 +427,15 @@ const server = http.createServer((req, res) => {
     assert.equal(hits.length, regrantBaseline + 2, 'regrant loads one SDK in each of two already-open tabs');
     const sessionStorageBaseline = hits.length;
     console.log('CONSENT_PHASE: sessionStorage iframe clear setup');
-    await page.evaluate(async () => {
+    // Stage 1 — install listeners and flags synchronously, with no iframe yet.
+    // Keeping this evaluate free of `await` avoids closing the page execution
+    // context (an async evaluate that awaits a promise inside the browser
+    // tears down the context and yields "Target page, context or browser has
+    // been closed").
+    await page.evaluate(() => {
       window.__gbSessionStorageEvents = [];
       window.__gbSessionStorageClearCompleted = false;
+      window.__gbSessionStorageWasCleared = false;
       window.addEventListener('storage', event => {
         if (event.storageArea === sessionStorage) window.__gbSessionStorageEvents.push({ key: event.key, newValue: event.newValue });
       });
@@ -439,24 +445,36 @@ const server = http.createServer((req, res) => {
           window.__gbSessionStorageWasCleared = event.data.cleared === true;
         }
       });
+    });
+    // Stage 2 — create the same-origin about:blank iframe synchronously.
+    // about:blank inherits the parent origin, so the parent may read its
+    // sessionStorage without a SecurityError. No await here: awaiting a load
+    // promise inside page.evaluate is what closed the execution context.
+    await page.evaluate(() => {
       const frame = document.createElement('iframe');
-      const frameReady = new Promise((resolve, reject) => {
-        const timer = setTimeout(() => reject(new Error(
-          `sessionStorage negative-control iframe failed to load: readyState=${frame.contentDocument?.readyState || 'unavailable'}`
-        )), 3000);
-        frame.addEventListener('load', () => { clearTimeout(timer); resolve(); }, { once: true });
-        frame.addEventListener('error', () => { clearTimeout(timer); reject(new Error('sessionStorage negative-control iframe emitted error')); }, { once: true });
-      });
-      // Arm the one-shot listener before src assignment and insertion: about:blank
-      // may already be complete by the time an after-append listener is added.
+      frame.id = 'gb-session-storage-negative-control';
+      frame.style.position = 'fixed';
+      frame.style.width = '0';
+      frame.style.height = '0';
+      frame.style.border = '0';
       frame.src = 'about:blank';
       document.body.appendChild(frame);
-      await frameReady;
-      frame.contentWindow.sessionStorage.setItem('consent-negative-control', 'present');
-      frame.contentWindow.sessionStorage.clear();
-      frame.contentWindow.parent.postMessage({
+    });
+    // Stage 3 — wait (from Node) for the frame storage to be reachable, then run
+    // the clear inside a separate synchronous evaluate. Splitting the wait out
+    // of the evaluate is the whole fix.
+    await page.waitForFunction(() => {
+      const frame = document.getElementById('gb-session-storage-negative-control');
+      return !!(frame && frame.contentWindow && frame.contentWindow.sessionStorage);
+    }, { timeout: 5000 }).catch(error => { throw new Error(`sessionStorage negative-control iframe never exposed storage: ${error.message}`); });
+    await page.evaluate(() => {
+      const frame = document.getElementById('gb-session-storage-negative-control');
+      const win = frame.contentWindow;
+      win.sessionStorage.setItem('consent-negative-control', 'present');
+      win.sessionStorage.clear();
+      win.parent.postMessage({
         type: 'consent-session-storage-clear-complete',
-        cleared: frame.contentWindow.sessionStorage.length === 0,
+        cleared: win.sessionStorage.length === 0,
       }, location.origin);
       frame.remove();
     });
@@ -695,6 +713,13 @@ const server = http.createServer((req, res) => {
     // pointer while Reader geometry settles.
     for (const consentState of ['fresh', 'refusal']) {
       for (const delayedScript of ['reader_universal_preview.js', 'reader_w57.js']) {
+        // The cold-start gate observes the delayed reader request at the
+        // network layer (page.route). The production service worker installs
+        // and clients.claims during this same first load; once claimed it
+        // serves the delayed same-origin script itself and the route never
+        // fires (intercepted=false while the script loads 200). This contract
+        // asserts no service-worker behavior, so block SW registration here
+        // and keep the gate deterministic.
         const coldContext = await browser.newContext({ viewport: { width: 1365, height: 900 }, serviceWorkers: 'block' });
         if (consentState === 'refusal') await coldContext.addInitScript(() => {
           localStorage.setItem('gb.analytics-consent.v1', JSON.stringify({ version: 1, analytics: false, webvisor: false }));
@@ -710,6 +735,25 @@ const server = http.createServer((req, res) => {
         coldPage.on('request', request => recordReaderResource('request', request.url(), ''));
         coldPage.on('requestfailed', request => recordReaderResource('requestfailed', request.url(), request.failure()?.errorText || 'unknown'));
         coldPage.on('response', response => recordReaderResource('response', response.url(), String(response.status())));
+        // Harness-only observers: they must explain a gate timeout with the
+        // page's own state (crash, fallback navigation, runtime errors) instead
+        // of leaving the hosted workflow a truncated resource trace.
+        const gateConsole = [];
+        const gatePageErrors = [];
+        const gateNavigations = [];
+        let gateCrashed = false;
+        const pushCapped = (list, value) => {
+          list.push(String(value).slice(0, 240));
+          if (list.length > 6) list.shift();
+        };
+        coldPage.on('console', message => {
+          if (message.type() === 'error') pushCapped(gateConsole, message.text());
+        });
+        coldPage.on('pageerror', error => pushCapped(gatePageErrors, error));
+        coldPage.on('crash', () => { gateCrashed = true; });
+        coldPage.on('framenavigated', frame => {
+          if (frame === coldPage.mainFrame()) pushCapped(gateNavigations, frame.url());
+        });
         await coldPage.addInitScript(() => {
           window.__gbReaderColdStartPointerLeaves = [];
           document.addEventListener('pointerleave', event => {
@@ -749,8 +793,35 @@ const server = http.createServer((req, res) => {
                   readerScripts: Array.from(document.scripts).map(script => script.src).filter(src => src.includes('/reader-desktop/')),
                   readerResources: performance.getEntriesByType('resource').map(entry => entry.name).filter(name => name.includes('/reader-desktop/')),
                 })).catch(error => ({ snapshotError: error.message }));
+                // The hosted workflow annotation truncates long messages, so
+                // emit the decisive state first (page/crash/navigation/snapshot)
+                // and print standalone diagnostic lines the workflow can ship
+                // as separate annotations.
+                const compactSnapshot = {
+                  ...snapshot,
+                  ...(snapshot.readerStyles ? { readerStylesLoaded: snapshot.readerStyles.filter(link => link.loaded).length + '/' + snapshot.readerStyles.length } : {}),
+                };
+                delete compactSnapshot.readerStyles;
+                if (compactSnapshot.readerResources) {
+                  compactSnapshot.readerResources = compactSnapshot.readerResources.slice(-8);
+                }
+                const diagnostics = {
+                  page: coldPage.url(),
+                  intercepted: delayedScriptIntercepted,
+                  crashed: gateCrashed,
+                  navigations: gateNavigations,
+                  snapshot: compactSnapshot,
+                  consoleErrors: gateConsole,
+                  pageErrors: gatePageErrors,
+                };
+                const scriptTrace = readerResourceTrace.filter(entry => entry.url.includes('.js'));
+                console.log('READER_GATE_DIAG: ' + JSON.stringify(diagnostics));
+                console.log('READER_GATE_DIAG: scripttrace=' + JSON.stringify(scriptTrace));
                 reject(new Error(
-                  `Reader cold-start request was not intercepted within 45000ms: route=/articles/novoe-serdce/ consent=${consentState} delayedScript=${delayedScript} page=${coldPage.url()} intercepted=${delayedScriptIntercepted} trace=${JSON.stringify(readerResourceTrace)} snapshot=${JSON.stringify(snapshot)}`
+                  `Reader cold-start request was not intercepted within 45000ms: route=/articles/novoe-serdce/ consent=${consentState} delayedScript=${delayedScript} ` +
+                  `page=${diagnostics.page} intercepted=${delayedScriptIntercepted} crashed=${gateCrashed} navigations=${JSON.stringify(gateNavigations)} ` +
+                  `snapshot=${JSON.stringify(compactSnapshot)} console=${JSON.stringify(gateConsole)} pageerrors=${JSON.stringify(gatePageErrors)} ` +
+                  `trace=${JSON.stringify(readerResourceTrace)}`
                 ));
               }, 45000);
             }),

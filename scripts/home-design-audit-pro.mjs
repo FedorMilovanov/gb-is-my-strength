@@ -679,6 +679,20 @@ try {
   server = await startServer();
   browser = await browserType.launch({ headless: true });
   context = await browser.newContext({ locale: 'ru-RU', colorScheme: 'light', reducedMotion: 'reduce', viewport: { width: 390, height: 844 } });
+  // This audit measures homepage design and interactions, not consent UX: the
+  // first-visit banner and the decided-flow manage chip both occupy flow space
+  // and shift homepage sections beneath the canonical scroll-top clearance
+  // fixture (y=900), where the collision guard correctly hides the button.
+  // Every other home contract pins a consent state; serve an empty runtime so
+  // layout assertions run against the settled page. All assertions are unchanged.
+  await context.route(
+    (url) => url.pathname === '/js/site-consent.js',
+    (route) => route.fulfill({
+      status: 200,
+      contentType: 'text/javascript; charset=utf-8',
+      body: '/* consent runtime intentionally not loaded for the design audit */',
+    }),
+  );
   const page = await context.newPage();
   monitorRuntime(page, runtimeErrors, {
     isIgnoredConsole: (text, message) => message.type() !== 'error'

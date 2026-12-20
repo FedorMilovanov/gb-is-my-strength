@@ -55,8 +55,17 @@ jobs:
           node scripts/site-consent-browser-contract.mjs 2>&1 | tee reports/site-consent-browser-contract.log
           result=${PIPESTATUS[0]}
           if [ "$result" -ne 0 ]; then
+            assertion=$(grep -E 'Error|error' reports/site-consent-browser-contract.log \
+              | grep -vE 'READER_GATE_DIAG|CONSENT_PHASE|scripttrace|consoleErrors|pageErrors' \
+              | grep -E 'AssertionError|TimeoutError|Timeout [0-9]+ms|ReferenceError|TypeError|RangeError' \
+              | tail -n 5 | tr '\n' ' ' | sed 's/%/%25/g; s/\r/%0D/g' | cut -c1-3500)
+            echo "::error title=Site consent assertion::${assertion:-no assertion line matched; see failure details}"
             detail=$(tail -n 35 reports/site-consent-browser-contract.log | tr '\n' ' ' | sed 's/%/%25/g; s/\r/%0D/g')
             echo "::error title=Site consent browser failure details::${detail}"
+            while IFS= read -r diag; do
+              diag_clean=$(printf '%s' "$diag" | sed 's/%/%25/g' | cut -c1-4000)
+              echo "::error title=Reader gate diagnostics::${diag_clean}"
+            done < <(grep 'READER_GATE_DIAG: ' reports/site-consent-browser-contract.log || true)
           fi
           exit "$result"
 

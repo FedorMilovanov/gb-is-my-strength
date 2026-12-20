@@ -54,7 +54,7 @@
     "migrationReferenceOnly": 23,
     "productionRequired": 0,
     "unknownBlockers": 30,
-    "dependencies": 32,
+    "dependencies": 34,
     "dependencyUnknownBlockers": 0,
     "obsoleteWriters": 0
   },
@@ -135,6 +135,14 @@
       "classification": "production-required",
       "quarantineImpact": "none-fixture-policy-or-comment-only",
       "evidenceToken": "articles/old-entry/index.html",
+      "owner": "legacy-reference-quarantine"
+    },
+    {
+      "path": "scripts/emitted-retired-code-guard-test.cjs",
+      "access": "fixture-or-contract",
+      "classification": "production-required",
+      "quarantineImpact": "none-fixture-policy-or-comment-only",
+      "evidenceToken": "articles/page/index.html",
       "owner": "legacy-reference-quarantine"
     },
     {
@@ -303,6 +311,14 @@
       "classification": "production-required",
       "quarantineImpact": "none-fixture-policy-or-comment-only",
       "evidenceToken": "articles/fixture/index.html",
+      "owner": "legacy-reference-quarantine"
+    },
+    {
+      "path": "scripts/site-consent-browser-contract.mjs",
+      "access": "fixture-or-contract",
+      "classification": "production-required",
+      "quarantineImpact": "none-fixture-policy-or-comment-only",
+      "evidenceToken": "articles/steven-lawson-samoobman-i-publichnyy-golos/index.html",
       "owner": "legacy-reference-quarantine"
     },
     {

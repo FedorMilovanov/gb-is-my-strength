@@ -177,6 +177,52 @@ function closedSafe(state) {
   return semanticsClosed && (state.visibility === 'hidden' || state.display === 'none' || state.opacity === 0);
 }
 
+// The rich menu geometry oracle is viewport-specific: the desktop card is a
+// bounded floating panel (180..320 x 150..520), the mobile sheet is an inset
+// full-width surface bounded by the viewport with a real gutter on every side.
+// Keep both contracts total and fail closed on the oracle itself so a mutation
+// that silently relaxes or misapplies a bound cannot turn assertions green.
+const RICH_MOBILE_GUTTER = 8;
+function richMenuGeometryBounded(viewport, viewportSize, rect) {
+  if (!rect || !viewportSize) return false;
+  if (viewport === 'mobile') {
+    return rect.left >= RICH_MOBILE_GUTTER
+      && rect.right <= viewportSize.width - RICH_MOBILE_GUTTER
+      && rect.width >= 180 && rect.width <= viewportSize.width - RICH_MOBILE_GUTTER * 2
+      && rect.height >= 150 && rect.height <= viewportSize.height - RICH_MOBILE_GUTTER * 2;
+  }
+  return rect.width >= 180 && rect.width <= 320 && rect.height >= 150 && rect.height <= 520;
+}
+function richMenuGeometryCheckName(viewport) {
+  return viewport === 'mobile'
+    ? 'rich mobile menu is an inset sheet bounded by the viewport'
+    : 'rich reader menu has bounded canonical card geometry';
+}
+function assertRichMenuGeometryOracleContract() {
+  const desk = { width: 1440, height: 900 };
+  const mob = { width: 390, height: 844 };
+  const card = { left: 1084, right: 1384, width: 300, height: 514 };
+  const sheet = { left: 12, right: 378, width: 366, height: 294 };
+  const cases = [
+    ['desktop card geometry passes on desktop', richMenuGeometryBounded('desktop', desk, card), true],
+    ['desktop card geometry is rejected on mobile', richMenuGeometryBounded('mobile', mob, card), false],
+    ['mobile inset sheet passes on mobile', richMenuGeometryBounded('mobile', mob, sheet), true],
+    ['mobile inset sheet is rejected on desktop', richMenuGeometryBounded('desktop', desk, sheet), false],
+    ['oversized desktop card is rejected', richMenuGeometryBounded('desktop', desk, { ...card, width: 321, left: 1000, right: 1321 }), false],
+    ['undersized desktop card is rejected', richMenuGeometryBounded('desktop', desk, { ...card, width: 179, left: 1100, right: 1279 }), false],
+    ['mobile sheet without gutter is rejected', richMenuGeometryBounded('mobile', mob, { left: 0, right: 390, width: 390, height: 294 }), false],
+    ['mobile sheet overflowing viewport is rejected', richMenuGeometryBounded('mobile', mob, { left: 12, right: 391, width: 379, height: 294 }), false],
+    ['missing geometry fails closed', richMenuGeometryBounded('mobile', mob, null), false],
+    ['missing viewport fails closed', richMenuGeometryBounded('desktop', null, card), false],
+  ];
+  for (const [label, actual, expected] of cases) {
+    assert.equal(actual, expected, `rich menu geometry oracle mutation survived: ${label}`);
+  }
+  assert.equal(richMenuGeometryCheckName('mobile'), 'rich mobile menu is an inset sheet bounded by the viewport');
+  assert.equal(richMenuGeometryCheckName('desktop'), 'rich reader menu has bounded canonical card geometry');
+}
+assertRichMenuGeometryOracleContract();
+
 async function assertClosed(page, engine, viewport, route, id) {
   const deadline = Date.now() + 1200;
   let state = await snapshot(page);
@@ -302,8 +348,13 @@ async function auditRoute(page, engine, origin, route) {
   check(engine, supportedViewport, route, 'menu rectangle stays inside viewport', opened.rect && opened.rect.left >= -1 && opened.rect.right <= opened.viewport.width + 1 && opened.rect.top >= -1 && opened.rect.bottom <= opened.viewport.height + 1, opened);
 
   if (opened.variant === 'rich') {
-    const bounded = opened.rect && opened.rect.width >= 180 && opened.rect.width <= 320 && opened.rect.height >= 150 && opened.rect.height <= 520;
-    check(engine, supportedViewport, route, 'rich reader menu has bounded canonical card geometry', bounded, opened);
+    // The rich treatment has two authored geometries and only the desktop one is
+    // a floating card (min-width: 64em -> 230/300px). Below 64em the canonical
+    // presentation is an inset sheet (left/right 12px, width:auto) paired with
+    // the rich backdrop, so bounding mobile by the desktop card width would
+    // reject the authored sheet on any route whose mobile trigger is visible.
+    const bounded = richMenuGeometryBounded(supportedViewport, opened.viewport, opened.rect);
+    check(engine, supportedViewport, route, richMenuGeometryCheckName(supportedViewport), bounded, opened);
     const chevronsBounded = opened.chevrons.length === 6 && opened.chevrons.every((row) =>
       row.width >= 8 && row.width <= 20 && row.height >= 8 && row.height <= 20
       && row.attrWidth === '13' && row.attrHeight === '13'
