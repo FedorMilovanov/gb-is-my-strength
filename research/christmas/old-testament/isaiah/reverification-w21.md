@@ -1,0 +1,10 @@
+# W21 — Lexical reverification
+2026-12-20. Actual retrieved web excerpts; no printed edition collation.
+
+- BDB H5703 https://openbible.com/strongs/hebrew/5703.htm and https://seethebible.org/bible/isaiah/45/17 : same lexicon, deduplicate. Distinguishes past antiquity Hab 3:6, lifetime Prov 29:14, nations Isa 47:7, Davidic dynasty Ps 89:30 (Hebrew numbering), divine existence Isa 57:15. Lexeme alone does not entail metaphysical infinity. Gen 49:26 mountains reading in BDB is emendation, not MT; do not present as direct MT parallel.
+- Gesenius https://www.studylight.org/lexicons/eng/hebrew/5703.html : electronic entry gives perpetual father (of his country) with uncertainty marker; do not suppress qualification. BDB on same page is not another independent work.
+- Hab 3:6 https://biblehub.com/lexicon/habakkuk/3-6.htm and https://tanakh.info/hb3-6 : הררי־עד construct, NASB perpetual mountains. Demonstrates grammatical possibility of adjectival translation, not semantic identity with Isa 9:5. NASB edition not established by this page; no corpus-wide NASB/LSB statistic certified.
+- Ringgren TDOT 1 p19 https://azahari.blog/wp-content/uploads/2024/12/theological-dictionary-of-theold-testament-1.pdf#page=34 : retrieved passage explicitly questions booty reading and allows enduring royal protection. Existing source W19. Footnote 88 cites O. Kaiser Isaiah 1–12 OTL (1972), p129; new candidate not read.
+- NET https://classic.net.bible.org/passage.php?passage=Isa+9%3A6 : retrieved fatherhood discussion and note marker 5; extraction appears to join note 2 and later note content. Correct W19's unconditional note-number attribution: identify by title and edition, verify numbering before publication. Existing source.
+
+Open: exact NASB95 and LSB corpus statistics, printed Gesenius/BDB, HALOT, Joüon and Waltke direct grammar loci, all other prior claims, deduplicated bibliography and visual originals. No blanket PASS. One draft PR #2581; no main changes.
