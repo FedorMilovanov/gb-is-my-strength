@@ -17,6 +17,7 @@ import {
   useMemo,
   useRef,
   useState,
+  type CSSProperties,
   type PointerEvent as ReactPointerEvent,
   type WheelEvent as ReactWheelEvent,
 } from 'react';
@@ -379,6 +380,16 @@ export function SpatialAtlasView({
     }
     return sceneData.bounds;
   }, [sceneLevel, activeCluster, tribesScene, abrahamScene, branchScene, sceneData.bounds]);
+
+  // The screen camera may be zoomed or panned. Fit the full world to the
+  // SVG viewBox for paper, without mutating the user's camera or imposing a
+  // minimum gesture zoom on a narrow phone.
+  const printScale = Math.min(
+    stageSize.width / Math.max(1, sceneBounds.maxX - sceneBounds.minX),
+    stageSize.height / Math.max(1, sceneBounds.maxY - sceneBounds.minY),
+  ) * 0.97;
+  const printX = (stageSize.width - (sceneBounds.minX + sceneBounds.maxX) * printScale) / 2;
+  const printY = (stageSize.height - (sceneBounds.minY + sceneBounds.maxY) * printScale) / 2;
 
   const computeSceneCamera = useCallback(() => {
     const l0FitMode: SpatialStageMode | 'fit' =
@@ -936,7 +947,11 @@ export function SpatialAtlasView({
 
             <rect x="0" y="0" width={stageSize.width} height={stageSize.height} fill="url(#g09-paper-grad)" />
 
-            <g transform={`translate(${camera.x.toFixed(2)}, ${camera.y.toFixed(2)}) scale(${camera.zoom.toFixed(4)})`}>
+            <g
+              className="g09-scene-camera"
+              style={{ '--g09-print-camera': `translate(${printX}px, ${printY}px) scale(${printScale})` } as CSSProperties}
+              transform={`translate(${camera.x.toFixed(2)}, ${camera.y.toFixed(2)}) scale(${camera.zoom.toFixed(4)})`}
+            >
               {/* ── LEVEL 0: REF04 PANORAMIC ATLAS (kept mounted on L0 -> L2 person inspection) ── */}
               {sceneLevel === 'l0' && (
                 <g data-g09-scene="l0">
@@ -2595,24 +2610,22 @@ export function SpatialAtlasView({
           </div>
 
           {/* Dedicated Non-Overlapping Stage Footer: Legend + Honest Scope Footnote (REF04) */}
-          {!isLandscapeStage && (
-            <div className="g09-stage-footer">
-              <div className="g09-legend" aria-label="Легенда линий">
-                <span><i style={{ background: palette.messianic }} /> Мессианская линия</span>
-                <span><i style={{ background: palette.patriarch }} /> Патриархи</span>
-                <span><i style={{ background: palette.matthew }} /> Матфей 1 · по закону</span>
-                <span><i style={{ background: palette.luke }} /> Лука 3</span>
-                <span><i style={{ background: palette.cainite }} /> Народы / побочные</span>
-                <span><i className="is-dashed" style={{ borderColor: palette.goldLo }} /> Перерыв поколений / материнская</span>
-              </div>
-              {sceneLevel === 'l0' && (
-                <div className="g09-stage-footnote" data-g09-unpopulated-footnote="stage">
-                  <strong>Вне 154-среза:</strong>{' '}
-                  {UNPOPULATED_DRAFT_CLUSTERS.map(item => `${item.label} (${item.ref})`).join(' · ')}
-                </div>
-              )}
+          <div className="g09-stage-footer">
+            <div className="g09-legend" aria-label="Легенда линий">
+              <span><i style={{ background: palette.messianic }} /> Мессианская линия</span>
+              <span><i style={{ background: palette.patriarch }} /> Патриархи</span>
+              <span><i style={{ background: palette.matthew }} /> Матфей 1 · по закону</span>
+              <span><i style={{ background: palette.luke }} /> Лука 3</span>
+              <span><i style={{ background: palette.cainite }} /> Народы / побочные</span>
+              <span><i className="is-dashed" style={{ borderColor: palette.goldLo }} /> Перерыв поколений / материнская</span>
             </div>
-          )}
+            {sceneLevel === 'l0' && (
+              <div className="g09-stage-footnote" data-g09-unpopulated-footnote="stage">
+                <strong>Вне 154-среза:</strong>{' '}
+                {UNPOPULATED_DRAFT_CLUSTERS.map(item => `${item.label} (${item.ref})`).join(' · ')}
+              </div>
+            )}
+          </div>
         </div>
 
         {/* Right Navigator Panel (REF04) — yields cleanly when L2 DetailPanel or RelationshipInspector is open */}

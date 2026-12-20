@@ -1780,6 +1780,32 @@ async function runViewport(browserName, browser, baseUrl, viewport, { skipFocus 
 }
 
 async function assertSpatialAtlasBrowserContract(browser, baseUrl) {
+  async function assertPrintedOverview(page) {
+    await page.evaluate(async () => {
+      await document.fonts.ready;
+      await new Promise(done => requestAnimationFrame(() => requestAnimationFrame(() => done())));
+    });
+    const result = await page.evaluate(() => {
+      const shown = el => !!el?.getClientRects().length && getComputedStyle(el).visibility !== 'hidden';
+      const svg = document.querySelector('[data-g09-stage] .g09-svg');
+      const box = svg.getBoundingClientRect();
+      const cards = [...svg.querySelectorAll('[data-g09-anchor], [data-g09-cluster-node]')];
+      const clipped = cards.filter(el => {
+        const r = el.getBoundingClientRect();
+        return !r.width || !r.height || r.left < box.left - 2 || r.right > box.right + 2 ||
+          r.top < box.top - 2 || r.bottom > box.bottom + 2;
+      }).map(el => el.dataset.g09Anchor || el.dataset.g09ClusterNode);
+      return {
+        count: cards.length, clipped,
+        legend: shown(document.querySelector('.g09-legend')),
+        scope: shown(document.querySelector('[data-g09-unpopulated-footnote="stage"]')),
+        controls: [...document.querySelectorAll('#gbFloatingControls button, .g09-topbar button, .g09-landscape-nav button')].filter(shown).length,
+      };
+    });
+    assert.deepEqual(result, { count: 20, clipped: [], legend: true, scope: true, controls: 0 },
+      'Paper must include the complete L0 scene and its key without screen controls: ' + JSON.stringify(result));
+  }
+
   const overlap = (a, b) =>
     a.x < b.x + b.width - 1 &&
     a.x + a.width - 1 > b.x &&
@@ -2104,13 +2130,13 @@ async function assertSpatialAtlasBrowserContract(browser, baseUrl) {
       await page.emulateMedia({ media: 'print' });
       await page.evaluate(() => new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve))));
       await page.waitForTimeout(80);
+      await assertPrintedOverview(page);
       const printState = await page.evaluate(() => {
         const hiddenSelectors = [
           '.g09-topbar__breadcrumbs',
           '.g09-topbar__actions',
           '.g09-left-rail',
           '.g09-right-rail',
-          '.g09-legend',
           '#themeToggle',
         ];
         const hiddenOk = hiddenSelectors.every(sel => {
@@ -2436,6 +2462,26 @@ async function assertSpatialAtlasBrowserContract(browser, baseUrl) {
       await page.evaluate(() => document.documentElement.classList.add('dark'));
       await page.waitForTimeout(80);
       await spatial.screenshot({ path: path.join(REPORT_DIR, 'spatial-l1-abraham-390x844-dark.png'), animations: 'disabled' });
+
+      // A phone has a deliberately cropped, pannable camera. Paper has no pan.
+      // Exercise a fresh L0 entry after completing the normal touch journey.
+      await page.goto(`${baseUrl}/rodosloviye/?atlas=svg`, { waitUntil: 'load' });
+      await spatial.waitFor({ state: 'visible' });
+      await spatial.evaluate(el => el.scrollIntoView({ block: 'start', behavior: 'instant' }));
+      await page.waitForFunction(() => document.querySelector('[data-g09-stage-mode="portrait"]'));
+      await page.emulateMedia({ media: 'print' });
+      await assertPrintedOverview(page);
+      await page.emulateMedia({ media: null });
+      const screenCamera = () => page.locator('.g09-svg').evaluate(async svg => {
+        await new Promise(done => requestAnimationFrame(() => requestAnimationFrame(() => done())));
+        return [svg.dataset.g09CameraX, svg.dataset.g09CameraY, svg.dataset.g09CameraZoom];
+      });
+      const beforePaper = await screenCamera();
+      const mobilePdf = await page.pdf({
+        path: path.join(REPORT_DIR, 'spatial-l0-mobile-a4.pdf'), format: 'A4', printBackground: true,
+      });
+      assert.ok(mobilePdf.length > 10000 && mobilePdf.toString('ascii', 0, 5) === '%PDF-', 'Missing mobile atlas PDF');
+      assert.deepEqual(await screenCamera(), beforePaper, 'Print changed the screen camera');
 
       assert.deepEqual(errors, [], 'Spatial mobile page errors');
     } finally {

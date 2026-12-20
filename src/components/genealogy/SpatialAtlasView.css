@@ -669,15 +669,34 @@ html:has([data-g09-spatial]) {
   }
 }
 
+@media screen {
+  [data-g09-stage-mode="landscape"] .g09-stage-footer {
+    display: none;
+  }
+}
+
 @media print {
   .g09-topbar__breadcrumbs,
   .g09-topbar__actions,
   .g09-left-rail,
   .g09-right-rail,
   .g09-landscape-nav,
-  .g09-stage-footer,
-  .g09-legend {
+  body:has([data-g09-spatial]) #gbFloatingControls {
     display: none !important;
+  }
+  .g09-scene-camera {
+    transform: var(--g09-print-camera);
+    transform-origin: 0 0;
+  }
+  .g09-stage .g09-stage-footer,
+  .g09-stage .g09-legend {
+    display: flex;
+    color: #222;
+    background: white;
+  }
+  .g09-stage-footnote,
+  .g09-stage-footnote strong {
+    color: #222;
   }
   #genealogy-tree:has([data-g09-spatial]) {
     height: auto !important;
