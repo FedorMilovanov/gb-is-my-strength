@@ -751,7 +751,8 @@
           return;
         }
       }
-      trapTopOverlayFocus(event, top);
+      // Home can wrap focus first. Do not advance it twice on the same Tab.
+      if (!event.defaultPrevented) trapTopOverlayFocus(event, top);
     }
   }, true);
 

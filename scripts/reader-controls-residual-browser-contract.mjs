@@ -254,7 +254,7 @@ async function auditMenuTabCycle(browser, origin, route) {
       assert(index >= 0, route + ' menu lost focus at step ' + i);
       visited.add(index);
     }
-    assert(visited.size > 1, route + ' menu focus must advance');
+    assert.equal(visited.size, count, route + ' Tab must reach every menu control');
     await page.keyboard.press('Escape');
     await page.waitForFunction(sel => {
       const button = document.querySelector(sel);
@@ -262,6 +262,27 @@ async function auditMenuTabCycle(browser, origin, route) {
         && !document.documentElement.hasAttribute('data-scroll-locked');
     }, trigger);
     if (nagornaya) await assertMenuStack(page, [], route + ' close');
+    if (route === '/') {
+      // Search must release only the isolation it acquired. The closed
+      // menu and a previously inert sibling must stay out of the tab order.
+      await page.evaluate(() => {
+        const sentinel = document.createElement('div');
+        sentinel.id = 'inert-before-search';
+        sentinel.inert = true;
+        document.body.append(sentinel);
+      });
+      await page.locator(trigger).click();
+      await page.locator('#hMobileNav [data-action="open-search"]').click();
+      await page.locator('.cp-backdrop.is-open').waitFor();
+      assert.equal(await page.evaluate(() => document.activeElement?.matches('.cp-input')), true, 'search owns focus');
+      await page.keyboard.press('Escape');
+      await page.locator('.cp-backdrop.is-open').waitFor({ state: 'detached' });
+      await assertMenuStack(page, [], 'search close');
+      assert.deepEqual(await page.evaluate(() => [
+        document.getElementById('inert-before-search').inert,
+        document.getElementById('hMobileNav').inert,
+      ]), [true, true], 'search removed unrelated inert state');
+    }
   } finally {
     await page.close();
   }
