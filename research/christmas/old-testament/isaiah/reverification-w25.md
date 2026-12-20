@@ -1,0 +1,11 @@
+# W25 — Delitzsch, Alexander, Skinner
+2026-12-20. Relevant source excerpts actually retrieved. No full edition collation.
+
+| Work | Evidence | Source |
+|---|---|---|
+| Franz Delitzsch, Isaiah 9:6 | Eternal Father combines possession of eternity (attributed to Hengstenberg) and enduring paternal care; Isa 22:21 and Ps 72; rejects booty reading attributed to Hitzig and Knobel. Counts Wonder and Counsellor separately, five titles. | https://www.studylight.org/commentaries/eng/kdo/isaiah-9.html |
+| Joseph Addison Alexander, Commentary on Prophecies of Isaiah, Isa 9:6 (MT 9:5) | Possessor of eternity or author/bestower of eternal life, possibly both. Lists alternative interpretations and authors. | https://concordy.org/isa/alexander/181 |
+| John Skinner, Isaiah vol 1 p71 | Literal Father of Eternity; favors perpetual paternal kingship rather than possession of eternity; rejects booty combination as unnatural and cautions against Arabic idiom transfer. | https://biblicalstudies.org.uk/pdf/e-books/skinner_john/isaiah-vol-1.pdf#page=168 |
+| NET Isa 9:6 note 6 | Directly retrieved complete note: protection, Phoenician analogues, deity or royal hyperbole, ultimate literal fulfillment in Jesus. | https://classic.net.bible.org/passage.php?passage=Isa+9%3A5%2C6 |
+
+Alexander source explicitly warns that its 1865 edition transcription is machine-read and unproofed, including Hebrew/Greek. Printed page verification pending; 1870 revised edition metadata https://biblia.com/api/plugins/embeddedpreview?historybuttons=false&layout=minimal&navigationbox=false&resourceName=LLS%3AISAALEXANDER01&sharebutton=false not a second independent work. Delitzsch German original pending. Skinner already in W13; NET already in W24; do not double count. Delitzsch and Alexander attest divergent theological construals, not proof of lexical exclusivity. Alexander's polemical attribution of motives to other interpreters is not adopted as evidence. Historical attributions to Hengstenberg, Hitzig, Knobel, Abarbanel, Lowth, Grotius and others remain leads until primary texts checked. Modern Motyer and Clendenen excerpts in https://www.preceptaustin.org/isaiah_9_commentary are secondary leads only. No blanket certification, no image originals, no certified 50+ bibliography. No new PR or MAIN changes.
