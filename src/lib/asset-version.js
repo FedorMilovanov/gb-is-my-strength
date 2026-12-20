@@ -38,7 +38,7 @@ export const ASSET_VERSIONS = {
   'js/reader-state.js': 'b5ffaed9',
   'js/scroll-perf.js': '454d6f7b',
   'js/search.js': '8804703d',
-  'js/site-utils.js': '1d1c72c3',
+  'js/site-utils.js': 'bdcce33e',
   'js/site.js': 'a5a89e28',
   'js/sw-register.js': '921dd6a2',
   'js/vosk-custom-terms.json': 'bf5ae0e3',

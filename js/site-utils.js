@@ -216,6 +216,14 @@
   }
 
   function forceUnlock() {
+    // Print preparation also runs on unlocked pages. A previous lock's
+    // savedScrollY is not a reason to reset an unrelated reading position.
+    if (!effectiveLocked() && !savedLockStyles &&
+        document.documentElement.getAttribute('data-scroll-locked') !== '1' &&
+        document.body.style.position !== 'fixed' &&
+        !document.body.classList.contains('no-scroll') &&
+        !document.body.classList.contains('ng-toc-lock') &&
+        !document.documentElement.classList.contains('cp-scroll-lock')) return;
     globalSources.clear();
     legacyLockActive = false;
     syncPublicState();
