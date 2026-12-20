@@ -372,6 +372,15 @@ async function nativeChecks(sample) {
  await page.mouse.click(badgePoint.x,badgePoint.y);
  await page.locator('#mobSpdBadge[aria-expanded="true"]').waitFor({state:'visible',timeout:4000});
  await page.keyboard.press('Escape');
+ // Escape must identify the visible rate, not outline the empty hit area beside Play.
+ const speedFocus=await page.locator('#mobSpdBadge').evaluate(button=>{
+  const chip=button.querySelector('.reader-mobile-speed-chip');
+  const ring=el=>getComputedStyle(el).outlineStyle!=='none' && parseFloat(getComputedStyle(el).outlineWidth)>=2;
+  return {focused:document.activeElement===button,emptyRing:ring(button),
+   visibleRate:!!chip?.textContent.trim() && chip.getBoundingClientRect().width>0 && ring(chip)};
+ });
+ assert.deepEqual(speedFocus,{focused:true,emptyRing:false,visibleRate:true},'speed focus must follow the painted rate');
+ item.native.speedFocus=speedFocus;
  const playHit=await page.locator('.reader-mobile-play').evaluate(el=>{
   const r=el.getBoundingClientRect(),x=r.left+r.width/2,y=r.top+r.height/2;
   return el.contains(document.elementFromPoint(x,y));

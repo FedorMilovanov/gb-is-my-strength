@@ -437,6 +437,15 @@ const page = config.pages[pageId];
        it steal Play taps: the separate 44px speed button owns rate changes. */
     pointer-events:none;cursor:default;
   }
+  /* The keyboard target is 44px wide, but the visible rate sits beside it.
+     On focus, outline the rate itself. Leave pointer and Play geometry alone. */
+  [data-gill-v16] .mobile-top-bar .reader-mobile-speed-badge:focus-visible:has(> .reader-mobile-speed-chip:not(:empty)) {
+    outline:none;
+  }
+  [data-gill-v16] .mobile-top-bar .reader-mobile-speed-badge:focus-visible > .reader-mobile-speed-chip {
+    outline:2px solid var(--color-text, currentColor);
+    outline-offset:1px;
+  }
   html.dark [data-gill-v16] .mobile-top-bar .reader-mobile-speed-chip {
     background:#c7a170;color:#191617;border-color:#312826;
     box-shadow:0 1px 5px rgba(0,0,0,.23);
