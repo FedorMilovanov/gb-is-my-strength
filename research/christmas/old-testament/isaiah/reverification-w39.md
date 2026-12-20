@@ -1,0 +1,12 @@
+# W39 — Greek textual forms and critical edition basis
+2026-12-20. Directly retrieved web excerpts.
+
+- https://www.septuagint.bible/-/hesaias-kephalaio-9 displays expanded Greek text at 9:6 including πατὴρ τοῦ μέλλοντος αἰῶνος. Edition provenance not established from retrieved excerpt.
+- https://greekdoc.com/DOCUMENTS/lxx-eng/isa09.html displays shorter text at 9:6, μεγάλης βουλῆς ἄγγελος. Edition provenance pending. These are digital presentations, not independently collated manuscripts.
+- NETS Esaias introduction https://septuaginta.uni-goettingen.de/static/ioscs/pdf/nets/33-esaias-nets.pdf#page=1 explicitly identifies Ziegler 1967 as Greek base, notes Vaticanus relatively less reliable for Isaiah and Alexandrinus as best available witness according to introduction. Do not infer individual variant priority solely from overall manuscript quality. Target verse in NETS and Ziegler apparatus not inspected in this wave.
+- https://sharperiron.org/article/isaiah-96-7-hebrew-text-ancient-versions reports expanded reading in A, Aleph, Q, Gamma, Lucianic recension and Hexapla, citing Rahlfs/Swete; secondary report only, exact witnesses, hands, order and asterisk must be checked in apparatus. No manuscript collation.
+- https://ntib.org/commentary/OT/Isaiah.html Adam Clarke reports De Rossi Abezer variant. His allegation of deliberate Jewish corruption is unsupported by retrieved evidence and must not be repeated as fact. Original De Rossi catalog pending.
+- https://api.pageplace.de/preview/DT0400.9780567345639_A23695209/preview-9780567345639_A23695209.pdf#page=164 academic excerpt notes disagreement on four/five names and cites Lipinski 1970 pp50–53, Zimmerli VT22 249–252, Schunck VT23 108–110. Bibliographic leads, not original articles read; book metadata pending.
+- NET https://classic.net.bible.org/passage.php?passage=Isa+9%3A5%2C6 note6 and https://classic.net.bible.org/verse.php?book=isa&chapter=9&verse=6 note5 reverified. Same work, no additional count.
+
+Conclusion: specify edition and numbering, distinguish reconstructed Old Greek, expanded readings and later revisions. No definitive apparatus or manuscript image verification yet. W31 uncommitted; consolidated bibliography pending. No new PR or MAIN changes.
