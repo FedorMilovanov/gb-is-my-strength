@@ -1909,11 +1909,8 @@ async function assertSpatialAtlasBrowserContract(browser, baseUrl) {
     for (const tc of audit.themeControls) {
       assert.ok(tc.width >= 36 && tc.height >= 36, `${label}: visible theme control undersized: ${JSON.stringify(tc)}`);
     }
-    const isMcpControl = c => c.cls.includes('mcp-');
     for (let i = 0; i < audit.globalControls.length; i++) {
       for (let j = i + 1; j < audit.globalControls.length; j++) {
-        // Shared chrome (.mcp-top vs #gbFloatingControls) owns its own clearance outside G09
-        if (isMcpControl(audit.globalControls[i]) !== isMcpControl(audit.globalControls[j])) continue;
         assert.equal(overlap(audit.globalControls[i], audit.globalControls[j]), false,
           `${label}: global chrome collision: ${audit.globalControls[i].text} vs ${audit.globalControls[j].text}`);
       }
