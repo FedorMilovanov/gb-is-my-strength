@@ -121,7 +121,7 @@
   '<div class="np-u-argon-right-heading"><strong>Аналитика</strong><span>Работа с текстом</span></div>'+
   '<div class="np-u-right-actions" role="group" aria-label="Инструменты панели">'+
   '<button type="button" id="npUHistoryButton" aria-label="История чтения" title="История чтения" aria-expanded="false" aria-controls="npUHistoryDrawer"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 12a9 9 0 1 0 3-6.7M3 3v5h5M12 7v5l3 2"/></svg></button>'+
-  '<button type="button" id="npULibraryButton" aria-label="Моя библиотека" title="Моя библиотека"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="4.5" height="15" rx="1"/><rect x="8" y="3" width="4.5" height="16" rx="1"/><path d="m14 5 4-1 4 14-4 1zM3 22h19M4.5 8H6m3.5-1H11"/></svg></button>'+
+  '<button type="button" id="npULibraryButton" aria-label="Моя библиотека" title="Моя библиотека"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 6c-2.5-2-5.5-2.5-9-1.5v14c3.5-1 6.5-.5 9 1.5 2.5-2 5.5-2.5 9-1.5v-14c-3.5-1-6.5-.5-9 1.5Z"/><path d="M12 6v14"/></svg></button>'+
   '<button type="button" id="npUCloseRight" aria-label="Свернуть панель «Аналитика»" title="Свернуть панель «Аналитика»">'+argonSvg('panel-right-close')+'</button></div>';
  root.querySelector('#npUResearch').setAttribute('aria-label','Аналитика');
  const historyDrawer=document.createElement('div');

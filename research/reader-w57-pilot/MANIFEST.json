@@ -38,8 +38,8 @@
     },
     {
       "name": "reader_universal_preview.js",
-      "sha256": "8083605b2ac950d8ab05604318156ecf70c5342a07186736f52150b30fb0b026",
-      "bytes": 158680
+      "sha256": "d3200b7c0bea924023d5f038edd5e9199bba3cecaf69237e3e9e947f5030395e",
+      "bytes": 158649
     },
     {
       "name": "reader_editorial_refinement.js",

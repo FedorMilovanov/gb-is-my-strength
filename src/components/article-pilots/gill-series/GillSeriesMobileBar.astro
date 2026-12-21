@@ -70,18 +70,6 @@ const page = config.pages[pageId];
   <ReaderMobilePlayGroup engine="series" slot="top-playback" />
 
   <Fragment slot="top-trailing">
-    <button
-      class="gb-icon reader-mobile-top-search"
-      type="button"
-      data-fc-action="search"
-      aria-label="Поиск по сайту"
-      title="Поиск по сайту"
-    >
-      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-        <circle cx="10.8" cy="10.8" r="6.4" />
-        <path d="m15.6 15.6 4.3 4.3" />
-      </svg>
-    </button>
     <ReaderMobileSettingsButton engine="series" top />
     <SaveButton class="mobile-top-save" tip="Сохранить" />
   </Fragment>
@@ -246,30 +234,6 @@ const page = config.pages[pageId];
 
   }
 
-  /* W124: on compact phones the seventh 44px action cannot coexist
-     with the Analytics target and all the original 44px buttons in one row.
-     Move the ONE existing favourite button into the bottom action cluster
-     (not a duplicate). Its canonical delegated data-fc-action="save"
-     continues to work, and resizing restores it to the top. */
-  function initGillCompactFavouritePlacement() {
-    const top = document.querySelector('.mobile-top-bar[data-gill-mobile-bar]');
-    const save = top?.querySelector('.mobile-top-save');
-    const bottomActions = document.querySelector('.mobile-bottom-bar[data-gill-mobile-bar] .reader-mobile-action-cluster');
-    if (!(top instanceof HTMLElement) || !(save instanceof HTMLButtonElement)
-        || !(bottomActions instanceof HTMLElement)) return;
-    const compact = window.matchMedia('(max-width:439px)');
-    const place = () => {
-      const parent = compact.matches ? bottomActions : top;
-      if (save.parentElement === parent) return;
-      const focused = document.activeElement === save;
-      if (compact.matches) parent.insertBefore(save, parent.querySelector('[data-action="print"]'));
-      else parent.appendChild(save);
-      if (focused) save.focus({ preventScroll:true });
-    };
-    place();
-    compact.addEventListener('change', place);
-  }
-
   /** W125: centre the VISIBLE Analytics icon+label between the right edge
    * of Home's SVG and the left edge of the painted Play ring. The rate badge
    * between the slot and Play is an invisible 44px hit target, not the visual
@@ -341,7 +305,6 @@ const page = config.pages[pageId];
 
   function boot() {
     initGillThemeSync();
-    initGillCompactFavouritePlacement();
     initGillAnalyticsOpticalAlignment();
     initGillMobileTopBarAutoHide();
 
@@ -536,44 +499,9 @@ const page = config.pages[pageId];
     opacity:0;transform:none;pointer-events:none;
   }
 }
-/* W124: Search lives beside Play, outside Analytics. One real 44px
-   accessible search target delegates to the existing Pagefind owner. */
-@media (max-width:84.999em) {
-  [data-gill-v16] .mobile-top-bar .reader-mobile-top-search {
-    box-sizing:border-box;display:grid;place-items:center;
-    flex:0 0 44px;width:44px;min-width:44px;
-    height:44px;min-height:44px;margin:0;padding:0;
-    border:0;border-radius:50%;box-shadow:none;background:transparent;
-    color:var(--gill-mobile-bar-ink,#291f1b);cursor:pointer;
-  }
-  [data-gill-v16] .mobile-top-bar .reader-mobile-top-search::before,
-  [data-gill-v16] .mobile-top-bar .reader-mobile-top-search::after {
-    content:none!important;display:none!important;
-  }
-  [data-gill-v16] .mobile-top-bar .reader-mobile-top-search svg {
-    display:block;width:19px;height:19px;fill:none;stroke:currentColor;
-    stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;
-  }
-  [data-gill-v16] .mobile-top-bar .reader-mobile-top-search:hover {
-    color:var(--gill-mobile-bar-gold,#a78252);
-  }
-  [data-gill-v16] .mobile-bottom-bar .reader-mobile-action-cluster > .mobile-top-save {
-    box-sizing:border-box;display:grid;place-items:center;
-    flex:0 0 44px;width:44px;min-width:44px;height:44px;min-height:44px;
-    margin:0;padding:0;border:0;border-radius:50%;box-shadow:none;
-    background:transparent;color:inherit;cursor:pointer;
-  }
-  [data-gill-v16] .mobile-bottom-bar .reader-mobile-action-cluster > .mobile-top-save svg {
-    display:block;width:19px;height:19px;stroke:currentColor;
-    /* The canonical .gb-save.is-saved CSS must remain free to fill the bookmark. */
-  }
-  [data-gill-v16] .mobile-bottom-bar .reader-mobile-action-cluster > .mobile-top-save:focus-visible {
-    outline:2px solid currentColor;outline-offset:-3px;
-  }
-}
-/* W126: one canonical 44px icon-centre grid for the complete top-right
-   group. No per-icon translations: Search, Settings and Save share the
-   same visual pitch; Play's larger 32px ring retains its intended size. */
+/* Preserve the accepted compact top-bar composition: Analytics owns Search;
+   Settings and the single Save action remain adjacent at the top. Keep the
+   same touch-target rhythm without introducing a separate Search icon. */
 @media (min-width:431px) and (max-width:84.999em) {
   [data-gill-v16] .mobile-top-bar {gap:2px!important;}
 }

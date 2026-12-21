@@ -127,6 +127,22 @@ Preserved as evidence: predecessor PR #2541 is closed and its branch remains int
 
 Final predecessor disposition: `SUPERSEDED_VERIFIED`.
 
+### 2026-12-20 — Reader W57 successor handoff in progress (not a closure record)
+
+Predecessor PR and observed head SHA: #2525 / `7fd57bba81f1bdf2329fd9a54ba673fdead7a05b` (`lane/system-reader-selection-safety-20261210`). The predecessor remains Draft/HOLD.
+
+Successor PR and handoff head SHA: pending. The active successor worktree is `arena/f4bdf44c-gb-is-my-strength`; no distinct successor PR head has been frozen yet, so this entry does not authorize or record replacement/closure.
+
+Unique predecessor material: the observed 38-path Reader/W57 implementation delta (route-gated static desktop delivery and rollback, source-backed ARGON composition and annotation behavior, shared native/mobile Reader chrome and quiz ownership, supporting accessibility/runtime changes, cache/version alignment, contracts and browser evidence scripts). At the transfer boundary this was 1,298 insertions and 291 deletions against `c0200e456a509fc445cf3243c86ef641698e2123`.
+
+Transferred: the current branch was fast-forwarded to the exact observed predecessor head without editing or rewriting its branch. The successor worktree additionally retains the requested short bronze current-part marker and ports the mobile quiz disclosure treatment into `GillMobileMarginalia.astro`; production-like `dist` remains generated-only and untracked. Source route contracts keep W57 on eligible Reader routes and retain native/excluded surfaces, including Nagornaya, outside desktop enrollment.
+
+Rejected with reason: none at this interim boundary. Route exclusions remain contractual; no blanket route enrollment is accepted.
+
+Preserved as evidence: PR #2525 and its predecessor branch remain intact and Draft/HOLD. Its description does not claim exact-head CI, owner screenshot sign-off, merge or production publication. Do not close it until a successor PR/head and the final transfer boundary are recorded and accepted.
+
+Final predecessor disposition: `ACTIVE_OR_IN_FLIGHT` pending successor implementation and owner acceptance; this interim entry is not `SUPERSEDED_VERIFIED`.
+
 ## 8. Decomposition signals
 
 Split a change when it contains independently mergeable or reversible units, unrelated purposes, different owners, or mixed product and governance/workflow changes.

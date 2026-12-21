@@ -41,6 +41,8 @@ const js = readFileSync(join(root, 'assets', 'reader_w57.js'), 'utf8');
 const annotations = readFileSync(join(root, 'assets', 'reader_w57_annotations.js'), 'utf8');
 const shell = readFileSync(join(root, 'preview.py'), 'utf8');
 const preview = readFileSync(join(root, 'assets', 'reader_universal_preview.js'), 'utf8');
+assert.match(preview, /id="npULibraryButton"[^>]*><svg[^>]*><path d="M12 6c-2\.5-2-5\.5-2\.5-9-1\.5v14c3\.5-1 6\.5-\.5 9 1\.5 2\.5-2 5\.5-2\.5 9-1\.5v-14c-3\.5-1-6\.5-\.5-9 1\.5Z"\/><path d="M12 6v14"\/><\/svg><\/button>/,
+  'Reader Library must retain the original open-book SVG, not the stacked-books substitute');
 const semanticContract=readFileSync(join(root,'assets','reader_universal_contract.js'),'utf8');
 const argonCss=readFileSync(join(root,'assets','reader_argon_first.css'),'utf8');
 assert.ok(semanticContract.includes("version:'1.1.0',articleRoot,inspect"),
