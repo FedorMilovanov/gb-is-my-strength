@@ -33,6 +33,10 @@
 import SaveButton from '@/components/ui/floating-cluster/SaveButton.astro';
 import MobileChromeShell from '../_shared/MobileChromeShell.astro';
 import ReaderMobileMenuTrigger from '../_shared/ReaderMobileMenuTrigger.astro';
+import { assetUrl } from '@/lib/asset-version';
+
+const searchRuntimeSrc = assetUrl('js/search.js');
+const searchPaletteCss = assetUrl('css/command-palette.css');
 import ReaderSpeedOptions from '../_shared/ReaderSpeedOptions.astro';
 import ReaderMobileActions from '../_shared/ReaderMobileActions.astro';
 import ReaderMobileSettingsButton from '../_shared/ReaderMobileSettingsButton.astro';
@@ -75,6 +79,8 @@ const page = config.pages[pageId];
       class="gb-icon reader-mobile-top-search"
       type="button"
       data-fc-action="search"
+      data-search-src={searchRuntimeSrc}
+      data-palette-css={searchPaletteCss}
       aria-label="Поиск по сайту"
       title="Поиск по сайту"
     >

@@ -37,10 +37,14 @@ const marginalia = read('src/components/article-pilots/gill-series/GillMobileMar
 // ── Mobile search stays in the top bar, never duplicated inside Analytics ────
 must(bar, 'class="gb-icon reader-mobile-top-search"', 'мобильная кнопка поиска сохранена в верхней панели');
 must(bar, 'data-fc-action="search"', 'мобильный поиск использует каноническое действие');
+must(bar, 'data-search-src={searchRuntimeSrc}', 'поиск загружает адресную версию канонического runtime');
+must(bar, 'data-palette-css={searchPaletteCss}', 'поиск гарантирует стили палитры при ленивой загрузке');
 must(bar, 'aria-label="Поиск по сайту"', 'мобильный поиск имеет доступное имя');
 must(bar, '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor"', 'у мобильного поиска есть встроенный SVG-значок');
 must(search, "[data-fc-action='search']", 'sitewide search owner обрабатывает data-fc-action="search"');
 mustNot(marginalia, 'gbr-marginalia-search', 'дубликат «Поиск по сайту» внутри вкладки «Аналитика»');
+must(marginalia, "refs.classList.add('gbr-scripture-group')", 'группа «Писание» адресно помечена для удаления верхней линии');
+must(marginalia, 'details.gbr-scripture-group {border-top:0!important;', 'у группы «Писание» удалена нежелательная верхняя линия');
 must(bar, "matchMedia('(max-width:363px)')", 'избранное остаётся в шапке при ширине 390px');
 must(bar, 'const targetCentre = (home.right + play.left) / 2', 'полная «Аналитика» оптически центрируется между Home и Play');
 must(bar, 'overflow:visible;text-overflow:clip;white-space:nowrap;', 'слово «Аналитика» не обрезается многоточием');
