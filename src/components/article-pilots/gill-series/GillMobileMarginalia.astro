@@ -1352,8 +1352,13 @@ html[data-reader-theme="dark"] #partTocOverlay :is(.gbr-scripture-source,.gbr-ma
     body[data-gbs2-series="dzhon-gill"] #partTocOverlay .gbat-foot { grid-area:4 / 1 / 5 / -1; }
   }
   /* The bottom Reader ring already owns progress on mobile; keep the TOC
-     header compact like the selected Gill sheet reference. */
+     header compact like the selected Gill sheet reference. The short-landscape
+     layout explicitly reserves a third header column for this caption, so do
+     not let the broad mobile hide rule erase that reachable status. */
   @media screen and (max-width:84.999em) {
     body[data-gbs2-series="dzhon-gill"] #partTocOverlay .toc-sheet__reading-progress { display:none !important; }
+  }
+  @media screen and (min-width:30em) and (max-width:84.999em) and (orientation:landscape) and (height < 390px) {
+    body[data-gbs2-series="dzhon-gill"] #partTocOverlay .toc-sheet__reading-progress { display:block !important; }
   }
 </style>

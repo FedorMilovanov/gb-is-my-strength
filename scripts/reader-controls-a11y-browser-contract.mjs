@@ -161,7 +161,6 @@ async function gillPlayOptics(page) {
       rateBadge: rect('.reader-mobile-speed-badge'),
       rateChip: rect('.reader-mobile-speed-chip'),
       settingsButton: rect('#mobSettingsBtn'),
-      searchButton: rect('.reader-mobile-top-search'),
       ringTrackWidth: getComputedStyle(el('.reader-mobile-play .gb-ember__ring-track')).strokeWidth,
       ringProgressWidth: getComputedStyle(el('.reader-mobile-play .gb-ember__ring-progress')).strokeWidth,
       ringProgressTransition: getComputedStyle(el('.reader-mobile-play .gb-ember__ring-progress')).transitionDuration,
@@ -174,11 +173,6 @@ async function gillPlayOptics(page) {
           badgeBackground:actual.backgroundColor,badgeBorder:actual.borderTopWidth};
       })(),
       settingsSvg: rect('#mobSettingsBtn svg'),
-      speedGapToSearch: (() => {
-        const chip=el('.reader-mobile-speed-chip')?.getBoundingClientRect();
-        const search=el('.reader-mobile-top-search')?.getBoundingClientRect();
-        return chip && search ? search.x-chip.right : -1;
-      })(),
       chipPointerHitsPlay: (() => {
         const chip=el('.reader-mobile-speed-chip');
         const play=el('.reader-mobile-play');
@@ -249,8 +243,8 @@ async function auditSlot(page, routeId, selectors, checks) {
     const after = await gillPlayOptics(page);
     const fixed = after && gillBefore.anchors.every((anchor, i) => {
       const later = after.anchors[i];
-      // Save legitimately lives in the bottom bar below 440px: both
-      // snapshots omit it from the TOP bar, which must not count as drift.
+      // Save remains in the top bar for the selected Gill composition; if a
+      // future responsive mode removes it from both snapshots, that is not drift.
       if (!anchor || !later) return !anchor && !later;
       return Math.abs(anchor.x - later.x) < .5 &&
         Math.abs(anchor.y - later.y) < .5;
@@ -263,29 +257,27 @@ async function auditSlot(page, routeId, selectors, checks) {
       { playTriangleSafe: gillBefore.playTriangleSafe,
         rateCenter: gillBefore.rateCenterClickable,
         paintedChipDelegatesToPlay: gillBefore.chipPointerHitsPlay });
-    // W124/W126: Keep independent physical 44px targets and DOM/tab order
-    // [speed, Play, Search, Settings, Save if room]. The rate echo touches
-    // only Play's painted lower arc; Search has its own complete hitbox.
-    record(checks, `${prefix}-31`, 'Gill rate then Play then Settings: distinct 44px controls and decorative rate echo',
-      gillBefore.compound?.width >= 87.5 && gillBefore.compound?.width <= 88.5 &&
+    // The selected Gill composition keeps Analytics in the flexible slot;
+    // the fixed playback cluster is rate then Play, followed by Settings/Save.
+    record(checks, `${prefix}-31`, 'Gill Analytics, rate, Play, Settings and Save preserve distinct reachable targets',
+      gillBefore.anchors[2]?.width >= 44 && gillBefore.compound?.width >= 87.5 && gillBefore.compound?.width <= 88.5 &&
       gillBefore.rateBadge?.width >= 43.5 && gillBefore.rateBadge?.width <= 44.5 &&
       gillBefore.rateBadge?.height >= 43.5 && gillBefore.rateBadge?.height <= 44.5 &&
       gillBefore.anchors[3]?.x - gillBefore.rateBadge?.x >= 43.5 &&
       gillBefore.anchors[3]?.x - gillBefore.rateBadge?.x <= 44.5 &&
       gillBefore.anchors[3]?.x >= gillBefore.rateBadge?.right - .5 &&
-      gillBefore.searchButton?.x >= gillBefore.anchors[3]?.right - .5 &&
-      gillBefore.searchButton?.x - gillBefore.anchors[3]?.right <= 4 &&
-      gillBefore.settingsButton?.x >= gillBefore.searchButton?.right - .5 &&
-      gillBefore.settingsButton?.x - gillBefore.searchButton?.right <= 4 &&
+      gillBefore.settingsButton?.x >= gillBefore.anchors[3]?.right - .5 &&
+      gillBefore.settingsButton?.x - gillBefore.anchors[3]?.right <= 4 &&
+      gillBefore.anchors[5]?.x >= gillBefore.settingsButton?.right - .5 &&
+      gillBefore.anchors[5]?.x - gillBefore.settingsButton?.right <= 4 &&
       gillBefore.rateChip?.x >= gillBefore.anchors[3]?.x - .5 &&
-      gillBefore.rateChip?.right <= gillBefore.searchButton?.x + .5 &&
+      gillBefore.rateChip?.right <= gillBefore.anchors[3]?.right + .5 &&
       gillBefore.rateChip?.bottom <= gillBefore.compound.bottom &&
       gillBefore.chipPointerHitsPlay && gillBefore.playTriangleSafe &&
       gillBefore.rateCenterClickable,
-      { compound: gillBefore.compound, play: gillBefore.anchors[3],
-        badge: gillBefore.rateBadge, chip: gillBefore.rateChip,
-        search: gillBefore.searchButton, settings: gillBefore.settingsButton,
-        chipDelegatesToPlay: gillBefore.chipPointerHitsPlay,
+      { compound: gillBefore.compound, analytics: gillBefore.anchors[2], play: gillBefore.anchors[3],
+        badge: gillBefore.rateBadge, chip: gillBefore.rateChip, settings: gillBefore.settingsButton,
+        save: gillBefore.anchors[5], chipDelegatesToPlay: gillBefore.chipPointerHitsPlay,
         playTriangleSafe: gillBefore.playTriangleSafe, rateCenterClickable: gillBefore.rateCenterClickable });
     record(checks, `${prefix}-32`, 'historical W77 fine golden progress ring with smooth transition',
       Number.parseFloat(gillBefore.ringTrackWidth) >= 2.9 && Number.parseFloat(gillBefore.ringTrackWidth) <= 3.1 &&
@@ -299,15 +291,14 @@ async function auditSlot(page, routeId, selectors, checks) {
       gillBefore.speedPseudoPaint?.badgeBorder === '0px' &&
       ['transparent','rgba(0, 0, 0, 0)'].includes(gillBefore.speedPseudoPaint?.badgeBackground),
       gillBefore.speedPseudoPaint);
-    record(checks, `${prefix}-35`, 'rate chip sits on lower-right ring arc, with compact clear Settings spacing',
-      // The 24px badge tucks 4px left to meet the newly smaller 29px ring;
-      // its hitbox remains the separate 44px rate button.
+    record(checks, `${prefix}-35`, 'rate chip stays on Play lower-right arc without covering the adjacent Settings target',
       gillBefore.rateChip?.x - gillBefore.anchors[3]?.x >= 15 &&
       gillBefore.rateChip?.x - gillBefore.anchors[3]?.x <= 18 &&
       gillBefore.rateChip?.bottom - gillBefore.ring?.bottom <= 6 &&
-      gillBefore.speedGapToSearch >= 0 && gillBefore.speedGapToSearch <= 12 &&
-      gillBefore.rateChip?.right <= gillBefore.searchButton?.x + .5,
-      {chip:gillBefore.rateChip,ring:gillBefore.ring,paintedGap:gillBefore.speedGapToSearch});
+      gillBefore.rateChip?.right <= gillBefore.anchors[3]?.right + .5 &&
+      gillBefore.settingsButton?.x >= gillBefore.anchors[3]?.right - .5 &&
+      gillBefore.settingsButton?.x - gillBefore.anchors[3]?.right <= 4,
+      {chip:gillBefore.rateChip,ring:gillBefore.ring,play:gillBefore.anchors[3],settings:gillBefore.settingsButton});
     record(checks, `${prefix}-30`, 'painted 1x chip is visual only; tap on its Play-side arc targets Play',
       gillBefore?.chipPointerHitsPlay === true,{ chipDelegatesToPlay:gillBefore?.chipPointerHitsPlay });
     record(checks, `${prefix}-26`, 'Play uses exactly one SVG progress ring without duplicate CSS border or shadow',
@@ -482,7 +473,7 @@ async function auditMobile(browser, origin, routeInfo) {
         const settings = top?.querySelector('#mobSettingsBtn');
         const play = top?.querySelector('.reader-mobile-play-group')?.getBoundingClientRect();
         const gear = settings?.getBoundingClientRect();
-        const search = top?.querySelector('.reader-mobile-top-search')?.getBoundingClientRect();
+        const analytics = top?.querySelector('[data-gill-marginalia-open]')?.getBoundingClientRect();
         const saveNode = document.querySelector('.mobile-top-save');
         const save = saveNode?.getBoundingClientRect();
         const saveBelow = Boolean(saveNode && bottom?.contains(saveNode));
@@ -493,10 +484,10 @@ async function auditMobile(browser, origin, routeInfo) {
           top: Boolean(settings), bottom: Boolean(bottom?.querySelector('#mobSettingsBtn')),
           controls: settings?.getAttribute('aria-controls'), label: settings?.getAttribute('aria-label'),
           target: Boolean(document.getElementById('gillSettingsOverlay')),
-          order: Boolean(play && search && gear && save &&
-            search.x >= play.right - 1 && search.x - play.right <= 4 &&
-            gear.x >= search.right - 1 && gear.x - search.right <= 4 &&
-            (saveBelow || (save.x >= gear.right - 1 && save.x - gear.right <= 4))),
+          order: Boolean(play && analytics && gear && save &&
+            analytics.right <= play.x + .5 &&
+            gear.x >= play.right - 1 && gear.x - play.right <= 4 &&
+            save.x >= gear.right - 1 && save.x - gear.right <= 4),
           saveBelow, save44: Boolean(save && save.width >= 44 && save.height >= 44),
           saveCount: document.querySelectorAll('.mobile-top-save').length,
           target44: Boolean(gear && gear.width >= 44 && gear.height >= 44),
@@ -515,15 +506,15 @@ async function auditMobile(browser, origin, routeInfo) {
           overflow: document.documentElement.scrollWidth - innerWidth,
         };
       });
-      record(checks, 'gill-mobile-10', 'one Settings follows Play then Search, with one reachable Save',
+      record(checks, 'gill-mobile-10', 'compact Analytics, rate, Play, Settings and Save targets remain in their approved order',
         placement.count === 1 && placement.top && !placement.bottom &&
         placement.order && placement.target44 && placement.save44 &&
-        placement.saveCount === 1 && placement.saveBelow, placement);
+        placement.saveCount === 1 && !placement.saveBelow, placement);
       record(checks, 'gill-mobile-11', 'settings shares existing reader dialog and accessible name',
         placement.controls === 'gillSettingsOverlay' && placement.target && Boolean(placement.label), placement);
-      record(checks, 'gill-mobile-12', 'chapter remains readable with one 44px Save and independent 44px PDF/share',
+      record(checks, 'gill-mobile-12', 'chapter remains readable with top Save and independent 44px PDF/share',
         placement.chapterWidth >= placement.minChapterWidth && placement.chapterHeight >= 44 &&
-        placement.chapterHasText && placement.saveBelow && placement.save44 &&
+        placement.chapterHasText && !placement.saveBelow && placement.save44 &&
         placement.dockActions === 2 && placement.dockTargets44 &&
         placement.library && placement.overflow === 0, placement);
 
@@ -535,25 +526,26 @@ async function auditMobile(browser, origin, routeInfo) {
         const rate = bar?.querySelector('#mobSpdBadge');
         const play = bar?.querySelector('.reader-mobile-play');
         const settings = bar?.querySelector('#mobSettingsBtn');
-        const search = bar?.querySelector('.reader-mobile-top-search');
+        const analytics = bar?.querySelector('[data-gill-marginalia-open]');
         const chip = bar?.querySelector('.reader-mobile-speed-chip');
-        if (!rate || !play || !settings || !search || !chip) return null;
+        if (!rate || !play || !settings || !analytics || !chip) return null;
         const r = rate.getBoundingClientRect(), p = play.getBoundingClientRect();
-        const s = settings.getBoundingClientRect(), se = search.getBoundingClientRect();
+        const s = settings.getBoundingClientRect(), a = analytics.getBoundingClientRect();
         const c = chip.getBoundingClientRect();
         const ownerAt = (x, y) => {
           const b = document.elementFromPoint(x, y)?.closest('button');
           return b?.id || b?.getAttribute('data-fc-action') || '';
         };
         return {
-          widths: [r.width, p.width, se.width, s.width],
-          heights: [r.height, p.height, se.height, s.height],
+          widths: [r.width, p.width, a.width, s.width],
+          heights: [r.height, p.height, a.height, s.height],
           inline: Math.abs(r.right - p.left) <= .5 &&
-            se.x >= p.right - .5 && se.x - p.right <= 4 &&
-            s.x >= se.right - .5 && s.x - se.right <= 4,
-          chipInBounds: c.right <= se.left + .5 && c.left >= p.left - .5,
+            a.right <= r.x + .5 && r.x - a.right <= 1 &&
+            s.x >= p.right - .5 && s.x - p.right <= 4,
+          chipInBounds: c.left >= p.x - .5 && c.right <= p.right + .5,
           rateOwner: ownerAt(r.x + r.width / 2, r.y + r.height / 2),
           playOwner: ownerAt(p.x + p.width / 2, p.y + p.height / 2),
+          analyticsOwner: (() => { const hit=document.elementFromPoint(a.x+a.width/2,a.y+a.height/2); return hit===analytics || analytics.contains(hit); })(),
           gearOwner: ownerAt(s.x + 2, s.y + s.height / 2),
           chipOwner: ownerAt(c.x + c.width / 2, c.y + c.height / 2),
           chipPointerEvents: getComputedStyle(chip).pointerEvents,
@@ -563,9 +555,10 @@ async function auditMobile(browser, origin, routeInfo) {
           ringStroke: Number(getComputedStyle(play.querySelector('.gb-ember__ring-progress')).strokeWidth.replace('px','')),
         };
       });
-      record(checks, 'gill-mobile-13', 'rate Play Search Settings remain distinct 44px targets with safe speed echo',
+      record(checks, 'gill-mobile-13', 'Analytics, rate, Play and Settings retain distinct 44px targets with safe speed echo',
         Boolean(tight && tight.widths.every(v => v >= 44) && tight.heights.every(v => v >= 44) &&
           tight.inline && tight.chipInBounds &&
+          tight.analyticsOwner === true &&
           tight.rateOwner === 'mobSpdBadge' && tight.playOwner === 'play' &&
           tight.gearOwner === 'mobSettingsBtn' && tight.chipOwner === 'play' &&
           tight.chipPointerEvents === 'none' &&
@@ -862,44 +855,34 @@ async function auditGillVisibleGaps(browser, origin, width) {
       {waitUntil:'load',timeout:45000});
     const metrics=await page.evaluate(()=>{
       const bar=document.querySelector('.mobile-top-bar[data-gill-mobile-bar]');
-      const play=bar?.querySelector('.reader-mobile-play');
-      const search=bar?.querySelector('.reader-mobile-top-search');
-      const settings=bar?.querySelector('#mobSettingsBtn');
-      const bookmark=document.querySelector('.mobile-top-save');
-      const ink=e=>e?.getBoundingClientRect();
-      const ring=ink(play?.querySelector('.gb-ember__ring-track'));
-      const glass=ink(search?.querySelector('svg'));
-      const gear=ink(settings?.querySelector('svg'));
-      const book=ink(bookmark?.querySelector('svg'));
-      if(!bar||!ring||!glass||!gear||!book||!bookmark)return null;
-      const center=r=>(r.left+r.right)/2;
-      const pr=ink(play),sr=ink(search),gr=ink(settings),br=ink(bookmark);
-      const pitch1=center(glass)-center(ring);
-      const pitch2=center(gear)-center(glass);
-      const saveTop=bar.contains(bookmark);
-      const pitch3=saveTop?center(book)-center(gear):null;
+      const nodes={back:bar?.querySelector('#mobBackBtn'),home:bar?.querySelector('#mobHomeBtn'),
+        analytics:bar?.querySelector('[data-gill-marginalia-open]'),rate:bar?.querySelector('#mobSpdBadge'),
+        play:bar?.querySelector('.reader-mobile-play'),settings:bar?.querySelector('#mobSettingsBtn'),
+        save:bar?.querySelector('.mobile-top-save')};
+      if(!bar||Object.values(nodes).some(node=>!node))return null;
+      const rects=Object.fromEntries(Object.entries(nodes).map(([key,node])=>{
+        const r=node.getBoundingClientRect();return [key,{x:r.x,right:r.right,y:r.y,bottom:r.bottom,width:r.width,height:r.height}];
+      }));
       const owner=el=>{
-        const r=ink(el);
-        return !!r && r.width>=43.5 && r.height>=43.5 &&
-          document.elementFromPoint(center(r),(r.top+r.bottom)/2)?.closest('button')===el;
+        const r=el.getBoundingClientRect();
+        const hit=document.elementFromPoint((r.left+r.right)/2,(r.top+r.bottom)/2);
+        return r.width>=43.5&&r.height>=43.5&&
+          (hit===el||el.contains(hit)||hit?.closest('button,a')===el);
       };
-      return {pitch1,pitch2,pitch3,saveTop,
-        ringCentered:Math.abs(center(ring)-center(pr))<.5,
-        searchCentered:Math.abs(center(glass)-center(sr))<.5,
-        settingsCentered:Math.abs(center(gear)-center(gr))<.5,
-        playHit:owner(play),searchHit:owner(search),settingsHit:owner(settings),saveHit:owner(bookmark),
-        properOrder:pr.right<=sr.left+1&&sr.right<=gr.left+1&&(!saveTop||gr.right<=br.left+1),
+      const pitch=(a,b)=>Math.abs((rects[b].x+rects[b].right)/2-(rects[a].x+rects[a].right)/2);
+      return {rects,pitches:[pitch('rate','play'),pitch('play','settings'),pitch('settings','save')],
+        hits:Object.fromEntries(Object.entries(nodes).map(([key,node])=>[key,owner(node)])),
+        ordered:rects.back.right<=rects.home.x+1&&rects.home.right<=rects.analytics.x+1&&
+          rects.analytics.right<=rects.rate.x+1&&rects.rate.right<=rects.play.x+1&&
+          rects.play.right<=rects.settings.x+1&&rects.settings.right<=rects.save.x+1,
+        contained:Object.values(rects).every(r=>r.x>=-1&&r.right<=innerWidth+1&&r.y>=0&&r.bottom<=innerHeight),
         overflow:document.documentElement.scrollWidth-document.documentElement.clientWidth};
     });
     record(checks,'gill-visual-spacing-'+width,
-      'current Play Search Settings Save icon centres have one uniform pitch and real 44px hits',
-      response?.status()===200&&Boolean(metrics&&
-        metrics.pitch1>=43&&metrics.pitch1<=48&&
-        Math.abs(metrics.pitch1-metrics.pitch2)<=1&&
-        (metrics.pitch3===null||Math.abs(metrics.pitch2-metrics.pitch3)<=1)&&
-        metrics.saveTop===(width>=440)&&metrics.properOrder&&
-        metrics.ringCentered&&metrics.searchCentered&&metrics.settingsCentered&&
-        metrics.playHit&&metrics.searchHit&&metrics.settingsHit&&metrics.saveHit&&metrics.overflow===0),metrics);
+      'approved Analytics and playback controls retain ordered, visible 44px hit targets',
+      response?.status()===200&&Boolean(metrics&&metrics.ordered&&metrics.contained&&
+        Object.values(metrics.hits).every(Boolean)&&metrics.pitches.every(value=>value>=43&&value<=48)&&
+        Math.max(...metrics.pitches)-Math.min(...metrics.pitches)<=2&&metrics.overflow===0),metrics);
     return {caseId:'gill-spacing-'+width,checks};
   } finally {await context.close()}
 }
