@@ -32,13 +32,21 @@ const rail = read('src/components/article-pilots/gill-series/GillSeriesRail.astr
 const settings = read('src/components/article-pilots/_shared/ReaderMobileSettingsButton.astro');
 const chrome = read('src/components/article-pilots/_shared/series/SeriesReaderChrome.astro');
 const search = read('js/search.js');
+const marginalia = read('src/components/article-pilots/gill-series/GillMobileMarginalia.astro');
 
-// ── Mobile search stays visible and delegates to the sitewide search owner ────
+// ── Mobile search stays in the top bar, never duplicated inside Analytics ────
 must(bar, 'class="gb-icon reader-mobile-top-search"', 'мобильная кнопка поиска сохранена в верхней панели');
 must(bar, 'data-fc-action="search"', 'мобильный поиск использует каноническое действие');
 must(bar, 'aria-label="Поиск по сайту"', 'мобильный поиск имеет доступное имя');
 must(bar, '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor"', 'у мобильного поиска есть встроенный SVG-значок');
 must(search, "[data-fc-action='search']", 'sitewide search owner обрабатывает data-fc-action="search"');
+mustNot(marginalia, 'gbr-marginalia-search', 'дубликат «Поиск по сайту» внутри вкладки «Аналитика»');
+must(bar, "matchMedia('(max-width:363px)')", 'избранное остаётся в шапке при ширине 390px');
+must(bar, 'const targetCentre = (home.right + play.left) / 2', 'полная «Аналитика» оптически центрируется между Home и Play');
+mustNot(bar, 'slot.getBoundingClientRect()', 'clamp слота, который утягивал «Аналитику» влево');
+must(bar, 'translate:3.5px 0;', 'лупа оптически уравнивает видимый зазор с Play и Settings');
+must(marginalia, 'global track is top/bottom anchored', 'полоса текущей римской части следует за раскрытой высотой оглавления');
+mustNot(marginalia, 'height:38px;', 'обрезанная короткая полоса у римской цифры');
 
 // ── Sitewide two-state theme control remains on the desktop rail ──────────────
 must(rail, 'class="gb-icon gb-theme-toggle"', 'канонический .gb-theme-toggle присутствует в рейле');

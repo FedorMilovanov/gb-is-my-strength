@@ -6,9 +6,10 @@
  *     «Аналитика» (opens research tab INSIDE native Part TOC) → canonical
  *     round PlayEmber and the original #83439219 IN-SLOT speed strip + tiny selected-rate
  *     echo → Search SVG → Settings → Save. «Аналитика» yields its place
- *     to the speed rail. At ≤439px the original Save element moves to the
- *     bottom actions, preserving 44px targets; there is no Learning sheet.
- *     One canonical speedSlot and one canonical Pagefind owner.
+ *     to the speed rail. Save stays in this top row at 390px; only the
+ *     physically narrower <364px fallback moves it to the bottom so the
+ *     remaining 44px targets still fit. One canonical speedSlot and one
+ *     canonical Pagefind owner.
  *     Auto-hides on scroll-down, reveals on scroll-up; stays pinned while
  *     any Gill sheet, the in-slot speed strip or TTS playing/paused
  *     (initGillMobileTopBarAutoHide below implements the exact
@@ -246,18 +247,16 @@ const page = config.pages[pageId];
 
   }
 
-  /* W124: on compact phones the seventh 44px action cannot coexist
-     with the Analytics target and all the original 44px buttons in one row.
-     Move the ONE existing favourite button into the bottom action cluster
-     (not a duplicate). Its canonical delegated data-fc-action="save"
-     continues to work, and resizing restores it to the top. */
+  /* Keep the approved four-icon trailing group in the top bar at 390px.
+     Only below the physical 8 × 44px targets + 12px safe padding threshold
+     does the existing Save button move to the lower action row. */
   function initGillCompactFavouritePlacement() {
     const top = document.querySelector('.mobile-top-bar[data-gill-mobile-bar]');
     const save = top?.querySelector('.mobile-top-save');
     const bottomActions = document.querySelector('.mobile-bottom-bar[data-gill-mobile-bar] .reader-mobile-action-cluster');
     if (!(top instanceof HTMLElement) || !(save instanceof HTMLButtonElement)
         || !(bottomActions instanceof HTMLElement)) return;
-    const compact = window.matchMedia('(max-width:439px)');
+    const compact = window.matchMedia('(max-width:363px)');
     const place = () => {
       const parent = compact.matches ? bottomActions : top;
       if (save.parentElement === parent) return;
@@ -290,7 +289,6 @@ const page = config.pages[pageId];
     const homeSvg = homeInk as SVGElement;
     const ringSvg = playInk as SVGElement;
     const analyticsSvg = iconInk as SVGElement;
-    const slot = button.closest('.mobile-top-slot') as HTMLElement | null;
     let currentShift = 0;
     let queued = false;
     function align() {
@@ -302,24 +300,13 @@ const page = config.pages[pageId];
       const labelVisible = labelInk instanceof HTMLElement
         && getComputedStyle(labelInk).display !== 'none'
         && !!labelInk.getClientRects().length;
-      const labelRect = labelVisible ? labelInk.getBoundingClientRect() : null;
-      const left = Math.min(icon.left, labelRect?.left ?? icon.left);
-      const right = Math.max(icon.right, labelRect?.right ?? icon.right);
-      // Use the same optical centre as W125, but never let painted text
-      // protrude into the neighbouring 44px speed target. This is a real
-      // containment constraint, not a fixed per-breakpoint pixel nudge.
-      const naturalCentre = (left + right) / 2 - currentShift;
+      const right = labelVisible ? labelInk.getBoundingClientRect().right : icon.right;
+      // Preserve W125's accepted optical target: centre the visible Analytics
+      // glyph and full label between the Home icon and the painted Play ring.
+      // The 44px hit targets remain fixed; only the pointer-transparent ink moves.
+      const naturalCentre = (icon.left + right) / 2 - currentShift;
       const targetCentre = (home.right + play.left) / 2;
-      let desiredShift = targetCentre - naturalCentre;
-      if (slot) {
-        const bounds = slot.getBoundingClientRect();
-        const minShift = bounds.left + 1 - (left - currentShift);
-        const maxShift = bounds.right - 1 - (right - currentShift);
-        if (minShift <= maxShift) {
-          desiredShift = Math.max(minShift, Math.min(maxShift, desiredShift));
-        }
-      }
-      const nextShift = Math.round(desiredShift * 100) / 100;
+      const nextShift = Math.round((targetCentre - naturalCentre) * 100) / 100;
       if (Number.isFinite(nextShift) && Math.abs(nextShift - currentShift) > 0.25) {
         currentShift = nextShift;
         button.style.setProperty('--gb-analytics-ink-shift', currentShift + 'px');
@@ -553,6 +540,10 @@ const page = config.pages[pageId];
   [data-gill-v16] .mobile-top-bar .reader-mobile-top-search svg {
     display:block;width:19px;height:19px;fill:none;stroke:currentColor;
     stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;
+    /* The 32px Play ring is 14px wider than the 18px Settings glyph.
+       Shift only the search ink by (32px − 18px) / 4 = 3.5px,
+       making the visible gaps on either side match; its 44px hitbox stays fixed. */
+    translate:3.5px 0;
   }
   [data-gill-v16] .mobile-top-bar .reader-mobile-top-search:hover {
     color:var(--gill-mobile-bar-gold,#a78252);
@@ -565,7 +556,6 @@ const page = config.pages[pageId];
   }
   [data-gill-v16] .mobile-bottom-bar .reader-mobile-action-cluster > .mobile-top-save svg {
     display:block;width:19px;height:19px;stroke:currentColor;
-    /* The canonical .gb-save.is-saved CSS must remain free to fill the bookmark. */
   }
   [data-gill-v16] .mobile-bottom-bar .reader-mobile-action-cluster > .mobile-top-save:focus-visible {
     outline:2px solid currentColor;outline-offset:-3px;
@@ -614,9 +604,10 @@ const page = config.pages[pageId];
     }
   }
 }
-/* At 320px the compact row has seven independent 44px targets (308px):
-   Back, Home, Analytics, Speed, Play, Search, Settings. The single Save
-   action is preserved in the bottom row until ≥440px. No target shrinks. */
+/* At the narrow 320px floor, seven independent 44px targets (308px) remain
+   in the top row: Back, Home, Analytics, Speed, Play, Search, Settings.
+   Save moves down only below 365px; at 390px all four trailing actions stay
+   in the header. No touch target is reduced. */
 @media (max-width:430px) {
   [data-gill-v16] .mobile-top-bar {
     gap:clamp(0px,calc(5vw - 16px),4px) !important;
