@@ -1080,6 +1080,7 @@ try{
   await snap(d.page,'desktop-dark');
   // Exercise the real hover and the CSS playback states without starting
   // synthesis in a visual test. Leave keyboard focus and SVG progress intact.
+  await d.page.emulateMedia({reducedMotion:'no-preference'});
   const play=d.page.locator('.gbs-rail-playwrap .gb-ember:visible');
   const paint=()=>play.evaluate(button=>{
    const style=getComputedStyle(button);
@@ -1094,6 +1095,7 @@ try{
   try{
    for(const state of ['playing','paused']){
     await play.evaluate((button,state)=>button.setAttribute('data-state',state),state);
+    assert.equal(await play.evaluate(el=>getComputedStyle(el).animationName),'none','no pulsing Play halo');
     assert.deepEqual(await paint(),['none','none','none'],'dark Play '+state);
     assert.ok(await play.locator('.gb-ember__ring-svg').isVisible(),'progress ring remains visible');
    }
