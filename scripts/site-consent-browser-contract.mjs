@@ -656,11 +656,25 @@ const server = http.createServer((req, res) => {
       await mobilePage.locator('.gb-consent__card').waitFor({ state: 'visible' });
       const geometry = await mobilePage.evaluate(() => {
         const card = document.querySelector('.gb-consent__card').getBoundingClientRect();
-        const decline = [...document.querySelectorAll('.gb-consent__actions button')].find(button => button.textContent.trim() === 'Отклонить').getBoundingClientRect();
-        return { cardLeft: card.left, cardRight: card.right, cardWidth: card.width, declineHeight: decline.height, innerWidth, scrollWidth: document.documentElement.scrollWidth };
+        const actions = [...document.querySelectorAll('.gb-consent__actions button')].map(button => {
+          const { left, top, width, height } = button.getBoundingClientRect();
+          const target = document.elementFromPoint(left + width / 2, top + height / 2);
+          return {
+            width, height,
+            reachable: button.contains(target) && !button.disabled,
+            fits: button.scrollWidth <= button.clientWidth && button.scrollHeight <= button.clientHeight,
+          };
+        });
+        return { cardLeft: card.left, cardRight: card.right, cardWidth: card.width, cardHeight: card.height,
+          actions, innerWidth, scrollWidth: document.documentElement.scrollWidth };
       });
       assert.ok(geometry.cardWidth > 0 && geometry.cardLeft >= 0 && geometry.cardRight <= viewport.width, 'consent banner fits mobile viewport: ' + viewport.width);
-      assert.ok(geometry.declineHeight >= 44, 'decline target remains at least 44px high: ' + viewport.width);
+      assert.ok(geometry.cardHeight <= viewport.height / 2, 'consent card takes at most half the viewport: ' + geometry.cardHeight + 'px at ' + viewport.width);
+      assert.equal(geometry.actions.length, 3, 'all consent choices remain available');
+      for (const action of geometry.actions) {
+        assert.ok(action.height >= 44 && action.width >= 44 && action.reachable && action.fits, 'visible, unclipped mobile action: ' + JSON.stringify(action));
+        assert.ok(Math.abs(action.width - geometry.actions[0].width) < 1, 'equal width for refusal and consent');
+      }
       assert.equal(geometry.scrollWidth, geometry.innerWidth, 'consent UI introduces no horizontal overflow: ' + viewport.width);
       assert.equal(hits.length, mobileHitBaseline, 'no provider transport before mobile choice: ' + viewport.width);
       await mobilePage.getByRole('button', { name: 'Отклонить' }).click();
