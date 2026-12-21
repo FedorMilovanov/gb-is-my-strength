@@ -454,6 +454,9 @@ const page = config.pages[pageId];
     translate:var(--gb-analytics-ink-shift,0px) 0;
     pointer-events:none;
   }
+  [data-gill-v16] .mobile-top-bar .mobile-top-slot .reader-mobile-menu-trigger span {
+    flex:0 0 auto;max-width:none;overflow:visible;text-overflow:clip;white-space:nowrap;
+  }
   @media(max-width:374px) {
     [data-gill-v16] .mobile-top-bar .mobile-top-slot .reader-mobile-menu-trigger span {
       display:none;

@@ -43,6 +43,7 @@ must(search, "[data-fc-action='search']", 'sitewide search owner обрабат�
 mustNot(marginalia, 'gbr-marginalia-search', 'дубликат «Поиск по сайту» внутри вкладки «Аналитика»');
 must(bar, "matchMedia('(max-width:363px)')", 'избранное остаётся в шапке при ширине 390px');
 must(bar, 'const targetCentre = (home.right + play.left) / 2', 'полная «Аналитика» оптически центрируется между Home и Play');
+must(bar, 'overflow:visible;text-overflow:clip;white-space:nowrap;', 'слово «Аналитика» не обрезается многоточием');
 mustNot(bar, 'slot.getBoundingClientRect()', 'clamp слота, который утягивал «Аналитику» влево');
 must(bar, 'translate:3.5px 0;', 'лупа оптически уравнивает видимый зазор с Play и Settings');
 must(marginalia, 'global track is top/bottom anchored', 'полоса текущей римской части следует за раскрытой высотой оглавления');
