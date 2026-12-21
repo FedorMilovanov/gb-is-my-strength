@@ -261,6 +261,7 @@ html.dark .gb-theme-toggle .theme-icon-moon { opacity: 1; transform: rotate(0) s
   isolation: isolate;
   cursor: pointer;
   color: var(--color-text, #1a1a1a);
+  --gb-play-emphasis: drop-shadow(0 0 7px color-mix(in srgb, var(--color-accent-gold-bright, #d8aa6d) 42%, transparent));
   width: var(--ember-size);
   height: var(--ember-size);
   border-radius: 50%;
@@ -418,8 +419,11 @@ html.dark .gb-theme-toggle .theme-icon-moon { opacity: 1; transform: rotate(0) s
   50%      { opacity: 0.5; }
 }
 
-/* One dark-theme accent; glow stays within ::before and the SVG progress ring. */
+/* One ink color for the glyph and progress. Keep feedback inside the ring,
+   including hover, rate selection and playback. Preserve the focus outline. */
+html.dark .gb-ember::before { background: rgb(238 208 147 / 10%); }
 html.dark .gb-ember {
+  --gb-play-emphasis: none;
   --ring-color: #eed093;
   color: #eed093;
   box-shadow: none;
@@ -1018,7 +1022,7 @@ html.dark [data-gill-v16] .gbs-rail-playwrap .gbs-rail-ember{--ring-color:var(--
 html.dark [data-gill-v16] .gbs-rail-spdbadge{
   background:linear-gradient(135deg,var(--color-accent-gold,#b8936a),#eed093);
   color:#0e1116;
-  box-shadow:0 2px 8px rgba(216,176,104,.3);
+  box-shadow:none;
 }
 /* Tiny confirmation bounce on value change — same spring timing the site
    already uses for the Save-button bump (gb-save-bounce), so it feels like
@@ -4713,7 +4717,7 @@ html.dark [data-gill-v16] .mobile-top-bar {
 /* rail-foot gear shows only on desktop (mobile bar has its own gear, hidden on
    desktop via .mobile-*-bar display:none in the same breakpoint). */
 @media (max-width: 84.999em) {
-  [data-gill-v16] #railSettingsBtn { display: none; }
+  body:not(.np-u-native-series-rail) [data-gill-v16] #railSettingsBtn { display: none; }
 }
 
 /* =========================================================
@@ -5179,14 +5183,14 @@ html.dark .gb-ember-wrap > .gb-ember-speed-echo {
   background: linear-gradient(135deg, var(--color-accent-gold, #b8936a), #eed093);
   border-color: rgba(255,255,255,.16);
   color: #0e1116;
-  box-shadow: 0 2px 8px rgba(216,176,104,.27);
+  box-shadow: none;
 }
 /* Reserve the luminous emphasis for a real interactive state, not idle. */
 .gb-ember-wrap > .gb-ember[data-state="playing"],
 .gb-ember-wrap > .gb-ember[data-state="paused"],
 .gb-ember-wrap > .gb-ember[data-speed-confirm="true"],
 .gb-ember-wrap:has(> .gb-ember-expand.is-open) > .gb-ember {
-  filter: drop-shadow(0 0 7px color-mix(in srgb, var(--color-accent-gold-bright, #d8aa6d) 42%, transparent));
+  filter: var(--gb-play-emphasis);
 }
 :where(.gb-ember-expand__btn.is-active,
        .mobile-speed[aria-checked="true"],
@@ -5202,8 +5206,8 @@ html.dark .gb-ember-wrap > .gb-ember-speed-echo {
    retaining their inline slot-swaps rather than a bloom pill. */
 :where([data-gb-speed-custom], [data-fc-speed-mode="inline"])
   .gb-ember:is([data-state="playing"], [data-state="paused"], [data-speed-confirm="true"]) {
-  filter: drop-shadow(0 0 7px color-mix(in srgb, var(--color-accent-gold-bright, #d8aa6d) 42%, transparent));
+  filter: var(--gb-play-emphasis);
 }
 :where([data-gb-speed-custom], [data-fc-speed-mode="inline"]).speed-open .gb-ember {
-  filter: drop-shadow(0 0 7px color-mix(in srgb, var(--color-accent-gold-bright, #d8aa6d) 42%, transparent));
+  filter: var(--gb-play-emphasis);
 }

@@ -123,6 +123,7 @@ const { controls } = Astro.props;
       },{capture:true});
       document.addEventListener('keydown',e=>{if(open&&e.key==='Escape'){e.preventDefault();close(true)}});
       window.matchMedia('(min-width:1360px)').addEventListener('change',()=>close());
+      window.matchMedia('(min-width:1121px)').addEventListener('change',()=>close());
       rail.querySelector<HTMLButtonElement>('[data-reader-rail-toggle]')?.addEventListener('click',()=>close());
     }
   };

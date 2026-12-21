@@ -202,6 +202,35 @@ async function summaryOwnershipChecks(browser,engine){
  }
 }
 
+// The same Product rail must remain the visible owner through 1359/1360.
+// A centered text box is insufficient: compare the ink in the rendered pill.
+async function seriesChrome(page){
+ await page.evaluate(()=>document.fonts.ready);
+ const rail=page.locator('.gbs2-world > .gbs-rail[data-reader-integrated-rail="series"]');
+ await rail.waitFor({state:'visible',timeout:4000});
+ assert.equal(await page.locator('#npUOutline').isVisible(),false,'duplicate series outline');
+ for(const selector of ['.gbs2-rprogress','#gbs2Toc','#railSettingsBtn','[data-reader-rail-toggle]']){
+  assert.equal(await rail.locator(selector).isVisible(),true,'missing native series control '+selector);
+ }
+ const [box,paper,play]=await Promise.all([rail.boundingBox(),page.locator('main.np-u-reader-main').boundingBox(),
+  page.locator('.gbs-theme-corner .gbs-rail-playwrap:visible').boundingBox()]);
+ assert.ok(box.width>=290&&box.x+box.width<=paper.x+1,'rail must not cover the paper');
+ assert.ok(Math.abs(paper.x+paper.width/2-page.viewportSize().width/2)<=2,'paper remains centered');
+ const badge=page.locator('.gbs-theme-corner .gbs-rail-spdbadge:visible');
+ const rect=await badge.boundingBox();
+ assert.ok(rect.x>=play.x+play.width/2+7&&rect.x+rect.width<=page.viewportSize().width,'rate overlaps Play or runs off screen');
+ const {width,height,data}=require('pngjs').PNG.sync.read(await badge.screenshot({animations:'disabled'}));
+ let first=height,last=-1;
+ for(let y=1;y<height-1;y++)for(let x=4;x<width-4;x++){
+  if(data[4*(y*width+x)]>150){first=Math.min(first,y);last=Math.max(last,y);}
+ }
+ const bottom=height-1-last;
+ assert.ok(last>first&&first>=2&&bottom>=2&&Math.abs(first-bottom)<=2,
+  'rate ink must be vertically centered '+JSON.stringify({first,bottom,width,height}));
+ return {railWidth:box.width,paperLeft:paper.x,rateInsets:[first,bottom]};
+}
+
+
 // Canonical ReaderState drives the W57 visual section in both real engines.
 // Probe the leading edge of actual interior article sections, then reverse
 // direction; at the old 30% viewport threshold these assertions were red.
@@ -238,6 +267,20 @@ async function sectionFollowChecks(browser,name){
   const actual=await page.evaluate(()=>window.__NP_UNIVERSAL_PREVIEW__.groups.map(g=>g.id));
   assert.deepEqual(actual,fixture.groups,'major groups must match authored source exactly');
   if(fixture.suffix==='herm')assert.ok(actual.slice(1,-1).length>=2,'expected multiple interior visual groups');
+  if(fixture.suffix==='gill'){
+   const rail=await page.locator('.gbs-rail[data-reader-integrated-rail="series"]').elementHandle();
+   for(const width of [1359,1360,1121,fixture.width]){
+    await page.setViewportSize({width,height:900});
+    await page.waitForFunction(()=>document.querySelector('.gbs-rail')?.getBoundingClientRect().width>=290,null,{timeout:3000});
+    assert.ok(await rail.evaluate(el=>el.isConnected&&el.contains(document.querySelector('#railSettingsBtn'))&&
+     el.contains(document.querySelector('.gbs2-rprogress'))),'resize must preserve native rail and controls');
+   }
+   const toggle=page.locator('.gbs-rail [data-reader-rail-toggle]');
+   await toggle.click();
+   await page.waitForSelector('.gbs-rail.reader-integrated-rail--compact .np-u-roman-shortcut:visible',{timeout:3000});
+   await toggle.click();
+   await page.waitForSelector('.gbs-rail:not(.reader-integrated-rail--compact) #gbs2Toc:visible',{timeout:3000});
+  }
   const {first,last,firstGroup,lastGroup}=fixture;
   const scrollToSection=async id=>{
    const y=await page.evaluate(id=>{
@@ -264,7 +307,15 @@ async function sectionFollowChecks(browser,name){
     // chapter label. The visible thought-module summary now owns the numeral.
     const legacy=document.querySelector('#npUFollowChapter');
     const summary=document.querySelector('#npUSectionHost [data-np-u-module="section"] > details > summary');
-    return link?.dataset.npUGoto===id&&link.getClientRects().length>0&&
+    // When pinned, the research group stays fixed but the native reading
+    // marker must continue to track the visible article in both directions.
+    const toc=document.querySelector('.gbs-rail #gbs2Toc');
+    const state=window.ReaderState.getSnapshot();
+    const current=toc?.querySelectorAll('a[aria-current="location"]');
+    const visibleOwner=toc ? toc.getClientRects().length>0&&current.length===1&&
+     (state.phase==='before-content'||current[0].hash==='#'+state.sectionId)
+     : link?.getClientRects().length>0;
+    return link?.dataset.npUGoto===id&&visibleOwner&&
      legacy?.hidden&&legacy.textContent==='Раздел '+group.roman&&
      summary?.getClientRects().length>0&&
      summary.textContent.replace(/\s+/g,' ').includes(group.roman+' / '+window.__NP_UNIVERSAL_PREVIEW__.groups.length);
@@ -1027,6 +1078,28 @@ try{
   await d.page.evaluate(()=>window.GBReaderPreferences?.setTheme?.('dark',{source:'w57-qa'}));
   await d.page.waitForTimeout(250);
   await snap(d.page,'desktop-dark');
+  // Exercise the real hover and the CSS playback states without starting
+  // synthesis in a visual test. Leave keyboard focus and SVG progress intact.
+  const play=d.page.locator('.gbs-rail-playwrap .gb-ember:visible');
+  const paint=()=>play.evaluate(button=>{
+   const style=getComputedStyle(button);
+   const badge=button.closest('.gbs-rail-playwrap').querySelector('.gbs-rail-spdbadge');
+   return [style.boxShadow,style.filter,getComputedStyle(badge).boxShadow];
+  });
+  assert.equal(await d.page.evaluate(()=>document.documentElement.classList.contains('dark')),true);
+  assert.deepEqual(await paint(),['none','none','none'],'dark Play at rest');
+  await play.hover({timeout:4000});
+  assert.deepEqual(await paint(),['none','none','none'],'dark Play hover');
+  const initial=await play.getAttribute('data-state');
+  try{
+   for(const state of ['playing','paused']){
+    await play.evaluate((button,state)=>button.setAttribute('data-state',state),state);
+    assert.deepEqual(await paint(),['none','none','none'],'dark Play '+state);
+    assert.ok(await play.locator('.gb-ember__ring-svg').isVisible(),'progress ring remains visible');
+   }
+  }finally{
+   await play.evaluate((button,value)=>value===null?button.removeAttribute('data-state'):button.setAttribute('data-state',value),initial);
+  }
  });
  await d.context.close();
  const m=await scene(chrome,'gill-mobile','/articles/dzhon-gill-chast-2-uchenyi/?reader-pilot=1&paper=space',390,844);
@@ -1045,6 +1118,7 @@ try{
     mainWidth:rect?.width||0,visibleResearch:!!document.querySelector('#npUResearch')?.getClientRects().length};
   });
   if(extra.item.geometry.overflow)REPORT.failures.push({name,reason:'horizontal overflow',geometry:extra.item.geometry});
+  if(width>=1121)extra.item.seriesChrome=await seriesChrome(extra.page);
   await snap(extra.page,name);
   if(width>=1280){
    await safe(name+'-settings',async()=>{

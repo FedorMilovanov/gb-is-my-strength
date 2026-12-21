@@ -897,69 +897,9 @@
   shelf.dataset.npW15Audio='1';
  }
 
- // W37: reparent the ORIGINAL Product series I-IV nav and progress when
- // narrow desktop ARGON sidebar is folded. Restore both on resize.
- // The Product node, links, event handlers and ring remain unique.
- const narrowActionOrigins=new Map();
- function syncNarrowSeriesActions(rail,outline,narrow){
-  const footer=rail.querySelector('.gbs-rail-foot');
-  let slot=outline.querySelector(':scope > .np-u-narrow-series-actions');
-  if(!footer)return;
-  if(narrow){
-   const actions=collectReaderUtilityActions(footer);
-   if(!slot&&actions.length>=2){
-    slot=document.createElement('div');
-    slot.className='np-u-narrow-series-actions';
-    slot.setAttribute('role','group');slot.setAttribute('aria-label','Меню сайта и действия с чтением');
-    outline.querySelector('.np-u-left-foot').before(slot);
-    for(const action of actions){
-     const marker=document.createComment('original series action position');
-     action.before(marker);narrowActionOrigins.set(action,marker);slot.append(action);
-    }
-   }
-  }else if(slot){
-   for(const [action,marker] of narrowActionOrigins){marker.replaceWith(action);}
-   narrowActionOrigins.clear();slot.remove();
-  }
- }
- function syncNarrowNativeSeriesNavigation(){
-  const rail=document.querySelector('.gbs2-world > .gbs-rail[data-reader-integrated-rail="series"]');
-  const outline=root.querySelector('#npUOutline');
-  if(!rail||!outline)return;
-  const spine=outline.querySelector('.np-u-rail-spine');
-  const nav=rail.querySelector(':scope > .np-u-native-roman-compact')||
-            spine?.querySelector(':scope > .np-u-native-roman-compact');
-  const slot=outline.querySelector(':scope > .np-u-series-progress-slot');
-  const progress=rail.querySelector(':scope > .gbs2-rprogress')||
-                 slot?.querySelector(':scope > .gbs2-rprogress');
-  const narrow=matchMedia('(min-width:1121px) and (max-width:1359px)').matches;
-  syncNarrowSeriesActions(rail,outline,narrow);
-  if(!spine||!nav||!progress)return;
-  if(narrow){
-   let host=slot;
-   if(!host){
-    host=document.createElement('div');
-    host.className='np-u-series-progress-slot';
-    outline.querySelector('.np-u-left-head')?.after(host);
-   }
-   if(progress.parentElement!==host)host.append(progress);
-   if(nav.parentElement!==spine)spine.prepend(nav);
-   progress.inert=false;
-   progress.removeAttribute('aria-hidden');
-  }else{
-   if(progress.parentElement!==rail)rail.insertBefore(progress,rail.querySelector('.gbs2-rmid'));
-   if(nav.parentElement!==rail)rail.append(nav);
-   slot?.remove();
-   const compact=rail.classList.contains('reader-integrated-rail--compact');
-   progress.inert=compact;
-   if(compact)progress.setAttribute('aria-hidden','true');
-   else progress.removeAttribute('aria-hidden');
-  }
- }
  dockLegacyChrome();
  dockSeriesChrome();
  mountNativeCompactRomans();
- syncNarrowNativeSeriesNavigation();
  mountWave15Audio();
  syncNativeSeriesControlMode();
  syncNativeLegacyControlMode();
@@ -1004,9 +944,14 @@
  const backdrop=$('#npUBackdrop',root), fold=$('#npUFold',root);
  // Reuse the original Product series rail when its native desktop layout exists.
  // Its real progress, chapter links and persisted selection stay owned by Product.
- const hasNativeSeriesRail=!!document.querySelector('.gbs2-world > .gbs-rail[data-reader-integrated-rail="series"]');
- if(hasNativeSeriesRail)document.body.classList.add('np-u-native-series-rail');
- const useNativeSeriesRail=()=>hasNativeSeriesRail&&matchMedia('(min-width:1360px)').matches;
+ const seriesRail=document.querySelector('.gbs2-world > .gbs-rail[data-reader-integrated-rail="series"]');
+ // One native series rail at every W57 desktop width. The progress ring,
+ // chapter links and footer stay with their original handlers across resize.
+ if(seriesRail){
+   document.body.classList.add('np-u-native-series-rail');
+   seriesRail.dispatchEvent(new Event('gb:reader-rail-ready'));
+ }
+ const useNativeSeriesRail=()=>!!seriesRail&&!isMobile();
  function positionSeriesAudio(){
    const shelf=$('#npUNativeTools',root);
    if(!shelf?.classList.contains('np-u-series-native-tools'))return;
@@ -2277,7 +2222,7 @@
   positionFontPanel();
   syncFontDialog(false);
   if(!isMobile()&&hadMobilePanel)closeMobile(false);
-  syncNativeSeriesControlMode();syncNativeLegacyControlMode();syncNarrowNativeSeriesNavigation();
+  syncNativeSeriesControlMode();syncNativeLegacyControlMode();
   positionProductGlobalActions();positionSeriesAudio();applyIntermediateWidth();syncInteractivity();
   requestAnimationFrame(dockNativeLibrary);
   // Only repair displaced focus. Never take it from an unrelated active dialog.
