@@ -25,13 +25,11 @@ try{
    ck(name+' W57 ready before initiating first Pagefind search',true);
  }
  if(kind==='mobile'){
-   // Gill keeps the compact top row: Analytics is the entry point and the
-   // canonical Pagefind action lives inside its research sheet. Do not require
-   // a second, standalone top-bar Search button.
-   await p.locator('[data-gill-marginalia-open]').click();
-   await p.locator('#gbrMarginalia:not([hidden])').waitFor({timeout:8000});
-   const action=p.locator('#gbrMarginalia .gbr-marginalia-search');
-   ck(name+' mobile Analytics exposes its canonical Search action',
+   // W124 placed the one canonical site Search action directly in Gill's top
+   // row; Analytics remains a separate research sheet and must not be used as
+   // an indirect search launcher.
+   const action=p.locator('.mobile-top-bar .reader-mobile-top-search');
+   ck(name+' mobile top bar exposes one canonical Search action',
      await action.count()===1);
    await action.click();
  } else {
@@ -105,23 +103,24 @@ try{
  // literal query substring. Land honestly at article level, never guess a
  // different wordform or paragraph, and consume the one-shot handoff.
  if(kind==='mobile'){
-   // After a source hit >8k px down, Analytics is auto-hidden. Recover via a
-   // genuine upward wheel and assert its real 44px trigger is tappable, then
-   // follow the same native-sheet Search handoff. Never force visibility.
+   // After a source hit >8k px down, the top row auto-hides. Recover via a
+   // genuine upward wheel, verify both core top-row actions remain physical
+   // 44px targets, then open Search directly. Never force visibility.
    await p.mouse.move(w/2,450);
    await p.mouse.wheel(0,-1250);
    await p.waitForFunction(()=>{
-     const el=document.querySelector('.mobile-top-bar [data-gill-marginalia-open]');
-     if(!(el instanceof HTMLElement))return false;
-     const r=el.getBoundingClientRect();
-     if(r.width<43.5||r.height<43.5||r.top<0||r.bottom>innerHeight)return false;
-     const hit=document.elementFromPoint(r.left+r.width/2,r.top+r.height/2);
-     return hit===el||el.contains(hit);
+     const selectors=['.mobile-top-bar [data-gill-marginalia-open]','.mobile-top-bar .reader-mobile-top-search'];
+     return selectors.every(selector=>{
+       const el=document.querySelector(selector);
+       if(!(el instanceof HTMLElement))return false;
+       const r=el.getBoundingClientRect();
+       if(r.width<43.5||r.height<43.5||r.top<0||r.bottom>innerHeight)return false;
+       const hit=document.elementFromPoint(r.left+r.width/2,r.top+r.height/2);
+       return hit===el||el.contains(hit);
+     });
    },null,{timeout:9000});
-   ck(name+' mobile Analytics physically tappable after upward scroll',true);
-   await p.locator('.mobile-top-bar [data-gill-marginalia-open]').click();
-   await p.locator('#gbrMarginalia:not([hidden])').waitFor({timeout:8000});
-   await p.locator('#gbrMarginalia .gbr-marginalia-search').click();
+   ck(name+' mobile Analytics and Search physically tappable after upward scroll',true);
+   await p.locator('.mobile-top-bar .reader-mobile-top-search').click();
  }else{
    await p.locator('#gbSearchBtn:visible,[data-fc-action="search"]:visible,.gb-nav-search-icon:visible').first().click();
  }

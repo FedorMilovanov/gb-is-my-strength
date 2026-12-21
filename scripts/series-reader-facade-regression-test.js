@@ -91,23 +91,27 @@ const partOverlay = fs.readFileSync(path.join(ROOT, 'src/components/article-pilo
 const settingsSheet = fs.readFileSync(path.join(ROOT, 'src/components/article-pilots/gill-series/GillReaderSettingsSheet.astro'), 'utf8');
 const actionsSource = fs.readFileSync(path.join(ROOT, 'src/components/article-pilots/_shared/ReaderMobileActions.astro'), 'utf8');
 const settingsTrigger = fs.readFileSync(path.join(ROOT, 'src/components/article-pilots/_shared/ReaderMobileSettingsButton.astro'), 'utf8');
-// The selected Gill mobile composition keeps the top row quiet: Search is
-// inside the existing Analytics sheet, Save stays in the top bar, and the
-// sheet does not add a duplicate progress caption beside the persistent ring.
+// Gill's current canonical composition exposes site Search directly in the top
+// row. Save remains there at normal mobile widths, then moves (the same node,
+// not a copy) into the lower action row below 364px to preserve 44px targets.
 assert.match(mobileBar, /<ReaderMobileMenuTrigger mode="research"/, 'Gill top must launch canonical Marginalia');
 assert.match(mobileBar, /<ReaderMobileSettingsButton engine="series" top/, 'Gill settings trigger must remain in the top bar');
-assert.match(mobileBar, /<SaveButton class="mobile-top-save"/, 'the one canonical Save control stays in the top bar');
-assert.doesNotMatch(mobileBar, /reader-mobile-top-search|data-fc-action="search"/, 'Gill must not add a separate top Search button');
-assert.doesNotMatch(mobileBar, /initGillCompactFavouritePlacement|compact\.addEventListener\('change', place\)/, 'Save must not jump between bars at the compact breakpoint');
+assert.match(mobileBar, /<SaveButton class="mobile-top-save"/, 'the one canonical Save control starts in the top bar');
+assert.match(mobileBar, /class="gb-icon reader-mobile-top-search"[\s\S]*?data-fc-action="search"/, 'Gill top exposes canonical site Search');
+assert.match(mobileBar, /initGillCompactFavouritePlacement\(\)/, 'Save placement must adapt to the compact breakpoint');
+assert.match(mobileBar, /matchMedia\('\(max-width:363px\)'\)/, 'Save moves below the verified 364px width threshold');
+assert.match(mobileBar, /compact\.addEventListener\('change', place\)/, 'Save follows viewport changes across the breakpoint');
+assert.match(mobileBar, /parent\.insertBefore\(save, parent\.querySelector\('\[data-action="print"\]'\)\)/,
+  'compact Save moves before Print in the lower dock');
 const menuPosition = mobileBar.indexOf('<ReaderMobileMenuTrigger mode="research"');
 const playPosition = mobileBar.indexOf('<ReaderMobilePlayGroup engine="series" slot="top-playback"');
+const searchPosition = mobileBar.indexOf('class="gb-icon reader-mobile-top-search"');
 const settingsPosition = mobileBar.indexOf('<ReaderMobileSettingsButton engine="series" top');
 const savePosition = mobileBar.indexOf('<SaveButton class="mobile-top-save"');
-assert.ok(menuPosition >= 0 && menuPosition < playPosition && playPosition < settingsPosition && settingsPosition < savePosition,
-  'Gill toolbar order must remain Analytics → Play → Settings → Save');
-assert.match(partOverlay, /node\('button', 'gbr-marginalia-search'/, 'Analytics tab must include the in-sheet Search action');
-assert.match(partOverlay, /GBSearch\.open\(\)/, 'in-sheet Search must hand off to canonical Pagefind');
-assert.match(partOverlay, /gb:openSearch/, 'in-sheet Search must retain the canonical lazy-load fallback');
+assert.ok(menuPosition >= 0 && menuPosition < playPosition && playPosition < searchPosition && searchPosition < settingsPosition && settingsPosition < savePosition,
+  'Gill toolbar order must remain Analytics → Play → Search → Settings → Save');
+assert.doesNotMatch(partOverlay, /gbr-marginalia-search|GBSearch\.open\(\)/,
+  'Analytics sheet must not duplicate the standalone site Search action');
 assert.match(partOverlay, /toc-sheet__reading-progress\s*\{\s*display:none\s*!important/, 'the TOC header must not duplicate progress already shown in the mobile ring');
 // W126: no individual SVG offset is allowed to falsify a uniform 44px grid.
 assert.doesNotMatch(mobileBar, /\.mobile-top-save svg\s*\{\s*translate:\s*-4px/, 'Save icon must not be nudged 4px left');
@@ -115,7 +119,8 @@ assert.doesNotMatch(mobileBar, /\.reader-mobile-action--top-settings svg[^\{]*\{
 // W125: do not regress to centring the full flex slot or to a localhost link
 // that displays the older desktop unless ?reader-pilot=1 was hand-added.
 assert.match(mobileBar, /initGillAnalyticsOpticalAlignment\(\)/, 'painted Analytics alignment must run');
-assert.match(mobileBar, /const targetCentre = \(home\.right \+ play\.left\) \/ 2/, 'optical centre uses actual Home and Play ink edges');
+assert.match(mobileBar, /const desiredCentre = \(home\.right \+ play\.left\) \/ 2/, 'optical centre targets actual Home and Play ink edges');
+assert.match(mobileBar, /Math\.max\(low, Math\.min\(high, desiredCentre\)\)/, 'optical alignment clamps visible ink inside its own slot');
 assert.match(mobileBar, /--gb-analytics-ink-shift/, 'optical shift must affect ink, not touch target');
 const localPreview = fs.readFileSync(path.join(ROOT, 'research/reader-w57-pilot/preview.py'), 'utf8');
 const { buildDesktopReaderContract } = require('./lib/reader-desktop-contract');

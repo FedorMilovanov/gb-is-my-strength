@@ -33,6 +33,7 @@ const settings = read('src/components/article-pilots/_shared/ReaderMobileSetting
 const chrome = read('src/components/article-pilots/_shared/series/SeriesReaderChrome.astro');
 const search = read('js/search.js');
 const marginalia = read('src/components/article-pilots/gill-series/GillMobileMarginalia.astro');
+const mobileMenu = read('src/components/article-pilots/_shared/ReaderMobileMenuTrigger.astro');
 
 // ── Mobile search stays in the top bar, never duplicated inside Analytics ────
 must(bar, 'class="gb-icon reader-mobile-top-search"', 'мобильная кнопка поиска сохранена в верхней панели');
@@ -46,9 +47,12 @@ mustNot(marginalia, 'gbr-marginalia-search', 'дубликат «Поиск по
 must(marginalia, "refs.classList.add('gbr-scripture-group')", 'группа «Писание» адресно помечена для удаления верхней линии');
 must(marginalia, 'details.gbr-scripture-group {border-top:0!important;', 'у группы «Писание» удалена нежелательная верхняя линия');
 must(bar, "matchMedia('(max-width:363px)')", 'избранное остаётся в шапке при ширине 390px');
-must(bar, 'const targetCentre = (home.right + play.left) / 2', 'полная «Аналитика» оптически центрируется между Home и Play');
-must(bar, 'overflow:visible;text-overflow:clip;white-space:nowrap;', 'слово «Аналитика» не обрезается многоточием');
-mustNot(bar, 'slot.getBoundingClientRect()', 'clamp слота, который утягивал «Аналитику» влево');
+must(bar, 'const desiredCentre = (home.right + play.left) / 2', '«Аналитика» targets the optical centre between Home and Play');
+must(bar, 'const slot = button.parentElement?.getBoundingClientRect();', 'alignment measures the actual Analytics slot bounds');
+must(bar, 'Math.max(low, Math.min(high, desiredCentre))', 'Analytics ink clamps to the nearest feasible position inside its slot');
+must(bar, '@media(max-width:479px)', 'compact phones hide the visual Analytics wordmark before it can collide with adjacent controls');
+must(mobileMenu, 'aria-label={mode === \'research\' ? \'Открыть раздел «Аналитика»: определения и контекст статьи\'', 'icon-only Analytics keeps its complete accessible name');
+must(bar, 'overflow:visible;text-overflow:clip;white-space:nowrap;', 'when shown, the full word «Аналитика» is not ellipsized');
 must(bar, 'translate:3.5px 0;', 'лупа оптически уравнивает видимый зазор с Play и Settings');
 must(marginalia, 'global track is top/bottom anchored', 'полоса текущей римской части следует за раскрытой высотой оглавления');
 mustNot(marginalia, 'height:38px;', 'обрезанная короткая полоса у римской цифры');

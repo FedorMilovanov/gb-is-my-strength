@@ -29,7 +29,7 @@ for(const [name,engine] of [['chromium',chromium],['webkit',webkit]]){
       const boxes=Object.fromEntries(Object.entries(boxesSelectors).map(([k,s])=>[k,rect(bar.querySelector(s)||lower?.querySelector(s))]));
       const ink=Object.fromEntries(Object.entries(inkSelectors).map(([k,s])=>[k,rect(bar.querySelector(s)||lower?.querySelector(s))]));
       const style=Object.fromEntries(Object.entries(inkSelectors).map(([k,s])=>{
-        const e=bar.querySelector(s);return[k,e?{translate:getComputedStyle(e).translate,transform:getComputedStyle(e).transform}:null];
+        const e=bar.querySelector(s)||lower?.querySelector(s);return[k,e?{translate:getComputedStyle(e).translate,transform:getComputedStyle(e).transform}:null];
       }));
       return{boxes,ink,style,saveTop:!!bar.querySelector('.mobile-top-save'),
         saveBottom:!!lower?.querySelector('.reader-mobile-action-cluster>.mobile-top-save'),
@@ -40,22 +40,23 @@ for(const [name,engine] of [['chromium',chromium],['webkit',webkit]]){
     ck(tag+' only one Save and Search',m.saveCount===1&&m.searchCount===1);
     ck(tag+' independent 44px targets',['play','search','settings','save'].every(k=>m.boxes[k]?.width>=44&&m.boxes[k]?.height>=44));
     ck(tag+' no horizontal overflow',m.xOverflow<=1,'overflow='+m.xOverflow);
-    const pitchPS=m.ink.search.center-m.ink.play.center;
-    const pitchSS=m.ink.settings.center-m.ink.search.center;
-    ck(tag+' centre pitch Play/Search = Search/Settings',close(pitchPS,pitchSS,.55),pitchPS.toFixed(2)+' / '+pitchSS.toFixed(2));
-    ck(tag+' Search/Settings glyphs centred in hit targets',['search','settings'].every(k=>close(m.ink[k].center,m.boxes[k].center,.55)));
+    const gapPS=m.ink.search.x-m.ink.play.right;
+    const gapSS=m.ink.settings.x-m.ink.search.right;
+    ck(tag+' visible Play/Search and Search/Settings gaps match',close(gapPS,gapSS,.7),gapPS.toFixed(2)+' / '+gapSS.toFixed(2));
+    ck(tag+' Search optical offset is intentional; Settings stays centred',
+      close(m.ink.search.center-m.boxes.search.center,3.5,.55)&&close(m.ink.settings.center,m.boxes.settings.center,.55),
+      JSON.stringify({search:m.ink.search.center-m.boxes.search.center,settings:m.ink.settings.center-m.boxes.settings.center}));
     ck(tag+' adjacent tap targets do not overlap',m.boxes.play.right<=m.boxes.search.x+1&&m.boxes.search.right<=m.boxes.settings.x+1);
-    if(width>=440){
-      ck(tag+' Save remains on top',m.saveTop&&!m.saveBottom);
-      const pitches=[pitchPS,pitchSS,m.ink.save.center-m.ink.settings.center];
-      const gapSS=m.ink.settings.x-m.ink.search.right,gapSF=m.ink.save.x-m.ink.settings.right;
-      ck(tag+' all 4 icon centres uniform',Math.max(...pitches)-Math.min(...pitches)<=.55,JSON.stringify(pitches.map(x=>+x.toFixed(2))));
-      ck(tag+' visible gaps Search/Settings and Settings/Save match',close(gapSS,gapSF,.7),gapSS.toFixed(2)+' / '+gapSF.toFixed(2));
-      ck(tag+' no individual Save glyph nudge',close(m.ink.save.center,m.boxes.save.center,.55),JSON.stringify(m.style.save));
-      ck(tag+' no SVG translation overrides',m.style.search.translate==='none'&&['none','0px'].includes(m.style.settings.translate)&&m.style.save.translate==='none');
+    if(width>=364){
+      if(width>=440)ck(tag+' Save remains on top',m.saveTop&&!m.saveBottom);
+      ck(tag+' Save stays centred in its hit target',close(m.ink.save.center,m.boxes.save.center,.55),JSON.stringify(m.style.save));
     }else{
       ck(tag+' Save moves to lower row without copy',m.saveBottom&&!m.saveTop);
+      ck(tag+' lower-row Save stays centred in its hit target',close(m.ink.save.center,m.boxes.save.center,.55),JSON.stringify(m.style.save));
     }
+    ck(tag+' only the approved Search glyph has an optical translation',
+      m.style.search.translate==='3.5px'&&['none','0px'].includes(m.style.settings.translate)&&['none','0px'].includes(m.style.save.translate),
+      JSON.stringify({search:m.style.search.translate,settings:m.style.settings.translate,save:m.style.save.translate}));
     ck(tag+' no uncaught page errors',errors.length===0,errors.join('|').slice(0,140));
     if((width===390||width===440||width===525)&&theme==='light'){
       await page.screenshot({path:path.join(OUT,name+'-'+width+'-topbar.png')});

@@ -307,11 +307,22 @@ const page = config.pages[pageId];
         && getComputedStyle(labelInk).display !== 'none'
         && !!labelInk.getClientRects().length;
       const right = labelVisible ? labelInk.getBoundingClientRect().right : icon.right;
-      // Preserve W125's accepted optical target: centre the visible Analytics
-      // glyph and full label between the Home icon and the painted Play ring.
-      // The 44px hit targets remain fixed; only the pointer-transparent ink moves.
+      // Preserve W125's optical target where the visible group fits: centre
+      // Analytics between Home and the painted Play ring. W124's standalone
+      // Search consumes real space, so clamp that target to the Analytics slot
+      // instead of letting its ink spill across the adjacent 44px speed target.
+      // The small-phone icon-only mode below keeps the visible group feasible;
+      // the 44px hitbox never moves and only the pointer-transparent ink shifts.
+      const slot = button.parentElement?.getBoundingClientRect();
+      if (!slot) return;
+      const halfInk = (right - icon.left) / 2;
+      const low = slot.left + halfInk;
+      const high = slot.right - halfInk;
+      const desiredCentre = (home.right + play.left) / 2;
+      const targetCentre = low <= high
+        ? Math.max(low, Math.min(high, desiredCentre))
+        : (slot.left + slot.right) / 2;
       const naturalCentre = (icon.left + right) / 2 - currentShift;
-      const targetCentre = (home.right + play.left) / 2;
       const nextShift = Math.round((targetCentre - naturalCentre) * 100) / 100;
       if (Number.isFinite(nextShift) && Math.abs(nextShift - currentShift) > 0.25) {
         currentShift = nextShift;
@@ -463,7 +474,10 @@ const page = config.pages[pageId];
   [data-gill-v16] .mobile-top-bar .mobile-top-slot .reader-mobile-menu-trigger span {
     flex:0 0 auto;max-width:none;overflow:visible;text-overflow:clip;white-space:nowrap;
   }
-  @media(max-width:374px) {
+  /* Keep the full Analytics label only where its ink can fit between the
+     neighboring controls; below 480px the accessible button name remains
+     complete while the visual control becomes the compact book icon. */
+  @media(max-width:479px) {
     [data-gill-v16] .mobile-top-bar .mobile-top-slot .reader-mobile-menu-trigger span {
       display:none;
     }

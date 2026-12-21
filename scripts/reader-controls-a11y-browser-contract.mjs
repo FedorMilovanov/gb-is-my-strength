@@ -160,6 +160,7 @@ async function gillPlayOptics(page) {
       compound: rect('.reader-mobile-play-group'),
       rateBadge: rect('.reader-mobile-speed-badge'),
       rateChip: rect('.reader-mobile-speed-chip'),
+      searchButton: rect('.reader-mobile-top-search'),
       settingsButton: rect('#mobSettingsBtn'),
       ringTrackWidth: getComputedStyle(el('.reader-mobile-play .gb-ember__ring-track')).strokeWidth,
       ringProgressWidth: getComputedStyle(el('.reader-mobile-play .gb-ember__ring-progress')).strokeWidth,
@@ -258,7 +259,7 @@ async function auditSlot(page, routeId, selectors, checks) {
         rateCenter: gillBefore.rateCenterClickable,
         paintedChipDelegatesToPlay: gillBefore.chipPointerHitsPlay });
     // The selected Gill composition keeps Analytics in the flexible slot;
-    // the fixed playback cluster is rate then Play, followed by Settings/Save.
+    // playback is rate → Play, then standalone Search → Settings → Save.
     record(checks, `${prefix}-31`, 'Gill Analytics, rate, Play, Settings and Save preserve distinct reachable targets',
       gillBefore.anchors[2]?.width >= 44 && gillBefore.compound?.width >= 87.5 && gillBefore.compound?.width <= 88.5 &&
       gillBefore.rateBadge?.width >= 43.5 && gillBefore.rateBadge?.width <= 44.5 &&
@@ -266,8 +267,11 @@ async function auditSlot(page, routeId, selectors, checks) {
       gillBefore.anchors[3]?.x - gillBefore.rateBadge?.x >= 43.5 &&
       gillBefore.anchors[3]?.x - gillBefore.rateBadge?.x <= 44.5 &&
       gillBefore.anchors[3]?.x >= gillBefore.rateBadge?.right - .5 &&
-      gillBefore.settingsButton?.x >= gillBefore.anchors[3]?.right - .5 &&
-      gillBefore.settingsButton?.x - gillBefore.anchors[3]?.right <= 4 &&
+      gillBefore.searchButton?.width >= 43.5 && gillBefore.searchButton?.height >= 43.5 &&
+      gillBefore.searchButton?.x >= gillBefore.anchors[3]?.right - .5 &&
+      gillBefore.searchButton?.x - gillBefore.anchors[3]?.right <= 4 &&
+      gillBefore.settingsButton?.x >= gillBefore.searchButton?.right - .5 &&
+      gillBefore.settingsButton?.x - gillBefore.searchButton?.right <= 4 &&
       gillBefore.anchors[5]?.x >= gillBefore.settingsButton?.right - .5 &&
       gillBefore.anchors[5]?.x - gillBefore.settingsButton?.right <= 4 &&
       gillBefore.rateChip?.x >= gillBefore.anchors[3]?.x - .5 &&
@@ -276,7 +280,7 @@ async function auditSlot(page, routeId, selectors, checks) {
       gillBefore.chipPointerHitsPlay && gillBefore.playTriangleSafe &&
       gillBefore.rateCenterClickable,
       { compound: gillBefore.compound, analytics: gillBefore.anchors[2], play: gillBefore.anchors[3],
-        badge: gillBefore.rateBadge, chip: gillBefore.rateChip, settings: gillBefore.settingsButton,
+        badge: gillBefore.rateBadge, chip: gillBefore.rateChip, search: gillBefore.searchButton, settings: gillBefore.settingsButton,
         save: gillBefore.anchors[5], chipDelegatesToPlay: gillBefore.chipPointerHitsPlay,
         playTriangleSafe: gillBefore.playTriangleSafe, rateCenterClickable: gillBefore.rateCenterClickable });
     record(checks, `${prefix}-32`, 'historical W77 fine golden progress ring with smooth transition',
@@ -296,9 +300,11 @@ async function auditSlot(page, routeId, selectors, checks) {
       gillBefore.rateChip?.x - gillBefore.anchors[3]?.x <= 18 &&
       gillBefore.rateChip?.bottom - gillBefore.ring?.bottom <= 6 &&
       gillBefore.rateChip?.right <= gillBefore.anchors[3]?.right + .5 &&
-      gillBefore.settingsButton?.x >= gillBefore.anchors[3]?.right - .5 &&
-      gillBefore.settingsButton?.x - gillBefore.anchors[3]?.right <= 4,
-      {chip:gillBefore.rateChip,ring:gillBefore.ring,play:gillBefore.anchors[3],settings:gillBefore.settingsButton});
+      gillBefore.searchButton?.x >= gillBefore.anchors[3]?.right - .5 &&
+      gillBefore.searchButton?.x - gillBefore.anchors[3]?.right <= 4 &&
+      gillBefore.settingsButton?.x >= gillBefore.searchButton?.right - .5 &&
+      gillBefore.settingsButton?.x - gillBefore.searchButton?.right <= 4,
+      {chip:gillBefore.rateChip,ring:gillBefore.ring,play:gillBefore.anchors[3],search:gillBefore.searchButton,settings:gillBefore.settingsButton});
     record(checks, `${prefix}-30`, 'painted 1x chip is visual only; tap on its Play-side arc targets Play',
       gillBefore?.chipPointerHitsPlay === true,{ chipDelegatesToPlay:gillBefore?.chipPointerHitsPlay });
     record(checks, `${prefix}-26`, 'Play uses exactly one SVG progress ring without duplicate CSS border or shadow',
@@ -463,17 +469,21 @@ async function auditMobile(browser, origin, routeInfo) {
     record(checks, `${routeInfo.id}-mobile-05`, 'exactly one Play is visible', base.visiblePlay.length === 1, base.visiblePlay);
     record(checks, `${routeInfo.id}-mobile-06`, 'mobile Play makes no false popup claim', base.visiblePlay.every((item) => item.haspopup !== 'true'), base.visiblePlay);
 
-    // One canonical Settings trigger: Gill moves it beside Play, freeing
-    // one full 44px bottom-bar slot for the real current chapter label.
-    // Hermenevtika intentionally keeps its established bottom placement.
+    // One canonical Settings trigger in Gill's trailing top-row cluster;
+    // standalone Search sits between Play and Settings, while compact Save
+    // relocates only below its actual 364px breakpoint. Hermenevtika keeps
+    // its established Settings placement.
     if (routeInfo.id === 'gill') {
       const placement = await page.evaluate(() => {
         const top = document.querySelector('.mobile-top-bar[data-gill-mobile-bar]');
         const bottom = document.querySelector('.mobile-bottom-bar[data-gill-mobile-bar]');
         const settings = top?.querySelector('#mobSettingsBtn');
-        const play = top?.querySelector('.reader-mobile-play-group')?.getBoundingClientRect();
+        const playGroup = top?.querySelector('.reader-mobile-play-group')?.getBoundingClientRect();
         const gear = settings?.getBoundingClientRect();
         const analytics = top?.querySelector('[data-gill-marginalia-open]')?.getBoundingClientRect();
+        const rate = top?.querySelector('#mobSpdBadge')?.getBoundingClientRect();
+        const play = top?.querySelector('.reader-mobile-play')?.getBoundingClientRect();
+        const search = top?.querySelector('.reader-mobile-top-search')?.getBoundingClientRect();
         const saveNode = document.querySelector('.mobile-top-save');
         const save = saveNode?.getBoundingClientRect();
         const saveBelow = Boolean(saveNode && bottom?.contains(saveNode));
@@ -484,17 +494,18 @@ async function auditMobile(browser, origin, routeInfo) {
           top: Boolean(settings), bottom: Boolean(bottom?.querySelector('#mobSettingsBtn')),
           controls: settings?.getAttribute('aria-controls'), label: settings?.getAttribute('aria-label'),
           target: Boolean(document.getElementById('gillSettingsOverlay')),
-          order: Boolean(play && analytics && gear && save &&
-            analytics.right <= play.x + .5 &&
-            gear.x >= play.right - 1 && gear.x - play.right <= 4 &&
+          order: Boolean(playGroup && play && analytics && rate && search && gear && save &&
+            analytics.right <= rate.x + 1 && rate.right <= play.x + 1 &&
+            search.x >= play.right - .5 && search.x - play.right <= 4 &&
+            gear.x >= search.right - .5 && gear.x - search.right <= 4 &&
             save.x >= gear.right - 1 && save.x - gear.right <= 4),
           saveBelow, save44: Boolean(save && save.width >= 44 && save.height >= 44),
           saveCount: document.querySelectorAll('.mobile-top-save').length,
           target44: Boolean(gear && gear.width >= 44 && gear.height >= 44),
           chapterWidth: section?.width || 0,
           chapterHeight: section?.height || 0,
-          // A single 44px Save target joins the dock below 440px; it consumes
-          // precisely that much width instead of displacing PDF or Share.
+          // A single 44px Save target joins the dock only below 364px; it
+          // consumes precisely that much width instead of displacing PDF/Share.
           minChapterWidth: 185 - (saveBelow ? (save?.width || 0) : 0),
           chapterHasText: Boolean(bottom?.querySelector('#gbs2MobSec')?.textContent?.trim()),
           dockActions: actions?.querySelectorAll('.reader-mobile-action').length || 0,
@@ -506,7 +517,7 @@ async function auditMobile(browser, origin, routeInfo) {
           overflow: document.documentElement.scrollWidth - innerWidth,
         };
       });
-      record(checks, 'gill-mobile-10', 'compact Analytics, rate, Play, Settings and Save targets remain in their approved order',
+      record(checks, 'gill-mobile-10', 'compact Analytics, rate, Play, Search, Settings and Save targets remain in their approved order',
         placement.count === 1 && placement.top && !placement.bottom &&
         placement.order && placement.target44 && placement.save44 &&
         placement.saveCount === 1 && !placement.saveBelow, placement);
@@ -527,21 +538,23 @@ async function auditMobile(browser, origin, routeInfo) {
         const play = bar?.querySelector('.reader-mobile-play');
         const settings = bar?.querySelector('#mobSettingsBtn');
         const analytics = bar?.querySelector('[data-gill-marginalia-open]');
+        const search = bar?.querySelector('.reader-mobile-top-search');
         const chip = bar?.querySelector('.reader-mobile-speed-chip');
-        if (!rate || !play || !settings || !analytics || !chip) return null;
+        if (!rate || !play || !settings || !analytics || !search || !chip) return null;
         const r = rate.getBoundingClientRect(), p = play.getBoundingClientRect();
         const s = settings.getBoundingClientRect(), a = analytics.getBoundingClientRect();
-        const c = chip.getBoundingClientRect();
+        const q = search.getBoundingClientRect(), c = chip.getBoundingClientRect();
         const ownerAt = (x, y) => {
           const b = document.elementFromPoint(x, y)?.closest('button');
           return b?.id || b?.getAttribute('data-fc-action') || '';
         };
         return {
-          widths: [r.width, p.width, a.width, s.width],
-          heights: [r.height, p.height, a.height, s.height],
+          widths: [r.width, p.width, a.width, q.width, s.width],
+          heights: [r.height, p.height, a.height, q.height, s.height],
           inline: Math.abs(r.right - p.left) <= .5 &&
             a.right <= r.x + .5 && r.x - a.right <= 1 &&
-            s.x >= p.right - .5 && s.x - p.right <= 4,
+            q.x >= p.right - .5 && q.x - p.right <= 4 &&
+            s.x >= q.right - .5 && s.x - q.right <= 4,
           chipInBounds: c.left >= p.x - .5 && c.right <= p.right + .5,
           rateOwner: ownerAt(r.x + r.width / 2, r.y + r.height / 2),
           playOwner: ownerAt(p.x + p.width / 2, p.y + p.height / 2),
@@ -555,7 +568,7 @@ async function auditMobile(browser, origin, routeInfo) {
           ringStroke: Number(getComputedStyle(play.querySelector('.gb-ember__ring-progress')).strokeWidth.replace('px','')),
         };
       });
-      record(checks, 'gill-mobile-13', 'Analytics, rate, Play and Settings retain distinct 44px targets with safe speed echo',
+      record(checks, 'gill-mobile-13', 'Analytics, rate, Play, Search and Settings retain distinct 44px targets with safe speed echo',
         Boolean(tight && tight.widths.every(v => v >= 44) && tight.heights.every(v => v >= 44) &&
           tight.inline && tight.chipInBounds &&
           tight.analyticsOwner === true &&
@@ -855,11 +868,13 @@ async function auditGillVisibleGaps(browser, origin, width) {
       {waitUntil:'load',timeout:45000});
     const metrics=await page.evaluate(()=>{
       const bar=document.querySelector('.mobile-top-bar[data-gill-mobile-bar]');
+      const saveNode=bar?.querySelector('.mobile-top-save')||document.querySelector('.mobile-bottom-bar .mobile-top-save');
       const nodes={back:bar?.querySelector('#mobBackBtn'),home:bar?.querySelector('#mobHomeBtn'),
         analytics:bar?.querySelector('[data-gill-marginalia-open]'),rate:bar?.querySelector('#mobSpdBadge'),
-        play:bar?.querySelector('.reader-mobile-play'),settings:bar?.querySelector('#mobSettingsBtn'),
-        save:bar?.querySelector('.mobile-top-save')};
+        play:bar?.querySelector('.reader-mobile-play'),search:bar?.querySelector('.reader-mobile-top-search'),
+        settings:bar?.querySelector('#mobSettingsBtn'),save:saveNode};
       if(!bar||Object.values(nodes).some(node=>!node))return null;
+      const saveBelow=!!document.querySelector('.mobile-bottom-bar .mobile-top-save');
       const rects=Object.fromEntries(Object.entries(nodes).map(([key,node])=>{
         const r=node.getBoundingClientRect();return [key,{x:r.x,right:r.right,y:r.y,bottom:r.bottom,width:r.width,height:r.height}];
       }));
@@ -870,11 +885,14 @@ async function auditGillVisibleGaps(browser, origin, width) {
           (hit===el||el.contains(hit)||hit?.closest('button,a')===el);
       };
       const pitch=(a,b)=>Math.abs((rects[b].x+rects[b].right)/2-(rects[a].x+rects[a].right)/2);
-      return {rects,pitches:[pitch('rate','play'),pitch('play','settings'),pitch('settings','save')],
+      const pitches=[pitch('rate','play'),pitch('play','search'),pitch('search','settings')];
+      if(!saveBelow)pitches.push(pitch('settings','save'));
+      return {rects,pitches,saveBelow,
         hits:Object.fromEntries(Object.entries(nodes).map(([key,node])=>[key,owner(node)])),
         ordered:rects.back.right<=rects.home.x+1&&rects.home.right<=rects.analytics.x+1&&
           rects.analytics.right<=rects.rate.x+1&&rects.rate.right<=rects.play.x+1&&
-          rects.play.right<=rects.settings.x+1&&rects.settings.right<=rects.save.x+1,
+          rects.play.right<=rects.search.x+1&&rects.search.right<=rects.settings.x+1&&
+          (saveBelow||rects.settings.right<=rects.save.x+1),
         contained:Object.values(rects).every(r=>r.x>=-1&&r.right<=innerWidth+1&&r.y>=0&&r.bottom<=innerHeight),
         overflow:document.documentElement.scrollWidth-document.documentElement.clientWidth};
     });
