@@ -31,6 +31,14 @@ const bar = read('src/components/article-pilots/gill-series/GillSeriesMobileBar.
 const rail = read('src/components/article-pilots/gill-series/GillSeriesRail.astro');
 const settings = read('src/components/article-pilots/_shared/ReaderMobileSettingsButton.astro');
 const chrome = read('src/components/article-pilots/_shared/series/SeriesReaderChrome.astro');
+const search = read('js/search.js');
+
+// ── Mobile search stays visible and delegates to the sitewide search owner ────
+must(bar, 'class="gb-icon reader-mobile-top-search"', 'мобильная кнопка поиска сохранена в верхней панели');
+must(bar, 'data-fc-action="search"', 'мобильный поиск использует каноническое действие');
+must(bar, 'aria-label="Поиск по сайту"', 'мобильный поиск имеет доступное имя');
+must(bar, '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor"', 'у мобильного поиска есть встроенный SVG-значок');
+must(search, "[data-fc-action='search']", 'sitewide search owner обрабатывает data-fc-action="search"');
 
 // ── Sitewide two-state theme control remains on the desktop rail ──────────────
 must(rail, 'class="gb-icon gb-theme-toggle"', 'канонический .gb-theme-toggle присутствует в рейле');
