@@ -247,7 +247,7 @@ async function withEngine(engineName,engine,base){
       drawerFitsPane:drawer.top>=viewport.top-1,
       drawerHeight:drawer.height,
       drawerLimit:parseFloat(getComputedStyle(inner).maxHeight),
-      drawerScrolls:inner.scrollHeight>=inner.clientHeight
+      drawerScrolls:inner.scrollHeight>inner.clientHeight
     };
   });
   ck(engineName+' 900px desktop: quiz stays docked below and its compact drawer opens upward inside the pane',
@@ -269,7 +269,7 @@ async function withEngine(engineName,engine,base){
       drawerFitsPane:drawer.top>=viewport.top-1,
       drawerHeight:drawer.height,
       drawerLimit:parseFloat(getComputedStyle(inner).maxHeight),
-      drawerScrolls:inner.scrollHeight>=inner.clientHeight
+      drawerScrolls:inner.scrollHeight>inner.clientHeight
     };
   });
   ck(engineName+' 500px desktop: dock remains bottom-pinned and quiz scrolls inside its upward drawer',
