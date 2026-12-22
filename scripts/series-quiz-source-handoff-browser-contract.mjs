@@ -232,22 +232,51 @@ async function withEngine(engineName,engine,base){
   const compactQuiz=await dp.evaluate(()=>{
     const study=document.querySelector('#gbAnalyticsStudy');
     const scroll=document.querySelector('#npUResearch .np-u-right-scroll');
-    const previous=study?.previousElementSibling;
-    if(!study||!scroll||!previous)return null;
+    if(!study||!scroll)return null;
     study.open=true;
+    const summary=study.querySelector('summary');
     const inner=study.querySelector('.gb-analytics-study__inner');
-    const studyRect=study.getBoundingClientRect(),previousRect=previous.getBoundingClientRect();
+    if(!summary||!inner)return null;
+    const dock=study.getBoundingClientRect(),head=summary.getBoundingClientRect();
+    const drawer=inner.getBoundingClientRect(),viewport=scroll.getBoundingClientRect();
     return {
       dockPosition:getComputedStyle(study).position,
-      bodyPosition:inner?getComputedStyle(inner).position:null,
-      noOverlap:studyRect.top>=previousRect.bottom-1,
-      scrollClientHeight:scroll.clientHeight,
-      scrollHeight:scroll.scrollHeight
+      bodyPosition:getComputedStyle(inner).position,
+      dockAtBottom:Math.abs(dock.bottom-(viewport.bottom-18))<=3,
+      drawerOpensUp:drawer.bottom<=head.top+2,
+      drawerFitsPane:drawer.top>=viewport.top-1,
+      drawerHeight:drawer.height,
+      drawerLimit:parseFloat(getComputedStyle(inner).maxHeight),
+      drawerScrolls:inner.scrollHeight>=inner.clientHeight
     };
   });
-  ck(engineName+' compact desktop window: quiz returns to normal scroll flow without covering content',
-    !!compactQuiz&&compactQuiz.dockPosition==='relative'&&compactQuiz.bodyPosition==='static'&&compactQuiz.noOverlap,
+  ck(engineName+' 900px desktop: quiz stays docked below and its compact drawer opens upward inside the pane',
+    !!compactQuiz&&compactQuiz.dockPosition==='sticky'&&compactQuiz.bodyPosition==='absolute'&&
+      compactQuiz.dockAtBottom&&compactQuiz.drawerOpensUp&&compactQuiz.drawerFitsPane&&
+      compactQuiz.drawerHeight<=compactQuiz.drawerLimit+1&&compactQuiz.drawerScrolls,
     JSON.stringify(compactQuiz));
+  await dp.setViewportSize({width:1440,height:500});
+  const shortQuiz=await dp.evaluate(()=>{
+    const study=document.querySelector('#gbAnalyticsStudy'),scroll=document.querySelector('#npUResearch .np-u-right-scroll');
+    const inner=study?.querySelector('.gb-analytics-study__inner'),summary=study?.querySelector('summary');
+    if(!study||!scroll||!inner||!summary)return null;
+    const dock=study.getBoundingClientRect(),head=summary.getBoundingClientRect();
+    const drawer=inner.getBoundingClientRect(),viewport=scroll.getBoundingClientRect();
+    return {
+      dockPosition:getComputedStyle(study).position,
+      dockAtBottom:Math.abs(dock.bottom-(viewport.bottom-18))<=3,
+      drawerOpensUp:drawer.bottom<=head.top+2,
+      drawerFitsPane:drawer.top>=viewport.top-1,
+      drawerHeight:drawer.height,
+      drawerLimit:parseFloat(getComputedStyle(inner).maxHeight),
+      drawerScrolls:inner.scrollHeight>=inner.clientHeight
+    };
+  });
+  ck(engineName+' 500px desktop: dock remains bottom-pinned and quiz scrolls inside its upward drawer',
+    !!shortQuiz&&shortQuiz.dockPosition==='sticky'&&shortQuiz.dockAtBottom&&
+      shortQuiz.drawerOpensUp&&shortQuiz.drawerFitsPane&&
+      shortQuiz.drawerHeight<=shortQuiz.drawerLimit+1&&shortQuiz.drawerScrolls,
+    JSON.stringify(shortQuiz));
   await dp.setViewportSize({width:1440,height:900});
   await dp.locator('#gbAnalyticsStudy > summary').click().catch(()=>{});
   // Explicitly select standard Reader mode: the bare URL may start an
