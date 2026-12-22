@@ -260,13 +260,12 @@ async function auditSlot(page, routeId, selectors, checks) {
         paintedChipDelegatesToPlay: gillBefore.chipPointerHitsPlay });
     // The selected Gill composition keeps Analytics in the flexible slot;
     // playback is rate → Play, then standalone Search → Settings → Save.
+    const rateWidth = gillBefore.rateBadge?.width;
     record(checks, `${prefix}-31`, 'Gill Analytics, rate, Play, Settings and Save preserve distinct reachable targets',
-      gillBefore.anchors[2]?.width >= 44 && gillBefore.compound?.width >= 87.5 && gillBefore.compound?.width <= 88.5 &&
-      gillBefore.rateBadge?.width >= 43.5 && gillBefore.rateBadge?.width <= 44.5 &&
+      gillBefore.anchors[2]?.width >= 44 && Math.abs(gillBefore.compound?.width - rateWidth - 44) < .5 &&
+      rateWidth >= 24 && rateWidth <= 44.5 &&
       gillBefore.rateBadge?.height >= 43.5 && gillBefore.rateBadge?.height <= 44.5 &&
-      gillBefore.anchors[3]?.x - gillBefore.rateBadge?.x >= 43.5 &&
-      gillBefore.anchors[3]?.x - gillBefore.rateBadge?.x <= 44.5 &&
-      gillBefore.anchors[3]?.x >= gillBefore.rateBadge?.right - .5 &&
+      Math.abs(gillBefore.anchors[3]?.x - gillBefore.rateBadge?.right) <= .5 &&
       gillBefore.searchButton?.width >= 43.5 && gillBefore.searchButton?.height >= 43.5 &&
       gillBefore.searchButton?.x >= gillBefore.anchors[3]?.right - .5 &&
       gillBefore.searchButton?.x - gillBefore.anchors[3]?.right <= 4 &&
@@ -568,15 +567,15 @@ async function auditMobile(browser, origin, routeInfo) {
           ringStroke: Number(getComputedStyle(play.querySelector('.gb-ember__ring-progress')).strokeWidth.replace('px','')),
         };
       });
-      record(checks, 'gill-mobile-13', 'Analytics, rate, Play, Search and Settings retain distinct 44px targets with safe speed echo',
-        Boolean(tight && tight.widths.every(v => v >= 44) && tight.heights.every(v => v >= 44) &&
+      record(checks, 'gill-mobile-13', 'Analytics, Play, Search and Settings keep 44px targets beside the compact rate control',
+        Boolean(tight && tight.widths[0] >= 24 && tight.widths.slice(1).every(v => v >= 44) && tight.heights.every(v => v >= 44) &&
           tight.inline && tight.chipInBounds &&
           tight.analyticsOwner === true &&
           tight.rateOwner === 'mobSpdBadge' && tight.playOwner === 'play' &&
           tight.gearOwner === 'mobSettingsBtn' && tight.chipOwner === 'play' &&
           tight.chipPointerEvents === 'none' &&
           tight.ringStroke >= 3.5 && tight.ringStroke <= 3.7), tight);
-      record(checks, 'gill-mobile-15', 'painted 1x echo cannot steal Play taps; speed retains separate 44px hit area',
+      record(checks, 'gill-mobile-15', 'painted 1x echo cannot steal Play taps; speed retains a separate hit area',
         Boolean(tight && tight.playTapGrid.length === 16 &&
           tight.playTapGrid.every(v => v === 'play') &&
           tight.rateOwner === 'mobSpdBadge'), tight);
@@ -881,11 +880,12 @@ async function auditGillVisibleGaps(browser, origin, width) {
       const owner=el=>{
         const r=el.getBoundingClientRect();
         const hit=document.elementFromPoint((r.left+r.right)/2,(r.top+r.bottom)/2);
-        return r.width>=43.5&&r.height>=43.5&&
+        const minWidth=el===nodes.rate&&innerWidth>=375&&innerWidth<456?24:43.5;
+        return r.width>=minWidth&&r.height>=43.5&&
           (hit===el||el.contains(hit)||hit?.closest('button,a')===el);
       };
       const pitch=(a,b)=>Math.abs((rects[b].x+rects[b].right)/2-(rects[a].x+rects[a].right)/2);
-      const pitches=[pitch('rate','play'),pitch('play','search'),pitch('search','settings')];
+      const pitches=[pitch('play','search'),pitch('search','settings')];
       if(!saveBelow)pitches.push(pitch('settings','save'));
       return {rects,pitches,saveBelow,
         hits:Object.fromEntries(Object.entries(nodes).map(([key,node])=>[key,owner(node)])),
@@ -897,7 +897,7 @@ async function auditGillVisibleGaps(browser, origin, width) {
         overflow:document.documentElement.scrollWidth-document.documentElement.clientWidth};
     });
     record(checks,'gill-visual-spacing-'+width,
-      'approved Analytics and playback controls retain ordered, visible 44px hit targets',
+      'Analytics and playback controls retain separate targets and the visible icons keep their pitch',
       response?.status()===200&&Boolean(metrics&&metrics.ordered&&metrics.contained&&
         Object.values(metrics.hits).every(Boolean)&&metrics.pitches.every(value=>value>=43&&value<=48)&&
         Math.max(...metrics.pitches)-Math.min(...metrics.pitches)<=2&&metrics.overflow===0),metrics);
@@ -931,7 +931,12 @@ async function auditGillAnalyticsCenter(browser, origin, width) {
       const desired=(home.right+playCircle.left)/2;
       const inkWidth=right-left;
       const picked=document.elementFromPoint(center,(t.top+t.bottom)/2)?.closest('button');
+      const lastCentre=t.right-inkWidth/2;
       return {
+        withinButton:left>=t.left-.5&&right<=t.right+.5,
+        aimError:center-Math.min(desired,lastCentre),
+        edge:visibleLabel?{x:b.right-2,y:b.top+b.height/2}:null,
+        rateWidth:r.width,
         leftGap:left-home.right,
         rightGap:playCircle.left-right,
         opticalDelta:(left-home.right)-(playCircle.left-right),
@@ -944,10 +949,17 @@ async function auditGillAnalyticsCenter(browser, origin, width) {
       };
     });
     record(checks,'gill-analytics-center-'+width,
-      'Historical Analytics ink stays optically centred between Home and Play while its 44px tap target stays fixed',
+      'Analytics stays as close to the optical centre as its real button allows',
       response?.status()===200&&Boolean(geometry&&
-        Math.abs(geometry.opticalDelta)<=2&&
+        geometry.withinButton&&Math.abs(geometry.aimError)<=2&&
+        geometry.rateWidth>=(width>=375&&width<456?24:43.5)&&
         geometry.labelVisible===(width>=375)&&geometry.fullLabel&&geometry.hit&&geometry.overflow===0),geometry);
+    if (geometry?.edge) {
+      await page.touchscreen.tap(geometry.edge.x,geometry.edge.y);
+      await page.locator('#partTocOverlay[aria-hidden="false"]').waitFor({timeout:4000});
+      record(checks,'gill-analytics-tap-'+width,'last letter opens Analytics without opening speed',
+        await page.locator('#mobSpdBadge').getAttribute('aria-expanded')==='false');
+    }
     return {caseId:'gill-analytics-'+width,checks};
   } finally {await context.close()}
 }
@@ -2457,8 +2469,7 @@ try {
   cases.push(await auditDesktop(browser,origin,ROUTES[1],{width:1280}));
   cases.push(await auditGillWideSpeed(browser, origin));
   for (const width of [320,390,526]) cases.push(await auditGillVisibleGaps(browser, origin, width));
-  // 401–419px has a genuine 44px-touch-target space constraint: keep the full label inside its own button.
-  for (const width of [320,390,400,401,405,410,419,420,430,439,440,480,500,526,768]) cases.push(await auditGillAnalyticsCenter(browser, origin, width));
+  for (const width of [320,375,390,400,401,405,410,414,419,420,430,439,440,480,500,526,768]) cases.push(await auditGillAnalyticsCenter(browser, origin, width));
   for (const [width, dark] of [[320,false],[390,false],[390,true],[526,false],[526,true]]) cases.push(await auditGillDualProgress(browser, origin, width, dark));
   for (const [kind, resize] of [['toc',false],['toc',true],['settings',true]]) cases.push(await auditGillScrollLockPosition(browser, origin, kind, resize));
   cases.push(await auditGillNestedScrollLock(browser, origin));

@@ -229,11 +229,32 @@ async function withEngine(engineName,engine,base){
     !document.querySelector('#gillLearningOverlay,#mobLearningBtn')));
   await dp.screenshot({path:path.join(OUT,engineName+'-w57-desktop.png')});
   await dp.setViewportSize({width:1440,height:900});
+  await dp.evaluate(()=>window.__NP_UNIVERSAL_PREVIEW__.openResearchForAnnotation());
+  await dp.locator('#gbAnalyticsStudy > summary').click();
+  async function checkLastCard() {
+    const scroller=dp.locator('#npUResearch .np-u-right-scroll');
+    await scroller.evaluate(el=>el.scrollTop=el.scrollHeight);
+    const card=scroller.locator('#npUOtherHost summary:visible').last();
+    const visible=await card.evaluate(el=>{
+      const r=el.getBoundingClientRect();
+      const drawer=document.querySelector('#gbAnalyticsStudy[open] .gb-analytics-study__inner');
+      return drawer&&r.bottom<=drawer.getBoundingClientRect().top&&
+        el.contains(document.elementFromPoint(r.x+r.width/2,r.y+r.height/2));
+    });
+    ck(engineName+' '+dp.viewportSize().height+'px: final Analytics card reachable above open quiz',!!visible);
+    if(visible){
+      const initial=await card.evaluate(el=>el.parentElement.open);
+      await card.click({timeout:4000});
+      ck(engineName+' final card responds while quiz remains open',
+        await card.evaluate((el,was)=>el.parentElement.open!==was&&document.querySelector('#gbAnalyticsStudy').open,initial));
+      await card.click({timeout:4000});
+    }
+  }
   const compactQuiz=await dp.evaluate(()=>{
     const study=document.querySelector('#gbAnalyticsStudy');
     const scroll=document.querySelector('#npUResearch .np-u-right-scroll');
     if(!study||!scroll)return null;
-    study.open=true;
+    if(!study.open)return null;
     const summary=study.querySelector('summary');
     const inner=study.querySelector('.gb-analytics-study__inner');
     if(!summary||!inner)return null;
@@ -255,6 +276,7 @@ async function withEngine(engineName,engine,base){
       compactQuiz.dockAtBottom&&compactQuiz.drawerOpensUp&&compactQuiz.drawerFitsPane&&
       compactQuiz.drawerHeight<=compactQuiz.drawerLimit+1&&compactQuiz.drawerScrolls,
     JSON.stringify(compactQuiz));
+  await checkLastCard();
   await dp.setViewportSize({width:1440,height:500});
   const shortQuiz=await dp.evaluate(()=>{
     const study=document.querySelector('#gbAnalyticsStudy'),scroll=document.querySelector('#npUResearch .np-u-right-scroll');
@@ -277,6 +299,7 @@ async function withEngine(engineName,engine,base){
       shortQuiz.drawerOpensUp&&shortQuiz.drawerFitsPane&&
       shortQuiz.drawerHeight<=shortQuiz.drawerLimit+1&&shortQuiz.drawerScrolls,
     JSON.stringify(shortQuiz));
+  await checkLastCard();
   await dp.setViewportSize({width:1440,height:900});
   await dp.locator('#gbAnalyticsStudy > summary').click().catch(()=>{});
   // Explicitly select standard Reader mode: the bare URL may start an
