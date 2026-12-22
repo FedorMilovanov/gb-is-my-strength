@@ -280,7 +280,7 @@ const page = config.pages[pageId];
     const top = document.querySelector('.mobile-top-bar[data-gill-mobile-bar]');
     const trigger = top?.querySelector('.mobile-top-slot .reader-mobile-menu-trigger');
     const homeInk = top?.querySelector('#mobHomeBtn svg');
-    const playInk = top?.querySelector('.reader-mobile-play .gb-ember__ring-svg');
+    const playInk = top?.querySelector('.reader-mobile-play .gb-ember__ring-track');
     const iconInk = trigger?.querySelector('svg');
     const labelInk = trigger?.querySelector('span');
     if (!(top instanceof HTMLElement) || !(trigger instanceof HTMLElement)
@@ -357,9 +357,17 @@ const page = config.pages[pageId];
   @media (min-width:375px) and (max-width:460px) {
     [data-gill-v16] .mobile-top-bar { --rate-width:clamp(24px,50vw - 184px,44px); }
   }
-  @media (min-width:375px) and (max-width:388px) {
-    [data-gill-v16] .mobile-top-bar .mobile-top-slot .reader-mobile-menu-trigger {gap:3px!important}
+  @media (min-width:375px) and (max-width:389px) {
+    [data-gill-v16] .mobile-top-bar .mobile-top-slot .reader-mobile-menu-trigger {gap:2px!important}
+    [data-gill-v16] .mobile-top-bar .mobile-top-slot .reader-mobile-menu-trigger svg {width:16px!important;min-width:16px!important;flex-basis:16px!important}
     [data-gill-v16] .mobile-top-bar .mobile-top-slot .reader-mobile-menu-trigger span {font-size:10.5px}
+  }
+  @media (min-width:390px) and (max-width:430px) {
+    [data-gill-v16] .mobile-top-bar .mobile-top-slot .reader-mobile-menu-trigger {gap:5px!important}
+  }
+  [data-gill-v16] .mobile-top-bar :is(.reader-mobile-speed-chip,.reader-mobile-speed-rate) {
+    font-feature-settings:"lnum" 1,"tnum" 1,"onum" 0;
+    font-variant-numeric:lining-nums tabular-nums;
   }
   [data-gill-v16] .mobile-top-bar .reader-mobile-play-group.mobile-playwrap {
     box-sizing:border-box;position:relative;z-index:2;display:flex;align-items:center;
@@ -423,13 +431,13 @@ const page = config.pages[pageId];
     content:none;display:none;
   }
   [data-gill-v16] .mobile-top-bar .reader-mobile-speed-chip {
-    box-sizing:border-box;position:absolute;left:auto;right:-40px;bottom:1px;z-index:4;
-    display:grid;place-items:center;width:max-content;
-    min-width:24px;max-width:35px;height:15px;padding:0 3px;
-    border:1px solid color-mix(in srgb,var(--gill-mobile-bar-paper,#fffaf5) 68%,transparent);
-    border-radius:999px;background:#544333;color:#fff9f0;
-    font:720 8.5px/1 "Source Sans 3",system-ui,sans-serif;
-    white-space:nowrap;box-shadow:0 1px 5px rgba(35,24,17,.13);
+    box-sizing:border-box;position:absolute;left:calc(100% + 28px);bottom:0;z-index:4;
+    transform:translateX(-50%);
+    display:flex;align-items:center;justify-content:center;width:max-content;
+    min-width:21px;max-width:35px;height:15px;padding:0 3px;
+    border:0;border-radius:999px;background:#544333;color:#fff9f0;
+    font:700 9px/15px "Source Sans 3",system-ui,sans-serif;
+    font-variant-numeric:tabular-nums;white-space:nowrap;box-shadow:none;
     /* This painted rate echo overlaps the lower arc of Play. Never let
        it steal Play taps: the adjacent speed button owns rate changes. */
     pointer-events:none;cursor:default;
@@ -440,12 +448,17 @@ const page = config.pages[pageId];
     outline:none;
   }
   [data-gill-v16] .mobile-top-bar .reader-mobile-speed-badge:focus-visible > .reader-mobile-speed-chip {
-    outline:2px solid var(--color-text, currentColor);
-    outline-offset:1px;
+    outline:2px solid #933d46;
+    outline-offset:0;
   }
   html.dark [data-gill-v16] .mobile-top-bar .reader-mobile-speed-chip {
-    background:#c7a170;color:#191617;border-color:#312826;
-    box-shadow:0 1px 5px rgba(0,0,0,.23);
+    background:#893c46;color:#fff8ef;box-shadow:none;
+  }
+  html.dark [data-gill-v16] .mobile-top-bar .reader-mobile-speed-badge:focus-visible > .reader-mobile-speed-chip {
+    outline-color:#e4a5a3;
+  }
+  html.dark [data-gill-v16] .mobile-bottom-bar {
+    background:var(--gill-mobile-bar-bg,#131210)!important;
   }
   [data-gill-v16] .mobile-top-bar .mobile-top-slot {
     position:relative;flex:1 1 auto;min-width:0;z-index:3;
@@ -526,10 +539,10 @@ const page = config.pages[pageId];
     color:#c9ad8d;
   }
   html.dark [data-gill-v16] .mobile-top-bar .reader-mobile-speed-rate[aria-checked="true"] {
-    color:#f3d19b;
+    color:#fff8ef;
   }
   html.dark [data-gill-v16] .mobile-top-bar .reader-mobile-speed-rate[aria-checked="true"]::before {
-    background:rgba(210,163,101,.17);border-color:#c6a06b;
+    background:#79343e;border-color:transparent;
   }
   [data-gill-v16] .mobile-top-bar.speed-open .reader-mobile-menu-trigger {
     opacity:0;transform:none;pointer-events:none;
@@ -648,8 +661,16 @@ const page = config.pages[pageId];
   }
 }
 /* Reserve room for the complete Analytics label. */
-@media (min-width:361px) and (max-width:410px) {
-  [data-gill-v16] .mobile-top-bar {gap:clamp(0px,40vw - 160px,4px)!important;}
+@media (min-width:361px) and (max-width:374px) {
+  [data-gill-v16] .mobile-top-bar {gap:0!important;}
+}
+@media (min-width:375px) and (max-width:430px) {
+  /* Outer buttons already have 12px of clear space around each glyph.
+     Reuse the extra gutters to centre Analytics with a full-width rate target. */
+  [data-gill-v16] .mobile-top-bar {
+    padding-inline:env(safe-area-inset-left,0px) env(safe-area-inset-right,0px)!important;
+    gap:clamp(0px,16vw - 62.4px,4px)!important;
+  }
 }
 @media (max-width:84.999em) {
   [data-gill-v16] .mobile-top-bar :is(#mobBackBtn,#mobHomeBtn,#mobSettingsBtn,.mobile-top-save) {

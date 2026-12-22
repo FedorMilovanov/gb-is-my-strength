@@ -992,27 +992,22 @@ body.np-u-preview.np-u-argon-shell .gbs2-world[data-gill-v16] article[data-reade
 #npUniversalDemo.np-u-argon:not(.np-u-research-focused) .np-u-right-scroll > #npW57NotesDetails + #npUSectionHost:empty + #npUOtherHost:not(:empty){
  margin-block-start:var(--np-u-research-gap,9px);
 }
-/* The existing movable Product quiz remains the last research item.
-   A short stack leaves flexible breathing room above it, while long stacks
-   scroll naturally. No sticky overlay or duplicate quiz runtime. */
-#npUniversalDemo.np-u-argon .np-u-right-scroll:has(> #gbAnalyticsStudy:not([hidden])){
- display:flex;flex-direction:column;
+/* Keep cards independently scrollable above the single movable quiz. */
+#npUniversalDemo.np-u-argon #npUResearch:has(> #gbAnalyticsStudy:not([hidden])) > .np-u-right-scroll{
+ min-height:0;padding-bottom:4px;
 }
-#npUniversalDemo.np-u-argon .np-u-right-scroll:has(> #gbAnalyticsStudy:not([hidden])) > *{
- flex-shrink:0;
-}
-#npUniversalDemo.np-u-argon .np-u-right-scroll > #gbAnalyticsStudy{
+#npUniversalDemo.np-u-argon #npUResearch > #gbAnalyticsStudy{
  margin: auto 0 0;min-width:0;
  border:1px solid var(--np-u-rule);border-radius:8px;
  background:var(--np-u-white);color:var(--np-u-ink);
 }
-#npUniversalDemo.np-u-argon .np-u-right-scroll > #gbAnalyticsStudy > summary{
+#npUniversalDemo.np-u-argon #npUResearch > #gbAnalyticsStudy > summary{
  min-height:48px;padding:10px 12px;gap:8px;
  font:500 13px/1.4 'Source Sans 3',system-ui,sans-serif;
  transition:background-color .18s ease,color .18s ease;
  border-radius:7px;
 }
-#npUniversalDemo.np-u-argon .np-u-right-scroll > #gbAnalyticsStudy > summary > strong{
+#npUniversalDemo.np-u-argon #npUResearch > #gbAnalyticsStudy > summary > strong{
  display:flex;align-items:center;gap:9px;min-width:0;
  font:550 13px/1.4 'Source Sans 3',system-ui,sans-serif;
 }
@@ -1023,26 +1018,23 @@ body.np-u-preview.np-u-argon-shell .gbs2-world[data-gill-v16] article[data-reade
  margin-inline-start:auto;font:500 11px/1.4 'Source Sans 3',system-ui,sans-serif;
  color:var(--np-u-muted);opacity:1;
 }
-#npUniversalDemo.np-u-argon .np-u-right-scroll > #gbAnalyticsStudy > summary::after{
+#npUniversalDemo.np-u-argon #npUResearch > #gbAnalyticsStudy > summary::after{
  content:'';display:block;width:7px;height:7px;flex:0 0 7px;
  margin-inline:3px 2px;border:solid currentColor;border-width:0 1px 1px 0;
  transform:rotate(45deg);color:var(--np-u-muted);transition:transform .18s ease;
 }
-#npUniversalDemo.np-u-argon .np-u-right-scroll > #gbAnalyticsStudy[open] > summary::after{
+#npUniversalDemo.np-u-argon #npUResearch > #gbAnalyticsStudy[open] > summary::after{
  transform:rotate(225deg);
 }
-#npUniversalDemo.np-u-argon .np-u-right-scroll > #gbAnalyticsStudy > summary:is(:hover,:focus-visible){
+#npUniversalDemo.np-u-argon #npUResearch > #gbAnalyticsStudy > summary:is(:hover,:focus-visible){
  background:var(--np-u-red-soft);color:var(--np-u-red);
 }
-#npUniversalDemo.np-u-argon .np-u-right-scroll > #gbAnalyticsStudy > summary:focus-visible{
+#npUniversalDemo.np-u-argon #npUResearch > #gbAnalyticsStudy > summary:focus-visible{
  outline:2px solid var(--np-u-red);outline-offset:-3px;
 }
 @media(prefers-reduced-motion:reduce){
  #npUniversalDemo.np-u-argon #gbAnalyticsStudy > summary,
  #npUniversalDemo.np-u-argon #gbAnalyticsStudy > summary::after{transition:none}
-}
-#npUniversalDemo.np-u-argon .np-u-right-scroll > :has(+ #gbAnalyticsStudy:not([hidden])){
- margin-block-end:var(--np-u-research-gap,9px);
 }
 /* Original ARGON independent research-window geometry and controls. */
 #npUniversalDemo.np-u-argon .np-u-research-module{
@@ -2650,23 +2642,20 @@ body.np-u-preview.np-u-argon-shell article[data-reader-projection] h1{
  }
  body.np-u-preview.np-u-native-product-actions > .gbs-theme-corner.np-u-product-native-floating .gbs-rail-spdbadge{
   display:grid!important;position:absolute!important;box-sizing:border-box!important;
-  inset:auto 0 0 auto!important;translate:50% 0!important;
-  width:max-content!important;min-width:18px!important;height:14px!important;
-  padding:0 3px 1px!important;place-items:center!important;
-  background:#1a1a1a!important;color:#fdfcf9!important;
-  border:0!important;border-radius:999px!important;
-  box-shadow:0 2px 6px rgba(0,0,0,.28)!important;
+  inset:auto -3px -1px auto!important;translate:50% 0!important;
+  width:max-content!important;min-width:20px!important;height:15px!important;
+  padding:0 4px!important;place-items:center!important;
+  background:#262321!important;color:#fffdf9!important;
+  border:0!important;border-radius:999px!important;box-shadow:none!important;
   font-family:"Source Sans 3",system-ui,sans-serif!important;
-  font-size:8px!important;font-weight:800!important;line-height:8px!important;
+  font-size:9px!important;font-weight:700!important;line-height:15px!important;
+  font-variant-numeric:lining-nums tabular-nums!important;
+  font-feature-settings:"lnum" 1,"tnum" 1,"onum" 0!important;
   text-align:center!important;z-index:3!important;pointer-events:none!important;
  }
- /* Product's DARK badge is gold, not the light theme's dark pill.
-    The original rule was lost when the Product node moved out of .gbs2-world. */
  html[data-reader-theme="dark"] body.np-u-preview.np-u-native-product-actions
   > .gbs-theme-corner.np-u-product-native-floating .gbs-rail-spdbadge{
-  background:linear-gradient(135deg,#b8936a,#eed093)!important;
-  color:#14171c!important;
-  box-shadow:none!important;
+  background:#893c46!important;color:#fff8ef!important;
  }
  body.np-u-preview.np-u-native-product-actions > .gbs-theme-corner .np-u-global-action-label{
   display:none!important;
@@ -2847,6 +2836,18 @@ body.np-u-preview.np-u-argon-shell article[data-reader-projection] h1{
   background:#1b1d21!important;color:#efe5d5!important;
   border-color:#46444a!important;
   box-shadow:0 12px 30px rgba(0,0,0,.42)!important;
+ }
+ body.np-u-preview.np-u-inline-header-actions
+  > :is(.gbs-theme-corner.np-u-product-native-floating,#gbFloatingControls.np-u-native-legacy-float)
+  .gb-ember-wrap > .gb-ember-expand [data-speed]{
+  font-variant-numeric:lining-nums tabular-nums!important;
+  font-feature-settings:"lnum" 1,"tnum" 1,"onum" 0!important;
+ }
+ html[data-reader-theme="dark"] body.np-u-preview.np-u-inline-header-actions
+  > :is(.gbs-theme-corner.np-u-product-native-floating,#gbFloatingControls.np-u-native-legacy-float)
+  .gb-ember-wrap > .gb-ember-expand [data-speed][aria-checked="true"]{
+  background:#79343e!important;color:#fff8ef!important;
+  box-shadow:none!important;border-color:transparent!important;
  }
 }
 

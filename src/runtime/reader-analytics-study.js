@@ -253,7 +253,7 @@ export function initReaderAnalyticsStudy() {
       const v=researchVisible();
       if(v.native){ // native Analytics rebuilds via replaceChildren; attach after render.
         if(mobileContent)moveTo(mobileContent);
-      }else if(v.w57){const host=v.research.querySelector('.np-u-right-scroll');if(host)moveTo(host);}
+      }else if(v.w57){moveTo(v.research);}
       else if(inline)moveTo(inline);
       else if(article)moveTo(article);
       if(inlineLaunch)inlineLaunch.hidden=root.parentElement===inline;

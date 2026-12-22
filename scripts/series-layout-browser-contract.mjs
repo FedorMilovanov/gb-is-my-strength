@@ -119,7 +119,8 @@ try {
                 return {
                   explicit: new URLSearchParams(location.search).has('reader-pilot'),
                   overflow: document.documentElement.scrollWidth - document.documentElement.clientWidth,
-                  rail: visible(document.querySelector('[data-gill-v16] .gbs-rail')),
+                  rails: [...document.querySelectorAll('[data-gill-v16] .gbs-rail')].filter(visible)
+                    .map(el => el.dataset.readerIntegratedRail),
                   outline: visible(document.querySelector('#npUOutline')),
                   top: visible(document.querySelector('.mobile-top-bar')),
                   bottom: visible(document.querySelector('.mobile-bottom-bar')),
@@ -127,8 +128,8 @@ try {
               });
               assert.equal(owner.explicit, false, 'default ARGON must not fall back');
               assert.ok(owner.overflow <= 2, 'default ARGON horizontal overflow');
-              assert.equal(owner.rail, width >= 1360, 'default native series rail owner');
-              assert.equal(owner.outline, width < 1360, 'default ARGON outline owner');
+              assert.deepEqual(owner.rails, ['series'], 'one integrated W57 series rail from 1121px');
+              assert.equal(owner.outline, false, 'no second outline beside the series rail');
               assert.deepEqual([owner.top, owner.bottom], [false, false], 'no duplicate native mobile bars in desktop ARGON');
               defaultCases++;
               // The established native breakpoint assertions below are a

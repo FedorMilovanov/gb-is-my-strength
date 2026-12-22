@@ -77,85 +77,61 @@ const studyData = JSON.stringify({
   #gbAnalyticsStudy>summary>span{margin-inline-start:auto;opacity:.85}
   #gbAnalyticsStudy .gb-analytics-study__modes[hidden]{display:none!important}
 
-  /* Desktop W57: keep the quiz disclosure at the foot of Analytics; its
-     expanded body floats upward in its own scroll area without reflowing cards. */
+  /* The quiz and the card scroller are flex siblings. Native details keeps
+     the summary last visually and grows upward by the actual content height. */
   @media(min-width:1121px){
-    #npUniversalDemo.np-u-argon .np-u-right-scroll:has(> #gbAnalyticsStudy:not([hidden])){
-      position:relative;display:flex;flex-direction:column;align-items:stretch;
+    #npUniversalDemo.np-u-argon #npUResearch > #gbAnalyticsStudy:not([hidden]){
       --study-limit:min(56dvh,480px,max(140px,calc(100dvh - 220px)));
-      scroll-padding-block-end:80px;
+      display:flex;flex-direction:column-reverse;flex:0 0 auto;
+      min-width:0;margin:8px 12px 18px;isolation:isolate;
+      border:0;background:transparent;box-shadow:none;
     }
-    #npUniversalDemo.np-u-argon .np-u-right-scroll:has(> #gbAnalyticsStudy:not([hidden]))>*{flex-shrink:0}
-    #npUniversalDemo.np-u-argon .np-u-right-scroll>#gbAnalyticsStudy:not([hidden]){
-      position:sticky;bottom:0;z-index:40;flex:0 0 auto;margin:auto 0 0;
-      min-width:0;overflow:visible;isolation:isolate;
-      border:1px solid var(--np-u-rule);border-radius:8px;
-      background:var(--np-u-white);color:var(--np-u-ink);
-      transition:border-color .18s ease,box-shadow .18s ease,background-color .18s ease;
-    }
-    #npUniversalDemo.np-u-argon .np-u-right-scroll>#gbAnalyticsStudy>summary{
-      position:relative;z-index:2;box-sizing:border-box;min-height:50px;
-      padding:10px 12px;gap:8px;border-radius:7px;background:var(--np-u-white);
-      transition:background-color .18s ease,color .18s ease,box-shadow .18s ease;
-    }
-    #npUniversalDemo.np-u-argon .np-u-right-scroll>#gbAnalyticsStudy[open]{
-      min-height:50px;border:1px solid transparent!important;background:transparent!important;box-shadow:none!important;
-    }
-    #npUniversalDemo.np-u-argon .np-u-right-scroll>#gbAnalyticsStudy>summary{
-      border:1px solid transparent;
-    }
-    #npUniversalDemo.np-u-argon .np-u-right-scroll>#gbAnalyticsStudy>summary,
-    #npUniversalDemo.np-u-argon .np-u-right-scroll>#gbAnalyticsStudy[open]>summary{
-      position:relative;z-index:2;box-sizing:border-box;height:50px;min-height:50px;
+    #npUniversalDemo.np-u-argon #npUResearch > #gbAnalyticsStudy > summary{
+      box-sizing:border-box;flex:none;min-height:50px;padding:10px 12px;gap:8px;
       border:1px solid color-mix(in srgb,var(--np-u-red) 24%,var(--np-u-rule));
       border-radius:8px;background:var(--np-u-white);
-      box-shadow:0 3px 10px rgba(37,24,18,.09),inset 0 1px rgba(255,255,255,.75);
+      box-shadow:0 2px 6px rgba(37,24,18,.06);
     }
-    #npUniversalDemo.np-u-argon .np-u-right-scroll>#gbAnalyticsStudy[open]>.gb-analytics-study__inner{
-      position:absolute;inset-inline:0;bottom:calc(100% - 1px);z-index:1;
+    #npUniversalDemo.np-u-argon #npUResearch > #gbAnalyticsStudy[open] > summary{
+      border-radius:0 0 8px 8px;
+    }
+    #npUniversalDemo.np-u-argon #npUResearch > #gbAnalyticsStudy[open]>.gb-analytics-study__inner{
+      position:static;
       box-sizing:border-box;width:100%;max-height:min(56vh,480px,max(140px,calc(100vh - 220px)));
       max-height:var(--study-limit);
       margin:0;padding:13px 14px 16px!important;overflow:auto;overscroll-behavior:contain;
       border:1px solid color-mix(in srgb,var(--np-u-red) 20%,var(--np-u-rule));
       border-bottom:0;border-radius:10px 10px 0 0;
       background:var(--np-u-white);color:var(--np-u-ink);
-      box-shadow:0 -10px 24px rgba(37,24,18,.13);
+      box-shadow:none;
       scrollbar-width:thin;scrollbar-color:color-mix(in srgb,var(--np-u-red) 48%,transparent) transparent;
     }
-    #npUniversalDemo.np-u-argon .np-u-right-scroll>#gbAnalyticsStudy #gbAnalyticsQuiz{
+    #npUniversalDemo.np-u-argon #npUResearch > #gbAnalyticsStudy #gbAnalyticsQuiz{
       min-width:0;max-width:100%;overflow-wrap:anywhere;
     }
     @media(hover:hover){
-      #npUniversalDemo.np-u-argon .np-u-right-scroll>#gbAnalyticsStudy:not([open])>summary:hover{
+      #npUniversalDemo.np-u-argon #npUResearch > #gbAnalyticsStudy:not([open])>summary:hover{
         background:var(--np-u-red-soft);box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--np-u-red) 18%,transparent);
       }
     }
-    #npUniversalDemo.np-u-argon .np-u-right-scroll>#gbAnalyticsStudy>summary:focus-visible{
+    #npUniversalDemo.np-u-argon #npUResearch > #gbAnalyticsStudy>summary:focus-visible{
       outline:2px solid var(--np-u-red);outline-offset:-3px;
     }
-    #npUniversalDemo.np-u-argon .np-u-right-scroll>#gbAnalyticsStudy .gb-study-options button{
+    #npUniversalDemo.np-u-argon #npUResearch > #gbAnalyticsStudy .gb-study-options button{
       background:color-mix(in srgb,var(--np-u-white) 90%,var(--np-u-paper));
       border-color:color-mix(in srgb,var(--np-u-red) 15%,var(--np-u-rule));border-radius:9px;
       transition:background-color .16s ease,border-color .16s ease,box-shadow .16s ease;
     }
-    #npUniversalDemo.np-u-argon .np-u-right-scroll>#gbAnalyticsStudy .gb-study-options button:hover:not(:disabled){
+    #npUniversalDemo.np-u-argon #npUResearch > #gbAnalyticsStudy .gb-study-options button:hover:not(:disabled){
       background:var(--np-u-white);border-color:color-mix(in srgb,var(--np-u-red) 48%,var(--np-u-rule));
       box-shadow:0 2px 7px rgba(37,24,18,.08);
-    }
-    /* The dock is already in flow. Reserve the upward drawer's extent
-       after the last card or source note, including during keyboard scroll. */
-    #npUniversalDemo.np-u-argon .np-u-right-scroll:has(> #gbAnalyticsStudy[open]:not([hidden])){
-      scroll-padding-block-end:calc(var(--study-limit) + 80px);
-    }
-    #npUniversalDemo.np-u-argon .np-u-right-scroll > :has(+ #gbAnalyticsStudy[open]:not([hidden])){
-      margin-block-end:calc(var(--study-limit) + 12px);
     }
   }
 
   /* Keep the quiz dock pinned at the foot on desktop, but cap its upward
      drawer to the viewport so the upper part of the research pane stays visible. */
   @media (min-width:1121px) and (max-height:920px){
-    #npUniversalDemo.np-u-argon .np-u-right-scroll:has(> #gbAnalyticsStudy:not([hidden])){
+    #npUniversalDemo.np-u-argon #npUResearch > #gbAnalyticsStudy:not([hidden]){
       --study-limit:min(38dvh,320px,calc(100dvh - 205px));
     }
   }

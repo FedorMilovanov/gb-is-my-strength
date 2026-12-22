@@ -16,7 +16,7 @@ const routes={
  const issues=[],results=[];
  for(const engine of [chromium,firefox,webkit]){
   const browser=await engine.launch({headless:true});
-  for(const width of [320,390,1440]){
+  for(const width of [320,375,390,414,430,480,1440]){
    const ctx=await browser.newContext({viewport:{width,height:900},serviceWorkers:'block'});
    await ctx.route(/^https?:\/\/(?!127\.0\.0\.1)/,r=>r.abort());
    for(const [family,route] of Object.entries(routes)){
@@ -40,6 +40,7 @@ const routes={
       const b=badge?.getBoundingClientRect();
       return {width:r.width,height:r.height,ringWidth:s?.width,ringHeight:s?.height,
        series:bar?.hasAttribute('data-gill-mobile-bar'),badgeWidth:b?.width,badgeHeight:b?.height,
+       rateHit:b&&badge.contains(document.elementFromPoint(b.x+b.width/2,b.y+b.height/2)),
        ringOffset:s?Math.hypot(s.x+s.width/2-r.x-r.width/2,s.y+s.height/2-r.y-r.height/2):Infinity,
        shadow:getComputedStyle(el).boxShadow,filter:getComputedStyle(el).filter,
        overflow:Math.max(0,document.documentElement.scrollWidth-innerWidth),
@@ -57,9 +58,10 @@ const routes={
     const mobile=width<1024,series=family==='gill'||family==='baptists';
     const target=mobile?(series?44:40):32;
     const ring=mobile&&!series?40:32;
+    const rateWidth=series&&width>=375&&width<456 ? Math.max(24,width/2-184) : 44;
     const near=(value,expected)=>Number.isFinite(value)&&Math.abs(value-expected)<=.2;
     if(response.status()!==200||before.overflow>2||before.expected!==(mobile?44:32)||clickError||
-        (mobile&&(before.series!==series||!near(before.badgeWidth,44)||!near(before.badgeHeight,44)))||
+        (mobile&&(before.series!==series||!near(before.badgeWidth,rateWidth)||!near(before.badgeHeight,44)||!before.rateHit))||
         after.animation!=='none'||before.ringOffset>1||[before,after].some(m=>!near(m.width,target)||!near(m.height,target)||
          !near(m.ringWidth,ring)||!near(m.ringHeight,ring)||m.shadow!=='none'||m.filter!=='none')){
       issues.push(row);
