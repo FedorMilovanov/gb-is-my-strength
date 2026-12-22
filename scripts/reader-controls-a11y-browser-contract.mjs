@@ -263,7 +263,7 @@ async function auditSlot(page, routeId, selectors, checks) {
     const rateWidth = gillBefore.rateBadge?.width;
     record(checks, `${prefix}-31`, 'Gill Analytics, rate, Play, Settings and Save preserve distinct reachable targets',
       gillBefore.anchors[2]?.width >= 44 && Math.abs(gillBefore.compound?.width - rateWidth - 44) < .5 &&
-      rateWidth >= 24 && rateWidth <= 44.5 &&
+      rateWidth >= 43.5 && rateWidth <= 44.5 &&
       gillBefore.rateBadge?.height >= 43.5 && gillBefore.rateBadge?.height <= 44.5 &&
       Math.abs(gillBefore.anchors[3]?.x - gillBefore.rateBadge?.right) <= .5 &&
       gillBefore.searchButton?.width >= 43.5 && gillBefore.searchButton?.height >= 43.5 &&
@@ -568,7 +568,7 @@ async function auditMobile(browser, origin, routeInfo) {
         };
       });
       record(checks, 'gill-mobile-13', 'Analytics, Play, Search and Settings keep 44px targets beside the compact rate control',
-        Boolean(tight && tight.widths[0] >= 24 && tight.widths.slice(1).every(v => v >= 44) && tight.heights.every(v => v >= 44) &&
+        Boolean(tight && tight.widths[0] >= 43.5 && tight.widths.slice(1).every(v => v >= 44) && tight.heights.every(v => v >= 44) &&
           tight.inline && tight.chipInBounds &&
           tight.analyticsOwner === true &&
           tight.rateOwner === 'mobSpdBadge' && tight.playOwner === 'play' &&
@@ -952,7 +952,7 @@ async function auditGillAnalyticsCenter(browser, origin, width) {
       'Analytics stays as close to the optical centre as its real button allows',
       response?.status()===200&&Boolean(geometry&&
         geometry.withinButton&&Math.abs(geometry.aimError)<=2&&
-        geometry.rateWidth>=(width>=375&&width<456?24:43.5)&&
+        geometry.rateWidth>=43.5&&
         geometry.labelVisible===(width>=375)&&geometry.fullLabel&&geometry.hit&&geometry.overflow===0),geometry);
     if (geometry?.edge) {
       await page.touchscreen.tap(geometry.edge.x,geometry.edge.y);
