@@ -354,8 +354,11 @@ const page = config.pages[pageId];
   [data-gill-v16] .mobile-top-bar { --rate-width:44px; }
   /* On phones the label and rate share the space between Home and Play.
      Allocate real, disjoint targets. Play and the six choices stay 44px. */
-  /* Keep the complete 44px rate hit target. The narrowest common phones
-     reclaim one pixel from Analytics' icon/label gap instead of shrinking it. */
+  /* Balance the centered Analytics label with a compact 28×44 rate target.
+     Keep the full 44px height and reserve the remaining phone gutter for text. */
+  @media (min-width:375px) and (max-width:460px) {
+    [data-gill-v16] .mobile-top-bar { --rate-width:28px; }
+  }
   @media (min-width:375px) and (max-width:389px) {
     [data-gill-v16] .mobile-top-bar .mobile-top-slot .reader-mobile-menu-trigger {gap:1px!important}
     [data-gill-v16] .mobile-top-bar .mobile-top-slot .reader-mobile-menu-trigger svg {width:16px!important;min-width:16px!important;flex-basis:16px!important}
