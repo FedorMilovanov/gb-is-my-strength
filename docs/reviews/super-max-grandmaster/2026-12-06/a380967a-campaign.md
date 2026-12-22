@@ -2371,6 +2371,23 @@ Commit diff не заявляет исчерпание RISMER pass 13 (прох�
 
 Следующее а действующей полосе: ждать exact-head CI `eceb7e30` и новых явных owner/MAX указаний; без слова владельца — никаких merge/integration/comment/publish.
 
+### F112. GB AUDITOR checkpoint audit `5695c98b…` / #2583 (2026-12-22 ~12:45Z) — read-only; comment posted; no acceptance declared
+
+**Роль/окружение.** Задан владельцем режим АУДИТОРА: работать с GB repo, не захватывая чужие lanes; комментарии с evidence разрешены. В worktree сначала проявилась сигнатура overlay №28 (HEAD=base `3f8f9d9d`, модификации overlay); перед аудитом backup `/tmp/overlay-backup-1797943251-small.tar` (48 tar members), `git reset --mixed origin/arena/b7e9221c-gb-is-my-strength` — HEAD вернулся `57c05f60`, status clean кроме 2 foreign untracked (`ARGUS-7.md`, `a380967a.md`).
+
+**Exact audit object.** `checkpoint/max-gb-reader-2525-2583-20261222` → **`5695c98b55e9135238b72a8b04366b366a58f5ff`**. Содержит текущий `main@c0200e456a509fc445cf3243c86ef641698e2123` (написан владельцем editor; merge-tree `--write-tree` дал `ee1f36d5c4ba3c295a3b195dda6579cfffae61f2`). Delta vs `#2583@78a85d0dcd3736ba21739001ca435b2a57a72d69`: 6 коммитов (`57e52bd63`, `68af81950`, `4afe564ee`, `5695c98b5` + два W57 commit в merge), 27 файлов (+380/−380). Delta vs `#2525@7fd57bba81f1bdf2329fd9a54ba673fdead7a05b`: 37 файлов (+853/−554). Open PR #2583 остаётся Draft на `78a85d0`, base stacked на #2525.
+
+**Механическая приёмка, которую я действительно провёл локально:** `git diff --check` чист; никаких конфликт-маркеров/merge-tree conflict нет; `research/reader-w57-pilot/MANIFEST.json` — 12/12 hash+bytes совпадают с файлами; `asset-version.js`/`sw.js`/`404.html` совпадают с MD5-cache revisions для inspected assets; `handoff-gb-max-solo.md` в remote checkpoint **отсутствует** (`git ls-tree`), значит единственный полный handoff в чате/локальном компьютере MAX — риск потери контекста. Checkpoint сам имеет **0 check-runs / Actions runs**: это recoverable checkpoint, не сертифицированный exact head. PR #2583 всё ещё покрывается старым `78a85d0`, а не checkpoint.
+
+**Содержательная оценка (без браузерного witness):**
+- Quiz/Analytics model: `GillAnalyticsStudy` убрал sticky/floating child; `#npUResearch` и `.np-u-right-scroll` flex siblings, scroll area независимая, `overscroll-behavior:contain`; quiz move root в `reader-analytics-study.js`. Это согласовано с диагностикой «заезжает поверх блоков».
+- Analytics tap: optical-center измеряется относительно `withinButton` + `aimError≤2` и ink, не грубая симметрия; добавлен реальный tap последней буквы; rate min width `24px` на 375–<456. Это закрывает прежнюю причину, но **ослабляет rate target с 44 до ≤44/минимум 24** (height 44) — owner-sensitive, нужен explicit acceptance или иной floor.
+- Play: dark glow/pulse removed, shadows/filter `none`, selected rate maroon (`#79343e`/`#893c46`), figures lining/tabular; split target: series 44/32 ring, standalone mobile 40/40, non-mobile 32/32; tests проверяют ring offset ≤1 и `animation:none`. Улучшение механизма — да; визуальная приёмка dark/light не продекларирована.
+- Tests в части strengthened (quiz vs every standalone accordion, tap end label), но visual acceptance desktop/mobile/themes/1920/1121/1280/1359/1366/375/390/414/430 остаётся owner/MAX.
+- `#2561` telemetry и `#2575` Gill controls этим checkpoint не менялись; shared `sw.js`, `floating-cluster-controller.js`, `404.html` изменения требуют full hosted anyway. #2525 stack должен сохраняться one-writer; не flatten/publish без отдельного указания.
+
+**Комментарий зарегистрирован на #2583:** https://github.com/FedorMilovanov/gb-is-my-strength/pull/2583#issuecomment-7951304383 — адресован MAX/owner; фиксирует exact SHA, нуль CI, missing handoff, positive и negative findings, requested disposition. Никаких продуктов, merge, rebase, comment на других PR, закрытий, visual PASS и публикаций не выполнялось.
+
 ### 7а. Пробел в охвате, который я обнаружил по ходу
 
 `atlas-gate.js`, `atlas-label-audit.js`, `atlas-data-check.js` и `atlas-inventory.js` **не вызываются ни из одного workflow**. Все четыре — ручные инструменты. Практическое следствие: у Atlas нет автоматического гейта качества данных в CI; `maps:validate` (в `validate:static-publication`) вызывает только `validate-map-routes.js` + `check-map-publication-status.js`, где проверяется публикация и структура маршрута, но не коллизии подписей, не геометрия маркеров и не инвентарь. Поэтому дефект D1 мог жить незамеченным: он никогда не запускался там, где кто-то смотрит на результат.
