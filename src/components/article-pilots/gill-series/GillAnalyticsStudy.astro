@@ -145,6 +145,35 @@ const studyData = JSON.stringify({
       content:"";display:block;flex:0 0 66px;height:66px;
     }
   }
+
+  /* Short desktop windows: do not pin the quiz over the reading stream.
+     Let the compact disclosure join the panel's normal scroll flow; when
+     opened, its questions expand inline rather than floating over source text. */
+  @media (min-width:1121px) and (max-height:720px){
+    #npUniversalDemo.np-u-argon .np-u-right-scroll>#gbAnalyticsStudy:not([hidden]){
+      position:relative;inset:auto;bottom:auto;z-index:auto;flex:0 0 auto;
+      margin:12px 0 16px;
+    }
+    #npUniversalDemo.np-u-argon .np-u-right-scroll>#gbAnalyticsStudy[open]{
+      min-height:0;border:1px solid var(--np-u-rule)!important;
+      border-radius:8px;background:var(--np-u-white)!important;
+      color:var(--np-u-ink);box-shadow:none!important;
+    }
+    #npUniversalDemo.np-u-argon .np-u-right-scroll>#gbAnalyticsStudy[open]>summary{
+      position:relative;z-index:auto;border-radius:7px 7px 0 0;
+    }
+    #npUniversalDemo.np-u-argon .np-u-right-scroll>#gbAnalyticsStudy[open]>.gb-analytics-study__inner{
+      position:static;inset:auto;bottom:auto;z-index:auto;width:auto;max-height:none;
+      margin:0;padding:13px 14px 16px!important;overflow:visible;
+      border:0;border-top:1px solid color-mix(in srgb,var(--np-u-red) 20%,var(--np-u-rule));
+      border-radius:0 0 8px 8px;background:var(--np-u-white);color:var(--np-u-ink);
+      box-shadow:none;overscroll-behavior:auto;
+    }
+    #npUniversalDemo.np-u-argon .np-u-right-scroll:has(> #gbAnalyticsStudy:not([hidden])):has(> #npUOtherHost:not(:empty))>#npUOtherHost::after,
+    #npUniversalDemo.np-u-argon .np-u-right-scroll:has(> #gbAnalyticsStudy:not([hidden])):not(:has(> #npUOtherHost:not(:empty)))>#npUSectionHost:not(:empty)::after{
+      display:none;flex:0 0 0;height:0;
+    }
+  }
   @keyframes gb-study-desktop-rise{from{opacity:0;transform:translateY(10px) scale(.99)}to{opacity:1;transform:translateY(0) scale(1)}}
   #npUniversalDemo.np-u-argon #gbAnalyticsStudy[open]>.gb-analytics-study__inner{animation:gb-study-desktop-rise .25s cubic-bezier(.18,.72,.25,1) both}
   @media(prefers-reduced-motion:reduce){

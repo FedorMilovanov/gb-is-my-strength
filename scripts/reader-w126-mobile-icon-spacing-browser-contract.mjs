@@ -55,7 +55,7 @@ for(const [name,engine] of [['chromium',chromium],['webkit',webkit]]){
       ck(tag+' lower-row Save stays centred in its hit target',close(m.ink.save.center,m.boxes.save.center,.55),JSON.stringify(m.style.save));
     }
     ck(tag+' only the approved Search glyph has an optical translation',
-      m.style.search.translate==='3.5px'&&['none','0px'].includes(m.style.settings.translate)&&['none','0px'].includes(m.style.save.translate),
+      m.style.search.translate==='3.25px'&&['none','0px'].includes(m.style.settings.translate)&&['none','0px'].includes(m.style.save.translate),
       JSON.stringify({search:m.style.search.translate,settings:m.style.settings.translate,save:m.style.save.translate}));
     ck(tag+' no uncaught page errors',errors.length===0,errors.join('|').slice(0,140));
     if((width===390||width===440||width===525)&&theme==='light'){

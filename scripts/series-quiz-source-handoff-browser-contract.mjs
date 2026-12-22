@@ -228,6 +228,28 @@ async function withEngine(engineName,engine,base){
     document.querySelectorAll('#gbAnalyticsStudy').length===1&&
     !document.querySelector('#gillLearningOverlay,#mobLearningBtn')));
   await dp.screenshot({path:path.join(OUT,engineName+'-w57-desktop.png')});
+  await dp.setViewportSize({width:1440,height:600});
+  const compactQuiz=await dp.evaluate(()=>{
+    const study=document.querySelector('#gbAnalyticsStudy');
+    const scroll=document.querySelector('#npUResearch .np-u-right-scroll');
+    const previous=study?.previousElementSibling;
+    if(!study||!scroll||!previous)return null;
+    study.open=true;
+    const inner=study.querySelector('.gb-analytics-study__inner');
+    const studyRect=study.getBoundingClientRect(),previousRect=previous.getBoundingClientRect();
+    return {
+      dockPosition:getComputedStyle(study).position,
+      bodyPosition:inner?getComputedStyle(inner).position:null,
+      noOverlap:studyRect.top>=previousRect.bottom-1,
+      scrollClientHeight:scroll.clientHeight,
+      scrollHeight:scroll.scrollHeight
+    };
+  });
+  ck(engineName+' compact desktop window: quiz returns to normal scroll flow without covering content',
+    !!compactQuiz&&compactQuiz.dockPosition==='relative'&&compactQuiz.bodyPosition==='static'&&compactQuiz.noOverlap,
+    JSON.stringify(compactQuiz));
+  await dp.setViewportSize({width:1440,height:900});
+  await dp.locator('#gbAnalyticsStudy > summary').click().catch(()=>{});
   // Explicitly select standard Reader mode: the bare URL may start an
   // asynchronous canonicalization to reader-pilot=0, interrupting a later goto.
   const standardGill=GILL+'?reader-pilot=0';

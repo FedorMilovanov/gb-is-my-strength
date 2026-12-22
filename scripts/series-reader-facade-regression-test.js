@@ -119,8 +119,8 @@ assert.doesNotMatch(mobileBar, /\.reader-mobile-action--top-settings svg[^\{]*\{
 // W125: do not regress to centring the full flex slot or to a localhost link
 // that displays the older desktop unless ?reader-pilot=1 was hand-added.
 assert.match(mobileBar, /initGillAnalyticsOpticalAlignment\(\)/, 'painted Analytics alignment must run');
-assert.match(mobileBar, /const desiredCentre = \(home\.right \+ play\.left\) \/ 2/, 'optical centre targets actual Home and Play ink edges');
-assert.match(mobileBar, /Math\.max\(low, Math\.min\(high, desiredCentre\)\)/, 'optical alignment clamps visible ink inside its own slot');
+assert.match(mobileBar, /const targetCentre = \(home\.right \+ play\.left\) \/ 2/, 'historical W125 optical centre targets actual Home and Play ink edges');
+assert.doesNotMatch(mobileBar, /slot\.getBoundingClientRect\(\)/, 'the later slot clamp must not pull centered Analytics ink left');
 assert.match(mobileBar, /--gb-analytics-ink-shift/, 'optical shift must affect ink, not touch target');
 const localPreview = fs.readFileSync(path.join(ROOT, 'research/reader-w57-pilot/preview.py'), 'utf8');
 const { buildDesktopReaderContract } = require('./lib/reader-desktop-contract');
