@@ -146,10 +146,10 @@ const studyData = JSON.stringify({
     }
   }
 
-  /* Short desktop windows: do not pin the quiz over the reading stream.
-     Let the compact disclosure join the panel's normal scroll flow; when
-     opened, its questions expand inline rather than floating over source text. */
-  @media (min-width:1121px) and (max-height:720px){
+  /* In typical desktop windows, the right pane is shorter than the full viewport.
+     Keep the quiz in the normal scroll flow up to a 920px window so its footer
+     cannot cover the last Analytics cards; only tall screens pin it at the foot. */
+  @media (min-width:1121px) and (max-height:920px){
     #npUniversalDemo.np-u-argon .np-u-right-scroll>#gbAnalyticsStudy:not([hidden]){
       position:relative;inset:auto;bottom:auto;z-index:auto;flex:0 0 auto;
       margin:12px 0 16px;

@@ -228,7 +228,7 @@ async function withEngine(engineName,engine,base){
     document.querySelectorAll('#gbAnalyticsStudy').length===1&&
     !document.querySelector('#gillLearningOverlay,#mobLearningBtn')));
   await dp.screenshot({path:path.join(OUT,engineName+'-w57-desktop.png')});
-  await dp.setViewportSize({width:1440,height:600});
+  await dp.setViewportSize({width:1440,height:900});
   const compactQuiz=await dp.evaluate(()=>{
     const study=document.querySelector('#gbAnalyticsStudy');
     const scroll=document.querySelector('#npUResearch .np-u-right-scroll');
