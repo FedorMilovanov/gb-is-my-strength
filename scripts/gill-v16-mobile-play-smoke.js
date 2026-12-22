@@ -582,7 +582,6 @@ async function testMobileTargetGeometry(browser) {
         '#mobBackBtn',
         '#mobHomeBtn',
         '.mobile-top-bar [data-fc-action="play"]',
-        '.mobile-top-bar .reader-mobile-top-search',
         '.mobile-bottom-bar .mobile-top-save[data-fc-action="save"]',
         '.mobile-bottom-bar [data-action="print"]',
         '#mobPartTocBtn',
@@ -622,12 +621,19 @@ async function testMobileTargetGeometry(browser) {
         rows,
         overlaps,
         saveCount: document.querySelectorAll('.mobile-top-save[data-fc-action="save"]').length,
+        saveInTop: Boolean(document.querySelector('.mobile-top-bar .mobile-top-save[data-fc-action="save"]')),
         saveInBottom: Boolean(document.querySelector('.mobile-bottom-bar .mobile-top-save[data-fc-action="save"]')),
+        topSearch: Boolean(document.querySelector('.mobile-top-bar .reader-mobile-top-search')),
         xOverflow: document.documentElement.scrollWidth - innerWidth,
       };
     });
-    assert(geometry.rows.every((row) => !row.missing) && geometry.saveCount === 1 && geometry.saveInBottom,
-      'mobile 320: all canonical controls exist; exactly one Save is docked below', JSON.stringify(geometry));
+    // At the compact 320px breakpoint the canonical responsive contract moves
+    // Save into the lower dock and exposes the standalone Search action above.
+    // Keep the Save target selector aligned with that breakpoint, rather than
+    // asserting the wider-screen composition or treating Search as a duplicate.
+    assert(geometry.rows.every((row) => !row.missing) && geometry.saveCount === 1 &&
+      !geometry.saveInTop && geometry.saveInBottom && geometry.topSearch,
+      'mobile 320: canonical controls exist; one Save is in the lower dock and Search is in the top bar', JSON.stringify(geometry));
     assert(
       geometry.rows.filter((row) => !row.missing).every((row) => row.width >= 43.5 && row.height >= 43.5),
       'mobile 320: primary interactive targets are physical 44px boxes',

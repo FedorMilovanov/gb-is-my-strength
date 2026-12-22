@@ -30,10 +30,15 @@ for(const [name,engine] of [['chromium',chromium],['webkit',webkit]]){
     const summary=e=>{const s=getComputedStyle(e),t=e.querySelector('strong'),ts=getComputedStyle(t),arrow=getComputedStyle(e,'::after');return {height:box(e).height,fontFamily:ts.fontFamily,fontSize:ts.fontSize,fontWeight:ts.fontWeight,lineHeight:ts.lineHeight,arrow:arrow.content,arrowTransform:arrow.transform,padding:s.padding}};
     return{studyClass:study?.className,studyCount:document.getElementById('gbAnalyticsStudyCount')?.textContent,
       studyOpen:study?.open,studyCountDom:document.querySelectorAll('#gbAnalyticsStudy').length,
+      studyCountLabel:document.getElementById('gbAnalyticsStudyCount')?.getAttribute('aria-label'),
       baseBox:box(plain),studyBox:box(study),baseSummary:summary(a),studySummary:summary(b),
-      extraSearch:!!root.querySelector('.gbr-marginalia-search'),hostOverflow:root.scrollWidth-root.clientWidth};
+      searchCount:root.querySelectorAll('.gbr-marginalia-search').length,
+      searchInLead:root.querySelector('.gbr-marginalia-search')?.parentElement?.classList.contains('gbr-marginalia-lead')===true,
+      searchInsideStudy:!!study?.querySelector('.gbr-marginalia-search'),
+      hostOverflow:root.scrollWidth-root.clientWidth};
    });
-   ck(tag+' one movable quiz, no search tile',metrics.studyCountDom===1&&!metrics.extraSearch);
+   ck(tag+' one movable quiz plus distinct Analytics Search',metrics.studyCountDom===1&&metrics.searchCount===1&&metrics.searchInLead&&!metrics.searchInsideStudy,
+     JSON.stringify({studies:metrics.studyCountDom,searchCount:metrics.searchCount,searchInLead:metrics.searchInLead,searchInsideStudy:metrics.searchInsideStudy}));
    ck(tag+' same accordion class',metrics.studyClass.includes('gbr-marginalia-group'));
    ck(tag+' same geometry and radius',near(metrics.studyBox.width,metrics.baseBox.width)&&metrics.studyBox.borderRadius===metrics.baseBox.borderRadius&&
      metrics.studyBox.borderWidth===metrics.baseBox.borderWidth&&metrics.studyBox.paddingLeft===metrics.baseBox.paddingLeft&&
@@ -44,7 +49,8 @@ for(const [name,engine] of [['chromium',chromium],['webkit',webkit]]){
      metrics.studySummary.padding===metrics.baseSummary.padding,
      JSON.stringify({base:metrics.baseSummary,study:metrics.studySummary}));
    ck(tag+' real collapsed chevron',metrics.studySummary.arrow!=='none'&&metrics.studySummary.arrow===metrics.baseSummary.arrow);
-   ck(tag+' compact numerical question count',metrics.studyCount==='4',metrics.studyCount);
+   ck(tag+' compact localized question count',metrics.studyCount==='· 4 вопроса',metrics.studyCount);
+   ck(tag+' descriptive accessible question count',metrics.studyCountLabel==='4 вопроса по статье',metrics.studyCountLabel);
    ck(tag+' no panel horizontal overflow',metrics.hostOverflow<=1,'overflow='+metrics.hostOverflow);
    if((width===390||width===525)&&theme==='light'||(width===390&&theme==='dark'))await page.screenshot({path:path.join(OUT,name+'-'+width+'-'+theme+'-collapsed.png')});
    const summary=page.locator('#gbAnalyticsStudy > summary');
