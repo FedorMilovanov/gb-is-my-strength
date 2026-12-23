@@ -44,8 +44,10 @@ must(bar, 'aria-label="Поиск по сайту"', 'мобильный пои�
 must(bar, '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor"', 'у мобильного поиска есть встроенный SVG-значок');
 must(search, "[data-fc-action='search']", 'sitewide search owner обрабатывает data-fc-action="search"');
 mustNot(marginalia, 'gbr-marginalia-search', 'дубликат «Поиск по сайту» внутри вкладки «Аналитика»');
-must(marginalia, "refs.classList.add('gbr-scripture-group')", 'группа «Писание» адресно помечена для удаления верхней линии');
-must(marginalia, 'details.gbr-scripture-group {border-top:0!important;', 'у группы «Писание» удалена нежелательная верхняя линия');
+must(marginalia, "refs.classList.add('gbr-scripture-group')", 'группа «Писание» адресно помечена');
+// One outline above «Писание»: the card's own rounded edge, no heading rule.
+must(marginalia, '#partTocOverlay .gbr-marginalia-lead { padding:12px 0 11px; }', 'над «Писание» нет отдельной линии заголовка');
+mustNot(marginalia, 'gbr-scripture-group {border-top:0', 'карточка «Писание» сохраняет скруглённые верхние углы');
 must(bar, "matchMedia('(max-width:363px)')", 'избранное остаётся в шапке при ширине 390px');
 must(bar, 'const targetCentre = (home.right + play.left) / 2', '«Аналитика» optically centres between Home and Play');
 mustNot(bar, 'slot.getBoundingClientRect()', 'later slot clamp that pulled the visible label left');

@@ -530,7 +530,7 @@ const aliasEntries = Object.entries(registry.books).flatMap(([bookId, book]) => 
   #partTocOverlay .gbr-marginalia[hidden], #partTocOverlay #gbs2PartToc[hidden] { display:none !important; }
   #partTocOverlay .gbr-marginalia { flex:1 1 auto; min-height:0; overflow-y:auto; overscroll-behavior:contain; padding:0 20px 22px; scrollbar-width:thin; color:inherit; }
   #partTocOverlay .gbr-marginalia-inner { max-width:620px; margin:0 auto; }
-  #partTocOverlay .gbr-marginalia-lead { padding:12px 0 11px; border-bottom:1px solid rgba(121,92,67,.17); }
+  #partTocOverlay .gbr-marginalia-lead { padding:12px 0 11px; }
   #partTocOverlay .gbr-marginalia-eyebrow { display:block; font:650 9px/1.5 'Source Sans 3',system-ui,sans-serif; letter-spacing:.14em; color:#987956; }
   #partTocOverlay .gbr-marginalia-lead h3 { margin:4px 0 2px; font:600 15.5px/1.35 'Lora',Georgia,serif; letter-spacing:-.015em; }
   #partTocOverlay .gbr-marginalia-lead p { margin:0; font-size:12px; line-height:1.6; opacity:.7; }
@@ -1092,7 +1092,6 @@ html[data-reader-theme="dark"] #partTocOverlay :is(.gbr-scripture-source,.gbr-ma
 
 <style is:global>
   #partTocOverlay details.gbr-marginalia-group {padding:0 12px;margin:0 0 7px;border:1px solid var(--color-border);border-radius:6px;background:transparent}
-  #partTocOverlay details.gbr-scripture-group {border-top:0!important;border-top-left-radius:0!important;border-top-right-radius:0!important}
   #partTocOverlay details.gbr-marginalia-group[open] {padding-bottom:12px}
   #partTocOverlay summary.gbr-marginalia-group-head {display:flex;align-items:center;gap:8px;min-height:44px;margin:0;padding:0;list-style:none;cursor:pointer}
   #partTocOverlay summary.gbr-marginalia-group-head::-webkit-details-marker {display:none}
