@@ -64,7 +64,7 @@
   min-width:44px;min-height:44px;height:44px;padding:0 7px;
   border:0;border-radius:0;background:transparent;
   color:var(--reader-speed-ink,#8a5a4a);
-  font:750 12px/1 "Source Sans 3",system-ui,sans-serif;
+  font:750 12px/1 "GB Sans Digits","Source Sans 3",system-ui,sans-serif;
   font-variant-numeric:tabular-nums;
   white-space:nowrap;cursor:pointer;scroll-snap-align:center;
   transition:color .16s ease,transform .15s ease;
@@ -103,7 +103,8 @@
   display:inline-grid;place-items:center;
   flex:0 0 44px;width:44px;height:44px;
   padding:0;margin:0;border:0;border-radius:12px;background:transparent;
-  color:#fff;font:750 11px/1 "Source Sans 3",system-ui,sans-serif;
+  color:#fff;font:750 11px/1 "GB Sans Digits","Source Sans 3",system-ui,sans-serif;
+  letter-spacing:.04em;
   cursor:pointer;-webkit-tap-highlight-color:transparent;
 }
 [data-reader-mobile-speed] .reader-mobile-speed-badge::before {

@@ -5,7 +5,7 @@
 export const ASSET_VERSIONS = {
   'css/command-palette.css': 'ad690c3b',
   'css/enhancements-runtime.css': 'd195a91d',
-  'css/floating-cluster.css': '5b41a8b3',
+  'css/floating-cluster.css': '8bc9cbb9',
   'css/highlights-runtime.css': '57a53df0',
   'css/home.css': '4a2fa9a3',
   'css/mobile-hotfix.css': '7e8cac2e',
@@ -16,7 +16,7 @@ export const ASSET_VERSIONS = {
   'css/site.css': '433ae7c3',
   'css/sw-toast.css': '2e540077',
   'css/tts-download-notice.css': 'a72ba924',
-  'fonts/fonts.css': '14332eea',
+  'fonts/fonts.css': 'a357d6f5',
   'js/bookmark-engine.js': 'e7d193e0',
   'js/enhancements.js': 'f11e93b2',
   'js/floating-cluster-controller.js': '0133d6b3',

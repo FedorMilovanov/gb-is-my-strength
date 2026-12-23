@@ -225,8 +225,11 @@ async function seriesChrome(page){
   if(data[4*(y*width+x)]>150){first=Math.min(first,y);last=Math.max(last,y);}
  }
  const bottom=height-1-last;
- assert.ok(last>first&&first>=2&&bottom>=2&&Math.abs(first-bottom)<=2,
-  'rate ink must be vertically centered '+JSON.stringify({first,bottom,width,height}));
+ const {dpr,digitsFace}=await page.evaluate(()=>({dpr:devicePixelRatio,
+  digitsFace:[...document.fonts].some(f=>f.family.replace(/["']/g,'')==='GB Sans Digits'&&f.status==='loaded')}));
+ assert.ok(digitsFace,'rate glyphs must come from the pinned Latin face, not a device fallback');
+ assert.ok(last>first&&first>=2&&bottom>=2&&Math.abs(first-bottom)<=dpr,
+  'rate ink must be vertically centered '+JSON.stringify({first,bottom,width,height,dpr}));
  return {railWidth:box.width,paperLeft:paper.x,rateInsets:[first,bottom]};
 }
 

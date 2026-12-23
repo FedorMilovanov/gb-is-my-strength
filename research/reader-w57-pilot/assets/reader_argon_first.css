@@ -2647,10 +2647,11 @@ body.np-u-preview.np-u-argon-shell article[data-reader-projection] h1{
   padding:0 4px!important;place-items:center!important;
   background:#262321!important;color:#fffdf9!important;
   border:0!important;border-radius:999px!important;box-shadow:none!important;
-  font-family:"Source Sans 3",system-ui,sans-serif!important;
+  font-family:"GB Sans Digits","Source Sans 3",system-ui,sans-serif!important;
   font-size:9px!important;font-weight:700!important;line-height:15px!important;
   font-variant-numeric:lining-nums tabular-nums!important;
   font-feature-settings:"lnum" 1,"tnum" 1,"onum" 0!important;
+  letter-spacing:.06em;
   text-align:center!important;z-index:3!important;pointer-events:none!important;
  }
  html[data-reader-theme="dark"] body.np-u-preview.np-u-native-product-actions

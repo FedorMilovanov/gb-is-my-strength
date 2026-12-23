@@ -113,6 +113,10 @@
     {
       "path": "fonts/NotoSerifGreek/notoserifgreek-400.woff2",
       "family": "Noto Serif Greek"
+    },
+    {
+      "path": "fonts/SourceSans3/sourcesans3-latin-400.woff2",
+      "family": "GB Sans Digits"
     }
   ],
   "supportAssets": [
@@ -131,8 +135,8 @@
       "path": "fonts/fonts.css",
       "kind": "css",
       "role": "font-face-registry",
-      "bytes": 13044,
-      "sha256": "eab1aefee8bb5a241d1f69b4c366b1005a67acaa49bf7fede7f5b7b93390cf55"
+      "bytes": 13542,
+      "sha256": "6f17989c03471f53e9b990884b8375549fe4305007b4f39b37c95f9cba71da9e"
     },
     {
       "path": "fonts/Inter/OFL.txt",

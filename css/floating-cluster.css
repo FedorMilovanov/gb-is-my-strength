@@ -1013,7 +1013,8 @@ html.dark [data-gill-v16] .gbs-rail-playwrap .gbs-rail-ember{--ring-color:var(--
   border-radius:999px;
   background:var(--color-text,#1a1a1a);
   color:#fdfcf9;
-  font:800 8px/1 "Source Sans 3",system-ui,sans-serif;
+  font:800 8px/1 "GB Sans Digits","Source Sans 3",system-ui,sans-serif;
+  letter-spacing:.06em;
   text-align:center;
   box-shadow:0 2px 6px rgba(0,0,0,.28);
   pointer-events:none;
@@ -2391,7 +2392,7 @@ html.dark .gb-ember-expand::before {
   border: 1.5px solid color-mix(in srgb, var(--color-border, #e5e2dc) 70%, transparent);
   border-radius: 12px;
   background: transparent;
-  font-family: var(--f-ui, 'Source Sans 3', system-ui, sans-serif);
+  font-family: 'GB Sans Digits', var(--f-ui, 'Source Sans 3', system-ui, sans-serif);
   font-size: 12.5px;
   font-weight: 700;
   color: var(--color-text-muted, #6a6a6a);
@@ -4976,7 +4977,8 @@ html.dark #partTocOverlay .gbat-fbtn--listen .gbat-fbtn-ic{background:linear-gra
   min-width: 18px; height: 14px; padding: 2.2px 3px 0;
   display: grid; place-items: center; border-radius: 999px;
   background: var(--color-text, #1a1a1a); color: var(--color-canvas, #fdfcf9);
-  font: 800 8px/1 "Source Sans 3", system-ui, sans-serif; text-align: center;
+  font: 800 8px/1 "GB Sans Digits", "Source Sans 3", system-ui, sans-serif; text-align: center;
+  letter-spacing: .06em;
   box-shadow: 0 2px 6px rgba(0, 0, 0, .28); pointer-events: none;
   transition: background .2s ease, color .2s ease, box-shadow .2s ease;
 }
@@ -5171,7 +5173,8 @@ html.dark .gb-floater .gbs-rail-spdbadge {
   border-radius: 999px;
   background: var(--color-text, #222);
   color: var(--color-surface, #fff);
-  font: 800 9px/1 "Source Sans 3", system-ui, sans-serif;
+  font: 800 9px/1 "GB Sans Digits", "Source Sans 3", system-ui, sans-serif;
+  letter-spacing: .06em;
   white-space: nowrap;
   box-shadow: 0 2px 7px rgba(0,0,0,.18);
 }

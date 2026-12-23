@@ -441,8 +441,9 @@ const page = config.pages[pageId];
     display:flex;align-items:center;justify-content:center;width:max-content;
     min-width:21px;max-width:35px;height:15px;padding:0 3px;
     border:0;border-radius:999px;background:#544333;color:#fff9f0;
-    font:700 9px/15px "Source Sans 3",system-ui,sans-serif;
+    font:700 9px/15px "GB Sans Digits","Source Sans 3",system-ui,sans-serif;
     font-variant-numeric:tabular-nums;white-space:nowrap;box-shadow:none;
+    letter-spacing:.06em; /* keeps the foot of «1» clear of «×» at 9px */
     /* This painted rate echo overlaps the lower arc of Play. Never let
        it steal Play taps: the adjacent speed button owns rate changes. */
     pointer-events:none;cursor:default;
