@@ -2820,6 +2820,25 @@ async function main() {
         const browser = await browserType.launch({ headless: true });
         try {
           await assertSpatialAtlasBrowserContract(browser, server.baseUrl, browserName);
+          const historyPage = await browser.newPage({ viewport: { width: 1440, height: 1000 } });
+          await historyPage.goto(`${server.baseUrl}/rodosloviye/?atlas=svg`, { waitUntil: 'load' });
+          await historyPage.locator('[data-g09-spatial]').waitFor({ state: 'visible' });
+          await historyPage.locator('[data-g09-cluster-node="tribes-12"]').click();
+          await historyPage.waitForFunction(() =>
+            document.querySelector('[data-g09-spatial]')?.getAttribute('data-g09-level') === 'l1' &&
+            document.querySelector('[data-g09-spatial]')?.getAttribute('data-g09-cluster') === 'tribes-12');
+          await historyPage.locator('[data-g09-tribe-son="judah"]').click();
+          await historyPage.waitForFunction(() =>
+            document.querySelector('[data-g09-spatial]')?.getAttribute('data-g09-level') === 'l2');
+          const beforeBrowserBack = { url: historyPage.url(), level: await historyPage.locator('[data-g09-spatial]').getAttribute('data-g09-level') };
+          await historyPage.goBack({ waitUntil: 'load', timeout: 5000 }).catch(() => null);
+          await historyPage.waitForTimeout(150);
+          const afterBrowserBack = { url: historyPage.url(), level: await historyPage.locator('[data-g09-spatial]').getAttribute('data-g09-level'), cluster: await historyPage.locator('[data-g09-spatial]').getAttribute('data-g09-cluster') };
+          await historyPage.goForward({ waitUntil: 'load', timeout: 5000 }).catch(() => null);
+          await historyPage.waitForTimeout(150);
+          const afterBrowserForward = { url: historyPage.url(), level: await historyPage.locator('[data-g09-spatial]').getAttribute('data-g09-level'), cluster: await historyPage.locator('[data-g09-spatial]').getAttribute('data-g09-cluster') };
+          console.log(`[genealogy] ${browserName} system-browser history from L2: ${JSON.stringify({ beforeBrowserBack, afterBrowserBack, afterBrowserForward })}`);
+          await historyPage.close();
           console.log(`[genealogy] ${browserName} isolated spatial-atlas L0/L1/L2 + Back/Forward contract: PASS`);
         } finally {
           await browser.close();
