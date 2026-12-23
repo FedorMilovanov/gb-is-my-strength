@@ -19,6 +19,7 @@ import {
   useState,
   type CSSProperties,
   type PointerEvent as ReactPointerEvent,
+  type ReactNode,
   type WheelEvent as ReactWheelEvent,
 } from 'react';
 import type { Person, LineageFilter, RuntimeGenealogyRelation } from './types';
@@ -79,6 +80,9 @@ interface SpatialAtlasViewProps {
   onInspectRelation: (relation: RuntimeGenealogyRelation) => void;
   onOpenSplit: () => void;
   onStartTour: () => void;
+  tourActive?: boolean;
+  tourPersonId?: string | null;
+  tourBanner?: ReactNode;
   onExitSpatial: () => void;
 }
 
@@ -228,6 +232,9 @@ export function SpatialAtlasView({
   onInspectRelation,
   onOpenSplit,
   onStartTour,
+  tourActive = false,
+  tourPersonId = null,
+  tourBanner = null,
   onExitSpatial,
 }: SpatialAtlasViewProps) {
   const [dark, setDark] = useState(() =>
@@ -503,6 +510,11 @@ export function SpatialAtlasView({
   const printY = (stageSize.height - (sceneBounds.minY + sceneBounds.maxY) * printScale) / 2;
 
   const computeSceneCamera = useCallback(() => {
+    const compactBranchFit =
+      sceneLevel === 'l1' &&
+      stageMode === 'desktop' &&
+      Boolean(branchScene) &&
+      sceneBounds.maxY - sceneBounds.minY <= 1450;
     const l0FitMode: SpatialStageMode | 'fit' =
       sceneLevel === 'l0'
         ? stageMode
@@ -510,11 +522,11 @@ export function SpatialAtlasView({
           ? 'landscape'
           : isCompactStage && (tribesScene || abrahamScene || branchScene)
             ? 'portrait'
-            : branchScene
+            : branchScene && !compactBranchFit
               ? 'desktop'
               : 'fit';
     const topPad = stageMode === 'desktop' ? 10 : 14;
-    const bottomPad = stageMode === 'desktop' ? 10 : 14;
+    const bottomPad = stageMode === 'desktop' ? (compactBranchFit ? 18 : 10) : 14;
     return fitBoundsToViewport(sceneBounds, stageSize.width, stageSize.height, topPad, bottomPad, l0FitMode);
   }, [sceneBounds, stageSize.width, stageSize.height, stageMode, sceneLevel, isCompactStage, isLandscapeStage, tribesScene, abrahamScene, branchScene]);
 
@@ -555,6 +567,57 @@ export function SpatialAtlasView({
       pendingFocusRef.current = null;
     }
   }, [nav.level, sceneLevel, nav.clusterId, camera.x, camera.y]);
+
+  useEffect(() => {
+    if (!stageMeasured || !tourPersonId) return;
+    if (sceneLevel === 'l0') {
+      const anchor = sceneData.anchors.find(a => a.id === tourPersonId);
+      if (anchor) {
+        const z = Math.max(cameraRef.current.zoom, 0.78);
+        setCamera({
+          x: stageSize.width / 2 - (anchor.x + anchor.w / 2) * z,
+          y: stageSize.height * 0.44 - (anchor.y + anchor.h / 2) * z,
+          zoom: z,
+        });
+        return;
+      }
+      const parentCluster = sceneData.clusters.find(c =>
+        c.members.some(m => m.id === tourPersonId),
+      );
+      if (parentCluster) {
+        const z = Math.max(cameraRef.current.zoom, 0.72);
+        setCamera({
+          x: stageSize.width / 2 - (parentCluster.x + parentCluster.w / 2) * z,
+          y: stageSize.height * 0.44 - (parentCluster.y + parentCluster.h / 2) * z,
+          zoom: z,
+        });
+      }
+    } else if (sceneLevel === 'l1') {
+      const targetSon = tribesScene?.sons.find(s => s.id === tourPersonId);
+      const targetFam = abrahamScene?.placements.find(p => p.person.id === tourPersonId);
+      const targetCard = branchScene?.cards.find(c => c.person.id === tourPersonId);
+      const rect = targetSon ?? targetFam ?? targetCard;
+      if (rect) {
+        const z = Math.max(cameraRef.current.zoom, 0.82);
+        setCamera({
+          x: stageSize.width / 2 - (rect.x + rect.w / 2) * z,
+          y: stageSize.height * 0.44 - (rect.y + rect.h / 2) * z,
+          zoom: z,
+        });
+      }
+    }
+  }, [
+    tourPersonId,
+    stageMeasured,
+    sceneLevel,
+    stageSize.width,
+    stageSize.height,
+    sceneData.anchors,
+    sceneData.clusters,
+    tribesScene,
+    abrahamScene,
+    branchScene,
+  ]);
 
   // Actions
   const handleEnterCluster = useCallback(
@@ -1046,7 +1109,12 @@ export function SpatialAtlasView({
           <button type="button" className="g09-btn" onClick={onOpenSplit}>
             Мф / Лк
           </button>
-          <button type="button" className="g09-btn" onClick={onStartTour}>
+          <button
+            type="button"
+            className={`g09-btn ${tourActive ? 'is-active' : ''}`}
+            aria-pressed={tourActive}
+            onClick={onStartTour}
+          >
             Тур
           </button>
           <button type="button" className="g09-btn" onClick={onExitSpatial} data-g09-exit-spatial>
@@ -3143,6 +3211,7 @@ export function SpatialAtlasView({
               </button>
             </div>
           )}
+          {tourBanner}
           </div>
 
           {/* Dedicated Non-Overlapping Stage Footer: Legend + Honest Scope Footnote (REF04) */}

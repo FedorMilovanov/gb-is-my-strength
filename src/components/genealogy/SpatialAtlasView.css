@@ -768,7 +768,38 @@ html:has([data-g09-spatial]) {
   }
 }
 
+.genealogy-tour--spatial {
+  bottom: 12px;
+  max-width: calc(100% - 140px);
+  padding: 6px 10px;
+  gap: 8px;
+  background: var(--g09-paper-0, var(--genealogy-panel));
+  border-color: var(--g09-gold, var(--genealogy-gold));
+  color: var(--g09-ink, var(--genealogy-node-text));
+  box-shadow: 0 10px 28px rgba(10, 14, 20, 0.34);
+}
+.genealogy-tour--spatial strong {
+  color: var(--g09-ink, var(--genealogy-gold));
+  font-size: 13.5px;
+}
+.genealogy-tour--spatial span {
+  color: var(--g09-ink-soft, var(--genealogy-muted));
+}
+.genealogy-tour--spatial .g09-btn {
+  min-height: 36px;
+  padding: 5px 10px;
+}
+@media (max-width: 639px) {
+  .genealogy-tour--spatial {
+    bottom: 10px;
+    max-width: calc(100% - 16px);
+    padding: 5px 8px;
+    gap: 5px;
+  }
+}
+
 @media print {
+  .genealogy-tour--spatial,
   .g09-topbar__breadcrumbs,
   .g09-topbar__actions,
   .g09-left-rail,

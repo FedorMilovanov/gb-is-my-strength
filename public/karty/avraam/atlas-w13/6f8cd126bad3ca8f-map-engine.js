@@ -5549,6 +5549,10 @@ const collection=mountCollection({main,camera,map,tray,area,sites,artwork,items:
   results.style.top=r.bottom-box.top+4+'px'
   const offset=results.getBoundingClientRect().top-r.bottom-4
   if(Math.abs(offset)>.25)results.style.top=r.bottom-box.top+4-offset+"px"
+  const rw=Math.min(330,Math.max(180,box.width-16))
+  const left=Math.max(8,Math.min(r.left-box.left,box.width-rw-8))
+  results.style.left=left+'px'
+  results.style.right='auto'
   results.style.maxHeight=Math.max(60,box.bottom-r.bottom-12)+'px'
  }
  input.addEventListener('input',lookup)
