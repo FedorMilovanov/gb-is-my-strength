@@ -46,7 +46,7 @@ index fb62f7ade..a71fe7f17 100644
 @@ -40,6 +74,8 @@ export function adaptPublishableRelationEvidence({ persons, relations, textualAs
    invariant(Array.isArray(textualAssertions?.assertions),
      'Publishable textual assertions are required for relation evidence');
- 
+
 +  assertNoRuntimeCrossTypePairs(relations);
 +
    const v1IdByPublishableId = new Map();
@@ -55,7 +55,7 @@ index fb62f7ade..a71fe7f17 100644
 @@ -100,6 +136,8 @@ export function adaptPublishableGenealogy({ persons, relations }) {
    invariant(Array.isArray(relations),
      'Publishable relations are required');
- 
+
 +  assertNoRuntimeCrossTypePairs(relations);
 +
    const byPublishableId = new Map();
