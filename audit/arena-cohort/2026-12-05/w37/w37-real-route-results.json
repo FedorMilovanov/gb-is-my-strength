@@ -1,0 +1,216 @@
+{
+  "form": "a07-w37-real-route/1",
+  "taken": "2026-12-23T17:25Z",
+  "head": "8c68656e4efcbb16e6cd952d4260f930e7a84f3d",
+  "route": "/articles/kod-da-vinchi/",
+  "engine": "chromium 153.0.8010.0",
+  "method": "dist/js/site-utils.js swapped inside a disposable build (no tracked file touched); focus trace captured with capture-phase focusin/focusout; one page per key",
+  "runs": [
+    {
+      "label": "original",
+      "results": [
+        {
+          "key": "Tab",
+          "before": "print",
+          "after": {
+            "id": "hmSheetClose",
+            "command": null,
+            "tag": "BUTTON",
+            "menuCount": 0,
+            "owners": [
+              "hermenevtika-toc"
+            ],
+            "trace": [
+              [
+                1398,
+                "out",
+                "BUTTON:print"
+              ],
+              [
+                1408,
+                "in",
+                "BUTTON"
+              ],
+              [
+                1409,
+                "out",
+                "BUTTON"
+              ],
+              [
+                1409,
+                "in",
+                "hmSheetClose"
+              ]
+            ]
+          },
+          "errors": []
+        },
+        {
+          "key": "Shift+Tab",
+          "before": "print",
+          "after": {
+            "id": "hmSheetShareBtn",
+            "command": null,
+            "tag": "BUTTON",
+            "menuCount": 0,
+            "owners": [
+              "hermenevtika-toc"
+            ],
+            "trace": [
+              [
+                1492,
+                "out",
+                "BUTTON:print"
+              ],
+              [
+                1499,
+                "in",
+                "BUTTON"
+              ],
+              [
+                1500,
+                "out",
+                "BUTTON"
+              ],
+              [
+                1500,
+                "in",
+                "hmSheetShareBtn"
+              ]
+            ]
+          },
+          "errors": []
+        },
+        {
+          "key": "Escape",
+          "before": "print",
+          "after": {
+            "id": null,
+            "command": null,
+            "tag": "BUTTON",
+            "menuCount": 0,
+            "owners": [
+              "hermenevtika-toc"
+            ],
+            "trace": [
+              [
+                1407,
+                "out",
+                "BUTTON:print"
+              ],
+              [
+                1414,
+                "in",
+                "BUTTON"
+              ]
+            ]
+          },
+          "errors": []
+        }
+      ]
+    },
+    {
+      "label": "donor",
+      "results": [
+        {
+          "key": "Tab",
+          "before": "print",
+          "after": {
+            "id": null,
+            "command": null,
+            "tag": "A",
+            "menuCount": 0,
+            "owners": [
+              "hermenevtika-toc"
+            ],
+            "trace": [
+              [
+                1486,
+                "out",
+                "BUTTON:print"
+              ],
+              [
+                1493,
+                "in",
+                "BUTTON"
+              ],
+              [
+                1494,
+                "out",
+                "BUTTON"
+              ],
+              [
+                1494,
+                "in",
+                "A"
+              ]
+            ]
+          },
+          "errors": []
+        },
+        {
+          "key": "Shift+Tab",
+          "before": "print",
+          "after": {
+            "id": "hmSheetShareBtn",
+            "command": null,
+            "tag": "BUTTON",
+            "menuCount": 0,
+            "owners": [
+              "hermenevtika-toc"
+            ],
+            "trace": [
+              [
+                1314,
+                "out",
+                "BUTTON:print"
+              ],
+              [
+                1321,
+                "in",
+                "BUTTON"
+              ],
+              [
+                1321,
+                "out",
+                "BUTTON"
+              ],
+              [
+                1322,
+                "in",
+                "hmSheetShareBtn"
+              ]
+            ]
+          },
+          "errors": []
+        },
+        {
+          "key": "Escape",
+          "before": "print",
+          "after": {
+            "id": null,
+            "command": null,
+            "tag": "BUTTON",
+            "menuCount": 0,
+            "owners": [
+              "hermenevtika-toc"
+            ],
+            "trace": [
+              [
+                1324,
+                "out",
+                "BUTTON:print"
+              ],
+              [
+                1331,
+                "in",
+                "BUTTON"
+              ]
+            ]
+          },
+          "errors": []
+        }
+      ]
+    }
+  ]
+}
