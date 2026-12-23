@@ -23,7 +23,7 @@ export const ASSET_VERSIONS = {
   'js/glossary.js': '96636792',
   'js/highlights.js': '433e21e0',
   'js/nagornaya-bar-extras.js': '0d09c638',
-  'js/nagornaya-mobile-toc.js': 'b4714592',
+  'js/nagornaya-mobile-toc.js': 'd4f21f83',
   'js/reader-library-dock.js': '215fecef',
   'js/reader-library-navigation.js': 'a60b5452',
   'js/reader-library-presenter.js': '3df72e8a',
