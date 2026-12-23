@@ -99,7 +99,7 @@ const studyData = JSON.stringify({
       position:static;
       box-sizing:border-box;width:100%;max-height:min(56vh,480px,max(140px,calc(100vh - 220px)));
       max-height:var(--study-limit);
-      margin:0;padding:13px 14px 16px!important;overflow:auto;overscroll-behavior:contain;
+      margin:0;padding:11px 12px 12px!important;overflow:auto;overscroll-behavior:contain;
       border:1px solid color-mix(in srgb,var(--np-u-red) 20%,var(--np-u-rule));
       border-bottom:0;border-radius:10px 10px 0 0;
       background:var(--np-u-white);color:var(--np-u-ink);
@@ -108,6 +108,25 @@ const studyData = JSON.stringify({
     }
     #npUniversalDemo.np-u-argon #npUResearch > #gbAnalyticsStudy #gbAnalyticsQuiz{
       min-width:0;max-width:100%;overflow-wrap:anywhere;
+      font:400 13px/1.45 'Source Sans 3',system-ui,sans-serif;
+    }
+    /* The reader's own faces, sized for the narrow pane so answers stay in
+       view: system-ui at 16px let the question fill the whole drawer. */
+    #npUniversalDemo.np-u-argon #npUResearch > #gbAnalyticsStudy #gbAnalyticsQuiz h4{
+      font:600 14px/1.45 'GB Classic Literata',Georgia,serif;margin:2px 0 8px;
+    }
+    #npUniversalDemo.np-u-argon #npUResearch > #gbAnalyticsStudy #gbAnalyticsQuiz .gb-study-status{
+      font:400 11px/1.3 'Source Sans 3',system-ui,sans-serif;margin:0 0 6px;
+    }
+    #npUniversalDemo.np-u-argon #npUResearch > #gbAnalyticsStudy #gbAnalyticsQuiz button{
+      font:400 13px/1.35 'Source Sans 3',system-ui,sans-serif;min-height:36px;padding:7px 10px;
+    }
+    #npUniversalDemo.np-u-argon #npUResearch > #gbAnalyticsStudy #gbAnalyticsQuiz .gb-study-options{
+      gap:5px;margin:8px 0;
+    }
+    /* Source Sans 3 has no bold digits; the score uses the serif. */
+    #npUniversalDemo.np-u-argon #npUResearch > #gbAnalyticsStudy #gbAnalyticsQuiz .gb-study-score{
+      font:600 15px/1.4 'GB Classic Literata',Georgia,serif;
     }
     @media(hover:hover){
       #npUniversalDemo.np-u-argon #npUResearch > #gbAnalyticsStudy:not([open])>summary:hover{
