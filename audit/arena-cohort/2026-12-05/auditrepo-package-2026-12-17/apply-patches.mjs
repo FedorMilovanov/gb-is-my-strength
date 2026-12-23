@@ -11,6 +11,8 @@
  *   node apply-patches.mjs                 # verify carriers, write ./patches/*.patch
  *   node apply-patches.mjs --out <dir>     # write elsewhere
  *   node apply-patches.mjs --auditrepo <clone>   # write, then `git am` them in order
+ *   node apply-patches.mjs --carrier <file> --out <dir>   # any bundle in the same form
+ *       (e.g. ../w37/w37-donor.b64.json, a single unified diff — use `git apply`, not `git am`)
  *
  * Exit codes: 0 verified/applied, 1 carrier mismatch, 2 usage.
  */
@@ -26,12 +28,16 @@ const get = (flag, fallback = null) => {
   const i = args.indexOf(flag);
   return i >= 0 ? args[i + 1] : fallback;
 };
-const carrier = path.join(here, 'patches.b64.json');
+const carrier = path.resolve(get('--carrier', path.join(here, 'patches.b64.json')));
 const outDir = path.resolve(get('--out', path.join(here, 'patches')));
 const auditrepo = get('--auditrepo');
 
 const bundle = JSON.parse(fs.readFileSync(carrier, 'utf8'));
 fs.mkdirSync(outDir, { recursive: true });
+if (!fs.existsSync(carrier)) {
+  console.error(`carrier not found: ${carrier}`);
+  process.exit(2);
+}
 
 const written = [];
 let failed = 0;

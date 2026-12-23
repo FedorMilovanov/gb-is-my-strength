@@ -1,0 +1,111 @@
+{
+ "form": "a07-browser-gate/1",
+ "taken": "2026-12-23T16:35Z",
+ "host": {
+  "os": "Debian GNU/Linux 12 (bookworm)",
+  "arch": "x86_64",
+  "cpu": 2,
+  "ramGB": 3,
+  "node": "v22.22.3",
+  "nodeAstro": "v24.24.0 (/tmp/nw, for astro build only)"
+ },
+ "chromium": {
+  "status": "PASS",
+  "engineVersion": "153.0.8010.0",
+  "package": "@sparticuz/chromium@153.0.0",
+  "playwrightSmoke": "1.64.1",
+  "playwrightRepo": "1.62.1",
+  "install": "npm install --prefix /tmp/arena-browser @sparticuz/chromium@153.0.0 playwright@1.64.1",
+  "libs": {
+   "archive": "bin/al2023.tar.br",
+   "extractedTo": "/tmp/arena-browser/libs/lib",
+   "before": "ldd: 3 missing (libnspr4.so, libnss3.so, libnssutil3.so), exit 127",
+   "after": "ldd: 0 missing"
+  },
+  "smoke": {
+   "title": "Arena smoke",
+   "domNodes": 1,
+   "ua": "Mozilla/5.0 (X11; Linux x86_64) ... HeadlessChrome/153.0.8010.0 Safari/537.36"
+  },
+  "repoPlaywrightLaunch": "fabricated ~/.cache/ms-playwright/chromium-1234 + chromium_headless_shell-1234 symlinked to /tmp/chromium; launch OK"
+ },
+ "webkit": {
+  "status": "BLOCKED",
+  "attempts": [
+   {
+    "cmd": "curl -I https://cdn.playwright.dev",
+    "result": "exit 35"
+   },
+   {
+    "cmd": "curl -I https://playwright.azureedge.net",
+    "result": "exit 35"
+   },
+   {
+    "cmd": "npx playwright install webkit firefox",
+    "result": "Failed to download WebKit 27.2 (playwright webkit v2370); ECONNRESET playwright.download.prss.microsoft.com:443"
+   },
+   {
+    "cmd": "npm install @playwright/browser-webkit",
+    "result": "postinstall Registry._downloadExecutable fails, same host"
+   },
+   {
+    "cmd": "npm view playwright-webkit|playwright-firefox|playwright-chromium dist.unpackedSize",
+    "result": "~16 KB shims, no binaries"
+   },
+   {
+    "cmd": "apt / deb.debian.org",
+    "result": "curl exit 35; no browser packages installed"
+   }
+  ]
+ },
+ "firefox": {
+  "status": "BLOCKED",
+  "reason": "same CDN/apt restrictions as webkit"
+ },
+ "uiWitness": {
+  "readerControlsResidual_8c68656e4": {
+   "engine": "chromium",
+   "result": "PASS 1568/1568",
+   "routes": 80,
+   "durationSec": 367,
+   "note": "exact head, dist built by npm run strangler:build:production-like (120 pages), cache-bust reported no source change"
+  },
+  "siteSectionsVisualGeometry_8c68656e4": {
+   "engine": "chromium",
+   "result": "PASS 937/937",
+   "routes": 80,
+   "durationSec": 237,
+   "note": "auditor copy with AUDIT_ENGINES filter; original loop hardcodes chromium+webkit"
+  }
+ },
+ "hosted": {
+  "menuJob": {
+   "run": 51309712469,
+   "job": 158737359399,
+   "attempt1": {
+    "step10": "failure",
+    "durationSec": 310
+   },
+   "attempt2": {
+    "step10": "success",
+    "durationSec": 750,
+    "step11": "success",
+    "step12": "success"
+   },
+   "pr2583After": "CLEAN"
+  },
+  "siblingA11yJob": {
+   "job": 158505453824,
+   "step": 13,
+   "matrix": "chromium,webkit",
+   "conclusion": "success",
+   "durationSec": 791,
+   "note": "same head 8c68656e4, same script"
+  }
+ },
+ "unreachable": {
+  "actionsLogs": "302 → productionresultssa32.blob.core.windows.net (blocked)",
+  "artifact17653552633": "download 0 bytes",
+  "checkRunAnnotations": "[]"
+ }
+}
