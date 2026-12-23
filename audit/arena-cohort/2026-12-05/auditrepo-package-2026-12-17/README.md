@@ -104,3 +104,24 @@ No AuditRepo patch is bundled for §CH: this lane has no AuditRepo working copy 
 sandbox are 403, §CG package was cut on `arena/d381e0c7-gb-is-my-strength`). Apply order for the
 existing three patches is unchanged; §CH should be delivered as a fourth evidence-only patch from
 the next lane that has AuditRepo access — the text is already final in §CH.
+
+## Round 79 (§CI, §CJ) — head verification and Phase 2 recovery; still no new row
+
+`../A07-SIFT.md` §CI re-checks the **current** candidate (`#2583@8c68656e4`) instead of the old
+checkpoint: CI goes 22/0 → 23 red on two heads → 23 with one red (`Chromium + WebKit full-site menu
+contract`) on the current head; the red is localised to step 10 of run 51309712469 and the
+contract's static prelude is green on a fresh build; the log and artifact are unreachable because
+the signed URL host is outside this sandbox's allowlist. Three of the six §CH findings are closed
+on the head (24→28 px target, absolute optical tolerance 9/8 px, exact 28 in one contract), two
+are partially closed, one is a stale comment.
+
+`../A07-SIFT.md` §CJ answers the Phase 2 question with an exhaustive sweep — 96 branch heads,
+1705 `refs/pull/*/head`, non-tip history of `main` and the PR head, ref namespaces, `git fsck` —
+and finds `handoff-gb-max-solo.md` in **no ref at all**. All 14 code paths Phase 2 touched exist
+and are current on `8c68656e4`, so only the delta (never committed) must be redeveloped, not the
+surrounding code.
+
+Artefacts added this round: `../a07-prhead-build.json` (exact-head token/identity measurement:
+120 pages, 37/37 tokens, MANIFEST 12/12) and the `--head` flag in `../a07-checkpoint-build.mjs`.
+
+Arithmetic remains `11 + 4 + 1 + 21 = 37`: no row is added for an unmerged branch.

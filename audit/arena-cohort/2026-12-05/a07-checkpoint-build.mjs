@@ -130,6 +130,7 @@ if (isMain) {
   const manifest = get('--manifest', 'research/reader-w57-pilot/MANIFEST.json');
   const assetDir = get('--assets', 'research/reader-w57-pilot/assets');
   const asJson = args.includes('--json');
+  const head = get('--head', null);
   if (!dist || !fs.existsSync(dist)) {
     console.error('usage: a07-checkpoint-build.mjs --dist <built tree> [--manifest <json>] [--assets <dir>] [--json] [--self-test]');
     process.exit(2);
@@ -140,12 +141,14 @@ if (isMain) {
   const self = args.includes('--self-test') ? selfTest(dist) : { ran: false };
   const report = {
     generatedAt: new Date().toISOString(),
+    head: head || null,
     tokens, manifest: manifestResult, selfTest: self,
     clean: tokens.clean && manifestResult.clean && (!self.ran || self.detected),
   };
   if (asJson) {
     console.log(JSON.stringify(report, null, 1));
   } else {
+    if (head) console.log(`head ${head}`);
     console.log(`pages ${tokens.pages} · versioned paths ${tokens.versionedPaths} · ` +
       `tokens ok ${tokens.okTokens} (md5-8 ${tokens.families.md5_8}, sha256 ${tokens.families.sha256})`);
     console.log(`skew ${tokens.skew.length} · missing ${tokens.missing.length} · ` +
