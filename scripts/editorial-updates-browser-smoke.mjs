@@ -464,6 +464,102 @@ try {
       console.log('PASS touch ' + width + ' ' + route);
     }
   }
+
+  // Semantic contract for both archive surfaces. The archive cards and the home
+  // carousel slides are the only headings/roles this feature owns, so the check
+  // stays local to them instead of re-auditing the whole page.
+  if (process.env.GB_TOUCH_ONLY !== '1') {
+    const ARTICLE_ALLOWED_ROLES = new Set(['application', 'document', 'feed', 'main', 'none', 'presentation', 'region']);
+    for (const width of [390, 1280]) {
+      for (const route of ['/', '/updates/']) {
+        const home = route === '/';
+        const name = (home ? 'home' : 'archive') + '-' + width + ' semantics';
+        const context = await browser.newContext({ viewport: { width, height: 860 }, reducedMotion: 'reduce', deviceScaleFactor: 1 });
+        const page = await context.newPage();
+        try {
+          await page.goto(base + route, { waitUntil: 'domcontentloaded' });
+          await page.waitForTimeout(300);
+          profiles.semantics = (profiles.semantics || 0) + 1;
+
+          const outline = await page.evaluate(() => [...document.querySelectorAll('h1,h2,h3,h4,h5,h6')]
+            .filter(el => !el.closest('[aria-hidden="true"]') && !el.closest('.toc-overlay'))
+            .map(el => ({ level: Number(el.tagName.slice(1)), text: (el.textContent || '').trim().slice(0, 60) })));
+          check(outline.length > 0, name + ' page exposes headings');
+          check(outline[0].level === 1, name + ' first heading is h1 (' + JSON.stringify(outline[0]) + ')');
+          for (let i = 1; i < outline.length; i++) {
+            check(outline[i].level <= outline[i - 1].level + 1,
+              name + ' heading outline has no skipped level: ' + JSON.stringify(outline.slice(Math.max(0, i - 1), i + 1)));
+          }
+
+          if (home) {
+            const slides = await page.evaluate((allowed) => {
+              const nodes = [...document.querySelectorAll('[data-ed-entry]')];
+              return nodes.map(el => ({
+                role: el.getAttribute('role'),
+                tag: el.tagName.toLowerCase(),
+                roledescription: el.getAttribute('aria-roledescription'),
+                label: (el.getAttribute('aria-label') || '').trim(),
+                allowed: el.getAttribute('role') === null || allowed.includes(el.getAttribute('role')),
+              }));
+            }, [...ARTICLE_ALLOWED_ROLES]);
+            check(slides.length > 0, name + ' carousel exposes slides');
+            for (const slide of slides) {
+              check(slide.allowed, name + ' slide role is valid for <' + slide.tag + '>: ' + JSON.stringify(slide));
+              check(slide.roledescription === 'слайд', name + ' slide keeps the slide roledescription');
+              check(slide.label.length > 0, name + ' slide has an accessible label');
+            }
+            const viewport = await page.evaluate(() => {
+              const el = document.querySelector('[data-ed-viewport]');
+              if (!el) return null;
+              return {
+                role: el.getAttribute('role'),
+                label: (el.getAttribute('aria-label') || '').trim(),
+                roledescription: el.getAttribute('aria-roledescription'),
+                tabbable: el.tabIndex >= 0,
+              };
+            });
+            check(Boolean(viewport), name + ' carousel viewport exists');
+            check(viewport.role === 'region', name + ' carousel viewport stays a region');
+            check(viewport.label.length > 0, name + ' carousel viewport has an accessible name');
+            check(viewport.roledescription === 'карусель', name + ' carousel viewport keeps the carousel roledescription');
+            check(viewport.tabbable, name + ' carousel viewport is keyboard reachable');
+            const filterGroup = await page.evaluate(() => {
+              const el = document.querySelector('[data-editorial-carousel] .ed-archive-filters');
+              return el ? { role: el.getAttribute('role'), label: (el.getAttribute('aria-label') || '').trim() } : null;
+            });
+            check(filterGroup?.role === 'group' && filterGroup.label.length > 0, name + ' filter strip is a labelled group');
+          } else {
+            const archive = await page.evaluate(() => {
+              const section = document.querySelector('[data-update-archive]');
+              if (!section) return null;
+              const labelledBy = section.getAttribute('aria-labelledby');
+              const labelTarget = labelledBy ? document.getElementById(labelledBy) : null;
+              const firstCardTitle = section.querySelector('.editorial-update-card h3, [data-update-entry] h3');
+              return {
+                labelledBy,
+                labelText: labelTarget ? (labelTarget.textContent || '').trim() : '',
+                labelTag: labelTarget ? labelTarget.tagName.toLowerCase() : '',
+                labelInsideSection: Boolean(labelTarget && section.contains(labelTarget)),
+                firstCardLevel: firstCardTitle ? firstCardTitle.tagName.toLowerCase() : '',
+                cardCount: section.querySelectorAll('[data-update-entry]').length,
+              };
+            });
+            check(Boolean(archive), name + ' archive section exists');
+            check(archive.labelledBy === 'updates-archive-title', name + ' archive is labelled by its own heading id');
+            check(archive.labelInsideSection, name + ' archive heading lives inside the archive section');
+            check(archive.labelTag === 'h2', name + ' archive heading is an h2 (' + archive.labelTag + ')');
+            check(archive.labelText.length > 0, name + ' archive heading has text');
+            check(archive.cardCount > 0, name + ' archive renders cards');
+            check(archive.firstCardLevel === 'h3', name + ' card titles stay one level below the archive heading (' + archive.firstCardLevel + ')');
+          }
+        } finally {
+          await context.close();
+        }
+        console.log('PASS semantics ' + width + ' ' + route);
+      }
+    }
+  }
+
   console.log('EDITORIAL ARCHIVE BROWSER: PASS (' + assertions + ' assertions; profiles=' + JSON.stringify(profiles) + ')');
 } finally {
   await browser.close();

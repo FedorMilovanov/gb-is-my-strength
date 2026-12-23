@@ -29,9 +29,13 @@ const kinds = [...new Set(recent.map((item) => item.kind))];
       <div class="ed-archive-viewport" data-ed-viewport tabindex="0" role="region"
         aria-roledescription="карусель" aria-label="Последние изменения исследований">
         <div class="ed-archive-track">
+          {/* Slides keep the native <article> role: role="group" is not an
+              allowed override for <article> in ARIA in HTML, so the slide
+              semantics ride on aria-roledescription, which the implicit role
+              already supports. */}
           {recent.map((item) => (
             <article class="ed-archive-entry" data-ed-entry data-ed-kind={item.kind}
-              role="group" aria-roledescription="слайд" aria-label={item.headline}>
+              aria-roledescription="слайд" aria-label={item.headline}>
               <div class="ed-archive-art">
                 <img src={'/images/editorial/' + item.artwork} width="1100" height="733" alt=""
                   loading="lazy" decoding="async" />

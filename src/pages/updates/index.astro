@@ -21,7 +21,11 @@ const updateKinds = [...new Set(publishedEditorialUpdates.map((update) => update
       <h1>Обновления исследований</h1>
       <p>На этой странице собраны только содержательные изменения уже опубликованных работ: новые проверяемые свидетельства, исправления фактических ошибок и пересмотр выводов. Опечатки и технические правки сюда не попадают. Первоначальные адреса статей остаются прежними.</p>
     </header>
-    <section aria-label="Опубликованные обновления" data-update-archive>
+    <section aria-labelledby="updates-archive-title" data-update-archive>
+      {/* The archive needs a real heading: without it the card titles (h3) jump
+          from the page h1 and screen-reader users lose the section landmark
+          name. The heading is visually hidden so the design stays intact. */}
+      <h2 class="sr-only" id="updates-archive-title">Опубликованные обновления</h2>
       {publishedEditorialUpdates.length ? (
         <>
           <div class="editorial-updates-page__filters" role="group" aria-label="Типы обновлений">
