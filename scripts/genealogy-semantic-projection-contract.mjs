@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import { buildLayout } from '../src/components/genealogy/layout.ts';
-import { boxesOverlap, centerOf, overviewIds, projectGenealogy } from '../src/components/genealogy/semanticGraph.ts';
+import { boxesOverlap, centerOf, fitGenealogyView, overviewIds, projectGenealogy } from '../src/components/genealogy/semanticGraph.ts';
 
 export function assertGenealogySemanticProjectionContract(persons) {
   const { nodes, edges, goldenPath } = buildLayout(persons, { showGolden: true, showLineage: 'all' });
@@ -11,7 +11,8 @@ export function assertGenealogySemanticProjectionContract(persons) {
   const rows = nodes.filter(node => anchors.has(node.id))
     .map(node => ({ id: node.id, center: centerOf(node) }))
     .sort((a, b) => a.center.y - b.center.y || a.id.localeCompare(b.id));
-  const zoom = 0.26;
+  const fit = fitGenealogyView(nodes.filter(node => anchors.has(node.id)), 320, 393);
+  const zoom = fit.zoom;
   const width = 144 / zoom;
   const height = 44 / zoom;
   const collisionPairs = [];
@@ -32,9 +33,21 @@ export function assertGenealogySemanticProjectionContract(persons) {
   }
   console.log('[genealogy semantic] L0 anchor centers and collision pairs:', JSON.stringify({ zoom, rows, collisionPairs }));
 
+  assert.deepEqual(collisionPairs.map(pair => [pair.first, pair.second]), [['adam', 'noah']],
+    'The original 320x393 initial fit must retain its measured Adam/Noah collision witness');
   const l0 = projectGenealogy(nodes, edges, zoom, [], goldenPath);
   assert.deepEqual([...l0.visibleIds].sort(), [...required].sort(),
     'L0 must never suppress one of the five mandatory story anchors');
+  const actualPositions = required.map(id => ({ id, center: l0.positions.get(id) ?? centerOf(nodes.find(node => node.id === id)) }));
+  const actualBoxes = actualPositions.map(({ id, center }) => ({
+    id, box: { x: center.x - width / 2, y: center.y - height / 2, width, height },
+  }));
+  for (let i = 0; i < actualBoxes.length; i += 1) {
+    for (let j = i + 1; j < actualBoxes.length; j += 1) {
+      assert.equal(boxesOverlap(actualBoxes[i].box, actualBoxes[j].box, 8 / zoom), false,
+        `Actual L0 anchor cards overlap after reflow: ${actualBoxes[i].id} / ${actualBoxes[j].id}`);
+    }
+  }
 
   // Negative control: force Noah onto Adam's exact graph position. The previous
   // collision-suppression implementation dropped one of the mandatory anchors.
@@ -62,5 +75,7 @@ export function assertGenealogySemanticProjectionContract(persons) {
   assert.equal(l1.level, 1, 'Zoom 0.5 must resolve to L1');
   assert.equal(l2.level, 2, 'Zoom 1 must resolve to L2');
   assert.equal(l2.visibleIds.size, nodes.length, 'L2 must retain every genealogy person');
-  return { anchors: required, collisionPairs, l0: [...l0.visibleIds], l1Count: l1.visibleIds.size, l2Count: l2.visibleIds.size };
+  assert.equal(l1.positions.size, 0, 'L1 must preserve original Dagre positions');
+  assert.equal(l2.positions.size, 0, 'L2 must preserve original Dagre positions');
+  return { anchors: required, fit, collisionPairs, l0: [...l0.visibleIds], l1Count: l1.visibleIds.size, l2Count: l2.visibleIds.size };
 }
