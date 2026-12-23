@@ -3,7 +3,7 @@
 **Branch:** `arena/54b0aa0c-gb-is-my-strength` (platform-fixed session branch)
 **Mode:** SYSTEM (shared `css/`, `fonts/`, `sw.js` through cache-bust)
 **Scope:** Reader visual defects still open after #2583
-**Status:** active
+**Status:** candidate pushed, awaiting owner visual review
 **Owner:** Arena Agent Mode session `54b0aa0c`
 **Started:** 2026-12-22
 
@@ -73,16 +73,19 @@ Recorded conflicts:
 - «Писание»: `1afaf4591` removed the card's own top border; the heading rule
   still drew a square-cornered line in its place.
 
-## Required checks
+## Checks (sandbox, at `cb3a68297`; Chromium 153 only)
 
-- [ ] targeted Reader contracts, baseline and candidate on the same machine
-- [ ] `npm run strangler:build:production-like` + Pagefind
-- [ ] `npm run validate:static-publication`
-- [ ] `node scripts/verify-font-assets.mjs`, W57 `verify.mjs`
-- [ ] `node scripts/cache-bust.js --write`
-- [ ] `git diff --check`, `npm run guard:shared-files`
+- [x] 17 Reader contracts and guards, 7 more from `reader-controls-a11y.yml`,
+      font/search/semantic/facade unit contracts: all pass
+- [x] `reader-mobile-canonical-browser-contract.cjs`: route cases 72/72; its
+      Gill TOC progress cases time out here **and on `8c68656e4`** (#2583 hides
+      that bar on purpose; CI only syntax-checks this contract)
+- [x] `npm run strangler:build:production-like` + Pagefind
+- [x] `npm run validate:static-publication`
+- [x] `verify-font-assets.mjs`, W57 `verify.mjs`, `cache-bust.js` (synchronized)
+- [x] `git diff --check`, `guard:shared-files` (also with `--base` = `main`)
 
-Sandbox limits: Chromium only; no WebKit, Firefox or physical device.
+Not covered: WebKit, Firefox, physical device; owner visual acceptance.
 
 ## Rollback
 
