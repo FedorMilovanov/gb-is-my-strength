@@ -16,6 +16,7 @@ import { DetailPanel } from './DetailPanel';
 import { SplitView } from './SplitView';
 import { RelationshipInspector } from './RelationshipInspector';
 import { SpatialAtlasView } from './SpatialAtlasView';
+import { resolveInitialClusterId } from './spatialScene';
 import {
   automaticGenealogySearchResult,
   genealogySearchOptionContext,
@@ -129,7 +130,7 @@ function GenealogyTreeContent({ persons, eras, relations = [] }: GenealogyTreePr
   useEffect(() => {
     if (typeof window === 'undefined') return;
     const params = new URLSearchParams(window.location.search);
-    if (params.get('atlas') === 'svg') {
+    if (params.get('atlas') === 'svg' || resolveInitialClusterId(params.get('cluster'))) {
       setAtlasMode('spatial');
     }
   }, []);
@@ -138,8 +139,12 @@ function GenealogyTreeContent({ persons, eras, relations = [] }: GenealogyTreePr
     setAtlasMode(nextMode);
     if (typeof window !== 'undefined') {
       const url = new URL(window.location.href);
-      if (nextMode === 'spatial') url.searchParams.set('atlas', 'svg');
-      else url.searchParams.delete('atlas');
+      if (nextMode === 'spatial') {
+        url.searchParams.set('atlas', 'svg');
+      } else {
+        url.searchParams.delete('atlas');
+        url.searchParams.delete('cluster');
+      }
       window.history.replaceState({}, '', url.toString());
     }
   }, []);

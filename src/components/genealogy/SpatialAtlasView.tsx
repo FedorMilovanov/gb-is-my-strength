@@ -54,6 +54,7 @@ import {
   popSpatialBack,
   pushClusterNav,
   pushPersonNav,
+  resolveInitialClusterId,
   resolveSpatialScene,
   type ResolvedSpatialCluster,
   type SpatialCamera,
@@ -242,10 +243,36 @@ export function SpatialAtlasView({
 
   const palette = useMemo(() => getSpatialPalette(dark), [dark]);
 
-  const [nav, setNav] = useState<SpatialNavState>(createInitialSpatialState);
+  const [nav, setNav] = useState<SpatialNavState>(() => {
+    const base = createInitialSpatialState();
+    if (typeof window === 'undefined') return base;
+    const initialCluster = resolveInitialClusterId(new URLSearchParams(window.location.search).get('cluster'));
+    if (!initialCluster) return base;
+    return {
+      level: 'l1',
+      clusterId: initialCluster,
+      activePersonId: null,
+      history: [{ level: 'l0', clusterId: null, activePersonId: null, camera: { x: 460, y: 60, zoom: 0.64 } }],
+    };
+  });
   // Render L0 whenever no cluster is active (including L0 -> L2 person details),
   // and keep L1 rendered when L2 is opened from inside a cluster.
   const sceneLevel: 'l0' | 'l1' = nav.clusterId ? 'l1' : 'l0';
+
+  useEffect(() => {
+    if (typeof window === 'undefined') return;
+    const url = new URL(window.location.href);
+    const currentParam = url.searchParams.get('cluster');
+    if (nav.clusterId) {
+      if (currentParam !== nav.clusterId) {
+        url.searchParams.set('cluster', nav.clusterId);
+        window.history.replaceState({}, '', url.toString());
+      }
+    } else if (currentParam !== null) {
+      url.searchParams.delete('cluster');
+      window.history.replaceState({}, '', url.toString());
+    }
+  }, [nav.clusterId]);
 
   const [leftOpen, setLeftOpen] = useState(() =>
     typeof window === 'undefined' ? true : window.innerWidth >= 1200 && window.innerHeight >= 520,
@@ -1649,15 +1676,18 @@ export function SpatialAtlasView({
                     const jy = tribesScene.jacobCenter.cy;
                     const midX = (jx + son.cx) / 2;
                     const midY = (jy + son.cy) / 2;
+                    const compactStemStartY = jy + tribesScene.jacobCenter.r;
+                    const compactTrunkX = son.x < 0 ? -3 : 3;
+                    const compactTargetX = son.x < 0 ? son.x + son.w : son.x;
                     return (
                       <g key={`spoke-${son.id}`}>
                         {isCompactStage ? (
                           <path
-                            d={`M ${jx} ${jy + tribesScene.jacobCenter.r} C ${jx} ${jy + 140}, ${son.cx} ${son.y - 24}, ${son.cx} ${son.cy}`}
+                            d={`M ${jx} ${compactStemStartY} L ${compactTrunkX} ${compactStemStartY + 12} L ${compactTrunkX} ${son.cy - 10} Q ${compactTrunkX} ${son.cy} ${compactTargetX} ${son.cy}`}
                             fill="none"
                             stroke={edgeColor}
-                            strokeWidth={son.messianic || son.priestly ? '2.4' : '1.4'}
-                            opacity={son.messianic || son.priestly ? 0.88 : 0.45}
+                            strokeWidth={son.messianic || son.priestly ? '2.2' : '1.35'}
+                            opacity={son.messianic || son.priestly ? 0.9 : 0.48}
                           />
                         ) : (
                           <line

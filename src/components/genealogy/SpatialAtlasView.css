@@ -656,7 +656,8 @@ html:has([data-g09-spatial]) {
 
 @media (max-width: 63.99em) {
   /* Reserve the right edge of the mobile toolbar for the existing theme
-     button. The floating search button sits in the atlas toolbar below. */
+     button. Hide the redundant floating search icon because .mcp-top already
+     renders the full site search field on mobile. */
   body:has([data-g09-spatial]) .mobile-chrome.is-shown .mcp-top {
     padding-right: calc(max(10px, env(safe-area-inset-right, 0px)) + 52px);
   }
@@ -665,8 +666,11 @@ html:has([data-g09-spatial]) {
     right: max(10px, env(safe-area-inset-right, 0px));
     gap: 12px;
   }
+  body:has([data-g09-spatial]):has(.mobile-chrome.is-shown) #gbFloatingControls .gb-fc-search {
+    display: none;
+  }
   body:has(.mobile-chrome.is-shown) .g09-topbar {
-    padding-top: 60px;
+    padding: 60px 10px 7px;
   }
 }
 
@@ -778,8 +782,13 @@ html:has([data-g09-spatial]) {
     width: 100%;
     height: auto;
     min-height: 0;
-    max-height: 230mm;
-    aspect-ratio: 10 / 12.2;
+    overflow: visible;
+  }
+  .g09-svg-wrap {
+    width: 100%;
+    height: auto;
+    max-height: 205mm;
+    aspect-ratio: 10 / 11.2;
     overflow: visible;
   }
   .g09-svg {

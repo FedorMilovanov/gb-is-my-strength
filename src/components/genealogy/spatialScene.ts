@@ -116,6 +116,7 @@ export interface SpatialClusterDef {
   tone: SpatialLineTone;
   l1Kind: 'tribes-12' | 'abraham-family' | 'gospel-matthew' | 'gospel-luke' | 'cluster-branch';
   curatedV1Members: readonly string[];
+  fanPreviewIds?: readonly string[];
 }
 
 export const SPATIAL_CLUSTER_DEFS: SpatialClusterDef[] = [
@@ -148,6 +149,7 @@ export const SPATIAL_CLUSTER_DEFS: SpatialClusterDef[] = [
     tone: 'cainite',
     l1Kind: 'cluster-branch',
     curatedV1Members: ['abram', 'aram', 'arphaxad', 'asshur', 'cush', 'eber', 'mizraim', 'elam', 'gomer', 'javan', 'lud_shem', 'madai', 'magog', 'meshech', 'nahor_serug', 'nimrod', 'peleg', 'put', 'reu', 'sarah', 'serug', 'shelah', 'terah', 'tiras', 'tubal_jp'],
+    fanPreviewIds: ['nimrod', 'eber'],
   },
   {
     id: 'abraham-descendants',
@@ -163,6 +165,7 @@ export const SPATIAL_CLUSTER_DEFS: SpatialClusterDef[] = [
     tone: 'patriarch',
     l1Kind: 'abraham-family',
     curatedV1Members: ['aaron', 'abijah', 'abihud_mt', 'achim_mt', 'addi', 'ahaz', 'amminadab', 'amon', 'amos_lk', 'amram', 'asa', 'asher', 'azor_mt', 'benjamin', 'boaz', 'cosam', 'dan', 'david', 'eleazar', 'eleazar_mt', 'eliakim_lk', 'eliakim_mt', 'eliezer_lk', 'eliud_mt', 'elmadam', 'er_lk', 'esau', 'esli_lk', 'gad', 'heli_lk', 'hezekiah', 'hezron', 'isaac', 'jacob', 'issachar', 'jacob_mt', 'jannai_lk', 'jeconiah', 'jehoiakim', 'joram', 'jehoshaphat', 'jesse', 'jesus', 'joanan_lk', 'jochebed', 'joda_lk', 'jonam', 'jorim', 'josech_lk', 'joseph', 'joseph_lk2', 'joseph_lk', 'joseph_nt', 'joshua_lk', 'josiah', 'jotham', 'judah', 'judah_lk', 'kohath', 'levi', 'levi_lk2', 'levi_lk', 'maath_lk', 'manasseh', 'mary', 'mattatha', 'mattathias2_lk', 'mattathias_lk', 'matthan_mt', 'matthat_lk2', 'matthat', 'melchi_lk2', 'melki_lk', 'melea', 'menna', 'miriam', 'moses', 'naggesi_lk', 'nahshon', 'naum_lk', 'naphtali', 'nathan_prince', 'neri', 'obed', 'perez', 'phinehas', 'ram', 'rehoboam', 'reuben', 'rhesa_lk', 'salmon', 'semein_lk', 'shealtiel', 'shealtiel_lk', 'simeon', 'simeon_lk', 'solomon', 'uzziah', 'zadok_mt', 'zebulun', 'zerubbabel', 'zerubbabel_lk'],
+    fanPreviewIds: ['isaac', 'jacob'],
   },
   {
     id: 'esau-edom',
@@ -208,6 +211,7 @@ export const SPATIAL_CLUSTER_DEFS: SpatialClusterDef[] = [
     tone: 'patriarch',
     l1Kind: 'cluster-branch',
     curatedV1Members: ['aaron', 'amram', 'eleazar', 'jochebed', 'kohath', 'levi', 'mary', 'miriam', 'moses', 'phinehas'],
+    fanPreviewIds: ['moses', 'aaron'],
   },
   {
     id: 'priests',
@@ -223,6 +227,7 @@ export const SPATIAL_CLUSTER_DEFS: SpatialClusterDef[] = [
     tone: 'patriarch',
     l1Kind: 'cluster-branch',
     curatedV1Members: ['aaron', 'eleazar', 'phinehas'],
+    fanPreviewIds: ['eleazar', 'phinehas'],
   },
   {
     id: 'house-of-david',
@@ -238,6 +243,7 @@ export const SPATIAL_CLUSTER_DEFS: SpatialClusterDef[] = [
     tone: 'matthew',
     l1Kind: 'cluster-branch',
     curatedV1Members: ['abijah', 'abihud_mt', 'achim_mt', 'addi', 'ahaz', 'amon', 'amos_lk', 'asa', 'azor_mt', 'cosam', 'david', 'eleazar_mt', 'eliakim_lk', 'eliakim_mt', 'eliezer_lk', 'eliud_mt', 'elmadam', 'er_lk', 'esli_lk', 'heli_lk', 'hezekiah', 'jacob_mt', 'jannai_lk', 'jeconiah', 'jehoiakim', 'joram', 'jehoshaphat', 'jesus', 'joanan_lk', 'joda_lk', 'jonam', 'jorim', 'josech_lk', 'joseph_lk2', 'joseph_lk', 'joseph_nt', 'joshua_lk', 'josiah', 'jotham', 'judah_lk', 'levi_lk2', 'levi_lk', 'maath_lk', 'manasseh', 'mary', 'mattatha', 'mattathias2_lk', 'mattathias_lk', 'matthan_mt', 'matthat_lk2', 'matthat', 'melchi_lk2', 'melki_lk', 'melea', 'menna', 'naggesi_lk', 'naum_lk', 'nathan_prince', 'neri', 'rehoboam', 'rhesa_lk', 'semein_lk', 'shealtiel', 'shealtiel_lk', 'simeon_lk', 'solomon', 'uzziah', 'zadok_mt', 'zerubbabel', 'zerubbabel_lk'],
+    fanPreviewIds: ['solomon', 'hezekiah'],
   },
   {
     id: 'matthew-1',
@@ -253,6 +259,7 @@ export const SPATIAL_CLUSTER_DEFS: SpatialClusterDef[] = [
     tone: 'matthew',
     l1Kind: 'gospel-matthew',
     curatedV1Members: ['abijah', 'abihud_mt', 'abram', 'achim_mt', 'ahaz', 'amminadab', 'amon', 'asa', 'azor_mt', 'boaz', 'david', 'eleazar_mt', 'eliakim_mt', 'eliud_mt', 'hezekiah', 'hezron', 'isaac', 'jacob', 'jacob_mt', 'jeconiah', 'jehoiakim', 'joram', 'jehoshaphat', 'jesse', 'jesus', 'joseph_nt', 'josiah', 'jotham', 'judah', 'manasseh', 'matthan_mt', 'nahshon', 'obed', 'perez', 'ram', 'rehoboam', 'salmon', 'shealtiel', 'solomon', 'uzziah', 'zadok_mt', 'zerubbabel'],
+    fanPreviewIds: ['joseph_nt', 'jacob_mt'],
   },
   {
     id: 'luke-3',
@@ -268,6 +275,7 @@ export const SPATIAL_CLUSTER_DEFS: SpatialClusterDef[] = [
     tone: 'luke',
     l1Kind: 'gospel-luke',
     curatedV1Members: ['abram', 'adam', 'addi', 'amminadab', 'amos_lk', 'arphaxad', 'boaz', 'cainan_2', 'cosam', 'david', 'eber', 'eliakim_lk', 'eliezer_lk', 'elmadam', 'enoch', 'enosh', 'er_lk', 'esli_lk', 'heli_lk', 'hezron', 'isaac', 'jacob', 'jannai_lk', 'jared', 'jesse', 'jesus', 'joanan_lk', 'joda_lk', 'jonam', 'jorim', 'josech_lk', 'joseph_lk2', 'joseph_lk', 'joseph_nt', 'joshua_lk', 'judah', 'judah_lk', 'kenan_gen5', 'lamech_gen5', 'levi_lk2', 'levi_lk', 'maath_lk', 'mahalalel', 'mattatha', 'mattathias2_lk', 'mattathias_lk', 'matthat_lk2', 'matthat', 'melchi_lk2', 'melki_lk', 'melea', 'menna', 'methuselah', 'naggesi_lk', 'nahor_serug', 'nahshon', 'naum_lk', 'nathan_prince', 'neri', 'noah', 'obed', 'peleg', 'perez', 'ram', 'reu', 'rhesa_lk', 'salmon', 'semein_lk', 'serug', 'seth', 'shealtiel_lk', 'shelah', 'shem', 'simeon_lk', 'terah', 'zerubbabel_lk'],
+    fanPreviewIds: ['heli_lk', 'adam'],
   },
 ];
 
@@ -300,13 +308,32 @@ export function getClusterFanMembers(
 ): SpatialFanSlice {
   const candidates = cluster.members.filter(m => m.id !== anchorId);
   const pool = candidates.length > 0 ? candidates : cluster.members;
-  const shown = pool.slice(0, maxShown);
+  let ordered = pool;
+  if (cluster.fanPreviewIds?.length) {
+    const preferred = cluster.fanPreviewIds
+      .map(id => pool.find(m => m.id === id))
+      .filter((m): m is Person => Boolean(m));
+    const preferredSet = new Set(preferred.map(m => m.id));
+    ordered = [...preferred, ...pool.filter(m => !preferredSet.has(m.id))];
+  }
+  const shown = ordered.slice(0, maxShown);
   const remainingCount = Math.max(0, cluster.admittedCount - shown.length);
   return {
     shown,
     remainingCount,
     totalAdmitted: cluster.admittedCount,
   };
+}
+
+const CLUSTER_URL_ALIASES: Record<string, string> = {
+  'abraham-family': 'abraham-descendants',
+};
+
+export function resolveInitialClusterId(rawCluster: string | null | undefined): string | null {
+  if (!rawCluster) return null;
+  const normalized = CLUSTER_URL_ALIASES[rawCluster.trim()] ?? rawCluster.trim();
+  const def = SPATIAL_CLUSTER_DEFS.find(c => c.id === normalized);
+  return def && def.curatedV1Members.length > 0 ? def.id : null;
 }
 
 export function resolveSpatialScene(

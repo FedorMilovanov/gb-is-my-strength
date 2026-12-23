@@ -2004,6 +2004,9 @@ async function assertSpatialAtlasBrowserContract(browser, baseUrl) {
       const fanMoreCount = fanMoreBoxes.length;
       assert.ok(fanPersonCount >= 10, `Desktop L0 must render real admitted person fan leaves (got ${fanPersonCount})`);
       assert.ok(fanMoreCount >= 5, `Desktop L0 must render honest +N expand chips (got ${fanMoreCount})`);
+      const uniqueFanIds = new Set(fanLeafBoxes.map(b => b.id));
+      assert.ok(uniqueFanIds.size >= 12,
+        `Desktop L0 fan leaves must surface diverse semantic members instead of repeating the same names alphabetically (got ${uniqueFanIds.size} unique of ${fanPersonCount})`);
       for (const leaf of fanLeafBoxes) {
         assert.ok(leaf.height >= 34, `Desktop fan leaf rect ${leaf.id} too small: height=${leaf.height}`);
       }
@@ -2297,6 +2300,13 @@ async function assertSpatialAtlasBrowserContract(browser, baseUrl) {
       await page.waitForTimeout(80);
       await spatial.screenshot({ path: path.join(REPORT_DIR, 'spatial-l1-abraham-1440x1000-dark.png'), animations: 'disabled' });
 
+      // Deep-link ?cluster=abraham-family hydrates straight into L1 abraham-descendants
+      await page.goto(`${baseUrl}/rodosloviye/?atlas=svg&cluster=abraham-family`, { waitUntil: 'load' });
+      await page.locator('[data-g09-scene="l1-abraham-family"]').waitFor({ state: 'visible' });
+      assert.equal(await page.locator('[data-g09-spatial]').getAttribute('data-g09-level'), 'l1');
+      assert.equal(await page.locator('[data-g09-spatial]').getAttribute('data-g09-cluster'), 'abraham-descendants');
+      assert.equal(new URL(page.url()).searchParams.get('cluster'), 'abraham-descendants');
+
       assert.deepEqual(errors, [], 'Spatial desktop page errors');
     } finally {
       await ctx.close();
@@ -2345,6 +2355,12 @@ async function assertSpatialAtlasBrowserContract(browser, baseUrl) {
 
       // F-C2 mobile: wait for mobile chrome / visible theme toggle and verify zero overlap across .mcp-top, #gbFloatingControls, and .g09-topbar
       await page.locator('.mobile-chrome.is-shown .mcp-top').waitFor({ state: 'visible', timeout: 3000 });
+      const mobileDuplicateSearchHidden = await page.evaluate(() => {
+        const fcSearch = document.querySelector('#gbFloatingControls .gb-fc-search');
+        return !fcSearch || getComputedStyle(fcSearch).display === 'none';
+      });
+      assert.equal(mobileDuplicateSearchHidden, true,
+        'Mobile floating search button must stay hidden while .mobile-chrome.is-shown .mcp-top renders site search');
       await assertVisibleGlobalControlsClear(page, 'mobile-l0-light');
       await assertNoSvgTextCollisions(page, 'mobile-l0-light');
       const mobileTopCheck = await page.evaluate(() => {
