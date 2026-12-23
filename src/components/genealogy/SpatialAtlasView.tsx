@@ -195,7 +195,7 @@ function fitBoundsToViewport(
 
   if (l0FitMode === 'desktop') {
     const rawZoom = Math.min(availW / bw, availH / bh);
-    const minReadable = availW / bw >= 0.625 ? 0.625 : rawZoom;
+    const minReadable = availW / bw >= 0.58 ? Math.min(0.625, availW / bw) : rawZoom;
     const zoom = Math.max(MIN_CAMERA_ZOOM, Math.min(1.18, Math.max(rawZoom, minReadable)));
     const fitsHeight = bh * zoom <= availH;
     return {
@@ -418,8 +418,8 @@ export function SpatialAtlasView({
   );
 
   const tribesScene = useMemo(
-    () => (activeCluster?.l1Kind === 'tribes-12' ? buildTribes12Scene(persons, relations, isCompactStage) : null),
-    [activeCluster, persons, relations, isCompactStage],
+    () => (activeCluster?.l1Kind === 'tribes-12' ? buildTribes12Scene(persons, relations, stageMode) : null),
+    [activeCluster, persons, relations, stageMode],
   );
   const abrahamLayoutMode: 'desktop' | 'compact' | 'landscape' = isLandscapeStage
     ? 'landscape'
@@ -433,9 +433,13 @@ export function SpatialAtlasView({
   const branchScene = useMemo(
     () =>
       activeCluster && activeCluster.l1Kind !== 'tribes-12' && activeCluster.l1Kind !== 'abraham-family'
-        ? buildClusterBranchScene(activeCluster, persons)
+        ? buildClusterBranchScene(activeCluster, persons, stageMode, relations)
         : null,
-    [activeCluster, persons],
+    [activeCluster, persons, stageMode, relations],
+  );
+  const activeClusterMemberIds = useMemo(
+    () => new Set(activeCluster?.members.map(m => m.id) ?? []),
+    [activeCluster],
   );
 
   const focusIds = useMemo(() => {
@@ -452,12 +456,8 @@ export function SpatialAtlasView({
       if (abrahamScene) {
         return abrahamScene.bounds;
       }
-      if (branchScene && branchScene.cards.length > 0) {
-        const minX = Math.min(...branchScene.cards.map(c => c.x)) - 60;
-        const maxX = Math.max(...branchScene.cards.map(c => c.x + c.w)) + 60;
-        const minY = Math.min(...branchScene.cards.map(c => c.y)) - 96;
-        const maxY = Math.max(...branchScene.cards.map(c => c.y + c.h)) + 60;
-        return { minX, minY, maxX, maxY };
+      if (branchScene) {
+        return branchScene.bounds;
       }
     }
     return sceneData.bounds;
@@ -477,21 +477,23 @@ export function SpatialAtlasView({
     const l0FitMode: SpatialStageMode | 'fit' =
       sceneLevel === 'l0'
         ? stageMode
-        : abrahamScene?.landscapeLayout
+        : isLandscapeStage && (abrahamScene?.landscapeLayout || tribesScene?.landscapeLayout || branchScene)
           ? 'landscape'
-          : isCompactStage && (tribesScene || abrahamScene)
+          : isCompactStage && (tribesScene || abrahamScene || branchScene)
             ? 'portrait'
-            : 'fit';
+            : branchScene
+              ? 'desktop'
+              : 'fit';
     const topPad = stageMode === 'desktop' ? 20 : 14;
     const bottomPad = stageMode === 'desktop' ? 20 : 14;
     return fitBoundsToViewport(sceneBounds, stageSize.width, stageSize.height, topPad, bottomPad, l0FitMode);
-  }, [sceneBounds, stageSize.width, stageSize.height, stageMode, sceneLevel, isCompactStage, tribesScene, abrahamScene]);
+  }, [sceneBounds, stageSize.width, stageSize.height, stageMode, sceneLevel, isCompactStage, isLandscapeStage, tribesScene, abrahamScene, branchScene]);
 
   const fitCurrentScene = useCallback(() => {
     setCamera(computeSceneCamera());
   }, [computeSceneCamera]);
 
-  // Auto-fit ONLY on first measured stage, or when sceneLevel / clusterId / stageMode switches
+  // Auto-fit ONLY on first measured stage, or when sceneLevel / clusterId / stageMode / filter switches
   // (and skip when Back restored a saved camera), so rail toggles or L2 drawer never overwrite pan/zoom.
   const skipNextAutoFitRef = useRef(false);
   const lastFitKeyRef = useRef<string | null>(null);
@@ -501,7 +503,7 @@ export function SpatialAtlasView({
 
   useEffect(() => {
     if (!stageMeasured) return;
-    const fitKey = `${sceneLevel}:${nav.clusterId ?? ''}:${stageMode}`;
+    const fitKey = `${sceneLevel}:${nav.clusterId ?? ''}:${stageMode}:${sceneLevel === 'l1' ? showLineage : 'all'}`;
     if (lastFitKeyRef.current === fitKey) {
       skipNextAutoFitRef.current = false;
       return;
@@ -512,7 +514,7 @@ export function SpatialAtlasView({
       return;
     }
     setCamera(computeSceneCamera());
-  }, [stageMeasured, sceneLevel, nav.clusterId, stageMode, computeSceneCamera]);
+  }, [stageMeasured, sceneLevel, nav.clusterId, stageMode, showLineage, computeSceneCamera]);
 
   useLayoutEffect(() => {
     const selector = pendingFocusRef.current;
@@ -668,16 +670,54 @@ export function SpatialAtlasView({
         ? `[data-g09-anchor="${person.id}"]`
         : '[data-g09-nav-toggle]';
       handleOpenPerson(person, openerSelector);
-      if (sceneLevel === 'l0' && anchor) {
+      if (sceneLevel === 'l0') {
         const z = 0.88;
-        setCamera({
-          x: stageSize.width / 2 - (anchor.x + anchor.w / 2) * z,
-          y: stageSize.height / 2 - (anchor.y + anchor.h / 2) * z,
-          zoom: z,
-        });
+        if (anchor) {
+          setCamera({
+            x: stageSize.width / 2 - (anchor.x + anchor.w / 2) * z,
+            y: stageSize.height / 2 - (anchor.y + anchor.h / 2) * z,
+            zoom: z,
+          });
+        } else {
+          const parentCluster = sceneData.clusters.find(c =>
+            c.members.some(m => m.id === person.id),
+          );
+          if (parentCluster) {
+            const fitZ = Math.max(cameraRef.current.zoom, 0.72);
+            setCamera({
+              x: stageSize.width / 2 - (parentCluster.x + parentCluster.w / 2) * fitZ,
+              y: stageSize.height / 2 - (parentCluster.y + parentCluster.h / 2) * fitZ,
+              zoom: fitZ,
+            });
+          }
+        }
+      } else if (sceneLevel === 'l1') {
+        const targetSon = tribesScene?.sons.find(s => s.id === person.id);
+        const targetFam = abrahamScene?.placements.find(p => p.person.id === person.id);
+        const targetCard = branchScene?.cards.find(c => c.person.id === person.id);
+        const rect = targetSon ?? targetFam ?? targetCard;
+        if (rect) {
+          const z = Math.max(cameraRef.current.zoom, 0.82);
+          setCamera({
+            x: stageSize.width / 2 - (rect.x + rect.w / 2) * z,
+            y: stageSize.height / 2 - (rect.y + rect.h / 2) * z,
+            zoom: z,
+          });
+        }
       }
     },
-    [handleOpenPerson, sceneData.anchors, sceneLevel, stageSize.width, stageSize.height, stageMode],
+    [
+      handleOpenPerson,
+      sceneData.anchors,
+      sceneData.clusters,
+      sceneLevel,
+      tribesScene,
+      abrahamScene,
+      branchScene,
+      stageSize.width,
+      stageSize.height,
+      stageMode,
+    ],
   );
 
   // Sync external close of DetailPanel / RelationshipInspector with our nav stack when in L2
@@ -854,6 +894,59 @@ export function SpatialAtlasView({
 
   const autoMatch = useMemo(() => automaticGenealogySearchResult(searchResults, query), [searchResults, query]);
 
+  const handleSpatialKeyDown = useCallback(
+    (e: React.KeyboardEvent<HTMLDivElement>) => {
+      if (e.key !== 'Escape' || hasActiveDrawer) return;
+      if (stageMode !== 'desktop' && (leftOpen || rightOpen)) {
+        e.preventDefault();
+        if (rightOpen) {
+          setRightOpen(false);
+          stageRef.current?.closest('.g09-spatial')?.querySelector<HTMLElement>('[data-g09-nav-toggle]')?.focus({ preventScroll: true });
+        } else if (leftOpen) {
+          setLeftOpen(false);
+          stageRef.current?.closest('.g09-spatial')?.querySelector<HTMLElement>('[data-g09-era-toggle]')?.focus({ preventScroll: true });
+        }
+      }
+    },
+    [hasActiveDrawer, stageMode, leftOpen, rightOpen],
+  );
+
+  const handleSvgKeyDown = useCallback(
+    (e: React.KeyboardEvent<SVGSVGElement>) => {
+      if (e.target !== e.currentTarget) return;
+      const panStep = 72;
+      if (e.key === 'ArrowLeft') {
+        e.preventDefault();
+        setCamera(curr => ({ ...curr, x: curr.x + panStep }));
+      } else if (e.key === 'ArrowRight') {
+        e.preventDefault();
+        setCamera(curr => ({ ...curr, x: curr.x - panStep }));
+      } else if (e.key === 'ArrowUp') {
+        e.preventDefault();
+        setCamera(curr => ({ ...curr, y: curr.y + panStep }));
+      } else if (e.key === 'ArrowDown') {
+        e.preventDefault();
+        setCamera(curr => ({ ...curr, y: curr.y - panStep }));
+      } else if (e.key === '+' || e.key === '=') {
+        e.preventDefault();
+        zoomAtPoint(1.18);
+      } else if (e.key === '-' || e.key === '_') {
+        e.preventDefault();
+        zoomAtPoint(0.84);
+      } else if (e.key === '0') {
+        e.preventDefault();
+        fitCurrentScene();
+      }
+    },
+    [zoomAtPoint, fitCurrentScene],
+  );
+
+  const showEmptyFilterNotice = Boolean(
+    sceneLevel === 'l1' &&
+      activeCluster &&
+      (activeCluster.admittedCount === 0 || (branchScene && branchScene.cards.length === 0)),
+  );
+
   const zoomPercent = Math.round(camera.zoom * 100);
   const currentTitle =
     sceneLevel === 'l0'
@@ -876,6 +969,7 @@ export function SpatialAtlasView({
       data-g09-scene-level={sceneLevel}
       data-g09-stage-mode={stageMode}
       data-g09-cluster={nav.clusterId ?? undefined}
+      onKeyDown={handleSpatialKeyDown}
     >
       {/* ── Top Editorial Header ── */}
       <header ref={topbarRef} className="g09-topbar" aria-label="Навигация пространственного атласа">
@@ -983,6 +1077,7 @@ export function SpatialAtlasView({
             className="g09-svg"
             viewBox={`0 0 ${stageSize.width} ${stageSize.height}`}
             role="group"
+            tabIndex={0}
             aria-roledescription="интерактивный атлас"
             aria-label={currentTitle}
             data-g09-camera-x={Math.round(camera.x)}
@@ -993,6 +1088,7 @@ export function SpatialAtlasView({
             onPointerUp={handlePointerUp}
             onPointerCancel={handlePointerUp}
             onWheel={handleWheel}
+            onKeyDown={handleSvgKeyDown}
           >
             <defs>
               <radialGradient id="g09-paper-grad" cx="50%" cy="22%" r="78%">
@@ -1652,8 +1748,17 @@ export function SpatialAtlasView({
               {/* ── LEVEL 1: JACOB / 12 TRIBES RADIAL (REF06) ── */}
               {sceneLevel === 'l1' && tribesScene && (
                 <g data-g09-scene="l1-tribes-12">
-                  {/* Editorial Header + Top/Bottom Scripture Note Banners (REF06 Desktop) */}
-                  {!isCompactStage && (
+                  {/* Editorial Header + Top/Bottom Scripture Note Banners (REF06 Desktop / Landscape) */}
+                  {tribesScene.landscapeLayout ? (
+                    <g aria-hidden="true" pointerEvents="none">
+                      <text x="0" y="-22" textAnchor="start" fill={palette.ink} fontSize="18" fontWeight="700">
+                        12 Колен Израиля
+                      </text>
+                      <text x="176" y="-22" textAnchor="start" fill={palette.goldLo} fontSize="11.2" fontStyle="italic">
+                        Потомки Иакова (Быт 35:22–26) · 12 сыновей → священство и царство
+                      </text>
+                    </g>
+                  ) : !isCompactStage ? (
                     <g aria-hidden="true" pointerEvents="none">
                       <text x="-52" y="-416" textAnchor="middle" fill={palette.ink} fontSize="24" fontWeight="700">
                         12 Колен Израиля — РАСШИРЕННЫЙ ВИД
@@ -1715,9 +1820,9 @@ export function SpatialAtlasView({
                         Иосиф получил двойную долю через сыновей Ефрема и Манассию · Бытие 48:5–6
                       </text>
                     </g>
-                  )}
+                  ) : null}
 
-                  {/* Radial Spokes from Jacob Medallion */}
+                  {/* Radial / Orthogonal Spokes from Jacob Medallion */}
                   {tribesScene.sons.map(son => {
                     const edgeColor = son.messianic
                       ? palette.messianic
@@ -1734,6 +1839,8 @@ export function SpatialAtlasView({
                     const compactStemStartY = jy + tribesScene.jacobCenter.r;
                     const compactTrunkX = son.x < 0 ? -3 : 3;
                     const compactTargetX = son.x < 0 ? son.x + son.w : son.x;
+                    const landStartX = jx + tribesScene.jacobCenter.r;
+                    const landBusX = 164;
                     return (
                       <g key={`spoke-${son.id}`}>
                         {isCompactStage ? (
@@ -1743,6 +1850,14 @@ export function SpatialAtlasView({
                             stroke={edgeColor}
                             strokeWidth={son.messianic || son.priestly ? '2.2' : '1.35'}
                             opacity={son.messianic || son.priestly ? 0.9 : 0.48}
+                          />
+                        ) : tribesScene.landscapeLayout ? (
+                          <path
+                            d={`M ${landStartX} ${jy} L ${landBusX} ${jy} L ${landBusX} ${son.cy} L ${son.x} ${son.cy}`}
+                            fill="none"
+                            stroke={edgeColor}
+                            strokeWidth={son.messianic || son.priestly ? '2' : '1.25'}
+                            opacity={son.messianic || son.priestly ? 0.88 : 0.44}
                           />
                         ) : (
                           <line
@@ -1755,7 +1870,7 @@ export function SpatialAtlasView({
                             opacity={son.messianic || son.priestly ? 0.92 : 0.62}
                           />
                         )}
-                        {fatherRel && !isCompactStage && (
+                        {fatherRel && !isCompactStage && !tribesScene.landscapeLayout && (
                           <circle
                             cx={midX}
                             cy={midY}
@@ -1788,7 +1903,7 @@ export function SpatialAtlasView({
                     );
                   })}
 
-                  {/* Priestly & Messianic Structured Callouts (REF06 Desktop + Compact Stacked) */}
+                  {/* Priestly & Messianic Structured Callouts (REF06 Desktop + Compact Stacked + Landscape) */}
                   {isCompactStage ? (
                     <g>
                       <rect
@@ -1805,19 +1920,39 @@ export function SpatialAtlasView({
                         Священническая линия (Левий · Чис 3)
                       </text>
                       {tribesScene.priestlyChain.slice(0, 6).map((p, idx) => (
-                        <text
+                        <g
                           key={p.id}
-                          x={-168 + (idx % 3) * 114}
-                          y={268 + Math.floor(idx / 3) * 26}
-                          fill={palette.ink}
-                          fontSize="12"
-                          fontWeight="600"
                           className="g09-node--interactive"
                           data-spatial-hit="true"
+                          role="button"
+                          tabIndex={0}
+                          aria-label={`${p.name.ru}: открыть сведения (Священническая линия)`}
                           onClick={e => handleOpenPerson(p, undefined, e.currentTarget)}
+                          onKeyDown={e => {
+                            if (e.key === 'Enter' || e.key === ' ') {
+                              e.preventDefault();
+                              handleOpenPerson(p, undefined, e.currentTarget);
+                            }
+                          }}
                         >
-                          • {p.name.ru}
-                        </text>
+                          <rect
+                            x={-174 + (idx % 3) * 114}
+                            y={250 + Math.floor(idx / 3) * 28}
+                            width="108"
+                            height="24"
+                            rx="6"
+                            fill="transparent"
+                          />
+                          <text
+                            x={-168 + (idx % 3) * 114}
+                            y={266 + Math.floor(idx / 3) * 28}
+                            fill={palette.ink}
+                            fontSize="12"
+                            fontWeight="600"
+                          >
+                            • {p.name.ru}
+                          </text>
+                        </g>
                       ))}
 
                       <rect
@@ -1834,19 +1969,139 @@ export function SpatialAtlasView({
                         Мессианская линия (Иуда · Быт 49:10)
                       </text>
                       {tribesScene.messianicPreview.slice(0, 6).map((p, idx) => (
-                        <text
+                        <g
                           key={p.id}
-                          x={-168 + (idx % 3) * 114}
-                          y={392 + Math.floor(idx / 3) * 26}
-                          fill={p.role === 'messiah' ? palette.goldLo : palette.ink}
-                          fontSize="12"
-                          fontWeight={p.role === 'messiah' ? '700' : '600'}
                           className="g09-node--interactive"
                           data-spatial-hit="true"
+                          role="button"
+                          tabIndex={0}
+                          aria-label={`${p.name.ru}: открыть сведения (Мессианская линия)`}
                           onClick={e => handleOpenPerson(p, undefined, e.currentTarget)}
+                          onKeyDown={e => {
+                            if (e.key === 'Enter' || e.key === ' ') {
+                              e.preventDefault();
+                              handleOpenPerson(p, undefined, e.currentTarget);
+                            }
+                          }}
                         >
-                          {idx > 0 ? '→ ' : ''}{p.name.ru}
-                        </text>
+                          <rect
+                            x={-174 + (idx % 3) * 114}
+                            y={374 + Math.floor(idx / 3) * 28}
+                            width="108"
+                            height="24"
+                            rx="6"
+                            fill="transparent"
+                          />
+                          <text
+                            x={-168 + (idx % 3) * 114}
+                            y={390 + Math.floor(idx / 3) * 28}
+                            fill={p.role === 'messiah' ? palette.goldLo : palette.ink}
+                            fontSize="12"
+                            fontWeight={p.role === 'messiah' ? '700' : '600'}
+                          >
+                            {idx > 0 ? '→ ' : ''}{p.name.ru}
+                          </text>
+                        </g>
+                      ))}
+                    </g>
+                  ) : tribesScene.landscapeLayout ? (
+                    <g>
+                      <rect
+                        x="1220"
+                        y="10"
+                        width="224"
+                        height="172"
+                        rx="12"
+                        fill="url(#g09-card-grad)"
+                        stroke={palette.priest}
+                        strokeWidth="1.6"
+                      />
+                      <text x="1234" y="34" fill={palette.priest} fontSize="12.2" fontWeight="700">
+                        Священническая (Левий)
+                      </text>
+                      {tribesScene.priestlyChain.slice(0, 6).map((p, idx) => (
+                        <g
+                          key={p.id}
+                          className="g09-node--interactive"
+                          data-spatial-hit="true"
+                          role="button"
+                          tabIndex={0}
+                          aria-label={`${p.name.ru}: открыть сведения (Священническая линия)`}
+                          onClick={e => handleOpenPerson(p, undefined, e.currentTarget)}
+                          onKeyDown={e => {
+                            if (e.key === 'Enter' || e.key === ' ') {
+                              e.preventDefault();
+                              handleOpenPerson(p, undefined, e.currentTarget);
+                            }
+                          }}
+                        >
+                          <rect
+                            x={1230 + (idx % 2) * 102}
+                            y={48 + Math.floor(idx / 2) * 32}
+                            width="98"
+                            height="26"
+                            rx="6"
+                            fill="transparent"
+                          />
+                          <text
+                            x={1234 + (idx % 2) * 102}
+                            y={65 + Math.floor(idx / 2) * 32}
+                            fill={palette.ink}
+                            fontSize="11.5"
+                            fontWeight="600"
+                          >
+                            • {p.name.ru}
+                          </text>
+                        </g>
+                      ))}
+
+                      <rect
+                        x="1456"
+                        y="10"
+                        width="224"
+                        height="172"
+                        rx="12"
+                        fill="url(#g09-card-grad)"
+                        stroke={palette.messianic}
+                        strokeWidth="1.8"
+                      />
+                      <text x="1470" y="34" fill={palette.goldLo} fontSize="12.2" fontWeight="700">
+                        Мессианская (Иуда)
+                      </text>
+                      {tribesScene.messianicPreview.slice(0, 6).map((p, idx) => (
+                        <g
+                          key={p.id}
+                          className="g09-node--interactive"
+                          data-spatial-hit="true"
+                          role="button"
+                          tabIndex={0}
+                          aria-label={`${p.name.ru}: открыть сведения (Мессианская линия)`}
+                          onClick={e => handleOpenPerson(p, undefined, e.currentTarget)}
+                          onKeyDown={e => {
+                            if (e.key === 'Enter' || e.key === ' ') {
+                              e.preventDefault();
+                              handleOpenPerson(p, undefined, e.currentTarget);
+                            }
+                          }}
+                        >
+                          <rect
+                            x={1466 + (idx % 2) * 102}
+                            y={48 + Math.floor(idx / 2) * 32}
+                            width="98"
+                            height="26"
+                            rx="6"
+                            fill="transparent"
+                          />
+                          <text
+                            x={1470 + (idx % 2) * 102}
+                            y={65 + Math.floor(idx / 2) * 32}
+                            fill={p.role === 'messiah' ? palette.goldLo : palette.ink}
+                            fontSize="11.5"
+                            fontWeight={p.role === 'messiah' ? '700' : '600'}
+                          >
+                            {idx > 0 ? '→ ' : ''}{p.name.ru}
+                          </text>
+                        </g>
                       ))}
                     </g>
                   ) : (
@@ -1884,8 +2139,25 @@ export function SpatialAtlasView({
                             key={p.id}
                             className="g09-node--interactive"
                             data-spatial-hit="true"
+                            role="button"
+                            tabIndex={0}
+                            aria-label={`${p.name.ru}: открыть сведения (Священническая линия)`}
                             onClick={e => handleOpenPerson(p, undefined, e.currentTarget)}
+                            onKeyDown={e => {
+                              if (e.key === 'Enter' || e.key === ' ') {
+                                e.preventDefault();
+                                handleOpenPerson(p, undefined, e.currentTarget);
+                              }
+                            }}
                           >
+                            <rect
+                              x={404 + (idx % 2) * 112}
+                              y={-174 + Math.floor(idx / 2) * 26}
+                              width="106"
+                              height="24"
+                              rx="6"
+                              fill="transparent"
+                            />
                             <text
                               x={410 + (idx % 2) * 112}
                               y={-158 + Math.floor(idx / 2) * 26}
@@ -1935,8 +2207,25 @@ export function SpatialAtlasView({
                             key={p.id}
                             className="g09-node--interactive"
                             data-spatial-hit="true"
+                            role="button"
+                            tabIndex={0}
+                            aria-label={`${p.name.ru}: открыть сведения (Мессианская линия)`}
                             onClick={e => handleOpenPerson(p, undefined, e.currentTarget)}
+                            onKeyDown={e => {
+                              if (e.key === 'Enter' || e.key === ' ') {
+                                e.preventDefault();
+                                handleOpenPerson(p, undefined, e.currentTarget);
+                              }
+                            }}
                           >
+                            <rect
+                              x={404 + (idx % 2) * 112}
+                              y={40 + Math.floor(idx / 2) * 26}
+                              width="106"
+                              height="24"
+                              rx="6"
+                              fill="transparent"
+                            />
                             <text
                               x={410 + (idx % 2) * 112}
                               y={56 + Math.floor(idx / 2) * 26}
@@ -2025,9 +2314,11 @@ export function SpatialAtlasView({
                         : palette.patriarch;
                     const motherReviewed = son.motherRelation?.evidence.refsStatus === 'editorially-reviewed';
                     const isFocused = activeId === son.id;
+                    const dimmedByFilter = showLineage !== 'all' && !activeClusterMemberIds.has(son.id);
                     return (
                       <g
                         key={son.id}
+                        opacity={dimmedByFilter ? 0.28 : 1}
                         className="g09-node g09-node--interactive"
                         data-spatial-hit="true"
                         data-g09-tribe-son={son.id}
@@ -2415,10 +2706,12 @@ export function SpatialAtlasView({
                     const years = item.person.chronology?.mt?.lifespan
                       ? ` · ${item.person.chronology.mt.lifespan} л.`
                       : '';
+                    const dimmedByFilter = showLineage !== 'all' && !activeClusterMemberIds.has(item.person.id);
                     if (item.compactChip) {
                       return (
                         <g
                           key={item.person.id}
+                          opacity={dimmedByFilter ? 0.28 : 1}
                           className="g09-node g09-node--interactive"
                           data-spatial-hit="true"
                           data-g09-family-person={item.person.id}
@@ -2473,6 +2766,7 @@ export function SpatialAtlasView({
                     return (
                       <g
                         key={item.person.id}
+                        opacity={dimmedByFilter ? 0.28 : 1}
                         className="g09-node g09-node--interactive"
                         data-spatial-hit="true"
                         data-g09-family-person={item.person.id}
@@ -2586,72 +2880,166 @@ export function SpatialAtlasView({
               {sceneLevel === 'l1' && branchScene && (
                 <g data-g09-scene={`l1-${branchScene.cluster.id}`}>
                   <g aria-hidden="true" pointerEvents="none">
-                    <text x="0" y="-58" textAnchor="middle" fill={palette.ink} fontSize="22" fontWeight="700">
-                      {branchScene.cluster.label}
-                    </text>
-                    <text x="0" y="-36" textAnchor="middle" fill={palette.goldLo} fontSize="11.5" fontStyle="italic">
-                      {branchScene.cluster.subtitle} · {branchScene.cards.length} в срезе
-                    </text>
+                    {branchScene.stageMode === 'landscape' ? (
+                      <>
+                        <text x="0" y="-42" textAnchor="start" fill={palette.ink} fontSize="18" fontWeight="700">
+                          {branchScene.cluster.label}
+                        </text>
+                        <text x="0" y="-22" textAnchor="start" fill={palette.goldLo} fontSize="11.2" fontStyle="italic">
+                          {branchScene.cluster.subtitle} · {branchScene.cards.length} в срезе
+                        </text>
+                      </>
+                    ) : (
+                      <>
+                        <text
+                          x={(branchScene.bounds.minX + branchScene.bounds.maxX) / 2}
+                          y="-58"
+                          textAnchor="middle"
+                          fill={palette.ink}
+                          fontSize={branchScene.stageMode === 'portrait' ? '18.5' : '22'}
+                          fontWeight="700"
+                        >
+                          {branchScene.cluster.label}
+                        </text>
+                        <text
+                          x={(branchScene.bounds.minX + branchScene.bounds.maxX) / 2}
+                          y="-36"
+                          textAnchor="middle"
+                          fill={palette.goldLo}
+                          fontSize="11.5"
+                          fontStyle="italic"
+                        >
+                          {branchScene.cluster.subtitle} · {branchScene.cards.length} в срезе
+                        </text>
+                      </>
+                    )}
                   </g>
                   {branchScene.edges.map((edge, idx) => {
-                    const from = branchScene.cards.find(c => c.person.id === edge.fromId);
-                    const to = branchScene.cards.find(c => c.person.id === edge.toId);
-                    if (!from || !to) return null;
+                    const edgeColor = edge.role === 'mother' ? palette.patriarch : palette.gold;
+                    const showBadge = Boolean(
+                      edge.relation &&
+                        branchScene.mode === 'grid' &&
+                        branchScene.cluster.admittedCount <= 28,
+                    );
                     return (
-                      <line
-                        key={`be-${idx}`}
-                        x1={from.x + from.w / 2}
-                        y1={from.y + from.h / 2}
-                        x2={to.x + to.w / 2}
-                        y2={to.y + to.h / 2}
-                        stroke={edge.role === 'mother' ? palette.patriarch : palette.gold}
-                        strokeWidth="1.5"
-                        strokeDasharray={edge.role === 'mother' ? '4 4' : undefined}
-                        opacity="0.58"
-                      />
+                      <g key={`be-${idx}`}>
+                        <path
+                          d={edge.path}
+                          fill="none"
+                          stroke={edgeColor}
+                          strokeWidth={edge.role === 'mother' ? '1.4' : '1.6'}
+                          strokeDasharray={edge.role === 'mother' ? '4 4' : undefined}
+                          opacity="0.62"
+                          pointerEvents="none"
+                        />
+                        {showBadge && edge.relation && (
+                          <g
+                            className="g09-node--interactive"
+                            data-spatial-hit="true"
+                            data-g09-relation-hit={edge.relation.id}
+                            role="button"
+                            tabIndex={0}
+                            aria-label={`Основание связи: ${edge.fromId} → ${edge.toId}`}
+                            onClick={e => {
+                              e.currentTarget.focus({ preventScroll: true });
+                              if (edge.relation) onInspectRelation(edge.relation);
+                            }}
+                            onKeyDown={e => {
+                              if ((e.key === 'Enter' || e.key === ' ') && edge.relation) {
+                                e.preventDefault();
+                                e.currentTarget.focus({ preventScroll: true });
+                                onInspectRelation(edge.relation);
+                              }
+                            }}
+                          >
+                            <circle
+                              cx={edge.badgeX}
+                              cy={edge.badgeY}
+                              r="7.5"
+                              fill={palette.cardTop}
+                              stroke={edgeColor}
+                              strokeWidth="1.4"
+                            />
+                            <circle cx={edge.badgeX} cy={edge.badgeY} r="2.2" fill={edgeColor} />
+                          </g>
+                        )}
+                      </g>
                     );
                   })}
-                  {branchScene.cards.map(card => (
-                    <g
-                      key={`${card.person.id}-${card.order}`}
-                      className="g09-node g09-node--interactive"
-                      data-spatial-hit="true"
-                      data-g09-card={card.person.id}
-                      role="button"
-                      tabIndex={0}
-                      onClick={e =>
-                        handleOpenPerson(card.person, `[data-g09-card="${card.person.id}"]`, e.currentTarget)
-                      }
-                      onKeyDown={e => {
-                        if (e.key === 'Enter' || e.key === ' ') {
-                          e.preventDefault();
-                          handleOpenPerson(card.person, `[data-g09-card="${card.person.id}"]`, e.currentTarget);
+                  {branchScene.cards.map(card => {
+                    const compactCard = branchScene.stageMode !== 'desktop';
+                    const nameLimit = compactCard ? 16 : 22;
+                    const refLimit = compactCard ? 20 : 26;
+                    const cardTitle = `${branchScene.mode === 'gospel' ? `${card.order}. ` : ''}${card.person.name.ru}`;
+                    return (
+                      <g
+                        key={`${card.person.id}-${card.order}`}
+                        className="g09-node g09-node--interactive"
+                        data-spatial-hit="true"
+                        data-g09-card={card.person.id}
+                        role="button"
+                        tabIndex={0}
+                        aria-label={`${cardTitle} (${card.ref ?? card.person.ref}) — открыть L2`}
+                        onClick={e =>
+                          handleOpenPerson(card.person, `[data-g09-card="${card.person.id}"]`, e.currentTarget)
                         }
-                      }}
-                    >
-                      <rect
-                        x={card.x}
-                        y={card.y}
-                        width={card.w}
-                        height={card.h}
-                        rx="12"
-                        fill="url(#g09-card-grad)"
-                        stroke={activeId === card.person.id ? palette.goldHi : toneColor(branchScene.cluster.tone, palette)}
-                        strokeWidth={activeId === card.person.id ? '2.4' : '1.6'}
-                        filter="url(#g09-card-shadow)"
-                      />
-                      <text x={card.x + 12} y={card.y + 25} fill={palette.ink} fontSize="13.5" fontWeight="700">
-                        {branchScene.mode === 'gospel' ? `${card.order}. ` : ''}{card.person.name.ru}
-                      </text>
-                      <text x={card.x + 12} y={card.y + 44} fill={palette.inkSoft} fontSize="10.5">
-                        {compactSvgLabel(card.ref ?? card.person.ref, 26)}
-                      </text>
-                    </g>
-                  ))}
+                        onKeyDown={e => {
+                          if (e.key === 'Enter' || e.key === ' ') {
+                            e.preventDefault();
+                            handleOpenPerson(card.person, `[data-g09-card="${card.person.id}"]`, e.currentTarget);
+                          }
+                        }}
+                      >
+                        <rect
+                          x={card.x}
+                          y={card.y}
+                          width={card.w}
+                          height={card.h}
+                          rx="12"
+                          fill="url(#g09-card-grad)"
+                          stroke={activeId === card.person.id ? palette.goldHi : toneColor(branchScene.cluster.tone, palette)}
+                          strokeWidth={activeId === card.person.id ? '2.4' : '1.6'}
+                          filter="url(#g09-card-shadow)"
+                        />
+                        <text
+                          x={card.x + 11}
+                          y={card.y + 26}
+                          fill={palette.ink}
+                          fontSize={compactCard ? '12.6' : '13.5'}
+                          fontWeight="700"
+                        >
+                          {compactSvgLabel(cardTitle, nameLimit)}
+                        </text>
+                        <text
+                          x={card.x + 11}
+                          y={card.y + 46}
+                          fill={palette.inkSoft}
+                          fontSize={compactCard ? '10' : '10.5'}
+                        >
+                          {compactSvgLabel(card.ref ?? card.person.ref, refLimit)}
+                        </text>
+                      </g>
+                    );
+                  })}
                 </g>
               )}
             </g>
           </svg>
+
+          {showEmptyFilterNotice && activeCluster && (
+            <div className="g09-empty-filter" data-g09-empty-filter role="status" aria-live="polite">
+              <span>
+                В группе «{activeCluster.label}» нет персон для текущего фильтра линии.
+              </span>
+              <button
+                type="button"
+                className="g09-btn g09-btn--accent"
+                onClick={() => onChangeLineage('all')}
+              >
+                Показать все линии
+              </button>
+            </div>
+          )}
 
           {/* Compact Landscape Navigation Strip (844×390) */}
           {isLandscapeStage && (
@@ -2774,16 +3162,18 @@ export function SpatialAtlasView({
                   </>
                 ) : tribesScene ? (
                   <>
-                    <ellipse
-                      cx={tribesScene.jacobCenter.cx * minimapTransform.s + minimapTransform.ox}
-                      cy={tribesScene.jacobCenter.cy * minimapTransform.s + minimapTransform.oy}
-                      rx={tribesScene.radiusX * minimapTransform.s}
-                      ry={tribesScene.radiusY * minimapTransform.s}
-                      fill="none"
-                      stroke={palette.gold}
-                      strokeWidth="1"
-                      opacity="0.55"
-                    />
+                    {!isCompactStage && !tribesScene.landscapeLayout && (
+                      <ellipse
+                        cx={tribesScene.jacobCenter.cx * minimapTransform.s + minimapTransform.ox}
+                        cy={tribesScene.jacobCenter.cy * minimapTransform.s + minimapTransform.oy}
+                        rx={tribesScene.radiusX * minimapTransform.s}
+                        ry={tribesScene.radiusY * minimapTransform.s}
+                        fill="none"
+                        stroke={palette.gold}
+                        strokeWidth="1"
+                        opacity="0.55"
+                      />
+                    )}
                     <circle
                       cx={tribesScene.jacobCenter.cx * minimapTransform.s + minimapTransform.ox}
                       cy={tribesScene.jacobCenter.cy * minimapTransform.s + minimapTransform.oy}
@@ -2801,7 +3191,7 @@ export function SpatialAtlasView({
                         fill={son.messianic ? palette.messianic : son.priestly ? palette.priest : palette.patriarch}
                       />
                     ))}
-                    {!isCompactStage && (
+                    {!isCompactStage && !tribesScene.landscapeLayout && (
                       <>
                         <rect
                           x={392 * minimapTransform.s + minimapTransform.ox}

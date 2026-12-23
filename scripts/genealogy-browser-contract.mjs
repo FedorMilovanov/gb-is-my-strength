@@ -2236,6 +2236,9 @@ async function assertSpatialAtlasBrowserContract(browser, baseUrl, browserName =
             `Desktop L1 tribe overlap: ${sonBoxes[i].id} vs ${sonBoxes[j].id}`);
         }
       }
+      const tribesMissingTabindex = await page.evaluate(() =>
+        [...document.querySelectorAll('.g09-node--interactive')].filter(el => el.getAttribute('tabindex') === null).length);
+      assert.equal(tribesMissingTabindex, 0, 'Every interactive Tribes 12 node/link must remain keyboard focusable');
       await spatial.screenshot({ path: path.join(REPORT_DIR, `${shotPrefix}spatial-l1-tribes-1440x1000-light.png`), animations: 'disabled' });
 
       // L1 biological relation click -> RelationshipInspector -> Escape restores focus to relation hit (not BODY)
@@ -2336,6 +2339,29 @@ async function assertSpatialAtlasBrowserContract(browser, baseUrl, browserName =
       await page.reload({ waitUntil: 'load' });
       await page.locator('[data-g09-spatial]').waitFor({ state: 'visible' });
       assert.equal(await page.locator('[data-g09-spatial]').getAttribute('data-g09-cluster'), 'tribes-12');
+
+      // Desktop large L1 branch readability (house-of-david) & L1 lineage filtering empty-state recovery (matthew-1)
+      await page.locator('[data-g09-quick-cluster="house-of-david"]').click();
+      await page.locator('[data-g09-scene="l1-house-of-david"]').waitFor({ state: 'visible' });
+      const desktopDavidBoxes = await page.locator('[data-g09-card]').evaluateAll(els =>
+        els.map(el => {
+          const r = el.getBoundingClientRect();
+          return { id: el.getAttribute('data-g09-card'), width: r.width, height: r.height };
+        }));
+      assert.equal(desktopDavidBoxes.length, 70, 'Desktop House of David must render all 70 admitted persons');
+      for (const box of desktopDavidBoxes) {
+        assert.ok(box.width >= 100 && box.height >= 36,
+          `Desktop House of David card ${box.id} shrunk below readable size: ${JSON.stringify(box)}`);
+      }
+      await page.locator('[data-g09-quick-cluster="matthew-1"]').click();
+      await page.locator('[data-g09-scene="l1-matthew-1"]').waitFor({ state: 'visible' });
+      assert.equal(await page.locator('[data-g09-card]').count(), 42);
+      await page.locator('.g09-chip', { hasText: 'Прочие' }).click();
+      await page.locator('[data-g09-empty-filter]').waitFor({ state: 'visible' });
+      assert.equal(await page.locator('[data-g09-card]').count(), 0,
+        'Matthew 1 under neutral lineage filter must render 0 cards with honest notice');
+      await page.locator('[data-g09-empty-filter] button').click();
+      await page.waitForFunction(() => document.querySelectorAll('[data-g09-card]').length === 42);
 
       assert.deepEqual(actionableErrors(errors), [], `${browserName} spatial desktop page errors`);
     } finally {
@@ -2517,6 +2543,30 @@ async function assertSpatialAtlasBrowserContract(browser, baseUrl, browserName =
       await page.evaluate(() => document.documentElement.classList.add('dark'));
       await page.waitForTimeout(80);
       await spatial.screenshot({ path: path.join(REPORT_DIR, `${shotPrefix}spatial-l1-abraham-390x844-dark.png`), animations: 'disabled' });
+      await page.evaluate(() => document.documentElement.classList.remove('dark'));
+      await page.waitForTimeout(60);
+
+      // Mobile L1 branch readability (luke-3): 76 cards must stay readable (>= 135x54px) with zero overlaps
+      await page.goto(`${baseUrl}/rodosloviye/?atlas=svg&cluster=luke-3`, { waitUntil: 'load' });
+      await page.locator('[data-g09-scene="l1-luke-3"]').waitFor({ state: 'visible' });
+      await spatial.evaluate(el => el.scrollIntoView({ block: 'start', behavior: 'instant' }));
+      await page.waitForTimeout(120);
+      const mobileLukeBoxes = await page.locator('[data-g09-card]').evaluateAll(els =>
+        els.map(el => {
+          const r = el.getBoundingClientRect();
+          return { id: el.getAttribute('data-g09-card'), x: r.x, y: r.y, width: r.width, height: r.height };
+        }));
+      assert.equal(mobileLukeBoxes.length, 76, 'Mobile Luke 3 must render all 76 admitted persons');
+      for (const box of mobileLukeBoxes) {
+        assert.ok(box.width >= 135 && box.height >= 54,
+          `Mobile Luke 3 card ${box.id} shrunk below readable size: ${JSON.stringify(box)}`);
+      }
+      for (let i = 0; i < mobileLukeBoxes.length; i++) {
+        for (let j = i + 1; j < mobileLukeBoxes.length; j++) {
+          assert.equal(overlap(mobileLukeBoxes[i], mobileLukeBoxes[j]), false,
+            `Mobile Luke 3 overlap: ${mobileLukeBoxes[i].id} vs ${mobileLukeBoxes[j].id}`);
+        }
+      }
 
       // A phone has a deliberately cropped, pannable camera. Paper has no pan.
       // Exercise a fresh L0 entry after completing the normal touch journey.
@@ -2722,6 +2772,29 @@ async function assertSpatialAtlasBrowserContract(browser, baseUrl, browserName =
         minCardHeight: Math.round(Math.min(...landscapeL0Boxes.map(b => b.height))),
         panDeltaX: camAfterPan - camBeforeHitDrag,
       }));
+
+      // Short landscape L1 (tribes-12): cards must stay readable (>= 135x54px) with zero overlaps
+      await page.goto(`${baseUrl}/rodosloviye/?atlas=svg&cluster=tribes-12`, { waitUntil: 'load' });
+      await page.locator('[data-g09-scene="l1-tribes-12"]').waitFor({ state: 'visible' });
+      await spatial.evaluate(el => el.scrollIntoView({ block: 'start', behavior: 'instant' }));
+      await page.waitForTimeout(120);
+      const landTribesBoxes = await page.locator('[data-g09-tribe-son]').evaluateAll(els =>
+        els.map(el => {
+          const r = el.getBoundingClientRect();
+          return { id: el.getAttribute('data-g09-tribe-son'), x: r.x, y: r.y, width: r.width, height: r.height };
+        }));
+      assert.equal(landTribesBoxes.length, 12, 'Landscape Tribes 12 must render all 12 sons');
+      for (const box of landTribesBoxes) {
+        assert.ok(box.width >= 135 && box.height >= 54,
+          `Landscape Tribes 12 card ${box.id} undersized: ${JSON.stringify(box)}`);
+      }
+      for (let i = 0; i < landTribesBoxes.length; i++) {
+        for (let j = i + 1; j < landTribesBoxes.length; j++) {
+          assert.equal(overlap(landTribesBoxes[i], landTribesBoxes[j]), false,
+            `Landscape Tribes 12 overlap: ${landTribesBoxes[i].id} vs ${landTribesBoxes[j].id}`);
+        }
+      }
+
       assert.deepEqual(actionableErrors(errors), [], `${browserName} spatial landscape page errors`);
     } finally {
       await ctx.close();

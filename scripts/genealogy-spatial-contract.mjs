@@ -127,11 +127,11 @@ for (const id of outsideIds) {
   assert.equal(clusteredIds.has(id), false, `Outside person ${id} must not overlap clusteredIds`);
 }
 
-// 2. L1 Jacob / 12 Tribes (Desktop & Mobile)
-for (const compact of [false, true]) {
-  const tribes = buildTribes12Scene(persons, relations, compact);
-  assert.ok(tribes, 'Jacob tribes scene must build');
-  assert.equal(tribes.sons.length, 12, 'All 12 sons of Jacob must resolve');
+// 2. L1 Jacob / 12 Tribes (Desktop, Portrait & Landscape)
+for (const layoutMode of ['desktop', 'portrait', 'landscape']) {
+  const tribes = buildTribes12Scene(persons, relations, layoutMode);
+  assert.ok(tribes, `Jacob tribes scene must build (${layoutMode})`);
+  assert.equal(tribes.sons.length, 12, `All 12 sons of Jacob must resolve (${layoutMode})`);
 
   // Check zero overlaps between son cards and between each son card and Jacob medallion
   const jc = tribes.jacobCenter;
@@ -141,13 +141,13 @@ for (const compact of [false, true]) {
     assert.equal(
       boxesOverlap(jacobBox, sonBoxes[i]),
       false,
-      `Tribe card ${sonBoxes[i].id} overlaps Jacob medallion (compact=${compact})`,
+      `Tribe card ${sonBoxes[i].id} overlaps Jacob medallion (mode=${layoutMode})`,
     );
     for (let j = i + 1; j < sonBoxes.length; j++) {
       assert.equal(
         boxesOverlap(sonBoxes[i], sonBoxes[j]),
         false,
-        `Tribe card overlap between ${sonBoxes[i].id} and ${sonBoxes[j].id} (compact=${compact})`,
+        `Tribe card overlap between ${sonBoxes[i].id} and ${sonBoxes[j].id} (mode=${layoutMode})`,
       );
     }
   }
@@ -242,7 +242,7 @@ for (const layoutMode of ['desktop', 'compact', 'landscape']) {
   }
 }
 
-// 4. L1 Gospel & Branch scenes
+// 4. L1 Gospel & Branch scenes (all stage modes + lineage filtering + zero card overlaps)
 const matthewCluster = l0.clusters.find(c => c.id === 'matthew-1');
 const lukeCluster = l0.clusters.find(c => c.id === 'luke-3');
 const davidCluster = l0.clusters.find(c => c.id === 'house-of-david');
@@ -250,6 +250,41 @@ assert.equal(buildClusterBranchScene(matthewCluster, persons).cards.length, 42);
 assert.equal(buildClusterBranchScene(lukeCluster, persons).cards.length, 76);
 assert.equal(davidCluster.admittedCount, 70, 'House of David must include all 70 admitted members including Cosam');
 assert.equal(buildClusterBranchScene(davidCluster, persons).cards.length, 70);
+
+for (const stageMode of ['desktop', 'portrait', 'landscape']) {
+  for (const cluster of [matthewCluster, lukeCluster, davidCluster]) {
+    const branch = buildClusterBranchScene(cluster, persons, stageMode, relations);
+    assert.equal(branch.cards.length, cluster.admittedCount, `${cluster.id} (${stageMode}) card count parity`);
+    if (stageMode === 'portrait') {
+      assert.ok(branch.bounds.maxX - branch.bounds.minX <= 400, `${cluster.id} portrait must fit narrow width`);
+    }
+    const boxes = branch.cards.map(c => ({ id: c.person.id, x: c.x, y: c.y, width: c.w, height: c.h }));
+    for (let i = 0; i < boxes.length; i++) {
+      for (let j = i + 1; j < boxes.length; j++) {
+        assert.equal(
+          boxesOverlap(boxes[i], boxes[j]),
+          false,
+          `Branch card overlap in ${cluster.id} (${stageMode}): ${boxes[i].id} vs ${boxes[j].id}`,
+        );
+      }
+    }
+  }
+}
+
+const l0Cainite = resolveSpatialScene(persons, 'cainite', 'desktop');
+const matthewCainite = l0Cainite.clusters.find(c => c.id === 'matthew-1');
+assert.equal(buildClusterBranchScene(matthewCainite, persons, 'desktop', relations).cards.length, 0,
+  'Matthew 1 under cainite filter must honestly produce 0 cards');
+const l0Neutral = resolveSpatialScene(persons, 'neutral', 'desktop');
+const nationsNeutral = l0Neutral.clusters.find(c => c.id === 'nations-of-noah');
+assert.ok(
+  nationsNeutral.admittedCount > 0 && nationsNeutral.admittedCount < 25,
+  'Nations of Noah under neutral filter must subset entries cleanly',
+);
+const nationsNeutralScene = buildClusterBranchScene(nationsNeutral, persons, 'desktop', relations);
+assert.equal(nationsNeutralScene.cards.length, nationsNeutral.admittedCount);
+const matthewNeutral = l0Neutral.clusters.find(c => c.id === 'matthew-1');
+assert.equal(buildClusterBranchScene(matthewNeutral, persons, 'desktop', relations).cards.length, 0);
 
 // 5. Camera-preserving L0 -> L1 -> L2 -> Back -> Back state machine
 const camL0 = { x: 420, y: 80, zoom: 0.58 };
