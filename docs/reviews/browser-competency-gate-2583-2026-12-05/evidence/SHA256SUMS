@@ -18,8 +18,14 @@ f4614c02bcf1822096ec5b57c3ae64db0ac320205685f8d4e9c5bdb92fd7042a  docs/reviews/b
 33909739bc0c33278b96c0b7c70497db150d31ceaff746cdb34b973c73f3b15f  docs/reviews/browser-competency-gate-2583-2026-12-05/evidence/diagnostic-reruns.json
 4242aa57b7b80cf57cf1c97cab74d72cedb7948a54f881fe9ee1b0822d5ba507  docs/reviews/browser-competency-gate-2583-2026-12-05/evidence/firefox-local-launch.json
 c0cf9ddf450f172449bea5c06f7b6595f7671e099778661d7e49da03c6e913cf  docs/reviews/browser-competency-gate-2583-2026-12-05/evidence/hosted-menu-artifacts.json
+3556f5198105dcbd018dc3bc30e4fe2bb36661d5138e2393c2448d3cade846ee  docs/reviews/browser-competency-gate-2583-2026-12-05/evidence/hosted-menu-attempt-1-annotations.json
+ab57356ac443a78fe34292de56f902ba373ef38e680f91ec093a92139e3e4ad0  docs/reviews/browser-competency-gate-2583-2026-12-05/evidence/hosted-menu-attempt-1-check-run.json
+9ea571da9234d6d1a5141df533ce8dd86e332d7ad77a57f00ea07a270acff64e  docs/reviews/browser-competency-gate-2583-2026-12-05/evidence/hosted-menu-attempt-1-jobs-refresh.json
 9ea571da9234d6d1a5141df533ce8dd86e332d7ad77a57f00ea07a270acff64e  docs/reviews/browser-competency-gate-2583-2026-12-05/evidence/hosted-menu-attempt-1-jobs.json
+99759c8b760a247fef6302855fc14f6b66aa186ef8d8c9ef5cd179a5525f87b1  docs/reviews/browser-competency-gate-2583-2026-12-05/evidence/hosted-menu-attempt-1-retrieval-status.md
+35ed18e9c86c7215293a9317e03854546ee1466f1eb5a71ed82612a6db21635f  docs/reviews/browser-competency-gate-2583-2026-12-05/evidence/hosted-menu-attempt-1-run.json
 33b2d7c11555643c4403873b4e7a0ac8d39ce68da0ec4d0e7396314d881c064e  docs/reviews/browser-competency-gate-2583-2026-12-05/evidence/hosted-menu-attempt-2-jobs.json
+9cc54b55db3d04442300774546a995541ba221a409a44722adb44b4871e5eac2  docs/reviews/browser-competency-gate-2583-2026-12-05/evidence/hosted-menu-owner-readback.md
 d73748410c3da96a0be2d44caf1d6866963d514d307bb37edfd2d2c914e54163  docs/reviews/browser-competency-gate-2583-2026-12-05/evidence/hosted-menu-run-history.json
 f9470e3dd1d554b2ea705be2a7b286b8137c5d8c7a319d227cc05139f6b01fee  docs/reviews/browser-competency-gate-2583-2026-12-05/evidence/hosted-menu-run.json
 3fa2f8f7624c1874a5f75e3a4774c0663be00bd5c6b42ac198ae35fea8d040dd  docs/reviews/browser-competency-gate-2583-2026-12-05/evidence/hosted-pr-checks.json
