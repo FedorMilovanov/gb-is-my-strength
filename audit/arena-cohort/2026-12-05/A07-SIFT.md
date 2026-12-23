@@ -3572,3 +3572,90 @@ gh api "repos/FedorMilovanov/gb-is-my-strength/compare/main...<sha>"    # status
 - Что все 75 ветвей нужны: большинство — отработанные эксперименты; список нужен для триажа, а не для мержа.
 - Что 12 бывших «ошибочных» сравнений безопасны: после исправления буфера они `diverged` (50/39/97/24/27/76/75/29/49/22/33/98 коммитов впереди) и попали в те же 75 под риском.
 - Что ветвь «под риском» = потерянная работа: покрытие копированием (как у `d381e0c7`) в переписи не видно.
+
+## §CL. Раунд 80: браузерный гейт, локализация #2583 и восстановленный донор W37
+
+Три задачи, три разных статуса: браузер — PASS для Chromium и доказанный блокер для WebKit/Firefox; #2583 — красный чек снят повторным прогоном того же job на той же голове; W37 — донор восстановлен байт-в-байт и проверен на семантику в Chromium.
+
+### §CL.1 Браузерный гейт
+
+Инструкция взята из AuditRepo (`SANDBOX-ENV-2026-06-21.md`, раздел «Arena Sandbox: актуальный проверенный запасной путь для Chromium») — это и есть штатный способ Arena, а не самодеятельность: `npm install --prefix /tmp/arena-browser @sparticuz/chromium@153.0.0 playwright@1.64.1`, публичный экспорт пакета, smoke из каталога установки.
+
+| шаг | результат |
+| --- | --- |
+| `npm install --prefix /tmp/arena-browser …` | 21 пакет, 4 с, 92 МБ; `npm ci` этого не касается — зависимости Product не менялись |
+| первый запуск | `exitCode=127`: `ldd /tmp/chromium` → нет `libnspr4.so`, `libnss3.so`, `libnssutil3.so` |
+| libs | `bin/al2023.tar.br` → Brotli → tar → `/tmp/arena-browser/libs/lib` (12 файлов); после `LD_LIBRARY_PATH` — `ldd` «not found» = 0 |
+| smoke | **PASS**: `browser.version() = 153.0.8010.0`, `UA … HeadlessChrome/153.0.8010.0`, реальный DOM (`document.body.children.length = 1`) |
+| playwright из дерева (1.62.1) | запускается на том же бинаре через каталог `~/.cache/ms-playwright/chromium-1234` + `chromium_headless_shell-1234` (симлинки на `/tmp/chromium`, маркер `INSTALLATION_COMPLETE`) — без правок Product |
+
+WebKit и Firefox **невозможны в этой песочнице**, и это доказано, а не заявлено:
+
+| попытка | результат |
+| --- | --- |
+| `curl -I https://cdn.playwright.dev`, `https://playwright.azureedge.net`, `https://deb.debian.org` | `curl exit 35` (TLS connect) для всех трёх; `registry.npmjs.org` — `200` |
+| `npx playwright install webkit firefox` | `Failed to download WebKit 27.2 (playwright webkit v2370)`; `ECONNRESET` на `playwright.download.prss.microsoft.com:443` |
+| `npm install @playwright/browser-webkit` | та же ошибка внутри postinstall (`Registry._downloadExecutable`) |
+| npm `playwright-webkit` / `playwright-firefox` / `playwright-chromium` | распакованный размер ≈16 КБ — это шимы, бинарей внутри нет |
+| apt / dpkg | браузеров нет; `deb.debian.org` недоступен (exit 35), `sudo` установка невозможна |
+
+**Вердикт гейта: PASS для Chromium (реальный движок, реальный DOM), BLOCKED для WebKit и Firefox с указанной причиной.** Никакой Chromium-прогон ниже не выдаётся за WebKit.
+
+### §CL.2 #2583 — что именно падало и что показал повторный прогон
+
+Уточнение карты шагов (нумерация API включает «Set up job»): шаг 10 = **«Run full-site menu behavior contract»** = `node scripts/reader-controls-residual-browser-contract.mjs`; шаг 11 = визуальная геометрия; шаг 12 = desktop filter; шаг 13 (upload) в attempt 1 отработал даже при упавших 11–12.
+
+**Локальное воспроизведение на точной голове `8c68656e4`** (worktree `/tmp/sm`, `npm ci`, `npm run strangler:build:production-like` = шаги 3–8 workflow; `scripts/cache-bust.js` сообщил «repository was not modified», то есть dist тождественен CI):
+
+- dist: 120 HTML, сборка без ошибок;
+- `READER_CONTROLS_BROWSERS=chromium node scripts/reader-controls-residual-browser-contract.mjs` → **PASS (1568/1568; chromium; mobile + desktop)**, 367 с;
+- Chromium 153.0.8010.0 — **новее**, чем в CI (playwright 1.62.1 тянет сборку 1234). Это ограничение метода: локальный Chromium-PASS не тождественен CI-прогону по версии движка.
+
+**Хостеd-эксперимент.** Тот же job, та же голова, тот же workflow — повторный запуск (attempt 2, `gh run rerun 51309712469 --failed`; это моё действие, не владельца):
+
+| шаг | attempt 1 | attempt 2 |
+| --- | --- | --- |
+| 10 behavior contract | **failure**, 310 с (10:33:16 → 10:38:26) | **success**, 750 с (16:11:08 → 16:23:41) |
+| 11 visual geometry | skipped | success, 459 с |
+| 12 desktop filter | skipped | success, 47 с |
+| job | failure | **success** |
+
+После attempt 2 у #2583 `mergeStateStatus = CLEAN`, все чеки зелёные.
+
+**Вывод, который следует из данных.** Детерминированной кодовой регрессии в `78a85d0d..8c68656e4` нет: та же голова проходит тот же скрипт с той же матрицей `chromium,webkit` в соседнем job `158505453824` («Chromium + Firefox + WebKit Reader controls and real-asset contracts», шаг 13, 10:43:16 → 10:56:27, 791 с), и проходит в повторном прогоне упавшего job. Падение недетерминировано на уровне job.
+
+**Где именно оно умерло — локализация без причины.** attempt 1 оборвался на 310 с, то есть на 41 % нормальной длительности шага; в прошедшем прогоне первый движок занимает примерно первые 300 с (локальный Chromium — 367 с на 2 vCPU). Значит обрыв стоит на передаче Chromium → WebKit. Дальше этого я не иду: лог шага и артефакт `site-sections-menu-51309712469` недостижимы из песочницы (см. §CL.4), поэтому «WebKit упал при запуске» и «WebKit упал на первой проверке» различить нельзя. Утверждение «flaky» в смысле «само пройдёт» я не делаю — сделан ровно один повторный прогон, и он прошёл; для статистики недетерминизма нужна серия, а не один успех.
+
+### §CL.3 W37 / #2576 — донор восстановлен и проверен на семантику
+
+Полный протокол — `w37/README.md`, там же harness и оба JSON. Коротко:
+
+- донорский unified diff вынут из комментария W35 в #2576, байт-в-байт: **1217 B**, sha256 `8f7b1229f9ac4e8ecdc8af2750c0d5ea277a6dac3c4b1beb409a91defee6148d` (совпадает с заявленным);
+- исходный `js/site-utils.js` = `b0c7067e…` (MAIN `173c0762d`), после донора = `e62fcbf4…` — обе идентичности совпадают с W20/W21/W22/W35;
+- `git apply --check` проходит на точных файлах из MAIN `173c0762d`, #2583 `8c68656e4`, #2525 `7fd57bba8`;
+- в реальном Chromium, через настоящий `window.OverlayRuntime`: **исходный 6/8, донор 8/8**. Падают ровно два сценария — доверенный pointer и доверенный keydown: устаревшее восстановление opener крадёт фокус. Отрицательный контроль B0 (без инъекции позднего fixup) проходит на обеих версиях, то есть harness не фабрикует дефект;
+- сохранены: восстановление без ввода, игнор синтетического pointer, игнор keydown-модификатора, Escape-закрытие, вложенный overlay.
+
+Это **Chromium-свидетельство семантики**, а не WebKit-доказательство: поздний сброс фокуса, который WebKit делает после `inert`, симулирован через `blur()` через 20 мс. Донор помечен автором как DIAGNOSTIC ONLY; финальные формулировки, регрессионный тест в `scripts/overlay-runtime-browser-test.js` и реальный прогон «настройки Reader → TOC» остаются за SYSTEM-владельцем.
+
+### §CL.4 Что остаётся недостижимым и почему
+
+| ресурс | статус | причина |
+| --- | --- | --- |
+| логи шагов Actions (`actions/jobs/<id>/logs`) | недостижимы | 302 → `productionresultssa32.blob.core.windows.net`, вне allowlist песочницы |
+| артефакт `site-sections-menu-51309712469` (id `17653552633`, 2 168 845 B) | недостижим | тот же redirect; повторная попытка скачивания — 0 байт |
+| аннотации check-run падающего job | пусто | `check-runs/<id>/annotations` вернул `[]`, `output.title/summary` — `null` |
+| WebKit / Firefox | недоступны | §CL.1 |
+
+### §CL.5 Карта ownership на момент раунда
+
+| PR | владелец | состояние |
+| --- | --- | --- |
+| #2525 | Reader | draft, `BEHIND` main, 68 чеков / 0 падений |
+| #2583 | Reader UI | `CLEAN`, 0 падений после повторного прогона; база — `lane/system-reader-selection-safety-20261210`, не `main` |
+| #2561 | Analytics Consent | вне моего вмешательства |
+| #2575 | Gill Settings | вне моего вмешательства |
+| #2576 | SYSTEM overlay (MAX GB) | открыт; мой вклад — восстановление донора и Chromium-свидетельство, писательских прав нет |
+| #2586 | мой | открыт: перепись 75 верхушек (§CK), триаж за владельцем |
+
+Product не менялся: все артефакты раунда — в `audit/arena-cohort/2026-12-05/` (`w37/`, этот раздел).
