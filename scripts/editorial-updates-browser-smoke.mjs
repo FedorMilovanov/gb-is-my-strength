@@ -64,7 +64,7 @@ await new Promise((ok, fail) => server.once('error', fail).listen(0, '127.0.0.1'
 const base = 'http://127.0.0.1:' + server.address().port;
 const browser = await chromium.launch({ headless: true });
 let assertions = 0;
-const profiles = { viewportRoute: 0, breakpoint: 0, noJsArchive: 0, noJsCatalog: 0, catalogFilter: 0, touch: 0 };
+const profiles = { viewportRoute: 0, breakpoint: 0, chipEdges: 0, noJsArchive: 0, noJsCatalog: 0, catalogFilter: 0, touch: 0 };
 function check(condition, message) { assertions++; assert(condition, message); }
 
 try {
@@ -176,6 +176,58 @@ try {
       check(await container.locator(entrySelector + ':not([hidden])').count() === events.length, width + ' ' + route + ' filter reset membership');
       check((await counter.textContent())?.trim() === counterText(0, events.length),
         width + ' ' + route + ' filter reset');
+      // The chip row scrolls sideways on narrow screens: the edge fade must
+      // follow real overflow, a chip selected while half hidden must end up
+      // fully readable, and the focus ring must fit inside the scroller.
+      const stripSelector = isHome ? '.ed-archive-filters' : '.editorial-updates-page__filters';
+      const strip = page.locator(stripSelector);
+      if (await strip.count() === 1) {
+        profiles.chipEdges++;
+        const geometry = await page.evaluate((selector) => {
+          const node = document.querySelector(selector);
+          const chips = [...node.querySelectorAll('button')];
+          const last = chips[chips.length - 1];
+          const chipStyle = getComputedStyle(last);
+          const style = getComputedStyle(node);
+          const ring = (parseFloat(chipStyle.outlineWidth) || 0) + (parseFloat(chipStyle.outlineOffset) || 0);
+          return {
+            overflow: node.scrollWidth - node.clientWidth,
+            edgeStart: node.dataset.edgeStart,
+            edgeEnd: node.dataset.edgeEnd,
+            masked: style.maskImage !== 'none',
+            ringFits: ring <= Math.min(parseFloat(style.paddingTop) || 0, parseFloat(style.paddingBottom) || 0) + 0.5,
+          };
+        }, stripSelector);
+        // A wrapping row (desktop) does not clip outlines; only a scroller does.
+        check(geometry.overflow <= 2 || geometry.ringFits,
+          width + ' ' + route + ' chip focus ring fits inside the scroller ' + JSON.stringify(geometry));
+        if (geometry.overflow > 2) {
+          check(geometry.edgeEnd === '1' && geometry.masked,
+            width + ' ' + route + ' chip row overflow advertised ' + JSON.stringify(geometry));
+          await strip.locator('button').last().click();
+          await page.waitForTimeout(120);
+          const revealed = await page.evaluate((selector) => {
+            const node = document.querySelector(selector);
+            const chips = [...node.querySelectorAll('button')];
+            const last = chips[chips.length - 1];
+            const box = node.getBoundingClientRect();
+            const chip = last.getBoundingClientRect();
+            return {
+              visible: Math.round(Math.min(chip.right, box.right) - Math.max(chip.left, box.left)),
+              width: Math.round(chip.width),
+              edgeStart: node.dataset.edgeStart,
+            };
+          }, stripSelector);
+          check(revealed.visible >= revealed.width - 2,
+            width + ' ' + route + ' selected chip fully readable ' + JSON.stringify(revealed));
+          check(revealed.edgeStart === '1',
+            width + ' ' + route + ' chip row start fade after scrolling ' + JSON.stringify(revealed));
+          await page.locator(rootSelector + ' ' + allSelector).click();
+        } else {
+          check(geometry.edgeEnd === '0' && geometry.edgeStart === '0' && !geometry.masked,
+            width + ' ' + route + ' chip row that fits is never faded ' + JSON.stringify(geometry));
+        }
+      }
       if (width === 390) {
         await page.evaluate(() => document.documentElement.classList.add('dark'));
         check(await page.locator(rootSelector).isVisible(), route + ' dark archive visible');
