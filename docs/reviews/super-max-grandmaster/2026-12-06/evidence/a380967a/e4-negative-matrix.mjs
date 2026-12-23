@@ -1,7 +1,7 @@
 // E4 — negative matrix for the runtime adapter.
 // Uses the adapter that lives next to this file's repository root. Run it twice:
 //   (a) on a clean tree  -> every case is ACCEPTED (that is the defect)
-//   (b) after `git apply .../fix-a-runtime-cross-type.patch`
+//   (b) after `git apply audit/arena-cohort/2026-12-06/evidence/a380967a/fix-a-runtime-cross-type.patch`
 //       -> cases 1 and 3 are REJECTED, case 2 is ACCEPTED
 // Run: node docs/reviews/super-max-grandmaster/2026-12-06/evidence/e4-negative-matrix.mjs
 import fs from 'node:fs';

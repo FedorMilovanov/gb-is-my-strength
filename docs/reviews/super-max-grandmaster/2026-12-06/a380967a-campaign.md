@@ -71,7 +71,7 @@ ACCEPTED — salmon.mother= rahab rahab.spouse= ["salmon"]
 ```
 То есть #2447 добавляет ревью-гейт для `curated-v1-children-index`, но **инвариант пары не вводит**. Мой патч (runtime cross-type pair guard) остаётся нужным и не дублирует #2447.
 
-**Почему не исправил сам.** `publishableAdapter.mjs` принадлежит лейне G02 / PR #2447. По `docs/LANE_LOCK_POLICY.md` я не редактирую чужой активный файл. Патч приложен и проверен: `evidence/a380967a/fix-a-runtime-cross-type.patch`.
+**Почему не исправил сам.** `publishableAdapter.mjs` принадлежит лейне G02 / PR #2447. По `docs/LANE_LOCK_POLICY.md` я не редактирую чужой активный файл. Патч приложен и проверен: `audit/arena-cohort/2026-12-06/evidence/a380967a/fix-a-runtime-cross-type.patch`.
 
 ### D3 — три независимых владельца одной координаты, ни один гейт их не сверяет **[FACT, уточнено против моего же первого отчёта]**
 
@@ -440,7 +440,7 @@ rahab:  {spouse:["salmon"], children:["boaz","salmon"]}
 
 Двенадцать прогонов, одиннадцать зелёных, и ни один не ловит персону, которая одновременно мать и жена. Утверждение #2456 подтверждено на моём собственном коммите.
 
-**Что я исправил в своей работе.** Отзываю формулировку D2 «runtime-инвариант не покрыт»: неверен и слой (данные, не рантайм), и статус (закрыто чужим PR с более сильным доказательством). Патч `evidence/a380967a/fix-a-runtime-cross-type.patch` остаётся как историческое свидетельство моего ошибочного диагноза и **не предлагается к применению**.
+**Что я исправил в своей работе.** Отзываю формулировку D2 «runtime-инвариант не покрыт»: неверен и слой (данные, не рантайм), и статус (закрыто чужим PR с более сильным доказательством). Патч `audit/arena-cohort/2026-12-06/evidence/a380967a/fix-a-runtime-cross-type.patch` остаётся как историческое свидетельство моего ошибочного диагноза и **не предлагается к применению**.
 
 ### F11 — `side` принимает четыре значения, из них два никто не читает; и одна геометрическая мина на краю
 
@@ -718,7 +718,7 @@ $ node scripts/atlas-inventory.js --check
 
 На изолированном архиве #2466 его `--check` прошёл по обновлённой им базе (11 карт); после удаления `nachalo:eden.arch` на 267 символов упал (`content_chars 2300→2033`, `places_with_arch 8→7`); обычный запуск без флагов переписал там эталон, и повторный `--check` вернул 0. Это поведение существовало в общей базе, не утверждаю, что #2466 его создал. Обратный негативный контроль: на том же снимке и эталоне удаление одной строки `avraam.scientific_variants.ur` блокировалось скриптом #2466 (`46→45`), но наш скрипт ошибочно проходил: метрики `scientific_variants_rows` в нём нет и отсутствующий счётчик игнорируется.
 
-**Изолированный прототип объединения** на входах #2466: `evidence/a380967a/fix-g6-integration-prototype.patch` применяется к нашей версии скрипта, не к #2466 напрямую (`git apply --check --unidiff-zero` для проверки; применять только в изолированной копии). Он сохраняет явную запись и защиту целостности, добавляет логику variants из #2466 и блокирует числовую метрику эталона без текущего значения. Node 22.23.4/npm 10.9.9: чистый `--check` — 11/11; наш контракт записи — PASS; удаление строки variants, неизвестная метрика и битая ссылка variants — exit 1. Проверены только перечисленные случаи, не весь PR и не решение об обновлении базы. Реальные файлы инвентаря и чужой ветки не менялись; эталон нашей ветки остался прежним.
+**Изолированный прототип объединения** на входах #2466: `audit/arena-cohort/2026-12-06/evidence/a380967a/fix-g6-integration-prototype.patch` применяется к нашей версии скрипта, не к #2466 напрямую (`git apply --check --unidiff-zero` для проверки; применять только в изолированной копии). Он сохраняет явную запись и защиту целостности, добавляет логику variants из #2466 и блокирует числовую метрику эталона без текущего значения. Node 22.23.4/npm 10.9.9: чистый `--check` — 11/11; наш контракт записи — PASS; удаление строки variants, неизвестная метрика и битая ссылка variants — exit 1. Проверены только перечисленные случаи, не весь PR и не решение об обновлении базы. Реальные файлы инвентаря и чужой ветки не менялись; эталон нашей ветки остался прежним.
 
 ---
 
@@ -828,7 +828,7 @@ $ node scripts/atlas-inventory.js --check
 
 **FACT.** Новых HEAD PR нет (все updatedAt те же, что в F37); main не менялся (`6364ba5425a3d91a9ba794d46309720cfb9b79ad`). Изменились только conclusions: #2496 — 3 success/3 skipped/32 без conclusion (было 1/3/34); #2485 — 41 success/4 skipped/2 без conclusion (было 4/4/38). Остальные без изменений: #2466 0/22/1, #2459 0/45/1 cancelled/3, #2462 0/4/1, #2495 0/9/1, #2493 0/55/6, #2448 9/1.
 
-Конфликт гейта разобран по существу: main (#2486) функционализировал `scripts/atlas-gate.js` — `evaluateG2`/`evaluateG4`, `CANONICAL_SLUG_RX`, `module.exports`, `process.execPath`, try/catch вокруг JSON.parse; наша ветка добавляет 8 записей в общий цикл скриптов (G6 write-guard, G5a consistency, G5a invariant, G2 decision, G2 model, marker pile audit, marker pile contract) и деталь `всего=` в G2 (в main уже структурный G2 через `evaluateG2`, так что наша G2-правка избыточна кроме детали). Собран изолированный прототип: файл main + наши 8 записей, сохранён как `evidence/a380967a/fix-gate-reconciliation-prototype.patch` (применяется к функционализированному гейту main, не к нашему). Прогон на архиве HEAD (`/tmp/atlas-gate-proto-TJJUE5`, Node 22.23.4/npm 10.9.9): `node --check` OK; `atlas-gate.js avraam` — exit 1, только G6 красный, все 8 наших записей зелёные; экспорты `CANONICAL_SLUG_RX,evaluateG2,evaluateG4` на месте; slug-валидация — exit 2 на `../etc` и без аргумента; `evaluateG4` orphan-негатив ловит `ghost-place→sodom`. То есть reconciliation сохраняет обе стороны без ослабления.
+Конфликт гейта разобран по существу: main (#2486) функционализировал `scripts/atlas-gate.js` — `evaluateG2`/`evaluateG4`, `CANONICAL_SLUG_RX`, `module.exports`, `process.execPath`, try/catch вокруг JSON.parse; наша ветка добавляет 8 записей в общий цикл скриптов (G6 write-guard, G5a consistency, G5a invariant, G2 decision, G2 model, marker pile audit, marker pile contract) и деталь `всего=` в G2 (в main уже структурный G2 через `evaluateG2`, так что наша G2-правка избыточна кроме детали). Собран изолированный прототип: файл main + наши 8 записей, сохранён как `audit/arena-cohort/2026-12-06/evidence/a380967a/fix-gate-reconciliation-prototype.patch` (применяется к функционализированному гейту main, не к нашему). Прогон на архиве HEAD (`/tmp/atlas-gate-proto-TJJUE5`, Node 22.23.4/npm 10.9.9): `node --check` OK; `atlas-gate.js avraam` — exit 1, только G6 красный, все 8 наших записей зелёные; экспорты `CANONICAL_SLUG_RX,evaluateG2,evaluateG4` на месте; slug-валидация — exit 2 на `../etc` и без аргумента; `evaluateG4` orphan-негатив ловит `ghost-place→sodom`. То есть reconciliation сохраняет обе стороны без ослабления.
 
 `git merge-tree --write-tree`: наша ветка с main — конфликт `scripts/atlas-gate.js` (дерево `79c64f7c4ea63046c42ff2019f16cd43eefb1329`); с #2466 — гейт + инвентарь (`7a9e35bc7aeec1bdd670e28700f1587b6bb46c26`); с #2462 — чисто (`6b86278202affba5fc27f56c1a765ffc107fd3f2`). На нашей ветке: placement 127/0, invariant 113/14, G7 123/144/11; inventory и labels freshness — exit 1 по прежним причинам; gate только G6 красный (11 зелёных строк). Реальные файлы не менялись, кроме evidence-патча и этой записи.
 
@@ -1324,7 +1324,7 @@ node scripts/atlas-gate.js '../etc'                      → exit 2 «некор
 
 Эталон свежести labels (для справки, см. F61): sha256 `bd8e8d6a82b311995f441abdd1a36e5a0122ecf46387268460b5f7b28b19de53` / blob `1250a22e…` (ок для интеграционного дерева с генератором #2504; в репозиторий НЕ выносилось).
 
-**Доказательство сохранено:** `evidence/a380967a/fix-gate-reconciliation-prototype-2026-12-09.patch` — минимальный diff, применяется к `main 3ac3f5f3:scripts/atlas-gate.js` (`git apply --check` на архиве main: ожидается чисто), идентичен провененному `/tmp/.../recon.js`. Применение/merge остаётся за владельцем при интеграции нашей ветки; никакие файлы продукта в репозитории не изменялись. Влияние на CI: none (workflows не наша lane; гейт — ручной инструмент).
+**Доказательство сохранено:** `audit/arena-cohort/2026-12-06/evidence/a380967a/fix-gate-reconciliation-prototype-2026-12-09.patch` — минимальный diff, применяется к `main 3ac3f5f3:scripts/atlas-gate.js` (`git apply --check` на архиве main: ожидается чисто), идентичен провененному `/tmp/.../recon.js`. Применение/merge остаётся за владельцем при интеграции нашей ветки; никакие файлы продукта в репозитории не изменялись. Влияние на CI: none (workflows не наша lane; гейт — ручной инструмент).
 
 ---
 
@@ -1393,7 +1393,7 @@ stages: count 8=8, stage ids одинаковы: True
 
 **PR #2512 (`arena/42638379`, BEHIND, база `3ac3f5f3`)** — заявленный fix(content,atlas,seo): EEEmmaus запись (данные `_index.json` 110→109/13→14 по needsReview, `eEmmaus.json` — geo/кандидаты/аргументы 1Макк+Лк24, needsReview:true, review-decision entry), reader copy-integrity, llms.txt 104/104 routes. Nothing merged; читал как evidence, ничего не применял.
 - ours×#2512 → конфликт **только** `atlas-gate.js`; main×#2512 → **CLEAN** (tree `75db9fdf…`);
-- **Композиция ours×main×#2512 + F62 gate** (новый main как база, единственный конфликт — gate, разрешён evidence-патчем `fix-gate-reconciliation-prototype-2026-12-09.patch`): `G1/G2/G4/G5a/G5a-инвариант/G2-контракты/G2 куча/G7` **все зелёные** (123 места, 144 вхождений), placement **127/0**, promote **26/26**, freshness-contract **PASS**, единственный красный — **pre-existing G6** (`avraam verified_waypoints 5→3`, `content_chars 61554→61454`) — наследуется с main, #2512 его не усугубляет;
+- **Композиция ours×main×#2512 + F62 gate** (новый main как база, единственный конфликт — gate, разрешён evidence-патчем `audit/arena-cohort/2026-12-06/evidence/a380967a/fix-gate-reconciliation-prototype-2026-12-09.patch`): `G1/G2/G4/G5a/G5a-инвариант/G2-контракты/G2 куча/G7` **все зелёные** (123 места, 144 вхождений), placement **127/0**, promote **26/26**, freshness-contract **PASS**, единственный красный — **pre-existing G6** (`avraam verified_waypoints 5→3`, `content_chars 61554→61454`) — наследуется с main, #2512 его не усугубляет;
 - **Независимая локальная sanity-проверка проекции EEmmaus** (порядок и знак): по 7 опорным точкам карты maccabim (tyre, alexandria, antioch, jerusalem, masada, samaria, beit-shean; линейный fit lat/lng→map), авторская точка `eEEmmaus (600,793)` попадает в: EEEmmaus Nicopolis → **~1.4 ед.**, Qalunya → **~18.4 ед.**, El Qubeibeh → ~13.8 ед. — согласуется по порядку величины и знаку с аргументацией PR (их метод: 0.8 против 19.4 ед.); подтверждает направление правки geo (Nicopolis/Имвас), не заменяет их проверочный аппарат.
 - Вывод для владельца: #2512 не пересекается по данным с нашей lane (кандидаты/seed/coverage без пересечения), чисто мёрж независимо с нашей lane и с main; интеграция — owner-led, с вниманием к #2504 (BLOCKED) и фрэшности регенерированных labels после merge.
 
@@ -1585,7 +1585,7 @@ stages: count 8=8, stage ids одинаковы: True
 **Интеграционный чеклист для владельца (owner-led, после вашего решения):**
 1. `git fetch origin; git log --oneline -3 origin/main`
 2. `git merge --no-ff <слить-ветку>` в удобной форме владельца; проверить MergeResult
-3. Применить F62 patch к `scripts/atlas-gate.js` (файл: `evidence/a380967a/fix-gate-reconciliation-prototype-2026-12-09.patch`) — единственный способ сделать gate зелёным кроме G6
+3. Применить F62 patch к `scripts/atlas-gate.js` (файл: `audit/arena-cohort/2026-12-06/evidence/a380967a/fix-gate-reconciliation-prototype-2026-12-09.patch`) — единственный способ сделать gate зелёным кроме G6
 4. Регенерация labels: `node scripts/atlas-labels.js --gate`; коммит `data/atlas/generated/labels-levant.json`; **ожидаемый sha256 = `bd8e8d6a82b311995f441abdd1a36e5a0122ecf46387268460b5f7b28b19de53`** (16 159 B; cardsTotal 123; placed 50; hiddenAtStatic 14; unresolved 0)
 5. После коммита labels: `node scripts/atlas-labels-freshness-check.mjs` — ожидается **exit 0** и печать "производная совпадает"
 6. Ре-гейт: `node scripts/atlas-gate.js avraam` — ожидается ровно **1 красный:** pre-existing G6 (Avraam `verified_waypoints 5→3`, `content_chars 61554→61454`); любое сверх — STOP
@@ -1709,7 +1709,7 @@ stages: count 8=8, stage ids одинаковы: True
 **Главная находка волны (перепроверка агентов):** наша ветка — не единственная в когорте. В GitHub существует ветка `arena/a380967a-gb-is-my-strength` (tip `3e3cae8d`, кандидат "ARGUS-7"/A05-кандидат, от базового `3f8f9d9d0`). **Два иностранных untracked файла в нашей рабочей копии (`docs/reviews/super-max-grandmaster/2026-12-06/ARGUS-7.md` 13 463 B и `a380967a.md` 22 651 B) — это и есть закоммиченные в кандидате файлы** — т.е. снапшот/откат подмешивает их в overlay; мы их никогда не коммитили (правило подтверждено уже 8 раз, byte-verify = FAIL-SAFE).
 
 **Диско-логическая проверка candidate vs ours (read-only, без комментариев исходников):**
-- пересечение относительных к base файлов ours ∩ candidate = **5** (`e1-runtime-cross-type.mjs`, `e2-atlas-scale-and-drift.mjs`, `e3-anchor-cutoff.mjs`, `e4-negative-matrix.mjs`, `fix-a-runtime-cross-type.patch`) — все **побайтово идентичны** между ветками;
+- пересечение относительных к base файлов ours ∩ candidate = **5** (`e1-runtime-cross-type.mjs`, `e2-atlas-scale-and-drift.mjs`, `e3-anchor-cutoff.mjs`, `e4-negative-matrix.mjs`, `audit/arena-cohort/2026-12-06/evidence/a380967a/fix-a-runtime-cross-type.patch`) — все **побайтово идентичны** между ветками;
 - candidate **не меняет** (дельта base→candidate) ни `data/atlas/**`, ни `scripts/atlas-*`, ни `.github/**` (собственная дельта кандидата = 37 docs + 8 data/genealogy + генеалогия-компоненты + genealogy-контракты);
 - **разница `candidate ↔ main`** (~400 путей incl. `llms.txt`, `#2514`'s скрипты, `KartyPageHead`…) — целиком последствие собственного отставания candidate от main (включает все owner-merge: #2503, #2505, #2506, #2459, #2504, #2512, #2513, #2514, #2515); это не собственные правки candidate;
 - Atlas-факторы candidate == base атласу; наш Atlas-угол (`data/atlas/places/*`, `scripts/atlas-*`, `evidence/a380967a/e5..e9`, `fix-gate-*`) пересечением не покрыт;
