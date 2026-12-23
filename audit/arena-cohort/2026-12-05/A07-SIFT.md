@@ -3727,7 +3727,7 @@ Product не менялся: все артефакты раунда — в `audi
 | --- | --- |
 | пробник `/articles/kod-da-vinchi/`, клавиши `Tab` / `Shift+Tab` / `Escape` | **идентично исходному**: `#hmSheetClose` / `#hmSheetShareBtn` / `BUTTON` |
 | `scripts/reader-controls-residual-browser-contract.mjs` (chromium) | **PASS 1568/1568**, 359 с |
-| harness §CL.3 на головном файле | **8/8** |
+| harness §CL.3 на головном файле | **8/8** (`w37/w37-head-donor.json`) |
 
 ### Что остаётся верным
 

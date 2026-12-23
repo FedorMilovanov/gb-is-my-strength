@@ -77,7 +77,7 @@ B0 — отрицательный контроль самого harness: без 
 | --- | --- |
 | пробник `/articles/kod-da-vinchi/`: `Tab` / `Shift+Tab` / `Escape` | идентично исходному (`#hmSheetClose` / `#hmSheetShareBtn` / `BUTTON`) |
 | `scripts/reader-controls-residual-browser-contract.mjs` | PASS 1568/1568, 359 с |
-| harness на головном файле | 8/8 |
+| harness на головном файле | 8/8 (`w37-head-donor.json`) |
 
 Подробности отзыва — §CN в `A07-SIFT.md`; машиночитаемо — `w37-real-route-results.json` (`validRuns` / `invalidRuns`).
 
