@@ -1891,8 +1891,13 @@ async function assertSpatialAtlasBrowserContract(browser, baseUrl) {
         .filter(isVisibleControl);
       const atlasChrome = [
         ...document.querySelectorAll(
-          '.g09-topbar button, .g09-topbar [data-g09-level-badge], .g09-topbar__titles, .g09-left-rail button, .g09-right-rail button, .g09-landscape-nav button',
+          '.g09-topbar button, .g09-topbar [data-g09-level-badge], .g09-topbar__titles, .g09-left-rail button, .g09-right-rail button, .g09-rail-header, .g09-minimap-box, .g09-nav-label, .g09-draft-footnote, .g09-landscape-nav button',
         ),
+      ]
+        .map(box)
+        .filter(isVisibleControl);
+      const drawerContainers = [
+        ...document.querySelectorAll('[data-genealogy-details], [data-genealogy-relation-details]'),
       ]
         .map(box)
         .filter(isVisibleControl);
@@ -1902,7 +1907,7 @@ async function assertSpatialAtlasBrowserContract(browser, baseUrl) {
         .map(box)
         .filter(isVisibleControl);
 
-      return { themeControls, globalControls, atlasChrome, drawerControls };
+      return { themeControls, globalControls, atlasChrome, drawerContainers, drawerControls };
     });
 
     assert.ok(audit.themeControls.length >= 1, `${label}: expected at least one genuinely visible theme toggle with non-zero viewport box`);
@@ -1917,6 +1922,10 @@ async function assertSpatialAtlasBrowserContract(browser, baseUrl) {
       for (const ac of audit.atlasChrome) {
         assert.equal(overlap(audit.globalControls[i], ac), false,
           `${label}: global control "${audit.globalControls[i].text}" overlaps atlas chrome "${ac.text}"`);
+      }
+      for (const dc of audit.drawerContainers) {
+        assert.equal(overlap(audit.globalControls[i], dc), false,
+          `${label}: global control "${audit.globalControls[i].text}" overlaps drawer surface`);
       }
     }
     for (const dc of audit.drawerControls) {
@@ -2175,6 +2184,9 @@ async function assertSpatialAtlasBrowserContract(browser, baseUrl) {
         `Spatial A4 PDF page count (${pdfPages}) out of expected 2..4 range`);
       assert.ok(pdfBytes.length > 10000, `Spatial print PDF unexpectedly small: ${pdfBytes.length} bytes`);
       await page.emulateMedia({ media: 'screen' });
+      await page.evaluate(() => {
+        document.querySelector('[data-g09-spatial]')?.scrollIntoView({ block: 'start', behavior: 'instant' });
+      });
       await page.evaluate(() => new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve))));
       await page.waitForTimeout(80);
       console.log('[genealogy] spatial-atlas desktop metrics:', JSON.stringify({
