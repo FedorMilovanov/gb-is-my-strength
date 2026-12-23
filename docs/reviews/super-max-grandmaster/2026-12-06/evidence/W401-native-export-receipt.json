@@ -1,0 +1,326 @@
+{
+  "purpose": "W401/W393 exact-composition native exporter receipt; candidate only, not product acceptance",
+  "inputs": {
+    "pr2448_merge_ref": "818f43bcc1ba89463456e1cb923bf63202d16d5a",
+    "a03_final_patch_blob": "bdf6d69f517f4a71c4ca1a7e522a5034955659a9",
+    "pr2466_route_head": "6c271ab175fd3ffd782c3464fa063a7ee61b2105",
+    "candidate_patch": "A06-W393-renderer-input.patch",
+    "candidate_patch_sha256": "451d031a68eb8134e37fa2dc6a38d94c8054eaaadfbb4a85f2f8435d9d7b1874"
+  },
+  "environment": {
+    "node": "v22.22.3",
+    "playwright": "1.64.1",
+    "chromium": "153.0.8010.0",
+    "os": "Debian 12 x86_64"
+  },
+  "run": {
+    "command": "node scripts/atlas-export-sheet.js (all registered slugs)",
+    "exit_code": 0,
+    "maps": 11,
+    "artifact_count": 33,
+    "elapsed_seconds": 205.883,
+    "viewport_preview": [
+      1536,
+      960
+    ],
+    "viewport_hires": [
+      6144,
+      3840
+    ]
+  },
+  "independent_readback": {
+    "well_formed_svg_with_embedded_stylesheet": "11/11",
+    "preview_dimensions": "11/11 correct",
+    "hires_dimensions": "11/11 correct",
+    "transaction_leftovers": 0
+  },
+  "scope_note": "Actual exporter/browser run on disposable A03 + candidate tree. No image-by-image artistic/owner visual acceptance, live site acceptance, PR source edit, or integration claim.",
+  "artifacts": [
+    {
+      "file": "avraam.svg",
+      "bytes": 128212,
+      "sha256": "41c71b321aa8ce103aedce4d03a1893e34ce6c55f151f6ccf7e80e4c94315986",
+      "well_formed_svg": true,
+      "root_id": "sheet-svg",
+      "style_count": 1,
+      "preview": {
+        "file": "avraam-preview.png",
+        "bytes": 1765133,
+        "sha256": "44f37ac87c04a58c2c5a58d03ec23c5e1689f7c1c3edf698ba8a7a3264cc2ca8",
+        "dimensions": [
+          1536,
+          960
+        ]
+      },
+      "hires": {
+        "file": "avraam-hires.png",
+        "bytes": 22567873,
+        "sha256": "adfa7e4c08961d873d968bf99c1a66cacd0fda68126db9fc9b50b8e7ccda6340",
+        "dimensions": [
+          6144,
+          3840
+        ]
+      }
+    },
+    {
+      "file": "early-church.svg",
+      "bytes": 107434,
+      "sha256": "5fce5039ead840a5c2b1d51bdc57515ad35e917615ad178f090585367746fdd7",
+      "well_formed_svg": true,
+      "root_id": "sheet-svg",
+      "style_count": 1,
+      "preview": {
+        "file": "early-church-preview.png",
+        "bytes": 1569427,
+        "sha256": "a1c97efb2116083f5ad6b6410dc9d801543969bbe6ce950a58e95d84dddef97c",
+        "dimensions": [
+          1536,
+          960
+        ]
+      },
+      "hires": {
+        "file": "early-church-hires.png",
+        "bytes": 18198725,
+        "sha256": "e1fca5cbe8cec280c201efc4145b9cce28cd32a17cf571232a388ae3bd25eb1e",
+        "dimensions": [
+          6144,
+          3840
+        ]
+      }
+    },
+    {
+      "file": "ishod.svg",
+      "bytes": 112786,
+      "sha256": "59a9b3e6f53082acbf154d5a8316a87c4b4236808d95c8751a5157bd827eb930",
+      "well_formed_svg": true,
+      "root_id": "sheet-svg",
+      "style_count": 1,
+      "preview": {
+        "file": "ishod-preview.png",
+        "bytes": 1622012,
+        "sha256": "d4a60cc2c1e2ec6a6e253ea2eae29359848d35e1ef7f7d63bb215ed644b3bbbd",
+        "dimensions": [
+          1536,
+          960
+        ]
+      },
+      "hires": {
+        "file": "ishod-hires.png",
+        "bytes": 19356355,
+        "sha256": "99e3e24ae54bd45e0cd53c0e288c305c4fdce4550b5dbd279e2c0980bdd69bb9",
+        "dimensions": [
+          6144,
+          3840
+        ]
+      }
+    },
+    {
+      "file": "maccabim.svg",
+      "bytes": 109795,
+      "sha256": "22936a809fe1f71240f6560fdc1ed259e60b25b6df86ee30007cf95e98a9d954",
+      "well_formed_svg": true,
+      "root_id": "sheet-svg",
+      "style_count": 1,
+      "preview": {
+        "file": "maccabim-preview.png",
+        "bytes": 1632823,
+        "sha256": "6c10529eb400e8a115410f1c435445b94079fc45d8e2ecb00365ef4127d53d1c",
+        "dimensions": [
+          1536,
+          960
+        ]
+      },
+      "hires": {
+        "file": "maccabim-hires.png",
+        "bytes": 20317776,
+        "sha256": "4ca383f8fa2fe3423407e6405c9c4e99c87ddcc39d730eeced55ac19996bff7c",
+        "dimensions": [
+          6144,
+          3840
+        ]
+      }
+    },
+    {
+      "file": "melachim.svg",
+      "bytes": 110306,
+      "sha256": "92525dd15382c08958833c65b15864ce47f5572a03a0192c813db9f46b2096d9",
+      "well_formed_svg": true,
+      "root_id": "sheet-svg",
+      "style_count": 1,
+      "preview": {
+        "file": "melachim-preview.png",
+        "bytes": 1469356,
+        "sha256": "02b2f2424f6c4bb966fd383b4f388e60e6c0cf66a1b7f7a7823edce762c17aa0",
+        "dimensions": [
+          1536,
+          960
+        ]
+      },
+      "hires": {
+        "file": "melachim-hires.png",
+        "bytes": 15576968,
+        "sha256": "b7591702639ab3e74d257238a6eba7ef674278d20e6ca693de4a3353bc4fe3d2",
+        "dimensions": [
+          6144,
+          3840
+        ]
+      }
+    },
+    {
+      "file": "nachalo.svg",
+      "bytes": 63733,
+      "sha256": "ca04f8dcacc4f209f7848f49db05d6f5b3e6ecb748cc679d638d8bd8455526a5",
+      "well_formed_svg": true,
+      "root_id": "sheet-svg",
+      "style_count": 1,
+      "preview": {
+        "file": "nachalo-preview.png",
+        "bytes": 1582332,
+        "sha256": "a9a7e1872eb3224eb55453e0214f9fe657aa7055a80b34937441324cb191e5cb",
+        "dimensions": [
+          1536,
+          960
+        ]
+      },
+      "hires": {
+        "file": "nachalo-hires.png",
+        "bytes": 17417194,
+        "sha256": "604d3d04adc965822ff2a4ea928c306968671ce92cc82ba4c987170cd6fa8ef4",
+        "dimensions": [
+          6144,
+          3840
+        ]
+      }
+    },
+    {
+      "file": "pavel.svg",
+      "bytes": 65942,
+      "sha256": "15ff9604b33cc30734a107c176601ca7e046763db9c8a2c96c3d6acbb6481a8a",
+      "well_formed_svg": true,
+      "root_id": "sheet-svg",
+      "style_count": 1,
+      "preview": {
+        "file": "pavel-preview.png",
+        "bytes": 1532676,
+        "sha256": "4cd067b20a49cad0247636a7f0a8aa98243aa0da3e1cf5383043119c8b97948e",
+        "dimensions": [
+          1536,
+          960
+        ]
+      },
+      "hires": {
+        "file": "pavel-hires.png",
+        "bytes": 16640762,
+        "sha256": "4b49af0870a55db97c7200c898e01ece19080c501e469456f609f13a8ccc8809",
+        "dimensions": [
+          6144,
+          3840
+        ]
+      }
+    },
+    {
+      "file": "revelation.svg",
+      "bytes": 58939,
+      "sha256": "1d279b2b4190dc55209d32b6f5df41f79ac7b4f45491aa96d7e58c7db3f9a291",
+      "well_formed_svg": true,
+      "root_id": "sheet-svg",
+      "style_count": 1,
+      "preview": {
+        "file": "revelation-preview.png",
+        "bytes": 1382786,
+        "sha256": "6f215754cd7107ab3b0c6dabe8a171363d9ca966df43c69baefe06d821f56b23",
+        "dimensions": [
+          1536,
+          960
+        ]
+      },
+      "hires": {
+        "file": "revelation-hires.png",
+        "bytes": 9981554,
+        "sha256": "0db04214a18d72753d41582e46faebb69b2b92536750a28ac66f72789b661b52",
+        "dimensions": [
+          6144,
+          3840
+        ]
+      }
+    },
+    {
+      "file": "shoftim.svg",
+      "bytes": 108118,
+      "sha256": "4b67140030e765416493c63919cc6d575a1b8227bf5886cdd2bf31a73ab3f34a",
+      "well_formed_svg": true,
+      "root_id": "sheet-svg",
+      "style_count": 1,
+      "preview": {
+        "file": "shoftim-preview.png",
+        "bytes": 1535095,
+        "sha256": "6392482a0766b7cc93bdabc5fca144d3fc526458580a2980fd8c7ed9a75011af",
+        "dimensions": [
+          1536,
+          960
+        ]
+      },
+      "hires": {
+        "file": "shoftim-hires.png",
+        "bytes": 21427333,
+        "sha256": "d6786f27a45f54bd192d31bb7b6b88ee2059d04ee7cb3ccf4b3c8e5385646a0b",
+        "dimensions": [
+          6144,
+          3840
+        ]
+      }
+    },
+    {
+      "file": "shvatim.svg",
+      "bytes": 109935,
+      "sha256": "e953a1983e1454db0b8a012a60f8132c7aec4482f3fdc3c11fcfb373daca0c80",
+      "well_formed_svg": true,
+      "root_id": "sheet-svg",
+      "style_count": 1,
+      "preview": {
+        "file": "shvatim-preview.png",
+        "bytes": 1429051,
+        "sha256": "6fe3a3fc5400449643d49c7cafe694c49d675bac69df819641ed5743b1040675",
+        "dimensions": [
+          1536,
+          960
+        ]
+      },
+      "hires": {
+        "file": "shvatim-hires.png",
+        "bytes": 13759872,
+        "sha256": "2252c01a75e1cb982fd689facd6dcb7f2d6245bd638ff9c710a5f5e48fe42866",
+        "dimensions": [
+          6144,
+          3840
+        ]
+      }
+    },
+    {
+      "file": "yeshua.svg",
+      "bytes": 107121,
+      "sha256": "920cdc5b596d27dc43a7c59e573ce7a512072f5481ab421776dc6d51bf0ed017",
+      "well_formed_svg": true,
+      "root_id": "sheet-svg",
+      "style_count": 1,
+      "preview": {
+        "file": "yeshua-preview.png",
+        "bytes": 1444312,
+        "sha256": "e877ecfb035a92ca051f955472be003f93cc951e8e10f431d7403956e449cb76",
+        "dimensions": [
+          1536,
+          960
+        ]
+      },
+      "hires": {
+        "file": "yeshua-hires.png",
+        "bytes": 16469454,
+        "sha256": "4261802e6237c3ba0e5f7ecc74dfc726345ce262d0953f9e66fbc019da76825e",
+        "dimensions": [
+          6144,
+          3840
+        ]
+      }
+    }
+  ]
+}
