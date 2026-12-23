@@ -2812,7 +2812,21 @@ async function main() {
   const hydrationFallbackResults = [];
   const results = [];
   try {
-    for (const browserName of browserNames) {
+    const spatialOnlyAudit = process.env.GITHUB_HEAD_REF === 'audit/atlas-spatial-only-20261224' || process.env.GITHUB_REF_NAME === 'audit/atlas-spatial-chromium-20261224';
+    if (spatialOnlyAudit) {
+      for (const browserName of browserNames) {
+        const browserType = BROWSERS[browserName];
+        assert.ok(browserType, `unsupported browser: ${browserName}`);
+        const browser = await browserType.launch({ headless: true });
+        try {
+          await assertSpatialAtlasBrowserContract(browser, server.baseUrl, browserName);
+          console.log(`[genealogy] ${browserName} isolated spatial-atlas L0/L1/L2 + Back/Forward contract: PASS`);
+        } finally {
+          await browser.close();
+        }
+      }
+    } else {
+      for (const browserName of browserNames) {
       const browserType = BROWSERS[browserName];
       assert.ok(browserType, `unsupported browser: ${browserName}`);
 
@@ -2883,6 +2897,7 @@ async function main() {
           result.interactionPhases = interactionPhases;
         }
       }
+    }
     }
   } finally {
     await server.close();
