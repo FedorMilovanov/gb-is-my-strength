@@ -10,6 +10,17 @@ on:
       - 'karty/avraam/route.json'
       - 'scripts/map-archaeology-source-registry-audit.js'
       - 'scripts/map-archaeology-category-coverage-audit.js'
+      - 'scripts/atlas-promote-places.js'
+      - 'scripts/atlas-promote-places-contract-test.js'
+      - 'scripts/atlas-gate.js'
+      - 'scripts/atlas-label-audit.js'
+      - 'scripts/atlas-enrich-places.js'
+      - 'scripts/atlas-gate-enrich-contract-test.js'
+      - 'scripts/atlas-labels.js'
+      - 'scripts/atlas-labels-contract-test.js'
+      - 'data/atlas/places/**'
+      - 'data/atlas/routes/**'
+      - 'data/atlas/generated/labels-levant.json'
       - '.github/workflows/map-archaeology-source-registry.yml'
   push:
     branches: [main]
@@ -20,6 +31,17 @@ on:
       - 'karty/avraam/route.json'
       - 'scripts/map-archaeology-source-registry-audit.js'
       - 'scripts/map-archaeology-category-coverage-audit.js'
+      - 'scripts/atlas-promote-places.js'
+      - 'scripts/atlas-promote-places-contract-test.js'
+      - 'scripts/atlas-gate.js'
+      - 'scripts/atlas-label-audit.js'
+      - 'scripts/atlas-enrich-places.js'
+      - 'scripts/atlas-gate-enrich-contract-test.js'
+      - 'scripts/atlas-labels.js'
+      - 'scripts/atlas-labels-contract-test.js'
+      - 'data/atlas/places/**'
+      - 'data/atlas/routes/**'
+      - 'data/atlas/generated/labels-levant.json'
       - '.github/workflows/map-archaeology-source-registry.yml'
   workflow_dispatch:
 
@@ -47,6 +69,14 @@ jobs:
         run: |
           node --check scripts/map-archaeology-source-registry-audit.js
           node --check scripts/map-archaeology-category-coverage-audit.js
+          node --check scripts/atlas-promote-places.js
+          node --check scripts/atlas-promote-places-contract-test.js
+          node --check scripts/atlas-gate.js
+          node --check scripts/atlas-label-audit.js
+          node --check scripts/atlas-enrich-places.js
+          node --check scripts/atlas-gate-enrich-contract-test.js
+          node --check scripts/atlas-labels.js
+          node --check scripts/atlas-labels-contract-test.js
           node -e "JSON.parse(require('node:fs').readFileSync('karty/_data/archaeology-source-registry.json','utf8'))"
           node -e "JSON.parse(require('node:fs').readFileSync('karty/_data/archaeology-source-provenance.json','utf8'))"
           node -e "JSON.parse(require('node:fs').readFileSync('karty/avraam/route.json','utf8'))"
@@ -66,6 +96,12 @@ jobs:
         run: node scripts/map-archaeology-source-registry-audit.js
       - name: Enforce 12-category provenance-aware coverage
         run: node scripts/map-archaeology-category-coverage-audit.js
+      - name: Enforce Atlas place-promotion recovery and index parity
+        run: node scripts/atlas-promote-places-contract-test.js
+      - name: Enforce Atlas gate and enrich contracts
+        run: node scripts/atlas-gate-enrich-contract-test.js
+      - name: Enforce Atlas label rank normalization and parity
+        run: node scripts/atlas-labels-contract-test.js
       - name: Lint workflow
         run: node scripts/run-actionlint.mjs -no-color .github/workflows/map-archaeology-source-registry.yml
       - name: Upload registry audits

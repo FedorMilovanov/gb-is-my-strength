@@ -13,5 +13,8 @@
   "periodIds": [
     "divided-kingdom"
   ],
-  "assessment": "evil"
+  "assessment": "evil",
+  "relations": {
+    "successor": "joash-judah"
+  }
 }

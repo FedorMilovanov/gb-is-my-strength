@@ -23,6 +23,7 @@
  */
 'use strict';
 
+const crypto = require('crypto');
 const fs = require('fs');
 const path = require('path');
 
@@ -33,6 +34,44 @@ const CACHE = path.join(ROOT, '.cache', 'openbible');
 const OUT_MD = path.join(ROOT, 'reports', 'atlas-enrich.md');
 
 const OPENBIBLE_RAW = 'https://raw.githubusercontent.com/openbibleinfo/Bible-Geocoding-Data/main/data';
+const ENRICH_COMMENT_MARKER = 'Обогащено atlas-enrich-places.js';
+const ENRICH_COMMENT_SUFFIX =
+  'Обогащено atlas-enrich-places.js из OpenBible Bible Geocoding Data (CC BY 4.0, snapshot 2021-11) — атрибуция обязательна: openbible.info.';
+
+function writeFileAtomically(filePath, content) {
+  try {
+    const st = fs.lstatSync(filePath);
+    if (!st.isFile()) {
+      throw new Error(`target is not a regular file: ${filePath}`);
+    }
+  } catch (err) {
+    if (!err || err.code !== 'ENOENT') throw err;
+  }
+  fs.mkdirSync(path.dirname(filePath), { recursive: true });
+  const tmpPath = `${filePath}.tmp-${process.pid}-${crypto.randomBytes(6).toString('hex')}`;
+  try {
+    fs.writeFileSync(tmpPath, content);
+    fs.renameSync(tmpPath, filePath);
+  } catch (err) {
+    try { fs.rmSync(tmpPath, { force: true }); } catch {}
+    throw err;
+  }
+}
+
+function appendUniqueNoteSegment(notes, segment) {
+  const parts = typeof notes === 'string' && notes.length > 0
+    ? notes.split(' | ').filter(Boolean)
+    : [];
+  if (!parts.includes(segment)) parts.push(segment);
+  return parts.join(' | ');
+}
+
+function appendEnrichComment(existing) {
+  const base = typeof existing === 'string' ? existing.trim() : '';
+  if (!base) return ENRICH_COMMENT_SUFFIX;
+  if (base.includes(ENRICH_COMMENT_MARKER)) return base;
+  return `${base.replace(/\.$/, '')}. ${ENRICH_COMMENT_SUFFIX}`;
+}
 
 function loadJsonl(file) {
   return fs.readFileSync(file, 'utf8').split('\n').filter(Boolean).map((l) => JSON.parse(l));
@@ -85,14 +124,38 @@ function main() {
   const mapping = JSON.parse(fs.readFileSync(MAPPING, 'utf8'));
   const draft = JSON.parse(fs.readFileSync(DRAFT, 'utf8'));
 
-  // Валидация мэппинга: каждый override указывает на существующий slug и существующее место draft.
-  const draftIds = new Set(draft.places.map((p) => p.id));
+  // Валидация мэппинга и уникальности draft: каждый override/noMatch указывает на существующее
+  // место draft, override и noMatch не пересекаются, а в draft.places нет дубликатов id.
+  if (!draft || typeof draft !== 'object' || !Array.isArray(draft.places)) {
+    console.error('❌ draft: ожидается объект с массивом places');
+    process.exit(1);
+  }
+  const draftIds = new Set();
+  const duplicateDraftIds = [];
+  for (const p of draft.places) {
+    if (!p || typeof p.id !== 'string' || !p.id) {
+      console.error('❌ draft: обнаружена запись без строкового id');
+      process.exit(1);
+    }
+    if (draftIds.has(p.id)) duplicateDraftIds.push(p.id);
+    draftIds.add(p.id);
+  }
+  const overrides = mapping.overrides || {};
+  const noMatch = mapping.noMatch || {};
   let fail = false;
-  for (const [pid, slug] of Object.entries(mapping.overrides)) {
+  for (const dup of [...new Set(duplicateDraftIds)].sort()) {
+    console.error(`❌ draft: дублирующийся id "${dup}"`);
+    fail = true;
+  }
+  for (const [pid, slug] of Object.entries(overrides)) {
     if (!draftIds.has(pid)) { console.error(`❌ mapping: "${pid}" нет в draft-реестре`); fail = true; }
     if (!ancBySlug.has(slug)) { console.error(`❌ mapping: slug "${slug}" (для "${pid}") нет в OpenBible`); fail = true; }
+    if (Object.prototype.hasOwnProperty.call(noMatch, pid)) {
+      console.error(`❌ mapping: "${pid}" указан одновременно в overrides и noMatch`);
+      fail = true;
+    }
   }
-  for (const pid of Object.keys(mapping.noMatch)) {
+  for (const pid of Object.keys(noMatch)) {
     if (!draftIds.has(pid)) { console.error(`❌ mapping.noMatch: "${pid}" нет в draft-реестре`); fail = true; }
   }
   if (fail) process.exit(1);
@@ -101,14 +164,17 @@ function main() {
   for (const p of draft.places) {
     let slug = null;
     let how = null;
-    if (mapping.overrides[p.id]) { slug = mapping.overrides[p.id]; how = 'curated'; }
-    else if (mapping.noMatch[p.id]) { how = 'noMatch'; }
+    if (overrides[p.id]) { slug = overrides[p.id]; how = 'curated'; }
+    else if (Object.prototype.hasOwnProperty.call(noMatch, p.id)) { how = 'noMatch'; }
     else if (ancBySlug.has(p.id)) { slug = p.id; how = 'auto'; }
 
     if (how === 'auto') stats.auto++;
     else if (how === 'curated') stats.curated++;
-    else if (how === 'noMatch') { stats.noMatch++; p.notes = [p.notes, `no-match: ${mapping.noMatch[p.id]}`].filter(Boolean).join(' | '); continue; }
-    else { stats.unmapped.push(p.id); continue; }
+    else if (how === 'noMatch') {
+      stats.noMatch++;
+      p.notes = appendUniqueNoteSegment(p.notes, `no-match: ${noMatch[p.id]}`);
+      continue;
+    } else { stats.unmapped.push(p.id); continue; }
 
     const a = ancBySlug.get(slug);
 
@@ -147,9 +213,9 @@ function main() {
     if (refs.length && !p.bibleRefs) p.bibleRefs = refs;
   }
 
-  draft.$comment = draft.$comment.replace(/\.$/, '') +
-    '. Обогащено atlas-enrich-places.js из OpenBible Bible Geocoding Data (CC BY 4.0, snapshot 2021-11) — атрибуция обязательна: openbible.info.';
+  draft.$comment = appendEnrichComment(draft.$comment);
   draft.attribution = 'Place identifications, confidence scores and coordinates partially derived from OpenBible.info Bible Geocoding Data (https://github.com/openbibleinfo/Bible-Geocoding-Data), CC BY 4.0, snapshot 2021-11.';
+  draft.stats = draft.stats || {};
   draft.stats.enrichment = {
     matchedAuto: stats.auto,
     matchedCurated: stats.curated,
@@ -158,8 +224,6 @@ function main() {
     withGeo: stats.enriched,
     withWikidata: stats.withWikidata,
   };
-
-  fs.writeFileSync(DRAFT, JSON.stringify(draft, null, 2) + '\n');
 
   const lines = [];
   lines.push('# Atlas enrich — обогащение реестра из OpenBible (KA-2b)');
@@ -178,16 +242,36 @@ function main() {
     for (const id of stats.unmapped) lines.push(`- ${id}`);
     lines.push('');
   }
-  fs.mkdirSync(path.dirname(OUT_MD), { recursive: true });
-  fs.writeFileSync(OUT_MD, lines.join('\n') + '\n');
+  try {
+    writeFileAtomically(OUT_MD, lines.join('\n') + '\n');
+  } catch (err) {
+    console.error(`❌ atlas-enrich: не удалось записать ${path.relative(ROOT, OUT_MD)}: ${err.message}`);
+    process.exit(1);
+  }
 
   console.log(`[atlas-enrich] auto=${stats.auto} curated=${stats.curated} noMatch=${stats.noMatch} unmapped=${stats.unmapped.length} withGeo=${stats.enriched} wikidata=${stats.withWikidata}`);
   if (stats.unmapped.length) {
-    console.error('❌ есть места без мэппинга — дополни data/atlas/openbible-mapping.json:');
+    console.error(`❌ есть места без мэппинга — ${path.relative(ROOT, DRAFT)} не изменён; дополни data/atlas/openbible-mapping.json:`);
     for (const id of stats.unmapped) console.error('   - ' + id);
+    process.exit(1);
+  }
+
+  // Атомарная перезапись places-draft.json только после полного мэппинга всех записей.
+  try {
+    writeFileAtomically(DRAFT, JSON.stringify(draft, null, 2) + '\n');
+  } catch (err) {
+    console.error(`❌ atlas-enrich: не удалось записать ${path.relative(ROOT, DRAFT)}: ${err.message}`);
     process.exit(1);
   }
   console.log('✅ все места реестра либо обогащены, либо документированно no-match');
 }
 
-main();
+if (require.main === module) {
+  main();
+} else {
+  module.exports = {
+    appendUniqueNoteSegment,
+    appendEnrichComment,
+    writeFileAtomically,
+  };
+}

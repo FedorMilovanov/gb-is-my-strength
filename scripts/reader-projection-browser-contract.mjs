@@ -140,25 +140,38 @@ async function snapshot(page) {
         const stamped = document.querySelector('script[data-gb-authored-speakable]')?.getAttribute('data-gb-authored-speakable');
         try { return stamped ? JSON.parse(stamped) : null; } catch { return null; }
       })(),
-      // Parity is resolved through the projection filter, not raw document
-      // matching: canonical document-wide selectors legitimately also match
-      // nodes the root/exclusion filter owns, so equality means (a) every
-      // canonical speakable node is covered by an emitted selector and
-      // (b) every emitted selector is canonical or route-authored — the
-      // runtime may never substitute a foreign list of its own.
+      // Strict bidirectional parity: (a) emitted schema selectors match
+      // getEffectiveSpeakableSelectors() and remain within the canonical or
+      // route-authored authority; (b) every emitted selector matches at least
+      // one node in the document (no dead selectors); and (c) the union of
+      // document.querySelectorAll(selector) equals getSpeakableNodes() in both
+      // directions (no outside-root or policy-excluded leaks).
       speakableTargetsEqual: (() => {
-        if (!api?.getSpeakableNodes) return false;
+        if (!api?.getSpeakableNodes || !api?.getEffectiveSpeakableSelectors) return false;
         const flat = schemaSelectors.flat();
+        const effective = api.getEffectiveSpeakableSelectors();
         const canon = ['h1', '.article-lead', '.summary-card', '[data-speakable]'];
         const authoredStamped = (() => {
           const stamped = document.querySelector('script[data-gb-authored-speakable]')?.getAttribute('data-gb-authored-speakable');
           try { return stamped ? JSON.parse(stamped) : []; } catch { return []; }
         })();
+        if (flat.length === 0 || JSON.stringify(flat) !== JSON.stringify(effective)) return false;
         const legal = flat.every((selector) => canon.includes(selector) || authoredStamped.includes(selector));
-        const covered = api.getSpeakableNodes().every((node) => flat.some((selector) => {
-          try { return node.matches(selector); } catch { return false; }
-        }));
-        return legal && covered;
+        const apiNodes = api.getSpeakableNodes();
+        const apiSet = new Set(apiNodes);
+        if (apiNodes.length === 0) return false;
+        const docTargetSet = new Set();
+        const nonEmptyEach = flat.every((selector) => {
+          let matched;
+          try { matched = Array.from(document.querySelectorAll(selector)); } catch { return false; }
+          if (matched.length === 0) return false;
+          matched.forEach((node) => docTargetSet.add(node));
+          return matched.every((node) => apiSet.has(node));
+        });
+        const exactBothDirections = docTargetSet.size === apiSet.size
+          && Array.from(apiSet).every((node) => docTargetSet.has(node))
+          && Array.from(docTargetSet).every((node) => apiSet.has(node));
+        return legal && nonEmptyEach && exactBothDirections;
       })(),
       section,
       ledger,
@@ -199,7 +212,7 @@ async function runRouteCase(browser, origin, route, viewport, checks) {
   record(checks, `${prefix}-12`, 'search', 'search representation is non-empty', state.searchLength > 100, state.searchLength);
   record(checks, `${prefix}-13`, 'print', 'print representation is non-empty', state.printCount > 0, state.printCount);
   record(checks, `${prefix}-14`, 'speakable', 'canonical speakable selectors are exact', JSON.stringify(state.selectors) === JSON.stringify(['h1', '.article-lead', '.summary-card', '[data-speakable]']), state.selectors);
-  record(checks, `${prefix}-15`, 'speakable', 'speakable representation is non-empty', state.speakableCount > 0, state.speakableCount);
+  record(checks, `${prefix}-15`, 'speakable', 'speakable representation is non-empty', state.speakableCount > 0 && state.ledger?.speakable === state.speakableCount, { speakableCount: state.speakableCount, ledgerSpeakable: state.ledger?.speakable });
   record(checks, `${prefix}-16`, 'sections', 'current section has a label', Boolean(state.section?.label), state.section);
   record(checks, `${prefix}-17`, 'preservation', 'canonical TTS owner remains installed', Number(state.ttsOwner) >= 2, state.ttsOwner);
   record(checks, `${prefix}-18`, 'preservation', 'controls accessibility owner remains installed', Number(state.controlsOwner) >= 1, state.controlsOwner);
@@ -210,15 +223,19 @@ async function runRouteCase(browser, origin, route, viewport, checks) {
     record(checks, `${prefix}-20`, 'summary', 'summary ledger is truthful', state.summaryCount === Number(state.ledger?.summary || 0), { marker: state.summaryCount, ledger: state.ledger?.summary });
   }
   if (route.expectSchema) {
-    const exact = state.schemaSelectors.some((selectors) => JSON.stringify(selectors) === JSON.stringify(state.selectors));
-    record(checks, `${prefix}-21`, 'speakable', 'JSON-LD speakable uses canonical selectors', exact, state.schemaSelectors);
+    const exact = state.schemaSelectors.some((selectors) => JSON.stringify(selectors) === JSON.stringify(state.effectiveSelectors))
+      && state.effectiveSelectors.length > 0
+      && state.effectiveSelectors.every((selector) => state.selectors.includes(selector));
+    record(checks, `${prefix}-21`, 'speakable', 'JSON-LD speakable uses pruned canonical selectors', exact, { effective: state.effectiveSelectors, schema: state.schemaSelectors });
   } else {
     record(checks, `${prefix}-21`, 'speakable', 'schema absence does not invent selectors', state.schemaSelectors.every(Array.isArray), state.schemaSelectors);
   }
   if (route.expectAuthored) {
     const preserved = state.schemaSelectors.some((selectors) => JSON.stringify(selectors) === JSON.stringify(route.expectAuthored));
     record(checks, `${prefix}-22`, 'speakable', 'authored speakable selectors survive runtime sync (no silent replacement)', preserved, state.schemaSelectors);
-    record(checks, `${prefix}-23`, 'speakable', 'emitted selectors target exactly the canonical speakable nodes', state.speakableTargetsEqual === true, { effective: state.effectiveSelectors, schema: state.schemaSelectors });
+  }
+  if (state.schemaSelectors.length > 0) {
+    record(checks, `${prefix}-23`, 'speakable', 'emitted selectors match document targets and canonical speakable nodes in both directions', state.speakableTargetsEqual === true, { effective: state.effectiveSelectors, schema: state.schemaSelectors });
   }
 
   if(route.id==='antisovetov'){
@@ -427,6 +444,230 @@ async function runPrintPolicyCase(browser, origin, checks) {
   }
 }
 
+async function runSpeakableAuthorityCase(browser, origin, checks) {
+  // 1. No-runtime positive control: /articles/lot-i-sodom/ ships all 4 canonical
+  // selectors and every selector resolves to allowed in-scope nodes even without JS.
+  {
+    const noJsContext = await browser.newContext({ viewport: { width: 1440, height: 900 }, javaScriptEnabled: false });
+    try {
+      const page = await noJsContext.newPage();
+      await page.goto(`${origin}/articles/lot-i-sodom/`, { waitUntil: 'domcontentloaded', timeout: 60000 });
+      const raw = await page.evaluate(() => {
+        const schemaSelectors = [];
+        document.querySelectorAll('script[type="application/ld+json"]').forEach((script) => {
+          let payload;
+          try { payload = JSON.parse(script.textContent || 'null'); } catch { return; }
+          const visit = (value) => {
+            if (!value || typeof value !== 'object') return;
+            if (value.speakable?.cssSelector) schemaSelectors.push(value.speakable.cssSelector);
+            Object.values(value).forEach(visit);
+          };
+          visit(payload);
+        });
+        const flat = schemaSelectors.flat();
+        const root = document.querySelector('[data-reader-root] article.article-body, article.article-body');
+        const owner = root?.closest('[data-reader-root],main') || root;
+        const excludeSel = 'nav,aside,footer,[hidden],[aria-hidden="true"],[data-pagefind-ignore],[data-reader-exclude],[data-no-speech],[data-speakable-policy="exclude"]';
+        const perSelector = flat.map((selector) => {
+          const matches = Array.from(document.querySelectorAll(selector));
+          const allowed = matches.length > 0 && matches.every((node) => {
+            if (!owner || !owner.contains(node)) return false;
+            if (!root.contains(node) && !node.matches('h1,.article-lead')) return false;
+            return !node.closest(excludeSel);
+          });
+          return { selector, count: matches.length, allowed };
+        });
+        return { flat, perSelector, ok: flat.length === 4 && perSelector.every((entry) => entry.allowed) };
+      });
+      const jsContext = await browser.newContext({ viewport: { width: 1440, height: 900 } });
+      await installSpeechFixture(jsContext);
+      try {
+        const jsPage = await jsContext.newPage();
+        await jsPage.goto(`${origin}/articles/lot-i-sodom/`, { waitUntil: 'domcontentloaded', timeout: 60000 });
+        await jsPage.waitForFunction(
+          () => window.GBReaderProjection?.version === 1 && document.documentElement.getAttribute('data-gb-reader-projection-ready') === '1',
+          null,
+          { timeout: 15000 },
+        );
+        const expectedArgon = await jsPage.evaluate(() => Boolean(document.querySelector('[data-gb-reader-desktop-bootstrap]')));
+        if (expectedArgon) {
+          await jsPage.waitForFunction(
+            () => document.body.classList.contains('np-w57-ready') && Boolean(window.__NP_UNIVERSAL_PREVIEW__?.ready) && Boolean(window.__NP_W57_ANNOTATIONS__?.ready),
+            null,
+            { timeout: 15000 },
+          );
+        }
+        await jsPage.evaluate(() => window.GBReaderProjection.refresh());
+        const jsState = await snapshot(jsPage);
+        record(
+          checks,
+          'speakable-auth-01',
+          'speakable',
+          'no-runtime positive control on Lot ships zero dead selectors and keeps full bidirectional parity after runtime sync',
+          raw.ok
+            && JSON.stringify(jsState.effectiveSelectors) === JSON.stringify(['h1', '.article-lead', '.summary-card', '[data-speakable]'])
+            && jsState.speakableTargetsEqual === true,
+          { raw, jsEffective: jsState.effectiveSelectors, jsTargetsEqual: jsState.speakableTargetsEqual },
+        );
+      } finally {
+        await jsContext.close();
+      }
+    } finally {
+      await noJsContext.close();
+    }
+  }
+
+  // 2. Zero-match default pruning: Hermenevtika authors the generic 4-selector list,
+  // but has no .article-lead; runtime must prune .article-lead rather than returning early.
+  {
+    const context = await browser.newContext({ viewport: { width: 1440, height: 900 } });
+    await installSpeechFixture(context);
+    try {
+      const page = await context.newPage();
+      await page.goto(`${origin}${ROUTES[0].route}`, { waitUntil: 'domcontentloaded', timeout: 60000 });
+      await page.waitForFunction(
+        () => window.GBReaderProjection?.version === 1 && document.documentElement.getAttribute('data-gb-reader-projection-ready') === '1',
+        null,
+        { timeout: 15000 },
+      );
+      const expectedArgon = await page.evaluate(() => Boolean(document.querySelector('[data-gb-reader-desktop-bootstrap]')));
+      if (expectedArgon) {
+        await page.waitForFunction(
+          () => document.body.classList.contains('np-w57-ready') && Boolean(window.__NP_UNIVERSAL_PREVIEW__?.ready) && Boolean(window.__NP_W57_ANNOTATIONS__?.ready),
+          null,
+          { timeout: 15000 },
+        );
+      }
+      await page.evaluate(() => window.GBReaderProjection.refresh());
+      const state = await snapshot(page);
+      const leadCount = await page.evaluate(() => document.querySelectorAll('.article-lead').length);
+      record(
+        checks,
+        'speakable-auth-02',
+        'speakable',
+        'zero-match generic default selector (.article-lead) is pruned on Hermenevtika',
+        leadCount === 0
+          && JSON.stringify(state.authoredStamped) === JSON.stringify(['h1', '.article-lead', '.summary-card', '[data-speakable]'])
+          && JSON.stringify(state.effectiveSelectors) === JSON.stringify(['h1', '.summary-card', '[data-speakable]'])
+          && JSON.stringify(state.schemaSelectors) === JSON.stringify([['h1', '.summary-card', '[data-speakable]']])
+          && state.speakableTargetsEqual === true,
+        { leadCount, authoredStamped: state.authoredStamped, effective: state.effectiveSelectors, schema: state.schemaSelectors, targetsEqual: state.speakableTargetsEqual },
+      );
+    } finally {
+      await context.close();
+    }
+  }
+
+  // 3. Same-class outside-root negative fixture on both non-default (Antisovetov)
+  // and default-derived (Hermenevtika) routes: injecting an outside-root <aside>
+  // sharing a speakable class must prune that class selector so global document
+  // queries never leak outside-root nodes, and removing the aside restores it.
+  for (const fixtureCase of [
+    { id: 'antisovetov', route: '/articles/20-antisovetov-pastoru/', leakClass: 'series-overview', before: ['h1', '.series-overview', '[data-speakable]'], during: ['h1', '[data-speakable]'] },
+    { id: 'herm', route: '/articles/hermenevticheskaya-otsenka-hristotsentrichnoy-germenevtiki/', leakClass: 'summary-card', before: ['h1', '.summary-card', '[data-speakable]'], during: ['h1', '[data-speakable]'] },
+  ]) {
+    const context = await browser.newContext({ viewport: { width: 390, height: 844 } });
+    await installSpeechFixture(context);
+    try {
+      const page = await context.newPage();
+      await page.goto(`${origin}${fixtureCase.route}`, { waitUntil: 'domcontentloaded', timeout: 60000 });
+      await page.waitForFunction(
+        () => window.GBReaderProjection?.version === 1 && document.documentElement.getAttribute('data-gb-reader-projection-ready') === '1',
+        null,
+        { timeout: 15000 },
+      );
+      await page.evaluate(() => window.GBReaderProjection.refresh());
+      const before = await snapshot(page);
+      await page.evaluate((leakClass) => {
+        const leakAside = document.createElement('aside');
+        leakAside.id = 'speakable-outside-leak-fixture';
+        leakAside.className = leakClass;
+        leakAside.textContent = 'OUTSIDE_ROOT_LEAK_FIXTURE';
+        document.body.append(leakAside);
+        window.GBReaderProjection.refresh();
+      }, fixtureCase.leakClass);
+      const during = await snapshot(page);
+      const leakTargetReached = await page.evaluate(() => {
+        const leakAside = document.getElementById('speakable-outside-leak-fixture');
+        if (!leakAside) return true;
+        const selectors = [];
+        document.querySelectorAll('script[type="application/ld+json"]').forEach((script) => {
+          try {
+            const payload = JSON.parse(script.textContent || 'null');
+            const visit = (value) => {
+              if (!value || typeof value !== 'object') return;
+              if (Array.isArray(value.speakable?.cssSelector)) selectors.push(...value.speakable.cssSelector);
+              Object.values(value).forEach(visit);
+            };
+            visit(payload);
+          } catch {}
+        });
+        return selectors.some((sel) => {
+          try { return Array.from(document.querySelectorAll(sel)).includes(leakAside); } catch { return false; }
+        }) || window.GBReaderProjection.getSpeakableNodes().includes(leakAside);
+      });
+      await page.evaluate(() => {
+        document.getElementById('speakable-outside-leak-fixture')?.remove();
+        window.GBReaderProjection.refresh();
+      });
+      const after = await snapshot(page);
+      record(
+        checks,
+        `speakable-auth-03-${fixtureCase.id}`,
+        'speakable',
+        `same-class outside-root aside (${fixtureCase.leakClass}) is blocked from emitted schema and restored on removal`,
+        JSON.stringify(before.effectiveSelectors) === JSON.stringify(fixtureCase.before)
+          && JSON.stringify(during.effectiveSelectors) === JSON.stringify(fixtureCase.during)
+          && JSON.stringify(during.schemaSelectors) === JSON.stringify([fixtureCase.during])
+          && during.speakableTargetsEqual === true
+          && leakTargetReached === false
+          && JSON.stringify(after.effectiveSelectors) === JSON.stringify(fixtureCase.before)
+          && after.speakableTargetsEqual === true,
+        { before: before.effectiveSelectors, during: during.effectiveSelectors, after: after.effectiveSelectors, leakTargetReached, duringEqual: during.speakableTargetsEqual },
+      );
+    } finally {
+      await context.close();
+    }
+  }
+
+  // 4. All-dead / all-excluded authored list negative fixture: no dead fallback
+  // may survive into getEffectiveSpeakableSelectors() or schemaSelectors.
+  {
+    const context = await browser.newContext({ viewport: { width: 390, height: 844 } });
+    await installSpeechFixture(context);
+    try {
+      const page = await context.newPage();
+      await page.goto(`${origin}${ROUTES[0].route}`, { waitUntil: 'domcontentloaded', timeout: 60000 });
+      await page.waitForFunction(
+        () => window.GBReaderProjection?.version === 1 && document.documentElement.getAttribute('data-gb-reader-projection-ready') === '1',
+        null,
+        { timeout: 15000 },
+      );
+      const stampedFound = await page.evaluate(() => {
+        const script = document.querySelector('script[data-gb-authored-speakable]');
+        if (!script) return false;
+        script.setAttribute('data-gb-authored-speakable', JSON.stringify(['.nonexistent-speakable-fixture', 'aside']));
+        window.GBReaderProjection.refresh();
+        return true;
+      });
+      const state = await snapshot(page);
+      record(
+        checks,
+        'speakable-auth-04',
+        'speakable',
+        'all-dead or excluded authored selectors leave zero dead selectors in effective list or JSON-LD',
+        stampedFound
+          && state.effectiveSelectors.length === 0
+          && state.speakableCount === 0
+          && state.schemaSelectors.length === 0,
+        { stampedFound, effective: state.effectiveSelectors, speakableCount: state.speakableCount, schemaSelectors: state.schemaSelectors },
+      );
+    } finally {
+      await context.close();
+    }
+  }
+}
+
 const { server, origin } = await startServer();
 const browser = await chromium.launch({ headless: true });
 const checks = [];
@@ -436,6 +677,7 @@ try {
   }
   await runBridgeCase(browser, origin, checks);
   await runPrintPolicyCase(browser, origin, checks);
+  await runSpeakableAuthorityCase(browser, origin, checks);
 } finally {
   await browser.close();
   await new Promise((resolve) => server.close(resolve));

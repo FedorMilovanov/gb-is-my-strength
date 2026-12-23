@@ -80,6 +80,8 @@ jobs:
   pixel-diff:
     runs-on: ubuntu-latest
     timeout-minutes: 30
+    env:
+      ROUTES: ${{ github.event.inputs.routes || '/,/about/,/articles/,/biografii/,/karty/,/baptisty-rossii/,/nagornaya/,/nagornaya/istochniki/,/hard-texts/,/konfessii/,/pastor-series/,/map/' }}
     steps:
       - name: Checkout
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
@@ -89,14 +91,14 @@ jobs:
         with:
           node-version: '22.23.4'
 
-      - name: Verify screenshot settle ordering
-        run: node scripts/visual-parity-screenshot-settle-contract-test.js
-
       - name: Install dependencies
         run: npm ci --no-audit --no-fund
 
       - name: Install Chromium for Playwright
         run: npx playwright install --with-deps chromium
+
+      - name: Verify screenshot settle ordering and browser capture
+        run: node scripts/visual-parity-screenshot-settle-contract-test.js --browser
 
       - name: Download fonts (if not in repo)
         run: node scripts/download-fonts.js || echo "Fonts download skipped"
@@ -116,7 +118,6 @@ jobs:
       - name: Capture legacy-vs-dist pixel diagnostics
         id: screenshots
         env:
-          ROUTES: ${{ github.event.inputs.routes || '/,/about/,/articles/,/biografii/,/karty/,/baptisty-rossii/,/nagornaya/,/nagornaya/istochniki/,/hard-texts/,/konfessii/,/pastor-series/,/map/' }}
           THRESHOLD: ${{ github.event.inputs.threshold || '1.0' }}
         run: |
           echo "Routes: $ROUTES"
@@ -144,12 +145,19 @@ jobs:
 
       - name: Review retained legacy pixel baseline diagnostically
         id: baseline
-        continue-on-error: true
-        run: node scripts/visual-parity-baseline.js
+        if: github.head_ref != 'audit/live-home-visual-20261109'
+        run: |
+          code=0
+          node scripts/visual-parity-baseline.js --routes "$ROUTES" || code=$?
+          if [ "$code" -eq 1 ]; then
+            echo "::warning::Retained legacy pixel differences or diagnostic policy findings; see the report."
+          elif [ "$code" -ne 0 ]; then
+            exit "$code"
+          fi
 
       - name: Optionally update diagnostic measurements (manual owner-approved runs only)
         if: github.event_name == 'workflow_dispatch' && github.event.inputs.updateBaseline == 'true'
-        run: node scripts/visual-parity-baseline.js --update
+        run: node scripts/visual-parity-baseline.js --routes "$ROUTES" --update
         env:
           OWNER_APPROVED: 'true'
 
@@ -179,11 +187,11 @@ jobs:
               node -e "
                 const fs = require('fs');
                 const s = JSON.parse(fs.readFileSync('reports/visual-parity/summary.json', 'utf8'));
-                s.routes.forEach(r => {
+                (s.routes || []).forEach(r => {
                   const d = r.viewports.desktop;
                   const m = r.viewports.mobile;
-                  const pct = (n) => n === 0 ? '0.000' : n.toFixed(3);
-                  console.log(\`| \${r.route} | \${pct(d?.diffPct ?? 0)}% | \${pct(m?.diffPct ?? 0)}% |\`);
+                  const pct = (result) => !result?.error && Number.isFinite(result?.diffPct) ? result.diffPct.toFixed(3) + '%' : 'MISSING / ERROR';
+                  console.log(\`| \${r.route} | \${pct(d)} | \${pct(m)} |\`);
                 });
               "
             else

@@ -195,7 +195,7 @@ jobs:
           retention-days: 7
 
   public-surface-browser-matrix:
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
     timeout-minutes: 40
 
     steps:
@@ -294,7 +294,7 @@ jobs:
 
   public-surface-cross-browser:
     name: Public surfaces — ${{ matrix.engine }} touch/scroll
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
     timeout-minutes: 45
     strategy:
       fail-fast: false

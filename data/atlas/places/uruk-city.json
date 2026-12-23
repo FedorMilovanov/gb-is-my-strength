@@ -18,5 +18,32 @@
       "localId": "uruk-city"
     }
   ],
-  "needsReview": true
+  "needsReview": false,
+  "sameAs": {
+    "wikidata": "Q168518",
+    "pleiades": "https://pleiades.stoa.org/places/912986"
+  },
+  "identifications": [
+    {
+      "status": "consensus",
+      "label": "Uruk (Tall al-Warka)",
+      "lat": 31.3259,
+      "lng": 45.6374,
+      "score": 1000,
+      "sources": [
+        {
+          "ref": "Wikidata Q168518; Pleiades 912986; UNESCO WHS 1481-005 (2016)",
+          "level": "B"
+        }
+      ]
+    }
+  ],
+  "geo": {
+    "lat": 31.3259,
+    "lng": 45.6374
+  },
+  "bibleRefs": [
+    "Gen 10:10"
+  ],
+  "notes": "Древний шумерский город Урук (Телль-эль-Варка, библ. Эрех в земле Сеннаар); объект Всемирного наследия ЮНЕСКО 1481-005."
 }

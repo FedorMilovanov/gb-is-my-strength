@@ -35,3 +35,14 @@ import { assetUrl } from '@/lib/asset-version';
 <script src={assetUrl('js/highlights.js')} defer is:inline></script>
 <script src={assetUrl('js/enhancements.js')} defer is:inline></script>
 <script src={assetUrl('js/bookmark-engine.js')} defer is:inline></script>
+
+<style is:global>
+  .h-navbar .h-nav-logo,
+  footer.h-footer a {
+    display: inline-flex;
+    align-items: center;
+    min-height: 28px;
+    padding-block: 4px;
+    margin-block: -4px;
+  }
+</style>

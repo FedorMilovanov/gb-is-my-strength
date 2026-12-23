@@ -6,9 +6,12 @@
  * durable route/component screenshots.
  */
 import { createServer } from 'node:http';
-import { readFile, stat, mkdir, writeFile } from 'node:fs/promises';
+import { execFileSync } from 'node:child_process';
+import { readFile, stat, mkdir, writeFile, realpath, mkdtemp, rm, symlink, rename } from 'node:fs/promises';
 import { existsSync } from 'node:fs';
-import { join, extname, dirname } from 'node:path';
+import { join, extname, dirname, resolve, relative, isAbsolute, sep } from 'node:path';
+import { tmpdir } from 'node:os';
+import assert from 'node:assert/strict';
 import { fileURLToPath } from 'node:url';
 import { createRequire } from 'node:module';
 
@@ -22,6 +25,20 @@ const browserType = playwright[ENGINE];
 if (!['chromium', 'webkit'].includes(ENGINE) || !browserType) {
   throw new Error(`GB_APP_BROWSER must be chromium or webkit; got ${ENGINE}`);
 }
+
+function reportIdentity(engine) {
+  const checkoutSha = execFileSync('git', ['rev-parse', 'HEAD'], { cwd: ROOT, encoding: 'utf8' }).trim();
+  const runId = process.env.GITHUB_RUN_ID || null;
+  const runAttempt = process.env.GITHUB_RUN_ATTEMPT || null;
+  if (!/^[0-9a-f]{40}$/.test(checkoutSha) ||
+      (process.env.GITHUB_ACTIONS === 'true' &&
+        (!/^[1-9][0-9]*$/.test(runId || '') || !/^[1-9][0-9]*$/.test(runAttempt || '')))) {
+    throw new Error('Bible App report identity unavailable');
+  }
+  return { checkoutSha, runId, runAttempt, engine };
+}
+
+const identity = reportIdentity(ENGINE);
 
 const VIEWPORTS = [
   { id: 'mobile-320', width: 320, height: 760, mobile: true },
@@ -57,20 +74,23 @@ function rec(vp, route, contract, ok, detail = '', diagnostics) {
 function slug(route) {
   return route === '/' ? 'home' : route.replace(/^\/+|\/+$/g, '').replace(/[^a-z0-9а-яё_-]+/gi, '-').slice(0, 80);
 }
-function routeFile(pathname) {
-  const clean = decodeURIComponent(pathname.split('?')[0]).replace(/^\/+/, '');
-  return join(DIST, clean, clean.endsWith('.html') ? '' : 'index.html');
+function inside(root, file) {
+  const rel = relative(root, file);
+  return rel === '' || (!isAbsolute(rel) && rel !== '..' && !rel.startsWith('..' + sep));
 }
 
-async function serve() {
+// The browser must see the certified output, never a source-tree fallback.
+async function serve(dist = DIST) {
+  const root = await realpath(dist);
   const server = createServer(async (req, res) => {
     try {
-      const pathname = new URL(req.url || '/', 'http://127.0.0.1').pathname;
-      let file = pathname.includes('.') && !pathname.endsWith('/')
-        ? join(DIST, pathname.replace(/^\/+/, ''))
-        : routeFile(pathname);
-      try { if ((await stat(file)).isDirectory()) file = join(file, 'index.html'); }
-      catch { file = join(ROOT, pathname.replace(/^\/+/, '')); }
+      const pathname = decodeURIComponent(new URL(req.url || '/', 'http://127.0.0.1').pathname);
+      if (pathname.includes('\\') || pathname.includes('\0') || pathname.split('/').includes('..')) throw new Error('invalid path');
+      let file = resolve(root, '.' + pathname);
+      if (!inside(root, file)) throw new Error('outside dist');
+      if ((await stat(file)).isDirectory()) file = join(file, 'index.html');
+      file = await realpath(file);
+      if (!inside(root, file) || !(await stat(file)).isFile()) throw new Error('outside dist or not a file');
       const body = await readFile(file);
       res.writeHead(200, { 'content-type': MIME[extname(file).toLowerCase()] || 'application/octet-stream', 'cache-control': 'no-store' });
       res.end(body);
@@ -81,6 +101,48 @@ async function serve() {
   });
   await new Promise((resolve) => server.listen(0, '127.0.0.1', resolve));
   return { server, base: `http://127.0.0.1:${server.address().port}` };
+}
+
+async function verifyDistServer() {
+  const fixture = await mkdtemp(join(tmpdir(), 'gb-bible-dist-'));
+  const dist = join(fixture, 'dist');
+  const write = async (file, value) => {
+    await mkdir(dirname(file), { recursive: true });
+    await writeFile(file, value);
+  };
+  let server;
+  try {
+    await write(join(fixture, 'js/site.js'), 'root source only');
+    await write(join(fixture, 'index.html'), 'root html only');
+    await write(join(dist, 'index.html'), 'dist home');
+    await write(join(dist, 'app/index.html'), 'dist app');
+    await write(join(dist, 'js/ok.js'), 'dist JS');
+    await write(join(dist, 'a.b/index.html'), 'dist dotted directory');
+    const cases = [
+      ['/', 200, 'dist home'], ['/app/', 200, 'dist app'], ['/app', 200, 'dist app'],
+      ['/js/ok.js?v=abcd', 200, 'dist JS'], ['/a.b/', 200, 'dist dotted directory'],
+      ['/js/site.js?v=abcd', 404, 'not found'], ['/missing/', 404, 'not found'],
+      ['/%2e%2e%2fjs/site.js', 404, 'not found'], ['/%2e%2e%5cjs/site.js', 404, 'not found'],
+      ['/%00', 404, 'not found'],
+    ];
+    // Windows may require developer mode/admin privileges for file symlinks.
+    // The hosted Linux contract always exercises this negative control.
+    if (process.platform !== 'win32') {
+      await symlink(join(fixture, 'js/site.js'), join(dist, 'leak.js'));
+      cases.push(['/leak.js', 404, 'not found']);
+    }
+    const running = await serve(dist);
+    server = running.server;
+    for (const [url, status, body] of cases) {
+      const response = await fetch(running.base + url);
+      assert.equal(response.status, status, 'dist server status: ' + url);
+      assert.equal(await response.text(), body, 'dist server bytes: ' + url);
+    }
+    console.log(`Bible App dist-only HTTP server: ${cases.length}/${cases.length} controls PASS`);
+  } finally {
+    if (server) await new Promise((resolve) => server.close(resolve));
+    await rm(fixture, { recursive: true, force: true });
+  }
 }
 
 async function launchBrowser() {
@@ -104,6 +166,12 @@ async function elementShot(locator, vp, route, suffix) {
   await locator.screenshot({ path: join(dir, `${slug(route)}-${suffix}.png`), animations: 'disabled' }).catch(() => {});
 }
 
+// The deep product contract is not a live analytics integration test. Isolate
+// only the exact third-party script referenced by the Home build; keep all
+// application-side errors, unknown destinations and same-origin assets visible.
+const METRIKA_SCRIPT = 'https://mc.yandex.ru/metrika/tag.js?id=108353327';
+const isOfflineMetrikaScript = (url) => url.href === METRIKA_SCRIPT;
+
 const CRITICAL_RESOURCE_TYPES = new Set(['document', 'script', 'stylesheet', 'xhr', 'fetch']);
 
 function isKnownTelemetryLoadError(message, source) {
@@ -119,6 +187,84 @@ function isCriticalSameOriginAsset(base, url, kind) {
   return CRITICAL_RESOURCE_TYPES.has(kind) && new URL(url).origin === new URL(base).origin;
 }
 
+const DIAGNOSTIC_CONTRACTS = ['runtime:pageerror', 'runtime:console-error', 'assets:same-origin'];
+
+function diagnosticRoute(base, documentUrl) {
+  try {
+    const url = new URL(documentUrl);
+    return url.origin === new URL(base).origin ? url.pathname : url.href;
+  } catch { return '<unknown>'; }
+}
+
+function diagnosticRows(vp, base, events) {
+  const groups = new Map();
+  for (const route of Object.values(ROUTES)) {
+    for (const contract of DIAGNOSTIC_CONTRACTS) groups.set(JSON.stringify([route, contract]), []);
+  }
+  for (const event of events) {
+    const route = diagnosticRoute(base, event.documentUrl);
+    const contract = Object.values(ROUTES).includes(route) ? event.contract : 'unmapped:' + event.contract;
+    const key = JSON.stringify([route, contract]);
+    if (!groups.has(key)) groups.set(key, []);
+    groups.get(key).push(event);
+  }
+  return [...groups].map(([key, captured]) => {
+    const [route, contract] = JSON.parse(key);
+    const diagnostics = captured.map((event) => event.message);
+    return { engine: ENGINE, viewport: vp.id, route, contract, ok: !captured.length,
+      detail: diagnostics.join(' | '), diagnostics, events: captured };
+  });
+}
+
+function attachDiagnosticCapture(context, base, state) {
+  const requestOrigins = new WeakMap();
+  const attached = new WeakSet();
+  const record = (contract, message, documentUrl, sourceUrl, startedPhase = state.phase) => {
+    state.events.push({ contract, message, documentUrl: documentUrl || '<unknown>',
+      sourceUrl: sourceUrl || '', startedPhase, observedPhase: state.phase });
+  };
+  const pageUrl = (page) => page.url() || '<unknown>';
+  const requestDocument = (request) => {
+    if (request.isNavigationRequest()) return request.url();
+    try { return request.frame().url() || '<unknown>'; } catch { return '<unknown>'; }
+  };
+  const requestOrigin = (request) => requestOrigins.get(request) ||
+    { documentUrl: requestDocument(request), phase: state.phase };
+  context.on('request', (request) => {
+    requestOrigins.set(request, { documentUrl: requestDocument(request), phase: state.phase });
+  });
+  const assetFailure = (request, message) => {
+    if (!isCriticalSameOriginAsset(base, request.url(), request.resourceType())) return;
+    const origin = requestOrigin(request);
+    record('assets:same-origin', message + ' ' + new URL(request.url()).pathname,
+      origin.documentUrl, request.url(), origin.phase);
+  };
+  context.on('response', (response) => {
+    if (response.status() >= 400) assetFailure(response.request(), String(response.status()));
+  });
+  context.on('requestfailed', (request) => {
+    assetFailure(request, request.failure()?.errorText || '<missing failure detail>');
+  });
+  const attachPage = (page) => {
+    if (attached.has(page)) return;
+    attached.add(page);
+    page.on('pageerror', (error) => record('runtime:pageerror', String(error), pageUrl(page), ''));
+    page.on('console', (m) => {
+      if (m.type() !== 'error') return;
+      const message = m.text();
+      const source = m.location().url;
+      if (isKnownTelemetryLoadError(message, source)) {
+        const url = new URL(source);
+        console.log('Known external telemetry load failure: ' + url.origin + url.pathname);
+        return;
+      }
+      record('runtime:console-error', message, pageUrl(page), source);
+    });
+  };
+  context.on('page', attachPage);
+  return attachPage;
+}
+
 async function setupContext(browser, vp, base) {
   const context = await browser.newContext({
     viewport: { width: vp.width, height: vp.height }, locale: 'ru-RU', reducedMotion: 'reduce', serviceWorkers: 'block',
@@ -130,30 +276,17 @@ async function setupContext(browser, vp, base) {
     contentType: 'text/html; charset=utf-8',
     body: '<!doctype html><html lang="en"><title>Telegram navigation fixture</title><body>Offline navigation fixture</body></html>',
   }));
+  const state = { events: [], phase: 'setup', metrikaFixtureHits: 0 };
+  await context.route(isOfflineMetrikaScript, async (route) => {
+    state.metrikaFixtureHits++;
+    await route.fulfill({
+      status: 200, contentType: 'application/javascript; charset=utf-8',
+      body: 'globalThis.__gbBibleOfflineMetrika = true;',
+    });
+  });
+  const attachPage = attachDiagnosticCapture(context, base, state);
   const page = await context.newPage();
-  const state = { pageErrors: [], consoleErrors: [], badAssets: [] };
-  page.on('pageerror', (e) => state.pageErrors.push(String(e)));
-  page.on('console', (m) => {
-    if (m.type() !== 'error') return;
-    const text = m.text();
-    const source = m.location().url;
-    // A generic network diagnostic alone does not establish an external origin.
-    if (isKnownTelemetryLoadError(text, source)) {
-      const url = new URL(source);
-      console.log('Known external telemetry load failure: ' + url.origin + url.pathname);
-      return;
-    }
-    state.consoleErrors.push(text);
-  });
-  page.on('response', (response) => {
-    if (response.status() < 400 ||
-        !isCriticalSameOriginAsset(base, response.url(), response.request().resourceType())) return;
-    state.badAssets.push(`${response.status()} ${new URL(response.url()).pathname}`);
-  });
-  page.on('requestfailed', (request) => {
-    if (!isCriticalSameOriginAsset(base, request.url(), request.resourceType())) return;
-    state.badAssets.push(`${request.failure()?.errorText || '<missing failure detail>'} ${new URL(request.url()).pathname}`);
-  });
+  attachPage(page);
   return { context, page, state };
 }
 
@@ -196,18 +329,85 @@ async function verifyDiagnosticCapture(browser, base) {
     if (!(await page.evaluate(() => globalThis.__gbCaptureGood === true))) {
       throw new Error('Bible App capture positive script control failed');
     }
-    if (state.badAssets.length !== 1 || !state.badAssets[0].endsWith(' /__gb-bible-diagnostic-failed__.js')) {
-      throw new Error('Bible App same-origin request failure not isolated: ' + JSON.stringify(state.badAssets));
+    // Prove the exact vendor-script fixture actually executes in both engines.
+    // Nearby hosts, paths and IDs must not match this route.
+    for (const [url, expected] of [
+      [METRIKA_SCRIPT, true],
+      [METRIKA_SCRIPT.replace('108353327', '108353328'), false],
+      [METRIKA_SCRIPT.replace('mc.yandex.ru', 'mc.yandex.ru.example.org'), false],
+      [METRIKA_SCRIPT.replace('metrika/tag.js', 'watch/108353327'), false],
+      [METRIKA_SCRIPT + '&extra=1', false],
+      ['https://mdd.yandex.net/', false],
+      [base + '/metrika/tag.js?id=108353327', false],
+    ]) assert.equal(isOfflineMetrikaScript(new URL(url)), expected, 'Metrika fixture scope: ' + url);
+    await page.evaluate((src) => new Promise((resolve, reject) => {
+      const script = document.createElement('script');
+      script.onload = resolve;
+      script.onerror = () => reject(new Error('offline Metrika fixture failed'));
+      script.src = src;
+      document.head.append(script);
+    }), METRIKA_SCRIPT);
+    assert.equal(state.metrikaFixtureHits, 1, 'Metrika exact script interception');
+    assert.equal(await page.evaluate(() => globalThis.__gbBibleOfflineMetrika), true);
+    console.log('Bible App offline Metrika script: 7/7 scope controls; exact script fulfilled and executed.');
+    const assets = state.events.filter((event) => event.contract === 'assets:same-origin');
+    if (assets.length !== 1 || !assets[0].message.endsWith(' /__gb-bible-diagnostic-failed__.js')) {
+      throw new Error('Bible App same-origin request failure not isolated: ' + JSON.stringify(assets));
     }
-    if (!state.consoleErrors.includes(mixed)) {
+    if (!state.events.some((event) => event.contract === 'runtime:console-error' && event.message === mixed)) {
       throw new Error('Bible App mixed application console error was discarded');
     }
     console.log('Bible App diagnostic capture: 7/7 allowlist controls PASS; real same-origin failed request and mixed console retained; successful script unaffected.');
+    const late404 = base + '/__gb-bible-late-404__.js';
+    const lateFailed = base + '/__gb-bible-late-failed__.js';
+    const nextUrl = base + '/__gb-bible-next__';
+    await context.route(late404, (route) => route.fulfill({ status: 404, body: 'missing' }));
+    await context.route(lateFailed, (route) => route.abort('failed'));
+    await context.route(nextUrl, (route) => route.fulfill({ status: 200, contentType: 'text/html', body: '<!doctype html><title>Next</title>' }));
+    await page.evaluate(({ late404, lateFailed }) => {
+      const button = document.createElement('button');
+      button.id = 'late-probe';
+      button.textContent = 'Diagnostic probe';
+      button.addEventListener('click', () => {
+        for (const src of [late404, lateFailed]) {
+          const script = document.createElement('script');
+          script.src = src;
+          document.head.append(script);
+        }
+        throw new Error('GB_BIBLE_LATE_PAGEERROR');
+      });
+      document.body.append(button);
+    }, { late404, lateFailed });
+    state.phase = 'fixture:after-click';
+    await Promise.all([
+      page.waitForEvent('pageerror', { predicate: (error) => String(error).includes('GB_BIBLE_LATE_PAGEERROR') }),
+      page.waitForEvent('response', { predicate: (response) => response.url() === late404 && response.status() === 404 }),
+      page.waitForEvent('requestfailed', { predicate: (request) => request.url() === lateFailed }),
+      page.locator('#late-probe').click(),
+    ]);
+    await page.goto(nextUrl, { waitUntil: 'domcontentloaded' });
+    const recorded = state.events.filter((event) => event.observedPhase === 'fixture:after-click');
+    for (const [contract, token] of [
+      ['runtime:pageerror', 'GB_BIBLE_LATE_PAGEERROR'],
+      ['assets:same-origin', '404 /__gb-bible-late-404__.js'],
+      ['assets:same-origin', '/__gb-bible-late-failed__.js'],
+    ]) {
+      if (!recorded.some((event) => event.contract === contract && event.message.includes(token) && event.documentUrl === probeUrl)) {
+        throw new Error('Bible App late diagnostic lost or misattributed: ' + token);
+      }
+    }
+    const rows = diagnosticRows(VIEWPORTS[0], base, state.events);
+    const probeRows = rows.filter((row) => row.route === new URL(probeUrl).pathname && !row.ok);
+    if (!probeRows.some((row) => row.contract === 'unmapped:runtime:pageerror') ||
+        !probeRows.some((row) => row.contract === 'unmapped:assets:same-origin' && row.diagnostics.some((message) => message.includes(lateFailed.split('/').pop())))) {
+      throw new Error('Bible App late diagnostics lost in final aggregation');
+    }
+    console.log('Bible App late diagnostic capture: pageerror, HTTP 404, failed request retained across navigation.');
   } finally { await context.close(); }
 }
 
 async function go(page, state, base, route, vp) {
-  state.pageErrors.length = 0; state.consoleErrors.length = 0; state.badAssets.length = 0;
+  state.phase = 'navigate:' + route;
   const response = await page.goto(base + route, { waitUntil: 'domcontentloaded', timeout: 30000 });
   await page.waitForTimeout(500);
   rec(vp, route, 'document:status', response?.status() === 200, response?.status() ?? 'no response');
@@ -222,10 +422,8 @@ async function generic(page, state, route, vp) {
     });
     return { overflow: Math.max(0, root.scrollWidth - root.clientWidth), title: document.title.trim(), h1: h1?.textContent?.trim() || '' };
   });
-  rec(vp, route, 'runtime:pageerror', state.pageErrors.length === 0, state.pageErrors.join(' | '), state.pageErrors);
-  rec(vp, route, 'runtime:console-error', state.consoleErrors.length === 0, state.consoleErrors.join(' | '), state.consoleErrors);
-  rec(vp, route, 'assets:same-origin', state.badAssets.length === 0, state.badAssets.join(' | '));
-  rec(vp, route, 'layout:no-horizontal-overflow', facts.overflow <= 8, `${facts.overflow}px`);
+  state.phase = 'interact:' + route;
+  rec(vp, route, 'layout:no-horizontal-overflow', facts.overflow <= 1, `${facts.overflow}px`);
   rec(vp, route, 'document:title', facts.title.length >= 4, facts.title);
   rec(vp, route, 'document:h1', Boolean(facts.h1), facts.h1 || 'no visible h1');
 }
@@ -276,6 +474,84 @@ async function verifyLaunch(page, selector, expected, vp, route, name) {
   await popup?.close().catch(() => {});
 }
 
+// A document visit must let its actual glossary initialization settle before
+// the harness immediately leaves it. A fast Back is not a network-health test.
+// Do not waive cancellations or errors: failed readiness and captured requests
+// remain actionable. Only documents with the existing loader and a prose root
+// have this readiness obligation.
+async function settleVisitedGlossary(page, timeout = 10000) {
+  await page.waitForLoadState('load', { timeout });
+  const expected = await page.evaluate(() => {
+    const paths = [...document.scripts].map((script) => {
+      try { return new URL(script.src, location.href).pathname; } catch { return ''; }
+    });
+    return Boolean(document.querySelector('article,main[data-pagefind-body]') &&
+      (paths.includes('/js/glossary.js') ||
+       (paths.includes('/js/site.js') && document.querySelector('article'))));
+  });
+  if (!expected) return;
+  await page.waitForFunction(() => {
+    const r = window.__gbGlossaryRuntime;
+    return Boolean(r?.dict && r.policy && r.aliasToCanonical && r.regex);
+  }, undefined, { timeout });
+}
+
+// Exercise the production Home loader with controlled response completion,
+// not a mocked glossary runtime. A broken response must still fail closed.
+async function verifyVisitedGlossary(browser, base) {
+  for (const broken of [false, true]) {
+    const { context, page, state } = await setupContext(browser, VIEWPORTS[0], base);
+    let release;
+    const pending = new Promise((resolve) => { release = resolve; });
+    const jobs = [];
+    try {
+      await context.route((url) => url.origin === base &&
+        ['/data/glossary.json', '/data/glossary-policy.json'].includes(url.pathname), (route) => {
+        const job = (async () => {
+          await pending;
+          if (broken && new URL(route.request().url()).pathname === '/data/glossary.json') {
+            await route.fulfill({ status: 404, body: 'missing glossary fixture' });
+          } else {
+            await route.fulfill({ response: await route.fetch() });
+          }
+        })();
+        jobs.push(job);
+        return job;
+      });
+      await page.goto(base + ROUTES.app, { waitUntil: 'load' });
+      await Promise.all([
+        ...['/data/glossary.json', '/data/glossary-policy.json'].map((path) =>
+          page.waitForRequest((request) => request.url() === base + path)),
+        page.locator('.app-brand[href="/"]').click(),
+      ]);
+      await page.waitForLoadState('load');
+      assert.equal(await page.evaluate(() => Boolean(window.__gbGlossaryRuntime?.dict)), false,
+        'glossary fixture must hold the actual dictionary request');
+      // Both requests have started and are held at the transport boundary.
+      // Observe the bounded readiness result after releasing actual responses.
+      const readiness = settleVisitedGlossary(page, broken ? 2000 : 10000);
+      release();
+      await Promise.all(jobs);
+      if (broken) {
+        await assert.rejects(readiness, { name: 'TimeoutError' });
+        assert(state.events.some((event) => event.contract === 'assets:same-origin' &&
+          event.message === '404 /data/glossary.json'), 'broken dictionary diagnostic missing');
+      } else {
+        await readiness;
+        assert.equal(await page.evaluate(() => Boolean(window.__gbGlossaryRuntime?.dict)), true);
+        await page.goBack({ waitUntil: 'domcontentloaded' });
+        assert.equal(state.events.filter((event) => event.contract === 'assets:same-origin').length, 0,
+          'completed glossary requests must not be cancelled on Back');
+      }
+    } finally {
+      release();
+      await Promise.allSettled(jobs);
+      await context.close();
+    }
+  }
+  console.log('Bible App visited glossary: actual delayed data completes before Back; 404 fails readiness and remains captured.');
+}
+
 async function clickInternal(page, base, selector, expectedRoute, vp, source, name) {
   const loc = page.locator(selector).first();
   const visible = (await loc.count()) > 0 && await loc.isVisible().catch(() => false);
@@ -285,6 +561,7 @@ async function clickInternal(page, base, selector, expectedRoute, vp, source, na
   await loc.click({ timeout: 5000 }).catch((e) => rec(vp, source, `${name}:click`, false, e.message));
   await page.waitForURL((u) => u.origin === new URL(base).origin && u.pathname === expectedRoute, { timeout: 8000 }).catch(() => {});
   rec(vp, source, `${name}:route`, new URL(page.url()).pathname === expectedRoute, page.url());
+  if (new URL(page.url()).pathname === expectedRoute) await settleVisitedGlossary(page);
   await page.goBack({ waitUntil: 'domcontentloaded' }).catch(() => {});
   await page.waitForTimeout(300);
 }
@@ -310,6 +587,7 @@ async function auditHome(page, state, base, vp) {
   const visible = (await link.count()) > 0 && await link.isVisible().catch(() => false);
   rec(vp, route, 'home:app-entry-visible', visible, selector);
   if (visible) {
+    await settleVisitedGlossary(page);
     const r = await link.boundingBox();
     const minHeight = vp.mobile ? 44 : 24;
     rec(vp, route, 'home:app-entry-target-height', Boolean(r && r.height >= minHeight), r ? `${r.width}×${r.height}; minimum=${minHeight}` : 'no rect');
@@ -319,6 +597,7 @@ async function auditHome(page, state, base, vp) {
     rec(vp, route, 'home:app-entry-route', new URL(page.url()).pathname === ROUTES.app, page.url());
   }
   if (new URL(page.url()).pathname !== ROUTES.home) await page.goto(base + route, { waitUntil: 'domcontentloaded' });
+  await settleVisitedGlossary(page);
   await fullShot(page, vp, route);
 }
 
@@ -379,16 +658,21 @@ async function runViewport(browser, base, vp) {
     try { await task(); }
     catch (e) { rec(vp, page.url() || '<unknown>', 'audit:uncaught', false, e?.stack || e); }
   }
-  await context.close().catch(() => {});
+  state.phase = 'close-context';
+  await context.close();
+  results.push(...diagnosticRows(vp, base, state.events));
+  console.log(`Bible App ${vp.id}: offline Metrika script hits=${state.metrikaFixtureHits}`);
 }
 
 if (!existsSync(DIST)) throw new Error('dist/ missing; build production-like dist first');
+await verifyDistServer();
 await mkdir(REPORTS, { recursive: true });
 const { server, base } = await serve();
 let browser;
 try {
   browser = await launchBrowser();
   await verifyDiagnosticCapture(browser, base);
+  await verifyVisitedGlossary(browser, base);
   for (const vp of VIEWPORTS) await runViewport(browser, base, vp);
 } finally {
   await browser?.close().catch(() => {});
@@ -397,8 +681,8 @@ try {
 
 const failures = results.filter((r) => !r.ok);
 const passed = results.length - failures.length;
-const summary = { schemaVersion: 2, generatedAt: new Date().toISOString(), engine: ENGINE, routes: Object.values(ROUTES), viewports: VIEWPORTS, contracts: results.length, passed, failed: failures.length, failures, results };
-await writeFile(join(REPORTS, `bible-app-browser-${ENGINE}.json`), `${JSON.stringify(summary, null, 2)}\n`);
+const producerExit = failures.length ? 42 : 0;
+const summary = { schemaVersion: 3, identity, completed: true, producerExit, generatedAt: new Date().toISOString(), engine: ENGINE, routes: Object.values(ROUTES), viewports: VIEWPORTS, contracts: results.length, passed, failed: failures.length, failures, results };
 await writeFile(join(REPORTS, `bible-app-browser-${ENGINE}.md`), [
   `# Bible App deep browser contract — ${ENGINE}`, '',
   `- Contracts: **${passed}/${results.length} PASS**`, `- Failures: **${failures.length}**`, '',
@@ -406,4 +690,8 @@ await writeFile(join(REPORTS, `bible-app-browser-${ENGINE}.md`), [
 ].join('\n'));
 for (const f of failures) console.error(`FAIL [${f.viewport}] ${f.route} ${f.contract} :: ${f.detail}`);
 console.log(`BIBLE APP BROWSER ${ENGINE.toUpperCase()}: ${passed}/${results.length} PASS`);
-if (failures.length) process.exitCode = 1;
+const finalPath = join(REPORTS, `bible-app-browser-${ENGINE}.json`);
+const temporaryPath = `${finalPath}.${process.pid}.tmp`;
+await writeFile(temporaryPath, `${JSON.stringify(summary, null, 2)}\n`, { flag: 'wx' });
+await rename(temporaryPath, finalPath);
+process.exitCode = producerExit;

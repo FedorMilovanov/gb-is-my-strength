@@ -26,7 +26,10 @@
  /* Use the already displayed breadcrumb face in print. A cold 500 face
     triggered Chromium 158 repagination and dropped the final paper sheet. */
  .breadcrumb__current{font-weight:400}
- .reader-export-menu,html body [data-print-policy="exclude"],html body.np-u-preview > #npUniversalDemo,
+ /* The mobile fallback is a body-level clone of hidden rail controls.
+    It must not be repeated on every physical sheet. */
+ .reader-export-menu,html body .gb-mobile-fallback-controls,
+ html body [data-print-policy="exclude"],html body.np-u-preview > #npUniversalDemo,
  html body.np-u-preview #npW57SelectionToolbar,html body.np-u-preview #npW57EdgeLayer,
  html body.np-u-preview .np-u-central-overview[data-np-u-central-overview=true],
  html body.np-u-preview .np-u-central-contents,
@@ -106,4 +109,15 @@
     text-transform: none;
   }
   html body figure.gbs2-hero .gbs2-hero-cap i { display: none; }
+}
+
+/* This authored bilingual hymn spans two sheets. Native mobile print after a
+   screen flip can split the short English face despite break-inside: avoid.
+   Start the translation's original on its own sheet; leave other cards alone. */
+@media print {
+  html body .gill-hymn-card > .flip-card-inner > .flip-card-back,
+  html body .gill-hymn-card.flipped > .flip-card-inner > .flip-card-back {
+    break-before: page !important;
+    page-break-before: always !important;
+  }
 }

@@ -31,6 +31,9 @@ jobs:
       contents: read
     outputs:
       run_id: ${{ steps.resolve.outputs.run_id }}
+      run_attempt: ${{ steps.resolve.outputs.run_attempt }}
+      generic_artifact_id: ${{ steps.resolve.outputs.generic_artifact_id }}
+      tts_artifact_id: ${{ steps.resolve.outputs.tts_artifact_id }}
       control_plane_sha: ${{ steps.resolve.outputs.control_plane_sha }}
       recorder_ref: ${{ steps.resolve.outputs.recorder_ref }}
 
@@ -73,7 +76,25 @@ jobs:
             );
             assert.match(String(workflowRun.head_sha || ''), /^[a-f0-9]{40}$/, 'requested deploy run lacks an exact control-plane SHA');
 
+            const attempt = Number(workflowRun.run_attempt);
+            assert.ok(Number.isSafeInteger(attempt) && attempt > 0, 'resolved deploy attempt is invalid');
+            const artifacts = await github.paginate(github.rest.actions.listWorkflowRunArtifacts, {
+              owner: context.repo.owner, repo: context.repo.repo, run_id: requestedNumber, per_page: 100,
+            });
+            const names = ['release-live-deployment', 'tts-live-deployment'];
+            const modern = artifacts.some(a => names.some(name => a.name.startsWith(name + '-' + requestedNumber + '-')));
+            const ids = names.map(name => {
+              const exact = name + '-' + requestedNumber + (modern ? '-' + attempt : '');
+              const matches = artifacts.filter(a => a.name === exact);
+              assert.equal(matches.length, 1, 'expected one evidence artifact: ' + exact);
+              const a = matches[0];
+              assert.ok(Number.isSafeInteger(a.id) && a.id > 0 && !a.expired, 'invalid evidence artifact');
+              return a.id;
+            });
             core.setOutput('run_id', String(workflowRun.id));
+            core.setOutput('run_attempt', String(attempt));
+            core.setOutput('generic_artifact_id', String(ids[0]));
+            core.setOutput('tts_artifact_id', String(ids[1]));
             core.setOutput('control_plane_sha', workflowRun.head_sha);
             core.setOutput(
               'recorder_ref',
@@ -103,7 +124,8 @@ jobs:
       - name: Download exact-run generic release evidence
         uses: actions/download-artifact@3e5f45b2cfb9172054b4087a40e8e0b5a5461e7c # v8.0.1
         with:
-          name: release-live-deployment-${{ needs.resolve.outputs.run_id }}
+          artifact-ids: ${{ needs.resolve.outputs.generic_artifact_id }}
+          digest-mismatch: error
           path: ${{ runner.temp }}/deployment-witness/release
           run-id: ${{ needs.resolve.outputs.run_id }}
           github-token: ${{ github.token }}
@@ -111,7 +133,8 @@ jobs:
       - name: Download exact-run TTS capability evidence
         uses: actions/download-artifact@3e5f45b2cfb9172054b4087a40e8e0b5a5461e7c # v8.0.1
         with:
-          name: tts-live-deployment-${{ needs.resolve.outputs.run_id }}
+          artifact-ids: ${{ needs.resolve.outputs.tts_artifact_id }}
+          digest-mismatch: error
           path: ${{ runner.temp }}/deployment-witness/tts
           run-id: ${{ needs.resolve.outputs.run_id }}
           github-token: ${{ github.token }}
@@ -121,6 +144,9 @@ jobs:
         env:
           EXPECTED_DEPLOY_CONTROL_PLANE_SHA: ${{ needs.resolve.outputs.control_plane_sha }}
           TARGET_DEPLOY_RUN_ID: ${{ needs.resolve.outputs.run_id }}
+          TARGET_DEPLOY_RUN_ATTEMPT: ${{ needs.resolve.outputs.run_attempt }}
+          GENERIC_ARTIFACT_ID: ${{ needs.resolve.outputs.generic_artifact_id }}
+          TTS_ARTIFACT_ID: ${{ needs.resolve.outputs.tts_artifact_id }}
           WITNESS_DIRECTORY: ${{ runner.temp }}/deployment-witness
         with:
           script: |
@@ -136,6 +162,7 @@ jobs:
             });
             const workflowRun = response.data;
             assert.equal(Number(workflowRun.id), targetRunId, 'writer deploy run ID mismatch');
+            assert.equal(Number(workflowRun.run_attempt), Number(process.env.TARGET_DEPLOY_RUN_ATTEMPT), 'writer target deploy attempt changed');
             assert.equal(workflowRun.name, 'Deploy to GitHub Pages', 'writer target is not the Pages deploy workflow');
             assert.equal(workflowRun.status, 'completed', 'writer target deploy run is not completed');
             assert.equal(workflowRun.conclusion, 'success', 'writer target deploy run did not succeed');
@@ -157,4 +184,5 @@ jobs:
               core,
               workflowRun,
               witnessDirectory: process.env.WITNESS_DIRECTORY,
+              evidenceArtifactIds: { generic: Number(process.env.GENERIC_ARTIFACT_ID), tts: Number(process.env.TTS_ARTIFACT_ID) },
             });

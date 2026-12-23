@@ -2,7 +2,7 @@
   "id": "philippi",
   "names": {
     "ru": "Филиппы",
-    "he": "Φίλιπποι"
+    "gr": "Φίλιπποι"
   },
   "type": "city",
   "placements": {
@@ -45,7 +45,7 @@
     "Acts 16:12",
     "Acts 20:6",
     "Phil 1:1",
-    "1 Thes 2:2"
+    "1 Thess 2:2"
   ],
   "rank": 3
 }

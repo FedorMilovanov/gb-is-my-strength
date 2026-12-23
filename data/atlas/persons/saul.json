@@ -8,11 +8,14 @@
   "reign": {
     "start": -1050,
     "end": -1010,
-    "note": "традиц. 40 лет (Деян 13:21)"
+    "note": "традиц. 40 лет (Деян 13:21); после гибели при Гелвуе — Давид в Иудее (Иевосфей 2 года над Израилем, 2 Цар 2:8–10)"
   },
   "periodIds": [
     "judges",
     "united-kingdom"
   ],
-  "assessment": "mixed"
+  "assessment": "mixed",
+  "relations": {
+    "successor": "david"
+  }
 }

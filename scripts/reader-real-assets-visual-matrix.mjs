@@ -8,7 +8,7 @@ import { createServer } from 'node:http';
 import { readFile, mkdir, writeFile, stat } from 'node:fs/promises';
 import { dirname, extname, join, resolve, sep } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { execFileSync } from 'node:child_process';
+import { resolveSourceSha } from './lib/source-identity.mjs';
 import assert from 'node:assert/strict';
 import desktopContract from './lib/reader-desktop-contract.js';
 import { chromium, firefox, webkit } from 'playwright';
@@ -27,7 +27,7 @@ const routes=[
  ['baptist-index','/baptisty-rossii/'],
 ];
 const desktopRoutes=new Set(desktopContract.buildDesktopReaderContract().routes);
-const sha=process.env.GITHUB_SHA||execFileSync('git',['rev-parse','HEAD'],{cwd:ROOT,encoding:'utf8'}).trim();
+const sha=resolveSourceSha();
 const MIME={'.html':'text/html; charset=utf-8','.css':'text/css; charset=utf-8',
  '.js':'text/javascript; charset=utf-8','.mjs':'text/javascript; charset=utf-8',
  '.json':'application/json','.svg':'image/svg+xml','.png':'image/png',

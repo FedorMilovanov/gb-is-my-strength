@@ -120,6 +120,7 @@ export interface GenealogyData {
 export interface PersonNodeData extends Record<string, unknown> {
   name: string;
   hebrew?: string | null;
+  greek?: string | null;
   birthName?: string | null;
   altName?: string | null;
   lineage: Lineage;

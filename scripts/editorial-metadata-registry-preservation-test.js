@@ -5,7 +5,7 @@ const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const os = require('node:os');
 const path = require('node:path');
-const { mergeObservedRecord, observeRoute } = require('./lib/editorial-metadata');
+const { mergeObservedRecord, observeRoute, readRegistry } = require('./lib/editorial-metadata');
 const {
   validateRegistryV3,
   projectHtml,
@@ -154,6 +154,51 @@ for (let chapter = 1; chapter <= 5; chapter++) {
   const source = fs.readFileSync(path.join(__dirname, '..', 'src/components/nagornaya/chast-' + chapter, 'NagornayaChast' + chapter + 'MainShell.astro'), 'utf8');
   assert.match(source, /<p\b[^>]*data-editorial-slot="published"[^>]*>Опубликовано:\s*<time\b/, 'Nagornaya chapter ' + chapter + ' must declare the publication slot');
 }
+
+// Baptisty native body publication slots must agree with approved editorialPublishedAt
+// (both datetime and visible Russian label), while preserving Peterburg's separate
+// modified slot and Kod's approved label/instant separation.
+const MONTHS_RU = ['января', 'февраля', 'марта', 'апреля', 'мая', 'июня', 'июля', 'августа', 'сентября', 'октября', 'ноября', 'декабря'];
+function moscowCalendarLabel(iso) {
+  const d = new Date(Date.parse(iso) + 180 * 60 * 1000);
+  return {
+    ymd: d.toISOString().slice(0, 10),
+    ru: d.getUTCDate() + ' ' + MONTHS_RU[d.getUTCMonth()] + ' ' + d.getUTCFullYear(),
+  };
+}
+function assertVisiblePublishedSlotMatches(html, expectedIso, label) {
+  const match = String(html).match(/<time\b([^>]*\bdata-editorial-slot=["']published["'][^>]*)>([^<]*)<\/time>/i);
+  assert.ok(match, label + ': missing published slot time element');
+  const expected = moscowCalendarLabel(expectedIso);
+  const datetime = match[1].match(/\bdatetime=["']([^"']*)["']/i)?.[1]?.trim() || null;
+  const visible = match[2].replace(/\s+/g, ' ').trim();
+  assert.equal(datetime && datetime.slice(0, 10), expected.ymd, label + ': published datetime calendar date mismatch');
+  assert.equal(visible, expected.ru, label + ': published visible label mismatch');
+}
+const effectiveRegistry = readRegistry();
+for (const [route, file] of [
+  ['/baptisty-rossii/noch-na-kure/', 'BaptistyRossiiNochNaKureBody.astro'],
+  ['/baptisty-rossii/yuzhnaya-shtunda/', 'BaptistyRossiiYuzhnayaShtundaBody.astro'],
+  ['/baptisty-rossii/dva-sezda-1884/', 'BaptistyRossiiDvaSezda1884Body.astro'],
+  ['/baptisty-rossii/peterburgskaya-liniya/', 'BaptistyRossiiPeterburgskayaLiniyaBody.astro'],
+  ['/baptisty-rossii/goneniya-i-sovest/', 'BaptistyRossiiGoneniyaISovestBody.astro'],
+  ['/baptisty-rossii/sovetskaya-noch/', 'BaptistyRossiiSovetskayaNochBody.astro'],
+  ['/baptisty-rossii/vsehib-1944/', 'BaptistyRossiiVsehib1944Body.astro'],
+  ['/baptisty-rossii/iniciativnaya-gruppa/', 'BaptistyRossiiIniciativnayaGruppaBody.astro'],
+  ['/baptisty-rossii/podpolnaya-pechat/', 'BaptistyRossiiPodpolnayaPechatBody.astro'],
+  ['/baptisty-rossii/spravochnik/', 'BaptistyRossiiSpravochnikBody.astro'],
+]) {
+  const body = fs.readFileSync(path.join(__dirname, '..', 'src/components/baptisty-rossii', file), 'utf8');
+  assertVisiblePublishedSlotMatches(body, effectiveRegistry.records[route].editorialPublishedAt, route);
+}
+assert.throws(
+  () => assertVisiblePublishedSlotMatches(
+    '<time datetime="2026-06-13" data-editorial-slot="published">13 июня 2026</time>',
+    '2026-06-06T00:00:00+03:00',
+    'baptisty-negative-fixture'
+  ),
+  /published datetime calendar date mismatch|published visible label mismatch/
+);
 
 const now = Date.parse('2026-08-01T00:00:00.000Z');
 assert.deepEqual(validateRegistryV3(fixtureRegistry(), { now }), []);

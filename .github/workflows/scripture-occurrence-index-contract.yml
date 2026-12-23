@@ -18,6 +18,11 @@ on:
       - "scripts/lib/route-source-contract.js"
       - "scripts/build-scripture-occurrence-index.mjs"
       - "scripts/scripture-occurrence-index-contract.mjs"
+      - "scripts/search-scripture-alias-parity-contract.mjs"
+      - "scripts/search-scripture-occurrence-card-contract.mjs"
+      - "scripts/search-scripture-index-resilience-contract.mjs"
+      - "scripts/search-scripture-declared-reference-coverage-contract.mjs"
+      - "js/search.js"
       - ".github/workflows/scripture-occurrence-index-contract.yml"
   push:
     branches: [main]
@@ -35,6 +40,11 @@ on:
       - "scripts/lib/route-source-contract.js"
       - "scripts/build-scripture-occurrence-index.mjs"
       - "scripts/scripture-occurrence-index-contract.mjs"
+      - "scripts/search-scripture-alias-parity-contract.mjs"
+      - "scripts/search-scripture-occurrence-card-contract.mjs"
+      - "scripts/search-scripture-index-resilience-contract.mjs"
+      - "scripts/search-scripture-declared-reference-coverage-contract.mjs"
+      - "js/search.js"
       - ".github/workflows/scripture-occurrence-index-contract.yml"
   workflow_dispatch:
 
@@ -68,6 +78,22 @@ jobs:
           node --check scripts/scripture-occurrence-index-contract.mjs
           node scripts/build-scripture-occurrence-index.mjs --check
           node scripts/scripture-occurrence-index-contract.mjs
+      - name: Validate consumer alias parity for the Scripture scope
+        run: |
+          node --check scripts/search-scripture-alias-parity-contract.mjs
+          node scripts/search-scripture-alias-parity-contract.mjs
+      - name: Validate occurrence cards agree with their destinations
+        run: |
+          node --check scripts/search-scripture-occurrence-card-contract.mjs
+          node scripts/search-scripture-occurrence-card-contract.mjs
+      - name: Validate every declared Scripture reference reaches the reader
+        run: |
+          node --check scripts/search-scripture-declared-reference-coverage-contract.mjs
+          node scripts/search-scripture-declared-reference-coverage-contract.mjs
+      - name: Validate Scripture index loader resilience
+        run: |
+          node --check scripts/search-scripture-index-resilience-contract.mjs
+          node scripts/search-scripture-index-resilience-contract.mjs
       - name: Build production-like publication witness
         run: npm run strangler:build:production-like
       - name: Validate route text and anchors in dist
@@ -114,6 +140,10 @@ jobs:
         uses: actions/setup-node@820762786026740c76f36085b0efc47a31fe5020 # v7.0.0
         with:
           node-version: '22.23.4'
+
+      - name: Install immutable dependencies for the source contract
+        if: steps.pr-branch.outputs.exists == 'true'
+        run: npm ci --ignore-scripts
 
       - name: Snapshot machine writer lease
         run: node scripts/writer-lease.mjs snapshot

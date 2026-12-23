@@ -18,6 +18,10 @@
     }
   ],
   "needsReview": true,
+  "sameAs": {
+    "wikidata": "Q55634648",
+    "pleiades": "https://pleiades.stoa.org/places/858395098"
+  },
   "notes": "no-match: Талл эль-Хаммам — археологический сайт, КАНДИДАТ Содома (северная теория); тождество не установлено — связь живёт в identifications места sodom, не в sameAs | review-hold: идентификация с Содомом — громкая, но оспариваемая (северная теория); ждёт GEO-DOSSIER | geo: Tall el-Hammam, Иордания (раскопки Collins) (manualGeo, уровень B)",
   "geo": {
     "lat": 31.8397,

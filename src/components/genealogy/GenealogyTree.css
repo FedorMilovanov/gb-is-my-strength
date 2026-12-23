@@ -20,6 +20,9 @@
   --genealogy-soft-surface: rgba(91,67,38,.055);
   --genealogy-section-text: #5f5345;
   --genealogy-disputed-text: #7a332d;
+  --genealogy-female-bg: rgba(140,52,80,.10);
+  --genealogy-female-text: #8c3450;
+  --genealogy-female-border: rgba(140,52,80,.30);
   --genealogy-reviewed: #42652f;
   --genealogy-reviewed-border: #8ba878;
   --genealogy-interpretive: #7a5420;
@@ -66,6 +69,9 @@ html.dark .genealogy-app {
   --genealogy-soft-surface: rgba(255,255,255,.05);
   --genealogy-section-text: #d8c8a8;
   --genealogy-disputed-text: #f0b4aa;
+  --genealogy-female-bg: rgba(200,100,140,.14);
+  --genealogy-female-text: #e6a3b5;
+  --genealogy-female-border: rgba(200,100,140,.28);
   --genealogy-reviewed: #d8efc1;
   --genealogy-reviewed-border: #66834f;
   --genealogy-interpretive: #f1cf97;
@@ -239,13 +245,14 @@ html.dark .genealogy-app {
 @keyframes genealogy-slide-in-right { from { transform: translateX(100%); opacity: 0; } to { transform: translateX(0); opacity: 1; } }
 @keyframes genealogy-fade-in { from { opacity: 0; } to { opacity: 1; } }
 @media (max-width: 639px) {
-  .genealogy-toolbar { padding: 8px; }
+  .genealogy-toolbar { padding: 6px; gap: 6px; }
   .genealogy-primary-tools button { font-size: 12px; padding: 8px; }
   .genealogy-primary-tools input { font-size: 14px; }
   .genealogy-app .react-flow__minimap { display: none; }
   .genealogy-app .genealogy-minimap-toggle { display: flex; }
   .genealogy-app[data-minimap-open="true"] .react-flow__minimap { display: block; }
-  .genealogy-filter-tools button, .genealogy-filter-tools select { font-size: 12px; }
+  .genealogy-filter-tools { grid-column: 1 / -1; gap: 2px; padding: 2px; }
+  .genealogy-filter-tools button, .genealogy-filter-tools select { font-size: 10.5px; padding: 8px 4px; }
 }
 @media (prefers-reduced-motion: reduce) {
   .genealogy-app *, .genealogy-app *::before, .genealogy-app *::after { animation: none; transition: none; scroll-behavior: auto; }

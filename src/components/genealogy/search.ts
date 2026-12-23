@@ -107,5 +107,5 @@ export function genealogySearchOptionContext(person: Person): string {
 }
 
 export function genealogySearchOptionLabel(person: Person): string {
-  return `${person.name.ru} — ${genealogySearchOptionContext(person)}`;
+  return `${person.name.ru} ${genealogySearchOptionContext(person)}`;
 }

@@ -91,15 +91,13 @@ export function derivePullRequestDiffAuthority({
 export function listRangeFiles(base, head, cwd = ROOT) {
   verifyCommit(base, 'Effective base', cwd);
   verifyCommit(head, 'Effective head', cwd);
-  const output = git([
-    'diff',
-    '--name-only',
-    '--diff-filter=ACMRD',
-    base,
-    head,
-    '--',
-  ], cwd);
-  return output ? output.split('\n').filter(Boolean).sort() : [];
+  // Ownership includes both ends of a rename and every changed file type.
+  // NUL-delimited raw paths avoid Git quoting and whitespace loss.
+  const output = execFileSync('git', [
+    'diff', '--no-renames', '--name-only', '-z', base, head, '--',
+  ], { cwd, timeout: 30_000, stdio: ['ignore', 'pipe', 'pipe'] });
+  return new TextDecoder('utf-8', { fatal: true, ignoreBOM: true })
+    .decode(output).split('\0').filter(Boolean).sort();
 }
 
 export function mergeBase(base, head, cwd = ROOT) {
@@ -107,6 +105,23 @@ export function mergeBase(base, head, cwd = ROOT) {
   verifyCommit(head, 'PR head', cwd);
   const resolved = git(['merge-base', base, head], cwd);
   return requireSha(resolved, 'Computed merge-base');
+}
+
+// All candidate evidence comes from one immutable pair of commits. Fetch an
+// exact missing object, never substitute a moving branch or a PR-files page.
+export function resolveCandidateOwnership({ liveBaseSha, headSha, cwd = ROOT, fetchMissing = false }) {
+  const base = requireSha(liveBaseSha, 'Ownership live base');
+  const head = requireSha(headSha, 'Ownership candidate head');
+  verifyCommit(base, 'Ownership live base', cwd);
+  try {
+    verifyCommit(head, 'Ownership candidate head', cwd);
+  } catch (error) {
+    if (!fetchMissing) throw error;
+    git(['fetch', '--no-tags', '--no-write-fetch-head', '--no-recurse-submodules', 'origin', head], cwd);
+    verifyCommit(head, 'Ownership candidate head', cwd);
+  }
+  const effectiveBaseSha = mergeBase(base, head, cwd);
+  return Object.freeze({ effectiveBaseSha, headSha: head, files: listRangeFiles(effectiveBaseSha, head, cwd) });
 }
 
 export function resolvePullRequestDiffAuthority({
@@ -156,6 +171,21 @@ export function resolvePullRequestDiffAuthority({
     mergeBaseSha,
     payloadBaseSha,
   });
+  const checkoutSha = requireSha(git(['rev-parse', 'HEAD'], cwd), 'Actual checkout SHA');
+  // GitHub may regenerate its synthetic merge commit without changing its
+  // ordered base/head parents or the checked-out tree. Preserve the exact
+  // source identity proof while ignoring commit metadata-only differences.
+  const mergeRefTreeSha = requireSha(git(['rev-parse', `${mergeRefSha}^{tree}`], cwd), 'PR merge ref tree SHA');
+  const checkoutTreeSha = requireSha(git(['rev-parse', `${checkoutSha}^{tree}`], cwd), 'Actual checkout tree SHA');
+  const checkoutParents = git(['rev-list', '--parents', '-n', '1', checkoutSha], cwd).split(/\s+/).slice(1);
+  if (checkoutSha !== mergeRefSha && (
+    checkoutParents.length !== mergeParents.length ||
+    checkoutParents.some((parent, index) => parent !== mergeParents[index]) ||
+    checkoutTreeSha !== mergeRefTreeSha
+  )) {
+    throw new Error(`Actual checkout ${checkoutSha} does not match checked PR merge ref ${mergeRefSha}: ordered parents or tree differ`);
+  }
+  const checkoutEquivalence = checkoutSha === mergeRefSha ? 'exact-commit' : 'same-parents-and-tree';
   const changedFiles = listRangeFiles(authority.effectiveBaseSha, authority.headSha, cwd);
 
   return Object.freeze({
@@ -163,6 +193,10 @@ export function resolvePullRequestDiffAuthority({
     baseRef: target,
     prNumber: number,
     mergeRefSha,
+    checkoutSha,
+    mergeRefTreeSha,
+    checkoutTreeSha,
+    checkoutEquivalence,
     changedFiles,
   });
 }
@@ -197,6 +231,10 @@ function runCli(env = process.env) {
   console.log(`  live target:    ${authority.liveBaseSha}`);
   console.log(`  current head:   ${authority.headSha}`);
   console.log(`  checked merge:  ${authority.mergeRefSha}`);
+  console.log(`  actual checkout: ${authority.checkoutSha}`);
+  console.log(`  checked tree:    ${authority.mergeRefTreeSha}`);
+  console.log(`  checkout tree:   ${authority.checkoutTreeSha}`);
+  console.log(`  checkout proof:  ${authority.checkoutEquivalence}`);
   console.log(`  effective base: ${authority.effectiveBaseSha}`);
   console.log(`  payload stale:  ${authority.payloadBaseStale ? 'yes (ignored for ownership)' : 'no'}`);
   console.log(`  feature files:  ${authority.changedFiles.length}`);
