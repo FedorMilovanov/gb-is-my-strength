@@ -226,9 +226,26 @@ function GenealogyTreeContent({ persons, eras, relations = [] }: GenealogyTreePr
   const fitOverview = useCallback(() => {
     const ids = overviewIds(laidNodes);
     if (!rfInstance.current || !canvasSize.width || !canvasSize.height) return;
-    const viewport = fitGenealogyView(laidNodes.filter(n => ids.has(n.id)), canvasSize.width, canvasSize.height);
+    const anchors = laidNodes.filter(n => ids.has(n.id));
+    let viewport = fitGenealogyView(anchors, canvasSize.width, canvasSize.height);
+    // Fit the same L0-only reflow that the cards will render. Usually the
+    // extrema stay unchanged; the bounded iteration also handles a family
+    // where its final anchor itself needs a collision-free projected position.
+    for (let attempt = 0; attempt < 4; attempt += 1) {
+      const projection = projectGenealogy(laidNodes, laidEdges, viewport.zoom, [], goldenPath);
+      const positioned = anchors.map(node => {
+        const center = projection.positions.get(node.id);
+        return center ? { ...node, position: { x: center.x - NODE_W / 2, y: center.y - NODE_H / 2 } } : node;
+      });
+      const next = fitGenealogyView(positioned, canvasSize.width, canvasSize.height);
+      if (Math.abs(next.zoom - viewport.zoom) < 0.00001) {
+        viewport = next;
+        break;
+      }
+      viewport = next;
+    }
     void rfInstance.current.setViewport(viewport, { duration: 0 });
-  }, [laidNodes, canvasSize]);
+  }, [laidNodes, laidEdges, goldenPath, canvasSize]);
 
   // Search, filters and resize share one camera decision. In particular, a
   // search that clears an excluding filter must not race a second fit command.
@@ -296,7 +313,10 @@ function GenealogyTreeContent({ persons, eras, relations = [] }: GenealogyTreePr
         // Keep ReactFlow's measured node box stable across semantic zoom. The
         // compact card is centred inside it and may overflow visually, which
         // prevents the 154-node ResizeObserver set from thrashing on zoom.
-        position: { x: center.x - NODE_W / 2, y: center.y - NODE_H / 2 },
+        position: (() => {
+          const projectedCenter = projection.positions.get(n.id) ?? center;
+          return { x: projectedCenter.x - NODE_W / 2, y: projectedCenter.y - NODE_H / 2 };
+        })(),
         width: NODE_W,
         height: NODE_H,
         style: { width: NODE_W, height: NODE_H, pointerEvents: semanticHidden ? 'none' : 'auto' },
