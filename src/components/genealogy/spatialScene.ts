@@ -531,25 +531,33 @@ export interface Tribes12Scene {
   sons: TribeNode[];
   priestlyChain: Person[];
   messianicPreview: Person[];
+  landscapeLayout: boolean;
   bounds: { minX: number; minY: number; maxX: number; maxY: number };
 }
 
 export function buildTribes12Scene(
   persons: readonly Person[],
   relations: readonly RuntimeGenealogyRelation[],
-  compactLayout = false,
+  layoutArg: boolean | SpatialStageMode = 'desktop',
 ): Tribes12Scene | null {
+  const layoutMode: SpatialStageMode =
+    typeof layoutArg === 'boolean' ? (layoutArg ? 'portrait' : 'desktop') : layoutArg;
+  const compactLayout = layoutMode === 'portrait';
+  const landscapeLayout = layoutMode === 'landscape';
+
   const byId = new Map(persons.map(p => [p.id, p]));
   const jacob = byId.get('jacob');
   if (!jacob) return null;
 
   const jacobCenter = compactLayout
     ? { cx: 0, cy: -410, r: 74 }
-    : { cx: -56, cy: 10, r: 106 };
+    : landscapeLayout
+      ? { cx: 74, cy: 96, r: 66 }
+      : { cx: -56, cy: 10, r: 106 };
   const radiusX = 338;
   const radiusY = 294;
-  const nodeW = compactLayout ? 174 : 168;
-  const nodeH = compactLayout ? 76 : 74;
+  const nodeW = compactLayout ? 174 : landscapeLayout ? 156 : 168;
+  const nodeH = compactLayout ? 76 : landscapeLayout ? 70 : 74;
 
   const sons: TribeNode[] = [];
   for (let i = 0; i < TRIBES_SPEC.length; i++) {
@@ -565,6 +573,14 @@ export function buildTribes12Scene(
       const row = i % 6;
       const x = col === 0 ? -186 : 12;
       const y = -308 + row * 90;
+      cx = x + nodeW / 2;
+      cy = y + nodeH / 2;
+      angle = Math.atan2(cy - jacobCenter.cy, cx - jacobCenter.cx);
+    } else if (landscapeLayout) {
+      const col = i % 6;
+      const row = Math.floor(i / 6);
+      const x = 186 + col * 172;
+      const y = 14 + row * 94;
       cx = x + nodeW / 2;
       cy = y + nodeH / 2;
       angle = Math.atan2(cy - jacobCenter.cy, cx - jacobCenter.cx);
@@ -613,9 +629,12 @@ export function buildTribes12Scene(
     sons,
     priestlyChain,
     messianicPreview,
+    landscapeLayout,
     bounds: compactLayout
       ? { minX: -202, minY: -512, maxX: 202, maxY: 526 }
-      : { minX: -486, minY: -452, maxX: 662, maxY: 458 },
+      : landscapeLayout
+        ? { minX: -12, minY: -48, maxX: 1694, maxY: 212 }
+        : { minX: -486, minY: -452, maxX: 662, maxY: 458 },
   };
 }
 
@@ -1127,53 +1146,170 @@ export function buildAbrahamFamilyScene(
 
 // ── L1: Generic / Gospel Cluster Scene ──
 
+export interface ClusterBranchEdge {
+  fromId: string;
+  toId: string;
+  role: 'father' | 'mother';
+  path: string;
+  relation: RuntimeGenealogyRelation | null;
+  badgeX: number;
+  badgeY: number;
+}
+
 export interface ClusterBranchScene {
   cluster: ResolvedSpatialCluster;
   mode: 'gospel' | 'grid';
+  stageMode: SpatialStageMode;
   cards: Array<{ person: Person; x: number; y: number; w: number; h: number; order: number; ref?: string }>;
-  edges: Array<{ fromId: string; toId: string; role: 'father' | 'mother' }>;
+  edges: ClusterBranchEdge[];
+  bounds: { minX: number; minY: number; maxX: number; maxY: number };
 }
 
 export function buildClusterBranchScene(
   cluster: ResolvedSpatialCluster,
   persons: readonly Person[],
+  stageMode: SpatialStageMode = 'desktop',
+  relations: readonly RuntimeGenealogyRelation[] = [],
 ): ClusterBranchScene {
+  const memberSet = new Set(cluster.members.map(m => m.id));
+
+  const computeSceneBounds = (
+    cards: ClusterBranchScene['cards'],
+  ): ClusterBranchScene['bounds'] => {
+    if (cards.length === 0) {
+      return stageMode === 'portrait'
+        ? { minX: -186, minY: -92, maxX: 186, maxY: 140 }
+        : stageMode === 'landscape'
+          ? { minX: -20, minY: -78, maxX: 520, maxY: 160 }
+          : { minX: -320, minY: -96, maxX: 320, maxY: 160 };
+    }
+    const padX = stageMode === 'portrait' ? 14 : 44;
+    const minX = Math.min(...cards.map(c => c.x)) - padX;
+    const maxX = Math.max(...cards.map(c => c.x + c.w)) + padX;
+    const minY = Math.min(...cards.map(c => c.y)) - (stageMode === 'landscape' ? 68 : 92);
+    const maxY = Math.max(...cards.map(c => c.y + c.h)) + (stageMode === 'landscape' ? 28 : 48);
+    if (stageMode === 'portrait') {
+      return {
+        minX: Math.min(minX, -184),
+        minY,
+        maxX: Math.max(maxX, 184),
+        maxY,
+      };
+    }
+    return { minX, minY, maxX, maxY };
+  };
+
   if (cluster.l1Kind === 'gospel-matthew' || cluster.l1Kind === 'gospel-luke') {
     const seqId = cluster.l1Kind === 'gospel-matthew' ? 'matthew' : 'luke';
     const comparison = getGospelComparison([...persons], 'full');
     const line = comparison.lines.find(l => l.id === seqId);
     const byId = new Map(persons.map(p => [p.id, p]));
-    const entries = line?.entries ?? [];
-    const cols = entries.length > 48 ? 4 : 3;
-    const colW = 220;
-    const rowH = 88;
-    const perCol = Math.ceil(entries.length / cols);
-    const cards = entries.flatMap((entry, idx) => {
-      const person = byId.get(entry.personId);
-      if (!person) return [];
-      const col = Math.floor(idx / perCol);
-      const row = idx % perCol;
-      return [{
-        person,
-        x: (col - (cols - 1) / 2) * (colW + 26) - colW / 2,
-        y: row * rowH,
-        w: colW,
-        h: 66,
-        order: idx + 1,
-        ref: entry.ref ?? person.ref,
-      }];
-    });
-    const edges = cards.slice(0, -1).map((c, idx) => ({
-      fromId: c.person.id,
-      toId: cards[idx + 1].person.id,
-      role: 'father' as const,
-    }));
-    return { cluster, mode: 'gospel', cards, edges };
+    const allEntries = (line?.entries ?? []).map((entry, idx) => ({ entry, canonicalOrder: idx + 1 }));
+    const filteredEntries = allEntries.filter(item => memberSet.has(item.entry.personId));
+
+    const cards: ClusterBranchScene['cards'] = [];
+    if (stageMode === 'portrait') {
+      const cols = filteredEntries.length <= 1 ? 1 : 2;
+      const cardW = 166;
+      const cardH = 68;
+      const gapX = 16;
+      const gapY = 22;
+      const totalW = cols * cardW + (cols - 1) * gapX;
+      filteredEntries.forEach((item, idx) => {
+        const person = byId.get(item.entry.personId);
+        if (!person) return;
+        const row = Math.floor(idx / cols);
+        const col = idx % cols;
+        cards.push({
+          person,
+          x: -totalW / 2 + col * (cardW + gapX),
+          y: row * (cardH + gapY),
+          w: cardW,
+          h: cardH,
+          order: item.canonicalOrder,
+          ref: item.entry.ref ?? person.ref,
+        });
+      });
+    } else if (stageMode === 'landscape') {
+      const cardW = 162;
+      const cardH = 66;
+      const gapX = 20;
+      const gapY = 22;
+      filteredEntries.forEach((item, idx) => {
+        const person = byId.get(item.entry.personId);
+        if (!person) return;
+        const col = Math.floor(idx / 2);
+        const row = idx % 2;
+        cards.push({
+          person,
+          x: col * (cardW + gapX),
+          y: row * (cardH + gapY),
+          w: cardW,
+          h: cardH,
+          order: item.canonicalOrder,
+          ref: item.entry.ref ?? person.ref,
+        });
+      });
+    } else {
+      const cols = filteredEntries.length <= 6
+        ? Math.max(1, Math.min(3, filteredEntries.length))
+        : filteredEntries.length > 48
+          ? 4
+          : 3;
+      const colW = 220;
+      const rowH = 88;
+      const perCol = Math.max(1, Math.ceil(filteredEntries.length / cols));
+      filteredEntries.forEach((item, idx) => {
+        const person = byId.get(item.entry.personId);
+        if (!person) return;
+        const col = Math.floor(idx / perCol);
+        const row = idx % perCol;
+        cards.push({
+          person,
+          x: (col - (cols - 1) / 2) * (colW + 26) - colW / 2,
+          y: row * rowH,
+          w: colW,
+          h: 66,
+          order: item.canonicalOrder,
+          ref: item.entry.ref ?? person.ref,
+        });
+      });
+    }
+
+    const edges: ClusterBranchEdge[] = [];
+    for (let idx = 0; idx < cards.length - 1; idx++) {
+      const from = cards[idx];
+      const to = cards[idx + 1];
+      const sameCol = Math.abs(from.x - to.x) < 12;
+      const x1 = sameCol ? from.x + from.w / 2 : from.x + from.w;
+      const y1 = sameCol ? from.y + from.h : from.y + from.h / 2;
+      const x2 = sameCol ? to.x + to.w / 2 : to.x;
+      const y2 = sameCol ? to.y : to.y + to.h / 2;
+      const path = sameCol
+        ? `M ${x1} ${y1} L ${x2} ${y2}`
+        : `M ${x1} ${y1} C ${(x1 + x2) / 2} ${y1}, ${(x1 + x2) / 2} ${y2}, ${x2} ${y2}`;
+      edges.push({
+        fromId: from.person.id,
+        toId: to.person.id,
+        role: 'father',
+        path,
+        relation: null,
+        badgeX: (x1 + x2) / 2,
+        badgeY: (y1 + y2) / 2,
+      });
+    }
+    return {
+      cluster,
+      mode: 'gospel',
+      stageMode,
+      cards,
+      edges,
+      bounds: computeSceneBounds(cards),
+    };
   }
 
   // Topological / chronological tiering within cluster
   const members = [...cluster.members];
-  const memberSet = new Set(members.map(m => m.id));
   const depth = new Map<string, number>();
   const byId = new Map(members.map(m => [m.id, m]));
   const getDepth = (id: string, stack = new Set<string>()): number => {
@@ -1197,42 +1333,149 @@ export function buildClusterBranchScene(
     byTier.set(d, [...(byTier.get(d) ?? []), m]);
   }
 
-  const maxPerRow = 5;
-  const cardW = 186;
-  const cardH = 72;
-  const gapX = 24;
-  const gapY = 40;
-  let currentY = 0;
   const cards: ClusterBranchScene['cards'] = [];
+  const cardById = new Map<string, ClusterBranchScene['cards'][number]>();
   const tiers = [...byTier.keys()].sort((a, b) => a - b);
   let order = 1;
-  for (const tier of tiers) {
-    const rowMembers = byTier.get(tier) ?? [];
-    for (let start = 0; start < rowMembers.length; start += maxPerRow) {
-      const slice = rowMembers.slice(start, start + maxPerRow);
-      const totalW = slice.length * cardW + (slice.length - 1) * gapX;
-      slice.forEach((person, idx) => {
-        cards.push({
-          person,
-          x: -totalW / 2 + idx * (cardW + gapX),
-          y: currentY,
-          w: cardW,
-          h: cardH,
-          order: order++,
-          ref: person.ref,
+
+  if (stageMode === 'landscape') {
+    const cardW = 162;
+    const cardH = 66;
+    const gapX = 24;
+    const gapY = 22;
+    let currentX = 0;
+    for (const tier of tiers) {
+      const colMembers = byTier.get(tier) ?? [];
+      for (let start = 0; start < colMembers.length; start += 2) {
+        const slice = colMembers.slice(start, start + 2);
+        slice.forEach((person, rowIdx) => {
+          const card = {
+            person,
+            x: currentX,
+            y: rowIdx * (cardH + gapY),
+            w: cardW,
+            h: cardH,
+            order: order++,
+            ref: person.ref,
+          };
+          cards.push(card);
+          cardById.set(person.id, card);
         });
-      });
-      currentY += cardH + gapY;
+        currentX += cardW + gapX;
+      }
+    }
+  } else {
+    const isPortrait = stageMode === 'portrait';
+    const maxPerRow = isPortrait ? 2 : members.length > 24 ? 7 : 5;
+    const cardW = isPortrait ? 166 : members.length > 24 ? 178 : 186;
+    const cardH = isPortrait ? 70 : members.length > 24 ? 68 : 72;
+    const gapX = isPortrait ? 16 : members.length > 24 ? 20 : 24;
+    const gapY = isPortrait ? 26 : members.length > 24 ? 36 : 42;
+    let currentY = 0;
+    for (const tier of tiers) {
+      const rowMembers = byTier.get(tier) ?? [];
+      for (let start = 0; start < rowMembers.length; start += maxPerRow) {
+        const slice = rowMembers.slice(start, start + maxPerRow);
+        const totalW = slice.length * cardW + (slice.length - 1) * gapX;
+        slice.forEach((person, idx) => {
+          const card = {
+            person,
+            x: -totalW / 2 + idx * (cardW + gapX),
+            y: currentY,
+            w: cardW,
+            h: cardH,
+            order: order++,
+            ref: person.ref,
+          };
+          cards.push(card);
+          cardById.set(person.id, card);
+        });
+        currentY += cardH + gapY;
+      }
     }
   }
 
-  const edges: ClusterBranchScene['edges'] = [];
+  const edges: ClusterBranchEdge[] = [];
+  const usedBadges: Array<{ x: number; y: number }> = [];
+  const placeEdgeBadge = (ix: number, iy: number): { x: number; y: number } => {
+    let bx = ix;
+    let by = iy;
+    for (let step = 0; step < 8; step++) {
+      const collides = usedBadges.some(pt => Math.abs(pt.x - bx) < 22 && Math.abs(pt.y - by) < 22)
+        || cards.some(c => bx > c.x - 10 && bx < c.x + c.w + 10 && by > c.y - 10 && by < c.y + c.h + 10);
+      if (!collides) break;
+      if (stageMode === 'landscape') {
+        by = iy + (step % 2 === 0 ? 1 : -1) * Math.ceil((step + 1) / 2) * 18;
+      } else {
+        bx = ix + (step % 2 === 0 ? 1 : -1) * Math.ceil((step + 1) / 2) * 22;
+      }
+    }
+    usedBadges.push({ x: bx, y: by });
+    return { x: bx, y: by };
+  };
+
   for (const m of members) {
-    if (m.father && memberSet.has(m.father)) edges.push({ fromId: m.father, toId: m.id, role: 'father' });
-    if (m.mother && memberSet.has(m.mother)) edges.push({ fromId: m.mother, toId: m.id, role: 'mother' });
+    for (const role of ['father', 'mother'] as const) {
+      const parentId = m[role];
+      if (!parentId || !memberSet.has(parentId)) continue;
+      const from = cardById.get(parentId);
+      const to = cardById.get(m.id);
+      if (!from || !to) continue;
+      const rel = relations.find(
+        r => r.kind === 'parent' && r.from === parentId && r.to === m.id && r.role === role,
+      ) ?? null;
+
+      let path: string;
+      let idealX: number;
+      let idealY: number;
+
+      if (stageMode === 'landscape') {
+        const x1 = from.x + from.w;
+        const y1 = from.y + from.h / 2 + (role === 'mother' ? 6 : 0);
+        const x2 = to.x;
+        const y2 = to.y + to.h / 2 + (role === 'mother' ? 6 : 0);
+        const midX = Math.round((x1 + x2) / 2);
+        path = Math.abs(from.x - to.x) < 10
+          ? `M ${from.x + from.w / 2} ${from.y + from.h} L ${to.x + to.w / 2} ${to.y}`
+          : `M ${x1} ${y1} L ${midX} ${y1} L ${midX} ${y2} L ${x2} ${y2}`;
+        idealX = Math.abs(from.x - to.x) < 10 ? to.x + to.w / 2 : midX;
+        idealY = Math.round((y1 + y2) / 2);
+      } else {
+        const x1 = from.x + from.w / 2 + (role === 'mother' ? 10 : -10);
+        const y1 = from.y + from.h;
+        const x2 = to.x + to.w / 2 + (role === 'mother' ? 10 : -10);
+        const y2 = to.y;
+        const busY = y2 >= y1
+          ? Math.round(y2 - 14)
+          : Math.round((y1 + y2) / 2);
+        path = y2 >= y1
+          ? `M ${x1} ${y1} L ${x1} ${busY} L ${x2} ${busY} L ${x2} ${y2}`
+          : `M ${from.x + from.w} ${from.y + from.h / 2} L ${to.x} ${to.y + to.h / 2}`;
+        idealX = x2;
+        idealY = y2 >= y1 ? busY : Math.round((from.y + to.y) / 2);
+      }
+
+      const pos = rel && members.length <= 28 ? placeEdgeBadge(idealX, idealY) : { x: idealX, y: idealY };
+      edges.push({
+        fromId: parentId,
+        toId: m.id,
+        role,
+        path,
+        relation: rel,
+        badgeX: pos.x,
+        badgeY: pos.y,
+      });
+    }
   }
 
-  return { cluster, mode: 'grid', cards, edges };
+  return {
+    cluster,
+    mode: 'grid',
+    stageMode,
+    cards,
+    edges,
+    bounds: computeSceneBounds(cards),
+  };
 }
 
 // ── Spatial Navigation State Machine (L0 → L1 → L2 → Back) ──
