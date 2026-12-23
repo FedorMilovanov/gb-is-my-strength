@@ -313,10 +313,8 @@ function GenealogyTreeContent({ persons, eras, relations = [] }: GenealogyTreePr
         // Keep ReactFlow's measured node box stable across semantic zoom. The
         // compact card is centred inside it and may overflow visually, which
         // prevents the 154-node ResizeObserver set from thrashing on zoom.
-        position: (() => {
-          const projectedCenter = projection.positions.get(n.id) ?? center;
-          return { x: projectedCenter.x - NODE_W / 2, y: projectedCenter.y - NODE_H / 2 };
-        })(),
+        position: { x: (projection.positions.get(n.id) ?? center).x - NODE_W / 2,
+          y: (projection.positions.get(n.id) ?? center).y - NODE_H / 2 },
         width: NODE_W,
         height: NODE_H,
         style: { width: NODE_W, height: NODE_H, pointerEvents: semanticHidden ? 'none' : 'auto' },
