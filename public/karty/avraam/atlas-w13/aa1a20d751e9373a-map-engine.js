@@ -4922,6 +4922,17 @@ new ResizeObserver(()=>{if(cross.open)draw()}).observe(trace)
 document.querySelectorAll('dialog [data-close]').forEach(button=>{
  button.addEventListener('click',()=>button.closest('dialog').close())
 })
+let dialogBackdropDown=null
+const isOutsideDialogRect=(el,x,y)=>{const r=el.getBoundingClientRect();return (x!==0||y!==0)&&(x<r.left||x>r.right||y<r.top||y>r.bottom)}
+document.addEventListener('pointerdown',e=>{
+ dialogBackdropDown=(e.target instanceof HTMLDialogElement&&e.target.open&&isOutsideDialogRect(e.target,e.clientX,e.clientY))?e.target:null
+})
+document.addEventListener('click',e=>{
+ const target=e.target
+ const hit=target instanceof HTMLDialogElement&&target.open&&dialogBackdropDown===target&&isOutsideDialogRect(target,e.clientX,e.clientY)
+ dialogBackdropDown=null
+ if(hit)target.close()
+})
 
 // Coordinates in each uncropped facsimile at a reference width of 1600.
 // left, baseline centre, width. Transcriptions omit cantillation and vowels.

@@ -1025,24 +1025,51 @@ dialog{margin:auto;max-width:calc(100vw - 24px);max-height:min(92dvh,calc(100dvh
 @media(min-width:768px) and (min-height:501px){#stage .me-panel{top:auto;max-height:calc(100% - 108px)}}
 
 /* Expanded step hierarchy inside #chapters, #steps, and #journey. */
-#chapters .chapter-group{border-top:1px solid #ffffff25}
-#chapters .chapter-btn{border-top:0;padding:clamp(7px,1vh,13px) 2px}
-@media(max-height:850px){#chapters .chapter-btn{padding:6px 2px}#chapters .chapter-btn small{margin-top:2px}}
+#rail{scrollbar-gutter:stable}
+#chapters .chapter-group{border-top:1px solid #ffffff25;padding:4px 0}
+#chapters .chapter-group:last-child{border-bottom:1px solid #ffffff1a;padding-bottom:6px}
+#chapters .chapter-btn{border-top:0;border-radius:8px;padding:clamp(8px,1vh,12px) 8px;gap:10px;transition:background-color .15s ease,color .15s ease}
+@media(max-height:850px){#chapters .chapter-btn{padding:7px 8px}#chapters .chapter-btn small{margin-top:3px}}
+#chapters .chapter-btn[aria-current=true]{background:#ffffff14;box-shadow:inset 3px 0 #f4c368;padding-left:12px!important;border-radius:8px}
 #chapters .chapter-btn>span:last-child{min-width:0;flex:1}
-#chapters .chapter-btn small{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;margin-top:3px}
-#rail:has(#finder:not([hidden])) #chapters .chapter-btn{padding:8px 2px}
-#chapters .chapter-steps{display:flex;flex-direction:column;gap:2px;padding:0 0 8px 34px}
+#chapters .chapter-btn small{white-space:normal;overflow:visible;text-overflow:clip;line-height:1.35;margin-top:4px}
+#rail:has(#finder:not([hidden])) #chapters .chapter-btn{padding:8px}
+#chapters .chapter-steps{display:flex;flex-direction:column;gap:6px;padding:8px 2px 10px 26px}
 #chapters .chapter-steps[hidden]{display:none}
-#chapters .chapter-step{display:flex;align-items:center;gap:6px;width:100%;border:0;border-radius:4px;padding:6px 8px;min-height:44px;font:13px/1.3 pt-sans,Arial,sans-serif;color:#d6e4dc;background:transparent;text-align:left}
+#chapters .chapter-step{display:flex;align-items:center;gap:7px;width:100%;border:1px solid transparent;border-radius:7px;padding:7px 10px;min-height:40px;font:13px/1.32 pt-sans,Arial,sans-serif;color:#d6e4dc;background:transparent;text-align:left;transition:background-color .15s ease,border-color .15s ease,color .15s ease}
 #chapters .chapter-step:hover{background:#ffffff14;color:#ffefb9}
-#chapters .chapter-step[aria-current=step]{background:#ffffff22;color:#ffdd99;font-weight:700;box-shadow:inset 2px 0 #f4c368}
-#chapters .chapter-step span:first-child{width:auto;min-width:18px;color:#edc583;font:600 12px/1.2 pt-sans,Arial,sans-serif}
+#chapters .chapter-step[aria-current=step]{background:#ffffff1c;border-color:#f4c3684a;color:#ffdd99;font-weight:700;box-shadow:inset 2px 0 #f4c368}
+#chapters .chapter-step span:first-child{width:auto;min-width:20px;color:#edc583;font:600 12px/1.2 pt-sans,Arial,sans-serif}
+#versions{margin-top:16px;padding:10px 14px;border-radius:8px}
+.railEnd{padding-top:18px}
 
-.stage-tour-steps{display:flex;flex-wrap:wrap;align-items:center;gap:6px;margin:8px 0 6px}
+/* Keep top toolbar in a single clean row across 1160px..1360px desktop widths. */
+@media screen and (min-width:1160px) and (min-height:730px){
+ #atlasNav{flex-wrap:nowrap;gap:6px;padding:10px 12px}
+ #atlasNav button,#atlasNav select{white-space:nowrap;min-width:0}
+ #atlasNav #artwork{max-width:124px}
+ #atlasNav #area{max-width:132px}
+ #atlasNav #sites{max-width:162px}
+}
+@media screen and (min-width:1160px) and (max-width:1340px) and (min-height:730px){
+ body.has-app-search-map #atlasNav{padding-inline-end:106px;gap:5px}
+ #atlasNav button,#atlasNav select{font-size:13px;padding:0 9px}
+ #atlasNav #artwork{max-width:112px}
+ #atlasNav #area{max-width:118px}
+ #atlasNav #sites{max-width:136px}
+}
+
+/* Modal spacing & backdrop clarity ("8 этапов", "Музей", etc.). */
+dialog:has(#steps) [data-close]{margin:0 0 8px 12px;border-radius:8px;padding:6px 14px}
+dialog:has(#steps) h2{margin:0 0 8px;line-height:1.2}
+#steps section{padding-top:18px;margin-top:22px}
+.stage-tour-steps{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin:12px 0 8px}
 .stage-tour-label{font:600 12px/1.2 pt-sans,Arial,sans-serif;color:#624829;text-transform:uppercase;letter-spacing:.05em;margin-right:4px}
-.stage-tour-btn{background:#f3ead5;color:#1b4542;border:1px solid #bda97f;font:600 14px/1.2 pt-sans,Arial,sans-serif;min-height:44px;padding:6px 12px}
+.stage-tour-btn{background:#f3ead5;color:#1b4542;border:1px solid #bda97f;border-radius:8px;font:600 14px/1.2 pt-sans,Arial,sans-serif;min-height:44px;padding:6px 12px}
 .stage-tour-btn:hover,.stage-tour-btn:focus-visible{background:#e7d7b3}
-.stage-places{display:flex;flex-wrap:wrap;align-items:center;gap:4px;margin:6px 0 10px}
+.stage-places{display:flex;flex-wrap:wrap;align-items:center;gap:6px;margin:8px 0 12px}
+#collection header{margin-bottom:10px}
+#collection .gallery{margin-top:14px}
 
 #journey #previous,#journey #next{display:inline-flex;align-items:center;justify-content:center;gap:6px;max-width:210px}
 #journey .nav-stop{font:600 12px/1.15 pt-sans,Arial,sans-serif;color:#ffe6b3;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:165px}

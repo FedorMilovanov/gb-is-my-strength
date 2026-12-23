@@ -469,3 +469,13 @@ html.dark .genealogy-app {
     border-radius: 16px 16px 0 0;
   }
 }
+@media (max-width: 63.99em) {
+  body:has(.mobile-chrome.is-shown) .genealogy-toolbar {
+    padding-top: 60px;
+  }
+}
+@media (min-width: 64em) {
+  .genealogy-toolbar {
+    padding-right: 112px;
+  }
+}

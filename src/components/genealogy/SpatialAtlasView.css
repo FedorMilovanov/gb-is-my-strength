@@ -683,19 +683,26 @@ html:has([data-g09-spatial]) {
   }
 }
 
+@media (min-width: 900px) {
+  .genealogy-app:has(.genealogy-details, .genealogy-relation-details) .g09-stage-footer {
+    padding-right: 396px;
+  }
+}
+
 @media (max-width: 63.99em) {
   /* Reserve the right edge of the mobile toolbar for the existing theme
      button. Hide the redundant floating search icon because .mcp-top already
-     renders the full site search field on mobile. */
-  body:has([data-g09-spatial]) .mobile-chrome.is-shown .mcp-top {
+     renders the full site search field on mobile. Applies to both classic and spatial modes. */
+  body:has([data-genealogy-app]) .mobile-chrome.is-shown .mcp-top {
     padding-right: calc(max(10px, env(safe-area-inset-right, 0px)) + 52px);
   }
-  body:has([data-g09-spatial]):has(.mobile-chrome.is-shown) #gbFloatingControls {
+  body:has([data-genealogy-app]):has(.mobile-chrome.is-shown) #gbFloatingControls {
     top: calc(env(safe-area-inset-top, 0px) + 4px);
     right: max(10px, env(safe-area-inset-right, 0px));
     gap: 12px;
+    z-index: 1005;
   }
-  body:has([data-g09-spatial]):has(.mobile-chrome.is-shown) #gbFloatingControls .gb-fc-search {
+  body:has([data-genealogy-app]):has(.mobile-chrome.is-shown) #gbFloatingControls .gb-fc-search {
     display: none;
   }
   body:has(.mobile-chrome.is-shown) .g09-topbar {
@@ -706,7 +713,7 @@ html:has([data-g09-spatial]) {
 @media (min-width: 64em) {
   /* Keep global theme/search buttons in one horizontal row inside the
      topbar clearance so they never droop over .g09-right-rail or DetailPanel. */
-  body:has([data-g09-spatial]) #gbFloatingControls {
+  body:has([data-genealogy-app]) #gbFloatingControls {
     top: 10px;
     right: 14px;
     flex-direction: row;
