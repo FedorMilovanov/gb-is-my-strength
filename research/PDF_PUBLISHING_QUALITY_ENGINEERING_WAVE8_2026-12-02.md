@@ -1,8 +1,8 @@
 # PDF Publishing & Quality Engineering — Research Wave 8
 
-**Date:** 2026-12-02  
-**Scope:** reproducible publishing builds, artifact provenance, cross-browser print tests, PDF pixel regression and release evidence  
-**Repository:** `FedorMilovanov/gb-is-my-strength`  
+**Date:** 2026-12-02
+**Scope:** reproducible publishing builds, artifact provenance, cross-browser print tests, PDF pixel regression and release evidence
+**Repository:** `FedorMilovanov/gb-is-my-strength`
 **Status:** research only; no production implementation authorized
 
 ## 1. Executive result

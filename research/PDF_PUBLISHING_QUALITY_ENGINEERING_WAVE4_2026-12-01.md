@@ -1,7 +1,7 @@
 # PDF Publishing & Quality Engineering — Research Wave 4
 
-**Date:** 2026-12-01  
-**Scope:** additional research for long-form reading, theological publishing, PDF quality assurance, scholarly-source capture, historical OCR, multilingual typography and print production.  
+**Date:** 2026-12-01
+**Scope:** additional research for long-form reading, theological publishing, PDF quality assurance, scholarly-source capture, historical OCR, multilingual typography and print production.
 **Status:** research-only; no production implementation is proposed by this document.
 
 This wave deliberately stays separate from PR #2408 (D9 Reader Print). Earlier research waves already covered Typefi, Mediawide, RWS XPP, PDFix, Gotenberg, Prince, Antenna House, Vivliostyle, Paged.js, IronPress, Forme, Fullbleed, Nutrient, OpenDataLoader, Paged, DesignCraft, Typst, EPUB, and the first PDF/UA and Unicode reference set. This document adds a different set of tools and source-workflow capabilities rather than repeating those comparisons.

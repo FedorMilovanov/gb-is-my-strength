@@ -180,6 +180,12 @@ function GenealogyTreeContent({ persons, eras, relations = [] }: GenealogyTreePr
   }, []);
 
   useEffect(() => {
+    if (!activeSearchOptionId) return;
+    const activeOption = treeRoot.current?.querySelector<HTMLElement>(`#${CSS.escape(activeSearchOptionId)}`);
+    activeOption?.scrollIntoView({ block: 'nearest' });
+  }, [activeSearchOptionId, searchCursor]);
+
+  useEffect(() => {
     const node = canvasRoot.current;
     if (!node) return;
     let resizeFrame: number | null = null;
@@ -684,8 +690,10 @@ function GenealogyTreeContent({ persons, eras, relations = [] }: GenealogyTreePr
                     aria-selected={searchCursor === index}
                     data-person-id={result.person.id}
                     aria-label={genealogySearchOptionLabel(result.person)}
-                    onPointerDown={event => {
+                    onMouseDown={event => {
                       event.preventDefault();
+                    }}
+                    onClick={() => {
                       chooseSearchPerson(result.person.id);
                     }}
                   >
@@ -733,6 +741,13 @@ function GenealogyTreeContent({ persons, eras, relations = [] }: GenealogyTreePr
         </ReactFlow>
         {!hasCardsInView && canvasSize.width > 0 && <div className="genealogy-empty-view" role="status">
           <p>Карточки остались за пределами экрана</p><button type="button" onClick={resetView}>Вернуться к обзору</button>
+        </div>}
+        {tourActive && tourPerson && <div className="genealogy-tour" role="group" aria-label="Путешествие по родословию">
+          <button type="button" onClick={tourPrev} disabled={tourIndex === 0} aria-label="Предыдущий">←</button>
+          <div><strong>{tourPerson.name.ru}</strong><span>Шаг {tourIndex + 1} из {goldenArray.length}</span></div>
+          <button type="button" onClick={tourNext} disabled={tourIndex >= goldenArray.length - 1} aria-label="Следующий">→</button>
+          <button type="button" onClick={() => { setTourIndex(-1); setSelected(tourPerson); }}>Подробнее</button>
+          <button type="button" onClick={() => setTourIndex(-1)} aria-label="Закрыть тур">×</button>
         </div>}
       </div>
       <div className="genealogy-navigation" role="group" aria-label="Навигация по карте">
@@ -795,13 +810,6 @@ function GenealogyTreeContent({ persons, eras, relations = [] }: GenealogyTreePr
         }}
       />
       {showSplit && <SplitView persons={persons} returnFocusTo={splitOpener.current} onClose={() => setShowSplit(false)} />}
-      {tourActive && tourPerson && <div className="genealogy-tour" role="group" aria-label="Путешествие по родословию">
-        <button type="button" onClick={tourPrev} disabled={tourIndex === 0} aria-label="Предыдущий">←</button>
-        <div><strong>{tourPerson.name.ru}</strong><span>Шаг {tourIndex + 1} из {goldenArray.length}</span></div>
-        <button type="button" onClick={tourNext} disabled={tourIndex >= goldenArray.length - 1} aria-label="Следующий">→</button>
-        <button type="button" onClick={() => { setTourIndex(-1); setSelected(tourPerson); }}>Подробнее</button>
-        <button type="button" onClick={() => setTourIndex(-1)} aria-label="Закрыть тур">×</button>
-      </div>}
     </div>
   );
 }

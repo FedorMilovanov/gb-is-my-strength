@@ -39,6 +39,7 @@ import {
   SpatialIcon,
   JacobPatriarchPortrait,
   getSpatialPalette,
+  type SpatialIconId,
   type SpatialPalette,
 } from './spatialIcons';
 import {
@@ -350,6 +351,13 @@ export function SpatialAtlasView({
 
   const stageRef = useRef<HTMLDivElement | null>(null);
   const topbarRef = useRef<HTMLElement | null>(null);
+  const searchListRef = useRef<HTMLUListElement | null>(null);
+
+  useEffect(() => {
+    if (!activeSearchOptionId || !searchListRef.current) return;
+    const activeEl = searchListRef.current.querySelector<HTMLElement>(`#${CSS.escape(activeSearchOptionId)}`);
+    activeEl?.scrollIntoView({ block: 'nearest' });
+  }, [activeSearchOptionId, searchCursor]);
   const [stageSize, setStageSize] = useState({ width: 920, height: 680 });
   const [stageMeasured, setStageMeasured] = useState(false);
   const [camera, setCamera] = useState<SpatialCamera>({ x: 460, y: 60, zoom: 0.64 });
@@ -484,8 +492,8 @@ export function SpatialAtlasView({
             : branchScene
               ? 'desktop'
               : 'fit';
-    const topPad = stageMode === 'desktop' ? 20 : 14;
-    const bottomPad = stageMode === 'desktop' ? 20 : 14;
+    const topPad = stageMode === 'desktop' ? 10 : 14;
+    const bottomPad = stageMode === 'desktop' ? 10 : 14;
     return fitBoundsToViewport(sceneBounds, stageSize.width, stageSize.height, topPad, bottomPad, l0FitMode);
   }, [sceneBounds, stageSize.width, stageSize.height, stageMode, sceneLevel, isCompactStage, isLandscapeStage, tribesScene, abrahamScene, branchScene]);
 
@@ -1444,6 +1452,15 @@ export function SpatialAtlasView({
                         {fanItems.map((item, idx) => {
                           if (item.kind === 'person' && item.person) {
                             const leafPerson = item.person;
+                            const leafIcon: SpatialIconId =
+                              leafPerson.id === 'reuben' ? 'tribe-reuben'
+                              : leafPerson.id === 'simeon' ? 'tribe-simeon'
+                              : leafPerson.id === 'solomon' || leafPerson.id === 'hezekiah' ? 'crown'
+                              : leafPerson.id === 'moses' || leafPerson.id === 'aaron' ? 'menorah'
+                              : leafPerson.id === 'eleazar' || leafPerson.id === 'phinehas' ? 'temple'
+                              : leafPerson.id === 'adam' ? 'person'
+                              : leafPerson.gender === 'f' ? 'people'
+                              : cluster.icon;
                             return (
                               <g
                                 key={`fan-${cluster.id}-${leafPerson.id}`}
@@ -1474,25 +1491,40 @@ export function SpatialAtlasView({
                                   stroke={color}
                                   strokeWidth="1.35"
                                 />
+                                <circle
+                                  cx={item.x + 17}
+                                  cy={item.y + item.h / 2}
+                                  r="10.5"
+                                  fill={palette.paper0}
+                                  stroke={color}
+                                  strokeWidth="1.15"
+                                />
+                                <SpatialIcon
+                                  id={leafIcon}
+                                  x={item.x + 10}
+                                  y={item.y + item.h / 2 - 7}
+                                  size={14}
+                                  color={color}
+                                />
                                 <text
-                                  x={item.x + item.w / 2}
-                                  y={item.y + 27}
-                                  textAnchor="middle"
+                                  x={item.x + 33}
+                                  y={item.y + (leafPerson.ref ? 25 : 32)}
+                                  textAnchor="start"
                                   fill={palette.ink}
-                                  fontSize="12.4"
+                                  fontSize="11.6"
                                   fontWeight="700"
                                 >
-                                  {compactSvgLabel(leafPerson.name.ru, 15)}
+                                  {compactSvgLabel(leafPerson.name.ru, 12)}
                                 </text>
                                 {leafPerson.ref && (
                                   <text
-                                    x={item.x + item.w / 2}
-                                    y={item.y + 45}
-                                    textAnchor="middle"
+                                    x={item.x + 33}
+                                    y={item.y + 42}
+                                    textAnchor="start"
                                     fill={palette.inkSoft}
-                                    fontSize="9.8"
+                                    fontSize="9.3"
                                   >
-                                    {compactSvgLabel(leafPerson.ref, 17)}
+                                    {compactSvgLabel(leafPerson.ref, 14)}
                                   </text>
                                 )}
                               </g>
@@ -1834,8 +1866,18 @@ export function SpatialAtlasView({
                     );
                     const jx = tribesScene.jacobCenter.cx;
                     const jy = tribesScene.jacobCenter.cy;
-                    const midX = (jx + son.cx) / 2;
-                    const midY = (jy + son.cy) / 2;
+                    const dx = son.cx - jx;
+                    const dy = son.cy - jy;
+                    const dist = Math.hypot(dx, dy) || 1;
+                    const tStart = (tribesScene.jacobCenter.r + 16) / dist;
+                    const edgeHalf = Math.min(
+                      Math.abs(dx) > 0.01 ? (son.w / 2) / Math.abs(dx) : 1,
+                      Math.abs(dy) > 0.01 ? (son.h / 2) / Math.abs(dy) : 1,
+                    );
+                    const tEnd = Math.max(tStart + 0.08, 1 - edgeHalf);
+                    const tMid = (tStart + tEnd) / 2;
+                    const midX = jx + dx * tMid;
+                    const midY = jy + dy * tMid;
                     const compactStemStartY = jy + tribesScene.jacobCenter.r;
                     const compactTrunkX = son.x < 0 ? -3 : 3;
                     const compactTargetX = son.x < 0 ? son.x + son.w : son.x;
@@ -3316,7 +3358,7 @@ export function SpatialAtlasView({
                 placeholder="Авраам, Иуда, Давид…"
               />
               {query.trim() && (
-                <ul id={searchListId} className="g09-search-list" role="listbox" aria-label="Результаты поиска">
+                <ul ref={searchListRef} id={searchListId} className="g09-search-list" role="listbox" aria-label="Результаты поиска">
                   {visibleSearchResults.map((r, idx) => (
                     <li
                       key={r.person.id}

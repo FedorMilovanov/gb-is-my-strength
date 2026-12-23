@@ -383,7 +383,7 @@ export function resolveSpatialScene(
       segments: SPINE_SEGMENTS,
       outsidePersons,
       clusteredIds,
-      bounds: { minX: -598, minY: -124, maxX: 598, maxY: 1228 },
+      bounds: { minX: -598, minY: -120, maxX: 598, maxY: 1210 },
     };
   }
 

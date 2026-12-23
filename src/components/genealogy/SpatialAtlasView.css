@@ -141,8 +141,8 @@ html:has([data-g09-spatial]) {
 
 .g09-left-rail,
 .g09-right-rail {
-  width: 184px;
-  flex: 0 0 184px;
+  width: 178px;
+  flex: 0 0 178px;
   display: flex;
   flex-direction: column;
   gap: 8px;
@@ -157,8 +157,8 @@ html:has([data-g09-spatial]) {
 }
 
 .g09-right-rail {
-  width: 218px;
-  flex: 0 0 218px;
+  width: 204px;
+  flex: 0 0 204px;
   border-left: 1px solid var(--genealogy-border);
 }
 

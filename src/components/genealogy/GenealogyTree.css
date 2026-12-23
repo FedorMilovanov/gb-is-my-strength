@@ -237,7 +237,10 @@ html.dark .genealogy-app {
 .genealogy-status > button { position: absolute; right: 12px; top: 5px; font-size: 11px; max-width: 58%; }
 .genealogy-empty-view { position: absolute; top: 50%; left: 50%; transform: translate(-50%, -50%); width: min(300px, calc(100% - 32px)); padding: 16px; text-align: center; background: var(--genealogy-panel); border: 1px solid var(--genealogy-border); border-radius: 12px; z-index: 8; }
 .genealogy-empty-view p { font-size: 14px; margin: 0 0 12px; }
-.genealogy-tour { position: absolute; bottom: 106px; left: 50%; transform: translateX(-50%); z-index: 40; display: flex; flex-wrap: wrap; justify-content: center; align-items: center; gap: 6px; width: max-content; max-width: calc(100% - 24px); padding: 8px; background: var(--genealogy-panel); border: 1px solid var(--genealogy-gold); border-radius: 12px; box-shadow: 0 8px 32px #0008; }
+.genealogy-tour { position: absolute; bottom: 12px; left: 50%; transform: translateX(-50%); z-index: 40; display: flex; flex-wrap: wrap; justify-content: center; align-items: center; gap: 6px; width: max-content; max-width: calc(100% - 24px); padding: 8px; background: var(--genealogy-panel); border: 1px solid var(--genealogy-gold); border-radius: 12px; box-shadow: 0 8px 32px #0008; }
+@media (max-height: 500px) {
+  .genealogy-tour { bottom: 6px; padding: 4px 6px; gap: 4px; max-width: calc(100% - 16px); }
+}
 .genealogy-tour div { display: flex; flex-direction: column; align-items: center; min-width: 100px; }
 .genealogy-tour strong { color: var(--genealogy-gold); }
 .genealogy-tour span { color: var(--genealogy-muted); font-size: 11px; }

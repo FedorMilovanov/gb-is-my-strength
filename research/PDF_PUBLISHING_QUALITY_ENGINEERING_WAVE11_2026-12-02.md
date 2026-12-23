@@ -1,8 +1,8 @@
 # Door43 Content Validation & Offline Scripture Pack Integrity — Research Wave 11
 
-**Date:** 2026-12-02  
-**Scope:** Door43 resource validation, TSV/USFM/Markdown integrity, Resource Container schema compatibility, Catalog v3 metadata, signed offline language packs and pinned translation-resource releases  
-**Repository:** `FedorMilovanov/gb-is-my-strength`  
+**Date:** 2026-12-02
+**Scope:** Door43 resource validation, TSV/USFM/Markdown integrity, Resource Container schema compatibility, Catalog v3 metadata, signed offline language packs and pinned translation-resource releases
+**Repository:** `FedorMilovanov/gb-is-my-strength`
 **Status:** research only; no production implementation authorized
 
 ## 1. Executive result

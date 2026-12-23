@@ -84,7 +84,7 @@ html.dark .genealogy-split-dialog {
 .genealogy-split-notes { margin-top: 20px; padding: 0 12px; border: 1px solid var(--split-rule); border-radius: 8px; }
 .genealogy-split-notes summary { cursor: pointer; padding: 13px 0; min-height: 44px; color: var(--split-accent); font: 14px/1.4 system-ui, sans-serif; }
 .genealogy-split-notes p { color: var(--split-muted); font-size: 13px; line-height: 1.6; margin: 0 0 14px; }
-.genealogy-split-footer { display: flex; align-items: center; gap: 16px; padding: 12px 24px max(12px, env(safe-area-inset-bottom)); border-top: 1px solid var(--split-rule); color: var(--split-muted); font: 12px/1.5 system-ui, sans-serif; }
+.genealogy-split-footer { display: flex; align-items: center; gap: 16px; margin-top: 0; flex-shrink: 0; padding: 12px 24px max(12px, env(safe-area-inset-bottom)); border-top: 1px solid var(--split-rule); color: var(--split-muted); font: 12px/1.5 system-ui, sans-serif; }
 .genealogy-split-count { margin-left: auto; flex-shrink: 0; color: var(--split-ink); font-variant-numeric: tabular-nums; }
 @media (max-width: 639px) {
   .genealogy-split-header { padding: 14px 14px 8px; gap: 10px; }
@@ -98,4 +98,13 @@ html.dark .genealogy-split-dialog {
   .genealogy-split-columns[data-mobile-line="matthew"] .genealogy-split-luke,
   .genealogy-split-columns[data-mobile-line="luke"] .genealogy-split-matthew { display: none; }
   .genealogy-split-footer { flex-wrap: wrap; gap: 6px; padding-inline: 14px; font-size: 11px; }
+}
+@media (max-height: 500px) {
+  .genealogy-split-header { padding: 8px 14px 4px; gap: 8px; }
+  .genealogy-split-header .genealogy-split-eyebrow,
+  .genealogy-split-header p { display: none; }
+  .genealogy-split-header h2 { font-size: 18px; }
+  .genealogy-split-options { padding: 4px 14px 8px; gap: 6px; }
+  .genealogy-split-column { padding: 10px 14px 16px; }
+  .genealogy-split-footer { padding: 6px 14px; }
 }

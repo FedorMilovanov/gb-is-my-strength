@@ -1081,4 +1081,6 @@ dialog{margin:auto;max-width:calc(100vw - 24px);max-height:min(92dvh,calc(100dvh
 #stage #locators .me-locator-pin:focus-visible .me-locator-dot{stroke:#ffd36d;stroke-width:3px}
 #stage #locators .me-locator-pin[data-crowded="1"]:not(.is-active):not(:hover):not(:focus-visible) .me-locator-tag{display:none}
 #stage #locators .me-locator-tag{pointer-events:none;font:600 12px/1.2 pt-sans,Arial,sans-serif}
-
+#stage .me-photo-trigger{display:block;width:100%;padding:0;margin:0;border:0;background:transparent;cursor:zoom-in;border-radius:4px}
+#stage .me-photo-trigger:focus-visible{outline:2px solid #ffd36d;outline-offset:2px}
+#stage .me-photo-trigger img{display:block;width:100%}

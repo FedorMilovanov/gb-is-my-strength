@@ -1,8 +1,8 @@
 # PDF Publishing & Quality Engineering — Research Wave 6
 
-**Date:** 2026-12-02  
-**Scope:** digital preservation and provenance, EPUB conformance, paged-media typography, scholarly manuscript encoding, textual collation, biblical source datasets  
-**Repository:** `FedorMilovanov/gb-is-my-strength`  
+**Date:** 2026-12-02
+**Scope:** digital preservation and provenance, EPUB conformance, paged-media typography, scholarly manuscript encoding, textual collation, biblical source datasets
+**Repository:** `FedorMilovanov/gb-is-my-strength`
 **Status:** research only; no production implementation authorized
 
 ## 1. Executive result
