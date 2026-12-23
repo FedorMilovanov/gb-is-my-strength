@@ -242,9 +242,9 @@
     {
       "id": "carmel",
       "text": "Кармил",
-      "x": 533.1800000000001,
-      "y": 701.25,
-      "anchor": "w",
+      "x": 571.59,
+      "y": 678,
+      "anchor": "n",
       "zbucket": "mid",
       "rank": 2,
       "font": 18.5
@@ -262,9 +262,9 @@
     {
       "id": "mount-beatitudes",
       "text": "Гора Блаженств",
-      "x": 481.41999999999996,
-      "y": 670.25,
-      "anchor": "w",
+      "x": 483.02,
+      "y": 653.6,
+      "anchor": "nw",
       "zbucket": "mid",
       "rank": 2,
       "font": 18.5
@@ -308,17 +308,17 @@
     {
       "id": "tabor",
       "text": "Фавор",
-      "x": 468.25,
-      "y": 633.5600000000001,
-      "anchor": "nw",
+      "x": 464.0899999999999,
+      "y": 676.85,
+      "anchor": "w",
       "zbucket": "mid",
       "rank": 2,
       "font": 18.5,
       "leader": {
         "fromX": 640,
         "fromY": 691,
-        "toX": 525.6,
-        "toY": 625.3100000000001
+        "toX": 521.4399999999999,
+        "toY": 668.6
       }
     },
     {
@@ -474,12 +474,28 @@
     {
       "id": "lahairoi",
       "text": "Беэр-лахай-рои",
-      "x": 367.9799999999999,
-      "y": 923.56,
+      "x": 357.9799999999999,
+      "y": 916.56,
       "anchor": "nw",
       "zbucket": "close",
       "rank": 3,
       "font": 18.5
+    },
+    {
+      "id": "lydda",
+      "text": "Лидда",
+      "x": 510.44500000000016,
+      "y": 721.5200000000001,
+      "anchor": "n",
+      "zbucket": "close",
+      "rank": 3,
+      "font": 18.5,
+      "leader": {
+        "fromX": 591,
+        "fromY": 780,
+        "toX": 567.7950000000002,
+        "toY": 713.2700000000001
+      }
     },
     {
       "id": "mari",
@@ -540,17 +556,17 @@
     {
       "id": "sodom",
       "text": "Содом и Гоморра",
-      "x": 673.1440000000001,
-      "y": 912.6440000000001,
-      "anchor": "se",
+      "x": 681.6799999999998,
+      "y": 851.85,
+      "anchor": "e",
       "zbucket": "close",
       "rank": 3,
       "font": 18.5,
       "leader": {
-        "fromX": 653,
-        "fromY": 874,
-        "toX": 673.1440000000001,
-        "toY": 904.3940000000001
+        "fromX": 658,
+        "fromY": 866,
+        "toX": 681.6799999999998,
+        "toY": 843.6
       }
     },
     {
@@ -586,8 +602,8 @@
     {
       "id": "zoar",
       "text": "Цоар",
-      "x": 597.32,
-      "y": 897.25,
+      "x": 599.32,
+      "y": 901.25,
       "anchor": "w",
       "zbucket": "close",
       "rank": 3,
@@ -735,17 +751,17 @@
   ],
   "report": {
     "cardsTotal": 123,
-    "placed": 49,
+    "placed": 50,
     "perBucket": {
       "far": 15,
       "mid": 11,
-      "close": 23,
+      "close": 24,
       "detail": 0
     },
     "demoted": [
       "jericho: far→mid"
     ],
-    "leaders": 16,
+    "leaders": 17,
     "clustered": 14,
     "hiddenAtStatic": [
       "beit-shean",
@@ -755,7 +771,6 @@
       "jezreel",
       "kishon",
       "lachish",
-      "lydda",
       "masada",
       "mount-ebal",
       "nain",
