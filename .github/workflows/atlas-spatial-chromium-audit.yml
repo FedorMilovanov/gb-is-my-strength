@@ -1,0 +1,58 @@
+name: Atlas spatial Chromium audit
+
+on:
+  push:
+    branches:
+      - audit/atlas-spatial-chromium-20261224
+    paths:
+      - '.github/workflows/atlas-spatial-chromium-audit.yml'
+      - 'scripts/genealogy-browser-contract.mjs'
+
+permissions:
+  contents: read
+
+concurrency:
+  group: atlas-spatial-chromium-audit
+  cancel-in-progress: true
+
+jobs:
+  spatial-atlas:
+    name: Exact-HEAD Chromium spatial L0-L1-L2 contract
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    steps:
+      - name: Checkout exact audit branch
+        uses: actions/checkout@v4
+        with:
+          ref: ${{ github.sha }}
+          persist-credentials: false
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: '22.23.4'
+          cache: npm
+
+      - name: Install exact dependencies
+        run: npm ci
+
+      - name: Install Chromium only
+        run: timeout 12m npx playwright install --with-deps chromium
+
+      - name: Build production-like dist
+        run: npm run strangler:build:production-like
+
+      - name: Run isolated spatial Atlas browser contract
+        env:
+          SOURCE_SHA: efd98e64d36c6214913de711099218a7c4844002
+          GENEALOGY_BROWSERS: chromium
+          GENEALOGY_VIEWPORTS: 390x844,1440x1000
+        run: node scripts/genealogy-browser-contract.mjs
+
+      - name: Upload isolated Atlas evidence
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: atlas-spatial-chromium-${{ github.sha }}
+          path: reports/genealogy-browser-contract
+          if-no-files-found: warn
