@@ -1,0 +1,5 @@
+Fresh combined WebKit launch probe using project Playwright 1.62.1 against the isolated WebKit 27.2 / revision 2388 runtime failed before project-contract execution at browser.newPage:
+
+browser.newPage: Protocol error (Emulation.setAuthCredentials): Some arguments of method 'Emulation.setAuthCredentials' can't be processed
+
+This is recorded as a compatibility probe failure only, not a WebKit project-contract failure. The subsequent isolated Playwright 1.65.2 project-contract run passed 1,568/1,568.

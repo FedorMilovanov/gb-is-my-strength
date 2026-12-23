@@ -17,6 +17,9 @@ f4614c02bcf1822096ec5b57c3ae64db0ac320205685f8d4e9c5bdb92fd7042a  docs/reviews/b
 3bd466fff4d7737b82134378e8e0c44b70a1483e78a54c4c4f14c6ffc6d180df  docs/reviews/browser-competency-gate-2583-2026-12-05/evidence/chromium-webkit-project-adapter.mjs
 33909739bc0c33278b96c0b7c70497db150d31ceaff746cdb34b973c73f3b15f  docs/reviews/browser-competency-gate-2583-2026-12-05/evidence/diagnostic-reruns.json
 4242aa57b7b80cf57cf1c97cab74d72cedb7948a54f881fe9ee1b0822d5ba507  docs/reviews/browser-competency-gate-2583-2026-12-05/evidence/firefox-local-launch.json
+c0cf9ddf450f172449bea5c06f7b6595f7671e099778661d7e49da03c6e913cf  docs/reviews/browser-competency-gate-2583-2026-12-05/evidence/hosted-menu-artifacts.json
+9ea571da9234d6d1a5141df533ce8dd86e332d7ad77a57f00ea07a270acff64e  docs/reviews/browser-competency-gate-2583-2026-12-05/evidence/hosted-menu-attempt-1-jobs.json
+33b2d7c11555643c4403873b4e7a0ac8d39ce68da0ec4d0e7396314d881c064e  docs/reviews/browser-competency-gate-2583-2026-12-05/evidence/hosted-menu-attempt-2-jobs.json
 d73748410c3da96a0be2d44caf1d6866963d514d307bb37edfd2d2c914e54163  docs/reviews/browser-competency-gate-2583-2026-12-05/evidence/hosted-menu-run-history.json
 f9470e3dd1d554b2ea705be2a7b286b8137c5d8c7a319d227cc05139f6b01fee  docs/reviews/browser-competency-gate-2583-2026-12-05/evidence/hosted-menu-run.json
 3fa2f8f7624c1874a5f75e3a4774c0663be00bd5c6b42ac198ae35fea8d040dd  docs/reviews/browser-competency-gate-2583-2026-12-05/evidence/hosted-pr-checks.json
@@ -26,6 +29,11 @@ f9470e3dd1d554b2ea705be2a7b286b8137c5d8c7a319d227cc05139f6b01fee  docs/reviews/b
 4465b894049c3fec3376717b8dbdcd81ebaf15a1cb82cf2fadc46bc640667952  docs/reviews/browser-competency-gate-2583-2026-12-05/evidence/reader-contract-chromium.json
 7256548a49b321aec20a5c750dc54bcf29aca2a9aed6f9fe4d591ddf9a2353d7  docs/reviews/browser-competency-gate-2583-2026-12-05/evidence/reader-contract-chromium.log
 1bb70a8eee556300fe7247b092323642eaa5be85fd533eac39ac0e49874d10ca  docs/reviews/browser-competency-gate-2583-2026-12-05/evidence/reader-contract-chromium.md
+e52d73a68c2a3e07e89318f0eb381c971d0685424cea9eebf2a327fa96ed9150  docs/reviews/browser-competency-gate-2583-2026-12-05/evidence/reader-contract-webkit-1621-compatibility-probe.log
+689dba666bfc5e218d827bcee55b5f7b41c168a1d65bb815dd6b3a99fb539afe  docs/reviews/browser-competency-gate-2583-2026-12-05/evidence/reader-contract-webkit-1652-refresh-runtime.md
+b801d155a9c1eaaf656ce4ca60227c0f32ed2db3df393b5881aeefda8cf30b84  docs/reviews/browser-competency-gate-2583-2026-12-05/evidence/reader-contract-webkit-1652-refresh.json
+0da62248cbc5c78722572aae163c325ca653f866e23a82ffff565a7bbcb11fc6  docs/reviews/browser-competency-gate-2583-2026-12-05/evidence/reader-contract-webkit-1652-refresh.log
+66cdc1a3daec6dba0663be0ccd09dd98b2adc483b9bc6342ea82dc838e60482c  docs/reviews/browser-competency-gate-2583-2026-12-05/evidence/reader-contract-webkit-1652-refresh.md
 b2266c28fb5c63c9ef0eb5be0dd887be4fb5889be5c0eeec9c2d642827ce3d57  docs/reviews/browser-competency-gate-2583-2026-12-05/evidence/reader-contract-webkit.json
 0da62248cbc5c78722572aae163c325ca653f866e23a82ffff565a7bbcb11fc6  docs/reviews/browser-competency-gate-2583-2026-12-05/evidence/reader-contract-webkit.log
 010f3f2ae6e3d0169171a38f907f46994fd537402e7d66f3c61f3f1c851c8463  docs/reviews/browser-competency-gate-2583-2026-12-05/evidence/reader-controls-a11y-diagnostic-rerun.log
