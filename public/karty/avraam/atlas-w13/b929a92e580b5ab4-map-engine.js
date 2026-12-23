@@ -3011,7 +3011,7 @@ container.appendChild(panel);
           ${place.ep1?`<span>${esc(place.ep1)}</span>`:''}
           ${stage?`<span style="border-color:${getStageColor(place.stage)};color:${getStageColor(place.stage)}">${esc(stage.n||'')}</span>`:''}
           ${place.dispute?`<span style="border-color:rgba(207,128,112,.5);color:#cf8070">⚡ дискуссия</span>`:''}
-          ${place.photos&&place.photos.length?`<span>📷 ${place.photos.length}</span>`:''}
+          ${place.photos&&place.photos.length?`<span>Фото: ${place.photos.length}</span>`:''}
         </div>`;
 
       // Tabs — one ARIA tab widget with roving focus and local keyboard ownership.
@@ -3400,7 +3400,7 @@ container.appendChild(panel);
 
     // Story notifications share the canonical polite status owner.
     function showStoryToast(story) {
-      showToast('📖 ' + (story.t || story.label || story.id), 1800);
+      showToast(story.t || story.label || story.id, 1800);
     }
 
     function setStory(storyId){

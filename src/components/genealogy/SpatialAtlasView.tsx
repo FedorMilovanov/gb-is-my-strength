@@ -412,6 +412,27 @@ export function SpatialAtlasView({
   const isCompactStage = stageMode === 'portrait';
   const isLandscapeStage = stageMode === 'landscape';
 
+  useEffect(() => {
+    if (!leftOpen && !rightOpen) return;
+    const onPointerDown = (e: PointerEvent) => {
+      if (window.innerWidth >= 1200 && window.innerHeight >= 520) return;
+      const target = e.target as HTMLElement | null;
+      if (!target) return;
+      if (
+        target.closest('.g09-left-rail') ||
+        target.closest('.g09-right-rail') ||
+        target.closest('[data-g09-era-toggle]') ||
+        target.closest('[data-g09-nav-toggle]')
+      ) {
+        return;
+      }
+      if (leftOpen) setLeftOpen(false);
+      if (rightOpen) setRightOpen(false);
+    };
+    document.addEventListener('pointerdown', onPointerDown);
+    return () => document.removeEventListener('pointerdown', onPointerDown);
+  }, [leftOpen, rightOpen]);
+
   const sceneData = useMemo(
     () => resolveSpatialScene(persons, showLineage, stageMode),
     [persons, showLineage, stageMode],

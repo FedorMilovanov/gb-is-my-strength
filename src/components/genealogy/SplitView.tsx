@@ -8,6 +8,8 @@ import {
   useRef,
   useState,
   type KeyboardEvent as ReactKeyboardEvent,
+  type MouseEvent as ReactMouseEvent,
+  type PointerEvent as ReactPointerEvent,
   type SyntheticEvent,
 } from 'react';
 import type { Person } from './types';
@@ -23,6 +25,7 @@ interface SplitViewProps {
 function SplitViewComponent({ persons, onClose, returnFocusTo }: SplitViewProps) {
   const dialogRef = useRef<HTMLDialogElement | null>(null);
   const closeButtonRef = useRef<HTMLButtonElement | null>(null);
+  const backdropDownRef = useRef(false);
   // A touch activation in WebKit need not focus its button. The caller owns
   // the actual opener; document.activeElement can still be the search field.
   const restoreFocusRef = useRef<HTMLElement | null>(returnFocusTo);
@@ -46,6 +49,28 @@ function SplitViewComponent({ persons, onClose, returnFocusTo }: SplitViewProps)
     const dialog = dialogRef.current;
     if (dialog?.open) dialog.close();
   }, []);
+
+  const isOutsideDialog = useCallback((dialog: HTMLDialogElement, x: number, y: number) => {
+    if (x === 0 && y === 0) return false;
+    const rect = dialog.getBoundingClientRect();
+    return x < rect.left || x > rect.right || y < rect.top || y > rect.bottom;
+  }, []);
+
+  const handleBackdropPointerDown = useCallback((event: ReactPointerEvent<HTMLDialogElement>) => {
+    const dialog = dialogRef.current;
+    backdropDownRef.current = Boolean(
+      dialog && event.target === dialog && dialog.open && isOutsideDialog(dialog, event.clientX, event.clientY),
+    );
+  }, [isOutsideDialog]);
+
+  const handleBackdropClick = useCallback((event: ReactMouseEvent<HTMLDialogElement>) => {
+    const dialog = dialogRef.current;
+    const hit = Boolean(
+      dialog && backdropDownRef.current && event.target === dialog && dialog.open && isOutsideDialog(dialog, event.clientX, event.clientY),
+    );
+    backdropDownRef.current = false;
+    if (hit) requestClose();
+  }, [isOutsideDialog, requestClose]);
 
   const handleDialogClose = useCallback(() => {
     // The native close algorithm finishes before the close event. Restore the
@@ -115,6 +140,8 @@ function SplitViewComponent({ persons, onClose, returnFocusTo }: SplitViewProps)
       onCancel={handleCancel}
       onClose={handleDialogClose}
       onKeyDown={handleKeyDown}
+      onPointerDown={handleBackdropPointerDown}
+      onClick={handleBackdropClick}
       tabIndex={-1}
     >
       <header className="genealogy-split-header">
