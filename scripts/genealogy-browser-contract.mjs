@@ -156,7 +156,7 @@ const browserNames = String(process.env.GENEALOGY_BROWSERS || 'chromium,webkit')
   .split(',')
   .map((value) => value.trim())
   .filter(Boolean);
-const VIEWPORTS = String(process.env.GENEALOGY_VIEWPORTS || '390x844,1440x1000').split(',').map(value => {
+const VIEWPORTS = String(process.env.GENEALOGY_VIEWPORTS || '320x760,390x844,1440x1000').split(',').map(value => {
   const match = /^(\d+)x(\d+)$/.exec(value.trim());
   assert.ok(match, `Invalid genealogy viewport: ${value}`);
   return { width: Number(match[1]), height: Number(match[2]) };
@@ -675,6 +675,10 @@ async function assertGenealogyThemeLifecycle(page, browserName, viewport) {
 
   await toggle.evaluate(button => button.click());
   await page.waitForFunction(() => document.documentElement.classList.contains('dark'));
+  await waitForViewportStable(page);
+  const darkVisible = await measurePersonViewport(page);
+  assert.deepEqual([...darkVisible.visibleIds].sort(), ['adam', 'noah', 'abram', 'david', 'jesus'].sort(),
+    `${browserName} ${viewport.width}x${viewport.height}: dark theme must retain every L0 story anchor`);
   const dark = await readTheme();
   assert.equal(dark.dark, true);
   assert.equal(dark.bg, '#171816');
@@ -692,6 +696,10 @@ async function assertGenealogyThemeLifecycle(page, browserName, viewport) {
 
   await toggle.evaluate(button => button.click());
   await page.waitForFunction(() => !document.documentElement.classList.contains('dark'));
+  await waitForViewportStable(page);
+  const restoredVisible = await measurePersonViewport(page);
+  assert.deepEqual([...restoredVisible.visibleIds].sort(), ['adam', 'noah', 'abram', 'david', 'jesus'].sort(),
+    `${browserName} ${viewport.width}x${viewport.height}: light theme restoration must retain every L0 story anchor`);
   const restored = await readTheme();
   assert.equal(restored.bg, light.bg, 'Theme round-trip did not restore genealogy light tokens');
 }
