@@ -138,8 +138,12 @@ async function getAction(page, action, identifier) {
   // Retain the previous stability contract, with the native compact footer's
   // existing 32px geometry distinguished from the 40px mobile/narrow target.
   await button.evaluate(async target=>{
-    const nativeWide=matchMedia('(min-width:1360px)').matches&&!!target.closest('.gbs-rail-foot');
-    const minimum=nativeWide?31.5:40;
+    // The restored W57 native series rail is already a compact desktop owner
+    // from 1121px; its real share/print targets are 32px before the 1360px
+    // wide-rail breakpoint. Do not apply the standalone/mobile 40px floor to
+    // those live native-rail controls.
+    const nativeSeriesRail=!!target.closest('.gbs-rail-foot');
+    const minimum=nativeSeriesRail?31.5:40;
     await new Promise((resolve,reject)=>{
       let previous=null,stable=0,ticks=0;
       const sample=()=>{
