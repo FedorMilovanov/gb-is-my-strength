@@ -1,0 +1,2556 @@
+{
+  "sha": "8c68656e4efcbb16e6cd952d4260f930e7a84f3d",
+  "environmentSha": "8c68656e4efcbb16e6cd952d4260f930e7a84f3d",
+  "githubEventSha": null,
+  "scenes": [
+    {
+      "name": "hermenevtika-owner-argon",
+      "engine": "chromium",
+      "width": 1200,
+      "state": {
+        "argon": true,
+        "demo": 1,
+        "nativeTrigger": false,
+        "overflow": 0
+      },
+      "settingsOpenClose": true
+    },
+    {
+      "name": "hermenevtika-owner-native",
+      "engine": "chromium",
+      "width": 1200,
+      "state": {
+        "argon": false,
+        "demo": 0,
+        "nativeTrigger": true,
+        "overflow": 0
+      },
+      "settingsOpenClose": true
+    },
+    {
+      "name": "hermenevtika-owner-argon",
+      "engine": "chromium",
+      "width": 1440,
+      "state": {
+        "argon": true,
+        "demo": 1,
+        "nativeTrigger": false,
+        "overflow": 0
+      },
+      "settingsOpenClose": true
+    },
+    {
+      "name": "hermenevtika-owner-native",
+      "engine": "chromium",
+      "width": 1440,
+      "state": {
+        "argon": false,
+        "demo": 0,
+        "nativeTrigger": true,
+        "overflow": 0
+      },
+      "settingsOpenClose": true
+    },
+    {
+      "name": "desktop-fallback-css",
+      "engine": "chromium",
+      "state": {
+        "ready": false,
+        "partial": false,
+        "active": false,
+        "runtime": false,
+        "native": true,
+        "overflow": 0
+      },
+      "requests": 2,
+      "navigations": 2
+    },
+    {
+      "name": "desktop-fallback-js",
+      "engine": "chromium",
+      "state": {
+        "ready": false,
+        "partial": false,
+        "active": false,
+        "runtime": false,
+        "native": true,
+        "overflow": 0
+      },
+      "requests": 1,
+      "navigations": 2
+    },
+    {
+      "name": "desktop-fallback-timeout",
+      "engine": "chromium",
+      "state": {
+        "ready": false,
+        "partial": false,
+        "active": false,
+        "runtime": false,
+        "native": true,
+        "overflow": 0
+      },
+      "requests": 1,
+      "navigations": 2
+    },
+    {
+      "name": "hermenevtika-owner-argon",
+      "engine": "webkit",
+      "width": 1200,
+      "state": {
+        "argon": true,
+        "demo": 1,
+        "nativeTrigger": false,
+        "overflow": 0
+      },
+      "settingsOpenClose": true
+    },
+    {
+      "name": "hermenevtika-owner-native",
+      "engine": "webkit",
+      "width": 1200,
+      "state": {
+        "argon": false,
+        "demo": 0,
+        "nativeTrigger": true,
+        "overflow": 0
+      },
+      "settingsOpenClose": true
+    },
+    {
+      "name": "hermenevtika-owner-argon",
+      "engine": "webkit",
+      "width": 1440,
+      "state": {
+        "argon": true,
+        "demo": 1,
+        "nativeTrigger": false,
+        "overflow": 0
+      },
+      "settingsOpenClose": true
+    },
+    {
+      "name": "hermenevtika-owner-native",
+      "engine": "webkit",
+      "width": 1440,
+      "state": {
+        "argon": false,
+        "demo": 0,
+        "nativeTrigger": true,
+        "overflow": 0
+      },
+      "settingsOpenClose": true
+    },
+    {
+      "name": "desktop-fallback-css",
+      "engine": "webkit",
+      "state": {
+        "ready": false,
+        "partial": false,
+        "active": false,
+        "runtime": false,
+        "native": true,
+        "overflow": 0
+      },
+      "requests": 2,
+      "navigations": 2
+    },
+    {
+      "name": "desktop-fallback-js",
+      "engine": "webkit",
+      "state": {
+        "ready": false,
+        "partial": false,
+        "active": false,
+        "runtime": false,
+        "native": true,
+        "overflow": 0
+      },
+      "requests": 1,
+      "navigations": 2
+    },
+    {
+      "name": "desktop-fallback-timeout",
+      "engine": "webkit",
+      "state": {
+        "ready": false,
+        "partial": false,
+        "active": false,
+        "runtime": false,
+        "native": true,
+        "overflow": 0
+      },
+      "requests": 1,
+      "navigations": 2
+    },
+    {
+      "name": "gill-desktop",
+      "path": "/articles/dzhon-gill-chast-2-uchenyi/?reader-pilot=1&paper=space",
+      "width": 1440,
+      "height": 900,
+      "response": 200,
+      "actualUrl": "http://127.0.0.1:19061/articles/dzhon-gill-chast-2-uchenyi/?reader-pilot=1&paper=space",
+      "readinessError": null,
+      "state": {
+        "ready": true,
+        "annotated": true,
+        "modelReady": true,
+        "width": 1440,
+        "viewport": 1440,
+        "folded": true,
+        "noteCards": 1,
+        "researchCards": 19,
+        "title": "Джон Гилл (1697–1771). Часть II: Учёный",
+        "w57RuntimeScripts": 2,
+        "nativeToc": false,
+        "nativeSettings": false,
+        "nativePlay": false,
+        "nativeSpeed": false
+      },
+      "errors": [],
+      "geometryFolded": {
+        "viewport": 1440,
+        "leftRail": [
+          {
+            "x": 0,
+            "y": 0,
+            "width": 316.796875,
+            "height": 900,
+            "top": 0,
+            "right": 316.796875,
+            "bottom": 900,
+            "left": 0
+          }
+        ],
+        "rightRail": {
+          "x": 0,
+          "y": 0,
+          "width": 0,
+          "height": 0,
+          "top": 0,
+          "right": 0,
+          "bottom": 0,
+          "left": 0
+        },
+        "boxes": {
+          "main": {
+            "left": 340.8,
+            "right": 1099.2,
+            "width": 758.4,
+            "center": 720
+          },
+          "article": {
+            "left": 340.8,
+            "right": 1099.2,
+            "width": 758.4,
+            "center": 720
+          },
+          "hero": {
+            "left": 379.8,
+            "right": 1060.2,
+            "width": 680.4,
+            "center": 720
+          },
+          "prose": {
+            "left": 378.8,
+            "right": 1061.2,
+            "width": 682.4,
+            "center": 720
+          }
+        }
+      },
+      "panel": {
+        "open": true,
+        "noteOpen": true,
+        "bounds": {
+          "x": 1123.203125,
+          "y": 0,
+          "width": 316.796875,
+          "height": 900,
+          "top": 0,
+          "right": 1440,
+          "bottom": 900,
+          "left": 1123.203125
+        }
+      },
+      "geometryOpen": {
+        "viewport": 1440,
+        "leftRail": [
+          {
+            "x": 0,
+            "y": 0,
+            "width": 316.796875,
+            "height": 900,
+            "top": 0,
+            "right": 316.796875,
+            "bottom": 900,
+            "left": 0
+          }
+        ],
+        "rightRail": {
+          "x": 1123.203125,
+          "y": 0,
+          "width": 316.796875,
+          "height": 900,
+          "top": 0,
+          "right": 1440,
+          "bottom": 900,
+          "left": 1123.203125
+        },
+        "boxes": {
+          "main": {
+            "left": 340.8,
+            "right": 1099.2,
+            "width": 758.4,
+            "center": 720
+          },
+          "article": {
+            "left": 340.8,
+            "right": 1099.2,
+            "width": 758.4,
+            "center": 720
+          },
+          "hero": {
+            "left": 379.8,
+            "right": 1060.2,
+            "width": 680.4,
+            "center": 720
+          },
+          "prose": {
+            "left": 378.8,
+            "right": 1061.2,
+            "width": 682.4,
+            "center": 720
+          }
+        }
+      },
+      "heroCenterShift": 0,
+      "selected": "рия о Джоне Гилле объединяет историческо",
+      "selectionDiag": {
+        "selected": "рия о Джоне Гилле объединяет историческо",
+        "collapsed": false,
+        "sourceBlock": "P",
+        "sourceInsideArticle": true,
+        "hiddenAncestor": false,
+        "bounds": {
+          "x": 421.796875,
+          "y": 613.640625,
+          "width": 398.8125,
+          "height": 23,
+          "top": 613.640625,
+          "right": 820.609375,
+          "bottom": 636.640625,
+          "left": 421.796875
+        },
+        "toolbarHidden": false,
+        "nativePopupVisible": false
+      },
+      "duplicate": {
+        "exists": false
+      },
+      "marker": {
+        "kind": "marker",
+        "color": "sage",
+        "anchor": {
+          "projection": "reader-visible-v1",
+          "blockId": "",
+          "blockIndex": 0,
+          "start": 2,
+          "end": 42,
+          "exact": "рия о Джоне Гилле объединяет историческо",
+          "prefix": "Се",
+          "suffix": "е введение, четыре тематические части — «Человек», «Учёный», «Эк",
+          "blockHash": "35pksc",
+          "fingerprint": "u3pyk3"
+        }
+      },
+      "highlightCss": {
+        "supported": true,
+        "rendered": true,
+        "rangeCount": 1
+      },
+      "note": {
+        "count": 1,
+        "idPreserved": true
+      },
+      "recolor": "lime",
+      "visibleLibraryOpener": {
+        "escape": true,
+        "closeButton": true,
+        "realFocus": true
+      },
+      "glossaryFixture": {
+        "expected": "Диссентеры обсуждали, следует ли требовать подписания специа",
+        "raw": "ДиссентерыАнглийский протестант, сознательно отделившийся от государственной церковной системы Англии.ПодробнееСлово «диссентер» важно тем, что оно обозначает не просто человека с независимым мнением, а участника конкретной исторической ситуации. Дис",
+        "bounds": {
+          "x": 378.796875,
+          "y": 322.21875,
+          "width": 607.1875,
+          "height": 51.796875,
+          "top": 322.21875,
+          "right": 985.984375,
+          "bottom": 374.015625,
+          "left": 378.796875
+        },
+        "glossary": "Английский протестант, сознательно отделившийся от государственно"
+      },
+      "glossary": {
+        "visibleLength": 60,
+        "nativeRangeLength": 671,
+        "storedLength": 60,
+        "restorableId": "quote-w57-1798041724658-2y592e",
+        "restored": {
+          "saved": true,
+          "unresolved": 0,
+          "painted": true
+        }
+      },
+      "firstPointer": {
+        "raw": "Солтерс-Холле (1719). Диссентеры обсуждали",
+        "visible": "Солтерс-Холле (1719). Диссентеры обсуждали",
+        "id": "quote-w57-1798041727325-848o8u"
+      }
+    },
+    {
+      "name": "gill-mobile",
+      "path": "/articles/dzhon-gill-chast-2-uchenyi/?reader-pilot=1&paper=space",
+      "width": 390,
+      "height": 844,
+      "response": 200,
+      "actualUrl": "http://127.0.0.1:19061/articles/dzhon-gill-chast-2-uchenyi/?reader-pilot=1&paper=space",
+      "readinessError": null,
+      "state": {
+        "ready": false,
+        "annotated": false,
+        "modelReady": false,
+        "width": 390,
+        "viewport": 390,
+        "folded": false,
+        "noteCards": 0,
+        "researchCards": 0,
+        "title": "Джон Гилл (1697–1771). Часть II: Учёный",
+        "w57RuntimeScripts": 0,
+        "nativeToc": true,
+        "nativeSettings": true,
+        "nativePlay": true,
+        "nativeSpeed": true
+      },
+      "errors": [],
+      "native": {
+        "barHeight": 59,
+        "playWidth": 44,
+        "playHeight": 44,
+        "overflow": 0,
+        "pilot": false,
+        "w57Scripts": false,
+        "progressPaint": {
+          "circles": [
+            {
+              "fill": "none",
+              "stroke": "rgba(125, 90, 47, 0.24)",
+              "strokeWidth": 1.7
+            },
+            {
+              "fill": "none",
+              "stroke": "rgb(125, 90, 47)",
+              "strokeWidth": 1.9
+            },
+            {
+              "fill": "none",
+              "stroke": "rgba(125, 90, 47, 0.24)",
+              "strokeWidth": 2.6
+            },
+            {
+              "fill": "none",
+              "stroke": "rgb(156, 58, 58)",
+              "strokeWidth": 2.8
+            }
+          ],
+          "label": "0%",
+          "labelSize": [
+            34,
+            34
+          ]
+        },
+        "researchRoundTrip": true,
+        "badgePoint": {
+          "x": 191.6,
+          "y": 15.8
+        },
+        "speedFocus": {
+          "focused": true,
+          "emptyRing": false,
+          "visibleRate": true
+        }
+      }
+    },
+    {
+      "name": "mobile-320",
+      "path": "/articles/dzhon-gill-chast-2-uchenyi/?reader-pilot=1&paper=space",
+      "width": 320,
+      "height": 700,
+      "response": 200,
+      "actualUrl": "http://127.0.0.1:19061/articles/dzhon-gill-chast-2-uchenyi/?reader-pilot=1&paper=space",
+      "readinessError": null,
+      "state": {
+        "ready": false,
+        "annotated": false,
+        "modelReady": false,
+        "width": 320,
+        "viewport": 320,
+        "folded": false,
+        "noteCards": 0,
+        "researchCards": 0,
+        "title": "Джон Гилл (1697–1771). Часть II: Учёный",
+        "w57RuntimeScripts": 0,
+        "nativeToc": true,
+        "nativeSettings": true,
+        "nativePlay": true,
+        "nativeSpeed": true
+      },
+      "errors": [],
+      "geometry": {
+        "overflow": false,
+        "center": null,
+        "viewportCenter": 160,
+        "mainWidth": 0,
+        "visibleResearch": false
+      },
+      "native": {
+        "barHeight": 59,
+        "playWidth": 44,
+        "playHeight": 44,
+        "overflow": 0,
+        "pilot": false,
+        "w57Scripts": false,
+        "progressPaint": {
+          "circles": [
+            {
+              "fill": "none",
+              "stroke": "rgba(125, 90, 47, 0.24)",
+              "strokeWidth": 1.7
+            },
+            {
+              "fill": "none",
+              "stroke": "rgb(125, 90, 47)",
+              "strokeWidth": 1.9
+            },
+            {
+              "fill": "none",
+              "stroke": "rgba(125, 90, 47, 0.24)",
+              "strokeWidth": 2.6
+            },
+            {
+              "fill": "none",
+              "stroke": "rgb(156, 58, 58)",
+              "strokeWidth": 2.8
+            }
+          ],
+          "label": "0%",
+          "labelSize": [
+            34,
+            34
+          ]
+        },
+        "researchRoundTrip": true,
+        "badgePoint": {
+          "x": 146.8,
+          "y": 15.8
+        },
+        "speedFocus": {
+          "focused": true,
+          "emptyRing": false,
+          "visibleRate": true
+        }
+      }
+    },
+    {
+      "name": "tablet-768",
+      "path": "/articles/dzhon-gill-chast-2-uchenyi/?reader-pilot=1&paper=space",
+      "width": 768,
+      "height": 900,
+      "response": 200,
+      "actualUrl": "http://127.0.0.1:19061/articles/dzhon-gill-chast-2-uchenyi/?reader-pilot=1&paper=space",
+      "readinessError": null,
+      "state": {
+        "ready": false,
+        "annotated": false,
+        "modelReady": false,
+        "width": 768,
+        "viewport": 768,
+        "folded": false,
+        "noteCards": 0,
+        "researchCards": 0,
+        "title": "Джон Гилл (1697–1771). Часть II: Учёный",
+        "w57RuntimeScripts": 0,
+        "nativeToc": true,
+        "nativeSettings": true,
+        "nativePlay": true,
+        "nativeSpeed": true
+      },
+      "errors": [],
+      "geometry": {
+        "overflow": false,
+        "center": null,
+        "viewportCenter": 384,
+        "mainWidth": 0,
+        "visibleResearch": false
+      },
+      "native": {
+        "barHeight": 59,
+        "playWidth": 44,
+        "playHeight": 44,
+        "overflow": 0,
+        "pilot": false,
+        "w57Scripts": false,
+        "progressPaint": {
+          "circles": [
+            {
+              "fill": "none",
+              "stroke": "rgba(125, 90, 47, 0.24)",
+              "strokeWidth": 1.7
+            },
+            {
+              "fill": "none",
+              "stroke": "rgb(125, 90, 47)",
+              "strokeWidth": 1.9
+            },
+            {
+              "fill": "none",
+              "stroke": "rgba(125, 90, 47, 0.24)",
+              "strokeWidth": 2.6
+            },
+            {
+              "fill": "none",
+              "stroke": "rgb(156, 58, 58)",
+              "strokeWidth": 2.8
+            }
+          ],
+          "label": "0%",
+          "labelSize": [
+            38,
+            38
+          ]
+        },
+        "researchRoundTrip": true,
+        "badgePoint": {
+          "x": 541.8,
+          "y": 15.8
+        },
+        "speedFocus": {
+          "focused": true,
+          "emptyRing": false,
+          "visibleRate": true
+        }
+      }
+    },
+    {
+      "name": "native-1120",
+      "path": "/articles/dzhon-gill-chast-2-uchenyi/?reader-pilot=1&paper=space",
+      "width": 1120,
+      "height": 800,
+      "response": 200,
+      "actualUrl": "http://127.0.0.1:19061/articles/dzhon-gill-chast-2-uchenyi/?reader-pilot=1&paper=space",
+      "readinessError": null,
+      "state": {
+        "ready": false,
+        "annotated": false,
+        "modelReady": false,
+        "width": 1120,
+        "viewport": 1120,
+        "folded": false,
+        "noteCards": 0,
+        "researchCards": 0,
+        "title": "Джон Гилл (1697–1771). Часть II: Учёный",
+        "w57RuntimeScripts": 0,
+        "nativeToc": true,
+        "nativeSettings": true,
+        "nativePlay": true,
+        "nativeSpeed": true
+      },
+      "errors": [],
+      "geometry": {
+        "overflow": false,
+        "center": null,
+        "viewportCenter": 560,
+        "mainWidth": 0,
+        "visibleResearch": false
+      },
+      "native": {
+        "barHeight": 45,
+        "playWidth": 44,
+        "playHeight": 44,
+        "overflow": 0,
+        "pilot": false,
+        "w57Scripts": false,
+        "progressPaint": {
+          "circles": [
+            {
+              "fill": "none",
+              "stroke": "rgba(125, 90, 47, 0.24)",
+              "strokeWidth": 1.7
+            },
+            {
+              "fill": "none",
+              "stroke": "rgb(125, 90, 47)",
+              "strokeWidth": 1.9
+            },
+            {
+              "fill": "none",
+              "stroke": "rgba(125, 90, 47, 0.24)",
+              "strokeWidth": 2.6
+            },
+            {
+              "fill": "none",
+              "stroke": "rgb(156, 58, 58)",
+              "strokeWidth": 2.8
+            }
+          ],
+          "label": "0%",
+          "labelSize": [
+            38,
+            38
+          ]
+        },
+        "researchRoundTrip": true,
+        "badgePoint": {
+          "x": 902.8,
+          "y": 8.8
+        },
+        "speedFocus": {
+          "focused": true,
+          "emptyRing": false,
+          "visibleRate": true
+        }
+      }
+    },
+    {
+      "name": "pilot-1121",
+      "path": "/articles/dzhon-gill-chast-2-uchenyi/?reader-pilot=1&paper=space",
+      "width": 1121,
+      "height": 800,
+      "response": 200,
+      "actualUrl": "http://127.0.0.1:19061/articles/dzhon-gill-chast-2-uchenyi/?reader-pilot=1&paper=space",
+      "readinessError": null,
+      "state": {
+        "ready": true,
+        "annotated": true,
+        "modelReady": true,
+        "width": 1121,
+        "viewport": 1121,
+        "folded": true,
+        "noteCards": 1,
+        "researchCards": 19,
+        "title": "Джон Гилл (1697–1771). Часть II: Учёный",
+        "w57RuntimeScripts": 2,
+        "nativeToc": false,
+        "nativeSettings": false,
+        "nativePlay": false,
+        "nativeSpeed": false
+      },
+      "errors": [],
+      "geometry": {
+        "overflow": false,
+        "center": 561,
+        "viewportCenter": 560.5,
+        "mainWidth": 489,
+        "visibleResearch": false
+      },
+      "seriesChrome": {
+        "railWidth": 292,
+        "paperLeft": 316,
+        "rateInsets": [
+          3,
+          5
+        ]
+      }
+    },
+    {
+      "name": "desktop-1280",
+      "path": "/articles/dzhon-gill-chast-2-uchenyi/?reader-pilot=1&paper=space",
+      "width": 1280,
+      "height": 800,
+      "response": 200,
+      "actualUrl": "http://127.0.0.1:19061/articles/dzhon-gill-chast-2-uchenyi/?reader-pilot=1&paper=space",
+      "readinessError": null,
+      "state": {
+        "ready": true,
+        "annotated": true,
+        "modelReady": true,
+        "width": 1280,
+        "viewport": 1280,
+        "folded": true,
+        "noteCards": 1,
+        "researchCards": 19,
+        "title": "Джон Гилл (1697–1771). Часть II: Учёный",
+        "w57RuntimeScripts": 2,
+        "nativeToc": false,
+        "nativeSettings": false,
+        "nativePlay": false,
+        "nativeSpeed": false
+      },
+      "errors": [],
+      "geometry": {
+        "overflow": false,
+        "center": 640,
+        "viewportCenter": 640,
+        "mainWidth": 648,
+        "visibleResearch": false
+      },
+      "seriesChrome": {
+        "railWidth": 292,
+        "paperLeft": 316,
+        "rateInsets": [
+          3,
+          5
+        ]
+      }
+    },
+    {
+      "name": "desktop-1366",
+      "path": "/articles/dzhon-gill-chast-2-uchenyi/?reader-pilot=1&paper=space",
+      "width": 1366,
+      "height": 768,
+      "response": 200,
+      "actualUrl": "http://127.0.0.1:19061/articles/dzhon-gill-chast-2-uchenyi/?reader-pilot=1&paper=space",
+      "readinessError": null,
+      "state": {
+        "ready": true,
+        "annotated": true,
+        "modelReady": true,
+        "width": 1366,
+        "viewport": 1366,
+        "folded": true,
+        "noteCards": 1,
+        "researchCards": 19,
+        "title": "Джон Гилл (1697–1771). Часть II: Учёный",
+        "w57RuntimeScripts": 2,
+        "nativeToc": false,
+        "nativeSettings": false,
+        "nativePlay": false,
+        "nativeSpeed": false
+      },
+      "errors": [],
+      "geometry": {
+        "overflow": false,
+        "center": 683,
+        "viewportCenter": 683,
+        "mainWidth": 716.953125,
+        "visibleResearch": false
+      },
+      "seriesChrome": {
+        "railWidth": 300.515625,
+        "paperLeft": 324.515625,
+        "rateInsets": [
+          3,
+          5
+        ]
+      }
+    },
+    {
+      "name": "desktop-1440",
+      "path": "/articles/dzhon-gill-chast-2-uchenyi/?reader-pilot=1&paper=space",
+      "width": 1440,
+      "height": 900,
+      "response": 200,
+      "actualUrl": "http://127.0.0.1:19061/articles/dzhon-gill-chast-2-uchenyi/?reader-pilot=1&paper=space",
+      "readinessError": null,
+      "state": {
+        "ready": true,
+        "annotated": true,
+        "modelReady": true,
+        "width": 1440,
+        "viewport": 1440,
+        "folded": true,
+        "noteCards": 1,
+        "researchCards": 19,
+        "title": "Джон Гилл (1697–1771). Часть II: Учёный",
+        "w57RuntimeScripts": 2,
+        "nativeToc": false,
+        "nativeSettings": false,
+        "nativePlay": false,
+        "nativeSpeed": false
+      },
+      "errors": [],
+      "geometry": {
+        "overflow": false,
+        "center": 720,
+        "viewportCenter": 720,
+        "mainWidth": 758.390625,
+        "visibleResearch": false
+      },
+      "seriesChrome": {
+        "railWidth": 316.796875,
+        "paperLeft": 340.796875,
+        "rateInsets": [
+          3,
+          5
+        ]
+      }
+    },
+    {
+      "name": "desktop-1920",
+      "path": "/articles/dzhon-gill-chast-2-uchenyi/?reader-pilot=1&paper=space",
+      "width": 1920,
+      "height": 1080,
+      "response": 200,
+      "actualUrl": "http://127.0.0.1:19061/articles/dzhon-gill-chast-2-uchenyi/?reader-pilot=1&paper=space",
+      "readinessError": null,
+      "state": {
+        "ready": true,
+        "annotated": true,
+        "modelReady": true,
+        "width": 1920,
+        "viewport": 1920,
+        "folded": true,
+        "noteCards": 1,
+        "researchCards": 19,
+        "title": "Джон Гилл (1697–1771). Часть II: Учёный",
+        "w57RuntimeScripts": 2,
+        "nativeToc": false,
+        "nativeSettings": false,
+        "nativePlay": false,
+        "nativeSpeed": false
+      },
+      "errors": [],
+      "geometry": {
+        "overflow": false,
+        "center": 960,
+        "viewportCenter": 960,
+        "mainWidth": 1092,
+        "visibleResearch": false
+      },
+      "seriesChrome": {
+        "railWidth": 328,
+        "paperLeft": 414,
+        "rateInsets": [
+          3,
+          5
+        ]
+      }
+    },
+    {
+      "name": "independent-article",
+      "path": "/articles/kod-da-vinchi/?reader-pilot=1&paper=space",
+      "width": 1440,
+      "height": 900,
+      "response": 200,
+      "actualUrl": "http://127.0.0.1:19061/articles/kod-da-vinchi/?reader-pilot=1&paper=space",
+      "readinessError": null,
+      "state": {
+        "ready": true,
+        "annotated": true,
+        "modelReady": true,
+        "width": 1440,
+        "viewport": 1440,
+        "folded": true,
+        "noteCards": 1,
+        "researchCards": 8,
+        "title": "«Код да Винчи»: блестящий триллер или историческая подмена?",
+        "w57RuntimeScripts": 2,
+        "nativeToc": false,
+        "nativeSettings": false,
+        "nativePlay": false,
+        "nativeSpeed": false
+      },
+      "errors": []
+    },
+    {
+      "name": "chromium-hard-texts-/hard-texts/angely-pod-mrakom-iuda-6-7-2-petra-2/",
+      "path": "/hard-texts/angely-pod-mrakom-iuda-6-7-2-petra-2/",
+      "width": 1440,
+      "height": 900,
+      "response": 200,
+      "actualUrl": "http://127.0.0.1:19061/hard-texts/angely-pod-mrakom-iuda-6-7-2-petra-2/",
+      "readinessError": null,
+      "state": {
+        "ready": true,
+        "annotated": true,
+        "modelReady": true,
+        "width": 1440,
+        "viewport": 1440,
+        "folded": true,
+        "noteCards": 1,
+        "researchCards": 8,
+        "title": "Ангелы под мраком: Иуд. 6–7, 2 Петра 2 и Бытие 6",
+        "w57RuntimeScripts": 2,
+        "nativeToc": false,
+        "nativeSettings": false,
+        "nativePlay": false,
+        "nativeSpeed": false
+      },
+      "errors": []
+    },
+    {
+      "name": "chromium-hard-texts-/hard-texts/blagovestie-mertvym-1-petra-4-5-6/",
+      "path": "/hard-texts/blagovestie-mertvym-1-petra-4-5-6/",
+      "width": 1440,
+      "height": 900,
+      "response": 200,
+      "actualUrl": "http://127.0.0.1:19061/hard-texts/blagovestie-mertvym-1-petra-4-5-6/",
+      "readinessError": null,
+      "state": {
+        "ready": true,
+        "annotated": true,
+        "modelReady": true,
+        "width": 1440,
+        "viewport": 1440,
+        "folded": true,
+        "noteCards": 1,
+        "researchCards": 6,
+        "title": "Благовестие мёртвым: что означает 1 Петра 4:5–6",
+        "w57RuntimeScripts": 2,
+        "nativeToc": false,
+        "nativeSettings": false,
+        "nativePlay": false,
+        "nativeSpeed": false
+      },
+      "errors": []
+    },
+    {
+      "name": "chromium-hard-texts-/hard-texts/duhi-v-temnice-noi-kreshchenie-pobeda/",
+      "path": "/hard-texts/duhi-v-temnice-noi-kreshchenie-pobeda/",
+      "width": 1440,
+      "height": 900,
+      "response": 200,
+      "actualUrl": "http://127.0.0.1:19061/hard-texts/duhi-v-temnice-noi-kreshchenie-pobeda/",
+      "readinessError": null,
+      "state": {
+        "ready": true,
+        "annotated": true,
+        "modelReady": true,
+        "width": 1440,
+        "viewport": 1440,
+        "folded": true,
+        "noteCards": 1,
+        "researchCards": 7,
+        "title": "Духи в темнице, Ной и крещение: 1 Петра 3:18–22",
+        "w57RuntimeScripts": 2,
+        "nativeToc": false,
+        "nativeSettings": false,
+        "nativePlay": false,
+        "nativeSpeed": false
+      },
+      "errors": []
+    },
+    {
+      "name": "chromium-hard-texts-/hard-texts/enoh-prorochestvoval-iuda-14-15-4q204/",
+      "path": "/hard-texts/enoh-prorochestvoval-iuda-14-15-4q204/",
+      "width": 1440,
+      "height": 900,
+      "response": 200,
+      "actualUrl": "http://127.0.0.1:19061/hard-texts/enoh-prorochestvoval-iuda-14-15-4q204/",
+      "readinessError": null,
+      "state": {
+        "ready": true,
+        "annotated": true,
+        "modelReady": true,
+        "width": 1440,
+        "viewport": 1440,
+        "folded": true,
+        "noteCards": 1,
+        "researchCards": 7,
+        "title": "Енох пророчествовал: Иуд. 14–15, 1 Енох 1:9 и 4Q204",
+        "w57RuntimeScripts": 2,
+        "nativeToc": false,
+        "nativeSettings": false,
+        "nativePlay": false,
+        "nativeSpeed": false
+      },
+      "errors": []
+    },
+    {
+      "name": "chromium-hard-texts-/hard-texts/kniga-enoha-kotoroy-ne-bylo-kak-raznye-proizvedeniya-stali-korpusom/",
+      "path": "/hard-texts/kniga-enoha-kotoroy-ne-bylo-kak-raznye-proizvedeniya-stali-korpusom/",
+      "width": 1440,
+      "height": 900,
+      "response": 200,
+      "actualUrl": "http://127.0.0.1:19061/hard-texts/kniga-enoha-kotoroy-ne-bylo-kak-raznye-proizvedeniya-stali-korpusom/",
+      "readinessError": null,
+      "state": {
+        "ready": true,
+        "annotated": true,
+        "modelReady": true,
+        "width": 1440,
+        "viewport": 1440,
+        "folded": true,
+        "noteCards": 1,
+        "researchCards": 7,
+        "title": "Книга Еноха, которой не было: как разные произведения стали одним корпусом",
+        "w57RuntimeScripts": 2,
+        "nativeToc": false,
+        "nativeSettings": false,
+        "nativePlay": false,
+        "nativeSpeed": false
+      },
+      "errors": []
+    },
+    {
+      "name": "chromium-hard-texts-/hard-texts/mozhno-li-doveryat-1-enohu-kanonicheskiy-audit/",
+      "path": "/hard-texts/mozhno-li-doveryat-1-enohu-kanonicheskiy-audit/",
+      "width": 1440,
+      "height": 900,
+      "response": 200,
+      "actualUrl": "http://127.0.0.1:19061/hard-texts/mozhno-li-doveryat-1-enohu-kanonicheskiy-audit/",
+      "readinessError": null,
+      "state": {
+        "ready": true,
+        "annotated": true,
+        "modelReady": true,
+        "width": 1440,
+        "viewport": 1440,
+        "folded": true,
+        "noteCards": 1,
+        "researchCards": 6,
+        "title": "Можно ли доверять 1 Еноху: канонический аудит его богословия",
+        "w57RuntimeScripts": 2,
+        "nativeToc": false,
+        "nativeSettings": false,
+        "nativePlay": false,
+        "nativeSpeed": false
+      },
+      "errors": []
+    },
+    {
+      "name": "chromium-hard-texts-/hard-texts/otstuplenie-ot-very-iuda-evreyam-6/",
+      "path": "/hard-texts/otstuplenie-ot-very-iuda-evreyam-6/",
+      "width": 1440,
+      "height": 900,
+      "response": 200,
+      "actualUrl": "http://127.0.0.1:19061/hard-texts/otstuplenie-ot-very-iuda-evreyam-6/",
+      "readinessError": null,
+      "state": {
+        "ready": true,
+        "annotated": true,
+        "modelReady": true,
+        "width": 1425,
+        "viewport": 1440,
+        "folded": true,
+        "noteCards": 1,
+        "researchCards": 6,
+        "title": "Отступление от веры: Иуда, Евреям 6 и предупреждения всей Библии",
+        "w57RuntimeScripts": 2,
+        "nativeToc": false,
+        "nativeSettings": false,
+        "nativePlay": false,
+        "nativeSpeed": false
+      },
+      "errors": []
+    },
+    {
+      "name": "webkit-hard-texts-/hard-texts/angely-pod-mrakom-iuda-6-7-2-petra-2/",
+      "path": "/hard-texts/angely-pod-mrakom-iuda-6-7-2-petra-2/",
+      "width": 1440,
+      "height": 900,
+      "response": 200,
+      "actualUrl": "http://127.0.0.1:19061/hard-texts/angely-pod-mrakom-iuda-6-7-2-petra-2/",
+      "readinessError": null,
+      "state": {
+        "ready": true,
+        "annotated": true,
+        "modelReady": true,
+        "width": 1440,
+        "viewport": 1440,
+        "folded": true,
+        "noteCards": 1,
+        "researchCards": 8,
+        "title": "Ангелы под мраком: Иуд. 6–7, 2 Петра 2 и Бытие 6",
+        "w57RuntimeScripts": 2,
+        "nativeToc": false,
+        "nativeSettings": false,
+        "nativePlay": false,
+        "nativeSpeed": false
+      },
+      "errors": []
+    },
+    {
+      "name": "webkit-hard-texts-/hard-texts/blagovestie-mertvym-1-petra-4-5-6/",
+      "path": "/hard-texts/blagovestie-mertvym-1-petra-4-5-6/",
+      "width": 1440,
+      "height": 900,
+      "response": 200,
+      "actualUrl": "http://127.0.0.1:19061/hard-texts/blagovestie-mertvym-1-petra-4-5-6/",
+      "readinessError": null,
+      "state": {
+        "ready": true,
+        "annotated": true,
+        "modelReady": true,
+        "width": 1440,
+        "viewport": 1440,
+        "folded": true,
+        "noteCards": 1,
+        "researchCards": 6,
+        "title": "Благовестие мёртвым: что означает 1 Петра 4:5–6",
+        "w57RuntimeScripts": 2,
+        "nativeToc": false,
+        "nativeSettings": false,
+        "nativePlay": false,
+        "nativeSpeed": false
+      },
+      "errors": []
+    },
+    {
+      "name": "webkit-hard-texts-/hard-texts/duhi-v-temnice-noi-kreshchenie-pobeda/",
+      "path": "/hard-texts/duhi-v-temnice-noi-kreshchenie-pobeda/",
+      "width": 1440,
+      "height": 900,
+      "response": 200,
+      "actualUrl": "http://127.0.0.1:19061/hard-texts/duhi-v-temnice-noi-kreshchenie-pobeda/",
+      "readinessError": null,
+      "state": {
+        "ready": true,
+        "annotated": true,
+        "modelReady": true,
+        "width": 1440,
+        "viewport": 1440,
+        "folded": true,
+        "noteCards": 1,
+        "researchCards": 7,
+        "title": "Духи в темнице, Ной и крещение: 1 Петра 3:18–22",
+        "w57RuntimeScripts": 2,
+        "nativeToc": false,
+        "nativeSettings": false,
+        "nativePlay": false,
+        "nativeSpeed": false
+      },
+      "errors": []
+    },
+    {
+      "name": "webkit-hard-texts-/hard-texts/enoh-prorochestvoval-iuda-14-15-4q204/",
+      "path": "/hard-texts/enoh-prorochestvoval-iuda-14-15-4q204/",
+      "width": 1440,
+      "height": 900,
+      "response": 200,
+      "actualUrl": "http://127.0.0.1:19061/hard-texts/enoh-prorochestvoval-iuda-14-15-4q204/",
+      "readinessError": null,
+      "state": {
+        "ready": true,
+        "annotated": true,
+        "modelReady": true,
+        "width": 1440,
+        "viewport": 1440,
+        "folded": true,
+        "noteCards": 1,
+        "researchCards": 7,
+        "title": "Енох пророчествовал: Иуд. 14–15, 1 Енох 1:9 и 4Q204",
+        "w57RuntimeScripts": 2,
+        "nativeToc": false,
+        "nativeSettings": false,
+        "nativePlay": false,
+        "nativeSpeed": false
+      },
+      "errors": []
+    },
+    {
+      "name": "webkit-hard-texts-/hard-texts/kniga-enoha-kotoroy-ne-bylo-kak-raznye-proizvedeniya-stali-korpusom/",
+      "path": "/hard-texts/kniga-enoha-kotoroy-ne-bylo-kak-raznye-proizvedeniya-stali-korpusom/",
+      "width": 1440,
+      "height": 900,
+      "response": 200,
+      "actualUrl": "http://127.0.0.1:19061/hard-texts/kniga-enoha-kotoroy-ne-bylo-kak-raznye-proizvedeniya-stali-korpusom/",
+      "readinessError": null,
+      "state": {
+        "ready": true,
+        "annotated": true,
+        "modelReady": true,
+        "width": 1440,
+        "viewport": 1440,
+        "folded": true,
+        "noteCards": 1,
+        "researchCards": 7,
+        "title": "Книга Еноха, которой не было: как разные произведения стали одним корпусом",
+        "w57RuntimeScripts": 2,
+        "nativeToc": false,
+        "nativeSettings": false,
+        "nativePlay": false,
+        "nativeSpeed": false
+      },
+      "errors": []
+    },
+    {
+      "name": "webkit-hard-texts-/hard-texts/mozhno-li-doveryat-1-enohu-kanonicheskiy-audit/",
+      "path": "/hard-texts/mozhno-li-doveryat-1-enohu-kanonicheskiy-audit/",
+      "width": 1440,
+      "height": 900,
+      "response": 200,
+      "actualUrl": "http://127.0.0.1:19061/hard-texts/mozhno-li-doveryat-1-enohu-kanonicheskiy-audit/",
+      "readinessError": null,
+      "state": {
+        "ready": true,
+        "annotated": true,
+        "modelReady": true,
+        "width": 1440,
+        "viewport": 1440,
+        "folded": true,
+        "noteCards": 1,
+        "researchCards": 6,
+        "title": "Можно ли доверять 1 Еноху: канонический аудит его богословия",
+        "w57RuntimeScripts": 2,
+        "nativeToc": false,
+        "nativeSettings": false,
+        "nativePlay": false,
+        "nativeSpeed": false
+      },
+      "errors": []
+    },
+    {
+      "name": "webkit-hard-texts-/hard-texts/otstuplenie-ot-very-iuda-evreyam-6/",
+      "path": "/hard-texts/otstuplenie-ot-very-iuda-evreyam-6/",
+      "width": 1440,
+      "height": 900,
+      "response": 200,
+      "actualUrl": "http://127.0.0.1:19061/hard-texts/otstuplenie-ot-very-iuda-evreyam-6/",
+      "readinessError": null,
+      "state": {
+        "ready": true,
+        "annotated": true,
+        "modelReady": true,
+        "width": 1440,
+        "viewport": 1440,
+        "folded": true,
+        "noteCards": 1,
+        "researchCards": 6,
+        "title": "Отступление от веры: Иуда, Евреям 6 и предупреждения всей Библии",
+        "w57RuntimeScripts": 2,
+        "nativeToc": false,
+        "nativeSettings": false,
+        "nativePlay": false,
+        "nativeSpeed": false
+      },
+      "errors": []
+    },
+    {
+      "name": "chromium-section-follow-gill",
+      "path": "/articles/dzhon-gill-chast-2-uchenyi/?reader-pilot=1&paper=space&panel=open",
+      "width": 1280,
+      "height": 900,
+      "response": 200,
+      "actualUrl": "http://127.0.0.1:19061/articles/dzhon-gill-chast-2-uchenyi/?reader-pilot=1&paper=space&panel=open",
+      "readinessError": null,
+      "state": {
+        "ready": true,
+        "annotated": true,
+        "modelReady": true,
+        "width": 1280,
+        "viewport": 1280,
+        "folded": false,
+        "noteCards": 1,
+        "researchCards": 20,
+        "title": "Джон Гилл (1697–1771). Часть II: Учёный",
+        "w57RuntimeScripts": 2,
+        "nativeToc": false,
+        "nativeSettings": false,
+        "nativePlay": false,
+        "nativeSpeed": false
+      },
+      "errors": [],
+      "researchStackSpacing": {
+        "supplemental": true,
+        "gaps": [
+          9,
+          9,
+          9,
+          9,
+          9,
+          9
+        ]
+      },
+      "sectionFollow": {
+        "forward": true,
+        "reverse": true,
+        "pin": true,
+        "resume": true,
+        "returnToIntro": true,
+        "authoredGroups": [
+          "part-theology",
+          "part-controversy"
+        ]
+      }
+    },
+    {
+      "name": "chromium-section-follow-herm",
+      "path": "/articles/hermenevticheskaya-otsenka-hristotsentrichnoy-germenevtiki/?reader-pilot=1&paper=space&panel=open",
+      "width": 1440,
+      "height": 900,
+      "response": 200,
+      "actualUrl": "http://127.0.0.1:19061/articles/hermenevticheskaya-otsenka-hristotsentrichnoy-germenevtiki/?reader-pilot=1&paper=space&panel=open",
+      "readinessError": null,
+      "state": {
+        "ready": true,
+        "annotated": true,
+        "modelReady": true,
+        "width": 1425,
+        "viewport": 1440,
+        "folded": false,
+        "noteCards": 1,
+        "researchCards": 18,
+        "title": "Оценка христоцентричной герменевтики",
+        "w57RuntimeScripts": 2,
+        "nativeToc": false,
+        "nativeSettings": false,
+        "nativePlay": false,
+        "nativeSpeed": false
+      },
+      "errors": [],
+      "researchStackSpacing": {
+        "supplemental": true,
+        "gaps": [
+          9,
+          9,
+          9,
+          9,
+          9
+        ]
+      },
+      "sectionFollow": {
+        "forward": true,
+        "reverse": true,
+        "pin": true,
+        "resume": true,
+        "returnToIntro": true,
+        "authoredGroups": [
+          "sec-definitions",
+          "sec-explanation",
+          "sec-assessment",
+          "sec-consequences",
+          "sec-sufficiency",
+          "sec-conclusion"
+        ]
+      }
+    },
+    {
+      "name": "webkit-section-follow-gill",
+      "path": "/articles/dzhon-gill-chast-2-uchenyi/?reader-pilot=1&paper=space&panel=open",
+      "width": 1280,
+      "height": 900,
+      "response": 200,
+      "actualUrl": "http://127.0.0.1:19061/articles/dzhon-gill-chast-2-uchenyi/?reader-pilot=1&paper=space&panel=open",
+      "readinessError": null,
+      "state": {
+        "ready": true,
+        "annotated": true,
+        "modelReady": true,
+        "width": 1280,
+        "viewport": 1280,
+        "folded": false,
+        "noteCards": 1,
+        "researchCards": 20,
+        "title": "Джон Гилл (1697–1771). Часть II: Учёный",
+        "w57RuntimeScripts": 2,
+        "nativeToc": false,
+        "nativeSettings": false,
+        "nativePlay": false,
+        "nativeSpeed": false
+      },
+      "errors": [],
+      "researchStackSpacing": {
+        "supplemental": true,
+        "gaps": [
+          9,
+          9,
+          9,
+          9,
+          9,
+          9
+        ]
+      },
+      "sectionFollow": {
+        "forward": true,
+        "reverse": true,
+        "pin": true,
+        "resume": true,
+        "returnToIntro": true,
+        "authoredGroups": [
+          "part-theology",
+          "part-controversy"
+        ]
+      }
+    },
+    {
+      "name": "webkit-section-follow-herm",
+      "path": "/articles/hermenevticheskaya-otsenka-hristotsentrichnoy-germenevtiki/?reader-pilot=1&paper=space&panel=open",
+      "width": 1440,
+      "height": 900,
+      "response": 200,
+      "actualUrl": "http://127.0.0.1:19061/articles/hermenevticheskaya-otsenka-hristotsentrichnoy-germenevtiki/?reader-pilot=1&paper=space&panel=open",
+      "readinessError": null,
+      "state": {
+        "ready": true,
+        "annotated": true,
+        "modelReady": true,
+        "width": 1440,
+        "viewport": 1440,
+        "folded": false,
+        "noteCards": 1,
+        "researchCards": 18,
+        "title": "Оценка христоцентричной герменевтики",
+        "w57RuntimeScripts": 2,
+        "nativeToc": false,
+        "nativeSettings": false,
+        "nativePlay": false,
+        "nativeSpeed": false
+      },
+      "errors": [],
+      "researchStackSpacing": {
+        "supplemental": true,
+        "gaps": [
+          9,
+          9,
+          9,
+          9,
+          9
+        ]
+      },
+      "sectionFollow": {
+        "forward": true,
+        "reverse": true,
+        "pin": true,
+        "resume": true,
+        "returnToIntro": true,
+        "authoredGroups": [
+          "sec-definitions",
+          "sec-explanation",
+          "sec-assessment",
+          "sec-consequences",
+          "sec-sufficiency",
+          "sec-conclusion"
+        ]
+      }
+    },
+    {
+      "name": "webkit-mobile",
+      "path": "/articles/dzhon-gill-chast-2-uchenyi/?reader-pilot=1&paper=space",
+      "width": 390,
+      "height": 844,
+      "response": 200,
+      "actualUrl": "http://127.0.0.1:19061/articles/dzhon-gill-chast-2-uchenyi/?reader-pilot=1&paper=space",
+      "readinessError": null,
+      "state": {
+        "ready": false,
+        "annotated": false,
+        "modelReady": false,
+        "width": 390,
+        "viewport": 390,
+        "folded": false,
+        "noteCards": 0,
+        "researchCards": 0,
+        "title": "Джон Гилл (1697–1771). Часть II: Учёный",
+        "w57RuntimeScripts": 0,
+        "nativeToc": true,
+        "nativeSettings": true,
+        "nativePlay": true,
+        "nativeSpeed": true
+      },
+      "errors": [],
+      "native": {
+        "barHeight": 59,
+        "playWidth": 44,
+        "playHeight": 44,
+        "overflow": 0,
+        "pilot": false,
+        "w57Scripts": false,
+        "progressPaint": {
+          "circles": [
+            {
+              "fill": "none",
+              "stroke": "rgba(125, 90, 47, 0.24)",
+              "strokeWidth": 1.7
+            },
+            {
+              "fill": "none",
+              "stroke": "rgb(125, 90, 47)",
+              "strokeWidth": 1.9
+            },
+            {
+              "fill": "none",
+              "stroke": "rgba(125, 90, 47, 0.24)",
+              "strokeWidth": 2.6
+            },
+            {
+              "fill": "none",
+              "stroke": "rgb(156, 58, 58)",
+              "strokeWidth": 2.8
+            }
+          ],
+          "label": "0%",
+          "labelSize": [
+            34,
+            34
+          ]
+        },
+        "researchRoundTrip": true,
+        "badgePoint": {
+          "x": 191.6,
+          "y": 15.8
+        },
+        "speedFocus": {
+          "focused": true,
+          "emptyRing": false,
+          "visibleRate": true
+        }
+      }
+    }
+  ],
+  "findings": [],
+  "failures": [],
+  "screenshots": [
+    {
+      "file": "desktop-folded.jpg",
+      "bytes": 70326,
+      "sha256": "dedc7c81fef44375f07507e1e9810846b3600db1fcd8d64efbb7064cbd32f9c4"
+    },
+    {
+      "file": "desktop-annotations.jpg",
+      "bytes": 85808,
+      "sha256": "21ce361128458cfb5251ca11d8e9e3e0443e79aa1de099168e743df396fb5806"
+    },
+    {
+      "file": "desktop-selection.jpg",
+      "bytes": 88195,
+      "sha256": "7162521c7716da441250beca36c8a667b0c65994566edf02eb725659e196272a"
+    },
+    {
+      "file": "desktop-sage-highlight.jpg",
+      "bytes": 88834,
+      "sha256": "d7ac85cc3370e59af815f3c6fbe5d60dce0be3fd99b9072a3beb8676b5a25ba3"
+    },
+    {
+      "file": "desktop-saved-note.jpg",
+      "bytes": 99373,
+      "sha256": "32bee129568e0066028863487bb0f2cecf9ef0a3b38071e6b3a5ebe5ba18db5b"
+    },
+    {
+      "file": "desktop-lime-highlight.jpg",
+      "bytes": 99696,
+      "sha256": "39848116fe2f68642e77488c9d07bbc0a3ad9592e6119a6d64235d27e5f8f264"
+    },
+    {
+      "file": "desktop-glossary-visible.jpg",
+      "bytes": 131926,
+      "sha256": "346469f1d3271b10a4e8da8a18ff8fda140ab3dc60da64511f6905cdfc40c0a1"
+    },
+    {
+      "file": "desktop-dark.jpg",
+      "bytes": 128966,
+      "sha256": "7ad93b09312481cd1c0a4fbc5eb2908bf54dc78c813a8ca7456e005b54f4a533"
+    },
+    {
+      "file": "mobile-native-controls.jpg",
+      "bytes": 29073,
+      "sha256": "6175cf173061cc2cec8d99423d30b16fb25cc82482287097ecd423c287ff3bd5"
+    },
+    {
+      "file": "mobile-320.jpg",
+      "bytes": 22342,
+      "sha256": "0d4f134f61eefaa9ebd2e30d569cd4fbe5c893e6e1beb16991d6ebabaa23ce6f"
+    },
+    {
+      "file": "tablet-768.jpg",
+      "bytes": 47945,
+      "sha256": "ea05359a863b2decf895682b714c727de65aebafbbcb634352bb5faebf8345da"
+    },
+    {
+      "file": "native-1120.jpg",
+      "bytes": 50830,
+      "sha256": "6598e66c27eeff55f9313de7802ae6be9b9e250167faf58c5ee34c1dac9348f6"
+    },
+    {
+      "file": "pilot-1121.jpg",
+      "bytes": 54906,
+      "sha256": "422e6b8171470e7723e73b0ac7d0eff03230b46b43047b579c47b735f829a237"
+    },
+    {
+      "file": "desktop-1280.jpg",
+      "bytes": 58777,
+      "sha256": "17d15e255cf448443050f758cfe862f62361184ccd435d731de237885c0379af"
+    },
+    {
+      "file": "desktop-1280-settings.jpg",
+      "bytes": 62281,
+      "sha256": "7a1d00061a4d9ec8d87e103b90dfd17a645c754babe9fcb4e5965698e3420f65"
+    },
+    {
+      "file": "desktop-1366.jpg",
+      "bytes": 61185,
+      "sha256": "2f97f1952146409dff9aa8498b646949ef0f4a0ad034df3da8830b5074a1bdbe"
+    },
+    {
+      "file": "desktop-1366-settings.jpg",
+      "bytes": 65525,
+      "sha256": "71dda918f96dafae608fcbd5a788ede6e4a30a6ab60dbe7a8a5462f2d31850aa"
+    },
+    {
+      "file": "desktop-1440.jpg",
+      "bytes": 70326,
+      "sha256": "dedc7c81fef44375f07507e1e9810846b3600db1fcd8d64efbb7064cbd32f9c4"
+    },
+    {
+      "file": "desktop-1440-settings.jpg",
+      "bytes": 73970,
+      "sha256": "a3aa87735c2c69645e3c1e8793f20677feb712e8bb16e28e61a17760638cb28b"
+    },
+    {
+      "file": "desktop-1920.jpg",
+      "bytes": 94148,
+      "sha256": "3d95549d0454cb33de025dc0f8faff0c2dcf4da46d652566a4bb3872a0a97a85"
+    },
+    {
+      "file": "desktop-1920-settings.jpg",
+      "bytes": 98785,
+      "sha256": "c8dc4b6793ee571f9bd0c7832a57165da2ce9f5858b30e5e8dd1f6323a72834d"
+    },
+    {
+      "file": "other-article.jpg",
+      "bytes": 92956,
+      "sha256": "1ec9b9d6420a5fa8b40dc22870e9892315d7c5e1a6d083cfdb62a2d451454d6a"
+    },
+    {
+      "file": "webkit-mobile.jpg",
+      "bytes": 30879,
+      "sha256": "a746d7e9dcde42edee803014d75d08aeb139e06520acff7373c9162ec1f6b80f"
+    }
+  ],
+  "routeEligibility": {
+    "eligible": 74,
+    "hard": 7,
+    "manifestAssets": 12
+  },
+  "summaryOwnership": [
+    {
+      "engine": "chromium",
+      "slug": "novoe-serdce",
+      "expected": 7,
+      "generated": 0,
+      "fragments": 0,
+      "tocs": 1,
+      "tocParent": "ARTICLE",
+      "targets": [
+        {
+          "href": "#summary-title-auto",
+          "exists": true
+        },
+        {
+          "href": "#ne-radi-vas",
+          "exists": true
+        },
+        {
+          "href": "#obrezanie-serdca",
+          "exists": true
+        },
+        {
+          "href": "#dam-serdce-novoe",
+          "exists": true
+        },
+        {
+          "href": "#ne-remont-a-rozhdenie",
+          "exists": true
+        },
+        {
+          "href": "#zavet-na-serdce",
+          "exists": true
+        },
+        {
+          "href": "#chto-novo-chto-net",
+          "exists": true
+        },
+        {
+          "href": "#lidiya",
+          "exists": true
+        },
+        {
+          "href": "#fundament",
+          "exists": true
+        },
+        {
+          "href": "#tverdo-ne-dubinkoy",
+          "exists": true
+        },
+        {
+          "href": "#kak-uznat",
+          "exists": true
+        },
+        {
+          "href": "#vyhod",
+          "exists": true
+        }
+      ],
+      "markers": [
+        "authored"
+      ],
+      "visible": true,
+      "dx": 0,
+      "dw": 0,
+      "overflow": false,
+      "errors": []
+    },
+    {
+      "engine": "chromium",
+      "slug": "kak-menyaetsya-serdce",
+      "expected": 5,
+      "generated": 0,
+      "fragments": 0,
+      "tocs": 1,
+      "tocParent": "ARTICLE",
+      "targets": [
+        {
+          "href": "#summary-title-auto",
+          "exists": true
+        },
+        {
+          "href": "#dva-nevernyh-otveta",
+          "exists": true
+        },
+        {
+          "href": "#ostayushchiysya-i-carstvuyushchiy",
+          "exists": true
+        },
+        {
+          "href": "#ne-zakon-a-blagodat",
+          "exists": true
+        },
+        {
+          "href": "#umershchvlenie",
+          "exists": true
+        },
+        {
+          "href": "#novaya-lyubov",
+          "exists": true
+        },
+        {
+          "href": "#gde-idyot-boj",
+          "exists": true
+        },
+        {
+          "href": "#tverdo-ne-dubinkoy",
+          "exists": true
+        },
+        {
+          "href": "#dlya-sebya",
+          "exists": true
+        },
+        {
+          "href": "#vyhod",
+          "exists": true
+        }
+      ],
+      "markers": [
+        "authored"
+      ],
+      "visible": true,
+      "dx": 0,
+      "dw": 0,
+      "overflow": false,
+      "errors": []
+    },
+    {
+      "engine": "chromium",
+      "slug": "dzhon-gill-chast-2-uchenyi",
+      "expected": 0,
+      "generated": 1,
+      "fragments": 6,
+      "tocs": 1,
+      "tocParent": "MAIN",
+      "targets": [
+        {
+          "href": "#part-theology",
+          "exists": true
+        },
+        {
+          "href": "#sec-trinity",
+          "exists": true
+        },
+        {
+          "href": "#sec-hebrew",
+          "exists": true
+        },
+        {
+          "href": "#sec-canticles",
+          "exists": true
+        },
+        {
+          "href": "#part-controversy",
+          "exists": true
+        },
+        {
+          "href": "#sec-whitefield",
+          "exists": true
+        },
+        {
+          "href": "#sec-lectures",
+          "exists": true
+        },
+        {
+          "href": "#sec-wesley",
+          "exists": true
+        },
+        {
+          "href": "#sec-exegesis",
+          "exists": true
+        },
+        {
+          "href": "#sec-covenant",
+          "exists": true
+        },
+        {
+          "href": "#sec-christology",
+          "exists": true
+        },
+        {
+          "href": "#sec-pneumatology",
+          "exists": true
+        },
+        {
+          "href": "#sec-dd",
+          "exists": true
+        },
+        {
+          "href": "#sec-hebrew-diss",
+          "exists": true
+        },
+        {
+          "href": "#sec-ordinances",
+          "exists": true
+        },
+        {
+          "href": "#sec-eschatology",
+          "exists": true
+        },
+        {
+          "href": "#sec-love",
+          "exists": true
+        },
+        {
+          "href": "#sec-kennicon",
+          "exists": true
+        },
+        {
+          "href": "#sec-commentary",
+          "exists": true
+        },
+        {
+          "href": "#sec-habakkuk",
+          "exists": true
+        },
+        {
+          "href": "#sec-systematics",
+          "exists": true
+        },
+        {
+          "href": "#sec-pactum",
+          "exists": true
+        },
+        {
+          "href": "#sec-ecclesiology",
+          "exists": true
+        },
+        {
+          "href": "#sec-whitby",
+          "exists": true
+        },
+        {
+          "href": "#sec-pastoral",
+          "exists": true
+        },
+        {
+          "href": "#sec-deism-polemic",
+          "exists": true
+        },
+        {
+          "href": "#sec-gill-catholicity",
+          "exists": true
+        },
+        {
+          "href": "#sec-ordo-salutis",
+          "exists": true
+        },
+        {
+          "href": "#sec-gill-solter",
+          "exists": true
+        }
+      ],
+      "markers": [],
+      "visible": true,
+      "dx": null,
+      "dw": null,
+      "overflow": false,
+      "errors": []
+    },
+    {
+      "engine": "chromium",
+      "slug": "20-antisovetov-pastoru",
+      "expected": 5,
+      "generated": 0,
+      "fragments": 0,
+      "tocs": 1,
+      "tocParent": "ARTICLE",
+      "targets": [
+        {
+          "href": "#kortko",
+          "exists": true
+        },
+        {
+          "href": "#two-way-mirror",
+          "exists": true
+        },
+        {
+          "href": "#roots",
+          "exists": true
+        },
+        {
+          "href": "#section-1",
+          "exists": true
+        },
+        {
+          "href": "#point-1",
+          "exists": true
+        },
+        {
+          "href": "#point-2",
+          "exists": true
+        },
+        {
+          "href": "#point-3",
+          "exists": true
+        },
+        {
+          "href": "#point-4",
+          "exists": true
+        },
+        {
+          "href": "#section-2",
+          "exists": true
+        },
+        {
+          "href": "#point-5",
+          "exists": true
+        },
+        {
+          "href": "#point-6",
+          "exists": true
+        },
+        {
+          "href": "#point-7",
+          "exists": true
+        },
+        {
+          "href": "#point-8",
+          "exists": true
+        },
+        {
+          "href": "#section-3",
+          "exists": true
+        },
+        {
+          "href": "#point-9",
+          "exists": true
+        },
+        {
+          "href": "#point-10",
+          "exists": true
+        },
+        {
+          "href": "#point-11",
+          "exists": true
+        },
+        {
+          "href": "#point-12",
+          "exists": true
+        },
+        {
+          "href": "#point-13",
+          "exists": true
+        },
+        {
+          "href": "#point-14",
+          "exists": true
+        },
+        {
+          "href": "#section-iv",
+          "exists": true
+        },
+        {
+          "href": "#point-15",
+          "exists": true
+        },
+        {
+          "href": "#point-16",
+          "exists": true
+        },
+        {
+          "href": "#point-17",
+          "exists": true
+        },
+        {
+          "href": "#section-v",
+          "exists": true
+        },
+        {
+          "href": "#point-18",
+          "exists": true
+        },
+        {
+          "href": "#point-19",
+          "exists": true
+        },
+        {
+          "href": "#point-20",
+          "exists": true
+        },
+        {
+          "href": "#itog",
+          "exists": true
+        },
+        {
+          "href": "#antidot",
+          "exists": true
+        },
+        {
+          "href": "#zaklyuchenie",
+          "exists": true
+        },
+        {
+          "href": "#hope",
+          "exists": true
+        },
+        {
+          "href": "#faq",
+          "exists": true
+        },
+        {
+          "href": "#not-a-verdict",
+          "exists": true
+        },
+        {
+          "href": "#church-health-series",
+          "exists": true
+        }
+      ],
+      "markers": [
+        "authored"
+      ],
+      "visible": true,
+      "dx": 0,
+      "dw": 0,
+      "overflow": false,
+      "errors": []
+    },
+    {
+      "engine": "webkit",
+      "slug": "novoe-serdce",
+      "expected": 7,
+      "generated": 0,
+      "fragments": 0,
+      "tocs": 1,
+      "tocParent": "ARTICLE",
+      "targets": [
+        {
+          "href": "#summary-title-auto",
+          "exists": true
+        },
+        {
+          "href": "#ne-radi-vas",
+          "exists": true
+        },
+        {
+          "href": "#obrezanie-serdca",
+          "exists": true
+        },
+        {
+          "href": "#dam-serdce-novoe",
+          "exists": true
+        },
+        {
+          "href": "#ne-remont-a-rozhdenie",
+          "exists": true
+        },
+        {
+          "href": "#zavet-na-serdce",
+          "exists": true
+        },
+        {
+          "href": "#chto-novo-chto-net",
+          "exists": true
+        },
+        {
+          "href": "#lidiya",
+          "exists": true
+        },
+        {
+          "href": "#fundament",
+          "exists": true
+        },
+        {
+          "href": "#tverdo-ne-dubinkoy",
+          "exists": true
+        },
+        {
+          "href": "#kak-uznat",
+          "exists": true
+        },
+        {
+          "href": "#vyhod",
+          "exists": true
+        }
+      ],
+      "markers": [
+        "authored"
+      ],
+      "visible": true,
+      "dx": 0,
+      "dw": 0,
+      "overflow": false,
+      "errors": []
+    },
+    {
+      "engine": "webkit",
+      "slug": "kak-menyaetsya-serdce",
+      "expected": 5,
+      "generated": 0,
+      "fragments": 0,
+      "tocs": 1,
+      "tocParent": "ARTICLE",
+      "targets": [
+        {
+          "href": "#summary-title-auto",
+          "exists": true
+        },
+        {
+          "href": "#dva-nevernyh-otveta",
+          "exists": true
+        },
+        {
+          "href": "#ostayushchiysya-i-carstvuyushchiy",
+          "exists": true
+        },
+        {
+          "href": "#ne-zakon-a-blagodat",
+          "exists": true
+        },
+        {
+          "href": "#umershchvlenie",
+          "exists": true
+        },
+        {
+          "href": "#novaya-lyubov",
+          "exists": true
+        },
+        {
+          "href": "#gde-idyot-boj",
+          "exists": true
+        },
+        {
+          "href": "#tverdo-ne-dubinkoy",
+          "exists": true
+        },
+        {
+          "href": "#dlya-sebya",
+          "exists": true
+        },
+        {
+          "href": "#vyhod",
+          "exists": true
+        }
+      ],
+      "markers": [
+        "authored"
+      ],
+      "visible": true,
+      "dx": 0,
+      "dw": 0,
+      "overflow": false,
+      "errors": []
+    },
+    {
+      "engine": "webkit",
+      "slug": "dzhon-gill-chast-2-uchenyi",
+      "expected": 0,
+      "generated": 1,
+      "fragments": 6,
+      "tocs": 1,
+      "tocParent": "MAIN",
+      "targets": [
+        {
+          "href": "#part-theology",
+          "exists": true
+        },
+        {
+          "href": "#sec-trinity",
+          "exists": true
+        },
+        {
+          "href": "#sec-hebrew",
+          "exists": true
+        },
+        {
+          "href": "#sec-canticles",
+          "exists": true
+        },
+        {
+          "href": "#part-controversy",
+          "exists": true
+        },
+        {
+          "href": "#sec-whitefield",
+          "exists": true
+        },
+        {
+          "href": "#sec-lectures",
+          "exists": true
+        },
+        {
+          "href": "#sec-wesley",
+          "exists": true
+        },
+        {
+          "href": "#sec-exegesis",
+          "exists": true
+        },
+        {
+          "href": "#sec-covenant",
+          "exists": true
+        },
+        {
+          "href": "#sec-christology",
+          "exists": true
+        },
+        {
+          "href": "#sec-pneumatology",
+          "exists": true
+        },
+        {
+          "href": "#sec-dd",
+          "exists": true
+        },
+        {
+          "href": "#sec-hebrew-diss",
+          "exists": true
+        },
+        {
+          "href": "#sec-ordinances",
+          "exists": true
+        },
+        {
+          "href": "#sec-eschatology",
+          "exists": true
+        },
+        {
+          "href": "#sec-love",
+          "exists": true
+        },
+        {
+          "href": "#sec-kennicon",
+          "exists": true
+        },
+        {
+          "href": "#sec-commentary",
+          "exists": true
+        },
+        {
+          "href": "#sec-habakkuk",
+          "exists": true
+        },
+        {
+          "href": "#sec-systematics",
+          "exists": true
+        },
+        {
+          "href": "#sec-pactum",
+          "exists": true
+        },
+        {
+          "href": "#sec-ecclesiology",
+          "exists": true
+        },
+        {
+          "href": "#sec-whitby",
+          "exists": true
+        },
+        {
+          "href": "#sec-pastoral",
+          "exists": true
+        },
+        {
+          "href": "#sec-deism-polemic",
+          "exists": true
+        },
+        {
+          "href": "#sec-gill-catholicity",
+          "exists": true
+        },
+        {
+          "href": "#sec-ordo-salutis",
+          "exists": true
+        },
+        {
+          "href": "#sec-gill-solter",
+          "exists": true
+        }
+      ],
+      "markers": [],
+      "visible": true,
+      "dx": null,
+      "dw": null,
+      "overflow": false,
+      "errors": []
+    },
+    {
+      "engine": "webkit",
+      "slug": "20-antisovetov-pastoru",
+      "expected": 5,
+      "generated": 0,
+      "fragments": 0,
+      "tocs": 1,
+      "tocParent": "ARTICLE",
+      "targets": [
+        {
+          "href": "#kortko",
+          "exists": true
+        },
+        {
+          "href": "#two-way-mirror",
+          "exists": true
+        },
+        {
+          "href": "#roots",
+          "exists": true
+        },
+        {
+          "href": "#section-1",
+          "exists": true
+        },
+        {
+          "href": "#point-1",
+          "exists": true
+        },
+        {
+          "href": "#point-2",
+          "exists": true
+        },
+        {
+          "href": "#point-3",
+          "exists": true
+        },
+        {
+          "href": "#point-4",
+          "exists": true
+        },
+        {
+          "href": "#section-2",
+          "exists": true
+        },
+        {
+          "href": "#point-5",
+          "exists": true
+        },
+        {
+          "href": "#point-6",
+          "exists": true
+        },
+        {
+          "href": "#point-7",
+          "exists": true
+        },
+        {
+          "href": "#point-8",
+          "exists": true
+        },
+        {
+          "href": "#section-3",
+          "exists": true
+        },
+        {
+          "href": "#point-9",
+          "exists": true
+        },
+        {
+          "href": "#point-10",
+          "exists": true
+        },
+        {
+          "href": "#point-11",
+          "exists": true
+        },
+        {
+          "href": "#point-12",
+          "exists": true
+        },
+        {
+          "href": "#point-13",
+          "exists": true
+        },
+        {
+          "href": "#point-14",
+          "exists": true
+        },
+        {
+          "href": "#section-iv",
+          "exists": true
+        },
+        {
+          "href": "#point-15",
+          "exists": true
+        },
+        {
+          "href": "#point-16",
+          "exists": true
+        },
+        {
+          "href": "#point-17",
+          "exists": true
+        },
+        {
+          "href": "#section-v",
+          "exists": true
+        },
+        {
+          "href": "#point-18",
+          "exists": true
+        },
+        {
+          "href": "#point-19",
+          "exists": true
+        },
+        {
+          "href": "#point-20",
+          "exists": true
+        },
+        {
+          "href": "#itog",
+          "exists": true
+        },
+        {
+          "href": "#antidot",
+          "exists": true
+        },
+        {
+          "href": "#zaklyuchenie",
+          "exists": true
+        },
+        {
+          "href": "#hope",
+          "exists": true
+        },
+        {
+          "href": "#faq",
+          "exists": true
+        },
+        {
+          "href": "#not-a-verdict",
+          "exists": true
+        },
+        {
+          "href": "#church-health-series",
+          "exists": true
+        }
+      ],
+      "markers": [
+        "authored"
+      ],
+      "visible": true,
+      "dx": 0,
+      "dw": 0,
+      "overflow": false,
+      "errors": []
+    }
+  ]
+}

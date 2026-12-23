@@ -1,0 +1,23 @@
+fetching 19 immutable blobs from api.github.com ...
+  webkit-debian-12.zip: MANIFEST.txt: 992 B
+  webkit-debian-12.zip: SHA256SUMS: 430 B
+  webkit-debian-12.zip: webkit.zip.part-004: 18290873 B
+  webkit-debian-12.zip: webkit.zip.part-000: 22000000 B
+  webkit-debian-12.zip: webkit.zip.part-001: 22000000 B
+  webkit-debian-12.zip: webkit.zip.part-003: 22000000 B
+  webkit-debian12-libs.tar.gz: SHA256SUMS: 870 B
+  webkit-debian12-libs.tar.gz: MANIFEST.txt: 1291 B
+  webkit-debian12-libs.tar.gz: libs.tar.gz.part-001: 20000000 B
+  webkit-debian12-libs.tar.gz: libs.tar.gz.part-000: 20000000 B
+  webkit-debian12-libs.tar.gz: libs.tar.gz.part-002: 20000000 B
+  webkit-debian12-libs.tar.gz: libs.tar.gz.part-003: 20000000 B
+  webkit-debian12-libs.tar.gz: libs.tar.gz.part-005: 20000000 B
+  webkit-debian12-libs.tar.gz: libs.tar.gz.part-006: 20000000 B
+  webkit-debian12-libs.tar.gz: libs.tar.gz.part-004: 20000000 B
+  webkit-debian12-libs.tar.gz: libs.tar.gz.part-007: 20000000 B
+  webkit-debian-12.zip: webkit.zip.part-002: 22000000 B
+  webkit-debian12-libs.tar.gz: libs.tar.gz.part-008: 20000000 B
+  webkit-debian12-libs.tar.gz: libs.tar.gz.part-009: 18511693 B
+  OK webkit-debian-12.zip: 106290873 B sha256=b4bd04ad50de9b41b755e4c25112ac34e7d13a8a7d2fdb5e63fa913aa52c90ba
+  OK webkit-debian12-libs.tar.gz: 198511693 B sha256=fe63a97e08cf59d1a135d4ae996109125fc94332d115f58fd7c91f1f50a234a4
+fetch-material-from-github: OK -> /tmp/arena-webkit-gb-material

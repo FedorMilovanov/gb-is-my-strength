@@ -1,0 +1,599 @@
+[READER-CONTROLS-A11Y] PASS herm-mobile-01 :: route loads
+[READER-CONTROLS-A11Y] PASS herm-mobile-02 :: no uncaught page errors
+[READER-CONTROLS-A11Y] PASS herm-mobile-03 :: a11y controller API v2 is ready
+[READER-CONTROLS-A11Y] PASS herm-mobile-04 :: canonical TTS API remains ready
+[READER-CONTROLS-A11Y] PASS herm-mobile-05 :: exactly one Play is visible
+[READER-CONTROLS-A11Y] PASS herm-mobile-06 :: mobile Play makes no false popup claim
+[READER-CONTROLS-A11Y] PASS herm-slot-01 :: declared slot owners exist
+[READER-CONTROLS-A11Y] PASS herm-slot-02 :: closed rail is aria-hidden
+[READER-CONTROLS-A11Y] PASS herm-slot-03 :: closed rail is inert
+[READER-CONTROLS-A11Y] PASS herm-slot-04 :: closed rail has zero Tab stops
+[READER-CONTROLS-A11Y] PASS herm-slot-05 :: exactly one radio remains selected
+[READER-CONTROLS-A11Y] PASS herm-slot-06 :: badge owns existing rail
+[READER-CONTROLS-A11Y] PASS herm-slot-07 :: badge reports collapsed state
+[READER-CONTROLS-A11Y] PASS herm-slot-08 :: declared alternate is exposed while closed (or absent by design)
+[READER-CONTROLS-A11Y] PASS herm-slot-09 :: badge opens rail
+[READER-CONTROLS-A11Y] PASS herm-slot-10 :: open rail is exposed to AT
+[READER-CONTROLS-A11Y] PASS herm-slot-11 :: open rail has one roving Tab stop
+[READER-CONTROLS-A11Y] PASS herm-slot-12 :: badge reports expanded state
+[READER-CONTROLS-A11Y] PASS herm-slot-13 :: alternate visibility follows the declared speed layout
+[READER-CONTROLS-A11Y] PASS herm-slot-14 :: ArrowRight moves focus
+[READER-CONTROLS-A11Y] PASS herm-slot-15 :: ArrowRight changes selected rate
+[READER-CONTROLS-A11Y] PASS herm-slot-16 :: ArrowRight preserves one Tab stop
+[READER-CONTROLS-A11Y] PASS herm-slot-17 :: ArrowRight keeps rail open
+[READER-CONTROLS-A11Y] PASS herm-slot-18 :: ArrowRight persists audio rate
+[READER-CONTROLS-A11Y] PASS herm-slot-19 :: End moves to final radio
+[READER-CONTROLS-A11Y] PASS herm-slot-20 :: Home moves to first radio
+[READER-CONTROLS-A11Y] PASS herm-slot-21 :: Enter closes rail after activation
+[READER-CONTROLS-A11Y] PASS herm-slot-22 :: closed rail again has zero Tab stops
+[READER-CONTROLS-A11Y] PASS herm-slot-23 :: focus returns to speed badge
+[READER-CONTROLS-A11Y] PASS herm-slot-24 :: alternate layer is restored
+[READER-CONTROLS-A11Y] PASS herm-mobile-surface-toc-01 :: trigger and controlled surface exist
+[READER-CONTROLS-A11Y] PASS herm-mobile-surface-toc-02 :: trigger points to the exact surface
+[READER-CONTROLS-A11Y] PASS herm-mobile-surface-toc-03 :: closed surface reports collapsed trigger state
+[READER-CONTROLS-A11Y] PASS herm-mobile-surface-toc-04 :: dialog trigger exposes popup semantics
+[READER-CONTROLS-A11Y] PASS herm-mobile-surface-toc-05 :: a rendered trigger can be activated
+[READER-CONTROLS-A11Y] PASS herm-mobile-surface-toc-06 :: trigger opens its declared surface
+[READER-CONTROLS-A11Y] PASS herm-mobile-surface-toc-07 :: open surface reports expanded trigger state
+[READER-CONTROLS-A11Y] PASS herm-mobile-surface-toc-08 :: Escape closes surface and restores collapsed state
+[READER-CONTROLS-A11Y] PASS herm-mobile-surface-settings-01 :: trigger and controlled surface exist
+[READER-CONTROLS-A11Y] PASS herm-mobile-surface-settings-02 :: trigger points to the exact surface
+[READER-CONTROLS-A11Y] PASS herm-mobile-surface-settings-03 :: closed surface reports collapsed trigger state
+[READER-CONTROLS-A11Y] PASS herm-mobile-surface-settings-04 :: dialog trigger exposes popup semantics
+[READER-CONTROLS-A11Y] PASS herm-mobile-surface-settings-05 :: a rendered trigger can be activated
+[READER-CONTROLS-A11Y] PASS herm-mobile-surface-settings-06 :: trigger opens its declared surface
+[READER-CONTROLS-A11Y] PASS herm-mobile-surface-settings-07 :: open surface reports expanded trigger state
+[READER-CONTROLS-A11Y] PASS herm-mobile-surface-settings-08 :: Escape closes surface and restores collapsed state
+[READER-CONTROLS-A11Y] PASS herm-mobile-07 :: one Play click starts one speech owner
+[READER-CONTROLS-A11Y] PASS herm-mobile-08 :: speech projection remains non-empty
+[READER-CONTROLS-A11Y] PASS herm-mobile-09 :: no page errors after interaction
+[READER-CONTROLS-A11Y] PASS gill-mobile-01 :: route loads
+[READER-CONTROLS-A11Y] PASS gill-mobile-02 :: no uncaught page errors
+[READER-CONTROLS-A11Y] PASS gill-mobile-03 :: a11y controller API v2 is ready
+[READER-CONTROLS-A11Y] PASS gill-mobile-04 :: canonical TTS API remains ready
+[READER-CONTROLS-A11Y] PASS gill-mobile-05 :: exactly one Play is visible
+[READER-CONTROLS-A11Y] PASS gill-mobile-06 :: mobile Play makes no false popup claim
+[READER-CONTROLS-A11Y] PASS gill-mobile-10 :: compact Analytics, rate, Play, Search, Settings and Save targets remain in their approved order
+[READER-CONTROLS-A11Y] PASS gill-mobile-11 :: settings shares existing reader dialog and accessible name
+[READER-CONTROLS-A11Y] PASS gill-mobile-12 :: chapter remains readable with top Save and independent 44px PDF/share
+[READER-CONTROLS-A11Y] PASS gill-mobile-13 :: Analytics, Play, Search and Settings keep 44px targets beside the compact rate control
+[READER-CONTROLS-A11Y] PASS gill-mobile-15 :: painted 1x echo cannot steal Play taps; speed retains a separate hit area
+[READER-CONTROLS-A11Y] PASS gill-slot-01 :: declared slot owners exist
+[READER-CONTROLS-A11Y] PASS gill-slot-02 :: closed rail is aria-hidden
+[READER-CONTROLS-A11Y] PASS gill-slot-03 :: closed rail is inert
+[READER-CONTROLS-A11Y] PASS gill-slot-04 :: closed rail has zero Tab stops
+[READER-CONTROLS-A11Y] PASS gill-slot-05 :: exactly one radio remains selected
+[READER-CONTROLS-A11Y] PASS gill-slot-06 :: badge owns existing rail
+[READER-CONTROLS-A11Y] PASS gill-slot-07 :: badge reports collapsed state
+[READER-CONTROLS-A11Y] PASS gill-slot-08 :: declared alternate is exposed while closed (or absent by design)
+[READER-CONTROLS-A11Y] PASS gill-slot-25 :: Play, bookmark, Back, Home and Marginalia do not shift when speeds expand
+[READER-CONTROLS-A11Y] PASS gill-slot-33 :: painted rate echo never steals Play arc taps; separate speed target remains clickable
+[READER-CONTROLS-A11Y] PASS gill-slot-31 :: Gill Analytics, rate, Play, Settings and Save preserve distinct reachable targets
+[READER-CONTROLS-A11Y] PASS gill-slot-32 :: historical W77 fine golden progress ring with smooth transition
+[READER-CONTROLS-A11Y] PASS gill-slot-34 :: no painted phantom: pseudo disabled and real speed hit-area transparent
+[READER-CONTROLS-A11Y] PASS gill-slot-35 :: rate chip stays on Play lower-right arc without covering the adjacent Settings target
+[READER-CONTROLS-A11Y] PASS gill-slot-30 :: painted 1x chip is visual only; tap on its Play-side arc targets Play
+[READER-CONTROLS-A11Y] PASS gill-slot-26 :: Play uses exactly one SVG progress ring without duplicate CSS border or shadow
+[READER-CONTROLS-A11Y] PASS gill-slot-28 :: Back and Home remain visible and operable while Gill speeds replace research slot
+[READER-CONTROLS-A11Y] PASS gill-slot-29 :: Gill selected rate has its own gold capsule without a red underline
+[READER-CONTROLS-A11Y] PASS gill-slot-27 :: all six speeds form one scrollable 44px row inside the top bar
+[READER-CONTROLS-A11Y] PASS gill-slot-09 :: badge opens rail
+[READER-CONTROLS-A11Y] PASS gill-slot-10 :: open rail is exposed to AT
+[READER-CONTROLS-A11Y] PASS gill-slot-11 :: open rail has one roving Tab stop
+[READER-CONTROLS-A11Y] PASS gill-slot-12 :: badge reports expanded state
+[READER-CONTROLS-A11Y] PASS gill-slot-13 :: alternate visibility follows the declared speed layout
+[READER-CONTROLS-A11Y] PASS gill-slot-14 :: ArrowRight moves focus
+[READER-CONTROLS-A11Y] PASS gill-slot-15 :: ArrowRight changes selected rate
+[READER-CONTROLS-A11Y] PASS gill-slot-16 :: ArrowRight preserves one Tab stop
+[READER-CONTROLS-A11Y] PASS gill-slot-17 :: ArrowRight keeps rail open
+[READER-CONTROLS-A11Y] PASS gill-slot-18 :: ArrowRight persists audio rate
+[READER-CONTROLS-A11Y] PASS gill-slot-19 :: End moves to final radio
+[READER-CONTROLS-A11Y] PASS gill-slot-20 :: Home moves to first radio
+[READER-CONTROLS-A11Y] PASS gill-slot-21 :: Enter closes rail after activation
+[READER-CONTROLS-A11Y] PASS gill-slot-22 :: closed rail again has zero Tab stops
+[READER-CONTROLS-A11Y] PASS gill-slot-23 :: focus returns to speed badge
+[READER-CONTROLS-A11Y] PASS gill-slot-24 :: alternate layer is restored
+[READER-CONTROLS-A11Y] PASS gill-mobile-16 :: tap on visible selected-rate echo reopens speeds without starting Play
+[READER-CONTROLS-A11Y] PASS gill-mobile-17 :: speed echo works repeatedly after second selection; no accidental speech
+[READER-CONTROLS-A11Y] PASS gill-mobile-18 :: bottom-right painted speed echo corner reopens rates rather than losing the tap
+[READER-CONTROLS-A11Y] PASS gill-mobile-surface-part-toc-01 :: trigger and controlled surface exist
+[READER-CONTROLS-A11Y] PASS gill-mobile-surface-part-toc-02 :: trigger points to the exact surface
+[READER-CONTROLS-A11Y] PASS gill-mobile-surface-part-toc-03 :: closed surface reports collapsed trigger state
+[READER-CONTROLS-A11Y] PASS gill-mobile-surface-part-toc-04 :: dialog trigger exposes popup semantics
+[READER-CONTROLS-A11Y] PASS gill-mobile-surface-part-toc-05 :: a rendered trigger can be activated
+[READER-CONTROLS-A11Y] PASS gill-mobile-surface-part-toc-06 :: trigger opens its declared surface
+[READER-CONTROLS-A11Y] PASS gill-mobile-surface-part-toc-07 :: open surface reports expanded trigger state
+[READER-CONTROLS-A11Y] PASS gill-mobile-surface-part-toc-08 :: Escape closes surface and restores collapsed state
+[READER-CONTROLS-A11Y] PASS gill-mobile-surface-settings-01 :: trigger and controlled surface exist
+[READER-CONTROLS-A11Y] PASS gill-mobile-surface-settings-02 :: trigger points to the exact surface
+[READER-CONTROLS-A11Y] PASS gill-mobile-surface-settings-03 :: closed surface reports collapsed trigger state
+[READER-CONTROLS-A11Y] PASS gill-mobile-surface-settings-04 :: dialog trigger exposes popup semantics
+[READER-CONTROLS-A11Y] PASS gill-mobile-surface-settings-05 :: a rendered trigger can be activated
+[READER-CONTROLS-A11Y] PASS gill-mobile-surface-settings-06 :: trigger opens its declared surface
+[READER-CONTROLS-A11Y] PASS gill-mobile-surface-settings-07 :: open surface reports expanded trigger state
+[READER-CONTROLS-A11Y] PASS gill-mobile-surface-settings-08 :: Escape closes surface and restores collapsed state
+[READER-CONTROLS-A11Y] PASS gill-mobile-surface-research-01 :: trigger and controlled surface exist
+[READER-CONTROLS-A11Y] PASS gill-mobile-surface-research-02 :: trigger points to the exact surface
+[READER-CONTROLS-A11Y] PASS gill-mobile-surface-research-03 :: closed surface reports collapsed trigger state
+[READER-CONTROLS-A11Y] PASS gill-mobile-surface-research-04 :: dialog trigger exposes popup semantics
+[READER-CONTROLS-A11Y] PASS gill-mobile-surface-research-05 :: a rendered trigger can be activated
+[READER-CONTROLS-A11Y] PASS gill-mobile-surface-research-06 :: trigger opens its declared surface
+[READER-CONTROLS-A11Y] PASS gill-mobile-surface-research-07 :: open surface reports expanded trigger state
+[READER-CONTROLS-A11Y] PASS gill-mobile-surface-research-08 :: Escape closes surface and restores collapsed state
+[READER-CONTROLS-A11Y] PASS gill-mobile-14 :: mobile Roman headings are large, upright and visible inside the native TOC
+[READER-CONTROLS-A11Y] PASS gill-mobile-07 :: one Play click starts one speech owner
+[READER-CONTROLS-A11Y] PASS gill-mobile-08 :: speech projection remains non-empty
+[READER-CONTROLS-A11Y] PASS gill-mobile-09 :: no page errors after interaction
+[READER-CONTROLS-A11Y] PASS antisovetov-mobile-01 :: route loads
+[READER-CONTROLS-A11Y] PASS antisovetov-mobile-02 :: no uncaught page errors
+[READER-CONTROLS-A11Y] PASS antisovetov-mobile-03 :: a11y controller API v2 is ready
+[READER-CONTROLS-A11Y] PASS antisovetov-mobile-04 :: canonical TTS API remains ready
+[READER-CONTROLS-A11Y] PASS antisovetov-mobile-05 :: exactly one Play is visible
+[READER-CONTROLS-A11Y] PASS antisovetov-mobile-06 :: mobile Play makes no false popup claim
+[READER-CONTROLS-A11Y] PASS antisovetov-mobile-07 :: one Play click starts one speech owner
+[READER-CONTROLS-A11Y] PASS antisovetov-mobile-08 :: speech projection remains non-empty
+[READER-CONTROLS-A11Y] PASS antisovetov-mobile-09 :: no page errors after interaction
+[READER-CONTROLS-A11Y] PASS herm-desktop-01 :: desktop route loads
+[READER-CONTROLS-A11Y] PASS herm-desktop-02 :: desktop controller API v2 is ready
+[READER-CONTROLS-A11Y] PASS herm-desktop-03 :: desktop has one visible Play
+[READER-CONTROLS-A11Y] PASS herm-desktop-04 :: desktop popup claim remains truthful
+[READER-CONTROLS-A11Y] PASS herm-desktop-owner :: expected real owner without horizontal overflow
+[READER-CONTROLS-A11Y] PASS herm-desktop-surface-settings-01 :: real trigger and exactly one controlled panel exist
+[READER-CONTROLS-A11Y] PASS herm-desktop-surface-settings-02 :: trigger points to the exact named region
+[READER-CONTROLS-A11Y] PASS herm-desktop-surface-settings-03 :: closed surface reports collapsed trigger state
+[READER-CONTROLS-A11Y] PASS herm-desktop-surface-settings-04 :: desktop settings has truthful non-modal region semantics
+[READER-CONTROLS-A11Y] PASS herm-desktop-surface-settings-05 :: a rendered trigger can be activated
+[READER-CONTROLS-A11Y] PASS herm-desktop-surface-settings-06 :: trigger opens its declared region and moves focus inside
+[READER-CONTROLS-A11Y] PASS herm-desktop-surface-settings-07 :: open region reports expanded state without a false dialog claim
+[READER-CONTROLS-A11Y] PASS herm-desktop-surface-settings-08 :: Escape closes surface, collapses trigger and restores opener focus
+[READER-CONTROLS-A11Y] PASS herm-desktop-05 :: desktop has no page errors throughout interaction
+[READER-CONTROLS-A11Y] PASS herm-desktop-classic-01 :: desktop route loads
+[READER-CONTROLS-A11Y] PASS herm-desktop-classic-02 :: desktop controller API v2 is ready
+[READER-CONTROLS-A11Y] PASS herm-desktop-classic-03 :: desktop has one visible Play
+[READER-CONTROLS-A11Y] PASS herm-desktop-classic-04 :: desktop popup claim remains truthful
+[READER-CONTROLS-A11Y] PASS herm-desktop-classic-owner :: expected real owner without horizontal overflow
+[READER-CONTROLS-A11Y] PASS herm-desktop-classic-surface-settings-01 :: trigger and controlled surface exist
+[READER-CONTROLS-A11Y] PASS herm-desktop-classic-surface-settings-02 :: trigger points to the exact surface
+[READER-CONTROLS-A11Y] PASS herm-desktop-classic-surface-settings-03 :: closed surface reports collapsed trigger state
+[READER-CONTROLS-A11Y] PASS herm-desktop-classic-surface-settings-04 :: dialog trigger exposes popup semantics
+[READER-CONTROLS-A11Y] PASS herm-desktop-classic-surface-settings-05 :: a rendered trigger can be activated
+[READER-CONTROLS-A11Y] PASS herm-desktop-classic-surface-settings-06 :: trigger opens its declared surface
+[READER-CONTROLS-A11Y] PASS herm-desktop-classic-surface-settings-07 :: open surface reports expanded trigger state
+[READER-CONTROLS-A11Y] PASS herm-desktop-classic-surface-settings-08 :: Escape closes surface and restores collapsed state
+[READER-CONTROLS-A11Y] PASS herm-desktop-classic-05 :: desktop has no page errors throughout interaction
+[READER-CONTROLS-A11Y] PASS gill-desktop-01 :: desktop route loads
+[READER-CONTROLS-A11Y] PASS gill-desktop-02 :: desktop controller API v2 is ready
+[READER-CONTROLS-A11Y] PASS gill-desktop-03 :: desktop has one visible Play
+[READER-CONTROLS-A11Y] PASS gill-desktop-04 :: desktop popup claim remains truthful
+[READER-CONTROLS-A11Y] PASS gill-desktop-owner :: expected real owner without horizontal overflow
+[READER-CONTROLS-A11Y] PASS gill-desktop-surface-settings-01 :: real trigger and exactly one controlled panel exist
+[READER-CONTROLS-A11Y] PASS gill-desktop-surface-settings-02 :: trigger points to the exact named region
+[READER-CONTROLS-A11Y] PASS gill-desktop-surface-settings-03 :: closed surface reports collapsed trigger state
+[READER-CONTROLS-A11Y] PASS gill-desktop-surface-settings-04 :: desktop settings has truthful non-modal region semantics
+[READER-CONTROLS-A11Y] PASS gill-desktop-surface-settings-05 :: a rendered trigger can be activated
+[READER-CONTROLS-A11Y] PASS gill-desktop-surface-settings-06 :: trigger opens its declared region and moves focus inside
+[READER-CONTROLS-A11Y] PASS gill-desktop-surface-settings-07 :: open region reports expanded state without a false dialog claim
+[READER-CONTROLS-A11Y] PASS gill-desktop-surface-settings-08 :: Escape closes surface, collapses trigger and restores opener focus
+[READER-CONTROLS-A11Y] PASS gill-desktop-05 :: desktop has no page errors throughout interaction
+[READER-CONTROLS-A11Y] PASS gill-desktop-classic-01 :: desktop route loads
+[READER-CONTROLS-A11Y] PASS gill-desktop-classic-02 :: desktop controller API v2 is ready
+[READER-CONTROLS-A11Y] PASS gill-desktop-classic-03 :: desktop has one visible Play
+[READER-CONTROLS-A11Y] PASS gill-desktop-classic-04 :: desktop popup claim remains truthful
+[READER-CONTROLS-A11Y] PASS gill-desktop-classic-owner :: expected real owner without horizontal overflow
+[READER-CONTROLS-A11Y] PASS gill-desktop-classic-surface-settings-01 :: trigger and controlled surface exist
+[READER-CONTROLS-A11Y] PASS gill-desktop-classic-surface-settings-02 :: trigger points to the exact surface
+[READER-CONTROLS-A11Y] PASS gill-desktop-classic-surface-settings-03 :: closed surface reports collapsed trigger state
+[READER-CONTROLS-A11Y] PASS gill-desktop-classic-surface-settings-04 :: dialog trigger exposes popup semantics
+[READER-CONTROLS-A11Y] PASS gill-desktop-classic-surface-settings-05 :: a rendered trigger can be activated
+[READER-CONTROLS-A11Y] PASS gill-desktop-classic-surface-settings-06 :: trigger opens its declared surface
+[READER-CONTROLS-A11Y] PASS gill-desktop-classic-surface-settings-07 :: open surface reports expanded trigger state
+[READER-CONTROLS-A11Y] PASS gill-desktop-classic-surface-settings-08 :: Escape closes surface and restores collapsed state
+[READER-CONTROLS-A11Y] PASS gill-desktop-classic-05 :: desktop has no page errors throughout interaction
+[READER-CONTROLS-A11Y] PASS gill-desktop-1280-01 :: desktop route loads
+[READER-CONTROLS-A11Y] PASS gill-desktop-1280-02 :: desktop controller API v2 is ready
+[READER-CONTROLS-A11Y] PASS gill-desktop-1280-03 :: desktop has one visible Play
+[READER-CONTROLS-A11Y] PASS gill-desktop-1280-04 :: desktop popup claim remains truthful
+[READER-CONTROLS-A11Y] PASS gill-desktop-1280-owner :: expected real owner without horizontal overflow
+[READER-CONTROLS-A11Y] PASS gill-desktop-1280-surface-settings-01 :: real trigger and exactly one controlled panel exist
+[READER-CONTROLS-A11Y] PASS gill-desktop-1280-surface-settings-02 :: trigger points to the exact named region
+[READER-CONTROLS-A11Y] PASS gill-desktop-1280-surface-settings-03 :: closed surface reports collapsed trigger state
+[READER-CONTROLS-A11Y] PASS gill-desktop-1280-surface-settings-04 :: desktop settings has truthful non-modal region semantics
+[READER-CONTROLS-A11Y] PASS gill-desktop-1280-surface-settings-05 :: a rendered trigger can be activated
+[READER-CONTROLS-A11Y] PASS gill-desktop-1280-surface-settings-06 :: trigger opens its declared region and moves focus inside
+[READER-CONTROLS-A11Y] PASS gill-desktop-1280-surface-settings-07 :: open region reports expanded state without a false dialog claim
+[READER-CONTROLS-A11Y] PASS gill-desktop-1280-surface-settings-08 :: Escape closes surface, collapses trigger and restores opener focus
+[READER-CONTROLS-A11Y] PASS gill-desktop-1280-05 :: desktop has no page errors throughout interaction
+[READER-CONTROLS-A11Y] PASS gill-wide-speed-01 :: Gill wide mobile route loads
+[READER-CONTROLS-A11Y] PASS gill-wide-speed-02 :: six 44px speeds remain reachable, including the last after real horizontal scroll
+[READER-CONTROLS-A11Y] PASS gill-wide-speed-03 :: speed rail fills former badge and ends flush before Play
+[READER-CONTROLS-A11Y] PASS gill-wide-speed-04 :: last 2x activates after scroll while Play remains a distinct target
+[READER-CONTROLS-A11Y] PASS gill-wide-speed-05 :: historical W77 fine ring is 3px track and 3.6px progress
+[READER-CONTROLS-A11Y] PASS gill-wide-speed-06 :: selected 1x has no rectangular full-button shadow
+[READER-CONTROLS-A11Y] PASS gill-wide-speed-07 :: Play ring is 32px SVG inside independent 44px hit target
+[READER-CONTROLS-A11Y] PASS gill-wide-speed-08 :: real TTS --p from 0 to 1 drives ring arc at 0,50,100%
+[READER-CONTROLS-A11Y] PASS gill-visual-spacing-320 :: Analytics and playback controls retain separate targets and the visible icons keep their pitch
+[READER-CONTROLS-A11Y] PASS gill-visual-spacing-390 :: Analytics and playback controls retain separate targets and the visible icons keep their pitch
+[READER-CONTROLS-A11Y] PASS gill-visual-spacing-526 :: Analytics and playback controls retain separate targets and the visible icons keep their pitch
+[READER-CONTROLS-A11Y] PASS gill-analytics-center-320 :: Analytics stays as close to the optical centre as its real button allows
+[READER-CONTROLS-A11Y] PASS gill-analytics-center-375 :: Analytics stays as close to the optical centre as its real button allows
+[READER-CONTROLS-A11Y] PASS gill-analytics-tap-375 :: last letter opens Analytics without opening speed
+[READER-CONTROLS-A11Y] PASS gill-analytics-center-390 :: Analytics stays as close to the optical centre as its real button allows
+[READER-CONTROLS-A11Y] PASS gill-analytics-tap-390 :: last letter opens Analytics without opening speed
+[READER-CONTROLS-A11Y] PASS gill-analytics-center-400 :: Analytics stays as close to the optical centre as its real button allows
+[READER-CONTROLS-A11Y] PASS gill-analytics-tap-400 :: last letter opens Analytics without opening speed
+[READER-CONTROLS-A11Y] PASS gill-analytics-center-401 :: Analytics stays as close to the optical centre as its real button allows
+[READER-CONTROLS-A11Y] PASS gill-analytics-tap-401 :: last letter opens Analytics without opening speed
+[READER-CONTROLS-A11Y] PASS gill-analytics-center-405 :: Analytics stays as close to the optical centre as its real button allows
+[READER-CONTROLS-A11Y] PASS gill-analytics-tap-405 :: last letter opens Analytics without opening speed
+[READER-CONTROLS-A11Y] PASS gill-analytics-center-410 :: Analytics stays as close to the optical centre as its real button allows
+[READER-CONTROLS-A11Y] PASS gill-analytics-tap-410 :: last letter opens Analytics without opening speed
+[READER-CONTROLS-A11Y] PASS gill-analytics-center-414 :: Analytics stays as close to the optical centre as its real button allows
+[READER-CONTROLS-A11Y] PASS gill-analytics-tap-414 :: last letter opens Analytics without opening speed
+[READER-CONTROLS-A11Y] PASS gill-analytics-center-419 :: Analytics stays as close to the optical centre as its real button allows
+[READER-CONTROLS-A11Y] PASS gill-analytics-tap-419 :: last letter opens Analytics without opening speed
+[READER-CONTROLS-A11Y] PASS gill-analytics-center-420 :: Analytics stays as close to the optical centre as its real button allows
+[READER-CONTROLS-A11Y] PASS gill-analytics-tap-420 :: last letter opens Analytics without opening speed
+[READER-CONTROLS-A11Y] PASS gill-analytics-center-430 :: Analytics stays as close to the optical centre as its real button allows
+[READER-CONTROLS-A11Y] PASS gill-analytics-tap-430 :: last letter opens Analytics without opening speed
+[READER-CONTROLS-A11Y] PASS gill-analytics-center-439 :: Analytics stays as close to the optical centre as its real button allows
+[READER-CONTROLS-A11Y] PASS gill-analytics-tap-439 :: last letter opens Analytics without opening speed
+[READER-CONTROLS-A11Y] PASS gill-analytics-center-440 :: Analytics stays as close to the optical centre as its real button allows
+[READER-CONTROLS-A11Y] PASS gill-analytics-tap-440 :: last letter opens Analytics without opening speed
+[READER-CONTROLS-A11Y] PASS gill-analytics-center-480 :: Analytics stays as close to the optical centre as its real button allows
+[READER-CONTROLS-A11Y] PASS gill-analytics-tap-480 :: last letter opens Analytics without opening speed
+[READER-CONTROLS-A11Y] PASS gill-analytics-center-500 :: Analytics stays as close to the optical centre as its real button allows
+[READER-CONTROLS-A11Y] PASS gill-analytics-tap-500 :: last letter opens Analytics without opening speed
+[READER-CONTROLS-A11Y] PASS gill-analytics-center-526 :: Analytics stays as close to the optical centre as its real button allows
+[READER-CONTROLS-A11Y] PASS gill-analytics-tap-526 :: last letter opens Analytics without opening speed
+[READER-CONTROLS-A11Y] PASS gill-analytics-center-768 :: Analytics stays as close to the optical centre as its real button allows
+[READER-CONTROLS-A11Y] PASS gill-analytics-tap-768 :: last letter opens Analytics without opening speed
+[READER-CONTROLS-A11Y] PASS gill-dual-progress-320-light :: Gill center percent visible; inner article and outer series arcs agree with live semantic label
+[READER-CONTROLS-A11Y] PASS gill-dual-progress-scroll-320-light :: Gill article percent remains readable and updates with both real progress arcs after scroll
+[READER-CONTROLS-A11Y] PASS gill-dual-progress-390-light :: Gill center percent visible; inner article and outer series arcs agree with live semantic label
+[READER-CONTROLS-A11Y] PASS gill-dual-progress-scroll-390-light :: Gill article percent remains readable and updates with both real progress arcs after scroll
+[READER-CONTROLS-A11Y] PASS gill-dual-progress-390-dark :: Gill center percent visible; inner article and outer series arcs agree with live semantic label
+[READER-CONTROLS-A11Y] PASS gill-dual-progress-scroll-390-dark :: Gill article percent remains readable and updates with both real progress arcs after scroll
+[READER-CONTROLS-A11Y] PASS gill-dual-progress-526-light :: Gill center percent visible; inner article and outer series arcs agree with live semantic label
+[READER-CONTROLS-A11Y] PASS gill-dual-progress-scroll-526-light :: Gill article percent remains readable and updates with both real progress arcs after scroll
+[READER-CONTROLS-A11Y] PASS gill-dual-progress-526-dark :: Gill center percent visible; inner article and outer series arcs agree with live semantic label
+[READER-CONTROLS-A11Y] PASS gill-dual-progress-scroll-526-dark :: Gill article percent remains readable and updates with both real progress arcs after scroll
+[READER-CONTROLS-A11Y] PASS gill-position-toc-control-starting-position :: mid-chapter position has a real section anchor and persisted progress
+[READER-CONTROLS-A11Y] PASS gill-position-toc-control-overlay-freeze :: scroll-lock and viewport resize preserve logical position instead of 0%/100%
+[READER-CONTROLS-A11Y] PASS gill-position-toc-control-unlock-position :: last unlock recalculates geometry without overwriting saved anchor
+[READER-CONTROLS-A11Y] PASS gill-position-toc-control-continue-returns-to-exact-position :: Part TOC Continue closes without scrolling to a saved section start
+[READER-CONTROLS-A11Y] PASS gill-position-toc-control-new-tab-real-resume :: actual Continue button restores the same semantic reading section in new tab
+[READER-CONTROLS-A11Y] PASS gill-position-toc-resize-starting-position :: mid-chapter position has a real section anchor and persisted progress
+[READER-CONTROLS-A11Y] PASS gill-position-toc-resize-overlay-freeze :: scroll-lock and viewport resize preserve logical position instead of 0%/100%
+[READER-CONTROLS-A11Y] PASS gill-position-toc-resize-unlock-position :: last unlock recalculates geometry without overwriting saved anchor
+[READER-CONTROLS-A11Y] PASS gill-position-toc-resize-continue-returns-to-exact-position :: Part TOC Continue closes without scrolling to a saved section start
+[READER-CONTROLS-A11Y] PASS gill-position-toc-resize-new-tab-real-resume :: actual Continue button restores the same semantic reading section in new tab
+[READER-CONTROLS-A11Y] PASS gill-position-settings-resize-starting-position :: mid-chapter position has a real section anchor and persisted progress
+[READER-CONTROLS-A11Y] PASS gill-position-settings-resize-overlay-freeze :: scroll-lock and viewport resize preserve logical position instead of 0%/100%
+[READER-CONTROLS-A11Y] PASS gill-position-settings-resize-unlock-position :: last unlock recalculates geometry without overwriting saved anchor
+[READER-CONTROLS-A11Y] PASS gill-position-settings-resize-new-tab-real-resume :: actual Continue button restores the same semantic reading section in new tab
+[READER-CONTROLS-A11Y] PASS gill-position-nested-lock-still-locked :: closing first overlay cannot thaw ReaderState while a second owner holds scroll-lock
+[READER-CONTROLS-A11Y] PASS gill-position-nested-lock-final-release :: last owner unlock restores accurate section and scroll position and retains saved anchor
+[READER-CONTROLS-A11Y] PASS gill-native-breakpoint-toc-compact-retained :: 1023→1024→1359 retains the same open compact panel and its scroll lock
+[READER-CONTROLS-A11Y] PASS gill-native-breakpoint-toc-desktop-cleanup :: 1359→1360 closes native sheet, clears lock/ARIA, and leaves no focus inside hidden panel
+[READER-CONTROLS-A11Y] PASS gill-native-breakpoint-toc-reopen-after-crossing :: native opener works again and Escape releases its single lock
+[READER-CONTROLS-A11Y] PASS gill-native-breakpoint-settings-compact-retained :: 1023→1024→1359 retains the same open compact panel and its scroll lock
+[READER-CONTROLS-A11Y] PASS gill-native-breakpoint-settings-desktop-cleanup :: 1359→1360 closes native sheet, clears lock/ARIA, and leaves no focus inside hidden panel
+[READER-CONTROLS-A11Y] PASS gill-native-breakpoint-settings-compact-cleanup :: desktop settings close on return to compact mode without stale lock or focus
+[READER-CONTROLS-A11Y] PASS gill-native-breakpoint-settings-reopen-after-crossing :: native opener works again and Escape releases its single lock
+[READER-CONTROLS-A11Y] PASS gill-argon-responsive-focus-1359-1360-900 :: resize closes settings, restores an actually visible equivalent control and retains one panel
+[READER-CONTROLS-A11Y] PASS gill-argon-responsive-focus-1360-1359-900 :: resize closes settings, restores an actually visible equivalent control and retains one panel
+[READER-CONTROLS-A11Y] PASS gill-argon-responsive-focus-1359-1359-800 :: resize closes settings, restores an actually visible equivalent control and retains one panel
+[READER-CONTROLS-A11Y] PASS gill-argon-responsive-focus-errors :: no page errors during responsive settings transitions
+[READER-CONTROLS-A11Y] PASS gill-pending-activation-crossing-held :: actual boundary scheduled without opening
+[READER-CONTROLS-A11Y] PASS gill-pending-activation-crossing-stale-rejected :: obsolete callbacks cannot open native TOC after desktop crossing
+[READER-CONTROLS-A11Y] PASS gill-pending-activation-crossing-fresh-activation :: fresh real click and Escape remain functional
+[READER-CONTROLS-A11Y] PASS gill-activation-teardown-source-programmatic-supersession :: foreign overlay cancels queued activation
+[READER-CONTROLS-A11Y] PASS gill-activation-teardown-source-teardown :: old marker and observer released
+[READER-CONTROLS-A11Y] PASS gill-activation-teardown-source-bounded-rebind :: 20 replacement cycles leave one current activation and ignore obsolete callbacks
+[READER-CONTROLS-A11Y] PASS gill-activation-teardown-source-aria-rebind :: new observer follows actual current overlay
+[READER-CONTROLS-A11Y] PASS gill-activation-focus-departure-Tab :: native keyboard departure cancels pending activation without intercepting navigation
+[READER-CONTROLS-A11Y] PASS gill-activation-focus-departure-Shift+Tab :: native keyboard departure cancels pending activation without intercepting navigation
+[READER-CONTROLS-A11Y] PASS gill-activation-focus-departure-fresh :: new activation without focus departure delivers exactly once
+[READER-CONTROLS-A11Y] PASS gill-lexicon-canonical-projection-390-parity :: both consumers preserve canonical title and identity, not visible inflection
+[READER-CONTROLS-A11Y] PASS gill-lexicon-canonical-projection-390-valid-dedupe :: empty definition never shadows valid duplicate and distinct IDs can share title
+[READER-CONTROLS-A11Y] PASS gill-lexicon-canonical-projection-390-source-target :: source is unmodified; a new preceding occurrence cannot redirect old action
+[READER-CONTROLS-A11Y] PASS gill-lexicon-canonical-projection-390-portaled-definition :: both consumers retain canonical term using existing active tooltip identity
+[READER-CONTROLS-A11Y] PASS gill-lexicon-canonical-projection-390-pinned-live-disclosure :: pin restoration uses live disclosure state rather than obsolete snapshot
+[READER-CONTROLS-A11Y] PASS gill-lexicon-canonical-projection-390-annotations-priority :: passive projection closes a pinned research card only when annotations were already open
+[READER-CONTROLS-A11Y] PASS gill-lexicon-canonical-projection-1440-parity :: both consumers preserve canonical title and identity, not visible inflection
+[READER-CONTROLS-A11Y] PASS gill-lexicon-canonical-projection-1440-valid-dedupe :: empty definition never shadows valid duplicate and distinct IDs can share title
+[READER-CONTROLS-A11Y] PASS gill-lexicon-canonical-projection-1440-source-target :: source is unmodified; a new preceding occurrence cannot redirect old action
+[READER-CONTROLS-A11Y] PASS gill-lexicon-canonical-projection-1440-portaled-definition :: both consumers retain canonical term using existing active tooltip identity
+[READER-CONTROLS-A11Y] PASS gill-lexicon-canonical-projection-1440-pinned-live-disclosure :: pin restoration uses live disclosure state rather than obsolete snapshot
+[READER-CONTROLS-A11Y] PASS gill-lexicon-canonical-projection-1440-annotations-priority :: passive projection closes a pinned research card only when annotations were already open
+[READER-CONTROLS-A11Y] PASS gill-lexicon-eligibility-1024-jump-normal :: stale action selects only a currently eligible canonical occurrence in its original scope
+[READER-CONTROLS-A11Y] PASS gill-lexicon-eligibility-1024-jump-excluded :: stale action selects only a currently eligible canonical occurrence in its original scope
+[READER-CONTROLS-A11Y] PASS gill-lexicon-eligibility-1024-jump-class-excluded :: stale action selects only a currently eligible canonical occurrence in its original scope
+[READER-CONTROLS-A11Y] PASS gill-lexicon-eligibility-1024-jump-blank :: stale action selects only a currently eligible canonical occurrence in its original scope
+[READER-CONTROLS-A11Y] PASS gill-lexicon-eligibility-1024-jump-missing :: stale action selects only a currently eligible canonical occurrence in its original scope
+[READER-CONTROLS-A11Y] PASS gill-lexicon-eligibility-1024-jump-brief-class :: stale action selects only a currently eligible canonical occurrence in its original scope
+[READER-CONTROLS-A11Y] PASS gill-lexicon-eligibility-1024-jump-removed :: stale action selects only a currently eligible canonical occurrence in its original scope
+[READER-CONTROLS-A11Y] PASS gill-lexicon-eligibility-1024-jump-key-changed :: stale action selects only a currently eligible canonical occurrence in its original scope
+[READER-CONTROLS-A11Y] PASS gill-lexicon-eligibility-1024-jump-no-local :: stale action selects only a currently eligible canonical occurrence in its original scope
+[READER-CONTROLS-A11Y] PASS gill-lexicon-eligibility-1024-jump-other-section :: stale action selects only a currently eligible canonical occurrence in its original scope
+[READER-CONTROLS-A11Y] PASS gill-lexicon-eligibility-1024-argon-exclude :: observer sees semantic eligibility changes but ignores unrelated class churn
+[READER-CONTROLS-A11Y] PASS gill-lexicon-eligibility-1024-argon-unexclude :: observer sees semantic eligibility changes but ignores unrelated class churn
+[READER-CONTROLS-A11Y] PASS gill-lexicon-eligibility-1024-argon-class :: observer sees semantic eligibility changes but ignores unrelated class churn
+[READER-CONTROLS-A11Y] PASS gill-lexicon-eligibility-1024-argon-unclass :: observer sees semantic eligibility changes but ignores unrelated class churn
+[READER-CONTROLS-A11Y] PASS gill-lexicon-eligibility-1024-argon-term-class :: observer sees semantic eligibility changes but ignores unrelated class churn
+[READER-CONTROLS-A11Y] PASS gill-lexicon-eligibility-1024-argon-brief-class :: observer sees semantic eligibility changes but ignores unrelated class churn
+[READER-CONTROLS-A11Y] PASS gill-lexicon-eligibility-1024-argon-hover :: observer sees semantic eligibility changes but ignores unrelated class churn
+[READER-CONTROLS-A11Y] PASS gill-lexicon-eligibility-1024-argon-reveal :: observer sees semantic eligibility changes but ignores unrelated class churn
+[READER-CONTROLS-A11Y] PASS gill-lexicon-eligibility-1024-argon-title :: observer sees semantic eligibility changes but ignores unrelated class churn
+[READER-CONTROLS-A11Y] PASS gill-lexicon-eligibility-1024-argon-text :: observer sees semantic eligibility changes but ignores unrelated class churn
+[READER-CONTROLS-A11Y] PASS gill-lexicon-eligibility-1024-argon-remove :: observer sees semantic eligibility changes but ignores unrelated class churn
+[READER-CONTROLS-A11Y] PASS gill-lexicon-eligibility-1024-classic-exclude :: observer sees semantic eligibility changes but ignores unrelated class churn
+[READER-CONTROLS-A11Y] PASS gill-lexicon-eligibility-1024-classic-unexclude :: observer sees semantic eligibility changes but ignores unrelated class churn
+[READER-CONTROLS-A11Y] PASS gill-lexicon-eligibility-1024-classic-class :: observer sees semantic eligibility changes but ignores unrelated class churn
+[READER-CONTROLS-A11Y] PASS gill-lexicon-eligibility-1024-classic-unclass :: observer sees semantic eligibility changes but ignores unrelated class churn
+[READER-CONTROLS-A11Y] PASS gill-lexicon-eligibility-1024-classic-term-class :: observer sees semantic eligibility changes but ignores unrelated class churn
+[READER-CONTROLS-A11Y] PASS gill-lexicon-eligibility-1024-classic-brief-class :: observer sees semantic eligibility changes but ignores unrelated class churn
+[READER-CONTROLS-A11Y] PASS gill-lexicon-eligibility-1024-classic-hover :: observer sees semantic eligibility changes but ignores unrelated class churn
+[READER-CONTROLS-A11Y] PASS gill-lexicon-eligibility-1024-classic-reveal :: observer sees semantic eligibility changes but ignores unrelated class churn
+[READER-CONTROLS-A11Y] PASS gill-lexicon-eligibility-1024-classic-title :: observer sees semantic eligibility changes but ignores unrelated class churn
+[READER-CONTROLS-A11Y] PASS gill-lexicon-eligibility-1024-classic-text :: observer sees semantic eligibility changes but ignores unrelated class churn
+[READER-CONTROLS-A11Y] PASS gill-lexicon-eligibility-1024-classic-remove :: observer sees semantic eligibility changes but ignores unrelated class churn
+[READER-CONTROLS-A11Y] PASS gill-lexicon-eligibility-1440-jump-normal :: stale action selects only a currently eligible canonical occurrence in its original scope
+[READER-CONTROLS-A11Y] PASS gill-lexicon-eligibility-1440-jump-excluded :: stale action selects only a currently eligible canonical occurrence in its original scope
+[READER-CONTROLS-A11Y] PASS gill-lexicon-eligibility-1440-jump-class-excluded :: stale action selects only a currently eligible canonical occurrence in its original scope
+[READER-CONTROLS-A11Y] PASS gill-lexicon-eligibility-1440-jump-blank :: stale action selects only a currently eligible canonical occurrence in its original scope
+[READER-CONTROLS-A11Y] PASS gill-lexicon-eligibility-1440-jump-missing :: stale action selects only a currently eligible canonical occurrence in its original scope
+[READER-CONTROLS-A11Y] PASS gill-lexicon-eligibility-1440-jump-brief-class :: stale action selects only a currently eligible canonical occurrence in its original scope
+[READER-CONTROLS-A11Y] PASS gill-lexicon-eligibility-1440-jump-removed :: stale action selects only a currently eligible canonical occurrence in its original scope
+[READER-CONTROLS-A11Y] PASS gill-lexicon-eligibility-1440-jump-key-changed :: stale action selects only a currently eligible canonical occurrence in its original scope
+[READER-CONTROLS-A11Y] PASS gill-lexicon-eligibility-1440-jump-no-local :: stale action selects only a currently eligible canonical occurrence in its original scope
+[READER-CONTROLS-A11Y] PASS gill-lexicon-eligibility-1440-jump-other-section :: stale action selects only a currently eligible canonical occurrence in its original scope
+[READER-CONTROLS-A11Y] PASS gill-lexicon-eligibility-1440-argon-exclude :: observer sees semantic eligibility changes but ignores unrelated class churn
+[READER-CONTROLS-A11Y] PASS gill-lexicon-eligibility-1440-argon-unexclude :: observer sees semantic eligibility changes but ignores unrelated class churn
+[READER-CONTROLS-A11Y] PASS gill-lexicon-eligibility-1440-argon-class :: observer sees semantic eligibility changes but ignores unrelated class churn
+[READER-CONTROLS-A11Y] PASS gill-lexicon-eligibility-1440-argon-unclass :: observer sees semantic eligibility changes but ignores unrelated class churn
+[READER-CONTROLS-A11Y] PASS gill-lexicon-eligibility-1440-argon-term-class :: observer sees semantic eligibility changes but ignores unrelated class churn
+[READER-CONTROLS-A11Y] PASS gill-lexicon-eligibility-1440-argon-brief-class :: observer sees semantic eligibility changes but ignores unrelated class churn
+[READER-CONTROLS-A11Y] PASS gill-lexicon-eligibility-1440-argon-hover :: observer sees semantic eligibility changes but ignores unrelated class churn
+[READER-CONTROLS-A11Y] PASS gill-lexicon-eligibility-1440-argon-reveal :: observer sees semantic eligibility changes but ignores unrelated class churn
+[READER-CONTROLS-A11Y] PASS gill-lexicon-eligibility-1440-argon-title :: observer sees semantic eligibility changes but ignores unrelated class churn
+[READER-CONTROLS-A11Y] PASS gill-lexicon-eligibility-1440-argon-text :: observer sees semantic eligibility changes but ignores unrelated class churn
+[READER-CONTROLS-A11Y] PASS gill-lexicon-eligibility-1440-argon-remove :: observer sees semantic eligibility changes but ignores unrelated class churn
+[READER-CONTROLS-A11Y] PASS gill-lexicon-eligibility-1440-classic-exclude :: observer sees semantic eligibility changes but ignores unrelated class churn
+[READER-CONTROLS-A11Y] PASS gill-lexicon-eligibility-1440-classic-unexclude :: observer sees semantic eligibility changes but ignores unrelated class churn
+[READER-CONTROLS-A11Y] PASS gill-lexicon-eligibility-1440-classic-class :: observer sees semantic eligibility changes but ignores unrelated class churn
+[READER-CONTROLS-A11Y] PASS gill-lexicon-eligibility-1440-classic-unclass :: observer sees semantic eligibility changes but ignores unrelated class churn
+[READER-CONTROLS-A11Y] PASS gill-lexicon-eligibility-1440-classic-term-class :: observer sees semantic eligibility changes but ignores unrelated class churn
+[READER-CONTROLS-A11Y] PASS gill-lexicon-eligibility-1440-classic-brief-class :: observer sees semantic eligibility changes but ignores unrelated class churn
+[READER-CONTROLS-A11Y] PASS gill-lexicon-eligibility-1440-classic-hover :: observer sees semantic eligibility changes but ignores unrelated class churn
+[READER-CONTROLS-A11Y] PASS gill-lexicon-eligibility-1440-classic-reveal :: observer sees semantic eligibility changes but ignores unrelated class churn
+[READER-CONTROLS-A11Y] PASS gill-lexicon-eligibility-1440-classic-title :: observer sees semantic eligibility changes but ignores unrelated class churn
+[READER-CONTROLS-A11Y] PASS gill-lexicon-eligibility-1440-classic-text :: observer sees semantic eligibility changes but ignores unrelated class churn
+[READER-CONTROLS-A11Y] PASS gill-lexicon-eligibility-1440-classic-remove :: observer sees semantic eligibility changes but ignores unrelated class churn
+[READER-CONTROLS-A11Y] PASS gill-late-lexicon-classic-title-schema :: canonical glossary entries have explicit nonblank display titles
+[READER-CONTROLS-A11Y] PASS gill-late-lexicon-classic-served-authority :: served dictionary matches exact source authority
+[READER-CONTROLS-A11Y] PASS gill-late-lexicon-classic-canonical-headings :: hydrated terms and rendered lexicon headings use the approved dictionary
+[READER-CONTROLS-A11Y] PASS gill-late-lexicon-classic-partial-hydration :: existing lexicon reacts to late title mutation without rebuilding scripture or article
+[READER-CONTROLS-A11Y] PASS gill-late-lexicon-classic-delayed-jump :: Classic resolves same-key replacement after real close and focus delay
+[READER-CONTROLS-A11Y] PASS gill-late-lexicon-argon-title-schema :: canonical glossary entries have explicit nonblank display titles
+[READER-CONTROLS-A11Y] PASS gill-late-lexicon-argon-served-authority :: served dictionary matches exact source authority
+[READER-CONTROLS-A11Y] PASS gill-late-lexicon-argon-canonical-headings :: hydrated terms and rendered lexicon headings use the approved dictionary
+[READER-CONTROLS-A11Y] PASS gill-late-lexicon-argon-partial-hydration :: existing lexicon reacts to late title mutation without rebuilding scripture or article
+[READER-CONTROLS-A11Y] PASS gill-late-lexicon-argon-replacement :: semantic selection and disclosure survive replacement while jump receives a new occurrence
+[READER-CONTROLS-A11Y] PASS gill-late-lexicon-argon-context-late-jump :: late context link retains focus and jumps to its same-key replacement, not another section
+[READER-CONTROLS-A11Y] PASS gill-tooltip-selection-halo-selected-term :: opening the tapped glossary term clears only its own selected paragraph to avoid dimming stripes
+[READER-CONTROLS-A11Y] PASS gill-tooltip-selection-halo-unrelated-selection :: an unrelated text selection used by Library/W57 is not cleared
+[READER-CONTROLS-A11Y] PASS article-scrollable-regions-aria-ownership-overflow-initial :: overflowing regions populate runtime attributes without overwriting authored aria-label
+[READER-CONTROLS-A11Y] PASS article-scrollable-regions-aria-ownership-tab-arrow-right :: Tab reaches overflowing region and ArrowRight scrolls horizontally
+[READER-CONTROLS-A11Y] PASS article-scrollable-regions-aria-ownership-fit-cleanup :: when horizontal overflow disappears, only unchanged runtime-created attributes are removed while authored and externally mutated attributes survive
+[READER-CONTROLS-A11Y] PASS article-scrollable-regions-aria-ownership-reoverflow :: when overflow returns, runtime attributes recreate cleanly while authored and externally mutated attributes stay intact
+[READER-CONTROLS-A11Y] PASS article-scrollable-regions-aria-ownership-canon-authored :: authored #canonTimeline .ctw-body preserves role, aria-labelledby, and tabindex across desktop and mobile
+[READER-CONTROLS-A11Y] PASS gill-narrow-zoom-bar-195 :: at <=269px zoom both trailing controls remain reachable; approved 320px+ bar remains unchanged
+[READER-CONTROLS-A11Y] PASS gill-narrow-zoom-bar-195-dark :: at <=269px zoom both trailing controls remain reachable; approved 320px+ bar remains unchanged
+[READER-CONTROLS-A11Y] PASS gill-narrow-zoom-bar-220 :: at <=269px zoom both trailing controls remain reachable; approved 320px+ bar remains unchanged
+[READER-CONTROLS-A11Y] PASS gill-narrow-zoom-bar-260 :: at <=269px zoom both trailing controls remain reachable; approved 320px+ bar remains unchanged
+[READER-CONTROLS-A11Y] PASS gill-narrow-zoom-bar-268 :: at <=269px zoom both trailing controls remain reachable; approved 320px+ bar remains unchanged
+[READER-CONTROLS-A11Y] PASS gill-narrow-zoom-bar-320 :: at <=269px zoom both trailing controls remain reachable; approved 320px+ bar remains unchanged
+[READER-CONTROLS-A11Y] PASS gill-stable-mobile-chrome-320x700-reading-bar-fixed :: same bar width, height, top and icon centres for short and long H2/H3 titles
+[READER-CONTROLS-A11Y] PASS gill-stable-mobile-chrome-320x700-tab-fixed-sheet :: TOC and Analytics share the same real outer rectangle and fixed footer location
+[READER-CONTROLS-A11Y] PASS gill-stable-mobile-chrome-320x700-research-expansion :: opening a large Analytics disclosure only scrolls inner content, never resizes the sheet
+[READER-CONTROLS-A11Y] PASS gill-stable-mobile-chrome-320x700-analytics-term-readability :: Analytics term names use >=15px text, >=44px tap targets and do not resize the approved Gill sheet
+[READER-CONTROLS-A11Y] PASS gill-stable-mobile-chrome-320x700-toc-expansion :: returning to TOC and expanding another chapter cannot change the sheet dimensions
+[READER-CONTROLS-A11Y] PASS gill-stable-mobile-chrome-320x700-close-safe :: Escape returns to article with unchanged fixed reading bar and working controls
+[READER-CONTROLS-A11Y] PASS gill-stable-mobile-chrome-320x700-direct-research-opener :: the independent Analytics toolbar opener uses the identical fixed TOC sheet
+[READER-CONTROLS-A11Y] PASS gill-stable-mobile-chrome-360x780-reading-bar-fixed :: same bar width, height, top and icon centres for short and long H2/H3 titles
+[READER-CONTROLS-A11Y] PASS gill-stable-mobile-chrome-360x780-tab-fixed-sheet :: TOC and Analytics share the same real outer rectangle and fixed footer location
+[READER-CONTROLS-A11Y] PASS gill-stable-mobile-chrome-360x780-research-expansion :: opening a large Analytics disclosure only scrolls inner content, never resizes the sheet
+[READER-CONTROLS-A11Y] PASS gill-stable-mobile-chrome-360x780-analytics-term-readability :: Analytics term names use >=15px text, >=44px tap targets and do not resize the approved Gill sheet
+[READER-CONTROLS-A11Y] PASS gill-stable-mobile-chrome-360x780-toc-expansion :: returning to TOC and expanding another chapter cannot change the sheet dimensions
+[READER-CONTROLS-A11Y] PASS gill-stable-mobile-chrome-360x780-close-safe :: Escape returns to article with unchanged fixed reading bar and working controls
+[READER-CONTROLS-A11Y] PASS gill-stable-mobile-chrome-360x780-direct-research-opener :: the independent Analytics toolbar opener uses the identical fixed TOC sheet
+[READER-CONTROLS-A11Y] PASS gill-stable-mobile-chrome-361x501-reading-bar-fixed :: same bar width, height, top and icon centres for short and long H2/H3 titles
+[READER-CONTROLS-A11Y] PASS gill-stable-mobile-chrome-361x501-tab-fixed-sheet :: TOC and Analytics share the same real outer rectangle and fixed footer location
+[READER-CONTROLS-A11Y] PASS gill-stable-mobile-chrome-361x501-research-expansion :: opening a large Analytics disclosure only scrolls inner content, never resizes the sheet
+[READER-CONTROLS-A11Y] PASS gill-stable-mobile-chrome-361x501-analytics-term-readability :: Analytics term names use >=15px text, >=44px tap targets and do not resize the approved Gill sheet
+[READER-CONTROLS-A11Y] PASS gill-stable-mobile-chrome-361x501-toc-expansion :: returning to TOC and expanding another chapter cannot change the sheet dimensions
+[READER-CONTROLS-A11Y] PASS gill-stable-mobile-chrome-361x501-close-safe :: Escape returns to article with unchanged fixed reading bar and working controls
+[READER-CONTROLS-A11Y] PASS gill-stable-mobile-chrome-390x500-reading-bar-fixed :: same bar width, height, top and icon centres for short and long H2/H3 titles
+[READER-CONTROLS-A11Y] PASS gill-stable-mobile-chrome-390x500-tab-fixed-sheet :: TOC and Analytics share the same real outer rectangle and fixed footer location
+[READER-CONTROLS-A11Y] PASS gill-stable-mobile-chrome-390x500-research-expansion :: opening a large Analytics disclosure only scrolls inner content, never resizes the sheet
+[READER-CONTROLS-A11Y] PASS gill-stable-mobile-chrome-390x500-analytics-term-readability :: Analytics term names use >=15px text, >=44px tap targets and do not resize the approved Gill sheet
+[READER-CONTROLS-A11Y] PASS gill-stable-mobile-chrome-390x500-toc-expansion :: returning to TOC and expanding another chapter cannot change the sheet dimensions
+[READER-CONTROLS-A11Y] PASS gill-stable-mobile-chrome-390x500-close-safe :: Escape returns to article with unchanged fixed reading bar and working controls
+[READER-CONTROLS-A11Y] PASS gill-stable-mobile-chrome-390x844-reading-bar-fixed :: same bar width, height, top and icon centres for short and long H2/H3 titles
+[READER-CONTROLS-A11Y] PASS gill-stable-mobile-chrome-390x844-tab-fixed-sheet :: TOC and Analytics share the same real outer rectangle and fixed footer location
+[READER-CONTROLS-A11Y] PASS gill-stable-mobile-chrome-390x844-research-expansion :: opening a large Analytics disclosure only scrolls inner content, never resizes the sheet
+[READER-CONTROLS-A11Y] PASS gill-stable-mobile-chrome-390x844-analytics-term-readability :: Analytics term names use >=15px text, >=44px tap targets and do not resize the approved Gill sheet
+[READER-CONTROLS-A11Y] PASS gill-stable-mobile-chrome-390x844-toc-expansion :: returning to TOC and expanding another chapter cannot change the sheet dimensions
+[READER-CONTROLS-A11Y] PASS gill-stable-mobile-chrome-390x844-close-safe :: Escape returns to article with unchanged fixed reading bar and working controls
+[READER-CONTROLS-A11Y] PASS gill-stable-mobile-chrome-390x844-direct-research-opener :: the independent Analytics toolbar opener uses the identical fixed TOC sheet
+[READER-CONTROLS-A11Y] PASS gill-stable-mobile-chrome-390x844-dark-reading-bar-fixed :: same bar width, height, top and icon centres for short and long H2/H3 titles
+[READER-CONTROLS-A11Y] PASS gill-stable-mobile-chrome-390x844-dark-tab-fixed-sheet :: TOC and Analytics share the same real outer rectangle and fixed footer location
+[READER-CONTROLS-A11Y] PASS gill-stable-mobile-chrome-390x844-dark-research-expansion :: opening a large Analytics disclosure only scrolls inner content, never resizes the sheet
+[READER-CONTROLS-A11Y] PASS gill-stable-mobile-chrome-390x844-dark-analytics-term-readability :: Analytics term names use >=15px text, >=44px tap targets and do not resize the approved Gill sheet
+[READER-CONTROLS-A11Y] PASS gill-stable-mobile-chrome-390x844-dark-toc-expansion :: returning to TOC and expanding another chapter cannot change the sheet dimensions
+[READER-CONTROLS-A11Y] PASS gill-stable-mobile-chrome-390x844-dark-close-safe :: Escape returns to article with unchanged fixed reading bar and working controls
+[READER-CONTROLS-A11Y] PASS gill-stable-mobile-chrome-390x844-dark-direct-research-opener :: the independent Analytics toolbar opener uses the identical fixed TOC sheet
+[READER-CONTROLS-A11Y] PASS gill-stable-mobile-chrome-440x844-reading-bar-fixed :: same bar width, height, top and icon centres for short and long H2/H3 titles
+[READER-CONTROLS-A11Y] PASS gill-stable-mobile-chrome-440x844-tab-fixed-sheet :: TOC and Analytics share the same real outer rectangle and fixed footer location
+[READER-CONTROLS-A11Y] PASS gill-stable-mobile-chrome-440x844-research-expansion :: opening a large Analytics disclosure only scrolls inner content, never resizes the sheet
+[READER-CONTROLS-A11Y] PASS gill-stable-mobile-chrome-440x844-analytics-term-readability :: Analytics term names use >=15px text, >=44px tap targets and do not resize the approved Gill sheet
+[READER-CONTROLS-A11Y] PASS gill-stable-mobile-chrome-440x844-toc-expansion :: returning to TOC and expanding another chapter cannot change the sheet dimensions
+[READER-CONTROLS-A11Y] PASS gill-stable-mobile-chrome-440x844-close-safe :: Escape returns to article with unchanged fixed reading bar and working controls
+[READER-CONTROLS-A11Y] PASS gill-stable-mobile-chrome-440x844-direct-research-opener :: the independent Analytics toolbar opener uses the identical fixed TOC sheet
+[READER-CONTROLS-A11Y] PASS gill-stable-mobile-chrome-526x844-reading-bar-fixed :: same bar width, height, top and icon centres for short and long H2/H3 titles
+[READER-CONTROLS-A11Y] PASS gill-stable-mobile-chrome-526x844-tab-fixed-sheet :: TOC and Analytics share the same real outer rectangle and fixed footer location
+[READER-CONTROLS-A11Y] PASS gill-stable-mobile-chrome-526x844-research-expansion :: opening a large Analytics disclosure only scrolls inner content, never resizes the sheet
+[READER-CONTROLS-A11Y] PASS gill-stable-mobile-chrome-526x844-analytics-term-readability :: Analytics term names use >=15px text, >=44px tap targets and do not resize the approved Gill sheet
+[READER-CONTROLS-A11Y] PASS gill-stable-mobile-chrome-526x844-toc-expansion :: returning to TOC and expanding another chapter cannot change the sheet dimensions
+[READER-CONTROLS-A11Y] PASS gill-stable-mobile-chrome-526x844-close-safe :: Escape returns to article with unchanged fixed reading bar and working controls
+[READER-CONTROLS-A11Y] PASS gill-stable-mobile-chrome-526x844-direct-research-opener :: the independent Analytics toolbar opener uses the identical fixed TOC sheet
+[READER-CONTROLS-A11Y] PASS gill-stable-mobile-chrome-768x844-reading-bar-fixed :: same bar width, height, top and icon centres for short and long H2/H3 titles
+[READER-CONTROLS-A11Y] PASS gill-stable-mobile-chrome-768x844-tab-fixed-sheet :: TOC and Analytics share the same real outer rectangle and fixed footer location
+[READER-CONTROLS-A11Y] PASS gill-stable-mobile-chrome-768x844-research-expansion :: opening a large Analytics disclosure only scrolls inner content, never resizes the sheet
+[READER-CONTROLS-A11Y] PASS gill-stable-mobile-chrome-768x844-analytics-term-readability :: Analytics term names use >=15px text, >=44px tap targets and do not resize the approved Gill sheet
+[READER-CONTROLS-A11Y] PASS gill-stable-mobile-chrome-768x844-toc-expansion :: returning to TOC and expanding another chapter cannot change the sheet dimensions
+[READER-CONTROLS-A11Y] PASS gill-stable-mobile-chrome-768x844-close-safe :: Escape returns to article with unchanged fixed reading bar and working controls
+[READER-CONTROLS-A11Y] PASS gill-stable-mobile-chrome-480x320-reading-bar-fixed :: same bar width, height, top and icon centres for short and long H2/H3 titles
+[READER-CONTROLS-A11Y] PASS gill-stable-mobile-chrome-480x320-tab-fixed-sheet :: TOC and Analytics share the same real outer rectangle and fixed footer location
+[READER-CONTROLS-A11Y] PASS gill-stable-mobile-chrome-480x320-research-expansion :: opening a large Analytics disclosure only scrolls inner content, never resizes the sheet
+[READER-CONTROLS-A11Y] PASS gill-stable-mobile-chrome-480x320-analytics-term-readability :: Analytics term names use >=15px text, >=44px tap targets and do not resize the approved Gill sheet
+[READER-CONTROLS-A11Y] PASS gill-stable-mobile-chrome-480x320-toc-expansion :: returning to TOC and expanding another chapter cannot change the sheet dimensions
+[READER-CONTROLS-A11Y] PASS gill-stable-mobile-chrome-480x320-compact-heading-readable :: actual authored title and series label are not clipped by compact header
+[READER-CONTROLS-A11Y] PASS gill-stable-mobile-chrome-480x320-short-landscape-reading-area :: both panels retain usable scroll viewport; header, tabs and footer controls remain visible and hittable
+[READER-CONTROLS-A11Y] PASS gill-stable-mobile-chrome-480x320-close-safe :: Escape returns to article with unchanged fixed reading bar and working controls
+[READER-CONTROLS-A11Y] PASS gill-stable-mobile-chrome-480x320-explicit-close-tap :: explicit compact close releases lock, synchronizes ARIA and restores actual opener focus
+[READER-CONTROLS-A11Y] PASS gill-stable-mobile-chrome-480x320-explicit-close-Enter :: explicit compact close releases lock, synchronizes ARIA and restores actual opener focus
+[READER-CONTROLS-A11Y] PASS gill-stable-mobile-chrome-480x320-explicit-close-Space :: explicit compact close releases lock, synchronizes ARIA and restores actual opener focus
+[READER-CONTROLS-A11Y] PASS gill-stable-mobile-chrome-568x320-reading-bar-fixed :: same bar width, height, top and icon centres for short and long H2/H3 titles
+[READER-CONTROLS-A11Y] PASS gill-stable-mobile-chrome-568x320-tab-fixed-sheet :: TOC and Analytics share the same real outer rectangle and fixed footer location
+[READER-CONTROLS-A11Y] PASS gill-stable-mobile-chrome-568x320-research-expansion :: opening a large Analytics disclosure only scrolls inner content, never resizes the sheet
+[READER-CONTROLS-A11Y] PASS gill-stable-mobile-chrome-568x320-analytics-term-readability :: Analytics term names use >=15px text, >=44px tap targets and do not resize the approved Gill sheet
+[READER-CONTROLS-A11Y] PASS gill-stable-mobile-chrome-568x320-toc-expansion :: returning to TOC and expanding another chapter cannot change the sheet dimensions
+[READER-CONTROLS-A11Y] PASS gill-stable-mobile-chrome-568x320-compact-heading-readable :: actual authored title and series label are not clipped by compact header
+[READER-CONTROLS-A11Y] PASS gill-stable-mobile-chrome-568x320-short-landscape-reading-area :: both panels retain usable scroll viewport; header, tabs and footer controls remain visible and hittable
+[READER-CONTROLS-A11Y] PASS gill-stable-mobile-chrome-568x320-close-safe :: Escape returns to article with unchanged fixed reading bar and working controls
+[READER-CONTROLS-A11Y] PASS gill-stable-mobile-chrome-568x320-explicit-close-tap :: explicit compact close releases lock, synchronizes ARIA and restores actual opener focus
+[READER-CONTROLS-A11Y] PASS gill-stable-mobile-chrome-568x320-explicit-close-Enter :: explicit compact close releases lock, synchronizes ARIA and restores actual opener focus
+[READER-CONTROLS-A11Y] PASS gill-stable-mobile-chrome-568x320-explicit-close-Space :: explicit compact close releases lock, synchronizes ARIA and restores actual opener focus
+[READER-CONTROLS-A11Y] PASS gill-stable-mobile-chrome-568x320-dark-reading-bar-fixed :: same bar width, height, top and icon centres for short and long H2/H3 titles
+[READER-CONTROLS-A11Y] PASS gill-stable-mobile-chrome-568x320-dark-tab-fixed-sheet :: TOC and Analytics share the same real outer rectangle and fixed footer location
+[READER-CONTROLS-A11Y] PASS gill-stable-mobile-chrome-568x320-dark-research-expansion :: opening a large Analytics disclosure only scrolls inner content, never resizes the sheet
+[READER-CONTROLS-A11Y] PASS gill-stable-mobile-chrome-568x320-dark-analytics-term-readability :: Analytics term names use >=15px text, >=44px tap targets and do not resize the approved Gill sheet
+[READER-CONTROLS-A11Y] PASS gill-stable-mobile-chrome-568x320-dark-toc-expansion :: returning to TOC and expanding another chapter cannot change the sheet dimensions
+[READER-CONTROLS-A11Y] PASS gill-stable-mobile-chrome-568x320-dark-compact-heading-readable :: actual authored title and series label are not clipped by compact header
+[READER-CONTROLS-A11Y] PASS gill-stable-mobile-chrome-568x320-dark-short-landscape-reading-area :: both panels retain usable scroll viewport; header, tabs and footer controls remain visible and hittable
+[READER-CONTROLS-A11Y] PASS gill-stable-mobile-chrome-568x320-dark-close-safe :: Escape returns to article with unchanged fixed reading bar and working controls
+[READER-CONTROLS-A11Y] PASS gill-stable-mobile-chrome-568x320-dark-explicit-close-tap :: explicit compact close releases lock, synchronizes ARIA and restores actual opener focus
+[READER-CONTROLS-A11Y] PASS gill-stable-mobile-chrome-568x320-dark-explicit-close-Enter :: explicit compact close releases lock, synchronizes ARIA and restores actual opener focus
+[READER-CONTROLS-A11Y] PASS gill-stable-mobile-chrome-568x320-dark-explicit-close-Space :: explicit compact close releases lock, synchronizes ARIA and restores actual opener focus
+[READER-CONTROLS-A11Y] PASS gill-stable-mobile-chrome-639x360-reading-bar-fixed :: same bar width, height, top and icon centres for short and long H2/H3 titles
+[READER-CONTROLS-A11Y] PASS gill-stable-mobile-chrome-639x360-tab-fixed-sheet :: TOC and Analytics share the same real outer rectangle and fixed footer location
+[READER-CONTROLS-A11Y] PASS gill-stable-mobile-chrome-639x360-research-expansion :: opening a large Analytics disclosure only scrolls inner content, never resizes the sheet
+[READER-CONTROLS-A11Y] PASS gill-stable-mobile-chrome-639x360-analytics-term-readability :: Analytics term names use >=15px text, >=44px tap targets and do not resize the approved Gill sheet
+[READER-CONTROLS-A11Y] PASS gill-stable-mobile-chrome-639x360-toc-expansion :: returning to TOC and expanding another chapter cannot change the sheet dimensions
+[READER-CONTROLS-A11Y] PASS gill-stable-mobile-chrome-639x360-compact-heading-readable :: actual authored title and series label are not clipped by compact header
+[READER-CONTROLS-A11Y] PASS gill-stable-mobile-chrome-639x360-short-landscape-reading-area :: both panels retain usable scroll viewport; header, tabs and footer controls remain visible and hittable
+[READER-CONTROLS-A11Y] PASS gill-stable-mobile-chrome-639x360-close-safe :: Escape returns to article with unchanged fixed reading bar and working controls
+[READER-CONTROLS-A11Y] PASS gill-stable-mobile-chrome-639x360-explicit-close-tap :: explicit compact close releases lock, synchronizes ARIA and restores actual opener focus
+[READER-CONTROLS-A11Y] PASS gill-stable-mobile-chrome-639x360-explicit-close-Enter :: explicit compact close releases lock, synchronizes ARIA and restores actual opener focus
+[READER-CONTROLS-A11Y] PASS gill-stable-mobile-chrome-639x360-explicit-close-Space :: explicit compact close releases lock, synchronizes ARIA and restores actual opener focus
+[READER-CONTROLS-A11Y] PASS gill-stable-mobile-chrome-640x360-reading-bar-fixed :: same bar width, height, top and icon centres for short and long H2/H3 titles
+[READER-CONTROLS-A11Y] PASS gill-stable-mobile-chrome-640x360-tab-fixed-sheet :: TOC and Analytics share the same real outer rectangle and fixed footer location
+[READER-CONTROLS-A11Y] PASS gill-stable-mobile-chrome-640x360-research-expansion :: opening a large Analytics disclosure only scrolls inner content, never resizes the sheet
+[READER-CONTROLS-A11Y] PASS gill-stable-mobile-chrome-640x360-analytics-term-readability :: Analytics term names use >=15px text, >=44px tap targets and do not resize the approved Gill sheet
+[READER-CONTROLS-A11Y] PASS gill-stable-mobile-chrome-640x360-toc-expansion :: returning to TOC and expanding another chapter cannot change the sheet dimensions
+[READER-CONTROLS-A11Y] PASS gill-stable-mobile-chrome-640x360-compact-heading-readable :: actual authored title and series label are not clipped by compact header
+[READER-CONTROLS-A11Y] PASS gill-stable-mobile-chrome-640x360-short-landscape-reading-area :: both panels retain usable scroll viewport; header, tabs and footer controls remain visible and hittable
+[READER-CONTROLS-A11Y] PASS gill-stable-mobile-chrome-640x360-close-safe :: Escape returns to article with unchanged fixed reading bar and working controls
+[READER-CONTROLS-A11Y] PASS gill-stable-mobile-chrome-640x360-explicit-close-tap :: explicit compact close releases lock, synchronizes ARIA and restores actual opener focus
+[READER-CONTROLS-A11Y] PASS gill-stable-mobile-chrome-640x360-explicit-close-Enter :: explicit compact close releases lock, synchronizes ARIA and restores actual opener focus
+[READER-CONTROLS-A11Y] PASS gill-stable-mobile-chrome-640x360-explicit-close-Space :: explicit compact close releases lock, synchronizes ARIA and restores actual opener focus
+[READER-CONTROLS-A11Y] PASS gill-stable-mobile-chrome-667x375-reading-bar-fixed :: same bar width, height, top and icon centres for short and long H2/H3 titles
+[READER-CONTROLS-A11Y] PASS gill-stable-mobile-chrome-667x375-tab-fixed-sheet :: TOC and Analytics share the same real outer rectangle and fixed footer location
+[READER-CONTROLS-A11Y] PASS gill-stable-mobile-chrome-667x375-research-expansion :: opening a large Analytics disclosure only scrolls inner content, never resizes the sheet
+[READER-CONTROLS-A11Y] PASS gill-stable-mobile-chrome-667x375-analytics-term-readability :: Analytics term names use >=15px text, >=44px tap targets and do not resize the approved Gill sheet
+[READER-CONTROLS-A11Y] PASS gill-stable-mobile-chrome-667x375-toc-expansion :: returning to TOC and expanding another chapter cannot change the sheet dimensions
+[READER-CONTROLS-A11Y] PASS gill-stable-mobile-chrome-667x375-compact-heading-readable :: actual authored title and series label are not clipped by compact header
+[READER-CONTROLS-A11Y] PASS gill-stable-mobile-chrome-667x375-short-landscape-reading-area :: both panels retain usable scroll viewport; header, tabs and footer controls remain visible and hittable
+[READER-CONTROLS-A11Y] PASS gill-stable-mobile-chrome-667x375-close-safe :: Escape returns to article with unchanged fixed reading bar and working controls
+[READER-CONTROLS-A11Y] PASS gill-stable-mobile-chrome-667x375-explicit-close-tap :: explicit compact close releases lock, synchronizes ARIA and restores actual opener focus
+[READER-CONTROLS-A11Y] PASS gill-stable-mobile-chrome-667x375-explicit-close-Enter :: explicit compact close releases lock, synchronizes ARIA and restores actual opener focus
+[READER-CONTROLS-A11Y] PASS gill-stable-mobile-chrome-667x375-explicit-close-Space :: explicit compact close releases lock, synchronizes ARIA and restores actual opener focus
+[READER-CONTROLS-A11Y] PASS gill-stable-mobile-chrome-768x320-reading-bar-fixed :: same bar width, height, top and icon centres for short and long H2/H3 titles
+[READER-CONTROLS-A11Y] PASS gill-stable-mobile-chrome-768x320-tab-fixed-sheet :: TOC and Analytics share the same real outer rectangle and fixed footer location
+[READER-CONTROLS-A11Y] PASS gill-stable-mobile-chrome-768x320-research-expansion :: opening a large Analytics disclosure only scrolls inner content, never resizes the sheet
+[READER-CONTROLS-A11Y] PASS gill-stable-mobile-chrome-768x320-analytics-term-readability :: Analytics term names use >=15px text, >=44px tap targets and do not resize the approved Gill sheet
+[READER-CONTROLS-A11Y] PASS gill-stable-mobile-chrome-768x320-toc-expansion :: returning to TOC and expanding another chapter cannot change the sheet dimensions
+[READER-CONTROLS-A11Y] PASS gill-stable-mobile-chrome-768x320-compact-heading-readable :: actual authored title and series label are not clipped by compact header
+[READER-CONTROLS-A11Y] PASS gill-stable-mobile-chrome-768x320-short-landscape-reading-area :: both panels retain usable scroll viewport; header, tabs and footer controls remain visible and hittable
+[READER-CONTROLS-A11Y] PASS gill-stable-mobile-chrome-768x320-close-safe :: Escape returns to article with unchanged fixed reading bar and working controls
+[READER-CONTROLS-A11Y] PASS gill-stable-mobile-chrome-768x320-explicit-close-tap :: explicit compact close releases lock, synchronizes ARIA and restores actual opener focus
+[READER-CONTROLS-A11Y] PASS gill-stable-mobile-chrome-768x320-explicit-close-Enter :: explicit compact close releases lock, synchronizes ARIA and restores actual opener focus
+[READER-CONTROLS-A11Y] PASS gill-stable-mobile-chrome-768x320-explicit-close-Space :: explicit compact close releases lock, synchronizes ARIA and restores actual opener focus
+[READER-CONTROLS-A11Y] PASS gill-stable-mobile-chrome-768x320-dark-reading-bar-fixed :: same bar width, height, top and icon centres for short and long H2/H3 titles
+[READER-CONTROLS-A11Y] PASS gill-stable-mobile-chrome-768x320-dark-tab-fixed-sheet :: TOC and Analytics share the same real outer rectangle and fixed footer location
+[READER-CONTROLS-A11Y] PASS gill-stable-mobile-chrome-768x320-dark-research-expansion :: opening a large Analytics disclosure only scrolls inner content, never resizes the sheet
+[READER-CONTROLS-A11Y] PASS gill-stable-mobile-chrome-768x320-dark-analytics-term-readability :: Analytics term names use >=15px text, >=44px tap targets and do not resize the approved Gill sheet
+[READER-CONTROLS-A11Y] PASS gill-stable-mobile-chrome-768x320-dark-toc-expansion :: returning to TOC and expanding another chapter cannot change the sheet dimensions
+[READER-CONTROLS-A11Y] PASS gill-stable-mobile-chrome-768x320-dark-compact-heading-readable :: actual authored title and series label are not clipped by compact header
+[READER-CONTROLS-A11Y] PASS gill-stable-mobile-chrome-768x320-dark-short-landscape-reading-area :: both panels retain usable scroll viewport; header, tabs and footer controls remain visible and hittable
+[READER-CONTROLS-A11Y] PASS gill-stable-mobile-chrome-768x320-dark-close-safe :: Escape returns to article with unchanged fixed reading bar and working controls
+[READER-CONTROLS-A11Y] PASS gill-stable-mobile-chrome-768x320-dark-explicit-close-tap :: explicit compact close releases lock, synchronizes ARIA and restores actual opener focus
+[READER-CONTROLS-A11Y] PASS gill-stable-mobile-chrome-768x320-dark-explicit-close-Enter :: explicit compact close releases lock, synchronizes ARIA and restores actual opener focus
+[READER-CONTROLS-A11Y] PASS gill-stable-mobile-chrome-768x320-dark-explicit-close-Space :: explicit compact close releases lock, synchronizes ARIA and restores actual opener focus
+[READER-CONTROLS-A11Y] PASS gill-stable-mobile-chrome-844x390-reading-bar-fixed :: same bar width, height, top and icon centres for short and long H2/H3 titles
+[READER-CONTROLS-A11Y] PASS gill-stable-mobile-chrome-844x390-tab-fixed-sheet :: TOC and Analytics share the same real outer rectangle and fixed footer location
+[READER-CONTROLS-A11Y] PASS gill-stable-mobile-chrome-844x390-research-expansion :: opening a large Analytics disclosure only scrolls inner content, never resizes the sheet
+[READER-CONTROLS-A11Y] PASS gill-stable-mobile-chrome-844x390-toc-expansion :: returning to TOC and expanding another chapter cannot change the sheet dimensions
+[READER-CONTROLS-A11Y] PASS gill-stable-mobile-chrome-844x390-short-landscape-reading-area :: both panels retain usable scroll viewport; header, tabs and footer controls remain visible and hittable
+[READER-CONTROLS-A11Y] PASS gill-stable-mobile-chrome-844x390-close-safe :: Escape returns to article with unchanged fixed reading bar and working controls
+[READER-CONTROLS-A11Y] PASS gill-stable-mobile-chrome-844x390-dark-reading-bar-fixed :: same bar width, height, top and icon centres for short and long H2/H3 titles
+[READER-CONTROLS-A11Y] PASS gill-stable-mobile-chrome-844x390-dark-tab-fixed-sheet :: TOC and Analytics share the same real outer rectangle and fixed footer location
+[READER-CONTROLS-A11Y] PASS gill-stable-mobile-chrome-844x390-dark-research-expansion :: opening a large Analytics disclosure only scrolls inner content, never resizes the sheet
+[READER-CONTROLS-A11Y] PASS gill-stable-mobile-chrome-844x390-dark-toc-expansion :: returning to TOC and expanding another chapter cannot change the sheet dimensions
+[READER-CONTROLS-A11Y] PASS gill-stable-mobile-chrome-844x390-dark-short-landscape-reading-area :: both panels retain usable scroll viewport; header, tabs and footer controls remain visible and hittable
+[READER-CONTROLS-A11Y] PASS gill-stable-mobile-chrome-844x390-dark-close-safe :: Escape returns to article with unchanged fixed reading bar and working controls
+[READER-CONTROLS-A11Y] PASS gill-stable-mobile-chrome-960x390-reading-bar-fixed :: same bar width, height, top and icon centres for short and long H2/H3 titles
+[READER-CONTROLS-A11Y] PASS gill-stable-mobile-chrome-960x390-tab-fixed-sheet :: TOC and Analytics share the same real outer rectangle and fixed footer location
+[READER-CONTROLS-A11Y] PASS gill-stable-mobile-chrome-960x390-research-expansion :: opening a large Analytics disclosure only scrolls inner content, never resizes the sheet
+[READER-CONTROLS-A11Y] PASS gill-stable-mobile-chrome-960x390-toc-expansion :: returning to TOC and expanding another chapter cannot change the sheet dimensions
+[READER-CONTROLS-A11Y] PASS gill-stable-mobile-chrome-960x390-short-landscape-reading-area :: both panels retain usable scroll viewport; header, tabs and footer controls remain visible and hittable
+[READER-CONTROLS-A11Y] PASS gill-stable-mobile-chrome-960x390-close-safe :: Escape returns to article with unchanged fixed reading bar and working controls
+[READER-CONTROLS-A11Y] PASS gill-stable-mobile-chrome-961x390-reading-bar-fixed :: same bar width, height, top and icon centres for short and long H2/H3 titles
+[READER-CONTROLS-A11Y] PASS gill-stable-mobile-chrome-961x390-tab-fixed-sheet :: TOC and Analytics share the same real outer rectangle and fixed footer location
+[READER-CONTROLS-A11Y] PASS gill-stable-mobile-chrome-961x390-research-expansion :: opening a large Analytics disclosure only scrolls inner content, never resizes the sheet
+[READER-CONTROLS-A11Y] PASS gill-stable-mobile-chrome-961x390-toc-expansion :: returning to TOC and expanding another chapter cannot change the sheet dimensions
+[READER-CONTROLS-A11Y] PASS gill-stable-mobile-chrome-961x390-short-landscape-reading-area :: both panels retain usable scroll viewport; header, tabs and footer controls remain visible and hittable
+[READER-CONTROLS-A11Y] PASS gill-stable-mobile-chrome-961x390-close-safe :: Escape returns to article with unchanged fixed reading bar and working controls
+[READER-CONTROLS-A11Y] PASS gill-stable-mobile-chrome-1024x390-reading-bar-fixed :: same bar width, height, top and icon centres for short and long H2/H3 titles
+[READER-CONTROLS-A11Y] PASS gill-stable-mobile-chrome-1024x390-tab-fixed-sheet :: TOC and Analytics share the same real outer rectangle and fixed footer location
+[READER-CONTROLS-A11Y] PASS gill-stable-mobile-chrome-1024x390-research-expansion :: opening a large Analytics disclosure only scrolls inner content, never resizes the sheet
+[READER-CONTROLS-A11Y] PASS gill-stable-mobile-chrome-1024x390-toc-expansion :: returning to TOC and expanding another chapter cannot change the sheet dimensions
+[READER-CONTROLS-A11Y] PASS gill-stable-mobile-chrome-1024x390-short-landscape-reading-area :: both panels retain usable scroll viewport; header, tabs and footer controls remain visible and hittable
+[READER-CONTROLS-A11Y] PASS gill-stable-mobile-chrome-1024x390-close-safe :: Escape returns to article with unchanged fixed reading bar and working controls
+[READER-CONTROLS-A11Y] PASS gill-stable-mobile-chrome-1024x390-dark-reading-bar-fixed :: same bar width, height, top and icon centres for short and long H2/H3 titles
+[READER-CONTROLS-A11Y] PASS gill-stable-mobile-chrome-1024x390-dark-tab-fixed-sheet :: TOC and Analytics share the same real outer rectangle and fixed footer location
+[READER-CONTROLS-A11Y] PASS gill-stable-mobile-chrome-1024x390-dark-research-expansion :: opening a large Analytics disclosure only scrolls inner content, never resizes the sheet
+[READER-CONTROLS-A11Y] PASS gill-stable-mobile-chrome-1024x390-dark-toc-expansion :: returning to TOC and expanding another chapter cannot change the sheet dimensions
+[READER-CONTROLS-A11Y] PASS gill-stable-mobile-chrome-1024x390-dark-short-landscape-reading-area :: both panels retain usable scroll viewport; header, tabs and footer controls remain visible and hittable
+[READER-CONTROLS-A11Y] PASS gill-stable-mobile-chrome-1024x390-dark-close-safe :: Escape returns to article with unchanged fixed reading bar and working controls
+[READER-CONTROLS-A11Y] PASS gill-stable-mobile-chrome-1359x390-reading-bar-fixed :: same bar width, height, top and icon centres for short and long H2/H3 titles
+[READER-CONTROLS-A11Y] PASS gill-stable-mobile-chrome-1359x390-tab-fixed-sheet :: TOC and Analytics share the same real outer rectangle and fixed footer location
+[READER-CONTROLS-A11Y] PASS gill-stable-mobile-chrome-1359x390-research-expansion :: opening a large Analytics disclosure only scrolls inner content, never resizes the sheet
+[READER-CONTROLS-A11Y] PASS gill-stable-mobile-chrome-1359x390-toc-expansion :: returning to TOC and expanding another chapter cannot change the sheet dimensions
+[READER-CONTROLS-A11Y] PASS gill-stable-mobile-chrome-1359x390-short-landscape-reading-area :: both panels retain usable scroll viewport; header, tabs and footer controls remain visible and hittable
+[READER-CONTROLS-A11Y] PASS gill-stable-mobile-chrome-1359x390-close-safe :: Escape returns to article with unchanged fixed reading bar and working controls
+[READER-CONTROLS-A11Y] PASS gill-stable-mobile-chrome-1359x390-dark-reading-bar-fixed :: same bar width, height, top and icon centres for short and long H2/H3 titles
+[READER-CONTROLS-A11Y] PASS gill-stable-mobile-chrome-1359x390-dark-tab-fixed-sheet :: TOC and Analytics share the same real outer rectangle and fixed footer location
+[READER-CONTROLS-A11Y] PASS gill-stable-mobile-chrome-1359x390-dark-research-expansion :: opening a large Analytics disclosure only scrolls inner content, never resizes the sheet
+[READER-CONTROLS-A11Y] PASS gill-stable-mobile-chrome-1359x390-dark-toc-expansion :: returning to TOC and expanding another chapter cannot change the sheet dimensions
+[READER-CONTROLS-A11Y] PASS gill-stable-mobile-chrome-1359x390-dark-short-landscape-reading-area :: both panels retain usable scroll viewport; header, tabs and footer controls remain visible and hittable
+[READER-CONTROLS-A11Y] PASS gill-stable-mobile-chrome-1359x390-dark-close-safe :: Escape returns to article with unchanged fixed reading bar and working controls
+[READER-CONTROLS-A11Y] PASS gill-stable-mobile-chrome-1280x800-reading-bar-fixed :: same bar width, height, top and icon centres for short and long H2/H3 titles
+[READER-CONTROLS-A11Y] PASS gill-stable-mobile-chrome-1280x800-tab-fixed-sheet :: TOC and Analytics share the same real outer rectangle and fixed footer location
+[READER-CONTROLS-A11Y] PASS gill-stable-mobile-chrome-1280x800-research-expansion :: opening a large Analytics disclosure only scrolls inner content, never resizes the sheet
+[READER-CONTROLS-A11Y] PASS gill-stable-mobile-chrome-1280x800-toc-expansion :: returning to TOC and expanding another chapter cannot change the sheet dimensions
+[READER-CONTROLS-A11Y] PASS gill-stable-mobile-chrome-1280x800-close-safe :: Escape returns to article with unchanged fixed reading bar and working controls
+[READER-CONTROLS-A11Y-SUMMARY] {"sha":"8c68656e4efcbb16e6cd952d4260f930e7a84f3d","cases":82,"checks":597,"pass":597,"failures":0}
+Reader controls accessibility browser contract: PASS.

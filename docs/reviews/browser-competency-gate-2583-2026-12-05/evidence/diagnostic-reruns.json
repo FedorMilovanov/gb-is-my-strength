@@ -1,0 +1,46 @@
+{
+  "targetSha": "8c68656e4efcbb16e6cd952d4260f930e7a84f3d",
+  "diagnosticModule": "/tmp/gb-reader-exit-diagnostics.mjs",
+  "testedSourceChanged": false,
+  "runs": [
+    {
+      "contract": "reader-controls-a11y",
+      "exitCode": 0,
+      "result": "597/597 PASS; 0 failures",
+      "beforeExit": { "code": 0, "activeHandles": 0 },
+      "exitCodeSetterObserved": false,
+      "explicitProcessExitObserved": false,
+      "log": "reader-controls-a11y-diagnostic-rerun.log",
+      "trace": "reader-controls-a11y-exit-diagnostics.jsonl"
+    },
+    {
+      "contract": "site-menu-filter",
+      "exitCode": 0,
+      "result": "180 checks PASS; 3 real routes; Chromium + WebKit",
+      "log": "site-menu-filter-diagnostic-rerun.log"
+    },
+    {
+      "contract": "site-menu-visual",
+      "exitCode": 0,
+      "result": "1874/1874 PASS; 80 routes; Chromium + WebKit",
+      "log": "site-menu-visual-diagnostic-rerun.log"
+    },
+    {
+      "contract": "reader-w57-visual-qa",
+      "exitCode": 0,
+      "result": "44 scenes; 23 screenshots; 0 findings; 0 failures",
+      "beforeExit": { "code": 0, "activeHandles": 1, "activeHandleType": "Socket" },
+      "exitCodeSetterObserved": false,
+      "explicitProcessExitObserved": false,
+      "log": "w57-diagnostic-rerun.log",
+      "trace": "w57-exit-diagnostics.jsonl",
+      "report": "w57-diagnostic-report.json",
+      "screenshotHashComparison": {
+        "identical": 21,
+        "changed": ["tablet-768.jpg", "native-1120.jpg"],
+        "changedImages": "w57-rerun/"
+      }
+    }
+  ],
+  "interpretation": "The reported original exit-code-1 outcomes were not reproduced. These clean diagnostic reruns do not establish why the original invocations returned 1."
+}

@@ -1,0 +1,12 @@
+{
+  "engine": "Firefox",
+  "playwrightVersion": "1.65.2",
+  "expectedBrowserVersion": "159.0",
+  "playwrightRevision": 1572,
+  "expectedExecutable": "/tmp/arena-firefox-browsers/firefox-1572/firefox/firefox",
+  "binaryExists": false,
+  "launch": "BLOCKED_BEFORE_START",
+  "error": "browserType.launch: Executable doesn't exist at /tmp/arena-firefox-browsers/firefox-1572/firefox/firefox",
+  "downloadRoute": "Playwright official CDN (cdn.playwright.dev); not retried because AuditRepo documents it outside permitted egress",
+  "hostedExactHeadWitness": "Run 51309712560, job 158505453824, exact SHA 8c68656e4efcbb16e6cd952d4260f930e7a84f3d; success; Chromium + Firefox + WebKit Reader controls and real-asset contracts"
+}

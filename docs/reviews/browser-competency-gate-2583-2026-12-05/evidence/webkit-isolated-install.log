@@ -1,0 +1,65 @@
+== 1. verify pinned archives against repository trust anchors ==
+== 2. create ONLY a fresh private experimental runtime dir ==
+== 3. extract official browser (unmodified) ==
+== 4. extract runtime bundle and make it self-contained ==
+prepare-runtime: OK
+  - etc/fonts/fonts.conf: font dirs + cachedir rewritten to install paths
+  - gdk-pixbuf loaders.cache: absolute loader paths rewritten to install paths
+  - pruned 18 optional pulseaudio/SDL/fluidsynth ELFs + symlinks (missing libpulsecommon-16.1.so)
+  libs  = /tmp/arena-webkit-gb-clean/libs
+  state = /tmp/arena-webkit-gb-clean/.cache
+== 5. install pinned Playwright (registry.npmjs.org only) ==
+
+added 2 packages in 4s
+== 6. install unified launcher ==
+== 7. exhaustive dependency / ABI / hidden-path audit ==
+{
+  "ok": true,
+  "declaredSonames": 574,
+  "bundleElfFiles": 875,
+  "originalBrowserElfFiles": 25,
+  "missingLddLibraries": [],
+  "elfsRequiringNewerGlibc": [],
+  "absoluteSymlinks": [],
+  "escapingSymlinks": [],
+  "absoluteHostPathsInConfigs": {
+    "etc/fonts/fonts.conf": [],
+    "usr/lib/x86_64-linux-gnu/gdk-pixbuf-2.0/2.10.0/loaders.cache": []
+  }
+}
+== 8. 10-part acceptance ==
+PART 1 PASS Official archive provenance and byte-identical original binaries
+PART 2 PASS Pinned Playwright / WebKit revision and version
+PART 3 PASS Non-root portable install confined to one directory
+PART 4 PASS All declared libraries, ELF closure, ABI and prepared configs
+PART 5 PASS Launch, clean close, relaunch, no dangerous sandbox flag
+PART 6 PASS WebKit/Safari user agent, not Chromium
+PART 7 PASS JavaScript execution and DOM mutation
+PART 8 PASS Page title and viewport
+PART 9 PASS Screenshot is a valid 800x600 PNG
+PART 10 PASS No hidden dependency on original-session files
+acceptance ok=true parts=10
+== 9. real-interaction smoke (mouse/pointer/touch/keyboard/nav/DOM/CSS/SVG/shot/trace) ==
+PASS launch and browser.version
+PASS navigation: title and heading
+PASS mouse: hover, move, click, dblclick, wheel
+PASS pointer: down/move/up with pointerType
+PASS keyboard: type, Tab focus, Enter, modifier
+PASS DOM: create, mutate, remove, dataset, attributes
+PASS CSS: custom property, computed style, class toggle, media query
+PASS SVG: geometry, viewBox, click hit-testing on a shape
+PASS navigation: forward, hash, back, reload
+PASS screenshots: viewport, element, full page, clip
+PASS console/page errors: none during DOM interactions
+PASS touch: touchscreen.tap produces touchstart/touchend and responsive layout
+PASS trace: Playwright trace zip written with trace entries
+interaction smoke ok=true checks=13
+== 10. record reinstall receipt ==
+{
+  "durationSeconds": 39.0,
+  "installMiB": 747.0,
+  "acceptanceOk": true,
+  "interactionOk": true,
+  "dependencyAuditOk": true
+}
+== done: /tmp/arena-webkit-gb-clean ==

@@ -1,0 +1,2 @@
+{"at":"2026-12-23T16:44:41.111Z","event":"beforeExit","code":0,"handles":[{"constructor":"Socket","destroyed":false,"fd":25,"local":{"address":"127.0.0.1","family":"IPv4","port":50434}}]}
+{"at":"2026-12-23T16:44:41.112Z","event":"exit","code":0}

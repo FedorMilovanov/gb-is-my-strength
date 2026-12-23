@@ -1,0 +1,19 @@
+CHECK chromium /articles/hermenevticheskaya-otsenka-hristotsentrichnoy-germenevtiki/
+LAYOUT http://127.0.0.1:33927/articles/hermenevticheskaya-otsenka-hristotsentrichnoy-germenevtiki/
+LAYOUT http://127.0.0.1:33927/articles/hermenevticheskaya-otsenka-hristotsentrichnoy-germenevtiki/
+CHECK chromium /articles/dzhon-gill-chast-2-uchenyi/
+LAYOUT http://127.0.0.1:33927/articles/dzhon-gill-chast-2-uchenyi/
+LAYOUT http://127.0.0.1:33927/articles/dzhon-gill-chast-2-uchenyi/
+CHECK chromium /baptisty-rossii/sovetskaya-noch/
+LAYOUT http://127.0.0.1:33927/baptisty-rossii/sovetskaya-noch/
+LAYOUT http://127.0.0.1:33927/baptisty-rossii/sovetskaya-noch/
+CHECK webkit /articles/hermenevticheskaya-otsenka-hristotsentrichnoy-germenevtiki/
+LAYOUT http://127.0.0.1:33927/articles/hermenevticheskaya-otsenka-hristotsentrichnoy-germenevtiki/
+LAYOUT http://127.0.0.1:33927/articles/hermenevticheskaya-otsenka-hristotsentrichnoy-germenevtiki/
+CHECK webkit /articles/dzhon-gill-chast-2-uchenyi/
+LAYOUT http://127.0.0.1:33927/articles/dzhon-gill-chast-2-uchenyi/
+LAYOUT http://127.0.0.1:33927/articles/dzhon-gill-chast-2-uchenyi/
+CHECK webkit /baptisty-rossii/sovetskaya-noch/
+LAYOUT http://127.0.0.1:33927/baptisty-rossii/sovetskaya-noch/
+LAYOUT http://127.0.0.1:33927/baptisty-rossii/sovetskaya-noch/
+Product site-menu filter: PASS (180 checks, 3 real routes; engines=chromium,webkit).
