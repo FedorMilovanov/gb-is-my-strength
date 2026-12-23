@@ -1779,7 +1779,11 @@ async function runViewport(browserName, browser, baseUrl, viewport, { skipFocus 
   }
 }
 
-async function assertSpatialAtlasBrowserContract(browser, baseUrl) {
+async function assertSpatialAtlasBrowserContract(browser, baseUrl, browserName = 'chromium') {
+  const shotPrefix = browserName === 'chromium' ? '' : `${browserName}-`;
+  const actionableErrors = errs =>
+    errs.filter(e => !(browserName === 'webkit' && e.includes(KNOWN_WEBKIT_RESIZE_DIAGNOSTIC)));
+
   async function assertPrintedOverview(page) {
     await page.evaluate(async () => {
       await document.fonts.ready;
@@ -2046,7 +2050,7 @@ async function assertSpatialAtlasBrowserContract(browser, baseUrl) {
 
       const overflowDesktop = await page.evaluate(() => document.documentElement.scrollWidth > window.innerWidth);
       assert.equal(overflowDesktop, false, 'Spatial L0 desktop horizontal overflow');
-      await spatial.screenshot({ path: path.join(REPORT_DIR, 'spatial-l0-1440x1000-light.png'), animations: 'disabled' });
+      await spatial.screenshot({ path: path.join(REPORT_DIR, `${shotPrefix}spatial-l0-1440x1000-light.png`), animations: 'disabled' });
 
       // Toggle dark theme using the real visible theme button & verify dark L0 clearance + screenshot
       await page.locator('#themeToggle:visible, .gb-fc-theme:visible').first().click();
@@ -2054,7 +2058,7 @@ async function assertSpatialAtlasBrowserContract(browser, baseUrl) {
       await page.waitForTimeout(80);
       await assertVisibleGlobalControlsClear(page, 'desktop-l0-dark');
       await assertNoSvgTextCollisions(page, 'desktop-l0-dark');
-      await spatial.screenshot({ path: path.join(REPORT_DIR, 'spatial-l0-1440x1000-dark.png'), animations: 'disabled' });
+      await spatial.screenshot({ path: path.join(REPORT_DIR, `${shotPrefix}spatial-l0-1440x1000-dark.png`), animations: 'disabled' });
       await page.locator('#themeToggle:visible, .gb-fc-theme:visible').first().click();
       await page.waitForFunction(() => !document.documentElement.classList.contains('dark'));
       await page.waitForTimeout(60);
@@ -2178,28 +2182,33 @@ async function assertSpatialAtlasBrowserContract(browser, baseUrl) {
         `Print SVG must retain vector text & path primitives: ${JSON.stringify(printState)}`);
       assert.equal(printState.anchorOutsideStage, false,
         `Print stage clipped L0 spine anchor(s): ${JSON.stringify(printState)}`);
-      const pdfPath = path.join(REPORT_DIR, 'spatial-l0-a4-print.pdf');
-      const pdfBytes = await page.pdf({ path: pdfPath, format: 'A4', printBackground: true });
-      const pdfText = pdfBytes.toString('latin1');
-      assert.equal(pdfText.startsWith('%PDF-'), true, 'Generated print artifact is not a valid PDF');
-      const pdfPages = (pdfText.match(/\/Type\s*\/Page(?![A-Za-z])/g) ?? []).length;
-      assert.ok(pdfPages >= 2 && pdfPages <= 4,
-        `Spatial A4 PDF page count (${pdfPages}) out of expected 2..4 range`);
-      assert.ok(pdfBytes.length > 10000, `Spatial print PDF unexpectedly small: ${pdfBytes.length} bytes`);
+      let printPdfBytes = 0;
+      let pdfPages = 0;
+      if (browserName === 'chromium') {
+        const pdfPath = path.join(REPORT_DIR, 'spatial-l0-a4-print.pdf');
+        const pdfBytes = await page.pdf({ path: pdfPath, format: 'A4', printBackground: true });
+        const pdfText = pdfBytes.toString('latin1');
+        assert.equal(pdfText.startsWith('%PDF-'), true, 'Generated print artifact is not a valid PDF');
+        pdfPages = (pdfText.match(/\/Type\s*\/Page(?![A-Za-z])/g) ?? []).length;
+        assert.ok(pdfPages >= 2 && pdfPages <= 4,
+          `Spatial A4 PDF page count (${pdfPages}) out of expected 2..4 range`);
+        assert.ok(pdfBytes.length > 10000, `Spatial print PDF unexpectedly small: ${pdfBytes.length} bytes`);
+        printPdfBytes = pdfBytes.length;
+      }
       await page.emulateMedia({ media: 'screen' });
       await page.evaluate(() => {
         document.querySelector('[data-g09-spatial]')?.scrollIntoView({ block: 'start', behavior: 'instant' });
       });
       await page.evaluate(() => new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve))));
       await page.waitForTimeout(80);
-      console.log('[genealogy] spatial-atlas desktop metrics:', JSON.stringify({
+      console.log(`[genealogy] ${browserName} spatial-atlas desktop metrics:`, JSON.stringify({
         l0Items: desktopL0Boxes.length,
         fanPersonCount,
         fanMoreCount,
         headerControls: desktopClearance.items.length,
         jesusBottom: Math.round(desktopClearance.jesusBottom ?? 0),
         legendTop: Math.round(desktopClearance.legendTop ?? 0),
-        printPdfBytes: pdfBytes.length,
+        printPdfBytes,
         pdfPages,
         printSvg: `${Math.round(printState.svgW)}x${Math.round(printState.svgH)}`,
         printPrimitives: { text: printState.textCount, path: printState.pathCount },
@@ -2227,7 +2236,7 @@ async function assertSpatialAtlasBrowserContract(browser, baseUrl) {
             `Desktop L1 tribe overlap: ${sonBoxes[i].id} vs ${sonBoxes[j].id}`);
         }
       }
-      await spatial.screenshot({ path: path.join(REPORT_DIR, 'spatial-l1-tribes-1440x1000-light.png'), animations: 'disabled' });
+      await spatial.screenshot({ path: path.join(REPORT_DIR, `${shotPrefix}spatial-l1-tribes-1440x1000-light.png`), animations: 'disabled' });
 
       // L1 biological relation click -> RelationshipInspector -> Escape restores focus to relation hit (not BODY)
       const firstTribeRelationHit = page.locator('[data-g09-relation-hit]').first();
@@ -2250,7 +2259,7 @@ async function assertSpatialAtlasBrowserContract(browser, baseUrl) {
       assert.equal(await page.locator('.g09-right-rail').count(), 0,
         'Opening L2 DetailPanel must yield .g09-right-rail so drawer controls never collide with rail buttons');
       await assertVisibleGlobalControlsClear(page, 'desktop-l2-judah');
-      await app.screenshot({ path: path.join(REPORT_DIR, 'spatial-l2-judah-1440x1000-light.png'), animations: 'disabled' });
+      await app.screenshot({ path: path.join(REPORT_DIR, `${shotPrefix}spatial-l2-judah-1440x1000-light.png`), animations: 'disabled' });
 
       await page.locator('[data-g09-back]').click();
       await page.waitForFunction(() =>
@@ -2294,11 +2303,11 @@ async function assertSpatialAtlasBrowserContract(browser, baseUrl) {
         }
       }
       await assertNoSvgTextCollisions(page, 'desktop-l1-abraham-light');
-      await spatial.screenshot({ path: path.join(REPORT_DIR, 'spatial-l1-abraham-1440x1000-light.png'), animations: 'disabled' });
+      await spatial.screenshot({ path: path.join(REPORT_DIR, `${shotPrefix}spatial-l1-abraham-1440x1000-light.png`), animations: 'disabled' });
       await page.locator('#themeToggle:visible, .gb-fc-theme:visible').first().click();
       await page.waitForFunction(() => document.documentElement.classList.contains('dark'));
       await page.waitForTimeout(80);
-      await spatial.screenshot({ path: path.join(REPORT_DIR, 'spatial-l1-abraham-1440x1000-dark.png'), animations: 'disabled' });
+      await spatial.screenshot({ path: path.join(REPORT_DIR, `${shotPrefix}spatial-l1-abraham-1440x1000-dark.png`), animations: 'disabled' });
 
       // Deep-link ?cluster=abraham-family hydrates straight into L1 abraham-descendants
       await page.goto(`${baseUrl}/rodosloviye/?atlas=svg&cluster=abraham-family`, { waitUntil: 'load' });
@@ -2307,7 +2316,28 @@ async function assertSpatialAtlasBrowserContract(browser, baseUrl) {
       assert.equal(await page.locator('[data-g09-spatial]').getAttribute('data-g09-cluster'), 'abraham-descendants');
       assert.equal(new URL(page.url()).searchParams.get('cluster'), 'abraham-descendants');
 
-      assert.deepEqual(errors, [], 'Spatial desktop page errors');
+      // Browser history Back/Forward + Reload preservation
+      await page.locator('[data-g09-back]').click();
+      await page.waitForFunction(() =>
+        document.querySelector('[data-g09-spatial]')?.getAttribute('data-g09-level') === 'l0');
+      assert.equal(new URL(page.url()).searchParams.get('cluster'), null);
+      await page.locator('[data-g09-cluster-node="tribes-12"]').click();
+      await page.waitForFunction(() =>
+        document.querySelector('[data-g09-spatial]')?.getAttribute('data-g09-cluster') === 'tribes-12');
+      assert.equal(new URL(page.url()).searchParams.get('cluster'), 'tribes-12');
+      await page.goBack();
+      await page.waitForFunction(() =>
+        document.querySelector('[data-g09-spatial]')?.getAttribute('data-g09-level') === 'l0');
+      assert.equal(new URL(page.url()).searchParams.get('cluster'), null);
+      await page.goForward();
+      await page.waitForFunction(() =>
+        document.querySelector('[data-g09-spatial]')?.getAttribute('data-g09-cluster') === 'tribes-12');
+      assert.equal(new URL(page.url()).searchParams.get('cluster'), 'tribes-12');
+      await page.reload({ waitUntil: 'load' });
+      await page.locator('[data-g09-spatial]').waitFor({ state: 'visible' });
+      assert.equal(await page.locator('[data-g09-spatial]').getAttribute('data-g09-cluster'), 'tribes-12');
+
+      assert.deepEqual(actionableErrors(errors), [], `${browserName} spatial desktop page errors`);
     } finally {
       await ctx.close();
     }
@@ -2411,10 +2441,10 @@ async function assertSpatialAtlasBrowserContract(browser, baseUrl) {
         mcpShown: Boolean(mobileTopCheck.mcpTop),
         topbarItems: mobileTopCheck.items.length,
       }));
-      await spatial.screenshot({ path: path.join(REPORT_DIR, 'spatial-l0-390x844-light.png'), animations: 'disabled' });
+      await spatial.screenshot({ path: path.join(REPORT_DIR, `${shotPrefix}spatial-l0-390x844-light.png`), animations: 'disabled' });
       await page.evaluate(() => document.documentElement.classList.add('dark'));
       await page.waitForTimeout(80);
-      await spatial.screenshot({ path: path.join(REPORT_DIR, 'spatial-l0-390x844-dark.png'), animations: 'disabled' });
+      await spatial.screenshot({ path: path.join(REPORT_DIR, `${shotPrefix}spatial-l0-390x844-dark.png`), animations: 'disabled' });
       await page.evaluate(() => document.documentElement.classList.remove('dark'));
       await page.waitForTimeout(60);
 
@@ -2442,11 +2472,11 @@ async function assertSpatialAtlasBrowserContract(browser, baseUrl) {
             `Mobile L1 tribe overlap: ${mobileBoxes[i].id} vs ${mobileBoxes[j].id}`);
         }
       }
-      await spatial.screenshot({ path: path.join(REPORT_DIR, 'spatial-l1-tribes-390x844-light.png'), animations: 'disabled' });
+      await spatial.screenshot({ path: path.join(REPORT_DIR, `${shotPrefix}spatial-l1-tribes-390x844-light.png`), animations: 'disabled' });
 
       await page.evaluate(() => document.documentElement.classList.add('dark'));
       await page.waitForTimeout(80);
-      await spatial.screenshot({ path: path.join(REPORT_DIR, 'spatial-l1-tribes-390x844-dark.png'), animations: 'disabled' });
+      await spatial.screenshot({ path: path.join(REPORT_DIR, `${shotPrefix}spatial-l1-tribes-390x844-dark.png`), animations: 'disabled' });
       await page.evaluate(() => document.documentElement.classList.remove('dark'));
       await page.waitForTimeout(60);
 
@@ -2483,10 +2513,10 @@ async function assertSpatialAtlasBrowserContract(browser, baseUrl) {
         }
       }
       await assertNoSvgTextCollisions(page, 'mobile-l1-abraham-light');
-      await spatial.screenshot({ path: path.join(REPORT_DIR, 'spatial-l1-abraham-390x844-light.png'), animations: 'disabled' });
+      await spatial.screenshot({ path: path.join(REPORT_DIR, `${shotPrefix}spatial-l1-abraham-390x844-light.png`), animations: 'disabled' });
       await page.evaluate(() => document.documentElement.classList.add('dark'));
       await page.waitForTimeout(80);
-      await spatial.screenshot({ path: path.join(REPORT_DIR, 'spatial-l1-abraham-390x844-dark.png'), animations: 'disabled' });
+      await spatial.screenshot({ path: path.join(REPORT_DIR, `${shotPrefix}spatial-l1-abraham-390x844-dark.png`), animations: 'disabled' });
 
       // A phone has a deliberately cropped, pannable camera. Paper has no pan.
       // Exercise a fresh L0 entry after completing the normal touch journey.
@@ -2502,13 +2532,15 @@ async function assertSpatialAtlasBrowserContract(browser, baseUrl) {
         return [svg.dataset.g09CameraX, svg.dataset.g09CameraY, svg.dataset.g09CameraZoom];
       });
       const beforePaper = await screenCamera();
-      const mobilePdf = await page.pdf({
-        path: path.join(REPORT_DIR, 'spatial-l0-mobile-a4.pdf'), format: 'A4', printBackground: true,
-      });
-      assert.ok(mobilePdf.length > 10000 && mobilePdf.toString('ascii', 0, 5) === '%PDF-', 'Missing mobile atlas PDF');
+      if (browserName === 'chromium') {
+        const mobilePdf = await page.pdf({
+          path: path.join(REPORT_DIR, 'spatial-l0-mobile-a4.pdf'), format: 'A4', printBackground: true,
+        });
+        assert.ok(mobilePdf.length > 10000 && mobilePdf.toString('ascii', 0, 5) === '%PDF-', 'Missing mobile atlas PDF');
+      }
       assert.deepEqual(await screenCamera(), beforePaper, 'Print changed the screen camera');
 
-      assert.deepEqual(errors, [], 'Spatial mobile page errors');
+      assert.deepEqual(actionableErrors(errors), [], `${browserName} spatial mobile page errors`);
     } finally {
       await ctx.close();
     }
@@ -2585,7 +2617,7 @@ async function assertSpatialAtlasBrowserContract(browser, baseUrl) {
       }
       assert.equal(await page.locator('[data-g09-landscape-nav]').isVisible(), true,
         'Short landscape L0 must expose compact camera navigation controls');
-      await spatial.screenshot({ path: path.join(REPORT_DIR, 'spatial-l0-844x390-light.png'), animations: 'disabled' });
+      await spatial.screenshot({ path: path.join(REPORT_DIR, `${shotPrefix}spatial-l0-844x390-light.png`), animations: 'disabled' });
 
       // Negative pan assertion: dragging a [data-spatial-hit] node must NOT pan the camera
       const svgLocator = page.locator('[data-g09-stage] .g09-svg');
@@ -2683,14 +2715,14 @@ async function assertSpatialAtlasBrowserContract(browser, baseUrl) {
       await page.keyboard.press('Escape');
       await landInspector.waitFor({ state: 'detached' });
 
-      console.log('[genealogy] spatial-atlas landscape metrics:', JSON.stringify({
+      console.log(`[genealogy] ${browserName} spatial-atlas landscape metrics:`, JSON.stringify({
         stageHeight: Math.round(stageBox.height),
         visibleInitial: `${landscapeMetrics.visibleCount}/${landscapeL0Boxes.length}`,
         minCardWidth: Math.round(Math.min(...landscapeL0Boxes.map(b => b.width))),
         minCardHeight: Math.round(Math.min(...landscapeL0Boxes.map(b => b.height))),
         panDeltaX: camAfterPan - camBeforeHitDrag,
       }));
-      assert.deepEqual(errors, [], 'Spatial landscape page errors');
+      assert.deepEqual(actionableErrors(errors), [], `${browserName} spatial landscape page errors`);
     } finally {
       await ctx.close();
     }
@@ -2723,6 +2755,13 @@ async function main() {
         const isolated = runIsolatedWebKitMatrix();
         hydrationFallbackResults.push(...isolated.hydrationFallbackResults);
         results.push(...isolated.results);
+        const spatialWebKitBrowser = await browserType.launch({ headless: true });
+        try {
+          await assertSpatialAtlasBrowserContract(spatialWebKitBrowser, server.baseUrl, 'webkit');
+          console.log('[genealogy] webkit spatial-atlas vertical slice (1440x1000, 390x844 light/dark, 844x390): PASS');
+        } finally {
+          await spatialWebKitBrowser.close();
+        }
         continue;
       }
 
@@ -2754,9 +2793,9 @@ async function main() {
           results.push(result);
           console.log(`[genealogy] ${browserName} ${viewport.width}x${viewport.height}: expected=${EXPECTED_PERSON_NODES}, initial=${result.initial.visiblePersonCards}, fit=${result.afterFit.visiblePersonCards}, search=${result.afterSearch.visiblePersonCards}`);
         }
-        if (browserName === 'chromium' && !MATRIX_WORKER) {
-          await assertSpatialAtlasBrowserContract(browser, server.baseUrl);
-          console.log('[genealogy] chromium spatial-atlas vertical slice (1440x1000, 390x844 light/dark, 844x390): PASS');
+        if ((browserName === 'chromium' || browserName === 'webkit') && !MATRIX_WORKER) {
+          await assertSpatialAtlasBrowserContract(browser, server.baseUrl, browserName);
+          console.log(`[genealogy] ${browserName} spatial-atlas vertical slice (1440x1000, 390x844 light/dark, 844x390): PASS`);
         }
       } finally {
         await browser.close();

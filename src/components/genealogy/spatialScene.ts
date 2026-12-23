@@ -134,6 +134,7 @@ export const SPATIAL_CLUSTER_DEFS: SpatialClusterDef[] = [
     tone: 'patriarch',
     l1Kind: 'cluster-branch',
     curatedV1Members: ['abel', 'cain', 'enoch', 'enosh', 'ham', 'japheth', 'jared', 'kenan_gen5', 'lamech_gen5', 'mahalalel', 'methuselah', 'noah', 'seth', 'shem'],
+    fanPreviewIds: ['abel', 'cain'],
   },
   {
     id: 'nations-of-noah',
@@ -196,6 +197,7 @@ export const SPATIAL_CLUSTER_DEFS: SpatialClusterDef[] = [
     tone: 'patriarch',
     l1Kind: 'tribes-12',
     curatedV1Members: ['reuben', 'simeon', 'levi', 'judah', 'dan', 'naphtali', 'gad', 'asher', 'issachar', 'zebulun', 'joseph', 'benjamin'],
+    fanPreviewIds: ['reuben', 'simeon'],
   },
   {
     id: 'levites',

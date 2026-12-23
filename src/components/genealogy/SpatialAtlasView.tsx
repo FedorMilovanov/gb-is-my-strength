@@ -259,20 +259,75 @@ export function SpatialAtlasView({
   // and keep L1 rendered when L2 is opened from inside a cluster.
   const sceneLevel: 'l0' | 'l1' = nav.clusterId ? 'l1' : 'l0';
 
+  const hasMountedUrlSyncRef = useRef(false);
+  const suppressNextHistoryPushRef = useRef(false);
+
   useEffect(() => {
     if (typeof window === 'undefined') return;
     const url = new URL(window.location.href);
-    const currentParam = url.searchParams.get('cluster');
-    if (nav.clusterId) {
-      if (currentParam !== nav.clusterId) {
-        url.searchParams.set('cluster', nav.clusterId);
-        window.history.replaceState({}, '', url.toString());
+    const rawParam = url.searchParams.get('cluster');
+    const atlasParam = url.searchParams.get('atlas');
+
+    if (!hasMountedUrlSyncRef.current) {
+      hasMountedUrlSyncRef.current = true;
+      let changed = false;
+      if (atlasParam !== 'svg') {
+        url.searchParams.set('atlas', 'svg');
+        changed = true;
       }
-    } else if (currentParam !== null) {
+      if (nav.clusterId) {
+        if (rawParam !== nav.clusterId) {
+          url.searchParams.set('cluster', nav.clusterId);
+          changed = true;
+        }
+      } else if (rawParam !== null) {
+        url.searchParams.delete('cluster');
+        changed = true;
+      }
+      if (changed) {
+        window.history.replaceState({ g09Cluster: nav.clusterId }, '', url.toString());
+      }
+      return;
+    }
+
+    if (suppressNextHistoryPushRef.current) {
+      suppressNextHistoryPushRef.current = false;
+      return;
+    }
+
+    if (nav.clusterId) {
+      if (rawParam !== nav.clusterId || atlasParam !== 'svg') {
+        url.searchParams.set('atlas', 'svg');
+        url.searchParams.set('cluster', nav.clusterId);
+        window.history.pushState({ g09Cluster: nav.clusterId }, '', url.toString());
+      }
+    } else if (rawParam !== null) {
+      url.searchParams.set('atlas', 'svg');
       url.searchParams.delete('cluster');
-      window.history.replaceState({}, '', url.toString());
+      window.history.pushState({ g09Cluster: null }, '', url.toString());
     }
   }, [nav.clusterId]);
+
+  useEffect(() => {
+    if (typeof window === 'undefined') return;
+    const handlePopState = () => {
+      const nextCluster = resolveInitialClusterId(new URLSearchParams(window.location.search).get('cluster'));
+      suppressNextHistoryPushRef.current = true;
+      onSelectPerson(null, null);
+      if (nextCluster) {
+        setNav({
+          level: 'l1',
+          clusterId: nextCluster,
+          activePersonId: null,
+          history: [{ level: 'l0', clusterId: null, activePersonId: null, camera: { x: 460, y: 60, zoom: 0.64 } }],
+        });
+      } else {
+        setNav(createInitialSpatialState());
+      }
+    };
+    window.addEventListener('popstate', handlePopState);
+    return () => window.removeEventListener('popstate', handlePopState);
+  }, [onSelectPerson]);
 
   const [leftOpen, setLeftOpen] = useState(() =>
     typeof window === 'undefined' ? true : window.innerWidth >= 1200 && window.innerHeight >= 520,
