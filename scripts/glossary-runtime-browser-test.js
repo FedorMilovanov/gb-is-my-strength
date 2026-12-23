@@ -227,6 +227,49 @@ function startServer() {
 }
 
 
+async function glossaryRecoveryAssertions(browser, origin) {
+  const context = await browser.newContext();
+  const page = await context.newPage();
+  let dictionaryRequests = 0;
+  await page.route("**/data/glossary.json", async (route) => {
+    dictionaryRequests += 1;
+    if (dictionaryRequests === 1) {
+      await route.fulfill({
+        status: 503,
+        contentType: "application/json",
+        body: JSON.stringify({ temporary: "unavailable" })
+      });
+      return;
+    }
+    await route.continue();
+  });
+
+  try {
+    await page.goto(`${origin}/fixture/`, { waitUntil: "networkidle" });
+    assert.equal(dictionaryRequests, 1, "initial glossary outage must be observed exactly once");
+    assert.equal(await page.locator("#first .gterm").count(), 0,
+      "a failed initial dictionary request must not partially hydrate prose");
+
+    await page.evaluate(async () => {
+      const root = document.querySelector("article");
+      await Promise.all([
+        window.SiteUtils.hydrateGlossaryTerms(root),
+        window.SiteUtils.hydrateGlossaryTerms(root)
+      ]);
+    });
+
+    assert.equal(dictionaryRequests, 2,
+      "a later hydration request must retry the failed dictionary fetch once, sharing concurrent callers");
+    assert.equal(await page.locator("#first .gterm[data-tooltip-ready='1']").count(), 1,
+      "recovered glossary data must hydrate and initialize the prose term");
+    assert.equal(await page.evaluate(() => Boolean(window.__gbGlossaryRuntime.dict)), true,
+      "recovered dictionary must become the shared runtime state");
+    console.log("Glossary recovery passed: transient dictionary failure retries once and concurrent hydration shares the retry.");
+  } finally {
+    await context.close();
+  }
+}
+
 async function portalAssertions(browser, origin, modern, mobile) {
   const context = await browser.newContext({
     viewport: mobile ? { width: 390, height: 844 } : { width: 1440, height: 900 },
@@ -450,6 +493,8 @@ async function portalAssertions(browser, origin, modern, mobile) {
       result.totalTerms,
       "all hydrated terms must enter the shared tooltip initializer"
     );
+
+    await glossaryRecoveryAssertions(browser, origin);
 
     await page.goto(`${origin}/gill-fixture/`, { waitUntil: "networkidle" });
     await page.waitForFunction(() => {

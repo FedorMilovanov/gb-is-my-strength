@@ -20,7 +20,7 @@ export const ASSET_VERSIONS = {
   'js/bookmark-engine.js': 'e7d193e0',
   'js/enhancements.js': 'f11e93b2',
   'js/floating-cluster-controller.js': '1e474a3d',
-  'js/glossary.js': '96636792',
+  'js/glossary.js': 'e53856b2',
   'js/highlights.js': '433e21e0',
   'js/nagornaya-bar-extras.js': '0d09c638',
   'js/nagornaya-mobile-toc.js': 'b4714592',
