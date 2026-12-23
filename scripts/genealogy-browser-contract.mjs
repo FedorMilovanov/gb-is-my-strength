@@ -8,6 +8,7 @@ import path from 'node:path';
 import { chromium, webkit, firefox } from 'playwright';
 import { assertGenealogyGeometryContract } from './genealogy-geometry-contract.mjs';
 import { assertGospelContract } from './genealogy-gospel-contract.mjs';
+import { assertGenealogySemanticProjectionContract } from './genealogy-semantic-projection-contract.mjs';
 import { getGospelComparison } from '../src/components/genealogy/gospelSequences.ts';
 import { adaptPublishableGenealogy } from '../src/components/genealogy/publishableAdapter.mjs';
 import {
@@ -134,6 +135,7 @@ function runStaticContracts() {
   assertGenealogyGeometryContract();
   assertGenealogyFallbackThemeSourceContract();
   assertGenealogyEdgePointerTargetContract();
+  assertGenealogySemanticProjectionContract(RUNTIME_PERSONS);
 }
 
 try {
