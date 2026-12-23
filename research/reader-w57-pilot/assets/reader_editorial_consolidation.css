@@ -58,15 +58,18 @@ body.np-u-preview #npUniversalDemo #npUResearch #npUFollowChapter[hidden]{
 }
 body.np-u-preview #npUniversalDemo #npUResearch .np-u-context-actions{
  display:flex!important;align-items:center!important;justify-content:flex-end!important;
- gap:3px!important;min-width:0!important;margin-left:auto!important;
+ flex:0 0 auto!important;gap:2px!important;margin-left:auto!important;
 }
+/* Narrow panes: the two actions keep their width and the follow label wraps
+   beside them. A shrinking group spilled «История» over that label. */
+body.np-u-preview #npUniversalDemo #npUResearch #npUFollowToggle{text-align:left}
 body.np-u-preview #npUniversalDemo #npUResearch .np-u-context-actions
  > :is(#npUHistoryButton,#npULibraryButton){
  box-sizing:border-box!important;display:inline-flex!important;
  position:static!important;inset:auto!important;z-index:auto!important;
  flex:0 0 auto!important;width:auto!important;min-width:0!important;
  max-width:none!important;height:30px!important;min-height:30px!important;
- padding:4px 5px!important;margin:0!important;gap:4px!important;
+ padding:4px 3px!important;margin:0!important;gap:4px!important;
  align-items:center!important;justify-content:center!important;
  border:0!important;border-radius:4px!important;
  background:transparent!important;box-shadow:none!important;
