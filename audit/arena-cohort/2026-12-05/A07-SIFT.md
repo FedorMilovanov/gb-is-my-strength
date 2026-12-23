@@ -3850,3 +3850,14 @@ Product не менялся: все артефакты раунда — в `audi
 | CLS `/`, `/updates/` @390 / @1440 | — | 0.0002 / 0 ; 0.038 / 0 |
 
 Сборка `npm run strangler:build:production-like` на ветке — exit 0, 116 маршрутов, guard'ы (asset/CSP/Atlas/relation/editorial metadata/sitemap, pastor-series G-1…G-8) прошли. Пробник: `w83/chip-edge-probe.mjs <dist> [routes]`. PR: #2592.
+
+### §CP.4 Полный замер CLS (впервые получился)
+
+Прошлые попытки снять CLS по всему сайту падали: Chromium в этом окружении умирал после ~30 навигаций в одном контексте. Пробник переписан на пересоздание контекста каждые 20 маршрутов и запись в файл (`cls-full.mjs`, 116 маршрутов × 390/1440, окно 1.3 с после `domcontentloaded`).
+
+- **390: ни одного маршрута с CLS > 0.02** — мобильный слой стабилен.
+- **1440: 84 из 116 маршрутов > 0.02**, худшие — статьи с Reader: `/articles/serdce-hrista-k-nemoshchnym/` 0.448, `/articles/kak-menyaetsya-serdce/` 0.445, `/articles/chto-bibliya-nazyvaet-serdcem/` 0.407, `/articles/serdce-ne-v-odinochku/` 0.386, `/articles/tma-na-serdce/` 0.386, `/hard-texts/otstuplenie-ot-very-iuda-evreyam-6/` 0.327.
+- Источник сдвига (детальный прогон `/articles/chto-bibliya-nazyvaet-serdcem/` @1440): `DIV#content.page-wrap` меняет геометрию `x 295 → 254`, `w 958 → 932` на 862 мс, в числе источников — `gbsTocScroll` и `summary-*`. То есть после первой отрисовки Reader вставляет TOC/конспект и перестраивает колонку контента. Это CLS уровня «poor» (> 0.25) на десятках статей и зона владельцев Reader: открыты #2580 (`reader-summary-first-paint-browser-contract.mjs` — ровно про первый кадр конспекта), #2525, #2583, #2561. **В этой ветке не правится**, чтобы не столкнуться с ними; зафиксировано как находка.
+- `/` и `/updates/` после правки §CP: 390 — 0.0002 и 0; 1440 — 0.038 (`h-hero-search-wrap`, подмена шрифта hero-поиска, не связано с правкой) и 0.
+
+Пробник: `node_modules/.gb-tools/cls-full.mjs` (не коммитится, пишет `/tmp/cls-full.log`).
