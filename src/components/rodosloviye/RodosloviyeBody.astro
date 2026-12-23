@@ -151,6 +151,42 @@ import { assetUrl } from '@/lib/asset-version';
       gap: 10px;
       margin-top: 28px;
     }
+    .genealogy-hero__actions .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      min-height: 44px;
+      padding: 10px 18px;
+      border-radius: 12px;
+      border: 1px solid color-mix(in srgb, var(--color-text) 18%, transparent);
+      background: color-mix(in srgb, var(--color-canvas) 92%, var(--color-text) 8%);
+      color: var(--color-text);
+      font-family: 'Source Sans 3', system-ui, sans-serif;
+      font-size: 14px;
+      font-weight: 600;
+      line-height: 1.2;
+      text-decoration: none;
+      transition: border-color .15s ease, background-color .15s ease;
+    }
+    .genealogy-hero__actions .btn:hover {
+      border-color: var(--color-accent);
+      background: color-mix(in srgb, var(--color-accent) 10%, var(--color-canvas));
+      color: var(--color-text);
+    }
+    .genealogy-hero__actions .btn-primary {
+      border-color: var(--color-accent);
+      background: var(--color-accent);
+      color: #fff;
+    }
+    .genealogy-hero__actions .btn-primary:hover {
+      background: var(--color-accent-strong, var(--color-accent));
+      border-color: var(--color-accent-strong, var(--color-accent));
+      color: #fff;
+    }
+    :global(html.dark) .genealogy-hero__actions .btn-primary,
+    :global(html.dark) .genealogy-hero__actions .btn-primary:hover {
+      color: #161512;
+    }
     .genealogy-hero__facts {
       display: grid;
       gap: 1px;
@@ -225,6 +261,7 @@ import { assetUrl } from '@/lib/asset-version';
     .genealogy-methodology__note {
       color: var(--color-text-muted);
       line-height: 1.6;
+      text-align: left;
     }
     .genealogy-entry-card p {
       min-height: 5.1em;
@@ -284,8 +321,14 @@ import { assetUrl } from '@/lib/asset-version';
     @media (max-width: 600px) {
       .genealogy-department {
         width: min(100%, 100vw);
+        padding-top: 24px;
         padding-left: 16px;
         padding-right: 16px;
+      }
+      .genealogy-department .breadcrumb {
+        min-height: 44px;
+        padding-right: 96px;
+        margin-bottom: 36px;
       }
       .genealogy-hero {
         padding: 24px 18px;

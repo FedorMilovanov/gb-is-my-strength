@@ -357,6 +357,7 @@ export function SpatialAtlasView({
       : undefined;
 
   const stageRef = useRef<HTMLDivElement | null>(null);
+  const workspaceRef = useRef<HTMLDivElement | null>(null);
   const topbarRef = useRef<HTMLElement | null>(null);
   const searchListRef = useRef<HTMLUListElement | null>(null);
 
@@ -366,6 +367,7 @@ export function SpatialAtlasView({
     activeEl?.scrollIntoView({ block: 'nearest' });
   }, [activeSearchOptionId, searchCursor]);
   const [stageSize, setStageSize] = useState({ width: 920, height: 680 });
+  const [workspaceHeight, setWorkspaceHeight] = useState(680);
   const [stageMeasured, setStageMeasured] = useState(false);
   const [camera, setCamera] = useState<SpatialCamera>({ x: 460, y: 60, zoom: 0.64 });
   const cameraRef = useRef(camera);
@@ -374,6 +376,7 @@ export function SpatialAtlasView({
   // Responsive collapse on narrow screens / short landscape + sync topbar height CSS var
   useEffect(() => {
     const el = stageRef.current;
+    const ws = workspaceRef.current;
     const tb = topbarRef.current;
     if (!el) return;
     const updateSize = () => {
@@ -381,6 +384,10 @@ export function SpatialAtlasView({
       if (rect.width > 0 && rect.height > 0) {
         setStageSize({ width: rect.width, height: rect.height });
         setStageMeasured(true);
+      }
+      if (ws) {
+        const wsRect = ws.getBoundingClientRect();
+        if (wsRect.height > 0) setWorkspaceHeight(wsRect.height);
       }
       if (tb) {
         const appRoot = el.closest<HTMLElement>('.genealogy-app');
@@ -402,6 +409,7 @@ export function SpatialAtlasView({
     updateSize();
     const ro = new ResizeObserver(updateSize);
     ro.observe(el);
+    if (ws) ro.observe(ws);
     if (tb) ro.observe(tb);
     window.addEventListener('resize', handleWindowResize);
     return () => {
@@ -413,7 +421,7 @@ export function SpatialAtlasView({
   const stageMode: SpatialStageMode =
     stageSize.width < 680
       ? 'portrait'
-      : stageSize.height < 480
+      : workspaceHeight < 480
         ? 'landscape'
         : 'desktop';
   const isCompactStage = stageMode === 'portrait';
@@ -1124,7 +1132,7 @@ export function SpatialAtlasView({
       </header>
 
       {/* ── Main 3-Column Spatial Workspace ── */}
-      <div className="g09-workspace">
+      <div ref={workspaceRef} className="g09-workspace">
         {/* Left Era Rail (REF04) */}
         {leftOpen && (
           <aside className="g09-left-rail" aria-label="Эпохи Писания">

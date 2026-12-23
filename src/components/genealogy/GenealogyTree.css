@@ -92,7 +92,7 @@ html.dark .genealogy-app {
 .genealogy-fallback *::after { box-sizing: border-box; }
 
 .genealogy-fallback {
-  min-height: 650px;
+  min-height: min(650px, 100dvh);
   height: 100%;
   display: grid;
   place-items: center;

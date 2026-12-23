@@ -1112,3 +1112,17 @@ dialog:has(#steps) h2{margin:0 0 8px;line-height:1.2}
 #stage .me-photo-trigger{display:block;width:100%;padding:0;margin:0;border:0;background:transparent;cursor:zoom-in;border-radius:4px}
 #stage .me-photo-trigger:focus-visible{outline:2px solid #ffd36d;outline-offset:2px}
 #stage .me-photo-trigger img{display:block;width:100%}
+
+@media(max-width:460px) and (min-height:481px){
+ #atlasNav{grid-template-columns:repeat(24,minmax(0,1fr))}
+ #atlasNav #artwork{grid-column:span 7;font-size:12.5px}
+ #atlasNav #sequence{grid-column:span 6;font-size:12.5px}
+ #atlasNav #museum{grid-column:span 5;font-size:12.5px}
+ #atlasNav #begin{grid-column:span 6;font-size:12.5px}
+ #atlasNav #profile,#atlasNav #sites,#atlasNav #area{grid-column:span 8}
+}
+@media(min-width:768px){
+ #stage .me-tabs{padding:0 28px 0 12px;gap:2px}
+ #stage .me-tab{padding:10px 7px;font-size:12.5px}
+}
+
