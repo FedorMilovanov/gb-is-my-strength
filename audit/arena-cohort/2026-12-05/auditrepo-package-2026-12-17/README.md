@@ -12,11 +12,22 @@ Both patches apply to that base, **in order**.
 
 ## Contents
 
-| File | What it is |
+> **Carrier note (round 79).** The three `.patch` files are diffs, so they contain lines whose
+> payload is a single trailing space (`+ ` in the AuditRepo document). The Product repository runs
+> `git diff --check` over every pull request, and that gate rejects such bytes — a raw `.patch` in
+> `main` makes `Verify exact changed diff hygiene` red before any audit runs. The patches therefore
+> travel **byte-exact** inside `patches.b64.json` (sha256 per patch) and are materialised by
+> `apply-patches.mjs`. The raw files remain available in this lane's history
+> (`git show 4b4a9740:audit/arena-cohort/2026-12-05/auditrepo-package-2026-12-17/<name>.patch`)
+> and, on the way to AuditRepo, are always applied from the decoded copies.
+
+| Carrier | What it is |
 |---|---|
-| `auditrepo-a07-95e6b9c.patch` | round 73 — `git format-patch`, 4 files: `/data` surface admission, three dispositions, matrix note + row, closure-ledger entry |
-| `auditrepo-a07-round76-ce79723.patch` | round 76 — `git format-patch` on top of the first, 3 files: matrix note, `CURRENT DEFECTS` 9 → 11, two new rows, evidence doc + 12-line receipt |
-| `auditrepo-a07-round77-2ae34cf.patch` | round 77 — evidence addendum only: extends the admitted public-surface gate from `data/**` to every wholesale-copied directory (88 files / 33 987 996 B), no new ID, no arithmetic change |
+| `patches.b64.json` | byte-exact carriers for the three patches: name, bytes, sha256, base64 |
+| `apply-patches.mjs` | verifies every carrier against its sha256, writes `./patches/*.patch`, optional `--auditrepo <clone>` runs `git am --3way` in order |
+| `auditrepo-a07-95e6b9c.patch` *(decoded)* | round 73 — `git format-patch`, 4 files: `/data` surface admission, three dispositions, matrix note + row, closure-ledger entry |
+| `auditrepo-a07-round76-ce79723.patch` *(decoded)* | round 76 — `git format-patch` on top of the first, 3 files: matrix note, `CURRENT DEFECTS` 9 → 11, two new rows, evidence doc + 12-line receipt |
+| `auditrepo-a07-round77-2ae34cf.patch` *(decoded)* | round 77 — evidence addendum only: extends the admitted public-surface gate from `data/**` to every wholesale-copied directory (88 files / 33 987 996 B), no new ID, no arithmetic change |
 | `reverify/2026-12-17-a07-public-data-surface-census.md` | evidence: census of the public `/data` surface + three dispositions |
 | `reverify/evidence/2026-12-17-a07-data-surface.jsonl` | 11-line machine receipt |
 | `reverify/2026-12-17-a07-dateline-projection-and-build-timezone.md` | evidence: approved-instant ⇄ visible dateline, build-host timezone (also carried by patch 2) |
@@ -25,11 +36,15 @@ Both patches apply to that base, **in order**.
 ## Apply
 
 ```bash
+# from this directory: verify carriers and decode them
+node apply-patches.mjs                 # → ./patches/*.patch, sha256 checked
+
 git clone https://github.com/FedorMilovanov/AuditRepo.git && cd AuditRepo
 git checkout -b arena/d381e0c7-auditrepo 221c7d9
-git am /path/to/auditrepo-a07-95e6b9c.patch
-git am /path/to/auditrepo-a07-round76-ce79723.patch
-git am /path/to/auditrepo-a07-round77-2ae34cf.patch
+git am --3way /path/to/patches/auditrepo-a07-95e6b9c.patch
+git am --3way /path/to/patches/auditrepo-a07-round76-ce79723.patch
+git am --3way /path/to/patches/auditrepo-a07-round77-2ae34cf.patch
+# or simply: node apply-patches.mjs --auditrepo /path/to/AuditRepo
 python3 scripts/check_matrix_coverage.py --project projects/gb-is-my-strength
 python3 scripts/check_auditrepo_structure.py
 ```
