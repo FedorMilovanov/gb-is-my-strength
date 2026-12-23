@@ -53,14 +53,36 @@ export function projectGenealogy(
   candidates.sort((a, b) => priority(a) - priority(b) || a.position.y - b.position.y || a.id.localeCompare(b.id));
   const visibleIds = new Set<string>();
   const occupied: Box[] = [];
+  const positions = new Map<string, { x: number; y: number }>();
+  const collisionGap = 8 * scale;
   for (const node of candidates) {
     const center = centerOf(node);
     const box = { x: center.x - width / 2, y: center.y - height / 2, width, height };
-    if (level !== 2 && occupied.some(other => boxesOverlap(box, other, level === 0 ? 0 : 8 * scale))) continue;
+
+    if (level === 0 && anchors.has(node.id)) {
+      // Story anchors are mandatory at L0. When a narrow viewport scales the
+      // world so their fixed-screen compact cards collide, move only the
+      // colliding overview card down the existing vertical reading order.
+      // ReactFlow receives these projected positions; L1/L2 retain Dagre's
+      // original coordinates and the underlying genealogy is never rewritten.
+      let guard = 0;
+      while (true) {
+        const collisions = occupied.filter(other => boxesOverlap(box, other, collisionGap));
+        if (!collisions.length) break;
+        box.y = Math.max(...collisions.map(other => other.y + other.height + collisionGap));
+        center.y = box.y + height / 2;
+        guard += 1;
+        if (guard > candidates.length) throw new Error('Unable to reflow mandatory genealogy overview anchors');
+      }
+      positions.set(node.id, { x: center.x, y: center.y });
+    } else if (level !== 2 && occupied.some(other => boxesOverlap(box, other, level === 0 ? 0 : collisionGap))) {
+      continue;
+    }
+
     occupied.push(box);
     visibleIds.add(node.id);
   }
-  return { level, scale, width, height, visibleIds, edges: collapseEdges(nodes, level === 0 && [...visibleIds].some(id => spineIds.has(id))
+  return { level, scale, width, height, visibleIds, positions, edges: collapseEdges(nodes, level === 0 && [...visibleIds].some(id => spineIds.has(id))
     ? edges.filter(e => spineIds.has(e.source) && spineIds.has(e.target)) : edges, visibleIds, zoom) };
 }
 
