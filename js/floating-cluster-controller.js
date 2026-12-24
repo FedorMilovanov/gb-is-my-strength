@@ -3023,13 +3023,15 @@
       }
       var mobArticleRing = qs('#gbs2MobArticleRing');
       if (mobArticleRing) {
+        // An explicit unit keeps WebKit's CSSOM value stable at the exact 0px
+        // endpoint (100%); otherwise the ring can retain its SVG presentation value.
         var articleCirc = 2 * Math.PI * 12.5;
-        mobArticleRing.style.strokeDashoffset = articleCirc - (articleCirc * pct / 100);
+        mobArticleRing.style.strokeDashoffset = String(articleCirc - (articleCirc * pct / 100)) + 'px';
       }
       var mobSeriesRing = qs('#gbs2MobSeriesRing');
       if (mobSeriesRing) {
         var mobSeriesCirc = 2 * Math.PI * 16;
-        mobSeriesRing.style.strokeDashoffset = mobSeriesCirc - (mobSeriesCirc * seriesPc / 100);
+        mobSeriesRing.style.strokeDashoffset = String(mobSeriesCirc - (mobSeriesCirc * seriesPc / 100)) + 'px';
       }
       var mobDualBtn = qs('#gbs2DualProgress');
       if (mobDualBtn) mobDualBtn.setAttribute('aria-label', 'Статья ' + pct + '%, серия ' + seriesPc + '%');
