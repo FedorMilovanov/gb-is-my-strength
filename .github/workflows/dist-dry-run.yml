@@ -12,6 +12,7 @@ concurrency:
 
 jobs:
   dist-dry-run:
+    timeout-minutes: 60
     runs-on: ubuntu-latest
     steps:
       - name: Checkout

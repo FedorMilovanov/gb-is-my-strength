@@ -42,6 +42,7 @@ concurrency:
 
 jobs:
   retry-contract:
+    timeout-minutes: 15
     name: Vosk loader retry contract
     runs-on: ubuntu-latest
     steps:

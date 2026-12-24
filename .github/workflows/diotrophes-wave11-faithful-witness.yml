@@ -18,6 +18,7 @@ permissions:
 
 jobs:
   validate:
+    timeout-minutes: 15
     runs-on: ubuntu-latest
     steps:
       - name: Checkout exact source

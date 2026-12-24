@@ -14,6 +14,7 @@ permissions:
 
 jobs:
   validate-draft:
+    timeout-minutes: 15
     runs-on: ubuntu-latest
     steps:
       - name: Checkout exact source

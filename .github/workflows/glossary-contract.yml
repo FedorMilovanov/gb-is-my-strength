@@ -57,6 +57,7 @@ concurrency:
 
 jobs:
   placement-autofix:
+    timeout-minutes: 15
     name: Placement and asset autofix
     if: >-
       github.event_name == 'pull_request' &&
@@ -144,6 +145,7 @@ jobs:
           git push --force-with-lease="refs/heads/${HEAD_REF}:${EXPECTED_HEAD}" origin "HEAD:${HEAD_REF}"
 
   source-contract:
+    timeout-minutes: 15
     name: Source contract
     runs-on: ubuntu-latest
     steps:
@@ -218,6 +220,7 @@ jobs:
           retention-days: 14
 
   browser-contract:
+    timeout-minutes: 15
     name: Browser contract
     runs-on: ubuntu-latest
     steps:

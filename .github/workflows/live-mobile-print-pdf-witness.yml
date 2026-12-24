@@ -32,6 +32,7 @@ concurrency:
 
 jobs:
   source-guard:
+    timeout-minutes: 15
     name: Validate mobile PDF witness and 73-route corpus
     if: >-
       github.event_name == 'pull_request' ||

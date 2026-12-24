@@ -134,6 +134,7 @@ concurrency:
 
 jobs:
   source-contract:
+    timeout-minutes: 40
     name: Consent, assets and release source contract
     runs-on: ubuntu-latest
     steps:
@@ -250,6 +251,7 @@ jobs:
           retention-days: 14
 
   browser-contract:
+    timeout-minutes: 40
     name: Consent UI and reader-route browser contract
     runs-on: ubuntu-latest
     steps:
