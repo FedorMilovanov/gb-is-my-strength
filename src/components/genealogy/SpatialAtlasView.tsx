@@ -254,7 +254,7 @@ export function SpatialAtlasView({
   const [nav, setNav] = useState<SpatialNavState>(() => {
     const base = createInitialSpatialState();
     if (typeof window === 'undefined') return base;
-    const saved = window.history.state?.g09Spatial;
+    const saved = window.history.state?.g09Spatial === true ? window.history.state : null;
     if (saved?.nav && typeof saved.nav === 'object') {
       const savedNav = saved.nav as SpatialNavState;
       const validLevel = savedNav.level === 'l0' || savedNav.level === 'l1' || savedNav.level === 'l2';
@@ -461,7 +461,7 @@ export function SpatialAtlasView({
   const [workspaceHeight, setWorkspaceHeight] = useState(680);
   const [stageMeasured, setStageMeasured] = useState(false);
   const [camera, setCamera] = useState<SpatialCamera>(() => {
-    const saved = typeof window !== 'undefined' ? window.history.state?.g09Spatial?.camera : null;
+    const saved = typeof window !== 'undefined' && window.history.state?.g09Spatial === true ? window.history.state.camera : null;
     return saved && Number.isFinite(saved.zoom) ? saved as SpatialCamera : { x: 460, y: 60, zoom: 0.64 };
   });
   const cameraRef = useRef(camera);
@@ -645,7 +645,7 @@ export function SpatialAtlasView({
 
   // Auto-fit ONLY on first measured stage, or when sceneLevel / clusterId / stageMode / filter switches
   // (and skip when Back restored a saved camera), so rail toggles or L2 drawer never overwrite pan/zoom.
-  const skipNextAutoFitRef = useRef(false);
+  const skipNextAutoFitRef = useRef(typeof window !== 'undefined' && window.history.state?.g09Spatial === true && Number.isFinite(window.history.state.camera?.zoom));
   const lastFitKeyRef = useRef<string | null>(null);
   const lastClusterOpenerRef = useRef<string | null>(null);
   const lastPersonOpenerRef = useRef<string | null>(null);
@@ -937,8 +937,13 @@ export function SpatialAtlasView({
   );
 
   // Sync external close of DetailPanel / RelationshipInspector with our nav stack when in L2
+  const previousDrawerOpenRef = useRef(hasActiveDrawer);
   useEffect(() => {
-    if (!hasActiveDrawer && nav.level === 'l2') {
+    const wasOpen = previousDrawerOpenRef.current;
+    previousDrawerOpenRef.current = hasActiveDrawer;
+    // Initial L2 restoration precedes the parent drawer render. Only an actual
+    // open-to-closed transition represents a user closing the drawer.
+    if (wasOpen && !hasActiveDrawer && nav.level === 'l2') {
       const { next, restoredCamera } = popSpatialBack(nav);
       skipNextAutoFitRef.current = Boolean(restoredCamera);
       if (
