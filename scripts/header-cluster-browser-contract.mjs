@@ -161,6 +161,7 @@ async function desktopHeaderCase(browser, base, route, width) {
         headerHeight: header ? Math.round(header.getBoundingClientRect().height) : null,
         brand: brand ? box(brand) : null,
         navTop: links.length ? Math.round(Math.min(...links.map((link) => link.getBoundingClientRect().top))) : null,
+        navLeft: links.length ? Math.round(Math.min(...links.map((link) => link.getBoundingClientRect().left))) : null,
         linkRows: [...new Set(links.map((link) => Math.round(link.getBoundingClientRect().top)))],
         brandColor: brand ? getComputedStyle(brand).color : null,
         navColor: links.length ? getComputedStyle(links[0]).color : null,
@@ -176,8 +177,177 @@ async function desktopHeaderCase(browser, base, route, width) {
     assert.ok(Math.abs(metrics.brand.top - metrics.navTop) <= 4, `${label}: brand (y=${metrics.brand.top}) and nav (y=${metrics.navTop}) must share a baseline`);
     assert.equal(metrics.brandColor, metrics.navColor, `${label}: brand ink ${metrics.brandColor} must match nav ink ${metrics.navColor}`);
     assert.equal(metrics.brandClipped, false, `${label}: brand text is clipped`);
-    assert.ok(metrics.brand.right < 1000 || metrics.brand.right <= 1000, `${label}: brand must stay in the centred shell`);
+    // The brand must end before the nav block starts: the legacy sheet let them
+    // overlap (nav painted on top of the brand box at y=1 while the brand sat at y=15).
+    assert.ok(metrics.brand.right <= metrics.navLeft, `${label}: brand (right=${metrics.brand.right}) overlaps nav (left=${metrics.navLeft})`);
+    assert.ok(metrics.brand.left >= 0 && metrics.brand.right <= width, `${label}: brand outside viewport (${metrics.brand.left}..${metrics.brand.right})`);
     return { route, width, ...metrics };
+  } finally {
+    await context.close();
+  }
+}
+
+// Colour maths for the theme glyph check. Values can come back as legacy
+// `rgb()/rgba()` or as `color(srgb ...)`; both are normalised to [r, g, b, a].
+function parseColor(value) {
+  const legacy = /rgba?\(([^)]+)\)/.exec(String(value || ''));
+  if (legacy) return legacy[1].split(/[\s,/]+/).filter(Boolean).map(Number);
+  const modern = /color\(srgb ([^)]+)\)/.exec(String(value || ''));
+  if (modern) {
+    const parts = modern[1].split(/[\s/]+/).filter(Boolean).map(Number);
+    return [parts[0] * 255, parts[1] * 255, parts[2] * 255, parts[3] ?? 1];
+  }
+  return null;
+}
+
+function relativeLuminance([r, g, b]) {
+  const lin = (channel) => {
+    const unit = channel / 255;
+    return unit <= 0.03928 ? unit / 12.92 : ((unit + 0.055) / 1.055) ** 2.4;
+  };
+  return 0.2126 * lin(r) + 0.7152 * lin(g) + 0.0722 * lin(b);
+}
+
+function contrastRatio(foreground, background) {
+  if (!foreground || !background) return null;
+  const alpha = foreground[3] ?? 1;
+  const composited = alpha >= 1
+    ? foreground.slice(0, 3)
+    : [0, 1, 2].map((index) => foreground[index] * alpha + background[index] * (1 - alpha));
+  const [light, dark] = [relativeLuminance(composited), relativeLuminance(background.slice(0, 3))]
+    .sort((a, b) => b - a);
+  return (light + 0.05) / (dark + 0.05);
+}
+
+// Header glyph controls must stay legible on whatever surface the page paints
+// behind the bar. `--color-text` is the light theme's near-black, so on
+// /updates/ (dark canvas, light mode) and on the legacy /hard-texts/* bar the
+// theme glyph and the hamburger rendered #1a1a1a on #0e1116 (1.1:1) — controls
+// nobody can see. Every visible glyph must keep >=3:1 against its own surface.
+const headerControls = [
+  { id: 'theme', selector: 'header.astro-header #themeToggle', minSize: 44, glyph: 'icon' },
+  { id: 'menu', selector: 'header.astro-header #astroNavToggle', minSize: 44, glyph: 'self' },
+  { id: 'search', selector: 'header.astro-header #hCpBtnNav', minSize: 44, glyph: 'self' },
+];
+
+async function headerControlInkCase(browser, base, route, width, colorScheme) {
+  const context = await browser.newContext({ viewport: { width, height: width < 700 ? 844 : 900 }, colorScheme });
+  const page = await context.newPage();
+  try {
+    await page.goto(`${base}${route}`, { waitUntil: 'domcontentloaded', timeout: 60_000 });
+    await page.evaluate(async () => { if (document.fonts?.ready) await document.fonts.ready; }).catch(() => {});
+    // A real key press puts the document in keyboard-interaction mode, so the
+    // programmatic focus below reaches `:focus-visible` (a bare .focus() in a
+    // script-only session does not always match it).
+    await page.keyboard.press('Tab');
+    const measured = await page.evaluate(async (controls) => {
+      const readControl = (spec) => {
+        const control = document.querySelector(spec.selector);
+        if (!control) return { id: spec.id, missing: true };
+        const box = control.getBoundingClientRect();
+        const visible = box.width > 0 && box.height > 0
+          && getComputedStyle(control).visibility !== 'hidden'
+          && getComputedStyle(control).display !== 'none';
+        if (!visible) return { id: spec.id, hidden: true };
+        let ink = getComputedStyle(control).color;
+        let glyphs = null;
+        if (spec.glyph === 'icon') {
+          const icons = [...control.querySelectorAll('svg')];
+          const shown = icons.filter((icon) => Number(getComputedStyle(icon).opacity) > 0);
+          glyphs = { total: icons.length, visible: shown.length };
+          if (shown.length) ink = getComputedStyle(shown[0]).color;
+        }
+        let node = control;
+        let surface = null;
+        while (node) {
+          const background = getComputedStyle(node).backgroundColor;
+          if (background && background !== 'transparent' && !/rgba\(0, 0, 0, 0\)/.test(background)) { surface = background; break; }
+          node = node.parentElement;
+        }
+        return {
+          id: spec.id,
+          ink,
+          surface: surface || getComputedStyle(document.body).backgroundColor,
+          width: Math.round(box.width),
+          height: Math.round(box.height),
+          glyphs,
+        };
+      };
+      const readFocusRing = async (spec) => {
+        const control = document.querySelector(spec.selector);
+        if (!control) return null;
+        control.focus();
+        // The legacy cluster animates colour and outline over 300ms, so sample
+        // the settled state: a ring read mid-transition would be thinner than
+        // it really is and a glyph would be sampled between its two inks.
+        await new Promise((resolve) => setTimeout(resolve, 400));
+        // Snapshot before blurring: getComputedStyle is live, so reading it
+        // after blur() reports the unfocused `outline: none`.
+        const style = getComputedStyle(control);
+        const icon = spec.glyph === 'icon'
+          ? [...control.querySelectorAll('svg')].find((svg) => Number(getComputedStyle(svg).opacity) > 0)
+          : null;
+        const ring = {
+          id: spec.id,
+          focused: document.activeElement === control,
+          ink: icon ? getComputedStyle(icon).color : style.color,
+          style: style.outlineStyle,
+          width: parseFloat(style.outlineWidth) || 0,
+          color: style.outlineColor,
+        };
+        control.blur();
+        return ring;
+      };
+      // Sequential: focusing all three at once leaves only the last control
+      // focused, so the others would be measured with no ring at all.
+      const resting = controls.map(readControl);
+      const rings = [];
+      for (const spec of controls) rings.push(await readFocusRing(spec));
+      return {
+        dark: document.documentElement.classList.contains('dark'),
+        controls: resting,
+        rings,
+      };
+    }, headerControls);
+
+    const label = `header-ink:${route}:${width}:${colorScheme}`;
+    assert.equal(measured.dark, colorScheme === 'dark', `${label}: html.dark must follow the colour scheme`);
+    let checked = 0;
+    for (const control of measured.controls) {
+      if (control.missing) {
+        assert.equal(control.id, 'menu', `${label}: ${control.id} control is missing at this width`);
+        continue;
+      }
+      if (control.hidden) continue;
+      checked += 1;
+      const spec = headerControls.find((entry) => entry.id === control.id);
+      assert.ok(control.width >= spec.minSize && control.height >= spec.minSize, `${label}: ${control.id} smaller than ${spec.minSize}px (${control.width}x${control.height})`);
+      if (spec.glyph === 'icon') {
+        assert.equal(control.glyphs.visible, 1, `${label}: ${control.id} must show exactly one glyph, got ${control.glyphs.visible}/${control.glyphs.total}`);
+      }
+      const ratio = contrastRatio(parseColor(control.ink), parseColor(control.surface));
+      assert.ok(ratio !== null, `${label}: ${control.id} ink ${control.ink} on ${control.surface} is unreadable as colour`);
+      assert.ok(ratio >= 3, `${label}: ${control.id} glyph ${control.ink} on ${control.surface} is ${ratio.toFixed(2)}:1 (<3:1)`);
+      control.contrast = Number(ratio.toFixed(2));
+    }
+    for (const ring of measured.rings) {
+      if (!ring) continue;
+      const control = measured.controls.find((entry) => entry.id === ring.id);
+      if (!control || control.hidden || control.missing) continue;
+      assert.equal(ring.focused, true, `${label}: ${ring.id} did not take focus`);
+      assert.equal(ring.style, 'solid', `${label}: ${ring.id} focus ring is ${ring.style}`);
+      assert.ok(ring.width >= 2, `${label}: ${ring.id} focus ring is ${ring.width}px (<2px)`);
+      const ratio = contrastRatio(parseColor(ring.color), parseColor(control.surface));
+      assert.ok(ratio !== null, `${label}: ${ring.id} ring ${ring.color} is unreadable as colour`);
+      assert.ok(ratio >= 3, `${label}: ${ring.id} focus ring ${ring.color} on ${control.surface} is ${ratio.toFixed(2)}:1 (<3:1)`);
+      ring.contrast = Number(ratio.toFixed(2));
+      const inkRatio = contrastRatio(parseColor(ring.ink), parseColor(control.surface));
+      assert.ok(inkRatio !== null, `${label}: ${ring.id} focused ink ${ring.ink} is unreadable as colour`);
+      assert.ok(inkRatio >= 3, `${label}: ${ring.id} focused glyph ${ring.ink} on ${control.surface} is ${inkRatio.toFixed(2)}:1 (<3:1)`);
+      ring.inkContrast = Number(inkRatio.toFixed(2));
+    }
+    assert.ok(checked > 0, `${label}: no visible header control measured`);
+    return { route, width, colorScheme, ...measured, checked };
   } finally {
     await context.close();
   }
@@ -475,6 +645,7 @@ const base = `http://127.0.0.1:${port}`;
 const browser = await chromium.launch({ headless: true });
 const geometry = [];
 const desktopHeader = [];
+const headerInk = [];
 const interactions = [];
 const fallbackNavigation = [];
 let alternateChrome = null;
@@ -487,6 +658,13 @@ try {
   }
   for (const route of ['/izbrannoe/', '/updates/']) {
     for (const width of [1280, 1440]) desktopHeader.push(await desktopHeaderCase(browser, base, route, width));
+  }
+  for (const route of ['/izbrannoe/', '/updates/', '/hard-texts/genesis-6/']) {
+    for (const width of [390, 1440]) {
+      for (const colorScheme of ['light', 'dark']) {
+        headerInk.push(await headerControlInkCase(browser, base, route, width, colorScheme));
+      }
+    }
   }
   for (const mode of ['js-disabled', 'blocked-init']) {
     for (const route of ['/izbrannoe/', '/updates/']) {
@@ -519,12 +697,15 @@ const report = {
     noJsAndBlockedInitFallbackLinks: true,
     drawerBackgroundModalityAndTabTrap: true,
     alternateMobileChromeCoordination: true,
+    headerControlInkLightAndDark: true,
+    headerFocusRingAndInk3to1: true,
   },
   geometry,
   desktopHeader,
+  headerControlInk: headerInk,
   interactions,
   fallbackNavigation,
   alternateChrome,
 };
 fs.writeFileSync(path.join(reportDir, 'report.json'), `${JSON.stringify(report, null, 2)}\n`);
-console.log(`HEADER CLUSTER BROWSER CONTRACT: PASS (${geometry.length} geometry cases, ${desktopHeader.length} desktop header cases, ${interactions.length} interaction contexts, ${fallbackNavigation.length} fallback cases, alternateChrome=true)`);
+console.log(`HEADER CLUSTER BROWSER CONTRACT: PASS (${geometry.length} geometry cases, ${desktopHeader.length} desktop header cases, ${headerInk.length} header ink cases, ${interactions.length} interaction contexts, ${fallbackNavigation.length} fallback cases, alternateChrome=true)`);
