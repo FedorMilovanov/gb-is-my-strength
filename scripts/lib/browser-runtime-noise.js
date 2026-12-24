@@ -51,6 +51,20 @@ function isGenericResourceConsoleError(text) {
   return /^Failed to load resource:/i.test(String(text || '').trim());
 }
 
+// Preconnect failures are console-only: the engine logs
+// 'Failed to preconnect to <url>. Error: …' without a resource location and
+// without any page.on('requestfailed')/response event (no request is ever
+// issued), so there is no structured event to correlate against. The only URL
+// is inside the message text — it must pass the canonical telemetry host
+// check before anything is waived; same-origin or unknown-host preconnects
+// stay fatal.
+function isTelemetryPreconnectConsoleError(text) {
+  const match = /^Failed to preconnect to (\S+)/i.exec(String(text || '').trim());
+  // The engine terminates the embedded URL with sentence punctuation
+  // ('https://mc.yandex.ru/.'), which would otherwise leak into the hostname.
+  return Boolean(match) && isTelemetryUrl(match[1].replace(/[.,;:!?]+$/, ''));
+}
+
 function createSuccessfulHeadRegistry() {
   const successfulHeadResponses = new WeakSet();
   return {
@@ -110,6 +124,7 @@ function monitorRuntime(page, bucket, options = {}) {
   page.on('console', (message) => {
     const text = message.text();
     if (isIgnoredConsole(text, message)) return;
+    if (isTelemetryPreconnectConsoleError(text)) return;
     const locationUrl = (message.location?.() || {}).url || '';
     // A console resource error is removable only when its exact resource URL
     // has an allowed structured failure. No count/text-only anonymous waiver.
@@ -146,6 +161,17 @@ assert.equal(isGenericResourceConsoleError('Failed to load resource: net::ERR_CE
   'anonymous transport console failures must be delegated to structured network events');
 assert.equal(isGenericResourceConsoleError('Uncaught TypeError: Failed to load resource is not a function'), false,
   'application errors must never be delegated away');
+assert.equal(isTelemetryPreconnectConsoleError(
+  'Failed to preconnect to https://mc.yandex.ru/. Error: Peer failed to perform TLS handshake: The TLS connection was non-properly terminated.'), true,
+  'Yandex Metrica preconnect failures must be classified as external telemetry noise');
+assert.equal(isTelemetryPreconnectConsoleError('Failed to preconnect to https://mc.yandex.com/. Error: x'), true,
+  'mc.yandex.com preconnect failures must be classified as external telemetry noise');
+assert.equal(isTelemetryPreconnectConsoleError('Failed to preconnect to http://127.0.0.1:4321/. Error: x'), false,
+  'same-origin preconnect failures must remain fatal');
+assert.equal(isTelemetryPreconnectConsoleError('Failed to preconnect to https://mc.yandex.ru.evil.example/. Error: x'), false,
+  'telemetry-lookalike hosts must remain fatal');
+assert.equal(isTelemetryPreconnectConsoleError('Uncaught Error: Failed to preconnect to https://mc.yandex.ru/ in app code'), false,
+  'application errors mentioning preconnect must never be delegated away');
 
 {
   const registry = createSuccessfulHeadRegistry();
@@ -204,11 +230,22 @@ for (const url of [
   assert.equal(bucket.length, 5, 'local network, local console, anonymous console, pageerror and HTTP 404 remain fatal');
   assert.equal(diagnostics.length, 1, 'allowed structured failures remain recorded');
 }
+{
+  const { EventEmitter } = require('node:events');
+  const page = new EventEmitter(), bucket = [];
+  monitorRuntime(page, bucket, {});
+  const preconnect = url => ({ text: () => `Failed to preconnect to ${url}/. Error: Peer failed to perform TLS handshake.`, location: () => ({ url: 'http://127.0.0.1:4321/' }) });
+  page.emit('console', preconnect('https://mc.yandex.ru'));
+  assert.deepEqual(bucket, [], 'telemetry preconnect console noise must be waived');
+  page.emit('console', preconnect('http://127.0.0.1:4321'));
+  assert.equal(bucket.length, 1, 'same-origin preconnect console failures must remain fatal');
+}
 
 module.exports = {
   isTelemetryUrl,
   isExternalTelemetryNetworkNoise,
   isGenericResourceConsoleError,
+  isTelemetryPreconnectConsoleError,
   createSuccessfulHeadRegistry,
   monitorRuntime,
 };
