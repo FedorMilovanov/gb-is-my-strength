@@ -86,6 +86,11 @@ jobs:
           node --check scripts/tee-pipefail-contract-test.mjs
           node scripts/tee-pipefail-contract-test.mjs
 
+      - name: Test wiring contract
+        run: |
+          node --check scripts/test-wiring-contract-test.mjs
+          node scripts/test-wiring-contract-test.mjs
+
       - name: CI failure lifecycle regressions
         run: |
           node --check scripts/ci-failure-lifecycle.cjs

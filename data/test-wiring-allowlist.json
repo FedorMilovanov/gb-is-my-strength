@@ -1,0 +1,157 @@
+{
+  "$schema-note": "Allowlist for scripts/test-wiring-contract-test.mjs: contract/test scripts that are intentionally not CI-gated. Every entry needs a reason; stale entries fail the contract.",
+  "entries": [
+    {
+      "path": "scripts/articles-editorial-contract-test.mjs",
+      "reason": "pre-existing unwired contract/test — owner triage: wire into CI or remove"
+    },
+    {
+      "path": "scripts/asset-revision-consistency-test.mjs",
+      "reason": "pre-existing unwired contract/test — owner triage: wire into CI or remove"
+    },
+    {
+      "path": "scripts/atlas-inventory-contract-test.js",
+      "reason": "pre-existing unwired contract/test — owner triage: wire into CI or remove"
+    },
+    {
+      "path": "scripts/genealogy-canonical-kinship-regression-contract.mjs",
+      "reason": "pre-existing unwired contract/test — owner triage: wire into CI or remove"
+    },
+    {
+      "path": "scripts/genealogy-g01-g02-composition-contract.mjs",
+      "reason": "pre-existing unwired contract/test — owner triage: wire into CI or remove"
+    },
+    {
+      "path": "scripts/genealogy-g09-spatial-model-contract.mjs",
+      "reason": "pre-existing unwired contract/test — owner triage: wire into CI or remove"
+    },
+    {
+      "path": "scripts/genealogy-v2-cluster-coverage-contract.mjs",
+      "reason": "pre-existing unwired contract/test — owner triage: wire into CI or remove"
+    },
+    {
+      "path": "scripts/genealogy-v2-l1-sons-of-israel-contract.mjs",
+      "reason": "pre-existing unwired contract/test — owner triage: wire into CI or remove"
+    },
+    {
+      "path": "scripts/gill-witness-registry-contract-test.js",
+      "reason": "pre-existing unwired contract/test — owner triage: wire into CI or remove"
+    },
+    {
+      "path": "scripts/historic-tts-browser-contract.cjs",
+      "reason": "pre-existing unwired contract/test — owner triage: wire into CI or remove"
+    },
+    {
+      "path": "scripts/home-component-lab-contract-test.mjs",
+      "reason": "pre-existing unwired contract/test — owner triage: wire into CI or remove"
+    },
+    {
+      "path": "scripts/journal-editorial-transfer-test.mjs",
+      "reason": "documented-manual (docs/tools reference), not CI-gated — owner triage: keep manual or wire"
+    },
+    {
+      "path": "scripts/map-engine-version-sync-contract.mjs",
+      "reason": "pre-existing unwired contract/test — owner triage: wire into CI or remove"
+    },
+    {
+      "path": "scripts/metrika-fixture-core-test.mjs",
+      "reason": "pre-existing unwired contract/test — owner triage: wire into CI or remove"
+    },
+    {
+      "path": "scripts/reader-citation-atomic-source-contract.cjs",
+      "reason": "pre-existing unwired contract/test — owner triage: wire into CI or remove"
+    },
+    {
+      "path": "scripts/reader-desktop-delivery-regression-test.js",
+      "reason": "pre-existing unwired contract/test — owner triage: wire into CI or remove"
+    },
+    {
+      "path": "scripts/reader-floating-runtime-dist-contract.cjs",
+      "reason": "pre-existing unwired contract/test — owner triage: wire into CI or remove"
+    },
+    {
+      "path": "scripts/reader-pdf-download-browser-contract.mjs",
+      "reason": "pre-existing unwired contract/test — owner triage: wire into CI or remove"
+    },
+    {
+      "path": "scripts/reader-platform-single-owner-contract.cjs",
+      "reason": "pre-existing unwired contract/test — owner triage: wire into CI or remove"
+    },
+    {
+      "path": "scripts/reader-play-size-consistency-browser-contract.cjs",
+      "reason": "pre-existing unwired contract/test — owner triage: wire into CI or remove"
+    },
+    {
+      "path": "scripts/reader-resume-inline-browser-contract.cjs",
+      "reason": "pre-existing unwired contract/test — owner triage: wire into CI or remove"
+    },
+    {
+      "path": "scripts/reader-table-header-browser-contract.cjs",
+      "reason": "pre-existing unwired contract/test — owner triage: wire into CI or remove"
+    },
+    {
+      "path": "scripts/reader-toc-projection-contract-test.cjs",
+      "reason": "documented-manual (docs/tools reference), not CI-gated — owner triage: keep manual or wire"
+    },
+    {
+      "path": "scripts/reader-v13-desktop-vertical-contract.cjs",
+      "reason": "pre-existing unwired contract/test — owner triage: wire into CI or remove"
+    },
+    {
+      "path": "scripts/reader-v13-mobile-pdf-share-contract.cjs",
+      "reason": "pre-existing unwired contract/test — owner triage: wire into CI or remove"
+    },
+    {
+      "path": "scripts/reader-v13-pdf-render-contract.cjs",
+      "reason": "pre-existing unwired contract/test — owner triage: wire into CI or remove"
+    },
+    {
+      "path": "scripts/reader-v13-sitewide-pdf-share-contract.cjs",
+      "reason": "pre-existing unwired contract/test — owner triage: wire into CI or remove"
+    },
+    {
+      "path": "scripts/reader-v14-baptist-landing-contract.cjs",
+      "reason": "pre-existing unwired contract/test — owner triage: wire into CI or remove"
+    },
+    {
+      "path": "scripts/reader-v14-paper-and-toc-browser-contract.cjs",
+      "reason": "pre-existing unwired contract/test — owner triage: wire into CI or remove"
+    },
+    {
+      "path": "scripts/reader-v4-controls-contract.cjs",
+      "reason": "documented-manual (docs/tools reference), not CI-gated — owner triage: keep manual or wire"
+    },
+    {
+      "path": "scripts/reader-w126-mobile-icon-spacing-browser-contract.mjs",
+      "reason": "pre-existing unwired contract/test — owner triage: wire into CI or remove"
+    },
+    {
+      "path": "scripts/reader-w127-quiz-accordion-browser-contract.mjs",
+      "reason": "pre-existing unwired contract/test — owner triage: wire into CI or remove"
+    },
+    {
+      "path": "scripts/recovered-composition-contracts.test.mjs",
+      "reason": "pre-existing unwired contract/test — owner triage: wire into CI or remove"
+    },
+    {
+      "path": "scripts/teen-series-foundation-contract.mjs",
+      "reason": "pre-existing unwired contract/test — owner triage: wire into CI or remove"
+    },
+    {
+      "path": "scripts/tts-download-notice-browser-test.js",
+      "reason": "pre-existing unwired contract/test — owner triage: wire into CI or remove"
+    },
+    {
+      "path": "scripts/tts-engine-lifecycle-browser-test.js",
+      "reason": "pre-existing unwired contract/test — owner triage: wire into CI or remove"
+    },
+    {
+      "path": "scripts/tts-real-model-phase-browser-test.js",
+      "reason": "pre-existing unwired contract/test — owner triage: wire into CI or remove"
+    },
+    {
+      "path": "scripts/tts-status-route-browser-test.js",
+      "reason": "pre-existing unwired contract/test — owner triage: wire into CI or remove"
+    }
+  ]
+}
