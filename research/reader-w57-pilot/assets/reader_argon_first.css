@@ -2826,7 +2826,10 @@ body.np-u-preview.np-u-argon-shell article[data-reader-projection] h1{
  }
 }
 
-/* W38 dark popup surface: retain Product's native active state and labels. */
+/* W38 dark popup surface: retain Product's native active state and labels.
+   The surface follows the warm pane tokens: the hard-coded navy #1b1d21 was
+   the rejected dark speed-list background whenever the research panel puts
+   the cluster into inline-header mode. */
 @media(min-width:1121px){
  html[data-reader-theme="dark"] body.np-u-preview.np-u-inline-header-actions
   > :is(.gbs-theme-corner.np-u-product-native-floating,#gbFloatingControls.np-u-native-legacy-float)
@@ -2834,8 +2837,8 @@ body.np-u-preview.np-u-argon-shell article[data-reader-projection] h1{
  html.dark body.np-u-preview.np-u-inline-header-actions
   > :is(.gbs-theme-corner.np-u-product-native-floating,#gbFloatingControls.np-u-native-legacy-float)
   .gb-ember-wrap > .gb-ember-expand{
-  background:#1b1d21!important;color:#efe5d5!important;
-  border-color:#46444a!important;
+  background:var(--np-u-white,#1b1d21)!important;color:#efe5d5!important;
+  border-color:var(--np-u-rule,#46444a)!important;
   box-shadow:0 12px 30px rgba(0,0,0,.42)!important;
  }
  body.np-u-preview.np-u-inline-header-actions
