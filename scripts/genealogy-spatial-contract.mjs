@@ -96,11 +96,56 @@ for (const stageMode of ['desktop', 'portrait', 'landscape']) {
     assert.ok(cluster.admittedCount > 0, `Cluster ${cluster.id} on L0 (${stageMode}) must be populated`);
     const fanSlice = getClusterFanMembers(cluster, cluster.anchorId, 3);
     assert.equal(fanSlice.totalAdmitted, cluster.admittedCount);
-    assert.equal(fanSlice.shown.length + fanSlice.remainingCount, cluster.admittedCount);
+    const fanPoolCount = cluster.members.some(member => member.id !== cluster.anchorId)
+      ? cluster.members.filter(member => member.id !== cluster.anchorId).length
+      : cluster.members.length;
+    assert.equal(fanSlice.shown.length + fanSlice.remainingCount, fanPoolCount,
+      `Fan remainder must account for the actual anchor-excluded pool (${cluster.id}, ${stageMode})`);
     for (const member of fanSlice.shown) {
       assert.ok(cluster.members.some(m => m.id === member.id), `Fan member ${member.id} must belong to ${cluster.id}`);
     }
   }
+
+
+  // G09 regression: three curated clusters contain their own anchor. The
+  // anchor is not repeated in the fan, so +N must count only the remaining
+  // non-anchor members while totalAdmitted retains the full cluster count.
+  const expectedFanRemainders = new Map([
+    ['house-of-david', { admitted: 70, remaining: 67 }],
+    ['matthew-1', { admitted: 42, remaining: 39 }],
+    ['luke-3', { admitted: 76, remaining: 73 }],
+  ]);
+  for (const [clusterId, expected] of expectedFanRemainders) {
+    const cluster = l0.clusters.find(item => item.id === clusterId);
+    assert.ok(cluster, `Missing G09 fan-count regression cluster ${clusterId}`);
+    const slice = getClusterFanMembers(cluster, cluster.anchorId, 2);
+    assert.equal(cluster.admittedCount, expected.admitted, `${clusterId}: curated admitted total must remain unchanged`);
+    assert.equal(slice.totalAdmitted, expected.admitted, `${clusterId}: displayed total must include the anchor`);
+    assert.equal(slice.shown.length, 2, `${clusterId}: exactly two fan people are shown`);
+    assert.equal(slice.remainingCount, expected.remaining, `${clusterId}: +N must exclude the already represented anchor`);
+  }
+
+  // Control: a cluster whose anchor is not a member must keep its full pool.
+  const nonMemberAnchor = l0.clusters.find(item => item.id === 'abraham-descendants');
+  assert.ok(nonMemberAnchor && !nonMemberAnchor.members.some(member => member.id === nonMemberAnchor.anchorId),
+    'Abraham control cluster must not contain its anchor');
+  const nonMemberSlice = getClusterFanMembers(nonMemberAnchor, nonMemberAnchor.anchorId, 2);
+  assert.equal(nonMemberSlice.remainingCount, nonMemberAnchor.admittedCount - nonMemberSlice.shown.length,
+    'Non-member anchor must not be subtracted from the fan pool');
+
+  // Intentional fallback: if the only member is the anchor, keep it visible
+  // rather than returning an empty fan.
+  const anchorOnlyPerson = persons[0];
+  const anchorOnlyCluster = {
+    ...nonMemberAnchor,
+    anchorId: anchorOnlyPerson.id,
+    members: [anchorOnlyPerson],
+    admittedCount: 1,
+  };
+  const anchorOnlySlice = getClusterFanMembers(anchorOnlyCluster, anchorOnlyPerson.id, 2);
+  assert.deepEqual(anchorOnlySlice.shown.map(person => person.id), [anchorOnlyPerson.id]);
+  assert.equal(anchorOnlySlice.remainingCount, 0);
+  assert.equal(anchorOnlySlice.totalAdmitted, 1);
 
   // Verify zero L0 card overlaps among anchors and clusters
   const l0Boxes = [
