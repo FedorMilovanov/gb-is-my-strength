@@ -329,6 +329,19 @@ export function SpatialAtlasView({
     if (nav.level === 'l2' && nav.activePersonId) url.searchParams.set('person', nav.activePersonId);
     else url.searchParams.delete('person');
 
+    const currentState = window.history.state?.g09Spatial === true ? window.history.state : null;
+    const sameNavigation = currentState?.nav &&
+      currentState.nav.level === nav.level &&
+      currentState.nav.clusterId === nav.clusterId &&
+      currentState.nav.activePersonId === nav.activePersonId;
+    if (sameNavigation && !replaceNextHistoryEntryRef.current) {
+      window.history.replaceState({
+        ...currentState,
+        nav,
+        camera: cameraRef.current,
+      }, '', url.toString());
+      return;
+    }
     const nextIndex = replaceNextHistoryEntryRef.current
       ? historyIndexRef.current
       : historyIndexRef.current + 1;
@@ -436,6 +449,13 @@ export function SpatialAtlasView({
   });
   const cameraRef = useRef(camera);
   cameraRef.current = camera;
+
+  useEffect(() => {
+    if (typeof window === 'undefined') return;
+    const currentState = window.history.state;
+    if (currentState?.g09Spatial !== true) return;
+    window.history.replaceState({ ...currentState, camera }, '', window.location.href);
+  }, [camera]);
 
   // Responsive collapse on narrow screens / short landscape + sync topbar height CSS var
   useEffect(() => {
