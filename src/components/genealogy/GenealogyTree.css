@@ -471,7 +471,16 @@ html.dark .genealogy-app {
 }
 @media (max-width: 63.99em) {
   body:has(.mobile-chrome.is-shown) .genealogy-toolbar {
-    padding-top: 60px;
+    grid-template-columns: minmax(0, 1fr);
+    padding: 56px 10px 6px;
+  }
+  body:has(.mobile-chrome.is-shown) .genealogy-primary-tools {
+    margin-bottom: 4px;
+  }
+}
+@media (max-width: 479px) {
+  body:has(.mobile-chrome.is-shown) .genealogy-heading {
+    display: none;
   }
 }
 @media (min-width: 64em) {
