@@ -81,6 +81,11 @@ jobs:
       - name: Workflow policy contracts
         run: npm run workflows:check
 
+      - name: False-green tee pipefail contract
+        run: |
+          node --check scripts/tee-pipefail-contract-test.mjs
+          node scripts/tee-pipefail-contract-test.mjs
+
       - name: CI failure lifecycle regressions
         run: |
           node --check scripts/ci-failure-lifecycle.cjs
