@@ -380,8 +380,7 @@ export function SpatialAtlasView({
         if (currentNav.level === 'l2' && restoredNav.level !== 'l2') {
           pendingFocusRef.current = lastPersonOpenerRef.current ??
             (restoredNav.level === 'l0' ? '[data-g09-anchor="adam"]' : '[data-g09-back]');
-          lastPersonOpenerRef.current = null;
-        } else if (currentNav.level === 'l1' && restoredNav.level === 'l0') {
+            } else if (currentNav.level === 'l1' && restoredNav.level === 'l0') {
           pendingFocusRef.current = lastClusterOpenerRef.current ?? '[data-g09-anchor="adam"]';
         } else if (restoredNav.level === 'l1') {
           pendingFocusRef.current = '[data-g09-back]';
@@ -792,7 +791,6 @@ export function SpatialAtlasView({
       pendingFocusRef.current =
         lastPersonOpenerRef.current ??
         (next.level === 'l0' ? '[data-g09-anchor="adam"]' : '[data-g09-back]');
-      lastPersonOpenerRef.current = null;
     } else {
       pendingFocusRef.current =
         next.level === 'l0'
@@ -954,7 +952,6 @@ export function SpatialAtlasView({
           lastPersonOpenerRef.current ??
           (next.level === 'l0' && nav.activePersonId ? `[data-g09-anchor="${CSS.escape(nav.activePersonId)}"]` : '[data-g09-back]');
       }
-      lastPersonOpenerRef.current = null;
       setNav(next);
       if (restoredCamera) setCamera(restoredCamera);
     }
