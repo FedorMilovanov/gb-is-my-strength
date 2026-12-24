@@ -2848,6 +2848,11 @@ body.np-u-preview.np-u-argon-shell article[data-reader-projection] h1{
  }
  html[data-reader-theme="dark"] body.np-u-preview.np-u-inline-header-actions
   > :is(.gbs-theme-corner.np-u-product-native-floating,#gbFloatingControls.np-u-native-legacy-float)
+  .gb-ember-wrap > .gb-ember-expand [data-speed]:not([aria-checked="true"]){
+  color:#efe5d5!important;
+ }
+ html[data-reader-theme="dark"] body.np-u-preview.np-u-inline-header-actions
+  > :is(.gbs-theme-corner.np-u-product-native-floating,#gbFloatingControls.np-u-native-legacy-float)
   .gb-ember-wrap > .gb-ember-expand [data-speed][aria-checked="true"]{
   background:#79343e!important;color:#fff8ef!important;
   box-shadow:none!important;border-color:transparent!important;

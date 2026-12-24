@@ -21,16 +21,21 @@ async function auditTocProgress(page,theme){
  await page.evaluate(theme=>GBReaderPreferences.setTheme(theme,{source:'toc-progress-browser-contract'}),theme);
  await page.waitForFunction(theme=>GBReaderPreferences.get().theme===theme,theme);
  await page.evaluate(()=>document.fonts.ready);
- const trigger=page.locator('#mobPartTocBtn'),overlay=page.locator('#partTocOverlay'),bar=overlay.getByRole('progressbar',{name:'Прогресс чтения'}),checks=[];
+ const trigger=page.locator('#mobPartTocBtn'),overlay=page.locator('#partTocOverlay'),indicator=page.locator('#gbs2DualProgress'),checks=[];
+ if(await page.locator('#partTocOverlay [data-reader-toc-progress]').count()!==1)throw Error('canonical TOC progress owner missing');
+ if(await page.locator('#partTocOverlay [data-reader-toc-progress]').isVisible())throw Error('Gill mobile TOC progress must remain hidden; bottom Reader indicator owns progress');
+ if(await indicator.count()!==1)throw Error('canonical bottom dual-progress indicator missing');
+ await indicator.waitFor({state:'visible'});
  for(const target of [0,50,100,25]){
   await page.evaluate(target=>{const s=ReaderState.getSnapshot();window.scrollTo({top:target===0?0:target===100?document.documentElement.scrollHeight:Math.round(s.rangeStart+(s.rangeEnd-s.rangeStart)*target/100),behavior:'instant'});},target);
   await page.waitForFunction(target=>{const p=ReaderState.getSnapshot()?.progress;return typeof p==='number'&&(target===0||target===100?p===target:Math.abs(p-target)<=2)&&document.querySelector('#gbs2MobPct')?.textContent===p+'%';},target,{timeout:10000});
   const expected=await page.evaluate(()=>ReaderState.getSnapshot().progress);
   await trigger.click();await overlay.locator('.toc-sheet').waitFor({state:'visible'});
   const verify=async()=>{
-   await bar.waitFor({state:'visible'});
-   const d=await bar.evaluate(el=>{const p=el.closest('[data-reader-toc-progress]'),r=el.getBoundingClientRect(),f=el.querySelector('i').getBoundingClientRect();return{value:Number(el.getAttribute('aria-valuenow')),min:el.getAttribute('aria-valuemin'),max:el.getAttribute('aria-valuemax'),label:p.querySelector('[data-reader-toc-pct]').textContent,mobile:document.querySelector('#gbs2MobPct').textContent,state:ReaderState.getSnapshot().progress,ratio:r.width?f.width/r.width:NaN,left:r.left,right:r.right,viewport:document.documentElement.clientWidth};});
-   if(d.value!==expected||d.state!==expected||d.min!=='0'||d.max!=='100'||d.label!==expected+'%'||d.mobile!==expected+'%'||!Number.isFinite(d.ratio)||Math.abs(d.ratio-expected/100)>.015||d.left<0||d.right>d.viewport+1)throw Error('TOC progress mismatch '+JSON.stringify({target,expected,d}));
+   await indicator.waitFor({state:'visible'});
+   const d=await indicator.evaluate(el=>{const article=el.querySelector('#gbs2MobArticleRing'),series=el.querySelector('#gbs2MobSeriesRing'),text=el.querySelector('#gbs2MobPct'),r=el.getBoundingClientRect(),articleOffset=Number(article?.style.strokeDashoffset),seriesOffset=Number(series?.style.strokeDashoffset),articleCirc=2*Math.PI*12.5,seriesCirc=2*Math.PI*16;return{role:el.getAttribute('role'),label:el.getAttribute('aria-label'),text:text?.textContent,state:ReaderState.getSnapshot().progress,articleRatio:1-articleOffset/articleCirc,seriesRatio:1-seriesOffset/seriesCirc,left:r.left,right:r.right,width:r.width,height:r.height,viewport:document.documentElement.clientWidth,overlayProgressVisible:!!document.querySelector('#partTocOverlay [data-reader-toc-progress]')?.getClientRects().length};});
+   const match=d.label?.match(/^Статья (\d+)%, серия (\d+)%$/);
+   if(d.role!=='img'||!match||Number(match[1])!==expected||d.state!==expected||d.text!==expected+'%'||!Number.isFinite(d.articleRatio)||Math.abs(d.articleRatio-expected/100)>.015||!Number.isFinite(d.seriesRatio)||Math.abs(d.seriesRatio-Number(match[2])/100)>.015||d.left<0||d.right>d.viewport+1||d.width<30||d.height<30||d.overlayProgressVisible)throw Error('Reader progress mismatch '+JSON.stringify({target,expected,d}));
    return d;
   };
   const toc=await verify();await overlay.locator('#gbrMarginaliaTab').click();await page.waitForFunction(()=>document.querySelector('#gbrMarginaliaTab')?.getAttribute('aria-selected')==='true');const research=await verify();

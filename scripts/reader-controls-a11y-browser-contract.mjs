@@ -923,7 +923,9 @@ async function auditGillAnalyticsCenter(browser, origin, width) {
       if(!bar||!slot||!button||!icon||!label||!rate||!homeSvg||!ring)return null;
       const R=e=>e.getBoundingClientRect();
       const a=R(icon),b=R(label),s=R(slot),r=R(rate),t=R(button);
-      const home=R(homeSvg),playCircle=R(ring);
+      const searchNode=bar?.querySelector('.reader-mobile-top-search');
+      if(!searchNode)return null;
+      const home=R(homeSvg),playCircle=R(ring),search=R(searchNode);
       const visibleLabel=getComputedStyle(label).display!=='none'&&b.width>0;
       const left=visibleLabel?Math.min(a.left,b.left):a.left;
       const right=visibleLabel?Math.max(a.right,b.right):a.right;
@@ -937,6 +939,12 @@ async function auditGillAnalyticsCenter(browser, origin, width) {
         aimError:center-Math.min(desired,lastCentre),
         edge:visibleLabel?{x:b.right-2,y:b.top+b.height/2}:null,
         rateWidth:r.width,
+        rateTarget:{x:r.x,y:r.y,right:r.right,bottom:r.bottom,width:r.width,height:r.height},
+        rateOwner:(()=>{const hit=document.elementFromPoint(r.x+r.width/2,r.y+r.height/2);return hit===rate||rate.contains(hit)})(),
+        searchTarget:{x:search.x,y:search.y,right:search.right,bottom:search.bottom,width:search.width,height:search.height},
+        searchOwner:searchNode.getAttribute('data-fc-action'),
+        searchLabel:searchNode.getAttribute('aria-label'),
+        searchInsideAnalytics:button.contains(searchNode),
         leftGap:left-home.right,
         rightGap:playCircle.left-right,
         opticalDelta:(left-home.right)-(playCircle.left-right),
@@ -953,8 +961,17 @@ async function auditGillAnalyticsCenter(browser, origin, width) {
       response?.status()===200&&Boolean(geometry&&
         geometry.withinButton&&Math.abs(geometry.aimError)<=2&&
         geometry.rateWidth>=(width>=375&&width<=460?28:43.5)&&
+        geometry.rateTarget?.height>=43.5&&geometry.rateOwner===true&&
+        geometry.searchTarget?.width>=43.5&&geometry.searchTarget?.height>=43.5&&
+        geometry.searchOwner==='search'&&geometry.searchLabel==='Поиск по сайту'&&
+        geometry.searchInsideAnalytics===false&&
         (!geometry.labelVisible||Math.abs(geometry.opticalDelta)<=(width>=375&&width<=460?9:8))&&
         geometry.labelVisible===(width>=375)&&geometry.fullLabel&&geometry.hit&&geometry.overflow===0),geometry);
+    if ([375,390,460].includes(width)) {
+      const captures=path.join(REPORTS,'reader-owner-acceptance');
+      fs.mkdirSync(captures,{recursive:true});
+      await page.screenshot({path:path.join(captures,`gill-mobile-controls-${width}x844.png`),fullPage:false,animations:'disabled'});
+    }
     if (geometry?.edge) {
       await page.touchscreen.tap(geometry.edge.x,geometry.edge.y);
       await page.locator('#partTocOverlay[aria-hidden="false"]').waitFor({timeout:4000});

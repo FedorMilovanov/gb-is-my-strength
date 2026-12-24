@@ -1190,12 +1190,20 @@ await d.context.close();
    '/articles/dzhon-gill-chast-2-uchenyi/?reader-pilot=1&paper=space',width,height);
   extra.item.geometry=await extra.page.evaluate(()=>{
    const main=document.querySelector('main.np-u-reader-main'),rect=main?.getBoundingClientRect();
+   const visible=el=>!!el&&!!el.getClientRects().length&&getComputedStyle(el).visibility!=='hidden';
    return {overflow:document.documentElement.scrollWidth>innerWidth+1,
     center:rect?Math.round(rect.left+rect.width/2):null,viewportCenter:innerWidth/2,
-    mainWidth:rect?.width||0,visibleResearch:!!document.querySelector('#npUResearch')?.getClientRects().length};
+    mainWidth:rect?.width||0,visibleResearch:!!document.querySelector('#npUResearch')?.getClientRects().length,
+    integratedSeriesRail:visible(document.querySelector('.gbs2-world > .gbs-rail[data-reader-integrated-rail="series"]')),
+    outline:visible(document.querySelector('#npUOutline'))};
   });
   if(extra.item.geometry.overflow)REPORT.failures.push({name,reason:'horizontal overflow',geometry:extra.item.geometry});
-  if(width>=1121)extra.item.seriesChrome=await seriesChrome(extra.page);
+  if(width>=1121){
+   const integrated=width>=1360;
+   assert.equal(extra.item.geometry.integratedSeriesRail,integrated,name+' integrated series rail breakpoint');
+   assert.equal(extra.item.geometry.outline,!integrated,name+' outline/native rail ownership');
+   extra.item.seriesChrome=integrated?await seriesChrome(extra.page):null;
+  }
   await snap(extra.page,name);
   if(width>=1280){
    await safe(name+'-settings',async()=>{
@@ -1241,6 +1249,23 @@ await d.context.close();
   }
   if(width<1121) await nativeChecks(extra);
   await extra.context.close();
+ }
+ // Pin the actual ARGON/native ownership transition on both sides of 1360px.
+ for(const [width,expected] of [[1359,false],[1360,true]]){
+  const boundary=await scene(chrome,'series-breakpoint-'+width,
+   '/articles/dzhon-gill-chast-2-uchenyi/?reader-pilot=1&paper=space',width,800);
+  try{
+   const ownership=await boundary.page.evaluate(()=>({
+    rail:!!document.querySelector('.gbs2-world > .gbs-rail[data-reader-integrated-rail="series"]')?.getClientRects().length,
+    outline:!!document.querySelector('#npUOutline')?.getClientRects().length,
+    overflow:document.documentElement.scrollWidth>innerWidth+1
+   }));
+   assert.equal(ownership.rail,expected,'1360px native series rail boundary at '+width);
+   assert.equal(ownership.outline,!expected,'1360px outline owner boundary at '+width);
+   assert.equal(ownership.overflow,false,'1360px breakpoint overflow at '+width);
+   REPORT.scenes.push({name:'series-breakpoint-'+width,width,height:800,response:boundary.item.response,
+    actualUrl:boundary.item.actualUrl,state:ownership,errors:boundary.item.errors});
+  }finally{await boundary.context.close()}
  }
  const alt=await scene(chrome,'independent-article','/articles/kod-da-vinchi/?reader-pilot=1&paper=space',1440,900);
  await snap(alt.page,'other-article');await alt.context.close();
