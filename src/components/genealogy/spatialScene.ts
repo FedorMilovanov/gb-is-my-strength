@@ -319,7 +319,9 @@ export function getClusterFanMembers(
     ordered = [...preferred, ...pool.filter(m => !preferredSet.has(m.id))];
   }
   const shown = ordered.slice(0, maxShown);
-  const remainingCount = Math.max(0, cluster.admittedCount - shown.length);
+  // The fan pool excludes its anchor whenever other members exist. Count the
+  // actual pool, not admittedCount (which intentionally includes that anchor).
+  const remainingCount = Math.max(0, pool.length - shown.length);
   return {
     shown,
     remainingCount,

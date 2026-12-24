@@ -1,216 +1,45 @@
 {
-  "form": "a07-w37-real-route/1",
-  "taken": "2026-12-23T17:25Z",
+  "form": "a07-w37-real-route/2",
+  "taken": "2026-12-23T18:05Z",
   "head": "8c68656e4efcbb16e6cd952d4260f930e7a84f3d",
   "route": "/articles/kod-da-vinchi/",
   "engine": "chromium 153.0.8010.0",
-  "method": "dist/js/site-utils.js swapped inside a disposable build (no tracked file touched); focus trace captured with capture-phase focusin/focusout; one page per key",
-  "runs": [
+  "method": "dist/js/site-utils.js swapped inside a disposable build; one page per key; capture-phase focusin/focusout trace",
+  "validRuns": [
     {
-      "label": "original",
-      "results": [
-        {
-          "key": "Tab",
-          "before": "print",
-          "after": {
-            "id": "hmSheetClose",
-            "command": null,
-            "tag": "BUTTON",
-            "menuCount": 0,
-            "owners": [
-              "hermenevtika-toc"
-            ],
-            "trace": [
-              [
-                1398,
-                "out",
-                "BUTTON:print"
-              ],
-              [
-                1408,
-                "in",
-                "BUTTON"
-              ],
-              [
-                1409,
-                "out",
-                "BUTTON"
-              ],
-              [
-                1409,
-                "in",
-                "hmSheetClose"
-              ]
-            ]
-          },
-          "errors": []
-        },
-        {
-          "key": "Shift+Tab",
-          "before": "print",
-          "after": {
-            "id": "hmSheetShareBtn",
-            "command": null,
-            "tag": "BUTTON",
-            "menuCount": 0,
-            "owners": [
-              "hermenevtika-toc"
-            ],
-            "trace": [
-              [
-                1492,
-                "out",
-                "BUTTON:print"
-              ],
-              [
-                1499,
-                "in",
-                "BUTTON"
-              ],
-              [
-                1500,
-                "out",
-                "BUTTON"
-              ],
-              [
-                1500,
-                "in",
-                "hmSheetShareBtn"
-              ]
-            ]
-          },
-          "errors": []
-        },
-        {
-          "key": "Escape",
-          "before": "print",
-          "after": {
-            "id": null,
-            "command": null,
-            "tag": "BUTTON",
-            "menuCount": 0,
-            "owners": [
-              "hermenevtika-toc"
-            ],
-            "trace": [
-              [
-                1407,
-                "out",
-                "BUTTON:print"
-              ],
-              [
-                1414,
-                "in",
-                "BUTTON"
-              ]
-            ]
-          },
-          "errors": []
-        }
-      ]
+      "label": "head-orig",
+      "runtime": "js/site-utils.js @ 8c68656e4",
+      "sha256": "d9ba191a13a3069aa55ced8ff63b980f6901d7a228384bbaf02f8bee0e961c7d",
+      "bytes": 40313,
+      "probe": {
+        "Tab": "hmSheetClose",
+        "Shift+Tab": "hmSheetShareBtn",
+        "Escape": "BUTTON"
+      }
     },
     {
-      "label": "donor",
-      "results": [
-        {
-          "key": "Tab",
-          "before": "print",
-          "after": {
-            "id": null,
-            "command": null,
-            "tag": "A",
-            "menuCount": 0,
-            "owners": [
-              "hermenevtika-toc"
-            ],
-            "trace": [
-              [
-                1486,
-                "out",
-                "BUTTON:print"
-              ],
-              [
-                1493,
-                "in",
-                "BUTTON"
-              ],
-              [
-                1494,
-                "out",
-                "BUTTON"
-              ],
-              [
-                1494,
-                "in",
-                "A"
-              ]
-            ]
-          },
-          "errors": []
-        },
-        {
-          "key": "Shift+Tab",
-          "before": "print",
-          "after": {
-            "id": "hmSheetShareBtn",
-            "command": null,
-            "tag": "BUTTON",
-            "menuCount": 0,
-            "owners": [
-              "hermenevtika-toc"
-            ],
-            "trace": [
-              [
-                1314,
-                "out",
-                "BUTTON:print"
-              ],
-              [
-                1321,
-                "in",
-                "BUTTON"
-              ],
-              [
-                1321,
-                "out",
-                "BUTTON"
-              ],
-              [
-                1322,
-                "in",
-                "hmSheetShareBtn"
-              ]
-            ]
-          },
-          "errors": []
-        },
-        {
-          "key": "Escape",
-          "before": "print",
-          "after": {
-            "id": null,
-            "command": null,
-            "tag": "BUTTON",
-            "menuCount": 0,
-            "owners": [
-              "hermenevtika-toc"
-            ],
-            "trace": [
-              [
-                1324,
-                "out",
-                "BUTTON:print"
-              ],
-              [
-                1331,
-                "in",
-                "BUTTON"
-              ]
-            ]
-          },
-          "errors": []
-        }
-      ]
+      "label": "head-donor",
+      "runtime": "js/site-utils.js @ 8c68656e4 + W35 donor",
+      "sha256": "2ed5a7d7e8b90237b6a7",
+      "bytes": 40920,
+      "probe": {
+        "Tab": "hmSheetClose",
+        "Shift+Tab": "hmSheetShareBtn",
+        "Escape": "BUTTON"
+      },
+      "contract": "PASS 1568/1568 (chromium, 359 s)",
+      "fixture": "8/8 (w37-focus-epoch-harness)"
     }
-  ]
+  ],
+  "invalidRuns": [
+    {
+      "label": "main-based donor compared against head-based build",
+      "why": "invalid: js/site-utils.js at MAIN 173c0762d is b0c7067e... (36 975 B) and at head 8c68656e4 is d9ba191a... (40 313 B). Swapping the MAIN-based donor into a head build replaced the lane runtime with an older one, so every difference belonged to that mismatch, not to the donor.",
+      "observed": {
+        "contract_failures": 2,
+        "probe_Tab": "A"
+      }
+    }
+  ],
+  "retraction": "§CM of A07-SIFT is retracted. The donor applied to the head file behaves identically to the head original."
 }

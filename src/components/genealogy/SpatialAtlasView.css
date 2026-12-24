@@ -786,8 +786,9 @@ html:has([data-g09-spatial]) {
   color: var(--g09-ink-soft, var(--genealogy-muted));
 }
 .genealogy-tour--spatial .g09-btn {
-  min-height: 36px;
-  padding: 5px 10px;
+  min-height: 44px;
+  min-width: 44px;
+  padding: 6px 10px;
 }
 @media (max-width: 639px) {
   .genealogy-tour--spatial {
