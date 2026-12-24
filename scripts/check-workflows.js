@@ -441,6 +441,93 @@ function checkDeadTriggerPaths(workflowTexts) {
   }
 }
 
+function parseWorkflowJobScopes(text) {
+  // Per-job declared outputs and matrix keys. Needed to reject silent empty
+  // interpolations: GitHub renders an undeclared needs.X.outputs.Y or
+  // matrix.Y as the empty string without failing the expression.
+  const jobs = new Map();
+  const jobsMatch = /^jobs:\s*$/m.exec(text);
+  if (!jobsMatch) return jobs;
+  const body = text.slice(jobsMatch.index + jobsMatch[0].length);
+  const idxs = [];
+  const jobRe = /^  ([A-Za-z0-9_-]+):\s*$/gm;
+  let match;
+  while ((match = jobRe.exec(body))) idxs.push([match.index, match[1]]);
+  for (let index = 0; index < idxs.length; index += 1) {
+    const [pos, name] = idxs[index];
+    const end = index + 1 < idxs.length ? idxs[index + 1][0] : body.length;
+    const block = body.slice(pos, end);
+    const outputs = new Set();
+    const matrix = new Set();
+    const outputsMatch = /^    outputs:[ \t]*$/m.exec(block);
+    if (outputsMatch) {
+      const rest = block.slice(outputsMatch.index + outputsMatch[0].length);
+      for (const line of rest.split('\n')) {
+        const keyMatch = /^      ([A-Za-z0-9_-]+):/.exec(line);
+        if (keyMatch) outputs.add(keyMatch[1]);
+        else if (line.trim() && !line.startsWith('      ')) break;
+      }
+    }
+    const strategyMatch = /^    strategy:[ \t]*$/m.exec(block);
+    if (strategyMatch) {
+      const strat = block.slice(strategyMatch.index + strategyMatch[0].length);
+      const matrixMatch = /^      matrix:[ \t]*(.*)$/m.exec(strat);
+      if (matrixMatch) {
+        const inline = matrixMatch[1].trim();
+        if (inline.startsWith('{')) {
+          for (const key of inline.matchAll(/([A-Za-z0-9_-]+)\s*:/g)) matrix.add(key[1]);
+        } else {
+          const rest = strat.slice(matrixMatch.index + matrixMatch[0].length);
+          for (const line of rest.split('\n')) {
+            const keyMatch = /^        ([A-Za-z0-9_-]+):/.exec(line);
+            if (keyMatch) {
+              if (keyMatch[1] !== 'include' && keyMatch[1] !== 'exclude') matrix.add(keyMatch[1]);
+            } else if (line.trim() && !line.startsWith('        ')) break;
+          }
+        }
+        const includeRe = /^        include:[ \t]*$/gm;
+        let includeMatch;
+        while ((includeMatch = includeRe.exec(strat))) {
+          const rest = strat.slice(includeMatch.index + includeMatch[0].length);
+          for (const line of rest.split('\n')) {
+            if (!line.trim()) continue;
+            const indent = line.length - line.trimStart().length;
+            if (indent < 10) break;
+            const keyMatch = /^\s+-?\s*([A-Za-z0-9_-]+)\s*:/.exec(line);
+            if (keyMatch && keyMatch[1] !== 'include' && keyMatch[1] !== 'exclude') matrix.add(keyMatch[1]);
+          }
+        }
+      }
+    }
+    jobs.set(name, { outputs, matrix, text: block });
+  }
+  return jobs;
+}
+
+function checkDeclaredInterpolations(workflowTexts) {
+  for (const [file, text] of Object.entries(workflowTexts)) {
+    const jobs = parseWorkflowJobScopes(text);
+    for (const ref of text.matchAll(/(?<![\w-])needs\.([A-Za-z0-9_-]+)\.outputs\.([A-Za-z0-9_-]+)/g)) {
+      const [, job, output] = ref;
+      const declaration = jobs.get(job);
+      if (!declaration) {
+        issues.push(`${file}: needs.${job} referenced but no such job exists`);
+      } else if (!declaration.outputs.has(output)) {
+        issues.push(`${file}: needs.${job}.outputs.${output} is not declared (silent empty interpolation)`);
+      }
+    }
+    for (const [jobName, job] of jobs) {
+      for (const ref of job.text.matchAll(/(?<![\w-])matrix\.([A-Za-z0-9_-]+)/g)) {
+        const key = ref[1];
+        if (key === 'include' || key === 'exclude') continue;
+        if (!job.matrix.has(key)) {
+          issues.push(`${file}: job ${jobName}: matrix.${key} is not declared (silent empty interpolation)`);
+        }
+      }
+    }
+  }
+}
+
 function checkWorkflowBasics(workflowTexts) {
   for (const [rel, text] of Object.entries(workflowTexts)) {
     must(rel, text, /^name:\s*.+/m, 'missing workflow name');
@@ -938,6 +1025,7 @@ checkDistDryRun(distDryRunPath, distDryRun);
 checkActionlintOfflineAuthority(workflowTexts);
 checkSupportingWorkflows(workflowTexts);
 checkDeadTriggerPaths(workflowTexts);
+checkDeclaredInterpolations(workflowTexts);
 
 const shared = workflowTexts['.github/workflows/shared-files-guard.yml'] || '';
 const diagnostics = workflowTexts['.github/workflows/indexnow.yml'] || '';
@@ -965,3 +1053,4 @@ console.log('✅ Candidate build, immutable promotion and live witnesses remain 
 console.log('✅ Actionlint and SYSTEM gate notification coverage remain blocking');
 console.log('✅ Actionlint source authority is offline, checksum-bound and cross-platform');
 console.log('✅ Dead on.paths entries are rejected (concrete trigger paths must exist)');
+console.log('✅ needs.*.outputs.* and matrix.* interpolations are declaration-checked (no silent empties)');
