@@ -16,6 +16,7 @@ import { DetailPanel } from './DetailPanel';
 import { SplitView } from './SplitView';
 import { RelationshipInspector } from './RelationshipInspector';
 import { SpatialAtlasView } from './SpatialAtlasView';
+import { FitViewIcon } from './spatialIcons';
 import { resolveInitialClusterId } from './spatialScene';
 import {
   automaticGenealogySearchResult,
@@ -812,7 +813,7 @@ function GenealogyTreeContent({ persons, eras, relations = [] }: GenealogyTreePr
           <button type="button" aria-label="Отдалить" disabled={camera.zoom <= MIN_ZOOM}
             onClick={() => void rfInstance.current?.zoomOut({ duration: 0 })}>−</button>
           <button type="button" data-genealogy-overview className="react-flow__controls-fitview" onClick={resetView}
-            aria-label="Обзор древа" title="Обзор древа">⌖</button>
+            aria-label="Обзор древа" title="Обзор древа"><FitViewIcon /></button>
           <button type="button" className="genealogy-minimap-toggle" onClick={() => setShowMiniMap(v => !v)}
             title="Мини-карта" aria-label="Мини-карта" aria-expanded={showMiniMap}>⊞</button>
         </div>

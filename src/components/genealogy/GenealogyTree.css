@@ -1,3 +1,7 @@
+html:has([data-genealogy-app]) {
+  scroll-padding: 0;
+}
+
 .genealogy-app {
   --genealogy-bg: #f4efe5;
   --genealogy-panel: #fffaf2;
