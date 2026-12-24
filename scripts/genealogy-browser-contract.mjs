@@ -1345,6 +1345,35 @@ async function assertAtlasNavigation(page, viewport, screenshotPrefix) {
   await waitForAtlasChromeStable(page);
   const overview = await measurePersonViewport(page);
   assert.deepEqual([...overview.visibleIds].sort(), ['adam', 'noah', 'abram', 'david', 'jesus'].sort(), 'Initial L0 must show every story anchor');
+  const anchorRects = await app.locator('.react-flow__node').evaluateAll(nodes => {
+    const required = new Set(['adam', 'noah', 'abram', 'david', 'jesus']);
+    return nodes.flatMap(node => {
+      const id = node.getAttribute('data-id');
+      if (!required.has(id)) return [];
+      const card = node.querySelector('.genealogy-compact-card');
+      if (!card || getComputedStyle(card).visibility === 'hidden') return [];
+      const r = card.getBoundingClientRect();
+      return [{ id, left: r.left, top: r.top, right: r.right, bottom: r.bottom }];
+    });
+  });
+  assert.deepEqual(anchorRects.map(item => item.id).sort(), ['adam', 'noah', 'abram', 'david', 'jesus'].sort(),
+    'L0 compact card DOM must mount every story anchor');
+  const canvasRect = await app.locator('.genealogy-canvas').boundingBox();
+  assert.ok(canvasRect, 'Genealogy canvas has no measurable viewport');
+  for (const rect of anchorRects) {
+    assert.ok(rect.left >= canvasRect.x - 1 && rect.right <= canvasRect.x + canvasRect.width + 1
+      && rect.top >= canvasRect.y - 1 && rect.bottom <= canvasRect.y + canvasRect.height + 1,
+    `L0 anchor card is clipped by the canvas: ${JSON.stringify({ rect, canvasRect })}`);
+  }
+  for (let i = 0; i < anchorRects.length; i += 1) {
+    for (let j = i + 1; j < anchorRects.length; j += 1) {
+      const a = anchorRects[i], b = anchorRects[j];
+      const overlapX = Math.min(a.right, b.right) - Math.max(a.left, b.left);
+      const overlapY = Math.min(a.bottom, b.bottom) - Math.max(a.top, b.top);
+      assert.ok(overlapX <= 0 || overlapY <= 0,
+        `L0 mandatory anchor cards overlap in the real viewport: ${a.id} / ${b.id}`);
+    }
+  }
   const layout = await page.evaluate(() => ({
     width: window.innerWidth, documentWidth: document.documentElement.scrollWidth,
     appWidth: document.querySelector('[data-genealogy-app]').getBoundingClientRect().width,
