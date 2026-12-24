@@ -279,6 +279,9 @@ export function SpatialAtlasView({
       history: [{ level: 'l0', clusterId: null, activePersonId: null, camera: { x: 460, y: 60, zoom: 0.64 } }],
     };
   });
+  const navRef = useRef(nav);
+  navRef.current = nav;
+
   // Render L0 whenever no cluster is active (including L0 -> L2 person details),
   // and keep L1 rendered when L2 is opened from inside a cluster.
   const sceneLevel: 'l0' | 'l1' = nav.clusterId ? 'l1' : 'l0';
@@ -286,7 +289,7 @@ export function SpatialAtlasView({
   const hasMountedUrlSyncRef = useRef(false);
   const suppressNextHistoryPushRef = useRef(false);
   const replaceNextHistoryEntryRef = useRef(false);
-  const historyIndexRef = useRef(typeof window !== 'undefined' && Number.isInteger(window.history.state?.index) ? window.history.state.index as number : 0);
+  const historyIndexRef = useRef(typeof window !== 'undefined' && window.history.state?.g09Spatial === true && Number.isInteger(window.history.state.index) ? window.history.state.index as number : 0);
 
   useEffect(() => {
     if (typeof window === 'undefined') return;
@@ -345,7 +348,17 @@ export function SpatialAtlasView({
       suppressNextHistoryPushRef.current = true;
       if (saved?.nav) {
         const restoredNav = saved.nav as SpatialNavState;
+        const currentNav = navRef.current;
         historyIndexRef.current = Number.isInteger(saved.index) ? saved.index : 0;
+        if (currentNav.level === 'l2' && restoredNav.level !== 'l2') {
+          pendingFocusRef.current = lastPersonOpenerRef.current ??
+            (restoredNav.level === 'l0' ? '[data-g09-anchor="adam"]' : '[data-g09-back]');
+          lastPersonOpenerRef.current = null;
+        } else if (currentNav.level === 'l1' && restoredNav.level === 'l0') {
+          pendingFocusRef.current = lastClusterOpenerRef.current ?? '[data-g09-anchor="adam"]';
+        } else if (restoredNav.level === 'l1') {
+          pendingFocusRef.current = '[data-g09-back]';
+        }
         setNav(restoredNav);
         if (saved.camera && Number.isFinite(saved.camera.zoom)) setCamera(saved.camera as SpatialCamera);
         const person = restoredNav.level === 'l2' && restoredNav.activePersonId
@@ -717,6 +730,16 @@ export function SpatialAtlasView({
 
   const handleBack = useCallback(() => {
     if (historyIndexRef.current > 0 && typeof window !== 'undefined') {
+      const { next } = popSpatialBack(nav);
+      if (nav.level === 'l2') {
+        pendingFocusRef.current = lastPersonOpenerRef.current ??
+          (next.level === 'l0' ? '[data-g09-anchor="adam"]' : '[data-g09-back]');
+        lastPersonOpenerRef.current = null;
+      } else if (nav.level === 'l1') {
+        pendingFocusRef.current = next.level === 'l0'
+          ? lastClusterOpenerRef.current ?? '[data-g09-anchor="adam"]'
+          : '[data-g09-back]';
+      }
       window.history.back();
       return;
     }
