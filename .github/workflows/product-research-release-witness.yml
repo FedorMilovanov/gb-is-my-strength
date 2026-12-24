@@ -25,7 +25,6 @@ on:
       - 'src/components/article-pilots/diotrophes/**'
       - 'src/components/article-pilots/_shared/series/pastorSeriesConfig.ts'
       - 'src/components/pastor-series/**'
-      - 'src/components/articles/ArticlesPublicationsSection.astro'
       - 'src/pages/articles/diotrefy-nashego-vremeni/**'
       - 'src/components/karty/ishod/**'
       - 'src/pages/karty/ishod/**'
