@@ -38,7 +38,9 @@ export function assertGenealogySemanticProjectionContract(persons) {
   const l0 = projectGenealogy(nodes, edges, zoom, [], goldenPath);
   assert.deepEqual([...l0.visibleIds].sort(), [...required].sort(),
     'L0 must never suppress one of the five mandatory story anchors');
+  assert.equal(l0.positions.size, required.length, 'L0 must publish projected centers for all five story anchors');
   const actualPositions = required.map(id => ({ id, center: l0.positions.get(id) ?? centerOf(nodes.find(node => node.id === id)) }));
+  console.log('[genealogy semantic] L0 projected anchor centers after reflow:', JSON.stringify(actualPositions));
   const actualBoxes = actualPositions.map(({ id, center }) => ({
     id, box: { x: center.x - width / 2, y: center.y - height / 2, width, height },
   }));
