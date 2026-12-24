@@ -45,6 +45,11 @@ const PROTECTED_PATTERNS = [
   'scripts/repository-control-plane-audit.mjs',
   'scripts/cache-bust.js',
   'scripts/copy-legacy-to-dist.js',
+  // CI reliability contracts (SYSTEM): a weakened scanner or a silently
+  // grown allowlist would disable the false-green guards themselves.
+  'scripts/tee-pipefail-contract-test.mjs',
+  'scripts/test-wiring-contract-test.mjs',
+  'data/test-wiring-allowlist.json',
 ];
 
 const CANONICAL_BRANCH_PREFIXES = [
