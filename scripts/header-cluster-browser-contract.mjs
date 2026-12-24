@@ -138,6 +138,51 @@ async function geometryCase(browser, base, route, width, contextSpec) {
   }
 }
 
+// Desktop chrome parity: the shared header must stay one row with the brand on
+// the same baseline as the nav. /izbrannoe/ used to load the legacy home.css
+// bundle, whose .h-navbar rules matched this header and wrapped the nav onto a
+// second row 14px above the brand (and left the brand in dark-band ink on a
+// cream page) at >=1280px.
+async function desktopHeaderCase(browser, base, route, width) {
+  const context = await browser.newContext({ viewport: { width, height: 900 } });
+  const page = await context.newPage();
+  try {
+    await page.goto(`${base}${route}`, { waitUntil: 'domcontentloaded', timeout: 60_000 });
+    await page.evaluate(async () => { if (document.fonts?.ready) await document.fonts.ready; }).catch(() => {});
+    const metrics = await page.evaluate(() => {
+      const header = document.querySelector('header.astro-header');
+      const brand = document.querySelector('.astro-header__brand');
+      const links = [...document.querySelectorAll('.astro-header__nav .h-nav-links a')];
+      const box = (element) => {
+        const rect = element.getBoundingClientRect();
+        return { top: Math.round(rect.top), left: Math.round(rect.left), right: Math.round(rect.right), width: Math.round(rect.width), height: Math.round(rect.height) };
+      };
+      return {
+        headerHeight: header ? Math.round(header.getBoundingClientRect().height) : null,
+        brand: brand ? box(brand) : null,
+        navTop: links.length ? Math.round(Math.min(...links.map((link) => link.getBoundingClientRect().top))) : null,
+        linkRows: [...new Set(links.map((link) => Math.round(link.getBoundingClientRect().top)))],
+        brandColor: brand ? getComputedStyle(brand).color : null,
+        navColor: links.length ? getComputedStyle(links[0]).color : null,
+        brandClipped: brand ? brand.scrollWidth > brand.clientWidth + 1 : null,
+      };
+    });
+    const label = `desktop:${route}:${width}`;
+    // The current shared header is 84px tall at desktop widths; 58px was the
+    // legacy home.css bar that used to reshape this page.
+    assert.ok(metrics.headerHeight && metrics.headerHeight >= 70 && metrics.headerHeight <= 110, `${label}: header height ${metrics.headerHeight}`);
+    assert.ok(metrics.brand, `${label}: missing brand`);
+    assert.equal(metrics.linkRows.length, 1, `${label}: nav must stay on one row, got ${metrics.linkRows.length} rows at y=${metrics.linkRows.join(',')}`);
+    assert.ok(Math.abs(metrics.brand.top - metrics.navTop) <= 4, `${label}: brand (y=${metrics.brand.top}) and nav (y=${metrics.navTop}) must share a baseline`);
+    assert.equal(metrics.brandColor, metrics.navColor, `${label}: brand ink ${metrics.brandColor} must match nav ink ${metrics.navColor}`);
+    assert.equal(metrics.brandClipped, false, `${label}: brand text is clipped`);
+    assert.ok(metrics.brand.right < 1000 || metrics.brand.right <= 1000, `${label}: brand must stay in the centred shell`);
+    return { route, width, ...metrics };
+  } finally {
+    await context.close();
+  }
+}
+
 async function interactionCase(browser, base, contextSpec) {
   const context = await browser.newContext({ viewport: { width: 390, height: 900 }, ...contextSpec.extra });
   const page = await context.newPage();
@@ -429,6 +474,7 @@ assert.ok(port > 0, 'failed to bind static server');
 const base = `http://127.0.0.1:${port}`;
 const browser = await chromium.launch({ headless: true });
 const geometry = [];
+const desktopHeader = [];
 const interactions = [];
 const fallbackNavigation = [];
 let alternateChrome = null;
@@ -438,6 +484,9 @@ try {
       for (const width of route.widths) geometry.push(await geometryCase(browser, base, route.path, width, contextSpec));
     }
     interactions.push(await interactionCase(browser, base, contextSpec));
+  }
+  for (const route of ['/izbrannoe/', '/updates/']) {
+    for (const width of [1280, 1440]) desktopHeader.push(await desktopHeaderCase(browser, base, route, width));
   }
   for (const mode of ['js-disabled', 'blocked-init']) {
     for (const route of ['/izbrannoe/', '/updates/']) {
@@ -472,9 +521,10 @@ const report = {
     alternateMobileChromeCoordination: true,
   },
   geometry,
+  desktopHeader,
   interactions,
   fallbackNavigation,
   alternateChrome,
 };
 fs.writeFileSync(path.join(reportDir, 'report.json'), `${JSON.stringify(report, null, 2)}\n`);
-console.log(`HEADER CLUSTER BROWSER CONTRACT: PASS (${geometry.length} geometry cases, ${interactions.length} interaction contexts, ${fallbackNavigation.length} fallback cases, alternateChrome=true)`);
+console.log(`HEADER CLUSTER BROWSER CONTRACT: PASS (${geometry.length} geometry cases, ${desktopHeader.length} desktop header cases, ${interactions.length} interaction contexts, ${fallbackNavigation.length} fallback cases, alternateChrome=true)`);

@@ -20,7 +20,6 @@ const jsonLd = {
   ogType="website"
   robots="noindex, follow"
   bodyClass="page-izbrannoe"
-  legacyStylesheets={["/css/home.css"]}
   mainClass="izbrannoe-main"
   jsonLd={jsonLd}
 >
@@ -215,16 +214,31 @@ const jsonLd = {
   </script>
 
   <style is:global>
-    /* ── /izbrannoe/ premium (uses home.css vars: --h-bg/--h-ink/--h-accent/--h-border/--f-*) ── */
-    body.page-izbrannoe{background:var(--h-bg,#f8f5f0);color:var(--h-ink,#1a1714)}
+    /* ── /izbrannoe/ premium ────────────────────────────────────────────────
+       This page used to pull the whole legacy css/home.css bundle just for its
+       --h-… and --f-… tokens. That bundle also carries the legacy .h-navbar rules,
+       which matched the shared Astro header and reshaped it: at >=1280px the
+       nav wrapped onto a second row, sat 14px above the brand baseline and
+       painted the bar with the legacy glass background. The tokens below are
+       the same values home.css declared, so the page keeps its palette without
+       loading a stylesheet that forks the site chrome. */
+    body.page-izbrannoe{
+      --h-bg:#f8f5f0;--h-ink:#1a1714;--h-accent:#7c2d2d;--h-accent-dim:#9b3c3c;
+      --h-muted:#6b645e;--h-border:#e4ddd5;--h-surface:#f3ede5;--h-glass:rgba(248,245,240,.72);
+      --f-serif:"Playfair Display",Georgia,serif;--f-body:"Cormorant Garamond",Georgia,serif;
+      --f-ui:"Inter",system-ui,sans-serif;
+      background:var(--h-bg);color:var(--h-ink);
+    }
+    html.dark body.page-izbrannoe{
+      --h-bg:#171411;--h-ink:#f5ede0;--h-accent:#d97a6c;--h-accent-dim:#e08c80;
+      --h-muted:#a8a29e;--h-border:#2e2923;--h-surface:#1e1a16;--h-glass:rgba(23,20,17,.72);
+    }
     body.page-izbrannoe .astro-shell{min-height:100vh;display:flex;flex-direction:column}
-    /* Header: home.css даёт .h-navbar (fixed) и .h-nav-links; добираем brand и отступ */
-    body.page-izbrannoe .h-navbar{position:sticky;top:0;background:var(--h-glass,rgba(248,245,240,.85));backdrop-filter:blur(18px) saturate(150%);-webkit-backdrop-filter:blur(18px) saturate(150%);border-bottom:1px solid var(--h-border);padding:0 clamp(16px,4vw,32px);gap:18px;justify-content:space-between}
-    body.page-izbrannoe .h-brand{font-family:var(--f-serif,Georgia,serif);font-size:16px;font-weight:700;color:var(--h-ink);text-decoration:none;white-space:nowrap;letter-spacing:.01em}
-    body.page-izbrannoe .h-brand:hover{color:var(--h-accent)}
-    body.page-izbrannoe .astro-header__nav{flex:1;display:flex;justify-content:center}
-    body.page-izbrannoe .mobile-controls{display:inline-flex;align-items:center;gap:8px}
-    @media (max-width:720px){ body.page-izbrannoe .astro-header__nav{display:none} }
+    /* The shared header paints its brand for the dark band that most routes
+       open with; this page opens on cream, so the brand (and the nav links,
+       which the header already overrides for this page) must take --h-ink. */
+    body.page-izbrannoe .astro-header__brand,
+    body.page-izbrannoe .astro-header__nav a{color:var(--h-ink,#1a1714)}
 
     .izbrannoe-main{max-width:1080px;width:100%;margin:0 auto;padding:clamp(28px,5vw,56px) clamp(16px,4vw,32px) 72px;flex:1}
     .izbrannoe-head{margin-bottom:30px}
