@@ -294,8 +294,6 @@ export function SpatialAtlasView({
   useEffect(() => {
     if (typeof window === 'undefined') return;
     const url = new URL(window.location.href);
-    const rawCluster = url.searchParams.get('cluster');
-    const rawPerson = url.searchParams.get('person');
 
     if (!hasMountedUrlSyncRef.current) {
       hasMountedUrlSyncRef.current = true;
