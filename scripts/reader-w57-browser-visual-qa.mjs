@@ -1164,6 +1164,9 @@ try{
    assert.equal(darkClosed.background,darkOpen.background,'dark speed surface changes when Research closes');
    assert.equal(darkClosed.border,darkOpen.border,'dark speed border changes when Research closes');
    assert.equal(darkClosed.rates.length,6,'dark closed popup lost native rate choices');
+   assert.ok(darkClosed.rates.filter(x=>x.speed!==darkClosed.active?.speed).every(x=>x.color==='rgb(239, 229, 213)'),'dark closed rate numerals must remain warm gold');
+   assert.deepEqual(darkClosed.active&&{background:darkClosed.active.background,color:darkClosed.active.color},
+    {background:'rgb(121, 52, 62)',color:'rgb(255, 248, 239)'},'dark closed native red active chip must remain unchanged');
    await d.page.mouse.move(0,0);
    await d.page.waitForFunction(()=>!document.querySelector('.gb-ember-expand.is-open'),null,{timeout:5000});
    await w38Edge.click();

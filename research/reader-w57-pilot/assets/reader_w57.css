@@ -580,6 +580,15 @@ html.dark body.np-u-preview.np-w57-ready > .gbs-theme-corner .gb-ember-expand,
 html[data-reader-theme="dark"] body.np-u-preview.np-w57-ready > .gbs-theme-corner .gb-ember-expand{
  background:var(--np-u-white);border-color:var(--np-u-rule);
 }
+html.dark body.np-u-preview.np-w57-ready > .gbs-theme-corner .gb-ember-expand [data-speed]:not([aria-checked="true"]),
+html[data-reader-theme="dark"] body.np-u-preview.np-w57-ready > .gbs-theme-corner .gb-ember-expand [data-speed]:not([aria-checked="true"]){
+ color:#efe5d5!important;
+}
+html.dark body.np-u-preview.np-w57-ready > .gbs-theme-corner .gb-ember-expand [data-speed][aria-checked="true"],
+html[data-reader-theme="dark"] body.np-u-preview.np-w57-ready > .gbs-theme-corner .gb-ember-expand [data-speed][aria-checked="true"]{
+ background:#79343e!important;color:#fff8ef!important;
+ box-shadow:none!important;border-color:transparent!important;
+}
 html:not(.dark):not([data-reader-theme="dark"]) body.np-u-preview.np-w57-ready > .gbs-theme-corner .gb-ember-expand{
  background:#fdfbf7!important;border-color:#ded8cf!important;
 }
