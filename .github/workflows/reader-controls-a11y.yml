@@ -347,6 +347,17 @@ jobs:
         if: ${{ always() && !cancelled() && steps.reader_build.outcome == 'success' }}
         run: set -o pipefail; node scripts/reader-mobile-canonical-browser-contract.cjs 2>&1 | tee reports/reader-mobile-canonical-browser-contract.log
 
+      - name: Upload full canonical mobile Reader evidence
+        if: ${{ always() && !cancelled() && steps.reader_build.outcome == 'success' }}
+        uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a # v7.0.1
+        with:
+          name: reader-mobile-canonical-${{ github.run_id }}
+          path: |
+            reports/reader-mobile-canonical/**
+            reports/reader-mobile-canonical-browser-contract.log
+          if-no-files-found: error
+          retention-days: 14
+
       - name: Reader speed persistence browser contract
         if: ${{ always() && !cancelled() && steps.reader_build.outcome == 'success' }}
         run: set -o pipefail; node scripts/reader-speed-persistence-browser-contract.mjs 2>&1 | tee reports/reader-speed-persistence-browser-contract.log
@@ -386,6 +397,7 @@ jobs:
             reports/reader-library-v3/**
             reports/shared-play-and-series-number-browser-contract.log
             reports/reader-mobile-canonical-browser-contract.log
+            reports/reader-mobile-canonical/**
             reports/reader-speed-persistence-browser-contract.log
             reports/reader-real-assets-visual-matrix.log
             reports/reader-real-assets/**
