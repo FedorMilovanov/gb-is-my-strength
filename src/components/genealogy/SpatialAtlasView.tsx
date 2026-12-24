@@ -82,6 +82,7 @@ interface SpatialAtlasViewProps {
   onStartTour: () => void;
   tourActive?: boolean;
   tourPersonId?: string | null;
+  navigateTarget?: { id: string; seq: number } | null;
   tourBanner?: ReactNode;
   onExitSpatial: () => void;
 }
@@ -234,6 +235,7 @@ export function SpatialAtlasView({
   onStartTour,
   tourActive = false,
   tourPersonId = null,
+  navigateTarget = null,
   tourBanner = null,
   onExitSpatial,
 }: SpatialAtlasViewProps) {
@@ -549,6 +551,8 @@ export function SpatialAtlasView({
   const lastClusterOpenerRef = useRef<string | null>(null);
   const lastPersonOpenerRef = useRef<string | null>(null);
   const pendingFocusRef = useRef<string | null>(null);
+  const pendingNavigateCameraIdRef = useRef<string | null>(null);
+  const lastHandledNavSeqRef = useRef<number>(0);
 
   useEffect(() => {
     if (!stageMeasured) return;
@@ -626,6 +630,138 @@ export function SpatialAtlasView({
     abrahamScene,
     branchScene,
   ]);
+
+  const centerCameraOnScenePerson = useCallback(
+    (personId: string): { found: boolean; selector: string | null } => {
+      const targetCenterX = stageSize.width >= 900 ? stageSize.width * 0.36 : stageSize.width * 0.5;
+      const targetCenterY = stageSize.width >= 640 ? stageSize.height * 0.44 : stageSize.height * 0.28;
+      if (sceneLevel === 'l0') {
+        const anchor = sceneData.anchors.find(a => a.id === personId);
+        if (anchor) {
+          const z = Math.max(cameraRef.current.zoom, 0.85);
+          setCamera({
+            x: targetCenterX - (anchor.x + anchor.w / 2) * z,
+            y: targetCenterY - (anchor.y + anchor.h / 2) * z,
+            zoom: z,
+          });
+          return { found: true, selector: `[data-g09-anchor="${personId}"]` };
+        }
+        return { found: false, selector: null };
+      }
+      const targetSon = tribesScene?.sons.find(s => s.id === personId);
+      const targetFam = abrahamScene?.placements.find(p => p.person.id === personId);
+      const targetCard = branchScene?.cards.find(c => c.person.id === personId);
+      const rect = targetSon ?? targetFam ?? targetCard;
+      if (rect) {
+        const z = Math.max(cameraRef.current.zoom, 0.85);
+        setCamera({
+          x: targetCenterX - (rect.x + rect.w / 2) * z,
+          y: targetCenterY - (rect.y + rect.h / 2) * z,
+          zoom: z,
+        });
+        const selector = targetSon
+          ? `[data-g09-tribe-son="${personId}"]`
+          : targetFam
+            ? `[data-g09-family-person="${personId}"]`
+            : `[data-g09-card="${personId}"]`;
+        return { found: true, selector };
+      }
+      return { found: false, selector: null };
+    },
+    [sceneLevel, stageSize.width, stageSize.height, sceneData.anchors, tribesScene, abrahamScene, branchScene],
+  );
+
+  useEffect(() => {
+    if (!stageMeasured || !navigateTarget) return;
+    if (navigateTarget.seq === lastHandledNavSeqRef.current) return;
+    lastHandledNavSeqRef.current = navigateTarget.seq;
+
+    const targetId = navigateTarget.id;
+    const hit = centerCameraOnScenePerson(targetId);
+    if (hit.found) {
+      lastPersonOpenerRef.current = hit.selector;
+      setNav(curr => (curr.activePersonId === targetId ? curr : { ...curr, activePersonId: targetId }));
+      return;
+    }
+
+    const abrahamCluster = sceneData.clusters.find(
+      c => c.id === 'abraham-descendants' && c.admittedCount > 0 && c.id !== nav.clusterId,
+    );
+    const abrahamPlacementsHit = abrahamCluster
+      ? buildAbrahamFamilyScene(persons, relations, abrahamLayoutMode).placements.some(p => p.person.id === targetId)
+      : false;
+    const candidateClusters = sceneData.clusters.filter(
+      c => c.admittedCount > 0 && c.id !== nav.clusterId && c.members.some(m => m.id === targetId),
+    );
+    const activeAnchorPriority =
+      candidateClusters.find(c => c.anchorId === nav.activePersonId) ??
+      (abrahamPlacementsHit && nav.activePersonId === 'abram' ? abrahamCluster : undefined);
+    const specializedTribes = candidateClusters.find(c => c.l1Kind === 'tribes-12');
+    const narrowCluster = [...candidateClusters]
+      .filter(c => c.id !== 'abraham-descendants' && c.id !== 'nations-of-noah')
+      .sort((a, b) => a.admittedCount - b.admittedCount)[0];
+    const targetCluster =
+      activeAnchorPriority ??
+      specializedTribes ??
+      narrowCluster ??
+      (abrahamPlacementsHit ? abrahamCluster : undefined) ??
+      [...candidateClusters].sort((a, b) => a.admittedCount - b.admittedCount)[0];
+    if (targetCluster) {
+      skipNextAutoFitRef.current = true;
+      lastFitKeyRef.current = `l1:${targetCluster.id}:${stageMode}:${showLineage}`;
+      pendingNavigateCameraIdRef.current = targetId;
+      lastClusterOpenerRef.current = `[data-g09-cluster-node="${targetCluster.id}"]`;
+      lastPersonOpenerRef.current = '[data-g09-back]';
+      setNav(curr => pushPersonNav(pushClusterNav(curr, targetCluster.id, cameraRef.current), targetId, cameraRef.current));
+      return;
+    }
+
+    if (sceneLevel === 'l1') {
+      const l0Anchor = sceneData.anchors.find(a => a.id === targetId);
+      if (l0Anchor) {
+        skipNextAutoFitRef.current = true;
+        lastFitKeyRef.current = `l0::${stageMode}`;
+        pendingNavigateCameraIdRef.current = targetId;
+        lastPersonOpenerRef.current = `[data-g09-anchor="${targetId}"]`;
+        setNav(curr => ({
+          level: 'l2',
+          clusterId: null,
+          activePersonId: targetId,
+          history: [
+            ...curr.history,
+            { level: 'l0', clusterId: null, activePersonId: null, camera: cameraRef.current },
+          ],
+        }));
+      }
+    }
+  }, [
+    navigateTarget,
+    stageMeasured,
+    centerCameraOnScenePerson,
+    sceneData.clusters,
+    sceneData.anchors,
+    nav.clusterId,
+    nav.activePersonId,
+    persons,
+    relations,
+    abrahamLayoutMode,
+    sceneLevel,
+    stageMode,
+    showLineage,
+  ]);
+
+  useEffect(() => {
+    const pendingId = pendingNavigateCameraIdRef.current;
+    if (!stageMeasured || !pendingId) return;
+    const hit = centerCameraOnScenePerson(pendingId);
+    if (hit.found) {
+      lastPersonOpenerRef.current = hit.selector;
+      pendingNavigateCameraIdRef.current = null;
+    } else if (sceneLevel === 'l1' && (tribesScene || abrahamScene || branchScene)) {
+      pendingNavigateCameraIdRef.current = null;
+      setCamera(computeSceneCamera());
+    }
+  }, [stageMeasured, sceneLevel, tribesScene, abrahamScene, branchScene, centerCameraOnScenePerson, computeSceneCamera]);
 
   // Actions
   const handleEnterCluster = useCallback(
@@ -3245,8 +3381,7 @@ export function SpatialAtlasView({
         {/* Right Navigator Panel (REF04) — yields cleanly when L2 DetailPanel or RelationshipInspector is open */}
         {rightOpen && !hasActiveDrawer && (
           <aside className="g09-right-rail" aria-label="Навигатор и фильтры">
-            <div className="g09-rail-header">
-              <span>Навигатор</span>
+            <div className="g09-rail-header g09-rail-header--right">
               <button
                 type="button"
                 className="g09-icon-btn"
@@ -3255,6 +3390,7 @@ export function SpatialAtlasView({
               >
                 »
               </button>
+              <span>Навигатор</span>
             </div>
 
             {/* Live Minimap (faithful geometry for both L0 & L1 scenes) */}

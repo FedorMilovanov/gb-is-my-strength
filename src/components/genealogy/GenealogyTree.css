@@ -470,6 +470,13 @@ html.dark .genealogy-app {
   }
 }
 @media (max-width: 63.99em) {
+  body:has([data-genealogy-app]):not(:has(.mobile-chrome.is-shown)) #gbFloatingControls {
+    top: 8px;
+    right: 12px;
+    flex-direction: row;
+    gap: 6px;
+    align-items: center;
+  }
   body:has(.mobile-chrome.is-shown) .genealogy-toolbar {
     grid-template-columns: minmax(0, 1fr);
     padding: 56px 10px 6px;

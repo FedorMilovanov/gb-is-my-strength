@@ -124,6 +124,7 @@ function GenealogyTreeContent({ persons, eras, relations = [] }: GenealogyTreePr
   const [activeId, setActiveId] = useState<string | null>(null);
   const [keyboardTarget, setKeyboardTarget] = useState<{ id: string } | null>(null);
   const spatialReturnFocusRef = useRef<(HTMLElement | SVGElement) | null>(null);
+  const [spatialNavTarget, setSpatialNavTarget] = useState<{ id: string; seq: number } | null>(null);
   const [tourIndex, setTourIndex] = useState(-1);
   const [atlasMode, setAtlasMode] = useState<'classic' | 'spatial'>('classic');
 
@@ -676,6 +677,7 @@ function GenealogyTreeContent({ persons, eras, relations = [] }: GenealogyTreePr
           onStartTour={() => (tourActive ? setTourIndex(-1) : startTour())}
           tourActive={tourActive}
           tourPersonId={tourPerson?.id ?? null}
+          navigateTarget={spatialNavTarget}
           tourBanner={
             tourActive && tourPerson ? (
               <div className="genealogy-tour genealogy-tour--spatial" role="group" aria-label="Путешествие по родословию">
@@ -841,11 +843,16 @@ function GenealogyTreeContent({ persons, eras, relations = [] }: GenealogyTreePr
         onNavigatePerson={personId => {
           const target = persons.find(person => person.id === personId);
           if (!target) return;
+          spatialReturnFocusRef.current = null;
           setSelectedRelation(null);
           setRelationReturnFocusId(null);
           setActiveId(personId);
           setSelected(target);
-          focusPerson(personId, 1, 0);
+          if (atlasMode === 'spatial') {
+            setSpatialNavTarget(prev => ({ id: personId, seq: (prev?.seq ?? 0) + 1 }));
+          } else {
+            focusPerson(personId, 1, 0);
+          }
         }}
         onClose={() => {
           if (selected) setKeyboardTarget({ id: selected.id });
