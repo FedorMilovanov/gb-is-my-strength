@@ -257,13 +257,15 @@ export function SpatialAtlasView({
     const saved = window.history.state?.g09Spatial;
     if (saved?.nav && typeof saved.nav === 'object') {
       const savedNav = saved.nav as SpatialNavState;
-      const savedPerson = savedNav.activePersonId;
-      if (!savedPerson || persons.some(person => person.id === savedPerson)) return savedNav;
+      const validLevel = savedNav.level === 'l0' || savedNav.level === 'l1' || savedNav.level === 'l2';
+      const validPerson = savedNav.level !== 'l2' ||
+        (typeof savedNav.activePersonId === 'string' && savedNav.activePersonId.length > 0);
+      if (validLevel && validPerson) return savedNav;
     }
     const params = new URLSearchParams(window.location.search);
     const initialCluster = resolveInitialClusterId(params.get('cluster'));
     const initialPerson = params.get('person');
-    if (initialPerson && persons.some(person => person.id === initialPerson)) {
+    if (initialPerson) {
       return {
         level: 'l2',
         clusterId: initialCluster,
@@ -281,6 +283,16 @@ export function SpatialAtlasView({
   });
   const navRef = useRef(nav);
   navRef.current = nav;
+
+  // Person records may hydrate after the spatial URL/history state. Resolve the
+  // restored drawer when its record becomes available instead of dropping L2.
+  useEffect(() => {
+    if (nav.level !== 'l2' || !nav.activePersonId) return;
+    const person = persons.find(item => item.id === nav.activePersonId);
+    if (person && (selected?.id !== person.id || activeId !== person.id)) {
+      onSelectPerson(person, person.id);
+    }
+  }, [nav.level, nav.activePersonId, persons, selected?.id, activeId, onSelectPerson]);
 
   // Render L0 whenever no cluster is active (including L0 -> L2 person details),
   // and keep L1 rendered when L2 is opened from inside a cluster.
