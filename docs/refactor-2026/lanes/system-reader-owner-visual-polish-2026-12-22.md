@@ -161,23 +161,32 @@ against the open release PRs; precedence marks the newer PR, but the lane's
 files deliberately overlap #2583, so the exception is recorded here instead.
 A draft PR can be opened on owner request in one step.
 
-**Integrator head at audit close:** `4a28a196f220643f69d4acf8fb3b4bdb70fcde9a`
-(chain `8c68656e4 → b9f10dd8c → f66beff26 → f762a5274 → 2aa43a924 →
-4a28a196f`); PR #2583 **OPEN, mergeState CLEAN, 21 success / 0 failure /
-2 skipped / 0 running** at capture time.
+**Integrator head at audit close:** latest observed
+`7a82da4cff12057d0519ab5da1317547e7251327` (chain `8c68656e4 → b9f10dd8c
+→ f66beff26 → f762a5274 → 2aa43a924 → 4a28a196f → 92b0b4de9 → 8545562cf
+→ 7a82da4cf`); PR #2583 OPEN, integration into `main` NOT yet performed
+(main `1a9b1ecc4` at last check). Control tree for post-merge comparison
+remains `30209e30f` (= `4a28a196f` + this branch + MANIFEST recompute).
 
-**Merge recipe for this branch (verified twice, second time on `4a28a196f`):**
+**Merge recipe for this branch (verified on `4a28a196f`; re-verified on
+`7a82da4cf` — see the third conflict added below):**
 
-1. `git merge arena/54b0aa0c-gb-is-my-strength` → exactly two conflicts:
+1. `git merge arena/54b0aa0c-gb-is-my-strength` → conflicts:
    - `research/reader-w57-pilot/MANIFEST.json` → take either side, then
      recompute `sha256`+`bytes` for all 12 `files[]` entries against
      `assets/` (contract `scripts/lib/reader-desktop-contract.js:46` fails
      the build on drift);
    - `research/reader-w57-pilot/assets/reader_editorial_consolidation.css`
      → **integrator's version wins** (`git checkout --ours`), this lane's
-     follow-row hunk (`82182aa22`) is dropped.
-2. Everything else auto-merges: `reader_argon_first.css`, `reader_w57.css`,
-   `reader_universal_preview.css`, `GillMobileMarginalia.astro`,
+     follow-row hunk (`82182aa22`) is dropped;
+   - `research/reader-w57-pilot/assets/reader_w57.css` (since integrator
+     `8545562cf`) → **integrator's version wins**: his hunk is the same
+     dark rule as this lane's `cb3a68297` (byte-identical selector +
+     `var(--np-u-white)`/`var(--np-u-rule)`) plus an extra light rule
+     (`#fdfbf7`/`#ded8cf`) — a strict superset, zero loss.
+2. Everything else auto-merges: `reader_argon_first.css`, 
+   `reader_universal_preview.css`,
+   `GillMobileMarginalia.astro`,
    `GillAnalyticsStudy.astro`, `fonts/fonts.css`, `css/floating-cluster.css`.
 3. Scratch proof (never pushed): merge `4a28a196f` + this branch →
    `7da98199d`, then MANIFEST recompute → `30209e30f` (acceptance head);
@@ -206,9 +215,16 @@ A draft PR can be opened on owner request in one step.
 target contracts (`f66beff26`), History/follow overlap (`f762a5274`),
 midrange series actions + share/print contract (`2aa43a924`), W38 popup warm
 in inline header (`4a28a196f` — overlaps this lane's `a63450bbf` intent;
-post-merge check for redundancy), stale 44px comment
+post-merge check for redundancy), fail-closed exact-head QA (`92b0b4de9`),
+W38/W57 popup surface stabilization (`8545562cf` + `7a82da4cf` — subsumes
+this lane's `cb3a68297`, see recipe), stale 44px comment
 `GillSeriesMobileBar.astro:637` (A07), share/print drift comment on #2583
 (2026-12-24T15:28:42Z).
+
+**Expected deltas after integrating heads ≥ `8545562cf` (intentional, not
+regressions):** dark+inline idle rate-label colour `rgb(238,208,147)` →
+`#efe5d5` `rgb(239,229,213)` (his `4a28a196f`/`92b0b4de9` rule); light
+folded speed list `rgba(0,0,0,0)` → `#fdfbf7` (his `8545562cf` light rule).
 
 **Evidence:** AuditRepo branch `arena/54b0aa0c-release-readiness` commit
 `c1762e6` (`projects/gb-is-my-strength/incoming/arena-54b0aa0c/2026-12-24/`
