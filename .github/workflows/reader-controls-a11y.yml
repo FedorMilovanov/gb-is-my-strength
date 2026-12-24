@@ -80,6 +80,7 @@ on:
       - "sw.js"
       - "src/lib/asset-version.js"
       - "scripts/reader-w57-annotations-regression-test.mjs"
+      - "scripts/reader-w57-browser-visual-qa.mjs"
       - "scripts/reader-w57-two-tab-browser-contract.mjs"
       - "src/lib/reader-semantic-snapshot.mjs"
       - "scripts/reader-semantic-snapshot-contract.mjs"
@@ -163,6 +164,7 @@ on:
       - "sw.js"
       - "src/lib/asset-version.js"
       - "scripts/reader-w57-annotations-regression-test.mjs"
+      - "scripts/reader-w57-browser-visual-qa.mjs"
       - "scripts/reader-w57-two-tab-browser-contract.mjs"
       - "src/lib/reader-semantic-snapshot.mjs"
       - "scripts/reader-semantic-snapshot-contract.mjs"
@@ -232,6 +234,8 @@ jobs:
           node --check scripts/reader-library-v3-browser-test.cjs
           node scripts/reader-library-tag-integrity-contract.mjs
           node --check scripts/reader-w57-annotations-regression-test.mjs
+          node --check scripts/reader-w57-browser-visual-qa.mjs
+          node research/reader-w57-pilot/verify.mjs
           node --check scripts/reader-w57-two-tab-browser-contract.mjs
           node scripts/reader-w57-annotations-regression-test.mjs
           node --check src/lib/reader-semantic-snapshot.mjs
@@ -331,6 +335,14 @@ jobs:
         if: ${{ always() && !cancelled() && steps.reader_build.outcome == 'success' }}
         run: node scripts/shared-play-and-series-number-browser-contract.cjs 2>&1 | tee reports/shared-play-and-series-number-browser-contract.log
 
+      - name: W57 dark speed popup visual contract
+        if: ${{ always() && !cancelled() && steps.reader_build.outcome == 'success' }}
+        env:
+          GB_READER_W57_VISUAL_OUT: reports/reader-w57-visual-qa
+          GB_READER_EXPECTED_SHA: ${{ github.event.pull_request.head.sha || github.sha }}
+        run: node scripts/reader-w57-browser-visual-qa.mjs 2>&1 | tee reports/reader-w57-browser-visual-qa.log
+
+
       - name: Canonical mobile Reader browser contract
         if: ${{ always() && !cancelled() && steps.reader_build.outcome == 'success' }}
         run: node scripts/reader-mobile-canonical-browser-contract.cjs 2>&1 | tee reports/reader-mobile-canonical-browser-contract.log
@@ -353,6 +365,8 @@ jobs:
         with:
           name: reader-controls-a11y-${{ github.run_id }}
           path: |
+            reports/reader-w57-visual-qa/**
+            reports/reader-w57-browser-visual-qa.log
             reports/reader-controls-a11y-build.log
             reports/reader-controls-a11y-browser-contract.log
             reports/reader-controls-a11y-browser-contract.json
