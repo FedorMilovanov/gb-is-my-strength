@@ -372,8 +372,11 @@ export function SpatialAtlasView({
         } else if (restoredNav.level === 'l1') {
           pendingFocusRef.current = '[data-g09-back]';
         }
+        if (saved.camera && Number.isFinite(saved.camera.zoom)) {
+          skipNextAutoFitRef.current = true;
+          setCamera(saved.camera as SpatialCamera);
+        }
         setNav(restoredNav);
-        if (saved.camera && Number.isFinite(saved.camera.zoom)) setCamera(saved.camera as SpatialCamera);
         const person = restoredNav.level === 'l2' && restoredNav.activePersonId
           ? persons.find(item => item.id === restoredNav.activePersonId) ?? null
           : null;
@@ -754,7 +757,6 @@ export function SpatialAtlasView({
       if (nav.level === 'l2') {
         pendingFocusRef.current = lastPersonOpenerRef.current ??
           (next.level === 'l0' ? '[data-g09-anchor="adam"]' : '[data-g09-back]');
-        lastPersonOpenerRef.current = null;
       } else if (nav.level === 'l1') {
         pendingFocusRef.current = next.level === 'l0'
           ? lastClusterOpenerRef.current ?? '[data-g09-anchor="adam"]'
