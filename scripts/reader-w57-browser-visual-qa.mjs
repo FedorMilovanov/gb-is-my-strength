@@ -369,8 +369,14 @@ async function nativeChecks(sample) {
  const state=await page.evaluate(()=>{
   const bar=document.querySelector('.mobile-top-bar');
   const play=document.querySelector('.reader-mobile-play');
-  const r=bar?.getBoundingClientRect(),p=play?.getBoundingClientRect();
+  const research=bar?.querySelector('[data-gill-marginalia-open]');
+  const r=bar?.getBoundingClientRect(),p=play?.getBoundingClientRect(),a=research?.getBoundingClientRect();
   return {barHeight:r?.height,playWidth:p?.width,playHeight:p?.height,
+   analytics:{count:bar?.querySelectorAll('[data-gill-marginalia-open]').length||0,
+    visible:!!research&&!!research.getClientRects().length,
+    ariaLabel:research?.getAttribute('aria-label')||'',
+    textVisible:!!research?.querySelector('span')&&getComputedStyle(research.querySelector('span')).display!=='none',
+    withinTopBar:!!r&&!!a&&a.left>=r.left-1&&a.right<=r.right+1&&a.top>=r.top-1&&a.bottom<=r.bottom+1},
    overflow:document.documentElement.scrollWidth-innerWidth,
    pilot:document.body.classList.contains('np-w57-ready'),
    w57Scripts:[...document.scripts].some(s=>/\/reader-desktop\/reader_w57\.js/.test(s.src))};
@@ -380,6 +386,10 @@ async function nativeChecks(sample) {
  if(item.width<=768) assert.ok(state.barHeight>=58&&state.barHeight<=60,'native mobile reading bar geometry drift');
  else assert.ok(state.barHeight>=44&&state.barHeight<=46,'native tablet header geometry drift');
  assert.ok(state.playWidth>=38&&state.playHeight>=38,'native Play touch geometry shrank');
+ assert.equal(state.analytics.count,1,'Gill Analytics must have exactly one top-bar owner');
+ assert.equal(state.analytics.visible,true,'Gill Analytics must remain visible in the top bar at every mobile width');
+ assert.match(state.analytics.ariaLabel,/Аналитика/i,'Gill Analytics accessible name missing');
+ assert.equal(state.analytics.withinTopBar,true,'Gill Analytics escaped the top mobile bar');
  assert.ok(state.overflow<=1,'native mobile horizontal overflow');
  item.native=state;
  // Inspect the painted native dual-progress indicator, not just its DOM presence.
@@ -1191,7 +1201,7 @@ try{
 await d.context.close();
  const m=await scene(chrome,'gill-mobile','/articles/dzhon-gill-chast-2-uchenyi/?reader-pilot=1&paper=space',390,844);
  await nativeChecks(m);
- await snap(m.page,'mobile-native-controls');
+ await snap(m.page,'gill-mobile-chromium-390');
  await m.context.close();
  // Review layout at the actual user-facing breakpoints, not one 1440px image.
  for(const [width,height,name] of [[320,700,'mobile-320'],[768,900,'tablet-768'],
@@ -1214,7 +1224,7 @@ await d.context.close();
    assert.equal(extra.item.geometry.outline,!integrated,name+' outline/native rail ownership');
    extra.item.seriesChrome=integrated?await seriesChrome(extra.page):null;
   }
-  await snap(extra.page,name);
+  await snap(extra.page,width===320?'gill-mobile-chromium-320':name);
   if(width>=1280){
    await safe(name+'-settings',async()=>{
     const p=extra.page;
@@ -1302,9 +1312,16 @@ await d.context.close();
  await safe('webkit-summary-ownership',()=>summaryOwnershipChecks(safari,'webkit'));
  await safe('chromium-section-follow',()=>sectionFollowChecks(chrome,'chromium-section-follow'));
  await safe('webkit-section-follow',()=>sectionFollowChecks(safari,'webkit-section-follow'));
- const w=await scene(safari,'webkit-mobile','/articles/dzhon-gill-chast-2-uchenyi/?reader-pilot=1&paper=space',390,844);
- await nativeChecks(w);
- await snap(w.page,'webkit-mobile');await w.context.close();
+ // Compare the same Gill route at the same mobile widths in BOTH engines.
+ // Earlier evidence paired Chromium 320px with WebKit 390px, making responsive
+ // differences look like engine/source-version differences.
+ for(const [width,height] of [[320,700],[390,844]]){
+  const w=await scene(safari,'gill-mobile-webkit-'+width,
+   '/articles/dzhon-gill-chast-2-uchenyi/?reader-pilot=1&paper=space',width,height);
+  await nativeChecks(w);
+  await snap(w.page,'gill-mobile-webkit-'+width);
+  await w.context.close();
+ }
 }catch(e){REPORT.failures.push({name:'bootstrap',error:String(e).slice(0,1400)})}
 finally{
  try{await verifyCaptureCorpus()}catch(error){REPORT.failures.push({name:'capture-corpus',error:String(error).slice(0,2000)})}
