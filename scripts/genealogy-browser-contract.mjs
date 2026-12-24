@@ -611,7 +611,7 @@ async function assertDepartmentShell(page, browserName, viewport) {
     'Legacy article summary remained in the genealogy department shell');
 
   const explore = page.getByRole('link', { name: 'Исследовать атлас', exact: true });
-  const methodology = page.getByRole('link', { name: 'Как читать связи', exact: true });
+  const methodology = page.getByLabel('От Адама до Христа').getByRole('link', { name: 'Как читать связи', exact: true });
   const bibleApp = page.getByRole('link', { name: 'Открыть приложение', exact: true });
   assert.equal(await explore.getAttribute('href'), '#genealogy-tree',
     'Department primary action does not target the atlas');
