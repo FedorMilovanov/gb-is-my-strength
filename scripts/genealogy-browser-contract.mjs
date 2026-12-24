@@ -2279,6 +2279,21 @@ async function assertSpatialAtlasBrowserContract(browser, baseUrl, browserName =
       await page.waitForFunction(() =>
         document.querySelector('[data-g09-spatial]')?.getAttribute('data-g09-level') === 'l2');
       await page.locator('[data-genealogy-details]').waitFor({ state: 'visible' });
+      assert.equal(new URL(page.url()).searchParams.get('cluster'), 'tribes-12');
+      assert.equal(new URL(page.url()).searchParams.get('person'), 'judah',
+        'L1 -> L2 must preserve the cluster and add the selected person to the URL');
+      await page.goBack();
+      await page.waitForFunction(() =>
+        document.querySelector('[data-g09-spatial]')?.getAttribute('data-g09-level') === 'l1');
+      await page.locator('[data-genealogy-details]').waitFor({ state: 'detached' });
+      assert.equal(new URL(page.url()).searchParams.get('cluster'), 'tribes-12');
+      assert.equal(new URL(page.url()).searchParams.get('person'), null);
+      await page.goForward();
+      await page.waitForFunction(() =>
+        document.querySelector('[data-g09-spatial]')?.getAttribute('data-g09-level') === 'l2');
+      await page.locator('[data-genealogy-details]').waitFor({ state: 'visible' });
+      assert.equal(new URL(page.url()).searchParams.get('person'), 'judah',
+        'Browser Forward must restore the same L2 person inside its L1 cluster');
       assert.equal(await page.locator('.g09-right-rail').count(), 0,
         'Opening L2 DetailPanel must yield .g09-right-rail so drawer controls never collide with rail buttons');
       await assertVisibleGlobalControlsClear(page, 'desktop-l2-judah');
