@@ -880,7 +880,7 @@ async function auditGillVisibleGaps(browser, origin, width) {
       const owner=el=>{
         const r=el.getBoundingClientRect();
         const hit=document.elementFromPoint((r.left+r.right)/2,(r.top+r.bottom)/2);
-        const minWidth=el===nodes.rate&&innerWidth>=375&&innerWidth<456?24:43.5;
+        const minWidth=el===nodes.rate&&innerWidth>=375&&innerWidth<=460?28:43.5;
         return r.width>=minWidth&&r.height>=43.5&&
           (hit===el||el.contains(hit)||hit?.closest('button,a')===el);
       };
