@@ -591,8 +591,8 @@ body.np-u-preview.np-u-argon-shell .gbs2-world[data-gill-v16] article[data-reade
 /* W29: Restore the REAL pre-ARGON Product series navigation, including its
    Roman chapter cards, circular series progress and live section counter.
    Scope this solely to pages that actually carry Product's native rail.
-   On smaller widths keep the established Reader drawer and native TTS player. */
-@media screen and (min-width:1121px){
+   Keep the frozen desktop breakpoint at the pre-W58 W57 baseline (1360px). */
+@media screen and (min-width:1360px){
  body.np-u-preview.np-u-argon-shell.np-u-native-series-rail{
   --np-u-left:clamp(292px,22vw,328px)!important;
  }
@@ -3008,7 +3008,7 @@ body.np-u-preview.np-u-w40-space main.np-u-reader-main{
 /* Speed menu = exactly six native rates. Stop remains in Product DOM; the
    main Product Play button controls Play/Pause and retains progress ring. */
 body.np-u-preview .gb-ember-expand :is(.gb-ember-expand__stop,[data-fc-action="stop"]){display:none!important}
-@media(min-width:1121px){
+@media(min-width:1360px){
  body.np-u-preview.np-u-argon-shell.np-u-native-series-rail .gbs2-world>.gbs-rail.reader-integrated-rail--compact .reader-rail-compact-tools{
   box-sizing:border-box!important;width:68px!important;min-width:68px!important;max-width:68px!important;align-items:center!important}
  body.np-u-preview.np-u-argon-shell.np-u-native-series-rail .gbs2-world>.gbs-rail.reader-integrated-rail--compact .reader-rail-compact-tools>.gbs-theme-corner{
@@ -3029,7 +3029,7 @@ body.np-u-preview .gb-ember-expand :is(.gb-ember-expand__stop,[data-fc-action="s
 }
 /* The real Product buttons were dark-on-light after reparenting into
    the dark compact rail. Restore readable contrast without new buttons. */
-@media(min-width:1121px){
+@media(min-width:1360px){
  body.np-u-preview.np-u-argon-shell.np-u-native-series-rail .gbs2-world>.gbs-rail.reader-integrated-rail--compact
  .reader-rail-compact-tools>.gbs-theme-corner > :is(button.gb-icon,button.gb-save){
  color:#dfcbb0!important;background:transparent!important;opacity:1!important;
@@ -3063,4 +3063,92 @@ body.np-u-preview .np-u-central-contents .np-u-toc-subchapters a:hover{color:var
 @media(max-width:600px){
  body.np-u-preview.np-u-w40-space main.np-u-reader-main>:is(.np-u-central-overview,.np-u-central-contents){width:calc(100% - 26px)!important}
  body.np-u-preview .np-u-central-contents .np-u-toc-subchapters{margin-left:24px!important}
+}
+
+/* W55 desktop fit: keep the full follow-status label on its own row when
+   History and Library need more width than the status line can provide. */
+@media(min-width:1121px) and (max-width:1366px){
+ body.np-u-preview.np-u-argon-shell #npUniversalDemo.np-u-argon #npUResearch .np-u-research-follow{
+  flex-wrap:wrap!important;align-content:center!important;
+  height:auto!important;min-height:64px!important;max-height:none!important;
+ }
+ body.np-u-preview.np-u-argon-shell #npUniversalDemo.np-u-argon #npUResearch .np-u-context-actions{
+  flex:0 0 100%!important;
+ }
+}
+/* W55: the native History and Library actions stay in the existing follow row.
+   Keep this presentation in the ARGON source stylesheet, not consolidation. */
+body.np-u-preview #npUniversalDemo #npUResearch .np-u-research-follow{
+ display:flex!important;align-items:center!important;
+ justify-content:space-between!important;gap:8px!important;
+ min-height:31px!important;max-height:35px!important;
+ padding-left:12px!important;padding-right:12px!important;
+ box-sizing:border-box!important;
+}
+body.np-u-preview #npUniversalDemo #npUResearch #npUFollowChapter[hidden]{
+ display:none!important;
+}
+body.np-u-preview #npUniversalDemo #npUResearch .np-u-context-actions{
+ display:flex!important;align-items:center!important;justify-content:flex-end!important;
+ gap:3px!important;min-width:0!important;margin-left:auto!important;
+}
+body.np-u-preview #npUniversalDemo #npUResearch .np-u-context-actions
+ > :is(#npUHistoryButton,#npULibraryButton){
+ box-sizing:border-box!important;display:inline-flex!important;
+ position:static!important;inset:auto!important;z-index:auto!important;
+ flex:0 0 auto!important;width:auto!important;min-width:0!important;
+ max-width:none!important;height:30px!important;min-height:30px!important;
+ padding:4px 5px!important;margin:0!important;gap:4px!important;
+ align-items:center!important;justify-content:center!important;
+ border:0!important;border-radius:4px!important;
+ background:transparent!important;box-shadow:none!important;
+ color:var(--np-u-muted,#70675d)!important;
+ font:500 11px/1.1 system-ui,-apple-system,"Segoe UI",sans-serif!important;
+ cursor:pointer!important;
+}
+body.np-u-preview #npUniversalDemo #npUResearch .np-u-context-actions
+ > :is(#npUHistoryButton,#npULibraryButton):is(:hover,:focus-visible){
+ color:var(--np-u-ink,#251f1a)!important;background:rgba(128,101,71,.085)!important;
+}
+body.np-u-preview #npUniversalDemo #npUResearch .np-u-context-actions
+ > :is(#npUHistoryButton,#npULibraryButton):focus-visible{
+ outline:2px solid #9f7152!important;outline-offset:0!important;
+}
+body.np-u-preview #npUniversalDemo #npUResearch .np-u-context-action > svg{
+ display:block!important;position:static!important;inset:auto!important;
+ box-sizing:border-box!important;width:14px!important;height:14px!important;
+ min-width:14px!important;max-width:14px!important;flex:0 0 14px!important;
+ margin:0!important;transform:none!important;stroke-width:1.7!important;
+}
+body.np-u-preview #npUniversalDemo #npUResearch .np-u-context-word{
+ display:inline!important;white-space:nowrap!important;
+ font:inherit!important;color:inherit!important;
+}
+@media(max-width:359px){
+ body.np-u-preview #npUniversalDemo #npUResearch .np-u-context-action > svg{display:none!important}
+ body.np-u-preview #npUniversalDemo #npUResearch .np-u-context-actions{gap:0!important}
+ body.np-u-preview #npUniversalDemo #npUResearch .np-u-context-actions
+ > :is(#npUHistoryButton,#npULibraryButton){padding:4px 3px!important;font-size:10.5px!important}
+}
+/* Force safe separation despite small subpixel font-metric differences. */
+@media(min-width:1121px){
+ body.np-u-preview.np-u-argon-shell #npUniversalDemo.np-u-argon #npUResearch .np-u-research-follow{
+  gap:8px!important;padding-left:12px!important;padding-right:12px!important;
+ }
+}
+/* Keep History's disclosure below, not over, the responsive follow row. */
+@media(min-width:1121px) and (max-width:1366px){
+ body.np-u-preview #npUniversalDemo.np-u-argon #npUHistoryDrawer{
+  top:174px!important;right:12px!important;
+ }
+}
+@media(min-width:1367px){
+ body.np-u-preview #npUniversalDemo.np-u-argon #npUHistoryDrawer{
+  top:135px!important;right:12px!important;
+ }
+}
+@media(max-width:1120px){
+ body.np-u-preview #npUniversalDemo.np-u-argon #npUHistoryDrawer{
+  top:97px!important;right:12px!important;
+ }
 }

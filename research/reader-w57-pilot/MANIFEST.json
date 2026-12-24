@@ -8,8 +8,8 @@
     },
     {
       "name": "reader_argon_first.css",
-      "sha256": "035972797d59fec46cc903e0474a1ce742d1d41bc82b7b1f710f8e4d6a1ac9d4",
-      "bytes": 150734
+      "sha256": "f14b6a00bfde1dba330099d2a194f08fc058aa8bb965986745da66c7feb5ca36",
+      "bytes": 155078
     },
     {
       "name": "reader_editorial_refinement.css",
@@ -18,8 +18,8 @@
     },
     {
       "name": "reader_editorial_consolidation.css",
-      "sha256": "9e974d877ffe0a7f752c7d4f81617e5bd1e97048b51c84e526ae3edf505942a3",
-      "bytes": 8935
+      "sha256": "82111b9760f91c676a7cd5c30f568db3c515cb288ad528e0e7927993827f9129",
+      "bytes": 5617
     },
     {
       "name": "reader_editorial_w51.css",

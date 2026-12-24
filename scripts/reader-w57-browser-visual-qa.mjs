@@ -269,11 +269,26 @@ async function sectionFollowChecks(browser,name){
   if(fixture.suffix==='herm')assert.ok(actual.slice(1,-1).length>=2,'expected multiple interior visual groups');
   if(fixture.suffix==='gill'){
    const rail=await page.locator('.gbs-rail[data-reader-integrated-rail="series"]').elementHandle();
-   for(const width of [1359,1360,1121,fixture.width]){
+   item.followHistoryChecks=[];
+   for(const width of [1121,1280,1359,1360,1366,fixture.width]){
     await page.setViewportSize({width,height:900});
-    await page.waitForFunction(()=>document.querySelector('.gbs-rail')?.getBoundingClientRect().width>=290,null,{timeout:3000});
-    assert.ok(await rail.evaluate(el=>el.isConnected&&el.contains(document.querySelector('#railSettingsBtn'))&&
-     el.contains(document.querySelector('.gbs2-rprogress'))),'resize must preserve native rail and controls');
+    await page.waitForFunction(({width})=>{
+     const el=document.querySelector('.gbs-rail[data-reader-integrated-rail="series"]');
+     if(!el)return false;
+     const rect=el.getBoundingClientRect(),style=getComputedStyle(el);
+     const visible=style.display!=='none'&&style.visibility!=='hidden'&&rect.width>=290;
+     return width>=1360?visible:!visible;
+    },{width},{timeout:3000});
+    if(width>=1360)assert.ok(await rail.evaluate(el=>el.isConnected&&el.contains(document.querySelector('#railSettingsBtn'))&&
+     el.contains(document.querySelector('.gbs2-rprogress'))),'desktop rail must retain native controls');
+    const [follow,history]=await Promise.all([
+     page.locator('#npUFollowToggle').boundingBox(),page.locator('#npUHistoryButton').boundingBox()
+    ]);
+    assert.ok(follow&&history,'follow status and History action must remain visible at '+width+'px');
+    const overlap=Math.max(0,Math.min(follow.x+follow.width,history.x+history.width)-Math.max(follow.x,history.x))*
+     Math.max(0,Math.min(follow.y+follow.height,history.y+history.height)-Math.max(follow.y,history.y));
+    item.followHistoryChecks.push({width,overlapPx2:overlap,follow,history});
+    assert.ok(overlap<=0.5,'follow status overlaps History action at '+width+'px: '+JSON.stringify({follow,history,overlap}));
    }
    const toggle=page.locator('.gbs-rail [data-reader-rail-toggle]');
    await toggle.click();
