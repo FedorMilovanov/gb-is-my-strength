@@ -1358,6 +1358,7 @@ async function assertAtlasNavigation(page, viewport, screenshotPrefix) {
   });
   assert.deepEqual(anchorRects.map(item => item.id).sort(), ['adam', 'noah', 'abram', 'david', 'jesus'].sort(),
     'L0 compact card DOM must mount every story anchor');
+  console.log(`[genealogy L0 viewport] ${browserName} ${viewport.width}x${viewport.height}:`, JSON.stringify(anchorRects));
   const canvasRect = await app.locator('.genealogy-canvas').boundingBox();
   assert.ok(canvasRect, 'Genealogy canvas has no measurable viewport');
   for (const rect of anchorRects) {
