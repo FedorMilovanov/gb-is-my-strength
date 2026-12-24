@@ -574,6 +574,15 @@ html[data-reader-theme="dark"] body.np-u-preview.np-u-argon-shell.np-w57-ready{
  --np-u-ink:#ebe2d5;--np-u-muted:#c1b5a9;--np-u-rule:#47403a;
  --np-u-red:#d8b58a;--np-u-red-soft:#342a22;
 }
+/* Keep the floating Product Play speed list on the same Argon pane surface
+   when Research is either open or folded. Preserve native rate labels. */
+html.dark body.np-u-preview.np-w57-ready > .gbs-theme-corner .gb-ember-expand,
+html[data-reader-theme="dark"] body.np-u-preview.np-w57-ready > .gbs-theme-corner .gb-ember-expand{
+ background:var(--np-u-white);border-color:var(--np-u-rule);
+}
+html:not(.dark):not([data-reader-theme="dark"]) body.np-u-preview.np-w57-ready > .gbs-theme-corner .gb-ember-expand{
+ background:#fdfbf7!important;border-color:#ded8cf!important;
+}
 html.dark body.np-u-preview.np-w57-ready #npUniversalDemo .np-w57-note-preview,
 html[data-reader-theme="dark"] body.np-u-preview.np-w57-ready #npUniversalDemo .np-w57-note-preview{
  background:rgba(216,181,138,.09);

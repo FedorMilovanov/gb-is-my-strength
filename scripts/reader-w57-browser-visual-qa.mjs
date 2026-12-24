@@ -290,6 +290,13 @@ async function sectionFollowChecks(browser,name){
     item.followHistoryChecks.push({width,overlapPx2:overlap,follow,history});
     assert.ok(overlap<=0.5,'follow status overlaps History action at '+width+'px: '+JSON.stringify({follow,history,overlap}));
    }
+   // The native series rail returns at the frozen 1360px baseline.
+   await page.setViewportSize({width:1360,height:900});
+   await page.waitForFunction(()=>{
+    const el=document.querySelector('.gbs2-world > .gbs-rail[data-reader-integrated-rail="series"]');
+    const rect=el?.getBoundingClientRect(),style=el&&getComputedStyle(el);
+    return !!rect&&rect.width>=290&&style.display!=='none'&&style.visibility!=='hidden';
+   },null,{timeout:5000});
    const toggle=page.locator('.gbs-rail [data-reader-rail-toggle]');
    await toggle.click();
    await page.waitForSelector('.gbs-rail.reader-integrated-rail--compact .np-u-roman-shortcut:visible',{timeout:3000});
