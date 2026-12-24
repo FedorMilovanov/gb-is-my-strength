@@ -5,6 +5,9 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { chromium, webkit } from 'playwright';
+import browserRuntimeNoise from './lib/browser-runtime-noise.js';
+
+const { isTelemetryUrl } = browserRuntimeNoise;
 
 const ROOT = path.join(path.dirname(fileURLToPath(import.meta.url)), '..');
 const REPORT_DIR = path.join(ROOT, 'reports', 'interactive-audit');
@@ -99,6 +102,13 @@ async function runEngine(name, browserType) {
   // keep every first-party console error failing.
       const locationUrl = (message.location() || {}).url || '';
       if (/^https?:\/\/mc\.yandex\.(?:ru|com)\//i.test(locationUrl)) return;
+      // Preconnect failures are logged without a resource location (location()
+      // stays on the document), so the origin check above cannot see them; the
+      // telemetry URL travels inside the message text instead. Classify exactly
+      // that shape through the canonical telemetry URL check — first-party
+      // preconnect/console errors keep failing.
+      const preconnectTarget = /^Failed to preconnect to (\S+)/i.exec(text);
+      if (preconnectTarget && isTelemetryUrl(preconnectTarget[1])) return;
       if (name === 'webkit' && WEBKIT_IGNORED_CONSOLE_ERRORS.has(text)) return;
       runtimeErrors.push(`console:${text}`);
     });
