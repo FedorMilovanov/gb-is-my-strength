@@ -64,6 +64,7 @@ jobs:
         env:
           SOURCE_SHA: ${{ github.event.pull_request.head.sha || github.sha }}
           GENEALOGY_BROWSERS: chromium,webkit,firefox
+          HOME: /root
         run: node scripts/genealogy-browser-contract.mjs
 
       - name: Upload browser history evidence
