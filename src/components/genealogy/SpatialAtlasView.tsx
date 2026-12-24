@@ -304,13 +304,17 @@ export function SpatialAtlasView({
       else url.searchParams.delete('cluster');
       if (nav.level === 'l2' && nav.activePersonId) url.searchParams.set('person', nav.activePersonId);
       else url.searchParams.delete('person');
+      const savedIndex = window.history.state?.g09Spatial === true &&
+        Number.isInteger(window.history.state.index)
+        ? window.history.state.index as number
+        : 0;
       window.history.replaceState({
         g09Spatial: true,
-        index: 0,
+        index: savedIndex,
         nav,
         camera: cameraRef.current,
       }, '', url.toString());
-      historyIndexRef.current = 0;
+      historyIndexRef.current = savedIndex;
       if (nav.level === 'l2' && nav.activePersonId) {
         const initialPerson = persons.find(person => person.id === nav.activePersonId) ?? null;
         onSelectPerson(initialPerson, initialPerson?.id ?? null);
