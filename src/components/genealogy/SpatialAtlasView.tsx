@@ -289,7 +289,7 @@ export function SpatialAtlasView({
   useEffect(() => {
     if (nav.level !== 'l2' || !nav.activePersonId) return;
     const person = persons.find(item => item.id === nav.activePersonId);
-    if (person && (selected?.id !== person.id || activeId !== person.id)) {
+    if (person && !previousDrawerOpenRef.current && (selected?.id !== person.id || activeId !== person.id)) {
       onSelectPerson(person, person.id);
     }
   }, [nav.level, nav.activePersonId, persons, selected?.id, activeId, onSelectPerson]);
@@ -952,7 +952,7 @@ export function SpatialAtlasView({
       ) {
         pendingFocusRef.current =
           lastPersonOpenerRef.current ??
-          (next.level === 'l0' ? '[data-g09-anchor="adam"]' : '[data-g09-back]');
+          (next.level === 'l0' && nav.activePersonId ? `[data-g09-anchor="${CSS.escape(nav.activePersonId)}"]` : '[data-g09-back]');
       }
       lastPersonOpenerRef.current = null;
       setNav(next);
