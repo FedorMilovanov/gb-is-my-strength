@@ -8,8 +8,8 @@
     },
     {
       "name": "reader_argon_first.css",
-      "sha256": "f28b95c6531b4ba88b49f09cff27875bb07e9b06eeb59d38e3fa94b1a0a48747",
-      "bytes": 149362
+      "sha256": "9e823e17724aec38a8e333d1dac7f67bcabeb1a7a7a461fd0d18fb13462ffc65",
+      "bytes": 155060
     },
     {
       "name": "reader_editorial_refinement.css",
@@ -18,18 +18,18 @@
     },
     {
       "name": "reader_editorial_consolidation.css",
-      "sha256": "9e974d877ffe0a7f752c7d4f81617e5bd1e97048b51c84e526ae3edf505942a3",
-      "bytes": 8935
+      "sha256": "82111b9760f91c676a7cd5c30f568db3c515cb288ad528e0e7927993827f9129",
+      "bytes": 5617
     },
     {
       "name": "reader_editorial_w51.css",
-      "sha256": "a6ce7ddfd96add2b6abb9b3a7a0388d8048937d65f115430bb18fbd4bba8c80d",
-      "bytes": 22516
+      "sha256": "7aea5858665ba9bf15e8ce04cb9a00a306d3b149f0f60f528c6989e4b0b07424",
+      "bytes": 21438
     },
     {
       "name": "reader_w57.css",
-      "sha256": "44591c53f194a567f78735a68d8be1bfd2eaf7155c065e113d43c7e2e57198c4",
-      "bytes": 39130
+      "sha256": "bb1b9c8949c618b5918e68db1e994c491a0aad203b2fa55427d7ee2eb99b4a48",
+      "bytes": 42504
     },
     {
       "name": "reader_universal_contract.js",
@@ -38,8 +38,8 @@
     },
     {
       "name": "reader_universal_preview.js",
-      "sha256": "2a4776594bb285972625366a1152b4210ca11807e43d06ebad414a02d06f5073",
-      "bytes": 155620
+      "sha256": "50a73ae14894b22c7a1962a6ab3e6f3d6494c57115a08fbf7c6e7496432f92df",
+      "bytes": 157220
     },
     {
       "name": "reader_editorial_refinement.js",
@@ -58,8 +58,8 @@
     },
     {
       "name": "reader_w57_annotations.js",
-      "sha256": "24beacc679129b091235eb37153217bbdb554f1df6c6fd6e3d78b37bac10df9d",
-      "bytes": 34935
+      "sha256": "f0bf95df7feb0f10c117a0bacb8d5deea3acbda2d411ffd874c9cc547c405fe5",
+      "bytes": 33662
     }
   ],
   "normalization": "SHA-256 and UTF-8 byte counts from exact pilot sources; W94a W57 note editor concurrency guard and checksum reconciled. Screenshot/browser QA and canonical Product port still release HOLD. W121 removes old Learning UI declarations; no authored content, approved geometry or notes storage changed. W268 reconciles the cumulative candidate preview and lazy annotation owner hashes; not visual acceptance or production approval."

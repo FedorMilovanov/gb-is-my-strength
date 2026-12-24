@@ -138,8 +138,12 @@ async function getAction(page, action, identifier) {
   // Retain the previous stability contract, with the native compact footer's
   // existing 32px geometry distinguished from the 40px mobile/narrow target.
   await button.evaluate(async target=>{
-    const nativeWide=matchMedia('(min-width:1360px)').matches&&!!target.closest('.gbs-rail-foot');
-    const minimum=nativeWide?31.5:40;
+    // The compact native series rail owns its 32px footer actions at 1360px+.
+    // In the 1121–1359px midrange the same buttons move into ARGON's 44px
+    // utility slot while the series navigation rail stays hidden.
+    const nativeSeriesRail=!!target.closest('.gbs-rail-foot');
+    const midrangeUtility=!!target.closest('.np-u-narrow-series-actions');
+    const minimum=nativeSeriesRail?31.5:midrangeUtility?43.5:40;
     await new Promise((resolve,reject)=>{
       let previous=null,stable=0,ticks=0;
       const sample=()=>{
@@ -281,7 +285,13 @@ async function checkOne(browser, browserName, viewport, test) {
   for (const name of BROWSERS) {
     const engine = { chromium, webkit }[name];
     if (!engine) throw new Error('Unsupported browser: ' + name);
-    const browser = await engine.launch({ headless: true });
+    const browser = await engine.launch({
+      headless: true,
+      ...(name === 'chromium' && process.env.GB_CHROMIUM_EXECUTABLE_PATH ? {
+        executablePath: process.env.GB_CHROMIUM_EXECUTABLE_PATH,
+        args: ['--no-sandbox', '--no-zygote'],
+      } : {}),
+    });
     try {
       for (const width of OWNER_WIDTHS) results.push(await probeOwner(browser,name,width));
       if (!PROBE_ONLY) {

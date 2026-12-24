@@ -247,9 +247,9 @@ body.np-u-preview.np-u-argon-shell > .page-wrap{
  font-size:10px;background:var(--np-u-paper);
  border-color:var(--np-u-rule);
 }
-/* Original native Menu/Share/Print controls remain available in the ARGON rail.
-   Legacy Product shelf is hidden at every desktop width, whereas series
-   restores the same nodes to its native footer above the narrow breakpoint. */
+/* Original native Menu/Share/Print controls stay reachable in ARGON. The
+   midrange slot reuses the SAME series buttons while its native rail is
+   intentionally hidden below the frozen 1360px desktop baseline. */
 #npUniversalDemo.np-u-argon .np-u-narrow-series-actions{
  display:flex;flex:none;align-items:center;justify-content:center;gap:8px;
  padding:5px 2px;border-top:1px solid var(--np-u-rule);background:var(--np-u-paper);
@@ -395,7 +395,7 @@ body.np-u-preview.np-u-compact #npUniversalDemo.np-u-argon .np-u-narrow-series-a
  font-size:12px;line-height:1.45;padding:9px 0;color:var(--np-u-ink);
 }
 #npUniversalDemo.np-u-argon .np-u-source-note{
- padding:12px 6px 28px;color:var(--np-u-muted);
+ padding:10px 6px 8px;color:var(--np-u-muted);
  border-top:1px solid var(--np-u-rule);
 }
 #npUniversalDemo.np-u-argon .np-u-note-link,
@@ -591,10 +591,10 @@ body.np-u-preview.np-u-argon-shell .gbs2-world[data-gill-v16] article[data-reade
 /* W29: Restore the REAL pre-ARGON Product series navigation, including its
    Roman chapter cards, circular series progress and live section counter.
    Scope this solely to pages that actually carry Product's native rail.
-   On smaller widths keep the established Reader drawer and native TTS player. */
+   Keep the frozen desktop breakpoint at the pre-W58 W57 baseline (1360px). */
 @media screen and (min-width:1360px){
  body.np-u-preview.np-u-argon-shell.np-u-native-series-rail{
-  --np-u-left:min(328px,22vw)!important;
+  --np-u-left:clamp(292px,22vw,328px)!important;
  }
  /* Native folded rail: width and offset use the same actual 1100px paper maximum. */
  body.np-u-preview.np-u-argon-shell.np-u-native-series-rail:has(.gbs2-world.reader-integrated-world--compact){
@@ -979,8 +979,62 @@ body.np-u-preview.np-u-argon-shell .gbs2-world[data-gill-v16] article[data-reade
  padding:11px 12px 18px!important;overflow-y:auto!important;
  overscroll-behavior:contain;
 }
+#npUniversalDemo.np-u-argon .np-u-right-scroll{
+ --np-u-research-gap:9px;
+}
 #npUniversalDemo.np-u-argon :is(#npUSectionHost,#npUOtherHost){
- display:flex;flex-direction:column;gap:9px;
+ display:flex;flex-direction:column;gap:var(--np-u-research-gap,9px);
+}
+/* The notes and supplemental host are siblings, not children of the
+   section stack. Keep the same rhythm at nonempty group boundaries. */
+#npUniversalDemo.np-u-argon:not(.np-u-research-focused) .np-u-right-scroll > #npW57NotesDetails + #npUSectionHost:not(:empty),
+#npUniversalDemo.np-u-argon:not(.np-u-research-focused) .np-u-right-scroll > #npUSectionHost:not(:empty) + #npUOtherHost:not(:empty),
+#npUniversalDemo.np-u-argon:not(.np-u-research-focused) .np-u-right-scroll > #npW57NotesDetails + #npUSectionHost:empty + #npUOtherHost:not(:empty){
+ margin-block-start:var(--np-u-research-gap,9px);
+}
+/* Keep cards independently scrollable above the single movable quiz. */
+#npUniversalDemo.np-u-argon #npUResearch:has(> #gbAnalyticsStudy:not([hidden])) > .np-u-right-scroll{
+ min-height:0;padding-bottom:4px;
+}
+#npUniversalDemo.np-u-argon #npUResearch > #gbAnalyticsStudy{
+ margin: auto 0 0;min-width:0;
+ border:1px solid var(--np-u-rule);border-radius:8px;
+ background:var(--np-u-white);color:var(--np-u-ink);
+}
+#npUniversalDemo.np-u-argon #npUResearch > #gbAnalyticsStudy > summary{
+ min-height:48px;padding:10px 12px;gap:8px;
+ font:500 13px/1.4 'Source Sans 3',system-ui,sans-serif;
+ transition:background-color .18s ease,color .18s ease;
+ border-radius:7px;
+}
+#npUniversalDemo.np-u-argon #npUResearch > #gbAnalyticsStudy > summary > strong{
+ display:flex;align-items:center;gap:9px;min-width:0;
+ font:550 13px/1.4 'Source Sans 3',system-ui,sans-serif;
+}
+#npUniversalDemo.np-u-argon #gbAnalyticsStudy .gb-study-title-icon{
+ display:block;width:19px;height:19px;flex:0 0 19px;color:var(--np-u-red);
+}
+#npUniversalDemo.np-u-argon #gbAnalyticsStudyCount{
+ margin-inline-start:auto;font:500 11px/1.4 'Source Sans 3',system-ui,sans-serif;
+ color:var(--np-u-muted);opacity:1;
+}
+#npUniversalDemo.np-u-argon #npUResearch > #gbAnalyticsStudy > summary::after{
+ content:'';display:block;width:7px;height:7px;flex:0 0 7px;
+ margin-inline:3px 2px;border:solid currentColor;border-width:0 1px 1px 0;
+ transform:rotate(45deg);color:var(--np-u-muted);transition:transform .18s ease;
+}
+#npUniversalDemo.np-u-argon #npUResearch > #gbAnalyticsStudy[open] > summary::after{
+ transform:rotate(225deg);
+}
+#npUniversalDemo.np-u-argon #npUResearch > #gbAnalyticsStudy > summary:is(:hover,:focus-visible){
+ background:var(--np-u-red-soft);color:var(--np-u-red);
+}
+#npUniversalDemo.np-u-argon #npUResearch > #gbAnalyticsStudy > summary:focus-visible{
+ outline:2px solid var(--np-u-red);outline-offset:-3px;
+}
+@media(prefers-reduced-motion:reduce){
+ #npUniversalDemo.np-u-argon #gbAnalyticsStudy > summary,
+ #npUniversalDemo.np-u-argon #gbAnalyticsStudy > summary::after{transition:none}
 }
 /* Original ARGON independent research-window geometry and controls. */
 #npUniversalDemo.np-u-argon .np-u-research-module{
@@ -1142,14 +1196,14 @@ body.np-u-preview.np-u-argon-shell .gbs2-world[data-gill-v16] article[data-reade
 body.np-u-preview .np-u-central-overview,
 body.np-u-preview .np-u-central-contents{
  box-sizing:border-box;width:100%;max-width:100%;
- margin:24px 0 0!important;padding:0!important;
+ margin-block:24px 0!important;padding:0!important;
  background:transparent!important;color:var(--np-u-ink);
  border:0!important;border-top:1px solid var(--np-u-rule)!important;
  border-radius:0!important;box-shadow:none!important;
  font-family:'Source Sans 3',-apple-system,'Segoe UI',sans-serif;
 }
 body.np-u-preview .np-u-central-contents{
- margin:0 0 28px!important;border-top:0!important;
+ margin-block:0 28px!important;border-top:0!important;
  border-bottom:1px solid var(--np-u-rule)!important;
 }
 body.np-u-preview .np-u-central-overview>summary,
@@ -1328,13 +1382,37 @@ body.np-u-preview article[data-reader-projection] > .summary-card[hidden]{displa
 }
 #npUniversalDemo.np-u-argon .np-u-research-follow #npUFollowToggle{
  display:inline-flex;align-items:center;gap:7px;
- padding:1px 0 0;margin:0;border:0;background:transparent!important;
+ min-height:28px;padding:1px 0 0;margin:0;border:0;background:transparent!important;
  color:var(--np-u-muted);font:450 10px/1.35 'Source Sans 3',system-ui,sans-serif;
  cursor:pointer;
 }
+/* Optical alignment with the Source Sans 3 text line, without changing row geometry. */
+#npUniversalDemo.np-u-argon .np-u-research-follow #npUFollowToggle i{transform:translateY(2px)}
 #npUniversalDemo.np-u-argon .np-u-research-follow #npUFollowToggle[aria-pressed=false] i{background:var(--np-u-muted)}
 #npUniversalDemo.np-u-argon .np-u-research-follow #npUFollowToggle:is(:hover,:focus-visible){
  color:var(--np-u-red);
+}
+/* Compact, non-layout tooltip for the original follow control. */
+#npUniversalDemo.np-u-argon .np-u-research-follow{position:relative;overflow:visible}
+#npUniversalDemo.np-u-argon .np-u-follow-hint{
+ position:absolute;z-index:90;inset-inline-start:12px;top:calc(100% + 4px);
+ box-sizing:border-box;width:max-content;max-width:min(252px,calc(100% - 24px));
+ padding:9px 11px;border:1px solid var(--np-u-rule);border-radius:8px;
+ background:var(--np-u-white);color:var(--np-u-ink);
+ font:400 12px/1.45 'Source Sans 3',system-ui,sans-serif;
+ box-shadow:0 6px 20px rgba(45,34,25,.13);
+ opacity:0;visibility:hidden;pointer-events:none;transform:translateY(-3px);
+ transition:opacity .15s ease,transform .15s ease,visibility 0s linear .15s;
+}
+#npUniversalDemo.np-u-argon .np-u-research-follow:not([data-hint-dismissed]) #npUFollowToggle:is(:hover,:focus-visible)+.np-u-follow-hint{
+ opacity:1;visibility:visible;pointer-events:auto;transform:none;
+ transition-delay:.35s,.35s,.35s;
+}
+#npUniversalDemo.np-u-argon .np-u-research-follow:not([data-hint-dismissed]) .np-u-follow-hint:hover{
+ opacity:1;visibility:visible;pointer-events:auto;transform:none;transition-delay:0s;
+}
+@media(prefers-reduced-motion:reduce){
+ #npUniversalDemo.np-u-argon .np-u-follow-hint{transition:none;transform:none}
 }
 #npUniversalDemo.np-u-argon #npUNativeResearchActions .np-u-global-action-label{
  display:inline!important;position:static!important;
@@ -1413,6 +1491,24 @@ body.np-u-preview article[data-reader-projection] > .summary-card[hidden]{displa
 /* Real ARGON per-window pinning: independent from the global follow switch. */
 #npUniversalDemo.np-u-argon .np-u-research-module:has(> .np-u-module-pin)
  .np-u-window>summary{padding-right:132px!important}
+/* On compact desktop panels, keep both independent 44px controls and use
+   the second line for metadata instead of forcing the title into a column. */
+@media(min-width:1121px) and (max-width:1199px){
+ #npUniversalDemo.np-u-argon .np-u-research-module:has(> .np-u-module-pin) .np-u-window>summary{
+  display:grid;grid-template-columns:16px minmax(0,1fr);
+  grid-template-rows:auto auto;column-gap:5px;row-gap:0;align-content:center;
+  padding-left:9px!important;
+ }
+ #npUniversalDemo.np-u-argon .np-u-research-module:has(> .np-u-module-pin) .np-u-instrument-number{
+  grid-column:1;grid-row:1/3;align-self:center;width:16px;
+ }
+ #npUniversalDemo.np-u-argon .np-u-research-module:has(> .np-u-module-pin) summary strong{
+  grid-column:2;grid-row:1;line-height:1.2;
+ }
+ #npUniversalDemo.np-u-argon .np-u-research-module:has(> .np-u-module-pin) .np-u-window-meta{
+  grid-column:2;grid-row:2;margin:0;justify-self:start;line-height:1.2;
+ }
+}
 #npUniversalDemo.np-u-argon .np-u-research-module .np-u-module-pin{
  display:grid!important;place-items:center!important;
  position:absolute;z-index:3;top:2px;right:84px;
@@ -2546,23 +2642,20 @@ body.np-u-preview.np-u-argon-shell article[data-reader-projection] h1{
  }
  body.np-u-preview.np-u-native-product-actions > .gbs-theme-corner.np-u-product-native-floating .gbs-rail-spdbadge{
   display:grid!important;position:absolute!important;box-sizing:border-box!important;
-  top:18px!important;right:0!important;left:auto!important;bottom:0!important;
-  width:max-content!important;min-width:18px!important;height:14px!important;
-  padding:2.2px 3px 0!important;
-  background:#1a1a1a!important;color:#fdfcf9!important;
-  border:0!important;border-radius:999px!important;
-  box-shadow:0 2px 6px rgba(0,0,0,.28)!important;
+  inset:auto -3px -1px auto!important;translate:50% 0!important;
+  width:max-content!important;min-width:20px!important;height:15px!important;
+  padding:0 4px!important;place-items:center!important;
+  background:#262321!important;color:#fffdf9!important;
+  border:0!important;border-radius:999px!important;box-shadow:none!important;
   font-family:"Source Sans 3",system-ui,sans-serif!important;
-  font-size:8px!important;font-weight:800!important;line-height:8px!important;
+  font-size:9px!important;font-weight:700!important;line-height:15px!important;
+  font-variant-numeric:lining-nums tabular-nums!important;
+  font-feature-settings:"lnum" 1,"tnum" 1,"onum" 0!important;
   text-align:center!important;z-index:3!important;pointer-events:none!important;
  }
- /* Product's DARK badge is gold, not the light theme's dark pill.
-    The original rule was lost when the Product node moved out of .gbs2-world. */
  html[data-reader-theme="dark"] body.np-u-preview.np-u-native-product-actions
   > .gbs-theme-corner.np-u-product-native-floating .gbs-rail-spdbadge{
-  background:linear-gradient(135deg,#b8936a,#eed093)!important;
-  color:#14171c!important;
-  box-shadow:0 2px 8px rgba(216,176,104,.3)!important;
+  background:#893c46!important;color:#fff8ef!important;
  }
  body.np-u-preview.np-u-native-product-actions > .gbs-theme-corner .np-u-global-action-label{
   display:none!important;
@@ -2627,69 +2720,6 @@ body.np-u-preview.np-u-argon-shell article[data-reader-projection] h1{
  body.np-u-preview.np-u-native-product-actions:has(> #gbFloatingControls.np-u-native-legacy-float)
   #npUniversalDemo.np-u-argon #npUResearch .np-u-right-scroll{
   margin-top:0!important;
- }
-}
-
-/* W37: authentic Product I-IV and progress (same DOM nodes), only when
-   1121..1359px ARGON has replaced the full Product rail. */
-
-@media(min-width:1121px) and (max-width:1359px){
- body.np-u-preview #npUniversalDemo.np-u-argon #npUOutline>.np-u-series-progress-slot{
-  box-sizing:border-box;display:flex;align-items:center;
-  width:100%;min-height:65px;padding:9px 12px;flex:0 0 auto;
- }
- body.np-u-preview #npUniversalDemo.np-u-argon #npUOutline .np-u-series-progress-slot>.gbs2-rprogress{
-  box-sizing:border-box;display:flex!important;align-items:center;gap:10px!important;
-  padding:0!important;margin:0!important;min-height:44px;width:100%;
-  opacity:1!important;background:transparent!important;border:none!important;
- }
- body.np-u-preview #npUniversalDemo.np-u-argon #npUOutline .np-u-series-progress-slot .gbs2-ring{
-  box-sizing:border-box;display:grid!important;place-items:center;position:relative!important;
-  flex:0 0 44px;width:44px;height:44px;
- }
- body.np-u-preview #npUniversalDemo.np-u-argon #npUOutline .np-u-series-progress-slot .gbs2-ring svg{width:44px!important;height:44px!important;display:block!important}
- body.np-u-preview #npUniversalDemo.np-u-argon #npUOutline .np-u-series-progress-slot .gbs2-ring circle{
-  fill:none!important;stroke-width:4px!important;stroke-linecap:round!important;
- }
- body.np-u-preview #npUniversalDemo.np-u-argon #npUOutline .np-u-series-progress-slot .gbs2-ring circle.t{stroke:var(--np-u-rule)!important}
- body.np-u-preview #npUniversalDemo.np-u-argon #npUOutline .np-u-series-progress-slot .gbs2-ring circle.f{stroke:var(--np-u-red)!important}
- body.np-u-preview #npUniversalDemo.np-u-argon #npUOutline .np-u-series-progress-slot .gbs2-ring b{
-  position:absolute!important;inset:0!important;display:grid!important;place-items:center!important;
-  color:var(--np-u-red)!important;font:700 11px/1 "Source Sans 3",sans-serif!important;
- }
- body.np-u-preview #npUniversalDemo.np-u-argon #npUOutline .np-u-series-progress-slot>.gbs2-rprogress>div:not(.gbs2-ring){
-  display:grid;gap:3px;color:var(--np-u-ink);min-width:0;
-  font:500 11px/1.4 "Source Sans 3",sans-serif;
- }
- body.np-u-preview #npUniversalDemo.np-u-argon #npUOutline .np-u-series-progress-slot>.gbs2-rprogress>div:not(.gbs2-ring) small{
-  font:600 10px/1.3 "Source Sans 3",sans-serif!important;color:var(--np-u-muted)!important;
- }
- body.np-u-preview.np-u-compact #npUniversalDemo.np-u-argon #npUOutline>.np-u-series-progress-slot{
-  width:48px!important;min-height:60px!important;padding:8px 2px!important;justify-content:center;
- }
- body.np-u-preview.np-u-compact #npUniversalDemo.np-u-argon #npUOutline .np-u-series-progress-slot>.gbs2-rprogress{
-  width:44px!important;min-height:44px!important;
- }
- body.np-u-preview.np-u-compact #npUniversalDemo.np-u-argon #npUOutline .np-u-series-progress-slot>.gbs2-rprogress>div:not(.gbs2-ring){display:none!important}
- body.np-u-preview.np-u-compact #npUniversalDemo.np-u-argon .np-u-rail-spine{
-   align-items:center!important;justify-content:flex-start!important;gap:9px!important;
-   padding:10px 2px 80px!important;overflow-y:auto!important;
- }
- body.np-u-preview.np-u-compact #npUniversalDemo.np-u-argon .np-u-rail-spine:has(>.np-u-native-roman-compact)>.np-u-spine-line,
- body.np-u-preview.np-u-compact #npUniversalDemo.np-u-argon .np-u-rail-spine:has(>.np-u-native-roman-compact)>.np-u-spine-item{display:none!important}
- body.np-u-preview.np-u-compact #npUniversalDemo.np-u-argon .np-u-rail-spine>.np-u-native-roman-compact{
-   display:flex!important;position:relative!important;flex-direction:column!important;
-   align-items:center!important;gap:9px!important;width:44px!important;padding:0!important;
- }
- body.np-u-preview.np-u-compact #npUniversalDemo.np-u-argon .np-u-rail-spine>.np-u-native-roman-compact .np-u-roman-shortcut{
-  display:grid!important;place-items:center!important;width:40px!important;min-width:40px!important;
-  height:40px!important;min-height:40px!important;border:1px solid rgba(173,115,66,.46)!important;
-  border-radius:9px!important;background:rgba(139,94,60,.09)!important;
-  color:var(--np-u-red)!important;text-decoration:none!important;
-  font:italic 700 15px/1 Georgia,serif!important;
- }
- body.np-u-preview.np-u-compact #npUniversalDemo.np-u-argon .np-u-rail-spine>.np-u-native-roman-compact .np-u-roman-shortcut[aria-current="page"]{
-  background:var(--np-u-red)!important;border-color:var(--np-u-red)!important;color:white!important;
  }
 }
 
@@ -2807,6 +2837,18 @@ body.np-u-preview.np-u-argon-shell article[data-reader-projection] h1{
   border-color:#46444a!important;
   box-shadow:0 12px 30px rgba(0,0,0,.42)!important;
  }
+ body.np-u-preview.np-u-inline-header-actions
+  > :is(.gbs-theme-corner.np-u-product-native-floating,#gbFloatingControls.np-u-native-legacy-float)
+  .gb-ember-wrap > .gb-ember-expand [data-speed]{
+  font-variant-numeric:lining-nums tabular-nums!important;
+  font-feature-settings:"lnum" 1,"tnum" 1,"onum" 0!important;
+ }
+ html[data-reader-theme="dark"] body.np-u-preview.np-u-inline-header-actions
+  > :is(.gbs-theme-corner.np-u-product-native-floating,#gbFloatingControls.np-u-native-legacy-float)
+  .gb-ember-wrap > .gb-ember-expand [data-speed][aria-checked="true"]{
+  background:#79343e!important;color:#fff8ef!important;
+  box-shadow:none!important;border-color:transparent!important;
+ }
 }
 
 /* W40 shared geometry: true semantic containment, never clip whole page. */
@@ -2890,6 +2932,7 @@ body.np-u-preview.np-u-w40-space .gbs2-world > .gbs-rail{box-shadow:none!importa
    share clamp(22px,2.7vw,38px); one divider instead of stacked lines. */
 @media (min-width:1121px){
  body.np-u-preview.np-u-w40-space .gbs2-world>.page-wrap>nav.breadcrumb{
+  display:inline-flex!important;flex-wrap:wrap;
   margin-left:clamp(22px,2.7vw,38px)!important;
   margin-right:clamp(22px,2.7vw,38px)!important;
   max-width:calc(100% - 76px);
@@ -3020,4 +3063,92 @@ body.np-u-preview .np-u-central-contents .np-u-toc-subchapters a:hover{color:var
 @media(max-width:600px){
  body.np-u-preview.np-u-w40-space main.np-u-reader-main>:is(.np-u-central-overview,.np-u-central-contents){width:calc(100% - 26px)!important}
  body.np-u-preview .np-u-central-contents .np-u-toc-subchapters{margin-left:24px!important}
+}
+
+/* W55 desktop fit: keep the full follow-status label on its own row when
+   History and Library need more width than the status line can provide. */
+@media(min-width:1121px) and (max-width:1366px){
+ body.np-u-preview.np-u-argon-shell #npUniversalDemo.np-u-argon #npUResearch .np-u-research-follow{
+  flex-wrap:wrap!important;align-content:center!important;
+  height:auto!important;min-height:64px!important;max-height:none!important;
+ }
+ body.np-u-preview.np-u-argon-shell #npUniversalDemo.np-u-argon #npUResearch .np-u-context-actions{
+  flex:0 0 100%!important;
+ }
+}
+/* W55: the native History and Library actions stay in the existing follow row.
+   Keep this presentation in the ARGON source stylesheet, not consolidation. */
+body.np-u-preview #npUniversalDemo #npUResearch .np-u-research-follow{
+ display:flex!important;align-items:center!important;
+ justify-content:space-between!important;gap:8px!important;
+ min-height:31px!important;max-height:35px!important;
+ padding-left:12px!important;padding-right:12px!important;
+ box-sizing:border-box!important;
+}
+body.np-u-preview #npUniversalDemo #npUResearch #npUFollowChapter[hidden]{
+ display:none!important;
+}
+body.np-u-preview #npUniversalDemo #npUResearch .np-u-context-actions{
+ display:flex!important;align-items:center!important;justify-content:flex-end!important;
+ gap:3px!important;min-width:0!important;margin-left:auto!important;
+}
+body.np-u-preview #npUniversalDemo #npUResearch .np-u-context-actions
+ > :is(#npUHistoryButton,#npULibraryButton){
+ box-sizing:border-box!important;display:inline-flex!important;
+ position:static!important;inset:auto!important;z-index:auto!important;
+ flex:0 0 auto!important;width:auto!important;min-width:0!important;
+ max-width:none!important;height:30px!important;min-height:30px!important;
+ padding:4px 5px!important;margin:0!important;gap:4px!important;
+ align-items:center!important;justify-content:center!important;
+ border:0!important;border-radius:4px!important;
+ background:transparent!important;box-shadow:none!important;
+ color:var(--np-u-muted,#70675d)!important;
+ font:500 11px/1.1 system-ui,-apple-system,"Segoe UI",sans-serif!important;
+ cursor:pointer!important;
+}
+body.np-u-preview #npUniversalDemo #npUResearch .np-u-context-actions
+ > :is(#npUHistoryButton,#npULibraryButton):is(:hover,:focus-visible){
+ color:var(--np-u-ink,#251f1a)!important;background:rgba(128,101,71,.085)!important;
+}
+body.np-u-preview #npUniversalDemo #npUResearch .np-u-context-actions
+ > :is(#npUHistoryButton,#npULibraryButton):focus-visible{
+ outline:2px solid #9f7152!important;outline-offset:0!important;
+}
+body.np-u-preview #npUniversalDemo #npUResearch .np-u-context-action > svg{
+ display:block!important;position:static!important;inset:auto!important;
+ box-sizing:border-box!important;width:14px!important;height:14px!important;
+ min-width:14px!important;max-width:14px!important;flex:0 0 14px!important;
+ margin:0!important;transform:none!important;stroke-width:1.7!important;
+}
+body.np-u-preview #npUniversalDemo #npUResearch .np-u-context-word{
+ display:inline!important;white-space:nowrap!important;
+ font:inherit!important;color:inherit!important;
+}
+@media(max-width:359px){
+ body.np-u-preview #npUniversalDemo #npUResearch .np-u-context-action > svg{display:none!important}
+ body.np-u-preview #npUniversalDemo #npUResearch .np-u-context-actions{gap:0!important}
+ body.np-u-preview #npUniversalDemo #npUResearch .np-u-context-actions
+ > :is(#npUHistoryButton,#npULibraryButton){padding:4px 3px!important;font-size:10.5px!important}
+}
+/* Force safe separation despite small subpixel font-metric differences. */
+@media(min-width:1121px){
+ body.np-u-preview.np-u-argon-shell #npUniversalDemo.np-u-argon #npUResearch .np-u-research-follow{
+  gap:8px!important;padding-left:12px!important;padding-right:12px!important;
+ }
+}
+/* Keep History's disclosure below, not over, the responsive follow row. */
+@media(min-width:1121px) and (max-width:1366px){
+ body.np-u-preview #npUniversalDemo.np-u-argon #npUHistoryDrawer{
+  top:174px!important;right:12px!important;
+ }
+}
+@media(min-width:1367px){
+ body.np-u-preview #npUniversalDemo.np-u-argon #npUHistoryDrawer{
+  top:135px!important;right:12px!important;
+ }
+}
+@media(max-width:1120px){
+ body.np-u-preview #npUniversalDemo.np-u-argon #npUHistoryDrawer{
+  top:97px!important;right:12px!important;
+ }
 }

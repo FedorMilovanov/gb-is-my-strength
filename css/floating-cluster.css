@@ -261,6 +261,7 @@ html.dark .gb-theme-toggle .theme-icon-moon { opacity: 1; transform: rotate(0) s
   isolation: isolate;
   cursor: pointer;
   color: var(--color-text, #1a1a1a);
+  --gb-play-emphasis: drop-shadow(0 0 7px color-mix(in srgb, var(--color-accent-gold-bright, #d8aa6d) 42%, transparent));
   width: var(--ember-size);
   height: var(--ember-size);
   border-radius: 50%;
@@ -418,8 +419,11 @@ html.dark .gb-theme-toggle .theme-icon-moon { opacity: 1; transform: rotate(0) s
   50%      { opacity: 0.5; }
 }
 
-/* One dark-theme accent; glow stays within ::before and the SVG progress ring. */
+/* One ink color for the glyph and progress. Keep feedback inside the ring,
+   including hover, rate selection and playback. Preserve the focus outline. */
+html.dark .gb-ember::before { background: rgb(238 208 147 / 10%); }
 html.dark .gb-ember {
+  --gb-play-emphasis: none;
   --ring-color: #eed093;
   color: #eed093;
   box-shadow: none;
@@ -1018,7 +1022,7 @@ html.dark [data-gill-v16] .gbs-rail-playwrap .gbs-rail-ember{--ring-color:var(--
 html.dark [data-gill-v16] .gbs-rail-spdbadge{
   background:linear-gradient(135deg,var(--color-accent-gold,#b8936a),#eed093);
   color:#0e1116;
-  box-shadow:0 2px 8px rgba(216,176,104,.3);
+  box-shadow:none;
 }
 /* Tiny confirmation bounce on value change — same spring timing the site
    already uses for the Save-button bump (gb-save-bounce), so it feels like
@@ -3196,6 +3200,32 @@ html.dark [data-gill-v16] .mobile-top-bar {
    already-synced static root HTML because JS upgrades the old markup at runtime.
    ========================================================= */
 
+/* Dual-progress paint follows the native Gill bar, not the legacy 960px layout.
+   Keep the inner article color distinct from the outer series color in both themes. */
+@media screen and (max-width: 84.999em) {
+  :root {
+    --gill-ring-series: #7d5a2f;
+    --gill-mobile-track: rgba(125,90,47,.24);
+    --gill-ring-article: #9c3a3a;
+  }
+  html.dark {
+    --gill-ring-series: #eed093;
+    --gill-mobile-track: rgba(238,208,147,.22);
+    --gill-ring-article: #e2735c;
+  }
+  [data-gill-v16] .bar-series-track,
+  [data-gill-v16] .bar-series-fill,
+  [data-gill-v16] .bar-progress-track,
+  [data-gill-v16] .bar-progress-fill {
+    fill: none;
+    transform-origin: center;
+  }
+  [data-gill-v16] .bar-series-track { stroke: var(--gill-mobile-track); stroke-width: 1.7; opacity: .8; }
+  [data-gill-v16] .bar-series-fill { stroke: var(--gill-mobile-bar-gold, var(--gill-ring-series)); stroke-width: 1.9; stroke-linecap: round; transition: stroke-dashoffset .24s linear; }
+  [data-gill-v16] .bar-progress-track { stroke: var(--gill-mobile-track); stroke-width: 2.6; opacity: .85; }
+  [data-gill-v16] .bar-progress-fill { stroke: var(--gill-ring-article); stroke-width: 2.8; stroke-linecap: round; transition: stroke-dashoffset .15s linear; }
+}
+
 @media screen and (max-width: 960px) {
   :root {
     --gill-mobile-bar-h: 56px;
@@ -3205,15 +3235,8 @@ html.dark [data-gill-v16] .mobile-top-bar {
     --gill-mobile-bar-ink: #241b15;
     --gill-mobile-bar-muted: rgba(55, 45, 34, .74);
     --gill-mobile-bar-accent: #742525;
-    --gill-mobile-bar-gold: #7d5a2f;
-    --gill-mobile-track: rgba(125,90,47,.24);
+    --gill-mobile-bar-gold: var(--gill-ring-series);
     --gill-mobile-fill: linear-gradient(90deg, #7d5a2f, #b8936a);
-    /* Кольцо dual-progress: статья (внутр.) и серия (внешн.) должны
-       различаться визуально — --gill-mobile-bar-accent/-gold СОВПАДАЮТ
-       в dark (см. ниже), поэтому для колец нужен отдельный, реально
-       различимый в обеих темах паричик цветов, а не переиспользование
-       этих двух токенов «как есть». */
-    --gill-ring-article: #9c3a3a;
   }
 
   html.dark {
@@ -3223,10 +3246,8 @@ html.dark [data-gill-v16] .mobile-top-bar {
     --gill-mobile-bar-ink: #f5ead7;
     --gill-mobile-bar-muted: rgba(245, 234, 215, .74);
     --gill-mobile-bar-accent: #eed093;
-    --gill-mobile-bar-gold: #eed093;
-    --gill-mobile-track: rgba(238,208,147,.22);
+    --gill-mobile-bar-gold: var(--gill-ring-series);
     --gill-mobile-fill: linear-gradient(90deg, #eed093, #c59b58);
-    --gill-ring-article: #e2735c;
   }
 
   :root { --gill-mobile-topbar-h: 58px; }
@@ -3473,17 +3494,6 @@ html.dark [data-gill-v16] .mobile-top-bar {
     transform: rotate(-90deg);
     overflow: visible;
   }
-  [data-gill-v16] .bar-series-track,
-  [data-gill-v16] .bar-series-fill,
-  [data-gill-v16] .bar-progress-track,
-  [data-gill-v16] .bar-progress-fill {
-    fill: none;
-    transform-origin: center;
-  }
-  [data-gill-v16] .bar-series-track { stroke: var(--gill-mobile-track); stroke-width: 1.7; opacity: .8; }
-  [data-gill-v16] .bar-series-fill { stroke: var(--gill-mobile-bar-gold); stroke-width: 1.9; stroke-linecap: round; transition: stroke-dashoffset .24s linear; }
-  [data-gill-v16] .bar-progress-track { stroke: var(--gill-mobile-track); stroke-width: 2.6; opacity: .85; }
-  [data-gill-v16] .bar-progress-fill { stroke: var(--gill-ring-article); stroke-width: 2.8; stroke-linecap: round; transition: stroke-dashoffset .15s linear; }
   [data-gill-v16] .bar-progress-text {
     /* Preserve accessible progress text without displaying duplicate numerals. */
     position: absolute;
@@ -4707,7 +4717,7 @@ html.dark [data-gill-v16] .mobile-top-bar {
 /* rail-foot gear shows only on desktop (mobile bar has its own gear, hidden on
    desktop via .mobile-*-bar display:none in the same breakpoint). */
 @media (max-width: 84.999em) {
-  [data-gill-v16] #railSettingsBtn { display: none; }
+  body:not(.np-u-native-series-rail) [data-gill-v16] #railSettingsBtn { display: none; }
 }
 
 /* =========================================================
@@ -4745,12 +4755,8 @@ html.dark [data-gill-v16] .mobile-top-bar {
   0%, 100% { filter: drop-shadow(0 0 0 rgba(184,137,74,0)); }
   50%      { filter: drop-shadow(0 0 5px rgba(184,137,74,.38)); }
 }
-@keyframes gbEmberBreathDark {
-  0%, 100% { filter: drop-shadow(0 0 0 rgba(216,170,109,0)); }
-  50%      { filter: drop-shadow(0 0 7px rgba(216,170,109,.5)); }
-}
-.gb-ember[data-state="playing"] { animation: gbEmberBreath 2.8s ease-in-out infinite; }
-html.dark .gb-ember[data-state="playing"] { animation: gbEmberBreathDark 2.8s ease-in-out infinite; }
+/* Night playback is indicated by the real progress arc, never a pulsing halo. */
+:where(html:not(.dark)) .gb-ember[data-state="playing"] { animation: gbEmberBreath 2.8s ease-in-out infinite; }
 @media (prefers-reduced-motion: reduce) {
   .gb-ember[data-state="playing"],
   .gb-ember[data-state="playing"] .gb-ember__pause,
@@ -5173,14 +5179,14 @@ html.dark .gb-ember-wrap > .gb-ember-speed-echo {
   background: linear-gradient(135deg, var(--color-accent-gold, #b8936a), #eed093);
   border-color: rgba(255,255,255,.16);
   color: #0e1116;
-  box-shadow: 0 2px 8px rgba(216,176,104,.27);
+  box-shadow: none;
 }
 /* Reserve the luminous emphasis for a real interactive state, not idle. */
 .gb-ember-wrap > .gb-ember[data-state="playing"],
 .gb-ember-wrap > .gb-ember[data-state="paused"],
 .gb-ember-wrap > .gb-ember[data-speed-confirm="true"],
 .gb-ember-wrap:has(> .gb-ember-expand.is-open) > .gb-ember {
-  filter: drop-shadow(0 0 7px color-mix(in srgb, var(--color-accent-gold-bright, #d8aa6d) 42%, transparent));
+  filter: var(--gb-play-emphasis);
 }
 :where(.gb-ember-expand__btn.is-active,
        .mobile-speed[aria-checked="true"],
@@ -5196,8 +5202,8 @@ html.dark .gb-ember-wrap > .gb-ember-speed-echo {
    retaining their inline slot-swaps rather than a bloom pill. */
 :where([data-gb-speed-custom], [data-fc-speed-mode="inline"])
   .gb-ember:is([data-state="playing"], [data-state="paused"], [data-speed-confirm="true"]) {
-  filter: drop-shadow(0 0 7px color-mix(in srgb, var(--color-accent-gold-bright, #d8aa6d) 42%, transparent));
+  filter: var(--gb-play-emphasis);
 }
 :where([data-gb-speed-custom], [data-fc-speed-mode="inline"]).speed-open .gb-ember {
-  filter: drop-shadow(0 0 7px color-mix(in srgb, var(--color-accent-gold-bright, #d8aa6d) 42%, transparent));
+  filter: var(--gb-play-emphasis);
 }

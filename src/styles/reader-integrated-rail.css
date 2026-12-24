@@ -6,7 +6,7 @@
  */
 .reader-rail-fold-toggle{display:none}
 .reader-rail-compact-tools{display:none}
-@media screen and (min-width:1360px) {
+@media screen and (min-width:1121px) {
   .gbs2-world[data-gill-v16] > .gbs-rail[data-reader-integrated-rail],
   body.gbs-world .gbs2-world > .gbs2-rail[data-reader-integrated-rail]{
     position:fixed;

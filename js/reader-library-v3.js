@@ -2,7 +2,7 @@
 'use strict';
 
 // Canonical js/ asset path keeps source revision auditing and Node contracts aligned.
-import { KEYS, cap, cleanPath, parse, objectMap, exact, mutateResearch, updateProgress, warmReadingProgress } from '../js/reader-library-research-core.js?v=cf9c70ad';
+import { KEYS, cap, cleanPath, parse, objectMap, exact, mutateResearch, updateProgress, warmReadingProgress } from '../js/reader-library-research-core.js?v=1ab03704';
 
 function changeReading(map,key,state,title,at) {
   const old=Object.hasOwn(map,key)?map[key]:{};
@@ -610,24 +610,25 @@ export function createLibraryResearch({ overlay, getItems, notify, refresh, isOp
   function renderGroups(items, search) {
     const groups = new Map();
     for (const item of orderItems(items)) {
-      const path = cleanPath(item.url) || item.title;
-      if (!groups.has(path)) groups.set(path, []);
-      groups.get(path).push(item);
+      const path = cleanPath(item.url);
+      const key = path ? 'path:' + path : 'orphan:' + item.title;
+      if (!groups.has(key)) groups.set(key, {path, entries: []});
+      groups.get(key).entries.push(item);
     }
     const fragment = document.createDocumentFragment();
-    for (const [path, entries] of groups) {
+    for (const {path, entries} of groups.values()) {
       const section = node('section', 'gb-hl-source-group');
       const header = node('header', 'gb-hl-source-header');
       header.append(node('strong', 'gb-hl-source-title', entries[0].title));
       header.append(node('span', 'gb-hl-source-count', entries.length + ' записей'));
       const actions = node('div', 'gb-hl-source-actions');
-      if (path.startsWith('/')) {
+      if (path) {
         const link = node('a', 'gb-hl-mini', 'К статье');
         link.href = path; actions.append(link);
+        const state = reading[path]?.state;
+        actions.append(btn(state === 'reading' ? 'Прочитано' : 'Читаю', state === 'reading' ? 'finish-reading' : 'start-reading', path));
+        if (state === 'reading') actions.append(btn('Не интересно', 'dismiss-reading', path));
       }
-      const state = reading[path]?.state;
-      actions.append(btn(state === 'reading' ? 'Прочитано' : 'Читаю', state === 'reading' ? 'finish-reading' : 'start-reading', path));
-      if (state === 'reading') actions.append(btn('Не интересно', 'dismiss-reading', path));
       header.append(actions); section.append(header);
       const body = node('div', 'gb-hl-source-entries');
       entries.forEach((entry) => { const card = renderItem(entry, new Set());

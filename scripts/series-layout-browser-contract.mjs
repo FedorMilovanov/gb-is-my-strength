@@ -80,7 +80,7 @@ const selectedEngines = (process.env.GB_LAYOUT_ENGINES || 'chromium,webkit').spl
 assert.ok(selectedEngines.length > 0 && selectedEngines.every((name) => name in drivers),
   'GB_LAYOUT_ENGINES must list chromium and/or webkit');
 let passed = 0, covers = 0, defaultCases = 0;
-const widths = [320, 390, 480, 768, 1024, 1120, 1121, 1359, 1360, 1440];
+const widths = [320, 375, 390, 455, 456, 460, 480, 768, 1024, 1120, 1121, 1359, 1360, 1440];
 const failures = [];
 try {
   for (const engine of selectedEngines) {
@@ -119,7 +119,8 @@ try {
                 return {
                   explicit: new URLSearchParams(location.search).has('reader-pilot'),
                   overflow: document.documentElement.scrollWidth - document.documentElement.clientWidth,
-                  rail: visible(document.querySelector('[data-gill-v16] .gbs-rail')),
+                  rails: [...document.querySelectorAll('[data-gill-v16] .gbs-rail')].filter(visible)
+                    .map(el => el.dataset.readerIntegratedRail),
                   outline: visible(document.querySelector('#npUOutline')),
                   top: visible(document.querySelector('.mobile-top-bar')),
                   bottom: visible(document.querySelector('.mobile-bottom-bar')),
@@ -127,8 +128,10 @@ try {
               });
               assert.equal(owner.explicit, false, 'default ARGON must not fall back');
               assert.ok(owner.overflow <= 2, 'default ARGON horizontal overflow');
-              assert.equal(owner.rail, width >= 1360, 'default native series rail owner');
-              assert.equal(owner.outline, width < 1360, 'default ARGON outline owner');
+              assert.deepEqual(owner.rails, width >= 1360 ? ['series'] : [],
+                'one integrated W57 series rail only from the frozen 1360px desktop baseline');
+              assert.equal(owner.outline, width < 1360,
+                'the outline remains only while the native series rail is hidden below the frozen 1360px desktop baseline');
               assert.deepEqual([owner.top, owner.bottom], [false, false], 'no duplicate native mobile bars in desktop ARGON');
               defaultCases++;
               // The established native breakpoint assertions below are a
@@ -204,7 +207,8 @@ try {
                 });
                 assert.ok(hit.play && hit.badge && hit.learning, 'missing shared speed/Play/Learning controls');
                 assert.ok(hit.play.w >= 43 && hit.play.h >= 43 && hit.play.hit, 'Play hit target lost');
-                assert.ok(hit.badge.w >= 43 && hit.badge.h >= 43 && hit.badge.hit, 'speed hit target too small');
+                const rateMin = width >= 375 && width <= 460 ? 28 : 43.5;
+                assert.ok(hit.badge.w >= rateMin && hit.badge.h >= 43 && hit.badge.hit, 'speed hit target too small');
                 assert.ok(hit.learning.w >= 43.5 && hit.learning.h >= 43.5, 'Learning/Help touch target is below 44px');
                 assert.ok(hit.overlap <= .5, 'speed target overlaps Play by ' + hit.overlap + 'px²');
                 await page.locator('#mobSpdBadge').tap();

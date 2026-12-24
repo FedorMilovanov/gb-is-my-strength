@@ -179,7 +179,10 @@ jobs:
   browser-contract:
     name: Chromium + Firefox + WebKit Reader controls and real-asset contracts
     runs-on: ubuntu-latest
-    timeout-minutes: 60
+    # The exact-head browser matrix exercises all three engines, a large set
+    # of independent routes/viewports, and real-asset visual evidence. Keep the
+    # full evidence run intact instead of timing out the final cross-engine pass.
+    timeout-minutes: 90
     steps:
       - name: Checkout exact tested commit
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
@@ -292,23 +295,57 @@ jobs:
           set -o pipefail
           node scripts/reader-gill-wholepage-browser-contract.mjs 2>&1 | tee reports/reader-gill-wholepage-browser-contract.log
 
-      - name: Run permanent browser contracts
-        if: ${{ !cancelled() && steps.reader_build.outcome == 'success' }}
-        run: |
-          set -o pipefail
-          GITHUB_SHA="$(git rev-parse HEAD)" node scripts/reader-controls-a11y-browser-contract.mjs 2>&1 | tee reports/reader-controls-a11y-browser-contract.log
-          SOURCE_SHA="$(git rev-parse HEAD)" node scripts/reader-controls-residual-browser-contract.mjs 2>&1 | tee reports/reader-controls-residual-browser-contract.log
-          SOURCE_SHA="$(git rev-parse HEAD)" node scripts/reader-speedrail-ssr-focus-browser-test.mjs 2>&1 | tee reports/reader-speedrail-ssr-focus.log
-          node scripts/reader-library-premium-browser-contract.cjs 2>&1 | tee reports/reader-library-premium-browser-contract.log
-          node scripts/reader-library-v3-browser-test.cjs 2>&1 | tee reports/reader-library-v3-browser-test.log
-          READER_STRUCTURED_SHOTS=reports/reader-structured-shots node scripts/reader-structured-content-browser-contract.mjs 2>&1 | tee reports/reader-structured-content-browser-contract.log
-          GITHUB_SHA="$(git rev-parse HEAD)" node scripts/reader-w57-two-tab-browser-contract.mjs 2>&1 | tee reports/reader-w57-two-tab-browser-contract.log
-          node scripts/reader-library-short-viewport-browser-contract.mjs 2>&1 | tee reports/reader-library-short-viewport-browser-contract.log
-          node scripts/shared-play-and-series-number-browser-contract.cjs 2>&1 | tee reports/shared-play-and-series-number-browser-contract.log
-          node scripts/reader-mobile-canonical-browser-contract.cjs 2>&1 | tee reports/reader-mobile-canonical-browser-contract.log
-          node scripts/reader-speed-persistence-browser-contract.mjs 2>&1 | tee reports/reader-speed-persistence-browser-contract.log
-          SOURCE_SHA="$(git rev-parse HEAD)" GB_READER_REAL_ASSETS_FAST=1 node scripts/reader-real-assets-visual-matrix.mjs 2>&1 | tee reports/reader-real-assets-visual-matrix.log
-          SOURCE_SHA="$(git rev-parse HEAD)" node scripts/baptisty-archival-media-real-visual-contract.mjs 2>&1 | tee reports/baptisty-archival-media-real-visual-contract.log
+      - name: Reader controls accessibility browser contract
+        if: ${{ always() && !cancelled() && steps.reader_build.outcome == 'success' }}
+        run: GITHUB_SHA="$(git rev-parse HEAD)" node scripts/reader-controls-a11y-browser-contract.mjs 2>&1 | tee reports/reader-controls-a11y-browser-contract.log
+
+      - name: Reader controls residual browser contract
+        if: ${{ always() && !cancelled() && steps.reader_build.outcome == 'success' }}
+        run: SOURCE_SHA="$(git rev-parse HEAD)" node scripts/reader-controls-residual-browser-contract.mjs 2>&1 | tee reports/reader-controls-residual-browser-contract.log
+
+      - name: Reader speedrail SSR focus browser test
+        if: ${{ always() && !cancelled() && steps.reader_build.outcome == 'success' }}
+        run: SOURCE_SHA="$(git rev-parse HEAD)" node scripts/reader-speedrail-ssr-focus-browser-test.mjs 2>&1 | tee reports/reader-speedrail-ssr-focus.log
+
+      - name: Reader Library premium browser contract
+        if: ${{ always() && !cancelled() && steps.reader_build.outcome == 'success' }}
+        run: node scripts/reader-library-premium-browser-contract.cjs 2>&1 | tee reports/reader-library-premium-browser-contract.log
+
+      - name: Reader Library v3 browser test
+        if: ${{ always() && !cancelled() && steps.reader_build.outcome == 'success' }}
+        run: node scripts/reader-library-v3-browser-test.cjs 2>&1 | tee reports/reader-library-v3-browser-test.log
+
+      - name: Reader structured content browser contract
+        if: ${{ always() && !cancelled() && steps.reader_build.outcome == 'success' }}
+        run: READER_STRUCTURED_SHOTS=reports/reader-structured-shots node scripts/reader-structured-content-browser-contract.mjs 2>&1 | tee reports/reader-structured-content-browser-contract.log
+
+      - name: Reader W57 two-tab browser contract
+        if: ${{ always() && !cancelled() && steps.reader_build.outcome == 'success' }}
+        run: GITHUB_SHA="$(git rev-parse HEAD)" node scripts/reader-w57-two-tab-browser-contract.mjs 2>&1 | tee reports/reader-w57-two-tab-browser-contract.log
+
+      - name: Reader Library short viewport browser contract
+        if: ${{ always() && !cancelled() && steps.reader_build.outcome == 'success' }}
+        run: node scripts/reader-library-short-viewport-browser-contract.mjs 2>&1 | tee reports/reader-library-short-viewport-browser-contract.log
+
+      - name: Shared Play and series number browser contract
+        if: ${{ always() && !cancelled() && steps.reader_build.outcome == 'success' }}
+        run: node scripts/shared-play-and-series-number-browser-contract.cjs 2>&1 | tee reports/shared-play-and-series-number-browser-contract.log
+
+      - name: Canonical mobile Reader browser contract
+        if: ${{ always() && !cancelled() && steps.reader_build.outcome == 'success' }}
+        run: node scripts/reader-mobile-canonical-browser-contract.cjs 2>&1 | tee reports/reader-mobile-canonical-browser-contract.log
+
+      - name: Reader speed persistence browser contract
+        if: ${{ always() && !cancelled() && steps.reader_build.outcome == 'success' }}
+        run: node scripts/reader-speed-persistence-browser-contract.mjs 2>&1 | tee reports/reader-speed-persistence-browser-contract.log
+
+      - name: Reader real assets visual matrix
+        if: ${{ always() && !cancelled() && steps.reader_build.outcome == 'success' }}
+        run: SOURCE_SHA="$(git rev-parse HEAD)" GB_READER_REAL_ASSETS_FAST=1 node scripts/reader-real-assets-visual-matrix.mjs 2>&1 | tee reports/reader-real-assets-visual-matrix.log
+
+      - name: Baptisty archival media real visual contract
+        if: ${{ always() && !cancelled() && steps.reader_build.outcome == 'success' }}
+        run: SOURCE_SHA="$(git rev-parse HEAD)" node scripts/baptisty-archival-media-real-visual-contract.mjs 2>&1 | tee reports/baptisty-archival-media-real-visual-contract.log
 
       - name: Upload exact evidence
         if: always()
