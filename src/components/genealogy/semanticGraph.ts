@@ -55,6 +55,7 @@ export function projectGenealogy(
   const occupied: Box[] = [];
   const positions = new Map<string, { x: number; y: number }>();
   const collisionGap = 8 * scale;
+  const collisionPadding = collisionGap / 2;
   for (const node of candidates) {
     const center = centerOf(node);
     const box = { x: center.x - width / 2, y: center.y - height / 2, width, height };
@@ -67,9 +68,9 @@ export function projectGenealogy(
       // original coordinates and the underlying genealogy is never rewritten.
       let guard = 0;
       while (true) {
-        const collisions = occupied.filter(other => boxesOverlap(box, other, collisionGap));
+        const collisions = occupied.filter(other => boxesOverlap(box, other, collisionPadding));
         if (!collisions.length) break;
-        box.y = Math.max(...collisions.map(other => other.y + other.height + 2 * collisionGap));
+        box.y = Math.max(...collisions.map(other => other.y + other.height + collisionGap));
         center.y = box.y + height / 2;
         guard += 1;
         if (guard > candidates.length) throw new Error('Unable to reflow mandatory genealogy overview anchors');
