@@ -1121,6 +1121,7 @@ export function SpatialAtlasView({
             type="button"
             className={`g09-btn ${tourActive ? 'is-active' : ''}`}
             aria-pressed={tourActive}
+            data-g09-tour
             onClick={onStartTour}
           >
             Тур

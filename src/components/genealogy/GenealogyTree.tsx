@@ -146,6 +146,10 @@ function GenealogyTreeContent({ persons, eras, relations = [] }: GenealogyTreePr
         url.searchParams.delete('cluster');
       }
       window.history.replaceState({}, '', url.toString());
+      requestAnimationFrame(() => {
+        const selector = nextMode === 'spatial' ? '[data-g09-exit-spatial]' : '[data-genealogy-atlas-toggle]';
+        treeRoot.current?.querySelector<HTMLButtonElement>(selector)?.focus({ preventScroll: true });
+      });
     }
   }, []);
 
@@ -343,7 +347,7 @@ function GenealogyTreeContent({ persons, eras, relations = [] }: GenealogyTreePr
     if (!keyboardTarget) return;
     if (atlasMode === 'spatial') {
       const saved = spatialReturnFocusRef.current;
-      if (saved && saved.isConnected && treeRoot.current?.contains(saved)) {
+      if (saved && saved.isConnected && treeRoot.current?.contains(saved) && !saved.hasAttribute('data-g09-tour')) {
         saved.focus({ preventScroll: true });
         spatialReturnFocusRef.current = null;
         setKeyboardTarget(null);
@@ -355,12 +359,13 @@ function GenealogyTreeContent({ persons, eras, relations = [] }: GenealogyTreePr
       );
       if (spatialNode && spatialNode.tabIndex >= 0) {
         spatialNode.focus({ preventScroll: true });
-        spatialReturnFocusRef.current = null;
-        setKeyboardTarget(null);
       } else {
-        spatialReturnFocusRef.current = null;
-        setKeyboardTarget(null);
+        const fallback = (saved && saved.isConnected && treeRoot.current?.contains(saved) ? saved : null)
+          ?? treeRoot.current?.querySelector<HTMLElement>('[data-g09-tour], [data-g09-exit-spatial]');
+        fallback?.focus({ preventScroll: true });
       }
+      spatialReturnFocusRef.current = null;
+      setKeyboardTarget(null);
       return;
     }
     const node = treeRoot.current?.querySelector<HTMLElement>(`.react-flow__node[data-id="${CSS.escape(keyboardTarget.id)}"]`);
@@ -663,7 +668,11 @@ function GenealogyTreeContent({ persons, eras, relations = [] }: GenealogyTreePr
             setRelationReturnFocusId(returnId);
             setSelectedRelation(relation);
           }}
-          onOpenSplit={() => setShowSplit(true)}
+          onOpenSplit={() => {
+            const activeEl = document.activeElement;
+            splitOpener.current = activeEl instanceof HTMLButtonElement ? activeEl : null;
+            setShowSplit(true);
+          }}
           onStartTour={() => (tourActive ? setTourIndex(-1) : startTour())}
           tourActive={tourActive}
           tourPersonId={tourPerson?.id ?? null}
@@ -673,7 +682,17 @@ function GenealogyTreeContent({ persons, eras, relations = [] }: GenealogyTreePr
                 <button type="button" className="g09-btn" onClick={tourPrev} disabled={tourIndex === 0} aria-label="Предыдущий">←</button>
                 <div><strong>{tourPerson.name.ru}</strong><span>Шаг {tourIndex + 1} из {goldenArray.length}</span></div>
                 <button type="button" className="g09-btn" onClick={tourNext} disabled={tourIndex >= goldenArray.length - 1} aria-label="Следующий">→</button>
-                <button type="button" className="g09-btn" onClick={() => { setTourIndex(-1); setSelected(tourPerson); }}>Подробнее</button>
+                <button
+                  type="button"
+                  className="g09-btn"
+                  onClick={() => {
+                    spatialReturnFocusRef.current = treeRoot.current?.querySelector<HTMLButtonElement>('[data-g09-tour]') ?? null;
+                    setTourIndex(-1);
+                    setSelected(tourPerson);
+                  }}
+                >
+                  Подробнее
+                </button>
                 <button type="button" className="g09-btn" onClick={() => setTourIndex(-1)} aria-label="Закрыть тур">×</button>
               </div>
             ) : null
