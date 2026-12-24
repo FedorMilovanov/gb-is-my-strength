@@ -1118,7 +1118,67 @@ try{
    await play.evaluate((button,value)=>value===null?button.removeAttribute('data-state'):button.setAttribute('data-state',value),initial);
   }
  });
- await d.context.close();
+   await safe('W38 speed popup surface',async()=>{
+   const w38Play=d.page.locator('.gbs-rail-playwrap .gb-ember:visible');
+   const w38Edge=d.page.locator('#npUEdgeToggle');
+   assert.equal(await w38Play.count(),1,'W38 native Play missing');
+   assert.equal(await w38Edge.count(),1,'W38 Research edge toggle missing');
+   const readW38Popup=async()=>{
+    await w38Play.hover({timeout:4000});
+    const popup=w38Play.locator('xpath=..').locator('.gb-ember-expand.is-open');
+    await popup.waitFor({state:'visible',timeout:4000});
+    return popup.evaluate(node=>{
+     const style=getComputedStyle(node),rates=[...node.querySelectorAll('[data-speed]')];
+     const active=rates.find(x=>x.getAttribute('aria-checked')==='true');
+     return{
+      background:style.backgroundColor,
+      border:style.borderTopColor,
+      rates:rates.map(x=>({speed:x.dataset.speed,color:getComputedStyle(x).color})),
+      active:active?{speed:active.dataset.speed,background:getComputedStyle(active).backgroundColor,color:getComputedStyle(active).color}:null
+     };
+    });
+   };
+   const waitW38Panel=async(open)=>{
+    await d.page.waitForFunction(open=>document.body.classList.contains('np-u-inline-header-actions')===open,open,{timeout:5000});
+   };
+   await waitW38Panel(true);
+   const darkOpen=await readW38Popup();
+   assert.equal(darkOpen.background,'rgb(39, 36, 33)','W38 dark open popup must use warm pane surface');
+   assert.equal(darkOpen.border,'rgb(71, 64, 58)','W38 dark open popup must use warm pane rule');
+   assert.equal(darkOpen.rates.length,6,'W38 dark popup must retain six native rates');
+   assert.ok(darkOpen.rates.filter(x=>x.speed!==darkOpen.active?.speed).every(x=>x.color==='rgb(239, 229, 213)'),'W38 dark rate numerals must remain warm gold');
+   assert.deepEqual(darkOpen.active&&{background:darkOpen.active.background,color:darkOpen.active.color},
+    {background:'rgb(121, 52, 62)',color:'rgb(255, 248, 239)'},'W38 native red active chip must remain unchanged');
+   await d.page.mouse.move(0,0);
+   await d.page.waitForFunction(()=>!document.querySelector('.gb-ember-expand.is-open'),null,{timeout:5000});
+   await w38Edge.click();
+   await waitW38Panel(false);
+   const darkClosed=await readW38Popup();
+   assert.equal(darkClosed.background,darkOpen.background,'dark speed surface changes when Research closes');
+   assert.equal(darkClosed.border,darkOpen.border,'dark speed border changes when Research closes');
+   assert.equal(darkClosed.rates.length,6,'dark closed popup lost native rate choices');
+   await d.page.mouse.move(0,0);
+   await d.page.waitForFunction(()=>!document.querySelector('.gb-ember-expand.is-open'),null,{timeout:5000});
+   await w38Edge.click();
+   await waitW38Panel(true);
+   await d.page.evaluate(()=>window.GBReaderPreferences?.setTheme?.('light',{source:'w38-speed-popup-visual-contract'}));
+   await d.page.waitForFunction(()=>window.GBReaderPreferences?.get?.().theme==='light',null,{timeout:5000});
+   const lightOpen=await readW38Popup();
+   assert.notEqual(lightOpen.background,'rgb(27, 29, 33)','W38 light popup inherited rejected dark navy');
+   await d.page.mouse.move(0,0);
+   await d.page.waitForFunction(()=>!document.querySelector('.gb-ember-expand.is-open'),null,{timeout:5000});
+   await w38Edge.click();
+   await waitW38Panel(false);
+   const lightClosed=await readW38Popup();
+   assert.equal(lightClosed.background,lightOpen.background,'light speed surface changes when Research closes');
+   assert.equal(lightClosed.border,lightOpen.border,'light speed border changes when Research closes');
+   d.item.w38SpeedPopup={darkOpen,darkClosed,lightOpen,lightClosed};
+   await d.page.evaluate(()=>window.GBReaderPreferences?.setTheme?.('dark',{source:'w38-speed-popup-visual-contract-restore'}));
+   await d.page.waitForFunction(()=>window.GBReaderPreferences?.get?.().theme==='dark',null,{timeout:5000});
+   await w38Edge.click();
+   await waitW38Panel(true);
+  });
+await d.context.close();
  const m=await scene(chrome,'gill-mobile','/articles/dzhon-gill-chast-2-uchenyi/?reader-pilot=1&paper=space',390,844);
  await nativeChecks(m);
  await snap(m.page,'mobile-native-controls');
