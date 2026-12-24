@@ -116,7 +116,11 @@ function collectRuntimeExtracts(references) {
 
 function parseGlossary() {
   const file = path.join(ROOT, 'data/glossary.json');
-  if (!fs.existsSync(file)) return null;
+  if (!fs.existsSync(file)) {
+    // Fail closed: the glossary is committed product data; an inventory that
+    // silently skips it would certify a corpus that no longer exists.
+    throw new Error(`missing ${path.relative(ROOT, file)} — glossary structural inventory cannot run`);
+  }
   const raw = JSON.parse(fs.readFileSync(file, 'utf8'));
   const categories = new Map();
   const issues = [];
@@ -232,6 +236,14 @@ function main() {
   console.log(`Reference system inventory: ${files.length} files scanned, ${references.length} matched.`);
   console.log(`Shared runtime extracts: ${runtimeExtracts.length}.`);
   if (glossary) console.log(`Glossary: ${glossary.termCount} terms, ${glossary.issues.length} structural issue(s).`);
+  // Fail closed: structural glossary issues (missing definition/detail/aliases/
+  // categorySlug, alias collisions) previously exited0 and were only recorded
+  // in the inventory markdown — CI stayed green while the corpus degraded.
+  if (glossary && glossary.issues.length) {
+    console.error(`GLOSSARY STRUCTURAL FAIL: ${glossary.issues.length} issue(s)`);
+    for (const issue of glossary.issues) console.error(` - ${issue}`);
+    process.exitCode = 1;
+  }
 }
 
 main();
