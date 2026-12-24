@@ -2071,6 +2071,26 @@ async function assertSpatialAtlasBrowserContract(browser, baseUrl, browserName =
       assert.equal(await page.locator('[data-g09-scene="l0"]').isVisible(), true,
         'L0 -> L2 person detail must keep [data-g09-scene="l0"] rendered instead of blanking stage');
       assert.equal(await spatial.getAttribute('data-g09-scene-level'), 'l0');
+      assert.equal(new URL(page.url()).searchParams.get('person'), 'abram',
+        'L0 -> L2 must add the selected person to the browser history URL');
+      await page.goBack();
+      await page.waitForFunction(() =>
+        document.querySelector('[data-g09-spatial]')?.getAttribute('data-g09-level') === 'l0');
+      await page.locator('[data-genealogy-details]').waitFor({ state: 'detached' });
+      assert.equal(new URL(page.url()).searchParams.get('person'), null,
+        'Browser Back from L0 -> L2 must restore L0 without a person parameter');
+      await page.goForward();
+      await page.waitForFunction(() =>
+        document.querySelector('[data-g09-spatial]')?.getAttribute('data-g09-level') === 'l2');
+      await page.locator('[data-genealogy-details]').waitFor({ state: 'visible' });
+      assert.equal(new URL(page.url()).searchParams.get('person'), 'abram',
+        'Browser Forward must restore the same L2 person');
+      await page.reload({ waitUntil: 'load' });
+      await page.locator('[data-g09-spatial]').waitFor({ state: 'visible' });
+      await page.locator('[data-genealogy-details]').waitFor({ state: 'visible' });
+      assert.equal(await spatial.getAttribute('data-g09-level'), 'l2',
+        'Reload must preserve the active L2 person drawer');
+      assert.equal(new URL(page.url()).searchParams.get('person'), 'abram');
       await page.keyboard.press('Escape');
       await page.locator('[data-genealogy-details]').waitFor({ state: 'detached' });
       assert.equal(await spatial.getAttribute('data-g09-level'), 'l0');
