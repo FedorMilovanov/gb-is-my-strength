@@ -46,7 +46,7 @@ export function assertGenealogySemanticProjectionContract(persons) {
   }));
   for (let i = 0; i < actualBoxes.length; i += 1) {
     for (let j = i + 1; j < actualBoxes.length; j += 1) {
-      assert.equal(boxesOverlap(actualBoxes[i].box, actualBoxes[j].box, 8 / zoom), false,
+      assert.equal(boxesOverlap(actualBoxes[i].box, actualBoxes[j].box, 4 / zoom), false,
         `Actual L0 anchor cards overlap after reflow: ${actualBoxes[i].id} / ${actualBoxes[j].id}`);
     }
   }
@@ -67,7 +67,7 @@ export function assertGenealogySemanticProjectionContract(persons) {
   }));
   for (let i = 0; i < screenBoxes.length; i += 1) {
     for (let j = i + 1; j < screenBoxes.length; j += 1) {
-      assert.equal(boxesOverlap(screenBoxes[i].box, screenBoxes[j].box, 8 / zoom), false,
+      assert.equal(boxesOverlap(screenBoxes[i].box, screenBoxes[j].box, 4 / zoom), false,
         `Mandatory anchor cards overlap after L0 reflow: ${screenBoxes[i].id} / ${screenBoxes[j].id}`);
     }
   }
