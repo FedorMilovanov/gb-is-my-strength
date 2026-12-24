@@ -76,8 +76,11 @@ export function projectGenealogy(
         if (guard > candidates.length) throw new Error('Unable to reflow mandatory genealogy overview anchors');
       }
       positions.set(node.id, { x: center.x, y: center.y });
-    } else if (level !== 2 && occupied.some(other => boxesOverlap(box, other, level === 0 ? 0 : collisionGap))) {
-      continue;
+    } else {
+      // Optional compact cards still use greedy overlap culling; mandatory L0 anchors reflow above.
+      if (level !== 2 && occupied.some(other => boxesOverlap(box, other, level === 0 ? 0 : collisionGap))) {
+        continue;
+      }
     }
 
     occupied.push(box);
