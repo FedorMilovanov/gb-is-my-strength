@@ -874,6 +874,7 @@ const MapEngine = (function() {
 .me-story-chip{padding:10px 14px;min-height:44px;border-radius:999px;border:1px solid rgba(255,255,255,.1);background:rgba(0,0,0,.5);color:#9aa2ae;font-size:11px;cursor:pointer;backdrop-filter:blur(8px);transition:all .2s;font-family:inherit;white-space:nowrap;display:inline-flex;align-items:center;justify-content:center}
 .me-story-chip:hover{border-color:rgba(255,255,255,.3);color:#e9e4d6}
 .me-story-chip:focus-visible{outline:2px solid currentColor;outline-offset:-3px}
+.me-map [data-place-id]:is(:focus,:focus-visible),.me-map .me-locator-pin:is(:focus,:focus-visible){outline:none}
 .me-story-chip--active{background:rgba(232,200,121,.2);color:#e8c879;border-color:rgba(232,200,121,.4)}
 
 /* Stage dots */
@@ -1416,6 +1417,10 @@ span.map-arch-source__link{color:var(--me-text,#e9e4d6)}
       return r.width>1&&r.height>1?r.height/r.width:cfg.H0/cfg.W0;
     }
     function viewHeightForWidth(width){return width*viewportAspect()}
+    function clampBoundedAxis(start,extent,worldExtent,padding){
+      if(opts.fitWorldOnResize&&extent>=worldExtent+2*padding)return (worldExtent-extent)/2;
+      return clampViewAxis(start,extent,worldExtent,padding);
+    }
     function clampViewAround(cx,cy,width){
       const w=clamp(width,activeMinViewWidth(),cfg.maxW),h=viewHeightForWidth(w);
       // A tall portrait frame can be higher than the authored map plus its
@@ -1423,7 +1428,7 @@ span.map-arch-source__link{color:var(--me-text,#e9e4d6)}
       // inverted interval throws the frame to one of its bounds and pushes the
       // route to the edge of the screen; an authored frame that large is kept
       // centred instead.
-      return{x:clampViewAxis(cx-w/2,w,cfg.W0,cfg.padX),y:clampViewAxis(cy-h/2,h,cfg.H0,cfg.padY),w,h};
+      return{x:clampBoundedAxis(cx-w/2,w,cfg.W0,cfg.padX),y:clampBoundedAxis(cy-h/2,h,cfg.H0,cfg.padY),w,h};
     }
     const authoredMobileInit=route.meta?.mobile_viewport_init;
     if(matchMedia('(max-width:560px)').matches&&authoredMobileInit){
@@ -1736,7 +1741,8 @@ header.appendChild(shareBtn);
     let suppressZoomClickUntil = 0;
     function zoomOnce(dir) {
       const cx=view.x+view.w/2,cy=view.y+view.h/2;
-      const nw=dir==='in'?Math.max(activeMinViewWidth(),view.w*0.85):Math.min(cfg.maxW,view.w*1.15);
+      const nw=dir==='in'?Math.max(activeMinViewWidth(),view.w*0.85):Math.min(cfg.maxW,view.w/0.85);
+      if(Math.abs(nw-view.w)<0.5)return;
       flyTo(cx,cy,nw,150);
     }
     function startZoomRepeat(dir) {
@@ -1807,9 +1813,9 @@ header.appendChild(shareBtn);
       scaleResizeObserver = new ResizeObserver(() => {
         const rect=canvas.getBoundingClientRect();
         if(!(rect.width>1&&rect.height>1))return;
-        if(opts.fitWorldOnResize)cfg.maxW=Math.max(2600,cfg.H0*rect.width/rect.height);
+        if(opts.fitWorldOnResize)cfg.maxW=Math.max(cfg.W0,cfg.H0*rect.width/rect.height);
         const nextHeight=view.w*rect.height/rect.width;
-        if(Math.abs(nextHeight-view.h)>0.01){
+        if(Math.abs(nextHeight-view.h)>0.01||view.w>cfg.maxW){
           if(activeFlight){
             const p=clamp((performance.now()-activeFlight.t0)/activeFlight.duration,0,1);
             const e=EASE.outCubic(p);
@@ -3538,8 +3544,8 @@ container.appendChild(panel);
       const r=canvas.getBoundingClientRect();
       const sc=getViewScale(r,view);
       if(!(sc>0))return;
-      view.x=clampViewAxis(dragState.vx-(e.clientX-dragState.sx)/sc,view.w,cfg.W0,cfg.padX);
-      view.y=clampViewAxis(dragState.vy-(e.clientY-dragState.sy)/sc,view.h,cfg.H0,cfg.padY);
+      view.x=clampBoundedAxis(dragState.vx-(e.clientX-dragState.sx)/sc,view.w,cfg.W0,cfg.padX);
+      view.y=clampBoundedAxis(dragState.vy-(e.clientY-dragState.sy)/sc,view.h,cfg.H0,cfg.padY);
       applyViewBox();
     });
     // Pinch-to-zoom on mobile
@@ -3606,8 +3612,8 @@ container.appendChild(panel);
       const nw=clamp(view.w*Math.exp(e.deltaY*.0014),activeMinViewWidth(),cfg.maxW);
       const nh=viewHeightForWidth(nw);
       const fx=(point.x-view.x)/view.w,fy=(point.y-view.y)/view.h;
-      view={x:clampViewAxis(point.x-fx*nw,nw,cfg.W0,cfg.padX),
-        y:clampViewAxis(point.y-fy*nh,nh,cfg.H0,cfg.padY),w:nw,h:nh};
+      view={x:clampBoundedAxis(point.x-fx*nw,nw,cfg.W0,cfg.padX),
+        y:clampBoundedAxis(point.y-fy*nh,nh,cfg.H0,cfg.padY),w:nw,h:nh};
       applyViewBox();
       },{passive:false});
 
@@ -4231,7 +4237,7 @@ if(typeof window!=='undefined')window.MapEngine=MapEngine;
 if(typeof module!=='undefined')module.exports=MapEngine;
 
 ;window.abrahamAtlasEdition={
- coordinateSpace:{status:'active',mapId:'avraam',family:'ane-core-study',maps:['avraam'],viewBox:'0 0 1900 1430',W0:1900,H0:1430,pad:{x:0,y:0},zoom:{minW:72,maxW:Math.max(2600,1430*document.getElementById('stage').clientWidth/document.getElementById('stage').clientHeight)},kmPerUnit:null,scaleStatus:'uncalibrated'},
+ coordinateSpace:{status:'active',mapId:'avraam',family:'ane-core-study',maps:['avraam'],viewBox:'0 0 1900 1430',W0:1900,H0:1430,pad:{x:0,y:0},zoom:{minW:72,maxW:Math.max(1900,1430*(document.getElementById('stage')?.clientWidth||1900)/Math.max(1,document.getElementById('stage')?.clientHeight||1430))},kmPerUnit:null,scaleStatus:'uncalibrated'},
  mapOptions(data){
 const images=["/karty/avraam/atlas-w13/all0-d77fa0b48b9ce69d.webp", "/karty/avraam/atlas-w13/all1-c8d42034135d0d0e.webp", "/karty/avraam/atlas-w13/all2-487ce25dfa744ec4.webp", "/karty/avraam/atlas-w13/all3-527fadf95a24382f.webp", "/karty/avraam/atlas-w13/all4-11e44265b7b07b0f.webp", "/karty/avraam/atlas-w13/all5-bd9ea107f673084a.webp", "/karty/avraam/atlas-w13/all6-cc4b87cba9fe1af6.webp", "/karty/avraam/atlas-w13/all7-ba4923a238a08af8.webp"],detail=["/karty/avraam/atlas-w13/local0-89b36072c92ae492.webp", "/karty/avraam/atlas-w13/local1-e5c6ec66ef0415be.webp", "/karty/avraam/atlas-w13/local2-83814b919c8327c6.webp", "/karty/avraam/atlas-w13/local3-98b50975c642c095.webp", "/karty/avraam/atlas-w13/local4-c4bb65c6e469f1d0.webp", "/karty/avraam/atlas-w13/local5-e212ada2944dc034.webp", "/karty/avraam/atlas-w13/local6-a73a5a7a6fed4a5e.webp", "/karty/avraam/atlas-w13/local7-64f07d153bce68fc.webp"],base="/karty/avraam/atlas-w13/base-b072eb98a7106298.svg";
 const main=document.querySelector('#stage'),sites=document.querySelector('#sites'),area=document.querySelector('#area')
@@ -5613,7 +5619,7 @@ window.addEventListener('afterprint',()=>{
    })
    document.getElementById('recovery')?.remove()
   }
-  return {archaeologyProjection:corpus.projection,fitWorldOnResize:true,showIntro:false,photoLoading:"on-demand",baseGeoUrl:base,kmPerUnit:null,scaleStatus:'uncalibrated',coordinateSpace:{family:'ane-core-study'},minW:72,maxW:Math.max(2600,1430*main.clientWidth/main.clientHeight),padX:0,padY:0}
+  return {archaeologyProjection:corpus.projection,fitWorldOnResize:true,showIntro:false,photoLoading:"on-demand",baseGeoUrl:base,kmPerUnit:null,scaleStatus:'uncalibrated',coordinateSpace:{family:'ane-core-study'},minW:72,maxW:Math.max(1900,1430*main.clientWidth/Math.max(1,main.clientHeight)),padX:0,padY:0}
  },
  afterCreate({instance}){return window.abrahamAtlasEdition.attach(instance)},
  onError(){document.getElementById('recovery')?.remove()}
