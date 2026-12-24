@@ -419,6 +419,28 @@ function isWriteCapabilityJob(job) {
     || FORBIDDEN_VALIDATION_WRITES.some(([pattern]) => pattern.test(job));
 }
 
+function checkDeadTriggerPaths(workflowTexts) {
+  // A concrete on.paths entry that points at a deleted file can never match
+  // any future diff: the workflow silently stops covering that surface
+  // (WAVE C4: ArticlesPublicationsSection.astro survived three path lists
+  // after PR #1348 removed the component). Glob and negation entries are
+  // excluded: patterns are forward-looking by design.
+  for (const [file, text] of Object.entries(workflowTexts)) {
+    const blockRe = /(^|\n)[ \t]+paths:[ \t]*\n((?:[ \t]+-[ \t]*["'][^"'\n]+["'][ \t]*\n?)+)/g;
+    let block;
+    while ((block = blockRe.exec(text))) {
+      for (const match of block[2].matchAll(/[ \t]+-[ \t]*["']([^"']+)["']/g)) {
+        const entry = match[1];
+        if (entry.startsWith('!')) continue;
+        if (/[*?{}[\]]/.test(entry)) continue;
+        if (!fs.existsSync(path.join(ROOT, entry))) {
+          issues.push(`${file}: dead on.paths entry (path does not exist): ${entry}`);
+        }
+      }
+    }
+  }
+}
+
 function checkWorkflowBasics(workflowTexts) {
   for (const [rel, text] of Object.entries(workflowTexts)) {
     must(rel, text, /^name:\s*.+/m, 'missing workflow name');
@@ -915,6 +937,7 @@ const distDryRun = workflowTexts[distDryRunPath] || read(distDryRunPath);
 checkDistDryRun(distDryRunPath, distDryRun);
 checkActionlintOfflineAuthority(workflowTexts);
 checkSupportingWorkflows(workflowTexts);
+checkDeadTriggerPaths(workflowTexts);
 
 const shared = workflowTexts['.github/workflows/shared-files-guard.yml'] || '';
 const diagnostics = workflowTexts['.github/workflows/indexnow.yml'] || '';
@@ -941,3 +964,4 @@ console.log('✅ Production route coverage is registry-driven');
 console.log('✅ Candidate build, immutable promotion and live witnesses remain separated');
 console.log('✅ Actionlint and SYSTEM gate notification coverage remain blocking');
 console.log('✅ Actionlint source authority is offline, checksum-bound and cross-platform');
+console.log('✅ Dead on.paths entries are rejected (concrete trigger paths must exist)');
