@@ -12,17 +12,19 @@
  * Every date the reader sees must pin the calendar, never the build host.
  *
  * This contract fails if any `toLocaleDateString(`, `toLocaleTimeString(` or
- * `Intl.DateTimeFormat(` call in src/ is missing a `timeZone` option.
- * It scans real source (not git), so it works on any checkout.
+ * `Intl.DateTimeFormat(` call in `src/` or in the shipped legacy browser runtime
+ * root `js/` is missing a `timeZone` option. It scans real source (not git),
+ * so it works on any checkout.
  */
 'use strict';
 
-import { readFileSync, readdirSync, statSync } from 'node:fs';
+import { readFileSync, readdirSync, statSync, existsSync } from 'node:fs';
 import { join, extname, relative } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
 const ROOT = fileURLToPath(new URL('..', import.meta.url));
 const SRC = join(ROOT, 'src');
+const RUNTIME_JS = join(ROOT, 'js');
 const EXTENSIONS = new Set(['.astro', '.ts', '.mts', '.cts', '.js', '.mjs', '.cjs', '.tsx', '.jsx']);
 const NEEDLES = ['toLocaleDateString', 'toLocaleTimeString', 'Intl.DateTimeFormat'];
 
@@ -54,7 +56,8 @@ function callArguments(source, openIdx) {
 const failures = [];
 let callsChecked = 0;
 
-for (const file of walk(SRC)) {
+const files = [...walk(SRC), ...(existsSync(RUNTIME_JS) ? walk(RUNTIME_JS) : [])];
+for (const file of files) {
   const source = readFileSync(file, 'utf8');
   const rel = relative(ROOT, file);
   for (const needle of NEEDLES) {
@@ -77,8 +80,8 @@ for (const file of walk(SRC)) {
 if (failures.length > 0) {
   console.error('❌ Visible date/time formatting without explicit timeZone:');
   for (const failure of failures) console.error('  - ' + failure);
-  console.error(`\n${failures.length} call(s) pin the build host's timezone. Pass { timeZone: 'Europe/Moscow' } (or an explicit UTC) for every reader-visible date.`);
+  console.error(`\n${failures.length} call(s) pin the build host or browser locale's timezone. Pass { timeZone: 'Europe/Moscow' } (or an explicit UTC) for every reader-visible date.`);
   process.exit(1);
 }
 
-console.log(`✅ visible-dateline-timezone-contract: ${callsChecked} date/time format call(s) in src/ all pin an explicit timeZone`);
+console.log(`✅ visible-dateline-timezone-contract: ${callsChecked} date/time format call(s) in src/ + js/ all pin an explicit timeZone`);
