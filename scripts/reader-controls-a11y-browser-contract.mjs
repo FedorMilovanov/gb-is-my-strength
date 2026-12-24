@@ -1001,8 +1001,8 @@ async function auditGillDualProgress(browser, origin, width, dark = false) {
     const v = aria.match(/Статья\s*(\d+)%,\s*серия\s*(\d+)%/i);
     const articlePct = v ? Number(v[1]) : null;
     const seriesPct = v ? Number(v[2]) : null;
-    const ar = Number(article.style.strokeDashoffset);
-    const sr = Number(series.style.strokeDashoffset);
+    const ar = Number.parseFloat(article.style.strokeDashoffset);
+    const sr = Number.parseFloat(series.style.strokeDashoffset);
     return { value: label.textContent?.trim(), aria, articlePct, seriesPct,
       centerX: (L.left+L.right)/2 - (R.left+R.right)/2,
       centerY: (L.top+L.bottom)/2 - (R.top+R.bottom)/2,
