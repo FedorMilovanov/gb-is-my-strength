@@ -308,6 +308,10 @@ export function SpatialAtlasView({
         camera: cameraRef.current,
       }, '', url.toString());
       historyIndexRef.current = 0;
+      if (nav.level === 'l2' && nav.activePersonId) {
+        const initialPerson = persons.find(person => person.id === nav.activePersonId) ?? null;
+        onSelectPerson(initialPerson, initialPerson?.id ?? null);
+      }
       return;
     }
 
@@ -332,7 +336,7 @@ export function SpatialAtlasView({
       historyIndexRef.current = nextIndex;
       window.history.pushState({ g09Spatial: true, index: nextIndex, nav, camera: cameraRef.current }, '', url.toString());
     }
-  }, [nav.level, nav.clusterId, nav.activePersonId]);
+  }, [nav.level, nav.clusterId, nav.activePersonId, onSelectPerson, persons]);
 
   useEffect(() => {
     if (typeof window === 'undefined') return;
