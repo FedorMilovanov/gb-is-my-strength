@@ -145,8 +145,19 @@ file.
   rail measurements at 1188 px in this report describe this branch only and
   need re-verification after #2583 merges.
 
-Not covered: WebKit, Firefox, physical device (sandbox Chromium only;
-Playwright CDN blocked); owner visual acceptance.
+Browser coverage update (2026-12-24, after ARENA instruction review):
+**WebKit 27.2 / Playwright revision 2388 is now available locally** via the
+approved path (`ARENA_WEBKIT_UNIFIED_INSTRUCTION`: material from
+api.github.com historical blobs, clean install at
+`/home/user/arena-webkit-clean3`, acceptance 10/10 PASS, interaction smoke
+13/13 PASS, `DISABLE_SANDBOX_FLAG: ABSENT`). The five-group control harness
+(`rc-postmerge.mjs`) run on WebKit against the control dist `30209e30f`:
+**G1–G5 all PASS**, identical colour/geometry values to Chromium; X-section
+overflow 0 at8 widths; console shows only WebKit-specific noise
+(`interactive-widget` viewport-key warning ×34, blocked
+`mc.yandex.ru` preconnect TLS ×17) — 0 product errors. Firefox remains
+BLOCKED (Playwright CDN ECONNRESET, recorded); physical devices not
+available. Owner visual acceptance still open.
 
 ## Final status (release-readiness pass, 2026-12-24 ~17:30Z)
 
