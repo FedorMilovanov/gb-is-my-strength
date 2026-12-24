@@ -2085,8 +2085,21 @@ async function assertSpatialAtlasBrowserContract(browser, baseUrl, browserName =
       await page.locator('[data-genealogy-details]').waitFor({ state: 'visible' });
       assert.equal(new URL(page.url()).searchParams.get('person'), 'abram',
         'Browser Forward must restore the same L2 person');
+      const beforeReload = await page.evaluate(() => ({
+        href: window.location.href,
+        historyLength: window.history.length,
+        state: window.history.state,
+      }));
+      console.log('[genealogy] L2 before reload:', JSON.stringify(beforeReload));
       await page.reload({ waitUntil: 'load' });
       await page.locator('[data-g09-spatial]').waitFor({ state: 'visible' });
+      const afterReload = await page.evaluate(() => ({
+        href: window.location.href,
+        historyLength: window.history.length,
+        state: window.history.state,
+        level: document.querySelector('[data-g09-spatial]')?.getAttribute('data-g09-level'),
+      }));
+      console.log('[genealogy] state immediately after reload:', JSON.stringify(afterReload));
       await page.locator('[data-genealogy-details]').waitFor({ state: 'visible' });
       assert.equal(await spatial.getAttribute('data-g09-level'), 'l2',
         'Reload must preserve the active L2 person drawer');
