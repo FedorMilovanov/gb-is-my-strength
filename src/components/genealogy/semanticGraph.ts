@@ -69,7 +69,7 @@ export function projectGenealogy(
       while (true) {
         const collisions = occupied.filter(other => boxesOverlap(box, other, collisionGap));
         if (!collisions.length) break;
-        box.y = Math.max(...collisions.map(other => other.y + other.height + collisionGap));
+        box.y = Math.max(...collisions.map(other => other.y + other.height + 2 * collisionGap));
         center.y = box.y + height / 2;
         guard += 1;
         if (guard > candidates.length) throw new Error('Unable to reflow mandatory genealogy overview anchors');
