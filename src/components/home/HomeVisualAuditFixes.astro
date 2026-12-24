@@ -254,6 +254,12 @@
     const audit = () => {
       timer = 0;
       requestAnimationFrame(() => {
+        // Playwright full-page screenshots transiently override the device
+        // metrics to a 1px viewport; the debounced audit can fire inside that
+        // window and would measure impossible geometry (a forced text wrap).
+        // Supported viewphones start at 320px — below that there is nothing
+        // to assert, while every real width keeps the strict checks.
+        if (innerWidth < 320) return;
         assertHeaderIcons();
         assertMobileRoutes();
         assertTabletPublications();
