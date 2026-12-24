@@ -647,7 +647,13 @@ export function SpatialAtlasView({
   const skipNextAutoFitRef = useRef(typeof window !== 'undefined' && window.history.state?.g09Spatial === true && Number.isFinite(window.history.state.camera?.zoom));
   const lastFitKeyRef = useRef<string | null>(null);
   const lastClusterOpenerRef = useRef<string | null>(null);
-  const lastPersonOpenerRef = useRef<string | null>(null);
+  const lastPersonOpenerRef = useRef<string | null>(
+    nav.level === 'l2' && nav.activePersonId
+      ? sceneData.anchors.some(anchor => anchor.id === nav.activePersonId)
+        ? `[data-g09-anchor="${nav.activePersonId}"]`
+        : '[data-g09-nav-toggle]'
+      : null,
+  );
   const pendingFocusRef = useRef<string | null>(null);
 
   useEffect(() => {
