@@ -618,6 +618,20 @@ html:has([data-g09-spatial]) {
   .g09-topbar__titles strong {
     font-size: 14px;
   }
+  .g09-topbar__breadcrumbs {
+    align-self: center;
+    flex-shrink: 0;
+  }
+  .g09-topbar__actions {
+    gap: 4px;
+  }
+  .g09-topbar__actions .g09-btn {
+    flex: 1 1 auto;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    text-align: center;
+  }
   .g09-topbar .g09-btn {
     padding: 5px 8px;
     font-size: 11.4px;

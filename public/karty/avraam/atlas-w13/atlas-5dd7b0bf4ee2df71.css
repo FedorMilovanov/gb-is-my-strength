@@ -1115,15 +1115,20 @@ dialog:has(#steps) h2{margin:0 0 8px;line-height:1.2}
 
 @media(max-width:460px) and (min-height:481px){
  #atlasNav{grid-template-columns:repeat(24,minmax(0,1fr))}
- #atlasNav #artwork{grid-column:span 7;font-size:12.5px}
+ #atlasNav #artwork{grid-column:span 8;font-size:12.5px;padding:0 2px;text-overflow:ellipsis}
  #atlasNav #sequence{grid-column:span 6;font-size:12.5px}
  #atlasNav #museum{grid-column:span 5;font-size:12.5px}
- #atlasNav #begin{grid-column:span 6;font-size:12.5px}
+ #atlasNav #begin{grid-column:span 5;font-size:12.5px}
  #atlasNav #profile,#atlasNav #sites,#atlasNav #area{grid-column:span 8}
 }
+#stage[data-map-theme=light] .me-tabs::after{background:linear-gradient(to right,transparent,#faf3e3 82%)}
 @media(min-width:768px){
- #stage .me-tabs{padding:0 28px 0 12px;gap:2px}
- #stage .me-tab{padding:10px 8px;font-size:12.5px;min-width:46px;min-height:44px}
+ #stage .me-tabs{padding:0 12px;gap:2px;mask-image:none;-webkit-mask-image:none;flex-wrap:wrap}
+ #stage .me-tabs::after{display:none}
+ #stage .me-tab{padding:10px 7px;font-size:12.5px;min-width:46px;min-height:44px}
+}
+@media(min-width:1160px){
+ #stage .me-panel{width:468px}
 }
 @media screen and (min-width:1160px) and (min-height:966px) and (max-height:1120px){
  #rail:has(#finder:not([hidden])){padding:14px 20px 10px}

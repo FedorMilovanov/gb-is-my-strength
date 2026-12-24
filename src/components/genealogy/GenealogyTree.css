@@ -488,3 +488,22 @@ html.dark .genealogy-app {
     padding-right: 112px;
   }
 }
+@media (min-width: 640px) and (min-height: 501px) and (max-height: 750px) {
+  .genealogy-toolbar {
+    padding: 6px 112px 6px 12px;
+  }
+  .genealogy-heading {
+    min-height: 26px;
+    margin-bottom: 4px;
+  }
+  .genealogy-heading h2 {
+    font-size: 16px;
+  }
+  .genealogy-primary-tools {
+    margin-bottom: 4px;
+  }
+  .genealogy-status {
+    min-height: 62px;
+    padding: 6px 12px;
+  }
+}
