@@ -254,7 +254,23 @@ export function SpatialAtlasView({
   const [nav, setNav] = useState<SpatialNavState>(() => {
     const base = createInitialSpatialState();
     if (typeof window === 'undefined') return base;
-    const initialCluster = resolveInitialClusterId(new URLSearchParams(window.location.search).get('cluster'));
+    const saved = window.history.state?.g09Spatial;
+    if (saved?.nav && typeof saved.nav === 'object') {
+      const savedNav = saved.nav as SpatialNavState;
+      const savedPerson = savedNav.activePersonId;
+      if (!savedPerson || persons.some(person => person.id === savedPerson)) return savedNav;
+    }
+    const params = new URLSearchParams(window.location.search);
+    const initialCluster = resolveInitialClusterId(params.get('cluster'));
+    const initialPerson = params.get('person');
+    if (initialPerson && persons.some(person => person.id === initialPerson)) {
+      return {
+        level: 'l2',
+        clusterId: initialCluster,
+        activePersonId: initialPerson,
+        history: [{ level: initialCluster ? 'l1' : 'l0', clusterId: initialCluster, activePersonId: null, camera: { x: 460, y: 60, zoom: 0.64 } }],
+      };
+    }
     if (!initialCluster) return base;
     return {
       level: 'l1',
@@ -270,7 +286,7 @@ export function SpatialAtlasView({
   const hasMountedUrlSyncRef = useRef(false);
   const suppressNextHistoryPushRef = useRef(false);
   const replaceNextHistoryEntryRef = useRef(false);
-  const historyIndexRef = useRef(0);
+  const historyIndexRef = useRef(typeof window !== 'undefined' && Number.isInteger(window.history.state?.index) ? window.history.state.index as number : 0);
 
   useEffect(() => {
     if (typeof window === 'undefined') return;
@@ -306,7 +322,6 @@ export function SpatialAtlasView({
     if (nav.level === 'l2' && nav.activePersonId) url.searchParams.set('person', nav.activePersonId);
     else url.searchParams.delete('person');
 
-    const currentState = window.history.state;
     const nextIndex = replaceNextHistoryEntryRef.current
       ? historyIndexRef.current
       : historyIndexRef.current + 1;
@@ -398,7 +413,10 @@ export function SpatialAtlasView({
   const [stageSize, setStageSize] = useState({ width: 920, height: 680 });
   const [workspaceHeight, setWorkspaceHeight] = useState(680);
   const [stageMeasured, setStageMeasured] = useState(false);
-  const [camera, setCamera] = useState<SpatialCamera>({ x: 460, y: 60, zoom: 0.64 });
+  const [camera, setCamera] = useState<SpatialCamera>(() => {
+    const saved = typeof window !== 'undefined' ? window.history.state?.g09Spatial?.camera : null;
+    return saved && Number.isFinite(saved.zoom) ? saved as SpatialCamera : { x: 460, y: 60, zoom: 0.64 };
+  });
   const cameraRef = useRef(camera);
   cameraRef.current = camera;
 
