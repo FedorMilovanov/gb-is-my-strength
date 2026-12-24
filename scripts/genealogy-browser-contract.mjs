@@ -135,7 +135,6 @@ function runStaticContracts() {
   assertGenealogyGeometryContract();
   assertGenealogyFallbackThemeSourceContract();
   assertGenealogyEdgePointerTargetContract();
-  assertGenealogySemanticProjectionContract(RUNTIME_PERSONS);
 }
 
 try {
@@ -323,6 +322,7 @@ function readRuntimePersons() {
 
 const RUNTIME_PERSONS = readRuntimePersons();
 const EXPECTED_PERSON_NODES = RUNTIME_PERSONS.length;
+assertGenealogySemanticProjectionContract(RUNTIME_PERSONS);
 
 function assertGenealogySearchContract() {
   const ambiguous = searchGenealogyPeople(RUNTIME_PERSONS, 'Иосиф (Лк)');
