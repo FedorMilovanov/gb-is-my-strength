@@ -234,15 +234,19 @@ async function glossaryRecoveryAssertions(browser, origin, failure) {
   await page.route("**/data/glossary.json", async (route) => {
     dictionaryRequests += 1;
     if (dictionaryRequests === 1) {
-      await route.fulfill(failure === "empty" ? {
-        status: 200,
-        contentType: "application/json",
-        body: "{}"
-      } : {
-        status: 503,
-        contentType: "application/json",
-        body: JSON.stringify({ temporary: "unavailable" })
-      });
+      if (failure === "empty" || failure === "array" || failure === "malformed") {
+        await route.fulfill({
+          status: 200,
+          contentType: "application/json",
+          body: failure === "empty" ? "{}" : failure === "array" ? "[]" : "{"
+        });
+      } else {
+        await route.fulfill({
+          status: 503,
+          contentType: "application/json",
+          body: JSON.stringify({ temporary: "unavailable" })
+        });
+      }
       return;
     }
     await route.continue();
@@ -254,7 +258,7 @@ async function glossaryRecoveryAssertions(browser, origin, failure) {
     assert.equal(await page.locator("#first .gterm").count(), 0,
       `${failure}: unavailable or invalid data must not partially hydrate prose`);
     assert.equal(await page.evaluate(() => Boolean(window.__gbGlossaryRuntime.dict)), false,
-      `${failure}: unavailable or empty data must not be committed as loaded runtime state`);
+      `${failure}: invalid, empty, or unavailable data must not be committed as loaded runtime state`);
 
     await page.evaluate(async () => {
       const root = document.querySelector("article");
@@ -502,6 +506,8 @@ async function portalAssertions(browser, origin, modern, mobile) {
 
     await glossaryRecoveryAssertions(browser, origin, "http");
     await glossaryRecoveryAssertions(browser, origin, "empty");
+    await glossaryRecoveryAssertions(browser, origin, "array");
+    await glossaryRecoveryAssertions(browser, origin, "malformed");
 
     await page.goto(`${origin}/gill-fixture/`, { waitUntil: "networkidle" });
     await page.waitForFunction(() => {
