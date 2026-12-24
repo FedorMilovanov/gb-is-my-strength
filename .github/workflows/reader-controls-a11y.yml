@@ -344,8 +344,27 @@ jobs:
 
 
       - name: Canonical mobile Reader browser contract
+        id: canonical_mobile
         if: ${{ always() && !cancelled() && steps.reader_build.outcome == 'success' }}
         run: set -o pipefail; node scripts/reader-mobile-canonical-browser-contract.cjs 2>&1 | tee reports/reader-mobile-canonical-browser-contract.log
+
+      - name: Publish canonical mobile failure details
+        if: ${{ always() && !cancelled() && steps.canonical_mobile.outcome == 'failure' }}
+        run: |
+          node - <<'NODE'
+          const fs=require('node:fs');
+          const report=JSON.parse(fs.readFileSync('reports/reader-mobile-canonical/V12_CANONICAL_BROWSER.json','utf8'));
+          const failures=report.failures||[];
+          const rows=failures.map(row=>({engine:row.engine,slug:row.slug,width:row.width,error:row.error||'unknown failure'}));
+          fs.appendFileSync(process.env.GITHUB_STEP_SUMMARY,
+            `## Canonical mobile Reader failures\n\nCases: ${report.cases}; passes: ${report.passes}; failures: ${failures.length}.\n\n`+
+            rows.map(row=>`- ${row.engine} / ${row.slug} / ${row.width}px: ${row.error}`).join('\n')+'\n');
+          for(const row of rows){
+            const message=`${row.engine} / ${row.slug} / ${row.width}px: ${row.error}`
+              .replace(/%/g,'%25').replace(/\r/g,'%0D').replace(/\n/g,'%0A');
+            console.log(`::error title=Canonical mobile Reader case failure::${message}`);
+          }
+          NODE
 
       - name: Upload full canonical mobile Reader evidence
         if: ${{ always() && !cancelled() && steps.reader_build.outcome == 'success' }}
