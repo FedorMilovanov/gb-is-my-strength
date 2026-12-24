@@ -496,6 +496,29 @@
   // when a previously folded rail is restored on navigation. Find both
   // direct and nested ownership: this must work on EVERY series chapter.
   const nativeSeriesRoot=document.querySelector('.gbs2-world .gbs-theme-corner[data-fc-root]');
+ const nativeSeriesRail=document.querySelector('.gbs2-world > .gbs-rail[data-reader-integrated-rail="series"]');
+ const nativeSeriesFooter=nativeSeriesRail?.querySelector('.gbs-rail-foot');
+ const nativeSeriesUtilityActions=nativeSeriesFooter?collectReaderUtilityActions(nativeSeriesFooter):[];
+ let nativeSeriesUtilitySlot=null;
+ function syncNativeSeriesUtilityActions(){
+  const midrange=matchMedia('(min-width:1121px) and (max-width:1359px)').matches;
+  const left=root.querySelector('#npUOutline');
+  const foot=left?.querySelector('.np-u-left-foot');
+  if(midrange&&foot&&nativeSeriesUtilityActions.length){
+   if(!nativeSeriesUtilitySlot){
+    nativeSeriesUtilitySlot=document.createElement('div');
+    nativeSeriesUtilitySlot.className='np-u-narrow-series-actions';
+    nativeSeriesUtilitySlot.setAttribute('role','group');
+    nativeSeriesUtilitySlot.setAttribute('aria-label','Меню сайта и действия с чтением');
+    left.insertBefore(nativeSeriesUtilitySlot,foot);
+   }
+   nativeSeriesUtilitySlot.append(...nativeSeriesUtilityActions);
+  }else{
+   if(nativeSeriesFooter)nativeSeriesFooter.append(...nativeSeriesUtilityActions);
+   nativeSeriesUtilitySlot?.remove();
+   nativeSeriesUtilitySlot=null;
+  }
+ }
  const nativeLegacyRoot=document.getElementById('gbFloatingControls');
  const nativeLegacyHome=nativeLegacyRoot?.parentElement;
  function dockSeriesChrome(){
@@ -899,6 +922,7 @@
 
  dockLegacyChrome();
  dockSeriesChrome();
+ syncNativeSeriesUtilityActions();
  mountNativeCompactRomans();
  mountWave15Audio();
  syncNativeSeriesControlMode();
@@ -944,7 +968,7 @@
  const backdrop=$('#npUBackdrop',root), fold=$('#npUFold',root);
  // Reuse the original Product series rail when its native desktop layout exists.
  // Its real progress, chapter links and persisted selection stay owned by Product.
- const seriesRail=document.querySelector('.gbs2-world > .gbs-rail[data-reader-integrated-rail="series"]');
+ const seriesRail=nativeSeriesRail;
  // One native series rail at every W57 desktop width. The progress ring,
  // chapter links and footer stay with their original handlers across resize.
  if(seriesRail){
@@ -2223,6 +2247,7 @@
   syncFontDialog(false);
   if(!isMobile()&&hadMobilePanel)closeMobile(false);
   syncNativeSeriesControlMode();syncNativeLegacyControlMode();
+  syncNativeSeriesUtilityActions();
   positionProductGlobalActions();positionSeriesAudio();applyIntermediateWidth();syncInteractivity();
   requestAnimationFrame(dockNativeLibrary);
   // Only repair displaced focus. Never take it from an unrelated active dialog.
