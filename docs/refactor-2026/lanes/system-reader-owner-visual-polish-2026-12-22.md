@@ -3,7 +3,9 @@
 **Branch:** `arena/54b0aa0c-gb-is-my-strength` (platform-fixed session branch)
 **Mode:** SYSTEM (shared `css/`, `fonts/`, `sw.js` through cache-bust)
 **Scope:** Reader visual defects still open after #2583
-**Status:** candidate `a63450bbf` pushed; independent visual acceptance run
+**Status:** COMPLETE at `08becd362` — final release-readiness sign-off in
+the «Final status» section below; awaiting #2583 merge for post-merge
+re-verify
 **Owner:** Arena Agent Mode session `54b0aa0c`
 **Started:** 2026-12-22
 
@@ -145,6 +147,80 @@ file.
 
 Not covered: WebKit, Firefox, physical device (sandbox Chromium only;
 Playwright CDN blocked); owner visual acceptance.
+
+## Final status (release-readiness pass, 2026-12-24 ~17:30Z)
+
+**Branch:** `arena/54b0aa0c-gb-is-my-strength` at `08becd362`, tree clean,
+in sync with origin (verified `git fetch` → identical SHAs).
+
+**PR:** none — declared short exception under `docs/BRANCH_LIFECYCLE_V4.md`
+§4 («visible PR **or declared short exception**»): this lane was handed to the
+integrator for inclusion into PR #2583 per the coordination instruction (no
+PR without necessity). Opening a PR now would enter `Shared Files Guard`
+against the open release PRs; precedence marks the newer PR, but the lane's
+files deliberately overlap #2583, so the exception is recorded here instead.
+A draft PR can be opened on owner request in one step.
+
+**Integrator head at audit close:** `4a28a196f220643f69d4acf8fb3b4bdb70fcde9a`
+(chain `8c68656e4 → b9f10dd8c → f66beff26 → f762a5274 → 2aa43a924 →
+4a28a196f`); PR #2583 **OPEN, mergeState CLEAN, 21 success / 0 failure /
+2 skipped / 0 running** at capture time.
+
+**Merge recipe for this branch (verified twice, second time on `4a28a196f`):**
+
+1. `git merge arena/54b0aa0c-gb-is-my-strength` → exactly two conflicts:
+   - `research/reader-w57-pilot/MANIFEST.json` → take either side, then
+     recompute `sha256`+`bytes` for all 12 `files[]` entries against
+     `assets/` (contract `scripts/lib/reader-desktop-contract.js:46` fails
+     the build on drift);
+   - `research/reader-w57-pilot/assets/reader_editorial_consolidation.css`
+     → **integrator's version wins** (`git checkout --ours`), this lane's
+     follow-row hunk (`82182aa22`) is dropped.
+2. Everything else auto-merges: `reader_argon_first.css`, `reader_w57.css`,
+   `reader_universal_preview.css`, `GillMobileMarginalia.astro`,
+   `GillAnalyticsStudy.astro`, `fonts/fonts.css`, `css/floating-cluster.css`.
+3. Scratch proof (never pushed): merge `4a28a196f` + this branch →
+   `7da98199d`, then MANIFEST recompute → `30209e30f` (acceptance head);
+   `strangler:build:production-like` BUILD_EXIT=0, Pagefind built,
+   `astro:check` 0 errors.
+
+**Independent acceptance on that merged scratch (2026-12-24):**
+
+- accept5, 15 scenarios: **PASS 13 + PASS-with-notes 1, FAIL 0**
+  (play/forcing, 6 rates real-click, list hover open/close, search
+  «Гилл»→12 results→navigate, settings `#railSettingsBtn`→`#npUFontPanel`,
+  print via export menu (`window.print` spy=1), copy=1, highlights seed
+  survives reload, library tabs, research 3-state + quiz 4 options,
+  History drawer overlap(follow,history)=0 px² at 1440 and 1280 (his
+  `f762a5274` fix verified), mobile nav, themes День/Сепия/Ночь, reload
+  restores rate 1.5 + dark + saved=1, 15 routes 200 + missing→404,
+  overflow 0 at 8 widths).
+- accept1: 16 matrix keys, errors 0, no overflow.
+- accept2: play 8 / rates 30 (bad 0) / highlights 3, non-TTS errors 0.
+- accept4: errors 0 across all three themes.
+- Console budget: only headless `synthesis-failed` (TTS) and share
+  `NotAllowedError` (Web Share/clipboard) — environment, not defects.
+  Selection popup after synthetic drag NOT TESTED (headless limitation).
+
+**Not re-fixed (already the integrator's / already reported):** A07 rate
+target contracts (`f66beff26`), History/follow overlap (`f762a5274`),
+midrange series actions + share/print contract (`2aa43a924`), W38 popup warm
+in inline header (`4a28a196f` — overlaps this lane's `a63450bbf` intent;
+post-merge check for redundancy), stale 44px comment
+`GillSeriesMobileBar.astro:637` (A07), share/print drift comment on #2583
+(2026-12-24T15:28:42Z).
+
+**Evidence:** AuditRepo branch `arena/54b0aa0c-release-readiness` commit
+`c1762e6` (`projects/gb-is-my-strength/incoming/arena-54b0aa0c/2026-12-24/`
+— readiness report + four accept JSONs + run log) — **local only: push to
+`FedorMilovanov/AuditRepo` returns 403 with the session token (repo not in
+the token's scope)**; raw artifacts also at `/tmp/evidence/release/` in the
+sandbox. This section is the durable copy inside the Product branch.
+
+**Still open (not this lane's action):** merge of #2583 (integrator's
+exclusive PR), post-merge re-verify + final `main` sign-off (waits on that
+merge), owner visual acceptance, mobile speed-picker 2×3 owner decision,
+Source Sans 3 weight gap (other lane), WebKit/physical device (CI + owner).
 
 ## Rollback
 
