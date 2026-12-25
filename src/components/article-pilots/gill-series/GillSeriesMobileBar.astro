@@ -255,17 +255,17 @@ const page = config.pages[pageId];
 
   /* Keep the approved four-icon trailing group in the top bar at 390px.
      Only below the physical 8 × 44px targets + 12px safe padding threshold
-     does the existing Save button move to the lower action row. That threshold
-     is the same 375px boundary the Analytics label needs to stay on one line
-     (owner decision 2026-12-25), so 340–374px keep the inline word beside its
-     book mark instead of the removed icon-over-label stack. */
+     (8 × 44 + 12 = 364px) does the existing Save button move to the lower
+     action row. Canon is four trailing actions in the header and three in the
+     lower row: 364px and up keep Save in the header, so the Analytics word is
+     fitted inside the remaining slot instead of pushing Save downstairs. */
   function initGillCompactFavouritePlacement() {
     const top = document.querySelector('.mobile-top-bar[data-gill-mobile-bar]');
     const save = top?.querySelector('.mobile-top-save');
     const bottomActions = document.querySelector('.mobile-bottom-bar[data-gill-mobile-bar] .reader-mobile-action-cluster');
     if (!(top instanceof HTMLElement) || !(save instanceof HTMLButtonElement)
         || !(bottomActions instanceof HTMLElement)) return;
-    const compact = window.matchMedia('(max-width:374px)');
+    const compact = window.matchMedia('(max-width:363px)');
     const place = () => {
       const parent = compact.matches ? bottomActions : top;
       if (save.parentElement === parent) return;
@@ -490,7 +490,9 @@ const page = config.pages[pageId];
      icon. It stays on the same row as the book mark — written to the right,
      exactly like the accepted mobile reference — at every width that can hold
      it (340px and up), and the same 44×44 control renders icon-only only where
-     seven 44px targets saturate the bar (<=339px). No third, stacked variant. */
+     seven 44px targets saturate the bar (<=339px). No third, stacked variant.
+     The canonical four-trailing-action header is preserved: Save never moves
+     down to buy room for the word — the word is sized to the slot instead. */
   @media(max-width:374px) {
     [data-gill-v16] .mobile-top-bar .mobile-top-slot .reader-mobile-menu-trigger {
       flex-direction:row!important;
@@ -686,10 +688,29 @@ const page = config.pages[pageId];
     flex:0 0 44px !important;
   }
 }
-/* Reserve room for the complete Analytics label: with Save in the lower row
-   the whole 340–374px band can afford zero gutters between the 44px targets. */
+/* Zero gutters across the whole 340–374px band: every pixel goes to the 44px
+   targets and to the Analytics slot that has to hold the word. */
 @media (min-width:340px) and (max-width:374px) {
   [data-gill-v16] .mobile-top-bar {gap:0!important;}
+}
+/* 364–374px keeps the canonical four trailing actions in the header (Save
+   included), so only 364−308 = 56…66px is left for the Analytics slot. The
+   side padding is given up and the word is scaled to that slot so it never
+   leaves its 44px+ target and never pushes Save to the lower row. */
+@media (min-width:364px) and (max-width:374px) {
+  [data-gill-v16] .mobile-top-bar {
+    padding-inline:env(safe-area-inset-left,0px) env(safe-area-inset-right,0px)!important;
+    gap:0!important;
+  }
+  [data-gill-v16] .mobile-top-bar .mobile-top-slot .reader-mobile-menu-trigger span {
+    font-size:clamp(8px, calc(0.21 * (100vw - 323px)), 9.5px)!important;
+  }
+  [data-gill-v16] .mobile-top-bar .mobile-top-slot .reader-mobile-menu-trigger svg {
+    width:13px!important;
+    min-width:13px!important;
+    height:13px!important;
+    flex:0 0 13px!important;
+  }
 }
 @media (min-width:375px) and (max-width:430px) {
   /* Outer buttons already have 12px of clear space around each glyph.

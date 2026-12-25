@@ -2503,7 +2503,7 @@ try {
   cases.push(await auditDesktop(browser,origin,ROUTES[1],{width:1280}));
   cases.push(await auditGillWideSpeed(browser, origin));
   for (const width of [320,390,526]) cases.push(await auditGillVisibleGaps(browser, origin, width));
-  for (const width of [320,340,360,374,375,390,400,401,405,410,414,419,420,430,439,440,455,456,460,480,500,526,768]) cases.push(await auditGillAnalyticsCenter(browser, origin, width));
+  for (const width of [320,340,360,364,369,372,374,375,390,400,401,405,410,414,419,420,430,439,440,455,456,460,480,500,526,768]) cases.push(await auditGillAnalyticsCenter(browser, origin, width));
   for (const [width, dark] of [[320,false],[390,false],[390,true],[526,false],[526,true]]) cases.push(await auditGillDualProgress(browser, origin, width, dark));
   for (const [kind, resize] of [['toc',false],['toc',true],['settings',true]]) cases.push(await auditGillScrollLockPosition(browser, origin, kind, resize));
   cases.push(await auditGillNestedScrollLock(browser, origin));

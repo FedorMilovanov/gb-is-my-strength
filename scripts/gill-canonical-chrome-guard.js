@@ -46,13 +46,14 @@ must(search, "[data-fc-action='search']", 'sitewide search owner обрабат�
 mustNot(marginalia, 'gbr-marginalia-search', 'дубликат «Поиск по сайту» внутри вкладки «Аналитика»');
 must(marginalia, "refs.classList.add('gbr-scripture-group')", 'группа «Писание» адресно помечена для удаления верхней линии');
 must(marginalia, 'details.gbr-scripture-group {border-top:0!important;', 'у группы «Писание» удалена нежелательная верхняя линия');
-must(bar, "matchMedia('(max-width:374px)')", 'избранное остаётся в шапке при ширине 390px');
+must(bar, "matchMedia('(max-width:363px)')", 'избранное остаётся в шапке при ширине 390px');
 must(bar, 'const targetCentre = (home.right + play.left) / 2', '«Аналитика» optically centres between Home and Play');
 mustNot(bar, 'slot.getBoundingClientRect()', 'later slot clamp that pulled the visible label left');
 must(bar, '@media(max-width:374px)', '320–374px keep the Analytics label on the same row as its book mark');
 must(bar, 'flex-direction:row!important', '«Аналитика» никогда не перестраивается в столбик');
 mustNot(bar, 'flex-direction:column', 'стек «иконка над подписью» у Analytics');
 must(bar, '@media(max-width:339px)', 'icon-only Analytics is limited to the saturated 320–339px band');
+must(bar, '@media (min-width:364px) and (max-width:374px)', 'canon: four trailing actions stay in the header from 364px up');
 must(mobileMenu, 'aria-label={mode === \'research\' ? \'Открыть раздел «Аналитика»: определения и контекст статьи\'', 'icon-only Analytics keeps its complete accessible name');
 must(bar, 'overflow:visible;text-overflow:clip;white-space:nowrap;', 'the full word «Аналитика» is not ellipsized');
 must(bar, 'translate:3.25px 0;', 'slightly larger Search glyph preserves balanced visible icon gaps');
