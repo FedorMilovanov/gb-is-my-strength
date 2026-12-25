@@ -1,0 +1,31 @@
+{
+ "engine": "webkit",
+ "version": "27.2",
+ "r": {
+  "exported": {
+   "got": true,
+   "len": 1370,
+   "hasNote": true
+  },
+  "fileInputs": [
+   {
+    "acc": "application/json,.json",
+    "hidden": true,
+    "w": 0
+   }
+  ],
+  "restorePressed": true,
+  "fileSet": true,
+  "promptBtns": [
+   "↑ Восстановить",
+   "Отмена",
+   "Добавить без замены"
+  ],
+  "accept": true,
+  "afterImport": {
+   "count": 0,
+   "hasRoundtrip": false
+  },
+  "libText": "note not in library text"
+ }
+}

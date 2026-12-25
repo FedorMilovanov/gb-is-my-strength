@@ -1,0 +1,26 @@
+{
+ "engine": "webkit",
+ "version": "27.2",
+ "r": {
+  "exported": {
+   "len": 1363,
+   "hasNote": true
+  },
+  "deleteClicked": false,
+  "undoOffered": {
+   "status": "Копия для объединения сохранена.",
+   "hasUndo": false
+  },
+  "prompt": "В копии 0 цитат, 1 заметок, 0 статей. Существующие записи сохранятся; одинаковые записи не",
+  "confirm": "clicked",
+  "status": {
+   "t": "Импорт завершён без замены существующих записей.",
+   "cls": "is-visible"
+  },
+  "afterImport": {
+   "count": 1,
+   "restored": true
+  },
+  "libShows": false
+ }
+}

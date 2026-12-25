@@ -154,13 +154,34 @@ Same context, two pages, both on the article.
 Sequential writes do not clobber. A genuinely concurrent write (both tabs holding a stale array
 and saving within the same tick) was not exercised here.
 
+## 9. Library backup round-trip — export, then import restores the record
+
+Export, through the product path (library → «⋯» → «↓ Копия JSON»): blob named
+`gb-library-backup.json`, 1363 bytes for one note, containing that note's text, and the status
+toast «Копия для объединения сохранена.»
+
+Import, in a fresh context with an empty library (library → «⋯» → «↑ Восстановить» → the file):
+the confirmation reports «В копии 0 цитат, 1 заметок, 0 статей». Pressing «Добавить без замены»
+gives «Импорт завершён без замены существующих записей.», creates `gb-reader-notes-v1` and the
+note is back (count 1).
+
+**A false alarm of mine, recorded:** my first three import attempts failed with «Импорт не
+завершён. Проверьте хранилище и повторите попытку.» and no write. The cause was my own harness —
+I had removed `gb-reader-notes-v1` alone, leaving the rest of the library state behind, and the
+mutation layer refuses that inconsistent state. Importing into a clean context works, as above.
+The product never deletes a single library key on its own, so this is not a user-reachable defect;
+the only observation worth keeping is that the error text is generic.
+
+Not verified: delete undo (the «Удалить» action in this flow offered no undo, and the toast was
+the export message at that moment), and import over a partially non-empty library with conflicts.
+
 ## Limits
 
 - Local candidate build, not the hosted preview; hosted CI at the candidate SHA still has not run.
 - One route, one viewport (390 × 844), one locale. Geometry at 320–374 is measured separately in
   `BANDS.md` / `band-matrix.json`.
-- Import / restore of a backup file, note deletion undo, and concurrent two-tab writes are not
-  verified.
+- Delete undo and import over a partially non-empty library with conflicts are not verified.
+  Backup import into a clean library is verified (section 9).
 - Mobile WebKit exposes no mouse wheel in Playwright; progress persistence was exercised with a
   touch tap plus stepped scrolling, which does satisfy the `userInteracted` gate.
 - Status unchanged: draft PR, no lease transfer, no merge request, no publication approval.

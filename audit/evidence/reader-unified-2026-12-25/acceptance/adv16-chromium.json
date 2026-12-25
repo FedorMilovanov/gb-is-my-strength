@@ -1,0 +1,50 @@
+{
+ "engine": "chromium",
+ "version": "153.0.8010.0",
+ "r": {
+  "statusBeforeConfirm": {
+   "statusText": "",
+   "confirmHidden": false,
+   "prompt": "В копии 0 цитат, 1 заметок, 0 статей. Существующие записи сохранятся; одинаковые"
+  },
+  "confirmClick": "clicked",
+  "statusAfter200": {
+   "t": "Импорт не завершён. Проверьте хранилище и повторите попытку.",
+   "cls": "is-visible is-error"
+  },
+  "statusAfter1400": {
+   "t": "Импорт не завершён. Проверьте хранилище и повторите попытку.",
+   "cls": "is-visible is-error"
+  },
+  "actions": [
+   {
+    "act": null,
+    "txt": "",
+    "confirmHidden": null,
+    "prompt": null
+   },
+   {
+    "act": null,
+    "txt": "⋯",
+    "confirmHidden": true,
+    "prompt": ""
+   },
+   {
+    "act": null,
+    "txt": "↑ Восстановить",
+    "confirmHidden": true,
+    "prompt": ""
+   },
+   {
+    "act": null,
+    "txt": "Добавить без замены",
+    "confirmHidden": false,
+    "prompt": "В копии 0 цитат, 1 заметок, 0 статей. Существующие записи со"
+   }
+  ],
+  "store": {
+   "n": 0,
+   "has": false
+  }
+ }
+}
