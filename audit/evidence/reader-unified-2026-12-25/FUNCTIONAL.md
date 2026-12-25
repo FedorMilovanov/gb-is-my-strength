@@ -43,8 +43,10 @@ Toolbar `.gb-hl-selbar` («Цитата», «Заметка») → overlay `#gb-
 | edit → save → reload | new text kept, old text gone, count stays 1 | same |
 | «Удалить» | record removed (count 0), text no longer in library | same |
 
-The delete went through without a confirmation dialog in this path; whether an undo affordance
-appears afterwards was not checked.
+The delete went through without a confirmation dialog, but it is undoable: the toast «Запись удалена»
+carries an «Отменить» control, and pressing it restores the record (count 0 → 1, text intact) in both
+WebKit and Chromium — see `FUNCTIONAL-GAPS.md` §1. **Revision 2 correction:** this file previously said
+the action «offered no undo»; that was wrong — the export toast was on screen at the moment I looked.
 
 Inline `<mark>` count after reload is 0 — anchoring is by text fragment, so the note returns via
 the library's «К цитате» link rather than by repainting the text.
@@ -172,16 +174,18 @@ mutation layer refuses that inconsistent state. Importing into a clean context w
 The product never deletes a single library key on its own, so this is not a user-reachable defect;
 the only observation worth keeping is that the error text is generic.
 
-Not verified: delete undo (the «Удалить» action in this flow offered no undo, and the toast was
-the export message at that moment), and import over a partially non-empty library with conflicts.
+Resolved since revision 3: delete undo works (toast «Запись удалена» + «Отменить»); import over a
+partially non-empty library with conflicts is **cancelled atomically** — «Конфликт идентификаторов цитат
+или заметок. Импорт отменён без изменения данных.», with the non-conflicting record deliberately *not*
+restored, in both engines. Details: `FUNCTIONAL-GAPS.md` §1–§2.
 
 ## Limits
 
 - Local candidate build, not the hosted preview; hosted CI at the candidate SHA still has not run.
 - One route, one viewport (390 × 844), one locale. Geometry at 320–374 is measured separately in
   `BANDS.md` / `band-matrix.json`.
-- Delete undo and import over a partially non-empty library with conflicts are not verified.
-  Backup import into a clean library is verified (section 9).
+- Delete undo, conflicting import (atomic cancel) and same-tick two-tab writes are verified in both
+  engines — `FUNCTIONAL-GAPS.md`. Backup import into a clean library is verified (section 9).
 - Mobile WebKit exposes no mouse wheel in Playwright; progress persistence was exercised with a
   touch tap plus stepped scrolling, which does satisfy the `userInteracted` gate.
 - Status unchanged: draft PR, no lease transfer, no merge request, no publication approval.

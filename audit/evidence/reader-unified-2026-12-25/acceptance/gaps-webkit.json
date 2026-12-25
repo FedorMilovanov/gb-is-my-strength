@@ -1,0 +1,72 @@
+{
+ "deleteUndo": {
+  "saved": "Сохранить заметку",
+  "textsBefore": [
+   "Удаляемая заметка для проверки отмены"
+  ],
+  "countBefore": 1,
+  "delClick": "Удалить",
+  "toastsImmediate": [
+   {
+    "t": "Запись удалена",
+    "cls": ""
+   },
+   {
+    "t": "Отменить",
+    "cls": ""
+   }
+  ],
+  "toastsLater": [
+   {
+    "t": "Запись удалена",
+    "cls": ""
+   },
+   {
+    "t": "Отменить",
+    "cls": ""
+   }
+  ],
+  "undoClick": "Отменить",
+  "countAfterDelete": 0,
+  "countAfterUndoAttempt": 1,
+  "restored": true
+ },
+ "conflictingImport": {
+  "countBeforeImport": 1,
+  "localTextBeforeImport": [
+   "ЛОКАЛЬНАЯ ПРАВКА поверх импорта"
+  ],
+  "manageMenu": [
+   "↓ Скачать",
+   "⋯",
+   "",
+   "↓ Копия JSON",
+   "↓ Точная копия",
+   "↑ Восстановить",
+   "Новая заметка"
+  ],
+  "restoreClick": "↑ Восстановить",
+  "error": "no backup captured"
+ },
+ "twoTabSameTick": {
+  "clickA": true,
+  "clickB": true,
+  "countA": 2,
+  "countB": 2,
+  "textsA": [
+   "Заметка из вкладки B",
+   "Заметка из вкладки A"
+  ],
+  "textsB": [
+   "Заметка из вкладки B",
+   "Заметка из вкладки A"
+  ],
+  "bothPresent": true,
+  "storageKeySeen": [
+   "bookmark-cleanup:gb-strength",
+   "gb:reader-preferences:v1",
+   "gb-library-authority-revision-v1",
+   "gb-reader-notes-v1"
+  ]
+ }
+}
