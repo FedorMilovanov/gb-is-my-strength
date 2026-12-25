@@ -1,0 +1,55 @@
+
+⚡ asset revision READ-ONLY CHECK
+
+  ✔ cache-bust authority mutation contract: 12/12 checks
+  ✔ css/site.css                   → ?v=433ae7c3
+  ✔ css/tts-download-notice.css    → ?v=a72ba924
+  ✔ css/reader-preferences.css     → ?v=731a0689
+  ✔ css/home.css                   → ?v=4a2fa9a3
+  ✔ css/command-palette.css        → ?v=ad690c3b
+  ✔ css/mobile-hotfix.css          → ?v=7e8cac2e
+  ✔ css/nagornaya-mobile-toc.css   → ?v=623e0845
+  ✔ css/series-samizdat.css        → ?v=6d9658bd
+  ✔ css/series-manuscript.css      → ?v=77915032
+  ✔ css/floating-cluster.css       → ?v=dc88e38e
+  ✔ css/enhancements-runtime.css   → ?v=d195a91d
+  ✔ css/highlights-runtime.css     → ?v=57a53df0
+  ✔ css/sw-toast.css               → ?v=2e540077
+  ✔ fonts/fonts.css                → ?v=14332eea
+  ✔ nagornaya/tw.min.css           → ?v=bee34e73
+  ✔ js/site.js                     → ?v=a5a89e28
+  ✔ js/reader-preferences-head.js  → ?v=dd2cf999
+  ✔ js/reader-preferences.js       → ?v=f7880f37
+  ✔ js/reader-state.js             → ?v=b5ffaed9
+  ✔ js/site-utils.js               → ?v=0d89f0ab
+  ✔ js/scroll-perf.js              → ?v=454d6f7b
+  ✔ js/bookmark-engine.js          → ?v=e7d193e0
+  ✔ js/enhancements.js             → ?v=f11e93b2
+  ✔ js/highlights.js               → ?v=e4089643
+  ✔ js/reader-library-storage.js   → ?v=c5ca73c9
+  ✔ js/reader-library-record-transactions.js → ?v=ecb28bb6
+  ✔ js/reader-library-selection.js → ?v=9473eecd
+  ✔ js/reader-library-ranges.js    → ?v=2319a958
+  ✔ js/reader-library-presenter.js → ?v=3df72e8a
+  ✔ js/reader-library-v3.js        → ?v=37f4304d
+  ✔ js/reader-library-research-core.js → ?v=1ab03704
+  ✔ js/reader-library-navigation.js → ?v=a60b5452
+  ✔ js/reader-library-dock.js      → ?v=215fecef
+  ✔ js/search.js                   → ?v=fa1a6938
+  ✔ js/sw-register.js              → ?v=921dd6a2
+  ✔ js/nagornaya-mobile-toc.js     → ?v=c18bb8f0
+  ✔ js/nagornaya-bar-extras.js     → ?v=0d09c638
+  ✔ js/glossary.js                 → ?v=96636792
+  ✔ js/vosk-tts-engine.js          → ?v=868168e5
+  ✔ js/vosk-tts-worker.js          → ?v=4acb3d42
+  ✔ js/vosk-tts-core.js            → ?v=431034cc
+  ✔ js/vosk-stress-lookup.js       → ?v=2c33f2e9
+  ✔ js/vosk-custom-terms.json      → ?v=bf5ae0e3
+  ✔ js/vosk-stress-marker.bin      → ?v=3ae166fc
+  ✔ js/floating-cluster-controller.js → ?v=20080229
+  ✔ code-owned revision literals: 54
+  ↪ preserved protected HTML artifacts: 53
+
+────────────────────────────────────────────────────────────
+✅ Asset revisions are synchronized; repository was not modified.
+

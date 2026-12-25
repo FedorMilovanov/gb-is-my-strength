@@ -1,0 +1,92 @@
+reader-search-handoff unit contract: PASS (11 cases, executed)
+TAP version 13
+# Subtest: returns the checked-out SHA when no expected SHA is supplied
+ok 1 - returns the checked-out SHA when no expected SHA is supplied
+  ---
+  duration_ms: 0.957863
+  type: 'test'
+  ...
+# Subtest: accepts an exact expected SOURCE_SHA
+ok 2 - accepts an exact expected SOURCE_SHA
+  ---
+  duration_ms: 1.075941
+  type: 'test'
+  ...
+# Subtest: rejects a synthetic or stale SHA that differs from checked-out HEAD
+ok 3 - rejects a synthetic or stale SHA that differs from checked-out HEAD
+  ---
+  duration_ms: 0.393195
+  type: 'test'
+  ...
+# Subtest: rejects malformed expected SHA values
+ok 4 - rejects malformed expected SHA values
+  ---
+  duration_ms: 0.156809
+  type: 'test'
+  ...
+# Subtest: rejects malformed checked-out HEAD values
+ok 5 - rejects malformed checked-out HEAD values
+  ---
+  duration_ms: 0.197467
+  type: 'test'
+  ...
+# Subtest: resolves the actual current checkout when called without injection
+ok 6 - resolves the actual current checkout when called without injection
+  ---
+  duration_ms: 7.976824
+  type: 'test'
+  ...
+# Subtest: ignores GitHub reserved merge SHA and reports the checked-out source SHA
+ok 7 - ignores GitHub reserved merge SHA and reports the checked-out source SHA
+  ---
+  duration_ms: 5.714348
+  type: 'test'
+  ...
+# Subtest: validates the workflow-provided SOURCE_SHA against the actual checkout
+ok 8 - validates the workflow-provided SOURCE_SHA against the actual checkout
+  ---
+  duration_ms: 8.107732
+  type: 'test'
+  ...
+1..8
+# tests 8
+# suites 0
+# pass 8
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 89.25009
+READER LIBRARY TAG, RECORD, IMPORT, METADATA AND EXACT RECOVERY INTEGRITY: PASS
+W31–W36: 34/34 candidate scenarios PASS
+W37: 3/3 final-commit verification cases PASS
+W38: 14/14 capacity and ownership cases PASS
+W403 navigation queue: 4/4 acknowledgement, refusal, mixed conflict and malformed cases PASS
+W58 keyed authority: stale/fresh, scoped reads, interrupted intent, conflict/clear epochs, exact recovery, pre/post commit abort, unavailable authority PASS
+(node:184767) [MODULE_TYPELESS_PACKAGE_JSON] Warning: Module type of file:///tmp/wt-merge/js/reader-library-v3.js is not specified and it doesn't parse as CommonJS.
+Reparsing as ES module because module syntax was detected. This incurs a performance overhead.
+To eliminate this warning, add "type": "module" to /tmp/wt-merge/package.json.
+(Use `node --trace-warnings ...` to show where the warning was created)
+PASS: admission, manifest URL order and 12 exact bytes, fail-before-copy, bootstrap hash, 1120/1121, opt-out, native readiness, duplicate bootstrap, viewport crossing, print lifecycle and adversarial event order, CSS/JS errors, timeout, readiness and loop-free Classic rollback
+W57 selection conversion: quote -> marker -> underline, same identity/anchor/note, idempotent PASS
+Reader W57 notes: anchoring/edit/quota/rollback + W94a concurrent edit guards PASS
+W39: 7/7 Product-linked draft cases PASS
+W40: 6/6 Undo integrity cases PASS
+W248: warm progress intent and no-scroll preservation PASS
+Reader W57 source/manifests/axis/pilot and annotation contracts: PASS (12 assets)
+(node:184795) [MODULE_TYPELESS_PACKAGE_JSON] Warning: Module type of file:///tmp/wt-merge/js/reader-library-record-transactions.js is not specified and it doesn't parse as CommonJS.
+Reparsing as ES module because module syntax was detected. This incurs a performance overhead.
+To eliminate this warning, add "type": "module" to /tmp/wt-merge/package.json.
+(Use `node --trace-warnings ...` to show where the warning was created)
+W57 selection conversion: quote -> marker -> underline, same identity/anchor/note, idempotent PASS
+Reader W57 notes: anchoring/edit/quota/rollback + W94a concurrent edit guards PASS
+W39: 7/7 Product-linked draft cases PASS
+W40: 6/6 Undo integrity cases PASS
+W248: warm progress intent and no-scroll preservation PASS
+(node:184809) [MODULE_TYPELESS_PACKAGE_JSON] Warning: Module type of file:///tmp/wt-merge/js/reader-library-record-transactions.js is not specified and it doesn't parse as CommonJS.
+Reparsing as ES module because module syntax was detected. This incurs a performance overhead.
+To eliminate this warning, add "type": "module" to /tmp/wt-merge/package.json.
+(Use `node --trace-warnings ...` to show where the warning was created)
+Reader Semantic Snapshot W80: source provenance, cross-chapter, duplicates, fail-closed routes, immutable and unverified coordinates PASS.
+READER RATE POLICY: 14/14 bootstrap/storage/event migration fixtures passed
+  import '../../runtime/reader-controls-a11y.js';
