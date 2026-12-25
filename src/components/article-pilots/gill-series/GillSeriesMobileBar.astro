@@ -255,14 +255,17 @@ const page = config.pages[pageId];
 
   /* Keep the approved four-icon trailing group in the top bar at 390px.
      Only below the physical 8 × 44px targets + 12px safe padding threshold
-     does the existing Save button move to the lower action row. */
+     does the existing Save button move to the lower action row. That threshold
+     is the same 375px boundary the Analytics label needs to stay on one line
+     (owner decision 2026-12-25), so 340–374px keep the inline word beside its
+     book mark instead of the removed icon-over-label stack. */
   function initGillCompactFavouritePlacement() {
     const top = document.querySelector('.mobile-top-bar[data-gill-mobile-bar]');
     const save = top?.querySelector('.mobile-top-save');
     const bottomActions = document.querySelector('.mobile-bottom-bar[data-gill-mobile-bar] .reader-mobile-action-cluster');
     if (!(top instanceof HTMLElement) || !(save instanceof HTMLButtonElement)
         || !(bottomActions instanceof HTMLElement)) return;
-    const compact = window.matchMedia('(max-width:363px)');
+    const compact = window.matchMedia('(max-width:374px)');
     const place = () => {
       const parent = compact.matches ? bottomActions : top;
       if (save.parentElement === parent) return;
@@ -354,7 +357,7 @@ const page = config.pages[pageId];
   [data-gill-v16] .mobile-top-bar { --rate-width:44px; }
   /* On phones the label and rate share the space between Home and Play.
      Allocate real, disjoint targets. Play and the six choices stay 44px. */
-  /* Keep every speed target 44×44; the narrow Analytics slot stacks its existing label. */
+  /* Keep every speed target 44×44; the Analytics label stays on its row. */
   @media (min-width:375px) and (max-width:460px) {
     [data-gill-v16] .mobile-top-bar { --rate-width:44px; }
   }
@@ -483,13 +486,16 @@ const page = config.pages[pageId];
   [data-gill-v16] .mobile-top-bar .mobile-top-slot .reader-mobile-menu-trigger span {
     flex:0 0 auto;max-width:none;overflow:visible;text-overflow:clip;white-space:nowrap;
   }
-  /* Keep the same Analytics control at 320–374px; stack its icon and label
-     inside the unchanged 44×44 target instead of switching to icon-only. */
+  /* Owner decision 2026-12-25: the Analytics label is never stacked under its
+     icon. It stays on the same row as the book mark — written to the right,
+     exactly like the accepted mobile reference — at every width that can hold
+     it (340px and up), and the same 44×44 control renders icon-only only where
+     seven 44px targets saturate the bar (<=339px). No third, stacked variant. */
   @media(max-width:374px) {
     [data-gill-v16] .mobile-top-bar .mobile-top-slot .reader-mobile-menu-trigger {
-      flex-direction:column!important;
+      flex-direction:row!important;
       justify-content:center!important;
-      gap:0!important;
+      gap:1px!important;
       padding:0!important;
     }
     [data-gill-v16] .mobile-top-bar .mobile-top-slot .reader-mobile-menu-trigger svg {
@@ -500,10 +506,15 @@ const page = config.pages[pageId];
     }
     [data-gill-v16] .mobile-top-bar .mobile-top-slot .reader-mobile-menu-trigger span {
       display:block!important;
-      font-size:7.5px!important;
-      line-height:8px!important;
-      letter-spacing:-.02em;
-      text-align:center;
+      font-size:9.5px!important;
+      line-height:1!important;
+      letter-spacing:-.01em;
+      text-align:left;
+    }
+  }
+  @media(max-width:339px) {
+    [data-gill-v16] .mobile-top-bar .mobile-top-slot .reader-mobile-menu-trigger span {
+      display:none!important;
     }
   }
   /* Original Gill #83439219: the rail occupies ONLY the central slot.
@@ -660,7 +671,9 @@ const page = config.pages[pageId];
     padding-right:calc(6px + env(safe-area-inset-right,0px)) !important;
   }
 }
-/* The max-374px stacked Analytics treatment above also covers 320–360px. */
+/* The max-374px inline Analytics treatment above also covers 320–360px: the
+   word sits to the right of its book mark, and only the saturated <=339px bar
+   drops to the icon-only state (same control, same 44x44 target, full name). */
 
 /* Reader 1024–1360 breakpoint: legacy Gill overrides can still shrink
    Back and Save to 40px. Keep the same 44px targets as narrow phones. */
@@ -673,8 +686,9 @@ const page = config.pages[pageId];
     flex:0 0 44px !important;
   }
 }
-/* Reserve room for the complete Analytics label. */
-@media (min-width:361px) and (max-width:374px) {
+/* Reserve room for the complete Analytics label: with Save in the lower row
+   the whole 340–374px band can afford zero gutters between the 44px targets. */
+@media (min-width:340px) and (max-width:374px) {
   [data-gill-v16] .mobile-top-bar {gap:0!important;}
 }
 @media (min-width:375px) and (max-width:430px) {

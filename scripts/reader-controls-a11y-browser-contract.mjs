@@ -934,6 +934,11 @@ async function auditGillAnalyticsCenter(browser, origin, width) {
       const inkWidth=right-left;
       const picked=document.elementFromPoint(center,(t.top+t.bottom)/2)?.closest('button');
       const lastCentre=t.right-inkWidth/2;
+      /* The optical centre between the Home glyph and the Play ring can sit
+         inside the speed target. When it does, the ink is clamped to the real
+         button edge and the two side gaps cannot be balanced by construction:
+         only the clamp matters there. Balance is asserted where it is reachable. */
+      const clamped=((home.right+playCircle.left)/2)>lastCentre+0.5;
       return {
         withinButton:left>=t.left-.5&&right<=t.right+.5,
         aimError:center-Math.min(desired,lastCentre),
@@ -948,7 +953,10 @@ async function auditGillAnalyticsCenter(browser, origin, width) {
         leftGap:left-home.right,
         rightGap:playCircle.left-right,
         opticalDelta:(left-home.right)-(playCircle.left-right),
-        inkWidth,slotWidth:s.width,
+        inkWidth,slotWidth:s.width,clamped,
+        /* Owner decision 2026-12-25: the label is written to the right of its
+           book mark, on the same row, never stacked underneath it. */
+        inline:!visibleLabel||Math.abs((a.top+a.bottom)/2-(b.top+b.bottom)/2)<=1.5,
         fullLabel:!visibleLabel||(label.textContent?.trim()==='Аналитика'&&
           label.scrollWidth<=label.clientWidth+1),
         labelVisible:visibleLabel,
@@ -957,7 +965,7 @@ async function auditGillAnalyticsCenter(browser, origin, width) {
       };
     });
     record(checks,'gill-analytics-center-'+width,
-      'Analytics stays as close to the optical centre as its real button allows',
+      'Analytics stays as close to the optical centre as its real button allows, with its label written to the right of the book mark',
       response?.status()===200&&Boolean(geometry&&
         geometry.withinButton&&Math.abs(geometry.aimError)<=2&&
         geometry.rateWidth>=(width>=375&&width<=460?28:43.5)&&
@@ -965,8 +973,10 @@ async function auditGillAnalyticsCenter(browser, origin, width) {
         geometry.searchTarget?.width>=43.5&&geometry.searchTarget?.height>=43.5&&
         geometry.searchOwner==='search'&&geometry.searchLabel==='Поиск по сайту'&&
         geometry.searchInsideAnalytics===false&&
-        (!geometry.labelVisible||Math.abs(geometry.opticalDelta)<=(width>=375&&width<=460?9:8))&&
-        geometry.labelVisible===(width>=375)&&geometry.fullLabel&&geometry.hit&&geometry.overflow===0),geometry);
+        (!geometry.labelVisible||geometry.clamped||
+          Math.abs(geometry.opticalDelta)<=(width>=375&&width<=460?9:8))&&
+        geometry.labelVisible===(width>=340)&&geometry.inline&&geometry.fullLabel&&
+        geometry.hit&&geometry.overflow===0),geometry);
     if ([375,390,460].includes(width)) {
       const captures=path.join(REPORTS,'reader-owner-acceptance');
       fs.mkdirSync(captures,{recursive:true});
@@ -2493,7 +2503,7 @@ try {
   cases.push(await auditDesktop(browser,origin,ROUTES[1],{width:1280}));
   cases.push(await auditGillWideSpeed(browser, origin));
   for (const width of [320,390,526]) cases.push(await auditGillVisibleGaps(browser, origin, width));
-  for (const width of [320,375,390,400,401,405,410,414,419,420,430,439,440,455,456,460,480,500,526,768]) cases.push(await auditGillAnalyticsCenter(browser, origin, width));
+  for (const width of [320,340,360,374,375,390,400,401,405,410,414,419,420,430,439,440,455,456,460,480,500,526,768]) cases.push(await auditGillAnalyticsCenter(browser, origin, width));
   for (const [width, dark] of [[320,false],[390,false],[390,true],[526,false],[526,true]]) cases.push(await auditGillDualProgress(browser, origin, width, dark));
   for (const [kind, resize] of [['toc',false],['toc',true],['settings',true]]) cases.push(await auditGillScrollLockPosition(browser, origin, kind, resize));
   cases.push(await auditGillNestedScrollLock(browser, origin));
