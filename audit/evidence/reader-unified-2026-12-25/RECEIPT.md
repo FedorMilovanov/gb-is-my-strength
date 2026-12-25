@@ -52,9 +52,12 @@ DPR = 1 for every capture; screenshots are full-viewport, colour profile sRGB.
 | `chromium-w57-1440x900.png` | 1440×900 | 493356 | `fd997dd8bceccabbb7bc9db341867095c6ed32467d2d9cb3d0cefc12530e2ca2` |
 | `cmp-desktop-lower-right-vs-candidate-1440.png` | 1980×682 | 578298 | `0e9b9b76b6c374b10842d588799472fb4309bb9f8c5919f8ca3193e13f860825` |
 | `cmp-mobile-topbar-6x.png` | 960×552 | 165707 | `114134c77238d6fe4e31e0f9a2aceb3391baa13f76e7cb9956733a7b77f1383d` |
+| `flake-369-raster-a.png` | 369×844 | 294926 | `91ce70f48ad3420f7eba89cee4c057751c434875cb69ee431eff7c557383ecd3` |
+| `flake-369-raster-b.png` | 369×844 | 294938 | `b736702f731f009bb630d06b904ec56511cff2698051673de1a3da90dc6ad691` |
+| `flake-369-raster-diff-8x.png` | 492×332 | 84764 | `a77de82bcb0d2c62a3610e371ddd58f5e6fb3d3f1630f5a63d9d2378251dc37d` |
 | `cmp-mobile-upper-right-vs-candidate-390.png` | 918×1056 | 529892 | `3aa31a195fd3be8b6c528f3969a7e26c71ef57d266e6dd057848880f863249c1` |
 | `webkit-gill-320x844.png` | 320×844 | 271187 | `74fa9176f132d8f84f9c3d536ae9ea6d284601c70252e9acf6880cf483e7b91c` |
-| `webkit-gill-369x844.png` | 369×844 | 294926 | `91ce70f48ad3420f7eba89cee4c057751c434875cb69ee431eff7c557383ecd3` |
+| `webkit-gill-369x844.png` ⚠ two-raster frame, see “Raster stability” | 369×844 | 294926 | `91ce70f48ad3420f7eba89cee4c057751c434875cb69ee431eff7c557383ecd3` |
 | `webkit-gill-390x844.png` | 390×844 | 311162 | `edad4f76cb705f5efd1c166c914e78e31e9b898da098b7f2f0acb3f6477dc8a8` |
 | `webkit-w57-1440x900.png` | 1440×900 | 509382 | `8d03ae8368f669de63af7a920c75a5a91aa6cd5e29e7217a003709199280339e` |
 ## How each crop maps to the approved panel
@@ -85,4 +88,19 @@ At 369 the label renders at 9.5 px inline (no stacking); at 320 the label is `0�
 
 ## Reproduction
 
-`capture-canon.mjs` in this folder produced the eight raw captures (`DIST_ROOT`, `DIST_COMMIT` env override the source/dist identity). Comparison crops are plain ImageMagick crops of the rectangles listed above. Re-running the capture on a rebuilt `7f42656` dist reproduced byte-identical PNGs (e.g. WebKit 369 px `91ce70f4…`, 320 px `74fa9176…`, 1440 px `8d03ae83…` across independent rebuilds).
+`capture-canon.mjs` in this folder produced the eight raw captures (`DIST_ROOT`, `DIST_COMMIT` env override the source/dist identity). Comparison crops are plain ImageMagick crops of the rectangles listed above.
+
+## Raster stability of the raw captures (amended 2026-12-25, supersedes an earlier over-broad claim)
+
+Repeat runs in this session, including after a full `npm run validate:static-publication` rebuild and after a clean `npm run strangler:build:production-like` rebuild, gave:
+
+* **byte-identical every time:** WebKit 390 px (`edad4f76…`), WebKit 320 px (`74fa9176…`), WebKit W57 1440 px (`8d03ae83…`).
+* **NOT byte-stable: WebKit 369 px.** Two rasters exist for the same source, dist, viewport, DPR and state:
+  * `91ce70f48ad3420f7eba89cee4c057751c434875cb69ee431eff7c557383ecd3` — the file stored in this folder
+  * `b736702f731f…` — the alternative raster
+* Five batches of six captures on the identical dist gave `5/1, 5/1, 3/3, 4/2, 5/1` (`91ce70f4 / b736702f`), i.e. **22 : 8 over 30 samples**. The ratio varies per batch, so **neither raster is modal or deterministic**, and the stored frame must not be read as the stable one — it is simply the frame that was persisted. An earlier draft of this receipt called the frame byte-reproducible and a later note called it “modal 5/6”; **both were under-sampled and are withdrawn.**
+* The two rasters differ by **74 antialiasing pixels inside a 5×5 box at (129, 28)** — invisible at DPR 1 (8× crop compared by eye). The layout is identical in both: trigger box `88…149` (61×44), `font-size: 9.5px`, label width `45.234`; only the text run settles 0.01 px apart (`span.left/right` = `103.771/149.005` vs `103.761/148.995`). Cause: the 364–374 px rule `font-size: clamp(8px, 0.21 × (100vw − 323px), 9.5px)` reaches its 9.5 px bound exactly at 369 px (`0.21 × 46 = 9.66`), so the word fills its slot to a half-pixel boundary. It is a rasterization boundary, not a layout difference: no clipping, no overlap with the speed control, no `scrollWidth` growth.
+
+The two rasters and an 8× crop of the differing region are stored beside this receipt as `flake-369-raster-a.png`, `flake-369-raster-b.png` and `flake-369-raster-diff-8x.png`; the sampler is `flake369.mjs` and its aggregate output is `flake-369-samples.json`.
+
+* No byte-stability claim is made for frames captured only once in this state (the four Chromium frames), nor for the comparison composites built from the captures above.

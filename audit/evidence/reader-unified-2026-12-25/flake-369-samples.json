@@ -1,0 +1,21 @@
+{
+  "frame": "webkit-gill-369x844 (viewport 369x844, DPR 1, WebKit 27.2, /articles/dzhon-gill-chast-2-uchenyi/, analytics rail collapsed, dist 7f42656)",
+  "method": "flake369.mjs — fresh browser context per sample, same dist, same route, 1500 ms settle, full-viewport screenshot",
+  "batches": [
+    { "samples": 6, "a_91ce70f4": 5, "b_b736702f": 1 },
+    { "samples": 6, "a_91ce70f4": 5, "b_b736702f": 1 },
+    { "samples": 6, "a_91ce70f4": 3, "b_b736702f": 3 },
+    { "samples": 6, "a_91ce70f4": 4, "b_b736702f": 2 },
+    { "samples": 6, "a_91ce70f4": 5, "b_b736702f": 1 }
+  ],
+  "total": { "samples": 30, "a_91ce70f4": 22, "b_b736702f": 8 },
+  "invariants_across_both_rasters": {
+    "trigger_box": [88, 149, 61],
+    "font_size": "9.5px",
+    "label_width": 45.234,
+    "span_left_right": { "a": [103.771, 149.005], "b": [103.761, 148.995] },
+    "differing_pixels": 74,
+    "diff_bounding_box": { "x": 129, "y": 28, "w": 5, "h": 5 }
+  },
+  "note": "Neither raster is modal or deterministic; the stored webkit-gill-369x844.png is raster A because it is the frame that was persisted, not because it is stable."
+}
