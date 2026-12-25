@@ -1,0 +1,602 @@
+[
+ {
+  "w": 320,
+  "before": {
+   "barW": 320,
+   "trig": {
+    "l": 94,
+    "r": 138,
+    "w": 44,
+    "h": 44
+   },
+   "span": {
+    "l": 0,
+    "r": 0,
+    "w": 0,
+    "h": 0
+   },
+   "spanDisplay": "none",
+   "font": "9.5px",
+   "spanScrollW": 0,
+   "visibleCount": 7,
+   "totalVisibleW": 308,
+   "gutter": 12,
+   "labelNeed": 0,
+   "deficit": -12,
+   "lowerCount": 4,
+   "lowerWidths": [
+    44,
+    44,
+    44,
+    44
+   ],
+   "overflow": 0,
+   "buttons": [
+    {
+     "cls": "gb-icon",
+     "box": {
+      "l": 6,
+      "r": 50,
+      "w": 44,
+      "h": 44
+     },
+     "label": "Назад"
+    },
+    {
+     "cls": "reader-mobile-home.gb-icon",
+     "box": {
+      "l": 50,
+      "r": 94,
+      "w": 44,
+      "h": 44
+     },
+     "label": "На главную"
+    },
+    {
+     "cls": "reader-mobile-menu-trigger",
+     "box": {
+      "l": 94,
+      "r": 138,
+      "w": 44,
+      "h": 44
+     },
+     "label": "Открыть раздел «Ан"
+    },
+    {
+     "cls": "reader-mobile-speed-badge.mobile-spdbadge",
+     "box": {
+      "l": 138,
+      "r": 182,
+      "w": 44,
+      "h": 44
+     },
+     "label": "Выбрать скорость, "
+    },
+    {
+     "cls": "gb-ember.mobile-top-ember",
+     "box": {
+      "l": 182,
+      "r": 226,
+      "w": 44,
+      "h": 44
+     },
+     "label": "Озвучка"
+    },
+    {
+     "cls": "gb-icon.reader-mobile-top-search",
+     "box": {
+      "l": 226,
+      "r": 270,
+      "w": 44,
+      "h": 44
+     },
+     "label": "Поиск по сайту"
+    },
+    {
+     "cls": "reader-mobile-action.gb-icon",
+     "box": {
+      "l": 270,
+      "r": 314,
+      "w": 44,
+      "h": 44
+     },
+     "label": "Настройки чтения: "
+    }
+   ]
+  },
+  "after": {
+   "barW": 320,
+   "trig": {
+    "l": 94,
+    "r": 182,
+    "w": 88,
+    "h": 44
+   },
+   "span": {
+    "l": 136.76,
+    "r": 182,
+    "w": 45.23,
+    "h": 9.5
+   },
+   "spanDisplay": "block",
+   "font": "9.5px",
+   "spanScrollW": 45,
+   "visibleCount": 6,
+   "totalVisibleW": 308,
+   "gutter": 12,
+   "labelNeed": 45,
+   "deficit": 33,
+   "lowerCount": 5,
+   "lowerWidths": [
+    44,
+    44,
+    44,
+    44,
+    44
+   ],
+   "overflow": 0,
+   "buttons": [
+    {
+     "cls": "gb-icon",
+     "box": {
+      "l": 6,
+      "r": 50,
+      "w": 44,
+      "h": 44
+     },
+     "label": "Назад"
+    },
+    {
+     "cls": "reader-mobile-home.gb-icon",
+     "box": {
+      "l": 50,
+      "r": 94,
+      "w": 44,
+      "h": 44
+     },
+     "label": "На главную"
+    },
+    {
+     "cls": "reader-mobile-menu-trigger",
+     "box": {
+      "l": 94,
+      "r": 182,
+      "w": 88,
+      "h": 44
+     },
+     "label": "Открыть раздел «Ан"
+    },
+    {
+     "cls": "reader-mobile-speed-badge.mobile-spdbadge",
+     "box": {
+      "l": 182,
+      "r": 226,
+      "w": 44,
+      "h": 44
+     },
+     "label": "Выбрать скорость, "
+    },
+    {
+     "cls": "gb-ember.mobile-top-ember",
+     "box": {
+      "l": 226,
+      "r": 270,
+      "w": 44,
+      "h": 44
+     },
+     "label": "Озвучка"
+    },
+    {
+     "cls": "gb-icon.reader-mobile-top-search",
+     "box": {
+      "l": 270,
+      "r": 314,
+      "w": 44,
+      "h": 44
+     },
+     "label": "Поиск по сайту"
+    }
+   ]
+  }
+ },
+ {
+  "w": 330,
+  "before": {
+   "barW": 330,
+   "trig": {
+    "l": 95,
+    "r": 146.5,
+    "w": 51.5,
+    "h": 44
+   },
+   "span": {
+    "l": 0,
+    "r": 0,
+    "w": 0,
+    "h": 0
+   },
+   "spanDisplay": "none",
+   "font": "9.5px",
+   "spanScrollW": 0,
+   "visibleCount": 7,
+   "totalVisibleW": 315.5,
+   "gutter": 14.5,
+   "labelNeed": 0,
+   "deficit": -14.5,
+   "lowerCount": 4,
+   "lowerWidths": [
+    44,
+    44,
+    44,
+    44
+   ],
+   "overflow": 0,
+   "buttons": [
+    {
+     "cls": "gb-icon",
+     "box": {
+      "l": 6,
+      "r": 50,
+      "w": 44,
+      "h": 44
+     },
+     "label": "Назад"
+    },
+    {
+     "cls": "reader-mobile-home.gb-icon",
+     "box": {
+      "l": 50.5,
+      "r": 94.5,
+      "w": 44,
+      "h": 44
+     },
+     "label": "На главную"
+    },
+    {
+     "cls": "reader-mobile-menu-trigger",
+     "box": {
+      "l": 95,
+      "r": 146.5,
+      "w": 51.5,
+      "h": 44
+     },
+     "label": "Открыть раздел «Ан"
+    },
+    {
+     "cls": "reader-mobile-speed-badge.mobile-spdbadge",
+     "box": {
+      "l": 147,
+      "r": 191,
+      "w": 44,
+      "h": 44
+     },
+     "label": "Выбрать скорость, "
+    },
+    {
+     "cls": "gb-ember.mobile-top-ember",
+     "box": {
+      "l": 191,
+      "r": 235,
+      "w": 44,
+      "h": 44
+     },
+     "label": "Озвучка"
+    },
+    {
+     "cls": "gb-icon.reader-mobile-top-search",
+     "box": {
+      "l": 235.5,
+      "r": 279.5,
+      "w": 44,
+      "h": 44
+     },
+     "label": "Поиск по сайту"
+    },
+    {
+     "cls": "reader-mobile-action.gb-icon",
+     "box": {
+      "l": 280,
+      "r": 324,
+      "w": 44,
+      "h": 44
+     },
+     "label": "Настройки чтения: "
+    }
+   ]
+  },
+  "after": {
+   "barW": 330,
+   "trig": {
+    "l": 95,
+    "r": 191,
+    "w": 96,
+    "h": 44
+   },
+   "span": {
+    "l": 145.76,
+    "r": 191,
+    "w": 45.23,
+    "h": 9.5
+   },
+   "spanDisplay": "block",
+   "font": "9.5px",
+   "spanScrollW": 45,
+   "visibleCount": 6,
+   "totalVisibleW": 316,
+   "gutter": 14,
+   "labelNeed": 45,
+   "deficit": 31,
+   "lowerCount": 5,
+   "lowerWidths": [
+    44,
+    44,
+    44,
+    44,
+    44
+   ],
+   "overflow": 0,
+   "buttons": [
+    {
+     "cls": "gb-icon",
+     "box": {
+      "l": 6,
+      "r": 50,
+      "w": 44,
+      "h": 44
+     },
+     "label": "Назад"
+    },
+    {
+     "cls": "reader-mobile-home.gb-icon",
+     "box": {
+      "l": 50.5,
+      "r": 94.5,
+      "w": 44,
+      "h": 44
+     },
+     "label": "На главную"
+    },
+    {
+     "cls": "reader-mobile-menu-trigger",
+     "box": {
+      "l": 95,
+      "r": 191,
+      "w": 96,
+      "h": 44
+     },
+     "label": "Открыть раздел «Ан"
+    },
+    {
+     "cls": "reader-mobile-speed-badge.mobile-spdbadge",
+     "box": {
+      "l": 191.5,
+      "r": 235.5,
+      "w": 44,
+      "h": 44
+     },
+     "label": "Выбрать скорость, "
+    },
+    {
+     "cls": "gb-ember.mobile-top-ember",
+     "box": {
+      "l": 235.5,
+      "r": 279.5,
+      "w": 44,
+      "h": 44
+     },
+     "label": "Озвучка"
+    },
+    {
+     "cls": "gb-icon.reader-mobile-top-search",
+     "box": {
+      "l": 280,
+      "r": 324,
+      "w": 44,
+      "h": 44
+     },
+     "label": "Поиск по сайту"
+    }
+   ]
+  }
+ },
+ {
+  "w": 339,
+  "before": {
+   "barW": 339,
+   "trig": {
+    "l": 95.88,
+    "r": 154.19,
+    "w": 58.31,
+    "h": 44
+   },
+   "span": {
+    "l": 0,
+    "r": 0,
+    "w": 0,
+    "h": 0
+   },
+   "spanDisplay": "none",
+   "font": "9.5px",
+   "spanScrollW": 0,
+   "visibleCount": 7,
+   "totalVisibleW": 322.31,
+   "gutter": 16.69,
+   "labelNeed": 0,
+   "deficit": -16.69,
+   "lowerCount": 4,
+   "lowerWidths": [
+    44,
+    44,
+    44,
+    44
+   ],
+   "overflow": 0,
+   "buttons": [
+    {
+     "cls": "gb-icon",
+     "box": {
+      "l": 6,
+      "r": 50,
+      "w": 44,
+      "h": 44
+     },
+     "label": "Назад"
+    },
+    {
+     "cls": "reader-mobile-home.gb-icon",
+     "box": {
+      "l": 50.94,
+      "r": 94.94,
+      "w": 44,
+      "h": 44
+     },
+     "label": "На главную"
+    },
+    {
+     "cls": "reader-mobile-menu-trigger",
+     "box": {
+      "l": 95.88,
+      "r": 154.19,
+      "w": 58.31,
+      "h": 44
+     },
+     "label": "Открыть раздел «Ан"
+    },
+    {
+     "cls": "reader-mobile-speed-badge.mobile-spdbadge",
+     "box": {
+      "l": 155.13,
+      "r": 199.13,
+      "w": 44,
+      "h": 44
+     },
+     "label": "Выбрать скорость, "
+    },
+    {
+     "cls": "gb-ember.mobile-top-ember",
+     "box": {
+      "l": 199.13,
+      "r": 243.13,
+      "w": 44,
+      "h": 44
+     },
+     "label": "Озвучка"
+    },
+    {
+     "cls": "gb-icon.reader-mobile-top-search",
+     "box": {
+      "l": 244.06,
+      "r": 288.06,
+      "w": 44,
+      "h": 44
+     },
+     "label": "Поиск по сайту"
+    },
+    {
+     "cls": "reader-mobile-action.gb-icon",
+     "box": {
+      "l": 289,
+      "r": 333,
+      "w": 44,
+      "h": 44
+     },
+     "label": "Настройки чтения: "
+    }
+   ]
+  },
+  "after": {
+   "barW": 339,
+   "trig": {
+    "l": 95.88,
+    "r": 199.13,
+    "w": 103.25,
+    "h": 44
+   },
+   "span": {
+    "l": 151.68,
+    "r": 196.91,
+    "w": 45.23,
+    "h": 9.5
+   },
+   "spanDisplay": "block",
+   "font": "9.5px",
+   "spanScrollW": 45,
+   "visibleCount": 6,
+   "totalVisibleW": 323.25,
+   "gutter": 15.75,
+   "labelNeed": 45,
+   "deficit": 29.25,
+   "lowerCount": 5,
+   "lowerWidths": [
+    44,
+    44,
+    44,
+    44,
+    44
+   ],
+   "overflow": 0,
+   "buttons": [
+    {
+     "cls": "gb-icon",
+     "box": {
+      "l": 6,
+      "r": 50,
+      "w": 44,
+      "h": 44
+     },
+     "label": "Назад"
+    },
+    {
+     "cls": "reader-mobile-home.gb-icon",
+     "box": {
+      "l": 50.94,
+      "r": 94.94,
+      "w": 44,
+      "h": 44
+     },
+     "label": "На главную"
+    },
+    {
+     "cls": "reader-mobile-menu-trigger",
+     "box": {
+      "l": 95.88,
+      "r": 199.13,
+      "w": 103.25,
+      "h": 44
+     },
+     "label": "Открыть раздел «Ан"
+    },
+    {
+     "cls": "reader-mobile-speed-badge.mobile-spdbadge",
+     "box": {
+      "l": 200.06,
+      "r": 244.06,
+      "w": 44,
+      "h": 44
+     },
+     "label": "Выбрать скорость, "
+    },
+    {
+     "cls": "gb-ember.mobile-top-ember",
+     "box": {
+      "l": 244.06,
+      "r": 288.06,
+      "w": 44,
+      "h": 44
+     },
+     "label": "Озвучка"
+    },
+    {
+     "cls": "gb-icon.reader-mobile-top-search",
+     "box": {
+      "l": 289,
+      "r": 333,
+      "w": 44,
+      "h": 44
+     },
+     "label": "Поиск по сайту"
+    }
+   ]
+  }
+ }
+]

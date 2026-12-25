@@ -1,0 +1,1231 @@
+{
+ "engine": "chromium",
+ "version": "153.0.8010.0",
+ "steps": [
+  {
+   "name": "play",
+   "before": {
+    "dark": false,
+    "aria": [
+     "false",
+     "false",
+     "false"
+    ],
+    "dialogs": [],
+    "rates": [
+     {
+      "t": "0.75×",
+      "vis": false,
+      "box": [
+       0,
+       0,
+       0,
+       0
+      ]
+     },
+     {
+      "t": "1×",
+      "vis": false,
+      "box": [
+       0,
+       0,
+       0,
+       0
+      ]
+     },
+     {
+      "t": "1.25×",
+      "vis": false,
+      "box": [
+       0,
+       0,
+       0,
+       0
+      ]
+     },
+     {
+      "t": "1.5×",
+      "vis": false,
+      "box": [
+       0,
+       0,
+       0,
+       0
+      ]
+     },
+     {
+      "t": "1.75×",
+      "vis": false,
+      "box": [
+       0,
+       0,
+       0,
+       0
+      ]
+     },
+     {
+      "t": "2×",
+      "vis": false,
+      "box": [
+       0,
+       0,
+       0,
+       0
+      ]
+     },
+     {
+      "t": "1×",
+      "vis": true,
+      "box": [
+       232,
+       36,
+       21,
+       15
+      ]
+     }
+    ],
+    "speak": {
+     "speaking": false,
+     "pending": false,
+     "paused": false
+    },
+    "ttsState": [
+     "gb-ember mobile-top-ember read"
+    ],
+    "ls": 7,
+    "bodyClass": "gbs-world gb-cluster-series-active gb-cluster-single-active",
+    "favorite": true
+   },
+   "after": {
+    "dark": false,
+    "aria": [
+     "false",
+     "true",
+     "false"
+    ],
+    "dialogs": [],
+    "rates": [
+     {
+      "t": "0.75×",
+      "vis": true,
+      "box": [
+       83,
+       7,
+       44,
+       44
+      ]
+     },
+     {
+      "t": "1×",
+      "vis": true,
+      "box": [
+       129,
+       7,
+       44,
+       44
+      ]
+     },
+     {
+      "t": "1.25×",
+      "vis": true,
+      "box": [
+       175,
+       7,
+       44,
+       44
+      ]
+     },
+     {
+      "t": "1.5×",
+      "vis": true,
+      "box": [
+       221,
+       7,
+       44,
+       44
+      ]
+     },
+     {
+      "t": "1.75×",
+      "vis": true,
+      "box": [
+       267,
+       7,
+       44,
+       44
+      ]
+     },
+     {
+      "t": "2×",
+      "vis": true,
+      "box": [
+       313,
+       7,
+       44,
+       44
+      ]
+     },
+     {
+      "t": "1×",
+      "vis": true,
+      "box": [
+       232,
+       36,
+       21,
+       15
+      ]
+     }
+    ],
+    "speak": {
+     "speaking": false,
+     "pending": false,
+     "paused": false
+    },
+    "ttsState": [
+     "gb-ember mobile-top-ember read"
+    ],
+    "ls": 8,
+    "bodyClass": "gbs-world gb-cluster-series-active gb-cluster-single-active",
+    "favorite": true
+   },
+   "res": {
+    "cls": "gb-ember mobile-top-ember reader-mobile-play",
+    "aria": "Повторить озвучку",
+    "pressed": "false",
+    "text": "",
+    "speak": {
+     "speaking": false
+    }
+   },
+   "consoleErrors": []
+  },
+  {
+   "name": "speed",
+   "before": {
+    "dark": false,
+    "aria": [
+     "false",
+     "false",
+     "false"
+    ],
+    "dialogs": [],
+    "rates": [
+     {
+      "t": "0.75×",
+      "vis": false,
+      "box": [
+       0,
+       0,
+       0,
+       0
+      ]
+     },
+     {
+      "t": "1×",
+      "vis": false,
+      "box": [
+       0,
+       0,
+       0,
+       0
+      ]
+     },
+     {
+      "t": "1.25×",
+      "vis": false,
+      "box": [
+       0,
+       0,
+       0,
+       0
+      ]
+     },
+     {
+      "t": "1.5×",
+      "vis": false,
+      "box": [
+       0,
+       0,
+       0,
+       0
+      ]
+     },
+     {
+      "t": "1.75×",
+      "vis": false,
+      "box": [
+       0,
+       0,
+       0,
+       0
+      ]
+     },
+     {
+      "t": "2×",
+      "vis": false,
+      "box": [
+       0,
+       0,
+       0,
+       0
+      ]
+     },
+     {
+      "t": "1×",
+      "vis": true,
+      "box": [
+       232,
+       36,
+       21,
+       15
+      ]
+     }
+    ],
+    "speak": {
+     "speaking": false,
+     "pending": false,
+     "paused": false
+    },
+    "ttsState": [
+     "gb-ember mobile-top-ember read"
+    ],
+    "ls": 7,
+    "bodyClass": "gbs-world gb-cluster-series-active gb-cluster-single-active",
+    "favorite": true
+   },
+   "after": {
+    "dark": false,
+    "aria": [
+     "false",
+     "true",
+     "false"
+    ],
+    "dialogs": [],
+    "rates": [
+     {
+      "t": "0.75×",
+      "vis": true,
+      "box": [
+       83,
+       7,
+       44,
+       44
+      ]
+     },
+     {
+      "t": "1×",
+      "vis": true,
+      "box": [
+       129,
+       7,
+       44,
+       44
+      ]
+     },
+     {
+      "t": "1.25×",
+      "vis": true,
+      "box": [
+       175,
+       7,
+       44,
+       44
+      ]
+     },
+     {
+      "t": "1.5×",
+      "vis": true,
+      "box": [
+       221,
+       7,
+       44,
+       44
+      ]
+     },
+     {
+      "t": "1.75×",
+      "vis": true,
+      "box": [
+       267,
+       7,
+       44,
+       44
+      ]
+     },
+     {
+      "t": "2×",
+      "vis": true,
+      "box": [
+       313,
+       7,
+       44,
+       44
+      ]
+     },
+     {
+      "t": "1×",
+      "vis": true,
+      "box": [
+       232,
+       36,
+       21,
+       15
+      ]
+     }
+    ],
+    "speak": {
+     "speaking": false,
+     "pending": false,
+     "paused": false
+    },
+    "ttsState": [
+     "gb-ember mobile-top-ember read"
+    ],
+    "ls": 8,
+    "bodyClass": "gbs-world gb-cluster-series-active gb-cluster-single-active",
+    "favorite": true
+   },
+   "res": {
+    "railVisible": {
+     "w": 126,
+     "h": 44,
+     "vis": "visible"
+    },
+    "options": [
+     {
+      "t": "0.75×",
+      "pressed": null,
+      "box": [
+       44,
+       44
+      ]
+     },
+     {
+      "t": "1×",
+      "pressed": null,
+      "box": [
+       44,
+       44
+      ]
+     },
+     {
+      "t": "1.25×",
+      "pressed": null,
+      "box": [
+       44,
+       44
+      ]
+     },
+     {
+      "t": "1.5×",
+      "pressed": null,
+      "box": [
+       44,
+       44
+      ]
+     },
+     {
+      "t": "1.75×",
+      "pressed": null,
+      "box": [
+       44,
+       44
+      ]
+     },
+     {
+      "t": "2×",
+      "pressed": null,
+      "box": [
+       44,
+       44
+      ]
+     }
+    ]
+   },
+   "consoleErrors": []
+  },
+  {
+   "name": "analytics",
+   "before": {
+    "dark": false,
+    "aria": [
+     "false",
+     "false",
+     "false"
+    ],
+    "dialogs": [],
+    "rates": [
+     {
+      "t": "0.75×",
+      "vis": false,
+      "box": [
+       0,
+       0,
+       0,
+       0
+      ]
+     },
+     {
+      "t": "1×",
+      "vis": false,
+      "box": [
+       0,
+       0,
+       0,
+       0
+      ]
+     },
+     {
+      "t": "1.25×",
+      "vis": false,
+      "box": [
+       0,
+       0,
+       0,
+       0
+      ]
+     },
+     {
+      "t": "1.5×",
+      "vis": false,
+      "box": [
+       0,
+       0,
+       0,
+       0
+      ]
+     },
+     {
+      "t": "1.75×",
+      "vis": false,
+      "box": [
+       0,
+       0,
+       0,
+       0
+      ]
+     },
+     {
+      "t": "2×",
+      "vis": false,
+      "box": [
+       0,
+       0,
+       0,
+       0
+      ]
+     },
+     {
+      "t": "1×",
+      "vis": true,
+      "box": [
+       232,
+       36,
+       21,
+       15
+      ]
+     }
+    ],
+    "speak": {
+     "speaking": false,
+     "pending": false,
+     "paused": false
+    },
+    "ttsState": [
+     "gb-ember mobile-top-ember read"
+    ],
+    "ls": 7,
+    "bodyClass": "gbs-world gb-cluster-series-active gb-cluster-single-active",
+    "favorite": true
+   },
+   "after": {
+    "dark": false,
+    "aria": [
+     "true",
+     "false",
+     "false"
+    ],
+    "dialogs": [
+     "toc-sheet"
+    ],
+    "rates": [
+     {
+      "t": "0.75×",
+      "vis": false,
+      "box": [
+       0,
+       0,
+       0,
+       0
+      ]
+     },
+     {
+      "t": "1×",
+      "vis": false,
+      "box": [
+       0,
+       0,
+       0,
+       0
+      ]
+     },
+     {
+      "t": "1.25×",
+      "vis": false,
+      "box": [
+       0,
+       0,
+       0,
+       0
+      ]
+     },
+     {
+      "t": "1.5×",
+      "vis": false,
+      "box": [
+       0,
+       0,
+       0,
+       0
+      ]
+     },
+     {
+      "t": "1.75×",
+      "vis": false,
+      "box": [
+       0,
+       0,
+       0,
+       0
+      ]
+     },
+     {
+      "t": "2×",
+      "vis": false,
+      "box": [
+       0,
+       0,
+       0,
+       0
+      ]
+     },
+     {
+      "t": "1×",
+      "vis": true,
+      "box": [
+       232,
+       36,
+       21,
+       15
+      ]
+     }
+    ],
+    "speak": {
+     "speaking": false,
+     "pending": false,
+     "paused": false
+    },
+    "ttsState": [
+     "gb-ember mobile-top-ember read"
+    ],
+    "ls": 7,
+    "bodyClass": "gbs-world gb-cluster-series-active gb-cluster-single-active",
+    "favorite": true
+   },
+   "res": {
+    "expanded": "true",
+    "drawer": [
+     "toc-sheet"
+    ]
+   },
+   "consoleErrors": []
+  },
+  {
+   "name": "search",
+   "before": {
+    "dark": false,
+    "aria": [
+     "false",
+     "false",
+     "false"
+    ],
+    "dialogs": [],
+    "rates": [
+     {
+      "t": "0.75×",
+      "vis": false,
+      "box": [
+       0,
+       0,
+       0,
+       0
+      ]
+     },
+     {
+      "t": "1×",
+      "vis": false,
+      "box": [
+       0,
+       0,
+       0,
+       0
+      ]
+     },
+     {
+      "t": "1.25×",
+      "vis": false,
+      "box": [
+       0,
+       0,
+       0,
+       0
+      ]
+     },
+     {
+      "t": "1.5×",
+      "vis": false,
+      "box": [
+       0,
+       0,
+       0,
+       0
+      ]
+     },
+     {
+      "t": "1.75×",
+      "vis": false,
+      "box": [
+       0,
+       0,
+       0,
+       0
+      ]
+     },
+     {
+      "t": "2×",
+      "vis": false,
+      "box": [
+       0,
+       0,
+       0,
+       0
+      ]
+     },
+     {
+      "t": "1×",
+      "vis": true,
+      "box": [
+       232,
+       36,
+       21,
+       15
+      ]
+     }
+    ],
+    "speak": {
+     "speaking": false,
+     "pending": false,
+     "paused": false
+    },
+    "ttsState": [
+     "gb-ember mobile-top-ember read"
+    ],
+    "ls": 7,
+    "bodyClass": "gbs-world gb-cluster-series-active gb-cluster-single-active",
+    "favorite": true
+   },
+   "after": {
+    "dark": false,
+    "aria": [
+     "false",
+     "false",
+     "false"
+    ],
+    "dialogs": [
+     "cp-backdrop is-open"
+    ],
+    "rates": [
+     {
+      "t": "0.75×",
+      "vis": false,
+      "box": [
+       0,
+       0,
+       0,
+       0
+      ]
+     },
+     {
+      "t": "1×",
+      "vis": false,
+      "box": [
+       0,
+       0,
+       0,
+       0
+      ]
+     },
+     {
+      "t": "1.25×",
+      "vis": false,
+      "box": [
+       0,
+       0,
+       0,
+       0
+      ]
+     },
+     {
+      "t": "1.5×",
+      "vis": false,
+      "box": [
+       0,
+       0,
+       0,
+       0
+      ]
+     },
+     {
+      "t": "1.75×",
+      "vis": false,
+      "box": [
+       0,
+       0,
+       0,
+       0
+      ]
+     },
+     {
+      "t": "2×",
+      "vis": false,
+      "box": [
+       0,
+       0,
+       0,
+       0
+      ]
+     },
+     {
+      "t": "1×",
+      "vis": true,
+      "box": [
+       232,
+       36,
+       21,
+       15
+      ]
+     }
+    ],
+    "speak": {
+     "speaking": false,
+     "pending": false,
+     "paused": false
+    },
+    "ttsState": [
+     "gb-ember mobile-top-ember read"
+    ],
+    "ls": 7,
+    "bodyClass": "gbs-world gb-cluster-series-active gb-cluster-single-active",
+    "favorite": true
+   },
+   "res": {
+    "open": 1,
+    "input": false
+   },
+   "consoleErrors": []
+  },
+  {
+   "name": "settings",
+   "before": {
+    "dark": false,
+    "aria": [
+     "false",
+     "false",
+     "false"
+    ],
+    "dialogs": [],
+    "rates": [
+     {
+      "t": "0.75×",
+      "vis": false,
+      "box": [
+       0,
+       0,
+       0,
+       0
+      ]
+     },
+     {
+      "t": "1×",
+      "vis": false,
+      "box": [
+       0,
+       0,
+       0,
+       0
+      ]
+     },
+     {
+      "t": "1.25×",
+      "vis": false,
+      "box": [
+       0,
+       0,
+       0,
+       0
+      ]
+     },
+     {
+      "t": "1.5×",
+      "vis": false,
+      "box": [
+       0,
+       0,
+       0,
+       0
+      ]
+     },
+     {
+      "t": "1.75×",
+      "vis": false,
+      "box": [
+       0,
+       0,
+       0,
+       0
+      ]
+     },
+     {
+      "t": "2×",
+      "vis": false,
+      "box": [
+       0,
+       0,
+       0,
+       0
+      ]
+     },
+     {
+      "t": "1×",
+      "vis": true,
+      "box": [
+       232,
+       36,
+       21,
+       15
+      ]
+     }
+    ],
+    "speak": {
+     "speaking": false,
+     "pending": false,
+     "paused": false
+    },
+    "ttsState": [
+     "gb-ember mobile-top-ember read"
+    ],
+    "ls": 7,
+    "bodyClass": "gbs-world gb-cluster-series-active gb-cluster-single-active",
+    "favorite": true
+   },
+   "after": {
+    "dark": false,
+    "aria": [
+     "false",
+     "false",
+     "true"
+    ],
+    "dialogs": [
+     "toc-sheet gill-settings-sheet"
+    ],
+    "rates": [
+     {
+      "t": "0.75×",
+      "vis": false,
+      "box": [
+       0,
+       0,
+       0,
+       0
+      ]
+     },
+     {
+      "t": "1×",
+      "vis": false,
+      "box": [
+       0,
+       0,
+       0,
+       0
+      ]
+     },
+     {
+      "t": "1.25×",
+      "vis": false,
+      "box": [
+       0,
+       0,
+       0,
+       0
+      ]
+     },
+     {
+      "t": "1.5×",
+      "vis": false,
+      "box": [
+       0,
+       0,
+       0,
+       0
+      ]
+     },
+     {
+      "t": "1.75×",
+      "vis": false,
+      "box": [
+       0,
+       0,
+       0,
+       0
+      ]
+     },
+     {
+      "t": "2×",
+      "vis": false,
+      "box": [
+       0,
+       0,
+       0,
+       0
+      ]
+     },
+     {
+      "t": "1×",
+      "vis": true,
+      "box": [
+       232,
+       36,
+       21,
+       15
+      ]
+     }
+    ],
+    "speak": {
+     "speaking": false,
+     "pending": false,
+     "paused": false
+    },
+    "ttsState": [
+     "gb-ember mobile-top-ember read"
+    ],
+    "ls": 7,
+    "bodyClass": "gbs-world gb-cluster-series-active gb-cluster-single-active",
+    "favorite": true
+   },
+   "res": {
+    "sheets": 1,
+    "dark": false
+   },
+   "consoleErrors": []
+  },
+  {
+   "name": "save",
+   "before": {
+    "dark": false,
+    "aria": [
+     "false",
+     "false",
+     "false"
+    ],
+    "dialogs": [],
+    "rates": [
+     {
+      "t": "0.75×",
+      "vis": false,
+      "box": [
+       0,
+       0,
+       0,
+       0
+      ]
+     },
+     {
+      "t": "1×",
+      "vis": false,
+      "box": [
+       0,
+       0,
+       0,
+       0
+      ]
+     },
+     {
+      "t": "1.25×",
+      "vis": false,
+      "box": [
+       0,
+       0,
+       0,
+       0
+      ]
+     },
+     {
+      "t": "1.5×",
+      "vis": false,
+      "box": [
+       0,
+       0,
+       0,
+       0
+      ]
+     },
+     {
+      "t": "1.75×",
+      "vis": false,
+      "box": [
+       0,
+       0,
+       0,
+       0
+      ]
+     },
+     {
+      "t": "2×",
+      "vis": false,
+      "box": [
+       0,
+       0,
+       0,
+       0
+      ]
+     },
+     {
+      "t": "1×",
+      "vis": true,
+      "box": [
+       232,
+       36,
+       21,
+       15
+      ]
+     }
+    ],
+    "speak": {
+     "speaking": false,
+     "pending": false,
+     "paused": false
+    },
+    "ttsState": [
+     "gb-ember mobile-top-ember read"
+    ],
+    "ls": 7,
+    "bodyClass": "gbs-world gb-cluster-series-active gb-cluster-single-active",
+    "favorite": true
+   },
+   "after": {
+    "dark": false,
+    "aria": [
+     "false",
+     "false",
+     "false"
+    ],
+    "dialogs": [],
+    "rates": [
+     {
+      "t": "0.75×",
+      "vis": false,
+      "box": [
+       0,
+       0,
+       0,
+       0
+      ]
+     },
+     {
+      "t": "1×",
+      "vis": false,
+      "box": [
+       0,
+       0,
+       0,
+       0
+      ]
+     },
+     {
+      "t": "1.25×",
+      "vis": false,
+      "box": [
+       0,
+       0,
+       0,
+       0
+      ]
+     },
+     {
+      "t": "1.5×",
+      "vis": false,
+      "box": [
+       0,
+       0,
+       0,
+       0
+      ]
+     },
+     {
+      "t": "1.75×",
+      "vis": false,
+      "box": [
+       0,
+       0,
+       0,
+       0
+      ]
+     },
+     {
+      "t": "2×",
+      "vis": false,
+      "box": [
+       0,
+       0,
+       0,
+       0
+      ]
+     },
+     {
+      "t": "1×",
+      "vis": true,
+      "box": [
+       232,
+       36,
+       21,
+       15
+      ]
+     }
+    ],
+    "speak": {
+     "speaking": false,
+     "pending": false,
+     "paused": false
+    },
+    "ttsState": [
+     "gb-ember mobile-top-ember read"
+    ],
+    "ls": 10,
+    "bodyClass": "gbs-world gb-cluster-series-active gb-cluster-single-active",
+    "favorite": true
+   },
+   "res": {
+    "before": {
+     "pressed": "false",
+     "cls": "gb-save mobile-top-save"
+    },
+    "after": {
+     "pressed": "true",
+     "cls": "gb-save mobile-top-save is-saved",
+     "ls": 10
+    }
+   },
+   "consoleErrors": []
+  }
+ ]
+}

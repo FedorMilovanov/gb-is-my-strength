@@ -1,0 +1,64 @@
+{
+ "engine": "chromium",
+ "version": "153.0.8010.0",
+ "checks": {
+  "darkTheme": {
+   "mediaDark": true,
+   "htmlClass": "dark",
+   "bodyBg": "rgb(20, 19, 18)",
+   "barBg": "rgba(0, 0, 0, 0)",
+   "textColor": "rgb(230, 225, 215)",
+   "scheme": "dark"
+  },
+  "lowerBar": {
+   "cls": "mobile-bottom-bar",
+   "actions": [
+    {
+     "l": "Сейчас читаетеЧасть ",
+     "w": 190
+    },
+    {
+     "l": "Моя библиотека — сох",
+     "w": 44
+    },
+    {
+     "l": "Скачать или распечат",
+     "w": 44
+    },
+    {
+     "l": "Поделиться материало",
+     "w": 44
+    }
+   ]
+  },
+  "carousel": {
+   "before": null,
+   "after": null
+  },
+  "readerState": {
+   "before": {
+    "ls": {
+     "gb:reader-preferences:v1": "{\"version\":1,\"theme\":\"light\",\"fontScale\":1,\"fontFamily\":\"lora\",\"lineHeight\":\"normal\",\"measure\":\"normal\",\"textMode\":\"rich\",\"motion\":\"system\"}"
+    }
+   },
+   "after": {
+    "ls": {
+     "gb:reader-preferences:v1": "{\"version\":1,\"theme\":\"light\",\"fontScale\":1,\"fontFamily\":\"lora\",\"lineHeight\":\"normal\",\"measure\":\"normal\",\"textMode\":\"rich\",\"motion\":\"system\"}"
+    },
+    "ring": "78.54"
+   },
+   "scrollY": 1200
+  },
+  "annotations": {
+   "highlightRuntime": true,
+   "noteUi": true,
+   "selectionStyles": true
+  },
+  "rail1121": {
+   "railW": 292,
+   "artW": 489,
+   "outlineVisible": false,
+   "overflow": 0
+  }
+ }
+}
