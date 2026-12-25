@@ -144,3 +144,34 @@ exits 0 in both trees, including `node --test scripts/lib/source-identity.test.m
 same Node 22.23.4 I used, so the mismatch is not the toolchain. The hosted job exposes no output
 text or annotations beyond «Process completed with exit code 1», and its log lives on a host I
 cannot reach. I do not know why it failed and I am not going to guess.
+
+## Attribution — which commits introduced the drift
+
+Neither break is inherited from `main`; `main` is internally consistent on both surfaces. Hashes
+recomputed from the trees (`md5` first 8 hex for the cache-bust literal, `sha256` for the W57
+manifest).
+
+### `sw.js` literal
+
+| Ref | `css/floating-cluster.css` md5 | `sw.js` literal | state |
+|---|---|---|---|
+| `main` | `c6b46f62` | `c6b46f62` | consistent |
+| `d2af05be2` «synchronize floating controller revision in service worker» | `5b41a8b3` | `5b41a8b3` | consistent |
+| `efed71be8` «restore owner-approved Gill and W57 composition» | `af59f24b` | `5b41a8b3` | **drift introduced** |
+| `4b0a50b7e` | `24c0643e` | `5b41a8b3` | still drifting |
+| `59e70909f` (lane head) | `dc88e38e` | `5b41a8b3` | broken |
+| candidate `7f42656f4` | `dc88e38e` | `dc88e38e` | repaired |
+
+### W57 manifest
+
+| Ref | `reader_argon_first.css` sha256 | manifest sha256 | state |
+|---|---|---|---|
+| `main` | `f28b95c6…` | `f28b95c6…` | consistent |
+| `7a82da4cf` «reconcile W57 exact asset checksum» | `c92df95a…` | `c92df95a…` | consistent |
+| `5291caf9b` «align W57 desktop rail with approved breakpoint» | `4551236a…` | `4551236a…` | consistent |
+| `7a6f823bb` «remove alternate W57 midrange utility layout» | `1bbd425b…` | `63b2a871…` | **drift introduced** — the manifest value matches no version of the file |
+| candidate `7f42656f4` | `1bbd425b…` | `1bbd425b…` | repaired |
+
+Both breakages were introduced on 2026-12-25 by lane commits, after a commit that had just
+synchronized the same surface — `d2af05be2` for the service-worker literal, `7a82da4cf` for the W57
+checksum. The candidate's three commits put both back in agreement with the files.
