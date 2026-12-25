@@ -346,7 +346,7 @@ function GenealogyTreeContent({ persons, eras, relations = [] }: GenealogyTreePr
   // Apply keyboard focus after React has committed the changed node/card state.
   // A new request object also handles navigation to an already active person.
   useLayoutEffect(() => {
-    if (!keyboardTarget) return;
+    if (!keyboardTarget || showSplit) return;
     if (atlasMode === 'spatial') {
       const saved = spatialReturnFocusRef.current;
       if (saved && saved.isConnected && treeRoot.current?.contains(saved) && !saved.hasAttribute('data-g09-tour')) {
@@ -673,6 +673,10 @@ function GenealogyTreeContent({ persons, eras, relations = [] }: GenealogyTreePr
           onOpenSplit={() => {
             const activeEl = document.activeElement;
             splitOpener.current = activeEl instanceof HTMLButtonElement ? activeEl : null;
+            setSelected(null);
+            setSelectedRelation(null);
+            setRelationReturnFocusId(null);
+            setKeyboardTarget(null);
             setShowSplit(true);
           }}
           onStartTour={() => (tourActive ? setTourIndex(-1) : startTour())}
@@ -766,7 +770,13 @@ function GenealogyTreeContent({ persons, eras, relations = [] }: GenealogyTreePr
               <div className="genealogy-search-empty" role="status">Ничего не найдено</div>
             )}
           </div>
-          <button ref={splitOpener} type="button" onClick={() => setShowSplit(true)} title="Сравнить Мф/Лк">Мф / Лк</button>
+          <button ref={splitOpener} type="button" onClick={() => {
+            setSelected(null);
+            setSelectedRelation(null);
+            setRelationReturnFocusId(null);
+            setKeyboardTarget(null);
+            setShowSplit(true);
+          }} title="Сравнить Мф/Лк">Мф / Лк</button>
           <button type="button" onClick={startTour} title="Тур" aria-label="Тур: пройти мессианскую нить">Тур</button>
         </div>
         <div className="genealogy-filter-tools" role="group" aria-label="Линии и эпохи">
