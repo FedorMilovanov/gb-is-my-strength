@@ -1,0 +1,23 @@
+node:internal/modules/run_main:123
+    triggerUncaughtException(
+    ^
+
+AssertionError [ERR_ASSERTION]: reader_argon_first.css differs from accepted local W57
++ actual - expected
+
++ '1bbd425baad99391530f769ba1bb06a3783710dd9dbc32170759781c3aaacd0c'
+- '63b2a87160c6768a3404686686821b6a229ed58344f0e884f31879682c4b0b81'
+
+    at file:///tmp/wt-lane/research/reader-w57-pilot/verify.mjs:14:10
+    at ModuleJob.run (node:internal/modules/esm/module_job:343:25)
+    at async onImport.tracePromise.__proto__ (node:internal/modules/esm/loader:681:26)
+    at async asyncRunEntryPointWithESMLoader (node:internal/modules/run_main:117:5) {
+  generatedMessage: false,
+  code: 'ERR_ASSERTION',
+  actual: '1bbd425baad99391530f769ba1bb06a3783710dd9dbc32170759781c3aaacd0c',
+  expected: '63b2a87160c6768a3404686686821b6a229ed58344f0e884f31879682c4b0b81',
+  operator: 'strictEqual',
+  diff: 'simple'
+}
+
+Node.js v22.23.4

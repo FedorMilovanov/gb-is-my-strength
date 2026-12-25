@@ -1,0 +1,11 @@
+PASS: admission, manifest URL order and 12 exact bytes, fail-before-copy, bootstrap hash, 1120/1121, opt-out, native readiness, duplicate bootstrap, viewport crossing, print lifecycle and adversarial event order, CSS/JS errors, timeout, readiness and loop-free Classic rollback
+W57 selection conversion: quote -> marker -> underline, same identity/anchor/note, idempotent PASS
+Reader W57 notes: anchoring/edit/quota/rollback + W94a concurrent edit guards PASS
+W39: 7/7 Product-linked draft cases PASS
+W40: 6/6 Undo integrity cases PASS
+W248: warm progress intent and no-scroll preservation PASS
+Reader W57 source/manifests/axis/pilot and annotation contracts: PASS (12 assets)
+(node:171431) [MODULE_TYPELESS_PACKAGE_JSON] Warning: Module type of file:///tmp/wt-cand/js/reader-library-record-transactions.js is not specified and it doesn't parse as CommonJS.
+Reparsing as ES module because module syntax was detected. This incurs a performance overhead.
+To eliminate this warning, add "type": "module" to /tmp/wt-cand/package.json.
+(Use `node --trace-warnings ...` to show where the warning was created)

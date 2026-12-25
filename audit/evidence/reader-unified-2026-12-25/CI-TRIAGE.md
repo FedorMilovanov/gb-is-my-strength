@@ -32,7 +32,7 @@ Baseline for those 32, from each workflow's latest run on `main`
 
 Full lists: `acceptance/ci/lane-runs.json`, `acceptance/ci/lane-vs-main.json`.
 
-## Two failure classes reproduced locally and named
+## Three failure classes reproduced locally and named
 
 Both were run on a tree checked out at the exact SHA, Node 22.23.4, `npm ci` from the lockfile.
 
@@ -74,6 +74,23 @@ The candidate's three extra commits touch exactly the surfaces of both breaks:
 `scripts/reader-controls-a11y-browser-contract.mjs`,
 `src/components/article-pilots/gill-series/GillSeriesMobileBar.astro`.
 
+### 3. Reader W57 pilot browser visual QA → step «Verify source contracts»
+
+`node research/reader-w57-pilot/verify.mjs` at lane `8f784c93`: **exit 1**
+
+```
+AssertionError [ERR_ASSERTION]: reader_argon_first.css differs from accepted local W57
+  actual:   1bbd425baad99391530f769ba1bb06a3783710dd9dbc32170759781c3aaacd0c
+  expected: 63b2a87160c6768a3404686686821b6a229ed58344f0e884f31879682c4b0b81
+```
+
+At the candidate `7f42656f4`: **exit 0**, «Reader W57 source/manifests/axis/pilot and annotation
+contracts: PASS (12 assets)» plus the W39/W40/W248 case suites. The difference is two lines of
+`research/reader-w57-pilot/MANIFEST.json` — same `reader_argon_first.css` surface that breaks the
+lane's desktop-reader build hook in §2, so both lane failures share one stale manifest entry.
+
+Logs: `acceptance/ci/w57-lane.out.txt`, `acceptance/ci/w57-candidate.out.txt`.
+
 ## Candidate steps that also pass locally
 
 | Step | Command | Result |
@@ -93,7 +110,9 @@ during this triage and is why the stored candidate log is the Node 22.23.4 run.
 ## What this does and does not establish
 
 - Established: hosted CI on the candidate has never run and cannot run while it is not the PR head;
-  the lane head fails two concrete checks with exact errors that the candidate does not have.
+  the lane head fails three concrete checks with exact errors that the candidate does not have, and
+  two of them (the build hook and the W57 verify) trace to one stale `reader_argon_first.css`
+  manifest entry that the candidate repairs.
 - Not established: that the candidate would be green on all 32 workflows. 30 of them were not
   triaged, and the hosted environment (browsers, permissions, artifacts) was not reproduced.
 - Consequence for the merge path, stated as fact, not performed here: fast-forwarding the lane to
