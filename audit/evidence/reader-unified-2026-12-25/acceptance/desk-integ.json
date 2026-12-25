@@ -1,0 +1,108 @@
+[
+ {
+  "w": 1119,
+  "vw": 1119,
+  "article": 736,
+  "rails": [],
+  "outlineVisible": false,
+  "overflow": 0
+ },
+ {
+  "w": 1120,
+  "vw": 1120,
+  "article": 736,
+  "rails": [],
+  "outlineVisible": false,
+  "overflow": 0
+ },
+ {
+  "w": 1121,
+  "vw": 1121,
+  "article": 489,
+  "rails": [
+   {
+    "c": "gbs-world gb-cluster-series-active gb-cl",
+    "r": {
+     "w": 1121,
+     "x": 0
+    }
+   },
+   {
+    "c": "gbs-rail",
+    "r": {
+     "w": 292,
+     "x": 0
+    }
+   },
+   {
+    "c": "gbs-rail-topbar",
+    "r": {
+     "w": 291,
+     "x": 0
+    }
+   }
+  ],
+  "outlineVisible": false,
+  "overflow": 0
+ },
+ {
+  "w": 1360,
+  "vw": 1360,
+  "article": 713.59,
+  "rails": [
+   {
+    "c": "gbs-world gb-cluster-series-active gb-cl",
+    "r": {
+     "w": 1360,
+     "x": 0
+    }
+   },
+   {
+    "c": "gbs-rail",
+    "r": {
+     "w": 299.19,
+     "x": 0
+    }
+   },
+   {
+    "c": "gbs-rail-topbar",
+    "r": {
+     "w": 298.19,
+     "x": 0
+    }
+   }
+  ],
+  "outlineVisible": false,
+  "overflow": 0
+ },
+ {
+  "w": 1440,
+  "vw": 1440,
+  "article": 758.39,
+  "rails": [
+   {
+    "c": "gbs-world gb-cluster-series-active gb-cl",
+    "r": {
+     "w": 1440,
+     "x": 0
+    }
+   },
+   {
+    "c": "gbs-rail",
+    "r": {
+     "w": 316.8,
+     "x": 0
+    }
+   },
+   {
+    "c": "gbs-rail-topbar",
+    "r": {
+     "w": 315.8,
+     "x": 0
+    }
+   }
+  ],
+  "outlineVisible": false,
+  "overflow": 0
+ }
+]

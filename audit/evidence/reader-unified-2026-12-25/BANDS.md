@@ -81,3 +81,25 @@ from 340, Save back in the header from 364.
 arithmetically true, but the canon asks for icon-only ≤339 and the integrator's build already
 implements exactly that, at 44×44 with no overflow. There is nothing to patch here and no reason
 to make a second variant.
+
+### Cross-engine and cross-build confirmation
+
+The same sampler ran in Chromium 153.0.8010.0 against both builds
+(`acceptance/bands-{integ,cand}-chromium.json`): every value matches the WebKit table above except
+the painted word width, which is 44 px instead of 45 (58 instead of 59 at 390) — font metrics, not
+layout. 320 = 44×44 icon-only, 340 = 64×44 with the label, 364 = 56×44 with the 8.61 px clamp,
+overflow 0, no target under 44×44, in both engines and both builds.
+
+Desktop in Chromium (`acceptance/desk-{cand,integ}.json`), candidate and integrator identical to the
+last hundredth:
+
+| viewport | article | rail present | outline mode | overflow |
+|---|---|---|---|---|
+| 1119 | 736.00 | no | no | 0 |
+| 1120 | 736.00 | no | no | 0 |
+| 1121 | 489.00 | yes | no | 0 |
+| 1360 | 713.59 | yes | no | 0 |
+| 1440 | 758.39 | yes | no | 0 |
+
+The rail switches on exactly at 1121 px and the article gives up 247 px at that step, matching the
+WebKit numbers in the table above.
