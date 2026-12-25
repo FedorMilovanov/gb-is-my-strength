@@ -5,7 +5,7 @@
 export const ASSET_VERSIONS = {
   'css/command-palette.css': 'ad690c3b',
   'css/enhancements-runtime.css': 'd195a91d',
-  'css/floating-cluster.css': '5b41a8b3',
+  'css/floating-cluster.css': 'dc88e38e',
   'css/highlights-runtime.css': '57a53df0',
   'css/home.css': '4a2fa9a3',
   'css/mobile-hotfix.css': '7e8cac2e',
