@@ -1,0 +1,200 @@
+[
+ {
+  "workflow": "Article Capability Completeness",
+  "workflow_id": 352445082,
+  "main_latest": "success",
+  "main_latest_date": "2026-12-16"
+ },
+ {
+  "workflow": "Avraam Reference Baseline",
+  "workflow_id": 325669457,
+  "main_latest": "no-run",
+  "main_latest_date": ""
+ },
+ {
+  "workflow": "Bible App Deep Browser Contract",
+  "workflow_id": 337657378,
+  "main_latest": "no-run",
+  "main_latest_date": ""
+ },
+ {
+  "workflow": "Content Source Truth Coverage",
+  "workflow_id": 319519219,
+  "main_latest": "success",
+  "main_latest_date": "2026-12-12"
+ },
+ {
+  "workflow": "Deploy Candidate Contract",
+  "workflow_id": 321827526,
+  "main_latest": "success",
+  "main_latest_date": "2026-12-13"
+ },
+ {
+  "workflow": "Editorial Dateline Contract",
+  "workflow_id": 320155828,
+  "main_latest": "success",
+  "main_latest_date": "2026-12-17"
+ },
+ {
+  "workflow": "Favorite Store Contract",
+  "workflow_id": 327973839,
+  "main_latest": "success",
+  "main_latest_date": "2026-12-10"
+ },
+ {
+  "workflow": "Gill pre-v16 submenu contract",
+  "workflow_id": 319876133,
+  "main_latest": "success",
+  "main_latest_date": "2026-12-16"
+ },
+ {
+  "workflow": "Grok Hermeneutics Product Pilot",
+  "workflow_id": 409951530,
+  "main_latest": "success",
+  "main_latest_date": "2026-12-17"
+ },
+ {
+  "workflow": "Head Asset Authority Contract",
+  "workflow_id": 424828149,
+  "main_latest": "success",
+  "main_latest_date": "2026-12-17"
+ },
+ {
+  "workflow": "Home SearchAction Contract",
+  "workflow_id": 327444999,
+  "main_latest": "success",
+  "main_latest_date": "2026-12-12"
+ },
+ {
+  "workflow": "Journal G3 historical publication browser and PDF QA",
+  "workflow_id": 426770014,
+  "main_latest": "success",
+  "main_latest_date": "2026-12-12"
+ },
+ {
+  "workflow": "MapEngine Intro Focus Contract",
+  "workflow_id": 331333601,
+  "main_latest": "success",
+  "main_latest_date": "2026-12-15"
+ },
+ {
+  "workflow": "Metadata & IndexNow Readiness",
+  "workflow_id": 270432072,
+  "main_latest": "success",
+  "main_latest_date": "2026-12-23"
+ },
+ {
+  "workflow": "Metadata SSOT Closure",
+  "workflow_id": 352492275,
+  "main_latest": "success",
+  "main_latest_date": "2026-12-23"
+ },
+ {
+  "workflow": "Native Source Contract",
+  "workflow_id": 309980702,
+  "main_latest": "success",
+  "main_latest_date": "2026-12-17"
+ },
+ {
+  "workflow": "Print Paper Contract",
+  "workflow_id": 319899322,
+  "main_latest": "no-run",
+  "main_latest_date": ""
+ },
+ {
+  "workflow": "Reader Controls Accessibility",
+  "workflow_id": 327464292,
+  "main_latest": "success",
+  "main_latest_date": "2026-12-16"
+ },
+ {
+  "workflow": "Reader Linear Text Projection Contract",
+  "workflow_id": 331408458,
+  "main_latest": "success",
+  "main_latest_date": "2026-12-16"
+ },
+ {
+  "workflow": "Reader Projection Contract",
+  "workflow_id": 327652348,
+  "main_latest": "success",
+  "main_latest_date": "2026-12-10"
+ },
+ {
+  "workflow": "Reader W57 pilot browser visual QA",
+  "workflow_id": 425202152,
+  "main_latest": "no-run",
+  "main_latest_date": ""
+ },
+ {
+  "workflow": "Route Registry Validators",
+  "workflow_id": 309999807,
+  "main_latest": "no-run",
+  "main_latest_date": ""
+ },
+ {
+  "workflow": "Runtime Interactive Audit",
+  "workflow_id": 293095780,
+  "main_latest": "success",
+  "main_latest_date": "2026-12-21"
+ },
+ {
+  "workflow": "Scripture Occurrence Index Contract",
+  "workflow_id": 327226155,
+  "main_latest": "success",
+  "main_latest_date": "2026-12-23"
+ },
+ {
+  "workflow": "Search Cold Bootstrap Contract",
+  "workflow_id": 331273315,
+  "main_latest": "success",
+  "main_latest_date": "2026-12-17"
+ },
+ {
+  "workflow": "Search Modal Contract",
+  "workflow_id": 327747755,
+  "main_latest": "success",
+  "main_latest_date": "2026-12-17"
+ },
+ {
+  "workflow": "Search Scripture Occurrence Runtime",
+  "workflow_id": 327267302,
+  "main_latest": "success",
+  "main_latest_date": "2026-12-15"
+ },
+ {
+  "workflow": "Shared Files Guard",
+  "workflow_id": 300494280,
+  "main_latest": "success",
+  "main_latest_date": "2026-12-23"
+ },
+ {
+  "workflow": "Site Sections Menu Contract",
+  "workflow_id": 331326282,
+  "main_latest": "success",
+  "main_latest_date": "2026-12-17"
+ },
+ {
+  "workflow": "Source Authority Contract",
+  "workflow_id": 319711335,
+  "main_latest": "success",
+  "main_latest_date": "2026-12-23"
+ },
+ {
+  "workflow": "TTS Download Consent",
+  "workflow_id": 319501942,
+  "main_latest": "success",
+  "main_latest_date": "2026-12-17"
+ },
+ {
+  "workflow": "Visual Parity Guard — pixel-diff",
+  "workflow_id": 299417155,
+  "main_latest": "success",
+  "main_latest_date": "2026-12-21"
+ },
+ {
+  "workflow": "Vosk Loader Failure State",
+  "workflow_id": 351733700,
+  "main_latest": "success",
+  "main_latest_date": "2026-12-10"
+ }
+]

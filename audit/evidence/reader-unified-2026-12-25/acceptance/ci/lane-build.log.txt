@@ -1,0 +1,251 @@
+
+> gb-is-my-strength@1.6.3 strangler:build:production-like
+> npm run astro:build && node scripts/copy-legacy-to-dist.js --omit-build-only && node scripts/astro-cache-bust-postbuild.js && node scripts/pastor-series-heading-id-hygiene.js && node scripts/heading-name-hygiene.js && node scripts/pastor-series-guards-dist.js
+
+
+> gb-is-my-strength@1.6.3 astro:build
+> npm run dist:clean && npm run astro:check && node scripts/astro-cli.mjs build
+
+
+> gb-is-my-strength@1.6.3 dist:clean
+> node -e "require('fs').rmSync('dist',{recursive:true,force:true})"
+
+
+> gb-is-my-strength@1.6.3 astro:check
+> npm run astro:7:satteri:contract && node scripts/astro-cli.mjs check
+
+
+> gb-is-my-strength@1.6.3 astro:7:satteri:contract
+> node scripts/astro7-satteri-contract.mjs
+
+ASTRO 7 SATTERI CONTRACT: PASS (Astro 7.4.12, MDX 8.1.6, native Satteri 0.4.10; Node 22.23.4; no Unified override)
+21:47:56 [content] Syncing content
+21:47:56 [content] Synced content
+21:47:56 [types] Generated 1.17s
+21:47:56 [check] Getting diagnostics for Astro files in /tmp/wt-lane...
+[96msrc/components/karty/avraam/AvraamMap.astro[0m:[93m144[0m:[93m108[0m - [93mwarning[0m[90m ts(6385): [0m'event' is deprecated.
+
+[7m144[0m <script is:inline src="/karty/avraam/atlas-w13/66c6ad36a9d15d33-map-engine.js" onerror="window.atlasFailed(event)"></script>
+[7m   [0m [93m                                                                                                           ~~~~~[0m
+
+[96msrc/components/konfessii/russkij-baptizm/Baptizm3DBody.astro[0m:[93m100[0m:[93m9[0m - [93mwarning[0m[90m astro(4000): [0mThis script will be treated as if it has the `is:inline` directive because it contains an attribute. Therefore, features that require processing (e.g. using TypeScript or npm packages in the script) are unavailable.
+
+See docs for more details: https://docs.astro.build/en/guides/client-side-scripts/#script-processing.
+
+Add the `is:inline` directive explicitly to silence this hint.
+
+[7m100[0m <script type="text/javascript">
+[7m   [0m [93m        ~~~~[0m
+
+[96msrc/components/reader-platform/ReaderPreferencesHead.astro[0m:[93m158[0m:[93m12[0m - [93mwarning[0m[90m ts(80006): [0mThis may be converted to an async function.
+
+[7m158[0m   function open(source, opener) {
+[7m   [0m [93m           ~~~~[0m
+
+[96msrc/components/rodosloviye/RodosloviyeBody.astro[0m:[93m315[0m:[93m11[0m - [93mwarning[0m[90m astro(4000): [0mThis script will be treated as if it has the `is:inline` directive because it contains an attribute. Therefore, features that require processing (e.g. using TypeScript or npm packages in the script) are unavailable.
+
+See docs for more details: https://docs.astro.build/en/guides/client-side-scripts/#script-processing.
+
+Add the `is:inline` directive explicitly to silence this hint.
+
+[7m315[0m   <script src={assetUrl('js/sw-register.js')} defer></script>
+[7m   [0m [93m          ~~~[0m
+[96msrc/components/rodosloviye/RodosloviyeBody.astro[0m:[93m313[0m:[93m11[0m - [93mwarning[0m[90m astro(4000): [0mThis script will be treated as if it has the `is:inline` directive because it contains an attribute. Therefore, features that require processing (e.g. using TypeScript or npm packages in the script) are unavailable.
+
+See docs for more details: https://docs.astro.build/en/guides/client-side-scripts/#script-processing.
+
+Add the `is:inline` directive explicitly to silence this hint.
+
+[7m313[0m   <script src={assetUrl('js/site.js')} defer></script>
+[7m   [0m [93m          ~~~[0m
+[96msrc/components/rodosloviye/RodosloviyeBody.astro[0m:[93m312[0m:[93m11[0m - [93mwarning[0m[90m astro(4000): [0mThis script will be treated as if it has the `is:inline` directive because it contains an attribute. Therefore, features that require processing (e.g. using TypeScript or npm packages in the script) are unavailable.
+
+See docs for more details: https://docs.astro.build/en/guides/client-side-scripts/#script-processing.
+
+Add the `is:inline` directive explicitly to silence this hint.
+
+[7m312[0m   <script src={assetUrl('js/site-utils.js')} defer></script>
+[7m   [0m [93m          ~~~[0m
+
+[96msrc/components/ui/floating-cluster/SingleArticleCluster.astro[0m:[93m44[0m:[93m11[0m - [93mwarning[0m[90m ts(6196): [0m'Props' is declared but never used.
+
+[7m44[0m interface Props {
+[7m  [0m [93m          ~~~~~[0m
+
+Result (699 files): 
+- 0 errors
+- 0 warnings
+- 7 hints
+
+21:50:41 [content] Syncing content
+21:50:41 [content] Synced content
+21:50:41 [types] Generated 944ms
+21:50:41 [build] output: "static"
+21:50:41 [build] mode: "static"
+21:50:41 [build] directory: /tmp/wt-lane/dist/
+21:50:41 [build] Collecting build info...
+21:50:41 [build] ✓ Completed in 1.05s.
+21:50:41 [build] Building static entrypoints...
+21:50:43 [WARN] [vite] 
+../images/og-karty-1200x630.webp referenced in ../images/og-karty-1200x630.webp didn't resolve at build time, it will remain unchanged to be resolved at runtime
+[Shiki] The language "greek" doesn't exist, falling back to "plaintext".
+[Shiki] The language "greek" doesn't exist, falling back to "plaintext".
+[Shiki] The language "greek" doesn't exist, falling back to "plaintext".
+[Shiki] The language "greek" doesn't exist, falling back to "plaintext".
+[Shiki] The language "greek" doesn't exist, falling back to "plaintext".
+[Shiki] The language "greek" doesn't exist, falling back to "plaintext".
+[Shiki] The language "greek" doesn't exist, falling back to "plaintext".
+[Shiki] The language "greek" doesn't exist, falling back to "plaintext".
+[Shiki] The language "greek" doesn't exist, falling back to "plaintext".
+[Shiki] The language "greek" doesn't exist, falling back to "plaintext".
+[Shiki] The language "greek" doesn't exist, falling back to "plaintext".
+[Shiki] The language "greek" doesn't exist, falling back to "plaintext".
+[Shiki] The language "greek" doesn't exist, falling back to "plaintext".
+[Shiki] The language "greek" doesn't exist, falling back to "plaintext".
+[Shiki] The language "greek" doesn't exist, falling back to "plaintext".
+[Shiki] The language "greek" doesn't exist, falling back to "plaintext".
+[Shiki] The language "greek" doesn't exist, falling back to "plaintext".
+[Shiki] The language "greek" doesn't exist, falling back to "plaintext".
+[Shiki] The language "greek" doesn't exist, falling back to "plaintext".
+[Shiki] The language "greek" doesn't exist, falling back to "plaintext".
+[Shiki] The language "greek" doesn't exist, falling back to "plaintext".
+[Shiki] The language "greek" doesn't exist, falling back to "plaintext".
+[Shiki] The language "greek" doesn't exist, falling back to "plaintext".
+[Shiki] The language "greek" doesn't exist, falling back to "plaintext".
+[Shiki] The language "greek" doesn't exist, falling back to "plaintext".
+21:50:46 [vite] ✓ built in 4.87s
+21:50:47 [vite] ✓ built in 575ms
+21:50:47 [build] Rearranging server assets...
+
+ generating static routes 
+21:50:47   ├─ /about/index.html (+23ms) 
+21:50:47   ├─ /app/index.html (+7ms) 
+21:50:47   ├─ /articles/20-antisovetov-pastoru/index.html (+304ms) 
+21:50:48   ├─ /articles/anatomiya-padeniya-pyat-stadiy/index.html (+34ms) 
+21:50:48   ├─ /articles/cerkovnaya-disciplina-vlast-granicy-zashchita/index.html (+25ms) 
+21:50:48   ├─ /articles/chto-bibliya-nazyvaet-serdcem/index.html (+100ms) 
+21:50:48   ├─ /articles/diotrefy-nashego-vremeni/index.html (+25ms) 
+21:50:48   ├─ /articles/dzhon-gill-chast-1-chelovek/index.html (+19ms) 
+21:50:48   ├─ /articles/dzhon-gill-chast-2-uchenyi/index.html (+26ms) 
+21:50:48   ├─ /articles/dzhon-gill-chast-3-nasledie/index.html (+20ms) 
+21:50:48   ├─ /articles/dzhon-gill-chast-4-ekzeget/index.html (+19ms) 
+21:50:48   ├─ /articles/dzhon-gill-istoricheskiy-kontekst/index.html (+12ms) 
+21:50:48   ├─ /articles/dzhon-gill-spravochnik/index.html (+15ms) 
+21:50:48   ├─ /articles/hermenevticheskaya-otsenka-hristotsentrichnoy-germenevtiki/index.html (+137ms) 
+21:50:48   ├─ /articles/kak-hranit-serdce/index.html (+23ms) 
+21:50:48   ├─ /articles/kak-menyaetsya-serdce/index.html (+10ms) 
+21:50:48   ├─ /articles/kod-da-vinchi/index.html (+33ms) 
+21:50:48   ├─ /articles/kogda-chelovek-uhodit-ot-very/index.html (+38ms) 
+21:50:48   ├─ /articles/kogda-uhodit-kogda-ostavatsya/index.html (+20ms) 
+21:50:48   ├─ /articles/krajne-li-isporcheno-serdce/index.html (+49ms) 
+21:50:48   ├─ /articles/lot-i-sodom/index.html (+59ms) 
+21:50:48   ├─ /articles/myslennaya-zhizn-serdca/index.html (+23ms) 
+21:50:48   ├─ /articles/nebo-sarsekim-jeremiah-39/index.html (+15ms) 
+21:50:48   ├─ /articles/nesovershennyy-chelovek-v-nesovershennoy-cerkvi/index.html (+16ms) 
+21:50:48   ├─ /articles/novoe-serdce/index.html (+30ms) 
+21:50:48   ├─ /articles/osvobozhdennoe-serdce/index.html (+14ms) 
+21:50:48   ├─ /articles/otreklis-ot-hrista-istoriya-cerkvi/index.html (+12ms) 
+21:50:48   ├─ /articles/otstuplenie-chto-govorit-bibliya/index.html (+50ms) 
+21:50:48   ├─ /articles/otstupniki-biblii-iuda-saul-ierovoam-dimas/index.html (+40ms) 
+21:50:48   ├─ /articles/petr-i-iuda-padenie-ili-otstuplenie/index.html (+21ms) 
+21:50:48   ├─ /articles/podrostok-za-kadrom-chto-delat-tserkvi/index.html (+30ms) 
+21:50:48   ├─ /articles/podrostok-za-kadrom-dvoynaya-zhizn/index.html (+43ms) 
+21:50:49   ├─ /articles/podrostok-za-kadrom-roditelyam-posle-razoblacheniya/index.html (+38ms) 
+21:50:49   ├─ /articles/priznaki-zdorovoy-cerkvi/index.html (+18ms) 
+21:50:49   ├─ /articles/religioznoe-serdce/index.html (+17ms) 
+21:50:49   ├─ /articles/rimlyanam-7-veruyushchiy-ili-neveruyushchiy/index.html (+18ms) 
+21:50:49   ├─ /articles/sem-tipov-razlichenie-uchiteley/index.html (+31ms) 
+21:50:49   ├─ /articles/serdce-hrista-k-nemoshchnym/index.html (+37ms) 
+21:50:49   ├─ /articles/serdce-i-duh/index.html (+21ms) 
+21:50:49   ├─ /articles/serdce-i-iskushenie/index.html (+12ms) 
+21:50:49   ├─ /articles/serdce-i-sokrovishche/index.html (+17ms) 
+21:50:49   ├─ /articles/serdce-i-telo/index.html (+14ms) 
+21:50:49   ├─ /articles/serdce-i-yazyk/index.html (+17ms) 
+21:50:49   ├─ /articles/serdce-ne-v-odinochku/index.html (+12ms) 
+21:50:49   ├─ /articles/serdce-pod-skorbyu/index.html (+23ms) 
+21:50:49   ├─ /articles/serdce-spravochnik/index.html (+86ms) 
+21:50:49   ├─ /articles/skrytye-idoly-serdca/index.html (+17ms) 
+21:50:49   ├─ /articles/sovershennoletie-roditelskaya-vlast-chto-menyaetsya/index.html (+35ms) 
+21:50:49   ├─ /articles/sovest-vnutrenniy-sud/index.html (+17ms) 
+21:50:49   ├─ /articles/starye-dorozhki-serdca/index.html (+17ms) 
+21:50:49   ├─ /articles/steven-lawson-samoobman-i-publichnyy-golos/index.html (+129ms) 
+21:50:49   ├─ /articles/strah-bozhij-rabskij-ili-synovnij/index.html (+25ms) 
+21:50:49   ├─ /articles/svoboda-vo-hriste/index.html (+15ms) 
+21:50:49   ├─ /articles/teksty-pisaniya-kotorymi-manipuliruyut/index.html (+37ms) 
+21:50:49   ├─ /articles/tma-na-serdce/index.html (+34ms) 
+21:50:49   ├─ /articles/vernye-i-neizvestnye-zdorovoe-pastyrstvo/index.html (+18ms) 
+21:50:49   ├─ /articles/vzroslaya-doch-otets-brak-soglasie-granitsy-vlasti/index.html (+38ms) 
+21:50:49   ├─ /articles/vzroslyy-rebenok-doma-dengi-pomoshch-posledstviya/index.html (+25ms) 
+21:50:49   ├─ /articles/vzroslyy-rebenok-ushel-kontakt-pokayanie-vozvrashchenie/index.html (+39ms) 
+21:50:49   ├─ /articles/index.html (+11ms) 
+21:50:49   ├─ /baptisty-rossii/dva-sezda-1884/index.html (+11ms) 
+21:50:49   ├─ /baptisty-rossii/goneniya-i-sovest/index.html (+18ms) 
+21:50:49   ├─ /baptisty-rossii/iniciativnaya-gruppa/index.html (+12ms) 
+21:50:49   ├─ /baptisty-rossii/noch-na-kure/index.html (+11ms) 
+21:50:49   ├─ /baptisty-rossii/peterburgskaya-liniya/index.html (+10ms) 
+21:50:49   ├─ /baptisty-rossii/podpolnaya-pechat/index.html (+8ms) 
+21:50:49   ├─ /baptisty-rossii/sovetskaya-noch/index.html (+9ms) 
+21:50:49   ├─ /baptisty-rossii/spravochnik/index.html (+8ms) 
+21:50:49   ├─ /baptisty-rossii/vsehib-1944/index.html (+9ms) 
+21:50:49   ├─ /baptisty-rossii/yuzhnaya-shtunda/index.html (+27ms) 
+21:50:49   ├─ /baptisty-rossii/index.html (+7ms) 
+21:50:49   ├─ /bible-history-archaeology/index.html (+8ms) 
+21:50:49   ├─ /biografii/index.html (+4ms) 
+21:50:49   ├─ /data/relations.compiled.json (+11ms) 
+21:50:50   ├─ /hard-texts/angely-pod-mrakom-iuda-6-7-2-petra-2/index.html (+21ms) 
+21:50:50   ├─ /hard-texts/blagovestie-mertvym-1-petra-4-5-6/index.html (+18ms) 
+21:50:50   ├─ /hard-texts/duhi-v-temnice-noi-kreshchenie-pobeda/index.html (+16ms) 
+21:50:50   ├─ /hard-texts/enoh-prorochestvoval-iuda-14-15-4q204/index.html (+13ms) 
+21:50:50   ├─ /hard-texts/genesis-6/index.html (+5ms) 
+21:50:50   ├─ /hard-texts/kniga-enoha-kotoroy-ne-bylo-kak-raznye-proizvedeniya-stali-korpusom/index.html (+91ms) 
+21:50:50   ├─ /hard-texts/mozhno-li-doveryat-1-enohu-kanonicheskiy-audit/index.html (+35ms) 
+21:50:50   ├─ /hard-texts/otstuplenie-ot-very-iuda-evreyam-6/index.html (+104ms) 
+21:50:50   ├─ /hard-texts/index.html (+5ms) 
+21:50:50   ├─ /izbrannoe/index.html (+3ms) 
+21:50:50   ├─ /journal/dossiers/g3/history/index.html (+18ms) 
+21:50:50   ├─ /journal/dossiers/g3/index.html (+12ms) 
+21:50:50   ├─ /journal/index.html (+6ms) 
+21:50:50   ├─ /js/atlas-runtime.js (+3ms) 
+21:50:50   ├─ /karty/avraam/index.html (+16ms) 
+21:50:50   ├─ /karty/early-church/index.html (+6ms) 
+21:50:50   ├─ /karty/ishod/index.html (+13ms) 
+21:50:50   ├─ /karty/maccabim/index.html (+4ms) 
+21:50:50   ├─ /karty/melachim/index.html (+4ms) 
+21:50:50   ├─ /karty/pavel/index.html (+3ms) 
+21:50:50   ├─ /karty/revelation/index.html (+3ms) 
+21:50:50   ├─ /karty/shoftim/index.html (+3ms) 
+21:50:50   ├─ /karty/shvatim/index.html (+3ms) 
+21:50:50   ├─ /karty/yeshua/index.html (+3ms) 
+21:50:50   ├─ /karty/index.html (+13ms) 
+21:50:50   ├─ /konfessii/russkij-baptizm/index.html (+3ms) 
+21:50:50   ├─ /konfessii/index.html (+3ms) 
+21:50:50   ├─ /map/index.html (+5ms) 
+21:50:50   ├─ /nagornaya/chast-1/index.html (+58ms) 
+21:50:50   ├─ /nagornaya/chast-2/index.html (+20ms) 
+21:50:50   ├─ /nagornaya/chast-3/index.html (+25ms) 
+21:50:50   ├─ /nagornaya/chast-4/index.html (+29ms) 
+21:50:50   ├─ /nagornaya/chast-5/index.html (+32ms) 
+21:50:50   ├─ /nagornaya/istochniki/index.html (+6ms) 
+21:50:50   ├─ /nagornaya/nakhodki/index.html (+6ms) 
+21:50:50   ├─ /nagornaya/seriya/index.html (+4ms) 
+21:50:50   ├─ /nagornaya/index.html (+4ms) 
+21:50:50   ├─ /otstupniki/index.html (+3ms) 
+21:50:50   ├─ /pastor-series/index.html (+4ms) 
+21:50:50   ├─ /podrostok-za-kadrom/index.html (+3ms) 
+21:50:50   ├─ /rodosloviye/index.html (+34ms) 
+21:50:50   ├─ /updates/index.html (+4ms) 
+21:50:50   ├─ /index.html (+12ms) 
+21:50:50 ✓ Completed in 2.99s.
+
+21:50:50 [build] ✓ Completed in 8.83s.
+21:50:50 [@astrojs/sitemap] `sitemap-index.xml` created at `dist`
+21:50:51 [ERROR] [gb-reader-desktop] An unhandled error occurred while running the "astro:build:done" hook
+Desktop reader manifest drift: reader_argon_first.css
+  Location:
+    /tmp/wt-lane/node_modules/astro/dist/integrations/hooks.js:39:18
+  Stack trace:
+    at Object.buildDesktopReaderContract (/tmp/wt-lane/scripts/lib/reader-desktop-contract.js:46:13)
+    at hookFn (file:///tmp/wt-lane/node_modules/astro/dist/integrations/hooks.js:39:18)
+    at time.hook (file:///tmp/wt-lane/node_modules/astro/dist/integrations/hooks.js:36:53)
+    at runHookInternal (file:///tmp/wt-lane/node_modules/astro/dist/integrations/hooks.js:36:9)
+    at process.processTicksAndRejections (node:internal/process/task_queues:103:5)

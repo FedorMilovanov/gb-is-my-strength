@@ -1,0 +1,405 @@
+{
+ "total": 50,
+ "runs": [
+  {
+   "name": "Shared Files Guard",
+   "conclusion": "failure",
+   "event": "pull_request",
+   "id": 51775377628,
+   "created": "2026-12-25T11:07:57Z",
+   "path": ".github/workflows/shared-files-guard.yml"
+  },
+  {
+   "name": "Shared Files Guard",
+   "conclusion": "failure",
+   "event": "pull_request",
+   "id": 51772427418,
+   "created": "2026-12-25T10:43:45Z",
+   "path": ".github/workflows/shared-files-guard.yml"
+  },
+  {
+   "name": "Shared Files Guard",
+   "conclusion": "failure",
+   "event": "pull_request",
+   "id": 51767376347,
+   "created": "2026-12-25T10:03:12Z",
+   "path": ".github/workflows/shared-files-guard.yml"
+  },
+  {
+   "name": "Shared Files Guard",
+   "conclusion": "cancelled",
+   "event": "pull_request",
+   "id": 51767352617,
+   "created": "2026-12-25T10:03:01Z",
+   "path": ".github/workflows/shared-files-guard.yml"
+  },
+  {
+   "name": "Shared Files Guard",
+   "conclusion": "failure",
+   "event": "pull_request",
+   "id": 51699929231,
+   "created": "2026-12-25T01:13:25Z",
+   "path": ".github/workflows/shared-files-guard.yml"
+  },
+  {
+   "name": "Shared Files Guard",
+   "conclusion": "cancelled",
+   "event": "pull_request",
+   "id": 51699914847,
+   "created": "2026-12-25T01:13:19Z",
+   "path": ".github/workflows/shared-files-guard.yml"
+  },
+  {
+   "name": "Search Scripture Suggestion Contract",
+   "conclusion": "success",
+   "event": "pull_request",
+   "id": 51699914768,
+   "created": "2026-12-25T01:13:19Z",
+   "path": ".github/workflows/search-scripture-suggestion-contract.yml"
+  },
+  {
+   "name": "Search Scripture Occurrence Runtime",
+   "conclusion": "failure",
+   "event": "pull_request",
+   "id": 51699915088,
+   "created": "2026-12-25T01:13:19Z",
+   "path": ".github/workflows/search-scripture-occurrence-runtime.yml"
+  },
+  {
+   "name": "Secret scanning",
+   "conclusion": "success",
+   "event": "pull_request",
+   "id": 51699914769,
+   "created": "2026-12-25T01:13:19Z",
+   "path": ".github/workflows/secret-scan.yml"
+  },
+  {
+   "name": "Glossary Contract",
+   "conclusion": "success",
+   "event": "pull_request",
+   "id": 51699914888,
+   "created": "2026-12-25T01:13:19Z",
+   "path": ".github/workflows/glossary-contract.yml"
+  },
+  {
+   "name": "Head Asset Authority Contract",
+   "conclusion": "failure",
+   "event": "pull_request",
+   "id": 51699914884,
+   "created": "2026-12-25T01:13:19Z",
+   "path": ".github/workflows/head-asset-authority.yml"
+  },
+  {
+   "name": "Bible Reference Contract",
+   "conclusion": "success",
+   "event": "pull_request",
+   "id": 51699914641,
+   "created": "2026-12-25T01:13:19Z",
+   "path": ".github/workflows/bible-reference-contract.yml"
+  },
+  {
+   "name": "TTS SharedWorker Client Lifecycle",
+   "conclusion": "success",
+   "event": "pull_request",
+   "id": 51699914843,
+   "created": "2026-12-25T01:13:19Z",
+   "path": ".github/workflows/tts-sharedworker-client-lifecycle.yml"
+  },
+  {
+   "name": "Editorial Dateline Contract",
+   "conclusion": "failure",
+   "event": "pull_request",
+   "id": 51699914760,
+   "created": "2026-12-25T01:13:19Z",
+   "path": ".github/workflows/editorial-dateline-contract.yml"
+  },
+  {
+   "name": "MapEngine Intro Focus Contract",
+   "conclusion": "failure",
+   "event": "pull_request",
+   "id": 51699914593,
+   "created": "2026-12-25T01:13:19Z",
+   "path": ".github/workflows/mapengine-intro-focus.yml"
+  },
+  {
+   "name": "Node Toolchain Contract",
+   "conclusion": "success",
+   "event": "pull_request",
+   "id": 51699914858,
+   "created": "2026-12-25T01:13:19Z",
+   "path": ".github/workflows/node-toolchain-contract.yml"
+  },
+  {
+   "name": "Avraam Reference Baseline",
+   "conclusion": "failure",
+   "event": "pull_request",
+   "id": 51699914554,
+   "created": "2026-12-25T01:13:19Z",
+   "path": ".github/workflows/avraam-reference-baseline.yml"
+  },
+  {
+   "name": "TTS Reader Polish",
+   "conclusion": "success",
+   "event": "pull_request",
+   "id": 51699914911,
+   "created": "2026-12-25T01:13:19Z",
+   "path": ".github/workflows/tts-reader-polish.yml"
+  },
+  {
+   "name": "Gill Final Source Reconciliation",
+   "conclusion": "success",
+   "event": "pull_request",
+   "id": 51699914854,
+   "created": "2026-12-25T01:13:19Z",
+   "path": ".github/workflows/gill-final-source-reconciliation.yml"
+  },
+  {
+   "name": "Source Authority Contract",
+   "conclusion": "failure",
+   "event": "pull_request",
+   "id": 51699914636,
+   "created": "2026-12-25T01:13:19Z",
+   "path": ".github/workflows/source-authority-contract.yml"
+  },
+  {
+   "name": "Metadata SSOT Closure",
+   "conclusion": "failure",
+   "event": "pull_request",
+   "id": 51699914515,
+   "created": "2026-12-25T01:13:19Z",
+   "path": ".github/workflows/metadata-ssot-closure.yml"
+  },
+  {
+   "name": "Reader Linear Text Projection Contract",
+   "conclusion": "failure",
+   "event": "pull_request",
+   "id": 51699914804,
+   "created": "2026-12-25T01:13:19Z",
+   "path": ".github/workflows/reader-linear-text-projection.yml"
+  },
+  {
+   "name": "Favorite Store Contract",
+   "conclusion": "failure",
+   "event": "pull_request",
+   "id": 51699914886,
+   "created": "2026-12-25T01:13:19Z",
+   "path": ".github/workflows/favorite-store.yml"
+  },
+  {
+   "name": "Site Sections Menu Contract",
+   "conclusion": "failure",
+   "event": "pull_request",
+   "id": 51699914609,
+   "created": "2026-12-25T01:13:19Z",
+   "path": ".github/workflows/site-sections-menu.yml"
+  },
+  {
+   "name": "Visual Parity Guard \u2014 pixel-diff",
+   "conclusion": "failure",
+   "event": "pull_request",
+   "id": 51699914862,
+   "created": "2026-12-25T01:13:19Z",
+   "path": ".github/workflows/visual-parity.yml"
+  },
+  {
+   "name": "Article Capability Completeness",
+   "conclusion": "failure",
+   "event": "pull_request",
+   "id": 51699914581,
+   "created": "2026-12-25T01:13:19Z",
+   "path": ".github/workflows/article-capability-contract.yml"
+  },
+  {
+   "name": "Print Paper Contract",
+   "conclusion": "failure",
+   "event": "pull_request",
+   "id": 51699914686,
+   "created": "2026-12-25T01:13:19Z",
+   "path": ".github/workflows/print-paper-contract.yml"
+  },
+  {
+   "name": "Writer Lease Contract",
+   "conclusion": "success",
+   "event": "pull_request",
+   "id": 51699914633,
+   "created": "2026-12-25T01:13:19Z",
+   "path": ".github/workflows/writer-lease-contract.yml"
+  },
+  {
+   "name": "Search Modal Contract",
+   "conclusion": "failure",
+   "event": "pull_request",
+   "id": 51699914685,
+   "created": "2026-12-25T01:13:19Z",
+   "path": ".github/workflows/search-modal-contract.yml"
+  },
+  {
+   "name": "Gill pre-v16 submenu contract",
+   "conclusion": "failure",
+   "event": "pull_request",
+   "id": 51699914643,
+   "created": "2026-12-25T01:13:19Z",
+   "path": ".github/workflows/gill-pre-v16-submenu.yml"
+  },
+  {
+   "name": "Grok Hermeneutics Product Pilot",
+   "conclusion": "failure",
+   "event": "pull_request",
+   "id": 51699914845,
+   "created": "2026-12-25T01:13:19Z",
+   "path": ".github/workflows/grok-hermeneutics-pilot.yml"
+  },
+  {
+   "name": "Overlay Runtime Browser",
+   "conclusion": "success",
+   "event": "pull_request",
+   "id": 51699914882,
+   "created": "2026-12-25T01:13:19Z",
+   "path": ".github/workflows/overlay-runtime-browser.yml"
+  },
+  {
+   "name": "Reader W57 pilot browser visual QA",
+   "conclusion": "failure",
+   "event": "pull_request",
+   "id": 51699914642,
+   "created": "2026-12-25T01:13:19Z",
+   "path": ".github/workflows/reader-w57-browser-visual-qa.yml"
+  },
+  {
+   "name": "Metadata & IndexNow Readiness",
+   "conclusion": "failure",
+   "event": "pull_request",
+   "id": 51699914610,
+   "created": "2026-12-25T01:13:19Z",
+   "path": ".github/workflows/indexnow.yml"
+  },
+  {
+   "name": "Vosk Loader Failure State",
+   "conclusion": "failure",
+   "event": "pull_request",
+   "id": 51699914947,
+   "created": "2026-12-25T01:13:19Z",
+   "path": ".github/workflows/vosk-loader-failure-state.yml"
+  },
+  {
+   "name": "Bible App Deep Browser Contract",
+   "conclusion": "failure",
+   "event": "pull_request",
+   "id": 51699914654,
+   "created": "2026-12-25T01:13:19Z",
+   "path": ".github/workflows/bible-app-browser-contract.yml"
+  },
+  {
+   "name": "Home SearchAction Contract",
+   "conclusion": "failure",
+   "event": "pull_request",
+   "id": 51699914618,
+   "created": "2026-12-25T01:13:19Z",
+   "path": ".github/workflows/home-search-action-contract.yml"
+  },
+  {
+   "name": "Deploy Candidate Contract",
+   "conclusion": "failure",
+   "event": "pull_request",
+   "id": 51699914801,
+   "created": "2026-12-25T01:13:19Z",
+   "path": ".github/workflows/deploy-candidate-contract.yml"
+  },
+  {
+   "name": "Search Cold Bootstrap Contract",
+   "conclusion": "failure",
+   "event": "pull_request",
+   "id": 51699914839,
+   "created": "2026-12-25T01:13:19Z",
+   "path": ".github/workflows/search-cold-bootstrap.yml"
+  },
+  {
+   "name": "Scripture Occurrence Index Contract",
+   "conclusion": "failure",
+   "event": "pull_request",
+   "id": 51699915102,
+   "created": "2026-12-25T01:13:19Z",
+   "path": ".github/workflows/scripture-occurrence-index-contract.yml"
+  },
+  {
+   "name": "TTS Download Consent",
+   "conclusion": "failure",
+   "event": "pull_request",
+   "id": 51699914607,
+   "created": "2026-12-25T01:13:19Z",
+   "path": ".github/workflows/tts-download-consent.yml"
+  },
+  {
+   "name": "Reader Controls Accessibility",
+   "conclusion": "failure",
+   "event": "pull_request",
+   "id": 51699915025,
+   "created": "2026-12-25T01:13:19Z",
+   "path": ".github/workflows/reader-controls-a11y.yml"
+  },
+  {
+   "name": "Native Source Contract",
+   "conclusion": "failure",
+   "event": "pull_request",
+   "id": 51699914519,
+   "created": "2026-12-25T01:13:19Z",
+   "path": ".github/workflows/native-source-contract.yml"
+  },
+  {
+   "name": "Runtime Interactive Audit",
+   "conclusion": "failure",
+   "event": "pull_request",
+   "id": 51699914924,
+   "created": "2026-12-25T01:13:19Z",
+   "path": ".github/workflows/interactive-audit.yml"
+  },
+  {
+   "name": "Journal G3 historical publication browser and PDF QA",
+   "conclusion": "failure",
+   "event": "pull_request",
+   "id": 51699914756,
+   "created": "2026-12-25T01:13:19Z",
+   "path": ".github/workflows/journal-g3-history-publication-qa.yml"
+  },
+  {
+   "name": "Content Source Truth Coverage",
+   "conclusion": "failure",
+   "event": "pull_request",
+   "id": 51699914771,
+   "created": "2026-12-25T01:13:19Z",
+   "path": ".github/workflows/content-source-truth-coverage.yml"
+  },
+  {
+   "name": "Route Registry Validators",
+   "conclusion": "failure",
+   "event": "pull_request",
+   "id": 51699914810,
+   "created": "2026-12-25T01:13:19Z",
+   "path": ".github/workflows/route-registry-validators.yml"
+  },
+  {
+   "name": "Reader Projection Contract",
+   "conclusion": "failure",
+   "event": "pull_request",
+   "id": 51699914506,
+   "created": "2026-12-25T01:13:19Z",
+   "path": ".github/workflows/reader-projection.yml"
+  },
+  {
+   "name": "Document Authority",
+   "conclusion": "success",
+   "event": "pull_request",
+   "id": 51699914652,
+   "created": "2026-12-25T01:13:19Z",
+   "path": ".github/workflows/document-authority.yml"
+  },
+  {
+   "name": "Shared Files Guard",
+   "conclusion": "failure",
+   "event": "push",
+   "id": 51699908093,
+   "created": "2026-12-25T01:13:16Z",
+   "path": ".github/workflows/shared-files-guard.yml"
+  }
+ ]
+}

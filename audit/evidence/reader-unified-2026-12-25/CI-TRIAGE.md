@@ -1,0 +1,101 @@
+# CI triage at the #2525 head — why the lane is red and what the candidate changes
+
+Date: 2026-12-25. Read-only triage. Status **PARTIAL**: two failure classes are reproduced and
+named, the rest are counted but not triaged. No merge, no lease, no branch movement by me.
+
+## Topology
+
+| Ref | SHA | Position |
+|---|---|---|
+| `main` | `1a9b1ecc4` | base, merge-base with the lane |
+| PR #2525 head, branch `lane/system-reader-selection-safety-20261210` | `8f784c93b` | 73 commits ahead of main, 0 behind |
+| Candidate, branch `arena/f6916cdd-gb-is-my-strength` | `7f42656f4` | 76 ahead of main; descendant of the lane head (3 commits on top) |
+
+Because the lane is 0 behind main, none of the red below can be explained by staleness.
+
+## Hosted runs
+
+| Ref | Runs found by `actions/runs?head_sha=` |
+|---|---|
+| Candidate `7f42656f4` | **0** — it is not a PR head, so `pull_request` workflows cannot fire for it |
+| Lane `8f784c93` | 50 (11 success, 37 failure, 2 cancelled), 32 distinct failing workflows |
+
+Baseline for those 32, from each workflow's latest run on `main`
+(`actions/workflows/{id}/runs?branch=main`):
+
+- **27 green on main**, red on the lane — e.g. Source Authority Contract (main green 2026-12-23),
+  Search Modal Contract (2026-12-17), Reader Controls Accessibility (2026-12-16), Shared Files
+  Guard (2026-12-23), Visual Parity (2026-12-21).
+- **5 with no main run** (PR-only triggers): Avraam Reference Baseline, Bible App Deep Browser
+  Contract, Print Paper Contract, Reader W57 pilot browser visual QA, Route Registry Validators.
+  Baseline unknown, so no claim is made about them.
+
+Full lists: `acceptance/ci/lane-runs.json`, `acceptance/ci/lane-vs-main.json`.
+
+## Two failure classes reproduced locally and named
+
+Both were run on a tree checked out at the exact SHA, Node 22.23.4, `npm ci` from the lockfile.
+
+### 1. Shared Files Guard → step «Asset revision drift (read-only)»
+
+`node scripts/cache-bust.js` at lane `8f784c93`:
+
+```
+Error: stale code-owned governed asset revision literal(s):
+  - sw.js: css/floating-cluster.css?v=5b41a8b3 (expected dc88e38e)
+    at assertCodeOwnedResourceRevisionCorpus (scripts/cache-bust.js:498)
+```
+
+Exit 1. Log: `acceptance/ci/lane-cache-bust.err.txt`.
+
+The same command at the candidate `7f42656f4`: exit 0 — «Asset revisions are synchronized;
+repository was not modified», 54 code-owned revision literals checked.
+
+### 2. Source Authority Contract / Search Modal Contract → step «Build production-like …»
+
+`npm run strangler:build:production-like` at lane `8f784c93`:
+
+```
+[ERROR] [gb-reader-desktop] An unhandled error occurred while running the "astro:build:done" hook
+Desktop reader manifest drift: reader_argon_first.css
+    at Object.buildDesktopReaderContract (scripts/lib/reader-desktop-contract.js:46:13)
+```
+
+Exit 1. Log: `acceptance/ci/lane-build.log.txt`.
+
+The same command at the candidate: **exit 0**, full dist, all post-build guards green — «dist
+asset, CSP, Atlas, relation, editorial metadata, reader semantic projection and sitemap image
+drift → 0», pastor-series guards G-1…G-8 passed. Log:
+`acceptance/ci/candidate-build.log.txt` (278 lines).
+
+The candidate's three extra commits touch exactly the surfaces of both breaks:
+`sw.js`, `src/lib/asset-version.js`, `research/reader-w57-pilot/MANIFEST.json`,
+`scripts/gill-canonical-chrome-guard.js`,
+`scripts/reader-controls-a11y-browser-contract.mjs`,
+`src/components/article-pilots/gill-series/GillSeriesMobileBar.astro`.
+
+## Candidate steps that also pass locally
+
+| Step | Command | Result |
+|---|---|---|
+| Asset revision drift | `node scripts/cache-bust.js` | exit 0 |
+| Reader a11y «Syntax and source boundary» | `node --check src/runtime/reader-controls-a11y.js`, `…reader-search-handoff.js`, `node scripts/reader-search-handoff-unit-contract.mjs`, `node --test scripts/lib/source-identity.test.mjs` | PASS 11 cases; 8 pass / 0 fail |
+| Pagefind dist index | `npm run pagefind:build:dist` | 106 pages, 29349 words |
+| Production-like build | `npm run strangler:build:production-like` | exit 0 |
+
+## Environment gate worth knowing
+
+`scripts/astro7-satteri-contract.mjs` refuses to build below Node 22.23.4 — «ASTRO 7 SATTERI
+CONTRACT: FAIL — astro requires Node >=22.23.4, installed 22.22.3». A run with an older Node fails
+*inside* `astro:check`, which looks like a code failure but is not one. This happened to me once
+during this triage and is why the stored candidate log is the Node 22.23.4 run.
+
+## What this does and does not establish
+
+- Established: hosted CI on the candidate has never run and cannot run while it is not the PR head;
+  the lane head fails two concrete checks with exact errors that the candidate does not have.
+- Not established: that the candidate would be green on all 32 workflows. 30 of them were not
+  triaged, and the hosted environment (browsers, permissions, artifacts) was not reproduced.
+- Consequence for the merge path, stated as fact, not performed here: fast-forwarding the lane to
+  the candidate (by whoever holds the lane) is what both clears the two reproduced breaks and gives
+  the candidate hosted runs at all. Whether to do it is the owner's and the lane writer's call.
