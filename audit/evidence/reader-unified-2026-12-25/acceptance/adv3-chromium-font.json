@@ -1,0 +1,67 @@
+{
+ "engine": "chromium",
+ "version": "153.0.8010.0",
+ "block": "font",
+ "r": {
+  "fontScale": {
+   "before": {
+    "p": "13.44px",
+    "pLine": "21.504px",
+    "article": "16px",
+    "body": "16px",
+    "vars": {
+     "--reader-font-scale": "",
+     "--reader-scale": "",
+     "--font-scale": "",
+     "--rd-scale": "",
+     "--gbs2-font-scale": "",
+     "--reader-font-size": "",
+     "--reader-text-size": ""
+    },
+    "htmlCls": "",
+    "dataAttrs": [
+     "data-reader-font-family=lora"
+    ]
+   },
+   "during": {
+    "p": "13.44px",
+    "pLine": "21.504px",
+    "article": "18.4px",
+    "body": "16px",
+    "vars": {
+     "--reader-font-scale": "",
+     "--reader-scale": "",
+     "--font-scale": "",
+     "--rd-scale": "",
+     "--gbs2-font-scale": "",
+     "--reader-font-size": "",
+     "--reader-text-size": ""
+    },
+    "htmlCls": "gb-gill-toc-open",
+    "dataAttrs": [
+     "data-reader-font-family=lora"
+    ]
+   },
+   "after": {
+    "p": "13.44px",
+    "pLine": "21.504px",
+    "article": "18.4px",
+    "body": "16px",
+    "vars": {
+     "--reader-font-scale": "",
+     "--reader-scale": "",
+     "--font-scale": "",
+     "--rd-scale": "",
+     "--gbs2-font-scale": "",
+     "--reader-font-size": "",
+     "--reader-text-size": ""
+    },
+    "htmlCls": "",
+    "dataAttrs": [
+     "data-reader-font-family=lora"
+    ]
+   },
+   "prefs": "{\"version\":1,\"theme\":\"light\",\"fontScale\":1.15,\"fontFamily\":\"lora\",\"lineHeight\":\"normal\",\"measure\":\"normal\",\"textMode\":\"rich\",\"motion\":\"system\"}"
+  }
+ }
+}

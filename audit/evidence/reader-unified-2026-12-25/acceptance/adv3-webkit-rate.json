@@ -1,0 +1,19 @@
+{
+ "engine": "webkit",
+ "version": "27.2",
+ "block": "rate",
+ "r": {
+  "rateKeyAuthority": {
+   "onlyGbx": {
+    "badge": "1×",
+    "gbx": "1",
+    "gba": "1"
+   },
+   "onlyGba": {
+    "badge": "1.75×",
+    "gbx": "1.75",
+    "gba": "1.75"
+   }
+  }
+ }
+}

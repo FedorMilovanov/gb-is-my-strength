@@ -1,0 +1,27 @@
+{
+ "engine": "chromium",
+ "version": "153.0.8010.0",
+ "r": {
+  "seededSelbar": 1,
+  "afterSeed": [
+   "EDIT-TEST-A 17982340"
+  ],
+  "editBtnFound": true,
+  "editField": {
+   "v": "EDIT-TEST-A 1798234092883"
+  },
+  "saveEdit": "Сохранить заметку",
+  "afterEdit": [
+   {
+    "t": "EDIT-TEST-B 179823",
+    "id": "note1798234094047ua0vq",
+    "q": "Серия о Джоне Гилле "
+   }
+  ],
+  "afterReloadLib": {
+   "hasNew": true,
+   "hasOld": false,
+   "n": 1
+  }
+ }
+}

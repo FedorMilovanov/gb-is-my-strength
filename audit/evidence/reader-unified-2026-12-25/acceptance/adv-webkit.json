@@ -1,0 +1,162 @@
+{
+ "engine": "webkit",
+ "version": "27.2",
+ "results": {
+  "search": {
+   "typed": false,
+   "hits": null,
+   "state": "TimeoutError: locator.fill: Timeout 4000ms exceeded.\nCall log:\n  - waiting for locator('input[type=s"
+  },
+  "settings": {
+   "before": {
+    "fs": "13.44px",
+    "prefs": "{\"version\":1,\"theme\":\"light\",\"fontScale\":1,\"fontFamily\":\"lora\",\"lineHeight\":\"normal\",\"measure\":\"normal\",\"textMode\":\"rich\",\"motion\":\"system\"}"
+   },
+   "controls": {
+    "buttons": [
+     "Закрыть настройки",
+     "Закрыть",
+     "День",
+     "Сепия",
+     "Ночь",
+     "LoraСлово и мысль",
+     "Cormorant GaramondСлово и ",
+     "A− Уменьшить текст",
+     "A+ Увеличить текст",
+     "Плотный",
+     "Обычный",
+     "Свободный",
+     "Узкая",
+     "Обычная",
+     "Широкая",
+     "Полное",
+     "Простое",
+     "Обычная",
+     "Спокойная",
+     "Сбросить настройки",
+     "Готово"
+    ]
+   },
+   "applied": {
+    "prefs": "{\"version\":1,\"theme\":\"light\",\"fontScale\":1.05,\"fontFamily\":\"lora\",\"lineHeight\":\"normal\",\"measure\":\"normal\",\"textMode\":\"rich\",\"motion\":\"system\"}",
+    "fs": "13.44px"
+   },
+   "afterReload": {
+    "prefs": "{\"version\":1,\"theme\":\"light\",\"fontScale\":1.05,\"fontFamily\":\"lora\",\"lineHeight\":\"normal\",\"measure\":\"normal\",\"textMode\":\"rich\",\"motion\":\"system\"}",
+    "fs": "13.44px"
+   }
+  },
+  "speeds": {
+   "applied": [
+    {
+     "rate": "0.75",
+     "ok": "clicked",
+     "badge": "0.75×",
+     "aria": "Выбрать скорость, сейчас 0.75×",
+     "checked": "0.75",
+     "ls": "gbx-tts-rate=0.75;gb:audio:rate=0.75"
+    },
+    {
+     "rate": "1",
+     "ok": "clicked",
+     "badge": "1×",
+     "aria": "Выбрать скорость, сейчас 1×",
+     "checked": "1",
+     "ls": "gbx-tts-rate=1;gb:audio:rate=1"
+    },
+    {
+     "rate": "1.25",
+     "ok": "clicked",
+     "badge": "1.25×",
+     "aria": "Выбрать скорость, сейчас 1.25×",
+     "checked": "1.25",
+     "ls": "gbx-tts-rate=1.25;gb:audio:rate=1.25"
+    },
+    {
+     "rate": "1.5",
+     "ok": "clicked",
+     "badge": "1.5×",
+     "aria": "Выбрать скорость, сейчас 1.5×",
+     "checked": "1.5",
+     "ls": "gbx-tts-rate=1.5;gb:audio:rate=1.5"
+    },
+    {
+     "rate": "1.75",
+     "ok": "clicked",
+     "badge": "1.75×",
+     "aria": "Выбрать скорость, сейчас 1.75×",
+     "checked": "1.75",
+     "ls": "gbx-tts-rate=1.75;gb:audio:rate=1.75"
+    },
+    {
+     "rate": "2",
+     "ok": "clicked",
+     "badge": "2×",
+     "aria": "Выбрать скорость, сейчас 2×",
+     "checked": "2",
+     "ls": "gbx-tts-rate=2;gb:audio:rate=2"
+    }
+   ],
+   "persisted": {
+    "badge": "2×",
+    "aria": "Выбрать скорость, сейчас 2×"
+   }
+  },
+  "notes": {
+   "created": {
+    "ok": true,
+    "text": "Серия о Джоне Гилле объединяет историчес"
+   },
+   "ui": {
+    "popups": [
+     {
+      "cls": "",
+      "txt": "(function (window, document) {\n  'use st"
+     },
+     {
+      "cls": "gbs2-world",
+      "txt": "var e=[{label:`Библейский тренажёр`,sele"
+     },
+     {
+      "cls": "page-wrap",
+      "txt": "⌂ ГлавнаяБиографии служителейДжон Гилл\n "
+     },
+     {
+      "cls": "",
+      "txt": "2026-05-30T22:05:00.000Z\n    2026-07-31T"
+     }
+    ]
+   },
+   "noteResult": null
+  },
+  "readerState": {
+   "before": {
+    "y": 1500,
+    "ring": "78.54",
+    "keys": []
+   },
+   "after": {
+    "y": 1500,
+    "ring": "78.54",
+    "keys": []
+   }
+  },
+  "tts": {
+   "utterances": [
+    {
+     "text": "Серия о Джоне Гилле объединяет историчес",
+     "rate": 1.5,
+     "lang": "ru-RU"
+    },
+    {
+     "text": "Человек",
+     "rate": 1.5,
+     "lang": "ru-RU"
+    }
+   ],
+   "speaking": true,
+   "aria": "Пауза",
+   "pressed": "true"
+  }
+ }
+}

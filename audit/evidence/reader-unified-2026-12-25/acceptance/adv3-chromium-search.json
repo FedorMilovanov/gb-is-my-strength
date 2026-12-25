@@ -1,0 +1,38 @@
+{
+ "engine": "chromium",
+ "version": "153.0.8010.0",
+ "block": "search",
+ "r": {
+  "search": {
+   "typed": {
+    "count": 13,
+    "sample": [
+     {
+      "t": "",
+      "href": ""
+     },
+     {
+      "t": "",
+      "href": ""
+     },
+     {
+      "t": "Все",
+      "href": ""
+     },
+     {
+      "t": "Статьи",
+      "href": ""
+     },
+     {
+      "t": "Ссылки",
+      "href": ""
+     }
+    ]
+   },
+   "afterEnter": {
+    "url": "http://127.0.0.1:8899/biografii/#dzhon-gill-series",
+    "paletteOpen": 0
+   }
+  }
+ }
+}

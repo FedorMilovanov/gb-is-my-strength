@@ -1,0 +1,57 @@
+{
+ "engine": "chromium",
+ "version": "153.0.8010.0",
+ "r": {
+  "selection": {
+   "text": "рия о Джоне Гилле объединяет",
+   "len": 28
+  },
+  "selbar": 1,
+  "backdrop": 1,
+  "noteText": "ACCEPT-TEST note 1798234082214",
+  "saveClicked": true,
+  "storedRaw": "[{\"id\":\"note1798234082224990yi\",\"text\":\"ACCEPT-TEST note 1798234082214\",\"quoteText\":\"рия о Джоне Гилле объединяет\",\"articleTitle\":\"Джон Гилл (1697–1771). Часть II: Учёный\",\"url\":\"http://127.0.0.1:8899/articles/dzhon-gill-chast-2-uchenyi/#main-content:~:text=%D1%80%D0%B8%D1%8F%20%D0%BE%20%D0%94%D0%B6%D0%BE%D0%BD%D0%B5%20%D0%93%D0%B8%D0%BB%D0%BB%D0%B5%20%D0%BE%D0%B1%D1%8A%D0%B5%D0%B4%D0%B8%D0%BD%D1%8F%D0%B5%D1%82\",\"savedAt\":1798234082224}]",
+  "storeShape": {
+   "isArray": true,
+   "topKeys": null,
+   "count": 1,
+   "firstKeys": [
+    "id",
+    "text",
+    "quoteText",
+    "articleTitle",
+    "url",
+    "savedAt"
+   ],
+   "snippet": "{\"id\":\"note1798234082224990yi\",\"text\":\"ACCEPT-TEST note 1798234082214\",\"quoteText\":\"рия о Джоне Гилле объединяет\",\"articleTitle\":\"Джон Гилл (1697–1771). Часть II: Учёный\",\"url\":\"http://127.0.0.1:8899/articles/dzhon-gill-chast-2-uchenyi/#main-content:~:text=%D1%80%D0%B8%D1%8F%20%D0%BE%20%D0%94%D0%B6%"
+  },
+  "afterReload": {
+   "stored": 1,
+   "inlineMarks": 0,
+   "noteInPage": false,
+   "hasAccentBtn": false
+  },
+  "topBarButtons": [
+   "Назад",
+   "Открыть раздел «Аналитика»",
+   "0.75×",
+   "1×",
+   "1.25×",
+   "1.5×",
+   "1.75×",
+   "2×",
+   "Выбрать скорость, сейчас 1",
+   "Озвучка",
+   "Поиск по сайту",
+   "Настройки чтения: тема, шр",
+   "Добавить в Избранное"
+  ],
+  "libraryOpened": "Моя библиотека — сохранено 1",
+  "notesTab": true,
+  "notesFromLibrary": {
+   "hasNote": true,
+   "count": 1,
+   "sample": "ЛИЧНОЕ СОБРАНИЕ · 1 Моя библиотека ↓ Скачать ⋯ Все Источники Цитаты Заметки Статьи Все статьи Джон Гилл (1697–1771). Часть II: Учёный Новые Старые По названию ЗАМЕТКА · 25 ДЕКАБРЯ К цитате: «рия о Джоне Гилле объединяет» ACCEPT-TEST note 1798234082214 Джон Гилл (1697–1771). Часть II: Учёный Изменить Удалить + Метка Новая заметка"
+  }
+ }
+}

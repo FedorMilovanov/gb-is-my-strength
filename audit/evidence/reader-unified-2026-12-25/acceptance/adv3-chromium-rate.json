@@ -1,0 +1,19 @@
+{
+ "engine": "chromium",
+ "version": "153.0.8010.0",
+ "block": "rate",
+ "r": {
+  "rateKeyAuthority": {
+   "onlyGbx": {
+    "badge": "1×",
+    "gbx": "1",
+    "gba": "1"
+   },
+   "onlyGba": {
+    "badge": "1.75×",
+    "gbx": "1.75",
+    "gba": "1.75"
+   }
+  }
+ }
+}
