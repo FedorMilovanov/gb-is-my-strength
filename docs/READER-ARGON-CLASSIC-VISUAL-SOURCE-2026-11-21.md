@@ -27,19 +27,19 @@
 
 Original Classic's Scripture window (`RightResearchPanel.tsx`) includes one selected passage, a horizontally scrollable reference strip, contextual/exegetical controls, citation in **Literata**, and mono reference labels. On mobile, the owner's explicit **two-row horizontally scrollable** reference strip takes precedence over the source's single-row specimen. This adapts presentation without inventing new Scripture data or abandoning the approved projection.
 
-## Implementation precedence and safety — MOBILE ONLY
+## Historical implementation precedence — superseded 2026-12-25
 
 1. **Historical restriction; superseded 2026-12-25.** The owner-approved 2026-12-20 comparison is now canonical: the integrated W57 desktop rail begins at 1121px. Do not restore the 1121–1359px `#npUOutline` alternative or the rejected W58 desktop Classic. Do not invent a third layout.
 2. **Historical mobile-only scope; superseded 2026-12-25.** Keep the owner-approved Gill mobile composition: visible Analytics in the top bar, the existing series shelf/carousel and the bottom Part II bar. Retain the approved mobile Classic typography and licensed fonts; do not replace this composition with another variant.
 3. Retain compact top bar, Product Play/progress/speed, bottom bar, two-row scrolling Scripture shelf, projected Bible text, separate jump to article, focus, reading position and exact annotations.
-4. Test mobile at 320/390 in Chrome and WebKit with both themes, long 18-reference shelf and cross-width annotations. Desktop tests must be strictly regression checks against unchanged W57.
+4. Historical W58 test matrix: mobile 320/390 in Chromium/WebKit with both themes and the long 18-reference shelf. The current W57/Gill acceptance is defined by PR #2525: mobile 320/360/375/390/414/430px and desktop 1121/1199/1200/1280/1359/1360/1440/1600/1920px, across Chromium, Firefox and WebKit.
 5. The desktop-only W58 skin reader_argon_classic_finish.css was withdrawn; its preview.py and MANIFEST.json entries are restored exactly to pre-W58. Historical W58 desktop screenshots are NOT the accepted desktop design.
-6. Keep PR #2352 Draft/HOLD; no deployment, main merge or other desktop visual work.
-## W58 implementation evidence (21 November 2026)
+6. PR #2352 Draft/HOLD was the November 2026 decision. It is historical and does not govern the current lane. PR #2525 is the single current merge target; keep it Draft/HOLD until exact-head browser/CI gates pass. No production deployment before merge.
+## W58 implementation evidence — historical (21 November 2026)
 
-- **Accepted mobile only:** Classic styling in GillMobileMarginalia.astro; native Play, notes and ScriptureDataProjection unchanged. W58 desktop skin was removed, preview.py and MANIFEST restored exactly to pre-W58.
+- **Historical mobile acceptance only:** Classic styling in GillMobileMarginalia.astro; native Play, notes and ScriptureDataProjection unchanged. W58 desktop skin was removed, preview.py and MANIFEST restored exactly to pre-W58.
 - Local licensed font assets: fonts/Literata and fonts/JetBrainsMono. Both use Fontsource v5.3.0, SIL OFL 1.1, Cyrillic+Latin subsets and license notices. Inter and Cormorant Garamond were already present. Do not remove font licenses.
 - Verified Node 22 strangler:build: 658 checked Astro files, 0 errors, 0 warnings; 112 generated pages; postbuild G-1 to G-8 pass.
 - Chromium+WebKit mobile 320/390 both themes, actual loaded fonts, Genesis 1:2, Exodus 19:9 and two-row 18-ref shelf are the retained mobile acceptance results. The former desktop Classic tests are historical only; the accepted desktop is W57 before W58.
-- **Accepted mobile screenshots:** dist/reader-classic-mobile-day.png, dist/reader-classic-mobile-night.png; local mobile review dist/mobile-gill-classic-review.html. Any W58 desktop Classic screenshot shows a rejected experiment.
-- Not completed by this visual patch: one shared semantic section material provider for all Reader surfaces, unresolved pre-existing CI defects, physical-phone and owner design sign-off. Draft/HOLD must remain.
+- **Historical mobile screenshots:** dist/reader-classic-mobile-day.png, dist/reader-classic-mobile-night.png; local mobile review dist/mobile-gill-classic-review.html. Any W58 desktop Classic screenshot shows a rejected experiment.
+- **Historical open items at that time:** one shared semantic section material provider for all Reader surfaces, pre-existing CI defects and physical-phone validation. The owner-approved Gill/W57 composition was recorded on 2026-12-20; current technical acceptance and release gates are maintained in PR #2525.
