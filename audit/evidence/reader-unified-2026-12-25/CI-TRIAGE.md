@@ -96,7 +96,7 @@ Logs: `acceptance/ci/w57-lane.out.txt`, `acceptance/ci/w57-candidate.out.txt`.
 | Step | Command | Result |
 |---|---|---|
 | Asset revision drift | `node scripts/cache-bust.js` | exit 0 |
-| Reader a11y «Syntax and source boundary» | `node --check src/runtime/reader-controls-a11y.js`, `…reader-search-handoff.js`, `node scripts/reader-search-handoff-unit-contract.mjs`, `node --test scripts/lib/source-identity.test.mjs` | PASS 11 cases; 8 pass / 0 fail |
+| Reader a11y «Syntax and source boundary» | the verbatim block, lines 215–256 — 40 commands, 8 of them executed scripts | **exit 0** (lane: exit 1 at `verify.mjs`) |
 | Pagefind dist index | `npm run pagefind:build:dist` | 106 pages, 29349 words |
 | Production-like build | `npm run strangler:build:production-like` | exit 0 |
 
@@ -130,20 +130,35 @@ For each of the 33 workflows with a failed run at `8f784c93`, the failing step n
 | an asset/cache-revision guard | 8 | the stale `sw.js` literal of §1 (Shared Files Guard, Head Asset Authority, Editorial Dateline, Site Sections Menu, Metadata & IndexNow, Vosk Loader, Deploy Candidate, Search Scripture Occurrence Runtime) |
 | `research/reader-w57-pilot/verify.mjs` | 1 | the same `reader_argon_first.css` manifest entry — §3 |
 | `Deploy Candidate Contract` → «Require proven candidate outcome» | 1 | a gating step by design: it demands a proven outcome for a candidate that has no hosted runs |
-| `Reader Controls Accessibility` → «Syntax and source boundary» | 1 | **not reproduced**: the entire step exits 0 on the lane tree and on the candidate tree — 37 node commands plus both shell assertions |
+| `Reader Controls Accessibility` → «Syntax and source boundary» | 1 | **the same `reader_argon_first.css` manifest entry — §3**: the step runs `research/reader-w57-pilot/verify.mjs` on line 239 and dies there on the lane tree; the candidate exits 0 |
 
 So roughly 31 of 33 lane failures belong to one family — a stale `reader_argon_first.css` /
 `sw.js` revision pair — and the candidate repairs that family. One is a gate that cannot pass by
 construction until the candidate is proven, and one is unexplained and hosted-only.
 
-Note on the a11y row: I ran the entire step from the workflow on both trees — 37 node commands and
-the two shell assertions at the end (`grep -F` for the runtime import line, and
-`! grep -q "GBReaderProjection\|FavoriteStore" src/runtime/reader-controls-a11y.js`). Everything
-exits 0 in both trees, including `node --test scripts/lib/source-identity.test.mjs` (8 pass /
-0 fail) and `node scripts/reader-search-handoff-unit-contract.mjs` (11 cases). The workflow pins the
-same Node 22.23.4 I used, so the mismatch is not the toolchain. The hosted job exposes no output
-text or annotations beyond «Process completed with exit code 1», and its log lives on a host I
-cannot reach. I do not know why it failed and I am not going to guess.
+Correction (2026-12-25, supersedes the earlier "not reproduced / hosted-only" note): the a11y
+failure **is** reproduced, and it is not hosted-only. My earlier local run covered only the
+`node --check` lines and the two shell assertions; the step (`.github/workflows/reader-controls-a11y.yml`
+lines 215–256 at `8f784c93`) also *executes* eight scripts, one of which is
+`node research/reader-w57-pilot/verify.mjs` (line 239) — the same stale manifest entry as §3.
+
+Running the verbatim block with `bash -e` (no filtering):
+
+| tree | result |
+|---|---|
+| lane `8f784c93b` | **exit 1** at line 239 — `AssertionError: reader_argon_first.css differs from accepted local W57`, actual `1bbd425b…`, expected `63b2a871…` |
+| candidate `7f42656f4` | **exit 0** — all eight executed contracts pass (`source-identity` 8/8, search handoff 11 cases, tag integrity, W57 12 assets, W58 keyed authority, semantic snapshot, rate policy 14/14), both shell assertions green |
+
+Hosted evidence agrees: run `51699915025` at that SHA is a single attempt (`run_attempt=1`) whose
+job `Chromium + Firefox + WebKit Reader controls and real-asset contracts` fails at step 6 and then
+*succeeds* at steps 7 and 8 — i.e. the failure is a parse/contract failure inside step 6, and every
+later browser step was skipped. Path to reproduce:
+`sed -n '215,256p' .github/workflows/reader-controls-a11y.yml | sed 's/^ *//' | bash -e`.
+
+So all 33 lane failures now fall into three known buckets: 31 from the stale
+`reader_argon_first.css` / `sw.js` revision pair (the a11y one is the thirty-first), one from the
+circular «Require proven candidate outcome» gate, and none unexplained. The candidate repairs the
+whole first family.
 
 ## Attribution — which commits introduced the drift
 

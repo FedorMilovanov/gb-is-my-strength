@@ -62,16 +62,30 @@ concerns the **menu trigger label** in the top bar, not the eyebrow: the line ab
 The caps form still cannot be produced by shipped code (`text-transform: none` on the trigger, no `small-caps`
 anywhere in `src/`, `css/`, `js/`, no commit in `git log --all -S`), so it remains an owner question, not a defect.
 
-## 4. a11y «Syntax and source boundary» — attempts fact, still unexplained
+## 4. a11y «Syntax and source boundary» — RESOLVED, and my earlier reading was wrong
 
-Workflow `327464292` at lane head `8f784c93b5bf` has exactly **one** run: `51699915025`, `run_attempt=1`,
-`conclusion=failure`, created 2026-12-25T01:13:19Z. It is therefore **not** a superseded first attempt whose
-re-run went green — the claim "superseded attempt" cannot be used to dismiss it.
+Workflow `327464292` at lane head `8f784c93b5bf` has exactly one run: `51699915025`, `run_attempt=1`,
+`conclusion=failure`, 2026-12-25T01:13:19Z — so it is not a superseded first attempt. Job
+`Chromium + Firefox + WebKit Reader controls and real-asset contracts` fails at **step 6**
+(«Syntax and source boundary»), then **succeeds** at steps 7 and 8, with steps 9–29 skipped.
 
-The same workflow is not systematically broken: recent runs include `success` at `e5803535f` (22:04Z),
-`4a28a196f`, `2aa43a924`, and `failure` at `f35a3c983`, `247e46673`, `ddebf78db`, `5291caf9b`, `8f784c93b`.
-Locally, the step's 37 `node --check` invocations plus 2 greps all exit 0 on the same tree, so the failure is
-hosted-environment-specific and remains unexplained; run logs are not retrievable (`--log-failed` ends in EOF).
+The cause is inside step 6 and is fully reproducible. The step
+(`.github/workflows/reader-controls-a11y.yml`, lines 215–256) does not only run `node --check`; it
+*executes* eight scripts, one of which is `node research/reader-w57-pilot/verify.mjs` at line 239.
+My earlier "reproduced locally, exits 0" claim covered only the `node --check` lines and the two shell
+assertions, which is why the failure looked hosted-only. Verbatim block under `bash -e`:
+
+| tree | result |
+|---|---|
+| lane `8f784c93b` | **exit 1** — `AssertionError: reader_argon_first.css differs from accepted local W57`, actual `1bbd425baad9…`, expected `63b2a87160c6…` |
+| candidate `7f42656f4` | **exit 0** — W57 12 assets, source-identity 8/8, search handoff 11 cases, tag integrity, W58 keyed authority, semantic snapshot, rate policy 14/14, both `grep` assertions |
+
+Reproduce: `sed -n '215,256p' .github/workflows/reader-controls-a11y.yml | sed 's/^ *//' | bash -e`.
+
+Consequence for the checklist: this failure belongs to the same family as the 22 build failures and
+the W57 verify workflow — one stale `reader_argon_first.css` / `sw.js` revision pair — and the
+candidate repairs it. Nothing in the lane's CI is left unexplained apart from the by-design
+«Require proven candidate outcome» gate.
 
 ## 5. MAX lead-in correction (still applies)
 
