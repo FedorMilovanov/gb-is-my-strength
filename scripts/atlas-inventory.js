@@ -222,6 +222,7 @@ function runCheck(current) {
   if (problems.length) {
     console.error('❌ ATLAS INVENTORY CHECK: потеря контента против базовой линии:');
     for (const p of problems) console.error('   - ' + p);
+    if (unbaselined.length) console.error('⚠ Без эталона, вне сравнения: ' + unbaselined.join(', '));
     console.error('Если удаление намеренное — обнови базовую линию явно: node scripts/atlas-inventory.js --write — и объясни в PR.');
     process.exit(1);
   }

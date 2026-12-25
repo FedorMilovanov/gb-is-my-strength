@@ -1,0 +1,26 @@
+diff --git a/scripts/atlas-inventory.js b/scripts/atlas-inventory.js
+index d73ca5097..2f2eb38e1 100644
+--- a/scripts/atlas-inventory.js
++++ b/scripts/atlas-inventory.js
+@@ -120 +120 @@ function inventoryMap(slug) {
+-      // Не все ключи обязаны быть place id (исторически встречаются тематические ключи) — warning, не error.
++      errors.push(`scientific_variants key "${key}" references missing place`);
+@@ -123,0 +124 @@ function inventoryMap(slug) {
++  const sciRows = Object.values(sci).reduce((acc, rows) => acc + (Array.isArray(rows) ? rows.length : 0), 0);
+@@ -151,0 +153 @@ function inventoryMap(slug) {
++      scientific_variants_rows: sciRows,
+@@ -175 +177 @@ function toMarkdown(inv) {
+-  const cols = ['places', 'stages', 'stories', 'ctx', 'layers', 'scientific_variants', 'photos', 'places_with_arch', 'places_with_dispute', 'content_chars'];
++  const cols = ['places', 'stages', 'stories', 'ctx', 'layers', 'scientific_variants', 'scientific_variants_linked', 'scientific_variants_rows', 'photos', 'places_with_arch', 'places_with_dispute', 'content_chars'];
+@@ -215 +217,3 @@ function runCheck(current) {
+-      if (typeof cur === 'number' && cur < v) {
++      if (typeof v === 'number' && !Number.isFinite(cur)) {
++        problems.push(`${m.slug}: ${k} из эталона не может быть проверен`);
++      } else if (typeof cur === 'number' && cur < v) {
+@@ -244,0 +249,3 @@ function main() {
++  // Показывать ошибки целостности до сравнения счётчиков и до любой записи.
++  failOnIntegrityErrors();
++
+@@ -261,2 +267,0 @@ function main() {
+-
+-  failOnIntegrityErrors();

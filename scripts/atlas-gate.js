@@ -169,10 +169,28 @@ function main(argv = process.argv.slice(2)) {
     gate('G4 placeId-миграция мест', false, 'route.json не разобран');
   }
 
-  // G6 + G7: общие скрипты
+  // G6 + G7: общие скрипты.
+  // Контракты из этой лейны доказывают, что решение гейта принимается по
+  // структурному аудиту, а не по подстрокам человекочитаемого вывода.
+  // Важно: scripts/atlas-gate.js — ручной инструмент сдачи карты, он не
+  // подключён к workflows; чтобы правка не вернулась молча, контракт должен
+  // быть добавлен в CI отдельным шагом (владелец workflows, не эта лейна).
   for (const [name, script, args] of [
     ['G6 инвентарь-паритет', 'atlas-inventory.js', ['--check']],
+    // Эталон G6 нельзя перезаписать случайной командой: без --write прогон
+    // только читает, иначе гейт «лечится» сам собой.
+    ['G6-контракт записи', 'atlas-inventory-write-guard-contract.mjs', []],
     ['G7 реестры валидны', 'atlas-data-check.js', []],
+    // G5a: route.json и канонический реестр — два владельца одной координаты.
+    // atlas-data-check проверяет членство/покрытие, но НЕ равенство значений.
+    ['G5a координаты route↔реестр', 'atlas-placement-consistency.js', ['--check']],
+    ['G5a-инвариант деривации', 'atlas-placement-invariant-contract.mjs', []],
+    ['G2-контракт решения', 'atlas-gate-g2-contract.mjs', []],
+    ['G2-контракт модели', 'atlas-label-audit-model-contract.mjs', []],
+    // Куча маркеров: осознанная (подписи разведены anchor+leader + cycle-tap)
+    // против неосознанной, где подписи действительно наложатся.
+    ['G2 куча маркеров', 'atlas-marker-pile-audit.mjs', ['--check']],
+    ['G2-контракт кучи', 'atlas-marker-pile-contract.mjs', []],
   ]) {
     try {
       const out = execFileSync(process.execPath, [path.join(ROOT, 'scripts', script), ...args], { encoding: 'utf8' });
