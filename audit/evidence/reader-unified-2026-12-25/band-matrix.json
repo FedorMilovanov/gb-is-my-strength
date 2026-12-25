@@ -1,0 +1,1124 @@
+{
+ "browser": "27.2",
+ "base": "http://127.0.0.1:8899",
+ "route": "/articles/dzhon-gill-chast-2-uchenyi/",
+ "rows": [
+  {
+   "kind": "mobile",
+   "w": 320,
+   "status": 200,
+   "time": 3011,
+   "ctrls": 7,
+   "trigCount": 1,
+   "trig": {
+    "l": 94,
+    "r": 138,
+    "t": 7,
+    "b": 51,
+    "w": 44,
+    "h": 44
+   },
+   "trigDir": "row",
+   "svg": {
+    "l": 124,
+    "r": 138,
+    "t": 22,
+    "b": 36,
+    "w": 14,
+    "h": 14
+   },
+   "span": {
+    "l": 0,
+    "r": 0,
+    "t": 0,
+    "b": 0,
+    "w": 0,
+    "h": 0
+   },
+   "spanDisplay": "none",
+   "font": "9.5px",
+   "letter": "-0.095px",
+   "spanText": "Аналитика",
+   "rateTarget": {
+    "l": 138,
+    "r": 182,
+    "t": 7,
+    "b": 51,
+    "w": 44,
+    "h": 44
+   },
+   "overlapSpanRate": -138,
+   "saveInHeader": true,
+   "drawerOpen": null,
+   "rail": {
+    "l": 0,
+    "r": 0,
+    "t": 0,
+    "b": 0,
+    "w": 0,
+    "h": 0
+   },
+   "article": {
+    "l": 36.8,
+    "r": 283.19,
+    "t": 701.48,
+    "b": 68031.2,
+    "w": 246.39,
+    "h": 67329.72
+   },
+   "outlineVisible": null,
+   "w57Ready": false,
+   "overflow": 0,
+   "barH": 59,
+   "shot": null
+  },
+  {
+   "kind": "mobile",
+   "w": 340,
+   "status": 200,
+   "time": 2657,
+   "ctrls": 7,
+   "trigCount": 1,
+   "trig": {
+    "l": 94,
+    "r": 158,
+    "t": 7,
+    "b": 51,
+    "w": 64,
+    "h": 44
+   },
+   "trigDir": "row",
+   "svg": {
+    "l": 97.76,
+    "r": 111.76,
+    "t": 22,
+    "b": 36,
+    "w": 14,
+    "h": 14
+   },
+   "span": {
+    "l": 112.76,
+    "r": 158,
+    "t": 24.25,
+    "b": 33.75,
+    "w": 45.23,
+    "h": 9.5
+   },
+   "spanDisplay": "block",
+   "font": "9.5px",
+   "letter": "-0.095px",
+   "spanText": "Аналитика",
+   "rateTarget": {
+    "l": 158,
+    "r": 202,
+    "t": 7,
+    "b": 51,
+    "w": 44,
+    "h": 44
+   },
+   "overlapSpanRate": 0,
+   "saveInHeader": true,
+   "drawerOpen": null,
+   "rail": {
+    "l": 0,
+    "r": 0,
+    "t": 0,
+    "b": 0,
+    "w": 0,
+    "h": 0
+   },
+   "article": {
+    "l": 37.59,
+    "r": 302.39,
+    "t": 711.83,
+    "b": 63344.06,
+    "w": 264.8,
+    "h": 62632.23
+   },
+   "outlineVisible": null,
+   "w57Ready": false,
+   "overflow": 0,
+   "barH": 59,
+   "shot": {
+    "file": "/tmp/audition/band-shots/mobile-340.png",
+    "sha": "d7c9abcdcac7"
+   }
+  },
+  {
+   "kind": "mobile",
+   "w": 359,
+   "status": 200,
+   "time": 2628,
+   "ctrls": 7,
+   "trigCount": 1,
+   "trig": {
+    "l": 94,
+    "r": 177,
+    "t": 7,
+    "b": 51,
+    "w": 83,
+    "h": 44
+   },
+   "trigDir": "row",
+   "svg": {
+    "l": 116.76,
+    "r": 130.76,
+    "t": 22,
+    "b": 36,
+    "w": 14,
+    "h": 14
+   },
+   "span": {
+    "l": 131.76,
+    "r": 177,
+    "t": 24.25,
+    "b": 33.75,
+    "w": 45.23,
+    "h": 9.5
+   },
+   "spanDisplay": "block",
+   "font": "9.5px",
+   "letter": "-0.095px",
+   "spanText": "Аналитика",
+   "rateTarget": {
+    "l": 177,
+    "r": 221,
+    "t": 7,
+    "b": 51,
+    "w": 44,
+    "h": 44
+   },
+   "overlapSpanRate": 0,
+   "saveInHeader": true,
+   "drawerOpen": null,
+   "rail": {
+    "l": 0,
+    "r": 0,
+    "t": 0,
+    "b": 0,
+    "w": 0,
+    "h": 0
+   },
+   "article": {
+    "l": 38.36,
+    "r": 320.63,
+    "t": 689.94,
+    "b": 59403.5,
+    "w": 282.27,
+    "h": 58713.56
+   },
+   "outlineVisible": null,
+   "w57Ready": false,
+   "overflow": 0,
+   "barH": 59,
+   "shot": null
+  },
+  {
+   "kind": "mobile",
+   "w": 360,
+   "status": 200,
+   "time": 2721,
+   "ctrls": 7,
+   "trigCount": 1,
+   "trig": {
+    "l": 94,
+    "r": 178,
+    "t": 7,
+    "b": 51,
+    "w": 84,
+    "h": 44
+   },
+   "trigDir": "row",
+   "svg": {
+    "l": 117.76,
+    "r": 131.76,
+    "t": 22,
+    "b": 36,
+    "w": 14,
+    "h": 14
+   },
+   "span": {
+    "l": 132.76,
+    "r": 178,
+    "t": 24.25,
+    "b": 33.75,
+    "w": 45.23,
+    "h": 9.5
+   },
+   "spanDisplay": "block",
+   "font": "9.5px",
+   "letter": "-0.095px",
+   "spanText": "Аналитика",
+   "rateTarget": {
+    "l": 178,
+    "r": 222,
+    "t": 7,
+    "b": 51,
+    "w": 44,
+    "h": 44
+   },
+   "overlapSpanRate": 0,
+   "saveInHeader": true,
+   "drawerOpen": null,
+   "rail": {
+    "l": 0,
+    "r": 0,
+    "t": 0,
+    "b": 0,
+    "w": 0,
+    "h": 0
+   },
+   "article": {
+    "l": 38.41,
+    "r": 321.59,
+    "t": 690.45,
+    "b": 59279.66,
+    "w": 283.19,
+    "h": 58589.2
+   },
+   "outlineVisible": null,
+   "w57Ready": false,
+   "overflow": 0,
+   "barH": 59,
+   "shot": {
+    "file": "/tmp/audition/band-shots/mobile-360.png",
+    "sha": "ac3095422151"
+   }
+  },
+  {
+   "kind": "mobile",
+   "w": 364,
+   "status": 200,
+   "time": 2600,
+   "ctrls": 8,
+   "trigCount": 1,
+   "trig": {
+    "l": 88,
+    "r": 144,
+    "t": 7,
+    "b": 51,
+    "w": 56,
+    "h": 44
+   },
+   "trigDir": "row",
+   "svg": {
+    "l": 89.02,
+    "r": 102.02,
+    "t": 22.5,
+    "b": 35.5,
+    "w": 13,
+    "h": 13
+   },
+   "span": {
+    "l": 103.02,
+    "r": 144,
+    "t": 24.69,
+    "b": 33.3,
+    "w": 40.98,
+    "h": 8.61
+   },
+   "spanDisplay": "block",
+   "font": "8.61px",
+   "letter": "-0.0861px",
+   "spanText": "Аналитика",
+   "rateTarget": {
+    "l": 144,
+    "r": 188,
+    "t": 7,
+    "b": 51,
+    "w": 44,
+    "h": 44
+   },
+   "overlapSpanRate": 0,
+   "saveInHeader": true,
+   "drawerOpen": null,
+   "rail": {
+    "l": 0,
+    "r": 0,
+    "t": 0,
+    "b": 0,
+    "w": 0,
+    "h": 0
+   },
+   "article": {
+    "l": 38.56,
+    "r": 325.44,
+    "t": 692.53,
+    "b": 58710.06,
+    "w": 286.88,
+    "h": 58017.53
+   },
+   "outlineVisible": null,
+   "w57Ready": false,
+   "overflow": 0,
+   "barH": 59,
+   "shot": null
+  },
+  {
+   "kind": "mobile",
+   "w": 369,
+   "status": 200,
+   "time": 2559,
+   "ctrls": 8,
+   "trigCount": 1,
+   "trig": {
+    "l": 88,
+    "r": 149,
+    "t": 7,
+    "b": 51,
+    "w": 61,
+    "h": 44
+   },
+   "trigDir": "row",
+   "svg": {
+    "l": 89.76,
+    "r": 102.76,
+    "t": 22.5,
+    "b": 35.5,
+    "w": 13,
+    "h": 13
+   },
+   "span": {
+    "l": 103.76,
+    "r": 148.99,
+    "t": 24.25,
+    "b": 33.75,
+    "w": 45.23,
+    "h": 9.5
+   },
+   "spanDisplay": "block",
+   "font": "9.5px",
+   "letter": "-0.095px",
+   "spanText": "Аналитика",
+   "rateTarget": {
+    "l": 149,
+    "r": 193,
+    "t": 7,
+    "b": 51,
+    "w": 44,
+    "h": 44
+   },
+   "overlapSpanRate": -0.01,
+   "saveInHeader": true,
+   "drawerOpen": null,
+   "rail": {
+    "l": 0,
+    "r": 0,
+    "t": 0,
+    "b": 0,
+    "w": 0,
+    "h": 0
+   },
+   "article": {
+    "l": 38.77,
+    "r": 330.23,
+    "t": 695.11,
+    "b": 57923.61,
+    "w": 291.47,
+    "h": 57228.5
+   },
+   "outlineVisible": null,
+   "w57Ready": false,
+   "overflow": 0,
+   "barH": 59,
+   "shot": null
+  },
+  {
+   "kind": "mobile",
+   "w": 374,
+   "status": 200,
+   "time": 2630,
+   "ctrls": 8,
+   "trigCount": 1,
+   "trig": {
+    "l": 88,
+    "r": 154,
+    "t": 7,
+    "b": 51,
+    "w": 66,
+    "h": 44
+   },
+   "trigDir": "row",
+   "svg": {
+    "l": 94.76,
+    "r": 107.76,
+    "t": 22.5,
+    "b": 35.5,
+    "w": 13,
+    "h": 13
+   },
+   "span": {
+    "l": 108.76,
+    "r": 154,
+    "t": 24.25,
+    "b": 33.75,
+    "w": 45.23,
+    "h": 9.5
+   },
+   "spanDisplay": "block",
+   "font": "9.5px",
+   "letter": "-0.095px",
+   "spanText": "Аналитика",
+   "rateTarget": {
+    "l": 154,
+    "r": 198,
+    "t": 7,
+    "b": 51,
+    "w": 44,
+    "h": 44
+   },
+   "overlapSpanRate": 0,
+   "saveInHeader": true,
+   "drawerOpen": null,
+   "rail": {
+    "l": 0,
+    "r": 0,
+    "t": 0,
+    "b": 0,
+    "w": 0,
+    "h": 0
+   },
+   "article": {
+    "l": 38.95,
+    "r": 335.03,
+    "t": 697.7,
+    "b": 56945.67,
+    "w": 296.08,
+    "h": 56247.97
+   },
+   "outlineVisible": null,
+   "w57Ready": false,
+   "overflow": 0,
+   "barH": 59,
+   "shot": {
+    "file": "/tmp/audition/band-shots/mobile-374.png",
+    "sha": "d094c3d5d7e2"
+   }
+  },
+  {
+   "kind": "mobile",
+   "w": 375,
+   "status": 200,
+   "time": 2659,
+   "ctrls": 8,
+   "trigCount": 1,
+   "trig": {
+    "l": 88,
+    "r": 155,
+    "t": 7,
+    "b": 51,
+    "w": 67,
+    "h": 44
+   },
+   "trigDir": "row",
+   "svg": {
+    "l": 87.06,
+    "r": 103.06,
+    "t": 20.5,
+    "b": 37.5,
+    "w": 16,
+    "h": 17
+   },
+   "span": {
+    "l": 104.06,
+    "r": 155,
+    "t": 22.7,
+    "b": 35.3,
+    "w": 50.94,
+    "h": 12.59
+   },
+   "spanDisplay": "block",
+   "font": "10.5px",
+   "letter": "normal",
+   "spanText": "Аналитика",
+   "rateTarget": {
+    "l": 155,
+    "r": 199,
+    "t": 7,
+    "b": 51,
+    "w": 44,
+    "h": 44
+   },
+   "overlapSpanRate": 0,
+   "saveInHeader": true,
+   "drawerOpen": null,
+   "rail": {
+    "l": 0,
+    "r": 0,
+    "t": 0,
+    "b": 0,
+    "w": 0,
+    "h": 0
+   },
+   "article": {
+    "l": 39,
+    "r": 336,
+    "t": 698.23,
+    "b": 56774.78,
+    "w": 297,
+    "h": 56076.55
+   },
+   "outlineVisible": null,
+   "w57Ready": false,
+   "overflow": 0,
+   "barH": 59,
+   "shot": null
+  },
+  {
+   "kind": "mobile",
+   "w": 390,
+   "status": 200,
+   "time": 2627,
+   "ctrls": 8,
+   "trigCount": 1,
+   "trig": {
+    "l": 88,
+    "r": 170,
+    "t": 7,
+    "b": 51,
+    "w": 82,
+    "h": 44
+   },
+   "trigDir": "row",
+   "svg": {
+    "l": 88.8,
+    "r": 107.8,
+    "t": 20.5,
+    "b": 37.5,
+    "w": 19,
+    "h": 17
+   },
+   "span": {
+    "l": 111.8,
+    "r": 170,
+    "t": 21.8,
+    "b": 36.19,
+    "w": 58.2,
+    "h": 14.39
+   },
+   "spanDisplay": "block",
+   "font": "12px",
+   "letter": "normal",
+   "spanText": "Аналитика",
+   "rateTarget": {
+    "l": 170,
+    "r": 214,
+    "t": 7,
+    "b": 51,
+    "w": 44,
+    "h": 44
+   },
+   "overlapSpanRate": 0,
+   "saveInHeader": true,
+   "drawerOpen": null,
+   "rail": {
+    "l": 0,
+    "r": 0,
+    "t": 0,
+    "b": 0,
+    "w": 0,
+    "h": 0
+   },
+   "article": {
+    "l": 39.59,
+    "r": 350.39,
+    "t": 679.59,
+    "b": 54567.67,
+    "w": 310.8,
+    "h": 53888.08
+   },
+   "outlineVisible": null,
+   "w57Ready": false,
+   "overflow": 0,
+   "barH": 59,
+   "shot": null
+  },
+  {
+   "kind": "mobile",
+   "w": 430,
+   "status": 200,
+   "time": 2571,
+   "ctrls": 8,
+   "trigCount": 1,
+   "trig": {
+    "l": 96,
+    "r": 194,
+    "t": 7,
+    "b": 51,
+    "w": 98,
+    "h": 44
+   },
+   "trigDir": "row",
+   "svg": {
+    "l": 111.8,
+    "r": 130.8,
+    "t": 20.5,
+    "b": 37.5,
+    "w": 19,
+    "h": 17
+   },
+   "span": {
+    "l": 135.8,
+    "r": 194,
+    "t": 21.8,
+    "b": 36.19,
+    "w": 58.2,
+    "h": 14.39
+   },
+   "spanDisplay": "block",
+   "font": "12px",
+   "letter": "normal",
+   "spanText": "Аналитика",
+   "rateTarget": {
+    "l": 198,
+    "r": 242,
+    "t": 7,
+    "b": 51,
+    "w": 44,
+    "h": 44
+   },
+   "overlapSpanRate": -4,
+   "saveInHeader": true,
+   "drawerOpen": null,
+   "rail": {
+    "l": 0,
+    "r": 0,
+    "t": 0,
+    "b": 0,
+    "w": 0,
+    "h": 0
+   },
+   "article": {
+    "l": 41.2,
+    "r": 388.8,
+    "t": 673.91,
+    "b": 49927.84,
+    "w": 347.59,
+    "h": 49253.94
+   },
+   "outlineVisible": null,
+   "w57Ready": false,
+   "overflow": 0,
+   "barH": 59,
+   "shot": null
+  },
+  {
+   "kind": "desktop",
+   "w": 1024,
+   "status": 200,
+   "time": 3393,
+   "ctrls": 8,
+   "trigCount": 1,
+   "trig": {
+    "l": 304,
+    "r": 584,
+    "t": 0,
+    "b": 44,
+    "w": 280,
+    "h": 44
+   },
+   "trigDir": "row",
+   "svg": {
+    "l": 422.2,
+    "r": 441.2,
+    "t": 13.5,
+    "b": 30.5,
+    "w": 19,
+    "h": 17
+   },
+   "span": {
+    "l": 447.2,
+    "r": 505.4,
+    "t": 14.8,
+    "b": 29.19,
+    "w": 58.2,
+    "h": 14.39
+   },
+   "spanDisplay": "block",
+   "font": "12px",
+   "letter": "normal",
+   "spanText": "Аналитика",
+   "rateTarget": {
+    "l": 798,
+    "r": 842,
+    "t": 0,
+    "b": 44,
+    "w": 44,
+    "h": 44
+   },
+   "overlapSpanRate": -292.6,
+   "saveInHeader": true,
+   "drawerOpen": null,
+   "rail": {
+    "l": 0,
+    "r": 0,
+    "t": 0,
+    "b": 0,
+    "w": 0,
+    "h": 0
+   },
+   "article": {
+    "l": 144,
+    "r": 880,
+    "t": 789.27,
+    "b": 34726.02,
+    "w": 736,
+    "h": 33936.75
+   },
+   "outlineVisible": null,
+   "w57Ready": false,
+   "overflow": 0,
+   "barH": 45,
+   "shot": null
+  },
+  {
+   "kind": "desktop",
+   "w": 1119,
+   "status": 200,
+   "time": 3262,
+   "ctrls": 8,
+   "trigCount": 1,
+   "trig": {
+    "l": 351.5,
+    "r": 631.5,
+    "t": 0,
+    "b": 44,
+    "w": 280,
+    "h": 44
+   },
+   "trigDir": "row",
+   "svg": {
+    "l": 469.7,
+    "r": 488.7,
+    "t": 13.5,
+    "b": 30.5,
+    "w": 19,
+    "h": 17
+   },
+   "span": {
+    "l": 494.7,
+    "r": 552.9,
+    "t": 14.8,
+    "b": 29.19,
+    "w": 58.2,
+    "h": 14.39
+   },
+   "spanDisplay": "block",
+   "font": "12px",
+   "letter": "normal",
+   "spanText": "Аналитика",
+   "rateTarget": {
+    "l": 893,
+    "r": 937,
+    "t": 0,
+    "b": 44,
+    "w": 44,
+    "h": 44
+   },
+   "overlapSpanRate": -340.1,
+   "saveInHeader": true,
+   "drawerOpen": null,
+   "rail": {
+    "l": 0,
+    "r": 0,
+    "t": 0,
+    "b": 0,
+    "w": 0,
+    "h": 0
+   },
+   "article": {
+    "l": 191.5,
+    "r": 927.5,
+    "t": 796.09,
+    "b": 34842.61,
+    "w": 736,
+    "h": 34046.52
+   },
+   "outlineVisible": null,
+   "w57Ready": false,
+   "overflow": 0,
+   "barH": 45,
+   "shot": null
+  },
+  {
+   "kind": "desktop",
+   "w": 1120,
+   "status": 200,
+   "time": 3308,
+   "ctrls": 8,
+   "trigCount": 1,
+   "trig": {
+    "l": 352,
+    "r": 632,
+    "t": 0,
+    "b": 44,
+    "w": 280,
+    "h": 44
+   },
+   "trigDir": "row",
+   "svg": {
+    "l": 470.2,
+    "r": 489.2,
+    "t": 13.5,
+    "b": 30.5,
+    "w": 19,
+    "h": 17
+   },
+   "span": {
+    "l": 495.2,
+    "r": 553.4,
+    "t": 14.8,
+    "b": 29.19,
+    "w": 58.2,
+    "h": 14.39
+   },
+   "spanDisplay": "block",
+   "font": "12px",
+   "letter": "normal",
+   "spanText": "Аналитика",
+   "rateTarget": {
+    "l": 894,
+    "r": 938,
+    "t": 0,
+    "b": 44,
+    "w": 44,
+    "h": 44
+   },
+   "overlapSpanRate": -340.6,
+   "saveInHeader": true,
+   "drawerOpen": null,
+   "rail": {
+    "l": 0,
+    "r": 0,
+    "t": 0,
+    "b": 0,
+    "w": 0,
+    "h": 0
+   },
+   "article": {
+    "l": 192,
+    "r": 928,
+    "t": 796.16,
+    "b": 34843.02,
+    "w": 736,
+    "h": 34046.86
+   },
+   "outlineVisible": null,
+   "w57Ready": false,
+   "overflow": 0,
+   "barH": 45,
+   "shot": null
+  },
+  {
+   "kind": "desktop",
+   "w": 1121,
+   "status": 200,
+   "time": 4424,
+   "ctrls": 0,
+   "trigCount": 0,
+   "trig": null,
+   "trigDir": null,
+   "svg": null,
+   "span": null,
+   "spanDisplay": null,
+   "font": null,
+   "letter": null,
+   "spanText": null,
+   "rateTarget": null,
+   "overlapSpanRate": null,
+   "saveInHeader": false,
+   "drawerOpen": null,
+   "rail": {
+    "l": 0,
+    "r": 292,
+    "t": 0,
+    "b": 900,
+    "w": 292,
+    "h": 900
+   },
+   "article": {
+    "l": 316,
+    "r": 805,
+    "t": 1005.45,
+    "b": 50391.42,
+    "w": 489,
+    "h": 49385.97
+   },
+   "outlineVisible": false,
+   "w57Ready": false,
+   "overflow": 0,
+   "barH": 0,
+   "shot": {
+    "file": "/tmp/audition/band-shots/desktop-1121.png",
+    "sha": "5aa3f8d03022"
+   }
+  },
+  {
+   "kind": "desktop",
+   "w": 1200,
+   "status": 200,
+   "time": 4417,
+   "ctrls": 0,
+   "trigCount": 0,
+   "trig": null,
+   "trigDir": null,
+   "svg": null,
+   "span": null,
+   "spanDisplay": null,
+   "font": null,
+   "letter": null,
+   "spanText": null,
+   "rateTarget": null,
+   "overlapSpanRate": null,
+   "saveInHeader": false,
+   "drawerOpen": null,
+   "rail": {
+    "l": 0,
+    "r": 292,
+    "t": 0,
+    "b": 900,
+    "w": 292,
+    "h": 900
+   },
+   "article": {
+    "l": 316,
+    "r": 884,
+    "t": 963.78,
+    "b": 44245.73,
+    "w": 568,
+    "h": 43281.95
+   },
+   "outlineVisible": false,
+   "w57Ready": false,
+   "overflow": 0,
+   "barH": 0,
+   "shot": null
+  },
+  {
+   "kind": "desktop",
+   "w": 1359,
+   "status": 200,
+   "time": 3985,
+   "ctrls": 0,
+   "trigCount": 0,
+   "trig": null,
+   "trigDir": null,
+   "svg": null,
+   "span": null,
+   "spanDisplay": null,
+   "font": null,
+   "letter": null,
+   "spanText": null,
+   "rateTarget": null,
+   "overlapSpanRate": null,
+   "saveInHeader": false,
+   "drawerOpen": null,
+   "rail": {
+    "l": 0,
+    "r": 298.97,
+    "t": 0,
+    "b": 900,
+    "w": 298.97,
+    "h": 900
+   },
+   "article": {
+    "l": 322.97,
+    "r": 1036,
+    "t": 950.52,
+    "b": 37606.72,
+    "w": 713.03,
+    "h": 36656.2
+   },
+   "outlineVisible": false,
+   "w57Ready": false,
+   "overflow": 0,
+   "barH": 0,
+   "shot": {
+    "file": "/tmp/audition/band-shots/desktop-1359.png",
+    "sha": "f736a6fa4987"
+   }
+  },
+  {
+   "kind": "desktop",
+   "w": 1360,
+   "status": 200,
+   "time": 4225,
+   "ctrls": 0,
+   "trigCount": 0,
+   "trig": null,
+   "trigDir": null,
+   "svg": null,
+   "span": null,
+   "spanDisplay": null,
+   "font": null,
+   "letter": null,
+   "spanText": null,
+   "rateTarget": null,
+   "overlapSpanRate": null,
+   "saveInHeader": false,
+   "drawerOpen": null,
+   "rail": {
+    "l": 0,
+    "r": 299.19,
+    "t": 0,
+    "b": 900,
+    "w": 299.19,
+    "h": 900
+   },
+   "article": {
+    "l": 323.19,
+    "r": 1036.78,
+    "t": 920.97,
+    "b": 37655.14,
+    "w": 713.59,
+    "h": 36734.17
+   },
+   "outlineVisible": false,
+   "w57Ready": false,
+   "overflow": 0,
+   "barH": 0,
+   "shot": null
+  },
+  {
+   "kind": "desktop",
+   "w": 1440,
+   "status": 200,
+   "time": 4225,
+   "ctrls": 0,
+   "trigCount": 0,
+   "trig": null,
+   "trigDir": null,
+   "svg": null,
+   "span": null,
+   "spanDisplay": null,
+   "font": null,
+   "letter": null,
+   "spanText": null,
+   "rateTarget": null,
+   "overlapSpanRate": null,
+   "saveInHeader": false,
+   "drawerOpen": null,
+   "rail": {
+    "l": 0,
+    "r": 316.8,
+    "t": 0,
+    "b": 900,
+    "w": 316.8,
+    "h": 900
+   },
+   "article": {
+    "l": 340.8,
+    "r": 1099.19,
+    "t": 944.98,
+    "b": 35948.55,
+    "w": 758.39,
+    "h": 35003.56
+   },
+   "outlineVisible": false,
+   "w57Ready": false,
+   "overflow": 0,
+   "barH": 0,
+   "shot": null
+  }
+ ]
+}
