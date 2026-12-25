@@ -1,0 +1,162 @@
+{
+  "label": "head-donor",
+  "runtime": "head/site-utils.js",
+  "runtimeSha256": "2ed5a7d7e8b90237b6a75cdf79c55472c997fed7a091108cfc3e9a685f189e76",
+  "engine": "chromium",
+  "browserVersion": "see rows",
+  "note": "Chromium only. WebKit is unreachable in this sandbox; simulatedLateFixup reproduces the WebKit post-inert focus fixup, it is not WebKit evidence.",
+  "passed": 8,
+  "failed": 0,
+  "rows": [
+    {
+      "scenario": "A no-input recovery restores opener",
+      "expected": {
+        "activeId": "opener"
+      },
+      "actual": {
+        "activeId": "opener"
+      },
+      "fullState": {
+        "activeId": "opener",
+        "outerOpen": false,
+        "innerOpen": false,
+        "layers": 0,
+        "panelHidden": "true",
+        "bodyScrollLocked": null
+      },
+      "pass": true,
+      "simulatedLateFixup": true
+    },
+    {
+      "scenario": "B0 control: no late fixup, focus stays on the clicked control",
+      "expected": {
+        "activeId": "other"
+      },
+      "actual": {
+        "activeId": "other"
+      },
+      "fullState": {
+        "activeId": "other",
+        "outerOpen": false,
+        "innerOpen": false,
+        "layers": 0,
+        "panelHidden": "true",
+        "bodyScrollLocked": null
+      },
+      "pass": true,
+      "simulatedLateFixup": false
+    },
+    {
+      "scenario": "B trusted pointer is not cancelled by stale recovery",
+      "expected": {
+        "staleOpenerRestored": false
+      },
+      "actual": {
+        "staleOpenerRestored": false
+      },
+      "fullState": {
+        "staleOpenerRestored": false
+      },
+      "pass": true,
+      "simulatedLateFixup": true,
+      "pointerIsTrusted": true,
+      "finalActiveId": "body"
+    },
+    {
+      "scenario": "C synthetic pointer does not cancel recovery",
+      "expected": {
+        "activeId": "opener"
+      },
+      "actual": {
+        "activeId": "opener"
+      },
+      "fullState": {
+        "activeId": "opener",
+        "outerOpen": false,
+        "innerOpen": false,
+        "layers": 0,
+        "panelHidden": "true",
+        "bodyScrollLocked": null
+      },
+      "pass": true,
+      "simulatedLateFixup": true,
+      "pointerIsTrusted": false
+    },
+    {
+      "scenario": "D modifier-only keydown does not cancel recovery",
+      "expected": {
+        "activeId": "opener"
+      },
+      "actual": {
+        "activeId": "opener"
+      },
+      "fullState": {
+        "activeId": "opener",
+        "outerOpen": false,
+        "innerOpen": false,
+        "layers": 0,
+        "panelHidden": "true",
+        "bodyScrollLocked": null
+      },
+      "pass": true,
+      "simulatedLateFixup": true
+    },
+    {
+      "scenario": "E trusted keydown cancels stale recovery",
+      "expected": {
+        "staleOpenerRestored": false
+      },
+      "actual": {
+        "staleOpenerRestored": false
+      },
+      "fullState": {
+        "staleOpenerRestored": false
+      },
+      "pass": true,
+      "simulatedLateFixup": true,
+      "finalActiveId": "body"
+    },
+    {
+      "scenario": "F Escape-style requestClose keeps close + opener restore",
+      "expected": {
+        "activeId": "opener",
+        "outerOpen": false
+      },
+      "actual": {
+        "activeId": "opener",
+        "outerOpen": false
+      },
+      "fullState": {
+        "activeId": "opener",
+        "outerOpen": false,
+        "innerOpen": false,
+        "layers": 0,
+        "panelHidden": "true",
+        "bodyScrollLocked": null
+      },
+      "pass": true
+    },
+    {
+      "scenario": "G nested close restores inner opener and keeps outer layer",
+      "expected": {
+        "activeId": "innerOpener",
+        "outerOpen": true,
+        "innerOpen": false
+      },
+      "actual": {
+        "activeId": "innerOpener",
+        "outerOpen": true,
+        "innerOpen": false
+      },
+      "fullState": {
+        "activeId": "innerOpener",
+        "outerOpen": true,
+        "innerOpen": false,
+        "layers": 1,
+        "panelHidden": "false",
+        "bodyScrollLocked": null
+      },
+      "pass": true
+    }
+  ]
+}
