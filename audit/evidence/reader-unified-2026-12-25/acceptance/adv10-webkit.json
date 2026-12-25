@@ -1,0 +1,29 @@
+{
+ "engine": "webkit",
+ "version": "27.2",
+ "r": {
+  "toggle": false,
+  "panel": {
+   "hidden": true,
+   "display": "none"
+  },
+  "visible": [
+   {
+    "t": "↓ Копия JSON",
+    "vis": false
+   },
+   {
+    "t": "↓ Точная копия",
+    "vis": false
+   },
+   {
+    "t": "↑ Восстановить",
+    "vis": false
+   }
+  ],
+  "jsonPressed": false,
+  "afterJson": [],
+  "rawPressed": false,
+  "afterRaw": []
+ }
+}

@@ -1,0 +1,22 @@
+{
+ "engine": "webkit",
+ "version": "27.2",
+ "block": "twotab",
+ "r": {
+  "openTabs": 2,
+  "noteText": "TAB-A 1798234781289",
+  "storeA": [
+   "TAB-A 1798234781"
+  ],
+  "storeB_before": [
+   "TAB-A 1798234781"
+  ],
+  "storeB_afterReload": [
+   "TAB-A 1798234781"
+  ],
+  "storeAfterB": [
+   "TAB-B 1798234786",
+   "TAB-A 1798234781"
+  ]
+ }
+}

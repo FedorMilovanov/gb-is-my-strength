@@ -1,0 +1,89 @@
+{
+ "engine": "chromium",
+ "version": "153.0.8010.0",
+ "r": {
+  "afterRealScroll": {
+   "scrollY": 5400,
+   "pct": "9%",
+   "style": "71.4712px",
+   "key": "gb:reader-state:v1:gb-strength:/articles/dzhon-gill-chast-2-uchenyi",
+   "saved": "{\"version\":1,\"siteId\":\"gb-strength\",\"routePath\":\"/articles/dzhon-gill-chast-2-uchenyi\",\"surface\":\"series\",\"seriesId\":\"dzhon-gill\",\"pageId\":\"part2\",\"title\":\"Джон Гилл (1697–1771). Часть II: Учёный — экзегеза, система, иврит\",\"sectionId\":\"sec-hebrew\",\"sectionTit",
+   "api": "object",
+   "minProgress": null
+  },
+  "deeper": {
+   "scrollY": 10800,
+   "pct": "19%",
+   "style": "63.6173px",
+   "key": "gb:reader-state:v1:gb-strength:/articles/dzhon-gill-chast-2-uchenyi",
+   "saved": "{\"version\":1,\"siteId\":\"gb-strength\",\"routePath\":\"/articles/dzhon-gill-chast-2-uchenyi\",\"surface\":\"series\",\"seriesId\":\"dzhon-gill\",\"pageId\":\"part2\",\"title\":\"Джон Гилл (1697–1771). Часть II: Учёный — экзегеза, система, иврит\",\"sectionId\":\"sec-canticles\",\"section",
+   "api": "object",
+   "minProgress": null
+  },
+  "keysAfterLeave": {
+   "key": "gb:reader-state:v1:gb-strength:/articles/dzhon-gill-chast-2-uchenyi",
+   "saved": "{\"version\":1,\"siteId\":\"gb-strength\",\"routePath\":\"/articles/dzhon-gill-chast-2-uchenyi\",\"surface\":\"series\",\"seriesId\":\"dzhon-gill\",\"pageId\":\"part2\",\"title\":\"Джон Гилл (1697–1771). Часть II: Учёный — экзегеза, система, иврит\",\"sectionId\":\"sec-canticles\",\"section"
+  },
+  "onReturn": {
+   "scrollY": 0,
+   "pct": "0%",
+   "style": "78.5398px",
+   "key": "gb:reader-state:v1:gb-strength:/articles/dzhon-gill-chast-2-uchenyi",
+   "saved": "{\"version\":1,\"siteId\":\"gb-strength\",\"routePath\":\"/articles/dzhon-gill-chast-2-uchenyi\",\"surface\":\"series\",\"seriesId\":\"dzhon-gill\",\"pageId\":\"part2\",\"title\":\"Джон Гилл (1697–1771). Часть II: Учёный — экзегеза, система, иврит\",\"sectionId\":\"sec-canticles\",\"section",
+   "api": "object",
+   "minProgress": null
+  },
+  "resumeUI": "Продолжить",
+  "savedFull": {
+   "progress": 19,
+   "scrollY": 10800,
+   "sectionId": "sec-canticles",
+   "sectionTitle": "Песнь Песней: самый личный труд Гилла",
+   "completed": false,
+   "fields": [
+    "version",
+    "siteId",
+    "routePath",
+    "surface",
+    "seriesId",
+    "pageId",
+    "title",
+    "sectionId",
+    "sectionTitle",
+    "progress",
+    "scrollY",
+    "completed",
+    "savedAt",
+    "dismissedAt",
+    "source"
+   ]
+  },
+  "resumeCandidates": [
+   {
+    "t": "Продолжить",
+    "cls": "gbs2-resume-go"
+   }
+  ],
+  "resumeClick": "Продолжить",
+  "afterResumeClick": {
+   "scrollY": 7419,
+   "pct": "13%",
+   "style": "68.3296px",
+   "key": "gb:reader-state:v1:gb-strength:/articles/dzhon-gill-chast-2-uchenyi",
+   "saved": "{\"version\":1,\"siteId\":\"gb-strength\",\"routePath\":\"/articles/dzhon-gill-chast-2-uchenyi\",\"surface\":\"series\",\"seriesId\":\"dzhon-gill\",\"pageId\":\"part2\",\"title\":\"Джон Гилл (1697–1771). Часть II: Учёный — экзегеза, система, иврит\",\"sectionId\":\"sec-canticles\",\"section",
+   "api": "object",
+   "minProgress": null
+  },
+  "sectionTop": 7507,
+  "afterResumeSettled": {
+   "scrollY": 7419,
+   "pct": "13%",
+   "style": "68.3296px",
+   "key": "gb:reader-state:v1:gb-strength:/articles/dzhon-gill-chast-2-uchenyi",
+   "saved": "{\"version\":1,\"siteId\":\"gb-strength\",\"routePath\":\"/articles/dzhon-gill-chast-2-uchenyi\",\"surface\":\"series\",\"seriesId\":\"dzhon-gill\",\"pageId\":\"part2\",\"title\":\"Джон Гилл (1697–1771). Часть II: Учёный — экзегеза, система, иврит\",\"sectionId\":\"sec-canticles\",\"section",
+   "api": "object",
+   "minProgress": null
+  },
+  "sectionTopSettled": 7507
+ }
+}

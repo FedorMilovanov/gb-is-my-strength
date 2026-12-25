@@ -1,0 +1,123 @@
+{
+ "engine": "webkit",
+ "version": "27.2",
+ "block": "ring",
+ "r": {
+  "ringDuring": [
+   {
+    "at": "top",
+    "attr": "78.54",
+    "style": "78.539816px",
+    "computed": "78.539818px",
+    "pctText": "0%",
+    "dualAria": "Статья 0%, серия 25%",
+    "scrollY": 0,
+    "h": 54846,
+    "vh": 844
+   },
+   {
+    "at": "scroll-600",
+    "attr": "78.54",
+    "style": "78.539816px",
+    "computed": "78.539818px",
+    "pctText": "0%",
+    "dualAria": "Статья 0%, серия 25%",
+    "scrollY": 600,
+    "h": 54846,
+    "vh": 844
+   },
+   {
+    "at": "scroll-1600",
+    "attr": "78.54",
+    "style": "76.96902px",
+    "computed": "76.969017px",
+    "pctText": "2%",
+    "dualAria": "Статья 2%, серия 25%",
+    "scrollY": 1600,
+    "h": 54846,
+    "vh": 844
+   },
+   {
+    "at": "scroll-3200",
+    "attr": "78.54",
+    "style": "74.612826px",
+    "computed": "74.612823px",
+    "pctText": "5%",
+    "dualAria": "Статья 5%, серия 26%",
+    "scrollY": 3200,
+    "h": 54846,
+    "vh": 844
+   },
+   {
+    "at": "bottom",
+    "attr": "78.54",
+    "style": "0px",
+    "computed": "0px",
+    "pctText": "100%",
+    "dualAria": "Статья 100%, серия 41%",
+    "scrollY": 54002,
+    "h": 54846,
+    "vh": 844
+   }
+  ],
+  "keysDuring": {
+   "matched": {
+    "bookmark-cleanup:gb-strength": "1798234593325"
+   },
+   "total": 8,
+   "all": [
+    "gbx-tts-rate",
+    "bookmark-cleanup:gb-strength",
+    "gb:reader-preferences:v1",
+    "gb:font-scale",
+    "gb:swipe-nav-tip-seen",
+    "gb:audio:speaker",
+    "theme",
+    "gb:audio:rate"
+   ]
+  },
+  "keysAfterLeave": {
+   "matched": {
+    "bookmark-cleanup:gb-strength": "1798234593325"
+   },
+   "total": 8,
+   "all": [
+    "gbx-tts-rate",
+    "bookmark-cleanup:gb-strength",
+    "gb:reader-preferences:v1",
+    "gb:font-scale",
+    "gb:swipe-nav-tip-seen",
+    "gb:audio:speaker",
+    "theme",
+    "gb:audio:rate"
+   ]
+  },
+  "onReturn": {
+   "attr": "78.54",
+   "style": "78.539816px",
+   "computed": "78.539818px",
+   "pctText": "0%",
+   "dualAria": "Статья 0%, серия 25%",
+   "scrollY": 0,
+   "h": 54846,
+   "vh": 844,
+   "keys": {
+    "matched": {
+     "bookmark-cleanup:gb-strength": "1798234593325"
+    },
+    "total": 8,
+    "all": [
+     "gbx-tts-rate",
+     "bookmark-cleanup:gb-strength",
+     "gb:reader-preferences:v1",
+     "gb:font-scale",
+     "gb:swipe-nav-tip-seen",
+     "gb:audio:speaker",
+     "theme",
+     "gb:audio:rate"
+    ]
+   },
+   "resumePrompt": null
+  }
+ }
+}

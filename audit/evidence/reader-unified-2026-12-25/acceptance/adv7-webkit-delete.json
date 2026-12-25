@@ -1,0 +1,16 @@
+{
+ "engine": "webkit",
+ "version": "27.2",
+ "block": "delete",
+ "r": {
+  "beforeDelete": [
+   "DELETE-TEST 179823"
+  ],
+  "deleteClicked": true,
+  "confirm": null,
+  "afterDelete": {
+   "notes": 0,
+   "libHas": false
+  }
+ }
+}

@@ -1,0 +1,39 @@
+{
+ "engine": "webkit",
+ "version": "27.2",
+ "r": {
+  "toggles": [
+   {
+    "t": "⋯",
+    "exp": "false",
+    "w": 44
+   }
+  ],
+  "clicked": true,
+  "panel": {
+   "hidden": false,
+   "display": "block"
+  },
+  "jsonPressed": true,
+  "afterJson": [
+   {
+    "name": "gb-library-backup.json",
+    "size": 229,
+    "text": "{\n  \"format\": \"gospod-bog-reader-library\",\n  \"version\": 3,\n  \"exportedAt\": \"2026-12-25T21:41:25.857Z\",\n  \"data\": {\n    \"quotes\": [],\n    \"notes\": [],\n    \"favorites\": [],\n    \"tags\": {},\n    \"reading\""
+   }
+  ],
+  "rawPressed": true,
+  "afterRaw": [
+   {
+    "name": "gb-library-backup.json",
+    "size": 229,
+    "text": "{\n  \"format\": \"gospod-bog-reader-library\",\n  \"version\": 3,\n  \"exportedAt\": \"2026-12-25T21:41:25.857Z\",\n  \"data\": {\n    \"quotes\": [],\n    \"notes\": [],\n    \"favorites\": [],\n    \"tags\": {},\n    \"reading\""
+   },
+   {
+    "name": "gb-library-recovery.json",
+    "size": 317,
+    "text": "{\n  \"format\": \"gospod-bog-reader-library-recovery\",\n  \"version\": 1,\n  \"exportedAt\": \"2026-12-25T21:41:27.369Z\",\n  \"raw\": {\n    \"gb-highlights-v1\": null,\n    \"gb-reader-notes-v1\": null,\n    \"gb-favorit"
+   }
+  ]
+ }
+}
