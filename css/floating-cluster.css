@@ -2814,8 +2814,8 @@ html.dark .gb-roman {
     margin-right:auto;
   }
   /* Bottom bar + overlays are desktop-hidden */
-  [data-gill-v16] .mobile-bottom-bar{display:none}
-  [data-gill-v16] .mobile-top-bar{display:none}
+  body:not(.np-u-native-series-rail) [data-gill-v16] .mobile-bottom-bar{display:none}
+  body:not(.np-u-native-series-rail) [data-gill-v16] .mobile-top-bar{display:none}
 }
 
 /* The legacy desktop body padding (304px) must not apply to v16 pages */
@@ -2905,17 +2905,17 @@ html.dark .gb-roman {
   [data-gill-v16] .gbs-rail .gbs2-rmid{transition:none}
 }
 
-/* ---- Mobile/tablet (<=1120px): hide rail, show fixed top/bottom bars ---- */
-@media screen and (max-width:1120px){
-  .gbs2-world[data-gill-v16]{display:block;min-height:0}
-  [data-gill-v16] .gbs-rail{display:none}
+/* ---- Native mobile/tablet fallback (<85em); W57 preview owns its desktop rail from 1121px ---- */
+@media screen and (max-width:84.999em){
+  body:not(.np-u-native-series-rail) .gbs2-world[data-gill-v16]{display:block;min-height:0}
+  body:not(.np-u-native-series-rail) [data-gill-v16] .gbs-rail{display:none}
   /* Owner + референс (gill-mobile-bars-v2.9: крошек нет): на мобиле у
      серия-страниц уже есть верхний бар Назад·Домой — крошки дублируют
      навигацию и съедают строку до заголовка. Скрываем ТОЛЬКО визуальный ряд и
      ТОЛЬКО на мобиле; десктоп-крошки и JSON-LD BreadcrumbList не трогаем.
      Порт невлитого канона 3b04554. */
-  [data-gill-v16] .page-wrap > nav.breadcrumb{display:none}
-  [data-gill-v16] .page-wrap{width:100%;padding-bottom:84px}
+  body:not(.np-u-native-series-rail) [data-gill-v16] .page-wrap > nav.breadcrumb{display:none}
+  body:not(.np-u-native-series-rail) [data-gill-v16] .page-wrap{width:100%;padding-bottom:84px}
   [data-gill-v16] .mobile-bottom-bar{
     display:flex;
     position:fixed;left:0;right:0;
@@ -2946,7 +2946,7 @@ html.dark .gb-roman {
 }
 
 /* Keep the Library FAB above the GBS2 bar until its lazy dock host is available. */
-@media (max-width:1120px) {
+@media (max-width:84.999em) {
   body.gbs-world:has(.gbs2-bbar) #gb-hl-fab:not(.gb-hl-fab--docked) {
     bottom: calc(86px + env(safe-area-inset-bottom, 0px));
     z-index: 2102;
@@ -3202,7 +3202,7 @@ html.dark [data-gill-v16] .mobile-top-bar {
 
 /* Dual-progress paint follows the native Gill bar, not the legacy 960px layout.
    Keep the inner article color distinct from the outer series color in both themes. */
-@media screen and (max-width:1120px) {
+@media screen and (max-width:84.999em) {
   :root {
     --gill-ring-series: #7d5a2f;
     --gill-mobile-track: rgba(125,90,47,.24);
@@ -3895,7 +3895,7 @@ html.dark [data-gill-v16] .mobile-top-bar {
    All rules scoped to [data-gill-v16] under <85em; nothing here
    touches desktop Gill or any other route.
    ===================================================== */
-@media (max-width:1120px) {
+@media (max-width:84.999em) {
   /* ---- Shared series mobile controls: independent Play/Speed touch targets.
      The chooser is a real popover below the bar, not a squeezed swap of
      Learning's inline slot. All series share data-reader-engine=series. ---- */
@@ -4261,7 +4261,7 @@ html.dark [data-gill-v16] .mobile-top-bar {
 /* ================= Gill mobile polish overrides (additive, surgical) =================
    Scoped to [data-gill-v16] + mobile only. Placed after the main Gill mobile
    block so these later rules win the cascade without editing the originals. */
-@media (max-width:1120px) {
+@media (max-width:84.999em) {
   /* Fix 1 — learning-sheet tabs must fit all 4 within the sheet (>=360px)
      instead of overflowing/clipping "Тест". Let the 4 tabs share the row
      equally; scroll remains a harmless fallback below ~340px. */
@@ -4716,7 +4716,7 @@ html.dark [data-gill-v16] .mobile-top-bar {
 }
 /* rail-foot gear shows only on desktop (mobile bar has its own gear, hidden on
    desktop via .mobile-*-bar display:none in the same breakpoint). */
-@media (max-width:1120px) {
+@media (max-width:84.999em) {
   body:not(.np-u-native-series-rail) [data-gill-v16] #railSettingsBtn { display: none; }
 }
 
