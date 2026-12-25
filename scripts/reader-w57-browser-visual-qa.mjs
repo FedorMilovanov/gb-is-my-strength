@@ -32,13 +32,14 @@ const EXPECTED_CAPTURE_NAMES=[
  'desktop-sage-highlight.jpg',
  'desktop-saved-note.jpg',
  'desktop-selection.jpg',
- 'mobile-320.jpg',
- 'mobile-native-controls.jpg',
+ 'gill-mobile-chromium-320.jpg',
+ 'gill-mobile-chromium-390.jpg',
+ 'gill-mobile-webkit-320.jpg',
+ 'gill-mobile-webkit-390.jpg',
  'native-1120.jpg',
  'other-article.jpg',
  'pilot-1121.jpg',
- 'tablet-768.jpg',
- 'webkit-mobile.jpg'
+ 'tablet-768.jpg'
 ].sort();
 const REPORT={sha:TESTED_SHA,environmentSha:process.env.GB_READER_EXPECTED_SHA||null,
  githubEventSha:process.env.GITHUB_SHA||null,scenes:[],findings:[],failures:[],screenshots:[]};
