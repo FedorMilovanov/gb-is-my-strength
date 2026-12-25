@@ -133,9 +133,9 @@ try {
               assert.equal(owner.explicit, false, 'default ARGON must not fall back');
               assert.ok(owner.overflow <= 2, 'default ARGON horizontal overflow');
               assert.deepEqual(owner.rails, width >= 1121 ? ['series'] : [],
-                'one integrated W57 series rail only from the frozen 1360px desktop baseline');
+                'one integrated W57 series rail only from the owner-approved 1121px desktop breakpoint');
               assert.equal(owner.outline, width < 1121,
-                'the outline remains only while the native series rail is hidden below the frozen 1360px desktop baseline');
+                'the outline remains only below the owner-approved 1121px W57 desktop breakpoint');
               assert.deepEqual([owner.top, owner.bottom], [false, false], 'no duplicate native mobile bars in desktop ARGON');
               defaultCases++;
               // The established native breakpoint assertions below are a

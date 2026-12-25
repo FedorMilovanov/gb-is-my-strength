@@ -209,7 +209,7 @@ async function summaryOwnershipChecks(browser,engine){
  }
 }
 
-// The same Product rail must remain the visible owner through 1359/1360.
+// The same owner-approved W57 rail must remain visible from 1121px onward.
 // A centered text box is insufficient: compare the ink in the rendered pill.
 async function seriesChrome(page){
  await page.evaluate(()=>document.fonts.ready);
@@ -277,16 +277,16 @@ async function sectionFollowChecks(browser,name){
   if(fixture.suffix==='gill'){
    const rail=await page.locator('.gbs-rail[data-reader-integrated-rail="series"]').elementHandle();
    item.followHistoryChecks=[];
-   for(const width of [1121,1280,1359,1360,1366,fixture.width]){
+   for(const width of [1120,1121,1199,1200,1280,1359,1360,1366,fixture.width]){
     await page.setViewportSize({width,height:900});
     await page.waitForFunction(({width})=>{
      const el=document.querySelector('.gbs-rail[data-reader-integrated-rail="series"]');
      if(!el)return false;
      const rect=el.getBoundingClientRect(),style=getComputedStyle(el);
      const visible=style.display!=='none'&&style.visibility!=='hidden'&&rect.width>=290;
-     return width>=1360?visible:!visible;
+     return width>=1121?visible:!visible;
     },{width},{timeout:3000});
-    if(width>=1360)assert.ok(await rail.evaluate(el=>el.isConnected&&el.contains(document.querySelector('#railSettingsBtn'))&&
+    if(width>=1121)assert.ok(await rail.evaluate(el=>el.isConnected&&el.contains(document.querySelector('#railSettingsBtn'))&&
      el.contains(document.querySelector('.gbs2-rprogress'))),'desktop rail must retain native controls');
     const [follow,history]=await Promise.all([
      page.locator('#npUFollowToggle').boundingBox(),page.locator('#npUHistoryButton').boundingBox()
