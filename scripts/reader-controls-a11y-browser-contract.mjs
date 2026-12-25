@@ -970,7 +970,7 @@ async function auditGillAnalyticsCenter(browser, origin, width) {
       'Analytics stays as close to the optical centre as its real button allows, with its label written to the right of the book mark',
       response?.status()===200&&Boolean(geometry&&
         geometry.withinButton&&Math.abs(geometry.aimError)<=2&&
-        geometry.rateWidth>=(width>=375&&width<=460?28:43.5)&&
+        geometry.rateWidth>=43.5&&
         geometry.rateTarget?.height>=43.5&&geometry.rateOwner===true&&
         geometry.searchTarget?.width>=43.5&&geometry.searchTarget?.height>=43.5&&
         geometry.searchOwner==='search'&&geometry.searchLabel==='Поиск по сайту'&&
@@ -1270,9 +1270,9 @@ async function auditGillNarrowZoomBar(browser, origin, width, dark = false) {
     });
     const inside = b => !!b && b.left >= -1 && b.right <= width + 1 &&
       b.width >= 43.9 && b.height >= 43.9;
-    const narrow = width <= 269;
+    const narrow = width < 320;
     record(checks, caseId,
-      'at <=269px zoom both trailing controls remain reachable; approved 320px+ bar remains unchanged',
+      'below 320px zoom the toolbar scrolls to the trailing controls, with no page overflow',
       Boolean(response?.status() === 200 && !state.missing &&
         state.documentOverflow <= 1 &&
         inside(state.settings) && inside(state.save) &&
@@ -2520,7 +2520,7 @@ try {
   for(const desktop of [false,true]) cases.push(await auditGillLateLexicon(browser,origin,desktop));
   cases.push(await auditGillTooltipSelection(browser, origin));
   cases.push(await auditArticleScrollableRegions(browser, origin));
-  for (const [width,dark] of [[195,false],[195,true],[220,false],[260,false],[268,false],[320,false]]) cases.push(await auditGillNarrowZoomBar(browser, origin, width, dark));
+  for (const [width,dark] of [[195,false],[195,true],[220,false],[260,false],[268,false],[269,false],[270,false],[300,false],[319,false],[320,false]]) cases.push(await auditGillNarrowZoomBar(browser, origin, width, dark));
   for (const [width,height,dark] of [[320,700,false],[360,780,false],[361,501,false],[390,500,false],[390,844,false],[390,844,true],[440,844,false],[526,844,false],[768,844,false],[480,320,false],[568,320,false],[568,320,true],[639,360,false],[640,360,false],[667,375,false],[768,320,false],[768,320,true],[844,390,false],[844,390,true],[960,390,false],[961,390,false],[1024,390,false],[1024,390,true],[1359,390,false],[1359,390,true],[1280,800,false]]) cases.push(await auditGillStableMobileChrome(browser, origin, width, height, dark));
   const checks = cases.flatMap((item) => item.checks);
   const failures = checks.filter((item) => !item.pass);

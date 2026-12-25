@@ -1293,10 +1293,15 @@ await d.context.close();
    const ownership=await boundary.page.evaluate(()=>({
     rail:!!document.querySelector('.gbs2-world > .gbs-rail[data-reader-integrated-rail="series"]')?.getClientRects().length,
     outline:!!document.querySelector('#npUOutline')?.getClientRects().length,
+    w57:document.body.classList.contains('np-w57-ready'),
+    nativeBar:!!document.querySelector('.mobile-top-bar[data-gill-mobile-bar]')?.getClientRects().length,
     overflow:document.documentElement.scrollWidth>innerWidth+1
    }));
    assert.equal(ownership.rail,expected,'1121px integrated series rail boundary at '+width);
-   assert.equal(ownership.outline,!expected,'1121px outline owner boundary at '+width);
+   assert.equal(ownership.outline,false,'Gill must never show the alternate outline at '+width);
+   assert.equal(ownership.w57,expected,'W57 activation at '+width);
+   assert.equal(ownership.nativeBar,!expected,'native Gill toolbar boundary at '+width);
+   if(!expected) await nativeChecks(boundary);
    assert.equal(ownership.overflow,false,'1121px breakpoint overflow at '+width);
    REPORT.scenes.push({name:'series-breakpoint-'+width,width,height:800,response:boundary.item.response,
     actualUrl:boundary.item.actualUrl,state:ownership,errors:boundary.item.errors});

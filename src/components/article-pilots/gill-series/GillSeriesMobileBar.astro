@@ -363,7 +363,7 @@ const page = config.pages[pageId];
   }
   @media (min-width:375px) and (max-width:389px) {
     [data-gill-v16] .mobile-top-bar .mobile-top-slot .reader-mobile-menu-trigger {gap:1px!important}
-    [data-gill-v16] .mobile-top-bar .mobile-top-slot .reader-mobile-menu-trigger svg {width:16px!important;min-width:16px!important;flex-basis:16px!important}
+    [data-gill-v16] .mobile-top-bar .mobile-top-slot .reader-mobile-menu-trigger svg {width:15px!important;min-width:15px!important;flex-basis:15px!important}
     [data-gill-v16] .mobile-top-bar .mobile-top-slot .reader-mobile-menu-trigger span {font-size:10.5px}
   }
   @media (min-width:390px) and (max-width:400px) {
@@ -834,10 +834,10 @@ const page = config.pages[pageId];
    font-variant-numeric:tabular-nums;
  }
 }
-/* Narrow zoom layouts (<270 CSS px): allow keyboard/touch access to
-   Settings and Save instead of painting them beyond the unscrollable viewport.
-   This query is inert at the owner-approved 320px+ Gill sizes and on W57. */
-@media (max-width:269px) {
+/* Below 320px the six 44px controls and the 56px Analytics slot need
+   a scrollable bar. Keep the document itself at viewport width. */
+@media (max-width:319px) {
+  [data-gill-v16] .mobile-top-bar .mobile-top-slot { min-width:56px; }
   [data-gill-v16] .mobile-top-bar {
     overflow-x:auto;
     overflow-y:hidden;
