@@ -130,13 +130,17 @@ For each of the 33 workflows with a failed run at `8f784c93`, the failing step n
 | an asset/cache-revision guard | 8 | the stale `sw.js` literal of §1 (Shared Files Guard, Head Asset Authority, Editorial Dateline, Site Sections Menu, Metadata & IndexNow, Vosk Loader, Deploy Candidate, Search Scripture Occurrence Runtime) |
 | `research/reader-w57-pilot/verify.mjs` | 1 | the same `reader_argon_first.css` manifest entry — §3 |
 | `Deploy Candidate Contract` → «Require proven candidate outcome» | 1 | a gating step by design: it demands a proven outcome for a candidate that has no hosted runs |
-| `Reader Controls Accessibility` → «Syntax and source boundary» | 1 | **not reproduced**: all 37 commands of that step exit 0 on the lane tree and on the candidate tree (Node 22.23.4) |
+| `Reader Controls Accessibility` → «Syntax and source boundary» | 1 | **not reproduced**: the entire step exits 0 on the lane tree and on the candidate tree — 37 node commands plus both shell assertions |
 
 So roughly 31 of 33 lane failures belong to one family — a stale `reader_argon_first.css` /
 `sw.js` revision pair — and the candidate repairs that family. One is a gate that cannot pass by
 construction until the candidate is proven, and one is unexplained and hosted-only.
 
-Note on the a11y row: I ran the exact command list from the workflow on both trees and got exit 0
-for every line, including `node --test scripts/lib/source-identity.test.mjs` (8 pass / 0 fail) and
-`node scripts/reader-search-handoff-unit-contract.mjs` (11 cases). I do not know why the hosted run
-failed, and I am not going to guess.
+Note on the a11y row: I ran the entire step from the workflow on both trees — 37 node commands and
+the two shell assertions at the end (`grep -F` for the runtime import line, and
+`! grep -q "GBReaderProjection\|FavoriteStore" src/runtime/reader-controls-a11y.js`). Everything
+exits 0 in both trees, including `node --test scripts/lib/source-identity.test.mjs` (8 pass /
+0 fail) and `node scripts/reader-search-handoff-unit-contract.mjs` (11 cases). The workflow pins the
+same Node 22.23.4 I used, so the mismatch is not the toolchain. The hosted job exposes no output
+text or annotations beyond «Process completed with exit code 1», and its log lives on a host I
+cannot reach. I do not know why it failed and I am not going to guess.
