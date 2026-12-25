@@ -450,18 +450,19 @@ const page = config.pages[pageId];
     pointer-events:none;cursor:default;
   }
   /* The visible rate sits beside the keyboard target.
-     On focus, outline the rate itself. Leave pointer and Play geometry alone. */
-  [data-gill-v16] .mobile-top-bar .reader-mobile-speed-badge:focus-visible:has(> .reader-mobile-speed-chip:not(:empty)) {
+     Firefox may restore focus after Escape without matching :focus-visible.
+     Also outline the chip when the closed control retains focus. */
+  [data-gill-v16] .mobile-top-bar .reader-mobile-speed-badge:is(:focus-visible,:focus[aria-expanded="false"]):has(> .reader-mobile-speed-chip:not(:empty)) {
     outline:none;
   }
-  [data-gill-v16] .mobile-top-bar .reader-mobile-speed-badge:focus-visible > .reader-mobile-speed-chip {
+  [data-gill-v16] .mobile-top-bar .reader-mobile-speed-badge:is(:focus-visible,:focus[aria-expanded="false"]) > .reader-mobile-speed-chip {
     outline:2px solid #933d46;
     outline-offset:0;
   }
   html.dark [data-gill-v16] .mobile-top-bar .reader-mobile-speed-chip {
     background:#893c46;color:#fff8ef;box-shadow:none;
   }
-  html.dark [data-gill-v16] .mobile-top-bar .reader-mobile-speed-badge:focus-visible > .reader-mobile-speed-chip {
+  html.dark [data-gill-v16] .mobile-top-bar .reader-mobile-speed-badge:is(:focus-visible,:focus[aria-expanded="false"]) > .reader-mobile-speed-chip {
     outline-color:#e4a5a3;
   }
   html.dark [data-gill-v16] .mobile-bottom-bar {

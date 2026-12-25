@@ -275,19 +275,38 @@ async function sectionFollowChecks(browser,name){
   assert.deepEqual(actual,fixture.groups,'major groups must match authored source exactly');
   if(fixture.suffix==='herm')assert.ok(actual.slice(1,-1).length>=2,'expected multiple interior visual groups');
   if(fixture.suffix==='gill'){
+   // Crossing 1121 reloads the document. Check the real native owner,
+   // then reacquire the desktop rail after remount before testing identity.
+   for(const width of [1120,1121]){
+    await Promise.all([
+     page.waitForEvent('domcontentloaded',{timeout:15000}),
+     page.setViewportSize({width,height:900})
+    ]);
+    if(width===1120){
+     await page.locator('.mobile-top-bar [data-gill-marginalia-open]').waitFor({state:'visible'});
+     assert.equal(await page.locator('.gbs-rail[data-reader-integrated-rail="series"]').isVisible(),false);
+     assert.equal(await page.locator('#npUFollowToggle,#npUHistoryButton,#npUOutline,.np-u-narrow-series-actions').count(),0);
+     assert.equal(await page.evaluate(()=>document.body.classList.contains('np-w57-ready')),false);
+    }else{
+     await page.waitForFunction(()=>document.body.classList.contains('np-w57-ready')&&
+      window.ReaderState?.getSnapshot()&&window.__NP_UNIVERSAL_PREVIEW__?.ready&&window.__NP_W57_ANNOTATIONS__?.ready);
+     await page.evaluate(()=>window.__NP_UNIVERSAL_PREVIEW__.openResearchForAnnotation());
+     await page.locator('#npUFollowToggle').waitFor({state:'visible'});
+    }
+   }
    const rail=await page.locator('.gbs-rail[data-reader-integrated-rail="series"]').elementHandle();
    item.followHistoryChecks=[];
-   for(const width of [1120,1121,1199,1200,1280,1359,1360,1366,fixture.width]){
+   for(const width of [1121,1199,1200,1280,1359,1360,1366,fixture.width]){
     await page.setViewportSize({width,height:900});
     await page.waitForFunction(({width})=>{
      const el=document.querySelector('.gbs-rail[data-reader-integrated-rail="series"]');
      if(!el)return false;
      const rect=el.getBoundingClientRect(),style=getComputedStyle(el);
      const visible=style.display!=='none'&&style.visibility!=='hidden'&&rect.width>=290;
-     return width>=1121?visible:!visible;
+     return visible;
     },{width},{timeout:3000});
     assert.equal(await page.locator('.np-u-narrow-series-actions').count(),0,'W57 must never create a second midrange action slot at '+width+'px');
-     if(width>=1121)assert.ok(await rail.evaluate(el=>el.isConnected&&el.contains(document.querySelector('#railSettingsBtn'))&&
+    assert.ok(await rail.evaluate(el=>el.isConnected&&el.contains(document.querySelector('#railSettingsBtn'))&&
      el.contains(document.querySelector('.gbs2-rprogress'))),'desktop rail must retain native controls');
     const [follow,history]=await Promise.all([
      page.locator('#npUFollowToggle').boundingBox(),page.locator('#npUHistoryButton').boundingBox()
