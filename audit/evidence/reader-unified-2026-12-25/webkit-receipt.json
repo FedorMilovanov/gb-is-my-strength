@@ -1,0 +1,550 @@
+{
+  "engine": "webkit",
+  "browserVersion": "27.2",
+  "base": "http://127.0.0.1:8899",
+  "generatedAt": "2026-12-25T19:41:11.769Z",
+  "node": "v22.23.4",
+  "route": "/articles/dzhon-gill-chast-2-uchenyi/",
+  "distRoot": "/tmp/reader-cand/dist",
+  "distCommit": "7f42656f4c0c23a29cab162fa9e02d82f6b40d73",
+  "assetRevision": "dc88e38e",
+  "stateNote": "canon-matched state: route part II (dzhon-gill-chast-2-uchenyi), analytics rail collapsed, default light paper, no scroll changes",
+  "cases": [
+    {
+      "name": "gill-390x844",
+      "url": "/articles/dzhon-gill-chast-2-uchenyi/",
+      "width": 390,
+      "height": 844,
+      "mobile": true,
+      "status": 200,
+      "file": "/tmp/audition/evidence-canon/webkit-gill-390x844.png",
+      "sha256": "edad4f76cb705f5efd1c166c914e78e31e9b898da098b7f2f0acb3f6477dc8a8",
+      "probe": {
+        "title": "Джон Гилл (1697–1771). Часть II: Учёный — экзегеза, система, иврит",
+        "width": 390,
+        "controls": [
+          {
+            "t": "Назад",
+            "box": {
+              "left": 0,
+              "right": 44,
+              "top": 7,
+              "bottom": 51,
+              "width": 44,
+              "height": 44
+            }
+          },
+          {
+            "t": "На главную",
+            "box": {
+              "left": 44,
+              "right": 88,
+              "top": 7,
+              "bottom": 51,
+              "width": 44,
+              "height": 44
+            }
+          },
+          {
+            "t": "Открыть раздел «Аналитика»: определения ",
+            "box": {
+              "left": 88,
+              "right": 170,
+              "top": 7,
+              "bottom": 51,
+              "width": 82,
+              "height": 44
+            }
+          },
+          {
+            "t": "Выбрать скорость, сейчас 1×",
+            "box": {
+              "left": 170,
+              "right": 214,
+              "top": 7,
+              "bottom": 51,
+              "width": 44,
+              "height": 44
+            }
+          },
+          {
+            "t": "Озвучка",
+            "box": {
+              "left": 214,
+              "right": 258,
+              "top": 7,
+              "bottom": 51,
+              "width": 44,
+              "height": 44
+            }
+          },
+          {
+            "t": "Поиск по сайту",
+            "box": {
+              "left": 258,
+              "right": 302,
+              "top": 7,
+              "bottom": 51,
+              "width": 44,
+              "height": 44
+            }
+          },
+          {
+            "t": "Настройки чтения: тема, шрифт и вид текс",
+            "box": {
+              "left": 302,
+              "right": 346,
+              "top": 7,
+              "bottom": 51,
+              "width": 44,
+              "height": 44
+            }
+          },
+          {
+            "t": "Добавить в Избранное",
+            "box": {
+              "left": 346,
+              "right": 390,
+              "top": 7,
+              "bottom": 51,
+              "width": 44,
+              "height": 44
+            }
+          }
+        ],
+        "trig": [
+          {
+            "label": "Открыть раздел «Аналитика»: определения и контекст статьи",
+            "svg": {
+              "left": 88.8,
+              "right": 107.8,
+              "top": 20.5,
+              "bottom": 37.5,
+              "width": 19,
+              "height": 17
+            },
+            "span": {
+              "left": 111.8,
+              "right": 170,
+              "top": 21.8,
+              "bottom": 36.19,
+              "width": 58.2,
+              "height": 14.39
+            },
+            "spanText": "Аналитика",
+            "spanVisible": true,
+            "fontSize": "12px",
+            "rowDir": "row"
+          }
+        ],
+        "controlCount": 8,
+        "rail": null,
+        "article": {
+          "left": 39.59,
+          "right": 350.39,
+          "top": 679.59,
+          "bottom": 54567.67,
+          "width": 310.8,
+          "height": 53888.08
+        },
+        "drawer": null,
+        "drawerOpen": false,
+        "docOverflow": 0,
+        "w57Ready": false,
+        "h1": "Джон Гилл (1697–1771). Часть II: Учёный",
+        "theme": {
+          "htmlData": "",
+          "bodyBg": "rgb(253, 252, 249)",
+          "articleBg": "rgba(0, 0, 0, 0)",
+          "colorScheme": "light"
+        },
+        "dpr": 1,
+        "viewport": {
+          "innerWidth": 390,
+          "innerHeight": 844,
+          "screenW": 390,
+          "screenH": 844
+        }
+      }
+    },
+    {
+      "name": "gill-369x844",
+      "url": "/articles/dzhon-gill-chast-2-uchenyi/",
+      "width": 369,
+      "height": 844,
+      "mobile": true,
+      "status": 200,
+      "file": "/tmp/audition/evidence-canon/webkit-gill-369x844.png",
+      "sha256": "91ce70f48ad3420f7eba89cee4c057751c434875cb69ee431eff7c557383ecd3",
+      "probe": {
+        "title": "Джон Гилл (1697–1771). Часть II: Учёный — экзегеза, система, иврит",
+        "width": 369,
+        "controls": [
+          {
+            "t": "Назад",
+            "box": {
+              "left": 0,
+              "right": 44,
+              "top": 7,
+              "bottom": 51,
+              "width": 44,
+              "height": 44
+            }
+          },
+          {
+            "t": "На главную",
+            "box": {
+              "left": 44,
+              "right": 88,
+              "top": 7,
+              "bottom": 51,
+              "width": 44,
+              "height": 44
+            }
+          },
+          {
+            "t": "Открыть раздел «Аналитика»: определения ",
+            "box": {
+              "left": 88,
+              "right": 149,
+              "top": 7,
+              "bottom": 51,
+              "width": 61,
+              "height": 44
+            }
+          },
+          {
+            "t": "Выбрать скорость, сейчас 1×",
+            "box": {
+              "left": 149,
+              "right": 193,
+              "top": 7,
+              "bottom": 51,
+              "width": 44,
+              "height": 44
+            }
+          },
+          {
+            "t": "Озвучка",
+            "box": {
+              "left": 193,
+              "right": 237,
+              "top": 7,
+              "bottom": 51,
+              "width": 44,
+              "height": 44
+            }
+          },
+          {
+            "t": "Поиск по сайту",
+            "box": {
+              "left": 237,
+              "right": 281,
+              "top": 7,
+              "bottom": 51,
+              "width": 44,
+              "height": 44
+            }
+          },
+          {
+            "t": "Настройки чтения: тема, шрифт и вид текс",
+            "box": {
+              "left": 281,
+              "right": 325,
+              "top": 7,
+              "bottom": 51,
+              "width": 44,
+              "height": 44
+            }
+          },
+          {
+            "t": "Добавить в Избранное",
+            "box": {
+              "left": 325,
+              "right": 369,
+              "top": 7,
+              "bottom": 51,
+              "width": 44,
+              "height": 44
+            }
+          }
+        ],
+        "trig": [
+          {
+            "label": "Открыть раздел «Аналитика»: определения и контекст статьи",
+            "svg": {
+              "left": 89.77,
+              "right": 102.77,
+              "top": 22.5,
+              "bottom": 35.5,
+              "width": 13,
+              "height": 13
+            },
+            "span": {
+              "left": 103.77,
+              "right": 149.01,
+              "top": 24.25,
+              "bottom": 33.75,
+              "width": 45.23,
+              "height": 9.5
+            },
+            "spanText": "Аналитика",
+            "spanVisible": true,
+            "fontSize": "9.5px",
+            "rowDir": "row"
+          }
+        ],
+        "controlCount": 8,
+        "rail": null,
+        "article": {
+          "left": 38.77,
+          "right": 330.23,
+          "top": 695.11,
+          "bottom": 57923.61,
+          "width": 291.47,
+          "height": 57228.5
+        },
+        "drawer": null,
+        "drawerOpen": false,
+        "docOverflow": 0,
+        "w57Ready": false,
+        "h1": "Джон Гилл (1697–1771). Часть II: Учёный",
+        "theme": {
+          "htmlData": "",
+          "bodyBg": "rgb(253, 252, 249)",
+          "articleBg": "rgba(0, 0, 0, 0)",
+          "colorScheme": "light"
+        },
+        "dpr": 1,
+        "viewport": {
+          "innerWidth": 369,
+          "innerHeight": 844,
+          "screenW": 369,
+          "screenH": 844
+        }
+      }
+    },
+    {
+      "name": "gill-320x844",
+      "url": "/articles/dzhon-gill-chast-2-uchenyi/",
+      "width": 320,
+      "height": 844,
+      "mobile": true,
+      "status": 200,
+      "file": "/tmp/audition/evidence-canon/webkit-gill-320x844.png",
+      "sha256": "74fa9176f132d8f84f9c3d536ae9ea6d284601c70252e9acf6880cf483e7b91c",
+      "probe": {
+        "title": "Джон Гилл (1697–1771). Часть II: Учёный — экзегеза, система, иврит",
+        "width": 320,
+        "controls": [
+          {
+            "t": "Назад",
+            "box": {
+              "left": 6,
+              "right": 50,
+              "top": 7,
+              "bottom": 51,
+              "width": 44,
+              "height": 44
+            }
+          },
+          {
+            "t": "На главную",
+            "box": {
+              "left": 50,
+              "right": 94,
+              "top": 7,
+              "bottom": 51,
+              "width": 44,
+              "height": 44
+            }
+          },
+          {
+            "t": "Открыть раздел «Аналитика»: определения ",
+            "box": {
+              "left": 94,
+              "right": 138,
+              "top": 7,
+              "bottom": 51,
+              "width": 44,
+              "height": 44
+            }
+          },
+          {
+            "t": "Выбрать скорость, сейчас 1×",
+            "box": {
+              "left": 138,
+              "right": 182,
+              "top": 7,
+              "bottom": 51,
+              "width": 44,
+              "height": 44
+            }
+          },
+          {
+            "t": "Озвучка",
+            "box": {
+              "left": 182,
+              "right": 226,
+              "top": 7,
+              "bottom": 51,
+              "width": 44,
+              "height": 44
+            }
+          },
+          {
+            "t": "Поиск по сайту",
+            "box": {
+              "left": 226,
+              "right": 270,
+              "top": 7,
+              "bottom": 51,
+              "width": 44,
+              "height": 44
+            }
+          },
+          {
+            "t": "Настройки чтения: тема, шрифт и вид текс",
+            "box": {
+              "left": 270,
+              "right": 314,
+              "top": 7,
+              "bottom": 51,
+              "width": 44,
+              "height": 44
+            }
+          }
+        ],
+        "trig": [
+          {
+            "label": "Открыть раздел «Аналитика»: определения и контекст статьи",
+            "svg": {
+              "left": 124,
+              "right": 138,
+              "top": 22,
+              "bottom": 36,
+              "width": 14,
+              "height": 14
+            },
+            "span": {
+              "left": 0,
+              "right": 0,
+              "top": 0,
+              "bottom": 0,
+              "width": 0,
+              "height": 0
+            },
+            "spanText": "Аналитика",
+            "spanVisible": false,
+            "fontSize": "9.5px",
+            "rowDir": "row"
+          }
+        ],
+        "controlCount": 7,
+        "rail": null,
+        "article": {
+          "left": 36.8,
+          "right": 283.19,
+          "top": 701.48,
+          "bottom": 68031.2,
+          "width": 246.39,
+          "height": 67329.72
+        },
+        "drawer": null,
+        "drawerOpen": false,
+        "docOverflow": 0,
+        "w57Ready": false,
+        "h1": "Джон Гилл (1697–1771). Часть II: Учёный",
+        "theme": {
+          "htmlData": "",
+          "bodyBg": "rgb(253, 252, 249)",
+          "articleBg": "rgba(0, 0, 0, 0)",
+          "colorScheme": "light"
+        },
+        "dpr": 1,
+        "viewport": {
+          "innerWidth": 320,
+          "innerHeight": 844,
+          "screenW": 320,
+          "screenH": 844
+        }
+      }
+    },
+    {
+      "name": "w57-1440x900",
+      "url": "/articles/dzhon-gill-chast-2-uchenyi/?reader-pilot=1&paper=space",
+      "width": 1440,
+      "height": 900,
+      "mobile": false,
+      "status": 200,
+      "file": "/tmp/audition/evidence-canon/webkit-w57-1440x900.png",
+      "sha256": "8d03ae8368f669de63af7a920c75a5a91aa6cd5e29e7217a003709199280339e",
+      "probe": {
+        "title": "Джон Гилл (1697–1771). Часть II: Учёный — экзегеза, система, иврит",
+        "width": 1440,
+        "controls": [],
+        "trig": [],
+        "controlCount": 0,
+        "rail": null,
+        "article": {
+          "left": 340.8,
+          "right": 1099.19,
+          "top": 944.98,
+          "bottom": 35948.55,
+          "width": 758.39,
+          "height": 35003.56
+        },
+        "drawer": null,
+        "drawerOpen": false,
+        "docOverflow": 0,
+        "w57Ready": true,
+        "h1": "Джон Гилл (1697–1771). Часть II: Учёный",
+        "theme": {
+          "htmlData": "",
+          "bodyBg": "rgb(253, 252, 249)",
+          "articleBg": "rgba(0, 0, 0, 0)",
+          "colorScheme": "light"
+        },
+        "dpr": 1,
+        "viewport": {
+          "innerWidth": 1440,
+          "innerHeight": 900,
+          "screenW": 1440,
+          "screenH": 900
+        }
+      }
+    }
+  ],
+  "consoleErrors": [
+    "Viewport argument key \"interactive-widget\" not recognized and ignored.",
+    "Failed to preconnect to https://mc.yandex.ru/. Error: Peer failed to perform TLS handshake: The TLS connection was non-properly terminated.",
+    "Viewport argument key \"interactive-widget\" not recognized and ignored.",
+    "Viewport argument key \"interactive-widget\" not recognized and ignored.",
+    "Failed to preconnect to https://mc.yandex.ru/. Error: Peer failed to perform TLS handshake: The TLS connection was non-properly terminated.",
+    "Viewport argument key \"interactive-widget\" not recognized and ignored.",
+    "Viewport argument key \"interactive-widget\" not recognized and ignored.",
+    "Failed to preconnect to https://mc.yandex.ru/. Error: Peer failed to perform TLS handshake: The TLS connection was non-properly terminated.",
+    "Viewport argument key \"interactive-widget\" not recognized and ignored.",
+    "Viewport argument key \"interactive-widget\" not recognized and ignored.",
+    "Failed to preconnect to https://mc.yandex.ru/. Error: Peer failed to perform TLS handshake: The TLS connection was non-properly terminated.",
+    "Viewport argument key \"interactive-widget\" not recognized and ignored."
+  ],
+  "requestFailures": [
+    {
+      "url": "https://mc.yandex.ru/metrika/tag.js?id=108353327",
+      "error": "Blocked by Web Inspector"
+    },
+    {
+      "url": "https://mc.yandex.ru/metrika/tag.js?id=108353327",
+      "error": "Blocked by Web Inspector"
+    },
+    {
+      "url": "https://mc.yandex.ru/metrika/tag.js?id=108353327",
+      "error": "Blocked by Web Inspector"
+    },
+    {
+      "url": "https://mc.yandex.ru/metrika/tag.js?id=108353327",
+      "error": "Blocked by Web Inspector"
+    }
+  ]
+}
