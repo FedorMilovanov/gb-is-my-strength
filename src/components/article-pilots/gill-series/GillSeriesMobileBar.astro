@@ -354,10 +354,9 @@ const page = config.pages[pageId];
   [data-gill-v16] .mobile-top-bar { --rate-width:44px; }
   /* On phones the label and rate share the space between Home and Play.
      Allocate real, disjoint targets. Play and the six choices stay 44px. */
-  /* Balance the centered Analytics label with a compact 28×44 rate target.
-     Keep the full 44px height and reserve the remaining phone gutter for text. */
+  /* Keep every speed target 44×44; the narrow Analytics slot stacks its existing label. */
   @media (min-width:375px) and (max-width:460px) {
-    [data-gill-v16] .mobile-top-bar { --rate-width:28px; }
+    [data-gill-v16] .mobile-top-bar { --rate-width:44px; }
   }
   @media (min-width:375px) and (max-width:389px) {
     [data-gill-v16] .mobile-top-bar .mobile-top-slot .reader-mobile-menu-trigger {gap:1px!important}
@@ -484,11 +483,27 @@ const page = config.pages[pageId];
   [data-gill-v16] .mobile-top-bar .mobile-top-slot .reader-mobile-menu-trigger span {
     flex:0 0 auto;max-width:none;overflow:visible;text-overflow:clip;white-space:nowrap;
   }
-  /* Historical W125 alignment: keep the full label on common phone widths;
-     only the very narrow fallback switches to the icon-only control. */
+  /* Keep the same Analytics control at 320–374px; stack its icon and label
+     inside the unchanged 44×44 target instead of switching to icon-only. */
   @media(max-width:374px) {
+    [data-gill-v16] .mobile-top-bar .mobile-top-slot .reader-mobile-menu-trigger {
+      flex-direction:column!important;
+      justify-content:center!important;
+      gap:0!important;
+      padding:0!important;
+    }
+    [data-gill-v16] .mobile-top-bar .mobile-top-slot .reader-mobile-menu-trigger svg {
+      width:14px!important;
+      min-width:14px!important;
+      height:14px!important;
+      flex:0 0 14px!important;
+    }
     [data-gill-v16] .mobile-top-bar .mobile-top-slot .reader-mobile-menu-trigger span {
-      display:none;
+      display:block!important;
+      font-size:7.5px!important;
+      line-height:8px!important;
+      letter-spacing:-.02em;
+      text-align:center;
     }
   }
   /* Original Gill #83439219: the rail occupies ONLY the central slot.
@@ -645,14 +660,7 @@ const page = config.pages[pageId];
     padding-right:calc(6px + env(safe-area-inset-right,0px)) !important;
   }
 }
-@media (max-width:360px) {
-  [data-gill-v16] .mobile-top-bar .reader-mobile-menu-trigger {
-    padding:0;gap:0;justify-content:center;
-  }
-  [data-gill-v16] .mobile-top-bar .reader-mobile-menu-trigger span {
-    display:none;
-  }
-}
+/* The max-374px stacked Analytics treatment above also covers 320–360px. */
 
 /* Reader 1024–1360 breakpoint: legacy Gill overrides can still shrink
    Back and Save to 40px. Keep the same 44px targets as narrow phones. */

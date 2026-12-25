@@ -138,9 +138,9 @@ async function getAction(page, action, identifier) {
   // Retain the previous stability contract, with the native compact footer's
   // existing 32px geometry distinguished from the 40px mobile/narrow target.
   await button.evaluate(async target=>{
-    // The compact native series rail owns its 32px footer actions at 1360px+.
-    // In the 1121–1359px midrange the same buttons move into ARGON's 44px
-    // utility slot while the series navigation rail stays hidden.
+    // The accepted W57 series rail is integrated from 1121px; its compact
+    // footer keeps the existing 32px action geometry. The old 1121–1359px
+    // outline/utility mode is no longer an accepted Gill desktop composition.
     const nativeSeriesRail=!!target.closest('.gbs-rail-foot');
     const midrangeUtility=!!target.closest('.np-u-narrow-series-actions');
     const minimum=nativeSeriesRail?31.5:midrangeUtility?43.5:40;

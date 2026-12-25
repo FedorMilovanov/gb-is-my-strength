@@ -24,7 +24,7 @@ concurrency:
 jobs:
   pilot-browser:
     runs-on: ubuntu-latest
-    timeout-minutes: 35
+    timeout-minutes: 60
     steps:
       - name: Checkout exact PR commit
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
@@ -39,7 +39,7 @@ jobs:
       - name: Install exact dependencies and browser engines
         run: |
           npm ci --no-audit --no-fund
-          npx playwright install --with-deps chromium webkit
+          npx playwright install --with-deps chromium firefox webkit
       - name: Verify source contracts
         run: |
           node --check scripts/reader-w57-browser-visual-qa.mjs

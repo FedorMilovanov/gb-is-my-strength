@@ -50,8 +50,8 @@ const { controls } = Astro.props;
       const slot = rail.querySelector<HTMLElement>('.reader-rail-compact-tools');
       const cornerParent = corner?.parentNode;
       const cornerNext = corner?.nextSibling;
-      const desktop = window.matchMedia('(min-width:1360px)');
-      const readerDesktop = window.matchMedia('(min-width:1121px)');
+      const desktop = window.matchMedia('(min-width:1360px)'); // Other integrated reader families.
+      const readerDesktop = window.matchMedia('(min-width:1121px)'); // Owner-approved W57 series rail.
       const canFold = () => desktop.matches || (isSeries && readerDesktop.matches &&
         document.body.classList.contains('np-u-native-series-rail'));
       const storageKey = 'gb:reader-integrated-rail:compact';

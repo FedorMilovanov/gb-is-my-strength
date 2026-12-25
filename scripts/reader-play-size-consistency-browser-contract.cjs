@@ -58,7 +58,7 @@ const routes={
     const mobile=width<1024,series=family==='gill'||family==='baptists';
     const target=mobile?(series?44:40):32;
     const ring=mobile&&!series?40:32;
-    const rateWidth=series&&width>=375&&width<=460?28:44;
+    const rateWidth = 44;
     const near=(value,expected)=>Number.isFinite(value)&&Math.abs(value-expected)<=.2;
     if(response.status()!==200||before.overflow>2||before.expected!==(mobile?44:32)||clickError||
         (mobile&&(before.series!==series||!near(before.badgeWidth,rateWidth)||!near(before.badgeHeight,44)||!before.rateHit))||

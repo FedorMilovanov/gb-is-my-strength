@@ -184,7 +184,7 @@ jobs:
     # The exact-head browser matrix exercises all three engines, a large set
     # of independent routes/viewports, and real-asset visual evidence. Keep the
     # full evidence run intact instead of timing out the final cross-engine pass.
-    timeout-minutes: 90
+    timeout-minutes: 120
     steps:
       - name: Checkout exact tested commit
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
@@ -235,6 +235,7 @@ jobs:
           node scripts/reader-library-tag-integrity-contract.mjs
           node --check scripts/reader-w57-annotations-regression-test.mjs
           node --check scripts/reader-w57-browser-visual-qa.mjs
+          node --check scripts/series-layout-browser-contract.mjs
           node research/reader-w57-pilot/verify.mjs
           node --check scripts/reader-w57-two-tab-browser-contract.mjs
           node scripts/reader-w57-annotations-regression-test.mjs
@@ -283,6 +284,12 @@ jobs:
           mkdir -p reports
           set -o pipefail
           npm run strangler:build:production-like 2>&1 | tee reports/reader-controls-a11y-build.log
+
+      - name: Shared series layout browser contract
+        if: ${{ !cancelled() && steps.reader_build.outcome == 'success' }}
+        env:
+          GB_LAYOUT_ENGINES: chromium,firefox,webkit
+        run: set -o pipefail; node scripts/series-layout-browser-contract.mjs 2>&1 | tee reports/series-layout-browser-contract.log
 
       - name: Verify exact-head Reader publication and module revisions
         if: ${{ !cancelled() && steps.reader_build.outcome == 'success' }}
@@ -399,6 +406,7 @@ jobs:
             reports/reader-owner-acceptance/**
             reports/reader-w57-browser-visual-qa.log
             reports/reader-controls-a11y-build.log
+            reports/series-layout-browser-contract.log
             reports/reader-controls-a11y-browser-contract.log
             reports/reader-controls-a11y-browser-contract.json
             reports/reader-controls-a11y-browser-contract.md

@@ -592,6 +592,7 @@ body.np-u-preview.np-u-argon-shell .gbs2-world[data-gill-v16] article[data-reade
    Roman chapter cards, circular series progress and live section counter.
    Scope this solely to pages that actually carry Product's native rail.
    Keep the frozen desktop breakpoint at the pre-W58 W57 baseline (1360px). */
+/* Owner-approved W57 desktop composition: one integrated series rail from 1121px. */
 @media screen and (min-width:1360px){
  body.np-u-preview.np-u-argon-shell.np-u-native-series-rail{
   --np-u-left:clamp(292px,22vw,328px)!important;

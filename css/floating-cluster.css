@@ -2905,7 +2905,7 @@ html.dark .gb-roman {
   [data-gill-v16] .gbs-rail .gbs2-rmid{transition:none}
 }
 
-/* ---- Compact/tablet (<85em): hide rail, show fixed top/bottom bars ---- */
+/* ---- Mobile/tablet (<=1120px): hide rail, show fixed top/bottom bars ---- */
 @media screen and (max-width:84.999em){
   .gbs2-world[data-gill-v16]{display:block;min-height:0}
   [data-gill-v16] .gbs-rail{display:none}

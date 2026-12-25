@@ -1,6 +1,9 @@
-# Reader — ARGON Classic: primary visual reference (owner decision 2026-11-21)
+# Reader — ARGON Classic: historical visual source (owner decision 2026-11-21)
 
-**Corrected owner scope, 2026-11-21:** ARGON Classic is the visual direction for **MOBILE Reader only**. DESKTOP W57 is finished and must not be changed. The desktop Classic W58 experiment is rejected and reverted to pre-W58 baseline 42648ab7e; keep the mobile Classic typography, mobile Bible shelf and mobile notes. PR #2352 remains Draft/HOLD.
+> **Superseded for the Gill/W57 Product composition by the owner-approved comparison (2026-12-20; SHA-256 `d905adde6aebc3550b64f8d211178001f060d8cfeff0337a32d6b427b493d999`).** The canonical composition is the Gill mobile Reader with its visible Analytics top-bar control, existing four-part series shelf/carousel and bottom Part II bar across 320–430px, plus one integrated W57 desktop rail beginning at 1121px. The 1121–1359px alternate outline/native-rail mode is not accepted. The November 21 desktop-only restrictions below are historical; do not use them to select or invent another design. The reference PNG was recorded at `research/reader-w57-pilot/references/gill-owner-accepted-comparison-2026-12-20.png`; its bytes are not present in this branch, so do not substitute a different image.
+
+
+**Historical owner scope, 2026-11-21 (superseded 2026-12-25):** ARGON Classic is the visual direction for **MOBILE Reader only**. DESKTOP W57 is finished and must not be changed. The desktop Classic W58 experiment is rejected and reverted to pre-W58 baseline 42648ab7e; keep the mobile Classic typography, mobile Bible shelf and mobile notes. PR #2352 remains Draft/HOLD.
 
 ## Source provenance — verified from the actual archives on DESKTOP-O3FDOA4
 
@@ -26,8 +29,8 @@ Original Classic's Scripture window (`RightResearchPanel.tsx`) includes one sele
 
 ## Implementation precedence and safety — MOBILE ONLY
 
-1. **Do not touch the desktop.** W57 desktop look, typography, columns, right panel, controls and interaction behavior must remain at the accepted pre-W58 baseline (commit 42648ab7e). Do not modify desktop assets, manifest or preview injection for Classic styling without a NEW explicit user request.
-2. Classic is used only for the existing mobile Gill Analytics drawer in src/components/article-pilots/gill-series/GillMobileMarginalia.astro. Retain local licensed fonts/Literata and fonts/JetBrainsMono. Neither the mobile implementation nor these fonts are rolled back.
+1. **Historical restriction; superseded 2026-12-25.** The owner-approved 2026-12-20 comparison is now canonical: the integrated W57 desktop rail begins at 1121px. Do not restore the 1121–1359px `#npUOutline` alternative or the rejected W58 desktop Classic. Do not invent a third layout.
+2. **Historical mobile-only scope; superseded 2026-12-25.** Keep the owner-approved Gill mobile composition: visible Analytics in the top bar, the existing series shelf/carousel and the bottom Part II bar. Retain the approved mobile Classic typography and licensed fonts; do not replace this composition with another variant.
 3. Retain compact top bar, Product Play/progress/speed, bottom bar, two-row scrolling Scripture shelf, projected Bible text, separate jump to article, focus, reading position and exact annotations.
 4. Test mobile at 320/390 in Chrome and WebKit with both themes, long 18-reference shelf and cross-width annotations. Desktop tests must be strictly regression checks against unchanged W57.
 5. The desktop-only W58 skin reader_argon_classic_finish.css was withdrawn; its preview.py and MANIFEST.json entries are restored exactly to pre-W58. Historical W58 desktop screenshots are NOT the accepted desktop design.
