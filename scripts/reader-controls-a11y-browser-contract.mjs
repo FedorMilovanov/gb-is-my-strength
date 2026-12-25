@@ -926,7 +926,8 @@ async function auditGillAnalyticsCenter(browser, origin, width) {
       const searchNode=bar?.querySelector('.reader-mobile-top-search');
       if(!searchNode)return null;
       const home=R(homeSvg),playCircle=R(ring),search=R(searchNode);
-      const visibleLabel=getComputedStyle(label).display!=='none'&&b.width>0;
+      const style=getComputedStyle(label);
+      const visibleLabel=style.display!=='none'&&style.visibility==='visible'&&Number(style.opacity)>0&&b.width>0&&b.height>0;
       const left=visibleLabel?Math.min(a.left,b.left):a.left;
       const right=visibleLabel?Math.max(a.right,b.right):a.right;
       const center=(left+right)/2;
@@ -956,10 +957,11 @@ async function auditGillAnalyticsCenter(browser, origin, width) {
         inkWidth,slotWidth:s.width,clamped,
         /* Owner decision 2026-12-25: the label is written to the right of its
            book mark, on the same row, never stacked underneath it. */
-        inline:!visibleLabel||Math.abs((a.top+a.bottom)/2-(b.top+b.bottom)/2)<=1.5,
-        fullLabel:!visibleLabel||(label.textContent?.trim()==='Аналитика'&&
+        labelRightOfSvg:visibleLabel&&a.width>0&&a.height>0&&b.left>=a.right&&
+          Math.abs((a.top+a.bottom)/2-(b.top+b.bottom)/2)<=1.5,
+        fullLabel:visibleLabel&&(label.textContent?.trim()==='Аналитика'&&
           label.scrollWidth<=label.clientWidth+1),
-        labelVisible:visibleLabel,
+        labelVisible:visibleLabel,targetWidth:t.width,targetHeight:t.height,
         hit:picked===button,
         overflow:document.documentElement.scrollWidth-document.documentElement.clientWidth
       };
@@ -973,9 +975,10 @@ async function auditGillAnalyticsCenter(browser, origin, width) {
         geometry.searchTarget?.width>=43.5&&geometry.searchTarget?.height>=43.5&&
         geometry.searchOwner==='search'&&geometry.searchLabel==='Поиск по сайту'&&
         geometry.searchInsideAnalytics===false&&
-        (!geometry.labelVisible||geometry.clamped||
+        (geometry.clamped||
           Math.abs(geometry.opticalDelta)<=(width>=375&&width<=460?9:8))&&
-        geometry.labelVisible===(width>=340)&&geometry.inline&&geometry.fullLabel&&
+        geometry.labelVisible&&geometry.labelRightOfSvg&&geometry.fullLabel&&
+        geometry.targetWidth>=43.5&&geometry.targetHeight>=43.5&&
         geometry.hit&&geometry.overflow===0),geometry);
     if ([375,390,460].includes(width)) {
       const captures=path.join(REPORTS,'reader-owner-acceptance');
@@ -2503,7 +2506,7 @@ try {
   cases.push(await auditDesktop(browser,origin,ROUTES[1],{width:1280}));
   cases.push(await auditGillWideSpeed(browser, origin));
   for (const width of [320,340,360,364,369,372,374,375,390,526]) cases.push(await auditGillVisibleGaps(browser, origin, width));
-  for (const width of [320,340,360,364,369,372,374,375,390,400,401,405,410,414,419,420,430,439,440,455,456,460,480,500,526,768]) cases.push(await auditGillAnalyticsCenter(browser, origin, width));
+  for (const width of [320,329,339,340,360,363,364,369,372,374,375,390,400,401,405,410,414,419,420,430,439,440,455,456,460,480,500,526,768]) cases.push(await auditGillAnalyticsCenter(browser, origin, width));
   for (const [width, dark] of [[320,false],[390,false],[390,true],[526,false],[526,true]]) cases.push(await auditGillDualProgress(browser, origin, width, dark));
   for (const [kind, resize] of [['toc',false],['toc',true],['settings',true]]) cases.push(await auditGillScrollLockPosition(browser, origin, kind, resize));
   cases.push(await auditGillNestedScrollLock(browser, origin));

@@ -52,9 +52,10 @@ mustNot(bar, 'slot.getBoundingClientRect()', 'later slot clamp that pulled the v
 must(bar, '@media(max-width:374px)', '320–374px keep the Analytics label on the same row as its book mark');
 must(bar, 'flex-direction:row!important', '«Аналитика» никогда не перестраивается в столбик');
 mustNot(bar, 'flex-direction:column', 'стек «иконка над подписью» у Analytics');
-must(bar, '@media(max-width:339px)', 'icon-only Analytics is limited to the saturated 320–339px band');
-must(bar, '@media (min-width:364px) and (max-width:374px)', 'canon: four trailing actions stay in the header from 364px up');
-must(mobileMenu, 'aria-label={mode === \'research\' ? \'Открыть раздел «Аналитика»: определения и контекст статьи\'', 'icon-only Analytics keeps its complete accessible name');
+if (/\.reader-mobile-menu-trigger\s+span\s*\{[^}]*display\s*:\s*none/i.test(bar)) bad('hidden Analytics label');
+else ok('Analytics label stays visible');
+must(bar, '@media (max-width:339px), (min-width:364px) and (max-width:374px)', 'canon: four trailing actions stay in the header from 364px up');
+must(mobileMenu, 'aria-label={mode === \'research\' ? \'Открыть раздел «Аналитика»: определения и контекст статьи\'', 'Analytics keeps its complete accessible name');
 must(bar, 'overflow:visible;text-overflow:clip;white-space:nowrap;', 'the full word «Аналитика» is not ellipsized');
 must(bar, 'translate:3.25px 0;', 'slightly larger Search glyph preserves balanced visible icon gaps');
 must(marginalia, 'global track is top/bottom anchored', 'полоса текущей римской части следует за раскрытой высотой оглавления');

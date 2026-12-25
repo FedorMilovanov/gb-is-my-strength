@@ -378,9 +378,13 @@ async function nativeChecks(sample) {
   const bar=document.querySelector('.mobile-top-bar');
   const play=document.querySelector('.reader-mobile-play');
   const research=bar?.querySelector('[data-gill-marginalia-open]');
+  const icon=research?.querySelector('svg')?.getBoundingClientRect();
+  const label=research?.querySelector('span')?.getBoundingClientRect();
   const r=bar?.getBoundingClientRect(),p=play?.getBoundingClientRect(),a=research?.getBoundingClientRect();
   return {barHeight:r?.height,playWidth:p?.width,playHeight:p?.height,
-   analytics:{count:bar?.querySelectorAll('[data-gill-marginalia-open]').length||0,
+   analytics:{labelRightOfSvg:!!icon&&!!label&&icon.width>0&&icon.height>0&&label.width>0&&label.height>0&&
+     label.left>=icon.right&&Math.abs((label.top+label.bottom-icon.top-icon.bottom)/2)<=1.5,
+    count:bar?.querySelectorAll('[data-gill-marginalia-open]').length||0,
     visible:!!research&&!!research.getClientRects().length,
     ariaLabel:research?.getAttribute('aria-label')||'',
     textVisible:!!research?.querySelector('span')&&getComputedStyle(research.querySelector('span')).display!=='none',width:a?.width||0,height:a?.height||0,
@@ -396,6 +400,7 @@ async function nativeChecks(sample) {
  assert.ok(state.playWidth>=38&&state.playHeight>=38,'native Play touch geometry shrank');
  assert.equal(state.analytics.count,1,'Gill Analytics must have exactly one top-bar owner');
  assert.equal(state.analytics.visible,true,'Gill Analytics must remain visible in the top bar at every mobile width');
+  assert.equal(state.analytics.labelRightOfSvg,true,'Gill Analytics label must be on the right of the inline SVG on the same row');
   assert.equal(state.analytics.textVisible,true,'Gill Analytics label must remain visible at every mobile width');
   assert.ok(state.analytics.width>=43.5&&state.analytics.height>=43.5,'Gill Analytics target must remain 44×44');
  assert.match(state.analytics.ariaLabel,/Аналитика/i,'Gill Analytics accessible name missing');

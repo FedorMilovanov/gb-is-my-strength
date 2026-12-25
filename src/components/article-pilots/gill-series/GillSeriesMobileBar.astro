@@ -486,13 +486,7 @@ const page = config.pages[pageId];
   [data-gill-v16] .mobile-top-bar .mobile-top-slot .reader-mobile-menu-trigger span {
     flex:0 0 auto;max-width:none;overflow:visible;text-overflow:clip;white-space:nowrap;
   }
-  /* Owner decision 2026-12-25: the Analytics label is never stacked under its
-     icon. It stays on the same row as the book mark — written to the right,
-     exactly like the accepted mobile reference — at every width that can hold
-     it (340px and up), and the same 44×44 control renders icon-only only where
-     seven 44px targets saturate the bar (<=339px). No third, stacked variant.
-     The canonical four-trailing-action header is preserved: Save never moves
-     down to buy room for the word — the word is sized to the slot instead. */
+  /* Keep the full label beside the book, including the narrowest phones. */
   @media(max-width:374px) {
     [data-gill-v16] .mobile-top-bar .mobile-top-slot .reader-mobile-menu-trigger {
       flex-direction:row!important;
@@ -512,11 +506,6 @@ const page = config.pages[pageId];
       line-height:1!important;
       letter-spacing:-.01em;
       text-align:left;
-    }
-  }
-  @media(max-width:339px) {
-    [data-gill-v16] .mobile-top-bar .mobile-top-slot .reader-mobile-menu-trigger span {
-      display:none!important;
     }
   }
   /* Original Gill #83439219: the rail occupies ONLY the central slot.
@@ -673,9 +662,6 @@ const page = config.pages[pageId];
     padding-right:calc(6px + env(safe-area-inset-right,0px)) !important;
   }
 }
-/* The max-374px inline Analytics treatment above also covers 320–360px: the
-   word sits to the right of its book mark, and only the saturated <=339px bar
-   drops to the icon-only state (same control, same 44x44 target, full name). */
 
 /* Reader 1024–1360 breakpoint: legacy Gill overrides can still shrink
    Back and Save to 40px. Keep the same 44px targets as narrow phones. */
@@ -693,17 +679,18 @@ const page = config.pages[pageId];
 @media (min-width:340px) and (max-width:374px) {
   [data-gill-v16] .mobile-top-bar {gap:0!important;}
 }
-/* 364–374px keeps the canonical four trailing actions in the header (Save
-   included), so only 364−308 = 56…66px is left for the Analytics slot. The
-   side padding is given up and the word is scaled to that slot so it never
-   leaves its 44px+ target and never pushes Save to the lower row. */
-@media (min-width:364px) and (max-width:374px) {
+/* Six other 44px targets at 320px, seven at 364px. Both leave 56px
+   for the same inline label once the optional outer gutters are removed. */
+@media (max-width:339px) {
+  [data-gill-v16] .mobile-top-bar { --gill-analytics-reserved:279px; }
+}
+@media (max-width:339px), (min-width:364px) and (max-width:374px) {
   [data-gill-v16] .mobile-top-bar {
     padding-inline:env(safe-area-inset-left,0px) env(safe-area-inset-right,0px)!important;
     gap:0!important;
   }
   [data-gill-v16] .mobile-top-bar .mobile-top-slot .reader-mobile-menu-trigger span {
-    font-size:clamp(8px, calc(0.21 * (100vw - 323px)), 9.5px)!important;
+    font-size:clamp(8px, calc(0.21 * (100vw - var(--gill-analytics-reserved, 323px))), 9.5px)!important;
   }
   [data-gill-v16] .mobile-top-bar .mobile-top-slot .reader-mobile-menu-trigger svg {
     width:13px!important;
