@@ -162,18 +162,21 @@ html.dark .genealogy-app {
 .genealogy-primary-tools, .genealogy-filter-tools { grid-column: 1; display: flex; align-items: center; gap: 6px; min-width: 0; }
 .genealogy-primary-tools { position: relative; margin-bottom: 6px; overflow: visible; z-index: 21; }
 .genealogy-app .genealogy-primary-tools input { min-width: 0; width: 100%; margin: 0; }
-.genealogy-person-search { position: relative; flex: 1; min-width: 0; overflow: visible; z-index: 22; }
+.genealogy-person-search { flex: 1; min-width: 0; overflow: visible; }
 .genealogy-search-popover, .genealogy-search-empty {
-  position: static;
+  position: absolute;
+  top: calc(100% + 6px);
+  left: 0;
+  z-index: 40;
   display: block;
   visibility: visible;
   opacity: 1;
   pointer-events: auto;
-  width: 100%;
+  width: min(100%, 480px);
   min-width: 0;
   max-width: none;
   min-height: 44px;
-  margin-top: 6px;
+  margin-top: 0;
   overflow: hidden;
   background: var(--genealogy-panel);
   border: 1px solid var(--genealogy-border);
