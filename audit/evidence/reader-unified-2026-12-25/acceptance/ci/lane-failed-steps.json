@@ -1,0 +1,117 @@
+{
+ "Shared Files Guard": [
+  "Asset revision drift (read-only)"
+ ],
+ "Search Scripture Occurrence Runtime": [
+  "Validate source contracts"
+ ],
+ "Head Asset Authority Contract": [
+  "Verify asset revisions are in sync (read-only)"
+ ],
+ "Editorial Dateline Contract": [
+  "Verify cache revisions remain read-only clean"
+ ],
+ "MapEngine Intro Focus Contract": [
+  "Build production-like dist",
+  "Upload exact evidence"
+ ],
+ "Avraam Reference Baseline": [
+  "Build production-like site"
+ ],
+ "Source Authority Contract": [
+  "Build production-like dist",
+  "Upload source authority diagnostics"
+ ],
+ "Metadata SSOT Closure": [
+  "Build production-like metadata surface"
+ ],
+ "Reader Linear Text Projection Contract": [
+  "Build production-like dist",
+  "Upload semantic projection evidence"
+ ],
+ "Favorite Store Contract": [
+  "Build production-like dist"
+ ],
+ "Site Sections Menu Contract": [
+  "Source ownership and cache-bust guards"
+ ],
+ "Visual Parity Guard — pixel-diff": [
+  "Build production-like dist"
+ ],
+ "Article Capability Completeness": [
+  "Build production-like dist"
+ ],
+ "Print Paper Contract": [
+  "Build exact production-like dist"
+ ],
+ "Search Modal Contract": [
+  "Build production-like publication"
+ ],
+ "Gill pre-v16 submenu contract": [
+  "Build production-like dist"
+ ],
+ "Grok Hermeneutics Product Pilot": [
+  "Build the exact Product pilot as it will appear on GitHub Pages"
+ ],
+ "Reader W57 pilot browser visual QA": [
+  "Verify source contracts",
+  "Upload screenshots and browser results"
+ ],
+ "Metadata & IndexNow Readiness": [
+  "Check source asset revisions without writing"
+ ],
+ "Vosk Loader Failure State": [
+  "Verify cache-bust drift"
+ ],
+ "Bible App Deep Browser Contract": [
+  "Build production-like dist",
+  "Build production-like dist"
+ ],
+ "Home SearchAction Contract": [
+  "Build production-like publication"
+ ],
+ "Deploy Candidate Contract": [
+  "Check source asset revisions without writing",
+  "Require proven candidate outcome"
+ ],
+ "Search Cold Bootstrap Contract": [
+  "Build production-like dist"
+ ],
+ "Scripture Occurrence Index Contract": [
+  "Build production-like publication witness"
+ ],
+ "TTS Download Consent": [
+  "Build production-like routes",
+  "Verify asset revisions remain read-only clean"
+ ],
+ "Reader Controls Accessibility": [
+  "Syntax and source boundary"
+ ],
+ "Native Source Contract": [
+  "Build production-like dist"
+ ],
+ "Runtime Interactive Audit": [
+  "Build production-like dist",
+  "Upload homepage, genealogy and A13 browser evidence",
+  "Build production-like dist",
+  "Upload Hermenevtika exact-head evidence"
+ ],
+ "Journal G3 historical publication browser and PDF QA": [
+  "Canonical production-like build",
+  "Canonical production-like build",
+  "Canonical production-like build",
+  "Canonical production-like build"
+ ],
+ "Content Source Truth Coverage": [
+  "Build production-like dist"
+ ],
+ "Route Registry Validators": [
+  "Build production-like dist",
+  "Upload browser, SEO and search-policy reports",
+  "Build production-like dist",
+  "Build production-like dist"
+ ],
+ "Reader Projection Contract": [
+  "Build production-like dist"
+ ]
+}
