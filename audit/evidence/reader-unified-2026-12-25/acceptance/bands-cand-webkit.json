@@ -1,0 +1,299 @@
+[
+ {
+  "width": 320,
+  "vw": 320,
+  "trigger": {
+   "w": 44,
+   "h": 44,
+   "v": true
+  },
+  "label": {
+   "rect": {
+    "w": 0,
+    "h": 0,
+    "v": false
+   },
+   "display": "none",
+   "fs": "9.5px",
+   "vis": "visible"
+  },
+  "svg": {
+   "w": 14,
+   "h": 14,
+   "v": true
+  },
+  "dir": "row",
+  "gap": "1px",
+  "pad": "0px/0px",
+  "barPad": "6px/6px",
+  "overflow": 0,
+  "targets": 12,
+  "small": [],
+  "headerActions": 6,
+  "lower": 5
+ },
+ {
+  "width": 330,
+  "vw": 330,
+  "trigger": {
+   "w": 51.5,
+   "h": 44,
+   "v": true
+  },
+  "label": {
+   "rect": {
+    "w": 0,
+    "h": 0,
+    "v": false
+   },
+   "display": "none",
+   "fs": "9.5px",
+   "vis": "visible"
+  },
+  "svg": {
+   "w": 14,
+   "h": 14,
+   "v": true
+  },
+  "dir": "row",
+  "gap": "1px",
+  "pad": "0px/0px",
+  "barPad": "6px/6px",
+  "overflow": 0,
+  "targets": 12,
+  "small": [],
+  "headerActions": 6,
+  "lower": 5
+ },
+ {
+  "width": 339,
+  "vw": 339,
+  "trigger": {
+   "w": 58.31,
+   "h": 44,
+   "v": true
+  },
+  "label": {
+   "rect": {
+    "w": 0,
+    "h": 0,
+    "v": false
+   },
+   "display": "none",
+   "fs": "9.5px",
+   "vis": "visible"
+  },
+  "svg": {
+   "w": 14,
+   "h": 14,
+   "v": true
+  },
+  "dir": "row",
+  "gap": "1px",
+  "pad": "0px/0px",
+  "barPad": "6px/6px",
+  "overflow": 0,
+  "targets": 12,
+  "small": [],
+  "headerActions": 6,
+  "lower": 5
+ },
+ {
+  "width": 340,
+  "vw": 340,
+  "trigger": {
+   "w": 64,
+   "h": 44,
+   "v": true
+  },
+  "label": {
+   "rect": {
+    "w": 45.23,
+    "h": 9.5,
+    "v": true
+   },
+   "display": "block",
+   "fs": "9.5px",
+   "vis": "visible"
+  },
+  "svg": {
+   "w": 14,
+   "h": 14,
+   "v": true
+  },
+  "dir": "row",
+  "gap": "1px",
+  "pad": "0px/0px",
+  "barPad": "6px/6px",
+  "overflow": 0,
+  "targets": 12,
+  "small": [],
+  "headerActions": 6,
+  "lower": 5
+ },
+ {
+  "width": 348,
+  "vw": 348,
+  "trigger": {
+   "w": 72,
+   "h": 44,
+   "v": true
+  },
+  "label": {
+   "rect": {
+    "w": 45.23,
+    "h": 9.5,
+    "v": true
+   },
+   "display": "block",
+   "fs": "9.5px",
+   "vis": "visible"
+  },
+  "svg": {
+   "w": 14,
+   "h": 14,
+   "v": true
+  },
+  "dir": "row",
+  "gap": "1px",
+  "pad": "0px/0px",
+  "barPad": "6px/6px",
+  "overflow": 0,
+  "targets": 12,
+  "small": [],
+  "headerActions": 6,
+  "lower": 5
+ },
+ {
+  "width": 360,
+  "vw": 360,
+  "trigger": {
+   "w": 84,
+   "h": 44,
+   "v": true
+  },
+  "label": {
+   "rect": {
+    "w": 45.23,
+    "h": 9.5,
+    "v": true
+   },
+   "display": "block",
+   "fs": "9.5px",
+   "vis": "visible"
+  },
+  "svg": {
+   "w": 14,
+   "h": 14,
+   "v": true
+  },
+  "dir": "row",
+  "gap": "1px",
+  "pad": "0px/0px",
+  "barPad": "6px/6px",
+  "overflow": 0,
+  "targets": 12,
+  "small": [],
+  "headerActions": 6,
+  "lower": 5
+ },
+ {
+  "width": 364,
+  "vw": 364,
+  "trigger": {
+   "w": 56,
+   "h": 44,
+   "v": true
+  },
+  "label": {
+   "rect": {
+    "w": 40.98,
+    "h": 8.61,
+    "v": true
+   },
+   "display": "block",
+   "fs": "8.61px",
+   "vis": "visible"
+  },
+  "svg": {
+   "w": 13,
+   "h": 13,
+   "v": true
+  },
+  "dir": "row",
+  "gap": "1px",
+  "pad": "0px/0px",
+  "barPad": "0px/0px",
+  "overflow": 0,
+  "targets": 12,
+  "small": [],
+  "headerActions": 6,
+  "lower": 4
+ },
+ {
+  "width": 374,
+  "vw": 374,
+  "trigger": {
+   "w": 66,
+   "h": 44,
+   "v": true
+  },
+  "label": {
+   "rect": {
+    "w": 45.23,
+    "h": 9.5,
+    "v": true
+   },
+   "display": "block",
+   "fs": "9.5px",
+   "vis": "visible"
+  },
+  "svg": {
+   "w": 13,
+   "h": 13,
+   "v": true
+  },
+  "dir": "row",
+  "gap": "1px",
+  "pad": "0px/0px",
+  "barPad": "0px/0px",
+  "overflow": 0,
+  "targets": 12,
+  "small": [],
+  "headerActions": 6,
+  "lower": 4
+ },
+ {
+  "width": 390,
+  "vw": 390,
+  "trigger": {
+   "w": 82,
+   "h": 44,
+   "v": true
+  },
+  "label": {
+   "rect": {
+    "w": 58.2,
+    "h": 14.39,
+    "v": true
+   },
+   "display": "block",
+   "fs": "12px",
+   "vis": "visible"
+  },
+  "svg": {
+   "w": 19,
+   "h": 17,
+   "v": true
+  },
+  "dir": "row",
+  "gap": "4px",
+  "pad": "0px/0px",
+  "barPad": "0px/0px",
+  "overflow": 0,
+  "targets": 12,
+  "small": [],
+  "headerActions": 6,
+  "lower": 4
+ }
+]

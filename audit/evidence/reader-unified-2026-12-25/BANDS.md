@@ -48,3 +48,36 @@ Rhythm check on the approved panel: its header icons sit at 16.5 px pitch in the
 
 * “Painted” = non-zero box, `display`/`visibility`/`opacity` OK and intersecting the viewport. A plain DOM count returns 8 at 390 px too, but it also returns six zero-sized `.mobile-speed` nodes that are never painted — the painted count is the meaningful one.
 * Chrome-ready: the same probe accepts a `--browser` switch; only WebKit was run for this matrix, since the approved mobile panel is labelled WebKit.
+
+## Live check in the integrator build `3f14f97c` — identical to the candidate
+
+Both builds were compiled here with `npm run strangler:build:production-like` (Node 22.23.4, exit 0)
+and served locally; the same sampler ran against each at 320…390 px in WebKit 27.2. Raw:
+`acceptance/bands-integ-webkit.json`, `acceptance/bands-cand-webkit.json`; frames
+`acceptance/bands-320-374.png`.
+
+| viewport | candidate `7f42656f4` | integrator `3f14f97c` |
+|---|---|---|
+| 320 | 44×44, label hidden | 44×44, label hidden |
+| 330 | 52×44, hidden | 52×44, hidden |
+| 339 | 58×44, hidden | 58×44, hidden |
+| 340 | 64×44, label 45 px @ 9.5 | 64×44, label 45 px @ 9.5 |
+| 348 | 72×44, 45 @ 9.5 | 72×44, 45 @ 9.5 |
+| 360 | 84×44, 45 @ 9.5 | 84×44, 45 @ 9.5 |
+| 364 | 56×44, 41 @ 8.61 (clamp) | 56×44, 41 @ 8.61 |
+| 374 | 66×44, 45 @ 9.5 | 66×44, 45 @ 9.5 |
+| 390 | 82×44, 58 @ 12 | 82×44, 58 @ 12 |
+
+Document overflow 0 and no hit target under 44×44 at every width in both builds. The two refs are
+indistinguishable on this surface, which is expected: `arena/65ab538f` and `arena/f6916cdd` carry
+the same bar rules.
+
+Frames at 320 and 374 (rows 1–2 candidate, 3–4 integrator): at 320 the Analytics control is the
+book glyph alone in a 44×44 box; at 374 the word «Аналитика» sits inline beside the glyph and the
+Save bookmark is present in the header. Matches the owner's canon — icon-only 320–339, inline label
+from 340, Save back in the header from 364.
+
+**My «Option A» is withdrawn.** The measurement that «the label fits at 320 with zero slack» is
+arithmetically true, but the canon asks for icon-only ≤339 and the integrator's build already
+implements exactly that, at 44×44 with no overflow. There is nothing to patch here and no reason
+to make a second variant.
