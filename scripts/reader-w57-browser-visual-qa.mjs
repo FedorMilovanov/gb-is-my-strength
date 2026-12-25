@@ -286,7 +286,8 @@ async function sectionFollowChecks(browser,name){
      const visible=style.display!=='none'&&style.visibility!=='hidden'&&rect.width>=290;
      return width>=1121?visible:!visible;
     },{width},{timeout:3000});
-    if(width>=1121)assert.ok(await rail.evaluate(el=>el.isConnected&&el.contains(document.querySelector('#railSettingsBtn'))&&
+    assert.equal(await page.locator('.np-u-narrow-series-actions').count(),0,'W57 must never create a second midrange action slot at '+width+'px');
+     if(width>=1121)assert.ok(await rail.evaluate(el=>el.isConnected&&el.contains(document.querySelector('#railSettingsBtn'))&&
      el.contains(document.querySelector('.gbs2-rprogress'))),'desktop rail must retain native controls');
     const [follow,history]=await Promise.all([
      page.locator('#npUFollowToggle').boundingBox(),page.locator('#npUHistoryButton').boundingBox()

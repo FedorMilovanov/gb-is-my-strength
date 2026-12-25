@@ -136,6 +136,8 @@ try {
                 'one integrated W57 series rail only from the owner-approved 1121px desktop breakpoint');
               assert.equal(owner.outline, width < 1121,
                 'the outline remains only below the owner-approved 1121px W57 desktop breakpoint');
+               assert.equal(await page.locator('.np-u-narrow-series-actions').count(), 0,
+                 'W57 must never create a second midrange action slot');
               assert.deepEqual([owner.top, owner.bottom], [false, false], 'no duplicate native mobile bars in desktop ARGON');
               defaultCases++;
               // The established native breakpoint assertions below are a
