@@ -256,7 +256,25 @@ export function SpatialAtlasView({
   const [nav, setNav] = useState<SpatialNavState>(() => {
     const base = createInitialSpatialState();
     if (typeof window === 'undefined') return base;
-    const initialCluster = resolveInitialClusterId(new URLSearchParams(window.location.search).get('cluster'));
+    const saved = window.history.state?.g09Spatial === true ? window.history.state : null;
+    if (saved?.nav && typeof saved.nav === 'object') {
+      const savedNav = saved.nav as SpatialNavState;
+      const validLevel = savedNav.level === 'l0' || savedNav.level === 'l1' || savedNav.level === 'l2';
+      const validPerson = savedNav.level !== 'l2' ||
+        (typeof savedNav.activePersonId === 'string' && savedNav.activePersonId.length > 0);
+      if (validLevel && validPerson) return savedNav;
+    }
+    const params = new URLSearchParams(window.location.search);
+    const initialCluster = resolveInitialClusterId(params.get('cluster'));
+    const initialPerson = params.get('person');
+    if (initialPerson) {
+      return {
+        level: 'l2',
+        clusterId: initialCluster,
+        activePersonId: initialPerson,
+        history: [{ level: initialCluster ? 'l1' : 'l0', clusterId: initialCluster, activePersonId: null, camera: { x: 460, y: 60, zoom: 0.64 } }],
+      };
+    }
     if (!initialCluster) return base;
     return {
       level: 'l1',
@@ -265,37 +283,53 @@ export function SpatialAtlasView({
       history: [{ level: 'l0', clusterId: null, activePersonId: null, camera: { x: 460, y: 60, zoom: 0.64 } }],
     };
   });
+  const navRef = useRef(nav);
+  navRef.current = nav;
+
+  // Person records may hydrate after the spatial URL/history state. Resolve the
+  // restored drawer when its record becomes available instead of dropping L2.
+  useEffect(() => {
+    if (nav.level !== 'l2' || !nav.activePersonId) return;
+    const person = persons.find(item => item.id === nav.activePersonId);
+    if (person && !previousDrawerOpenRef.current && (selected?.id !== person.id || activeId !== person.id)) {
+      onSelectPerson(person, person.id);
+    }
+  }, [nav.level, nav.activePersonId, persons, selected?.id, activeId, onSelectPerson]);
+
   // Render L0 whenever no cluster is active (including L0 -> L2 person details),
   // and keep L1 rendered when L2 is opened from inside a cluster.
   const sceneLevel: 'l0' | 'l1' = nav.clusterId ? 'l1' : 'l0';
 
   const hasMountedUrlSyncRef = useRef(false);
   const suppressNextHistoryPushRef = useRef(false);
+  const replaceNextHistoryEntryRef = useRef(false);
+  const historyIndexRef = useRef(typeof window !== 'undefined' && window.history.state?.g09Spatial === true && Number.isInteger(window.history.state.index) ? window.history.state.index as number : 0);
 
   useEffect(() => {
     if (typeof window === 'undefined') return;
     const url = new URL(window.location.href);
-    const rawParam = url.searchParams.get('cluster');
-    const atlasParam = url.searchParams.get('atlas');
 
     if (!hasMountedUrlSyncRef.current) {
       hasMountedUrlSyncRef.current = true;
-      let changed = false;
-      if (atlasParam !== 'svg') {
-        url.searchParams.set('atlas', 'svg');
-        changed = true;
-      }
-      if (nav.clusterId) {
-        if (rawParam !== nav.clusterId) {
-          url.searchParams.set('cluster', nav.clusterId);
-          changed = true;
-        }
-      } else if (rawParam !== null) {
-        url.searchParams.delete('cluster');
-        changed = true;
-      }
-      if (changed) {
-        window.history.replaceState({ g09Cluster: nav.clusterId }, '', url.toString());
+      url.searchParams.set('atlas', 'svg');
+      if (nav.clusterId) url.searchParams.set('cluster', nav.clusterId);
+      else url.searchParams.delete('cluster');
+      if (nav.level === 'l2' && nav.activePersonId) url.searchParams.set('person', nav.activePersonId);
+      else url.searchParams.delete('person');
+      const savedIndex = window.history.state?.g09Spatial === true &&
+        Number.isInteger(window.history.state.index)
+        ? window.history.state.index as number
+        : 0;
+      window.history.replaceState({
+        g09Spatial: true,
+        index: savedIndex,
+        nav,
+        camera: cameraRef.current,
+      }, '', url.toString());
+      historyIndexRef.current = savedIndex;
+      if (nav.level === 'l2' && nav.activePersonId) {
+        const initialPerson = persons.find(person => person.id === nav.activePersonId) ?? null;
+        onSelectPerson(initialPerson, initialPerson?.id ?? null);
       }
       return;
     }
@@ -305,39 +339,95 @@ export function SpatialAtlasView({
       return;
     }
 
-    if (nav.clusterId) {
-      if (rawParam !== nav.clusterId || atlasParam !== 'svg') {
-        url.searchParams.set('atlas', 'svg');
-        url.searchParams.set('cluster', nav.clusterId);
-        window.history.pushState({ g09Cluster: nav.clusterId }, '', url.toString());
-      }
-    } else if (rawParam !== null) {
-      url.searchParams.set('atlas', 'svg');
-      url.searchParams.delete('cluster');
-      window.history.pushState({ g09Cluster: null }, '', url.toString());
+    url.searchParams.set('atlas', 'svg');
+    if (nav.clusterId) url.searchParams.set('cluster', nav.clusterId);
+    else url.searchParams.delete('cluster');
+    if (nav.level === 'l2' && nav.activePersonId) url.searchParams.set('person', nav.activePersonId);
+    else url.searchParams.delete('person');
+
+    const currentState = window.history.state?.g09Spatial === true ? window.history.state : null;
+    const sameNavigation = currentState?.nav &&
+      currentState.nav.level === nav.level &&
+      currentState.nav.clusterId === nav.clusterId &&
+      currentState.nav.activePersonId === nav.activePersonId;
+    if (sameNavigation && !replaceNextHistoryEntryRef.current) {
+      window.history.replaceState({
+        ...currentState,
+        nav,
+        camera: cameraRef.current,
+      }, '', url.toString());
+      return;
     }
-  }, [nav.clusterId]);
+    const nextIndex = replaceNextHistoryEntryRef.current
+      ? historyIndexRef.current
+      : historyIndexRef.current + 1;
+    if (replaceNextHistoryEntryRef.current) {
+      replaceNextHistoryEntryRef.current = false;
+      window.history.replaceState({ g09Spatial: true, index: nextIndex, nav, camera: cameraRef.current }, '', url.toString());
+    } else {
+      historyIndexRef.current = nextIndex;
+      window.history.pushState({ g09Spatial: true, index: nextIndex, nav, camera: cameraRef.current }, '', url.toString());
+    }
+  }, [nav.level, nav.clusterId, nav.activePersonId, onSelectPerson, persons]);
 
   useEffect(() => {
     if (typeof window === 'undefined') return;
-    const handlePopState = () => {
-      const nextCluster = resolveInitialClusterId(new URLSearchParams(window.location.search).get('cluster'));
+    const handlePopState = (event: PopStateEvent) => {
+      const saved = event.state?.g09Spatial ? event.state : null;
       suppressNextHistoryPushRef.current = true;
-      onSelectPerson(null, null);
-      if (nextCluster) {
+      if (saved?.nav) {
+        const restoredNav = saved.nav as SpatialNavState;
+        const currentNav = navRef.current;
+        historyIndexRef.current = Number.isInteger(saved.index) ? saved.index : 0;
+        if (currentNav.level === 'l2' && restoredNav.level !== 'l2') {
+          pendingFocusRef.current = lastPersonOpenerRef.current ??
+            (restoredNav.level === 'l0' ? '[data-g09-anchor="adam"]' : '[data-g09-back]');
+            } else if (currentNav.level === 'l1' && restoredNav.level === 'l0') {
+          pendingFocusRef.current = lastClusterOpenerRef.current ?? '[data-g09-anchor="adam"]';
+        } else if (restoredNav.level === 'l1') {
+          pendingFocusRef.current = '[data-g09-back]';
+        }
+        if (saved.camera && Number.isFinite(saved.camera.zoom)) {
+          skipNextAutoFitRef.current = true;
+          setCamera(saved.camera as SpatialCamera);
+        }
+        setNav(restoredNav);
+        const person = restoredNav.level === 'l2' && restoredNav.activePersonId
+          ? persons.find(item => item.id === restoredNav.activePersonId) ?? null
+          : null;
+        onSelectPerson(person, person?.id ?? null);
+        return;
+      }
+
+      // External/legacy history entry: recover the public URL state without inventing L2 data.
+      const params = new URLSearchParams(window.location.search);
+      const nextCluster = resolveInitialClusterId(params.get('cluster'));
+      const nextPersonId = params.get('person');
+      const nextPerson = nextPersonId ? persons.find(item => item.id === nextPersonId) ?? null : null;
+      if (nextPerson) {
+        setNav({
+          level: 'l2',
+          clusterId: nextCluster,
+          activePersonId: nextPerson.id,
+          history: [{ level: nextCluster ? 'l1' : 'l0', clusterId: nextCluster, activePersonId: null, camera: cameraRef.current }],
+        });
+        onSelectPerson(nextPerson, nextPerson.id);
+      } else if (nextCluster) {
         setNav({
           level: 'l1',
           clusterId: nextCluster,
           activePersonId: null,
           history: [{ level: 'l0', clusterId: null, activePersonId: null, camera: { x: 460, y: 60, zoom: 0.64 } }],
         });
+        onSelectPerson(null, null);
       } else {
         setNav(createInitialSpatialState());
+        onSelectPerson(null, null);
       }
     };
     window.addEventListener('popstate', handlePopState);
     return () => window.removeEventListener('popstate', handlePopState);
-  }, [onSelectPerson]);
+  }, [onSelectPerson, persons]);
 
   const [leftOpen, setLeftOpen] = useState(() =>
     typeof window === 'undefined' ? true : window.innerWidth >= 1200 && window.innerHeight >= 520,
@@ -371,9 +461,19 @@ export function SpatialAtlasView({
   const [stageSize, setStageSize] = useState({ width: 920, height: 680 });
   const [workspaceHeight, setWorkspaceHeight] = useState(680);
   const [stageMeasured, setStageMeasured] = useState(false);
-  const [camera, setCamera] = useState<SpatialCamera>({ x: 460, y: 60, zoom: 0.64 });
+  const [camera, setCamera] = useState<SpatialCamera>(() => {
+    const saved = typeof window !== 'undefined' && window.history.state?.g09Spatial === true ? window.history.state.camera : null;
+    return saved && Number.isFinite(saved.zoom) ? saved as SpatialCamera : { x: 460, y: 60, zoom: 0.64 };
+  });
   const cameraRef = useRef(camera);
   cameraRef.current = camera;
+
+  useEffect(() => {
+    if (typeof window === 'undefined') return;
+    const currentState = window.history.state;
+    if (currentState?.g09Spatial !== true) return;
+    window.history.replaceState({ ...currentState, camera }, '', window.location.href);
+  }, [camera]);
 
   // Responsive collapse on narrow screens / short landscape + sync topbar height CSS var
   useEffect(() => {
@@ -546,10 +646,16 @@ export function SpatialAtlasView({
 
   // Auto-fit ONLY on first measured stage, or when sceneLevel / clusterId / stageMode / filter switches
   // (and skip when Back restored a saved camera), so rail toggles or L2 drawer never overwrite pan/zoom.
-  const skipNextAutoFitRef = useRef(false);
+  const skipNextAutoFitRef = useRef(typeof window !== 'undefined' && window.history.state?.g09Spatial === true && Number.isFinite(window.history.state.camera?.zoom));
   const lastFitKeyRef = useRef<string | null>(null);
   const lastClusterOpenerRef = useRef<string | null>(null);
-  const lastPersonOpenerRef = useRef<string | null>(null);
+  const lastPersonOpenerRef = useRef<string | null>(
+    nav.level === 'l2' && nav.activePersonId
+      ? sceneData.anchors.some(anchor => anchor.id === nav.activePersonId)
+        ? `[data-g09-anchor="${nav.activePersonId}"]`
+        : '[data-g09-nav-toggle]'
+      : null,
+  );
   const pendingFocusRef = useRef<string | null>(null);
   const pendingNavigateCameraIdRef = useRef<string | null>(null);
   const lastHandledNavSeqRef = useRef<number>(0);
@@ -801,18 +907,32 @@ export function SpatialAtlasView({
   );
 
   const handleBack = useCallback(() => {
+    if (historyIndexRef.current > 0 && typeof window !== 'undefined') {
+      const { next } = popSpatialBack(nav);
+      if (nav.level === 'l2') {
+        pendingFocusRef.current = lastPersonOpenerRef.current ??
+          (next.level === 'l0' ? '[data-g09-anchor="adam"]' : '[data-g09-back]');
+      } else if (nav.level === 'l1') {
+        pendingFocusRef.current = next.level === 'l0'
+          ? lastClusterOpenerRef.current ?? '[data-g09-anchor="adam"]'
+          : '[data-g09-back]';
+      }
+      window.history.back();
+      return;
+    }
     if (nav.history.length === 0) {
       onSelectPerson(null, null);
+      replaceNextHistoryEntryRef.current = true;
       setNav(createInitialSpatialState());
       return;
     }
     const { next, restoredCamera } = popSpatialBack(nav);
+    replaceNextHistoryEntryRef.current = true;
     skipNextAutoFitRef.current = Boolean(restoredCamera);
     if (nav.level === 'l2') {
       pendingFocusRef.current =
         lastPersonOpenerRef.current ??
         (next.level === 'l0' ? '[data-g09-anchor="adam"]' : '[data-g09-back]');
-      lastPersonOpenerRef.current = null;
     } else {
       pendingFocusRef.current =
         next.level === 'l0'
@@ -957,8 +1077,13 @@ export function SpatialAtlasView({
   );
 
   // Sync external close of DetailPanel / RelationshipInspector with our nav stack when in L2
+  const previousDrawerOpenRef = useRef(hasActiveDrawer);
   useEffect(() => {
-    if (!hasActiveDrawer && nav.level === 'l2') {
+    const wasOpen = previousDrawerOpenRef.current;
+    previousDrawerOpenRef.current = hasActiveDrawer;
+    // Initial L2 restoration precedes the parent drawer render. Only an actual
+    // open-to-closed transition represents a user closing the drawer.
+    if (wasOpen && !hasActiveDrawer && nav.level === 'l2') {
       const { next, restoredCamera } = popSpatialBack(nav);
       skipNextAutoFitRef.current = Boolean(restoredCamera);
       if (
@@ -967,9 +1092,8 @@ export function SpatialAtlasView({
       ) {
         pendingFocusRef.current =
           lastPersonOpenerRef.current ??
-          (next.level === 'l0' ? '[data-g09-anchor="adam"]' : '[data-g09-back]');
+          (next.level === 'l0' && nav.activePersonId ? `[data-g09-anchor="${CSS.escape(nav.activePersonId)}"]` : '[data-g09-back]');
       }
-      lastPersonOpenerRef.current = null;
       setNav(next);
       if (restoredCamera) setCamera(restoredCamera);
     }

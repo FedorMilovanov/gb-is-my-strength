@@ -2063,6 +2063,25 @@ async function assertSpatialAtlasBrowserContract(browser, baseUrl, browserName =
       await page.waitForFunction(() => !document.documentElement.classList.contains('dark'));
       await page.waitForTimeout(60);
 
+      // Observe the actual SVG camera as well as the persisted navigation entry.
+      const spatialEntry = async () => page.evaluate(() => {
+        const svg = document.querySelector('.g09-svg');
+        return {
+          index: history.state.index,
+          length: history.length,
+          camera: history.state.camera,
+          rendered: ['x', 'y', 'zoom'].map(key => svg.getAttribute('data-g09-camera-' + key)),
+        };
+      });
+      const assertRestoredEntry = async (saved, focus, step) => {
+        await page.waitForFunction(selector => document.activeElement?.closest(selector), focus);
+        const actual = await spatialEntry();
+        assert.deepEqual(actual, saved, step + ': camera, SVG transform and history entry must survive traversal');
+        assert.deepEqual(actual.rendered, [
+          String(Math.round(actual.camera.x)), String(Math.round(actual.camera.y)), actual.camera.zoom.toFixed(3),
+        ], step + ': the rendered camera must agree with the stored one');
+      };
+      const l0Entry = await spatialEntry();
       // L0 -> L2 preservation & exact opener focus restoration (Anchor + Fan Person, Escape + Back)
       await page.locator('[data-g09-anchor="abram"]').click();
       await page.waitForFunction(() =>
@@ -2071,6 +2090,45 @@ async function assertSpatialAtlasBrowserContract(browser, baseUrl, browserName =
       assert.equal(await page.locator('[data-g09-scene="l0"]').isVisible(), true,
         'L0 -> L2 person detail must keep [data-g09-scene="l0"] rendered instead of blanking stage');
       assert.equal(await spatial.getAttribute('data-g09-scene-level'), 'l0');
+      assert.equal(new URL(page.url()).searchParams.get('person'), 'abram',
+        'L0 -> L2 must add the selected person to the browser history URL');
+      const abramEntry = await spatialEntry();
+      assert.equal(abramEntry.index, l0Entry.index + 1, 'opening Abram must create exactly one entry');
+      const returnToL0 = { ...l0Entry, length: abramEntry.length };
+      await page.goBack();
+      await page.waitForFunction(() =>
+        document.querySelector('[data-g09-spatial]')?.getAttribute('data-g09-level') === 'l0');
+      await page.locator('[data-genealogy-details]').waitFor({ state: 'detached' });
+      assert.equal(new URL(page.url()).searchParams.get('person'), null,
+        'Browser Back from L0 -> L2 must restore L0 without a person parameter');
+      await assertRestoredEntry(returnToL0, '[data-g09-anchor="abram"]', 'L0 Back');
+      await page.goForward();
+      await page.waitForFunction(() =>
+        document.querySelector('[data-g09-spatial]')?.getAttribute('data-g09-level') === 'l2');
+      await page.locator('[data-genealogy-details]').waitFor({ state: 'visible' });
+      assert.equal(new URL(page.url()).searchParams.get('person'), 'abram',
+        'Browser Forward must restore the same L2 person');
+      await assertRestoredEntry(abramEntry, '[data-genealogy-details]', 'L0 Forward');
+      await page.reload({ waitUntil: 'load' });
+      await spatial.waitFor({ state: 'visible' });
+      await page.locator('[data-genealogy-details]').waitFor({ state: 'visible' });
+      assert.equal(await spatial.getAttribute('data-g09-level'), 'l2',
+        'Reload must preserve the active L2 person drawer');
+      await assertRestoredEntry(abramEntry, '[data-genealogy-details]', 'L2 reload');
+      assert.equal(new URL(page.url()).searchParams.get('person'), 'abram');
+      await page.locator('[data-g09-back]').click();
+      await page.waitForFunction(() =>
+        document.querySelector('[data-g09-spatial]')?.getAttribute('data-g09-level') === 'l0');
+      assert.equal(new URL(page.url()).searchParams.get('person'), null,
+        'In-app Back after reload must traverse the existing browser history entry');
+      await assertRestoredEntry(returnToL0, '[data-g09-anchor="abram"]', 'in-app Back after reload');
+      await page.goForward();
+      await page.waitForFunction(() =>
+        document.querySelector('[data-g09-spatial]')?.getAttribute('data-g09-level') === 'l2');
+      await page.locator('[data-genealogy-details]').waitFor({ state: 'visible' });
+      assert.equal(new URL(page.url()).searchParams.get('person'), 'abram',
+        'Browser Forward after in-app Back post-reload must restore the same L2 person');
+      await assertRestoredEntry(abramEntry, '[data-genealogy-details]', 'Forward after in-app Back');
       await page.keyboard.press('Escape');
       await page.locator('[data-genealogy-details]').waitFor({ state: 'detached' });
       assert.equal(await spatial.getAttribute('data-g09-level'), 'l0');
@@ -2255,10 +2313,30 @@ async function assertSpatialAtlasBrowserContract(browser, baseUrl, browserName =
       );
 
       // Drill into Judah L2 DetailPanel and test Back preserving L1 context & right-rail yielding
+      const l1Entry = await spatialEntry();
       await page.locator('[data-g09-tribe-son="judah"]').click();
       await page.waitForFunction(() =>
         document.querySelector('[data-g09-spatial]')?.getAttribute('data-g09-level') === 'l2');
       await page.locator('[data-genealogy-details]').waitFor({ state: 'visible' });
+      assert.equal(new URL(page.url()).searchParams.get('cluster'), 'tribes-12');
+      assert.equal(new URL(page.url()).searchParams.get('person'), 'judah',
+        'L1 -> L2 must preserve the cluster and add the selected person to the URL');
+      const judahEntry = await spatialEntry();
+      assert.equal(judahEntry.index, l1Entry.index + 1, 'opening Judah must create exactly one entry');
+      await page.goBack();
+      await page.waitForFunction(() =>
+        document.querySelector('[data-g09-spatial]')?.getAttribute('data-g09-level') === 'l1');
+      await page.locator('[data-genealogy-details]').waitFor({ state: 'detached' });
+      assert.equal(new URL(page.url()).searchParams.get('cluster'), 'tribes-12');
+      assert.equal(new URL(page.url()).searchParams.get('person'), null);
+      await assertRestoredEntry({ ...l1Entry, length: judahEntry.length }, '[data-g09-tribe-son="judah"]', 'L1 Back');
+      await page.goForward();
+      await page.waitForFunction(() =>
+        document.querySelector('[data-g09-spatial]')?.getAttribute('data-g09-level') === 'l2');
+      await page.locator('[data-genealogy-details]').waitFor({ state: 'visible' });
+      assert.equal(new URL(page.url()).searchParams.get('person'), 'judah',
+        'Browser Forward must restore the same L2 person inside its L1 cluster');
+      await assertRestoredEntry(judahEntry, '[data-genealogy-details]', 'L1 Forward');
       assert.equal(await page.locator('.g09-right-rail').count(), 0,
         'Opening L2 DetailPanel must yield .g09-right-rail so drawer controls never collide with rail buttons');
       await assertVisibleGlobalControlsClear(page, 'desktop-l2-judah');
