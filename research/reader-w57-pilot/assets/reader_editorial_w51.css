@@ -91,26 +91,6 @@
   outline:2px solid #d8b785!important;outline-offset:0!important;
  }
 }
-/* In narrow desktop the Reader spine is light in the day theme.
-   Use readable ink instead of pale gold (dark theme retains warm gold). */
-@media(min-width:1121px) and (max-width:1359px){
- html:not(.dark) body.np-u-preview.np-u-argon-shell.np-u-native-series-rail
- #npUOutline .np-u-rail-spine>.np-u-native-roman-compact>.np-u-roman-shortcut{
-  color:#72573a!important;
- }
- html:not(.dark) body.np-u-preview.np-u-argon-shell.np-u-native-series-rail
- #npUOutline .np-u-rail-spine>.np-u-native-roman-compact>.np-u-roman-shortcut[aria-current="page"]{
-  color:#55391e!important;background:rgba(111,78,43,.095)!important;
- }
- html:not(.dark) body.np-u-preview.np-u-argon-shell.np-u-native-series-rail
- #npUOutline .np-u-rail-spine>.np-u-native-roman-compact>.np-u-roman-shortcut[aria-current="page"]::before{
-  background:#8e6540!important;
- }
- html:not(.dark) body.np-u-preview.np-u-argon-shell.np-u-native-series-rail
- #npUOutline .np-u-rail-spine>.np-u-native-roman-compact>a.np-u-roman-shortcut:hover{
-  color:#55391e!important;background:rgba(111,78,43,.075)!important;
- }
-}
 @media(prefers-reduced-motion:reduce){
  body.np-u-preview .np-u-native-roman-compact .np-u-roman-shortcut{
   transition:none!important;transform:none!important;

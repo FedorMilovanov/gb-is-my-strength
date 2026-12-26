@@ -121,7 +121,7 @@
   '<div class="np-u-argon-right-heading"><strong>Аналитика</strong><span>Работа с текстом</span></div>'+
   '<div class="np-u-right-actions" role="group" aria-label="Инструменты панели">'+
   '<button type="button" id="npUHistoryButton" aria-label="История чтения" title="История чтения" aria-expanded="false" aria-controls="npUHistoryDrawer"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 12a9 9 0 1 0 3-6.7M3 3v5h5M12 7v5l3 2"/></svg></button>'+
-  '<button type="button" id="npULibraryButton" aria-label="Закладки и библиотека" title="Закладки и библиотека"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round" aria-hidden="true"><path d="M6 4h12v17l-6-4-6 4z"/></svg></button>'+
+  '<button type="button" id="npULibraryButton" aria-label="Моя библиотека" title="Моя библиотека"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 6c-2.5-2-5.5-2.5-9-1.5v14c3.5-1 6.5-.5 9 1.5 2.5-2 5.5-2.5 9-1.5v-14c-3.5-1-6.5-.5-9 1.5Z"/><path d="M12 6v14"/></svg></button>'+
   '<button type="button" id="npUCloseRight" aria-label="Свернуть панель «Аналитика»" title="Свернуть панель «Аналитика»">'+argonSvg('panel-right-close')+'</button></div>';
  root.querySelector('#npUResearch').setAttribute('aria-label','Аналитика');
  const historyDrawer=document.createElement('div');
@@ -160,13 +160,27 @@
  // window below has its own collapse and maximise controls.
  const follow=document.createElement('div');
  follow.className='np-u-research-follow';
- follow.innerHTML='<button type="button" id="npUFollowToggle" aria-pressed="true" title="Переключить автоматическое следование"><i aria-hidden="true"></i> Следует за чтением</button><span id="npUFollowChapter">Раздел I</span>';
+ follow.innerHTML='<button type="button" id="npUFollowToggle" aria-pressed="true" aria-describedby="npUFollowHint"><i aria-hidden="true"></i> Следует за чтением</button><span id="npUFollowHint" class="np-u-follow-hint" role="tooltip">Контекст обновляется при чтении. Нажмите, чтобы закрепить текущий раздел.</span><span id="npUFollowChapter">Раздел I</span>';
  root.querySelector('.np-u-right-scroll').before(follow);
+ // Escape dismisses the hint without changing the follow state or stealing
+ // focus. A fresh pointer entry or focus starts a new hint interaction.
+ const followToggle=follow.querySelector('#npUFollowToggle');
+ const followHint=follow.querySelector('#npUFollowHint');
+ const resetFollowHint=()=>follow.removeAttribute('data-hint-dismissed');
+ followToggle.addEventListener('pointerenter',resetFollowHint);
+ followToggle.addEventListener('focus',resetFollowHint);
+ document.addEventListener('keydown',event=>{
+  if(event.key!=='Escape'||(!follow.matches(':hover')&&!followToggle.matches(':focus-visible'))||
+     getComputedStyle(followHint).visibility!=='visible')return;
+  follow.setAttribute('data-hint-dismissed','');
+  event.preventDefault();event.stopPropagation();
+ },true);
  let followEnabled=true;
- follow.querySelector('#npUFollowToggle').addEventListener('click',event=>{
+ followToggle.addEventListener('click',event=>{
   followEnabled=!followEnabled;
   event.currentTarget.setAttribute('aria-pressed',String(followEnabled));
   event.currentTarget.lastChild.textContent=followEnabled?' Следует за чтением':' Ручной выбор';
+  follow.querySelector('#npUFollowHint').textContent=followEnabled?'Контекст обновляется при чтении. Нажмите, чтобы закрепить текущий раздел.':'Контекст закреплён. Нажмите, чтобы снова следовать за чтением.';
   if(followEnabled)show(currentGroupIndex());
  });
 
@@ -347,6 +361,10 @@
  // Optional native Product adapter for older hrail/FloatingControls pages.
  // Move the original controls, not copies. Core event owners and TTS state remain
  // unchanged; suppress duplicated visual navigation ONLY after all controls dock.
+ function collectReaderUtilityActions(host){
+  return ['#hMobileMenuBtn','[data-action="print"]','[data-action="share"]']
+   .map(selector=>host.querySelector(':scope > '+selector)).filter(Boolean);
+ }
  function dockLegacyChrome(){
   if(document.body.classList.contains('np-u-legacy-chrome-docked'))return true;
   const legacy=document.querySelector('aside.hrail');
@@ -367,10 +385,10 @@
   actions.append(floater,bottom);
   // The native tools shelf is hidden by ARGON product mode. Keep the actual
   // menu/share/export owners in the permanent left utility row instead.
-  const utilityActions=Array.from(bottom.querySelectorAll(':scope > #hMobileMenuBtn,:scope > [data-action="share"],:scope > [data-action="print"]'));
+  const utilityActions=collectReaderUtilityActions(bottom);
   if(utilityActions.length){
     const utility=document.createElement('div');
-    utility.className='np-u-narrow-series-actions np-u-legacy-utility-actions';
+    utility.className='np-u-legacy-utility-actions';
     utility.setAttribute('role','group');utility.setAttribute('aria-label','Меню сайта и действия с чтением');
     left.insertBefore(utility,foot);
     utility.append(...utilityActions);
@@ -478,7 +496,16 @@
   // when a previously folded rail is restored on navigation. Find both
   // direct and nested ownership: this must work on EVERY series chapter.
   const nativeSeriesRoot=document.querySelector('.gbs2-world .gbs-theme-corner[data-fc-root]');
- const nativeLegacyRoot=document.getElementById('gbFloatingControls');
+ const nativeSeriesRail=document.querySelector('.gbs2-world > .gbs-rail[data-reader-integrated-rail="series"]');
+ const nativeSeriesFooter=nativeSeriesRail?.querySelector('.gbs-rail-foot');
+  const nativeSeriesUtilityActions=nativeSeriesFooter?collectReaderUtilityActions(nativeSeriesFooter):[];
+  function syncNativeSeriesUtilityActions(){
+   // Owner-approved W57 composition: keep original action nodes in the native
+   // series rail footer at every desktop width; never create a second outline slot.
+   if(nativeSeriesFooter&&nativeSeriesUtilityActions.length)
+    nativeSeriesFooter.append(...nativeSeriesUtilityActions);
+  }
+  const nativeLegacyRoot=document.getElementById('gbFloatingControls');
  const nativeLegacyHome=nativeLegacyRoot?.parentElement;
  function dockSeriesChrome(){
   const native=nativeSeriesRoot;
@@ -879,69 +906,10 @@
   shelf.dataset.npW15Audio='1';
  }
 
- // W37: reparent the ORIGINAL Product series I-IV nav and progress when
- // narrow desktop ARGON sidebar is folded. Restore both on resize.
- // The Product node, links, event handlers and ring remain unique.
- const narrowActionOrigins=new Map();
- function syncNarrowSeriesActions(rail,outline,narrow){
-  const footer=rail.querySelector('.gbs-rail-foot');
-  let slot=outline.querySelector(':scope > .np-u-narrow-series-actions');
-  if(!footer)return;
-  if(narrow){
-   const actions=Array.from(footer.querySelectorAll(':scope > #hMobileMenuBtn,:scope > [data-action="print"],:scope > [data-action="share"]'));
-   if(!slot&&actions.length>=2){
-    slot=document.createElement('div');
-    slot.className='np-u-narrow-series-actions';
-    slot.setAttribute('role','group');slot.setAttribute('aria-label','Меню сайта и действия с чтением');
-    outline.querySelector('.np-u-left-foot').before(slot);
-    for(const action of actions){
-     const marker=document.createComment('original series action position');
-     action.before(marker);narrowActionOrigins.set(action,marker);slot.append(action);
-    }
-   }
-  }else if(slot){
-   for(const [action,marker] of narrowActionOrigins){marker.replaceWith(action);}
-   narrowActionOrigins.clear();slot.remove();
-  }
- }
- function syncNarrowNativeSeriesNavigation(){
-  const rail=document.querySelector('.gbs2-world > .gbs-rail[data-reader-integrated-rail="series"]');
-  const outline=root.querySelector('#npUOutline');
-  if(!rail||!outline)return;
-  const spine=outline.querySelector('.np-u-rail-spine');
-  const nav=rail.querySelector(':scope > .np-u-native-roman-compact')||
-            spine?.querySelector(':scope > .np-u-native-roman-compact');
-  const slot=outline.querySelector(':scope > .np-u-series-progress-slot');
-  const progress=rail.querySelector(':scope > .gbs2-rprogress')||
-                 slot?.querySelector(':scope > .gbs2-rprogress');
-  const narrow=matchMedia('(min-width:1121px) and (max-width:1359px)').matches;
-  syncNarrowSeriesActions(rail,outline,narrow);
-  if(!spine||!nav||!progress)return;
-  if(narrow){
-   let host=slot;
-   if(!host){
-    host=document.createElement('div');
-    host.className='np-u-series-progress-slot';
-    outline.querySelector('.np-u-left-head')?.after(host);
-   }
-   if(progress.parentElement!==host)host.append(progress);
-   if(nav.parentElement!==spine)spine.prepend(nav);
-   progress.inert=false;
-   progress.removeAttribute('aria-hidden');
-  }else{
-   if(progress.parentElement!==rail)rail.insertBefore(progress,rail.querySelector('.gbs2-rmid'));
-   if(nav.parentElement!==rail)rail.append(nav);
-   slot?.remove();
-   const compact=rail.classList.contains('reader-integrated-rail--compact');
-   progress.inert=compact;
-   if(compact)progress.setAttribute('aria-hidden','true');
-   else progress.removeAttribute('aria-hidden');
-  }
- }
  dockLegacyChrome();
  dockSeriesChrome();
+ syncNativeSeriesUtilityActions();
  mountNativeCompactRomans();
- syncNarrowNativeSeriesNavigation();
  mountWave15Audio();
  syncNativeSeriesControlMode();
  syncNativeLegacyControlMode();
@@ -986,9 +954,14 @@
  const backdrop=$('#npUBackdrop',root), fold=$('#npUFold',root);
  // Reuse the original Product series rail when its native desktop layout exists.
  // Its real progress, chapter links and persisted selection stay owned by Product.
- const hasNativeSeriesRail=!!document.querySelector('.gbs2-world > .gbs-rail[data-reader-integrated-rail="series"]');
- if(hasNativeSeriesRail)document.body.classList.add('np-u-native-series-rail');
- const useNativeSeriesRail=()=>hasNativeSeriesRail&&matchMedia('(min-width:1360px)').matches;
+ const seriesRail=nativeSeriesRail;
+ // One native series rail at every W57 desktop width. The progress ring,
+ // chapter links and footer stay with their original handlers across resize.
+ if(seriesRail){
+   document.body.classList.add('np-u-native-series-rail');
+   seriesRail.dispatchEvent(new Event('gb:reader-rail-ready'));
+ }
+ const useNativeSeriesRail=()=>!!seriesRail&&!isMobile();
  function positionSeriesAudio(){
    const shelf=$('#npUNativeTools',root);
    if(!shelf?.classList.contains('np-u-series-native-tools'))return;
@@ -1020,13 +993,29 @@
  positionSeriesAudio();
  // Accordion: one top-level right research card at a time; nested verse/lexicon
  // disclosures retain their own states and no global "expand everything" action.
- root.addEventListener('toggle',event=>{
-  const opened=event.target;
-  if(!opened?.open||!opened.matches?.('#npW57NotesDetails,.np-u-research-module > details.np-u-window'))return;
-  for(const card of root.querySelectorAll('#npW57NotesDetails[open],.np-u-research-module > details.np-u-window[open]')){
-   if(card!==opened)card.open=false;
+ // Native details toggle is asynchronous and may arrive out of order.
+ // Arbitrate actual open-attribute mutations, not delayed toggle delivery.
+ const researchCardSelector='#npW57NotesDetails,.np-u-research-module > details.np-u-window';
+ let activeResearchCard=null;
+ function reconcileResearchCards(records=[]){
+  let latest=null;
+  for(const record of records){
+   const card=record.target;
+   if(record.type==='attributes'&&record.attributeName==='open'&&record.oldValue===null&&
+      card.open&&root.contains(card)&&card.matches(researchCardSelector))latest=card;
   }
- },true);
+  const opened=[...root.querySelectorAll(researchCardSelector)].filter(card=>card.open);
+  if(!opened.length){activeResearchCard=null;return}
+  // Keep the connected active card across passive insertion/reprojection.
+  const winner=latest||(opened.includes(activeResearchCard)?activeResearchCard:opened[0]);
+  activeResearchCard=winner;
+  for(const card of opened)if(card!==winner)card.open=false;
+ }
+ const researchAccordionObserver=new MutationObserver(reconcileResearchCards);
+ researchAccordionObserver.observe(root.querySelector('#npUResearch'),{
+  subtree:true,childList:true,attributes:true,attributeFilter:['open'],attributeOldValue:true
+ });
+ reconcileResearchCards();
  root.addEventListener('toggle',event=>{
   const details=event.target;
   if(!details?.matches?.('.np-u-window--figures[open]'))return;
@@ -1175,9 +1164,12 @@
  // An authored summary remains the canonical DOM and disclosure owner; only
  // articles without an authored summary may receive source-derived extracts.
  function installArgonCentralOverview(){
-  if(document.querySelector('[data-np-u-central-overview]'))return;
+  if(document.querySelector('[data-np-u-central-overview],.np-u-central-contents'))return;
   const host=article;
-  const source=host.querySelector(':scope > .summary-card');
+  const authoredCards=[...host.querySelectorAll(':scope > .summary-card, :scope > header.article-header > .summary-card')];
+  const source=authoredCards.length===1?authoredCards[0]:null;
+  const hasAuthored=authoredCards.length>0;
+  if(authoredCards.length>1)console.warn('[Reader W57] ambiguous authored summary slots');
   if(source){
    // Never hide or copy the authored summary. Its IDs, Speakable selectors,
    // rich text, links, print content and canonical disclosure stay intact.
@@ -1218,7 +1210,7 @@
   };
   const points=[];
   // Only a page without authored summary content gets verbatim extracts.
-  if(!source){
+  if(!hasAuthored){
    for(let depth=0;depth<6&&points.length<6;depth++){
     for(let i=0;i<sections.length&&points.length<6;i++){
      const line=extractOne(i,depth);
@@ -1229,7 +1221,7 @@
   // Editorial coverage for Gill II: six literal source sentences from
   // six *different* named sections. These are extracted from the page DOM,
   // not newly composed claims, and remain attached to authentic paragraphs.
-  if(!source&&/\/articles\/dzhon-gill-chast-2-uchenyi\/?$/.test(location.pathname)){
+  if(!hasAuthored&&/\/articles\/dzhon-gill-chast-2-uchenyi\/?$/.test(location.pathname)){
    const sectionIds=[
     'sec-hebrew','sec-canticles','sec-commentary',
     'sec-covenant','sec-hebrew-diss','sec-lectures'
@@ -1249,7 +1241,7 @@
    if(selected.length===6)points.splice(0,points.length,...selected);
   }
   // A thin 1-3 item list is not a useful synopsis. Keep the full TOC.
-  const hasOverview=!source&&points.length>=4;
+  const hasOverview=!hasAuthored&&points.length>=4;
   const count=points.length;
   // The fallback is verbatim source fragments, not authored editorial theses.
   const countNoun='фрагмент';
@@ -1299,7 +1291,7 @@
   // Article layouts differ: some keep their masthead inside article,
   // others have hero/header siblings above it.
   const inArticleHeader=host.querySelector(':scope > header.article-header');
-  if(source){
+  if(source&&source.parentElement===host){
    // Keep the authored card exactly where its author placed it, inside the
    // projection root. Place the adjacent TOC after that same original node.
    source.after(full);
@@ -1310,7 +1302,7 @@
    const companion=inArticleHeader.nextElementSibling;
    const rights=inArticleHeader.querySelector(':scope > .notice');
    const insertion=companion?.matches('[data-bible-app-chapter][data-bible-app-variant="compact"]')
-    ?companion:(rights||inArticleHeader);
+    ?companion:(hasAuthored?inArticleHeader:(rights||inArticleHeader));
    insertion.after(...(hasOverview?[short,full]:[full]));
   }else{host.before(...(hasOverview?[short,full]:[full]));}
  }
@@ -1495,7 +1487,7 @@
    '<div class="np-u-lexicon-entry" data-np-u-lex-entry="'+term.index+'" data-np-u-lex-key="'+escape(term.key)+'"'+(i?' hidden':'')+'>'+
      '<div class="np-u-lexicon-kicker">'+escape(term.category)+'</div>'+
      '<h4>'+escape(term.title)+'</h4><p>'+escape(term.brief)+'</p>'+
-     (term.detail?'<details open class="np-u-lex-definition"><summary>Определение и границы понятия</summary><p>'+escape(term.detail)+'</p></details>':'')+
+     (term.detail?'<details class="np-u-lex-definition"><summary>Определение и границы понятия</summary><p>'+escape(term.detail)+'</p></details>':'')+
      '<button type="button" data-np-u-term-index="'+term.index+'" data-np-u-term-key="'+escape(term.key)+'">Найти в тексте ↗</button></div>').join('');
   const lexContent=studyTerms.length?
    '<p class="np-u-research-data-caption">'+lexiconScope+'</p>'+
@@ -1584,6 +1576,7 @@
    el.nodeType===1&&(el.matches('.gterm')||el.querySelector('.gterm')));
  }
  function makeSection(index,preserveStudyFocus=false){
+  const keepAnnotationsOpen=!!root.querySelector('#npW57NotesDetails[open]');
   const group=sections[index],data=getGroupMaterial(index);
   const excerpt=t=>'<blockquote class="np-u-quotation">'+escape(t.length>450?t.slice(0,447).trimEnd()+'…':t)+'</blockquote>';
   const snippets=data.extracts.length?excerpt(data.extracts[0]):'';
@@ -1767,6 +1760,11 @@
     const fresh=sectionHost.querySelector('.np-u-research-module[data-np-u-module="'+kind+'"]');
     if(fresh)fresh.outerHTML=markup;
    }
+   // A passive section change must not replace the user's open annotation
+   // list with a newly auto-opened research window. Explicit clicks still
+   // follow the single-open-card accordion policy.
+   if(keepAnnotationsOpen)
+    for(const card of sectionHost.querySelectorAll('.np-u-research-module > details.np-u-window[open]'))card.open=false;
    root.querySelector('#npUFollowChapter').textContent='Раздел '+group.numeral;
    const peek=tocPeek.querySelector('[data-np-u-toc-peek]');
    peek.textContent=group.numeral+'. '+group.title;
@@ -2234,7 +2232,8 @@
   positionFontPanel();
   syncFontDialog(false);
   if(!isMobile()&&hadMobilePanel)closeMobile(false);
-  syncNativeSeriesControlMode();syncNativeLegacyControlMode();syncNarrowNativeSeriesNavigation();
+  syncNativeSeriesControlMode();syncNativeLegacyControlMode();
+  syncNativeSeriesUtilityActions();
   positionProductGlobalActions();positionSeriesAudio();applyIntermediateWidth();syncInteractivity();
   requestAnimationFrame(dockNativeLibrary);
   // Only repair displaced focus. Never take it from an unrelated active dialog.

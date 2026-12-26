@@ -142,7 +142,7 @@
    Baptist series has a different underlying hierarchy, but it must have
    the same unframed visual composition: the progress ring flows into the
    native series/chapter tree, not into another floating card. */
-@media (min-width:1360px) {
+@media (min-width:1121px) {
   body.gbs-world :is(.gbs-rail,.gbs2-rail) .gbs2-rprogress {
     margin-top:12px;
     padding:11px 0 14px;

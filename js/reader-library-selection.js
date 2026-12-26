@@ -221,6 +221,7 @@ export function createSelectionController({MARK_COLORS,penSvg,rememberSelection,
     b.setAttribute('aria-label', label);
     b.innerHTML = icon + '<span>' + (id === 'ss-save' ? 'Сохранить' : 'Заметка') + '</span>';
     created.push(b);
+    b.addEventListener('mousedown', event => { if (event.button === 0) event.preventDefault(); });
     b.addEventListener('click', handler);
     popup.append(b);
   }
@@ -293,6 +294,7 @@ export function createSelectionController({MARK_COLORS,penSvg,rememberSelection,
     note.addEventListener('click', () => {
       const s = selection();
       const context = noteContextForSelection(s);
+      if (!context) { hide(); return; }
       const returnTarget = selectionReturnTarget();
       hide();
       open(note,returnTarget).then((opened) => { if (opened) showEditor(context); });
@@ -436,6 +438,7 @@ export function createSelectionController({MARK_COLORS,penSvg,rememberSelection,
       bindSelectionButton('ss-note', 'Добавить заметку к выделенному тексту', penSvg, () => {
         const s = selection();
         const context = noteContextForSelection(s);
+        if (!context) { hide(); return; }
         const returnTarget = selectionReturnTarget();
         activeAction = null;
         clearSelectionFeedback();

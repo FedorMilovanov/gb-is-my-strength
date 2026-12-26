@@ -49,7 +49,7 @@ for(const [name,engine] of [['chromium',chromium],['webkit',webkit]]){
   const d=await dc.newPage();
   await d.goto(BASE+route+'?reader-pilot=1&paper=space&panel=open',{waitUntil:'domcontentloaded'});
   await d.waitForFunction(()=>document.body.classList.contains('np-w57-ready'),null,{timeout:18000});
-  await d.waitForFunction(()=>!!document.querySelector('#npUResearch .np-u-right-scroll #gbAnalyticsStudy'),null,{timeout:18000});
+  await d.waitForFunction(()=>!!document.querySelector('#npUResearch > #gbAnalyticsStudy'),null,{timeout:18000});
   const launcher=d.locator('#quizPlaceholder .gb-study-inline-launch:visible');
   check(name+' W57 end-of-article quiz entry exists',await launcher.count()===1);
   if(await launcher.count()){
