@@ -223,7 +223,11 @@ try {
                   const shelfBox = await shelf.boundingBox();
                   assert.ok(shelfBox && shelfBox.y < 844 && shelfBox.y + shelfBox.height > 0,
                     'Gill series shelf must enter the initial 320–430px viewport');
-                  assert.equal(await shelf.locator('.shelf-card').count(), 4, 'Gill shelf must retain all four authored parts');
+                  const cards = shelf.locator('.shelf-track > .gill-card');
+                  assert.equal(await cards.count(), 4, 'Gill shelf must retain all four authored parts');
+                  assert.deepEqual(await cards.locator('.gill-card__title').allTextContents(),
+                    ['Человек', 'Учёный', 'Экзегет', 'Наследие'], 'authored series order');
+                  assert.equal(await shelf.locator('.gill-card--active .gill-card__title').textContent(), 'Учёный');
                   const controls = shelf.locator('.shelf-controls');
                   await controls.waitFor({state:'visible',timeout:8000});
                   assert.equal(await controls.locator('button').count(), 2, 'Gill mobile shelf must retain both navigation controls');

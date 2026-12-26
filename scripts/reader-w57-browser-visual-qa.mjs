@@ -113,6 +113,8 @@ function observeDesktopDelivery(page){
 async function scene(browser,name,path,width,height){
  const context=await browser.newContext({viewport:{width,height},deviceScaleFactor:1,
   hasTouch:width<600,isMobile:width<600,locale:'ru-RU',reducedMotion:'reduce'});
+ // Use the same external counter isolation as the desktop fallback scenarios.
+ await context.route(/^https:\/\/mc\.yandex\.(?:ru|com)\//i,route=>route.fulfill({status:200,body:''}));
  const page=await context.newPage(),errors=[],delivery=observeDesktopDelivery(page);
  page.on('pageerror',e=>errors.push(String(e).slice(0,350)));
  let response;

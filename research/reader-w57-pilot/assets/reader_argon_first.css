@@ -596,6 +596,12 @@ body.np-u-preview.np-u-argon-shell .gbs2-world[data-gill-v16] article[data-reade
  body.np-u-preview.np-u-argon-shell.np-u-native-series-rail{
   --np-u-left:clamp(292px,22vw,328px)!important;
  }
+ /* Native fragment navigation already includes the root sticky padding.
+    Land just above ReaderState.getReadingLine() so adjacent H2/H3 headings
+    keep the clicked chapter current, even with fractional scrolling. */
+ body.np-u-native-series-rail .np-u-reader-main :is(h2,h3)[id]{
+  scroll-margin-top:clamp(96px,calc(30vh - 2px),388px);
+ }
  /* Native folded rail: width and offset use the same actual 1100px paper maximum. */
  body.np-u-preview.np-u-argon-shell.np-u-native-series-rail:has(.gbs2-world.reader-integrated-world--compact){
   --np-u-left:68px!important;
