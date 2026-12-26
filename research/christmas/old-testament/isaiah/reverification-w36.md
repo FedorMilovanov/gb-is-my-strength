@@ -1,0 +1,10 @@
+# W36 — RS 15.117: correction to W34–35
+2026-12-20. Actual retrieved excerpts.
+
+- French archaeological mission concordance https://www.mission-ougarit.fr/wp-content/pdf/mission_ougarit_publication_rso_0520.pdf#page=178 identifies KTU 7.63 = UT 1007 = RS 15.117 = DO 3986; editio princeps Virolleaud PRU II (1957) p20; Lipinski Syria 50 (1973) pp35–51; Heltzer 1976 p50; Del Olmo Lete Aula Orientalis 5 (1987) p47. Original editions not inspected. Correct W35 bibliography: Stieglitz cites 1986 p87; concordance lists 1987 p47; do not assume same work.
+- USC catalog https://dornsife.usc.edu/wsrp-temp/wp-content/uploads/sites/155/2023/05/Ugaritic-Texts.pdf#page=21 lists ISF_TXT_07319, KTU2 7.63, KTU3 3.11, RS 15.117, DO 3986, National Archaeological Museum Damascus; genre uncertain, probably legal. Museum location is catalog metadata, not current physical custody verification.
+- Ignacio Marquez Rowe, Sefarad 68/2 (2008), p472 https://sefarad.revistas.csic.es/index.php/sefarad/article/download/471/569/0#page=12 explicitly disputes royal titulary interpretation, proposes fragmentary legal text and bʿlṣdq as personal name. Refers to The Royal Deeds of Ugarit pp47ff, not inspected. Downgrade W34–35 analogy to contested.
+- Diachrony in Ugaritic (with Dennis Pardee) https://www.academia.edu/2223123/Diachrony_in_Ugaritic_with_Dennis_Pardee_ excerpt proposes Ammistamru as possible crown prince in RS15.117; exact page and complete restoration argument pending. Do not equate Niqmepa reign dates with tablet date.
+- Stieglitz p228 https://www.academia.edu/29958896/The_Ideology_of_DIvIne_KingshIp_at_Ugarit represents traditional Niqmepa interpretation, not consensus. Fourth title damaged. Existing work.
+
+Decision: use RS15.117 as stable identifier, show both KTU editions, explicitly label genre/person/translation disputed. No direct borrowing established. No original photo, license, primary edition or full monograph verified. W31 uncommitted; deduplicated bibliography pending. No new PR or MAIN changes.
