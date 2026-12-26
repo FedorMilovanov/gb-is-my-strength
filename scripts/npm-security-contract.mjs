@@ -18,16 +18,23 @@ try {
   process.exit(2);
 }
 
-if (report?.auditReportVersion !== 2 || !report?.metadata?.vulnerabilities || !report?.vulnerabilities) {
+if (report?.auditReportVersion !== 2) {
   console.error('NPM SECURITY CONTRACT: unsupported npm audit schema (expected auditReportVersion=2)');
   process.exit(2);
 }
 
-const counts = report.metadata.vulnerabilities;
+function failReportSchema(message) {
+  console.error('NPM SECURITY CONTRACT: invalid audit report: ' + message);
+  process.exit(2);
+}
+
+const isRecord = (value) => value !== null && typeof value === 'object' && !Array.isArray(value);
+const counts = report.metadata?.vulnerabilities;
+if (!isRecord(counts)) failReportSchema('metadata.vulnerabilities must be an object');
+if (!isRecord(report.vulnerabilities)) failReportSchema('vulnerabilities must be an object');
 for (const key of ['info', 'low', 'moderate', 'high', 'critical', 'total']) {
-  if (!Number.isInteger(counts[key]) || counts[key] < 0) {
-    console.error(`NPM SECURITY CONTRACT: invalid metadata.vulnerabilities.${key}`);
-    process.exit(2);
+  if (!Number.isSafeInteger(counts[key]) || counts[key] < 0) {
+    failReportSchema('invalid metadata.vulnerabilities.' + key);
   }
 }
 
@@ -39,8 +46,23 @@ const severityRank = new Map([
   ['info', 0],
 ]);
 
+// npm audit v2 counts package rows, not advisories. Validate before dispositions.
+const observed = { info: 0, low: 0, moderate: 0, high: 0, critical: 0, total: 0 };
+for (const [name, entry] of Object.entries(report.vulnerabilities)) {
+  const label = 'vulnerabilities[' + JSON.stringify(name) + ']';
+  if (!isRecord(entry)) failReportSchema(label + ' must be an object');
+  if (name.trim() === '' || entry.name !== name) failReportSchema(label + ' name does not match package key');
+  if (!severityRank.has(entry.severity)) failReportSchema(label + ' has unknown severity');
+  observed[entry.severity] += 1;
+  observed.total += 1;
+}
+for (const key of Object.keys(observed)) {
+  if (observed[key] !== counts[key]) {
+    failReportSchema('metadata.vulnerabilities.' + key + '=' + counts[key] + ' disagrees with ' + observed[key] + ' package rows');
+  }
+}
+
 const rows = Object.values(report.vulnerabilities)
-  .filter((entry) => entry && typeof entry === 'object')
   .map((entry) => {
     const advisories = Array.isArray(entry.via)
       ? entry.via.filter((via) => via && typeof via === 'object').map((via) => ({
@@ -53,8 +75,8 @@ const rows = Object.values(report.vulnerabilities)
       : [];
 
     return {
-      name: entry.name || '(unknown)',
-      severity: entry.severity || 'unknown',
+      name: entry.name,
+      severity: entry.severity,
       direct: Boolean(entry.isDirect),
       range: entry.range || '',
       nodes: Array.isArray(entry.nodes) ? entry.nodes : [],
