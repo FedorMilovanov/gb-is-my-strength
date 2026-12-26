@@ -8,17 +8,19 @@ import path from 'node:path';
 import http from 'node:http';
 import { fileURLToPath } from 'node:url';
 import { chromium } from 'playwright';
+import { SITE_ORIGIN as BASE, serveLocalBuild } from './lib/metrika-fixture-core.mjs';
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const DIST = path.resolve(__dirname, '..', 'dist');
 const PORT = Number(process.env.CONSENT_TEST_PORT || 8158);
-const BASE = `http://127.0.0.1:${PORT}`;
+const LOCAL = `http://127.0.0.1:${PORT}`;
 const hits = [];
 const YANDEX_ROUTES = ['https://mc.yandex.ru/**', 'https://mc.yandex.com/**', 'https://mc.webvisor.com/**', 'https://mc.webvisor.org/**'];
-async function interceptProvider(context) {
+async function interceptProvider(context, origin = BASE) {
+  await serveLocalBuild(context, LOCAL, origin);
   for (const pattern of YANDEX_ROUTES) await context.route(pattern, async route => {
     hits.push(route.request().url());
-    if (route.request().url().startsWith('https://mc.yandex.ru/metrika/tag.js?id=108779157')) {
+    if (route.request().url() === 'https://mc.yandex.ru/metrika/tag.js?id=108779157') {
       await route.fulfill({ status: 200, contentType: 'application/javascript', body: "(function(){var queue=window.ym&&window.ym.a||[];window.__gbMetrikaQueue=queue;window.__gbMetrikaInit=queue.find(function(args){return args[0]===108779157&&args[1]==='init'})?.[2]||null;var lifecycle=window.__gbProviderLifecycle={active:false,initCount:0,destructCount:0,autonomousEvents:0};queue.forEach(function(args){if(args[0]===108779157&&args[1]==='init'){lifecycle.active=true;lifecycle.initCount++;}});function provider(id,command){var args=Array.prototype.slice.call(arguments);if(id!==108779157)return;if(command==='destruct'){queue.push(args);if(lifecycle.active){lifecycle.destructCount++;if(typeof window.ym==='function')window.ym(108779157,'hit','during-destruct',{});lifecycle.active=false;}return;}if(lifecycle.active)queue.push(args);}window.ym=provider;window.__gbProviderEmit=function(){if(lifecycle.active){lifecycle.autonomousEvents++;return true;}return false;};})();" });
     } else await route.abort('blockedbyclient');
   });
@@ -67,7 +69,27 @@ const server = http.createServer((req, res) => {
   });
   await new Promise(resolve => server.listen(PORT, '127.0.0.1', resolve));
   try {
-    const appContext = await browser.newContext();
+    // A previous grant must never turn a preview or a legacy mirror into production traffic.
+    for (const origin of [LOCAL, 'https://fedormilovanov.github.io', 'https://preview.gospod-bog.ru', 'https://gospod-bog.ru.example.org', 'https://gospod-bog.ru:8443']) {
+      const preview = await browser.newContext({ serviceWorkers: 'block' });
+      await interceptProvider(preview, origin);
+      await preview.addInitScript(() => localStorage.setItem('gb.analytics-consent.v1',
+        JSON.stringify({ version: 1, analytics: true, webvisor: true })));
+      const page = await preview.newPage();
+      const [response, runtime] = await Promise.all([
+        page.goto(origin + '/about/', { waitUntil: 'load' }),
+        page.waitForResponse(r => new URL(r.url()).pathname === '/js/site-consent.js'),
+      ]);
+      assert.equal(runtime.status(), 200);
+      assert.equal(response.status(), 200);
+      assert.equal(await page.locator('script[data-gb-consent-runtime]').count(), 1);
+      assert.equal(await page.evaluate(() => typeof window.GBConsent), 'undefined', origin);
+      assert.equal(await page.locator('.gb-consent, .gb-consent__manage, script[data-gb-metrika]').count(), 0, origin);
+      assert.equal(hits.length, 0, origin + ' must not start a provider');
+      await preview.close();
+    }
+
+    const appContext = await browser.newContext({ serviceWorkers: 'block' });
     await interceptProvider(appContext);
     const appPage = await appContext.newPage();
     await appPage.goto(BASE + '/konfessii/russkij-baptizm/_app/', { waitUntil: 'domcontentloaded' });
@@ -84,7 +106,7 @@ const server = http.createServer((req, res) => {
 
     // Atlas regression: the first-visit consent region must stay at the page
     // level, not become an implicit child track inside its CSS Grid workspace.
-    const atlasContext = await browser.newContext({ viewport: { width: 1440, height: 950 } });
+    const atlasContext = await browser.newContext({ serviceWorkers: 'block', viewport: { width: 1440, height: 950 } });
     await interceptProvider(atlasContext);
     const atlasPage = await atlasContext.newPage();
     await atlasPage.goto(BASE + '/map/', { waitUntil: 'domcontentloaded' });
@@ -115,7 +137,7 @@ const server = http.createServer((req, res) => {
 
     // The runtime's fail-closed SSR recovery must also retain usable geometry
     // when the page-level banner is present on a compact viewport.
-    const atlasRecoveryContext = await browser.newContext({ viewport: { width: 390, height: 844 }, isMobile: true, hasTouch: true });
+    const atlasRecoveryContext = await browser.newContext({ serviceWorkers: 'block', viewport: { width: 390, height: 844 }, isMobile: true, hasTouch: true });
     await interceptProvider(atlasRecoveryContext);
     const atlasRecoveryPage = await atlasRecoveryContext.newPage();
     await atlasRecoveryPage.route('**/data/relations.compiled.json', route => route.fulfill({ status: 503, contentType: 'application/json', body: '{"error":"forced compiled relation failure"}' }));
@@ -137,7 +159,7 @@ const server = http.createServer((req, res) => {
     assert.ok(atlasRecovery.listLinks > 0, 'Atlas recovery keeps compiled-content links');
     await atlasRecoveryContext.close();
 
-    const context = await browser.newContext();
+    const context = await browser.newContext({ serviceWorkers: 'block' });
     await context.addInitScript(() => {
       const setItem = Storage.prototype.setItem;
       window.__gbNativeConsentSetItem = (key, value) => setItem.call(localStorage, key, value);
@@ -164,7 +186,7 @@ const server = http.createServer((req, res) => {
     await page.getByRole('button', { name: 'Underlying page control' }).click();
     assert.equal(await page.evaluate(() => window.__consentUnderlayClicked), true, 'page control at the former fixed-banner hit area remains clickable while consent is visible');
 
-    const quizContext = await browser.newContext({ viewport: { width: 390, height: 844 }, isMobile: true, hasTouch: true });
+    const quizContext = await browser.newContext({ serviceWorkers: 'block', viewport: { width: 390, height: 844 }, isMobile: true, hasTouch: true });
     await interceptProvider(quizContext);
     const quizPage = await quizContext.newPage();
     await quizPage.goto(BASE + '/articles/dzhon-gill-chast-1-chelovek/', { waitUntil: 'domcontentloaded' });
@@ -275,7 +297,7 @@ const server = http.createServer((req, res) => {
     }
     await printPage.close();
 
-    const appShellContext = await browser.newContext({ viewport: { width: 390, height: 844 }, isMobile: true, hasTouch: true });
+    const appShellContext = await browser.newContext({ serviceWorkers: 'block', viewport: { width: 390, height: 844 }, isMobile: true, hasTouch: true });
     await interceptProvider(appShellContext);
     const appShellPage = await appShellContext.newPage();
     const appShellHitBaseline = hits.length;
@@ -536,7 +558,7 @@ const server = http.createServer((req, res) => {
     }
 
     const acceptHitBaseline = hits.length;
-    const acceptContext = await browser.newContext();
+    const acceptContext = await browser.newContext({ serviceWorkers: 'block' });
     await interceptProvider(acceptContext);
     const acceptPage = await acceptContext.newPage();
     await acceptPage.goto(BASE + '/', { waitUntil: 'domcontentloaded' });
@@ -549,7 +571,7 @@ const server = http.createServer((req, res) => {
     await acceptContext.close();
 
     const storageFailureBaseline = hits.length;
-    const blockedStorage = await browser.newContext();
+    const blockedStorage = await browser.newContext({ serviceWorkers: 'block' });
     await blockedStorage.addInitScript(() => Object.defineProperty(window, 'localStorage', { configurable: true, get() { throw new Error('storage blocked'); } }));
     await interceptProvider(blockedStorage);
     const privatePage = await blockedStorage.newPage();
@@ -563,7 +585,7 @@ const server = http.createServer((req, res) => {
     assert.equal(await privatePage.evaluate(() => window.GBConsent.get().analytics), false, 'failed storage write remains denied in memory');
     assert.equal(hits.length, storageFailureBaseline, 'storage failure causes no provider request');
 
-    const throwingStorage = await browser.newContext();
+    const throwingStorage = await browser.newContext({ serviceWorkers: 'block' });
     await throwingStorage.addInitScript(() => {
       const setItem = Storage.prototype.setItem;
       const removeItem = Storage.prototype.removeItem;
@@ -587,7 +609,7 @@ const server = http.createServer((req, res) => {
     assert.equal(await throwingPage.locator('.gb-consent').isVisible(), true, 'failed durable refusal does not dismiss the consent UI');
     assert.match(await throwingPage.locator('.gb-consent__status').textContent(), /отказ действует в этой вкладке, но не сохранён/i, 'user is told that refusal is not durable');
 
-    const noOpStorage = await browser.newContext();
+    const noOpStorage = await browser.newContext({ serviceWorkers: 'block' });
     await noOpStorage.addInitScript(() => {
       const setItem = Storage.prototype.setItem;
       Storage.prototype.setItem = function (key, value) {
@@ -604,7 +626,7 @@ const server = http.createServer((req, res) => {
     assert.equal(noOpResult.sdk, 0, 'silent storage no-op cannot start analytics');
     assert.equal(hits.length, storageFailureBaseline, 'storage write failures cause no provider request');
 
-    const silentRevokeContext = await browser.newContext();
+    const silentRevokeContext = await browser.newContext({ serviceWorkers: 'block' });
     await silentRevokeContext.addInitScript(() => {
       const key = 'gb.analytics-consent.v1';
       const nativeSetItem = Storage.prototype.setItem;
@@ -649,7 +671,7 @@ const server = http.createServer((req, res) => {
 
     const mobileHitBaseline = hits.length;
     for (const viewport of [{ width: 320, height: 568 }, { width: 390, height: 844 }]) {
-      const mobileContext = await browser.newContext({ viewport, isMobile: true, hasTouch: true });
+      const mobileContext = await browser.newContext({ serviceWorkers: 'block', viewport, isMobile: true, hasTouch: true });
       await interceptProvider(mobileContext);
       const mobilePage = await mobileContext.newPage();
       await mobilePage.goto(BASE + '/', { waitUntil: 'domcontentloaded' });
@@ -689,7 +711,7 @@ const server = http.createServer((req, res) => {
       { path: '/articles/dzhon-gill-spravochnik/', width: 1120, height: 800, touch: false },
     ];
     for (const routeCase of routeCases) {
-      const routeContext = await browser.newContext({ viewport: { width: routeCase.width, height: routeCase.height }, isMobile: routeCase.touch, hasTouch: routeCase.touch });
+      const routeContext = await browser.newContext({ serviceWorkers: 'block', viewport: { width: routeCase.width, height: routeCase.height }, isMobile: routeCase.touch, hasTouch: routeCase.touch });
       await interceptProvider(routeContext);
       const routePage = await routeContext.newPage();
       await routePage.goto(BASE + routeCase.path, { waitUntil: 'domcontentloaded' });
@@ -734,7 +756,7 @@ const server = http.createServer((req, res) => {
         // fires (intercepted=false while the script loads 200). This contract
         // asserts no service-worker behavior, so block SW registration here
         // and keep the gate deterministic.
-        const coldContext = await browser.newContext({ viewport: { width: 1365, height: 900 }, serviceWorkers: 'block' });
+        const coldContext = await browser.newContext({ serviceWorkers: 'block', viewport: { width: 1365, height: 900 } });
         if (consentState === 'refusal') await coldContext.addInitScript(() => {
           localStorage.setItem('gb.analytics-consent.v1', JSON.stringify({ version: 1, analytics: false, webvisor: false }));
         });
@@ -783,7 +805,7 @@ const server = http.createServer((req, res) => {
         await coldPage.route(`**/${delayedScript}*`, async route => {
           delayedScriptIntercepted = true;
           releaseGate();
-          await new Promise(resolve => { releaseDelayedScript = async () => { await route.continue(); resolve(); }; });
+          await new Promise(resolve => { releaseDelayedScript = async () => { await route.fallback(); resolve(); }; });
         });
         await coldPage.goto(BASE + '/articles/novoe-serdce/', { waitUntil: 'domcontentloaded' });
         // A missing dynamic request must fail this scenario with actionable
@@ -879,7 +901,8 @@ const server = http.createServer((req, res) => {
 
     // Classic, keyboard, and touch remain independent controls: only actual
     // mouse movement outside the active term resets the mouse interaction.
-    const classicContext = await browser.newContext({ viewport: { width: 1365, height: 900 } });
+    const classicContext = await browser.newContext({ serviceWorkers: 'block', viewport: { width: 1365, height: 900 } });
+    await interceptProvider(classicContext);
     await classicContext.addInitScript(() => localStorage.setItem('gb.analytics-consent.v1', JSON.stringify({ version: 1, analytics: false, webvisor: false })));
     const classicPage = await classicContext.newPage();
     await classicPage.goto(BASE + '/articles/novoe-serdce/?reader-pilot=0', { waitUntil: 'domcontentloaded' });
@@ -894,7 +917,8 @@ const server = http.createServer((req, res) => {
     await classicPage.waitForFunction(() => document.querySelector('#gb-figure-v13 .if13-toggle')?.getAttribute('aria-pressed') === 'false');
     await classicContext.close();
 
-    const keyboardContext = await browser.newContext({ viewport: { width: 1365, height: 900 } });
+    const keyboardContext = await browser.newContext({ serviceWorkers: 'block', viewport: { width: 1365, height: 900 } });
+    await interceptProvider(keyboardContext);
     await keyboardContext.addInitScript(() => localStorage.setItem('gb.analytics-consent.v1', JSON.stringify({ version: 1, analytics: false, webvisor: false })));
     const keyboardPage = await keyboardContext.newPage();
     await keyboardPage.goto(BASE + '/articles/novoe-serdce/', { waitUntil: 'domcontentloaded' });
@@ -907,7 +931,8 @@ const server = http.createServer((req, res) => {
     assert.equal(await keyboardButton.getAttribute('aria-pressed'), 'false', 'keyboard Escape resets illustration');
     await keyboardContext.close();
 
-    const touchContext = await browser.newContext({ viewport: { width: 390, height: 844 }, isMobile: true, hasTouch: true });
+    const touchContext = await browser.newContext({ serviceWorkers: 'block', viewport: { width: 390, height: 844 }, isMobile: true, hasTouch: true });
+    await interceptProvider(touchContext);
     await touchContext.addInitScript(() => localStorage.setItem('gb.analytics-consent.v1', JSON.stringify({ version: 1, analytics: false, webvisor: false })));
     const touchPage = await touchContext.newPage();
     await touchPage.goto(BASE + '/articles/novoe-serdce/', { waitUntil: 'domcontentloaded' });

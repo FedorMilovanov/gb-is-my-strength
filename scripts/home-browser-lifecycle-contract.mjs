@@ -5,6 +5,7 @@ import fs from 'node:fs';
 import http from 'node:http';
 import path from 'node:path';
 import { chromium, webkit } from 'playwright';
+import { SITE_ORIGIN, serveLocalBuild } from './lib/metrika-fixture-core.mjs';
 import homeScrollTopDiagnostic from './lib/home-scroll-top-diagnostic.js';
 
 const ROOT = path.resolve(process.cwd());
@@ -725,7 +726,8 @@ async function assertBackToTopThreshold(page) {
   return traces;
 }
 
-async function runBrowser(browserName, browserType, baseUrl) {
+async function runBrowser(browserName, browserType, localBase) {
+  const baseUrl = SITE_ORIGIN;
   const launchOptions = { headless: false };
   if (browserName === 'chromium') {
     launchOptions.ignoreDefaultArgs = ['--disable-back-forward-cache'];
@@ -741,6 +743,7 @@ async function runBrowser(browserName, browserType, baseUrl) {
   });
   const externalServiceFixtures = [];
   const interceptedTags = new WeakSet();
+  await serveLocalBuild(context, localBase);
   await installExternalServiceFixtures(context, externalServiceFixtures, interceptedTags);
   // This contract verifies homepage lifecycle, not consent UX. Seed an explicit
   // grant so the consent-gated tag is exercised against the local provider fixture.

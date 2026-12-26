@@ -38,7 +38,7 @@ export const ASSET_VERSIONS = {
   'js/reader-state.js': 'b5ffaed9',
   'js/scroll-perf.js': '454d6f7b',
   'js/search.js': 'fa1a6938',
-  'js/site-consent.js': '04a77ada',
+  'js/site-consent.js': '1e14c87f',
   'js/site-utils.js': '0d89f0ab',
   'js/site.js': '72a0db03',
   'js/sw-register.js': '921dd6a2',

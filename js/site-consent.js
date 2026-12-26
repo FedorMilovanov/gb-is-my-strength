@@ -4,6 +4,9 @@
   // Consent has one document-level owner. Nested same-origin app shells inherit
   // the top-level decision and must not render duplicate UI or start another SDK.
   try { if (window.top !== window.self) return; } catch (_) { return; }
+  // Only the canonical HTTPS origin participates in consent or measurement.
+  // Never reuse a stored grant on local builds, previews or the historical Pages host.
+  if (location.origin !== 'https://gospod-bog.ru') return;
   var KEY = 'gb.analytics-consent.v1';
   var COUNTER = 108779157;
   var state = { analytics: false, webvisor: false };
