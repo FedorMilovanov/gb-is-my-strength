@@ -149,10 +149,19 @@ export async function serveLocalBuild(context, localBase, origin = SITE_ORIGIN) 
   await context.route('**/*', async route => {
     const url = new URL(route.request().url());
     if (url.origin !== origin) return route.abort('blockedbyclient');
-    const response = await route.fetch({
-      url: local.origin + url.pathname + url.search, maxRedirects: 0,
+    // Keep file I/O independent of the browser context. A navigation can close
+    // it with subresources still in flight, invalidating APIResponse.dispose().
+    const method = route.request().method();
+    if (method !== 'GET' && method !== 'HEAD') return route.abort('blockedbyclient');
+    const response = await fetch(local.origin + url.pathname + url.search, {
+      method, redirect: 'manual',
     });
-    try { await route.fulfill({ response }); }
-    finally { await response.dispose(); }
+    const headers = Object.fromEntries(response.headers);
+    delete headers['transfer-encoding'];
+    delete headers['content-encoding'];
+    delete headers['content-length'];
+    await route.fulfill({
+      status: response.status, headers, body: Buffer.from(await response.arrayBuffer()),
+    });
   });
 }
