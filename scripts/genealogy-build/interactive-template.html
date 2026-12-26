@@ -601,7 +601,8 @@ function selectNode(id){selected=id;refresh();const n=byId.get(id);
     <div class="dn">${n.ru}${n.heb?`<span class="dheb">${n.heb}</span>`:''}</div>
     ${n.translit?`<div class="dtr">${n.translit}</div>`:''}
     ${n.meaning?`<div class="dmean"><span class="k">Что значит имя</span>«${n.meaning}»</div>`:''}
-    ${n.forefather&&n.forefather.length?`<div class="dfore">Родоначальник: <b>${n.forefather.join(' › ')}</b></div>`:''}
+    ${n.forefather&&n.forefather.length?`<div class="dfore">${NATIONS?'Место в таблице Быт 10':'Родоначальник'}: <b>${n.forefather.join(' › ')}</b></div>`:''}
+    ${n.entityKind==='derived-origin'?'<p class="empty">Дополнительное указание происхождения, не отдельный элемент традиционного счёта 70.</p>':''}
     ${n.ident?`<div class="did">Отождествление: <b>${n.ident}</b></div>`:''}
     ${n.confidence?`<div class="dconf ${n.confidence}">${CONF[n.confidence]||n.confidence}</div>`:''}
     ${n.region?`<div class="dregion">Где жили: ${n.region}</div>`:''}
@@ -672,7 +673,7 @@ if(GRAPH.coverage){const cv=GRAPH.coverage;const rows=[['certain','#4f7a4a','д�
 
 // ---- start ----
 document.getElementById('stat').textContent = NATIONS
-  ? `Таблица народов · Быт 10 · ${GRAPH.counts.nations} народов · структура достоверна, отождествления честно размечены`
+  ? `Таблица народов · Быт 10 · ${GRAPH.counts.nations} традиционных записей + ${GRAPH.counts.derivedOrigins??0} указание происхождения · исторические отождествления отдельно`
   : `${nodes.length} узлов · ${GRAPH.families.length} семейств · демо-выборка из 3056 имён`;
 // scatter-in on load for a premium settle (unless reduced motion)
 if(!reduceMotion){for(const n of nodes){const a=Math.random()*6.283,d=90+Math.random()*120;n.x=n.homeX+Math.cos(a)*d;n.y=n.homeY+Math.sin(a)*d;}}
