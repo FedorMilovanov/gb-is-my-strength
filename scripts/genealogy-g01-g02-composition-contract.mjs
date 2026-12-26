@@ -35,7 +35,7 @@
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import path from 'node:path';
-import { fileURLToPath } from 'node:url';
+import { fileURLToPath, pathToFileURL } from 'node:url';
 
 assert.equal(process.argv.length, 2, 'Run without arguments against the current checkout');
 
@@ -61,7 +61,7 @@ for (const rel of [PERSONS, RELATIONS, ADAPTER, CONTRACT]) {
 const personsRaw = JSON.parse(fs.readFileSync(path.join(ROOT, PERSONS), 'utf8'));
 const persons = personsRaw.persons ?? personsRaw;
 const relations = readJson(RELATIONS);
-const { adaptPublishableGenealogy } = await import(path.join(ROOT, ADAPTER));
+const { adaptPublishableGenealogy } = await import(pathToFileURL(path.join(ROOT, ADAPTER)).href);
 
 // ---------------------------------------------------------------------------
 // Which constant does the owning contract assert?

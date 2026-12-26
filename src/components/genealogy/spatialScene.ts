@@ -732,10 +732,10 @@ export function buildAbrahamFamilyScene(
       { id: 'zebulun', x: 12, y: 898, tier: 7, icon: 'tribe-zebulun', note: 'Лия · 10-й сын' },
       { id: 'joseph', x: -176, y: 1060, tier: 8, icon: 'tribe-joseph', note: 'Рахиль · 11-й сын' },
       { id: 'benjamin', x: 12, y: 1060, tier: 8, icon: 'tribe-benjamin', note: 'Рахиль · 12-й сын' },
-      { id: 'dan', x: -176, y: 1222, tier: 9, icon: 'tribe-dan', note: 'Валла (v2-draft)' },
-      { id: 'naphtali', x: 12, y: 1222, tier: 9, icon: 'tribe-naphtali', note: 'Валла (v2-draft)' },
-      { id: 'gad', x: -176, y: 1384, tier: 10, icon: 'tribe-gad', note: 'Зелфа (v2-draft)' },
-      { id: 'asher', x: 12, y: 1384, tier: 10, icon: 'tribe-asher', note: 'Зелфа (v2-draft)' },
+      { id: 'dan', x: -176, y: 1222, tier: 9, icon: 'tribe-dan', note: 'Валла (на проверке)' },
+      { id: 'naphtali', x: 12, y: 1222, tier: 9, icon: 'tribe-naphtali', note: 'Валла (на проверке)' },
+      { id: 'gad', x: -176, y: 1384, tier: 10, icon: 'tribe-gad', note: 'Зелфа (на проверке)' },
+      { id: 'asher', x: 12, y: 1384, tier: 10, icon: 'tribe-asher', note: 'Зелфа (на проверке)' },
     ];
     const cardW = 164;
     const cardH = 88;
@@ -771,11 +771,11 @@ export function buildAbrahamFamilyScene(
       { id: 'joseph', x: 1416, y: 6, tier: 4, icon: 'tribe-joseph', note: 'Рахиль · Быт 30:24' },
       { id: 'benjamin', x: 1416, y: 102, tier: 4, icon: 'tribe-benjamin', note: 'Рахиль · Быт 35:18' },
       // Bilhah (2)
-      { id: 'dan', x: 1612, y: 6, tier: 4, icon: 'tribe-dan', note: 'Валла (v2-draft)' },
-      { id: 'naphtali', x: 1612, y: 102, tier: 4, icon: 'tribe-naphtali', note: 'Валла (v2-draft)' },
+      { id: 'dan', x: 1612, y: 6, tier: 4, icon: 'tribe-dan', note: 'Валла (на проверке)' },
+      { id: 'naphtali', x: 1612, y: 102, tier: 4, icon: 'tribe-naphtali', note: 'Валла (на проверке)' },
       // Zilpah (2)
-      { id: 'gad', x: 1808, y: 6, tier: 4, icon: 'tribe-gad', note: 'Зелфа (v2-draft)' },
-      { id: 'asher', x: 1808, y: 102, tier: 4, icon: 'tribe-asher', note: 'Зелфа (v2-draft)' },
+      { id: 'gad', x: 1808, y: 6, tier: 4, icon: 'tribe-gad', note: 'Зелфа (на проверке)' },
+      { id: 'asher', x: 1808, y: 102, tier: 4, icon: 'tribe-asher', note: 'Зелфа (на проверке)' },
     ];
     for (const c of coords) {
       const person = byId.get(c.id);
@@ -872,7 +872,7 @@ export function buildAbrahamFamilyScene(
           },
           {
             id: 'bilhah',
-            title: 'Валла (v2-draft)',
+            title: 'Валла (на проверке)',
             subtitle: 'Быт 30:3',
             draft: true,
             x: 1600,
@@ -884,7 +884,7 @@ export function buildAbrahamFamilyScene(
           },
           {
             id: 'zilpah',
-            title: 'Зелфа (v2-draft)',
+            title: 'Зелфа (на проверке)',
             subtitle: 'Быт 30:9',
             draft: true,
             x: 1796,
@@ -906,7 +906,7 @@ export function buildAbrahamFamilyScene(
             w: 300,
             h: 242,
             toneColorKey: 'patriarch',
-            extraNote: 'Дина (Быт 34) · вне 154-среза',
+            extraNote: 'Дина (Быт 34) · без карточки',
             sonIds: ['reuben', 'simeon', 'levi', 'judah', 'issachar', 'zebulun'],
           },
           {
@@ -923,7 +923,7 @@ export function buildAbrahamFamilyScene(
           },
           {
             id: 'bilhah',
-            title: 'Валла (v2-draft) → 2 сына',
+            title: 'Валла (на проверке) → 2 сына',
             subtitle: 'Служанка Рахили · Быт 30:3',
             draft: true,
             x: 22,
@@ -935,7 +935,7 @@ export function buildAbrahamFamilyScene(
           },
           {
             id: 'zilpah',
-            title: 'Зелфа (v2-draft) → 2 сына',
+            title: 'Зелфа (на проверке) → 2 сына',
             subtitle: 'Служанка Лии · Быт 30:9',
             draft: true,
             x: 268,
@@ -951,8 +951,8 @@ export function buildAbrahamFamilyScene(
     ? [
         { id: 'leah', title: 'Сыны Лии (6) · Быт 29:32–30:20', y: 604, toneColorKey: 'patriarch' },
         { id: 'rachel', title: 'Сыны Рахили (2) · Быт 30:24; 35:18', y: 1006, toneColorKey: 'messianic' },
-        { id: 'bilhah', title: 'Валла (v2-draft) · служанка Рахили', y: 1168, toneColorKey: 'luke', draft: true },
-        { id: 'zilpah', title: 'Зелфа (v2-draft) · служанка Лии', y: 1330, toneColorKey: 'matthew', draft: true },
+        { id: 'bilhah', title: 'Валла (на проверке) · служанка Рахили', y: 1168, toneColorKey: 'luke', draft: true },
+        { id: 'zilpah', title: 'Зелфа (на проверке) · служанка Лии', y: 1330, toneColorKey: 'matthew', draft: true },
       ]
     : [];
 
@@ -1134,7 +1134,7 @@ export function buildAbrahamFamilyScene(
     spousePairs,
     parentEdges,
     pendingNotes: [
-      'Агарь → Измаил, Хеттура, Дина, а также материнские связи Валлы и Зелфы (реф. №09) честно отмечены как v2-draft вне 154-среза.',
+      'Связи Агари и Измаила, Хеттуры, Дины, Валлы и Зелфы ещё проходят проверку.',
     ],
     compactLayout,
     landscapeLayout,

@@ -1030,6 +1030,25 @@ async function assertSingleGestureEdgePress(page, browserName, viewport) {
   await pendingPanel.waitFor({ state: 'detached' });
 }
 
+async function assertFamilyMiniatures(page) {
+  const portraits = await page.locator('[data-g09-miniature]').evaluateAll(nodes => nodes.map(node => {
+    const card = node.closest('[data-g09-family-person]');
+    const art = node.getBoundingClientRect();
+    const obscured = [...card.querySelectorAll('text')].filter(label => {
+      const text = label.getBoundingClientRect();
+      return text.right > art.left && text.left < art.right && text.bottom > art.top && text.top < art.bottom;
+    });
+    return { id: node.dataset.g09Miniature, owner: card.dataset.g09FamilyPerson,
+      visible: art.width > 0 && art.height > 0, obscured: obscured.map(el => el.textContent) };
+  }));
+  assert.deepEqual(portraits.map(p => p.id).sort(),
+    ['abram', 'bethuel', 'esau', 'isaac', 'jacob', 'leah', 'rachel', 'rebekah', 'sarah']);
+  for (const p of portraits) {
+    assert.equal(p.id, p.owner);
+    assert.ok(p.visible && !p.obscured.length, JSON.stringify(p));
+  }
+}
+
 async function assertFocusInteractions(page) {
   await page.getByRole('combobox', { name: 'Поиск по имени' }).fill('Исаак');
   await waitForViewportStable(page);
@@ -2371,6 +2390,7 @@ async function assertSpatialAtlasBrowserContract(browser, baseUrl, browserName =
       // Open Abraham Family (REF09) via quick cluster -> check all 21 persons (12 sons), zero relation-hit crossings, light & dark
       await page.locator('[data-g09-quick-cluster="abraham-descendants"]').click();
       await page.locator('[data-g09-scene="l1-abraham-family"]').waitFor({ state: 'visible' });
+      await assertFamilyMiniatures(page);
       const desktopAbrahamBoxes = await page.locator('[data-g09-family-person]').evaluateAll(els =>
         els.map(el => {
           const r = el.getBoundingClientRect();
@@ -2600,6 +2620,7 @@ async function assertSpatialAtlasBrowserContract(browser, baseUrl, browserName =
       await page.locator('[data-g09-quick-cluster="abraham-descendants"]').click();
       await page.locator('[data-g09-scene="l1-abraham-family"]').waitFor({ state: 'visible' });
       await page.waitForTimeout(80);
+      await assertFamilyMiniatures(page);
       const mobileAbrahamBoxes = await page.locator('[data-g09-family-person]').evaluateAll(els =>
         els.map(el => {
           const r = el.getBoundingClientRect();

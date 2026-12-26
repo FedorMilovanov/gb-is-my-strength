@@ -607,3 +607,55 @@ export function AbrahamCovenantVignette({ palette }: { palette: SpatialPalette }
     </g>
   );
 }
+
+// Editorial miniatures, deliberately symbolic. They carry no historical or
+// relationship data. Names, links and sources stay in the surrounding card.
+const mantle: Record<string, string> = {
+  abram: '#82522e', sarah: '#80514f', bethuel: '#5e6556',
+  isaac: '#345765', rebekah: '#486854', jacob: '#825b25',
+  esau: '#883b26', leah: '#615379', rachel: '#306663',
+};
+
+export function FamilyMiniature({ personId, x, y, size }: {
+  personId: string; x: number; y: number; size: number;
+}) {
+  const veil = ['sarah', 'rebekah', 'leah', 'rachel'].includes(personId);
+  const turned = ['sarah', 'rebekah', 'rachel', 'bethuel', 'esau'].includes(personId);
+  const elder = ['abram', 'bethuel', 'sarah'].includes(personId);
+  const cloth = mantle[personId] ?? '#635440';
+  const hair = elder ? '#e5d7b8' : personId === 'esau' ? '#80361f' : '#42332a';
+  return (
+    <g transform={`translate(${x} ${y}) scale(${size / 80})`} pointerEvents="none" aria-hidden="true"
+      data-g09-miniature={personId} strokeLinejoin="round" strokeLinecap="round">
+      <circle r="39" fill="#f3e5c4" stroke={cloth} strokeWidth="1.5" />
+      <circle r="35.5" fill="none" stroke="#ad8751" strokeDasharray="1 3" />
+      <g transform={turned ? 'scale(-1 1)' : undefined}>
+        <path d="M-23 23 Q-21 7 -20 -6 C-19 -37 11 -39 17 -17 L10 12 Q18 18 23 25 Q2 43 -23 23Z"
+          fill={cloth} stroke="#563b2a" strokeWidth="1.4" />
+        <path d="M-9 -16 Q-2 -26 12 -18 L15 -11 14 -6 20 2 15 4 15 8 12 13 5 14 2 22 -13 14Z"
+          fill="#dcac78" stroke="#5d3925" strokeWidth="1.6" />
+        <path d="M-8 -14 Q-5 -3 2 1 L9 1 4 11 0 15 -14 11Z" fill="#a36a44" opacity=".8" />
+        <path d="M5 -8 Q9 -11 13 -8 M7 -5 L11 -5 M8 6 L14 6" fill="none" stroke="#513122" strokeWidth="1.8" />
+        <path d="M0 -12 Q0 -3 5 -1 L-3 5 -9 -9Z" fill={hair} />
+        {veil ? (
+          <g>
+            <path d="M15 -15 C4 -29 -14 -8 -5 5 Q6 21 18 21 L13 27 Q-13 22 -18 7 C-26 -21 -3 -42 15 -20Z"
+              fill="#f4e3bf" stroke="#795439" strokeWidth="1.4" />
+            <path d="M-17 1 Q-16 -23 4 -23 M-15 6 Q-9 20 11 24" fill="none" stroke="#bd9150" strokeWidth="2" />
+            <circle cx="-2" cy="5" r="2.6" fill="#ffda74" stroke="#715229" />
+          </g>
+        ) : (
+          <g>
+            <path d="M-2 -4 Q1 3 10 3 L15 5 Q19 17 10 25 Q-6 18 -8 3Z" fill={hair} stroke="#583e2c" strokeWidth="1.5" />
+            <path d="M-1 6 Q0 12 8 18 M5 9 L11 16 M12 9 L13 13" fill="none"
+              stroke={elder ? '#987356' : '#b79469'} strokeWidth="1.3" />
+            <path d="M-19 -3 C-20 -32 2 -38 16 -18 Q-2 -19 -19 -3Z" fill={personId === 'esau' ? hair : '#f6e8c9'}
+              stroke="#6b4c36" strokeWidth="1.5" />
+            <path d="M-17 -11 Q-6 -22 13 -21" stroke={cloth} strokeWidth="3" fill="none" />
+          </g>
+        )}
+        <path d="M-23 23 Q-16 12 -11 10 L5 28 M-18 25 L-12 18 -5 28" stroke="#d4ae6c" strokeWidth="1.6" fill="none" />
+      </g>
+    </g>
+  );
+}

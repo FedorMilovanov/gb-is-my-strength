@@ -38,6 +38,7 @@ import {
   FitViewIcon,
   SparkStarIcon,
   SpatialIcon,
+  FamilyMiniature,
   JacobPatriarchPortrait,
   getSpatialPalette,
   type SpatialIconId,
@@ -2803,7 +2804,7 @@ export function SpatialAtlasView({
                         >
                           {motherReviewed
                             ? `Мать: ${son.scriptureMother}`
-                            : `${son.scriptureMother} (вне среза)`}
+                            : `${son.scriptureMother} (без карточки)`}
                         </text>
                       </g>
                     );
@@ -2821,7 +2822,7 @@ export function SpatialAtlasView({
                         Авраам и его семья
                       </text>
                       <text x="0" y="-17" textAnchor="middle" fill={palette.goldLo} fontSize="11.2" fontStyle="italic">
-                        Бытие 12–36 · 21 из {activeCluster?.admittedCount ?? 102} персон
+                        Бытие 12–36 · Четыре поколения
                       </text>
                     </g>
                   ) : abrahamScene.landscapeLayout ? (
@@ -2830,7 +2831,7 @@ export function SpatialAtlasView({
                         Авраам и его семья
                       </text>
                       <text x="206" y="-26" textAnchor="start" fill={palette.goldLo} fontSize="11.2" fontStyle="italic">
-                        Бытие 12–36 · 21 из {activeCluster?.admittedCount ?? 102} (Авраам → 12 сыновей)
+                        Бытие 12–36 · До двенадцати сыновей Иакова
                       </text>
                     </g>
                   ) : (
@@ -2839,7 +2840,7 @@ export function SpatialAtlasView({
                         Авраам и его семья
                       </text>
                       <text x="0" y="-63" textAnchor="middle" fill={palette.goldLo} fontSize="12" fontStyle="italic">
-                        Бытие 12–36 · фокусная сцена 21 из {activeCluster?.admittedCount ?? 102} персон (12 сыновей Иакова с реальной доказательностью)
+                        Бытие 12–36 · От Авраама и Сарры до двенадцати сыновей Иакова
                       </text>
                       <EditorialOrnament cx={0} y={-44} span={175} color={palette.gold} />
 
@@ -2895,7 +2896,7 @@ export function SpatialAtlasView({
                         Агарь → Измаил
                       </text>
                       <text x="-478" y="219" fill={palette.inkFaint} fontSize="10">
-                        Быт 16:1–16 · v2-draft
+                        Быт 16:1–16 · на проверке
                       </text>
 
                       <path
@@ -2921,7 +2922,7 @@ export function SpatialAtlasView({
                         Хеттура → Мадиам
                       </text>
                       <text x="274" y="83" fill={palette.inkFaint} fontSize="10">
-                        Быт 25:1–4 · v2-draft
+                        Быт 25:1–4 · на проверке
                       </text>
                     </g>
                   )}
@@ -3198,21 +3199,30 @@ export function SpatialAtlasView({
                           strokeWidth={activeId === item.person.id ? '2.6' : '1.8'}
                           filter="url(#g09-card-shadow)"
                         />
-                        <circle
-                          cx={item.x + item.w - (abrahamScene.compactLayout ? 19 : 22)}
-                          cy={item.y + (abrahamScene.compactLayout ? 22 : 23)}
-                          r={abrahamScene.compactLayout ? '11.5' : '13'}
-                          fill={palette.paper0}
-                          stroke={accent}
-                          strokeWidth="1.15"
-                        />
-                        <SpatialIcon
-                          id={item.icon}
-                          x={item.x + item.w - (abrahamScene.compactLayout ? 26.5 : 30)}
-                          y={item.y + (abrahamScene.compactLayout ? 14.5 : 15)}
-                          size={abrahamScene.compactLayout ? 15 : 16}
-                          color={accent}
-                        />
+                        {item.tier < (abrahamScene.compactLayout ? 5 : 4) ? (
+                          <FamilyMiniature personId={item.person.id}
+                            x={item.x + item.w - (abrahamScene.landscapeLayout ? 23 : 29)}
+                            y={item.y + (abrahamScene.landscapeLayout ? 23 : 30)}
+                            size={abrahamScene.landscapeLayout ? 36 : 46} />
+                        ) : (
+                          <g>
+                            <circle
+                              cx={item.x + item.w - (abrahamScene.compactLayout ? 19 : 22)}
+                              cy={item.y + (abrahamScene.compactLayout ? 22 : 23)}
+                              r={abrahamScene.compactLayout ? '11.5' : '13'}
+                              fill={palette.paper0}
+                              stroke={accent}
+                              strokeWidth="1.15"
+                            />
+                            <SpatialIcon
+                              id={item.icon}
+                              x={item.x + item.w - (abrahamScene.compactLayout ? 26.5 : 30)}
+                              y={item.y + (abrahamScene.compactLayout ? 14.5 : 15)}
+                              size={abrahamScene.compactLayout ? 15 : 16}
+                              color={accent}
+                            />
+                          </g>
+                        )}
                         <text
                           x={item.x + (abrahamScene.compactLayout ? 10 : 12)}
                           y={item.y + (abrahamScene.compactLayout ? 29 : abrahamScene.landscapeLayout ? 25 : 26)}
@@ -3231,7 +3241,7 @@ export function SpatialAtlasView({
                             fill={palette.inkSoft}
                             fontSize={abrahamScene.compactLayout ? '11.8' : abrahamScene.landscapeLayout ? '10.6' : '10.5'}
                           >
-                            {compactSvgLabel(item.note, abrahamScene.compactLayout || abrahamScene.landscapeLayout ? 19 : 24)}
+                            {compactSvgLabel(item.note, item.tier >= (abrahamScene.compactLayout ? 5 : 4) ? 19 : abrahamScene.compactLayout ? 14 : 18)}
                           </text>
                         )}
                         <text
@@ -3262,10 +3272,10 @@ export function SpatialAtlasView({
                   {abrahamScene.compactLayout ? (
                     <g data-g09-family-footnote>
                       <text x="0" y="1502" textAnchor="middle" fill={palette.inkSoft} fontSize="11.2" fontStyle="italic">
-                        Агарь, Измаил, Валла, Зелфа и Дина (реф. №09) пока вне
+                        Для Агари, Измаила, Валлы, Зелфы и Дины
                       </text>
                       <text x="0" y="1520" textAnchor="middle" fill={palette.inkSoft} fontSize="11.2" fontStyle="italic">
-                        сертифицированного 154-среза и здесь не домысливаются.
+                        отдельные карточки ещё не подготовлены.
                       </text>
                     </g>
                   ) : abrahamScene.landscapeLayout ? (
@@ -3290,7 +3300,7 @@ export function SpatialAtlasView({
                           {branchScene.cluster.label}
                         </text>
                         <text x="0" y="-22" textAnchor="start" fill={palette.goldLo} fontSize="11.2" fontStyle="italic">
-                          {branchScene.cluster.subtitle} · {branchScene.cards.length} в срезе
+                          {branchScene.cluster.subtitle} · На схеме — {branchScene.cards.length}
                         </text>
                       </>
                     ) : (
@@ -3313,7 +3323,7 @@ export function SpatialAtlasView({
                           fontSize="11.5"
                           fontStyle="italic"
                         >
-                          {branchScene.cluster.subtitle} · {branchScene.cards.length} в срезе
+                          {branchScene.cluster.subtitle} · На схеме — {branchScene.cards.length}
                         </text>
                       </>
                     )}
@@ -3499,7 +3509,7 @@ export function SpatialAtlasView({
             </div>
             {sceneLevel === 'l0' && (
               <div className="g09-stage-footnote" data-g09-unpopulated-footnote="stage">
-                <strong>Вне 154-среза:</strong>{' '}
+                <strong>Пока без карточек</strong>{' '}
                 {UNPOPULATED_DRAFT_CLUSTERS.map(item => `${item.label} (${item.ref})`).join(' · ')}
               </div>
             )}
@@ -3820,7 +3830,7 @@ export function SpatialAtlasView({
             </div>
 
             <div className="g09-draft-footnote" data-g09-unpopulated-footnote>
-              <strong>Группы вне текущего 154-среза:</strong>{' '}
+              <strong>Разделы в работе</strong>{' '}
               {UNPOPULATED_DRAFT_CLUSTERS.map(item => `${item.label} (${item.ref})`).join(' · ')}
             </div>
           </aside>

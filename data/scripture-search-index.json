@@ -14,11 +14,11 @@
     "manifestItems": 106,
     "indexedRoutes": 105,
     "scannedSourceFiles": 572,
-    "references": 1398,
-    "occurrences": 3573,
+    "references": 1401,
+    "occurrences": 3576,
     "canonicalTextRecords": 148,
-    "referencesWithoutCanonicalText": 1250,
-    "chapterRanges": 45,
+    "referencesWithoutCanonicalText": 1253,
+    "chapterRanges": 46,
     "manifestOccurrences": 32,
     "kartyHubOccurrences": 1,
     "nonBiblicalLookalikesExcluded": 2
@@ -2227,6 +2227,36 @@
       ]
     },
     {
+      "id": "bytie:12–25",
+      "bookId": "bytie",
+      "testament": "OT",
+      "key": "12–25",
+      "kind": "chapter-range",
+      "label": "Бытие 12–25",
+      "canonicalText": null,
+      "canonicalSource": null,
+      "occurrences": [
+        {
+          "url": "/rodosloviye/",
+          "title": "Родословие от Адама до Христа",
+          "context": "Весь атлас От Адама до Христа Семья Авраама Быт. 12–25 Двенадцать колен Быт. 49 Дом Давида 1 Пар. 3",
+          "anchor": null,
+          "raw": "Быт. 12–25",
+          "topics": [
+            "Авраам",
+            "Адам",
+            "Библейские инструменты",
+            "генеалогия",
+            "Давид",
+            "Иисус Христос",
+            "родословие"
+          ],
+          "sourceOwner": "src/components/rodosloviye/RodosloviyeBody.astro",
+          "sourceKind": "astro-source"
+        }
+      ]
+    },
+    {
       "id": "bytie:12:1",
       "bookId": "bytie",
       "testament": "OT",
@@ -4310,6 +4340,36 @@
           ],
           "sourceOwner": "src/content/articles/podrostok-za-kadrom-roditelyam-posle-razoblacheniya.mdx",
           "sourceKind": "mdx-source"
+        }
+      ]
+    },
+    {
+      "id": "bytie:49",
+      "bookId": "bytie",
+      "testament": "OT",
+      "key": "49",
+      "kind": "chapter",
+      "label": "Бытие 49",
+      "canonicalText": null,
+      "canonicalSource": null,
+      "occurrences": [
+        {
+          "url": "/rodosloviye/",
+          "title": "Родословие от Адама до Христа",
+          "context": "Семья Авраама Быт. 12–25 Двенадцать колен Быт. 49 Дом Давида 1 Пар. 3",
+          "anchor": null,
+          "raw": "Быт. 49",
+          "topics": [
+            "Авраам",
+            "Адам",
+            "Библейские инструменты",
+            "генеалогия",
+            "Давид",
+            "Иисус Христос",
+            "родословие"
+          ],
+          "sourceOwner": "src/components/rodosloviye/RodosloviyeBody.astro",
+          "sourceKind": "astro-source"
         }
       ]
     },
@@ -9668,6 +9728,36 @@
             "Служение"
           ],
           "sourceOwner": "src/components/article-pilots/antisovetov/AntisovetovBody.astro",
+          "sourceKind": "astro-source"
+        }
+      ]
+    },
+    {
+      "id": "1paralipomenon:3",
+      "bookId": "1paralipomenon",
+      "testament": "OT",
+      "key": "3",
+      "kind": "chapter",
+      "label": "1 Паралипоменон 3",
+      "canonicalText": null,
+      "canonicalSource": null,
+      "occurrences": [
+        {
+          "url": "/rodosloviye/",
+          "title": "Родословие от Адама до Христа",
+          "context": "Двенадцать колен Быт. 49 Дом Давида 1 Пар. 3 Как работать с раздело",
+          "anchor": null,
+          "raw": "1 Пар. 3",
+          "topics": [
+            "Авраам",
+            "Адам",
+            "Библейские инструменты",
+            "генеалогия",
+            "Давид",
+            "Иисус Христос",
+            "родословие"
+          ],
+          "sourceOwner": "src/components/rodosloviye/RodosloviyeBody.astro",
           "sourceKind": "astro-source"
         }
       ]
