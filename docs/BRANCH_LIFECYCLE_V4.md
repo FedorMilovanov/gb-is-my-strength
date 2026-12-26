@@ -127,6 +127,22 @@ Preserved as evidence: predecessor PR #2541 is closed and its branch remains int
 
 Final predecessor disposition: `SUPERSEDED_VERIFIED`.
 
+### 2026-12-21 — Gill W57 desktop/mobile follow-up stacked on Reader predecessor
+
+Predecessor PR and observed head SHA: #2525 / `7fd57bba81f1bdf2329fd9a54ba673fdead7a05b` (`lane/system-reader-selection-safety-20261210`). The predecessor remains OPEN, Draft/HOLD.
+
+Successor PR and handoff head SHA: #2583 / `ca45f0d3caf0a240e7d3aefb3b67641762d2aa18` (`arena/f4bdf44c-gb-is-my-strength`), stacked on the exact predecessor branch. PR #2583 is OPEN and Draft; it does not replace or close #2525.
+
+Unique predecessor material: the observed 38-path Reader/W57 implementation delta (route-gated static desktop delivery and rollback, source-backed ARGON composition and annotation behavior, shared native/mobile Reader chrome and quiz ownership, supporting accessibility/runtime changes, cache/version alignment, contracts and browser evidence scripts). At the transfer boundary this was 1,298 insertions and 291 deletions against `c0200e456a509fc445cf3243c86ef641698e2123`.
+
+Transferred: preserved the real W57 desktop implementation on eligible Reader routes and native Gill mobile at the 1121px boundary; this follow-up aligns Gill Search/Save/Analytics quiz behavior, accessible question count, library book glyph, and owned regression contracts. Current production-like build confirmed W57 at 1188/1440 and native mobile at 390, with no horizontal overflow or first-party page errors. Generated `dist` and the unrelated MAX SOLO handoff file were not committed.
+
+Rejected with reason: no accepted visual target was rejected; the user's 19071 W57 desktop and 19062 mobile previews are the visual/source references. No blanket route enrollment is accepted; protected/excluded routes remain governed by the canonical route contract.
+
+Preserved as evidence: PR #2525 and its predecessor branch remain intact. PR #2583 is stacked on #2525 and remains Draft/HOLD. Chromium W57 and Gill checks passed locally; WebKit executable and owner visual sign-off remain outstanding. Do not merge either PR or close #2525 until the required exact-head browser matrix and owner acceptance are recorded.
+
+Final predecessor disposition: `ACTIVE_OR_IN_FLIGHT`; PR #2583 is a successor follow-up but does not yet replace the predecessor.
+
 ## 8. Decomposition signals
 
 Split a change when it contains independently mergeable or reversible units, unrelated purposes, different owners, or mixed product and governance/workflow changes.

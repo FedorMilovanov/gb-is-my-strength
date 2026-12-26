@@ -2,25 +2,75 @@
 // Browser QA of exact W57 opt-in pilot. No live site writes.
 import assert from 'node:assert/strict';
 import {spawn,execFileSync} from 'node:child_process';
-import {mkdir,writeFile} from 'node:fs/promises';
+import {mkdir,writeFile,readdir,readFile} from 'node:fs/promises';
 import {createRequire} from 'node:module';
 import {createHash} from 'node:crypto';
 import {resolve,dirname} from 'node:path';
 import {fileURLToPath} from 'node:url';
 import {setTimeout as delay} from 'node:timers/promises';
-import {chromium,webkit} from 'playwright';
+import {chromium,firefox,webkit} from 'playwright';
 
 const ROOT=resolve(dirname(fileURLToPath(import.meta.url)),'..');
 const require=createRequire(import.meta.url);
-const OUT=resolve(ROOT,'reports/reader-w57-visual');
+const OUT=resolve(ROOT,process.env.GB_READER_W57_VISUAL_OUT||'reports/reader-w57-visual-qa');
 const BASE='http://127.0.0.1:19061';
 const TESTED_SHA=execFileSync('git',['rev-parse','HEAD'],{cwd:ROOT,encoding:'utf8'}).trim();
-const REPORT={sha:TESTED_SHA,environmentSha:process.env.GITHUB_SHA||null,scenes:[],findings:[],failures:[]};
-let server,chrome,safari;
+const EXPECTED_CAPTURE_NAMES=[
+ 'desktop-1280.jpg',
+ 'desktop-1280-settings.jpg',
+ 'desktop-1366.jpg',
+ 'desktop-1366-settings.jpg',
+ 'desktop-1440.jpg',
+ 'desktop-1440-settings.jpg',
+ 'desktop-1920.jpg',
+ 'desktop-1920-settings.jpg',
+ 'desktop-annotations.jpg',
+ 'desktop-dark.jpg',
+ 'desktop-folded.jpg',
+ 'desktop-glossary-visible.jpg',
+ 'desktop-lime-highlight.jpg',
+ 'desktop-sage-highlight.jpg',
+ 'desktop-saved-note.jpg',
+ 'desktop-selection.jpg',
+ 'desktop-firefox-1121.jpg',
+ 'desktop-firefox-1440.jpg',
+ 'desktop-webkit-1121.jpg',
+ 'desktop-webkit-1440.jpg',
+ 'gill-mobile-chromium-320.jpg',
+ 'gill-mobile-chromium-390.jpg',
+ 'gill-mobile-firefox-320.jpg',
+ 'gill-mobile-firefox-390.jpg',
+ 'gill-mobile-webkit-320.jpg',
+ 'gill-mobile-webkit-390.jpg',
+ 'native-1120.jpg',
+ 'other-article.jpg',
+ 'pilot-1121.jpg',
+ 'tablet-768.jpg'
+].sort();
+const REPORT={sha:TESTED_SHA,environmentSha:process.env.GB_READER_EXPECTED_SHA||null,
+ githubEventSha:process.env.GITHUB_SHA||null,scenes:[],findings:[],failures:[],screenshots:[]};
+let server,chrome,fox,safari;
 await mkdir(OUT,{recursive:true});
 async function snap(page,name){
- const buf=await page.screenshot({path:resolve(OUT,name+'.jpg'),type:'jpeg',quality:48,animations:'disabled'});
+ const file=name+'.jpg';
+ assert.ok(EXPECTED_CAPTURE_NAMES.includes(file),'unexpected screenshot '+file);
+ assert.ok(!REPORT.screenshots.some(s=>s.file===file),'duplicate screenshot '+file);
+ const buf=await page.screenshot({path:resolve(OUT,file),type:'jpeg',quality:48,animations:'disabled'});
+ REPORT.screenshots.push({file,bytes:buf.length,sha256:createHash('sha256').update(buf).digest('hex')});
  console.log('W57_IMAGE_BEGIN::'+name+'::'+buf.toString('base64')+'::W57_IMAGE_END');
+}
+// A passing run must carry the complete, freshly captured evidence corpus.
+async function verifyCaptureCorpus(){
+ if(process.env.GB_READER_EXPECTED_SHA)assert.equal(TESTED_SHA,process.env.GB_READER_EXPECTED_SHA,'wrong checkout');
+ const actual=(await readdir(OUT)).filter(n=>n.endsWith('.jpg')).sort();
+ assert.deepEqual(actual,EXPECTED_CAPTURE_NAMES,'missing or unexpected screenshot file');
+ assert.deepEqual(REPORT.screenshots.map(s=>s.file).sort(),EXPECTED_CAPTURE_NAMES,'capture list incomplete or duplicated');
+ for(const item of REPORT.screenshots){
+  const buf=await readFile(resolve(OUT,item.file));
+  assert.ok(buf.length>4&&buf[0]===0xff&&buf[1]===0xd8&&buf.at(-2)===0xff&&buf.at(-1)===0xd9,'invalid JPEG '+item.file);
+  assert.equal(buf.length,item.bytes,'screenshot length changed '+item.file);
+  assert.equal(createHash('sha256').update(buf).digest('hex'),item.sha256,'screenshot hash changed '+item.file);
+ }
 }
 // Authored identity; a generated search ordinal is not a stable fixture.
 const SALTERS_PARAGRAPH='article.article-body > h3#sec-trinity + p.reveal';
@@ -63,6 +113,8 @@ function observeDesktopDelivery(page){
 async function scene(browser,name,path,width,height){
  const context=await browser.newContext({viewport:{width,height},deviceScaleFactor:1,
   hasTouch:width<600,isMobile:width<600,locale:'ru-RU',reducedMotion:'reduce'});
+ // Use the same external counter isolation as the desktop fallback scenarios.
+ await context.route(/^https:\/\/mc\.yandex\.(?:ru|com)\//i,route=>route.fulfill({status:200,body:''}));
  const page=await context.newPage(),errors=[],delivery=observeDesktopDelivery(page);
  page.on('pageerror',e=>errors.push(String(e).slice(0,350)));
  let response;
@@ -110,6 +162,84 @@ async function scene(browser,name,path,width,height){
  }
  return{context,page,item};
 }
+// Summary ownership is independent of the runtime's slot resolver: fixed
+// real article fixtures and their no-JS authored DOM are the oracle.
+async function summaryOwnershipChecks(browser,engine){
+ const fixtures=[
+  ['novoe-serdce',7,'HEADER'],['kak-menyaetsya-serdce',5,'HEADER'],
+  ['dzhon-gill-chast-2-uchenyi',0,null],['20-antisovetov-pastoru',5,'ARTICLE']
+ ];
+ const readAuthored=()=>[...document.querySelectorAll('main .summary-card')].map(e=>({
+  parent:e.parentElement.tagName,id:e.id,
+  items:[...e.querySelectorAll('li')].map(x=>x.textContent.trim()),
+  links:[...e.querySelectorAll('a')].map(a=>[a.textContent.trim(),a.getAttribute('href')])
+ }));
+ REPORT.summaryOwnership??=[];
+ for(const [slug,count,parent] of fixtures){
+  await safe(engine+'-summary-'+slug,async()=>{
+   const path='/articles/'+slug+'/?reader-pilot=1&paper=space';
+   const native=await browser.newContext({javaScriptEnabled:false,viewport:{width:1440,height:900},serviceWorkers:'block'});
+   let expected;
+   try{const p=await native.newPage();assert.equal((await p.goto(BASE+path)).status(),200);
+    expected=await p.evaluate(readAuthored);
+    assert.equal(expected.length,count?1:0,'authored fixture drift');
+    if(count){assert.equal(expected[0].parent,parent);assert.equal(expected[0].items.length,count);}
+   }finally{await native.close();}
+   const context=await browser.newContext({viewport:{width:1440,height:900},serviceWorkers:'block',reducedMotion:'reduce'});
+   try{const p=await context.newPage(),errors=[];p.on('pageerror',e=>errors.push(String(e)));
+    assert.equal((await p.goto(BASE+path,{waitUntil:'domcontentloaded'})).status(),200);
+    await p.waitForFunction(()=>window.__NP_UNIVERSAL_PREVIEW__?.ready===true,null,{timeout:15000});
+    const actual=await p.evaluate(readAuthored);
+    assert.deepEqual(actual,expected,'authored summary parent, ID, theses and links must survive');
+    const state=await p.evaluate(()=>{
+     const cards=[...document.querySelectorAll('main .summary-card')],generated=[...document.querySelectorAll('details.np-u-central-overview')],toc=[...document.querySelectorAll('nav.np-u-central-contents')],r=e=>e?.getBoundingClientRect();
+     return {generated:generated.length,fragments:generated[0]?.querySelectorAll('li').length||0,tocs:toc.length,
+      tocParent:toc[0]?.parentElement.tagName,targets:toc[0]?[...toc[0].querySelectorAll('a[href^="#"]')].map(a=>({href:a.getAttribute('href'),exists:!!document.getElementById(a.getAttribute('href').slice(1))})):[],
+      markers:cards.map(c=>c.dataset.npUCentralOverview),visible:cards.every(c=>r(c).width>0&&r(c).height>0),
+      dx:cards.length&&toc.length?Math.abs(r(cards[0]).x-r(toc[0]).x):null,
+      dw:cards.length&&toc.length?Math.abs(r(cards[0]).width-r(toc[0]).width):null,overflow:document.documentElement.scrollWidth>innerWidth+1};
+    });
+    REPORT.summaryOwnership.push({engine,slug,expected:count,...state,errors});
+    assert.equal(state.generated,count?0:1,'fallback only in absence of authored canonical summary');
+    assert.equal(state.fragments,count?0:6);
+    assert.equal(state.tocs,1);assert.notEqual(state.tocParent,'HEADER');
+    assert.ok(state.targets.length>0&&state.targets.every(t=>t.exists),'TOC links must resolve');
+    if(count){assert.deepEqual(state.markers,['authored']);assert.equal(state.visible,true);assert.ok(state.dx<1&&state.dw<1,'summary/TOC alignment');}
+    assert.equal(state.overflow,false);assert.deepEqual(errors,[]);
+   }finally{await context.close();}
+  });
+ }
+}
+
+// The same owner-approved W57 rail must remain visible from 1121px onward.
+// A centered text box is insufficient: compare the ink in the rendered pill.
+async function seriesChrome(page){
+ await page.evaluate(()=>document.fonts.ready);
+ const rail=page.locator('.gbs2-world > .gbs-rail[data-reader-integrated-rail="series"]');
+ await rail.waitFor({state:'visible',timeout:4000});
+ assert.equal(await page.locator('#npUOutline').isVisible(),false,'duplicate series outline');
+ for(const selector of ['.gbs2-rprogress','#gbs2Toc','#railSettingsBtn','[data-reader-rail-toggle]']){
+  assert.equal(await rail.locator(selector).isVisible(),true,'missing native series control '+selector);
+ }
+ const [box,paper,play]=await Promise.all([rail.boundingBox(),page.locator('main.np-u-reader-main').boundingBox(),
+  page.locator('.gbs-theme-corner .gbs-rail-playwrap:visible').boundingBox()]);
+ assert.ok(box.width>=290&&box.x+box.width<=paper.x+1,'rail must not cover the paper');
+ assert.ok(Math.abs(paper.x+paper.width/2-page.viewportSize().width/2)<=2,'paper remains centered');
+ const badge=page.locator('.gbs-theme-corner .gbs-rail-spdbadge:visible');
+ const rect=await badge.boundingBox();
+ assert.ok(rect.x>=play.x+play.width/2+7&&rect.x+rect.width<=page.viewportSize().width,'rate overlaps Play or runs off screen');
+ const {width,height,data}=require('pngjs').PNG.sync.read(await badge.screenshot({animations:'disabled'}));
+ let first=height,last=-1;
+ for(let y=1;y<height-1;y++)for(let x=4;x<width-4;x++){
+  if(data[4*(y*width+x)]>150){first=Math.min(first,y);last=Math.max(last,y);}
+ }
+ const bottom=height-1-last;
+ assert.ok(last>first&&first>=2&&bottom>=2&&Math.abs(first-bottom)<=2,
+  'rate ink must be vertically centered '+JSON.stringify({first,bottom,width,height}));
+ return {railWidth:box.width,paperLeft:paper.x,rateInsets:[first,bottom]};
+}
+
+
 // Canonical ReaderState drives the W57 visual section in both real engines.
 // Probe the leading edge of actual interior article sections, then reverse
 // direction; at the old 30% viewport threshold these assertions were red.
@@ -131,9 +261,77 @@ async function sectionFollowChecks(browser,name){
  const {page,item}=s;
  try{
   await page.waitForFunction(()=>window.ReaderState?.getSnapshot()&&window.__NP_UNIVERSAL_PREVIEW__?.ready);
+  await page.evaluate(()=>window.__NP_UNIVERSAL_PREVIEW__.openResearchForAnnotation());
+  await page.waitForFunction(()=>!document.body.classList.contains('np-u-hide-right'));
+  const spacing=await page.evaluate(()=>{
+   const root=document.querySelector('#npUResearch .np-u-right-scroll');
+   const cards=[...root.querySelectorAll('#npW57NotesDetails,.np-u-research-module')].filter(el=>el.getClientRects().length);
+   return {supplemental:cards.some(el=>el.dataset.npUModule==='sources'),
+    gaps:cards.slice(1).map((el,i)=>el.getBoundingClientRect().top-cards[i].getBoundingClientRect().bottom)};
+  });
+  assert.ok(spacing.supplemental,'fixture must include supplemental sources');
+  assert.ok(spacing.gaps.length>1&&spacing.gaps.every(g=>Math.abs(g-9)<1),
+   'research stack gaps, including notes and sources: '+JSON.stringify(spacing));
+  item.researchStackSpacing=spacing;
   const actual=await page.evaluate(()=>window.__NP_UNIVERSAL_PREVIEW__.groups.map(g=>g.id));
   assert.deepEqual(actual,fixture.groups,'major groups must match authored source exactly');
   if(fixture.suffix==='herm')assert.ok(actual.slice(1,-1).length>=2,'expected multiple interior visual groups');
+  if(fixture.suffix==='gill'){
+   // Crossing 1121 reloads the document. Check the real native owner,
+   // then reacquire the desktop rail after remount before testing identity.
+   for(const width of [1120,1121]){
+    await Promise.all([
+     page.waitForEvent('domcontentloaded',{timeout:15000}),
+     page.setViewportSize({width,height:900})
+    ]);
+    if(width===1120){
+     await page.locator('.mobile-top-bar [data-gill-marginalia-open]').waitFor({state:'visible'});
+     assert.equal(await page.locator('.gbs-rail[data-reader-integrated-rail="series"]').isVisible(),false);
+     assert.equal(await page.locator('#npUFollowToggle,#npUHistoryButton,#npUOutline,.np-u-narrow-series-actions').count(),0);
+     assert.equal(await page.evaluate(()=>document.body.classList.contains('np-w57-ready')),false);
+    }else{
+     await page.waitForFunction(()=>document.body.classList.contains('np-w57-ready')&&
+      window.ReaderState?.getSnapshot()&&window.__NP_UNIVERSAL_PREVIEW__?.ready&&window.__NP_W57_ANNOTATIONS__?.ready);
+     await page.evaluate(()=>window.__NP_UNIVERSAL_PREVIEW__.openResearchForAnnotation());
+     await page.locator('#npUFollowToggle').waitFor({state:'visible'});
+    }
+   }
+   const rail=await page.locator('.gbs-rail[data-reader-integrated-rail="series"]').elementHandle();
+   item.followHistoryChecks=[];
+   for(const width of [1121,1199,1200,1280,1359,1360,1366,fixture.width]){
+    await page.setViewportSize({width,height:900});
+    await page.waitForFunction(({width})=>{
+     const el=document.querySelector('.gbs-rail[data-reader-integrated-rail="series"]');
+     if(!el)return false;
+     const rect=el.getBoundingClientRect(),style=getComputedStyle(el);
+     const visible=style.display!=='none'&&style.visibility!=='hidden'&&rect.width>=290;
+     return visible;
+    },{width},{timeout:3000});
+    assert.equal(await page.locator('.np-u-narrow-series-actions').count(),0,'W57 must never create a second midrange action slot at '+width+'px');
+    assert.ok(await rail.evaluate(el=>el.isConnected&&el.contains(document.querySelector('#railSettingsBtn'))&&
+     el.contains(document.querySelector('.gbs2-rprogress'))),'desktop rail must retain native controls');
+    const [follow,history]=await Promise.all([
+     page.locator('#npUFollowToggle').boundingBox(),page.locator('#npUHistoryButton').boundingBox()
+    ]);
+    assert.ok(follow&&history,'follow status and History action must remain visible at '+width+'px');
+    const overlap=Math.max(0,Math.min(follow.x+follow.width,history.x+history.width)-Math.max(follow.x,history.x))*
+     Math.max(0,Math.min(follow.y+follow.height,history.y+history.height)-Math.max(follow.y,history.y));
+    item.followHistoryChecks.push({width,overlapPx2:overlap,follow,history});
+    assert.ok(overlap<=0.5,'follow status overlaps History action at '+width+'px: '+JSON.stringify({follow,history,overlap}));
+   }
+   // The owner-approved W57 integrated series rail starts at 1121px.
+   await page.setViewportSize({width:1121,height:900});
+   await page.waitForFunction(()=>{
+    const el=document.querySelector('.gbs2-world > .gbs-rail[data-reader-integrated-rail="series"]');
+    const rect=el?.getBoundingClientRect(),style=el&&getComputedStyle(el);
+    return !!rect&&rect.width>=290&&style.display!=='none'&&style.visibility!=='hidden';
+   },null,{timeout:5000});
+   const toggle=page.locator('.gbs-rail [data-reader-rail-toggle]');
+   await toggle.click();
+   await page.waitForSelector('.gbs-rail.reader-integrated-rail--compact .np-u-roman-shortcut:visible',{timeout:3000});
+   await toggle.click();
+   await page.waitForSelector('.gbs-rail:not(.reader-integrated-rail--compact) #gbs2Toc:visible',{timeout:3000});
+  }
   const {first,last,firstGroup,lastGroup}=fixture;
   const scrollToSection=async id=>{
    const y=await page.evaluate(id=>{
@@ -160,7 +358,15 @@ async function sectionFollowChecks(browser,name){
     // chapter label. The visible thought-module summary now owns the numeral.
     const legacy=document.querySelector('#npUFollowChapter');
     const summary=document.querySelector('#npUSectionHost [data-np-u-module="section"] > details > summary');
-    return link?.dataset.npUGoto===id&&link.getClientRects().length>0&&
+    // When pinned, the research group stays fixed but the native reading
+    // marker must continue to track the visible article in both directions.
+    const toc=document.querySelector('.gbs-rail #gbs2Toc');
+    const state=window.ReaderState.getSnapshot();
+    const current=toc?.querySelectorAll('a[aria-current="location"]');
+    const visibleOwner=toc ? toc.getClientRects().length>0&&current.length===1&&
+     (state.phase==='before-content'||current[0].hash==='#'+state.sectionId)
+     : link?.getClientRects().length>0;
+    return link?.dataset.npUGoto===id&&visibleOwner&&
      legacy?.hidden&&legacy.textContent==='Раздел '+group.roman&&
      summary?.getClientRects().length>0&&
      summary.textContent.replace(/\s+/g,' ').includes(group.roman+' / '+window.__NP_UNIVERSAL_PREVIEW__.groups.length);
@@ -192,8 +398,18 @@ async function nativeChecks(sample) {
  const state=await page.evaluate(()=>{
   const bar=document.querySelector('.mobile-top-bar');
   const play=document.querySelector('.reader-mobile-play');
-  const r=bar?.getBoundingClientRect(),p=play?.getBoundingClientRect();
+  const research=bar?.querySelector('[data-gill-marginalia-open]');
+  const icon=research?.querySelector('svg')?.getBoundingClientRect();
+  const label=research?.querySelector('span')?.getBoundingClientRect();
+  const r=bar?.getBoundingClientRect(),p=play?.getBoundingClientRect(),a=research?.getBoundingClientRect();
   return {barHeight:r?.height,playWidth:p?.width,playHeight:p?.height,
+   analytics:{labelRightOfSvg:!!icon&&!!label&&icon.width>0&&icon.height>0&&label.width>0&&label.height>0&&
+     label.left>=icon.right&&Math.abs((label.top+label.bottom-icon.top-icon.bottom)/2)<=1.5,
+    count:bar?.querySelectorAll('[data-gill-marginalia-open]').length||0,
+    visible:!!research&&!!research.getClientRects().length,
+    ariaLabel:research?.getAttribute('aria-label')||'',
+    textVisible:!!research?.querySelector('span')&&getComputedStyle(research.querySelector('span')).display!=='none',width:a?.width||0,height:a?.height||0,
+    withinTopBar:!!r&&!!a&&a.left>=r.left-1&&a.right<=r.right+1&&a.top>=r.top-1&&a.bottom<=r.bottom+1},
    overflow:document.documentElement.scrollWidth-innerWidth,
    pilot:document.body.classList.contains('np-w57-ready'),
    w57Scripts:[...document.scripts].some(s=>/\/reader-desktop\/reader_w57\.js/.test(s.src))};
@@ -203,8 +419,30 @@ async function nativeChecks(sample) {
  if(item.width<=768) assert.ok(state.barHeight>=58&&state.barHeight<=60,'native mobile reading bar geometry drift');
  else assert.ok(state.barHeight>=44&&state.barHeight<=46,'native tablet header geometry drift');
  assert.ok(state.playWidth>=38&&state.playHeight>=38,'native Play touch geometry shrank');
+ assert.equal(state.analytics.count,1,'Gill Analytics must have exactly one top-bar owner');
+ assert.equal(state.analytics.visible,true,'Gill Analytics must remain visible in the top bar at every mobile width');
+  assert.equal(state.analytics.labelRightOfSvg,true,'Gill Analytics label must be on the right of the inline SVG on the same row');
+  assert.equal(state.analytics.textVisible,true,'Gill Analytics label must remain visible at every mobile width');
+  assert.ok(state.analytics.width>=43.5&&state.analytics.height>=43.5,'Gill Analytics target must remain 44×44');
+ assert.match(state.analytics.ariaLabel,/Аналитика/i,'Gill Analytics accessible name missing');
+ assert.equal(state.analytics.withinTopBar,true,'Gill Analytics escaped the top mobile bar');
  assert.ok(state.overflow<=1,'native mobile horizontal overflow');
  item.native=state;
+ // Inspect the painted native dual-progress indicator, not just its DOM presence.
+ const progress=await page.locator('#gbs2DualProgress').evaluate(el=>{
+  const circles=[...el.querySelectorAll('svg circle')].map(c=>{
+   const style=getComputedStyle(c);
+   return {fill:style.fill,stroke:style.stroke,strokeWidth:parseFloat(style.strokeWidth)};
+  });
+  const label=el.querySelector('#gbs2MobPct'),r=label.getBoundingClientRect();
+  return {circles,label:label.textContent,labelSize:[r.width,r.height]};
+ });
+ assert.equal(progress.circles.length,4,'native progress must retain both track/fill pairs');
+ assert.ok(progress.circles.every(c=>c.fill==='none'&&c.stroke!=='none'&&c.strokeWidth>0),'native progress paint missing: '+JSON.stringify(progress));
+ assert.notEqual(progress.circles[1].stroke,progress.circles[3].stroke,'article and series progress colors must differ');
+ assert.match(progress.label,/^\d+%$/,'native progress percentage missing');
+ assert.ok(progress.labelSize[0]>1&&progress.labelSize[1]>1,'native percentage visually hidden');
+ item.native.progressPaint=progress;
  await page.locator('#mobPartTocBtn').click();
  await page.locator('#partTocOverlay[aria-hidden="false"]').waitFor({state:'visible',timeout:5000});
  assert.ok(await page.locator('#gbrTocTab').isVisible(),'native TOC tab hidden');
@@ -253,6 +491,15 @@ async function nativeChecks(sample) {
  await page.mouse.click(badgePoint.x,badgePoint.y);
  await page.locator('#mobSpdBadge[aria-expanded="true"]').waitFor({state:'visible',timeout:4000});
  await page.keyboard.press('Escape');
+ // Escape must identify the visible rate, not outline the empty hit area beside Play.
+ const speedFocus=await page.locator('#mobSpdBadge').evaluate(button=>{
+  const chip=button.querySelector('.reader-mobile-speed-chip');
+  const ring=el=>getComputedStyle(el).outlineStyle!=='none' && parseFloat(getComputedStyle(el).outlineWidth)>=2;
+  return {focused:document.activeElement===button,emptyRing:ring(button),
+   visibleRate:!!chip?.textContent.trim() && chip.getBoundingClientRect().width>0 && ring(chip)};
+ });
+ assert.deepEqual(speedFocus,{focused:true,emptyRing:false,visibleRate:true},'speed focus must follow the painted rate');
+ item.native.speedFocus=speedFocus;
  const playHit=await page.locator('.reader-mobile-play').evaluate(el=>{
   const r=el.getBoundingClientRect(),x=r.left+r.width/2,y=r.top+r.height/2;
   return el.contains(document.elementFromPoint(x,y));
@@ -307,7 +554,8 @@ async function selectText(page){
  });
 }
 try{
- server=spawn('python3',['-u','research/reader-w57-pilot/preview.py'],{
+ const python = process.env.GB_READER_PYTHON || (process.platform === 'win32' ? 'python' : 'python3');
+ server=spawn(python,['-u','research/reader-w57-pilot/preview.py'],{
   cwd:ROOT,env:{...process.env,READER_W57_PORT:'19061',READER_W57_DIST:resolve(ROOT,'dist')},
   stdio:['ignore','pipe','pipe']});
  server.stderr.on('data',x=>console.error('PY_W57 '+String(x).slice(0,500)));
@@ -563,35 +811,55 @@ try{
   await d.page.locator('#npW57NoteEditor').waitFor({state:'hidden'});
   const prev=await d.page.evaluate(()=>JSON.parse(localStorage.getItem('gb-reader-notes-v1')||'[]'));
   assert.equal(prev.length,1);
-  await d.page.locator('#npW57NotesList li[data-id] [data-action="edit"]').first().click();
+  // The fragment list is read-only apart from navigation and deletion.
+  // Edit through the real selection toolbar; the shared Product note stays intact.
+  const selectSaved=async()=>{
+   await d.page.evaluate(async()=>{
+    await GBHighlights.ensureRanges();
+    const q=JSON.parse(localStorage.getItem('gb-highlights-v1'))[0];
+    const r=GBReaderAnchors.resolve(GBReaderContract.articleRoot(document),q.annotation.anchor);
+    if(!r)throw Error('Saved anchor unresolved');
+    r.startContainer.parentElement.scrollIntoView({block:'center',behavior:'instant'});
+   });
+   await d.page.waitForTimeout(300);
+   await d.page.evaluate(()=>{
+    const q=JSON.parse(localStorage.getItem('gb-highlights-v1'))[0];
+    const r=GBReaderAnchors.resolve(GBReaderContract.articleRoot(document),q.annotation.anchor);
+    const selection=getSelection();selection.removeAllRanges();selection.addRange(r);
+    document.dispatchEvent(new Event('selectionchange'));
+   });
+   await d.page.locator('#npW57SelectionToolbar').waitFor({state:'visible'});
+  };
+  await selectSaved();
+  await d.page.locator('#npW57SelectionToolbar [data-w57-action="note"]').click();
+  // The click starts an asynchronous library transaction. A hidden editor
+  // still contains the cleared value from the previous save.
+  await d.page.locator('#npW57NoteEditor').waitFor({state:'visible',timeout:8000});
+  assert.equal(prev[0].quoteId,first[0].id,'note must belong to the selected marker');
+  assert.equal(await d.page.locator('#npW57NoteText').inputValue(),prev[0].text);
   await d.page.locator('#npW57NoteText').fill('Исправленная заметка W57');
   await d.page.locator('#npW57SaveNote').click();
   await waitW57Store(d.page,'gb-reader-notes-v1',{count:1,text:'Исправленная заметка W57'});
   await d.page.locator('#npW57NoteEditor').waitFor({state:'hidden'});
-  await d.page.waitForFunction(()=>document.querySelector('#npW57NotesList li[data-id] .np-w57-note-preview-text')?.textContent==='Исправленная заметка W57',null,{timeout:8000});
   const next=await d.page.evaluate(()=>JSON.parse(localStorage.getItem('gb-reader-notes-v1')||'[]'));
-  assert.equal(next.length,1);assert.equal(next[0].id,prev[0].id);assert.equal(next[0].text,'Исправленная заметка W57');
+  assert.equal(next.length,1);assert.equal(next[0].id,prev[0].id);
   d.item.note={count:next.length,idPreserved:true};
-  const notePreview=d.page.locator('#npW57NotesList li[data-id] .np-w57-note-preview-text').first();
-  assert.equal(await notePreview.textContent(),'Исправленная заметка W57',
-   'edited linked note must be visibly rendered in the panel');
-  assert.equal(await d.page.locator('#npW57NotesList li[data-id] [data-action="edit"]').first().textContent(),
-   'Изменить заметку','edit action must be self-explanatory');
+  const card=d.page.locator('#npW57NotesList li[data-id]').first();
+  assert.deepEqual(await card.locator('[data-action]').evaluateAll(nodes=>nodes.map(n=>n.dataset.action).sort()),['delete','goto']);
+  assert.equal(await card.locator('.np-w57-note-preview-text').count(),0);
   await snap(d.page,'desktop-saved-note');
-  await d.page.locator('#npW57NotesList li[data-id] [data-action="recolor"]').first().click();
-  await d.page.keyboard.press('Escape');
-  const cancelledColor=await d.page.evaluate(()=>
-   JSON.parse(localStorage.getItem('gb-highlights-v1')||'[]').find(x=>x.annotation?.version===1)?.annotation?.color);
-  assert.equal(cancelledColor,'sage','Escape must not mutate the highlight color');
-  await d.page.locator('#npW57NotesList li[data-id] [data-action="recolor"]').first().click();
+  // Choosing a palette color alone must not rewrite any saved fragment.
+  const before=await d.page.evaluate(()=>localStorage.getItem('gb-highlights-v1'));
   await d.page.locator('#npW57Palette [data-color="lime"]').click();
+  assert.equal(await d.page.evaluate(()=>localStorage.getItem('gb-highlights-v1')),before);
+  await selectSaved();
+  await d.page.locator('#npW57SelectionToolbar [data-w57-action="marker"]').click();
   await waitW57Store(d.page,'gb-highlights-v1',{count:1,positional:true,color:'lime'});
-  const recolored=await d.page.evaluate(()=>{
-    const q=JSON.parse(localStorage.getItem('gb-highlights-v1')||'[]');
-    return q.find(x=>x.annotation?.version===1)?.annotation?.color;
-  });
+  const recolored=await d.page.evaluate(()=>JSON.parse(localStorage.getItem('gb-highlights-v1'))[0].annotation.color);
+  assert.equal(recolored,'lime');
   d.item.recolor=recolored;
-  assert.equal(recolored,'lime','explicit palette selection must recolor only the saved highlight');
+  await card.locator('[data-action="goto"]').click();
+  assert.equal(await d.page.locator('#npW57NotesDetails').evaluate(x=>x.open),true);
   await snap(d.page,'desktop-lime-highlight');
   await d.page.locator('#npW57NotesList li[data-id] [data-action="delete"]').first().click();
   await waitW57Store(d.page,'gb-highlights-v1',{count:0,positional:true});
@@ -648,8 +916,15 @@ try{
    assert.ok(record?.id!=null,'dependent W57 save did not establish the library fixture');
    await editNote(p,record.id,text);
    await submitNote(p);
-   for(const page of [p,other])await page.waitForFunction(t=>
-    document.querySelector('#npW57NotesList .np-w57-note-preview-text')?.textContent===t,text,{timeout:4000});
+   for(const page of [p,other]){
+    await waitW57Store(page,'gb-reader-notes-v1',{count:1,text});
+    assert.equal(await page.locator('#npW57NotesList .np-w57-note-preview-text').count(),0);
+   }
+   await openLibrary(other);
+   await editNote(other,record.id,text);
+   assert.equal(await other.locator('#gb-hl-note-text').inputValue(),text);
+   await other.locator('#gb-hl-close').click();
+   await p.bringToFront();
    await p.locator(`${library} [data-library-tab=quote]`).click();
    await p.locator(`${library} .gb-hl-item[data-type=quote] [data-library-action=delete]`).click();
    const expectCount=async count=>{
@@ -871,25 +1146,121 @@ try{
   await d.page.evaluate(()=>window.GBReaderPreferences?.setTheme?.('dark',{source:'w57-qa'}));
   await d.page.waitForTimeout(250);
   await snap(d.page,'desktop-dark');
+  // Exercise the real hover and the CSS playback states without starting
+  // synthesis in a visual test. Leave keyboard focus and SVG progress intact.
+  await d.page.emulateMedia({reducedMotion:'no-preference'});
+  const play=d.page.locator('.gbs-rail-playwrap .gb-ember:visible');
+  const paint=()=>play.evaluate(button=>{
+   const style=getComputedStyle(button);
+   const badge=button.closest('.gbs-rail-playwrap').querySelector('.gbs-rail-spdbadge');
+   return [style.boxShadow,style.filter,getComputedStyle(badge).boxShadow];
+  });
+  assert.equal(await d.page.evaluate(()=>document.documentElement.classList.contains('dark')),true);
+  assert.deepEqual(await paint(),['none','none','none'],'dark Play at rest');
+  await play.hover({timeout:4000});
+  assert.deepEqual(await paint(),['none','none','none'],'dark Play hover');
+  const initial=await play.getAttribute('data-state');
+  try{
+   for(const state of ['playing','paused']){
+    await play.evaluate((button,state)=>button.setAttribute('data-state',state),state);
+    assert.equal(await play.evaluate(el=>getComputedStyle(el).animationName),'none','no pulsing Play halo');
+    assert.deepEqual(await paint(),['none','none','none'],'dark Play '+state);
+    assert.ok(await play.locator('.gb-ember__ring-svg').isVisible(),'progress ring remains visible');
+   }
+  }finally{
+   await play.evaluate((button,value)=>value===null?button.removeAttribute('data-state'):button.setAttribute('data-state',value),initial);
+  }
  });
- await d.context.close();
+   await safe('W38 speed popup surface',async()=>{
+   const w38Play=d.page.locator('.gbs-rail-playwrap .gb-ember:visible');
+   const w38Edge=d.page.locator('#npUEdgeToggle');
+   assert.equal(await w38Play.count(),1,'W38 native Play missing');
+   assert.equal(await w38Edge.count(),1,'W38 Research edge toggle missing');
+   const readW38Popup=async()=>{
+    await w38Play.hover({timeout:4000});
+    const popup=w38Play.locator('xpath=..').locator('.gb-ember-expand.is-open');
+    await popup.waitFor({state:'visible',timeout:4000});
+    return popup.evaluate(node=>{
+     const style=getComputedStyle(node),rates=[...node.querySelectorAll('[data-speed]')];
+     const active=rates.find(x=>x.getAttribute('aria-checked')==='true');
+     return{
+      background:style.backgroundColor,
+      border:style.borderTopColor,
+      rates:rates.map(x=>({speed:x.dataset.speed,color:getComputedStyle(x).color})),
+      active:active?{speed:active.dataset.speed,background:getComputedStyle(active).backgroundColor,color:getComputedStyle(active).color}:null
+     };
+    });
+   };
+   const waitW38Panel=async(open)=>{
+    await d.page.waitForFunction(open=>document.body.classList.contains('np-u-inline-header-actions')===open,open,{timeout:5000});
+   };
+   await waitW38Panel(true);
+   const darkOpen=await readW38Popup();
+   assert.equal(darkOpen.background,'rgb(39, 36, 33)','W38 dark open popup must use warm pane surface');
+   assert.equal(darkOpen.border,'rgb(71, 64, 58)','W38 dark open popup must use warm pane rule');
+   assert.equal(darkOpen.rates.length,6,'W38 dark popup must retain six native rates');
+   assert.ok(darkOpen.rates.filter(x=>x.speed!==darkOpen.active?.speed).every(x=>x.color==='rgb(239, 229, 213)'),'W38 dark rate numerals must remain warm gold');
+   assert.deepEqual(darkOpen.active&&{background:darkOpen.active.background,color:darkOpen.active.color},
+    {background:'rgb(121, 52, 62)',color:'rgb(255, 248, 239)'},'W38 native red active chip must remain unchanged');
+   await d.page.mouse.move(0,0);
+   await d.page.waitForFunction(()=>!document.querySelector('.gb-ember-expand.is-open'),null,{timeout:5000});
+   await w38Edge.click();
+   await waitW38Panel(false);
+   const darkClosed=await readW38Popup();
+   assert.equal(darkClosed.background,darkOpen.background,'dark speed surface changes when Research closes');
+   assert.equal(darkClosed.border,darkOpen.border,'dark speed border changes when Research closes');
+   assert.equal(darkClosed.rates.length,6,'dark closed popup lost native rate choices');
+   assert.ok(darkClosed.rates.filter(x=>x.speed!==darkClosed.active?.speed).every(x=>x.color==='rgb(239, 229, 213)'),'dark closed rate numerals must remain warm gold');
+   assert.deepEqual(darkClosed.active&&{background:darkClosed.active.background,color:darkClosed.active.color},
+    {background:'rgb(121, 52, 62)',color:'rgb(255, 248, 239)'},'dark closed native red active chip must remain unchanged');
+   await d.page.mouse.move(0,0);
+   await d.page.waitForFunction(()=>!document.querySelector('.gb-ember-expand.is-open'),null,{timeout:5000});
+   await w38Edge.click();
+   await waitW38Panel(true);
+   await d.page.evaluate(()=>window.GBReaderPreferences?.setTheme?.('light',{source:'w38-speed-popup-visual-contract'}));
+   await d.page.waitForFunction(()=>window.GBReaderPreferences?.get?.().theme==='light',null,{timeout:5000});
+   const lightOpen=await readW38Popup();
+   assert.notEqual(lightOpen.background,'rgb(27, 29, 33)','W38 light popup inherited rejected dark navy');
+   await d.page.mouse.move(0,0);
+   await d.page.waitForFunction(()=>!document.querySelector('.gb-ember-expand.is-open'),null,{timeout:5000});
+   await w38Edge.click();
+   await waitW38Panel(false);
+   const lightClosed=await readW38Popup();
+   assert.equal(lightClosed.background,lightOpen.background,'light speed surface changes when Research closes');
+   assert.equal(lightClosed.border,lightOpen.border,'light speed border changes when Research closes');
+   d.item.w38SpeedPopup={darkOpen,darkClosed,lightOpen,lightClosed};
+   await d.page.evaluate(()=>window.GBReaderPreferences?.setTheme?.('dark',{source:'w38-speed-popup-visual-contract-restore'}));
+   await d.page.waitForFunction(()=>window.GBReaderPreferences?.get?.().theme==='dark',null,{timeout:5000});
+   await w38Edge.click();
+   await waitW38Panel(true);
+  });
+await d.context.close();
  const m=await scene(chrome,'gill-mobile','/articles/dzhon-gill-chast-2-uchenyi/?reader-pilot=1&paper=space',390,844);
  await nativeChecks(m);
- await snap(m.page,'mobile-native-controls');
+ await snap(m.page,'gill-mobile-chromium-390');
  await m.context.close();
  // Review layout at the actual user-facing breakpoints, not one 1440px image.
- for(const [width,height,name] of [[320,700,'mobile-320'],[768,900,'tablet-768'],
-  [1120,800,'native-1120'],[1121,800,'pilot-1121'],[1280,800,'desktop-1280'],[1366,768,'desktop-1366'],[1440,900,'desktop-1440'],[1920,1080,'desktop-1920']]){
+ for(const [width,height,name] of [[320,844,'mobile-320'],[768,900,'tablet-768'],
+  [1120,900,'native-1120'],[1121,900,'pilot-1121'],[1280,900,'desktop-1280'],[1366,900,'desktop-1366'],[1440,900,'desktop-1440'],[1920,900,'desktop-1920']]){
   const extra=await scene(chrome,name,
    '/articles/dzhon-gill-chast-2-uchenyi/?reader-pilot=1&paper=space',width,height);
   extra.item.geometry=await extra.page.evaluate(()=>{
    const main=document.querySelector('main.np-u-reader-main'),rect=main?.getBoundingClientRect();
+   const visible=el=>!!el&&!!el.getClientRects().length&&getComputedStyle(el).visibility!=='hidden';
    return {overflow:document.documentElement.scrollWidth>innerWidth+1,
     center:rect?Math.round(rect.left+rect.width/2):null,viewportCenter:innerWidth/2,
-    mainWidth:rect?.width||0,visibleResearch:!!document.querySelector('#npUResearch')?.getClientRects().length};
+    mainWidth:rect?.width||0,visibleResearch:!!document.querySelector('#npUResearch')?.getClientRects().length,
+    integratedSeriesRail:visible(document.querySelector('.gbs2-world > .gbs-rail[data-reader-integrated-rail="series"]')),
+    outline:visible(document.querySelector('#npUOutline'))};
   });
   if(extra.item.geometry.overflow)REPORT.failures.push({name,reason:'horizontal overflow',geometry:extra.item.geometry});
-  await snap(extra.page,name);
+  if(width>=1121){
+   const integrated=width>=1121;
+   assert.equal(extra.item.geometry.integratedSeriesRail,integrated,name+' integrated series rail breakpoint');
+   assert.equal(extra.item.geometry.outline,!integrated,name+' outline/native rail ownership');
+   extra.item.seriesChrome=integrated?await seriesChrome(extra.page):null;
+  }
+  await snap(extra.page,width===320?'gill-mobile-chromium-320':name);
   if(width>=1280){
    await safe(name+'-settings',async()=>{
     const p=extra.page;
@@ -935,10 +1306,40 @@ try{
   if(width<1121) await nativeChecks(extra);
   await extra.context.close();
  }
+ // Pin the owner-approved W57/native ownership transition on both sides of 1121px.
+ for(const [width,expected] of [[1120,false],[1121,true]]){
+  const boundary=await scene(chrome,'series-breakpoint-'+width,
+   '/articles/dzhon-gill-chast-2-uchenyi/?reader-pilot=1&paper=space',width,800);
+  try{
+   const ownership=await boundary.page.evaluate(()=>({
+    rail:!!document.querySelector('.gbs2-world > .gbs-rail[data-reader-integrated-rail="series"]')?.getClientRects().length,
+    outline:!!document.querySelector('#npUOutline')?.getClientRects().length,
+    w57:document.body.classList.contains('np-w57-ready'),
+    nativeBar:!!document.querySelector('.mobile-top-bar[data-gill-mobile-bar]')?.getClientRects().length,
+    overflow:document.documentElement.scrollWidth>innerWidth+1
+   }));
+   assert.equal(ownership.rail,expected,'1121px integrated series rail boundary at '+width);
+   assert.equal(ownership.outline,false,'Gill must never show the alternate outline at '+width);
+   assert.equal(ownership.w57,expected,'W57 activation at '+width);
+   assert.equal(ownership.nativeBar,!expected,'native Gill toolbar boundary at '+width);
+   if(!expected) await nativeChecks(boundary);
+   assert.equal(ownership.overflow,false,'1121px breakpoint overflow at '+width);
+   REPORT.scenes.push({name:'series-breakpoint-'+width,width,height:800,response:boundary.item.response,
+    actualUrl:boundary.item.actualUrl,state:ownership,errors:boundary.item.errors});
+  }finally{await boundary.context.close()}
+ }
  const alt=await scene(chrome,'independent-article','/articles/kod-da-vinchi/?reader-pilot=1&paper=space',1440,900);
  await snap(alt.page,'other-article');await alt.context.close();
+ fox=await firefox.launch({headless:true});
  safari=await webkit.launch({headless:true});
- for(const [engine,browser] of [['chromium',chrome],['webkit',safari]]){
+ for(const [engine,browser] of [['firefox',fox],['webkit',safari]]){
+  for(const width of [1121,1440]){
+   const d=await scene(browser,'desktop-'+engine+'-'+width,'/articles/dzhon-gill-chast-2-uchenyi/?reader-pilot=1&paper=space',width,900);
+   try{d.item.seriesChrome=await seriesChrome(d.page);await snap(d.page,'desktop-'+engine+'-'+width);}
+   finally{await d.context.close();}
+  }
+ }
+ for(const [engine,browser] of [['chromium',chrome],['firefox',fox],['webkit',safari]]){
   for(const path of hardPaths){
    await safe(engine+'-hard-texts-'+path,async()=>{
     const s=await scene(browser,engine+'-hard-texts-'+path,path,1440,900);
@@ -956,16 +1357,35 @@ try{
    });
   }
  }
+ await safe('chromium-summary-ownership',()=>summaryOwnershipChecks(chrome,'chromium'));
+ await safe('firefox-summary-ownership',()=>summaryOwnershipChecks(fox,'firefox'));
+ await safe('webkit-summary-ownership',()=>summaryOwnershipChecks(safari,'webkit'));
  await safe('chromium-section-follow',()=>sectionFollowChecks(chrome,'chromium-section-follow'));
+ await safe('firefox-section-follow',()=>sectionFollowChecks(fox,'firefox-section-follow'));
  await safe('webkit-section-follow',()=>sectionFollowChecks(safari,'webkit-section-follow'));
- const w=await scene(safari,'webkit-mobile','/articles/dzhon-gill-chast-2-uchenyi/?reader-pilot=1&paper=space',390,844);
- await nativeChecks(w);
- await snap(w.page,'webkit-mobile');await w.context.close();
+ // Compare the same Gill route at the same mobile widths in BOTH engines.
+ // Earlier evidence paired Chromium 320px with WebKit 390px, making responsive
+ // differences look like engine/source-version differences.
+ for(const [width,height] of [[320,844],[390,844]]){
+  const w=await scene(safari,'gill-mobile-webkit-'+width,
+   '/articles/dzhon-gill-chast-2-uchenyi/?reader-pilot=1&paper=space',width,height);
+  await nativeChecks(w);
+  await snap(w.page,'gill-mobile-webkit-'+width);
+  await w.context.close();
+ }
+ for(const [width,height] of [[320,844],[390,844]]){
+  const f=await scene(fox,'gill-mobile-firefox-'+width,
+   '/articles/dzhon-gill-chast-2-uchenyi/?reader-pilot=1&paper=space',width,height);
+  await nativeChecks(f);
+  await snap(f.page,'gill-mobile-firefox-'+width);
+  await f.context.close();
+ }
 }catch(e){REPORT.failures.push({name:'bootstrap',error:String(e).slice(0,1400)})}
 finally{
+ try{await verifyCaptureCorpus()}catch(error){REPORT.failures.push({name:'capture-corpus',error:String(error).slice(0,2000)})}
  await writeFile(resolve(OUT,'report.json'),JSON.stringify(REPORT,null,2));
  console.log('W57_AUDIT_REPORT '+JSON.stringify(REPORT));
- await Promise.allSettled([chrome?.close(),safari?.close()]);
+ await Promise.allSettled([chrome?.close(),fox?.close(),safari?.close()]);
  server?.kill('SIGTERM');
 }
 if(REPORT.failures.length){console.error('W57_BROWSING_FAILED '+REPORT.failures.length);process.exitCode=1}

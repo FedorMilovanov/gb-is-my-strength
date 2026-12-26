@@ -200,11 +200,9 @@ function isClassicOwner(o,explicit){
     !o.ready&&!o.model&&!o.annotations&&!o.activeStyles&&!o.runtime&&o.outline===0;
 }
 function isDefaultDesktopOwner(o,width){
-  // At >=1360 W57 deliberately retains the native series rail as the
-  // visible navigation owner, while its own outline is hidden.
-  const native=width>=1360;
+  // The integrated Product rail owns every default W57 desktop width.
   return o.comparison.length===0&&o.ready&&o.modelReady&&o.annotationsReady&&o.activeStyles&&o.runtime&&
-    o.top===0&&o.bottom===0&&o.nativeRail===Number(native)&&o.outline===Number(!native);
+    o.top===0&&o.bottom===0&&width>=1121&&o.nativeRail===1&&o.outline===0;
 }
 const CURRENT_GILL_ROUTES=['dzhon-gill-istoricheskiy-kontekst','dzhon-gill-chast-1-chelovek',
   'dzhon-gill-chast-2-uchenyi','dzhon-gill-chast-4-ekzeget','dzhon-gill-chast-3-nasledie','dzhon-gill-spravochnik']
@@ -253,17 +251,16 @@ async function auditDefaultReader(browser,base){
         await page.locator('#partTocOverlay[aria-hidden="true"]').waitFor({state:'hidden',timeout:5000});
       }else{
         assert.ok(isDefaultDesktopOwner(state,width),'default desktop ownership: '+JSON.stringify(state));
-        const native=width>=1360;
-        const ownerSelector=native?'[data-gill-v16] .gbs-rail':'#npUOutline';
-        const linkSelector=native?'.gbs2-toc a[href^="#"]':'.np-u-major-link[data-np-u-goto]';
-        const outline=page.locator(ownerSelector);
-        await outline.waitFor({state:'visible',timeout:5000});
-        const links=outline.locator(linkSelector);
-        const targets=await links.evaluateAll((links,native)=>links.map(a=>{
-          const href=a.getAttribute('href'),id=native?href.slice(1):a.dataset.npUGoto;
+        const ownerSelector='[data-gill-v16] .gbs-rail[data-reader-integrated-rail="series"]';
+        const linkSelector='.gbs2-toc a[href^="#"]';
+        const rail=page.locator(ownerSelector);
+        await rail.waitFor({state:'visible',timeout:5000});
+        const links=rail.locator(linkSelector);
+        const targets=await links.evaluateAll(links=>links.map(a=>{
+          const href=a.getAttribute('href'),id=href.slice(1);
           return {id,href,exists:!!id&&!!document.getElementById(id),
-            eligible:!native||!a.closest('li.gbs2-sub')};
-        }),native);
+            eligible:!a.closest('li.gbs2-sub')};
+        }));
         assert.ok(targets.length>0&&targets.every(t=>t.exists&&t.href==='#'+t.id),'desktop TOC target integrity');
         assert.equal(new Set(targets.map(t=>t.id)).size,targets.length,'distinct desktop targets');
         const eligible=targets.map((t,index)=>({...t,index})).filter(t=>t.eligible);

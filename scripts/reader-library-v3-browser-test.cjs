@@ -44,6 +44,15 @@ const fixture={
  notes:[{id:'n1',text:'Отдельная заметка по исследованию Писания',articleTitle:'Размышления о благодати',url:route,savedAt:1781130000000}],
  favorites:[{path:'/articles/second/',title:'Основы истолкования',addedAt:1781140001000}]
 };
+// Storage commit and UI refresh are distinct observable postconditions.
+async function waitReadingUi(page,state,count,timeout=2000){
+ await page.waitForFunction(({state,count})=>{
+  const reading=JSON.parse(localStorage.getItem('gb-library-reading-v1')||'{}');
+  return reading['/articles/test-reader-v3']?.state===state &&
+    document.querySelectorAll('[data-research-action="resume"]').length===count;
+ },{state,count},{timeout,polling:'raf'});
+ assert.equal(await page.locator('[data-research-action="resume"]').count(),count);
+}
 async function test(engine,driver,width,height,base){
  const browser=await driver.launch();
  const context=await browser.newContext({viewport:{width,height},acceptDownloads:true,locale:'ru-RU',serviceWorkers:'block'});
@@ -166,11 +175,11 @@ async function test(engine,driver,width,height,base){
  await action('start-current').click();
  await page.waitForFunction(()=>JSON.parse(localStorage.getItem('gb-library-reading-v1')||'{}')['/articles/test-reader-v3']?.state==='reading');
  assert.equal((await state()).reading['/articles/test-reader-v3'].state,'reading');
- assert.equal(await action('resume').count(),1,'continue only active reading');
+ await waitReadingUi(page,'reading',1);
  await action('finish-current').click();
  await page.waitForFunction(()=>JSON.parse(localStorage.getItem('gb-library-reading-v1')||'{}')['/articles/test-reader-v3']?.state==='finished');
  assert.equal((await state()).reading['/articles/test-reader-v3'].state,'finished');
- assert.equal(await action('resume').count(),0,'finished disappears from continue');
+ await waitReadingUi(page,'finished',0);
  await action('manage').click();
  await action('start-reading').first().click();
  await page.waitForFunction(()=>JSON.parse(localStorage.getItem('gb-library-reading-v1')||'{}')['/articles/test-reader-v3']?.state==='reading');
@@ -179,7 +188,23 @@ async function test(engine,driver,width,height,base){
  await action('dismiss-current').click();
  await page.waitForFunction(()=>JSON.parse(localStorage.getItem('gb-library-reading-v1')||'{}')['/articles/test-reader-v3']?.state==='dismissed');
  assert.equal((await state()).reading['/articles/test-reader-v3'].state,'dismissed');
- assert.equal(await action('resume').count(),0,'dismissed disappears');
+ await waitReadingUi(page,'dismissed',0);
+  // Negative control: committed storage alone must not certify a stale resume UI.
+  if(width===320){
+   await page.evaluate(()=>{
+    const stale=document.createElement('button');
+    stale.id='gb-test-stale-resume';stale.dataset.researchAction='resume';
+    document.body.append(stale);
+   });
+   try{
+    assert.equal((await state()).reading['/articles/test-reader-v3'].state,'dismissed');
+    assert.equal(await action('resume').count(),1);
+    await assert.rejects(waitReadingUi(page,'dismissed',0,300),{name:'TimeoutError'});
+    assert.equal(await action('resume').count(),1,'negative control stayed stale');
+   }finally{await page.evaluate(()=>document.getElementById('gb-test-stale-resume')?.remove());}
+   await waitReadingUi(page,'dismissed',0);
+   console.log('PASS '+engine+' stale resume negative control');
+  }
  assert.equal(await page.locator('.gb-hl-daily').count(),1,'daily quote');
  await action('hide-today').click();
  await page.locator('.gb-hl-daily').waitFor({state:'hidden'});
@@ -243,10 +268,65 @@ async function recoveryCase(engine,driver,base) {
   console.log('PASS '+engine+' exact archive recovery UI, legacy bytes and refusal');
  } finally { await browser.close(); }
 }
+async function orphanCase(engine,driver,base){
+ const browser=await driver.launch(), errors=[];
+ const keys=['gb-highlights-v1','gb-reader-notes-v1','gb-favorites','gb-library-tags-v1','gb-library-reading-v1','gb-library-revisit-v1'];
+ const rows=[
+  {id:'missing',text:'Missing source quote',articleTitle:'Missing source',savedAt:1},
+  {id:'spaces',text:'Whitespace source quote',articleTitle:'Whitespace source',url:'   ',savedAt:2},
+  {id:'invalid',text:'Invalid source quote',articleTitle:'/articles/valid-source',url:'https://example.invalid/a',savedAt:3},
+  {id:'valid',text:'Valid source quote',articleTitle:'Valid article',url:'/articles/valid-source/',savedAt:4},
+  {id:'home',text:'Explicit homepage quote',articleTitle:'Homepage',url:'/',savedAt:5}
+ ];
+ const raw=Object.fromEntries(keys.map(k=>[k,null]));raw[keys[0]]=JSON.stringify(rows);
+ raw[keys[1]]=JSON.stringify([{id:'note-orphan',text:'Missing source note',articleTitle:'Missing source',savedAt:6}]);
+ const snapshot=p=>p.evaluate(keys=>Object.fromEntries(keys.map(k=>[k,localStorage.getItem(k)])),keys);
+ async function open(seed){
+  const context=await browser.newContext({viewport:{width:390,height:844},acceptDownloads:true,serviceWorkers:'block'});
+  await context.addInitScript(seed=>{for(const [k,v] of Object.entries(seed))if(v!==null)localStorage.setItem(k,v)},seed);
+  const page=await context.newPage();page.on('pageerror',e=>errors.push(e.message));
+  await page.goto(base+route);await page.locator('#gb-hl-fab').click();
+  await page.locator('[data-library-tab=source]').click();
+  return {context,page};
+ }
+ async function groups(p){
+  return p.locator('.gb-hl-source-group').evaluateAll(gs=>gs.map(g=>({
+   title:g.querySelector('.gb-hl-source-title').textContent,
+   entries:[...g.querySelectorAll('.gb-hl-item')].map(e=>e.textContent),
+   links:[...g.querySelectorAll('.gb-hl-source-actions a')].map(e=>e.getAttribute('href')),
+   actions:[...g.querySelectorAll('.gb-hl-source-actions [data-research-action]')].map(e=>[e.dataset.researchAction,e.dataset.value])
+  })));
+ }
+ try{
+  const a=await open(raw),g=await groups(a.page);
+  const pathControls=await a.page.evaluate(async()=>{
+    const {cleanPath}=await import('/js/reader-library-research-core.js');
+    return [cleanPath('   '),cleanPath(''),cleanPath(null),cleanPath('/'),cleanPath('/articles/valid-source/'),cleanPath('https://example.invalid/a')];
+  });
+  const find=t=>g.find(x=>x.entries.some(e=>e.includes(t)));
+  const missing=find('Missing source quote'), spaces=find('Whitespace source quote'), invalid=find('Invalid source quote'), valid=find('Valid source quote'), home=find('Explicit homepage quote');
+  const orphan=x=>x&&x.links.length===0&&x.actions.length===0;
+  const checks={pathControls:JSON.stringify(pathControls)===JSON.stringify(['','','','/','/articles/valid-source','']),allRows:g.reduce((n,x)=>n+x.entries.length,0)===6,missing:!!orphan(missing),spaces:!!orphan(spaces),invalid:!!orphan(invalid),notMerged:invalid!==valid,valid:valid?.links[0]==='/articles/valid-source'&&valid.actions.some(x=>x[0]==='start-reading'&&x[1]==='/articles/valid-source'),root:home?.links[0]==='/'&&home.actions.some(x=>x[0]==='start-reading'&&x[1]==='/'),unchanged:JSON.stringify(await snapshot(a.page))===JSON.stringify(raw)};
+  await a.page.locator('#gb-hl-manage').click();
+  const [dl]=await Promise.all([a.page.waitForEvent('download'),a.page.locator('[data-research-action=export-recovery]').click()]);
+  const archive=JSON.parse(fs.readFileSync(await dl.path(),'utf8'));assert.deepEqual(archive.raw,raw);
+  const b=await open({});await b.page.locator('#gb-hl-manage').click();
+  await b.page.locator('#gb-hl-json-file').setInputFiles({name:'recovery.json',mimeType:'application/json',buffer:Buffer.from(JSON.stringify(archive))});
+  await b.page.locator('#gb-hl-import-confirm').waitFor({state:'visible'});
+  await b.page.locator('[data-research-action=confirm-import]').click();
+  await b.page.locator('#gb-hl-import-confirm').waitFor({state:'hidden'});
+  assert.deepEqual(await snapshot(b.page),raw);
+  assert.deepEqual(errors,[]);
+  console.log(JSON.stringify({engine,checks,groups:g,exactRecovery:true}));
+  await a.context.close();await b.context.close();
+  assert(Object.values(checks).every(Boolean),'orphan projection regression');
+ }finally{await browser.close();}
+}
 (async()=>{await new Promise(r=>serve.listen(0,'127.0.0.1',r));
 try{const base='http://127.0.0.1:'+serve.address().port;
 for(const [name,driver] of [['chromium',chromium],['webkit',webkit]]) {
  for(const [w,h] of [[320,640],[390,844],[768,900],[1440,900]])await test(name,driver,w,h,base);
  await recoveryCase(name,driver,base);
+ await orphanCase(name,driver,base);
 }
-console.log('READER LIBRARY V3: 8/8 PASS + 2/2 EXACT RECOVERY PASS');}finally{serve.close();}})().catch(e=>{console.error(e);process.exitCode=1;serve.close()});
+console.log('READER LIBRARY V3: 8/8 PASS + 2/2 EXACT RECOVERY PASS + 2/2 ORPHAN SOURCE PASS');}finally{serve.close();}})().catch(e=>{console.error(e);process.exitCode=1;serve.close()});

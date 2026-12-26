@@ -46,8 +46,12 @@ try {
     const window={innerWidth:width,innerHeight:900,location:{search,hash,href:'https://example.test/articles/fixture/'+search+'#paragraph',reload(){reloads++;},replace(href){redirects.push(href);}},
       matchMedia(q){if(q===MEDIA)return media;if(q==='print')return printMedia;if(q==='screen')return screenMedia;throw Error('unexpected media '+q);},
       addEventListener(type,fn){listeners[type]=fn;},removeEventListener(type){delete listeners[type];}};
-    const target={closest(s){return s==='.faq-accordion__body'?this:targetHidden?this:null;},getBoundingClientRect(){return {height:100,top:targetTop};},scrollIntoView(){fragmentScrolls++;}};
-    const document={getElementById(id){return id==='faq-a'?target:null;},documentElement:{hasAttribute(name){assert.equal(name,'data-gb-print-prepared');return prepared;}},
+    const target={
+      matches(s){return hash==='#istochniki'&&s==='section.sources-block';},
+      querySelector(s){assert.equal(s,':scope > h2');return {...this,scrollIntoView(){fragmentScrolls++;}};},
+      closest(s){return s==='.faq-accordion__body'?(hash==='#faq-a'?this:null):targetHidden?this:null;},
+      getBoundingClientRect(){return {height:100,top:targetTop};},scrollIntoView(){assert.equal(hash,'#faq-a');fragmentScrolls++;}};
+    const document={getElementById(id){return ['faq-a','istochniki','paragraph'].includes(id)?target:null;},documentElement:{hasAttribute(name){assert.equal(name,'data-gb-print-prepared');return prepared;}},
       readyState:ready,querySelectorAll(){return links;},addEventListener(type,fn){listeners[type]=fn;},createElement(tag){assert.equal(tag,'script');return{};},
       body:{classList:{contains(){return !notReady&&scripts.length===6;}},appendChild(script){
         const index=scripts.length;scripts.push(script);
@@ -72,7 +76,10 @@ try {
   }
   let d=run(); assert.ok(d.links.every(l=>l.media===MEDIA)); assert.equal(d.before,0);assert.deepEqual(d.scripts.map(s=>s.src),expected);assert.ok(d.scripts.every(s=>s.async===true));assert.equal(d.timers.size,0);
   const fragment=run({hash:'#faq-a'});fragment.flush();assert.equal(fragment.fragmentScrolls(),1);
-  for(const options of [{hash:'#other'},{hash:'#faq-a',targetTop:144},{hash:'#faq-a',targetHidden:true},{hash:'#faq-a',navigation:'back_forward'},{hash:'#faq-a',navigation:'reload'},{hash:'#faq-a',width:390}]){
+  const sources=run({hash:'#istochniki',targetTop:-590});sources.flush();assert.equal(sources.fragmentScrolls(),1);
+  for(const options of [{hash:'#istochniki',targetTop:181},{hash:'#istochniki',targetHidden:true},
+    {hash:'#istochniki',navigation:'back_forward'},{hash:'#istochniki',width:1120},{hash:'#paragraph'},
+    {hash:'#other'},{hash:'#faq-a',targetTop:144},{hash:'#faq-a',targetHidden:true},{hash:'#faq-a',navigation:'back_forward'},{hash:'#faq-a',navigation:'reload'},{hash:'#faq-a',width:390}]){
     const trial=run(options);trial.flush();assert.equal(trial.fragmentScrolls(),0,JSON.stringify(options));
   }
   for(const type of ['wheel','touchstart','pointerdown','keydown','hashchange','pagehide']){
@@ -81,6 +88,8 @@ try {
     for(let i=0;i<6;i++)trial.completeScript(i);
     trial.flush();assert.equal(trial.fragmentScrolls(),0,type);
   }
+  const interrupted=run({hash:'#istochniki',targetTop:-590});
+  interrupted.listeners.wheel({isTrusted:true});interrupted.flush();assert.equal(interrupted.fragmentScrolls(),0);
   const changed=run({hash:'#faq-a'});changed.changeHash('#other');changed.flush();assert.equal(changed.fragmentScrolls(),0);
   const serial=run({manualLoad:true});
   for(let i=0;i<6;i++){assert.deepEqual(serial.scripts.map(s=>s.src),expected.slice(0,i+1));serial.completeScript(i);}

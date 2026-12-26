@@ -166,6 +166,128 @@ async function waitForSiteMenuOwner(page) {
   const expected=await page.evaluate(()=>!!document.querySelector('[data-gb-reader-desktop-bootstrap]')&&matchMedia('(min-width:1121px)').matches);
   if(expected)await page.waitForFunction(()=>document.body?.classList.contains('np-w57-ready')&&!!window.__NP_UNIVERSAL_PREVIEW__?.ready&&!!window.__NP_W57_ANNOTATIONS__?.ready);
 }
+async function assertMenuStack(page, owners, label) {
+  const state = await page.evaluate(() => ({
+    owners: window.OverlayRuntime.snapshot().map(layer => layer.ownerId),
+    sources: Object.keys(window.SiteUtils._scrollLockSources),
+    locked: document.documentElement.getAttribute('data-scroll-locked'),
+  }));
+  assert.deepEqual(state, {
+    owners,
+    sources: owners.length ? ['overlay:' + owners[0]] : [],
+    locked: owners.length ? '1' : null,
+  }, label);
+}
+
+// The inline command menu is a separate dismissal layer, but the sheet keeps
+// the only scroll lock. Test real key delivery rather than calling close().
+async function auditNestedExport(browser, origin, slug) {
+  const page = await browser.newPage({ viewport: MOBILE, reducedMotion: 'reduce', serviceWorkers: 'block' });
+  const button = '#hmSheet [data-action="print"]';
+  const owner = 'hermenevtika-toc';
+  const menu = page.locator('#gbReaderExportMenu');
+  const opener = page.locator(button);
+  const errors = [];
+  page.on('pageerror', error => errors.push(error.message));
+  try {
+    await isolateTelemetry(page.context());
+    const response = await page.goto(origin + '/articles/' + slug + '/');
+    assert.equal(response.status(), 200, slug);
+    await page.evaluate(() => document.fonts.ready);
+    await page.locator('#hmSectionBtn').click();
+    for (const [key, target] of [
+      ['Tab', '#hmSheetClose'], ['Shift+Tab', '#hmSheetShareBtn'], ['Escape', button],
+    ]) {
+      const label = slug + ' ' + key;
+      await opener.click();
+      await page.waitForFunction(() => document.activeElement?.dataset.readerExportCommand === 'print');
+      await assertMenuStack(page, [owner, 'reader-export-menu'], label + ' open');
+      assert.equal(await opener.getAttribute('aria-expanded'), 'true');
+      if (key === 'Escape') {
+        await menu.evaluate(async el => {
+          await Promise.allSettled(el.getAnimations({ subtree: true })
+            .filter(a => Number.isFinite(a.effect?.getTiming().iterations)).map(a => a.finished));
+        });
+        const targets = await menu.locator('[data-reader-export-command]').evaluateAll(nodes => nodes.map(el => {
+          const r = el.getBoundingClientRect();
+          return [el.dataset.readerExportCommand, el.contains(document.elementFromPoint(r.left + r.width / 2, r.top + r.height / 2))];
+        }));
+        assert.deepEqual(targets, [['download', true], ['print', true]], label + ' hit targets');
+        for (const [arrow, command] of [['ArrowUp', 'download'], ['ArrowDown', 'print']]) {
+          await page.keyboard.press(arrow);
+          assert.equal(await page.evaluate(() => document.activeElement.dataset.readerExportCommand), command, label);
+        }
+      }
+      await page.keyboard.press(key);
+      await page.waitForFunction(sel => document.activeElement === document.querySelector(sel), target);
+      assert.equal(await menu.count(), 0, label);
+      assert.equal(await opener.getAttribute('aria-expanded'), 'false');
+      assert.equal(await opener.getAttribute('aria-controls'), null);
+      await assertMenuStack(page, [owner], label + ' return to sheet');
+    }
+    await page.keyboard.press('Escape');
+    await page.waitForFunction(() => document.activeElement?.id === 'hmSectionBtn');
+    await assertMenuStack(page, [], slug + ' dismiss sheet');
+    assert.deepEqual(errors, [], slug);
+  } finally {
+    await page.close();
+  }
+}
+
+async function auditMenuTabCycle(browser, origin, route) {
+  const nagornaya = route === '/nagornaya/';
+  const trigger = nagornaya ? '#menuBtn' : '#hMobileMenuBtn';
+  const panel = nagornaya ? '#mobileMenu' : '#hMobileNav';
+  const page = await browser.newPage({ viewport: { width: 320, height: 568 }, serviceWorkers: 'block' });
+  try {
+    await isolateTelemetry(page.context());
+    assert.equal((await page.goto(origin + route)).status(), 200);
+    await page.locator(trigger).click();
+    await page.waitForFunction(sel => document.querySelector(sel).getAttribute('aria-expanded') === 'true', trigger);
+    if (nagornaya) await assertMenuStack(page, ['nagornaya-menu'], route);
+    const count = await page.locator(panel + ' :is(a[href],button,input,summary,[tabindex]):visible').count();
+    assert(count > 1, route);
+    const visited = new Set();
+    for (let i = 0; i < count + 8; i++) {
+      await page.keyboard.press(i < count + 4 ? 'Tab' : 'Shift+Tab');
+      const index = await page.locator(panel).evaluate(el => Array.from(el.querySelectorAll('*')).indexOf(document.activeElement));
+      assert(index >= 0, route + ' menu lost focus at step ' + i);
+      visited.add(index);
+    }
+    assert.equal(visited.size, count, route + ' Tab must reach every menu control');
+    await page.keyboard.press('Escape');
+    await page.waitForFunction(sel => {
+      const button = document.querySelector(sel);
+      return document.activeElement === button && button.getAttribute('aria-expanded') === 'false'
+        && !document.documentElement.hasAttribute('data-scroll-locked');
+    }, trigger);
+    if (nagornaya) await assertMenuStack(page, [], route + ' close');
+    if (route === '/') {
+      // Search must release only the isolation it acquired. The closed
+      // menu and a previously inert sibling must stay out of the tab order.
+      await page.evaluate(() => {
+        const sentinel = document.createElement('div');
+        sentinel.id = 'inert-before-search';
+        sentinel.inert = true;
+        document.body.append(sentinel);
+      });
+      await page.locator(trigger).click();
+      await page.locator('#hMobileNav [data-action="open-search"]').click();
+      await page.locator('.cp-backdrop.is-open').waitFor();
+      assert.equal(await page.evaluate(() => document.activeElement?.matches('.cp-input')), true, 'search owns focus');
+      await page.keyboard.press('Escape');
+      await page.locator('.cp-backdrop.is-open').waitFor({ state: 'detached' });
+      await assertMenuStack(page, [], 'search close');
+      assert.deepEqual(await page.evaluate(() => [
+        document.getElementById('inert-before-search').inert,
+        document.getElementById('hMobileNav').inert,
+      ]), [true, true], 'search removed unrelated inert state');
+    }
+  } finally {
+    await page.close();
+  }
+}
+
 async function auditSiteMenuRoute(browser, engine, origin, entry) {
   const route = entry.route;
   // Independent documents: a previous Reader must not reload or deliver
@@ -735,6 +857,13 @@ try {
     const launcher = browserLaunchers[engine];
     const browser = await launcher.launch({ headless: true });
     try {
+      for (const route of ['/biografii/', '/pastor-series/', '/hard-texts/', '/nagornaya/', '/']) {
+        await auditMenuTabCycle(browser, origin, route);
+      }
+      for (const slug of ['kod-da-vinchi', 'hermenevticheskaya-otsenka-hristotsentrichnoy-germenevtiki']) {
+        await auditNestedExport(browser, origin, slug);
+      }
+      console.log(engine + ' menu focus and nested export PASS');
       for (const entry of menuEntries) await auditSiteMenuRoute(browser, engine, origin, entry);
 
       await auditNoJsFallback(browser, engine, origin, [

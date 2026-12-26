@@ -3023,13 +3023,15 @@
       }
       var mobArticleRing = qs('#gbs2MobArticleRing');
       if (mobArticleRing) {
+        // An explicit unit keeps WebKit's CSSOM value stable at the exact 0px
+        // endpoint (100%); otherwise the ring can retain its SVG presentation value.
         var articleCirc = 2 * Math.PI * 12.5;
-        mobArticleRing.style.strokeDashoffset = articleCirc - (articleCirc * pct / 100);
+        mobArticleRing.style.strokeDashoffset = String(articleCirc - (articleCirc * pct / 100)) + 'px';
       }
       var mobSeriesRing = qs('#gbs2MobSeriesRing');
       if (mobSeriesRing) {
         var mobSeriesCirc = 2 * Math.PI * 16;
-        mobSeriesRing.style.strokeDashoffset = mobSeriesCirc - (mobSeriesCirc * seriesPc / 100);
+        mobSeriesRing.style.strokeDashoffset = String(mobSeriesCirc - (mobSeriesCirc * seriesPc / 100)) + 'px';
       }
       var mobDualBtn = qs('#gbs2DualProgress');
       if (mobDualBtn) mobDualBtn.setAttribute('aria-label', 'Статья ' + pct + '%, серия ' + seriesPc + '%');
@@ -3070,9 +3072,10 @@
         // rail is a curated subset and may target a paragraph. Derive the rail
         // index from its own real targets and the shared scroll snapshot instead
         // of requiring reader.sectionId to be one of the represented rows.
-        // Preserve the historical reading line, but native fragment navigation
-        // also applies scroll-padding plus the individual target's scroll-margin.
-        // A target at that resting position must not leave its predecessor active.
+        // W57 chapter context and the visible series rail must use the same
+        // ReaderState snapshot. Keep the native fragment offset as a floor.
+        var readingLine = document.body.classList.contains('np-u-native-series-rail')
+          ? Number(reader.readingLine) || 140 : 140;
         var scrollRoot = document.scrollingElement || document.documentElement;
         var scrollPadding = parseFloat(getComputedStyle(scrollRoot).scrollPaddingTop) || 0;
         var activeIdx = phase === 'after-content' ? represented.length - 1 : 0;
@@ -3080,7 +3083,7 @@
           for (var ri = 0; ri < represented.length; ri++) {
             var targetTop = represented[ri].target.getBoundingClientRect().top + (window.scrollY || 0);
             var scrollMargin = parseFloat(getComputedStyle(represented[ri].target).scrollMarginTop) || 0;
-            var railLine = scrollY + Math.max(140, scrollPadding + scrollMargin);
+            var railLine = scrollY + Math.max(readingLine, scrollPadding + scrollMargin);
             if (targetTop <= railLine + 2) activeIdx = ri;
           }
         }

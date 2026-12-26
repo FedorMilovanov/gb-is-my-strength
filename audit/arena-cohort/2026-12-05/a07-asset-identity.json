@@ -1,0 +1,601 @@
+{
+ "generatedAt": "2026-12-17T21:24:50.402Z",
+ "dist": "/tmp/dist77/dist",
+ "registryLoaded": true,
+ "registrySize": 45,
+ "filesScanned": 1411,
+ "textFilesScanned": 865,
+ "references": 23500,
+ "referencedPaths": 626,
+ "tokenisedPaths": 37,
+ "summary": {
+  "missingRefs": 0,
+  "tokenMismatches": 0,
+  "tokenSkew": 0,
+  "ungovernedTokenised": 10,
+  "orphanFiles": 88,
+  "orphanBytes": 33987996,
+  "pages": 120
+ },
+ "missing": [],
+ "tokenMismatch": [],
+ "tokenSkew": [],
+ "ungovernedTokens": [
+  {
+   "path": "reader-desktop/reader_universal_preview.css",
+   "tokens": [
+    "2ad26d4a715a5093b014febd33afc510ed048c3888ac35b1276f0624770b384b"
+   ],
+   "tokenKind": [
+    "sha256"
+   ],
+   "md5_8": "add01836"
+  },
+  {
+   "path": "reader-desktop/reader_argon_first.css",
+   "tokens": [
+    "f28b95c6531b4ba88b49f09cff27875bb07e9b06eeb59d38e3fa94b1a0a48747"
+   ],
+   "tokenKind": [
+    "sha256"
+   ],
+   "md5_8": "d62529bc"
+  },
+  {
+   "path": "reader-desktop/reader_editorial_refinement.css",
+   "tokens": [
+    "675ef84a510ab3c2f415bb0e1a4089de7e250d913c9855acac2c5a83901fb163"
+   ],
+   "tokenKind": [
+    "sha256"
+   ],
+   "md5_8": "56b9728b"
+  },
+  {
+   "path": "reader-desktop/reader_editorial_consolidation.css",
+   "tokens": [
+    "9e974d877ffe0a7f752c7d4f81617e5bd1e97048b51c84e526ae3edf505942a3"
+   ],
+   "tokenKind": [
+    "sha256"
+   ],
+   "md5_8": "0643a872"
+  },
+  {
+   "path": "reader-desktop/reader_editorial_w51.css",
+   "tokens": [
+    "a6ce7ddfd96add2b6abb9b3a7a0388d8048937d65f115430bb18fbd4bba8c80d"
+   ],
+   "tokenKind": [
+    "sha256"
+   ],
+   "md5_8": "ce6a9e2a"
+  },
+  {
+   "path": "reader-desktop/reader_w57.css",
+   "tokens": [
+    "44591c53f194a567f78735a68d8be1bfd2eaf7155c065e113d43c7e2e57198c4"
+   ],
+   "tokenKind": [
+    "sha256"
+   ],
+   "md5_8": "02fadf2e"
+  },
+  {
+   "path": "reader-desktop/bootstrap.js",
+   "tokens": [
+    "ee0680ea6328bab619cc0498c7448644855c055eeacacf1c654eefc2555b0338"
+   ],
+   "tokenKind": [
+    "sha256"
+   ],
+   "md5_8": "b6160d28"
+  },
+  {
+   "path": "css/relationship-panel.css",
+   "tokens": [
+    "03dead36"
+   ],
+   "tokenKind": [
+    "md5-8"
+   ],
+   "md5_8": "03dead36"
+  },
+  {
+   "path": "css/note-registry.css",
+   "tokens": [
+    "00226917"
+   ],
+   "tokenKind": [
+    "md5-8"
+   ],
+   "md5_8": "00226917"
+  },
+  {
+   "path": "js/atlas-runtime.js",
+   "tokens": [
+    "c83d439b"
+   ],
+   "tokenKind": [
+    "md5-8"
+   ],
+   "md5_8": "c83d439b"
+  }
+ ],
+ "orphans": [
+  {
+   "path": "images/atlas-export/shvatim-hires.png",
+   "bytes": 13704836
+  },
+  {
+   "path": "images/atlas-export/avraam-hires.png",
+   "bytes": 10727836
+  },
+  {
+   "path": "images/atlas-export/avraam-preview.png",
+   "bytes": 1742502
+  },
+  {
+   "path": "images/atlas-export/shvatim-preview.png",
+   "bytes": 1411920
+  },
+  {
+   "path": "images/articles/otstuplenie-chto-govorit-bibliya-v.jpg",
+   "bytes": 894649
+  },
+  {
+   "path": "images/articles/petr-i-iuda-padenie-ili-otstuplenie-a.jpg",
+   "bytes": 411183
+  },
+  {
+   "path": "images/articles/otstupniki-biblii-iuda-saul-ierovoam-dimas-a.jpg",
+   "bytes": 352720
+  },
+  {
+   "path": "images/articles/otreklis-ot-hrista-istoriya-cerkvi-c.jpg",
+   "bytes": 205643
+  },
+  {
+   "path": "images/whitefield-field.jpg",
+   "bytes": 198611
+  },
+  {
+   "path": "images/articles/otreklis-ot-hrista-istoriya-cerkvi-a.jpg",
+   "bytes": 194181
+  },
+  {
+   "path": "images/whitefield-field.webp",
+   "bytes": 185514
+  },
+  {
+   "path": "images/articles/kogda-chelovek-uhodit-ot-very-b.jpg",
+   "bytes": 179845
+  },
+  {
+   "path": "images/articles/otstuplenie-chto-govorit-bibliya-w.jpg",
+   "bytes": 176199
+  },
+  {
+   "path": "images/rim7-old-new-covenant-1600w.webp",
+   "bytes": 173678
+  },
+  {
+   "path": "images/rim7-rom6-8-banner-1600w.webp",
+   "bytes": 144516
+  },
+  {
+   "path": "images/rim7-positions-map-1600w.webp",
+   "bytes": 140776
+  },
+  {
+   "path": "images/rim7-threshold-hero-1600w.webp",
+   "bytes": 136752
+  },
+  {
+   "path": "images/rim7-lloyd-threshold-1200w.webp",
+   "bytes": 125594
+  },
+  {
+   "path": "images/whitefield-field-900w.jpg",
+   "bytes": 115980
+  },
+  {
+   "path": "images/rim7-old-new-covenant-1200w.webp",
+   "bytes": 115884
+  },
+  {
+   "path": "images/rim7-believer-heart-900w.webp",
+   "bytes": 111910
+  },
+  {
+   "path": "images/whitefield-field-1200w.webp",
+   "bytes": 109706
+  },
+  {
+   "path": "images/atlas-export/avraam.svg",
+   "bytes": 101867
+  },
+  {
+   "path": "images/rim7-rom6-8-banner-1200w.webp",
+   "bytes": 87358
+  },
+  {
+   "path": "images/rim7-positions-map-1200w.webp",
+   "bytes": 86402
+  },
+  {
+   "path": "images/rim7-threshold-hero-1200w.webp",
+   "bytes": 86334
+  },
+  {
+   "path": "images/atlas-export/shvatim.svg",
+   "bytes": 82615
+  },
+  {
+   "path": "images/rim7-no-condemnation-banner-1600w.webp",
+   "bytes": 82396
+  },
+  {
+   "path": "images/articles/otstuplenie-chto-govorit-bibliya-x.jpg",
+   "bytes": 79701
+  },
+  {
+   "path": "images/rim7-law-scroll-chain-1200w.webp",
+   "bytes": 78764
+  },
+  {
+   "path": "images/rim7-lloyd-threshold-900w.webp",
+   "bytes": 78434
+  },
+  {
+   "path": "images/og-chto-bibliya-nazyvaet-serdcem.jpg",
+   "bytes": 72164
+  },
+  {
+   "path": "images/rim7-old-new-covenant-900w.webp",
+   "bytes": 71482
+  },
+  {
+   "path": "images/rim7-inner-man-scroll-1200w.webp",
+   "bytes": 69764
+  },
+  {
+   "path": "images/whitefield-field-900w.webp",
+   "bytes": 68464
+  },
+  {
+   "path": "images/rim7-broken-chain-hands-1200w.webp",
+   "bytes": 60866
+  },
+  {
+   "path": "images/editorial/archive-06.webp",
+   "bytes": 55512
+  },
+  {
+   "path": "images/rim7-threshold-hero-900w.webp",
+   "bytes": 53652
+  },
+  {
+   "path": "images/whitefield-field-600w.jpg",
+   "bytes": 52521
+  },
+  {
+   "path": "images/editorial/archive-02.webp",
+   "bytes": 50930
+  },
+  {
+   "path": "images/rim7-no-condemnation-banner-1200w.webp",
+   "bytes": 50886
+  },
+  {
+   "path": "images/editorial/archive-08.webp",
+   "bytes": 50612
+  },
+  {
+   "path": "images/rim7-rom6-8-banner-900w.webp",
+   "bytes": 50180
+  },
+  {
+   "path": "images/rim7-positions-map-900w.webp",
+   "bytes": 49462
+  },
+  {
+   "path": "images/rim7-law-scroll-chain-900w.webp",
+   "bytes": 48524
+  },
+  {
+   "path": "images/editorial/archive-10.webp",
+   "bytes": 44140
+  },
+  {
+   "path": "images/editorial/archive-05.webp",
+   "bytes": 43594
+  },
+  {
+   "path": "images/rim7-inner-man-scroll-900w.webp",
+   "bytes": 41824
+  },
+  {
+   "path": "images/rim7-lloyd-threshold-600w.webp",
+   "bytes": 39196
+  },
+  {
+   "path": "images/rim7-broken-chain-hands-900w.webp",
+   "bytes": 38560
+  },
+  {
+   "path": "images/editorial/archive-07.webp",
+   "bytes": 37270
+  },
+  {
+   "path": "images/editorial/archive-03.webp",
+   "bytes": 37218
+  },
+  {
+   "path": "images/rim7-old-new-covenant-600w.webp",
+   "bytes": 33788
+  },
+  {
+   "path": "images/whitefield-field-600w.webp",
+   "bytes": 31192
+  },
+  {
+   "path": "images/rim7-no-condemnation-banner-900w.webp",
+   "bytes": 29904
+  },
+  {
+   "path": "images/baptisty-rossii/cover-landing.webp",
+   "bytes": 28642
+  },
+  {
+   "path": "images/baptisty-rossii/cover-10-reference.webp",
+   "bytes": 28364
+  },
+  {
+   "path": "images/editorial/archive-09.webp",
+   "bytes": 28180
+  },
+  {
+   "path": "images/baptisty-rossii/cover-02-shtunda.webp",
+   "bytes": 26146
+  },
+  {
+   "path": "images/baptisty-rossii/cover-01-kura.webp",
+   "bytes": 26122
+  },
+  {
+   "path": "images/baptisty-rossii/cover-05-conscience.webp",
+   "bytes": 25582
+  },
+  {
+   "path": "images/rim7-threshold-hero-600w.webp",
+   "bytes": 25340
+  },
+  {
+   "path": "images/baptisty-rossii/cover-08-initiative.webp",
+   "bytes": 25282
+  },
+  {
+   "path": "images/baptisty-rossii/cover-09-samizdat.webp",
+   "bytes": 24800
+  },
+  {
+   "path": "images/baptisty-rossii/cover-04-peterburg.webp",
+   "bytes": 24736
+  },
+  {
+   "path": "images/baptisty-rossii/cover-03-1884.webp",
+   "bytes": 24176
+  },
+  {
+   "path": "images/rim7-positions-map-600w.webp",
+   "bytes": 23248
+  },
+  {
+   "path": "images/rim7-rom6-8-banner-600w.webp",
+   "bytes": 22956
+  },
+  {
+   "path": "images/baptisty-rossii/cover-07-vsehib.webp",
+   "bytes": 22630
+  },
+  {
+   "path": "images/rim7-law-scroll-chain-600w.webp",
+   "bytes": 22072
+  },
+  {
+   "path": "images/baptisty-rossii/cover-06-soviet-night.webp",
+   "bytes": 20674
+  },
+  {
+   "path": "images/rim7-broken-chain-hands-600w.webp",
+   "bytes": 20104
+  },
+  {
+   "path": "images/rim7-inner-man-scroll-600w.webp",
+   "bytes": 19614
+  },
+  {
+   "path": "images/rim7-no-condemnation-banner-600w.webp",
+   "bytes": 13946
+  },
+  {
+   "path": "fonts/support-manifest.json",
+   "bytes": 5984
+  },
+  {
+   "path": "karty/_shared/uncertainty-area.schema.json",
+   "bytes": 4158
+  },
+  {
+   "path": "images/archaeology/ATTRIBUTION.md",
+   "bytes": 3005
+  },
+  {
+   "path": "images/baptisty-rossii/cover-10-reference.svg",
+   "bytes": 1515
+  },
+  {
+   "path": "images/baptisty-rossii/cover-04-peterburg.svg",
+   "bytes": 1489
+  },
+  {
+   "path": "images/baptisty-rossii/cover-08-initiative.svg",
+   "bytes": 1489
+  },
+  {
+   "path": "images/baptisty-rossii/cover-09-samizdat.svg",
+   "bytes": 1481
+  },
+  {
+   "path": "images/baptisty-rossii/cover-landing.svg",
+   "bytes": 1480
+  },
+  {
+   "path": "images/baptisty-rossii/cover-05-conscience.svg",
+   "bytes": 1479
+  },
+  {
+   "path": "images/baptisty-rossii/cover-06-soviet-night.svg",
+   "bytes": 1469
+  },
+  {
+   "path": "images/baptisty-rossii/cover-02-shtunda.svg",
+   "bytes": 1461
+  },
+  {
+   "path": "images/baptisty-rossii/cover-01-kura.svg",
+   "bytes": 1459
+  },
+  {
+   "path": "images/baptisty-rossii/cover-03-1884.svg",
+   "bytes": 1453
+  },
+  {
+   "path": "images/baptisty-rossii/cover-07-vsehib.svg",
+   "bytes": 1449
+  }
+ ],
+ "pages": [
+  {
+   "page": "karty/avraam/index.html",
+   "blockingCssBytes": 651886,
+   "blockingJsBytes": 1394427,
+   "blockingTotal": 2046313,
+   "stylesheets": 3,
+   "blockingScripts": 3
+  },
+  {
+   "page": "baptisty-rossii/dva-sezda-1884/index.html",
+   "blockingCssBytes": 1192013,
+   "blockingJsBytes": 91666,
+   "blockingTotal": 1283679,
+   "stylesheets": 21,
+   "blockingScripts": 3
+  },
+  {
+   "page": "baptisty-rossii/goneniya-i-sovest/index.html",
+   "blockingCssBytes": 1192013,
+   "blockingJsBytes": 91666,
+   "blockingTotal": 1283679,
+   "stylesheets": 21,
+   "blockingScripts": 3
+  },
+  {
+   "page": "baptisty-rossii/iniciativnaya-gruppa/index.html",
+   "blockingCssBytes": 1192013,
+   "blockingJsBytes": 91666,
+   "blockingTotal": 1283679,
+   "stylesheets": 21,
+   "blockingScripts": 3
+  },
+  {
+   "page": "baptisty-rossii/noch-na-kure/index.html",
+   "blockingCssBytes": 1192013,
+   "blockingJsBytes": 91666,
+   "blockingTotal": 1283679,
+   "stylesheets": 21,
+   "blockingScripts": 3
+  },
+  {
+   "page": "baptisty-rossii/peterburgskaya-liniya/index.html",
+   "blockingCssBytes": 1192013,
+   "blockingJsBytes": 91666,
+   "blockingTotal": 1283679,
+   "stylesheets": 21,
+   "blockingScripts": 3
+  },
+  {
+   "page": "baptisty-rossii/podpolnaya-pechat/index.html",
+   "blockingCssBytes": 1192013,
+   "blockingJsBytes": 91666,
+   "blockingTotal": 1283679,
+   "stylesheets": 21,
+   "blockingScripts": 3
+  },
+  {
+   "page": "baptisty-rossii/sovetskaya-noch/index.html",
+   "blockingCssBytes": 1192013,
+   "blockingJsBytes": 91666,
+   "blockingTotal": 1283679,
+   "stylesheets": 21,
+   "blockingScripts": 3
+  },
+  {
+   "page": "baptisty-rossii/spravochnik/index.html",
+   "blockingCssBytes": 1192013,
+   "blockingJsBytes": 91666,
+   "blockingTotal": 1283679,
+   "stylesheets": 21,
+   "blockingScripts": 3
+  },
+  {
+   "page": "baptisty-rossii/vsehib-1944/index.html",
+   "blockingCssBytes": 1192013,
+   "blockingJsBytes": 91666,
+   "blockingTotal": 1283679,
+   "stylesheets": 21,
+   "blockingScripts": 3
+  },
+  {
+   "page": "baptisty-rossii/yuzhnaya-shtunda/index.html",
+   "blockingCssBytes": 1192013,
+   "blockingJsBytes": 91666,
+   "blockingTotal": 1283679,
+   "stylesheets": 21,
+   "blockingScripts": 3
+  },
+  {
+   "page": "articles/20-antisovetov-pastoru/index.html",
+   "blockingCssBytes": 1109012,
+   "blockingJsBytes": 91666,
+   "blockingTotal": 1200678,
+   "stylesheets": 22,
+   "blockingScripts": 3
+  },
+  {
+   "page": "hard-texts/angely-pod-mrakom-iuda-6-7-2-petra-2/index.html",
+   "blockingCssBytes": 1092263,
+   "blockingJsBytes": 91666,
+   "blockingTotal": 1183929,
+   "stylesheets": 21,
+   "blockingScripts": 3
+  },
+  {
+   "page": "hard-texts/blagovestie-mertvym-1-petra-4-5-6/index.html",
+   "blockingCssBytes": 1092263,
+   "blockingJsBytes": 91666,
+   "blockingTotal": 1183929,
+   "stylesheets": 21,
+   "blockingScripts": 3
+  },
+  {
+   "page": "hard-texts/duhi-v-temnice-noi-kreshchenie-pobeda/index.html",
+   "blockingCssBytes": 1092263,
+   "blockingJsBytes": 91666,
+   "blockingTotal": 1183929,
+   "stylesheets": 21,
+   "blockingScripts": 3
+  }
+ ]
+}

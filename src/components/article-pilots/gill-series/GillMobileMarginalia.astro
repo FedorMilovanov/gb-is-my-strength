@@ -326,6 +326,7 @@ const aliasEntries = Object.entries(registry.books).flatMap(([bookId, book]) => 
     content.appendChild(lead);
     {
       var refs = group('Писание', String(data.refs.length));
+      refs.classList.add('gbr-scripture-group');
       var projection = window.SCRIPTURE_DATA || {};
       var sources = window.SCRIPTURE_SOURCE_BY_REF || {};
       function normalizedRef(value) {
@@ -908,8 +909,10 @@ html[data-reader-theme="dark"] #partTocOverlay :is(.gbr-scripture-source,.gbr-ma
     color: var(--gbr-classic-ink);
   }
   #partTocOverlay .gbat-part.cur::before {
-    background: var(--gbr-classic-bronze);
-    box-shadow: none;
+    /* Keep the series marker on the whole expanded current-part card. The
+       global track is top/bottom anchored, so it grows with the accordion. */
+    background:var(--gbr-classic-bronze);
+    box-shadow:none;
   }
   #partTocOverlay .gbat-hd {
     color: var(--gbr-classic-ink);
@@ -1089,6 +1092,7 @@ html[data-reader-theme="dark"] #partTocOverlay :is(.gbr-scripture-source,.gbr-ma
 
 <style is:global>
   #partTocOverlay details.gbr-marginalia-group {padding:0 12px;margin:0 0 7px;border:1px solid var(--color-border);border-radius:6px;background:transparent}
+  #partTocOverlay details.gbr-scripture-group {border-top:0!important;border-top-left-radius:0!important;border-top-right-radius:0!important}
   #partTocOverlay details.gbr-marginalia-group[open] {padding-bottom:12px}
   #partTocOverlay summary.gbr-marginalia-group-head {display:flex;align-items:center;gap:8px;min-height:44px;margin:0;padding:0;list-style:none;cursor:pointer}
   #partTocOverlay summary.gbr-marginalia-group-head::-webkit-details-marker {display:none}
@@ -1099,6 +1103,34 @@ html[data-reader-theme="dark"] #partTocOverlay :is(.gbr-scripture-source,.gbr-ma
   /* W127: the movable quiz uses the SAME .gbr-marginalia-group and
      .gbr-marginalia-group-head rules above as all native accordions.
      Only the EXPANDED quiz contents need their own editorial treatment. */
+  #partTocOverlay #gbAnalyticsStudy > summary {
+    justify-content:flex-start;gap:8px;
+  }
+  #partTocOverlay #gbAnalyticsStudy > summary::before {
+    content:'✓';box-sizing:border-box;display:grid;place-items:center;
+    flex:0 0 19px;width:19px;height:19px;
+    border:1px solid color-mix(in srgb,currentColor 28%,transparent);
+    border-radius:5px;color:#6a8054;font:700 12px/1 system-ui,sans-serif;
+  }
+  #partTocOverlay #gbAnalyticsStudy > summary::after {
+    content:'';box-sizing:border-box;flex:0 0 8px;width:8px;height:8px;
+    margin-inline:2px 2px;border:solid currentColor;
+    border-width:0 1.5px 1.5px 0;opacity:.62;
+    transform:translateY(-2px) rotate(45deg);transition:transform .16s ease;
+  }
+  #partTocOverlay #gbAnalyticsStudy[open] > summary::after {
+    transform:translateY(2px) rotate(225deg);
+  }
+  #partTocOverlay #gbAnalyticsStudy > summary > strong {
+    margin-inline-end:0;
+  }
+  #partTocOverlay #gbAnalyticsStudy > summary > span {
+    margin-inline-start:auto;font:500 10px/1.4 system-ui,sans-serif;
+    opacity:.85;white-space:nowrap;text-align:right;
+  }
+  @media(prefers-reduced-motion:reduce){
+    #partTocOverlay #gbAnalyticsStudy > summary::after {transition:none;}
+  }
   #partTocOverlay #gbAnalyticsStudy .gb-analytics-study__inner {
     min-width:0;padding:13px 1px 2px;
     border-top:1px solid var(--gbr-classic-edge,var(--color-border));
@@ -1303,5 +1335,15 @@ html[data-reader-theme="dark"] #partTocOverlay :is(.gbr-scripture-source,.gbr-ma
       min-width:0;
     }
     body[data-gbs2-series="dzhon-gill"] #partTocOverlay .gbat-foot { grid-area:4 / 1 / 5 / -1; }
+  }
+  /* The bottom Reader ring already owns progress on mobile; keep the TOC
+     header compact like the selected Gill sheet reference. The short-landscape
+     layout explicitly reserves a third header column for this caption, so do
+     not let the broad mobile hide rule erase that reachable status. */
+  @media screen and (max-width:84.999em) {
+    body[data-gbs2-series="dzhon-gill"] #partTocOverlay .toc-sheet__reading-progress { display:none !important; }
+  }
+  @media screen and (min-width:30em) and (max-width:84.999em) and (orientation:landscape) and (height < 390px) {
+    body[data-gbs2-series="dzhon-gill"] #partTocOverlay .toc-sheet__reading-progress { display:block !important; }
   }
 </style>
