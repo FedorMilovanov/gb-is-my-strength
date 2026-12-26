@@ -1,3 +1,4 @@
+import { SpatialIcon, type SpatialIconId } from './spatialIcons';
 import { getLineStyle, ERA_META, NODE_W, NODE_H, MAX_LIFESPAN } from './theme';
 
 export function PersonCardContent({ data }: { data: any }) {
@@ -108,8 +109,23 @@ export function PersonCardContent({ data }: { data: any }) {
   );
 }
 
-/** A screen-sized label at overview/branch scales, sharing the real world center. */
-export function CompactPersonCard({ data, overview }: { data: any; overview: boolean }) {
+const landmarks: Record<string, [SpatialIconId, string]> = {
+  adam: ['tree', 'Быт. 5'],
+  noah: ['ark', 'Быт. 6–9'],
+  abram: ['tent', 'Быт. 12–25'],
+  david: ['crown', '1 Цар. 16'],
+  jesus: ['cross', 'Мф. 1 · Лк. 3'],
+};
+export function CompactPersonCard({ data, overview, personId }: { data: any; overview: boolean; personId: string }) {
+  const landmark = overview && landmarks[personId];
+  if (landmark) return (
+    <div className="genealogy-node genealogy-compact-card genealogy-landmark"
+      style={{ width: 144, height: 44, opacity: data.dimmed ? 0.3 : 1 }}>
+      <SpatialIcon id={landmark[0]} x={0} y={0} size={24} color="var(--genealogy-gold)" />
+      <strong>{data.name}</strong>
+      <span>{landmark[1]}</span>
+    </div>
+  );
   return (
     <div className="genealogy-node genealogy-compact-card" style={{
       width: 144, height: 44, boxSizing: 'border-box',

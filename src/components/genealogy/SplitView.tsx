@@ -77,7 +77,12 @@ function SplitViewComponent({ persons, onClose, returnFocusTo }: SplitViewProps)
     // exact opener here, after UA modal focus handling, then let React remove
     // the closed surface. This avoids racing native focus restoration.
     const opener = restoreFocusRef.current;
-    if (opener?.isConnected) opener.focus({ preventScroll: true });
+    // close is queued. A keyboard user may already be on the next control
+    // by the time it fires. Never steal the Space keyup from that control.
+    const active = document.activeElement;
+    if (opener?.isConnected && (!active || active === document.body || dialogRef.current?.contains(active))) {
+      opener.focus({ preventScroll: true });
+    }
     onClose();
   }, [onClose]);
 

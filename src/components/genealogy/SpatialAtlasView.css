@@ -883,3 +883,19 @@ html:has([data-g09-spatial]) {
     display: block;
   }
 }
+
+.g09-topbar .g09-btn[data-g09-nav-toggle] {
+  background: var(--genealogy-text);
+  border-color: var(--genealogy-text);
+  color: var(--genealogy-panel);
+}
+.g09-topbar .g09-btn[aria-expanded="true"] {
+  background: var(--genealogy-active-bg);
+  border-color: var(--genealogy-gold);
+  color: var(--genealogy-active-text);
+}
+@media (max-width: 519px) and (min-height: 520px) {
+  .g09-topbar__titles strong { font-size: 15px; }
+  .g09-topbar .g09-btn { font-size: 12px; }
+  .g09-topbar__actions .g09-btn { border-radius: 6px; }
+}

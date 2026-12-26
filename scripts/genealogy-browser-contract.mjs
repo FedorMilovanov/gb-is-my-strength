@@ -1136,6 +1136,17 @@ async function assertFocusInteractions(page) {
   await dialog.waitFor({ state: 'detached' });
   assert.equal(await opener.evaluate(node => document.activeElement === node), true);
   const filter = page.getByRole('button', { name: 'Каинова', exact: true });
+  // A native close event is queued. Move to the next control in the same
+  // task as close(), before the callback runs, to reproduce rapid tabbing.
+  await opener.click();
+  await dialog.waitFor({ state: 'visible' });
+  await filter.evaluate(button => {
+    document.querySelector('[data-genealogy-app] dialog[open]').close();
+    button.focus();
+  });
+  await page.locator('[data-genealogy-app] dialog').waitFor({ state: 'detached' });
+  assert.equal(await filter.evaluate(button => document.activeElement === button), true,
+    'Delayed comparison close stole focus from the next toolbar control');
   await filter.focus();
   await page.keyboard.press('Space');
   await page.waitForFunction(() => document.querySelector('.genealogy-filter-tools button[aria-pressed="true"]')?.textContent === 'Каинова');

@@ -1316,9 +1316,9 @@ export function SpatialAtlasView({
         : 'Библейский атлас родословий';
   const currentSubtitle =
     sceneLevel === 'l0'
-      ? 'Библейский атлас родословий · Обзорный масштаб L0'
+      ? 'Библейский атлас родословий'
       : activeCluster
-        ? `${activeCluster.subtitle} · ${activeCluster.admittedCount} в срезе`
+        ? `${activeCluster.subtitle} · В атласе — ${activeCluster.admittedCount}`
         : '';
 
   return (
@@ -1358,7 +1358,7 @@ export function SpatialAtlasView({
             </button>
           )}
           <span className="g09-level-badge" data-g09-level-badge>
-            {nav.level === 'l0' ? 'Обзор L0 · ключевые узлы' : nav.level === 'l1' ? 'Ветвь L1 · раскрытая группа' : 'Персона L2 · детали'}
+            {nav.level === 'l0' ? 'Обзор древа' : nav.level === 'l1' ? 'Семейная ветвь' : 'О человеке'}
           </span>
         </nav>
 
@@ -1485,7 +1485,7 @@ export function SpatialAtlasView({
                 <stop offset="100%" stopColor={palette.goldGlow} stopOpacity="0" />
               </linearGradient>
               <filter id="g09-card-shadow" x="-25%" y="-25%" width="150%" height="165%">
-                <feDropShadow dx="0" dy="2.5" stdDeviation="4" floodColor={dark ? '#000000' : '#4a3616'} floodOpacity={dark ? '0.45' : '0.18'} />
+                <feDropShadow dx="0" dy="2" stdDeviation="3" floodColor={dark ? '#000000' : '#4a3616'} floodOpacity={dark ? '0.3' : '0.12'} />
               </filter>
             </defs>
 
@@ -1522,7 +1522,7 @@ export function SpatialAtlasView({
                         fontSize="12.2"
                         fontStyle="italic"
                       >
-                        Библейский атлас родословий · обзорный масштаб L0 · 154 персоны в срезе
+                        Выберите имя или откройте ветвь семьи
                       </text>
                       <EditorialOrnament cx={0} y={-35} span={190} color={palette.gold} />
 
@@ -1749,7 +1749,7 @@ export function SpatialAtlasView({
                           tabIndex={!empty ? 0 : undefined}
                           aria-label={
                             empty
-                              ? `${cluster.label}: вне текущего 154-среза`
+                              ? `${cluster.label}: пока нет данных`
                               : `${cluster.label}: раскрыть (${cluster.admittedCount})`
                           }
                           onClick={() => !empty && handleEnterCluster(cluster)}
@@ -1765,13 +1765,17 @@ export function SpatialAtlasView({
                             y={cluster.y}
                             width={cluster.w}
                             height={cluster.h}
-                            rx={cluster.h / 2}
+                            rx={compactLabel ? 12 : 18}
                             fill="url(#g09-mega-grad)"
                             stroke={empty ? palette.inkFaint : color}
-                            strokeWidth={empty ? '1.3' : '1.9'}
+                            strokeWidth={empty ? '1.3' : '1.55'}
                             strokeDasharray={empty ? '6 4' : undefined}
                             filter={empty ? undefined : 'url(#g09-card-shadow)'}
                           />
+                          {!empty && isCompactStage && (
+                            <path d={`M${cluster.x + cluster.w - 20} ${cluster.y + cluster.h / 2 - 4} l4 4 -4 4`}
+                              fill="none" stroke={color} strokeWidth="1.8" strokeLinecap="round" aria-hidden="true" />
+                          )}
                           <circle
                             cx={cluster.x + (compactLabel ? 25 : 30)}
                             cy={cluster.y + cluster.h / 2}
@@ -1791,7 +1795,7 @@ export function SpatialAtlasView({
                             x={cluster.x + (compactLabel ? 46 : 55)}
                             y={cluster.y + (compactLabel ? 22 : 29)}
                             fill={palette.ink}
-                            fontSize={compactLabel ? '11.5' : '13'}
+                            fontSize={compactLabel ? '12' : '13'}
                             fontWeight="700"
                           >
                             {compactSvgLabel(cluster.label, isLandscapeStage ? 18 : isCompactStage ? 22 : 22)}
@@ -1802,7 +1806,7 @@ export function SpatialAtlasView({
                             fill={empty ? palette.inkFaint : palette.inkSoft}
                             fontSize={compactLabel ? '9.8' : '10.5'}
                           >
-                            {empty ? 'вне 154-среза' : `• ${cluster.admittedCount} в срезе · открыть`}
+                            {empty ? 'нет данных' : `Открыть · ${cluster.admittedCount}`}
                           </text>
                         </g>
 

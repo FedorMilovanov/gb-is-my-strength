@@ -6,7 +6,7 @@ import {
 } from '@xyflow/react';
 import '@xyflow/react/dist/style.css';
 import type { Person, Era, LineageFilter, RuntimeGenealogyRelation } from './types';
-import { getLineStyle, NODE_W, NODE_H } from './theme';
+import { COSMIC_ANCHORS, getLineStyle, NODE_W, NODE_H } from './theme';
 import { projectGenealogy, overviewIds, fitGenealogyView, centerOf, getDetailLevel, MIN_ZOOM, MAX_ZOOM, boxesOverlap } from './semanticGraph';
 import './GenealogyTree.css';
 import { buildLayout, computeFocusLineage } from './layout';
@@ -16,7 +16,7 @@ import { DetailPanel } from './DetailPanel';
 import { SplitView } from './SplitView';
 import { RelationshipInspector } from './RelationshipInspector';
 import { SpatialAtlasView } from './SpatialAtlasView';
-import { FitViewIcon } from './spatialIcons';
+import { FitViewIcon, SpatialIcon } from './spatialIcons';
 import { resolveInitialClusterId } from './spatialScene';
 import {
   automaticGenealogySearchResult,
@@ -279,6 +279,25 @@ function GenealogyTreeContent({ persons, eras, relations = [] }: GenealogyTreePr
   [laidNodes, laidEdges, camera.zoom, activeId, searchMatch, goldenPath]);
   const visibleNodeIds = projection.visibleIds;
 
+  // Only the folded, five-stop overview has a schematic axis. Keep the
+  // measured world intact for search, branch zoom, filters and full routes.
+  const overviewCenters = useMemo(() => {
+    const centers = new Map<string, { x: number; y: number }>();
+    if (projection.level !== 0 || visibleNodeIds.size !== COSMIC_ANCHORS.size ||
+        ![...COSMIC_ANCHORS].every(id => visibleNodeIds.has(id))) return centers;
+    const anchors = laidNodes.filter(node => visibleNodeIds.has(node.id));
+    const points = anchors.map(centerOf);
+    const xs = points.map(p => p.x);
+    const ys = points.map(p => p.y);
+    const x = (Math.min(...xs) + Math.max(...xs)) / 2;
+    const top = Math.min(...ys);
+    const step = (Math.max(...ys) - top) / (anchors.length - 1);
+    anchors.sort((a, b) => a.position.y - b.position.y).forEach((node, i) => {
+      centers.set(node.id, { x, y: top + step * i });
+    });
+    return centers;
+  }, [laidNodes, projection.level, visibleNodeIds]);
+
   // ── Compute display nodes with dimming/focus ──
   const displayNodes: Node[] = useMemo(() => {
     return laidNodes.map(n => {
@@ -287,7 +306,7 @@ function GenealogyTreeContent({ persons, eras, relations = [] }: GenealogyTreePr
       const isInFocus = focusLineageIds?.has(n.id) ?? false;
       const isDimmed = focusLineageIds ? !isInFocus : false;
       const semanticHidden = !visibleNodeIds.has(n.id);
-      const center = centerOf(n);
+      const center = overviewCenters.get(n.id) ?? centerOf(n);
       const cardData = { ...d, highlighted: isHighlighted, dimmed: isDimmed, focused: focusLineageIds ? isInFocus : false };
       const compact = projection.level !== 2;
       return {
@@ -319,14 +338,14 @@ function GenealogyTreeContent({ persons, eras, relations = [] }: GenealogyTreePr
               transform: compact ? `scale(${projection.scale})` : undefined,
               transformOrigin: '0 0',
             }}>
-              {compact ? <CompactPersonCard data={cardData} overview={projection.level === 0} />
+              {compact ? <CompactPersonCard personId={n.id} data={cardData} overview={projection.level === 0} />
                 : <PersonCardContent data={cardData} />}
             </div>
           ),
         },
       };
     });
-  }, [laidNodes, visibleNodeIds, searchMatch, activeId, focusLineageIds, projection]);
+  }, [laidNodes, visibleNodeIds, searchMatch, activeId, focusLineageIds, projection, overviewCenters]);
 
   // ReactFlow's controlled nodes must retain measured geometry. Replacing the
   // input with fresh objects without `measured` resets the wrappers and can hide
@@ -613,7 +632,7 @@ function GenealogyTreeContent({ persons, eras, relations = [] }: GenealogyTreePr
   const resetView = () => { setSearch(''); setSearchSelectionId(null); setSearchCursor(-1); setActiveId(null); setSelected(null); setSelectedRelation(null); setRelationReturnFocusId(null); setTourIndex(-1); fitOverview(); };
   const hasCardsInView = laidNodes.some(node => {
     if (!visibleNodeIds.has(node.id)) return false;
-    const center = centerOf(node);
+    const center = overviewCenters.get(node.id) ?? centerOf(node);
     return boxesOverlap({ x: center.x * camera.zoom + camera.x - 72, y: center.y * camera.zoom + camera.y - 26, width: 144, height: 52 },
       { x: 0, y: 0, ...canvasSize });
   });
@@ -709,7 +728,7 @@ function GenealogyTreeContent({ persons, eras, relations = [] }: GenealogyTreePr
       ) : (
         <>
       <div className="genealogy-toolbar" role="toolbar" aria-label="Управление древом">
-        <div className="genealogy-heading"><h2>Библейские родословия</h2></div>
+        <div className="genealogy-heading"><SpatialIcon id="tree" x={0} y={0} size={29} color="var(--genealogy-gold)" /><h2>Библейские родословия</h2></div>
         <div className="genealogy-primary-tools">
           <div className="genealogy-person-search">
             <input
@@ -785,9 +804,19 @@ function GenealogyTreeContent({ persons, eras, relations = [] }: GenealogyTreePr
           <button type="button" onClick={() => setShowGolden(g => !g)} aria-pressed={showGolden}
             title="Золотая мессианская нить">✦ Нить</button>
           <button type="button" data-genealogy-atlas-toggle onClick={() => switchAtlasMode('spatial')}
-            aria-pressed={false} title="Пространственный атлас (L0–L2)">❖ Атлас</button>
+            aria-pressed={false} title="Открыть атлас семей и колен">Атлас</button>
         </div>
       </div>
+      <div className="genealogy-workspace">
+        {eras && <nav className="genealogy-eras" aria-label="Эпохи родословия">
+          <strong>Эпохи Писания</strong>
+          {eras.map(era => (
+            <button type="button" key={era.id} onClick={() => focusEra(era.id)}
+              disabled={!laidNodes.some(node => node.data.era === era.id)}>
+              {era.name}
+            </button>
+          ))}
+        </nav>}
       <div ref={canvasRoot} className="genealogy-canvas">
         <ReactFlow
           nodes={flowNodes} onNodesChange={onNodesChange} edges={displayEdges} edgeTypes={GENEALOGY_EDGE_TYPES}
@@ -815,6 +844,22 @@ function GenealogyTreeContent({ persons, eras, relations = [] }: GenealogyTreePr
           <button type="button" onClick={() => { setTourIndex(-1); setSelected(tourPerson); }}>Подробнее</button>
           <button type="button" onClick={() => setTourIndex(-1)} aria-label="Закрыть тур">×</button>
         </div>}
+      </div>
+        <aside className="genealogy-chapters" aria-label="Разделы атласа">
+          <strong>Семьи и ветви</strong>
+          <a href="?atlas=svg&cluster=abraham-descendants#genealogy-tree">
+            <SpatialIcon id="tent" x={0} y={0} size={26} color="currentColor" />
+            <span>Семья Авраама<small>Бытие 12–25</small></span>
+          </a>
+          <a href="?atlas=svg&cluster=tribes-12#genealogy-tree">
+            <SpatialIcon id="tribes" x={0} y={0} size={26} color="currentColor" />
+            <span>Двенадцать колен<small>Бытие 49</small></span>
+          </a>
+          <a href="?atlas=svg&cluster=house-of-david#genealogy-tree">
+            <SpatialIcon id="crown" x={0} y={0} size={26} color="currentColor" />
+            <span>Дом Давида<small>1 Паралипоменон 3</small></span>
+          </a>
+        </aside>
       </div>
       <div className="genealogy-navigation" role="group" aria-label="Навигация по карте">
         <div>
