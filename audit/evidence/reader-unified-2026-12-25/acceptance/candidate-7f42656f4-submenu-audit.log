@@ -1,0 +1,1636 @@
+
+> gb-is-my-strength@1.6.3 gill:pre-v16-submenu:audit
+> node scripts/gill-pre-v16-submenu-regression-audit.js
+
+using generated historical reference manifest (sourceCommit bcf6389f29ee0c89e9e96e7587e0226ecf251ae0), 7 anchor renames applied
+Gill pre-v16 submenu regression audit
+OK /articles/dzhon-gill-istoricheskiy-kontekst/ shell .gbs2-toch
+OK /articles/dzhon-gill-istoricheskiy-kontekst/ shell .gbs2-count
+OK /articles/dzhon-gill-istoricheskiy-kontekst/ shell .gbs2-tocscroll
+OK /articles/dzhon-gill-istoricheskiy-kontekst/ shell .gbs2-track
+OK /articles/dzhon-gill-istoricheskiy-kontekst/ shell .gbs2-toc
+OK /articles/dzhon-gill-istoricheskiy-kontekst/ track carried by first presentation li
+OK /articles/dzhon-gill-istoricheskiy-kontekst/ no fake chapter subtitles
+OK /articles/dzhon-gill-istoricheskiy-kontekst/ item count 10
+OK /articles/dzhon-gill-istoricheskiy-kontekst/ hierarchy shape OK
+OK /articles/dzhon-gill-istoricheskiy-kontekst/ label matches heading: #sec-from-puritans-to-baptists
+OK /articles/dzhon-gill-istoricheskiy-kontekst/ label matches heading: #sec-particular-vs-general
+OK /articles/dzhon-gill-istoricheskiy-kontekst/ label matches heading: #sec-great-ejection
+OK /articles/dzhon-gill-istoricheskiy-kontekst/ label matches heading: #sec-clarendon
+OK /articles/dzhon-gill-istoricheskiy-kontekst/ label matches heading: #sec-academies
+OK /articles/dzhon-gill-istoricheskiy-kontekst/ label matches heading: #sec-salters-hall
+OK /articles/dzhon-gill-istoricheskiy-kontekst/ label matches heading: #sec-coffee-house
+OK /articles/dzhon-gill-istoricheskiy-kontekst/ label matches heading: #sec-southwark
+OK /articles/dzhon-gill-istoricheskiy-kontekst/ label matches heading: #sec-books
+OK /articles/dzhon-gill-istoricheskiy-kontekst/ label matches heading: #sec-conclusion
+OK /articles/dzhon-gill-chast-1-chelovek/ shell .gbs2-toch
+OK /articles/dzhon-gill-chast-1-chelovek/ shell .gbs2-count
+OK /articles/dzhon-gill-chast-1-chelovek/ shell .gbs2-tocscroll
+OK /articles/dzhon-gill-chast-1-chelovek/ shell .gbs2-track
+OK /articles/dzhon-gill-chast-1-chelovek/ shell .gbs2-toc
+OK /articles/dzhon-gill-chast-1-chelovek/ track carried by first presentation li
+OK /articles/dzhon-gill-chast-1-chelovek/ no fake chapter subtitles
+OK /articles/dzhon-gill-chast-1-chelovek/ item count 15
+OK /articles/dzhon-gill-chast-1-chelovek/ hierarchy shape OK
+OK /articles/dzhon-gill-chast-1-chelovek/ label matches heading: #part-calling
+OK /articles/dzhon-gill-chast-1-chelovek/ label matches heading: #sec-intro
+OK /articles/dzhon-gill-chast-1-chelovek/ label matches heading: #sec-birth-prophecy
+OK /articles/dzhon-gill-chast-1-chelovek/ label matches heading: #sec-education
+OK /articles/dzhon-gill-chast-1-chelovek/ label matches heading: #sec-conversion
+OK /articles/dzhon-gill-chast-1-chelovek/ label matches heading: #part-pastor
+OK /articles/dzhon-gill-chast-1-chelovek/ label matches heading: #sec-pastor
+OK /articles/dzhon-gill-chast-1-chelovek/ label matches heading: #sec-evangelism
+OK /articles/dzhon-gill-chast-1-chelovek/ label matches heading: #sec-goatyardDecl
+OK /articles/dzhon-gill-chast-1-chelovek/ label matches heading: #sec-daughter-sermon
+OK /articles/dzhon-gill-chast-1-chelovek/ label matches heading: #sec-family-deep
+OK /articles/dzhon-gill-chast-1-chelovek/ label matches heading: #sec-ordination-1720
+OK /articles/dzhon-gill-chast-1-chelovek/ label matches heading: #sec-personal-credo
+OK /articles/dzhon-gill-chast-1-chelovek/ label matches heading: #sec-context-southwark
+OK /articles/dzhon-gill-chast-1-chelovek/ label matches heading: #sec-quiz
+OK /articles/dzhon-gill-chast-2-uchenyi/ shell .gbs2-toch
+OK /articles/dzhon-gill-chast-2-uchenyi/ shell .gbs2-count
+OK /articles/dzhon-gill-chast-2-uchenyi/ shell .gbs2-tocscroll
+OK /articles/dzhon-gill-chast-2-uchenyi/ shell .gbs2-track
+OK /articles/dzhon-gill-chast-2-uchenyi/ shell .gbs2-toc
+OK /articles/dzhon-gill-chast-2-uchenyi/ track carried by first presentation li
+OK /articles/dzhon-gill-chast-2-uchenyi/ no fake chapter subtitles
+OK /articles/dzhon-gill-chast-2-uchenyi/ item count 6
+OK /articles/dzhon-gill-chast-2-uchenyi/ hierarchy shape OK
+OK /articles/dzhon-gill-chast-2-uchenyi/ label matches heading: #sec-hebrew
+OK /articles/dzhon-gill-chast-2-uchenyi/ label matches heading: #sec-canticles
+OK /articles/dzhon-gill-chast-2-uchenyi/ label matches heading: #sec-ordinances
+OK /articles/dzhon-gill-chast-2-uchenyi/ label matches heading: #sec-eschatology
+OK /articles/dzhon-gill-chast-2-uchenyi/ label matches heading: #sec-systematics
+OK /articles/dzhon-gill-chast-2-uchenyi/ label matches heading: #sec-quiz
+OK /articles/dzhon-gill-chast-3-nasledie/ shell .gbs2-toch
+OK /articles/dzhon-gill-chast-3-nasledie/ shell .gbs2-count
+OK /articles/dzhon-gill-chast-3-nasledie/ shell .gbs2-tocscroll
+OK /articles/dzhon-gill-chast-3-nasledie/ shell .gbs2-track
+OK /articles/dzhon-gill-chast-3-nasledie/ shell .gbs2-toc
+OK /articles/dzhon-gill-chast-3-nasledie/ track carried by first presentation li
+OK /articles/dzhon-gill-chast-3-nasledie/ no fake chapter subtitles
+OK /articles/dzhon-gill-chast-3-nasledie/ item count 16
+OK /articles/dzhon-gill-chast-3-nasledie/ hierarchy shape OK
+OK /articles/dzhon-gill-chast-3-nasledie/ label matches heading: #part-legacy
+OK /articles/dzhon-gill-chast-3-nasledie/ label matches heading: #sec-controversy
+OK /articles/dzhon-gill-chast-3-nasledie/ label matches heading: #sec-church-gov
+OK /articles/dzhon-gill-chast-3-nasledie/ paragraph target lead-in OK: #sec-church-gov-polity
+OK /articles/dzhon-gill-chast-3-nasledie/ label matches heading: #sec-spurgeon-legacy
+OK /articles/dzhon-gill-chast-3-nasledie/ label matches heading: #sec-sources-gil-theology
+OK /articles/dzhon-gill-chast-3-nasledie/ label matches heading: #sec-terms
+OK /articles/dzhon-gill-chast-3-nasledie/ label matches heading: #sec-disciples
+OK /articles/dzhon-gill-chast-3-nasledie/ label matches heading: #sec-america
+OK /articles/dzhon-gill-chast-3-nasledie/ label matches heading: #sec-contemporaries
+OK /articles/dzhon-gill-chast-3-nasledie/ label matches heading: #sec-toplady-memoir
+OK /articles/dzhon-gill-chast-3-nasledie/ label matches heading: #sec-gill-islam-detail
+OK /articles/dzhon-gill-chast-3-nasledie/ label matches heading: #sec-ordination-rippon
+OK /articles/dzhon-gill-chast-3-nasledie/ label matches heading: #sec-gill-last-pages
+OK /articles/dzhon-gill-chast-3-nasledie/ label matches heading: #sec-gill-muller-rediscovery
+OK /articles/dzhon-gill-chast-3-nasledie/ label matches heading: #sec-quiz
+OK /articles/dzhon-gill-spravochnik/ shell .gbs2-toch
+OK /articles/dzhon-gill-spravochnik/ shell .gbs2-count
+OK /articles/dzhon-gill-spravochnik/ shell .gbs2-tocscroll
+OK /articles/dzhon-gill-spravochnik/ shell .gbs2-track
+OK /articles/dzhon-gill-spravochnik/ shell .gbs2-toc
+OK /articles/dzhon-gill-spravochnik/ track carried by first presentation li
+OK /articles/dzhon-gill-spravochnik/ no fake chapter subtitles
+OK /articles/dzhon-gill-spravochnik/ item count 9
+OK /articles/dzhon-gill-spravochnik/ hierarchy shape OK
+OK /articles/dzhon-gill-spravochnik/ label matches heading: #sec-prdl
+OK /articles/dzhon-gill-spravochnik/ label matches heading: #sec-timeline
+OK /articles/dzhon-gill-spravochnik/ label matches heading: #sec-works
+OK /articles/dzhon-gill-spravochnik/ label matches heading: #sec-body-structure
+OK /articles/dzhon-gill-spravochnik/ label matches heading: #sec-network
+OK /articles/dzhon-gill-spravochnik/ label matches heading: #sec-disputes
+OK /articles/dzhon-gill-spravochnik/ label matches heading: #sec-terms
+OK /articles/dzhon-gill-spravochnik/ label matches heading: #sec-links
+OK /articles/dzhon-gill-spravochnik/ label matches heading: #sec-quiz
+OK /articles/dzhon-gill-istoricheskiy-kontekst/ 1024x768-light explicit Classic owner
+OK /articles/dzhon-gill-istoricheskiy-kontekst/ 1024x768-light compact rail hidden
+OK /articles/dzhon-gill-istoricheskiy-kontekst/ 1024x768-light mobile top bar visible
+OK /articles/dzhon-gill-istoricheskiy-kontekst/ 1024x768-light mobile bottom bar visible
+OK /articles/dzhon-gill-istoricheskiy-kontekst/ 1024x768-light document no horizontal overflow
+OK /articles/dzhon-gill-istoricheskiy-kontekst/ 1024x768-light submenu targets monotonic in document order
+OK /articles/dzhon-gill-istoricheskiy-kontekst/ 1024x768-light aria-current location on active rail row
+OK /articles/dzhon-gill-istoricheskiy-kontekst/ 1024x768-light all 10 submenu links resolve to distinct targets
+OK /articles/dzhon-gill-istoricheskiy-kontekst/ 1024x768-light initial active = first item (#sec-from-puritans-to-baptists)
+OK /articles/dzhon-gill-istoricheskiy-kontekst/ 1024x768-light initial counter 1 / 10
+OK /articles/dzhon-gill-istoricheskiy-kontekst/ 1024x768-light item 1: 1 active
+OK /articles/dzhon-gill-istoricheskiy-kontekst/ 1024x768-light item 1: passed 0
+OK /articles/dzhon-gill-istoricheskiy-kontekst/ 1024x768-light item 2: 1 active
+OK /articles/dzhon-gill-istoricheskiy-kontekst/ 1024x768-light item 2: passed 1
+OK /articles/dzhon-gill-istoricheskiy-kontekst/ 1024x768-light item 3: 1 active
+OK /articles/dzhon-gill-istoricheskiy-kontekst/ 1024x768-light item 3: passed 2
+OK /articles/dzhon-gill-istoricheskiy-kontekst/ 1024x768-light item 4: 1 active
+OK /articles/dzhon-gill-istoricheskiy-kontekst/ 1024x768-light item 4: passed 3
+OK /articles/dzhon-gill-istoricheskiy-kontekst/ 1024x768-light item 5: 1 active
+OK /articles/dzhon-gill-istoricheskiy-kontekst/ 1024x768-light item 5: passed 4
+OK /articles/dzhon-gill-istoricheskiy-kontekst/ 1024x768-light item 6: 1 active
+OK /articles/dzhon-gill-istoricheskiy-kontekst/ 1024x768-light item 6: passed 5
+OK /articles/dzhon-gill-istoricheskiy-kontekst/ 1024x768-light item 7: 1 active
+OK /articles/dzhon-gill-istoricheskiy-kontekst/ 1024x768-light item 7: passed 6
+OK /articles/dzhon-gill-istoricheskiy-kontekst/ 1024x768-light item 8: 1 active
+OK /articles/dzhon-gill-istoricheskiy-kontekst/ 1024x768-light item 8: passed 7
+OK /articles/dzhon-gill-istoricheskiy-kontekst/ 1024x768-light item 9: 1 active
+OK /articles/dzhon-gill-istoricheskiy-kontekst/ 1024x768-light item 9: passed 8
+OK /articles/dzhon-gill-istoricheskiy-kontekst/ 1024x768-light item 10: 1 active
+OK /articles/dzhon-gill-istoricheskiy-kontekst/ 1024x768-light item 10: passed 9
+OK /articles/dzhon-gill-istoricheskiy-kontekst/ 1024x768-light full traversal 10/10 rows live-verified
+OK /articles/dzhon-gill-istoricheskiy-kontekst/ 1024x768-light no page errors
+OK /articles/dzhon-gill-istoricheskiy-kontekst/ 1280x800-light explicit Classic owner
+OK /articles/dzhon-gill-istoricheskiy-kontekst/ 1280x800-light compact rail hidden
+OK /articles/dzhon-gill-istoricheskiy-kontekst/ 1280x800-light mobile top bar visible
+OK /articles/dzhon-gill-istoricheskiy-kontekst/ 1280x800-light mobile bottom bar visible
+OK /articles/dzhon-gill-istoricheskiy-kontekst/ 1280x800-light document no horizontal overflow
+OK /articles/dzhon-gill-istoricheskiy-kontekst/ 1280x800-light submenu targets monotonic in document order
+OK /articles/dzhon-gill-istoricheskiy-kontekst/ 1280x800-light aria-current location on active rail row
+OK /articles/dzhon-gill-istoricheskiy-kontekst/ 1280x800-light all 10 submenu links resolve to distinct targets
+OK /articles/dzhon-gill-istoricheskiy-kontekst/ 1280x800-light initial active = first item (#sec-from-puritans-to-baptists)
+OK /articles/dzhon-gill-istoricheskiy-kontekst/ 1280x800-light initial counter 1 / 10
+OK /articles/dzhon-gill-istoricheskiy-kontekst/ 1280x800-light item 1: 1 active
+OK /articles/dzhon-gill-istoricheskiy-kontekst/ 1280x800-light item 1: passed 0
+OK /articles/dzhon-gill-istoricheskiy-kontekst/ 1280x800-light item 2: 1 active
+OK /articles/dzhon-gill-istoricheskiy-kontekst/ 1280x800-light item 2: passed 1
+OK /articles/dzhon-gill-istoricheskiy-kontekst/ 1280x800-light item 3: 1 active
+OK /articles/dzhon-gill-istoricheskiy-kontekst/ 1280x800-light item 3: passed 2
+OK /articles/dzhon-gill-istoricheskiy-kontekst/ 1280x800-light item 4: 1 active
+OK /articles/dzhon-gill-istoricheskiy-kontekst/ 1280x800-light item 4: passed 3
+OK /articles/dzhon-gill-istoricheskiy-kontekst/ 1280x800-light item 5: 1 active
+OK /articles/dzhon-gill-istoricheskiy-kontekst/ 1280x800-light item 5: passed 4
+OK /articles/dzhon-gill-istoricheskiy-kontekst/ 1280x800-light item 6: 1 active
+OK /articles/dzhon-gill-istoricheskiy-kontekst/ 1280x800-light item 6: passed 5
+OK /articles/dzhon-gill-istoricheskiy-kontekst/ 1280x800-light item 7: 1 active
+OK /articles/dzhon-gill-istoricheskiy-kontekst/ 1280x800-light item 7: passed 6
+OK /articles/dzhon-gill-istoricheskiy-kontekst/ 1280x800-light item 8: 1 active
+OK /articles/dzhon-gill-istoricheskiy-kontekst/ 1280x800-light item 8: passed 7
+OK /articles/dzhon-gill-istoricheskiy-kontekst/ 1280x800-light item 9: 1 active
+OK /articles/dzhon-gill-istoricheskiy-kontekst/ 1280x800-light item 9: passed 8
+OK /articles/dzhon-gill-istoricheskiy-kontekst/ 1280x800-light item 10: 1 active
+OK /articles/dzhon-gill-istoricheskiy-kontekst/ 1280x800-light item 10: passed 9
+OK /articles/dzhon-gill-istoricheskiy-kontekst/ 1280x800-light full traversal 10/10 rows live-verified
+OK /articles/dzhon-gill-istoricheskiy-kontekst/ 1280x800-light no page errors
+OK /articles/dzhon-gill-istoricheskiy-kontekst/ 1440x900-light explicit Classic owner
+OK /articles/dzhon-gill-istoricheskiy-kontekst/ 1440x900-light rail fixed
+OK /articles/dzhon-gill-istoricheskiy-kontekst/ 1440x900-light rail width 317
+OK /articles/dzhon-gill-istoricheskiy-kontekst/ 1440x900-light rail stays within viewport (radius 0)
+OK /articles/dzhon-gill-istoricheskiy-kontekst/ 1440x900-light rail no horizontal overflow
+OK /articles/dzhon-gill-istoricheskiy-kontekst/ 1440x900-light tocscroll no horizontal overflow
+OK /articles/dzhon-gill-istoricheskiy-kontekst/ 1440x900-light footer inside frame
+OK /articles/dzhon-gill-istoricheskiy-kontekst/ 1440x900-light article gap ok
+OK /articles/dzhon-gill-istoricheskiy-kontekst/ 1440x900-light dot alignment 0.5px
+OK /articles/dzhon-gill-istoricheskiy-kontekst/ 1440x900-light document no horizontal overflow
+OK /articles/dzhon-gill-istoricheskiy-kontekst/ 1440x900-light submenu targets monotonic in document order
+OK /articles/dzhon-gill-istoricheskiy-kontekst/ 1440x900-light aria-current location on active rail row
+OK /articles/dzhon-gill-istoricheskiy-kontekst/ 1440x900-light all 10 submenu links resolve to distinct targets
+OK /articles/dzhon-gill-istoricheskiy-kontekst/ 1440x900-light initial active = first item (#sec-from-puritans-to-baptists)
+OK /articles/dzhon-gill-istoricheskiy-kontekst/ 1440x900-light initial counter 1 / 10
+OK /articles/dzhon-gill-istoricheskiy-kontekst/ 1440x900-light item 1: 1 active
+OK /articles/dzhon-gill-istoricheskiy-kontekst/ 1440x900-light item 1: passed 0
+OK /articles/dzhon-gill-istoricheskiy-kontekst/ 1440x900-light item 2: 1 active
+OK /articles/dzhon-gill-istoricheskiy-kontekst/ 1440x900-light item 2: passed 1
+OK /articles/dzhon-gill-istoricheskiy-kontekst/ 1440x900-light item 3: 1 active
+OK /articles/dzhon-gill-istoricheskiy-kontekst/ 1440x900-light item 3: passed 2
+OK /articles/dzhon-gill-istoricheskiy-kontekst/ 1440x900-light item 4: 1 active
+OK /articles/dzhon-gill-istoricheskiy-kontekst/ 1440x900-light item 4: passed 3
+OK /articles/dzhon-gill-istoricheskiy-kontekst/ 1440x900-light item 5: 1 active
+OK /articles/dzhon-gill-istoricheskiy-kontekst/ 1440x900-light item 5: passed 4
+OK /articles/dzhon-gill-istoricheskiy-kontekst/ 1440x900-light item 6: 1 active
+OK /articles/dzhon-gill-istoricheskiy-kontekst/ 1440x900-light item 6: passed 5
+OK /articles/dzhon-gill-istoricheskiy-kontekst/ 1440x900-light item 7: 1 active
+OK /articles/dzhon-gill-istoricheskiy-kontekst/ 1440x900-light item 7: passed 6
+OK /articles/dzhon-gill-istoricheskiy-kontekst/ 1440x900-light item 8: 1 active
+OK /articles/dzhon-gill-istoricheskiy-kontekst/ 1440x900-light item 8: passed 7
+OK /articles/dzhon-gill-istoricheskiy-kontekst/ 1440x900-light item 9: 1 active
+OK /articles/dzhon-gill-istoricheskiy-kontekst/ 1440x900-light item 9: passed 8
+OK /articles/dzhon-gill-istoricheskiy-kontekst/ 1440x900-light item 10: 1 active
+OK /articles/dzhon-gill-istoricheskiy-kontekst/ 1440x900-light item 10: passed 9
+OK /articles/dzhon-gill-istoricheskiy-kontekst/ 1440x900-light full traversal 10/10 rows live-verified
+OK /articles/dzhon-gill-istoricheskiy-kontekst/ 1440x900-light no page errors
+OK /articles/dzhon-gill-istoricheskiy-kontekst/ 1920x1080-light explicit Classic owner
+OK /articles/dzhon-gill-istoricheskiy-kontekst/ 1920x1080-light rail fixed
+OK /articles/dzhon-gill-istoricheskiy-kontekst/ 1920x1080-light rail width 328
+OK /articles/dzhon-gill-istoricheskiy-kontekst/ 1920x1080-light rail stays within viewport (radius 0)
+OK /articles/dzhon-gill-istoricheskiy-kontekst/ 1920x1080-light rail no horizontal overflow
+OK /articles/dzhon-gill-istoricheskiy-kontekst/ 1920x1080-light tocscroll no horizontal overflow
+OK /articles/dzhon-gill-istoricheskiy-kontekst/ 1920x1080-light footer inside frame
+OK /articles/dzhon-gill-istoricheskiy-kontekst/ 1920x1080-light article gap ok
+OK /articles/dzhon-gill-istoricheskiy-kontekst/ 1920x1080-light dot alignment 0.5px
+OK /articles/dzhon-gill-istoricheskiy-kontekst/ 1920x1080-light document no horizontal overflow
+OK /articles/dzhon-gill-istoricheskiy-kontekst/ 1920x1080-light submenu targets monotonic in document order
+OK /articles/dzhon-gill-istoricheskiy-kontekst/ 1920x1080-light aria-current location on active rail row
+OK /articles/dzhon-gill-istoricheskiy-kontekst/ 1920x1080-light all 10 submenu links resolve to distinct targets
+OK /articles/dzhon-gill-istoricheskiy-kontekst/ 1920x1080-light initial active = first item (#sec-from-puritans-to-baptists)
+OK /articles/dzhon-gill-istoricheskiy-kontekst/ 1920x1080-light initial counter 1 / 10
+OK /articles/dzhon-gill-istoricheskiy-kontekst/ 1920x1080-light item 1: 1 active
+OK /articles/dzhon-gill-istoricheskiy-kontekst/ 1920x1080-light item 1: passed 0
+OK /articles/dzhon-gill-istoricheskiy-kontekst/ 1920x1080-light item 2: 1 active
+OK /articles/dzhon-gill-istoricheskiy-kontekst/ 1920x1080-light item 2: passed 1
+OK /articles/dzhon-gill-istoricheskiy-kontekst/ 1920x1080-light item 3: 1 active
+OK /articles/dzhon-gill-istoricheskiy-kontekst/ 1920x1080-light item 3: passed 2
+OK /articles/dzhon-gill-istoricheskiy-kontekst/ 1920x1080-light item 4: 1 active
+OK /articles/dzhon-gill-istoricheskiy-kontekst/ 1920x1080-light item 4: passed 3
+OK /articles/dzhon-gill-istoricheskiy-kontekst/ 1920x1080-light item 5: 1 active
+OK /articles/dzhon-gill-istoricheskiy-kontekst/ 1920x1080-light item 5: passed 4
+OK /articles/dzhon-gill-istoricheskiy-kontekst/ 1920x1080-light item 6: 1 active
+OK /articles/dzhon-gill-istoricheskiy-kontekst/ 1920x1080-light item 6: passed 5
+OK /articles/dzhon-gill-istoricheskiy-kontekst/ 1920x1080-light item 7: 1 active
+OK /articles/dzhon-gill-istoricheskiy-kontekst/ 1920x1080-light item 7: passed 6
+OK /articles/dzhon-gill-istoricheskiy-kontekst/ 1920x1080-light item 8: 1 active
+OK /articles/dzhon-gill-istoricheskiy-kontekst/ 1920x1080-light item 8: passed 7
+OK /articles/dzhon-gill-istoricheskiy-kontekst/ 1920x1080-light item 9: 1 active
+OK /articles/dzhon-gill-istoricheskiy-kontekst/ 1920x1080-light item 9: passed 8
+OK /articles/dzhon-gill-istoricheskiy-kontekst/ 1920x1080-light item 10: 1 active
+OK /articles/dzhon-gill-istoricheskiy-kontekst/ 1920x1080-light item 10: passed 9
+OK /articles/dzhon-gill-istoricheskiy-kontekst/ 1920x1080-light full traversal 10/10 rows live-verified
+OK /articles/dzhon-gill-istoricheskiy-kontekst/ 1920x1080-light no page errors
+OK /articles/dzhon-gill-istoricheskiy-kontekst/ 1024x768-dark explicit Classic owner
+OK /articles/dzhon-gill-istoricheskiy-kontekst/ 1024x768-dark compact rail hidden
+OK /articles/dzhon-gill-istoricheskiy-kontekst/ 1024x768-dark mobile top bar visible
+OK /articles/dzhon-gill-istoricheskiy-kontekst/ 1024x768-dark mobile bottom bar visible
+OK /articles/dzhon-gill-istoricheskiy-kontekst/ 1024x768-dark document no horizontal overflow
+OK /articles/dzhon-gill-istoricheskiy-kontekst/ 1024x768-dark submenu targets monotonic in document order
+OK /articles/dzhon-gill-istoricheskiy-kontekst/ 1024x768-dark aria-current location on active rail row
+OK /articles/dzhon-gill-istoricheskiy-kontekst/ 1024x768-dark all 10 submenu links resolve to distinct targets
+OK /articles/dzhon-gill-istoricheskiy-kontekst/ 1024x768-dark initial active = first item (#sec-from-puritans-to-baptists)
+OK /articles/dzhon-gill-istoricheskiy-kontekst/ 1024x768-dark initial counter 1 / 10
+OK /articles/dzhon-gill-istoricheskiy-kontekst/ 1024x768-dark item 1: 1 active
+OK /articles/dzhon-gill-istoricheskiy-kontekst/ 1024x768-dark item 1: passed 0
+OK /articles/dzhon-gill-istoricheskiy-kontekst/ 1024x768-dark item 2: 1 active
+OK /articles/dzhon-gill-istoricheskiy-kontekst/ 1024x768-dark item 2: passed 1
+OK /articles/dzhon-gill-istoricheskiy-kontekst/ 1024x768-dark item 3: 1 active
+OK /articles/dzhon-gill-istoricheskiy-kontekst/ 1024x768-dark item 3: passed 2
+OK /articles/dzhon-gill-istoricheskiy-kontekst/ 1024x768-dark item 4: 1 active
+OK /articles/dzhon-gill-istoricheskiy-kontekst/ 1024x768-dark item 4: passed 3
+OK /articles/dzhon-gill-istoricheskiy-kontekst/ 1024x768-dark item 5: 1 active
+OK /articles/dzhon-gill-istoricheskiy-kontekst/ 1024x768-dark item 5: passed 4
+OK /articles/dzhon-gill-istoricheskiy-kontekst/ 1024x768-dark item 6: 1 active
+OK /articles/dzhon-gill-istoricheskiy-kontekst/ 1024x768-dark item 6: passed 5
+OK /articles/dzhon-gill-istoricheskiy-kontekst/ 1024x768-dark item 7: 1 active
+OK /articles/dzhon-gill-istoricheskiy-kontekst/ 1024x768-dark item 7: passed 6
+OK /articles/dzhon-gill-istoricheskiy-kontekst/ 1024x768-dark item 8: 1 active
+OK /articles/dzhon-gill-istoricheskiy-kontekst/ 1024x768-dark item 8: passed 7
+OK /articles/dzhon-gill-istoricheskiy-kontekst/ 1024x768-dark item 9: 1 active
+OK /articles/dzhon-gill-istoricheskiy-kontekst/ 1024x768-dark item 9: passed 8
+OK /articles/dzhon-gill-istoricheskiy-kontekst/ 1024x768-dark item 10: 1 active
+OK /articles/dzhon-gill-istoricheskiy-kontekst/ 1024x768-dark item 10: passed 9
+OK /articles/dzhon-gill-istoricheskiy-kontekst/ 1024x768-dark full traversal 10/10 rows live-verified
+OK /articles/dzhon-gill-istoricheskiy-kontekst/ 1024x768-dark no page errors
+OK /articles/dzhon-gill-istoricheskiy-kontekst/ 1280x800-dark explicit Classic owner
+OK /articles/dzhon-gill-istoricheskiy-kontekst/ 1280x800-dark compact rail hidden
+OK /articles/dzhon-gill-istoricheskiy-kontekst/ 1280x800-dark mobile top bar visible
+OK /articles/dzhon-gill-istoricheskiy-kontekst/ 1280x800-dark mobile bottom bar visible
+OK /articles/dzhon-gill-istoricheskiy-kontekst/ 1280x800-dark document no horizontal overflow
+OK /articles/dzhon-gill-istoricheskiy-kontekst/ 1280x800-dark submenu targets monotonic in document order
+OK /articles/dzhon-gill-istoricheskiy-kontekst/ 1280x800-dark aria-current location on active rail row
+OK /articles/dzhon-gill-istoricheskiy-kontekst/ 1280x800-dark all 10 submenu links resolve to distinct targets
+OK /articles/dzhon-gill-istoricheskiy-kontekst/ 1280x800-dark initial active = first item (#sec-from-puritans-to-baptists)
+OK /articles/dzhon-gill-istoricheskiy-kontekst/ 1280x800-dark initial counter 1 / 10
+OK /articles/dzhon-gill-istoricheskiy-kontekst/ 1280x800-dark item 1: 1 active
+OK /articles/dzhon-gill-istoricheskiy-kontekst/ 1280x800-dark item 1: passed 0
+OK /articles/dzhon-gill-istoricheskiy-kontekst/ 1280x800-dark item 2: 1 active
+OK /articles/dzhon-gill-istoricheskiy-kontekst/ 1280x800-dark item 2: passed 1
+OK /articles/dzhon-gill-istoricheskiy-kontekst/ 1280x800-dark item 3: 1 active
+OK /articles/dzhon-gill-istoricheskiy-kontekst/ 1280x800-dark item 3: passed 2
+OK /articles/dzhon-gill-istoricheskiy-kontekst/ 1280x800-dark item 4: 1 active
+OK /articles/dzhon-gill-istoricheskiy-kontekst/ 1280x800-dark item 4: passed 3
+OK /articles/dzhon-gill-istoricheskiy-kontekst/ 1280x800-dark item 5: 1 active
+OK /articles/dzhon-gill-istoricheskiy-kontekst/ 1280x800-dark item 5: passed 4
+OK /articles/dzhon-gill-istoricheskiy-kontekst/ 1280x800-dark item 6: 1 active
+OK /articles/dzhon-gill-istoricheskiy-kontekst/ 1280x800-dark item 6: passed 5
+OK /articles/dzhon-gill-istoricheskiy-kontekst/ 1280x800-dark item 7: 1 active
+OK /articles/dzhon-gill-istoricheskiy-kontekst/ 1280x800-dark item 7: passed 6
+OK /articles/dzhon-gill-istoricheskiy-kontekst/ 1280x800-dark item 8: 1 active
+OK /articles/dzhon-gill-istoricheskiy-kontekst/ 1280x800-dark item 8: passed 7
+OK /articles/dzhon-gill-istoricheskiy-kontekst/ 1280x800-dark item 9: 1 active
+OK /articles/dzhon-gill-istoricheskiy-kontekst/ 1280x800-dark item 9: passed 8
+OK /articles/dzhon-gill-istoricheskiy-kontekst/ 1280x800-dark item 10: 1 active
+OK /articles/dzhon-gill-istoricheskiy-kontekst/ 1280x800-dark item 10: passed 9
+OK /articles/dzhon-gill-istoricheskiy-kontekst/ 1280x800-dark full traversal 10/10 rows live-verified
+OK /articles/dzhon-gill-istoricheskiy-kontekst/ 1280x800-dark no page errors
+OK /articles/dzhon-gill-istoricheskiy-kontekst/ 1440x900-dark explicit Classic owner
+OK /articles/dzhon-gill-istoricheskiy-kontekst/ 1440x900-dark rail fixed
+OK /articles/dzhon-gill-istoricheskiy-kontekst/ 1440x900-dark rail width 317
+OK /articles/dzhon-gill-istoricheskiy-kontekst/ 1440x900-dark rail stays within viewport (radius 0)
+OK /articles/dzhon-gill-istoricheskiy-kontekst/ 1440x900-dark rail no horizontal overflow
+OK /articles/dzhon-gill-istoricheskiy-kontekst/ 1440x900-dark tocscroll no horizontal overflow
+OK /articles/dzhon-gill-istoricheskiy-kontekst/ 1440x900-dark footer inside frame
+OK /articles/dzhon-gill-istoricheskiy-kontekst/ 1440x900-dark article gap ok
+OK /articles/dzhon-gill-istoricheskiy-kontekst/ 1440x900-dark dot alignment 0.5px
+OK /articles/dzhon-gill-istoricheskiy-kontekst/ 1440x900-dark document no horizontal overflow
+OK /articles/dzhon-gill-istoricheskiy-kontekst/ 1440x900-dark submenu targets monotonic in document order
+OK /articles/dzhon-gill-istoricheskiy-kontekst/ 1440x900-dark aria-current location on active rail row
+OK /articles/dzhon-gill-istoricheskiy-kontekst/ 1440x900-dark all 10 submenu links resolve to distinct targets
+OK /articles/dzhon-gill-istoricheskiy-kontekst/ 1440x900-dark initial active = first item (#sec-from-puritans-to-baptists)
+OK /articles/dzhon-gill-istoricheskiy-kontekst/ 1440x900-dark initial counter 1 / 10
+OK /articles/dzhon-gill-istoricheskiy-kontekst/ 1440x900-dark item 1: 1 active
+OK /articles/dzhon-gill-istoricheskiy-kontekst/ 1440x900-dark item 1: passed 0
+OK /articles/dzhon-gill-istoricheskiy-kontekst/ 1440x900-dark item 2: 1 active
+OK /articles/dzhon-gill-istoricheskiy-kontekst/ 1440x900-dark item 2: passed 1
+OK /articles/dzhon-gill-istoricheskiy-kontekst/ 1440x900-dark item 3: 1 active
+OK /articles/dzhon-gill-istoricheskiy-kontekst/ 1440x900-dark item 3: passed 2
+OK /articles/dzhon-gill-istoricheskiy-kontekst/ 1440x900-dark item 4: 1 active
+OK /articles/dzhon-gill-istoricheskiy-kontekst/ 1440x900-dark item 4: passed 3
+OK /articles/dzhon-gill-istoricheskiy-kontekst/ 1440x900-dark item 5: 1 active
+OK /articles/dzhon-gill-istoricheskiy-kontekst/ 1440x900-dark item 5: passed 4
+OK /articles/dzhon-gill-istoricheskiy-kontekst/ 1440x900-dark item 6: 1 active
+OK /articles/dzhon-gill-istoricheskiy-kontekst/ 1440x900-dark item 6: passed 5
+OK /articles/dzhon-gill-istoricheskiy-kontekst/ 1440x900-dark item 7: 1 active
+OK /articles/dzhon-gill-istoricheskiy-kontekst/ 1440x900-dark item 7: passed 6
+OK /articles/dzhon-gill-istoricheskiy-kontekst/ 1440x900-dark item 8: 1 active
+OK /articles/dzhon-gill-istoricheskiy-kontekst/ 1440x900-dark item 8: passed 7
+OK /articles/dzhon-gill-istoricheskiy-kontekst/ 1440x900-dark item 9: 1 active
+OK /articles/dzhon-gill-istoricheskiy-kontekst/ 1440x900-dark item 9: passed 8
+OK /articles/dzhon-gill-istoricheskiy-kontekst/ 1440x900-dark item 10: 1 active
+OK /articles/dzhon-gill-istoricheskiy-kontekst/ 1440x900-dark item 10: passed 9
+OK /articles/dzhon-gill-istoricheskiy-kontekst/ 1440x900-dark full traversal 10/10 rows live-verified
+OK /articles/dzhon-gill-istoricheskiy-kontekst/ 1440x900-dark no page errors
+OK /articles/dzhon-gill-istoricheskiy-kontekst/ 1920x1080-dark explicit Classic owner
+OK /articles/dzhon-gill-istoricheskiy-kontekst/ 1920x1080-dark rail fixed
+OK /articles/dzhon-gill-istoricheskiy-kontekst/ 1920x1080-dark rail width 328
+OK /articles/dzhon-gill-istoricheskiy-kontekst/ 1920x1080-dark rail stays within viewport (radius 0)
+OK /articles/dzhon-gill-istoricheskiy-kontekst/ 1920x1080-dark rail no horizontal overflow
+OK /articles/dzhon-gill-istoricheskiy-kontekst/ 1920x1080-dark tocscroll no horizontal overflow
+OK /articles/dzhon-gill-istoricheskiy-kontekst/ 1920x1080-dark footer inside frame
+OK /articles/dzhon-gill-istoricheskiy-kontekst/ 1920x1080-dark article gap ok
+OK /articles/dzhon-gill-istoricheskiy-kontekst/ 1920x1080-dark dot alignment 0.5px
+OK /articles/dzhon-gill-istoricheskiy-kontekst/ 1920x1080-dark document no horizontal overflow
+OK /articles/dzhon-gill-istoricheskiy-kontekst/ 1920x1080-dark submenu targets monotonic in document order
+OK /articles/dzhon-gill-istoricheskiy-kontekst/ 1920x1080-dark aria-current location on active rail row
+OK /articles/dzhon-gill-istoricheskiy-kontekst/ 1920x1080-dark all 10 submenu links resolve to distinct targets
+OK /articles/dzhon-gill-istoricheskiy-kontekst/ 1920x1080-dark initial active = first item (#sec-from-puritans-to-baptists)
+OK /articles/dzhon-gill-istoricheskiy-kontekst/ 1920x1080-dark initial counter 1 / 10
+OK /articles/dzhon-gill-istoricheskiy-kontekst/ 1920x1080-dark item 1: 1 active
+OK /articles/dzhon-gill-istoricheskiy-kontekst/ 1920x1080-dark item 1: passed 0
+OK /articles/dzhon-gill-istoricheskiy-kontekst/ 1920x1080-dark item 2: 1 active
+OK /articles/dzhon-gill-istoricheskiy-kontekst/ 1920x1080-dark item 2: passed 1
+OK /articles/dzhon-gill-istoricheskiy-kontekst/ 1920x1080-dark item 3: 1 active
+OK /articles/dzhon-gill-istoricheskiy-kontekst/ 1920x1080-dark item 3: passed 2
+OK /articles/dzhon-gill-istoricheskiy-kontekst/ 1920x1080-dark item 4: 1 active
+OK /articles/dzhon-gill-istoricheskiy-kontekst/ 1920x1080-dark item 4: passed 3
+OK /articles/dzhon-gill-istoricheskiy-kontekst/ 1920x1080-dark item 5: 1 active
+OK /articles/dzhon-gill-istoricheskiy-kontekst/ 1920x1080-dark item 5: passed 4
+OK /articles/dzhon-gill-istoricheskiy-kontekst/ 1920x1080-dark item 6: 1 active
+OK /articles/dzhon-gill-istoricheskiy-kontekst/ 1920x1080-dark item 6: passed 5
+OK /articles/dzhon-gill-istoricheskiy-kontekst/ 1920x1080-dark item 7: 1 active
+OK /articles/dzhon-gill-istoricheskiy-kontekst/ 1920x1080-dark item 7: passed 6
+OK /articles/dzhon-gill-istoricheskiy-kontekst/ 1920x1080-dark item 8: 1 active
+OK /articles/dzhon-gill-istoricheskiy-kontekst/ 1920x1080-dark item 8: passed 7
+OK /articles/dzhon-gill-istoricheskiy-kontekst/ 1920x1080-dark item 9: 1 active
+OK /articles/dzhon-gill-istoricheskiy-kontekst/ 1920x1080-dark item 9: passed 8
+OK /articles/dzhon-gill-istoricheskiy-kontekst/ 1920x1080-dark item 10: 1 active
+OK /articles/dzhon-gill-istoricheskiy-kontekst/ 1920x1080-dark item 10: passed 9
+OK /articles/dzhon-gill-istoricheskiy-kontekst/ 1920x1080-dark full traversal 10/10 rows live-verified
+OK /articles/dzhon-gill-istoricheskiy-kontekst/ 1920x1080-dark no page errors
+OK /articles/dzhon-gill-chast-1-chelovek/ 1024x768-light explicit Classic owner
+OK /articles/dzhon-gill-chast-1-chelovek/ 1024x768-light compact rail hidden
+OK /articles/dzhon-gill-chast-1-chelovek/ 1024x768-light mobile top bar visible
+OK /articles/dzhon-gill-chast-1-chelovek/ 1024x768-light mobile bottom bar visible
+OK /articles/dzhon-gill-chast-1-chelovek/ 1024x768-light document no horizontal overflow
+OK /articles/dzhon-gill-chast-1-chelovek/ 1024x768-light submenu targets monotonic in document order
+OK /articles/dzhon-gill-chast-1-chelovek/ 1024x768-light aria-current location on active rail row
+OK /articles/dzhon-gill-chast-1-chelovek/ 1024x768-light all 15 submenu links resolve to distinct targets
+OK /articles/dzhon-gill-chast-1-chelovek/ 1024x768-light initial active = first item (#part-calling)
+OK /articles/dzhon-gill-chast-1-chelovek/ 1024x768-light initial counter 1 / 15
+OK /articles/dzhon-gill-chast-1-chelovek/ 1024x768-light item 1: 1 active
+OK /articles/dzhon-gill-chast-1-chelovek/ 1024x768-light item 1: passed 0
+OK /articles/dzhon-gill-chast-1-chelovek/ 1024x768-light item 2: 1 active
+OK /articles/dzhon-gill-chast-1-chelovek/ 1024x768-light item 2: passed 1
+OK /articles/dzhon-gill-chast-1-chelovek/ 1024x768-light item 3: 1 active
+OK /articles/dzhon-gill-chast-1-chelovek/ 1024x768-light item 3: passed 2
+OK /articles/dzhon-gill-chast-1-chelovek/ 1024x768-light item 4: 1 active
+OK /articles/dzhon-gill-chast-1-chelovek/ 1024x768-light item 4: passed 3
+OK /articles/dzhon-gill-chast-1-chelovek/ 1024x768-light item 5: 1 active
+OK /articles/dzhon-gill-chast-1-chelovek/ 1024x768-light item 5: passed 4
+OK /articles/dzhon-gill-chast-1-chelovek/ 1024x768-light item 6: 1 active
+OK /articles/dzhon-gill-chast-1-chelovek/ 1024x768-light item 6: passed 5
+OK /articles/dzhon-gill-chast-1-chelovek/ 1024x768-light item 7: 1 active
+OK /articles/dzhon-gill-chast-1-chelovek/ 1024x768-light item 7: passed 6
+OK /articles/dzhon-gill-chast-1-chelovek/ 1024x768-light item 8: 1 active
+OK /articles/dzhon-gill-chast-1-chelovek/ 1024x768-light item 8: passed 7
+OK /articles/dzhon-gill-chast-1-chelovek/ 1024x768-light item 9: 1 active
+OK /articles/dzhon-gill-chast-1-chelovek/ 1024x768-light item 9: passed 8
+OK /articles/dzhon-gill-chast-1-chelovek/ 1024x768-light item 10: 1 active
+OK /articles/dzhon-gill-chast-1-chelovek/ 1024x768-light item 10: passed 9
+OK /articles/dzhon-gill-chast-1-chelovek/ 1024x768-light item 11: 1 active
+OK /articles/dzhon-gill-chast-1-chelovek/ 1024x768-light item 11: passed 10
+OK /articles/dzhon-gill-chast-1-chelovek/ 1024x768-light item 12: 1 active
+OK /articles/dzhon-gill-chast-1-chelovek/ 1024x768-light item 12: passed 11
+OK /articles/dzhon-gill-chast-1-chelovek/ 1024x768-light item 13: 1 active
+OK /articles/dzhon-gill-chast-1-chelovek/ 1024x768-light item 13: passed 12
+OK /articles/dzhon-gill-chast-1-chelovek/ 1024x768-light item 14: 1 active
+OK /articles/dzhon-gill-chast-1-chelovek/ 1024x768-light item 14: passed 13
+OK /articles/dzhon-gill-chast-1-chelovek/ 1024x768-light item 15: 1 active
+OK /articles/dzhon-gill-chast-1-chelovek/ 1024x768-light item 15: passed 14
+OK /articles/dzhon-gill-chast-1-chelovek/ 1024x768-light full traversal 15/15 rows live-verified
+OK /articles/dzhon-gill-chast-1-chelovek/ 1024x768-light no page errors
+OK /articles/dzhon-gill-chast-1-chelovek/ 1280x800-light explicit Classic owner
+OK /articles/dzhon-gill-chast-1-chelovek/ 1280x800-light compact rail hidden
+OK /articles/dzhon-gill-chast-1-chelovek/ 1280x800-light mobile top bar visible
+OK /articles/dzhon-gill-chast-1-chelovek/ 1280x800-light mobile bottom bar visible
+OK /articles/dzhon-gill-chast-1-chelovek/ 1280x800-light document no horizontal overflow
+OK /articles/dzhon-gill-chast-1-chelovek/ 1280x800-light submenu targets monotonic in document order
+OK /articles/dzhon-gill-chast-1-chelovek/ 1280x800-light aria-current location on active rail row
+OK /articles/dzhon-gill-chast-1-chelovek/ 1280x800-light all 15 submenu links resolve to distinct targets
+OK /articles/dzhon-gill-chast-1-chelovek/ 1280x800-light initial active = first item (#part-calling)
+OK /articles/dzhon-gill-chast-1-chelovek/ 1280x800-light initial counter 1 / 15
+OK /articles/dzhon-gill-chast-1-chelovek/ 1280x800-light item 1: 1 active
+OK /articles/dzhon-gill-chast-1-chelovek/ 1280x800-light item 1: passed 0
+OK /articles/dzhon-gill-chast-1-chelovek/ 1280x800-light item 2: 1 active
+OK /articles/dzhon-gill-chast-1-chelovek/ 1280x800-light item 2: passed 1
+OK /articles/dzhon-gill-chast-1-chelovek/ 1280x800-light item 3: 1 active
+OK /articles/dzhon-gill-chast-1-chelovek/ 1280x800-light item 3: passed 2
+OK /articles/dzhon-gill-chast-1-chelovek/ 1280x800-light item 4: 1 active
+OK /articles/dzhon-gill-chast-1-chelovek/ 1280x800-light item 4: passed 3
+OK /articles/dzhon-gill-chast-1-chelovek/ 1280x800-light item 5: 1 active
+OK /articles/dzhon-gill-chast-1-chelovek/ 1280x800-light item 5: passed 4
+OK /articles/dzhon-gill-chast-1-chelovek/ 1280x800-light item 6: 1 active
+OK /articles/dzhon-gill-chast-1-chelovek/ 1280x800-light item 6: passed 5
+OK /articles/dzhon-gill-chast-1-chelovek/ 1280x800-light item 7: 1 active
+OK /articles/dzhon-gill-chast-1-chelovek/ 1280x800-light item 7: passed 6
+OK /articles/dzhon-gill-chast-1-chelovek/ 1280x800-light item 8: 1 active
+OK /articles/dzhon-gill-chast-1-chelovek/ 1280x800-light item 8: passed 7
+OK /articles/dzhon-gill-chast-1-chelovek/ 1280x800-light item 9: 1 active
+OK /articles/dzhon-gill-chast-1-chelovek/ 1280x800-light item 9: passed 8
+OK /articles/dzhon-gill-chast-1-chelovek/ 1280x800-light item 10: 1 active
+OK /articles/dzhon-gill-chast-1-chelovek/ 1280x800-light item 10: passed 9
+OK /articles/dzhon-gill-chast-1-chelovek/ 1280x800-light item 11: 1 active
+OK /articles/dzhon-gill-chast-1-chelovek/ 1280x800-light item 11: passed 10
+OK /articles/dzhon-gill-chast-1-chelovek/ 1280x800-light item 12: 1 active
+OK /articles/dzhon-gill-chast-1-chelovek/ 1280x800-light item 12: passed 11
+OK /articles/dzhon-gill-chast-1-chelovek/ 1280x800-light item 13: 1 active
+OK /articles/dzhon-gill-chast-1-chelovek/ 1280x800-light item 13: passed 12
+OK /articles/dzhon-gill-chast-1-chelovek/ 1280x800-light item 14: 1 active
+OK /articles/dzhon-gill-chast-1-chelovek/ 1280x800-light item 14: passed 13
+OK /articles/dzhon-gill-chast-1-chelovek/ 1280x800-light item 15: 1 active
+OK /articles/dzhon-gill-chast-1-chelovek/ 1280x800-light item 15: passed 14
+OK /articles/dzhon-gill-chast-1-chelovek/ 1280x800-light full traversal 15/15 rows live-verified
+OK /articles/dzhon-gill-chast-1-chelovek/ 1280x800-light no page errors
+OK /articles/dzhon-gill-chast-1-chelovek/ 1440x900-light explicit Classic owner
+OK /articles/dzhon-gill-chast-1-chelovek/ 1440x900-light rail fixed
+OK /articles/dzhon-gill-chast-1-chelovek/ 1440x900-light rail width 317
+OK /articles/dzhon-gill-chast-1-chelovek/ 1440x900-light rail stays within viewport (radius 0)
+OK /articles/dzhon-gill-chast-1-chelovek/ 1440x900-light rail no horizontal overflow
+OK /articles/dzhon-gill-chast-1-chelovek/ 1440x900-light tocscroll no horizontal overflow
+OK /articles/dzhon-gill-chast-1-chelovek/ 1440x900-light footer inside frame
+OK /articles/dzhon-gill-chast-1-chelovek/ 1440x900-light article gap ok
+OK /articles/dzhon-gill-chast-1-chelovek/ 1440x900-light dot alignment 0.5px
+OK /articles/dzhon-gill-chast-1-chelovek/ 1440x900-light document no horizontal overflow
+OK /articles/dzhon-gill-chast-1-chelovek/ 1440x900-light submenu targets monotonic in document order
+OK /articles/dzhon-gill-chast-1-chelovek/ 1440x900-light aria-current location on active rail row
+OK /articles/dzhon-gill-chast-1-chelovek/ 1440x900-light all 15 submenu links resolve to distinct targets
+OK /articles/dzhon-gill-chast-1-chelovek/ 1440x900-light initial active = first item (#part-calling)
+OK /articles/dzhon-gill-chast-1-chelovek/ 1440x900-light initial counter 1 / 15
+OK /articles/dzhon-gill-chast-1-chelovek/ 1440x900-light item 1: 1 active
+OK /articles/dzhon-gill-chast-1-chelovek/ 1440x900-light item 1: passed 0
+OK /articles/dzhon-gill-chast-1-chelovek/ 1440x900-light item 2: 1 active
+OK /articles/dzhon-gill-chast-1-chelovek/ 1440x900-light item 2: passed 1
+OK /articles/dzhon-gill-chast-1-chelovek/ 1440x900-light item 3: 1 active
+OK /articles/dzhon-gill-chast-1-chelovek/ 1440x900-light item 3: passed 2
+OK /articles/dzhon-gill-chast-1-chelovek/ 1440x900-light item 4: 1 active
+OK /articles/dzhon-gill-chast-1-chelovek/ 1440x900-light item 4: passed 3
+OK /articles/dzhon-gill-chast-1-chelovek/ 1440x900-light item 5: 1 active
+OK /articles/dzhon-gill-chast-1-chelovek/ 1440x900-light item 5: passed 4
+OK /articles/dzhon-gill-chast-1-chelovek/ 1440x900-light item 6: 1 active
+OK /articles/dzhon-gill-chast-1-chelovek/ 1440x900-light item 6: passed 5
+OK /articles/dzhon-gill-chast-1-chelovek/ 1440x900-light item 7: 1 active
+OK /articles/dzhon-gill-chast-1-chelovek/ 1440x900-light item 7: passed 6
+OK /articles/dzhon-gill-chast-1-chelovek/ 1440x900-light item 8: 1 active
+OK /articles/dzhon-gill-chast-1-chelovek/ 1440x900-light item 8: passed 7
+OK /articles/dzhon-gill-chast-1-chelovek/ 1440x900-light item 9: 1 active
+OK /articles/dzhon-gill-chast-1-chelovek/ 1440x900-light item 9: passed 8
+OK /articles/dzhon-gill-chast-1-chelovek/ 1440x900-light item 10: 1 active
+OK /articles/dzhon-gill-chast-1-chelovek/ 1440x900-light item 10: passed 9
+OK /articles/dzhon-gill-chast-1-chelovek/ 1440x900-light item 11: 1 active
+OK /articles/dzhon-gill-chast-1-chelovek/ 1440x900-light item 11: passed 10
+OK /articles/dzhon-gill-chast-1-chelovek/ 1440x900-light item 12: 1 active
+OK /articles/dzhon-gill-chast-1-chelovek/ 1440x900-light item 12: passed 11
+OK /articles/dzhon-gill-chast-1-chelovek/ 1440x900-light item 13: 1 active
+OK /articles/dzhon-gill-chast-1-chelovek/ 1440x900-light item 13: passed 12
+OK /articles/dzhon-gill-chast-1-chelovek/ 1440x900-light item 14: 1 active
+OK /articles/dzhon-gill-chast-1-chelovek/ 1440x900-light item 14: passed 13
+OK /articles/dzhon-gill-chast-1-chelovek/ 1440x900-light item 15: 1 active
+OK /articles/dzhon-gill-chast-1-chelovek/ 1440x900-light item 15: passed 14
+OK /articles/dzhon-gill-chast-1-chelovek/ 1440x900-light full traversal 15/15 rows live-verified
+OK /articles/dzhon-gill-chast-1-chelovek/ 1440x900-light no page errors
+OK /articles/dzhon-gill-chast-1-chelovek/ 1920x1080-light explicit Classic owner
+OK /articles/dzhon-gill-chast-1-chelovek/ 1920x1080-light rail fixed
+OK /articles/dzhon-gill-chast-1-chelovek/ 1920x1080-light rail width 328
+OK /articles/dzhon-gill-chast-1-chelovek/ 1920x1080-light rail stays within viewport (radius 0)
+OK /articles/dzhon-gill-chast-1-chelovek/ 1920x1080-light rail no horizontal overflow
+OK /articles/dzhon-gill-chast-1-chelovek/ 1920x1080-light tocscroll no horizontal overflow
+OK /articles/dzhon-gill-chast-1-chelovek/ 1920x1080-light footer inside frame
+OK /articles/dzhon-gill-chast-1-chelovek/ 1920x1080-light article gap ok
+OK /articles/dzhon-gill-chast-1-chelovek/ 1920x1080-light dot alignment 0.5px
+OK /articles/dzhon-gill-chast-1-chelovek/ 1920x1080-light document no horizontal overflow
+OK /articles/dzhon-gill-chast-1-chelovek/ 1920x1080-light submenu targets monotonic in document order
+OK /articles/dzhon-gill-chast-1-chelovek/ 1920x1080-light aria-current location on active rail row
+OK /articles/dzhon-gill-chast-1-chelovek/ 1920x1080-light all 15 submenu links resolve to distinct targets
+OK /articles/dzhon-gill-chast-1-chelovek/ 1920x1080-light initial active = first item (#part-calling)
+OK /articles/dzhon-gill-chast-1-chelovek/ 1920x1080-light initial counter 1 / 15
+OK /articles/dzhon-gill-chast-1-chelovek/ 1920x1080-light item 1: 1 active
+OK /articles/dzhon-gill-chast-1-chelovek/ 1920x1080-light item 1: passed 0
+OK /articles/dzhon-gill-chast-1-chelovek/ 1920x1080-light item 2: 1 active
+OK /articles/dzhon-gill-chast-1-chelovek/ 1920x1080-light item 2: passed 1
+OK /articles/dzhon-gill-chast-1-chelovek/ 1920x1080-light item 3: 1 active
+OK /articles/dzhon-gill-chast-1-chelovek/ 1920x1080-light item 3: passed 2
+OK /articles/dzhon-gill-chast-1-chelovek/ 1920x1080-light item 4: 1 active
+OK /articles/dzhon-gill-chast-1-chelovek/ 1920x1080-light item 4: passed 3
+OK /articles/dzhon-gill-chast-1-chelovek/ 1920x1080-light item 5: 1 active
+OK /articles/dzhon-gill-chast-1-chelovek/ 1920x1080-light item 5: passed 4
+OK /articles/dzhon-gill-chast-1-chelovek/ 1920x1080-light item 6: 1 active
+OK /articles/dzhon-gill-chast-1-chelovek/ 1920x1080-light item 6: passed 5
+OK /articles/dzhon-gill-chast-1-chelovek/ 1920x1080-light item 7: 1 active
+OK /articles/dzhon-gill-chast-1-chelovek/ 1920x1080-light item 7: passed 6
+OK /articles/dzhon-gill-chast-1-chelovek/ 1920x1080-light item 8: 1 active
+OK /articles/dzhon-gill-chast-1-chelovek/ 1920x1080-light item 8: passed 7
+OK /articles/dzhon-gill-chast-1-chelovek/ 1920x1080-light item 9: 1 active
+OK /articles/dzhon-gill-chast-1-chelovek/ 1920x1080-light item 9: passed 8
+OK /articles/dzhon-gill-chast-1-chelovek/ 1920x1080-light item 10: 1 active
+OK /articles/dzhon-gill-chast-1-chelovek/ 1920x1080-light item 10: passed 9
+OK /articles/dzhon-gill-chast-1-chelovek/ 1920x1080-light item 11: 1 active
+OK /articles/dzhon-gill-chast-1-chelovek/ 1920x1080-light item 11: passed 10
+OK /articles/dzhon-gill-chast-1-chelovek/ 1920x1080-light item 12: 1 active
+OK /articles/dzhon-gill-chast-1-chelovek/ 1920x1080-light item 12: passed 11
+OK /articles/dzhon-gill-chast-1-chelovek/ 1920x1080-light item 13: 1 active
+OK /articles/dzhon-gill-chast-1-chelovek/ 1920x1080-light item 13: passed 12
+OK /articles/dzhon-gill-chast-1-chelovek/ 1920x1080-light item 14: 1 active
+OK /articles/dzhon-gill-chast-1-chelovek/ 1920x1080-light item 14: passed 13
+OK /articles/dzhon-gill-chast-1-chelovek/ 1920x1080-light item 15: 1 active
+OK /articles/dzhon-gill-chast-1-chelovek/ 1920x1080-light item 15: passed 14
+OK /articles/dzhon-gill-chast-1-chelovek/ 1920x1080-light full traversal 15/15 rows live-verified
+OK /articles/dzhon-gill-chast-1-chelovek/ 1920x1080-light no page errors
+OK /articles/dzhon-gill-chast-1-chelovek/ 1024x768-dark explicit Classic owner
+OK /articles/dzhon-gill-chast-1-chelovek/ 1024x768-dark compact rail hidden
+OK /articles/dzhon-gill-chast-1-chelovek/ 1024x768-dark mobile top bar visible
+OK /articles/dzhon-gill-chast-1-chelovek/ 1024x768-dark mobile bottom bar visible
+OK /articles/dzhon-gill-chast-1-chelovek/ 1024x768-dark document no horizontal overflow
+OK /articles/dzhon-gill-chast-1-chelovek/ 1024x768-dark submenu targets monotonic in document order
+OK /articles/dzhon-gill-chast-1-chelovek/ 1024x768-dark aria-current location on active rail row
+OK /articles/dzhon-gill-chast-1-chelovek/ 1024x768-dark all 15 submenu links resolve to distinct targets
+OK /articles/dzhon-gill-chast-1-chelovek/ 1024x768-dark initial active = first item (#part-calling)
+OK /articles/dzhon-gill-chast-1-chelovek/ 1024x768-dark initial counter 1 / 15
+OK /articles/dzhon-gill-chast-1-chelovek/ 1024x768-dark item 1: 1 active
+OK /articles/dzhon-gill-chast-1-chelovek/ 1024x768-dark item 1: passed 0
+OK /articles/dzhon-gill-chast-1-chelovek/ 1024x768-dark item 2: 1 active
+OK /articles/dzhon-gill-chast-1-chelovek/ 1024x768-dark item 2: passed 1
+OK /articles/dzhon-gill-chast-1-chelovek/ 1024x768-dark item 3: 1 active
+OK /articles/dzhon-gill-chast-1-chelovek/ 1024x768-dark item 3: passed 2
+OK /articles/dzhon-gill-chast-1-chelovek/ 1024x768-dark item 4: 1 active
+OK /articles/dzhon-gill-chast-1-chelovek/ 1024x768-dark item 4: passed 3
+OK /articles/dzhon-gill-chast-1-chelovek/ 1024x768-dark item 5: 1 active
+OK /articles/dzhon-gill-chast-1-chelovek/ 1024x768-dark item 5: passed 4
+OK /articles/dzhon-gill-chast-1-chelovek/ 1024x768-dark item 6: 1 active
+OK /articles/dzhon-gill-chast-1-chelovek/ 1024x768-dark item 6: passed 5
+OK /articles/dzhon-gill-chast-1-chelovek/ 1024x768-dark item 7: 1 active
+OK /articles/dzhon-gill-chast-1-chelovek/ 1024x768-dark item 7: passed 6
+OK /articles/dzhon-gill-chast-1-chelovek/ 1024x768-dark item 8: 1 active
+OK /articles/dzhon-gill-chast-1-chelovek/ 1024x768-dark item 8: passed 7
+OK /articles/dzhon-gill-chast-1-chelovek/ 1024x768-dark item 9: 1 active
+OK /articles/dzhon-gill-chast-1-chelovek/ 1024x768-dark item 9: passed 8
+OK /articles/dzhon-gill-chast-1-chelovek/ 1024x768-dark item 10: 1 active
+OK /articles/dzhon-gill-chast-1-chelovek/ 1024x768-dark item 10: passed 9
+OK /articles/dzhon-gill-chast-1-chelovek/ 1024x768-dark item 11: 1 active
+OK /articles/dzhon-gill-chast-1-chelovek/ 1024x768-dark item 11: passed 10
+OK /articles/dzhon-gill-chast-1-chelovek/ 1024x768-dark item 12: 1 active
+OK /articles/dzhon-gill-chast-1-chelovek/ 1024x768-dark item 12: passed 11
+OK /articles/dzhon-gill-chast-1-chelovek/ 1024x768-dark item 13: 1 active
+OK /articles/dzhon-gill-chast-1-chelovek/ 1024x768-dark item 13: passed 12
+OK /articles/dzhon-gill-chast-1-chelovek/ 1024x768-dark item 14: 1 active
+OK /articles/dzhon-gill-chast-1-chelovek/ 1024x768-dark item 14: passed 13
+OK /articles/dzhon-gill-chast-1-chelovek/ 1024x768-dark item 15: 1 active
+OK /articles/dzhon-gill-chast-1-chelovek/ 1024x768-dark item 15: passed 14
+OK /articles/dzhon-gill-chast-1-chelovek/ 1024x768-dark full traversal 15/15 rows live-verified
+OK /articles/dzhon-gill-chast-1-chelovek/ 1024x768-dark no page errors
+OK /articles/dzhon-gill-chast-1-chelovek/ 1280x800-dark explicit Classic owner
+OK /articles/dzhon-gill-chast-1-chelovek/ 1280x800-dark compact rail hidden
+OK /articles/dzhon-gill-chast-1-chelovek/ 1280x800-dark mobile top bar visible
+OK /articles/dzhon-gill-chast-1-chelovek/ 1280x800-dark mobile bottom bar visible
+OK /articles/dzhon-gill-chast-1-chelovek/ 1280x800-dark document no horizontal overflow
+OK /articles/dzhon-gill-chast-1-chelovek/ 1280x800-dark submenu targets monotonic in document order
+OK /articles/dzhon-gill-chast-1-chelovek/ 1280x800-dark aria-current location on active rail row
+OK /articles/dzhon-gill-chast-1-chelovek/ 1280x800-dark all 15 submenu links resolve to distinct targets
+OK /articles/dzhon-gill-chast-1-chelovek/ 1280x800-dark initial active = first item (#part-calling)
+OK /articles/dzhon-gill-chast-1-chelovek/ 1280x800-dark initial counter 1 / 15
+OK /articles/dzhon-gill-chast-1-chelovek/ 1280x800-dark item 1: 1 active
+OK /articles/dzhon-gill-chast-1-chelovek/ 1280x800-dark item 1: passed 0
+OK /articles/dzhon-gill-chast-1-chelovek/ 1280x800-dark item 2: 1 active
+OK /articles/dzhon-gill-chast-1-chelovek/ 1280x800-dark item 2: passed 1
+OK /articles/dzhon-gill-chast-1-chelovek/ 1280x800-dark item 3: 1 active
+OK /articles/dzhon-gill-chast-1-chelovek/ 1280x800-dark item 3: passed 2
+OK /articles/dzhon-gill-chast-1-chelovek/ 1280x800-dark item 4: 1 active
+OK /articles/dzhon-gill-chast-1-chelovek/ 1280x800-dark item 4: passed 3
+OK /articles/dzhon-gill-chast-1-chelovek/ 1280x800-dark item 5: 1 active
+OK /articles/dzhon-gill-chast-1-chelovek/ 1280x800-dark item 5: passed 4
+OK /articles/dzhon-gill-chast-1-chelovek/ 1280x800-dark item 6: 1 active
+OK /articles/dzhon-gill-chast-1-chelovek/ 1280x800-dark item 6: passed 5
+OK /articles/dzhon-gill-chast-1-chelovek/ 1280x800-dark item 7: 1 active
+OK /articles/dzhon-gill-chast-1-chelovek/ 1280x800-dark item 7: passed 6
+OK /articles/dzhon-gill-chast-1-chelovek/ 1280x800-dark item 8: 1 active
+OK /articles/dzhon-gill-chast-1-chelovek/ 1280x800-dark item 8: passed 7
+OK /articles/dzhon-gill-chast-1-chelovek/ 1280x800-dark item 9: 1 active
+OK /articles/dzhon-gill-chast-1-chelovek/ 1280x800-dark item 9: passed 8
+OK /articles/dzhon-gill-chast-1-chelovek/ 1280x800-dark item 10: 1 active
+OK /articles/dzhon-gill-chast-1-chelovek/ 1280x800-dark item 10: passed 9
+OK /articles/dzhon-gill-chast-1-chelovek/ 1280x800-dark item 11: 1 active
+OK /articles/dzhon-gill-chast-1-chelovek/ 1280x800-dark item 11: passed 10
+OK /articles/dzhon-gill-chast-1-chelovek/ 1280x800-dark item 12: 1 active
+OK /articles/dzhon-gill-chast-1-chelovek/ 1280x800-dark item 12: passed 11
+OK /articles/dzhon-gill-chast-1-chelovek/ 1280x800-dark item 13: 1 active
+OK /articles/dzhon-gill-chast-1-chelovek/ 1280x800-dark item 13: passed 12
+OK /articles/dzhon-gill-chast-1-chelovek/ 1280x800-dark item 14: 1 active
+OK /articles/dzhon-gill-chast-1-chelovek/ 1280x800-dark item 14: passed 13
+OK /articles/dzhon-gill-chast-1-chelovek/ 1280x800-dark item 15: 1 active
+OK /articles/dzhon-gill-chast-1-chelovek/ 1280x800-dark item 15: passed 14
+OK /articles/dzhon-gill-chast-1-chelovek/ 1280x800-dark full traversal 15/15 rows live-verified
+OK /articles/dzhon-gill-chast-1-chelovek/ 1280x800-dark no page errors
+OK /articles/dzhon-gill-chast-1-chelovek/ 1440x900-dark explicit Classic owner
+OK /articles/dzhon-gill-chast-1-chelovek/ 1440x900-dark rail fixed
+OK /articles/dzhon-gill-chast-1-chelovek/ 1440x900-dark rail width 317
+OK /articles/dzhon-gill-chast-1-chelovek/ 1440x900-dark rail stays within viewport (radius 0)
+OK /articles/dzhon-gill-chast-1-chelovek/ 1440x900-dark rail no horizontal overflow
+OK /articles/dzhon-gill-chast-1-chelovek/ 1440x900-dark tocscroll no horizontal overflow
+OK /articles/dzhon-gill-chast-1-chelovek/ 1440x900-dark footer inside frame
+OK /articles/dzhon-gill-chast-1-chelovek/ 1440x900-dark article gap ok
+OK /articles/dzhon-gill-chast-1-chelovek/ 1440x900-dark dot alignment 0.5px
+OK /articles/dzhon-gill-chast-1-chelovek/ 1440x900-dark document no horizontal overflow
+OK /articles/dzhon-gill-chast-1-chelovek/ 1440x900-dark submenu targets monotonic in document order
+OK /articles/dzhon-gill-chast-1-chelovek/ 1440x900-dark aria-current location on active rail row
+OK /articles/dzhon-gill-chast-1-chelovek/ 1440x900-dark all 15 submenu links resolve to distinct targets
+OK /articles/dzhon-gill-chast-1-chelovek/ 1440x900-dark initial active = first item (#part-calling)
+OK /articles/dzhon-gill-chast-1-chelovek/ 1440x900-dark initial counter 1 / 15
+OK /articles/dzhon-gill-chast-1-chelovek/ 1440x900-dark item 1: 1 active
+OK /articles/dzhon-gill-chast-1-chelovek/ 1440x900-dark item 1: passed 0
+OK /articles/dzhon-gill-chast-1-chelovek/ 1440x900-dark item 2: 1 active
+OK /articles/dzhon-gill-chast-1-chelovek/ 1440x900-dark item 2: passed 1
+OK /articles/dzhon-gill-chast-1-chelovek/ 1440x900-dark item 3: 1 active
+OK /articles/dzhon-gill-chast-1-chelovek/ 1440x900-dark item 3: passed 2
+OK /articles/dzhon-gill-chast-1-chelovek/ 1440x900-dark item 4: 1 active
+OK /articles/dzhon-gill-chast-1-chelovek/ 1440x900-dark item 4: passed 3
+OK /articles/dzhon-gill-chast-1-chelovek/ 1440x900-dark item 5: 1 active
+OK /articles/dzhon-gill-chast-1-chelovek/ 1440x900-dark item 5: passed 4
+OK /articles/dzhon-gill-chast-1-chelovek/ 1440x900-dark item 6: 1 active
+OK /articles/dzhon-gill-chast-1-chelovek/ 1440x900-dark item 6: passed 5
+OK /articles/dzhon-gill-chast-1-chelovek/ 1440x900-dark item 7: 1 active
+OK /articles/dzhon-gill-chast-1-chelovek/ 1440x900-dark item 7: passed 6
+OK /articles/dzhon-gill-chast-1-chelovek/ 1440x900-dark item 8: 1 active
+OK /articles/dzhon-gill-chast-1-chelovek/ 1440x900-dark item 8: passed 7
+OK /articles/dzhon-gill-chast-1-chelovek/ 1440x900-dark item 9: 1 active
+OK /articles/dzhon-gill-chast-1-chelovek/ 1440x900-dark item 9: passed 8
+OK /articles/dzhon-gill-chast-1-chelovek/ 1440x900-dark item 10: 1 active
+OK /articles/dzhon-gill-chast-1-chelovek/ 1440x900-dark item 10: passed 9
+OK /articles/dzhon-gill-chast-1-chelovek/ 1440x900-dark item 11: 1 active
+OK /articles/dzhon-gill-chast-1-chelovek/ 1440x900-dark item 11: passed 10
+OK /articles/dzhon-gill-chast-1-chelovek/ 1440x900-dark item 12: 1 active
+OK /articles/dzhon-gill-chast-1-chelovek/ 1440x900-dark item 12: passed 11
+OK /articles/dzhon-gill-chast-1-chelovek/ 1440x900-dark item 13: 1 active
+OK /articles/dzhon-gill-chast-1-chelovek/ 1440x900-dark item 13: passed 12
+OK /articles/dzhon-gill-chast-1-chelovek/ 1440x900-dark item 14: 1 active
+OK /articles/dzhon-gill-chast-1-chelovek/ 1440x900-dark item 14: passed 13
+OK /articles/dzhon-gill-chast-1-chelovek/ 1440x900-dark item 15: 1 active
+OK /articles/dzhon-gill-chast-1-chelovek/ 1440x900-dark item 15: passed 14
+OK /articles/dzhon-gill-chast-1-chelovek/ 1440x900-dark full traversal 15/15 rows live-verified
+OK /articles/dzhon-gill-chast-1-chelovek/ 1440x900-dark no page errors
+OK /articles/dzhon-gill-chast-1-chelovek/ 1920x1080-dark explicit Classic owner
+OK /articles/dzhon-gill-chast-1-chelovek/ 1920x1080-dark rail fixed
+OK /articles/dzhon-gill-chast-1-chelovek/ 1920x1080-dark rail width 328
+OK /articles/dzhon-gill-chast-1-chelovek/ 1920x1080-dark rail stays within viewport (radius 0)
+OK /articles/dzhon-gill-chast-1-chelovek/ 1920x1080-dark rail no horizontal overflow
+OK /articles/dzhon-gill-chast-1-chelovek/ 1920x1080-dark tocscroll no horizontal overflow
+OK /articles/dzhon-gill-chast-1-chelovek/ 1920x1080-dark footer inside frame
+OK /articles/dzhon-gill-chast-1-chelovek/ 1920x1080-dark article gap ok
+OK /articles/dzhon-gill-chast-1-chelovek/ 1920x1080-dark dot alignment 0.5px
+OK /articles/dzhon-gill-chast-1-chelovek/ 1920x1080-dark document no horizontal overflow
+OK /articles/dzhon-gill-chast-1-chelovek/ 1920x1080-dark submenu targets monotonic in document order
+OK /articles/dzhon-gill-chast-1-chelovek/ 1920x1080-dark aria-current location on active rail row
+OK /articles/dzhon-gill-chast-1-chelovek/ 1920x1080-dark all 15 submenu links resolve to distinct targets
+OK /articles/dzhon-gill-chast-1-chelovek/ 1920x1080-dark initial active = first item (#part-calling)
+OK /articles/dzhon-gill-chast-1-chelovek/ 1920x1080-dark initial counter 1 / 15
+OK /articles/dzhon-gill-chast-1-chelovek/ 1920x1080-dark item 1: 1 active
+OK /articles/dzhon-gill-chast-1-chelovek/ 1920x1080-dark item 1: passed 0
+OK /articles/dzhon-gill-chast-1-chelovek/ 1920x1080-dark item 2: 1 active
+OK /articles/dzhon-gill-chast-1-chelovek/ 1920x1080-dark item 2: passed 1
+OK /articles/dzhon-gill-chast-1-chelovek/ 1920x1080-dark item 3: 1 active
+OK /articles/dzhon-gill-chast-1-chelovek/ 1920x1080-dark item 3: passed 2
+OK /articles/dzhon-gill-chast-1-chelovek/ 1920x1080-dark item 4: 1 active
+OK /articles/dzhon-gill-chast-1-chelovek/ 1920x1080-dark item 4: passed 3
+OK /articles/dzhon-gill-chast-1-chelovek/ 1920x1080-dark item 5: 1 active
+OK /articles/dzhon-gill-chast-1-chelovek/ 1920x1080-dark item 5: passed 4
+OK /articles/dzhon-gill-chast-1-chelovek/ 1920x1080-dark item 6: 1 active
+OK /articles/dzhon-gill-chast-1-chelovek/ 1920x1080-dark item 6: passed 5
+OK /articles/dzhon-gill-chast-1-chelovek/ 1920x1080-dark item 7: 1 active
+OK /articles/dzhon-gill-chast-1-chelovek/ 1920x1080-dark item 7: passed 6
+OK /articles/dzhon-gill-chast-1-chelovek/ 1920x1080-dark item 8: 1 active
+OK /articles/dzhon-gill-chast-1-chelovek/ 1920x1080-dark item 8: passed 7
+OK /articles/dzhon-gill-chast-1-chelovek/ 1920x1080-dark item 9: 1 active
+OK /articles/dzhon-gill-chast-1-chelovek/ 1920x1080-dark item 9: passed 8
+OK /articles/dzhon-gill-chast-1-chelovek/ 1920x1080-dark item 10: 1 active
+OK /articles/dzhon-gill-chast-1-chelovek/ 1920x1080-dark item 10: passed 9
+OK /articles/dzhon-gill-chast-1-chelovek/ 1920x1080-dark item 11: 1 active
+OK /articles/dzhon-gill-chast-1-chelovek/ 1920x1080-dark item 11: passed 10
+OK /articles/dzhon-gill-chast-1-chelovek/ 1920x1080-dark item 12: 1 active
+OK /articles/dzhon-gill-chast-1-chelovek/ 1920x1080-dark item 12: passed 11
+OK /articles/dzhon-gill-chast-1-chelovek/ 1920x1080-dark item 13: 1 active
+OK /articles/dzhon-gill-chast-1-chelovek/ 1920x1080-dark item 13: passed 12
+OK /articles/dzhon-gill-chast-1-chelovek/ 1920x1080-dark item 14: 1 active
+OK /articles/dzhon-gill-chast-1-chelovek/ 1920x1080-dark item 14: passed 13
+OK /articles/dzhon-gill-chast-1-chelovek/ 1920x1080-dark item 15: 1 active
+OK /articles/dzhon-gill-chast-1-chelovek/ 1920x1080-dark item 15: passed 14
+OK /articles/dzhon-gill-chast-1-chelovek/ 1920x1080-dark full traversal 15/15 rows live-verified
+OK /articles/dzhon-gill-chast-1-chelovek/ 1920x1080-dark no page errors
+OK /articles/dzhon-gill-chast-2-uchenyi/ 1024x768-light explicit Classic owner
+OK /articles/dzhon-gill-chast-2-uchenyi/ 1024x768-light compact rail hidden
+OK /articles/dzhon-gill-chast-2-uchenyi/ 1024x768-light mobile top bar visible
+OK /articles/dzhon-gill-chast-2-uchenyi/ 1024x768-light mobile bottom bar visible
+OK /articles/dzhon-gill-chast-2-uchenyi/ 1024x768-light document no horizontal overflow
+OK /articles/dzhon-gill-chast-2-uchenyi/ 1024x768-light submenu targets monotonic in document order
+OK /articles/dzhon-gill-chast-2-uchenyi/ 1024x768-light aria-current location on active rail row
+OK /articles/dzhon-gill-chast-2-uchenyi/ 1024x768-light all 6 submenu links resolve to distinct targets
+OK /articles/dzhon-gill-chast-2-uchenyi/ 1024x768-light initial active = first item (#sec-hebrew)
+OK /articles/dzhon-gill-chast-2-uchenyi/ 1024x768-light initial counter 1 / 6
+OK /articles/dzhon-gill-chast-2-uchenyi/ 1024x768-light item 1: 1 active
+OK /articles/dzhon-gill-chast-2-uchenyi/ 1024x768-light item 1: passed 0
+OK /articles/dzhon-gill-chast-2-uchenyi/ 1024x768-light item 2: 1 active
+OK /articles/dzhon-gill-chast-2-uchenyi/ 1024x768-light item 2: passed 1
+OK /articles/dzhon-gill-chast-2-uchenyi/ 1024x768-light item 3: 1 active
+OK /articles/dzhon-gill-chast-2-uchenyi/ 1024x768-light item 3: passed 2
+OK /articles/dzhon-gill-chast-2-uchenyi/ 1024x768-light item 4: 1 active
+OK /articles/dzhon-gill-chast-2-uchenyi/ 1024x768-light item 4: passed 3
+OK /articles/dzhon-gill-chast-2-uchenyi/ 1024x768-light item 5: 1 active
+OK /articles/dzhon-gill-chast-2-uchenyi/ 1024x768-light item 5: passed 4
+OK /articles/dzhon-gill-chast-2-uchenyi/ 1024x768-light item 6: 1 active
+OK /articles/dzhon-gill-chast-2-uchenyi/ 1024x768-light item 6: passed 5
+OK /articles/dzhon-gill-chast-2-uchenyi/ 1024x768-light full traversal 6/6 rows live-verified
+OK /articles/dzhon-gill-chast-2-uchenyi/ 1024x768-light no page errors
+OK /articles/dzhon-gill-chast-2-uchenyi/ 1280x800-light explicit Classic owner
+OK /articles/dzhon-gill-chast-2-uchenyi/ 1280x800-light compact rail hidden
+OK /articles/dzhon-gill-chast-2-uchenyi/ 1280x800-light mobile top bar visible
+OK /articles/dzhon-gill-chast-2-uchenyi/ 1280x800-light mobile bottom bar visible
+OK /articles/dzhon-gill-chast-2-uchenyi/ 1280x800-light document no horizontal overflow
+OK /articles/dzhon-gill-chast-2-uchenyi/ 1280x800-light submenu targets monotonic in document order
+OK /articles/dzhon-gill-chast-2-uchenyi/ 1280x800-light aria-current location on active rail row
+OK /articles/dzhon-gill-chast-2-uchenyi/ 1280x800-light all 6 submenu links resolve to distinct targets
+OK /articles/dzhon-gill-chast-2-uchenyi/ 1280x800-light initial active = first item (#sec-hebrew)
+OK /articles/dzhon-gill-chast-2-uchenyi/ 1280x800-light initial counter 1 / 6
+OK /articles/dzhon-gill-chast-2-uchenyi/ 1280x800-light item 1: 1 active
+OK /articles/dzhon-gill-chast-2-uchenyi/ 1280x800-light item 1: passed 0
+OK /articles/dzhon-gill-chast-2-uchenyi/ 1280x800-light item 2: 1 active
+OK /articles/dzhon-gill-chast-2-uchenyi/ 1280x800-light item 2: passed 1
+OK /articles/dzhon-gill-chast-2-uchenyi/ 1280x800-light item 3: 1 active
+OK /articles/dzhon-gill-chast-2-uchenyi/ 1280x800-light item 3: passed 2
+OK /articles/dzhon-gill-chast-2-uchenyi/ 1280x800-light item 4: 1 active
+OK /articles/dzhon-gill-chast-2-uchenyi/ 1280x800-light item 4: passed 3
+OK /articles/dzhon-gill-chast-2-uchenyi/ 1280x800-light item 5: 1 active
+OK /articles/dzhon-gill-chast-2-uchenyi/ 1280x800-light item 5: passed 4
+OK /articles/dzhon-gill-chast-2-uchenyi/ 1280x800-light item 6: 1 active
+OK /articles/dzhon-gill-chast-2-uchenyi/ 1280x800-light item 6: passed 5
+OK /articles/dzhon-gill-chast-2-uchenyi/ 1280x800-light full traversal 6/6 rows live-verified
+OK /articles/dzhon-gill-chast-2-uchenyi/ 1280x800-light no page errors
+OK /articles/dzhon-gill-chast-2-uchenyi/ 1440x900-light explicit Classic owner
+OK /articles/dzhon-gill-chast-2-uchenyi/ 1440x900-light rail fixed
+OK /articles/dzhon-gill-chast-2-uchenyi/ 1440x900-light rail width 317
+OK /articles/dzhon-gill-chast-2-uchenyi/ 1440x900-light rail stays within viewport (radius 0)
+OK /articles/dzhon-gill-chast-2-uchenyi/ 1440x900-light rail no horizontal overflow
+OK /articles/dzhon-gill-chast-2-uchenyi/ 1440x900-light tocscroll no horizontal overflow
+OK /articles/dzhon-gill-chast-2-uchenyi/ 1440x900-light footer inside frame
+OK /articles/dzhon-gill-chast-2-uchenyi/ 1440x900-light article gap ok
+OK /articles/dzhon-gill-chast-2-uchenyi/ 1440x900-light dot alignment 0.5px
+OK /articles/dzhon-gill-chast-2-uchenyi/ 1440x900-light document no horizontal overflow
+OK /articles/dzhon-gill-chast-2-uchenyi/ 1440x900-light submenu targets monotonic in document order
+OK /articles/dzhon-gill-chast-2-uchenyi/ 1440x900-light aria-current location on active rail row
+OK /articles/dzhon-gill-chast-2-uchenyi/ 1440x900-light all 6 submenu links resolve to distinct targets
+OK /articles/dzhon-gill-chast-2-uchenyi/ 1440x900-light initial active = first item (#sec-hebrew)
+OK /articles/dzhon-gill-chast-2-uchenyi/ 1440x900-light initial counter 1 / 6
+OK /articles/dzhon-gill-chast-2-uchenyi/ 1440x900-light item 1: 1 active
+OK /articles/dzhon-gill-chast-2-uchenyi/ 1440x900-light item 1: passed 0
+OK /articles/dzhon-gill-chast-2-uchenyi/ 1440x900-light item 2: 1 active
+OK /articles/dzhon-gill-chast-2-uchenyi/ 1440x900-light item 2: passed 1
+OK /articles/dzhon-gill-chast-2-uchenyi/ 1440x900-light item 3: 1 active
+OK /articles/dzhon-gill-chast-2-uchenyi/ 1440x900-light item 3: passed 2
+OK /articles/dzhon-gill-chast-2-uchenyi/ 1440x900-light item 4: 1 active
+OK /articles/dzhon-gill-chast-2-uchenyi/ 1440x900-light item 4: passed 3
+OK /articles/dzhon-gill-chast-2-uchenyi/ 1440x900-light item 5: 1 active
+OK /articles/dzhon-gill-chast-2-uchenyi/ 1440x900-light item 5: passed 4
+OK /articles/dzhon-gill-chast-2-uchenyi/ 1440x900-light item 6: 1 active
+OK /articles/dzhon-gill-chast-2-uchenyi/ 1440x900-light item 6: passed 5
+OK /articles/dzhon-gill-chast-2-uchenyi/ 1440x900-light full traversal 6/6 rows live-verified
+OK /articles/dzhon-gill-chast-2-uchenyi/ 1440x900-light no page errors
+OK /articles/dzhon-gill-chast-2-uchenyi/ 1920x1080-light explicit Classic owner
+OK /articles/dzhon-gill-chast-2-uchenyi/ 1920x1080-light rail fixed
+OK /articles/dzhon-gill-chast-2-uchenyi/ 1920x1080-light rail width 328
+OK /articles/dzhon-gill-chast-2-uchenyi/ 1920x1080-light rail stays within viewport (radius 0)
+OK /articles/dzhon-gill-chast-2-uchenyi/ 1920x1080-light rail no horizontal overflow
+OK /articles/dzhon-gill-chast-2-uchenyi/ 1920x1080-light tocscroll no horizontal overflow
+OK /articles/dzhon-gill-chast-2-uchenyi/ 1920x1080-light footer inside frame
+OK /articles/dzhon-gill-chast-2-uchenyi/ 1920x1080-light article gap ok
+OK /articles/dzhon-gill-chast-2-uchenyi/ 1920x1080-light dot alignment 0.5px
+OK /articles/dzhon-gill-chast-2-uchenyi/ 1920x1080-light document no horizontal overflow
+OK /articles/dzhon-gill-chast-2-uchenyi/ 1920x1080-light submenu targets monotonic in document order
+OK /articles/dzhon-gill-chast-2-uchenyi/ 1920x1080-light aria-current location on active rail row
+OK /articles/dzhon-gill-chast-2-uchenyi/ 1920x1080-light all 6 submenu links resolve to distinct targets
+OK /articles/dzhon-gill-chast-2-uchenyi/ 1920x1080-light initial active = first item (#sec-hebrew)
+OK /articles/dzhon-gill-chast-2-uchenyi/ 1920x1080-light initial counter 1 / 6
+OK /articles/dzhon-gill-chast-2-uchenyi/ 1920x1080-light item 1: 1 active
+OK /articles/dzhon-gill-chast-2-uchenyi/ 1920x1080-light item 1: passed 0
+OK /articles/dzhon-gill-chast-2-uchenyi/ 1920x1080-light item 2: 1 active
+OK /articles/dzhon-gill-chast-2-uchenyi/ 1920x1080-light item 2: passed 1
+OK /articles/dzhon-gill-chast-2-uchenyi/ 1920x1080-light item 3: 1 active
+OK /articles/dzhon-gill-chast-2-uchenyi/ 1920x1080-light item 3: passed 2
+OK /articles/dzhon-gill-chast-2-uchenyi/ 1920x1080-light item 4: 1 active
+OK /articles/dzhon-gill-chast-2-uchenyi/ 1920x1080-light item 4: passed 3
+OK /articles/dzhon-gill-chast-2-uchenyi/ 1920x1080-light item 5: 1 active
+OK /articles/dzhon-gill-chast-2-uchenyi/ 1920x1080-light item 5: passed 4
+OK /articles/dzhon-gill-chast-2-uchenyi/ 1920x1080-light item 6: 1 active
+OK /articles/dzhon-gill-chast-2-uchenyi/ 1920x1080-light item 6: passed 5
+OK /articles/dzhon-gill-chast-2-uchenyi/ 1920x1080-light full traversal 6/6 rows live-verified
+OK /articles/dzhon-gill-chast-2-uchenyi/ 1920x1080-light no page errors
+OK /articles/dzhon-gill-chast-2-uchenyi/ 1024x768-dark explicit Classic owner
+OK /articles/dzhon-gill-chast-2-uchenyi/ 1024x768-dark compact rail hidden
+OK /articles/dzhon-gill-chast-2-uchenyi/ 1024x768-dark mobile top bar visible
+OK /articles/dzhon-gill-chast-2-uchenyi/ 1024x768-dark mobile bottom bar visible
+OK /articles/dzhon-gill-chast-2-uchenyi/ 1024x768-dark document no horizontal overflow
+OK /articles/dzhon-gill-chast-2-uchenyi/ 1024x768-dark submenu targets monotonic in document order
+OK /articles/dzhon-gill-chast-2-uchenyi/ 1024x768-dark aria-current location on active rail row
+OK /articles/dzhon-gill-chast-2-uchenyi/ 1024x768-dark all 6 submenu links resolve to distinct targets
+OK /articles/dzhon-gill-chast-2-uchenyi/ 1024x768-dark initial active = first item (#sec-hebrew)
+OK /articles/dzhon-gill-chast-2-uchenyi/ 1024x768-dark initial counter 1 / 6
+OK /articles/dzhon-gill-chast-2-uchenyi/ 1024x768-dark item 1: 1 active
+OK /articles/dzhon-gill-chast-2-uchenyi/ 1024x768-dark item 1: passed 0
+OK /articles/dzhon-gill-chast-2-uchenyi/ 1024x768-dark item 2: 1 active
+OK /articles/dzhon-gill-chast-2-uchenyi/ 1024x768-dark item 2: passed 1
+OK /articles/dzhon-gill-chast-2-uchenyi/ 1024x768-dark item 3: 1 active
+OK /articles/dzhon-gill-chast-2-uchenyi/ 1024x768-dark item 3: passed 2
+OK /articles/dzhon-gill-chast-2-uchenyi/ 1024x768-dark item 4: 1 active
+OK /articles/dzhon-gill-chast-2-uchenyi/ 1024x768-dark item 4: passed 3
+OK /articles/dzhon-gill-chast-2-uchenyi/ 1024x768-dark item 5: 1 active
+OK /articles/dzhon-gill-chast-2-uchenyi/ 1024x768-dark item 5: passed 4
+OK /articles/dzhon-gill-chast-2-uchenyi/ 1024x768-dark item 6: 1 active
+OK /articles/dzhon-gill-chast-2-uchenyi/ 1024x768-dark item 6: passed 5
+OK /articles/dzhon-gill-chast-2-uchenyi/ 1024x768-dark full traversal 6/6 rows live-verified
+OK /articles/dzhon-gill-chast-2-uchenyi/ 1024x768-dark no page errors
+OK /articles/dzhon-gill-chast-2-uchenyi/ 1280x800-dark explicit Classic owner
+OK /articles/dzhon-gill-chast-2-uchenyi/ 1280x800-dark compact rail hidden
+OK /articles/dzhon-gill-chast-2-uchenyi/ 1280x800-dark mobile top bar visible
+OK /articles/dzhon-gill-chast-2-uchenyi/ 1280x800-dark mobile bottom bar visible
+OK /articles/dzhon-gill-chast-2-uchenyi/ 1280x800-dark document no horizontal overflow
+OK /articles/dzhon-gill-chast-2-uchenyi/ 1280x800-dark submenu targets monotonic in document order
+OK /articles/dzhon-gill-chast-2-uchenyi/ 1280x800-dark aria-current location on active rail row
+OK /articles/dzhon-gill-chast-2-uchenyi/ 1280x800-dark all 6 submenu links resolve to distinct targets
+OK /articles/dzhon-gill-chast-2-uchenyi/ 1280x800-dark initial active = first item (#sec-hebrew)
+OK /articles/dzhon-gill-chast-2-uchenyi/ 1280x800-dark initial counter 1 / 6
+OK /articles/dzhon-gill-chast-2-uchenyi/ 1280x800-dark item 1: 1 active
+OK /articles/dzhon-gill-chast-2-uchenyi/ 1280x800-dark item 1: passed 0
+OK /articles/dzhon-gill-chast-2-uchenyi/ 1280x800-dark item 2: 1 active
+OK /articles/dzhon-gill-chast-2-uchenyi/ 1280x800-dark item 2: passed 1
+OK /articles/dzhon-gill-chast-2-uchenyi/ 1280x800-dark item 3: 1 active
+OK /articles/dzhon-gill-chast-2-uchenyi/ 1280x800-dark item 3: passed 2
+OK /articles/dzhon-gill-chast-2-uchenyi/ 1280x800-dark item 4: 1 active
+OK /articles/dzhon-gill-chast-2-uchenyi/ 1280x800-dark item 4: passed 3
+OK /articles/dzhon-gill-chast-2-uchenyi/ 1280x800-dark item 5: 1 active
+OK /articles/dzhon-gill-chast-2-uchenyi/ 1280x800-dark item 5: passed 4
+OK /articles/dzhon-gill-chast-2-uchenyi/ 1280x800-dark item 6: 1 active
+OK /articles/dzhon-gill-chast-2-uchenyi/ 1280x800-dark item 6: passed 5
+OK /articles/dzhon-gill-chast-2-uchenyi/ 1280x800-dark full traversal 6/6 rows live-verified
+OK /articles/dzhon-gill-chast-2-uchenyi/ 1280x800-dark no page errors
+OK /articles/dzhon-gill-chast-2-uchenyi/ 1440x900-dark explicit Classic owner
+OK /articles/dzhon-gill-chast-2-uchenyi/ 1440x900-dark rail fixed
+OK /articles/dzhon-gill-chast-2-uchenyi/ 1440x900-dark rail width 317
+OK /articles/dzhon-gill-chast-2-uchenyi/ 1440x900-dark rail stays within viewport (radius 0)
+OK /articles/dzhon-gill-chast-2-uchenyi/ 1440x900-dark rail no horizontal overflow
+OK /articles/dzhon-gill-chast-2-uchenyi/ 1440x900-dark tocscroll no horizontal overflow
+OK /articles/dzhon-gill-chast-2-uchenyi/ 1440x900-dark footer inside frame
+OK /articles/dzhon-gill-chast-2-uchenyi/ 1440x900-dark article gap ok
+OK /articles/dzhon-gill-chast-2-uchenyi/ 1440x900-dark dot alignment 0.5px
+OK /articles/dzhon-gill-chast-2-uchenyi/ 1440x900-dark document no horizontal overflow
+OK /articles/dzhon-gill-chast-2-uchenyi/ 1440x900-dark submenu targets monotonic in document order
+OK /articles/dzhon-gill-chast-2-uchenyi/ 1440x900-dark aria-current location on active rail row
+OK /articles/dzhon-gill-chast-2-uchenyi/ 1440x900-dark all 6 submenu links resolve to distinct targets
+OK /articles/dzhon-gill-chast-2-uchenyi/ 1440x900-dark initial active = first item (#sec-hebrew)
+OK /articles/dzhon-gill-chast-2-uchenyi/ 1440x900-dark initial counter 1 / 6
+OK /articles/dzhon-gill-chast-2-uchenyi/ 1440x900-dark item 1: 1 active
+OK /articles/dzhon-gill-chast-2-uchenyi/ 1440x900-dark item 1: passed 0
+OK /articles/dzhon-gill-chast-2-uchenyi/ 1440x900-dark item 2: 1 active
+OK /articles/dzhon-gill-chast-2-uchenyi/ 1440x900-dark item 2: passed 1
+OK /articles/dzhon-gill-chast-2-uchenyi/ 1440x900-dark item 3: 1 active
+OK /articles/dzhon-gill-chast-2-uchenyi/ 1440x900-dark item 3: passed 2
+OK /articles/dzhon-gill-chast-2-uchenyi/ 1440x900-dark item 4: 1 active
+OK /articles/dzhon-gill-chast-2-uchenyi/ 1440x900-dark item 4: passed 3
+OK /articles/dzhon-gill-chast-2-uchenyi/ 1440x900-dark item 5: 1 active
+OK /articles/dzhon-gill-chast-2-uchenyi/ 1440x900-dark item 5: passed 4
+OK /articles/dzhon-gill-chast-2-uchenyi/ 1440x900-dark item 6: 1 active
+OK /articles/dzhon-gill-chast-2-uchenyi/ 1440x900-dark item 6: passed 5
+OK /articles/dzhon-gill-chast-2-uchenyi/ 1440x900-dark full traversal 6/6 rows live-verified
+OK /articles/dzhon-gill-chast-2-uchenyi/ 1440x900-dark no page errors
+OK /articles/dzhon-gill-chast-2-uchenyi/ 1920x1080-dark explicit Classic owner
+OK /articles/dzhon-gill-chast-2-uchenyi/ 1920x1080-dark rail fixed
+OK /articles/dzhon-gill-chast-2-uchenyi/ 1920x1080-dark rail width 328
+OK /articles/dzhon-gill-chast-2-uchenyi/ 1920x1080-dark rail stays within viewport (radius 0)
+OK /articles/dzhon-gill-chast-2-uchenyi/ 1920x1080-dark rail no horizontal overflow
+OK /articles/dzhon-gill-chast-2-uchenyi/ 1920x1080-dark tocscroll no horizontal overflow
+OK /articles/dzhon-gill-chast-2-uchenyi/ 1920x1080-dark footer inside frame
+OK /articles/dzhon-gill-chast-2-uchenyi/ 1920x1080-dark article gap ok
+OK /articles/dzhon-gill-chast-2-uchenyi/ 1920x1080-dark dot alignment 0.5px
+OK /articles/dzhon-gill-chast-2-uchenyi/ 1920x1080-dark document no horizontal overflow
+OK /articles/dzhon-gill-chast-2-uchenyi/ 1920x1080-dark submenu targets monotonic in document order
+OK /articles/dzhon-gill-chast-2-uchenyi/ 1920x1080-dark aria-current location on active rail row
+OK /articles/dzhon-gill-chast-2-uchenyi/ 1920x1080-dark all 6 submenu links resolve to distinct targets
+OK /articles/dzhon-gill-chast-2-uchenyi/ 1920x1080-dark initial active = first item (#sec-hebrew)
+OK /articles/dzhon-gill-chast-2-uchenyi/ 1920x1080-dark initial counter 1 / 6
+OK /articles/dzhon-gill-chast-2-uchenyi/ 1920x1080-dark item 1: 1 active
+OK /articles/dzhon-gill-chast-2-uchenyi/ 1920x1080-dark item 1: passed 0
+OK /articles/dzhon-gill-chast-2-uchenyi/ 1920x1080-dark item 2: 1 active
+OK /articles/dzhon-gill-chast-2-uchenyi/ 1920x1080-dark item 2: passed 1
+OK /articles/dzhon-gill-chast-2-uchenyi/ 1920x1080-dark item 3: 1 active
+OK /articles/dzhon-gill-chast-2-uchenyi/ 1920x1080-dark item 3: passed 2
+OK /articles/dzhon-gill-chast-2-uchenyi/ 1920x1080-dark item 4: 1 active
+OK /articles/dzhon-gill-chast-2-uchenyi/ 1920x1080-dark item 4: passed 3
+OK /articles/dzhon-gill-chast-2-uchenyi/ 1920x1080-dark item 5: 1 active
+OK /articles/dzhon-gill-chast-2-uchenyi/ 1920x1080-dark item 5: passed 4
+OK /articles/dzhon-gill-chast-2-uchenyi/ 1920x1080-dark item 6: 1 active
+OK /articles/dzhon-gill-chast-2-uchenyi/ 1920x1080-dark item 6: passed 5
+OK /articles/dzhon-gill-chast-2-uchenyi/ 1920x1080-dark full traversal 6/6 rows live-verified
+OK /articles/dzhon-gill-chast-2-uchenyi/ 1920x1080-dark no page errors
+OK /articles/dzhon-gill-chast-3-nasledie/ 1024x768-light explicit Classic owner
+OK /articles/dzhon-gill-chast-3-nasledie/ 1024x768-light compact rail hidden
+OK /articles/dzhon-gill-chast-3-nasledie/ 1024x768-light mobile top bar visible
+OK /articles/dzhon-gill-chast-3-nasledie/ 1024x768-light mobile bottom bar visible
+OK /articles/dzhon-gill-chast-3-nasledie/ 1024x768-light document no horizontal overflow
+OK /articles/dzhon-gill-chast-3-nasledie/ 1024x768-light submenu targets monotonic in document order
+OK /articles/dzhon-gill-chast-3-nasledie/ 1024x768-light aria-current location on active rail row
+OK /articles/dzhon-gill-chast-3-nasledie/ 1024x768-light all 16 submenu links resolve to distinct targets
+OK /articles/dzhon-gill-chast-3-nasledie/ 1024x768-light initial active = first item (#part-legacy)
+OK /articles/dzhon-gill-chast-3-nasledie/ 1024x768-light initial counter 1 / 16
+OK /articles/dzhon-gill-chast-3-nasledie/ 1024x768-light item 1: 1 active
+OK /articles/dzhon-gill-chast-3-nasledie/ 1024x768-light item 1: passed 0
+OK /articles/dzhon-gill-chast-3-nasledie/ 1024x768-light item 2: 1 active
+OK /articles/dzhon-gill-chast-3-nasledie/ 1024x768-light item 2: passed 1
+OK /articles/dzhon-gill-chast-3-nasledie/ 1024x768-light item 3: 1 active
+OK /articles/dzhon-gill-chast-3-nasledie/ 1024x768-light item 3: passed 2
+OK /articles/dzhon-gill-chast-3-nasledie/ 1024x768-light item 4: 1 active
+OK /articles/dzhon-gill-chast-3-nasledie/ 1024x768-light item 4: passed 3
+OK /articles/dzhon-gill-chast-3-nasledie/ 1024x768-light item 5: 1 active
+OK /articles/dzhon-gill-chast-3-nasledie/ 1024x768-light item 5: passed 4
+OK /articles/dzhon-gill-chast-3-nasledie/ 1024x768-light item 6: 1 active
+OK /articles/dzhon-gill-chast-3-nasledie/ 1024x768-light item 6: passed 5
+OK /articles/dzhon-gill-chast-3-nasledie/ 1024x768-light item 7: 1 active
+OK /articles/dzhon-gill-chast-3-nasledie/ 1024x768-light item 7: passed 6
+OK /articles/dzhon-gill-chast-3-nasledie/ 1024x768-light item 8: 1 active
+OK /articles/dzhon-gill-chast-3-nasledie/ 1024x768-light item 8: passed 7
+OK /articles/dzhon-gill-chast-3-nasledie/ 1024x768-light item 9: 1 active
+OK /articles/dzhon-gill-chast-3-nasledie/ 1024x768-light item 9: passed 8
+OK /articles/dzhon-gill-chast-3-nasledie/ 1024x768-light item 10: 1 active
+OK /articles/dzhon-gill-chast-3-nasledie/ 1024x768-light item 10: passed 9
+OK /articles/dzhon-gill-chast-3-nasledie/ 1024x768-light item 11: 1 active
+OK /articles/dzhon-gill-chast-3-nasledie/ 1024x768-light item 11: passed 10
+OK /articles/dzhon-gill-chast-3-nasledie/ 1024x768-light item 12: 1 active
+OK /articles/dzhon-gill-chast-3-nasledie/ 1024x768-light item 12: passed 11
+OK /articles/dzhon-gill-chast-3-nasledie/ 1024x768-light item 13: 1 active
+OK /articles/dzhon-gill-chast-3-nasledie/ 1024x768-light item 13: passed 12
+OK /articles/dzhon-gill-chast-3-nasledie/ 1024x768-light item 14: 1 active
+OK /articles/dzhon-gill-chast-3-nasledie/ 1024x768-light item 14: passed 13
+OK /articles/dzhon-gill-chast-3-nasledie/ 1024x768-light item 15: 1 active
+OK /articles/dzhon-gill-chast-3-nasledie/ 1024x768-light item 15: passed 14
+OK /articles/dzhon-gill-chast-3-nasledie/ 1024x768-light item 16: 1 active
+OK /articles/dzhon-gill-chast-3-nasledie/ 1024x768-light item 16: passed 15
+OK /articles/dzhon-gill-chast-3-nasledie/ 1024x768-light full traversal 16/16 rows live-verified
+OK /articles/dzhon-gill-chast-3-nasledie/ 1024x768-light no page errors
+OK /articles/dzhon-gill-chast-3-nasledie/ 1280x800-light explicit Classic owner
+OK /articles/dzhon-gill-chast-3-nasledie/ 1280x800-light compact rail hidden
+OK /articles/dzhon-gill-chast-3-nasledie/ 1280x800-light mobile top bar visible
+OK /articles/dzhon-gill-chast-3-nasledie/ 1280x800-light mobile bottom bar visible
+OK /articles/dzhon-gill-chast-3-nasledie/ 1280x800-light document no horizontal overflow
+OK /articles/dzhon-gill-chast-3-nasledie/ 1280x800-light submenu targets monotonic in document order
+OK /articles/dzhon-gill-chast-3-nasledie/ 1280x800-light aria-current location on active rail row
+OK /articles/dzhon-gill-chast-3-nasledie/ 1280x800-light all 16 submenu links resolve to distinct targets
+OK /articles/dzhon-gill-chast-3-nasledie/ 1280x800-light initial active = first item (#part-legacy)
+OK /articles/dzhon-gill-chast-3-nasledie/ 1280x800-light initial counter 1 / 16
+OK /articles/dzhon-gill-chast-3-nasledie/ 1280x800-light item 1: 1 active
+OK /articles/dzhon-gill-chast-3-nasledie/ 1280x800-light item 1: passed 0
+OK /articles/dzhon-gill-chast-3-nasledie/ 1280x800-light item 2: 1 active
+OK /articles/dzhon-gill-chast-3-nasledie/ 1280x800-light item 2: passed 1
+OK /articles/dzhon-gill-chast-3-nasledie/ 1280x800-light item 3: 1 active
+OK /articles/dzhon-gill-chast-3-nasledie/ 1280x800-light item 3: passed 2
+OK /articles/dzhon-gill-chast-3-nasledie/ 1280x800-light item 4: 1 active
+OK /articles/dzhon-gill-chast-3-nasledie/ 1280x800-light item 4: passed 3
+OK /articles/dzhon-gill-chast-3-nasledie/ 1280x800-light item 5: 1 active
+OK /articles/dzhon-gill-chast-3-nasledie/ 1280x800-light item 5: passed 4
+OK /articles/dzhon-gill-chast-3-nasledie/ 1280x800-light item 6: 1 active
+OK /articles/dzhon-gill-chast-3-nasledie/ 1280x800-light item 6: passed 5
+OK /articles/dzhon-gill-chast-3-nasledie/ 1280x800-light item 7: 1 active
+OK /articles/dzhon-gill-chast-3-nasledie/ 1280x800-light item 7: passed 6
+OK /articles/dzhon-gill-chast-3-nasledie/ 1280x800-light item 8: 1 active
+OK /articles/dzhon-gill-chast-3-nasledie/ 1280x800-light item 8: passed 7
+OK /articles/dzhon-gill-chast-3-nasledie/ 1280x800-light item 9: 1 active
+OK /articles/dzhon-gill-chast-3-nasledie/ 1280x800-light item 9: passed 8
+OK /articles/dzhon-gill-chast-3-nasledie/ 1280x800-light item 10: 1 active
+OK /articles/dzhon-gill-chast-3-nasledie/ 1280x800-light item 10: passed 9
+OK /articles/dzhon-gill-chast-3-nasledie/ 1280x800-light item 11: 1 active
+OK /articles/dzhon-gill-chast-3-nasledie/ 1280x800-light item 11: passed 10
+OK /articles/dzhon-gill-chast-3-nasledie/ 1280x800-light item 12: 1 active
+OK /articles/dzhon-gill-chast-3-nasledie/ 1280x800-light item 12: passed 11
+OK /articles/dzhon-gill-chast-3-nasledie/ 1280x800-light item 13: 1 active
+OK /articles/dzhon-gill-chast-3-nasledie/ 1280x800-light item 13: passed 12
+OK /articles/dzhon-gill-chast-3-nasledie/ 1280x800-light item 14: 1 active
+OK /articles/dzhon-gill-chast-3-nasledie/ 1280x800-light item 14: passed 13
+OK /articles/dzhon-gill-chast-3-nasledie/ 1280x800-light item 15: 1 active
+OK /articles/dzhon-gill-chast-3-nasledie/ 1280x800-light item 15: passed 14
+OK /articles/dzhon-gill-chast-3-nasledie/ 1280x800-light item 16: 1 active
+OK /articles/dzhon-gill-chast-3-nasledie/ 1280x800-light item 16: passed 15
+OK /articles/dzhon-gill-chast-3-nasledie/ 1280x800-light full traversal 16/16 rows live-verified
+OK /articles/dzhon-gill-chast-3-nasledie/ 1280x800-light no page errors
+OK /articles/dzhon-gill-chast-3-nasledie/ 1440x900-light explicit Classic owner
+OK /articles/dzhon-gill-chast-3-nasledie/ 1440x900-light rail fixed
+OK /articles/dzhon-gill-chast-3-nasledie/ 1440x900-light rail width 317
+OK /articles/dzhon-gill-chast-3-nasledie/ 1440x900-light rail stays within viewport (radius 0)
+OK /articles/dzhon-gill-chast-3-nasledie/ 1440x900-light rail no horizontal overflow
+OK /articles/dzhon-gill-chast-3-nasledie/ 1440x900-light tocscroll no horizontal overflow
+OK /articles/dzhon-gill-chast-3-nasledie/ 1440x900-light footer inside frame
+OK /articles/dzhon-gill-chast-3-nasledie/ 1440x900-light article gap ok
+OK /articles/dzhon-gill-chast-3-nasledie/ 1440x900-light dot alignment 0.5px
+OK /articles/dzhon-gill-chast-3-nasledie/ 1440x900-light document no horizontal overflow
+OK /articles/dzhon-gill-chast-3-nasledie/ 1440x900-light submenu targets monotonic in document order
+OK /articles/dzhon-gill-chast-3-nasledie/ 1440x900-light aria-current location on active rail row
+OK /articles/dzhon-gill-chast-3-nasledie/ 1440x900-light all 16 submenu links resolve to distinct targets
+OK /articles/dzhon-gill-chast-3-nasledie/ 1440x900-light initial active = first item (#part-legacy)
+OK /articles/dzhon-gill-chast-3-nasledie/ 1440x900-light initial counter 1 / 16
+OK /articles/dzhon-gill-chast-3-nasledie/ 1440x900-light item 1: 1 active
+OK /articles/dzhon-gill-chast-3-nasledie/ 1440x900-light item 1: passed 0
+OK /articles/dzhon-gill-chast-3-nasledie/ 1440x900-light item 2: 1 active
+OK /articles/dzhon-gill-chast-3-nasledie/ 1440x900-light item 2: passed 1
+OK /articles/dzhon-gill-chast-3-nasledie/ 1440x900-light item 3: 1 active
+OK /articles/dzhon-gill-chast-3-nasledie/ 1440x900-light item 3: passed 2
+OK /articles/dzhon-gill-chast-3-nasledie/ 1440x900-light item 4: 1 active
+OK /articles/dzhon-gill-chast-3-nasledie/ 1440x900-light item 4: passed 3
+OK /articles/dzhon-gill-chast-3-nasledie/ 1440x900-light item 5: 1 active
+OK /articles/dzhon-gill-chast-3-nasledie/ 1440x900-light item 5: passed 4
+OK /articles/dzhon-gill-chast-3-nasledie/ 1440x900-light item 6: 1 active
+OK /articles/dzhon-gill-chast-3-nasledie/ 1440x900-light item 6: passed 5
+OK /articles/dzhon-gill-chast-3-nasledie/ 1440x900-light item 7: 1 active
+OK /articles/dzhon-gill-chast-3-nasledie/ 1440x900-light item 7: passed 6
+OK /articles/dzhon-gill-chast-3-nasledie/ 1440x900-light item 8: 1 active
+OK /articles/dzhon-gill-chast-3-nasledie/ 1440x900-light item 8: passed 7
+OK /articles/dzhon-gill-chast-3-nasledie/ 1440x900-light item 9: 1 active
+OK /articles/dzhon-gill-chast-3-nasledie/ 1440x900-light item 9: passed 8
+OK /articles/dzhon-gill-chast-3-nasledie/ 1440x900-light item 10: 1 active
+OK /articles/dzhon-gill-chast-3-nasledie/ 1440x900-light item 10: passed 9
+OK /articles/dzhon-gill-chast-3-nasledie/ 1440x900-light item 11: 1 active
+OK /articles/dzhon-gill-chast-3-nasledie/ 1440x900-light item 11: passed 10
+OK /articles/dzhon-gill-chast-3-nasledie/ 1440x900-light item 12: 1 active
+OK /articles/dzhon-gill-chast-3-nasledie/ 1440x900-light item 12: passed 11
+OK /articles/dzhon-gill-chast-3-nasledie/ 1440x900-light item 13: 1 active
+OK /articles/dzhon-gill-chast-3-nasledie/ 1440x900-light item 13: passed 12
+OK /articles/dzhon-gill-chast-3-nasledie/ 1440x900-light item 14: 1 active
+OK /articles/dzhon-gill-chast-3-nasledie/ 1440x900-light item 14: passed 13
+OK /articles/dzhon-gill-chast-3-nasledie/ 1440x900-light item 15: 1 active
+OK /articles/dzhon-gill-chast-3-nasledie/ 1440x900-light item 15: passed 14
+OK /articles/dzhon-gill-chast-3-nasledie/ 1440x900-light item 16: 1 active
+OK /articles/dzhon-gill-chast-3-nasledie/ 1440x900-light item 16: passed 15
+OK /articles/dzhon-gill-chast-3-nasledie/ 1440x900-light full traversal 16/16 rows live-verified
+OK /articles/dzhon-gill-chast-3-nasledie/ 1440x900-light no page errors
+OK /articles/dzhon-gill-chast-3-nasledie/ 1920x1080-light explicit Classic owner
+OK /articles/dzhon-gill-chast-3-nasledie/ 1920x1080-light rail fixed
+OK /articles/dzhon-gill-chast-3-nasledie/ 1920x1080-light rail width 328
+OK /articles/dzhon-gill-chast-3-nasledie/ 1920x1080-light rail stays within viewport (radius 0)
+OK /articles/dzhon-gill-chast-3-nasledie/ 1920x1080-light rail no horizontal overflow
+OK /articles/dzhon-gill-chast-3-nasledie/ 1920x1080-light tocscroll no horizontal overflow
+OK /articles/dzhon-gill-chast-3-nasledie/ 1920x1080-light footer inside frame
+OK /articles/dzhon-gill-chast-3-nasledie/ 1920x1080-light article gap ok
+OK /articles/dzhon-gill-chast-3-nasledie/ 1920x1080-light dot alignment 0.5px
+OK /articles/dzhon-gill-chast-3-nasledie/ 1920x1080-light document no horizontal overflow
+OK /articles/dzhon-gill-chast-3-nasledie/ 1920x1080-light submenu targets monotonic in document order
+OK /articles/dzhon-gill-chast-3-nasledie/ 1920x1080-light aria-current location on active rail row
+OK /articles/dzhon-gill-chast-3-nasledie/ 1920x1080-light all 16 submenu links resolve to distinct targets
+OK /articles/dzhon-gill-chast-3-nasledie/ 1920x1080-light initial active = first item (#part-legacy)
+OK /articles/dzhon-gill-chast-3-nasledie/ 1920x1080-light initial counter 1 / 16
+OK /articles/dzhon-gill-chast-3-nasledie/ 1920x1080-light item 1: 1 active
+OK /articles/dzhon-gill-chast-3-nasledie/ 1920x1080-light item 1: passed 0
+OK /articles/dzhon-gill-chast-3-nasledie/ 1920x1080-light item 2: 1 active
+OK /articles/dzhon-gill-chast-3-nasledie/ 1920x1080-light item 2: passed 1
+OK /articles/dzhon-gill-chast-3-nasledie/ 1920x1080-light item 3: 1 active
+OK /articles/dzhon-gill-chast-3-nasledie/ 1920x1080-light item 3: passed 2
+OK /articles/dzhon-gill-chast-3-nasledie/ 1920x1080-light item 4: 1 active
+OK /articles/dzhon-gill-chast-3-nasledie/ 1920x1080-light item 4: passed 3
+OK /articles/dzhon-gill-chast-3-nasledie/ 1920x1080-light item 5: 1 active
+OK /articles/dzhon-gill-chast-3-nasledie/ 1920x1080-light item 5: passed 4
+OK /articles/dzhon-gill-chast-3-nasledie/ 1920x1080-light item 6: 1 active
+OK /articles/dzhon-gill-chast-3-nasledie/ 1920x1080-light item 6: passed 5
+OK /articles/dzhon-gill-chast-3-nasledie/ 1920x1080-light item 7: 1 active
+OK /articles/dzhon-gill-chast-3-nasledie/ 1920x1080-light item 7: passed 6
+OK /articles/dzhon-gill-chast-3-nasledie/ 1920x1080-light item 8: 1 active
+OK /articles/dzhon-gill-chast-3-nasledie/ 1920x1080-light item 8: passed 7
+OK /articles/dzhon-gill-chast-3-nasledie/ 1920x1080-light item 9: 1 active
+OK /articles/dzhon-gill-chast-3-nasledie/ 1920x1080-light item 9: passed 8
+OK /articles/dzhon-gill-chast-3-nasledie/ 1920x1080-light item 10: 1 active
+OK /articles/dzhon-gill-chast-3-nasledie/ 1920x1080-light item 10: passed 9
+OK /articles/dzhon-gill-chast-3-nasledie/ 1920x1080-light item 11: 1 active
+OK /articles/dzhon-gill-chast-3-nasledie/ 1920x1080-light item 11: passed 10
+OK /articles/dzhon-gill-chast-3-nasledie/ 1920x1080-light item 12: 1 active
+OK /articles/dzhon-gill-chast-3-nasledie/ 1920x1080-light item 12: passed 11
+OK /articles/dzhon-gill-chast-3-nasledie/ 1920x1080-light item 13: 1 active
+OK /articles/dzhon-gill-chast-3-nasledie/ 1920x1080-light item 13: passed 12
+OK /articles/dzhon-gill-chast-3-nasledie/ 1920x1080-light item 14: 1 active
+OK /articles/dzhon-gill-chast-3-nasledie/ 1920x1080-light item 14: passed 13
+OK /articles/dzhon-gill-chast-3-nasledie/ 1920x1080-light item 15: 1 active
+OK /articles/dzhon-gill-chast-3-nasledie/ 1920x1080-light item 15: passed 14
+OK /articles/dzhon-gill-chast-3-nasledie/ 1920x1080-light item 16: 1 active
+OK /articles/dzhon-gill-chast-3-nasledie/ 1920x1080-light item 16: passed 15
+OK /articles/dzhon-gill-chast-3-nasledie/ 1920x1080-light full traversal 16/16 rows live-verified
+OK /articles/dzhon-gill-chast-3-nasledie/ 1920x1080-light no page errors
+OK /articles/dzhon-gill-chast-3-nasledie/ 1024x768-dark explicit Classic owner
+OK /articles/dzhon-gill-chast-3-nasledie/ 1024x768-dark compact rail hidden
+OK /articles/dzhon-gill-chast-3-nasledie/ 1024x768-dark mobile top bar visible
+OK /articles/dzhon-gill-chast-3-nasledie/ 1024x768-dark mobile bottom bar visible
+OK /articles/dzhon-gill-chast-3-nasledie/ 1024x768-dark document no horizontal overflow
+OK /articles/dzhon-gill-chast-3-nasledie/ 1024x768-dark submenu targets monotonic in document order
+OK /articles/dzhon-gill-chast-3-nasledie/ 1024x768-dark aria-current location on active rail row
+OK /articles/dzhon-gill-chast-3-nasledie/ 1024x768-dark all 16 submenu links resolve to distinct targets
+OK /articles/dzhon-gill-chast-3-nasledie/ 1024x768-dark initial active = first item (#part-legacy)
+OK /articles/dzhon-gill-chast-3-nasledie/ 1024x768-dark initial counter 1 / 16
+OK /articles/dzhon-gill-chast-3-nasledie/ 1024x768-dark item 1: 1 active
+OK /articles/dzhon-gill-chast-3-nasledie/ 1024x768-dark item 1: passed 0
+OK /articles/dzhon-gill-chast-3-nasledie/ 1024x768-dark item 2: 1 active
+OK /articles/dzhon-gill-chast-3-nasledie/ 1024x768-dark item 2: passed 1
+OK /articles/dzhon-gill-chast-3-nasledie/ 1024x768-dark item 3: 1 active
+OK /articles/dzhon-gill-chast-3-nasledie/ 1024x768-dark item 3: passed 2
+OK /articles/dzhon-gill-chast-3-nasledie/ 1024x768-dark item 4: 1 active
+OK /articles/dzhon-gill-chast-3-nasledie/ 1024x768-dark item 4: passed 3
+OK /articles/dzhon-gill-chast-3-nasledie/ 1024x768-dark item 5: 1 active
+OK /articles/dzhon-gill-chast-3-nasledie/ 1024x768-dark item 5: passed 4
+OK /articles/dzhon-gill-chast-3-nasledie/ 1024x768-dark item 6: 1 active
+OK /articles/dzhon-gill-chast-3-nasledie/ 1024x768-dark item 6: passed 5
+OK /articles/dzhon-gill-chast-3-nasledie/ 1024x768-dark item 7: 1 active
+OK /articles/dzhon-gill-chast-3-nasledie/ 1024x768-dark item 7: passed 6
+OK /articles/dzhon-gill-chast-3-nasledie/ 1024x768-dark item 8: 1 active
+OK /articles/dzhon-gill-chast-3-nasledie/ 1024x768-dark item 8: passed 7
+OK /articles/dzhon-gill-chast-3-nasledie/ 1024x768-dark item 9: 1 active
+OK /articles/dzhon-gill-chast-3-nasledie/ 1024x768-dark item 9: passed 8
+OK /articles/dzhon-gill-chast-3-nasledie/ 1024x768-dark item 10: 1 active
+OK /articles/dzhon-gill-chast-3-nasledie/ 1024x768-dark item 10: passed 9
+OK /articles/dzhon-gill-chast-3-nasledie/ 1024x768-dark item 11: 1 active
+OK /articles/dzhon-gill-chast-3-nasledie/ 1024x768-dark item 11: passed 10
+OK /articles/dzhon-gill-chast-3-nasledie/ 1024x768-dark item 12: 1 active
+OK /articles/dzhon-gill-chast-3-nasledie/ 1024x768-dark item 12: passed 11
+OK /articles/dzhon-gill-chast-3-nasledie/ 1024x768-dark item 13: 1 active
+OK /articles/dzhon-gill-chast-3-nasledie/ 1024x768-dark item 13: passed 12
+OK /articles/dzhon-gill-chast-3-nasledie/ 1024x768-dark item 14: 1 active
+OK /articles/dzhon-gill-chast-3-nasledie/ 1024x768-dark item 14: passed 13
+OK /articles/dzhon-gill-chast-3-nasledie/ 1024x768-dark item 15: 1 active
+OK /articles/dzhon-gill-chast-3-nasledie/ 1024x768-dark item 15: passed 14
+OK /articles/dzhon-gill-chast-3-nasledie/ 1024x768-dark item 16: 1 active
+OK /articles/dzhon-gill-chast-3-nasledie/ 1024x768-dark item 16: passed 15
+OK /articles/dzhon-gill-chast-3-nasledie/ 1024x768-dark full traversal 16/16 rows live-verified
+OK /articles/dzhon-gill-chast-3-nasledie/ 1024x768-dark no page errors
+OK /articles/dzhon-gill-chast-3-nasledie/ 1280x800-dark explicit Classic owner
+OK /articles/dzhon-gill-chast-3-nasledie/ 1280x800-dark compact rail hidden
+OK /articles/dzhon-gill-chast-3-nasledie/ 1280x800-dark mobile top bar visible
+OK /articles/dzhon-gill-chast-3-nasledie/ 1280x800-dark mobile bottom bar visible
+OK /articles/dzhon-gill-chast-3-nasledie/ 1280x800-dark document no horizontal overflow
+OK /articles/dzhon-gill-chast-3-nasledie/ 1280x800-dark submenu targets monotonic in document order
+OK /articles/dzhon-gill-chast-3-nasledie/ 1280x800-dark aria-current location on active rail row
+OK /articles/dzhon-gill-chast-3-nasledie/ 1280x800-dark all 16 submenu links resolve to distinct targets
+OK /articles/dzhon-gill-chast-3-nasledie/ 1280x800-dark initial active = first item (#part-legacy)
+OK /articles/dzhon-gill-chast-3-nasledie/ 1280x800-dark initial counter 1 / 16
+OK /articles/dzhon-gill-chast-3-nasledie/ 1280x800-dark item 1: 1 active
+OK /articles/dzhon-gill-chast-3-nasledie/ 1280x800-dark item 1: passed 0
+OK /articles/dzhon-gill-chast-3-nasledie/ 1280x800-dark item 2: 1 active
+OK /articles/dzhon-gill-chast-3-nasledie/ 1280x800-dark item 2: passed 1
+OK /articles/dzhon-gill-chast-3-nasledie/ 1280x800-dark item 3: 1 active
+OK /articles/dzhon-gill-chast-3-nasledie/ 1280x800-dark item 3: passed 2
+OK /articles/dzhon-gill-chast-3-nasledie/ 1280x800-dark item 4: 1 active
+OK /articles/dzhon-gill-chast-3-nasledie/ 1280x800-dark item 4: passed 3
+OK /articles/dzhon-gill-chast-3-nasledie/ 1280x800-dark item 5: 1 active
+OK /articles/dzhon-gill-chast-3-nasledie/ 1280x800-dark item 5: passed 4
+OK /articles/dzhon-gill-chast-3-nasledie/ 1280x800-dark item 6: 1 active
+OK /articles/dzhon-gill-chast-3-nasledie/ 1280x800-dark item 6: passed 5
+OK /articles/dzhon-gill-chast-3-nasledie/ 1280x800-dark item 7: 1 active
+OK /articles/dzhon-gill-chast-3-nasledie/ 1280x800-dark item 7: passed 6
+OK /articles/dzhon-gill-chast-3-nasledie/ 1280x800-dark item 8: 1 active
+OK /articles/dzhon-gill-chast-3-nasledie/ 1280x800-dark item 8: passed 7
+OK /articles/dzhon-gill-chast-3-nasledie/ 1280x800-dark item 9: 1 active
+OK /articles/dzhon-gill-chast-3-nasledie/ 1280x800-dark item 9: passed 8
+OK /articles/dzhon-gill-chast-3-nasledie/ 1280x800-dark item 10: 1 active
+OK /articles/dzhon-gill-chast-3-nasledie/ 1280x800-dark item 10: passed 9
+OK /articles/dzhon-gill-chast-3-nasledie/ 1280x800-dark item 11: 1 active
+OK /articles/dzhon-gill-chast-3-nasledie/ 1280x800-dark item 11: passed 10
+OK /articles/dzhon-gill-chast-3-nasledie/ 1280x800-dark item 12: 1 active
+OK /articles/dzhon-gill-chast-3-nasledie/ 1280x800-dark item 12: passed 11
+OK /articles/dzhon-gill-chast-3-nasledie/ 1280x800-dark item 13: 1 active
+OK /articles/dzhon-gill-chast-3-nasledie/ 1280x800-dark item 13: passed 12
+OK /articles/dzhon-gill-chast-3-nasledie/ 1280x800-dark item 14: 1 active
+OK /articles/dzhon-gill-chast-3-nasledie/ 1280x800-dark item 14: passed 13
+OK /articles/dzhon-gill-chast-3-nasledie/ 1280x800-dark item 15: 1 active
+OK /articles/dzhon-gill-chast-3-nasledie/ 1280x800-dark item 15: passed 14
+OK /articles/dzhon-gill-chast-3-nasledie/ 1280x800-dark item 16: 1 active
+OK /articles/dzhon-gill-chast-3-nasledie/ 1280x800-dark item 16: passed 15
+OK /articles/dzhon-gill-chast-3-nasledie/ 1280x800-dark full traversal 16/16 rows live-verified
+OK /articles/dzhon-gill-chast-3-nasledie/ 1280x800-dark no page errors
+OK /articles/dzhon-gill-chast-3-nasledie/ 1440x900-dark explicit Classic owner
+OK /articles/dzhon-gill-chast-3-nasledie/ 1440x900-dark rail fixed
+OK /articles/dzhon-gill-chast-3-nasledie/ 1440x900-dark rail width 317
+OK /articles/dzhon-gill-chast-3-nasledie/ 1440x900-dark rail stays within viewport (radius 0)
+OK /articles/dzhon-gill-chast-3-nasledie/ 1440x900-dark rail no horizontal overflow
+OK /articles/dzhon-gill-chast-3-nasledie/ 1440x900-dark tocscroll no horizontal overflow
+OK /articles/dzhon-gill-chast-3-nasledie/ 1440x900-dark footer inside frame
+OK /articles/dzhon-gill-chast-3-nasledie/ 1440x900-dark article gap ok
+OK /articles/dzhon-gill-chast-3-nasledie/ 1440x900-dark dot alignment 0.5px
+OK /articles/dzhon-gill-chast-3-nasledie/ 1440x900-dark document no horizontal overflow
+OK /articles/dzhon-gill-chast-3-nasledie/ 1440x900-dark submenu targets monotonic in document order
+OK /articles/dzhon-gill-chast-3-nasledie/ 1440x900-dark aria-current location on active rail row
+OK /articles/dzhon-gill-chast-3-nasledie/ 1440x900-dark all 16 submenu links resolve to distinct targets
+OK /articles/dzhon-gill-chast-3-nasledie/ 1440x900-dark initial active = first item (#part-legacy)
+OK /articles/dzhon-gill-chast-3-nasledie/ 1440x900-dark initial counter 1 / 16
+OK /articles/dzhon-gill-chast-3-nasledie/ 1440x900-dark item 1: 1 active
+OK /articles/dzhon-gill-chast-3-nasledie/ 1440x900-dark item 1: passed 0
+OK /articles/dzhon-gill-chast-3-nasledie/ 1440x900-dark item 2: 1 active
+OK /articles/dzhon-gill-chast-3-nasledie/ 1440x900-dark item 2: passed 1
+OK /articles/dzhon-gill-chast-3-nasledie/ 1440x900-dark item 3: 1 active
+OK /articles/dzhon-gill-chast-3-nasledie/ 1440x900-dark item 3: passed 2
+OK /articles/dzhon-gill-chast-3-nasledie/ 1440x900-dark item 4: 1 active
+OK /articles/dzhon-gill-chast-3-nasledie/ 1440x900-dark item 4: passed 3
+OK /articles/dzhon-gill-chast-3-nasledie/ 1440x900-dark item 5: 1 active
+OK /articles/dzhon-gill-chast-3-nasledie/ 1440x900-dark item 5: passed 4
+OK /articles/dzhon-gill-chast-3-nasledie/ 1440x900-dark item 6: 1 active
+OK /articles/dzhon-gill-chast-3-nasledie/ 1440x900-dark item 6: passed 5
+OK /articles/dzhon-gill-chast-3-nasledie/ 1440x900-dark item 7: 1 active
+OK /articles/dzhon-gill-chast-3-nasledie/ 1440x900-dark item 7: passed 6
+OK /articles/dzhon-gill-chast-3-nasledie/ 1440x900-dark item 8: 1 active
+OK /articles/dzhon-gill-chast-3-nasledie/ 1440x900-dark item 8: passed 7
+OK /articles/dzhon-gill-chast-3-nasledie/ 1440x900-dark item 9: 1 active
+OK /articles/dzhon-gill-chast-3-nasledie/ 1440x900-dark item 9: passed 8
+OK /articles/dzhon-gill-chast-3-nasledie/ 1440x900-dark item 10: 1 active
+OK /articles/dzhon-gill-chast-3-nasledie/ 1440x900-dark item 10: passed 9
+OK /articles/dzhon-gill-chast-3-nasledie/ 1440x900-dark item 11: 1 active
+OK /articles/dzhon-gill-chast-3-nasledie/ 1440x900-dark item 11: passed 10
+OK /articles/dzhon-gill-chast-3-nasledie/ 1440x900-dark item 12: 1 active
+OK /articles/dzhon-gill-chast-3-nasledie/ 1440x900-dark item 12: passed 11
+OK /articles/dzhon-gill-chast-3-nasledie/ 1440x900-dark item 13: 1 active
+OK /articles/dzhon-gill-chast-3-nasledie/ 1440x900-dark item 13: passed 12
+OK /articles/dzhon-gill-chast-3-nasledie/ 1440x900-dark item 14: 1 active
+OK /articles/dzhon-gill-chast-3-nasledie/ 1440x900-dark item 14: passed 13
+OK /articles/dzhon-gill-chast-3-nasledie/ 1440x900-dark item 15: 1 active
+OK /articles/dzhon-gill-chast-3-nasledie/ 1440x900-dark item 15: passed 14
+OK /articles/dzhon-gill-chast-3-nasledie/ 1440x900-dark item 16: 1 active
+OK /articles/dzhon-gill-chast-3-nasledie/ 1440x900-dark item 16: passed 15
+OK /articles/dzhon-gill-chast-3-nasledie/ 1440x900-dark full traversal 16/16 rows live-verified
+OK /articles/dzhon-gill-chast-3-nasledie/ 1440x900-dark no page errors
+OK /articles/dzhon-gill-chast-3-nasledie/ 1920x1080-dark explicit Classic owner
+OK /articles/dzhon-gill-chast-3-nasledie/ 1920x1080-dark rail fixed
+OK /articles/dzhon-gill-chast-3-nasledie/ 1920x1080-dark rail width 328
+OK /articles/dzhon-gill-chast-3-nasledie/ 1920x1080-dark rail stays within viewport (radius 0)
+OK /articles/dzhon-gill-chast-3-nasledie/ 1920x1080-dark rail no horizontal overflow
+OK /articles/dzhon-gill-chast-3-nasledie/ 1920x1080-dark tocscroll no horizontal overflow
+OK /articles/dzhon-gill-chast-3-nasledie/ 1920x1080-dark footer inside frame
+OK /articles/dzhon-gill-chast-3-nasledie/ 1920x1080-dark article gap ok
+OK /articles/dzhon-gill-chast-3-nasledie/ 1920x1080-dark dot alignment 0.5px
+OK /articles/dzhon-gill-chast-3-nasledie/ 1920x1080-dark document no horizontal overflow
+OK /articles/dzhon-gill-chast-3-nasledie/ 1920x1080-dark submenu targets monotonic in document order
+OK /articles/dzhon-gill-chast-3-nasledie/ 1920x1080-dark aria-current location on active rail row
+OK /articles/dzhon-gill-chast-3-nasledie/ 1920x1080-dark all 16 submenu links resolve to distinct targets
+OK /articles/dzhon-gill-chast-3-nasledie/ 1920x1080-dark initial active = first item (#part-legacy)
+OK /articles/dzhon-gill-chast-3-nasledie/ 1920x1080-dark initial counter 1 / 16
+OK /articles/dzhon-gill-chast-3-nasledie/ 1920x1080-dark item 1: 1 active
+OK /articles/dzhon-gill-chast-3-nasledie/ 1920x1080-dark item 1: passed 0
+OK /articles/dzhon-gill-chast-3-nasledie/ 1920x1080-dark item 2: 1 active
+OK /articles/dzhon-gill-chast-3-nasledie/ 1920x1080-dark item 2: passed 1
+OK /articles/dzhon-gill-chast-3-nasledie/ 1920x1080-dark item 3: 1 active
+OK /articles/dzhon-gill-chast-3-nasledie/ 1920x1080-dark item 3: passed 2
+OK /articles/dzhon-gill-chast-3-nasledie/ 1920x1080-dark item 4: 1 active
+OK /articles/dzhon-gill-chast-3-nasledie/ 1920x1080-dark item 4: passed 3
+OK /articles/dzhon-gill-chast-3-nasledie/ 1920x1080-dark item 5: 1 active
+OK /articles/dzhon-gill-chast-3-nasledie/ 1920x1080-dark item 5: passed 4
+OK /articles/dzhon-gill-chast-3-nasledie/ 1920x1080-dark item 6: 1 active
+OK /articles/dzhon-gill-chast-3-nasledie/ 1920x1080-dark item 6: passed 5
+OK /articles/dzhon-gill-chast-3-nasledie/ 1920x1080-dark item 7: 1 active
+OK /articles/dzhon-gill-chast-3-nasledie/ 1920x1080-dark item 7: passed 6
+OK /articles/dzhon-gill-chast-3-nasledie/ 1920x1080-dark item 8: 1 active
+OK /articles/dzhon-gill-chast-3-nasledie/ 1920x1080-dark item 8: passed 7
+OK /articles/dzhon-gill-chast-3-nasledie/ 1920x1080-dark item 9: 1 active
+OK /articles/dzhon-gill-chast-3-nasledie/ 1920x1080-dark item 9: passed 8
+OK /articles/dzhon-gill-chast-3-nasledie/ 1920x1080-dark item 10: 1 active
+OK /articles/dzhon-gill-chast-3-nasledie/ 1920x1080-dark item 10: passed 9
+OK /articles/dzhon-gill-chast-3-nasledie/ 1920x1080-dark item 11: 1 active
+OK /articles/dzhon-gill-chast-3-nasledie/ 1920x1080-dark item 11: passed 10
+OK /articles/dzhon-gill-chast-3-nasledie/ 1920x1080-dark item 12: 1 active
+OK /articles/dzhon-gill-chast-3-nasledie/ 1920x1080-dark item 12: passed 11
+OK /articles/dzhon-gill-chast-3-nasledie/ 1920x1080-dark item 13: 1 active
+OK /articles/dzhon-gill-chast-3-nasledie/ 1920x1080-dark item 13: passed 12
+OK /articles/dzhon-gill-chast-3-nasledie/ 1920x1080-dark item 14: 1 active
+OK /articles/dzhon-gill-chast-3-nasledie/ 1920x1080-dark item 14: passed 13
+OK /articles/dzhon-gill-chast-3-nasledie/ 1920x1080-dark item 15: 1 active
+OK /articles/dzhon-gill-chast-3-nasledie/ 1920x1080-dark item 15: passed 14
+OK /articles/dzhon-gill-chast-3-nasledie/ 1920x1080-dark item 16: 1 active
+OK /articles/dzhon-gill-chast-3-nasledie/ 1920x1080-dark item 16: passed 15
+OK /articles/dzhon-gill-chast-3-nasledie/ 1920x1080-dark full traversal 16/16 rows live-verified
+OK /articles/dzhon-gill-chast-3-nasledie/ 1920x1080-dark no page errors
+OK /articles/dzhon-gill-spravochnik/ 1024x768-light explicit Classic owner
+OK /articles/dzhon-gill-spravochnik/ 1024x768-light compact rail hidden
+OK /articles/dzhon-gill-spravochnik/ 1024x768-light mobile top bar visible
+OK /articles/dzhon-gill-spravochnik/ 1024x768-light mobile bottom bar visible
+OK /articles/dzhon-gill-spravochnik/ 1024x768-light document no horizontal overflow
+OK /articles/dzhon-gill-spravochnik/ 1024x768-light submenu targets monotonic in document order
+OK /articles/dzhon-gill-spravochnik/ 1024x768-light aria-current location on active rail row
+OK /articles/dzhon-gill-spravochnik/ 1024x768-light all 9 submenu links resolve to distinct targets
+OK /articles/dzhon-gill-spravochnik/ 1024x768-light initial active = first item (#sec-prdl)
+OK /articles/dzhon-gill-spravochnik/ 1024x768-light initial counter 1 / 9
+OK /articles/dzhon-gill-spravochnik/ 1024x768-light item 1: 1 active
+OK /articles/dzhon-gill-spravochnik/ 1024x768-light item 1: passed 0
+OK /articles/dzhon-gill-spravochnik/ 1024x768-light item 2: 1 active
+OK /articles/dzhon-gill-spravochnik/ 1024x768-light item 2: passed 1
+OK /articles/dzhon-gill-spravochnik/ 1024x768-light item 3: 1 active
+OK /articles/dzhon-gill-spravochnik/ 1024x768-light item 3: passed 2
+OK /articles/dzhon-gill-spravochnik/ 1024x768-light item 4: 1 active
+OK /articles/dzhon-gill-spravochnik/ 1024x768-light item 4: passed 3
+OK /articles/dzhon-gill-spravochnik/ 1024x768-light item 5: 1 active
+OK /articles/dzhon-gill-spravochnik/ 1024x768-light item 5: passed 4
+OK /articles/dzhon-gill-spravochnik/ 1024x768-light item 6: 1 active
+OK /articles/dzhon-gill-spravochnik/ 1024x768-light item 6: passed 5
+OK /articles/dzhon-gill-spravochnik/ 1024x768-light item 7: 1 active
+OK /articles/dzhon-gill-spravochnik/ 1024x768-light item 7: passed 6
+OK /articles/dzhon-gill-spravochnik/ 1024x768-light item 8: 1 active
+OK /articles/dzhon-gill-spravochnik/ 1024x768-light item 8: passed 7
+OK /articles/dzhon-gill-spravochnik/ 1024x768-light item 9: 1 active
+OK /articles/dzhon-gill-spravochnik/ 1024x768-light item 9: passed 8
+OK /articles/dzhon-gill-spravochnik/ 1024x768-light full traversal 9/9 rows live-verified
+OK /articles/dzhon-gill-spravochnik/ 1024x768-light no page errors
+OK /articles/dzhon-gill-spravochnik/ 1280x800-light explicit Classic owner
+OK /articles/dzhon-gill-spravochnik/ 1280x800-light compact rail hidden
+OK /articles/dzhon-gill-spravochnik/ 1280x800-light mobile top bar visible
+OK /articles/dzhon-gill-spravochnik/ 1280x800-light mobile bottom bar visible
+OK /articles/dzhon-gill-spravochnik/ 1280x800-light document no horizontal overflow
+OK /articles/dzhon-gill-spravochnik/ 1280x800-light submenu targets monotonic in document order
+OK /articles/dzhon-gill-spravochnik/ 1280x800-light aria-current location on active rail row
+OK /articles/dzhon-gill-spravochnik/ 1280x800-light all 9 submenu links resolve to distinct targets
+OK /articles/dzhon-gill-spravochnik/ 1280x800-light initial active = first item (#sec-prdl)
+OK /articles/dzhon-gill-spravochnik/ 1280x800-light initial counter 1 / 9
+OK /articles/dzhon-gill-spravochnik/ 1280x800-light item 1: 1 active
+OK /articles/dzhon-gill-spravochnik/ 1280x800-light item 1: passed 0
+OK /articles/dzhon-gill-spravochnik/ 1280x800-light item 2: 1 active
+OK /articles/dzhon-gill-spravochnik/ 1280x800-light item 2: passed 1
+OK /articles/dzhon-gill-spravochnik/ 1280x800-light item 3: 1 active
+OK /articles/dzhon-gill-spravochnik/ 1280x800-light item 3: passed 2
+OK /articles/dzhon-gill-spravochnik/ 1280x800-light item 4: 1 active
+OK /articles/dzhon-gill-spravochnik/ 1280x800-light item 4: passed 3
+OK /articles/dzhon-gill-spravochnik/ 1280x800-light item 5: 1 active
+OK /articles/dzhon-gill-spravochnik/ 1280x800-light item 5: passed 4
+OK /articles/dzhon-gill-spravochnik/ 1280x800-light item 6: 1 active
+OK /articles/dzhon-gill-spravochnik/ 1280x800-light item 6: passed 5
+OK /articles/dzhon-gill-spravochnik/ 1280x800-light item 7: 1 active
+OK /articles/dzhon-gill-spravochnik/ 1280x800-light item 7: passed 6
+OK /articles/dzhon-gill-spravochnik/ 1280x800-light item 8: 1 active
+OK /articles/dzhon-gill-spravochnik/ 1280x800-light item 8: passed 7
+OK /articles/dzhon-gill-spravochnik/ 1280x800-light item 9: 1 active
+OK /articles/dzhon-gill-spravochnik/ 1280x800-light item 9: passed 8
+OK /articles/dzhon-gill-spravochnik/ 1280x800-light full traversal 9/9 rows live-verified
+OK /articles/dzhon-gill-spravochnik/ 1280x800-light no page errors
+OK /articles/dzhon-gill-spravochnik/ 1440x900-light explicit Classic owner
+OK /articles/dzhon-gill-spravochnik/ 1440x900-light rail fixed
+OK /articles/dzhon-gill-spravochnik/ 1440x900-light rail width 317
+OK /articles/dzhon-gill-spravochnik/ 1440x900-light rail stays within viewport (radius 0)
+OK /articles/dzhon-gill-spravochnik/ 1440x900-light rail no horizontal overflow
+OK /articles/dzhon-gill-spravochnik/ 1440x900-light tocscroll no horizontal overflow
+OK /articles/dzhon-gill-spravochnik/ 1440x900-light footer inside frame
+OK /articles/dzhon-gill-spravochnik/ 1440x900-light article gap ok
+OK /articles/dzhon-gill-spravochnik/ 1440x900-light dot alignment 0.5px
+OK /articles/dzhon-gill-spravochnik/ 1440x900-light document no horizontal overflow
+OK /articles/dzhon-gill-spravochnik/ 1440x900-light submenu targets monotonic in document order
+OK /articles/dzhon-gill-spravochnik/ 1440x900-light aria-current location on active rail row
+OK /articles/dzhon-gill-spravochnik/ 1440x900-light all 9 submenu links resolve to distinct targets
+OK /articles/dzhon-gill-spravochnik/ 1440x900-light initial active = first item (#sec-prdl)
+OK /articles/dzhon-gill-spravochnik/ 1440x900-light initial counter 1 / 9
+OK /articles/dzhon-gill-spravochnik/ 1440x900-light item 1: 1 active
+OK /articles/dzhon-gill-spravochnik/ 1440x900-light item 1: passed 0
+OK /articles/dzhon-gill-spravochnik/ 1440x900-light item 2: 1 active
+OK /articles/dzhon-gill-spravochnik/ 1440x900-light item 2: passed 1
+OK /articles/dzhon-gill-spravochnik/ 1440x900-light item 3: 1 active
+OK /articles/dzhon-gill-spravochnik/ 1440x900-light item 3: passed 2
+OK /articles/dzhon-gill-spravochnik/ 1440x900-light item 4: 1 active
+OK /articles/dzhon-gill-spravochnik/ 1440x900-light item 4: passed 3
+OK /articles/dzhon-gill-spravochnik/ 1440x900-light item 5: 1 active
+OK /articles/dzhon-gill-spravochnik/ 1440x900-light item 5: passed 4
+OK /articles/dzhon-gill-spravochnik/ 1440x900-light item 6: 1 active
+OK /articles/dzhon-gill-spravochnik/ 1440x900-light item 6: passed 5
+OK /articles/dzhon-gill-spravochnik/ 1440x900-light item 7: 1 active
+OK /articles/dzhon-gill-spravochnik/ 1440x900-light item 7: passed 6
+OK /articles/dzhon-gill-spravochnik/ 1440x900-light item 8: 1 active
+OK /articles/dzhon-gill-spravochnik/ 1440x900-light item 8: passed 7
+OK /articles/dzhon-gill-spravochnik/ 1440x900-light item 9: 1 active
+OK /articles/dzhon-gill-spravochnik/ 1440x900-light item 9: passed 8
+OK /articles/dzhon-gill-spravochnik/ 1440x900-light full traversal 9/9 rows live-verified
+OK /articles/dzhon-gill-spravochnik/ 1440x900-light no page errors
+OK /articles/dzhon-gill-spravochnik/ 1920x1080-light explicit Classic owner
+OK /articles/dzhon-gill-spravochnik/ 1920x1080-light rail fixed
+OK /articles/dzhon-gill-spravochnik/ 1920x1080-light rail width 328
+OK /articles/dzhon-gill-spravochnik/ 1920x1080-light rail stays within viewport (radius 0)
+OK /articles/dzhon-gill-spravochnik/ 1920x1080-light rail no horizontal overflow
+OK /articles/dzhon-gill-spravochnik/ 1920x1080-light tocscroll no horizontal overflow
+OK /articles/dzhon-gill-spravochnik/ 1920x1080-light footer inside frame
+OK /articles/dzhon-gill-spravochnik/ 1920x1080-light article gap ok
+OK /articles/dzhon-gill-spravochnik/ 1920x1080-light dot alignment 0.5px
+OK /articles/dzhon-gill-spravochnik/ 1920x1080-light document no horizontal overflow
+OK /articles/dzhon-gill-spravochnik/ 1920x1080-light submenu targets monotonic in document order
+OK /articles/dzhon-gill-spravochnik/ 1920x1080-light aria-current location on active rail row
+OK /articles/dzhon-gill-spravochnik/ 1920x1080-light all 9 submenu links resolve to distinct targets
+OK /articles/dzhon-gill-spravochnik/ 1920x1080-light initial active = first item (#sec-prdl)
+OK /articles/dzhon-gill-spravochnik/ 1920x1080-light initial counter 1 / 9
+OK /articles/dzhon-gill-spravochnik/ 1920x1080-light item 1: 1 active
+OK /articles/dzhon-gill-spravochnik/ 1920x1080-light item 1: passed 0
+OK /articles/dzhon-gill-spravochnik/ 1920x1080-light item 2: 1 active
+OK /articles/dzhon-gill-spravochnik/ 1920x1080-light item 2: passed 1
+OK /articles/dzhon-gill-spravochnik/ 1920x1080-light item 3: 1 active
+OK /articles/dzhon-gill-spravochnik/ 1920x1080-light item 3: passed 2
+OK /articles/dzhon-gill-spravochnik/ 1920x1080-light item 4: 1 active
+OK /articles/dzhon-gill-spravochnik/ 1920x1080-light item 4: passed 3
+OK /articles/dzhon-gill-spravochnik/ 1920x1080-light item 5: 1 active
+OK /articles/dzhon-gill-spravochnik/ 1920x1080-light item 5: passed 4
+OK /articles/dzhon-gill-spravochnik/ 1920x1080-light item 6: 1 active
+OK /articles/dzhon-gill-spravochnik/ 1920x1080-light item 6: passed 5
+OK /articles/dzhon-gill-spravochnik/ 1920x1080-light item 7: 1 active
+OK /articles/dzhon-gill-spravochnik/ 1920x1080-light item 7: passed 6
+OK /articles/dzhon-gill-spravochnik/ 1920x1080-light item 8: 1 active
+OK /articles/dzhon-gill-spravochnik/ 1920x1080-light item 8: passed 7
+OK /articles/dzhon-gill-spravochnik/ 1920x1080-light item 9: 1 active
+OK /articles/dzhon-gill-spravochnik/ 1920x1080-light item 9: passed 8
+OK /articles/dzhon-gill-spravochnik/ 1920x1080-light full traversal 9/9 rows live-verified
+OK /articles/dzhon-gill-spravochnik/ 1920x1080-light no page errors
+OK /articles/dzhon-gill-spravochnik/ 1024x768-dark explicit Classic owner
+OK /articles/dzhon-gill-spravochnik/ 1024x768-dark compact rail hidden
+OK /articles/dzhon-gill-spravochnik/ 1024x768-dark mobile top bar visible
+OK /articles/dzhon-gill-spravochnik/ 1024x768-dark mobile bottom bar visible
+OK /articles/dzhon-gill-spravochnik/ 1024x768-dark document no horizontal overflow
+OK /articles/dzhon-gill-spravochnik/ 1024x768-dark submenu targets monotonic in document order
+OK /articles/dzhon-gill-spravochnik/ 1024x768-dark aria-current location on active rail row
+OK /articles/dzhon-gill-spravochnik/ 1024x768-dark all 9 submenu links resolve to distinct targets
+OK /articles/dzhon-gill-spravochnik/ 1024x768-dark initial active = first item (#sec-prdl)
+OK /articles/dzhon-gill-spravochnik/ 1024x768-dark initial counter 1 / 9
+OK /articles/dzhon-gill-spravochnik/ 1024x768-dark item 1: 1 active
+OK /articles/dzhon-gill-spravochnik/ 1024x768-dark item 1: passed 0
+OK /articles/dzhon-gill-spravochnik/ 1024x768-dark item 2: 1 active
+OK /articles/dzhon-gill-spravochnik/ 1024x768-dark item 2: passed 1
+OK /articles/dzhon-gill-spravochnik/ 1024x768-dark item 3: 1 active
+OK /articles/dzhon-gill-spravochnik/ 1024x768-dark item 3: passed 2
+OK /articles/dzhon-gill-spravochnik/ 1024x768-dark item 4: 1 active
+OK /articles/dzhon-gill-spravochnik/ 1024x768-dark item 4: passed 3
+OK /articles/dzhon-gill-spravochnik/ 1024x768-dark item 5: 1 active
+OK /articles/dzhon-gill-spravochnik/ 1024x768-dark item 5: passed 4
+OK /articles/dzhon-gill-spravochnik/ 1024x768-dark item 6: 1 active
+OK /articles/dzhon-gill-spravochnik/ 1024x768-dark item 6: passed 5
+OK /articles/dzhon-gill-spravochnik/ 1024x768-dark item 7: 1 active
+OK /articles/dzhon-gill-spravochnik/ 1024x768-dark item 7: passed 6
+OK /articles/dzhon-gill-spravochnik/ 1024x768-dark item 8: 1 active
+OK /articles/dzhon-gill-spravochnik/ 1024x768-dark item 8: passed 7
+OK /articles/dzhon-gill-spravochnik/ 1024x768-dark item 9: 1 active
+OK /articles/dzhon-gill-spravochnik/ 1024x768-dark item 9: passed 8
+OK /articles/dzhon-gill-spravochnik/ 1024x768-dark full traversal 9/9 rows live-verified
+OK /articles/dzhon-gill-spravochnik/ 1024x768-dark no page errors
+OK /articles/dzhon-gill-spravochnik/ 1280x800-dark explicit Classic owner
+OK /articles/dzhon-gill-spravochnik/ 1280x800-dark compact rail hidden
+OK /articles/dzhon-gill-spravochnik/ 1280x800-dark mobile top bar visible
+OK /articles/dzhon-gill-spravochnik/ 1280x800-dark mobile bottom bar visible
+OK /articles/dzhon-gill-spravochnik/ 1280x800-dark document no horizontal overflow
+OK /articles/dzhon-gill-spravochnik/ 1280x800-dark submenu targets monotonic in document order
+OK /articles/dzhon-gill-spravochnik/ 1280x800-dark aria-current location on active rail row
+OK /articles/dzhon-gill-spravochnik/ 1280x800-dark all 9 submenu links resolve to distinct targets
+OK /articles/dzhon-gill-spravochnik/ 1280x800-dark initial active = first item (#sec-prdl)
+OK /articles/dzhon-gill-spravochnik/ 1280x800-dark initial counter 1 / 9
+OK /articles/dzhon-gill-spravochnik/ 1280x800-dark item 1: 1 active
+OK /articles/dzhon-gill-spravochnik/ 1280x800-dark item 1: passed 0
+OK /articles/dzhon-gill-spravochnik/ 1280x800-dark item 2: 1 active
+OK /articles/dzhon-gill-spravochnik/ 1280x800-dark item 2: passed 1
+OK /articles/dzhon-gill-spravochnik/ 1280x800-dark item 3: 1 active
+OK /articles/dzhon-gill-spravochnik/ 1280x800-dark item 3: passed 2
+OK /articles/dzhon-gill-spravochnik/ 1280x800-dark item 4: 1 active
+OK /articles/dzhon-gill-spravochnik/ 1280x800-dark item 4: passed 3
+OK /articles/dzhon-gill-spravochnik/ 1280x800-dark item 5: 1 active
+OK /articles/dzhon-gill-spravochnik/ 1280x800-dark item 5: passed 4
+OK /articles/dzhon-gill-spravochnik/ 1280x800-dark item 6: 1 active
+OK /articles/dzhon-gill-spravochnik/ 1280x800-dark item 6: passed 5
+OK /articles/dzhon-gill-spravochnik/ 1280x800-dark item 7: 1 active
+OK /articles/dzhon-gill-spravochnik/ 1280x800-dark item 7: passed 6
+OK /articles/dzhon-gill-spravochnik/ 1280x800-dark item 8: 1 active
+OK /articles/dzhon-gill-spravochnik/ 1280x800-dark item 8: passed 7
+OK /articles/dzhon-gill-spravochnik/ 1280x800-dark item 9: 1 active
+OK /articles/dzhon-gill-spravochnik/ 1280x800-dark item 9: passed 8
+OK /articles/dzhon-gill-spravochnik/ 1280x800-dark full traversal 9/9 rows live-verified
+OK /articles/dzhon-gill-spravochnik/ 1280x800-dark no page errors
+OK /articles/dzhon-gill-spravochnik/ 1440x900-dark explicit Classic owner
+OK /articles/dzhon-gill-spravochnik/ 1440x900-dark rail fixed
+OK /articles/dzhon-gill-spravochnik/ 1440x900-dark rail width 317
+OK /articles/dzhon-gill-spravochnik/ 1440x900-dark rail stays within viewport (radius 0)
+OK /articles/dzhon-gill-spravochnik/ 1440x900-dark rail no horizontal overflow
+OK /articles/dzhon-gill-spravochnik/ 1440x900-dark tocscroll no horizontal overflow
+OK /articles/dzhon-gill-spravochnik/ 1440x900-dark footer inside frame
+OK /articles/dzhon-gill-spravochnik/ 1440x900-dark article gap ok
+OK /articles/dzhon-gill-spravochnik/ 1440x900-dark dot alignment 0.5px
+OK /articles/dzhon-gill-spravochnik/ 1440x900-dark document no horizontal overflow
+OK /articles/dzhon-gill-spravochnik/ 1440x900-dark submenu targets monotonic in document order
+OK /articles/dzhon-gill-spravochnik/ 1440x900-dark aria-current location on active rail row
+OK /articles/dzhon-gill-spravochnik/ 1440x900-dark all 9 submenu links resolve to distinct targets
+OK /articles/dzhon-gill-spravochnik/ 1440x900-dark initial active = first item (#sec-prdl)
+OK /articles/dzhon-gill-spravochnik/ 1440x900-dark initial counter 1 / 9
+OK /articles/dzhon-gill-spravochnik/ 1440x900-dark item 1: 1 active
+OK /articles/dzhon-gill-spravochnik/ 1440x900-dark item 1: passed 0
+OK /articles/dzhon-gill-spravochnik/ 1440x900-dark item 2: 1 active
+OK /articles/dzhon-gill-spravochnik/ 1440x900-dark item 2: passed 1
+OK /articles/dzhon-gill-spravochnik/ 1440x900-dark item 3: 1 active
+OK /articles/dzhon-gill-spravochnik/ 1440x900-dark item 3: passed 2
+OK /articles/dzhon-gill-spravochnik/ 1440x900-dark item 4: 1 active
+OK /articles/dzhon-gill-spravochnik/ 1440x900-dark item 4: passed 3
+OK /articles/dzhon-gill-spravochnik/ 1440x900-dark item 5: 1 active
+OK /articles/dzhon-gill-spravochnik/ 1440x900-dark item 5: passed 4
+OK /articles/dzhon-gill-spravochnik/ 1440x900-dark item 6: 1 active
+OK /articles/dzhon-gill-spravochnik/ 1440x900-dark item 6: passed 5
+OK /articles/dzhon-gill-spravochnik/ 1440x900-dark item 7: 1 active
+OK /articles/dzhon-gill-spravochnik/ 1440x900-dark item 7: passed 6
+OK /articles/dzhon-gill-spravochnik/ 1440x900-dark item 8: 1 active
+OK /articles/dzhon-gill-spravochnik/ 1440x900-dark item 8: passed 7
+OK /articles/dzhon-gill-spravochnik/ 1440x900-dark item 9: 1 active
+OK /articles/dzhon-gill-spravochnik/ 1440x900-dark item 9: passed 8
+OK /articles/dzhon-gill-spravochnik/ 1440x900-dark full traversal 9/9 rows live-verified
+OK /articles/dzhon-gill-spravochnik/ 1440x900-dark no page errors
+OK /articles/dzhon-gill-spravochnik/ 1920x1080-dark explicit Classic owner
+OK /articles/dzhon-gill-spravochnik/ 1920x1080-dark rail fixed
+OK /articles/dzhon-gill-spravochnik/ 1920x1080-dark rail width 328
+OK /articles/dzhon-gill-spravochnik/ 1920x1080-dark rail stays within viewport (radius 0)
+OK /articles/dzhon-gill-spravochnik/ 1920x1080-dark rail no horizontal overflow
+OK /articles/dzhon-gill-spravochnik/ 1920x1080-dark tocscroll no horizontal overflow
+OK /articles/dzhon-gill-spravochnik/ 1920x1080-dark footer inside frame
+OK /articles/dzhon-gill-spravochnik/ 1920x1080-dark article gap ok
+OK /articles/dzhon-gill-spravochnik/ 1920x1080-dark dot alignment 0.5px
+OK /articles/dzhon-gill-spravochnik/ 1920x1080-dark document no horizontal overflow
+OK /articles/dzhon-gill-spravochnik/ 1920x1080-dark submenu targets monotonic in document order
+OK /articles/dzhon-gill-spravochnik/ 1920x1080-dark aria-current location on active rail row
+OK /articles/dzhon-gill-spravochnik/ 1920x1080-dark all 9 submenu links resolve to distinct targets
+OK /articles/dzhon-gill-spravochnik/ 1920x1080-dark initial active = first item (#sec-prdl)
+OK /articles/dzhon-gill-spravochnik/ 1920x1080-dark initial counter 1 / 9
+OK /articles/dzhon-gill-spravochnik/ 1920x1080-dark item 1: 1 active
+OK /articles/dzhon-gill-spravochnik/ 1920x1080-dark item 1: passed 0
+OK /articles/dzhon-gill-spravochnik/ 1920x1080-dark item 2: 1 active
+OK /articles/dzhon-gill-spravochnik/ 1920x1080-dark item 2: passed 1
+OK /articles/dzhon-gill-spravochnik/ 1920x1080-dark item 3: 1 active
+OK /articles/dzhon-gill-spravochnik/ 1920x1080-dark item 3: passed 2
+OK /articles/dzhon-gill-spravochnik/ 1920x1080-dark item 4: 1 active
+OK /articles/dzhon-gill-spravochnik/ 1920x1080-dark item 4: passed 3
+OK /articles/dzhon-gill-spravochnik/ 1920x1080-dark item 5: 1 active
+OK /articles/dzhon-gill-spravochnik/ 1920x1080-dark item 5: passed 4
+OK /articles/dzhon-gill-spravochnik/ 1920x1080-dark item 6: 1 active
+OK /articles/dzhon-gill-spravochnik/ 1920x1080-dark item 6: passed 5
+OK /articles/dzhon-gill-spravochnik/ 1920x1080-dark item 7: 1 active
+OK /articles/dzhon-gill-spravochnik/ 1920x1080-dark item 7: passed 6
+OK /articles/dzhon-gill-spravochnik/ 1920x1080-dark item 8: 1 active
+OK /articles/dzhon-gill-spravochnik/ 1920x1080-dark item 8: passed 7
+OK /articles/dzhon-gill-spravochnik/ 1920x1080-dark item 9: 1 active
+OK /articles/dzhon-gill-spravochnik/ 1920x1080-dark item 9: passed 8
+OK /articles/dzhon-gill-spravochnik/ 1920x1080-dark full traversal 9/9 rows live-verified
+OK /articles/dzhon-gill-spravochnik/ 1920x1080-dark no page errors
+OK /articles/dzhon-gill-istoricheskiy-kontekst/ 1120 light default ownership and real TOC interaction
+OK /articles/dzhon-gill-istoricheskiy-kontekst/ 1120 dark default ownership and real TOC interaction
+FAIL /articles/dzhon-gill-istoricheskiy-kontekst/ 1121 light default default desktop ownership: {"comparison":[],"ready":true,"model":true,"modelReady":true,"annotations":true,"annotationsReady":true,"activeStyles":true,"runtime":true,"top":0,"bottom":0,"nativeRail":1,"outline":0,"dark":false,"overflow":0}
+FAIL /articles/dzhon-gill-istoricheskiy-kontekst/ 1121 dark default default desktop ownership: {"comparison":[],"ready":true,"model":true,"modelReady":true,"annotations":true,"annotationsReady":true,"activeStyles":true,"runtime":true,"top":0,"bottom":0,"nativeRail":1,"outline":0,"dark":true,"overflow":0}
+FAIL /articles/dzhon-gill-istoricheskiy-kontekst/ 1280 light default default desktop ownership: {"comparison":[],"ready":true,"model":true,"modelReady":true,"annotations":true,"annotationsReady":true,"activeStyles":true,"runtime":true,"top":0,"bottom":0,"nativeRail":1,"outline":0,"dark":false,"overflow":0}
+FAIL /articles/dzhon-gill-istoricheskiy-kontekst/ 1280 dark default default desktop ownership: {"comparison":[],"ready":true,"model":true,"modelReady":true,"annotations":true,"annotationsReady":true,"activeStyles":true,"runtime":true,"top":0,"bottom":0,"nativeRail":1,"outline":0,"dark":true,"overflow":0}
+OK /articles/dzhon-gill-istoricheskiy-kontekst/ 1360 light default ownership and real TOC interaction
+OK /articles/dzhon-gill-istoricheskiy-kontekst/ 1360 dark default ownership and real TOC interaction
+OK /articles/dzhon-gill-chast-1-chelovek/ 1120 light default ownership and real TOC interaction
+OK /articles/dzhon-gill-chast-1-chelovek/ 1120 dark default ownership and real TOC interaction
+FAIL /articles/dzhon-gill-chast-1-chelovek/ 1121 light default default desktop ownership: {"comparison":[],"ready":true,"model":true,"modelReady":true,"annotations":true,"annotationsReady":true,"activeStyles":true,"runtime":true,"top":0,"bottom":0,"nativeRail":1,"outline":0,"dark":false,"overflow":0}
+FAIL /articles/dzhon-gill-chast-1-chelovek/ 1121 dark default default desktop ownership: {"comparison":[],"ready":true,"model":true,"modelReady":true,"annotations":true,"annotationsReady":true,"activeStyles":true,"runtime":true,"top":0,"bottom":0,"nativeRail":1,"outline":0,"dark":true,"overflow":0}
+FAIL /articles/dzhon-gill-chast-1-chelovek/ 1280 light default default desktop ownership: {"comparison":[],"ready":true,"model":true,"modelReady":true,"annotations":true,"annotationsReady":true,"activeStyles":true,"runtime":true,"top":0,"bottom":0,"nativeRail":1,"outline":0,"dark":false,"overflow":0}
+FAIL /articles/dzhon-gill-chast-1-chelovek/ 1280 dark default default desktop ownership: {"comparison":[],"ready":true,"model":true,"modelReady":true,"annotations":true,"annotationsReady":true,"activeStyles":true,"runtime":true,"top":0,"bottom":0,"nativeRail":1,"outline":0,"dark":true,"overflow":0}
+FAIL /articles/dzhon-gill-chast-1-chelovek/ 1360 light default page.waitForFunction: Timeout 8000ms exceeded.
+FAIL /articles/dzhon-gill-chast-1-chelovek/ 1360 dark default page.waitForFunction: Timeout 8000ms exceeded.
+OK /articles/dzhon-gill-chast-2-uchenyi/ 1120 light default ownership and real TOC interaction
+OK /articles/dzhon-gill-chast-2-uchenyi/ 1120 dark default ownership and real TOC interaction
+FAIL /articles/dzhon-gill-chast-2-uchenyi/ 1121 light default default desktop ownership: {"comparison":[],"ready":true,"model":true,"modelReady":true,"annotations":true,"annotationsReady":true,"activeStyles":true,"runtime":true,"top":0,"bottom":0,"nativeRail":1,"outline":0,"dark":false,"overflow":0}
+FAIL /articles/dzhon-gill-chast-2-uchenyi/ 1121 dark default default desktop ownership: {"comparison":[],"ready":true,"model":true,"modelReady":true,"annotations":true,"annotationsReady":true,"activeStyles":true,"runtime":true,"top":0,"bottom":0,"nativeRail":1,"outline":0,"dark":true,"overflow":0}
+FAIL /articles/dzhon-gill-chast-2-uchenyi/ 1280 light default default desktop ownership: {"comparison":[],"ready":true,"model":true,"modelReady":true,"annotations":true,"annotationsReady":true,"activeStyles":true,"runtime":true,"top":0,"bottom":0,"nativeRail":1,"outline":0,"dark":false,"overflow":0}
+FAIL /articles/dzhon-gill-chast-2-uchenyi/ 1280 dark default default desktop ownership: {"comparison":[],"ready":true,"model":true,"modelReady":true,"annotations":true,"annotationsReady":true,"activeStyles":true,"runtime":true,"top":0,"bottom":0,"nativeRail":1,"outline":0,"dark":true,"overflow":0}
+OK /articles/dzhon-gill-chast-2-uchenyi/ 1360 light default ownership and real TOC interaction
+OK /articles/dzhon-gill-chast-2-uchenyi/ 1360 dark default ownership and real TOC interaction
+OK /articles/dzhon-gill-chast-4-ekzeget/ 1120 light default ownership and real TOC interaction
+OK /articles/dzhon-gill-chast-4-ekzeget/ 1120 dark default ownership and real TOC interaction
+FAIL /articles/dzhon-gill-chast-4-ekzeget/ 1121 light default default desktop ownership: {"comparison":[],"ready":true,"model":true,"modelReady":true,"annotations":true,"annotationsReady":true,"activeStyles":true,"runtime":true,"top":0,"bottom":0,"nativeRail":1,"outline":0,"dark":false,"overflow":0}
+FAIL /articles/dzhon-gill-chast-4-ekzeget/ 1121 dark default default desktop ownership: {"comparison":[],"ready":true,"model":true,"modelReady":true,"annotations":true,"annotationsReady":true,"activeStyles":true,"runtime":true,"top":0,"bottom":0,"nativeRail":1,"outline":0,"dark":true,"overflow":0}
+FAIL /articles/dzhon-gill-chast-4-ekzeget/ 1280 light default default desktop ownership: {"comparison":[],"ready":true,"model":true,"modelReady":true,"annotations":true,"annotationsReady":true,"activeStyles":true,"runtime":true,"top":0,"bottom":0,"nativeRail":1,"outline":0,"dark":false,"overflow":0}
+FAIL /articles/dzhon-gill-chast-4-ekzeget/ 1280 dark default default desktop ownership: {"comparison":[],"ready":true,"model":true,"modelReady":true,"annotations":true,"annotationsReady":true,"activeStyles":true,"runtime":true,"top":0,"bottom":0,"nativeRail":1,"outline":0,"dark":true,"overflow":0}
+OK /articles/dzhon-gill-chast-4-ekzeget/ 1360 light default ownership and real TOC interaction
+OK /articles/dzhon-gill-chast-4-ekzeget/ 1360 dark default ownership and real TOC interaction
+OK /articles/dzhon-gill-chast-3-nasledie/ 1120 light default ownership and real TOC interaction
+OK /articles/dzhon-gill-chast-3-nasledie/ 1120 dark default ownership and real TOC interaction
+FAIL /articles/dzhon-gill-chast-3-nasledie/ 1121 light default default desktop ownership: {"comparison":[],"ready":true,"model":true,"modelReady":true,"annotations":true,"annotationsReady":true,"activeStyles":true,"runtime":true,"top":0,"bottom":0,"nativeRail":1,"outline":0,"dark":false,"overflow":0}
+FAIL /articles/dzhon-gill-chast-3-nasledie/ 1121 dark default default desktop ownership: {"comparison":[],"ready":true,"model":true,"modelReady":true,"annotations":true,"annotationsReady":true,"activeStyles":true,"runtime":true,"top":0,"bottom":0,"nativeRail":1,"outline":0,"dark":true,"overflow":0}
+FAIL /articles/dzhon-gill-chast-3-nasledie/ 1280 light default default desktop ownership: {"comparison":[],"ready":true,"model":true,"modelReady":true,"annotations":true,"annotationsReady":true,"activeStyles":true,"runtime":true,"top":0,"bottom":0,"nativeRail":1,"outline":0,"dark":false,"overflow":0}
+FAIL /articles/dzhon-gill-chast-3-nasledie/ 1280 dark default default desktop ownership: {"comparison":[],"ready":true,"model":true,"modelReady":true,"annotations":true,"annotationsReady":true,"activeStyles":true,"runtime":true,"top":0,"bottom":0,"nativeRail":1,"outline":0,"dark":true,"overflow":0}
+OK /articles/dzhon-gill-chast-3-nasledie/ 1360 light default ownership and real TOC interaction
+OK /articles/dzhon-gill-chast-3-nasledie/ 1360 dark default ownership and real TOC interaction
+OK /articles/dzhon-gill-spravochnik/ 1120 light default ownership and real TOC interaction
+OK /articles/dzhon-gill-spravochnik/ 1120 dark default ownership and real TOC interaction
+FAIL /articles/dzhon-gill-spravochnik/ 1121 light default default desktop ownership: {"comparison":[],"ready":true,"model":true,"modelReady":true,"annotations":true,"annotationsReady":true,"activeStyles":true,"runtime":true,"top":0,"bottom":0,"nativeRail":1,"outline":0,"dark":false,"overflow":0}
+FAIL /articles/dzhon-gill-spravochnik/ 1121 dark default default desktop ownership: {"comparison":[],"ready":true,"model":true,"modelReady":true,"annotations":true,"annotationsReady":true,"activeStyles":true,"runtime":true,"top":0,"bottom":0,"nativeRail":1,"outline":0,"dark":true,"overflow":0}
+FAIL /articles/dzhon-gill-spravochnik/ 1280 light default default desktop ownership: {"comparison":[],"ready":true,"model":true,"modelReady":true,"annotations":true,"annotationsReady":true,"activeStyles":true,"runtime":true,"top":0,"bottom":0,"nativeRail":1,"outline":0,"dark":false,"overflow":0}
+FAIL /articles/dzhon-gill-spravochnik/ 1280 dark default default desktop ownership: {"comparison":[],"ready":true,"model":true,"modelReady":true,"annotations":true,"annotationsReady":true,"activeStyles":true,"runtime":true,"top":0,"bottom":0,"nativeRail":1,"outline":0,"dark":true,"overflow":0}
+OK /articles/dzhon-gill-spravochnik/ 1360 light default ownership and real TOC interaction
+OK /articles/dzhon-gill-spravochnik/ 1360 dark default ownership and real TOC interaction
+OK default Gill boundary inventory 48/48
+
+Gill pre-v16 submenu audit: 1600/1626 checks passed
+
+FAIL Gill pre-v16 submenu regression audit failed

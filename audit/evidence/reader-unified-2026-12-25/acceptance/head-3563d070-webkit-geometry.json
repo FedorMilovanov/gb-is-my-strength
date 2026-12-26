@@ -1,0 +1,412 @@
+[
+ {
+  "w": 320,
+  "painted": 7,
+  "minTarget": "44.00",
+  "trigger": {
+   "l": 88,
+   "r": 144,
+   "t": 7,
+   "b": 51,
+   "w": 56,
+   "h": 44
+  },
+  "svg": {
+   "l": 89.02,
+   "r": 102.02,
+   "t": 22.5,
+   "b": 35.5,
+   "w": 13,
+   "h": 13
+  },
+  "label": {
+   "l": 103.02,
+   "r": 144,
+   "t": 24.69,
+   "b": 33.3,
+   "w": 40.98,
+   "h": 8.61
+  },
+  "labelVisible": true,
+  "fontSize": "8.61px",
+  "letterSpacing": "-0.0861px",
+  "gap": 1,
+  "labelRightOfSvg": true,
+  "rowDelta": -0.01,
+  "svgInsideTrigger": true,
+  "labelInsideTrigger": true,
+  "truncated": false,
+  "overflow": 0,
+  "saveInHeader": false,
+  "aria": "Открыть раздел «Аналитика»: определения и контекст статьи"
+ },
+ {
+  "w": 329,
+  "painted": 7,
+  "minTarget": "44.00",
+  "trigger": {
+   "l": 88,
+   "r": 153,
+   "t": 7,
+   "b": 51,
+   "w": 65,
+   "h": 44
+  },
+  "svg": {
+   "l": 93.76,
+   "r": 106.76,
+   "t": 22.5,
+   "b": 35.5,
+   "w": 13,
+   "h": 13
+  },
+  "label": {
+   "l": 107.76,
+   "r": 153,
+   "t": 24.25,
+   "b": 33.75,
+   "w": 45.23,
+   "h": 9.5
+  },
+  "labelVisible": true,
+  "fontSize": "9.5px",
+  "letterSpacing": "-0.095px",
+  "gap": 1,
+  "labelRightOfSvg": true,
+  "rowDelta": 0,
+  "svgInsideTrigger": true,
+  "labelInsideTrigger": true,
+  "truncated": false,
+  "overflow": 0,
+  "saveInHeader": false,
+  "aria": "Открыть раздел «Аналитика»: определения и контекст статьи"
+ },
+ {
+  "w": 339,
+  "painted": 7,
+  "minTarget": "44.00",
+  "trigger": {
+   "l": 88,
+   "r": 163,
+   "t": 7,
+   "b": 51,
+   "w": 75,
+   "h": 44
+  },
+  "svg": {
+   "l": 103.76,
+   "r": 116.76,
+   "t": 22.5,
+   "b": 35.5,
+   "w": 13,
+   "h": 13
+  },
+  "label": {
+   "l": 117.76,
+   "r": 163,
+   "t": 24.25,
+   "b": 33.75,
+   "w": 45.23,
+   "h": 9.5
+  },
+  "labelVisible": true,
+  "fontSize": "9.5px",
+  "letterSpacing": "-0.095px",
+  "gap": 1,
+  "labelRightOfSvg": true,
+  "rowDelta": 0,
+  "svgInsideTrigger": true,
+  "labelInsideTrigger": true,
+  "truncated": false,
+  "overflow": 0,
+  "saveInHeader": false,
+  "aria": "Открыть раздел «Аналитика»: определения и контекст статьи"
+ },
+ {
+  "w": 340,
+  "painted": 7,
+  "minTarget": "44.00",
+  "trigger": {
+   "l": 94,
+   "r": 158,
+   "t": 7,
+   "b": 51,
+   "w": 64,
+   "h": 44
+  },
+  "svg": {
+   "l": 97.76,
+   "r": 111.76,
+   "t": 22,
+   "b": 36,
+   "w": 14,
+   "h": 14
+  },
+  "label": {
+   "l": 112.76,
+   "r": 158,
+   "t": 24.25,
+   "b": 33.75,
+   "w": 45.23,
+   "h": 9.5
+  },
+  "labelVisible": true,
+  "fontSize": "9.5px",
+  "letterSpacing": "-0.095px",
+  "gap": 1,
+  "labelRightOfSvg": true,
+  "rowDelta": 0,
+  "svgInsideTrigger": true,
+  "labelInsideTrigger": true,
+  "truncated": false,
+  "overflow": 0,
+  "saveInHeader": false,
+  "aria": "Открыть раздел «Аналитика»: определения и контекст статьи"
+ },
+ {
+  "w": 360,
+  "painted": 7,
+  "minTarget": "44.00",
+  "trigger": {
+   "l": 94,
+   "r": 178,
+   "t": 7,
+   "b": 51,
+   "w": 84,
+   "h": 44
+  },
+  "svg": {
+   "l": 117.76,
+   "r": 131.76,
+   "t": 22,
+   "b": 36,
+   "w": 14,
+   "h": 14
+  },
+  "label": {
+   "l": 132.76,
+   "r": 178,
+   "t": 24.25,
+   "b": 33.75,
+   "w": 45.23,
+   "h": 9.5
+  },
+  "labelVisible": true,
+  "fontSize": "9.5px",
+  "letterSpacing": "-0.095px",
+  "gap": 1,
+  "labelRightOfSvg": true,
+  "rowDelta": 0,
+  "svgInsideTrigger": true,
+  "labelInsideTrigger": true,
+  "truncated": false,
+  "overflow": 0,
+  "saveInHeader": false,
+  "aria": "Открыть раздел «Аналитика»: определения и контекст статьи"
+ },
+ {
+  "w": 363,
+  "painted": 7,
+  "minTarget": "44.00",
+  "trigger": {
+   "l": 94,
+   "r": 181,
+   "t": 7,
+   "b": 51,
+   "w": 87,
+   "h": 44
+  },
+  "svg": {
+   "l": 120.76,
+   "r": 134.76,
+   "t": 22,
+   "b": 36,
+   "w": 14,
+   "h": 14
+  },
+  "label": {
+   "l": 135.76,
+   "r": 181,
+   "t": 24.25,
+   "b": 33.75,
+   "w": 45.23,
+   "h": 9.5
+  },
+  "labelVisible": true,
+  "fontSize": "9.5px",
+  "letterSpacing": "-0.095px",
+  "gap": 1,
+  "labelRightOfSvg": true,
+  "rowDelta": 0,
+  "svgInsideTrigger": true,
+  "labelInsideTrigger": true,
+  "truncated": false,
+  "overflow": 0,
+  "saveInHeader": false,
+  "aria": "Открыть раздел «Аналитика»: определения и контекст статьи"
+ },
+ {
+  "w": 364,
+  "painted": 8,
+  "minTarget": "44.00",
+  "trigger": {
+   "l": 88,
+   "r": 144,
+   "t": 7,
+   "b": 51,
+   "w": 56,
+   "h": 44
+  },
+  "svg": {
+   "l": 89.02,
+   "r": 102.02,
+   "t": 22.5,
+   "b": 35.5,
+   "w": 13,
+   "h": 13
+  },
+  "label": {
+   "l": 103.02,
+   "r": 144,
+   "t": 24.69,
+   "b": 33.3,
+   "w": 40.98,
+   "h": 8.61
+  },
+  "labelVisible": true,
+  "fontSize": "8.61px",
+  "letterSpacing": "-0.0861px",
+  "gap": 1,
+  "labelRightOfSvg": true,
+  "rowDelta": -0.01,
+  "svgInsideTrigger": true,
+  "labelInsideTrigger": true,
+  "truncated": false,
+  "overflow": 0,
+  "saveInHeader": true,
+  "aria": "Открыть раздел «Аналитика»: определения и контекст статьи"
+ },
+ {
+  "w": 369,
+  "painted": 8,
+  "minTarget": "44.00",
+  "trigger": {
+   "l": 88,
+   "r": 149,
+   "t": 7,
+   "b": 51,
+   "w": 61,
+   "h": 44
+  },
+  "svg": {
+   "l": 89.77,
+   "r": 102.77,
+   "t": 22.5,
+   "b": 35.5,
+   "w": 13,
+   "h": 13
+  },
+  "label": {
+   "l": 103.77,
+   "r": 149.01,
+   "t": 24.25,
+   "b": 33.75,
+   "w": 45.23,
+   "h": 9.5
+  },
+  "labelVisible": true,
+  "fontSize": "9.5px",
+  "letterSpacing": "-0.095px",
+  "gap": 1,
+  "labelRightOfSvg": true,
+  "rowDelta": 0,
+  "svgInsideTrigger": true,
+  "labelInsideTrigger": true,
+  "truncated": false,
+  "overflow": 0,
+  "saveInHeader": true,
+  "aria": "Открыть раздел «Аналитика»: определения и контекст статьи"
+ },
+ {
+  "w": 375,
+  "painted": 8,
+  "minTarget": "44.00",
+  "trigger": {
+   "l": 88,
+   "r": 155,
+   "t": 7,
+   "b": 51,
+   "w": 67,
+   "h": 44
+  },
+  "svg": {
+   "l": 88.03,
+   "r": 103.03,
+   "t": 20.5,
+   "b": 37.5,
+   "w": 15,
+   "h": 17
+  },
+  "label": {
+   "l": 104.03,
+   "r": 154.97,
+   "t": 22.7,
+   "b": 35.3,
+   "w": 50.94,
+   "h": 12.59
+  },
+  "labelVisible": true,
+  "fontSize": "10.5px",
+  "letterSpacing": "normal",
+  "gap": 1,
+  "labelRightOfSvg": true,
+  "rowDelta": 0,
+  "svgInsideTrigger": true,
+  "labelInsideTrigger": true,
+  "truncated": false,
+  "overflow": 0,
+  "saveInHeader": true,
+  "aria": "Открыть раздел «Аналитика»: определения и контекст статьи"
+ },
+ {
+  "w": 390,
+  "painted": 8,
+  "minTarget": "44.00",
+  "trigger": {
+   "l": 88,
+   "r": 170,
+   "t": 7,
+   "b": 51,
+   "w": 82,
+   "h": 44
+  },
+  "svg": {
+   "l": 88.8,
+   "r": 107.8,
+   "t": 20.5,
+   "b": 37.5,
+   "w": 19,
+   "h": 17
+  },
+  "label": {
+   "l": 111.8,
+   "r": 170,
+   "t": 21.8,
+   "b": 36.19,
+   "w": 58.2,
+   "h": 14.39
+  },
+  "labelVisible": true,
+  "fontSize": "12px",
+  "letterSpacing": "normal",
+  "gap": 4,
+  "labelRightOfSvg": true,
+  "rowDelta": -0.01,
+  "svgInsideTrigger": true,
+  "labelInsideTrigger": true,
+  "truncated": false,
+  "overflow": 0,
+  "saveInHeader": true,
+  "aria": "Открыть раздел «Аналитика»: определения и контекст статьи"
+ }
+]
