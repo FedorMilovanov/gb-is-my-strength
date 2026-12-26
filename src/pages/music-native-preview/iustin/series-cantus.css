@@ -1,0 +1,212 @@
+/* Scope: local native music proof. No shared Reader geometry or runtime. */
+body[data-series-theme="cantus"] {
+  --color-canvas:#f5eedd;--bg:#f5eedd;--color-surface:#fcf7ea;
+  --color-surface-muted:#eee3ca;--color-surface-quote:#f3ead4;
+  --color-text:#26201a;--color-text-muted:#5b5140;
+  --gbs2-accent:#2c4470;--gbs2-accent2:#946723;--gbs2-soft:#e7ecf5;
+  --gbs2-rail:#131b2e;--gbs2-rail2:#1c2740;
+  --gbs2-rtext:#e9dfc9;--gbs2-rmuted:#b7b0a1;--gbs2-rline:rgba(233,223,199,.16);
+  --gb-accent-gold:#c9a86a;--gb-accent-gold-bright:#e6c283;--gb-accent-gold-deep:#946723;
+  --gill-mobile-bar-bg:rgba(245,238,221,.96);--gill-mobile-speed-bg:#f5eedd;
+  --gill-mobile-bar-ink:#26201a;--gill-mobile-bar-muted:#5b5140;
+  --gill-mobile-bar-gold:#785520;--gill-mobile-bar-accent:#2c4470;
+  --gill-mobile-bar-border:rgba(44,68,112,.22);--gill-mobile-fill:#2c4470;
+  --gill-mobile-track:rgba(44,68,112,.16);--gill-mobile-hairline:rgba(38,32,26,.14);
+}
+html[data-reader-theme="sepia"] body[data-series-theme="cantus"] {
+  --color-canvas:#ede0c6;--bg:#ede0c6;--color-surface:#f7ecd5;
+  --color-surface-muted:#e6d5b5;--color-surface-quote:#e9d8b8;
+  --gill-mobile-bar-bg:rgba(237,224,198,.96);--gill-mobile-speed-bg:#ede0c6;
+}
+html.dark body[data-series-theme="cantus"] {
+  --color-canvas:#121828;--bg:#121828;--color-surface:#1a2338;
+  --color-surface-muted:#1c2740;--color-surface-quote:#1c2740;
+  --color-text:#ece2cb;--color-text-muted:#b8ad96;
+  --gbs2-accent:#dcb169;--gbs2-accent2:#e6c283;--gbs2-soft:rgba(220,177,105,.14);
+  --gbs2-rail:#0a101d;--gbs2-rail2:#121c30;
+  --gbs2-rtext:#ece2cb;--gbs2-rmuted:#b8ad96;
+  --gill-mobile-bar-bg:rgba(18,24,40,.96);--gill-mobile-speed-bg:#121828;
+  --gill-mobile-bar-ink:#ece2cb;--gill-mobile-bar-muted:#b8ad96;
+  --gill-mobile-bar-gold:#dcb169;--gill-mobile-bar-accent:#dcb169;
+  --gill-mobile-bar-border:rgba(220,177,105,.22);--gill-mobile-fill:#dcb169;
+  --gill-mobile-track:rgba(220,177,105,.16);--gill-mobile-hairline:rgba(236,226,203,.14);
+}
+body[data-series-theme="cantus"] .cantus-cover {position:relative;overflow:hidden;background:#17130f;}
+body[data-series-theme="cantus"] .cantus-cover img {display:block;width:100%;height:auto;}
+body[data-series-theme="cantus"] .cantus-origin {color:var(--color-text-muted);font:400 12px/1.5 system-ui,sans-serif;margin:8px 0 0;}
+body[data-series-theme="cantus"] .gbs2-head .section-label {color:var(--gbs2-accent);}
+body[data-series-theme="cantus"] .cantus-prose .sidenote,
+body[data-series-theme="cantus"] .cantus-prose .check-box,
+body[data-series-theme="cantus"] .cantus-prose .demo-note {border-inline-start:3px solid var(--gbs2-accent);background:var(--color-surface-quote);padding:1em 1.15em;margin-block:1.5em;border-radius:4px;}
+body[data-series-theme="cantus"] .cantus-prose h2 .n {display:block;color:var(--gbs2-accent);font:600 12px/1.4 system-ui,sans-serif;letter-spacing:.1em;text-transform:uppercase;margin-bottom:.55em;}
+body[data-series-theme="cantus"] .cantus-prose .imprint-card {border-top:1px solid var(--gbs2-accent);padding-block:1.5em;}
+
+/* Canonical floating-cluster.css currently has a literal Gill rail gradient.
+   Override the paint only in the musical theme; geometry and controls remain canonical. */
+body[data-series-theme="cantus"] .gbs2-world[data-reader-engine="series"] > .gbs-rail {
+  background:linear-gradient(180deg,var(--gbs2-rail2),var(--gbs2-rail));
+  border-color:var(--gbs2-rline);
+}
+
+
+/* W07: CANTUS paper. Original decorative staff silhouettes, not source facsimiles.
+   The center reading lane is shielded. No runtime, layout, or shared Reader changes. */
+body[data-series-theme="cantus"] {
+  --cantus-staff: url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20width%3D%22214%22%20height%3D%22312%22%20viewBox%3D%220%200%20214%20312%22%3E%3Cg%20fill%3D%22none%22%20stroke%3D%22%238b6538%22%20opacity%3D%220.19%22%20stroke-linecap%3D%22round%22%3E%3Cpath%20stroke-width%3D%22.58%22%20d%3D%22M-28%2022h165%22%2F%3E%3Cpath%20stroke-width%3D%22.58%22%20d%3D%22M-28%2027h165%22%2F%3E%3Cpath%20stroke-width%3D%22.58%22%20d%3D%22M-28%2032h165%22%2F%3E%3Cpath%20stroke-width%3D%22.58%22%20d%3D%22M-28%2037h165%22%2F%3E%3Cpath%20stroke-width%3D%22.58%22%20d%3D%22M-28%2042h165%22%2F%3E%3Cpath%20stroke-width%3D%22.58%22%20d%3D%22M51%20113h190%22%2F%3E%3Cpath%20stroke-width%3D%22.58%22%20d%3D%22M51%20118h190%22%2F%3E%3Cpath%20stroke-width%3D%22.58%22%20d%3D%22M51%20123h190%22%2F%3E%3Cpath%20stroke-width%3D%22.58%22%20d%3D%22M51%20128h190%22%2F%3E%3Cpath%20stroke-width%3D%22.58%22%20d%3D%22M51%20133h190%22%2F%3E%3Cpath%20stroke-width%3D%22.58%22%20d%3D%22M-12%20230h158%22%2F%3E%3Cpath%20stroke-width%3D%22.58%22%20d%3D%22M-12%20235h158%22%2F%3E%3Cpath%20stroke-width%3D%22.58%22%20d%3D%22M-12%20240h158%22%2F%3E%3Cpath%20stroke-width%3D%22.58%22%20d%3D%22M-12%20245h158%22%2F%3E%3Cpath%20stroke-width%3D%22.58%22%20d%3D%22M-12%20250h158%22%2F%3E%3Cpath%20stroke-width%3D%22.9%22%20d%3D%22M17%2037v-19M44%2032v-22M86%2042v-22M118%2027v-19M82%20128v-22M121%20133v-24M161%20118v-20M196%20128v-22M10%20250v-21M46%20240v-22M95%20245v-22M130%20235v-19%22%2F%3E%3C%2Fg%3E%3Cg%20fill%3D%22%238b6538%22%20opacity%3D%220.19%22%3E%3Cellipse%20cx%3D%2214%22%20cy%3D%2237%22%20rx%3D%223.6%22%20ry%3D%222.6%22%20transform%3D%22rotate%28-24%2014%2037%29%22%2F%3E%3Cellipse%20cx%3D%2241%22%20cy%3D%2232%22%20rx%3D%223.6%22%20ry%3D%222.6%22%20transform%3D%22rotate%28-24%2041%2032%29%22%2F%3E%3Cellipse%20cx%3D%2283%22%20cy%3D%2242%22%20rx%3D%223.6%22%20ry%3D%222.6%22%20transform%3D%22rotate%28-24%2083%2042%29%22%2F%3E%3Cellipse%20cx%3D%22115%22%20cy%3D%2227%22%20rx%3D%223.6%22%20ry%3D%222.6%22%20transform%3D%22rotate%28-24%20115%2027%29%22%2F%3E%3Cellipse%20cx%3D%2279%22%20cy%3D%22128%22%20rx%3D%223.6%22%20ry%3D%222.6%22%20transform%3D%22rotate%28-24%2079%20128%29%22%2F%3E%3Cellipse%20cx%3D%22118%22%20cy%3D%22133%22%20rx%3D%223.6%22%20ry%3D%222.6%22%20transform%3D%22rotate%28-24%20118%20133%29%22%2F%3E%3Cellipse%20cx%3D%22158%22%20cy%3D%22118%22%20rx%3D%223.6%22%20ry%3D%222.6%22%20transform%3D%22rotate%28-24%20158%20118%29%22%2F%3E%3Cellipse%20cx%3D%22193%22%20cy%3D%22128%22%20rx%3D%223.6%22%20ry%3D%222.6%22%20transform%3D%22rotate%28-24%20193%20128%29%22%2F%3E%3Cellipse%20cx%3D%227%22%20cy%3D%22250%22%20rx%3D%223.6%22%20ry%3D%222.6%22%20transform%3D%22rotate%28-24%207%20250%29%22%2F%3E%3Cellipse%20cx%3D%2243%22%20cy%3D%22240%22%20rx%3D%223.6%22%20ry%3D%222.6%22%20transform%3D%22rotate%28-24%2043%20240%29%22%2F%3E%3Cellipse%20cx%3D%2292%22%20cy%3D%22245%22%20rx%3D%223.6%22%20ry%3D%222.6%22%20transform%3D%22rotate%28-24%2092%20245%29%22%2F%3E%3Cellipse%20cx%3D%22127%22%20cy%3D%22235%22%20rx%3D%223.6%22%20ry%3D%222.6%22%20transform%3D%22rotate%28-24%20127%20235%29%22%2F%3E%3C%2Fg%3E%3C%2Fsvg%3E");
+  --cantus-fibre: rgba(116,84,47,.043);
+  --cantus-grain: rgba(116,84,47,.035);
+}
+html[data-reader-theme="sepia"] body[data-series-theme="cantus"] {
+  --cantus-staff: url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20width%3D%22214%22%20height%3D%22312%22%20viewBox%3D%220%200%20214%20312%22%3E%3Cg%20fill%3D%22none%22%20stroke%3D%22%2386623a%22%20opacity%3D%220.23%22%20stroke-linecap%3D%22round%22%3E%3Cpath%20stroke-width%3D%22.58%22%20d%3D%22M-28%2022h165%22%2F%3E%3Cpath%20stroke-width%3D%22.58%22%20d%3D%22M-28%2027h165%22%2F%3E%3Cpath%20stroke-width%3D%22.58%22%20d%3D%22M-28%2032h165%22%2F%3E%3Cpath%20stroke-width%3D%22.58%22%20d%3D%22M-28%2037h165%22%2F%3E%3Cpath%20stroke-width%3D%22.58%22%20d%3D%22M-28%2042h165%22%2F%3E%3Cpath%20stroke-width%3D%22.58%22%20d%3D%22M51%20113h190%22%2F%3E%3Cpath%20stroke-width%3D%22.58%22%20d%3D%22M51%20118h190%22%2F%3E%3Cpath%20stroke-width%3D%22.58%22%20d%3D%22M51%20123h190%22%2F%3E%3Cpath%20stroke-width%3D%22.58%22%20d%3D%22M51%20128h190%22%2F%3E%3Cpath%20stroke-width%3D%22.58%22%20d%3D%22M51%20133h190%22%2F%3E%3Cpath%20stroke-width%3D%22.58%22%20d%3D%22M-12%20230h158%22%2F%3E%3Cpath%20stroke-width%3D%22.58%22%20d%3D%22M-12%20235h158%22%2F%3E%3Cpath%20stroke-width%3D%22.58%22%20d%3D%22M-12%20240h158%22%2F%3E%3Cpath%20stroke-width%3D%22.58%22%20d%3D%22M-12%20245h158%22%2F%3E%3Cpath%20stroke-width%3D%22.58%22%20d%3D%22M-12%20250h158%22%2F%3E%3Cpath%20stroke-width%3D%22.9%22%20d%3D%22M17%2037v-19M44%2032v-22M86%2042v-22M118%2027v-19M82%20128v-22M121%20133v-24M161%20118v-20M196%20128v-22M10%20250v-21M46%20240v-22M95%20245v-22M130%20235v-19%22%2F%3E%3C%2Fg%3E%3Cg%20fill%3D%22%2386623a%22%20opacity%3D%220.23%22%3E%3Cellipse%20cx%3D%2214%22%20cy%3D%2237%22%20rx%3D%223.6%22%20ry%3D%222.6%22%20transform%3D%22rotate%28-24%2014%2037%29%22%2F%3E%3Cellipse%20cx%3D%2241%22%20cy%3D%2232%22%20rx%3D%223.6%22%20ry%3D%222.6%22%20transform%3D%22rotate%28-24%2041%2032%29%22%2F%3E%3Cellipse%20cx%3D%2283%22%20cy%3D%2242%22%20rx%3D%223.6%22%20ry%3D%222.6%22%20transform%3D%22rotate%28-24%2083%2042%29%22%2F%3E%3Cellipse%20cx%3D%22115%22%20cy%3D%2227%22%20rx%3D%223.6%22%20ry%3D%222.6%22%20transform%3D%22rotate%28-24%20115%2027%29%22%2F%3E%3Cellipse%20cx%3D%2279%22%20cy%3D%22128%22%20rx%3D%223.6%22%20ry%3D%222.6%22%20transform%3D%22rotate%28-24%2079%20128%29%22%2F%3E%3Cellipse%20cx%3D%22118%22%20cy%3D%22133%22%20rx%3D%223.6%22%20ry%3D%222.6%22%20transform%3D%22rotate%28-24%20118%20133%29%22%2F%3E%3Cellipse%20cx%3D%22158%22%20cy%3D%22118%22%20rx%3D%223.6%22%20ry%3D%222.6%22%20transform%3D%22rotate%28-24%20158%20118%29%22%2F%3E%3Cellipse%20cx%3D%22193%22%20cy%3D%22128%22%20rx%3D%223.6%22%20ry%3D%222.6%22%20transform%3D%22rotate%28-24%20193%20128%29%22%2F%3E%3Cellipse%20cx%3D%227%22%20cy%3D%22250%22%20rx%3D%223.6%22%20ry%3D%222.6%22%20transform%3D%22rotate%28-24%207%20250%29%22%2F%3E%3Cellipse%20cx%3D%2243%22%20cy%3D%22240%22%20rx%3D%223.6%22%20ry%3D%222.6%22%20transform%3D%22rotate%28-24%2043%20240%29%22%2F%3E%3Cellipse%20cx%3D%2292%22%20cy%3D%22245%22%20rx%3D%223.6%22%20ry%3D%222.6%22%20transform%3D%22rotate%28-24%2092%20245%29%22%2F%3E%3Cellipse%20cx%3D%22127%22%20cy%3D%22235%22%20rx%3D%223.6%22%20ry%3D%222.6%22%20transform%3D%22rotate%28-24%20127%20235%29%22%2F%3E%3C%2Fg%3E%3C%2Fsvg%3E");
+  --cantus-fibre: rgba(108,77,37,.055);
+  --cantus-grain: rgba(108,77,37,.045);
+}
+html.dark body[data-series-theme="cantus"] {
+  --cantus-staff: url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20width%3D%22214%22%20height%3D%22312%22%20viewBox%3D%220%200%20214%20312%22%3E%3Cg%20fill%3D%22none%22%20stroke%3D%22%23dcb169%22%20opacity%3D%220.2%22%20stroke-linecap%3D%22round%22%3E%3Cpath%20stroke-width%3D%22.58%22%20d%3D%22M-28%2022h165%22%2F%3E%3Cpath%20stroke-width%3D%22.58%22%20d%3D%22M-28%2027h165%22%2F%3E%3Cpath%20stroke-width%3D%22.58%22%20d%3D%22M-28%2032h165%22%2F%3E%3Cpath%20stroke-width%3D%22.58%22%20d%3D%22M-28%2037h165%22%2F%3E%3Cpath%20stroke-width%3D%22.58%22%20d%3D%22M-28%2042h165%22%2F%3E%3Cpath%20stroke-width%3D%22.58%22%20d%3D%22M51%20113h190%22%2F%3E%3Cpath%20stroke-width%3D%22.58%22%20d%3D%22M51%20118h190%22%2F%3E%3Cpath%20stroke-width%3D%22.58%22%20d%3D%22M51%20123h190%22%2F%3E%3Cpath%20stroke-width%3D%22.58%22%20d%3D%22M51%20128h190%22%2F%3E%3Cpath%20stroke-width%3D%22.58%22%20d%3D%22M51%20133h190%22%2F%3E%3Cpath%20stroke-width%3D%22.58%22%20d%3D%22M-12%20230h158%22%2F%3E%3Cpath%20stroke-width%3D%22.58%22%20d%3D%22M-12%20235h158%22%2F%3E%3Cpath%20stroke-width%3D%22.58%22%20d%3D%22M-12%20240h158%22%2F%3E%3Cpath%20stroke-width%3D%22.58%22%20d%3D%22M-12%20245h158%22%2F%3E%3Cpath%20stroke-width%3D%22.58%22%20d%3D%22M-12%20250h158%22%2F%3E%3Cpath%20stroke-width%3D%22.9%22%20d%3D%22M17%2037v-19M44%2032v-22M86%2042v-22M118%2027v-19M82%20128v-22M121%20133v-24M161%20118v-20M196%20128v-22M10%20250v-21M46%20240v-22M95%20245v-22M130%20235v-19%22%2F%3E%3C%2Fg%3E%3Cg%20fill%3D%22%23dcb169%22%20opacity%3D%220.2%22%3E%3Cellipse%20cx%3D%2214%22%20cy%3D%2237%22%20rx%3D%223.6%22%20ry%3D%222.6%22%20transform%3D%22rotate%28-24%2014%2037%29%22%2F%3E%3Cellipse%20cx%3D%2241%22%20cy%3D%2232%22%20rx%3D%223.6%22%20ry%3D%222.6%22%20transform%3D%22rotate%28-24%2041%2032%29%22%2F%3E%3Cellipse%20cx%3D%2283%22%20cy%3D%2242%22%20rx%3D%223.6%22%20ry%3D%222.6%22%20transform%3D%22rotate%28-24%2083%2042%29%22%2F%3E%3Cellipse%20cx%3D%22115%22%20cy%3D%2227%22%20rx%3D%223.6%22%20ry%3D%222.6%22%20transform%3D%22rotate%28-24%20115%2027%29%22%2F%3E%3Cellipse%20cx%3D%2279%22%20cy%3D%22128%22%20rx%3D%223.6%22%20ry%3D%222.6%22%20transform%3D%22rotate%28-24%2079%20128%29%22%2F%3E%3Cellipse%20cx%3D%22118%22%20cy%3D%22133%22%20rx%3D%223.6%22%20ry%3D%222.6%22%20transform%3D%22rotate%28-24%20118%20133%29%22%2F%3E%3Cellipse%20cx%3D%22158%22%20cy%3D%22118%22%20rx%3D%223.6%22%20ry%3D%222.6%22%20transform%3D%22rotate%28-24%20158%20118%29%22%2F%3E%3Cellipse%20cx%3D%22193%22%20cy%3D%22128%22%20rx%3D%223.6%22%20ry%3D%222.6%22%20transform%3D%22rotate%28-24%20193%20128%29%22%2F%3E%3Cellipse%20cx%3D%227%22%20cy%3D%22250%22%20rx%3D%223.6%22%20ry%3D%222.6%22%20transform%3D%22rotate%28-24%207%20250%29%22%2F%3E%3Cellipse%20cx%3D%2243%22%20cy%3D%22240%22%20rx%3D%223.6%22%20ry%3D%222.6%22%20transform%3D%22rotate%28-24%2043%20240%29%22%2F%3E%3Cellipse%20cx%3D%2292%22%20cy%3D%22245%22%20rx%3D%223.6%22%20ry%3D%222.6%22%20transform%3D%22rotate%28-24%2092%20245%29%22%2F%3E%3Cellipse%20cx%3D%22127%22%20cy%3D%22235%22%20rx%3D%223.6%22%20ry%3D%222.6%22%20transform%3D%22rotate%28-24%20127%20235%29%22%2F%3E%3C%2Fg%3E%3C%2Fsvg%3E");
+  --cantus-fibre: rgba(220,177,105,.035);
+  --cantus-grain: rgba(220,177,105,.03);
+}
+
+/* W09: one continuous reading plane, not a floating page/card.
+   Keep the canonical measure, rail and right-edge layout intact. */
+html body.gbs-world[data-series-theme="cantus"],
+html[data-reader-theme] body.gbs-world[data-series-theme="cantus"] {
+  background-color:var(--color-canvas);
+  background-image:radial-gradient(ellipse at 19% 23%,var(--cantus-grain) 0 .45px,transparent .9px),radial-gradient(ellipse at 71% 67%,var(--cantus-fibre) 0 .35px,transparent .8px);
+  background-size:11px 13px,17px 19px;
+  background-repeat:repeat;
+}
+html body.gbs-world[data-series-theme="cantus"] .gbs2-world[data-reader-engine="series"],
+html[data-reader-theme] body.gbs-world[data-series-theme="cantus"] .gbs2-world[data-reader-engine="series"],
+html body.gbs-world[data-series-theme="cantus"] .gbs2-world[data-reader-engine="series"] > .page-wrap,
+html[data-reader-theme] body.gbs-world[data-series-theme="cantus"] .gbs2-world[data-reader-engine="series"] > .page-wrap,
+html[data-reader-theme] body.gbs-world[data-series-theme="cantus"] .article-main,
+html[data-reader-theme] body.gbs-world[data-series-theme="cantus"] .cantus-prose,
+html[data-reader-theme] body.gbs-world[data-series-theme="cantus"] .gbs2-head {
+  background:transparent;
+  box-shadow:none;
+  border-color:transparent;
+  border-radius:0;
+}
+@media(min-width:1360px) {
+  html body.gbs-world[data-series-theme="cantus"],
+  html[data-reader-theme] body.gbs-world[data-series-theme="cantus"] {
+    /* The shield is the SAME canvas colour. Only the faint musical ink fades,
+       never the paper colour. The full central 1000px remains free of notation. */
+    background-image:radial-gradient(ellipse at 19% 23%,var(--cantus-grain) 0 .45px,transparent .9px),radial-gradient(ellipse at 71% 67%,var(--cantus-fibre) 0 .35px,transparent .8px),linear-gradient(90deg,transparent 0,var(--color-canvas) calc(50% - 500px),var(--color-canvas) calc(50% + 500px),transparent 100%),var(--cantus-staff);
+    background-size:11px 13px,17px 19px,100% 100%,214px 312px;
+    background-repeat:repeat,repeat,no-repeat,repeat;
+  }
+}
+@media print {
+  html body.gbs-world[data-series-theme="cantus"],
+  html[data-reader-theme] body.gbs-world[data-series-theme="cantus"] {
+    background:transparent!important;
+  }
+}
+
+/* W08 — CANTUS editorial hierarchy and quiet imprint.
+   Keep the title, artwork and prose separate; no faux historical notation. */
+body[data-series-theme="cantus"] .cantus-cover {
+  background:transparent;
+  margin-block:clamp(18px,3vw,32px) 12px;
+}
+body[data-series-theme="cantus"] .cantus-cover img {
+  border-radius:8px;
+  border:1px solid var(--gbs2-rline);
+  box-sizing:border-box;
+}
+body[data-series-theme="cantus"] .cantus-cover .cantus-origin {
+  display:block;
+  padding:0;
+  text-align:start;
+}
+body[data-series-theme="cantus"] .cantus-cadence {
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  gap:12px;
+  width:min(180px,55%);
+  margin:24px auto 28px;
+  color:var(--gbs2-accent2);
+}
+body[data-series-theme="cantus"] .cantus-cadence::before,
+body[data-series-theme="cantus"] .cantus-cadence::after {
+  content:"";
+  flex:1;
+  height:5px;
+  border-block:1px solid currentColor;
+  opacity:.45;
+}
+body[data-series-theme="cantus"] .cantus-cadence span {
+  width:16px;
+  height:10px;
+  background:linear-gradient(90deg,currentColor 0 2px,transparent 2px 7px,currentColor 7px 9px,transparent 9px 14px,currentColor 14px 16px);
+  opacity:.65;
+}
+@media print {
+  body[data-series-theme="cantus"] .cantus-cadence {display:none;}
+  html[data-reader-theme] body[data-series-theme="cantus"] .gbs2-head {background-color:transparent!important;}
+}
+
+/* At <=360px legacy site.css hardcodes paragraph size. Restore the canonical
+   preference multiplier on this theme only; shared Reader owner notified. */
+@media(max-width:360px) {
+  body[data-series-theme="cantus"] .cantus-prose p {
+    font-size:calc(16px * var(--gb-reader-font-scale,1));
+  }
+}
+
+/* W10 candidate: harmonize native Reader chrome without changing geometry,
+   interaction owners, or the flat reading plane established in W09. */
+body[data-series-theme="cantus"] {
+  --color-accent:var(--gbs2-accent);
+  --cantus-panel-tint:#e1e5eb;
+  --cantus-panel-edge:#52678d;
+  --cantus-rail-active:#344b70;
+}
+html[data-reader-theme="sepia"] body[data-series-theme="cantus"] {
+  --cantus-panel-tint:#e4d3b3;
+  --cantus-panel-edge:#88612d;
+}
+html.dark body[data-series-theme="cantus"] {
+  --cantus-panel-tint:#2b3a56;
+  --cantus-panel-edge:#dcb169;
+  --cantus-rail-active:#3c4355;
+}
+body[data-series-theme="cantus"] .gbs2-world[data-reader-engine="series"] > .gbs-rail {
+  box-shadow:none;
+}
+body[data-series-theme="cantus"] [data-gill-v16] .gbs2-toc a.gbs2-active {
+  background:var(--cantus-rail-active);
+  color:var(--gbs2-rtext);
+  box-shadow:none;
+}
+html[data-reader-theme] body[data-series-theme="cantus"] #gillSettingsOverlay {
+  --surface:var(--color-surface);
+  --ink:var(--color-text);
+  --tint:var(--cantus-panel-tint);
+  --edge:var(--cantus-panel-edge);
+  --frame:color-mix(in srgb,var(--cantus-panel-edge) 24%,transparent);
+  --selected-frame:color-mix(in srgb,var(--cantus-panel-edge) 64%,transparent);
+}
+html[data-reader-theme] body[data-series-theme="cantus"] #gillSettingsOverlay .toc-sheet,
+html[data-reader-theme] body[data-series-theme="cantus"] #partTocOverlay .toc-sheet,
+html[data-reader-theme] body[data-series-theme="cantus"] #seriesTocOverlay .toc-sheet {
+  background:var(--color-surface)!important;
+  color:var(--color-text)!important;
+}
+html[data-reader-theme] body[data-series-theme="cantus"] #gillSettingsOverlay .setting-segment button {
+  color:var(--color-text)!important;
+}
+html[data-reader-theme] body[data-series-theme="cantus"] #gillSettingsOverlay .setting-segment button[aria-pressed="true"] {
+  background:var(--cantus-panel-tint)!important;
+}
+html[data-reader-theme] body[data-series-theme="cantus"] .gbs-theme-corner {
+  color:var(--color-text);
+}
+html[data-reader-theme] body[data-series-theme="cantus"] [data-gill-v16] .mobile-bottom-bar {
+  background:var(--gill-mobile-bar-bg);
+  color:var(--gill-mobile-bar-ink);
+  border-color:var(--gill-mobile-bar-border);
+}

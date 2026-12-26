@@ -1,0 +1,11 @@
+test_canonical_css_uses_only_reader_theme (__main__.RoutingContract.test_canonical_css_uses_only_reader_theme) ... ok
+test_canonical_preview_runtime_keeps_dialog_only (__main__.RoutingContract.test_canonical_preview_runtime_keeps_dialog_only) ... ok
+test_canonical_theme_html_order_and_legacy_removal (__main__.RoutingContract.test_canonical_theme_html_order_and_legacy_removal) ... ok
+test_fail_closed_indexable_body (__main__.RoutingContract.test_fail_closed_indexable_body) ... ok
+test_fail_closed_missing_noindex (__main__.RoutingContract.test_fail_closed_missing_noindex) ... ok
+test_links_preserve_suffix_and_external_target (__main__.RoutingContract.test_links_preserve_suffix_and_external_target) ... ok
+test_reject_unknown_html (__main__.RoutingContract.test_reject_unknown_html) ... ok
+test_staged_w07_topology_body_and_canonical_owner (__main__.RoutingContract.test_staged_w07_topology_body_and_canonical_owner) ... ok
+----------------------------------------------------------------------
+Ran 8 tests in 0.036s
+OK

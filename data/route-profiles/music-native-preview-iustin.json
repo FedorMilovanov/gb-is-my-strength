@@ -1,0 +1,28 @@
+{
+  "route": "/music-native-preview/iustin/",
+  "profiledAt": "2026-12-16",
+  "migrationLane": "content",
+  "routeType": "series-article",
+  "surfaceContractVersion": 1,
+  "surface": "series",
+  "seriesShape": "flat",
+  "section": "music",
+  "slug": "iustin",
+  "currentStatus": "build-only",
+  "source": "src/pages/music-native-preview/iustin/index.astro",
+  "risk": 2,
+  "sourceContractVersion": 1,
+  "contentSourceMode": "astro-native-entry",
+  "renderSource": "src/pages/music-native-preview/iustin/index.astro",
+  "metadataSourceMode": "inline-head",
+  "hasMDX": false,
+  "mdxStatus": "absent",
+  "mdxPath": null,
+  "legacyStatus": "absent",
+  "legacyPath": null,
+  "migrationMode": "strict-native",
+  "publicationContract": {
+    "participatesIn": []
+  },
+  "statusDetail": "Local preview only; not production, noindex and Pagefind excluded."
+}
