@@ -5125,7 +5125,7 @@ function createAlbum(places,terrain,openDossier){
   const strip=document.createElement('div');strip.className='photographs'
   if(!id){
    const b=tile(0,'Собрание · '+rows.length+' изображений')
-   b.insertAdjacentHTML('beforeend','<span>Собрание<small>Папирусы, рукописи и находки　·　'+rows.length+'　→</small></span>')
+   b.insertAdjacentHTML('beforeend','<span>Собрание<small>Папирусы, рукописи и находки · '+rows.length+'&nbsp;→</small></span>')
    b.id='originals';strip.append(b)
   }else{
    rows.forEach((r,i)=>{if(r.places.includes(id))strip.append(tile(i,'Рассмотреть · '+r.title))})
@@ -5313,7 +5313,7 @@ function mountCollection({main,camera,items,places,openPlace,fly,menu,map,tray,a
  }
  function shelf(){
   get('shelf').hidden=true
-  pane.innerHTML='<h2 id="galleryTitle" tabindex="-1">Музей на карте</h2><p>Десять сюжетов разных эпох. Рисунки условны и показаны вне масштаба. В досье города рисунок открывает музейный очерк. Выключите миниатюры, чтобы оставить города и подписи.</p><div id="filters"></div><button id="archiveLink">Архив исследований　·　40 источников →</button><div id="cabinet"></div>'
+  pane.innerHTML='<h2 id="galleryTitle" tabindex="-1">Музей на карте</h2><p>Десять сюжетов разных эпох. Рисунки условны и показаны вне масштаба. В досье города рисунок открывает музейный очерк. Выключите миниатюры, чтобы оставить города и подписи.</p><div id="filters"></div><button id="archiveLink">Архив исследований · 40&nbsp;источников&nbsp;→</button><div id="cabinet"></div>'
   photos(pane)
   get('archiveLink').onclick=()=>research()
   const filters=get('filters')

@@ -16,6 +16,7 @@ import { DetailPanel } from './DetailPanel';
 import { SplitView } from './SplitView';
 import { RelationshipInspector } from './RelationshipInspector';
 import { SpatialAtlasView } from './SpatialAtlasView';
+import { FitViewIcon } from './spatialIcons';
 import { resolveInitialClusterId } from './spatialScene';
 import {
   automaticGenealogySearchResult,
@@ -124,6 +125,7 @@ function GenealogyTreeContent({ persons, eras, relations = [] }: GenealogyTreePr
   const [activeId, setActiveId] = useState<string | null>(null);
   const [keyboardTarget, setKeyboardTarget] = useState<{ id: string } | null>(null);
   const spatialReturnFocusRef = useRef<(HTMLElement | SVGElement) | null>(null);
+  const [spatialNavTarget, setSpatialNavTarget] = useState<{ id: string; seq: number } | null>(null);
   const [tourIndex, setTourIndex] = useState(-1);
   const [atlasMode, setAtlasMode] = useState<'classic' | 'spatial'>('classic');
 
@@ -344,7 +346,7 @@ function GenealogyTreeContent({ persons, eras, relations = [] }: GenealogyTreePr
   // Apply keyboard focus after React has committed the changed node/card state.
   // A new request object also handles navigation to an already active person.
   useLayoutEffect(() => {
-    if (!keyboardTarget) return;
+    if (!keyboardTarget || showSplit) return;
     if (atlasMode === 'spatial') {
       const saved = spatialReturnFocusRef.current;
       if (saved && saved.isConnected && treeRoot.current?.contains(saved) && !saved.hasAttribute('data-g09-tour')) {
@@ -671,11 +673,16 @@ function GenealogyTreeContent({ persons, eras, relations = [] }: GenealogyTreePr
           onOpenSplit={() => {
             const activeEl = document.activeElement;
             splitOpener.current = activeEl instanceof HTMLButtonElement ? activeEl : null;
+            setSelected(null);
+            setSelectedRelation(null);
+            setRelationReturnFocusId(null);
+            setKeyboardTarget(null);
             setShowSplit(true);
           }}
           onStartTour={() => (tourActive ? setTourIndex(-1) : startTour())}
           tourActive={tourActive}
           tourPersonId={tourPerson?.id ?? null}
+          navigateTarget={spatialNavTarget}
           tourBanner={
             tourActive && tourPerson ? (
               <div className="genealogy-tour genealogy-tour--spatial" role="group" aria-label="Путешествие по родословию">
@@ -763,7 +770,13 @@ function GenealogyTreeContent({ persons, eras, relations = [] }: GenealogyTreePr
               <div className="genealogy-search-empty" role="status">Ничего не найдено</div>
             )}
           </div>
-          <button ref={splitOpener} type="button" onClick={() => setShowSplit(true)} title="Сравнить Мф/Лк">Мф / Лк</button>
+          <button ref={splitOpener} type="button" onClick={() => {
+            setSelected(null);
+            setSelectedRelation(null);
+            setRelationReturnFocusId(null);
+            setKeyboardTarget(null);
+            setShowSplit(true);
+          }} title="Сравнить Мф/Лк">Мф / Лк</button>
           <button type="button" onClick={startTour} title="Тур" aria-label="Тур: пройти мессианскую нить">Тур</button>
         </div>
         <div className="genealogy-filter-tools" role="group" aria-label="Линии и эпохи">
@@ -810,7 +823,7 @@ function GenealogyTreeContent({ persons, eras, relations = [] }: GenealogyTreePr
           <button type="button" aria-label="Отдалить" disabled={camera.zoom <= MIN_ZOOM}
             onClick={() => void rfInstance.current?.zoomOut({ duration: 0 })}>−</button>
           <button type="button" data-genealogy-overview className="react-flow__controls-fitview" onClick={resetView}
-            aria-label="Обзор древа" title="Обзор древа">⌖</button>
+            aria-label="Обзор древа" title="Обзор древа"><FitViewIcon /></button>
           <button type="button" className="genealogy-minimap-toggle" onClick={() => setShowMiniMap(v => !v)}
             title="Мини-карта" aria-label="Мини-карта" aria-expanded={showMiniMap}>⊞</button>
         </div>
@@ -841,11 +854,16 @@ function GenealogyTreeContent({ persons, eras, relations = [] }: GenealogyTreePr
         onNavigatePerson={personId => {
           const target = persons.find(person => person.id === personId);
           if (!target) return;
+          spatialReturnFocusRef.current = null;
           setSelectedRelation(null);
           setRelationReturnFocusId(null);
           setActiveId(personId);
           setSelected(target);
-          focusPerson(personId, 1, 0);
+          if (atlasMode === 'spatial') {
+            setSpatialNavTarget(prev => ({ id: personId, seq: (prev?.seq ?? 0) + 1 }));
+          } else {
+            focusPerson(personId, 1, 0);
+          }
         }}
         onClose={() => {
           if (selected) setKeyboardTarget({ id: selected.id });

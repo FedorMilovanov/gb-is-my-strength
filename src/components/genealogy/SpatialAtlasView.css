@@ -174,6 +174,10 @@ html:has([data-g09-spatial]) {
   color: var(--genealogy-gold);
 }
 
+.g09-rail-header--right {
+  justify-content: flex-start;
+}
+
 .g09-icon-btn {
   width: 44px;
   height: 44px;
@@ -618,9 +622,23 @@ html:has([data-g09-spatial]) {
   .g09-topbar__titles strong {
     font-size: 14px;
   }
+  .g09-topbar__breadcrumbs {
+    align-self: center;
+    flex-shrink: 0;
+  }
+  .g09-topbar__actions {
+    gap: 4px;
+  }
+  .g09-topbar__actions .g09-btn {
+    flex: 1 1 calc(33.333% - 4px);
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    text-align: center;
+  }
   .g09-topbar .g09-btn {
-    padding: 5px 8px;
-    font-size: 11.4px;
+    padding: 5px 5px;
+    font-size: 11px;
   }
 }
 
