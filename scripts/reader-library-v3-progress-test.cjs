@@ -125,8 +125,24 @@ async function test(engine,driver,base){
  await page.locator('#gb-hl-backdrop.is-open').waitFor();
  await page.waitForFunction(()=>JSON.parse(localStorage.getItem('gb-library-reading-v1'))['/articles/library-progress-demo']?.anchor==='third',null,{timeout:5000});
  await page.locator('#gb-hl-close').click();
- await page.evaluate(()=>window.scrollTo(0,1080));
- await page.waitForFunction(()=>JSON.parse(localStorage.getItem('gb-library-reading-v1'))['/articles/library-progress-demo']?.anchor==='second',null,{timeout:5000});
+ // Observe the completed preceding transaction, not its early localStorage projection.
+ // Install before scrolling so even a fast notification cannot be missed.
+ await page.evaluate(()=>{
+   const key='gb-library-reading-v1', route='/articles/library-progress-demo';
+   const before=localStorage.getItem(key);
+   window.__previousProgressReceipt=null;
+   function receipt(event){
+     if(event.detail?.key!==key)return;
+     const raw=localStorage.getItem(key);
+     if(raw===before||JSON.parse(raw||'{}')[route]?.anchor!=='second')return;
+     window.__previousProgressReceipt=raw;
+     window.removeEventListener('gb:library-committed',receipt);
+   }
+   window.addEventListener('gb:library-committed',receipt);
+   window.scrollTo(0,1080);
+ });
+ await page.waitForFunction(()=>window.__previousProgressReceipt!==null &&
+   window.__previousProgressReceipt===localStorage.getItem('gb-library-reading-v1'),null,{timeout:5000});
  console.log('PASS '+engine+' rapid library open preserves pending reading viewport');
  // Combine an outstanding write with opening the real mounted presenter.
  // The queued viewport must be captured before the overlay changes layout.
@@ -301,12 +317,21 @@ async function test(engine,driver,base){
  assert(geometry.cardHeight<geometry.articleHeight,'Library card must not inherit artificial article height');
  const first=await page.locator('[data-research-action=never-quote]').getAttribute('data-value');
  await page.locator('[data-research-action=never-quote]').click();
- await page.waitForFunction(()=>Object.keys(JSON.parse(localStorage.getItem('gb-library-revisit-v1')||'{}').suppressed||{}).length===1);
+ // Storage projection and the async research UI refresh are separate postconditions.
+ await page.waitForFunction(first=>{
+   const ids=Object.keys(JSON.parse(localStorage.getItem('gb-library-revisit-v1')||'{}').suppressed||{});
+   const cards=document.querySelectorAll('.gb-hl-daily');
+   const next=cards[0]?.querySelector('[data-research-action=never-quote]')?.dataset.value;
+   return ids.length===1 && ids.includes(first) && cards.length===1 && !!next && next!==first;
+ },first,{timeout:5000});
  assert.equal(await page.locator('.gb-hl-daily').count(),1,'next quote suggested');
  const second=await page.locator('[data-research-action=never-quote]').getAttribute('data-value');
  assert.notEqual(first,second);
  await page.locator('[data-research-action=never-quote]').click();
- await page.locator('.gb-hl-daily').waitFor({state:'hidden'});
+ await page.waitForFunction(({first,second})=>{
+   const ids=Object.keys(JSON.parse(localStorage.getItem('gb-library-revisit-v1')||'{}').suppressed||{});
+   return ids.length===2 && ids.includes(first) && ids.includes(second) && !document.querySelector('.gb-hl-daily');
+ },{first,second},{timeout:5000});
  assert.equal(await page.locator('.gb-hl-daily').count(),0);
  await page.locator('#gb-hl-close').click();
  await page.reload();
