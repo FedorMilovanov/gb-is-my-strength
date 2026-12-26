@@ -3,22 +3,15 @@
  * BiografiiAwakeningSection.astro — populated XVIII century section for /biografii/.
  * Native SSR owns visibility; the shelf remains readable without runtime reveal.
  */
+import BiografiiEraSection from './BiografiiEraSection.astro';
 ---
-<section class="h-section bio-era" style="padding-top:0;" aria-labelledby="era-awakening">
-  <div class="bio-era__head">
-    <span class="bio-era__badge">XVIII в.</span>
-    <span class="bio-era__rule" aria-hidden="true"></span>
-  </div>
-  <h2 class="bio-era__title" id="era-awakening">Век Пробуждения</h2>
-  <p class="bio-era__desc">Эпоха, когда проповедь, миссия и богословская полемика заново обострили вопрос о живой вере.</p>
-
-  <div class="h-articles-group" style="margin-left:22px;">
-    <ul class="h-article-list">
+<BiografiiEraSection badge="XVIII в." id="era-awakening" title="Век Пробуждения" desc="Эпоха, когда проповедь, миссия и богословская полемика заново обострили вопрос о живой вере.">
+    <ul class="h-article-list bio-study-list">
       <li>
         <a href="../articles/dzhon-gill-chast-1-chelovek/" class="h-article-card">
           <div class="h-article-thumb">
             <picture>
-              <source srcset="../images/gill-study-portrait-600w.webp 600w, ../images/gill-study-portrait-900w.webp 900w, ../images/gill-study-portrait-1200w.webp 1200w" sizes="160px" type="image/webp" />
+              <source srcset="../images/gill-study-portrait-600w.webp 600w, ../images/gill-study-portrait-900w.webp 900w, ../images/gill-study-portrait-1200w.webp 1200w" sizes="(max-width: 580px) 96px, 220px" type="image/webp" />
               <img src="../images/gill-study-portrait.webp" alt="Джон Гилл (1697–1771) — кабинетный портрет в библиотеке" decoding="async" loading="lazy" width="160" height="108" />
             </picture>
           </div>
@@ -36,7 +29,7 @@
       </li>
 
       <li>
-        <a href="../articles/dzhon-gill-chast-2-uchenyi/" class="h-article-card" style="margin-top: 14px;">
+        <a href="../articles/dzhon-gill-chast-2-uchenyi/" class="h-article-card">
           <div class="h-article-thumb">
             <picture>
               <source srcset="../images/og-dzhon-gill-chast-2-uchenyi-600w.webp" type="image/webp" />
@@ -57,7 +50,7 @@
       </li>
 
       <li>
-        <a href="../articles/dzhon-gill-chast-4-ekzeget/" class="h-article-card" style="margin-top: 14px;">
+        <a href="../articles/dzhon-gill-chast-4-ekzeget/" class="h-article-card">
           <div class="h-article-thumb">
             <picture>
               <source srcset="../images/og-dzhon-gill-chast-4-ekzeget-600w.webp" type="image/webp" />
@@ -78,7 +71,7 @@
       </li>
 
       <li>
-        <a href="../articles/dzhon-gill-chast-3-nasledie/" class="h-article-card" style="margin-top: 14px;">
+        <a href="../articles/dzhon-gill-chast-3-nasledie/" class="h-article-card">
           <div class="h-article-thumb">
             <picture>
               <source srcset="../images/og-dzhon-gill-chast-3-nasledie-600w.webp" type="image/webp" />
@@ -98,5 +91,4 @@
         </a>
       </li>
     </ul>
-  </div>
-</section>
+</BiografiiEraSection>
