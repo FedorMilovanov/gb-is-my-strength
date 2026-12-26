@@ -335,4 +335,18 @@ const duplicateB = makeAnchorBlock('duplicate-b', repeatedText);
 assert.equal(positional.resolve(makeAnchorArticle([duplicateA, duplicateB]), repeatedAnchor), null,
   'identical duplicated blocks remain ambiguous without a stable id');
 
+const fullText='Целый абзац без собственного идентификатора.';
+const fullBlock=makeAnchorBlock('',fullText);
+const fullAnchor=makeAnchor(fullBlock,0,fullText.length,0,'');
+assert.equal(positional.resolve(makeAnchorArticle([fullBlock]),fullAnchor)?.toString(),fullText,
+  'full id-less unchanged block must resolve without surrounding context');
+assert.equal(positional.resolve(makeAnchorArticle([insertedBefore,fullBlock]),fullAnchor)?.toString(),fullText,
+  'unique full block can move');
+assert.equal(positional.resolve(makeAnchorArticle([fullBlock,makeAnchorBlock('',fullText)]),fullAnchor),null,
+  'duplicate full blocks must remain ambiguous');
+assert.equal(positional.resolve(makeAnchorArticle([makeAnchorBlock('',fullText+' Дополнение.')]),fullAnchor),null,
+  'edited full block must not be guessed from text alone');
+assert.equal(positional.resolve(makeAnchorArticle([fullBlock]),{...fullAnchor,blockHash:'wrong'}),null,
+  'full text alone must not replace its original block hash');
+console.log('PASS: full-block exact recovery, relocated unique block, duplicate/change/hash refusal');
 console.log('✅ Unified reader library helpers, visible positional anchors, storage, ARIA and dedupe regression passed');

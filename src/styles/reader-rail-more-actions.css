@@ -59,7 +59,7 @@
   stroke-linecap:round;
   stroke-linejoin:round;
 }
-@media screen and (min-width:1360px){
+@media screen and (min-width:1121px){
   .gbs2-world .reader-integrated-rail--compact .reader-rail-more-trigger{
     position:fixed;
     left:14px;
@@ -186,7 +186,7 @@
     background:linear-gradient(135deg,#9b5360,#683640);
   }
 }
-@media screen and (min-width:1360px) and (max-height:650px){
+@media screen and (min-width:1121px) and (max-height:650px){
   .gbs2-world[data-gill-v16] .gbs-rail.reader-integrated-rail--compact
     .reader-rail-compact-tools{
     padding-top:142px;

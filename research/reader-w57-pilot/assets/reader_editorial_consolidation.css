@@ -44,60 +44,6 @@
  }
 }
 
-/* W55: history and library inhabit the existing follow-status row.
-   Two native actions, no cloned listeners and no additional header row. */
-body.np-u-preview #npUniversalDemo #npUResearch .np-u-research-follow{
- display:flex!important;align-items:center!important;
- justify-content:space-between!important;gap:4px!important;
- min-height:31px!important;max-height:35px!important;
- padding-left:12px!important;padding-right:12px!important;
- box-sizing:border-box!important;
-}
-body.np-u-preview #npUniversalDemo #npUResearch #npUFollowChapter[hidden]{
- display:none!important;
-}
-body.np-u-preview #npUniversalDemo #npUResearch .np-u-context-actions{
- display:flex!important;align-items:center!important;justify-content:flex-end!important;
- gap:3px!important;min-width:0!important;margin-left:auto!important;
-}
-body.np-u-preview #npUniversalDemo #npUResearch .np-u-context-actions
- > :is(#npUHistoryButton,#npULibraryButton){
- box-sizing:border-box!important;display:inline-flex!important;
- position:static!important;inset:auto!important;z-index:auto!important;
- flex:0 0 auto!important;width:auto!important;min-width:0!important;
- max-width:none!important;height:30px!important;min-height:30px!important;
- padding:4px 5px!important;margin:0!important;gap:4px!important;
- align-items:center!important;justify-content:center!important;
- border:0!important;border-radius:4px!important;
- background:transparent!important;box-shadow:none!important;
- color:var(--np-u-muted,#70675d)!important;
- font:500 11px/1.1 system-ui,-apple-system,"Segoe UI",sans-serif!important;
- cursor:pointer!important;
-}
-body.np-u-preview #npUniversalDemo #npUResearch .np-u-context-actions
- > :is(#npUHistoryButton,#npULibraryButton):is(:hover,:focus-visible){
- color:var(--np-u-ink,#251f1a)!important;background:rgba(128,101,71,.085)!important;
-}
-body.np-u-preview #npUniversalDemo #npUResearch .np-u-context-actions
- > :is(#npUHistoryButton,#npULibraryButton):focus-visible{
- outline:2px solid #9f7152!important;outline-offset:0!important;
-}
-body.np-u-preview #npUniversalDemo #npUResearch .np-u-context-action > svg{
- display:block!important;position:static!important;inset:auto!important;
- box-sizing:border-box!important;width:14px!important;height:14px!important;
- min-width:14px!important;max-width:14px!important;flex:0 0 14px!important;
- margin:0!important;transform:none!important;stroke-width:1.7!important;
-}
-body.np-u-preview #npUniversalDemo #npUResearch .np-u-context-word{
- display:inline!important;white-space:nowrap!important;
- font:inherit!important;color:inherit!important;
-}
-@media(max-width:359px){
- body.np-u-preview #npUniversalDemo #npUResearch .np-u-context-action > svg{display:none!important}
- body.np-u-preview #npUniversalDemo #npUResearch .np-u-context-actions{gap:0!important}
- body.np-u-preview #npUniversalDemo #npUResearch .np-u-context-actions
- > :is(#npUHistoryButton,#npULibraryButton){padding:4px 3px!important;font-size:10.5px!important}
-}
 /* W50: actual comparison evidence stays accessible, but not as a 2000px
    mandatory detour in a narrative chapter. No source data is removed. */
 body.np-u-preview main.np-u-reader-main .np-u-evidence-disclosure{
@@ -165,17 +111,5 @@ body.np-u-preview .np-u-evidence-mobile-hint{display:none}
   display:block;position:sticky;left:0;padding:1px 0 8px;
   color:var(--np-u-muted,#71695f);
   font:400 11px/1.5 system-ui,-apple-system,"Segoe UI",sans-serif;
- }
-}
-
-/* W55 history dropdown lives below the context row, not over its own trigger. */
-@media(min-width:1121px){
- body.np-u-preview #npUniversalDemo.np-u-argon #npUHistoryDrawer{
-  top:109px!important;right:12px!important;
- }
-}
-@media(max-width:1120px){
- body.np-u-preview #npUniversalDemo.np-u-argon #npUHistoryDrawer{
-  top:97px!important;right:12px!important;
  }
 }
