@@ -112,6 +112,10 @@ function GenealogyTreeContent({ persons, eras, relations = [] }: GenealogyTreePr
   const [showLineage, setShowLineage] = useState<LineageFilter>('all');
   const [showGolden, setShowGolden] = useState(true);
   const [selected, setSelected] = useState<Person | null>(null);
+  const [pathTarget, setPathTarget] = useState<string>();
+  useEffect(() => {
+    if (!selected) setPathTarget(undefined);
+  }, [selected]);
   const [selectedRelation, setSelectedRelation] = useState<RuntimeGenealogyRelation | null>(null);
   const [relationReturnFocusId, setRelationReturnFocusId] = useState<string | null>(null);
   const splitOpener = useRef<HTMLButtonElement | null>(null);
@@ -670,7 +674,8 @@ function GenealogyTreeContent({ persons, eras, relations = [] }: GenealogyTreePr
           showGolden={showGolden}
           onChangeLineage={changeLineage}
           onToggleGolden={() => setShowGolden(g => !g)}
-          onSelectPerson={(person, focusId) => {
+          onSelectPerson={(person, focusId, pathTargetId) => {
+            setPathTarget(pathTargetId);
             if (person) {
               const activeEl = document.activeElement;
               spatialReturnFocusRef.current =
@@ -892,6 +897,7 @@ function GenealogyTreeContent({ persons, eras, relations = [] }: GenealogyTreePr
         </>
       )}
       <DetailPanel
+        initialTarget={atlasMode === 'spatial' ? pathTarget : undefined}
         person={selected}
         persons={persons}
         relations={relations}
@@ -908,6 +914,7 @@ function GenealogyTreeContent({ persons, eras, relations = [] }: GenealogyTreePr
           setSelectedRelation(null);
           setRelationReturnFocusId(null);
           setActiveId(personId);
+          setPathTarget(undefined);
           setSelected(target);
           if (atlasMode === 'spatial') {
             setSpatialNavTarget(prev => ({ id: personId, seq: (prev?.seq ?? 0) + 1 }));

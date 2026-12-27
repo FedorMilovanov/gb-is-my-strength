@@ -26,6 +26,7 @@ const familyPlaces = new Map<string, [string, string, string]>([
 ]);
 
 interface DetailPanelProps {
+  initialTarget?: string;
   person: Person | null;
   relations?: RuntimeGenealogyRelation[];
   persons?: Person[];
@@ -69,13 +70,14 @@ function compareText(left: string, right: string) {
   return left < right ? -1 : left > right ? 1 : 0;
 }
 
-function FamilyPath({ origin, people, relations, inspect }: {
+function FamilyPath({ origin, people, relations, inspect, initialTarget }: {
+  initialTarget?: string;
   origin: Person;
   people: Map<string, Person>;
   relations: RuntimeGenealogyRelation[];
   inspect: (relation: RuntimeGenealogyRelation) => void;
 }) {
-  const [target, setTarget] = useState('');
+  const [target, setTarget] = useState(initialTarget ?? '');
   const steps = findFamilyPath(relations, origin.id, target);
   const names = new Set<string>();
   const duplicates = new Set<string>();
@@ -129,7 +131,7 @@ function FamilyPath({ origin, people, relations, inspect }: {
   );
 }
 
-function DetailPanelComponent({ person, relations = [], persons = [], onInspectRelation, onNavigatePerson, onClose }: DetailPanelProps) {
+function DetailPanelComponent({ person, initialTarget, relations = [], persons = [], onInspectRelation, onNavigatePerson, onClose }: DetailPanelProps) {
   const panel = useRef<HTMLElement | null>(null);
   const [exploring, setExploring] = useState<string | null>(null);
   useEffect(() => {
@@ -215,6 +217,18 @@ function DetailPanelComponent({ person, relations = [], persons = [], onInspectR
       .filter((member): member is { id: string; relation: string; evidence?: string | null; person: Person } => Boolean(member.person)),
   })).filter(group => group.members.length > 0);
 
+  const pathExplorer = onInspectRelation && persons.length > 1 && (
+    <details key={person.id} className="genealogy-path" data-genealogy-path
+      open={Boolean(initialTarget)}
+      onToggle={event => setExploring(event.currentTarget.open ? person.id : null)}>
+      <summary>Как связаны два человека?</summary>
+      {(initialTarget || exploring === person.id) && (
+        <FamilyPath origin={person} people={personById} relations={relations}
+          inspect={onInspectRelation} initialTarget={initialTarget} />
+      )}
+    </details>
+  );
+
   return (
     <aside
       ref={panel}
@@ -265,6 +279,8 @@ function DetailPanelComponent({ person, relations = [], persons = [], onInspectR
           также: {person.name.altName}
         </div>
       )}
+
+      {initialTarget && pathExplorer}
 
       {/* Badges */}
       <div style={{ display: 'flex', gap: '6px', flexWrap: 'wrap', marginTop: '10px' }}>
@@ -323,15 +339,7 @@ function DetailPanelComponent({ person, relations = [], persons = [], onInspectR
         </div>
       )}
 
-      {onInspectRelation && persons.length > 1 && (
-        <details key={person.id} className="genealogy-path" data-genealogy-path
-          onToggle={event => setExploring(event.currentTarget.open ? person.id : null)}>
-          <summary>Как связаны два человека?</summary>
-          {exploring === person.id && (
-            <FamilyPath origin={person} people={personById} relations={relations} inspect={onInspectRelation} />
-          )}
-        </details>
-      )}
+      {!initialTarget && pathExplorer}
 
       {familyGroups.length > 0 && (
         <section className="genealogy-family" aria-labelledby="genealogy-family-title">

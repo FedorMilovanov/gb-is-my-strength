@@ -76,7 +76,7 @@ interface SpatialAtlasViewProps {
   showGolden: boolean;
   onChangeLineage: (filter: LineageFilter) => void;
   onToggleGolden: () => void;
-  onSelectPerson: (person: Person | null, focusId?: string | null) => void;
+  onSelectPerson: (person: Person | null, focusId?: string | null, pathTargetId?: string) => void;
   onInspectRelation: (relation: RuntimeGenealogyRelation) => void;
   onOpenSplit: () => void;
   onStartTour: () => void;
@@ -292,9 +292,9 @@ export function SpatialAtlasView({
     if (nav.level !== 'l2' || !nav.activePersonId) return;
     const person = persons.find(item => item.id === nav.activePersonId);
     if (person && !previousDrawerOpenRef.current && (selected?.id !== person.id || activeId !== person.id)) {
-      onSelectPerson(person, person.id);
+      onSelectPerson(person, person.id, nav.pathTargetId);
     }
-  }, [nav.level, nav.activePersonId, persons, selected?.id, activeId, onSelectPerson]);
+  }, [nav.level, nav.pathTargetId, nav.activePersonId, persons, selected?.id, activeId, onSelectPerson]);
 
   // Render L0 whenever no cluster is active (including L0 -> L2 person details),
   // and keep L1 rendered when L2 is opened from inside a cluster.
@@ -330,7 +330,7 @@ export function SpatialAtlasView({
       historyIndexRef.current = savedIndex;
       if (nav.level === 'l2' && nav.activePersonId) {
         const initialPerson = persons.find(person => person.id === nav.activePersonId) ?? null;
-        onSelectPerson(initialPerson, initialPerson?.id ?? null);
+        onSelectPerson(initialPerson, initialPerson?.id ?? null, nav.pathTargetId);
       }
       return;
     }
@@ -396,7 +396,7 @@ export function SpatialAtlasView({
         const person = restoredNav.level === 'l2' && restoredNav.activePersonId
           ? persons.find(item => item.id === restoredNav.activePersonId) ?? null
           : null;
-        onSelectPerson(person, person?.id ?? null);
+        onSelectPerson(person, person?.id ?? null, restoredNav.pathTargetId);
         return;
       }
 
@@ -787,7 +787,7 @@ export function SpatialAtlasView({
     const hit = centerCameraOnScenePerson(targetId);
     if (hit.found) {
       lastPersonOpenerRef.current = hit.selector;
-      setNav(curr => (curr.activePersonId === targetId ? curr : { ...curr, activePersonId: targetId }));
+      setNav(curr => (curr.activePersonId === targetId ? curr : { ...curr, activePersonId: targetId, pathTargetId: undefined }));
       return;
     }
 
@@ -892,7 +892,7 @@ export function SpatialAtlasView({
   );
 
   const handleOpenPerson = useCallback(
-    (person: Person, openerSelector?: string, openerEl?: HTMLElement | SVGElement | null) => {
+    (person: Person, openerSelector?: string, openerEl?: HTMLElement | SVGElement | null, pathTargetId?: string) => {
       if (openerEl) {
         try {
           openerEl.focus({ preventScroll: true });
@@ -901,8 +901,8 @@ export function SpatialAtlasView({
         }
       }
       lastPersonOpenerRef.current = openerSelector ?? null;
-      setNav(curr => pushPersonNav(curr, person.id, cameraRef.current));
-      onSelectPerson(person, person.id);
+      setNav(curr => ({ ...pushPersonNav(curr, person.id, cameraRef.current), pathTargetId }));
+      onSelectPerson(person, person.id, pathTargetId);
     },
     [onSelectPerson],
   );
@@ -1668,7 +1668,14 @@ export function SpatialAtlasView({
                         const midX = (x1 + x2) / 2;
                         const midY = (y1 + y2) / 2;
                         const labelX = isLandscapeStage ? midX : isCompactStage ? -34 : 0;
-                        const labelY = isLandscapeStage ? midY : isCompactStage ? to.y - 16 : midY;
+                        const labelY = isCompactStage ? to.y - 33 : midY;
+                        const gapWidth = isLandscapeStage ? 80 : 164;
+                        const gapHeight = isCompactStage || isLandscapeStage ? 56 : 44;
+                        const showGenerations = (opener: SVGGElement) => {
+                          if (from.person && to.person) {
+                            handleOpenPerson(from.person, `[data-g09-gap="${from.id}"]`, opener, to.id);
+                          }
+                        };
 
                         return (
                           <g
@@ -1696,27 +1703,39 @@ export function SpatialAtlasView({
                                 strokeWidth="1.4"
                               />
                             )}
-                            {seg.note && !isLandscapeStage && (
-                              <g transform={`translate(${labelX}, ${labelY})`}>
+                            {isMultiGen && seg.note && from.person && to.person && (
+                              <g
+                                transform={`translate(${labelX}, ${labelY})`}
+                                className="g09-node g09-node--interactive"
+                                data-g09-gap={from.id}
+                                data-spatial-hit="true"
+                                role="button"
+                                tabIndex={0}
+                                aria-label={`${from.label} → ${to.label}. Показать ${seg.note}`}
+                                onClick={event => showGenerations(event.currentTarget)}
+                                onKeyDown={event => {
+                                  if (event.key === 'Enter' || event.key === ' ') {
+                                    event.preventDefault();
+                                    showGenerations(event.currentTarget);
+                                  }
+                                }}
+                              >
                                 <rect
-                                  x="-50"
-                                  y="-10"
-                                  width="100"
-                                  height="20"
-                                  rx="10"
+                                  x={-gapWidth / 2}
+                                  y={-gapHeight / 2}
+                                  width={gapWidth}
+                                  height={gapHeight}
+                                  rx={gapHeight / 2}
                                   fill={palette.cardTop}
                                   stroke={palette.gold}
-                                  strokeWidth="1"
+                                  strokeWidth="1.5"
                                 />
-                                <text
-                                  x="0"
-                                  y="3.5"
-                                  textAnchor="middle"
-                                  fill={palette.inkSoft}
-                                  fontSize="9.8"
-                                  fontWeight="600"
-                                >
-                                  {seg.note}
+                                <text x="0" y={isLandscapeStage ? -2 : 5} textAnchor="middle"
+                                  fill={palette.ink} fontSize={isCompactStage ? 14 : 16} fontWeight="600">
+                                  {isLandscapeStage ? (
+                                    <><tspan x="0">{seg.note.split(' ')[0]}</tspan>
+                                      <tspan x="0" dy="17" fontSize="12">имён ›</tspan></>
+                                  ) : `${seg.note}  ›`}
                                 </text>
                               </g>
                             )}
@@ -1758,6 +1777,9 @@ export function SpatialAtlasView({
                     const fanItems =
                       stageMode === 'desktop' ? layoutClusterFanItems(cluster) : [];
                     const compactLabel = isCompactStage || isLandscapeStage;
+                      // Wrap the longest title without shrinking every branch.
+                      const wrappedTitle = !compactLabel && cluster.label.length > 18;
+                      const labelLeft = cluster.x + (compactLabel ? 46 : 54);
 
                     return (
                       <g key={cluster.id} opacity={dimmed ? 0.25 : 1}>
@@ -1852,19 +1874,21 @@ export function SpatialAtlasView({
                             color={empty ? palette.inkFaint : color}
                           />
                           <text
-                            x={cluster.x + (compactLabel ? 46 : 55)}
-                            y={cluster.y + (compactLabel ? 22 : 29)}
+                            x={labelLeft}
+                            y={cluster.y + (compactLabel ? 22 : wrappedTitle ? 20 : 29)}
                             fill={palette.ink}
-                            fontSize={compactLabel ? '12' : '13'}
+                            fontSize={isLandscapeStage ? 12 : isCompactStage ? 13.5 : 16.5}
                             fontWeight="700"
                           >
-                            {compactSvgLabel(cluster.label, isLandscapeStage ? 18 : isCompactStage ? 22 : 22)}
+                            {wrappedTitle ? cluster.label.split(' ').map((word, i) => (
+                              <tspan key={i} x={labelLeft} dy={i ? 17 : 0}>{word}{' '}</tspan>
+                            )) : compactSvgLabel(cluster.label, isLandscapeStage ? 18 : 22)}
                           </text>
                           <text
-                            x={cluster.x + (compactLabel ? 46 : 55)}
-                            y={cluster.y + (compactLabel ? 38 : 47)}
+                            x={labelLeft}
+                            y={cluster.y + (compactLabel ? 41 : wrappedTitle ? 55 : 50)}
                             fill={empty ? palette.inkFaint : palette.inkSoft}
-                            fontSize={compactLabel ? '9.8' : '10.5'}
+                            fontSize={compactLabel ? 11.5 : 14}
                           >
                             {empty ? 'нет данных' : `Открыть · ${cluster.admittedCount}`}
                           </text>
@@ -1933,10 +1957,10 @@ export function SpatialAtlasView({
                                   y={item.y + (leafPerson.ref ? 25 : 32)}
                                   textAnchor="start"
                                   fill={palette.ink}
-                                  fontSize="11.6"
+                                  fontSize="16"
                                   fontWeight="700"
                                 >
-                                  {compactSvgLabel(leafPerson.name.ru, 12)}
+                                  {compactSvgLabel(leafPerson.name.ru.split(' (')[0], 10)}
                                 </text>
                                 {leafPerson.ref && (
                                   <text
@@ -1944,9 +1968,9 @@ export function SpatialAtlasView({
                                     y={item.y + 42}
                                     textAnchor="start"
                                     fill={palette.inkSoft}
-                                    fontSize="9.3"
+                                    fontSize="13"
                                   >
-                                    {compactSvgLabel(leafPerson.ref, 14)}
+                                    {compactSvgLabel(leafPerson.ref.split(';')[0], 12)}
                                   </text>
                                 )}
                               </g>
@@ -1986,7 +2010,7 @@ export function SpatialAtlasView({
                                 y={item.y + 35}
                                 textAnchor="middle"
                                 fill={color}
-                                fontSize="11.4"
+                                fontSize="13"
                                 fontWeight="700"
                               >
                                 +{item.remainingCount} · всего {item.totalAdmitted}
@@ -2062,7 +2086,7 @@ export function SpatialAtlasView({
                             x={anchor.x + (compactAnchor ? 46 : 56)}
                             y={anchor.y + (anchor.subtitle ? (compactAnchor && !anchor.messiah ? 20 : 23) : (compactAnchor && !anchor.messiah ? 24 : 28))}
                             fill={palette.ink}
-                            fontSize={anchor.messiah ? (compactAnchor ? '14' : '16') : (compactAnchor ? '13.5' : '15')}
+                            fontSize={compactAnchor ? (anchor.messiah ? 16 : 15) : 21}
                             fontWeight="700"
                           >
                             {anchor.label}
@@ -2072,7 +2096,7 @@ export function SpatialAtlasView({
                               x={anchor.x + (compactAnchor ? 46 : 56)}
                               y={anchor.y + (compactAnchor && !anchor.messiah ? 37 : 41)}
                               fill={palette.goldLo}
-                              fontSize={compactAnchor ? '10.5' : '11.2'}
+                              fontSize={compactAnchor ? 12 : 14}
                               fontStyle="italic"
                             >
                               {anchor.subtitle}
@@ -2082,7 +2106,7 @@ export function SpatialAtlasView({
                             x={anchor.x + (compactAnchor ? 46 : 56)}
                             y={anchor.y + (anchor.subtitle ? (compactAnchor && !anchor.messiah ? 53 : 59) : (compactAnchor && !anchor.messiah ? 43 : 48))}
                             fill={palette.inkSoft}
-                            fontSize={compactAnchor ? '9.8' : '10.2'}
+                            fontSize={compactAnchor ? 11 : 14}
                           >
                             {anchor.ref}
                           </text>
@@ -2092,7 +2116,7 @@ export function SpatialAtlasView({
                               y={anchor.y + (anchor.subtitle ? 59 : 48)}
                               textAnchor="end"
                               fill={palette.goldLo}
-                              fontSize="11"
+                              fontSize="14"
                               opacity="0.86"
                             >
                               {hebrewName}
@@ -2186,7 +2210,7 @@ export function SpatialAtlasView({
                                 y="4"
                                 textAnchor="middle"
                                 fill={palette.matthew}
-                                fontSize="10"
+                                fontSize="12"
                                 fontWeight="700"
                               >
                                 {seg.note}

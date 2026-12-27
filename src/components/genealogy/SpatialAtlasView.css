@@ -918,7 +918,12 @@ html:has([data-g09-spatial]) {
   .g09-topbar__brand { grid-column: 1; }
   .g09-topbar__breadcrumbs { grid-column: 2; }
   body:not(:has(.mobile-chrome.is-shown)) .g09-topbar__breadcrumbs { margin-right: 100px; }
-  .g09-topbar__titles strong { font-size: 15px; }
+  .g09-topbar__titles strong {
+    font-size: 15px;
+    white-space: normal;
+    text-wrap: balance;
+    overflow-wrap: anywhere;
+  }
   .g09-topbar__actions { grid-column: 1 / -1; gap: 5px; }
   .g09-topbar .g09-btn { font-size: 12px; }
   .g09-topbar__actions .g09-btn {

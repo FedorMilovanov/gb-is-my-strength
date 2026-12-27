@@ -464,7 +464,10 @@ export function resolveSpatialScene(
       });
       cursorY += ch + 14;
     }
-    if (def.id === 'solomon') {
+    // Reserve room between the last branch and the next anchor for a touch target.
+    if (SPINE_SEGMENTS.some(segment => segment.fromId === def.id && segment.kind === 'multi-gen')) {
+      cursorY += 52;
+    } else if (def.id === 'solomon') {
       cursorY += 28;
     } else {
       cursorY += 12;
@@ -1496,6 +1499,7 @@ export interface SpatialNavSnapshot {
 }
 
 export interface SpatialNavState {
+  pathTargetId?: string;
   level: 'l0' | 'l1' | 'l2';
   clusterId: string | null;
   activePersonId: string | null;

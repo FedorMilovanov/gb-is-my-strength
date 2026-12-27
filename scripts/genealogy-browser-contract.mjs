@@ -1636,6 +1636,16 @@ async function runFocusInteractionsInFreshBrowser(browserName, browserType, base
   return [focus, legalRelations];
 }
 
+async function waitForTreeLayout(page, mode) {
+  // Wait for the responsive SVG viewBox and camera to replace the hydration defaults.
+  await page.waitForFunction(mode => {
+    const svg = document.querySelector('[data-g09-stage-mode="' + mode + '"] .g09-svg');
+    return svg && Math.abs(svg.viewBox.baseVal.width - svg.clientWidth) <= 1 &&
+      Math.abs(svg.viewBox.baseVal.height - svg.clientHeight) <= 1;
+  }, mode);
+  await page.evaluate(() => new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve))));
+}
+
 async function assertTreeLanding(page, label) {
   const overview = page.locator('[data-g09-spatial]');
   await overview.waitFor({ state: 'visible' });
@@ -1669,6 +1679,13 @@ async function assertTreeLanding(page, label) {
   assert.equal(layout.top, 0, 'Landing must not scroll past introductory material by script');
   assert.ok(layout.guide >= layout.height - 2 && layout.stage >= layout.height * 0.48 && layout.visible >= 1,
     label + ' must open with usable genealogy anchors above the guide ' + JSON.stringify(layout));
+  if (page.viewportSize().width >= 1440) {
+    await waitForTreeLayout(page, 'desktop');
+    const sizes = await overview.locator('[data-g09-anchor] > text:first-of-type').evaluateAll(nodes =>
+      nodes.map(node => parseFloat(getComputedStyle(node).fontSize) * node.getScreenCTM().a));
+    assert.equal(sizes.length, 10);
+    assert.ok(Math.min(...sizes) >= 12, 'Desktop names too small in the initial overview: ' + sizes.join(', '));
+  }
   await page.screenshot({ path: path.join(REPORT_DIR, label + '-tree-landing.png'), animations: 'disabled' });
 
   const svg = overview.locator('.g09-svg');
@@ -1923,6 +1940,45 @@ async function assertFamilyPaths(page, baseUrl, label) {
     assert.equal(new Set(options).size, options.length, 'Same-name people must have distinct reference labels');
     assert.equal(await choices.locator('option[value="' + id + '"]').count(), 0);
   };
+  // A generation count must unfold to the published people, with both
+  // endpoints and no shortcuts through spouses or legal parents.
+  await page.goto(baseUrl + '/rodosloviye/', { waitUntil: 'load' });
+  const portrait = page.viewportSize().width < 520;
+  const gaps = page.locator('[data-g09-gap]');
+  await waitForTreeLayout(page, portrait ? 'portrait' : 'desktop');
+  assert.equal(await gaps.count(), 3);
+  const links = [
+    ['adam', 'noah', 8, 'Адам', 'Ной'],
+    ['shem', 'abram', 8, 'Сим', 'Авраам'],
+    ['judah', 'david', 9, 'Иуда', 'Давид'],
+  ];
+  for (const [id, target, skipped, start, end] of links) {
+    // Closing a drawer also resizes the stage when its navigation rail returns.
+    if (id !== 'adam') await waitForTreeLayout(page, portrait ? 'portrait' : 'desktop');
+    const gap = page.locator('[data-g09-gap="' + id + '"]');
+    assert.match(await gap.getAttribute('aria-label'), new RegExp(skipped + ' поколений'));
+    const rect = await gap.boundingBox();
+    assert.ok(rect.height >= (portrait ? MIN_TOUCH_TARGET : 24), 'Generation control is too small');
+    if (portrait && id !== 'adam') continue;
+    if (portrait) await gap.tap();
+    else if (id === 'adam') await gap.click();
+    else await gap.press(id === 'shem' ? 'Enter' : 'Space');
+    await choices.waitFor();
+    assert.equal(await choices.inputValue(), target);
+    assert.equal(await steps.count(), skipped + 1);
+    assert.equal(await panel.locator('[data-path-kind="parent"]').count(), skipped + 1);
+    const names = (await steps.locator('strong').allTextContents()).map(text => text.split(' → '));
+    assert.ok(names[0][0].startsWith(start) && names.at(-1)[1].startsWith(end));
+    for (let i = 1; i < names.length; i++) assert.equal(names[i - 1][1], names[i][0]);
+    if (id === 'adam') {
+      const title = page.locator('.g09-topbar__titles strong');
+      assert.ok(await title.evaluate(el => el.scrollWidth <= el.clientWidth + 1), 'Atlas title is clipped');
+      await page.screenshot({ path: path.join(REPORT_DIR, label + '-generations.png'), animations: 'disabled' });
+    }
+    await page.locator('[data-genealogy-details] button[aria-label="Закрыть панель"]').click();
+    await panel.waitFor({ state: 'hidden' });
+    await page.waitForFunction(selector => document.activeElement?.matches(selector), '[data-g09-gap="' + id + '"]');
+  }
   await open('abram');
   await choices.selectOption('jacob');
   assert.deepEqual(await steps.locator('strong').allTextContents(), ['Авраам → Исаак', 'Исаак → Иаков']);
