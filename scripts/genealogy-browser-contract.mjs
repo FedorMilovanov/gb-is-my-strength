@@ -2788,16 +2788,41 @@ async function assertSpatialAtlasBrowserContract(browser, baseUrl, browserName =
       await page.evaluate(() => document.documentElement.classList.remove('dark'));
       await page.waitForTimeout(60);
 
-      // Pan mobile L0 canvas downward to bring Tribes 12 into the visible stage before tapping
-      const stageBox = await page.locator('[data-g09-stage]').boundingBox();
+      // Expanded generation controls change the distance to the tribes. Pan the
+      // canvas itself until the entire card is reachable, without page scrolling.
+      const tribes = page.locator('[data-g09-cluster-node="tribes-12"]');
+      const stageBox = await page.locator('[data-g09-stage] .g09-svg').evaluate(el => el.getBoundingClientRect().toJSON());
+      const tribesBox = () => tribes.locator(':scope > rect').evaluate(el => el.getBoundingClientRect().toJSON());
       assert.ok(stageBox, 'Missing mobile spatial stage');
-      await page.mouse.move(stageBox.x + 14, stageBox.y + stageBox.height * 0.72);
-      await page.mouse.down();
-      await page.mouse.move(stageBox.x + 14, stageBox.y + stageBox.height * 0.22, { steps: 6 });
-      await page.mouse.up();
-      await page.waitForTimeout(80);
-
-      await page.locator('[data-g09-cluster-node="tribes-12"]').click();
+      const center = stageBox.y + stageBox.height / 2;
+      const beforePan = await tribesBox();
+      assert.ok(beforePan && beforePan.y > center, 'Tribes must require a pan from the start');
+      const startScroll = await page.evaluate(() => scrollY);
+      for (let swipe = 0; swipe < 3; swipe++) {
+        const card = await tribesBox();
+        const distance = card.y + card.height / 2 - center;
+        if (distance <= 2) break;
+        const dy = Math.min(distance, stageBox.height * 0.6);
+        const x = stageBox.x + 14;
+        const y = stageBox.y + stageBox.height * 0.8;
+        await page.mouse.move(x, y);
+        await page.mouse.down();
+        await page.mouse.move(x, y - dy, { steps: 8 });
+        await page.mouse.up();
+        await page.waitForFunction(expected => {
+          const box = document.querySelector('[data-g09-cluster-node="tribes-12"] > rect').getBoundingClientRect();
+          return Math.abs(box.top - expected) < 3;
+        }, card.y - dy);
+      }
+      const target = await tribesBox();
+      assert.ok(Math.abs(target.y + target.height / 2 - center) < 3, 'Pan must center the tribes');
+      assert.equal(await page.evaluate(() => scrollY), startScroll, 'Page moved during in-tree pan');
+      assert.ok(await tribes.evaluate(node => {
+        const box = node.querySelector(':scope > rect').getBoundingClientRect();
+        return [0.2, 0.5, 0.8].every(y => node.contains(document.elementFromPoint(
+          box.left + box.width / 2, box.top + box.height * y)));
+      }), 'Global controls or footer cover the tribes after panning');
+      await page.touchscreen.tap(target.x + target.width / 2, target.y + target.height / 2);
       await page.waitForFunction(() =>
         document.querySelector('[data-g09-spatial]')?.getAttribute('data-g09-cluster') === 'tribes-12');
       assert.equal(await page.locator('[data-g09-tribe-son]').count(), 12);
