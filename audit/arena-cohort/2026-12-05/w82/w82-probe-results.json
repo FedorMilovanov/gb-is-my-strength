@@ -1,0 +1,698 @@
+{
+ "note": "A07 round 82 — independent probes over the production-like MAIN dist (Chromium 153, 390x844 unless stated).",
+ "resourceIntegrity": {
+  "routeCount": 116,
+  "badResponses": [],
+  "pageErrors": [],
+  "consoleErrors": [],
+  "failedRequests": [
+   {
+    "route": "/",
+    "url": "https://mc.yandex.ru/metrika/tag.js?id=108353327",
+    "err": "net::ERR_CONNECTION_CLOSED",
+    "routes": [
+     "/",
+     "/about/",
+     "/articles/",
+     "/articles/20-antisovetov-pastoru/",
+     "/articles/chto-bibliya-nazyvaet-serdcem/",
+     "/articles/diotrefy-nashego-vremeni/",
+     "/articles/dzhon-gill-chast-1-chelovek/",
+     "/articles/dzhon-gill-chast-2-uchenyi/",
+     "/articles/dzhon-gill-chast-3-nasledie/",
+     "/articles/dzhon-gill-chast-4-ekzeget/",
+     "/articles/dzhon-gill-istoricheskiy-kontekst/",
+     "/articles/dzhon-gill-spravochnik/",
+     "/articles/hermenevticheskaya-otsenka-hristotsentrichnoy-germenevtiki/",
+     "/articles/kak-hranit-serdce/",
+     "/articles/kak-menyaetsya-serdce/",
+     "/articles/kod-da-vinchi/",
+     "/articles/krajne-li-isporcheno-serdce/",
+     "/articles/myslennaya-zhizn-serdca/",
+     "/articles/novoe-serdce/",
+     "/articles/osvobozhdennoe-serdce/",
+     "/articles/religioznoe-serdce/",
+     "/articles/rimlyanam-7-veruyushchiy-ili-neveruyushchiy/",
+     "/articles/serdce-hrista-k-nemoshchnym/",
+     "/articles/serdce-i-duh/",
+     "/articles/serdce-i-iskushenie/",
+     "/articles/serdce-i-sokrovishche/",
+     "/articles/serdce-i-telo/",
+     "/articles/serdce-i-yazyk/",
+     "/articles/serdce-ne-v-odinochku/",
+     "/articles/serdce-pod-skorbyu/",
+     "/articles/serdce-spravochnik/",
+     "/articles/skrytye-idoly-serdca/",
+     "/articles/sovest-vnutrenniy-sud/",
+     "/articles/starye-dorozhki-serdca/",
+     "/articles/strah-bozhij-rabskij-ili-synovnij/",
+     "/articles/svoboda-vo-hriste/",
+     "/articles/tma-na-serdce/",
+     "/biografii/",
+     "/hard-texts/",
+     "/konfessii/",
+     "/konfessii/russkij-baptizm/",
+     "/nagornaya/",
+     "/nagornaya/chast-1/",
+     "/nagornaya/chast-2/",
+     "/nagornaya/chast-3/",
+     "/nagornaya/chast-4/",
+     "/nagornaya/chast-5/",
+     "/nagornaya/istochniki/",
+     "/nagornaya/nakhodki/",
+     "/nagornaya/seriya/",
+     "/pastor-series/"
+    ]
+   },
+   {
+    "route": "/articles/kod-da-vinchi/",
+    "url": "https://commons.wikimedia.org/wiki/Special:Redirect/file/Great_Isaiah_Scroll.jpg?width=900",
+    "err": "net::ERR_CONNECTION_CLOSED",
+    "routes": [
+     "/articles/kod-da-vinchi/"
+    ]
+   },
+   {
+    "route": "/articles/kod-da-vinchi/",
+    "url": "https://commons.wikimedia.org/wiki/Special:Redirect/file/Evangelio_de_Felipe_%C2%B7_Codex_II%2C_3_%C2%B7_Biblioteca_Copta_de_Nag_Hammadi.png?width=900",
+    "err": "net::ERR_CONNECTION_CLOSED",
+    "routes": [
+     "/articles/kod-da-vinchi/"
+    ]
+   },
+   {
+    "route": "/articles/kod-da-vinchi/",
+    "url": "https://commons.wikimedia.org/wiki/Special:Redirect/file/Nicaea_icon.jpg?width=800",
+    "err": "net::ERR_CONNECTION_CLOSED",
+    "routes": [
+     "/articles/kod-da-vinchi/"
+    ]
+   },
+   {
+    "route": "/articles/kod-da-vinchi/",
+    "url": "https://upload.wikimedia.org/wikipedia/commons/1/1b/Muratorian_Fragment.jpg",
+    "err": "net::ERR_CONNECTION_CLOSED",
+    "routes": [
+     "/articles/kod-da-vinchi/"
+    ]
+   },
+   {
+    "route": "/articles/kod-da-vinchi/",
+    "url": "https://commons.wikimedia.org/wiki/Special:Redirect/file/The_cave_of_Qumran_place_of_the_dead_Sea_Scrolls.JPG?width=600",
+    "err": "net::ERR_CONNECTION_CLOSED",
+    "routes": [
+     "/articles/kod-da-vinchi/"
+    ]
+   },
+   {
+    "route": "/articles/kod-da-vinchi/",
+    "url": "https://commons.wikimedia.org/wiki/Special:Redirect/file/El_Evangelio_de_Tom%C3%A1s-Gospel_of_Thomas-_Codex_II_Manuscritos_de_Nag_Hammadi-The_Nag_Hammadi_manuscripts.png?width=600",
+    "err": "net::ERR_CONNECTION_CLOSED",
+    "routes": [
+     "/articles/kod-da-vinchi/"
+    ]
+   },
+   {
+    "route": "/articles/kod-da-vinchi/",
+    "url": "https://upload.wikimedia.org/wikipedia/commons/thumb/2/24/Manchester%2C_John_Rylands_Library_Ms_Greek_P_457_%28Papyrus_52%29_recto_John_18%2C_31-33.jpg/960px-Manchester%2C_John_Rylands_Library_Ms_Greek_P_457_%28Papyrus_52%29_recto_John_18%2C_31-33.jpg",
+    "err": "net::ERR_CONNECTION_CLOSED",
+    "routes": [
+     "/articles/kod-da-vinchi/"
+    ]
+   },
+   {
+    "route": "/articles/kod-da-vinchi/",
+    "url": "https://commons.wikimedia.org/wiki/Special:Redirect/file/Leonardo_da_Vinci_%281452-1519%29_-_The_Last_Supper_%281495-1498%29.jpg?width=1200",
+    "err": "net::ERR_CONNECTION_CLOSED",
+    "routes": [
+     "/articles/kod-da-vinchi/"
+    ]
+   },
+   {
+    "route": "/articles/kod-da-vinchi/",
+    "url": "https://commons.wikimedia.org/wiki/Special:Redirect/file/Leonardo_da_Vinci_-_Saint_John_the_Baptist_C2RMF_retouched.jpg?width=480",
+    "err": "net::ERR_CONNECTION_CLOSED",
+    "routes": [
+     "/articles/kod-da-vinchi/"
+    ]
+   },
+   {
+    "route": "/articles/kod-da-vinchi/",
+    "url": "https://commons.wikimedia.org/wiki/Special:Redirect/file/Leonardo_da_Vinci_-_Angelo_Incarnato.jpg?width=480",
+    "err": "net::ERR_CONNECTION_CLOSED",
+    "routes": [
+     "/articles/kod-da-vinchi/"
+    ]
+   }
+  ]
+ },
+ "horizontalOverflow320_360": [],
+ "deepLinks390": {
+  "width": 390,
+  "sample": 842,
+  "findings": [
+   {
+    "key": "/articles/diotrefy-nashego-vremeni/#sources",
+    "status": "ok",
+    "top": 144,
+    "h": 2430,
+    "coveredTop": false,
+    "coveredMid": true,
+    "hitTop": "sources",
+    "fixedCover": [],
+    "scrollY": 26375
+   },
+   {
+    "key": "/articles/diotrefy-nashego-vremeni/#quiz",
+    "status": "ok",
+    "top": 144,
+    "h": 1825,
+    "coveredTop": false,
+    "coveredMid": true,
+    "hitTop": "quiz",
+    "fixedCover": [],
+    "scrollY": 28829
+   },
+   {
+    "key": "/articles/diotrefy-nashego-vremeni/#faithful-witness-under-pressure",
+    "status": "ok",
+    "top": 144,
+    "h": 43569,
+    "coveredTop": false,
+    "coveredMid": true,
+    "hitTop": "anti-kicker",
+    "fixedCover": [],
+    "scrollY": 31323
+   },
+   {
+    "key": "/articles/diotrefy-nashego-vremeni/#positive-board-comparator",
+    "status": "ok",
+    "top": 144,
+    "h": 1275,
+    "coveredTop": false,
+    "coveredMid": true,
+    "hitTop": "positive-board-comparator",
+    "fixedCover": [],
+    "scrollY": 51181
+   },
+   {
+    "key": "/articles/diotrefy-nashego-vremeni/#faithful-decision-ladder",
+    "status": "ok",
+    "top": 144,
+    "h": 1554,
+    "coveredTop": false,
+    "coveredMid": true,
+    "hitTop": "faithful-decision-ladder",
+    "fixedCover": [],
+    "scrollY": 68438
+   },
+   {
+    "key": "/articles/diotrefy-nashego-vremeni/#faithful-witness-sources",
+    "status": "ok",
+    "top": 144,
+    "h": 3577,
+    "coveredTop": false,
+    "coveredMid": true,
+    "hitTop": "faithful-witness-sources",
+    "fixedCover": [],
+    "scrollY": 70048
+   },
+   {
+    "key": "/articles/skrytye-idoly-serdca/#istochniki",
+    "status": "ok",
+    "top": 144,
+    "h": 1443,
+    "coveredTop": false,
+    "coveredMid": true,
+    "hitTop": "istochniki",
+    "fixedCover": [],
+    "scrollY": 11806
+   },
+   {
+    "key": "/articles/religioznoe-serdce/#istochniki",
+    "status": "ok",
+    "top": 144,
+    "h": 1536,
+    "coveredTop": false,
+    "coveredMid": true,
+    "hitTop": "istochniki",
+    "fixedCover": [],
+    "scrollY": 8707
+   },
+   {
+    "key": "/articles/sovest-vnutrenniy-sud/#istochniki",
+    "status": "ok",
+    "top": 144,
+    "h": 2017,
+    "coveredTop": false,
+    "coveredMid": true,
+    "hitTop": "istochniki",
+    "fixedCover": [],
+    "scrollY": 14647
+   },
+   {
+    "key": "/articles/myslennaya-zhizn-serdca/#istochniki",
+    "status": "ok",
+    "top": 144,
+    "h": 2086,
+    "coveredTop": false,
+    "coveredMid": true,
+    "hitTop": "istochniki",
+    "fixedCover": [],
+    "scrollY": 11933
+   },
+   {
+    "key": "/articles/starye-dorozhki-serdca/#istochniki",
+    "status": "ok",
+    "top": 144,
+    "h": 1872,
+    "coveredTop": false,
+    "coveredMid": true,
+    "hitTop": "istochniki",
+    "fixedCover": [],
+    "scrollY": 13451
+   },
+   {
+    "key": "/articles/rimlyanam-7-veruyushchiy-ili-neveruyushchiy/#istochniki",
+    "status": "ok",
+    "top": 144,
+    "h": 2524,
+    "coveredTop": false,
+    "coveredMid": true,
+    "hitTop": "istochniki",
+    "fixedCover": [],
+    "scrollY": 23089
+   },
+   {
+    "key": "/articles/serdce-i-yazyk/#istochniki",
+    "status": "ok",
+    "top": 144,
+    "h": 2062,
+    "coveredTop": false,
+    "coveredMid": true,
+    "hitTop": "istochniki",
+    "fixedCover": [],
+    "scrollY": 10858
+   },
+   {
+    "key": "/articles/serdce-i-telo/#istochniki",
+    "status": "ok",
+    "top": 144,
+    "h": 1518,
+    "coveredTop": false,
+    "coveredMid": true,
+    "hitTop": "istochniki",
+    "fixedCover": [],
+    "scrollY": 9524
+   },
+   {
+    "key": "/articles/serdce-i-sokrovishche/#istochniki",
+    "status": "ok",
+    "top": 144,
+    "h": 1820,
+    "coveredTop": false,
+    "coveredMid": true,
+    "hitTop": "istochniki",
+    "fixedCover": [],
+    "scrollY": 8586
+   },
+   {
+    "key": "/articles/tma-na-serdce/#istochniki",
+    "status": "ok",
+    "top": 144,
+    "h": 3388,
+    "coveredTop": false,
+    "coveredMid": true,
+    "hitTop": "istochniki",
+    "fixedCover": [],
+    "scrollY": 20589
+   },
+   {
+    "key": "/articles/serdce-pod-skorbyu/#istochniki",
+    "status": "ok",
+    "top": 144,
+    "h": 1745,
+    "coveredTop": false,
+    "coveredMid": true,
+    "hitTop": "istochniki",
+    "fixedCover": [],
+    "scrollY": 9709
+   },
+   {
+    "key": "/articles/novoe-serdce/#istochniki",
+    "status": "ok",
+    "top": 144,
+    "h": 1707,
+    "coveredTop": false,
+    "coveredMid": true,
+    "hitTop": "istochniki",
+    "fixedCover": [],
+    "scrollY": 15194
+   },
+   {
+    "key": "/articles/serdce-i-iskushenie/#istochniki",
+    "status": "ok",
+    "top": 144,
+    "h": 1915,
+    "coveredTop": false,
+    "coveredMid": true,
+    "hitTop": "istochniki",
+    "fixedCover": [],
+    "scrollY": 11189
+   },
+   {
+    "key": "/articles/kak-hranit-serdce/#istochniki",
+    "status": "ok",
+    "top": 144,
+    "h": 1944,
+    "coveredTop": false,
+    "coveredMid": true,
+    "hitTop": "istochniki",
+    "fixedCover": [],
+    "scrollY": 9156
+   },
+   {
+    "key": "/articles/serdce-i-duh/#istochniki",
+    "status": "ok",
+    "top": 144,
+    "h": 2219,
+    "coveredTop": false,
+    "coveredMid": true,
+    "hitTop": "istochniki",
+    "fixedCover": [],
+    "scrollY": 20587
+   },
+   {
+    "key": "/articles/serdce-ne-v-odinochku/#istochniki",
+    "status": "ok",
+    "top": 144,
+    "h": 1795,
+    "coveredTop": false,
+    "coveredMid": true,
+    "hitTop": "istochniki",
+    "fixedCover": [],
+    "scrollY": 9541
+   },
+   {
+    "key": "/articles/serdce-hrista-k-nemoshchnym/#istochniki",
+    "status": "ok",
+    "top": 144,
+    "h": 4775,
+    "coveredTop": false,
+    "coveredMid": true,
+    "hitTop": "istochniki",
+    "fixedCover": [],
+    "scrollY": 27128
+   },
+   {
+    "key": "/articles/osvobozhdennoe-serdce/#istochniki",
+    "status": "ok",
+    "top": 144,
+    "h": 1398,
+    "coveredTop": false,
+    "coveredMid": true,
+    "hitTop": "istochniki",
+    "fixedCover": [],
+    "scrollY": 8654
+   },
+   {
+    "key": "/articles/dzhon-gill-chast-4-ekzeget/#sec-sources",
+    "status": "ok",
+    "top": 144,
+    "h": 1618,
+    "coveredTop": false,
+    "coveredMid": true,
+    "hitTop": "sec-sources",
+    "fixedCover": [],
+    "scrollY": 22267
+   },
+   {
+    "key": "/biografii/#dzhon-gill-series",
+    "status": "ok",
+    "top": 0,
+    "h": 1662,
+    "coveredTop": true,
+    "coveredMid": false,
+    "hitTop": "mcp-top",
+    "fixedCover": [
+     "mcp-top@53:z1000"
+    ],
+    "scrollY": 763
+   },
+   {
+    "key": "/articles/podrostok-za-kadrom-roditelyam-posle-razoblacheniya/#urovni-trebovaniy",
+    "status": "ok",
+    "top": 144,
+    "h": 0,
+    "coveredTop": false,
+    "coveredMid": true,
+    "hitTop": "article-content",
+    "fixedCover": [],
+    "scrollY": 35593
+   },
+   {
+    "key": "/articles/podrostok-za-kadrom-roditelyam-posle-razoblacheniya/#bog-daet-serdce",
+    "status": "ok",
+    "top": 144,
+    "h": 0,
+    "coveredTop": false,
+    "coveredMid": true,
+    "hitTop": "article-content",
+    "fixedCover": [],
+    "scrollY": 48236
+   },
+   {
+    "key": "/articles/steven-lawson-samoobman-i-publichnyy-golos/#lawson-letter-november-2026",
+    "status": "ok",
+    "top": 144,
+    "h": 3794,
+    "coveredTop": false,
+    "coveredMid": true,
+    "hitTop": "gb-heading-name-lawsonLetter2026Title",
+    "fixedCover": [],
+    "scrollY": 44889
+   }
+  ]
+ },
+ "touchTargetsSummary": {
+  "routes": 116,
+  "smallTargets": 3097,
+  "signatures": 435,
+  "top": [
+   {
+    "tag": "A",
+    "cls": "skip-link",
+    "size": "198x34",
+    "routes": 91,
+    "sample": [
+     "/",
+     "/about/",
+     "/articles/"
+    ]
+   },
+   {
+    "tag": "A",
+    "cls": "heading-anchor",
+    "size": "28x28",
+    "routes": 74,
+    "sample": [
+     "/articles/20-antisovetov-pastoru/",
+     "/articles/anatomiya-padeniya-pyat-stadiy/",
+     "/articles/cerkovnaya-disciplina-vlast-granicy-zashchita/"
+    ]
+   },
+   {
+    "tag": "ABBR",
+    "cls": "gterm",
+    "size": "100x22",
+    "routes": 24,
+    "sample": [
+     "/articles/anatomiya-padeniya-pyat-stadiy/",
+     "/articles/dzhon-gill-chast-1-chelovek/",
+     "/articles/dzhon-gill-chast-2-uchenyi/"
+    ]
+   },
+   {
+    "tag": "A",
+    "cls": "gb-accuracy-btn.gb-accuracy-btn--email",
+    "size": "229x40",
+    "routes": 23,
+    "sample": [
+     "/articles/chto-bibliya-nazyvaet-serdcem/",
+     "/articles/kak-hranit-serdce/",
+     "/articles/kak-menyaetsya-serdce/"
+    ]
+   },
+   {
+    "tag": "A",
+    "cls": "gb-accuracy-btn.gb-accuracy-btn--tg",
+    "size": "229x40",
+    "routes": 23,
+    "sample": [
+     "/articles/chto-bibliya-nazyvaet-serdcem/",
+     "/articles/kak-hranit-serdce/",
+     "/articles/kak-menyaetsya-serdce/"
+    ]
+   },
+   {
+    "tag": "A",
+    "cls": "related-articles__link",
+    "size": "177x38",
+    "routes": 16,
+    "sample": [
+     "/articles/chto-bibliya-nazyvaet-serdcem/",
+     "/articles/kak-menyaetsya-serdce/",
+     "/articles/myslennaya-zhizn-serdca/"
+    ]
+   },
+   {
+    "tag": "BUTTON",
+    "cls": "mobile-btoc-section",
+    "size": "143x37",
+    "routes": 15,
+    "sample": [
+     "/articles/anatomiya-padeniya-pyat-stadiy/",
+     "/articles/cerkovnaya-disciplina-vlast-granicy-zashchita/",
+     "/articles/otreklis-ot-hrista-istoriya-cerkvi/"
+    ]
+   },
+   {
+    "tag": "ABBR",
+    "cls": "gterm",
+    "size": "88x22",
+    "routes": 15,
+    "sample": [
+     "/articles/dzhon-gill-chast-2-uchenyi/",
+     "/articles/hermenevticheskaya-otsenka-hristotsentrichnoy-germenevtiki/",
+     "/articles/kak-hranit-serdce/"
+    ]
+   },
+   {
+    "tag": "ABBR",
+    "cls": "gterm",
+    "size": "104x22",
+    "routes": 13,
+    "sample": [
+     "/articles/dzhon-gill-chast-2-uchenyi/",
+     "/articles/dzhon-gill-chast-3-nasledie/",
+     "/articles/dzhon-gill-chast-4-ekzeget/"
+    ]
+   },
+   {
+    "tag": "ABBR",
+    "cls": "gterm",
+    "size": "46x22",
+    "routes": 12,
+    "sample": [
+     "/articles/chto-bibliya-nazyvaet-serdcem/",
+     "/articles/kak-hranit-serdce/",
+     "/articles/lot-i-sodom/"
+    ]
+   },
+   {
+    "tag": "ABBR",
+    "cls": "gterm",
+    "size": "48x22",
+    "routes": 11,
+    "sample": [
+     "/articles/hermenevticheskaya-otsenka-hristotsentrichnoy-germenevtiki/",
+     "/articles/kod-da-vinchi/",
+     "/articles/krajne-li-isporcheno-serdce/"
+    ]
+   },
+   {
+    "tag": "ABBR",
+    "cls": "gterm",
+    "size": "108x22",
+    "routes": 10,
+    "sample": [
+     "/articles/chto-bibliya-nazyvaet-serdcem/",
+     "/articles/diotrefy-nashego-vremeni/",
+     "/articles/hermenevticheskaya-otsenka-hristotsentrichnoy-germenevtiki/"
+    ]
+   }
+  ]
+ },
+ "headingBefore": {
+  "updates": {
+   "outline": [
+    1,
+    3,
+    3
+   ],
+   "skips": [
+    "1->3"
+   ],
+   "sectionLabelledby": null,
+   "sectionAriaLabel": "Опубликованные обновления"
+  },
+  "home": {
+   "outline": [
+    1,
+    2,
+    2,
+    2,
+    2,
+    2,
+    3,
+    3
+   ],
+   "skips": [],
+   "slidesWithGroupRole": 2,
+   "slides": 2
+  }
+ },
+ "headingAfter": {
+  "updates": {
+   "outline": [
+    1,
+    2,
+    3,
+    3
+   ],
+   "skips": [],
+   "sectionLabelledby": "updates-archive-title",
+   "sectionAriaLabel": null
+  },
+  "home": {
+   "outline": [
+    1,
+    2,
+    2,
+    2,
+    2,
+    2,
+    3,
+    3
+   ],
+   "skips": [],
+   "slidesWithGroupRole": 0,
+   "slides": 2
+  }
+ },
+ "smokeBefore": "ARCHIVE BROWSER FAIL: home-390 semantics slide role is valid for <article>: {\"role\":\"group\",\"tag\":\"article\",\"roledescription\":\"слайд\",\"allowed\":false}",
+ "smokeAfter": "EDITORIAL ARCHIVE BROWSER: PASS (1894 assertions; profiles={\"viewportRoute\":12,\"breakpoint\":2,\"noJsArchive\":2,\"noJsCatalog\":2,\"catalogFilter\":8,\"touch\":4,\"semantics\":4})",
+ "pixelParity": [
+  {
+   "width": 390,
+   "route": "/",
+   "identical": true,
+   "note": "repeat-verified: 3x main and 2x lane renders share one hash 1240bc5142ec4d3b"
+  },
+  {
+   "width": 390,
+   "route": "/updates/",
+   "identical": true
+  },
+  {
+   "width": 1280,
+   "route": "/",
+   "identical": true
+  },
+  {
+   "width": 1280,
+   "route": "/updates/",
+   "identical": true
+  }
+ ]
+}
