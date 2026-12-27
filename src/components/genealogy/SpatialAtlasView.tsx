@@ -2148,7 +2148,7 @@ export function SpatialAtlasView({
                       const x2 = isLandscapeStage ? to.x : spineX;
                       const y2 = isLandscapeStage ? to.y + to.h / 2 : to.y;
                       const labelX = isLandscapeStage ? (x1 + x2) / 2 : isCompactStage ? -34 : 0;
-                      const labelY = isLandscapeStage ? (y1 + y2) / 2 : isCompactStage ? to.y - 16 : (y1 + y2) / 2;
+                      const labelY = isCompactStage ? to.y - 33 : (y1 + y2) / 2;
                       const interactiveLegal = Boolean(legalFinalRelation);
 
                       return (
@@ -2205,23 +2205,24 @@ export function SpatialAtlasView({
                             <g transform={`translate(${labelX}, ${labelY})`}>
                               <rect
                                 x="-76"
-                                y="-12"
+                                y="-26"
                                 width="152"
-                                height="24"
-                                rx="12"
+                                height="52"
+                                rx="16"
                                 fill={palette.cardTop}
                                 stroke={palette.matthew}
                                 strokeWidth="1.4"
                               />
                               <text
                                 x="0"
-                                y="4"
+                                y="-4"
                                 textAnchor="middle"
                                 fill={palette.matthew}
-                                fontSize="12"
+                                fontSize="17"
                                 fontWeight="700"
                               >
-                                {seg.note}
+                                <tspan x="0">… → Иосиф</tspan>
+                                <tspan x="0" dy="19" fontSize="13">{seg.note}</tspan>
                               </text>
                             </g>
                           )}

@@ -2185,6 +2185,8 @@ async function assertSpatialAtlasBrowserContract(browser, baseUrl, browserName =
       assert.equal(await page.locator('[data-g09-cluster-node]').count(), 10, 'Spatial L0 must render 10 populated cluster nodes');
       assert.equal(await page.locator('[data-g09-spine-segment]').count(), 9, 'Spatial L0 must render 9 typed spine segments');
       assert.equal(await page.locator('[data-g09-legal-spine="solomon-jesus"]').count(), 1, 'Spatial L0 must mark Solomon->Jesus legal spine');
+      assert.deepEqual(await page.locator('[data-g09-legal-spine] text tspan').allTextContents(),
+        ['… → Иосиф', 'по закону · Мф 1:16'], 'The overview must name Joseph and show the gap after Solomon');
       assert.equal(await page.locator('[data-g09-era]').count(), 6, 'Spatial L0 must render 6 eras');
 
       // Accessibility semantics: SVG scene must expose interactive buttons (not role="img")
@@ -2624,14 +2626,26 @@ async function assertSpatialAtlasBrowserContract(browser, baseUrl, browserName =
       await page.locator('[data-g09-scene="l1-abraham-family"]').waitFor({ state: 'visible' });
       assert.equal(await page.locator('[data-g09-spatial]').getAttribute('data-g09-level'), 'l1');
       assert.equal(await page.locator('[data-g09-spatial]').getAttribute('data-g09-cluster'), 'abraham-descendants');
+      // The scene mounts before the React effect replaces the legacy URL.
+      // Require the canonical address AND matching navigation state after hydration.
+      await page.waitForURL(url => url.searchParams.get('cluster') === 'abraham-descendants', { timeout: 3500 });
       assert.equal(new URL(page.url()).searchParams.get('cluster'), 'abraham-descendants');
+      assert.equal(await page.evaluate(() => history.state?.nav?.clusterId), 'abraham-descendants');
 
       // Browser history Back/Forward + Reload preservation
       await page.locator('[data-g09-back]').click();
       await page.waitForFunction(() =>
         document.querySelector('[data-g09-spatial]')?.getAttribute('data-g09-level') === 'l0');
       assert.equal(new URL(page.url()).searchParams.get('cluster'), null);
-      await page.locator('[data-g09-cluster-node="tribes-12"]').click();
+      // Firefox may report a transformed SVG group's unscaled center. Hit the painted card.
+      const tribesPoint = await page.locator('[data-g09-cluster-node="tribes-12"]').evaluate(node => {
+        const rect = node.querySelector(':scope > rect').getBoundingClientRect();
+        const x = rect.left + rect.width / 2;
+        const y = rect.top + rect.height / 2;
+        return { x, y, ownsHit: node.contains(document.elementFromPoint(x, y)) };
+      });
+      assert.ok(tribesPoint.ownsHit, '12 tribes card must own the hit after leaving the Abraham deep link');
+      await page.mouse.click(tribesPoint.x, tribesPoint.y);
       await page.waitForFunction(() =>
         document.querySelector('[data-g09-spatial]')?.getAttribute('data-g09-cluster') === 'tribes-12');
       assert.equal(new URL(page.url()).searchParams.get('cluster'), 'tribes-12');

@@ -465,10 +465,8 @@ export function resolveSpatialScene(
       cursorY += ch + 14;
     }
     // Reserve room between the last branch and the next anchor for a touch target.
-    if (SPINE_SEGMENTS.some(segment => segment.fromId === def.id && segment.kind === 'multi-gen')) {
+    if (SPINE_SEGMENTS.some(segment => segment.fromId === def.id && segment.kind !== 'direct')) {
       cursorY += 52;
-    } else if (def.id === 'solomon') {
-      cursorY += 28;
     } else {
       cursorY += 12;
     }
