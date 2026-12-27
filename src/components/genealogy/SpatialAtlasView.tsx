@@ -3845,7 +3845,7 @@ export function SpatialAtlasView({
               <span className="g09-nav-label">Быстрые переходы</span>
               <div className="g09-quick-links">
                 <button type="button" className="g09-quick-btn" onClick={handleResetOverview}>
-                  <span>От Адама до Христа (L0)</span>
+                  <span>Всё древо</span>
                   <small>→</small>
                 </button>
                 {['tribes-12', 'abraham-descendants', 'house-of-david', 'matthew-1', 'luke-3'].map(cid => {

@@ -2399,6 +2399,12 @@ async function assertSpatialAtlasBrowserContract(browser, baseUrl, browserName =
           anchorOutsideStage,
         };
       });
+      const breaks = await page.locator('#genealogy-tree').evaluate(el => {
+        const style = getComputedStyle(el);
+        return [style.breakBefore, style.breakAfter];
+      });
+      assert.notEqual(breaks[0], 'page', 'The site masthead must stay on the atlas sheet');
+      assert.equal(breaks[1], 'page', 'The reading guide must follow the atlas on a fresh sheet');
       assert.equal(printState.hiddenOk, true, 'Print media must hide spatial interactive controls and theme toggle');
       assert.ok(printState.svgW >= 500 && printState.svgH >= 400,
         `Print vector SVG stage unexpectedly small: ${JSON.stringify(printState)}`);

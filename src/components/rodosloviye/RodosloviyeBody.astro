@@ -65,7 +65,7 @@ import { assetUrl } from '@/lib/asset-version';
         <article class="genealogy-entry-card">
           <span class="genealogy-entry-card__index" aria-hidden="true">01</span>
           <h3>Исследовать</h3>
-          <p>Найдите человека по имени или выберите эпоху. Нажмите на имя в обзоре, чтобы раскрыть ветвь.</p>
+          <p>Выберите эпоху или найдите имя. В карточке нажмите «Как связаны два человека?» и выберите второе имя.</p>
           <a href="#genealogy-tree">Открыть древо <span aria-hidden="true">→</span></a>
         </article>
         <article class="genealogy-entry-card">
@@ -77,7 +77,7 @@ import { assetUrl } from '@/lib/asset-version';
         <article class="genealogy-entry-card">
           <span class="genealogy-entry-card__index" aria-hidden="true">03</span>
           <h3>Проверить основание</h3>
-          <p>Нажимайте прямые линии или раздел «Связи» в карточке человека, чтобы увидеть тип и статус доказательства.</p>
+          <p>Откройте связь в карточке человека. В ней указаны тип родства, источники и статус проверки.</p>
           <a href="#genealogy-methodology">Понять статусы <span aria-hidden="true">→</span></a>
         </article>
       </div>
@@ -106,7 +106,7 @@ import { assetUrl } from '@/lib/asset-version';
         <article>
           <span class="genealogy-methodology__mark" data-state="pending" aria-hidden="true"></span>
           <h3>На проверке</h3>
-          <p>Курированная связь может оставаться в схеме, но relation-level ссылки не считаются подтверждёнными до редакционной проверки.</p>
+          <p>Связь показана в схеме. Редакторы ещё проверяют, какие отрывки Писания её подтверждают.</p>
         </article>
       </div>
       <p class="genealogy-methodology__note">
@@ -360,6 +360,24 @@ import { assetUrl } from '@/lib/asset-version';
         justify-content: center;
         text-align: center;
       }
+    }
+    @media print {
+      .genealogy-guide { width: 100%; padding: 0; }
+      .genealogy-hero, .genealogy-entry-card, .genealogy-methodology__grid article {
+        padding: 10pt;
+        box-shadow: none;
+        break-inside: avoid;
+      }
+      .genealogy-entry, .genealogy-methodology { margin-top: 16pt; }
+      .genealogy-entry__grid, .genealogy-methodology__grid {
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+        gap: 8pt;
+        margin-top: 10pt;
+      }
+      .genealogy-methodology { break-inside: avoid; }
+      .genealogy-plate, .genealogy-hero__actions, .genealogy-entry-card a { display: none; }
+      .genealogy-hero { display: block; }
+      .genealogy-hero h1 { max-width: none; font-size: 24pt; }
     }
   </style>
   <script is:inline>
