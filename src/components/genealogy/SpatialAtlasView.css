@@ -36,6 +36,9 @@ html:has([data-g09-spatial]) {
 }
 
 .g09-topbar__brand {
+  min-height: 44px;
+  color: inherit;
+  text-decoration: none;
   display: flex;
   align-items: center;
   gap: 10px;

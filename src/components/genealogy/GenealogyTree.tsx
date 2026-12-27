@@ -127,24 +127,28 @@ function GenealogyTreeContent({ persons, eras, relations = [] }: GenealogyTreePr
   const spatialReturnFocusRef = useRef<(HTMLElement | SVGElement) | null>(null);
   const [spatialNavTarget, setSpatialNavTarget] = useState<{ id: string; seq: number } | null>(null);
   const [tourIndex, setTourIndex] = useState(-1);
-  const [atlasMode, setAtlasMode] = useState<'classic' | 'spatial'>('classic');
-
-  useEffect(() => {
-    if (typeof window === 'undefined') return;
+  const [atlasMode, setAtlasMode] = useState<'classic' | 'spatial'>(() => {
+    if (typeof window === 'undefined') return 'spatial';
     const params = new URLSearchParams(window.location.search);
-    if (params.get('atlas') === 'svg' || resolveInitialClusterId(params.get('cluster'))) {
-      setAtlasMode('spatial');
-    }
-  }, []);
+    return params.get('atlas') === 'classic' && !resolveInitialClusterId(params.get('cluster')) && !params.has('person')
+      ? 'classic' : 'spatial';
+  });
 
   const switchAtlasMode = useCallback((nextMode: 'classic' | 'spatial') => {
+    setSelected(null);
+    setSelectedRelation(null);
+    setRelationReturnFocusId(null);
+    setKeyboardTarget(null);
+    setSpatialNavTarget(null);
+    setTourIndex(-1);
     setAtlasMode(nextMode);
     if (typeof window !== 'undefined') {
       const url = new URL(window.location.href);
       if (nextMode === 'spatial') {
         url.searchParams.set('atlas', 'svg');
       } else {
-        url.searchParams.delete('atlas');
+        url.searchParams.set('atlas', 'classic');
+        url.searchParams.delete('person');
         url.searchParams.delete('cluster');
       }
       window.history.replaceState({}, '', url.toString());
@@ -225,9 +229,10 @@ function GenealogyTreeContent({ persons, eras, relations = [] }: GenealogyTreePr
     return () => {
       observer.disconnect();
       if (resizeFrame !== null) cancelAnimationFrame(resizeFrame);
+      rfInstance.current = null;
       motion.removeEventListener('change', updateMotion);
     };
-  }, []);
+  }, [atlasMode]);
 
   const fitOverview = useCallback(() => {
     const ids = overviewIds(laidNodes);

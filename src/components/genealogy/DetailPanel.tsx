@@ -10,6 +10,20 @@ import { memo, useEffect, useRef } from 'react';
 import type { Person, RuntimeGenealogyRelation } from './types';
 import { getLineStyle, ERA_META, ROLE_LABELS } from './theme';
 
+// Only link to points in the published map routes. Match runtime IDs, never
+// names (e.g. jacob and jacob_mt represent different people).
+const familyPlaces = new Map<string, [string, string, string]>([
+  ['terah', ['avraam', 'ur', 'Ур Халдейский · путь семьи Фарры']],
+  ['abram', ['avraam', 'hebron', 'Хеврон · Авраам у дубравы Мамре']],
+  ['sarah', ['avraam', 'egypt', 'Египет · Аврам и Сара']],
+  ['isaac', ['avraam', 'lahairoi', 'Беэр-лахай-рои · Исаак и Ревекка']],
+  ['rebekah', ['avraam', 'lahairoi', 'Беэр-лахай-рои · встреча с Исааком']],
+  ['jacob', ['avraam', 'harran', 'Харран · путь к Лавану']],
+  ['moses', ['ishod', 'sinai', 'Синай · заключение завета']],
+  ['aaron', ['ishod', 'aaron_mount', 'Гора Ор · смерть Аарона']],
+  ['miriam', ['ishod', 'kadesh_barnea', 'Кадеш · смерть Мариам']],
+]);
+
 interface DetailPanelProps {
   person: Person | null;
   relations?: RuntimeGenealogyRelation[];
@@ -58,6 +72,7 @@ function DetailPanelComponent({ person, relations = [], persons = [], onInspectR
   const panel = useRef<HTMLElement | null>(null);
   useEffect(() => {
     if (!person || !panel.current) return;
+    panel.current.scrollTop = 0;
     const btn = panel.current.querySelector<HTMLButtonElement>('button');
     const rect = (btn ?? panel.current).getBoundingClientRect();
     if (rect.top < 0 || rect.bottom > window.innerHeight) {
@@ -67,6 +82,7 @@ function DetailPanelComponent({ person, relations = [], persons = [], onInspectR
   }, [person?.id]);
   if (!person) return null;
 
+  const place = familyPlaces.get(person.id);
   const ls = getLineStyle(person.lineage);
   const era = person.era ? ERA_META[person.era] : null;
   const chron = person.chronology?.mt;
@@ -227,14 +243,6 @@ function DetailPanelComponent({ person, relations = [], persons = [], onInspectR
         </div>
       )}
 
-      {/* Significance */}
-      {person.significance && (
-        <div style={{ marginTop: '14px' }}>
-          <div style={{ fontSize: '10px', textTransform: 'uppercase', letterSpacing: '0.1em', color: 'var(--genealogy-muted)', marginBottom: '6px' }}>Значение</div>
-          <p style={{ color: 'var(--genealogy-section-text)', fontSize: '13.5px', lineHeight: 1.55, margin: 0 }}>{person.significance}</p>
-        </div>
-      )}
-
       {/* Disputed callout */}
       {person.disputed && (
         <div style={{
@@ -278,6 +286,22 @@ function DetailPanelComponent({ person, relations = [], persons = [], onInspectR
             ))}
           </div>
         </section>
+      )}
+
+      {place && (
+        <a className="genealogy-family-map" data-genealogy-map={person.id}
+          href={`/karty/${place[0]}/?place=${place[1]}`} target="_blank" rel="noopener">
+          <span>{place[2]}</span>
+          <small>Открыть на карте в новой вкладке ↗</small>
+        </a>
+      )}
+
+      {/* Significance */}
+      {person.significance && (
+        <div style={{ marginTop: '14px' }}>
+          <div style={{ fontSize: '10px', textTransform: 'uppercase', letterSpacing: '0.1em', color: 'var(--genealogy-muted)', marginBottom: '6px' }}>Значение</div>
+          <p style={{ color: 'var(--genealogy-section-text)', fontSize: '13.5px', lineHeight: 1.55, margin: 0 }}>{person.significance}</p>
+        </div>
       )}
 
       {personRelations.length > 0 && (

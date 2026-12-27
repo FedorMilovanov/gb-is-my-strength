@@ -56,11 +56,7 @@ const mobileChrome = mobileChromeFor('/rodosloviye/');
     {mobileChrome?.enabled && mobileChrome.mount === 'registry' && mobileChrome.engine === 'page' && (
       <MobileChromePage backHref={mobileChrome.backHref ?? '/'} homeHref="../" />
     )}
-    <RodosloviyeBody />
-    {/* Атлас — отдельный регион страницы: он живёт во всю ширину вьюпорта
-        (100dvh-канвас), поэтому не может быть вложен в width-контейнер main.
-        Именованный <section> даёт ориентир, внутри которого лежат панели
-        атласа (toolbar/navigation/status), — иначе axe: region. */}
+    <main id="main-content" class="genealogy-department">
     <section aria-label="Интерактивный атлас родословия">
     <div id="genealogy-tree" class="genealogy-interactive-wrap">
       <GenealogyTree client:only="react" persons={persons} eras={eras} relations={relationEvidence}>
@@ -82,8 +78,12 @@ const mobileChrome = mobileChromeFor('/rodosloviye/');
       </GenealogyTree>
     </div>
     </section>
+    <RodosloviyeBody />
+    </main>
 
     <style>
+      .genealogy-department { width: 100%; max-width: none; margin: 0; padding: 0; }
+
       .genealogy-interactive-wrap {
         width: 100%;
         height: 100dvh;

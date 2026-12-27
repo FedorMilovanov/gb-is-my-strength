@@ -270,6 +270,25 @@ html.dark .genealogy-app {
 
 .genealogy-details { position: absolute; top: 0; right: 0; bottom: 0; width: min(380px, 100%); }
 .genealogy-family { margin-top: 16px; }
+.genealogy-family-map {
+  display: grid;
+  align-content: center;
+  min-height: 48px;
+  margin-top: 14px;
+  padding: 10px 14px;
+  gap: 4px;
+  background: var(--genealogy-soft-surface);
+  border-inline-start: 3px solid var(--genealogy-gold);
+  color: var(--genealogy-text);
+  font-weight: 600;
+  line-height: 1.4;
+  text-decoration: none;
+}
+.genealogy-family-map small { color: var(--genealogy-section-text); font-size: 12px; }
+.genealogy-family-map:hover, .genealogy-family-map:focus-visible {
+  background: var(--genealogy-active-bg);
+  text-decoration: underline;
+}
 .genealogy-family__title,
 .genealogy-person-relations__title {
   margin-bottom: 7px;

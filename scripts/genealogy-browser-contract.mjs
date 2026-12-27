@@ -1572,7 +1572,7 @@ async function runIsolatedInteractionPhase(browserName, browserType, baseUrl, vi
   page.on('pageerror', (error) => pageErrors.push(`[${phaseName}] ${String(error?.stack || error)}`));
 
   try {
-    const response = await page.goto(`${baseUrl}/rodosloviye/`, { waitUntil: 'networkidle' });
+    const response = await page.goto(`${baseUrl}/rodosloviye/?atlas=classic`, { waitUntil: 'networkidle' });
     assert.ok(response?.ok(),
       `${browserName} ${viewport.width}x${viewport.height}: isolated ${phaseName} witness did not load successfully`);
     await installMutationFixture(page);
@@ -1623,6 +1623,55 @@ async function runFocusInteractionsInFreshBrowser(browserName, browserType, base
   return [focus, legalRelations];
 }
 
+async function assertTreeLanding(page, label) {
+  const overview = page.locator('[data-g09-spatial]');
+  await overview.waitFor({ state: 'visible' });
+  assert.equal(await overview.getAttribute('data-g09-level'), 'l0');
+  assert.equal(await overview.locator('[data-g09-anchor]').count(), 10);
+  assert.equal(await overview.locator('[data-g09-cluster-node]').count(), 10);
+  assert.equal(new URL(page.url()).searchParams.has('atlas'), false, 'Public overview must not need a mode parameter');
+  const layout = await page.evaluate(() => {
+    const svg = document.querySelector('.g09-svg').getBoundingClientRect();
+    const visible = [...document.querySelectorAll('[data-g09-anchor]')].filter(el => {
+      const r = el.getBoundingClientRect();
+      const x = r.x + r.width / 2, y = r.y + r.height / 2;
+      return el.contains(document.elementFromPoint(x, y));
+    });
+    return { top: scrollY, height: innerHeight, stage: svg.height, visible: visible.length,
+      guide: document.getElementById('genealogy-guide').getBoundingClientRect().top };
+  });
+  assert.equal(layout.top, 0, 'Landing must not scroll past introductory material by script');
+  assert.ok(layout.guide >= layout.height - 2 && layout.stage >= layout.height * 0.48 && layout.visible >= 1,
+    label + ' must open with usable genealogy anchors above the guide ' + JSON.stringify(layout));
+  await page.screenshot({ path: path.join(REPORT_DIR, label + '-tree-landing.png'), animations: 'disabled' });
+
+  const svg = overview.locator('.g09-svg');
+  const before = await svg.evaluate(el => history.state.camera);
+  const box = await svg.boundingBox();
+  const x = Math.round(box.x + box.width / 2), y = Math.round(box.y + box.height / 2);
+  const touch = (type, pointerId, clientX) =>
+    svg.dispatchEvent(type, { pointerType: 'touch', pointerId, clientX, clientY: y, bubbles: true });
+  await touch('pointerdown', 11, x - 40);
+  await touch('pointerdown', 12, x + 40);
+  await touch('pointermove', 12, x + 80);
+  await page.waitForFunction(z => Math.abs(history.state.camera.zoom - z * 1.5) < 0.001, before.zoom);
+  const after = await svg.evaluate(el => history.state.camera);
+  const px = x - box.x, py = y - box.y;
+  assert.ok(Math.abs((px - before.x) * 1.5 + after.x - px - 20) < 1, 'Pinch slipped horizontally');
+  assert.ok(Math.abs((py - before.y) * 1.5 + after.y - py) < 1, 'Pinch slipped vertically');
+  await touch('pointerup', 12, x + 80);
+  await touch('pointermove', 11, x - 28);
+  await touch('pointercancel', 11, x - 28);
+  await touch('pointermove', 11, x + 20);
+  await page.waitForFunction(prev => Math.abs(history.state.camera.x - prev.x - 12) < 0.01, after);
+  assert.equal(await overview.getAttribute('data-g09-level'), 'l0', 'Pinch opened a card');
+  await svg.press('0');
+  await page.waitForFunction(prev => history.state.camera.zoom === prev.zoom, before);
+  await overview.locator('[data-g09-exit-spatial]').click();
+  await page.locator('[data-genealogy-atlas-toggle]').waitFor({ state: 'visible' });
+  assert.equal(new URL(page.url()).searchParams.get('atlas'), 'classic');
+}
+
 async function runViewport(browserName, browser, baseUrl, viewport, { skipFocus = false } = {}) {
   const touch = viewport.width <= 430;
   const context = await browser.newContext({
@@ -1640,6 +1689,8 @@ async function runViewport(browserName, browser, baseUrl, viewport, { skipFocus 
   try {
     const response = await page.goto(`${baseUrl}/rodosloviye/`, { waitUntil: 'networkidle' });
     assert.ok(response?.ok(), `${browserName} ${viewport.width}x${viewport.height}: /rodosloviye/ did not load successfully`);
+    phase = 'tree-landing';
+    await assertTreeLanding(page, browserName + '-' + viewportToken(viewport));
     await installMutationFixture(page);
 
     phase = 'department-shell';
@@ -2007,6 +2058,7 @@ async function assertSpatialAtlasBrowserContract(browser, baseUrl, browserName =
       await page.goto(`${baseUrl}/rodosloviye/`, { waitUntil: 'load' });
       const app = page.locator('[data-genealogy-app]');
       await app.waitFor({ state: 'visible' });
+      await assertTreeLanding(page, shotPrefix + 'desktop');
       assert.equal(await app.getAttribute('data-genealogy-atlas-mode'), 'classic');
 
       await page.locator('[data-genealogy-atlas-toggle]').click();
@@ -2146,6 +2198,10 @@ async function assertSpatialAtlasBrowserContract(browser, baseUrl, browserName =
       assert.equal(await spatial.getAttribute('data-g09-scene-level'), 'l0');
       assert.equal(new URL(page.url()).searchParams.get('person'), 'abram',
         'L0 -> L2 must add the selected person to the browser history URL');
+      const map = page.locator('[data-genealogy-map="abram"]');
+      assert.equal(await map.getAttribute('href'), '/karty/avraam/?place=hebron');
+      assert.equal(await map.getAttribute('target'), '_blank');
+      assert.ok((await map.boundingBox()).height >= MIN_TOUCH_TARGET);
       const abramEntry = await spatialEntry();
       assert.equal(abramEntry.index, l0Entry.index + 1, 'opening Abram must create exactly one entry');
       const returnToL0 = { ...l0Entry, length: abramEntry.length };

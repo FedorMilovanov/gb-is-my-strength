@@ -20,7 +20,6 @@ import {
   type CSSProperties,
   type PointerEvent as ReactPointerEvent,
   type ReactNode,
-  type WheelEvent as ReactWheelEvent,
 } from 'react';
 import type { Person, LineageFilter, RuntimeGenealogyRelation } from './types';
 import { computeFocusLineage } from './focusGraph';
@@ -312,7 +311,8 @@ export function SpatialAtlasView({
 
     if (!hasMountedUrlSyncRef.current) {
       hasMountedUrlSyncRef.current = true;
-      url.searchParams.set('atlas', 'svg');
+      // Preserve the public overview URL on first paint.
+      if (url.searchParams.has('atlas') || nav.clusterId || nav.activePersonId) url.searchParams.set('atlas', 'svg');
       if (nav.clusterId) url.searchParams.set('cluster', nav.clusterId);
       else url.searchParams.delete('cluster');
       if (nav.level === 'l2' && nav.activePersonId) url.searchParams.set('person', nav.activePersonId);
@@ -1100,7 +1100,42 @@ export function SpatialAtlasView({
     }
   }, [hasActiveDrawer, nav]);
 
-  // Pointer pan & wheel zoom
+  // Touch coordinates stay in CSS pixels. Implicit capture keeps simple taps on
+  // the original person. Only a drag or pinch suppresses the follow-up click.
+  const touches = useRef(new Map<number, { x: number; y: number }>());
+  const suppressTap = useRef(false);
+  const moveTouch = useCallback((e: ReactPointerEvent<SVGSVGElement>) => {
+    const points = touches.current;
+    const prev = points.get(e.pointerId);
+    if (!prev) return;
+    const next = { x: e.clientX, y: e.clientY };
+    const dx = next.x - prev.x;
+    const dy = next.y - prev.y;
+    if (!suppressTap.current && Math.hypot(dx, dy) < 6) return;
+    suppressTap.current = true;
+    points.set(e.pointerId, next);
+    const other = [...points.values()].find(point => point !== next);
+    if (!other) {
+      setCamera(curr => ({ ...curr, x: curr.x + dx, y: curr.y + dy }));
+      return;
+    }
+
+    const rect = e.currentTarget.getBoundingClientRect();
+    const cx = (prev.x + other.x) / 2 - rect.left;
+    const cy = (prev.y + other.y) / 2 - rect.top;
+    const distance = (p: typeof next) => Math.max(12, Math.hypot(p.x - other.x, p.y - other.y));
+    const ratio = distance(next) / distance(prev);
+    setCamera(curr => {
+      const zoom = Math.max(MIN_CAMERA_ZOOM, Math.min(MAX_CAMERA_ZOOM, curr.zoom * ratio));
+      return {
+        zoom,
+        x: cx + dx / 2 - (cx - curr.x) * zoom / curr.zoom,
+        y: cy + dy / 2 - (cy - curr.y) * zoom / curr.zoom,
+      };
+    });
+  }, []);
+
+  // Mouse and pen keep the existing empty-background drag behavior.
   const dragRef = useRef<{
     pointerId: number;
     startX: number;
@@ -1116,6 +1151,13 @@ export function SpatialAtlasView({
   }, []);
 
   const handlePointerDown = useCallback((e: ReactPointerEvent<SVGSVGElement>) => {
+    if (e.pointerType === 'touch') {
+      if (touches.current.size >= 2) return;
+      suppressTap.current = touches.current.size > 0;
+      touches.current.set(e.pointerId, { x: e.clientX, y: e.clientY });
+      return;
+    }
+    suppressTap.current = false;
     if (e.pointerType === 'mouse' && e.button !== 0) return;
     if ((e.target as Element | null)?.closest?.('[data-spatial-hit]')) return;
     dragRef.current?.cleanup?.();
@@ -1164,15 +1206,20 @@ export function SpatialAtlasView({
   }, []);
 
   const handlePointerMove = useCallback((e: ReactPointerEvent<SVGSVGElement>) => {
+    if (e.pointerType === 'touch') return moveTouch(e);
     const d = dragRef.current;
     if (!d || d.pointerId !== e.pointerId) return;
     const dx = e.clientX - d.startX;
     const dy = e.clientY - d.startY;
     if (Math.abs(dx) > 3 || Math.abs(dy) > 3) d.moved = true;
     setCamera(curr => ({ ...curr, x: d.camX + dx, y: d.camY + dy }));
-  }, []);
+  }, [moveTouch]);
 
   const handlePointerUp = useCallback((e: ReactPointerEvent<SVGSVGElement>) => {
+    if (e.pointerType === 'touch') {
+      touches.current.delete(e.pointerId);
+      return;
+    }
     const d = dragRef.current;
     if (!d || d.pointerId !== e.pointerId) return;
     if (e.currentTarget.hasPointerCapture(e.pointerId)) {
@@ -1201,14 +1248,19 @@ export function SpatialAtlasView({
     });
   }, [stageSize.width, stageSize.height]);
 
-  const handleWheel = useCallback(
-    (e: ReactWheelEvent<SVGSVGElement>) => {
-      e.preventDefault();
-      const factor = e.deltaY < 0 ? 1.12 : 0.89;
-      zoomAtPoint(factor, e.clientX, e.clientY);
-    },
-    [zoomAtPoint],
-  );
+  useEffect(() => {
+    const svg = stageRef.current?.querySelector('svg.g09-svg');
+    if (!(svg instanceof SVGSVGElement)) return;
+    const handleWheel = (event: WheelEvent) => {
+      if (!event.deltaY || event.ctrlKey || event.metaKey) return;
+      event.preventDefault();
+      const units = event.deltaMode === 1 ? 16 : event.deltaMode === 2 ? stageSize.height : 1;
+      const delta = Math.max(-120, Math.min(120, event.deltaY * units));
+      zoomAtPoint(Math.exp(-delta * 0.0014), event.clientX, event.clientY);
+    };
+    svg.addEventListener('wheel', handleWheel, { passive: false });
+    return () => svg.removeEventListener('wheel', handleWheel);
+  }, [zoomAtPoint, stageSize.height]);
 
   // Minimap viewport box calculation
   const minimapTransform = useMemo(() => {
@@ -1317,7 +1369,7 @@ export function SpatialAtlasView({
         : 'Библейский атлас родословий';
   const currentSubtitle =
     sceneLevel === 'l0'
-      ? 'Библейский атлас родословий'
+      ? 'Как читать древо ↓'
       : activeCluster
         ? `${activeCluster.subtitle} · В атласе — ${activeCluster.admittedCount}`
         : '';
@@ -1334,7 +1386,7 @@ export function SpatialAtlasView({
     >
       {/* ── Top Editorial Header ── */}
       <header ref={topbarRef} className="g09-topbar" aria-label="Навигация пространственного атласа">
-        <div className="g09-topbar__brand">
+        <a className="g09-topbar__brand" href="#genealogy-guide" aria-label="Руководство по родословию">
           <div className="g09-topbar__medallion" aria-hidden="true">
             <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" strokeWidth="1.6">
               <path d="M12 21v-6.4" />
@@ -1345,7 +1397,7 @@ export function SpatialAtlasView({
             <strong>{currentTitle}</strong>
             <span>{currentSubtitle}</span>
           </div>
-        </div>
+        </a>
 
         <nav className="g09-topbar__breadcrumbs" aria-label="Уровень атласа">
           {nav.history.length > 0 && (
@@ -1454,7 +1506,12 @@ export function SpatialAtlasView({
             onPointerMove={handlePointerMove}
             onPointerUp={handlePointerUp}
             onPointerCancel={handlePointerUp}
-            onWheel={handleWheel}
+            onClickCapture={e => {
+              if (suppressTap.current && e.detail > 0) {
+                e.preventDefault();
+                e.stopPropagation();
+              }
+            }}
             onKeyDown={handleSvgKeyDown}
           >
             <defs>
