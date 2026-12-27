@@ -137,3 +137,31 @@ export function rewritePixelUrlsForFixture(
   }
   return out;
 }
+
+// Serve the real build under its production origin without contacting the site.
+// Install provider fixtures afterwards, so unhandled external requests stay blocked.
+export const SITE_ORIGIN = 'https://gospod-bog.ru';
+export async function serveLocalBuild(context, localBase, origin = SITE_ORIGIN) {
+  const local = new URL(localBase);
+  if (local.protocol !== 'http:' || local.hostname !== '127.0.0.1') {
+    throw new Error('Expected a loopback dist server');
+  }
+  await context.route('**/*', async route => {
+    const url = new URL(route.request().url());
+    if (url.origin !== origin) return route.abort('blockedbyclient');
+    // Keep file I/O independent of the browser context. A navigation can close
+    // it with subresources still in flight, invalidating APIResponse.dispose().
+    const method = route.request().method();
+    if (method !== 'GET' && method !== 'HEAD') return route.abort('blockedbyclient');
+    const response = await fetch(local.origin + url.pathname + url.search, {
+      method, redirect: 'manual',
+    });
+    const headers = Object.fromEntries(response.headers);
+    delete headers['transfer-encoding'];
+    delete headers['content-encoding'];
+    delete headers['content-length'];
+    await route.fulfill({
+      status: response.status, headers, body: Buffer.from(await response.arrayBuffer()),
+    });
+  });
+}
