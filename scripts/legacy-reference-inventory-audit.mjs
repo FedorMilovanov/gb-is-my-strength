@@ -1,10 +1,11 @@
 #!/usr/bin/env node
 import assert from 'node:assert/strict';
+import { spawnSync } from 'node:child_process';
 import crypto from 'node:crypto';
 import fs from 'node:fs';
 import path from 'node:path';
 import { createRequire } from 'node:module';
-import { fileURLToPath } from 'node:url';
+import { fileURLToPath, pathToFileURL } from 'node:url';
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const require = createRequire(import.meta.url);
@@ -63,6 +64,86 @@ function sha256(value) {
 function gitBlobSha1(bytes) {
   const header = Buffer.from(`blob ${bytes.length}\0`);
   return crypto.createHash('sha1').update(Buffer.concat([header, bytes])).digest('hex');
+}
+
+const historicalBlobCache = new Map();
+const GIT_MAX_BUFFER = 128 * 1024 * 1024;
+
+function gitDiagnostic(result) {
+  const detail = String(result.stderr || result.error?.message || '')
+    .trim()
+    .split(/\r?\n/)
+    .filter(Boolean)
+    .slice(-2)
+    .join(' ');
+  return detail || `git exited ${result.status}`;
+}
+
+function checkoutIsShallow(root) {
+  const result = spawnSync('git', ['-C', root, 'rev-parse', '--is-shallow-repository'], {
+    encoding: 'utf8',
+    maxBuffer: GIT_MAX_BUFFER,
+  });
+  return result.status === 0 && result.stdout.trim() === 'true';
+}
+
+function historicalSnapshotError(entry, logicalPath, detail, kind, root = ROOT) {
+  const shallow = checkoutIsShallow(root);
+  const checkoutHint = shallow
+    ? ' This checkout is shallow; fetch the exact sourceCommit or deepen/full-fetch the history.'
+    : ' Fetch the exact sourceCommit or use a full-history checkout.';
+  if (kind === 'commit') {
+    return new Error(
+      `Missing historical snapshot evidence for ${logicalPath} at sourceCommit ${entry.sourceCommit}: `
+      + `the exact commit object is unavailable (${detail}).${checkoutHint} `
+      + 'Current mutable bytes are not a substitute for the recorded snapshot.',
+    );
+  }
+  return new Error(
+    `Historical snapshot evidence is invalid for ${logicalPath} at sourceCommit ${entry.sourceCommit}: `
+    + `${detail}.${checkoutHint} Verify that the recorded commit contains the recorded legacyPath; `
+    + 'do not substitute current mutable bytes.',
+  );
+}
+
+function readHistoricalSnapshot(entry, root = ROOT) {
+  const logicalPath = normalizeRel(entry.legacyPath);
+  if (!/^[0-9a-f]{40}$/.test(entry.sourceCommit || '')) {
+    throw new Error(`Historical snapshot sourceCommit must be an exact 40-character SHA for ${logicalPath}`);
+  }
+  if (!logicalPath || logicalPath.includes('\0') || logicalPath.includes('\n') || logicalPath.includes('\r')) {
+    throw new Error(`Historical snapshot legacyPath is invalid for ${entry.sourceCommit}`);
+  }
+  const cacheKey = `${path.resolve(root)}\0${entry.sourceCommit}\0${logicalPath}`;
+  if (historicalBlobCache.has(cacheKey)) return historicalBlobCache.get(cacheKey);
+
+  const execute = (args, encoding = 'utf8') => spawnSync('git', ['-C', root, ...args], {
+    encoding,
+    maxBuffer: GIT_MAX_BUFFER,
+  });
+  const commitCheck = execute(['cat-file', '-e', `${entry.sourceCommit}^{commit}`]);
+  if (commitCheck.status !== 0) {
+    throw historicalSnapshotError(entry, logicalPath, gitDiagnostic(commitCheck), 'commit', root);
+  }
+  const blobSpec = `${entry.sourceCommit}:${logicalPath}`;
+  const blobCheck = execute(['cat-file', '-e', blobSpec]);
+  if (blobCheck.status !== 0) {
+    throw historicalSnapshotError(entry, logicalPath, gitDiagnostic(blobCheck), 'blob', root);
+  }
+  const result = execute(['show', blobSpec], null);
+  if (result.status !== 0 || !Buffer.isBuffer(result.stdout)) {
+    throw historicalSnapshotError(entry, logicalPath, gitDiagnostic(result), 'blob', root);
+  }
+  historicalBlobCache.set(cacheKey, result.stdout);
+  return result.stdout;
+}
+
+function compareMetrics(entry, actual, label, problem) {
+  for (const [key, value] of Object.entries(actual)) {
+    if (entry[key] !== value) {
+      problem(`${entry.legacyPath}: ${label} ${key} drift (ledger=${entry[key]}, actual=${value})`);
+    }
+  }
 }
 
 function decodeEntities(value) {
@@ -155,9 +236,15 @@ function validateNonBlockingDependency(dependency, evidenceToken, expectedAccess
   if (dependency.evidenceToken !== evidenceToken) problem(`${dependency.path}: reviewed ${label} evidence token drifted`);
 }
 
-function validateLedger(ledger) {
+function validateLedger(ledger, options = {}) {
   const problems = [];
   const problem = (message) => problems.push(message);
+  const readHistorical = options.readHistorical || ((entry) => readHistoricalSnapshot(entry));
+  const readCurrentBytes = options.readCurrentBytes || ((full) => fs.readFileSync(full));
+  const resolveReference = options.resolveReference || ((profile) => (
+    resolveDeclaredLegacyReference(profile.data, { route: profile.route })
+  ));
+  const discover = options.discoverDependencies || discoverDependencies;
 
   if (ledger.schemaVersion !== '1.0.0') problem('schemaVersion must be 1.0.0');
   if (ledger.issue !== 62) problem('issue authority must remain #62');
@@ -204,9 +291,20 @@ function validateLedger(ledger) {
       problem(`${profile.legacyPath}: current route-profile authority is unresolved for an existing ledger reference`);
     }
 
+    // The ledger is a historical snapshot, not a mutable current-app oracle.
+    // Validate its metrics against the exact blob at the recorded sourceCommit.
+    // This remains fail-closed when a shallow checkout lacks that Git object.
+    try {
+      const historicalBytes = readHistorical(entry);
+      const historical = htmlMetrics(historicalBytes.toString('utf8'), historicalBytes);
+      compareMetrics(entry, historical, 'historical snapshot', problem);
+    } catch (error) {
+      problem(`${profile.legacyPath}: ${error.message}`);
+    }
+
     let resolvedReference;
     try {
-      resolvedReference = resolveDeclaredLegacyReference(profile.data, { route: profile.route });
+      resolvedReference = resolveReference(profile);
     } catch (error) {
       problem(`${profile.legacyPath}: reference storage invalid: ${error.message}`);
       continue;
@@ -221,18 +319,22 @@ function validateLedger(ledger) {
       problem(`${profile.legacyPath}: reference must be a regular non-symlink file`);
       continue;
     }
-    const bytes = fs.readFileSync(full);
+    const bytes = readCurrentBytes(full);
     const actual = htmlMetrics(bytes.toString('utf8'), bytes);
-    for (const [key, value] of Object.entries(actual)) {
-      if (entry[key] !== value) problem(`${profile.legacyPath}: ${key} drift (ledger=${entry[key]}, actual=${value})`);
+    if (profile.currentDisposition.classification === 'migration-reference-only') {
+      // reference-only bytes are retained evidence and must remain immutable.
+      compareMetrics(entry, actual, 'current reference-only', problem);
     }
+    // production-required/canonical/runtime-required files are current mutable
+    // render sources. Their current integrity belongs to the route's clean-build
+    // and browser contracts, not to the historical ledger hash.
   }
 
   const dependencies = Array.isArray(ledger.dependencies) ? ledger.dependencies : [];
   const dependencyPaths = dependencies.map((item) => item.path);
   if (new Set(dependencyPaths).size !== dependencyPaths.length) problem('duplicate dependency paths');
   if (JSON.stringify([...dependencyPaths].sort()) !== JSON.stringify(dependencyPaths)) problem('dependencies must be sorted by path');
-  const discovered = discoverDependencies();
+  const discovered = discover();
   if (JSON.stringify(discovered.map((item) => item.path)) !== JSON.stringify(dependencyPaths)) {
     const registered = new Set(dependencyPaths);
     const current = new Set(discovered.map((item) => item.path));
@@ -297,69 +399,83 @@ function validateLedger(ledger) {
   return problems;
 }
 
-const manifest = readJson(MANIFEST_REL);
-const ledger = {
-  ...manifest,
-  references: manifest.referenceShards.flatMap((relativePath) => readJson(relativePath).entries),
-};
-const problems = validateLedger(ledger);
-assert.deepEqual(problems, [], `Legacy reference inventory audit failed:\n- ${problems.join('\n- ')}`);
+export function runAudit() {
+  const manifest = readJson(MANIFEST_REL);
+  const ledger = {
+    ...manifest,
+    references: manifest.referenceShards.flatMap((relativePath) => readJson(relativePath).entries),
+  };
+  const problems = validateLedger(ledger);
+  assert.deepEqual(problems, [], `Legacy reference inventory audit failed:\n- ${problems.join('\n- ')}`);
 
-const mutations = [
-  ['missing reference', (copy) => { copy.references.pop(); copy.summary.references--; }],
-  ['hash drift', (copy) => { copy.references[0].byteSha256 = '0'.repeat(64); }],
-  ['invalid snapshot classification', (copy) => { copy.references[0].classification = 'invalid-snapshot'; }],
-  ['unregistered dependency', (copy) => { copy.dependencies.pop(); copy.summary.dependencies--; }],
-  ['move enabled with blockers', (copy) => { copy.policy.moveAllowedWhenUnknownBlockers = true; }],
-  ['reviewed fixture relaundered as blocker', (copy) => {
-    const target = copy.dependencies.find((item) => item.path === 'scripts/audit-pro-source-corpus-test.js');
-    target.classification = 'unknown-blocker';
-    target.quarantineImpact = 'owner-decision-required';
-    copy.summary.dependencyUnknownBlockers++;
-  }],
-  ['reviewed dist contract relaundered as blocker', (copy) => {
-    const target = copy.dependencies.find((item) => item.path === 'scripts/dist-publication-audit.js');
-    target.classification = 'unknown-blocker';
-    target.quarantineImpact = 'owner-decision-required';
-    copy.summary.dependencyUnknownBlockers++;
-  }],
-  ['release dist reader reclassified as legacy writer', (copy) => {
-    const target = copy.dependencies.find((item) => item.path === 'scripts/release-candidate-lib.mjs');
-    target.access = 'writer';
-  }],
-  ['release fixture classified as quarantine dependency', (copy) => {
-    const target = copy.dependencies.find((item) => item.path === 'scripts/deployment-provenance-contract-test.mjs');
-    target.classification = 'migration-reference-only';
-  }],
-  ['obsolete writer reintroduction', (copy) => {
-    copy.dependencies.push({
-      path: 'scripts/legacy-generators/update-meta-git-history-v2.js',
-      access: 'writer',
-      classification: 'obsolete',
-      quarantineImpact: 'remove-or-repoint-before-move',
-      evidenceToken: 'articles/${slug}/index.html',
-      owner: 'legacy-reference-quarantine',
-    });
-    copy.dependencies.sort((a, b) => a.path.localeCompare(b.path));
-    copy.summary.dependencies++;
-    copy.summary.obsoleteWriters++;
-  }],
-];
-for (const [label, mutate] of mutations) {
-  const copy = structuredClone(ledger);
-  mutate(copy);
-  assert.ok(validateLedger(copy).length > 0, `${label} mutation must fail closed`);
+  const mutations = [
+    ['missing reference', (copy) => { copy.references.pop(); copy.summary.references--; }],
+    ['hash drift', (copy) => { copy.references[0].byteSha256 = '0'.repeat(64); }],
+    ['invalid snapshot classification', (copy) => { copy.references[0].classification = 'invalid-snapshot'; }],
+    ['unregistered dependency', (copy) => { copy.dependencies.pop(); copy.summary.dependencies--; }],
+    ['move enabled with blockers', (copy) => { copy.policy.moveAllowedWhenUnknownBlockers = true; }],
+    ['reviewed fixture relaundered as blocker', (copy) => {
+      const target = copy.dependencies.find((item) => item.path === 'scripts/audit-pro-source-corpus-test.js');
+      target.classification = 'unknown-blocker';
+      target.quarantineImpact = 'owner-decision-required';
+      copy.summary.dependencyUnknownBlockers++;
+    }],
+    ['reviewed dist contract relaundered as blocker', (copy) => {
+      const target = copy.dependencies.find((item) => item.path === 'scripts/dist-publication-audit.js');
+      target.classification = 'unknown-blocker';
+      target.quarantineImpact = 'owner-decision-required';
+      copy.summary.dependencyUnknownBlockers++;
+    }],
+    ['release dist reader reclassified as legacy writer', (copy) => {
+      const target = copy.dependencies.find((item) => item.path === 'scripts/release-candidate-lib.mjs');
+      target.access = 'writer';
+    }],
+    ['release fixture classified as quarantine dependency', (copy) => {
+      const target = copy.dependencies.find((item) => item.path === 'scripts/deployment-provenance-contract-test.mjs');
+      target.classification = 'migration-reference-only';
+    }],
+    ['obsolete writer reintroduction', (copy) => {
+      copy.dependencies.push({
+        path: 'scripts/legacy-generators/update-meta-git-history-v2.js',
+        access: 'writer',
+        classification: 'obsolete',
+        quarantineImpact: 'remove-or-repoint-before-move',
+        evidenceToken: 'articles/${slug}/index.html',
+        owner: 'legacy-reference-quarantine',
+      });
+      copy.dependencies.sort((a, b) => a.path.localeCompare(b.path));
+      copy.summary.dependencies++;
+      copy.summary.obsoleteWriters++;
+    }],
+  ];
+  for (const [label, mutate] of mutations) {
+    const copy = structuredClone(ledger);
+    mutate(copy);
+    assert.ok(validateLedger(copy).length > 0, `${label} mutation must fail closed`);
+  }
+
+  const current = collectProfiles().map((profile) => profile.currentDisposition);
+  const currentMigrationOnly = current.filter((item) => item.classification === 'migration-reference-only').length;
+  const currentProductionRequired = current.filter((item) => item.classification === 'production-required').length;
+  const currentUnknown = current.filter((item) => item.classification === 'unknown-blocker').length;
+
+  console.log(
+    `✅ Legacy reference inventory: ${ledger.summary.references} immutable references; `
+    + `current authority=${currentMigrationOnly} migration-only/${currentProductionRequired} production-required/${currentUnknown} unresolved; `
+    + `${ledger.summary.dependencies} dependencies; `
+    + `${ledger.summary.dependencyUnknownBlockers} dependency blockers; `
+    + `${mutations.length} adversarial mutations rejected`,
+  );
 }
 
-const current = collectProfiles().map((profile) => profile.currentDisposition);
-const currentMigrationOnly = current.filter((item) => item.classification === 'migration-reference-only').length;
-const currentProductionRequired = current.filter((item) => item.classification === 'production-required').length;
-const currentUnknown = current.filter((item) => item.classification === 'unknown-blocker').length;
+export {
+  compareMetrics,
+  collectProfiles,
+  htmlMetrics,
+  readHistoricalSnapshot,
+  validateLedger,
+};
 
-console.log(
-  `✅ Legacy reference inventory: ${ledger.summary.references} immutable references; `
-  + `current authority=${currentMigrationOnly} migration-only/${currentProductionRequired} production-required/${currentUnknown} unresolved; `
-  + `${ledger.summary.dependencies} dependencies; `
-  + `${ledger.summary.dependencyUnknownBlockers} dependency blockers; `
-  + `${mutations.length} adversarial mutations rejected`,
-);
+const invoked = process.argv[1]
+  && import.meta.url === pathToFileURL(path.resolve(process.argv[1])).href;
+if (invoked) runAudit();

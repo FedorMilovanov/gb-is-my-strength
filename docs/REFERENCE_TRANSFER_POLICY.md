@@ -105,6 +105,16 @@ Warnings may become blocking only after an owner decision, a bounded contract an
 6. Run only the checks that can fail because of the changed surface.
 7. Promote a warning to blocking only after a real regression escaped the existing suite or the owner explicitly protects the invariant.
 
+### Historical snapshots versus mutable built apps
+
+The immutable legacy-reference ledger is historical evidence, not a hash freeze for every current render source. The inventory audit verifies each entry against the blob at its recorded `sourceCommit`; it never rewrites historical hashes to make a new build pass.
+
+- `reference-only` current bytes must still match the immutable snapshot, including when physical storage is resolved through quarantine.
+- `canonical`, `runtime-required`, and independent `copy-as-built-asset` applications are current mutable render sources. Their artifact integrity is proved by the route's clean-build, source parity and browser contracts, not by comparison with the old ledger bytes.
+- A shallow checkout must contain the exact historical Git object. If it does not, the read-only audit fails with the `sourceCommit` and fetch/full-history remediation; current mutable bytes are never used as a fallback.
+
+This separation preserves historical evidence while allowing reproducible application updates. It does not disable Shared Files Guard, exempt a route unconditionally, or weaken `reference-only` protection.
+
 ## 6. Current Arena-derived dispositions
 
 The Agent Arena evidence is incorporated as follows:
