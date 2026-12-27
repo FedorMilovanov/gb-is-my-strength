@@ -1049,6 +1049,17 @@ async function assertFamilyMiniatures(page) {
   }
 }
 
+async function assertDrawerCloseHit(button) {
+  // Coordinate hit testing catches fixed site controls over the close button,
+  // even when the drawer has focus and its own target is 44 x 44.
+  await button.click({ trial: true });
+  assert.equal(await button.evaluate(el => {
+    const rect = el.getBoundingClientRect();
+    return [0.2, 0.5, 0.8].every(x => [0.2, 0.5, 0.8].every(y =>
+      el.contains(document.elementFromPoint(rect.x + rect.width * x, rect.y + rect.height * y))));
+  }), true, 'Drawer close button is covered');
+}
+
 async function assertFocusInteractions(page) {
   await page.getByRole('combobox', { name: 'Поиск по имени' }).fill('Исаак');
   await waitForViewportStable(page);
@@ -1057,6 +1068,7 @@ async function assertFocusInteractions(page) {
   const details = page.locator('[data-genealogy-details]');
   const closeBox = await details.getByRole('button', { name: 'Закрыть панель' }).boundingBox();
   assert.ok(closeBox && closeBox.width >= MIN_TOUCH_TARGET && closeBox.height >= MIN_TOUCH_TARGET, 'Person close control is too small');
+  await assertDrawerCloseHit(details.getByRole('button', { name: 'Закрыть панель' }));
   assert.equal(await details.getByRole('button', { name: 'Закрыть панель' }).evaluate(node => document.activeElement === node), true,
     'Focus did not enter the person drawer');
   assert.equal(await details.evaluate(node => node.scrollWidth <= node.clientWidth), true, 'Person drawer overflows horizontally');
@@ -1198,6 +1210,7 @@ async function assertFocusInteractions(page) {
   const relationCloseBox = await relationPanel.getByRole('button', { name: 'Закрыть сведения о связи' }).boundingBox();
   assert.ok(relationCloseBox && relationCloseBox.width >= MIN_TOUCH_TARGET && relationCloseBox.height >= MIN_TOUCH_TARGET,
     'Relationship inspector close control is too small');
+  await assertDrawerCloseHit(relationPanel.getByRole('button', { name: 'Закрыть сведения о связи' }));
   assert.equal(await relationPanel.getByText('Редакторски проверено · прямой текст', { exact: true }).isVisible(), true,
     'Reviewed Matthew relation status is not visible to the user');
   assert.equal(await relationPanel.getByText('Мф 1:2', { exact: true }).isVisible(), true,
@@ -1630,6 +1643,19 @@ async function assertTreeLanding(page, label) {
   assert.equal(await overview.locator('[data-g09-anchor]').count(), 10);
   assert.equal(await overview.locator('[data-g09-cluster-node]').count(), 10);
   assert.equal(new URL(page.url()).searchParams.has('atlas'), false, 'Public overview must not need a mode parameter');
+  const strokes = await overview.locator('[data-g09-spine-segment] > line:first-child').evaluateAll(lines =>
+    lines.map(line => {
+      const css = getComputedStyle(line);
+      const box = line.getBBox();
+      const ref = css.stroke.match(/#([^")]+)/);
+      // A segment parallel to either axis has no object bounding area. A
+      // gradient must use scene coordinates or it will silently paint nothing.
+      const brush = ref && document.getElementById(ref[1]);
+      return css.stroke !== 'none' && parseFloat(css.strokeWidth) > 0 && Number(css.strokeOpacity) > 0 &&
+        line.getTotalLength() > 0 && (!ref || (brush && (box.width * box.height > 0 ||
+          brush.getAttribute('gradientUnits') === 'userSpaceOnUse')));
+    }));
+  assert.deepEqual(strokes, Array(9).fill(true), 'Every overview segment must use a drawable stroke');
   const layout = await page.evaluate(() => {
     const svg = document.querySelector('.g09-svg').getBoundingClientRect();
     const visible = [...document.querySelectorAll('[data-g09-anchor]')].filter(el => {
@@ -1882,6 +1908,36 @@ async function runViewport(browserName, browser, baseUrl, viewport, { skipFocus 
   } finally {
     await context.close();
   }
+}
+
+async function assertFamilyPaths(page, baseUrl, label) {
+  const panel = page.locator('[data-genealogy-path]');
+  const choices = panel.getByRole('combobox', { name: 'С кем проследить связь' });
+  const steps = panel.locator('[data-path-kind]');
+  const open = async id => {
+    await page.goto(baseUrl + '/rodosloviye/?person=' + id, { waitUntil: 'load' });
+    await panel.locator('summary').click();
+    await choices.waitFor();
+    const options = await choices.locator('option').allTextContents();
+    assert.equal(options.length, EXPECTED_PERSON_NODES, 'One prompt and all other people must be available');
+    assert.equal(new Set(options).size, options.length, 'Same-name people must have distinct reference labels');
+    assert.equal(await choices.locator('option[value="' + id + '"]').count(), 0);
+  };
+  await open('abram');
+  await choices.selectOption('jacob');
+  assert.deepEqual(await steps.locator('strong').allTextContents(), ['Авраам → Исаак', 'Исаак → Иаков']);
+  assert.ok(await panel.evaluate(el => el.scrollWidth <= el.clientWidth));
+  await page.screenshot({ path: path.join(REPORT_DIR, label + '-family-path.png'), animations: 'disabled' });
+  await choices.selectOption('sarah');
+  assert.equal(await steps.count(), 1);
+  assert.equal(await steps.getAttribute('data-path-kind'), 'spouse');
+  await open('jesus');
+  await choices.selectOption('joseph_nt');
+  assert.equal(await steps.count(), 1);
+  assert.equal(await steps.getAttribute('data-path-kind'), 'legal-parent');
+  assert.match(await steps.textContent(), /Юридическая связь/);
+  await steps.click();
+  await page.locator('[data-genealogy-relation-details]').waitFor({ state: 'visible' });
 }
 
 async function assertSpatialAtlasBrowserContract(browser, baseUrl, browserName = 'chromium') {
@@ -2552,6 +2608,7 @@ async function assertSpatialAtlasBrowserContract(browser, baseUrl, browserName =
       await page.locator('[data-g09-empty-filter] button').click();
       await page.waitForFunction(() => document.querySelectorAll('[data-g09-card]').length === 42);
 
+      await assertFamilyPaths(page, baseUrl, shotPrefix + 'desktop');
       assert.deepEqual(actionableErrors(errors), [], `${browserName} spatial desktop page errors`);
     } finally {
       await ctx.close();
@@ -2598,7 +2655,9 @@ async function assertSpatialAtlasBrowserContract(browser, baseUrl, browserName =
       const overflowMobile = await page.evaluate(() => document.documentElement.scrollWidth > window.innerWidth);
       assert.equal(overflowMobile, false, 'Spatial L0 mobile horizontal overflow');
 
-      // F-C2 mobile: wait for mobile chrome / visible theme toggle and verify zero overlap across .mcp-top, #gbFloatingControls, and .g09-topbar
+      // Exercise both the public landing and the site bar that follows real page scroll.
+      await assertVisibleGlobalControlsClear(page, 'mobile-tree-at-top');
+      await page.evaluate(() => window.scrollTo({ top: 180, behavior: 'instant' }));
       await page.locator('.mobile-chrome.is-shown .mcp-top').waitFor({ state: 'visible', timeout: 3000 });
       const mobileDuplicateSearchHidden = await page.evaluate(() => {
         const fcSearch = document.querySelector('#gbFloatingControls .gb-fc-search');
@@ -2625,6 +2684,10 @@ async function assertSpatialAtlasBrowserContract(browser, baseUrl, browserName =
             `Mobile topbar item overlaps .mcp-top: ${item.text}`);
         }
       }
+
+      await page.evaluate(() => window.scrollTo({ top: 0, behavior: 'instant' }));
+      await page.locator('.mobile-chrome.is-shown .mcp-top').waitFor({ state: 'hidden' });
+      await assertVisibleGlobalControlsClear(page, 'mobile-tree-after-scroll');
 
       // Open Navigator on mobile -> verify #g09-spatial-search clears H1 and topbar titles -> close Navigator
       await page.locator('[data-g09-nav-toggle]').click();
@@ -2780,6 +2843,7 @@ async function assertSpatialAtlasBrowserContract(browser, baseUrl, browserName =
       }
       assert.deepEqual(await screenCamera(), beforePaper, 'Print changed the screen camera');
 
+      await assertFamilyPaths(page, baseUrl, shotPrefix + 'mobile');
       assert.deepEqual(actionableErrors(errors), [], `${browserName} spatial mobile page errors`);
     } finally {
       await ctx.close();

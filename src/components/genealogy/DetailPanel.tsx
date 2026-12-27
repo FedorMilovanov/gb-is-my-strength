@@ -6,7 +6,8 @@
  * positions, and biblical reference.
  */
 
-import { memo, useEffect, useRef } from 'react';
+import { memo, useEffect, useRef, useState } from 'react';
+import { findFamilyPath } from './semanticGraph';
 import type { Person, RuntimeGenealogyRelation } from './types';
 import { getLineStyle, ERA_META, ROLE_LABELS } from './theme';
 
@@ -68,8 +69,69 @@ function compareText(left: string, right: string) {
   return left < right ? -1 : left > right ? 1 : 0;
 }
 
+function FamilyPath({ origin, people, relations, inspect }: {
+  origin: Person;
+  people: Map<string, Person>;
+  relations: RuntimeGenealogyRelation[];
+  inspect: (relation: RuntimeGenealogyRelation) => void;
+}) {
+  const [target, setTarget] = useState('');
+  const steps = findFamilyPath(relations, origin.id, target);
+  const names = new Set<string>();
+  const duplicates = new Set<string>();
+  for (const person of people.values()) {
+    if (names.has(person.name.ru)) duplicates.add(person.name.ru);
+    names.add(person.name.ru);
+  }
+  const label = (person: Person) => duplicates.has(person.name.ru) && person.ref
+    ? person.name.ru + ' · ' + person.ref.split(';')[0] : person.name.ru;
+  const options = [...people.values()].filter(p => p.id !== origin.id)
+    .sort((a, b) => label(a).localeCompare(label(b), 'ru'));
+  const name = (id: string) => {
+    const item = people.get(id);
+    return item ? label(item) : 'Имя не указано';
+  };
+  return (
+    <>
+      <label>
+        {label(origin)} и…
+        <select value={target} onChange={event => setTarget(event.currentTarget.value)}
+          aria-label="С кем проследить связь">
+          <option value="">Выберите человека</option>
+          {options.map(p => <option key={p.id} value={p.id}>{label(p)}</option>)}
+        </select>
+      </label>
+      {target && <p role="status">{steps.length
+        ? `Один из кратчайших путей по данным атласа. Связей — ${steps.length}. Нажмите на связь, чтобы проверить её основание.`
+        : 'В опубликованных данных путь пока не найден.'}</p>}
+      {steps.length > 0 && (
+        <ol>
+          {steps.map(edge => {
+            const type = edge.kind === 'legal-parent' ? 'Юридическая связь' :
+              edge.kind === 'spouse' ? 'Супруги' :
+              edge.evidence.confidence === 'certain-textual-genealogy' ? 'По родословной' :
+              edge.role === 'mother' ? 'Мать' :
+              edge.role === 'father' ? 'Отец' : 'Родитель';
+            return (
+              <li key={edge.id}>
+                <button type="button" onClick={() => inspect(edge)} data-path-kind={edge.kind}>
+                  <strong>{name(edge.from)} {edge.kind === 'spouse' ? 'и' : '→'} {name(edge.to)}</strong>
+                  <span>{type} · {relationshipEvidenceLabel(edge)}
+                    {edge.evidence.confidence === 'disputed' && ' · спорная связь'}
+                  </span>
+                </button>
+              </li>
+            );
+          })}
+        </ol>
+      )}
+    </>
+  );
+}
+
 function DetailPanelComponent({ person, relations = [], persons = [], onInspectRelation, onNavigatePerson, onClose }: DetailPanelProps) {
   const panel = useRef<HTMLElement | null>(null);
+  const [exploring, setExploring] = useState<string | null>(null);
   useEffect(() => {
     if (!person || !panel.current) return;
     panel.current.scrollTop = 0;
@@ -259,6 +321,16 @@ function DetailPanelComponent({ person, relations = [], persons = [], onInspectR
             </div>
           ))}
         </div>
+      )}
+
+      {onInspectRelation && persons.length > 1 && (
+        <details key={person.id} className="genealogy-path" data-genealogy-path
+          onToggle={event => setExploring(event.currentTarget.open ? person.id : null)}>
+          <summary>Как связаны два человека?</summary>
+          {exploring === person.id && (
+            <FamilyPath origin={person} people={personById} relations={relations} inspect={onInspectRelation} />
+          )}
+        </details>
       )}
 
       {familyGroups.length > 0 && (

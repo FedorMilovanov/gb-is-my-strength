@@ -269,6 +269,70 @@ html.dark .genealogy-app {
 }
 
 .genealogy-details { position: absolute; top: 0; right: 0; bottom: 0; width: min(380px, 100%); }
+/* Classic drawers share the top right corner with the site search and theme
+   controls. Spatial drawers already start below their measured toolbar. */
+@media (min-width: 640px) {
+  .genealogy-app[data-genealogy-atlas-mode="classic"] :is(.genealogy-details, .genealogy-relation-details) {
+    top: calc(60px + env(safe-area-inset-top, 0px));
+  }
+}
+.genealogy-path {
+  margin-top: 16px;
+  padding: 0 12px;
+  border: 1px solid var(--genealogy-border);
+  border-radius: 12px;
+  background: var(--genealogy-soft-surface);
+  color: var(--genealogy-text);
+}
+.genealogy-path summary {
+  min-height: 44px;
+  padding: 12px 0;
+  box-sizing: border-box;
+  font-weight: 700;
+  cursor: pointer;
+}
+.genealogy-path label, .genealogy-path p, .genealogy-path button span {
+  font-size: 13px;
+  line-height: 1.5;
+  color: var(--genealogy-section-text);
+}
+.genealogy-path select {
+  display: block;
+  box-sizing: border-box;
+  min-height: 44px;
+  width: 100%;
+  margin: 4px 0 12px;
+  padding: 4px 8px;
+  font: inherit;
+  font-size: 16px;
+  background: var(--genealogy-panel);
+  color: var(--genealogy-text);
+  border: 1px solid var(--genealogy-border);
+  border-radius: 8px;
+}
+.genealogy-path ol {
+  margin: 0 0 12px;
+  padding-inline-start: 22px;
+  color: var(--genealogy-gold);
+}
+.genealogy-path li + li { margin-top: 6px; }
+.genealogy-app .genealogy-path button {
+  display: grid;
+  gap: 4px;
+  width: 100%;
+  min-height: 44px;
+  padding: 10px;
+  white-space: normal;
+  overflow-wrap: anywhere;
+  text-align: left;
+  background: var(--genealogy-panel);
+  color: var(--genealogy-text);
+  border-inline-start: 3px solid var(--genealogy-gold);
+}
+.genealogy-app .genealogy-path button:is(:hover, :focus-visible) {
+  background: var(--genealogy-active-bg);
+}
+
 .genealogy-family { margin-top: 16px; }
 .genealogy-family-map {
   display: grid;

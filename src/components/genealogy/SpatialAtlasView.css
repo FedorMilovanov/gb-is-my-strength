@@ -897,8 +897,40 @@ html:has([data-g09-spatial]) {
   border-color: var(--genealogy-gold);
   color: var(--genealogy-active-text);
 }
+@media screen and (max-width: 63.99em) {
+  /* The global page bar appears when the guide scrolls into view. Keep the
+     atlas controls together until the reader has left the atlas. */
+  .g09-topbar {
+    position: sticky;
+    top: 0;
+  }
+}
 @media (max-width: 519px) and (min-height: 520px) {
+  .g09-topbar {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    padding: 5px 10px 8px;
+    gap: 5px 6px;
+  }
+  .g09-topbar__brand { grid-column: 1; }
+  .g09-topbar__breadcrumbs { grid-column: 2; }
+  body:not(:has(.mobile-chrome.is-shown)) .g09-topbar__breadcrumbs { margin-right: 100px; }
   .g09-topbar__titles strong { font-size: 15px; }
+  .g09-topbar__actions { grid-column: 1 / -1; gap: 5px; }
   .g09-topbar .g09-btn { font-size: 12px; }
-  .g09-topbar__actions .g09-btn { border-radius: 6px; }
+  .g09-topbar__actions .g09-btn {
+    border-radius: 9px;
+    background: var(--genealogy-soft-surface);
+    border-color: transparent;
+    font-weight: 600;
+  }
+  .g09-topbar__actions .g09-btn[data-g09-nav-toggle] {
+    background: var(--genealogy-text);
+    color: var(--genealogy-panel);
+  }
+  .g09-topbar__actions .g09-btn[aria-expanded="true"] {
+    border-color: var(--genealogy-gold);
+    background: var(--genealogy-active-bg);
+    color: var(--genealogy-active-text);
+  }
 }

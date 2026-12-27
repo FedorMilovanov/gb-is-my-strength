@@ -1520,7 +1520,9 @@ export function SpatialAtlasView({
                 <stop offset="62%" stopColor={palette.paper1} />
                 <stop offset="100%" stopColor={palette.paperEdge} />
               </radialGradient>
-              <linearGradient id="g09-gold-grad" x1="0" y1="0" x2="0" y2="1">
+              <linearGradient id="g09-gold-grad" gradientUnits="userSpaceOnUse"
+                x1="0" y1="0" x2={isLandscapeStage ? 240 : 0} y2={isLandscapeStage ? 0 : 240}
+                spreadMethod="reflect">
                 <stop offset="0%" stopColor={palette.goldHi} />
                 <stop offset="50%" stopColor={palette.gold} />
                 <stop offset="100%" stopColor={palette.goldLo} />
@@ -1658,7 +1660,7 @@ export function SpatialAtlasView({
                         const to = sceneData.anchors.find(a => a.id === seg.toId);
                         if (!from || !to) return null;
                         const isMultiGen = seg.kind === 'multi-gen';
-                        const spineX = isCompactStage ? -128 : 0;
+                        const spineX = isCompactStage ? from.x + 25 : 0;
                         const x1 = isLandscapeStage ? from.x + from.w : spineX;
                         const y1 = isLandscapeStage ? from.y + from.h / 2 : from.y + from.h;
                         const x2 = isLandscapeStage ? to.x : spineX;
@@ -1680,7 +1682,7 @@ export function SpatialAtlasView({
                               x2={x2}
                               y2={y2}
                               stroke="url(#g09-gold-grad)"
-                              strokeWidth={isMultiGen ? '4.2' : '5.5'}
+                              strokeWidth={isCompactStage ? '3' : isMultiGen ? '4.2' : '5.5'}
                               strokeDasharray={isMultiGen ? '7 5' : undefined}
                               strokeLinecap="round"
                             />
@@ -1736,7 +1738,7 @@ export function SpatialAtlasView({
                     const startX = isLandscapeStage
                       ? anchor.x + anchor.w / 2
                       : isCompactStage
-                        ? -128
+                        ? anchor.x + 25
                         : cluster.side === 'left'
                           ? anchor.x
                           : anchor.x + anchor.w;
@@ -2035,7 +2037,7 @@ export function SpatialAtlasView({
                             y={anchor.y}
                             width={anchor.w}
                             height={anchor.h}
-                            rx={anchor.h / 2}
+                            rx={isCompactStage ? 12 : anchor.h / 2}
                             fill="url(#g09-card-grad)"
                             stroke={isSelected ? palette.goldHi : palette.gold}
                             strokeWidth={anchor.messiah || isSelected ? '2.6' : '2'}
@@ -2108,7 +2110,7 @@ export function SpatialAtlasView({
                       const from = sceneData.anchors.find(a => a.id === seg.fromId);
                       const to = sceneData.anchors.find(a => a.id === seg.toId);
                       if (!from || !to) return null;
-                      const spineX = isCompactStage ? -128 : 0;
+                      const spineX = isCompactStage ? from.x + 25 : 0;
                       const x1 = isLandscapeStage ? from.x + from.w : spineX;
                       const y1 = isLandscapeStage ? from.y + from.h / 2 : from.y + from.h;
                       const x2 = isLandscapeStage ? to.x : spineX;

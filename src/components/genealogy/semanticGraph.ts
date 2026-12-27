@@ -1,6 +1,39 @@
 import type { Edge, Node, Viewport } from '@xyflow/react';
-import type { DetailLevel, PersonNodeData } from './types';
+import type { DetailLevel, PersonNodeData, RuntimeGenealogyRelation } from './types';
 import { COSMIC_ANCHORS, KEY_ROLES, NODE_W, NODE_H } from './theme.ts';
+
+// Traverse either direction, but retain the canonical record and its direction
+// for every step. A marriage or a legal relation is never a biological shortcut.
+export function findFamilyPath(relations: RuntimeGenealogyRelation[], start: string, end: string) {
+  if (start === end || !start || !end) return [];
+  const neighbors = new Map<string, RuntimeGenealogyRelation[]>();
+  for (const edge of relations) {
+    for (const id of [edge.from, edge.to]) {
+      const edges = neighbors.get(id);
+      if (edges) edges.push(edge);
+      else neighbors.set(id, [edge]);
+    }
+  }
+  const queue = [start];
+  const reached = new Map<string, { previous: string; relation: RuntimeGenealogyRelation }>();
+  for (let i = 0; i < queue.length; i++) {
+    const current = queue[i];
+    for (const relation of neighbors.get(current) ?? []) {
+      const next = relation.from === current ? relation.to : relation.from;
+      if (next === start || reached.has(next)) continue;
+      reached.set(next, { previous: current, relation });
+      if (next === end) {
+        const path: RuntimeGenealogyRelation[] = [];
+        for (let step = reached.get(end); step; step = reached.get(step.previous)) {
+          path.push(step.relation);
+        }
+        return path.reverse();
+      }
+      queue.push(next);
+    }
+  }
+  return [];
+}
 
 export const MIN_ZOOM = 0.01;
 export const MAX_ZOOM = 3;
