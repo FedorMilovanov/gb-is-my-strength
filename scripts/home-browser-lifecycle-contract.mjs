@@ -5,6 +5,8 @@ import fs from 'node:fs';
 import http from 'node:http';
 import path from 'node:path';
 import { chromium, webkit } from 'playwright';
+import { SITE_ORIGIN, serveLocalBuild } from './lib/metrika-fixture-core.mjs';
+import homeScrollTopDiagnostic from './lib/home-scroll-top-diagnostic.js';
 
 const ROOT = path.resolve(process.cwd());
 const DIST = path.join(ROOT, 'dist');
@@ -14,8 +16,8 @@ const PRODUCTION_MANIFEST_URL = 'https://gospod-bog.ru/manifest.json';
 const PRODUCTION_YANDEX_METRIKA_PIXEL_URL = 'https://mc.yandex.ru/watch/108353327';
 const PRODUCTION_YANDEX_METRIKA_PIXEL_FALLBACK_URL = 'https://mc.yandex.com/watch/108353327';
 const LOCAL_YANDEX_METRIKA_PIXEL_PATH = '/__fixtures/yandex-metrika-pixel.gif';
-const YANDEX_METRIKA_TAG = /^https:\/\/mc\.yandex\.ru\/metrika\/tag\.js\?id=108353327(?:&|$)/;
-const YANDEX_METRIKA_PIXEL = /^https:\/\/mc\.yandex\.(?:ru|com)\/watch\/108353327(?:\?|$)/;
+const YANDEX_METRIKA_TAG = 'https://mc.yandex.ru/metrika/tag.js?id=108779157';
+const YANDEX_METRIKA_PIXEL = /^https:\/\/mc\.yandex\.(?:ru|com)\/watch\/108779157(?:\?|$)/;
 const TRANSPARENT_GIF = Buffer.from('R0lGODlhAQABAIAAAAAAAP///ywAAAAAAQABAAACAUwAOw==', 'base64');
 const BROWSERS = { chromium, webkit };
 const browserNames = String(process.env.HOME_BROWSERS || 'chromium,webkit')
@@ -114,8 +116,9 @@ function isExpectedYandexCounterPixelCancellation(request) {
   return YANDEX_METRIKA_PIXEL.test(request.url());
 }
 
-async function installExternalServiceFixtures(context, fixtures) {
-  await context.route(YANDEX_METRIKA_TAG, async (route) => {
+async function installExternalServiceFixtures(context, fixtures, interceptedTags) {
+  await context.route(url => url.href === YANDEX_METRIKA_TAG, async (route) => {
+    interceptedTags.add(route.request());
     const request = route.request();
     fixtures.push({
       service: 'yandex-metrika-tag',
@@ -595,8 +598,63 @@ async function assertEditableShortcutIsolation(page) {
   await assertSearchClosed(page, 'IME Ctrl+K');
   await page.evaluate(() => document.getElementById('home-contract-editable-host')?.remove());
 }
+async function assertGeometryBlockerSemantics(page) {
+  const evidence = await page.evaluate(() => {
+    const initial = window.__captureHomeScrollTopDiagnostic();
+    const rect = initial.button.rect;
+    const solid = document.createElement('button');
+    solid.id = 'home-contract-solid-negative-control';
+    solid.textContent = 'overlap control';
+    solid.style.cssText = `position:fixed;z-index:2147483647;left:${rect.x}px;top:${rect.y}px;width:${Math.max(44, rect.width)}px;height:${Math.max(44, rect.height)}px`;
+    document.body.appendChild(solid);
+    const read = (id) => window.__captureHomeScrollTopDiagnostic().candidates.find(candidate => candidate.path === '#' + id);
+    const active = read(solid.id)?.blocksClearPosition;
+    solid.style.opacity = '0';
+    const fadingIn = read(solid.id)?.blocksClearPosition;
+    solid.style.opacity = '1';
+    solid.style.visibility = 'hidden';
+    const visibilityHidden = read(solid.id)?.blocksClearPosition;
+    solid.style.visibility = 'visible';
+    solid.setAttribute('inert', '');
+    const inert = read(solid.id)?.blocksClearPosition;
+    solid.removeAttribute('inert');
+    solid.setAttribute('aria-hidden', 'true');
+    const ariaHidden = read(solid.id)?.blocksClearPosition;
+    solid.removeAttribute('aria-hidden');
+    solid.disabled = true;
+    const disabled = read(solid.id)?.blocksClearPosition;
+    solid.disabled = false;
+    solid.style.pointerEvents = 'none';
+    const pointerDisabled = read(solid.id)?.blocksClearPosition;
+    solid.remove();
+
+    const text = document.createElement('p');
+    text.id = 'home-contract-text-negative-control';
+    text.textContent = 'Visible prose still occupies this tested position.';
+    text.setAttribute('aria-hidden', 'true');
+    text.style.cssText = `position:fixed;z-index:2147483647;left:${rect.x}px;top:${rect.y}px;width:${Math.max(100, rect.width)}px;min-height:${Math.max(44, rect.height)}px;margin:0;background:white;color:black`;
+    document.body.appendChild(text);
+    const textCandidate = read(text.id);
+    const visibleText = Boolean(textCandidate?.blocksClearPosition && textCandidate.textRects.length > 0);
+    text.remove();
+    return { active, fadingIn, visibilityHidden, inert, ariaHidden, disabled, pointerDisabled, visibleText };
+  });
+  assert.deepEqual(evidence, {
+    active: true,
+    fadingIn: true,
+    visibilityHidden: false,
+    inert: false,
+    ariaHidden: false,
+    disabled: false,
+    pointerDisabled: false,
+    visibleText: true,
+  }, 'geometry oracle must reject inoperative controls but preserve text-fragment and deliberate-overlap negative controls');
+}
+
 async function assertBackToTopThreshold(page) {
   const control = page.locator('#hScrollTop');
+  await page.evaluate(homeScrollTopDiagnostic.installHomeScrollTopDiagnostic);
+  await assertGeometryBlockerSemantics(page);
   const inactive = () => page.evaluate(() => {
     const element = document.getElementById('hScrollTop');
     if (!element) return true;
@@ -608,56 +666,97 @@ async function assertBackToTopThreshold(page) {
       || Number.parseFloat(style.opacity || '1') < 0.5
       || style.pointerEvents === 'none';
   });
+  const traces = [];
 
-  await page.evaluate(() => window.scrollTo(0, Math.min(900, document.documentElement.scrollHeight - innerHeight)));
-  await page.waitForFunction(() => {
-    const element = document.getElementById('hScrollTop');
-    if (!element) return false;
-    const style = getComputedStyle(element);
-    return !element.hidden
-      && element.getAttribute('aria-hidden') !== 'true'
-      && style.display !== 'none'
-      && style.visibility !== 'hidden'
-      && Number.parseFloat(style.opacity || '1') >= 0.5
-      && style.pointerEvents !== 'none';
-  });
-  assert.equal(await inactive(), false, 'back-to-top did not become active above its threshold');
+  async function findGeometryClearPosition(cycle) {
+    return page.evaluate(async ({ cycleNumber }) => {
+      const button = document.getElementById('hScrollTop');
+      if (!button) return { found: false, reason: 'button-missing', cycle: cycleNumber };
+      const frame = () => new Promise(resolve => requestAnimationFrame(resolve));
+      const rootBehavior = document.documentElement.style.scrollBehavior;
+      const bodyBehavior = document.body.style.scrollBehavior;
+      document.documentElement.style.scrollBehavior = 'auto';
+      document.body.style.scrollBehavior = 'auto';
+      const maxScroll = Math.max(0, document.documentElement.scrollHeight - innerHeight);
+      let latest = null;
+      let found = false;
+      for (let y = Math.min(900, maxScroll); y <= maxScroll; y += 48) {
+        window.scrollTo(0, y);
+        for (let i = 0; i < 4; i++) await frame();
+        const evidence = window.__captureHomeScrollTopDiagnostic();
+        const blockers = evidence.candidates.filter(candidate => candidate.blocksClearPosition);
+        const style = getComputedStyle(button);
+        const rect = button.getBoundingClientRect();
+        const hit = document.elementFromPoint(rect.left + rect.width / 2, rect.top + rect.height / 2);
+        latest = { cycle: cycleNumber, scrollY: Math.round(window.scrollY), evidence, blockerCount: blockers.length,
+          blockers, buttonVisible: !button.hidden && button.classList.contains('visible')
+            && style.visibility === 'visible' && Number(style.opacity) >= 0.5,
+          centerHitTargetsButton: hit?.closest('#hScrollTop') === button };
+        if (!blockers.length) { found = true; break; }
+      }
+      document.documentElement.style.scrollBehavior = rootBehavior;
+      document.body.style.scrollBehavior = bodyBehavior;
+      return { ...(latest || {}), found, reason: found ? undefined : 'no-geometry-clear-position', cycle: cycleNumber };
+    }, { cycleNumber: cycle });
+  }
 
-  await control.click();
-  await page.waitForFunction(() => Math.round(window.scrollY) === 0);
-  await page.waitForFunction(() => {
-    const element = document.getElementById('hScrollTop');
-    if (!element) return false;
-    const style = getComputedStyle(element);
-    return element.hidden
-      || element.getAttribute('aria-hidden') === 'true'
-      || style.display === 'none'
-      || style.visibility === 'hidden'
-      || Number.parseFloat(style.opacity || '1') < 0.5
-      || style.pointerEvents === 'none';
-  });
-  assert.equal(await inactive(), true, 'back-to-top remained active below its threshold');
+  for (let cycle = 1; cycle <= 2; cycle++) {
+    const clear = await findGeometryClearPosition(cycle);
+    traces.push(clear);
+    assert.equal(clear.found, true,
+      `back-to-top cycle ${cycle}: no geometry-proven clear position; trace=${JSON.stringify(clear)}`);
+    assert.equal(clear.buttonVisible, true,
+      `back-to-top cycle ${cycle}: real control remained hidden at geometry-clear position; trace=${JSON.stringify(clear)}`);
+    assert.equal(clear.centerHitTargetsButton, true,
+      `back-to-top cycle ${cycle}: center hit test missed the control; trace=${JSON.stringify(clear)}`);
+    assert.equal(await inactive(), false, `back-to-top cycle ${cycle}: control is inactive at clear position`);
+
+    await control.click();
+    await page.waitForFunction(() => Math.round(window.scrollY) === 0);
+    await page.waitForFunction(() => {
+      const element = document.getElementById('hScrollTop');
+      if (!element) return false;
+      const style = getComputedStyle(element);
+      return element.hidden || element.getAttribute('aria-hidden') === 'true'
+        || style.display === 'none' || style.visibility === 'hidden'
+        || Number.parseFloat(style.opacity || '1') < 0.5 || style.pointerEvents === 'none';
+    });
+    assert.equal(await inactive(), true, `back-to-top cycle ${cycle}: control remained active at scroll top`);
+  }
+  return traces;
 }
 
-async function runBrowser(browserName, browserType, baseUrl) {
+async function runBrowser(browserName, browserType, localBase) {
+  const baseUrl = SITE_ORIGIN;
   const launchOptions = { headless: false };
   if (browserName === 'chromium') {
     launchOptions.ignoreDefaultArgs = ['--disable-back-forward-cache'];
   }
   const browser = await browserType.launch(launchOptions);
   const context = await browser.newContext({
+    // Keep routing active on /about/ and history restore. An installed worker
+    // can otherwise bypass the provider fixture after the first navigation.
+    serviceWorkers: 'block',
     viewport: { width: 390, height: 844 },
     reducedMotion: 'reduce',
     locale: 'ru-RU',
   });
   const externalServiceFixtures = [];
-  await installExternalServiceFixtures(context, externalServiceFixtures);
+  const interceptedTags = new WeakSet();
+  await serveLocalBuild(context, localBase);
+  await installExternalServiceFixtures(context, externalServiceFixtures, interceptedTags);
+  // This contract verifies homepage lifecycle, not consent UX. Seed an explicit
+  // grant so the consent-gated tag is exercised against the local provider fixture.
+  await context.addInitScript(() => {
+    localStorage.setItem('gb.analytics-consent.v1', JSON.stringify({ version: 1, analytics: true, webvisor: true }));
+  });
   await installLifecycleProbe(context);
   const page = await context.newPage();
   const runtimeErrors = [];
   const ignoredDiagnostics = [];
   const navigationState = { allowPagefindAbort: false };
   const expectedNavigationAborts = new WeakSet();
+  const yandexTagRequests = [];
   const pagefindState = {
     bootstrapActive: false,
     headAbortCount: 0,
@@ -676,6 +775,7 @@ async function runBrowser(browserName, browserType, baseUrl) {
     if (response.status() >= 400) runtimeErrors.push(`HTTP ${response.status()} ${response.url()}`);
   });
   page.on('request', (request) => {
+    if (/\/metrika\/tag\.js(?:\?|$)/i.test(request.url())) yandexTagRequests.push(request);
     if (navigationState.allowPagefindAbort && isExpectedPagefindRequest(request, baseUrl)) {
       expectedNavigationAborts.add(request);
     }
@@ -737,15 +837,18 @@ async function runBrowser(browserName, browserType, baseUrl) {
       page.on('requestfailed', observeRuntimeFailure);
     }
     await assertEditableShortcutIsolation(page);
-    await assertBackToTopThreshold(page);
+    const backToTopCycles = await assertBackToTopThreshold(page);
 
     assert.equal(pagefindState.headResponseCount, 1, 'Pagefind bootstrap did not receive exactly one successful HEAD response');
     assert.equal(pagefindState.moduleLoadCount, 1, 'Pagefind bootstrap did not finish exactly one module GET');
     assert.ok(pagefindState.headAbortCount <= 1, 'Pagefind bootstrap emitted duplicate successful HEAD aborts');
-    assert.ok(
-      externalServiceFixtures.some((fixture) => fixture.service === 'yandex-metrika-tag' && fixture.resourceType === 'script'),
-      'Yandex Metrika test fixture did not intercept the exact third-party tag script',
-    );
+    assert.ok(yandexTagRequests.length > 0, 'Expected a Metrika script request after consent');
+    for (const request of yandexTagRequests) {
+      assert.equal(request.url(), YANDEX_METRIKA_TAG, 'Unexpected Metrika tag URL');
+      assert.equal(request.method(), 'GET');
+      assert.equal(request.resourceType(), 'script');
+      assert.ok(interceptedTags.has(request), 'Metrika tag bypassed the lifecycle fixture');
+    }
     const cancelledCounterPixels = externalServiceFixtures.filter(
       (fixture) => fixture.service === 'yandex-metrika-counter-pixel-cancelled',
     );
@@ -758,6 +861,7 @@ async function runBrowser(browserName, browserType, baseUrl) {
       browser: browserName,
       result: 'PASS',
       lifecycle,
+      backToTopCycles,
       pagefind: {
         headAborts: pagefindState.headAbortCount,
         headResponses: pagefindState.headResponseCount,

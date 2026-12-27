@@ -6,6 +6,7 @@ const fs = require('node:fs');
 const http = require('node:http');
 const path = require('node:path');
 const { chromium } = require('playwright');
+const { installHomeScrollTopDiagnostic } = require('./lib/home-scroll-top-diagnostic');
 
 const ROOT = path.resolve(__dirname, '..');
 const DIST = path.join(ROOT, 'dist');
@@ -254,6 +255,7 @@ async function runScrollTopOcclusion(browser, origin, report) {
     const runtimeErrors = [];
     monitorRuntime(page, runtimeErrors);
     await page.goto(`${origin}/`, { waitUntil: 'networkidle' });
+    await page.evaluate(installHomeScrollTopDiagnostic);
 
     const aligned = await page.evaluate(async () => {
       const button = document.getElementById('hScrollTop');
@@ -261,9 +263,14 @@ async function runScrollTopOcclusion(browser, origin, report) {
       const target = cards[1]?.querySelector('.h-article-meta');
       if (!button || !target) throw new Error('scroll-top occlusion fixture is missing its button or second Refutations card metadata');
 
-      button.hidden = false;
+      const probe = document.createElement('div');
+      probe.className = button.className;
+      probe.setAttribute('aria-hidden', 'true');
+      probe.style.visibility = 'hidden';
+      probe.style.pointerEvents = 'none';
+      document.body.appendChild(probe);
       const nextFrame = () => new Promise((resolve) => requestAnimationFrame(resolve));
-      const buttonRect = button.getBoundingClientRect();
+      const buttonRect = probe.getBoundingClientRect();
       const targetRect = target.getBoundingClientRect();
       const desiredCenter = buttonRect.top + buttonRect.height / 2;
       const targetDocumentCenter = window.scrollY + targetRect.top + targetRect.height / 2;
@@ -276,6 +283,7 @@ async function runScrollTopOcclusion(browser, origin, report) {
       document.body.style.scrollBehavior = bodyScrollBehavior;
       await nextFrame();
       await nextFrame();
+      probe.remove();
 
       return {
         buttonRect: {
@@ -350,38 +358,83 @@ async function runScrollTopOcclusion(browser, origin, report) {
       document.body.style.scrollBehavior = bodyBehavior;
     }, y);
     await page.evaluate(() => document.fonts.ready);
-    await scrollInstantly(900);
-    await page.waitForFunction(() => Math.round(window.scrollY) === 900);
-    const clearance = await page.evaluate(() => {
+    const clearance = await page.evaluate(async () => {
       const button = document.getElementById('hScrollTop');
       const heading = document.querySelector('.ed-archive-head h2');
       if (!button || !heading) throw new Error('scroll-top clearance fixture is missing');
-      const oldHidden = button.hidden;
-      button.hidden = false;
-      const buttonRect = button.getBoundingClientRect();
-      button.hidden = oldHidden;
+      const frame = () => new Promise((resolve) => requestAnimationFrame(resolve));
+      const rootBehavior = document.documentElement.style.scrollBehavior;
+      const bodyBehavior = document.body.style.scrollBehavior;
+      document.documentElement.style.scrollBehavior = 'auto';
+      document.body.style.scrollBehavior = 'auto';
+      // A hidden, detached-from-accessibility geometry probe mirrors the fixed
+      // control without unhiding or force-showing the real product control.
+      const probe = button.cloneNode(false);
+      probe.removeAttribute('id');
+      probe.hidden = false;
+      probe.setAttribute('aria-hidden', 'true');
+      probe.tabIndex = -1;
+      probe.style.visibility = 'hidden';
+      probe.style.pointerEvents = 'none';
+      document.body.appendChild(probe);
       const intersects = (a, b) => a.left < b.right && a.right > b.left
         && a.top < b.bottom && a.bottom > b.top;
       const range = document.createRange();
       range.selectNodeContents(heading);
-      return {
-        scrollY: window.scrollY,
-        blockOverlap: intersects(buttonRect, heading.getBoundingClientRect()),
-        textOverlap: Array.from(range.getClientRects()).some((fragment) => intersects(buttonRect, fragment)),
-      };
+      const maxScroll = Math.max(0, document.documentElement.scrollHeight - innerHeight);
+      let evidence = null;
+      for (let y = Math.min(900, maxScroll); y <= maxScroll; y += 48) {
+        window.scrollTo(0, y);
+        await frame(); await frame(); await frame(); await frame();
+        const buttonRect = probe.getBoundingClientRect();
+        const headingRect = heading.getBoundingClientRect();
+        const textRects = Array.from(range.getClientRects());
+        const blockOverlap = intersects(buttonRect, headingRect);
+        const textOverlap = textRects.some((fragment) => intersects(buttonRect, fragment));
+        const diagnostic = window.__captureHomeScrollTopDiagnostic();
+        // The same geometry oracle is shared with the Home lifecycle contract:
+        // solid controls that are mid-reveal remain blockers until their layout
+        // settles, while inert/hidden/disabled targets are classified separately.
+        const blockingTargets = diagnostic.candidates.filter((candidate) => candidate.blocksClearPosition);
+        evidence = {
+          scrollY: Math.round(window.scrollY), blockOverlap, textOverlap,
+          buttonRect: { x: buttonRect.x, y: buttonRect.y, width: buttonRect.width, height: buttonRect.height },
+          headingRect: { x: headingRect.x, y: headingRect.y, width: headingRect.width, height: headingRect.height },
+          textRects: textRects.map(rect => ({ x: rect.x, y: rect.y, width: rect.width, height: rect.height })),
+          protectedTargets: diagnostic.candidates, blockingTargets,
+          realButton: { hidden: button.hidden, visibleClass: button.classList.contains('visible'), visibility: getComputedStyle(button).visibility },
+        };
+        if (!textOverlap && blockingTargets.length === 0) { evidence.foundClearPosition = true; break; }
+      }
+      probe.remove();
+      document.documentElement.style.scrollBehavior = rootBehavior;
+      document.body.style.scrollBehavior = bodyBehavior;
+      return evidence && { ...evidence, foundClearPosition: evidence.foundClearPosition === true };
     });
     result.clearance = clearance;
-    assert.equal(clearance.textOverlap, false, `${viewport.name}: clearance fixture covers actual heading text`);
+    assert.ok(clearance?.foundClearPosition, `${viewport.name}: no geometry-derived clear position; evidence=${JSON.stringify(clearance)}`);
+    await page.waitForFunction((expected) => Math.round(window.scrollY) === expected, clearance.scrollY);
+    assert.equal(clearance.textOverlap, false, `${viewport.name}: selected clear position covers actual heading text; ${JSON.stringify(clearance)}`);
     const scrollTop = page.locator('#hScrollTop');
     await scrollTop.waitFor({ state: 'visible', timeout: 5000 });
     assert.equal(await scrollTop.count(), 1, 'back-to-top control was duplicated');
     assert.equal(await scrollTop.evaluate((element) => element.classList.contains('visible') && !element.hidden), true,
       `${viewport.name}: button did not reappear after real occlusion`);
+    const firstClearTrace = await page.evaluate(() => window.__captureHomeScrollTopDiagnostic());
+    const centerHitTargetsButton = await page.evaluate(() => {
+      const button = document.getElementById('hScrollTop');
+      const rect = button.getBoundingClientRect();
+      return document.elementFromPoint(rect.left + rect.width / 2, rect.top + rect.height / 2)?.closest('#hScrollTop') === button;
+    });
+    assert.equal(centerHitTargetsButton, true,
+      `${viewport.name}: clear-state center hit test does not reach the back-to-top control; ${JSON.stringify(firstClearTrace)}`);
     const clearScreenshot = path.join(REPORT_DIR, `scroll-top-clear-${viewport.width}.png`);
     await page.screenshot({ path: clearScreenshot, fullPage: false });
-    await scrollTop.click();
+    const scrollTopHitBox = await scrollTop.boundingBox();
+    assert.ok(scrollTopHitBox, `${viewport.name}: back-to-top control has no hit box at the clear position`);
+    await page.mouse.click(scrollTopHitBox.x + scrollTopHitBox.width / 2, scrollTopHitBox.y + scrollTopHitBox.height / 2);
     await page.waitForFunction(() => Math.round(window.scrollY) === 0);
-    result.clearance = { ...clearance, pointerScrollToZero: true, screenshot: path.relative(ROOT, clearScreenshot) };
+    result.clearance = { ...clearance, firstSuccessfulClearCycle: firstClearTrace, pointerScrollToZero: true, screenshot: path.relative(ROOT, clearScreenshot) };
 
     // The outgoing smooth-scroll/opacity transition can still be active at
     // rounded scrollY=0. Wait for the canonical control to finish hiding
@@ -392,27 +445,45 @@ async function runScrollTopOcclusion(browser, origin, report) {
         && !button.classList.contains('visible')
         && getComputedStyle(button).visibility === 'hidden';
     });
-    await scrollInstantly(900);
-    await page.waitForFunction(() => {
+    const secondCycleTrace = await page.evaluate(async (targetY) => {
       const button = document.getElementById('hScrollTop');
-      if (!button) return false;
-      const style = getComputedStyle(button);
-      return Math.round(window.scrollY) === 900 && !button.hidden
-        && button.classList.contains('visible')
-        && style.visibility === 'visible' && Number(style.opacity) > 0.95;
-    });
+      const frame = () => new Promise((resolve) => requestAnimationFrame(resolve));
+      const rootBehavior = document.documentElement.style.scrollBehavior;
+      const bodyBehavior = document.body.style.scrollBehavior;
+      document.documentElement.style.scrollBehavior = 'auto';
+      document.body.style.scrollBehavior = 'auto';
+      window.scrollTo(0, targetY);
+      const samples = [];
+      let found = false;
+      for (let attempt = 0; attempt < 16; attempt++) {
+        for (let paint = 0; paint < 6; paint++) await frame();
+        const snapshot = window.__captureHomeScrollTopDiagnostic();
+        samples.push(snapshot);
+        const style = getComputedStyle(button);
+        if (!button.hidden && button.classList.contains('visible')
+          && style.visibility === 'visible' && Number(style.opacity) > 0.95) {
+          found = true;
+          break;
+        }
+      }
+      document.documentElement.style.scrollBehavior = rootBehavior;
+      document.body.style.scrollBehavior = bodyBehavior;
+      return { found, expectedScrollY: targetY, actualScrollY: Math.round(window.scrollY), samples };
+    }, clearance.scrollY);
+    const keyboardReadyPosition = secondCycleTrace.found ? secondCycleTrace.actualScrollY : null;
+    assert.notEqual(keyboardReadyPosition, null,
+      `${viewport.name}: second hide→show cycle failed at the first geometry-proven clear position; trace=${JSON.stringify(secondCycleTrace)}`);
     await scrollTop.focus();
     await page.waitForFunction(() => document.activeElement === document.getElementById('hScrollTop'));
-    const keyboardReady = await scrollTop.evaluate((element) => ({
-      focused: element === document.activeElement,
-      visibleClass: element.classList.contains('visible'),
-      hidden: element.hidden,
-      scrollY: Math.round(window.scrollY),
-      opacity: Number(getComputedStyle(element).opacity),
+    const keyboardReady = await page.evaluate(() => ({
+      ...window.__captureHomeScrollTopDiagnostic(),
+      focused: document.getElementById('hScrollTop') === document.activeElement,
     }));
+    result.clearance.secondCycle = secondCycleTrace;
     result.clearance.keyboardReady = keyboardReady;
-    assert.equal(keyboardReady.focused && keyboardReady.visibleClass && !keyboardReady.hidden, true,
-      `${viewport.name}: keyboard activation attempted before the back-to-top control was ready`);
+    assert.equal(keyboardReady.focused && keyboardReady.button.visibleClass && !keyboardReady.button.hidden
+      && keyboardReady.button.visibility === 'visible' && Number(keyboardReady.button.opacity) > 0.95, true,
+      `${viewport.name}: keyboard activation attempted before the back-to-top control was ready; ${JSON.stringify(keyboardReady)}`);
     await page.keyboard.press('Enter');
     await page.waitForFunction(() => Math.round(window.scrollY) === 0);
     result.clearance.keyboardScrollToZero = true;

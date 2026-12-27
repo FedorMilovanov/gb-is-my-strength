@@ -5,6 +5,7 @@ const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const http = require('node:http');
 const path = require('node:path');
+const { spawnSync } = require('node:child_process');
 
 const ROOT = path.resolve(__dirname, '..');
 const DIST = path.join(ROOT, 'dist');
@@ -382,6 +383,16 @@ if (require.main === module) (async () => {
   fs.mkdirSync(REPORTS, { recursive: true });
   const routes = discoverCandidateRoutes();
   assert.ok(routes.length > 0, 'no TTS candidate routes were discovered in production-like dist');
+
+  // This post-build browser entrypoint already runs in the consent/release
+  // workflow after the exact candidate dist exists. Keep the site-wide consent
+  // acceptance executable in CI without expanding the shared workflow file.
+  const consent = spawnSync(process.execPath, [path.join(ROOT, 'scripts/site-consent-browser-contract.mjs')], {
+    cwd: ROOT, stdio: 'inherit', windowsHide: true,
+  });
+  if (consent.error) throw consent.error;
+  assert.equal(consent.status, 0, 'site-wide consent browser contract must pass on production-like dist');
+
   const { server, origin } = await startServer();
   const browser = await chromium.launch({ headless: true });
   try {
