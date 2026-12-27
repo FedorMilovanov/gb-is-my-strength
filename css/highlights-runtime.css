@@ -727,6 +727,7 @@ html.dark #gb-hl-selbar #gb-hl-selbar-quote { background: rgba(217, 169, 142, .1
 #gb-hl-selbar .gb-hl-selbar-swatch:active { transform: scale(.94); }
 #gb-hl-selbar .gb-hl-selbar-swatch:focus-visible { outline: 2px solid currentColor; outline-offset: 2px; }
 
+@media screen {
 ::highlight(gb-hl-amber) { background-color: var(--gb-hl-amber, #f2d98a); color: #2a2118; }
 ::highlight(gb-hl-sage)  { background-color: var(--gb-hl-sage, #cfe0c3); color: #21291c; }
 ::highlight(gb-hl-blue)  { background-color: var(--gb-hl-blue, #cfe0f2); color: #16222b; }
@@ -737,7 +738,7 @@ html.dark ::highlight(gb-hl-sage)  { background-color: #4a6440; color: #f0f7ea; 
 html.dark ::highlight(gb-hl-blue)  { background-color: #35586e; color: #eaf3fb; }
 html.dark ::highlight(gb-hl-lime)  { background-color: #5d6f34; color: #f4f9e7; }
 html.dark ::highlight(gb-hl-rose)  { background-color: #7a4450; color: #fbeef0; }
-
+}
 /* P2: цвет пометы в списке библиотеки. Точка повторяет тот же оттенок, что
  * и подсветка в тексте, и не зависит от темы — цвет это смысл, не декор. */
 .gb-hl-mark-dot {

@@ -9,14 +9,15 @@
   const LIMIT_QUOTES = 200;
   const LIMIT_NOTES = 500;
   const BATCH_SIZE = 30;
-  const bookSvg = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 6c-2.5-2-5.5-2.5-9-1.5v14c3.5-1 6.5-.5 9 1.5 2.5-2 5.5-2.5 9-1.5v-14c-3.5-1-6.5-.5-9 1.5Z"/><path d="M12 6v14"/></svg>';
-  const penSvg = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m4 20 4-1 11-11a2 2 0 0 0-3-3L5 16l-1 4Z"/><path d="m14 7 3 3"/></svg>';
+  const iconSvg = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">';
+  const bookSvg = iconSvg + '<path d="M12 6c-2.5-2-5.5-2.5-9-1.5v14c3.5-1 6.5-.5 9 1.5 2.5-2 5.5-2.5 9-1.5v-14c-3.5-1-6.5-.5-9 1.5Z"/><path d="M12 6v14"/></svg>';
+  const penSvg = iconSvg + '<path d="m4 20 4-1 11-11a2 2 0 0 0-3-3L5 16l-1 4Z"/><path d="m14 7 3 3"/></svg>';
   function normalizeText(value) { return String(value == null ? '' : value).replace(/\s+/g, ' ').trim(); }
   let rangeRuntime, rangeLoad, GBReaderAnchors;
   // Lazy range owner, synchronous once loaded.
   function ensureRanges() {
     if (rangeRuntime) return Promise.resolve(rangeRuntime);
-    return rangeLoad ||= import('/js/reader-library-ranges.js?v=d086b4de')
+    return rangeLoad ||= import('/js/reader-library-ranges.js?v=2319a958')
       .then(m=>{
         const runtime=m.createRangeRuntime({normalizeText,quotes,gbHighlightPath,gbHighlightKey,MARK_COLORS,cancelScheduledPaint,rememberShareText});
         GBReaderAnchors=runtime.GBReaderAnchors;
@@ -138,6 +139,7 @@
         typeof (x.path||x.url)==='string' && Boolean(x.path||x.url) && Boolean(localUrl(x.path||x.url)));
   }
   function localUrl(value) {
+    if (typeof value !== 'string' || !value.trim()) return '';
     try {
       const url = new URL(value || '', location.origin);
       if (url.origin === location.origin && /^https?:$/.test(url.protocol)) return url.pathname + url.search + url.hash;
@@ -179,7 +181,7 @@
     if (!presenterPromise) {
       presenterPromise = Promise.all([
         import('/js/reader-library-presenter.js?v=3df72e8a'),
-        import('/js/reader-library-v3.js?v=2b3482fd'),
+        import('/js/reader-library-v3.js?v=37f4304d'),
         ensureRanges(),
       ]).then(([module,researchModule,{currentTitle,uid}]) => {
           if (!view) {
@@ -197,7 +199,7 @@
   const stylesheet = document.createElement('link');
   stylesheet.id = 'gbHlRuntimeCss';
   stylesheet.rel = 'stylesheet';
-  stylesheet.href = '/css/highlights-runtime.css?v=99e2937d';
+  stylesheet.href = '/css/highlights-runtime.css?v=57a53df0';
   if (!document.getElementById(stylesheet.id)) document.head.appendChild(stylesheet);
 
   function element(tag, cls, value) {
@@ -409,7 +411,7 @@
   function warmReading() {
     if (warmReadingPromise || !shouldWarmReading?.()) return;
     watchEarly(true);
-    warmReadingPromise = import('/js/reader-library-research-core.js?v=cf9c70ad')
+    warmReadingPromise = import('/js/reader-library-research-core.js?v=1ab03704')
       .then(research=>{const early=earlyReading;watchEarly(false);return research.warmReadingProgress({isOpen,earlyReading:early,exitForResume:resume=>{close();requestAnimationFrame(()=>requestAnimationFrame(resume));}});})
       .catch(()=>{warmReadingPromise=null;leaveEarly();watchEarly(false);});
   }
@@ -499,7 +501,7 @@
     }).catch(() => { /* failed mount is retried on the next selection */ });
   }
   function loadSelectionController() {
-    return selectionLoad ||= import('/js/reader-library-selection.js?v=b301d44f')
+    return selectionLoad ||= import('/js/reader-library-selection.js?v=9473eecd')
       .catch(() => { selectionLoad = null; return null; });
   }
   // Prewarm touch/pen, not keyboard/drag.

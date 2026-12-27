@@ -222,12 +222,97 @@ async function withEngine(engineName,engine,base){
   await dc.route(/^https:\/\/mc\.yandex\.(?:ru|com)\//i,r=>r.fulfill({status:200,body:'',contentType:'text/plain'}));
   const dp=await dc.newPage();await dp.goto(base+GILL+'?reader-pilot=1&paper=space&panel=open',{waitUntil:'domcontentloaded'});
   await dp.locator('#gbAnalyticsStudy:not([hidden])').waitFor({timeout:15000});
-  await dp.waitForFunction(()=>!!document.querySelector('#npUResearch .np-u-right-scroll #gbAnalyticsStudy'),null,{timeout:20000});
+  await dp.waitForFunction(()=>!!document.querySelector('#npUResearch > #gbAnalyticsStudy'),null,{timeout:20000});
   ck(engineName+' desktop W57: study in existing Research, no second sheet',await dp.evaluate(()=>
     document.body.classList.contains('np-w57-ready')&&
     document.querySelectorAll('#gbAnalyticsStudy').length===1&&
     !document.querySelector('#gillLearningOverlay,#mobLearningBtn')));
   await dp.screenshot({path:path.join(OUT,engineName+'-w57-desktop.png')});
+  await dp.setViewportSize({width:1440,height:900});
+  await dp.evaluate(()=>window.__NP_UNIVERSAL_PREVIEW__.openResearchForAnnotation());
+  const toggleQuiz=dp.locator('#gbAnalyticsStudy > summary');
+  const dockClear=()=>dp.evaluate(()=>{
+    const scroller=document.querySelector('#npUResearch .np-u-right-scroll');
+    const dock=document.querySelector('#npUResearch > #gbAnalyticsStudy');
+    const rect=dock.getBoundingClientRect();
+    return rect.top>=scroller.getBoundingClientRect().bottom&&
+      Math.abs(rect.bottom-(dock.parentElement.getBoundingClientRect().bottom-18))<=2;
+  });
+  ck(engineName+' collapsed dock has its own row below the scrollport',await dockClear());
+  await toggleQuiz.click();
+  async function checkLastCard() {
+    const scroller=dp.locator('#npUResearch .np-u-right-scroll');
+    await scroller.evaluate(el=>el.scrollTop=el.scrollHeight);
+    const card=scroller.locator('#npUOtherHost summary:visible').last();
+    const visible=await card.evaluate(el=>{
+      const r=el.getBoundingClientRect();
+      const drawer=document.querySelector('#gbAnalyticsStudy[open] .gb-analytics-study__inner');
+      return drawer&&r.bottom<=drawer.getBoundingClientRect().top&&
+        el.contains(document.elementFromPoint(r.x+r.width/2,r.y+r.height/2));
+    });
+    ck(engineName+' '+dp.viewportSize().height+'px: final Analytics card reachable above open quiz',!!visible);
+    if(visible){
+      const initial=await card.evaluate(el=>el.parentElement.open);
+      await card.click({timeout:4000});
+      ck(engineName+' final card responds while quiz remains open',
+        await card.evaluate((el,was)=>el.parentElement.open!==was&&document.querySelector('#gbAnalyticsStudy').open,initial));
+      await card.click({timeout:4000});
+    }
+  }
+  const compactQuiz=await dp.evaluate(()=>{
+    const study=document.querySelector('#gbAnalyticsStudy');
+    const scroll=document.querySelector('#npUResearch .np-u-right-scroll');
+    if(!study||!scroll)return null;
+    if(!study.open)return null;
+    const summary=study.querySelector('summary');
+    const inner=study.querySelector('.gb-analytics-study__inner');
+    if(!summary||!inner)return null;
+    const dock=study.getBoundingClientRect(),head=summary.getBoundingClientRect();
+    const drawer=inner.getBoundingClientRect(),viewport=scroll.getBoundingClientRect();
+    return {
+      separate:viewport.bottom<=dock.top,
+      dockAtBottom:Math.abs(dock.bottom-(study.parentElement.getBoundingClientRect().bottom-18))<=3,
+      drawerOpensUp:drawer.bottom<=head.top+2,
+      drawerFitsPane:drawer.top>=viewport.top-1,
+      drawerHeight:drawer.height,
+      drawerLimit:parseFloat(getComputedStyle(inner).maxHeight),
+      drawerScrolls:inner.scrollHeight>inner.clientHeight
+    };
+  });
+  ck(engineName+' 900px desktop: quiz stays docked below and its compact drawer opens upward inside the pane',
+    !!compactQuiz&&compactQuiz.separate&&
+      compactQuiz.dockAtBottom&&compactQuiz.drawerOpensUp&&compactQuiz.drawerFitsPane&&
+      compactQuiz.drawerHeight<=compactQuiz.drawerLimit+1&&compactQuiz.drawerScrolls,
+    JSON.stringify(compactQuiz));
+  await checkLastCard();
+  await dp.setViewportSize({width:1440,height:500});
+  const shortQuiz=await dp.evaluate(()=>{
+    const study=document.querySelector('#gbAnalyticsStudy'),scroll=document.querySelector('#npUResearch .np-u-right-scroll');
+    const inner=study?.querySelector('.gb-analytics-study__inner'),summary=study?.querySelector('summary');
+    if(!study||!scroll||!inner||!summary)return null;
+    const dock=study.getBoundingClientRect(),head=summary.getBoundingClientRect();
+    const drawer=inner.getBoundingClientRect(),viewport=scroll.getBoundingClientRect();
+    return {
+      separate:viewport.bottom<=dock.top,
+      dockAtBottom:Math.abs(dock.bottom-(study.parentElement.getBoundingClientRect().bottom-18))<=3,
+      drawerOpensUp:drawer.bottom<=head.top+2,
+      drawerFitsPane:drawer.top>=viewport.top-1,
+      drawerHeight:drawer.height,
+      drawerLimit:parseFloat(getComputedStyle(inner).maxHeight),
+      drawerScrolls:inner.scrollHeight>inner.clientHeight
+    };
+  });
+  ck(engineName+' 500px desktop: dock remains bottom-pinned and quiz scrolls inside its upward drawer',
+    !!shortQuiz&&shortQuiz.separate&&shortQuiz.dockAtBottom&&
+      shortQuiz.drawerOpensUp&&shortQuiz.drawerFitsPane&&
+      shortQuiz.drawerHeight<=shortQuiz.drawerLimit+1&&shortQuiz.drawerScrolls,
+    JSON.stringify(shortQuiz));
+  await checkLastCard();
+  await toggleQuiz.click();
+  ck(engineName+' 500px: collapsing quiz releases space without covering cards',await dockClear());
+  await toggleQuiz.click();
+  await dp.setViewportSize({width:1440,height:900});
+  await dp.locator('#gbAnalyticsStudy > summary').click().catch(()=>{});
   // Explicitly select standard Reader mode: the bare URL may start an
   // asynchronous canonicalization to reader-pilot=0, interrupting a later goto.
   const standardGill=GILL+'?reader-pilot=0';

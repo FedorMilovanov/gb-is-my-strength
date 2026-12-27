@@ -221,10 +221,13 @@ async function newWebPage(browser, origin, viewport = { width: 1280, height: 760
           .filter((row) => row.goal === 'tts_engine_selected')
           .map((row) => row.payload?.engine);
         assert.deepEqual(engines, ['webspeech'], 'failed Vosk attempt was incorrectly reported as selected engine');
-        assert.ok(
-          telemetry.some((row) => row.goal === 'vosk_tts_failed' && String(row.payload?.reason || '').includes('chunk_playback')),
-          'Vosk failure telemetry missing before WebSpeech fallback'
-        );
+        const failure = telemetry.find((row) => row.goal === 'vosk_tts_failed');
+        assert.ok(failure, 'Vosk failure telemetry missing before WebSpeech fallback');
+        assert.equal(failure.id, 108779157, 'TTS telemetry must use the canonical gospod-bog.ru counter');
+        assert.equal(failure.method, 'reachGoal');
+        assert.deepEqual(failure.payload, { category: 'playback' }, 'failure telemetry must report only its coarse category');
+        assert.doesNotMatch(JSON.stringify(failure.payload), /fixture Vosk failure|chunk_playback|reason/i,
+          'raw failure detail must not be exposed in analytics payload');
       } finally { await context.close(); }
     }
 
