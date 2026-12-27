@@ -20,6 +20,9 @@
  *     the markers below, and this guard flips to requiring them to be wired
  *     into projection rather than merely declared.
  *
+ * The atlas CI job uses --require-present to reject a full model removal.
+ * Default mode remains diagnostic for historical snapshots.
+ *
  * It asserts no editorial content and takes no position on which clusters
  * should exist -- that is the product owner's call, and W36/#2513 already show
  * the draft taxonomy does not map onto the 154-person publishable projection.
@@ -81,7 +84,7 @@ const cullingLine = (semantic.split('\n').find(line => /occupied\s*\.\s*some\(/.
 const cullingPrefix = cullingLine.split(/occupied\s*\.\s*some\(/)[0] ?? '';
 // `true || call` short-circuits just as hard as `false && call`: the call is
 // never reached. Any `||` before the culling call is fatal.
-const deadPrefix = /\b(?:false|0|never)\s*&&|\|\||if\s*\(\s*(?:false|0)\s*[,)]/.test(cullingPrefix);
+const deadPrefix = /(?:^|[(&|])\s*(?:false|0|never)\s*&&|\|\||if\s*\(\s*(?:false|0)\s*[,)]/.test(cullingPrefix);
 const hasCulling = /^if\s*\(.*occupied\s*\.\s*some\(other\s*=>\s*boxesOverlap\(box/.test(cullingLine)
   && !deadPrefix;
 assert(usesCosmicAnchors,
@@ -92,6 +95,7 @@ assert(hasCulling,
   'removal that will let cards pile up; state which before changing this guard.');
 
 if (declared.length === 0) {
+  assert(!process.argv.includes('--require-present'), 'G09 atlas requires a spatial cluster model');
   // ABSENT mode: the honest current state. Guard against a half-built model:
   // a cluster helper that exists but is never used would silently do nothing.
   const clusterHelpers = corpus.match(/export\s+(?:function|const)\s+(\w*[Cc][Ll][Uu][Ss][Tt][Ee][Rr]\w*)/g) ?? [];
