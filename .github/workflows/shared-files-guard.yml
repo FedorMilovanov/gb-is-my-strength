@@ -108,8 +108,6 @@ jobs:
           node --check scripts/audit-pro-source-corpus-test.js
           node --check scripts/strangler-duplicate-inventory.mjs
           node scripts/legacy-reference-inventory-audit.mjs
-          node --check scripts/legacy-reference-inventory-audit-contract-test.mjs
-          node scripts/legacy-reference-inventory-audit-contract-test.mjs
           node scripts/legacy-reference-path-contract-test.js
           node scripts/audit-pro-source-corpus-test.js
           node scripts/strangler-duplicate-inventory.mjs --self-test

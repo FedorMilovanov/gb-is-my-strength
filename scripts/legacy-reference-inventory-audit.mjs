@@ -478,4 +478,18 @@ export {
 
 const invoked = process.argv[1]
   && import.meta.url === pathToFileURL(path.resolve(process.argv[1])).href;
-if (invoked) runAudit();
+function runContractTest() {
+  // Shared Files Guard already invokes this file directly on every pull request.
+  // A child process keeps imports side-effect free and prevents recursive tests.
+  const testPath = path.join(ROOT, 'scripts', 'legacy-reference-inventory-audit-contract-test.mjs');
+  const result = spawnSync(process.execPath, [testPath], { cwd: ROOT, stdio: 'inherit' });
+  if (result.error) throw result.error;
+  if (result.status !== 0) {
+    throw new Error(`Legacy inventory contract test failed (status=${result.status}, signal=${result.signal || 'none'})`);
+  }
+}
+
+if (invoked) {
+  runAudit();
+  runContractTest();
+}

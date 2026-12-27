@@ -8,7 +8,6 @@ on:
       - 'konfessii/russkij-baptizm/**'
       - 'scripts/konfessii-map-audit.js'
       - 'scripts/konfessii-3d-source-repro-contract.cjs'
-      - 'scripts/lib/konfessii-byte-parity.cjs'
   push:
     branches: [main]
     paths:
@@ -17,7 +16,6 @@ on:
       - 'konfessii/russkij-baptizm/**'
       - 'scripts/konfessii-map-audit.js'
       - 'scripts/konfessii-3d-source-repro-contract.cjs'
-      - 'scripts/lib/konfessii-byte-parity.cjs'
   workflow_dispatch:
 
 permissions:
@@ -59,10 +57,7 @@ jobs:
         run: npm run build
 
       - name: Verify committed bundle and Reader asset revisions
-        run: |
-          node --check scripts/lib/konfessii-byte-parity.cjs
-          node --check scripts/konfessii-3d-source-repro-contract.cjs
-          node scripts/konfessii-3d-source-repro-contract.cjs
+        run: node scripts/konfessii-3d-source-repro-contract.cjs
 
       - name: Upload exact 3D parity evidence
         if: always()
