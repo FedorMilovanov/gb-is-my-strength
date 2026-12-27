@@ -20,8 +20,7 @@ import { assetUrl } from '@/lib/asset-version';
         <p class="section-label">Библейский атлас родословий</p>
         <h1 id="genealogy-department-title">От Адама до Христа</h1>
         <p class="genealogy-hero__lead">
-          Исследуйте людей, поколения и мессианскую линию Библии как единую карту:
-          от общего обзора — к конкретному человеку, семье и основанию каждой связи.
+          Проследите путь от первых поколений до Иисуса Христа. Выберите семью или сравните родословия у Матфея и Луки.
         </p>
         <div class="genealogy-hero__actions">
           <a class="btn btn-primary" href="#genealogy-tree">Исследовать атлас</a>
@@ -30,20 +29,31 @@ import { assetUrl } from '@/lib/asset-version';
         </div>
       </div>
 
-      <dl class="genealogy-hero__facts" aria-label="Возможности атласа">
-        <div>
-          <dt>Масштаб</dt>
-          <dd>Обзор → ключевые узлы → все детали</dd>
-        </div>
-        <div>
-          <dt>Сравнение</dt>
-          <dd>Матфей и Лука — отдельные текстовые последовательности</dd>
-        </div>
-        <div>
-          <dt>Доказательность</dt>
-          <dd>Прямой текст, редакторская реконструкция и ожидающая проверки связь различаются явно</dd>
-        </div>
-      </dl>
+      <nav class="genealogy-plate" aria-label="Открыть раздел атласа">
+        <svg viewBox="0 0 320 144" fill="none" stroke="currentColor" aria-hidden="true">
+          <circle cx="160" cy="79" r="73" stroke-opacity=".28" />
+          <circle cx="160" cy="79" r="68" stroke-dasharray="1 4" />
+          {[1, -1].map(side => (
+            <g transform={`translate(160 0) scale(${side} 1)`}>
+              <path d="M0 22 Q0 93 86 110 M0 91 Q8 67 72 49 M0 118 Q2 132 35 135 M0 106 Q4 120 68 123" stroke-width="1.6" />
+              {Array.from({ length: 8 }, (_, i) => (
+                <g transform={`rotate(${i * 15 - 6} 0 89)`}>
+                  <path d="M0 89 Q-7 58 0 33" stroke-opacity=".7" />
+                  <path d="M0 36 Q-10 26 0 16 Q9 26 0 36 M-3 52 Q-16 51 -13 38 Q-4 40 -3 52"
+                    fill="currentColor" fill-opacity=".29" />
+                </g>
+              ))}
+              <path d="M0 71 Q8 96 4 120 Q7 129 16 132 L0 129Z" fill="currentColor" />
+              <path d="M20 134 H126 M76 128 H100 M84 121 H93" stroke-opacity=".7" />
+              <circle cx="131" cy="134" r="2" fill="currentColor" />
+            </g>
+          ))}
+        </svg>
+        <a href="?atlas=svg#genealogy-tree">Весь атлас <span>От Адама до Христа</span></a>
+        <a href={'?atlas=svg&cluster=abraham-descendants#genealogy-tree'}>Семья Авраама <span>Быт. 12–25</span></a>
+        <a href={'?atlas=svg&cluster=tribes-12#genealogy-tree'}>Двенадцать колен <span>Быт. 49</span></a>
+        <a href={'?atlas=svg&cluster=house-of-david#genealogy-tree'}>Дом Давида <span>1 Пар. 3</span></a>
+      </nav>
     </section>
 
     <section class="genealogy-entry" aria-labelledby="genealogy-entry-title">
@@ -55,7 +65,7 @@ import { assetUrl } from '@/lib/asset-version';
         <article class="genealogy-entry-card">
           <span class="genealogy-entry-card__index" aria-hidden="true">01</span>
           <h3>Исследовать</h3>
-          <p>Панорамируйте карту, меняйте масштаб, используйте поиск, линии и переходы по эпохам.</p>
+          <p>Найдите человека по имени или выберите эпоху. Нажмите на имя в обзоре, чтобы раскрыть ветвь.</p>
           <a href="#genealogy-tree">Открыть древо <span aria-hidden="true">→</span></a>
         </article>
         <article class="genealogy-entry-card">
@@ -100,7 +110,7 @@ import { assetUrl } from '@/lib/asset-version';
         </article>
       </div>
       <p class="genealogy-methodology__note">
-        В интерактивный runtime поступает сертифицированное publishable-ядро. Незавершённые данные полного исследовательского корпуса не публикуются как установленный факт.
+        В атлас включены только подготовленные к публикации данные. Статус каждой связи можно проверить в карточке человека.
       </p>
     </section>
   </main>
@@ -109,14 +119,14 @@ import { assetUrl } from '@/lib/asset-version';
     .genealogy-department {
       width: min(1120px, 94vw);
       padding-top: clamp(28px, 4vw, 54px);
-      padding-bottom: clamp(42px, 6vw, 76px);
+      padding-bottom: clamp(18px, 3vw, 38px);
     }
     .genealogy-department .breadcrumb {
       margin-bottom: clamp(22px, 3vw, 34px);
     }
     .genealogy-hero {
       display: grid;
-      grid-template-columns: minmax(0, 1.45fr) minmax(280px, .8fr);
+      grid-template-columns: minmax(0, 1.25fr) minmax(290px, 1fr);
       gap: clamp(28px, 5vw, 64px);
       align-items: stretch;
       padding: clamp(28px, 5vw, 58px);
@@ -151,31 +161,73 @@ import { assetUrl } from '@/lib/asset-version';
       gap: 10px;
       margin-top: 28px;
     }
-    .genealogy-hero__facts {
-      display: grid;
-      gap: 1px;
-      margin: 0;
-      overflow: hidden;
-      border: 1px solid color-mix(in srgb, var(--color-text) 12%, transparent);
-      border-radius: 18px;
-      background: color-mix(in srgb, var(--color-text) 11%, transparent);
-    }
-    .genealogy-hero__facts > div {
-      padding: 18px 20px;
-      background: color-mix(in srgb, var(--color-canvas) 96%, var(--color-text) 4%);
-    }
-    .genealogy-hero__facts dt {
-      color: var(--color-accent);
-      font-size: 12px;
-      font-weight: 700;
-      letter-spacing: .08em;
-      text-transform: uppercase;
-    }
-    .genealogy-hero__facts dd {
-      margin: 6px 0 0;
+    .genealogy-hero__actions .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      min-height: 44px;
+      padding: 10px 18px;
+      border-radius: 12px;
+      border: 1px solid color-mix(in srgb, var(--color-text) 18%, transparent);
+      background: color-mix(in srgb, var(--color-canvas) 92%, var(--color-text) 8%);
       color: var(--color-text);
+      font-family: 'Source Sans 3', system-ui, sans-serif;
       font-size: 14px;
-      line-height: 1.5;
+      font-weight: 600;
+      line-height: 1.2;
+      text-decoration: none;
+      transition: border-color .15s ease, background-color .15s ease;
+    }
+    .genealogy-hero__actions .btn:hover {
+      border-color: var(--color-accent);
+      background: color-mix(in srgb, var(--color-accent) 10%, var(--color-canvas));
+      color: var(--color-text);
+    }
+    .genealogy-hero__actions .btn-primary {
+      border-color: var(--color-accent);
+      background: var(--color-accent);
+      color: #fff;
+    }
+    .genealogy-hero__actions .btn-primary:hover {
+      background: var(--color-accent-strong, var(--color-accent));
+      border-color: var(--color-accent-strong, var(--color-accent));
+      color: #fff;
+    }
+    :global(html.dark) .genealogy-hero__actions .btn-primary,
+    :global(html.dark) .genealogy-hero__actions .btn-primary:hover {
+      color: #161512;
+    }
+    .genealogy-plate {
+      color: var(--color-accent);
+      display: grid;
+      align-content: center;
+      min-width: 0;
+    }
+    .genealogy-plate svg {
+      width: 100%;
+      height: clamp(94px, 12vw, 150px);
+      margin-bottom: 6px;
+    }
+    .genealogy-plate a {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) auto 16px;
+      gap: 8px;
+      align-items: center;
+      min-height: 50px;
+      padding: 6px 4px;
+      font: 600 clamp(14px, 1.15vw, 17px)/1.3 "Lora", Georgia, serif;
+      color: var(--color-text);
+      text-decoration: none;
+      border-top: 1px solid color-mix(in srgb, currentColor 20%, transparent);
+    }
+    .genealogy-plate a:first-of-type { border-top: 0; }
+    .genealogy-plate a::after { content: "→"; color: var(--color-accent); }
+    .genealogy-plate a:is(:hover, :focus-visible) { color: var(--color-accent); }
+    .genealogy-plate span {
+      text-align: right;
+      font: 400 12px/1.35 "Source Sans 3", system-ui, sans-serif;
+      color: var(--color-text-muted);
+      max-width: 12ch;
     }
     .genealogy-entry,
     .genealogy-methodology {
@@ -225,6 +277,7 @@ import { assetUrl } from '@/lib/asset-version';
     .genealogy-methodology__note {
       color: var(--color-text-muted);
       line-height: 1.6;
+      text-align: left;
     }
     .genealogy-entry-card p {
       min-height: 5.1em;
@@ -284,14 +337,22 @@ import { assetUrl } from '@/lib/asset-version';
     @media (max-width: 600px) {
       .genealogy-department {
         width: min(100%, 100vw);
+        padding-top: 24px;
         padding-left: 16px;
         padding-right: 16px;
       }
+      .genealogy-department .breadcrumb {
+        min-height: 44px;
+        padding-right: 96px;
+        margin-bottom: 12px;
+      }
       .genealogy-hero {
-        padding: 24px 18px;
+        gap: 16px;
+        padding: 20px 14px;
         border-radius: 18px;
       }
       .genealogy-hero__actions {
+        margin-top: 18px;
         display: grid;
       }
       .genealogy-hero__actions .btn {

@@ -104,6 +104,13 @@ import IshodStaticProjection from '@/components/karty/ishod/IshodStaticProjectio
   .pihahiroth-noscript h2{margin:0 0 .6rem;color:#e8c879}
   .pihahiroth-noscript__actions{margin:1rem 0 0}
   .pihahiroth-noscript__actions a{display:inline-flex;min-width:44px;min-height:44px;align-items:center;justify-content:center;padding:10px 16px;border:1px solid rgba(232,200,121,.6);border-radius:12px;color:#111820;background:#e8c879;font:750 16px/1.2 system-ui,-apple-system,"Segoe UI",sans-serif;text-decoration:none}
+  #stage .me-legend:not(.me-legend--expanded){max-height:24px;padding:6px 12px}
+  @media(min-width:768px) and (min-height:501px){
+    #stage .me-panel{top:auto;max-height:calc(100% - 122px)}
+  }
+  @media(min-width:561px) and (max-width:1360px){
+    #stage .me-stories{right:390px;max-width:calc(100% - 630px);mask-image:linear-gradient(to right,#000 0,#000 calc(100% - 24px),transparent)}
+  }
 </style>
 <script is:inline src="../_engine/map-engine.js"></script>
 <script is:inline>

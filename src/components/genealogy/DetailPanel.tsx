@@ -56,7 +56,15 @@ function compareText(left: string, right: string) {
 
 function DetailPanelComponent({ person, relations = [], persons = [], onInspectRelation, onNavigatePerson, onClose }: DetailPanelProps) {
   const panel = useRef<HTMLElement | null>(null);
-  useEffect(() => { if (person) panel.current?.querySelector<HTMLButtonElement>('button')?.focus({ preventScroll: true }); }, [person?.id]);
+  useEffect(() => {
+    if (!person || !panel.current) return;
+    const btn = panel.current.querySelector<HTMLButtonElement>('button');
+    const rect = (btn ?? panel.current).getBoundingClientRect();
+    if (rect.top < 0 || rect.bottom > window.innerHeight) {
+      panel.current.scrollIntoView({ block: 'nearest' });
+    }
+    btn?.focus({ preventScroll: true });
+  }, [person?.id]);
   if (!person) return null;
 
   const ls = getLineStyle(person.lineage);

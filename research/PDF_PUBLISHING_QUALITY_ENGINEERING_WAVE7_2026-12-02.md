@@ -1,8 +1,8 @@
 # PDF Publishing & Quality Engineering — Research Wave 7
 
-**Date:** 2026-12-02  
-**Scope:** Unicode text integrity, bidi and language metadata, font-table integrity, bibliographic citation systems, structured-source validation, USFM parser/tooling evidence  
-**Repository:** `FedorMilovanov/gb-is-my-strength`  
+**Date:** 2026-12-02
+**Scope:** Unicode text integrity, bidi and language metadata, font-table integrity, bibliographic citation systems, structured-source validation, USFM parser/tooling evidence
+**Repository:** `FedorMilovanov/gb-is-my-strength`
 **Status:** research only; no production implementation authorized
 
 ## 1. Executive result

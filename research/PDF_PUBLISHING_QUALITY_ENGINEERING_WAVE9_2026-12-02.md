@@ -1,8 +1,8 @@
 # Scripture Text QA & Versification Engineering — Research Wave 9
 
-**Date:** 2026-12-02  
-**Scope:** Bible-reference correctness, verse mapping, Russian Synodal variants, translation QA workflows, Paratext version boundaries and publication-stage review  
-**Repository:** `FedorMilovanov/gb-is-my-strength`  
+**Date:** 2026-12-02
+**Scope:** Bible-reference correctness, verse mapping, Russian Synodal variants, translation QA workflows, Paratext version boundaries and publication-stage review
+**Repository:** `FedorMilovanov/gb-is-my-strength`
 **Status:** research only; no production implementation authorized
 
 ## 1. Executive result

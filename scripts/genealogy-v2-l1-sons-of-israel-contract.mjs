@@ -43,12 +43,25 @@ const EXPECTED_UNMOTHERED = new Set([
   'naphtali--gen-30-8',
 ]);
 
+// Exact reviewed maternal identities in the curated projection (Gen. 35:23-26).
+const EXPECTED_MATERNAL_PAIRS = new Map([
+  ['reuben--gen-29-32', 'leah--gen-29-16'],
+  ['simeon--gen-29-33', 'leah--gen-29-16'],
+  ['levi--gen-29-34', 'leah--gen-29-16'],
+  ['judah--gen-29-35', 'leah--gen-29-16'],
+  ['issachar--gen-30-18', 'leah--gen-29-16'],
+  ['zebulun--gen-30-20', 'leah--gen-29-16'],
+  ['joseph--gen-30-24', 'rachel--gen-29-6'],
+  ['benjamin--gen-35-18', 'rachel--gen-29-6'],
+]);
+
 const relations = readJson(path.join(PUBLISHABLE, 'relations.json'));
 const personIds = new Set(readJson(path.join(PUBLISHABLE, 'persons.json')).map(p => p.id));
 
 assert(personIds.has(FATHER), `Father node ${FATHER} must exist in the publishable projection`);
 
 const childEdges = relations.filter(r => r.kind === 'parent' && r.from === FATHER);
+assert(childEdges.every(r => r.role === 'father'), 'Israel must be the father on every L1 son edge');
 const sons = [...new Set(childEdges.map(r => r.to))];
 
 assert(sons.length === EXPECTED_SONS,
@@ -62,7 +75,10 @@ for (const son of sons) {
 // only from the two mothers the projection admits.
 const motherOf = new Map();
 for (const son of sons) {
-  const mothers = relations.filter(r => r.kind === 'parent' && r.to === son && r.role === 'mother');
+  const parents = relations.filter(r => r.kind === 'parent' && r.to === son);
+  assert(parents.every(r => r.from === FATHER || r.role === 'mother'),
+    'Unexpected additional parent or role for ' + son);
+  const mothers = parents.filter(r => r.role === 'mother');
   assert(mothers.length <= 1,
     `Son ${son} has ${mothers.length} mother edges; the projection must not assert conflicting mothers`);
   if (mothers.length === 1) {
@@ -90,6 +106,13 @@ assert(unexpected.length === 0,
   `These sons gained a mother edge that the data does not support: ${unexpected.join(', ')}`);
 assert(missing.length === 0,
   `These sons lost their expected unmothered state: ${missing.join(', ')}`);
+
+const expectedSons = new Set([...EXPECTED_MATERNAL_PAIRS.keys(), ...EXPECTED_UNMOTHERED]);
+assert(sons.every(son => expectedSons.has(son)), 'The twelve sons must retain their exact curated identities');
+assert(childEdges.length === EXPECTED_SONS, 'Duplicate father-child edge in L1');
+for (const [son, mother] of EXPECTED_MATERNAL_PAIRS) {
+  assert(motherOf.get(son) === mother, 'Incorrect reviewed maternal pair: ' + son + ' expected ' + mother);
+}
 
 console.log('L1 scene: twelve sons of Israel');
 console.log(`  father node        : ${FATHER}`);

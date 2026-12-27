@@ -14,6 +14,11 @@ on:
       - 'scripts/genealogy-v2-relation-type-contract.mjs'
       - 'scripts/genealogy-runtime-data-boundary.mjs'
       - 'scripts/genealogy-publishable-runtime-contract.mjs'
+      - 'scripts/genealogy-canonical-kinship-regression-contract.mjs'
+      - 'scripts/genealogy-v2-cluster-coverage-contract.mjs'
+      - 'scripts/genealogy-v2-l1-sons-of-israel-contract.mjs'
+      - 'scripts/genealogy-g09-spatial-model-contract.mjs'
+      - 'scripts/genealogy-spatial-contract.mjs'
       - 'src/pages/rodosloviye/**'
       - 'src/components/rodosloviye/**'
       - 'src/components/genealogy/**'
@@ -69,6 +74,20 @@ jobs:
 
       - name: Prove publishable runtime parity
         run: node scripts/genealogy-publishable-runtime-contract.mjs
+
+      - name: Protect accepted kinship data and the twelve sons of Israel
+        run: |
+          node scripts/genealogy-canonical-kinship-regression-contract.mjs
+          node scripts/genealogy-v2-l1-sons-of-israel-contract.mjs
+
+      - name: Validate draft cluster references and report projection coverage
+        run: node scripts/genealogy-v2-cluster-coverage-contract.mjs
+
+      - name: Require the G09 spatial model and its rendering path
+        run: node scripts/genealogy-g09-spatial-model-contract.mjs --require-present
+
+      - name: Prove spatial atlas cluster parity and geometry contract
+        run: node scripts/genealogy-spatial-contract.mjs
 
       - name: Build curated publishable projection
         run: node scripts/genealogy-build/build-publishable-projection.mjs
