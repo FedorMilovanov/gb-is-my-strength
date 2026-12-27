@@ -64,7 +64,7 @@ await new Promise((ok, fail) => server.once('error', fail).listen(0, '127.0.0.1'
 const base = 'http://127.0.0.1:' + server.address().port;
 const browser = await chromium.launch({ headless: true });
 let assertions = 0;
-const profiles = { viewportRoute: 0, breakpoint: 0, noJsArchive: 0, noJsCatalog: 0, catalogFilter: 0, touch: 0 };
+const profiles = { viewportRoute: 0, breakpoint: 0, chipEdges: 0, noJsArchive: 0, noJsCatalog: 0, catalogFilter: 0, touch: 0 };
 function check(condition, message) { assertions++; assert(condition, message); }
 
 try {
@@ -176,6 +176,58 @@ try {
       check(await container.locator(entrySelector + ':not([hidden])').count() === events.length, width + ' ' + route + ' filter reset membership');
       check((await counter.textContent())?.trim() === counterText(0, events.length),
         width + ' ' + route + ' filter reset');
+      // The chip row scrolls sideways on narrow screens: the edge fade must
+      // follow real overflow, a chip selected while half hidden must end up
+      // fully readable, and the focus ring must fit inside the scroller.
+      const stripSelector = isHome ? '.ed-archive-filters' : '.editorial-updates-page__filters';
+      const strip = page.locator(stripSelector);
+      if (await strip.count() === 1) {
+        profiles.chipEdges++;
+        const geometry = await page.evaluate((selector) => {
+          const node = document.querySelector(selector);
+          const chips = [...node.querySelectorAll('button')];
+          const last = chips[chips.length - 1];
+          const chipStyle = getComputedStyle(last);
+          const style = getComputedStyle(node);
+          const ring = (parseFloat(chipStyle.outlineWidth) || 0) + (parseFloat(chipStyle.outlineOffset) || 0);
+          return {
+            overflow: node.scrollWidth - node.clientWidth,
+            edgeStart: node.dataset.edgeStart,
+            edgeEnd: node.dataset.edgeEnd,
+            masked: style.maskImage !== 'none',
+            ringFits: ring <= Math.min(parseFloat(style.paddingTop) || 0, parseFloat(style.paddingBottom) || 0) + 0.5,
+          };
+        }, stripSelector);
+        // A wrapping row (desktop) does not clip outlines; only a scroller does.
+        check(geometry.overflow <= 2 || geometry.ringFits,
+          width + ' ' + route + ' chip focus ring fits inside the scroller ' + JSON.stringify(geometry));
+        if (geometry.overflow > 2) {
+          check(geometry.edgeEnd === '1' && geometry.masked,
+            width + ' ' + route + ' chip row overflow advertised ' + JSON.stringify(geometry));
+          await strip.locator('button').last().click();
+          await page.waitForTimeout(120);
+          const revealed = await page.evaluate((selector) => {
+            const node = document.querySelector(selector);
+            const chips = [...node.querySelectorAll('button')];
+            const last = chips[chips.length - 1];
+            const box = node.getBoundingClientRect();
+            const chip = last.getBoundingClientRect();
+            return {
+              visible: Math.round(Math.min(chip.right, box.right) - Math.max(chip.left, box.left)),
+              width: Math.round(chip.width),
+              edgeStart: node.dataset.edgeStart,
+            };
+          }, stripSelector);
+          check(revealed.visible >= revealed.width - 2,
+            width + ' ' + route + ' selected chip fully readable ' + JSON.stringify(revealed));
+          check(revealed.edgeStart === '1',
+            width + ' ' + route + ' chip row start fade after scrolling ' + JSON.stringify(revealed));
+          await page.locator(rootSelector + ' ' + allSelector).click();
+        } else {
+          check(geometry.edgeEnd === '0' && geometry.edgeStart === '0' && !geometry.masked,
+            width + ' ' + route + ' chip row that fits is never faded ' + JSON.stringify(geometry));
+        }
+      }
       if (width === 390) {
         await page.evaluate(() => document.documentElement.classList.add('dark'));
         check(await page.locator(rootSelector).isVisible(), route + ' dark archive visible');
@@ -464,6 +516,102 @@ try {
       console.log('PASS touch ' + width + ' ' + route);
     }
   }
+
+  // Semantic contract for both archive surfaces. The archive cards and the home
+  // carousel slides are the only headings/roles this feature owns, so the check
+  // stays local to them instead of re-auditing the whole page.
+  if (process.env.GB_TOUCH_ONLY !== '1') {
+    const ARTICLE_ALLOWED_ROLES = new Set(['application', 'document', 'feed', 'main', 'none', 'presentation', 'region']);
+    for (const width of [390, 1280]) {
+      for (const route of ['/', '/updates/']) {
+        const home = route === '/';
+        const name = (home ? 'home' : 'archive') + '-' + width + ' semantics';
+        const context = await browser.newContext({ viewport: { width, height: 860 }, reducedMotion: 'reduce', deviceScaleFactor: 1 });
+        const page = await context.newPage();
+        try {
+          await page.goto(base + route, { waitUntil: 'domcontentloaded' });
+          await page.waitForTimeout(300);
+          profiles.semantics = (profiles.semantics || 0) + 1;
+
+          const outline = await page.evaluate(() => [...document.querySelectorAll('h1,h2,h3,h4,h5,h6')]
+            .filter(el => !el.closest('[aria-hidden="true"]') && !el.closest('.toc-overlay'))
+            .map(el => ({ level: Number(el.tagName.slice(1)), text: (el.textContent || '').trim().slice(0, 60) })));
+          check(outline.length > 0, name + ' page exposes headings');
+          check(outline[0].level === 1, name + ' first heading is h1 (' + JSON.stringify(outline[0]) + ')');
+          for (let i = 1; i < outline.length; i++) {
+            check(outline[i].level <= outline[i - 1].level + 1,
+              name + ' heading outline has no skipped level: ' + JSON.stringify(outline.slice(Math.max(0, i - 1), i + 1)));
+          }
+
+          if (home) {
+            const slides = await page.evaluate((allowed) => {
+              const nodes = [...document.querySelectorAll('[data-ed-entry]')];
+              return nodes.map(el => ({
+                role: el.getAttribute('role'),
+                tag: el.tagName.toLowerCase(),
+                roledescription: el.getAttribute('aria-roledescription'),
+                label: (el.getAttribute('aria-label') || '').trim(),
+                allowed: el.getAttribute('role') === null || allowed.includes(el.getAttribute('role')),
+              }));
+            }, [...ARTICLE_ALLOWED_ROLES]);
+            check(slides.length > 0, name + ' carousel exposes slides');
+            for (const slide of slides) {
+              check(slide.allowed, name + ' slide role is valid for <' + slide.tag + '>: ' + JSON.stringify(slide));
+              check(slide.roledescription === 'слайд', name + ' slide keeps the slide roledescription');
+              check(slide.label.length > 0, name + ' slide has an accessible label');
+            }
+            const viewport = await page.evaluate(() => {
+              const el = document.querySelector('[data-ed-viewport]');
+              if (!el) return null;
+              return {
+                role: el.getAttribute('role'),
+                label: (el.getAttribute('aria-label') || '').trim(),
+                roledescription: el.getAttribute('aria-roledescription'),
+                tabbable: el.tabIndex >= 0,
+              };
+            });
+            check(Boolean(viewport), name + ' carousel viewport exists');
+            check(viewport.role === 'region', name + ' carousel viewport stays a region');
+            check(viewport.label.length > 0, name + ' carousel viewport has an accessible name');
+            check(viewport.roledescription === 'карусель', name + ' carousel viewport keeps the carousel roledescription');
+            check(viewport.tabbable, name + ' carousel viewport is keyboard reachable');
+            const filterGroup = await page.evaluate(() => {
+              const el = document.querySelector('[data-editorial-carousel] .ed-archive-filters');
+              return el ? { role: el.getAttribute('role'), label: (el.getAttribute('aria-label') || '').trim() } : null;
+            });
+            check(filterGroup?.role === 'group' && filterGroup.label.length > 0, name + ' filter strip is a labelled group');
+          } else {
+            const archive = await page.evaluate(() => {
+              const section = document.querySelector('[data-update-archive]');
+              if (!section) return null;
+              const labelledBy = section.getAttribute('aria-labelledby');
+              const labelTarget = labelledBy ? document.getElementById(labelledBy) : null;
+              const firstCardTitle = section.querySelector('.editorial-update-card h3, [data-update-entry] h3');
+              return {
+                labelledBy,
+                labelText: labelTarget ? (labelTarget.textContent || '').trim() : '',
+                labelTag: labelTarget ? labelTarget.tagName.toLowerCase() : '',
+                labelInsideSection: Boolean(labelTarget && section.contains(labelTarget)),
+                firstCardLevel: firstCardTitle ? firstCardTitle.tagName.toLowerCase() : '',
+                cardCount: section.querySelectorAll('[data-update-entry]').length,
+              };
+            });
+            check(Boolean(archive), name + ' archive section exists');
+            check(archive.labelledBy === 'updates-archive-title', name + ' archive is labelled by its own heading id');
+            check(archive.labelInsideSection, name + ' archive heading lives inside the archive section');
+            check(archive.labelTag === 'h2', name + ' archive heading is an h2 (' + archive.labelTag + ')');
+            check(archive.labelText.length > 0, name + ' archive heading has text');
+            check(archive.cardCount > 0, name + ' archive renders cards');
+            check(archive.firstCardLevel === 'h3', name + ' card titles stay one level below the archive heading (' + archive.firstCardLevel + ')');
+          }
+        } finally {
+          await context.close();
+        }
+        console.log('PASS semantics ' + width + ' ' + route);
+      }
+    }
+  }
+
   console.log('EDITORIAL ARCHIVE BROWSER: PASS (' + assertions + ' assertions; profiles=' + JSON.stringify(profiles) + ')');
 } finally {
   await browser.close();

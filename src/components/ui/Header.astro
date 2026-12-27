@@ -304,12 +304,30 @@ const drawerLinks = [
       padding: 0;
       list-style: none;
     }
-    .astro-header__nav a {
-      color: var(--astro-color-text, #e8e3d5);
-      text-decoration: none;
+    /* One ink for the whole header cluster. The brand and the section links
+       have always read it; the theme glyph was the only control that did not,
+       so on a page whose canvas is dark while the site stays in light mode
+       (`/updates/` paints `#0e1116` behind this bar) it fell back to the light
+       theme's `--color-text` and rendered `#1a1a1a` on `#0e1116` (1.1:1).
+       Dark mode keeps its gold sun (css/site.css). */
+    .astro-header {
+      --header-ink: var(--astro-color-text, #e8e3d5);
+      --header-focus: var(--color-accent, #8a5a2b);
     }
-    :global(body.page-izbrannoe) .astro-header__nav a {
-      color: var(--h-ink, #1a1714);
+    :global(body.page-izbrannoe) .astro-header {
+      --header-ink: var(--h-ink, #1a1714);
+    }
+    /* The light theme's accent is a dark burgundy: a 2px ring of it on a dark
+       header canvas (#0e1116 behind /updates/ and the legacy /hard-texts/*
+       bar) is 2.03:1, so keyboard focus was effectively invisible there. The
+       ink is legible on the bar by construction (same guarantee as above), so
+       light theme rings follow it; dark theme keeps the gold accent. */
+    html:not(.dark) .astro-header {
+      --header-focus: var(--header-ink);
+    }
+    .astro-header__nav a {
+      color: var(--header-ink);
+      text-decoration: none;
     }
     .astro-header__nav a:hover,
     .astro-header__nav a:focus-visible { text-decoration: underline; text-underline-offset: .2em; }
@@ -318,6 +336,19 @@ const drawerLinks = [
       overflow: hidden;
       text-overflow: ellipsis;
       white-space: nowrap;
+      color: var(--header-ink);
+    }
+    html:not(.dark) .astro-header .theme-toggle svg {
+      color: var(--header-ink);
+    }
+    /* Resting colour stays muted (css/command-palette.css); the highlighted
+       state has to use the header ink, because `--h-ink`'s #1a1714 fallback
+       painted this glyph near-black on the dark /updates/ canvas — the control
+       faded out exactly when focused. */
+    .astro-header__controls .gb-nav-search-icon:hover,
+    .astro-header__controls .gb-nav-search-icon:focus,
+    .astro-header__controls .gb-nav-search-icon:focus-visible {
+      color: var(--header-ink);
     }
     .gb-nav-action-icon { display:inline-flex; align-items:center; justify-content:center; width:38px; height:38px; color: var(--color-text-muted, #6b7280); border:1px solid var(--color-border, rgba(0,0,0,.10)); border-radius:10px; background: var(--color-surface, #fffdf8); text-decoration:none; transition: color .15s, border-color .15s; }
     .gb-nav-action-icon:hover { color: var(--color-accent, #8a5a2b); border-color: var(--color-accent, #8a5a2b); }
@@ -336,7 +367,10 @@ const drawerLinks = [
       border: 0;
       border-radius: 10px;
       background: transparent;
-      color: var(--color-text, var(--h-ink, #e8e3d5));
+      /* Same ink as the brand and nav: on a dark header surface (the /updates/
+         canvas, the legacy bar of /hard-texts/*) --color-text is the light
+         theme's near-black and the hamburger disappeared into the bar. */
+      color: var(--header-ink);
       cursor: pointer;
       touch-action: manipulation;
     }
@@ -382,7 +416,7 @@ const drawerLinks = [
     .astro-header__controls.mobile-controls .theme-toggle:focus-visible,
     .astro-header__controls.mobile-controls .gb-nav-action-icon:focus-visible,
     .astro-header__controls.mobile-controls .astro-header__menu-btn:focus-visible {
-      outline: 2px solid var(--color-accent, #8a5a2b) !important;
+      outline: 2px solid var(--header-focus) !important;
       outline-offset: 2px !important;
       border-radius: 10px !important;
     }
