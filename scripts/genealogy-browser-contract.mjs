@@ -1365,6 +1365,30 @@ async function assertAtlasNavigation(page, viewport, screenshotPrefix) {
   await waitForAtlasChromeStable(page);
   const overview = await measurePersonViewport(page);
   assert.deepEqual([...overview.visibleIds].sort(), ['adam', 'noah', 'abram', 'david', 'jesus'].sort(), 'Initial L0 must show every story anchor');
+  const storyAnchorGeometry = await app.evaluate(() => {
+    const ids = ['adam', 'noah', 'abram', 'david', 'jesus'];
+    return ids.map(id => {
+      const node = document.querySelector(`.react-flow__node[data-id="${id}"]`);
+      const card = node?.querySelector('.genealogy-landmark');
+      const rect = card?.getBoundingClientRect();
+      return {
+        id,
+        visible: Boolean(card && rect && rect.width > 0 && rect.height > 0 && getComputedStyle(card).visibility !== 'hidden'),
+        box: rect ? { left: rect.left, top: rect.top, right: rect.right, bottom: rect.bottom } : null,
+      };
+    });
+  });
+  assert.deepEqual(storyAnchorGeometry.filter(item => item.visible).map(item => item.id).sort(),
+    ['adam', 'noah', 'abram', 'david', 'jesus'].sort(), 'All five story-anchor cards must be visibly rendered');
+  for (let i = 0; i < storyAnchorGeometry.length; i++) {
+    for (let j = i + 1; j < storyAnchorGeometry.length; j++) {
+      const a = storyAnchorGeometry[i].box;
+      const b = storyAnchorGeometry[j].box;
+      assert.ok(a && b, 'Every visible story anchor must have measurable card geometry');
+      const overlap = a.left < b.right && a.right > b.left && a.top < b.bottom && a.bottom > b.top;
+      assert.equal(overlap, false, `Story-anchor cards overlap: ${storyAnchorGeometry[i].id} / ${storyAnchorGeometry[j].id}`);
+    }
+  }
   const layout = await page.evaluate(() => ({
     width: window.innerWidth, documentWidth: document.documentElement.scrollWidth,
     appWidth: document.querySelector('[data-genealogy-app]').getBoundingClientRect().width,
