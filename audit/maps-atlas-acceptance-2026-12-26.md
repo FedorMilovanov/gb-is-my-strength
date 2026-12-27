@@ -23,7 +23,7 @@ Findings below are about `/map/`.
 3. **Zoom by wheel** — over the stage: `data-zoom-level` overview → cluster, node geometry scales accordingly.
 4. **Pan by drag** — 120×60 px drag moves the graph (node x 1016 → 896), no jitter, no lost pointer capture.
 5. **Object selection** — click/tap a node: `.atlas-detail.is-open` appears, `?focus=<slug>` is written to the URL, `.atlas-app.has-detail` set, detail text 465–512 chars.
-6. **Keyboard** — all 61 nodes are `role="button"`, `tabindex="0"`, with `aria-label`. Tab order: skip-link → back → input → view toggles → reset → search → theme buttons → nodes. `Enter` on a node opens the detail; `Escape` closes it; **focus stays on the initiating node** (never lost).
+6. **Keyboard** — all 61 nodes are `role="button"` with `aria-label`, and the graph uses a **roving tabindex**: exactly one node carries `tabindex="0"` at any time, the other 60 sit at `-1`. Arrow keys move both focus and the tab stop (measured: `ArrowRight` `…chast-2-uchenyi` → `…chast-4-ekzeget`, still one tab stop afterwards); `Tab` leaves the graph; clicking a node moves the tab stop to it. `Enter` opens the detail; `Escape` closes it; **focus stays on the initiating node** (never lost).
 7. **Announcement** — `.atlas-detail` is `<aside aria-live="polite">`, so the panel is announced even though focus does not move into it.
 8. **Deep link / persistence** — reload with `?focus=dzhon-gill-chast-2-uchenyi` re-opens the same detail with the same 465 chars. Zoom level and pan survive reload.
 9. **Reset** — at 1440 `.atlas-reset` returns `data-zoom-level` to `overview`, closes the detail, clears `?focus=`.
