@@ -1875,20 +1875,20 @@ export function SpatialAtlasView({
                           />
                           <text
                             x={labelLeft}
-                            y={cluster.y + (compactLabel ? 22 : wrappedTitle ? 20 : 29)}
+                            y={cluster.y + (compactLabel ? 22 : wrappedTitle ? 18 : 29)}
                             fill={palette.ink}
-                            fontSize={isLandscapeStage ? 12 : isCompactStage ? 13.5 : 16.5}
+                            fontSize={isLandscapeStage ? 12 : isCompactStage ? 13.5 : wrappedTitle ? 15.5 : 16.5}
                             fontWeight="700"
                           >
                             {wrappedTitle ? cluster.label.split(' ').map((word, i) => (
-                              <tspan key={i} x={labelLeft} dy={i ? 17 : 0}>{word}{' '}</tspan>
+                              <tspan key={i} x={labelLeft} dy={i ? 19 : 0}>{word}{' '}</tspan>
                             )) : compactSvgLabel(cluster.label, isLandscapeStage ? 18 : 22)}
                           </text>
                           <text
                             x={labelLeft}
-                            y={cluster.y + (compactLabel ? 41 : wrappedTitle ? 55 : 50)}
+                            y={cluster.y + (compactLabel ? 41 : wrappedTitle ? 58 : 50)}
                             fill={empty ? palette.inkFaint : palette.inkSoft}
-                            fontSize={compactLabel ? 11.5 : 14}
+                            fontSize={compactLabel ? 11.5 : wrappedTitle ? 13 : 14}
                           >
                             {empty ? 'нет данных' : `Открыть · ${cluster.admittedCount}`}
                           </text>
@@ -1954,7 +1954,7 @@ export function SpatialAtlasView({
                                 />
                                 <text
                                   x={item.x + 33}
-                                  y={item.y + (leafPerson.ref ? 25 : 32)}
+                                  y={item.y + (leafPerson.ref ? 24 : 32)}
                                   textAnchor="start"
                                   fill={palette.ink}
                                   fontSize="16"
@@ -1965,7 +1965,7 @@ export function SpatialAtlasView({
                                 {leafPerson.ref && (
                                   <text
                                     x={item.x + 33}
-                                    y={item.y + 42}
+                                    y={item.y + 47}
                                     textAnchor="start"
                                     fill={palette.inkSoft}
                                     fontSize="13"
@@ -2029,6 +2029,14 @@ export function SpatialAtlasView({
                     const isJacob = anchor.id === 'jacob';
                     const tribesCluster = sceneData.clusters.find(c => c.id === 'tribes-12');
                     const compactAnchor = isCompactStage || isLandscapeStage;
+                      // Allocate a separate baseline to each line. Keep the Hebrew
+                      // spelling on the reference line, clear of the subtitle.
+                      const [nameY, subtitleY, refY] = anchor.subtitle
+                        ? compactAnchor
+                          ? (anchor.messiah ? [22, 42, 61] : [19, 38, 55])
+                          : [22, 44, 63]
+                        : compactAnchor ? [24, 0, 43] : [28, 0, 51];
+                      const refSize = compactAnchor ? 11 : anchor.subtitle ? 12.5 : 14;
                     const hebrewName = !compactAnchor && anchor.person?.name.he
                       ? anchor.person.name.he.split(/\s+/)[0]
                       : null;
@@ -2084,9 +2092,9 @@ export function SpatialAtlasView({
                           />
                           <text
                             x={anchor.x + (compactAnchor ? 46 : 56)}
-                            y={anchor.y + (anchor.subtitle ? (compactAnchor && !anchor.messiah ? 20 : 23) : (compactAnchor && !anchor.messiah ? 24 : 28))}
+                            y={anchor.y + nameY}
                             fill={palette.ink}
-                            fontSize={compactAnchor ? (anchor.messiah ? 16 : 15) : 21}
+                            fontSize={compactAnchor ? (anchor.messiah ? 16 : 15) : 20}
                             fontWeight="700"
                           >
                             {anchor.label}
@@ -2094,9 +2102,9 @@ export function SpatialAtlasView({
                           {anchor.subtitle && (
                             <text
                               x={anchor.x + (compactAnchor ? 46 : 56)}
-                              y={anchor.y + (compactAnchor && !anchor.messiah ? 37 : 41)}
+                              y={anchor.y + subtitleY}
                               fill={palette.goldLo}
-                              fontSize={compactAnchor ? 12 : 14}
+                              fontSize={compactAnchor ? 12 : 12.5}
                               fontStyle="italic"
                             >
                               {anchor.subtitle}
@@ -2104,19 +2112,19 @@ export function SpatialAtlasView({
                           )}
                           <text
                             x={anchor.x + (compactAnchor ? 46 : 56)}
-                            y={anchor.y + (anchor.subtitle ? (compactAnchor && !anchor.messiah ? 53 : 59) : (compactAnchor && !anchor.messiah ? 43 : 48))}
+                            y={anchor.y + refY}
                             fill={palette.inkSoft}
-                            fontSize={compactAnchor ? 11 : 14}
+                            fontSize={refSize}
                           >
                             {anchor.ref}
                           </text>
                           {hebrewName && (
                             <text
                               x={anchor.x + anchor.w - 16}
-                              y={anchor.y + (anchor.subtitle ? 59 : 48)}
+                              y={anchor.y + refY}
                               textAnchor="end"
                               fill={palette.goldLo}
-                              fontSize="14"
+                              fontSize={refSize}
                               opacity="0.86"
                             >
                               {hebrewName}
