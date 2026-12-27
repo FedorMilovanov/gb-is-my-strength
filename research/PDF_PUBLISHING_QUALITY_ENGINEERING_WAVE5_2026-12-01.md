@@ -1,8 +1,8 @@
 # PDF Publishing & Quality Engineering — Research Wave 5
 
-**Date:** 2026-12-01  
-**Scope:** scripture-native interchange, tagged-PDF engineering, IIIF source provenance, OCR/HTR quality, archival packaging, multilingual shaping  
-**Repository:** `FedorMilovanov/gb-is-my-strength`  
+**Date:** 2026-12-01
+**Scope:** scripture-native interchange, tagged-PDF engineering, IIIF source provenance, OCR/HTR quality, archival packaging, multilingual shaping
+**Repository:** `FedorMilovanov/gb-is-my-strength`
 **Status:** research only; no production implementation authorized
 
 ## 1. Executive result

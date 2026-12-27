@@ -133,4 +133,3 @@ Deduplicated by normalized URL against all previous Wave files in PR #2409 and e
 - [Unicode LSJ derivative](https://github.com/gcelano/LSJ_GreekUnicode)
 - [Carson bibliographic record](https://www.tiu.edu/divinity/books/exegetical-fallacies/)
 - [Logeion πτωχός lookup](https://logeion.uchicago.edu/%CF%80%CF%84%CF%89%CF%87%CE%BF%CC%80%CF%82)
-

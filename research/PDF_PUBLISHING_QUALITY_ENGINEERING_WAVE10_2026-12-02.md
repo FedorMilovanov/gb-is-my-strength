@@ -1,8 +1,8 @@
 # Scripture Reference Parsing & Translation QA — Research Wave 10
 
-**Date:** 2026-12-02  
-**Scope:** localized Bible-reference parsing, parser interoperability, canon/versification boundaries, human-in-the-loop translation QA, alignment evidence, and cross-format source integrity  
-**Repository:** `FedorMilovanov/gb-is-my-strength`  
+**Date:** 2026-12-02
+**Scope:** localized Bible-reference parsing, parser interoperability, canon/versification boundaries, human-in-the-loop translation QA, alignment evidence, and cross-format source integrity
+**Repository:** `FedorMilovanov/gb-is-my-strength`
 **Status:** research only; no production implementation authorized
 
 ## 1. Executive result

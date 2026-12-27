@@ -3,7 +3,7 @@ import type { Person, RuntimeGenealogyRelation } from './types';
 export interface PublishableRuntimePolicy {
   readonly personIdAuthority: string;
   readonly materializedParentAuthorities: readonly string[];
-  readonly ignoredParentAuthorities: readonly string[];
+  readonly reviewGatedParentAuthorities: readonly string[];
   readonly materializedSpouseAuthorities: readonly string[];
   readonly nonTopologicalKinds: readonly string[];
 }

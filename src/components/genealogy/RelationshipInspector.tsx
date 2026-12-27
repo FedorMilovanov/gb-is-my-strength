@@ -46,7 +46,12 @@ function evidenceLabel(relation: RuntimeGenealogyRelation) {
 function RelationshipInspectorComponent({ relation, persons, onClose }: RelationshipInspectorProps) {
   const closeButton = useRef<HTMLButtonElement | null>(null);
   useEffect(() => {
-    if (relation) closeButton.current?.focus({ preventScroll: true });
+    if (!relation || !closeButton.current) return;
+    const rect = closeButton.current.getBoundingClientRect();
+    if (rect.top < 0 || rect.bottom > window.innerHeight) {
+      closeButton.current.closest('aside')?.scrollIntoView({ block: 'nearest' });
+    }
+    closeButton.current.focus({ preventScroll: true });
   }, [relation?.id]);
 
   const byId = useMemo(() => new Map(persons.map(person => [person.id, person])), [persons]);

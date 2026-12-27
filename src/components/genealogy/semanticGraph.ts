@@ -56,7 +56,8 @@ export function projectGenealogy(
   for (const node of candidates) {
     const center = centerOf(node);
     const box = { x: center.x - width / 2, y: center.y - height / 2, width, height };
-    if (level !== 2 && occupied.some(other => boxesOverlap(box, other, level === 0 ? 0 : 8 * scale))) continue;
+    // Preserve every story anchor at L0; GenealogyTree lays the complete anchor set on its overview axis.
+    if (level !== 2 && !(level === 0 && anchors.has(node.id)) && occupied.some(other => boxesOverlap(box, other, level === 0 ? 0 : 8 * scale))) continue;
     occupied.push(box);
     visibleIds.add(node.id);
   }
