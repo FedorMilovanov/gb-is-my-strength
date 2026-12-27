@@ -252,7 +252,6 @@ html.dark .genealogy-app {
 .genealogy-tour strong { color: var(--genealogy-gold); }
 .genealogy-tour span { color: var(--genealogy-muted); font-size: 11px; }
 @keyframes genealogy-pulse-gold { 0%,100% { opacity: 0.6; } 50% { opacity: 1; } }
-@keyframes genealogy-slide-in-right { from { transform: translateX(100%); opacity: 0; } to { transform: translateX(0); opacity: 1; } }
 @keyframes genealogy-fade-in { from { opacity: 0; } to { opacity: 1; } }
 @media (max-width: 639px) {
   .genealogy-toolbar { padding: 6px; gap: 6px; }
@@ -273,6 +272,9 @@ html.dark .genealogy-app {
    controls. Spatial drawers already start below their measured toolbar. */
 @media (min-width: 640px) {
   .genealogy-app[data-genealogy-atlas-mode="classic"] :is(.genealogy-details, .genealogy-relation-details) {
+    /* Keep the same coordinate system as the fixed site controls even when
+       the graph is partially scrolled out of the viewport. */
+    position: fixed;
     top: calc(60px + env(safe-area-inset-top, 0px));
   }
 }
@@ -452,7 +454,7 @@ html.dark .genealogy-app {
   background: var(--genealogy-detail-bg);
   border-left: 1px solid var(--genealogy-border);
   box-shadow: -8px 0 36px #0007;
-  animation: var(--genealogy-panel-animation, genealogy-slide-in-right .2s ease-out);
+  animation: var(--genealogy-panel-animation, genealogy-fade-in .2s ease-out);
 }
 .genealogy-relation-close {
   position: absolute;

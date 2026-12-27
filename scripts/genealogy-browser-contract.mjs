@@ -1050,14 +1050,42 @@ async function assertFamilyMiniatures(page) {
 }
 
 async function assertDrawerCloseHit(button) {
-  // Coordinate hit testing catches fixed site controls over the close button,
-  // even when the drawer has focus and its own target is 44 x 44.
+  // A trial click waits for stability and can hide a focused control that
+  // starts outside the viewport while its parent slides in.
+  const initial = await button.evaluate(el => {
+    const { left, right } = el.getBoundingClientRect();
+    return { left, right, viewport: window.innerWidth, name: el.getAttribute('aria-label') };
+  });
+  assert.ok(initial.left >= 0 && initial.right <= initial.viewport,
+    'Drawer close button starts off screen: ' + JSON.stringify(initial));
   await button.click({ trial: true });
-  assert.equal(await button.evaluate(el => {
+  const measure = () => button.evaluate(el => {
     const rect = el.getBoundingClientRect();
-    return [0.2, 0.5, 0.8].every(x => [0.2, 0.5, 0.8].every(y =>
-      el.contains(document.elementFromPoint(rect.x + rect.width * x, rect.y + rect.height * y))));
-  }), true, 'Drawer close button is covered');
+    const misses = [];
+    for (const fx of [0.2, 0.5, 0.8]) for (const fy of [0.2, 0.5, 0.8]) {
+      const x = rect.x + rect.width * fx;
+      const y = rect.y + rect.height * fy;
+      const hit = document.elementFromPoint(x, y);
+      if (!el.contains(hit)) misses.push({ x, y, tag: hit?.tagName, id: hit?.id, class: hit?.getAttribute('class') });
+    }
+    return misses;
+  });
+  const missed = await measure();
+  assert.deepEqual(missed, [], 'Drawer close button is covered: ' + JSON.stringify(missed));
+  const page = button.page();
+  if (page.viewportSize().width >= 640) {
+    // At 52px of page scroll the old absolute drawer put its close target
+    // directly under the fixed search button. No trial click to auto-scroll it away.
+    const before = await page.evaluate(() => window.scrollY);
+    try {
+      await page.evaluate(() => window.scrollTo({ top: 52, behavior: 'instant' }));
+      await page.waitForFunction(() => Math.abs(window.scrollY - 52) < 1, null, { timeout: 2500 });
+      const scrolled = await measure();
+      assert.deepEqual(scrolled, [], 'Scrolled close button is covered: ' + JSON.stringify(scrolled));
+    } finally {
+      await page.evaluate(y => window.scrollTo({ top: y, behavior: 'instant' }), before);
+    }
+  }
 }
 
 async function assertFocusInteractions(page) {
