@@ -3616,6 +3616,11 @@ export function SpatialAtlasView({
                     const nameLimit = compactCard ? 16 : 22;
                     const refLimit = compactCard ? 20 : 26;
                     const cardTitle = `${branchScene.mode === 'gospel' ? `${card.order}. ` : ''}${card.person.name.ru}`;
+                    // A kinship qualifier distinguishes namesakes. Use the spare line
+                    // on ordinary cards, never the line reserved for an evidence note.
+                    const splitName = !note && branchScene.mode === 'grid' && cardTitle.length > 16
+                      ? /^(.+?) \(([^()]+)\)$/.exec(cardTitle) : null;
+                    const passage = card.ref ?? card.person.ref;
                     return (
                       <g
                         key={`${card.person.id}-${card.order}`}
@@ -3649,20 +3654,25 @@ export function SpatialAtlasView({
                         />
                         <text
                           x={card.x + 11}
-                          y={card.y + (note ? 21 : 26)}
+                          y={card.y + (note || splitName ? 21 : 26)}
                           fill={palette.ink}
                           fontSize={compactCard ? '12.6' : '13.5'}
                           fontWeight="700"
                         >
-                          {compactSvgLabel(cardTitle, nameLimit)}
+                          {compactSvgLabel(splitName?.[1] ?? cardTitle, nameLimit)}
                         </text>
+                        {splitName && (
+                          <text x={card.x + 11} y={card.y + 39} fontSize="11.5" fill={palette.ink}>
+                            {splitName[2]}
+                          </text>
+                        )}
                         <text
                           x={card.x + 11}
-                          y={card.y + (note ? 39 : 46)}
+                          y={card.y + (note ? 39 : splitName ? 57 : 46)}
                           fill={palette.inkSoft}
                           fontSize={compactCard ? '10' : '10.5'}
                         >
-                          {compactSvgLabel(card.ref ?? card.person.ref, refLimit)}
+                          {compactSvgLabel(splitName ? passage?.split(';')[0] : passage, refLimit)}
                         </text>
                         {note && (
                           <text x={card.x + 11} y={card.y + 57} fontSize="11.5" fontStyle="italic"

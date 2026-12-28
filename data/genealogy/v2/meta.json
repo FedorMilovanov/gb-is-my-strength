@@ -29,7 +29,7 @@
   "inputs": {
     "v1Skeleton": {
       "path": "data/genealogy/genealogy.json",
-      "sha256": "fd01d79ead54f964182feca4b2e0da282f43904429fdf7317caa4faf2e7295f5",
+      "sha256": "8d804ddfe9e53f0dfe7c47630c8af31f9c8723ed93cc133829a6b61b454767f6",
       "persons": 155
     },
     "gospelSequences": {

@@ -248,10 +248,14 @@ for (const [id, key] of [['nahor_serug', 'Nahor@Gen.11.22'], ['nahor_haran', 'Na
   const identity = publishablePersons.find(p => p.v1Id === id);
   assert(identity?.key === key && identity.identity.tipnrKey === key, `Wrong TIPNR identity for ${id}`);
 }
-for (const [i, [child, to, ref]] of nahorLine.entries()) {
+const familyLinks = [
+  ...nahorLine.slice(1).map((child, i) => [nahorLine[i], child]),
+  [nahorLine.at(-1), ['rebekah', 'rebekah--gen-22-23', 'Быт 22:23']],
+  [nahorLine.at(-1), ['laban', 'laban--gen-24-29', 'Быт 28:5']],
+];
+for (const [[father, from], [child, to, ref]] of familyLinks) {
+  assert(personId(father) === from, `Unexpected public ID for ${father}`);
   assert(personId(child) === to, `Unexpected public ID for ${child}`);
-  if (i === 0) continue;
-  const [father, from] = nahorLine[i - 1];
   for (const people of [legacy.persons, adapted]) {
     const parents = people.filter(p => p.gender === 'm' && p.children?.includes(child));
     assert(people.find(p => p.id === child)?.father === father &&

@@ -490,12 +490,17 @@
       "field": "father"
     },
     "evidence": {
-      "provenanceClass": "curated-source-derived",
-      "assertion": "source-derived",
-      "directScripture": null,
-      "refsStatus": "relation-level-review-pending",
-      "refs": []
-    }
+      "provenanceClass": "direct-scripture-qualified",
+      "refsStatus": "editorially-reviewed",
+      "assertion": "explicit-qualified-textual",
+      "confidence": "certain",
+      "directScripture": true,
+      "editorialPosition": "text",
+      "refs": [
+        "Быт 28:5"
+      ]
+    },
+    "note": "Иаков отправился к Лавану. В этом стихе Лаван назван сыном Вафуила и братом Ревекки."
   },
   {
     "kind": "parent",
@@ -508,12 +513,17 @@
       "field": "father"
     },
     "evidence": {
-      "provenanceClass": "curated-source-derived",
-      "assertion": "source-derived",
-      "directScripture": null,
-      "refsStatus": "relation-level-review-pending",
-      "refs": []
-    }
+      "provenanceClass": "direct-scripture-qualified",
+      "refsStatus": "editorially-reviewed",
+      "assertion": "explicit-qualified-textual",
+      "confidence": "certain",
+      "directScripture": true,
+      "editorialPosition": "text",
+      "refs": [
+        "Быт 22:23"
+      ]
+    },
+    "note": "В рассказе о семье Нахора сказано, что у Вафуила родилась Ревекка."
   },
   {
     "kind": "parent",

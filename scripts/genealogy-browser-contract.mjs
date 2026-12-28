@@ -2122,6 +2122,25 @@ async function assertSceneNavigator(page, baseUrl, label) {
   assert.equal(await page.locator('[data-g09-branch-edge="sequence"]').count(), 75);
   assert.equal(await page.locator('[data-g09-branch-edge="father"]').count(), 0);
   await page.screenshot({ path: path.join(REPORT_DIR, label + '-luke-order.png'), animations: 'disabled' });
+  await page.goto(baseUrl + '/rodosloviye/?cluster=nations-of-noah', { waitUntil: 'load' });
+  await waitForTreeLayout(page, mode);
+  await selector.selectOption('nahor_haran');
+  const younger = '[data-g09-card="nahor_haran"]';
+  await center(younger);
+  const card = page.locator(younger);
+  assert.deepEqual(await card.locator('text').allTextContents(), ['Нахор', 'брат Авраама', 'Быт 11:26–29']);
+  assert.ok(await card.evaluate(node => {
+    const rect = node.querySelector('rect').getBBox();
+    let bottom = rect.y;
+    return Array.from(node.querySelectorAll('text')).every(line => {
+      const box = line.getBBox();
+      const fits = box.width > 0 && box.height > 0 && box.x >= rect.x && box.y >= bottom &&
+        box.x + box.width <= rect.x + rect.width && box.y + box.height <= rect.y + rect.height;
+      bottom = box.y + box.height;
+      return fits;
+    });
+  }), 'Namesake qualifier, name and passage must fit without overlapping');
+  await page.screenshot({ path: path.join(REPORT_DIR, label + '-nahor-branch.png'), animations: 'disabled' });
 }
 
 async function assertFamilyPaths(page, baseUrl, label) {
@@ -2139,6 +2158,14 @@ async function assertFamilyPaths(page, baseUrl, label) {
     assert.equal(new Set(options).size, options.length, 'Same-name people must have distinct reference labels');
     assert.equal(await choices.locator('option[value="' + id + '"]').count(), 0);
   };
+  await open('nahor_haran');
+  for (const [id, name] of [['laban', 'Лаван'], ['rebekah', 'Ревекка']]) {
+    await choices.selectOption(id);
+    assert.deepEqual(await steps.locator('strong').allTextContents(),
+      ['Нахор (брат Авраама) → Вафуил', 'Вафуил → ' + name]);
+    assert.deepEqual(await steps.locator('span').allTextContents(),
+      ['Отец · прямой текст', 'Отец · прямой текст']);
+  }
   // A generation count must unfold to the published people, with both
   // endpoints and no shortcuts through spouses or legal parents.
   await page.goto(baseUrl + '/rodosloviye/', { waitUntil: 'load' });
