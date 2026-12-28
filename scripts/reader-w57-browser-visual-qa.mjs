@@ -8,7 +8,7 @@ import {createHash} from 'node:crypto';
 import {resolve,dirname} from 'node:path';
 import {fileURLToPath} from 'node:url';
 import {setTimeout as delay} from 'node:timers/promises';
-import {chromium,webkit} from 'playwright';
+import {chromium,firefox,webkit} from 'playwright';
 
 const ROOT=resolve(dirname(fileURLToPath(import.meta.url)),'..');
 const require=createRequire(import.meta.url);
@@ -32,17 +32,24 @@ const EXPECTED_CAPTURE_NAMES=[
  'desktop-sage-highlight.jpg',
  'desktop-saved-note.jpg',
  'desktop-selection.jpg',
- 'mobile-320.jpg',
- 'mobile-native-controls.jpg',
+ 'desktop-firefox-1121.jpg',
+ 'desktop-firefox-1440.jpg',
+ 'desktop-webkit-1121.jpg',
+ 'desktop-webkit-1440.jpg',
+ 'gill-mobile-chromium-320.jpg',
+ 'gill-mobile-chromium-390.jpg',
+ 'gill-mobile-firefox-320.jpg',
+ 'gill-mobile-firefox-390.jpg',
+ 'gill-mobile-webkit-320.jpg',
+ 'gill-mobile-webkit-390.jpg',
  'native-1120.jpg',
  'other-article.jpg',
  'pilot-1121.jpg',
- 'tablet-768.jpg',
- 'webkit-mobile.jpg'
+ 'tablet-768.jpg'
 ].sort();
 const REPORT={sha:TESTED_SHA,environmentSha:process.env.GB_READER_EXPECTED_SHA||null,
  githubEventSha:process.env.GITHUB_SHA||null,scenes:[],findings:[],failures:[],screenshots:[]};
-let server,chrome,safari;
+let server,chrome,fox,safari;
 await mkdir(OUT,{recursive:true});
 async function snap(page,name){
  const file=name+'.jpg';
@@ -106,6 +113,8 @@ function observeDesktopDelivery(page){
 async function scene(browser,name,path,width,height){
  const context=await browser.newContext({viewport:{width,height},deviceScaleFactor:1,
   hasTouch:width<600,isMobile:width<600,locale:'ru-RU',reducedMotion:'reduce'});
+ // Use the same external counter isolation as the desktop fallback scenarios.
+ await context.route(/^https:\/\/mc\.yandex\.(?:ru|com)\//i,route=>route.fulfill({status:200,body:''}));
  const page=await context.newPage(),errors=[],delivery=observeDesktopDelivery(page);
  page.on('pageerror',e=>errors.push(String(e).slice(0,350)));
  let response;
@@ -202,7 +211,7 @@ async function summaryOwnershipChecks(browser,engine){
  }
 }
 
-// The same Product rail must remain the visible owner through 1359/1360.
+// The same owner-approved W57 rail must remain visible from 1121px onward.
 // A centered text box is insufficient: compare the ink in the rendered pill.
 async function seriesChrome(page){
  await page.evaluate(()=>document.fonts.ready);
@@ -268,18 +277,38 @@ async function sectionFollowChecks(browser,name){
   assert.deepEqual(actual,fixture.groups,'major groups must match authored source exactly');
   if(fixture.suffix==='herm')assert.ok(actual.slice(1,-1).length>=2,'expected multiple interior visual groups');
   if(fixture.suffix==='gill'){
+   // Crossing 1121 reloads the document. Check the real native owner,
+   // then reacquire the desktop rail after remount before testing identity.
+   for(const width of [1120,1121]){
+    await Promise.all([
+     page.waitForEvent('domcontentloaded',{timeout:15000}),
+     page.setViewportSize({width,height:900})
+    ]);
+    if(width===1120){
+     await page.locator('.mobile-top-bar [data-gill-marginalia-open]').waitFor({state:'visible'});
+     assert.equal(await page.locator('.gbs-rail[data-reader-integrated-rail="series"]').isVisible(),false);
+     assert.equal(await page.locator('#npUFollowToggle,#npUHistoryButton,#npUOutline,.np-u-narrow-series-actions').count(),0);
+     assert.equal(await page.evaluate(()=>document.body.classList.contains('np-w57-ready')),false);
+    }else{
+     await page.waitForFunction(()=>document.body.classList.contains('np-w57-ready')&&
+      window.ReaderState?.getSnapshot()&&window.__NP_UNIVERSAL_PREVIEW__?.ready&&window.__NP_W57_ANNOTATIONS__?.ready);
+     await page.evaluate(()=>window.__NP_UNIVERSAL_PREVIEW__.openResearchForAnnotation());
+     await page.locator('#npUFollowToggle').waitFor({state:'visible'});
+    }
+   }
    const rail=await page.locator('.gbs-rail[data-reader-integrated-rail="series"]').elementHandle();
    item.followHistoryChecks=[];
-   for(const width of [1121,1280,1359,1360,1366,fixture.width]){
+   for(const width of [1121,1199,1200,1280,1359,1360,1366,fixture.width]){
     await page.setViewportSize({width,height:900});
     await page.waitForFunction(({width})=>{
      const el=document.querySelector('.gbs-rail[data-reader-integrated-rail="series"]');
      if(!el)return false;
      const rect=el.getBoundingClientRect(),style=getComputedStyle(el);
      const visible=style.display!=='none'&&style.visibility!=='hidden'&&rect.width>=290;
-     return width>=1360?visible:!visible;
+     return visible;
     },{width},{timeout:3000});
-    if(width>=1360)assert.ok(await rail.evaluate(el=>el.isConnected&&el.contains(document.querySelector('#railSettingsBtn'))&&
+    assert.equal(await page.locator('.np-u-narrow-series-actions').count(),0,'W57 must never create a second midrange action slot at '+width+'px');
+    assert.ok(await rail.evaluate(el=>el.isConnected&&el.contains(document.querySelector('#railSettingsBtn'))&&
      el.contains(document.querySelector('.gbs2-rprogress'))),'desktop rail must retain native controls');
     const [follow,history]=await Promise.all([
      page.locator('#npUFollowToggle').boundingBox(),page.locator('#npUHistoryButton').boundingBox()
@@ -290,8 +319,8 @@ async function sectionFollowChecks(browser,name){
     item.followHistoryChecks.push({width,overlapPx2:overlap,follow,history});
     assert.ok(overlap<=0.5,'follow status overlaps History action at '+width+'px: '+JSON.stringify({follow,history,overlap}));
    }
-   // The native series rail returns at the frozen 1360px baseline.
-   await page.setViewportSize({width:1360,height:900});
+   // The owner-approved W57 integrated series rail starts at 1121px.
+   await page.setViewportSize({width:1121,height:900});
    await page.waitForFunction(()=>{
     const el=document.querySelector('.gbs2-world > .gbs-rail[data-reader-integrated-rail="series"]');
     const rect=el?.getBoundingClientRect(),style=el&&getComputedStyle(el);
@@ -370,12 +399,16 @@ async function nativeChecks(sample) {
   const bar=document.querySelector('.mobile-top-bar');
   const play=document.querySelector('.reader-mobile-play');
   const research=bar?.querySelector('[data-gill-marginalia-open]');
+  const icon=research?.querySelector('svg')?.getBoundingClientRect();
+  const label=research?.querySelector('span')?.getBoundingClientRect();
   const r=bar?.getBoundingClientRect(),p=play?.getBoundingClientRect(),a=research?.getBoundingClientRect();
   return {barHeight:r?.height,playWidth:p?.width,playHeight:p?.height,
-   analytics:{count:bar?.querySelectorAll('[data-gill-marginalia-open]').length||0,
+   analytics:{labelRightOfSvg:!!icon&&!!label&&icon.width>0&&icon.height>0&&label.width>0&&label.height>0&&
+     label.left>=icon.right&&Math.abs((label.top+label.bottom-icon.top-icon.bottom)/2)<=1.5,
+    count:bar?.querySelectorAll('[data-gill-marginalia-open]').length||0,
     visible:!!research&&!!research.getClientRects().length,
     ariaLabel:research?.getAttribute('aria-label')||'',
-    textVisible:!!research?.querySelector('span')&&getComputedStyle(research.querySelector('span')).display!=='none',
+    textVisible:!!research?.querySelector('span')&&getComputedStyle(research.querySelector('span')).display!=='none',width:a?.width||0,height:a?.height||0,
     withinTopBar:!!r&&!!a&&a.left>=r.left-1&&a.right<=r.right+1&&a.top>=r.top-1&&a.bottom<=r.bottom+1},
    overflow:document.documentElement.scrollWidth-innerWidth,
    pilot:document.body.classList.contains('np-w57-ready'),
@@ -388,6 +421,9 @@ async function nativeChecks(sample) {
  assert.ok(state.playWidth>=38&&state.playHeight>=38,'native Play touch geometry shrank');
  assert.equal(state.analytics.count,1,'Gill Analytics must have exactly one top-bar owner');
  assert.equal(state.analytics.visible,true,'Gill Analytics must remain visible in the top bar at every mobile width');
+  assert.equal(state.analytics.labelRightOfSvg,true,'Gill Analytics label must be on the right of the inline SVG on the same row');
+  assert.equal(state.analytics.textVisible,true,'Gill Analytics label must remain visible at every mobile width');
+  assert.ok(state.analytics.width>=43.5&&state.analytics.height>=43.5,'Gill Analytics target must remain 44×44');
  assert.match(state.analytics.ariaLabel,/Аналитика/i,'Gill Analytics accessible name missing');
  assert.equal(state.analytics.withinTopBar,true,'Gill Analytics escaped the top mobile bar');
  assert.ok(state.overflow<=1,'native mobile horizontal overflow');
@@ -1204,8 +1240,8 @@ await d.context.close();
  await snap(m.page,'gill-mobile-chromium-390');
  await m.context.close();
  // Review layout at the actual user-facing breakpoints, not one 1440px image.
- for(const [width,height,name] of [[320,700,'mobile-320'],[768,900,'tablet-768'],
-  [1120,800,'native-1120'],[1121,800,'pilot-1121'],[1280,800,'desktop-1280'],[1366,768,'desktop-1366'],[1440,900,'desktop-1440'],[1920,1080,'desktop-1920']]){
+ for(const [width,height,name] of [[320,844,'mobile-320'],[768,900,'tablet-768'],
+  [1120,900,'native-1120'],[1121,900,'pilot-1121'],[1280,900,'desktop-1280'],[1366,900,'desktop-1366'],[1440,900,'desktop-1440'],[1920,900,'desktop-1920']]){
   const extra=await scene(chrome,name,
    '/articles/dzhon-gill-chast-2-uchenyi/?reader-pilot=1&paper=space',width,height);
   extra.item.geometry=await extra.page.evaluate(()=>{
@@ -1219,7 +1255,7 @@ await d.context.close();
   });
   if(extra.item.geometry.overflow)REPORT.failures.push({name,reason:'horizontal overflow',geometry:extra.item.geometry});
   if(width>=1121){
-   const integrated=width>=1360;
+   const integrated=width>=1121;
    assert.equal(extra.item.geometry.integratedSeriesRail,integrated,name+' integrated series rail breakpoint');
    assert.equal(extra.item.geometry.outline,!integrated,name+' outline/native rail ownership');
    extra.item.seriesChrome=integrated?await seriesChrome(extra.page):null;
@@ -1270,27 +1306,40 @@ await d.context.close();
   if(width<1121) await nativeChecks(extra);
   await extra.context.close();
  }
- // Pin the actual ARGON/native ownership transition on both sides of 1360px.
- for(const [width,expected] of [[1359,false],[1360,true]]){
+ // Pin the owner-approved W57/native ownership transition on both sides of 1121px.
+ for(const [width,expected] of [[1120,false],[1121,true]]){
   const boundary=await scene(chrome,'series-breakpoint-'+width,
    '/articles/dzhon-gill-chast-2-uchenyi/?reader-pilot=1&paper=space',width,800);
   try{
    const ownership=await boundary.page.evaluate(()=>({
     rail:!!document.querySelector('.gbs2-world > .gbs-rail[data-reader-integrated-rail="series"]')?.getClientRects().length,
     outline:!!document.querySelector('#npUOutline')?.getClientRects().length,
+    w57:document.body.classList.contains('np-w57-ready'),
+    nativeBar:!!document.querySelector('.mobile-top-bar[data-gill-mobile-bar]')?.getClientRects().length,
     overflow:document.documentElement.scrollWidth>innerWidth+1
    }));
-   assert.equal(ownership.rail,expected,'1360px native series rail boundary at '+width);
-   assert.equal(ownership.outline,!expected,'1360px outline owner boundary at '+width);
-   assert.equal(ownership.overflow,false,'1360px breakpoint overflow at '+width);
+   assert.equal(ownership.rail,expected,'1121px integrated series rail boundary at '+width);
+   assert.equal(ownership.outline,false,'Gill must never show the alternate outline at '+width);
+   assert.equal(ownership.w57,expected,'W57 activation at '+width);
+   assert.equal(ownership.nativeBar,!expected,'native Gill toolbar boundary at '+width);
+   if(!expected) await nativeChecks(boundary);
+   assert.equal(ownership.overflow,false,'1121px breakpoint overflow at '+width);
    REPORT.scenes.push({name:'series-breakpoint-'+width,width,height:800,response:boundary.item.response,
     actualUrl:boundary.item.actualUrl,state:ownership,errors:boundary.item.errors});
   }finally{await boundary.context.close()}
  }
  const alt=await scene(chrome,'independent-article','/articles/kod-da-vinchi/?reader-pilot=1&paper=space',1440,900);
  await snap(alt.page,'other-article');await alt.context.close();
+ fox=await firefox.launch({headless:true});
  safari=await webkit.launch({headless:true});
- for(const [engine,browser] of [['chromium',chrome],['webkit',safari]]){
+ for(const [engine,browser] of [['firefox',fox],['webkit',safari]]){
+  for(const width of [1121,1440]){
+   const d=await scene(browser,'desktop-'+engine+'-'+width,'/articles/dzhon-gill-chast-2-uchenyi/?reader-pilot=1&paper=space',width,900);
+   try{d.item.seriesChrome=await seriesChrome(d.page);await snap(d.page,'desktop-'+engine+'-'+width);}
+   finally{await d.context.close();}
+  }
+ }
+ for(const [engine,browser] of [['chromium',chrome],['firefox',fox],['webkit',safari]]){
   for(const path of hardPaths){
    await safe(engine+'-hard-texts-'+path,async()=>{
     const s=await scene(browser,engine+'-hard-texts-'+path,path,1440,900);
@@ -1309,25 +1358,34 @@ await d.context.close();
   }
  }
  await safe('chromium-summary-ownership',()=>summaryOwnershipChecks(chrome,'chromium'));
+ await safe('firefox-summary-ownership',()=>summaryOwnershipChecks(fox,'firefox'));
  await safe('webkit-summary-ownership',()=>summaryOwnershipChecks(safari,'webkit'));
  await safe('chromium-section-follow',()=>sectionFollowChecks(chrome,'chromium-section-follow'));
+ await safe('firefox-section-follow',()=>sectionFollowChecks(fox,'firefox-section-follow'));
  await safe('webkit-section-follow',()=>sectionFollowChecks(safari,'webkit-section-follow'));
  // Compare the same Gill route at the same mobile widths in BOTH engines.
  // Earlier evidence paired Chromium 320px with WebKit 390px, making responsive
  // differences look like engine/source-version differences.
- for(const [width,height] of [[320,700],[390,844]]){
+ for(const [width,height] of [[320,844],[390,844]]){
   const w=await scene(safari,'gill-mobile-webkit-'+width,
    '/articles/dzhon-gill-chast-2-uchenyi/?reader-pilot=1&paper=space',width,height);
   await nativeChecks(w);
   await snap(w.page,'gill-mobile-webkit-'+width);
   await w.context.close();
  }
+ for(const [width,height] of [[320,844],[390,844]]){
+  const f=await scene(fox,'gill-mobile-firefox-'+width,
+   '/articles/dzhon-gill-chast-2-uchenyi/?reader-pilot=1&paper=space',width,height);
+  await nativeChecks(f);
+  await snap(f.page,'gill-mobile-firefox-'+width);
+  await f.context.close();
+ }
 }catch(e){REPORT.failures.push({name:'bootstrap',error:String(e).slice(0,1400)})}
 finally{
  try{await verifyCaptureCorpus()}catch(error){REPORT.failures.push({name:'capture-corpus',error:String(error).slice(0,2000)})}
  await writeFile(resolve(OUT,'report.json'),JSON.stringify(REPORT,null,2));
  console.log('W57_AUDIT_REPORT '+JSON.stringify(REPORT));
- await Promise.allSettled([chrome?.close(),safari?.close()]);
+ await Promise.allSettled([chrome?.close(),fox?.close(),safari?.close()]);
  server?.kill('SIGTERM');
 }
 if(REPORT.failures.length){console.error('W57_BROWSING_FAILED '+REPORT.failures.length);process.exitCode=1}

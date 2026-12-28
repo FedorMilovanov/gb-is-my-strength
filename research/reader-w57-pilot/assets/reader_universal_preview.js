@@ -388,7 +388,7 @@
   const utilityActions=collectReaderUtilityActions(bottom);
   if(utilityActions.length){
     const utility=document.createElement('div');
-    utility.className='np-u-narrow-series-actions np-u-legacy-utility-actions';
+    utility.className='np-u-legacy-utility-actions';
     utility.setAttribute('role','group');utility.setAttribute('aria-label','Меню сайта и действия с чтением');
     left.insertBefore(utility,foot);
     utility.append(...utilityActions);
@@ -498,28 +498,14 @@
   const nativeSeriesRoot=document.querySelector('.gbs2-world .gbs-theme-corner[data-fc-root]');
  const nativeSeriesRail=document.querySelector('.gbs2-world > .gbs-rail[data-reader-integrated-rail="series"]');
  const nativeSeriesFooter=nativeSeriesRail?.querySelector('.gbs-rail-foot');
- const nativeSeriesUtilityActions=nativeSeriesFooter?collectReaderUtilityActions(nativeSeriesFooter):[];
- let nativeSeriesUtilitySlot=null;
- function syncNativeSeriesUtilityActions(){
-  const midrange=matchMedia('(min-width:1121px) and (max-width:1359px)').matches;
-  const left=root.querySelector('#npUOutline');
-  const foot=left?.querySelector('.np-u-left-foot');
-  if(midrange&&foot&&nativeSeriesUtilityActions.length){
-   if(!nativeSeriesUtilitySlot){
-    nativeSeriesUtilitySlot=document.createElement('div');
-    nativeSeriesUtilitySlot.className='np-u-narrow-series-actions';
-    nativeSeriesUtilitySlot.setAttribute('role','group');
-    nativeSeriesUtilitySlot.setAttribute('aria-label','Меню сайта и действия с чтением');
-    left.insertBefore(nativeSeriesUtilitySlot,foot);
-   }
-   nativeSeriesUtilitySlot.append(...nativeSeriesUtilityActions);
-  }else{
-   if(nativeSeriesFooter)nativeSeriesFooter.append(...nativeSeriesUtilityActions);
-   nativeSeriesUtilitySlot?.remove();
-   nativeSeriesUtilitySlot=null;
+  const nativeSeriesUtilityActions=nativeSeriesFooter?collectReaderUtilityActions(nativeSeriesFooter):[];
+  function syncNativeSeriesUtilityActions(){
+   // Owner-approved W57 composition: keep original action nodes in the native
+   // series rail footer at every desktop width; never create a second outline slot.
+   if(nativeSeriesFooter&&nativeSeriesUtilityActions.length)
+    nativeSeriesFooter.append(...nativeSeriesUtilityActions);
   }
- }
- const nativeLegacyRoot=document.getElementById('gbFloatingControls');
+  const nativeLegacyRoot=document.getElementById('gbFloatingControls');
  const nativeLegacyHome=nativeLegacyRoot?.parentElement;
  function dockSeriesChrome(){
   const native=nativeSeriesRoot;

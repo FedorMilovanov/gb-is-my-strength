@@ -926,7 +926,8 @@ async function auditGillAnalyticsCenter(browser, origin, width) {
       const searchNode=bar?.querySelector('.reader-mobile-top-search');
       if(!searchNode)return null;
       const home=R(homeSvg),playCircle=R(ring),search=R(searchNode);
-      const visibleLabel=getComputedStyle(label).display!=='none'&&b.width>0;
+      const style=getComputedStyle(label);
+      const visibleLabel=style.display!=='none'&&style.visibility==='visible'&&Number(style.opacity)>0&&b.width>0&&b.height>0;
       const left=visibleLabel?Math.min(a.left,b.left):a.left;
       const right=visibleLabel?Math.max(a.right,b.right):a.right;
       const center=(left+right)/2;
@@ -934,6 +935,11 @@ async function auditGillAnalyticsCenter(browser, origin, width) {
       const inkWidth=right-left;
       const picked=document.elementFromPoint(center,(t.top+t.bottom)/2)?.closest('button');
       const lastCentre=t.right-inkWidth/2;
+      /* The optical centre between the Home glyph and the Play ring can sit
+         inside the speed target. When it does, the ink is clamped to the real
+         button edge and the two side gaps cannot be balanced by construction:
+         only the clamp matters there. Balance is asserted where it is reachable. */
+      const clamped=((home.right+playCircle.left)/2)>lastCentre+0.5;
       return {
         withinButton:left>=t.left-.5&&right<=t.right+.5,
         aimError:center-Math.min(desired,lastCentre),
@@ -948,25 +954,32 @@ async function auditGillAnalyticsCenter(browser, origin, width) {
         leftGap:left-home.right,
         rightGap:playCircle.left-right,
         opticalDelta:(left-home.right)-(playCircle.left-right),
-        inkWidth,slotWidth:s.width,
-        fullLabel:!visibleLabel||(label.textContent?.trim()==='Аналитика'&&
+        inkWidth,slotWidth:s.width,clamped,
+        /* Owner decision 2026-12-25: the label is written to the right of its
+           book mark, on the same row, never stacked underneath it. */
+        labelRightOfSvg:visibleLabel&&a.width>0&&a.height>0&&b.left>=a.right&&
+          Math.abs((a.top+a.bottom)/2-(b.top+b.bottom)/2)<=1.5,
+        fullLabel:visibleLabel&&(label.textContent?.trim()==='Аналитика'&&
           label.scrollWidth<=label.clientWidth+1),
-        labelVisible:visibleLabel,
+        labelVisible:visibleLabel,targetWidth:t.width,targetHeight:t.height,
         hit:picked===button,
         overflow:document.documentElement.scrollWidth-document.documentElement.clientWidth
       };
     });
     record(checks,'gill-analytics-center-'+width,
-      'Analytics stays as close to the optical centre as its real button allows',
+      'Analytics stays as close to the optical centre as its real button allows, with its label written to the right of the book mark',
       response?.status()===200&&Boolean(geometry&&
         geometry.withinButton&&Math.abs(geometry.aimError)<=2&&
-        geometry.rateWidth>=(width>=375&&width<=460?28:43.5)&&
+        geometry.rateWidth>=43.5&&
         geometry.rateTarget?.height>=43.5&&geometry.rateOwner===true&&
         geometry.searchTarget?.width>=43.5&&geometry.searchTarget?.height>=43.5&&
         geometry.searchOwner==='search'&&geometry.searchLabel==='Поиск по сайту'&&
         geometry.searchInsideAnalytics===false&&
-        (!geometry.labelVisible||Math.abs(geometry.opticalDelta)<=(width>=375&&width<=460?9:8))&&
-        geometry.labelVisible===(width>=375)&&geometry.fullLabel&&geometry.hit&&geometry.overflow===0),geometry);
+        (geometry.clamped||
+          Math.abs(geometry.opticalDelta)<=(width>=375&&width<=460?9:8))&&
+        geometry.labelVisible&&geometry.labelRightOfSvg&&geometry.fullLabel&&
+        geometry.targetWidth>=43.5&&geometry.targetHeight>=43.5&&
+        geometry.hit&&geometry.overflow===0),geometry);
     if ([375,390,460].includes(width)) {
       const captures=path.join(REPORTS,'reader-owner-acceptance');
       fs.mkdirSync(captures,{recursive:true});
@@ -1257,9 +1270,9 @@ async function auditGillNarrowZoomBar(browser, origin, width, dark = false) {
     });
     const inside = b => !!b && b.left >= -1 && b.right <= width + 1 &&
       b.width >= 43.9 && b.height >= 43.9;
-    const narrow = width <= 269;
+    const narrow = width < 320;
     record(checks, caseId,
-      'at <=269px zoom both trailing controls remain reachable; approved 320px+ bar remains unchanged',
+      'below 320px zoom the toolbar scrolls to the trailing controls, with no page overflow',
       Boolean(response?.status() === 200 && !state.missing &&
         state.documentOverflow <= 1 &&
         inside(state.settings) && inside(state.save) &&
@@ -2492,8 +2505,8 @@ try {
   }
   cases.push(await auditDesktop(browser,origin,ROUTES[1],{width:1280}));
   cases.push(await auditGillWideSpeed(browser, origin));
-  for (const width of [320,390,526]) cases.push(await auditGillVisibleGaps(browser, origin, width));
-  for (const width of [320,375,390,400,401,405,410,414,419,420,430,439,440,455,456,460,480,500,526,768]) cases.push(await auditGillAnalyticsCenter(browser, origin, width));
+  for (const width of [320,340,360,364,369,372,374,375,390,526]) cases.push(await auditGillVisibleGaps(browser, origin, width));
+  for (const width of [320,329,339,340,360,363,364,369,372,374,375,390,400,401,405,410,414,419,420,430,439,440,455,456,460,480,500,526,768]) cases.push(await auditGillAnalyticsCenter(browser, origin, width));
   for (const [width, dark] of [[320,false],[390,false],[390,true],[526,false],[526,true]]) cases.push(await auditGillDualProgress(browser, origin, width, dark));
   for (const [kind, resize] of [['toc',false],['toc',true],['settings',true]]) cases.push(await auditGillScrollLockPosition(browser, origin, kind, resize));
   cases.push(await auditGillNestedScrollLock(browser, origin));
@@ -2507,7 +2520,7 @@ try {
   for(const desktop of [false,true]) cases.push(await auditGillLateLexicon(browser,origin,desktop));
   cases.push(await auditGillTooltipSelection(browser, origin));
   cases.push(await auditArticleScrollableRegions(browser, origin));
-  for (const [width,dark] of [[195,false],[195,true],[220,false],[260,false],[268,false],[320,false]]) cases.push(await auditGillNarrowZoomBar(browser, origin, width, dark));
+  for (const [width,dark] of [[195,false],[195,true],[220,false],[260,false],[268,false],[269,false],[270,false],[300,false],[319,false],[320,false]]) cases.push(await auditGillNarrowZoomBar(browser, origin, width, dark));
   for (const [width,height,dark] of [[320,700,false],[360,780,false],[361,501,false],[390,500,false],[390,844,false],[390,844,true],[440,844,false],[526,844,false],[768,844,false],[480,320,false],[568,320,false],[568,320,true],[639,360,false],[640,360,false],[667,375,false],[768,320,false],[768,320,true],[844,390,false],[844,390,true],[960,390,false],[961,390,false],[1024,390,false],[1024,390,true],[1359,390,false],[1359,390,true],[1280,800,false]]) cases.push(await auditGillStableMobileChrome(browser, origin, width, height, dark));
   const checks = cases.flatMap((item) => item.checks);
   const failures = checks.filter((item) => !item.pass);
