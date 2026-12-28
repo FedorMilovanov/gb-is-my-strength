@@ -1589,7 +1589,9 @@ export interface SpatialNavSnapshot {
   level: 'l0' | 'l1';
   clusterId: string | null;
   activePersonId: string | null;
-  camera: SpatialCamera;
+  // A direct URL supplies an ancestor view, but no previous viewport.
+  // Never restore a desktop placeholder into that view on a phone.
+  camera: SpatialCamera | null;
 }
 
 export interface SpatialNavState {
@@ -1605,7 +1607,7 @@ export function createInitialSpatialState(): SpatialNavState {
   return { level: 'l0', clusterId: null, activePersonId: null, history: [] };
 }
 
-export function pushClusterNav(state: SpatialNavState, clusterId: string, currentCamera: SpatialCamera): SpatialNavState {
+export function pushClusterNav(state: SpatialNavState, clusterId: string, currentCamera: SpatialCamera | null): SpatialNavState {
   const prevLevel: 'l0' | 'l1' = state.level === 'l2' ? (state.clusterId ? 'l1' : 'l0') : state.level;
   return {
     level: 'l1',
@@ -1624,7 +1626,7 @@ export function pushClusterNav(state: SpatialNavState, clusterId: string, curren
   };
 }
 
-export function pushPersonNav(state: SpatialNavState, personId: string, currentCamera: SpatialCamera): SpatialNavState {
+export function pushPersonNav(state: SpatialNavState, personId: string, currentCamera: SpatialCamera | null): SpatialNavState {
   const prevLevel: 'l0' | 'l1' = state.clusterId ? 'l1' : 'l0';
   return {
     level: 'l2',
@@ -1642,6 +1644,18 @@ export function pushPersonNav(state: SpatialNavState, personId: string, currentC
       },
     ],
   };
+}
+
+// A direct link to a person inside a branch has two logical parents.
+// Only views the reader actually visited carry a camera snapshot.
+export function spatialEntryFromUrl(params: URLSearchParams, personId: string | null): SpatialNavState {
+  const overview = createInitialSpatialState();
+  const clusterId = resolveInitialClusterId(params.get('cluster'));
+  const parent = clusterId ? {
+    ...pushClusterNav(overview, clusterId, null),
+    extent: resolveBranchExtent(clusterId, params.get('extent')),
+  } : overview;
+  return personId ? pushPersonNav(parent, personId, null) : parent;
 }
 
 export function popSpatialBack(state: SpatialNavState): { next: SpatialNavState; restoredCamera: SpatialCamera | null } {

@@ -20,6 +20,7 @@ import {
   buildClusterBranchScene,
   buildTribes12Scene,
   createInitialSpatialState,
+  spatialEntryFromUrl,
   getClusterFanMembers,
   L0_FAN_METRICS,
   popSpatialBack,
@@ -471,6 +472,18 @@ assert.equal(branchPerson.extent, 'full');
 assert.equal(popSpatialBack(branchPerson).next.extent, 'full');
 assert.equal(popSpatialBack(branchNav).next.extent, undefined);
 assert.equal(pushClusterNav(branchNav, 'tribes-12', camL1).extent, undefined);
+
+const deepLink = spatialEntryFromUrl(new URLSearchParams('cluster=abraham-family&extent=full'), 'mary');
+const toFamily = popSpatialBack(deepLink);
+assert.equal(toFamily.next.level, 'l1');
+assert.equal(toFamily.next.clusterId, 'abraham-descendants');
+assert.equal(toFamily.next.extent, 'full');
+assert.equal(toFamily.restoredCamera, null, 'Direct links have no recorded camera');
+const toOverview = popSpatialBack(toFamily.next);
+assert.deepEqual(toOverview.next.history, []);
+assert.equal(toOverview.next.level, 'l0');
+assert.equal(toOverview.restoredCamera, null);
+assert.equal(popSpatialBack(spatialEntryFromUrl(new URLSearchParams(), 'jacob')).restoredCamera, null);
 
 const summary = {
   status: 'genealogy-spatial-contract-ok',

@@ -3104,10 +3104,32 @@ async function assertSpatialAtlasBrowserContract(browser, baseUrl, browserName =
       await page.waitForTimeout(60);
 
       // Mobile L1 branch readability (luke-3): 76 cards must stay readable (>= 135x54px) with zero overlaps
+      // Capture the first painted card, before a later resize can conceal
+      // desktop defaults or a stale viewBox in a narrow viewport.
+      await page.addInitScript(() => {
+        if (new URL(location.href).searchParams.get('cluster') !== 'luke-3') return;
+        function readFrame() {
+          const card = document.querySelector('[data-g09-card="adam"] > rect');
+          if (!card) return requestAnimationFrame(readFrame);
+          const rect = card.getBoundingClientRect();
+          const svg = card.ownerSVGElement;
+          window.__firstLukeFrame = {
+            width: rect.width, height: rect.height,
+            mode: card.closest('[data-g09-stage-mode]').dataset.g09StageMode,
+            dw: Math.abs(svg.viewBox.baseVal.width - svg.clientWidth),
+            dh: Math.abs(svg.viewBox.baseVal.height - svg.clientHeight),
+          };
+        }
+        requestAnimationFrame(readFrame);
+      });
       await page.goto(`${baseUrl}/rodosloviye/?atlas=svg&cluster=luke-3`, { waitUntil: 'load' });
       await page.locator('[data-g09-scene="l1-luke-3"]').waitFor({ state: 'visible' });
       await spatial.evaluate(el => el.scrollIntoView({ block: 'start', behavior: 'instant' }));
-      await page.waitForTimeout(120);
+      await page.waitForFunction(() => window.__firstLukeFrame);
+      const firstLuke = await page.evaluate(() => window.__firstLukeFrame);
+      assert.ok(firstLuke.mode === 'portrait' && firstLuke.dw <= 1 && firstLuke.dh <= 1 &&
+        firstLuke.width >= 135 && firstLuke.height >= 54, 'Unfitted first Luke frame: ' + JSON.stringify(firstLuke));
+      await waitForTreeLayout(page, 'portrait');
       const mobileLukeBoxes = await page.locator('[data-g09-card]').evaluateAll(els =>
         els.map(el => {
           const r = el.getBoundingClientRect();
@@ -3124,6 +3146,33 @@ async function assertSpatialAtlasBrowserContract(browser, baseUrl, browserName =
             `Mobile Luke 3 overlap: ${mobileLukeBoxes[i].id} vs ${mobileLukeBoxes[j].id}`);
         }
       }
+
+      // A URL opened from outside the atlas has no saved camera. Neither
+      // Close nor Back may restore the virtual desktop centre or add history.
+      const assertMobileOverviewReturn = async size => {
+        await page.locator('[data-g09-scene="l0"]').waitFor();
+        await waitForTreeLayout(page, 'portrait');
+        const result = await page.locator('[data-g09-anchor="adam"]').evaluate(el => {
+          const r = el.querySelector('rect').getBoundingClientRect();
+          return { length: history.length, hit: el.contains(document.elementFromPoint(
+            r.left + r.width / 2, r.top + r.height / 2)), inside: r.left >= 0 && r.right <= innerWidth,
+            active: document.activeElement === el, level: history.state.nav.level };
+        });
+        assert.deepEqual(result, { length: size, hit: true, inside: true, active: true, level: 'l0' });
+      };
+      const entrySize = await page.evaluate(() => history.length);
+      await page.locator('[data-g09-back]').tap();
+      await assertMobileOverviewReturn(entrySize);
+      await page.goto(baseUrl + '/rodosloviye/?cluster=tribes-12&person=judah', { waitUntil: 'load' });
+      await page.locator('[data-genealogy-details]').waitFor();
+      await waitForTreeLayout(page, 'portrait');
+      const deepEntry = await page.evaluate(() => ({ size: history.length, camera: history.state.camera }));
+      await page.getByRole('button', { name: 'Закрыть панель', exact: true }).tap();
+      await page.waitForURL(url => !url.searchParams.has('person'));
+      assert.equal(new URL(page.url()).searchParams.get('cluster'), 'tribes-12');
+      assert.deepEqual(await page.evaluate(() => history.state.camera), deepEntry.camera);
+      await page.locator('[data-g09-back]').tap();
+      await assertMobileOverviewReturn(deepEntry.size);
 
       // A phone has a deliberately cropped, pannable camera. Paper has no pan.
       // Exercise a fresh L0 entry after completing the normal touch journey.

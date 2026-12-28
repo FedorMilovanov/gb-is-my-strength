@@ -56,8 +56,7 @@ import {
   popSpatialBack,
   pushClusterNav,
   pushPersonNav,
-  resolveInitialClusterId,
-  resolveBranchExtent,
+  spatialEntryFromUrl,
   resolveSpatialScene,
   sceneStops,
   type ResolvedSpatialCluster,
@@ -267,26 +266,7 @@ export function SpatialAtlasView({
       if (validLevel && validPerson) return savedNav;
     }
     const params = new URLSearchParams(window.location.search);
-    const initialCluster = resolveInitialClusterId(params.get('cluster'));
-    const initialPerson = params.get('person');
-    const extent = resolveBranchExtent(initialCluster, params.get('extent'));
-    if (initialPerson) {
-      return {
-        level: 'l2',
-        clusterId: initialCluster,
-        extent,
-        activePersonId: initialPerson,
-        history: [{ level: initialCluster ? 'l1' : 'l0', clusterId: initialCluster, extent, activePersonId: null, camera: { x: 460, y: 60, zoom: 0.64 } }],
-      };
-    }
-    if (!initialCluster) return base;
-    return {
-      level: 'l1',
-      clusterId: initialCluster,
-      extent,
-      activePersonId: null,
-      history: [{ level: 'l0', clusterId: null, activePersonId: null, camera: { x: 460, y: 60, zoom: 0.64 } }],
-    };
+    return spatialEntryFromUrl(params, params.get('person'));
   });
   const navRef = useRef(nav);
   navRef.current = nav;
@@ -410,32 +390,12 @@ export function SpatialAtlasView({
 
       // External/legacy history entry: recover the public URL state without inventing L2 data.
       const params = new URLSearchParams(window.location.search);
-      const nextCluster = resolveInitialClusterId(params.get('cluster'));
-      const extent = resolveBranchExtent(nextCluster, params.get('extent'));
       const nextPersonId = params.get('person');
-      const nextPerson = nextPersonId ? persons.find(item => item.id === nextPersonId) ?? null : null;
-      if (nextPerson) {
-        setNav({
-          level: 'l2',
-          clusterId: nextCluster,
-          extent,
-          activePersonId: nextPerson.id,
-          history: [{ level: nextCluster ? 'l1' : 'l0', clusterId: nextCluster, extent, activePersonId: null, camera: cameraRef.current }],
-        });
-        onSelectPerson(nextPerson, nextPerson.id);
-      } else if (nextCluster) {
-        setNav({
-          level: 'l1',
-          clusterId: nextCluster,
-          extent,
-          activePersonId: null,
-          history: [{ level: 'l0', clusterId: null, activePersonId: null, camera: { x: 460, y: 60, zoom: 0.64 } }],
-        });
-        onSelectPerson(null, null);
-      } else {
-        setNav(createInitialSpatialState());
-        onSelectPerson(null, null);
-      }
+      const nextPerson = nextPersonId ? persons.find(p => p.id === nextPersonId) ?? null : null;
+      historyIndexRef.current = 0;
+      skipNextAutoFitRef.current = false;
+      setNav(spatialEntryFromUrl(params, nextPerson?.id ?? null));
+      onSelectPerson(nextPerson, nextPerson?.id ?? null);
     };
     window.addEventListener('popstate', handlePopState);
     return () => window.removeEventListener('popstate', handlePopState);
@@ -487,8 +447,16 @@ export function SpatialAtlasView({
     window.history.replaceState({ ...currentState, camera }, '', window.location.href);
   }, [camera]);
 
-  // Responsive collapse on narrow screens / short landscape + sync topbar height CSS var
-  useEffect(() => {
+  const stageMode: SpatialStageMode =
+    stageSize.width < 680
+      ? 'portrait'
+      : workspaceHeight < 480
+        ? 'landscape'
+        : 'desktop';
+
+  // The compact stepper consumes height. Measure again in the same layout
+  // cycle when the mode changes so the first painted viewBox is the real one.
+  useLayoutEffect(() => {
     const el = stageRef.current;
     const ws = workspaceRef.current;
     const tb = topbarRef.current;
@@ -496,7 +464,8 @@ export function SpatialAtlasView({
     const updateSize = () => {
       const rect = el.getBoundingClientRect();
       if (rect.width > 0 && rect.height > 0) {
-        setStageSize({ width: rect.width, height: rect.height });
+        setStageSize(current => current.width === rect.width && current.height === rect.height
+          ? current : { width: rect.width, height: rect.height });
         setStageMeasured(true);
       }
       if (ws) {
@@ -530,14 +499,8 @@ export function SpatialAtlasView({
       ro.disconnect();
       window.removeEventListener('resize', handleWindowResize);
     };
-  }, []);
+  }, [stageMode]);
 
-  const stageMode: SpatialStageMode =
-    stageSize.width < 680
-      ? 'portrait'
-      : workspaceHeight < 480
-        ? 'landscape'
-        : 'desktop';
   const isCompactStage = stageMode === 'portrait';
   const isLandscapeStage = stageMode === 'landscape';
 
@@ -703,7 +666,7 @@ export function SpatialAtlasView({
   const pendingNavigateCameraIdRef = useRef<string | null>(null);
   const lastHandledNavSeqRef = useRef<number>(0);
 
-  useEffect(() => {
+  useLayoutEffect(() => {
     if (!stageMeasured) return;
     const fitKey = `${sceneLevel}:${nav.clusterId ?? ''}:${stageMode}:${sceneLevel === 'l1' ? showLineage : 'all'}${nav.extent ?? ''}`;
     if (lastFitKeyRef.current === fitKey) {
@@ -1128,6 +1091,9 @@ export function SpatialAtlasView({
     // open-to-closed transition represents a user closing the drawer.
     if (wasOpen && !hasActiveDrawer && nav.level === 'l2') {
       const { next, restoredCamera } = popSpatialBack(nav);
+      // A direct-entry drawer has no preceding browser record. Replace it
+      // in place, keeping the already measured view behind the drawer.
+      if (historyIndexRef.current === 0) replaceNextHistoryEntryRef.current = true;
       skipNextAutoFitRef.current = Boolean(restoredCamera);
       if (
         typeof document !== 'undefined' &&
