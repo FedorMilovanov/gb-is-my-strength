@@ -5,7 +5,7 @@ Scope: synthetic-only browser fixtures, current `origin/main` service-worker imp
 ## Reader-library persistence
 
 Harness: `scripts/reader-library-persistence-adversarial-browser-test.cjs`
-Command: `LD_LIBRARY_PATH=/tmp/arena-browser/libs/lib:/tmp/al2023/lib npm run reader-library:persistence:adversarial`
+Command: `LD_LIBRARY_PATH=/tmp/arena-browser/libs/lib:/tmp/al2023/lib node scripts/reader-library-persistence-adversarial-browser-test.cjs`
 Result: **23/23 PASS** (Chromium).
 
 Coverage includes two-tab concurrent append/import, stale edit versus deletion, malformed/partial data preservation, quota and storage read/write failures, durable-authority denial, partial write/recovery, reload and close while lock queued, legacy schema, unsupported import versions, idempotent import, ID collision, journal recovery, round-trip export/import, long Cyrillic/Unicode notes, large-library refusal, cross-section parallel mutations, recovery conflict safety, and unknown key rejection. The close-vs-queued-write case accepts either atomic outcome (the write may win the close race or be cancelled), then confirms an explicit fresh write is preserved without duplicating either prior outcome.
@@ -13,7 +13,7 @@ Coverage includes two-tab concurrent append/import, stale edit versus deletion, 
 ## Service Worker generation transitions
 
 Harness: `scripts/sw-update-adversarial-browser-lab.cjs`
-Command: `LD_LIBRARY_PATH=/tmp/arena-browser/libs/lib:/tmp/al2023/lib npm run sw:update:adversarial:lab`
+Command: `LD_LIBRARY_PATH=/tmp/arena-browser/libs/lib:/tmp/al2023/lib node scripts/sw-update-adversarial-browser-lab.cjs`
 Result: harness exits 0; generation install, cache cleanup, two-client takeover, user data preservation, Back navigation and failed-install preservation passed. It also emitted the bounded observations below; these are not considered PASS cases.
 
 Fixtures use two synthetic worker/cache generations and revisioned JS URLs. The current `sw.js` source is used as the baseline; the previous-generation fixture changes the cache namespace and one revisioned asset URL. The fixture server injects controlled HTTP errors and offline responses.
