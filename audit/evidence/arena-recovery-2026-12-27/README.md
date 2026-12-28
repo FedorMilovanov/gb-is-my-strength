@@ -19,7 +19,21 @@ worker, baseline, and offline matrix.
 The fixed candidate replay returned `PASS` / `forward`. The release-pipeline contract,
 cache-bust authority check, production-like build, SW dist readiness, and dist
 publication audit with Pagefind passed in the isolated candidate. Remote merge and
-live deployment remain pending owner disposition and remote verification.
+live deployment remain pending full green CI, collision resolution, and remote verification.
+
+## Reviewed neighboring integration
+
+The combined candidate applies the actual #2613 coarse-pointer fix and hardened
+contracts, #2575's focused Reader settings delta, #2580's focused Pastor summary
+repair, and only the safe keyboard/timezone portions of #2591. Cache references were
+regenerated through `node scripts/cache-bust.js --write`; the generation remains
+`gb-v265-production-recovery-20261227` because the captured live worker is still
+`gb-v264-reader-w57-candidate-20261217`. The combined clean build, Pagefind, SW
+deploy-switch audit, dist publication audit, metadata/RSS/FAQ contracts, and release
+pipeline mutation suite passed. Chromium share/route/atlas/footnote contracts also
+passed. Firefox/WebKit and real Gill mobile native-touch coverage are not claimed;
+see `neighbor-integration.json` for the exact limits. #2591's Lawson/Atlas tail was
+not imported and that PR has not been marked superseded.
 
 ## Browser contract evidence
 
@@ -41,8 +55,10 @@ The hardened matrix passed all 12 rows while still failing a positive-overflow
 fixture (1232 and 976 pixels). The atlas hardening passed 2/2 combinations with its
 existing owner-decision warning preserved.
 
-See `sw-transition.json`, `browser-contracts.json`, and `logs/` for the exact
-machine-readable results and captured command output.
+See `sw-transition.json`, `browser-contracts.json`, `neighbor-integration.json`, and
+`logs/` for the exact machine-readable results and captured command output. Copied
+`neighbor-*.log` captures have only trailing terminal padding and extra EOF blank
+lines removed; command results and measurements are unchanged.
 
 ## Owner coordination
 

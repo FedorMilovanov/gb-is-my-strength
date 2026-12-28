@@ -5,7 +5,7 @@
 function normalizeText(value) { return String(value == null ? '' : value).replace(/\s+/g, ' ').trim(); }
 function savedDate(timestamp) {
   const date = new Date(timestamp);
-  return Number.isNaN(date.getTime()) ? '' : date.toLocaleDateString('ru-RU', { day: 'numeric', month: 'long' });
+  return Number.isNaN(date.getTime()) ? '' : date.toLocaleDateString('ru-RU', { day: 'numeric', month: 'long', timeZone: 'Europe/Moscow' });
 }
 function element(tag, cls, value) {
   const node = document.createElement(tag);

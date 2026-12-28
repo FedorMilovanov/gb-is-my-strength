@@ -1,0 +1,54 @@
+{
+  "schemaVersion": 1,
+  "date": "2026-12-27",
+  "baseHead": "3b232c5661fb3ef7cdad4e615ef46af033558a38",
+  "candidateGeneration": "gb-v265-production-recovery-20261227",
+  "liveBaseline": {
+    "releaseSha": "67426ef82a6058baed056f3bee00da08af93f7d5",
+    "generation": "gb-v264-reader-w57-candidate-20261217",
+    "workerBytes": 12377,
+    "workerSha256": "sha256:fb20732b52a41d5c8fac1a23b9bd64913ea8ac65e4af4df52f1c9b38ea60dcce"
+  },
+  "sources": [
+    {
+      "pr": 2613,
+      "head": "1f4e4bb593bf4749f843c283053a1c3be200a081",
+      "disposition": "Applied the actual coarse-pointer CSS fix and all three contract scripts, including the hardened fail-closed variants. The large audit tail was not imported."
+    },
+    {
+      "pr": 2575,
+      "head": "f96a12d739579f1c36d26371c89a99d4471bb74b",
+      "disposition": "Applied the focused Reader settings CSS and series-layout contract delta; generated revisions were recomputed canonically."
+    },
+    {
+      "pr": 2580,
+      "head": "b4c552611b76027ae99d7633b22c50b33e9e9dad",
+      "disposition": "Applied the focused Pastor summary consumer, article marker, and first-paint/print contract delta. The unrelated accumulated audit tail was not imported."
+    },
+    {
+      "pr": 2591,
+      "head": "523567506d31c42f19803b85342d51f8a72f660a",
+      "disposition": "Applied only the footnote keyboard, Moscow-timezone layout, saved-date, and focused contract changes. The Atlas/research tail and sensitive Lawson text edits remain unimported in the donor lane; this PR is not marked superseded."
+    }
+  ],
+  "verification": {
+    "cacheBustWriteAndReadOnly": "PASS",
+    "productionLikeBuild": "PASS: 115 pages; 1088 copied files; postbuild metadata/CSP/heading guards passed",
+    "pagefind": "PASS: 106 pages; 29349 words",
+    "swDeploySwitch": "PASS",
+    "distPublication": "PASS",
+    "metadataRssFaq": "PASS",
+    "releasePipeline": "PASS: 33 transition fixtures and 128 adversarial mutations",
+    "chromium": {
+      "share": "PASS 2/2; real selection and visible hit-testable controls; 44x44 touch and 36x36 desktop",
+      "routeMatrix": "PASS 12/12; signed negative overflow -15 is not positive overflow",
+      "atlas": "PASS 2/2 with the existing owner-decision warning",
+      "footnotes": "PASS: real shipped-byte fixture, keyboard, touch, Escape, blur, and positioning"
+    },
+    "notProven": [
+      "Firefox and WebKit were unavailable locally; the all-engine summary attempt stopped before measurement and the browser download was blocked. Hosted three-engine CI remains required.",
+      "Real mobile Gill native Reader toolbar operation remains unproven; synthetic events are not accepted as proof.",
+      "The Lawson/Atlas tail was deliberately not imported or certified."
+    ]
+  }
+}
