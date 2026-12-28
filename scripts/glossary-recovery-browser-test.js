@@ -274,6 +274,45 @@ async function recoveryWhileSlow(browser,origin) {
   } finally { gate.release(); await context.close(); }
 }
 
+async function lateResponseAfterTimeout(browser,origin) {
+  const context=await browser.newContext();
+  const page=await context.newPage();
+  await page.addInitScript(()=>{
+    const nativeFetch=window.fetch.bind(window);
+    window.__glossaryFetchCalls=0;
+    window.fetch=(input,options)=>{
+      const url=new URL(typeof input==="string"?input:input.url,location.href);
+      if(url.pathname==="/data/glossary.json"){
+        window.__glossaryFetchCalls+=1;
+        if(window.__glossaryFetchCalls===1)return new Promise(resolve=>{
+          window.__releaseStaleGlossary=()=>resolve(new Response(JSON.stringify({
+            "диссентер":{definition:"Устаревший ответ после истечения запроса."}
+          }),{status:200,headers:{"content-type":"application/json"}}));
+        });
+      }
+      return nativeFetch(input,options);
+    };
+  });
+  try {
+    await page.goto(`${origin}/fixture/`,{waitUntil:"domcontentloaded"});
+    await page.waitForFunction(()=>typeof window.__releaseStaleGlossary==="function");
+    await page.waitForTimeout(15500);
+    await page.waitForFunction(()=>!window.__gbGlossaryRuntime.promise,{timeout:5000});
+    assert.equal(await page.evaluate(()=>Boolean(window.__gbGlossaryRuntime.dict)),false,
+      "timed-out request must not commit glossary state when its fetch implementation ignores AbortSignal");
+    await page.locator("#first").hover();
+    await page.waitForFunction(()=>Boolean(window.__gbGlossaryRuntime.dict),undefined,{timeout:10000});
+    await assertHydrated(page,"late timed-out response");
+    const liveDefinition=await page.evaluate(()=>window.__gbGlossaryRuntime.dict["диссентер"].definition);
+    assert.equal(await page.evaluate(()=>window.__glossaryFetchCalls),2,"fresh user retry must finish independently of the abandoned fetch");
+    await page.evaluate(()=>window.__releaseStaleGlossary());
+    await page.waitForTimeout(150);
+    assert.equal(await page.evaluate(()=>window.__gbGlossaryRuntime.dict["диссентер"].definition),liveDefinition,
+      "a late response from the expired attempt must never overwrite the recovered dictionary");
+    console.log(`${browserName} glossary recovery: late timed-out response is discarded`);
+  } finally { await context.close(); }
+}
+
 async function policyFallback(browser,origin) {
   const {context,page,queue}=await newScenario(browser,origin,"policy fetch failure fallback",{
     responses:[{type:"ok"}],policyResponse:"abort",expectedSuccess:true
@@ -365,6 +404,7 @@ async function idempotence(browser,origin) {
     await inFlightRecovery(browser,origin,{slowSuccess:true});
     await repeatedFailure(browser,origin);
     await recoveryWhileSlow(browser,origin);
+    await lateResponseAfterTimeout(browser,origin);
     await policyFallback(browser,origin);
     await reopenedArticle(browser,origin);
     await focusReturn(browser,origin);
@@ -376,6 +416,11 @@ async function idempotence(browser,origin) {
     await new Promise(resolve=>server.close(resolve));
   }
 })().catch(error=>{
-  console.error(error.stack||error.message||error);
+  const detail=String(error.stack||error.message||error);
+  console.error(detail);
+  if(process.env.GITHUB_ACTIONS){
+    const annotation=detail.slice(0,3000).replace(/%/g,"%25").replace(/\r/g,"%0D").replace(/\n/g,"%0A");
+    console.error(`::error title=${browserName} glossary recovery witness::${annotation}`);
+  }
   process.exit(1);
 });

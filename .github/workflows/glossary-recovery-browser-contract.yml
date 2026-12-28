@@ -44,7 +44,8 @@ jobs:
       - name: Check recovery fixture
         run: node --check scripts/glossary-recovery-browser-test.js
 
-      - name: Run real-browser recovery contracts
-        run: |
-          node scripts/glossary-recovery-browser-test.js
-          GLOSSARY_BROWSER=webkit node scripts/glossary-recovery-browser-test.js
+      - name: Run Chromium recovery contract
+        run: node scripts/glossary-recovery-browser-test.js
+
+      - name: Run WebKit recovery contract
+        run: GLOSSARY_BROWSER=webkit node scripts/glossary-recovery-browser-test.js
