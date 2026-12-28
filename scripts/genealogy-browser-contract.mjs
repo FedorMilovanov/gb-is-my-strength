@@ -1813,6 +1813,9 @@ async function runViewport(browserName, browser, baseUrl, viewport, { skipFocus 
     const afterSearch = await measurePersonViewport(page);
     assert.ok(afterSearch.visibleIds.includes('adam'), `${browserName} ${viewport.width}x${viewport.height}: search did not center Adam into the useful viewport`);
     await page.getByText('Все детали', { exact: true }).waitFor({ state: 'visible' });
+    const disclosure = page.locator('.genealogy-status [role="status"][aria-atomic="true"]');
+    assert.match(await disclosure.innerText(), /Все детали/);
+    assert.ok((await disclosure.innerText()).includes('из ' + EXPECTED_PERSON_NODES));
 
     await page.locator('[data-genealogy-app]').screenshot({ path: path.join(REPORT_DIR, `${browserName}-${viewport.width}x${viewport.height}-search.png`), animations: 'disabled' });
 
@@ -2166,6 +2169,38 @@ async function assertFamilyPaths(page, baseUrl, label) {
     assert.deepEqual(await steps.locator('span').allTextContents(),
       ['Отец · прямой текст', 'Отец · прямой текст']);
   }
+  // A sibling walk climbs to a shared parent, then descends. Inspecting
+  // either direction must return to the same step, not dismiss the whole path.
+  await open('laban');
+  await choices.selectOption('rebekah');
+  const siblingPath = ['Лаван ← Вафуил', 'Вафуил → Ревекка'];
+  assert.deepEqual(await steps.locator('strong').allTextContents(), siblingPath);
+  assert.deepEqual(await steps.locator('small').allTextContents(), ['Быт 28:5', 'Быт 22:23']);
+  const pathUrl = page.url();
+  const inspector = page.locator('[data-genealogy-relation-details]');
+  for (const [index, direction] of ['up', 'down'].entries()) {
+    const step = steps.nth(index);
+    assert.equal(await step.getAttribute('data-path-direction'), direction);
+    assert.ok((await step.boundingBox()).height >= MIN_TOUCH_TARGET);
+    if (page.viewportSize().width < 520) await step.tap();
+    else await step.click();
+    await inspector.waitFor();
+    assert.equal(await panel.isVisible(), false, 'The path must yield to the evidence panel');
+    if (index === 0) await page.keyboard.press('Escape');
+    else await inspector.getByRole('button', { name: 'Закрыть сведения о связи' }).click();
+    await inspector.waitFor({ state: 'detached' });
+    await step.waitFor();
+    assert.equal(await choices.inputValue(), 'rebekah');
+    assert.equal(page.url(), pathUrl);
+    assert.deepEqual(await steps.locator('strong').allTextContents(), siblingPath);
+    assert.ok(await step.evaluate(button => {
+      const rect = button.getBoundingClientRect();
+      return document.activeElement === button &&
+        button.contains(document.elementFromPoint(rect.x + rect.width / 2, rect.y + rect.height / 2));
+    }), 'Return focus to the visible step, even when the drawer has scrolled');
+  }
+  assert.ok(await panel.evaluate(el => el.scrollWidth <= el.clientWidth));
+  await page.screenshot({ path: path.join(REPORT_DIR, label + '-sibling-walk.png'), animations: 'disabled' });
   // A generation count must unfold to the published people, with both
   // endpoints and no shortcuts through spouses or legal parents.
   await page.goto(baseUrl + '/rodosloviye/', { waitUntil: 'load' });
@@ -2213,10 +2248,12 @@ async function assertFamilyPaths(page, baseUrl, label) {
   await choices.selectOption('sarah');
   assert.equal(await steps.count(), 1);
   assert.equal(await steps.getAttribute('data-path-kind'), 'spouse');
+  assert.equal(await steps.getAttribute('data-path-direction'), 'pair');
   await open('jesus');
   await choices.selectOption('joseph_nt');
   assert.equal(await steps.count(), 1);
   assert.equal(await steps.getAttribute('data-path-kind'), 'legal-parent');
+  assert.equal(await steps.getAttribute('data-path-direction'), 'up');
   assert.match(await steps.textContent(), /Юридическая связь/);
   await steps.click();
   await page.locator('[data-genealogy-relation-details]').waitFor({ state: 'visible' });

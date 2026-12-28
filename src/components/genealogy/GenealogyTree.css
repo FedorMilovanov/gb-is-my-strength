@@ -313,13 +313,61 @@ html.dark .genealogy-app {
 }
 .genealogy-path ol {
   margin: 0 0 12px;
-  padding-inline-start: 22px;
-  color: var(--genealogy-gold);
+  padding: 0;
+  list-style: none;
+  counter-reset: relation-step;
 }
-.genealogy-path li + li { margin-top: 6px; }
+.genealogy-path li {
+  position: relative;
+  padding-inline-start: 36px;
+  counter-increment: relation-step;
+}
+.genealogy-path li + li { margin-top: 10px; }
+.genealogy-path li:not(:last-child)::before {
+  content: "";
+  position: absolute;
+  inset: 26px auto -36px 13px;
+  border-inline-start: 2px solid var(--genealogy-border);
+}
+.genealogy-path li::after {
+  content: counter(relation-step);
+  position: absolute;
+  inset: 12px auto auto 0;
+  display: grid;
+  place-items: center;
+  box-sizing: border-box;
+  width: 28px;
+  height: 28px;
+  border: 1px solid var(--genealogy-gold);
+  border-radius: 50%;
+  font-size: 13px;
+  font-variant-numeric: tabular-nums;
+  background: var(--genealogy-panel);
+  color: var(--genealogy-text);
+}
+.genealogy-path li:is(:focus-within, :hover)::after {
+  background: var(--genealogy-active-bg);
+  box-shadow: 0 0 0 3px var(--genealogy-border);
+}
+@media (prefers-reduced-motion: no-preference) {
+  .genealogy-path li::after { transition: background-color .16s, box-shadow .16s; }
+  .genealogy-path li { animation: genealogy-walk-in .2s ease-out backwards; }
+  .genealogy-path li:nth-child(2) { animation-delay: .04s; }
+  .genealogy-path li:nth-child(n+3) { animation-delay: .08s; }
+  @keyframes genealogy-walk-in {
+    from { opacity: 0; transform: translateY(3px); }
+  }
+}
+.genealogy-path button small {
+  color: var(--genealogy-section-text);
+  font-size: 13px;
+  line-height: 1.4;
+}
 .genealogy-app .genealogy-path button {
   display: grid;
-  gap: 4px;
+  gap: 3px;
+  grid-template-columns: minmax(0, 1fr);
+  box-sizing: border-box;
   width: 100%;
   min-height: 44px;
   padding: 10px;
@@ -330,6 +378,8 @@ html.dark .genealogy-app {
   color: var(--genealogy-text);
   border-inline-start: 3px solid var(--genealogy-gold);
 }
+.genealogy-app .genealogy-path button[data-path-direction="pair"] { border-inline-start-style: double; }
+.genealogy-app .genealogy-path button[data-path-kind="legal-parent"] { border-inline-start-style: dashed; }
 .genealogy-app .genealogy-path button:is(:hover, :focus-visible) {
   background: var(--genealogy-active-bg);
 }

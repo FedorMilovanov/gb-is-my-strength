@@ -497,6 +497,25 @@ function GenealogyTreeContent({ persons, eras, relations = [] }: GenealogyTreePr
     setRelationReturnFocusId(null);
   }, [activeId, persons, selected]);
 
+  // Inspecting a step is a temporary view over the open path. Keep the
+  // selector, scroll position and original graph opener until the path closes.
+  const pathOpener = useRef<HTMLButtonElement | null>(null);
+  useLayoutEffect(() => {
+    if (selectedRelation || !pathOpener.current) return;
+    const step = pathOpener.current;
+    pathOpener.current = null;
+    if (step.isConnected) {
+      step.focus({ preventScroll: true });
+      step.scrollIntoView({ block: 'nearest', behavior: 'instant' });
+    }
+  }, [selectedRelation]);
+  const closeRelation = useCallback(() => {
+    const returnId = relationReturnFocusId ?? selectedRelation?.from;
+    setSelectedRelation(null);
+    setRelationReturnFocusId(null);
+    if (!pathOpener.current && returnId) setKeyboardTarget({ id: returnId });
+  }, [relationReturnFocusId, selectedRelation]);
+
   // ── Keyboard nav ──
   const handleGraphKeyDown = useCallback((e: ReactKeyboardEvent<HTMLDivElement>) => {
     if (showSplit || e.nativeEvent.isComposing || e.altKey || e.ctrlKey || e.metaKey) return;
@@ -512,10 +531,7 @@ function GenealogyTreeContent({ persons, eras, relations = [] }: GenealogyTreePr
     if (e.key === 'Escape' && selectedRelation && target.closest('[data-genealogy-relation-details]')) {
       e.preventDefault();
       e.stopPropagation();
-      const returnId = relationReturnFocusId ?? selectedRelation.from;
-      setSelectedRelation(null);
-      setRelationReturnFocusId(null);
-      setKeyboardTarget({ id: returnId });
+      closeRelation();
       return;
     }
     // Toolbar, dialogs, links and editable fields own their native keys.
@@ -553,7 +569,7 @@ function GenealogyTreeContent({ persons, eras, relations = [] }: GenealogyTreePr
       case 'Enter': case ' ': { if (detailLevel < 2) { moveFocus(person.id); } else { setActiveId(person.id); setSelected(person); } break; }
       case 'Escape': setActiveId(null); setSelected(null); break;
     }
-  }, [persons, laidNodes, selected, selectedRelation, relationReturnFocusId, showSplit, focusPerson, detailLevel]);
+  }, [persons, laidNodes, selected, selectedRelation, closeRelation, showSplit, focusPerson, detailLevel]);
 
   // ── Golden path tour ──
   const goldenArray = useMemo(() => {
@@ -893,7 +909,7 @@ function GenealogyTreeContent({ persons, eras, relations = [] }: GenealogyTreePr
           </select>}
       </div>
       <div className="genealogy-status">
-        <div><strong>{detailLabel}</strong><span>Показано {visibleCount} из {laidNodes.length}</span></div>
+        <div role="status" aria-atomic="true"><strong>{detailLabel}</strong><span>Показано {visibleCount} из {laidNodes.length}</span></div>
         <p>{detailLevel < 2 ? 'Пунктир — путь через скрытые персоны. Нажмите имя, чтобы раскрыть ветвь.' : 'Схема поколений: расстояния не обозначают годы.'}</p>
         {activeId && <button type="button" data-genealogy-focus-count onClick={() => { setActiveId(null); setSelected(null); setSelectedRelation(null); setRelationReturnFocusId(null); }}>
           Фокус: {visibleFocusCount} из {focusLineageIds?.size ?? 0} · Сбросить
@@ -906,9 +922,11 @@ function GenealogyTreeContent({ persons, eras, relations = [] }: GenealogyTreePr
         person={selected}
         persons={persons}
         relations={relations}
-        onInspectRelation={relation => {
+        covered={Boolean(selectedRelation)}
+        onInspectRelation={(relation, step) => {
           const returnId = selected?.id ?? null;
-          setSelected(null);
+          pathOpener.current = step ?? null;
+          if (!step) setSelected(null);
           setRelationReturnFocusId(returnId);
           setSelectedRelation(relation);
         }}
@@ -935,12 +953,7 @@ function GenealogyTreeContent({ persons, eras, relations = [] }: GenealogyTreePr
       <RelationshipInspector
         relation={selectedRelation}
         persons={persons}
-        onClose={() => {
-          const returnId = relationReturnFocusId ?? selectedRelation?.from ?? null;
-          setSelectedRelation(null);
-          setRelationReturnFocusId(null);
-          if (returnId) setKeyboardTarget({ id: returnId });
-        }}
+        onClose={closeRelation}
       />
       {showSplit && <SplitView persons={persons} returnFocusTo={splitOpener.current} onClose={() => setShowSplit(false)} />}
     </div>

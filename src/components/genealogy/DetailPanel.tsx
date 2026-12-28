@@ -30,7 +30,8 @@ interface DetailPanelProps {
   person: Person | null;
   relations?: RuntimeGenealogyRelation[];
   persons?: Person[];
-  onInspectRelation?: (relation: RuntimeGenealogyRelation) => void;
+  covered?: boolean;
+  onInspectRelation?: (relation: RuntimeGenealogyRelation, step?: HTMLButtonElement) => void;
   onNavigatePerson?: (personId: string) => void;
   onClose: () => void;
 }
@@ -75,10 +76,14 @@ function FamilyPath({ origin, people, relations, inspect, initialTarget }: {
   origin: Person;
   people: Map<string, Person>;
   relations: RuntimeGenealogyRelation[];
-  inspect: (relation: RuntimeGenealogyRelation) => void;
+  inspect: (relation: RuntimeGenealogyRelation, step: HTMLButtonElement) => void;
 }) {
   const [target, setTarget] = useState(initialTarget ?? '');
   const steps = findFamilyPath(relations, origin.id, target);
+  // A path may go up to a shared ancestor and back down. Keep the order
+  // of the walk while the arrow always points from parent to child.
+  const walk = [origin.id];
+  for (const edge of steps) walk.push(edge.from === walk.at(-1) ? edge.to : edge.from);
   const names = new Set<string>();
   const duplicates = new Set<string>();
   for (const person of people.values()) {
@@ -104,11 +109,14 @@ function FamilyPath({ origin, people, relations, inspect, initialTarget }: {
         </select>
       </label>
       {target && <p role="status">{steps.length
-        ? `Один из кратчайших путей по данным атласа. Связей — ${steps.length}. Нажмите на связь, чтобы проверить её основание.`
+        ? `Один из кратчайших путей. Связей — ${steps.length}. Выберите шаг, чтобы увидеть основание.`
         : 'В опубликованных данных путь пока не найден.'}</p>}
       {steps.length > 0 && (
-        <ol>
-          {steps.map(edge => {
+        <ol role="list" aria-label="Путь родства">
+          {steps.map((edge, index) => {
+            const reverse = edge.from !== walk[index];
+            const arrow = edge.kind === 'spouse' ? 'и' : reverse ? '←' : '→';
+            const reference = edge.evidence.refsStatus === 'editorially-reviewed' ? edge.evidence.refs[0] : null;
             const type = edge.kind === 'legal-parent' ? 'Юридическая связь' :
               edge.kind === 'spouse' ? 'Супруги' :
               edge.evidence.confidence === 'certain-textual-genealogy' ? 'По родословной' :
@@ -116,11 +124,17 @@ function FamilyPath({ origin, people, relations, inspect, initialTarget }: {
               edge.role === 'father' ? 'Отец' : 'Родитель';
             return (
               <li key={edge.id}>
-                <button type="button" onClick={() => inspect(edge)} data-path-kind={edge.kind}>
-                  <strong>{name(edge.from)} {edge.kind === 'spouse' ? 'и' : '→'} {name(edge.to)}</strong>
+                <button type="button" onClick={event => inspect(edge, event.currentTarget)}
+                  aria-label={reverse && edge.kind !== 'spouse'
+                    ? [name(walk[index]) + ' ← ' + name(walk[index + 1]), type + ' — ' + name(edge.from),
+                      relationshipEvidenceLabel(edge), edge.evidence.confidence === 'disputed' && 'спорная связь',
+                      reference].filter(Boolean).join('. ') : undefined}
+                  data-path-kind={edge.kind} data-path-direction={edge.kind === 'spouse' ? 'pair' : reverse ? 'up' : 'down'}>
+                  <strong>{name(walk[index])} {arrow} {name(walk[index + 1])}</strong>
                   <span>{type} · {relationshipEvidenceLabel(edge)}
                     {edge.evidence.confidence === 'disputed' && ' · спорная связь'}
                   </span>
+                  {reference && <small>{reference}</small>}
                 </button>
               </li>
             );
@@ -131,7 +145,7 @@ function FamilyPath({ origin, people, relations, inspect, initialTarget }: {
   );
 }
 
-function DetailPanelComponent({ person, initialTarget, relations = [], persons = [], onInspectRelation, onNavigatePerson, onClose }: DetailPanelProps) {
+function DetailPanelComponent({ person, covered, initialTarget, relations = [], persons = [], onInspectRelation, onNavigatePerson, onClose }: DetailPanelProps) {
   const panel = useRef<HTMLElement | null>(null);
   const [exploring, setExploring] = useState<string | null>(null);
   useEffect(() => {
@@ -232,6 +246,7 @@ function DetailPanelComponent({ person, initialTarget, relations = [], persons =
   return (
     <aside
       ref={panel}
+      hidden={covered}
       className="genealogy-details"
       data-genealogy-details
       role="complementary"
