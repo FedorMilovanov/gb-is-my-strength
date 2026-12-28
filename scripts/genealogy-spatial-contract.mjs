@@ -180,8 +180,17 @@ for (const stageMode of ['desktop', 'portrait', 'landscape']) {
 const l0 = resolveSpatialScene(persons, 'all', false);
 const clusteredIds = new Set(l0.clusters.flatMap(c => c.members.map(m => m.id)));
 const outsideIds = new Set(l0.outsidePersons.map(p => p.id));
-assert.equal(clusteredIds.size, 143, 'Expected 143 unique persons across thematic clusters');
+assert.equal(clusteredIds.size, 144, 'Expected 144 unique persons across thematic clusters');
 assert.equal(outsideIds.size, 11, 'Expected 11 outside-cluster admitted persons');
+assert.equal(clusteredIds.size + outsideIds.size, persons.length);
+const nations = l0.clusters.find(c => c.id === 'nations-of-noah');
+assert.equal(nations.admittedCount, 26);
+const namesakes = nations.members.filter(m => ['nahor_serug', 'nahor_haran'].includes(m.id));
+assert.equal(namesakes.length, 2, 'The father and son of Terah are distinct people');
+assert.equal(new Set(namesakes.map(m => m.name.ru)).size, 2, 'The two Nahors need distinct labels');
+const luke = l0.clusters.find(c => c.id === 'luke-3');
+assert.deepEqual(luke.members.filter(m => m.id.startsWith('nahor_')).map(m => m.id), ['nahor_serug'],
+  'Luke 3:34 names the father of Terah, not the brother of Abraham');
 for (const id of outsideIds) {
   assert.equal(clusteredIds.has(id), false, `Outside person ${id} must not overlap clusteredIds`);
 }

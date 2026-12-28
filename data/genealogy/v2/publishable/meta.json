@@ -3,7 +3,7 @@
   "status": "curated-subset-release-candidate",
   "scope": {
     "type": "closed-curated-subset",
-    "curatedPersons": 154,
+    "curatedPersons": 155,
     "rawPersons": 3056,
     "excludesRawOnlyIdentities": true,
     "excludesRawOnlyRelations": true,
@@ -21,27 +21,27 @@
     "rawGraph": "TIPNR-only persons and raw TIPNR-only edges are excluded"
   },
   "counts": {
-    "persons": 154,
-    "relations": 181,
-    "parentRelations": 170,
+    "persons": 155,
+    "relations": 182,
+    "parentRelations": 171,
     "spouseRelations": 10,
     "legalParentRelations": 1,
-    "relationEvidenceReviewed": 75,
-    "relationEvidencePending": 106,
-    "directScriptureRelations": 74,
+    "relationEvidenceReviewed": 79,
+    "relationEvidencePending": 103,
+    "directScriptureRelations": 78,
     "gospelSequences": 2,
     "gospelOccurrences": 118,
     "textualAssertions": 116,
     "textualAssertionsMatchedRelations": 114,
     "textualAssertionsWithoutRelations": 2,
-    "textualAssertionsReviewedCrosswalks": 55
+    "textualAssertionsReviewedCrosswalks": 57
   },
   "sourceHashes": {
-    "curatedV1": "a2f9cbe597d0228f479de5ebc1033442050e54a5b2fc2d3e307088939649eb61",
-    "v2Persons": "5d46d49f51d76b39edfabb244a033cf8d14469e47e8812c72c90ea1b16be575b",
+    "curatedV1": "fd01d79ead54f964182feca4b2e0da282f43904429fdf7317caa4faf2e7295f5",
+    "v2Persons": "574628e9f391cb3948191adf73c63ca9b82f781e14fa2d15b2e8b4e6be58bfc0",
     "v2GospelSequences": "b8b829223018e437f5f57efa8d4962f9d74c53132041fd6a3e66903f57b43a83",
-    "v2EdgeAnnotations": "8bdf2631cbb2709a3590537ab0ab12d6ab69eeb3c801ad2e484891e5c7c1922a",
-    "v2Meta": "5808edbe29a90d3eb5da3aaa5ce680041c64e062148c64db600ab0bb729ea175"
+    "v2EdgeAnnotations": "1ebfefc7f69d1296146e93ef62d35d682fa1d01d60452b3de009db0c8f149b92",
+    "v2Meta": "d46f7a018b2d835314d5a6ef285045339f53a78c8646002eaad29281804ac46a"
   },
   "diagnostics": {
     "externalRefs": [
@@ -55,12 +55,6 @@
         "sourceV1Id": "eber",
         "field": "children",
         "targetV1Id": "joktan",
-        "reason": "outside-curated-subset"
-      },
-      {
-        "sourceV1Id": "terah",
-        "field": "children",
-        "targetV1Id": "nahor_haran",
         "reason": "outside-curated-subset"
       },
       {

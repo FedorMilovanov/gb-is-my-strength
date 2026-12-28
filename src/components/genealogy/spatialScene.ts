@@ -149,7 +149,7 @@ export const SPATIAL_CLUSTER_DEFS: SpatialClusterDef[] = [
     icon: 'globe',
     tone: 'cainite',
     l1Kind: 'cluster-branch',
-    curatedV1Members: ['abram', 'aram', 'arphaxad', 'asshur', 'cush', 'eber', 'mizraim', 'elam', 'gomer', 'javan', 'lud_shem', 'madai', 'magog', 'meshech', 'nahor_serug', 'nimrod', 'peleg', 'put', 'reu', 'sarah', 'serug', 'shelah', 'terah', 'tiras', 'tubal_jp'],
+    curatedV1Members: ['abram', 'aram', 'arphaxad', 'asshur', 'cush', 'eber', 'mizraim', 'elam', 'gomer', 'javan', 'lud_shem', 'madai', 'magog', 'meshech', 'nahor_haran', 'nahor_serug', 'nimrod', 'peleg', 'put', 'reu', 'sarah', 'serug', 'shelah', 'terah', 'tiras', 'tubal_jp'],
     fanPreviewIds: ['nimrod', 'eber'],
   },
   {
