@@ -90,12 +90,6 @@ html.dark .gb-floating-controls button:hover, html.dark .mobile-controls button:
   transform: scale(1.02);
 }
 
-/* 4. Сияющий PLAY (.gb-ember) в ночной теме на всем сайте */
-html.dark .gb-ember, html.dark .gb-floating-controls .gb-ember, html.dark .gbs2-rfoot .gb-ember {
-  color: #d8b068;
-  box-shadow: 0 0 16px rgba(216, 176, 104, 0.3);
-}
-
 /* 5. Античная чеканная бронза в мобильном TOC на одиночных статьях и всем сайте */
 .btoc-link-num, .toc-item__num, .toc-part-item__num {
   font-family: Georgia, "Times New Roman", serif;

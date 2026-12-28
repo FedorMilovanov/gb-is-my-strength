@@ -33,12 +33,15 @@
   // silent and the Vosk-vs-WebSpeech split went blind again — the exact
   // outage-invisibility the legacy comments warn about. Same counter,
   // same goal names, fire-and-forget.
-  const TTS_YM_ID = 108353327;
+  const TTS_YM_ID = 108779157;
   function reportTtsOutcome(engine) {
     try { window.ym && window.ym(TTS_YM_ID, 'reachGoal', 'tts_engine_selected', { engine }); } catch {}
   }
   function reportTtsIssue(reason) {
-    try { window.ym && window.ym(TTS_YM_ID, 'reachGoal', 'vosk_tts_failed', { reason }); } catch {}
+    // Only a coarse operational category is reported; never send engine error
+    // text, URLs, provider messages, or any text derived from the reader.
+    const category = /warmup/i.test(String(reason)) ? 'warmup' : /chunk_playback/i.test(String(reason)) ? 'playback' : /synth_stall/i.test(String(reason)) ? 'stall' : 'other';
+    try { window.ym && window.ym(TTS_YM_ID, 'reachGoal', 'vosk_tts_failed', { category }); } catch {}
   }
 
   const state = {

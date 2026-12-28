@@ -601,3 +601,38 @@ const { backHref, readingMinutes = 50, toc = HERMENEVTIKA_TOC, palette = 'defaul
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', initHermenevtikaMobileBar, { once: true });
   else initHermenevtikaMobileBar();
 </script>
+
+<style is:global>
+/* Keep both export commands inside the sheet, including short landscape screens. */
+@media screen and (max-width:1199px) {
+ #hmSheet > .hmsheet-panel > .reader-export-menu--inline {
+   position:absolute; inset-inline-start:max(18px,env(safe-area-inset-left,0px));
+   inset-inline-end:max(18px,env(safe-area-inset-right,0px));
+   top:50%;bottom:auto;transform:translateY(-50%);width:auto;
+   max-height:calc(100% - 36px);margin:0;box-shadow:0 10px 28px #0002;
+ }
+}
+@media screen and (orientation:landscape) and (max-height:480px) and (max-width:1199px) {
+ #hmSheet > .hmsheet-panel {
+   display:grid; grid-template-columns:minmax(0, .9fr) minmax(0, 1.1fr);
+   grid-template-rows:auto auto auto auto auto minmax(0,1fr);
+   column-gap:16px; height:calc(100vh - 12px - env(safe-area-inset-top,0px));
+   height:calc(100dvh - 12px - env(safe-area-inset-top,0px)); max-height:none;
+   padding-inline-start:max(18px,env(safe-area-inset-left,0px));
+   padding-inline-end:max(18px,env(safe-area-inset-right,0px));
+ }
+ #hmSheet .hmsheet-handle {grid-column:1/-1;grid-row:1}
+ #hmSheet .hmsheet-head {grid-column:1;grid-row:2}
+ #hmSheet .hmsheet-progress-row {grid-column:1;grid-row:3}
+ #hmSheet .hmsheet-time {grid-column:1;grid-row:4}
+ #hmSheet .hmsheet-search {grid-column:1;grid-row:5;min-width:0}
+ #hmSheet .hmsheet-actions {grid-column:1;grid-row:6;align-self:end;min-width:0}
+ #hmSheet .hmsheet-list {grid-column:2;grid-row:2/7;min-width:0;min-height:0;overscroll-behavior:contain}
+ #hmSheet > .hmsheet-panel > .reader-export-menu--inline {
+   position:absolute;grid-column:2;grid-row:2/7;inset-block:auto;
+   inset-inline-start:0;inset-inline-end:max(18px,env(safe-area-inset-right,0px));transform:none;
+   align-self:center;justify-self:stretch;width:auto;max-height:100%;margin:0;
+   box-shadow:0 10px 28px #0002;
+ }
+}
+</style>
