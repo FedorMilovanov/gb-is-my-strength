@@ -389,6 +389,15 @@ const sources = {
 };
 assert.deepEqual(validate(sources), []);
 
+// The PR/source gate must use the exact same live parser and transition rule as
+// the immutable deploy gate; a separate or waivable generation check is invalid.
+const sourceAudit = read('scripts/sw-generation-source-audit.mjs');
+assert.match(sourceAudit, /readLiveWorker\(\{ read: createLiveReader\(\) \}\)/);
+assert.match(sourceAudit, /assertGenerationTransition\(\{ next, previous, unchanged \}\)/);
+const candidateSourceAudit = step(candidateJob(sources.candidateWorkflow, 'production-like-candidate'), 'Verify source service worker generation against live release');
+assert.match(candidateSourceAudit, /run: node scripts\/sw-generation-source-audit\.mjs/);
+assert.doesNotMatch(candidateSourceAudit, /continue-on-error|\|\|\s*true/);
+
 // Execute the actual preflight implementation, including its certified-tree binding.
 const swHash = (b) => 'sha256:' + createHash('sha256').update(b).digest('hex');
 const swRecord = (b) => ({ path: '/sw.js', bytes: b.length, sha256: swHash(b) });
