@@ -25,7 +25,7 @@ index 54e28afff..d30519c5c 100644
  .flip-card-back h3,
  .flip-card-front h4,
 diff --git a/src/lib/asset-version.js b/src/lib/asset-version.js
-index 13a5a856b..02f824b7d 100644
+index 5970f88ed..b2e23f6bc 100644
 --- a/src/lib/asset-version.js
 +++ b/src/lib/asset-version.js
 @@ -13,7 +13,7 @@ export const ASSET_VERSIONS = {
