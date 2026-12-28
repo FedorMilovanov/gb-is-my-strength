@@ -84,13 +84,10 @@ const kinds = [...new Set(recent.map((item) => item.kind))];
   body.home-page #obnovleniya-issledovaniy .ed-archive-filters {
     display:flex; gap:8px; overflow-x:auto; white-space:nowrap;
     scrollbar-width:none; min-width:0;
-    /* 6px block padding keeps the 3px focus ring inside the scroll box. */
-    padding-block:6px; scroll-padding-inline:10px; overscroll-behavior-x:contain;
+    /* Leave room for keyboard focus at both ends, including the first chip. */
+    padding:6px; scroll-padding-inline:10px; overscroll-behavior-x:contain;
   }
   body.home-page #obnovleniya-issledovaniy .ed-archive-filters::-webkit-scrollbar { display:none; }
-  body.home-page #obnovleniya-issledovaniy .ed-archive-filters::after {
-    content:''; flex:0 0 8px;
-  }
   /* Fade only the edge that really hides chips, so a row that fits stays clean.
      The script writes data-edge-start / data-edge-end on scroll and resize. */
   body.home-page #obnovleniya-issledovaniy .ed-archive-filters[data-edge-end="1"] {
@@ -245,6 +242,13 @@ const kinds = [...new Set(recent.map((item) => item.kind))];
     // filter: centre it without moving the page.
     const revealFilter = (button) => {
       if (!filterStrip) return;
+      // A sliver of overflow can be smaller than the focus padding. Align
+      // the outer chips with their actual ends even when the text already fits.
+      if (button === filters[0] || button === filters.at(-1)) {
+        filterStrip.scrollLeft = button === filters[0] ? 0 : filterStrip.scrollWidth;
+        paintFilterEdges();
+        return;
+      }
       const strip = filterStrip.getBoundingClientRect();
       const chip = button.getBoundingClientRect();
       const inset = 10;

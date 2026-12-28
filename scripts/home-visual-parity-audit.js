@@ -160,9 +160,20 @@ must(chrome, '<a href="/app/" data-close-nav><span>01</span>Приложение
 const noJsStart = chrome.indexOf('<nav class="h-nojs-nav__links"');
 const noJsEnd = chrome.indexOf('</nav>', noJsStart);
 const noJsBlock = noJsStart === -1 || noJsEnd === -1 ? '' : chrome.slice(noJsStart, noJsEnd);
-count(noJsBlock, /<a href=/g) === 9
-  ? ok('no-JS menu exposes exactly nine routes')
-  : bad('no-JS menu must expose exactly nine routes');
+const expectedHomeMenu = [
+  '/app/', '/articles/', '/nagornaya/', '/biografii/', '/karty/', '/rodosloviye/',
+  '/updates/', '#razbor', '/konfessii/', '/izbrannoe/', '#about',
+];
+const menuStart = chrome.indexOf('id="hMobileNav"');
+const menuEnd = chrome.indexOf('id="hMobileBackdrop"', menuStart);
+const mobileBlock = menuStart === -1 || menuEnd === -1 ? '' : chrome.slice(menuStart, menuEnd);
+for (const [label, block] of [['no-JS', noJsBlock], ['mobile', mobileBlock]]) {
+  const links = Array.from(block.matchAll(/<a\b[^>]*\bhref="([^"]*)"[^>]*>/g), match => match[1]);
+  count(block, /<a\b/g) === expectedHomeMenu.length &&
+    JSON.stringify(links) === JSON.stringify(expectedHomeMenu)
+    ? ok(label + ' menu exposes all eleven routes in order')
+    : bad(label + ' menu route mismatch: ' + JSON.stringify(links));
+}
 must(noJsBlock, '<a href="/app/">Приложение</a>', 'no-JS menu exposes Bible app route');
 
 const chromeStyles = read('src/components/home/HomePageChromeStyles.astro');
