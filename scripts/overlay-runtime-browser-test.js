@@ -46,6 +46,40 @@ async function main() {
     await page.waitForFunction(() => Boolean(window.OverlayRuntime));
     assert.equal(await page.evaluate(() => matchMedia('(prefers-reduced-motion: reduce)').matches), true);
 
+    // The print engine requests emergency cleanup even on an unlocked page.
+    // Neither the initial zero nor a previous overlay position is a lock receipt.
+    const positions = await page.evaluate(() => {
+      const locks = window.SiteUtils;
+      const at = y => window.scrollTo({ top: y, behavior: 'instant' });
+      at(630);
+      locks.forceUnlockEmergency();
+      const unlocked = window.scrollY;
+      at(450);
+      locks.lockScroll('print-return-probe');
+      const fixed = document.body.style.position;
+      locks.forceUnlockEmergency();
+      const recovered = window.scrollY;
+      at(810);
+      locks.forceUnlockEmergency();
+      return { unlocked, fixed, recovered, repeated: window.scrollY };
+    });
+    assert.deepEqual(positions, { unlocked: 630, fixed: 'fixed', recovered: 450, repeated: 810 });
+    if (browserName === 'chromium') {
+      // Mirror the production print engine's closeChrome call on real A4 export.
+      await page.evaluate(() => {
+        window.addEventListener('beforeprint', () => {
+          window.SiteUtils.forceUnlockEmergency();
+          document.body.dataset.printCleanup = 'called';
+        }, { once: true });
+      });
+      await page.pdf({ format: 'A4' });
+      const restored = await page.evaluate(async () => {
+        await new Promise(done => requestAnimationFrame(() => requestAnimationFrame(done)));
+        return [document.body.dataset.printCleanup, window.scrollY];
+      });
+      assert.deepEqual(restored, ['called', 810], 'Print cleanup must keep the unlocked reading position');
+    }
+
     await page.evaluate(() => {
       document.body.style.overflow = 'auto';
       document.body.style.position = 'relative';

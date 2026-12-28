@@ -79,7 +79,7 @@ function createDesktopDelivery(contract) {
   // The original links are inert until every required CSS resource is ready.
   // A failed script may already have reparented controls: only a fresh Classic
   // document is a safe rollback, not an attempt to undo another runtime's DOM.
-  // Preserve a cold FAQ fragment through the desktop shell's one-time reflow.
+  // Preserve cold FAQ and sources fragments through the desktop shell's one-time reflow.
   // Never compete with a reader who has already interacted with the document.
   var coldHash = window.location.hash;
   var fragmentIntent = new AbortController();
@@ -101,7 +101,13 @@ function createDesktopDelivery(contract) {
     if (navigation && navigation.type !== 'navigate') return;
     var target;
     try { target = document.getElementById(decodeURIComponent(coldHash.slice(1))); } catch (_) { return; }
-    if (!target || !target.closest('.faq-accordion__body') || target.closest('[inert],[hidden]')) return;
+    if (!target || target.closest('[inert],[hidden]')) return;
+    // The W57 series layout can move a previously visible bibliography
+    // above the viewport. Recover its heading only on initial navigation.
+    if (target.matches('section.sources-block')) {
+      target = target.querySelector(':scope > h2');
+      if (!target || target.closest('[inert],[hidden]')) return;
+    } else if (!target.closest('.faq-accordion__body')) return;
     var rect = target.getBoundingClientRect();
     if (rect.height > 0 && (rect.top < 0 || rect.top >= window.innerHeight - 24)) {
       target.scrollIntoView({block:'start',inline:'nearest',behavior:'instant'});
