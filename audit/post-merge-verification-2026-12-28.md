@@ -55,3 +55,60 @@ GB_WEBKIT_EXECUTABLE=/tmp/arena-webkit-clean3/launcher.sh GB_ATLAS_BROWSERS=webk
 GB_WEBKIT_EXECUTABLE=/tmp/arena-webkit-clean3/launcher.sh GB_SHARE_BROWSERS=webkit \
   GB_SHARE_ROUTES=/rodosloviye/ node scripts/reader-share-touch-target-contract.mjs
 ```
+
+---
+
+# Round 3 — the branch's own fix, verified on its own build (2026-12-28)
+
+Round 1 (#2592) and round 2 (#2598) measured `main`. This round measures the
+lane itself, so the red-until-fix contract has a recorded green state and not
+just a documented red one.
+
+## Build
+
+`/tmp/wt-main` checked out at the lane merge commit, then
+`npm run strangler:build:production-like` — **exit 0**. The distinguishing
+detail: `dist/css/site.css` is byte-identical to the source file
+(`md5[0:8]` = `cb37f614`, the same value `asset-version.js`, `sw.js` and
+`404.html` now declare), so the cache-bust introduced by the fix points at the
+content it was derived from. No drift, no stale `v=` parameter.
+
+```
+grep -o 'site.css?v=[0-9a-f]*' dist/index.html   ->  site.css?v=cb37f614
+md5sum dist/css/site.css | cut -c1-8             ->  cb37f614
+```
+
+## Share touch-target contract — FAIL becomes PASS
+
+| Profile | Measured |
+|---|---|
+| `mobile-touch` | `44x44 >= 44x44`, no overflow with 4 buttons, no page errors |
+| `desktop-fine` | desktop geometry unchanged at `36x36` (expected 36) |
+
+`[share-touch-target] PASS`. The same script on `main` reports
+`36x36 >= 44x44` — that single number is the whole difference the four-line
+patch buys.
+
+## Route matrix on this build
+
+Twelve combinations (six routes × 768/1024), all `200`, overflow `0`,
+desktop 2.5.8 failures `0`, page errors `0`. `/rodosloviye/` again reports many
+elements wider than the viewport — the transformed React Flow nodes inside a
+pannable canvas, not document overflow (`scrollWidth == clientWidth`).
+
+## Reproduction for this round
+
+```
+cd /tmp/wt-main && git checkout <lane merge commit> && npm run strangler:build:production-like
+cd /tmp/wt-main/dist && python3 -m http.server 8911 --bind 0.0.0.0 &
+cd /home/user/gb-is-my-strength
+ln -sfn /tmp/arena-webkit-clean3/node/node_modules node_modules
+GB_WEBKIT_EXECUTABLE=/tmp/arena-webkit-clean3/launcher.sh \
+  GB_SHARE_BROWSERS=webkit GB_SHARE_ROUTES=/rodosloviye/ \
+  GB_SHARE_BASE=http://127.0.0.1:8911 node scripts/reader-share-touch-target-contract.mjs
+```
+
+The playwright under `/tmp/wt-main/node_modules` cannot drive the sandbox WebKit
+build (`Emulation.setAuthCredentials` protocol error); the launcher under
+`/tmp/arena-webkit-clean3` can. Run the contract from the lane root with the
+symlink, and remove the symlink afterwards so it never gets committed.
