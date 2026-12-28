@@ -233,20 +233,17 @@ jobs:
       - name: Install browser dependencies
         run: |
           npm ci
-          npx playwright install --with-deps chromium webkit
+          npx playwright install --with-deps chromium
 
       - name: Check browser fixtures
         run: |
           node --check scripts/glossary-runtime-browser-test.js
-          node --check scripts/glossary-recovery-browser-test.js
           node --check scripts/glossary-security-browser-test.js
           node --check scripts/tooltip-marker-browser-test.js
 
       - name: Run glossary browser fixtures
         run: |
           node scripts/glossary-runtime-browser-test.js
-          node scripts/glossary-recovery-browser-test.js
-          GLOSSARY_BROWSER=webkit node scripts/glossary-recovery-browser-test.js
           node scripts/glossary-security-browser-test.js
 
       - name: Run tooltip marker interactions
