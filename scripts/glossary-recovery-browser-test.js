@@ -26,12 +26,18 @@ function fixtureHtml() {
 }
 
 function idempotenceHtml() {
-  const filler = (n) => `<p class="reveal">${Array.from({length:65},(_,i)=>`слово${n}_${i}`).join(" ")}</p>`;
-  let prose = "";
-  for (let index = 0; index < 5; index += 1) {
-    prose += `<p class="reveal" id="cadence-${index}">Диссентер ${index + 1} проверяет повторную гидратацию.</p>`;
-    if (index < 4) prose += Array.from({length:21},(_,i)=>filler(`${index}_${i}`)).join("");
-  }
+  const filler = (n, length = 5) => `<p class="reveal">${Array.from({length},(_,i)=>`слово${n}_${i}`).join(" ")}</p>`;
+  let prose = `<p class="reveal" id="cadence-0">Диссентер 1 проверяет повторную гидратацию.</p>`;
+  prose += Array.from({length:20},(_,i)=>filler(`short_${i}`)).join("");
+  prose += `<p class="reveal" id="cadence-1">Диссентер 2 близко по словам, но достаточно далеко по блокам.</p>`;
+  prose += filler("word-gap",1300);
+  prose += `<p class="reveal" id="cadence-2">Диссентер 3 проходит оба порога.</p>`;
+  prose += `<p class="reveal">${Array.from({length:1300},(_,i)=>`большое${i}`).join(" ")} Диссентер 4 близко по блокам.</p>`;
+  prose += Array.from({length:20},(_,i)=>filler(`block_${i}`)).join("");
+  prose += `<p class="reveal" id="cadence-4">Диссентер 5 проходит оба порога и исчерпывает лимит.</p>`;
+  prose += Array.from({length:20},(_,i)=>filler(`limit_${i}`)).join("");
+  prose += filler("limit-word-gap",1300);
+  prose += `<p class="reveal" id="cadence-5">Диссентер 6 должен быть остановлен maxPerArticle.</p>`;
   return `<!doctype html><html lang="ru"><head><meta charset="utf-8"><title>Glossary cadence idempotence</title></head>
     <body><article data-pagefind-body>${prose}</article><script>
     window.__tooltipInitCalls=0;window.SiteUtils={initGlossaryTooltips(root){window.__tooltipInitCalls++;root.querySelectorAll('.gterm').forEach(term=>term.dataset.tooltipReady='1')}};
@@ -326,12 +332,17 @@ async function idempotence(browser,origin) {
     await page.waitForFunction(()=>document.querySelectorAll("article .gterm[data-glossary-auto='1']").length===3);
     assert.equal(await page.locator("article .gterm[data-glossary-auto='1']").count(),3,
       "initial scan respects maxPerArticle after satisfying word and block gaps");
+    const accepted=()=>page.locator("article .gterm[data-glossary-auto='1']").evaluateAll(nodes=>nodes.map(node=>node.closest("[id]")?.id));
+    assert.deepEqual(await accepted(),["cadence-0","cadence-2","cadence-4"],
+      "minimum word gap, minimum block gap and max-per-article each reject their dedicated adversarial occurrence");
     await page.evaluate(()=>{
       const root=document.querySelector("article");
       return Promise.all(Array.from({length:5},()=>window.SiteUtils.hydrateGlossaryTerms(root)));
     });
     assert.equal(await page.locator("article .gterm[data-glossary-auto='1']").count(),3,
       "repeated and concurrent hydration preserves maxPerArticle, minWordGap, and minBlockGap");
+    assert.deepEqual(await accepted(),["cadence-0","cadence-2","cadence-4"],
+      "repeated scans retain the same cadence-eligible terms");
     assert.equal(requests,1,"successful hydration is cached across repeated calls");
     console.log(`${browserName} glossary idempotence: cadence and max-per-article preserved`);
   } finally { await context.close(); }
@@ -348,6 +359,7 @@ async function idempotence(browser,origin) {
     await recoverBy(browser,origin,"malformed JSON -> focus",{responses:[{type:"json",body:"{"},{type:"ok"}],trigger:"focus"});
     await recoverBy(browser,origin,"malformed term definition",{responses:[{type:"json",body:JSON.stringify({"диссентер":{"definition":42}})},{type:"ok"}]});
     await recoverBy(browser,origin,"malformed aliases structure",{responses:[{type:"json",body:JSON.stringify({"диссентер":{"definition":"bad","aliases":"not-an-array"}})},{type:"ok"}]});
+    await recoverBy(browser,origin,"malformed nested aliases and detail",{responses:[{type:"json",body:JSON.stringify({"диссентер":{"definition":{"definition":"bad","aliases":[42]},"detail":{}}})},{type:"ok"}]});
     await inFlightRecovery(browser,origin);
     await inFlightRecovery(browser,origin,{online:true});
     await inFlightRecovery(browser,origin,{slowSuccess:true});
