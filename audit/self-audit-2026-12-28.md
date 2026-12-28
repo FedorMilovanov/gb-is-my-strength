@@ -269,3 +269,30 @@ unreferenced duplicates were removed (`head-3563d070-390-webkit.png`,
 `main-2026-12-26/main-1440-webkit.png`, `webkit-gill-369x844.png`). The remaining
 captures are unique. No new bulk evidence was added by this pass — the contracts
 print their measurements, which is cheaper to review and cannot rot.
+
+### 8.6 Same three gates, two different trees — this is the point
+
+`main` moved to `475e575d3` (#2610) while this pass was running, so the contracts
+were re-run against a fresh build of **current main** (`/tmp/wt-main`, rebuilt at
+`475e575d3`) and against the lane build:
+
+```
+                          main 475e575d3          lane (this PR)
+share .ss-btn @390 touch  36x36 -> FAIL           44x44 -> PASS 2/2 certified
+atlas 390/1440            PASS, 3 warnings        PASS, 3 warnings
+route matrix 12 routes    PASS, overflow 0        PASS, overflow 0
+```
+
+The share geometry is the one real product delta: current main still ships
+`#selection-share-popup .ss-btn` at 36 px with only a dead `.ss-btn` 40 px
+coarse rule. The 44 px, ID-scoped rule lives on this branch — which is exactly
+what the contract was written to detect, and the reason its CI step must travel
+with the fix, not before it.
+
+Also closed here: the "`#hMobileMenuBtn` no longer clips" report in
+`audit/clipped-controls-baseline.json` was an artefact of measuring a copy of the
+tree (`/tmp/dist-ovf`). Against the real main build the entry still clips and the
+baseline reports no stale rows, so the entry stays.
+
+`origin/main` was merged into the lane (10 commits, no conflicts) rather than
+rebased, per the lane rule.
