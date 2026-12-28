@@ -1,4 +1,20 @@
-# Post-merge verification on main `8d88d3849` (#2592 landed)
+# Post-merge verification — main `8d88d3849` (#2592) and `fc872aa77` (#2598)
+
+## Round 2 — main `fc872aa77`, #2598 (glossary recovery) landed
+
+- `dist/js/glossary.js` now carries `R.promise=null` in both recovery paths —
+  the fix is in the shipped asset.
+- The user-visible behaviour is **unchanged**: with the first `glossary*.json`
+  request aborted, the page still hydrates 1 of 37 terms and never recovers,
+  exactly as before the merge, because nothing calls `load()` again. The reset
+  makes a retry possible; no code path asks for it.
+- Recorded as a follow-up in a comment on the merged PR, with a concrete
+  one-attempt trigger proposal. `audit/glossary-recovery-probe-2026-12-26.md`
+  holds the A/B table.
+- The `ss-btn` dead coarse rule is still present in `css/site.css`, so my patch
+  remains unlanded and the share contract still fails by design.
+
+## Round 1 — main `8d88d3849` (#2592 landed)
 
 Reference tree `/tmp/wt-main` reset to `origin/main`, rebuilt with
 `strangler:build:production-like` (exit 0), served on `http://127.0.0.1:8911`.
