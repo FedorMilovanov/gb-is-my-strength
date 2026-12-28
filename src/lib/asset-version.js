@@ -9,7 +9,7 @@ export const ASSET_VERSIONS = {
   'css/highlights-runtime.css': '57a53df0',
   'css/home.css': '4a2fa9a3',
   'css/mobile-hotfix.css': '7e8cac2e',
-  'css/nagornaya-mobile-toc.css': 'a3fe408c',
+  'css/nagornaya-mobile-toc.css': '623e0845',
   'css/reader-preferences.css': '731a0689',
   'css/series-manuscript.css': '77915032',
   'css/series-samizdat.css': '6d9658bd',
