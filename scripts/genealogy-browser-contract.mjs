@@ -2856,6 +2856,28 @@ async function assertSpatialAtlasBrowserContract(browser, baseUrl, browserName =
       await page.locator('[data-g09-quick-cluster="abraham-descendants"]').click();
       await page.locator('[data-g09-scene="l1-abraham-family"]').waitFor({ state: 'visible' });
       await assertFamilyMiniatures(page);
+      const familyStage = page.locator('.g09-svg');
+      const jacobNode = familyStage.locator('[data-g09-family-person="jacob"]');
+      await jacobNode.focus();
+      await jacobNode.press('ArrowRight');
+      await page.waitForFunction(() => document.activeElement?.getAttribute('data-g09-stop') === 'esau'
+        && document.activeElement?.getAttribute('aria-current') === 'location');
+      await page.keyboard.press('ArrowLeft');
+      await page.waitForFunction(() => document.activeElement?.getAttribute('data-g09-stop') === 'jacob'
+        && document.activeElement?.getAttribute('aria-current') === 'location');
+      await familyStage.focus();
+      for (let i = 0; i < 10; i++) await familyStage.press('-');
+      await page.waitForFunction(() => document.querySelector('.g09-svg')?.dataset.g09Detail === 'stars'
+        && history.state.camera.zoom < .52);
+      const star = jacobNode.locator('.g09-star');
+      assert.ok(await star.isVisible(), 'star must remain visible for Jacob');
+      await jacobNode.click();
+      await page.waitForFunction(() => document.querySelector('.g09-svg')?.dataset.g09Detail === 'cards'
+        && document.querySelector('[data-g09-family-person="jacob"]')?.getAttribute('aria-current') === 'location');
+      assert.equal(await page.locator('[data-g09-spatial]').getAttribute('data-g09-level'), 'l1');
+      await familyStage.press('0');
+      await page.waitForFunction(() => !document.querySelector('.g09-scene-camera')?.getAnimations().length
+        && !document.querySelector('[data-g09-family-person="jacob"][aria-current]'));
       const desktopAbrahamBoxes = await page.locator('[data-g09-family-person]').evaluateAll(els =>
         els.map(el => {
           const r = el.getBoundingClientRect();

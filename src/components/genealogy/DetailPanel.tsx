@@ -257,27 +257,28 @@ function DetailPanelComponent({ person, covered, initialTarget, relations = [], 
         backdropFilter: 'blur(20px)',
         borderLeft: `1px solid ${ls.border}40`,
         boxShadow: '-8px 0 40px rgba(0,0,0,0.5)',
-        overflowY: 'auto', padding: '20px 22px',
+        overflowY: 'auto', padding: '0 22px 20px', scrollPaddingTop: '80px',
         fontFamily: '"Lora", Georgia, serif',
         animation: 'var(--genealogy-panel-animation, genealogy-fade-in .2s ease-out)',
       }}
     >
-      {/* Close button */}
-      <button
-        onClick={onClose}
-        aria-label="Закрыть панель"
-        style={{
-          position: 'absolute', top: '14px', right: '14px',
-          background: 'var(--genealogy-soft-surface)', border: `1px solid ${ls.border}30`,
-          borderRadius: '8px', color: 'var(--genealogy-muted)', fontSize: '18px',
-          cursor: 'pointer', width: '44px', height: '44px',
-          display: 'flex', alignItems: 'center', justifyContent: 'center',
-        }}
-      >×</button>
+      <div className="genealogy-person-heading">
+        <button
+          onClick={onClose}
+          aria-label="Закрыть панель"
+          style={{
+            position: 'absolute', top: '8px', right: '14px',
+            background: 'var(--genealogy-soft-surface)', border: `1px solid ${ls.border}30`,
+            borderRadius: '8px', color: 'var(--genealogy-muted)', fontSize: '18px',
+            cursor: 'pointer', width: '44px', height: '44px',
+            display: 'flex', alignItems: 'center', justifyContent: 'center',
+          }}
+        >×</button>
 
-      {/* Name */}
-      <div style={{ fontSize: '22px', fontWeight: 700, color: 'var(--genealogy-text)', lineHeight: 1.2, paddingRight: '52px' }}>
-        {person.name.ru}
+        {/* Name */}
+        <div style={{ fontSize: '22px', fontWeight: 700, color: 'var(--genealogy-text)', lineHeight: 1.2, paddingRight: '52px' }}>
+          {person.name.ru}
+        </div>
       </div>
       {person.name.he && (
         <div style={{ fontSize: '18px', color: 'var(--genealogy-gold)', direction: 'rtl', marginTop: '2px' }}>

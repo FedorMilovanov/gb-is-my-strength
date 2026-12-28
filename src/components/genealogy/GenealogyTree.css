@@ -267,6 +267,23 @@ html.dark .genealogy-app {
   .genealogy-app *, .genealogy-app *::before, .genealogy-app *::after { animation: none; transition: none; scroll-behavior: auto; }
 }
 
+/* Keep the current person and dismissal action available during long
+   walks through relatives. Only the name sticks, leaving room in landscape. */
+.genealogy-person-heading {
+  position: sticky;
+  top: 0;
+  z-index: 2;
+  display: flex;
+  box-sizing: border-box;
+  min-height: 60px;
+  align-items: center;
+  margin: 0 -22px 8px;
+  padding: 8px 22px;
+  background: var(--genealogy-detail-bg);
+  border-bottom: 1px solid var(--genealogy-border);
+  overflow-wrap: anywhere;
+}
+
 /* Site search and theme controls stay fixed as the document scrolls.
    Keep the drawers and their close targets in that same coordinate space. */
 .genealogy-details { position: fixed; top: 0; right: 0; bottom: 0; width: min(380px, 100%); }

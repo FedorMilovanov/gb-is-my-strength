@@ -29,6 +29,7 @@ import {
   resolveSpatialScene,
   resolveBranchExtent,
   sceneStops,
+  relativeStop,
   SPATIAL_CLUSTER_DEFS,
   UNPOPULATED_DRAFT_CLUSTERS,
 } from '../src/components/genealogy/spatialScene.ts';
@@ -244,6 +245,14 @@ for (const layoutMode of ['desktop', 'compact', 'landscape']) {
   if (compact) {
     assert.ok(abraham.bounds.maxX - abraham.bounds.minX <= 400, 'Compact Abraham family must fit narrow mobile width');
   }
+  const stops = sceneStops(l0, null, abraham, null);
+  const kin = (id, key) => stops[relativeStop(stops, relations, id, key)]?.person.id;
+  assert.equal(kin('jacob', 'ArrowRight'), 'esau');
+  assert.equal(kin('esau', 'ArrowLeft'), 'jacob');
+  assert.equal(kin('isaac', 'ArrowDown'), 'jacob');
+  assert.ok(['isaac', 'rebekah'].includes(kin('jacob', 'ArrowUp')));
+  assert.equal(kin('isaac', 'ArrowRight'), undefined, 'spouses are not siblings');
+  assert.equal(relativeStop(stops, [], 'isaac', 'ArrowDown'), -1);
   assertStops(sceneStops(l0, null, abraham, null), abraham.placements);
   const abrahamBoxes = abraham.placements.map(p => ({ id: p.person.id, x: p.x, y: p.y, width: p.w, height: p.h }));
   for (let i = 0; i < abrahamBoxes.length; i++) {

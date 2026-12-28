@@ -1572,6 +1572,28 @@ export function sceneStops(
   return overview.anchors.flatMap(a => a.person ? [stop({ ...a, person: a.person })] : []);
 }
 
+// Navigation only follows recorded parent edges. Spacing, succession, legal
+// links and shared surnames never establish a kinship. Preserve scene order.
+export function relativeStop(
+  stops: ReturnType<typeof sceneStops>, relations: readonly RuntimeGenealogyRelation[],
+  id: string, key: string,
+): number {
+  const edges = relations.filter(r => r.kind === 'parent');
+  const parents = new Set(edges.filter(r => r.to === id).map(r => r.from));
+  const nearest = (ids: Set<string>) => stops.findIndex(s => ids.has(s.person.id));
+  if (key === 'ArrowUp') return nearest(parents);
+  if (key === 'ArrowDown') return nearest(new Set(edges.filter(r => r.from === id).map(r => r.to)));
+  if (key !== 'ArrowLeft' && key !== 'ArrowRight') return -1;
+  const siblings = new Set(edges.filter(r => parents.has(r.from)).map(r => r.to));
+  const start = stops.findIndex(s => s.person.id === id);
+  if (start < 0) return -1;
+  const step = key === 'ArrowLeft' ? -1 : 1;
+  for (let i = start + step; i >= 0 && i < stops.length; i += step) {
+    if (siblings.has(stops[i].person.id)) return i;
+  }
+  return -1;
+}
+
 export interface SpatialCamera {
   x: number;
   y: number;

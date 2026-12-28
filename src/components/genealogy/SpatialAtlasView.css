@@ -329,6 +329,44 @@ html.dark .genealogy-app[data-genealogy-atlas-mode="spatial"] {
   filter: drop-shadow(0 0 4px var(--genealogy-gold));
 }
 
+/* Keep real SVG hit rectangles and relationships at every scale. The
+   star projection is screen-only. Print always uses the labelled cards. */
+.g09-star { display: none; }
+@media screen {
+  .g09-svg[data-g09-detail="stars"] [data-g09-stop] > .g09-star { display: inline; }
+  .g09-svg[data-g09-detail="stars"] [data-g09-stop] > .g09-star ~ * {
+    opacity: 0;
+    pointer-events: none;
+    filter: none;
+  }
+  .g09-svg[data-g09-detail="stars"] [data-g09-stop] > .g09-star + rect {
+    cursor: zoom-in;
+    pointer-events: all;
+    opacity: .14;
+    stroke-width: 2;
+  }
+  .g09-svg[data-g09-detail="stars"] [data-g09-stop]:is(:focus-visible,:hover) > .g09-star + rect {
+    opacity: .66;
+    fill: transparent;
+    stroke-width: 4;
+  }
+  .g09-svg[data-g09-detail="cards"] [data-g09-stop] > .g09-star + rect {
+    filter: drop-shadow(0 1.8px 0 var(--genealogy-gold)) drop-shadow(0 4px 5px rgba(22,16,7,.16));
+  }
+  .g09-svg[data-g09-detail="cards"] [data-g09-stop]:is(:focus-visible,[aria-current="location"]) > .g09-star + rect {
+    stroke: var(--genealogy-gold);
+    stroke-width: 3;
+  }
+}
+@media screen and (hover:hover) and (prefers-reduced-motion:no-preference) {
+  .g09-svg[data-g09-detail="cards"] [data-g09-stop]:has(> .g09-star) {
+    transition: transform .18s ease-out;
+  }
+  .g09-svg[data-g09-detail="cards"] [data-g09-stop]:has(> .g09-star):hover {
+    transform: translateY(-2px);
+  }
+}
+
 .g09-empty-filter {
   position: absolute;
   left: 50%;
