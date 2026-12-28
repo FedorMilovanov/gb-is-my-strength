@@ -46,6 +46,33 @@ Each was then classified the way 2.5.8 actually works:
 Zero of them fail all three routes of the criterion. The measured matrix is
 clean; a report that stopped at "small targets found" would have been wrong.
 
+## Second slice — GB's internal 44 px floor at 390 px
+
+WCAG AA asks for 24 px, and the matrix above shows AA passing everywhere. GB's
+own touch contracts (the Reader lane) ask for 44. Measured at 390×844, touch
+context, inline text links excluded:
+
+| Route | Controls | Below 44 px | Worst offenders |
+|---|---|---|---|
+| `/` | 60 | 12 | sacred-word buttons 43×44, 36×34, 31×34; brand link 210×28 |
+| `/articles/dzhon-gill-chast-2-uchenyi/` | 90 | 12 | card arrows «Предыдущая/Следующая карточка» **32×32**; «Читать Часть N →» 214×28 |
+| `/rodosloviye/` | 37 | 11 | mobile chrome «Назад»/«На главную» **38×38**, search 282×38 |
+| `/map/` | 85 | 65 | 61 graph nodes 26×28 (see atlas M-1), 4 filter checkboxes 16×16 |
+| `/karty/` | 7 | 6 | «Назад»/«На главную» 38×38, breadcrumb links 33 px tall |
+| `/izbrannoe/` | 15 | 2 | brand link 176×28, «gospod-bog.ru» 86×25 |
+
+Two readings are possible and they are not the same finding:
+
+- The shared mobile chrome is **38×38 on every route** — that consistency looks
+  like a design token, i.e. a sanctioned decision, not six independent slips.
+- The Reader lane explicitly requires 44 px. Either the standard is
+  lane-specific, or the shared chrome sits below it.
+
+What is unambiguous and measured: the article card arrows are **32×32** and the
+home sacred-word buttons go down to **31×34** — primary touch interactions on a
+phone, smaller than the shared chrome around them. Those are worth a decision
+regardless of which number wins.
+
 ## Notes and limits
 
 - `/rodosloviye/` reports >100 elements wider than the viewport. Those are the
