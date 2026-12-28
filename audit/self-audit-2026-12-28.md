@@ -150,3 +150,122 @@ landed), or they are in a different repository or session. If it is the former,
 the next step is opening PRs for `arena/a5fb5b75`, `arena/a9995426` and
 `arena/cc70cc23` — and every one of them that needs a cache-bust will join the same
 `sw.js` queue as this lane.
+
+## 8. Contract hardening pass — what the three contracts now prove
+
+This pass did not add product code. It made the three gates honest, and every
+number below was measured on the lane build, not recalled.
+
+### 8.1 `route-target-size-matrix.mjs` — the `ovf === 0` question, answered
+
+The old check read `documentElement.scrollWidth - clientWidth` only. On this site
+`html, body { overflow-x: clip }`, so the root element never reports content that
+overflows its child — the number was structurally 0 and the check could not fail
+for the reason it existed. Probes on a deliberately broken build
+(`/tmp/dist-ovf`, a 2000 px block injected into `/karty/`):
+
+```
+as served                documentElement 0      body 1232   ← the old check: green
+with overflow-x disabled documentElement 1232   body 1232   ← the truth
+/karty/ unmodified       documentElement 0      body 0
+/map/                    html visible, body hidden, both 0
+```
+
+The check is now `max(docSW - docCW, bodySW - bodyCW)` and reports both terms.
+Positive control: no baseline → exit 1 `unbaselined clipped control(s)`; injected
+overflow → exit 1 `overflow 1232 (doc 0 / body 1232)`; lane build → PASS, 12/12
+routes, `overflow 0`. Strictness went up, not down.
+
+### 8.2 `reader-share-touch-target-contract.mjs` — three outcomes, not two
+
+`PASS` / `FAIL` / `INCOMPLETE` (exit 0/1/2). A scenario that never opened is a
+failure, not a skip; a skip must be declared through `GB_SHARE_OPTIONAL_ROUTES`
+and is printed in the verdict. Verified by negative control: an unreachable engine
+gives exit 2 with zero certified scenarios, a disabled popup gives exit 1 after
+three bounded attempts.
+
+**Correction to my own default route list.** The article route
+`/articles/dzhon-gill-chast-2-uchenyi/` was in the defaults and failed on every
+run with "popup not mounted". It is not a bug and not a skip — it is a different
+feature:
+
+```
+/rodosloviye/                        drag-select → #selection-share-popup, 4 .ss-btn
+/articles/<article>/                 drag-select → .gb-hl-selbar ("Цитата / Заметка"),
+                                     window.GBHighlights.libraryVersion = 2,
+                                     #selection-share-popup is never created
+```
+
+Article pages load the highlighter, which owns selection there; the share popup
+belongs to static prose pages. The default route list is now `/rodosloviye/`, and
+the measurement is recorded in the contract header so the next person does not
+re-derive it.
+
+### 8.3 `atlas-interaction-contract.mjs` — rewritten, phase-based
+
+~30 assertions per engine per profile. The first version failed four times for
+reasons that were entirely its own: it ran zoom, pan, selection and keyboard
+checks against one long-lived page state. Each phase now reloads, so a
+measurement can only describe the state it set up.
+
+Errors I made and fixed here, kept because they are the reason the file looks the
+way it does:
+
+1. `'#atlasCanvas, .atlas-canvas, svg'` returns the **first** match in document
+   order — a header icon, not the canvas. Every pan point landed on chrome, and
+   dragging from that point collapsed all 61 nodes to zero size. Fixed by an
+   explicit preference chain.
+2. Dragging from the graph centre grabs a **node**, not the viewport. "Drag does
+   not pan on desktop" was my harness, not the product.
+3. Index-based selection (`.atlas-node` nth(2)) is not stable across zoom states.
+4. A self-hosted static server without `unref()` kept the Node process alive, so
+   the contract printed PASS and then hung until the CI timeout.
+
+Measured facts the contract now asserts or reports:
+
+```
+mobile 390 px   overview min 23.0 px, 25 pairs < 24 px
+                one step in min 34.7 px, 0 pairs
+                zoom-out floor min 16.8 px, 81 pairs (clamped after 3 clicks)
+                fit control restores the overview (23.0 px)
+desktop 1440    overview min 37.7 px, 0 pairs, floor 27.0 px
+zoom controls   44x44, «Приблизить» / «Отдалить» / «Показать всю карту»
+keyboard        ArrowRight/ArrowLeft move the roving stop (not a round trip),
+                Tab leaves the graph (no trap), Enter opens, Escape closes and
+                returns focus to the opening node
+panning         touch: drag empty canvas (69,580 → 130,628)
+                desktop: wheel (948,756 → 942,714); dragging does not pan
+deep link       ?focus= writes on select and restores the same panel on reload
+```
+
+Owner decision, now quantified instead of implied: the worst **reachable** target
+is 16.8 px at the zoom-out floor, not the 23 px default the old warning quoted,
+and a single zoom-in already satisfies 2.5.8 on both counts. The cheap fix is a
+minimum-zoom clamp at the cluster scale, not a mobile layout redesign.
+`--strict-target-size` turns the warning into a failure; exit 2 means nothing was
+measured.
+
+### 8.4 CI: steps in the workflows that already exist
+
+No new workflow, no new service container, no second server process. All three
+contracts now serve the already-built `dist` themselves through
+`scripts/lib/dist-static-server.mjs` (ephemeral port, path containment, 404
+instead of a source-tree read). An explicit `*_BASE` still wins for local runs.
+
+- `atlas-focus-state.yml` → one step `Run Atlas interaction contract` after the
+  focus-state contract; triggers extended to the two new files.
+- `interactive-audit.yml` → two steps (`route matrix`, `share touch targets`) in
+  the existing `home-browser-contract` job, after the dist is built; triggers
+  extended to the three contracts, the helper and the clipping baseline.
+
+`node scripts/check-workflows.js` and `node scripts/run-actionlint.mjs` both pass
+with the edits.
+
+### 8.5 Evidence rationalisation
+
+The lane's own screenshot set was hashed: 41 PNGs, 7 byte-identical duplicates.
+Four of those are referenced by acceptance documents and were restored; three
+unreferenced duplicates were removed (`head-3563d070-390-webkit.png`,
+`main-2026-12-26/main-1440-webkit.png`, `webkit-gill-369x844.png`). The remaining
+captures are unique. No new bulk evidence was added by this pass — the contracts
+print their measurements, which is cheaper to review and cannot rot.

@@ -7,6 +7,8 @@ on:
       - 'src/runtime/atlas-runtime.js'
       - 'src/components/map/**'
       - 'scripts/atlas-focus-state-browser-test.mjs'
+      - 'scripts/atlas-interaction-contract.mjs'
+      - 'scripts/lib/dist-static-server.mjs'
       - '.github/workflows/atlas-focus-state.yml'
       - 'package.json'
       - 'package-lock.json'
@@ -16,6 +18,8 @@ on:
       - 'src/runtime/atlas-runtime.js'
       - 'src/components/map/**'
       - 'scripts/atlas-focus-state-browser-test.mjs'
+      - 'scripts/atlas-interaction-contract.mjs'
+      - 'scripts/lib/dist-static-server.mjs'
       - '.github/workflows/atlas-focus-state.yml'
       - 'package.json'
       - 'package-lock.json'
@@ -66,6 +70,15 @@ jobs:
         env:
           SOURCE_SHA: ${{ github.event.pull_request.head.sha || github.sha }}
         run: node scripts/atlas-focus-state-browser-test.mjs
+
+      # Geometry, keyboard and panning contract for the same route. It serves the
+      # already-built dist itself (scripts/lib/dist-static-server.mjs), so it needs
+      # no extra server, service container or workflow.
+      - name: Run Atlas interaction contract
+        env:
+          SOURCE_SHA: ${{ github.event.pull_request.head.sha || github.sha }}
+          GB_ATLAS_BROWSERS: chromium,webkit
+        run: node scripts/atlas-interaction-contract.mjs
       - name: Upload Atlas focus evidence
         if: always()
         uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a # v7.0.1

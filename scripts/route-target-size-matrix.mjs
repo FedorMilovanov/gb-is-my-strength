@@ -5,6 +5,35 @@
 // interactive chrome and content, at the two widths where the layout switches
 // (768 tablet portrait, 1024 tablet landscape, touch enabled).
 //
+// ── What "overflow" means here, and why `ovf === 0` alone was not enough ────
+//
+// The original gate was `documentElement.scrollWidth - clientWidth === 0`. That
+// is the right test for a page that scrolls sideways, and it is not vacuous:
+// `html { overflow-x: clip }` does NOT hide content from `scrollWidth`
+// (measured: clip 2000 vs 980; visible 2000 vs 980). So the check stays, hard,
+// unchanged in strictness.
+//
+// It is, however, incomplete, and the previous version said so in the weakest
+// possible way — a route-specific note excusing /rodosloviye/ by name. Two
+// things hid behind that note:
+//
+//   1. Content can be cut off without the document ever scrolling. With
+//      `overflow-x: clip` on the root, an element that runs past the right edge
+//      is silently clipped: `scrollWidth == clientWidth`, the gate is green, and
+//      part of a control is unreachable. That is a real defect class, and this
+//      file now measures it instead of excusing it: every control whose visible
+//      area is under 98% is classified — reachable through a scrollable
+//      ancestor, inside a pan container, not user-visible, or clipped.
+//   2. Elements wider than the viewport are not the same set as elements that
+//      run past it. The old counter (rect.width > clientWidth) missed a narrow
+//      element that starts near the right edge and ends beyond it.
+//
+// Clipping that is already known is recorded in a baseline file, not silently
+// tolerated: a clip that is NOT in the baseline fails the gate, and a baseline
+// entry that no longer clips is reported so the debt cannot rot. That keeps the
+// gate strict for regressions while the owner decides the layout question
+// (see `audit/clipped-controls-baseline.json` for the live entries).
+//
 // Target size is classified the way 2.5.8 works — by size, by the inline-text
 // exemption, or by the spacing exception (the 24 px circle centred on a target
 // must not intersect another target). Reporting "8 small targets" without that
@@ -14,13 +43,17 @@
 // Usage:
 //   node scripts/route-target-size-matrix.mjs
 //   MATRIX_BASE=http://127.0.0.1:8911 GB_MATRIX_ENGINE=webkit node scripts/route-target-size-matrix.mjs
+//   MATRIX_CLIPPING_BASELINE=audit/clipped-controls-baseline.json node scripts/...
 //
-// Exits non-zero on a non-2xx route, horizontal overflow, a page error, or a
-// target that fails all three 2.5.8 routes at once.
+// Exits non-zero on a non-2xx route, real horizontal overflow, an unbaselined
+// clipped control, a page error, or a target that fails all three 2.5.8 routes
+// at once.
 
+import fs from 'node:fs';
 import { chromium, webkit } from 'playwright';
+import { resolveBase } from './lib/dist-static-server.mjs';
 
-const BASE = String(process.env.MATRIX_BASE || process.env.AUDIT_BASE || 'http://127.0.0.1:8911').replace(/\/$/, '');
+const { base: BASE, mode: BASE_MODE } = await resolveBase(['MATRIX_BASE', 'AUDIT_BASE']);
 const ENGINE = process.env.GB_MATRIX_ENGINE || 'webkit';
 const ROUTES = String(
   process.env.MATRIX_ROUTES ||
@@ -33,6 +66,32 @@ const VIEWPORTS = [
   { width: 768, height: 1024 },
   { width: 1024, height: 768 },
 ];
+
+const BASELINE_PATH = process.env.MATRIX_CLIPPING_BASELINE || 'audit/clipped-controls-baseline.json';
+const CLIP_TOLERANCE = Number(process.env.MATRIX_CLIP_TOLERANCE || 2);
+const CLIP_MIN_FRACTION = Number(process.env.MATRIX_CLIP_MIN_FRACTION || 0.98);
+
+// Pan containers: regions the product pans by gesture instead of scroll. They are
+// an explicit allowlist, not a route name, because the reason content can be
+// wider than the viewport is a property of the widget, not of the URL.
+const PAN_CONTAINERS = '.react-flow, .react-flow__viewport, [data-pan-container], [data-atlas-canvas]';
+
+function loadBaseline(file) {
+  if (!fs.existsSync(file)) return { entries: [], file: null };
+  const parsed = JSON.parse(fs.readFileSync(file, 'utf8'));
+  const entries = Array.isArray(parsed.entries) ? parsed.entries : [];
+  for (const entry of entries) {
+    if (!entry.route || !Number.isFinite(entry.width) || !entry.selector || !entry.reason) {
+      throw new Error(`baseline entry needs route, width, selector and reason: ${JSON.stringify(entry)}`);
+    }
+  }
+  return { entries, file };
+}
+
+const baseline = loadBaseline(BASELINE_PATH);
+const baselineKey = (route, width, selector) => `${route}|${width}|${selector}`;
+const baselined = new Map(baseline.entries.map((e) => [baselineKey(e.route, e.width, e.selector), e]));
+const matchedBaseline = new Set();
 
 const engines = { chromium, webkit };
 const engine = engines[ENGINE];
@@ -57,6 +116,7 @@ try {
 }
 
 const rows = [];
+const newClips = [];
 for (const viewport of VIEWPORTS) {
   const context = await browser.newContext({
     viewport,
@@ -76,9 +136,25 @@ for (const viewport of VIEWPORTS) {
       const response = await page.goto(BASE + route, { waitUntil: 'load', timeout: 45000 });
       const loadMs = Date.now() - started;
       await page.waitForTimeout(700);
-      const metrics = await page.evaluate(() => {
+      const metrics = await page.evaluate(({ tolerance, minFraction, panContainers }) => {
         const doc = document.documentElement;
-        const visible = (element) => !!(element && element.getClientRects().length);
+        const visible = (element) => {
+          if (!element.getClientRects().length) return false;
+          const style = getComputedStyle(element);
+          if (style.visibility === 'hidden' || Number(style.opacity) === 0) return false;
+          return !element.closest('[inert],[hidden],[aria-hidden="true"]');
+        };
+        const reachableHorizontally = (element) => {
+          let node = element.parentElement;
+          while (node) {
+            const style = getComputedStyle(node);
+            if (/auto|scroll/.test(style.overflowX)) return 'scrollable-ancestor';
+            if (node.matches?.(panContainers)) return 'pan-container';
+            node = node.parentElement;
+          }
+          return null;
+        };
+
         const controls = [...document.querySelectorAll('button,[role=button],a[href],input,select')].filter(visible);
         const boxes = controls.map((control) => {
           const rect = control.getBoundingClientRect();
@@ -103,25 +179,106 @@ for (const viewport of VIEWPORTS) {
           }
           if (nearest < 24) aaFailures += 1;
         }
-        const overflowing = [...document.querySelectorAll('*')].filter((element) => {
-          const rect = element.getBoundingClientRect();
-          return rect.width > doc.clientWidth + 2 && getComputedStyle(element).position !== 'fixed';
-        }).length;
+
+        // Every element that runs past the viewport, classified. Not a gate on
+        // its own; it explains what the scroll check cannot see.
+        let beyondViewport = 0;
+        let beyondReachable = 0;
+        let beyondHidden = 0;
+        // A control that is visible, intersects the viewport and is still cut
+        // off: this is the defect class `ovf === 0` cannot report.
+        const clippedControls = [];
+        for (const control of controls) {
+          const rect = control.getBoundingClientRect();
+          if (rect.width === 0 || rect.height === 0) continue;
+          const visibleWidth = Math.min(rect.right, doc.clientWidth) - Math.max(rect.left, 0);
+          const visibleHeight = Math.min(rect.bottom, doc.clientHeight) - Math.max(rect.top, 0);
+          const outsideHorizontally = rect.right > doc.clientWidth + tolerance || rect.left < -tolerance;
+          if (!outsideHorizontally) continue;
+          beyondViewport += 1;
+          if (visibleWidth <= 0 || visibleHeight <= 0) {
+            // Fully off-screen: hidden UI (skip links, drawers), not clipped content.
+            beyondHidden += 1;
+            continue;
+          }
+          const reach = reachableHorizontally(control);
+          if (reach) {
+            beyondReachable += 1;
+            continue;
+          }
+          const fraction = (visibleWidth * visibleHeight) / (rect.width * rect.height);
+          if (fraction < minFraction) {
+            const identity = control.id
+              ? `#${control.id}`
+              : `${control.tagName.toLowerCase()}${(typeof control.className === 'string' && control.className.trim()
+                ? `.${control.className.trim().split(/\s+/)[0]}`
+                : '')}`;
+            clippedControls.push({
+              selector: identity,
+              visibleFraction: Math.round(fraction * 1000) / 1000,
+              left: Math.round(rect.left),
+              right: Math.round(rect.right),
+              label: (control.getAttribute('aria-label') || control.textContent || '').trim().slice(0, 24),
+            });
+          }
+        }
+
+        // `documentElement.scrollWidth` alone is blind on this site: both html and
+        // body clip overflow-x, so the root only ever sees body's own box and the
+        // difference is structurally 0. Verified with a positive control — a
+        // synthetic 2000 px block reports doc=0 but body=1232. `clip` does not hide
+        // content from scrollWidth, only from the box the parent measures, so
+        // reading body as well restores the real number without unclipping anything.
+        const overflowByDoc = doc.scrollWidth - doc.clientWidth;
+        const overflowByBody = document.body ? document.body.scrollWidth - document.body.clientWidth : 0;
+
         return {
-          ovf: doc.scrollWidth - doc.clientWidth,
+          ovf: Math.max(overflowByDoc, overflowByBody),
+          ovfDoc: overflowByDoc,
+          ovfBody: overflowByBody,
           controls: controls.length,
           small: small.length,
           aaFailures,
-          overflowingElements: overflowing,
+          beyondViewport,
+          beyondReachable,
+          beyondHidden,
+          clippedControls,
           h1: (document.querySelector('h1') || {}).textContent?.trim().slice(0, 40) || null,
         };
-      });
+      }, { tolerance: CLIP_TOLERANCE, minFraction: CLIP_MIN_FRACTION, panContainers: PAN_CONTAINERS });
+
+      for (const clip of metrics.clippedControls) {
+        const key = baselineKey(route, viewport.width, clip.selector);
+        const known = baselined.get(key);
+        if (known) {
+          matchedBaseline.add(key);
+          clip.baseline = known;
+        } else {
+          newClips.push({ route, width: viewport.width, ...clip });
+        }
+      }
+
       const ok =
-        !!response && response.status() === 200 && metrics.ovf === 0 && errors.length === 0 && metrics.aaFailures === 0;
+        !!response &&
+        response.status() === 200 &&
+        metrics.ovf === 0 &&
+        errors.length === 0 &&
+        metrics.aaFailures === 0 &&
+        metrics.clippedControls.every((clip) => clip.baseline);
       if (!ok) process.exitCode = 1;
+      const clipNote = metrics.clippedControls.length
+        ? ` | clipped controls ${metrics.clippedControls.length}${metrics.clippedControls.every((c) => c.baseline) ? ' (all baselined)' : ' (NEW)'}`
+        : '';
+      const ovfNote = metrics.ovfDoc !== metrics.ovfBody ? ` (doc ${metrics.ovfDoc} / body ${metrics.ovfBody})` : '';
       console.log(
-        `${ok ? 'OK  ' : 'FAIL'} ${viewport.width}px ${route} | ${response?.status()} ${loadMs}ms | overflow ${metrics.ovf} | controls ${metrics.controls} | small ${metrics.small} (AA fail ${metrics.aaFailures}) | errors ${errors.length}`,
+        `${ok ? 'OK  ' : 'FAIL'} ${viewport.width}px ${route} | ${response?.status()} ${loadMs}ms | overflow ${metrics.ovf}${ovfNote} | controls ${metrics.controls} | small ${metrics.small} (AA fail ${metrics.aaFailures}) | errors ${errors.length}${clipNote}`,
       );
+      for (const clip of metrics.clippedControls) {
+        const tag = clip.baseline ? 'known' : 'NEW  ';
+        console.log(
+          `       ${tag} ${clip.selector} ${Math.round(clip.visibleFraction * 100)}% visible (${clip.left}..${clip.right})${clip.baseline ? ` — ${clip.baseline.reason}` : ''}`,
+        );
+      }
       rows.push({ width: viewport.width, route, status: response?.status(), loadMs, errors: [...errors], ...metrics });
     } catch (error) {
       process.exitCode = 1;
@@ -134,10 +291,29 @@ for (const viewport of VIEWPORTS) {
 
 await browser.close();
 
-const overflowCanvasNote = rows.filter((row) => row.route === '/rodosloviye/' && row.overflowingElements > 100);
-if (overflowCanvasNote.length) {
+const canvasRoutes = rows.filter((row) => row.beyondReachable > 0);
+if (canvasRoutes.length) {
+  const detail = canvasRoutes.map((row) => `${row.width}px ${row.route} ${row.beyondReachable}`).join(', ');
   console.log(
-    '\nNote: /rodosloviye/ reports many elements wider than the viewport; those are the transformed React Flow nodes inside a pannable canvas, not document overflow (document scrollWidth equals clientWidth).',
+    `\nNote: content wider than the viewport, verified reachable through a scrollable ancestor or pan container (not document overflow): ${detail}.`,
   );
 }
+
+const staleBaseline = [...matchedBaseline].length
+  ? baseline.entries.filter((entry) => !matchedBaseline.has(baselineKey(entry.route, entry.width, entry.selector)))
+  : baseline.entries;
+if (staleBaseline.length) {
+  console.log('\nBaseline entries that no longer clip (remove them so the debt cannot rot):');
+  for (const entry of staleBaseline) console.log(`  - ${entry.route} @${entry.width} ${entry.selector}`);
+}
+
+if (newClips.length) {
+  console.error(`\n[route-matrix] ${newClips.length} unbaselined clipped control(s):`);
+  for (const clip of newClips) {
+    console.error(`  - ${clip.route} @${clip.width}px ${clip.selector} ${Math.round(clip.visibleFraction * 100)}% visible (${clip.left}..${clip.right}) "${clip.label}"`);
+  }
+  console.error('  A control that is visible but cut off is unreachable when the root clips overflow:');
+  console.error('  fix the layout, or record the debt in ' + BASELINE_PATH + ' with a reason and a date.');
+}
+
 if (!process.exitCode) console.log('\n[route-matrix] PASS');

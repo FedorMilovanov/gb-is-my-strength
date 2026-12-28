@@ -1,0 +1,19 @@
+{
+  "$comment": [
+    "Controls that are visible but cut off by the clipped root, measured by",
+    "scripts/route-target-size-matrix.mjs. A control listed here does not fail the",
+    "gate; a control that clips and is NOT listed here does. An entry that stops",
+    "clipping is reported so the debt cannot rot. Every entry needs a reason."
+  ],
+  "entries": [
+    {
+      "route": "/",
+      "width": 1024,
+      "selector": "#hMobileMenuBtn",
+      "visibleFraction": 0.4,
+      "reason": "Home navbar row is wider than the viewport between roughly 1001 and 1055 px; the site clips overflow on the root, so the menu button is cut instead of scrollable. Pre-existing: the #2611 rules that touch this row are max-width 760 px and 380 px and cannot apply at 1024. Owner decision — reflow the row in that band rather than shrink the 44 px targets.",
+      "firstSeen": "2026-12-28",
+      "ownerDecision": true
+    }
+  ]
+}

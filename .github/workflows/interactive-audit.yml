@@ -8,6 +8,11 @@ on:
       - 'scripts/interactive-audit-runner.js'
       - 'scripts/series-quiz-source-handoff-browser-contract.mjs'
       - 'scripts/reader-mobile-print-lock-browser-contract.cjs'
+      - 'scripts/route-target-size-matrix.mjs'
+      - 'scripts/reader-share-touch-target-contract.mjs'
+      - 'scripts/atlas-interaction-contract.mjs'
+      - 'scripts/lib/dist-static-server.mjs'
+      - 'audit/clipped-controls-baseline.json'
       - 'scripts/w121-search-contract.mjs'
       - 'scripts/reader-search-handoff-unit-contract.mjs'
       - 'scripts/home-design-audit-pro.mjs'
@@ -51,6 +56,11 @@ on:
       - 'scripts/interactive-audit-runner.js'
       - 'scripts/series-quiz-source-handoff-browser-contract.mjs'
       - 'scripts/reader-mobile-print-lock-browser-contract.cjs'
+      - 'scripts/route-target-size-matrix.mjs'
+      - 'scripts/reader-share-touch-target-contract.mjs'
+      - 'scripts/atlas-interaction-contract.mjs'
+      - 'scripts/lib/dist-static-server.mjs'
+      - 'audit/clipped-controls-baseline.json'
       - 'scripts/w121-search-contract.mjs'
       - 'scripts/reader-search-handoff-unit-contract.mjs'
       - 'scripts/home-design-audit-pro.mjs'
@@ -144,6 +154,21 @@ jobs:
         env:
           SOURCE_SHA: ${{ github.event.pull_request.head.sha || github.sha }}
         run: node scripts/a13-mobile-webkit-a11y-browser-test.mjs
+
+      # Both contracts serve the dist built above themselves, so they add steps,
+      # not servers. The route matrix enforces the 44 px / no-overflow baseline
+      # across the route set and fails on an unbaselined clipped control.
+      - name: Run route target-size matrix
+        env:
+          SOURCE_SHA: ${{ github.event.pull_request.head.sha || github.sha }}
+          GB_MATRIX_ENGINE: webkit
+        run: node scripts/route-target-size-matrix.mjs
+
+      - name: Run selection share touch-target contract
+        env:
+          SOURCE_SHA: ${{ github.event.pull_request.head.sha || github.sha }}
+          GB_SHARE_BROWSERS: webkit
+        run: node scripts/reader-share-touch-target-contract.mjs
 
       - name: Upload homepage, genealogy and A13 browser evidence
         if: always()
