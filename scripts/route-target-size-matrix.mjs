@@ -57,12 +57,17 @@ const { base: BASE, mode: BASE_MODE } = await resolveBase(['MATRIX_BASE', 'AUDIT
 const ENGINE = process.env.GB_MATRIX_ENGINE || 'webkit';
 const ROUTES = String(
   process.env.MATRIX_ROUTES ||
-    '/,/articles/dzhon-gill-chast-2-uchenyi/,/rodosloviye/,/map/,/karty/,/izbrannoe/',
+    '/,/articles/dzhon-gill-chast-2-uchenyi/,/rodosloviye/,/map/,/karty/,/izbrannoe/,/nagornaya/,/nagornaya/chast-5/',
 )
   .split(',')
   .map((route) => route.trim())
   .filter(Boolean);
 const VIEWPORTS = [
+  // The 390 px coarse profile was missing, and it is the only one that can catch
+  // the class of defect the nagornaya series had (a menu trigger below the touch
+  // floor at phone width). 768 and 1024 stay: they cover tablet chrome and the
+  // horizontal-overflow regression that motivated this file.
+  { width: 390, height: 844, touch: true },
   { width: 768, height: 1024 },
   { width: 1024, height: 768 },
 ];
@@ -84,13 +89,19 @@ function loadBaseline(file) {
     if (!entry.route || !Number.isFinite(entry.width) || !entry.selector || !entry.reason) {
       throw new Error(`baseline entry needs route, width, selector and reason: ${JSON.stringify(entry)}`);
     }
+    // Two kinds of recorded debt, never mixed: a control that is clipped, and a
+    // control that fails 2.5.8 on both of its routes (size and spacing). An
+    // entry only excuses the check it names.
+    if (entry.kind != null && entry.kind !== 'clip' && entry.kind !== 'aa-size') {
+      throw new Error(`baseline entry kind must be "clip" or "aa-size": ${JSON.stringify(entry)}`);
+    }
   }
   return { entries, file };
 }
 
 const baseline = loadBaseline(BASELINE_PATH);
-const baselineKey = (route, width, selector) => `${route}|${width}|${selector}`;
-const baselined = new Map(baseline.entries.map((e) => [baselineKey(e.route, e.width, e.selector), e]));
+const baselineKey = (route, width, selector, kind = 'clip') => `${kind}|${route}|${width}|${selector}`;
+const baselined = new Map(baseline.entries.map((e) => [baselineKey(e.route, e.width, e.selector, e.kind || 'clip'), e]));
 const matchedBaseline = new Set();
 
 const engines = { chromium, webkit };
@@ -117,11 +128,17 @@ try {
 
 const rows = [];
 const newClips = [];
-for (const viewport of VIEWPORTS) {
+const newAaFailures = [];
+for (const profile of VIEWPORTS) {
+  const { touch = true, ...viewport } = profile;
   const context = await browser.newContext({
     viewport,
     locale: 'ru-RU',
-    hasTouch: true,
+    hasTouch: touch,
+    // isMobile makes WebKit honour the meta viewport and the coarse-pointer
+    // media queries the phone chrome depends on; without it a 390 px context is
+    // just a narrow desktop window and the coarse CSS is never exercised.
+    isMobile: touch,
   });
   const page = await context.newPage();
   const errors = [];
@@ -165,10 +182,22 @@ for (const viewport of VIEWPORTS) {
             h: rect.height,
             inline: !!control.closest('p,li,figcaption') && getComputedStyle(control).display === 'inline',
             label: (control.getAttribute('aria-label') || control.textContent || control.tagName).trim().slice(0, 18),
+            selector: control.id ? `#${control.id}` : (control.classList && control.classList[0] ? `.${control.classList[0]}` : control.tagName.toLowerCase()),
+            // A failure has to name itself: a bare count sends the next person
+            // hunting through the DOM for a defect the gate already found.
+            path: (() => {
+              const parts = [];
+              let node = control;
+              for (let depth = 0; node && depth < 4; depth += 1) {
+                parts.unshift(node.id ? `#${node.id}` : `${node.tagName.toLowerCase()}${node.classList && node.classList[0] ? `.${node.classList[0]}` : ''}`);
+                node = node.parentElement;
+              }
+              return parts.join(' > ');
+            })(),
           };
         });
         const small = boxes.filter((box) => Math.min(box.w, box.h) < 24);
-        let aaFailures = 0;
+        const aaFailureDetail = [];
         for (const box of small) {
           if (box.inline) continue;
           let nearest = Infinity;
@@ -177,8 +206,17 @@ for (const viewport of VIEWPORTS) {
             const distance = Math.hypot(other.x - box.x, other.y - box.y);
             if (distance < nearest) nearest = distance;
           }
-          if (nearest < 24) aaFailures += 1;
+          if (nearest < 24) {
+            aaFailureDetail.push({
+              size: `${Math.round(box.w)}x${Math.round(box.h)}`,
+              nearest: Math.round(nearest),
+              label: box.label,
+              path: box.path,
+              selector: box.selector,
+            });
+          }
         }
+        const aaFailures = aaFailureDetail.length;
 
         // Every element that runs past the viewport, classified. Not a gate on
         // its own; it explains what the scroll check cannot see.
@@ -239,6 +277,7 @@ for (const viewport of VIEWPORTS) {
           controls: controls.length,
           small: small.length,
           aaFailures,
+          aaFailureDetail,
           beyondViewport,
           beyondReachable,
           beyondHidden,
@@ -258,6 +297,19 @@ for (const viewport of VIEWPORTS) {
         }
       }
 
+      const newAa = [];
+      for (const failure of metrics.aaFailureDetail) {
+        const key = baselineKey(route, viewport.width, failure.selector, 'aa-size');
+        const known = baselined.get(key);
+        if (known) {
+          matchedBaseline.add(key);
+          failure.baseline = known;
+        } else {
+          newAa.push({ route, width: viewport.width, ...failure });
+        }
+      }
+      metrics.aaFailures = newAa.length;
+      newAaFailures.push(...newAa);
       const ok =
         !!response &&
         response.status() === 200 &&
@@ -272,6 +324,11 @@ for (const viewport of VIEWPORTS) {
       const ovfNote = metrics.ovfDoc !== metrics.ovfBody ? ` (doc ${metrics.ovfDoc} / body ${metrics.ovfBody})` : '';
       console.log(
         `${ok ? 'OK  ' : 'FAIL'} ${viewport.width}px ${route} | ${response?.status()} ${loadMs}ms | overflow ${metrics.ovf}${ovfNote} | controls ${metrics.controls} | small ${metrics.small} (AA fail ${metrics.aaFailures}) | errors ${errors.length}${clipNote}`,
+        ...(metrics.aaFailureDetail.length
+          ? metrics.aaFailureDetail.map((item) => (item.baseline
+            ? `       known ${item.size} at ${item.nearest}px from its nearest neighbour: "${item.label}" — ${item.baseline.reason}`
+            : `       AA 2.5.8 ${item.size} at ${item.nearest}px from its nearest neighbour: "${item.label}" — ${item.path}`))
+          : []),
       );
       for (const clip of metrics.clippedControls) {
         const tag = clip.baseline ? 'known' : 'NEW  ';
@@ -300,11 +357,20 @@ if (canvasRoutes.length) {
 }
 
 const staleBaseline = [...matchedBaseline].length
-  ? baseline.entries.filter((entry) => !matchedBaseline.has(baselineKey(entry.route, entry.width, entry.selector)))
+  ? baseline.entries.filter((entry) => !matchedBaseline.has(baselineKey(entry.route, entry.width, entry.selector, entry.kind || 'clip')))
   : baseline.entries;
 if (staleBaseline.length) {
-  console.log('\nBaseline entries that no longer clip (remove them so the debt cannot rot):');
-  for (const entry of staleBaseline) console.log(`  - ${entry.route} @${entry.width} ${entry.selector}`);
+  console.log('\nBaseline entries that no longer apply (remove them so the debt cannot rot):');
+  for (const entry of staleBaseline) console.log(`  - ${entry.route} @${entry.width} ${entry.selector} (${entry.kind || 'clip'})`);
+}
+
+if (newAaFailures.length) {
+  console.error(`\n[route-matrix] ${newAaFailures.length} unbaselined 2.5.8 failure(s):`);
+  for (const failure of newAaFailures) {
+    console.error(`  - ${failure.route} @${failure.width}px ${failure.size} at ${failure.nearest}px from its nearest neighbour "${failure.label}" — ${failure.path}`);
+  }
+  console.error('  A target under 24x24 CSS px that is also closer than 24 px to a neighbour fails');
+  console.error('  both routes of WCAG 2.5.8. Fix the target, or record the debt in ' + BASELINE_PATH + ' with kind "aa-size" and a reason.');
 }
 
 if (newClips.length) {

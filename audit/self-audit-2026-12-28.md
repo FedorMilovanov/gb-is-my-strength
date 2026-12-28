@@ -355,3 +355,78 @@ Two facts the owner should weigh:
    without changing the camera. That is layout work, and the contract will report
    it either way — `--strict-target-size` turns the warning into a failure, so the
    decision cannot silently drift back.
+
+## 9. Re-sync after MAX's wave — what changed and what it means
+
+`origin/main` moved from `475e575d3` to `4c46b1693`: 139 commits, including #2591
+(one of the two owners of the `guard` blocker), #2618/#2620 (nagornaya chrome) and
+a batch of reader/calendar/atlas-data fixes. `origin/main` merged into this lane
+with no conflicts, the lane was rebuilt from the merged head and all three
+contracts still pass on that build.
+
+### 9.1 MAX's nagornaya claim, checked rather than trusted
+
+#2618/#2620 state that the mobile menu trigger reaches 44x44 on all eight
+nagornaya page chromes. Measured independently at 390 px coarse, on a build of the
+merged head:
+
+```
+/nagornaya/                  #menuBtn 44x44   overflow 0
+/nagornaya/chast-1..5/       #menuBtn 44x44   overflow 0
+/nagornaya/istochniki/       #menuBtn 44x44   overflow 0
+/nagornaya/nakhodki/         #menuBtn 44x44   overflow 0
+```
+
+Confirmed. The same sweep also found plenty of controls under 44 px on those pages
+(copy-link buttons at 28x28, breadcrumbs at 40x28, tag chips at 22 px high). That
+is **not** a 2.5.8 failure: the AA floor is 24 px, and 28x28 passes it, while the
+44 px figure is this repository's own touch convention for coarse pointers. Two
+different thresholds, and conflating them would have produced a false finding —
+worth stating because I nearly filed one.
+
+### 9.2 The matrix now covers the class of defect MAX just fixed
+
+Extended, not rebuilt: the route set gained `/nagornaya/` and `/nagornaya/chast-5/`,
+and the viewport set gained 390x844 coarse (`hasTouch` + `isMobile`, without which a
+390 px context is just a narrow desktop window and the coarse CSS never applies).
+That is 8 routes x 3 viewports.
+
+The 390 px profile immediately failed on `/map/`, and the gate could not name the
+offender — the same defect I had already fixed in the atlas contract. Now it does:
+
+```
+FAIL 390px /map/ | overflow 0 | controls 70 | small 1 (AA fail 1)
+     AA 2.5.8 23x27 at 23px from its nearest neighbour: "Верные и неизвестн"
+     — #atlasCanvas > #atlasWorld > #atlasNodes > g.atlas-node
+```
+
+That is the same 1 px deficit the atlas contract reports as an owner warning. The
+fix is not to loosen the gate: the baseline file gained a second **kind** of entry,
+`aa-size`, which excuses exactly one control with a written reason, and the run now
+prints it as `known …` with that reason attached. Proof that it is not a mute
+button, run with the entry removed:
+
+```
+[route-matrix] 1 unbaselined 2.5.8 failure(s):  → exit 1
+```
+
+### 9.3 Guard: it is not #2616 that blocks me
+
+Reading `scripts/lane-collision-guard.mjs` rather than guessing at the red check:
+candidates are pulled only when `Number(pr.number) > prNumber`, so blockers are
+**earlier** open PRs. Computing the overlap directly against my changed files:
+
+```
+#2582 (dependabot, actions)  .github/workflows/atlas-focus-state.yml, interactive-audit.yml
+#2580 (lane)                 404.html, css/site.css
+#2575 (lane)                 404.html, src/lib/asset-version.js, sw.js
+#2616 (lane)                 the same three contract scripts and the same CSS line
+```
+
+`src/lib/asset-version.js` is a declared derived projection, so that overlap alone
+is a warning, not ownership. The others are real: #2580 holds `css/site.css`, which
+is the product half of this PR, and #2575 holds `404.html` + `sw.js`, which are the
+mandatory cache-bust consequences of it. None of this is resolvable by me — it is
+sequencing between lanes, and the guard is doing its job. `cache-bust` reports the
+merged tree synchronized (`cb37f614` still matches the CSS), so whichever lands
+first, the other lane's regeneration is one command.

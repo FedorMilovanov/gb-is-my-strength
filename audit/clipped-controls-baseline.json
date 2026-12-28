@@ -3,7 +3,9 @@
     "Controls that are visible but cut off by the clipped root, measured by",
     "scripts/route-target-size-matrix.mjs. A control listed here does not fail the",
     "gate; a control that clips and is NOT listed here does. An entry that stops",
-    "clipping is reported so the debt cannot rot. Every entry needs a reason."
+    "clipping is reported so the debt cannot rot. Every entry needs a reason.",
+    "Entries may set \"kind\": \"clip\" (default) or \"aa-size\". An aa-size entry excuses exactly one control",
+    "that fails both routes of WCAG 2.5.8; any other such control still fails the gate."
   ],
   "entries": [
     {
@@ -12,6 +14,15 @@
       "selector": "#hMobileMenuBtn",
       "visibleFraction": 0.4,
       "reason": "Home navbar row is wider than the viewport between roughly 1001 and 1055 px; the site clips overflow on the root, so the menu button is cut instead of scrollable. Pre-existing: the #2611 rules that touch this row are max-width 760 px and 380 px and cannot apply at 1024. Owner decision — reflow the row in that band rather than shrink the 44 px targets.",
+      "firstSeen": "2026-12-28",
+      "ownerDecision": true
+    },
+    {
+      "route": "/map/",
+      "width": 390,
+      "selector": ".atlas-node",
+      "kind": "aa-size",
+      "reason": "One atlas node measures 23x27 px at the 390 px overview with its nearest neighbour 23 px away, so it fails 2.5.8 on size and on spacing by 1 px. Recorded, not hidden: scripts/atlas-interaction-contract.mjs reports the same geometry as an owner warning (worst reachable 16.8 px at the zoom-out floor), and audit/patches/atlas-min-zoom-594.patch closes it with one number (compact max 850 -> 594), measured at 24.0 px with all 61 nodes still on screen. Owner decision: the zoom range, or the node budget at overview.",
       "firstSeen": "2026-12-28",
       "ownerDecision": true
     }
