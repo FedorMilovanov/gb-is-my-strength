@@ -34,6 +34,19 @@ parameterised before CI use.
 Port rule: copy the *logic*, not the file. Each port must read base URL from
 env, fail on drift, and be runnable locally with the production-like build.
 
+## 2a. Shipped this session — real tests in `scripts/`, not evidence copies
+
+| Script | Guards | Why it is a test and not a probe |
+|---|---|---|
+| `scripts/reader-share-touch-target-contract.mjs` | `.ss-btn` ≥44×44 on coarse pointers, exactly 36×36 on fine pointers | Fails when only the old dead rule is present (`36x36 >= 44x44`), verified both ways; fails loudly if no engine produced a measurement |
+| `scripts/atlas-interaction-contract.mjs` | 61 named buttons, one roving tab stop moved by ArrowRight, Enter opens, Escape closes with focus returned, `?focus=` survives reload, zoom controls 44×44, no overflow | 2.5.8 is reported and only enforced under `--strict-target-size`, because the mobile fix is an owner decision |
+| `scripts/route-target-size-matrix.mjs` | six routes × two tablet widths: status, overflow, errors, and 2.5.8 classified by size/inline/spacing | Encodes the classification instead of counting small px, so it cannot produce the fake defects a naive sweep does |
+
+All three read the base URL from env, take an explicit engine executable, and
+exit non-zero on failure. None is wired into a workflow yet: the hosted queue
+was saturated during this session (34–53 queued runs, some from other agents'
+branches), and adding jobs while it drains would starve everyone.
+
 ## 3. Historical diagnostics — superseded, keep for provenance only
 
 `r10-bughunt/` … `r17-a595629-*` (10 dirs, ~9 MB) and the reports
