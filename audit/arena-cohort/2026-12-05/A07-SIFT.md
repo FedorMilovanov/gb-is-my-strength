@@ -3944,3 +3944,43 @@ Product не менялся: все артефакты раунда — в `audi
 | `npm run strangler:build:production-like` | exit 0, 116 маршрутов, guard'ы зелёные |
 
 Скриншоты до/после (3× фрагмент шапки 390 px): луна `rgb(26,26,26)` → кремовая; кольцо фокуса бордовое 2.03:1 → кремовое 14.75:1; `/izbrannoe/` и тёмная тема не изменились.
+
+## §CS. Раунд 86: триггер меню «Нагорной» был 36×30 — ниже стандарта касаний 44 px
+
+`#menuBtn` — единственная кнопка верхней мобильной панели серии и единственный вход в меню на телефоне. Восемь page chrome (`/nagornaya/`, `chast-1…5`, `istochniki`, `nakhodki`) держат один и тот же Tailwind-код: `<button id="menuBtn" class="p-2 …"><div class="w-5 space-y-1">` — три полоски 20×14 внутри паддинга 8 px. Итог на 320, 360 и 390 px одинаковый: **36×30 px**, при том что соседние иконочные кнопки проекта (`.bha-icon-button`, `#back-to-top`, мобильное меню шапки) — 44 px. WCAG 2.5.5 (AAA, 44×44) и внутренний стандарт проекта нарушены на всех восьми маршрутах и всех телефонных ширинах.
+
+### §CS.1 Замер до правки (Chromium 158, реальный `dist`, `isMobile`, DPR 2)
+
+| маршрут | 320 px | 360 px | 390 px | панель | иконка | первый контент под панелью |
+| --- | --- | --- | --- | --- | --- | --- |
+| `/nagornaya/` | 36×30 | 36×30 | 36×30 | 60 px | 20×14 | 182 px |
+| `/nagornaya/chast-1…5/` | 36×30 | 36×30 | 36×30 | 60 px | 20×14 | 167 px |
+| `/nagornaya/istochniki/` | 36×30 | 36×30 | 36×30 | 60 px | 20×14 | 172 px |
+| `/nagornaya/nakhodki/` | 36×30 | 36×30 | 36×30 | 60 px | 20×14 | 172–190 px |
+
+### §CS.2 Причина
+
+Класс `p-2` (8 px) плюс глиф 20×14 дают 36×30. Размер нигде не задан явно: ни `css/nagornaya-mobile-toc.css`, ни в page chrome. Правка в восьми копиях разметки была бы восемью рисками расхождения, поэтому размер задан один раз в общем для серии `css/nagornaya-mobile-toc.css` — с селектором `body.nagornaya-page #menuBtn`, чтобы правило не достало одноимённый `#menuBtn` легаси-страниц.
+
+### §CS.3 Правка
+
+- `css/nagornaya-mobile-toc.css` (+14 строк): `body.nagornaya-page #menuBtn { display:inline-flex; align-items:center; justify-content:center; min-width:44px; min-height:44px; padding:0 }`. Глиф остаётся 20×14 и центрируется, фон-«пилюля» растёт вместе с зоной касания.
+- `scripts/nagornaya-bar-asset-browser-test.js`: новый блок `top bar` — 8 маршрутов × 2 ширины (360, 390): размер ≥44×44, смещение глифа от центра ≤1 px, меню стартует `aria-expanded="false"`, открывается по клику, закрывается по `Escape`; плюс `GB_PLAYWRIGHT_CHROMIUM` как переопределение исполняемого файла (конвенция репозитория: `scripts/map-panel-viewport-browser-test.js`, `scripts/atlas-visual-check.js`).
+- `sw.js` и `src/lib/asset-version.js`: правка CSS меняет ревизию файла, поэтому `node scripts/cache-bust.js` (read-only) законно упал на `sw.js: css/nagornaya-mobile-toc.css?v=623e0845 (expected a3fe408c)`; `--write` синхронизировал оба литерала — предкеш service worker больше не тянет старую версию.
+
+### §CS.4 Доказательство (до → после)
+
+| проверка | до правки | после правки |
+| --- | --- | --- |
+| новый контракт `top bar` (16 кейсов) | **падает**: `AssertionError: /nagornaya/ @ 360: menu trigger 36x30 < 44x44` | **16/16 PASS**: `menu trigger 44x44, glyph offset 0,0, opens and Esc-closes` |
+| размер кнопки, 8 маршрутов × 320/360/390 | 36×30 | **44×44** |
+| высота панели / первый текст под ней | 60 px / 167–190 px | **68 px** / 167–190 px (первый текст не сдвинулся) |
+| перекрытие контента панелью | нет (`skip-link` скрыт) | нет: первый реальный текст на 82 px при нижней кромке панели 68 px |
+| зазор бренд ↔ кнопка | 114 px (390) | 114 px (390) / 44 px (320) — заголовок не задет |
+| Tab-цикл меню @320, 3 маршрута | — | controls 7/7/8, `tabReached` = все, `Escape` возвращает фокус на `#menuBtn` |
+| `nagornaya-bar-asset-browser-test.js` (chromium) | 5 resize PASS | **5 resize + 16 top bar PASS** |
+| `nagornaya:bar-asset:contract` | — | PASS (`revision 0d09c638`, adversarial `?v=1` отвергнут) |
+| `nagornaya:visual-parity:audit`, `css:layer:validate`, `cache-bust`, `sw:dist:audit` | — | все PASS |
+| `reader-controls-residual-browser-contract.mjs` (chromium) | — | PASS (webkit локально недоступен — ставится в CI) |
+
+Скриншоты фрагмента панели 390 px, DPR 2: `evidence-round86/menuBtn-before-390.png` (36×30) и `menuBtn-after-390.png` (44×44) — сняты с одного и того же кода, разница только в ревизии CSS.

@@ -186,3 +186,16 @@ body.nagornaya-page :is(.from-indigo-700,.from-teal-700) .summary-card[data-gb-s
   --gb-summary-border-hover: rgba(255,255,255,.44);
   --gb-summary-rule: rgba(255,255,255,.22);
 }
+
+/* Верхняя мобильная панель: триггер меню был глифом 20x14 внутри `p-2`,
+   то есть 36x30 при 320–390px. Это ниже 44px стандарта проекта для касаний
+   (соседние иконочные кнопки — 44px), поэтому размер задаётся здесь, а не в
+   восьми копиях Tailwind-разметки page chrome. */
+body.nagornaya-page #menuBtn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 44px;
+  min-height: 44px;
+  padding: 0;
+}
