@@ -678,7 +678,8 @@ html.dark .genealogy-app[data-genealogy-atlas-mode="spatial"] {
 
 @media (max-width: 959px), (max-height: 519px) {
   .g09-topbar {
-    padding: 6px 72px 6px 10px;
+    /* Two 44px global controls, a 6px gap, 12px inset and 6px clearance. */
+    padding: 6px 112px 6px 10px;
     gap: 5px 8px;
   }
   .g09-topbar__titles span,
@@ -768,7 +769,7 @@ html.dark .genealogy-app[data-genealogy-atlas-mode="spatial"] {
     min-height: 300px !important;
   }
   .g09-topbar {
-    padding: 4px 96px 4px 10px;
+    padding: 4px 112px 4px 10px;
     gap: 4px 8px;
     flex-wrap: nowrap;
   }
@@ -799,6 +800,21 @@ html.dark .genealogy-app[data-genealogy-atlas-mode="spatial"] {
   .g09-stage {
     min-height: 260px;
   }
+}
+
+@media (max-width: 690px) and (max-height: 519px) {
+  .g09-topbar .g09-btn { padding-inline: 3px; }
+  .g09-topbar__actions { gap: 3px; }
+  .g09-topbar { column-gap: 4px; }
+  .g09-topbar__titles strong { white-space: normal; text-wrap: balance; }
+}
+
+/* At very short widths the actions need their own row below site controls. */
+@media (max-width: 559px) and (max-height: 519px) {
+  .g09-topbar { flex-wrap: wrap; padding-right: 10px; }
+  body:not(:has(.mobile-chrome.is-shown)) .g09-topbar__breadcrumbs { margin-right: 102px; }
+  .g09-topbar__actions { width: 100%; flex-wrap: wrap; }
+  .g09-stage { min-height: 0; }
 }
 
 @media (min-width: 900px) {

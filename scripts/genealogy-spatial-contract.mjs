@@ -353,6 +353,8 @@ assert.equal(buildClusterBranchScene(matthewNeutral, persons, 'desktop', relatio
 // Sweep complete segments, including the turns at column and row breaks.
 // A route must stay out of every card's interior, even its own endpoints.
 let checkedLinks = 0;
+let familyLinks = 0;
+let relationBadges = 0;
 for (const stageMode of ['portrait', 'desktop', 'landscape']) {
   for (const filter of ['all', 'messianic', 'neutral', 'cainite']) {
     const scene = resolveSpatialScene(persons, filter, stageMode);
@@ -365,6 +367,8 @@ for (const stageMode of ['portrait', 'desktop', 'landscape']) {
         : branch.cards.reduce((sum, { person }) => sum + [person.father, person.mother].filter(id => cards.has(id)).length, 0)
           + relations.filter(r => r.kind === 'legal-parent' && cards.has(r.from) && cards.has(r.to)).length;
       assert.equal(branch.edges.length, expected, 'Routing must preserve the admitted connections');
+      const segments = [];
+      const badges = [];
       for (const edge of branch.edges) {
         const label = [stageMode, filter, cluster.id, edge.fromId, edge.toId].join(' / ');
         const from = cards.get(edge.fromId);
@@ -382,6 +386,20 @@ for (const stageMode of ['portrait', 'desktop', 'landscape']) {
         } else {
           assert.equal(to.person[edge.role], edge.fromId, label);
         }
+        if (branch.mode === 'grid') {
+          familyLinks++;
+          if (edge.relation && branch.cluster.admittedCount <= 28) {
+            for (const card of cards.values()) {
+              const dx = Math.max(0, card.x - edge.badgeX, edge.badgeX - card.x - card.w);
+              const dy = Math.max(0, card.y - edge.badgeY, edge.badgeY - card.y - card.h);
+              assert.ok(Math.hypot(dx, dy) >= 10, label + ' badge covers ' + card.person.id);
+            }
+            assert.ok(badges.every(b => Math.hypot(b.badgeX - edge.badgeX, b.badgeY - edge.badgeY) >= 20),
+              label + ' covers another relation badge');
+            badges.push(edge);
+            relationBadges++;
+          }
+        }
         assert.match(edge.path, /^M -?[\d.]+ -?[\d.]+( L -?[\d.]+ -?[\d.]+)+$/, label);
         const points = edge.path.slice(2).split(' L ').map(pair => pair.split(' ').map(Number));
         const onCard = ([x, y], c) => x >= c.x && x <= c.x + c.w && y >= c.y && y <= c.y + c.h;
@@ -390,6 +408,19 @@ for (const stageMode of ['portrait', 'desktop', 'landscape']) {
           const [x, y] = points[i - 1];
           const [u, v] = points[i];
           assert.ok(x === u || y === v, label);
+          // Compare the rendered paths, independently of the routing algorithm.
+          // Reusing the same trunk for siblings is fine. A different parent
+          // sharing that trunk creates an apparent family that does not exist.
+          if (branch.mode === 'grid' && (x !== u || y !== v)) {
+            const vertical = x === u;
+            const fixed = vertical ? x : y;
+            const start = vertical ? Math.min(y, v) : Math.min(x, u);
+            const end = vertical ? Math.max(y, v) : Math.max(x, u);
+            const collision = segments.find(s => s.parent !== edge.fromId && s.vertical === vertical &&
+              Math.abs(s.fixed - fixed) < 4 && start < s.end && s.start < end);
+            assert.ok(!collision, label + ' shares a segment with ' + collision?.parent);
+            segments.push({ vertical, fixed, start, end, parent: edge.fromId });
+          }
           for (const c of branch.cards) {
             const inside = Math.max(x, u) > c.x && Math.min(x, u) < c.x + c.w &&
               Math.max(y, v) > c.y && Math.min(y, v) < c.y + c.h;
@@ -444,6 +475,8 @@ assert.equal(pushClusterNav(branchNav, 'tribes-12', camL1).extent, undefined);
 const summary = {
   status: 'genealogy-spatial-contract-ok',
   checkedLinks,
+  familyLinks,
+  relationBadges,
   anchors: l0.anchors.length,
   clusters: l0.clusters.length,
   clusteredPersons: clusteredIds.size,

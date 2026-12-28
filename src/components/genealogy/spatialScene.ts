@@ -1168,35 +1168,66 @@ export interface ClusterBranchScene {
   bounds: { minX: number; minY: number; maxX: number; maxY: number };
 }
 
-// Route between adjacent tiers directly. A wrapped tier can place other
-// people between the endpoints. Choose a free channel along their edges,
-// using the same calculation with transposed axes on short wide screens.
+// A shared segment is meaningful only for children of the same parent.
+// Work in tier coordinates so the same routing applies after transposition.
+interface BranchTrack {
+  parent: string;
+  along: boolean;
+  fixed: number;
+  start: number;
+  end: number;
+}
+
 function routeBranchLink(
   cards: ClusterBranchScene['cards'], from: ClusterBranchScene['cards'][number],
   to: ClusterBranchScene['cards'][number], horizontal: boolean, role: 'father' | 'mother' | 'legal',
+  tracks: BranchTrack[],
 ) {
   const box = (c: typeof from) => horizontal
     ? { left: c.y, right: c.y + c.h, top: c.x, bottom: c.x + c.w }
     : { left: c.x, right: c.x + c.w, top: c.y, bottom: c.y + c.h };
   const parent = box(from);
   const child = box(to);
-  const offset = (role === 'mother' ? 1 : -1) * (horizontal ? 8 : 10);
+  const offset = (role === 'mother' ? 1 : -1) * (horizontal ? 11 : 12);
   const x = (parent.left + parent.right) / 2 + offset;
   const y = parent.bottom;
   const targetX = (child.left + child.right) / 2 + offset;
   const targetY = child.top;
-  const bus = targetY - Math.min(14, (targetY - y) / 2);
   const point = (u: number, v: number) => horizontal ? [v, u] : [u, v];
   const obstacles = cards.map(box).filter(c => c.top < targetY && c.bottom > y);
   const clear = (u: number) => obstacles.every(c => u <= c.left - 6 || u >= c.right + 6);
-  const path = [point(x, y)];
-  let channel = x;
-  if (!clear(x)) {
-    const choices = obstacles.flatMap(c => [c.left - 8, c.right + 8]).filter(clear);
-    const cost = (u: number) => Math.abs(u - x) + Math.abs(u - targetX);
-    channel = choices.sort((a, b) => cost(a) - cost(b) || Math.abs(a - x) - Math.abs(b - x))[0];
-    path.push(point(x, y + 12), point(channel, y + 12));
+  const cost = (u: number) => Math.abs(u - x) + Math.abs(u - targetX);
+  const channels = [...new Set([x, ...obstacles.flatMap(c => [c.left - 8, c.right + 8, c.left - 13, c.right + 13])])]
+    .filter(clear).sort((a, b) => cost(a) - cost(b) || Math.abs(a - x) - Math.abs(b - x));
+  const parentId = from.person.id;
+  const track = (along: boolean, fixed: number, a: number, b: number) =>
+    ({ parent: parentId, along, fixed, start: Math.min(a, b), end: Math.max(a, b) });
+  const conflicts = (t: BranchTrack) => tracks.some(other =>
+    other.parent !== parentId && other.along === t.along && Math.abs(other.fixed - t.fixed) < 4 &&
+    other.start < t.end && t.start < other.end,
+  );
+
+  // The smallest tier gap is 24. Reserve the first six units for departures
+  // and try separate arrival lanes for unrelated families and legal links.
+  let best = { channel: channels[0], bus: targetY - 10, collisions: Infinity, used: [] as BranchTrack[] };
+  for (const channel of channels) {
+    for (const inset of [10, 14, 18]) {
+      const bus = targetY - inset;
+      const used = [
+        track(true, x, y, y + 6), track(false, y + 6, x, channel),
+        track(true, channel, y + 6, bus), track(false, bus, channel, targetX),
+        track(true, targetX, bus, targetY),
+      ].filter(t => t.start < t.end);
+      const collisions = used.filter(conflicts).length;
+      if (collisions < best.collisions) best = { channel, bus, collisions, used };
+      if (!collisions) break;
+    }
+    if (!best.collisions) break;
   }
+  const { channel, bus } = best;
+  tracks.push(...best.used);
+  const path = [point(x, y)];
+  if (channel !== x) path.push(point(x, y + 6), point(channel, y + 6));
   path.push(point(channel, bus), point(targetX, bus), point(targetX, targetY));
   const [badgeX, badgeY] = point(targetX, bus);
   return { path: 'M ' + path.map(pair => pair.join(' ')).join(' L '), badgeX, badgeY };
@@ -1374,6 +1405,18 @@ export function buildClusterBranchScene(
   const cards: ClusterBranchScene['cards'] = [];
   const cardById = new Map<string, ClusterBranchScene['cards'][number]>();
   const tiers = [...byTier.keys()].sort((a, b) => a - b);
+
+  // Keep siblings together and preserve the order of parallel families.
+  // Sorting every generation by name braids unrelated lines after David.
+  // Only rank within a level. The order of names in each Gospel is canonical
+  // and is handled separately above.
+  const positions = new Map<string, number>();
+  for (const tier of tiers) {
+    const level = byTier.get(tier)!;
+    const source = (p: Person) => positions.get(p.father ?? '') ?? positions.get(p.mother ?? '') ?? 0;
+    level.sort((a, b) => source(a) - source(b));
+    level.forEach((p, index) => positions.set(p.id, index));
+  }
   let order = 1;
 
   if (stageMode === 'landscape') {
@@ -1434,6 +1477,7 @@ export function buildClusterBranchScene(
   }
 
   const edges: ClusterBranchEdge[] = [];
+  const tracks: BranchTrack[] = [];
   const usedBadges: Array<{ x: number; y: number }> = [];
   const placeEdgeBadge = (ix: number, iy: number): { x: number; y: number } => {
     let bx = ix;
@@ -1464,7 +1508,7 @@ export function buildClusterBranchScene(
       ) ?? null;
 
       const { path, badgeX: idealX, badgeY: idealY } = routeBranchLink(
-        cards, from, to, stageMode === 'landscape', role,
+        cards, from, to, stageMode === 'landscape', role, tracks,
       );
       const pos = rel && members.length <= 28 ? placeEdgeBadge(idealX, idealY) : { x: idealX, y: idealY };
       edges.push({
@@ -1491,7 +1535,7 @@ export function buildClusterBranchScene(
       toId: relation.to,
       role: 'legal',
       relation,
-      ...routeBranchLink(cards, from, to, stageMode === 'landscape', 'legal'),
+      ...routeBranchLink(cards, from, to, stageMode === 'landscape', 'legal', tracks),
     });
   }
 

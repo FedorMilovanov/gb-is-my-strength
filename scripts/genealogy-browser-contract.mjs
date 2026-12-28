@@ -2092,6 +2092,8 @@ async function assertSceneNavigator(page, baseUrl, label) {
   assert.equal(await page.locator('[data-g09-evidence="disputed"]').count(), 1);
   assert.match(await page.locator('[data-g09-card="mary"] [data-g09-card-note]').textContent(), /Илий · спорная связь/);
   assert.match(await page.locator('[data-g09-card="jesus"] [data-g09-card-note]').textContent(), /Иосиф · по закону/);
+  assert.match(await page.locator('[data-g09-card="jesus"]').getAttribute('aria-label'),
+    /Иосиф \(Обручник\) · по закону/, 'Accessible name must distinguish Joseph from other namesakes');
   assert.equal(await page.locator('[data-g09-card-note]').evaluateAll(nodes =>
     nodes.every(node => node.getBBox().width + 16 <= node.parentElement.querySelector('rect').getBBox().width)), true);
   await page.goBack();
@@ -3150,6 +3152,31 @@ async function assertSpatialAtlasBrowserContract(browser, baseUrl, browserName =
     } finally {
       await ctx.close();
     }
+  }
+
+  // The global theme control used to intercept the right edge of Graph
+  // on short phones and the middle of Back on portrait tablets.
+  for (const viewport of [{ width: 568, height: 320 }, { width: 768, height: 1024 }]) {
+    const page = await browser.newPage({ viewport, hasTouch: true, reducedMotion: reducedMotionMode });
+    try {
+      await page.goto(baseUrl + '/rodosloviye/?cluster=abraham-descendants', { waitUntil: 'load' });
+      await page.locator('[data-g09-family-extent]').waitFor();
+      await page.evaluate(() => document.fonts.ready);
+      for (const extent of ['family', 'full']) {
+        const label = browserName + ' ' + viewport.width + ' ' + extent;
+        await assertVisibleGlobalControlsClear(page, label);
+        const misses = await page.locator('.g09-topbar button').evaluateAll(nodes => nodes.filter(node => {
+          const r = node.getBoundingClientRect();
+          return r.width < 44 || r.height < 44 || [0.12, 0.5, 0.88].some(u => [0.12, 0.5, 0.88].some(v =>
+            !node.contains(document.elementFromPoint(r.left + u * r.width, r.top + v * r.height))));
+        }).map(node => node.textContent));
+        assert.deepEqual(misses, [], label + ' toolbar has undersized or occluded touch controls');
+        if (extent === 'family') {
+          await page.locator('[data-g09-family-extent]').tap();
+          await page.locator('[data-g09-card="mary"]').waitFor({ state: 'attached' });
+        }
+      }
+    } finally { await page.close(); }
   }
 
   // 3. Short Landscape 844x390: horizontal timeline + pointer-pan + negative hit-node drag + jump-to-Jesus legal spine

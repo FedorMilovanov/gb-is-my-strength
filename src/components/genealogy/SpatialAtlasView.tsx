@@ -605,15 +605,23 @@ export function SpatialAtlasView({
   // A large branch is re-painted while panning. Index the source notes
   // once per scene, independently of camera updates.
   const branchNotes = useMemo(() => {
-    const notes = new Map<string, string>();
+    const notes = new Map<string, { label: string; caption?: string }>();
     if (!branchScene || branchScene.mode !== 'grid') return notes;
     const names = new Map(branchScene.cards.map(card => [card.person.id, card.person.name.ru]));
     for (const edge of branchScene.edges) {
       const evidence = edge.relation?.evidence;
-      if (edge.role === 'legal') notes.set(edge.toId, `${names.get(edge.fromId)} · по закону`);
-      else if (evidence?.confidence === 'disputed') notes.set(edge.toId, `${names.get(edge.fromId)} · спорная связь`);
-      else if (!notes.has(edge.toId) && evidence?.refsStatus === 'relation-level-review-pending') {
-        notes.set(edge.toId, 'Ссылки проверяются');
+      const parent = names.get(edge.fromId);
+      if (edge.role === 'legal' && parent) {
+        // Keep the relationship visible on narrow cards, with the full
+        // disambiguated name available to assistive technology.
+        notes.set(edge.toId, {
+          label: `${parent} · по закону`,
+          caption: `${parent.split(' (')[0]} · по закону`,
+        });
+      } else if (evidence?.confidence === 'disputed') {
+        notes.set(edge.toId, { label: `${parent} · спорная связь` });
+      } else if (!notes.has(edge.toId) && evidence?.refsStatus === 'relation-level-review-pending') {
+        notes.set(edge.toId, { label: 'Ссылки проверяются' });
       }
     }
     return notes;
@@ -3651,7 +3659,7 @@ export function SpatialAtlasView({
                         aria-current={centeredId === card.person.id ? 'location' : undefined}
                         role="button"
                         tabIndex={0}
-                        aria-label={`${cardTitle} (${card.ref ?? card.person.ref})${note ? ' · ' + note : ''} — открыть сведения`}
+                        aria-label={`${cardTitle} (${card.ref ?? card.person.ref})${note ? ' · ' + note.label : ''} — открыть сведения`}
                         onClick={e =>
                           handleOpenPerson(card.person, `[data-g09-card="${card.person.id}"]`, e.currentTarget)
                         }
@@ -3693,7 +3701,7 @@ export function SpatialAtlasView({
                         {note && (
                           <text x={card.x + 11} y={card.y + 57} fontSize="11.5" fontStyle="italic"
                             data-g09-card-note="" fill={palette.ink}>
-                            {note}
+                            {note.caption ?? note.label}
                           </text>
                         )}
                       </g>
