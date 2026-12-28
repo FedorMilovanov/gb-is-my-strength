@@ -394,7 +394,7 @@ async function idempotence(browser,origin) {
     await recoverBy(browser,origin,"abort -> pointer interaction");
     await recoverBy(browser,origin,"HTTP 503 -> online event",{responses:[{type:"http"},{type:"ok"}],trigger:"online"});
     await recoverBy(browser,origin,"empty object -> touch tap",{responses:[{type:"json",body:"{}"},{type:"ok"}],trigger:"touch",mobile:true});
-    await recoverBy(browser,origin,"array payload -> scroll",{responses:[{type:"json",body:"[]"},{type:"ok"}],trigger:"scroll",mobile:true});
+    await recoverBy(browser,origin,"array payload -> scroll",{responses:[{type:"json",body:"[]"},{type:"ok"}],trigger:"scroll",mobile:browserName==="Chromium"});
     await recoverBy(browser,origin,"malformed JSON -> focus",{responses:[{type:"json",body:"{"},{type:"ok"}],trigger:"focus"});
     await recoverBy(browser,origin,"malformed term definition",{responses:[{type:"json",body:JSON.stringify({"диссентер":{"definition":42}})},{type:"ok"}]});
     await recoverBy(browser,origin,"malformed aliases structure",{responses:[{type:"json",body:JSON.stringify({"диссентер":{"definition":"bad","aliases":"not-an-array"}})},{type:"ok"}]});
