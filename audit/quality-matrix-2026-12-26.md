@@ -46,6 +46,31 @@ Each was then classified the way 2.5.8 actually works:
 Zero of them fail all three routes of the criterion. The measured matrix is
 clean; a report that stopped at "small targets found" would have been wrong.
 
+## Third slice — six more routes, same two viewports
+
+`/app/`, `/journal/`, `/konfessii/`, `/hard-texts/`, `/biografii/`,
+`/bible-history-archaeology/` at 768 and 1024, same checks:
+
+| Width | Route | Status | Load | Overflow | Controls | Small | AA 2.5.8 failures |
+|---|---|---|---|---|---|---|---|
+| 768 | `/app/` | 200 | 194 ms | 0 | 9 | 0 | 0 |
+| 768 | `/journal/` | 200 | 145 ms | 0 | 16 | 0 | 0 |
+| 768 | `/konfessii/` | 200 | 123 ms | 0 | 9 | 0 | 0 |
+| 768 | `/hard-texts/` | 200 | 401 ms | 0 | 39 | 5 | 0 |
+| 768 | `/biografii/` | 200 | 390 ms | 0 | 52 | 0 | 0 |
+| 768 | `/bible-history-archaeology/` | 200 | 230 ms | 0 | 21 | 6 | 0 |
+| 1024 | `/app/` | 200 | 129 ms | 0 | 9 | 0 | 0 |
+| 1024 | `/journal/` | 200 | 199 ms | 0 | 13 | 0 | 0 |
+| 1024 | `/konfessii/` | 200 | 118 ms | 0 | 6 | 0 | 0 |
+| 1024 | `/hard-texts/` | 200 | 372 ms | 0 | 36 | 5 | 0 |
+| 1024 | `/biografii/` | 200 | 389 ms | 0 | 53 | 5 | 0 |
+| 1024 | `/bible-history-archaeology/` | 200 | 248 ms | 0 | 21 | 11 | 0 |
+
+Coverage is now 12 routes × 2 viewports = 24 combinations, all 200, no overflow,
+no page errors, and zero 2.5.8 failures after the same size/inline/spacing
+classification. The "small" counters are the inline citation and archive links
+those pages carry, not controls.
+
 ## Second slice — GB's internal 44 px floor at 390 px
 
 WCAG AA asks for 24 px, and the matrix above shows AA passing everywhere. GB's
