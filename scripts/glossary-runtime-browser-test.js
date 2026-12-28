@@ -231,51 +231,87 @@ async function glossaryRecoveryAssertions(browser, origin, failure) {
   const context = await browser.newContext();
   const page = await context.newPage();
   let dictionaryRequests = 0;
+  let releaseInitial;
+  let initialStartedResolve;
+  const initialStarted = new Promise(resolve => { initialStartedResolve = resolve; });
+  let releaseRetry;
+  let retryStartedResolve;
+  const retryStarted = new Promise(resolve => { retryStartedResolve = resolve; });
   await page.route("**/data/glossary.json", async (route) => {
     dictionaryRequests += 1;
     if (dictionaryRequests === 1) {
-      if (failure === "empty" || failure === "array" || failure === "malformed") {
+      if (failure === "inflight-abort") {
+        const waitForFailure = new Promise(resolve => { releaseInitial = resolve; });
+        initialStartedResolve();
+        await waitForFailure;
+        await route.abort("failed");
+      } else if (failure === "abort") {
+        await route.abort("failed");
+      } else if (failure === "empty" || failure === "array" || failure === "malformed") {
         await route.fulfill({
           status: 200,
           contentType: "application/json",
           body: failure === "empty" ? "{}" : failure === "array" ? "[]" : "{"
         });
       } else {
-        await route.fulfill({
-          status: 503,
-          contentType: "application/json",
-          body: JSON.stringify({ temporary: "unavailable" })
-        });
+        await route.fulfill({ status: 503, contentType: "application/json", body: "temporary" });
       }
       return;
+    }
+    if (dictionaryRequests === 2) {
+      const waitForRelease = new Promise(resolve => { releaseRetry = resolve; });
+      retryStartedResolve();
+      await waitForRelease;
     }
     await route.continue();
   });
 
   try {
-    await page.goto(`${origin}/fixture/`, { waitUntil: "networkidle" });
+    await page.goto(`${origin}/fixture/`, { waitUntil: failure === "inflight-abort" ? "domcontentloaded" : "networkidle" });
+    if (failure === "inflight-abort") await initialStarted;
     assert.equal(dictionaryRequests, 1, `${failure}: initial dictionary response must be observed exactly once`);
     assert.equal(await page.locator("#first .gterm").count(), 0,
       `${failure}: unavailable or invalid data must not partially hydrate prose`);
     assert.equal(await page.evaluate(() => Boolean(window.__gbGlossaryRuntime.dict)), false,
       `${failure}: invalid, empty, or unavailable data must not be committed as loaded runtime state`);
 
-    await page.evaluate(async () => {
+    if (failure === "http") {
+      await page.evaluate(() => {
+        window.__glossaryOnlineEvents = 0;
+        window.addEventListener("online", () => { window.__glossaryOnlineEvents += 1; });
+      });
+      await context.setOffline(true);
+      await context.setOffline(false);
+      await page.waitForFunction(() => window.__glossaryOnlineEvents > 0, { timeout: 5000 });
+    } else {
+      await page.locator("#first").hover();
+      if (failure === "inflight-abort") releaseInitial();
+    }
+
+    await new Promise((resolve, reject) => {
+      const timer = setTimeout(() => reject(new Error(`${failure}: user recovery signal did not start a retry`)), 5000);
+      retryStarted.then(() => { clearTimeout(timer); resolve(); }, reject);
+    });
+    await page.evaluate(() => {
       const root = document.querySelector("article");
-      await Promise.all([
+      window.__glossaryConcurrentHydrations = Promise.all([
         window.SiteUtils.hydrateGlossaryTerms(root),
         window.SiteUtils.hydrateGlossaryTerms(root)
       ]);
     });
-
     assert.equal(dictionaryRequests, 2,
-      `${failure}: later hydration must retry once and concurrent callers must share the request`);
+      `${failure}: pointer/online recovery must start exactly one request shared by concurrent callers`);
+
+    releaseRetry();
+    await page.waitForFunction(() => Boolean(window.__gbGlossaryRuntime.dict));
+    await page.evaluate(() => window.__glossaryConcurrentHydrations);
     assert.equal(await page.locator("#first .gterm[data-tooltip-ready='1']").count(), 1,
       `${failure}: recovered glossary data must hydrate and initialize the prose term`);
-    assert.equal(await page.evaluate(() => Boolean(window.__gbGlossaryRuntime.dict)), true,
-      `${failure}: recovered dictionary must become the shared runtime state`);
-    console.log(`Glossary recovery (${failure}) passed: failed or empty data retries once and concurrent hydration shares the retry.`);
+    assert.equal(dictionaryRequests, 2, `${failure}: successful recovery must not start a duplicate request`);
+    console.log(`Glossary recovery (${failure}) passed: real interaction/network recovery retries once; concurrent callers share it.`);
   } finally {
+    releaseInitial?.();
+    releaseRetry?.();
     await context.close();
   }
 }
@@ -504,6 +540,8 @@ async function portalAssertions(browser, origin, modern, mobile) {
       "all hydrated terms must enter the shared tooltip initializer"
     );
 
+    await glossaryRecoveryAssertions(browser, origin, "abort");
+    await glossaryRecoveryAssertions(browser, origin, "inflight-abort");
     await glossaryRecoveryAssertions(browser, origin, "http");
     await glossaryRecoveryAssertions(browser, origin, "empty");
     await glossaryRecoveryAssertions(browser, origin, "array");
