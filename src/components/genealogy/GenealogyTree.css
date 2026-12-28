@@ -267,14 +267,13 @@ html.dark .genealogy-app {
   .genealogy-app *, .genealogy-app *::before, .genealogy-app *::after { animation: none; transition: none; scroll-behavior: auto; }
 }
 
-.genealogy-details { position: absolute; top: 0; right: 0; bottom: 0; width: min(380px, 100%); }
+/* Site search and theme controls stay fixed as the document scrolls.
+   Keep the drawers and their close targets in that same coordinate space. */
+.genealogy-details { position: fixed; top: 0; right: 0; bottom: 0; width: min(380px, 100%); }
 /* Classic drawers share the top right corner with the site search and theme
    controls. Spatial drawers already start below their measured toolbar. */
 @media (min-width: 640px) {
   .genealogy-app[data-genealogy-atlas-mode="classic"] :is(.genealogy-details, .genealogy-relation-details) {
-    /* Keep the same coordinate system as the fixed site controls even when
-       the graph is partially scrolled out of the viewport. */
-    position: fixed;
     top: calc(60px + env(safe-area-inset-top, 0px));
   }
 }
@@ -442,7 +441,7 @@ html.dark .genealogy-app {
 
 
 .genealogy-relation-details {
-  position: absolute;
+  position: fixed;
   top: 0;
   right: 0;
   bottom: 0;

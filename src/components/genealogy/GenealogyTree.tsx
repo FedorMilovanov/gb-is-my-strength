@@ -105,7 +105,7 @@ class GenealogyErrorBoundary extends Component<{ children: ReactNode }, Genealog
 
 function GenealogyTreeContent({ persons, eras, relations = [] }: GenealogyTreeProps) {
   const treeRoot = useRef<HTMLDivElement | null>(null);
-  const rfInstance = useRef<ReactFlowInstance | null>(null);
+  const [rfInstance, setRfInstance] = useState<ReactFlowInstance | null>(null);
   const [search, setSearch] = useState('');
   const [searchSelectionId, setSearchSelectionId] = useState<string | null>(null);
   const [searchCursor, setSearchCursor] = useState(-1);
@@ -145,6 +145,8 @@ function GenealogyTreeContent({ persons, eras, relations = [] }: GenealogyTreePr
     setKeyboardTarget(null);
     setSpatialNavTarget(null);
     setTourIndex(-1);
+    setRfInstance(null);
+    setCanvasSize({ width: 0, height: 0 });
     setAtlasMode(nextMode);
     if (typeof window !== 'undefined') {
       const url = new URL(window.location.href);
@@ -233,25 +235,27 @@ function GenealogyTreeContent({ persons, eras, relations = [] }: GenealogyTreePr
     return () => {
       observer.disconnect();
       if (resizeFrame !== null) cancelAnimationFrame(resizeFrame);
-      rfInstance.current = null;
       motion.removeEventListener('change', updateMotion);
     };
   }, [atlasMode]);
 
   const fitOverview = useCallback(() => {
     const ids = overviewIds(laidNodes);
-    if (!rfInstance.current || !canvasSize.width || !canvasSize.height) return;
+    if (!rfInstance || !canvasSize.width || !canvasSize.height) return;
     const viewport = fitGenealogyView(laidNodes.filter(n => ids.has(n.id)), canvasSize.width, canvasSize.height);
-    void rfInstance.current.setViewport(viewport, { duration: 0 });
-  }, [laidNodes, canvasSize]);
+    void rfInstance.setViewport(viewport, { duration: 0 });
+  }, [laidNodes, canvasSize, rfInstance]);
 
   // Search, filters and resize share one camera decision. In particular, a
   // search that clears an excluding filter must not race a second fit command.
-  const lastFrame = useRef({ width: 0, height: 0, filter: '', searchId: null as string | null });
+  // onInit is deferred by ReactFlow. A size observation can win that race,
+  // so both the instance and the dimensions must participate in this effect.
+  const lastFrame = useRef<{ width: number; height: number; filter: string; searchId: string | null } | null>(null);
   useEffect(() => {
-    const instance = rfInstance.current;
-    if (!instance || !canvasSize.width || !canvasSize.height) return;
-    const before = lastFrame.current;
+    const instance = rfInstance;
+    if (!instance) { lastFrame.current = null; return; }
+    if (!canvasSize.width || !canvasSize.height) return;
+    const before = lastFrame.current ?? { width: 0, height: 0, filter: '', searchId: null };
     const resized = before.width !== canvasSize.width || before.height !== canvasSize.height;
     const filterChanged = before.filter !== showLineage;
     const searchId = searchMatch?.id ?? null;
@@ -270,7 +274,7 @@ function GenealogyTreeContent({ persons, eras, relations = [] }: GenealogyTreePr
         y: current.y + (canvasSize.height - before.height) / 2 }, { duration: 0 });
     }
     lastFrame.current = { ...canvasSize, filter: showLineage, searchId };
-  }, [canvasSize, showLineage, searchMatch, laidNodes, fitOverview]);
+  }, [rfInstance, canvasSize, showLineage, searchMatch, laidNodes, fitOverview]);
 
   const worldExtent = useMemo<[[number, number], [number, number]]>(() => [
     [bounds.x - 300, bounds.y - 300],
@@ -447,9 +451,9 @@ function GenealogyTreeContent({ persons, eras, relations = [] }: GenealogyTreePr
   // ── Helpers ──
   const focusPerson = useCallback((id: string, zoom?: number, duration = 500) => {
     const n = laidNodes.find(n => n.id === id);
-    if (n && rfInstance.current) rfInstance.current.setCenter(n.position.x + NODE_W / 2, n.position.y + NODE_H / 2, { zoom: zoom ?? 1.0, duration: reducedMotion ? 0 : duration });
+    if (n && rfInstance) rfInstance.setCenter(n.position.x + NODE_W / 2, n.position.y + NODE_H / 2, { zoom: zoom ?? 1.0, duration: reducedMotion ? 0 : duration });
     setActiveId(id);
-  }, [laidNodes, reducedMotion]);
+  }, [laidNodes, reducedMotion, rfInstance]);
 
   const onNodeClick = useCallback((_evt: React.MouseEvent, node: Node) => {
     setSelectedRelation(null);
@@ -647,7 +651,7 @@ function GenealogyTreeContent({ persons, eras, relations = [] }: GenealogyTreePr
   });
   const focusEra = (eraId: string) => {
     const members = laidNodes.filter(n => n.data.era === eraId);
-    if (!members.length || !rfInstance.current) return;
+    if (!members.length || !rfInstance) return;
     setSearch(''); setSearchSelectionId(null); setSearchCursor(-1); setSelected(null); setSelectedRelation(null); setRelationReturnFocusId(null); setActiveId(null); setTourIndex(-1);
     const first = [...members].sort((a, b) => a.position.y - b.position.y)[0];
     focusPerson(first.id, 1, 0);
@@ -832,7 +836,7 @@ function GenealogyTreeContent({ persons, eras, relations = [] }: GenealogyTreePr
           nodes={flowNodes} onNodesChange={onNodesChange} edges={displayEdges} edgeTypes={GENEALOGY_EDGE_TYPES}
           onNodeClick={onNodeClick} onPaneClick={onPaneClick}
           onEdgeClick={onEdgeClick}
-          onInit={inst => { rfInstance.current = inst; fitOverview(); }}
+          onInit={setRfInstance}
           onMoveEnd={(_event, viewport) => setCamera(current => current.x === viewport.x && current.y === viewport.y && current.zoom === viewport.zoom ? current : viewport)}
           defaultViewport={{ x: 0, y: 0, zoom: 0.04 }}
           minZoom={MIN_ZOOM} maxZoom={MAX_ZOOM}
@@ -874,9 +878,9 @@ function GenealogyTreeContent({ persons, eras, relations = [] }: GenealogyTreePr
       <div className="genealogy-navigation" role="group" aria-label="Навигация по карте">
         <div>
           <button type="button" data-genealogy-zoom-in className="react-flow__controls-zoomin" aria-label="Приблизить"
-            disabled={camera.zoom >= MAX_ZOOM} onClick={() => void rfInstance.current?.zoomIn({ duration: 0 })}>+</button>
+            disabled={camera.zoom >= MAX_ZOOM} onClick={() => void rfInstance?.zoomIn({ duration: 0 })}>+</button>
           <button type="button" aria-label="Отдалить" disabled={camera.zoom <= MIN_ZOOM}
-            onClick={() => void rfInstance.current?.zoomOut({ duration: 0 })}>−</button>
+            onClick={() => void rfInstance?.zoomOut({ duration: 0 })}>−</button>
           <button type="button" data-genealogy-overview className="react-flow__controls-fitview" onClick={resetView}
             aria-label="Обзор древа" title="Обзор древа"><FitViewIcon /></button>
           <button type="button" className="genealogy-minimap-toggle" onClick={() => setShowMiniMap(v => !v)}

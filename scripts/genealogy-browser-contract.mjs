@@ -1073,13 +1073,13 @@ async function assertDrawerCloseHit(button) {
   const missed = await measure();
   assert.deepEqual(missed, [], 'Drawer close button is covered: ' + JSON.stringify(missed));
   const page = button.page();
-  if (page.viewportSize().width >= 640) {
-    // At 52px of page scroll the old absolute drawer put its close target
-    // directly under the fixed search button. No trial click to auto-scroll it away.
+  // No trial click here. The old absolute close target slipped behind
+  // site search after 52px on desktop and off screen on small phones.
+  for (const offset of page.viewportSize().width >= 640 ? [52, 136] : [220]) {
     const before = await page.evaluate(() => window.scrollY);
     try {
-      await page.evaluate(() => window.scrollTo({ top: 52, behavior: 'instant' }));
-      await page.waitForFunction(() => Math.abs(window.scrollY - 52) < 1, null, { timeout: 2500 });
+      await page.evaluate(top => window.scrollTo({ top, behavior: 'instant' }), offset);
+      await page.waitForFunction(top => Math.abs(window.scrollY - top) < 1, offset, { timeout: 2500 });
       const scrolled = await measure();
       assert.deepEqual(scrolled, [], 'Scrolled close button is covered: ' + JSON.stringify(scrolled));
     } finally {
@@ -1406,6 +1406,16 @@ async function assertAtlasNavigation(page, viewport, screenshotPrefix) {
   await waitForAtlasChromeStable(page);
   const overview = await measurePersonViewport(page);
   assert.deepEqual([...overview.visibleIds].sort(), ['adam', 'noah', 'abram', 'david', 'jesus'].sort(), 'Initial L0 must show every story anchor');
+  if (viewport.width === 320) {
+    // A remount at the very same dimensions still needs a fresh camera.
+    await app.locator('[data-genealogy-atlas-toggle]').click();
+    await app.locator('[data-g09-exit-spatial]').click();
+    await app.locator('.react-flow__node .genealogy-node').first().waitFor({ state: 'attached' });
+    await waitForViewportStable(page);
+    const remount = await measurePersonViewport(page);
+    assert.deepEqual([...remount.visibleIds].sort(), [...overview.visibleIds].sort(),
+      'Classic anchors after returning from the atlas: ' + remount.transform);
+  }
   const storyAnchorGeometry = await app.evaluate(() => {
     const ids = ['adam', 'noah', 'abram', 'david', 'jesus'];
     return ids.map(id => {
@@ -1961,6 +1971,7 @@ async function assertFamilyPaths(page, baseUrl, label) {
   const steps = panel.locator('[data-path-kind]');
   const open = async id => {
     await page.goto(baseUrl + '/rodosloviye/?person=' + id, { waitUntil: 'load' });
+    await assertDrawerCloseHit(page.getByRole('button', { name: 'Закрыть панель', exact: true }));
     await panel.locator('summary').click();
     await choices.waitFor();
     const options = await choices.locator('option').allTextContents();
@@ -2022,6 +2033,7 @@ async function assertFamilyPaths(page, baseUrl, label) {
   assert.match(await steps.textContent(), /Юридическая связь/);
   await steps.click();
   await page.locator('[data-genealogy-relation-details]').waitFor({ state: 'visible' });
+  await assertDrawerCloseHit(page.getByRole('button', { name: 'Закрыть сведения о связи', exact: true }));
 }
 
 async function assertSpatialAtlasBrowserContract(browser, baseUrl, browserName = 'chromium') {
