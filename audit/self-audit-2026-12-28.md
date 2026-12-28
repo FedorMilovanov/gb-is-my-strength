@@ -1,0 +1,152 @@
+# Self-audit of the Wave II lane, and the state of the repository (2026-12-28, 14:00–15:00 UTC)
+
+Everything below was re-measured in this session against the current tree. Where
+a number repeats an earlier document, the earlier document is cited; where it was
+not re-measured, it says so.
+
+## 1. What the repository actually looks like right now
+
+| Fact | Value |
+|---|---|
+| `origin/main` | `2c0a9bb7c` — unchanged since 2026-12-28T11:40Z |
+| Net change on `main` since my last full verification (`fc872aa77`) | 10 files, 1091 insertions |
+| Lane HEAD | `c84df7ac3` (rebased-on/merged-with `2c0a9bb7c`) |
+| Lane product diff | 4 one-line changes + 3 contract scripts |
+| `strangler:build:production-like` on `main` | exit 0 |
+| `strangler:build:production-like` on the lane | exit 0 |
+| Open PRs | 19, of which 8 are drafts |
+
+There is no large audit wave on `main` that I can detect: one audit document was
+added in the last three days (`audit/core-runtime-adversarial-2026-12-20.md`).
+Substantial unmerged work does exist on branches without PRs — `arena/a5fb5b75`
+(83 files), `arena/a9995426` (80 files), `arena/cc70cc23` (38 files). None of them
+touches the four shared-chrome files, and none contains the share-button fix, so
+they neither collide with this lane nor make it redundant.
+
+## 2. The defect was re-proven today, not recalled
+
+Built `main` at `2c0a9bb7c`, served it, and drove WebKit at 390×844 with
+`hasTouch`:
+
+```
+FAIL  webkit mobile-touch /rodosloviye/: touch target 36x36 >= 44x44
+OK    webkit desktop-fine /rodosloviye/: desktop geometry unchanged at 36x36
+```
+
+The dead rule is still in `main`'s `css/site.css`
+(`@media (pointer:coarse){.ss-btn{width:40px;height:40px}}`), the base geometry is
+still `36px`, and no other lane has fixed it. Built the lane at `c84df7ac3` the
+same way:
+
+```
+OK    webkit mobile-touch /rodosloviye/: touch target 44x44 >= 44x44
+OK    webkit desktop-fine /rodosloviye/: desktop geometry unchanged at 36x36
+[share-touch-target] PASS
+```
+
+`dist/css/site.css` hashes to `cb37f614` and `dist/index.html` requests
+`site.css?v=cb37f614`, so the cache-bust points at the content it was derived from.
+
+## 3. Sweep for the same bug class across the whole stylesheet set
+
+The bug was a shape, not a typo: **a coarse-pointer rule whose selector loses to a
+more specific base rule**. I inventoried every coarse size rule in the built CSS —
+17 rules across `site.css`, `mobile-hotfix.css` and `tts-download-notice.css` — and
+attacked them two ways.
+
+**Browser sweep.** Every coarse rule that is reachable without interaction, on
+`/`, `/rodosloviye/`, `/articles/dzhon-gill-chast-2-uchenyi/`, `/map/`, `/karty/`,
+`/izbrannoe/`, `/journal/`, `/app/` at 390×844 touch: all take effect. The share
+popup is invisible to this sweep because it only exists after a text selection,
+which is exactly why the original bug survived so long.
+
+**Specificity sweep.** A static pass flagged three candidates, including
+`body.nagornaya-page .bar-icon-btn { width: 38px }` (specificity 21) beating the
+coarse `.bar-icon-btn { width: 44px }` (10). Measured in the browser on
+`/nagornaya/chast-1/` and `/nagornaya/chast-2/`: `.bar-icon-btn` is `44x44` and
+`.btoc-close` is `44x44` anyway, because `mobile-hotfix.css` sets
+`min-width:44px!important;min-height:44px!important`. The `width` declaration loses;
+the geometry does not. **No second live instance of the bug class was found.**
+
+That is worth stating precisely: the share popup was the only coarse rule with no
+`!important` floor to fall back on, competing against an ID-scoped base rule. One
+rule, one real defect.
+
+## 4. Why the lane still cannot land — re-verified, not assumed
+
+`guard` remains the only red check on PR #2613 (41 pass / 2 skip / 1 fail), and it
+still names `sw.js`:
+
+```
+Lane collision guard failed: an earlier active same-repository PR owns overlapping exclusive file(s).
+PR #2575 — fix(reader): restore accessible shared Reader settings touch targets   - sw.js
+PR #2591 — fix(nagornaya): keyboard-operable footnote popover markers (refs #2548) - sw.js
+```
+
+I tried to engineer around it and the attempt is worth recording as a dead end:
+
+- **Move the fix to JS instead of CSS?** `sw.js` precaches 23 JS entries as well as
+  11 CSS entries, and `scripts/asset-revision-consistency-test.mjs` requires
+  `sw.js` and `src/lib/asset-version.js` to carry the current content hash of every
+  governed asset. Any asset edit, in any language, lands in `sw.js`.
+- **Skip the `sw.js` bump?** `asset-revision-consistency` then reports the three
+  authorities out of concordance, and that check is green today precisely because
+  they agree.
+
+So the dependency is structural: the lane must wait, and the guard is doing its job.
+Current queue state, measured: `guard` passes for #2575, #2580 and the dependabot
+lanes that do not touch shared chrome; it fails for #2613, #2591, #2582, #2563,
+#2404.
+
+## 5. Honest weaknesses in my own work
+
+1. **The PR is two orders of magnitude larger than the fix.** #2613 is 165 files,
+   +20 176/−4, of which 99 files are audit artefacts, for a four-line product change.
+   The body says the tail can be split out; saying it is not the same as doing it,
+   and a reviewer with 165 files will not find the four lines that matter.
+2. **The three contracts protect nothing automatically.** They are not wired into a
+   workflow, so they run only when someone remembers to run them. Until they gate
+   CI, their value is latent. The share contract must land *with* the fix (it is red
+   on `main` by design); the route matrix and atlas contract pass on `main` today and
+   could be wired immediately.
+3. **I already published one wrong claim in this session** — that `.gitattributes`
+   could exempt the audit captures — and had to retract it in public. The rest of the
+   numbers in `audit/post-merge-verification-2026-12-28.md` were re-measured above and
+   hold, but that mistake is the right reason to distrust any claim of mine that has
+   not been re-measured.
+4. **The evidence trail has duplicated pixels.** `audit/evidence` holds 113 PNGs,
+   26.9 MB, of which 80 are unique: 33 copies waste 7.5 MB. I did **not** delete
+   them, because identical pixels do not mean identical evidence — `main-390-webkit.png`
+   and `cmp-mobile-upper-right-vs-candidate-390.png` are the same image making two
+   different arguments, and silently collapsing them would falsify the record. The
+   duplicate-heavy pattern is still a fair criticism of how I captured evidence.
+
+## 6. What should happen next, in order
+
+**P0 — release `sw.js` (owner decision, one line either way).** Merge #2575 (green
+draft since 2026-12-16, 41 pass), or add `superseded by #2613` to its body, or rebase
+#2591 out of the way. That single action unblocks both #2613 and #2591.
+
+**P1 — wire the contracts.** Route matrix and atlas contract first: both pass on
+`main` now. Share contract together with the fix, never before it.
+
+**P2 — split #2613.** Four lines and three scripts in one PR; the audit tail in
+another. This needs either a second branch (owner's call, since this session is
+pinned to one branch) or a squash that keeps the tail out.
+
+**P3 — evidence hygiene.** Decide whether 26.9 MB of screenshots belong in git at
+all, and whether the duplicated captures should be kept as distinct arguments or
+collapsed.
+
+**P4 — the owner-decision defects that are not mine to change:** atlas M-1/M-2,
+genealogy G-1 (P2)/G-2/G-3, and the 32×32 card arrows.
+
+## 7. Question back to the owner
+
+You said an audit ran and made many changes. `main` has not moved since
+2026-12-28T11:40Z (`2c0a9bb7c`), so either those changes are on the unmerged
+branches listed in §1 (which have no PRs and therefore cannot be reviewed or
+landed), or they are in a different repository or session. If it is the former,
+the next step is opening PRs for `arena/a5fb5b75`, `arena/a9995426` and
+`arena/cc70cc23` — and every one of them that needs a cache-bust will join the same
+`sw.js` queue as this lane.
