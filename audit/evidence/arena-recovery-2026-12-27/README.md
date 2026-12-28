@@ -26,7 +26,9 @@ live deployment remain pending owner disposition and remote verification.
 PR #2613 head `1f4e4bb593bf4749f843c283053a1c3be200a081` was checked directly; its
 three contract blobs matched the tested originals. The handoff patch is
 `audit/patches/pr2613-browser-contract-hardening.patch`; it applies cleanly to that
-head and does not change product CSS.
+head and does not change product CSS. Its empty context rows are written without a
+trailing indicator space so the repository-wide whitespace gate remains intact;
+`git apply --check` and byte-for-byte comparisons were rerun after that normalization.
 
 The original popup contract returned exit 0 / PASS when WebKit could not launch.
 The hardened contract returned exit 1 / no PASS with only 2/4 combinations measured.

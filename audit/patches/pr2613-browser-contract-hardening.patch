@@ -16,13 +16,13 @@ diff --git a/scripts/reader-share-touch-target-contract.mjs b/scripts/reader-sha
 -// fix lands will produce a red gate on every PR.
 +// Playwright with at least one engine installed. A requested browser or route
 +// is never silently skipped: incomplete coverage is a failing result.
- 
+
  import assert from 'node:assert/strict';
  import { chromium, webkit } from 'playwright';
 @@ -29,8 +25,10 @@
    .map((x) => x.trim())
    .filter(Boolean);
- 
+
 -// A route with running text we can select without opening any menu.
 -const ROUTES = String(process.env.GB_SHARE_ROUTES || '/rodosloviye/,/articles/dzhon-gill-chast-2-uchenyi/')
 +// This contract owns the legacy popup. Routes using the native reader
@@ -35,7 +35,7 @@ diff --git a/scripts/reader-share-touch-target-contract.mjs b/scripts/reader-sha
 @@ -43,41 +41,58 @@
    { label: 'desktop-fine', width: 1440, height: 900, touch: false },
  ];
- 
+
 +assert.ok(NAMES.length > 0, 'at least one browser must be requested');
 +assert.ok(ROUTES.length > 0, 'at least one route must be requested');
 +
@@ -89,7 +89,7 @@ diff --git a/scripts/reader-share-touch-target-contract.mjs b/scripts/reader-sha
 +    await handle.dispose();
 +  }
  }
- 
+
  const failures = [];
  let assertionsRun = 0;
 +let measuredCombinations = 0;
@@ -98,7 +98,7 @@ diff --git a/scripts/reader-share-touch-target-contract.mjs b/scripts/reader-sha
    if (!ok) failures.push(message);
    console.log(`  ${ok ? 'OK  ' : 'FAIL'} ${message}`);
  }
- 
+
 +const expectedCombinations = NAMES.length * ROUTES.length * VIEWPORTS.length;
  for (const name of NAMES) {
    const engine = BROWSERS[name];
@@ -219,7 +219,7 @@ diff --git a/scripts/reader-share-touch-target-contract.mjs b/scripts/reader-sha
 @@ -157,13 +190,15 @@
    }
  }
- 
+
 -if (assertionsRun === 0) {
 -  console.error('\n[share-touch-target] no browser produced a measurement (set GB_WEBKIT_EXECUTABLE or install an engine)');
 -  process.exitCode = 1;
@@ -250,7 +250,7 @@ diff --git a/scripts/route-target-size-matrix.mjs b/scripts/route-target-size-ma
 +  console.error('[route-matrix] at least one route is required');
 +  process.exit(1);
 +}
- 
+
  const engines = { chromium, webkit };
  const engine = engines[ENGINE];
 @@ -107,8 +111,12 @@
@@ -277,9 +277,9 @@ diff --git a/scripts/route-target-size-matrix.mjs b/scripts/route-target-size-ma
        console.log(
          `${ok ? 'OK  ' : 'FAIL'} ${viewport.width}px ${route} | ${response?.status()} ${loadMs}ms | overflow ${metrics.ovf} | controls ${metrics.controls} | small ${metrics.small} (AA fail ${metrics.aaFailures}) | errors ${errors.length}`,
 @@ -134,6 +142,12 @@
- 
+
  await browser.close();
- 
+
 +const expectedRows = ROUTES.length * VIEWPORTS.length;
 +if (rows.length !== expectedRows) {
 +  process.exitCode = 1;
@@ -299,7 +299,7 @@ diff --git a/scripts/atlas-interaction-contract.mjs b/scripts/atlas-interaction-
 +assert.ok(NAMES.length > 0, 'at least one browser must be requested');
 +
  const STRICT = process.argv.includes('--strict-target-size');
- 
+
  const VIEWPORTS = [
 @@ -38,6 +40,8 @@
  const failures = [];
@@ -307,7 +307,7 @@ diff --git a/scripts/atlas-interaction-contract.mjs b/scripts/atlas-interaction-
  let assertionsRun = 0;
 +let measuredViewports = 0;
 +const expectedViewports = NAMES.length * VIEWPORTS.length;
- 
+
  function check(ok, message) {
    assertionsRun += 1;
 @@ -69,7 +73,7 @@
@@ -322,7 +322,7 @@ diff --git a/scripts/atlas-interaction-contract.mjs b/scripts/atlas-interaction-
 @@ -126,6 +130,7 @@
            };
          });
- 
+
 +        measuredViewports += 1;
          check(graph.count > 0, `${tag}: graph renders ${graph.count} nodes`);
          check(graph.operables === graph.count, `${tag}: every node is a button (${graph.operables}/${graph.count})`);
@@ -330,7 +330,7 @@ diff --git a/scripts/atlas-interaction-contract.mjs b/scripts/atlas-interaction-
 @@ -224,14 +229,14 @@
    }
  }
- 
+
 -if (assertionsRun === 0) {
 -  console.error('\n[atlas-interaction] no browser produced a measurement (set GB_WEBKIT_EXECUTABLE or install an engine)');
 -  process.exitCode = 1;
@@ -350,4 +350,3 @@ diff --git a/scripts/atlas-interaction-contract.mjs b/scripts/atlas-interaction-
 +  if (warnings.length) console.log(`\n[atlas-interaction] PASS with ${warnings.length} owner-decision warning(s) (${measuredViewports}/${expectedViewports} combinations)`);
 +  else console.log(`\n[atlas-interaction] PASS (${measuredViewports}/${expectedViewports} combinations)`);
 +}
-
