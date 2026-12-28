@@ -168,7 +168,8 @@ async function recoverBy(browser,origin,name,options={}) {
       const box=await page.locator("#first").boundingBox();
       await page.touchscreen.tap(box.x+box.width/2,box.y+box.height/2);
     } else if (options.trigger === "scroll") {
-      await page.mouse.wheel(0,520);
+      await page.keyboard.press("PageDown");
+      await page.waitForFunction(()=>window.scrollY>0);
     } else if (options.trigger === "focus") {
       await page.keyboard.press("Tab");
       await page.locator("#first").focus();
@@ -394,7 +395,7 @@ async function idempotence(browser,origin) {
     await recoverBy(browser,origin,"abort -> pointer interaction");
     await recoverBy(browser,origin,"HTTP 503 -> online event",{responses:[{type:"http"},{type:"ok"}],trigger:"online"});
     await recoverBy(browser,origin,"empty object -> touch tap",{responses:[{type:"json",body:"{}"},{type:"ok"}],trigger:"touch",mobile:true});
-    await recoverBy(browser,origin,"array payload -> scroll",{responses:[{type:"json",body:"[]"},{type:"ok"}],trigger:"scroll",mobile:browserName==="Chromium"});
+    await recoverBy(browser,origin,"array payload -> scroll",{responses:[{type:"json",body:"[]"},{type:"ok"}],trigger:"scroll",mobile:true});
     await recoverBy(browser,origin,"malformed JSON -> focus",{responses:[{type:"json",body:"{"},{type:"ok"}],trigger:"focus"});
     await recoverBy(browser,origin,"malformed term definition",{responses:[{type:"json",body:JSON.stringify({"диссентер":{"definition":42}})},{type:"ok"}]});
     await recoverBy(browser,origin,"malformed aliases structure",{responses:[{type:"json",body:JSON.stringify({"диссентер":{"definition":"bad","aliases":"not-an-array"}})},{type:"ok"}]});
