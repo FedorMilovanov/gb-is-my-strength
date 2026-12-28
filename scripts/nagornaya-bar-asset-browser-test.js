@@ -44,7 +44,7 @@ function visible(el) {
   assert(fs.existsSync(path.join(DIST, 'nagornaya/chast-1/index.html')), 'run production-like build first');
   const server = await serve();
   const port = server.address().port;
-  const browser = await chromium.launch({ headless: true });
+  const browser = await chromium.launch({ headless: true, ...(process.env.GB_PLAYWRIGHT_CHROMIUM ? { executablePath: process.env.GB_PLAYWRIGHT_CHROMIUM } : {}) });
   try {
     const page = await browser.newPage({serviceWorkers:'block'});
     await page.route('**/*',r=>r.request().url().startsWith('http://127.0.0.1:'+port+'/')?r.continue():r.abort());
@@ -114,6 +114,38 @@ function visible(el) {
       }
     }
 
+    // Верхняя мобильная панель: триггер меню обязан быть не меньше 44x44 на
+    // каждой странице серии (был 36x30 — ниже стандарта проекта для касаний).
+    const topBarRoutes = ['/nagornaya/', '/nagornaya/chast-1/', '/nagornaya/chast-2/', '/nagornaya/chast-3/', '/nagornaya/chast-4/', '/nagornaya/chast-5/', '/nagornaya/istochniki/', '/nagornaya/nakhodki/'];
+    for (const width of [360, 390]) {
+      await page.setViewportSize({ width, height: 844 });
+      for (const route of topBarRoutes) {
+        await page.goto(`http://127.0.0.1:${port}${route}`, { waitUntil: 'domcontentloaded' });
+        await page.waitForSelector('#menuBtn', { state: 'visible' });
+        await page.waitForTimeout(150);
+        const trigger = await page.evaluate(() => {
+          const btn = document.getElementById('menuBtn');
+          const icon = btn.querySelector('div');
+          const b = btn.getBoundingClientRect();
+          const i = icon.getBoundingClientRect();
+          return {
+            width: Math.round(b.width), height: Math.round(b.height),
+            dx: Math.round((i.left + i.width / 2) - (b.left + b.width / 2)),
+            dy: Math.round((i.top + i.height / 2) - (b.top + b.height / 2)),
+            expanded: btn.getAttribute('aria-expanded'),
+          };
+        });
+        assert(trigger.width >= 44 && trigger.height >= 44, `${route} @ ${width}: menu trigger ${trigger.width}x${trigger.height} < 44x44`);
+        assert(Math.abs(trigger.dx) <= 1 && Math.abs(trigger.dy) <= 1, `${route} @ ${width}: menu glyph off-centre (${trigger.dx},${trigger.dy})`);
+        assert.strictEqual(trigger.expanded, 'false', `${route} @ ${width}: menu starts expanded`);
+        await page.locator('#menuBtn').click();
+        await page.waitForFunction(() => document.getElementById('menuBtn').getAttribute('aria-expanded') === 'true');
+        await page.keyboard.press('Escape');
+        await page.waitForFunction(() => document.getElementById('menuBtn').getAttribute('aria-expanded') === 'false');
+        console.log(`PASS top bar ${route} @ ${width}: menu trigger ${trigger.width}x${trigger.height}, glyph offset ${trigger.dx},${trigger.dy}, opens and Esc-closes`);
+      }
+    }
+
     await page.setViewportSize({ width: 1024, height: 768 });
     await page.goto(`http://127.0.0.1:${port}/nagornaya/chast-1/`, { waitUntil: 'domcontentloaded' });
     await page.waitForTimeout(350);
@@ -130,7 +162,7 @@ function visible(el) {
     // Initial desktop load must bind the *same* mobile controls before
     // the floating controller scans. The page does not reload on resize.
     for (const [name, engine] of [['chromium',chromium],['webkit',webkit]]) {
-      const adaptive=await engine.launch({headless:true});
+      const adaptive=await engine.launch({headless:true,...(process.env.GB_PLAYWRIGHT_CHROMIUM&&engine===chromium?{executablePath:process.env.GB_PLAYWRIGHT_CHROMIUM}:{})});
       try {
         for(let part=1;part<=5;part++){
           const p=await adaptive.newPage({viewport:{width:1024,height:768},serviceWorkers:'block'});
