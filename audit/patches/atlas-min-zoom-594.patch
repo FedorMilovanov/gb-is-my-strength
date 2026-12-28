@@ -1,0 +1,13 @@
+diff --git a/src/runtime/atlas-runtime.js b/src/runtime/atlas-runtime.js
+index 164123776..7290fb80c 100644
+--- a/src/runtime/atlas-runtime.js
++++ b/src/runtime/atlas-runtime.js
+@@ -4,7 +4,7 @@
+ 
+   var DATA_URL = '/data/relations.compiled.json';
+   var DESKTOP_WORLD = Object.freeze({ id: 'desktop', w: 1600, h: 1000, min: 350, max: 2200, padX: 320, padY: 230 });
+-  var COMPACT_WORLD = Object.freeze({ id: 'compact', w: 620, h: 1180, min: 220, max: 850, padX: 100, padY: 100 });
++  var COMPACT_WORLD = Object.freeze({ id: 'compact', w: 620, h: 1180, min: 220, max: 594, padX: 100, padY: 100 });
+   var ALL_KINDS = Object.freeze(['series', 'cluster', 'structure', 'bridge']);
+   var NODE_ID = /^[a-z0-9][a-z0-9_-]{1,119}$/;
+   var GROUP_ID = /^[a-z0-9][a-z0-9_-]{1,119}$/;

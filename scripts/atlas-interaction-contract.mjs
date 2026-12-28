@@ -146,14 +146,19 @@ async function geometry(page) {
 }
 
 function reportTargetSize(stage, report, tag) {
-  const meets = report.minSide >= 24 && report.pairsWithin24 === 0;
-  const message = `${tag} ${stage}: smallest node ${report.minSide} px, ${report.pairsWithin24} pair(s) within 24 px`;
+  // WCAG 2.5.8 is a disjunction: a target passes if it is at least 24x24 CSS px
+  // OR it keeps 24 px of distance from its neighbours. Requiring both — which
+  // this function did — over-states the requirement and would fail a graph that
+  // already complies. Size is the criterion; spacing is reported as context.
+  const meets = report.minSide >= 24;
+  const message = `${tag} ${stage}: smallest node ${report.minSide} px`;
+  const spacing = report.pairsWithin24 > 0 ? `, ${report.pairsWithin24} pair(s) nearer than 24 px` : '';
   if (meets) {
-    check(true, `${message} — 2.5.8 met`);
+    check(true, `${message} — 2.5.8 met${spacing}`);
     return true;
   }
-  if (STRICT) check(false, message);
-  else warn(`${message} — owner decision`);
+  if (STRICT) check(false, `${message}${spacing}`);
+  else warn(`${message}${spacing} — owner decision`);
   return false;
 }
 

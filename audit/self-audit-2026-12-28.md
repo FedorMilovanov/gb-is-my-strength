@@ -296,3 +296,62 @@ baseline reports no stale rows, so the entry stays.
 
 `origin/main` was merged into the lane (10 commits, no conflicts) rather than
 rebased, per the lane rule.
+
+### 8.7 Atlas 2.5.8: what the clamp actually buys, measured, plus a correction
+
+My earlier sentence — "the cheap fix is a minimum-zoom clamp at the cluster
+scale" — was half right and I am correcting it here.
+
+**Correction to the contract first.** WCAG 2.5.8 is a disjunction: a target
+passes if it is at least 24×24 CSS px **or** keeps 24 px of distance from its
+neighbours. The contract required *both*, which over-states the requirement and
+would fail a graph that already complies. `reportTargetSize` now decides on size
+and prints spacing as context. This is a loosening of the gate that is justified
+by the standard, not by convenience — the numbers below show it does not hide the
+real debt.
+
+**Measured on the 390 px profile (WebKit), one number changed at a time.** Only
+`COMPACT_WORLD.max` moves; nothing is rebuilt, the built bundle is patched so the
+measurement is of behaviour, not intent:
+
+```
+compact max   view.w  smallest node   pairs < 24 px   on-screen nodes
+850 (current)   850       16.8 px          81            61/61
+620 (default)   620       23.0 px          25            61/61
+594             594       24.0 px          14            61/61
+560             560       25.5 px          11            61/61
+```
+
+Node size scales as `23 × 620 / view.w`, so the whole question is one number:
+`max: 850` is what allows the 16.8 px floor, and the default 620 sits 1 px under
+the floor itself.
+
+**The clamp passes the whole contract.** With `max: 594` on a patched copy of the
+built site:
+
+```
+OK  mobile overview:          smallest node 24 px — 2.5.8 met, 14 pairs nearer than 24 px
+OK  mobile one step in:       smallest node 36.2 px — 2.5.8 met
+OK  mobile zoom-out floor:    smallest node 24 px — 2.5.8 met, 14 pairs nearer than 24 px
+OK  mobile: zoom-out is clamped (24 px at overview, unchanged after one more step)
+OK  mobile: the fit control restores the overview (24 px -> 24 px)
+OK  desktop overview:         37.7 px — 2.5.8 met
+```
+
+Zero owner warnings, exit 0. Cost, measured: the initial view is framed 594 wide
+instead of 620, so the right edge is cropped by 26 world units (4.2 %) — every
+one of the 61 nodes is still on screen at load, so the cost is framing, not
+reachability. The patch is `audit/patches/atlas-min-zoom-594.patch` (one line in
+`src/runtime/atlas-runtime.js`, applies cleanly, **not applied here**: the zoom
+range a reader gets is a design decision, not mine to make).
+
+Two facts the owner should weigh:
+
+1. `max: 594` does not remove zoom-out convenience — it removes the *worst* end of
+   it. Panning and the fit control are unaffected; only the last three zoom-out
+   steps collapse into one clamp point.
+2. If the owner would rather keep the full 620 framing, the alternative is the
+   other direction: node radius/label budget at overview so 23 px becomes 24 px
+   without changing the camera. That is layout work, and the contract will report
+   it either way — `--strict-target-size` turns the warning into a failure, so the
+   decision cannot silently drift back.
