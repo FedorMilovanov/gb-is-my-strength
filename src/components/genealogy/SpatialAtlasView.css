@@ -2,6 +2,29 @@ html:has([data-g09-spatial]) {
   scroll-padding-top: 0;
 }
 
+.genealogy-app[data-genealogy-atlas-mode="spatial"] {
+  --genealogy-muted: #645943;
+  --genealogy-active-bg: #e2ebdf;
+  --genealogy-active-text: #173d30;
+  --g09-action: #204838;
+  --g09-action-ink: #fff9eb;
+}
+
+html.dark .genealogy-app[data-genealogy-atlas-mode="spatial"] {
+  --genealogy-bg: #102124;
+  --genealogy-panel: #12282a;
+  --genealogy-detail-bg: linear-gradient(165deg, #162e30fa, #0d1d21fc);
+  --genealogy-text: #fbefd8;
+  --genealogy-muted: #bdc9bc;
+  --genealogy-section-text: #d3ddce;
+  --genealogy-border: #415958;
+  --genealogy-active-bg: #274c40;
+  --genealogy-active-text: #ebf5dc;
+  --genealogy-gold: #e3bf7b;
+  --g09-action: #dfc185;
+  --g09-action-ink: #132525;
+}
+
 .g09-spatial {
   position: relative;
   display: flex;
@@ -238,12 +261,12 @@ html:has([data-g09-spatial]) {
 }
 
 .g09-era-btn__text strong {
-  font-size: 12px;
+  font-size: 13px;
   line-height: 1.25;
 }
 
 .g09-era-btn__text small {
-  font-size: 10px;
+  font-size: 11px;
   color: var(--genealogy-muted);
 }
 
@@ -966,9 +989,9 @@ html:has([data-g09-spatial]) {
 }
 
 .g09-topbar .g09-btn[data-g09-nav-toggle] {
-  background: var(--genealogy-text);
-  border-color: var(--genealogy-text);
-  color: var(--genealogy-panel);
+  background: var(--g09-action);
+  border-color: var(--g09-action);
+  color: var(--g09-action-ink);
 }
 .g09-topbar .g09-btn[aria-expanded="true"] {
   background: var(--genealogy-active-bg);
@@ -1008,12 +1031,20 @@ html:has([data-g09-spatial]) {
     font-weight: 600;
   }
   .g09-topbar__actions .g09-btn[data-g09-nav-toggle] {
-    background: var(--genealogy-text);
-    color: var(--genealogy-panel);
+    background: var(--g09-action);
+    color: var(--g09-action-ink);
   }
   .g09-topbar__actions .g09-btn[aria-expanded="true"] {
     border-color: var(--genealogy-gold);
     background: var(--genealogy-active-bg);
     color: var(--genealogy-active-text);
   }
+}
+
+
+.genealogy-app .g09-btn[data-g09-family-extent] {
+  color: var(--genealogy-active-text);
+  background: var(--genealogy-active-bg);
+  border-color: var(--genealogy-gold);
+  font-weight: 700;
 }

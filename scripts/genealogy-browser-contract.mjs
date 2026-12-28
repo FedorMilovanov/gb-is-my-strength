@@ -1972,6 +1972,24 @@ async function runViewport(browserName, browser, baseUrl, viewport, { skipFocus 
   }
 }
 
+async function assertTribeNumbers(page) {
+  const values = await page.locator('[data-g09-tribe-son]').evaluateAll(nodes => {
+    const light = el => {
+      const rgb = getComputedStyle(el).fill.match(/[\d.]+/g).slice(0, 3).map(Number);
+      return rgb.map(n => n / 255).map(v => v <= 0.04045 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4)
+        .reduce((sum, v, i) => sum + v * [0.2126, 0.7152, 0.0722][i], 0);
+    };
+    return nodes.map(node => {
+      const numeral = node.querySelector('[data-g09-order]');
+      const a = light(numeral);
+      const b = light(numeral.previousElementSibling);
+      return { id: node.dataset.g09TribeSon, ratio: (Math.max(a, b) + 0.05) / (Math.min(a, b) + 0.05) };
+    });
+  });
+  assert.equal(values.length, 12);
+  for (const { id, ratio } of values) assert.ok(ratio >= 4.5, 'Low number contrast for ' + id + ': ' + ratio);
+}
+
 async function assertSceneNavigator(page, baseUrl, label) {
   const mobile = page.viewportSize().width < 520;
   const mode = mobile ? 'portrait' : 'desktop';
@@ -2059,6 +2077,49 @@ async function assertSceneNavigator(page, baseUrl, label) {
   await waitForTreeLayout(page, mode);
   await center('[data-g09-family-person="benjamin"]');
   assert.equal(await selector.inputValue(), 'benjamin');
+  // Family composition and the larger curated branch are different views
+  // of a single cluster. Preserve an overlapping person's screen position.
+  const extent = page.locator('[data-g09-family-extent]');
+  const cards = page.locator('[data-g09-card]');
+  const before = await page.evaluate(() => history.state.camera);
+  await extent.click();
+  await page.waitForURL(url => url.searchParams.get('extent') === 'full');
+  await center('[data-g09-card="benjamin"]');
+  assert.equal(await cards.count(), 102);
+  assert.equal(await selector.locator('option:not(:disabled)').count(), 102);
+  assert.equal(await page.locator('[data-g09-branch-edge]').count(), 105);
+  assert.equal(await page.locator('[data-g09-branch-edge="legal"]').count(), 1);
+  assert.equal(await page.locator('[data-g09-evidence="disputed"]').count(), 1);
+  assert.match(await page.locator('[data-g09-card="mary"] [data-g09-card-note]').textContent(), /Илий · спорная связь/);
+  assert.match(await page.locator('[data-g09-card="jesus"] [data-g09-card-note]').textContent(), /Иосиф · по закону/);
+  assert.equal(await page.locator('[data-g09-card-note]').evaluateAll(nodes =>
+    nodes.every(node => node.getBBox().width + 16 <= node.parentElement.querySelector('rect').getBBox().width)), true);
+  await page.goBack();
+  await center('[data-g09-family-person="benjamin"]');
+  assert.deepEqual(await page.evaluate(() => history.state.camera), before);
+  await page.goForward();
+  await center('[data-g09-card="benjamin"]');
+  await selector.selectOption('mary');
+  await center('[data-g09-card="mary"]');
+  await page.screenshot({ path: path.join(REPORT_DIR, label + '-branch-evidence.png'), animations: 'disabled' });
+  await page.locator('[data-g09-card="mary"]').click();
+  await page.locator('[data-genealogy-details]').waitFor();
+  await page.reload({ waitUntil: 'load' });
+  await page.locator('[data-genealogy-details]').waitFor();
+  assert.equal(new URL(page.url()).searchParams.get('extent'), 'full');
+  await page.getByRole('button', { name: 'Закрыть панель', exact: true }).click();
+  await page.locator('[data-genealogy-details]').waitFor({ state: 'hidden' });
+  await center('[data-g09-card="mary"]');
+  await extent.click();
+  await page.locator('[data-g09-scene="l1-abraham-family"]').waitFor();
+  assert.equal(await page.locator('[data-g09-family-person]').count(), 21);
+  assert.equal(new URL(page.url()).searchParams.has('extent'), false);
+  await page.goto(baseUrl + '/rodosloviye/?cluster=luke-3&extent=full', { waitUntil: 'load' });
+  await waitForTreeLayout(page, mode);
+  assert.equal(new URL(page.url()).searchParams.has('extent'), false);
+  assert.equal(await page.locator('[data-g09-branch-edge="sequence"]').count(), 75);
+  assert.equal(await page.locator('[data-g09-branch-edge="father"]').count(), 0);
+  await page.screenshot({ path: path.join(REPORT_DIR, label + '-luke-order.png'), animations: 'disabled' });
 }
 
 async function assertFamilyPaths(page, baseUrl, label) {
@@ -2664,6 +2725,7 @@ async function assertSpatialAtlasBrowserContract(browser, baseUrl, browserName =
       const tribesMissingTabindex = await page.evaluate(() =>
         [...document.querySelectorAll('.g09-node--interactive')].filter(el => el.getAttribute('tabindex') === null).length);
       assert.equal(tribesMissingTabindex, 0, 'Every interactive Tribes 12 node/link must remain keyboard focusable');
+      await assertTribeNumbers(page);
       await spatial.screenshot({ path: path.join(REPORT_DIR, `${shotPrefix}spatial-l1-tribes-1440x1000-light.png`), animations: 'disabled' });
 
       // L1 biological relation click -> RelationshipInspector -> Escape restores focus to relation hit (not BODY)
@@ -2988,10 +3050,12 @@ async function assertSpatialAtlasBrowserContract(browser, baseUrl, browserName =
             `Mobile L1 tribe overlap: ${mobileBoxes[i].id} vs ${mobileBoxes[j].id}`);
         }
       }
+      await assertTribeNumbers(page);
       await spatial.screenshot({ path: path.join(REPORT_DIR, `${shotPrefix}spatial-l1-tribes-390x844-light.png`), animations: 'disabled' });
 
       await page.evaluate(() => document.documentElement.classList.add('dark'));
       await page.waitForTimeout(80);
+      await assertTribeNumbers(page);
       await spatial.screenshot({ path: path.join(REPORT_DIR, `${shotPrefix}spatial-l1-tribes-390x844-dark.png`), animations: 'disabled' });
       await page.evaluate(() => document.documentElement.classList.remove('dark'));
       await page.waitForTimeout(60);

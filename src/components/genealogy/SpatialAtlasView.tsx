@@ -57,6 +57,7 @@ import {
   pushClusterNav,
   pushPersonNav,
   resolveInitialClusterId,
+  resolveBranchExtent,
   resolveSpatialScene,
   sceneStops,
   type ResolvedSpatialCluster,
@@ -268,18 +269,21 @@ export function SpatialAtlasView({
     const params = new URLSearchParams(window.location.search);
     const initialCluster = resolveInitialClusterId(params.get('cluster'));
     const initialPerson = params.get('person');
+    const extent = resolveBranchExtent(initialCluster, params.get('extent'));
     if (initialPerson) {
       return {
         level: 'l2',
         clusterId: initialCluster,
+        extent,
         activePersonId: initialPerson,
-        history: [{ level: initialCluster ? 'l1' : 'l0', clusterId: initialCluster, activePersonId: null, camera: { x: 460, y: 60, zoom: 0.64 } }],
+        history: [{ level: initialCluster ? 'l1' : 'l0', clusterId: initialCluster, extent, activePersonId: null, camera: { x: 460, y: 60, zoom: 0.64 } }],
       };
     }
     if (!initialCluster) return base;
     return {
       level: 'l1',
       clusterId: initialCluster,
+      extent,
       activePersonId: null,
       history: [{ level: 'l0', clusterId: null, activePersonId: null, camera: { x: 460, y: 60, zoom: 0.64 } }],
     };
@@ -310,6 +314,8 @@ export function SpatialAtlasView({
     if (typeof window === 'undefined') return;
     const url = new URL(window.location.href);
 
+    if (nav.extent) url.searchParams.set('extent', nav.extent);
+    else url.searchParams.delete('extent');
     if (!hasMountedUrlSyncRef.current) {
       hasMountedUrlSyncRef.current = true;
       // Preserve the public overview URL on first paint.
@@ -351,6 +357,7 @@ export function SpatialAtlasView({
     const sameNavigation = currentState?.nav &&
       currentState.nav.level === nav.level &&
       currentState.nav.clusterId === nav.clusterId &&
+      currentState.nav.extent === nav.extent &&
       currentState.nav.activePersonId === nav.activePersonId;
     if (sameNavigation && !replaceNextHistoryEntryRef.current) {
       window.history.replaceState({
@@ -370,7 +377,7 @@ export function SpatialAtlasView({
       historyIndexRef.current = nextIndex;
       window.history.pushState({ g09Spatial: true, index: nextIndex, nav, camera: cameraRef.current }, '', url.toString());
     }
-  }, [nav.level, nav.clusterId, nav.activePersonId, onSelectPerson, persons]);
+  }, [nav.level, nav.clusterId, nav.extent, nav.activePersonId, onSelectPerson, persons]);
 
   useEffect(() => {
     if (typeof window === 'undefined') return;
@@ -404,20 +411,23 @@ export function SpatialAtlasView({
       // External/legacy history entry: recover the public URL state without inventing L2 data.
       const params = new URLSearchParams(window.location.search);
       const nextCluster = resolveInitialClusterId(params.get('cluster'));
+      const extent = resolveBranchExtent(nextCluster, params.get('extent'));
       const nextPersonId = params.get('person');
       const nextPerson = nextPersonId ? persons.find(item => item.id === nextPersonId) ?? null : null;
       if (nextPerson) {
         setNav({
           level: 'l2',
           clusterId: nextCluster,
+          extent,
           activePersonId: nextPerson.id,
-          history: [{ level: nextCluster ? 'l1' : 'l0', clusterId: nextCluster, activePersonId: null, camera: cameraRef.current }],
+          history: [{ level: nextCluster ? 'l1' : 'l0', clusterId: nextCluster, extent, activePersonId: null, camera: cameraRef.current }],
         });
         onSelectPerson(nextPerson, nextPerson.id);
       } else if (nextCluster) {
         setNav({
           level: 'l1',
           clusterId: nextCluster,
+          extent,
           activePersonId: null,
           history: [{ level: 'l0', clusterId: null, activePersonId: null, camera: { x: 460, y: 60, zoom: 0.64 } }],
         });
@@ -561,8 +571,15 @@ export function SpatialAtlasView({
     [relations],
   );
   const activeCluster: ResolvedSpatialCluster | null = useMemo(
-    () => (nav.clusterId ? sceneData.clusters.find(c => c.id === nav.clusterId) ?? null : null),
-    [nav.clusterId, sceneData.clusters],
+    () => {
+      const cluster = sceneData.clusters.find(c => c.id === nav.clusterId);
+      if (!cluster) return null;
+      if (cluster.l1Kind === 'abraham-family' && nav.extent === 'full') {
+        return { ...cluster, l1Kind: 'cluster-branch' as const, label: 'Род Авраама', subtitle: 'Ветвь от Исаака' };
+      }
+      return cluster;
+    },
+    [nav.clusterId, nav.extent, sceneData.clusters],
   );
 
   const tribesScene = useMemo(
@@ -585,6 +602,22 @@ export function SpatialAtlasView({
         : null,
     [activeCluster, persons, stageMode, relations],
   );
+  // A large branch is re-painted while panning. Index the source notes
+  // once per scene, independently of camera updates.
+  const branchNotes = useMemo(() => {
+    const notes = new Map<string, string>();
+    if (!branchScene || branchScene.mode !== 'grid') return notes;
+    const names = new Map(branchScene.cards.map(card => [card.person.id, card.person.name.ru]));
+    for (const edge of branchScene.edges) {
+      const evidence = edge.relation?.evidence;
+      if (edge.role === 'legal') notes.set(edge.toId, `${names.get(edge.fromId)} · по закону`);
+      else if (evidence?.confidence === 'disputed') notes.set(edge.toId, `${names.get(edge.fromId)} · спорная связь`);
+      else if (!notes.has(edge.toId) && evidence?.refsStatus === 'relation-level-review-pending') {
+        notes.set(edge.toId, 'Ссылки проверяются');
+      }
+    }
+    return notes;
+  }, [branchScene]);
   const activeClusterMemberIds = useMemo(
     () => new Set(activeCluster?.members.map(m => m.id) ?? []),
     [activeCluster],
@@ -664,7 +697,7 @@ export function SpatialAtlasView({
 
   useEffect(() => {
     if (!stageMeasured) return;
-    const fitKey = `${sceneLevel}:${nav.clusterId ?? ''}:${stageMode}:${sceneLevel === 'l1' ? showLineage : 'all'}`;
+    const fitKey = `${sceneLevel}:${nav.clusterId ?? ''}:${stageMode}:${sceneLevel === 'l1' ? showLineage : 'all'}${nav.extent ?? ''}`;
     if (lastFitKeyRef.current === fitKey) {
       skipNextAutoFitRef.current = false;
       return;
@@ -675,7 +708,7 @@ export function SpatialAtlasView({
       return;
     }
     setCamera(computeSceneCamera());
-  }, [stageMeasured, sceneLevel, nav.clusterId, stageMode, showLineage, computeSceneCamera]);
+  }, [stageMeasured, sceneLevel, nav.clusterId, nav.extent, stageMode, showLineage, computeSceneCamera]);
 
   useLayoutEffect(() => {
     const selector = pendingFocusRef.current;
@@ -1301,6 +1334,7 @@ export function SpatialAtlasView({
   const nearest = stops.reduce((best, item, i) => distance(item) < distance(stops[best]) ? i : best, 0);
   const centered = stops.length > 0 && distance(stops[nearest]) < 1 ? nearest : -1;
   const centeredId = stops[centered]?.person.id;
+  const focusAfterExtent = useRef<string | undefined>(undefined);
   const pendingFlight = useRef<SpatialCamera | null>(null);
   const visitStop = (index: number) => {
     const item = stops[index];
@@ -1316,6 +1350,25 @@ export function SpatialAtlasView({
     pendingFlight.current = camera;
     setCamera(next);
   };
+  const toggleFamilyExtent = () => {
+    if (nav.level !== 'l1' || nav.clusterId !== 'abraham-descendants') return;
+    if (stageMode !== 'desktop') { setLeftOpen(false); setRightOpen(false); }
+    skipNextAutoFitRef.current = false;
+    focusAfterExtent.current = centeredId;
+    setNav(curr => ({
+      ...pushClusterNav(curr, 'abraham-descendants', cameraRef.current),
+      extent: curr.extent ? undefined : 'full',
+    }));
+  };
+
+  // Keep the selected person's place when both diagrams contain them.
+  // For a relative outside the other view the normal fit remains in force.
+  useEffect(() => {
+    const id = focusAfterExtent.current;
+    focusAfterExtent.current = undefined;
+    if (id) visitStop(stops.findIndex(item => item.person.id === id));
+  }, [nav.extent, stops]);
+
   // Only deliberate steps glide. The real camera and history commit once,
   // and a drag, resize or Back immediately supersedes the visual transition.
   useLayoutEffect(() => {
@@ -1508,6 +1561,11 @@ export function SpatialAtlasView({
           {sceneLevel === 'l0' && (
             <button type="button" className="g09-btn" onClick={handleJumpToJesus} data-g09-jump-jesus>
               {isLandscapeStage ? 'К Христу' : 'К Христу →'}
+            </button>
+          )}
+          {nav.level === 'l1' && activeCluster?.id === 'abraham-descendants' && (
+            <button type="button" className="g09-btn" data-g09-family-extent onClick={toggleFamilyExtent}>
+              {nav.extent ? 'К семье' : `Ветвь · ${activeCluster.admittedCount}`}
             </button>
           )}
           <button type="button" className="g09-btn" onClick={() => setLeftOpen(v => !v)} aria-expanded={leftOpen} data-g09-era-toggle>
@@ -1982,7 +2040,8 @@ export function SpatialAtlasView({
                             fill={empty ? palette.inkFaint : palette.inkSoft}
                             fontSize={compactLabel ? 11.5 : wrappedTitle ? 13 : 14}
                           >
-                            {empty ? 'нет данных' : `Открыть · ${cluster.admittedCount}`}
+                            {empty ? 'нет данных' : cluster.l1Kind === 'abraham-family'
+                              ? `В ветви · ${cluster.admittedCount}` : `Открыть · ${cluster.admittedCount}`}
                           </text>
                         </g>
 
@@ -2948,8 +3007,9 @@ export function SpatialAtlasView({
                           x={son.x + 17}
                           y={son.y + 21.5}
                           textAnchor="middle"
-                          fill="#ffffff"
-                          fontSize="10"
+                          data-g09-order=""
+                          fill={dark ? palette.paper1 : palette.paper0}
+                          fontSize="11"
                           fontWeight="700"
                         >
                           {son.order}
@@ -3518,7 +3578,11 @@ export function SpatialAtlasView({
                   </g>
                   {branchScene.edges.map((edge, idx) => {
                     const edgeColor = edge.role === 'sequence' ? toneColor(branchScene.cluster.tone, palette)
+                      : edge.role === 'legal' ? palette.matthew
                       : edge.role === 'mother' ? palette.patriarch : palette.gold;
+                    const disputed = edge.relation?.evidence.confidence === 'disputed';
+                    const pending = edge.relation?.evidence.refsStatus === 'relation-level-review-pending';
+                    const connected = centeredId === edge.fromId || centeredId === edge.toId;
                     const showBadge = Boolean(
                       edge.relation &&
                         branchScene.mode === 'grid' &&
@@ -3531,9 +3595,11 @@ export function SpatialAtlasView({
                           fill="none"
                           stroke={edgeColor}
                           markerMid={edge.role === 'sequence' ? 'url(#g09-order)' : undefined}
-                          strokeWidth={edge.role === 'mother' ? '1.4' : '1.6'}
-                          strokeDasharray={edge.role === 'mother' ? '4 4' : undefined}
-                          opacity="0.62"
+                          data-g09-evidence={disputed ? 'disputed' : pending ? 'pending' : undefined}
+                          strokeWidth={connected ? 3.2 : edge.role === 'mother' ? 1.4 : 1.6}
+                          strokeDasharray={disputed ? '2 4' : edge.role === 'legal' ? '8 3' :
+                            pending ? '5 3 1 3' : edge.role === 'mother' ? '4 4' : undefined}
+                          opacity={connected ? 1 : 0.7}
                           pointerEvents="none"
                         />
                         {showBadge && edge.relation && (
@@ -3572,6 +3638,7 @@ export function SpatialAtlasView({
                   })}
                   {branchScene.cards.map(card => {
                     const compactCard = branchScene.stageMode !== 'desktop';
+                    const note = branchNotes.get(card.person.id);
                     const nameLimit = compactCard ? 16 : 22;
                     const refLimit = compactCard ? 20 : 26;
                     const cardTitle = `${branchScene.mode === 'gospel' ? `${card.order}. ` : ''}${card.person.name.ru}`;
@@ -3584,7 +3651,7 @@ export function SpatialAtlasView({
                         aria-current={centeredId === card.person.id ? 'location' : undefined}
                         role="button"
                         tabIndex={0}
-                        aria-label={`${cardTitle} (${card.ref ?? card.person.ref}) — открыть сведения`}
+                        aria-label={`${cardTitle} (${card.ref ?? card.person.ref})${note ? ' · ' + note : ''} — открыть сведения`}
                         onClick={e =>
                           handleOpenPerson(card.person, `[data-g09-card="${card.person.id}"]`, e.currentTarget)
                         }
@@ -3608,7 +3675,7 @@ export function SpatialAtlasView({
                         />
                         <text
                           x={card.x + 11}
-                          y={card.y + 26}
+                          y={card.y + (note ? 21 : 26)}
                           fill={palette.ink}
                           fontSize={compactCard ? '12.6' : '13.5'}
                           fontWeight="700"
@@ -3617,12 +3684,18 @@ export function SpatialAtlasView({
                         </text>
                         <text
                           x={card.x + 11}
-                          y={card.y + 46}
+                          y={card.y + (note ? 39 : 46)}
                           fill={palette.inkSoft}
                           fontSize={compactCard ? '10' : '10.5'}
                         >
                           {compactSvgLabel(card.ref ?? card.person.ref, refLimit)}
                         </text>
+                        {note && (
+                          <text x={card.x + 11} y={card.y + 57} fontSize="11.5" fontStyle="italic"
+                            data-g09-card-note="" fill={palette.ink}>
+                            {note}
+                          </text>
+                        )}
                       </g>
                     );
                   })}

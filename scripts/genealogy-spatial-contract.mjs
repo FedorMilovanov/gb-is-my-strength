@@ -26,6 +26,7 @@ import {
   pushClusterNav,
   pushPersonNav,
   resolveSpatialScene,
+  resolveBranchExtent,
   sceneStops,
   SPATIAL_CLUSTER_DEFS,
   UNPOPULATED_DRAFT_CLUSTERS,
@@ -356,12 +357,13 @@ for (const stageMode of ['portrait', 'desktop', 'landscape']) {
   for (const filter of ['all', 'messianic', 'neutral', 'cainite']) {
     const scene = resolveSpatialScene(persons, filter, stageMode);
     for (const cluster of scene.clusters) {
-      if (['abraham-family', 'tribes-12'].includes(cluster.l1Kind)) continue;
+      if (cluster.l1Kind === 'tribes-12') continue;
       const branch = buildClusterBranchScene(cluster, persons, stageMode, relations);
       const cards = new Map(branch.cards.map(c => [c.person.id, c]));
       const expected = branch.mode === 'gospel'
         ? branch.cards.slice(1).filter((c, i) => c.order === branch.cards[i].order + 1).length
-        : branch.cards.reduce((sum, { person }) => sum + [person.father, person.mother].filter(id => cards.has(id)).length, 0);
+        : branch.cards.reduce((sum, { person }) => sum + [person.father, person.mother].filter(id => cards.has(id)).length, 0)
+          + relations.filter(r => r.kind === 'legal-parent' && cards.has(r.from) && cards.has(r.to)).length;
       assert.equal(branch.edges.length, expected, 'Routing must preserve the admitted connections');
       for (const edge of branch.edges) {
         const label = [stageMode, filter, cluster.id, edge.fromId, edge.toId].join(' / ');
@@ -372,6 +374,11 @@ for (const stageMode of ['portrait', 'desktop', 'landscape']) {
           assert.equal(to.order, from.order + 1, label);
           assert.equal(edge.role, 'sequence', label);
           assert.equal(edge.relation, null, label);
+        } else if (edge.role === 'legal') {
+          assert.equal(edge.relation?.kind, 'legal-parent');
+          assert.equal(edge.relation.from, edge.fromId);
+          assert.equal(edge.relation.to, edge.toId);
+          assert.notEqual(to.person.father, edge.fromId, label);
         } else {
           assert.equal(to.person[edge.role], edge.fromId, label);
         }
@@ -416,6 +423,23 @@ const backToL0 = popSpatialBack(backToL1.next);
 assert.equal(backToL0.next.level, 'l0');
 assert.equal(backToL0.next.clusterId, null);
 assert.deepEqual(backToL0.restoredCamera, camL0);
+
+assert.equal(resolveBranchExtent('abraham-descendants', 'full'), 'full');
+assert.equal(resolveBranchExtent('abraham-descendants', 'unknown'), undefined);
+assert.equal(resolveBranchExtent('tribes-12', 'full'), undefined);
+const familyCluster = l0.clusters.find(c => c.id === 'abraham-descendants');
+const extended = buildClusterBranchScene(familyCluster, persons, 'portrait', relations);
+assert.equal(extended.cards.length, 102);
+assert.equal(extended.edges.length, 105);
+assertStops(sceneStops(l0, null, null, extended), extended.cards);
+assert.equal(extended.edges.find(e => e.toId === 'mary' && e.fromId === 'heli_lk')?.relation?.evidence.confidence, 'disputed');
+assert.equal(extended.edges.find(e => e.toId === 'jesus' && e.fromId === 'joseph_nt')?.role, 'legal');
+const branchNav = { ...pushClusterNav(createInitialSpatialState(), familyCluster.id, camL0), extent: 'full' };
+const branchPerson = pushPersonNav(branchNav, 'jesus', camL1);
+assert.equal(branchPerson.extent, 'full');
+assert.equal(popSpatialBack(branchPerson).next.extent, 'full');
+assert.equal(popSpatialBack(branchNav).next.extent, undefined);
+assert.equal(pushClusterNav(branchNav, 'tribes-12', camL1).extent, undefined);
 
 const summary = {
   status: 'genealogy-spatial-contract-ok',

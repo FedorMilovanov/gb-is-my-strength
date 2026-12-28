@@ -156,6 +156,7 @@ function GenealogyTreeContent({ persons, eras, relations = [] }: GenealogyTreePr
         url.searchParams.set('atlas', 'classic');
         url.searchParams.delete('person');
         url.searchParams.delete('cluster');
+        url.searchParams.delete('extent');
       }
       window.history.replaceState({}, '', url.toString());
       requestAnimationFrame(() => {

@@ -1152,7 +1152,7 @@ export function buildAbrahamFamilyScene(
 export interface ClusterBranchEdge {
   fromId: string;
   toId: string;
-  role: 'father' | 'mother' | 'sequence';
+  role: 'father' | 'mother' | 'sequence' | 'legal';
   path: string;
   relation: RuntimeGenealogyRelation | null;
   badgeX: number;
@@ -1173,7 +1173,7 @@ export interface ClusterBranchScene {
 // using the same calculation with transposed axes on short wide screens.
 function routeBranchLink(
   cards: ClusterBranchScene['cards'], from: ClusterBranchScene['cards'][number],
-  to: ClusterBranchScene['cards'][number], horizontal: boolean, role: 'father' | 'mother',
+  to: ClusterBranchScene['cards'][number], horizontal: boolean, role: 'father' | 'mother' | 'legal',
 ) {
   const box = (c: typeof from) => horizontal
     ? { left: c.y, right: c.y + c.h, top: c.x, bottom: c.x + c.w }
@@ -1479,6 +1479,22 @@ export function buildClusterBranchScene(
     }
   }
 
+  // A legal parent is a separate, sourced connection. It must never
+  // participate in biological tiering or replace either parent above.
+  for (const relation of relations) {
+    if (relation.kind !== 'legal-parent') continue;
+    const from = cardById.get(relation.from);
+    const to = cardById.get(relation.to);
+    if (!from || !to) continue;
+    edges.push({
+      fromId: relation.from,
+      toId: relation.to,
+      role: 'legal',
+      relation,
+      ...routeBranchLink(cards, from, to, stageMode === 'landscape', 'legal'),
+    });
+  }
+
   return {
     cluster,
     mode: 'grid',
@@ -1518,7 +1534,14 @@ export interface SpatialCamera {
   zoom: number;
 }
 
+// The curated Abraham group and its close-family diagram have different
+// membership. Both use the same cluster ID and published person records.
+export function resolveBranchExtent(clusterId: string | null, extent: string | null) {
+  return clusterId === 'abraham-descendants' && extent === 'full' ? 'full' as const : undefined;
+}
+
 export interface SpatialNavSnapshot {
+  extent?: 'full';
   level: 'l0' | 'l1';
   clusterId: string | null;
   activePersonId: string | null;
@@ -1526,6 +1549,7 @@ export interface SpatialNavSnapshot {
 }
 
 export interface SpatialNavState {
+  extent?: 'full';
   pathTargetId?: string;
   level: 'l0' | 'l1' | 'l2';
   clusterId: string | null;
@@ -1547,6 +1571,7 @@ export function pushClusterNav(state: SpatialNavState, clusterId: string, curren
       ...state.history,
       {
         level: prevLevel,
+        extent: state.extent,
         clusterId: state.clusterId,
         activePersonId: state.activePersonId,
         camera: currentCamera,
@@ -1559,12 +1584,14 @@ export function pushPersonNav(state: SpatialNavState, personId: string, currentC
   const prevLevel: 'l0' | 'l1' = state.clusterId ? 'l1' : 'l0';
   return {
     level: 'l2',
+    extent: state.extent,
     clusterId: state.clusterId,
     activePersonId: personId,
     history: [
       ...state.history,
       {
         level: prevLevel,
+        extent: state.extent,
         clusterId: state.clusterId,
         activePersonId: state.activePersonId,
         camera: currentCamera,
@@ -1581,6 +1608,7 @@ export function popSpatialBack(state: SpatialNavState): { next: SpatialNavState;
   return {
     next: {
       level: prev.level,
+      extent: prev.extent,
       clusterId: prev.clusterId,
       activePersonId: prev.activePersonId,
       history: state.history.slice(0, -1),
