@@ -18,7 +18,7 @@ page, and its controls do not use the class names I guessed at
 | Element | Fact |
 |---|---|
 | Page | landing hero «От Адама до Христа» + embedded React Flow tree (`#genealogy-tree`, 1 440×595) + methodology section; total height 2 758 px |
-| Tree | **154 `react-flow__node`**, 154 in view at `data-zoom-level` fit, minimap present |
+| Tree | **154 `react-flow__node`**, minimap present; opens in an overview of 5 ancestors («Показано 5 из 154»), one `Enter`/click expands to all 154, each then named and focusable |
 | Zoom controls | `.atlas`-style toolbar: **«Приблизить» 44×44, «Отдалить» 44×44** at both 1440 and 390, plus a fit control and «Сбросить» in the graph footer («Фокус: 149 из 149 · Сбросить») |
 | Wheel zoom | works: `translate(589.115676px, 26.402973px) scale(0.035878)` → `translate(556.521545px, -173.835716px) scale(0.062468)` |
 | Drag pan | works at 1440 and with touch drag at 390 (viewport transform changes, no jitter) |
@@ -33,17 +33,28 @@ first pass reported.
 
 ## Defects that survive measurement
 
-### G-1 (P1) — 149 of 154 person nodes are unreachable without a mouse
+### G-1 (P2, corrected twice) — the tree is keyboard-operable, but starts as 5 nodes plus 149 silent divs
 
-At both widths: `154` nodes, **`5` with `tabindex="0"` and `aria-label`**, `149`
-with no role, no tabindex and no accessible name (measured after full mount,
-2.5 s, twice). The five named ones read like
-«Адам: открыть сведения и семью», «Ной: …», «Авраам: …».
+Measured sequence on the tree, keyboard only:
 
-Consequence: a keyboard or screen-reader user can open the details of five
-people out of one hundred and fifty-four. The rest exist only as mouse targets.
-This is the single largest accessibility gap in the section and it matches what
-the blocked exploration work is meant to fix.
+| Step | Nodes in DOM | `tabindex="0"` + `aria-label` | Footer counter |
+|---|---|---|---|
+| initial overview | 154 | **5** (Адам, Ной, Авраам, Давид, Иисус Христос) | «Показано 5 из 154» |
+| `Enter` on the first focused node | 154 | **154** (Ева, Каин, Авель, Сиф, Енос, … all named) | «Показано 154 из 154» |
+| second `Enter` | 154 | 154 | 154 из 154 |
+| mouse click | 154 | 154 | 154 из 154 |
+
+So the earlier claim in this document — "149 of 154 nodes are unreachable without a
+mouse" — was **wrong**, and it was wrong twice over: the page opens in a
+deliberate overview of five ancestors, and one `Enter` (or one click) expands the
+whole tree, after which **every one of the 154 people is a named, focusable
+button**. Full keyboard reach is real.
+
+What genuinely remains is smaller and different: before expansion, the 149
+unexpanded persons sit in the DOM as `div`s with no role, no name and no
+tabindex, so a screen reader walking the document passes through 149 silent
+nodes; and the expansion is announced only by the footer counter, not by a live
+region.
 
 ### G-2 (P2) — the person search is a combobox that never opens
 
@@ -70,6 +81,7 @@ being called a violation.
 |---|---|
 | "no canvas, no pan/zoom surface" | React Flow tree with 154 nodes, wheel zoom, drag pan, minimap, zoom buttons 44×44 |
 | "4 shared-chrome targets below 44 px" | two are `Приблизить/Отдалить` at 44×44; the real small ones are the 14×14 copy-link buttons and 20–23 px CTA links |
+| "149 of 154 nodes unreachable" (my own second pass) | wrong: one `Enter` expands 5 → 154, and all 154 are then named buttons |
 | "7 unlabeled decorative SVGs" | not re-measured in this pass; the dominating issue is G-1 (149 unnamed person nodes), not decorative SVGs |
 
 ## Disposition
