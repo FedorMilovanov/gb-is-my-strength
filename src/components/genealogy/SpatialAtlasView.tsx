@@ -58,6 +58,7 @@ import {
   pushPersonNav,
   resolveInitialClusterId,
   resolveSpatialScene,
+  sceneStops,
   type ResolvedSpatialCluster,
   type SpatialCamera,
   type SpatialLineTone,
@@ -1289,21 +1290,109 @@ export function SpatialAtlasView({
     };
   }, [sceneBounds, camera, stageSize.width, stageSize.height]);
 
-  const handleMinimapClick = useCallback(
-    (e: React.MouseEvent<SVGSVGElement>) => {
-      const rect = e.currentTarget.getBoundingClientRect();
-      const mx = ((e.clientX - rect.left) / rect.width) * minimapTransform.mw;
-      const my = ((e.clientY - rect.top) / rect.height) * minimapTransform.mh;
-      const wx = (mx - minimapTransform.ox) / minimapTransform.s;
-      const wy = (my - minimapTransform.oy) / minimapTransform.s;
-      setCamera(curr => ({
-        ...curr,
-        x: stageSize.width / 2 - wx * curr.zoom,
-        y: stageSize.height / 2 - wy * curr.zoom,
-      }));
-    },
-    [minimapTransform, stageSize.width, stageSize.height],
+  // Keep the focus point in world units. Panning, zooming and history
+  // restoration can all change the nearest card without selecting a person.
+  const stops = useMemo(() => sceneStops(sceneData, tribesScene, abrahamScene, branchScene),
+    [sceneData, tribesScene, abrahamScene, branchScene]);
+  const cx = stageSize.width / 2;
+  const cy = stageSize.height / 2;
+  const distance = (item: typeof stops[number]) =>
+    Math.hypot(camera.x + item.cx * camera.zoom - cx, camera.y + item.cy * camera.zoom - cy);
+  const nearest = stops.reduce((best, item, i) => distance(item) < distance(stops[best]) ? i : best, 0);
+  const centered = stops.length > 0 && distance(stops[nearest]) < 1 ? nearest : -1;
+  const centeredId = stops[centered]?.person.id;
+  const pendingFlight = useRef<SpatialCamera | null>(null);
+  const visitStop = (index: number) => {
+    const item = stops[index];
+    if (!item) return;
+    const zoom = Math.max(MIN_CAMERA_ZOOM, Math.min(
+      Math.max(camera.zoom, 1.12), (stageSize.width - 24) / item.w, (stageSize.height - 24) / item.h,
+    ));
+    const next = { zoom, x: cx - item.cx * zoom, y: cy - item.cy * zoom };
+    if (isLandscapeStage) {
+      setRightOpen(false);
+      stageRef.current?.querySelector<SVGSVGElement>('.g09-svg')?.focus({ preventScroll: true });
+    }
+    pendingFlight.current = camera;
+    setCamera(next);
+  };
+  // Only deliberate steps glide. The real camera and history commit once,
+  // and a drag, resize or Back immediately supersedes the visual transition.
+  useLayoutEffect(() => {
+    const previous = pendingFlight.current;
+    pendingFlight.current = null;
+    const group = stageRef.current?.querySelector<SVGGElement>('.g09-scene-camera');
+    if (!previous || !group?.animate || window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+    const frame = (c: SpatialCamera) => ({ transform: `translate(${c.x}px, ${c.y}px) scale(${c.zoom})` });
+    const anim = group.animate([frame(previous), frame(camera)], { duration: 280, easing: 'ease-out' });
+    return () => anim.cancel();
+  }, [camera, sceneLevel, stageSize, hasActiveDrawer]);
+
+  const stepper = stops.length > 1 && !tourActive && (
+    <div className="g09-stepper" data-g09-stepper role="group" aria-label="Переход по карточкам схемы">
+      <button type="button" aria-label="Предыдущая карточка" disabled={nearest === 0}
+        onClick={() => visitStop(nearest - 1)}>‹</button>
+      <label>
+        <span aria-hidden="true">{centered < 0 ? (sceneLevel === 'l0' ? 'К имени на древе' : 'К имени на ветви')
+          : stops[centered].person.name.ru}</span>
+        <small aria-hidden="true">{centered < 0 ? '' : (centered + 1) + ' / ' + stops.length} ⌄</small>
+        <select aria-label="Перейти к человеку на схеме" value={centered < 0 ? '' : stops[centered].person.id}
+          onChange={event => visitStop(stops.findIndex(item => item.person.id === event.currentTarget.value))}>
+          <option value="" disabled>Выберите имя</option>
+          {stops.map(({ person }, index) => (
+            <option key={person.id} value={person.id}>
+              {index + 1}. {person.name.ru}{person.ref ? ' · ' + person.ref.split(';')[0] : ''}
+            </option>
+          ))}
+        </select>
+      </label>
+      <button type="button" aria-label="Следующая карточка" disabled={nearest === stops.length - 1}
+        onClick={() => visitStop(nearest + 1)}>›</button>
+    </div>
   );
+
+  // SVG may be letterboxed inside the rail. Invert its screen matrix
+  // before applying the miniature's world scale, including during a drag.
+  const miniDrag = useRef<{
+    id: number; x: number; y: number; dx: number; dy: number; moved: boolean;
+  } | null>(null);
+  const miniPoint = (event: ReactPointerEvent<SVGSVGElement>) => {
+    const matrix = event.currentTarget.getScreenCTM();
+    if (!matrix) return null;
+    const point = new DOMPoint(event.clientX, event.clientY).matrixTransform(matrix.inverse());
+    return {
+      x: (point.x - minimapTransform.ox) / minimapTransform.s,
+      y: (point.y - minimapTransform.oy) / minimapTransform.s,
+    };
+  };
+  const centerMap = (x: number, y: number) => {
+    const wx = Math.max(sceneBounds.minX, Math.min(sceneBounds.maxX, x));
+    const wy = Math.max(sceneBounds.minY, Math.min(sceneBounds.maxY, y));
+    setCamera(curr => ({ ...curr, x: cx - wx * curr.zoom, y: cy - wy * curr.zoom }));
+  };
+  const startMiniDrag = (event: ReactPointerEvent<SVGSVGElement>) => {
+    if (event.button !== 0 || !event.isPrimary) return;
+    const point = miniPoint(event);
+    if (!point) return;
+    event.currentTarget.setPointerCapture(event.pointerId);
+    const dx = (cx - camera.x) / camera.zoom - point.x;
+    const dy = (cy - camera.y) / camera.zoom - point.y;
+    const inside = Math.abs(dx * camera.zoom) <= cx && Math.abs(dy * camera.zoom) <= cy;
+    miniDrag.current = { id: event.pointerId, x: event.clientX, y: event.clientY,
+      dx: inside ? dx : 0, dy: inside ? dy : 0, moved: false };
+  };
+  const moveMiniDrag = (event: ReactPointerEvent<SVGSVGElement>) => {
+    const drag = miniDrag.current;
+    if (!drag || drag.id !== event.pointerId) return;
+    const point = miniPoint(event);
+    if (!point) return;
+    if (Math.hypot(event.clientX - drag.x, event.clientY - drag.y) >= 3) drag.moved = true;
+    if (drag.moved) centerMap(point.x + drag.dx, point.y + drag.dy);
+    else if (event.type === 'pointerup') centerMap(point.x, point.y);
+  };
+  const stopMiniDrag = (event: ReactPointerEvent<SVGSVGElement>) => {
+    if (miniDrag.current?.id === event.pointerId) miniDrag.current = null;
+  };
 
   const autoMatch = useMemo(() => automaticGenealogySearchResult(searchResults, query), [searchResults, query]);
 
@@ -1544,6 +1633,9 @@ export function SpatialAtlasView({
                 <stop offset="0%" stopColor={palette.goldHi} stopOpacity="0.82" />
                 <stop offset="100%" stopColor={palette.goldGlow} stopOpacity="0" />
               </linearGradient>
+              <marker id="g09-order" markerWidth="8" markerHeight="10" refX="4" refY="5" orient="auto" markerUnits="userSpaceOnUse">
+                <path d="M 1 1 L 7 5 L 1 9" fill="none" stroke={palette.ink} strokeWidth="1.6" />
+              </marker>
               <filter id="g09-card-shadow" x="-25%" y="-25%" width="150%" height="165%">
                 <feDropShadow dx="0" dy="2" stdDeviation="3" floodColor={dark ? '#000000' : '#4a3616'} floodOpacity={dark ? '0.3' : '0.12'} />
               </filter>
@@ -2046,6 +2138,7 @@ export function SpatialAtlasView({
                           className="g09-node g09-node--interactive"
                           data-spatial-hit="true"
                           data-g09-anchor={anchor.id}
+                          aria-current={centeredId === anchor.id ? 'location' : undefined}
                           role="button"
                           tabIndex={0}
                           aria-label={`${anchor.label} (${anchor.ref}) — ${isJacob ? 'открыть 12 колен или сведения' : 'открыть сведения'}`}
@@ -2819,9 +2912,10 @@ export function SpatialAtlasView({
                         className="g09-node g09-node--interactive"
                         data-spatial-hit="true"
                         data-g09-tribe-son={son.id}
+                        aria-current={centeredId === son.id ? 'location' : undefined}
                         role="button"
                         tabIndex={0}
-                        aria-label={`${son.order}. ${son.person.name.ru} (${son.ref}) — открыть L2`}
+                        aria-label={`${son.order}. ${son.person.name.ru} (${son.ref}) — открыть сведения`}
                         onClick={e =>
                           handleOpenPerson(son.person, `[data-g09-tribe-son="${son.id}"]`, e.currentTarget)
                         }
@@ -3212,6 +3306,7 @@ export function SpatialAtlasView({
                           className="g09-node g09-node--interactive"
                           data-spatial-hit="true"
                           data-g09-family-person={item.person.id}
+                          aria-current={centeredId === item.person.id ? 'location' : undefined}
                           role="button"
                           tabIndex={0}
                           aria-label={`${item.person.name.ru}${item.note ? ` (${item.note})` : ''}`}
@@ -3267,6 +3362,7 @@ export function SpatialAtlasView({
                         className="g09-node g09-node--interactive"
                         data-spatial-hit="true"
                         data-g09-family-person={item.person.id}
+                        aria-current={centeredId === item.person.id ? 'location' : undefined}
                         role="button"
                         tabIndex={0}
                         aria-label={`${item.person.name.ru}${item.note ? ` (${item.note})` : ''}`}
@@ -3392,7 +3488,7 @@ export function SpatialAtlasView({
                           {branchScene.cluster.label}
                         </text>
                         <text x="0" y="-22" textAnchor="start" fill={palette.goldLo} fontSize="11.2" fontStyle="italic">
-                          {branchScene.cluster.subtitle} · На схеме — {branchScene.cards.length}
+                          {branchScene.mode === 'gospel' ? 'Порядок имён на схеме' : branchScene.cluster.subtitle} · {branchScene.cards.length}
                         </text>
                       </>
                     ) : (
@@ -3415,24 +3511,26 @@ export function SpatialAtlasView({
                           fontSize="11.5"
                           fontStyle="italic"
                         >
-                          {branchScene.cluster.subtitle} · На схеме — {branchScene.cards.length}
+                          {branchScene.mode === 'gospel' ? 'Порядок имён на схеме' : branchScene.cluster.subtitle} · {branchScene.cards.length}
                         </text>
                       </>
                     )}
                   </g>
                   {branchScene.edges.map((edge, idx) => {
-                    const edgeColor = edge.role === 'mother' ? palette.patriarch : palette.gold;
+                    const edgeColor = edge.role === 'sequence' ? toneColor(branchScene.cluster.tone, palette)
+                      : edge.role === 'mother' ? palette.patriarch : palette.gold;
                     const showBadge = Boolean(
                       edge.relation &&
                         branchScene.mode === 'grid' &&
                         branchScene.cluster.admittedCount <= 28,
                     );
                     return (
-                      <g key={`be-${idx}`}>
+                      <g key={`be-${idx}`} data-g09-branch-edge={edge.role}>
                         <path
                           d={edge.path}
                           fill="none"
                           stroke={edgeColor}
+                          markerMid={edge.role === 'sequence' ? 'url(#g09-order)' : undefined}
                           strokeWidth={edge.role === 'mother' ? '1.4' : '1.6'}
                           strokeDasharray={edge.role === 'mother' ? '4 4' : undefined}
                           opacity="0.62"
@@ -3445,7 +3543,7 @@ export function SpatialAtlasView({
                             data-g09-relation-hit={edge.relation.id}
                             role="button"
                             tabIndex={0}
-                            aria-label={`Основание связи: ${edge.fromId} → ${edge.toId}`}
+                            aria-label={`Основание связи: ${persons.find(p => p.id === edge.fromId)?.name.ru} → ${persons.find(p => p.id === edge.toId)?.name.ru}`}
                             onClick={e => {
                               e.currentTarget.focus({ preventScroll: true });
                               if (edge.relation) onInspectRelation(edge.relation);
@@ -3483,9 +3581,10 @@ export function SpatialAtlasView({
                         className="g09-node g09-node--interactive"
                         data-spatial-hit="true"
                         data-g09-card={card.person.id}
+                        aria-current={centeredId === card.person.id ? 'location' : undefined}
                         role="button"
                         tabIndex={0}
-                        aria-label={`${cardTitle} (${card.ref ?? card.person.ref}) — открыть L2`}
+                        aria-label={`${cardTitle} (${card.ref ?? card.person.ref}) — открыть сведения`}
                         onClick={e =>
                           handleOpenPerson(card.person, `[data-g09-card="${card.person.id}"]`, e.currentTarget)
                         }
@@ -3589,6 +3688,7 @@ export function SpatialAtlasView({
           {tourBanner}
           </div>
 
+          {isCompactStage && stepper}
           {/* Dedicated Non-Overlapping Stage Footer: Legend + Honest Scope Footnote (REF04) */}
           <div className="g09-stage-footer">
             <div className="g09-legend" aria-label="Легенда линий">
@@ -3625,12 +3725,19 @@ export function SpatialAtlasView({
 
             {/* Live Minimap (faithful geometry for both L0 & L1 scenes) */}
             <div className="g09-minimap-box">
-              <div className="g09-minimap-box__label">Мини-карта</div>
+              <div className="g09-minimap-box__label">Мини-карта · тяните рамку</div>
               <svg
                 className="g09-minimap"
                 viewBox={`0 0 ${minimapTransform.mw} ${minimapTransform.mh}`}
-                onClick={handleMinimapClick}
-                aria-label="Мини-карта положения"
+                tabIndex={0}
+                role="group"
+                aria-label="Мини-карта положения. Стрелки сдвигают схему, плюс и минус меняют масштаб, ноль возвращает обзор"
+                onKeyDown={handleSvgKeyDown}
+                onPointerDown={startMiniDrag}
+                onPointerMove={moveMiniDrag}
+                onPointerUp={event => { moveMiniDrag(event); stopMiniDrag(event); }}
+                onPointerCancel={stopMiniDrag}
+                onLostPointerCapture={stopMiniDrag}
               >
                 <rect x="0" y="0" width={minimapTransform.mw} height={minimapTransform.mh} rx="8" fill={palette.paper1} />
                 {sceneLevel === 'l0' ? (
@@ -3643,6 +3750,27 @@ export function SpatialAtlasView({
                       stroke={palette.gold}
                       strokeWidth="2"
                     />
+                    <g transform={`translate(${minimapTransform.ox} ${minimapTransform.oy}) scale(${minimapTransform.s})`}>
+                      {sceneData.clusters.map(cluster => {
+                        const anchor = sceneData.anchors.find(a => a.id === cluster.anchorId);
+                        if (!anchor) return null;
+                        const color = toneColor(cluster.tone, palette);
+                        return (
+                          <g key={cluster.id} stroke={color} fill={color} opacity="0.7">
+                            <line x1={isCompactStage ? anchor.x + 25 : anchor.x + anchor.w / 2}
+                              y1={isCompactStage ? cluster.y + cluster.h / 2 : anchor.y + anchor.h / 2}
+                              x2={cluster.x + cluster.w / 2} y2={cluster.y + cluster.h / 2}
+                              strokeWidth={0.9 / minimapTransform.s} />
+                            {stageMode === 'desktop' && layoutClusterFanItems(cluster).map((leaf, i) => (
+                              <g key={i}>
+                                <path d={leaf.stemPath} fill="none" strokeWidth={0.65 / minimapTransform.s} />
+                                <rect x={leaf.x} y={leaf.y} width={leaf.w} height={leaf.h} rx="10" />
+                              </g>
+                            ))}
+                          </g>
+                        );
+                      })}
+                    </g>
                     {sceneData.anchors.map(a => (
                       <rect
                         key={`mm-${a.id}`}
@@ -3723,6 +3851,11 @@ export function SpatialAtlasView({
                   </>
                 ) : abrahamScene ? (
                   <>
+                    <g transform={`translate(${minimapTransform.ox} ${minimapTransform.oy}) scale(${minimapTransform.s})`}
+                      stroke={palette.goldLo} strokeWidth={0.8 / minimapTransform.s} opacity="0.65" fill="none">
+                      {[...abrahamScene.spousePairs, ...abrahamScene.parentEdges].map(edge =>
+                        <path key={edge.id} d={edge.path} />)}
+                    </g>
                     {abrahamScene.maternalGroups.map(grp => (
                       <rect
                         key={`mmg-${grp.id}`}
@@ -3749,6 +3882,10 @@ export function SpatialAtlasView({
                   </>
                 ) : branchScene ? (
                   <>
+                    <g transform={`translate(${minimapTransform.ox} ${minimapTransform.oy}) scale(${minimapTransform.s})`}
+                      stroke={palette.goldLo} strokeWidth={0.8 / minimapTransform.s} opacity="0.65" fill="none">
+                      {branchScene.edges.map(edge => <path key={`${edge.fromId}-${edge.toId}`} d={edge.path} />)}
+                    </g>
                     {branchScene.cards.map((c, idx) => (
                       <rect
                         key={`mmb-${c.person.id}-${idx}`}
@@ -3765,9 +3902,12 @@ export function SpatialAtlasView({
                 <rect
                   x={minimapTransform.vx}
                   y={minimapTransform.vy}
-                  width={Math.max(8, minimapTransform.vw)}
-                  height={Math.max(8, minimapTransform.vh)}
-                  fill="none"
+                  data-g09-map-window=""
+                  width={minimapTransform.vw}
+                  height={minimapTransform.vh}
+                  rx="2"
+                  fill={palette.gold}
+                  fillOpacity="0.1"
                   stroke={palette.goldLo}
                   strokeWidth="1.6"
                 />
@@ -3781,6 +3921,8 @@ export function SpatialAtlasView({
                 </button>
               </div>
             </div>
+
+            {!isCompactStage && stepper}
 
             {/* Search */}
             <div className="g09-nav-block">

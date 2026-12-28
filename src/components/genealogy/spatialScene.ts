@@ -1152,7 +1152,7 @@ export function buildAbrahamFamilyScene(
 export interface ClusterBranchEdge {
   fromId: string;
   toId: string;
-  role: 'father' | 'mother';
+  role: 'father' | 'mother' | 'sequence';
   path: string;
   relation: RuntimeGenealogyRelation | null;
   badgeX: number;
@@ -1166,6 +1166,40 @@ export interface ClusterBranchScene {
   cards: Array<{ person: Person; x: number; y: number; w: number; h: number; order: number; ref?: string }>;
   edges: ClusterBranchEdge[];
   bounds: { minX: number; minY: number; maxX: number; maxY: number };
+}
+
+// Route between adjacent tiers directly. A wrapped tier can place other
+// people between the endpoints. Choose a free channel along their edges,
+// using the same calculation with transposed axes on short wide screens.
+function routeBranchLink(
+  cards: ClusterBranchScene['cards'], from: ClusterBranchScene['cards'][number],
+  to: ClusterBranchScene['cards'][number], horizontal: boolean, role: 'father' | 'mother',
+) {
+  const box = (c: typeof from) => horizontal
+    ? { left: c.y, right: c.y + c.h, top: c.x, bottom: c.x + c.w }
+    : { left: c.x, right: c.x + c.w, top: c.y, bottom: c.y + c.h };
+  const parent = box(from);
+  const child = box(to);
+  const offset = (role === 'mother' ? 1 : -1) * (horizontal ? 8 : 10);
+  const x = (parent.left + parent.right) / 2 + offset;
+  const y = parent.bottom;
+  const targetX = (child.left + child.right) / 2 + offset;
+  const targetY = child.top;
+  const bus = targetY - Math.min(14, (targetY - y) / 2);
+  const point = (u: number, v: number) => horizontal ? [v, u] : [u, v];
+  const obstacles = cards.map(box).filter(c => c.top < targetY && c.bottom > y);
+  const clear = (u: number) => obstacles.every(c => u <= c.left - 6 || u >= c.right + 6);
+  const path = [point(x, y)];
+  let channel = x;
+  if (!clear(x)) {
+    const choices = obstacles.flatMap(c => [c.left - 8, c.right + 8]).filter(clear);
+    const cost = (u: number) => Math.abs(u - x) + Math.abs(u - targetX);
+    channel = choices.sort((a, b) => cost(a) - cost(b) || Math.abs(a - x) - Math.abs(b - x))[0];
+    path.push(point(x, y + 12), point(channel, y + 12));
+  }
+  path.push(point(channel, bus), point(targetX, bus), point(targetX, targetY));
+  const [badgeX, badgeY] = point(targetX, bus);
+  return { path: 'M ' + path.map(pair => pair.join(' ')).join(' L '), badgeX, badgeY };
 }
 
 export function buildClusterBranchScene(
@@ -1222,7 +1256,7 @@ export function buildClusterBranchScene(
         const person = byId.get(item.entry.personId);
         if (!person) return;
         const row = Math.floor(idx / cols);
-        const col = idx % cols;
+        const col = row % 2 ? cols - 1 - idx % cols : idx % cols;
         cards.push({
           person,
           x: -totalW / 2 + col * (cardW + gapX),
@@ -1242,7 +1276,7 @@ export function buildClusterBranchScene(
         const person = byId.get(item.entry.personId);
         if (!person) return;
         const col = Math.floor(idx / 2);
-        const row = idx % 2;
+        const row = col % 2 ? 1 - idx % 2 : idx % 2;
         cards.push({
           person,
           x: col * (cardW + gapX),
@@ -1266,7 +1300,7 @@ export function buildClusterBranchScene(
         const person = byId.get(item.entry.personId);
         if (!person) return;
         const col = Math.floor(idx / perCol);
-        const row = idx % perCol;
+        const row = col % 2 ? perCol - 1 - idx % perCol : idx % perCol;
         cards.push({
           person,
           x: (col - (cols - 1) / 2) * (colW + 26) - colW / 2,
@@ -1279,23 +1313,24 @@ export function buildClusterBranchScene(
       });
     }
 
+    // Keep source occurrences in reading order. At a row/column boundary
+    // reverse only the layout, so the next name is always one card away.
     const edges: ClusterBranchEdge[] = [];
     for (let idx = 0; idx < cards.length - 1; idx++) {
       const from = cards[idx];
       const to = cards[idx + 1];
-      const sameCol = Math.abs(from.x - to.x) < 12;
-      const x1 = sameCol ? from.x + from.w / 2 : from.x + from.w;
-      const y1 = sameCol ? from.y + from.h : from.y + from.h / 2;
-      const x2 = sameCol ? to.x + to.w / 2 : to.x;
-      const y2 = sameCol ? to.y : to.y + to.h / 2;
-      const path = sameCol
-        ? `M ${x1} ${y1} L ${x2} ${y2}`
-        : `M ${x1} ${y1} C ${(x1 + x2) / 2} ${y1}, ${(x1 + x2) / 2} ${y2}, ${x2} ${y2}`;
+      if (to.order !== from.order + 1) continue;
+      const dx = Math.sign(to.x - from.x);
+      const dy = Math.sign(to.y - from.y);
+      const x1 = from.x + from.w * (1 + dx) / 2;
+      const y1 = from.y + from.h * (1 + dy) / 2;
+      const x2 = to.x + to.w * (1 - dx) / 2;
+      const y2 = to.y + to.h * (1 - dy) / 2;
       edges.push({
         fromId: from.person.id,
         toId: to.person.id,
-        role: 'father',
-        path,
+        role: 'sequence',
+        path: `M ${x1} ${y1} L ${(x1 + x2) / 2} ${(y1 + y2) / 2} L ${x2} ${y2}`,
         relation: null,
         badgeX: (x1 + x2) / 2,
         badgeY: (y1 + y2) / 2,
@@ -1428,36 +1463,9 @@ export function buildClusterBranchScene(
         r => r.kind === 'parent' && r.from === parentId && r.to === m.id && r.role === role,
       ) ?? null;
 
-      let path: string;
-      let idealX: number;
-      let idealY: number;
-
-      if (stageMode === 'landscape') {
-        const x1 = from.x + from.w;
-        const y1 = from.y + from.h / 2 + (role === 'mother' ? 6 : 0);
-        const x2 = to.x;
-        const y2 = to.y + to.h / 2 + (role === 'mother' ? 6 : 0);
-        const midX = Math.round((x1 + x2) / 2);
-        path = Math.abs(from.x - to.x) < 10
-          ? `M ${from.x + from.w / 2} ${from.y + from.h} L ${to.x + to.w / 2} ${to.y}`
-          : `M ${x1} ${y1} L ${midX} ${y1} L ${midX} ${y2} L ${x2} ${y2}`;
-        idealX = Math.abs(from.x - to.x) < 10 ? to.x + to.w / 2 : midX;
-        idealY = Math.round((y1 + y2) / 2);
-      } else {
-        const x1 = from.x + from.w / 2 + (role === 'mother' ? 10 : -10);
-        const y1 = from.y + from.h;
-        const x2 = to.x + to.w / 2 + (role === 'mother' ? 10 : -10);
-        const y2 = to.y;
-        const busY = y2 >= y1
-          ? Math.round(y2 - 14)
-          : Math.round((y1 + y2) / 2);
-        path = y2 >= y1
-          ? `M ${x1} ${y1} L ${x1} ${busY} L ${x2} ${busY} L ${x2} ${y2}`
-          : `M ${from.x + from.w} ${from.y + from.h / 2} L ${to.x} ${to.y + to.h / 2}`;
-        idealX = x2;
-        idealY = y2 >= y1 ? busY : Math.round((from.y + to.y) / 2);
-      }
-
+      const { path, badgeX: idealX, badgeY: idealY } = routeBranchLink(
+        cards, from, to, stageMode === 'landscape', role,
+      );
       const pos = rel && members.length <= 28 ? placeEdgeBadge(idealX, idealY) : { x: idealX, y: idealY };
       edges.push({
         fromId: parentId,
@@ -1482,6 +1490,27 @@ export function buildClusterBranchScene(
 }
 
 // ── Spatial Navigation State Machine (L0 → L1 → L2 → Back) ──
+
+// The order here is for exploring cards. Neighbours in the list are not
+// evidence of kinship. Only rendered, admitted placements get a camera stop.
+export function sceneStops(
+  overview: SpatialSceneData,
+  tribes: Tribes12Scene | null,
+  family: AbrahamFamilyScene | null,
+  branch: ClusterBranchScene | null,
+) {
+  type Placement = { person: Person; x: number; y: number; w: number; h: number };
+  const stop = ({ person, x, y, w, h }: Placement) => ({
+    person, cx: x + w / 2, cy: y + h / 2, w, h,
+  });
+  if (tribes) {
+    const { cx, cy, r } = tribes.jacobCenter;
+    return [{ person: tribes.jacob, cx, cy, w: r * 2, h: r * 2 }, ...tribes.sons.map(stop)];
+  }
+  if (family) return family.placements.map(stop);
+  if (branch) return branch.cards.map(stop);
+  return overview.anchors.flatMap(a => a.person ? [stop({ ...a, person: a.person })] : []);
+}
 
 export interface SpatialCamera {
   x: number;

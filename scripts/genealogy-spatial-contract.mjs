@@ -26,6 +26,7 @@ import {
   pushClusterNav,
   pushPersonNav,
   resolveSpatialScene,
+  sceneStops,
   SPATIAL_CLUSTER_DEFS,
   UNPOPULATED_DRAFT_CLUSTERS,
 } from '../src/components/genealogy/spatialScene.ts';
@@ -81,9 +82,20 @@ for (const [id] of draftClustersById) {
   assert.ok(accountedClusterIds.has(id), `groups.json cluster "${id}" must be accounted for in SPATIAL_CLUSTER_DEFS or UNPOPULATED_DRAFT_CLUSTERS`);
 }
 
+function assertStops(stops, placements) {
+  assert.deepEqual(stops.map(item => item.person.id), placements.map(item => item.person.id));
+  assert.equal(new Set(stops.map(item => item.person.id)).size, placements.length);
+  stops.forEach((item, index) => {
+    const { x, y, w, h } = placements[index];
+    assert.ok(w > 0 && h > 0 && Number.isFinite(x) && Number.isFinite(y));
+    assert.deepEqual([item.cx, item.cy, item.w, item.h], [x + w / 2, y + h / 2, w, h]);
+  });
+}
+
 // 1. L0 Spine & Clusters across desktop, portrait, and short landscape stage modes
 for (const stageMode of ['desktop', 'portrait', 'landscape']) {
   const l0 = resolveSpatialScene(persons, 'all', stageMode);
+  assertStops(sceneStops(l0, null, null, null), l0.anchors);
   assert.equal(l0.anchors.length, 10, `L0 (${stageMode}) must have 10 spine anchors`);
   assert.equal(l0.clusters.length, 10, `L0 (${stageMode}) must render all 10 populated clusters (no empty 0-person placeholders)`);
   assert.equal(l0.segments.length, 9, `L0 (${stageMode}) spine must have 9 typed segments`);
@@ -181,6 +193,9 @@ for (const layoutMode of ['desktop', 'portrait', 'landscape']) {
   // Check zero overlaps between son cards and between each son card and Jacob medallion
   const jc = tribes.jacobCenter;
   const jacobBox = { x: jc.cx - jc.r, y: jc.cy - jc.r, width: jc.r * 2, height: jc.r * 2 };
+  assertStops(sceneStops(l0, tribes, null, null), [
+    { ...jacobBox, person: tribes.jacob, w: jacobBox.width, h: jacobBox.height }, ...tribes.sons,
+  ]);
   const sonBoxes = tribes.sons.map(s => ({ id: s.id, x: s.x, y: s.y, width: s.w, height: s.h }));
   for (let i = 0; i < sonBoxes.length; i++) {
     assert.equal(
@@ -218,6 +233,7 @@ for (const layoutMode of ['desktop', 'compact', 'landscape']) {
   if (compact) {
     assert.ok(abraham.bounds.maxX - abraham.bounds.minX <= 400, 'Compact Abraham family must fit narrow mobile width');
   }
+  assertStops(sceneStops(l0, null, abraham, null), abraham.placements);
   const abrahamBoxes = abraham.placements.map(p => ({ id: p.person.id, x: p.x, y: p.y, width: p.w, height: p.h }));
   for (let i = 0; i < abrahamBoxes.length; i++) {
     for (let j = i + 1; j < abrahamBoxes.length; j++) {
@@ -299,6 +315,7 @@ assert.equal(buildClusterBranchScene(davidCluster, persons).cards.length, 70);
 for (const stageMode of ['desktop', 'portrait', 'landscape']) {
   for (const cluster of [matthewCluster, lukeCluster, davidCluster]) {
     const branch = buildClusterBranchScene(cluster, persons, stageMode, relations);
+    assertStops(sceneStops(l0, null, null, branch), branch.cards);
     assert.equal(branch.cards.length, cluster.admittedCount, `${cluster.id} (${stageMode}) card count parity`);
     if (stageMode === 'portrait') {
       assert.ok(branch.bounds.maxX - branch.bounds.minX <= 400, `${cluster.id} portrait must fit narrow width`);
@@ -320,6 +337,7 @@ const l0Cainite = resolveSpatialScene(persons, 'cainite', 'desktop');
 const matthewCainite = l0Cainite.clusters.find(c => c.id === 'matthew-1');
 assert.equal(buildClusterBranchScene(matthewCainite, persons, 'desktop', relations).cards.length, 0,
   'Matthew 1 under cainite filter must honestly produce 0 cards');
+assert.deepEqual(sceneStops(l0Cainite, null, null, buildClusterBranchScene(matthewCainite, persons, 'desktop', relations)), []);
 const l0Neutral = resolveSpatialScene(persons, 'neutral', 'desktop');
 const nationsNeutral = l0Neutral.clusters.find(c => c.id === 'nations-of-noah');
 assert.ok(
@@ -330,6 +348,52 @@ const nationsNeutralScene = buildClusterBranchScene(nationsNeutral, persons, 'de
 assert.equal(nationsNeutralScene.cards.length, nationsNeutral.admittedCount);
 const matthewNeutral = l0Neutral.clusters.find(c => c.id === 'matthew-1');
 assert.equal(buildClusterBranchScene(matthewNeutral, persons, 'desktop', relations).cards.length, 0);
+
+// Sweep complete segments, including the turns at column and row breaks.
+// A route must stay out of every card's interior, even its own endpoints.
+let checkedLinks = 0;
+for (const stageMode of ['portrait', 'desktop', 'landscape']) {
+  for (const filter of ['all', 'messianic', 'neutral', 'cainite']) {
+    const scene = resolveSpatialScene(persons, filter, stageMode);
+    for (const cluster of scene.clusters) {
+      if (['abraham-family', 'tribes-12'].includes(cluster.l1Kind)) continue;
+      const branch = buildClusterBranchScene(cluster, persons, stageMode, relations);
+      const cards = new Map(branch.cards.map(c => [c.person.id, c]));
+      const expected = branch.mode === 'gospel'
+        ? branch.cards.slice(1).filter((c, i) => c.order === branch.cards[i].order + 1).length
+        : branch.cards.reduce((sum, { person }) => sum + [person.father, person.mother].filter(id => cards.has(id)).length, 0);
+      assert.equal(branch.edges.length, expected, 'Routing must preserve the admitted connections');
+      for (const edge of branch.edges) {
+        const label = [stageMode, filter, cluster.id, edge.fromId, edge.toId].join(' / ');
+        const from = cards.get(edge.fromId);
+        const to = cards.get(edge.toId);
+        assert.ok(from && to, label);
+        if (branch.mode === 'gospel') {
+          assert.equal(to.order, from.order + 1, label);
+          assert.equal(edge.role, 'sequence', label);
+          assert.equal(edge.relation, null, label);
+        } else {
+          assert.equal(to.person[edge.role], edge.fromId, label);
+        }
+        assert.match(edge.path, /^M -?[\d.]+ -?[\d.]+( L -?[\d.]+ -?[\d.]+)+$/, label);
+        const points = edge.path.slice(2).split(' L ').map(pair => pair.split(' ').map(Number));
+        const onCard = ([x, y], c) => x >= c.x && x <= c.x + c.w && y >= c.y && y <= c.y + c.h;
+        assert.ok(onCard(points[0], from) && onCard(points.at(-1), to), label);
+        for (let i = 1; i < points.length; i++) {
+          const [x, y] = points[i - 1];
+          const [u, v] = points[i];
+          assert.ok(x === u || y === v, label);
+          for (const c of branch.cards) {
+            const inside = Math.max(x, u) > c.x && Math.min(x, u) < c.x + c.w &&
+              Math.max(y, v) > c.y && Math.min(y, v) < c.y + c.h;
+            assert.equal(inside, false, label + ' crosses ' + c.person.id);
+          }
+        }
+        checkedLinks++;
+      }
+    }
+  }
+}
 
 // 5. Camera-preserving L0 -> L1 -> L2 -> Back -> Back state machine
 const camL0 = { x: 420, y: 80, zoom: 0.58 };
@@ -355,6 +419,7 @@ assert.deepEqual(backToL0.restoredCamera, camL0);
 
 const summary = {
   status: 'genealogy-spatial-contract-ok',
+  checkedLinks,
   anchors: l0.anchors.length,
   clusters: l0.clusters.length,
   clusteredPersons: clusteredIds.size,

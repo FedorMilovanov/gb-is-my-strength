@@ -1078,7 +1078,14 @@ async function assertDrawerCloseHit(button) {
   for (const offset of page.viewportSize().width >= 640 ? [52, 136] : [220]) {
     const before = await page.evaluate(() => window.scrollY);
     try {
-      await page.evaluate(top => window.scrollTo({ top, behavior: 'instant' }), offset);
+      // Switching the site header on a phone can re-anchor the document
+      // (220 requested, 209 observed). Cross that boundary, let layout settle,
+      // then verify the exact test offset before probing all nine points.
+      await page.evaluate(async top => {
+        window.scrollTo({ top, behavior: 'instant' });
+        await new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve)));
+        window.scrollTo({ top, behavior: 'instant' });
+      }, offset);
       await page.waitForFunction(top => Math.abs(window.scrollY - top) < 1, offset, { timeout: 2500 });
       const scrolled = await measure();
       assert.deepEqual(scrolled, [], 'Scrolled close button is covered: ' + JSON.stringify(scrolled));
@@ -1965,7 +1972,97 @@ async function runViewport(browserName, browser, baseUrl, viewport, { skipFocus 
   }
 }
 
+async function assertSceneNavigator(page, baseUrl, label) {
+  const mobile = page.viewportSize().width < 520;
+  const mode = mobile ? 'portrait' : 'desktop';
+  const selector = page.locator('[data-g09-stepper] select');
+  const center = async (target) => {
+    await page.waitForFunction(sel => {
+      const rect = document.querySelector(sel + ' > rect')?.getBoundingClientRect();
+      const svg = document.querySelector('.g09-svg')?.getBoundingClientRect();
+      if (!svg || !rect) return false;
+      const x = svg.x + svg.width / 2;
+      const y = svg.y + svg.height / 2;
+      return rect.width > 44 && rect.height > 44 &&
+        Math.abs(rect.x + rect.width / 2 - x) < 1 && Math.abs(rect.y + rect.height / 2 - y) < 1 &&
+        document.querySelector(sel).contains(document.elementFromPoint(x, y));
+    }, target, { timeout: 5000 });
+    assert.equal(await page.locator('[data-genealogy-details]').count(), 0, 'Moving the camera opened a drawer');
+  };
+  await page.goto(baseUrl + '/rodosloviye/', { waitUntil: 'load' });
+  await waitForTreeLayout(page, mode);
+  const historyLength = await page.evaluate(() => history.length);
+  const stepper = page.locator('[data-g09-stepper]');
+  const checkControls = await stepper.locator('button,select').evaluateAll(elements => elements.map(el => {
+    const r = el.getBoundingClientRect();
+    return r.width >= 44 && r.height >= 44 && document.elementFromPoint(r.x + r.width / 2, r.y + r.height / 2) === el;
+  }));
+  assert.deepEqual(checkControls, [true, true, true], 'Every stepper control must be a clear touch target');
+  assert.equal(await selector.locator('option:not(:disabled)').count(), 10);
+  await selector.selectOption('jacob');
+  await center('[data-g09-anchor="jacob"]');
+  const next = stepper.getByRole('button', { name: 'Следующая карточка' });
+  if (mobile) await next.tap();
+  else await next.press('Enter');
+  await center('[data-g09-anchor="judah"]');
+  assert.equal(await selector.inputValue(), 'judah');
+  await selector.selectOption('jesus');
+  await center('[data-g09-anchor="jesus"]');
+  assert.ok(await next.isDisabled());
+  await page.screenshot({ path: path.join(REPORT_DIR, label + '-spine-focus.png'), animations: 'disabled' });
+
+  // Exercise the real viewport frame. Desktop's SVG is letterboxed by its
+  // max-height. The centre of the frame must land at the input screen point.
+  if (mobile) await page.locator('[data-g09-nav-toggle]').click();
+  const map = page.locator('.g09-minimap');
+  await map.scrollIntoViewIfNeeded();
+  const at = await map.evaluate((svg, narrow) => {
+    const p = new DOMPoint(narrow ? 98 : 128, 78).matrixTransform(svg.getScreenCTM());
+    return { x: Math.round(p.x), y: Math.round(p.y) };
+  }, mobile);
+  const frameCenter = () => map.locator('[data-g09-map-window]').evaluate(el => {
+    const r = el.getBoundingClientRect();
+    return { x: r.x + r.width / 2, y: r.y + r.height / 2 };
+  });
+  const expectFrame = async (point) => {
+    await page.waitForFunction(({ x, y }) => {
+      const r = document.querySelector('[data-g09-map-window]').getBoundingClientRect();
+      return Math.hypot(r.x + r.width / 2 - x, r.y + r.height / 2 - y) < 1.6;
+    }, point, { timeout: 3000 });
+  };
+  if (mobile) await page.touchscreen.tap(at.x, at.y);
+  else await page.mouse.click(at.x, at.y);
+  await expectFrame(at);
+  if (!mobile) {
+    await page.mouse.move(at.x + 5, at.y);
+    await page.mouse.down();
+    await page.mouse.move(at.x - 7, at.y - 6, { steps: 4 });
+    await page.mouse.up();
+    await expectFrame({ x: at.x - 12, y: at.y - 6 });
+    const before = await frameCenter();
+    await map.press('ArrowDown');
+    await page.waitForFunction(y => {
+      const r = document.querySelector('[data-g09-map-window]').getBoundingClientRect();
+      return r.y + r.height / 2 > y + 1;
+    }, before.y);
+  }
+  await map.press('0');
+  if (mobile) await page.locator('[data-g09-nav-toggle]').click();
+  assert.equal(await page.evaluate(() => history.length), historyLength, 'Camera movement must not create history entries');
+  await page.goto(baseUrl + '/rodosloviye/?cluster=abraham-family', { waitUntil: 'load' });
+  await waitForTreeLayout(page, mode);
+  assert.equal(await selector.locator('option:not(:disabled)').count(), 21);
+  await selector.selectOption('benjamin');
+  await center('[data-g09-family-person="benjamin"]');
+  await page.screenshot({ path: path.join(REPORT_DIR, label + '-branch-focus.png'), animations: 'disabled' });
+  await page.reload({ waitUntil: 'load' });
+  await waitForTreeLayout(page, mode);
+  await center('[data-g09-family-person="benjamin"]');
+  assert.equal(await selector.inputValue(), 'benjamin');
+}
+
 async function assertFamilyPaths(page, baseUrl, label) {
+  await assertSceneNavigator(page, baseUrl, label);
   const panel = page.locator('[data-genealogy-path]');
   const choices = panel.getByRole('combobox', { name: 'С кем проследить связь' });
   const steps = panel.locator('[data-path-kind]');
