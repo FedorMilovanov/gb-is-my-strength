@@ -37,7 +37,9 @@ Screenshots: `map-atlas-390.png`, `map-atlas-390-dark.png`,
 ## Verdict: the atlas is a working product, with two mobile defects
 
 Verdict **ACCEPTED on desktop** (graph, keyboard, deep-link, reset, list,
-performance). **Two defects block AA on the mobile graph**, both measured:
+performance). **Two mobile issues remain**, both measured: M-1 is an AA failure,
+M-2 is a deliberate responsive choice whose accessibility cost should be an
+owner decision.
 
 ### M-1 (P1) — mobile overview fails WCAG 2.2 AA 2.5.8
 
@@ -64,16 +66,33 @@ Fix options (design decision, not applied unilaterally):
 - surface the list view on mobile (see M-2), which removes the need to hit a
   node at all.
 
-### M-2 (P2) — the accessible fallback is hidden on mobile
+### M-2 (P2) — the text fallback exists at 1440 and is deliberately absent on phones
 
-At 390 the list view toggle `[data-atlas-view="list"]` has a 0×0 box (its
-parent clips it) and `.atlas-reset` is `display:none`. At 1440 both are
-visible and the list renders 61 focusable rows. Consequence: a touch user who
-cannot hit a 23–27 px node has no list fallback on the device where it matters
-most, while the same fallback exists one breakpoint away.
+The hiding is **intentional responsive design**, not a clip accident:
 
-This also means "reset view" is unavailable on mobile; zoom-out is the only
-path back.
+```css
+@media (max-width:1280px){ .atlas-reset{display:none} .atlas-filter-trigger{display:flex} }
+@media (max-width:980px){  .atlas-view-switch{display:none} .atlas-filter-trigger{display:flex} }
+@media (max-width:680px){  .atlas-zoom-controls{right:12px;bottom:68px}
+                           .atlas-zoom-controls button{width:44px;height:44px} }
+```
+
+At 390 «Фильтры» opens a real sheet (`aria-expanded="true"`, a «Закрыть фильтры»
+button, 7 theme groups with counts: «Все материалы 61», «Джон Гилл 6», «Нагорная
+проповедь 5», «Биографии служителей 1», «Баптисты России 10», «Трудные тексты
+7», «Библейские карты 2»). So mobile is not left without navigation — it is left
+without the *text list*.
+
+The consequence worth an owner decision: at 1440 the list view renders **61 rows,
+all focusable**, giving a person who cannot hit a graph node a way to reach every
+article. Below 980 that view does not exist at any width, and the remaining paths
+are (a) a 23–27 px node in the graph (M-1) or (b) a theme filter that still ends
+at those same nodes. The fallback disappears exactly where the targets are
+smallest.
+
+Recommendation, not applied: keep `.atlas-view-switch` (or an equivalent text
+list) available on phones, or make the filter sheet list the articles of the
+selected group. Either removes the dependency on hitting a small node.
 
 ## Non-claims
 
