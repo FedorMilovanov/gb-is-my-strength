@@ -17,17 +17,6 @@
 # repository-wide whitespace gate strict everywhere else.
 tools/actionlint/v1.7.7/LICENSE.txt whitespace=-blank-at-eof
 
-# Captured build logs and unified diffs under audit/ are byte-faithful artefacts.
-# Their trailing spaces come from the tool that emitted them (vite progress rows,
-# terminal padding, a lone space standing in for an empty context line) and the
-# leading space of a diff context row *is* the marker, so normalising them would
-# falsify the evidence. The repository-wide whitespace gate stays strict everywhere
-# else, exactly as it does for the actionlint licence above.
-audit/evidence/**/*.log      whitespace=-blank-at-eol,-blank-at-eof
-audit/evidence/**/*.log.txt  whitespace=-blank-at-eol,-blank-at-eof
-audit/evidence/**/*.txt      whitespace=-blank-at-eol,-blank-at-eof
-audit/patches/*.patch        whitespace=-blank-at-eol,-blank-at-eof
-
 # Binary files — no line-ending conversion
 *.png  binary
 *.jpg  binary
