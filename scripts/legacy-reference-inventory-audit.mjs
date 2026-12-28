@@ -67,6 +67,7 @@ function gitBlobSha1(bytes) {
 }
 
 const historicalBlobCache = new Map();
+const historicalFetchCache = new Map();
 const GIT_MAX_BUFFER = 128 * 1024 * 1024;
 
 function gitDiagnostic(result) {
@@ -106,7 +107,7 @@ function historicalSnapshotError(entry, logicalPath, detail, kind, root = ROOT) 
   );
 }
 
-function readHistoricalSnapshot(entry, root = ROOT) {
+function readHistoricalSnapshot(entry, root = ROOT, options = {}) {
   const logicalPath = normalizeRel(entry.legacyPath);
   if (!/^[0-9a-f]{40}$/.test(entry.sourceCommit || '')) {
     throw new Error(`Historical snapshot sourceCommit must be an exact 40-character SHA for ${logicalPath}`);
@@ -121,12 +122,40 @@ function readHistoricalSnapshot(entry, root = ROOT) {
     encoding,
     maxBuffer: GIT_MAX_BUFFER,
   });
-  const commitCheck = execute(['cat-file', '-e', `${entry.sourceCommit}^{commit}`]);
+  const fetchHistorical = () => {
+    // Tests can provide an offline fetch implementation. Production retrieval is
+    // limited to the exact validated commit; no current file is ever substituted.
+    if (options.fetchExact) return options.fetchExact(entry.sourceCommit);
+    const fetchKey = `${path.resolve(root)}\0${entry.sourceCommit}`;
+    if (!historicalFetchCache.has(fetchKey)) {
+      const result = execute(['fetch', '--no-tags', 'origin', entry.sourceCommit]);
+      historicalFetchCache.set(fetchKey, { status: result.status, detail: gitDiagnostic(result) });
+    }
+    return historicalFetchCache.get(fetchKey);
+  };
+  const fetchFailure = (check, fetch) => `${gitDiagnostic(check)}; exact-sourceCommit fetch failed: ${fetch.detail || gitDiagnostic(fetch)}`;
+
+  let commitCheck = execute(['cat-file', '-e', `${entry.sourceCommit}^{commit}`]);
+  if (commitCheck.status !== 0) {
+    const fetch = fetchHistorical();
+    if (fetch.status !== 0) {
+      throw historicalSnapshotError(entry, logicalPath, fetchFailure(commitCheck, fetch), 'commit', root);
+    }
+    commitCheck = execute(['cat-file', '-e', `${entry.sourceCommit}^{commit}`]);
+  }
   if (commitCheck.status !== 0) {
     throw historicalSnapshotError(entry, logicalPath, gitDiagnostic(commitCheck), 'commit', root);
   }
+
   const blobSpec = `${entry.sourceCommit}:${logicalPath}`;
-  const blobCheck = execute(['cat-file', '-e', blobSpec]);
+  let blobCheck = execute(['cat-file', '-e', blobSpec]);
+  if (blobCheck.status !== 0) {
+    const fetch = fetchHistorical();
+    if (fetch.status !== 0) {
+      throw historicalSnapshotError(entry, logicalPath, fetchFailure(blobCheck, fetch), 'blob', root);
+    }
+    blobCheck = execute(['cat-file', '-e', blobSpec]);
+  }
   if (blobCheck.status !== 0) {
     throw historicalSnapshotError(entry, logicalPath, gitDiagnostic(blobCheck), 'blob', root);
   }
@@ -293,7 +322,7 @@ function validateLedger(ledger, options = {}) {
 
     // The ledger is a historical snapshot, not a mutable current-app oracle.
     // Validate its metrics against the exact blob at the recorded sourceCommit.
-    // This remains fail-closed when a shallow checkout lacks that Git object.
+    // Missing exact objects are fetched once; retrieval or validation still fails closed.
     try {
       const historicalBytes = readHistorical(entry);
       const historical = htmlMetrics(historicalBytes.toString('utf8'), historicalBytes);

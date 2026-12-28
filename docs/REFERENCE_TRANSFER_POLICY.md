@@ -111,7 +111,7 @@ The immutable legacy-reference ledger is historical evidence, not a hash freeze 
 
 - `reference-only` current bytes must still match the immutable snapshot, including when physical storage is resolved through quarantine.
 - `canonical`, `runtime-required`, and independent `copy-as-built-asset` applications are current mutable render sources. Their artifact integrity is proved by the route's clean-build, source parity and browser contracts, not by comparison with the old ledger bytes.
-- A shallow checkout must contain the exact historical Git object. If it does not, the read-only audit fails with the `sourceCommit` and fetch/full-history remediation; current mutable bytes are never used as a fallback.
+- If a shallow or partial checkout lacks the exact historical Git object, the audit attempts a no-tags fetch of that exact `sourceCommit`. Retrieval or blob validation still fails closed with fetch/full-history diagnostics; current mutable bytes are never used as a fallback. Fetching Git evidence does not rewrite the ledger or working-tree source files.
 
 This separation preserves historical evidence while allowing reproducible application updates. It does not disable Shared Files Guard, exempt a route unconditionally, or weaken `reference-only` protection.
 

@@ -77,20 +77,35 @@ assert.ok(oldVersusNew.firstDifference, 'old and new app bytes must remain disti
 // with checkout-specific remediation rather than a fallback to current bytes.
 const missingCommit = { sourceCommit: '0'.repeat(40), [recordedPathKey]: retainedPath };
 const shallow = spawnSync('git', ['-C', ROOT, 'rev-parse', '--is-shallow-repository'], { encoding: 'utf8' });
+let missingCommitFetches = 0;
 assert.throws(
-  () => readHistoricalSnapshot(missingCommit),
+  () => readHistoricalSnapshot(missingCommit, ROOT, {
+    fetchExact: () => {
+      missingCommitFetches += 1;
+      return { status: 1, stderr: 'offline negative control' };
+    },
+  }),
   (error) => {
     assert.match(error.message, /sourceCommit/);
+    assert.match(error.message, /exact-sourceCommit fetch failed: offline negative control/);
     assert.match(error.message, /Current mutable bytes are not a substitute/);
     if (shallow.status === 0 && shallow.stdout.trim() === 'true') assert.match(error.message, /shallow/i);
     else assert.match(error.message, /Fetch the exact sourceCommit|full-history/i);
     return true;
   },
 );
+assert.equal(missingCommitFetches, 1, 'missing evidence must attempt one exact-commit fetch');
 const missingBlob = { ...builtApp, [recordedPathKey]: 'not-present-at-source-commit/index.html' };
+let missingBlobFetches = 0;
 assert.throws(
-  () => readHistoricalSnapshot(missingBlob),
+  () => readHistoricalSnapshot(missingBlob, ROOT, {
+    fetchExact: () => {
+      missingBlobFetches += 1;
+      return { status: 0 };
+    },
+  }),
   /Historical snapshot evidence is invalid.*sourceCommit/s,
 );
+assert.equal(missingBlobFetches, 1, 'missing blob evidence must attempt one exact-commit fetch');
 
 console.log('✅ Legacy inventory historical/current separation, registry and reference-only negative controls, missing-evidence diagnostics, and current byte-parity negative control passed');
