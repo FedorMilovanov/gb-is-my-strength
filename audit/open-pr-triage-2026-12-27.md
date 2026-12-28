@@ -36,7 +36,8 @@ all but one of these merge cleanly even though every one of them is behind.
 
 | PR | Decision | Evidence |
 |---|---|---|
-| 2598, 2592, 2594 | Merging, in that order, when hosted CI frees up | zero file/blob overlap against the merge base; dry merge clean; content reviewed line by line |
+| 2592 | **MERGED** 2026-12-28T01:00:14Z as `8d88d3849` | 31 checks pass, 4 skipped, `MERGEABLE CLEAN`; verified in a fresh build: 0 `article role="group"`, both slides keep `aria-roledescription="слайд"` |
+| 2598, 2594 | Merging when their re-run finishes on the new main | zero file/blob overlap against the merge base; dry merge clean; content reviewed line by line. `update-branch` sent for both after the #2592 merge, which restarted their checks (2598: 2/34, 2594: 1/5 at the time of writing) |
 | 2611 | Verified, commented, `update-branch` sent | defect reproduced at 320 px (140 vs 149 px, 9 px cut), fix verified by injecting its own rules (156 = scrollWidth, controls stay 44×44, no overflow) |
 | 2444 | Commented with measured impact, not merged | 65 of 213 etymology entries attach by first homonym; proven on the shipped artifact (Enoch). Owner is `arena-3149e1ed`, coordinator #2456 |
 | 2536 | Commented with measurements and a correction, not merged | owner lane; my first numbers were wrong and I corrected them publicly |
