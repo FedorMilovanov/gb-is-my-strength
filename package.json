@@ -85,6 +85,8 @@
     "sw:dist:audit": "node scripts/sw-dist-readiness-audit.js",
     "sw:dist:audit:pagefind": "node scripts/sw-dist-readiness-audit.js --require-pagefind",
     "sw:dist:audit:deploy-switch": "node scripts/sw-dist-readiness-audit.js --require-pagefind --require-cache-bump",
+    "reader-library:persistence:adversarial": "node scripts/reader-library-persistence-adversarial-browser-test.cjs",
+    "sw:update:adversarial:lab": "node scripts/sw-update-adversarial-browser-lab.cjs",
     "strangler:deploy-readiness": "npm run astro:audit:about && npm run astro:audit:home && npm run astro:audit:ishod && npm run astro:audit:legacy-wrappers && npm run astro:audit:article-mdx:strict && npm run astro:audit:baptisty-series && npm run strangler:audit:production-like && npm run visual:parity:production",
     "pagefind:build": "node scripts/build-pagefind.js --site . --output-path pagefind",
     "pagefind:build:dist": "node scripts/build-pagefind.js --site dist --output-path dist/pagefind",
