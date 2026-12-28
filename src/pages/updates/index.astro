@@ -21,7 +21,11 @@ const updateKinds = [...new Set(publishedEditorialUpdates.map((update) => update
       <h1>Обновления исследований</h1>
       <p>На этой странице собраны только содержательные изменения уже опубликованных работ: новые проверяемые свидетельства, исправления фактических ошибок и пересмотр выводов. Опечатки и технические правки сюда не попадают. Первоначальные адреса статей остаются прежними.</p>
     </header>
-    <section aria-label="Опубликованные обновления" data-update-archive>
+    <section aria-labelledby="updates-archive-title" data-update-archive>
+      {/* The archive needs a real heading: without it the card titles (h3) jump
+          from the page h1 and screen-reader users lose the section landmark
+          name. The heading is visually hidden so the design stays intact. */}
+      <h2 class="sr-only" id="updates-archive-title">Опубликованные обновления</h2>
       {publishedEditorialUpdates.length ? (
         <>
           <div class="editorial-updates-page__filters" role="group" aria-label="Типы обновлений">
@@ -96,6 +100,17 @@ const updateKinds = [...new Set(publishedEditorialUpdates.map((update) => update
   .editorial-updates-page__filters {
     display:flex; gap:8px; flex-wrap:wrap; margin-bottom:20px;
   }
+  /* Fade only the edge that hides chips; the script writes the data attributes
+     from the real scroll geometry, so a row that fits is never faded. */
+  .editorial-updates-page__filters[data-edge-end="1"] {
+    mask-image:linear-gradient(to right,#000 0,#000 calc(100% - 20px),transparent 100%);
+  }
+  .editorial-updates-page__filters[data-edge-start="1"] {
+    mask-image:linear-gradient(to right,transparent 0,#000 20px);
+  }
+  .editorial-updates-page__filters[data-edge-start="1"][data-edge-end="1"] {
+    mask-image:linear-gradient(to right,transparent 0,#000 20px,#000 calc(100% - 20px),transparent 100%);
+  }
   .editorial-updates-page__filters button {
     flex:0 0 auto; min-height:44px; display:inline-flex; align-items:center;
     justify-content:center; padding:9px 12px; border-radius:999px;
@@ -126,9 +141,11 @@ const updateKinds = [...new Set(publishedEditorialUpdates.map((update) => update
     .editorial-updates-page nav { margin-bottom:38px; }
     .editorial-updates-page__filters {
       flex-wrap:nowrap; overflow-x:auto; scrollbar-width:none;
-      white-space:nowrap; padding:3px 2px 14px;
+      white-space:nowrap; padding:6px 0 8px; scroll-padding-inline:10px;
+      overscroll-behavior-x:contain;
     }
     .editorial-updates-page__filters::-webkit-scrollbar { display:none; }
+    .editorial-updates-page__filters::after { content:''; flex:0 0 8px; }
     .editorial-updates-page__list {
       scroll-margin-top:108px;
       display:flex; flex-wrap:nowrap; gap:12px; overflow-x:auto;
@@ -155,14 +172,6 @@ const updateKinds = [...new Set(publishedEditorialUpdates.map((update) => update
       font-variant-numeric:tabular-nums;
     }
   }
-  @media (max-width:360px) {
-    .editorial-updates-page__filters {
-      mask-image:linear-gradient(to right,#000 0%,#000 calc(100% - 12px),transparent);
-    }
-    .editorial-updates-page__filters.has-scrolled-start {
-      mask-image:linear-gradient(to right,transparent,#000 12px,#000 calc(100% - 12px),transparent);
-    }
-  }
   @media (prefers-reduced-motion:reduce) {
     .editorial-updates-page__list { scroll-behavior:auto!important; }
   }
@@ -185,10 +194,32 @@ const updateKinds = [...new Set(publishedEditorialUpdates.map((update) => update
     const next = root.querySelector('[data-update-next]');
     const counter = root.querySelector('[data-update-counter]');
     if (!viewport || !slides.length || !prev || !next || !counter) return;
+    // Below 760px the chip row scrolls sideways. Mark the edges that really
+    // hide content so the fade is neither missing (clipped label) nor a lie
+    // (fade on a row that fits).
     const filterStrip = filters[0]?.parentElement;
-    const paintFilterEdge = () => filterStrip?.classList.toggle('has-scrolled-start',filterStrip.scrollLeft > 4);
-    filterStrip?.addEventListener('scroll',paintFilterEdge,{passive:true});
-    paintFilterEdge();
+    const paintFilterEdges = () => {
+      if (!filterStrip) return;
+      const hidden = filterStrip.scrollWidth - filterStrip.clientWidth;
+      filterStrip.dataset.edgeStart = filterStrip.scrollLeft > 2 ? '1' : '0';
+      filterStrip.dataset.edgeEnd = hidden > 2 && filterStrip.scrollLeft < hidden - 2 ? '1' : '0';
+    };
+    // A half-visible chip must become fully readable once it is the selected
+    // filter: centre it without moving the page.
+    const revealFilter = (button) => {
+      if (!filterStrip) return;
+      const strip = filterStrip.getBoundingClientRect();
+      const chip = button.getBoundingClientRect();
+      const inset = 10;
+      if (chip.left >= strip.left + inset && chip.right <= strip.right - inset) return;
+      filterStrip.scrollLeft += chip.left - strip.left - (strip.width - chip.width) / 2;
+      paintFilterEdges();
+    };
+    filterStrip?.addEventListener('scroll',paintFilterEdges,{passive:true});
+    paintFilterEdges();
+    if (typeof ResizeObserver === 'function' && filterStrip) {
+      new ResizeObserver(paintFilterEdges).observe(filterStrip);
+    }
 
     let shown = slides.slice();
     let active = 0;
@@ -302,6 +333,7 @@ const updateKinds = [...new Set(publishedEditorialUpdates.map((update) => update
       const selected = filter.dataset.updateFilter;
       filters.forEach((button) =>
         button.setAttribute('aria-pressed', String(button === filter)));
+      revealFilter(filter);
       shown = slides.filter((slide) =>
         selected === 'all' || slide.dataset.updateKind === selected);
       slides.forEach((slide) => { slide.hidden = !shown.includes(slide); });
@@ -342,6 +374,7 @@ const updateKinds = [...new Set(publishedEditorialUpdates.map((update) => update
           paint();
         });
       }
+      paintFilterEdges();
       paint();
     }, { passive: true });
     paint();
