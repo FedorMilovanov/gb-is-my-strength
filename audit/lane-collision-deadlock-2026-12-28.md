@@ -6,11 +6,40 @@ PR #2613 fails two checks that have nothing to do with its behaviour:
 
 | Check | Step | Cause |
 |---|---|---|
-| `production-like-contract` | `Verify exact changed diff hygiene` | 723 trailing-whitespace lines in captured audit logs + a lone space that is a diff context marker — **fixed** in `a98f689ab` with narrow `.gitattributes` rules |
+| `production-like-contract` | `Verify exact changed diff hygiene` | 723 trailing-whitespace lines in captured audit logs + a lone space that is a diff context marker — **fixed** in `f2165fed2` by normalising the captures themselves |
 | `guard` | `Guard active lane collisions` | `sw.js` is owned by an earlier open PR |
 
 The behaviour checks are green: build exit 0, share contract `PASS` (44×44 on
 touch, 36×36 on fine pointers), route matrix 12/12, AA 2.5.8 failures 0.
+
+## Why the gate could not be widened
+
+The first attempt added narrow `.gitattributes` rules for `audit/evidence/**`
+logs and `audit/patches/*.patch`, next to the existing actionlint precedent. CI
+rejected it, and correctly:
+
+```
+node scripts/check-workflows.js  ->  repository-wide whitespace authority must equal exactly root rule:
+tools/actionlint/v1.7.7/LICENSE.txt whitespace=-blank-at-eof
+```
+
+`scripts/check-workflows.js:251` pins the repository to **exactly one**
+`whitespace` token, and its own fixtures (`:270-275`) prove that a second rule —
+even a narrower one — is treated as weakening the gate rather than refining it.
+So the fix is not config, it is content:
+
+- the four captured build logs are normalised (`rstrip` per line, one final
+  newline), which changes nothing a reader needs — vite progress rows and
+  terminal padding stop carrying invisible spaces;
+- `audit/patches/ss-btn-coarse-44.patch` is regenerated to carry **only**
+  `css/site.css`, the one hand-written line, with a header stating that the
+  `?v=` bumps must come from `node scripts/cache-bust.js --write`. That removes
+  the lone-space context row entirely and makes the artefact honest: hand-patch
+  the logic, generate the hashes. `git apply --check` against current `main`
+  reports a clean application.
+
+Result: `git diff --check origin/main HEAD` → 0 violations with the
+repository-wide gate fully intact.
 
 ## The block, reproduced verbatim
 
