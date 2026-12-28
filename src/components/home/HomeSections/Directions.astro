@@ -116,8 +116,8 @@ const routes = [
   </nav>
 
   <div class="h-home-gateway__footer">
-    <span>Одна библиотека — разные способы начать</span>
-    <a href="/izbrannoe/">Открыть избранное <span aria-hidden="true">→</span></a>
+    <a href="/rodosloviye/">Родословие <span aria-hidden="true">→</span></a>
+    <a href="/izbrannoe/">Избранное <span aria-hidden="true">→</span></a>
   </div>
 </section>
 
@@ -675,22 +675,28 @@ const routes = [
     display: flex;
     align-items: center;
     justify-content: space-between;
-    gap: 20px;
-    padding-top: 20px;
-    color: var(--h-muted);
-    font-family: var(--f-ui);
-    font-size: 9px;
-    letter-spacing: .11em;
-    text-transform: uppercase;
+    flex-wrap: wrap;
+    gap: 0 12px;
+    padding-top: 12px;
+    font: 650 14px/1.4 var(--f-ui);
   }
 
   body.home-page #main-content .h-home-gateway__footer a {
     min-height: 44px;
     display: inline-flex;
     align-items: center;
-    gap: 10px;
-    color: var(--h-accent);
+    gap: 7px;
+    color: var(--h-heading);
     text-decoration: none;
+  }
+
+  body.home-page #main-content .h-home-gateway__footer a span {
+    color: var(--h-accent);
+  }
+
+  body.home-page #main-content .h-home-gateway__footer a:is(:hover, :focus-visible) {
+    text-decoration: underline;
+    text-underline-offset: .24em;
   }
 
   @media (min-width: 1500px) {
@@ -911,14 +917,8 @@ const routes = [
     }
 
     body.home-page #main-content .h-home-gateway__footer {
-      justify-content: flex-end;
-      gap: 12px;
-      padding-top: 14px;
-      font-size: 10px;
-    }
-
-    body.home-page #main-content .h-home-gateway__footer > span {
-      display: none;
+      padding-top: 8px;
+      font-size: 13px;
     }
   }
 

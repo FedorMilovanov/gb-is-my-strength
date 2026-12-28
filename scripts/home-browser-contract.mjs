@@ -219,6 +219,14 @@ async function runInteractiveBrowser(browserName, browserType, baseUrl) {
     await waitForMenuState(page, true);
     await page.waitForFunction(() => document.getElementById('hMobileNav')?.contains(document.activeElement));
     assert.equal(await menuButton.getAttribute('aria-expanded'), 'true');
+    for (const href of ['/rodosloviye/', '/updates/']) {
+      const shortcut = menuPanel.locator('a[data-close-nav][href="' + href + '"]');
+      assert.equal(await shortcut.count(), 1, 'unique mobile shortcut ' + href);
+      assert.ok(await shortcut.evaluate(a => a.getBoundingClientRect().height >= 44 &&
+        a.scrollWidth <= a.clientWidth + 1), 'readable 44px mobile shortcut ' + href);
+    }
+    const tree = page.locator('#issledovat a[href="/rodosloviye/"]');
+    assert.equal(await tree.count(), 1, 'library gateway links directly to the genealogy');
     assert.notEqual(await menuPanel.getAttribute('aria-hidden'), 'true', 'visible mobile menu remained hidden from assistive technology');
     assert.equal(await page.evaluate(() => {
       const body = getComputedStyle(document.body);

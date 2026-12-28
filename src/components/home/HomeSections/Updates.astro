@@ -1,25 +1,18 @@
 ---
-/** Home editorial archive: documentary desktop cards; native swipe on mobile. */
-import { publishedEditorialUpdates, editorialDate, EDITORIAL_UPDATE_LABELS } from '@/lib/editorial-updates';
+/** A short index on Home. Full summaries and sources live in /updates/. */
+import { latestPublishedArticle, publishedEditorialUpdates, editorialDate, EDITORIAL_UPDATE_LABELS } from '@/lib/editorial-updates';
 
+const latest = latestPublishedArticle();
 const recent = publishedEditorialUpdates.slice(0, 5);
 const kinds = [...new Set(recent.map((item) => item.kind))];
 
 ---
 {recent.length > 0 && (
   <section class="h-section h-reveal h-scroll-target" id="obnovleniya-issledovaniy" aria-labelledby="hUpdatesTitle" data-pagefind-ignore>
-    <header class="h-home-section-head ed-archive-head">
-      <div>
-        <p class="h-section-label">Редакционная хроника</p>
-        <h2 id="hUpdatesTitle">Журнал изменений</h2>
-      </div>
-      <p>Новые источники и уточнения в уже опубликованных исследованиях. Сохраняем первоначальные статьи и показываем, что именно изменилось.</p>
-    </header>
     <div class="ed-archive" data-editorial-carousel>
-      <div class="ed-archive-bar">
-        <span>Архив исследований</span>
-        <span>{recent.length} {recent.length === 1 ? 'запись' : recent.length < 5 ? 'записи' : 'записей'}</span>
-      </div>
+      <header class="ed-archive-head">
+        <h2 id="hUpdatesTitle">Что нового</h2>
+      </header>
       <div class="ed-archive-filters" role="group" aria-label="Фильтр изменений">
         <button type="button" data-ed-filter="all" aria-pressed="true">Все</button>
         {kinds.map((kind) => (
@@ -36,21 +29,14 @@ const kinds = [...new Set(recent.map((item) => item.kind))];
           {recent.map((item) => (
             <article class="ed-archive-entry" data-ed-entry data-ed-kind={item.kind}
               aria-roledescription="слайд" aria-label={item.headline}>
-              <div class="ed-archive-art">
-                <img src={'/images/editorial/' + item.artwork} width="1100" height="733" alt=""
-                  loading="lazy" decoding="async" />
-                <span>Художественная иллюстрация</span>
-              </div>
+              <img src={'/images/editorial/' + item.artwork} width="1100" height="733"
+                alt="" loading="lazy" decoding="async" />
               <div class="ed-archive-copy">
                 <div class="ed-archive-meta">
                   <time datetime={item.date}>{editorialDate(item.date)}</time>
-                  <span aria-hidden="true">·</span>
                   <span>{EDITORIAL_UPDATE_LABELS[item.kind]}</span>
                 </div>
-                <h3><a href={item.href}>{item.headline}</a></h3>
-                <p class="ed-archive-article">{item.articleTitle}</p>
-                <p class="ed-archive-summary">{item.summary}</p>
-                <a class="ed-archive-read" href={item.href}>Читать дополнение <span aria-hidden="true">↗</span></a>
+                <h3><a href={item.href} title={item.articleTitle}>{item.headline}</a></h3>
               </div>
             </article>
           ))}
@@ -62,37 +48,42 @@ const kinds = [...new Set(recent.map((item) => item.kind))];
           <span data-ed-counter aria-live="polite" aria-atomic="true">1 / {recent.length}</span>
           <button type="button" data-ed-next aria-label="Следующая запись">›</button>
         </div>
-        <a href="/updates/">Открыть весь архив <span aria-hidden="true">→</span></a>
+        <a href="/updates/">Весь журнал <span aria-hidden="true">→</span></a>
       </div>
     </div>
+    {latest && (
+      <a class="ed-publication" data-ed-publication href={latest.url}>
+        <span>Последняя статья</span>
+        <time datetime={latest.publishedTime}>{editorialDate(latest.publishedTime!)}</time>
+        <strong>{latest.title.replace(/\s*\|\s*Господь Бог(?: — Сила Моя)?$/, '')}</strong>
+      </a>
+    )}
   </section>
 )}
 <style is:global>
   body.home-page #obnovleniya-issledovaniy {
     --ed-ink: #24312e; --ed-muted: #526660; --ed-accent: #096c7c;
     --ed-paper: #fffaf0; --ed-line: rgba(110,86,50,.24); --ed-gold: #8e672e;
-    padding-block: clamp(52px,6vw,88px);
+    padding-block: 0;
+    border-block: 1px solid var(--ed-line);
+    color: var(--ed-ink);
   }
   html.dark body.home-page #obnovleniya-issledovaniy {
     --ed-ink: #eee7d9; --ed-muted: #bdc7bb; --ed-accent: #83d8e1;
     --ed-paper: #142123; --ed-line: rgba(204,172,113,.29); --ed-gold: #dbb778;
   }
-  body.home-page #obnovleniya-issledovaniy .ed-archive-head { margin-bottom: clamp(20px,3vw,35px); }
   body.home-page #obnovleniya-issledovaniy .ed-archive {
-    min-width:0; padding:clamp(14px,2.2vw,26px);
-    border:1px solid var(--ed-line); border-radius:18px;
-    color:var(--ed-ink); background:var(--ed-paper);
-    box-shadow:0 22px 80px -58px rgba(43,29,12,.48);
+    display:grid; min-width:0; align-items:center;
+    grid-template-columns:auto minmax(0,1fr) auto;
+    gap:8px 22px; padding-block:12px 18px;
   }
-  body.home-page #obnovleniya-issledovaniy .ed-archive-bar {
-    display:flex; justify-content:space-between; flex-wrap:wrap; gap:8px;
-    padding-bottom:15px; border-bottom:1px solid var(--ed-line);
-    color:var(--ed-gold); text-transform:uppercase; letter-spacing:.11em;
-    font:700 11px/1.4 var(--f-ui,system-ui,sans-serif);
+  body.home-page #obnovleniya-issledovaniy .ed-archive-head h2 {
+    margin:0; color:var(--ed-ink); letter-spacing:-.02em;
+    font:600 clamp(23px,2.1vw,30px)/1.2 var(--f-serif,Georgia,serif);
   }
   body.home-page #obnovleniya-issledovaniy .ed-archive-filters {
     display:flex; gap:8px; overflow-x:auto; white-space:nowrap;
-    scrollbar-width:none; margin:8px 0; min-width:0;
+    scrollbar-width:none; min-width:0;
     /* 6px block padding keeps the 3px focus ring inside the scroll box. */
     padding-block:6px; scroll-padding-inline:10px; overscroll-behavior-x:contain;
   }
@@ -114,7 +105,7 @@ const kinds = [...new Set(recent.map((item) => item.kind))];
   body.home-page #obnovleniya-issledovaniy .ed-archive-filters button {
     flex:0 0 auto; min-height:44px; display:inline-flex; align-items:center;
     justify-content:center; padding:9px 13px; border:1px solid var(--ed-line);
-    border-radius:999px; background:transparent; color:var(--ed-ink);
+    border-radius:10px; background:transparent; color:var(--ed-ink);
     font:650 12px/1.3 var(--f-ui,system-ui,sans-serif); cursor:pointer;
   }
   body.home-page #obnovleniya-issledovaniy .ed-archive-filters button[aria-pressed=true] {
@@ -125,79 +116,69 @@ const kinds = [...new Set(recent.map((item) => item.kind))];
   body.home-page #obnovleniya-issledovaniy button:focus-visible {
     outline:3px solid var(--ed-accent); outline-offset:3px;
   }
+  body.home-page #obnovleniya-issledovaniy .ed-archive-viewport {
+    min-width:0; grid-column:1/-1;
+  }
   body.home-page #obnovleniya-issledovaniy .ed-archive-track {
-    display:grid; grid-template-columns:repeat(auto-fit,minmax(min(100%,330px),1fr));
-    align-items:stretch; gap:clamp(12px,2vw,22px); min-width:0;
+    display:grid; grid-template-columns:repeat(auto-fit,minmax(min(100%,360px),1fr));
+    gap:12px 24px; min-width:0;
   }
   body.home-page #obnovleniya-issledovaniy .ed-archive-entry {
-    min-width:0; display:flex; flex-direction:column; overflow:hidden;
-    border:1px solid var(--ed-line); border-radius:13px;
-    background:var(--ed-paper); text-align:left;
+    display:grid; grid-template-columns:clamp(64px,6vw,82px) minmax(0,1fr);
+    gap:14px; align-items:center; min-width:0; text-align:left;
   }
   body.home-page #obnovleniya-issledovaniy .ed-archive-entry[hidden] { display:none!important; }
-  body.home-page #obnovleniya-issledovaniy .ed-archive-art {
-    position:relative; height:clamp(175px,18vw,250px); flex:0 0 auto;
-    overflow:hidden; background:#32291f;
-  }
-  body.home-page #obnovleniya-issledovaniy .ed-archive-art img {
-    display:block; width:100%; height:100%; object-fit:cover;
-  }
-  body.home-page #obnovleniya-issledovaniy .ed-archive-art span {
-    position:absolute; right:8px; bottom:8px;
-    padding:5px 8px; border-radius:4px;
-    background:rgba(11,17,15,.8); color:#fff7e9;
-    font:600 10px/1.3 var(--f-ui,system-ui,sans-serif);
-  }
-  body.home-page #obnovleniya-issledovaniy .ed-archive-copy {
-    flex:1; display:flex; flex-direction:column; align-items:flex-start;
-    min-width:0; padding:clamp(19px,2.2vw,27px);
+  body.home-page #obnovleniya-issledovaniy .ed-archive-entry img {
+    display:block; width:100%; height:auto; aspect-ratio:1;
+    border-radius:10px; object-fit:cover;
   }
   body.home-page #obnovleniya-issledovaniy .ed-archive-meta {
-    display:flex; align-items:center; flex-wrap:wrap; gap:7px;
-    color:var(--ed-gold); margin-bottom:12px;
-    font:700 11px/1.4 var(--f-ui,system-ui,sans-serif);
+    display:flex; flex-wrap:wrap; gap:2px 12px;
+    color:var(--ed-muted); font:550 12px/1.4 var(--f-ui,system-ui,sans-serif);
+  }
+  body.home-page #obnovleniya-issledovaniy .ed-archive-meta span,
+  body.home-page #obnovleniya-issledovaniy .ed-publication span {
+    color:var(--ed-gold); font-weight:700;
   }
   body.home-page #obnovleniya-issledovaniy .ed-archive-copy h3 {
-    margin:0 0 10px; color:var(--ed-ink);
-    font:700 clamp(20px,2vw,27px)/1.23 Georgia,var(--f-body,serif);
-    letter-spacing:-.024em; text-wrap:balance;
+    margin:0; letter-spacing:-.012em; overflow-wrap:anywhere;
+    font:600 clamp(17px,1.4vw,20px)/1.27 var(--f-serif,Georgia,serif);
   }
   body.home-page #obnovleniya-issledovaniy .ed-archive-copy h3 a {
-    text-decoration:none; color:inherit;
+    display:flex; align-items:center; min-height:44px;
+    padding-block:4px; color:var(--ed-ink); text-decoration:none;
   }
-  body.home-page #obnovleniya-issledovaniy .ed-archive-copy h3 a:hover {
-    color:var(--ed-accent); text-decoration:none;
-  }
-  body.home-page #obnovleniya-issledovaniy .ed-archive-article {
-    color:var(--ed-muted); margin:0 0 13px;
-    font:650 12px/1.5 var(--f-ui,system-ui,sans-serif);
-  }
-  body.home-page #obnovleniya-issledovaniy .ed-archive-summary {
-    color:var(--ed-ink); margin:0 0 16px;
-    font:400 15px/1.64 var(--f-body,Georgia,serif);
-    display:-webkit-box; -webkit-box-orient:vertical;
-    -webkit-line-clamp:4; overflow:hidden;
-  }
-  body.home-page #obnovleniya-issledovaniy .ed-archive-read {
-    margin-top:auto; min-height:44px; display:inline-flex; align-items:center;
-    color:var(--ed-accent);
-    font:700 13px/1.5 var(--f-ui,system-ui,sans-serif);
-    text-decoration:underline; text-underline-offset:4px;
+  body.home-page #obnovleniya-issledovaniy .ed-archive-copy h3 a:focus-visible {
+    outline-offset:-3px;
   }
   body.home-page #obnovleniya-issledovaniy .ed-archive-footer {
-    display:flex; justify-content:flex-end; align-items:center;
-    gap:14px; flex-wrap:wrap; margin-top:20px;
-    padding-top:16px; border-top:1px solid var(--ed-line);
+    display:flex; align-items:center; justify-content:space-between;
+    gap:6px; flex-wrap:wrap; grid-column:3; grid-row:1;
   }
   body.home-page #obnovleniya-issledovaniy .ed-archive-footer>a {
-    display:inline-flex; align-items:center; min-height:44px;
-    color:var(--ed-accent); font:750 13px/1.5 var(--f-ui,system-ui,sans-serif);
-    text-underline-offset:4px;
+    display:inline-flex; align-items:center; gap:6px; min-height:44px;
+    color:var(--ed-accent); font:700 14px/1.4 var(--f-ui,system-ui,sans-serif);
+    text-decoration:none;
+  }
+  body.home-page #obnovleniya-issledovaniy .ed-publication {
+    display:flex; align-items:center; gap:3px 14px; flex-wrap:wrap;
+    min-height:44px; padding-block:12px; border-top:1px solid var(--ed-line);
+    color:var(--ed-muted); text-decoration:none;
+    font:500 12px/1.4 var(--f-ui,system-ui,sans-serif);
+  }
+  body.home-page #obnovleniya-issledovaniy .ed-publication strong {
+    color:var(--ed-ink); font-size:14px; font-weight:600; overflow-wrap:anywhere;
+  }
+  body.home-page #obnovleniya-issledovaniy .ed-archive a:is(:hover,:focus-visible),
+  body.home-page #obnovleniya-issledovaniy .ed-publication:is(:hover,:focus-visible) strong {
+    color:var(--ed-accent); text-decoration:underline; text-underline-offset:.2em;
   }
   body.home-page #obnovleniya-issledovaniy .ed-archive-controls { display:none; }
   @media (max-width:760px) {
-    body.home-page #obnovleniya-issledovaniy { padding-block:44px 60px; }
-    body.home-page #obnovleniya-issledovaniy .ed-archive { padding:13px; }
+    body.home-page #obnovleniya-issledovaniy .ed-archive {
+      grid-template-columns:minmax(0,1fr); gap:8px; padding-block:16px 8px;
+    }
+    body.home-page #obnovleniya-issledovaniy .ed-archive-footer { grid-column:auto; grid-row:auto; }
     body.home-page #obnovleniya-issledovaniy .ed-archive-viewport {
       scroll-margin-top:108px;
       overflow-x:auto; overflow-y:hidden; scroll-snap-type:x mandatory;
@@ -210,14 +191,11 @@ const kinds = [...new Set(recent.map((item) => item.kind))];
     }
     body.home-page #obnovleniya-issledovaniy .ed-archive-entry {
       flex:0 0 100%; scroll-snap-align:start; scroll-snap-stop:always;
+      grid-template-columns:clamp(56px,17vw,80px) minmax(0,1fr); gap:12px;
     }
-    body.home-page #obnovleniya-issledovaniy .ed-archive-art { height:clamp(165px,53vw,218px); }
-    body.home-page #obnovleniya-issledovaniy .ed-archive-copy { padding:18px; }
-    body.home-page #obnovleniya-issledovaniy .ed-archive-copy h3 { font-size:clamp(19px,5vw,23px); }
-    body.home-page #obnovleniya-issledovaniy .ed-archive-summary { -webkit-line-clamp:3; font-size:14px; }
-    body.home-page #obnovleniya-issledovaniy .ed-archive-footer { justify-content:space-between; }
+    body.home-page #obnovleniya-issledovaniy .ed-archive-footer>a { font-size:13px; }
     body.home-page #obnovleniya-issledovaniy .ed-archive-controls {
-      display:flex; align-items:center; gap:8px;
+      display:flex; align-items:center; gap:4px;
     }
     body.home-page #obnovleniya-issledovaniy .ed-archive-controls button {
       width:44px; height:44px; padding:0;
