@@ -13,6 +13,11 @@
 //
 // Requires a built site (build:production-like) served over HTTP, and
 // Playwright with at least one engine installed.
+//
+// IMPORTANT: this contract fails on a main that does not yet carry the fix, and
+// that is the point. Land the CSS change (audit/patches/ss-btn-coarse-44.patch)
+// and this file together, in that order; wiring it into a workflow before the
+// fix lands will produce a red gate on every PR.
 
 import assert from 'node:assert/strict';
 import { chromium, webkit } from 'playwright';

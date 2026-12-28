@@ -43,7 +43,9 @@ env, fail on drift, and be runnable locally with the production-like build.
 | `scripts/route-target-size-matrix.mjs` | six routes × two tablet widths: status, overflow, errors, and 2.5.8 classified by size/inline/spacing | Encodes the classification instead of counting small px, so it cannot produce the fake defects a naive sweep does |
 
 All three read the base URL from env, take an explicit engine executable, and
-exit non-zero on failure. None is wired into a workflow yet: the hosted queue
+exit non-zero on failure. The share-target contract **fails by design on a main
+without the CSS fix** — land `audit/patches/ss-btn-coarse-44.patch` and the
+contract together, or the gate will be red for everyone. None is wired into a workflow yet: the hosted queue
 was saturated during this session (34–53 queued runs, some from other agents'
 branches), and adding jobs while it drains would starve everyone.
 
