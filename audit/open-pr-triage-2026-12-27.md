@@ -38,8 +38,8 @@ all but one of these merge cleanly even though every one of them is behind.
 |---|---|---|
 | 2592 | **MERGED** 2026-12-28T01:00:14Z as `8d88d3849` | 31 checks pass, 4 skipped, `MERGEABLE CLEAN`; verified in a fresh build: 0 `article role="group"`, both slides keep `aria-roledescription="слайд"` |
 | 2598 | **MERGED** 2026-12-28T09:15:25Z as `fc872aa77` | 40 checks pass, 2 skipped. Post-merge A/B on a real main build shows the asset contains the fix (`R.promise=null`) but user-visible recovery is unchanged (1 of 37 glossary terms still load after a blocked first attempt) — hardening only, documented in a comment on the merged PR |
-| 2594 | Merging when its last job finishes | zero file/blob overlap against the merge base; dry merge clean; content reviewed line by line. `update-branch` sent twice (after #2592 and after #2598). Its contract is genuinely reachable: `assertMixedScriptContract()` is called from `scripts/article-qa.js:37` and `scripts/readable-audit.js:10`, which run in `source-authority-contract.yml` and `shared-files-guard.yml` — both already reported success on this branch |
-| 2611 | Verified, commented, `update-branch` sent | defect reproduced at 320 px (140 vs 149 px, 9 px cut), fix verified by injecting its own rules (156 = scrollWidth, controls stay 44×44, no overflow) |
+| 2594 | **MERGED** 2026-12-28T10:05:50Z as `fcf0510df` | 8 checks pass / 1 skipped. Its contract is genuinely reachable: `assertMixedScriptContract()` is called from `scripts/article-qa.js:37` and `scripts/readable-audit.js:10`, which run in `source-authority-contract.yml` and `shared-files-guard.yml` |
+| 2611 | **MERGED** 2026-12-28T11:40:38Z as `2c0a9bb7c` | 31 checks pass / 4 skipped. Defect reproduced at 320 px (140 vs 149 px, 9 px cut) and at 280 px (24 px cut); fix verified by injecting its own rules (156 = scrollWidth, controls 44×44, overflow 0) |
 | 2444 | Commented with measured impact, not merged | 65 of 213 etymology entries attach by first homonym; proven on the shipped artifact (Enoch). Owner is `arena-3149e1ed`, coordinator #2456 |
 | 2536 | Commented with measurements and a correction, not merged | owner lane; my first numbers were wrong and I corrected them publicly |
 | 2591 | Flagged as the only real conflict | `merge-tree` reports CONFLICT; 53 files, 4 893 insertions — needs a rebase by its owner, not a blind merge |
@@ -70,3 +70,13 @@ shared `Deploy Candidate Contract` job ("Build and audit production-like
 candidate", 22 steps, two browser installs) needs ~40–60 minutes on its own.
 #2594 sat with two jobs queued for over an hour while 2598 went 4 → 35 passing
 checks. Nothing in the repository is at fault; the runner capacity is.
+
+## Shared-chrome ownership deadlock (2026-12-28)
+
+`sw.js` is a non-derived file in `scripts/lane-collision-guard.mjs`, so an
+earlier open PR that touches it blocks every later cache-bust lane. Two such
+lanes are parked: **#2575** (draft since 2026-12-16, 41 pass / 2 skip) and
+**#2591** (`CONFLICT` on 53 files). Until one is merged, superseded or rebased,
+PR #2613 and anything else that changes shared chrome will show `guard` red.
+Full analysis, including why the `.gitattributes` shortcut is forbidden by
+`scripts/check-workflows.js:251`, is in `audit/lane-collision-deadlock-2026-12-28.md`.
