@@ -1,0 +1,369 @@
+#!/usr/bin/env node
+"use strict";
+
+const assert = require("node:assert/strict");
+const fs = require("node:fs");
+const http = require("node:http");
+const path = require("node:path");
+const { chromium, webkit } = require("playwright");
+
+const ROOT = path.resolve(__dirname, "..");
+const browserType = process.env.GLOSSARY_BROWSER === "webkit" ? webkit : chromium;
+const browserName = process.env.GLOSSARY_BROWSER === "webkit" ? "WebKit" : "Chromium";
+
+function fixtureHtml() {
+  return `<!doctype html><html lang="ru"><head><meta charset="utf-8">
+    <meta name="viewport" content="width=device-width,initial-scale=1">
+    <title>Glossary recovery witness</title>
+    <style>body{min-height:240vh;margin:0;padding-top:120px}article{min-height:180vh;padding:24px}p{margin:0 0 40px}</style>
+    </head><body><article data-pagefind-body>
+      <p id="first" class="reveal" tabindex="0">После сетевого сбоя диссентер должен получить подсказку.</p>
+      <p id="second" class="reveal">Следующая статья сохраняет обычный контекст.</p>
+    </article><script>
+      window.__tooltipInitCalls=0;
+      window.SiteUtils={initGlossaryTooltips(root){window.__tooltipInitCalls++;root.querySelectorAll('.gterm').forEach(term=>term.dataset.tooltipReady='1')}};
+    </script><script src="/js/glossary.js"></script></body></html>`;
+}
+
+function idempotenceHtml() {
+  const filler = (n) => `<p class="reveal">${Array.from({length:65},(_,i)=>`слово${n}_${i}`).join(" ")}</p>`;
+  let prose = "";
+  for (let index = 0; index < 5; index += 1) {
+    prose += `<p class="reveal" id="cadence-${index}">Диссентер ${index + 1} проверяет повторную гидратацию.</p>`;
+    if (index < 4) prose += Array.from({length:21},(_,i)=>filler(`${index}_${i}`)).join("");
+  }
+  return `<!doctype html><html lang="ru"><head><meta charset="utf-8"><title>Glossary cadence idempotence</title></head>
+    <body><article data-pagefind-body>${prose}</article><script>
+    window.__tooltipInitCalls=0;window.SiteUtils={initGlossaryTooltips(root){window.__tooltipInitCalls++;root.querySelectorAll('.gterm').forEach(term=>term.dataset.tooltipReady='1')}};
+    </script><script src="/js/glossary.js"></script></body></html>`;
+}
+
+function contentType(file) {
+  if (file.endsWith(".js")) return "text/javascript; charset=utf-8";
+  if (file.endsWith(".json")) return "application/json; charset=utf-8";
+  if (file.endsWith(".html")) return "text/html; charset=utf-8";
+  return "application/octet-stream";
+}
+
+async function startServer() {
+  const server = http.createServer((request, response) => {
+    const url = new URL(request.url, "http://127.0.0.1");
+    if (url.pathname === "/fixture/" || url.pathname === "/reopened/") {
+      response.writeHead(200, {"content-type":"text/html; charset=utf-8","cache-control":"no-store"});
+      response.end(fixtureHtml());
+      return;
+    }
+    if (url.pathname === "/idempotence/") {
+      response.writeHead(200, {"content-type":"text/html; charset=utf-8","cache-control":"no-store"});
+      response.end(idempotenceHtml());
+      return;
+    }
+    const relative = decodeURIComponent(url.pathname).replace(/^\/+/, "");
+    const file = path.resolve(ROOT, relative);
+    if (!file.startsWith(ROOT + path.sep) || !fs.existsSync(file) || !fs.statSync(file).isFile()) {
+      response.writeHead(404); response.end("Not found"); return;
+    }
+    response.writeHead(200, {"content-type":contentType(file),"cache-control":"no-store"});
+    fs.createReadStream(file).pipe(response);
+  });
+  await new Promise((resolve) => server.listen(0, "127.0.0.1", resolve));
+  return {server,origin:`http://127.0.0.1:${server.address().port}`};
+}
+
+function makeGate() {
+  let release;
+  const promise = new Promise((resolve) => { release = resolve; });
+  return {promise,release};
+}
+
+function routeQueue(page, responses, policyResponse) {
+  let dictionaryRequests = 0;
+  const gates = new Map();
+  const waiters = new Map();
+  const notify = (n) => {
+    const wait = waiters.get(n);
+    if (wait) { waiters.delete(n); wait(); }
+  };
+  page.route("**/data/glossary.json", async (route) => {
+    const n = ++dictionaryRequests;
+    notify(n);
+    const response = responses[n - 1] || {type:"ok"};
+    if (response.gate) {
+      gates.set(n, response.gate);
+      await response.gate.promise;
+    }
+    if (response.type === "abort") return route.abort("failed").catch(() => {});
+    if (response.type === "http") return route.fulfill({status:503,contentType:"application/json",body:"temporary"});
+    if (response.type === "json") return route.fulfill({status:200,contentType:"application/json",body:response.body});
+    return route.continue();
+  });
+  if (policyResponse) {
+    page.route("**/data/glossary-policy.json", async (route) => {
+      if (policyResponse === "abort") return route.abort("failed").catch(() => {});
+      if (policyResponse === "http") return route.fulfill({status:503,contentType:"application/json",body:"temporary"});
+      return route.continue();
+    });
+  }
+  return {
+    get count() { return dictionaryRequests; },
+    release(n) { gates.get(n)?.release(); },
+    async waitFor(n, timeout = 8000) {
+      if (dictionaryRequests >= n) return;
+      await new Promise((resolve,reject) => {
+        const timer=setTimeout(()=>{waiters.delete(n);reject(new Error(`glossary request ${n} did not start; saw ${dictionaryRequests}`))},timeout);
+        waiters.set(n,()=>{clearTimeout(timer);resolve()});
+      });
+    }
+  };
+}
+
+async function assertHydrated(page, message) {
+  await page.waitForFunction(() => {
+    const term=document.querySelector("#first .gterm");
+    return term && term.dataset.tooltipReady === "1";
+  }, undefined, {timeout:10000});
+  assert.equal(await page.locator("#first .gterm").count(),1,`${message}: exactly one prose term`);
+}
+
+async function newScenario(browser, origin, name, options = {}) {
+  const context = await browser.newContext({
+    viewport: options.mobile ? {width:390,height:844} : {width:1280,height:900},
+    isMobile: !!options.mobile,
+    hasTouch: !!options.mobile
+  });
+  const page = await context.newPage();
+  const errors=[];
+  page.on("pageerror",error=>errors.push(error.message));
+  const queue=routeQueue(page,options.responses||[{type:"abort"},{type:"ok"}],options.policyResponse);
+  try {
+    await page.goto(`${origin}${options.path||"/fixture/"}`,{waitUntil:options.holdInitial?"domcontentloaded":"networkidle"});
+    await queue.waitFor(1);
+    if (!options.holdInitial) {
+      assert.equal(queue.count,1,`${name}: first load is the only initial dictionary request`);
+      if (!options.expectedSuccess) {
+        assert.equal(await page.locator("#first .gterm").count(),0,`${name}: failed data must not partially mark article prose`);
+        assert.equal(await page.evaluate(()=>Boolean(window.__gbGlossaryRuntime.dict)),false,`${name}: failed dictionary is not cached`);
+      }
+    }
+    return {context,page,queue,errors};
+  } catch (error) {
+    await context.close();
+    throw error;
+  }
+}
+
+async function recoverBy(browser,origin,name,options={}) {
+  const {context,page,queue,errors}=await newScenario(browser,origin,name,options);
+  try {
+    if (options.trigger === "online") {
+      await context.setOffline(true);
+      await context.setOffline(false);
+    } else if (options.trigger === "touch") {
+      const box=await page.locator("#first").boundingBox();
+      await page.touchscreen.tap(box.x+box.width/2,box.y+box.height/2);
+    } else if (options.trigger === "scroll") {
+      await page.mouse.wheel(0,520);
+    } else if (options.trigger === "focus") {
+      await page.keyboard.press("Tab");
+      await page.locator("#first").focus();
+    } else {
+      await page.locator("#first").hover();
+    }
+    await queue.waitFor(2);
+    await assertHydrated(page,`${name}: user signal must restore the visible tooltip`);
+    assert.equal(queue.count,2,`${name}: recovery must issue one shared request`);
+    assert.deepEqual(errors,[],`${name}: browser page errors`);
+    console.log(`${browserName} glossary recovery: ${name} passed`);
+  } finally { await context.close(); }
+}
+
+async function concurrentHydration(browser,origin) {
+  const {context,page,queue}=await newScenario(browser,origin,"concurrent API coalescing",{
+    responses:[{type:"abort"},{type:"ok",gate:makeGate()}]
+  });
+  try {
+    await page.locator("#first").hover();
+    await queue.waitFor(2);
+    await page.evaluate(() => {
+      const root=document.querySelector("article");
+      window.__concurrentHydrations=Promise.all([
+        window.SiteUtils.hydrateGlossaryTerms(root),
+        window.SiteUtils.hydrateGlossaryTerms(root),
+        window.SiteUtils.hydrateGlossaryTerms(root)
+      ]);
+    });
+    assert.equal(queue.count,2,"concurrent API callers must not fan out dictionary requests");
+    queue.release(2);
+    await assertHydrated(page,"concurrent API coalescing");
+    await page.evaluate(()=>window.__concurrentHydrations);
+    assert.equal(await page.locator("#first .gterm").count(),1,"concurrent DOM hydration must not duplicate markup");
+    console.log(`${browserName} glossary recovery: concurrent API calls share one held retry`);
+  } finally { queue.release(2); await context.close(); }
+}
+
+async function inFlightRecovery(browser,origin,{online=false,slowSuccess=false}={}) {
+  const gate=makeGate();
+  const name=online?"network returns during pending failed request":slowSuccess?"slow successful response with user activity":"interaction during pending abort";
+  const {context,page,queue}=await newScenario(browser,origin,name,{
+    holdInitial:true,
+    responses:[{type:slowSuccess?"ok":"abort",gate},{type:"ok"}]
+  });
+  try {
+    if (online) {
+      await context.setOffline(true);
+      await context.setOffline(false);
+    } else {
+      await page.locator("#first").hover();
+    }
+    await page.waitForTimeout(slowSuccess?700:100);
+    assert.equal(queue.count,1,`${name}: do not duplicate an unfinished request`);
+    gate.release();
+    if (slowSuccess) {
+      await assertHydrated(page,name);
+      assert.equal(queue.count,1,`${name}: a slow successful request satisfies the queued signal`);
+    } else {
+      await queue.waitFor(2);
+      await assertHydrated(page,name);
+      assert.equal(queue.count,2,`${name}: one queued recovery follows the failed in-flight request`);
+    }
+    console.log(`${browserName} glossary recovery: ${name} passed`);
+  } finally { gate.release(); await context.close(); }
+}
+
+async function repeatedFailure(browser,origin) {
+  const {context,page,queue}=await newScenario(browser,origin,"repeated transient failures",{
+    responses:[{type:"abort"},{type:"http"},{type:"ok"}]
+  });
+  try {
+    await page.locator("#first").hover();
+    await queue.waitFor(2);
+    await page.waitForFunction(()=>!window.__gbGlossaryRuntime.dict && !window.__gbGlossaryRuntime.promise,{timeout:8000});
+    assert.equal(await page.locator("#first .gterm").count(),0,"second failure must leave the article unmodified");
+    await page.mouse.move(1,1);
+    await page.locator("#first").hover();
+    await queue.waitFor(3);
+    await assertHydrated(page,"repeated transient failures");
+    assert.equal(queue.count,3,"success follows two distinct failures without reload or API call");
+    console.log(`${browserName} glossary recovery: repeated failures and backoff override passed`);
+  } finally { await context.close(); }
+}
+
+async function recoveryWhileSlow(browser,origin) {
+  const gate=makeGate();
+  const {context,page,queue}=await newScenario(browser,origin,"slow request timeout remains recoverable",{
+    holdInitial:true,
+    responses:[{type:"abort",gate},{type:"ok"}]
+  });
+  try {
+    // The runtime aborts stalled fetches at 15 seconds; after that, ordinary
+    // user intent must start another request rather than remain trapped.
+    await page.waitForTimeout(15500);
+    gate.release();
+    await page.waitForFunction(()=>!window.__gbGlossaryRuntime.promise,{timeout:5000});
+    await page.locator("#first").hover();
+    await queue.waitFor(2);
+    await assertHydrated(page,"slow request timeout remains recoverable");
+    assert.equal(queue.count,2,"timed-out request is replaced by one user-requested retry");
+    console.log(`${browserName} glossary recovery: stalled fetch timeout passed`);
+  } finally { gate.release(); await context.close(); }
+}
+
+async function policyFallback(browser,origin) {
+  const {context,page,queue}=await newScenario(browser,origin,"policy fetch failure fallback",{
+    responses:[{type:"ok"}],policyResponse:"abort",expectedSuccess:true
+  });
+  try {
+    await assertHydrated(page,"policy fetch failure fallback");
+    assert.equal(queue.count,1,"optional policy failure must not cause dictionary retry");
+    assert.equal(await page.evaluate(()=>window.__gbGlossaryRuntime.policy.cadence.maxPerArticle),3,
+      "failed policy load uses the safe built-in policy");
+    console.log(`${browserName} glossary recovery: policy fetch fallback passed`);
+  } finally { await context.close(); }
+}
+
+async function reopenedArticle(browser,origin) {
+  const {context,page,queue}=await newScenario(browser,origin,"reopening article retries automatically",{
+    responses:[{type:"abort"},{type:"ok"}]
+  });
+  try {
+    await page.goto(`${origin}/reopened/`,{waitUntil:"networkidle"});
+    await queue.waitFor(2);
+    await assertHydrated(page,"reopening article");
+    assert.equal(queue.count,2,"opening the article again should hydrate on its own");
+    console.log(`${browserName} glossary recovery: reopening article passed`);
+  } finally { await context.close(); }
+}
+
+async function focusReturn(browser,origin) {
+  const {context,page,queue}=await newScenario(browser,origin,"returning from background restores retry",{
+    responses:[{type:"abort"},{type:"ok"}]
+  });
+  try {
+    const other=await context.newPage();
+    await other.goto(`${origin}/fixture/`,{waitUntil:"domcontentloaded"});
+    await other.bringToFront();
+    await page.bringToFront();
+    await page.waitForTimeout(150);
+    if (queue.count < 2) {
+      // Headless contexts do not expose tab visibility transitions; deliver
+      // the platform lifecycle event itself (never call the hydration API).
+      await page.evaluate(() => document.dispatchEvent(new Event("visibilitychange")));
+    }
+    await queue.waitFor(2);
+    await assertHydrated(page,"returning from background");
+    assert.equal(queue.count,2,"foregrounding the article triggers exactly one retry");
+    console.log(`${browserName} glossary recovery: focus return passed`);
+  } finally { await context.close(); }
+}
+
+async function idempotence(browser,origin) {
+  const context=await browser.newContext();
+  const page=await context.newPage();
+  let requests=0;
+  await page.route("**/data/glossary.json",async route=>{requests++;await route.continue()});
+  await page.goto(`${origin}/idempotence/`,{waitUntil:"networkidle"});
+  try {
+    await page.waitForFunction(()=>document.querySelectorAll("article .gterm[data-glossary-auto='1']").length===3);
+    assert.equal(await page.locator("article .gterm[data-glossary-auto='1']").count(),3,
+      "initial scan respects maxPerArticle after satisfying word and block gaps");
+    await page.evaluate(()=>{
+      const root=document.querySelector("article");
+      return Promise.all(Array.from({length:5},()=>window.SiteUtils.hydrateGlossaryTerms(root)));
+    });
+    assert.equal(await page.locator("article .gterm[data-glossary-auto='1']").count(),3,
+      "repeated and concurrent hydration preserves maxPerArticle, minWordGap, and minBlockGap");
+    assert.equal(requests,1,"successful hydration is cached across repeated calls");
+    console.log(`${browserName} glossary idempotence: cadence and max-per-article preserved`);
+  } finally { await context.close(); }
+}
+
+(async () => {
+  const {server,origin}=await startServer();
+  const browser=await browserType.launch({headless:true});
+  try {
+    await recoverBy(browser,origin,"abort -> pointer interaction");
+    await recoverBy(browser,origin,"HTTP 503 -> online event",{responses:[{type:"http"},{type:"ok"}],trigger:"online"});
+    await recoverBy(browser,origin,"empty object -> touch tap",{responses:[{type:"json",body:"{}"},{type:"ok"}],trigger:"touch",mobile:true});
+    await recoverBy(browser,origin,"array payload -> scroll",{responses:[{type:"json",body:"[]"},{type:"ok"}],trigger:"scroll",mobile:true});
+    await recoverBy(browser,origin,"malformed JSON -> focus",{responses:[{type:"json",body:"{"},{type:"ok"}],trigger:"focus"});
+    await recoverBy(browser,origin,"malformed term definition",{responses:[{type:"json",body:JSON.stringify({"диссентер":{"definition":42}})},{type:"ok"}]});
+    await recoverBy(browser,origin,"malformed aliases structure",{responses:[{type:"json",body:JSON.stringify({"диссентер":{"definition":"bad","aliases":"not-an-array"}})},{type:"ok"}]});
+    await inFlightRecovery(browser,origin);
+    await inFlightRecovery(browser,origin,{online:true});
+    await inFlightRecovery(browser,origin,{slowSuccess:true});
+    await repeatedFailure(browser,origin);
+    await recoveryWhileSlow(browser,origin);
+    await policyFallback(browser,origin);
+    await reopenedArticle(browser,origin);
+    await focusReturn(browser,origin);
+    await concurrentHydration(browser,origin);
+    await idempotence(browser,origin);
+    console.log(`${browserName} glossary recovery contract passed: user-only retry, mobile signals, timeout, malformed data, policy fallback, concurrency, and cadence.`);
+  } finally {
+    await browser.close();
+    await new Promise(resolve=>server.close(resolve));
+  }
+})().catch(error=>{
+  console.error(error.stack||error.message||error);
+  process.exit(1);
+});
