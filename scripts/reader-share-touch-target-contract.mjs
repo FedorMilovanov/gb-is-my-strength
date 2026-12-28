@@ -86,6 +86,12 @@ const ROUTES = splitList(process.env.GB_SHARE_ROUTES, '/rodosloviye/');
 // Empty by default: an allowance has to be argued for, not inherited.
 const OPTIONAL_ROUTES = new Set(splitList(process.env.GB_SHARE_OPTIONAL_ROUTES, ''));
 
+// Two different thresholds, and the contract must not blur them:
+//   24 px — WCAG 2.2 AA 2.5.8, the accessibility floor nobody may go under;
+//   44 px — this repository's own coarse-pointer standard for chrome controls.
+// A control at 30 px meets the law and fails the house rule; a control at 20 px
+// fails both. Reporting one number for both hides which conversation you are in.
+const AA_MIN = 24;
 const COARSE_MIN = Number(process.env.GB_SHARE_COARSE_MIN || 44); // GB touch floor for chrome controls
 const FINE_SIZE = Number(process.env.GB_SHARE_FINE_SIZE || 36); // approved desktop geometry
 const MIN_BUTTONS = Number(process.env.GB_SHARE_MIN_BUTTONS || 4); // copy + share targets
@@ -245,9 +251,16 @@ for (const name of NAMES) {
 
           check(measured.coarse === vp.touch, `${tag}: pointer:coarse matches the touch profile (${measured.coarse})`);
           if (vp.touch) {
+            const meetsAA = measured.width >= AA_MIN && measured.height >= AA_MIN;
+            const meetsHouse = measured.width >= COARSE_MIN && measured.height >= COARSE_MIN;
             check(
-              measured.width >= COARSE_MIN && measured.height >= COARSE_MIN,
-              `${tag}: touch target ${measured.width}x${measured.height} >= ${COARSE_MIN}x${COARSE_MIN}`,
+              meetsAA,
+              `${tag}: touch target ${measured.width}x${measured.height} >= ${AA_MIN}x${AA_MIN} (WCAG 2.2 AA 2.5.8 floor)`,
+            );
+            check(
+              meetsHouse,
+              `${tag}: touch target ${measured.width}x${measured.height} >= ${COARSE_MIN}x${COARSE_MIN} (repository coarse-pointer standard)` +
+                (meetsAA && !meetsHouse ? ' — passes the law, fails the house rule' : ''),
             );
             check(measured.buttons >= MIN_BUTTONS, `${tag}: popup exposes ${measured.buttons} share controls (>= ${MIN_BUTTONS})`);
           } else {
