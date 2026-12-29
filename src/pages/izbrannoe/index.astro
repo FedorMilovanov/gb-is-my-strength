@@ -204,7 +204,12 @@ const jsonLd = {
         removeButton.type = 'button';
         removeButton.className = 'izbrannoe-card__remove';
         removeButton.dataset.path = normalized;
-        removeButton.setAttribute('aria-label', 'Убрать из избранного');
+        // GBS-FAVORITES-REMOVE-NAME: у каждой карточки одна и та же подпись
+        // «Убрать из избранного» — в списке ссылок и в rotor'е кнопок
+        // скринридер читал N одинаковых имён без названия материала. Видимый
+        // текст «Убрать» остаётся в начале имени, поэтому 2.5.3 выполняется.
+        const removeTitle = String(favorite.title || '').trim();
+        removeButton.setAttribute('aria-label', removeTitle ? `Убрать из избранного: ${removeTitle}` : 'Убрать из избранного');
         removeButton.textContent = 'Убрать';
         footer.append(openLink, removeButton);
         body.appendChild(footer);

@@ -227,6 +227,13 @@ async function favoritesPageCase(browser, origin) {
 
   await addTwo();
   await page.waitForFunction(() => document.querySelectorAll('.izbrannoe-card').length === 2);
+  const removeNames = await page.evaluate(() => [...document.querySelectorAll('.izbrannoe-card')].map((card) => ({
+    label: card.querySelector('.izbrannoe-card__remove')?.getAttribute('aria-label') || '',
+    title: card.querySelector('.izbrannoe-card__title')?.textContent?.trim() || '',
+    visible: card.querySelector('.izbrannoe-card__remove')?.textContent?.trim() || '',
+  })));
+  check('FAV-PAGE-13', 'favorites-page-a11y', 'every remove control carries its own article name', removeNames.length === 2 && new Set(removeNames.map((entry) => entry.label)).size === 2 && removeNames.every((entry) => entry.label.includes(entry.title) && entry.label.includes(entry.visible) && entry.visible.length > 0), removeNames);
+
   await page.locator('.izbrannoe-card__remove').first().focus();
   await page.keyboard.press('Enter');
   await page.waitForFunction(() => document.querySelectorAll('.izbrannoe-card').length === 1);
