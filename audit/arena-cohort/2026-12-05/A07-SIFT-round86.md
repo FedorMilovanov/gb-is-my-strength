@@ -227,7 +227,9 @@ body.nagornaya-page #menuBtn {
 
 ### 8.3. Контракт
 
-`scripts/updates-pager-keyboard-browser-contract.mjs` + workflow `.github/workflows/updates-pager-keyboard-browser-contract.yml` + `npm run updates:pager:contract`.
+`scripts/updates-pager-keyboard-browser-contract.mjs` + workflow `.github/workflows/updates-pager-keyboard-browser-contract.yml`.
+
+Алиас в `package.json` намеренно не добавлялся: файл держат четыре открытые полосы (#2619, #2563, #2404, #2403), а `lane-collision-guard` считает его эксклюзивным — сам скрипт вызывается из workflow напрямую.
 
 | ID | Проверка |
 |---|---|
