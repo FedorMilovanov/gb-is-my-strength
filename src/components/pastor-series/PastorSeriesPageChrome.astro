@@ -1,5 +1,6 @@
 ---
 import { assetUrl } from '@/lib/asset-version';
+import './pastorSeriesEditorial.css';
 /**
  * PastorSeriesPageChrome.astro — native body chrome + runtime shell for /pastor-series/.
  *
@@ -49,7 +50,7 @@ import SiteSectionsMenu from '@/components/article-pilots/_shared/SiteSectionsMe
 
 <SiteSectionsMenu variant="plain" />
 
-<div class="home-v20">
+<div class="home-v20 pastor-series-landing">
   <div class="home-content">
 
     <section class="h-hero" data-pagefind-body aria-label="Серия статей">
@@ -65,6 +66,12 @@ import SiteSectionsMenu from '@/components/article-pilots/_shared/SiteSectionsMe
       <h1 class="h-hero-title" tabindex="-1">
         <span class="h-title-static">Тёмная сторона</span><span class="h-title-dash" aria-hidden="true">&nbsp;</span><span class="h-title-accent">кафедры</span>
       </h1>
+
+
+
+      <p class="h-hero-desc">
+        Серия о пастырской власти и церковной культуре: подотчётность, честное обращение с Писанием, опасность авторитарности и путь к библейски здоровой общине.
+      </p>
 
 <section class="summary-card" aria-labelledby="summary-title-auto" data-speakable>
   <h2 id="summary-title-auto" class="summary-card__head">Коротко</h2>
@@ -91,10 +98,6 @@ import SiteSectionsMenu from '@/components/article-pilots/_shared/SiteSectionsMe
     </li>
   </ol>
 </section>
-
-      <p class="h-hero-desc">
-        Серия о пастырской власти и церковной культуре: подотчётность, честное обращение с Писанием, опасность авторитарности и путь к библейски здоровой общине.
-      </p>
       <hr class="h-rule" aria-hidden="true">
     </section>
   <slot />
