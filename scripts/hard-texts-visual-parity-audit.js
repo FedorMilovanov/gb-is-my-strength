@@ -274,6 +274,39 @@ if (sourceMatches === bookSequence.length) ok('all 24 book wrappers use the cano
 if (hasDist && distMatches === bookSequence.length) ok('all 24 built book progress carriers match the cumulative sequence');
 if (!hasDist) console.log('NOT RUN: built book progress parity (use --require-dist after build)');
 
+// Book landing must expose the same complete canonical directory as the Reader.
+// This also catches accidental integration rollbacks to the six-card shelf +
+// non-interactive diagram (previously observed after #2393 was integrated).
+const directoryMarkup = main.indexOf('<HardTextsSeriesMapSection />');
+const shelfMarkup = main.indexOf('<HardTextsCardsSection />');
+if (directoryMarkup >= 0 && shelfMarkup > directoryMarkup) ok('book directory precedes the core shelf');
+else bad('book directory must precede the core shelf');
+for (const marker of ['HARD_TEXTS_SERIES', 'articles.filter(article => article.parent === chapter.id)', 'ordered.some((item, i) => item.id !== articles[i].id)', '<details class="heart-directory__chapter">', 'data-heart-page={article.id}', 'data-heart-page={start.id}', 'data-heart-page={end.id}']) {
+  must(seriesmap, marker, 'canonical directory projection: ' + marker);
+}
+if (hasDist) {
+  const landingPath = 'dist/hard-texts/index.html';
+  if (!exists(landingPath)) bad('missing built heart-book landing');
+  else {
+    const landing = read(landingPath);
+    const attr = (tag, name) => tag.match(new RegExp('(?:^|\\s)' + name + '="([^"]*)"'))?.[1];
+    const actual = [...landing.matchAll(/<a\b[^>]*>/g)]
+      .map(match => [attr(match[0], 'data-heart-page'), attr(match[0], 'href')])
+      .filter(([id]) => id !== undefined);
+    const expected = bookSequence.map(({ id }) => [id, '/articles/' + routeById.get(id) + '/']);
+    if (JSON.stringify(actual) === JSON.stringify(expected)) ok('built directory exposes all canonical pages in reading order');
+    else bad('built directory route/order mismatch: ' + JSON.stringify(actual));
+    const detailsCount = [...landing.matchAll(/<details\b[^>]*>/g)].filter(match => (attr(match[0], 'class') || '').split(/\s+/).includes('heart-directory__chapter')).length;
+    if (detailsCount === chapters.length) ok('built directory has one native disclosure for each chapter');
+    else bad('built directory disclosure count: ' + detailsCount + ' (expected ' + chapters.length + ')');
+    const directoryStart = landing.indexOf('id="heart-directory-title"');
+    const shelfStart = landing.indexOf('id="seriesLabel"');
+    if (directoryStart >= 0 && shelfStart > directoryStart) ok('built directory appears before core shelf');
+    else bad('built directory order or landmark missing');
+  }
+}
+
+
 // ── tma editorial dateline parity contract ──────────────────────────────────
 must(tmaBody, '<span>Обн. 30 июля 2026</span>', 'tma visible modified date is 30 July 2026');
 mustNot(tmaBody, '<span>Обн. 29 июля 2026</span>', 'retired visible modified date');
