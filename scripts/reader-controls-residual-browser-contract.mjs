@@ -432,6 +432,82 @@ async function auditStandaloneClassic(page, engine, origin, route) {
   await auditDesktopMenu(page,engine,route,'desktop-classic');
 }
 
+const sharedControlShapes = new Map();
+
+async function sharedFrame(page, engine, route) {
+  const snapshot = await page.evaluate(() => {
+    const rail = document.querySelector('[data-reader-integrated-rail="article"],[data-reader-integrated-rail="series"]');
+    const nodes = [...rail.querySelectorAll('[data-reader-rail-bar] > :is(button,a)')].filter(el => el.offsetWidth);
+    const count = selector => rail.querySelectorAll(selector).length;
+    const signatures = nodes.map(el => [...el.querySelectorAll('svg :is(path,circle,line,rect,polyline)')].map(shape =>
+      ['d','x','y','x1','y1','x2','y2','cx','cy','r','points'].map(key => shape.getAttribute(key)).join(':')).join('|'));
+    return {
+      signatures,
+      controls: nodes.map(el => [el.getAttribute('aria-label'), el.offsetWidth, el.offsetHeight]),
+      counts: ['[data-reader-rail-settings]', '#hMobileMenuBtn', '[data-action="print"]', '[data-action="share"]'].map(count),
+      background: getComputedStyle(rail).backgroundColor,
+    };
+  });
+  assert.equal(snapshot.controls.length, 7, route);
+  assert.deepEqual(snapshot.counts, [1,1,1,1], route);
+  assert.ok(snapshot.controls.every(([label,w,h]) => label && w >= 44 && h >= 44), JSON.stringify(snapshot.controls));
+  assert.ok(snapshot.signatures.every(Boolean), route);
+  if (!sharedControlShapes.has(engine)) sharedControlShapes.set(engine, snapshot.signatures);
+  assert.deepEqual(snapshot.signatures, sharedControlShapes.get(engine), 'Shared SVG control paths on ' + route);
+  if (route.includes('/hermenevticheskaya-')) assert.equal(snapshot.background, 'rgb(255, 255, 255)');
+}
+
+async function auditEditorNotes(page) {
+  const notes = await page.evaluate(() => {
+    const markers = [...document.querySelectorAll('.fn-marker[data-note-id]')];
+    const doves = markers.filter(el => el.matches('.fn-marker--dove'));
+    return {
+      lifted: doves.every(el => parseFloat(getComputedStyle(el).verticalAlign) > 0),
+      descriptions: doves.map(el => el.getAttribute('aria-label')),
+      numbers: markers.filter(el => !doves.includes(el)).map(el => Number(el.firstChild.textContent.trim())),
+    };
+  });
+  assert.ok(notes.lifted);
+  assert.deepEqual(notes.descriptions, ['Пояснение переводчика', 'Пояснение переводчика']);
+  assert.ok(notes.numbers.length > 100);
+  assert.deepEqual(notes.numbers, notes.numbers.map((_, i) => i + 1));
+  await page.evaluate(() => {
+    const p = [...document.querySelectorAll('article p')].find(el =>
+      el.firstChild?.nodeType === 3 && el.firstChild.length > 180 && el.getBoundingClientRect().width > 250);
+    p.scrollIntoView({ block: 'center', behavior: 'instant' });
+    const range = document.createRange();
+    range.setStart(p.firstChild,11);
+    range.setEnd(p.firstChild,111);
+    getSelection().removeAllRanges();
+    getSelection().addRange(range);
+    document.dispatchEvent(new Event('selectionchange'));
+  });
+  const bar = page.locator('#npW57SelectionToolbar');
+  await bar.waitFor({state:'visible', timeout:5000});
+  const read = () => bar.evaluate(el => {
+    const selection = getSelection().getRangeAt(0);
+    const rect = el.getBoundingClientRect();
+    const column = selection.startContainer.parentElement.closest('article').getBoundingClientRect();
+    const last = Math.max(...[...selection.getClientRects()].filter(r => r.width > 0).map(r => r.bottom));
+    return {
+      left:rect.left, gap:rect.top-last, bottom:rect.bottom, height:innerHeight,
+      within:rect.left >= column.left - 1 && rect.right <= column.right + 1,
+      actions:[...el.querySelectorAll('button')].map(b => Math.min(b.offsetHeight,b.offsetWidth)),
+    };
+  });
+  const first = await read();
+  assert.ok(first.within && first.gap >= 9 && first.bottom < first.height, JSON.stringify(first));
+  assert.ok(first.actions.length === 4 && first.actions.every(target => target >= 44));
+  await page.evaluate(() => window.scrollBy({top:36,behavior:'instant'}));
+  await page.waitForFunction(y => Math.abs(document.getElementById('npW57SelectionToolbar').getBoundingClientRect().bottom - y) < 1,
+    first.bottom-36, {timeout:3000});
+  const second = await read();
+  assert.ok(Math.abs(second.left-first.left) < 1 && Math.abs(second.gap-first.gap) < 1);
+  await page.keyboard.press('Escape');
+  await bar.waitFor({state:'hidden',timeout:3000});
+  await page.evaluate(() => getSelection().removeAllRanges());
+}
+
 async function auditStandaloneDesktop(page,engine,origin,route){
   // Classic is exercised independently before the default-owner witness.
   const response=await page.goto(origin+route,{waitUntil:'domcontentloaded'});
@@ -490,6 +566,8 @@ async function auditStandaloneDesktop(page,engine,origin,route){
     snap.groups.length>0&&JSON.stringify(snap.major)===JSON.stringify(snap.groups)&&snap.links>=snap.groups.length&&!snap.invalid.length,snap);
   const missing=await relationAudit(page);
   check(engine,'desktop',route,'ARIA references resolve',missing.length===0,missing.slice(0,10));
+  await sharedFrame(page,engine,route);
+  if (route.includes('/hermenevticheskaya-')) await auditEditorNotes(page);
   const trigger=page.locator('[aria-controls="npUFontPanel"]:visible');
   await trigger.click();
   await page.locator('#npUFontPanel').waitFor({state:'visible'});
@@ -649,6 +727,7 @@ async function auditSeries(page, engine, origin, entry, viewport) {
       await page.waitForFunction(() => document.body?.classList.contains('np-w57-ready') &&
         window.__NP_UNIVERSAL_PREVIEW__?.ready === true &&
         window.__NP_W57_ANNOTATIONS__?.ready === true, null, { timeout: 15000 });
+      await sharedFrame(page,engine,route);
       const owner = await page.evaluate(() => ({
         explicit: new URLSearchParams(location.search).has('reader-pilot'),
         ready: document.body?.classList.contains('np-w57-ready'),
