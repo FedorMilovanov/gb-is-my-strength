@@ -16,6 +16,7 @@ import { PATHS, SOURCES, PIPELINE_VERSION, HARD_INVARIANTS } from './config.mjs'
 import { SynodalText, refToRu, parseRef } from './lib/refs.mjs';
 import { parseTipnr, resolveRelations, parseUnifiedRef, parseRelField } from './lib/tipnr-parser.mjs';
 import { extractRuName, translitEnRu, similarity, normalizeRuCandidate, structuralRuLabel } from './lib/ru-extract.mjs';
+import { directSynodalRussianNameProof } from './lib/ru-review-proof.mjs';
 import { computeClusters, nationsLayer } from './lib/clusters.mjs';
 import { traceSpine } from './lib/spine.mjs';
 import { buildLayoutL0 } from './lib/layout-l0.mjs';
@@ -150,7 +151,7 @@ async function runAll() {
   catch { /* первого прогона может не быть */ }
 
   // 5. Русские имена
-  const ruStats = { override: 0, seed: 0, pattern: 0, candidate: 0, translit: 0, none: 0, review: 0 };
+  const ruStats = { override: 0, seed: 0, pattern: 0, candidate: 0, translit: 0, none: 0, review: 0, proven: 0 };
   const outPersons = [];
   for (const rec of [...persons.values()].sort((a, b) => cmpRef(a.ref, b.ref) || a.name.localeCompare(b.name))) {
     const id = personId(rec);
@@ -212,6 +213,18 @@ async function runAll() {
   }
 
   // 6. Рёбра
+  // Deterministic Russian-name certification from the pinned Synodal text.
+  // Fail closed: direct same-verse evidence only; no cross-person lexeme propagation.
+  for (const person of outPersons) {
+    const proof = directSynodalRussianNameProof(person, synodal);
+    if (!proof) continue;
+    person.ru.review = false;
+    person.ru.reviewProof = proof.proof;
+    ruStats.proven += 1;
+  }
+  ruStats.review = outPersons.filter(person => person.ru?.review === true).length;
+  log(`ru-review: direct Synodal proof ${ruStats.proven}; pending ${ruStats.review}`);
+
   const keyToId = new Map([...persons.values()].map(r => [r.key, personId(r)]));
   const edges = [];
   const spouseSeen = new Set();
