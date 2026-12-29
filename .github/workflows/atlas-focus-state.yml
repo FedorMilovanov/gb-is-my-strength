@@ -81,11 +81,18 @@ jobs:
       # contract has been proven on; add chromium here only together with a
       # baseline entry taken from a real chromium run (a missing entry now warns
       # instead of failing, by design).
+      # The job log endpoint has been returning EOF for this repository, so the
+      # contract writes its own transcript into the evidence directory the upload
+      # step below already publishes. pipefail keeps the exit code honest.
       - name: Run Atlas interaction contract
+        shell: bash
         env:
           SOURCE_SHA: ${{ github.event.pull_request.head.sha || github.sha }}
           GB_ATLAS_BROWSERS: webkit
-        run: node scripts/atlas-interaction-contract.mjs
+        run: |
+          set -o pipefail
+          mkdir -p reports/atlas-focus-state
+          node scripts/atlas-interaction-contract.mjs 2>&1 | tee reports/atlas-focus-state/interaction-contract.log
       - name: Upload Atlas focus evidence
         if: always()
         uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a # v7.0.1
