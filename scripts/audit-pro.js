@@ -58,6 +58,7 @@ const REQUIRED_EXTRA_CSS = new Set([
 ]);
 
 const ALLOWED_JS = new Set([
+  'js/site-consent.js',
   'js/site.js',
   'js/site-utils.js',
   'js/scroll-perf.js',

@@ -254,6 +254,12 @@
     const audit = () => {
       timer = 0;
       requestAnimationFrame(() => {
+        // Playwright full-page screenshots transiently collapse the viewport to
+        // innerWidth=1 before restoring it; the debounced resize audit (and the
+        // frame it schedules) can land inside that window and measure every
+        // label as wrapped. No real device in this contract's matrix is under
+        // 200px, so skip the frame entirely at absurd widths.
+        if (innerWidth < 200) return;
         assertHeaderIcons();
         assertMobileRoutes();
         assertTabletPublications();
