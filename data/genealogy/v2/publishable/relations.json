@@ -2541,24 +2541,6 @@
   {
     "kind": "parent",
     "from": "nahor--gen-11-22",
-    "to": "bethuel--gen-22-22",
-    "role": "father",
-    "authority": "curated-v1-explicit-field",
-    "source": {
-      "childV1Id": "bethuel",
-      "field": "father"
-    },
-    "evidence": {
-      "provenanceClass": "curated-source-derived",
-      "assertion": "source-derived",
-      "directScripture": null,
-      "refsStatus": "relation-level-review-pending",
-      "refs": []
-    }
-  },
-  {
-    "kind": "parent",
-    "from": "nahor--gen-11-22",
     "to": "terah--gen-11-24",
     "role": "father",
     "authority": "curated-v1-explicit-field",
@@ -2567,12 +2549,40 @@
       "field": "father"
     },
     "evidence": {
-      "provenanceClass": "curated-source-derived",
-      "assertion": "source-derived",
-      "directScripture": null,
-      "refsStatus": "relation-level-review-pending",
-      "refs": []
-    }
+      "provenanceClass": "direct-scripture-qualified",
+      "refsStatus": "editorially-reviewed",
+      "assertion": "explicit-qualified-textual",
+      "confidence": "certain",
+      "directScripture": true,
+      "editorialPosition": "text",
+      "refs": [
+        "Быт 11:24"
+      ]
+    },
+    "note": "Фарра назван сыном Нахора, сына Серуха."
+  },
+  {
+    "kind": "parent",
+    "from": "nahor--gen-11-26",
+    "to": "bethuel--gen-22-22",
+    "role": "father",
+    "authority": "curated-v1-explicit-field",
+    "source": {
+      "childV1Id": "bethuel",
+      "field": "father"
+    },
+    "evidence": {
+      "provenanceClass": "direct-scripture-qualified",
+      "refsStatus": "editorially-reviewed",
+      "assertion": "explicit-qualified-textual",
+      "confidence": "certain",
+      "directScripture": true,
+      "editorialPosition": "text",
+      "refs": [
+        "Быт 22:20–23"
+      ]
+    },
+    "note": "Вафуил назван среди сыновей Милки и Нахора, брата Авраама. От Вафуила родилась Ревекка."
   },
   {
     "kind": "parent",
@@ -3066,12 +3076,17 @@
       "field": "father"
     },
     "evidence": {
-      "provenanceClass": "curated-source-derived",
-      "assertion": "source-derived",
-      "directScripture": null,
-      "refsStatus": "relation-level-review-pending",
-      "refs": []
-    }
+      "provenanceClass": "direct-scripture-qualified",
+      "refsStatus": "editorially-reviewed",
+      "assertion": "explicit-qualified-textual",
+      "confidence": "certain",
+      "directScripture": true,
+      "editorialPosition": "text",
+      "refs": [
+        "Быт 11:22"
+      ]
+    },
+    "note": "У Серуха родился Нахор, будущий отец Фарры."
   },
   {
     "kind": "parent",
@@ -3322,6 +3337,29 @@
       "refsStatus": "relation-level-review-pending",
       "refs": []
     }
+  },
+  {
+    "kind": "parent",
+    "from": "terah--gen-11-24",
+    "to": "nahor--gen-11-26",
+    "role": "father",
+    "authority": "curated-v1-explicit-field",
+    "source": {
+      "childV1Id": "nahor_haran",
+      "field": "father"
+    },
+    "evidence": {
+      "provenanceClass": "direct-scripture-qualified",
+      "refsStatus": "editorially-reviewed",
+      "assertion": "explicit-qualified-textual",
+      "confidence": "certain",
+      "directScripture": true,
+      "editorialPosition": "text",
+      "refs": [
+        "Быт 11:26–27"
+      ]
+    },
+    "note": "В числе сыновей Фарры названы Аврам, Нахор и Аран."
   },
   {
     "kind": "parent",

@@ -2283,7 +2283,14 @@
   "kind": "parent",
   "from": "nahor--gen-11-26",
   "to": "bethuel--gen-22-22",
-  "role": "father"
+  "role": "father",
+  "assertion": "explicit-qualified-textual",
+  "confidence": "certain",
+  "directScripture": true,
+  "editorialPosition": "text",
+  "refs": [
+   "Быт 22:20–23"
+  ]
  },
  {
   "kind": "parent",
@@ -8966,13 +8973,27 @@
   "kind": "parent",
   "from": "serug--gen-11-20",
   "to": "nahor--gen-11-22",
-  "role": "father"
+  "role": "father",
+  "assertion": "explicit-qualified-textual",
+  "confidence": "certain",
+  "directScripture": true,
+  "editorialPosition": "text",
+  "refs": [
+   "Быт 11:22"
+  ]
  },
  {
   "kind": "parent",
   "from": "terah--gen-11-24",
   "to": "nahor--gen-11-26",
-  "role": "father"
+  "role": "father",
+  "assertion": "explicit-qualified-textual",
+  "confidence": "certain",
+  "directScripture": true,
+  "editorialPosition": "text",
+  "refs": [
+   "Быт 11:26–27"
+  ]
  },
  {
   "kind": "spouse",
@@ -11616,7 +11637,14 @@
   "kind": "parent",
   "from": "nahor--gen-11-22",
   "to": "terah--gen-11-24",
-  "role": "father"
+  "role": "father",
+  "assertion": "explicit-qualified-textual",
+  "confidence": "certain",
+  "directScripture": true,
+  "editorialPosition": "text",
+  "refs": [
+   "Быт 11:24"
+  ]
  },
  {
   "kind": "parent",

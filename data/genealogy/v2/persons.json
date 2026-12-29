@@ -3056,12 +3056,12 @@
   ],
   "skeleton": {
    "v1Id": "nahor_serug",
-   "sourceRef": "Быт 11:22–25",
+   "sourceRef": "Быт 11:22–27",
    "sourceGender": "m",
    "lineage": "messianic",
    "era": "postdiluvian",
    "role": "patriarch",
-   "significance": null,
+   "significance": "Сын Серуха, отец Фарры и дед Авраама. Среди его внуков тоже был Нахор.",
    "chronology": {
     "mt": {
      "ageAtSon": 29,
@@ -3216,11 +3216,11 @@
   "key": "Nahor@Gen.11.26",
   "en": "Nahor",
   "ru": {
-   "name": "Нахор",
-   "source": "candidate",
-   "confidence": 0.77,
-   "review": true,
-   "verseRef": "Gen.11.25"
+   "name": "Нахор (брат Авраама)",
+   "source": "seed",
+   "confidence": 1,
+   "review": false,
+   "verseRef": null
   },
   "gender": "m",
   "firstRef": {
@@ -3236,7 +3236,19 @@
     "original": "נָחוֹר",
     "en": "Nahor"
    }
-  ]
+  ],
+  "skeleton": {
+   "v1Id": "nahor_haran",
+   "sourceRef": "Быт 11:26–29; 22:20–23; 24:15, 67",
+   "sourceGender": "m",
+   "lineage": "neutral",
+   "era": "patriarchs",
+   "role": "patriarch",
+   "significance": "Сын Фарры и брат Авраама. У Нахора и Милки родился Вафуил. Его дочь Ревекка стала женой Исаака, сына Авраама.",
+   "chronology": null,
+   "disputed": null,
+   "he": "נָחוֹר"
+  }
  },
  {
   "id": "lot--gen-11-27",
@@ -4280,7 +4292,7 @@
   },
   "skeleton": {
    "v1Id": "bethuel",
-   "sourceRef": "Быт 22:22-23; 24:15",
+   "sourceRef": "Быт 22:20–23; 24:15",
    "sourceGender": "m",
    "lineage": "neutral",
    "era": "patriarchs",

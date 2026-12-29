@@ -1159,6 +1159,66 @@
         ]
       },
       "note": "Исх. 6:20 говорит, что Амрам взял Иохаведу себе в жену; Числ. 26:59 называет её женой Амрамовой. Это супружество не означает родительства Иохаведы по отношению к Амраму."
+    },
+    {
+      "from": "serug--gen-11-20",
+      "to": "nahor--gen-11-22",
+      "kind": "parent",
+      "set": {
+        "assertion": "explicit-qualified-textual",
+        "confidence": "certain",
+        "directScripture": true,
+        "editorialPosition": "text",
+        "refs": [
+          "Быт 11:22"
+        ]
+      },
+      "note": "У Серуха родился Нахор, будущий отец Фарры."
+    },
+    {
+      "from": "nahor--gen-11-22",
+      "to": "terah--gen-11-24",
+      "kind": "parent",
+      "set": {
+        "assertion": "explicit-qualified-textual",
+        "confidence": "certain",
+        "directScripture": true,
+        "editorialPosition": "text",
+        "refs": [
+          "Быт 11:24"
+        ]
+      },
+      "note": "Фарра назван сыном Нахора, сына Серуха."
+    },
+    {
+      "from": "terah--gen-11-24",
+      "to": "nahor--gen-11-26",
+      "kind": "parent",
+      "set": {
+        "assertion": "explicit-qualified-textual",
+        "confidence": "certain",
+        "directScripture": true,
+        "editorialPosition": "text",
+        "refs": [
+          "Быт 11:26–27"
+        ]
+      },
+      "note": "В числе сыновей Фарры названы Аврам, Нахор и Аран."
+    },
+    {
+      "from": "nahor--gen-11-26",
+      "to": "bethuel--gen-22-22",
+      "kind": "parent",
+      "set": {
+        "assertion": "explicit-qualified-textual",
+        "confidence": "certain",
+        "directScripture": true,
+        "editorialPosition": "text",
+        "refs": [
+          "Быт 22:20–23"
+        ]
+      },
+      "note": "Вафуил назван среди сыновей Милки и Нахора, брата Авраама. От Вафуила родилась Ревекка."
     }
   ]
 }

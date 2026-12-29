@@ -21,20 +21,20 @@
 | — spouse | 144 |
 | Изолированных персон (без рёбер) | 982 |
 | Русское имя есть | 3056 (100%) |
-| Слито из v1-скелета | 154 / 154 |
+| Слито из v1-скелета | 155 / 155 |
 
 ## Русские имена по источникам
 
 | source | персон |
 |---|---:|
 | override (курировано) | 43 |
-| seed (v1-скелет) | 147 |
+| seed (v1-скелет) | 148 |
 | structural (безымянные узлы) | 52 |
 | pattern (стих) | 56 |
-| candidate (стих+транслит) | 2143 |
+| candidate (стих+транслит) | 2142 |
 | translit (fallback) | 615 |
 | none | 0 |
-| **review-очередь** | **2814** |
+| **review-очередь** | **2813** |
 
 ## TIPNR-парсер
 
@@ -81,8 +81,8 @@
 ## v1-скелет: методы принятых mappings
 
 - exact-name: 81
-- source-verse: 27
-- explicit-exception: 29
+- source-verse: 26
+- explicit-exception: 31
 - source-chapter: 3
 - source-book: 14
 
