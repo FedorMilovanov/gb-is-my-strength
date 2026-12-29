@@ -161,6 +161,25 @@ const currentAnchor = (page.partToc.find((r) => r.current) || page.partToc[0])?.
   var ov = document.getElementById('partTocOverlay');
   if (!ov || ov.dataset.gbatBound) return;
   ov.dataset.gbatBound = '1';
+  // Page identity (.cur / aria-current=page) is independent of reading location.
+  // Project the canonical snapshot only when this locked sheet becomes visible:
+  // there is no second scroll observer, heading parser or persistence owner.
+  document.addEventListener('gb:gill-sheet-open', function () {
+    if (!ov.classList.contains('is-open')) return;
+    var reader = window.GBReaderState || window.ReaderState;
+    var snapshot = reader && reader.getSnapshot && reader.getSnapshot();
+    var sectionId = snapshot && snapshot.sectionId;
+    ov.querySelectorAll('a.gbat-sub[href^="#"]').forEach(function (link) {
+      var targetId = '';
+      try { targetId = decodeURIComponent(link.getAttribute('href').slice(1)); } catch (_) {}
+      var selected = Boolean(sectionId && targetId === sectionId);
+      link.classList.toggle('active', selected);
+      if (selected) link.setAttribute('aria-current', 'location');
+      else if (link.getAttribute('aria-current') === 'location') link.removeAttribute('aria-current');
+    });
+    // An unlisted heading has no exact location row; never select an unrelated
+    // previous sibling. The existing current page/chapter stays marked.
+  });
   /* Shared fold primitive (site-utils.js); degrade to plain inert until it
      lands — the primitive only adds focus evacuation on top. */
   function gbatFold(region, folded, controller) {
@@ -184,7 +203,25 @@ const currentAnchor = (page.partToc.find((r) => r.current) || page.partToc[0])?.
   });
   /* Якорные ссылки текущей части: закрыть лист, дать браузеру доскроллить. */
   ov.querySelectorAll('a.gbat-sub[href^="#"]').forEach(function (a) {
-    a.addEventListener('click', function () { closeOverlay(); });
+    a.addEventListener('click', function (event) {
+      if (event.defaultPrevented || event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
+      var target = null;
+      try { target = document.getElementById(decodeURIComponent(a.getAttribute('href').slice(1))); } catch (_) {}
+      if (!target) { closeOverlay(); return; }
+      // The existing sheet owner decides dismissal; native hash navigation still
+      // owns scrolling. A cancelled request means the owner closed for navigation.
+      var request = new CustomEvent('gb:gill-navigation-close', { cancelable: true });
+      if (ov.dispatchEvent(request)) closeOverlay();
+      requestAnimationFrame(function () {
+        if (!document.contains(target)) return;
+        var temporaryTabindex = !target.hasAttribute('tabindex');
+        if (temporaryTabindex) target.setAttribute('tabindex', '-1');
+        target.focus({ preventScroll: true });
+        if (temporaryTabindex) target.addEventListener('blur', function () {
+          target.removeAttribute('tabindex');
+        }, { once: true });
+      });
+    });
   });
   /* Книга: шеврон статьи раскрывает её оглавление; в главе одновременно
      раскрыта одна статья (референс GBS 2026-07-15 §2.2, правило 4). */

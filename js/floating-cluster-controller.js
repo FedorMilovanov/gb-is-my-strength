@@ -1683,6 +1683,13 @@
       syncGillOverlayClass();
     }
 
+    // Native local-anchor navigation is not a dismissal: do not announce the
+    // opener between the selected TOC link and its destination heading.
+    if (partToc) addCleanListener(partToc, 'gb:gill-navigation-close', function (event) {
+      event.preventDefault();
+      closeOverlay(partToc, 'navigate', false);
+    });
+
     // Mobile TOC button opens series
     if (mobTocBtn && seriesToc) {
       addCleanListener(mobTocBtn, 'click', function(e) { e.preventDefault(); closeOverlay(partToc, 'switch', false); openOverlay(seriesToc, e.currentTarget); });

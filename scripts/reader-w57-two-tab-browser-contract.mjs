@@ -77,6 +77,15 @@ async function run(engine, name) {
     viewport:{width:1440,height:900},locale:'ru-RU',
     reducedMotion:'reduce',serviceWorkers:'block'
   });
+  // Keep the two-tab UI test hermetic: external Metrika egress is not part
+  // of the Reader contract. Fulfil ONLY its telemetry origin in the browser;
+  // all same-origin assets and uncaught application errors remain real/fatal.
+  await context.route(/^https:\/\/mc\.yandex\.(?:ru|com)\//i, route =>
+    route.fulfill({
+      status: 200,
+      contentType: route.request().resourceType() === 'script' ? 'application/javascript' : 'text/plain',
+      body: '',
+    }));
   const errors = [];
   let A, B;
   const seen = p => p.on('pageerror', e => errors.push(String(e)));
