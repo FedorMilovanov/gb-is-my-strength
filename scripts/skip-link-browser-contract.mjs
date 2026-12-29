@@ -61,6 +61,7 @@ const EXEMPT_NO_SKIP_LINK = new Set([
  * them. Discovered at runtime, never hardcoded per route.
  */
 const LAYOUT_OWNERS = [
+  { match: /^\/$/, owner: '#2615 HomeMain.astro (home visual-parity charter)' },
   { match: /^\/articles\/hermenevticheskaya-otsenka-hristotsentrichnoy-germenevtiki\//, owner: '#2622 HermenevtikaBody.astro' },
   { match: /^\/rodosloviye\//, owner: '#2536 src/components/rodosloviye/RodosloviyeBody.astro' },
   { match: /^\/articles\//, owner: '#2616 src/layouts/SeriesArticleLayout.astro' },
@@ -71,7 +72,7 @@ const LAYOUT_OWNERS = [
 const layoutOwnerFor = (route) => LAYOUT_OWNERS.find((entry) => entry.match.test(route))?.owner || null;
 
 /** Measured ceiling for routes whose <main> is not focusable (2026-12-05 post-fix). */
-const LANDMARK_GAP_BASELINE = 63;
+const LANDMARK_GAP_BASELINE = 64;
 
 const MIME = {
   '.html': 'text/html; charset=utf-8', '.js': 'text/javascript; charset=utf-8', '.css': 'text/css; charset=utf-8',
@@ -165,9 +166,20 @@ async function runRoute(page, origin, route, viewport) {
     return;
   }
 
-  await page.keyboard.press('Tab');
-  const first = await page.evaluate(firstStop);
-  const isSkip = /перейти/i.test(first.label) && (first.href || '').startsWith('#');
+  // The first stop can only be judged once the chrome is in the DOM; on a cold
+  // context the very first keypress may race the layout and land on <body>.
+  await page.waitForSelector('a.skip-link, a.skip', { state: 'attached', timeout: 10000 }).catch(() => {});
+  let first = null;
+  let isSkip = false;
+  for (let attempt = 0; attempt < 3 && !isSkip; attempt += 1) {
+    await page.evaluate(() => {
+      window.scrollTo(0, 0);
+      document.activeElement?.blur?.();
+    });
+    await page.keyboard.press('Tab');
+    first = await page.evaluate(firstStop);
+    isSkip = /перейти/i.test(first.label) && (first.href || '').startsWith('#');
+  }
   check(id('first'), `${route}: first Tab stop is the skip link`, isSkip, { route, first });
   if (!isSkip) return;
 

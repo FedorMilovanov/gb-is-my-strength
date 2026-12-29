@@ -21,7 +21,6 @@
 
 | файл | что сделано |
 | --- | --- |
-| `src/components/home/HomeMain.astro` | `tabindex="-1"` на `<main id="main-content">` |
 | `src/components/nagornaya/**/*MainShell.astro` (10 файлов: chast-1…5, index, istochniki, nakhodki, seriya) | то же |
 | `src/pages/otstupniki/index.astro`, `src/pages/podrostok-za-kadrom/index.astro` | то же |
 | `src/pages/articles/lot-i-sodom/index.astro` | `tabindex="-1"` на `<main id="content">` (цель ссылки — сам `main`) |
@@ -31,15 +30,17 @@
 | `src/components/konfessii/russkij-baptizm/Baptizm3DBody.astro` | в режиме без WebGL ссылка переводится на видимую текстовую проекцию (`#nowebgl-fallback`, получил `tabindex="-1"`), а не на скрытый iframe |
 | `src/components/nagornaya/**/*PageChrome.astro` (8 файлов) | ссылка «← Вернуться на сайт» была 216×16 px; цель увеличена до 216×40 px без сдвига макета (`padding-block:12px; margin-block:-4px -12px`) — WCAG 2.5.8 Target Size, минимум 24×24 |
 
+Главная (`/`) осталась за линией #2615: `HomeMain.astro` и `scripts/home-visual-parity-audit.js` держит открытый PR #2615, а его гейт сравнивает тег `<main>` буквально — правка без столкновения невозможна.
+
 Проверка после правки (тот же браузерный обход, 116 × 2):
 
-- форма A: **17 → 0**;
-- форма B: **73 → 63**, и все 63 привязаны к файлам чужих линий (§4);
-- `/konfessii/` с 0 ссылок получил рабочую ссылку; 11 маршрутов-приложений (`/app/`, `/karty/*`, `_app`) остаются без ссылки намеренно — там нет повторяющейся навигации.
+- форма A: **17 → 1** (осталась главная, #2615);
+- форма B: **73 → 63**, все 63 привязаны к файлам чужих линий (§4);
+- `/konfessii/` с 0 ссылок получил рабочую ссылку; главная (`/`) — единственный оставшийся «мёртвый» переход (линия #2615); 11 маршрутов-приложений (`/app/`, `/karty/*`, `_app`) остаются без ссылки намеренно — там нет повторяющейся навигации.
 
 ## §3. Контракт и CI
 
-`scripts/skip-link-browser-contract.mjs` (738 проверок: 116 маршрутов × 1440/390, четыре проверки на маршрут) + `.github/workflows/skip-link-browser-contract.yml`.
+`scripts/skip-link-browser-contract.mjs` (736 проверок: 116 маршрутов × 1440/390, до четырёх проверок на маршрут) + `.github/workflows/skip-link-browser-contract.yml`.
 
 Контракт устроен так, чтобы не блокироваться чужими линиями и при этом не терять дефект:
 
@@ -50,13 +51,14 @@
 - `SKIP-LANDMARK-01` — число маршрутов с нефокусируемым `main` не превышает измеренный потолок (63) и может только уменьшаться;
 - `SKIP-LANDMARK-02` — каждый такой маршрут обязан быть привязан к объявленной чужой линии (`LAYOUT_OWNERS` в скрипте). Новый маршрут с той же болезнью без владельца — красный.
 
-Итоговый прогон: **738 / 738, 0 падений, 63 привязанных остатка**.
+Итоговый прогон: **736 / 736, 0 падений, 64 привязанных остатка**.
 
 ## §4. Что осталось у чужих линий (не трогал)
 
 | линия | файл | маршрутов |
 | --- | --- | --- |
 | #2616 | `src/layouts/SeriesArticleLayout.astro` (`<main id="main-content">` без `tabindex`) | 51 `/articles/*` |
+| #2615 | `src/components/home/HomeMain.astro` | 1 (`/`) |
 | #2508 | `/hard-texts/*` | 7 |
 | #2507 | `/pastor-series/` | 1 |
 | #2509 | `/biografii/` | 1 |
@@ -70,10 +72,11 @@
 Три визуальных гейта сравнивали разметку буквально и падали от добавленного атрибута, а не от нарушения структуры:
 
 - `scripts/about-visual-parity-audit.js` — маркер `<main id="main-content">` и dist-проверка вложенности `article` в `main`;
-- `scripts/home-visual-parity-audit.js` — маркер `<main id="main-content" data-pagefind-body>`;
 - `scripts/konfessii-visual-parity-audit.js` — маркер `<main id="main-content" class="konfessii-main">`.
 
-Во всех трёх убран только закрывающий `>`, то есть проверка по-прежнему требует тот же маркер на том же элементе, но допускает дополнительные атрибуты. Структурный смысл не изменился.
+В обоих убран только закрывающий `>`, то есть проверка по-прежнему требует тот же маркер на том же элементе, но допускает дополнительные атрибуты. Структурный смысл не изменился. Третья проверка — `home-visual-parity-audit.js` — не правилась: файл принадлежит линии #2615, поэтому главная оставлена как есть.
+
+Попутно: `data/scripture-search-index.json` перегенерирован (`node scripts/build-scripture-occurrence-index.mjs --write`, 1398 ссылок / 3573 вхождения / 105 маршрутов) — правка разметки изменила текстовый `context` боковой панели «Нагорной», который попадает в индекс.
 
 ## §5. Методическая находка: `.reveal` даёт ложный `color-contrast` в axe
 
