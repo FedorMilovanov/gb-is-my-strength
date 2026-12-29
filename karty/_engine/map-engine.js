@@ -718,7 +718,7 @@ const MapEngine = (function() {
         element.setAttribute('aria-hidden', 'false');
       }
       fallbackOverlayStates.set(ownerId, {element, targetStates});
-      setTimeout(() => focusSpecialTarget(options.focusTarget), 0);
+      _tm(() => focusSpecialTarget(options.focusTarget), 0);
       return {ownerId, element};
     }
 
@@ -739,7 +739,7 @@ const MapEngine = (function() {
       });
       const opener = fallbackOverlayOpeners.get(ownerId);
       fallbackOverlayOpeners.delete(ownerId);
-      if (options.restoreFocus !== false && opener) setTimeout(() => focusSpecialTarget(opener), 0);
+      if (options.restoreFocus !== false && opener) _tm(() => focusSpecialTarget(opener), 0);
       return true;
     }
 
@@ -1613,7 +1613,7 @@ const searchInput=document.createElement('input');searchInput.className='me-sear
 let searchTimer = null;
 _on(searchInput,'input',()=>{
   if (searchTimer) clearTimeout(searchTimer);
-  searchTimer = setTimeout(() => {
+  searchTimer = _tm(() => {
     const q = searchInput.value.toLowerCase().trim();
     const allG = markersG.querySelectorAll('g[transform]');
     const visibleIds = new Set(visiblePlaces().map(p => p.id));
@@ -1663,7 +1663,7 @@ _on(searchInput,'input',()=>{
       if (dot && match) {
         dot.style.transition = 'r .15s cubic-bezier(.34,1.56,.64,1)';
         dot.setAttribute('r', '7');
-        setTimeout(() => { if(dot) { dot.setAttribute('r','4.5'); dot.style.transition = 'r .2s ease, fill .2s ease, filter .2s ease'; } }, 400);
+        _tm(() => { if(dot) { dot.setAttribute('r','4.5'); dot.style.transition = 'r .2s ease, fill .2s ease, filter .2s ease'; } }, 400);
       }
     });
     // Show match count (was: at handler entry; crashed: q not in scope here)
@@ -1725,7 +1725,7 @@ _on(shareBtn,'click',()=>{
   const url=buildMapStateUrl(location,st);
   if(navigator.share)navigator.share({title:document.title,url}).catch(()=>navigator.clipboard?.writeText(url));
   else navigator.clipboard?.writeText(url).then(()=>{
-    showToast('Ссылка скопирована');shareBtn.textContent='✓';setTimeout(()=>shareBtn.textContent='↗',1500);
+    showToast('Ссылка скопирована');shareBtn.textContent='✓';_tm(()=>shareBtn.textContent='↗',1500);
   });
 });
 header.appendChild(shareBtn);
@@ -1741,7 +1741,7 @@ header.appendChild(shareBtn);
       toastEl.textContent = msg;
       toastEl.classList.add('me-toast--visible');
       clearTimeout(toastEl._timeout);
-      toastEl._timeout = setTimeout(() => toastEl.classList.remove('me-toast--visible'), duration);
+      toastEl._timeout = _tm(() => toastEl.classList.remove('me-toast--visible'), duration);
     }
     applyMapTheme(activeTheme,false,false);
 
@@ -3392,7 +3392,7 @@ container.appendChild(panel);
       saveState();
       renderMarkers();
       if(closeOptions.restoreFocus!==false&&restoreMarkerOnClose&&closingPlaceId){
-        setTimeout(()=>focusSpecialTarget(markersG.querySelector(`[data-place-id="${CSS.escape(closingPlaceId)}"]`)),0);
+        _tm(()=>focusSpecialTarget(markersG.querySelector(`[data-place-id="${CSS.escape(closingPlaceId)}"]`)),0);
       }
     }
 
