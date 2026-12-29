@@ -135,10 +135,5 @@ export function starPainter(layer: SVGGElement, stops: ReturnType<typeof sceneSt
       stem.setAttribute('d', path);
     });
   }
-  return {
-    paint,
-    pick(x: number, y: number) {
-      return visible.find(b => b.x <= x && x < b.x + b.width && b.y <= y && y < b.y + b.height)?.id;
-    },
-  };
+  return { paint };
 }

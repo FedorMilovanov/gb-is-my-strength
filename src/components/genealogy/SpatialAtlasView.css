@@ -332,7 +332,15 @@ html.dark .genealogy-app[data-genealogy-atlas-mode="spatial"] {
 /* Keep real SVG hit rectangles and relationships at every scale. The
    star projection is screen-only. Print always uses the labelled cards. */
 .g09-star, .g09-star-names { display: none; }
-.g09-star-names rect { fill: var(--genealogy-panel); stroke: var(--genealogy-gold); }
+/* The painted pill owns its hit area. Text, corners outside the rounded
+   rim and the thin leader leave the underlying links usable. */
+.g09-star-names rect {
+  fill: var(--genealogy-panel);
+  stroke: var(--genealogy-gold);
+  pointer-events: visiblePainted;
+  cursor: zoom-in;
+}
+.g09-star-names rect:hover { stroke-width: 2; }
 .g09-star-names path { stroke: var(--genealogy-gold); stroke-width: 1.5; }
 .g09-star-names text { fill: var(--genealogy-text); }
 .g09-star-names [data-emphasis] rect { fill: var(--g09-action); stroke-width: 2; }

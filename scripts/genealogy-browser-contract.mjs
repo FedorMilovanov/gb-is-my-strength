@@ -2087,6 +2087,7 @@ async function assertStarNames(page, id) {
       return { key, name: text.textContent, source: source.getAttribute('aria-label'),
         dx: Math.abs(box.x + box.width / 2 - dot.x - dot.width / 2),
         dy: Math.abs(box.y + box.height / 2 - dot.y - dot.height / 2),
+        hit: [.18, .5, .82].every(t => g.contains(document.elementFromPoint(box.x + t * box.width, box.y + box.height / 2))),
         upright: Math.abs(matrix.b) < .001 && Math.abs(matrix.c) < .001 && Math.abs(matrix.a - 1) < .02,
         fits: text.getComputedTextLength() + 6 < box.width && box.left >= stage.left && box.top >= stage.top
           && box.right <= stage.right && box.bottom <= stage.bottom,
@@ -2098,11 +2099,48 @@ async function assertStarNames(page, id) {
   for (const [i, a] of labels.entries()) {
     const attached = (a.dy < 1 && a.dx <= a.width / 2 + 51) || (a.dx < 17 && Math.abs(a.dy - 25) < 1);
     assert.ok(a.source.includes(a.name) && a.name && a.upright && a.fits && attached && a.height >= 23, JSON.stringify(a));
+    assert.ok(a.hit, 'A star or connection steals the name hit area: ' + a.key);
     for (const b of labels.slice(0, i)) {
       assert.ok(a.x + a.width <= b.x || b.x + b.width <= a.x || a.y + a.height <= b.y || b.y + b.height <= a.y,
         `Name collision: ${a.key} and ${b.key}`);
     }
   }
+}
+
+// On the narrow Abraham scene the ink of one name can sit over a
+// different card or an evidence path. Exercise an actual off-centre tap.
+async function assertNameTap(page, baseUrl) {
+  const stage = page.locator('.g09-svg');
+  const selector = page.locator('[data-g09-stepper] select');
+  await page.goto(baseUrl + '/rodosloviye/?cluster=abraham-family', { waitUntil: 'load' });
+  await selector.selectOption('jacob');
+  await page.waitForFunction(() => document.querySelector('[data-g09-stop="jacob"][aria-current]')
+    && !document.querySelector('.g09-scene-camera')?.getAnimations().length);
+  for (let i = 0; i < 10; i++) await stage.press('-');
+  await page.waitForFunction(() => history.state.camera.zoom < .3);
+  await assertStarNames(page, 'jacob');
+  const point = await stage.evaluate(svg => {
+    const targets = [];
+    for (const rect of svg.querySelectorAll('[data-g09-label]:not([data-g09-label="jacob"]) rect')) {
+      const box = rect.getBoundingClientRect();
+      const id = rect.parentElement.dataset.g09Label;
+      for (const t of [.18, .82, .5]) {
+        const x = box.x + t * box.width, y = box.y + box.height / 2;
+        const covered = document.elementsFromPoint(x, y).some(el => {
+          const hit = el.closest('[data-spatial-hit]');
+          return hit && hit.dataset.g09Stop !== id;
+        });
+        targets.push({ x, y, id, covered });
+      }
+    }
+    return targets.find(t => t.covered) ?? targets[0];
+  });
+  await page.touchscreen.tap(point.x, point.y);
+  await page.waitForFunction(id => document.activeElement?.getAttribute('data-g09-stop') === id &&
+    document.activeElement.getAttribute('aria-current') === 'location', point.id, { timeout: 5000 });
+  assert.equal(await selector.inputValue(), point.id);
+  assert.equal(await stage.getAttribute('data-g09-detail'), 'cards');
+  assert.equal(await page.locator('[data-genealogy-relation-details], [data-genealogy-details]').count(), 0);
 }
 
 async function assertSceneNavigator(page, baseUrl, label) {
@@ -2324,7 +2362,7 @@ async function assertSceneNavigator(page, baseUrl, label) {
   await page.waitForFunction(() => history.state.camera.zoom < .3);
   await assertStarNames(page, 'benjamin');
   await page.screenshot({ path: path.join(REPORT_DIR, label + '-branch-names.png'), animations: 'disabled' });
-  const benjamin = atlasStage.locator('[data-g09-family-person="benjamin"]');
+  const benjamin = atlasStage.locator('[data-g09-label="benjamin"] rect');
   if (mobile) await benjamin.tap();
   else await benjamin.click();
   await center('[data-g09-family-person="benjamin"]');
@@ -2399,6 +2437,7 @@ async function assertSceneNavigator(page, baseUrl, label) {
 
 async function assertFamilyPaths(page, baseUrl, label) {
   await assertSceneNavigator(page, baseUrl, label);
+  if (page.viewportSize().width === 390) await assertNameTap(page, baseUrl);
   const panel = page.locator('[data-genealogy-path]');
   const choices = panel.getByRole('combobox', { name: 'С кем проследить связь' });
   const steps = panel.locator('[data-path-kind]');
@@ -3124,7 +3163,7 @@ async function assertSpatialAtlasBrowserContract(browser, baseUrl, browserName =
       assert.ok(await star.isVisible(), 'star must remain visible for Jacob');
       await assertStarNames(page, 'jacob');
       await page.screenshot({ path: path.join(REPORT_DIR, shotPrefix + 'spatial-family-stars.png'), animations: 'disabled' });
-      await jacobNode.click();
+      await familyStage.locator('[data-g09-label="jacob"] rect').click();
       await page.waitForFunction(() => document.querySelector('.g09-svg')?.dataset.g09Detail === 'cards'
         && document.querySelector('[data-g09-family-person="jacob"]')?.getAttribute('aria-current') === 'location');
       assert.equal(await page.locator('[data-g09-spatial]').getAttribute('data-g09-level'), 'l1');

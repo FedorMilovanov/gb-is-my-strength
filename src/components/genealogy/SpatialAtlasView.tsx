@@ -1284,6 +1284,7 @@ export function SpatialAtlasView({
   // the original person. Only a drag or pinch suppresses the follow-up click.
   const touches = useRef(new Map<number, { x: number; y: number }>());
   const suppressTap = useRef(false);
+  const pressedName = useRef<string | undefined>(undefined);
   const moveTouch = useCallback((e: ReactPointerEvent<SVGSVGElement>) => {
     const points = touches.current;
     const prev = points.get(e.pointerId);
@@ -1333,6 +1334,9 @@ export function SpatialAtlasView({
   }, []);
 
   const handlePointerDown = useCallback((e: ReactPointerEvent<SVGSVGElement>) => {
+    // The painter reuses its slots when focus changes. Remember the name
+    // under the pointer before blur or SVG pointer capture changes the target.
+    pressedName.current = (e.target as Element).closest<SVGGElement>('[data-g09-label]')?.dataset.g09Label;
     if (e.pointerType === 'touch') {
       if (touches.current.size >= 2) return;
       suppressTap.current = touches.current.size > 0;
@@ -1849,27 +1853,25 @@ export function SpatialAtlasView({
             onPointerDown={handlePointerDown}
             onFocus={e => highlightName(e.target)}
             onBlur={() => highlightName(null)}
-            onPointerOver={e => { if (e.pointerType === 'mouse') highlightName(e.target); }}
+            onPointerOver={e => {
+              if (e.pointerType === 'mouse' && !(e.target as Element).closest('[data-g09-label]')) highlightName(e.target);
+            }}
             onPointerLeave={() => highlightName(null)}
             onPointerMove={e => { if (e.pointerType === 'touch') moveTouch(e); }}
             onPointerUp={handlePointerUp}
             onPointerCancel={handlePointerUp}
             onClickCapture={e => {
+              const label = pressedName.current;
+              pressedName.current = undefined;
               if (suppressTap.current && e.detail > 0) {
                 e.preventDefault();
                 e.stopPropagation();
                 return;
               }
               if (cameraRef.current.zoom >= FAR_ZOOM || !e.detail) return;
-              // Never intercept an evidence path or another interactive
-              // control. A name over empty paper is also a zoom target.
-              const target = e.target as Element;
-              let node = target.closest<SVGGElement>('[data-g09-stop]');
-              if (!node && !target.closest('[data-spatial-hit]')) {
-                const rect = e.currentTarget.getBoundingClientRect();
-                const id = names.current?.pick(e.clientX - rect.left, e.clientY - rect.top);
-                if (id) node = e.currentTarget.querySelector<SVGGElement>(`[data-g09-stop="${CSS.escape(id)}"]`);
-              }
+              const node = label
+                ? e.currentTarget.querySelector<SVGGElement>(`[data-g09-stop="${CSS.escape(label)}"]`)
+                : (e.target as Element).closest<SVGGElement>('[data-g09-stop]');
               if (!node || !node.querySelector('.g09-star')) return;
               const index = stops.findIndex(item => item.person.id === node.dataset.g09Stop);
               if (index < 0) return;
