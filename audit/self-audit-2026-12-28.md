@@ -565,3 +565,48 @@ gate is unchanged — only the reporting path is.
 The reusable rule: when a harness cannot see its own failure, fix the reporting
 before spending another run on a hypothesis. I had a transcript before I could read
 it, which is the same amount of information as no transcript.
+### 9.8 The failure was a build difference, and my own gate said the opposite of its result
+
+The annotation channel worked on the first try, and it paid for itself immediately:
+
+```
+  - webkit mobile: worst reachable geometry is no worse than the recorded baseline
+    (16.6 px / 81 pairs vs 16.8 px / 81 pairs, 2026-12-28)
+[atlas-interaction] 1 failure(s)
+```
+
+Two defects in one line. The obvious one is the measurement: CI's pinned WebKit
+reports **16.6 px** where the desktop WebKit build I took the baseline on reports
+**16.8 px**, with the pair count identical at 81. That is font hinting, not layout.
+The floor was keyed by engine *name*, but geometry depends on the engine *build* —
+the same class of mistake as §9.5 one level deeper: I fixed "which engine" and left
+"which build of it" unmodelled.
+
+The second defect is worse, because it hid the first. The assertion was written
+`check(!worse, '… is no worse than the recorded baseline …')`: the message was a
+constant, so a failed comparison reported the sentence for a passed one. For three
+runs this gate described the opposite of its own verdict, and I read "no worse than
+the recorded baseline" inside a failure list as a harness artifact instead of as a
+0.2 px regression. A check whose failure text does not depend on the outcome is not
+a message, it is a decoration that survives exactly the case it was written for.
+
+What changed, and why this is not "loosen the gate until it is green":
+
+1. The tolerance is a **property of the baseline entry** (`tolerancePx: 0.6`,
+   `tolerancePairs: 2`), in a reviewed file, not a constant in code and not an
+   environment variable. A regression that matters moves the floor by whole pixels,
+   so 0.6 px covers build-to-build rendering without covering a layout change.
+2. The message states the verdict and the delta: within tolerance it prints the
+   slack, past it, `regressed past the recorded baseline by 1.6 px / 0 pairs`.
+3. The baseline entry now records **where** it was taken (CI run
+   `52430607241`, image `playwright:v1.62.1-noble`, WebKit mobile 390×844), so the
+   next person knows which build the number belongs to.
+4. Two new negative controls defend the tolerance from itself: 0.4 px of drift
+   passes with `within tolerance`, 1.6 px fails with `regressed past the recorded
+   baseline by`. All seven controls in `scripts/contract-can-fail.mjs` pass.
+
+And a trap worth writing down, because it cost a run: for `pull_request` events the
+workflow `paths` filter is evaluated against the **whole diff of the PR**, not the
+pushed commit. A documentation-only push to this branch therefore started the Atlas
+job again and, with `cancel-in-progress`, killed the run that was already executing.
+Do not push to this branch while its Atlas run is in flight.

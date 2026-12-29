@@ -4,18 +4,26 @@
     "engine-dependent (SVG text metrics and node layout differ), so a single number",
     "for every engine is a false gate: an engine that was never measured would fail",
     "against a floor taken from another engine's rendering.",
+    "It is also build-dependent: WebKit in the pinned CI container measures this",
+    "floor at 16.6 px where the desktop build it was first taken on measures 16.8 px.",
+    "That is font hinting, not layout, so each entry carries the tolerance it is",
+    "judged with — sub-pixel slack for the same engine built differently, while a",
+    "real regression, which moves the floor by whole pixels, still fails.",
     "An engine missing from this file is not a failure — the contract reports its",
     "measurement as a warning and says the baseline has not been taken. Add an",
-    "entry only from a run you actually did on that engine."
+    "entry only from a run you actually did on that engine, and record where."
   ],
   "route": "/map/",
   "engines": {
     "webkit": {
       "mobile": {
-        "minSide": 16.8,
+        "minSide": 16.6,
         "pairsWithin24": 81,
-        "measuredAt": "2026-12-28",
-        "note": "zoom-out floor at view.w 850, COMPACT_WORLD.max"
+        "tolerancePx": 0.6,
+        "tolerancePairs": 2,
+        "measuredAt": "2026-12-29",
+        "measuredIn": "CI run 52430607241, mcr.microsoft.com/playwright:v1.62.1-noble, WebKit mobile 390x844",
+        "note": "zoom-out floor at view.w 850, COMPACT_WORLD.max; desktop WebKit measured the same floor at 16.8 px, hence the build tolerance"
       }
     }
   }

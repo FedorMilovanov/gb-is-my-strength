@@ -157,6 +157,44 @@ function expect(label, expectation, run) {
   );
 }
 
+// ── 3b. The atlas floor's build tolerance must not become a blind spot ──────
+// Geometry is judged against a baseline taken on a *different build* of the same
+// engine, so the contract allows sub-pixel slack. Two controls keep that honest:
+// 0.4 px of drift passes, and 1.6 px of drift — the size of a real layout
+// regression rather than font hinting — still fails and says by how much.
+{
+  const realBaseline = JSON.parse(
+    fs.readFileSync(path.join(ROOT, 'audit', 'atlas-target-size-baseline.json'), 'utf8'),
+  );
+  const fixture = (delta) => {
+    const doc = JSON.parse(JSON.stringify(realBaseline));
+    doc.engines[ENGINE].mobile.minSide =
+      Math.round((doc.engines[ENGINE].mobile.minSide + delta) * 10) / 10;
+    const file = path.join(fs.mkdtempSync(path.join(os.tmpdir(), 'can-fail-atlas-baseline-')), 'baseline.json');
+    fs.writeFileSync(file, JSON.stringify(doc, null, 2));
+    temporary.push(path.dirname(file));
+    return file;
+  };
+  expect(
+    'atlas gate tolerates 0.4 px of drift between builds of the same engine',
+    { code: 0, contains: 'within tolerance' },
+    runContract('atlas-interaction-contract.mjs', {
+      DIST_DIR: DIST,
+      GB_ATLAS_BROWSERS: ENGINE,
+      ATLAS_BASELINE_FILE: fixture(0.4),
+    }),
+  );
+  expect(
+    'atlas gate still fails 1.6 px of drift as a regression',
+    { code: 1, contains: 'regressed past the recorded baseline by' },
+    runContract('atlas-interaction-contract.mjs', {
+      DIST_DIR: DIST,
+      GB_ATLAS_BROWSERS: ENGINE,
+      ATLAS_BASELINE_FILE: fixture(1.6),
+    }),
+  );
+}
+
 // ── 4. The share gate must stay green on the real build ─────────────────────
 // A negative control that never returns to green proves nothing about the
 // positive case.

@@ -56,18 +56,23 @@ Whichever lands first, the other is: merge `main`, `node scripts/cache-bust.js -
 push. `cache-bust` currently reports the merged tree synchronized (`cb37f614`),
 so there is no hidden drift waiting.
 
-### The Atlas job also fails on its own, and its two evidence channels are dead
+### The Atlas job's own failure: cause found, evidence channel fixed
 
-`Run Atlas interaction contract` fails on webkit alone, so the engine hypothesis was
-wrong: the per-engine baseline (§9.5 of the self-audit) fixed a real defect in the
-gate but not this. Do not retry that hypothesis.
+**Resolved 2026-12-29 — §9.8 of the self-audit has the full measurement.** The failing
+assertion was the atlas floor, and it was two defects at once: CI's pinned WebKit
+measures **16.6 px** where the desktop build the baseline came from measures
+**16.8 px** (font hinting — geometry is build-dependent, not just engine-dependent),
+and the assertion's message was a constant, so the failure list printed "no worse
+than the recorded baseline". The floor now carries a published tolerance
+(`tolerancePx: 0.6`, `tolerancePairs: 2`) inside
+`audit/atlas-target-size-baseline.json`, the message states the verdict and the
+delta, and two new controls prove 0.4 px passes while 1.6 px still fails. Do not
+retry the chromium/engine hypothesis.
 
-Reading the failure is the actual problem. The job log endpoint returns `EOF` **and**
-so does artifact download — both are served from a blob host this environment cannot
-reach. That is why the workflow now writes its transcript to
-`reports/atlas-focus-state/interaction-contract.log` (published as an artifact for
-anyone who can download it) **and** republishes the failing lines as check-run
-annotations, which travel over the REST API:
+If the Atlas job fails again, read it this way — the job log returns `EOF` and so
+does artifact download (both served from a blob host this environment cannot
+reach), so the workflow republishes the failing lines as check-run annotations,
+which travel over the REST API:
 
 ```
 gh api repos/FedorMilovanov/gb-is-my-strength/commits/<sha>/check-runs \
@@ -75,9 +80,12 @@ gh api repos/FedorMilovanov/gb-is-my-strength/commits/<sha>/check-runs \
   | xargs -I{} gh api repos/FedorMilovanov/gb-is-my-strength/check-runs/{}/annotations
 ```
 
-If the annotations are empty on the next failing run, the contract crashed before it
+If the annotations are empty on a failing run, the contract crashed before it
 printed anything, and the next move is to make the step echo its own exit path, not
-to guess at geometry again.
+to guess at geometry again. One trap, already paid for: for `pull_request` events
+the workflow `paths` filter is evaluated against the whole PR diff, so *any* push to
+this branch restarts the Atlas job and, with `cancel-in-progress`, kills the run
+that is executing. Never push here while an Atlas run is in flight.
 
 ## Open owner decisions (deliberately not taken by me)
 
