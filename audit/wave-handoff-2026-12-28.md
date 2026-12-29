@@ -43,11 +43,21 @@ prints exactly that: "passes the law, fails the house rule".
 
 ## What blocks the merge, by name
 
-**Re-derived locally on 2026-12-29 against `main` `077097203` (§9.9).** The guard is a
-script, not a log: it runs here with three ingredients — `NODE_EXTRA_CA_CERTS` (this
-sandbox intercepts TLS and Node's CA store does not trust it), **full 40-character**
-SHAs, and a checkout that is the merge of base into head *in that parent order*
-(`git commit-tree <tree> -p <base> -p <head>` gives an exact local replica):
+**Re-derived on 2026-12-29 after #2616 merged (`main` `63c832e92`).** Two rows, both
+owner decisions:
+
+| PR | overlapping files | resolution |
+|---|---|---|
+| #2582 (dependabot) | `.github/workflows/atlas-focus-state.yml`, `.github/workflows/interactive-audit.yml` | merge or close the dependabot PR |
+| #2575 (lane) | `sw.js` | that lane lands first, or its cache-bust is dropped here |
+
+`src/lib/asset-version.js` is a **derived projection** — warning, not ownership, by rule.
+
+The guard is reproducible locally rather than guessed from the PR list (three
+ingredients: `NODE_EXTRA_CA_CERTS=/etc/ssl/certs/ca-certificates.crt`, because this
+sandbox intercepts TLS and Node's CA store does not trust it; **full 40-character**
+SHAs; and a checkout that *is* the merge of base into head in that parent order —
+`git commit-tree <tree> -p <base> -p <head>`):
 
 ```
 NODE_EXTRA_CA_CERTS=/etc/ssl/certs/ca-certificates.crt \
@@ -57,26 +67,27 @@ EFFECTIVE_BASE_SHA=<merge-base> EFFECTIVE_HEAD_SHA=<lane head> \
 node scripts/lane-collision-guard.mjs
 ```
 
-Its answer, and the only two rows left:
+Never triage ownership from `pulls/N/files`: #2580's API list still shows 141 files
+including `404.html` and `css/site.css`, while its git range is 11 files with none
+shared — the branch was rewritten and the list lags.
 
-| PR | overlapping files | resolution |
-|---|---|---|
-| #2582 (dependabot) | `.github/workflows/atlas-focus-state.yml`, `.github/workflows/interactive-audit.yml` | owner: merge or close the dependabot PR; the bump is over the same two files this lane edits |
-| #2575 (lane) | `sw.js` | owner: that lane must land first, or its cache-bust must be dropped |
+## #2616 merged with its own contracts — resolved by measurement
 
-`src/lib/asset-version.js` overlaps with #2575 and #2580 but is a **derived projection**
-— warning, not ownership, by rule.
+`main` `63c832e92` contains #2616, which shipped **different** implementations of the
+same three gates at the same paths. Two implementations of one gate is a defect, so the
+conflicts were resolved on evidence, not on line count (§9.10 of the self-audit has the
+runs): on one fixture, the merged versions **pass** a 2000 px overflow block and a
+phone-only pair of 20×20 targets that this lane's matrix fails, and **pass** an atlas
+`Tab` focus trap that this lane's atlas contract fails. On the share popup both fail the
+30 px mutation — equal detection, finer verdict here (law 24 px vs house rule 44 px).
 
-**#2580 is gone from the list, and the reason is not a rule being bent.** Its API file
-list still shows 141 files including `404.html`, `css/site.css`, `sw.js`; the guard
-does not read that list, it computes ownership from `merge-base(main, head)..head`,
-and for #2580's current head (`b4c552611`) that range is **11 files**, none shared.
-The branch was rewritten; the API list lags. Never triage ownership from
-`pulls/N/files`.
+So the three files were kept from this lane; `sw.js` and the revision literals came
+from `main` (generation v265) and were regenerated with `cache-bust`, never hand-edited.
+No `superseded by` marker was written and nothing was closed — precedence still belongs
+to #2575 and #2582.
 
-Whichever lands first, the other is: merge `main`, `node scripts/cache-bust.js --write`,
-push. `cache-bust` reports the tree synchronized after the 2026-12-29 merge of
-`077097203`, so there is no hidden drift waiting.
+Re-verified on a fresh build of the merged tree: atlas 16.8 px / 81 pairs unchanged,
+matrix 8×3 PASS, share 2/2 certified, can-fail 7/7.
 
 ### The Atlas job's own failure: cause found, evidence channel fixed
 

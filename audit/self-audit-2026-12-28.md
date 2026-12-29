@@ -680,3 +680,51 @@ range for #2580's current head (`b4c552611`) is **11 files**, none of them share
 So the row is closed by the branch being rewritten, while the API's file list still
 describes the old diff. Triage of ownership from `pulls/N/files` would have
 produced both a false blocker and a wrong explanation of why it disappeared.
+### 9.10 One fixture, two implementations: which contract is actually stronger
+
+#2616 merged with its **own** versions of the three contracts, at the same three
+paths. Two implementations of one gate is a defect in itself — the next PR hits the
+guard and a third appears — so the coordinator asked this lane to classify each
+difference as stricter / equal / weaker and to name the deciding mutation. A reading
+comparison would have been an opinion; the answer here is a measurement, because both
+versions can be run against the same fixture.
+
+Method: one build, three mutations, both implementations, same engine (WebKit),
+`--strict-target-size` where relevant, every run reproduced below from the actual
+output.
+
+| Mutation | Lane (this PR) | #2616 (merged) |
+|---|---|---|
+| 2000 px out-of-flow block on `/karty/` | **FAIL** `overflow 1232 (doc 0 / body 1232)`, exit 1 | **PASS** `overflow 0`, exit 0 |
+| Two adjacent 20×20 targets, phone-only (`max-width:430px`) | **FAIL** `2 unbaselined 2.5.8 failure(s)` at 390, exit 1 | **PASS** (768/1024 only), exit 0 |
+| Atlas: `Tab` prevented on the graph (a focus trap) | **FAIL** ×2 viewports, `Tab leaves the graph (the roving tabindex is not a focus trap)`, exit 1 | **PASS** `2/2 combinations`, exit 0 |
+| `.ss-btn` forced to 30 px on coarse pointers | **FAIL** `30x30 >= 44x44 … passes the law, fails the house rule`, exit 1 | **FAIL** `every touch target 30x30 … >= 44x44`, exit 1 |
+
+Read precisely:
+
+- **`route-target-size-matrix.mjs` — this lane is strictly stronger, two independent
+  reasons.** #2616 measures overflow as `documentElement.scrollWidth - clientWidth`,
+  and `html, body { overflow-x: clip }` makes that number structurally zero for child
+  overflow — the same blindness I removed here, left in place there. And its viewport
+  set is 768/1024, so the phone profile that caught the nagornaya class of defect is
+  absent. Neither claim needs a line count: both mutations are above.
+- **`atlas-interaction-contract.mjs` — strictly stronger on focus management.** The
+  merged version asserts Enter/Escape with focus return, `?focus=`, and 44 px zoom
+  controls, but it never checks that `Tab` can leave the graph, so a roving-tabindex
+  focus trap passes it. That is the single most common way this widget breaks for
+  keyboard users, and the mutation is one line of JavaScript.
+- **`reader-share-touch-target-contract.mjs` — equal detection, finer verdict.** Both
+  fail the 30 px mutation. Ours separates the 24 px law from the 44 px house rule and
+  says which one broke, and it distinguishes "measured nothing" (exit 2, INCOMPLETE)
+  from "passed"; #2616 reports one threshold. That is reporting quality, not
+  detection, and I am not going to call it a supersession argument.
+
+So the merge resolved the three add/add conflicts in this lane's favour — by
+measurement, on the two where the difference is decisive — while taking `main`'s
+`sw.js` (generation v265) and letting `cache-bust` regenerate the revision literals
+rather than hand-carrying them. What did **not** happen: no `superseded by` marker was
+written into this PR, no guard rule was bent, and nothing was closed. The precedence
+holders are still #2575 and #2582, and that is an owner decision.
+
+Re-verified after the merge on a fresh build of the merged tree: atlas floor 16.8 px /
+81 pairs (unchanged), matrix 8×3 PASS, share 2/2 certified, can-fail 7/7.
