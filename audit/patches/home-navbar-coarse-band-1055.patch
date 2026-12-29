@@ -1,0 +1,10 @@
+diff --git a/css/mobile-hotfix.css b/css/mobile-hotfix.css
+index 976dfbb23..a672b2294 100644
+--- a/css/mobile-hotfix.css
++++ b/css/mobile-hotfix.css
+@@ -201,3 +201,5 @@ html:not(.dark) body.nagornaya-page .bg-gradient-to-br.from-stone-800.to-stone-9
+ html:not(.dark) body.nagornaya-page .bg-gradient-to-br.from-stone-800.to-stone-900 .text-stone-400,
+ html:not(.dark) body.nagornaya-page .text-stone-300{color:#000!important}
+ }
++
++@media (pointer:coarse) and (min-width:761px){body .h-mobile-menu-btn{display:none!important}}

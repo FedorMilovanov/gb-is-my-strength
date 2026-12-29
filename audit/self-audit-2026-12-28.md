@@ -430,3 +430,52 @@ mandatory cache-bust consequences of it. None of this is resolvable by me — it
 sequencing between lanes, and the guard is doing its job. `cache-bust` reports the
 merged tree synchronized (`cb37f614` still matches the CSS), so whichever lands
 first, the other lane's regeneration is one command.
+
+### 9.4 `#hMobileMenuBtn`: the cause, the band, and a fix measured on a patched build
+
+The baseline entry for `/` @1024 said "pre-existing, owner decision" without a
+cause. Found it, and it changes the shape of the problem.
+
+**The button is invisible to a mouse.** At 1024 px a fine-pointer context renders
+`#hMobileMenuBtn` with `display:none` — the mobile chrome row is simply not there.
+It appears only under `(pointer:coarse)`, because `css/mobile-hotfix.css` forces it:
+
+```css
+@media (pointer:coarse){ … ,.h-mobile-menu-btn, … {
+  min-width:44px!important; min-height:44px!important; width:44px!important;
+  height:44px!important; padding:0!important; display:inline-flex!important; … } }
+```
+
+A size hotfix is also overriding `display`, so on touch laptops and tablets the
+burger appears at widths where the layout never reserved room for it — while the
+nav links it duplicates are already visible above 760 px.
+
+**Measured band, coarse pointer, WebKit** (button left..right vs viewport):
+
+```
+ 900  820..864   ok       1040  1009..1053  CLIPPED
+ 960  996..1040  CLIPPED  1052  1011..1055  CLIPPED
+1000 1003..1047  CLIPPED  1056  1012..1056  ok
+1024 1007..1051  CLIPPED  1080  1016..1060  ok
+```
+
+So the defect is every coarse-pointer viewport from roughly **941 to 1055 px**, and
+474 px of that range is invisible to any check that does not enable `hasTouch` —
+which is exactly why the matrix runs touch contexts.
+
+**Candidate fix, measured on a patched copy of the built CSS:**
+
+```css
+@media (pointer:coarse) and (min-width:761px){body .h-mobile-menu-btn{display:none!important}}
+```
+
+```
+390 / 600 / 760   button visible, 44x44, not clipped   (phone chrome intact)
+761 .. 1100       button hidden                        (no clip anywhere in the band)
+```
+
+Without the patch, 761 px still shows the redundant burger, and the band clips as
+above. Patch stored as `audit/patches/home-navbar-coarse-band-1055.patch` and
+verified to apply, **not applied here**: whether a tablet gets a burger at all is a
+navigation decision, and the nav links it duplicates are already on screen at those
+widths. The baseline entry stays until the owner decides.
