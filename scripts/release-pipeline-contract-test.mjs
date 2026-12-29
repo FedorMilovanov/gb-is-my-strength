@@ -7,6 +7,7 @@ import { spawnSync } from 'node:child_process';
 import { fileURLToPath } from 'node:url';
 import { createHash } from 'node:crypto';
 import { inspectTransition, createLiveReader, runPreflight } from './sw-release-generation-preflight.mjs';
+import { auditSource } from './sw-generation-source-audit.mjs';
 import { prepareReleaseCandidate } from './release-candidate-lib.mjs';
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
@@ -389,6 +390,17 @@ const sources = {
 };
 assert.deepEqual(validate(sources), []);
 
+// The PR/source gate must use the exact same live parser and transition rule as
+// the immutable deploy gate; a separate or waivable generation check is invalid.
+const sourceAudit = read('scripts/sw-generation-source-audit.mjs');
+assert.match(sourceAudit, /export async function auditSource/);
+assert.match(sourceAudit, /readLiveWorker\(\{ read \}\)/);
+assert.match(sourceAudit, /assertGenerationTransition\(\{ next, previous, unchanged \}\)/);
+assert.match(sourceAudit, /const report = await auditSource\(\);/);
+const candidateSourceAudit = step(candidateJob(sources.candidateWorkflow, 'production-like-candidate'), 'Verify source service worker generation against live release');
+assert.match(candidateSourceAudit, /run: node scripts\/sw-generation-source-audit\.mjs/);
+assert.doesNotMatch(candidateSourceAudit, /continue-on-error|\|\|\s*true/);
+
 // Execute the actual preflight implementation, including its certified-tree binding.
 const swHash = (b) => 'sha256:' + createHash('sha256').update(b).digest('hex');
 const swRecord = (b) => ({ path: '/sw.js', bytes: b.length, sha256: swHash(b) });
@@ -459,6 +471,50 @@ for (const [name, pass, patch, b, historic, record] of swCases) {
   else await assert.rejects(operation, undefined, name);
 }
 await assert.rejects(inspectTransition({ read: async () => { throw new Error('HTTP unavailable'); }, candidateBytes: swOld, candidateManifest: swCandidate(swOld) }), /HTTP unavailable/);
+
+// Exercise the actual source consumer with injected live bytes. Importing the
+// module above must not perform network I/O; these roots contain only the three
+// source files consumed by the audit and prove its baseline/matrix safeguards.
+const sourceRoots = [];
+const sourceRoot = (candidate, expectedVersion, matrixVersion = expectedVersion) => {
+  const root = fs.mkdtempSync(path.join(os.tmpdir(), 'gb-source-audit-'));
+  sourceRoots.push(root);
+  for (const rel of ['migration', 'data']) fs.mkdirSync(path.join(root, rel), { recursive: true });
+  fs.writeFileSync(path.join(root, 'sw.js'), candidate);
+  fs.writeFileSync(path.join(root, 'migration/sw-cache-version-baseline.json'), JSON.stringify({ currentExpectedCacheVersion: expectedVersion }));
+  fs.writeFileSync(path.join(root, 'data/offline-route-matrix.json'), JSON.stringify({ cacheVersion: matrixVersion }));
+  return root;
+};
+try {
+  const unchangedRoot = sourceRoot(swOld, 'gb-v263-test-20261217');
+  const forwardRoot = sourceRoot(swForward, 'gb-v264-test-20261217');
+  assert.equal((await auditSource({ root: unchangedRoot, read: swFixture() })).transition, 'unchanged');
+  assert.equal((await auditSource({ root: forwardRoot, read: swFixture() })).transition, 'forward');
+  await assert.rejects(
+    auditSource({ root: sourceRoot(swSource(263, '// change'), 'gb-v263-test-20261217'), read: swFixture() }),
+    /changed worker reuses live generation/,
+  );
+  await assert.rejects(
+    auditSource({ root: sourceRoot(swSource(262), 'gb-v262-test-20261217'), read: swFixture() }),
+    /changed worker requires increasing generation ordinal/,
+  );
+  await assert.rejects(
+    auditSource({ root: sourceRoot(swForward, 'gb-v263-test-20261217'), read: swFixture() }),
+    /CACHE_VERSION must match currentExpectedCacheVersion/,
+  );
+  await assert.rejects(
+    auditSource({ root: sourceRoot(swForward, 'gb-v264-test-20261217', 'gb-v263-test-20261217'), read: swFixture() }),
+    /offline matrix cacheVersion must match CACHE_VERSION/,
+  );
+  await assert.rejects(
+    auditSource({ root: unchangedRoot, read: async () => { throw new Error('fixture read unavailable'); } }),
+    /fixture read unavailable/,
+  );
+  console.log('SW source audit: PASS (unchanged/forward, 4 rejected source states, injected transport failure).');
+} finally {
+  for (const root of sourceRoots) fs.rmSync(root, { recursive: true, force: true });
+}
+
 let requests = [];
 const httpRead = createLiveReader(async (url, opts) => {
   requests.push(url.href);
