@@ -792,6 +792,7 @@ const MapEngine = (function() {
     // Cleanup tracking
     const _listeners = [];
     const _timers = [];
+    const _intervals = [];
     let scaleResizeObserver = null;
     let baseCssLeaseActive = false;
     let cleanupComplete = false;
@@ -801,6 +802,7 @@ const MapEngine = (function() {
     let labelDeclutterFrame = 0;
     function _on(el, ev, fn, opts) { el.addEventListener(ev, fn, opts); _listeners.push({el, ev, fn, opts}); }
     function _tm(fn, ms) { const t = setTimeout(fn, ms); _timers.push(t); return t; }
+    function _ti(fn, ms) { const t = setInterval(fn, ms); _intervals.push(t); return t; }
     
     // Haptic feedback
     function haptic(ms = 15) {
@@ -814,7 +816,10 @@ const MapEngine = (function() {
       _listeners.length = 0;
       _timers.forEach(t => clearTimeout(t));
       _timers.length = 0;
+      _intervals.forEach(t => clearInterval(t));
+      _intervals.length = 0;
       cancelAnimationFrame(rafId);
+      cancelAnimationFrame(labelDeclutterFrame);
       if (tourTimer) clearTimeout(tourTimer);
       scaleResizeObserver?.disconnect();
       scaleResizeObserver = null;
@@ -1807,7 +1812,7 @@ header.appendChild(shareBtn);
     }
     function startZoomRepeat(dir) {
       zoomOnce(dir);
-      zoomRepeatTimer = setInterval(() => zoomOnce(dir), 120);
+      zoomRepeatTimer = _ti(() => zoomOnce(dir), 120);
     }
     function stopZoomRepeat() { if (zoomRepeatTimer) { clearInterval(zoomRepeatTimer); zoomRepeatTimer = null; } }
     ['in','out'].forEach(dir => {
@@ -1816,6 +1821,8 @@ header.appendChild(shareBtn);
       _on(btn, 'mousedown', (e) => { e.preventDefault(); suppressZoomClickUntil=Date.now()+800; startZoomRepeat(dir); });
       _on(btn, 'mouseup', stopZoomRepeat);
       _on(btn, 'mouseleave', stopZoomRepeat);
+      _on(btn, 'pointercancel', stopZoomRepeat);
+      _on(btn, 'touchcancel', stopZoomRepeat);
       _on(btn, 'touchstart', (e) => { e.preventDefault(); suppressZoomClickUntil=Date.now()+800; startZoomRepeat(dir); });
       _on(btn, 'touchend', stopZoomRepeat);
       _on(btn, 'click', (e) => {
@@ -4041,7 +4048,7 @@ container.appendChild(panel);
     progressBar.innerHTML = '<div class="me-progress__fill"></div>';
     container.appendChild(progressBar);
     let loadProgress = 0;
-    const progressInterval = setInterval(() => {
+    const progressInterval = _ti(() => {
       const remaining = 95 - loadProgress;
       loadProgress += remaining * (0.1 + Math.random() * 0.15);
       if (loadProgress > 95) loadProgress = 95;

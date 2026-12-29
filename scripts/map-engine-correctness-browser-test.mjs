@@ -13,6 +13,11 @@ const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..');
 const DIST = join(ROOT, 'dist');
 const REPORT = join(ROOT, 'reports', 'map-engine-correctness-browser.json');
 const ROUTE_PATH = '/karty/avraam/';
+// Native Ishod page is the shared-engine host (the Avraam native page pins its
+// own frozen W13 export instead). Lifecycle fixtures that must exercise the
+// CURRENT karty/_engine/map-engine.js mount on this host.
+const SHARED_ENGINE_PATH = '/karty/ishod/';
+const SHARED_ENGINE_ROUTE_URL = '/karty/ishod/route.json';
 const MIME = {
   '.html': 'text/html; charset=utf-8', '.css': 'text/css; charset=utf-8',
   '.js': 'text/javascript; charset=utf-8', '.mjs': 'text/javascript; charset=utf-8',
@@ -89,14 +94,14 @@ async function createContext(browser, base, options = {}) {
   return context;
 }
 
-async function openReadyPage(context, base) {
+async function openReadyPage(context, base, routePath = ROUTE_PATH, routeLabel = 'Avraam') {
   const page = await context.newPage();
   const pageErrors = [];
   page.on('pageerror', (error) => pageErrors.push(String(error)));
-  const response = await page.goto(base + ROUTE_PATH, { waitUntil: 'domcontentloaded', timeout: 30000 });
+  const response = await page.goto(base + routePath, { waitUntil: 'domcontentloaded', timeout: 30000 });
   await page.waitForSelector('#stage[data-map-state="ready"]', { timeout: 20000 });
-  check('Avraam route returns HTTP 200', response?.status() === 200, String(response?.status()));
-  check('Avraam route reaches ready MapEngine state', true);
+  check(`${routeLabel} route returns HTTP 200`, response?.status() === 200, String(response?.status()));
+  check(`${routeLabel} route reaches ready MapEngine state`, true);
   const bootstrapApi = await page.evaluate(() => ({
     mountRoute: typeof window.MapEngine?.mountRoute,
     bootRoute: typeof window.MapEngine?.bootRoute,
@@ -402,6 +407,77 @@ try {
       JSON.stringify(cleanupFacts),
     );
     check('Failed-hook cleanup scenario has no page errors', pageErrors.length === 0, pageErrors.join(' | '));
+    await context.close();
+  }
+
+  // Instance destruction must stop the hold-to-zoom repeat interval; a map whose
+  // DOM was detached must never keep driving flyTo. Negative control: the same
+  // hold must move the camera while the instance is alive, and a touchcancel
+  // must stop the repeat (a cancelled gesture must not leave the zoom stuck).
+  {
+    const context = await createContext(browser, base, { reducedMotion: 'reduce' });
+    const { page, pageErrors } = await openReadyPage(context, base, SHARED_ENGINE_PATH, 'Ishod');
+    const lifecycle = await page.evaluate(async (routeUrl) => {
+      const response = await fetch(routeUrl, { cache: 'no-store' });
+      if (!response.ok) throw new Error(`fixture route HTTP ${response.status}`);
+      const routeData = await response.json();
+      const fixture = document.createElement('div');
+      fixture.id = 'map-destroy-lifecycle-fixture';
+      fixture.style.cssText = 'position:fixed;inset:0;z-index:1';
+      document.body.appendChild(fixture);
+      const instance = window.MapEngine.createMap(fixture, routeData, { backUrl: '/karty/' });
+      const zoomIn = fixture.querySelector('.me-zoom-btn[data-zoom="in"]');
+      // Keep a direct node reference: destroy() detaches the DOM, but the SVG
+      // element object must stop receiving camera writes regardless.
+      const svgNode = fixture.querySelector('.me-canvas svg');
+      const initial = svgNode.getAttribute('viewBox');
+      zoomIn.dispatchEvent(new MouseEvent('mousedown', { bubbles: true, cancelable: true }));
+      await new Promise((resolve) => setTimeout(resolve, 300));
+      const aliveWhileHeld = svgNode.getAttribute('viewBox');
+      instance.destroy();
+      const rightAfterDestroy = svgNode.getAttribute('viewBox');
+      await new Promise((resolve) => setTimeout(resolve, 400));
+      const settledAfterDestroy = svgNode.getAttribute('viewBox');
+      fixture.remove();
+      return { initial, aliveWhileHeld, rightAfterDestroy, settledAfterDestroy };
+    }, SHARED_ENGINE_ROUTE_URL);
+    check('Hold-to-zoom moves the camera while the instance is alive',
+      lifecycle.aliveWhileHeld !== lifecycle.initial,
+      JSON.stringify(lifecycle));
+    check('Instance destroy freezes the camera (no orphaned repeat interval)',
+      lifecycle.rightAfterDestroy !== '' && lifecycle.rightAfterDestroy === lifecycle.settledAfterDestroy,
+      JSON.stringify(lifecycle));
+
+    const touchLifecycle = await page.evaluate(async (routeUrl) => {
+      const response = await fetch(routeUrl, { cache: 'no-store' });
+      const routeData = await response.json();
+      const fixture = document.createElement('div');
+      fixture.id = 'map-touchcancel-lifecycle-fixture';
+      fixture.style.cssText = 'position:fixed;inset:0;z-index:1';
+      document.body.appendChild(fixture);
+      const instance = window.MapEngine.createMap(fixture, routeData, { backUrl: '/karty/' });
+      const zoomIn = fixture.querySelector('.me-zoom-btn[data-zoom="in"]');
+      const svgNode = fixture.querySelector('.me-canvas svg');
+      const initial = svgNode.getAttribute('viewBox');
+      const touch = new Touch({ identifier: 7, target: zoomIn, clientX: 10, clientY: 10 });
+      zoomIn.dispatchEvent(new TouchEvent('touchstart', { bubbles: true, cancelable: true, touches: [touch], changedTouches: [touch] }));
+      await new Promise((resolve) => setTimeout(resolve, 300));
+      const aliveWhileHeld = svgNode.getAttribute('viewBox');
+      zoomIn.dispatchEvent(new TouchEvent('touchcancel', { bubbles: true, cancelable: true, touches: [], changedTouches: [touch] }));
+      const rightAfterCancel = svgNode.getAttribute('viewBox');
+      await new Promise((resolve) => setTimeout(resolve, 300));
+      const settledAfterCancel = svgNode.getAttribute('viewBox');
+      instance.destroy();
+      fixture.remove();
+      return { initial, aliveWhileHeld, rightAfterCancel, settledAfterCancel };
+    }, SHARED_ENGINE_ROUTE_URL);
+    check('touchstart hold moves the camera while held',
+      touchLifecycle.aliveWhileHeld !== touchLifecycle.initial,
+      JSON.stringify(touchLifecycle));
+    check('touchcancel stops the hold-to-zoom repeat (no stuck zoom)',
+      touchLifecycle.rightAfterCancel !== '' && touchLifecycle.rightAfterCancel === touchLifecycle.settledAfterCancel,
+      JSON.stringify(touchLifecycle));
+    check('Destroy/touchcancel scenario has no page errors', pageErrors.length === 0, pageErrors.join(' | '));
     await context.close();
   }
 
