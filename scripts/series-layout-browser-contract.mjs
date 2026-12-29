@@ -232,6 +232,49 @@ try {
                   const currentPart = bottom.locator('.mobile-btoc-section__main');
                   assert.ok(await currentPart.isVisible(), 'Gill bottom bar must retain the current-part title');
                   assert.match(await currentPart.innerText(), /Часть II/i, 'Gill bottom bar must identify Part II');
+                  if (width === 320) {
+                    const analytics = page.locator('.mobile-top-bar [data-gill-marginalia-open]');
+                    const analyticsState = await analytics.evaluate(el => {
+                      const label = el.querySelector('span');
+                      const style = label ? getComputedStyle(label) : null;
+                      const rect = label?.getBoundingClientRect();
+                      const buttonRect = el.getBoundingClientRect();
+                      return { text: label?.textContent?.trim() || '', display: style?.display || '',
+                        visibility: style?.visibility || '', fontSize: style ? parseFloat(style.fontSize) : 0,
+                        width: rect?.width || 0, height: rect?.height || 0,
+                        buttonWidth: buttonRect.width, buttonHeight: buttonRect.height,
+                        scrollWidth: label?.scrollWidth || 0, clientWidth: label?.clientWidth || 0,
+                        scrollHeight: label?.scrollHeight || 0, clientHeight: label?.clientHeight || 0,
+                        ariaLabel: el.getAttribute('aria-label') || '' };
+                    });
+                    assert.match(analyticsState.text, /Аналитика/i, 'Gill Analytics label text is missing at 320px');
+                    assert.notEqual(analyticsState.display, 'none', 'Gill Analytics label is hidden at 320px');
+                    assert.notEqual(analyticsState.visibility, 'hidden', 'Gill Analytics label is invisible at 320px');
+                    assert.ok(analyticsState.fontSize >= 10.5, 'Gill Analytics label is too small at 320px: ' + analyticsState.fontSize + 'px');
+                    assert.ok(analyticsState.buttonWidth >= 44 && analyticsState.buttonHeight >= 44, 'Gill Analytics hit target is smaller than 44×44 at 320px');
+                    assert.ok(analyticsState.width > 0 && analyticsState.height >= 10, 'Gill Analytics label has no readable geometry at 320px');
+                    assert.ok(analyticsState.scrollWidth <= analyticsState.clientWidth + 1 &&
+                      analyticsState.scrollHeight <= analyticsState.clientHeight + 1, 'Gill Analytics label is clipped at 320px');
+                    assert.match(analyticsState.ariaLabel, /аналит/i, 'Gill Analytics accessible name missing at 320px');
+                  }
+                  if (width <= 360) {
+                    const kicker = bottom.locator('.mobile-btoc-section__label');
+                    const kickerState = await kicker.evaluate(el => {
+                      const style = getComputedStyle(el), rect = el.getBoundingClientRect();
+                      return { text: el.textContent?.trim() || '', display: style.display,
+                        visibility: style.visibility, fontSize: parseFloat(style.fontSize),
+                        width: rect.width, height: rect.height, scrollWidth: el.scrollWidth,
+                        clientWidth: el.clientWidth, scrollHeight: el.scrollHeight, clientHeight: el.clientHeight };
+                    });
+                    assert.match(kickerState.text, /Сейчас читаете/i, 'Gill bottom-bar kicker text is missing');
+                    assert.notEqual(kickerState.display, 'none', 'Gill bottom-bar kicker is hidden');
+                    assert.notEqual(kickerState.visibility, 'hidden', 'Gill bottom-bar kicker is invisible');
+                    assert.ok(kickerState.fontSize >= 9, 'Gill bottom-bar kicker is too small');
+                    assert.ok(kickerState.width > 30 && kickerState.height >= 9, 'Gill bottom-bar kicker was reduced to a 1px screen-reader target');
+                    assert.ok(kickerState.scrollWidth <= kickerState.clientWidth + 1 &&
+                      kickerState.scrollHeight <= kickerState.clientHeight + 1, 'Gill bottom-bar kicker is clipped');
+                  }
+
                 }
                 assert.ok(hit.overlap <= .5, 'speed target overlaps Play by ' + hit.overlap + 'px²');
                 await page.locator('#mobSpdBadge').tap();

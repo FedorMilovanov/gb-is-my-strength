@@ -3687,14 +3687,21 @@ html.dark [data-gill-v16] .mobile-top-bar {
      в screen-reader-only, иначе он ломается по буквам («СЕЙЧАС ЧИТА / О»),
      а название части занимает всю ширину. */
   [data-gill-v16] .mobile-btoc-section__label {
-    position: absolute !important;
-    width: 1px !important;
-    height: 1px !important;
+    display: block !important;
+    position: static !important;
+    width: auto !important;
+    height: auto !important;
     padding: 0 !important;
-    margin: -1px !important;
-    overflow: hidden !important;
-    clip-path: inset(50%) !important;
-    white-space: nowrap !important;
+    margin: 0 !important;
+    overflow: visible !important;
+    clip: auto !important;
+    clip-path: none !important;
+    white-space: normal !important;
+    text-overflow: clip !important;
+    max-width: 100% !important;
+    font-size: 9px !important;
+    line-height: 1.05 !important;
+    letter-spacing: 0 !important;
   }
   /* P1b: 320–360 px — колонка подписи ~76 px. */
   [data-gill-v16] .mobile-top-bar { gap: 4px !important; }

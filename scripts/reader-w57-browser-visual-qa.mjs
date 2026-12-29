@@ -16,6 +16,8 @@ const OUT=resolve(ROOT,process.env.GB_READER_W57_VISUAL_OUT||'reports/reader-w57
 const BASE='http://127.0.0.1:19061';
 const TESTED_SHA=execFileSync('git',['rev-parse','HEAD'],{cwd:ROOT,encoding:'utf8'}).trim();
 const EXPECTED_CAPTURE_NAMES=[
+ 'classic-boundary-1359.jpg',
+ 'classic-boundary-1360.jpg',
  'desktop-1280.jpg',
  'desktop-1280-settings.jpg',
  'desktop-1366.jpg',
@@ -379,11 +381,17 @@ async function nativeChecks(sample) {
   const play=document.querySelector('.reader-mobile-play');
   const research=bar?.querySelector('[data-gill-marginalia-open]');
   const r=bar?.getBoundingClientRect(),p=play?.getBoundingClientRect(),a=research?.getBoundingClientRect();
+  const label=research?.querySelector('span'),labelStyle=label?getComputedStyle(label):null,labelRect=label?.getBoundingClientRect();
   return {barHeight:r?.height,playWidth:p?.width,playHeight:p?.height,
    analytics:{count:bar?.querySelectorAll('[data-gill-marginalia-open]').length||0,
     visible:!!research&&!!research.getClientRects().length,
     ariaLabel:research?.getAttribute('aria-label')||'',
-    textVisible:!!research?.querySelector('span')&&getComputedStyle(research.querySelector('span')).display!=='none',width:a?.width||0,height:a?.height||0,
+    textVisible:!!label&&labelStyle.display!=='none',
+    text:label?.textContent?.trim()||'',
+    fontSize:labelStyle?parseFloat(labelStyle.fontSize):0,
+    labelWidth:labelRect?.width||0,labelHeight:labelRect?.height||0,
+    labelOverflow:!!label&&(label.scrollWidth>label.clientWidth+1||label.scrollHeight>label.clientHeight+1),
+    width:a?.width||0,height:a?.height||0,
     withinTopBar:!!r&&!!a&&a.left>=r.left-1&&a.right<=r.right+1&&a.top>=r.top-1&&a.bottom<=r.bottom+1},
    overflow:document.documentElement.scrollWidth-innerWidth,
    pilot:document.body.classList.contains('np-w57-ready'),
@@ -397,6 +405,12 @@ async function nativeChecks(sample) {
  assert.equal(state.analytics.count,1,'Gill Analytics must have exactly one top-bar owner');
  assert.equal(state.analytics.visible,true,'Gill Analytics must remain visible in the top bar at every mobile width');
   assert.equal(state.analytics.textVisible,true,'Gill Analytics label must remain visible at every mobile width');
+  if(item.width<=430){
+   assert.match(state.analytics.text,/Аналитика/i,'Gill Analytics label text is missing');
+   assert.ok(state.analytics.fontSize>=10.5,'Gill Analytics label is too small: '+state.analytics.fontSize+'px');
+   assert.ok(state.analytics.labelWidth>0&&state.analytics.labelHeight>=9,'Gill Analytics label has no readable geometry');
+   assert.equal(state.analytics.labelOverflow,false,'Gill Analytics label is clipped or overflowing');
+  }
   assert.ok(state.analytics.width>=43.5&&state.analytics.height>=43.5,'Gill Analytics target must remain 44×44');
  assert.match(state.analytics.ariaLabel,/Аналитика/i,'Gill Analytics accessible name missing');
  assert.equal(state.analytics.withinTopBar,true,'Gill Analytics escaped the top mobile bar');
@@ -1291,12 +1305,38 @@ await d.context.close();
     overflow:document.documentElement.scrollWidth>innerWidth+1
    }));
    assert.equal(ownership.rail,expected,'1121px integrated series rail boundary at '+width);
-   assert.equal(ownership.outline,!expected,'1121px outline owner boundary at '+width);
+   assert.equal(ownership.outline,false,'Classic outline state is independent of the W57 1121px rail boundary at '+width);
    assert.equal(ownership.overflow,false,'1121px breakpoint overflow at '+width);
    REPORT.scenes.push({name:'series-breakpoint-'+width,width,height:800,response:boundary.item.response,
     actualUrl:boundary.item.actualUrl,state:ownership,errors:boundary.item.errors});
   }finally{await boundary.context.close()}
  }
+ const classicWidths=[];
+ for(const width of [1359,1360]){
+  const classic=await scene(chrome,'classic-reader-boundary-'+width,'/articles/kod-da-vinchi/?reader-pilot=1&paper=space',width,900);
+  try{
+   const state=await classic.page.evaluate(()=>{
+    const article=document.querySelector('main.np-u-reader-main > article.article-body');
+    const header=document.querySelector('main.np-u-reader-main > header.article-header');
+    const articleRect=article?.getBoundingClientRect(),headerRect=header?.getBoundingClientRect();
+    const articleStyle=article?getComputedStyle(article):null,headerStyle=header?getComputedStyle(header):null;
+    return {articleWidth:articleRect?.width||0,articleCssWidth:articleStyle?.width||'',
+     articleMaxWidth:articleStyle?.maxWidth||'',headerWidth:headerRect?.width||0,
+     headerCssWidth:headerStyle?.width||'',headerMaxWidth:headerStyle?.maxWidth||'',
+     classicMedia:matchMedia('(min-width: 1360px)').matches,
+     integratedRail:!!document.querySelector('.gbs2-world > .gbs-rail[data-reader-integrated-rail="series"]')?.getClientRects().length};
+   });
+   assert.equal(state.classicMedia,width>=1360,'Classic Reader 1360px media boundary at '+width);
+   assert.ok(state.articleWidth>0,'Classic Reader article body missing at '+width);
+   assert.equal(state.integratedRail,false,'independent article unexpectedly mounted Gill W57 rail at '+width);
+   classicWidths.push({width,articleWidth:state.articleWidth,articleCssWidth:state.articleCssWidth,articleMaxWidth:state.articleMaxWidth});
+   REPORT.scenes.push({name:'classic-reader-boundary-'+width,width,height:900,response:classic.item.response,
+    actualUrl:classic.item.actualUrl,state,errors:classic.item.errors});
+   await snap(classic.page,'classic-boundary-'+width);
+  }finally{await classic.context.close();}
+ }
+ assert.ok(classicWidths[1].articleWidth<=760.5,'Classic Reader article body must be capped at 760px from 1360px');
+ assert.ok(classicWidths[0].articleWidth>classicWidths[1].articleWidth+1,'Classic Reader 1360px width transition is missing');
  const alt=await scene(chrome,'independent-article','/articles/kod-da-vinchi/?reader-pilot=1&paper=space',1440,900);
  await snap(alt.page,'other-article');await alt.context.close();
  fox=await firefox.launch({headless:true});
