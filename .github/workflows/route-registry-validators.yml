@@ -256,6 +256,13 @@ jobs:
       - name: Test route semantics in Chromium
         run: node scripts/route-semantics-browser-test.mjs
 
+      # Wired here so the full MapEngine correctness contract (which this
+      # workflow already lists under `on.paths` and archives in the
+      # public-surface artifact) actually runs and its lifecycle
+      # regression checks are enforced on every mapped PR.
+      - name: Test MapEngine correctness in Chromium
+        run: node scripts/map-engine-correctness-browser-test.mjs
+
       - name: Test Nagornaya epistemic UI in Chromium
         run: node scripts/nagornaya-epistemic-ui-browser-test.mjs
 
