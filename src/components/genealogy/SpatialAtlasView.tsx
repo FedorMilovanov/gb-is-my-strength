@@ -1478,6 +1478,7 @@ export function SpatialAtlasView({
   }, [stops, stageSize, sceneData, sceneLevel, stageMode, tribesScene]);
   useLayoutEffect(() => {
     if (camera.zoom < FAR_ZOOM) names.current?.paint(view, camera, highlighted.current ?? centeredId);
+    else highlighted.current = undefined;
   }, [camera, view, centeredId, stops, stageSize]);
   const highlightName = (target: EventTarget | null) => {
     if (cameraRef.current.zoom >= FAR_ZOOM) return;

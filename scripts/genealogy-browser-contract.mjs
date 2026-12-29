@@ -1414,6 +1414,68 @@ async function assertLegalRelationInteractions(page) {
 }
 
 
+async function assertGraphKeyboard(page, screenshotPrefix) {
+  const graph = page.locator('.genealogy-canvas');
+  const search = page.getByRole('combobox', { name: 'Поиск по имени' });
+  const reset = page.getByRole('button', { name: 'Обзор древа', exact: true });
+  const edgeStop = graph.locator('.react-flow__edge[tabindex="0"]');
+  const cardStop = graph.locator('.react-flow__node[tabindex="0"]');
+  const focused = () => page.evaluate(() => document.activeElement?.getAttribute('data-id'));
+  const press = key => page.keyboard.press(key);
+  const level = n => page.waitForFunction(value =>
+    document.querySelector('[data-genealogy-app]')?.dataset.genealogyLevel === value, String(n), { timeout: 5000 });
+  assert.equal(await edgeStop.count(), 1);
+  assert.equal(await cardStop.count(), 1);
+  await edgeStop.focus();
+  await press('Home');
+  assert.match(await focused(), /^folded:/);
+  await press('Enter');
+  await level(2);
+  await page.waitForFunction(() => document.activeElement?.matches('.react-flow__node'), undefined, { timeout: 5000 });
+  assert.equal(await page.locator('[data-genealogy-relation-details]').count(), 0, 'A folded path is not a direct parent link');
+  await reset.click();
+  await level(0);
+  await search.fill('Адам');
+  await level(2);
+  await waitForViewportStable(page);
+  assert.equal(await edgeStop.count(), 1);
+  assert.equal(await cardStop.count(), 1);
+  assert.equal(await cardStop.getAttribute('data-id'), 'adam');
+  const all = await graph.locator('.react-flow__edge').evaluateAll(edges =>
+    edges.map(g => g.getAttribute('aria-label')));
+  assert.ok(all.length > 150 && all.every(label => label && /[А-Яа-яЁё]/.test(label) && !label.startsWith('Edge from ')));
+  await search.focus();
+  for (let i = 0; i < 16 && !await edgeStop.evaluate(e => e === document.activeElement); i++) await press('Tab');
+  assert.ok(await edgeStop.evaluate(e => e === document.activeElement), 'Search must reach the relation stop in one pass over the toolbar');
+  const first = await focused();
+  await press('ArrowRight');
+  assert.notEqual(await focused(), first, 'Next relation did not move focus');
+  await press('ArrowLeft');
+  assert.equal(await focused(), first);
+  for (let i = 0; i < 6 && await focused() !== 'adam->seth'; i++) await press('ArrowRight');
+  assert.equal(await focused(), 'adam->seth');
+  await graph.screenshot({ path: path.join(REPORT_DIR, screenshotPrefix + '-relation-keys.png'), animations: 'disabled' });
+  const panel = page.getByRole('complementary', { name: 'Основание связи: Адам — Сиф' });
+  for (const key of ['Enter', 'Space']) {
+    await press(key);
+    await panel.waitFor({ state: 'visible', timeout: 5000 });
+    await press('Escape');
+    await panel.waitFor({ state: 'detached', timeout: 5000 });
+    assert.equal(await focused(), 'adam->seth', 'Escape must restore the keyboard connection');
+  }
+  await press('Tab');
+  assert.equal(await focused(), 'adam', 'Tab must skip the remaining edges');
+  await press('PageDown');
+  await page.waitForFunction(() => document.activeElement?.matches('.react-flow__node:not([data-id="adam"])'),
+    undefined, { timeout: 5000 });
+  await press('PageUp');
+  await page.waitForFunction(() => document.activeElement?.matches('.react-flow__node[data-id="adam"]'),
+    undefined, { timeout: 5000 });
+  await reset.click();
+  await level(0);
+  await waitForViewportStable(page);
+}
+
 async function assertAtlasNavigation(page, viewport, screenshotPrefix) {
   const app = page.locator('[data-genealogy-app]');
   await app.scrollIntoViewIfNeeded();
@@ -1508,6 +1570,7 @@ async function assertAtlasNavigation(page, viewport, screenshotPrefix) {
   assert.deepEqual(obstructed, [], 'Overview card is covered by controls or outside the screen');
 
   await app.screenshot({ path: path.join(REPORT_DIR, `${screenshotPrefix}-overview.png`), animations: 'disabled' });
+  await assertGraphKeyboard(page, screenshotPrefix);
   const mini = app.getByRole('button', { name: 'Мини-карта', exact: true });
   if (viewport.width < 640) {
     await mini.tap();
@@ -2033,7 +2096,7 @@ async function assertStarNames(page, id) {
   assert.ok(labels.length >= 3 && labels.length <= 20, 'Expected a bounded set of readable names');
   assert.equal(new Set(labels.map(l => l.key)).size, labels.length);
   for (const [i, a] of labels.entries()) {
-    const attached = (a.dy < 1 && a.dx <= a.width / 2 + 51) || (a.dx < 1 && Math.abs(a.dy - 25) < 1);
+    const attached = (a.dy < 1 && a.dx <= a.width / 2 + 51) || (a.dx < 17 && Math.abs(a.dy - 25) < 1);
     assert.ok(a.source.includes(a.name) && a.name && a.upright && a.fits && attached && a.height >= 23, JSON.stringify(a));
     for (const b of labels.slice(0, i)) {
       assert.ok(a.x + a.width <= b.x || b.x + b.width <= a.x || a.y + a.height <= b.y || b.y + b.height <= a.y,

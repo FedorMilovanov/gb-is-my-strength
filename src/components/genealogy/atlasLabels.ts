@@ -49,22 +49,28 @@ export function placeStarLabels(
       sides.add(right ? 'farRight' : 'farLeft');
       sides.add(right ? 'farLeft' : 'farRight');
     }
-    for (const side of sides) {
+    place: for (const side of sides) {
       const gap = side === 'farLeft' || side === 'farRight' ? 50 : 13;
-      const x = side === 'left' || side === 'farLeft' ? dot.x - gap - name.width
+      const start = side === 'left' || side === 'farLeft' ? dot.x - gap - name.width
         : side === 'right' || side === 'farRight' ? dot.x + gap : dot.x - name.width / 2;
       const y = side === 'above' ? dot.y - gap - LABEL_HEIGHT : side === 'below' ? dot.y + gap : dot.y - LABEL_HEIGHT / 2;
-      const box = { x, y, width: name.width, height: LABEL_HEIGHT };
-      if (x < 5 || box.y < 5 || x + box.width > size.width - 5 || box.y + box.height > size.height - 5) continue;
-      if (regions.some(r => touches(box, r, 1)) || labels.some(other => touches(box, other, 4)) ||
-          points.some(p => p !== point && touches(box, p.star, 1))) continue;
       if (gap === 50) {
-        const leader = { x: Math.min(dot.x, x + box.width), y: dot.y - 1, width: gap, height: 2 };
+        const leader = { x: Math.min(dot.x, start + name.width), y: dot.y - 1, width: gap, height: 2 };
         if (regions.some(r => touches(leader, r, 0)) || labels.some(l => touches(leader, l)) ||
             points.some(p => p !== point && touches(leader, p.star))) continue;
       }
-      labels.push({ ...name, ...box, side, dot, active: name.id === activeId });
-      break;
+      // Stagger a long name between two adjacent columns. Keep the leader
+      // directly on the star's axis and inside the straight part of the rim.
+      const slide = Math.min(16, name.width / 2 - 12);
+      for (const offset of side === 'above' || side === 'below' ? [0, slide, -slide] : [0]) {
+        const x = start + offset;
+        const box = { x, y, width: name.width, height: LABEL_HEIGHT };
+        if (x < 5 || box.y < 5 || x + box.width > size.width - 5 || box.y + box.height > size.height - 5) continue;
+        if (regions.some(r => touches(box, r, 1)) || labels.some(other => touches(box, other, 4)) ||
+            points.some(p => p !== point && touches(box, p.star, 1))) continue;
+        labels.push({ ...name, ...box, side, dot, active: name.id === activeId });
+        break place;
+      }
     }
     if (labels.length === MAX_LABELS) break;
   }
@@ -123,8 +129,8 @@ export function starPainter(layer: SVGGElement, stops: ReturnType<typeof sceneSt
         plate.setAttribute('width', String(width));
       }
       const tail = side === 'farLeft' || side === 'farRight' ? 44 : 7;
-      const path = side === 'center' ? '' : side === 'above' ? `M${width / 2} 24v7`
-        : side === 'below' ? `M${width / 2} 0v-7`
+      const path = side === 'center' ? '' : side === 'above' ? `M${label.dot.x - x} 24v7`
+        : side === 'below' ? `M${label.dot.x - x} 0v-7`
         : side === 'right' || side === 'farRight' ? `M-${tail} 12H0` : `M${width} 12h${tail}`;
       stem.setAttribute('d', path);
     });
