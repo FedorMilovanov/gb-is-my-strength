@@ -180,7 +180,12 @@ async function runRoute(page, origin, route, viewport) {
     first = await page.evaluate(firstStop);
     isSkip = /перейти/i.test(first.label) && (first.href || '').startsWith('#');
   }
-  check(id('first'), `${route}: first Tab stop is the skip link`, isSkip, { route, first });
+  const firstContext = await page.evaluate(() => ({
+    readyState: document.readyState,
+    skipLinks: document.querySelectorAll('a.skip-link, a.skip').length,
+    activeTag: document.activeElement?.tagName || null,
+  })).catch(() => null);
+  check(id('first'), `${route}: first Tab stop is the skip link`, isSkip, { route, first, firstContext });
   if (!isSkip) return;
 
   const targetExists = await page.evaluate((fragment) => Boolean(document.getElementById(fragment)), first.href.slice(1));
@@ -295,5 +300,11 @@ fs.writeFileSync(path.join(REPORTS, 'skip-link-browser-contract.md'), [
   '',
 ].join('\n'));
 for (const entry of failed) console.log(`FAIL ${entry.id} ${entry.description}`);
+// Surface the diagnosis as check-run annotations: the CI job log itself is not
+// always reachable from the review surface, annotations are.
+for (const entry of failed.slice(0, 6)) {
+  console.log(`::error title=skip-link-contract::${`${entry.id} ${entry.description}`.replace(/[\r\n]+/g, ' ').slice(0, 220)}`);
+}
+console.log(`::error title=skip-link-contract-summary::${JSON.stringify({ checks: summary.checks, passed: summary.passed, failed: summary.failed, landmarkGap: gapRoutes.length, unattributed: unattributed.length }).slice(0, 220)}`);
 console.log(JSON.stringify({ sha, routes: routes.length, checks: summary.checks, passed: summary.passed, failed: summary.failed, landmarkGap: summary.landmarkGap.routes }));
 if (failed.length) process.exitCode = 1;
