@@ -38,7 +38,41 @@ assert.deepEqual(observed.causeAssessment, {
   suspected: null,
   confirmed: null,
   status: 'not-established',
+  evidence: [],
 }, 'ERR_CONNECTION_CLOSED and a URL do not prove sandbox egress as root cause');
+
+const adjudications = [
+  ['confirmed-product-defect', 'Synthetic example: product defect reproduced independently', ['fixture:test-product-defect-proof']],
+  ['confirmed-environment-limitation', 'Synthetic example: runner-only limitation isolated by a control', ['fixture:test-environment-proof']],
+  ['confirmed-stale-fixture', 'Synthetic example: fixture route absent from the current artifact census', ['fixture:test-stale-fixture-proof']],
+];
+for (const [status, summary, evidence] of adjudications) {
+  const assessment = classifyConsoleError(consoleError, [failedRequest], {
+    documentStatus: 200,
+    causeAdjudication: { status, summary, evidence },
+  });
+  assert.deepEqual(assessment.causeAssessment, { suspected: null, confirmed: summary, status, evidence },
+    `${status} is represented only when an explicit evidence-backed adjudication is supplied`);
+  assert.equal(assessment.severity, 'MEDIUM', `${status} cannot silently lower finding severity`);
+  assert.equal(assessment.observation.failedRequest.errorText, failedRequest.errorText,
+    `${status} does not erase the observed request failure`);
+  assert.equal(assessment.productImpact.assessment, 'not-assessed',
+    `${status} does not invent a product-impact assessment`);
+}
+assert.throws(() => classifyConsoleError(consoleError, [failedRequest], {
+  causeAdjudication: { status: 'confirmed-environment-limitation', summary: 'sandbox' },
+}), /requires a concise summary and at least one evidence reference/,
+'cause claims without an evidence reference fail closed');
+const severityAttempt = classifyConsoleError(consoleError, [failedRequest], {
+  causeAdjudication: {
+    status: 'confirmed-product-defect', summary: 'Reproduced defect', evidence: ['W4:test'], severity: 'LOW',
+  },
+});
+assert.equal(severityAttempt.severity, 'MEDIUM', 'adjudication input cannot lower severity');
+assert.throws(() => classifyConsoleError(consoleError, [failedRequest], {
+  causeAdjudication: { status: 'sandbox', summary: 'The URL matched', evidence: ['W1:url-match'] },
+}), /unsupported confirmed cause status/,
+'unsupported dispositions and URL-only sandbox claims fail closed');
 assert.deepEqual(observed.productImpact, {
   documentStatus: 200,
   assessment: 'not-assessed',
@@ -119,6 +153,8 @@ const failedNavigation = collectRuntimeFindings({
 });
 assert.equal(failedNavigation.length, 5,
   'a thrown/timed-out navigation still reports its page exception, document/script requests and every HTTP resource error');
+assert.ok(failedNavigation.every((finding) => finding.evidence.causeAssessment.status === 'not-established'),
+  'observed network/HTTP failures alone remain distinct from a confirmed environment cause or product defect');
 assert.deepEqual(failedNavigation.map((finding) => finding.kind).sort(), [
   'console-error', 'network-error', 'network-error', 'request-failure', 'request-failure',
 ]);
@@ -137,6 +173,35 @@ assert.ok(failedNavigation.some((finding) => finding.detail === pageException.me
 assert.ok(failedNavigation.every((finding) =>
   JSON.stringify(finding.evidence.environmentContext) === JSON.stringify(runtimeContext.environmentContext)),
 'runner context remains alongside event evidence');
+
+const individuallyAdjudicated = collectRuntimeFindings({
+  ...runtimeContext,
+  failedRequests: [{
+    ...failedRequest,
+    causeAdjudication: {
+      status: adjudications[2][0], summary: adjudications[2][1], evidence: adjudications[2][2],
+    },
+  }],
+  consoleErrors: [{ ...pageException, causeAdjudication: {
+    status: adjudications[0][0], summary: adjudications[0][1], evidence: adjudications[0][2],
+  } }],
+  networkErrors: [{
+    detail: '503 https://site.example/assets/main.css',
+    causeAdjudication: {
+      status: adjudications[1][0], summary: adjudications[1][1], evidence: adjudications[1][2],
+    },
+  }],
+});
+assert.deepEqual(individuallyAdjudicated.map((finding) => finding.evidence.causeAssessment.status), [
+  'confirmed-stale-fixture', 'confirmed-product-defect', 'confirmed-environment-limitation',
+], 'event-level evidence keeps fixture, product, and environment conclusions attached only to their own finding');
+assert.deepEqual(individuallyAdjudicated.map((finding) => finding.kind), [
+  'request-failure', 'console-error', 'network-error',
+], 'cause adjudication never collapses or re-labels observed network evidence');
+assert.ok(individuallyAdjudicated.every((finding) => finding.severity === 'MEDIUM'),
+  'event-level cause adjudication never suppresses or downgrades the corresponding raw finding');
+assert.equal(individuallyAdjudicated[2].evidence.observation.status, 503,
+  'structured network-error details preserve the HTTP observation');
 
 const repeatedErrors = collectRuntimeFindings({
   ...runtimeContext,

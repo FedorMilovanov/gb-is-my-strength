@@ -21,8 +21,40 @@ function resourceIdentity(rawUrl) {
   }
 }
 
-function causeAssessment() {
-  return { suspected: null, confirmed: null, status: 'not-established' };
+const CONFIRMED_CAUSE_STATUSES = new Set([
+  'confirmed-product-defect',
+  'confirmed-environment-limitation',
+  'confirmed-stale-fixture',
+]);
+
+function causeAssessment(adjudication = null) {
+  if (adjudication == null) {
+    return { suspected: null, confirmed: null, status: 'not-established', evidence: [] };
+  }
+  if (!adjudication || typeof adjudication !== 'object' || Array.isArray(adjudication)) {
+    throw new TypeError('cause adjudication must be an explicit evidence-backed object');
+  }
+
+  const status = adjudication.status;
+  const summary = typeof adjudication.summary === 'string' ? adjudication.summary.trim() : '';
+  const evidence = Array.isArray(adjudication.evidence)
+    ? adjudication.evidence.filter((item) => typeof item === 'string').map((item) => item.trim()).filter(Boolean)
+    : [];
+  if (!CONFIRMED_CAUSE_STATUSES.has(status)) {
+    throw new TypeError(`unsupported confirmed cause status: ${String(status)}`);
+  }
+  if (!summary || evidence.length === 0) {
+    throw new TypeError('confirmed cause requires a concise summary and at least one evidence reference');
+  }
+
+  // This is caller-supplied adjudication, never inferred from URLs, error text,
+  // frequency, or runner labels. It describes cause only; it does not erase the
+  // observation or change severity/product-impact assessment.
+  return { suspected: null, confirmed: summary, status, evidence };
+}
+
+function eventCauseAdjudication(event) {
+  return event && typeof event === 'object' ? event.causeAdjudication || null : null;
 }
 
 function productImpact(documentStatus) {
@@ -55,7 +87,7 @@ function classifyConsoleError(error, failedRequests = [], context = {}) {
       } : null,
     },
     resourceIdentity: identity,
-    causeAssessment: causeAssessment(),
+    causeAssessment: causeAssessment(context.causeAdjudication),
     productImpact: productImpact(context.documentStatus),
   };
 }
@@ -87,7 +119,7 @@ function collectRuntimeFindings({
       evidence: {
         observation,
         resourceIdentity: resourceIdentity(observation.url),
-        causeAssessment: causeAssessment(),
+        causeAssessment: causeAssessment(eventCauseAdjudication(request)),
         productImpact: impact,
         environmentContext,
       },
@@ -95,7 +127,10 @@ function collectRuntimeFindings({
   }
 
   for (const error of consoleErrors) {
-    const classified = classifyConsoleError(error, failedRequests, { documentStatus });
+    const classified = classifyConsoleError(error, failedRequests, {
+      documentStatus,
+      causeAdjudication: eventCauseAdjudication(error),
+    });
     findings.push({
       severity: classified.severity,
       page,
@@ -115,8 +150,11 @@ function collectRuntimeFindings({
   }
 
   for (const error of networkErrors) {
-    const detail = String(error).slice(0, 240);
-    const match = String(error).match(/^(\d{3})\s+(https?:\/\/\S+)$/);
+    const detailText = typeof error === 'string'
+      ? error
+      : typeof error?.detail === 'string' ? error.detail : String(error);
+    const detail = detailText.slice(0, 240);
+    const match = detailText.match(/^(\d{3})\s+(https?:\/\/\S+)$/);
     findings.push({
       severity: 'MEDIUM',
       page,
@@ -129,7 +167,7 @@ function collectRuntimeFindings({
           url: match ? match[2] : null,
         },
         resourceIdentity: match ? resourceIdentity(match[2]) : null,
-        causeAssessment: causeAssessment(),
+        causeAssessment: causeAssessment(eventCauseAdjudication(error)),
         productImpact: impact,
         environmentContext,
       },
