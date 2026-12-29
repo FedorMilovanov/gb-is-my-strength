@@ -63,9 +63,15 @@ so there is no hidden drift waiting.
    only number involved: `850 -> 594` gives 24.0 px at every reachable zoom, zero
    warnings, all 61 nodes still on screen (framing cost 4.2 %). Patch ready and
    verified to apply: `audit/patches/atlas-min-zoom-594.patch`.
-2. **`#hMobileMenuBtn` at 1024.** Visible 40 % in the 1001–1055 px band; the root
-   clips overflow, so it is cut rather than scrollable. Baselined with a reason in
-   `audit/clipped-controls-baseline.json`; the fix is a row reflow, not smaller targets.
+2. **`#hMobileMenuBtn` on coarse pointers.** Cause found: `css/mobile-hotfix.css`
+   forces `display:inline-flex!important` on the burger inside its
+   `@media (pointer:coarse)` size hotfix, so it appears at widths the layout never
+   reserved room for (a fine pointer gets `display:none`). Clipped from ~941 to
+   1055 px, clean at 900 and from 1056 up. Phone chrome is intact 390–760. Patch
+   ready and verified: `audit/patches/home-navbar-coarse-band-1055.patch` hides the
+   burger above 760 on coarse pointers (measured: nothing clipped 761–1100, 44x44
+   still shown at 390/600/760). Not applied — whether a tablet gets a burger is a
+   navigation decision, and the nav links it duplicates are already visible there.
 3. **`/map/` @390 `.atlas-node`.** One node at 23x27 with a 23 px neighbour: fails
    both routes of 2.5.8 by 1 px. Recorded as an `aa-size` baseline entry, closed by
    the same one-number patch as (1).
