@@ -792,7 +792,7 @@ const MapEngine = (function() {
     // Cleanup tracking
     const _listeners = [];
     const _timers = [];
-    const _intervals = [];
+    const _intervals = new Set();
     let scaleResizeObserver = null;
     let baseCssLeaseActive = false;
     let cleanupComplete = false;
@@ -803,7 +803,8 @@ const MapEngine = (function() {
     let legendObserver = null;
     function _on(el, ev, fn, opts) { el.addEventListener(ev, fn, opts); _listeners.push({el, ev, fn, opts}); }
     function _tm(fn, ms) { const t = setTimeout(fn, ms); _timers.push(t); return t; }
-    function _ti(fn, ms) { const t = setInterval(fn, ms); _intervals.push(t); return t; }
+    function _ti(fn, ms) { const t = setInterval(fn, ms); _intervals.add(t); return t; }
+    function _stopInterval(t) { if (_intervals.delete(t)) clearInterval(t); }
     
     // Haptic feedback
     function haptic(ms = 15) {
@@ -817,8 +818,7 @@ const MapEngine = (function() {
       _listeners.length = 0;
       _timers.forEach(t => clearTimeout(t));
       _timers.length = 0;
-      _intervals.forEach(t => clearInterval(t));
-      _intervals.length = 0;
+      _intervals.forEach(_stopInterval);
       cancelAnimationFrame(rafId);
       cancelAnimationFrame(labelDeclutterFrame);
       if (tourTimer) clearTimeout(tourTimer);
@@ -1814,10 +1814,17 @@ header.appendChild(shareBtn);
       flyTo(cx,cy,nw,150);
     }
     function startZoomRepeat(dir) {
+      // Another finger may start a hold before the first one ends.
+      stopZoomRepeat();
       zoomOnce(dir);
       zoomRepeatTimer = _ti(() => zoomOnce(dir), 120);
     }
-    function stopZoomRepeat() { if (zoomRepeatTimer) { clearInterval(zoomRepeatTimer); zoomRepeatTimer = null; } }
+    function stopZoomRepeat() {
+      _stopInterval(zoomRepeatTimer);
+      zoomRepeatTimer = null;
+    }
+    _on(window, 'blur', stopZoomRepeat);
+    _on(window, 'pagehide', stopZoomRepeat);
     ['in','out'].forEach(dir => {
       const btn = zoomControls.querySelector('[data-zoom='+dir+']');
       if (!btn) return;
@@ -4059,7 +4066,7 @@ container.appendChild(panel);
     }, 150);
     // Complete on markers rendered
     _tm(() => {
-      clearInterval(progressInterval);
+      _stopInterval(progressInterval);
       const fill = progressBar.querySelector('.me-progress__fill');
       if (fill) fill.style.width = '100%';
       _tm(() => { progressBar.style.opacity = '0'; _tm(() => progressBar.remove(), 400); }, 300);

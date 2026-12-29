@@ -467,9 +467,41 @@ try {
       const rightAfterCancel = svgNode.getAttribute('viewBox');
       await new Promise((resolve) => setTimeout(resolve, 300));
       const settledAfterCancel = svgNode.getAttribute('viewBox');
-      instance.destroy();
-      fixture.remove();
-      return { initial, aliveWhileHeld, rightAfterCancel, settledAfterCancel };
+      // Reaching the zoom limit can hide a leaked repeat. Count live timers
+      // synchronously during these gestures and leave native scheduling intact.
+      const active = new Set();
+      const start = window.setInterval, stop = window.clearInterval;
+      const holds = [];
+      try {
+        window.setInterval = (...args) => {
+          const handle = start(...args);
+          active.add(handle);
+          return handle;
+        };
+        window.clearInterval = handle => { active.delete(handle); stop(handle); };
+        const second = new Touch({ identifier: 8, target: zoomIn, clientX: 16, clientY: 10 });
+        const gesture = (type, touches, changedTouches) => {
+          zoomIn.dispatchEvent(new TouchEvent(type, { bubbles: true, cancelable: true, touches, changedTouches }));
+          holds.push(active.size);
+        };
+        gesture('touchstart', [touch], [touch]);
+        gesture('touchstart', [touch, second], [second]);
+        gesture('touchcancel', [], [touch, second]);
+        for (const event of ['pointercancel', 'blur', 'destroy']) {
+          zoomIn.dispatchEvent(new MouseEvent('mousedown', { bubbles: true, cancelable: true }));
+          holds.push(active.size);
+          if (event === 'destroy') instance.destroy();
+          else if (event === 'blur') window.dispatchEvent(new Event('blur'));
+          else zoomIn.dispatchEvent(new PointerEvent(event, { bubbles: true }));
+          holds.push(active.size);
+        }
+      } finally {
+        window.setInterval = start;
+        window.clearInterval = stop;
+        active.forEach(handle => stop(handle));
+        fixture.remove();
+      }
+      return { initial, aliveWhileHeld, rightAfterCancel, settledAfterCancel, holds };
     }, SHARED_ENGINE_ROUTE_URL);
     check('touchstart hold moves the camera while held',
       touchLifecycle.aliveWhileHeld !== touchLifecycle.initial,
@@ -477,6 +509,10 @@ try {
     check('touchcancel stops the hold-to-zoom repeat (no stuck zoom)',
       touchLifecycle.rightAfterCancel !== '' && touchLifecycle.rightAfterCancel === touchLifecycle.settledAfterCancel,
       JSON.stringify(touchLifecycle));
+    check('Overlapping touches share a single repeat and cancellation clears it',
+      touchLifecycle.holds.slice(0, 3).join() === '1,1,0', JSON.stringify(touchLifecycle.holds));
+    check('Pointer cancellation, window blur and destroy each release the hold',
+      touchLifecycle.holds.slice(3).join() === '1,0,1,0,1,0', JSON.stringify(touchLifecycle.holds));
     check('Destroy/touchcancel scenario has no page errors', pageErrors.length === 0, pageErrors.join(' | '));
     await context.close();
   }
