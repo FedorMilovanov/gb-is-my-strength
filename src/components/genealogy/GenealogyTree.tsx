@@ -317,7 +317,19 @@ function GenealogyTreeContent({ persons, eras, relations = [] }: GenealogyTreePr
   const visibleNodeIds = projection.visibleIds;
 
   const overviewCenters = projection.positions;
-
+  // Two entries into the canvas: the current person's connections and
+  // their card. Do not send Tab through every path and every offscreen node.
+  const keyboardPeople = useMemo(() => [...visibleNodeIds], [visibleNodeIds]);
+  const keyboardPerson = [activeId, searchMatch?.id, 'adam'].find(id => id && visibleNodeIds.has(id)) ?? keyboardPeople[0];
+  const [edgeCursor, setEdgeCursor] = useState<string | null>(null);
+  const edgeOpener = useRef<SVGGElement | null>(null);
+  const edgeChoices = useMemo(() => projection.edges.filter(edge =>
+    projection.level === 0 || edge.source === keyboardPerson || edge.target === keyboardPerson),
+  [projection, keyboardPerson]);
+  const currentEdge = edgeChoices.find(edge => edge.id === edgeCursor) ?? edgeChoices[0];
+  const personNames = useMemo(() => new Map(persons.map(p => [p.id, p.name.ru])), [persons]);
+  const edgeName = useCallback((edge: Edge) => edge.ariaLabel ||
+    `${personNames.get(edge.source)} — ${personNames.get(edge.target)}. Открыть основание связи`, [personNames]);
 
   // ── Compute display nodes with dimming/focus ──
   const displayNodes: Node[] = useMemo(() => {
@@ -334,6 +346,11 @@ function GenealogyTreeContent({ persons, eras, relations = [] }: GenealogyTreePr
         ...n,
         hidden: false,
         focusable: !semanticHidden,
+        domAttributes: semanticHidden ? undefined : {
+          tabIndex: n.id === keyboardPerson ? 0 : -1,
+          'aria-roledescription': 'карточка',
+          'aria-describedby': 'genealogy-card-help',
+        },
         // React Flow v12 ставит role="group" только focusable-узлам; у скрытых
         // семантическим зумом узлов роли нет, и aria-label на <div> без роли
         // запрещён (axe aria-prohibited-attr) — имя экспонируем только там,
@@ -366,7 +383,7 @@ function GenealogyTreeContent({ persons, eras, relations = [] }: GenealogyTreePr
         },
       };
     });
-  }, [laidNodes, visibleNodeIds, searchMatch, activeId, focusLineageIds, projection, overviewCenters]);
+  }, [laidNodes, visibleNodeIds, searchMatch, activeId, focusLineageIds, projection, overviewCenters, keyboardPerson]);
 
   // ReactFlow's controlled nodes must retain measured geometry. Replacing the
   // input with fresh objects without `measured` resets the wrappers and can hide
@@ -411,7 +428,7 @@ function GenealogyTreeContent({ persons, eras, relations = [] }: GenealogyTreePr
       return;
     }
     const node = treeRoot.current?.querySelector<HTMLElement>(`.react-flow__node[data-id="${CSS.escape(keyboardTarget.id)}"]`);
-    if (node && node.tabIndex >= 0 && getComputedStyle(node).visibility === 'visible') {
+    if (node?.hasAttribute('aria-label') && getComputedStyle(node).visibility === 'visible') {
       node.focus({ preventScroll: true });
       setKeyboardTarget(null);
     }
@@ -453,8 +470,17 @@ function GenealogyTreeContent({ persons, eras, relations = [] }: GenealogyTreePr
       const priority = (edge: Edge) => edge.source === id ? 2 : edge.target === id ? 1 : 0;
       result = [...result].sort((a, b) => priority(a) - priority(b));
     }
-    return result;
-  }, [projection.edges, projection.level, focusLineageIds, camera.zoom, reducedMotion, searchMatch?.id]);
+    return result.map((edge): Edge => ({
+      ...edge,
+      ariaRole: 'button',
+      ariaLabel: edgeName(edge),
+      domAttributes: {
+        tabIndex: edge.id === currentEdge?.id ? 0 : -1,
+        'aria-roledescription': edge.data?.collapsed ? 'цепочка поколений' : 'связь',
+        'aria-describedby': 'genealogy-edge-help',
+      },
+    }));
+  }, [projection.edges, projection.level, focusLineageIds, camera.zoom, searchMatch?.id, currentEdge, edgeName]);
 
   // ── Helpers ──
   const focusPerson = useCallback((id: string, zoom?: number, duration = 500) => {
@@ -520,14 +546,57 @@ function GenealogyTreeContent({ persons, eras, relations = [] }: GenealogyTreePr
     const returnId = relationReturnFocusId ?? selectedRelation?.from;
     setSelectedRelation(null);
     setRelationReturnFocusId(null);
+    if (edgeOpener.current?.isConnected) {
+      edgeOpener.current.focus({ preventScroll: true });
+      edgeOpener.current = null;
+      return;
+    }
     if (!pathOpener.current && returnId) setKeyboardTarget({ id: returnId });
   }, [relationReturnFocusId, selectedRelation]);
+
+  const openEdge = useCallback((edge: Edge, opener?: SVGGElement) => {
+    const pathIds = edge.data?.pathIds as string[] | undefined;
+    if (pathIds?.length) {
+      const middle = pathIds[Math.floor(pathIds.length / 2)];
+      setSelectedRelation(null);
+      setRelationReturnFocusId(null);
+      focusPerson(middle, 1, 0);
+      if (opener) setKeyboardTarget({ id: middle });
+      return;
+    }
+    const relation = relations.find(item =>
+      item.kind === 'parent' && item.from === edge.source && item.to === edge.target);
+    if (!relation) return;
+    edgeOpener.current = opener ?? null;
+    setSelected(null);
+    setRelationReturnFocusId(edge.source);
+    setSelectedRelation(relation);
+  }, [relations, focusPerson]);
 
   // ── Keyboard nav ──
   const handleGraphKeyDown = useCallback((e: ReactKeyboardEvent<HTMLDivElement>) => {
     if (showSplit || e.nativeEvent.isComposing || e.altKey || e.ctrlKey || e.metaKey) return;
     const target = e.target;
-    if (!(target instanceof HTMLElement) || !treeRoot.current?.contains(target)) return;
+    if (!(target instanceof Element) || !treeRoot.current?.contains(target)) return;
+    const edgeGroup = target.closest<SVGGElement>('.react-flow__edge[data-id]');
+    if (edgeGroup && canvasRoot.current?.contains(edgeGroup)) {
+      const edge = displayEdges.find(item => item.id === edgeGroup.dataset.id);
+      if (!edge || !['Enter', ' ', 'ArrowLeft', 'ArrowRight', 'ArrowUp', 'ArrowDown', 'Home', 'End'].includes(e.key)) return;
+      e.preventDefault();
+      e.stopPropagation();
+      if (e.key === 'Enter' || e.key === ' ') {
+        if (!e.repeat) openEdge(edge, edgeGroup);
+        return;
+      }
+      const index = edgeChoices.findIndex(item => item.id === edge.id);
+      const count = edgeChoices.length;
+      if (!count) return;
+      const delta = e.key === 'ArrowLeft' || e.key === 'ArrowUp' ? -1 : 1;
+      const next = edgeChoices[e.key === 'Home' ? 0 : e.key === 'End' ? count - 1 : (index + delta + count) % count];
+      setEdgeCursor(next.id);
+      canvasRoot.current.querySelector<SVGGElement>(`.react-flow__edge[data-id="${CSS.escape(next.id)}"]`)?.focus({ preventScroll: true });
+      return;
+    }
     if (e.key === 'Escape' && selected && target.closest('[data-genealogy-details]')) {
       e.preventDefault();
       e.stopPropagation();
@@ -550,7 +619,7 @@ function GenealogyTreeContent({ persons, eras, relations = [] }: GenealogyTreePr
     const focusedId = graphNode.getAttribute('data-id');
     const person = persons.find(p => p.id === focusedId);
     if (!person) return;
-    if (!['ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight', 'Enter', ' ', 'Escape'].includes(e.key)) return;
+    if (!['ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight', 'PageUp', 'PageDown', 'Enter', ' ', 'Escape'].includes(e.key)) return;
     // This atlas owns family navigation; ReactFlow must not also move/select
     // its editor nodes in response to the same key.
     e.preventDefault();
@@ -564,6 +633,10 @@ function GenealogyTreeContent({ persons, eras, relations = [] }: GenealogyTreePr
       setKeyboardTarget({ id });
     };
     switch (e.key) {
+      case 'PageUp': case 'PageDown': {
+        moveFocus(keyboardPeople[keyboardPeople.indexOf(person.id) + (e.key === 'PageDown' ? 1 : -1)]);
+        break;
+      }
       case 'ArrowUp': { moveFocus([person.father, person.mother].find(id => id && availableIds.has(id)) ?? undefined); break; }
       case 'ArrowDown': { moveFocus(persons.find(child => availableIds.has(child.id) && (child.father === person.id || child.mother === person.id))?.id); break; }
       case 'ArrowLeft': case 'ArrowRight': {
@@ -576,7 +649,8 @@ function GenealogyTreeContent({ persons, eras, relations = [] }: GenealogyTreePr
       case 'Enter': case ' ': { if (detailLevel < 2) { moveFocus(person.id); } else { setActiveId(person.id); setSelected(person); } break; }
       case 'Escape': setActiveId(null); setSelected(null); break;
     }
-  }, [persons, laidNodes, selected, selectedRelation, closeRelation, showSplit, focusPerson, detailLevel]);
+  }, [persons, laidNodes, selected, selectedRelation, closeRelation, showSplit, focusPerson, detailLevel,
+    keyboardPeople, displayEdges, edgeChoices, openEdge]);
 
   // ── Golden path tour ──
   const goldenArray = useMemo(() => {
@@ -605,21 +679,7 @@ function GenealogyTreeContent({ persons, eras, relations = [] }: GenealogyTreePr
     else focusPerson(goldenArray[tourIndex], 1, 0);
   }, [tourIndex, goldenArray, focusPerson, atlasMode]);
 
-  const onEdgeClick = useCallback((_event: React.MouseEvent, edge: Edge) => {
-    const pathIds = edge.data?.pathIds as string[] | undefined;
-    if (pathIds?.length) {
-      setSelectedRelation(null);
-      setRelationReturnFocusId(null);
-      focusPerson(pathIds[Math.floor(pathIds.length / 2)], 1, 0);
-      return;
-    }
-    const relation = relations.find(item =>
-      item.kind === 'parent' && item.from === edge.source && item.to === edge.target);
-    if (!relation) return;
-    setSelected(null);
-    setRelationReturnFocusId(edge.source);
-    setSelectedRelation(relation);
-  }, [relations, focusPerson]);
+  const onEdgeClick = useCallback((_event: React.MouseEvent, edge: Edge) => openEdge(edge), [openEdge]);
 
   const handleSearchKeyDown = useCallback((event: ReactKeyboardEvent<HTMLInputElement>) => {
     if (event.nativeEvent.isComposing) return;
@@ -872,6 +932,13 @@ function GenealogyTreeContent({ persons, eras, relations = [] }: GenealogyTreePr
           <MiniMap nodeColor={(n: Node) => getLineStyle((n.data as Record<string, string>)?.lineage ?? 'neutral').fill}
             nodeStrokeWidth={3} maskColor="var(--genealogy-minimap-mask)" pannable zoomable style={{ width: 144, height: 96 }} ariaLabel="Мини-карта родословий" />
         </ReactFlow>
+        <div className="genealogy-key-help genealogy-key-help--edge">
+          {currentEdge && <strong aria-hidden="true">{edgeName(currentEdge)}</strong>}
+          <span id="genealogy-edge-help">Стрелки сменят связь. Enter или пробел откроет её. Tab перейдёт к карточке.</span>
+        </div>
+        <div id="genealogy-card-help" className="genealogy-key-help genealogy-key-help--card">
+          Стрелки ведут к родным. Page Up и Page Down листают карточки. Enter открывает сведения.
+        </div>
         {!hasCardsInView && canvasSize.width > 0 && <div className="genealogy-empty-view" role="status">
           <p>Карточки остались за пределами экрана</p><button type="button" onClick={resetView}>Вернуться к обзору</button>
         </div>}

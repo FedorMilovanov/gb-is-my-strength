@@ -226,6 +226,33 @@ html.dark .genealogy-app {
 .genealogy-app button[aria-pressed="true"] { background: var(--genealogy-active-bg); border-color: var(--genealogy-gold); color: var(--genealogy-active-text); }
 .genealogy-app button:hover:not(:disabled) { border-color: var(--genealogy-gold); }
 .genealogy-app :is(button, input, select, .react-flow__node):focus-visible { outline: 3px solid var(--genealogy-gold); outline-offset: 3px; }
+.genealogy-canvas .react-flow__edge:focus-visible .react-flow__edge-path {
+  stroke: var(--genealogy-gold) !important;
+  stroke-width: 4px !important;
+  vector-effect: non-scaling-stroke;
+  opacity: 1 !important;
+}
+.genealogy-key-help {
+  display: none;
+  position: absolute;
+  inset: auto 8px 8px;
+  margin-inline: auto;
+  max-width: 30rem;
+  padding: .5rem .75rem;
+  border: 1px solid var(--genealogy-gold);
+  border-radius: .75rem;
+  background: var(--genealogy-panel);
+  color: var(--genealogy-text);
+  font: .875rem/1.35 system-ui, sans-serif;
+  pointer-events: none;
+  z-index: 6;
+}
+.genealogy-key-help strong { display: block; }
+.genealogy-canvas:has(.react-flow__edge:focus-visible) .genealogy-key-help--edge,
+.genealogy-canvas:has(.react-flow__node:focus-visible) .genealogy-key-help--card { display: block; }
+@media print {
+  .genealogy-canvas .genealogy-key-help { display: none !important; }
+}
 .genealogy-filter-tools { overflow-x: auto; padding: 3px; scrollbar-width: thin; scrollbar-color: var(--genealogy-border) transparent; }
 .genealogy-filter-tools > * { flex-shrink: 0; white-space: nowrap; }
 .genealogy-canvas { position: relative; flex: 1; min-height: 280px; min-width: 0; background: radial-gradient(ellipse at 50% 15%, var(--genealogy-canvas-halo), var(--genealogy-bg) 75%); }
