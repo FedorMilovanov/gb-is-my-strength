@@ -522,3 +522,26 @@ Two fixes, both structural rather than a green-button:
 The general lesson is worth more than the fix: a gate may only enforce what it has
 measured, and "it runs on two engines" is a claim about coverage that costs a
 measurement per engine — not a line in a YAML file.
+
+### 9.6 The negative controls are now a command, not folklore
+
+Every gate in this lane was proven with a negative control at some point, but those
+runs lived in a sandbox and left nothing behind. `scripts/contract-can-fail.mjs`
+turns them into one command: it copies the real build, breaks exactly one thing per
+copy, runs the corresponding contract and asserts both the exit code and the
+message — then checks that the untouched build still passes, because a negative
+control that never returns to green proves nothing about the positive case.
+
+```
+OK  share gate notices a 30 px coarse target (AA ok, house rule broken) — exit 1
+OK  matrix notices a 2000 px block (body scrollWidth, not the blind root) — exit 1
+OK  atlas gate fails strict mode when every node halves — exit 1
+OK  share gate still passes on the untouched build — exit 0
+```
+
+Three claims that were previously true only because I said so are now executable:
+the coarse-rule gate notices a target that satisfies the law and breaks the house
+rule, the matrix sees overflow that the root element structurally cannot report, and
+the atlas contract fails in strict mode when the rendered node size collapses. It is
+not wired into CI on purpose — it is a diagnostic to run after touching a contract,
+not a per-push cost.
