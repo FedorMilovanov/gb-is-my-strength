@@ -149,7 +149,7 @@ const authorityCounts = relations.reduce((out, relation) => {
   out[relation.authority] = (out[relation.authority] ?? 0) + 1;
   return out;
 }, {});
-assert(authorityCounts['curated-v1-explicit-field'] === 158,
+assert(authorityCounts['curated-v1-explicit-field'] === 159,
   'Explicit curated parent authority count drift');
 assert(authorityCounts['curated-v1-children-index'] === 12,
   'Reviewed children-index relation count drift');
@@ -193,11 +193,9 @@ for (const [child, mother] of acceptedMothers) {
   assert(byId.get(child)?.mother === mother, `Reviewed mother missing: ${mother}->${child}`);
   assert(byId.get(mother)?.children.includes(child), `Reviewed child index missing: ${mother}->${child}`);
 }
-// #2450 removes two false parent links (Jochebed→Amram, Rahab→Salmon) and adds
-// one (Levi→Jochebed), so this lane's exact total is 170 - not the 171 that
-// #2447 alone produced, and not the 169 a naive "minus two" would predict.
-assert(adapted.reduce((n, p) => n + Number(Boolean(p.father)) + Number(Boolean(p.mother)), 0) === 170,
-  'Runtime must materialize exactly 170 parent links');
+// #2479 replaces the false father of Bethuel and restores Terah → Nahor.
+assert(adapted.reduce((n, p) => n + Number(Boolean(p.father)) + Number(Boolean(p.mother)), 0) === 171,
+  'Runtime must materialize exactly 171 parent links');
 // Retain fail-closed witnesses: mutating evidence in memory must not materialize the link.
 const eveCain = relations.find(e => e.authority === 'curated-v1-children-index' &&
   e.from === 'eve--gen-3-20' && e.to === 'cain--gen-4-1');
@@ -237,6 +235,37 @@ assert(runtimeRelations.length === relations.length,
   `Runtime relation evidence count drift: ${runtimeRelations.length}/${relations.length}`);
 
 const personId = v1Id => publishablePersons.find(person => person.v1Id === v1Id)?.id;
+// Check each side independently. An equal number of links would also pass
+// if the two namesakes were exchanged or a stale children[] survived.
+const nahorLine = [
+  ['serug', 'serug--gen-11-20'],
+  ['nahor_serug', 'nahor--gen-11-22', 'Быт 11:22'],
+  ['terah', 'terah--gen-11-24', 'Быт 11:24'],
+  ['nahor_haran', 'nahor--gen-11-26', 'Быт 11:26–27'],
+  ['bethuel', 'bethuel--gen-22-22', 'Быт 22:20–23'],
+];
+for (const [id, key] of [['nahor_serug', 'Nahor@Gen.11.22'], ['nahor_haran', 'Nahor@Gen.11.26']]) {
+  const identity = publishablePersons.find(p => p.v1Id === id);
+  assert(identity?.key === key && identity.identity.tipnrKey === key, `Wrong TIPNR identity for ${id}`);
+}
+for (const [i, [child, to, ref]] of nahorLine.entries()) {
+  assert(personId(child) === to, `Unexpected public ID for ${child}`);
+  if (i === 0) continue;
+  const [father, from] = nahorLine[i - 1];
+  for (const people of [legacy.persons, adapted]) {
+    const parents = people.filter(p => p.gender === 'm' && p.children?.includes(child));
+    assert(people.find(p => p.id === child)?.father === father &&
+      parents.length === 1 && parents[0].id === father &&
+      parents[0].children.filter(id => id === child).length === 1,
+    `Expected reciprocal kinship only for ${father} → ${child}`);
+  }
+  const links = relations.filter(r => r.kind === 'parent' && r.to === to && r.role === 'father');
+  assert(links.length === 1 && links[0].from === from &&
+    links[0].authority === 'curated-v1-explicit-field' &&
+    links[0].evidence.refsStatus === 'editorially-reviewed' &&
+    links[0].evidence.directScripture === true && links[0].evidence.refs.includes(ref),
+  `Missing unique biblical father for ${child} (${ref})`);
+}
 const amramMarriage = relations.find(relation =>
   relation.kind === 'spouse' && relation.from === personId('amram') && relation.to === personId('jochebed'));
 assert(amramMarriage?.evidence.refsStatus === 'editorially-reviewed' &&

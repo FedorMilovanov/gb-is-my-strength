@@ -15,6 +15,9 @@ Object.assign(RU_BOOK_TO_OSIS, {
 
 export const V1_EXCEPTIONS = Object.freeze({
   abram: 'Abraham@Gen.11.26',
+  // The son of Serug and his grandson, Abraham’s brother (Gen 11:22–29).
+  nahor_serug: 'Nahor@Gen.11.22',
+  nahor_haran: 'Nahor@Gen.11.26',
   jesus: 'Jesus@Isa.7.14',
   jacob: 'Israel@Gen.25.26',
   jacob_mt: 'Jacob@Mat.1.15',

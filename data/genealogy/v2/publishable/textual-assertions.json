@@ -2551,8 +2551,8 @@
         "to": "terah--gen-11-24",
         "role": "father",
         "authority": "curated-v1-explicit-field",
-        "evidenceStatus": "relation-level-review-pending",
-        "directScripture": null
+        "evidenceStatus": "editorially-reviewed",
+        "directScripture": true
       }
     },
     {
@@ -2577,8 +2577,8 @@
         "to": "nahor--gen-11-22",
         "role": "father",
         "authority": "curated-v1-explicit-field",
-        "evidenceStatus": "relation-level-review-pending",
-        "directScripture": null
+        "evidenceStatus": "editorially-reviewed",
+        "directScripture": true
       }
     },
     {
