@@ -14,7 +14,9 @@
  *   A. no move at all — the fragment target did not exist or was not focusable
  *      and the page did not scroll (17 routes at 2026-12-05);
  *   B. scroll-only — the page scrolled to the landmark, focus stayed on <body>
- *      because `<main id="main-content">` had no `tabindex` (73 routes).
+ *      because `<main id="main-content">` had no `tabindex` (73 routes at
+ *      2026-12-05; down to 6 unattributed-excluded routes after the article
+ *      pilot shells and SeriesArticleLayout owned their landmark).
  *
  * Every route of the production-like dist is walked at 1440 and 390, Tab is
  * pressed once, the first stop is activated with Enter, and the contract
@@ -64,7 +66,6 @@ const LAYOUT_OWNERS = [
   { match: /^\/$/, owner: '#2615 HomeMain.astro (home visual-parity charter)' },
   { match: /^\/articles\/hermenevticheskaya-otsenka-hristotsentrichnoy-germenevtiki\//, owner: '#2622 HermenevtikaBody.astro' },
   { match: /^\/rodosloviye\//, owner: '#2536 src/components/rodosloviye/RodosloviyeBody.astro' },
-  { match: /^\/articles\//, owner: '#2616 src/layouts/SeriesArticleLayout.astro' },
   { match: /^\/biografii\//, owner: '#2509 biography archive' },
   { match: /^\/hard-texts\//, owner: '#2508 hard-texts directory' },
   { match: /^\/pastor-series\//, owner: '#2507 pastor series' },
@@ -81,7 +82,7 @@ const layoutOwnerFor = (route) => LAYOUT_OWNERS.find((entry) => entry.match.test
 const FLEX_TAB_ORDER = new Set(['/karty/avraam/']);
 
 /** Measured ceiling for routes whose <main> is not focusable (2026-12-05 post-fix). */
-const LANDMARK_GAP_BASELINE = 64;
+const LANDMARK_GAP_BASELINE = 6;
 
 const MIME = {
   '.html': 'text/html; charset=utf-8', '.js': 'text/javascript; charset=utf-8', '.css': 'text/css; charset=utf-8',
