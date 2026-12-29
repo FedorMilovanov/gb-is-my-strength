@@ -103,10 +103,31 @@ export function assertGenealogyGeometryContract() {
   }
   assert.equal(edgeSet.has('joseph_nt->jesus'), false, 'Legal father must remain outside biological layout');
   const anchors = ['adam', 'noah', 'abram', 'david', 'jesus'];
-  for (const size of [{ width: 320, height: 430 }, { width: 390, height: 550 }, { width: 1440, height: 700 }]) {
+  // W14 Noah recovery. Measure the same reflow the renderer consumes,
+  // including the historical 320 × 393 canvas and a forced collision.
+  function assertOverview(nodes, camera, size) {
+    const projection = projectGenealogy(nodes, full.edges, camera.zoom, [], full.goldenPath);
+    assert.deepEqual([...projection.visibleIds].sort(), [...anchors].sort());
+    assert.deepEqual([...projection.positions.keys()], anchors, 'Overview must retain story order');
+    const boxes = [];
+    for (const [id, point] of projection.positions) {
+      const x = point.x * camera.zoom + camera.x, y = point.y * camera.zoom + camera.y;
+      assert.ok(x >= 72 && x <= size.width - 72 && y >= 26 && y <= size.height - 26, `${id}: overview label cropped`);
+      const box = { id, x: x - 72, y: y - 22, width: 144, height: 44 };
+      for (const other of boxes) {
+        assert.ok(!boxesOverlap(box, other, 4), `Overview clearance lost between ${id} and ${other.id}`);
+      }
+      boxes.push(box);
+    }
+    return projection;
+  }
+  const coincident = full.nodes.map(node => node.id === 'noah'
+    ? { ...node, position: { ...positions.get('adam') } } : node);
+  for (const size of [{ width: 320, height: 393 }, { width: 320, height: 430 }, { width: 390, height: 550 }, { width: 1440, height: 700 }]) {
     const camera = fitGenealogyView(full.nodes.filter(n => overviewIds(full.nodes).has(n.id)), size.width, size.height);
     assert.ok(camera.zoom >= MIN_ZOOM && getDetailLevel(camera.zoom) === 0, 'Overview is not reachable');
-    const projection = projectGenealogy(full.nodes, full.edges, camera.zoom, [], full.goldenPath);
+    const projection = assertOverview(full.nodes, camera, size);
+    assertOverview(coincident, camera, size);
     assert.deepEqual([...projection.visibleIds], anchors, 'Overview must retain the five story anchors');
     assert.equal(projection.edges.length, 4, 'Overview must connect consecutive story anchors');
     for (const id of anchors) {
@@ -124,6 +145,7 @@ export function assertGenealogyGeometryContract() {
   }
   for (const zoom of [0.3, 0.45, 0.69, 0.7, 1, 3]) {
     const p = projectGenealogy(full.nodes, full.edges, zoom, [], full.goldenPath);
+    assert.equal(p.positions.size, 0, 'Unfolded scenes must preserve their measured coordinates');
     const selected = full.nodes.filter(n => p.visibleIds.has(n.id)).map(centerOf);
     for (let i = 0; i < selected.length; i++) for (let j = i + 1; j < selected.length; j++) {
       const box = c => ({ x: c.x - p.width / 2, y: c.y - p.height / 2, width: p.width, height: p.height });

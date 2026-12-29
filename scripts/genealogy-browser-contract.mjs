@@ -642,6 +642,12 @@ async function assertDepartmentShell(page, browserName, viewport) {
 }
 
 async function assertGenealogyThemeLifecycle(page, browserName, viewport) {
+  async function checkAnchors(theme) {
+    await waitForViewportStable(page);
+    const view = await measurePersonViewport(page);
+    assert.deepEqual([...view.visibleIds].sort(), ['adam', 'noah', 'abram', 'david', 'jesus'].sort(),
+      `${browserName} ${viewport.width}x${viewport.height}: ${theme} must retain every L0 story anchor`);
+  }
   const app = page.locator('[data-genealogy-app]');
   const toggle = page.locator('#themeToggle');
   await toggle.waitFor({ state: 'attached' });
@@ -673,6 +679,7 @@ async function assertGenealogyThemeLifecycle(page, browserName, viewport) {
 
   await toggle.evaluate(button => button.click());
   await page.waitForFunction(() => document.documentElement.classList.contains('dark'));
+  await checkAnchors('dark theme');
   const dark = await readTheme();
   assert.equal(dark.dark, true);
   assert.equal(dark.bg, '#171816');
@@ -690,6 +697,7 @@ async function assertGenealogyThemeLifecycle(page, browserName, viewport) {
 
   await toggle.evaluate(button => button.click());
   await page.waitForFunction(() => !document.documentElement.classList.contains('dark'));
+  await checkAnchors('restored light theme');
   const restored = await readTheme();
   assert.equal(restored.bg, light.bg, 'Theme round-trip did not restore genealogy light tokens');
 }
@@ -1438,6 +1446,13 @@ async function assertAtlasNavigation(page, viewport, screenshotPrefix) {
   });
   assert.deepEqual(storyAnchorGeometry.filter(item => item.visible).map(item => item.id).sort(),
     ['adam', 'noah', 'abram', 'david', 'jesus'].sort(), 'All five story-anchor cards must be visibly rendered');
+  const canvas = await app.locator('.genealogy-canvas').boundingBox();
+  assert.ok(canvas, 'Overview canvas must have a measurable viewport');
+  for (const { id, box } of storyAnchorGeometry) {
+    assert.ok(box && box.left >= canvas.x - 1 && box.right <= canvas.x + canvas.width + 1
+      && box.top >= canvas.y - 1 && box.bottom <= canvas.y + canvas.height + 1,
+    `L0 anchor clipped: ${JSON.stringify({ id, box, canvas })}`);
+  }
   for (let i = 0; i < storyAnchorGeometry.length; i++) {
     for (let j = i + 1; j < storyAnchorGeometry.length; j++) {
       const a = storyAnchorGeometry[i].box;

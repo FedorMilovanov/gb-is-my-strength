@@ -71,6 +71,24 @@ export function overviewIds(nodes: Node<PersonNodeData>[]): Set<string> {
   return result;
 }
 
+// Keep the five landmarks in reading order on a schematic axis, even if
+// the measured layout puts two of them in the same place. Search, filters
+// and unfolded routes still use their actual node coordinates.
+function overviewCenters(nodes: Node[], level: DetailLevel, visible: Set<string>) {
+  const centers = new Map<string, { x: number; y: number }>();
+  const order = [...COSMIC_ANCHORS];
+  if (level !== 0 || visible.size !== order.length || !order.every(id => visible.has(id))) return centers;
+  const anchors = nodes.filter(node => visible.has(node.id));
+  const points = anchors.map(centerOf);
+  const xs = points.map(p => p.x), ys = points.map(p => p.y);
+  const x = (Math.min(...xs) + Math.max(...xs)) / 2;
+  const top = Math.min(...ys);
+  const step = (Math.max(...ys) - top) / (anchors.length - 1);
+  anchors.sort((a, b) => a.position.y - b.position.y || order.indexOf(a.id) - order.indexOf(b.id))
+    .forEach((node, i) => centers.set(node.id, { x, y: top + step * i }));
+  return centers;
+}
+
 export function projectGenealogy(
   nodes: Node<PersonNodeData>[], edges: Edge[], zoom: number, preferredIds: string[] = [], spineIds: Set<string> = new Set(),
 ) {
@@ -89,12 +107,13 @@ export function projectGenealogy(
   for (const node of candidates) {
     const center = centerOf(node);
     const box = { x: center.x - width / 2, y: center.y - height / 2, width, height };
-    // Preserve every story anchor at L0; GenealogyTree lays the complete anchor set on its overview axis.
+    // The full set of anchors is required to construct the overview axis.
     if (level !== 2 && !(level === 0 && anchors.has(node.id)) && occupied.some(other => boxesOverlap(box, other, level === 0 ? 0 : 8 * scale))) continue;
     occupied.push(box);
     visibleIds.add(node.id);
   }
-  return { level, scale, width, height, visibleIds, edges: collapseEdges(nodes, level === 0 && [...visibleIds].some(id => spineIds.has(id))
+  const positions = overviewCenters(nodes, level, visibleIds);
+  return { level, scale, width, height, visibleIds, positions, edges: collapseEdges(nodes, level === 0 && [...visibleIds].some(id => spineIds.has(id))
     ? edges.filter(e => spineIds.has(e.source) && spineIds.has(e.target)) : edges, visibleIds, zoom) };
 }
 

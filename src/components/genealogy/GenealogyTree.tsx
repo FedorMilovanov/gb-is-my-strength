@@ -6,7 +6,7 @@ import {
 } from '@xyflow/react';
 import '@xyflow/react/dist/style.css';
 import type { Person, Era, LineageFilter, RuntimeGenealogyRelation } from './types';
-import { COSMIC_ANCHORS, getLineStyle, NODE_W, NODE_H } from './theme';
+import { getLineStyle, NODE_W, NODE_H } from './theme';
 import { projectGenealogy, overviewIds, fitGenealogyView, centerOf, getDetailLevel, MIN_ZOOM, MAX_ZOOM, boxesOverlap } from './semanticGraph';
 import './GenealogyTree.css';
 import { buildLayout, computeFocusLineage } from './layout';
@@ -316,24 +316,8 @@ function GenealogyTreeContent({ persons, eras, relations = [] }: GenealogyTreePr
   [laidNodes, laidEdges, camera.zoom, activeId, searchMatch, goldenPath]);
   const visibleNodeIds = projection.visibleIds;
 
-  // Only the folded, five-stop overview has a schematic axis. Keep the
-  // measured world intact for search, branch zoom, filters and full routes.
-  const overviewCenters = useMemo(() => {
-    const centers = new Map<string, { x: number; y: number }>();
-    if (projection.level !== 0 || visibleNodeIds.size !== COSMIC_ANCHORS.size ||
-        ![...COSMIC_ANCHORS].every(id => visibleNodeIds.has(id))) return centers;
-    const anchors = laidNodes.filter(node => visibleNodeIds.has(node.id));
-    const points = anchors.map(centerOf);
-    const xs = points.map(p => p.x);
-    const ys = points.map(p => p.y);
-    const x = (Math.min(...xs) + Math.max(...xs)) / 2;
-    const top = Math.min(...ys);
-    const step = (Math.max(...ys) - top) / (anchors.length - 1);
-    anchors.sort((a, b) => a.position.y - b.position.y).forEach((node, i) => {
-      centers.set(node.id, { x, y: top + step * i });
-    });
-    return centers;
-  }, [laidNodes, projection.level, visibleNodeIds]);
+  const overviewCenters = projection.positions;
+
 
   // ── Compute display nodes with dimming/focus ──
   const displayNodes: Node[] = useMemo(() => {
