@@ -1,0 +1,44 @@
+  OK   chromium mobile: atlas route served
+  OK   chromium mobile: graph renders 61 nodes
+  OK   chromium mobile: every node is a button (61/61)
+  OK   chromium mobile: the graph is a single tab stop (roving tabindex, found 1)
+  OK   chromium mobile: every node has an accessible name (61/61)
+  OK   chromium mobile: 3 zoom controls present
+  OK   chromium mobile: zoom controls meet the 44 px touch floor (44x44, 44x44, 44x44)
+  OK   chromium mobile: no horizontal overflow
+  WARN chromium mobile: 2.5.8 smallest node 24 px, 26 pair(s) closer than 24 px (owner decision)
+  OK   chromium mobile: zoom control rescales the graph (27 -> 40 px)
+  OK   chromium mobile: selecting a node opens the detail panel
+  OK   chromium mobile: detail panel is announced (aria-live=polite)
+  OK   chromium mobile: detail panel carries content (465 chars)
+  OK   chromium mobile: selection writes ?focus=dzhon-gill-chast-2-uchenyi
+  OK   chromium mobile: deep link restores the same selection
+  OK   chromium mobile: ArrowRight moves the tab stop (dzhon-gill-chast-2-uchenyi -> dzhon-gill-chast-4-ekzeget)
+  OK   chromium mobile: still exactly one tab stop after arrow navigation
+  OK   chromium mobile: Enter on a focused node opens the detail
+  OK   chromium mobile: Escape closes the detail
+  OK   chromium mobile: focus returns to the opening node (dzhon-gill-chast-4-ekzeget)
+  OK   chromium mobile: no page errors
+  OK   chromium desktop: atlas route served
+  OK   chromium desktop: graph renders 61 nodes
+  OK   chromium desktop: every node is a button (61/61)
+  OK   chromium desktop: the graph is a single tab stop (roving tabindex, found 1)
+  OK   chromium desktop: every node has an accessible name (61/61)
+  OK   chromium desktop: 3 zoom controls present
+  OK   chromium desktop: zoom controls meet the 44 px touch floor (44x44, 44x44, 44x44)
+  OK   chromium desktop: no horizontal overflow
+  OK   chromium desktop: 2.5.8 smallest node 38 px, 0 pair(s) closer than 24 px
+  OK   chromium desktop: zoom control rescales the graph (89 -> 121 px)
+  OK   chromium desktop: selecting a node opens the detail panel
+  OK   chromium desktop: detail panel is announced (aria-live=polite)
+  OK   chromium desktop: detail panel carries content (465 chars)
+  OK   chromium desktop: selection writes ?focus=dzhon-gill-chast-2-uchenyi
+  OK   chromium desktop: deep link restores the same selection
+  OK   chromium desktop: ArrowRight moves the tab stop (dzhon-gill-chast-2-uchenyi -> dzhon-gill-chast-4-ekzeget)
+  OK   chromium desktop: still exactly one tab stop after arrow navigation
+  OK   chromium desktop: Enter on a focused node opens the detail
+  OK   chromium desktop: Escape closes the detail
+  OK   chromium desktop: focus returns to the opening node (dzhon-gill-chast-4-ekzeget)
+  OK   chromium desktop: no page errors
+
+[atlas-interaction] PASS with 1 owner-decision warning(s) (2/2 combinations)
