@@ -152,7 +152,7 @@ const nextTabState = () => {
 const landmarkGaps = [];
 
 async function runRoute(page, origin, route, viewport) {
-  await page.goto(origin + route, { waitUntil: 'load', timeout: 45000 });
+  await page.goto(origin + route, { waitUntil: 'domcontentloaded', timeout: 30000 });
   await page.evaluate(() => window.scrollTo(0, 0));
   await page.evaluate(() => document.fonts.ready);
   await page.waitForTimeout(300);
@@ -188,8 +188,11 @@ async function runRoute(page, origin, route, viewport) {
   if (!targetExists) return;
 
   await page.keyboard.press('Enter');
-  await page.waitForTimeout(400);
-  const after = await page.evaluate(landing);
+  let after = await page.evaluate(landing);
+  for (let wait = 0; wait < 6 && !(after.landedOnTarget || after.landedInMain); wait += 1) {
+    await page.waitForTimeout(200);
+    after = await page.evaluate(landing);
+  }
   const landmark = await page.evaluate(landmarkState);
   const movedFocus = after.landedOnTarget || after.landedInMain;
 
@@ -201,6 +204,7 @@ async function runRoute(page, origin, route, viewport) {
   }
 
   await page.keyboard.press('Tab');
+  await page.waitForTimeout(120);
   const next = await page.evaluate(nextTabState);
   check(id('next-tab'), `${route}: the Tab after the skip lands inside <main>`, next.insideMain, { route, after, next });
 }
@@ -216,7 +220,32 @@ try {
       isMobile: mobile, hasTouch: mobile, serviceWorkers: 'block', reducedMotion: 'reduce',
     });
     const page = await context.newPage();
-    for (const route of routes) await runRoute(page, origin, route, viewport);
+    page.setDefaultTimeout(20000);
+    let viewportStart = checks.length;
+    for (const route of routes) {
+      let failure = null;
+      for (let attempt = 0; attempt < 2; attempt += 1) {
+        try {
+          await runRoute(page, origin, route, viewport);
+          failure = null;
+          break;
+        } catch (error) {
+          failure = error;
+        }
+      }
+      if (failure) {
+        sequence += 1;
+        const error = failure;
+        checks.push({
+          id: `SKIP-${viewport}-${String(sequence).padStart(3, '0')}-probe`,
+          description: `${route}: route probe completed`,
+          pass: false,
+          evidence: { route, viewport, error: String(error && error.message ? error.message : error).slice(0, 240) },
+        });
+      }
+    }
+    const viewportChecks = checks.slice(viewportStart);
+    console.log(`viewport ${viewport}: ${viewportChecks.filter((entry) => entry.pass).length}/${viewportChecks.length} checks passed`);
     await context.close();
   }
 } finally {
