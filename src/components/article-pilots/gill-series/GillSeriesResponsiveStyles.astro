@@ -421,6 +421,34 @@
     }
   }
 
+  /*
+   * W110 — glossary popover backdrop must belong to the viewport, never
+   * to the INLINE .gterm anchor. site.css sets .gterm.is-open::before to
+   * position:fixed; in Gill's transformed/contained reading blocks this is
+   * constrained to a text rectangle and creates dark horizontal bands.
+   * Preserve the previous tint/blur but render one fixed body layer instead.
+   * The layer is visual-only: outside touch still closes the tooltip,
+   * and the actual popup remains at z-index: var(--z-panel).
+   * Scope to Gill so the other editorial owners and W57 stay untouched.
+   */
+  @media screen and (max-width:768px) {
+    body[data-gbs2-series="dzhon-gill"] .gterm.is-open::before {
+      content:none;
+      display:none;
+      pointer-events:none;
+    }
+    body[data-gbs2-series="dzhon-gill"]:has(.gterm.is-open)::before {
+      content:"";
+      position:fixed;
+      inset:0;
+      z-index:calc(var(--z-panel) - 1);
+      background:rgba(0,0,0,.35);
+      -webkit-backdrop-filter:blur(4px);
+      backdrop-filter:blur(4px);
+      pointer-events:none;
+    }
+  }
+
   @media print {
     /* Terminal series navigation is reader chrome, not authored paper content.
        Keep the rule in the compiled global SeriesReader stylesheet so it stays

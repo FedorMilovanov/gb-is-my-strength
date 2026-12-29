@@ -1132,6 +1132,138 @@ async function auditGillStableMobileChrome(browser, origin, width, height, dark 
   }
 }
 
+async function auditGillGlossaryBackdrop(browser, origin, width, dark = false) {
+  const caseId = 'gill-glossary-viewport-backdrop-' + width + (dark ? '-dark' : '-light');
+  const checks = [];
+  const ctx = await browser.newContext({
+    viewport: { width, height: 640 }, isMobile: true, hasTouch: true,
+    serviceWorkers: 'block', reducedMotion: 'reduce'
+  });
+  const p = await ctx.newPage();
+  const snapshot = () => p.evaluate(() => {
+    const a = [...document.querySelectorAll('.gterm')].find((el) =>
+      /Солтерс/.test(el.textContent || ''));
+    const term = a ? getComputedStyle(a, '::before') : null;
+    const body = getComputedStyle(document.body, '::before');
+    const tip = document.querySelector('.gtip.gb-floating-tip.is-open');
+    const topPoint = document.elementFromPoint(100, 65);
+    return {
+      termOpen: a?.classList.contains('is-open') || false,
+      termOverlayContent: term?.content,
+      termOverlayDisplay: term?.display,
+      bodyOverlayContent: body.content,
+      bodyOverlayPosition: body.position,
+      bodyOverlayPointer: body.pointerEvents,
+      bodyOverlayZ: body.zIndex,
+      tipOpen: Boolean(tip && tip.getBoundingClientRect().width > 0),
+      topHitIsTerm: Boolean(topPoint && a && (topPoint === a || a.contains(topPoint))),
+      xOverflow: document.documentElement.scrollWidth - innerWidth
+    };
+  });
+  try {
+    await p.goto(origin + '/articles/dzhon-gill-chast-2-uchenyi/', { waitUntil: 'load' });
+    if (dark) await p.evaluate(() => document.documentElement.classList.add('dark'));
+    const word = p.locator('.gterm').filter({ hasText: /Солтерс/ }).first();
+    await word.waitFor({ state: 'visible', timeout: 10000 });
+    await word.scrollIntoViewIfNeeded();
+    await word.tap();
+    await p.waitForTimeout(180);
+    const open = await snapshot();
+    record(checks, caseId + '-one-viewport-layer',
+      'glossary dimming is a single noninteractive viewport layer, not the inline term',
+      Boolean(open.termOpen && open.tipOpen &&
+        open.termOverlayContent === 'none' &&
+        open.termOverlayDisplay === 'none' &&
+        open.bodyOverlayContent !== 'none' &&
+        open.bodyOverlayPosition === 'fixed' &&
+        open.bodyOverlayPointer === 'none' &&
+        !open.topHitIsTerm && open.xOverflow === 0), open);
+    await p.touchscreen.tap(18, 38);
+    await p.waitForTimeout(150);
+    const closed = await snapshot();
+    record(checks, caseId + '-outside-dismiss',
+      'outside tap closes glossary and removes the viewport dimmer completely',
+      Boolean(!closed.termOpen && !closed.tipOpen &&
+        closed.bodyOverlayContent === 'none' && closed.xOverflow === 0),
+      { open, closed });
+    return { caseId, checks };
+  } catch (error) {
+    record(checks, caseId + '-exception', 'glossary sheet regression case completes',
+      false, String(error.stack || error).slice(0, 1000));
+    return { caseId, checks };
+  } finally { await ctx.close(); }
+}
+
+async function auditGillRepeatableSpeed(browser, origin, width, dark = false) {
+  const caseId = 'gill-speed-repeat-after-play-' + width + (dark ? '-dark' : '-light');
+  const checks = [];
+  const ctx = await browser.newContext({
+    viewport: { width, height: 844 }, isMobile: true, hasTouch: true,
+    serviceWorkers: 'block', reducedMotion: 'reduce'
+  });
+  await installSpeechFixture(ctx);
+  const p = await ctx.newPage();
+  const snapshot = () => p.evaluate(() => {
+    const bar = document.querySelector('.mobile-top-bar');
+    const badge = document.querySelector('#mobSpdBadge');
+    const rail = bar?.querySelector('.reader-mobile-speedrail');
+    const face = badge?.querySelector('.reader-mobile-speed-chip');
+    return {
+      open: bar?.classList.contains('speed-open'),
+      expanded: badge?.getAttribute('aria-expanded'),
+      railInert: rail?.inert,
+      rates: rail?.querySelectorAll('[data-speed]').length,
+      rate: face?.textContent?.trim(),
+      state: bar?.querySelector('.reader-mobile-play')?.dataset.state,
+      checked: [...(rail?.querySelectorAll('[aria-checked="true"]') || [])]
+        .map((e) => e.dataset.speed)
+    };
+  });
+  try {
+    await p.goto(origin + '/articles/dzhon-gill-chast-2-uchenyi/', { waitUntil: 'load' });
+    if (dark) await p.evaluate(() => document.documentElement.classList.add('dark'));
+    await p.locator('.mobile-top-bar .reader-mobile-play').tap();
+    await p.waitForTimeout(350);
+    let state = await snapshot();
+    if (!state.open) await p.locator('#mobSpdBadge').tap();
+    await p.locator('.mobile-speed[data-speed="1.25"]').tap();
+    await p.waitForTimeout(330);
+    const first = await snapshot();
+    record(checks, caseId + '-first-selection',
+      'Play first opens picker; rate selection closes it and persists a visible current rate',
+      Boolean(first.rate === '1.25×' && !first.open &&
+        first.expanded === 'false' && first.railInert), first);
+    await p.locator('#mobSpdBadge').tap();
+    const reopened = await snapshot();
+    record(checks, caseId + '-reopen',
+      'speed selector is immediately available a second time after choosing another rate',
+      Boolean(reopened.open && reopened.expanded === 'true' &&
+        !reopened.railInert && reopened.rates === 6 &&
+        reopened.checked.includes('1.25')), reopened);
+    await p.locator('.mobile-speed[data-speed="1.75"]').tap();
+    await p.waitForTimeout(330);
+    await p.locator('.mobile-top-bar .reader-mobile-play').tap();
+    await p.waitForTimeout(130);
+    await p.locator('#mobSpdBadge').tap();
+    const again = await snapshot();
+    record(checks, caseId + '-after-toggle-play',
+      'picker can reopen after Play switches playback state without hanging',
+      Boolean(again.open && again.expanded === 'true' &&
+        !again.railInert && again.rate === '1.75×'), again);
+    await p.keyboard.press('Escape');
+    const escaped = await snapshot();
+    record(checks, caseId + '-escape',
+      'Escape dismisses a reopened speed rail and restores the focusable badge',
+      Boolean(!escaped.open && escaped.expanded === 'false' && escaped.railInert),
+      escaped);
+    return { caseId, checks };
+  } catch (error) {
+    record(checks, caseId + '-exception', 'repeatable speed selection completes',
+      false, String(error.stack || error).slice(0, 1000));
+    return { caseId, checks };
+  } finally { await ctx.close(); }
+}
+
 const { server, origin } = await startServer();
 const browser = await chromium.launch({ headless: true });
 try {
@@ -1146,6 +1278,8 @@ try {
   for (const [kind, resize] of [['toc',false],['toc',true],['settings',true]]) cases.push(await auditGillScrollLockPosition(browser, origin, kind, resize));
   cases.push(await auditGillNestedScrollLock(browser, origin));
   for (const [width,height,dark] of [[320,700,false],[360,780,false],[361,501,false],[390,500,false],[390,844,false],[390,844,true],[440,844,false],[526,844,false],[768,844,false],[844,390,false],[1024,390,false],[1280,800,false]]) cases.push(await auditGillStableMobileChrome(browser, origin, width, height, dark));
+  for (const [width,dark] of [[320,false],[390,false],[390,true],[526,false],[526,true]]) cases.push(await auditGillGlossaryBackdrop(browser, origin, width, dark));
+  for (const [width,dark] of [[320,false],[390,false],[390,true],[526,false],[526,true]]) cases.push(await auditGillRepeatableSpeed(browser, origin, width, dark));
   const checks = cases.flatMap((item) => item.checks);
   const failures = checks.filter((item) => !item.pass);
   const summary = {
