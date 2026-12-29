@@ -1,0 +1,24 @@
+  OK   chromium mobile-touch /rodosloviye/: route served
+  OK   chromium mobile-touch /rodosloviye/: article selection established
+  OK   chromium mobile-touch /rodosloviye/: popup is visible and not inert
+  OK   chromium mobile-touch /rodosloviye/: popup has share/copy controls
+  OK   chromium mobile-touch /rodosloviye/: every popup control is visible, in viewport and hit-testable (ss-copy, ss-tg, ss-vk, ss-wa)
+  OK   chromium mobile-touch /rodosloviye/: pointer:coarse matches the touch profile
+  OK   chromium mobile-touch /rodosloviye/: every touch target 44x44, 44x44, 44x44, 44x44 >= 44x44
+  OK   chromium mobile-touch /rodosloviye/: no positive horizontal overflow (signed 0)
+  OK   chromium mobile-touch /rodosloviye/: no page errors
+  OK   chromium desktop-fine /rodosloviye/: route served
+  OK   chromium desktop-fine /rodosloviye/: article selection established
+  OK   chromium desktop-fine /rodosloviye/: popup is visible and not inert
+  OK   chromium desktop-fine /rodosloviye/: popup has share/copy controls
+  OK   chromium desktop-fine /rodosloviye/: every popup control is visible, in viewport and hit-testable (ss-copy, ss-tg, ss-vk, ss-wa)
+  OK   chromium desktop-fine /rodosloviye/: pointer:coarse matches the touch profile
+  OK   chromium desktop-fine /rodosloviye/: desktop geometry unchanged (36x36, 36x36, 36x36, 36x36)
+  OK   chromium desktop-fine /rodosloviye/: no positive horizontal overflow (signed 0)
+  OK   chromium desktop-fine /rodosloviye/: no page errors
+  FAIL webkit: browser launch failed (Error: browserType.launch: Failed to launch webkit because executable doesn't exist at /does/not/exist)
+  FAIL coverage incomplete: 2/4 browser/route/viewport combinations measured
+
+[share-touch-target] 2 failure(s); no PASS
+  - webkit: browser launch failed (Error: browserType.launch: Failed to launch webkit because executable doesn't exist at /does/not/exist)
+  - coverage incomplete: 2/4 browser/route/viewport combinations measured
