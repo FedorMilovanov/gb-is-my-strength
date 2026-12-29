@@ -91,15 +91,15 @@ import SiteSectionsMenu from '@/components/article-pilots/_shared/SiteSectionsMe
                       srcset="../images/og-biografii-600w.webp 600w,
                               ../images/og-biografii-900w.webp 900w,
                               ../images/og-biografii.webp 1200w"
-                      sizes="(max-width: 720px) 100vw, min(1100px, 92vw)" />
+                      sizes="(max-width: 816px) calc(100vw - 56px), 760px" />
               <img src="../images/og-biografii.jpg"
                    alt="Старинная библиотека: открытая Библия с пером и свечой на массивном столе, ряды кожаных томов, витражное окно с крестом, мягкий свет"
                    width="1200" height="630"
                    decoding="async" loading="eager" fetchpriority="high" />
             </picture>
             <figcaption class="bio-library-cover__caption">
-              <span>Библиотека раздела</span>
-              <span>«Поминайте наставников ваших…» — Евр. 13:7</span>
+              <span class="bio-library-cover__label">Библиотека раздела</span>
+              <span class="bio-library-cover__quote">«Поминайте наставников ваших…» <cite class="bio-library-cover__ref">— Евр. 13:7</cite></span>
             </figcaption>
           </figure>
         </section>
@@ -114,14 +114,32 @@ import SiteSectionsMenu from '@/components/article-pilots/_shared/SiteSectionsMe
 </html>
 
 <style>
-.bio-library-cover{margin:var(--s-6,24px) 0 0;border:1px solid #574637;border-radius:14px;overflow:hidden;background:#2b2118;box-shadow:0 12px 36px -16px rgba(0,0,0,.45),0 2px 6px -2px rgba(0,0,0,.2)}
-.bio-library-cover picture{display:block}
+/* Native biography landing only: one coherent editorial column. */
+.h-hero-title{opacity:1;animation:none}
+.bio-library-cover{margin:1rem auto 0;max-width:760px}
+.bio-library-cover picture{display:block;border:1px solid #574637;border-radius:12px;overflow:hidden;background:#2b2118;box-shadow:0 6px 20px -12px rgba(0,0,0,.35)}
 .bio-library-cover img{display:block;width:100%;height:auto;aspect-ratio:1200/630;object-fit:contain}
-.bio-library-cover__caption{display:flex;flex-wrap:wrap;align-items:baseline;gap:.25rem 1rem;padding:.8rem 1rem;margin:0;font:normal .875rem/1.55 var(--font-serif,Georgia,serif);color:#f3efe7;text-align:start;background:#2b2118}
-.bio-library-cover__caption span{min-width:0;max-width:100%;color:inherit}
-.bio-library-cover__caption span:first-child{font-weight:600;color:#edc780}
-@media(max-width:480px){.bio-library-cover{border-radius:10px}.bio-library-cover__caption{flex-direction:column;gap:.25rem;padding:.7rem .85rem}}
-@media print{.bio-library-cover{break-inside:avoid;box-shadow:none;border-color:#bbb;background:#fff}.bio-library-cover__caption,.bio-library-cover__caption span:first-child{background:#fff;color:#111}}
+.bio-library-cover__caption{display:flex;flex-wrap:wrap;justify-content:center;align-items:baseline;gap:.35rem 1rem;padding:.7rem 0 0;margin:0;text-align:center;color:var(--h-ink);background:transparent}
+.bio-library-cover__label{font:600 .72rem/1.5 var(--f-ui,system-ui,sans-serif);letter-spacing:.07em;color:var(--h-accent);text-transform:uppercase}
+.bio-library-cover__quote{font:400 1rem/1.5 var(--f-serif,Georgia,serif);font-style:italic;min-width:0}
+.bio-library-cover__ref{font:500 .78rem/1.5 var(--f-ui,system-ui,sans-serif);font-style:normal;color:var(--h-muted);white-space:nowrap;margin-inline-start:.35em}
+@media screen{
+  .h-hero > nav,.h-hero-tagline,.h-hero-title,.h-hero-desc,.h-rule{max-width:760px;margin-inline:auto}
+  .h-hero-tagline{margin-bottom:.75rem}
+  .h-hero-title{font-size:clamp(2rem,4.4vw,3.3rem);line-height:1.18;margin-bottom:.75rem;white-space:normal}
+  .h-hero-desc{font:400 clamp(1rem,1.3vw,1.12rem)/1.7 var(--f-serif,Georgia,serif);color:var(--h-ink);hyphens:none;text-wrap:pretty}
+  .h-rule{margin-top:1rem}
+}
+@media screen and (max-width:600px){
+  .bio-library-cover picture{border-radius:9px}
+  .bio-library-cover__caption{flex-direction:column;align-items:center;gap:.3rem;padding-top:.6rem}
+  .bio-library-cover__quote{font-size:.94rem}
+}
+@media screen and (max-width:360px){
+  .bio-library-cover__quote{max-inline-size:calc(100vw - 120px);text-wrap:balance}
+  .bio-library-cover__ref{display:block;margin-inline-start:0}
+}
+@media print{.bio-library-cover{break-inside:avoid}.bio-library-cover picture{box-shadow:none;border-color:#bbb}.bio-library-cover__caption,.bio-library-cover__label,.bio-library-cover__quote,.bio-library-cover__ref{background:#fff;color:#111}}
 @media print {
   .bio-library-cover .bio-library-cover__caption {
     position: static;
