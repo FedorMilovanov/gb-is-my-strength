@@ -19,29 +19,12 @@ const source = fs.readFileSync(sourcePath, 'utf8');
 const result = await minify(source, {
   toplevel: true,
   ecma: 2022,
+  // Terser's default compression remains conservative: do not enable unsafe
+  // rewrites. Source-level arrow callbacks are explicit only where the
+  // original callback does not observe `this`, `arguments`, or `new.target`.
   compress: {
     toplevel: true,
-    passes: 10,
-    unsafe: true,
-    unsafe_math: true,
-    unsafe_comps: true,
-    unsafe_proto: true,
-    unsafe_regexp: true,
-    unsafe_undefined: true,
-    unsafe_arrows: true,
-    unsafe_methods: true,
-    booleans_as_integers: true,
-    keep_fargs: false,
-    hoist_funs: true,
-    hoist_props: true,
-    reduce_funcs: true,
-    reduce_vars: true,
-    side_effects: true,
-    sequences: true,
-    collapse_vars: true,
-    inline: 5,
-    ecma: 2022,
-    pure_getters: true
+    passes: 10
   },
   mangle: { toplevel: true },
   format: { semicolons: false }
