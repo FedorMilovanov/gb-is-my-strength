@@ -61,6 +61,7 @@
 | #2615 | `src/components/home/HomeMain.astro` | 1 (`/`) |
 | #2508 | `/hard-texts/*` | 7 |
 | #2507 | `/pastor-series/` | 1 |
+| Diotrophes Wave 10/12 | `/articles/diotrefy-nashego-vremeni/` (файл линии править нельзя, см. выше) |
 | #2509 | `/biografii/` | 1 |
 | #2536 | `src/components/rodosloviye/RodosloviyeBody.astro` | 1 |
 | #2622 | `src/components/article-pilots/hermenevtika/HermenevtikaBody.astro` | 1 |
@@ -97,7 +98,7 @@
 - прогон: `738/738`, JSON/MD-отчёт пишется в `reports/skip-link-browser-contract.{json,md}` (каталог в `.gitignore`);
 - скриншот кольца фокуса на `main` после активации ссылки (`/updates/`, 1440) — `outline: rgb(139,94,60) solid 2px`, визуально совпадает с существующим поведением ~100 маршрутов, поэтому новая правка стилей не вводилась.
 
-## §8. Раунд 91 — оболочки пилотных статей получили фокусируемый `main` (64 → 6)
+## §8. Раунд 91 — оболочки пилотных статей получили фокусируемый `main` (64 → 7)
 
 После слияния #2616 линия `SeriesArticleLayout` перестала быть занятой, но замер показал: правка самого лэйаута **не меняет ни одной страницы**. На 53 из 116 маршрутов `<main id="main-content">` рисует не лэйаут, а собственный компонент страницы (`*Body.astro`, `*MainShell.astro`, `*ArticlePage.astro` в `src/components/article-pilots/`), и он перекрывает лэйаут. Поэтому вместо ожидаемого падения до 13 остаток остался 64.
 
@@ -111,20 +112,21 @@
 
 Ни один файл не принадлежит открытой линии: проверено пересечением `gh pr list --json files`; единственное пересечение с #2622 — каталог `article-pilots/_shared/`, который не тронут.
 
-`DiotrophesDraft.astro` был в списке 38, но откатан: файл эксклюзивно принадлежит волне 10 (`diotrophes-wave10-product-draft.yml` — любая правка включает его «Enforce bounded Wave 10 diff», где все остальные файлы PR считаются неожиданными, то есть гейт падает от любого мультифайлового PR). Практической потери нет: `/articles/diotrefy-nashego-vremeni/` и так проходил контракт (его `main` рисует другой компонент), замер после отката — те же 6 остатков. `HomeMain.astro`, `HardTextsMain.astro`, `BiografiiMain.astro`, `RodosloviyeBody.astro`, `Baptizm3DBody.astro` не тронуты (линии #2615, #2508, #2509, #2536, #2626/WebGL).
+`DiotrophesDraft.astro` был в списке 38, но откатан: файл эксклюзивно принадлежит волне 10 — любая его правка включает в `diotrophes-wave10-product-draft.yml` шаг «Enforce bounded Wave 10 diff», который объявляет неожиданными все остальные файлы PR, то есть гейт краснеет от любого мультифайлового PR, включая этот. Цена отката — один маршрут: `/articles/diotrefy-nashego-vremeni/` (черновик волны 10, рисуется из `DiotrophesDraft.astro`) остаётся без `tabindex` и внесён в `LAYOUT_OWNERS` с этим владельцем, чтобы `SKIP-LANDMARK-02` не считал его бесхозным; локально проверено `14/14` на паре маршрутов. Итого после отката — 7 привязанных остатков. `HomeMain.astro`, `HardTextsMain.astro`, `BiografiiMain.astro`, `RodosloviyeBody.astro`, `Baptizm3DBody.astro` не тронуты (линии #2615, #2508, #2509, #2536, #2626/WebGL).
 
 Проверка (Chromium, production-like `dist`, 116 маршрутов × 1440/390):
-`{"routes":116,"checks":850,"passed":850,"failed":0,"landmarkGap":6}` — проверок стало больше (734 → 850), потому что 58 маршрутов больше не уходят в ветку «привязанный остаток», а проходят полный сценарий `Tab → Enter → Tab`.
+`{"routes":116,"checks":848,"passed":848,"failed":0,"landmarkGap":7}` — проверок стало больше (734 → 848), потому что 57 маршрутов больше не уходят в ветку «привязанный остаток», а проходят полный сценарий `Tab → Enter → Tab`.
 
-Остаток `landmarkGap` = 6, все привязаны к владельцам и остаются в `LAYOUT_OWNERS`:
+Остаток `landmarkGap` = 7, все привязаны к владельцам и остаются в `LAYOUT_OWNERS`:
 
 | владелец | маршрут |
 | --- | --- |
 | #2615 `HomeMain.astro` | `/` |
 | #2622 `HermenevtikaBody.astro` | `/articles/hermenevticheskaya-otsenka-hristotsentrichnoy-germenevtiki/` |
+| Diotrophes Wave 10/12 | `/articles/diotrefy-nashego-vremeni/` (файл линии править нельзя, см. выше) |
 | #2509 | `/biografii/` |
 | #2508 | `/hard-texts/` |
 | #2507 | `/pastor-series/` |
 | #2536 | `/rodosloviye/` |
 
-`LANDMARK_GAP_BASELINE` опущен 64 → 6; правило `^/articles/` из `LAYOUT_OWNERS` удалено (лэйаут больше не должен считаться должником). `validate:static-publication:light` — зелёный после разжатия двух маркеров Gill.
+`LANDMARK_GAP_BASELINE` опущен 64 → 7; правило `^/articles/` из `LAYOUT_OWNERS` удалено (лэйаут больше не должен считаться должником). `validate:static-publication:light` — зелёный после разжатия двух маркеров Gill.
