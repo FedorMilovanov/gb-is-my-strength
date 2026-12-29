@@ -29,7 +29,7 @@
 | `src/components/about/AboutPageChrome.astro`, `src/components/baptisty-rossii/*.astro` (13 файлов) | `tabindex="-1"` на `<main id="main-content">` |
 | `src/components/konfessii/KonfessiiPageChrome.astro` | добавлена ссылка «Перейти к содержимому» (единственная страница-каталог без неё) + `tabindex="-1"` на `main`; стиль скопирован локально, т.к. страница не подключает `css/site.css` |
 | `src/components/konfessii/russkij-baptizm/Baptizm3DBody.astro` | в режиме без WebGL ссылка переводится на видимую текстовую проекцию (`#nowebgl-fallback`, получил `tabindex="-1"`), а не на скрытый iframe |
-| `src/components/nagornaya/**/*PageChrome.astro` (8 файлов) | ссылка «← Вернуться на сайт» была 216×16 px — добавлен `py-3`, стало 216×40 px (WCAG 2.5.8 Target Size, минимум 24×24) |
+| `src/components/nagornaya/**/*PageChrome.astro` (8 файлов) | ссылка «← Вернуться на сайт» была 216×16 px; цель увеличена до 216×40 px без сдвига макета (`padding-block:12px; margin-block:-4px -12px`) — WCAG 2.5.8 Target Size, минимум 24×24 |
 
 Проверка после правки (тот же браузерный обход, 116 × 2):
 
@@ -64,6 +64,16 @@
 | #2622 | `src/components/article-pilots/hermenevtika/HermenevtikaBody.astro` | 1 |
 
 Однострочная правка для каждой — `tabindex="-1"` на `<main>`; после неё `SKIP-LANDMARK-01` можно опустить до нуля.
+
+### Гейты, которые пришлось разжать на один символ
+
+Три визуальных гейта сравнивали разметку буквально и падали от добавленного атрибута, а не от нарушения структуры:
+
+- `scripts/about-visual-parity-audit.js` — маркер `<main id="main-content">` и dist-проверка вложенности `article` в `main`;
+- `scripts/home-visual-parity-audit.js` — маркер `<main id="main-content" data-pagefind-body>`;
+- `scripts/konfessii-visual-parity-audit.js` — маркер `<main id="main-content" class="konfessii-main">`.
+
+Во всех трёх убран только закрывающий `>`, то есть проверка по-прежнему требует тот же маркер на том же элементе, но допускает дополнительные атрибуты. Структурный смысл не изменился.
 
 ## §5. Методическая находка: `.reveal` даёт ложный `color-contrast` в axe
 
