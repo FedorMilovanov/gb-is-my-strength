@@ -3,6 +3,21 @@ import type { SpatialCamera } from './spatialScene';
 type Size = { width: number; height: number };
 type Point = { x: number; y: number };
 
+export type AtlasView = { relief: boolean; yaw: number; tilt: number };
+
+// Only accept the camera data written by this view. History may also have
+// come from the original flat atlas, an older tab, or a previous release.
+export function readAtlasView(saved: unknown, preferFlat: boolean): AtlasView {
+  const view = saved as Partial<AtlasView> | null;
+  const yaw = view?.yaw, tilt = view?.tilt;
+  if (typeof view?.relief === 'boolean' &&
+      typeof yaw === 'number' && Number.isInteger(yaw) && Math.abs(yaw) <= 32 &&
+      typeof tilt === 'number' && Number.isInteger(tilt) && tilt >= 5 && tilt <= 35) {
+    return { relief: view.relief, yaw, tilt };
+  }
+  return { relief: !preferFlat, yaw: 0, tilt: 16 };
+}
+
 // Orthographic camera. Rotate around Y, then X. The drawing plane (z = 0)
 // carries the labels and links. The solid backs extend away from the reader.
 // Limited angles keep the text upright and the inverse well-conditioned.

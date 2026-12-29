@@ -66,7 +66,7 @@ import {
   type SpatialNavState,
   type SpatialStageMode,
 } from './spatialScene';
-import { atlasProjection } from './atlasProjection';
+import { atlasProjection, readAtlasView } from './atlasProjection';
 import './SpatialAtlasView.css';
 
 interface SpatialAtlasViewProps {
@@ -95,27 +95,31 @@ const MAX_CAMERA_ZOOM = 3.6;
 const FAR_ZOOM = 0.52;
 type Plate = { x: number; y: number; w: number; h: number };
 
-// Sweep the rounded profile along the projected depth vector. The straight
-// walls and circular corner bands meet at their exact tangents. Keep these
-// surfaces out of the hit tree, and leave the authored front face intact.
-function PlateSides({ box, radius, depth, back }: {
-  box: Plate; radius: number; depth: number; back: { x: number; y: number };
-}) {
+// Four nested slices share their profile and one camera vector. Turning
+// the atlas changes the parent only, never the geometry of every card.
+function PlateSides({ box, radius, depth }: { box: Plate; radius: number; depth: number }) {
   const { x, y, w, h } = box;
-  const dx = back.x * depth, dy = back.y * depth;
   const r = Math.min(radius, w / 2, h / 2);
   const profile = `M${x + r} ${y}h${w - 2*r}a${r} ${r} 0 0 1 ${r} ${r}v${h - 2*r}` +
     `a${r} ${r} 0 0 1 ${-r} ${r}h${2*r - w}a${r} ${r} 0 0 1 ${-r} ${-r}v${2*r - h}a${r} ${r} 0 0 1 ${r} ${-r}Z`;
-  const xx = dx < 0 ? x : x + w;
   return (
-    <g className="g09-relief" aria-hidden="true" pointerEvents="none">
-      <path d={profile} transform={`translate(${dx} ${dy})`} fill="url(#g09-bronze)" stroke="var(--genealogy-gold)" />
-      <path d={`M${x + r} ${y + h}h${w - 2*r}l${dx} ${dy}h${2*r - w}Z`} fill="url(#g09-bronze)" />
-      <path d={`M${xx} ${y + r}v${h - 2*r}l${dx} ${dy}v${2*r - h}Z`} fill="var(--genealogy-gold)" />
-      <path d={profile} transform={`translate(${dx * .54} ${dy * .54})`}
-        fill="url(#g09-bronze)" stroke="url(#g09-gold-grad)" strokeWidth=".85" />
+    <g className="g09-relief" aria-hidden="true" pointerEvents="none"
+      style={{ '--g09-depth': depth } as CSSProperties}>
+      <path d={profile} fill="url(#g09-bronze)" stroke="var(--genealogy-gold)" />
+      <path d={profile} fill="url(#g09-bronze)" />
+      <path d={profile} fill="url(#g09-bronze)" stroke="url(#g09-gold-grad)" strokeWidth=".85" />
+      <path d={profile} fill="url(#g09-bronze)" />
     </g>
   );
+}
+
+function showAngle(input: HTMLInputElement | null, degrees: number) {
+  if (!input) return;
+  const label = degrees + '°';
+  if (input.valueAsNumber !== degrees) input.valueAsNumber = degrees;
+  if (input.getAttribute('aria-valuetext') !== label) input.setAttribute('aria-valuetext', label);
+  const output = input.nextElementSibling;
+  if (output instanceof HTMLOutputElement && output.value !== label) output.value = label;
 }
 
 function StarPoint({ x, y, w, h, ink }: { x: number; y: number; w: number; h: number; ink: string }) {
@@ -124,9 +128,10 @@ function StarPoint({ x, y, w, h, ink }: { x: number; y: number; w: number; h: nu
   return (
     <g className="g09-star" transform={`translate(${x + w / 2},${y + h / 2})`}
       pointerEvents="none" aria-hidden="true">
-      <circle r={radius} fill="url(#g09-halo)" />
+      <circle r={radius * 1.25} fill="url(#g09-halo)" />
+      <circle className="g09-star-ring" r={radius * .88} fill="none" stroke={ink} strokeWidth="2" />
       <circle r={radius * 0.51} fill={ink} stroke="url(#g09-gold-grad)" strokeWidth="2" />
-      <circle r={radius * 0.22} fill="url(#g09-pearl)" />
+      <circle r={radius * 0.29} fill="url(#g09-pearl)" />
     </g>
   );
 }
@@ -308,6 +313,13 @@ export function SpatialAtlasView({
     const params = new URLSearchParams(window.location.search);
     return spatialEntryFromUrl(params, params.get('person'));
   });
+  const [pose, setPose] = useState(() => {
+    if (typeof window === 'undefined') return readAtlasView(null, true);
+    const connection = (navigator as Navigator & { connection?: { saveData?: boolean } }).connection;
+    const flat = Boolean(connection?.saveData) || window.matchMedia('(forced-colors: active)').matches;
+    return readAtlasView(window.history.state?.g09Spatial ? window.history.state.pose : null, flat);
+  });
+  const { relief, yaw, tilt } = pose;
   const navRef = useRef(nav);
   navRef.current = nav;
 
@@ -351,6 +363,7 @@ export function SpatialAtlasView({
       window.history.replaceState({
         g09Spatial: true,
         index: savedIndex,
+        pose,
         nav,
         camera: cameraRef.current,
       }, '', url.toString());
@@ -382,6 +395,7 @@ export function SpatialAtlasView({
     if (sameNavigation && !replaceNextHistoryEntryRef.current) {
       window.history.replaceState({
         ...currentState,
+        pose,
         nav,
         camera: cameraRef.current,
       }, '', url.toString());
@@ -392,10 +406,10 @@ export function SpatialAtlasView({
       : historyIndexRef.current + 1;
     if (replaceNextHistoryEntryRef.current) {
       replaceNextHistoryEntryRef.current = false;
-      window.history.replaceState({ g09Spatial: true, index: nextIndex, nav, camera: cameraRef.current }, '', url.toString());
+      window.history.replaceState({ g09Spatial: true, index: nextIndex, nav, pose, camera: cameraRef.current }, '', url.toString());
     } else {
       historyIndexRef.current = nextIndex;
-      window.history.pushState({ g09Spatial: true, index: nextIndex, nav, camera: cameraRef.current }, '', url.toString());
+      window.history.pushState({ g09Spatial: true, index: nextIndex, nav, pose, camera: cameraRef.current }, '', url.toString());
     }
   }, [nav.level, nav.clusterId, nav.extent, nav.activePersonId, onSelectPerson, persons]);
 
@@ -420,6 +434,7 @@ export function SpatialAtlasView({
           skipNextAutoFitRef.current = true;
           setCamera(saved.camera as SpatialCamera);
         }
+        if (saved.pose) setPose(readAtlasView(saved.pose, false));
         setNav(restoredNav);
         const person = restoredNav.level === 'l2' && restoredNav.activePersonId
           ? persons.find(item => item.id === restoredNav.activePersonId) ?? null
@@ -477,20 +492,27 @@ export function SpatialAtlasView({
     const saved = typeof window !== 'undefined' && window.history.state?.g09Spatial === true ? window.history.state.camera : null;
     return saved && Number.isFinite(saved.zoom) ? saved as SpatialCamera : { x: 460, y: 60, zoom: 0.64 };
   });
-  const [relief, setRelief] = useState(() => {
-    if (typeof window === 'undefined') return false;
-    const connection = (navigator as Navigator & { connection?: { saveData?: boolean } }).connection;
-    return !connection?.saveData && !window.matchMedia('(forced-colors: active)').matches;
-  });
-  const [yaw, setYaw] = useState(0);
-  const [tilt, setTilt] = useState(16);
   const view = useMemo(() => atlasProjection(relief ? yaw : 0, relief ? tilt : 0), [relief, yaw, tilt]);
   const cameraRef = useRef(camera);
+  const poseRef = useRef(pose);
+  const projectionRef = useRef(view);
+  const yawInput = useRef<HTMLInputElement>(null);
+  const tiltInput = useRef<HTMLInputElement>(null);
+  const sceneGroup = useRef<SVGGElement>(null);
+  const showPose = useCallback(() => {
+    const { back } = projectionRef.current;
+    const group = sceneGroup.current;
+    if (!group) return;
+    group.style.setProperty('--g09-dx', back.x.toFixed(5) + 'px');
+    group.style.setProperty('--g09-dy', back.y.toFixed(5) + 'px');
+    group.dataset.g09Light = back.x < 0 ? 'warm' : 'shade';
+    showAngle(yawInput.current, poseRef.current.yaw);
+    showAngle(tiltInput.current, poseRef.current.tilt);
+  }, []);
   const gestureFrame = useRef(0);
   const settleTimer = useRef(0);
   const zoomLabel = useRef<HTMLSpanElement>(null);
   const mapWindow = useRef<SVGPolygonElement>(null);
-  const sceneGroup = useRef<SVGGElement>(null);
   const cancelGesture = useCallback(() => {
     cancelAnimationFrame(gestureFrame.current);
     window.clearTimeout(settleTimer.current);
@@ -502,12 +524,25 @@ export function SpatialAtlasView({
     return cancelGesture;
   }, [camera, cancelGesture]);
 
+  useLayoutEffect(() => {
+    poseRef.current = pose;
+    projectionRef.current = view;
+    showPose();
+  }, [pose, view, showPose]);
+
   useEffect(() => {
     if (typeof window === 'undefined') return;
     const currentState = window.history.state;
     if (currentState?.g09Spatial !== true) return;
-    window.history.replaceState({ ...currentState, camera }, '', window.location.href);
-  }, [camera]);
+    const save = () => {
+      const current = window.history.state;
+      if (current?.g09Spatial !== true || current.index !== currentState.index) return;
+      window.history.replaceState({ ...current, camera: cameraRef.current, pose: poseRef.current }, '', window.location.href);
+    };
+    save();
+    window.addEventListener('pagehide', save);
+    return () => window.removeEventListener('pagehide', save);
+  }, [camera, pose, nav]);
 
   const stageMode: SpatialStageMode =
     stageSize.width < 680
@@ -1189,7 +1224,40 @@ export function SpatialAtlasView({
     if (!gestureFrame.current && !settleTimer.current) return;
     cancelGesture();
     setCamera(cameraRef.current);
+    setPose(poseRef.current);
   }, [cancelGesture]);
+
+  const schedulePaint = useCallback(() => {
+    window.clearTimeout(settleTimer.current);
+    settleTimer.current = window.setTimeout(commitGesture, 96);
+    if (gestureFrame.current) return;
+    gestureFrame.current = requestAnimationFrame(() => {
+      gestureFrame.current = 0;
+      const group = sceneGroup.current;
+      const svg = group?.ownerSVGElement;
+      if (!svg || !group) return;
+      const c = cameraRef.current;
+      group.getAnimations?.().forEach(animation => animation.cancel());
+      const projection = projectionRef.current;
+      if (poseRef.current !== pose) showPose();
+      group.setAttribute('transform', projection.transform(c, stageSize));
+      svg.dataset.g09CameraX = String(Math.round(c.x));
+      svg.dataset.g09CameraY = String(Math.round(c.y));
+      svg.dataset.g09CameraZoom = c.zoom.toFixed(3);
+      svg.dataset.g09Detail = c.zoom < FAR_ZOOM ? 'stars' : 'cards';
+      if (zoomLabel.current) zoomLabel.current.textContent = Math.round(c.zoom * 100) + '%';
+      const box = mapWindow.current;
+      if (box) box.setAttribute('points', projection.mapWindow(c, stageSize, minimapTransform));
+    });
+  }, [commitGesture, minimapTransform, stageSize, showPose, pose]);
+
+  const rotate = useCallback((turn: number, pitch: number) => {
+    const previous = poseRef.current;
+    if (!previous.relief || (previous.yaw === turn && previous.tilt === pitch)) return;
+    poseRef.current = { relief: true, yaw: turn, tilt: pitch };
+    projectionRef.current = atlasProjection(turn, pitch);
+    schedulePaint();
+  }, [schedulePaint]);
 
   const moveCamera = useCallback((update: (c: SpatialCamera) => SpatialCamera) => {
     const next = update(cameraRef.current);
@@ -1201,26 +1269,8 @@ export function SpatialAtlasView({
     next.y = Math.min(height - inset - sceneBounds.minY * next.zoom,
       Math.max(inset - sceneBounds.maxY * next.zoom, next.y));
     cameraRef.current = next;
-    window.clearTimeout(settleTimer.current);
-    settleTimer.current = window.setTimeout(commitGesture, 96);
-    if (gestureFrame.current) return;
-    gestureFrame.current = requestAnimationFrame(() => {
-      gestureFrame.current = 0;
-      const group = sceneGroup.current;
-      const svg = group?.ownerSVGElement;
-      if (!svg || !group) return;
-      const c = cameraRef.current;
-      group.getAnimations?.().forEach(animation => animation.cancel());
-      group.setAttribute('transform', view.transform(c, stageSize));
-      svg.dataset.g09CameraX = String(Math.round(c.x));
-      svg.dataset.g09CameraY = String(Math.round(c.y));
-      svg.dataset.g09CameraZoom = c.zoom.toFixed(3);
-      svg.dataset.g09Detail = c.zoom < FAR_ZOOM ? 'stars' : 'cards';
-      if (zoomLabel.current) zoomLabel.current.textContent = Math.round(c.zoom * 100) + '%';
-      const box = mapWindow.current;
-      if (box) box.setAttribute('points', view.mapWindow(c, stageSize, minimapTransform));
-    });
-  }, [commitGesture, minimapTransform, sceneBounds, stageSize, view]);
+    schedulePaint();
+  }, [schedulePaint, sceneBounds, stageSize]);
 
   // Touch coordinates stay in CSS pixels. Implicit capture keeps simple taps on
   // the original person. Only a drag or pinch suppresses the follow-up click.
@@ -1236,7 +1286,7 @@ export function SpatialAtlasView({
     if (!suppressTap.current && Math.hypot(dx, dy) < 6) return;
     suppressTap.current = true;
     points.set(e.pointerId, next);
-    const delta = view.unproject(dx, dy);
+    const delta = projectionRef.current.unproject(dx, dy);
     const other = [...points.values()].find(point => point !== next);
     if (!other) {
       moveCamera(curr => ({ ...curr, x: curr.x + delta.x, y: curr.y + delta.y }));
@@ -1244,7 +1294,7 @@ export function SpatialAtlasView({
     }
 
     const rect = e.currentTarget.getBoundingClientRect();
-    const { x: cx, y: cy } = view.screenPoint(
+    const { x: cx, y: cy } = projectionRef.current.screenPoint(
       (prev.x + other.x) / 2 - rect.left, (prev.y + other.y) / 2 - rect.top, stageSize,
     );
     const distance = (p: typeof next) => Math.max(12, Math.hypot(p.x - other.x, p.y - other.y));
@@ -1285,6 +1335,8 @@ export function SpatialAtlasView({
     if (e.pointerType === 'mouse' && e.button !== 0) return;
     if ((e.target as Element | null)?.closest?.('[data-spatial-hit]')) return;
     dragRef.current?.cleanup?.();
+    const orbit = relief && e.shiftKey;
+    const startPose = poseRef.current;
     const svgEl = e.currentTarget;
     try {
       svgEl.setPointerCapture(e.pointerId);
@@ -1304,7 +1356,13 @@ export function SpatialAtlasView({
       const dx = ev.clientX - dragState.startX;
       const dy = ev.clientY - dragState.startY;
       if (Math.abs(dx) > 3 || Math.abs(dy) > 3) dragState.moved = true;
-      const delta = view.unproject(dx, dy);
+      if (orbit) {
+        const turn = Math.max(-32, Math.min(32, Math.round(startPose.yaw + dx / 4)));
+        const pitch = Math.max(5, Math.min(35, Math.round(startPose.tilt - dy / 4)));
+        rotate(turn, pitch);
+        return;
+      }
+      const delta = projectionRef.current.unproject(dx, dy);
       moveCamera(curr => ({ ...curr, x: dragState.camX + delta.x, y: dragState.camY + delta.y }));
     };
     const endDrag = (ev: PointerEvent) => {
@@ -1329,7 +1387,7 @@ export function SpatialAtlasView({
       window.removeEventListener('pointercancel', endDrag);
     };
     dragRef.current = dragState;
-  }, [moveCamera, commitGesture, view]);
+  }, [moveCamera, commitGesture, view, relief, rotate]);
 
   // Mouse/pen already listen on window (including capture loss). Listening
   // to the same movement on the SVG as well doubled work on every drag.
@@ -1355,7 +1413,7 @@ export function SpatialAtlasView({
 
   const zoomAtPoint = useCallback((factor: number, clientX?: number, clientY?: number) => {
     const rect = stageRef.current?.getBoundingClientRect();
-    const { x: px, y: py } = view.screenPoint(
+    const { x: px, y: py } = projectionRef.current.screenPoint(
       clientX !== undefined && rect ? clientX - rect.left : stageSize.width / 2,
       clientY !== undefined && rect ? clientY - rect.top : stageSize.height / 2, stageSize,
     );
@@ -1576,8 +1634,9 @@ export function SpatialAtlasView({
   );
 
   const switchProjection = (next: boolean) => {
+    if (next === relief) return;
     commitGesture();
-    setRelief(next);
+    setPose({ ...poseRef.current, relief: next });
   };
   const projectionControls = (
     <div role="group" aria-label="Вид древа" className="g09-view">
@@ -1589,16 +1648,19 @@ export function SpatialAtlasView({
     <fieldset className="g09-angles">
       <legend>Ракурс</legend>
       <label>Поворот
-        <input type="range" min="-32" max="32" value={yaw} aria-valuetext={`${yaw}°`}
-          onChange={event => { commitGesture(); setYaw(event.currentTarget.valueAsNumber); }} />
+        <input type="range" min="-32" max="32" ref={yawInput} defaultValue={yaw} aria-valuetext={`${yaw}°`}
+          onInput={event => rotate(event.currentTarget.valueAsNumber, poseRef.current.tilt)}
+          onPointerUp={commitGesture} onBlur={commitGesture} onKeyUp={commitGesture} />
         <output>{yaw}°</output>
       </label>
       <label>Наклон
-        <input type="range" min="5" max="35" value={tilt} aria-valuetext={`${tilt}°`}
-          onChange={event => { commitGesture(); setTilt(event.currentTarget.valueAsNumber); }} />
+        <input type="range" min="5" max="35" ref={tiltInput} defaultValue={tilt} aria-valuetext={`${tilt}°`}
+          onInput={event => rotate(poseRef.current.yaw, event.currentTarget.valueAsNumber)}
+          onPointerUp={commitGesture} onBlur={commitGesture} onKeyUp={commitGesture} />
         <output>{tilt}°</output>
       </label>
-      <button type="button" className="g09-btn" onClick={() => { setYaw(0); setTilt(16); }}>Исходный ракурс</button>
+      <button type="button" className="g09-btn" onClick={() => { commitGesture(); setPose(readAtlasView(null, false)); }}>Исходный ракурс</button>
+      {stageMode === 'desktop' && <small>Для поворота удерживайте Shift и тяните за фон.</small>}
     </fieldset>
   );
   const zoomPercent = Math.round(camera.zoom * 100);
@@ -2346,7 +2408,7 @@ export function SpatialAtlasView({
                             }
                           }}
                         >
-                          {relief && <PlateSides box={anchor} radius={isCompactStage ? 12 : anchor.h / 2} back={view.back}
+                          {relief && <PlateSides box={anchor} radius={isCompactStage ? 12 : anchor.h / 2}
                             depth={centeredId === anchor.id ? 15 : 9} />}
                           <StarPoint x={anchor.x} y={anchor.y} w={anchor.w} h={anchor.h} ink={palette.ink} />
                           <rect
@@ -3121,7 +3183,7 @@ export function SpatialAtlasView({
                           }
                         }}
                       >
-                        {relief && <PlateSides box={son} radius={16} back={view.back}
+                        {relief && <PlateSides box={son} radius={16}
                           depth={centeredId === son.id ? 15 : 9} />}
                         <StarPoint x={son.x} y={son.y} w={son.w} h={son.h} ink={palette.ink} />
                         <rect
@@ -3521,7 +3583,7 @@ export function SpatialAtlasView({
                             }
                           }}
                         >
-                          {relief && <PlateSides box={item} radius={item.compactChip ? 10 : 13} back={view.back}
+                          {relief && <PlateSides box={item} radius={10}
                             depth={centeredId === item.person.id ? 15 : 9} />}
                           <StarPoint x={item.x} y={item.y} w={item.w} h={item.h} ink={palette.ink} />
                           <rect
@@ -3582,7 +3644,7 @@ export function SpatialAtlasView({
                           }
                         }}
                       >
-                        {relief && <PlateSides box={item} radius={item.compactChip ? 10 : 13} back={view.back}
+                        {relief && <PlateSides box={item} radius={13}
                           depth={centeredId === item.person.id ? 15 : 9} />}
                         <StarPoint x={item.x} y={item.y} w={item.w} h={item.h} ink={palette.ink} />
                         <rect
@@ -3818,7 +3880,7 @@ export function SpatialAtlasView({
                           }
                         }}
                       >
-                        {relief && <PlateSides box={card} radius={12} back={view.back}
+                        {relief && <PlateSides box={card} radius={12}
                           depth={centeredId === card.person.id ? 15 : 9} />}
                         <StarPoint x={card.x} y={card.y} w={card.w} h={card.h} ink={palette.ink} />
                         <rect

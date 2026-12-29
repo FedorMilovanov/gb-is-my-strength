@@ -2033,10 +2033,34 @@ async function assertSceneNavigator(page, baseUrl, label) {
   assert.equal(await project.locator('.g09-relief').count(), 0);
   assert.equal(await viewButton('2d').getAttribute('aria-pressed'), 'true');
   await page.screenshot({ path: path.join(REPORT_DIR, label + '-jacob-plane.png'), animations: 'disabled' });
+  await page.reload({ waitUntil: 'load' });
+  await waitForTreeLayout(page, mode);
+  await center('[data-g09-anchor="jacob"]');
+  assert.equal(await viewButton('2d').getAttribute('aria-pressed'), 'true', '2D choice lost on reload');
+  assert.equal(await currentCamera(), parked);
   await viewButton('3d').click();
   if (mobile) await page.locator('[data-g09-nav-toggle]').click();
   const turn = page.getByRole('slider', { name: /Поворот/ });
   const pitch = page.getByRole('slider', { name: /Наклон/ });
+  // Exercise an input burst without waiting for React between samples.
+  const burst = await turn.evaluate(async input => {
+    const group = document.querySelector('.g09-scene-camera');
+    const card = group.querySelector('[data-g09-anchor="jacob"] .g09-relief');
+    const map = document.querySelector('[data-g09-map-window]');
+    const before = [group.getAttribute('transform'), map.getAttribute('points')];
+    const old = card.outerHTML;
+    for (const degrees of [7, 16, -24]) {
+      input.valueAsNumber = degrees;
+      input.dispatchEvent(new Event('input', { bubbles: true }));
+    }
+    await new Promise(resolve => requestAnimationFrame(resolve));
+    return {
+      moved: before[0] !== group.getAttribute('transform'),
+      mapped: before[1] !== map.getAttribute('points'),
+      sameGeometry: old === card.outerHTML, readout: input.getAttribute('aria-valuetext'),
+    };
+  });
+  assert.deepEqual(burst, { moved: true, mapped: true, sameGeometry: true, readout: '-24°' });
   await turn.press('End');
   await pitch.press('End');
   assert.equal(await turn.inputValue(), '32');
@@ -2049,7 +2073,41 @@ async function assertSceneNavigator(page, baseUrl, label) {
   });
   assert.ok(matrix.b > 0 && matrix.a > matrix.d, 'camera rotation must change the actual projected plane');
   assert.equal(await currentCamera(), parked);
+  const depthOrigin = await page.locator('[data-g09-anchor="jacob"]').evaluate(group => {
+    const rear = group.querySelector('.g09-relief path').getScreenCTM();
+    const front = group.querySelector(':scope > rect').getScreenCTM();
+    return { x: rear.e - front.e, y: rear.f - front.f };
+  });
+  assert.ok(depthOrigin.x < -1 && depthOrigin.y > 1, 'rear face must move with the light and camera');
   await page.screenshot({ path: path.join(REPORT_DIR, label + '-jacob-relief.png'), animations: 'disabled' });
+  await page.reload({ waitUntil: 'load' });
+  await waitForTreeLayout(page, mode);
+  await center('[data-g09-anchor="jacob"]');
+  assert.deepEqual(await page.evaluate(() => history.state.pose), { relief: true, yaw: 32, tilt: 35 });
+  assert.equal(await currentCamera(), parked);
+  if (!mobile) {
+    const at = await page.locator('.g09-svg').evaluate(svg => {
+      const r = svg.getBoundingClientRect();
+      for (let x = r.left + 130; x < r.right - 20; x += 22) {
+        const y = r.top + 52;
+        const el = document.elementFromPoint(x, y);
+        if (el && svg.contains(el) && !el.closest('[data-spatial-hit]')) return { x, y };
+      }
+    });
+    assert.ok(at, 'empty stage area for Shift-drag');
+    await page.mouse.move(at.x, at.y);
+    await page.keyboard.down('Shift');
+    try {
+      await page.mouse.down();
+      await page.mouse.move(at.x - 100, at.y + 52, { steps: 6 });
+      await page.mouse.up();
+    } finally { await page.keyboard.up('Shift'); }
+    await page.waitForFunction(() => history.state.pose?.yaw === 7 && history.state.pose?.tilt === 22);
+    await center('[data-g09-anchor="jacob"]');
+    assert.equal(await currentCamera(), parked, 'Shift-drag must not pan');
+    assert.equal(await turn.inputValue(), '7');
+    assert.equal(await pitch.inputValue(), '22');
+  }
   if (mobile) await page.locator('[data-g09-nav-toggle]').click();
   await page.getByRole('button', { name: 'Исходный ракурс' }).click();
   if (mobile) await page.locator('[data-g09-nav-toggle]').click();
@@ -2903,6 +2961,7 @@ async function assertSpatialAtlasBrowserContract(browser, baseUrl, browserName =
         && history.state.camera.zoom < .52);
       const star = jacobNode.locator('.g09-star');
       assert.ok(await star.isVisible(), 'star must remain visible for Jacob');
+      await page.screenshot({ path: path.join(REPORT_DIR, shotPrefix + 'spatial-family-stars.png'), animations: 'disabled' });
       await jacobNode.click();
       await page.waitForFunction(() => document.querySelector('.g09-svg')?.dataset.g09Detail === 'cards'
         && document.querySelector('[data-g09-family-person="jacob"]')?.getAttribute('aria-current') === 'location');

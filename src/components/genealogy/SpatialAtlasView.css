@@ -332,6 +332,8 @@ html.dark .genealogy-app[data-genealogy-atlas-mode="spatial"] {
 /* Keep real SVG hit rectangles and relationships at every scale. The
    star projection is screen-only. Print always uses the labelled cards. */
 .g09-star { display: none; }
+.g09-star-ring { opacity: 0; }
+.g09-svg [data-g09-stop]:is(:focus-visible,:hover,[aria-current="location"]) .g09-star-ring { opacity: 1; }
 @media screen {
   .g09-svg[data-g09-detail="stars"] [data-g09-stop] > .g09-star { display: inline; }
   .g09-svg[data-g09-detail="stars"] [data-g09-stop] > .g09-star ~ * {
@@ -530,6 +532,22 @@ html.dark .genealogy-app[data-genealogy-atlas-mode="spatial"] {
   align-items: center;
 }
 .g09-angles output { text-align: right; }
+.g09-angles small { font-size: 12px; line-height: 1.45; color: var(--genealogy-muted); padding: 5px 2px 0; }
+@media (pointer:coarse) { .g09-angles small { display: none; } }
+/* The projected rear surface is shared by every plate at its own depth.
+   Keep the front and native hit geometry in the document plane. */
+.g09-relief path {
+  --slice: 1;
+  transform: translate(
+    calc(var(--g09-dx, 0px) * var(--g09-depth) * var(--slice)),
+    calc(var(--g09-dy, 0px) * var(--g09-depth) * var(--slice))
+  );
+}
+.g09-relief path:nth-child(2) { --slice: .75; }
+.g09-relief path:nth-child(3) { --slice: .5; }
+.g09-relief path:nth-child(4) { --slice: .25; }
+[data-g09-light="warm"] .g09-relief path:nth-child(2) { fill: var(--genealogy-gold); }
+[data-g09-light="shade"] .g09-relief path:nth-child(2) { fill: #73512c; }
 .g09-angles input {
   cursor: ew-resize;
   min-width: 0;
@@ -543,8 +561,14 @@ html.dark .genealogy-app[data-genealogy-atlas-mode="spatial"] {
   outline-offset: -2px;
 }
 .g09-svg[data-g09-detail="stars"] .g09-relief { display: none; }
-.g09-svg[data-g09-detail="cards"] .g09-relief ~ rect:first-of-type {
-  filter: drop-shadow(0 3px 4px rgba(27,18,8,.16));
+.g09-spatial[data-g09-projection="3d"] .g09-svg[data-g09-detail="cards"] [data-g09-stop] > .g09-star + rect {
+  filter: none;
+}
+.g09-svg[data-g09-detail="cards"] .g09-relief {
+  filter: drop-shadow(0 4px 4px rgba(34,21,6,.22));
+}
+html.dark .g09-svg[data-g09-detail="cards"] .g09-relief {
+  filter: drop-shadow(0 5px 5px rgba(0,0,0,.45));
 }
 .g09-portrait-nav {
   display: flex;

@@ -14,7 +14,7 @@ import {
   adaptPublishableGenealogy,
   adaptPublishableRelationEvidence,
 } from '../src/components/genealogy/publishableAdapter.mjs';
-import { atlasProjection } from '../src/components/genealogy/atlasProjection.ts';
+import { atlasProjection, readAtlasView } from '../src/components/genealogy/atlasProjection.ts';
 import { boxesOverlap } from '../src/components/genealogy/semanticGraph.ts';
 import {
   buildAbrahamFamilyScene,
@@ -233,6 +233,16 @@ for (const layoutMode of ['desktop', 'portrait', 'landscape']) {
       assert.ok(son.motherRelation, `${son.id} should retain its reviewed motherRelation for ${son.scriptureMother}`);
     }
   }
+}
+
+// Legacy history uses the environment preference. An explicit, valid
+// choice belongs to the current entry and survives a reload.
+const restored = { yaw: -17, tilt: 26, relief: false };
+assert.deepEqual(readAtlasView(restored, false), restored);
+assert.deepEqual(readAtlasView(undefined, true), { yaw: 0, tilt: 16, relief: false });
+for (const data of [null, {}, { ...restored, relief: 'true' }, { ...restored, yaw: NaN },
+  { ...restored, tilt: 0 }, { ...restored, yaw: 33 }, { ...restored, tilt: 35.5 }]) {
+  assert.deepEqual(readAtlasView(data, false), { yaw: 0, tilt: 16, relief: true });
 }
 
 // A single matrix must drive painting, inverse pointer coordinates and depth.
