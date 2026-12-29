@@ -248,13 +248,15 @@ async function auditMenuTabCycle(browser, origin, route) {
     const count = await page.locator(panel + ' :is(a[href],button,input,summary,[tabindex]):visible').count();
     assert(count > 1, route);
     const visited = new Set();
+    const trace = [];
     for (let i = 0; i < count + 8; i++) {
       await page.keyboard.press(i < count + 4 ? 'Tab' : 'Shift+Tab');
       const index = await page.locator(panel).evaluate(el => Array.from(el.querySelectorAll('*')).indexOf(document.activeElement));
       assert(index >= 0, route + ' menu lost focus at step ' + i);
       visited.add(index);
+      trace.push(index);
     }
-    assert.equal(visited.size, count, route + ' Tab must reach every menu control');
+    assert.equal(visited.size, count, route + ' Tab must reach every menu control, sequence ' + trace.join(', '));
     await page.keyboard.press('Escape');
     await page.waitForFunction(sel => {
       const button = document.querySelector(sel);
@@ -262,6 +264,19 @@ async function auditMenuTabCycle(browser, origin, route) {
         && !document.documentElement.hasAttribute('data-scroll-locked');
     }, trigger);
     if (nagornaya) await assertMenuStack(page, [], route + ' close');
+    if (route === '/biografii/') {
+      const kept = await page.evaluate(async () => {
+        document.querySelector('#hMobileMenuBtn').click();
+        const link = document.querySelectorAll('#hMobileNav a[href]')[1];
+        link.focus();
+        const focused = document.activeElement === link;
+        await new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve)));
+        return focused && document.activeElement === link;
+      });
+      assert.ok(kept, 'Opening frame must not steal focus from the second link');
+      await page.keyboard.press('Escape');
+      await page.waitForFunction(() => document.activeElement?.id === 'hMobileMenuBtn');
+    }
     if (route === '/') {
       // Search must release only the isolation it acquired. The closed
       // menu and a previously inert sibling must stay out of the tab order.
@@ -468,7 +483,7 @@ async function auditEditorNotes(page) {
     };
   });
   assert.ok(notes.lifted);
-  assert.deepEqual(notes.descriptions, ['Пояснение переводчика', 'Пояснение переводчика']);
+  assert.deepEqual(notes.descriptions, ['Пояснение переводчика к выражению «верно преподавали»', 'Пояснение переводчика к термину «импликация»']);
   assert.ok(notes.numbers.length > 100);
   assert.deepEqual(notes.numbers, notes.numbers.map((_, i) => i + 1));
   await page.evaluate(() => {

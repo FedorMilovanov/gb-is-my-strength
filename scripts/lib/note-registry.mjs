@@ -286,6 +286,7 @@ export function collectAndProjectHtml(inputHtml, route, options = {}) {
   // Registry order includes translator explanations. Only references take
   // a printed number. Neither counter participates in the stable note ID.
   let referenceNumber = 0;
+  const explanationNames = new Set();
   markers.forEach((marker, index) => {
     const ordinal = index + 1;
     const tips = directTooltipChildren(marker);
@@ -325,9 +326,17 @@ export function collectAndProjectHtml(inputHtml, route, options = {}) {
     const endnoteId = `note-end-${id}`;
     const explanation = classSet(marker).has('fn-marker--dove');
     const visibleOrdinal = explanation ? null : ++referenceNumber;
+    const authoredLabel = String(marker.attrs['aria-label'] || '').trim();
     const markerLabel = explanation
-      ? (classSet(marker).has('fn-trans') ? 'Пояснение переводчика' : 'Пояснение к тексту')
+      ? (/^Пояснение(?:\s|$)/u.test(authoredLabel) ? authoredLabel
+        : classSet(marker).has('fn-trans') ? 'Пояснение переводчика' : 'Пояснение к тексту')
       : accessibleMarkerLabel(marker, visibleOrdinal);
+    if (explanation) {
+      if (explanationNames.has(markerLabel)) {
+        errors.push(`${normalizeRoute(route)}: repeated explanation label; name the explained term on marker ${ordinal}`);
+      }
+      explanationNames.add(markerLabel);
+    }
     // WCAG 2.5.3 (Label in Name): the printed ordinal *is* the marker's visible
     // label, so it has to agree with the accessible name and with the generated
     // endnote list. Manuscript digits are a book artefact - the same chapter can

@@ -206,6 +206,10 @@ assert.match(mixed.html, /gb-note-endnotes__ordinal">Пояснение\.</);
 assert.equal(collectAndProjectHtml(mixed.html, route).html, mixed.html);
 const ambiguous = collectAndProjectHtml(mixed.html.replace('Пояснение переводчика', 'Источник даты'), route);
 assert.match(ambiguous.errors.join(), /mixes explanation/);
+const repeated = mixed.html.replace('Пояснение к тексту', 'Пояснение переводчика');
+assert.match(collectAndProjectHtml(repeated, route).errors.join(), /repeated explanation label/);
+const specific = mixed.html.replace('Пояснение переводчика', 'Пояснение переводчика к слову «Мир»');
+assert.equal(collectAndProjectHtml(specific, route).html, specific);
 
 const schema = JSON.parse(fs.readFileSync(path.join(ROOT, 'data', 'note-registry.schema.json'), 'utf8'));assert.equal(schema.properties.schemaVersion.const, 2);
 assert.equal(schema.properties.interactionOwner.const, 'article-inline-tooltip');
