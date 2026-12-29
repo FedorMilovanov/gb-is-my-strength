@@ -135,6 +135,32 @@ const sitemapLastmodBadFormat = validatePolicyShape(route, {
 });
 assert.ok(sitemapLastmodBadFormat.some((problem) => problem.includes('ISO-8601')));
 
+for (const invalidDate of [
+  '2026-02-30T00:00:00Z',
+  '2026-04-31T00:00:00Z',
+  '2025-02-29T00:00:00Z',
+  '2026-13-01T00:00:00Z',
+  '2026-00-10T00:00:00Z',
+]) {
+  const invalid = validatePolicyShape(route, {
+    ...sitemapOnlyPolicy,
+    sitemapLastmod: invalidDate,
+  });
+  assert.ok(invalid.some((problem) => problem.includes('ISO-8601')), `must reject impossible date ${invalidDate}`);
+}
+
+for (const validDate of [
+  '2024-02-29T00:00:00Z',
+  '2026-12-11T00:00:00+03:00',
+  '0000-02-29T00:00:00Z',
+]) {
+  const valid = validatePolicyShape(route, {
+    ...sitemapOnlyPolicy,
+    sitemapLastmod: validDate,
+  });
+  assert.ok(!valid.some((problem) => problem.includes('sitemapLastmod must be')), `must accept valid date ${validDate}`);
+}
+
 const sitemapLastmodWrongOwner = validatePolicyShape(route, {
   ...policy,
   sitemapLastmod: '2026-12-11T00:00:00+03:00',
