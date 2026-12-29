@@ -57,7 +57,7 @@
 
 | линия | файл | маршрутов |
 | --- | --- | --- |
-| #2616 | `src/layouts/SeriesArticleLayout.astro` (`<main id="main-content">` без `tabindex`) | 51 `/articles/*` |
+| #2616 | `src/layouts/SeriesArticleLayout.astro` (`<main id="main-content">` без `tabindex`) — PR смержен 2026-12-29, но `tabindex` в нём так и не появился (проверено на `main` `63c832e9`) | 51 `/articles/*` |
 | #2615 | `src/components/home/HomeMain.astro` | 1 (`/`) |
 | #2508 | `/hard-texts/*` | 7 |
 | #2507 | `/pastor-series/` | 1 |
