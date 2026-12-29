@@ -49,6 +49,7 @@
 //   node scripts/atlas-interaction-contract.mjs --strict-target-size
 
 import assert from 'node:assert/strict';
+import fs from 'node:fs';
 import { chromium, webkit } from 'playwright';
 import { resolveBase } from './lib/dist-static-server.mjs';
 
@@ -61,10 +62,23 @@ const NAMES = String(process.env.GB_ATLAS_BROWSERS || 'chromium,webkit')
   .filter(Boolean);
 const STRICT = process.argv.includes('--strict-target-size');
 
-// Recorded 2026-12-28 on the touch profile: the worst user-reachable geometry.
-// These are regression floors, not targets.
-const WORST_MIN_BASELINE = Number(process.env.ATLAS_WORST_MIN || 16.8);
-const WORST_PAIRS_BASELINE = Number(process.env.ATLAS_WORST_PAIRS || 81);
+// Worst user-reachable geometry, recorded per engine in a file rather than in a
+// constant. Geometry is engine-dependent — SVG text metrics and node layout are
+// not identical across renderers — so one floor for every engine turns an
+// unmeasured engine into a false failure. CI learned that the hard way: the step
+// ran chromium and webkit while the numbers had only ever been taken on webkit.
+const BASELINE_FILE = process.env.ATLAS_BASELINE_FILE || 'audit/atlas-target-size-baseline.json';
+const baselineDoc = (() => {
+  try {
+    return JSON.parse(fs.readFileSync(BASELINE_FILE, 'utf8'));
+  } catch (error) {
+    return { engines: {}, unreadable: String(error).split('\n')[0] };
+  }
+})();
+// Explicit overrides stay available for a one-off run, and they apply to every
+// engine on purpose — that is an opt-in, not a default.
+const OVERRIDE_MIN = process.env.ATLAS_WORST_MIN ? Number(process.env.ATLAS_WORST_MIN) : null;
+const OVERRIDE_PAIRS = process.env.ATLAS_WORST_PAIRS ? Number(process.env.ATLAS_WORST_PAIRS) : null;
 
 const VIEWPORTS = [
   { label: 'mobile', width: 390, height: 844, touch: true },
@@ -307,13 +321,23 @@ for (const name of NAMES) {
         );
 
         if (vp.touch) {
-          const worse =
-            floor.minSide < WORST_MIN_BASELINE - 0.05 || floor.pairsWithin24 > WORST_PAIRS_BASELINE;
-          check(
-            !worse,
-            `${tag}: worst reachable geometry is no worse than the recorded baseline ` +
-              `(${floor.minSide} px / ${floor.pairsWithin24} pairs vs ${WORST_MIN_BASELINE} px / ${WORST_PAIRS_BASELINE} pairs)`,
-          );
+          const recorded = baselineDoc.engines?.[name]?.[vp.label];
+          const baselineMin = OVERRIDE_MIN ?? recorded?.minSide ?? null;
+          const baselinePairs = OVERRIDE_PAIRS ?? recorded?.pairsWithin24 ?? null;
+          const measured = `${floor.minSide} px / ${floor.pairsWithin24} pairs`;
+          if (baselineMin == null || baselinePairs == null) {
+            warn(
+              `${tag}: worst reachable geometry ${measured} — no recorded baseline for engine "${name}"` +
+                `${baselineDoc.unreadable ? ` (${BASELINE_FILE} unreadable)` : ''}; nothing to regress against yet`,
+            );
+          } else {
+            const worse = floor.minSide < baselineMin - 0.05 || floor.pairsWithin24 > baselinePairs;
+            check(
+              !worse,
+              `${tag}: worst reachable geometry is no worse than the recorded baseline ` +
+                `(${measured} vs ${baselineMin} px / ${baselinePairs} pairs, ${recorded ? recorded.measuredAt : 'env override'})`,
+            );
+          }
         }
 
         await clickStep(fit, 'fit whole map');

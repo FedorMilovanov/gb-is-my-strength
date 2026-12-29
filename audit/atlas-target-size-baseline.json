@@ -1,0 +1,22 @@
+{
+  "$comment": [
+    "Worst user-reachable atlas geometry, measured per engine. The geometry is",
+    "engine-dependent (SVG text metrics and node layout differ), so a single number",
+    "for every engine is a false gate: an engine that was never measured would fail",
+    "against a floor taken from another engine's rendering.",
+    "An engine missing from this file is not a failure — the contract reports its",
+    "measurement as a warning and says the baseline has not been taken. Add an",
+    "entry only from a run you actually did on that engine."
+  ],
+  "route": "/map/",
+  "engines": {
+    "webkit": {
+      "mobile": {
+        "minSide": 16.8,
+        "pairsWithin24": 81,
+        "measuredAt": "2026-12-28",
+        "note": "zoom-out floor at view.w 850, COMPACT_WORLD.max"
+      }
+    }
+  }
+}

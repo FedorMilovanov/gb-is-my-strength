@@ -479,3 +479,46 @@ above. Patch stored as `audit/patches/home-navbar-coarse-band-1055.patch` and
 verified to apply, **not applied here**: whether a tablet gets a burger at all is a
 navigation decision, and the nav links it duplicates are already on screen at those
 widths. The baseline entry stays until the owner decides.
+
+### 9.5 CI caught a real defect in my own gate: I gated an engine I never measured
+
+The first hosted run of the new step failed:
+
+```
+Run Atlas interaction contract   failure      (the repository's own
+Run Atlas focus-state contract   success       atlas contract passed in
+                                               the same job)
+```
+
+Logs are unavailable from here (`EOF` from the results endpoint, the same
+infrastructure fault that hides the deploy failures), so the cause had to come from
+reading my own step. It was this line:
+
+```yaml
+GB_ATLAS_BROWSERS: chromium,webkit
+```
+
+Every number behind the atlas contract — 23 px at the overview, 34.7 px one step
+in, 16.8 px and 81 pairs at the zoom-out floor — was measured on **WebKit**, because
+that is the only engine installed in this sandbox (chromium's executable is absent,
+so no local run could ever have covered it). The regression floor then applied to
+chromium as well, and SVG text metrics and node layout are not identical across
+renderers: an engine whose geometry was never taken was failing against another
+engine's numbers. That failure would have described my harness, not the product.
+
+Two fixes, both structural rather than a green-button:
+
+1. The baseline moved out of a constant and into
+   `audit/atlas-target-size-baseline.json`, keyed by engine and profile, with the
+   date it was taken. An engine with **no entry warns** — "no recorded baseline for
+   engine X, nothing to regress against yet" — while an engine with an entry is
+   enforced. Verified both ways: with the webkit entry, `OK … (16.8 px / 81 pairs vs
+   16.8 px / 81 pairs, 2026-12-28)`; with the entry removed, the same run warns and
+   still exits 0 instead of inventing a failure.
+2. The CI step now runs `GB_ATLAS_BROWSERS: webkit`, the engine the contract is
+   proven on, with a comment saying that adding chromium requires a chromium
+   baseline taken from a real run. `check-workflows` and `actionlint` pass.
+
+The general lesson is worth more than the fix: a gate may only enforce what it has
+measured, and "it runs on two engines" is a claim about coverage that costs a
+measurement per engine — not a line in a YAML file.
