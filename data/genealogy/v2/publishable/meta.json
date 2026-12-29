@@ -16,31 +16,33 @@
     "parents": "explicit father/mother first; children[] supplements only missing non-conflicting same-role links",
     "spouses": "reciprocal curated v1 assertions only",
     "annotations": "qualify projected relations; legal/non-biological relation remains distinct from biological parent",
-    "relationEvidence": "curated topology remains source-derived with directScripture=null until relation-level refs are editorially reviewed",
+    "relationEvidence": "curated topology is either independently corroborated against pinned TIPNR structure, explicitly editorially reviewed with refs, or remains relation-level-review-pending; structural corroboration keeps directScripture=null",
     "textualAssertions": "Gospel occurrence adjacency is text-only; it never creates or upgrades a family relation",
     "rawGraph": "TIPNR-only persons and raw TIPNR-only edges are excluded"
   },
   "counts": {
     "persons": 154,
-    "relations": 181,
-    "parentRelations": 171,
-    "spouseRelations": 9,
+    "relations": 179,
+    "parentRelations": 168,
+    "spouseRelations": 10,
     "legalParentRelations": 1,
-    "relationEvidenceReviewed": 2,
-    "relationEvidencePending": 179,
-    "directScriptureRelations": 1,
+    "relationEvidenceReviewed": 9,
+    "relationEvidenceCorroborated": 170,
+    "relationEvidencePending": 0,
+    "directScriptureRelations": 8,
     "gospelSequences": 2,
     "gospelOccurrences": 118,
     "textualAssertions": 116,
-    "textualAssertionsMatchedRelations": 114,
-    "textualAssertionsWithoutRelations": 2,
-    "textualAssertionsReviewedCrosswalks": 2
+    "textualAssertionsMatchedRelations": 113,
+    "textualAssertionsWithoutRelations": 3,
+    "textualAssertionsReviewedCrosswalks": 7
   },
   "sourceHashes": {
-    "curatedV1": "b66da575abe6a34189d8ae192b30e4e4934210c5cd51c046c12c5c28de9e1d85",
+    "curatedV1": "ba34d68f68e3384f1edcfb9bd67ff3fc10a31d77f9f767cae4bc13a7369f57ad",
     "v2Persons": "b24cc8252592a5cd13a6c617d65a9d83bfa799ab42d87b9c97f7446fd3dc59dc",
+    "v2Edges": "3d6ce6c935b05cd63137488362e7cc5cdf4d966b2711959fd8cfe943f64c8340",
     "v2GospelSequences": "f9f65044a77bdb01dabc7059379aa4c75a8ea1c223be15455d542ca697bdfd91",
-    "v2EdgeAnnotations": "1facaeea2a5ddafe11b7019763b6a8482fc714d83b9d61d369d1e699d722a54d",
+    "v2EdgeAnnotations": "c47f0f6fb80df85a59955fae084e382d89851a75f47ce218d09567af064bf340",
     "v2Meta": "9ca808477decc57d7cb3a1526a39ff540978e3800076d5b1e392869ec5fbb551"
   },
   "diagnostics": {
@@ -446,11 +448,6 @@
       }
     ],
     "asymmetricSpouses": [
-      {
-        "leftV1Id": "jochebed",
-        "rightV1Id": "amram",
-        "action": "omitted"
-      },
       {
         "leftV1Id": "tamar",
         "rightV1Id": "judah",

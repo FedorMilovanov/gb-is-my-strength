@@ -29,7 +29,7 @@
         "to": "isaac--gen-17-19",
         "role": "father",
         "authority": "curated-v1-explicit-field",
-        "evidenceStatus": "relation-level-review-pending",
+        "evidenceStatus": "structured-source-corroborated",
         "directScripture": null
       }
     },
@@ -55,7 +55,7 @@
         "to": "israel--gen-25-26",
         "role": "father",
         "authority": "curated-v1-explicit-field",
-        "evidenceStatus": "relation-level-review-pending",
+        "evidenceStatus": "structured-source-corroborated",
         "directScripture": null
       }
     },
@@ -81,7 +81,7 @@
         "to": "judah--gen-29-35",
         "role": "father",
         "authority": "curated-v1-explicit-field",
-        "evidenceStatus": "relation-level-review-pending",
+        "evidenceStatus": "structured-source-corroborated",
         "directScripture": null
       }
     },
@@ -107,7 +107,7 @@
         "to": "perez--gen-38-29",
         "role": "father",
         "authority": "curated-v1-explicit-field",
-        "evidenceStatus": "relation-level-review-pending",
+        "evidenceStatus": "structured-source-corroborated",
         "directScripture": null
       }
     },
@@ -133,7 +133,7 @@
         "to": "hezron--gen-46-12",
         "role": "father",
         "authority": "curated-v1-explicit-field",
-        "evidenceStatus": "relation-level-review-pending",
+        "evidenceStatus": "structured-source-corroborated",
         "directScripture": null
       }
     },
@@ -159,7 +159,7 @@
         "to": "ram--rut-4-19",
         "role": "father",
         "authority": "curated-v1-explicit-field",
-        "evidenceStatus": "relation-level-review-pending",
+        "evidenceStatus": "structured-source-corroborated",
         "directScripture": null
       }
     },
@@ -185,7 +185,7 @@
         "to": "amminadab--exo-6-23",
         "role": "father",
         "authority": "curated-v1-explicit-field",
-        "evidenceStatus": "relation-level-review-pending",
+        "evidenceStatus": "structured-source-corroborated",
         "directScripture": null
       }
     },
@@ -211,7 +211,7 @@
         "to": "nahshon--exo-6-23",
         "role": "father",
         "authority": "curated-v1-explicit-field",
-        "evidenceStatus": "relation-level-review-pending",
+        "evidenceStatus": "structured-source-corroborated",
         "directScripture": null
       }
     },
@@ -237,7 +237,7 @@
         "to": "salmon--rut-4-20",
         "role": "father",
         "authority": "curated-v1-explicit-field",
-        "evidenceStatus": "relation-level-review-pending",
+        "evidenceStatus": "structured-source-corroborated",
         "directScripture": null
       }
     },
@@ -263,7 +263,7 @@
         "to": "boaz--rut-2-1",
         "role": "father",
         "authority": "curated-v1-explicit-field",
-        "evidenceStatus": "relation-level-review-pending",
+        "evidenceStatus": "structured-source-corroborated",
         "directScripture": null
       }
     },
@@ -289,7 +289,7 @@
         "to": "obed--rut-4-17",
         "role": "father",
         "authority": "curated-v1-explicit-field",
-        "evidenceStatus": "relation-level-review-pending",
+        "evidenceStatus": "structured-source-corroborated",
         "directScripture": null
       }
     },
@@ -315,7 +315,7 @@
         "to": "jesse--rut-4-17",
         "role": "father",
         "authority": "curated-v1-explicit-field",
-        "evidenceStatus": "relation-level-review-pending",
+        "evidenceStatus": "structured-source-corroborated",
         "directScripture": null
       }
     },
@@ -341,7 +341,7 @@
         "to": "david--rut-4-17",
         "role": "father",
         "authority": "curated-v1-explicit-field",
-        "evidenceStatus": "relation-level-review-pending",
+        "evidenceStatus": "structured-source-corroborated",
         "directScripture": null
       }
     },
@@ -367,7 +367,7 @@
         "to": "solomon--2sa-5-14",
         "role": "father",
         "authority": "curated-v1-explicit-field",
-        "evidenceStatus": "relation-level-review-pending",
+        "evidenceStatus": "structured-source-corroborated",
         "directScripture": null
       }
     },
@@ -393,7 +393,7 @@
         "to": "rehoboam--1ki-11-43",
         "role": "father",
         "authority": "curated-v1-explicit-field",
-        "evidenceStatus": "relation-level-review-pending",
+        "evidenceStatus": "structured-source-corroborated",
         "directScripture": null
       }
     },
@@ -419,7 +419,7 @@
         "to": "abijah--1ki-14-31",
         "role": "father",
         "authority": "curated-v1-explicit-field",
-        "evidenceStatus": "relation-level-review-pending",
+        "evidenceStatus": "structured-source-corroborated",
         "directScripture": null
       }
     },
@@ -445,7 +445,7 @@
         "to": "asa--1ki-15-8",
         "role": "father",
         "authority": "curated-v1-explicit-field",
-        "evidenceStatus": "relation-level-review-pending",
+        "evidenceStatus": "structured-source-corroborated",
         "directScripture": null
       }
     },
@@ -471,7 +471,7 @@
         "to": "jehoshaphat--1ki-15-24",
         "role": "father",
         "authority": "curated-v1-explicit-field",
-        "evidenceStatus": "relation-level-review-pending",
+        "evidenceStatus": "structured-source-corroborated",
         "directScripture": null
       }
     },
@@ -497,8 +497,8 @@
         "to": "joram--2ki-1-17",
         "role": "father",
         "authority": "curated-v1-explicit-field",
-        "evidenceStatus": "relation-level-review-pending",
-        "directScripture": null
+        "evidenceStatus": "editorially-reviewed",
+        "directScripture": true
       }
     },
     {
@@ -516,14 +516,14 @@
       "fromPersonId": "joram--2ki-1-17",
       "toPersonId": "uzziah--2ki-14-21",
       "relationCrosswalk": {
-        "status": "matched-publishable-relation",
-        "relationKey": "parent:joram--2ki-1-17->uzziah--2ki-14-21:father",
-        "kind": "parent",
-        "from": "joram--2ki-1-17",
-        "to": "uzziah--2ki-14-21",
-        "role": "father",
-        "authority": "curated-v1-explicit-field",
-        "evidenceStatus": "relation-level-review-pending",
+        "status": "no-publishable-relation",
+        "relationKey": null,
+        "kind": null,
+        "from": null,
+        "to": null,
+        "role": null,
+        "authority": null,
+        "evidenceStatus": null,
         "directScripture": null
       }
     },
@@ -549,7 +549,7 @@
         "to": "jotham--2ki-15-5",
         "role": "father",
         "authority": "curated-v1-explicit-field",
-        "evidenceStatus": "relation-level-review-pending",
+        "evidenceStatus": "structured-source-corroborated",
         "directScripture": null
       }
     },
@@ -575,7 +575,7 @@
         "to": "ahaz--2ki-15-38",
         "role": "father",
         "authority": "curated-v1-explicit-field",
-        "evidenceStatus": "relation-level-review-pending",
+        "evidenceStatus": "structured-source-corroborated",
         "directScripture": null
       }
     },
@@ -601,7 +601,7 @@
         "to": "hezekiah--2ki-16-20",
         "role": "father",
         "authority": "curated-v1-explicit-field",
-        "evidenceStatus": "relation-level-review-pending",
+        "evidenceStatus": "structured-source-corroborated",
         "directScripture": null
       }
     },
@@ -627,7 +627,7 @@
         "to": "manasseh--2ki-20-21",
         "role": "father",
         "authority": "curated-v1-explicit-field",
-        "evidenceStatus": "relation-level-review-pending",
+        "evidenceStatus": "structured-source-corroborated",
         "directScripture": null
       }
     },
@@ -653,7 +653,7 @@
         "to": "amon--2ki-21-18",
         "role": "father",
         "authority": "curated-v1-explicit-field",
-        "evidenceStatus": "relation-level-review-pending",
+        "evidenceStatus": "structured-source-corroborated",
         "directScripture": null
       }
     },
@@ -679,7 +679,7 @@
         "to": "josiah--1ki-13-2",
         "role": "father",
         "authority": "curated-v1-explicit-field",
-        "evidenceStatus": "relation-level-review-pending",
+        "evidenceStatus": "structured-source-corroborated",
         "directScripture": null
       }
     },
@@ -705,7 +705,7 @@
         "to": "jehoiakim--2ki-23-34",
         "role": "father",
         "authority": "curated-v1-explicit-field",
-        "evidenceStatus": "relation-level-review-pending",
+        "evidenceStatus": "structured-source-corroborated",
         "directScripture": null
       }
     },
@@ -731,7 +731,7 @@
         "to": "jehoiachin--2ki-24-6",
         "role": "father",
         "authority": "curated-v1-explicit-field",
-        "evidenceStatus": "relation-level-review-pending",
+        "evidenceStatus": "structured-source-corroborated",
         "directScripture": null
       }
     },
@@ -757,7 +757,7 @@
         "to": "shealtiel--1ch-3-17",
         "role": "father",
         "authority": "curated-v1-explicit-field",
-        "evidenceStatus": "relation-level-review-pending",
+        "evidenceStatus": "structured-source-corroborated",
         "directScripture": null
       }
     },
@@ -783,8 +783,8 @@
         "to": "zerubbabel--1ch-3-19",
         "role": "father",
         "authority": "curated-v1-explicit-field",
-        "evidenceStatus": "relation-level-review-pending",
-        "directScripture": null
+        "evidenceStatus": "editorially-reviewed",
+        "directScripture": true
       }
     },
     {
@@ -809,8 +809,8 @@
         "to": "abihud--1ch-8-3",
         "role": "father",
         "authority": "curated-v1-explicit-field",
-        "evidenceStatus": "relation-level-review-pending",
-        "directScripture": null
+        "evidenceStatus": "editorially-reviewed",
+        "directScripture": true
       }
     },
     {
@@ -835,8 +835,8 @@
         "to": "eliakim--mat-1-13",
         "role": "father",
         "authority": "curated-v1-explicit-field",
-        "evidenceStatus": "relation-level-review-pending",
-        "directScripture": null
+        "evidenceStatus": "editorially-reviewed",
+        "directScripture": true
       }
     },
     {
@@ -861,7 +861,7 @@
         "to": "azor--mat-1-13",
         "role": "father",
         "authority": "curated-v1-explicit-field",
-        "evidenceStatus": "relation-level-review-pending",
+        "evidenceStatus": "structured-source-corroborated",
         "directScripture": null
       }
     },
@@ -887,7 +887,7 @@
         "to": "zadok--mat-1-14",
         "role": "father",
         "authority": "curated-v1-explicit-field",
-        "evidenceStatus": "relation-level-review-pending",
+        "evidenceStatus": "structured-source-corroborated",
         "directScripture": null
       }
     },
@@ -913,7 +913,7 @@
         "to": "achim--mat-1-14",
         "role": "father",
         "authority": "curated-v1-explicit-field",
-        "evidenceStatus": "relation-level-review-pending",
+        "evidenceStatus": "structured-source-corroborated",
         "directScripture": null
       }
     },
@@ -939,7 +939,7 @@
         "to": "eliud--mat-1-14",
         "role": "father",
         "authority": "curated-v1-explicit-field",
-        "evidenceStatus": "relation-level-review-pending",
+        "evidenceStatus": "structured-source-corroborated",
         "directScripture": null
       }
     },
@@ -965,7 +965,7 @@
         "to": "eleazar--mat-1-15",
         "role": "father",
         "authority": "curated-v1-explicit-field",
-        "evidenceStatus": "relation-level-review-pending",
+        "evidenceStatus": "structured-source-corroborated",
         "directScripture": null
       }
     },
@@ -991,7 +991,7 @@
         "to": "matthan--mat-1-15",
         "role": "father",
         "authority": "curated-v1-explicit-field",
-        "evidenceStatus": "relation-level-review-pending",
+        "evidenceStatus": "structured-source-corroborated",
         "directScripture": null
       }
     },
@@ -1017,8 +1017,8 @@
         "to": "jacob--mat-1-15",
         "role": "father",
         "authority": "curated-v1-explicit-field",
-        "evidenceStatus": "relation-level-review-pending",
-        "directScripture": null
+        "evidenceStatus": "editorially-reviewed",
+        "directScripture": true
       }
     },
     {
@@ -1043,7 +1043,7 @@
         "to": "joseph--mat-1-16",
         "role": "father",
         "authority": "curated-v1-explicit-field",
-        "evidenceStatus": "relation-level-review-pending",
+        "evidenceStatus": "structured-source-corroborated",
         "directScripture": null
       }
     },
@@ -1147,7 +1147,7 @@
         "to": "heli--luk-3-23",
         "role": "father",
         "authority": "curated-v1-explicit-field",
-        "evidenceStatus": "relation-level-review-pending",
+        "evidenceStatus": "structured-source-corroborated",
         "directScripture": null
       }
     },
@@ -1173,7 +1173,7 @@
         "to": "matthat--luk-3-24",
         "role": "father",
         "authority": "curated-v1-explicit-field",
-        "evidenceStatus": "relation-level-review-pending",
+        "evidenceStatus": "structured-source-corroborated",
         "directScripture": null
       }
     },
@@ -1199,7 +1199,7 @@
         "to": "levi--luk-3-24",
         "role": "father",
         "authority": "curated-v1-explicit-field",
-        "evidenceStatus": "relation-level-review-pending",
+        "evidenceStatus": "structured-source-corroborated",
         "directScripture": null
       }
     },
@@ -1225,7 +1225,7 @@
         "to": "melchi--luk-3-24",
         "role": "father",
         "authority": "curated-v1-explicit-field",
-        "evidenceStatus": "relation-level-review-pending",
+        "evidenceStatus": "structured-source-corroborated",
         "directScripture": null
       }
     },
@@ -1251,7 +1251,7 @@
         "to": "jannai--luk-3-24",
         "role": "father",
         "authority": "curated-v1-explicit-field",
-        "evidenceStatus": "relation-level-review-pending",
+        "evidenceStatus": "structured-source-corroborated",
         "directScripture": null
       }
     },
@@ -1277,7 +1277,7 @@
         "to": "joseph--luk-3-24",
         "role": "father",
         "authority": "curated-v1-explicit-field",
-        "evidenceStatus": "relation-level-review-pending",
+        "evidenceStatus": "structured-source-corroborated",
         "directScripture": null
       }
     },
@@ -1303,7 +1303,7 @@
         "to": "mattathias--luk-3-25",
         "role": "father",
         "authority": "curated-v1-explicit-field",
-        "evidenceStatus": "relation-level-review-pending",
+        "evidenceStatus": "structured-source-corroborated",
         "directScripture": null
       }
     },
@@ -1329,7 +1329,7 @@
         "to": "amos--luk-3-25",
         "role": "father",
         "authority": "curated-v1-explicit-field",
-        "evidenceStatus": "relation-level-review-pending",
+        "evidenceStatus": "structured-source-corroborated",
         "directScripture": null
       }
     },
@@ -1355,7 +1355,7 @@
         "to": "nahum--luk-3-25",
         "role": "father",
         "authority": "curated-v1-explicit-field",
-        "evidenceStatus": "relation-level-review-pending",
+        "evidenceStatus": "structured-source-corroborated",
         "directScripture": null
       }
     },
@@ -1381,7 +1381,7 @@
         "to": "esli--luk-3-25",
         "role": "father",
         "authority": "curated-v1-explicit-field",
-        "evidenceStatus": "relation-level-review-pending",
+        "evidenceStatus": "structured-source-corroborated",
         "directScripture": null
       }
     },
@@ -1407,7 +1407,7 @@
         "to": "naggai--luk-3-25",
         "role": "father",
         "authority": "curated-v1-explicit-field",
-        "evidenceStatus": "relation-level-review-pending",
+        "evidenceStatus": "structured-source-corroborated",
         "directScripture": null
       }
     },
@@ -1433,7 +1433,7 @@
         "to": "maath--luk-3-26",
         "role": "father",
         "authority": "curated-v1-explicit-field",
-        "evidenceStatus": "relation-level-review-pending",
+        "evidenceStatus": "structured-source-corroborated",
         "directScripture": null
       }
     },
@@ -1459,7 +1459,7 @@
         "to": "mattathias--luk-3-26",
         "role": "father",
         "authority": "curated-v1-explicit-field",
-        "evidenceStatus": "relation-level-review-pending",
+        "evidenceStatus": "structured-source-corroborated",
         "directScripture": null
       }
     },
@@ -1485,7 +1485,7 @@
         "to": "semein--luk-3-26",
         "role": "father",
         "authority": "curated-v1-explicit-field",
-        "evidenceStatus": "relation-level-review-pending",
+        "evidenceStatus": "structured-source-corroborated",
         "directScripture": null
       }
     },
@@ -1511,7 +1511,7 @@
         "to": "josech--luk-3-26",
         "role": "father",
         "authority": "curated-v1-explicit-field",
-        "evidenceStatus": "relation-level-review-pending",
+        "evidenceStatus": "structured-source-corroborated",
         "directScripture": null
       }
     },
@@ -1537,7 +1537,7 @@
         "to": "joda--luk-3-26",
         "role": "father",
         "authority": "curated-v1-explicit-field",
-        "evidenceStatus": "relation-level-review-pending",
+        "evidenceStatus": "structured-source-corroborated",
         "directScripture": null
       }
     },
@@ -1563,7 +1563,7 @@
         "to": "joanan--luk-3-27",
         "role": "father",
         "authority": "curated-v1-explicit-field",
-        "evidenceStatus": "relation-level-review-pending",
+        "evidenceStatus": "structured-source-corroborated",
         "directScripture": null
       }
     },
@@ -1589,7 +1589,7 @@
         "to": "rhesa--luk-3-27",
         "role": "father",
         "authority": "curated-v1-explicit-field",
-        "evidenceStatus": "relation-level-review-pending",
+        "evidenceStatus": "structured-source-corroborated",
         "directScripture": null
       }
     },
@@ -1615,7 +1615,7 @@
         "to": "zerubbabel--luk-3-27",
         "role": "father",
         "authority": "curated-v1-explicit-field",
-        "evidenceStatus": "relation-level-review-pending",
+        "evidenceStatus": "structured-source-corroborated",
         "directScripture": null
       }
     },
@@ -1641,7 +1641,7 @@
         "to": "shealtiel--luk-3-27",
         "role": "father",
         "authority": "curated-v1-explicit-field",
-        "evidenceStatus": "relation-level-review-pending",
+        "evidenceStatus": "structured-source-corroborated",
         "directScripture": null
       }
     },
@@ -1667,7 +1667,7 @@
         "to": "neri--luk-3-27",
         "role": "father",
         "authority": "curated-v1-explicit-field",
-        "evidenceStatus": "relation-level-review-pending",
+        "evidenceStatus": "structured-source-corroborated",
         "directScripture": null
       }
     },
@@ -1693,7 +1693,7 @@
         "to": "melchi--luk-3-28",
         "role": "father",
         "authority": "curated-v1-explicit-field",
-        "evidenceStatus": "relation-level-review-pending",
+        "evidenceStatus": "structured-source-corroborated",
         "directScripture": null
       }
     },
@@ -1719,7 +1719,7 @@
         "to": "addi--luk-3-28",
         "role": "father",
         "authority": "curated-v1-explicit-field",
-        "evidenceStatus": "relation-level-review-pending",
+        "evidenceStatus": "structured-source-corroborated",
         "directScripture": null
       }
     },
@@ -1745,7 +1745,7 @@
         "to": "cosam--luk-3-28",
         "role": "father",
         "authority": "curated-v1-explicit-field",
-        "evidenceStatus": "relation-level-review-pending",
+        "evidenceStatus": "structured-source-corroborated",
         "directScripture": null
       }
     },
@@ -1771,7 +1771,7 @@
         "to": "elmadam--luk-3-28",
         "role": "father",
         "authority": "curated-v1-explicit-field",
-        "evidenceStatus": "relation-level-review-pending",
+        "evidenceStatus": "structured-source-corroborated",
         "directScripture": null
       }
     },
@@ -1797,7 +1797,7 @@
         "to": "er--luk-3-28",
         "role": "father",
         "authority": "curated-v1-explicit-field",
-        "evidenceStatus": "relation-level-review-pending",
+        "evidenceStatus": "structured-source-corroborated",
         "directScripture": null
       }
     },
@@ -1823,7 +1823,7 @@
         "to": "joshua--luk-3-29",
         "role": "father",
         "authority": "curated-v1-explicit-field",
-        "evidenceStatus": "relation-level-review-pending",
+        "evidenceStatus": "structured-source-corroborated",
         "directScripture": null
       }
     },
@@ -1849,7 +1849,7 @@
         "to": "eliezer--luk-3-29",
         "role": "father",
         "authority": "curated-v1-explicit-field",
-        "evidenceStatus": "relation-level-review-pending",
+        "evidenceStatus": "structured-source-corroborated",
         "directScripture": null
       }
     },
@@ -1875,7 +1875,7 @@
         "to": "jorim--luk-3-29",
         "role": "father",
         "authority": "curated-v1-explicit-field",
-        "evidenceStatus": "relation-level-review-pending",
+        "evidenceStatus": "structured-source-corroborated",
         "directScripture": null
       }
     },
@@ -1901,7 +1901,7 @@
         "to": "matthat--luk-3-29",
         "role": "father",
         "authority": "curated-v1-explicit-field",
-        "evidenceStatus": "relation-level-review-pending",
+        "evidenceStatus": "structured-source-corroborated",
         "directScripture": null
       }
     },
@@ -1927,7 +1927,7 @@
         "to": "levi--luk-3-29",
         "role": "father",
         "authority": "curated-v1-explicit-field",
-        "evidenceStatus": "relation-level-review-pending",
+        "evidenceStatus": "structured-source-corroborated",
         "directScripture": null
       }
     },
@@ -1953,7 +1953,7 @@
         "to": "simeon--luk-3-30",
         "role": "father",
         "authority": "curated-v1-explicit-field",
-        "evidenceStatus": "relation-level-review-pending",
+        "evidenceStatus": "structured-source-corroborated",
         "directScripture": null
       }
     },
@@ -1979,7 +1979,7 @@
         "to": "judah--luk-3-30",
         "role": "father",
         "authority": "curated-v1-explicit-field",
-        "evidenceStatus": "relation-level-review-pending",
+        "evidenceStatus": "structured-source-corroborated",
         "directScripture": null
       }
     },
@@ -2005,7 +2005,7 @@
         "to": "joseph--luk-3-30",
         "role": "father",
         "authority": "curated-v1-explicit-field",
-        "evidenceStatus": "relation-level-review-pending",
+        "evidenceStatus": "structured-source-corroborated",
         "directScripture": null
       }
     },
@@ -2031,7 +2031,7 @@
         "to": "jonam--luk-3-30",
         "role": "father",
         "authority": "curated-v1-explicit-field",
-        "evidenceStatus": "relation-level-review-pending",
+        "evidenceStatus": "structured-source-corroborated",
         "directScripture": null
       }
     },
@@ -2057,7 +2057,7 @@
         "to": "eliakim--luk-3-30",
         "role": "father",
         "authority": "curated-v1-explicit-field",
-        "evidenceStatus": "relation-level-review-pending",
+        "evidenceStatus": "structured-source-corroborated",
         "directScripture": null
       }
     },
@@ -2083,7 +2083,7 @@
         "to": "melea--luk-3-31",
         "role": "father",
         "authority": "curated-v1-explicit-field",
-        "evidenceStatus": "relation-level-review-pending",
+        "evidenceStatus": "structured-source-corroborated",
         "directScripture": null
       }
     },
@@ -2109,7 +2109,7 @@
         "to": "menna--luk-3-31",
         "role": "father",
         "authority": "curated-v1-explicit-field",
-        "evidenceStatus": "relation-level-review-pending",
+        "evidenceStatus": "structured-source-corroborated",
         "directScripture": null
       }
     },
@@ -2135,7 +2135,7 @@
         "to": "mattatha--luk-3-31",
         "role": "father",
         "authority": "curated-v1-explicit-field",
-        "evidenceStatus": "relation-level-review-pending",
+        "evidenceStatus": "structured-source-corroborated",
         "directScripture": null
       }
     },
@@ -2161,7 +2161,7 @@
         "to": "nathan--2sa-5-14",
         "role": "father",
         "authority": "curated-v1-explicit-field",
-        "evidenceStatus": "relation-level-review-pending",
+        "evidenceStatus": "structured-source-corroborated",
         "directScripture": null
       }
     },
@@ -2187,7 +2187,7 @@
         "to": "david--rut-4-17",
         "role": "father",
         "authority": "curated-v1-explicit-field",
-        "evidenceStatus": "relation-level-review-pending",
+        "evidenceStatus": "structured-source-corroborated",
         "directScripture": null
       }
     },
@@ -2213,7 +2213,7 @@
         "to": "jesse--rut-4-17",
         "role": "father",
         "authority": "curated-v1-explicit-field",
-        "evidenceStatus": "relation-level-review-pending",
+        "evidenceStatus": "structured-source-corroborated",
         "directScripture": null
       }
     },
@@ -2239,7 +2239,7 @@
         "to": "obed--rut-4-17",
         "role": "father",
         "authority": "curated-v1-explicit-field",
-        "evidenceStatus": "relation-level-review-pending",
+        "evidenceStatus": "structured-source-corroborated",
         "directScripture": null
       }
     },
@@ -2265,7 +2265,7 @@
         "to": "boaz--rut-2-1",
         "role": "father",
         "authority": "curated-v1-explicit-field",
-        "evidenceStatus": "relation-level-review-pending",
+        "evidenceStatus": "structured-source-corroborated",
         "directScripture": null
       }
     },
@@ -2291,7 +2291,7 @@
         "to": "salmon--rut-4-20",
         "role": "father",
         "authority": "curated-v1-explicit-field",
-        "evidenceStatus": "relation-level-review-pending",
+        "evidenceStatus": "structured-source-corroborated",
         "directScripture": null
       }
     },
@@ -2317,7 +2317,7 @@
         "to": "nahshon--exo-6-23",
         "role": "father",
         "authority": "curated-v1-explicit-field",
-        "evidenceStatus": "relation-level-review-pending",
+        "evidenceStatus": "structured-source-corroborated",
         "directScripture": null
       }
     },
@@ -2343,7 +2343,7 @@
         "to": "amminadab--exo-6-23",
         "role": "father",
         "authority": "curated-v1-explicit-field",
-        "evidenceStatus": "relation-level-review-pending",
+        "evidenceStatus": "structured-source-corroborated",
         "directScripture": null
       }
     },
@@ -2369,7 +2369,7 @@
         "to": "ram--rut-4-19",
         "role": "father",
         "authority": "curated-v1-explicit-field",
-        "evidenceStatus": "relation-level-review-pending",
+        "evidenceStatus": "structured-source-corroborated",
         "directScripture": null
       }
     },
@@ -2395,7 +2395,7 @@
         "to": "hezron--gen-46-12",
         "role": "father",
         "authority": "curated-v1-explicit-field",
-        "evidenceStatus": "relation-level-review-pending",
+        "evidenceStatus": "structured-source-corroborated",
         "directScripture": null
       }
     },
@@ -2421,7 +2421,7 @@
         "to": "perez--gen-38-29",
         "role": "father",
         "authority": "curated-v1-explicit-field",
-        "evidenceStatus": "relation-level-review-pending",
+        "evidenceStatus": "structured-source-corroborated",
         "directScripture": null
       }
     },
@@ -2447,7 +2447,7 @@
         "to": "judah--gen-29-35",
         "role": "father",
         "authority": "curated-v1-explicit-field",
-        "evidenceStatus": "relation-level-review-pending",
+        "evidenceStatus": "structured-source-corroborated",
         "directScripture": null
       }
     },
@@ -2473,7 +2473,7 @@
         "to": "israel--gen-25-26",
         "role": "father",
         "authority": "curated-v1-explicit-field",
-        "evidenceStatus": "relation-level-review-pending",
+        "evidenceStatus": "structured-source-corroborated",
         "directScripture": null
       }
     },
@@ -2499,7 +2499,7 @@
         "to": "isaac--gen-17-19",
         "role": "father",
         "authority": "curated-v1-explicit-field",
-        "evidenceStatus": "relation-level-review-pending",
+        "evidenceStatus": "structured-source-corroborated",
         "directScripture": null
       }
     },
@@ -2525,7 +2525,7 @@
         "to": "abraham--gen-11-26",
         "role": "father",
         "authority": "curated-v1-explicit-field",
-        "evidenceStatus": "relation-level-review-pending",
+        "evidenceStatus": "structured-source-corroborated",
         "directScripture": null
       }
     },
@@ -2551,7 +2551,7 @@
         "to": "terah--gen-11-24",
         "role": "father",
         "authority": "curated-v1-explicit-field",
-        "evidenceStatus": "relation-level-review-pending",
+        "evidenceStatus": "structured-source-corroborated",
         "directScripture": null
       }
     },
@@ -2577,7 +2577,7 @@
         "to": "nahor--gen-11-22",
         "role": "father",
         "authority": "curated-v1-explicit-field",
-        "evidenceStatus": "relation-level-review-pending",
+        "evidenceStatus": "structured-source-corroborated",
         "directScripture": null
       }
     },
@@ -2603,7 +2603,7 @@
         "to": "serug--gen-11-20",
         "role": "father",
         "authority": "curated-v1-explicit-field",
-        "evidenceStatus": "relation-level-review-pending",
+        "evidenceStatus": "structured-source-corroborated",
         "directScripture": null
       }
     },
@@ -2629,7 +2629,7 @@
         "to": "reu--gen-11-18",
         "role": "father",
         "authority": "curated-v1-explicit-field",
-        "evidenceStatus": "relation-level-review-pending",
+        "evidenceStatus": "structured-source-corroborated",
         "directScripture": null
       }
     },
@@ -2655,7 +2655,7 @@
         "to": "peleg--gen-10-25",
         "role": "father",
         "authority": "curated-v1-explicit-field",
-        "evidenceStatus": "relation-level-review-pending",
+        "evidenceStatus": "structured-source-corroborated",
         "directScripture": null
       }
     },
@@ -2681,7 +2681,7 @@
         "to": "eber--gen-10-21",
         "role": "father",
         "authority": "curated-v1-explicit-field",
-        "evidenceStatus": "relation-level-review-pending",
+        "evidenceStatus": "structured-source-corroborated",
         "directScripture": null
       }
     },
@@ -2733,7 +2733,7 @@
         "to": "cainan--luk-3-36",
         "role": "father",
         "authority": "curated-v1-explicit-field",
-        "evidenceStatus": "relation-level-review-pending",
+        "evidenceStatus": "structured-source-corroborated",
         "directScripture": null
       }
     },
@@ -2759,7 +2759,7 @@
         "to": "arpachshad--gen-10-22",
         "role": "father",
         "authority": "curated-v1-explicit-field",
-        "evidenceStatus": "relation-level-review-pending",
+        "evidenceStatus": "structured-source-corroborated",
         "directScripture": null
       }
     },
@@ -2785,7 +2785,7 @@
         "to": "shem--gen-5-32",
         "role": "father",
         "authority": "curated-v1-explicit-field",
-        "evidenceStatus": "relation-level-review-pending",
+        "evidenceStatus": "structured-source-corroborated",
         "directScripture": null
       }
     },
@@ -2811,7 +2811,7 @@
         "to": "noah--gen-5-29",
         "role": "father",
         "authority": "curated-v1-explicit-field",
-        "evidenceStatus": "relation-level-review-pending",
+        "evidenceStatus": "structured-source-corroborated",
         "directScripture": null
       }
     },
@@ -2837,7 +2837,7 @@
         "to": "lamech--gen-5-25",
         "role": "father",
         "authority": "curated-v1-explicit-field",
-        "evidenceStatus": "relation-level-review-pending",
+        "evidenceStatus": "structured-source-corroborated",
         "directScripture": null
       }
     },
@@ -2863,7 +2863,7 @@
         "to": "methuselah--gen-5-21",
         "role": "father",
         "authority": "curated-v1-explicit-field",
-        "evidenceStatus": "relation-level-review-pending",
+        "evidenceStatus": "structured-source-corroborated",
         "directScripture": null
       }
     },
@@ -2889,7 +2889,7 @@
         "to": "enoch--gen-5-18",
         "role": "father",
         "authority": "curated-v1-explicit-field",
-        "evidenceStatus": "relation-level-review-pending",
+        "evidenceStatus": "structured-source-corroborated",
         "directScripture": null
       }
     },
@@ -2915,7 +2915,7 @@
         "to": "jared--gen-5-15",
         "role": "father",
         "authority": "curated-v1-explicit-field",
-        "evidenceStatus": "relation-level-review-pending",
+        "evidenceStatus": "structured-source-corroborated",
         "directScripture": null
       }
     },
@@ -2941,7 +2941,7 @@
         "to": "mahalalel--gen-5-12",
         "role": "father",
         "authority": "curated-v1-explicit-field",
-        "evidenceStatus": "relation-level-review-pending",
+        "evidenceStatus": "structured-source-corroborated",
         "directScripture": null
       }
     },
@@ -2967,7 +2967,7 @@
         "to": "kenan--gen-5-9",
         "role": "father",
         "authority": "curated-v1-explicit-field",
-        "evidenceStatus": "relation-level-review-pending",
+        "evidenceStatus": "structured-source-corroborated",
         "directScripture": null
       }
     },
@@ -2993,7 +2993,7 @@
         "to": "enosh--gen-4-26",
         "role": "father",
         "authority": "curated-v1-explicit-field",
-        "evidenceStatus": "relation-level-review-pending",
+        "evidenceStatus": "structured-source-corroborated",
         "directScripture": null
       }
     },
@@ -3019,7 +3019,7 @@
         "to": "seth--gen-4-25",
         "role": "father",
         "authority": "curated-v1-explicit-field",
-        "evidenceStatus": "relation-level-review-pending",
+        "evidenceStatus": "structured-source-corroborated",
         "directScripture": null
       }
     }

@@ -1694,8 +1694,10 @@
         "he": "עַמְרָם"
       },
       "father": "kohath",
-      "mother": "jochebed",
-      "spouse": [],
+      "mother": null,
+      "spouse": [
+        "jochebed"
+      ],
       "children": [
         "aaron",
         "moses",
@@ -1724,8 +1726,7 @@
       "children": [
         "aaron",
         "moses",
-        "miriam",
-        "amram"
+        "miriam"
       ],
       "chronology": null,
       "ref": "Числ 26:59",
@@ -1937,7 +1938,7 @@
         "he": "שַׂלְמָה"
       },
       "father": "nahshon",
-      "mother": "rahab",
+      "mother": null,
       "spouse": [
         "rahab"
       ],
@@ -1965,8 +1966,7 @@
         "salmon"
       ],
       "children": [
-        "boaz",
-        "salmon"
+        "boaz"
       ],
       "chronology": null,
       "ref": "Нав 2, 6; Мф 1:5; Евр 11:31; Иак 2:25",
@@ -2162,9 +2162,7 @@
       "father": "jehoshaphat",
       "mother": null,
       "spouse": [],
-      "children": [
-        "uzziah"
-      ],
+      "children": [],
       "chronology": null,
       "ref": "4Цар 8; Мф 1:8",
       "lineage": "messianic-matthew",
@@ -2180,7 +2178,7 @@
         "ru": "Озия (Азария)",
         "he": "עֻזִּיָּה"
       },
-      "father": "joram",
+      "father": null,
       "mother": null,
       "spouse": [],
       "children": [

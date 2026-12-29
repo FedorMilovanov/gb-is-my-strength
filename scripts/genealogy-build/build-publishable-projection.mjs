@@ -17,6 +17,7 @@ const stableJson = value => JSON.stringify(value, null, 2) + '\n';
 const inputs = {
   v1: await readFile(V1_PATH, 'utf8'),
   persons: await readFile(path.join(V2, 'persons.json'), 'utf8'),
+  edges: await readFile(path.join(V2, 'edges.json'), 'utf8'),
   gospel: await readFile(path.join(V2, 'gospel-sequences.json'), 'utf8'),
   annotations: await readFile(path.join(V2, 'edge-annotations.json'), 'utf8'),
   rawMeta: await readFile(path.join(V2, 'meta.json'), 'utf8'),
@@ -25,12 +26,14 @@ const inputs = {
 const projection = buildPublishableProjection({
   v1: parse(inputs.v1),
   persons: parse(inputs.persons),
+  rawEdges: parse(inputs.edges),
   gospelSequences: parse(inputs.gospel),
   edgeAnnotations: parse(inputs.annotations),
   rawMeta: parse(inputs.rawMeta),
   sourceHashes: {
     curatedV1: sha256(inputs.v1),
     v2Persons: sha256(inputs.persons),
+    v2Edges: sha256(inputs.edges),
     v2GospelSequences: sha256(inputs.gospel),
     v2EdgeAnnotations: sha256(inputs.annotations),
     v2Meta: sha256(inputs.rawMeta),

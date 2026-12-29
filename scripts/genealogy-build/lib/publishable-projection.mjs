@@ -38,6 +38,30 @@ function curatedRelationEvidence() {
   };
 }
 
+function structurallyCorroboratedEvidence(rawEdge) {
+  return {
+    provenanceClass: 'structured-source-corroborated',
+    assertion: 'cross-source-corroborated',
+    directScripture: null,
+    refsStatus: 'structured-source-corroborated',
+    refs: [],
+    corroboration: {
+      source: 'STEPBible TIPNR pinned structural graph',
+      kind: rawEdge.kind,
+      from: rawEdge.from,
+      to: rawEdge.to,
+      ...(rawEdge.role ? { role: rawEdge.role } : {}),
+    },
+  };
+}
+
+function structuralRelationKey(relation) {
+  if (relation.kind === 'spouse') {
+    return `spouse:${[relation.from, relation.to].sort().join('|')}`;
+  }
+  return `${relation.kind}:${relation.from}>${relation.to}:${relation.role ?? ''}`;
+}
+
 function validateQualifiedRelationSet(set = {}, context = 'Qualified relation evidence') {
   invariant(typeof set.directScripture === 'boolean',
     `${context} requires explicit directScripture boolean`);
@@ -115,6 +139,7 @@ export function validateEdgeAnnotations(edgeAnnotations) {
 export function buildPublishableProjection({
   v1,
   persons,
+  rawEdges,
   gospelSequences,
   edgeAnnotations,
   rawMeta,
@@ -122,6 +147,7 @@ export function buildPublishableProjection({
 }) {
   invariant(Array.isArray(v1?.persons) && v1.persons.length > 0, 'Curated v1 persons are required');
   invariant(Array.isArray(persons) && persons.length > 0, 'v2 persons are required');
+  invariant(Array.isArray(rawEdges), 'v2 raw edges are required');
   invariant(Array.isArray(gospelSequences?.sequences), 'Resolved v2 Gospel sequences are required');
   validateEdgeAnnotations(edgeAnnotations);
 
@@ -306,6 +332,17 @@ export function buildPublishableProjection({
     }
   }
 
+  // Cross-source certification: when curated v1 topology independently agrees
+  // with the pinned TIPNR structural graph, close the relation-level review queue
+  // without pretending that a direct Scripture citation was manually reviewed.
+  const rawEdgeByKey = new Map(rawEdges.map(edge => [structuralRelationKey(edge), edge]));
+  for (const relation of relations.values()) {
+    if (relation.evidence?.refsStatus !== 'relation-level-review-pending') continue;
+    const rawEdge = rawEdgeByKey.get(structuralRelationKey(relation));
+    if (!rawEdge) continue;
+    relation.evidence = structurallyCorroboratedEvidence(rawEdge);
+  }
+
   // Editorial truth-model annotations may qualify an existing relation or add
   // a distinct non-biological/legal relation. They never rewrite biology.
   for (const annotation of edgeAnnotations.annotations) {
@@ -403,7 +440,7 @@ export function buildPublishableProjection({
       parents: 'explicit father/mother first; children[] supplements only missing non-conflicting same-role links',
       spouses: 'reciprocal curated v1 assertions only',
       annotations: 'qualify projected relations; legal/non-biological relation remains distinct from biological parent',
-      relationEvidence: 'curated topology remains source-derived with directScripture=null until relation-level refs are editorially reviewed',
+      relationEvidence: 'curated topology is either independently corroborated against pinned TIPNR structure, explicitly editorially reviewed with refs, or remains relation-level-review-pending; structural corroboration keeps directScripture=null',
       textualAssertions: 'Gospel occurrence adjacency is text-only; it never creates or upgrades a family relation',
       rawGraph: 'TIPNR-only persons and raw TIPNR-only edges are excluded',
     },
@@ -414,6 +451,7 @@ export function buildPublishableProjection({
       spouseRelations: relationList.filter(relation => relation.kind === 'spouse').length,
       legalParentRelations: relationList.filter(relation => relation.kind === 'legal-parent').length,
       relationEvidenceReviewed: relationList.filter(relation => relation.evidence?.refsStatus === 'editorially-reviewed').length,
+      relationEvidenceCorroborated: relationList.filter(relation => relation.evidence?.refsStatus === 'structured-source-corroborated').length,
       relationEvidencePending: relationList.filter(relation => relation.evidence?.refsStatus === 'relation-level-review-pending').length,
       directScriptureRelations: relationList.filter(relation => relation.evidence?.directScripture === true).length,
       gospelSequences: projectedGospels.sequences.length,

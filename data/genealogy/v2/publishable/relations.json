@@ -36,11 +36,18 @@
       "field": "father"
     },
     "evidence": {
-      "provenanceClass": "curated-source-derived",
-      "assertion": "source-derived",
+      "provenanceClass": "structured-source-corroborated",
+      "assertion": "cross-source-corroborated",
       "directScripture": null,
-      "refsStatus": "relation-level-review-pending",
-      "refs": []
+      "refsStatus": "structured-source-corroborated",
+      "refs": [],
+      "corroboration": {
+        "source": "STEPBible TIPNR pinned structural graph",
+        "kind": "parent",
+        "from": "aaron--exo-4-14",
+        "to": "eleazar--exo-6-23",
+        "role": "father"
+      }
     }
   },
   {
@@ -54,12 +61,17 @@
       "field": "father"
     },
     "evidence": {
-      "provenanceClass": "curated-source-derived",
-      "assertion": "source-derived",
-      "directScripture": null,
-      "refsStatus": "relation-level-review-pending",
-      "refs": []
-    }
+      "provenanceClass": "direct-scripture-qualified",
+      "refsStatus": "editorially-reviewed",
+      "assertion": "explicit-textual-relation",
+      "confidence": "certain",
+      "directScripture": true,
+      "editorialPosition": "text",
+      "refs": [
+        "?? 1:13"
+      ]
+    },
+    "note": "?? 1:13 ????? ?????? ?????? ? ???????? ? ??????? ??????? ?????? ????????? ???????????."
   },
   {
     "kind": "parent",
@@ -72,11 +84,18 @@
       "field": "father"
     },
     "evidence": {
-      "provenanceClass": "curated-source-derived",
-      "assertion": "source-derived",
+      "provenanceClass": "structured-source-corroborated",
+      "assertion": "cross-source-corroborated",
       "directScripture": null,
-      "refsStatus": "relation-level-review-pending",
-      "refs": []
+      "refsStatus": "structured-source-corroborated",
+      "refs": [],
+      "corroboration": {
+        "source": "STEPBible TIPNR pinned structural graph",
+        "kind": "parent",
+        "from": "abijah--1ki-14-31",
+        "to": "asa--1ki-15-8",
+        "role": "father"
+      }
     }
   },
   {
@@ -90,11 +109,18 @@
       "field": "father"
     },
     "evidence": {
-      "provenanceClass": "curated-source-derived",
-      "assertion": "source-derived",
+      "provenanceClass": "structured-source-corroborated",
+      "assertion": "cross-source-corroborated",
       "directScripture": null,
-      "refsStatus": "relation-level-review-pending",
-      "refs": []
+      "refsStatus": "structured-source-corroborated",
+      "refs": [],
+      "corroboration": {
+        "source": "STEPBible TIPNR pinned structural graph",
+        "kind": "parent",
+        "from": "abraham--gen-11-26",
+        "to": "isaac--gen-17-19",
+        "role": "father"
+      }
     }
   },
   {
@@ -108,11 +134,18 @@
       "field": "father"
     },
     "evidence": {
-      "provenanceClass": "curated-source-derived",
-      "assertion": "source-derived",
+      "provenanceClass": "structured-source-corroborated",
+      "assertion": "cross-source-corroborated",
       "directScripture": null,
-      "refsStatus": "relation-level-review-pending",
-      "refs": []
+      "refsStatus": "structured-source-corroborated",
+      "refs": [],
+      "corroboration": {
+        "source": "STEPBible TIPNR pinned structural graph",
+        "kind": "parent",
+        "from": "achim--mat-1-14",
+        "to": "eliud--mat-1-14",
+        "role": "father"
+      }
     }
   },
   {
@@ -126,11 +159,18 @@
       "field": "father"
     },
     "evidence": {
-      "provenanceClass": "curated-source-derived",
-      "assertion": "source-derived",
+      "provenanceClass": "structured-source-corroborated",
+      "assertion": "cross-source-corroborated",
       "directScripture": null,
-      "refsStatus": "relation-level-review-pending",
-      "refs": []
+      "refsStatus": "structured-source-corroborated",
+      "refs": [],
+      "corroboration": {
+        "source": "STEPBible TIPNR pinned structural graph",
+        "kind": "parent",
+        "from": "adam--gen-2-19",
+        "to": "abel--gen-4-2",
+        "role": "father"
+      }
     }
   },
   {
@@ -144,11 +184,18 @@
       "field": "father"
     },
     "evidence": {
-      "provenanceClass": "curated-source-derived",
-      "assertion": "source-derived",
+      "provenanceClass": "structured-source-corroborated",
+      "assertion": "cross-source-corroborated",
       "directScripture": null,
-      "refsStatus": "relation-level-review-pending",
-      "refs": []
+      "refsStatus": "structured-source-corroborated",
+      "refs": [],
+      "corroboration": {
+        "source": "STEPBible TIPNR pinned structural graph",
+        "kind": "parent",
+        "from": "adam--gen-2-19",
+        "to": "cain--gen-4-1",
+        "role": "father"
+      }
     }
   },
   {
@@ -162,11 +209,18 @@
       "field": "father"
     },
     "evidence": {
-      "provenanceClass": "curated-source-derived",
-      "assertion": "source-derived",
+      "provenanceClass": "structured-source-corroborated",
+      "assertion": "cross-source-corroborated",
       "directScripture": null,
-      "refsStatus": "relation-level-review-pending",
-      "refs": []
+      "refsStatus": "structured-source-corroborated",
+      "refs": [],
+      "corroboration": {
+        "source": "STEPBible TIPNR pinned structural graph",
+        "kind": "parent",
+        "from": "adam--gen-2-19",
+        "to": "seth--gen-4-25",
+        "role": "father"
+      }
     }
   },
   {
@@ -180,11 +234,18 @@
       "field": "father"
     },
     "evidence": {
-      "provenanceClass": "curated-source-derived",
-      "assertion": "source-derived",
+      "provenanceClass": "structured-source-corroborated",
+      "assertion": "cross-source-corroborated",
       "directScripture": null,
-      "refsStatus": "relation-level-review-pending",
-      "refs": []
+      "refsStatus": "structured-source-corroborated",
+      "refs": [],
+      "corroboration": {
+        "source": "STEPBible TIPNR pinned structural graph",
+        "kind": "parent",
+        "from": "addi--luk-3-28",
+        "to": "melchi--luk-3-28",
+        "role": "father"
+      }
     }
   },
   {
@@ -198,11 +259,18 @@
       "field": "father"
     },
     "evidence": {
-      "provenanceClass": "curated-source-derived",
-      "assertion": "source-derived",
+      "provenanceClass": "structured-source-corroborated",
+      "assertion": "cross-source-corroborated",
       "directScripture": null,
-      "refsStatus": "relation-level-review-pending",
-      "refs": []
+      "refsStatus": "structured-source-corroborated",
+      "refs": [],
+      "corroboration": {
+        "source": "STEPBible TIPNR pinned structural graph",
+        "kind": "parent",
+        "from": "ahaz--2ki-15-38",
+        "to": "hezekiah--2ki-16-20",
+        "role": "father"
+      }
     }
   },
   {
@@ -216,11 +284,18 @@
       "field": "father"
     },
     "evidence": {
-      "provenanceClass": "curated-source-derived",
-      "assertion": "source-derived",
+      "provenanceClass": "structured-source-corroborated",
+      "assertion": "cross-source-corroborated",
       "directScripture": null,
-      "refsStatus": "relation-level-review-pending",
-      "refs": []
+      "refsStatus": "structured-source-corroborated",
+      "refs": [],
+      "corroboration": {
+        "source": "STEPBible TIPNR pinned structural graph",
+        "kind": "parent",
+        "from": "amminadab--exo-6-23",
+        "to": "nahshon--exo-6-23",
+        "role": "father"
+      }
     }
   },
   {
@@ -234,11 +309,18 @@
       "field": "father"
     },
     "evidence": {
-      "provenanceClass": "curated-source-derived",
-      "assertion": "source-derived",
+      "provenanceClass": "structured-source-corroborated",
+      "assertion": "cross-source-corroborated",
       "directScripture": null,
-      "refsStatus": "relation-level-review-pending",
-      "refs": []
+      "refsStatus": "structured-source-corroborated",
+      "refs": [],
+      "corroboration": {
+        "source": "STEPBible TIPNR pinned structural graph",
+        "kind": "parent",
+        "from": "amon--2ki-21-18",
+        "to": "josiah--1ki-13-2",
+        "role": "father"
+      }
     }
   },
   {
@@ -252,11 +334,18 @@
       "field": "father"
     },
     "evidence": {
-      "provenanceClass": "curated-source-derived",
-      "assertion": "source-derived",
+      "provenanceClass": "structured-source-corroborated",
+      "assertion": "cross-source-corroborated",
       "directScripture": null,
-      "refsStatus": "relation-level-review-pending",
-      "refs": []
+      "refsStatus": "structured-source-corroborated",
+      "refs": [],
+      "corroboration": {
+        "source": "STEPBible TIPNR pinned structural graph",
+        "kind": "parent",
+        "from": "amos--luk-3-25",
+        "to": "mattathias--luk-3-25",
+        "role": "father"
+      }
     }
   },
   {
@@ -270,11 +359,18 @@
       "field": "father"
     },
     "evidence": {
-      "provenanceClass": "curated-source-derived",
-      "assertion": "source-derived",
+      "provenanceClass": "structured-source-corroborated",
+      "assertion": "cross-source-corroborated",
       "directScripture": null,
-      "refsStatus": "relation-level-review-pending",
-      "refs": []
+      "refsStatus": "structured-source-corroborated",
+      "refs": [],
+      "corroboration": {
+        "source": "STEPBible TIPNR pinned structural graph",
+        "kind": "parent",
+        "from": "amram--exo-6-18",
+        "to": "aaron--exo-4-14",
+        "role": "father"
+      }
     }
   },
   {
@@ -288,11 +384,18 @@
       "field": "father"
     },
     "evidence": {
-      "provenanceClass": "curated-source-derived",
-      "assertion": "source-derived",
+      "provenanceClass": "structured-source-corroborated",
+      "assertion": "cross-source-corroborated",
       "directScripture": null,
-      "refsStatus": "relation-level-review-pending",
-      "refs": []
+      "refsStatus": "structured-source-corroborated",
+      "refs": [],
+      "corroboration": {
+        "source": "STEPBible TIPNR pinned structural graph",
+        "kind": "parent",
+        "from": "amram--exo-6-18",
+        "to": "miriam--exo-15-20",
+        "role": "father"
+      }
     }
   },
   {
@@ -306,11 +409,18 @@
       "field": "father"
     },
     "evidence": {
-      "provenanceClass": "curated-source-derived",
-      "assertion": "source-derived",
+      "provenanceClass": "structured-source-corroborated",
+      "assertion": "cross-source-corroborated",
       "directScripture": null,
-      "refsStatus": "relation-level-review-pending",
-      "refs": []
+      "refsStatus": "structured-source-corroborated",
+      "refs": [],
+      "corroboration": {
+        "source": "STEPBible TIPNR pinned structural graph",
+        "kind": "parent",
+        "from": "amram--exo-6-18",
+        "to": "moses--exo-2-10",
+        "role": "father"
+      }
     }
   },
   {
@@ -324,11 +434,18 @@
       "field": "father"
     },
     "evidence": {
-      "provenanceClass": "curated-source-derived",
-      "assertion": "source-derived",
+      "provenanceClass": "structured-source-corroborated",
+      "assertion": "cross-source-corroborated",
       "directScripture": null,
-      "refsStatus": "relation-level-review-pending",
-      "refs": []
+      "refsStatus": "structured-source-corroborated",
+      "refs": [],
+      "corroboration": {
+        "source": "STEPBible TIPNR pinned structural graph",
+        "kind": "parent",
+        "from": "arpachshad--gen-10-22",
+        "to": "cainan--luk-3-36",
+        "role": "father"
+      }
     }
   },
   {
@@ -342,12 +459,18 @@
       "field": "father"
     },
     "evidence": {
-      "provenanceClass": "curated-source-derived",
-      "assertion": "source-derived",
-      "directScripture": null,
-      "refsStatus": "relation-level-review-pending",
-      "refs": []
-    }
+      "provenanceClass": "direct-scripture-qualified",
+      "refsStatus": "editorially-reviewed",
+      "assertion": "explicit-textual-relation",
+      "confidence": "certain",
+      "directScripture": true,
+      "editorialPosition": "text",
+      "refs": [
+        "??? 10:24",
+        "??? 11:12"
+      ]
+    },
+    "note": "??? 10:24 ? 11:12 ????? ???????? ???? ???????? ?????????."
   },
   {
     "kind": "parent",
@@ -360,11 +483,18 @@
       "field": "father"
     },
     "evidence": {
-      "provenanceClass": "curated-source-derived",
-      "assertion": "source-derived",
+      "provenanceClass": "structured-source-corroborated",
+      "assertion": "cross-source-corroborated",
       "directScripture": null,
-      "refsStatus": "relation-level-review-pending",
-      "refs": []
+      "refsStatus": "structured-source-corroborated",
+      "refs": [],
+      "corroboration": {
+        "source": "STEPBible TIPNR pinned structural graph",
+        "kind": "parent",
+        "from": "asa--1ki-15-8",
+        "to": "jehoshaphat--1ki-15-24",
+        "role": "father"
+      }
     }
   },
   {
@@ -378,11 +508,18 @@
       "field": "father"
     },
     "evidence": {
-      "provenanceClass": "curated-source-derived",
-      "assertion": "source-derived",
+      "provenanceClass": "structured-source-corroborated",
+      "assertion": "cross-source-corroborated",
       "directScripture": null,
-      "refsStatus": "relation-level-review-pending",
-      "refs": []
+      "refsStatus": "structured-source-corroborated",
+      "refs": [],
+      "corroboration": {
+        "source": "STEPBible TIPNR pinned structural graph",
+        "kind": "parent",
+        "from": "azor--mat-1-13",
+        "to": "zadok--mat-1-14",
+        "role": "father"
+      }
     }
   },
   {
@@ -396,11 +533,18 @@
       "field": "mother"
     },
     "evidence": {
-      "provenanceClass": "curated-source-derived",
-      "assertion": "source-derived",
+      "provenanceClass": "structured-source-corroborated",
+      "assertion": "cross-source-corroborated",
       "directScripture": null,
-      "refsStatus": "relation-level-review-pending",
-      "refs": []
+      "refsStatus": "structured-source-corroborated",
+      "refs": [],
+      "corroboration": {
+        "source": "STEPBible TIPNR pinned structural graph",
+        "kind": "parent",
+        "from": "bathsheba--2sa-11-3",
+        "to": "nathan--2sa-5-14",
+        "role": "mother"
+      }
     }
   },
   {
@@ -414,11 +558,18 @@
       "field": "mother"
     },
     "evidence": {
-      "provenanceClass": "curated-source-derived",
-      "assertion": "source-derived",
+      "provenanceClass": "structured-source-corroborated",
+      "assertion": "cross-source-corroborated",
       "directScripture": null,
-      "refsStatus": "relation-level-review-pending",
-      "refs": []
+      "refsStatus": "structured-source-corroborated",
+      "refs": [],
+      "corroboration": {
+        "source": "STEPBible TIPNR pinned structural graph",
+        "kind": "parent",
+        "from": "bathsheba--2sa-11-3",
+        "to": "solomon--2sa-5-14",
+        "role": "mother"
+      }
     }
   },
   {
@@ -432,11 +583,18 @@
       "field": "father"
     },
     "evidence": {
-      "provenanceClass": "curated-source-derived",
-      "assertion": "source-derived",
+      "provenanceClass": "structured-source-corroborated",
+      "assertion": "cross-source-corroborated",
       "directScripture": null,
-      "refsStatus": "relation-level-review-pending",
-      "refs": []
+      "refsStatus": "structured-source-corroborated",
+      "refs": [],
+      "corroboration": {
+        "source": "STEPBible TIPNR pinned structural graph",
+        "kind": "parent",
+        "from": "bethuel--gen-22-22",
+        "to": "laban--gen-24-29",
+        "role": "father"
+      }
     }
   },
   {
@@ -450,11 +608,18 @@
       "field": "father"
     },
     "evidence": {
-      "provenanceClass": "curated-source-derived",
-      "assertion": "source-derived",
+      "provenanceClass": "structured-source-corroborated",
+      "assertion": "cross-source-corroborated",
       "directScripture": null,
-      "refsStatus": "relation-level-review-pending",
-      "refs": []
+      "refsStatus": "structured-source-corroborated",
+      "refs": [],
+      "corroboration": {
+        "source": "STEPBible TIPNR pinned structural graph",
+        "kind": "parent",
+        "from": "bethuel--gen-22-22",
+        "to": "rebekah--gen-22-23",
+        "role": "father"
+      }
     }
   },
   {
@@ -468,11 +633,18 @@
       "field": "father"
     },
     "evidence": {
-      "provenanceClass": "curated-source-derived",
-      "assertion": "source-derived",
+      "provenanceClass": "structured-source-corroborated",
+      "assertion": "cross-source-corroborated",
       "directScripture": null,
-      "refsStatus": "relation-level-review-pending",
-      "refs": []
+      "refsStatus": "structured-source-corroborated",
+      "refs": [],
+      "corroboration": {
+        "source": "STEPBible TIPNR pinned structural graph",
+        "kind": "parent",
+        "from": "boaz--rut-2-1",
+        "to": "obed--rut-4-17",
+        "role": "father"
+      }
     }
   },
   {
@@ -486,11 +658,18 @@
       "field": "father"
     },
     "evidence": {
-      "provenanceClass": "curated-source-derived",
-      "assertion": "source-derived",
+      "provenanceClass": "structured-source-corroborated",
+      "assertion": "cross-source-corroborated",
       "directScripture": null,
-      "refsStatus": "relation-level-review-pending",
-      "refs": []
+      "refsStatus": "structured-source-corroborated",
+      "refs": [],
+      "corroboration": {
+        "source": "STEPBible TIPNR pinned structural graph",
+        "kind": "parent",
+        "from": "cosam--luk-3-28",
+        "to": "addi--luk-3-28",
+        "role": "father"
+      }
     }
   },
   {
@@ -504,11 +683,18 @@
       "field": "father"
     },
     "evidence": {
-      "provenanceClass": "curated-source-derived",
-      "assertion": "source-derived",
+      "provenanceClass": "structured-source-corroborated",
+      "assertion": "cross-source-corroborated",
       "directScripture": null,
-      "refsStatus": "relation-level-review-pending",
-      "refs": []
+      "refsStatus": "structured-source-corroborated",
+      "refs": [],
+      "corroboration": {
+        "source": "STEPBible TIPNR pinned structural graph",
+        "kind": "parent",
+        "from": "cush--gen-10-6",
+        "to": "nimrod--gen-10-8",
+        "role": "father"
+      }
     }
   },
   {
@@ -522,11 +708,18 @@
       "field": "father"
     },
     "evidence": {
-      "provenanceClass": "curated-source-derived",
-      "assertion": "source-derived",
+      "provenanceClass": "structured-source-corroborated",
+      "assertion": "cross-source-corroborated",
       "directScripture": null,
-      "refsStatus": "relation-level-review-pending",
-      "refs": []
+      "refsStatus": "structured-source-corroborated",
+      "refs": [],
+      "corroboration": {
+        "source": "STEPBible TIPNR pinned structural graph",
+        "kind": "parent",
+        "from": "david--rut-4-17",
+        "to": "nathan--2sa-5-14",
+        "role": "father"
+      }
     }
   },
   {
@@ -540,11 +733,18 @@
       "field": "father"
     },
     "evidence": {
-      "provenanceClass": "curated-source-derived",
-      "assertion": "source-derived",
+      "provenanceClass": "structured-source-corroborated",
+      "assertion": "cross-source-corroborated",
       "directScripture": null,
-      "refsStatus": "relation-level-review-pending",
-      "refs": []
+      "refsStatus": "structured-source-corroborated",
+      "refs": [],
+      "corroboration": {
+        "source": "STEPBible TIPNR pinned structural graph",
+        "kind": "parent",
+        "from": "david--rut-4-17",
+        "to": "solomon--2sa-5-14",
+        "role": "father"
+      }
     }
   },
   {
@@ -558,11 +758,18 @@
       "field": "father"
     },
     "evidence": {
-      "provenanceClass": "curated-source-derived",
-      "assertion": "source-derived",
+      "provenanceClass": "structured-source-corroborated",
+      "assertion": "cross-source-corroborated",
       "directScripture": null,
-      "refsStatus": "relation-level-review-pending",
-      "refs": []
+      "refsStatus": "structured-source-corroborated",
+      "refs": [],
+      "corroboration": {
+        "source": "STEPBible TIPNR pinned structural graph",
+        "kind": "parent",
+        "from": "eber--gen-10-21",
+        "to": "peleg--gen-10-25",
+        "role": "father"
+      }
     }
   },
   {
@@ -576,11 +783,18 @@
       "field": "father"
     },
     "evidence": {
-      "provenanceClass": "curated-source-derived",
-      "assertion": "source-derived",
+      "provenanceClass": "structured-source-corroborated",
+      "assertion": "cross-source-corroborated",
       "directScripture": null,
-      "refsStatus": "relation-level-review-pending",
-      "refs": []
+      "refsStatus": "structured-source-corroborated",
+      "refs": [],
+      "corroboration": {
+        "source": "STEPBible TIPNR pinned structural graph",
+        "kind": "parent",
+        "from": "eleazar--exo-6-23",
+        "to": "phinehas--exo-6-25",
+        "role": "father"
+      }
     }
   },
   {
@@ -594,11 +808,18 @@
       "field": "father"
     },
     "evidence": {
-      "provenanceClass": "curated-source-derived",
-      "assertion": "source-derived",
+      "provenanceClass": "structured-source-corroborated",
+      "assertion": "cross-source-corroborated",
       "directScripture": null,
-      "refsStatus": "relation-level-review-pending",
-      "refs": []
+      "refsStatus": "structured-source-corroborated",
+      "refs": [],
+      "corroboration": {
+        "source": "STEPBible TIPNR pinned structural graph",
+        "kind": "parent",
+        "from": "eleazar--mat-1-15",
+        "to": "matthan--mat-1-15",
+        "role": "father"
+      }
     }
   },
   {
@@ -612,11 +833,18 @@
       "field": "father"
     },
     "evidence": {
-      "provenanceClass": "curated-source-derived",
-      "assertion": "source-derived",
+      "provenanceClass": "structured-source-corroborated",
+      "assertion": "cross-source-corroborated",
       "directScripture": null,
-      "refsStatus": "relation-level-review-pending",
-      "refs": []
+      "refsStatus": "structured-source-corroborated",
+      "refs": [],
+      "corroboration": {
+        "source": "STEPBible TIPNR pinned structural graph",
+        "kind": "parent",
+        "from": "eliakim--luk-3-30",
+        "to": "jonam--luk-3-30",
+        "role": "father"
+      }
     }
   },
   {
@@ -630,11 +858,18 @@
       "field": "father"
     },
     "evidence": {
-      "provenanceClass": "curated-source-derived",
-      "assertion": "source-derived",
+      "provenanceClass": "structured-source-corroborated",
+      "assertion": "cross-source-corroborated",
       "directScripture": null,
-      "refsStatus": "relation-level-review-pending",
-      "refs": []
+      "refsStatus": "structured-source-corroborated",
+      "refs": [],
+      "corroboration": {
+        "source": "STEPBible TIPNR pinned structural graph",
+        "kind": "parent",
+        "from": "eliakim--mat-1-13",
+        "to": "azor--mat-1-13",
+        "role": "father"
+      }
     }
   },
   {
@@ -648,11 +883,18 @@
       "field": "father"
     },
     "evidence": {
-      "provenanceClass": "curated-source-derived",
-      "assertion": "source-derived",
+      "provenanceClass": "structured-source-corroborated",
+      "assertion": "cross-source-corroborated",
       "directScripture": null,
-      "refsStatus": "relation-level-review-pending",
-      "refs": []
+      "refsStatus": "structured-source-corroborated",
+      "refs": [],
+      "corroboration": {
+        "source": "STEPBible TIPNR pinned structural graph",
+        "kind": "parent",
+        "from": "eliezer--luk-3-29",
+        "to": "joshua--luk-3-29",
+        "role": "father"
+      }
     }
   },
   {
@@ -666,11 +908,18 @@
       "field": "father"
     },
     "evidence": {
-      "provenanceClass": "curated-source-derived",
-      "assertion": "source-derived",
+      "provenanceClass": "structured-source-corroborated",
+      "assertion": "cross-source-corroborated",
       "directScripture": null,
-      "refsStatus": "relation-level-review-pending",
-      "refs": []
+      "refsStatus": "structured-source-corroborated",
+      "refs": [],
+      "corroboration": {
+        "source": "STEPBible TIPNR pinned structural graph",
+        "kind": "parent",
+        "from": "eliud--mat-1-14",
+        "to": "eleazar--mat-1-15",
+        "role": "father"
+      }
     }
   },
   {
@@ -684,11 +933,18 @@
       "field": "father"
     },
     "evidence": {
-      "provenanceClass": "curated-source-derived",
-      "assertion": "source-derived",
+      "provenanceClass": "structured-source-corroborated",
+      "assertion": "cross-source-corroborated",
       "directScripture": null,
-      "refsStatus": "relation-level-review-pending",
-      "refs": []
+      "refsStatus": "structured-source-corroborated",
+      "refs": [],
+      "corroboration": {
+        "source": "STEPBible TIPNR pinned structural graph",
+        "kind": "parent",
+        "from": "elmadam--luk-3-28",
+        "to": "cosam--luk-3-28",
+        "role": "father"
+      }
     }
   },
   {
@@ -702,11 +958,18 @@
       "field": "father"
     },
     "evidence": {
-      "provenanceClass": "curated-source-derived",
-      "assertion": "source-derived",
+      "provenanceClass": "structured-source-corroborated",
+      "assertion": "cross-source-corroborated",
       "directScripture": null,
-      "refsStatus": "relation-level-review-pending",
-      "refs": []
+      "refsStatus": "structured-source-corroborated",
+      "refs": [],
+      "corroboration": {
+        "source": "STEPBible TIPNR pinned structural graph",
+        "kind": "parent",
+        "from": "enoch--gen-5-18",
+        "to": "methuselah--gen-5-21",
+        "role": "father"
+      }
     }
   },
   {
@@ -720,11 +983,18 @@
       "field": "father"
     },
     "evidence": {
-      "provenanceClass": "curated-source-derived",
-      "assertion": "source-derived",
+      "provenanceClass": "structured-source-corroborated",
+      "assertion": "cross-source-corroborated",
       "directScripture": null,
-      "refsStatus": "relation-level-review-pending",
-      "refs": []
+      "refsStatus": "structured-source-corroborated",
+      "refs": [],
+      "corroboration": {
+        "source": "STEPBible TIPNR pinned structural graph",
+        "kind": "parent",
+        "from": "enosh--gen-4-26",
+        "to": "kenan--gen-5-9",
+        "role": "father"
+      }
     }
   },
   {
@@ -738,11 +1008,18 @@
       "field": "father"
     },
     "evidence": {
-      "provenanceClass": "curated-source-derived",
-      "assertion": "source-derived",
+      "provenanceClass": "structured-source-corroborated",
+      "assertion": "cross-source-corroborated",
       "directScripture": null,
-      "refsStatus": "relation-level-review-pending",
-      "refs": []
+      "refsStatus": "structured-source-corroborated",
+      "refs": [],
+      "corroboration": {
+        "source": "STEPBible TIPNR pinned structural graph",
+        "kind": "parent",
+        "from": "er--luk-3-28",
+        "to": "elmadam--luk-3-28",
+        "role": "father"
+      }
     }
   },
   {
@@ -756,11 +1033,18 @@
       "field": "father"
     },
     "evidence": {
-      "provenanceClass": "curated-source-derived",
-      "assertion": "source-derived",
+      "provenanceClass": "structured-source-corroborated",
+      "assertion": "cross-source-corroborated",
       "directScripture": null,
-      "refsStatus": "relation-level-review-pending",
-      "refs": []
+      "refsStatus": "structured-source-corroborated",
+      "refs": [],
+      "corroboration": {
+        "source": "STEPBible TIPNR pinned structural graph",
+        "kind": "parent",
+        "from": "esli--luk-3-25",
+        "to": "nahum--luk-3-25",
+        "role": "father"
+      }
     }
   },
   {
@@ -774,11 +1058,18 @@
       "field": "children"
     },
     "evidence": {
-      "provenanceClass": "curated-source-derived",
-      "assertion": "source-derived",
+      "provenanceClass": "structured-source-corroborated",
+      "assertion": "cross-source-corroborated",
       "directScripture": null,
-      "refsStatus": "relation-level-review-pending",
-      "refs": []
+      "refsStatus": "structured-source-corroborated",
+      "refs": [],
+      "corroboration": {
+        "source": "STEPBible TIPNR pinned structural graph",
+        "kind": "parent",
+        "from": "eve--gen-3-20",
+        "to": "abel--gen-4-2",
+        "role": "mother"
+      }
     }
   },
   {
@@ -792,11 +1083,18 @@
       "field": "children"
     },
     "evidence": {
-      "provenanceClass": "curated-source-derived",
-      "assertion": "source-derived",
+      "provenanceClass": "structured-source-corroborated",
+      "assertion": "cross-source-corroborated",
       "directScripture": null,
-      "refsStatus": "relation-level-review-pending",
-      "refs": []
+      "refsStatus": "structured-source-corroborated",
+      "refs": [],
+      "corroboration": {
+        "source": "STEPBible TIPNR pinned structural graph",
+        "kind": "parent",
+        "from": "eve--gen-3-20",
+        "to": "cain--gen-4-1",
+        "role": "mother"
+      }
     }
   },
   {
@@ -810,11 +1108,18 @@
       "field": "children"
     },
     "evidence": {
-      "provenanceClass": "curated-source-derived",
-      "assertion": "source-derived",
+      "provenanceClass": "structured-source-corroborated",
+      "assertion": "cross-source-corroborated",
       "directScripture": null,
-      "refsStatus": "relation-level-review-pending",
-      "refs": []
+      "refsStatus": "structured-source-corroborated",
+      "refs": [],
+      "corroboration": {
+        "source": "STEPBible TIPNR pinned structural graph",
+        "kind": "parent",
+        "from": "eve--gen-3-20",
+        "to": "seth--gen-4-25",
+        "role": "mother"
+      }
     }
   },
   {
@@ -828,11 +1133,18 @@
       "field": "father"
     },
     "evidence": {
-      "provenanceClass": "curated-source-derived",
-      "assertion": "source-derived",
+      "provenanceClass": "structured-source-corroborated",
+      "assertion": "cross-source-corroborated",
       "directScripture": null,
-      "refsStatus": "relation-level-review-pending",
-      "refs": []
+      "refsStatus": "structured-source-corroborated",
+      "refs": [],
+      "corroboration": {
+        "source": "STEPBible TIPNR pinned structural graph",
+        "kind": "parent",
+        "from": "ham--gen-5-32",
+        "to": "canaan--gen-9-18",
+        "role": "father"
+      }
     }
   },
   {
@@ -846,11 +1158,18 @@
       "field": "father"
     },
     "evidence": {
-      "provenanceClass": "curated-source-derived",
-      "assertion": "source-derived",
+      "provenanceClass": "structured-source-corroborated",
+      "assertion": "cross-source-corroborated",
       "directScripture": null,
-      "refsStatus": "relation-level-review-pending",
-      "refs": []
+      "refsStatus": "structured-source-corroborated",
+      "refs": [],
+      "corroboration": {
+        "source": "STEPBible TIPNR pinned structural graph",
+        "kind": "parent",
+        "from": "ham--gen-5-32",
+        "to": "cush--gen-10-6",
+        "role": "father"
+      }
     }
   },
   {
@@ -864,11 +1183,18 @@
       "field": "father"
     },
     "evidence": {
-      "provenanceClass": "curated-source-derived",
-      "assertion": "source-derived",
+      "provenanceClass": "structured-source-corroborated",
+      "assertion": "cross-source-corroborated",
       "directScripture": null,
-      "refsStatus": "relation-level-review-pending",
-      "refs": []
+      "refsStatus": "structured-source-corroborated",
+      "refs": [],
+      "corroboration": {
+        "source": "STEPBible TIPNR pinned structural graph",
+        "kind": "parent",
+        "from": "ham--gen-5-32",
+        "to": "egypt--gen-10-6",
+        "role": "father"
+      }
     }
   },
   {
@@ -882,11 +1208,18 @@
       "field": "father"
     },
     "evidence": {
-      "provenanceClass": "curated-source-derived",
-      "assertion": "source-derived",
+      "provenanceClass": "structured-source-corroborated",
+      "assertion": "cross-source-corroborated",
       "directScripture": null,
-      "refsStatus": "relation-level-review-pending",
-      "refs": []
+      "refsStatus": "structured-source-corroborated",
+      "refs": [],
+      "corroboration": {
+        "source": "STEPBible TIPNR pinned structural graph",
+        "kind": "parent",
+        "from": "ham--gen-5-32",
+        "to": "put--gen-10-6",
+        "role": "father"
+      }
     }
   },
   {
@@ -925,11 +1258,18 @@
       "field": "father"
     },
     "evidence": {
-      "provenanceClass": "curated-source-derived",
-      "assertion": "source-derived",
+      "provenanceClass": "structured-source-corroborated",
+      "assertion": "cross-source-corroborated",
       "directScripture": null,
-      "refsStatus": "relation-level-review-pending",
-      "refs": []
+      "refsStatus": "structured-source-corroborated",
+      "refs": [],
+      "corroboration": {
+        "source": "STEPBible TIPNR pinned structural graph",
+        "kind": "parent",
+        "from": "hezekiah--2ki-16-20",
+        "to": "manasseh--2ki-20-21",
+        "role": "father"
+      }
     }
   },
   {
@@ -943,11 +1283,18 @@
       "field": "father"
     },
     "evidence": {
-      "provenanceClass": "curated-source-derived",
-      "assertion": "source-derived",
+      "provenanceClass": "structured-source-corroborated",
+      "assertion": "cross-source-corroborated",
       "directScripture": null,
-      "refsStatus": "relation-level-review-pending",
-      "refs": []
+      "refsStatus": "structured-source-corroborated",
+      "refs": [],
+      "corroboration": {
+        "source": "STEPBible TIPNR pinned structural graph",
+        "kind": "parent",
+        "from": "hezron--gen-46-12",
+        "to": "ram--rut-4-19",
+        "role": "father"
+      }
     }
   },
   {
@@ -961,11 +1308,18 @@
       "field": "father"
     },
     "evidence": {
-      "provenanceClass": "curated-source-derived",
-      "assertion": "source-derived",
+      "provenanceClass": "structured-source-corroborated",
+      "assertion": "cross-source-corroborated",
       "directScripture": null,
-      "refsStatus": "relation-level-review-pending",
-      "refs": []
+      "refsStatus": "structured-source-corroborated",
+      "refs": [],
+      "corroboration": {
+        "source": "STEPBible TIPNR pinned structural graph",
+        "kind": "parent",
+        "from": "isaac--gen-17-19",
+        "to": "esau--gen-25-25",
+        "role": "father"
+      }
     }
   },
   {
@@ -979,11 +1333,18 @@
       "field": "father"
     },
     "evidence": {
-      "provenanceClass": "curated-source-derived",
-      "assertion": "source-derived",
+      "provenanceClass": "structured-source-corroborated",
+      "assertion": "cross-source-corroborated",
       "directScripture": null,
-      "refsStatus": "relation-level-review-pending",
-      "refs": []
+      "refsStatus": "structured-source-corroborated",
+      "refs": [],
+      "corroboration": {
+        "source": "STEPBible TIPNR pinned structural graph",
+        "kind": "parent",
+        "from": "isaac--gen-17-19",
+        "to": "israel--gen-25-26",
+        "role": "father"
+      }
     }
   },
   {
@@ -997,11 +1358,18 @@
       "field": "father"
     },
     "evidence": {
-      "provenanceClass": "curated-source-derived",
-      "assertion": "source-derived",
+      "provenanceClass": "structured-source-corroborated",
+      "assertion": "cross-source-corroborated",
       "directScripture": null,
-      "refsStatus": "relation-level-review-pending",
-      "refs": []
+      "refsStatus": "structured-source-corroborated",
+      "refs": [],
+      "corroboration": {
+        "source": "STEPBible TIPNR pinned structural graph",
+        "kind": "parent",
+        "from": "israel--gen-25-26",
+        "to": "asher--gen-30-13",
+        "role": "father"
+      }
     }
   },
   {
@@ -1015,11 +1383,18 @@
       "field": "father"
     },
     "evidence": {
-      "provenanceClass": "curated-source-derived",
-      "assertion": "source-derived",
+      "provenanceClass": "structured-source-corroborated",
+      "assertion": "cross-source-corroborated",
       "directScripture": null,
-      "refsStatus": "relation-level-review-pending",
-      "refs": []
+      "refsStatus": "structured-source-corroborated",
+      "refs": [],
+      "corroboration": {
+        "source": "STEPBible TIPNR pinned structural graph",
+        "kind": "parent",
+        "from": "israel--gen-25-26",
+        "to": "benjamin--gen-35-18",
+        "role": "father"
+      }
     }
   },
   {
@@ -1033,11 +1408,18 @@
       "field": "father"
     },
     "evidence": {
-      "provenanceClass": "curated-source-derived",
-      "assertion": "source-derived",
+      "provenanceClass": "structured-source-corroborated",
+      "assertion": "cross-source-corroborated",
       "directScripture": null,
-      "refsStatus": "relation-level-review-pending",
-      "refs": []
+      "refsStatus": "structured-source-corroborated",
+      "refs": [],
+      "corroboration": {
+        "source": "STEPBible TIPNR pinned structural graph",
+        "kind": "parent",
+        "from": "israel--gen-25-26",
+        "to": "dan--gen-30-6",
+        "role": "father"
+      }
     }
   },
   {
@@ -1051,11 +1433,18 @@
       "field": "father"
     },
     "evidence": {
-      "provenanceClass": "curated-source-derived",
-      "assertion": "source-derived",
+      "provenanceClass": "structured-source-corroborated",
+      "assertion": "cross-source-corroborated",
       "directScripture": null,
-      "refsStatus": "relation-level-review-pending",
-      "refs": []
+      "refsStatus": "structured-source-corroborated",
+      "refs": [],
+      "corroboration": {
+        "source": "STEPBible TIPNR pinned structural graph",
+        "kind": "parent",
+        "from": "israel--gen-25-26",
+        "to": "gad--gen-30-11",
+        "role": "father"
+      }
     }
   },
   {
@@ -1069,11 +1458,18 @@
       "field": "father"
     },
     "evidence": {
-      "provenanceClass": "curated-source-derived",
-      "assertion": "source-derived",
+      "provenanceClass": "structured-source-corroborated",
+      "assertion": "cross-source-corroborated",
       "directScripture": null,
-      "refsStatus": "relation-level-review-pending",
-      "refs": []
+      "refsStatus": "structured-source-corroborated",
+      "refs": [],
+      "corroboration": {
+        "source": "STEPBible TIPNR pinned structural graph",
+        "kind": "parent",
+        "from": "israel--gen-25-26",
+        "to": "issachar--gen-30-18",
+        "role": "father"
+      }
     }
   },
   {
@@ -1087,11 +1483,18 @@
       "field": "father"
     },
     "evidence": {
-      "provenanceClass": "curated-source-derived",
-      "assertion": "source-derived",
+      "provenanceClass": "structured-source-corroborated",
+      "assertion": "cross-source-corroborated",
       "directScripture": null,
-      "refsStatus": "relation-level-review-pending",
-      "refs": []
+      "refsStatus": "structured-source-corroborated",
+      "refs": [],
+      "corroboration": {
+        "source": "STEPBible TIPNR pinned structural graph",
+        "kind": "parent",
+        "from": "israel--gen-25-26",
+        "to": "joseph--gen-30-24",
+        "role": "father"
+      }
     }
   },
   {
@@ -1105,11 +1508,18 @@
       "field": "father"
     },
     "evidence": {
-      "provenanceClass": "curated-source-derived",
-      "assertion": "source-derived",
+      "provenanceClass": "structured-source-corroborated",
+      "assertion": "cross-source-corroborated",
       "directScripture": null,
-      "refsStatus": "relation-level-review-pending",
-      "refs": []
+      "refsStatus": "structured-source-corroborated",
+      "refs": [],
+      "corroboration": {
+        "source": "STEPBible TIPNR pinned structural graph",
+        "kind": "parent",
+        "from": "israel--gen-25-26",
+        "to": "judah--gen-29-35",
+        "role": "father"
+      }
     }
   },
   {
@@ -1123,11 +1533,18 @@
       "field": "father"
     },
     "evidence": {
-      "provenanceClass": "curated-source-derived",
-      "assertion": "source-derived",
+      "provenanceClass": "structured-source-corroborated",
+      "assertion": "cross-source-corroborated",
       "directScripture": null,
-      "refsStatus": "relation-level-review-pending",
-      "refs": []
+      "refsStatus": "structured-source-corroborated",
+      "refs": [],
+      "corroboration": {
+        "source": "STEPBible TIPNR pinned structural graph",
+        "kind": "parent",
+        "from": "israel--gen-25-26",
+        "to": "levi--gen-29-34",
+        "role": "father"
+      }
     }
   },
   {
@@ -1141,11 +1558,18 @@
       "field": "father"
     },
     "evidence": {
-      "provenanceClass": "curated-source-derived",
-      "assertion": "source-derived",
+      "provenanceClass": "structured-source-corroborated",
+      "assertion": "cross-source-corroborated",
       "directScripture": null,
-      "refsStatus": "relation-level-review-pending",
-      "refs": []
+      "refsStatus": "structured-source-corroborated",
+      "refs": [],
+      "corroboration": {
+        "source": "STEPBible TIPNR pinned structural graph",
+        "kind": "parent",
+        "from": "israel--gen-25-26",
+        "to": "naphtali--gen-30-8",
+        "role": "father"
+      }
     }
   },
   {
@@ -1159,11 +1583,18 @@
       "field": "father"
     },
     "evidence": {
-      "provenanceClass": "curated-source-derived",
-      "assertion": "source-derived",
+      "provenanceClass": "structured-source-corroborated",
+      "assertion": "cross-source-corroborated",
       "directScripture": null,
-      "refsStatus": "relation-level-review-pending",
-      "refs": []
+      "refsStatus": "structured-source-corroborated",
+      "refs": [],
+      "corroboration": {
+        "source": "STEPBible TIPNR pinned structural graph",
+        "kind": "parent",
+        "from": "israel--gen-25-26",
+        "to": "reuben--gen-29-32",
+        "role": "father"
+      }
     }
   },
   {
@@ -1177,11 +1608,18 @@
       "field": "father"
     },
     "evidence": {
-      "provenanceClass": "curated-source-derived",
-      "assertion": "source-derived",
+      "provenanceClass": "structured-source-corroborated",
+      "assertion": "cross-source-corroborated",
       "directScripture": null,
-      "refsStatus": "relation-level-review-pending",
-      "refs": []
+      "refsStatus": "structured-source-corroborated",
+      "refs": [],
+      "corroboration": {
+        "source": "STEPBible TIPNR pinned structural graph",
+        "kind": "parent",
+        "from": "israel--gen-25-26",
+        "to": "simeon--gen-29-33",
+        "role": "father"
+      }
     }
   },
   {
@@ -1195,11 +1633,18 @@
       "field": "father"
     },
     "evidence": {
-      "provenanceClass": "curated-source-derived",
-      "assertion": "source-derived",
+      "provenanceClass": "structured-source-corroborated",
+      "assertion": "cross-source-corroborated",
       "directScripture": null,
-      "refsStatus": "relation-level-review-pending",
-      "refs": []
+      "refsStatus": "structured-source-corroborated",
+      "refs": [],
+      "corroboration": {
+        "source": "STEPBible TIPNR pinned structural graph",
+        "kind": "parent",
+        "from": "israel--gen-25-26",
+        "to": "zebulun--gen-30-20",
+        "role": "father"
+      }
     }
   },
   {
@@ -1213,11 +1658,18 @@
       "field": "father"
     },
     "evidence": {
-      "provenanceClass": "curated-source-derived",
-      "assertion": "source-derived",
+      "provenanceClass": "structured-source-corroborated",
+      "assertion": "cross-source-corroborated",
       "directScripture": null,
-      "refsStatus": "relation-level-review-pending",
-      "refs": []
+      "refsStatus": "structured-source-corroborated",
+      "refs": [],
+      "corroboration": {
+        "source": "STEPBible TIPNR pinned structural graph",
+        "kind": "parent",
+        "from": "jacob--mat-1-15",
+        "to": "joseph--mat-1-16",
+        "role": "father"
+      }
     }
   },
   {
@@ -1231,11 +1683,18 @@
       "field": "father"
     },
     "evidence": {
-      "provenanceClass": "curated-source-derived",
-      "assertion": "source-derived",
+      "provenanceClass": "structured-source-corroborated",
+      "assertion": "cross-source-corroborated",
       "directScripture": null,
-      "refsStatus": "relation-level-review-pending",
-      "refs": []
+      "refsStatus": "structured-source-corroborated",
+      "refs": [],
+      "corroboration": {
+        "source": "STEPBible TIPNR pinned structural graph",
+        "kind": "parent",
+        "from": "jannai--luk-3-24",
+        "to": "melchi--luk-3-24",
+        "role": "father"
+      }
     }
   },
   {
@@ -1249,11 +1708,18 @@
       "field": "father"
     },
     "evidence": {
-      "provenanceClass": "curated-source-derived",
-      "assertion": "source-derived",
+      "provenanceClass": "structured-source-corroborated",
+      "assertion": "cross-source-corroborated",
       "directScripture": null,
-      "refsStatus": "relation-level-review-pending",
-      "refs": []
+      "refsStatus": "structured-source-corroborated",
+      "refs": [],
+      "corroboration": {
+        "source": "STEPBible TIPNR pinned structural graph",
+        "kind": "parent",
+        "from": "japheth--gen-5-32",
+        "to": "gomer--gen-10-2",
+        "role": "father"
+      }
     }
   },
   {
@@ -1267,11 +1733,18 @@
       "field": "father"
     },
     "evidence": {
-      "provenanceClass": "curated-source-derived",
-      "assertion": "source-derived",
+      "provenanceClass": "structured-source-corroborated",
+      "assertion": "cross-source-corroborated",
       "directScripture": null,
-      "refsStatus": "relation-level-review-pending",
-      "refs": []
+      "refsStatus": "structured-source-corroborated",
+      "refs": [],
+      "corroboration": {
+        "source": "STEPBible TIPNR pinned structural graph",
+        "kind": "parent",
+        "from": "japheth--gen-5-32",
+        "to": "javan--gen-10-2",
+        "role": "father"
+      }
     }
   },
   {
@@ -1285,11 +1758,18 @@
       "field": "father"
     },
     "evidence": {
-      "provenanceClass": "curated-source-derived",
-      "assertion": "source-derived",
+      "provenanceClass": "structured-source-corroborated",
+      "assertion": "cross-source-corroborated",
       "directScripture": null,
-      "refsStatus": "relation-level-review-pending",
-      "refs": []
+      "refsStatus": "structured-source-corroborated",
+      "refs": [],
+      "corroboration": {
+        "source": "STEPBible TIPNR pinned structural graph",
+        "kind": "parent",
+        "from": "japheth--gen-5-32",
+        "to": "madai--gen-10-2",
+        "role": "father"
+      }
     }
   },
   {
@@ -1303,11 +1783,18 @@
       "field": "father"
     },
     "evidence": {
-      "provenanceClass": "curated-source-derived",
-      "assertion": "source-derived",
+      "provenanceClass": "structured-source-corroborated",
+      "assertion": "cross-source-corroborated",
       "directScripture": null,
-      "refsStatus": "relation-level-review-pending",
-      "refs": []
+      "refsStatus": "structured-source-corroborated",
+      "refs": [],
+      "corroboration": {
+        "source": "STEPBible TIPNR pinned structural graph",
+        "kind": "parent",
+        "from": "japheth--gen-5-32",
+        "to": "magog--gen-10-2",
+        "role": "father"
+      }
     }
   },
   {
@@ -1321,11 +1808,18 @@
       "field": "father"
     },
     "evidence": {
-      "provenanceClass": "curated-source-derived",
-      "assertion": "source-derived",
+      "provenanceClass": "structured-source-corroborated",
+      "assertion": "cross-source-corroborated",
       "directScripture": null,
-      "refsStatus": "relation-level-review-pending",
-      "refs": []
+      "refsStatus": "structured-source-corroborated",
+      "refs": [],
+      "corroboration": {
+        "source": "STEPBible TIPNR pinned structural graph",
+        "kind": "parent",
+        "from": "japheth--gen-5-32",
+        "to": "meshech--gen-10-2",
+        "role": "father"
+      }
     }
   },
   {
@@ -1339,11 +1833,18 @@
       "field": "father"
     },
     "evidence": {
-      "provenanceClass": "curated-source-derived",
-      "assertion": "source-derived",
+      "provenanceClass": "structured-source-corroborated",
+      "assertion": "cross-source-corroborated",
       "directScripture": null,
-      "refsStatus": "relation-level-review-pending",
-      "refs": []
+      "refsStatus": "structured-source-corroborated",
+      "refs": [],
+      "corroboration": {
+        "source": "STEPBible TIPNR pinned structural graph",
+        "kind": "parent",
+        "from": "japheth--gen-5-32",
+        "to": "tiras--gen-10-2",
+        "role": "father"
+      }
     }
   },
   {
@@ -1357,11 +1858,18 @@
       "field": "father"
     },
     "evidence": {
-      "provenanceClass": "curated-source-derived",
-      "assertion": "source-derived",
+      "provenanceClass": "structured-source-corroborated",
+      "assertion": "cross-source-corroborated",
       "directScripture": null,
-      "refsStatus": "relation-level-review-pending",
-      "refs": []
+      "refsStatus": "structured-source-corroborated",
+      "refs": [],
+      "corroboration": {
+        "source": "STEPBible TIPNR pinned structural graph",
+        "kind": "parent",
+        "from": "japheth--gen-5-32",
+        "to": "tubal--gen-10-2",
+        "role": "father"
+      }
     }
   },
   {
@@ -1375,11 +1883,18 @@
       "field": "father"
     },
     "evidence": {
-      "provenanceClass": "curated-source-derived",
-      "assertion": "source-derived",
+      "provenanceClass": "structured-source-corroborated",
+      "assertion": "cross-source-corroborated",
       "directScripture": null,
-      "refsStatus": "relation-level-review-pending",
-      "refs": []
+      "refsStatus": "structured-source-corroborated",
+      "refs": [],
+      "corroboration": {
+        "source": "STEPBible TIPNR pinned structural graph",
+        "kind": "parent",
+        "from": "jared--gen-5-15",
+        "to": "enoch--gen-5-18",
+        "role": "father"
+      }
     }
   },
   {
@@ -1393,11 +1908,18 @@
       "field": "father"
     },
     "evidence": {
-      "provenanceClass": "curated-source-derived",
-      "assertion": "source-derived",
+      "provenanceClass": "structured-source-corroborated",
+      "assertion": "cross-source-corroborated",
       "directScripture": null,
-      "refsStatus": "relation-level-review-pending",
-      "refs": []
+      "refsStatus": "structured-source-corroborated",
+      "refs": [],
+      "corroboration": {
+        "source": "STEPBible TIPNR pinned structural graph",
+        "kind": "parent",
+        "from": "jehoiachin--2ki-24-6",
+        "to": "shealtiel--1ch-3-17",
+        "role": "father"
+      }
     }
   },
   {
@@ -1411,11 +1933,18 @@
       "field": "father"
     },
     "evidence": {
-      "provenanceClass": "curated-source-derived",
-      "assertion": "source-derived",
+      "provenanceClass": "structured-source-corroborated",
+      "assertion": "cross-source-corroborated",
       "directScripture": null,
-      "refsStatus": "relation-level-review-pending",
-      "refs": []
+      "refsStatus": "structured-source-corroborated",
+      "refs": [],
+      "corroboration": {
+        "source": "STEPBible TIPNR pinned structural graph",
+        "kind": "parent",
+        "from": "jehoiakim--2ki-23-34",
+        "to": "jehoiachin--2ki-24-6",
+        "role": "father"
+      }
     }
   },
   {
@@ -1429,12 +1958,18 @@
       "field": "father"
     },
     "evidence": {
-      "provenanceClass": "curated-source-derived",
-      "assertion": "source-derived",
-      "directScripture": null,
-      "refsStatus": "relation-level-review-pending",
-      "refs": []
-    }
+      "provenanceClass": "direct-scripture-qualified",
+      "refsStatus": "editorially-reviewed",
+      "assertion": "explicit-textual-relation",
+      "confidence": "certain",
+      "directScripture": true,
+      "editorialPosition": "text",
+      "refs": [
+        "?? 1:8",
+        "2??? 21:1"
+      ]
+    },
+    "note": "?? 1:8 ????? ??????? ???????? ????? ???????; 2??? 21:1 ????? ???????? ?????? ????? ????????."
   },
   {
     "kind": "parent",
@@ -1447,11 +1982,18 @@
       "field": "father"
     },
     "evidence": {
-      "provenanceClass": "curated-source-derived",
-      "assertion": "source-derived",
+      "provenanceClass": "structured-source-corroborated",
+      "assertion": "cross-source-corroborated",
       "directScripture": null,
-      "refsStatus": "relation-level-review-pending",
-      "refs": []
+      "refsStatus": "structured-source-corroborated",
+      "refs": [],
+      "corroboration": {
+        "source": "STEPBible TIPNR pinned structural graph",
+        "kind": "parent",
+        "from": "jesse--rut-4-17",
+        "to": "david--rut-4-17",
+        "role": "father"
+      }
     }
   },
   {
@@ -1465,11 +2007,18 @@
       "field": "father"
     },
     "evidence": {
-      "provenanceClass": "curated-source-derived",
-      "assertion": "source-derived",
+      "provenanceClass": "structured-source-corroborated",
+      "assertion": "cross-source-corroborated",
       "directScripture": null,
-      "refsStatus": "relation-level-review-pending",
-      "refs": []
+      "refsStatus": "structured-source-corroborated",
+      "refs": [],
+      "corroboration": {
+        "source": "STEPBible TIPNR pinned structural graph",
+        "kind": "parent",
+        "from": "joanan--luk-3-27",
+        "to": "joda--luk-3-26",
+        "role": "father"
+      }
     }
   },
   {
@@ -1483,29 +2032,18 @@
       "field": "mother"
     },
     "evidence": {
-      "provenanceClass": "curated-source-derived",
-      "assertion": "source-derived",
+      "provenanceClass": "structured-source-corroborated",
+      "assertion": "cross-source-corroborated",
       "directScripture": null,
-      "refsStatus": "relation-level-review-pending",
-      "refs": []
-    }
-  },
-  {
-    "kind": "parent",
-    "from": "jochebed--exo-6-20",
-    "to": "amram--exo-6-18",
-    "role": "mother",
-    "authority": "curated-v1-explicit-field",
-    "source": {
-      "childV1Id": "amram",
-      "field": "mother"
-    },
-    "evidence": {
-      "provenanceClass": "curated-source-derived",
-      "assertion": "source-derived",
-      "directScripture": null,
-      "refsStatus": "relation-level-review-pending",
-      "refs": []
+      "refsStatus": "structured-source-corroborated",
+      "refs": [],
+      "corroboration": {
+        "source": "STEPBible TIPNR pinned structural graph",
+        "kind": "parent",
+        "from": "jochebed--exo-6-20",
+        "to": "aaron--exo-4-14",
+        "role": "mother"
+      }
     }
   },
   {
@@ -1519,11 +2057,18 @@
       "field": "mother"
     },
     "evidence": {
-      "provenanceClass": "curated-source-derived",
-      "assertion": "source-derived",
+      "provenanceClass": "structured-source-corroborated",
+      "assertion": "cross-source-corroborated",
       "directScripture": null,
-      "refsStatus": "relation-level-review-pending",
-      "refs": []
+      "refsStatus": "structured-source-corroborated",
+      "refs": [],
+      "corroboration": {
+        "source": "STEPBible TIPNR pinned structural graph",
+        "kind": "parent",
+        "from": "jochebed--exo-6-20",
+        "to": "miriam--exo-15-20",
+        "role": "mother"
+      }
     }
   },
   {
@@ -1537,11 +2082,18 @@
       "field": "mother"
     },
     "evidence": {
-      "provenanceClass": "curated-source-derived",
-      "assertion": "source-derived",
+      "provenanceClass": "structured-source-corroborated",
+      "assertion": "cross-source-corroborated",
       "directScripture": null,
-      "refsStatus": "relation-level-review-pending",
-      "refs": []
+      "refsStatus": "structured-source-corroborated",
+      "refs": [],
+      "corroboration": {
+        "source": "STEPBible TIPNR pinned structural graph",
+        "kind": "parent",
+        "from": "jochebed--exo-6-20",
+        "to": "moses--exo-2-10",
+        "role": "mother"
+      }
     }
   },
   {
@@ -1555,11 +2107,18 @@
       "field": "father"
     },
     "evidence": {
-      "provenanceClass": "curated-source-derived",
-      "assertion": "source-derived",
+      "provenanceClass": "structured-source-corroborated",
+      "assertion": "cross-source-corroborated",
       "directScripture": null,
-      "refsStatus": "relation-level-review-pending",
-      "refs": []
+      "refsStatus": "structured-source-corroborated",
+      "refs": [],
+      "corroboration": {
+        "source": "STEPBible TIPNR pinned structural graph",
+        "kind": "parent",
+        "from": "joda--luk-3-26",
+        "to": "josech--luk-3-26",
+        "role": "father"
+      }
     }
   },
   {
@@ -1573,29 +2132,18 @@
       "field": "father"
     },
     "evidence": {
-      "provenanceClass": "curated-source-derived",
-      "assertion": "source-derived",
+      "provenanceClass": "structured-source-corroborated",
+      "assertion": "cross-source-corroborated",
       "directScripture": null,
-      "refsStatus": "relation-level-review-pending",
-      "refs": []
-    }
-  },
-  {
-    "kind": "parent",
-    "from": "joram--2ki-1-17",
-    "to": "uzziah--2ki-14-21",
-    "role": "father",
-    "authority": "curated-v1-explicit-field",
-    "source": {
-      "childV1Id": "uzziah",
-      "field": "father"
-    },
-    "evidence": {
-      "provenanceClass": "curated-source-derived",
-      "assertion": "source-derived",
-      "directScripture": null,
-      "refsStatus": "relation-level-review-pending",
-      "refs": []
+      "refsStatus": "structured-source-corroborated",
+      "refs": [],
+      "corroboration": {
+        "source": "STEPBible TIPNR pinned structural graph",
+        "kind": "parent",
+        "from": "jonam--luk-3-30",
+        "to": "joseph--luk-3-30",
+        "role": "father"
+      }
     }
   },
   {
@@ -1609,11 +2157,18 @@
       "field": "father"
     },
     "evidence": {
-      "provenanceClass": "curated-source-derived",
-      "assertion": "source-derived",
+      "provenanceClass": "structured-source-corroborated",
+      "assertion": "cross-source-corroborated",
       "directScripture": null,
-      "refsStatus": "relation-level-review-pending",
-      "refs": []
+      "refsStatus": "structured-source-corroborated",
+      "refs": [],
+      "corroboration": {
+        "source": "STEPBible TIPNR pinned structural graph",
+        "kind": "parent",
+        "from": "jorim--luk-3-29",
+        "to": "eliezer--luk-3-29",
+        "role": "father"
+      }
     }
   },
   {
@@ -1627,11 +2182,18 @@
       "field": "father"
     },
     "evidence": {
-      "provenanceClass": "curated-source-derived",
-      "assertion": "source-derived",
+      "provenanceClass": "structured-source-corroborated",
+      "assertion": "cross-source-corroborated",
       "directScripture": null,
-      "refsStatus": "relation-level-review-pending",
-      "refs": []
+      "refsStatus": "structured-source-corroborated",
+      "refs": [],
+      "corroboration": {
+        "source": "STEPBible TIPNR pinned structural graph",
+        "kind": "parent",
+        "from": "josech--luk-3-26",
+        "to": "semein--luk-3-26",
+        "role": "father"
+      }
     }
   },
   {
@@ -1645,11 +2207,18 @@
       "field": "father"
     },
     "evidence": {
-      "provenanceClass": "curated-source-derived",
-      "assertion": "source-derived",
+      "provenanceClass": "structured-source-corroborated",
+      "assertion": "cross-source-corroborated",
       "directScripture": null,
-      "refsStatus": "relation-level-review-pending",
-      "refs": []
+      "refsStatus": "structured-source-corroborated",
+      "refs": [],
+      "corroboration": {
+        "source": "STEPBible TIPNR pinned structural graph",
+        "kind": "parent",
+        "from": "joseph--luk-3-24",
+        "to": "jannai--luk-3-24",
+        "role": "father"
+      }
     }
   },
   {
@@ -1663,11 +2232,18 @@
       "field": "father"
     },
     "evidence": {
-      "provenanceClass": "curated-source-derived",
-      "assertion": "source-derived",
+      "provenanceClass": "structured-source-corroborated",
+      "assertion": "cross-source-corroborated",
       "directScripture": null,
-      "refsStatus": "relation-level-review-pending",
-      "refs": []
+      "refsStatus": "structured-source-corroborated",
+      "refs": [],
+      "corroboration": {
+        "source": "STEPBible TIPNR pinned structural graph",
+        "kind": "parent",
+        "from": "joseph--luk-3-30",
+        "to": "judah--luk-3-30",
+        "role": "father"
+      }
     }
   },
   {
@@ -1681,11 +2257,18 @@
       "field": "father"
     },
     "evidence": {
-      "provenanceClass": "curated-source-derived",
-      "assertion": "source-derived",
+      "provenanceClass": "structured-source-corroborated",
+      "assertion": "cross-source-corroborated",
       "directScripture": null,
-      "refsStatus": "relation-level-review-pending",
-      "refs": []
+      "refsStatus": "structured-source-corroborated",
+      "refs": [],
+      "corroboration": {
+        "source": "STEPBible TIPNR pinned structural graph",
+        "kind": "parent",
+        "from": "joshua--luk-3-29",
+        "to": "er--luk-3-28",
+        "role": "father"
+      }
     }
   },
   {
@@ -1699,11 +2282,18 @@
       "field": "father"
     },
     "evidence": {
-      "provenanceClass": "curated-source-derived",
-      "assertion": "source-derived",
+      "provenanceClass": "structured-source-corroborated",
+      "assertion": "cross-source-corroborated",
       "directScripture": null,
-      "refsStatus": "relation-level-review-pending",
-      "refs": []
+      "refsStatus": "structured-source-corroborated",
+      "refs": [],
+      "corroboration": {
+        "source": "STEPBible TIPNR pinned structural graph",
+        "kind": "parent",
+        "from": "josiah--1ki-13-2",
+        "to": "jehoiakim--2ki-23-34",
+        "role": "father"
+      }
     }
   },
   {
@@ -1717,11 +2307,18 @@
       "field": "father"
     },
     "evidence": {
-      "provenanceClass": "curated-source-derived",
-      "assertion": "source-derived",
+      "provenanceClass": "structured-source-corroborated",
+      "assertion": "cross-source-corroborated",
       "directScripture": null,
-      "refsStatus": "relation-level-review-pending",
-      "refs": []
+      "refsStatus": "structured-source-corroborated",
+      "refs": [],
+      "corroboration": {
+        "source": "STEPBible TIPNR pinned structural graph",
+        "kind": "parent",
+        "from": "jotham--2ki-15-5",
+        "to": "ahaz--2ki-15-38",
+        "role": "father"
+      }
     }
   },
   {
@@ -1735,11 +2332,18 @@
       "field": "father"
     },
     "evidence": {
-      "provenanceClass": "curated-source-derived",
-      "assertion": "source-derived",
+      "provenanceClass": "structured-source-corroborated",
+      "assertion": "cross-source-corroborated",
       "directScripture": null,
-      "refsStatus": "relation-level-review-pending",
-      "refs": []
+      "refsStatus": "structured-source-corroborated",
+      "refs": [],
+      "corroboration": {
+        "source": "STEPBible TIPNR pinned structural graph",
+        "kind": "parent",
+        "from": "judah--gen-29-35",
+        "to": "perez--gen-38-29",
+        "role": "father"
+      }
     }
   },
   {
@@ -1753,11 +2357,18 @@
       "field": "father"
     },
     "evidence": {
-      "provenanceClass": "curated-source-derived",
-      "assertion": "source-derived",
+      "provenanceClass": "structured-source-corroborated",
+      "assertion": "cross-source-corroborated",
       "directScripture": null,
-      "refsStatus": "relation-level-review-pending",
-      "refs": []
+      "refsStatus": "structured-source-corroborated",
+      "refs": [],
+      "corroboration": {
+        "source": "STEPBible TIPNR pinned structural graph",
+        "kind": "parent",
+        "from": "judah--luk-3-30",
+        "to": "simeon--luk-3-30",
+        "role": "father"
+      }
     }
   },
   {
@@ -1771,11 +2382,18 @@
       "field": "father"
     },
     "evidence": {
-      "provenanceClass": "curated-source-derived",
-      "assertion": "source-derived",
+      "provenanceClass": "structured-source-corroborated",
+      "assertion": "cross-source-corroborated",
       "directScripture": null,
-      "refsStatus": "relation-level-review-pending",
-      "refs": []
+      "refsStatus": "structured-source-corroborated",
+      "refs": [],
+      "corroboration": {
+        "source": "STEPBible TIPNR pinned structural graph",
+        "kind": "parent",
+        "from": "kenan--gen-5-9",
+        "to": "mahalalel--gen-5-12",
+        "role": "father"
+      }
     }
   },
   {
@@ -1789,11 +2407,18 @@
       "field": "father"
     },
     "evidence": {
-      "provenanceClass": "curated-source-derived",
-      "assertion": "source-derived",
+      "provenanceClass": "structured-source-corroborated",
+      "assertion": "cross-source-corroborated",
       "directScripture": null,
-      "refsStatus": "relation-level-review-pending",
-      "refs": []
+      "refsStatus": "structured-source-corroborated",
+      "refs": [],
+      "corroboration": {
+        "source": "STEPBible TIPNR pinned structural graph",
+        "kind": "parent",
+        "from": "kohath--gen-46-11",
+        "to": "amram--exo-6-18",
+        "role": "father"
+      }
     }
   },
   {
@@ -1807,11 +2432,18 @@
       "field": "father"
     },
     "evidence": {
-      "provenanceClass": "curated-source-derived",
-      "assertion": "source-derived",
+      "provenanceClass": "structured-source-corroborated",
+      "assertion": "cross-source-corroborated",
       "directScripture": null,
-      "refsStatus": "relation-level-review-pending",
-      "refs": []
+      "refsStatus": "structured-source-corroborated",
+      "refs": [],
+      "corroboration": {
+        "source": "STEPBible TIPNR pinned structural graph",
+        "kind": "parent",
+        "from": "laban--gen-24-29",
+        "to": "leah--gen-29-16",
+        "role": "father"
+      }
     }
   },
   {
@@ -1825,11 +2457,18 @@
       "field": "father"
     },
     "evidence": {
-      "provenanceClass": "curated-source-derived",
-      "assertion": "source-derived",
+      "provenanceClass": "structured-source-corroborated",
+      "assertion": "cross-source-corroborated",
       "directScripture": null,
-      "refsStatus": "relation-level-review-pending",
-      "refs": []
+      "refsStatus": "structured-source-corroborated",
+      "refs": [],
+      "corroboration": {
+        "source": "STEPBible TIPNR pinned structural graph",
+        "kind": "parent",
+        "from": "laban--gen-24-29",
+        "to": "rachel--gen-29-6",
+        "role": "father"
+      }
     }
   },
   {
@@ -1843,11 +2482,18 @@
       "field": "father"
     },
     "evidence": {
-      "provenanceClass": "curated-source-derived",
-      "assertion": "source-derived",
+      "provenanceClass": "structured-source-corroborated",
+      "assertion": "cross-source-corroborated",
       "directScripture": null,
-      "refsStatus": "relation-level-review-pending",
-      "refs": []
+      "refsStatus": "structured-source-corroborated",
+      "refs": [],
+      "corroboration": {
+        "source": "STEPBible TIPNR pinned structural graph",
+        "kind": "parent",
+        "from": "lamech--gen-5-25",
+        "to": "noah--gen-5-29",
+        "role": "father"
+      }
     }
   },
   {
@@ -1861,11 +2507,18 @@
       "field": "children"
     },
     "evidence": {
-      "provenanceClass": "curated-source-derived",
-      "assertion": "source-derived",
+      "provenanceClass": "structured-source-corroborated",
+      "assertion": "cross-source-corroborated",
       "directScripture": null,
-      "refsStatus": "relation-level-review-pending",
-      "refs": []
+      "refsStatus": "structured-source-corroborated",
+      "refs": [],
+      "corroboration": {
+        "source": "STEPBible TIPNR pinned structural graph",
+        "kind": "parent",
+        "from": "leah--gen-29-16",
+        "to": "issachar--gen-30-18",
+        "role": "mother"
+      }
     }
   },
   {
@@ -1879,11 +2532,18 @@
       "field": "mother"
     },
     "evidence": {
-      "provenanceClass": "curated-source-derived",
-      "assertion": "source-derived",
+      "provenanceClass": "structured-source-corroborated",
+      "assertion": "cross-source-corroborated",
       "directScripture": null,
-      "refsStatus": "relation-level-review-pending",
-      "refs": []
+      "refsStatus": "structured-source-corroborated",
+      "refs": [],
+      "corroboration": {
+        "source": "STEPBible TIPNR pinned structural graph",
+        "kind": "parent",
+        "from": "leah--gen-29-16",
+        "to": "judah--gen-29-35",
+        "role": "mother"
+      }
     }
   },
   {
@@ -1897,11 +2557,18 @@
       "field": "children"
     },
     "evidence": {
-      "provenanceClass": "curated-source-derived",
-      "assertion": "source-derived",
+      "provenanceClass": "structured-source-corroborated",
+      "assertion": "cross-source-corroborated",
       "directScripture": null,
-      "refsStatus": "relation-level-review-pending",
-      "refs": []
+      "refsStatus": "structured-source-corroborated",
+      "refs": [],
+      "corroboration": {
+        "source": "STEPBible TIPNR pinned structural graph",
+        "kind": "parent",
+        "from": "leah--gen-29-16",
+        "to": "levi--gen-29-34",
+        "role": "mother"
+      }
     }
   },
   {
@@ -1915,11 +2582,18 @@
       "field": "children"
     },
     "evidence": {
-      "provenanceClass": "curated-source-derived",
-      "assertion": "source-derived",
+      "provenanceClass": "structured-source-corroborated",
+      "assertion": "cross-source-corroborated",
       "directScripture": null,
-      "refsStatus": "relation-level-review-pending",
-      "refs": []
+      "refsStatus": "structured-source-corroborated",
+      "refs": [],
+      "corroboration": {
+        "source": "STEPBible TIPNR pinned structural graph",
+        "kind": "parent",
+        "from": "leah--gen-29-16",
+        "to": "reuben--gen-29-32",
+        "role": "mother"
+      }
     }
   },
   {
@@ -1933,11 +2607,18 @@
       "field": "children"
     },
     "evidence": {
-      "provenanceClass": "curated-source-derived",
-      "assertion": "source-derived",
+      "provenanceClass": "structured-source-corroborated",
+      "assertion": "cross-source-corroborated",
       "directScripture": null,
-      "refsStatus": "relation-level-review-pending",
-      "refs": []
+      "refsStatus": "structured-source-corroborated",
+      "refs": [],
+      "corroboration": {
+        "source": "STEPBible TIPNR pinned structural graph",
+        "kind": "parent",
+        "from": "leah--gen-29-16",
+        "to": "simeon--gen-29-33",
+        "role": "mother"
+      }
     }
   },
   {
@@ -1951,11 +2632,18 @@
       "field": "children"
     },
     "evidence": {
-      "provenanceClass": "curated-source-derived",
-      "assertion": "source-derived",
+      "provenanceClass": "structured-source-corroborated",
+      "assertion": "cross-source-corroborated",
       "directScripture": null,
-      "refsStatus": "relation-level-review-pending",
-      "refs": []
+      "refsStatus": "structured-source-corroborated",
+      "refs": [],
+      "corroboration": {
+        "source": "STEPBible TIPNR pinned structural graph",
+        "kind": "parent",
+        "from": "leah--gen-29-16",
+        "to": "zebulun--gen-30-20",
+        "role": "mother"
+      }
     }
   },
   {
@@ -1969,11 +2657,18 @@
       "field": "father"
     },
     "evidence": {
-      "provenanceClass": "curated-source-derived",
-      "assertion": "source-derived",
+      "provenanceClass": "structured-source-corroborated",
+      "assertion": "cross-source-corroborated",
       "directScripture": null,
-      "refsStatus": "relation-level-review-pending",
-      "refs": []
+      "refsStatus": "structured-source-corroborated",
+      "refs": [],
+      "corroboration": {
+        "source": "STEPBible TIPNR pinned structural graph",
+        "kind": "parent",
+        "from": "levi--gen-29-34",
+        "to": "kohath--gen-46-11",
+        "role": "father"
+      }
     }
   },
   {
@@ -1987,11 +2682,18 @@
       "field": "father"
     },
     "evidence": {
-      "provenanceClass": "curated-source-derived",
-      "assertion": "source-derived",
+      "provenanceClass": "structured-source-corroborated",
+      "assertion": "cross-source-corroborated",
       "directScripture": null,
-      "refsStatus": "relation-level-review-pending",
-      "refs": []
+      "refsStatus": "structured-source-corroborated",
+      "refs": [],
+      "corroboration": {
+        "source": "STEPBible TIPNR pinned structural graph",
+        "kind": "parent",
+        "from": "levi--luk-3-24",
+        "to": "matthat--luk-3-24",
+        "role": "father"
+      }
     }
   },
   {
@@ -2005,11 +2707,18 @@
       "field": "father"
     },
     "evidence": {
-      "provenanceClass": "curated-source-derived",
-      "assertion": "source-derived",
+      "provenanceClass": "structured-source-corroborated",
+      "assertion": "cross-source-corroborated",
       "directScripture": null,
-      "refsStatus": "relation-level-review-pending",
-      "refs": []
+      "refsStatus": "structured-source-corroborated",
+      "refs": [],
+      "corroboration": {
+        "source": "STEPBible TIPNR pinned structural graph",
+        "kind": "parent",
+        "from": "levi--luk-3-29",
+        "to": "matthat--luk-3-29",
+        "role": "father"
+      }
     }
   },
   {
@@ -2023,11 +2732,18 @@
       "field": "father"
     },
     "evidence": {
-      "provenanceClass": "curated-source-derived",
-      "assertion": "source-derived",
+      "provenanceClass": "structured-source-corroborated",
+      "assertion": "cross-source-corroborated",
       "directScripture": null,
-      "refsStatus": "relation-level-review-pending",
-      "refs": []
+      "refsStatus": "structured-source-corroborated",
+      "refs": [],
+      "corroboration": {
+        "source": "STEPBible TIPNR pinned structural graph",
+        "kind": "parent",
+        "from": "maath--luk-3-26",
+        "to": "naggai--luk-3-25",
+        "role": "father"
+      }
     }
   },
   {
@@ -2041,11 +2757,18 @@
       "field": "father"
     },
     "evidence": {
-      "provenanceClass": "curated-source-derived",
-      "assertion": "source-derived",
+      "provenanceClass": "structured-source-corroborated",
+      "assertion": "cross-source-corroborated",
       "directScripture": null,
-      "refsStatus": "relation-level-review-pending",
-      "refs": []
+      "refsStatus": "structured-source-corroborated",
+      "refs": [],
+      "corroboration": {
+        "source": "STEPBible TIPNR pinned structural graph",
+        "kind": "parent",
+        "from": "mahalalel--gen-5-12",
+        "to": "jared--gen-5-15",
+        "role": "father"
+      }
     }
   },
   {
@@ -2059,11 +2782,18 @@
       "field": "father"
     },
     "evidence": {
-      "provenanceClass": "curated-source-derived",
-      "assertion": "source-derived",
+      "provenanceClass": "structured-source-corroborated",
+      "assertion": "cross-source-corroborated",
       "directScripture": null,
-      "refsStatus": "relation-level-review-pending",
-      "refs": []
+      "refsStatus": "structured-source-corroborated",
+      "refs": [],
+      "corroboration": {
+        "source": "STEPBible TIPNR pinned structural graph",
+        "kind": "parent",
+        "from": "manasseh--2ki-20-21",
+        "to": "amon--2ki-21-18",
+        "role": "father"
+      }
     }
   },
   {
@@ -2077,11 +2807,18 @@
       "field": "mother"
     },
     "evidence": {
-      "provenanceClass": "curated-source-derived",
-      "assertion": "source-derived",
+      "provenanceClass": "structured-source-corroborated",
+      "assertion": "cross-source-corroborated",
       "directScripture": null,
-      "refsStatus": "relation-level-review-pending",
-      "refs": []
+      "refsStatus": "structured-source-corroborated",
+      "refs": [],
+      "corroboration": {
+        "source": "STEPBible TIPNR pinned structural graph",
+        "kind": "parent",
+        "from": "mary--mat-1-16",
+        "to": "jesus--isa-7-14",
+        "role": "mother"
+      }
     }
   },
   {
@@ -2095,11 +2832,18 @@
       "field": "father"
     },
     "evidence": {
-      "provenanceClass": "curated-source-derived",
-      "assertion": "source-derived",
+      "provenanceClass": "structured-source-corroborated",
+      "assertion": "cross-source-corroborated",
       "directScripture": null,
-      "refsStatus": "relation-level-review-pending",
-      "refs": []
+      "refsStatus": "structured-source-corroborated",
+      "refs": [],
+      "corroboration": {
+        "source": "STEPBible TIPNR pinned structural graph",
+        "kind": "parent",
+        "from": "mattatha--luk-3-31",
+        "to": "menna--luk-3-31",
+        "role": "father"
+      }
     }
   },
   {
@@ -2113,11 +2857,18 @@
       "field": "father"
     },
     "evidence": {
-      "provenanceClass": "curated-source-derived",
-      "assertion": "source-derived",
+      "provenanceClass": "structured-source-corroborated",
+      "assertion": "cross-source-corroborated",
       "directScripture": null,
-      "refsStatus": "relation-level-review-pending",
-      "refs": []
+      "refsStatus": "structured-source-corroborated",
+      "refs": [],
+      "corroboration": {
+        "source": "STEPBible TIPNR pinned structural graph",
+        "kind": "parent",
+        "from": "mattathias--luk-3-25",
+        "to": "joseph--luk-3-24",
+        "role": "father"
+      }
     }
   },
   {
@@ -2131,11 +2882,18 @@
       "field": "father"
     },
     "evidence": {
-      "provenanceClass": "curated-source-derived",
-      "assertion": "source-derived",
+      "provenanceClass": "structured-source-corroborated",
+      "assertion": "cross-source-corroborated",
       "directScripture": null,
-      "refsStatus": "relation-level-review-pending",
-      "refs": []
+      "refsStatus": "structured-source-corroborated",
+      "refs": [],
+      "corroboration": {
+        "source": "STEPBible TIPNR pinned structural graph",
+        "kind": "parent",
+        "from": "mattathias--luk-3-26",
+        "to": "maath--luk-3-26",
+        "role": "father"
+      }
     }
   },
   {
@@ -2149,12 +2907,17 @@
       "field": "father"
     },
     "evidence": {
-      "provenanceClass": "curated-source-derived",
-      "assertion": "source-derived",
-      "directScripture": null,
-      "refsStatus": "relation-level-review-pending",
-      "refs": []
-    }
+      "provenanceClass": "direct-scripture-qualified",
+      "refsStatus": "editorially-reviewed",
+      "assertion": "explicit-textual-relation",
+      "confidence": "certain",
+      "directScripture": true,
+      "editorialPosition": "text",
+      "refs": [
+        "?? 1:15"
+      ]
+    },
+    "note": "?? 1:15 ????? ??????? ??????? ????? ???????."
   },
   {
     "kind": "parent",
@@ -2167,11 +2930,18 @@
       "field": "father"
     },
     "evidence": {
-      "provenanceClass": "curated-source-derived",
-      "assertion": "source-derived",
+      "provenanceClass": "structured-source-corroborated",
+      "assertion": "cross-source-corroborated",
       "directScripture": null,
-      "refsStatus": "relation-level-review-pending",
-      "refs": []
+      "refsStatus": "structured-source-corroborated",
+      "refs": [],
+      "corroboration": {
+        "source": "STEPBible TIPNR pinned structural graph",
+        "kind": "parent",
+        "from": "matthat--luk-3-24",
+        "to": "heli--luk-3-23",
+        "role": "father"
+      }
     }
   },
   {
@@ -2185,11 +2955,18 @@
       "field": "father"
     },
     "evidence": {
-      "provenanceClass": "curated-source-derived",
-      "assertion": "source-derived",
+      "provenanceClass": "structured-source-corroborated",
+      "assertion": "cross-source-corroborated",
       "directScripture": null,
-      "refsStatus": "relation-level-review-pending",
-      "refs": []
+      "refsStatus": "structured-source-corroborated",
+      "refs": [],
+      "corroboration": {
+        "source": "STEPBible TIPNR pinned structural graph",
+        "kind": "parent",
+        "from": "matthat--luk-3-29",
+        "to": "jorim--luk-3-29",
+        "role": "father"
+      }
     }
   },
   {
@@ -2203,11 +2980,18 @@
       "field": "father"
     },
     "evidence": {
-      "provenanceClass": "curated-source-derived",
-      "assertion": "source-derived",
+      "provenanceClass": "structured-source-corroborated",
+      "assertion": "cross-source-corroborated",
       "directScripture": null,
-      "refsStatus": "relation-level-review-pending",
-      "refs": []
+      "refsStatus": "structured-source-corroborated",
+      "refs": [],
+      "corroboration": {
+        "source": "STEPBible TIPNR pinned structural graph",
+        "kind": "parent",
+        "from": "melchi--luk-3-24",
+        "to": "levi--luk-3-24",
+        "role": "father"
+      }
     }
   },
   {
@@ -2221,11 +3005,18 @@
       "field": "father"
     },
     "evidence": {
-      "provenanceClass": "curated-source-derived",
-      "assertion": "source-derived",
+      "provenanceClass": "structured-source-corroborated",
+      "assertion": "cross-source-corroborated",
       "directScripture": null,
-      "refsStatus": "relation-level-review-pending",
-      "refs": []
+      "refsStatus": "structured-source-corroborated",
+      "refs": [],
+      "corroboration": {
+        "source": "STEPBible TIPNR pinned structural graph",
+        "kind": "parent",
+        "from": "melchi--luk-3-28",
+        "to": "neri--luk-3-27",
+        "role": "father"
+      }
     }
   },
   {
@@ -2239,11 +3030,18 @@
       "field": "father"
     },
     "evidence": {
-      "provenanceClass": "curated-source-derived",
-      "assertion": "source-derived",
+      "provenanceClass": "structured-source-corroborated",
+      "assertion": "cross-source-corroborated",
       "directScripture": null,
-      "refsStatus": "relation-level-review-pending",
-      "refs": []
+      "refsStatus": "structured-source-corroborated",
+      "refs": [],
+      "corroboration": {
+        "source": "STEPBible TIPNR pinned structural graph",
+        "kind": "parent",
+        "from": "melea--luk-3-31",
+        "to": "eliakim--luk-3-30",
+        "role": "father"
+      }
     }
   },
   {
@@ -2257,11 +3055,18 @@
       "field": "father"
     },
     "evidence": {
-      "provenanceClass": "curated-source-derived",
-      "assertion": "source-derived",
+      "provenanceClass": "structured-source-corroborated",
+      "assertion": "cross-source-corroborated",
       "directScripture": null,
-      "refsStatus": "relation-level-review-pending",
-      "refs": []
+      "refsStatus": "structured-source-corroborated",
+      "refs": [],
+      "corroboration": {
+        "source": "STEPBible TIPNR pinned structural graph",
+        "kind": "parent",
+        "from": "menna--luk-3-31",
+        "to": "melea--luk-3-31",
+        "role": "father"
+      }
     }
   },
   {
@@ -2275,11 +3080,18 @@
       "field": "father"
     },
     "evidence": {
-      "provenanceClass": "curated-source-derived",
-      "assertion": "source-derived",
+      "provenanceClass": "structured-source-corroborated",
+      "assertion": "cross-source-corroborated",
       "directScripture": null,
-      "refsStatus": "relation-level-review-pending",
-      "refs": []
+      "refsStatus": "structured-source-corroborated",
+      "refs": [],
+      "corroboration": {
+        "source": "STEPBible TIPNR pinned structural graph",
+        "kind": "parent",
+        "from": "methuselah--gen-5-21",
+        "to": "lamech--gen-5-25",
+        "role": "father"
+      }
     }
   },
   {
@@ -2293,11 +3105,18 @@
       "field": "father"
     },
     "evidence": {
-      "provenanceClass": "curated-source-derived",
-      "assertion": "source-derived",
+      "provenanceClass": "structured-source-corroborated",
+      "assertion": "cross-source-corroborated",
       "directScripture": null,
-      "refsStatus": "relation-level-review-pending",
-      "refs": []
+      "refsStatus": "structured-source-corroborated",
+      "refs": [],
+      "corroboration": {
+        "source": "STEPBible TIPNR pinned structural graph",
+        "kind": "parent",
+        "from": "naggai--luk-3-25",
+        "to": "esli--luk-3-25",
+        "role": "father"
+      }
     }
   },
   {
@@ -2311,12 +3130,17 @@
       "field": "father"
     },
     "evidence": {
-      "provenanceClass": "curated-source-derived",
-      "assertion": "source-derived",
-      "directScripture": null,
-      "refsStatus": "relation-level-review-pending",
-      "refs": []
-    }
+      "provenanceClass": "direct-scripture-qualified",
+      "refsStatus": "editorially-reviewed",
+      "assertion": "explicit-textual-relation",
+      "confidence": "certain",
+      "directScripture": true,
+      "editorialPosition": "text",
+      "refs": [
+        "??? 22:20?23"
+      ]
+    },
+    "note": "??? 22:20?23 ??????????? ??????? ????? ?? ?????? ? ???????? ????? ??? ???????."
   },
   {
     "kind": "parent",
@@ -2329,11 +3153,18 @@
       "field": "father"
     },
     "evidence": {
-      "provenanceClass": "curated-source-derived",
-      "assertion": "source-derived",
+      "provenanceClass": "structured-source-corroborated",
+      "assertion": "cross-source-corroborated",
       "directScripture": null,
-      "refsStatus": "relation-level-review-pending",
-      "refs": []
+      "refsStatus": "structured-source-corroborated",
+      "refs": [],
+      "corroboration": {
+        "source": "STEPBible TIPNR pinned structural graph",
+        "kind": "parent",
+        "from": "nahor--gen-11-22",
+        "to": "terah--gen-11-24",
+        "role": "father"
+      }
     }
   },
   {
@@ -2347,11 +3178,18 @@
       "field": "father"
     },
     "evidence": {
-      "provenanceClass": "curated-source-derived",
-      "assertion": "source-derived",
+      "provenanceClass": "structured-source-corroborated",
+      "assertion": "cross-source-corroborated",
       "directScripture": null,
-      "refsStatus": "relation-level-review-pending",
-      "refs": []
+      "refsStatus": "structured-source-corroborated",
+      "refs": [],
+      "corroboration": {
+        "source": "STEPBible TIPNR pinned structural graph",
+        "kind": "parent",
+        "from": "nahshon--exo-6-23",
+        "to": "salmon--rut-4-20",
+        "role": "father"
+      }
     }
   },
   {
@@ -2365,11 +3203,18 @@
       "field": "father"
     },
     "evidence": {
-      "provenanceClass": "curated-source-derived",
-      "assertion": "source-derived",
+      "provenanceClass": "structured-source-corroborated",
+      "assertion": "cross-source-corroborated",
       "directScripture": null,
-      "refsStatus": "relation-level-review-pending",
-      "refs": []
+      "refsStatus": "structured-source-corroborated",
+      "refs": [],
+      "corroboration": {
+        "source": "STEPBible TIPNR pinned structural graph",
+        "kind": "parent",
+        "from": "nahum--luk-3-25",
+        "to": "amos--luk-3-25",
+        "role": "father"
+      }
     }
   },
   {
@@ -2383,11 +3228,18 @@
       "field": "father"
     },
     "evidence": {
-      "provenanceClass": "curated-source-derived",
-      "assertion": "source-derived",
+      "provenanceClass": "structured-source-corroborated",
+      "assertion": "cross-source-corroborated",
       "directScripture": null,
-      "refsStatus": "relation-level-review-pending",
-      "refs": []
+      "refsStatus": "structured-source-corroborated",
+      "refs": [],
+      "corroboration": {
+        "source": "STEPBible TIPNR pinned structural graph",
+        "kind": "parent",
+        "from": "nathan--2sa-5-14",
+        "to": "mattatha--luk-3-31",
+        "role": "father"
+      }
     }
   },
   {
@@ -2401,11 +3253,18 @@
       "field": "father"
     },
     "evidence": {
-      "provenanceClass": "curated-source-derived",
-      "assertion": "source-derived",
+      "provenanceClass": "structured-source-corroborated",
+      "assertion": "cross-source-corroborated",
       "directScripture": null,
-      "refsStatus": "relation-level-review-pending",
-      "refs": []
+      "refsStatus": "structured-source-corroborated",
+      "refs": [],
+      "corroboration": {
+        "source": "STEPBible TIPNR pinned structural graph",
+        "kind": "parent",
+        "from": "neri--luk-3-27",
+        "to": "shealtiel--luk-3-27",
+        "role": "father"
+      }
     }
   },
   {
@@ -2419,11 +3278,18 @@
       "field": "father"
     },
     "evidence": {
-      "provenanceClass": "curated-source-derived",
-      "assertion": "source-derived",
+      "provenanceClass": "structured-source-corroborated",
+      "assertion": "cross-source-corroborated",
       "directScripture": null,
-      "refsStatus": "relation-level-review-pending",
-      "refs": []
+      "refsStatus": "structured-source-corroborated",
+      "refs": [],
+      "corroboration": {
+        "source": "STEPBible TIPNR pinned structural graph",
+        "kind": "parent",
+        "from": "noah--gen-5-29",
+        "to": "ham--gen-5-32",
+        "role": "father"
+      }
     }
   },
   {
@@ -2437,11 +3303,18 @@
       "field": "father"
     },
     "evidence": {
-      "provenanceClass": "curated-source-derived",
-      "assertion": "source-derived",
+      "provenanceClass": "structured-source-corroborated",
+      "assertion": "cross-source-corroborated",
       "directScripture": null,
-      "refsStatus": "relation-level-review-pending",
-      "refs": []
+      "refsStatus": "structured-source-corroborated",
+      "refs": [],
+      "corroboration": {
+        "source": "STEPBible TIPNR pinned structural graph",
+        "kind": "parent",
+        "from": "noah--gen-5-29",
+        "to": "japheth--gen-5-32",
+        "role": "father"
+      }
     }
   },
   {
@@ -2455,11 +3328,18 @@
       "field": "father"
     },
     "evidence": {
-      "provenanceClass": "curated-source-derived",
-      "assertion": "source-derived",
+      "provenanceClass": "structured-source-corroborated",
+      "assertion": "cross-source-corroborated",
       "directScripture": null,
-      "refsStatus": "relation-level-review-pending",
-      "refs": []
+      "refsStatus": "structured-source-corroborated",
+      "refs": [],
+      "corroboration": {
+        "source": "STEPBible TIPNR pinned structural graph",
+        "kind": "parent",
+        "from": "noah--gen-5-29",
+        "to": "shem--gen-5-32",
+        "role": "father"
+      }
     }
   },
   {
@@ -2473,11 +3353,18 @@
       "field": "father"
     },
     "evidence": {
-      "provenanceClass": "curated-source-derived",
-      "assertion": "source-derived",
+      "provenanceClass": "structured-source-corroborated",
+      "assertion": "cross-source-corroborated",
       "directScripture": null,
-      "refsStatus": "relation-level-review-pending",
-      "refs": []
+      "refsStatus": "structured-source-corroborated",
+      "refs": [],
+      "corroboration": {
+        "source": "STEPBible TIPNR pinned structural graph",
+        "kind": "parent",
+        "from": "obed--rut-4-17",
+        "to": "jesse--rut-4-17",
+        "role": "father"
+      }
     }
   },
   {
@@ -2491,11 +3378,18 @@
       "field": "father"
     },
     "evidence": {
-      "provenanceClass": "curated-source-derived",
-      "assertion": "source-derived",
+      "provenanceClass": "structured-source-corroborated",
+      "assertion": "cross-source-corroborated",
       "directScripture": null,
-      "refsStatus": "relation-level-review-pending",
-      "refs": []
+      "refsStatus": "structured-source-corroborated",
+      "refs": [],
+      "corroboration": {
+        "source": "STEPBible TIPNR pinned structural graph",
+        "kind": "parent",
+        "from": "peleg--gen-10-25",
+        "to": "reu--gen-11-18",
+        "role": "father"
+      }
     }
   },
   {
@@ -2509,11 +3403,18 @@
       "field": "father"
     },
     "evidence": {
-      "provenanceClass": "curated-source-derived",
-      "assertion": "source-derived",
+      "provenanceClass": "structured-source-corroborated",
+      "assertion": "cross-source-corroborated",
       "directScripture": null,
-      "refsStatus": "relation-level-review-pending",
-      "refs": []
+      "refsStatus": "structured-source-corroborated",
+      "refs": [],
+      "corroboration": {
+        "source": "STEPBible TIPNR pinned structural graph",
+        "kind": "parent",
+        "from": "perez--gen-38-29",
+        "to": "hezron--gen-46-12",
+        "role": "father"
+      }
     }
   },
   {
@@ -2527,11 +3428,18 @@
       "field": "children"
     },
     "evidence": {
-      "provenanceClass": "curated-source-derived",
-      "assertion": "source-derived",
+      "provenanceClass": "structured-source-corroborated",
+      "assertion": "cross-source-corroborated",
       "directScripture": null,
-      "refsStatus": "relation-level-review-pending",
-      "refs": []
+      "refsStatus": "structured-source-corroborated",
+      "refs": [],
+      "corroboration": {
+        "source": "STEPBible TIPNR pinned structural graph",
+        "kind": "parent",
+        "from": "rachel--gen-29-6",
+        "to": "benjamin--gen-35-18",
+        "role": "mother"
+      }
     }
   },
   {
@@ -2545,11 +3453,18 @@
       "field": "children"
     },
     "evidence": {
-      "provenanceClass": "curated-source-derived",
-      "assertion": "source-derived",
+      "provenanceClass": "structured-source-corroborated",
+      "assertion": "cross-source-corroborated",
       "directScripture": null,
-      "refsStatus": "relation-level-review-pending",
-      "refs": []
+      "refsStatus": "structured-source-corroborated",
+      "refs": [],
+      "corroboration": {
+        "source": "STEPBible TIPNR pinned structural graph",
+        "kind": "parent",
+        "from": "rachel--gen-29-6",
+        "to": "joseph--gen-30-24",
+        "role": "mother"
+      }
     }
   },
   {
@@ -2563,29 +3478,18 @@
       "field": "mother"
     },
     "evidence": {
-      "provenanceClass": "curated-source-derived",
-      "assertion": "source-derived",
+      "provenanceClass": "structured-source-corroborated",
+      "assertion": "cross-source-corroborated",
       "directScripture": null,
-      "refsStatus": "relation-level-review-pending",
-      "refs": []
-    }
-  },
-  {
-    "kind": "parent",
-    "from": "rahab--jos-2-1",
-    "to": "salmon--rut-4-20",
-    "role": "mother",
-    "authority": "curated-v1-explicit-field",
-    "source": {
-      "childV1Id": "salmon",
-      "field": "mother"
-    },
-    "evidence": {
-      "provenanceClass": "curated-source-derived",
-      "assertion": "source-derived",
-      "directScripture": null,
-      "refsStatus": "relation-level-review-pending",
-      "refs": []
+      "refsStatus": "structured-source-corroborated",
+      "refs": [],
+      "corroboration": {
+        "source": "STEPBible TIPNR pinned structural graph",
+        "kind": "parent",
+        "from": "rahab--jos-2-1",
+        "to": "boaz--rut-2-1",
+        "role": "mother"
+      }
     }
   },
   {
@@ -2599,11 +3503,18 @@
       "field": "father"
     },
     "evidence": {
-      "provenanceClass": "curated-source-derived",
-      "assertion": "source-derived",
+      "provenanceClass": "structured-source-corroborated",
+      "assertion": "cross-source-corroborated",
       "directScripture": null,
-      "refsStatus": "relation-level-review-pending",
-      "refs": []
+      "refsStatus": "structured-source-corroborated",
+      "refs": [],
+      "corroboration": {
+        "source": "STEPBible TIPNR pinned structural graph",
+        "kind": "parent",
+        "from": "ram--rut-4-19",
+        "to": "amminadab--exo-6-23",
+        "role": "father"
+      }
     }
   },
   {
@@ -2617,11 +3528,18 @@
       "field": "mother"
     },
     "evidence": {
-      "provenanceClass": "curated-source-derived",
-      "assertion": "source-derived",
+      "provenanceClass": "structured-source-corroborated",
+      "assertion": "cross-source-corroborated",
       "directScripture": null,
-      "refsStatus": "relation-level-review-pending",
-      "refs": []
+      "refsStatus": "structured-source-corroborated",
+      "refs": [],
+      "corroboration": {
+        "source": "STEPBible TIPNR pinned structural graph",
+        "kind": "parent",
+        "from": "rebekah--gen-22-23",
+        "to": "esau--gen-25-25",
+        "role": "mother"
+      }
     }
   },
   {
@@ -2635,11 +3553,18 @@
       "field": "children"
     },
     "evidence": {
-      "provenanceClass": "curated-source-derived",
-      "assertion": "source-derived",
+      "provenanceClass": "structured-source-corroborated",
+      "assertion": "cross-source-corroborated",
       "directScripture": null,
-      "refsStatus": "relation-level-review-pending",
-      "refs": []
+      "refsStatus": "structured-source-corroborated",
+      "refs": [],
+      "corroboration": {
+        "source": "STEPBible TIPNR pinned structural graph",
+        "kind": "parent",
+        "from": "rebekah--gen-22-23",
+        "to": "israel--gen-25-26",
+        "role": "mother"
+      }
     }
   },
   {
@@ -2653,11 +3578,18 @@
       "field": "father"
     },
     "evidence": {
-      "provenanceClass": "curated-source-derived",
-      "assertion": "source-derived",
+      "provenanceClass": "structured-source-corroborated",
+      "assertion": "cross-source-corroborated",
       "directScripture": null,
-      "refsStatus": "relation-level-review-pending",
-      "refs": []
+      "refsStatus": "structured-source-corroborated",
+      "refs": [],
+      "corroboration": {
+        "source": "STEPBible TIPNR pinned structural graph",
+        "kind": "parent",
+        "from": "rehoboam--1ki-11-43",
+        "to": "abijah--1ki-14-31",
+        "role": "father"
+      }
     }
   },
   {
@@ -2671,11 +3603,18 @@
       "field": "father"
     },
     "evidence": {
-      "provenanceClass": "curated-source-derived",
-      "assertion": "source-derived",
+      "provenanceClass": "structured-source-corroborated",
+      "assertion": "cross-source-corroborated",
       "directScripture": null,
-      "refsStatus": "relation-level-review-pending",
-      "refs": []
+      "refsStatus": "structured-source-corroborated",
+      "refs": [],
+      "corroboration": {
+        "source": "STEPBible TIPNR pinned structural graph",
+        "kind": "parent",
+        "from": "reu--gen-11-18",
+        "to": "serug--gen-11-20",
+        "role": "father"
+      }
     }
   },
   {
@@ -2689,11 +3628,18 @@
       "field": "father"
     },
     "evidence": {
-      "provenanceClass": "curated-source-derived",
-      "assertion": "source-derived",
+      "provenanceClass": "structured-source-corroborated",
+      "assertion": "cross-source-corroborated",
       "directScripture": null,
-      "refsStatus": "relation-level-review-pending",
-      "refs": []
+      "refsStatus": "structured-source-corroborated",
+      "refs": [],
+      "corroboration": {
+        "source": "STEPBible TIPNR pinned structural graph",
+        "kind": "parent",
+        "from": "rhesa--luk-3-27",
+        "to": "joanan--luk-3-27",
+        "role": "father"
+      }
     }
   },
   {
@@ -2707,11 +3653,18 @@
       "field": "mother"
     },
     "evidence": {
-      "provenanceClass": "curated-source-derived",
-      "assertion": "source-derived",
+      "provenanceClass": "structured-source-corroborated",
+      "assertion": "cross-source-corroborated",
       "directScripture": null,
-      "refsStatus": "relation-level-review-pending",
-      "refs": []
+      "refsStatus": "structured-source-corroborated",
+      "refs": [],
+      "corroboration": {
+        "source": "STEPBible TIPNR pinned structural graph",
+        "kind": "parent",
+        "from": "ruth--rut-1-4",
+        "to": "obed--rut-4-17",
+        "role": "mother"
+      }
     }
   },
   {
@@ -2725,11 +3678,18 @@
       "field": "father"
     },
     "evidence": {
-      "provenanceClass": "curated-source-derived",
-      "assertion": "source-derived",
+      "provenanceClass": "structured-source-corroborated",
+      "assertion": "cross-source-corroborated",
       "directScripture": null,
-      "refsStatus": "relation-level-review-pending",
-      "refs": []
+      "refsStatus": "structured-source-corroborated",
+      "refs": [],
+      "corroboration": {
+        "source": "STEPBible TIPNR pinned structural graph",
+        "kind": "parent",
+        "from": "salmon--rut-4-20",
+        "to": "boaz--rut-2-1",
+        "role": "father"
+      }
     }
   },
   {
@@ -2743,11 +3703,18 @@
       "field": "mother"
     },
     "evidence": {
-      "provenanceClass": "curated-source-derived",
-      "assertion": "source-derived",
+      "provenanceClass": "structured-source-corroborated",
+      "assertion": "cross-source-corroborated",
       "directScripture": null,
-      "refsStatus": "relation-level-review-pending",
-      "refs": []
+      "refsStatus": "structured-source-corroborated",
+      "refs": [],
+      "corroboration": {
+        "source": "STEPBible TIPNR pinned structural graph",
+        "kind": "parent",
+        "from": "sarah--gen-11-29",
+        "to": "isaac--gen-17-19",
+        "role": "mother"
+      }
     }
   },
   {
@@ -2761,11 +3728,18 @@
       "field": "father"
     },
     "evidence": {
-      "provenanceClass": "curated-source-derived",
-      "assertion": "source-derived",
+      "provenanceClass": "structured-source-corroborated",
+      "assertion": "cross-source-corroborated",
       "directScripture": null,
-      "refsStatus": "relation-level-review-pending",
-      "refs": []
+      "refsStatus": "structured-source-corroborated",
+      "refs": [],
+      "corroboration": {
+        "source": "STEPBible TIPNR pinned structural graph",
+        "kind": "parent",
+        "from": "semein--luk-3-26",
+        "to": "mattathias--luk-3-26",
+        "role": "father"
+      }
     }
   },
   {
@@ -2779,11 +3753,18 @@
       "field": "father"
     },
     "evidence": {
-      "provenanceClass": "curated-source-derived",
-      "assertion": "source-derived",
+      "provenanceClass": "structured-source-corroborated",
+      "assertion": "cross-source-corroborated",
       "directScripture": null,
-      "refsStatus": "relation-level-review-pending",
-      "refs": []
+      "refsStatus": "structured-source-corroborated",
+      "refs": [],
+      "corroboration": {
+        "source": "STEPBible TIPNR pinned structural graph",
+        "kind": "parent",
+        "from": "serug--gen-11-20",
+        "to": "nahor--gen-11-22",
+        "role": "father"
+      }
     }
   },
   {
@@ -2797,11 +3778,18 @@
       "field": "father"
     },
     "evidence": {
-      "provenanceClass": "curated-source-derived",
-      "assertion": "source-derived",
+      "provenanceClass": "structured-source-corroborated",
+      "assertion": "cross-source-corroborated",
       "directScripture": null,
-      "refsStatus": "relation-level-review-pending",
-      "refs": []
+      "refsStatus": "structured-source-corroborated",
+      "refs": [],
+      "corroboration": {
+        "source": "STEPBible TIPNR pinned structural graph",
+        "kind": "parent",
+        "from": "seth--gen-4-25",
+        "to": "enosh--gen-4-26",
+        "role": "father"
+      }
     }
   },
   {
@@ -2815,12 +3803,21 @@
       "field": "father"
     },
     "evidence": {
-      "provenanceClass": "curated-source-derived",
-      "assertion": "source-derived",
-      "directScripture": null,
-      "refsStatus": "relation-level-review-pending",
-      "refs": []
-    }
+      "provenanceClass": "direct-scripture-qualified",
+      "refsStatus": "editorially-reviewed",
+      "assertion": "explicit-qualified-textual",
+      "confidence": "disputed",
+      "directScripture": true,
+      "editorialPosition": "text-with-genealogical-tension",
+      "biology": "disputed",
+      "refs": [
+        "??? 3:2",
+        "??? 1:1",
+        "?? 1:12?13",
+        "1??? 3:19"
+      ]
+    },
+    "note": "??? 3:2, ??? 1:1 ? ?? 1:12?13 ????? ???????? ?????????? ????? ?????????; 1??? 3:19 ????????? ?????????? ? ???????. ????? ??????????? ??? ??????????? ?????, ?? ????????????? ????????????? ???????? disputed."
   },
   {
     "kind": "parent",
@@ -2833,11 +3830,18 @@
       "field": "father"
     },
     "evidence": {
-      "provenanceClass": "curated-source-derived",
-      "assertion": "source-derived",
+      "provenanceClass": "structured-source-corroborated",
+      "assertion": "cross-source-corroborated",
       "directScripture": null,
-      "refsStatus": "relation-level-review-pending",
-      "refs": []
+      "refsStatus": "structured-source-corroborated",
+      "refs": [],
+      "corroboration": {
+        "source": "STEPBible TIPNR pinned structural graph",
+        "kind": "parent",
+        "from": "shealtiel--luk-3-27",
+        "to": "zerubbabel--luk-3-27",
+        "role": "father"
+      }
     }
   },
   {
@@ -2851,11 +3855,18 @@
       "field": "father"
     },
     "evidence": {
-      "provenanceClass": "curated-source-derived",
-      "assertion": "source-derived",
+      "provenanceClass": "structured-source-corroborated",
+      "assertion": "cross-source-corroborated",
       "directScripture": null,
-      "refsStatus": "relation-level-review-pending",
-      "refs": []
+      "refsStatus": "structured-source-corroborated",
+      "refs": [],
+      "corroboration": {
+        "source": "STEPBible TIPNR pinned structural graph",
+        "kind": "parent",
+        "from": "shelah--gen-10-24",
+        "to": "eber--gen-10-21",
+        "role": "father"
+      }
     }
   },
   {
@@ -2869,11 +3880,18 @@
       "field": "father"
     },
     "evidence": {
-      "provenanceClass": "curated-source-derived",
-      "assertion": "source-derived",
+      "provenanceClass": "structured-source-corroborated",
+      "assertion": "cross-source-corroborated",
       "directScripture": null,
-      "refsStatus": "relation-level-review-pending",
-      "refs": []
+      "refsStatus": "structured-source-corroborated",
+      "refs": [],
+      "corroboration": {
+        "source": "STEPBible TIPNR pinned structural graph",
+        "kind": "parent",
+        "from": "shem--gen-5-32",
+        "to": "aram--gen-10-22",
+        "role": "father"
+      }
     }
   },
   {
@@ -2887,11 +3905,18 @@
       "field": "father"
     },
     "evidence": {
-      "provenanceClass": "curated-source-derived",
-      "assertion": "source-derived",
+      "provenanceClass": "structured-source-corroborated",
+      "assertion": "cross-source-corroborated",
       "directScripture": null,
-      "refsStatus": "relation-level-review-pending",
-      "refs": []
+      "refsStatus": "structured-source-corroborated",
+      "refs": [],
+      "corroboration": {
+        "source": "STEPBible TIPNR pinned structural graph",
+        "kind": "parent",
+        "from": "shem--gen-5-32",
+        "to": "arpachshad--gen-10-22",
+        "role": "father"
+      }
     }
   },
   {
@@ -2905,11 +3930,18 @@
       "field": "father"
     },
     "evidence": {
-      "provenanceClass": "curated-source-derived",
-      "assertion": "source-derived",
+      "provenanceClass": "structured-source-corroborated",
+      "assertion": "cross-source-corroborated",
       "directScripture": null,
-      "refsStatus": "relation-level-review-pending",
-      "refs": []
+      "refsStatus": "structured-source-corroborated",
+      "refs": [],
+      "corroboration": {
+        "source": "STEPBible TIPNR pinned structural graph",
+        "kind": "parent",
+        "from": "shem--gen-5-32",
+        "to": "asshur--gen-10-22",
+        "role": "father"
+      }
     }
   },
   {
@@ -2923,11 +3955,18 @@
       "field": "father"
     },
     "evidence": {
-      "provenanceClass": "curated-source-derived",
-      "assertion": "source-derived",
+      "provenanceClass": "structured-source-corroborated",
+      "assertion": "cross-source-corroborated",
       "directScripture": null,
-      "refsStatus": "relation-level-review-pending",
-      "refs": []
+      "refsStatus": "structured-source-corroborated",
+      "refs": [],
+      "corroboration": {
+        "source": "STEPBible TIPNR pinned structural graph",
+        "kind": "parent",
+        "from": "shem--gen-5-32",
+        "to": "elam--gen-10-22",
+        "role": "father"
+      }
     }
   },
   {
@@ -2941,11 +3980,18 @@
       "field": "father"
     },
     "evidence": {
-      "provenanceClass": "curated-source-derived",
-      "assertion": "source-derived",
+      "provenanceClass": "structured-source-corroborated",
+      "assertion": "cross-source-corroborated",
       "directScripture": null,
-      "refsStatus": "relation-level-review-pending",
-      "refs": []
+      "refsStatus": "structured-source-corroborated",
+      "refs": [],
+      "corroboration": {
+        "source": "STEPBible TIPNR pinned structural graph",
+        "kind": "parent",
+        "from": "shem--gen-5-32",
+        "to": "lud--gen-10-22",
+        "role": "father"
+      }
     }
   },
   {
@@ -2959,11 +4005,18 @@
       "field": "father"
     },
     "evidence": {
-      "provenanceClass": "curated-source-derived",
-      "assertion": "source-derived",
+      "provenanceClass": "structured-source-corroborated",
+      "assertion": "cross-source-corroborated",
       "directScripture": null,
-      "refsStatus": "relation-level-review-pending",
-      "refs": []
+      "refsStatus": "structured-source-corroborated",
+      "refs": [],
+      "corroboration": {
+        "source": "STEPBible TIPNR pinned structural graph",
+        "kind": "parent",
+        "from": "simeon--luk-3-30",
+        "to": "levi--luk-3-29",
+        "role": "father"
+      }
     }
   },
   {
@@ -2977,11 +4030,18 @@
       "field": "father"
     },
     "evidence": {
-      "provenanceClass": "curated-source-derived",
-      "assertion": "source-derived",
+      "provenanceClass": "structured-source-corroborated",
+      "assertion": "cross-source-corroborated",
       "directScripture": null,
-      "refsStatus": "relation-level-review-pending",
-      "refs": []
+      "refsStatus": "structured-source-corroborated",
+      "refs": [],
+      "corroboration": {
+        "source": "STEPBible TIPNR pinned structural graph",
+        "kind": "parent",
+        "from": "solomon--2sa-5-14",
+        "to": "rehoboam--1ki-11-43",
+        "role": "father"
+      }
     }
   },
   {
@@ -2995,11 +4055,18 @@
       "field": "children"
     },
     "evidence": {
-      "provenanceClass": "curated-source-derived",
-      "assertion": "source-derived",
+      "provenanceClass": "structured-source-corroborated",
+      "assertion": "cross-source-corroborated",
       "directScripture": null,
-      "refsStatus": "relation-level-review-pending",
-      "refs": []
+      "refsStatus": "structured-source-corroborated",
+      "refs": [],
+      "corroboration": {
+        "source": "STEPBible TIPNR pinned structural graph",
+        "kind": "parent",
+        "from": "tamar--gen-38-6",
+        "to": "perez--gen-38-29",
+        "role": "mother"
+      }
     }
   },
   {
@@ -3013,11 +4080,18 @@
       "field": "father"
     },
     "evidence": {
-      "provenanceClass": "curated-source-derived",
-      "assertion": "source-derived",
+      "provenanceClass": "structured-source-corroborated",
+      "assertion": "cross-source-corroborated",
       "directScripture": null,
-      "refsStatus": "relation-level-review-pending",
-      "refs": []
+      "refsStatus": "structured-source-corroborated",
+      "refs": [],
+      "corroboration": {
+        "source": "STEPBible TIPNR pinned structural graph",
+        "kind": "parent",
+        "from": "terah--gen-11-24",
+        "to": "abraham--gen-11-26",
+        "role": "father"
+      }
     }
   },
   {
@@ -3031,11 +4105,18 @@
       "field": "father"
     },
     "evidence": {
-      "provenanceClass": "curated-source-derived",
-      "assertion": "source-derived",
+      "provenanceClass": "structured-source-corroborated",
+      "assertion": "cross-source-corroborated",
       "directScripture": null,
-      "refsStatus": "relation-level-review-pending",
-      "refs": []
+      "refsStatus": "structured-source-corroborated",
+      "refs": [],
+      "corroboration": {
+        "source": "STEPBible TIPNR pinned structural graph",
+        "kind": "parent",
+        "from": "terah--gen-11-24",
+        "to": "sarah--gen-11-29",
+        "role": "father"
+      }
     }
   },
   {
@@ -3049,11 +4130,18 @@
       "field": "father"
     },
     "evidence": {
-      "provenanceClass": "curated-source-derived",
-      "assertion": "source-derived",
+      "provenanceClass": "structured-source-corroborated",
+      "assertion": "cross-source-corroborated",
       "directScripture": null,
-      "refsStatus": "relation-level-review-pending",
-      "refs": []
+      "refsStatus": "structured-source-corroborated",
+      "refs": [],
+      "corroboration": {
+        "source": "STEPBible TIPNR pinned structural graph",
+        "kind": "parent",
+        "from": "uzziah--2ki-14-21",
+        "to": "jotham--2ki-15-5",
+        "role": "father"
+      }
     }
   },
   {
@@ -3067,11 +4155,18 @@
       "field": "father"
     },
     "evidence": {
-      "provenanceClass": "curated-source-derived",
-      "assertion": "source-derived",
+      "provenanceClass": "structured-source-corroborated",
+      "assertion": "cross-source-corroborated",
       "directScripture": null,
-      "refsStatus": "relation-level-review-pending",
-      "refs": []
+      "refsStatus": "structured-source-corroborated",
+      "refs": [],
+      "corroboration": {
+        "source": "STEPBible TIPNR pinned structural graph",
+        "kind": "parent",
+        "from": "zadok--mat-1-14",
+        "to": "achim--mat-1-14",
+        "role": "father"
+      }
     }
   },
   {
@@ -3085,12 +4180,17 @@
       "field": "father"
     },
     "evidence": {
-      "provenanceClass": "curated-source-derived",
-      "assertion": "source-derived",
-      "directScripture": null,
-      "refsStatus": "relation-level-review-pending",
-      "refs": []
-    }
+      "provenanceClass": "direct-scripture-qualified",
+      "refsStatus": "editorially-reviewed",
+      "assertion": "explicit-textual-relation",
+      "confidence": "certain",
+      "directScripture": true,
+      "editorialPosition": "text",
+      "refs": [
+        "?? 1:13"
+      ]
+    },
+    "note": "?? 1:13 ????? ??????? ??????????? ????? ???????."
   },
   {
     "kind": "parent",
@@ -3103,11 +4203,18 @@
       "field": "father"
     },
     "evidence": {
-      "provenanceClass": "curated-source-derived",
-      "assertion": "source-derived",
+      "provenanceClass": "structured-source-corroborated",
+      "assertion": "cross-source-corroborated",
       "directScripture": null,
-      "refsStatus": "relation-level-review-pending",
-      "refs": []
+      "refsStatus": "structured-source-corroborated",
+      "refs": [],
+      "corroboration": {
+        "source": "STEPBible TIPNR pinned structural graph",
+        "kind": "parent",
+        "from": "zerubbabel--luk-3-27",
+        "to": "rhesa--luk-3-27",
+        "role": "father"
+      }
     }
   },
   {
@@ -3122,11 +4229,17 @@
       ]
     },
     "evidence": {
-      "provenanceClass": "curated-source-derived",
-      "assertion": "source-derived",
+      "provenanceClass": "structured-source-corroborated",
+      "assertion": "cross-source-corroborated",
       "directScripture": null,
-      "refsStatus": "relation-level-review-pending",
-      "refs": []
+      "refsStatus": "structured-source-corroborated",
+      "refs": [],
+      "corroboration": {
+        "source": "STEPBible TIPNR pinned structural graph",
+        "kind": "spouse",
+        "from": "abraham--gen-11-26",
+        "to": "sarah--gen-11-29"
+      }
     }
   },
   {
@@ -3141,11 +4254,42 @@
       ]
     },
     "evidence": {
-      "provenanceClass": "curated-source-derived",
-      "assertion": "source-derived",
+      "provenanceClass": "structured-source-corroborated",
+      "assertion": "cross-source-corroborated",
       "directScripture": null,
-      "refsStatus": "relation-level-review-pending",
-      "refs": []
+      "refsStatus": "structured-source-corroborated",
+      "refs": [],
+      "corroboration": {
+        "source": "STEPBible TIPNR pinned structural graph",
+        "kind": "spouse",
+        "from": "adam--gen-2-19",
+        "to": "eve--gen-3-20"
+      }
+    }
+  },
+  {
+    "kind": "spouse",
+    "from": "amram--exo-6-18",
+    "to": "jochebed--exo-6-20",
+    "authority": "curated-v1-reciprocal-spouse",
+    "source": {
+      "v1Ids": [
+        "amram",
+        "jochebed"
+      ]
+    },
+    "evidence": {
+      "provenanceClass": "structured-source-corroborated",
+      "assertion": "cross-source-corroborated",
+      "directScripture": null,
+      "refsStatus": "structured-source-corroborated",
+      "refs": [],
+      "corroboration": {
+        "source": "STEPBible TIPNR pinned structural graph",
+        "kind": "spouse",
+        "from": "amram--exo-6-18",
+        "to": "jochebed--exo-6-20"
+      }
     }
   },
   {
@@ -3160,11 +4304,17 @@
       ]
     },
     "evidence": {
-      "provenanceClass": "curated-source-derived",
-      "assertion": "source-derived",
+      "provenanceClass": "structured-source-corroborated",
+      "assertion": "cross-source-corroborated",
       "directScripture": null,
-      "refsStatus": "relation-level-review-pending",
-      "refs": []
+      "refsStatus": "structured-source-corroborated",
+      "refs": [],
+      "corroboration": {
+        "source": "STEPBible TIPNR pinned structural graph",
+        "kind": "spouse",
+        "from": "bathsheba--2sa-11-3",
+        "to": "david--rut-4-17"
+      }
     }
   },
   {
@@ -3179,11 +4329,17 @@
       ]
     },
     "evidence": {
-      "provenanceClass": "curated-source-derived",
-      "assertion": "source-derived",
+      "provenanceClass": "structured-source-corroborated",
+      "assertion": "cross-source-corroborated",
       "directScripture": null,
-      "refsStatus": "relation-level-review-pending",
-      "refs": []
+      "refsStatus": "structured-source-corroborated",
+      "refs": [],
+      "corroboration": {
+        "source": "STEPBible TIPNR pinned structural graph",
+        "kind": "spouse",
+        "from": "boaz--rut-2-1",
+        "to": "ruth--rut-1-4"
+      }
     }
   },
   {
@@ -3198,11 +4354,17 @@
       ]
     },
     "evidence": {
-      "provenanceClass": "curated-source-derived",
-      "assertion": "source-derived",
+      "provenanceClass": "structured-source-corroborated",
+      "assertion": "cross-source-corroborated",
       "directScripture": null,
-      "refsStatus": "relation-level-review-pending",
-      "refs": []
+      "refsStatus": "structured-source-corroborated",
+      "refs": [],
+      "corroboration": {
+        "source": "STEPBible TIPNR pinned structural graph",
+        "kind": "spouse",
+        "from": "isaac--gen-17-19",
+        "to": "rebekah--gen-22-23"
+      }
     }
   },
   {
@@ -3217,11 +4379,17 @@
       ]
     },
     "evidence": {
-      "provenanceClass": "curated-source-derived",
-      "assertion": "source-derived",
+      "provenanceClass": "structured-source-corroborated",
+      "assertion": "cross-source-corroborated",
       "directScripture": null,
-      "refsStatus": "relation-level-review-pending",
-      "refs": []
+      "refsStatus": "structured-source-corroborated",
+      "refs": [],
+      "corroboration": {
+        "source": "STEPBible TIPNR pinned structural graph",
+        "kind": "spouse",
+        "from": "israel--gen-25-26",
+        "to": "leah--gen-29-16"
+      }
     }
   },
   {
@@ -3236,11 +4404,17 @@
       ]
     },
     "evidence": {
-      "provenanceClass": "curated-source-derived",
-      "assertion": "source-derived",
+      "provenanceClass": "structured-source-corroborated",
+      "assertion": "cross-source-corroborated",
       "directScripture": null,
-      "refsStatus": "relation-level-review-pending",
-      "refs": []
+      "refsStatus": "structured-source-corroborated",
+      "refs": [],
+      "corroboration": {
+        "source": "STEPBible TIPNR pinned structural graph",
+        "kind": "spouse",
+        "from": "israel--gen-25-26",
+        "to": "rachel--gen-29-6"
+      }
     }
   },
   {
@@ -3255,11 +4429,17 @@
       ]
     },
     "evidence": {
-      "provenanceClass": "curated-source-derived",
-      "assertion": "source-derived",
+      "provenanceClass": "structured-source-corroborated",
+      "assertion": "cross-source-corroborated",
       "directScripture": null,
-      "refsStatus": "relation-level-review-pending",
-      "refs": []
+      "refsStatus": "structured-source-corroborated",
+      "refs": [],
+      "corroboration": {
+        "source": "STEPBible TIPNR pinned structural graph",
+        "kind": "spouse",
+        "from": "joseph--mat-1-16",
+        "to": "mary--mat-1-16"
+      }
     }
   },
   {
@@ -3274,11 +4454,17 @@
       ]
     },
     "evidence": {
-      "provenanceClass": "curated-source-derived",
-      "assertion": "source-derived",
+      "provenanceClass": "structured-source-corroborated",
+      "assertion": "cross-source-corroborated",
       "directScripture": null,
-      "refsStatus": "relation-level-review-pending",
-      "refs": []
+      "refsStatus": "structured-source-corroborated",
+      "refs": [],
+      "corroboration": {
+        "source": "STEPBible TIPNR pinned structural graph",
+        "kind": "spouse",
+        "from": "rahab--jos-2-1",
+        "to": "salmon--rut-4-20"
+      }
     }
   }
 ]

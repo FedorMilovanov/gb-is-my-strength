@@ -31,6 +31,7 @@ assert(actualProjectionNames.length === expectedProjectionFiles.size &&
 
 const v1Raw = readText(V1);
 const rawPersonsText = readText(path.join(V2, 'persons.json'));
+const rawEdgesText = readText(path.join(V2, 'edges.json'));
 const rawGospelText = readText(path.join(V2, 'gospel-sequences.json'));
 const rawAnnotationsText = readText(path.join(V2, 'edge-annotations.json'));
 const rawMetaText = readText(path.join(V2, 'meta.json'));
@@ -46,6 +47,7 @@ const textualAssertions = readJson(path.join(OUT, 'textual-assertions.json'));
 const expectedSourceHashes = {
   curatedV1: sha256(v1Raw),
   v2Persons: sha256(rawPersonsText),
+  v2Edges: sha256(rawEdgesText),
   v2GospelSequences: sha256(rawGospelText),
   v2EdgeAnnotations: sha256(rawAnnotationsText),
   v2Meta: sha256(rawMetaText),
@@ -104,6 +106,7 @@ const allowedAuthorities = new Set([
 ]);
 const allowedEvidenceClasses = new Set([
   'curated-source-derived',
+  'structured-source-corroborated',
   'direct-scripture-qualified',
   'editorial-qualified',
 ]);
@@ -124,6 +127,17 @@ for (const relation of relations) {
       'Pending relation evidence must use directScripture=null, not guess true/false');
     assert(Array.isArray(relation.evidence.refs) && relation.evidence.refs.length === 0,
       'Pending relation evidence must not synthesize Scripture refs');
+  } else if (relation.evidence.refsStatus === 'structured-source-corroborated') {
+    assert(relation.evidence.provenanceClass === 'structured-source-corroborated',
+      'Structurally corroborated relation must expose corroborated provenance class');
+    assert(relation.evidence.assertion === 'cross-source-corroborated',
+      'Structurally corroborated relation must expose cross-source assertion');
+    assert(relation.evidence.directScripture === null,
+      'Structural corroboration must not pretend to be direct Scripture review');
+    assert(Array.isArray(relation.evidence.refs) && relation.evidence.refs.length === 0,
+      'Structural corroboration must not synthesize Scripture refs');
+    assert(relation.evidence.corroboration?.source === 'STEPBible TIPNR pinned structural graph',
+      'Structural corroboration must identify the pinned TIPNR graph');
   } else if (relation.evidence.refsStatus === 'editorially-reviewed') {
     assert(typeof relation.evidence.directScripture === 'boolean',
       'Reviewed relation evidence requires explicit directScripture boolean');
@@ -278,6 +292,7 @@ assert(textualIds.size === expectedTextualAssertions,
   `Textual assertion count drift: ${textualIds.size}/${expectedTextualAssertions}`);
 
 const expectedUnmatchedTextualIds = [
+  'matthew:matthew-1-8-2->matthew-1-8-3',
   'luke:luke-3-23-2->luke-3-23-3',
   'luke:luke-3-35-5->luke-3-36-1',
 ];
@@ -292,6 +307,8 @@ const counts = {
   legalParents: relations.filter(relation => relation.kind === 'legal-parent').length,
   relationEvidenceReviewed: relations.filter(relation =>
     relation.evidence?.refsStatus === 'editorially-reviewed').length,
+  relationEvidenceCorroborated: relations.filter(relation =>
+    relation.evidence?.refsStatus === 'structured-source-corroborated').length,
   relationEvidencePending: relations.filter(relation =>
     relation.evidence?.refsStatus === 'relation-level-review-pending').length,
   directScriptureRelations: relations.filter(relation =>
@@ -313,6 +330,8 @@ assert(meta.counts?.spouseRelations === counts.spouses, 'meta spouse relation co
 assert(meta.counts?.legalParentRelations === counts.legalParents, 'meta legal-parent count drift');
 assert(meta.counts?.relationEvidenceReviewed === counts.relationEvidenceReviewed,
   'meta reviewed relation-evidence count drift');
+assert(meta.counts?.relationEvidenceCorroborated === counts.relationEvidenceCorroborated,
+  'meta corroborated relation-evidence count drift');
 assert(meta.counts?.relationEvidencePending === counts.relationEvidencePending,
   'meta pending relation-evidence count drift');
 assert(meta.counts?.directScriptureRelations === counts.directScriptureRelations,
@@ -327,8 +346,11 @@ assert(meta.counts?.textualAssertionsReviewedCrosswalks === counts.textualAssert
   'meta reviewed textual crosswalk count drift');
 assert(counts.relationEvidenceReviewed === (rawAnnotations.annotations ?? []).length,
   'Every editorial edge annotation must correspond to one reviewed publishable relation');
-assert(counts.relationEvidencePending + counts.relationEvidenceReviewed === counts.relations,
-  'Every publishable relation must be explicitly pending or editorially reviewed');
+assert(counts.relationEvidencePending + counts.relationEvidenceReviewed +
+  counts.relationEvidenceCorroborated === counts.relations,
+  'Every publishable relation must be pending, structurally corroborated, or editorially reviewed');
+assert(counts.relationEvidencePending === 0,
+  'Relation-level source review queue must be closed');
 assert(counts.directScriptureRelations === (rawAnnotations.annotations ?? [])
   .filter(annotation => annotation.set?.directScripture === true).length,
   'Direct-Scripture relation count must match reviewed annotations');
