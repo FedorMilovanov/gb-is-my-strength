@@ -95,11 +95,6 @@ import { assetUrl } from '@/lib/asset-version';
   /* Same moon/sun geometry and crossfade as HomePageChrome. Isolated classes
      keep this thin adapter out of legacy theme-control selectors. */
   .ae-masthead__button--theme { position: relative; }
-  .ae-masthead__button--theme .ae-masthead__theme-icon { position: absolute; top: 50%; left: 50%; transform: translate(-50%, -50%); transition: opacity .25s, transform .15s, color .25s; }
-  .ae-masthead__button--theme:hover .ae-masthead__theme-icon { transform: translate(-50%, -50%) scale(1.08); }
-  .ae-masthead__theme-icon--sun { opacity: 0; }
-  :global(html.dark) .ae-masthead__theme-icon--moon { opacity: 0; }
-  :global(html.dark) .ae-masthead__theme-icon--sun { opacity: 1; color: #f5c542; }
   .ae-masthead__nav { display: flex; flex-wrap: wrap; gap: 0 32px; max-width: 1280px; margin: 0 auto; padding: 0 40px; border-top: 1px solid var(--je-rule); }
   .ae-masthead__nav > a { display: inline-flex; align-items: center; min-height: 44px; padding-block: 4px; border-bottom: 2px solid transparent; color: var(--je-ink); font: 600 12px/1.5 var(--je-ui); text-decoration: none; }
   .ae-masthead__nav > a[aria-current] { border-bottom-color: var(--je-gold); }
@@ -122,9 +117,5 @@ import { assetUrl } from '@/lib/asset-version';
     .ae-masthead__nav > .ae-masthead__home { margin-left: 0; }
   }
   @media (max-width: 359px) { .ae-masthead__mark { display: none; } .ae-masthead__publication { font-size: 15px; } }
-  @media (prefers-reduced-motion: reduce) {
-    .ae-masthead__button--theme .ae-masthead__theme-icon { transition: none; }
-    .ae-masthead__button--theme:hover .ae-masthead__theme-icon { transform: translate(-50%, -50%); }
-  }
   @media print { .ae-masthead { display: none; } }
 </style>

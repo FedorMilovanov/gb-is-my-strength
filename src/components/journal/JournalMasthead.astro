@@ -100,11 +100,6 @@ const { active = 'journal' } = Astro.props;
   /* Same moon/sun geometry and crossfade as HomePageChrome. Isolated classes
      keep this thin adapter out of legacy theme-control selectors. */
   .je-masthead__button--theme { position: relative; }
-  .je-masthead__button--theme .je-masthead__theme-icon { position: absolute; top: 50%; left: 50%; transform: translate(-50%, -50%); transition: opacity .25s, transform .15s, color .25s; }
-  .je-masthead__button--theme:hover .je-masthead__theme-icon { transform: translate(-50%, -50%) scale(1.08); }
-  .je-masthead__theme-icon--sun { opacity: 0; }
-  :global(html.dark) .je-masthead__theme-icon--moon { opacity: 0; }
-  :global(html.dark) .je-masthead__theme-icon--sun { opacity: 1; color: #f5c542; }
   .je-masthead__navigation { max-width: 1280px; margin: 0 auto; display: flex; align-items: center; gap: 28px; padding: 0 40px; border-top: 1px solid #2d4051; }
   .je-masthead__nav { display: flex; flex: 1; flex-wrap: wrap; gap: 28px; min-width: 0; }
   .je-masthead__nav > a { display: inline-flex; min-height: 44px; align-items: center; padding-block: 3px 0; border-bottom: 2px solid transparent; color: #efe6d7; text-decoration: none; font: 600 11px/1.5 'Source Sans 3', sans-serif; letter-spacing: .12em; text-transform: uppercase; }
@@ -135,10 +130,6 @@ const { active = 'journal' } = Astro.props;
     .je-masthead__mark { display: none; }
     .je-masthead__navigation { padding-inline: 16px; gap: 6px; }
     .je-masthead__nav { gap: 4px; }
-  }
-  @media (prefers-reduced-motion: reduce) {
-    .je-masthead__button--theme .je-masthead__theme-icon { transition: none; }
-    .je-masthead__button--theme:hover .je-masthead__theme-icon { transform: translate(-50%, -50%); }
   }
   @media print { .je-masthead { display: none; } }
 </style>

@@ -21,10 +21,10 @@ html.dark body.nagornaya-page .bg-amber-50,html.dark body.nagornaya-page .bg-blu
    Background/box-shadow оставлены нулевыми, поэтому нежелательная hover pill не возвращается.
    Home (HomePageChromeStyles.astro, вес 0,4,2) и Astro-шапка (Header.astro, вес 0,4,0)
    заявляют свой индикатор с большим весом и продолжают выигрывать — их поверхности не меняются. */
-.gb-nav-search-icon:focus-visible,.h-cp-btn:focus-visible,.theme-toggle:focus-visible{outline:2px solid var(--color-accent,#7a2e2e);outline-offset:2px}@media (forced-colors:active){.gb-nav-search-icon:focus-visible,.h-cp-btn:focus-visible,.theme-toggle:focus-visible{outline:2px solid Highlight;outline-offset:2px}}.mobile-controls{gap:0!important}.mobile-controls .gb-nav-search-icon,.mobile-controls .theme-toggle{width:44px!important;min-width:44px!important;height:44px!important;min-height:44px!important;padding:0!important}.gb-nav-search-icon,.h-cp-btn,.theme-toggle{transition:opacity .18s ease,transform .18s ease,color .18s ease!important}/* Кольцо должно появляться в момент прихода фокуса: legacy transition all .3s из блока
+.gb-nav-search-icon:focus-visible,.h-cp-btn:focus-visible,.theme-toggle:focus-visible{outline:2px solid var(--color-accent,#7a2e2e);outline-offset:2px}@media (forced-colors:active){.gb-nav-search-icon:focus-visible,.h-cp-btn:focus-visible,.theme-toggle:focus-visible{outline:2px solid Highlight;outline-offset:2px}}.mobile-controls{gap:0!important}.mobile-controls .gb-nav-search-icon,.mobile-controls .theme-toggle{width:44px!important;min-width:44px!important;height:44px!important;min-height:44px!important;padding:0!important}.gb-nav-search-icon,.theme-toggle{transition:opacity .18s ease,color .18s ease!important}.h-cp-btn{transition:opacity .18s ease,transform .18s ease,color .18s ease!important}/* Кольцо должно появляться в момент прихода фокуса: legacy transition all .3s из блока
    v16 SITE-WIDE DESIGN PARITY анимировало сам outline, и индикатор раскрывался с 0px до
    2px за 300 мс. Тот же контракт Header.astro заявляет для своего кластера;
-   .gb-nav-search-icon и .h-cp-btn здесь уже были сужены — .theme-toggle был пропущен. */.gb-nav-search-icon:hover,.h-cp-btn:hover{transform:translateY(-1px)!important}.gb-nav-search-icon:hover svg,.h-cp-btn:hover svg{transform:scale(1.05)!important}.theme-toggle svg{transition:opacity .25s,transform .15s,color .25s!important}.theme-toggle:hover svg{transform:translate(-50%,-50%) scale(1.05)!important}
+   .gb-nav-search-icon и .h-cp-btn здесь уже были сужены — .theme-toggle был пропущен. */.gb-nav-search-icon:hover{transform:none!important;color:var(--gb-header-action-accent,var(--color-accent,#7a2e2e))!important}.h-cp-btn:hover{transform:translateY(-1px)!important}.gb-nav-search-icon:hover svg{transform:none!important}.h-cp-btn:hover svg{transform:scale(1.05)!important}
 /* v16 GLOBAL MOBILE TOC & CLUSTER REDESIGN (All Pages Parity) */
 .btoc-link-num {
   font-family: Georgia, "Times New Roman", serif !important;
@@ -64,16 +64,17 @@ html.dark .btoc-progress-bar-fill { background: linear-gradient(90deg, #eed093, 
 
 /* v16 SITE-WIDE DESIGN PARITY (Standalone Articles, Home, Secondary & Series Landings) */
 
-/* 1. Одиночные статьи и главная: верхнее правое меню и вертикальный плавающий кластер .gb-floating-controls / .mobile-controls */
-.gb-floating-controls button, .mobile-controls button, .gbs2-ctl, .gbs2-mctl, .nag-fontsize-btn, .nag-sidebar-theme-btn {
+/* 1. Hover motion is reserved for floating content controls, not the fixed
+   header cluster. Header icons keep their optical size and position. */
+.gb-floating-controls button, .gbs2-ctl, .gbs2-mctl, .nag-fontsize-btn, .nag-sidebar-theme-btn {
   border-radius: 12px;
   transition: all .3s cubic-bezier(.2,.7,.2,1);
 }
-.gb-floating-controls button:hover, .mobile-controls button:hover, .gbs2-ctl:hover, .gbs2-mctl:hover, .nag-fontsize-btn:hover, .nag-sidebar-theme-btn:hover {
+.gb-floating-controls button:hover, .gbs2-ctl:hover, .gbs2-mctl:hover, .nag-fontsize-btn:hover, .nag-sidebar-theme-btn:hover {
   background: rgba(0,0,0,.06);
   transform: scale(1.04);
 }
-html.dark .gb-floating-controls button:hover, html.dark .mobile-controls button:hover, html.dark .gbs2-ctl:hover, html.dark .gbs2-mctl:hover, html.dark .nag-fontsize-btn:hover, html.dark .nag-sidebar-theme-btn:hover {
+html.dark .gb-floating-controls button:hover, html.dark .gbs2-ctl:hover, html.dark .gbs2-mctl:hover, html.dark .nag-fontsize-btn:hover, html.dark .nag-sidebar-theme-btn:hover {
   background: rgba(255,255,255,.08);
   color: #eed093;
   box-shadow: 0 0 14px rgba(216, 176, 104, 0.28);
@@ -86,7 +87,7 @@ html.dark .gb-floating-controls button:hover, html.dark .mobile-controls button:
 }
 
 /* 3. Усмирённая Лупа на всем сайте (увеличение не до границы кружка) */
-.gb-floating-controls button:hover svg, .gb-icon:hover svg, .gbs2-ctl:hover svg, .mobile-controls button:hover svg {
+.gb-floating-controls button:not(.gb-fc-theme):hover svg, .gb-icon:hover svg, .gbs2-ctl:not(.gb-theme-toggle):hover svg {
   transform: scale(1.02);
 }
 

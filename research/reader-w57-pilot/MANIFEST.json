@@ -8,8 +8,8 @@
     },
     {
       "name": "reader_argon_first.css",
-      "sha256": "f28b95c6531b4ba88b49f09cff27875bb07e9b06eeb59d38e3fa94b1a0a48747",
-      "bytes": 149362
+      "sha256": "99552cd7a0470234a359de9bfd351eadf5eefb04410c9bfb1f12f96f18ea0a4f",
+      "bytes": 149370
     },
     {
       "name": "reader_editorial_refinement.css",
@@ -62,5 +62,5 @@
       "bytes": 34935
     }
   ],
-  "normalization": "SHA-256 and UTF-8 byte counts from exact pilot sources; W94a W57 note editor concurrency guard and checksum reconciled. Screenshot/browser QA and canonical Product port still release HOLD. W121 removes old Learning UI declarations; no authored content, approved geometry or notes storage changed. W268 reconciles the cumulative candidate preview and lazy annotation owner hashes; not visual acceptance or production approval."
+  "normalization": "SHA-256 and UTF-8 byte counts from exact pilot sources; W94a W57 note editor concurrency guard and checksum reconciled. Screenshot/browser QA and canonical Product port still release HOLD. W121 removes old Learning UI declarations; no authored content, approved geometry or notes storage changed. W268 reconciles the cumulative candidate preview and lazy annotation owner hashes; not visual acceptance or production approval. Local theme-motion correction: shared v16 icon crossfade restored in ARGON; geometry and native action preserved; browser acceptance pending."
 }

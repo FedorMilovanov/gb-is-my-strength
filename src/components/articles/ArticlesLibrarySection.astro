@@ -134,13 +134,29 @@ const plural = (count: number, one: string, few: string, many: string) => {
     <div><p class="eyebrow">Библиотека издания</p><h2 id="hLibraryLabel">Выберите направление</h2></div>
     <p class="articles-count"><strong>{items.length}</strong> {plural(items.length, 'материал', 'материала', 'материалов')}<span>{series.length} {plural(series.length, 'серия и сборник', 'серии и сборника', 'серий и сборников')}</span></p>
   </div>
-  <nav class="articles-topics" aria-label="Рубрики каталога" data-catalog-topics>
+  <nav id="catalog-topics" class="articles-topics" aria-label="Рубрики каталога" data-catalog-topics>
     <ul>
       {topics.map((topic) => <li><a href={`#${topic.id}`}><span>{topic.name}</span><span class="articles-topic-count">{topic.items.length}</span></a></li>)}
     </ul>
     {series.length > 0 && <a class="articles-series-jump" href="#catalog-series">Серии и сборники <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M12 4v16m-6-6 6 6 6-6" /></svg></a>}
   </nav>
 
+  <div class="articles-catalog-filter" data-catalog-filter hidden>
+    <div class="articles-filter-field">
+      <label for="catalog-query">Найти в библиотеке</label>
+      <input id="catalog-query" type="search" placeholder="Название, автор, тема…" autocomplete="off" />
+    </div>
+    <div class="articles-filter-field">
+      <label for="catalog-scope">Рубрика</label>
+      <select id="catalog-scope">
+        <option value="">Вся библиотека</option>
+        {topics.map(topic => <option value={topic.id}>{topic.name} · {topic.items.length}</option>)}
+        {series.length > 0 && <option value="catalog-series">Серии и сборники · {series.length}</option>}
+      </select>
+    </div>
+    <button class="articles-filter-reset" type="button" data-catalog-reset>Сбросить</button>
+    <p class="articles-filter-status" role="status" aria-live="polite" data-catalog-status></p>
+  </div>
   <section class="h-articles-group articles-materials" id="catalog-materials" aria-labelledby="hArticlesLabel" tabindex="-1">
     <div class="articles-section-heading"><h2 id="hArticlesLabel">Все материалы</h2><p>Полный каталог по рубрикам</p></div>
     {topics.map((topic) => (
@@ -164,6 +180,7 @@ const plural = (count: number, one: string, few: string, many: string) => {
             </li>
           ))}
         </ul>
+        <a class="articles-topic-return" href="#catalog-topics">К рубрикам <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M12 20V4m-6 6 6-6 6 6"/></svg></a>
       </section>
     ))}
   </section>
@@ -192,3 +209,68 @@ const plural = (count: number, one: string, few: string, many: string) => {
   )}
 
 </section>
+
+<script>
+  const library = document.querySelector<HTMLElement>('[data-catalog-source]');
+  const toolbar = library?.querySelector<HTMLElement>('[data-catalog-filter]');
+  if (library && toolbar) {
+    const input = toolbar.querySelector<HTMLInputElement>('#catalog-query')!;
+    const select = toolbar.querySelector<HTMLSelectElement>('#catalog-scope')!;
+    const status = toolbar.querySelector<HTMLElement>('[data-catalog-status]')!;
+    const reset = toolbar.querySelector<HTMLButtonElement>('[data-catalog-reset]')!;
+    const material = library.querySelector<HTMLElement>('#catalog-materials')!;
+    const groups = [...library.querySelectorAll<HTMLElement>('.articles-topic, #catalog-series')];
+    const normalize = (value: string) => value.toLocaleLowerCase('ru').replace(/ё/g, 'е').trim();
+    const entries = groups.map(group => ({
+      group,
+      id: group.id || group.getAttribute('aria-labelledby') || '',
+      cards: [...group.querySelectorAll<HTMLElement>('.h-article-list > li')].map(card => ({
+        card, words: normalize((group.querySelector('h2,h3')?.textContent || '') + ' ' + (card.textContent || '').replace(/\s+/g,' '))
+      }))
+    }));
+    const apply = () => {
+      const words = normalize(input.value).split(/\s+/).filter(Boolean);
+      let count = 0, articleCount = 0;
+      for (const entry of entries) {
+        let visible = 0;
+        for (const {card, words: haystack} of entry.cards) {
+          const show = (!select.value || select.value === entry.id) && words.every(word => haystack.includes(word));
+          card.hidden = !show;
+          if (show) visible++;
+        }
+        entry.group.hidden = visible === 0;
+        count += visible;
+        if (entry.group !== library.querySelector('#catalog-series')) articleCount += visible;
+      }
+      material.hidden = articleCount === 0;
+      status.textContent = count ? 'Найдено: ' + count + ' из ' + entries.reduce((sum,e) => sum + e.cards.length,0) : 'Ничего не найдено. Измените запрос или выберите другую рубрику.';
+      reset.disabled = !select.value && !input.value;
+      for (const link of library.querySelectorAll<HTMLAnchorElement>('[data-catalog-topics] a')) {
+        link.classList.toggle('is-selected', Boolean(select.value) && link.getAttribute('href') === '#' + select.value);
+      }
+    };
+    const syncHash = () => {
+      let target = '';
+      try { target = decodeURIComponent(location.hash.slice(1)); } catch {}
+      if (entries.some(entry => entry.id === target)) { select.value = target; input.value = ''; }
+      else if (['catalog-topics','catalog-materials','publikacii',''].includes(target)) { select.value = ''; }
+      apply();
+    };
+    const clearHash = () => {
+      if (location.hash) history.replaceState(history.state,'',location.pathname + location.search);
+    };
+    input.addEventListener('input', () => { clearHash(); apply(); });
+    select.addEventListener('change', () => { clearHash(); apply(); });
+    reset.addEventListener('click', () => { input.value = ''; select.value = ''; clearHash(); apply(); input.focus(); });
+    library.addEventListener('click', event => {
+      const link = (event.target as Element)?.closest<HTMLAnchorElement>('a[href^="#"]');
+      if (!link || event.defaultPrevented || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey || event.button !== 0) return;
+      const target = link.getAttribute('href')?.slice(1) || '';
+      if (entries.some(entry => entry.id === target)) { input.value = ''; select.value = target; apply(); }
+      else if (target === 'catalog-topics' || target === 'catalog-materials') { input.value = ''; select.value = ''; apply(); }
+    });
+    window.addEventListener('hashchange', syncHash);
+    syncHash();
+    toolbar.hidden = false;
+  }
+</script>

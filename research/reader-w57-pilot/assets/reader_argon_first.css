@@ -663,26 +663,24 @@ body.np-u-preview.np-u-argon-shell .gbs2-world[data-gill-v16] article[data-reade
    Restore an ordinary side-by-side icon + caption without touching the native
    Product handler or its aria-pressed state. */
 #npUniversalDemo.np-u-argon #npUNativeResearchActions #gbFcTheme{
- display:flex!important;align-items:center!important;
- justify-content:center!important;gap:8px!important;
+ display:grid!important;grid-template-columns:18px max-content!important;
+ align-items:center!important;justify-content:center!important;gap:8px!important;
  overflow:hidden;
 }
 #npUniversalDemo.np-u-argon #npUNativeResearchActions #gbFcTheme :is(.theme-icon-sun,.theme-icon-moon){
  position:relative!important;inset:auto!important;
- left:auto!important;right:auto!important;top:auto!important;bottom:auto!important;
- transform:none!important;translate:none!important;
+ grid-area:1 / 1;place-self:center;
  width:18px!important;height:18px!important;
  min-width:18px!important;min-height:18px!important;max-width:18px!important;
- flex:0 0 18px!important;
- opacity:1!important;visibility:visible!important;
  display:grid!important;place-items:center!important;
+ visibility:visible!important;
  border:0!important;border-radius:0!important;
  box-shadow:none!important;background:transparent!important;
  pointer-events:none;
 }
-#npUniversalDemo.np-u-argon #npUNativeResearchActions #gbFcTheme[aria-pressed="false"] .theme-icon-moon,
-#npUniversalDemo.np-u-argon #npUNativeResearchActions #gbFcTheme[aria-pressed="true"] .theme-icon-sun{
- display:none!important;
+#npUniversalDemo.np-u-argon #npUNativeResearchActions #gbFcTheme > .np-u-global-action-label,
+#npUniversalDemo.np-u-argon #npUNativeResearchActions #gbFcTheme::after{
+ grid-area:1 / 2;
 }
 #npUniversalDemo.np-u-argon #npUNativeResearchActions #gbFcTheme::after{
  position:relative;display:inline-block;
@@ -1251,6 +1249,9 @@ body.np-u-preview article[data-reader-projection] > .summary-card[hidden]{displa
  }
  body.np-u-preview.np-u-compact #npUniversalDemo.np-u-argon #npUOutline>#npUNativeResearchActions button::after{
   content:none!important;display:none!important;
+ }
+ body.np-u-preview.np-u-compact #npUniversalDemo.np-u-argon #npUOutline>#npUNativeResearchActions #gbFcTheme{
+  grid-template-columns:17px!important;
  }
  body.np-u-preview.np-u-compact #npUniversalDemo.np-u-argon #npUOutline>#npUNativeResearchActions #gbFcTheme :is(.theme-icon-sun,.theme-icon-moon){
   width:17px!important;min-width:17px!important;flex-basis:17px!important;

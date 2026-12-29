@@ -9,15 +9,11 @@
 ---
 
 <style is:global>
-  /* Header controls are one icon family. Equal boxes, one muted ink and a thin
-     non-scaling line are more important than equal source SVG attributes. The
-     crescent needs a slightly lighter line because its closed silhouette carries
-     more visual mass than the open magnifier. */
-  body.home-page .h-navbar :is(#gbSearchBtn, #themeToggle, #hMobileMenuBtn) {
+  /* The search/theme pair is styled by the shared header CSS; only the home menu remains local. */
+  body.home-page .h-navbar #hMobileMenuBtn {
     color: color-mix(in srgb, var(--h-muted) 88%, transparent);
   }
-
-  body.home-page .h-navbar :is(#gbSearchBtn, #themeToggle, #hMobileMenuBtn) > svg {
+  body.home-page .h-navbar #hMobileMenuBtn > svg {
     width: 18px;
     height: 18px;
     color: inherit;
@@ -25,22 +21,12 @@
     fill: none;
     overflow: visible;
   }
-
-  body.home-page .h-navbar :is(#gbSearchBtn, #themeToggle, #hMobileMenuBtn) > svg :is(path, circle, line, polyline) {
+  body.home-page .h-navbar #hMobileMenuBtn > svg line {
     stroke: currentColor;
     stroke-width: 1.18;
     vector-effect: non-scaling-stroke;
   }
-
-  body.home-page .h-navbar #themeToggle .icon-moon path {
-    stroke-width: 1.02;
-  }
-
-  body.home-page .h-navbar #themeToggle .icon-sun :is(circle, line) {
-    stroke-width: 1.12;
-  }
-
-  body.home-page .h-navbar :is(#gbSearchBtn, #themeToggle, #hMobileMenuBtn):is(:hover, :focus-visible) {
+  body.home-page .h-navbar #hMobileMenuBtn:is(:hover, :focus-visible) {
     color: var(--h-accent);
   }
 

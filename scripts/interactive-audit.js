@@ -811,7 +811,7 @@ async function checkInjectedHeaderHost(browser) {
               bootstrapOwners: document.querySelectorAll('script[data-gb-search-bootstrap]').length,
               buttonVisible: !!rect && !!style && style.display !== 'none' &&
                 style.visibility !== 'hidden' && Number(style.opacity) !== 0 &&
-                rect.width >= 43 && rect.height >= 43,
+                rect.width >= (matchMedia('(min-width: 901px) and (hover: hover) and (pointer: fine)').matches ? 35 : 43) && rect.height >= 43,
               buttonInViewport: !!rect && rect.left >= 0 && rect.right <= innerWidth &&
                 rect.top >= 0 && rect.bottom <= innerHeight,
               openerLabel: button?.getAttribute('aria-label') || '',

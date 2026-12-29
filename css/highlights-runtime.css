@@ -29,14 +29,14 @@
   position: fixed;
   z-index: var(--z-sticky, 1000);
   right: 14px;
-  bottom: calc(20px + env(safe-area-inset-bottom, 0px));
+  bottom: calc(var(--gb-library-fab-offset, 20px) + env(safe-area-inset-bottom, 0px));
   display: inline-flex;
   align-items: center;
   justify-content: center;
   border: 1px solid rgba(255,255,255,.09);
   border-radius: 50%;
-  width: 44px;
-  height: 44px;
+  width: var(--gb-library-fab-size, 44px);
+  height: var(--gb-library-fab-size, 44px);
   color: #f5e8dc;
   background: linear-gradient(145deg, #302329, #191418);
   box-shadow: 0 8px 24px rgba(22, 13, 16, .18);
@@ -45,6 +45,27 @@
   transition: opacity .2s ease, transform .24s cubic-bezier(.22,1,.36,1), box-shadow .24s ease;
 }
 #gb-hl-fab.visible { opacity: 1; }
+
+/* Standalone library and page scroll-to-top share the bottom-right rail.
+   Docked Reader controls keep their own layout. */
+@media screen {
+  body:has(> #gb-hl-fab.visible:not(.gb-hl-fab--docked)) {
+    --gb-library-fab-offset: 20px;
+    --gb-library-fab-size: 44px;
+    --gb-library-fab-gap: 12px;
+  }
+  body.gbs-world:has(.gbs2-bbar):has(> #gb-hl-fab.visible:not(.gb-hl-fab--docked)) {
+    --gb-library-fab-offset: 86px;
+  }
+  body:has(> #gb-hl-fab.visible:not(.gb-hl-fab--docked)) .h-scroll-top {
+    bottom: calc(var(--gb-library-fab-offset) + var(--gb-library-fab-size) + var(--gb-library-fab-gap) + env(safe-area-inset-bottom, 0px));
+    right: 11px;
+  }
+  body.home-page:has(> #gb-hl-fab.visible:not(.gb-hl-fab--docked)) .h-scroll-top {
+    right: 13px;
+  }
+}
+
 #gb-hl-fab:hover { transform: translateY(-2px); box-shadow: 0 10px 28px rgba(22, 13, 16, .24); }
 #gb-hl-fab:active { transform: scale(.94); }
 #gb-hl-fab > svg { width: 21px; height: 21px; fill: none; stroke: currentColor; stroke-width: 1.7; }
