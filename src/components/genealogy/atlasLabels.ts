@@ -5,6 +5,7 @@ type Size = { width: number; height: number };
 type Point = { x: number; y: number };
 type Box = Point & Size;
 type Name = { id: string; name: string; cx: number; cy: number; width: number };
+type Projected = { name: Name; dot: Point; star: Box };
 type Side = 'center' | 'left' | 'right' | 'above' | 'below' | 'farLeft' | 'farRight';
 export type StarLabel = Name & Box & { side: Side; active: boolean; dot: Point };
 
@@ -17,6 +18,36 @@ function touches(a: Box, b: Box, gap = 3) {
     a.y < b.y + b.height + gap && b.y < a.y + a.height + gap;
 }
 
+// One screen grid per painter. A star occupies one cell by its centre.
+// Expand the lookup by the radius, then test the exact bounds as before.
+// Small family scenes are cheap to scan without a grid.
+function starGrid(size: Size, count: number) {
+  if (count < 64) return;
+  const cell = 48;
+  const columns = Math.max(1, Math.ceil(size.width / cell)), rows = Math.max(1, Math.ceil(size.height / cell));
+  const head = new Int32Array(columns * rows), next = new Int32Array(count);
+  const col = (x: number) => Math.min(columns - 1, Math.max(0, Math.floor(x / cell)));
+  const row = (y: number) => Math.min(rows - 1, Math.max(0, Math.floor(y / cell)));
+  return {
+    reset() { head.fill(-1); },
+    add(dot: Point, index: number) {
+      const bin = row(dot.y) * columns + col(dot.x);
+      next[index] = head[bin];
+      head[bin] = index;
+    },
+    overlaps(box: Box, margin: number, test: (i: number) => boolean) {
+      const left = col(box.x - margin), right = col(box.x + box.width + margin);
+      const bottom = row(box.y + box.height + margin);
+      for (let y = row(box.y - margin); y <= bottom; y++) {
+        for (let x = left; x <= right; x++) {
+          for (let i = head[y * columns + x]; i >= 0; i = next[i]) if (test(i)) return true;
+        }
+      }
+      return false;
+    },
+  };
+}
+
 // Labels are a camera aid. They never add a person or infer a relationship.
 // Prefer the current person, then names already visible, then scene order.
 // Reserve every other star before placing *any* text, including at the edges.
@@ -24,6 +55,7 @@ export function placeStarLabels(
   names: readonly Name[], obstacles: readonly { x: number; y: number; w: number; h: number }[],
   view: ReturnType<typeof atlasProjection>, camera: SpatialCamera, size: Size,
   activeId: string | undefined, previous: readonly StarLabel[],
+  grid = starGrid(size, names.length),
 ): StarLabel[] {
   const project = (x: number, y: number) => view.worldPoint(x, y, camera, size);
   const regions = obstacles.map(rect => {
@@ -32,14 +64,30 @@ export function placeStarLabels(
     return { x: a.x, y: Math.min(a.y, b.y), width: b.x - a.x, height: bottom.y - a.y + Math.abs(a.y - b.y) };
   });
   const prior = new Map(previous.map(label => [label.id, label.side]));
-  const points = names.map(name => {
+  const points: Projected[] = [];
+  const current: Projected[] = [], retained: Projected[] = [], remaining: Projected[] = [];
+  const radius = Math.max(6, camera.zoom * 17);
+  grid?.reset();
+  for (const name of names) {
     const dot = project(name.cx, name.cy);
-    const r = Math.max(6, camera.zoom * 17);
-    return { name, dot, star: { x: dot.x - r, y: dot.y - r, width: 2 * r, height: 2 * r },
-      rank: name.id === activeId ? 0 : prior.has(name.id) ? 1 : 2 };
-  }).filter(({ dot }) => dot.x >= -8 && dot.y >= -8 && dot.x <= size.width + 8 && dot.y <= size.height + 8);
+    if (!(dot.x >= -8 && dot.y >= -8 && dot.x <= size.width + 8 && dot.y <= size.height + 8)) continue;
+    const star = { x: dot.x - radius, y: dot.y - radius, width: radius * 2, height: radius * 2 };
+    const point = { name, dot, star };
+    grid?.add(dot, points.length);
+    points.push(point);
+    const bucket = name.id === activeId ? current : prior.has(name.id) ? retained : remaining;
+    bucket.push(point);
+  }
+  function blocked(box: Box, self: Projected, gap: number) {
+    const test = (i: number) => points[i] !== self && touches(box, points[i].star, gap);
+    if (grid) return grid.overlaps(box, radius + gap, test);
+    for (let i = 0; i < points.length; i++) if (test(i)) return true;
+    return false;
+  }
   const labels: StarLabel[] = [];
-  for (const point of points.sort((a, b) => a.rank - b.rank)) {
+  // Limit accepted labels, never candidates. A long crowded run may
+  // precede the only unoccupied location in an extended branch.
+  for (const point of current.concat(retained, remaining)) {
     const { dot, name } = point;
     if (dot.x < 7 || dot.y < 7 || dot.x > size.width - 7 || dot.y > size.height - 7) continue;
     const right = dot.x > size.width / 2;
@@ -57,7 +105,7 @@ export function placeStarLabels(
       if (gap === 50) {
         const leader = { x: Math.min(dot.x, start + name.width), y: dot.y - 1, width: gap, height: 2 };
         if (regions.some(r => touches(leader, r, 0)) || labels.some(l => touches(leader, l)) ||
-            points.some(p => p !== point && touches(leader, p.star))) continue;
+            blocked(leader, point, 3)) continue;
       }
       // Stagger a long name between two adjacent columns. Keep the leader
       // directly on the star's axis and inside the straight part of the rim.
@@ -67,7 +115,7 @@ export function placeStarLabels(
         const box = { x, y, width: name.width, height: LABEL_HEIGHT };
         if (x < 5 || box.y < 5 || x + box.width > size.width - 5 || box.y + box.height > size.height - 5) continue;
         if (regions.some(r => touches(box, r, 1)) || labels.some(other => touches(box, other, 4)) ||
-            points.some(p => p !== point && touches(box, p.star, 1))) continue;
+            blocked(box, point, 1)) continue;
         labels.push({ ...name, ...box, side, dot, active: name.id === activeId });
         break place;
       }
@@ -82,6 +130,7 @@ export function placeStarLabels(
 export function starPainter(layer: SVGGElement, stops: ReturnType<typeof sceneStops>,
   obstacles: Parameters<typeof placeStarLabels>[1], size: Size) {
   const slots: ReturnType<typeof addSlot>[] = [];
+  const grid = starGrid(size, stops.length);
   let names: Name[] | undefined;
   let visible: StarLabel[] = [];
   function addSlot() {
@@ -109,7 +158,7 @@ export function starPainter(layer: SVGGElement, stops: ReturnType<typeof sceneSt
         return { id: person.id, name, cx, cy, width: Math.ceil(measured) + 22 };
       });
     }
-    visible = placeStarLabels(names, obstacles, view, camera, size, active, visible);
+    visible = placeStarLabels(names, obstacles, view, camera, size, active, visible, grid);
     while (slots.length < visible.length) slots.push(addSlot());
     slots.forEach(({ group, plate, text, stem }, i) => {
       const label = visible[i];

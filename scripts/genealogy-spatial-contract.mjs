@@ -265,6 +265,23 @@ for (const yaw of [-32, -15, 0, 15, 32]) for (const pitch of [0, 5, 16, 35]) {
   }
 }
 
+// The same star and leader tests must hold across grid boundaries.
+// Crowded candidates cannot hide an available position late in scene order.
+{
+  const view = atlasProjection(0, 0), camera = { zoom: .5, x: 0, y: 0 };
+  const size = { width: 390, height: 610 };
+  const name = (id, x, y) => ({ id, name: id, cx: x * 2, cy: y * 2, width: 56 });
+  const early = [name('left', 47, 98), name('right', 68, 98), name('late', 270, 406)];
+  const crowd = Array.from({ length: 330 }, (_, i) => name('edge' + i, 80, 550));
+  const reserved = [{ x: 0, y: 900, w: 400, h: 320 }];
+  const layout = (scene, prior = []) => placeStarLabels(scene, reserved, view, camera, size, 'left', prior);
+  const simple = layout(early);
+  assert.notEqual(simple[0].side, 'center', 'Neighbour across cell boundary must block the centre');
+  assert.deepEqual(layout([...crowd, ...early]), simple);
+  assert.deepEqual(layout([...crowd, ...early], simple), layout(early, simple));
+  assert.ok(simple.some(p => p.id === 'late'));
+}
+
 // 3. L1 Abraham Family (REF09) — Desktop, Mobile Portrait & Landscape
 let abrahamDesktopCount = 0;
 for (const layoutMode of ['desktop', 'compact', 'landscape']) {
