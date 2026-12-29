@@ -1,3 +1,7 @@
+/* Project the same sequence in print and keyboard navigation. The list
+   includes explanations, so a native ol counter cannot number references. */
+.gb-note-endnotes ol { list-style: none; }
+
 .gb-note-endnotes {
   position: absolute !important;
   width: 1px !important;

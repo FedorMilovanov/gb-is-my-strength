@@ -77,8 +77,8 @@
   '<span class="np-u-argon-bookmark">'+argonSvg('bookplate')+'</span>'+
   '<div class="np-u-left-title"><strong class="np-u-argon-wordmark">Господь Бог<span>Сила моя</span></strong><span class="np-u-argon-library">Богословская библиотека</span></div>'+
   '<button type="button" id="npUFold" class="np-u-fold" aria-label="Свернуть оглавление" aria-expanded="true" title="Свернуть оглавление">'+argonSvg('panel-left-close')+'</button>';
- root.querySelector('.np-u-paper-title').textContent='Оглавление';
- root.querySelector('.np-u-rail-stat').textContent=sections.length+' '+plural(sections.length,'глава','главы','глав')+' · '+model.counts.headings+' §';
+ root.querySelector('.np-u-paper-title').textContent=draftTitle;
+ root.querySelector('.np-u-rail-stat').textContent=sections.length+' '+plural(sections.length,'раздел','раздела','разделов')+' · '+model.counts.headings+' §';
  // The ORIGINAL ARGON BookTOC has independent nested chapter toggles. Add
  // a lightweight top-level TOC disclosure, distinct from closing the rail.
  const tocBody=root.querySelector('.np-u-left-full');
@@ -228,21 +228,16 @@
   '<button type="button" data-np-u-type-motion="reduced">Спокойная</button></div></div>'+
   '<div class="np-u-type-group np-u-type-options">'+
   '<button type="button" data-np-u-type-reset><svg class="np-w57-reset-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 12a9 9 0 1 1 2.65 6.36 M3 5v7h7"/></svg>Сбросить настройки</button></div>';
- const fullFontButton=document.createElement('button');
- fullFontButton.type='button';fullFontButton.className='np-u-type-open';
- fullFontButton.textContent='Аа · Настройки';fullFontButton.setAttribute('aria-label','Настройки чтения');
- const compactFontButton=document.createElement('button');
- compactFontButton.type='button';compactFontButton.className='np-u-type-compact';
- compactFontButton.textContent='Аа';compactFontButton.setAttribute('aria-label','Настройки чтения');
- // Only the opt-in preview replaces the native settings action. Keep its
- // presentation and position, not its listener/ARIA binding to the old sheet.
- const nativeSettings=[...document.querySelectorAll('[data-gill-settings-open]')].map(original=>{
+ // The same server-rendered settings button opens the desktop typography panel
+ // in every reading family. Retire only its binding to the native mobile sheet.
+ const fontToggles=[...document.querySelectorAll('[data-gill-settings-open],[data-reader-rail-settings]')].map(original=>{
   const trigger=original.cloneNode(true);
   trigger.removeAttribute('data-gill-settings-open');
+  trigger.removeAttribute('aria-haspopup');
+  if(trigger.hasAttribute('data-reader-rail-settings'))trigger.id='railSettingsBtn';
   original.replaceWith(trigger);
   return trigger;
  });
- const fontToggles=[fullFontButton,compactFontButton,...nativeSettings];
  let fontOpener=null;
  const restoreFontFocus=()=>fontOpener?.focus({preventScroll:true});
  for(const b of fontToggles){
@@ -254,8 +249,6 @@
    if(fontPanel.hidden)restoreFontFocus();
   },true);
  }
- root.querySelector('.np-u-left-foot').prepend(fullFontButton);
- root.querySelector('.np-u-rail-spine').append(compactFontButton);
  // The mobile TOC has aria-modal=true. Reparent the SAME popup into it;
  // on desktop keep it outside the clipped left rail.
  const fontScrim=document.createElement('div');
@@ -358,19 +351,19 @@
  });
  // Canonical bootstrap and W57 subscription set the initial presentation.
 
- // Optional native Product adapter for older hrail/FloatingControls pages.
- // Move the original controls, not copies. Core event owners and TTS state remain
- // unchanged; suppress duplicated visual navigation ONLY after all controls dock.
- function collectReaderUtilityActions(host){
-  return ['#hMobileMenuBtn','[data-action="print"]','[data-action="share"]']
-   .map(selector=>host.querySelector(':scope > '+selector)).filter(Boolean);
+ // Use the Reader frame in both projections. Only the middle changes:
+ // authored article groups or the series/book navigation with its progress.
+ function alignReaderActions(footer){
+  const settings=footer?.querySelector('[data-reader-rail-settings]');
+  if(settings)footer.prepend(settings);
  }
  function dockLegacyChrome(){
   if(document.body.classList.contains('np-u-legacy-chrome-docked'))return true;
   const legacy=document.querySelector('aside.hrail');
   const floater=document.getElementById('gbFloatingControls');
-  const bottom=legacy?.querySelector('.hrail-bottom');
-  if(!legacy||!floater||!bottom)return false;
+  const top=legacy?.querySelector('[data-reader-rail-bar="navigation"]');
+  const bottom=legacy?.querySelector('[data-reader-rail-bar="actions"]');
+  if(!legacy||!floater||!top||!bottom)return false;
   const left=root.querySelector('#npUOutline');
   const header=left?.querySelector('.np-u-left-head');
   const foot=left?.querySelector('.np-u-left-foot');
@@ -382,17 +375,32 @@
   shelf.innerHTML='<div class="np-u-native-tools-title">ИНСТРУМЕНТЫ ЧТЕНИЯ</div><div class="np-u-native-toolrows"></div>';
   const actions=shelf.querySelector('.np-u-native-toolrows');
   left.insertBefore(shelf,foot);
-  actions.append(floater,bottom);
-  // The native tools shelf is hidden by ARGON product mode. Keep the actual
-  // menu/share/export owners in the permanent left utility row instead.
-  const utilityActions=collectReaderUtilityActions(bottom);
-  if(utilityActions.length){
-    const utility=document.createElement('div');
-    utility.className='np-u-legacy-utility-actions';
-    utility.setAttribute('role','group');utility.setAttribute('aria-label','Меню сайта и действия с чтением');
-    left.insertBefore(utility,foot);
-    utility.append(...utilityActions);
-  }
+  actions.append(floater);
+  // Preserve native Back, Home, menu, PDF and Share, including their listeners.
+  // Discard the native-only fold binding before moving into the integrated frame.
+  const nativeFold=top.querySelector('[data-reader-rail-toggle]');
+  const frameFold=nativeFold.cloneNode(true);
+  frameFold.id='npUFold';
+  frameFold.className='reader-rail-fold-toggle';
+  frameFold.hidden=false;
+  frameFold.setAttribute('aria-controls','npUArticleContents');
+  nativeFold.replaceWith(frameFold);
+  const contents=left.querySelector('.np-u-left-full');
+  contents.id='npUArticleContents';
+  contents.setAttribute('data-reader-fold-content','');
+  left.dataset.readerIntegratedRail='article';
+  left.dataset.readerPalette=legacy.dataset.readerPalette;
+  const identity=document.createElement('div');
+  identity.className='reader-document';
+  const position=document.createElement('span');
+  position.id='npUReadingPosition';
+  const title=document.createElement('strong');
+  title.textContent=pageTitle;
+  identity.append(position,title);
+  contents.prepend(identity);
+  header.replaceWith(top);
+  alignReaderActions(bottom);
+  foot.replaceWith(bottom);
   // ARGON LEFTNAV: the REAL Product Play, its rate buttons, a compact
   // audio caption and an inline speed chooser. All Product handlers persist.
   const playWrap=floater.querySelector('.gb-ember-playwrap');
@@ -475,13 +483,6 @@
       if(toc)left.insertBefore(researchActions,toc);
     }
   }
-  const back=legacy.querySelector('.hrail-back');
-  if(back){
-    // Argon has exactly ONE folding button in its header. Keep native Back
-    // functional, but put it in the existing Product utility row.
-    back.classList.add('np-u-native-back');
-    bottom.append(back);
-  }
   legacy.inert=true;
   legacy.setAttribute('aria-hidden','true');
   legacy.dataset.npPilotDocked='true';
@@ -498,13 +499,7 @@
   const nativeSeriesRoot=document.querySelector('.gbs2-world .gbs-theme-corner[data-fc-root]');
  const nativeSeriesRail=document.querySelector('.gbs2-world > .gbs-rail[data-reader-integrated-rail="series"]');
  const nativeSeriesFooter=nativeSeriesRail?.querySelector('.gbs-rail-foot');
-  const nativeSeriesUtilityActions=nativeSeriesFooter?collectReaderUtilityActions(nativeSeriesFooter):[];
-  function syncNativeSeriesUtilityActions(){
-   // Owner-approved W57 composition: keep original action nodes in the native
-   // series rail footer at every desktop width; never create a second outline slot.
-   if(nativeSeriesFooter&&nativeSeriesUtilityActions.length)
-    nativeSeriesFooter.append(...nativeSeriesUtilityActions);
-  }
+ alignReaderActions(nativeSeriesFooter);
   const nativeLegacyRoot=document.getElementById('gbFloatingControls');
  const nativeLegacyHome=nativeLegacyRoot?.parentElement;
  function dockSeriesChrome(){
@@ -908,7 +903,7 @@
 
  dockLegacyChrome();
  dockSeriesChrome();
- syncNativeSeriesUtilityActions();
+
  mountNativeCompactRomans();
  mountWave15Audio();
  syncNativeSeriesControlMode();
@@ -955,6 +950,7 @@
  // Reuse the original Product series rail when its native desktop layout exists.
  // Its real progress, chapter links and persisted selection stay owned by Product.
  const seriesRail=nativeSeriesRail;
+ if(left.dataset.readerIntegratedRail==='article')document.dispatchEvent(new Event('gb:reader-frame-mounted'));
  // One native series rail at every W57 desktop width. The progress ring,
  // chapter links and footer stay with their original handlers across resize.
  if(seriesRail){
@@ -1774,6 +1770,8 @@
    const scriptureModule=sectionHost.querySelector('.np-u-research-module[data-np-u-module="scripture"]');
    if(scriptureModule!==keptScripture&&scriptureModule&&!pinnedMarkup.has('scripture'))renderScriptureAt(scriptureModule,0);
    const sourceIndex=sections.length?index:0;
+   const position=root.querySelector('#npUReadingPosition');
+   if(position)position.textContent='Раздел '+(sourceIndex+1)+' из '+sections.length;
   $$('.np-u-group',root).forEach((el,i)=>el.classList.toggle('is-current',i===sourceIndex));
   $$('.np-u-spine-item',root).forEach(el=>el.classList.toggle('is-current',el.dataset.npUGoto===group.id));
  }
@@ -2167,7 +2165,7 @@
   tabs[index]?.focus({preventScroll:true});
   tabs[index]?.click();
  },true);
- $('#npUFold',root).addEventListener('click',toggleLeft);
+ if(!left.dataset.readerIntegratedRail)fold.addEventListener('click',toggleLeft);
  const setRightOpen=(isOpen)=>{
   manualRightChoice=true;
   root.classList.toggle('np-u-hide-right',!isOpen);
@@ -2233,7 +2231,7 @@
   syncFontDialog(false);
   if(!isMobile()&&hadMobilePanel)closeMobile(false);
   syncNativeSeriesControlMode();syncNativeLegacyControlMode();
-  syncNativeSeriesUtilityActions();
+
   positionProductGlobalActions();positionSeriesAudio();applyIntermediateWidth();syncInteractivity();
   requestAnimationFrame(dockNativeLibrary);
   // Only repair displaced focus. Never take it from an unrelated active dialog.

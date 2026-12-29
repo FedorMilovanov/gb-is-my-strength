@@ -255,12 +255,12 @@ function buildEndnotes(route, notes) {
   const headingId = `note-endnotes-${stableRouteSlug(route)}`;
   const items = notes.map((note) => (
     `    <li id="${note.endnoteId}" data-note-id="${note.id}" data-note-ordinal="${note.ordinal}">`
-      + `<span class="gb-note-endnotes__ordinal" aria-hidden="true">${note.ordinal}.</span> `
+      + `<span class="gb-note-endnotes__ordinal">${note.visibleOrdinal === null ? 'Пояснение.' : `${note.visibleOrdinal}.`}</span> `
       + `<span class="gb-note-endnotes__content">${note.html}</span> `
-      + `<a class="gb-note-endnotes__back" href="#${note.refId}" aria-label="Вернуться к отметке ${note.ordinal}">↩</a>`
+      + `<a class="gb-note-endnotes__back" href="#${note.refId}" aria-label="${note.visibleOrdinal === null ? 'Вернуться к пояснению' : `Вернуться к отметке ${note.visibleOrdinal}`}">↩</a>`
       + '</li>'
   )).join('\n');
-  return `${GENERATED_START}\n<section class="gb-note-endnotes" data-note-registry-endnotes data-speakable data-pagefind-body data-print-policy="include" aria-labelledby="${headingId}">\n  <h2 id="${headingId}" aria-label="Примечания">Примечания</h2>\n  <ol>\n${items}\n  </ol>\n</section>\n${GENERATED_END}`;
+  return `${GENERATED_START}\n<section class="gb-note-endnotes" data-note-registry-endnotes data-speakable data-pagefind-body data-print-policy="include" aria-labelledby="${headingId}">\n  <h2 id="${headingId}" aria-label="Примечания">Примечания</h2>\n  <ol role="list">\n${items}\n  </ol>\n</section>\n${GENERATED_END}`;
 }
 
 function injectStylesheet(html, cssHref) {
@@ -283,6 +283,9 @@ export function collectAndProjectHtml(inputHtml, route, options = {}) {
   const renumbered = [];
   const routeSlug = stableRouteSlug(route);
 
+  // Registry order includes translator explanations. Only references take
+  // a printed number. Neither counter participates in the stable note ID.
+  let referenceNumber = 0;
   markers.forEach((marker, index) => {
     const ordinal = index + 1;
     const tips = directTooltipChildren(marker);
@@ -320,7 +323,11 @@ export function collectAndProjectHtml(inputHtml, route, options = {}) {
     const refId = marker.attrs.id || `note-ref-${id}`;
     const tipId = tip.attrs.id || `note-tip-${id}`;
     const endnoteId = `note-end-${id}`;
-    const markerLabel = accessibleMarkerLabel(marker, ordinal);
+    const explanation = classSet(marker).has('fn-marker--dove');
+    const visibleOrdinal = explanation ? null : ++referenceNumber;
+    const markerLabel = explanation
+      ? (classSet(marker).has('fn-trans') ? 'Пояснение переводчика' : 'Пояснение к тексту')
+      : accessibleMarkerLabel(marker, visibleOrdinal);
     // WCAG 2.5.3 (Label in Name): the printed ordinal *is* the marker's visible
     // label, so it has to agree with the accessible name and with the generated
     // endnote list. Manuscript digits are a book artefact - the same chapter can
@@ -328,15 +335,18 @@ export function collectAndProjectHtml(inputHtml, route, options = {}) {
     // the projection canonicalises the printed ordinal instead of trusting it.
     const visibleRegion = html.slice(marker.openEnd, tip.start);
     const authoredVisible = /^\s*(\d+)\s*$/u.exec(stripTags(visibleRegion));
-    const visibleRun = authoredVisible ? firstTextDigitRun(visibleRegion) : null;
-    const renumberedFrom = authoredVisible && visibleRun && authoredVisible[1] !== String(ordinal)
+    if (explanation && (authoredVisible || /^Источник(?:\s|$)/iu.test(marker.attrs['aria-label'] || ''))) {
+      errors.push(`${normalizeRoute(route)}: marker ${ordinal} mixes explanation and numbered reference`);
+    }
+    const visibleRun = !explanation && authoredVisible ? firstTextDigitRun(visibleRegion) : null;
+    const renumberedFrom = authoredVisible && visibleRun && authoredVisible[1] !== String(visibleOrdinal)
       ? Number(authoredVisible[1])
       : null;
     if (renumberedFrom !== null) {
       patches.push({
         start: marker.openEnd + visibleRun.index,
         end: marker.openEnd + visibleRun.index + visibleRun.value.length,
-        value: String(ordinal),
+        value: String(visibleOrdinal),
       });
       renumbered.push({ id, route: normalizeRoute(route), ordinal, authored: renumberedFrom });
     }
@@ -344,7 +354,7 @@ export function collectAndProjectHtml(inputHtml, route, options = {}) {
       id,
       route: normalizeRoute(route),
       ordinal,
-      visibleOrdinal: ordinal,
+      visibleOrdinal,
       authoredVisibleOrdinal: numericLabel(markerText),
       renumberedFrom,
       markerText,
@@ -474,7 +484,7 @@ function markdownReport(registry, filesChanged, errors, renumbered = []) {
       '',
       '## Printed ordinals canonicalised',
       '',
-      'Manuscript digits drifted from the registry ordinal (WCAG 2.5.3 Label in Name + endnote-list parity).',
+      'Manuscript digits drifted from the reference sequence (WCAG 2.5.3 Label in Name + endnote-list parity).',
       '',
       '| Route | Ordinal | Manuscript digit |',
       '|---|---:|---:|',

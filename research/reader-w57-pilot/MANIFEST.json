@@ -3,13 +3,13 @@
   "files": [
     {
       "name": "reader_universal_preview.css",
-      "sha256": "2ad26d4a715a5093b014febd33afc510ed048c3888ac35b1276f0624770b384b",
-      "bytes": 35758
+      "sha256": "41c13f4eeff59e4bd296535ba9c159d6c67bc4d223ebce3c5ea0de555c8d0b99",
+      "bytes": 34824
     },
     {
       "name": "reader_argon_first.css",
-      "sha256": "df763beb233af0cc32862393ed3098050eb13bafae63d563e4ad9c7b5fd24816",
-      "bytes": 155948
+      "sha256": "61f0a5b5e44ae86454e0c66c09c9e60e46ee253968376459dfda9885fe0cc4df",
+      "bytes": 160068
     },
     {
       "name": "reader_editorial_refinement.css",
@@ -28,8 +28,8 @@
     },
     {
       "name": "reader_w57.css",
-      "sha256": "a0b5cf204542b9a2c87a6770aff373f24c68ca8413276c3f6ab025673e4ceb54",
-      "bytes": 43732
+      "sha256": "e65dc14221871f8e20fcc7c9a5945046002d66b25ce1034e42b55d4e408dbf11",
+      "bytes": 43787
     },
     {
       "name": "reader_universal_contract.js",
@@ -38,8 +38,8 @@
     },
     {
       "name": "reader_universal_preview.js",
-      "sha256": "705e20dbc535ea43f6b87d1e8e11a8e5184315a121a1ced60ced53c9ba7eb5df",
-      "bytes": 156584
+      "sha256": "0c350c6c0d85e27f0bb2189ff925750dd722a63329bc2e218d0de63573e110f5",
+      "bytes": 156090
     },
     {
       "name": "reader_editorial_refinement.js",
@@ -58,8 +58,8 @@
     },
     {
       "name": "reader_w57_annotations.js",
-      "sha256": "f0bf95df7feb0f10c117a0bacb8d5deea3acbda2d411ffd874c9cc547c405fe5",
-      "bytes": 33662
+      "sha256": "ead2fc606457930dc6666591b57af4a2dd74c4263b7ce6caaf9c7ca723ce72ce",
+      "bytes": 35407
     }
   ],
   "normalization": "SHA-256 and UTF-8 byte counts from exact pilot sources; W94a W57 note editor concurrency guard and checksum reconciled. Screenshot/browser QA and canonical Product port still release HOLD. W121 removes old Learning UI declarations; no authored content, approved geometry or notes storage changed. W268 reconciles the cumulative candidate preview and lazy annotation owner hashes; not visual acceptance or production approval."
