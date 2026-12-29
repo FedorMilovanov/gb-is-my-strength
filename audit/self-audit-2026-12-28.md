@@ -546,3 +546,22 @@ rule, the matrix sees overflow that the root element structurally cannot report,
 the atlas contract fails in strict mode when the rendered node size collapses. It is
 not wired into CI on purpose — it is a diagnostic to run after touching a contract,
 not a per-push cost.
+### 9.7 Both evidence channels were dead, so the gate now speaks through a third
+
+The webkit-only rerun still failed at `Run Atlas interaction contract`, which
+falsified my engine hypothesis: the per-engine baseline fixed a real defect in the
+gate (§9.5) but not this failure. The transcript commit (`f2f391004`) then produced
+an artifact — and downloading it returned `EOF`. The archive, like the job log, is
+served from a blob host that this lane cannot reach. Two channels, both dead, and I
+had spent a run on each.
+
+The third channel is the one the REST API serves itself: check-run annotations. A
+step now runs only after a failure, lifts the contract's own failing lines out of
+the transcript (falling back to the last ten lines if the run crashed before it
+printed any), and re-emits them as `::error::` workflow commands, capped at the ten
+GitHub keeps. The step always exits 0 and the contract still decides the job, so the
+gate is unchanged — only the reporting path is.
+
+The reusable rule: when a harness cannot see its own failure, fix the reporting
+before spending another run on a hypothesis. I had a transcript before I could read
+it, which is the same amount of information as no transcript.

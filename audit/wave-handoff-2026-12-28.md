@@ -56,6 +56,29 @@ Whichever lands first, the other is: merge `main`, `node scripts/cache-bust.js -
 push. `cache-bust` currently reports the merged tree synchronized (`cb37f614`),
 so there is no hidden drift waiting.
 
+### The Atlas job also fails on its own, and its two evidence channels are dead
+
+`Run Atlas interaction contract` fails on webkit alone, so the engine hypothesis was
+wrong: the per-engine baseline (§9.5 of the self-audit) fixed a real defect in the
+gate but not this. Do not retry that hypothesis.
+
+Reading the failure is the actual problem. The job log endpoint returns `EOF` **and**
+so does artifact download — both are served from a blob host this environment cannot
+reach. That is why the workflow now writes its transcript to
+`reports/atlas-focus-state/interaction-contract.log` (published as an artifact for
+anyone who can download it) **and** republishes the failing lines as check-run
+annotations, which travel over the REST API:
+
+```
+gh api repos/FedorMilovanov/gb-is-my-strength/commits/<sha>/check-runs \
+  --jq '.check_runs[] | select(.name=="Chromium WebKit Atlas focus lifecycle") | .id' \
+  | xargs -I{} gh api repos/FedorMilovanov/gb-is-my-strength/check-runs/{}/annotations
+```
+
+If the annotations are empty on the next failing run, the contract crashed before it
+printed anything, and the next move is to make the step echo its own exit path, not
+to guess at geometry again.
+
 ## Open owner decisions (deliberately not taken by me)
 
 1. **Atlas zoom range.** Worst reachable target is 16.8 px at the zoom-out floor;
