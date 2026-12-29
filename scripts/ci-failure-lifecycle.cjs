@@ -76,19 +76,29 @@ async function collectEvidence({ github, context, workflowRun }) {
 
   const failedJobs = jobs
     .filter((job) => {
+      // The attempt-scoped Jobs API is evidence only when every identity field
+      // agrees with the triggering workflow run. Missing identity is not proof
+      // that a job belongs to this SHA/attempt; fail closed instead of guessing.
       if (!job || !Number.isSafeInteger(job.id) || job.id <= 0 ||
-          (job.run_id != null && job.run_id !== workflowRun.id) ||
-          (job.run_attempt != null && job.run_attempt !== workflowRun.run_attempt) ||
-          (job.head_sha != null && job.head_sha !== workflowRun.head_sha)) {
-        errors.push('Jobs API: conflicting or invalid job identity');
+          job.run_id !== workflowRun.id ||
+          job.run_attempt !== workflowRun.run_attempt ||
+          job.head_sha !== workflowRun.head_sha) {
+        errors.push('Jobs API: conflicting or invalid exact job identity');
         return false;
       }
       return true;
     })
     .filter((job) => {
-      if (FAILED_STEP_CONCLUSIONS.has(job && job.conclusion)) return true;
-      return Array.isArray(job && job.steps)
+      const hasFailedStep = Array.isArray(job.steps)
         && job.steps.some((step) => FAILED_STEP_CONCLUSIONS.has(step && step.conclusion));
+      // A successful (or otherwise non-failing) job cannot also contain a
+      // failed step. Keep the contradiction visible as an evidence error rather
+      // than emitting a misleading "Failed job ... [success]" diagnostic.
+      if (hasFailedStep && !FAILED_STEP_CONCLUSIONS.has(job.conclusion)) {
+        errors.push(`Jobs API: job ${job.id} conclusion ${safeText(job.conclusion)} contradicts failed step evidence`);
+        return false;
+      }
+      return FAILED_STEP_CONCLUSIONS.has(job.conclusion) || hasFailedStep;
     })
     .map((job) => ({
       id: asPositiveInteger(job && job.id),

@@ -70,16 +70,20 @@ function createHarness() {
   return { state, github, context, core };
 }
 
-function failedJob(stepName) {
+function failedJob(stepName, run = makeRun({ id: 100 }), overrides = {}) {
   return [{
     id: 9001,
+    run_id: run.id,
+    run_attempt: run.run_attempt,
+    head_sha: run.head_sha,
     name: 'deterministic-job',
     conclusion: 'failure',
-    html_url: 'https://github.com/example/repo/actions/runs/100/job/9001',
+    html_url: `https://github.com/example/repo/actions/runs/${run.id}/job/9001`,
     steps: [
       { number: 1, name: 'checkout', conclusion: 'success' },
       { number: 2, name: stepName, conclusion: 'failure' },
     ],
+    ...overrides,
   }];
 }
 
@@ -157,11 +161,11 @@ function failedJob(stepName) {
   const exact = createHarness();
   const rerun = makeRun({ id: 104, run_attempt: 2 });
   exact.state.jobsByRun.set(104, [
-    { ...failedJob('correct')[0], run_id: 104, run_attempt: 2, head_sha: rerun.head_sha },
-    { ...failedJob('wrong attempt')[0], run_attempt: 1 },
-    { ...failedJob('wrong run')[0], run_id: 999 },
-    { ...failedJob('wrong SHA')[0], head_sha: 'b'.repeat(40) },
-    { ...failedJob('invalid ID')[0], id: 0 },
+    failedJob('correct', rerun)[0],
+    failedJob('wrong attempt', rerun, { run_attempt: 1 })[0],
+    failedJob('wrong run', rerun, { run_id: 999 })[0],
+    failedJob('wrong SHA', rerun, { head_sha: 'b'.repeat(40) })[0],
+    failedJob('invalid ID', rerun, { id: 0 })[0],
   ]);
   exact.state.artifactsByRun.set(104, [
     { id: 1, name: 'previous attempt', expired: false },
@@ -178,6 +182,43 @@ function failedJob(stepName) {
   assert.equal(rerunResult.evidence.errors.length, 6);
   assert.equal(exact.state.issueWrites, 0);
 
+  // Every exact job identity field is mandatory. A missing field must never
+  // be silently promoted to evidence for the triggering SHA/attempt.
+  for (const field of ['run_id', 'run_attempt', 'head_sha']) {
+    const missing = createHarness();
+    const missingRun = makeRun({ id: 105 });
+    const job = failedJob('missing identity', missingRun)[0];
+    delete job[field];
+    missing.state.jobsByRun.set(105, [job]);
+    const result = await runDiagnostics({ ...missing, workflowRun: missingRun });
+    assert.equal(result.evidence.failedJobs.length, 0, `${field} missing must fail closed`);
+    assert.ok(result.evidence.errors.some((line) => /exact job identity/.test(line)), `${field} diagnostic`);
+  }
+
+  // A failed step cannot be relabelled as a successful job without an error.
+  const contradictory = createHarness();
+  const contradictoryRun = makeRun({ id: 106 });
+  contradictory.state.jobsByRun.set(106, failedJob('contradictory', contradictoryRun, { conclusion: 'success' }));
+  const contradictionResult = await runDiagnostics({ ...contradictory, workflowRun: contradictoryRun });
+  assert.equal(contradictionResult.evidence.failedJobs.length, 0);
+  assert.ok(contradictionResult.evidence.errors.some((line) => /contradicts failed step evidence/.test(line)));
+  assert.ok(contradictory.state.warnings.some((line) => /root cause remains unknown/.test(line)));
+
+  // A transient API error is not sticky: a later exact response recovers.
+  const recovery = createHarness();
+  const recoveryRun = makeRun({ id: 107 });
+  recovery.github.rest.actions.listJobsForWorkflowRunAttempt = async () => {
+    throw new Error('transient jobs outage');
+  };
+  const failedRecovery = await runDiagnostics({ ...recovery, workflowRun: recoveryRun });
+  assert.equal(failedRecovery.evidence.failedJobs.length, 0);
+  recovery.github.rest.actions.listJobsForWorkflowRunAttempt = async () => ({
+    data: failedJob('recovered', recoveryRun),
+  });
+  const recovered = await runDiagnostics({ ...recovery, workflowRun: recoveryRun });
+  assert.equal(recovered.evidence.failedJobs.length, 1);
+  assert.equal(recovered.evidence.failedJobs[0].failedSteps[0].name, 'recovered');
+
   const invalid = createHarness();
   for (const change of [
     { id: 0 }, { run_attempt: undefined }, { run_attempt: 0 },
@@ -191,7 +232,7 @@ function failedJob(stepName) {
   const wrapped = createHarness();
   delete wrapped.github.paginate;
   wrapped.github.rest.actions.listJobsForWorkflowRunAttempt = async () => ({
-    data: { total_count: 1, jobs: failedJob('wrapped') },
+    data: { total_count: 1, jobs: failedJob('wrapped', rerun) },
   });
   wrapped.github.rest.actions.listWorkflowRunArtifacts = async () => ({
     data: { total_count: 2, artifacts: [{ id: 1, name: 'incomplete' }] },
