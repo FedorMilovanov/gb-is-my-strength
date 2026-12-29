@@ -3,7 +3,10 @@
 const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const path = require('node:path');
-const { classifyConsoleError } = require('./lib/visual-audit-console-classification.cjs');
+const {
+  classifyConsoleError,
+  collectRuntimeFindings,
+} = require('./lib/visual-audit-console-classification.cjs');
 
 const sourceUrl = 'https://mc.yandex.ru/metrika/tag.js?id=108353327';
 const consoleError = {
@@ -17,48 +20,160 @@ const failedRequest = {
   resourceType: 'script',
   errorText: 'net::ERR_CONNECTION_CLOSED',
 };
+const observed = classifyConsoleError(consoleError, [failedRequest], { documentStatus: 200 });
+assert.equal(observed.classification, 'identified-third-party-analytics-resource',
+  'the known endpoint may be identified without attributing its failure cause');
+assert.equal(observed.severity, 'MEDIUM',
+  'resource identity and error frequency must not lower severity');
+assert.deepEqual(observed.resourceIdentity, {
+  kind: 'third-party-analytics-script',
+  provider: 'Yandex Metrika',
+  host: 'mc.yandex.ru',
+  path: '/metrika/tag.js',
+  counterId: '108353327',
+}, 'the report identifies the requested resource independently of cause');
+assert.deepEqual(observed.observation.failedRequest, failedRequest,
+  'the matched browser network failure remains attached as evidence');
+assert.deepEqual(observed.causeAssessment, {
+  suspected: null,
+  confirmed: null,
+  status: 'not-established',
+}, 'ERR_CONNECTION_CLOSED and a URL do not prove sandbox egress as root cause');
+assert.deepEqual(observed.productImpact, {
+  documentStatus: 200,
+  assessment: 'not-assessed',
+}, 'a successful document response does not prove analytics impact or no impact');
 
-assert.deepEqual(classifyConsoleError(consoleError, [failedRequest]), {
-  classification: 'sandbox-egress-blocked-third-party-metrika',
-  severity: 'LOW',
-  failedRequest,
-}, 'only the observed Yandex Metrika egress failure receives the sandbox annotation');
-assert.equal(classifyConsoleError(consoleError, []).classification, 'unclassified-console-error',
-  'the console message alone is insufficient to infer sandbox egress');
-assert.equal(classifyConsoleError(consoleError, [{
+const noNetworkEvidence = classifyConsoleError(consoleError, []);
+assert.equal(noNetworkEvidence.classification, 'identified-third-party-analytics-resource',
+  'resource identity comes from the source URL, not a cause inference');
+assert.equal(noNetworkEvidence.observation.failedRequest, null,
+  'a console message without a matching request is not network-failure evidence');
+assert.equal(noNetworkEvidence.causeAssessment.confirmed, null,
+  'a URL alone never confirms a cause');
+
+const differentNetworkError = classifyConsoleError(consoleError, [{
   ...failedRequest,
   errorText: 'net::ERR_NAME_NOT_RESOLVED',
-}]).classification, 'unclassified-console-error',
-  'a different network failure remains unclassified');
-assert.equal(classifyConsoleError({ ...consoleError, sourceUrl: 'https://example.invalid/script.js' }, [{
+}]);
+assert.equal(differentNetworkError.severity, 'MEDIUM', 'different network errors remain actionable');
+assert.equal(differentNetworkError.causeAssessment.status, 'not-established');
+
+const otherHost = classifyConsoleError({ ...consoleError, sourceUrl: 'https://example.invalid/script.js' }, [{
   ...failedRequest,
   url: 'https://example.invalid/script.js',
-}]).classification, 'unclassified-console-error',
-  'other external hosts are never assumed to be harmless');
-assert.equal(classifyConsoleError({
-  ...consoleError,
-  sourceUrl: sourceUrl.replace('108353327', '108779157'),
-}, [{
+}]);
+assert.equal(otherHost.classification, 'unclassified-console-error',
+  'other hosts are not assigned the Metrika resource identity');
+assert.equal(otherHost.severity, 'MEDIUM', 'unknown resources do not get downgraded');
+
+const newerCounterUrl = sourceUrl.replace('108353327', '108779157');
+const newerCounter = classifyConsoleError({ ...consoleError, sourceUrl: newerCounterUrl }, [{
   ...failedRequest,
-  url: sourceUrl.replace('108353327', '108779157'),
-}]).classification, 'unclassified-console-error',
-  'the current consent-gated counter is not the observed retired-counter sandbox failure');
-assert.equal(classifyConsoleError({
-  ...consoleError,
-  sourceUrl: sourceUrl + '&unexpected=1',
-}, [{ ...failedRequest, url: sourceUrl + '&unexpected=1' }]).classification, 'unclassified-console-error',
-  'an expanded tag URL remains unclassified without matching observed evidence');
-assert.equal(classifyConsoleError({ ...consoleError, message: 'PAGE_ERROR: TypeError' }, [failedRequest]).severity, 'MEDIUM',
-  'page exceptions remain actionable console errors');
+  url: newerCounterUrl,
+}]);
+assert.equal(newerCounter.resourceIdentity.provider, 'Yandex Metrika',
+  'resource identity is independent of the retired counter identifier');
+assert.equal(newerCounter.severity, 'MEDIUM', 'a different counter does not inherit a low severity');
+assert.equal(newerCounter.causeAssessment.confirmed, null);
+
+const expandedUrl = sourceUrl + '&unexpected=1';
+const expanded = classifyConsoleError({ ...consoleError, sourceUrl: expandedUrl }, [{
+  ...failedRequest,
+  url: expandedUrl,
+}]);
+assert.equal(expanded.resourceIdentity.provider, 'Yandex Metrika',
+  'query-string variation identifies the same resource path without asserting cause');
+assert.equal(expanded.causeAssessment.status, 'not-established');
+
+const pageException = {
+  message: 'PAGE_ERROR: TypeError: application failure',
+  sourceUrl: '',
+  line: 0,
+  column: 0,
+};
+const pageExceptionClassification = classifyConsoleError(pageException, [failedRequest]);
+assert.equal(pageExceptionClassification.classification, 'unclassified-console-error');
+assert.equal(pageExceptionClassification.severity, 'MEDIUM',
+  'page exceptions are retained at the normal actionable severity');
+assert.equal(pageExceptionClassification.observation.failedRequest, null,
+  'a page exception cannot be attributed to an unrelated failed request');
+
+const runtimeContext = {
+  page: '/fixture/',
+  viewport: 'mobile',
+  documentStatus: null,
+  environmentContext: { runner: 'contract-test', ci: false },
+};
+const failedNavigation = collectRuntimeFindings({
+  ...runtimeContext,
+  consoleErrors: [pageException],
+  failedRequests: [
+    { url: 'https://site.example/fixture/', resourceType: 'document', errorText: 'net::ERR_CONNECTION_RESET' },
+    { url: 'https://site.example/assets/app.js', resourceType: 'script', errorText: 'net::ERR_CONNECTION_RESET' },
+  ],
+  networkErrors: [
+    '503 https://site.example/assets/main.css',
+    '404 https://site.example/favicon.ico',
+  ],
+});
+assert.equal(failedNavigation.length, 5,
+  'a thrown/timed-out navigation still reports its page exception, document/script requests and every HTTP resource error');
+assert.deepEqual(failedNavigation.map((finding) => finding.kind).sort(), [
+  'console-error', 'network-error', 'network-error', 'request-failure', 'request-failure',
+]);
+assert.ok(failedNavigation.every((finding) => finding.severity === 'MEDIUM'),
+  'resource failures are visible without unsupported root-cause severity downgrades');
+assert.ok(failedNavigation.some((finding) => finding.evidence.observation.resourceType === 'document'),
+  'the primary document request failure is retained');
+assert.ok(failedNavigation.some((finding) => finding.evidence.resourceIdentity.path === '/assets/app.js'),
+  'a primary application script failure is retained');
+assert.ok(failedNavigation.some((finding) => finding.detail.startsWith('503 ')),
+  'HTTP status errors remain visible');
+assert.ok(failedNavigation.some((finding) => finding.detail.includes('/favicon.ico')),
+  'favicon HTTP errors are not silently filtered');
+assert.ok(failedNavigation.some((finding) => finding.detail === pageException.message),
+  'page exceptions remain visible after failed navigation');
+assert.ok(failedNavigation.every((finding) =>
+  JSON.stringify(finding.evidence.environmentContext) === JSON.stringify(runtimeContext.environmentContext)),
+'runner context remains alongside event evidence');
+
+const repeatedErrors = collectRuntimeFindings({
+  ...runtimeContext,
+  consoleErrors: Array.from({ length: 100 }, (_, index) => ({
+    ...consoleError,
+    line: index,
+  })),
+  failedRequests: [],
+  networkErrors: [],
+});
+assert.equal(repeatedErrors.length, 100, 'one hundred repeated console events remain individually reportable');
+assert.ok(repeatedErrors.every((event) => event.severity === 'MEDIUM'),
+  'event frequency does not lower severity or suppress raw events');
 
 const visualAudit = fs.readFileSync(path.join(__dirname, 'visual-audit.js'), 'utf8');
-assert.match(visualAudit, /groupedFindings/,
-  'the report must retain deduplicated presentation groups alongside raw events');
-assert.match(visualAudit, /bugs:\s*bugs\.sort/,
-  'the raw findings must be preserved in the report');
+const runtimeModule = fs.readFileSync(path.join(__dirname, 'lib/visual-audit-console-classification.cjs'), 'utf8');
+assert.match(visualAudit, /groupedFindings/, 'deduplicated summaries remain available');
+assert.match(visualAudit, /bugs:\s*bugs\.sort/, 'raw findings remain in the report');
 assert.doesNotMatch(visualAudit, /n\s*\/\s*totalCombos\s*>\s*0\.6/,
   'finding frequency must never suppress defects');
-assert.match(visualAudit, /kind:\s*'console-error',[\s\S]{0,120}classification,/,
-  'console events must retain explicit root-cause classifications');
+assert.doesNotMatch(visualAudit, /apple-touch-icon/,
+  'resource-response failures must not be filtered by resource name');
+assert.match(visualAudit, /collectRuntimeFindings\([\s\S]{0,450}bugs\.push\(\.\.\.runtimeFindings\)/,
+  'runtime evidence is collected into raw findings');
+assert.match(visualAudit, /finally\s*\{[\s\S]{0,700}collectRuntimeFindings/,
+  'runtime evidence is recorded on success and on failed navigation');
+assert.match(runtimeModule, /for \(const request of failedRequests\)/,
+  'all request failures are retained independently of console output');
+assert.match(runtimeModule, /for \(const error of consoleErrors\)/,
+  'all console events, including page exceptions, are retained');
+assert.match(runtimeModule, /for \(const error of networkErrors\)/,
+  'HTTP response errors remain visible');
+assert.match(visualAudit, /rawBugs:\s*bugs\.length/,
+  'the legacy report count remains available');
+assert.match(visualAudit, /filteredBugs:\s*bugs\.length/,
+  'the legacy filtered count remains compatible and now equals the unsuppressed total');
+assert.match(visualAudit, /severity:\s*'HIGH',[\s\S]{0,120}kind:\s*'page-status'/,
+  'document-level status failures remain blocking findings');
 
-console.log('Visual audit console classification contract: PASS (7 evidence cases; no frequency suppression)');
+console.log('Visual audit evidence contract: PASS (100 repeated errors; page exception; document/script/HTTP failures; cause remains unassigned)');
