@@ -236,6 +236,23 @@ const page = config.pages[pageId];
     initGillThemeSync();
     initGillMobileTopBarAutoHide();
 
+    // W110: native selection survives a glossary tap in Chromium and produces
+    // full-line grey bands behind the definition sheet. Clear it ONLY when a
+    // Gill glossary term is activated; regular text selection/highlighting and
+    // the Reader Library retain their own selection lifecycle.
+    const runtime = window as typeof window & { __gbGillGlossarySelectionBound?: boolean };
+    if (!runtime.__gbGillGlossarySelectionBound) {
+      runtime.__gbGillGlossarySelectionBound = true;
+      document.addEventListener('click', (event) => {
+        const target = event.target instanceof Element
+          ? event.target.closest('.gterm[role="button"]')
+          : null;
+        if (!target || !target.closest('[data-gill-v16]')) return;
+        const selection = window.getSelection();
+        if (selection && !selection.isCollapsed) selection.removeAllRanges();
+      }, true);
+    }
+
     const backBtn = document.getElementById('mobBackBtn');
     // B14: DEAD — reader-actions.js capture-handles [data-home-href] (goBack:
     // same-origin history.back(), else the fallback href) before this bubble
@@ -314,16 +331,17 @@ const page = config.pages[pageId];
     content:none;display:none;
   }
   [data-gill-v16] .mobile-top-bar .reader-mobile-speed-chip {
-    box-sizing:border-box;position:absolute;left:auto;right:-40px;bottom:1px;z-index:4;
+    box-sizing:border-box;position:absolute;left:auto;right:-40px;bottom:-15px;z-index:4;
     display:grid;place-items:center;width:max-content;
     min-width:24px;max-width:35px;height:15px;padding:0 3px;
     border:1px solid color-mix(in srgb,var(--gill-mobile-bar-paper,#fffaf5) 68%,transparent);
     border-radius:999px;background:#544333;color:#fff9f0;
     font:720 8.5px/1 "Source Sans 3",system-ui,sans-serif;
     white-space:nowrap;box-shadow:0 1px 5px rgba(35,24,17,.13);
-    /* This painted rate echo overlaps the lower arc of Play. Never let
-       it steal Play taps: the separate 44px speed button owns rate changes. */
-    pointer-events:none;cursor:default;
+    /* The painted rate chip is the visible REOPEN trigger. W109 disabled it,
+       making the second speed change look frozen. Keep it clickable but below
+       the 44px Play hitbox: the 44px left-hand speed button also remains. */
+    pointer-events:auto;cursor:pointer;
   }
   html.dark [data-gill-v16] .mobile-top-bar .reader-mobile-speed-chip {
     background:#c7a170;color:#191617;border-color:#312826;
