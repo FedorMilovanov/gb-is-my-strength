@@ -165,6 +165,9 @@ jobs:
       - name: Check source asset revisions without writing
         run: node scripts/cache-bust.js
 
+      - name: Verify source service worker generation against live release
+        run: node scripts/sw-generation-source-audit.mjs
+
       - name: Static publication source gates
         run: npm run validate:static-publication
 

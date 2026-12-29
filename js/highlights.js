@@ -180,7 +180,7 @@
     if (presenter) return Promise.resolve(presenter);
     if (!presenterPromise) {
       presenterPromise = Promise.all([
-        import('/js/reader-library-presenter.js?v=3df72e8a'),
+        import('/js/reader-library-presenter.js?v=bd492493'),
         import('/js/reader-library-v3.js?v=37f4304d'),
         ensureRanges(),
       ]).then(([module,researchModule,{currentTitle,uid}]) => {
