@@ -1,9 +1,9 @@
-const VERSION = 20;
+const VERSION = 21;
 const OWNER = 'article-inline-tooltip';
 const SELECTOR = '.gterm, .fn-marker, .bref[data-ref]';
 const OWNED_LEGACY_SELECTORS = new Set(['.gterm', '.fn-marker', '.bref[data-ref]']);
-const HOVER_TRANSIT_MS = 520;
-const HOVER_TRANSIT_PADDING = 12;
+const HOVER_TRANSIT_MS = 155;
+const HOVER_TRANSIT_PADDING = 8;
 const VIEWPORT_MARGIN = 16;
 const TIP_GAP = 10;
 const MIN_SCROLL_HEIGHT = 96;
@@ -11,7 +11,6 @@ const MOBILE_MAX_VIEWPORT_RATIO = 0.85;
 
 let active = null;
 let closeTimer = 0;
-let pointerEpoch = 0;
 let pointerX = null;
 let pointerY = null;
 // Generated Scripture cards live beside their trigger until portaled to body;
@@ -87,16 +86,7 @@ function recordPointerMovement(event) {
     pointerX = x;
     pointerY = y;
   }
-  if (moved) pointerEpoch += 1;
   return moved;
-}
-
-function settleHover(record) {
-  window.requestAnimationFrame(() => {
-    if (active !== record || record.reason !== 'hover') return;
-    record.hoverSettled = true;
-    record.pointerBaseline = pointerEpoch;
-  });
 }
 
 function beginHoverTransit(record) {
@@ -104,7 +94,7 @@ function beginHoverTransit(record) {
   record.hoverTransitUntil = window.performance.now() + HOVER_TRANSIT_MS;
 }
 
-function scheduleClose(delay = 220) {
+function scheduleClose(delay = 65) {
   cancelClose();
   const record = active;
   if (!record) return;
@@ -112,15 +102,14 @@ function scheduleClose(delay = 220) {
     closeTimer = 0;
     if (active !== record) return;
     const focused = document.activeElement;
-    if (focused === record.anchor || record.tip.contains(focused)) return;
+    if (record.reason !== 'hover' && (focused === record.anchor || record.tip.contains(focused))) return;
     if (containsInteractive(record, currentPointerTarget()) || pointerInside(record)) return;
     if (record.anchor.matches(':hover') || record.tip.matches(':hover')) return;
     if (pointerInHoverTransit(record)) {
       const remaining = Math.max(1, Math.ceil(record.hoverTransitUntil - window.performance.now()));
-      scheduleClose(Math.min(90, remaining));
+      scheduleClose(Math.min(45, remaining));
       return;
     }
-    if (record.reason === 'hover' && (!record.hoverSettled || pointerEpoch === record.pointerBaseline)) return;
     closeTooltip('leave');
   }, delay);
 }
@@ -421,19 +410,12 @@ export function closeTooltip(reason = 'close') {
 function openTooltip(anchor, reason = 'open') {
   if ((reason === 'focus' || reason === 'hover') && anchor === mobileDismissedAnchor &&
       window.performance.now() < mobileDismissedUntil) return;
-  if (reason === 'hover' && active && active.anchor !== anchor && active.reason !== 'hover'
-    && pointerEpoch === active.pointerBaseline) return;
   cancelClose();
   const tip = prepareTip(inlineTip(anchor));
   if (!tip) return;
   if (active?.anchor === anchor) {
     active.reason = reason;
-    active.pointerBaseline = pointerEpoch;
     active.hoverTransitUntil = 0;
-    if (reason === 'hover') {
-      active.hoverSettled = false;
-      settleHover(active);
-    }
     setImportant(tip.style, 'pointer-events', 'auto');
     setTipInert(tip, false);
     position(tip, anchor, true);
@@ -463,8 +445,6 @@ function openTooltip(anchor, reason = 'open') {
     placeholder,
     mobile: mobileMode(),
     reason,
-    hoverSettled: reason !== 'hover',
-    pointerBaseline: pointerEpoch,
     hoverTransitUntil: 0,
     geometryFrame: 0,
     geometryObserver: null,
@@ -472,7 +452,6 @@ function openTooltip(anchor, reason = 'open') {
   position(tip, anchor);
   observeGeometry(active);
   scheduleGeometry(active, true);
-  if (reason === 'hover') settleHover(active);
 
   if (tip.dataset.gbInteractionBound !== '1') {
     tip.dataset.gbInteractionBound = '1';
@@ -569,7 +548,6 @@ function initializeAnchor(anchor) {
     if (active.reason === 'click') closeTooltip('toggle');
     else {
       active.reason = 'click';
-      active.pointerBaseline = pointerEpoch;
       active.hoverTransitUntil = 0;
     }
   });

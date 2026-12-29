@@ -13,9 +13,11 @@
   display: block !important;
   visibility: visible !important;
   box-sizing: border-box;
-  width: min(34rem, calc(100vw - 32px));
+  /* Intrinsic to the payload: 1-line notes stay compact; scholarly
+     multi-paragraph passages are capped and wrap naturally. */
+  width: max-content;
   min-width: 0 !important;
-  max-width: calc(100vw - 32px) !important;
+  max-width: min(34rem, calc(100vw - 32px)) !important;
   max-height: min(70vh, 34rem);
   overflow: auto;
   margin: 0 !important;

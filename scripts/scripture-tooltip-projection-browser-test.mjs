@@ -22,7 +22,7 @@ const MISSING_REFERENCE = '__scripture_projection_missing__';
 const STALE_REFERENCE = '__stale_scripture_projection_probe__';
 const GENERIC_FALLBACK = 'Для этой ссылки не найден проверенный текст в Синодальном переводе. Проверьте адрес книги и главы.';
 const TOOLTIP_OWNER = 'article-inline-tooltip';
-const TOOLTIP_VERSION = 20;
+const TOOLTIP_VERSION = 21;
 const LOCAL_TEST_HOSTS = new Set(['127.0.0.1', 'localhost', '::1']);
 const LOCAL_CSP_ICON_URLS = new Set([
   'https://gospod-bog.ru/favicon.ico',

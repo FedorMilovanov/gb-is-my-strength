@@ -826,7 +826,12 @@ const { eyebrow, title, backHref, toc, palette = 'default', settingsTrigger = 'h
      cloned buttons or competing controller are introduced. */
   @media(min-width:1200px){
     .hrail--grok.grok-rail-switching :is(.hrail-meta,.hrail-toch,.hrail-scroll) {
+      /* Stop painting the still-wide TOC before the rail begins shrinking.
+         Animating an overflowing live text subtree was exposing clipped letters. */
       opacity:0;
+      visibility:hidden;
+      clip-path:inset(0 100% 0 0);
+      transition:none;
       pointer-events:none;
     }
     .hrail--grok .hrail-bottom {
@@ -1126,12 +1131,33 @@ const { eyebrow, title, backHref, toc, palette = 'default', settingsTrigger = 'h
     }
 
     const readerState = (window as any).GBReaderState || (window as any).ReaderState;
+    // ReaderState retains its canonical H2 progress model. The nested TOC's
+    // visual "you are here" indicator instead follows every *actual* H2/H3
+    // anchor, without changing shared reader progress or duplicating a state owner.
+    const headingTargets = isGrok
+      ? links.map((link) => {
+          const hash = link?.getAttribute('href') || '';
+          if (!hash.startsWith('#')) return null;
+          try { return document.getElementById(decodeURIComponent(hash.slice(1))); }
+          catch { return null; }
+        })
+      : [];
+    const currentOutlineRow = () => {
+      if (!isGrok) return -1;
+      const line = Math.min(360, Math.max(145, window.innerHeight * .36));
+      let current = -1;
+      headingTargets.forEach((heading, index) => {
+        if (heading && heading.getBoundingClientRect().top <= line) current = index;
+      });
+      return current;
+    };
     if (readerState?.configure && readerState?.subscribe) {
       readerState.configure({ headingSelector: 'h2[id], h3[id]' }).init();
       readerState.subscribe((reader: any) => {
         const sectionId = String(reader?.sectionId || '');
-        const idx = links.findIndex((link) => !!link && (link.getAttribute('href') || '').replace(/^#/, '') === sectionId);
-        setActive(idx, String(reader?.phase || 'before-content'));
+        const parentIndex = links.findIndex((link) => !!link && (link.getAttribute('href') || '').replace(/^#/, '') === sectionId);
+        const exactIndex = currentOutlineRow();
+        setActive(exactIndex >= 0 ? exactIndex : parentIndex, String(reader?.phase || 'before-content'));
         if(trackFill) trackFill.style.setProperty('--track-progress', String(Math.max(0, Math.min(1, Number(reader?.progressRatio) || 0))));
       });
     }

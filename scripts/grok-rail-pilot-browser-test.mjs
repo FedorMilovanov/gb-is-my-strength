@@ -533,6 +533,17 @@ try {
             if(viewport.height <= 420) {
               check(name,viewport.id,'usable short viewport',snapshot.scrollHeight >= 80,snapshot.scrollHeight);
             }
+            // The rail must have finished its real width/visibility transition
+            // before a descendant can receive focus. Waiting for width>=280
+            // alone fires ~70ms too early, while the subtree is still
+            // intentionally hidden to prevent clipped text flashes.
+            await page.waitForFunction(() => {
+              const rail=document.querySelector('.hrail--grok');
+              const scroll=rail?.querySelector('.hrail-scroll');
+              return rail && !rail.classList.contains('grok-rail-switching') &&
+                scroll && getComputedStyle(scroll).visibility==='visible' &&
+                !scroll.hasAttribute('inert');
+            },null,{timeout:1800});
             const branch = page.locator('.grok-row--branch').first();
             const button = branch.locator(':scope > .grok-entry [data-grok-toggle]');
             const child = branch.locator('.grok-child-list').first();
