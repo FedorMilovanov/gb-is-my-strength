@@ -57,7 +57,7 @@ const published = Astro.slots.has('default');
   /* Approved V6 archival panels. */
 @media screen {
   .bio-era-entry{position:relative;margin:0 0 1rem;padding:0;border:1px solid var(--color-border-strong,var(--color-border));border-radius:12px;background:var(--color-surface);box-shadow:var(--shadow-sm);color:var(--color-text);}
-  .bio-era-entry__header{position:relative;display:grid;grid-template-columns:minmax(0,1fr) auto;grid-template-areas:"period status" "body body";gap:.65rem 1rem;align-items:center;padding:1.4rem 1.6rem 1.45rem;}
+  .bio-era-entry__header{position:relative;display:grid;grid-template-columns:minmax(0,1fr) auto;grid-template-areas:"period status" "body body";gap:.3rem 1rem;align-items:center;padding:.85rem 1.25rem .9rem;}
   .bio-era-entry__header::before,.bio-era-entry__header::after{content:'';position:absolute;width:13px;height:13px;pointer-events:none;border-color:var(--color-accent-strong);opacity:.5;border-style:solid;border-width:0}
   .bio-era-entry__header::before{inset:9px auto auto 9px;border-top-width:1px;border-left-width:1px}
   .bio-era-entry__header::after{inset:auto 9px 9px auto;border-bottom-width:1px;border-right-width:1px}
@@ -65,17 +65,17 @@ const published = Astro.slots.has('default');
   .bio-era-entry__centuries{font:600 clamp(1.05rem,2.1vw,1.3rem)/1.2 var(--f-serif,Lora,Georgia,serif);letter-spacing:.015em}
   .bio-era-entry__unit{font:600 .75rem/1.4 var(--f-ui,system-ui,sans-serif);letter-spacing:.09em;color:var(--color-text-muted)}
   .bio-era-entry__body{grid-area:body;min-width:0;border:0;border-inline-start:3px solid var(--color-accent);padding:0 0 0 1rem;}
-  .bio-era-entry h2{font:600 clamp(1.6rem,3.2vw,2.12rem)/1.17 var(--f-serif,Lora,Georgia,serif);letter-spacing:-.025em;margin:0 0 .45rem;color:var(--color-text);scroll-margin-top:7rem;}
+  .bio-era-entry h2{font:600 clamp(1.6rem,3.2vw,1.9rem)/1.17 var(--f-serif,Lora,Georgia,serif);letter-spacing:-.025em;margin:0 0 .45rem;color:var(--color-text);scroll-margin-top:7rem;}
   .bio-era-entry__desc{font:400 .97rem/1.65 var(--f-ui,system-ui,sans-serif);max-width:65ch;color:var(--color-text-secondary,var(--color-text-muted));margin:0;}
   .bio-era-entry__status{grid-area:status;display:inline-flex;align-items:center;gap:.45rem;justify-self:end;padding:.34rem .68rem;border-radius:999px;background:var(--color-accent-soft);color:var(--color-accent-strong);font:600 .72rem/1.4 var(--f-ui,system-ui,sans-serif);margin:0;white-space:nowrap;}
   .bio-era-entry__status::before{content:'';flex:0 0 .46rem;width:.46rem;height:.46rem;border:1px solid currentColor;border-radius:50%;}
   .bio-era-entry[data-era-state="published"] .bio-era-entry__status::before{background:currentColor;}
   .bio-era-entry[data-era-state="published"]{border-color:color-mix(in srgb,var(--color-accent) 42%,var(--color-border-strong));}
-  .bio-era-entry__shelf{margin:0;padding:0 1.6rem 1.6rem;}
+  .bio-era-entry__shelf{margin:0;padding:0 1.25rem 1.25rem;}
 }
 @media screen and (max-width:580px){
   .bio-era-entry{margin-bottom:.75rem;border-radius:10px;}
-  .bio-era-entry__header{padding:1.05rem 1rem 1.15rem;gap:.65rem .5rem;}
+  .bio-era-entry__header{padding:.85rem .85rem .9rem;gap:.45rem .5rem;}
   .bio-era-entry__header::before,.bio-era-entry__header::after{width:9px;height:9px;}
   .bio-era-entry__header::before{inset:6px auto auto 6px;}
   .bio-era-entry__header::after{inset:auto 6px 6px auto;}

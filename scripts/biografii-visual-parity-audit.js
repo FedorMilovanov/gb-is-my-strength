@@ -36,12 +36,12 @@ for (const rel of sectionFiles) {
   if (exists(component)) mustNot(read(component), 'h-reveal', `${rel} cannot delegate SSR visibility to reveal runtime`);
 }
 
-must(main, '<main id="main-content">', 'BiografiiMain preserves semantic main wrapper');
+must(main, '<main id="main-content" data-pagefind-body data-gb-relations-owner="catalog">', 'BiografiiMain preserves semantic main and search wrapper');
 must(legacy, 'Последние добавленные материалы', 'legacy evidence retains the biography shelf reference');
-must(recent, 'aria-labelledby="biografiiRecentTitle"', 'recent biography shelf is labelled by its semantic heading');
-must(recent, '<h2 id="biografiiRecentTitle"', 'recent biography shelf exposes an H2 owner');
+must(recent, 'aria-labelledby="biografiiRecentTitle"', 'canonical shelf has an accessible list label');
+must(recent, '<p id="biografiiRecentTitle"', 'canonical shelf preserves its labelled title anchor');
 mustNot(recent, 'aria-label="Последние добавленные материалы"', 'duplicate recent biography shelf aria-label');
-const recentCardHeadings = (recent.match(/<h3 class="h-article-title">/g) || []).length;
+const recentCardHeadings = (recent.match(/<h3 class="h-article-title" aria-label="[^"]+">/g) || []).length;
 recentCardHeadings === 6
   ? ok('recent biography shelf keeps six H3 card titles')
   : bad(`recent biography shelf must keep six H3 card titles, found ${recentCardHeadings}`);
@@ -67,11 +67,22 @@ mustNot(era, 'class="bio-stub"', 'no retired decorative placeholder');
 const eraIds = [...main.matchAll(/<BiografiiEraSection\b[^>]*\bid="([^"]+)"/g)].map(m => m[1]);
 const expectedEraIds = ['era-ancient','era-medieval','era-reformation','era-modern','era-contemporary'];
 JSON.stringify(eraIds) === JSON.stringify(expectedEraIds) ? ok('five canonical unpublished era IDs in historical order') : bad('historical era inventory/order drift');
-for (const [label, shelf, count] of [['recent',recent,6],['awakening',awakening,4]]) {
-  must(shelf, 'class="h-article-list bio-study-list"', label + ' uses archive shelf layout');
-  const cards = [...shelf.matchAll(/<a\s+href="([^"]+)"\s+class="h-article-card"/g)].map(m => m[1]);
-  cards.length === count && new Set(cards).size === count ? ok(label + ' retains ' + count + ' distinct cards') : bad(label + ' card inventory drift');
-}
+must(recent, 'class="h-article-list bio-study-list"', 'canonical shelf uses archive layout');
+const canonicalTitles = [...recent.matchAll(/<a\s+href="[^"]+"\s+class="h-article-card"\s+aria-label="([^"]+)"/g)].map(m=>m[1]);
+const expectedTitles = ["Джон Гилл (1697–1771). Часть I: Человек — детство, призвание, семья","Джон Гилл (1697–1771). Часть II: Учёный — экзегеза, система, иврит","Джон Гилл (1697–1771). Часть III: Экзегет — метод и спорные тексты","Джон Гилл (1697–1771). Часть IV: Наследие — полемика, память, наука","Джон Гилл: исторический контекст — диссентеры, Саутварк, книги","Джон Гилл: справочник — хронология, труды, источники"];
+JSON.stringify(canonicalTitles) === JSON.stringify(expectedTitles) ? ok('all full canonical article titles preserved as accessible link names') : bad('canonical accessible title drift');
+(recent.match(/Автор-редактор: Фёдор Милованов/g) || []).length === 1 ? ok('common author credit appears once') : bad('common author credit missing or duplicated');
+const canonicalCards = [...recent.matchAll(/<a\s+href="([^"]+)"\s+class="h-article-card"/g)].map(m => m[1]);
+const expectedCards = ["../articles/dzhon-gill-chast-1-chelovek/","../articles/dzhon-gill-chast-2-uchenyi/","../articles/dzhon-gill-chast-4-ekzeget/","../articles/dzhon-gill-chast-3-nasledie/","../articles/dzhon-gill-istoricheskiy-kontekst/","../articles/dzhon-gill-spravochnik/"];
+JSON.stringify(canonicalCards) === JSON.stringify(expectedCards) && new Set(canonicalCards).size === 6 ? ok('all six canonical article links preserved exactly once, in editorial order') : bad('canonical biography inventory/order drift');
+must(awakening, '<BiografiiRecentSection />', 'published era renders the canonical shelf');
+mustNot(awakening, 'class="h-article-card"', 'no duplicate inline publication shelf');
+mustNot(main, '<BiografiiRecentSection />', 'no duplicate standalone publication shelf');
+must(main, 'data-bio-archive', 'native archive root');
+must(main, 'data-bio-era-nav', 'progressive enhancement era navigation');
+must(main, 'data-bio-pager', 'bounded pagination');
+must(main, '.bio-era-entry[hidden]){display:block!important}', 'print exposes inactive eras');
+must(main, '.bio-study-list > li[hidden]){display:list-item!important}', 'print exposes all pages');
 for (const selector of ['.bio-study-list .h-article-card','.bio-study-list .h-article-title','.bio-study-list .h-article-abstract']) must(main, selector, 'archive shelf style: '+selector);
 must(page, 'class="bio-library-cover"', 'cover has its own local normal-flow layout');
 must(page, 'class="bio-library-cover__caption"', 'caption belongs to local cover');

@@ -11,124 +11,329 @@
  *   npm run visual:parity:screenshots -- --routes /biografii/
  * and source-contract audit in scripts/biografii-visual-parity-audit.js.
  */
-import BiografiiRecentSection from './BiografiiRecentSection.astro';
 import BiografiiFocusSection from './BiografiiFocusSection.astro';
 import BiografiiEraSection from './BiografiiEraSection.astro';
 import BiografiiAwakeningSection from './BiografiiAwakeningSection.astro';
 import BiografiiEpigraphSection from './BiografiiEpigraphSection.astro';
 import BiografiiArticleEndBlock from './BiografiiArticleEndBlock.astro';
 ---
-<main id="main-content" data-pagefind-body>
-  <BiografiiRecentSection />
+<main id="main-content" data-pagefind-body data-gb-relations-owner="catalog">
   <BiografiiFocusSection />
+  <section class="bio-archive" data-bio-archive aria-labelledby="bio-archive-title">
   <header class="bio-archive-intro" data-pagefind-ignore>
     <p class="bio-archive-intro__kicker">Личность · Контекст · Наследие</p>
-    <h2>Исторический архив</h2>
-    <p>Исследование жизни служителей, городов их деятельности, ключевых богословских дебатов и миссионерских путей. Материалы в подготовке отмечены отдельно.</p>
+    <h2 id="bio-archive-title">Исторический архив</h2>
+    <p>Исследование жизни служителей, городов их деятельности, ключевых богословских дебатов и миссионерских путей. Материалы в подготовке отмечены отдельно. <a class="bio-archive-map" href="/map/?focus=biografii">Карта связей <span aria-hidden="true">↗</span></a></p>
   </header>
+  <nav class="bio-era-nav" data-bio-era-nav data-pagefind-ignore aria-label="Исторические эпохи" hidden>
+    <div class="bio-era-tabs" data-bio-tabs role="tablist" aria-label="Исторические эпохи"></div>
+  </nav>
   <BiografiiEraSection badge="I–V вв." id="era-ancient" title="Ранняя Церковь" desc="Апостолы, мученики и Отцы Церкви, заложившие основы веры." />
   <BiografiiEraSection badge="VI–XIV вв." id="era-medieval" title="Средние века" desc="Монастырское движение, схоластика и борьба за чистоту Евангелия." />
   <BiografiiEraSection badge="XV–XVII вв." id="era-reformation" title="Реформация" desc="Великий перелом: возвращение к Писанию и рождение протестантизма." />
   <BiografiiAwakeningSection />
   <BiografiiEraSection badge="XIX в." id="era-modern" title="XIX век" desc="Расцвет миссий и великие кафедры." />
   <BiografiiEraSection badge="XX–XXI вв." id="era-contemporary" title="XX–XXI вв." desc="Служители, формирующие облик живой Церкви." />
+  <nav class="bio-pager" data-bio-pager data-pagefind-ignore aria-label="Страницы каталога" hidden>
+    <div class="bio-pager-controls">
+      <button type="button" class="bio-page-arrow" data-bio-prev aria-label="Предыдущая страница"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m14 6-6 6 6 6"/></svg></button>
+      <div class="bio-page-numbers" data-bio-page></div>
+      <button type="button" class="bio-page-arrow" data-bio-next aria-label="Следующая страница"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m10 6 6 6-6 6"/></svg></button>
+    </div>
+    <p data-bio-range role="status" aria-live="polite"></p>
+  </nav>
+  </section>
   <BiografiiEpigraphSection />
   <BiografiiArticleEndBlock />
 </main>
 <style>
-.bio-archive-intro{margin:2rem 0 1rem;padding:1.3rem 0 .5rem;border-top:2px solid var(--color-accent);color:var(--color-text)}
-.bio-archive-intro__kicker{margin:0 0 .5rem;font-size:.8rem;font-weight:600;line-height:1.5;letter-spacing:.035em;color:var(--color-accent-strong)}
-.bio-archive-intro h2{font:600 clamp(1.5rem,3vw,2rem)/1.3 Lora,Georgia,serif;margin:0 0 .65rem;color:var(--color-text)}
-.bio-archive-intro p:not(.bio-archive-intro__kicker){max-width:68ch;margin:0;font-size:.95rem;line-height:1.65;color:var(--color-text-muted)}
-@media print{.bio-archive-intro{break-after:avoid}}
-
-/* These two shelves share one native catalogue layout; the shared home card
-   rules still own all other routes and card families. */
-main :global(.bio-study-list){
-  display:grid;
-  gap:12px;
-  list-style:none;
-  margin:0;
-  padding:0;
-}
+/* Route-owned main must fit the parent content box before the archive spans wider. */
+main{width:100%;min-width:0;max-width:100%;margin-inline:auto;box-sizing:border-box}
+.bio-archive{min-width:0;width:min(1120px,calc(100vw - 32px));margin-block:1.75rem 2.25rem;margin-inline:calc((100% - min(1120px,calc(100vw - 32px)))/2)}
+.bio-archive-intro{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,.95fr);align-items:center;gap:.45rem 1.75rem;margin:0 0 .8rem;padding:1rem 0;border-top:2px solid var(--color-accent);color:var(--color-text)}
+.bio-archive-intro__kicker{grid-column:1/-1;margin:0;font:600 .72rem/1.45 var(--f-ui,system-ui,sans-serif);letter-spacing:.1em;text-transform:uppercase;color:var(--color-accent-strong)}
+.bio-archive-intro h2{scroll-margin-top:7rem;margin:0;font:600 clamp(1.7rem,3.8vw,2.4rem)/1.15 var(--f-serif,Lora,Georgia,serif);letter-spacing:-.025em;color:var(--color-text)}
+.bio-archive-intro p:not(.bio-archive-intro__kicker){max-width:58ch;margin:0;hyphens:none;font:400 .93rem/1.55 var(--f-ui,system-ui,sans-serif);color:var(--color-text-muted)}
+.bio-era-nav{min-width:0;margin:0 0 .85rem;padding:3px;border:1px solid var(--color-border);border-radius:8px;background:var(--color-surface)}
+.bio-era-tabs{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:3px;min-width:0}
+.bio-era-tabs :global(.bio-era-tab){position:relative;display:grid;grid-template-columns:minmax(0,1fr) auto;grid-template-areas:"period state" "name name";align-content:start;align-items:center;gap:.28rem .3rem;min-height:64px;min-width:0;padding:.55rem .65rem .65rem;border:1px solid transparent;border-radius:5px;border-bottom:3px solid transparent;background:transparent;color:var(--color-text);text-align:left;cursor:pointer;font:600 .93rem/1.25 var(--f-serif,Lora,Georgia,serif)}
+.bio-era-tabs :global(.bio-era-tab__period){grid-area:period;min-width:0;color:var(--color-accent-strong);font:600 .75rem/1.2 var(--f-ui,system-ui,sans-serif);white-space:normal;hyphens:none}
+.bio-era-tabs :global(.bio-era-tab__name){grid-area:name;align-self:start;overflow-wrap:break-word;hyphens:none}
+.bio-era-tabs :global(.bio-era-tab__state){grid-area:state;justify-self:end;width:7px;height:7px;border:1px solid var(--color-text-muted);border-radius:50%}
+.bio-era-tabs :global(.bio-era-tab__state[data-published="true"]){background:var(--color-accent-strong);border-color:var(--color-accent-strong)}
+.bio-era-tabs :global(.bio-era-tab[aria-selected="true"]){background:var(--color-accent-soft);color:var(--color-accent-strong);border-color:color-mix(in srgb,var(--color-accent-strong) 35%,transparent);border-bottom-color:var(--color-accent-strong)}
+.bio-era-tabs :global(.bio-era-tab:hover:not([aria-selected="true"])){background:var(--color-surface-quote)}
+.bio-era-tabs :global(.bio-era-tab:focus-visible),.bio-pager button:focus-visible{outline:2px solid var(--color-accent-strong);outline-offset:-3px}
+.bio-pager{display:flex;flex-direction:column;align-items:center;gap:.3rem;margin:.5rem 0 0;padding:.65rem 0 .25rem}
+.bio-archive-map{display:inline;color:var(--color-accent-strong);font-weight:500;white-space:nowrap;text-decoration:underline;text-underline-offset:.2em}
+.bio-pager p{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap;border:0}
+.bio-pager-controls,.bio-page-numbers{display:flex;align-items:center;justify-content:center;gap:.4rem}
+.bio-pager button,.bio-page-numbers :global(button){display:grid;place-items:center;flex:0 0 auto;width:44px;height:44px;padding:0;border:1px solid transparent;border-radius:50%;background:transparent;color:var(--color-text);font:600 .94rem/1 var(--f-ui,system-ui,sans-serif);font-variant-numeric:tabular-nums;cursor:pointer}
+.bio-pager .bio-page-arrow{border-color:var(--color-border);color:var(--color-accent-strong)}
+.bio-page-arrow svg{width:21px;height:21px}
+.bio-page-numbers :global(button[aria-current="page"]){background:var(--color-accent-strong);color:var(--color-surface);border-color:var(--color-accent-strong)}
+.bio-pager button:disabled{opacity:.35;cursor:default}
+.bio-pager button:not(:disabled):hover,.bio-page-numbers :global(button:not([aria-current="page"]):hover){border-color:var(--color-accent-strong);background:var(--color-accent-soft)}
+.bio-page-numbers :global(button[aria-current="page"]:hover){background:var(--color-accent-strong);color:var(--color-surface)}
+.bio-page-numbers :global(button:focus-visible){outline:2px solid var(--color-accent-strong);outline-offset:2px}
+main :global(.bio-series-shelf){min-width:0;scroll-margin-top:7rem}
+main :global(.bio-series-heading){display:flex;align-items:baseline;justify-content:space-between;flex-wrap:wrap;gap:.35rem 1rem;margin:0 0 .75rem}
+main :global(.bio-series-title){margin:0;font:600 1.2rem/1.35 var(--f-serif,Lora,Georgia,serif);color:var(--color-text)}
+main :global(.bio-series-credit){margin:0;font:400 .78rem/1.45 var(--f-ui,system-ui,sans-serif);color:var(--color-text-muted)}
+main :global(.bio-study-list){display:grid;grid-template-columns:repeat(4,minmax(0,1fr));align-content:start;gap:.75rem;list-style:none;padding:0;margin:0}
 main :global(.bio-study-list > li){min-width:0;margin:0;padding:0}
-main :global(.bio-study-list .h-article-card){
-  display:grid;
-  grid-template-columns:minmax(100px,144px) minmax(0,1fr);
-  align-items:start;
-  gap:16px;
-  padding:16px;
-  margin:0;
-  border:1px solid var(--color-border);
-  border-radius:14px;
-  background:var(--color-surface-quote);
-  text-decoration:none;
+main :global(.bio-study-list .h-article-card){display:flex;flex-direction:column;align-items:stretch;gap:0;min-width:0;height:100%;padding:0;margin:0;border:1px solid var(--color-border);border-radius:9px;background:var(--color-surface-quote);color:var(--color-text);text-decoration:none;overflow:hidden;box-shadow:none;transition:background-color .15s,border-color .15s}
+main :global(.bio-study-list .h-article-card:hover){background:var(--color-surface);border-color:var(--color-accent-strong);transform:none;box-shadow:none}
+main :global(.bio-study-list .h-article-card:focus-visible){outline:2px solid var(--color-accent-strong);outline-offset:3px}
+main :global(.bio-study-list .h-article-thumb){display:block;flex:0 0 auto;min-width:0;width:100%;height:auto;aspect-ratio:1200/630;border-radius:0;background:#2b2118}
+main :global(.bio-study-list .h-article-thumb picture){display:block;width:100%;height:100%}
+main :global(.bio-study-list .h-article-thumb img){display:block;width:100%;height:100%;object-fit:contain;transform:none}
+main :global(.bio-study-list .h-article-body){display:flex;flex-direction:column;align-items:flex-start;gap:.45rem;min-width:0;padding:.8rem;flex:1}
+main :global(.bio-study-list .h-article-kicker){margin:0;color:var(--color-accent-strong);font:600 .67rem/1.45 var(--f-ui,system-ui,sans-serif);letter-spacing:.025em;overflow-wrap:anywhere}
+main :global(.bio-study-list .h-article-title){display:block;margin:0;font:600 clamp(1rem,1.35vw,1.18rem)/1.28 var(--f-serif,Lora,Georgia,serif);letter-spacing:-.01em;overflow:visible;-webkit-line-clamp:unset;overflow-wrap:break-word}
+main :global(.bio-study-list .h-article-meta){display:flex;flex-wrap:wrap;gap:.25rem .4rem;min-width:0;margin:0;font-size:.72rem;line-height:1.4;color:var(--color-text-muted)}
+main :global(.bio-study-list .h-meta-tag){padding:0;border:0;background:transparent;font-size:inherit;color:var(--color-accent-strong);letter-spacing:0;text-transform:none}
+main :global(.bio-study-list .h-article-abstract){display:block;margin:0;font:400 .82rem/1.55 var(--f-ui,system-ui,sans-serif);color:var(--color-text-muted);overflow:visible;-webkit-line-clamp:unset}
+@media screen{
+  main :global(.bio-era-entry[hidden]),main :global(.bio-study-list > li[hidden]),.bio-era-nav[hidden],.bio-pager[hidden]{display:none}
+  .bio-archive[data-bio-ready="true"] :global(.bio-study-list .h-article-abstract){display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:3;overflow:hidden}
 }
-main :global(.bio-study-list .h-article-thumb){
-  width:100%;height:auto;aspect-ratio:40/27;min-width:0;
+@media screen and (min-width:960px){
+  .bio-archive[data-bio-ready="true"] :global(.bio-study-list){display:flex;flex-wrap:wrap;justify-content:center;align-content:flex-start;align-items:stretch}
+  .bio-archive[data-bio-ready="true"] :global(.bio-study-list > li){flex:0 0 calc((100% - 2.25rem)/4)}
 }
-main :global(.bio-study-list .h-article-thumb picture){
-  display:block;width:100%;height:100%;
+@media(max-width:959px){
+  .bio-archive-intro{grid-template-columns:minmax(0,1fr)}
+  .bio-era-tabs{grid-template-columns:repeat(6,minmax(0,1fr))}
+  main :global(.bio-study-list){grid-template-columns:repeat(2,minmax(0,1fr))}
 }
-main :global(.bio-study-list .h-article-thumb img){
-  width:100%;height:100%;object-fit:contain;transform:none;
+@media(max-width:699px){
+  .bio-archive{margin-block:1rem 1.5rem}
+  .bio-archive-intro{grid-template-columns:minmax(0,1fr);gap:.6rem;padding:.8rem 0}
+  .bio-era-nav{margin-bottom:.65rem}
+  .bio-era-tabs{grid-template-columns:repeat(3,minmax(0,1fr));gap:2px}
+  .bio-era-tabs :global(.bio-era-tab){min-height:53px;padding:.4rem .42rem .45rem;font-size:.79rem;gap:.2rem .2rem}
+  .bio-era-tabs :global(.bio-era-tab__period){font-size:.68rem}
+  main :global(.bio-study-list){grid-template-columns:minmax(0,1fr);gap:.6rem}
+  main :global(.bio-study-list .h-article-card){display:grid;grid-template-columns:minmax(0,100px) minmax(0,1fr);align-items:start;gap:0;padding:0}
+  main :global(.bio-study-list .h-article-thumb){width:100%;align-self:start;margin:0}
+  main :global(.bio-study-list .h-article-body){padding:.55rem .65rem;gap:.32rem}
+  main :global(.bio-study-list .h-article-title){font-size:1rem}
+  main :global(.bio-study-list .h-article-meta){font-size:.67rem}
+  .bio-archive[data-bio-ready="true"] :global(.bio-study-list .h-article-abstract){-webkit-line-clamp:2}
+  .bio-pager{gap:.25rem;padding:.5rem 0 .2rem}
+  .bio-pager-controls,.bio-page-numbers{gap:.25rem}
 }
-main :global(.bio-study-list .h-article-body){min-width:0}
-main :global(.bio-study-list .h-article-title){
-  display:block;-webkit-line-clamp:unset;overflow:visible;
-  font-size:clamp(1.05rem,2vw,1.2rem);line-height:1.35;
-  margin:0 0 .5rem;hyphens:none;overflow-wrap:break-word;
+@media(max-width:359px){
+  main :global(.bio-study-list .h-article-card){grid-template-columns:minmax(0,80px) minmax(0,1fr)}
 }
-main :global(.bio-study-list .h-article-abstract){
-  display:block;-webkit-line-clamp:unset;overflow:visible;
-  font:normal .9rem/1.55 var(--f-ui,system-ui,sans-serif);
-  color:var(--color-text-muted);margin:.5rem 0 0;
-}
-main :global(.bio-study-list .h-article-card:focus-visible){
-  outline:2px solid var(--color-accent-strong);outline-offset:3px;
-}
-@media(max-width:480px){
-  main :global(.bio-study-list .h-article-card){
-    grid-template-columns:minmax(0,7rem) minmax(0,1fr);gap:8px 12px;padding:14px;
-  }
-  main :global(.bio-study-list .h-article-thumb){grid-column:1;aspect-ratio:40/21}
-  main :global(.bio-study-list .h-article-body){display:contents}
-  main :global(.bio-study-list .h-article-kicker){
-    grid-column:2;align-self:center;margin:0;overflow-wrap:break-word;
-  }
-  main :global(.bio-study-list .h-article-title),
-  main :global(.bio-study-list .h-article-meta),
-  main :global(.bio-study-list .h-article-abstract){
-    grid-column:1/-1;margin:0;min-width:0;
-  }
-}
-
-/* Approved V6 archive heading and published shelf. */
-@media screen {
-  .bio-archive-intro{margin:0 0 1.65rem;padding:1.2rem 0 1.1rem;border-top:2px solid var(--color-accent);border-bottom:1px solid var(--color-border);display:block}
-  .bio-archive-intro__kicker{font:600 .72rem/1.4 var(--f-ui,system-ui,sans-serif);letter-spacing:.11em;text-transform:uppercase;color:var(--color-accent-strong);margin:0 0 .55rem}
-  .bio-archive-intro h2{font:600 clamp(2rem,4vw,2.7rem)/1.12 var(--f-serif,Lora,Georgia,serif);letter-spacing:-.035em;margin:0 0 .65rem}
-  .bio-archive-intro p:not(.bio-archive-intro__kicker){font:400 1rem/1.65 var(--f-ui,system-ui,sans-serif);color:var(--color-text-secondary,var(--color-text-muted));max-width:68ch;margin:0}
-  main :global(.bio-era-entry__shelf .bio-study-list){display:grid;gap:.65rem;}
-  main :global(.bio-era-entry__shelf .bio-study-list .h-article-card){display:grid;grid-template-columns:minmax(7rem,25%) minmax(0,1fr);align-items:start;gap:1rem;padding:1rem;margin:0;border:1px solid var(--color-border);border-radius:8px;background:var(--color-surface-quote);color:var(--color-text);}
-  main :global(.bio-era-entry__shelf .bio-study-list .h-article-thumb){width:100%;height:auto;aspect-ratio:1200/630;border-radius:5px;align-self:start;}
-  main :global(.bio-era-entry__shelf .bio-study-list .h-article-thumb img){width:100%;height:100%;object-fit:contain;display:block;transform:none;}
-  main :global(.bio-era-entry__shelf .bio-study-list .h-article-kicker){font-size:.67rem;line-height:1.5;letter-spacing:.07em;color:var(--color-accent-strong);margin:0 0 .4rem;}
-  main :global(.bio-era-entry__shelf .bio-study-list .h-article-title){display:block;-webkit-line-clamp:unset;overflow:visible;font:600 clamp(1.05rem,2.1vw,1.25rem)/1.33 var(--f-serif,Lora,Georgia,serif);letter-spacing:-.012em;margin:0 0 .45rem;}
-  main :global(.bio-era-entry__shelf .bio-study-list .h-article-meta){display:flex;flex-wrap:wrap;gap:.25rem .55rem;margin:0 0 .45rem;}
-  main :global(.bio-era-entry__shelf .bio-study-list .h-meta-tag){padding:0;border:0;background:transparent;color:var(--color-accent-strong);font-size:.72rem;letter-spacing:0;text-transform:none;}
-  main :global(.bio-era-entry__shelf .bio-study-list .h-article-abstract){display:block;-webkit-line-clamp:unset;overflow:visible;font-size:.9rem;line-height:1.6;color:var(--color-text-secondary,var(--color-text-muted));margin:0;}
-  main :global(.bio-era-entry__shelf .bio-study-list .h-article-card:hover){background:var(--color-surface);border-color:var(--color-accent);transform:none;box-shadow:none;}
-  main :global(.bio-era-entry__shelf .bio-study-list .h-article-card:focus-visible){outline:2px solid var(--color-accent-strong);outline-offset:3px;}
-}
-@media screen and (max-width:580px){
-  .bio-archive-intro{margin-bottom:1.1rem;padding:.9rem 0 1rem;}
-  .bio-archive-intro h2{font-size:1.95rem;}
-  .bio-archive-intro p:not(.bio-archive-intro__kicker){font-size:.94rem;}
-  main :global(.bio-era-entry__shelf .bio-study-list .h-article-card){grid-template-columns:minmax(0,6rem) minmax(0,1fr);gap:.55rem .7rem;padding:.8rem;}
-  main :global(.bio-era-entry__shelf .bio-study-list .h-article-body){display:contents;}
-  main :global(.bio-era-entry__shelf .bio-study-list .h-article-thumb){grid-column:1;}
-  main :global(.bio-era-entry__shelf .bio-study-list .h-article-kicker){grid-column:2;align-self:center;overflow-wrap:anywhere;}
-  main :global(.bio-era-entry__shelf .bio-study-list .h-article-title),main :global(.bio-era-entry__shelf .bio-study-list .h-article-meta),main :global(.bio-era-entry__shelf .bio-study-list .h-article-abstract){grid-column:1/-1;margin:0;min-width:0;}
+@media(prefers-reduced-motion:reduce){main :global(.bio-study-list .h-article-card){transition:none}}
+@media print{
+  .bio-archive{width:auto;margin-inline:0}
+  .bio-archive-intro{display:block;break-after:avoid}
+  .bio-era-nav,.bio-pager{display:none!important}
+  /* Deliberate print exception: all SSR material, including inactive pages. */
+  main :global(.bio-era-entry[hidden]){display:block!important}
+  main :global(.bio-study-list > li[hidden]){display:list-item!important}
+  main :global(.bio-study-list){grid-template-columns:minmax(0,1fr);min-height:0!important}
+  main :global(.bio-study-list .h-article-card){display:grid;grid-template-columns:100px minmax(0,1fr);break-inside:avoid;box-shadow:none;overflow:visible}
+  main :global(.bio-study-list .h-article-abstract){display:block;overflow:visible;-webkit-line-clamp:unset}
 }
 </style>
+<script>
+  const archive = document.querySelector<HTMLElement>('[data-bio-archive]');
+  if (archive) {
+    const nav = archive.querySelector<HTMLElement>('[data-bio-era-nav]');
+    const tabs = archive.querySelector<HTMLElement>('[data-bio-tabs]');
+    const pager = archive.querySelector<HTMLElement>('[data-bio-pager]');
+    const prev = archive.querySelector<HTMLButtonElement>('[data-bio-prev]');
+    const next = archive.querySelector<HTMLButtonElement>('[data-bio-next]');
+    const numbers = archive.querySelector<HTMLElement>('[data-bio-page]');
+    const range = archive.querySelector<HTMLElement>('[data-bio-range]');
+    const eras = Array.from(archive.querySelectorAll<HTMLElement>('.bio-era-entry')).map(panel => ({
+      panel,
+      title: panel.querySelector<HTMLElement>('h2[id]'),
+      period: panel.querySelector<HTMLElement>('.bio-era-entry__period'),
+      items: Array.from(panel.querySelectorAll<HTMLElement>('.bio-study-list > li')),
+      offset: 0,
+    }));
+    if (nav && tabs && pager && prev && next && numbers && range && eras.length && eras.every(era => era.title && era.period)) {
+      const media = window.matchMedia('(min-width: 700px)');
+      const size = () => media.matches ? 4 : 2;
+      const defaultIndex = Math.max(0, eras.findIndex(era => era.items.length > 0));
+      let active = defaultIndex;
+      const buttons = eras.map((era, i) => {
+        const button = document.createElement('button');
+        const id = era.title!.id;
+        button.type = 'button';
+        button.className = 'bio-era-tab';
+        button.id = 'bio-tab-' + id;
+        button.setAttribute('role', 'tab');
+        era.panel.id = 'bio-panel-' + id;
+        era.panel.setAttribute('role', 'tabpanel');
+        era.panel.setAttribute('aria-labelledby', button.id);
+        button.setAttribute('aria-controls', era.panel.id);
+        const period = document.createElement('span');
+        period.className = 'bio-era-tab__period';
+        period.textContent = era.period!.textContent?.trim() || '';
+        const name = document.createElement('span');
+        name.className = 'bio-era-tab__name';
+        name.textContent = id === 'era-modern' ? 'Миссии и кафедры' : id === 'era-contemporary' ? 'Современная Церковь' : era.title!.textContent?.trim() || '';
+        const state = document.createElement('span');
+        state.className = 'bio-era-tab__state';
+        state.setAttribute('aria-label', era.items.length ? 'Материалы опубликованы' : 'Материалы в подготовке');
+        state.dataset.published = String(era.items.length > 0);
+        button.append(period, name, state);
+        button.addEventListener('click', () => choose(i, true));
+        button.addEventListener('keydown', event => {
+          let index = i;
+          if (event.key === 'ArrowRight') index = (i + 1) % eras.length;
+          else if (event.key === 'ArrowLeft') index = (i + eras.length - 1) % eras.length;
+          else if (event.key === 'Home') index = 0;
+          else if (event.key === 'End') index = eras.length - 1;
+          else return;
+          event.preventDefault();
+          choose(index, true);
+          buttons[index].focus();
+        });
+        return button;
+      });
+      tabs.append(...buttons);
+      // Measure every SSR card in one layout pass; never move successive pages
+      // into the viewport, trigger per-page synchronous reflow, or clone content.
+      const shelfHeights = new WeakMap<HTMLElement, { width: number; size: number; height: number }>();
+      function stabilizeShelf(force = false) {
+        const era = eras[active];
+        const list = era.panel.querySelector<HTMLElement>('.bio-study-list');
+        if (!list || !era.items.length || !archive!.dataset.bioReady) return;
+        const perPage = size();
+        const width = list.getBoundingClientRect().width;
+        if (width <= 0) return;
+        const cached = shelfHeights.get(list);
+        if (!force && cached && cached.width === width && cached.size === perPage) return;
+        const original = era.items.map(item => item.hidden);
+        list.style.minHeight = '';
+        let height = 0;
+        try {
+          era.items.forEach(item => { item.hidden = false; });
+          // The first rect read flushes the layout once. All subsequent reads are
+          // read-only; each page is a contiguous chunk matching the responsive
+          // page size (4 desktop, 2 tablet, 2 mobile).
+          for (let start = 0; start < era.items.length; start += perPage) {
+            const end = Math.min(start + perPage, era.items.length);
+            let pageTop = Infinity;
+            let pageBottom = -Infinity;
+            for (let index = start; index < end; index += 1) {
+              const rect = era.items[index].getBoundingClientRect();
+              pageTop = Math.min(pageTop, rect.top);
+              pageBottom = Math.max(pageBottom, rect.bottom);
+            }
+            if (pageBottom > pageTop) height = Math.max(height, pageBottom - pageTop);
+          }
+        } finally {
+          era.items.forEach((item, index) => { item.hidden = original[index]; });
+        }
+        height = Math.ceil(height);
+        list.style.minHeight = height + 'px';
+        shelfHeights.set(list, { width, size: perPage, height });
+      }
+      function render() {
+        const perPage = size();
+        eras.forEach((era, i) => {
+          era.panel.hidden = i !== active;
+          buttons[i].setAttribute('aria-selected', String(i === active));
+          buttons[i].tabIndex = i === active ? 0 : -1;
+          const start = Math.floor(era.offset / perPage) * perPage;
+          era.items.forEach((item, index) => {
+            item.hidden = index < start || index >= start + perPage;
+          });
+        });
+        const era = eras[active];
+        const total = era.items.length;
+        const pages = Math.ceil(total / perPage);
+        const page = Math.floor(era.offset / perPage);
+        const start = page * perPage;
+        pager!.hidden = pages <= 1;
+        range!.textContent = total ? (start + 1) + '–' + Math.min(total, start + perPage) + ' из ' + total : '';
+        prev!.disabled = page === 0;
+        next!.disabled = page >= pages - 1;
+        const limit = media.matches ? 5 : 3;
+        const first = Math.max(0, Math.min(page - Math.floor(limit / 2), pages - limit));
+        const activeNumber = document.activeElement instanceof HTMLElement && numbers!.contains(document.activeElement);
+        const wanted = Array.from({ length: Math.min(pages, limit) }, (_, i) => first + i);
+        const current = Array.from(numbers!.querySelectorAll<HTMLButtonElement>('button'));
+        if (current.map(b => b.dataset.page).join(',') !== wanted.join(',')) {
+          numbers!.replaceChildren(...wanted.map(i => {
+            const button = document.createElement('button');
+            button.type = 'button';
+            button.dataset.page = String(i);
+            button.textContent = String(i + 1);
+            button.setAttribute('aria-label', 'Страница ' + (i + 1) + ' из ' + pages);
+            return button;
+          }));
+        }
+        numbers!.querySelectorAll<HTMLButtonElement>('button').forEach(button => {
+          if (Number(button.dataset.page) === page) button.setAttribute('aria-current', 'page');
+          else button.removeAttribute('aria-current');
+        });
+        if (activeNumber && !numbers!.contains(document.activeElement)) numbers!.querySelector<HTMLButtonElement>('[aria-current="page"]')?.focus({ preventScroll: true });
+        stabilizeShelf();
+      }
+      function choose(index: number, updateHash: boolean) {
+        active = index;
+        render();
+        if (updateHash) {
+          const hash = '#' + eras[active].title!.id;
+          if (location.hash !== hash) history.pushState(history.state, '', hash);
+          buttons[index].scrollIntoView({ block: 'nearest', inline: 'nearest' });
+        }
+      }
+      function move(page: number) {
+        const era = eras[active];
+        const pages = Math.ceil(era.items.length / size());
+        if (page < 0 || page >= pages) return;
+        era.offset = page * size();
+        render();
+        const list = era.panel.querySelector<HTMLElement>('.bio-study-list');
+        if (list && !window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+          list.getAnimations().forEach(animation => animation.cancel());
+          list.animate([{ opacity: .48 }, { opacity: 1 }], { duration: 180, easing: 'ease-out' });
+        }
+        if (document.activeElement === prev && prev!.disabled || document.activeElement === next && next!.disabled) numbers!.querySelector<HTMLButtonElement>('[aria-current="page"]')?.focus({ preventScroll: true });
+      }
+      function syncHash(scroll: boolean) {
+        let id = '';
+        try { id = decodeURIComponent(location.hash.slice(1)); } catch { return; }
+        if (!id) { choose(defaultIndex, false); return; }
+        const target = document.getElementById(id);
+        const index = target ? eras.findIndex(era => era.panel.contains(target)) : -1;
+        if (index < 0 || !target) return;
+        const item = target.closest('li');
+        const itemIndex = eras[index].items.findIndex(el => el === item);
+        if (itemIndex >= 0) eras[index].offset = itemIndex;
+        choose(index, false);
+        if (scroll) requestAnimationFrame(() => target.scrollIntoView({ block: 'start' }));
+      }
+      prev.addEventListener('click', () => move(Math.floor(eras[active].offset / size()) - 1));
+      next.addEventListener('click', () => move(Math.floor(eras[active].offset / size()) + 1));
+      numbers.addEventListener('click', event => {
+        const button = (event.target as HTMLElement).closest<HTMLButtonElement>('button[data-page]');
+        if (button) move(Number(button.dataset.page));
+      });
+      media.addEventListener('change', render);
+      let resizeFrame = 0;
+      window.addEventListener('resize', () => {
+        cancelAnimationFrame(resizeFrame);
+        resizeFrame = requestAnimationFrame(() => stabilizeShelf());
+      });
+      document.fonts.ready.then(() => stabilizeShelf(true));
+      window.addEventListener('hashchange', () => syncHash(true));
+      window.addEventListener('popstate', () => syncHash(true));
+      syncHash(false);
+      render();
+      nav.hidden = false;
+      archive.dataset.bioReady = 'true';
+      stabilizeShelf(true);
+    }
+  }
+</script>

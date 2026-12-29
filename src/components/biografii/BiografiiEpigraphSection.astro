@@ -10,3 +10,32 @@
     <cite class="bio-coda__ref">Евреям 13:7</cite>
   </blockquote>
 </section>
+
+<style>
+  /* Closing epigraph is centered, unlike an inline article quotation. */
+  @media screen {
+    .bio-coda {
+      max-width: 40rem;
+      margin: 1.5rem auto 0;
+      padding: .6rem 0 0;
+      border: 0;
+      border-image: none;
+      text-align: center;
+    }
+    .bio-coda__verse {
+      max-width: 42ch;
+      margin-inline: auto;
+      font-size: clamp(1.08rem, 1.4vw, 1.25rem);
+      font-weight: 500;
+      line-height: 1.65;
+      color: var(--color-text);
+      hyphens: none;
+      text-wrap: pretty;
+    }
+    .bio-coda__ref {
+      margin-top: .8rem;
+      letter-spacing: .16em;
+      font-size: .72rem;
+    }
+  }
+</style>
