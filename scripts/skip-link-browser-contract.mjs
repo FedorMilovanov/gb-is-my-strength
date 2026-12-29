@@ -169,7 +169,7 @@ async function runRoute(page, origin, route, viewport) {
   // Map shells inject their skip link from JS, so wait for any in-page skip
   // candidate, then walk at most four tab stops: on some Chromium builds a
   // scroll container takes the very first stop.
-  await page.waitForSelector('a[href^="#"]', { state: 'attached', timeout: 8000 }).catch(() => {});
+  await page.waitForSelector('a[href^="#"]', { state: 'visible', timeout: 15000 }).catch(() => {});
   await page.waitForTimeout(150);
   const stops = [];
   let isSkip = false;
@@ -198,6 +198,9 @@ async function runRoute(page, origin, route, viewport) {
     activeTag: document.activeElement?.tagName || null,
   })).catch(() => null);
   check(id('first'), `${route}: the skip link is among the first tab stops`, isSkip, { route, stops: stops.slice(0, 4), firstContext });
+  if (!isSkip) {
+    console.log(`::error title=skip-link-first-stop::${`${route}: stops=${stops.slice(0, 4).map((stop) => `${stop.tag}:${stop.label}`).join(' | ')} candidates=${JSON.stringify(firstContext?.skipCandidates || [])}`.replace(/[\r\n]+/g, ' ').slice(0, 300)}`);
+  }
   if (!isSkip) return;
 
   const targetExists = await page.evaluate((fragment) => Boolean(document.getElementById(fragment)), first.href.slice(1));
