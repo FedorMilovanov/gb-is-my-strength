@@ -1,8 +1,27 @@
 #!/usr/bin/env node
 /**
  * Runtime placement contract for every route with place markers.
- * Avraam/Ishod use native pages; remaining routes are mounted as fixtures in
- * the shared engine. Run after a production-like build (including legacy copy):
+ *
+ * Truth model. This contract proves one property: the canonical
+ * karty/<slug>/route.json places are rendered by the shared map engine as SVG
+ * markers at exactly those coordinates, in a real browser. To that end every
+ * route is mounted as a fixture in the shared engine on the /karty/ishod/
+ * host page (the same shell its own lane uses).
+ *
+ * Native map pages are deliberately NOT mounted here, because they do not
+ * render the canonical route verbatim:
+ *   - /karty/avraam/ boots a re-projected stamped payload
+ *     (karty/avraam/atlas-w13/route-*.json), whose marker coordinates differ
+ *     from karty/avraam/route.json by design;
+ *   - /karty/ishod/ applies the Pihahiroth uncertainty authority in-page and
+ *     suppresses that single point by design, rendering corridors instead.
+ * Asserting the canonical source against those pages compares against the
+ * wrong truth. Their boot behavior is covered by their own lanes
+ * (avraam-static-projection-witness, ishod-basemap-browser-test,
+ * route-registry-validators). This contract stays focused on source -> engine
+ * -> rendered marker fidelity, with negative controls.
+ *
+ * Run after a production-like build (including legacy copy):
  *   GB_PLAYWRIGHT_CHROMIUM=/path/to/chromium node scripts/atlas-placement-browser-contract.mjs
  * Checks route -> actual SVG marker coordinates, not label positions or visual QA.
  */
@@ -16,11 +35,11 @@ import { chromium } from 'playwright';
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const DIST = path.join(ROOT, 'dist');
-const NATIVE_ROUTES = new Set(['avraam', 'ishod']);
 const ROUTES = readdirSync(path.join(ROOT, 'karty'))
   .filter((slug) => !slug.startsWith('_') && existsSync(path.join(ROOT, 'karty', slug, 'route.json')))
   .sort();
-assert.ok(ROUTES.length > 0 && [...NATIVE_ROUTES].every((slug) => ROUTES.includes(slug)), 'route inventory is incomplete');
+assert.ok(ROUTES.length > 0, 'route inventory is incomplete');
+assert.ok(ROUTES.includes('ishod'), 'fixture host page /karty/ishod/ is missing from the route inventory');
 const VIEWPORTS = [{ width: 390, height: 844 }, { width: 1280, height: 900 }];
 const mime = { '.html': 'text/html; charset=utf-8', '.js': 'text/javascript', '.css': 'text/css', '.json': 'application/json', '.svg': 'image/svg+xml', '.woff2': 'font/woff2', '.png': 'image/png', '.webp': 'image/webp', '.jpg': 'image/jpeg' };
 
@@ -62,21 +81,18 @@ try {
       const pageErrors = [];
       page.on('pageerror', (error) => pageErrors.push(String(error)));
       try {
-        const nativePage = NATIVE_ROUTES.has(slug);
-        const pageSlug = nativePage ? slug : 'ishod';
-        const response = await page.goto(`${base}/karty/${pageSlug}/`, { waitUntil: 'domcontentloaded', timeout: 30000 });
+        // Every route is fixture-mounted on the shared ishod host page; see header for why native pages are not used.
+        const response = await page.goto(`${base}/karty/ishod/`, { waitUntil: 'domcontentloaded', timeout: 30000 });
         assert.equal(response?.status(), 200, `${slug}: host page HTTP status`);
         await page.waitForSelector('#stage[data-map-state="ready"]', { timeout: 20000 });
-        if (!nativePage) {
-          await page.evaluate(async (routeSlug) => {
-            const response = await fetch(`/karty/${routeSlug}/route.json`, { cache: 'no-store' });
-            if (!response.ok) throw new Error(`${routeSlug}: fixture HTTP ${response.status}`);
-            const route = await response.json();
-            const stage = document.querySelector('#stage');
-            stage.replaceChildren();
-            window.__placementFixture = window.MapEngine.createMap(stage, route, { backUrl: '/karty/' });
-          }, slug);
-        }
+        await page.evaluate(async (routeSlug) => {
+          const response = await fetch(`/karty/${routeSlug}/route.json`, { cache: 'no-store' });
+          if (!response.ok) throw new Error(`${routeSlug}: fixture HTTP ${response.status}`);
+          const route = await response.json();
+          const stage = document.querySelector('#stage');
+          stage.replaceChildren();
+          window.__placementFixture = window.MapEngine.createMap(stage, route, { backUrl: '/karty/' });
+        }, slug);
         await page.waitForFunction((n) => document.querySelectorAll('#stage [data-screen-anchor="place"]').length === n, expected.length);
         const inspect = () => page.evaluate((places) => {
           const markers = [...document.querySelectorAll('#stage [data-screen-anchor="place"]')];
@@ -145,7 +161,7 @@ try {
         assert.deepEqual(await inspect(), [], `${slug}/${viewport.width}: placement after zoom`);
         assert.deepEqual(pageErrors, [], `${slug}/${viewport.width}: uncaught browser errors`);
         verified += expected.length;
-        console.log(`PASS ${slug} ${viewport.width}x${viewport.height} [${nativePage ? 'native page' : 'shared-engine fixture'}]: ${expected.length} markers before/after zoom; negative controls detected`);
+        console.log(`PASS ${slug} ${viewport.width}x${viewport.height} [shared-engine fixture]: ${expected.length} markers before/after zoom; negative controls detected`);
       } finally {
         await page.close();
       }
