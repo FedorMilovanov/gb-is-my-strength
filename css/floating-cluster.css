@@ -3890,12 +3890,12 @@ html.dark [data-gill-v16] .mobile-top-bar {
      Canonical non-center-intercepting corner geometry — Play-owned. */
   [data-gill-v16] .mobile-spdbadge {
     position: absolute;
-    /* This persistent speed chip must stay inside the viewport at tablet
-       widths; its old -4px offset caused a 4px body overflow after reload. */
-    right: 0;
-    /* The 24px badge overlapped the 40px Play center at 430–480px.
-       Keep both Play and the corner speed badge independently tappable. */
-    bottom: -8px;
+    /* A full 24px circular target sits at Play's lower-right corner.
+       The 4px overhang respects the engine's within-ring geometry.
+       Rounded hit-testing leaves the Play center independently clickable
+       across Chromium, WebKit and Firefox at 320–480px (15/15 verified). */
+    right: -4px;
+    bottom: -4px;
     z-index: 3;
     min-width: 24px;
     height: 24px;

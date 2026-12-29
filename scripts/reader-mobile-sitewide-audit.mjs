@@ -36,7 +36,7 @@ for(const [engine,driver] of Object.entries({chromium,webkit,firefox})){
     });
     if(row.measure.scrollWidth>row.measure.clientWidth+2)row.fail.push('horizontal overflow '+(row.measure.scrollWidth-row.measure.clientWidth));
     if(row.measure.smallControls.length)row.warnings.push('tiny controls '+row.measure.smallControls.map(x=>x.id||x.cl).join(','));
-    if(name==='gill'||name==='pastor'||name==='baptist-chapter'){
+    if(name==='gill'||name==='pastor'||name==='baptist-chapter'||name==='heart'){
       // Real fixed chrome, not merely a rendered button: the manuscript
       // texture once overrode Play's position to relative and placed the
       // top bar AFTER a very long article while the bottom bar stayed fixed.
@@ -54,13 +54,19 @@ for(const [engine,driver] of Object.entries({chromium,webkit,firefox})){
           playHit:!!(play&&(play===hit||play.contains(hit))),
           playCenter:pr&&{x:pr.x+pr.width/2,y:pr.y+pr.height/2},
           blockedBy:hit?.getAttribute('class')||hit?.tagName||null,
-          badgeHit:!!(badge&&(badge===badgeHit||badge.contains(badgeHit)))};
+          badgeHit:!!(badge&&(badge===badgeHit||badge.contains(badgeHit))),
+          badgeSize:br&&pr?{width:br.width,height:br.height,
+            overhangRight:Math.round(br.right-pr.right),
+            overhangBottom:Math.round(br.bottom-pr.bottom)}:null};
       });
       const c=row.seriesChrome;
       if(!c.top||c.top.position!=='fixed'||Math.abs(c.top.top)>4||!c.playHit)
         row.fail.push('series mobile Play toolbar is not fixed and hit-testable');
       if(!c.bottom||c.bottom.position!=='fixed'||Math.abs(c.bottom.bottom-height)>4)
         row.fail.push('series mobile bottom toolbar is not fixed to viewport');
+      if(!c.badgeHit||!c.badgeSize||c.badgeSize.width<24||c.badgeSize.height<24
+          ||c.badgeSize.overhangRight>4||c.badgeSize.overhangBottom>4)
+        row.fail.push('series speed badge is not a full, independently tappable 24px circle');
     }
     if((name==='heart'||name==='pastor')&&width===390){
       const anchor=page.locator('.heading-anchor[data-gb-heading-anchor-owner="native-v1"]').first();
