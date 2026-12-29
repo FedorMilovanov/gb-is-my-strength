@@ -226,10 +226,27 @@ const updateKinds = [...new Set(publishedEditorialUpdates.map((update) => update
     const mobile = () => window.matchMedia('(max-width:760px)').matches;
     const reducedMotion = () => window.matchMedia('(prefers-reduced-motion:reduce)').matches;
 
+    // GBS-UPDATES-PAGER-FOCUS: на первой и последней записи нажатая кнопка
+    // становится disabled, а Chrome снимает с неё фокус в <body> — клавиатурный
+    // читатель терял место в архиве и следующий Tab начинал со шапки. Пока в
+    // паре есть рабочая стрелка, фокус переезжает на неё; если обе выключены
+    // (одна запись), он остаётся на самом региона-карусели.
+    function keepPagerFocus(target) {
+      if (!mobile() || !target || !target.disabled) return;
+      const other = target === prev ? next : prev;
+      if (other && !other.disabled) other.focus();
+      else viewport.focus();
+    }
+
     function paint() {
-      counter.textContent = (shown.length ? active + 1 : 0) + ' / ' + shown.length;
+      const label = (shown.length ? active + 1 : 0) + ' / ' + shown.length;
+      // Одинаковый текст не переписываем: лишняя мутация внутри aria-live
+      // региона — это лишняя работа для скринридера на каждом кадре.
+      if (counter.textContent !== label) counter.textContent = label;
+      const pressed = document.activeElement === prev ? prev : document.activeElement === next ? next : null;
       prev.disabled = !mobile() || active <= 0;
       next.disabled = !mobile() || active >= shown.length - 1;
+      if (pressed) keepPagerFocus(pressed);
       if (mobile()) viewport.setAttribute('aria-roledescription', 'карусель');
       else viewport.removeAttribute('aria-roledescription');
     }
@@ -252,9 +269,15 @@ const updateKinds = [...new Set(publishedEditorialUpdates.map((update) => update
       if (!shown.length) return;
       active = Math.max(0, Math.min(shown.length - 1, index));
       if (mobile()) {
+        const smooth = animate && !reducedMotion();
+        if (smooth) {
+          animating = true;
+          window.clearTimeout(animTimer);
+          animTimer = window.setTimeout(() => { animating = false; settle(); }, 700);
+        }
         viewport.scrollTo({
           left: shown[active].offsetLeft - shown[0].offsetLeft,
-          behavior: animate && !reducedMotion() ? 'smooth' : 'auto',
+          behavior: smooth ? 'smooth' : 'auto',
         });
       }
       paint();
@@ -272,6 +295,13 @@ const updateKinds = [...new Set(publishedEditorialUpdates.map((update) => update
     let touching = false;
     let settled = 0;
     let settleTimer = 0;
+    // GBS-UPDATES-SCROLL-DRIFT: пока идёт собственный smooth-скролл к соседней
+    // записи, промежуточные кадры давали «полупуть» — nearestSlide() успевал
+    // объявить соседнюю запись, live-счётчик мигал 2 / 2 → 1 / 2 → 2 / 2, а
+    // пара кнопок по очереди становилась disabled. Пока анимация наша, кадры
+    // игнорируются, и состояние публикуется один раз — в конце.
+    let animating = false;
+    let animTimer = 0;
     const nearestSlide = () => {
       const left = viewport.getBoundingClientRect().left;
       let winner = 0, distance = Infinity;
@@ -312,9 +342,18 @@ const updateKinds = [...new Set(publishedEditorialUpdates.map((update) => update
       touching = false;
       scheduleSettle();
     }, { passive: true });
-    viewport.addEventListener('scrollend', settle);
+    viewport.addEventListener('scrollend', () => {
+      if (animating) {
+        animating = false;
+        window.clearTimeout(animTimer);
+        settle();
+        return;
+      }
+      settle();
+    });
     viewport.addEventListener('scroll', () => {
       if (!mobile()) return;
+      if (animating) return;
       scheduleSettle();
       if (scheduled) return;
       scheduled = true;
