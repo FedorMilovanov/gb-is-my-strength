@@ -5229,6 +5229,11 @@ html.dark .gb-ember-wrap > .gb-ember-speed-echo {
 .gb-ember-wrap:has(> .gb-ember-expand.is-open) > .gb-ember {
   filter: drop-shadow(0 0 7px color-mix(in srgb, var(--color-accent-gold-bright, #d8aa6d) 42%, transparent));
 }
+/* Compact Grok Play owns a single internal radial light inside its SVG ring.
+   Never add a second outer halo: it obscures the progress perimeter. */
+#grokCompactTools .gb-ember-wrap > .gb-ember {
+  filter: none;
+}
 :where(.gb-ember-expand__btn.is-active,
        .mobile-speed[aria-checked="true"],
        .hm-speed[aria-checked="true"]) {
