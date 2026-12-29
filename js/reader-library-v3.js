@@ -456,24 +456,25 @@ export function createLibraryResearch({ overlay, getItems, notify, refresh, isOp
   function renderGroups(items, search) {
     const groups = new Map();
     for (const item of orderItems(items)) {
-      const path = cleanPath(item.url) || item.title;
-      if (!groups.has(path)) groups.set(path, []);
-      groups.get(path).push(item);
+      const path = cleanPath(item.url);
+      const groupKey = path || 'missing-url:' + item.title;
+      if (!groups.has(groupKey)) groups.set(groupKey, { path, entries: [] });
+      groups.get(groupKey).entries.push(item);
     }
     const fragment = document.createDocumentFragment();
-    for (const [path, entries] of groups) {
+    for (const { path, entries } of groups.values()) {
       const section = node('section', 'gb-hl-source-group');
       const header = node('header', 'gb-hl-source-header');
       header.append(node('strong', 'gb-hl-source-title', entries[0].title));
       header.append(node('span', 'gb-hl-source-count', entries.length + ' записей'));
       const actions = node('div', 'gb-hl-source-actions');
-      if (path.startsWith('/')) {
+      if (path) {
         const link = node('a', 'gb-hl-mini', 'К статье');
         link.href = path; actions.append(link);
+        const state = reading[path]?.state;
+        actions.append(btn(state === 'reading' ? 'Прочитано' : 'Читаю', state === 'reading' ? 'finish-reading' : 'start-reading', path));
+        if (state === 'reading') actions.append(btn('Не интересно', 'dismiss-reading', path));
       }
-      const state = reading[path]?.state;
-      actions.append(btn(state === 'reading' ? 'Прочитано' : 'Читаю', state === 'reading' ? 'finish-reading' : 'start-reading', path));
-      if (state === 'reading') actions.append(btn('Не интересно', 'dismiss-reading', path));
       header.append(actions); section.append(header);
       const body = node('div', 'gb-hl-source-entries');
       entries.forEach((entry) => { const card = renderItem(entry, new Set());

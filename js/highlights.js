@@ -67,8 +67,9 @@
     return store && typeof store.list === 'function' ? store.list({ persistMigration: false }) : read(FAVORITES_KEY);
   }
   function localUrl(value) {
+    if (value == null || !String(value).trim()) return '';
     try {
-      const url = new URL(value || '', location.origin);
+      const url = new URL(value, location.origin);
       if (url.origin === location.origin && /^https?:$/.test(url.protocol)) return url.pathname + url.search + url.hash;
     } catch {}
     return '';
@@ -124,7 +125,7 @@
       presenterPromise = import('/js/reader-library-presenter.js?v=cef6e2a5')
         .then(async (module) => {
           presenter = module;
-          const researchModule = await import('/js/reader-library-v3.js?v=e036d5a6');
+          const researchModule = await import('/js/reader-library-v3.js?v=a08111ce');
           if (!research) research = researchModule.createLibraryResearch({
             overlay, getItems: all, notify: statusMessage, refresh: render, isOpen,
             renderItem: module.renderItem,

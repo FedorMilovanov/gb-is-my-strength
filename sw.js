@@ -1,6 +1,6 @@
 'use strict';
 
-const CACHE_VERSION = 'gb-v202-library-v3-local-20261106';
+const CACHE_VERSION = 'gb-v203-library-orphan-source-20261106';
 const CACHE_STATIC = `${CACHE_VERSION}-static`;
 const CACHE_CONTENT = `${CACHE_VERSION}-content`;
 const CACHE_DATA = `${CACHE_VERSION}-data`;
@@ -36,9 +36,9 @@ const PRECACHE_ASSETS = [
   '/js/scroll-perf.js?v=454d6f7b',
   '/js/bookmark-engine.js?v=e2ccecf3',
   '/js/enhancements.js?v=15476429',
-  '/js/highlights.js?v=ab571a7e',
+  '/js/highlights.js?v=5f23ef40',
   '/js/reader-library-presenter.js?v=cef6e2a5',
-  '/js/reader-library-v3.js?v=e036d5a6',
+  '/js/reader-library-v3.js?v=a08111ce',
   '/js/reader-library-dock.js?v=68cc0bfe',
   '/js/sw-register.js?v=921dd6a2',
   '/js/nagornaya-mobile-toc.js?v=a0b23b1c',
