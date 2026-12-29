@@ -610,3 +610,73 @@ workflow `paths` filter is evaluated against the **whole diff of the PR**, not t
 pushed commit. A documentation-only push to this branch therefore started the Atlas
 job again and, with `cancel-in-progress`, killed the run that was already executing.
 Do not push to this branch while its Atlas run is in flight.
+### 9.9 After merging main: the floor did not move, but one trigger was missing
+
+`main` moved 13 commits while this lane was closing the atlas failure — #2621 and
+#2623, including "reconcile 10 stale Levant placements to the route truth" and a new
+`atlas-placement-browser-contract.yml`. That is exactly the class of change my atlas
+floor depends on, so the merge was not housekeeping: it was a re-measurement
+obligation.
+
+Merged `077097203` with no conflicts (zero file overlap), `cache-bust` reports the
+merged tree synchronized, and rebuilt `dist` from the merged tree. Re-measured on
+that build:
+
+```
+atlas /map/ 390     16.8 px / 81 pairs  — unchanged by the placement reconciliation
+matrix 8 routes x 3 PASS, overflow 0, AA 2.5.8 0
+share 2/2           PASS, mandatory + certified
+can-fail 7/7        every gate still fails for its own defect
+```
+
+So the upstream placement work did not move the worst reachable geometry — a result
+worth having rather than assuming, because the alternative was discovering it as a
+red CI job after the merge.
+
+**The gap that this merge exposed.** `atlas-focus-state.yml` triggered on the runtime,
+the map components, the scripts and `package.json` — but not on `data/atlas/**`, the
+data the atlas actually renders. Reconciling ten placements on `main` changed the
+geometry in silence and no job would have re-measured it. Both trigger lists now
+include `data/atlas/**` and `audit/atlas-target-size-baseline.json` — a gate that can
+be moved by editing its own baseline has to re-run when that baseline edits, or the
+floor is unenforced exactly when someone touches it.
+
+**The guard, reproduced instead of guessed.** The job log is unreadable here, so the
+previous state of this section named the blockers from the PR list. The guard is a
+script, and it can be run locally; three things were needed, and each was a false
+start worth recording:
+
+1. `NODE_EXTRA_CA_CERTS=/etc/ssl/certs/ca-certificates.crt` — this sandbox intercepts
+   TLS, and Node's bundled CA store does not trust the interceptor, so `fetch` fails
+   with `unable to verify the first certificate` while `curl` and `gh` succeed.
+2. **Full 40-character SHAs.** The guard compares the checked-out merge parents to
+   the effective range; a 10-character SHA silently becomes "parents do not match".
+3. The checkout must *be* the merge of base into head, **in that parent order**. The
+   guard runs `git rev-list --parents -n 1 HEAD` and requires
+   `git merge-base parent1 head == effective base`. A local `git merge origin/main`
+   has the parents the other way round, so the exact reproduction is a throwaway
+   commit: `git commit-tree <tree> -p <base> -p <head>`.
+
+With that, the answer is exact and no longer a guess:
+
+```
+Lane collision guard failed: an earlier active same-repository PR owns overlapping exclusive file(s).
+PR #2575 — fix(reader): restore accessible shared Reader settings touch targets
+  - sw.js
+PR #2582 — ci(deps): bump the github-actions group across 1 directory with 5 updates
+  - .github/workflows/atlas-focus-state.yml
+  - .github/workflows/interactive-audit.yml
+```
+
+Both are owner decisions, not defects in this lane: #2582 is a dependabot bump over
+the two workflow files this PR also edits, and #2575 is another lane's cache-bust.
+
+Note what is **not** on the list any more, and why the reason matters. The GitHub
+file list for #2580 still reports 141 files including `404.html`, `css/site.css`,
+`sw.js` and `src/lib/asset-version.js`, but the guard does not read that list: it
+computes each candidate's ownership from the git range
+`merge-base(main, head)..head`, fetching the head when it is absent locally. That
+range for #2580's current head (`b4c552611`) is **11 files**, none of them shared.
+So the row is closed by the branch being rewritten, while the API's file list still
+describes the old diff. Triage of ownership from `pulls/N/files` would have
+produced both a false blocker and a wrong explanation of why it disappeared.

@@ -43,18 +43,40 @@ prints exactly that: "passes the law, fails the house rule".
 
 ## What blocks the merge, by name
 
-`guard` fails on **earlier** open PRs, not on #2616 (the guard pulls candidates only
-when `Number(pr.number) > prNumber`). Overlap with my changed files:
+**Re-derived locally on 2026-12-29 against `main` `077097203` (§9.9).** The guard is a
+script, not a log: it runs here with three ingredients — `NODE_EXTRA_CA_CERTS` (this
+sandbox intercepts TLS and Node's CA store does not trust it), **full 40-character**
+SHAs, and a checkout that is the merge of base into head *in that parent order*
+(`git commit-tree <tree> -p <base> -p <head>` gives an exact local replica):
 
-| PR | files | resolution |
+```
+NODE_EXTRA_CA_CERTS=/etc/ssl/certs/ca-certificates.crt \
+GITHUB_TOKEN=$(gh auth token) GITHUB_REPOSITORY=FedorMilovanov/gb-is-my-strength \
+PR_NUMBER=2613 PR_BASE_REF=main \
+EFFECTIVE_BASE_SHA=<merge-base> EFFECTIVE_HEAD_SHA=<lane head> \
+node scripts/lane-collision-guard.mjs
+```
+
+Its answer, and the only two rows left:
+
+| PR | overlapping files | resolution |
 |---|---|---|
-| #2582 (dependabot) | `atlas-focus-state.yml`, `interactive-audit.yml` | merge or close dependabot; then this lane needs nothing |
-| #2580 (lane) | `css/site.css`, `404.html` | **does not contain the fix**; it only needs to land first, then this lane rebases |
-| #2575 (lane) | `404.html`, `sw.js` | cache-bust only; `asset-version.js` is a derived projection (warning, not ownership) |
+| #2582 (dependabot) | `.github/workflows/atlas-focus-state.yml`, `.github/workflows/interactive-audit.yml` | owner: merge or close the dependabot PR; the bump is over the same two files this lane edits |
+| #2575 (lane) | `sw.js` | owner: that lane must land first, or its cache-bust must be dropped |
+
+`src/lib/asset-version.js` overlaps with #2575 and #2580 but is a **derived projection**
+— warning, not ownership, by rule.
+
+**#2580 is gone from the list, and the reason is not a rule being bent.** Its API file
+list still shows 141 files including `404.html`, `css/site.css`, `sw.js`; the guard
+does not read that list, it computes ownership from `merge-base(main, head)..head`,
+and for #2580's current head (`b4c552611`) that range is **11 files**, none shared.
+The branch was rewritten; the API list lags. Never triage ownership from
+`pulls/N/files`.
 
 Whichever lands first, the other is: merge `main`, `node scripts/cache-bust.js --write`,
-push. `cache-bust` currently reports the merged tree synchronized (`cb37f614`),
-so there is no hidden drift waiting.
+push. `cache-bust` reports the tree synchronized after the 2026-12-29 merge of
+`077097203`, so there is no hidden drift waiting.
 
 ### The Atlas job's own failure: cause found, evidence channel fixed
 
@@ -86,6 +108,35 @@ to guess at geometry again. One trap, already paid for: for `pull_request` event
 the workflow `paths` filter is evaluated against the whole PR diff, so *any* push to
 this branch restarts the Atlas job and, with `cancel-in-progress`, kills the run
 that is executing. Never push here while an Atlas run is in flight.
+
+### Re-measured on the merged tree (main `077097203`, 2026-12-29)
+
+`main` reconciled 10 atlas placements and this lane had to prove its floor survived
+that, because the floor is a number taken from rendered geometry:
+
+```
+atlas /map/ 390     16.8 px / 81 pairs — unchanged by the upstream reconciliation
+matrix 8 routes x 3 PASS, overflow 0, AA 2.5.8 0
+share 2/2           PASS, mandatory + certified
+can-fail 7/7        every gate still fails for its own defect
+```
+
+That merge also exposed a trigger gap, now closed: `atlas-focus-state.yml` saw the
+runtime and the map components but not `data/atlas/**`, so a placement change could
+move the geometry with no job re-measuring it. Both trigger lists now include
+`data/atlas/**` and `audit/atlas-target-size-baseline.json`.
+
+Local rebuild recipe, if the floor must be re-measured again (three things that cost
+time to rediscover):
+
+- **Node ≥ 22.23.4** is a hard requirement of the Astro contract: the sandbox ships
+  22.22.3, and `npm i --prefix /tmp/node22 node@22.23.4` then
+  `PATH=/tmp/node22/node_modules/.bin:$PATH` is enough.
+- **Playwright must match the WebKit build.** The arena WebKit (`webkit-2388`) comes
+  with playwright 1.65.2; running the contracts with a 1.62.1 `node_modules` fails at
+  `browserContext.newPage` with `Emulation.setAuthCredentials`.
+- Build first, then point every contract at that build with `DIST_DIR=dist` and
+  `GB_WEBKIT_EXECUTABLE=/tmp/arena-webkit-clean3/launcher.sh`.
 
 ## Open owner decisions (deliberately not taken by me)
 

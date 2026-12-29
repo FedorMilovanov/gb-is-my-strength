@@ -12,6 +12,11 @@ on:
       - '.github/workflows/atlas-focus-state.yml'
       - 'package.json'
       - 'package-lock.json'
+      # The gate measures the shipped atlas, so the data it renders and the
+      # floor it is judged against are part of its trigger. Without these,
+      # reconciling atlas placements on main changes the geometry in silence.
+      - 'data/atlas/**'
+      - 'audit/atlas-target-size-baseline.json'
   push:
     branches: [main]
     paths:
@@ -23,6 +28,11 @@ on:
       - '.github/workflows/atlas-focus-state.yml'
       - 'package.json'
       - 'package-lock.json'
+      # The gate measures the shipped atlas, so the data it renders and the
+      # floor it is judged against are part of its trigger. Without these,
+      # reconciling atlas placements on main changes the geometry in silence.
+      - 'data/atlas/**'
+      - 'audit/atlas-target-size-baseline.json'
   workflow_dispatch:
 
 permissions:
