@@ -2170,6 +2170,45 @@ async function assertSceneNavigator(page, baseUrl, label) {
   await waitForTreeLayout(page, mode);
   await center('[data-g09-family-person="benjamin"]');
   assert.equal(await selector.inputValue(), 'benjamin');
+
+  // A mode switch is one navigation step, even on a deep-linked branch.
+  // Restoring that entry must retain the user's viewport and not push again.
+  const toGraph = page.locator('[data-g09-exit-spatial]');
+  const toAtlas = page.locator('[data-genealogy-atlas-toggle]');
+  await viewButton('2d').click();
+  await center('[data-g09-family-person="benjamin"]');
+  const branchUrl = page.url();
+  const savedCamera = await currentCamera();
+  const assertBranchRestored = async () => {
+    await waitForTreeLayout(page, mode);
+    await center('[data-g09-family-person="benjamin"]');
+    assert.equal(page.url(), branchUrl);
+    assert.equal(await currentCamera(), savedCamera);
+    assert.equal(await selector.inputValue(), 'benjamin');
+    assert.equal(await viewButton('2d').getAttribute('aria-pressed'), 'true');
+    assert.ok(await toGraph.evaluate(el => el === document.activeElement), 'Atlas toggle lost focus');
+  };
+  await toGraph.click();
+  await toAtlas.waitFor({ state: 'visible' });
+  const graphUrl = new URL(page.url());
+  assert.equal(graphUrl.searchParams.get('atlas'), 'classic');
+  for (const key of ['person', 'cluster', 'extent']) assert.equal(graphUrl.searchParams.has(key), false);
+  const stackSize = await page.evaluate(() => history.length);
+  await page.goBack();
+  await assertBranchRestored();
+  await page.goForward();
+  await toAtlas.waitFor({ state: 'visible' });
+  assert.equal(page.url(), graphUrl.href);
+  assert.ok(await toAtlas.evaluate(el => el === document.activeElement), 'Graph toggle lost focus');
+  await toAtlas.click();
+  await assertBranchRestored();
+  await toGraph.click();
+  await toAtlas.waitFor({ state: 'visible' });
+  await toAtlas.click();
+  await assertBranchRestored();
+  assert.equal(await page.evaluate(() => history.length), stackSize, 'Repeated toggles inflated history');
+  await viewButton('3d').click();
+  await center('[data-g09-family-person="benjamin"]');
   // Family composition and the larger curated branch are different views
   // of a single cluster. Preserve an overlapping person's screen position.
   const extent = page.locator('[data-g09-family-extent]');

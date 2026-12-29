@@ -57,6 +57,7 @@ import {
   pushClusterNav,
   pushPersonNav,
   spatialEntryFromUrl,
+  atlasModeFromUrl,
   resolveSpatialScene,
   sceneStops,
   relativeStop,
@@ -363,6 +364,7 @@ export function SpatialAtlasView({
       window.history.replaceState({
         g09Spatial: true,
         index: savedIndex,
+        g09ReturnMode: window.history.state?.g09ReturnMode,
         pose,
         nav,
         camera: cameraRef.current,
@@ -416,6 +418,7 @@ export function SpatialAtlasView({
   useEffect(() => {
     if (typeof window === 'undefined') return;
     const handlePopState = (event: PopStateEvent) => {
+      if (atlasModeFromUrl(new URLSearchParams(window.location.search)) === 'classic') return;
       const saved = event.state?.g09Spatial ? event.state : null;
       suppressNextHistoryPushRef.current = true;
       if (saved?.nav) {
@@ -530,19 +533,19 @@ export function SpatialAtlasView({
     showPose();
   }, [pose, view, showPose]);
 
+  // Flush pending gestures before leaving. A mode switch can unmount the
+  // scene before its debounced commit and does not fire pagehide.
+  const saveView = useCallback(() => {
+    const current = window.history.state;
+    if (current?.g09Spatial !== true || current.index !== historyIndexRef.current) return;
+    window.history.replaceState({ ...current, camera: cameraRef.current, pose: poseRef.current }, '', window.location.href);
+  }, []);
+
   useEffect(() => {
-    if (typeof window === 'undefined') return;
-    const currentState = window.history.state;
-    if (currentState?.g09Spatial !== true) return;
-    const save = () => {
-      const current = window.history.state;
-      if (current?.g09Spatial !== true || current.index !== currentState.index) return;
-      window.history.replaceState({ ...current, camera: cameraRef.current, pose: poseRef.current }, '', window.location.href);
-    };
-    save();
-    window.addEventListener('pagehide', save);
-    return () => window.removeEventListener('pagehide', save);
-  }, [camera, pose, nav]);
+    saveView();
+    window.addEventListener('pagehide', saveView);
+    return () => window.removeEventListener('pagehide', saveView);
+  }, [camera, pose, nav, saveView]);
 
   const stageMode: SpatialStageMode =
     stageSize.width < 680
@@ -1748,7 +1751,7 @@ export function SpatialAtlasView({
           >
             Тур
           </button>
-          <button type="button" className="g09-btn" onClick={onExitSpatial} data-g09-exit-spatial>
+          <button type="button" className="g09-btn" onClick={() => { saveView(); onExitSpatial(); }} data-g09-exit-spatial>
             {isLandscapeStage || isCompactStage ? 'Граф' : 'Классический граф'}
           </button>
         </div>

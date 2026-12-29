@@ -17,7 +17,7 @@ import { SplitView } from './SplitView';
 import { RelationshipInspector } from './RelationshipInspector';
 import { SpatialAtlasView } from './SpatialAtlasView';
 import { FitViewIcon, SpatialIcon } from './spatialIcons';
-import { resolveInitialClusterId } from './spatialScene';
+import { atlasModeFromUrl, type AtlasMode } from './spatialScene';
 import {
   automaticGenealogySearchResult,
   genealogySearchOptionContext,
@@ -131,40 +131,63 @@ function GenealogyTreeContent({ persons, eras, relations = [] }: GenealogyTreePr
   const spatialReturnFocusRef = useRef<(HTMLElement | SVGElement) | null>(null);
   const [spatialNavTarget, setSpatialNavTarget] = useState<{ id: string; seq: number } | null>(null);
   const [tourIndex, setTourIndex] = useState(-1);
-  const [atlasMode, setAtlasMode] = useState<'classic' | 'spatial'>(() => {
-    if (typeof window === 'undefined') return 'spatial';
-    const params = new URLSearchParams(window.location.search);
-    return params.get('atlas') === 'classic' && !resolveInitialClusterId(params.get('cluster')) && !params.has('person')
-      ? 'classic' : 'spatial';
-  });
+  const [atlasMode, setAtlasMode] = useState<AtlasMode>(() =>
+    typeof window === 'undefined' ? 'spatial' : atlasModeFromUrl(new URLSearchParams(window.location.search)),
+  );
+  const returningToMode = useRef(false);
+  const focusModeToggle = useRef(false);
 
-  const switchAtlasMode = useCallback((nextMode: 'classic' | 'spatial') => {
+  const applyAtlasMode = useCallback((nextMode: AtlasMode) => {
     setSelected(null);
     setSelectedRelation(null);
     setRelationReturnFocusId(null);
     setKeyboardTarget(null);
     setSpatialNavTarget(null);
     setTourIndex(-1);
+    setShowSplit(false);
     setRfInstance(null);
     setCanvasSize({ width: 0, height: 0 });
+    focusModeToggle.current = true;
     setAtlasMode(nextMode);
-    if (typeof window !== 'undefined') {
-      const url = new URL(window.location.href);
-      if (nextMode === 'spatial') {
-        url.searchParams.set('atlas', 'svg');
-      } else {
-        url.searchParams.set('atlas', 'classic');
-        url.searchParams.delete('person');
-        url.searchParams.delete('cluster');
-        url.searchParams.delete('extent');
-      }
-      window.history.replaceState({}, '', url.toString());
-      requestAnimationFrame(() => {
-        const selector = nextMode === 'spatial' ? '[data-g09-exit-spatial]' : '[data-genealogy-atlas-toggle]';
-        treeRoot.current?.querySelector<HTMLButtonElement>(selector)?.focus({ preventScroll: true });
-      });
-    }
   }, []);
+
+  useLayoutEffect(() => {
+    if (!focusModeToggle.current) return;
+    focusModeToggle.current = false;
+    const selector = atlasMode === 'spatial' ? '[data-g09-exit-spatial]' : '[data-genealogy-atlas-toggle]';
+    treeRoot.current?.querySelector<HTMLButtonElement>(selector)?.focus({ preventScroll: true });
+  }, [atlasMode]);
+
+  useEffect(() => {
+    const restoreMode = () => {
+      returningToMode.current = false;
+      const next = atlasModeFromUrl(new URLSearchParams(window.location.search));
+      // Navigation inside one atlas belongs to SpatialAtlasView.
+      if (next !== atlasMode) applyAtlasMode(next);
+    };
+    window.addEventListener('popstate', restoreMode);
+    return () => window.removeEventListener('popstate', restoreMode);
+  }, [atlasMode, applyAtlasMode]);
+
+  const switchAtlasMode = useCallback((nextMode: AtlasMode) => {
+    if (nextMode === atlasMode || returningToMode.current) return;
+    // Reverse a direct toggle through its original entry. This preserves the
+    // branch and camera and avoids accumulating a stack of alternating modes.
+    if (window.history.state?.g09ReturnMode === nextMode && window.history.length > 1) {
+      returningToMode.current = true;
+      window.history.back();
+      return;
+    }
+    const url = new URL(window.location.href);
+    url.searchParams.set('atlas', nextMode === 'spatial' ? 'svg' : 'classic');
+    if (nextMode === 'classic') {
+      url.searchParams.delete('person');
+      url.searchParams.delete('cluster');
+      url.searchParams.delete('extent');
+    }
+    window.history.pushState({ g09ReturnMode: atlasMode }, '', url.toString());
+    applyAtlasMode(nextMode);
+  }, [atlasMode, applyAtlasMode]);
 
   // ── Layout (source of truth) ──
   const { nodes: laidNodes, edges: laidEdges, goldenPath, bounds } = useMemo(

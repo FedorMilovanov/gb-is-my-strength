@@ -340,6 +340,14 @@ export function resolveInitialClusterId(rawCluster: string | null | undefined): 
   return def && def.curatedV1Members.length > 0 ? def.id : null;
 }
 
+export type AtlasMode = 'classic' | 'spatial';
+
+export function atlasModeFromUrl(params: URLSearchParams): AtlasMode {
+  // A deep link into a branch or a person's card takes precedence over the toggle.
+  return params.get('atlas') === 'classic' && !resolveInitialClusterId(params.get('cluster')) && !params.has('person')
+    ? 'classic' : 'spatial';
+}
+
 export function resolveSpatialScene(
   persons: readonly Person[],
   filter: LineageFilter = 'all',
