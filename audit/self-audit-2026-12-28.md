@@ -728,3 +728,40 @@ holders are still #2575 and #2582, and that is an owner decision.
 
 Re-verified after the merge on a fresh build of the merged tree: atlas floor 16.8 px /
 81 pairs (unchanged), matrix 8×3 PASS, share 2/2 certified, can-fail 7/7.
+### 9.11 The lane was closed by its owner; three measured gaps survive as a patch
+
+At 17:01Z on 2026-12-29 the coordinator closed #2613 unmerged, under the disposition
+already recorded in its body (superseded by #2616), after verifying that #2616 is
+merged (`63c832e92`), that the deploy of that head is green, and that the donor PRs
+#2575 and #2580 were closed by their own lanes. I checked those three facts rather
+than taking them: #2575, #2580 and #2582 are `closed/unmerged`, #2616 is
+`closed/merged`, and the deploy workflow on `63c832e92` reports success. The guard
+blockers that held this PR for two days dissolved because the PRs holding them closed,
+not because anything was waived — which is what the diagnosis said all along.
+
+That decision is the owner's, so nothing here reopens it, and no `superseded by`
+marker was ever written into this PR by me. What should not be lost is the measurement
+in §9.10: the canonical contracts pass three violations their own purpose covers.
+Those are now a 27-line patch against current `main` instead of an argument:
+`audit/patches/gate-gaps-after-2616.patch`, verified to apply cleanly to `63c832e92`,
+`node --check` clean on both files, whitespace clean.
+
+| The patch adds | Verified against |
+|---|---|
+| `max(document, body)` overflow, both terms printed | 2000 px block: `FAIL … overflow 1232 (doc 0 / body 1232)`; was `OK overflow 0` |
+| a 390×844 `isMobile` profile | phone-only pair of 20×20 targets: `FAIL … small 2 (AA fail 2)` at 390; was `OK` (no phone row existed) |
+| "Tab leaves the graph" | one injected line that traps `Tab`: `FAIL` on both viewports; was `PASS 2/2` |
+
+No false positives: on the untouched build the patched atlas contract still reports
+`PASS (2/2 combinations)`, and the patched matrix passes every other route. One thing
+the 390 profile *does* surface is the known `23×27` atlas node — and it is not papered
+over here. Measured: with `COMPACT_WORLD.max` `850 → 594` (the already-prepared
+`audit/patches/atlas-min-zoom-594.patch`) the same row reads
+`OK 390px /map/ … small 5 (AA fail 0)`. So the patch and that owner decision go green
+together, which is the honest packaging: a gate that catches real defects, plus the
+one design change that lets it be satisfied.
+
+The lane's other unique pieces — `scripts/contract-can-fail.mjs` (seven negative
+controls), `scripts/lib/dist-static-server.mjs` (a contract that serves its own build
+instead of requiring a workflow-level server) and the two workflow steps — remain on
+the branch, unmerged and unargued.
